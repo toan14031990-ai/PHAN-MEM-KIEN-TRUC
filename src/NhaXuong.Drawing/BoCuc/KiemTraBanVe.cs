@@ -77,6 +77,29 @@ namespace NhaXuong.Drawing.BoCuc
                     loi.Add($"Hatch lớp {h.Lop} nét quá dày đặc ({h.TyLeMau / to.TyLe:0.00} mm trên giấy) tại {b[0]}");
             }
 
+            // Mặt đứng/mặt cắt: đường dóng cao độ, đường dẫn ghi chú không đè chữ của nhóm khác.
+            var chuNhom = to.ThucThe.OfType<Chu>().Where(c => !string.IsNullOrWhiteSpace(c.NoiDung)).Select(c => (Hop: DoDacChu.HopBao(c).No(-ds), c.Nhom, c.NoiDung)).ToList();
+            foreach (var d in to.ThucThe.OfType<DuongThang>().Where(d => d.Lop is "KT-COTCAO" or "KT-COTCAO-DAN" or "KT-GHICHU" or "KT-CHITIET"))
+                foreach (var c in chuNhom)
+                    if ((d.Nhom == null || d.Nhom != c.Nhom) && c.Hop.CatDoan(d.Dau, d.Cuoi))
+                    { loi.Add($"Đường {(d.Lop == "KT-GHICHU" ? "dẫn ghi chú" : d.Lop == "KT-CHITIET" ? "ký hiệu chi tiết" : "cao độ")} tại {d.Dau}–{d.Cuoi} đè chữ \"{c.NoiDung}\""); }
+
+            // Hatch vật liệu mặt đứng: không chồng nhau và không phủ lên lỗ cửa.
+            var hatchMd = to.ThucThe.OfType<ToMau>().Where(h => h.Lop.StartsWith("KT-MD-") || h.Lop == "KT-MC-HATCH").Select(h => (h, Hop.BaoQuanh(h.Bien))).ToList();
+            var loCua = to.ThucThe.OfType<DaTuyen>().Where(p => p.Lop == "KT-MD-CUA" && p.Kin).Select(p => (p, Hop.BaoQuanh(p.Dinh))).ToList();
+            double dsH = 0.1 * to.TyLe;
+            for (int i = 0; i < hatchMd.Count; i++)
+            {
+                var (hi, bi) = hatchMd[i];
+                for (int j = i + 1; j < hatchMd.Count; j++)
+                {
+                    var (hj, bj) = hatchMd[j];
+                    if (bi.Cat(bj, dsH) && DaGiac.Chong(hi.Bien, hj.Bien, dsH)) loi.Add($"Hatch {hi.Lop} chồng lên hatch {hj.Lop} tại {bi.Tam}");
+                }
+                foreach (var (pc, bc) in loCua)
+                    if (bi.Cat(bc, dsH) && DaGiac.Chong(hi.Bien, pc.Dinh, dsH)) loi.Add($"Hatch {hi.Lop} phủ lên lỗ cửa tại {bc.Tam}");
+            }
+
             foreach (var v in vat)
                 if (v.Hop.XMin < khung.XMin || v.Hop.YMin < khung.YMin || v.Hop.XMax > khung.XMax || v.Hop.YMax > khung.YMax)
                     loi.Add($"Tràn khung: {v.MoTa}");

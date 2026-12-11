@@ -65,12 +65,14 @@ namespace NhaXuong.Core.QuyTac
             DatCuaKhaiBao();
             bool tuDong = _kt.TuDongBoTriCua ?? _kt.Cua.Count == 0;
             if (tuDong) TuDongBoTriCua();
+            DungMai();
             DatCuaTroi();
             if (vp != null) DatCuaVanPhong(vp);
             GanMaCua();
             KiemTraCua();
             DungNen();
             DungKyHieu();
+            DungOpTrangTri();
             TinhDienTichPhong();
         }
 
@@ -181,7 +183,7 @@ namespace NhaXuong.Core.QuyTac
             {
                 Ma = ma, Loai = LoaiTuong.BaoChe, Truc = m.Truc, PhapTuyenTrong = m.N, Day = day, VatLieu = vl, CaoXay = caoXay,
                 PhanTren = coXay ? tren.Loai : LoaiTamBaoChe.Khong, DayPhanTren = coXay ? tren.Day : 0,
-                TangTu = 1, TangDen = tangDen, Nguon = nguon,
+                TangTu = 1, TangDen = tangDen, Nguon = nguon, MaMauXay = xay.MaMau, MaMauTren = tren.MaMau, LoaiTam = tren.Loai, DayTam = tren.Day,
                 Dau = m.DiemTruc(a) + m.N * lech, Cuoi = m.DiemTruc(b) + m.N * lech,
             };
             if (giang != null) w.GiangTuong = giang.OrderBy(x => x).ToList();

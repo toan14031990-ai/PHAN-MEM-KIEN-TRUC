@@ -23,6 +23,8 @@ namespace NhaXuong.Drawing.TrungGian
     public abstract class ThucThe
     {
         public string Lop { get; set; } = "0";
+        /// <summary>Nhóm ký hiệu (vd một mốc cao độ, một ghi chú kèm đường dẫn): bước tự kiểm tra bỏ qua va chạm trong cùng nhóm.</summary>
+        public string? Nhom { get; set; }
     }
 
     public sealed class DuongThang : ThucThe
@@ -72,8 +74,9 @@ namespace NhaXuong.Drawing.TrungGian
         public string ChuHienThi => NoiDungChu ?? Math.Round(GiaTri).ToString("0");
     }
 
-    /// <summary>Kiểu tô: đặc; gạch chéo 45° (khoảng cách = TyLeMau); lưới chéo 45°/135°.</summary>
-    public enum MauToMau { Dac, GachCheo, LuoiCheo }
+    /// <summary>Kiểu tô: đặc; gạch chéo 45° (khoảng cách = TyLeMau); lưới chéo 45°/135°; nét đứng (sóng tôn), nét ngang (mối nối panel),
+    /// gạch xây mặt đứng (cao một hàng = TyLeMau, viên dài gấp đôi, so le).</summary>
+    public enum MauToMau { Dac, GachCheo, LuoiCheo, NetDung, NetNgang, GachXay }
 
     /// <summary>Cung tròn, góc tính bằng độ, ngược chiều kim đồng hồ từ GocDau đến GocCuoi.</summary>
     public sealed class CungTron : ThucThe

@@ -1,5 +1,5 @@
 {
-  "schemaVersion": "1.1",
+  "schemaVersion": "1.2",
   "thongTin": {
     "ten": "Xưởng cơ khí số 1",
     "hangMuc": "Nhà xưởng chính",
@@ -39,10 +39,10 @@
       "nhip": 1,
       "soLuong": 1,
       "sucNang": 5,
-      "nhipCauTruc": 22500,
+      "nhipCauTruc": 22000,
       "cheDoLamViec": "TrungBinh",
-      "caoDoDinhRay": 6000,
-      "timRayDenTruc": 750,
+      "caoDoDinhRay": 5500,
+      "timRayDenTruc": 1000,
       "vaiCot": {
         "chieuCao": 400,
         "chieuDaiConson": 500
@@ -87,6 +87,33 @@
         "khoangCach": 12000
       }
     ],
-    "huongBac": 0
+    "huongBac": 0,
+    "mai": {
+      "ton": {
+        "loai": "SongVuong",
+        "day": 0.47,
+        "mauSac": "xanh ngọc",
+        "maMau": "BS-XN01"
+      },
+      "cachNhiet": {
+        "loai": "BongThuyTinh",
+        "day": 50
+      },
+      "luoi": true,
+      "tamLaySang": {
+        "tyLe": 5
+      }
+    },
+    "opTrangTri": [
+      {
+        "truc": "A",
+        "tuTruc": "5",
+        "denTruc": "8",
+        "tuCao": 6800,
+        "denCao": 8000,
+        "vatLieu": "Tấm ốp alu biển hiệu",
+        "maMau": "AL-W01"
+      }
+    ]
   }
 }

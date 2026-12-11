@@ -40,6 +40,12 @@ namespace NhaXuong.Core.QuyTac
         public double CaoXay { get; set; }
         public LoaiTamBaoChe PhanTren { get; set; }
         public double DayPhanTren { get; set; }
+        /// <summary>Loại tấm bao che của tường (cả khi không xây), dùng cho mặt đứng.</summary>
+        public LoaiTamBaoChe LoaiTam { get; set; }
+        public double DayTam { get; set; }
+        /// <summary>Màu hoàn thiện người dùng ghi cho phần xây / phần tấm (mặt đứng).</summary>
+        public string? MaMauXay { get; set; }
+        public string? MaMauTren { get; set; }
         public List<double> GiangTuong { get; set; } = new();
         public int TangTu { get; set; } = 1;
         public int TangDen { get; set; } = 1;
@@ -183,6 +189,17 @@ namespace NhaXuong.Core.QuyTac
         public int SoLuong => Cua.Count;
     }
 
+    /// <summary>Vùng ốp trang trí trên mặt nhà <see cref="Truc"/>: S0–S1 dọc tường (toạ độ X hoặc Y), Z0–Z1 cao độ.</summary>
+    public sealed class OpTrangTriDinhVi
+    {
+        public string Truc { get; set; } = "";
+        public double S0 { get; set; }
+        public double S1 { get; set; }
+        public double Z0 { get; set; }
+        public double Z1 { get; set; }
+        public string VatLieu { get; set; } = "";
+    }
+
     /// <summary>Kết quả dựng phần kiến trúc. Bản vẽ, thống kê, xuất IFC/khối lượng sau này đều đọc từ đây.</summary>
     public sealed class MoHinhKienTruc
     {
@@ -198,6 +215,10 @@ namespace NhaXuong.Core.QuyTac
         public (double X0, double Y0, double X1, double Y1)? VanPhong { get; set; }
         public double HuongBac { get; set; }
         public double CaoMatPhangCat { get; set; } = 1000;
+        /// <summary>Mái, máng xối, ống thoát nước, cửa trời, cao độ (mốc 3).</summary>
+        public MoHinhMai Mai { get; set; } = new();
+        /// <summary>Vùng ốp trang trí trên mặt đứng (mốc 3).</summary>
+        public List<OpTrangTriDinhVi> OpTrangTri { get; set; } = new();
 
         public IEnumerable<TuongDinhVi> TuongTang(int t) => Tuong.Where(w => w.CoTang(t));
         public IEnumerable<CuaDinhVi> CuaTang(int t) => Cua.Where(c => c.Tang == t);

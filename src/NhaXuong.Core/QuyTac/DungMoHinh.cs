@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using NhaXuong.Core.CauHinh;
@@ -30,12 +31,31 @@ namespace NhaXuong.Core.QuyTac
 
     public static class DungMoHinh
     {
+        /// <summary>Tiết diện cột người dùng nhập theo mã (cauKien.cot[i].ma = C1…C4) thay cho ký hiệu sơ bộ, dùng chung cho mặt bằng và mặt cắt.</summary>
+        private static QuyTacThietKe ApDungTietDienCot(CongTrinh ct, QuyTacThietKe qt, DanhSachThongBao tb)
+        {
+            var ds = ct.CauKien?.Cot?.Select((c, i) => (c, i)).Where(x => x.c.TietDien != null).ToList();
+            if (ds == null || ds.Count == 0) return qt;
+            var moi = LuuTru.JsonTuyChon.Doc<QuyTacThietKe>(LuuTru.JsonTuyChon.Ghi(qt));
+            string lk = ct.KhoiNha.LoaiKhung.ToString();
+            if (!moi.TietDienCotKyHieu.TryGetValue(lk, out var bang)) moi.TietDienCotKyHieu[lk] = bang = new Dictionary<string, KichThuocKyHieu>();
+            foreach (var (c, i) in ds)
+            {
+                var loai = Enum.GetValues(typeof(LoaiCot)).Cast<LoaiCot>().FirstOrDefault(l => BoTriCot.MaCot(l) == c.Ma);
+                if (BoTriCot.MaCot(loai) != c.Ma) { tb.Loi($"cauKien.cot[{i}].ma", $"Mã cột '{c.Ma}' không hợp lệ. Chỉ chấp nhận C1 (biên), C2 (giữa), C3 (hồi), C4 (văn phòng)."); continue; }
+                if (c.TietDien!.B <= 0 || c.TietDien.H <= 0) { tb.Loi($"cauKien.cot[{i}].tietDien", "Tiết diện cột cần b > 0 và h > 0 (mm)."); continue; }
+                bang[loai.ToString()] = new KichThuocKyHieu { B = c.TietDien.B, H = c.TietDien.H };
+            }
+            return moi;
+        }
+
         public static KetQuaDung Dung(CongTrinh ct, QuyTacThietKe? qt = null, QuyTacKienTruc? qkt = null)
         {
             qt ??= QuyTacThietKe.MacDinh();
             qkt ??= QuyTacKienTruc.MacDinh();
             var tb = KiemTraNhapLieu.KiemTra(ct, qt);
             if (tb.CoLoi) return new KetQuaDung { ThongBao = tb };
+            qt = ApDungTietDienCot(ct, qt, tb);
 
             var k = ct.KhoiNha;
             List<double> buoc;

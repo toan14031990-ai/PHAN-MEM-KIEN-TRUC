@@ -1,5 +1,5 @@
 {
-  "schemaVersion": "1.1",
+  "schemaVersion": "1.2",
   "thongTin": {
     "ten": "Xưởng sản xuất kết cấu thép",
     "hangMuc": "Nhà xưởng 2 nhịp",
@@ -42,19 +42,19 @@
       "nhip": 1,
       "soLuong": 1,
       "sucNang": 10,
-      "nhipCauTruc": 28500,
+      "nhipCauTruc": 28000,
       "cheDoLamViec": "TrungBinh",
-      "caoDoDinhRay": 8000,
-      "timRayDenTruc": 750
+      "caoDoDinhRay": 7000,
+      "timRayDenTruc": 1000
     },
     {
       "nhip": 2,
       "soLuong": 1,
       "sucNang": 10,
-      "nhipCauTruc": 28500,
+      "nhipCauTruc": 28000,
       "cheDoLamViec": "TrungBinh",
-      "caoDoDinhRay": 8000,
-      "timRayDenTruc": 750
+      "caoDoDinhRay": 7000,
+      "timRayDenTruc": 1000
     }
   ],
   "kienTruc": {
@@ -64,11 +64,13 @@
         "phanXay": {
           "cao": 1200,
           "day": 200,
-          "vatLieu": "Block"
+          "vatLieu": "Block",
+          "maMau": "sơn ghi đậm"
         },
         "phanTren": {
           "loai": "PanelPu",
-          "day": 50
+          "day": 50,
+          "maMau": "trắng sữa"
         }
       },
       {
@@ -76,11 +78,13 @@
         "phanXay": {
           "cao": 1200,
           "day": 200,
-          "vatLieu": "Block"
+          "vatLieu": "Block",
+          "maMau": "sơn ghi đậm"
         },
         "phanTren": {
           "loai": "PanelPu",
-          "day": 50
+          "day": 50,
+          "maMau": "trắng sữa"
         }
       },
       {
@@ -104,6 +108,41 @@
         }
       }
     ],
-    "huongBac": 30
+    "huongBac": 30,
+    "mai": {
+      "ton": {
+        "loai": "KlipLok",
+        "day": 0.47,
+        "mauSac": "trắng sữa"
+      },
+      "cachNhiet": {
+        "loai": "PU",
+        "day": 50
+      },
+      "luoi": false,
+      "cuaTroi": {
+        "loai": "CuaTroi",
+        "rong": 3000,
+        "cao": 1000
+      },
+      "tamLaySang": {
+        "viTri": [
+          {
+            "tuTruc": "2",
+            "denTruc": "10"
+          },
+          {
+            "tuTruc": "12",
+            "denTruc": "20"
+          }
+        ],
+        "soTamMoiO": 1
+      }
+    },
+    "ongThoatNuoc": {
+      "duongKinh": 140,
+      "dienTichToiDa": 300,
+      "khoangCachToiDa": 24000
+    }
   }
 }

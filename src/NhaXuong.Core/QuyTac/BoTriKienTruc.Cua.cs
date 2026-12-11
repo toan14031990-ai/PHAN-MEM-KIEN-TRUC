@@ -154,24 +154,26 @@ namespace NhaXuong.Core.QuyTac
             _tb.ThongTin("kienTruc.cua", $"Tự bố trí {_kq.Cua.Count - truoc} cửa: cửa cuốn đầu hồi theo nhịp, cửa thoát hiểm dọc nhà cách nhau ≤ {DinhDang.Met(cfg.CuaThoatHiem.KhoangCachToiDa)}, cửa sổ dọc nhà và louver đầu hồi theo bước cột.");
         }
 
-        /// <summary>Cửa trời: hai dãy cửa lật dọc theo đỉnh mái mỗi nhịp, mỗi bước cột một cửa.</summary>
+        /// <summary>Cửa trời: hai dãy lá chớp dọc theo mỗi cửa trời của mái (mốc 3), mỗi bước cột một cửa; chân cửa ở mặt mái.</summary>
         private void DatCuaTroi()
         {
-            if (!_ct.KhoiNha.CuaTroi) return;
-            var cfg = _q.BoTriCuaTuDong.CuaTroi;
-            var doc = _l.TrucDocChinh.ToList(); var ngang = _l.TrucNgangChinh.ToList();
-            for (int j = 0; j + 1 < doc.Count; j++)
+            var ngang = _l.TrucNgangChinh.ToList();
+            foreach (var ct in _kq.Mai.CuaTroi)
             {
-                double yc = (doc[j].ToaDo + doc[j + 1].ToaDo) / 2;
-                foreach (var (y, n) in new[] { (yc - cfg.RongDai / 2, 1), (yc + cfg.RongDai / 2, -1) })
+                var truc = _l.TrucDocChinh.OrderBy(t => Math.Abs(t.ToaDo - ct.YTim)).ToList();
+                var doc = _l.TrucDocChinh.ToList();
+                var tr = doc.Where(t => t.ToaDo <= ct.YTim).LastOrDefault(); var sa = doc.Where(t => t.ToaDo > ct.YTim).FirstOrDefault();
+                string nhip = tr != null && sa != null ? $"{tr.Ten}–{sa.Ten}" : truc[0].Ten;
+                foreach (var (y, n) in new[] { (ct.YTim - ct.Rong / 2, 1), (ct.YTim + ct.Rong / 2, -1) })
                     for (int i = 0; i + 1 < ngang.Count; i++)
                     {
                         double a = ngang[i].ToaDo, b = ngang[i + 1].ToaDo;
+                        if (a < ct.X0 - 1 || b > ct.X1 + 1) continue;
                         var c = new CuaDinhVi
                         {
-                            Loai = LoaiCua.CuaTroi, Rong = b - a, Cao = cfg.Cao, CaoDoBau = _ct.KhoiNha.CaoDoDinhCot, VatLieu = _q.VatLieuCua(LoaiCua.CuaTroi),
+                            Loai = LoaiCua.CuaTroi, Rong = b - a, Cao = ct.Cao, CaoDoBau = Math.Round(ct.ZChan), VatLieu = _q.VatLieuCua(LoaiCua.CuaTroi),
                             Tam = new Diem2((a + b) / 2, y), Huong = new Diem2(1, 0), PhapTuyenTrong = new Diem2(0, n), Day = 100, Tang = 1, TuDong = true,
-                            Nguon = "khoiNha.cuaTroi", ViTri = $"mái nhịp {doc[j].Ten}–{doc[j + 1].Ten}, ô {ngang[i].Ten}–{ngang[i + 1].Ten}",
+                            Nguon = _kt.Mai?.CuaTroi != null ? "kienTruc.mai.cuaTroi" : "khoiNha.cuaTroi", ViTri = $"mái nhịp {nhip}, ô {ngang[i].Ten}–{ngang[i + 1].Ten}",
                         };
                         _kq.Cua.Add(c);
                     }

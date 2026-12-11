@@ -9,6 +9,8 @@ nên bản vẽ, tính toán, mô hình ETABS/Revit và khối lượng luôn kh
 **Mốc 1:** mô hình trung tâm, lưới trục, định vị cột, xuất tờ A1 *MẶT BẰNG ĐỊNH VỊ LƯỚI TRỤC, CỘT* ra DXF.
 **Mốc 2 – mặt bằng kiến trúc:** tường bao, vách, cửa (tự bố trí + kiểm tra), khối văn phòng nhiều tầng, nền và ngoài nhà;
 xuất bộ tờ *MẶT BẰNG KIẾN TRÚC*, *MẶT BẰNG TẦNG n KHỐI VĂN PHÒNG*, *THỐNG KÊ CỬA*.
+**Mốc 3 – mái, mặt đứng, mặt cắt:** mái (dạng, độ dốc, vươn mái/sênô, cửa trời, tấm lấy sáng, vật liệu), máng xối và ống thoát nước
+tự bố trí, cao độ tự tính, kiểm tra khe hở cầu trục; xuất *MẶT BẰNG MÁI*, 4 *MẶT ĐỨNG*, *MẶT CẮT 1-1* (ngang) và *2-2* (dọc).
 Xem [TIEN_DO.md](TIEN_DO.md) để biết đã làm gì và việc còn lại.
 
 ## Cài đặt
@@ -37,7 +39,7 @@ Sau khi `dotnet publish src/NhaXuong.Cli -c Release -o publish`, lệnh rút g�
 | Tuỳ chọn | Ý nghĩa |
 |---|---|
 | `-o <thu_muc>` | Thư mục ghi tệp DXF |
-| `--ty-le 200` | Cố định tỷ lệ; bỏ trống thì tự chọn 1:100 hoặc 1:200 (tỷ lệ dự phòng 1:250, 1:500 kèm cảnh báo) |
+| `--ty-le 200` | Cố định tỷ lệ; bỏ trống thì tự chọn 1:100 hoặc 1:200 (mặt cắt thử 1:50 trước; tỷ lệ dự phòng 1:250, 1:500 kèm cảnh báo) |
 | `--kho A1` | Khổ giấy (A0…A3 theo cấu hình) |
 | `--chuan-ban-ve <tep.json>` | Thay chuẩn layer, chữ, kích thước, khung tên bằng chuẩn công ty |
 | `--quy-tac <tep.json>` | Thay cấu hình quy tắc thiết kế (bước quy chuẩn, giới hạn khe nhiệt…) |
@@ -46,7 +48,9 @@ Sau khi `dotnet publish src/NhaXuong.Cli -c Release -o publish`, lệnh rút g�
 | `--png` | Gọi `tools/ve_png.py` render ảnh PNG cạnh tệp DXF, đúng khổ giấy của từng tờ |
 | `--ngay dd/MM/yyyy` | Ngày ghi trong khung tên |
 
-Lệnh `ve` xuất cả bộ tờ: `<ten>_MB-DINH-VI.dxf`, `<ten>_MB-KIEN-TRUC.dxf`, `<ten>_MB-VP-TANG-<n>.dxf` (khi có văn phòng), `<ten>_THONG-KE-CUA.dxf`.
+Lệnh `ve` xuất cả bộ tờ: `<ten>_MB-DINH-VI.dxf`, `<ten>_MB-KIEN-TRUC.dxf`, `<ten>_MB-VP-TANG-<n>.dxf` (khi có văn phòng),
+`<ten>_MB-MAI.dxf`, `<ten>_MAT-DUNG-1…4.dxf`, `<ten>_MAT-CAT-1-1.dxf`, `<ten>_MAT-CAT-2-2.dxf`, `<ten>_THONG-KE-CUA.dxf`.
+Vị trí mặt cắt và hướng nhìn mặt đứng lấy đúng ký hiệu đặt trên mặt bằng kiến trúc; mọi cao độ đọc từ cùng một mô hình mái.
 
 Mã thoát: `0` thành công · `1` sai cú pháp lệnh · `2` dữ liệu nhập có lỗi (thông báo chỉ rõ ô sai, ví dụ `khoiNha.nhip[1]`) · `3` đã xuất nhưng bước tự kiểm tra trình bày còn vấn đề.
 
@@ -56,7 +60,7 @@ Mã thoát: `0` thành công · `1` sai cú pháp lệnh · `2` dữ liệu nh�
 
 ```json
 {
-  "schemaVersion": "1.1",
+  "schemaVersion": "1.2",
   "thongTin": { "ten": "Xưởng cơ khí", "maHoSo": "NX01",
                 "diaDiem": { "ten": "Bắc Ninh", "vungGio": "II-B", "dangDiaHinh": "B" } },
   "khoiNha": {
@@ -69,7 +73,8 @@ Mã thoát: `0` thành công · `1` sai cú pháp lệnh · `2` dữ liệu nh�
     "kheNhiet": { "cheDo": "TuDong" },        // "TheoKhaiBao" + "taiTruc": ["11"] | "Khong"
     "baoChe": { "mepNgoaiDenTruc": 200 }
   },
-  "cauTruc": [ { "nhip": 1, "sucNang": 5, "nhipCauTruc": 22500, "caoDoDinhRay": 6000, "cheDoLamViec": "TrungBinh" } ],
+  "cauTruc": [ { "nhip": 1, "sucNang": 5, "nhipCauTruc": 22000, "caoDoDinhRay": 5500, "timRayDenTruc": 1000,
+                 "chieuCaoGabarit": 1200, "b1": 200 } ],   // Hk, B1 bỏ trống thì tra bảng theo sức nâng (cấu hình cauTruc)
   "khoiVanPhong": { "tuTrucNgang": "1", "denTrucNgang": "3", "tuTrucDoc": "A", "denTrucDoc": "B",
                     "soTang": 2, "chieuCaoTang": [3600],
                     "phong": [ { "ten": "Phòng họp", "tang": 2, "dienTich": 36 }, { "ten": "WC nam", "tang": 1, "dienTich": 12, "laWc": true } ] },
@@ -81,7 +86,20 @@ Mã thoát: `0` thành công · `1` sai cú pháp lệnh · `2` dữ liệu nh�
     "cua": [ { "loai": "CuaCuon", "rong": 4000, "cao": 4500, "truc": "B", "tuTruc": "9" },          // giữa ô 9–10
              { "loai": "CuaTruot", "rong": 3000, "cao": 2800, "truc": "11", "tuTruc": "A", "khoangCach": 12000, "ma": "CT-A" } ],
     "nen": { "rongViaHe": 1000, "rongRanh": 300, "kheCoGianX": 6000, "kheCoGianY": 6000 },
-    "huongBac": 0                              // góc mũi tên Bắc, độ, ngược chiều kim đồng hồ
+    "huongBac": 0,                             // góc mũi tên Bắc, độ, ngược chiều kim đồng hồ
+    "mai": {                                   // mốc 3; mọi ô bỏ trống thì lấy cấu hình mục "mai"
+      "dang": "HaiMaiDoc",                     // "MotMaiDoc" (+ "phiaThap": "Dau" | "Cuoi") | "NhieuNhipMangXoiGiua" | "RangCua"
+      "doDoc": 10,                             // %, bỏ trống = khoiNha.doDocMai; cảnh báo nếu nhỏ hơn tối thiểu của loại tôn
+      "diemMai": "VuonMai", "vuonMai": 300,    // hoặc "Seno" + "caoSeno": 900
+      "ton": { "loai": "SongVuong", "day": 0.47, "mauSac": "xanh ngọc", "maMau": "BS-XN01" },   // SongTron | KlipLok | SeamLock
+      "cachNhiet": { "loai": "BongThuyTinh", "day": 50 }, "luoi": true,                         // PU | Eps | Khong
+      "cuaTroi": { "loai": "CuaTroi", "rong": 3000, "cao": 1000 },                              // hoặc "ThongGioNoc"
+      "tamLaySang": { "tyLe": 5 }              // hoặc "viTri": [ { "tuTruc": "2", "denTruc": "10" } ], "soTamMoiO": 1
+    },
+    "mangXoi": { "rong": 300, "sau": 200, "doDoc": 0.5, "vatLieu": "Máng xối tôn mạ kẽm dày 0,8 mm" },  // "mangXoiGiua" tương tự
+    "ongThoatNuoc": { "duongKinh": 114, "dienTichToiDa": 200, "khoangCachToiDa": 24000 },       // m² mái mỗi ống, mm giữa hai ống
+    "opTrangTri": [ { "truc": "A", "tuTruc": "5", "denTruc": "8", "tuCao": 6800, "denCao": 8000, "vatLieu": "Tấm ốp alu", "maMau": "AL-W01" } ],
+    "cauTaoNen": [ "Bê tông B20 dày 200…", "…" ]   // bỏ trống thì lấy cấu hình cauTao.nen
   }
 }
 ```
@@ -97,13 +115,15 @@ NhaXuong.sln
 │  ├─ QuyTac/               Đặt tên trục, chia bước, dựng lưới, khe nhiệt, bố trí cột, DungMoHinh (điểm vào)
 │  ├─ KiemTra/              Kiểm tra dữ liệu nhập, thông báo tiếng Việt kèm đường dẫn ô
 │  ├─ LuuTru/               Đọc/ghi JSON có phiên bản schema
-│  ├─ QuyTac/BoTriKienTruc*  Tường bao, vách, văn phòng, tự bố trí + kiểm tra cửa, mã cửa, nền, ký hiệu mặt cắt/đứng
+│  ├─ QuyTac/BoTriKienTruc*  Tường bao, vách, văn phòng, tự bố trí + kiểm tra cửa, mã cửa, nền, ký hiệu mặt cắt/đứng,
+│  │                         mái (BoTriKienTruc.Mai: mặt mái, máng xối, ống thoát nước, cửa trời, tấm lấy sáng, cao độ, khe hở cầu trục)
 │  └─ CauHinh/              quy_tac_thiet_ke.json, kien_truc.json (nhúng sẵn): bước quy chuẩn, giới hạn khe nhiệt kèm nguồn TCVN, quy tắc kiến trúc
 ├─ src/NhaXuong.Drawing     net48 + net8.0 (netDxf chỉ phát hành cho net48/net6+)
 │  ├─ TrungGian/            Lớp vẽ trung gian: đường, đa tuyến, chữ, kích thước, tô, block, tờ giấy
 │  ├─ BoGhi/                IBoGhiBanVe + BoGhiDxf (netDxf). Bộ ghi AutoCAD API sau này dùng cùng giao diện
 │  ├─ BoCuc/                Đo chữ theo số đo Arial, tự kiểm tra chồng chữ/đè kích thước/tràn khung
-│  ├─ BanVe/                ToGiay, MatBangCoSo, MatBangDinhVi, MatBangKienTruc (cả nhà / từng tầng văn phòng), BangThongKeCua
+│  ├─ BanVe/                ToGiay, MatBangCoSo, MatBangDinhVi, MatBangKienTruc (cả nhà / từng tầng văn phòng), BangThongKeCua,
+│  │                         MatBangMai, HinhDungCoSo (cao độ, ghi chú vật liệu, ký hiệu chi tiết), MatDung, MatCat
 │  └─ CauHinh/              chuan_ban_ve.json, thu_vien_cua.json (nhúng sẵn): layer, chữ, dim, khổ giấy, khung tên, block cửa
 ├─ src/NhaXuong.Cli         net8.0 – lệnh `nhaxuong`
 ├─ tests/NhaXuong.Tests     xUnit – chia trục, đặt tên trục, kiểm tra dữ liệu, bố trí cột, khe nhiệt, bản vẽ
@@ -117,7 +137,9 @@ Các mốc sau dự kiến thêm `NhaXuong.Structural`, `NhaXuong.Etabs`, `NhaXu
 
 Sao chép `src/NhaXuong.Drawing/CauHinh/chuan_ban_ve.json`, sửa tên layer, màu, kiểu nét, cỡ chữ, thông tin công ty và người ký trong `khungTen`,
 rồi chạy với `--chuan-ban-ve <tep_cua_ban.json>`. Tương tự với `src/NhaXuong.Core/CauHinh/quy_tac_thiet_ke.json` và `--quy-tac`,
-`src/NhaXuong.Core/CauHinh/kien_truc.json` và `--quy-tac-kien-truc`.
+`src/NhaXuong.Core/CauHinh/kien_truc.json` và `--quy-tac-kien-truc` (mốc 3 thêm các mục `mai` – độ dốc tối thiểu theo loại tôn,
+`mangXoi` – căn cứ bố trí ống thoát nước, `cauTruc` – bảng Hk/B1 và khe hở tối thiểu, `tietDienSoBo` – tiết diện kèo vẽ sơ bộ,
+`matDung` – hoàn thiện và màu mặc định, `cauTao` – các lớp nền/mái/tường, `matCat` – giằng cột, ghi chú chung).
 
 **Block cửa của công ty:** sao chép `src/NhaXuong.Drawing/CauHinh/thu_vien_cua.json`, với loại cửa cần thay điền
 `"tepDxf": "block_cua.dxf", "tenKhoi": "CUA_CUON", "rongGoc": 1000, "dayGoc": 200` (đường dẫn tương đối so với tệp cấu hình;

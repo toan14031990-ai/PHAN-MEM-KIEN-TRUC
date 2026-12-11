@@ -113,11 +113,12 @@ Tuỳ chọn:
             var tv = tc.TryGetValue("thu-vien-cua", out var tvp) && tvp != null ? ThuVienCua.DocTep(tvp) : ThuVienCua.MacDinh();
             string tienTo = string.IsNullOrWhiteSpace(m.CongTrinh.ThongTin.MaHoSo) ? "" : m.CongTrinh.ThongTin.MaHoSo + "-";
             int soTangVp = m.CongTrinh.KhoiVanPhong?.SoTang ?? 0;
-            int tong = 3 + soTangVp;
+            int soMatDung = m.KienTruc.MatDung.Count, soMatCat = m.KienTruc.MatCat.Count;
+            int tong = 3 + soTangVp + 1 + soMatDung + soMatCat;
             string KyHieu(int i) => $"{tienTo}KT-{i:00}";
             TuyChonMatBang TuyChon(int i) => new()
             {
-                KhoGiay = tuyChon.KhoGiay, TyLe = i <= 2 ? tuyChon.TyLe : null, Ngay = tuyChon.Ngay, SoTo = $"{i:00}/{tong:00}", KyHieu = KyHieu(i),
+                KhoGiay = tuyChon.KhoGiay, TyLe = i <= 2 || i > 2 + soTangVp && i < tong ? tuyChon.TyLe : null, Ngay = tuyChon.Ngay, SoTo = $"{i:00}/{tong:00}", KyHieu = KyHieu(i),
             };
             string toTk = KyHieu(tong);
             var bo = new List<(string Duoi, Func<ToBanVe> Tao)>
@@ -126,6 +127,20 @@ Tuỳ chọn:
                 ("MB-KIEN-TRUC", () => new MatBangKienTruc(m, chuan, TuyChon(2), tv, null, toTk).Tao()),
             };
             for (int t = 1; t <= soTangVp; t++) { int tt = t; bo.Add(($"MB-VP-TANG-{tt}", () => new MatBangKienTruc(m, chuan, TuyChon(2 + tt), tv, tt, toTk).Tao())); }
+            int so = 2 + soTangVp;
+            int soMai = ++so;
+            bo.Add(("MB-MAI", () => new MatBangMai(m, chuan, TuyChon(soMai)).Tao()));
+            for (int i = 0; i < soMatDung; i++)
+            {
+                int ii = i, s2 = ++so;
+                bo.Add(($"MAT-DUNG-{i + 1}", () => new MatDung(m, chuan, TuyChon(s2), ii, toTk).Tao()));
+            }
+            for (int i = 0; i < soMatCat; i++)
+            {
+                int ii = i, s2 = ++so;
+                string tenMc = m.KienTruc.MatCat[i].Ten;
+                bo.Add(($"MAT-CAT-{tenMc}", () => new MatCat(m, chuan, TuyChon(s2), ii).Tao()));
+            }
             bo.Add(("THONG-KE-CUA", () => new BangThongKeCua(m, chuan, TuyChon(tong), tv).Tao()));
 
             int tongLoi = 0;

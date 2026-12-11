@@ -325,7 +325,7 @@ namespace NhaXuong.Drawing.BanVe
                     double m = (xs[i] + xs[i + 1]) / 2;
                     if (Math.Abs(m - muc) < kc && tranh.All(k => Math.Abs(k - m) > 1000)) { kc = Math.Abs(m - muc); tot = m; }
                 }
-                double ym = (y0 + y1) / 2 - (K.CuaTroi ? 0.25 * (y1 - y0) : 0);
+                double ym = (y0 + y1) / 2 - (KT.Mai.CuaTroi.Count > 0 ? 0.25 * (y1 - y0) : 0);
                 Them(new Chu { Lop = "KT-CHU", NoiDung = $"CẦU TRỤC Q = {sucNang}", ViTri = new Diem(tot, ym + 0.8 * _s), ChieuCao = _c.CoChu.GhiChu * _s, CanLe = CanLe.GiuaDuoi, KieuChu = "NX_TIEUDE" });
                 Them(new Chu { Lop = "KT-CHU", NoiDung = $"Lk = {DinhDang.Met(ct.NhipCauTruc)}, ray +{(ct.CaoDoDinhRay / 1000).ToString("0.000", CultureInfo.InvariantCulture)}", ViTri = new Diem(tot, ym - 0.8 * _s), ChieuCao = 2.0 * _s, CanLe = CanLe.GiuaTren });
             }

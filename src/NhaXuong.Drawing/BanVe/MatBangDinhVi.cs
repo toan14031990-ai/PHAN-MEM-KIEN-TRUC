@@ -237,7 +237,7 @@ namespace NhaXuong.Drawing.BanVe
             ts.Hang.Add(new[] { "Bước cột", MoTaDanhSach(_m.BuocCot) });
             ts.Hang.Add(new[] { "Kích thước (trục – trục)", $"{Met(RongNha)} × {Met(DaiNha)}" });
             ts.Hang.Add(new[] { "Cao độ đỉnh cột", "+" + (K.CaoDoDinhCot / 1000).ToString("0.000", CultureInfo.InvariantCulture) });
-            ts.Hang.Add(new[] { "Độ dốc mái / cửa trời", $"{K.DoDocMai.ToString("0.#", CultureInfo.InvariantCulture)}% / {(K.CuaTroi ? "có" : "không")}" });
+            ts.Hang.Add(new[] { "Độ dốc mái / cửa trời", $"{_m.KienTruc.Mai.DoDoc.ToString("0.#", CultureInfo.InvariantCulture)}% / {(_m.KienTruc.Mai.CuaTroi.Count > 0 ? "có" : "không")}" });
             foreach (var c in ct.CauTruc)
                 ts.Hang.Add(new[] { $"Cầu trục nhịp {c.Nhip}", $"{c.SoLuong} × {c.SucNang:0.##} T, Lk = {Met(c.NhipCauTruc)}, đỉnh ray +{(c.CaoDoDinhRay / 1000).ToString("0.000", CultureInfo.InvariantCulture)}" });
             if (ct.KhoiVanPhong is KhoiVanPhong vp)

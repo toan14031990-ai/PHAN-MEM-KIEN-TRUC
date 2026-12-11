@@ -21,6 +21,14 @@ namespace NhaXuong.Core.CauHinh
         public BoTriCuaTuDong BoTriCuaTuDong { get; set; } = new();
         public QuyTacVanPhong VanPhong { get; set; } = new();
         public QuyTacNen NenNgoaiNha { get; set; } = new();
+        // Mốc 3
+        public QuyTacMai Mai { get; set; } = new();
+        public QuyTacMangXoi MangXoi { get; set; } = new();
+        public QuyTacCauTruc CauTruc { get; set; } = new();
+        public QuyTacTietDienSoBo TietDienSoBo { get; set; } = new();
+        public QuyTacMatDung MatDung { get; set; } = new();
+        public QuyTacCauTao CauTao { get; set; } = new();
+        public QuyTacMatCat MatCat { get; set; } = new();
 
         public static QuyTacKienTruc MacDinh()
         {
