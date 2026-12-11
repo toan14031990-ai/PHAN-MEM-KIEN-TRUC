@@ -1,0 +1,20 @@
+{
+  "ghiChu": "Thư viện block cửa. Mỗi mã cửa sinh một block NX_CUA_<mã>; mọi cửa cùng mã chèn cùng block, sửa block là đổi tất cả. 'kieu' chọn mẫu vẽ dựng sẵn (Canh1, Canh2, Cuon, Truot, So, Louver, Troi). Muốn dùng block công ty: điền 'tepDxf' (đường dẫn tệp DXF, tương đối so với tệp cấu hình này) và 'tenKhoi' (tên block trong tệp; bỏ trống = cả model space), 'rongGoc'/'dayGoc' là bề rộng cửa và chiều dày tường khi vẽ block gốc. Quy ước gốc block: tim cửa nằm trên tim tường, trục X dọc tường, trục Y hướng về phía cánh mở vào.",
+  "thamSo": {
+    "sauHopCuon": 450,
+    "vuotHopCuon": 150,
+    "dayLaCuaTruot": 60,
+    "vuotCuaTruot": 100,
+    "buocLaLouver": 200
+  },
+  "khoi": [
+    { "loai": "CuaDi1Canh",   "kieu": "Canh1" },
+    { "loai": "CuaDi2Canh",   "kieu": "Canh2" },
+    { "loai": "CuaThoatHiem", "kieu": "Canh2" },
+    { "loai": "CuaCuon",      "kieu": "Cuon" },
+    { "loai": "CuaTruot",     "kieu": "Truot" },
+    { "loai": "CuaSo",        "kieu": "So" },
+    { "loai": "Louver",       "kieu": "Louver" },
+    { "loai": "CuaTroi",      "kieu": "Troi" }
+  ]
+}

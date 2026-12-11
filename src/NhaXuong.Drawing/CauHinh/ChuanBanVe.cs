@@ -52,6 +52,8 @@ namespace NhaXuong.Drawing.CauHinh
         public double Bang { get; set; } = 2.5;
         public double KhungTenLon { get; set; } = 4;
         public double KhungTen { get; set; } = 2.2;
+        public double MaCua { get; set; } = 2.5;
+        public double TenPhong { get; set; } = 2.5;
     }
 
     public sealed class KieuKichThuocChuan

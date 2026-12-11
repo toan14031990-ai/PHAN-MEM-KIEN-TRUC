@@ -218,7 +218,7 @@ namespace NhaXuong.Tests
             var ct = TroGiup.XuongThep();
             ct.CauTruc.Add(new CauTruc { Nhip = 1, SucNang = 5, NhipCauTruc = 22500, CaoDoDinhRay = 6000, CheDoLamViec = CheDoLamViec.Nang });
             var json = JsonTuyChon.Ghi(ct);
-            Assert.Contains("\"schemaVersion\": \"1.0\"", json);
+            Assert.Contains($"\"schemaVersion\": \"{PhienBanSchema.HienTai}\"", json);
             Assert.Contains("\"Nang\"", json);
             var kq = DocGhiMoHinh.DocChuoi(json);
             Assert.NotNull(kq.CongTrinh);

@@ -13,12 +13,14 @@ namespace NhaXuong.Core.MoHinh
         public KhoiVanPhong? KhoiVanPhong { get; set; }
         /// <summary>Cấu kiện chi tiết. Mốc 1 chỉ khai báo lớp dữ liệu, chưa dùng.</summary>
         public CauKien CauKien { get; set; } = new();
+        /// <summary>Kiến trúc: tường bao, vách ngăn, cửa, nền và ngoài nhà (schema 1.1). Bỏ trống thì tự bố trí theo cấu hình.</summary>
+        public KienTruc? KienTruc { get; set; }
     }
 
     public static class PhienBanSchema
     {
-        public const string HienTai = "1.0";
-        public static readonly string[] HoTro = { "1.0" };
+        public const string HienTai = "1.1";
+        public static readonly string[] HoTro = { "1.0", "1.1" };
     }
 
     public sealed class ThongTinCongTrinh

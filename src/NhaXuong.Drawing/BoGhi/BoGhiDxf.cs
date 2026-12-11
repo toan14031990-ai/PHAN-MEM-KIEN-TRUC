@@ -90,11 +90,18 @@ namespace NhaXuong.Drawing.BoGhi
             dimStyle = doc.DimensionStyles.Add(dimStyle);
 
             var khoi = new Dictionary<string, Block>();
+            var ngoai = new Dictionary<string, Block>(StringComparer.OrdinalIgnoreCase);
             foreach (var kv in to.Khoi)
             {
                 var b = new Block(kv.Key);
-                foreach (var t in kv.Value.ThucThe)
-                    foreach (var e in Doi(t, LayLop, LayKieuChu, dimStyle, khoi, to, laTrongKhoi: true)) b.Entities.Add(e);
+                if (kv.Value.NguonNgoai is NguonKhoiNgoai ng)
+                {
+                    var bn = NapKhoiNgoai(ng, ngoai, doc);
+                    b.Entities.Add(new Insert(bn) { Layer = Layer.Default, Scale = new Vector3(ng.TyLeX, ng.TyLeY, 1) });
+                }
+                else
+                    foreach (var t in kv.Value.ThucThe)
+                        foreach (var e in Doi(t, LayLop, LayKieuChu, dimStyle, khoi, to, laTrongKhoi: true)) b.Entities.Add(e);
                 khoi[kv.Key] = doc.Blocks.Add(b);
             }
 
@@ -121,6 +128,28 @@ namespace NhaXuong.Drawing.BoGhi
             dl.TextReferencePoint = V(vt);
         }
 
+        /// <summary>Nạp block từ DXF thư viện (một lần cho mỗi tệp/tên), sao chép thực thể vào block mới cùng tên trong bản vẽ.</summary>
+        private static Block NapKhoiNgoai(NguonKhoiNgoai ng, Dictionary<string, Block> daNap, DxfDocument dich)
+        {
+            string khoa = ng.TepDxf + "|" + ng.TenKhoi;
+            if (daNap.TryGetValue(khoa, out var b)) return b;
+            var nguon = DxfDocument.Load(ng.TepDxf) ?? throw new InvalidOperationException($"Không đọc được tệp block '{ng.TepDxf}'.");
+            IEnumerable<EntityObject> ds;
+            string ten;
+            if (!string.IsNullOrEmpty(ng.TenKhoi))
+            {
+                var bk = nguon.Blocks[ng.TenKhoi] ?? throw new InvalidOperationException($"Tệp '{ng.TepDxf}' không có block '{ng.TenKhoi}'.");
+                ds = bk.Entities; ten = "TV_" + ng.TenKhoi;
+            }
+            else { ds = nguon.Entities.All; ten = "TV_" + System.IO.Path.GetFileNameWithoutExtension(ng.TepDxf); }
+            var moi = new Block(ten);
+            foreach (var e in ds)
+                if (e.Clone() is EntityObject c) { c.Layer = Layer.Default; moi.Entities.Add(c); }
+            b = dich.Blocks.Add(moi);
+            daNap[khoa] = b;
+            return b;
+        }
+
         private static Block LayMuiTen(string ten) => ten switch
         {
             "ArchitecturalTick" => DimensionArrowhead.ArchitecturalTick,
@@ -145,6 +174,9 @@ namespace NhaXuong.Drawing.BoGhi
                 case DuongTron c:
                     yield return new Circle(V(c.Tam), c.BanKinh) { Layer = layer };
                     break;
+                case CungTron a:
+                    yield return new Arc(V(a.Tam), a.BanKinh, a.GocDau, a.GocCuoi) { Layer = layer };
+                    break;
                 case TG.Chu c:
                     yield return new Text(c.NoiDung, V(c.ViTri), c.ChieuCao, kieuChu(c.KieuChu))
                     {
@@ -165,20 +197,28 @@ namespace NhaXuong.Drawing.BoGhi
                 case ToMau h:
                 {
                     var bien = new Polyline2D(h.Bien.Select(V), true);
-                    var mau = h.Mau == MauToMau.Dac ? HatchPattern.Solid : HatchPattern.Line;
-                    if (h.Mau == MauToMau.GachCheo) { mau.Angle = 45; mau.Scale = h.TyLeMau; }
+                    var mau = h.Mau == MauToMau.Dac ? HatchPattern.Solid : MauNet(h.Mau == MauToMau.LuoiCheo);
+                    if (h.Mau != MauToMau.Dac) { mau.Angle = 45; mau.Scale = h.TyLeMau; }
                     var hatch = new Hatch(mau, new[] { new HatchBoundaryPath(new EntityObject[] { bien }) }, false) { Layer = layer };
                     yield return hatch;
                     break;
                 }
                 case ChenKhoi ck:
                     if (khoi.TryGetValue(ck.TenKhoi, out var b))
-                        yield return new Insert(b, V(ck.ViTri)) { Layer = layer, Rotation = ck.Goc, Scale = new Vector3(ck.TyLe, ck.TyLe, 1) };
+                        yield return new Insert(b, V(ck.ViTri)) { Layer = layer, Rotation = ck.Goc, Scale = new Vector3(ck.TyLe * (ck.LatX ? -1 : 1), ck.TyLe * (ck.LatY ? -1 : 1), 1) };
                     break;
             }
         }
 
         private static Vector2 V(Diem d) => new(d.X, d.Y);
+
+        /// <summary>Mẫu nét song song khoảng cách 1 đơn vị (nhân Scale); lưới thì thêm họ nét vuông góc.</summary>
+        private static HatchPattern MauNet(bool luoi)
+        {
+            var ds = new List<HatchPatternLineDefinition> { new() { Angle = 0, Origin = Vector2.Zero, Delta = new Vector2(0, 1) } };
+            if (luoi) ds.Add(new HatchPatternLineDefinition { Angle = 90, Origin = Vector2.Zero, Delta = new Vector2(0, 1) });
+            return new HatchPattern(luoi ? "NX_LUOI" : "NX_GACH", ds, luoi ? "Lưới chéo" : "Gạch chéo") { Type = HatchType.Custom };
+        }
 
         private static TextAlignment DoiCanLe(CanLe c) => c switch
         {

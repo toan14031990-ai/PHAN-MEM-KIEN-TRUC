@@ -1,0 +1,70 @@
+{
+  "ghiChu": "Quy tắc kiến trúc mặc định cho mặt bằng xưởng (mốc 2). Kích thước mm. Thay tệp này bằng quy tắc công ty khi cần (--quy-tac-kien-truc).",
+  "caoMatPhangCat": 1000,
+  "tuongBaoMacDinh": {
+    "phanXay": { "cao": 1500, "day": 200, "vatLieu": "GachRong" },
+    "phanTren": { "loai": "Ton1Lop", "day": 0.45 }
+  },
+  "khoangCachGiangTuongToiDa": 3000,
+  "tienToMaCua": {
+    "CuaDi1Canh": "C", "CuaDi2Canh": "C", "CuaCuon": "CC", "CuaTruot": "CT",
+    "CuaThoatHiem": "CTH", "CuaSo": "CS", "Louver": "LV", "CuaTroi": "CTR"
+  },
+  "vatLieuCuaMacDinh": {
+    "CuaDi1Canh": "Cửa đi nhôm kính, 1 cánh mở quay",
+    "CuaDi2Canh": "Cửa đi nhôm kính, 2 cánh mở quay",
+    "CuaCuon": "Cửa cuốn thép, mô tơ điện",
+    "CuaTruot": "Cửa trượt khung thép bọc tôn",
+    "CuaThoatHiem": "Cửa thép thoát hiểm, tay đẩy, mở ra ngoài",
+    "CuaSo": "Cửa sổ nhôm kính",
+    "Louver": "Louver nhôm chắn mưa",
+    "CuaTroi": "Cửa trời lá chớp tôn"
+  },
+  "caoDoBauMacDinh": { "CuaSo": 1500, "Louver": 5000, "CuaTroi": 0 },
+  "gioiHanCua": {
+    "cuaCuonRongToiDa": 6000,
+    "khoangHoMepCot": 100,
+    "nguon": "Bề rộng cửa cuốn lớn nhất theo khả năng chế tạo thông dụng; kiến trúc sư điều chỉnh theo hãng cửa."
+  },
+  "boTriCuaTuDong": {
+    "cuaCuonDauHoi": { "rong": 4000, "cao": 4500 },
+    "cuaThoatHiem": { "rong": 1200, "cao": 2400, "khoangCachToiDa": 30000 },
+    "cuaSoDocNha": { "rong": 2400, "cao": 1200, "caoDoBau": 1500 },
+    "louverDauHoi": { "rong": 2400, "cao": 800, "caoDoBauCachDinhCot": 1800 },
+    "cuaTroi": { "rongDai": 3000, "cao": 1000 },
+    "rongToiThieu": 600
+  },
+  "vanPhong": {
+    "rongHanhLang": 2000,
+    "tuongNgoai": { "cao": 0, "day": 220, "vatLieu": "GachDac" },
+    "tuongTrong": { "cao": 0, "day": 110, "vatLieu": "GachDac" },
+    "thang": { "rong": 2700, "dai": 5400, "viTri": "Cuoi" },
+    "cuaChinh": { "rong": 1400, "cao": 2400 },
+    "cuaPhong": { "rong": 900, "cao": 2200 },
+    "cuaWc": { "rong": 750, "cao": 2200 },
+    "cuaSo": { "rong": 1400, "cao": 1500, "caoDoBau": 900 },
+    "batDinhVaoTrucTrong": 600,
+    "lechDienTichCanhBao": 0.3,
+    "phongMacDinh": [
+      { "ten": "Sảnh - lễ tân", "tang": 1, "dienTich": 30 },
+      { "ten": "Phòng kỹ thuật", "tang": 1, "dienTich": 24 },
+      { "ten": "WC nam", "tang": 1, "dienTich": 9, "laWc": true },
+      { "ten": "WC nữ", "tang": 1, "dienTich": 9, "laWc": true },
+      { "ten": "Phòng giám đốc", "tang": 2, "dienTich": 24 },
+      { "ten": "Phòng họp", "tang": 2, "dienTich": 30 },
+      { "ten": "Phòng làm việc", "tang": 2, "dienTich": 36 },
+      { "ten": "WC nam", "tang": 2, "dienTich": 9, "laWc": true },
+      { "ten": "WC nữ", "tang": 2, "dienTich": 9, "laWc": true }
+    ]
+  },
+  "nenNgoaiNha": {
+    "rongViaHe": 1000,
+    "rongRanh": 300,
+    "sauRam": 2000,
+    "moRongRam": 500,
+    "doDocRam": 10,
+    "cotNgoaiNha": -150,
+    "kheCoGianX": 6000,
+    "kheCoGianY": 6000
+  }
+}
