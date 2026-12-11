@@ -14,7 +14,22 @@
     { "ten": "KT-BANG",       "mau": 7, "kieuNet": "Continuous", "netIn": 18, "moTa": "Bảng ghi chú, bảng ký hiệu" },
     { "ten": "KT-KHUNG",      "mau": 7, "kieuNet": "Continuous", "netIn": 50, "moTa": "Khung bản vẽ" },
     { "ten": "KT-KHUNGTEN",   "mau": 7, "kieuNet": "Continuous", "netIn": 25, "moTa": "Khung tên" },
-    { "ten": "KT-HATCH",      "mau": 8, "kieuNet": "Continuous", "netIn": 9,  "moTa": "Tô vật liệu" }
+    { "ten": "KT-HATCH",      "mau": 8, "kieuNet": "Continuous", "netIn": 9,  "moTa": "Tô vật liệu" },
+    { "ten": "KT-TUONG",      "mau": 7, "kieuNet": "Continuous", "netIn": 35, "moTa": "Đường bao phần tường xây bị cắt" },
+    { "ten": "KT-TUONG-HATCH","mau": 8, "kieuNet": "Continuous", "netIn": 9,  "moTa": "Tô vật liệu tường (theo gạch đặc/rỗng/block)" },
+    { "ten": "KT-TUONG-PANEL","mau": 252,"kieuNet": "Continuous", "netIn": 9,  "moTa": "Tô panel bao che" },
+    { "ten": "KT-TUONG-TON",  "mau": 4, "kieuNet": "Continuous", "netIn": 35, "moTa": "Tôn bao che bị cắt (tường không xây)" },
+    { "ten": "KT-TUONG-TREN", "mau": 4, "kieuNet": "NX_KHUAT", "netIn": 18, "moTa": "Tôn/panel phía trên phần xây (trên mặt phẳng cắt)" },
+    { "ten": "KT-CUA",        "mau": 3, "kieuNet": "Continuous", "netIn": 18, "moTa": "Cửa bị cắt" },
+    { "ten": "KT-CUA-KHUAT",  "mau": 3, "kieuNet": "NX_KHUAT", "netIn": 13, "moTa": "Cửa cao hơn mặt phẳng cắt, hộp cửa cuốn" },
+    { "ten": "KT-CUA-TEN",    "mau": 3, "kieuNet": "Continuous", "netIn": 18, "moTa": "Mã cửa" },
+    { "ten": "KT-PHONG",      "mau": 7, "kieuNet": "Continuous", "netIn": 18, "moTa": "Tên phòng, diện tích" },
+    { "ten": "KT-THANG",      "mau": 6, "kieuNet": "Continuous", "netIn": 25, "moTa": "Ô thang để trống" },
+    { "ten": "KT-NEN",        "mau": 8, "kieuNet": "Continuous", "netIn": 18, "moTa": "Vỉa hè, rãnh, ram dốc" },
+    { "ten": "KT-NEN-KHE",    "mau": 8, "kieuNet": "NX_KHUAT", "netIn": 9,  "moTa": "Khe co giãn nền" },
+    { "ten": "KT-COTCAO",     "mau": 7, "kieuNet": "Continuous", "netIn": 18, "moTa": "Ký hiệu cốt cao độ" },
+    { "ten": "KT-KYHIEU",     "mau": 7, "kieuNet": "Continuous", "netIn": 50, "moTa": "Ký hiệu mặt cắt, mặt đứng, hướng Bắc" },
+    { "ten": "KT-DAMCAUTRUC", "mau": 6, "kieuNet": "NX_KHUAT", "netIn": 13, "moTa": "Dầm cầu trục" }
   ],
   "kieuNet": [
     { "ten": "NX_TRUC",  "moTa": "Trục định vị ____ . ____", "doan": [20, -2, 1, -2] },
@@ -34,7 +49,9 @@
     "tieuDeBang": 3.0,
     "bang": 2.5,
     "khungTenLon": 4.0,
-    "khungTen": 2.2
+    "khungTen": 2.2,
+    "maCua": 2.5,
+    "tenPhong": 2.5
   },
   "kichThuoc": {
     "ten": "NX_KT",

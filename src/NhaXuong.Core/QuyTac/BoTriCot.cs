@@ -21,6 +21,9 @@ namespace NhaXuong.Core.QuyTac
 
     public static class BoTriCot
     {
+        /// <summary>Mã ký hiệu cột trên bản vẽ theo loại.</summary>
+        public static string MaCot(LoaiCot c) => c switch { LoaiCot.Bien => "C1", LoaiCot.Giua => "C2", LoaiCot.Hoi => "C3", _ => "C4" };
+
         /// <summary>Xác định vị trí khe nhiệt theo cấu hình (tự động) hoặc theo khai báo, kèm thông báo nêu giới hạn và nguồn tiêu chuẩn.</summary>
         public static List<KheNhietDinhVi> XacDinhKheNhiet(KhoiNha k, LuoiTruc luoi, QuyTacThietKe qt, DanhSachThongBao tb)
         {

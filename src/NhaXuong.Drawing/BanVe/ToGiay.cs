@@ -17,6 +17,8 @@ namespace NhaXuong.Drawing.BanVe
         public string KyHieu { get; set; } = "";
         public string Ngay { get; set; } = "";
         public string SoTo { get; set; } = "01/01";
+        /// <summary>Ghi đè ô tỷ lệ (vd "—" cho tờ bảng). Bỏ trống = 1:mẫu số tỷ lệ của tờ.</summary>
+        public string? TyLe { get; set; }
     }
 
     /// <summary>Một cột của bảng: bề rộng (mm giấy) và cách căn chữ.</summary>
@@ -110,7 +112,7 @@ namespace NhaXuong.Drawing.BanVe
 
             double[] o = { 22, 22, 26, 20 };
             string[] tieuDe = { "TỶ LỆ", "NGÀY", "KÝ HIỆU", "SỐ TỜ" };
-            string[] gt = { "1:" + _to.TyLe, nd.Ngay, nd.KyHieu, nd.SoTo };
+            string[] gt = { nd.TyLe ?? "1:" + _to.TyLe, nd.Ngay, nd.KyHieu, nd.SoTo };
             double x = xP;
             for (int i = 0; i < o.Length; i++)
             {

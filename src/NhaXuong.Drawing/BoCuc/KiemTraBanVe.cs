@@ -63,6 +63,20 @@ namespace NhaXuong.Drawing.BoCuc
             // Mọi chữ phải nằm trong khung bản vẽ.
             var khung = new Hop(to.GocGiay.X + chuan.Le.Trai * to.TyLe, to.GocGiay.Y + chuan.Le.Duoi * to.TyLe,
                 to.GocGiay.X + (to.RongGiay - chuan.Le.Phai) * to.TyLe, to.GocGiay.Y + (to.CaoGiay - chuan.Le.Tren) * to.TyLe);
+            // Hatch: biên phải khép kín, có diện tích, không tự cắt (tứ giác), nằm trong khung.
+            foreach (var h in to.ThucThe.OfType<ToMau>())
+            {
+                var b = h.Bien;
+                double dt = 0;
+                for (int i = 0; i < b.Count; i++) { var p = b[i]; var q = b[(i + 1) % b.Count]; dt += p.X * q.Y - q.X * p.Y; }
+                if (b.Count < 3 || Math.Abs(dt) / 2 < 1e-6) { loi.Add($"Hatch lớp {h.Lop} có biên suy biến tại {b.FirstOrDefault()}"); continue; }
+                var hb = Hop.BaoQuanh(b);
+                if (hb.XMin < khung.XMin || hb.YMin < khung.YMin || hb.XMax > khung.XMax || hb.YMax > khung.YMax)
+                    loi.Add($"Hatch lớp {h.Lop} tràn khung tại {b[0]}");
+                if (h.Mau != MauToMau.Dac && h.TyLeMau < 0.3 * to.TyLe)
+                    loi.Add($"Hatch lớp {h.Lop} nét quá dày đặc ({h.TyLeMau / to.TyLe:0.00} mm trên giấy) tại {b[0]}");
+            }
+
             foreach (var v in vat)
                 if (v.Hop.XMin < khung.XMin || v.Hop.YMin < khung.YMin || v.Hop.XMax > khung.XMax || v.Hop.YMax > khung.YMax)
                     loi.Add($"Tràn khung: {v.MoTa}");

@@ -12,5 +12,39 @@ namespace NhaXuong.Core.MoHinh
         public int SoTang { get; set; } = 2;
         /// <summary>Chiều cao từng tầng, mm. Một phần tử thì dùng chung cho mọi tầng.</summary>
         public List<double> ChieuCaoTang { get; set; } = new() { 3600 };
+
+        /// <summary>Danh sách phòng theo tầng (tên, diện tích mong muốn). Bỏ trống thì dùng danh sách phòng mặc định trong cấu hình.</summary>
+        public List<PhongKhaiBao> Phong { get; set; } = new();
+        /// <summary>Bề rộng hành lang giữa (tim tường – tim tường), mm. Bỏ trống thì lấy theo cấu hình.</summary>
+        public double? RongHanhLang { get; set; }
+        /// <summary>Kích thước ô thang bộ để trống (thang chi tiết làm ở mốc 4). Bỏ trống thì lấy theo cấu hình.</summary>
+        public ThangKhaiBao? Thang { get; set; }
+        public TuongXayKhaiBao? TuongNgoai { get; set; }
+        public TuongXayKhaiBao? TuongTrong { get; set; }
+        /// <summary>Cốt nền tầng 1 văn phòng so với ±0.000 nền xưởng, mm.</summary>
+        public double CotNenTang1 { get; set; }
+
+        public double CaoTang(int tang) => ChieuCaoTang.Count == 0 ? 3600 : ChieuCaoTang.Count == 1 ? ChieuCaoTang[0] : ChieuCaoTang[System.Math.Min(tang - 1, ChieuCaoTang.Count - 1)];
+        public double TongChieuCao { get { double t = 0; for (int i = 1; i <= SoTang; i++) t += CaoTang(i); return t; } }
+    }
+
+    public sealed class PhongKhaiBao
+    {
+        public string Ten { get; set; } = "";
+        public int Tang { get; set; } = 1;
+        /// <summary>Diện tích mong muốn, m².</summary>
+        public double DienTich { get; set; }
+        /// <summary>Phòng vệ sinh: xếp cạnh ô thang, cửa nhỏ hơn.</summary>
+        public bool LaWc { get; set; }
+    }
+
+    public sealed class ThangKhaiBao
+    {
+        /// <summary>Bề rộng ô thang (hai vế + giếng), mm.</summary>
+        public double Rong { get; set; } = 2700;
+        /// <summary>Chiều dài ô thang (vế thang + chiếu nghỉ + chiếu tới), mm.</summary>
+        public double Dai { get; set; } = 5400;
+        /// <summary>Đặt ở đầu hành lang phía trục bắt đầu ("Dau") hay phía trục kết thúc ("Cuoi").</summary>
+        public string ViTri { get; set; } = "Cuoi";
     }
 }

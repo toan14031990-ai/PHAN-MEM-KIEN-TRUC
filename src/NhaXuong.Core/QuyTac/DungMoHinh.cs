@@ -16,6 +16,9 @@ namespace NhaXuong.Core.QuyTac
         public List<CotDinhVi> Cot { get; init; } = new();
         public List<KheNhietDinhVi> KheNhiet { get; init; } = new();
         public GioiHanKheNhiet? GioiHanKheNhiet { get; init; }
+        public QuyTacKienTruc QuyTacKienTruc { get; init; } = new();
+        /// <summary>Phần kiến trúc: tường, cửa, phòng, nền, ký hiệu (mốc 2).</summary>
+        public MoHinhKienTruc KienTruc { get; init; } = new();
     }
 
     public sealed class KetQuaDung
@@ -27,9 +30,10 @@ namespace NhaXuong.Core.QuyTac
 
     public static class DungMoHinh
     {
-        public static KetQuaDung Dung(CongTrinh ct, QuyTacThietKe? qt = null)
+        public static KetQuaDung Dung(CongTrinh ct, QuyTacThietKe? qt = null, QuyTacKienTruc? qkt = null)
         {
             qt ??= QuyTacThietKe.MacDinh();
+            qkt ??= QuyTacKienTruc.MacDinh();
             var tb = KiemTraNhapLieu.KiemTra(ct, qt);
             if (tb.CoLoi) return new KetQuaDung { ThongBao = tb };
 
@@ -51,6 +55,7 @@ namespace NhaXuong.Core.QuyTac
             var luoi = LuoiTruc.Dung(buoc, k.Nhip, k.TrucPhu);
             var khe = BoTriCot.XacDinhKheNhiet(k, luoi, qt, tb);
             var cot = BoTriCot.BoTri(ct, luoi, khe, qt);
+            var kt = BoTriKienTruc.Dung(ct, luoi, cot, khe, qt, qkt, tb);
             return new KetQuaDung
             {
                 ThongBao = tb,
@@ -58,6 +63,7 @@ namespace NhaXuong.Core.QuyTac
                 {
                     CongTrinh = ct, QuyTac = qt, LuoiTruc = luoi, BuocCot = buoc, Cot = cot, KheNhiet = khe,
                     GioiHanKheNhiet = qt.TimGioiHanKheNhiet(k),
+                    QuyTacKienTruc = qkt, KienTruc = kt,
                 },
             };
         }

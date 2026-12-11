@@ -1,0 +1,205 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using NhaXuong.Core.MoHinh;
+
+namespace NhaXuong.Core.QuyTac
+{
+    /// <summary>Điểm/véc tơ phẳng trong toạ độ mô hình (mm, gốc tại giao 1-A).</summary>
+    public readonly record struct Diem2(double X, double Y)
+    {
+        public static Diem2 operator +(Diem2 a, Diem2 b) => new(a.X + b.X, a.Y + b.Y);
+        public static Diem2 operator -(Diem2 a, Diem2 b) => new(a.X - b.X, a.Y - b.Y);
+        public static Diem2 operator *(Diem2 a, double k) => new(a.X * k, a.Y * k);
+        public double DoDai => Math.Sqrt(X * X + Y * Y);
+        public Diem2 DonVi => DoDai < 1e-12 ? this : this * (1 / DoDai);
+        /// <summary>Xoay 90° ngược chiều kim đồng hồ.</summary>
+        public Diem2 Xoay90 => new(-Y, X);
+        public double Nhan(Diem2 o) => X * o.X + Y * o.Y;
+        public override string ToString() => $"({X:0}, {Y:0})";
+    }
+
+    public enum LoaiTuong { BaoChe, VanPhong, VachNgan }
+
+    /// <summary>Vật liệu của phần tường bị mặt phẳng cắt mặt bằng cắt qua (quyết định cách tô).</summary>
+    public enum VatLieuCat { GachDac, GachRong, Block, Panel, Ton, ThachCao }
+
+    /// <summary>Một đoạn tường thẳng đã định vị. <see cref="Dau"/>–<see cref="Cuoi"/> là tim phần bị cắt; <see cref="PhapTuyenTrong"/> chỉ vào trong nhà/phòng.</summary>
+    public sealed class TuongDinhVi
+    {
+        public string Ma { get; set; } = "";
+        public LoaiTuong Loai { get; set; }
+        /// <summary>Trục gắn với tường (mặt nhà, trục vách); rỗng nếu tường theo toạ độ.</summary>
+        public string Truc { get; set; } = "";
+        public Diem2 Dau { get; set; }
+        public Diem2 Cuoi { get; set; }
+        public Diem2 PhapTuyenTrong { get; set; }
+        public double Day { get; set; }
+        public VatLieuCat VatLieu { get; set; }
+        /// <summary>Chiều cao phần xây, mm (0 = không xây, cả mặt là tấm bao che).</summary>
+        public double CaoXay { get; set; }
+        public LoaiTamBaoChe PhanTren { get; set; }
+        public double DayPhanTren { get; set; }
+        public List<double> GiangTuong { get; set; } = new();
+        public int TangTu { get; set; } = 1;
+        public int TangDen { get; set; } = 1;
+        /// <summary>Đường dẫn ô khai báo (vd kienTruc.tuongBao[0]) hoặc "mặc định".</summary>
+        public string Nguon { get; set; } = "";
+
+        public double ChieuDai => (Cuoi - Dau).DoDai;
+        public Diem2 Huong => (Cuoi - Dau).DonVi;
+        public Diem2 DiemTai(double t) => Dau + Huong * t;
+        /// <summary>Toạ độ dọc tường của hình chiếu điểm p.</summary>
+        public double ThamSo(Diem2 p) => (p - Dau).Nhan(Huong);
+        /// <summary>Khoảng cách có dấu từ tim tường đến p theo pháp tuyến trong.</summary>
+        public double KhoangCachPhapTuyen(Diem2 p) => (p - Dau).Nhan(PhapTuyenTrong);
+        public bool CoTang(int t) => t >= TangTu && t <= TangDen;
+        public bool LaXay => VatLieu is VatLieuCat.GachDac or VatLieuCat.GachRong or VatLieuCat.Block or VatLieuCat.ThachCao;
+        public bool Ngang => Math.Abs(Huong.Y) < 1e-9;
+        /// <summary>Mặt ngoài (phía ngược pháp tuyến trong) tại tham số t.</summary>
+        public Diem2 MatNgoaiTai(double t) => DiemTai(t) - PhapTuyenTrong * (Day / 2);
+
+        /// <summary>Các đoạn tường đặc giữa các lỗ mở [a, b] (tham số dọc tường).</summary>
+        public static List<(double A, double B)> CacDoanDac(double chieuDai, IEnumerable<(double A, double B)> lo)
+        {
+            var kq = new List<(double, double)>();
+            double t = 0;
+            foreach (var (a, b) in lo.Select(x => (Math.Max(0, x.A), Math.Min(chieuDai, x.B))).Where(x => x.Item2 > x.Item1).OrderBy(x => x.Item1))
+            {
+                if (a > t + 1e-6) kq.Add((t, a));
+                t = Math.Max(t, b);
+            }
+            if (chieuDai > t + 1e-6) kq.Add((t, chieuDai));
+            return kq;
+        }
+    }
+
+    /// <summary>Cửa đã định vị trên tường chủ. Tâm cửa nằm trên tim tường.</summary>
+    public sealed class CuaDinhVi
+    {
+        public string Ma { get; set; } = "";
+        public LoaiCua Loai { get; set; }
+        public double Rong { get; set; }
+        public double Cao { get; set; }
+        public double CaoDoBau { get; set; }
+        public string VatLieu { get; set; } = "";
+        public TuongDinhVi? Tuong { get; set; }
+        /// <summary>Tham số dọc tường chủ của tim cửa.</summary>
+        public double T { get; set; }
+        public Diem2 Tam { get; set; }
+        /// <summary>Hướng dọc tường (đơn vị) và pháp tuyến phía trong (phía cánh mở vào).</summary>
+        public Diem2 Huong { get; set; } = new(1, 0);
+        public Diem2 PhapTuyenTrong { get; set; } = new(0, 1);
+        public double Day { get; set; }
+        public HuongMoCua HuongMo { get; set; }
+        public BanLeCua BanLe { get; set; }
+        public int Tang { get; set; } = 1;
+        public bool TuDong { get; set; }
+        /// <summary>Ma do người dùng đặt (không tự đánh số lại).</summary>
+        public bool MaNguoiDung { get; set; }
+        public string Nguon { get; set; } = "";
+        /// <summary>Mô tả vị trí đọc được, vd "trục A, ô 3–4".</summary>
+        public string ViTri { get; set; } = "";
+
+        /// <summary>Cửa có bậu dưới mặt phẳng cắt thì cắt qua tường (tường ngắt, vẽ nét liền); cao hơn thì vẽ nét đứt.</summary>
+        public bool CatTuong(double caoMatPhangCat) => Loai != LoaiCua.CuaTroi && CaoDoBau < caoMatPhangCat;
+        public bool LaCuaDi => Loai is LoaiCua.CuaCuon or LoaiCua.CuaTruot or LoaiCua.CuaDi1Canh or LoaiCua.CuaDi2Canh or LoaiCua.CuaThoatHiem;
+        public bool LaCuaXe => Loai is LoaiCua.CuaCuon or LoaiCua.CuaTruot;
+        public (double A, double B) KhoangMo => (T - Rong / 2, T + Rong / 2);
+    }
+
+    public sealed class PhongDinhVi
+    {
+        public string Ten { get; set; } = "";
+        public int Tang { get; set; } = 1;
+        public double X0 { get; set; }
+        public double Y0 { get; set; }
+        public double X1 { get; set; }
+        public double Y1 { get; set; }
+        /// <summary>Diện tích mong muốn, m² (0 nếu phòng tự sinh như hành lang, sảnh chung).</summary>
+        public double DienTichMongMuon { get; set; }
+        /// <summary>Diện tích thông thuỷ (trừ chiều dày tường), m².</summary>
+        public double DienTich { get; set; }
+        public bool LaWc { get; set; }
+        public bool LaHanhLang { get; set; }
+        /// <summary>Phòng mở thẳng ra hành lang, không có vách và cửa phía hành lang.</summary>
+        public bool MoRaHanhLang { get; set; }
+        public Diem2 Tam => new((X0 + X1) / 2, (Y0 + Y1) / 2);
+    }
+
+    public sealed class ThangDinhVi
+    {
+        public double X0 { get; set; }
+        public double Y0 { get; set; }
+        public double X1 { get; set; }
+        public double Y1 { get; set; }
+        public int TangTu { get; set; } = 1;
+        public int TangDen { get; set; } = 1;
+    }
+
+    public sealed class RamDinhVi
+    {
+        /// <summary>Bốn đỉnh ram (mm).</summary>
+        public List<Diem2> Bien { get; set; } = new();
+        /// <summary>Mũi tên dốc: từ mép ngoài lên cửa.</summary>
+        public Diem2 Tu { get; set; }
+        public Diem2 Den { get; set; }
+        public double DoDoc { get; set; }
+        public CuaDinhVi Cua { get; set; } = null!;
+    }
+
+    public sealed class NenDinhVi
+    {
+        /// <summary>Hộp mặt ngoài bao che (mép ngoài tường bao).</summary>
+        public double XMin { get; set; }
+        public double YMin { get; set; }
+        public double XMax { get; set; }
+        public double YMax { get; set; }
+        public double RongViaHe { get; set; }
+        public double RongRanh { get; set; }
+        public double CotNgoaiNha { get; set; }
+        public double KheCoGianX { get; set; }
+        public double KheCoGianY { get; set; }
+        public List<RamDinhVi> Ram { get; set; } = new();
+        public List<(Diem2 A, Diem2 B)> KheCoGian { get; set; } = new();
+    }
+
+    /// <summary>Ký hiệu mặt cắt trên mặt bằng. CatNgang: đường cắt song song trục Y tại X = ToaDo (mặt cắt ngang nhà); ngược lại song song trục X tại Y = ToaDo.</summary>
+    public sealed record MatCatKyHieu(string Ten, bool CatNgang, double ToaDo, int HuongNhin);
+
+    /// <summary>Ký hiệu mặt đứng: nhìn vào mặt nhà nằm trên trục <see cref="Truc"/>.</summary>
+    public sealed record MatDungKyHieu(string Ten, string Truc, Diem2 HuongNhin);
+
+    public sealed class NhomCua
+    {
+        public string Ma { get; set; } = "";
+        public LoaiCua Loai { get; set; }
+        public double Rong { get; set; }
+        public double Cao { get; set; }
+        public double CaoDoBau { get; set; }
+        public double Day { get; set; }
+        public string VatLieu { get; set; } = "";
+        public List<CuaDinhVi> Cua { get; set; } = new();
+        public int SoLuong => Cua.Count;
+    }
+
+    /// <summary>Kết quả dựng phần kiến trúc. Bản vẽ, thống kê, xuất IFC/khối lượng sau này đều đọc từ đây.</summary>
+    public sealed class MoHinhKienTruc
+    {
+        public List<TuongDinhVi> Tuong { get; set; } = new();
+        public List<CuaDinhVi> Cua { get; set; } = new();
+        public List<PhongDinhVi> Phong { get; set; } = new();
+        public ThangDinhVi? Thang { get; set; }
+        public NenDinhVi Nen { get; set; } = new();
+        public List<MatCatKyHieu> MatCat { get; set; } = new();
+        public List<MatDungKyHieu> MatDung { get; set; } = new();
+        public List<NhomCua> ThongKeCua { get; set; } = new();
+        /// <summary>Hộp khối văn phòng theo trục (null nếu không có).</summary>
+        public (double X0, double Y0, double X1, double Y1)? VanPhong { get; set; }
+        public double HuongBac { get; set; }
+        public double CaoMatPhangCat { get; set; } = 1000;
+
+        public IEnumerable<TuongDinhVi> TuongTang(int t) => Tuong.Where(w => w.CoTang(t));
+        public IEnumerable<CuaDinhVi> CuaTang(int t) => Cua.Where(c => c.Tang == t);
+    }
+}

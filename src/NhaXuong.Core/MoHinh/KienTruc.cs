@@ -1,0 +1,110 @@
+using System.Collections.Generic;
+
+namespace NhaXuong.Core.MoHinh
+{
+    /// <summary>Phần kiến trúc của mô hình: tường bao từng mặt, vách ngăn, cửa, nền và ngoài nhà.</summary>
+    public sealed class KienTruc
+    {
+        /// <summary>Tự bố trí cửa mặc định. Bỏ trống: chỉ tự bố trí khi danh sách cửa rỗng. true: luôn bổ sung cửa tự động vào ô còn trống.</summary>
+        public bool? TuDongBoTriCua { get; set; }
+        /// <summary>Tường bao theo từng mặt. Mặt (hoặc đoạn) không khai báo lấy theo cấu hình mặc định.</summary>
+        public List<TuongBaoKhaiBao> TuongBao { get; set; } = new();
+        public List<VachNganKhaiBao> VachNgan { get; set; } = new();
+        public List<CuaKhaiBaoKt> Cua { get; set; } = new();
+        public NenNgoaiNhaKhaiBao Nen { get; set; } = new();
+        /// <summary>Góc hướng Bắc so với chiều đứng của bản vẽ (trục Y), độ, ngược chiều kim đồng hồ.</summary>
+        public double HuongBac { get; set; }
+    }
+
+    public enum VatLieuXay { GachDac, GachRong, Block }
+
+    /// <summary>Tấm bao che phần trên tường xây (hoặc cả mặt khi không xây).</summary>
+    public enum LoaiTamBaoChe { Khong, Ton1Lop, PanelEps, PanelPu, PanelBongKhoang }
+
+    public sealed class TuongXayKhaiBao
+    {
+        /// <summary>Chiều cao phần xây tính từ nền, mm. 0 = không xây.</summary>
+        public double Cao { get; set; } = 1500;
+        public double Day { get; set; } = 200;
+        public VatLieuXay VatLieu { get; set; } = VatLieuXay.GachRong;
+    }
+
+    public sealed class TamBaoCheKhaiBao
+    {
+        public LoaiTamBaoChe Loai { get; set; } = LoaiTamBaoChe.Ton1Lop;
+        /// <summary>Chiều dày tấm, mm (tôn 0,45; panel 50/75/100…).</summary>
+        public double Day { get; set; } = 0.45;
+    }
+
+    /// <summary>Tường bao một mặt nhà: phần xây phía dưới + tấm bao che phía trên, có giằng tường.</summary>
+    public sealed class TuongBaoKhaiBao
+    {
+        /// <summary>Trục biên của mặt: trục dọc đầu/cuối (A, B…) hoặc trục hồi (1, n).</summary>
+        public string Truc { get; set; } = "";
+        /// <summary>Giới hạn đoạn tường theo trục vuông góc. Bỏ trống = cả mặt.</summary>
+        public string? TuTruc { get; set; }
+        public string? DenTruc { get; set; }
+        public TuongXayKhaiBao PhanXay { get; set; } = new();
+        public TamBaoCheKhaiBao PhanTren { get; set; } = new();
+        /// <summary>Cao độ các giằng tường, mm. Bỏ trống thì tự đặt theo khoảng cách cấu hình.</summary>
+        public List<double>? GiangTuong { get; set; }
+    }
+
+    public enum VatLieuVach { GachDac, GachRong, Block, Panel, ThachCao }
+
+    /// <summary>Vách ngăn trong xưởng: theo trục (Truc + TuTruc/DenTruc) hoặc theo toạ độ (Dau/Cuoi, mm, gốc tại giao 1-A).</summary>
+    public sealed class VachNganKhaiBao
+    {
+        public string? Truc { get; set; }
+        public string? TuTruc { get; set; }
+        public string? DenTruc { get; set; }
+        public ToaDoKhaiBao? Dau { get; set; }
+        public ToaDoKhaiBao? Cuoi { get; set; }
+        public VatLieuVach VatLieu { get; set; } = VatLieuVach.GachRong;
+        public double Day { get; set; } = 110;
+        public double Cao { get; set; } = 3000;
+    }
+
+    public sealed class ToaDoKhaiBao { public double X { get; set; } public double Y { get; set; } }
+
+    public enum LoaiCua { CuaCuon, CuaTruot, CuaDi1Canh, CuaDi2Canh, CuaThoatHiem, CuaSo, Louver, CuaTroi }
+    public enum HuongMoCua { VaoTrong, RaNgoai }
+    public enum BanLeCua { Trai, Phai }
+
+    /// <summary>Cửa đặt trên tường/vách theo trục: tim cửa cách trục mốc <see cref="TuTruc"/> một khoảng <see cref="KhoangCach"/>;
+    /// bỏ trống khoảng cách thì đặt giữa ô từ trục mốc đến trục kế tiếp.</summary>
+    public sealed class CuaKhaiBaoKt
+    {
+        /// <summary>Mã cửa. Bỏ trống để tự sinh (C1, CC1, CS1…).</summary>
+        public string? Ma { get; set; }
+        public LoaiCua Loai { get; set; }
+        public double Rong { get; set; }
+        public double Cao { get; set; }
+        /// <summary>Cao độ bậu cửa so với nền, mm. Bỏ trống: cửa đi 0, cửa sổ/louver theo cấu hình.</summary>
+        public double? CaoDoBau { get; set; }
+        /// <summary>Trục của tường/vách đặt cửa.</summary>
+        public string Truc { get; set; } = "";
+        public string TuTruc { get; set; } = "";
+        public double? KhoangCach { get; set; }
+        public int Tang { get; set; } = 1;
+        public HuongMoCua HuongMo { get; set; } = HuongMoCua.VaoTrong;
+        public BanLeCua BanLe { get; set; } = BanLeCua.Trai;
+        public string? VatLieu { get; set; }
+    }
+
+    /// <summary>Nền và ngoài nhà. Ô bỏ trống lấy theo cấu hình.</summary>
+    public sealed class NenNgoaiNhaKhaiBao
+    {
+        public double? RongViaHe { get; set; }
+        public double? RongRanh { get; set; }
+        /// <summary>Chiều sâu ram dốc tại cửa xe (cửa cuốn, cửa trượt), mm.</summary>
+        public double? SauRam { get; set; }
+        /// <summary>Độ dốc ram, %.</summary>
+        public double? DoDocRam { get; set; }
+        /// <summary>Cốt sân/vỉa hè ngoài nhà so với ±0.000, mm (âm).</summary>
+        public double? CotNgoaiNha { get; set; }
+        /// <summary>Lưới khe co giãn nền theo hai phương, mm. 0 = không vẽ.</summary>
+        public double? KheCoGianX { get; set; }
+        public double? KheCoGianY { get; set; }
+    }
+}

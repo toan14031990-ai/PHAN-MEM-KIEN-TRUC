@@ -72,12 +72,24 @@ namespace NhaXuong.Drawing.TrungGian
         public string ChuHienThi => NoiDungChu ?? Math.Round(GiaTri).ToString("0");
     }
 
-    public enum MauToMau { Dac, GachCheo }
+    /// <summary>Kiểu tô: đặc; gạch chéo 45° (khoảng cách = TyLeMau); lưới chéo 45°/135°.</summary>
+    public enum MauToMau { Dac, GachCheo, LuoiCheo }
+
+    /// <summary>Cung tròn, góc tính bằng độ, ngược chiều kim đồng hồ từ GocDau đến GocCuoi.</summary>
+    public sealed class CungTron : ThucThe
+    {
+        public Diem Tam { get; set; }
+        public double BanKinh { get; set; }
+        public double GocDau { get; set; }
+        public double GocCuoi { get; set; }
+        public CungTron(string lop, Diem tam, double banKinh, double gocDau, double gocCuoi) { Lop = lop; Tam = tam; BanKinh = banKinh; GocDau = gocDau; GocCuoi = gocCuoi; }
+    }
 
     public sealed class ToMau : ThucThe
     {
         public List<Diem> Bien { get; } = new();
         public MauToMau Mau { get; set; } = MauToMau.Dac;
+        /// <summary>Với mẫu nét: khoảng cách giữa các nét, đơn vị mô hình.</summary>
         public double TyLeMau { get; set; } = 1;
         public ToMau(string lop, IEnumerable<Diem> bien, MauToMau mau) { Lop = lop; Bien.AddRange(bien); Mau = mau; }
     }
@@ -88,6 +100,20 @@ namespace NhaXuong.Drawing.TrungGian
         public Diem ViTri { get; set; }
         public double Goc { get; set; }
         public double TyLe { get; set; } = 1;
+        /// <summary>Lật theo trục X cục bộ của block (đổi bản lề trái/phải).</summary>
+        public bool LatX { get; set; }
+        /// <summary>Lật theo trục Y cục bộ của block (đổi phía mở trong/ngoài).</summary>
+        public bool LatY { get; set; }
+    }
+
+    /// <summary>Block lấy từ tệp DXF ngoài (thư viện công ty): chèn lồng vào block của mã, phóng theo hai phương.</summary>
+    public sealed class NguonKhoiNgoai
+    {
+        public string TepDxf { get; set; } = "";
+        /// <summary>Tên block trong tệp; bỏ trống thì lấy toàn bộ model space.</summary>
+        public string? TenKhoi { get; set; }
+        public double TyLeX { get; set; } = 1;
+        public double TyLeY { get; set; } = 1;
     }
 
     /// <summary>Định nghĩa block: thực thể theo toạ độ cục bộ, gốc tại điểm chèn.</summary>
@@ -98,6 +124,8 @@ namespace NhaXuong.Drawing.TrungGian
         /// <summary>Hộp bao cục bộ, dùng cho tự kiểm tra.</summary>
         public double RongX { get; set; }
         public double CaoY { get; set; }
+        /// <summary>Nếu có: nội dung block lấy từ DXF ngoài thay cho <see cref="ThucThe"/>.</summary>
+        public NguonKhoiNgoai? NguonNgoai { get; set; }
     }
 
     /// <summary>Một tờ bản vẽ: các thực thể vẽ trong không gian mô hình, khung giấy đã phóng theo tỷ lệ.</summary>
