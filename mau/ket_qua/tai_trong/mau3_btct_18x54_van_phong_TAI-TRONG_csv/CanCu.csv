@@ -1,0 +1,50 @@
+﻿Mục,Căn cứ / ghi chú
+"γf tĩnh tải – Thep = 1,05",TCVN 2737:2023 Bảng 1 (7.2): kết cấu kim loại
+"γf tĩnh tải – Btct = 1,1","TCVN 2737:2023 Bảng 1 (7.2): bê tông có khối lượng thể tích > 1600 kg/m³, BTCT"
+"γf tĩnh tải – Xay = 1,1","TCVN 2737:2023 Bảng 1 (7.2): khối xây gạch, đá"
+"γf tĩnh tải – NhaMay = 1,2","TCVN 2737:2023 Bảng 1 (7.2): lớp cách nhiệt, lớp hoàn thiện sản xuất tại nhà máy"
+"γf tĩnh tải – CongTruong = 1,3","TCVN 2737:2023 Bảng 1 (7.2): lớp cách nhiệt, lớp hoàn thiện thực hiện tại công trường"
+"γf có lợi = 0,9","TCVN 2737:2023 7.3: γf = 0,9 khi giảm tĩnh tải làm bất lợi (kiểm tra ổn định lật, trượt, nhổ)"
+"Trọng lượng riêng Thep = 78,5 kN/m³",thép cacbon 7850 kg/m³
+Trọng lượng riêng Btct = 25 kN/m³,BTCT 2500 kg/m³
+Trọng lượng riêng GachDac = 18 kN/m³,tham khảo: tường gạch đặc 1800 kg/m³
+Trọng lượng riêng GachRong = 15 kN/m³,tham khảo: tường gạch rỗng 1500 kg/m³
+Trọng lượng riêng Block = 13 kN/m³,tham khảo: block bê tông rỗng 1300 kg/m³ (cả vữa xây)
+Trọng lượng riêng ThachCao = 10 kN/m³,tham khảo: vách thạch cao quy đổi
+Trọng lượng riêng VuaTrat = 18 kN/m³,vữa xi măng cát 1800 kg/m³
+Tôn – hệ số sóng,tham khảo: tôn sóng nặng hơn tấm phẳng cùng chiều dày ≈ 15 % (diện tích khai triển + lớp mạ)
+Panel PanelEps,"tham khảo: 2 mặt tôn 0,4–0,45 mm + lõi EPS 15 kg/m³"
+Panel PanelPu,"tham khảo: 2 mặt tôn 0,4–0,45 mm + lõi PU 40 kg/m³"
+Panel PanelBongKhoang,tham khảo: 2 mặt tôn + lõi bông khoáng 120 kg/m³
+Xà gồ + giằng mái,"sơ bộ: xà gồ C/Z 200 a = 1,2 m (≈ 5,5 kg/m²) + giằng mái, giằng xà gồ (≈ 1,5 kg/m²); mốc 8 thay bằng xà gồ tính"
+Xà gồ tường,"sơ bộ: xà gồ vách C150–C200 a = 1,5 m + giằng"
+Tiết diện I sơ bộ,"sơ bộ: tw = max(6; h/100), tf = max(8; b/25), +10 % sườn, bản mã, bu lông; ETABS/mốc 8 thay bằng tiết diện tính"
+Dầm cầu trục,"sơ bộ (kinh nghiệm): dầm cầu trục tổ hợp + ray + phụ kiện, kN/m theo sức nâng; mốc 8 thay bằng dầm tính"
+Sàn BTCT,sơ bộ: bản sàn BTCT hb = 120 mm (mốc 8 tính lại)
+Hoạt tải mái,"TCVN 2737:2023 Bảng 4, vùng H (mái không sử dụng): 0,3 kN/m²; γf = 1,3 theo 8.3.5"
+Hoạt tải B1 – Văn phòng,"TCVN 2737:2023 Bảng 4, vùng B1 (văn phòng): 2,0 kN/m²; γf = 1,3 theo 8.3.5"
+"Hoạt tải B4 – Sảnh, hành lang, cầu thang","TCVN 2737:2023 Bảng 4, vùng B4 (sảnh, hành lang, cầu thang phục vụ vùng B): 3,0 kN/m²"
+"Hoạt tải C1 – Phòng họp, hội trường có bàn ghế","giả định: phòng họp, nhà ăn lấy 3,0 kN/m² (vùng C TCVN 2737:2023 Bảng 4) – kỹ sư kiểm tra"
+"Hoạt tải E – Kho, lưu trữ","giả định: kho hồ sơ, vật tư nhẹ 4,0 kN/m² (vùng E TCVN 2737:2023 Bảng 4 – lấy theo hàng hoá thực tế)"
+Hoạt tải sàn thao tác,"giả định: lấy mức tối thiểu sàn công nghiệp 3,0 kN/m² (TCVN 2737:2023 Bảng 2, vùng E2) khi chưa có số liệu thiết bị"
+Gió – W0,"TCVN 2737:2023 Bảng 7 (10.2.3): W0 vùng I…V = 65, 95, 125, 155, 185 daN/m² (3 s, chu kỳ lặp 20 năm); vùng theo địa danh tra QCVN 02:2022/BXD"
+Gió – tiểu vùng A,"giả định: giữ quy tắc tiểu vùng A (ít ảnh hưởng bão) của TCVN 2737:1995 Bảng 4 (IA 55, IIA 83, IIIA 110 daN/m²) – kỹ sư xác nhận với QCVN 02:2022/BXD"
+Gió – chu kỳ lặp,"TCVN 2737:2023 10.2.2: W3s,10 = 0,852 × W0 (đổi chu kỳ lặp 20 năm về 10 năm)"
+Gió – k(ze),"TCVN 2737:2023 10.2.4, công thức (12) và Bảng 8: k(ze) = 2,01 (ze/zg)^(2/α), ze ≥ zmin, k ≤ kmax"
+Gió – ze,TCVN 2737:2023 10.2.4: nhà có h ≤ b lấy ze = h (chiều cao nhà) cho toàn bộ mặt
+Gió – Gf,"TCVN 2737:2023 10.2.7: Gf = 0,85 cho công trình cứng (chu kỳ dao động riêng T1 ≤ 1 s); nhà xưởng 1 tầng khung thép nhẹ thường thoả – mốc 8 kiểm tra T1"
+Gió – γf,"TCVN 2737:2023 10.1.6: γf = 2,1 cho tải trọng gió chính"
+Gió – ci,"TCVN 2737:2023 Phụ lục F (F.12): tỷ lệ diện tích lỗ mở μ ≤ 5 % lấy ci = ±0,2 (xét cả hai dấu); cửa lớn thường mở thì khai báo taiTrong.gio.ciDuong/ciAm (ví dụ +0,8 / −0,5)"
+Gió – tường,"TCVN 2737:2023 Phụ lục F, Bảng F.4: tường nhà chữ nhật, vùng A–E (nội suy tuyến tính theo h/d); vùng A rộng e/5, B đến e, C còn lại, e = min(b; 2h)"
+Gió – mái,"TCVN 2737:2023 Phụ lục F, Bảng F.5a (θ = 0°) và F.5b (θ = 90°), mái dốc hai phía; nội suy tuyến tính theo góc dốc, góc < 5° lấy hàng 5°. Giá trị cột I, J hàng 5°–15° đọc từ bản điện tử bị lỗi định dạng, đã đối chiếu EN 1991-1-4 Bảng 7.4a (cùng nguồn gốc) – KỸ SƯ KIỂM TRA LẠI BẢN IN"
+Gió – nhà nhiều nhịp,"giả định: nhà nhiều nhịp, gió vuông góc nóc – nhịp đầu đón gió theo Bảng F.5a, các nhịp sau lấy ce = −0,6 cho mọi mặt mái (tương tự F.8.3/F.9: phần mái còn lại ce = −0,5, lấy bất lợi hơn) – kỹ sư đối chiếu Phụ lục F"
+Gió – cửa trời,"giả định: cửa trời trên nóc – mặt đứng đón gió +0,7, mặt đứng khuất gió −0,6, mái cửa trời −0,8 (sơ đồ nhà có cửa mái quen dùng; TCVN 2737:2023 F.9 chưa đối chiếu được toàn văn) – kỹ sư kiểm tra"
+Cầu trục – γf,"TCVN 2737:2023 9.8: γf = 1,2 cho tải trọng cầu trục mọi nhóm chế độ làm việc"
+Cầu trục – hệ số động,"TCVN 2737:2023 9.10: hệ số động 1,2 khi tính dầm cầu trục và liên kết của dầm – KHÔNG nhân vào tải lên khung"
+Cầu trục – hãm ngang,"TCVN 2737:2023 9.4: lực hãm ngang xe con = 0,05 (Q + Gxe) với cầu trục móc mềm, truyền lên một phía ray, chia đều cho các bánh"
+Cầu trục – hãm dọc,"TCVN 2737:2023 9.3: lực hãm dọc = 0,1 áp lực đứng tiêu chuẩn lớn nhất của các bánh bị hãm (không có số liệu thì lấy một nửa số bánh mỗi bên là bánh hãm)"
+Cầu trục – số cầu trục,"TCVN 2737:2023 9.11–9.13: lực đứng xét tối đa 2 cầu trục trên một đường ray, 4 cầu trục khi nhiều nhịp; lực ngang tối đa 2 cầu trục"
+Cầu trục – tổ hợp nhiều cầu trục,"TCVN 2737:2023 9.18: tổ hợp 2 cầu trục ψ = 0,85 (A1–A6), 0,95 (A7–A8); 4 cầu trục 0,70 / 0,80. Chế độ 'Nặng' gộp A6–A7 lấy hệ số A7 (bất lợi)"
+Cầu trục – catalogue,"THAM KHẢO: cầu trục 2 dầm chế độ trung bình, số liệu điển hình nội suy theo sức nâng và nhịp – PHẢI thay bằng catalogue nhà cung cấp (khai báo taiTrong.cauTruc[i]: pMax, pMin, trongLuong, xeCon, beRong, khoangCachBanh)"
+Tổ hợp cơ bản,"TCVN 2737:2023 6.4: tổ hợp cơ bản – tải tạm thời ngắn hạn chủ đạo ψ = 1,0; thứ hai 0,9; các tải còn lại 0,7 (tải thường xuyên ψ = 1)"
+Tổ hợp đặc biệt,"TCVN 2737:2023 6.5: tổ hợp đặc biệt – tải trọng đặc biệt ψ = 1, tải tạm thời ngắn hạn chủ đạo 0,5, các tải còn lại 0,3; tải thường xuyên γf = 1"

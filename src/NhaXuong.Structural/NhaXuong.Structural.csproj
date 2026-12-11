@@ -1,0 +1,19 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- Phần kết cấu. Mốc 4: lập tải trọng và tổ hợp theo TCVN 2737:2023 (chưa giải khung). -->
+  <PropertyGroup>
+    <TargetFramework>netstandard2.0</TargetFramework>
+    <RootNamespace>NhaXuong.Structural</RootNamespace>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="System.Text.Json" Version="8.0.5" />
+  </ItemGroup>
+  <ItemGroup>
+    <EmbeddedResource Include="CauHinh\*.json" LogicalName="NhaXuong.Structural.CauHinh.%(Filename)%(Extension)" />
+  </ItemGroup>
+  <ItemGroup>
+    <InternalsVisibleTo Include="NhaXuong.Structural.Tests" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\NhaXuong.Core\NhaXuong.Core.csproj" />
+  </ItemGroup>
+</Project>

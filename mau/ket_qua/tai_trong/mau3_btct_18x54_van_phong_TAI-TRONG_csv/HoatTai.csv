@@ -1,0 +1,10 @@
+﻿Vị trí,Công năng (mã),p tiêu chuẩn,γf,p tính toán,Căn cứ
+Mái,Mái không sử dụng (H),0.3,1.3,0.39,"TCVN 2737:2023 Bảng 4, vùng H (mái không sử dụng): 0,3 kN/m²; γf = 1,3 theo 8.3.5"
+Tầng 2: Phòng họp,"Phòng họp, hội trường có bàn ghế (C1)",3,1.3,3.9,"giả định: phòng họp, nhà ăn lấy 3,0 kN/m² (vùng C TCVN 2737:2023 Bảng 4) – kỹ sư kiểm tra"
+Tầng 2: Phòng làm việc,Văn phòng (B1),2,1.3,2.6,"TCVN 2737:2023 Bảng 4, vùng B1 (văn phòng): 2,0 kN/m²; γf = 1,3 theo 8.3.5"
+Tầng 2: WC nam,Văn phòng (B1),2,1.3,2.6,"TCVN 2737:2023 Bảng 4, vùng B1 (văn phòng): 2,0 kN/m²; γf = 1,3 theo 8.3.5"
+Tầng 2: WC nữ,Văn phòng (B1),2,1.3,2.6,"TCVN 2737:2023 Bảng 4, vùng B1 (văn phòng): 2,0 kN/m²; γf = 1,3 theo 8.3.5"
+Tầng 2: ô cầu thang,"Sảnh, hành lang, cầu thang (B4)",3,1.3,3.9,"TCVN 2737:2023 Bảng 4, vùng B4 (sảnh, hành lang, cầu thang phục vụ vùng B): 3,0 kN/m²"
+Tầng 2: Phòng giám đốc,Văn phòng (B1),2,1.3,2.6,"TCVN 2737:2023 Bảng 4, vùng B1 (văn phòng): 2,0 kN/m²; γf = 1,3 theo 8.3.5"
+Tầng 2: Phòng kế toán,Văn phòng (B1),2,1.3,2.6,"TCVN 2737:2023 Bảng 4, vùng B1 (văn phòng): 2,0 kN/m²; γf = 1,3 theo 8.3.5"
+Tầng 2: Hành lang,"Sảnh, hành lang, cầu thang (B4)",3,1.3,3.9,"TCVN 2737:2023 Bảng 4, vùng B4 (sảnh, hành lang, cầu thang phục vụ vùng B): 3,0 kN/m²"

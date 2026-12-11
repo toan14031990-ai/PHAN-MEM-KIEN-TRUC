@@ -1,0 +1,13 @@
+﻿Bộ phận,Lớp / thành phần,Diễn giải,g tiêu chuẩn,Đơn vị,Nhóm γf,γf,g tính toán
+Mái (trên 1 m² mặt dốc),"Tôn mái SongVuong dày 0,47 mm","78,5 × 0,00047 × 1,15",0.042,kN/m²,NhaMay,1.2,0.051
+Mái (trên 1 m² mặt dốc),Cách nhiệt BongThuyTinh dày 50 mm,"24 kg/m³ × 0,05 m × 0,00981",0.012,kN/m²,NhaMay,1.2,0.014
+Mái (trên 1 m² mặt dốc),Lưới thép đỡ cách nhiệt,tham khảo: lưới thép đỡ bông ≈ 1 kg/m²,0.01,kN/m²,NhaMay,1.2,0.012
+Mái (trên 1 m² mặt dốc),Xà gồ mái + giằng mái (sơ bộ),"sơ bộ: xà gồ C/Z 200 a = 1,2 m (≈ 5,5 kg/m²) + giằng mái, giằng xà gồ (≈ 1,5 kg/m²); mốc 8 thay bằng xà gồ tính",0.07,kN/m²,Thep,1.05,0.074
+Mái,Tổng (theo mặt dốc),,0.134,kN/m²,,,
+Mái,Quy về hình chiếu bằng,"chia cos α = 0,9950",0.135,kN/m²,,,
+Kèo / dầm mái,Trọng lượng bản thân (sơ bộ),"I600×200×6×8: A = 67,0 cm² × 78,5 × 1,1 (sơ bộ h = L/40 = 600 mm)",0.579,kN/m,Thep,1.05,0.608
+Cột khung,Trọng lượng bản thân cột 250×600 (sơ bộ),"I600×250×6×10: A = 84,8 cm² – ký hiệu cột sơ bộ (cấu hình tietDienCotKyHieu)",0.732,kN/m,Thep,1.05,0.769
+Dầm cầu trục nhịp 1,Dầm + ray Q = 5 T (sơ bộ),"sơ bộ (kinh nghiệm): dầm cầu trục tổ hợp + ray + phụ kiện, kN/m theo sức nâng; mốc 8 thay bằng dầm tính",0.8,kN/m,Thep,1.05,0.84
+Tường xây trục A (lên dầm móng),"GachRong dày 200, cao 1,5 m","(15 × 0,2 + 18 × 0,03) × 1,5 – truyền xuống dầm móng, không vào khung",5.31,kN/m,Xay,1.1,5.841
+Tường bao trục A (treo lên cột),"Tôn 1 lớp dày 0,45 mm","78,5 × 0,00045 × 1,15",0.041,kN/m²,NhaMay,1.2,0.049
+Tường bao,Xà gồ tường (sơ bộ),"sơ bộ: xà gồ vách C150–C200 a = 1,5 m + giằng",0.06,kN/m²,Thep,1.05,0.063

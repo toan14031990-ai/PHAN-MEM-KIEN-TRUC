@@ -11,6 +11,8 @@ nên bản vẽ, tính toán, mô hình ETABS/Revit và khối lượng luôn kh
 xuất bộ tờ *MẶT BẰNG KIẾN TRÚC*, *MẶT BẰNG TẦNG n KHỐI VĂN PHÒNG*, *THỐNG KÊ CỬA*.
 **Mốc 3 – mái, mặt đứng, mặt cắt:** mái (dạng, độ dốc, vươn mái/sênô, cửa trời, tấm lấy sáng, vật liệu), máng xối và ống thoát nước
 tự bố trí, cao độ tự tính, kiểm tra khe hở cầu trục; xuất *MẶT BẰNG MÁI*, 4 *MẶT ĐỨNG*, *MẶT CẮT 1-1* (ngang) và *2-2* (dọc).
+**Mốc 4 – tải trọng và tổ hợp (luồng B):** dự án `NhaXuong.Structural` lập tĩnh tải, hoạt tải, gió, cầu trục lên từng khung ngang
+và tổ hợp tải trọng theo TCVN 2737:2023 (chưa giải khung); lệnh `nhaxuong taitrong` xuất Excel + CSV để kiểm tra tay.
 Xem [TIEN_DO.md](TIEN_DO.md) để biết đã làm gì và việc còn lại.
 
 ## Cài đặt
@@ -53,6 +55,39 @@ Lệnh `ve` xuất cả bộ tờ: `<ten>_MB-DINH-VI.dxf`, `<ten>_MB-KIEN-TRUC.d
 Vị trí mặt cắt và hướng nhìn mặt đứng lấy đúng ký hiệu đặt trên mặt bằng kiến trúc; mọi cao độ đọc từ cùng một mô hình mái.
 
 Mã thoát: `0` thành công · `1` sai cú pháp lệnh · `2` dữ liệu nhập có lỗi (thông báo chỉ rõ ô sai, ví dụ `khoiNha.nhip[1]`) · `3` đã xuất nhưng bước tự kiểm tra trình bày còn vấn đề.
+
+## Tải trọng và tổ hợp
+
+```bash
+dotnet run --project src/NhaXuong.Cli -- taitrong mau/mau1_thep_1nhip_24x72.json --xuat ket_qua/
+```
+
+Xuất `ket_qua/<ten>_TAI-TRONG.xlsx` (mỗi bảng một trang: ThongSo, TinhTai, HoatTai, Gio, CauTruc, TruongHopTai, HinhHocKhung,
+TaiKhung, ToHop, CanCu; các ô diễn giải có công thức Excel để kiểm tra tay) và thư mục `<ten>_TAI-TRONG_csv/` cùng nội dung.
+
+| Tuỳ chọn | Ý nghĩa |
+|---|---|
+| `--xuat <tep.xlsx\|thu_muc>` | Tệp Excel đầu ra hoặc thư mục |
+| `--dinh-dang xlsx\|csv\|ca-hai` | Mặc định `ca-hai` |
+| `--cau-hinh-tai <tep.json>` | Thay bảng hệ số `src/NhaXuong.Structural/CauHinh/tai_trong.json` (mỗi hệ số ghi căn cứ điều khoản) |
+| `--tai-trong <tep.json>` | Khai báo tải riêng, thay cho mục `taiTrong` trong tệp mô hình |
+
+Mục tuỳ chọn `taiTrong` trong tệp mô hình (bỏ trống thì tự tính từ mô hình và cấu hình):
+
+```json
+"taiTrong": {
+  "gio": { "w0": 0.83, "ciDuong": 0.8, "ciAm": -0.5, "cachLayZe": "TheoCaoDo" },
+  "hoatTaiMai": 0.3,
+  "tinhTaiMaiThem": 0.15,
+  "cauTruc": [ { "pMax": 72, "pMin": 28, "xeCon": 21, "beRong": 5000, "khoangCachBanh": 3500, "hang": "catalogue hãng X" } ],
+  "sanThaoTac": [ { "ten": "Sàn kỹ thuật", "tuTrucNgang": "2", "denTrucNgang": "4", "tuTrucDoc": "A", "denTrucDoc": "B", "caoDo": 4500, "hoatTai": 5 } ],
+  "dacBiet": [ { "ten": "Xe nâng va vào cột", "phanTu": "C-A", "huong": "Ngang", "viTri": 1000, "giaTri": 50 } ]
+}
+```
+
+Đơn vị: kN, m (cao độ, kích thước khai báo vẫn là mm như phần còn lại của mô hình). Tải trong trường hợp tải là giá trị tiêu chuẩn;
+hệ số tổ hợp đã gồm γf × ψ. Đối chiếu với tính tay và ví dụ IBST: [mau/ket_qua/tai_trong/DOI_CHIEU.md](mau/ket_qua/tai_trong/DOI_CHIEU.md).
+`python3 -I tools/kiem_tra_xlsx.py <tep.xlsx>` tính lại mọi công thức trong tệp Excel bằng LibreOffice và so với giá trị phần mềm.
 
 ## Tệp mô hình JSON
 
@@ -125,13 +160,19 @@ NhaXuong.sln
 │  ├─ BanVe/                ToGiay, MatBangCoSo, MatBangDinhVi, MatBangKienTruc (cả nhà / từng tầng văn phòng), BangThongKeCua,
 │  │                         MatBangMai, HinhDungCoSo (cao độ, ghi chú vật liệu, ký hiệu chi tiết), MatDung, MatCat
 │  └─ CauHinh/              chuan_ban_ve.json, thu_vien_cua.json (nhúng sẵn): layer, chữ, dim, khổ giấy, khung tên, block cửa
+├─ src/NhaXuong.Structural  netstandard2.0 – tải trọng và tổ hợp theo TCVN 2737:2023
+│  ├─ TaiTrong/             LapTaiTrong (khung ngang, điểm vào), TinhTinhTaiHoatTai, TinhGio, TinhCauTruc, LapToHop, KhaiBaoTaiTrong
+│  ├─ Xuat/                 GhiBang: Excel .xlsx (không cần thư viện ngoài, có công thức) và CSV
+│  └─ CauHinh/              tai_trong.json (nhúng sẵn): mọi hệ số, bảng tra kèm điều khoản; catalogue cầu trục tham khảo
 ├─ src/NhaXuong.Cli         net8.0 – lệnh `nhaxuong`
 ├─ tests/NhaXuong.Tests     xUnit – chia trục, đặt tên trục, kiểm tra dữ liệu, bố trí cột, khe nhiệt, bản vẽ
-├─ mau/                     3 mô hình mẫu + ket_qua/ (DXF, PNG)
-└─ tools/ve_png.py          Render DXF → PNG để soát bản vẽ
+├─ tests/NhaXuong.Structural.Tests  xUnit – từng loại tải với số liệu tính tay, đối chiếu ví dụ IBST, tổ hợp, xuất Excel
+├─ mau/                     3 mô hình mẫu + ket_qua/ (DXF, PNG; tai_trong/: Excel, CSV, báo cáo đối chiếu)
+├─ tools/ve_png.py          Render DXF → PNG để soát bản vẽ
+└─ tools/kiem_tra_xlsx.py   Tính lại công thức Excel bảng tải bằng LibreOffice
 ```
 
-Các mốc sau dự kiến thêm `NhaXuong.Structural`, `NhaXuong.Etabs`, `NhaXuong.Revit`, `NhaXuong.AutoCAD`.
+Các mốc sau dự kiến thêm phần giải khung trong `NhaXuong.Structural`, `NhaXuong.Etabs`, `NhaXuong.Revit`, `NhaXuong.AutoCAD`.
 
 ## Thay chuẩn công ty
 

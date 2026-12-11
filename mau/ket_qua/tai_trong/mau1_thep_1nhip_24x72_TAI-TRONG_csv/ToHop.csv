@@ -1,0 +1,595 @@
+﻿Mã,Loại,Mô tả,TT1,TT4,HTM,GIO1,GIO2,GIO3,GIO4,GIO5,GIO6,GIO7,GIO8,CT1-DT,CT1-DP,CT1-HT,CT1-HP
+THCB001,cơ bản (TTGH I),"TT + 1,0×[HTM]",1.05,1.2,1.3,,,,,,,,,,,,
+THCB002,cơ bản (TTGH I),"TT + 1,0×[GIO1]",1.05,1.2,,2.1,,,,,,,,,,,
+THCB003,cơ bản (TTGH I),"TT + 1,0×[GIO2]",1.05,1.2,,,2.1,,,,,,,,,,
+THCB004,cơ bản (TTGH I),"TT + 1,0×[GIO3]",1.05,1.2,,,,2.1,,,,,,,,,
+THCB005,cơ bản (TTGH I),"TT + 1,0×[GIO4]",1.05,1.2,,,,,2.1,,,,,,,,
+THCB006,cơ bản (TTGH I),"TT + 1,0×[GIO5]",1.05,1.2,,,,,,2.1,,,,,,,
+THCB007,cơ bản (TTGH I),"TT + 1,0×[GIO6]",1.05,1.2,,,,,,,2.1,,,,,,
+THCB008,cơ bản (TTGH I),"TT + 1,0×[GIO7]",1.05,1.2,,,,,,,,2.1,,,,,
+THCB009,cơ bản (TTGH I),"TT + 1,0×[GIO8]",1.05,1.2,,,,,,,,,2.1,,,,
+THCB010,cơ bản (TTGH I),"TT + 1,0×[Nhịp 1, Dmax trái, T +]",1.05,1.2,,,,,,,,,,1.2,,1.2,
+THCB011,cơ bản (TTGH I),"TT + 1,0×[Nhịp 1, Dmax trái, T −]",1.05,1.2,,,,,,,,,,1.2,,-1.2,
+THCB012,cơ bản (TTGH I),"TT + 1,0×[Nhịp 1, Dmax phải, T +]",1.05,1.2,,,,,,,,,,,1.2,,1.2
+THCB013,cơ bản (TTGH I),"TT + 1,0×[Nhịp 1, Dmax phải, T −]",1.05,1.2,,,,,,,,,,,1.2,,-1.2
+THCB014,cơ bản (TTGH I),"TT + 1,0×[HTM] + 0,9×[GIO1]",1.05,1.2,1.3,1.89,,,,,,,,,,,
+THCB015,cơ bản (TTGH I),"TT + 1,0×[HTM] + 0,9×[GIO2]",1.05,1.2,1.3,,1.89,,,,,,,,,,
+THCB016,cơ bản (TTGH I),"TT + 1,0×[HTM] + 0,9×[GIO3]",1.05,1.2,1.3,,,1.89,,,,,,,,,
+THCB017,cơ bản (TTGH I),"TT + 1,0×[HTM] + 0,9×[GIO4]",1.05,1.2,1.3,,,,1.89,,,,,,,,
+THCB018,cơ bản (TTGH I),"TT + 1,0×[HTM] + 0,9×[GIO5]",1.05,1.2,1.3,,,,,1.89,,,,,,,
+THCB019,cơ bản (TTGH I),"TT + 1,0×[HTM] + 0,9×[GIO6]",1.05,1.2,1.3,,,,,,1.89,,,,,,
+THCB020,cơ bản (TTGH I),"TT + 1,0×[HTM] + 0,9×[GIO7]",1.05,1.2,1.3,,,,,,,1.89,,,,,
+THCB021,cơ bản (TTGH I),"TT + 1,0×[HTM] + 0,9×[GIO8]",1.05,1.2,1.3,,,,,,,,1.89,,,,
+THCB022,cơ bản (TTGH I),"TT + 1,0×[GIO1] + 0,9×[HTM]",1.05,1.2,1.17,2.1,,,,,,,,,,,
+THCB023,cơ bản (TTGH I),"TT + 1,0×[GIO2] + 0,9×[HTM]",1.05,1.2,1.17,,2.1,,,,,,,,,,
+THCB024,cơ bản (TTGH I),"TT + 1,0×[GIO3] + 0,9×[HTM]",1.05,1.2,1.17,,,2.1,,,,,,,,,
+THCB025,cơ bản (TTGH I),"TT + 1,0×[GIO4] + 0,9×[HTM]",1.05,1.2,1.17,,,,2.1,,,,,,,,
+THCB026,cơ bản (TTGH I),"TT + 1,0×[GIO5] + 0,9×[HTM]",1.05,1.2,1.17,,,,,2.1,,,,,,,
+THCB027,cơ bản (TTGH I),"TT + 1,0×[GIO6] + 0,9×[HTM]",1.05,1.2,1.17,,,,,,2.1,,,,,,
+THCB028,cơ bản (TTGH I),"TT + 1,0×[GIO7] + 0,9×[HTM]",1.05,1.2,1.17,,,,,,,2.1,,,,,
+THCB029,cơ bản (TTGH I),"TT + 1,0×[GIO8] + 0,9×[HTM]",1.05,1.2,1.17,,,,,,,,2.1,,,,
+THCB030,cơ bản (TTGH I),"TT + 1,0×[HTM] + 0,9×[Nhịp 1, Dmax trái, T +]",1.05,1.2,1.3,,,,,,,,,1.08,,1.08,
+THCB031,cơ bản (TTGH I),"TT + 1,0×[HTM] + 0,9×[Nhịp 1, Dmax trái, T −]",1.05,1.2,1.3,,,,,,,,,1.08,,-1.08,
+THCB032,cơ bản (TTGH I),"TT + 1,0×[HTM] + 0,9×[Nhịp 1, Dmax phải, T +]",1.05,1.2,1.3,,,,,,,,,,1.08,,1.08
+THCB033,cơ bản (TTGH I),"TT + 1,0×[HTM] + 0,9×[Nhịp 1, Dmax phải, T −]",1.05,1.2,1.3,,,,,,,,,,1.08,,-1.08
+THCB034,cơ bản (TTGH I),"TT + 1,0×[Nhịp 1, Dmax trái, T +] + 0,9×[HTM]",1.05,1.2,1.17,,,,,,,,,1.2,,1.2,
+THCB035,cơ bản (TTGH I),"TT + 1,0×[Nhịp 1, Dmax trái, T −] + 0,9×[HTM]",1.05,1.2,1.17,,,,,,,,,1.2,,-1.2,
+THCB036,cơ bản (TTGH I),"TT + 1,0×[Nhịp 1, Dmax phải, T +] + 0,9×[HTM]",1.05,1.2,1.17,,,,,,,,,,1.2,,1.2
+THCB037,cơ bản (TTGH I),"TT + 1,0×[Nhịp 1, Dmax phải, T −] + 0,9×[HTM]",1.05,1.2,1.17,,,,,,,,,,1.2,,-1.2
+THCB038,cơ bản (TTGH I),"TT + 1,0×[GIO1] + 0,9×[Nhịp 1, Dmax trái, T +]",1.05,1.2,,2.1,,,,,,,,1.08,,1.08,
+THCB039,cơ bản (TTGH I),"TT + 1,0×[GIO1] + 0,9×[Nhịp 1, Dmax trái, T −]",1.05,1.2,,2.1,,,,,,,,1.08,,-1.08,
+THCB040,cơ bản (TTGH I),"TT + 1,0×[GIO1] + 0,9×[Nhịp 1, Dmax phải, T +]",1.05,1.2,,2.1,,,,,,,,,1.08,,1.08
+THCB041,cơ bản (TTGH I),"TT + 1,0×[GIO1] + 0,9×[Nhịp 1, Dmax phải, T −]",1.05,1.2,,2.1,,,,,,,,,1.08,,-1.08
+THCB042,cơ bản (TTGH I),"TT + 1,0×[GIO2] + 0,9×[Nhịp 1, Dmax trái, T +]",1.05,1.2,,,2.1,,,,,,,1.08,,1.08,
+THCB043,cơ bản (TTGH I),"TT + 1,0×[GIO2] + 0,9×[Nhịp 1, Dmax trái, T −]",1.05,1.2,,,2.1,,,,,,,1.08,,-1.08,
+THCB044,cơ bản (TTGH I),"TT + 1,0×[GIO2] + 0,9×[Nhịp 1, Dmax phải, T +]",1.05,1.2,,,2.1,,,,,,,,1.08,,1.08
+THCB045,cơ bản (TTGH I),"TT + 1,0×[GIO2] + 0,9×[Nhịp 1, Dmax phải, T −]",1.05,1.2,,,2.1,,,,,,,,1.08,,-1.08
+THCB046,cơ bản (TTGH I),"TT + 1,0×[GIO3] + 0,9×[Nhịp 1, Dmax trái, T +]",1.05,1.2,,,,2.1,,,,,,1.08,,1.08,
+THCB047,cơ bản (TTGH I),"TT + 1,0×[GIO3] + 0,9×[Nhịp 1, Dmax trái, T −]",1.05,1.2,,,,2.1,,,,,,1.08,,-1.08,
+THCB048,cơ bản (TTGH I),"TT + 1,0×[GIO3] + 0,9×[Nhịp 1, Dmax phải, T +]",1.05,1.2,,,,2.1,,,,,,,1.08,,1.08
+THCB049,cơ bản (TTGH I),"TT + 1,0×[GIO3] + 0,9×[Nhịp 1, Dmax phải, T −]",1.05,1.2,,,,2.1,,,,,,,1.08,,-1.08
+THCB050,cơ bản (TTGH I),"TT + 1,0×[GIO4] + 0,9×[Nhịp 1, Dmax trái, T +]",1.05,1.2,,,,,2.1,,,,,1.08,,1.08,
+THCB051,cơ bản (TTGH I),"TT + 1,0×[GIO4] + 0,9×[Nhịp 1, Dmax trái, T −]",1.05,1.2,,,,,2.1,,,,,1.08,,-1.08,
+THCB052,cơ bản (TTGH I),"TT + 1,0×[GIO4] + 0,9×[Nhịp 1, Dmax phải, T +]",1.05,1.2,,,,,2.1,,,,,,1.08,,1.08
+THCB053,cơ bản (TTGH I),"TT + 1,0×[GIO4] + 0,9×[Nhịp 1, Dmax phải, T −]",1.05,1.2,,,,,2.1,,,,,,1.08,,-1.08
+THCB054,cơ bản (TTGH I),"TT + 1,0×[GIO5] + 0,9×[Nhịp 1, Dmax trái, T +]",1.05,1.2,,,,,,2.1,,,,1.08,,1.08,
+THCB055,cơ bản (TTGH I),"TT + 1,0×[GIO5] + 0,9×[Nhịp 1, Dmax trái, T −]",1.05,1.2,,,,,,2.1,,,,1.08,,-1.08,
+THCB056,cơ bản (TTGH I),"TT + 1,0×[GIO5] + 0,9×[Nhịp 1, Dmax phải, T +]",1.05,1.2,,,,,,2.1,,,,,1.08,,1.08
+THCB057,cơ bản (TTGH I),"TT + 1,0×[GIO5] + 0,9×[Nhịp 1, Dmax phải, T −]",1.05,1.2,,,,,,2.1,,,,,1.08,,-1.08
+THCB058,cơ bản (TTGH I),"TT + 1,0×[GIO6] + 0,9×[Nhịp 1, Dmax trái, T +]",1.05,1.2,,,,,,,2.1,,,1.08,,1.08,
+THCB059,cơ bản (TTGH I),"TT + 1,0×[GIO6] + 0,9×[Nhịp 1, Dmax trái, T −]",1.05,1.2,,,,,,,2.1,,,1.08,,-1.08,
+THCB060,cơ bản (TTGH I),"TT + 1,0×[GIO6] + 0,9×[Nhịp 1, Dmax phải, T +]",1.05,1.2,,,,,,,2.1,,,,1.08,,1.08
+THCB061,cơ bản (TTGH I),"TT + 1,0×[GIO6] + 0,9×[Nhịp 1, Dmax phải, T −]",1.05,1.2,,,,,,,2.1,,,,1.08,,-1.08
+THCB062,cơ bản (TTGH I),"TT + 1,0×[GIO7] + 0,9×[Nhịp 1, Dmax trái, T +]",1.05,1.2,,,,,,,,2.1,,1.08,,1.08,
+THCB063,cơ bản (TTGH I),"TT + 1,0×[GIO7] + 0,9×[Nhịp 1, Dmax trái, T −]",1.05,1.2,,,,,,,,2.1,,1.08,,-1.08,
+THCB064,cơ bản (TTGH I),"TT + 1,0×[GIO7] + 0,9×[Nhịp 1, Dmax phải, T +]",1.05,1.2,,,,,,,,2.1,,,1.08,,1.08
+THCB065,cơ bản (TTGH I),"TT + 1,0×[GIO7] + 0,9×[Nhịp 1, Dmax phải, T −]",1.05,1.2,,,,,,,,2.1,,,1.08,,-1.08
+THCB066,cơ bản (TTGH I),"TT + 1,0×[GIO8] + 0,9×[Nhịp 1, Dmax trái, T +]",1.05,1.2,,,,,,,,,2.1,1.08,,1.08,
+THCB067,cơ bản (TTGH I),"TT + 1,0×[GIO8] + 0,9×[Nhịp 1, Dmax trái, T −]",1.05,1.2,,,,,,,,,2.1,1.08,,-1.08,
+THCB068,cơ bản (TTGH I),"TT + 1,0×[GIO8] + 0,9×[Nhịp 1, Dmax phải, T +]",1.05,1.2,,,,,,,,,2.1,,1.08,,1.08
+THCB069,cơ bản (TTGH I),"TT + 1,0×[GIO8] + 0,9×[Nhịp 1, Dmax phải, T −]",1.05,1.2,,,,,,,,,2.1,,1.08,,-1.08
+THCB070,cơ bản (TTGH I),"TT + 1,0×[Nhịp 1, Dmax trái, T +] + 0,9×[GIO1]",1.05,1.2,,1.89,,,,,,,,1.2,,1.2,
+THCB071,cơ bản (TTGH I),"TT + 1,0×[Nhịp 1, Dmax trái, T +] + 0,9×[GIO2]",1.05,1.2,,,1.89,,,,,,,1.2,,1.2,
+THCB072,cơ bản (TTGH I),"TT + 1,0×[Nhịp 1, Dmax trái, T +] + 0,9×[GIO3]",1.05,1.2,,,,1.89,,,,,,1.2,,1.2,
+THCB073,cơ bản (TTGH I),"TT + 1,0×[Nhịp 1, Dmax trái, T +] + 0,9×[GIO4]",1.05,1.2,,,,,1.89,,,,,1.2,,1.2,
+THCB074,cơ bản (TTGH I),"TT + 1,0×[Nhịp 1, Dmax trái, T +] + 0,9×[GIO5]",1.05,1.2,,,,,,1.89,,,,1.2,,1.2,
+THCB075,cơ bản (TTGH I),"TT + 1,0×[Nhịp 1, Dmax trái, T +] + 0,9×[GIO6]",1.05,1.2,,,,,,,1.89,,,1.2,,1.2,
+THCB076,cơ bản (TTGH I),"TT + 1,0×[Nhịp 1, Dmax trái, T +] + 0,9×[GIO7]",1.05,1.2,,,,,,,,1.89,,1.2,,1.2,
+THCB077,cơ bản (TTGH I),"TT + 1,0×[Nhịp 1, Dmax trái, T +] + 0,9×[GIO8]",1.05,1.2,,,,,,,,,1.89,1.2,,1.2,
+THCB078,cơ bản (TTGH I),"TT + 1,0×[Nhịp 1, Dmax trái, T −] + 0,9×[GIO1]",1.05,1.2,,1.89,,,,,,,,1.2,,-1.2,
+THCB079,cơ bản (TTGH I),"TT + 1,0×[Nhịp 1, Dmax trái, T −] + 0,9×[GIO2]",1.05,1.2,,,1.89,,,,,,,1.2,,-1.2,
+THCB080,cơ bản (TTGH I),"TT + 1,0×[Nhịp 1, Dmax trái, T −] + 0,9×[GIO3]",1.05,1.2,,,,1.89,,,,,,1.2,,-1.2,
+THCB081,cơ bản (TTGH I),"TT + 1,0×[Nhịp 1, Dmax trái, T −] + 0,9×[GIO4]",1.05,1.2,,,,,1.89,,,,,1.2,,-1.2,
+THCB082,cơ bản (TTGH I),"TT + 1,0×[Nhịp 1, Dmax trái, T −] + 0,9×[GIO5]",1.05,1.2,,,,,,1.89,,,,1.2,,-1.2,
+THCB083,cơ bản (TTGH I),"TT + 1,0×[Nhịp 1, Dmax trái, T −] + 0,9×[GIO6]",1.05,1.2,,,,,,,1.89,,,1.2,,-1.2,
+THCB084,cơ bản (TTGH I),"TT + 1,0×[Nhịp 1, Dmax trái, T −] + 0,9×[GIO7]",1.05,1.2,,,,,,,,1.89,,1.2,,-1.2,
+THCB085,cơ bản (TTGH I),"TT + 1,0×[Nhịp 1, Dmax trái, T −] + 0,9×[GIO8]",1.05,1.2,,,,,,,,,1.89,1.2,,-1.2,
+THCB086,cơ bản (TTGH I),"TT + 1,0×[Nhịp 1, Dmax phải, T +] + 0,9×[GIO1]",1.05,1.2,,1.89,,,,,,,,,1.2,,1.2
+THCB087,cơ bản (TTGH I),"TT + 1,0×[Nhịp 1, Dmax phải, T +] + 0,9×[GIO2]",1.05,1.2,,,1.89,,,,,,,,1.2,,1.2
+THCB088,cơ bản (TTGH I),"TT + 1,0×[Nhịp 1, Dmax phải, T +] + 0,9×[GIO3]",1.05,1.2,,,,1.89,,,,,,,1.2,,1.2
+THCB089,cơ bản (TTGH I),"TT + 1,0×[Nhịp 1, Dmax phải, T +] + 0,9×[GIO4]",1.05,1.2,,,,,1.89,,,,,,1.2,,1.2
+THCB090,cơ bản (TTGH I),"TT + 1,0×[Nhịp 1, Dmax phải, T +] + 0,9×[GIO5]",1.05,1.2,,,,,,1.89,,,,,1.2,,1.2
+THCB091,cơ bản (TTGH I),"TT + 1,0×[Nhịp 1, Dmax phải, T +] + 0,9×[GIO6]",1.05,1.2,,,,,,,1.89,,,,1.2,,1.2
+THCB092,cơ bản (TTGH I),"TT + 1,0×[Nhịp 1, Dmax phải, T +] + 0,9×[GIO7]",1.05,1.2,,,,,,,,1.89,,,1.2,,1.2
+THCB093,cơ bản (TTGH I),"TT + 1,0×[Nhịp 1, Dmax phải, T +] + 0,9×[GIO8]",1.05,1.2,,,,,,,,,1.89,,1.2,,1.2
+THCB094,cơ bản (TTGH I),"TT + 1,0×[Nhịp 1, Dmax phải, T −] + 0,9×[GIO1]",1.05,1.2,,1.89,,,,,,,,,1.2,,-1.2
+THCB095,cơ bản (TTGH I),"TT + 1,0×[Nhịp 1, Dmax phải, T −] + 0,9×[GIO2]",1.05,1.2,,,1.89,,,,,,,,1.2,,-1.2
+THCB096,cơ bản (TTGH I),"TT + 1,0×[Nhịp 1, Dmax phải, T −] + 0,9×[GIO3]",1.05,1.2,,,,1.89,,,,,,,1.2,,-1.2
+THCB097,cơ bản (TTGH I),"TT + 1,0×[Nhịp 1, Dmax phải, T −] + 0,9×[GIO4]",1.05,1.2,,,,,1.89,,,,,,1.2,,-1.2
+THCB098,cơ bản (TTGH I),"TT + 1,0×[Nhịp 1, Dmax phải, T −] + 0,9×[GIO5]",1.05,1.2,,,,,,1.89,,,,,1.2,,-1.2
+THCB099,cơ bản (TTGH I),"TT + 1,0×[Nhịp 1, Dmax phải, T −] + 0,9×[GIO6]",1.05,1.2,,,,,,,1.89,,,,1.2,,-1.2
+THCB100,cơ bản (TTGH I),"TT + 1,0×[Nhịp 1, Dmax phải, T −] + 0,9×[GIO7]",1.05,1.2,,,,,,,,1.89,,,1.2,,-1.2
+THCB101,cơ bản (TTGH I),"TT + 1,0×[Nhịp 1, Dmax phải, T −] + 0,9×[GIO8]",1.05,1.2,,,,,,,,,1.89,,1.2,,-1.2
+THCB102,cơ bản (TTGH I),"TT + 1,0×[HTM] + 0,9×[GIO1] + 0,7×[Nhịp 1, Dmax trái, T +]",1.05,1.2,1.3,1.89,,,,,,,,0.84,,0.84,
+THCB103,cơ bản (TTGH I),"TT + 1,0×[HTM] + 0,9×[GIO1] + 0,7×[Nhịp 1, Dmax trái, T −]",1.05,1.2,1.3,1.89,,,,,,,,0.84,,-0.84,
+THCB104,cơ bản (TTGH I),"TT + 1,0×[HTM] + 0,9×[GIO1] + 0,7×[Nhịp 1, Dmax phải, T +]",1.05,1.2,1.3,1.89,,,,,,,,,0.84,,0.84
+THCB105,cơ bản (TTGH I),"TT + 1,0×[HTM] + 0,9×[GIO1] + 0,7×[Nhịp 1, Dmax phải, T −]",1.05,1.2,1.3,1.89,,,,,,,,,0.84,,-0.84
+THCB106,cơ bản (TTGH I),"TT + 1,0×[HTM] + 0,9×[GIO2] + 0,7×[Nhịp 1, Dmax trái, T +]",1.05,1.2,1.3,,1.89,,,,,,,0.84,,0.84,
+THCB107,cơ bản (TTGH I),"TT + 1,0×[HTM] + 0,9×[GIO2] + 0,7×[Nhịp 1, Dmax trái, T −]",1.05,1.2,1.3,,1.89,,,,,,,0.84,,-0.84,
+THCB108,cơ bản (TTGH I),"TT + 1,0×[HTM] + 0,9×[GIO2] + 0,7×[Nhịp 1, Dmax phải, T +]",1.05,1.2,1.3,,1.89,,,,,,,,0.84,,0.84
+THCB109,cơ bản (TTGH I),"TT + 1,0×[HTM] + 0,9×[GIO2] + 0,7×[Nhịp 1, Dmax phải, T −]",1.05,1.2,1.3,,1.89,,,,,,,,0.84,,-0.84
+THCB110,cơ bản (TTGH I),"TT + 1,0×[HTM] + 0,9×[GIO3] + 0,7×[Nhịp 1, Dmax trái, T +]",1.05,1.2,1.3,,,1.89,,,,,,0.84,,0.84,
+THCB111,cơ bản (TTGH I),"TT + 1,0×[HTM] + 0,9×[GIO3] + 0,7×[Nhịp 1, Dmax trái, T −]",1.05,1.2,1.3,,,1.89,,,,,,0.84,,-0.84,
+THCB112,cơ bản (TTGH I),"TT + 1,0×[HTM] + 0,9×[GIO3] + 0,7×[Nhịp 1, Dmax phải, T +]",1.05,1.2,1.3,,,1.89,,,,,,,0.84,,0.84
+THCB113,cơ bản (TTGH I),"TT + 1,0×[HTM] + 0,9×[GIO3] + 0,7×[Nhịp 1, Dmax phải, T −]",1.05,1.2,1.3,,,1.89,,,,,,,0.84,,-0.84
+THCB114,cơ bản (TTGH I),"TT + 1,0×[HTM] + 0,9×[GIO4] + 0,7×[Nhịp 1, Dmax trái, T +]",1.05,1.2,1.3,,,,1.89,,,,,0.84,,0.84,
+THCB115,cơ bản (TTGH I),"TT + 1,0×[HTM] + 0,9×[GIO4] + 0,7×[Nhịp 1, Dmax trái, T −]",1.05,1.2,1.3,,,,1.89,,,,,0.84,,-0.84,
+THCB116,cơ bản (TTGH I),"TT + 1,0×[HTM] + 0,9×[GIO4] + 0,7×[Nhịp 1, Dmax phải, T +]",1.05,1.2,1.3,,,,1.89,,,,,,0.84,,0.84
+THCB117,cơ bản (TTGH I),"TT + 1,0×[HTM] + 0,9×[GIO4] + 0,7×[Nhịp 1, Dmax phải, T −]",1.05,1.2,1.3,,,,1.89,,,,,,0.84,,-0.84
+THCB118,cơ bản (TTGH I),"TT + 1,0×[HTM] + 0,9×[GIO5] + 0,7×[Nhịp 1, Dmax trái, T +]",1.05,1.2,1.3,,,,,1.89,,,,0.84,,0.84,
+THCB119,cơ bản (TTGH I),"TT + 1,0×[HTM] + 0,9×[GIO5] + 0,7×[Nhịp 1, Dmax trái, T −]",1.05,1.2,1.3,,,,,1.89,,,,0.84,,-0.84,
+THCB120,cơ bản (TTGH I),"TT + 1,0×[HTM] + 0,9×[GIO5] + 0,7×[Nhịp 1, Dmax phải, T +]",1.05,1.2,1.3,,,,,1.89,,,,,0.84,,0.84
+THCB121,cơ bản (TTGH I),"TT + 1,0×[HTM] + 0,9×[GIO5] + 0,7×[Nhịp 1, Dmax phải, T −]",1.05,1.2,1.3,,,,,1.89,,,,,0.84,,-0.84
+THCB122,cơ bản (TTGH I),"TT + 1,0×[HTM] + 0,9×[GIO6] + 0,7×[Nhịp 1, Dmax trái, T +]",1.05,1.2,1.3,,,,,,1.89,,,0.84,,0.84,
+THCB123,cơ bản (TTGH I),"TT + 1,0×[HTM] + 0,9×[GIO6] + 0,7×[Nhịp 1, Dmax trái, T −]",1.05,1.2,1.3,,,,,,1.89,,,0.84,,-0.84,
+THCB124,cơ bản (TTGH I),"TT + 1,0×[HTM] + 0,9×[GIO6] + 0,7×[Nhịp 1, Dmax phải, T +]",1.05,1.2,1.3,,,,,,1.89,,,,0.84,,0.84
+THCB125,cơ bản (TTGH I),"TT + 1,0×[HTM] + 0,9×[GIO6] + 0,7×[Nhịp 1, Dmax phải, T −]",1.05,1.2,1.3,,,,,,1.89,,,,0.84,,-0.84
+THCB126,cơ bản (TTGH I),"TT + 1,0×[HTM] + 0,9×[GIO7] + 0,7×[Nhịp 1, Dmax trái, T +]",1.05,1.2,1.3,,,,,,,1.89,,0.84,,0.84,
+THCB127,cơ bản (TTGH I),"TT + 1,0×[HTM] + 0,9×[GIO7] + 0,7×[Nhịp 1, Dmax trái, T −]",1.05,1.2,1.3,,,,,,,1.89,,0.84,,-0.84,
+THCB128,cơ bản (TTGH I),"TT + 1,0×[HTM] + 0,9×[GIO7] + 0,7×[Nhịp 1, Dmax phải, T +]",1.05,1.2,1.3,,,,,,,1.89,,,0.84,,0.84
+THCB129,cơ bản (TTGH I),"TT + 1,0×[HTM] + 0,9×[GIO7] + 0,7×[Nhịp 1, Dmax phải, T −]",1.05,1.2,1.3,,,,,,,1.89,,,0.84,,-0.84
+THCB130,cơ bản (TTGH I),"TT + 1,0×[HTM] + 0,9×[GIO8] + 0,7×[Nhịp 1, Dmax trái, T +]",1.05,1.2,1.3,,,,,,,,1.89,0.84,,0.84,
+THCB131,cơ bản (TTGH I),"TT + 1,0×[HTM] + 0,9×[GIO8] + 0,7×[Nhịp 1, Dmax trái, T −]",1.05,1.2,1.3,,,,,,,,1.89,0.84,,-0.84,
+THCB132,cơ bản (TTGH I),"TT + 1,0×[HTM] + 0,9×[GIO8] + 0,7×[Nhịp 1, Dmax phải, T +]",1.05,1.2,1.3,,,,,,,,1.89,,0.84,,0.84
+THCB133,cơ bản (TTGH I),"TT + 1,0×[HTM] + 0,9×[GIO8] + 0,7×[Nhịp 1, Dmax phải, T −]",1.05,1.2,1.3,,,,,,,,1.89,,0.84,,-0.84
+THCB134,cơ bản (TTGH I),"TT + 1,0×[HTM] + 0,9×[Nhịp 1, Dmax trái, T +] + 0,7×[GIO1]",1.05,1.2,1.3,1.47,,,,,,,,1.08,,1.08,
+THCB135,cơ bản (TTGH I),"TT + 1,0×[HTM] + 0,9×[Nhịp 1, Dmax trái, T +] + 0,7×[GIO2]",1.05,1.2,1.3,,1.47,,,,,,,1.08,,1.08,
+THCB136,cơ bản (TTGH I),"TT + 1,0×[HTM] + 0,9×[Nhịp 1, Dmax trái, T +] + 0,7×[GIO3]",1.05,1.2,1.3,,,1.47,,,,,,1.08,,1.08,
+THCB137,cơ bản (TTGH I),"TT + 1,0×[HTM] + 0,9×[Nhịp 1, Dmax trái, T +] + 0,7×[GIO4]",1.05,1.2,1.3,,,,1.47,,,,,1.08,,1.08,
+THCB138,cơ bản (TTGH I),"TT + 1,0×[HTM] + 0,9×[Nhịp 1, Dmax trái, T +] + 0,7×[GIO5]",1.05,1.2,1.3,,,,,1.47,,,,1.08,,1.08,
+THCB139,cơ bản (TTGH I),"TT + 1,0×[HTM] + 0,9×[Nhịp 1, Dmax trái, T +] + 0,7×[GIO6]",1.05,1.2,1.3,,,,,,1.47,,,1.08,,1.08,
+THCB140,cơ bản (TTGH I),"TT + 1,0×[HTM] + 0,9×[Nhịp 1, Dmax trái, T +] + 0,7×[GIO7]",1.05,1.2,1.3,,,,,,,1.47,,1.08,,1.08,
+THCB141,cơ bản (TTGH I),"TT + 1,0×[HTM] + 0,9×[Nhịp 1, Dmax trái, T +] + 0,7×[GIO8]",1.05,1.2,1.3,,,,,,,,1.47,1.08,,1.08,
+THCB142,cơ bản (TTGH I),"TT + 1,0×[HTM] + 0,9×[Nhịp 1, Dmax trái, T −] + 0,7×[GIO1]",1.05,1.2,1.3,1.47,,,,,,,,1.08,,-1.08,
+THCB143,cơ bản (TTGH I),"TT + 1,0×[HTM] + 0,9×[Nhịp 1, Dmax trái, T −] + 0,7×[GIO2]",1.05,1.2,1.3,,1.47,,,,,,,1.08,,-1.08,
+THCB144,cơ bản (TTGH I),"TT + 1,0×[HTM] + 0,9×[Nhịp 1, Dmax trái, T −] + 0,7×[GIO3]",1.05,1.2,1.3,,,1.47,,,,,,1.08,,-1.08,
+THCB145,cơ bản (TTGH I),"TT + 1,0×[HTM] + 0,9×[Nhịp 1, Dmax trái, T −] + 0,7×[GIO4]",1.05,1.2,1.3,,,,1.47,,,,,1.08,,-1.08,
+THCB146,cơ bản (TTGH I),"TT + 1,0×[HTM] + 0,9×[Nhịp 1, Dmax trái, T −] + 0,7×[GIO5]",1.05,1.2,1.3,,,,,1.47,,,,1.08,,-1.08,
+THCB147,cơ bản (TTGH I),"TT + 1,0×[HTM] + 0,9×[Nhịp 1, Dmax trái, T −] + 0,7×[GIO6]",1.05,1.2,1.3,,,,,,1.47,,,1.08,,-1.08,
+THCB148,cơ bản (TTGH I),"TT + 1,0×[HTM] + 0,9×[Nhịp 1, Dmax trái, T −] + 0,7×[GIO7]",1.05,1.2,1.3,,,,,,,1.47,,1.08,,-1.08,
+THCB149,cơ bản (TTGH I),"TT + 1,0×[HTM] + 0,9×[Nhịp 1, Dmax trái, T −] + 0,7×[GIO8]",1.05,1.2,1.3,,,,,,,,1.47,1.08,,-1.08,
+THCB150,cơ bản (TTGH I),"TT + 1,0×[HTM] + 0,9×[Nhịp 1, Dmax phải, T +] + 0,7×[GIO1]",1.05,1.2,1.3,1.47,,,,,,,,,1.08,,1.08
+THCB151,cơ bản (TTGH I),"TT + 1,0×[HTM] + 0,9×[Nhịp 1, Dmax phải, T +] + 0,7×[GIO2]",1.05,1.2,1.3,,1.47,,,,,,,,1.08,,1.08
+THCB152,cơ bản (TTGH I),"TT + 1,0×[HTM] + 0,9×[Nhịp 1, Dmax phải, T +] + 0,7×[GIO3]",1.05,1.2,1.3,,,1.47,,,,,,,1.08,,1.08
+THCB153,cơ bản (TTGH I),"TT + 1,0×[HTM] + 0,9×[Nhịp 1, Dmax phải, T +] + 0,7×[GIO4]",1.05,1.2,1.3,,,,1.47,,,,,,1.08,,1.08
+THCB154,cơ bản (TTGH I),"TT + 1,0×[HTM] + 0,9×[Nhịp 1, Dmax phải, T +] + 0,7×[GIO5]",1.05,1.2,1.3,,,,,1.47,,,,,1.08,,1.08
+THCB155,cơ bản (TTGH I),"TT + 1,0×[HTM] + 0,9×[Nhịp 1, Dmax phải, T +] + 0,7×[GIO6]",1.05,1.2,1.3,,,,,,1.47,,,,1.08,,1.08
+THCB156,cơ bản (TTGH I),"TT + 1,0×[HTM] + 0,9×[Nhịp 1, Dmax phải, T +] + 0,7×[GIO7]",1.05,1.2,1.3,,,,,,,1.47,,,1.08,,1.08
+THCB157,cơ bản (TTGH I),"TT + 1,0×[HTM] + 0,9×[Nhịp 1, Dmax phải, T +] + 0,7×[GIO8]",1.05,1.2,1.3,,,,,,,,1.47,,1.08,,1.08
+THCB158,cơ bản (TTGH I),"TT + 1,0×[HTM] + 0,9×[Nhịp 1, Dmax phải, T −] + 0,7×[GIO1]",1.05,1.2,1.3,1.47,,,,,,,,,1.08,,-1.08
+THCB159,cơ bản (TTGH I),"TT + 1,0×[HTM] + 0,9×[Nhịp 1, Dmax phải, T −] + 0,7×[GIO2]",1.05,1.2,1.3,,1.47,,,,,,,,1.08,,-1.08
+THCB160,cơ bản (TTGH I),"TT + 1,0×[HTM] + 0,9×[Nhịp 1, Dmax phải, T −] + 0,7×[GIO3]",1.05,1.2,1.3,,,1.47,,,,,,,1.08,,-1.08
+THCB161,cơ bản (TTGH I),"TT + 1,0×[HTM] + 0,9×[Nhịp 1, Dmax phải, T −] + 0,7×[GIO4]",1.05,1.2,1.3,,,,1.47,,,,,,1.08,,-1.08
+THCB162,cơ bản (TTGH I),"TT + 1,0×[HTM] + 0,9×[Nhịp 1, Dmax phải, T −] + 0,7×[GIO5]",1.05,1.2,1.3,,,,,1.47,,,,,1.08,,-1.08
+THCB163,cơ bản (TTGH I),"TT + 1,0×[HTM] + 0,9×[Nhịp 1, Dmax phải, T −] + 0,7×[GIO6]",1.05,1.2,1.3,,,,,,1.47,,,,1.08,,-1.08
+THCB164,cơ bản (TTGH I),"TT + 1,0×[HTM] + 0,9×[Nhịp 1, Dmax phải, T −] + 0,7×[GIO7]",1.05,1.2,1.3,,,,,,,1.47,,,1.08,,-1.08
+THCB165,cơ bản (TTGH I),"TT + 1,0×[HTM] + 0,9×[Nhịp 1, Dmax phải, T −] + 0,7×[GIO8]",1.05,1.2,1.3,,,,,,,,1.47,,1.08,,-1.08
+THCB166,cơ bản (TTGH I),"TT + 1,0×[GIO1] + 0,9×[HTM] + 0,7×[Nhịp 1, Dmax trái, T +]",1.05,1.2,1.17,2.1,,,,,,,,0.84,,0.84,
+THCB167,cơ bản (TTGH I),"TT + 1,0×[GIO1] + 0,9×[HTM] + 0,7×[Nhịp 1, Dmax trái, T −]",1.05,1.2,1.17,2.1,,,,,,,,0.84,,-0.84,
+THCB168,cơ bản (TTGH I),"TT + 1,0×[GIO1] + 0,9×[HTM] + 0,7×[Nhịp 1, Dmax phải, T +]",1.05,1.2,1.17,2.1,,,,,,,,,0.84,,0.84
+THCB169,cơ bản (TTGH I),"TT + 1,0×[GIO1] + 0,9×[HTM] + 0,7×[Nhịp 1, Dmax phải, T −]",1.05,1.2,1.17,2.1,,,,,,,,,0.84,,-0.84
+THCB170,cơ bản (TTGH I),"TT + 1,0×[GIO2] + 0,9×[HTM] + 0,7×[Nhịp 1, Dmax trái, T +]",1.05,1.2,1.17,,2.1,,,,,,,0.84,,0.84,
+THCB171,cơ bản (TTGH I),"TT + 1,0×[GIO2] + 0,9×[HTM] + 0,7×[Nhịp 1, Dmax trái, T −]",1.05,1.2,1.17,,2.1,,,,,,,0.84,,-0.84,
+THCB172,cơ bản (TTGH I),"TT + 1,0×[GIO2] + 0,9×[HTM] + 0,7×[Nhịp 1, Dmax phải, T +]",1.05,1.2,1.17,,2.1,,,,,,,,0.84,,0.84
+THCB173,cơ bản (TTGH I),"TT + 1,0×[GIO2] + 0,9×[HTM] + 0,7×[Nhịp 1, Dmax phải, T −]",1.05,1.2,1.17,,2.1,,,,,,,,0.84,,-0.84
+THCB174,cơ bản (TTGH I),"TT + 1,0×[GIO3] + 0,9×[HTM] + 0,7×[Nhịp 1, Dmax trái, T +]",1.05,1.2,1.17,,,2.1,,,,,,0.84,,0.84,
+THCB175,cơ bản (TTGH I),"TT + 1,0×[GIO3] + 0,9×[HTM] + 0,7×[Nhịp 1, Dmax trái, T −]",1.05,1.2,1.17,,,2.1,,,,,,0.84,,-0.84,
+THCB176,cơ bản (TTGH I),"TT + 1,0×[GIO3] + 0,9×[HTM] + 0,7×[Nhịp 1, Dmax phải, T +]",1.05,1.2,1.17,,,2.1,,,,,,,0.84,,0.84
+THCB177,cơ bản (TTGH I),"TT + 1,0×[GIO3] + 0,9×[HTM] + 0,7×[Nhịp 1, Dmax phải, T −]",1.05,1.2,1.17,,,2.1,,,,,,,0.84,,-0.84
+THCB178,cơ bản (TTGH I),"TT + 1,0×[GIO4] + 0,9×[HTM] + 0,7×[Nhịp 1, Dmax trái, T +]",1.05,1.2,1.17,,,,2.1,,,,,0.84,,0.84,
+THCB179,cơ bản (TTGH I),"TT + 1,0×[GIO4] + 0,9×[HTM] + 0,7×[Nhịp 1, Dmax trái, T −]",1.05,1.2,1.17,,,,2.1,,,,,0.84,,-0.84,
+THCB180,cơ bản (TTGH I),"TT + 1,0×[GIO4] + 0,9×[HTM] + 0,7×[Nhịp 1, Dmax phải, T +]",1.05,1.2,1.17,,,,2.1,,,,,,0.84,,0.84
+THCB181,cơ bản (TTGH I),"TT + 1,0×[GIO4] + 0,9×[HTM] + 0,7×[Nhịp 1, Dmax phải, T −]",1.05,1.2,1.17,,,,2.1,,,,,,0.84,,-0.84
+THCB182,cơ bản (TTGH I),"TT + 1,0×[GIO5] + 0,9×[HTM] + 0,7×[Nhịp 1, Dmax trái, T +]",1.05,1.2,1.17,,,,,2.1,,,,0.84,,0.84,
+THCB183,cơ bản (TTGH I),"TT + 1,0×[GIO5] + 0,9×[HTM] + 0,7×[Nhịp 1, Dmax trái, T −]",1.05,1.2,1.17,,,,,2.1,,,,0.84,,-0.84,
+THCB184,cơ bản (TTGH I),"TT + 1,0×[GIO5] + 0,9×[HTM] + 0,7×[Nhịp 1, Dmax phải, T +]",1.05,1.2,1.17,,,,,2.1,,,,,0.84,,0.84
+THCB185,cơ bản (TTGH I),"TT + 1,0×[GIO5] + 0,9×[HTM] + 0,7×[Nhịp 1, Dmax phải, T −]",1.05,1.2,1.17,,,,,2.1,,,,,0.84,,-0.84
+THCB186,cơ bản (TTGH I),"TT + 1,0×[GIO6] + 0,9×[HTM] + 0,7×[Nhịp 1, Dmax trái, T +]",1.05,1.2,1.17,,,,,,2.1,,,0.84,,0.84,
+THCB187,cơ bản (TTGH I),"TT + 1,0×[GIO6] + 0,9×[HTM] + 0,7×[Nhịp 1, Dmax trái, T −]",1.05,1.2,1.17,,,,,,2.1,,,0.84,,-0.84,
+THCB188,cơ bản (TTGH I),"TT + 1,0×[GIO6] + 0,9×[HTM] + 0,7×[Nhịp 1, Dmax phải, T +]",1.05,1.2,1.17,,,,,,2.1,,,,0.84,,0.84
+THCB189,cơ bản (TTGH I),"TT + 1,0×[GIO6] + 0,9×[HTM] + 0,7×[Nhịp 1, Dmax phải, T −]",1.05,1.2,1.17,,,,,,2.1,,,,0.84,,-0.84
+THCB190,cơ bản (TTGH I),"TT + 1,0×[GIO7] + 0,9×[HTM] + 0,7×[Nhịp 1, Dmax trái, T +]",1.05,1.2,1.17,,,,,,,2.1,,0.84,,0.84,
+THCB191,cơ bản (TTGH I),"TT + 1,0×[GIO7] + 0,9×[HTM] + 0,7×[Nhịp 1, Dmax trái, T −]",1.05,1.2,1.17,,,,,,,2.1,,0.84,,-0.84,
+THCB192,cơ bản (TTGH I),"TT + 1,0×[GIO7] + 0,9×[HTM] + 0,7×[Nhịp 1, Dmax phải, T +]",1.05,1.2,1.17,,,,,,,2.1,,,0.84,,0.84
+THCB193,cơ bản (TTGH I),"TT + 1,0×[GIO7] + 0,9×[HTM] + 0,7×[Nhịp 1, Dmax phải, T −]",1.05,1.2,1.17,,,,,,,2.1,,,0.84,,-0.84
+THCB194,cơ bản (TTGH I),"TT + 1,0×[GIO8] + 0,9×[HTM] + 0,7×[Nhịp 1, Dmax trái, T +]",1.05,1.2,1.17,,,,,,,,2.1,0.84,,0.84,
+THCB195,cơ bản (TTGH I),"TT + 1,0×[GIO8] + 0,9×[HTM] + 0,7×[Nhịp 1, Dmax trái, T −]",1.05,1.2,1.17,,,,,,,,2.1,0.84,,-0.84,
+THCB196,cơ bản (TTGH I),"TT + 1,0×[GIO8] + 0,9×[HTM] + 0,7×[Nhịp 1, Dmax phải, T +]",1.05,1.2,1.17,,,,,,,,2.1,,0.84,,0.84
+THCB197,cơ bản (TTGH I),"TT + 1,0×[GIO8] + 0,9×[HTM] + 0,7×[Nhịp 1, Dmax phải, T −]",1.05,1.2,1.17,,,,,,,,2.1,,0.84,,-0.84
+THCB198,cơ bản (TTGH I),"TT + 1,0×[GIO1] + 0,9×[Nhịp 1, Dmax trái, T +] + 0,7×[HTM]",1.05,1.2,0.91,2.1,,,,,,,,1.08,,1.08,
+THCB199,cơ bản (TTGH I),"TT + 1,0×[GIO1] + 0,9×[Nhịp 1, Dmax trái, T −] + 0,7×[HTM]",1.05,1.2,0.91,2.1,,,,,,,,1.08,,-1.08,
+THCB200,cơ bản (TTGH I),"TT + 1,0×[GIO1] + 0,9×[Nhịp 1, Dmax phải, T +] + 0,7×[HTM]",1.05,1.2,0.91,2.1,,,,,,,,,1.08,,1.08
+THCB201,cơ bản (TTGH I),"TT + 1,0×[GIO1] + 0,9×[Nhịp 1, Dmax phải, T −] + 0,7×[HTM]",1.05,1.2,0.91,2.1,,,,,,,,,1.08,,-1.08
+THCB202,cơ bản (TTGH I),"TT + 1,0×[GIO2] + 0,9×[Nhịp 1, Dmax trái, T +] + 0,7×[HTM]",1.05,1.2,0.91,,2.1,,,,,,,1.08,,1.08,
+THCB203,cơ bản (TTGH I),"TT + 1,0×[GIO2] + 0,9×[Nhịp 1, Dmax trái, T −] + 0,7×[HTM]",1.05,1.2,0.91,,2.1,,,,,,,1.08,,-1.08,
+THCB204,cơ bản (TTGH I),"TT + 1,0×[GIO2] + 0,9×[Nhịp 1, Dmax phải, T +] + 0,7×[HTM]",1.05,1.2,0.91,,2.1,,,,,,,,1.08,,1.08
+THCB205,cơ bản (TTGH I),"TT + 1,0×[GIO2] + 0,9×[Nhịp 1, Dmax phải, T −] + 0,7×[HTM]",1.05,1.2,0.91,,2.1,,,,,,,,1.08,,-1.08
+THCB206,cơ bản (TTGH I),"TT + 1,0×[GIO3] + 0,9×[Nhịp 1, Dmax trái, T +] + 0,7×[HTM]",1.05,1.2,0.91,,,2.1,,,,,,1.08,,1.08,
+THCB207,cơ bản (TTGH I),"TT + 1,0×[GIO3] + 0,9×[Nhịp 1, Dmax trái, T −] + 0,7×[HTM]",1.05,1.2,0.91,,,2.1,,,,,,1.08,,-1.08,
+THCB208,cơ bản (TTGH I),"TT + 1,0×[GIO3] + 0,9×[Nhịp 1, Dmax phải, T +] + 0,7×[HTM]",1.05,1.2,0.91,,,2.1,,,,,,,1.08,,1.08
+THCB209,cơ bản (TTGH I),"TT + 1,0×[GIO3] + 0,9×[Nhịp 1, Dmax phải, T −] + 0,7×[HTM]",1.05,1.2,0.91,,,2.1,,,,,,,1.08,,-1.08
+THCB210,cơ bản (TTGH I),"TT + 1,0×[GIO4] + 0,9×[Nhịp 1, Dmax trái, T +] + 0,7×[HTM]",1.05,1.2,0.91,,,,2.1,,,,,1.08,,1.08,
+THCB211,cơ bản (TTGH I),"TT + 1,0×[GIO4] + 0,9×[Nhịp 1, Dmax trái, T −] + 0,7×[HTM]",1.05,1.2,0.91,,,,2.1,,,,,1.08,,-1.08,
+THCB212,cơ bản (TTGH I),"TT + 1,0×[GIO4] + 0,9×[Nhịp 1, Dmax phải, T +] + 0,7×[HTM]",1.05,1.2,0.91,,,,2.1,,,,,,1.08,,1.08
+THCB213,cơ bản (TTGH I),"TT + 1,0×[GIO4] + 0,9×[Nhịp 1, Dmax phải, T −] + 0,7×[HTM]",1.05,1.2,0.91,,,,2.1,,,,,,1.08,,-1.08
+THCB214,cơ bản (TTGH I),"TT + 1,0×[GIO5] + 0,9×[Nhịp 1, Dmax trái, T +] + 0,7×[HTM]",1.05,1.2,0.91,,,,,2.1,,,,1.08,,1.08,
+THCB215,cơ bản (TTGH I),"TT + 1,0×[GIO5] + 0,9×[Nhịp 1, Dmax trái, T −] + 0,7×[HTM]",1.05,1.2,0.91,,,,,2.1,,,,1.08,,-1.08,
+THCB216,cơ bản (TTGH I),"TT + 1,0×[GIO5] + 0,9×[Nhịp 1, Dmax phải, T +] + 0,7×[HTM]",1.05,1.2,0.91,,,,,2.1,,,,,1.08,,1.08
+THCB217,cơ bản (TTGH I),"TT + 1,0×[GIO5] + 0,9×[Nhịp 1, Dmax phải, T −] + 0,7×[HTM]",1.05,1.2,0.91,,,,,2.1,,,,,1.08,,-1.08
+THCB218,cơ bản (TTGH I),"TT + 1,0×[GIO6] + 0,9×[Nhịp 1, Dmax trái, T +] + 0,7×[HTM]",1.05,1.2,0.91,,,,,,2.1,,,1.08,,1.08,
+THCB219,cơ bản (TTGH I),"TT + 1,0×[GIO6] + 0,9×[Nhịp 1, Dmax trái, T −] + 0,7×[HTM]",1.05,1.2,0.91,,,,,,2.1,,,1.08,,-1.08,
+THCB220,cơ bản (TTGH I),"TT + 1,0×[GIO6] + 0,9×[Nhịp 1, Dmax phải, T +] + 0,7×[HTM]",1.05,1.2,0.91,,,,,,2.1,,,,1.08,,1.08
+THCB221,cơ bản (TTGH I),"TT + 1,0×[GIO6] + 0,9×[Nhịp 1, Dmax phải, T −] + 0,7×[HTM]",1.05,1.2,0.91,,,,,,2.1,,,,1.08,,-1.08
+THCB222,cơ bản (TTGH I),"TT + 1,0×[GIO7] + 0,9×[Nhịp 1, Dmax trái, T +] + 0,7×[HTM]",1.05,1.2,0.91,,,,,,,2.1,,1.08,,1.08,
+THCB223,cơ bản (TTGH I),"TT + 1,0×[GIO7] + 0,9×[Nhịp 1, Dmax trái, T −] + 0,7×[HTM]",1.05,1.2,0.91,,,,,,,2.1,,1.08,,-1.08,
+THCB224,cơ bản (TTGH I),"TT + 1,0×[GIO7] + 0,9×[Nhịp 1, Dmax phải, T +] + 0,7×[HTM]",1.05,1.2,0.91,,,,,,,2.1,,,1.08,,1.08
+THCB225,cơ bản (TTGH I),"TT + 1,0×[GIO7] + 0,9×[Nhịp 1, Dmax phải, T −] + 0,7×[HTM]",1.05,1.2,0.91,,,,,,,2.1,,,1.08,,-1.08
+THCB226,cơ bản (TTGH I),"TT + 1,0×[GIO8] + 0,9×[Nhịp 1, Dmax trái, T +] + 0,7×[HTM]",1.05,1.2,0.91,,,,,,,,2.1,1.08,,1.08,
+THCB227,cơ bản (TTGH I),"TT + 1,0×[GIO8] + 0,9×[Nhịp 1, Dmax trái, T −] + 0,7×[HTM]",1.05,1.2,0.91,,,,,,,,2.1,1.08,,-1.08,
+THCB228,cơ bản (TTGH I),"TT + 1,0×[GIO8] + 0,9×[Nhịp 1, Dmax phải, T +] + 0,7×[HTM]",1.05,1.2,0.91,,,,,,,,2.1,,1.08,,1.08
+THCB229,cơ bản (TTGH I),"TT + 1,0×[GIO8] + 0,9×[Nhịp 1, Dmax phải, T −] + 0,7×[HTM]",1.05,1.2,0.91,,,,,,,,2.1,,1.08,,-1.08
+THCB230,cơ bản (TTGH I),"TT + 1,0×[Nhịp 1, Dmax trái, T +] + 0,9×[HTM] + 0,7×[GIO1]",1.05,1.2,1.17,1.47,,,,,,,,1.2,,1.2,
+THCB231,cơ bản (TTGH I),"TT + 1,0×[Nhịp 1, Dmax trái, T +] + 0,9×[HTM] + 0,7×[GIO2]",1.05,1.2,1.17,,1.47,,,,,,,1.2,,1.2,
+THCB232,cơ bản (TTGH I),"TT + 1,0×[Nhịp 1, Dmax trái, T +] + 0,9×[HTM] + 0,7×[GIO3]",1.05,1.2,1.17,,,1.47,,,,,,1.2,,1.2,
+THCB233,cơ bản (TTGH I),"TT + 1,0×[Nhịp 1, Dmax trái, T +] + 0,9×[HTM] + 0,7×[GIO4]",1.05,1.2,1.17,,,,1.47,,,,,1.2,,1.2,
+THCB234,cơ bản (TTGH I),"TT + 1,0×[Nhịp 1, Dmax trái, T +] + 0,9×[HTM] + 0,7×[GIO5]",1.05,1.2,1.17,,,,,1.47,,,,1.2,,1.2,
+THCB235,cơ bản (TTGH I),"TT + 1,0×[Nhịp 1, Dmax trái, T +] + 0,9×[HTM] + 0,7×[GIO6]",1.05,1.2,1.17,,,,,,1.47,,,1.2,,1.2,
+THCB236,cơ bản (TTGH I),"TT + 1,0×[Nhịp 1, Dmax trái, T +] + 0,9×[HTM] + 0,7×[GIO7]",1.05,1.2,1.17,,,,,,,1.47,,1.2,,1.2,
+THCB237,cơ bản (TTGH I),"TT + 1,0×[Nhịp 1, Dmax trái, T +] + 0,9×[HTM] + 0,7×[GIO8]",1.05,1.2,1.17,,,,,,,,1.47,1.2,,1.2,
+THCB238,cơ bản (TTGH I),"TT + 1,0×[Nhịp 1, Dmax trái, T −] + 0,9×[HTM] + 0,7×[GIO1]",1.05,1.2,1.17,1.47,,,,,,,,1.2,,-1.2,
+THCB239,cơ bản (TTGH I),"TT + 1,0×[Nhịp 1, Dmax trái, T −] + 0,9×[HTM] + 0,7×[GIO2]",1.05,1.2,1.17,,1.47,,,,,,,1.2,,-1.2,
+THCB240,cơ bản (TTGH I),"TT + 1,0×[Nhịp 1, Dmax trái, T −] + 0,9×[HTM] + 0,7×[GIO3]",1.05,1.2,1.17,,,1.47,,,,,,1.2,,-1.2,
+THCB241,cơ bản (TTGH I),"TT + 1,0×[Nhịp 1, Dmax trái, T −] + 0,9×[HTM] + 0,7×[GIO4]",1.05,1.2,1.17,,,,1.47,,,,,1.2,,-1.2,
+THCB242,cơ bản (TTGH I),"TT + 1,0×[Nhịp 1, Dmax trái, T −] + 0,9×[HTM] + 0,7×[GIO5]",1.05,1.2,1.17,,,,,1.47,,,,1.2,,-1.2,
+THCB243,cơ bản (TTGH I),"TT + 1,0×[Nhịp 1, Dmax trái, T −] + 0,9×[HTM] + 0,7×[GIO6]",1.05,1.2,1.17,,,,,,1.47,,,1.2,,-1.2,
+THCB244,cơ bản (TTGH I),"TT + 1,0×[Nhịp 1, Dmax trái, T −] + 0,9×[HTM] + 0,7×[GIO7]",1.05,1.2,1.17,,,,,,,1.47,,1.2,,-1.2,
+THCB245,cơ bản (TTGH I),"TT + 1,0×[Nhịp 1, Dmax trái, T −] + 0,9×[HTM] + 0,7×[GIO8]",1.05,1.2,1.17,,,,,,,,1.47,1.2,,-1.2,
+THCB246,cơ bản (TTGH I),"TT + 1,0×[Nhịp 1, Dmax phải, T +] + 0,9×[HTM] + 0,7×[GIO1]",1.05,1.2,1.17,1.47,,,,,,,,,1.2,,1.2
+THCB247,cơ bản (TTGH I),"TT + 1,0×[Nhịp 1, Dmax phải, T +] + 0,9×[HTM] + 0,7×[GIO2]",1.05,1.2,1.17,,1.47,,,,,,,,1.2,,1.2
+THCB248,cơ bản (TTGH I),"TT + 1,0×[Nhịp 1, Dmax phải, T +] + 0,9×[HTM] + 0,7×[GIO3]",1.05,1.2,1.17,,,1.47,,,,,,,1.2,,1.2
+THCB249,cơ bản (TTGH I),"TT + 1,0×[Nhịp 1, Dmax phải, T +] + 0,9×[HTM] + 0,7×[GIO4]",1.05,1.2,1.17,,,,1.47,,,,,,1.2,,1.2
+THCB250,cơ bản (TTGH I),"TT + 1,0×[Nhịp 1, Dmax phải, T +] + 0,9×[HTM] + 0,7×[GIO5]",1.05,1.2,1.17,,,,,1.47,,,,,1.2,,1.2
+THCB251,cơ bản (TTGH I),"TT + 1,0×[Nhịp 1, Dmax phải, T +] + 0,9×[HTM] + 0,7×[GIO6]",1.05,1.2,1.17,,,,,,1.47,,,,1.2,,1.2
+THCB252,cơ bản (TTGH I),"TT + 1,0×[Nhịp 1, Dmax phải, T +] + 0,9×[HTM] + 0,7×[GIO7]",1.05,1.2,1.17,,,,,,,1.47,,,1.2,,1.2
+THCB253,cơ bản (TTGH I),"TT + 1,0×[Nhịp 1, Dmax phải, T +] + 0,9×[HTM] + 0,7×[GIO8]",1.05,1.2,1.17,,,,,,,,1.47,,1.2,,1.2
+THCB254,cơ bản (TTGH I),"TT + 1,0×[Nhịp 1, Dmax phải, T −] + 0,9×[HTM] + 0,7×[GIO1]",1.05,1.2,1.17,1.47,,,,,,,,,1.2,,-1.2
+THCB255,cơ bản (TTGH I),"TT + 1,0×[Nhịp 1, Dmax phải, T −] + 0,9×[HTM] + 0,7×[GIO2]",1.05,1.2,1.17,,1.47,,,,,,,,1.2,,-1.2
+THCB256,cơ bản (TTGH I),"TT + 1,0×[Nhịp 1, Dmax phải, T −] + 0,9×[HTM] + 0,7×[GIO3]",1.05,1.2,1.17,,,1.47,,,,,,,1.2,,-1.2
+THCB257,cơ bản (TTGH I),"TT + 1,0×[Nhịp 1, Dmax phải, T −] + 0,9×[HTM] + 0,7×[GIO4]",1.05,1.2,1.17,,,,1.47,,,,,,1.2,,-1.2
+THCB258,cơ bản (TTGH I),"TT + 1,0×[Nhịp 1, Dmax phải, T −] + 0,9×[HTM] + 0,7×[GIO5]",1.05,1.2,1.17,,,,,1.47,,,,,1.2,,-1.2
+THCB259,cơ bản (TTGH I),"TT + 1,0×[Nhịp 1, Dmax phải, T −] + 0,9×[HTM] + 0,7×[GIO6]",1.05,1.2,1.17,,,,,,1.47,,,,1.2,,-1.2
+THCB260,cơ bản (TTGH I),"TT + 1,0×[Nhịp 1, Dmax phải, T −] + 0,9×[HTM] + 0,7×[GIO7]",1.05,1.2,1.17,,,,,,,1.47,,,1.2,,-1.2
+THCB261,cơ bản (TTGH I),"TT + 1,0×[Nhịp 1, Dmax phải, T −] + 0,9×[HTM] + 0,7×[GIO8]",1.05,1.2,1.17,,,,,,,,1.47,,1.2,,-1.2
+THCB262,cơ bản (TTGH I),"TT + 1,0×[Nhịp 1, Dmax trái, T +] + 0,9×[GIO1] + 0,7×[HTM]",1.05,1.2,0.91,1.89,,,,,,,,1.2,,1.2,
+THCB263,cơ bản (TTGH I),"TT + 1,0×[Nhịp 1, Dmax trái, T +] + 0,9×[GIO2] + 0,7×[HTM]",1.05,1.2,0.91,,1.89,,,,,,,1.2,,1.2,
+THCB264,cơ bản (TTGH I),"TT + 1,0×[Nhịp 1, Dmax trái, T +] + 0,9×[GIO3] + 0,7×[HTM]",1.05,1.2,0.91,,,1.89,,,,,,1.2,,1.2,
+THCB265,cơ bản (TTGH I),"TT + 1,0×[Nhịp 1, Dmax trái, T +] + 0,9×[GIO4] + 0,7×[HTM]",1.05,1.2,0.91,,,,1.89,,,,,1.2,,1.2,
+THCB266,cơ bản (TTGH I),"TT + 1,0×[Nhịp 1, Dmax trái, T +] + 0,9×[GIO5] + 0,7×[HTM]",1.05,1.2,0.91,,,,,1.89,,,,1.2,,1.2,
+THCB267,cơ bản (TTGH I),"TT + 1,0×[Nhịp 1, Dmax trái, T +] + 0,9×[GIO6] + 0,7×[HTM]",1.05,1.2,0.91,,,,,,1.89,,,1.2,,1.2,
+THCB268,cơ bản (TTGH I),"TT + 1,0×[Nhịp 1, Dmax trái, T +] + 0,9×[GIO7] + 0,7×[HTM]",1.05,1.2,0.91,,,,,,,1.89,,1.2,,1.2,
+THCB269,cơ bản (TTGH I),"TT + 1,0×[Nhịp 1, Dmax trái, T +] + 0,9×[GIO8] + 0,7×[HTM]",1.05,1.2,0.91,,,,,,,,1.89,1.2,,1.2,
+THCB270,cơ bản (TTGH I),"TT + 1,0×[Nhịp 1, Dmax trái, T −] + 0,9×[GIO1] + 0,7×[HTM]",1.05,1.2,0.91,1.89,,,,,,,,1.2,,-1.2,
+THCB271,cơ bản (TTGH I),"TT + 1,0×[Nhịp 1, Dmax trái, T −] + 0,9×[GIO2] + 0,7×[HTM]",1.05,1.2,0.91,,1.89,,,,,,,1.2,,-1.2,
+THCB272,cơ bản (TTGH I),"TT + 1,0×[Nhịp 1, Dmax trái, T −] + 0,9×[GIO3] + 0,7×[HTM]",1.05,1.2,0.91,,,1.89,,,,,,1.2,,-1.2,
+THCB273,cơ bản (TTGH I),"TT + 1,0×[Nhịp 1, Dmax trái, T −] + 0,9×[GIO4] + 0,7×[HTM]",1.05,1.2,0.91,,,,1.89,,,,,1.2,,-1.2,
+THCB274,cơ bản (TTGH I),"TT + 1,0×[Nhịp 1, Dmax trái, T −] + 0,9×[GIO5] + 0,7×[HTM]",1.05,1.2,0.91,,,,,1.89,,,,1.2,,-1.2,
+THCB275,cơ bản (TTGH I),"TT + 1,0×[Nhịp 1, Dmax trái, T −] + 0,9×[GIO6] + 0,7×[HTM]",1.05,1.2,0.91,,,,,,1.89,,,1.2,,-1.2,
+THCB276,cơ bản (TTGH I),"TT + 1,0×[Nhịp 1, Dmax trái, T −] + 0,9×[GIO7] + 0,7×[HTM]",1.05,1.2,0.91,,,,,,,1.89,,1.2,,-1.2,
+THCB277,cơ bản (TTGH I),"TT + 1,0×[Nhịp 1, Dmax trái, T −] + 0,9×[GIO8] + 0,7×[HTM]",1.05,1.2,0.91,,,,,,,,1.89,1.2,,-1.2,
+THCB278,cơ bản (TTGH I),"TT + 1,0×[Nhịp 1, Dmax phải, T +] + 0,9×[GIO1] + 0,7×[HTM]",1.05,1.2,0.91,1.89,,,,,,,,,1.2,,1.2
+THCB279,cơ bản (TTGH I),"TT + 1,0×[Nhịp 1, Dmax phải, T +] + 0,9×[GIO2] + 0,7×[HTM]",1.05,1.2,0.91,,1.89,,,,,,,,1.2,,1.2
+THCB280,cơ bản (TTGH I),"TT + 1,0×[Nhịp 1, Dmax phải, T +] + 0,9×[GIO3] + 0,7×[HTM]",1.05,1.2,0.91,,,1.89,,,,,,,1.2,,1.2
+THCB281,cơ bản (TTGH I),"TT + 1,0×[Nhịp 1, Dmax phải, T +] + 0,9×[GIO4] + 0,7×[HTM]",1.05,1.2,0.91,,,,1.89,,,,,,1.2,,1.2
+THCB282,cơ bản (TTGH I),"TT + 1,0×[Nhịp 1, Dmax phải, T +] + 0,9×[GIO5] + 0,7×[HTM]",1.05,1.2,0.91,,,,,1.89,,,,,1.2,,1.2
+THCB283,cơ bản (TTGH I),"TT + 1,0×[Nhịp 1, Dmax phải, T +] + 0,9×[GIO6] + 0,7×[HTM]",1.05,1.2,0.91,,,,,,1.89,,,,1.2,,1.2
+THCB284,cơ bản (TTGH I),"TT + 1,0×[Nhịp 1, Dmax phải, T +] + 0,9×[GIO7] + 0,7×[HTM]",1.05,1.2,0.91,,,,,,,1.89,,,1.2,,1.2
+THCB285,cơ bản (TTGH I),"TT + 1,0×[Nhịp 1, Dmax phải, T +] + 0,9×[GIO8] + 0,7×[HTM]",1.05,1.2,0.91,,,,,,,,1.89,,1.2,,1.2
+THCB286,cơ bản (TTGH I),"TT + 1,0×[Nhịp 1, Dmax phải, T −] + 0,9×[GIO1] + 0,7×[HTM]",1.05,1.2,0.91,1.89,,,,,,,,,1.2,,-1.2
+THCB287,cơ bản (TTGH I),"TT + 1,0×[Nhịp 1, Dmax phải, T −] + 0,9×[GIO2] + 0,7×[HTM]",1.05,1.2,0.91,,1.89,,,,,,,,1.2,,-1.2
+THCB288,cơ bản (TTGH I),"TT + 1,0×[Nhịp 1, Dmax phải, T −] + 0,9×[GIO3] + 0,7×[HTM]",1.05,1.2,0.91,,,1.89,,,,,,,1.2,,-1.2
+THCB289,cơ bản (TTGH I),"TT + 1,0×[Nhịp 1, Dmax phải, T −] + 0,9×[GIO4] + 0,7×[HTM]",1.05,1.2,0.91,,,,1.89,,,,,,1.2,,-1.2
+THCB290,cơ bản (TTGH I),"TT + 1,0×[Nhịp 1, Dmax phải, T −] + 0,9×[GIO5] + 0,7×[HTM]",1.05,1.2,0.91,,,,,1.89,,,,,1.2,,-1.2
+THCB291,cơ bản (TTGH I),"TT + 1,0×[Nhịp 1, Dmax phải, T −] + 0,9×[GIO6] + 0,7×[HTM]",1.05,1.2,0.91,,,,,,1.89,,,,1.2,,-1.2
+THCB292,cơ bản (TTGH I),"TT + 1,0×[Nhịp 1, Dmax phải, T −] + 0,9×[GIO7] + 0,7×[HTM]",1.05,1.2,0.91,,,,,,,1.89,,,1.2,,-1.2
+THCB293,cơ bản (TTGH I),"TT + 1,0×[Nhịp 1, Dmax phải, T −] + 0,9×[GIO8] + 0,7×[HTM]",1.05,1.2,0.91,,,,,,,,1.89,,1.2,,-1.2
+THTC001,tiêu chuẩn (TTGH II),"TT + 1,0×[HTM]",1,1,1,,,,,,,,,,,,
+THTC002,tiêu chuẩn (TTGH II),"TT + 1,0×[GIO1]",1,1,,1,,,,,,,,,,,
+THTC003,tiêu chuẩn (TTGH II),"TT + 1,0×[GIO2]",1,1,,,1,,,,,,,,,,
+THTC004,tiêu chuẩn (TTGH II),"TT + 1,0×[GIO3]",1,1,,,,1,,,,,,,,,
+THTC005,tiêu chuẩn (TTGH II),"TT + 1,0×[GIO4]",1,1,,,,,1,,,,,,,,
+THTC006,tiêu chuẩn (TTGH II),"TT + 1,0×[GIO5]",1,1,,,,,,1,,,,,,,
+THTC007,tiêu chuẩn (TTGH II),"TT + 1,0×[GIO6]",1,1,,,,,,,1,,,,,,
+THTC008,tiêu chuẩn (TTGH II),"TT + 1,0×[GIO7]",1,1,,,,,,,,1,,,,,
+THTC009,tiêu chuẩn (TTGH II),"TT + 1,0×[GIO8]",1,1,,,,,,,,,1,,,,
+THTC010,tiêu chuẩn (TTGH II),"TT + 1,0×[Nhịp 1, Dmax trái, T +]",1,1,,,,,,,,,,1,,1,
+THTC011,tiêu chuẩn (TTGH II),"TT + 1,0×[Nhịp 1, Dmax trái, T −]",1,1,,,,,,,,,,1,,-1,
+THTC012,tiêu chuẩn (TTGH II),"TT + 1,0×[Nhịp 1, Dmax phải, T +]",1,1,,,,,,,,,,,1,,1
+THTC013,tiêu chuẩn (TTGH II),"TT + 1,0×[Nhịp 1, Dmax phải, T −]",1,1,,,,,,,,,,,1,,-1
+THTC014,tiêu chuẩn (TTGH II),"TT + 1,0×[HTM] + 0,9×[GIO1]",1,1,1,0.9,,,,,,,,,,,
+THTC015,tiêu chuẩn (TTGH II),"TT + 1,0×[HTM] + 0,9×[GIO2]",1,1,1,,0.9,,,,,,,,,,
+THTC016,tiêu chuẩn (TTGH II),"TT + 1,0×[HTM] + 0,9×[GIO3]",1,1,1,,,0.9,,,,,,,,,
+THTC017,tiêu chuẩn (TTGH II),"TT + 1,0×[HTM] + 0,9×[GIO4]",1,1,1,,,,0.9,,,,,,,,
+THTC018,tiêu chuẩn (TTGH II),"TT + 1,0×[HTM] + 0,9×[GIO5]",1,1,1,,,,,0.9,,,,,,,
+THTC019,tiêu chuẩn (TTGH II),"TT + 1,0×[HTM] + 0,9×[GIO6]",1,1,1,,,,,,0.9,,,,,,
+THTC020,tiêu chuẩn (TTGH II),"TT + 1,0×[HTM] + 0,9×[GIO7]",1,1,1,,,,,,,0.9,,,,,
+THTC021,tiêu chuẩn (TTGH II),"TT + 1,0×[HTM] + 0,9×[GIO8]",1,1,1,,,,,,,,0.9,,,,
+THTC022,tiêu chuẩn (TTGH II),"TT + 1,0×[GIO1] + 0,9×[HTM]",1,1,0.9,1,,,,,,,,,,,
+THTC023,tiêu chuẩn (TTGH II),"TT + 1,0×[GIO2] + 0,9×[HTM]",1,1,0.9,,1,,,,,,,,,,
+THTC024,tiêu chuẩn (TTGH II),"TT + 1,0×[GIO3] + 0,9×[HTM]",1,1,0.9,,,1,,,,,,,,,
+THTC025,tiêu chuẩn (TTGH II),"TT + 1,0×[GIO4] + 0,9×[HTM]",1,1,0.9,,,,1,,,,,,,,
+THTC026,tiêu chuẩn (TTGH II),"TT + 1,0×[GIO5] + 0,9×[HTM]",1,1,0.9,,,,,1,,,,,,,
+THTC027,tiêu chuẩn (TTGH II),"TT + 1,0×[GIO6] + 0,9×[HTM]",1,1,0.9,,,,,,1,,,,,,
+THTC028,tiêu chuẩn (TTGH II),"TT + 1,0×[GIO7] + 0,9×[HTM]",1,1,0.9,,,,,,,1,,,,,
+THTC029,tiêu chuẩn (TTGH II),"TT + 1,0×[GIO8] + 0,9×[HTM]",1,1,0.9,,,,,,,,1,,,,
+THTC030,tiêu chuẩn (TTGH II),"TT + 1,0×[HTM] + 0,9×[Nhịp 1, Dmax trái, T +]",1,1,1,,,,,,,,,0.9,,0.9,
+THTC031,tiêu chuẩn (TTGH II),"TT + 1,0×[HTM] + 0,9×[Nhịp 1, Dmax trái, T −]",1,1,1,,,,,,,,,0.9,,-0.9,
+THTC032,tiêu chuẩn (TTGH II),"TT + 1,0×[HTM] + 0,9×[Nhịp 1, Dmax phải, T +]",1,1,1,,,,,,,,,,0.9,,0.9
+THTC033,tiêu chuẩn (TTGH II),"TT + 1,0×[HTM] + 0,9×[Nhịp 1, Dmax phải, T −]",1,1,1,,,,,,,,,,0.9,,-0.9
+THTC034,tiêu chuẩn (TTGH II),"TT + 1,0×[Nhịp 1, Dmax trái, T +] + 0,9×[HTM]",1,1,0.9,,,,,,,,,1,,1,
+THTC035,tiêu chuẩn (TTGH II),"TT + 1,0×[Nhịp 1, Dmax trái, T −] + 0,9×[HTM]",1,1,0.9,,,,,,,,,1,,-1,
+THTC036,tiêu chuẩn (TTGH II),"TT + 1,0×[Nhịp 1, Dmax phải, T +] + 0,9×[HTM]",1,1,0.9,,,,,,,,,,1,,1
+THTC037,tiêu chuẩn (TTGH II),"TT + 1,0×[Nhịp 1, Dmax phải, T −] + 0,9×[HTM]",1,1,0.9,,,,,,,,,,1,,-1
+THTC038,tiêu chuẩn (TTGH II),"TT + 1,0×[GIO1] + 0,9×[Nhịp 1, Dmax trái, T +]",1,1,,1,,,,,,,,0.9,,0.9,
+THTC039,tiêu chuẩn (TTGH II),"TT + 1,0×[GIO1] + 0,9×[Nhịp 1, Dmax trái, T −]",1,1,,1,,,,,,,,0.9,,-0.9,
+THTC040,tiêu chuẩn (TTGH II),"TT + 1,0×[GIO1] + 0,9×[Nhịp 1, Dmax phải, T +]",1,1,,1,,,,,,,,,0.9,,0.9
+THTC041,tiêu chuẩn (TTGH II),"TT + 1,0×[GIO1] + 0,9×[Nhịp 1, Dmax phải, T −]",1,1,,1,,,,,,,,,0.9,,-0.9
+THTC042,tiêu chuẩn (TTGH II),"TT + 1,0×[GIO2] + 0,9×[Nhịp 1, Dmax trái, T +]",1,1,,,1,,,,,,,0.9,,0.9,
+THTC043,tiêu chuẩn (TTGH II),"TT + 1,0×[GIO2] + 0,9×[Nhịp 1, Dmax trái, T −]",1,1,,,1,,,,,,,0.9,,-0.9,
+THTC044,tiêu chuẩn (TTGH II),"TT + 1,0×[GIO2] + 0,9×[Nhịp 1, Dmax phải, T +]",1,1,,,1,,,,,,,,0.9,,0.9
+THTC045,tiêu chuẩn (TTGH II),"TT + 1,0×[GIO2] + 0,9×[Nhịp 1, Dmax phải, T −]",1,1,,,1,,,,,,,,0.9,,-0.9
+THTC046,tiêu chuẩn (TTGH II),"TT + 1,0×[GIO3] + 0,9×[Nhịp 1, Dmax trái, T +]",1,1,,,,1,,,,,,0.9,,0.9,
+THTC047,tiêu chuẩn (TTGH II),"TT + 1,0×[GIO3] + 0,9×[Nhịp 1, Dmax trái, T −]",1,1,,,,1,,,,,,0.9,,-0.9,
+THTC048,tiêu chuẩn (TTGH II),"TT + 1,0×[GIO3] + 0,9×[Nhịp 1, Dmax phải, T +]",1,1,,,,1,,,,,,,0.9,,0.9
+THTC049,tiêu chuẩn (TTGH II),"TT + 1,0×[GIO3] + 0,9×[Nhịp 1, Dmax phải, T −]",1,1,,,,1,,,,,,,0.9,,-0.9
+THTC050,tiêu chuẩn (TTGH II),"TT + 1,0×[GIO4] + 0,9×[Nhịp 1, Dmax trái, T +]",1,1,,,,,1,,,,,0.9,,0.9,
+THTC051,tiêu chuẩn (TTGH II),"TT + 1,0×[GIO4] + 0,9×[Nhịp 1, Dmax trái, T −]",1,1,,,,,1,,,,,0.9,,-0.9,
+THTC052,tiêu chuẩn (TTGH II),"TT + 1,0×[GIO4] + 0,9×[Nhịp 1, Dmax phải, T +]",1,1,,,,,1,,,,,,0.9,,0.9
+THTC053,tiêu chuẩn (TTGH II),"TT + 1,0×[GIO4] + 0,9×[Nhịp 1, Dmax phải, T −]",1,1,,,,,1,,,,,,0.9,,-0.9
+THTC054,tiêu chuẩn (TTGH II),"TT + 1,0×[GIO5] + 0,9×[Nhịp 1, Dmax trái, T +]",1,1,,,,,,1,,,,0.9,,0.9,
+THTC055,tiêu chuẩn (TTGH II),"TT + 1,0×[GIO5] + 0,9×[Nhịp 1, Dmax trái, T −]",1,1,,,,,,1,,,,0.9,,-0.9,
+THTC056,tiêu chuẩn (TTGH II),"TT + 1,0×[GIO5] + 0,9×[Nhịp 1, Dmax phải, T +]",1,1,,,,,,1,,,,,0.9,,0.9
+THTC057,tiêu chuẩn (TTGH II),"TT + 1,0×[GIO5] + 0,9×[Nhịp 1, Dmax phải, T −]",1,1,,,,,,1,,,,,0.9,,-0.9
+THTC058,tiêu chuẩn (TTGH II),"TT + 1,0×[GIO6] + 0,9×[Nhịp 1, Dmax trái, T +]",1,1,,,,,,,1,,,0.9,,0.9,
+THTC059,tiêu chuẩn (TTGH II),"TT + 1,0×[GIO6] + 0,9×[Nhịp 1, Dmax trái, T −]",1,1,,,,,,,1,,,0.9,,-0.9,
+THTC060,tiêu chuẩn (TTGH II),"TT + 1,0×[GIO6] + 0,9×[Nhịp 1, Dmax phải, T +]",1,1,,,,,,,1,,,,0.9,,0.9
+THTC061,tiêu chuẩn (TTGH II),"TT + 1,0×[GIO6] + 0,9×[Nhịp 1, Dmax phải, T −]",1,1,,,,,,,1,,,,0.9,,-0.9
+THTC062,tiêu chuẩn (TTGH II),"TT + 1,0×[GIO7] + 0,9×[Nhịp 1, Dmax trái, T +]",1,1,,,,,,,,1,,0.9,,0.9,
+THTC063,tiêu chuẩn (TTGH II),"TT + 1,0×[GIO7] + 0,9×[Nhịp 1, Dmax trái, T −]",1,1,,,,,,,,1,,0.9,,-0.9,
+THTC064,tiêu chuẩn (TTGH II),"TT + 1,0×[GIO7] + 0,9×[Nhịp 1, Dmax phải, T +]",1,1,,,,,,,,1,,,0.9,,0.9
+THTC065,tiêu chuẩn (TTGH II),"TT + 1,0×[GIO7] + 0,9×[Nhịp 1, Dmax phải, T −]",1,1,,,,,,,,1,,,0.9,,-0.9
+THTC066,tiêu chuẩn (TTGH II),"TT + 1,0×[GIO8] + 0,9×[Nhịp 1, Dmax trái, T +]",1,1,,,,,,,,,1,0.9,,0.9,
+THTC067,tiêu chuẩn (TTGH II),"TT + 1,0×[GIO8] + 0,9×[Nhịp 1, Dmax trái, T −]",1,1,,,,,,,,,1,0.9,,-0.9,
+THTC068,tiêu chuẩn (TTGH II),"TT + 1,0×[GIO8] + 0,9×[Nhịp 1, Dmax phải, T +]",1,1,,,,,,,,,1,,0.9,,0.9
+THTC069,tiêu chuẩn (TTGH II),"TT + 1,0×[GIO8] + 0,9×[Nhịp 1, Dmax phải, T −]",1,1,,,,,,,,,1,,0.9,,-0.9
+THTC070,tiêu chuẩn (TTGH II),"TT + 1,0×[Nhịp 1, Dmax trái, T +] + 0,9×[GIO1]",1,1,,0.9,,,,,,,,1,,1,
+THTC071,tiêu chuẩn (TTGH II),"TT + 1,0×[Nhịp 1, Dmax trái, T +] + 0,9×[GIO2]",1,1,,,0.9,,,,,,,1,,1,
+THTC072,tiêu chuẩn (TTGH II),"TT + 1,0×[Nhịp 1, Dmax trái, T +] + 0,9×[GIO3]",1,1,,,,0.9,,,,,,1,,1,
+THTC073,tiêu chuẩn (TTGH II),"TT + 1,0×[Nhịp 1, Dmax trái, T +] + 0,9×[GIO4]",1,1,,,,,0.9,,,,,1,,1,
+THTC074,tiêu chuẩn (TTGH II),"TT + 1,0×[Nhịp 1, Dmax trái, T +] + 0,9×[GIO5]",1,1,,,,,,0.9,,,,1,,1,
+THTC075,tiêu chuẩn (TTGH II),"TT + 1,0×[Nhịp 1, Dmax trái, T +] + 0,9×[GIO6]",1,1,,,,,,,0.9,,,1,,1,
+THTC076,tiêu chuẩn (TTGH II),"TT + 1,0×[Nhịp 1, Dmax trái, T +] + 0,9×[GIO7]",1,1,,,,,,,,0.9,,1,,1,
+THTC077,tiêu chuẩn (TTGH II),"TT + 1,0×[Nhịp 1, Dmax trái, T +] + 0,9×[GIO8]",1,1,,,,,,,,,0.9,1,,1,
+THTC078,tiêu chuẩn (TTGH II),"TT + 1,0×[Nhịp 1, Dmax trái, T −] + 0,9×[GIO1]",1,1,,0.9,,,,,,,,1,,-1,
+THTC079,tiêu chuẩn (TTGH II),"TT + 1,0×[Nhịp 1, Dmax trái, T −] + 0,9×[GIO2]",1,1,,,0.9,,,,,,,1,,-1,
+THTC080,tiêu chuẩn (TTGH II),"TT + 1,0×[Nhịp 1, Dmax trái, T −] + 0,9×[GIO3]",1,1,,,,0.9,,,,,,1,,-1,
+THTC081,tiêu chuẩn (TTGH II),"TT + 1,0×[Nhịp 1, Dmax trái, T −] + 0,9×[GIO4]",1,1,,,,,0.9,,,,,1,,-1,
+THTC082,tiêu chuẩn (TTGH II),"TT + 1,0×[Nhịp 1, Dmax trái, T −] + 0,9×[GIO5]",1,1,,,,,,0.9,,,,1,,-1,
+THTC083,tiêu chuẩn (TTGH II),"TT + 1,0×[Nhịp 1, Dmax trái, T −] + 0,9×[GIO6]",1,1,,,,,,,0.9,,,1,,-1,
+THTC084,tiêu chuẩn (TTGH II),"TT + 1,0×[Nhịp 1, Dmax trái, T −] + 0,9×[GIO7]",1,1,,,,,,,,0.9,,1,,-1,
+THTC085,tiêu chuẩn (TTGH II),"TT + 1,0×[Nhịp 1, Dmax trái, T −] + 0,9×[GIO8]",1,1,,,,,,,,,0.9,1,,-1,
+THTC086,tiêu chuẩn (TTGH II),"TT + 1,0×[Nhịp 1, Dmax phải, T +] + 0,9×[GIO1]",1,1,,0.9,,,,,,,,,1,,1
+THTC087,tiêu chuẩn (TTGH II),"TT + 1,0×[Nhịp 1, Dmax phải, T +] + 0,9×[GIO2]",1,1,,,0.9,,,,,,,,1,,1
+THTC088,tiêu chuẩn (TTGH II),"TT + 1,0×[Nhịp 1, Dmax phải, T +] + 0,9×[GIO3]",1,1,,,,0.9,,,,,,,1,,1
+THTC089,tiêu chuẩn (TTGH II),"TT + 1,0×[Nhịp 1, Dmax phải, T +] + 0,9×[GIO4]",1,1,,,,,0.9,,,,,,1,,1
+THTC090,tiêu chuẩn (TTGH II),"TT + 1,0×[Nhịp 1, Dmax phải, T +] + 0,9×[GIO5]",1,1,,,,,,0.9,,,,,1,,1
+THTC091,tiêu chuẩn (TTGH II),"TT + 1,0×[Nhịp 1, Dmax phải, T +] + 0,9×[GIO6]",1,1,,,,,,,0.9,,,,1,,1
+THTC092,tiêu chuẩn (TTGH II),"TT + 1,0×[Nhịp 1, Dmax phải, T +] + 0,9×[GIO7]",1,1,,,,,,,,0.9,,,1,,1
+THTC093,tiêu chuẩn (TTGH II),"TT + 1,0×[Nhịp 1, Dmax phải, T +] + 0,9×[GIO8]",1,1,,,,,,,,,0.9,,1,,1
+THTC094,tiêu chuẩn (TTGH II),"TT + 1,0×[Nhịp 1, Dmax phải, T −] + 0,9×[GIO1]",1,1,,0.9,,,,,,,,,1,,-1
+THTC095,tiêu chuẩn (TTGH II),"TT + 1,0×[Nhịp 1, Dmax phải, T −] + 0,9×[GIO2]",1,1,,,0.9,,,,,,,,1,,-1
+THTC096,tiêu chuẩn (TTGH II),"TT + 1,0×[Nhịp 1, Dmax phải, T −] + 0,9×[GIO3]",1,1,,,,0.9,,,,,,,1,,-1
+THTC097,tiêu chuẩn (TTGH II),"TT + 1,0×[Nhịp 1, Dmax phải, T −] + 0,9×[GIO4]",1,1,,,,,0.9,,,,,,1,,-1
+THTC098,tiêu chuẩn (TTGH II),"TT + 1,0×[Nhịp 1, Dmax phải, T −] + 0,9×[GIO5]",1,1,,,,,,0.9,,,,,1,,-1
+THTC099,tiêu chuẩn (TTGH II),"TT + 1,0×[Nhịp 1, Dmax phải, T −] + 0,9×[GIO6]",1,1,,,,,,,0.9,,,,1,,-1
+THTC100,tiêu chuẩn (TTGH II),"TT + 1,0×[Nhịp 1, Dmax phải, T −] + 0,9×[GIO7]",1,1,,,,,,,,0.9,,,1,,-1
+THTC101,tiêu chuẩn (TTGH II),"TT + 1,0×[Nhịp 1, Dmax phải, T −] + 0,9×[GIO8]",1,1,,,,,,,,,0.9,,1,,-1
+THTC102,tiêu chuẩn (TTGH II),"TT + 1,0×[HTM] + 0,9×[GIO1] + 0,7×[Nhịp 1, Dmax trái, T +]",1,1,1,0.9,,,,,,,,0.7,,0.7,
+THTC103,tiêu chuẩn (TTGH II),"TT + 1,0×[HTM] + 0,9×[GIO1] + 0,7×[Nhịp 1, Dmax trái, T −]",1,1,1,0.9,,,,,,,,0.7,,-0.7,
+THTC104,tiêu chuẩn (TTGH II),"TT + 1,0×[HTM] + 0,9×[GIO1] + 0,7×[Nhịp 1, Dmax phải, T +]",1,1,1,0.9,,,,,,,,,0.7,,0.7
+THTC105,tiêu chuẩn (TTGH II),"TT + 1,0×[HTM] + 0,9×[GIO1] + 0,7×[Nhịp 1, Dmax phải, T −]",1,1,1,0.9,,,,,,,,,0.7,,-0.7
+THTC106,tiêu chuẩn (TTGH II),"TT + 1,0×[HTM] + 0,9×[GIO2] + 0,7×[Nhịp 1, Dmax trái, T +]",1,1,1,,0.9,,,,,,,0.7,,0.7,
+THTC107,tiêu chuẩn (TTGH II),"TT + 1,0×[HTM] + 0,9×[GIO2] + 0,7×[Nhịp 1, Dmax trái, T −]",1,1,1,,0.9,,,,,,,0.7,,-0.7,
+THTC108,tiêu chuẩn (TTGH II),"TT + 1,0×[HTM] + 0,9×[GIO2] + 0,7×[Nhịp 1, Dmax phải, T +]",1,1,1,,0.9,,,,,,,,0.7,,0.7
+THTC109,tiêu chuẩn (TTGH II),"TT + 1,0×[HTM] + 0,9×[GIO2] + 0,7×[Nhịp 1, Dmax phải, T −]",1,1,1,,0.9,,,,,,,,0.7,,-0.7
+THTC110,tiêu chuẩn (TTGH II),"TT + 1,0×[HTM] + 0,9×[GIO3] + 0,7×[Nhịp 1, Dmax trái, T +]",1,1,1,,,0.9,,,,,,0.7,,0.7,
+THTC111,tiêu chuẩn (TTGH II),"TT + 1,0×[HTM] + 0,9×[GIO3] + 0,7×[Nhịp 1, Dmax trái, T −]",1,1,1,,,0.9,,,,,,0.7,,-0.7,
+THTC112,tiêu chuẩn (TTGH II),"TT + 1,0×[HTM] + 0,9×[GIO3] + 0,7×[Nhịp 1, Dmax phải, T +]",1,1,1,,,0.9,,,,,,,0.7,,0.7
+THTC113,tiêu chuẩn (TTGH II),"TT + 1,0×[HTM] + 0,9×[GIO3] + 0,7×[Nhịp 1, Dmax phải, T −]",1,1,1,,,0.9,,,,,,,0.7,,-0.7
+THTC114,tiêu chuẩn (TTGH II),"TT + 1,0×[HTM] + 0,9×[GIO4] + 0,7×[Nhịp 1, Dmax trái, T +]",1,1,1,,,,0.9,,,,,0.7,,0.7,
+THTC115,tiêu chuẩn (TTGH II),"TT + 1,0×[HTM] + 0,9×[GIO4] + 0,7×[Nhịp 1, Dmax trái, T −]",1,1,1,,,,0.9,,,,,0.7,,-0.7,
+THTC116,tiêu chuẩn (TTGH II),"TT + 1,0×[HTM] + 0,9×[GIO4] + 0,7×[Nhịp 1, Dmax phải, T +]",1,1,1,,,,0.9,,,,,,0.7,,0.7
+THTC117,tiêu chuẩn (TTGH II),"TT + 1,0×[HTM] + 0,9×[GIO4] + 0,7×[Nhịp 1, Dmax phải, T −]",1,1,1,,,,0.9,,,,,,0.7,,-0.7
+THTC118,tiêu chuẩn (TTGH II),"TT + 1,0×[HTM] + 0,9×[GIO5] + 0,7×[Nhịp 1, Dmax trái, T +]",1,1,1,,,,,0.9,,,,0.7,,0.7,
+THTC119,tiêu chuẩn (TTGH II),"TT + 1,0×[HTM] + 0,9×[GIO5] + 0,7×[Nhịp 1, Dmax trái, T −]",1,1,1,,,,,0.9,,,,0.7,,-0.7,
+THTC120,tiêu chuẩn (TTGH II),"TT + 1,0×[HTM] + 0,9×[GIO5] + 0,7×[Nhịp 1, Dmax phải, T +]",1,1,1,,,,,0.9,,,,,0.7,,0.7
+THTC121,tiêu chuẩn (TTGH II),"TT + 1,0×[HTM] + 0,9×[GIO5] + 0,7×[Nhịp 1, Dmax phải, T −]",1,1,1,,,,,0.9,,,,,0.7,,-0.7
+THTC122,tiêu chuẩn (TTGH II),"TT + 1,0×[HTM] + 0,9×[GIO6] + 0,7×[Nhịp 1, Dmax trái, T +]",1,1,1,,,,,,0.9,,,0.7,,0.7,
+THTC123,tiêu chuẩn (TTGH II),"TT + 1,0×[HTM] + 0,9×[GIO6] + 0,7×[Nhịp 1, Dmax trái, T −]",1,1,1,,,,,,0.9,,,0.7,,-0.7,
+THTC124,tiêu chuẩn (TTGH II),"TT + 1,0×[HTM] + 0,9×[GIO6] + 0,7×[Nhịp 1, Dmax phải, T +]",1,1,1,,,,,,0.9,,,,0.7,,0.7
+THTC125,tiêu chuẩn (TTGH II),"TT + 1,0×[HTM] + 0,9×[GIO6] + 0,7×[Nhịp 1, Dmax phải, T −]",1,1,1,,,,,,0.9,,,,0.7,,-0.7
+THTC126,tiêu chuẩn (TTGH II),"TT + 1,0×[HTM] + 0,9×[GIO7] + 0,7×[Nhịp 1, Dmax trái, T +]",1,1,1,,,,,,,0.9,,0.7,,0.7,
+THTC127,tiêu chuẩn (TTGH II),"TT + 1,0×[HTM] + 0,9×[GIO7] + 0,7×[Nhịp 1, Dmax trái, T −]",1,1,1,,,,,,,0.9,,0.7,,-0.7,
+THTC128,tiêu chuẩn (TTGH II),"TT + 1,0×[HTM] + 0,9×[GIO7] + 0,7×[Nhịp 1, Dmax phải, T +]",1,1,1,,,,,,,0.9,,,0.7,,0.7
+THTC129,tiêu chuẩn (TTGH II),"TT + 1,0×[HTM] + 0,9×[GIO7] + 0,7×[Nhịp 1, Dmax phải, T −]",1,1,1,,,,,,,0.9,,,0.7,,-0.7
+THTC130,tiêu chuẩn (TTGH II),"TT + 1,0×[HTM] + 0,9×[GIO8] + 0,7×[Nhịp 1, Dmax trái, T +]",1,1,1,,,,,,,,0.9,0.7,,0.7,
+THTC131,tiêu chuẩn (TTGH II),"TT + 1,0×[HTM] + 0,9×[GIO8] + 0,7×[Nhịp 1, Dmax trái, T −]",1,1,1,,,,,,,,0.9,0.7,,-0.7,
+THTC132,tiêu chuẩn (TTGH II),"TT + 1,0×[HTM] + 0,9×[GIO8] + 0,7×[Nhịp 1, Dmax phải, T +]",1,1,1,,,,,,,,0.9,,0.7,,0.7
+THTC133,tiêu chuẩn (TTGH II),"TT + 1,0×[HTM] + 0,9×[GIO8] + 0,7×[Nhịp 1, Dmax phải, T −]",1,1,1,,,,,,,,0.9,,0.7,,-0.7
+THTC134,tiêu chuẩn (TTGH II),"TT + 1,0×[HTM] + 0,9×[Nhịp 1, Dmax trái, T +] + 0,7×[GIO1]",1,1,1,0.7,,,,,,,,0.9,,0.9,
+THTC135,tiêu chuẩn (TTGH II),"TT + 1,0×[HTM] + 0,9×[Nhịp 1, Dmax trái, T +] + 0,7×[GIO2]",1,1,1,,0.7,,,,,,,0.9,,0.9,
+THTC136,tiêu chuẩn (TTGH II),"TT + 1,0×[HTM] + 0,9×[Nhịp 1, Dmax trái, T +] + 0,7×[GIO3]",1,1,1,,,0.7,,,,,,0.9,,0.9,
+THTC137,tiêu chuẩn (TTGH II),"TT + 1,0×[HTM] + 0,9×[Nhịp 1, Dmax trái, T +] + 0,7×[GIO4]",1,1,1,,,,0.7,,,,,0.9,,0.9,
+THTC138,tiêu chuẩn (TTGH II),"TT + 1,0×[HTM] + 0,9×[Nhịp 1, Dmax trái, T +] + 0,7×[GIO5]",1,1,1,,,,,0.7,,,,0.9,,0.9,
+THTC139,tiêu chuẩn (TTGH II),"TT + 1,0×[HTM] + 0,9×[Nhịp 1, Dmax trái, T +] + 0,7×[GIO6]",1,1,1,,,,,,0.7,,,0.9,,0.9,
+THTC140,tiêu chuẩn (TTGH II),"TT + 1,0×[HTM] + 0,9×[Nhịp 1, Dmax trái, T +] + 0,7×[GIO7]",1,1,1,,,,,,,0.7,,0.9,,0.9,
+THTC141,tiêu chuẩn (TTGH II),"TT + 1,0×[HTM] + 0,9×[Nhịp 1, Dmax trái, T +] + 0,7×[GIO8]",1,1,1,,,,,,,,0.7,0.9,,0.9,
+THTC142,tiêu chuẩn (TTGH II),"TT + 1,0×[HTM] + 0,9×[Nhịp 1, Dmax trái, T −] + 0,7×[GIO1]",1,1,1,0.7,,,,,,,,0.9,,-0.9,
+THTC143,tiêu chuẩn (TTGH II),"TT + 1,0×[HTM] + 0,9×[Nhịp 1, Dmax trái, T −] + 0,7×[GIO2]",1,1,1,,0.7,,,,,,,0.9,,-0.9,
+THTC144,tiêu chuẩn (TTGH II),"TT + 1,0×[HTM] + 0,9×[Nhịp 1, Dmax trái, T −] + 0,7×[GIO3]",1,1,1,,,0.7,,,,,,0.9,,-0.9,
+THTC145,tiêu chuẩn (TTGH II),"TT + 1,0×[HTM] + 0,9×[Nhịp 1, Dmax trái, T −] + 0,7×[GIO4]",1,1,1,,,,0.7,,,,,0.9,,-0.9,
+THTC146,tiêu chuẩn (TTGH II),"TT + 1,0×[HTM] + 0,9×[Nhịp 1, Dmax trái, T −] + 0,7×[GIO5]",1,1,1,,,,,0.7,,,,0.9,,-0.9,
+THTC147,tiêu chuẩn (TTGH II),"TT + 1,0×[HTM] + 0,9×[Nhịp 1, Dmax trái, T −] + 0,7×[GIO6]",1,1,1,,,,,,0.7,,,0.9,,-0.9,
+THTC148,tiêu chuẩn (TTGH II),"TT + 1,0×[HTM] + 0,9×[Nhịp 1, Dmax trái, T −] + 0,7×[GIO7]",1,1,1,,,,,,,0.7,,0.9,,-0.9,
+THTC149,tiêu chuẩn (TTGH II),"TT + 1,0×[HTM] + 0,9×[Nhịp 1, Dmax trái, T −] + 0,7×[GIO8]",1,1,1,,,,,,,,0.7,0.9,,-0.9,
+THTC150,tiêu chuẩn (TTGH II),"TT + 1,0×[HTM] + 0,9×[Nhịp 1, Dmax phải, T +] + 0,7×[GIO1]",1,1,1,0.7,,,,,,,,,0.9,,0.9
+THTC151,tiêu chuẩn (TTGH II),"TT + 1,0×[HTM] + 0,9×[Nhịp 1, Dmax phải, T +] + 0,7×[GIO2]",1,1,1,,0.7,,,,,,,,0.9,,0.9
+THTC152,tiêu chuẩn (TTGH II),"TT + 1,0×[HTM] + 0,9×[Nhịp 1, Dmax phải, T +] + 0,7×[GIO3]",1,1,1,,,0.7,,,,,,,0.9,,0.9
+THTC153,tiêu chuẩn (TTGH II),"TT + 1,0×[HTM] + 0,9×[Nhịp 1, Dmax phải, T +] + 0,7×[GIO4]",1,1,1,,,,0.7,,,,,,0.9,,0.9
+THTC154,tiêu chuẩn (TTGH II),"TT + 1,0×[HTM] + 0,9×[Nhịp 1, Dmax phải, T +] + 0,7×[GIO5]",1,1,1,,,,,0.7,,,,,0.9,,0.9
+THTC155,tiêu chuẩn (TTGH II),"TT + 1,0×[HTM] + 0,9×[Nhịp 1, Dmax phải, T +] + 0,7×[GIO6]",1,1,1,,,,,,0.7,,,,0.9,,0.9
+THTC156,tiêu chuẩn (TTGH II),"TT + 1,0×[HTM] + 0,9×[Nhịp 1, Dmax phải, T +] + 0,7×[GIO7]",1,1,1,,,,,,,0.7,,,0.9,,0.9
+THTC157,tiêu chuẩn (TTGH II),"TT + 1,0×[HTM] + 0,9×[Nhịp 1, Dmax phải, T +] + 0,7×[GIO8]",1,1,1,,,,,,,,0.7,,0.9,,0.9
+THTC158,tiêu chuẩn (TTGH II),"TT + 1,0×[HTM] + 0,9×[Nhịp 1, Dmax phải, T −] + 0,7×[GIO1]",1,1,1,0.7,,,,,,,,,0.9,,-0.9
+THTC159,tiêu chuẩn (TTGH II),"TT + 1,0×[HTM] + 0,9×[Nhịp 1, Dmax phải, T −] + 0,7×[GIO2]",1,1,1,,0.7,,,,,,,,0.9,,-0.9
+THTC160,tiêu chuẩn (TTGH II),"TT + 1,0×[HTM] + 0,9×[Nhịp 1, Dmax phải, T −] + 0,7×[GIO3]",1,1,1,,,0.7,,,,,,,0.9,,-0.9
+THTC161,tiêu chuẩn (TTGH II),"TT + 1,0×[HTM] + 0,9×[Nhịp 1, Dmax phải, T −] + 0,7×[GIO4]",1,1,1,,,,0.7,,,,,,0.9,,-0.9
+THTC162,tiêu chuẩn (TTGH II),"TT + 1,0×[HTM] + 0,9×[Nhịp 1, Dmax phải, T −] + 0,7×[GIO5]",1,1,1,,,,,0.7,,,,,0.9,,-0.9
+THTC163,tiêu chuẩn (TTGH II),"TT + 1,0×[HTM] + 0,9×[Nhịp 1, Dmax phải, T −] + 0,7×[GIO6]",1,1,1,,,,,,0.7,,,,0.9,,-0.9
+THTC164,tiêu chuẩn (TTGH II),"TT + 1,0×[HTM] + 0,9×[Nhịp 1, Dmax phải, T −] + 0,7×[GIO7]",1,1,1,,,,,,,0.7,,,0.9,,-0.9
+THTC165,tiêu chuẩn (TTGH II),"TT + 1,0×[HTM] + 0,9×[Nhịp 1, Dmax phải, T −] + 0,7×[GIO8]",1,1,1,,,,,,,,0.7,,0.9,,-0.9
+THTC166,tiêu chuẩn (TTGH II),"TT + 1,0×[GIO1] + 0,9×[HTM] + 0,7×[Nhịp 1, Dmax trái, T +]",1,1,0.9,1,,,,,,,,0.7,,0.7,
+THTC167,tiêu chuẩn (TTGH II),"TT + 1,0×[GIO1] + 0,9×[HTM] + 0,7×[Nhịp 1, Dmax trái, T −]",1,1,0.9,1,,,,,,,,0.7,,-0.7,
+THTC168,tiêu chuẩn (TTGH II),"TT + 1,0×[GIO1] + 0,9×[HTM] + 0,7×[Nhịp 1, Dmax phải, T +]",1,1,0.9,1,,,,,,,,,0.7,,0.7
+THTC169,tiêu chuẩn (TTGH II),"TT + 1,0×[GIO1] + 0,9×[HTM] + 0,7×[Nhịp 1, Dmax phải, T −]",1,1,0.9,1,,,,,,,,,0.7,,-0.7
+THTC170,tiêu chuẩn (TTGH II),"TT + 1,0×[GIO2] + 0,9×[HTM] + 0,7×[Nhịp 1, Dmax trái, T +]",1,1,0.9,,1,,,,,,,0.7,,0.7,
+THTC171,tiêu chuẩn (TTGH II),"TT + 1,0×[GIO2] + 0,9×[HTM] + 0,7×[Nhịp 1, Dmax trái, T −]",1,1,0.9,,1,,,,,,,0.7,,-0.7,
+THTC172,tiêu chuẩn (TTGH II),"TT + 1,0×[GIO2] + 0,9×[HTM] + 0,7×[Nhịp 1, Dmax phải, T +]",1,1,0.9,,1,,,,,,,,0.7,,0.7
+THTC173,tiêu chuẩn (TTGH II),"TT + 1,0×[GIO2] + 0,9×[HTM] + 0,7×[Nhịp 1, Dmax phải, T −]",1,1,0.9,,1,,,,,,,,0.7,,-0.7
+THTC174,tiêu chuẩn (TTGH II),"TT + 1,0×[GIO3] + 0,9×[HTM] + 0,7×[Nhịp 1, Dmax trái, T +]",1,1,0.9,,,1,,,,,,0.7,,0.7,
+THTC175,tiêu chuẩn (TTGH II),"TT + 1,0×[GIO3] + 0,9×[HTM] + 0,7×[Nhịp 1, Dmax trái, T −]",1,1,0.9,,,1,,,,,,0.7,,-0.7,
+THTC176,tiêu chuẩn (TTGH II),"TT + 1,0×[GIO3] + 0,9×[HTM] + 0,7×[Nhịp 1, Dmax phải, T +]",1,1,0.9,,,1,,,,,,,0.7,,0.7
+THTC177,tiêu chuẩn (TTGH II),"TT + 1,0×[GIO3] + 0,9×[HTM] + 0,7×[Nhịp 1, Dmax phải, T −]",1,1,0.9,,,1,,,,,,,0.7,,-0.7
+THTC178,tiêu chuẩn (TTGH II),"TT + 1,0×[GIO4] + 0,9×[HTM] + 0,7×[Nhịp 1, Dmax trái, T +]",1,1,0.9,,,,1,,,,,0.7,,0.7,
+THTC179,tiêu chuẩn (TTGH II),"TT + 1,0×[GIO4] + 0,9×[HTM] + 0,7×[Nhịp 1, Dmax trái, T −]",1,1,0.9,,,,1,,,,,0.7,,-0.7,
+THTC180,tiêu chuẩn (TTGH II),"TT + 1,0×[GIO4] + 0,9×[HTM] + 0,7×[Nhịp 1, Dmax phải, T +]",1,1,0.9,,,,1,,,,,,0.7,,0.7
+THTC181,tiêu chuẩn (TTGH II),"TT + 1,0×[GIO4] + 0,9×[HTM] + 0,7×[Nhịp 1, Dmax phải, T −]",1,1,0.9,,,,1,,,,,,0.7,,-0.7
+THTC182,tiêu chuẩn (TTGH II),"TT + 1,0×[GIO5] + 0,9×[HTM] + 0,7×[Nhịp 1, Dmax trái, T +]",1,1,0.9,,,,,1,,,,0.7,,0.7,
+THTC183,tiêu chuẩn (TTGH II),"TT + 1,0×[GIO5] + 0,9×[HTM] + 0,7×[Nhịp 1, Dmax trái, T −]",1,1,0.9,,,,,1,,,,0.7,,-0.7,
+THTC184,tiêu chuẩn (TTGH II),"TT + 1,0×[GIO5] + 0,9×[HTM] + 0,7×[Nhịp 1, Dmax phải, T +]",1,1,0.9,,,,,1,,,,,0.7,,0.7
+THTC185,tiêu chuẩn (TTGH II),"TT + 1,0×[GIO5] + 0,9×[HTM] + 0,7×[Nhịp 1, Dmax phải, T −]",1,1,0.9,,,,,1,,,,,0.7,,-0.7
+THTC186,tiêu chuẩn (TTGH II),"TT + 1,0×[GIO6] + 0,9×[HTM] + 0,7×[Nhịp 1, Dmax trái, T +]",1,1,0.9,,,,,,1,,,0.7,,0.7,
+THTC187,tiêu chuẩn (TTGH II),"TT + 1,0×[GIO6] + 0,9×[HTM] + 0,7×[Nhịp 1, Dmax trái, T −]",1,1,0.9,,,,,,1,,,0.7,,-0.7,
+THTC188,tiêu chuẩn (TTGH II),"TT + 1,0×[GIO6] + 0,9×[HTM] + 0,7×[Nhịp 1, Dmax phải, T +]",1,1,0.9,,,,,,1,,,,0.7,,0.7
+THTC189,tiêu chuẩn (TTGH II),"TT + 1,0×[GIO6] + 0,9×[HTM] + 0,7×[Nhịp 1, Dmax phải, T −]",1,1,0.9,,,,,,1,,,,0.7,,-0.7
+THTC190,tiêu chuẩn (TTGH II),"TT + 1,0×[GIO7] + 0,9×[HTM] + 0,7×[Nhịp 1, Dmax trái, T +]",1,1,0.9,,,,,,,1,,0.7,,0.7,
+THTC191,tiêu chuẩn (TTGH II),"TT + 1,0×[GIO7] + 0,9×[HTM] + 0,7×[Nhịp 1, Dmax trái, T −]",1,1,0.9,,,,,,,1,,0.7,,-0.7,
+THTC192,tiêu chuẩn (TTGH II),"TT + 1,0×[GIO7] + 0,9×[HTM] + 0,7×[Nhịp 1, Dmax phải, T +]",1,1,0.9,,,,,,,1,,,0.7,,0.7
+THTC193,tiêu chuẩn (TTGH II),"TT + 1,0×[GIO7] + 0,9×[HTM] + 0,7×[Nhịp 1, Dmax phải, T −]",1,1,0.9,,,,,,,1,,,0.7,,-0.7
+THTC194,tiêu chuẩn (TTGH II),"TT + 1,0×[GIO8] + 0,9×[HTM] + 0,7×[Nhịp 1, Dmax trái, T +]",1,1,0.9,,,,,,,,1,0.7,,0.7,
+THTC195,tiêu chuẩn (TTGH II),"TT + 1,0×[GIO8] + 0,9×[HTM] + 0,7×[Nhịp 1, Dmax trái, T −]",1,1,0.9,,,,,,,,1,0.7,,-0.7,
+THTC196,tiêu chuẩn (TTGH II),"TT + 1,0×[GIO8] + 0,9×[HTM] + 0,7×[Nhịp 1, Dmax phải, T +]",1,1,0.9,,,,,,,,1,,0.7,,0.7
+THTC197,tiêu chuẩn (TTGH II),"TT + 1,0×[GIO8] + 0,9×[HTM] + 0,7×[Nhịp 1, Dmax phải, T −]",1,1,0.9,,,,,,,,1,,0.7,,-0.7
+THTC198,tiêu chuẩn (TTGH II),"TT + 1,0×[GIO1] + 0,9×[Nhịp 1, Dmax trái, T +] + 0,7×[HTM]",1,1,0.7,1,,,,,,,,0.9,,0.9,
+THTC199,tiêu chuẩn (TTGH II),"TT + 1,0×[GIO1] + 0,9×[Nhịp 1, Dmax trái, T −] + 0,7×[HTM]",1,1,0.7,1,,,,,,,,0.9,,-0.9,
+THTC200,tiêu chuẩn (TTGH II),"TT + 1,0×[GIO1] + 0,9×[Nhịp 1, Dmax phải, T +] + 0,7×[HTM]",1,1,0.7,1,,,,,,,,,0.9,,0.9
+THTC201,tiêu chuẩn (TTGH II),"TT + 1,0×[GIO1] + 0,9×[Nhịp 1, Dmax phải, T −] + 0,7×[HTM]",1,1,0.7,1,,,,,,,,,0.9,,-0.9
+THTC202,tiêu chuẩn (TTGH II),"TT + 1,0×[GIO2] + 0,9×[Nhịp 1, Dmax trái, T +] + 0,7×[HTM]",1,1,0.7,,1,,,,,,,0.9,,0.9,
+THTC203,tiêu chuẩn (TTGH II),"TT + 1,0×[GIO2] + 0,9×[Nhịp 1, Dmax trái, T −] + 0,7×[HTM]",1,1,0.7,,1,,,,,,,0.9,,-0.9,
+THTC204,tiêu chuẩn (TTGH II),"TT + 1,0×[GIO2] + 0,9×[Nhịp 1, Dmax phải, T +] + 0,7×[HTM]",1,1,0.7,,1,,,,,,,,0.9,,0.9
+THTC205,tiêu chuẩn (TTGH II),"TT + 1,0×[GIO2] + 0,9×[Nhịp 1, Dmax phải, T −] + 0,7×[HTM]",1,1,0.7,,1,,,,,,,,0.9,,-0.9
+THTC206,tiêu chuẩn (TTGH II),"TT + 1,0×[GIO3] + 0,9×[Nhịp 1, Dmax trái, T +] + 0,7×[HTM]",1,1,0.7,,,1,,,,,,0.9,,0.9,
+THTC207,tiêu chuẩn (TTGH II),"TT + 1,0×[GIO3] + 0,9×[Nhịp 1, Dmax trái, T −] + 0,7×[HTM]",1,1,0.7,,,1,,,,,,0.9,,-0.9,
+THTC208,tiêu chuẩn (TTGH II),"TT + 1,0×[GIO3] + 0,9×[Nhịp 1, Dmax phải, T +] + 0,7×[HTM]",1,1,0.7,,,1,,,,,,,0.9,,0.9
+THTC209,tiêu chuẩn (TTGH II),"TT + 1,0×[GIO3] + 0,9×[Nhịp 1, Dmax phải, T −] + 0,7×[HTM]",1,1,0.7,,,1,,,,,,,0.9,,-0.9
+THTC210,tiêu chuẩn (TTGH II),"TT + 1,0×[GIO4] + 0,9×[Nhịp 1, Dmax trái, T +] + 0,7×[HTM]",1,1,0.7,,,,1,,,,,0.9,,0.9,
+THTC211,tiêu chuẩn (TTGH II),"TT + 1,0×[GIO4] + 0,9×[Nhịp 1, Dmax trái, T −] + 0,7×[HTM]",1,1,0.7,,,,1,,,,,0.9,,-0.9,
+THTC212,tiêu chuẩn (TTGH II),"TT + 1,0×[GIO4] + 0,9×[Nhịp 1, Dmax phải, T +] + 0,7×[HTM]",1,1,0.7,,,,1,,,,,,0.9,,0.9
+THTC213,tiêu chuẩn (TTGH II),"TT + 1,0×[GIO4] + 0,9×[Nhịp 1, Dmax phải, T −] + 0,7×[HTM]",1,1,0.7,,,,1,,,,,,0.9,,-0.9
+THTC214,tiêu chuẩn (TTGH II),"TT + 1,0×[GIO5] + 0,9×[Nhịp 1, Dmax trái, T +] + 0,7×[HTM]",1,1,0.7,,,,,1,,,,0.9,,0.9,
+THTC215,tiêu chuẩn (TTGH II),"TT + 1,0×[GIO5] + 0,9×[Nhịp 1, Dmax trái, T −] + 0,7×[HTM]",1,1,0.7,,,,,1,,,,0.9,,-0.9,
+THTC216,tiêu chuẩn (TTGH II),"TT + 1,0×[GIO5] + 0,9×[Nhịp 1, Dmax phải, T +] + 0,7×[HTM]",1,1,0.7,,,,,1,,,,,0.9,,0.9
+THTC217,tiêu chuẩn (TTGH II),"TT + 1,0×[GIO5] + 0,9×[Nhịp 1, Dmax phải, T −] + 0,7×[HTM]",1,1,0.7,,,,,1,,,,,0.9,,-0.9
+THTC218,tiêu chuẩn (TTGH II),"TT + 1,0×[GIO6] + 0,9×[Nhịp 1, Dmax trái, T +] + 0,7×[HTM]",1,1,0.7,,,,,,1,,,0.9,,0.9,
+THTC219,tiêu chuẩn (TTGH II),"TT + 1,0×[GIO6] + 0,9×[Nhịp 1, Dmax trái, T −] + 0,7×[HTM]",1,1,0.7,,,,,,1,,,0.9,,-0.9,
+THTC220,tiêu chuẩn (TTGH II),"TT + 1,0×[GIO6] + 0,9×[Nhịp 1, Dmax phải, T +] + 0,7×[HTM]",1,1,0.7,,,,,,1,,,,0.9,,0.9
+THTC221,tiêu chuẩn (TTGH II),"TT + 1,0×[GIO6] + 0,9×[Nhịp 1, Dmax phải, T −] + 0,7×[HTM]",1,1,0.7,,,,,,1,,,,0.9,,-0.9
+THTC222,tiêu chuẩn (TTGH II),"TT + 1,0×[GIO7] + 0,9×[Nhịp 1, Dmax trái, T +] + 0,7×[HTM]",1,1,0.7,,,,,,,1,,0.9,,0.9,
+THTC223,tiêu chuẩn (TTGH II),"TT + 1,0×[GIO7] + 0,9×[Nhịp 1, Dmax trái, T −] + 0,7×[HTM]",1,1,0.7,,,,,,,1,,0.9,,-0.9,
+THTC224,tiêu chuẩn (TTGH II),"TT + 1,0×[GIO7] + 0,9×[Nhịp 1, Dmax phải, T +] + 0,7×[HTM]",1,1,0.7,,,,,,,1,,,0.9,,0.9
+THTC225,tiêu chuẩn (TTGH II),"TT + 1,0×[GIO7] + 0,9×[Nhịp 1, Dmax phải, T −] + 0,7×[HTM]",1,1,0.7,,,,,,,1,,,0.9,,-0.9
+THTC226,tiêu chuẩn (TTGH II),"TT + 1,0×[GIO8] + 0,9×[Nhịp 1, Dmax trái, T +] + 0,7×[HTM]",1,1,0.7,,,,,,,,1,0.9,,0.9,
+THTC227,tiêu chuẩn (TTGH II),"TT + 1,0×[GIO8] + 0,9×[Nhịp 1, Dmax trái, T −] + 0,7×[HTM]",1,1,0.7,,,,,,,,1,0.9,,-0.9,
+THTC228,tiêu chuẩn (TTGH II),"TT + 1,0×[GIO8] + 0,9×[Nhịp 1, Dmax phải, T +] + 0,7×[HTM]",1,1,0.7,,,,,,,,1,,0.9,,0.9
+THTC229,tiêu chuẩn (TTGH II),"TT + 1,0×[GIO8] + 0,9×[Nhịp 1, Dmax phải, T −] + 0,7×[HTM]",1,1,0.7,,,,,,,,1,,0.9,,-0.9
+THTC230,tiêu chuẩn (TTGH II),"TT + 1,0×[Nhịp 1, Dmax trái, T +] + 0,9×[HTM] + 0,7×[GIO1]",1,1,0.9,0.7,,,,,,,,1,,1,
+THTC231,tiêu chuẩn (TTGH II),"TT + 1,0×[Nhịp 1, Dmax trái, T +] + 0,9×[HTM] + 0,7×[GIO2]",1,1,0.9,,0.7,,,,,,,1,,1,
+THTC232,tiêu chuẩn (TTGH II),"TT + 1,0×[Nhịp 1, Dmax trái, T +] + 0,9×[HTM] + 0,7×[GIO3]",1,1,0.9,,,0.7,,,,,,1,,1,
+THTC233,tiêu chuẩn (TTGH II),"TT + 1,0×[Nhịp 1, Dmax trái, T +] + 0,9×[HTM] + 0,7×[GIO4]",1,1,0.9,,,,0.7,,,,,1,,1,
+THTC234,tiêu chuẩn (TTGH II),"TT + 1,0×[Nhịp 1, Dmax trái, T +] + 0,9×[HTM] + 0,7×[GIO5]",1,1,0.9,,,,,0.7,,,,1,,1,
+THTC235,tiêu chuẩn (TTGH II),"TT + 1,0×[Nhịp 1, Dmax trái, T +] + 0,9×[HTM] + 0,7×[GIO6]",1,1,0.9,,,,,,0.7,,,1,,1,
+THTC236,tiêu chuẩn (TTGH II),"TT + 1,0×[Nhịp 1, Dmax trái, T +] + 0,9×[HTM] + 0,7×[GIO7]",1,1,0.9,,,,,,,0.7,,1,,1,
+THTC237,tiêu chuẩn (TTGH II),"TT + 1,0×[Nhịp 1, Dmax trái, T +] + 0,9×[HTM] + 0,7×[GIO8]",1,1,0.9,,,,,,,,0.7,1,,1,
+THTC238,tiêu chuẩn (TTGH II),"TT + 1,0×[Nhịp 1, Dmax trái, T −] + 0,9×[HTM] + 0,7×[GIO1]",1,1,0.9,0.7,,,,,,,,1,,-1,
+THTC239,tiêu chuẩn (TTGH II),"TT + 1,0×[Nhịp 1, Dmax trái, T −] + 0,9×[HTM] + 0,7×[GIO2]",1,1,0.9,,0.7,,,,,,,1,,-1,
+THTC240,tiêu chuẩn (TTGH II),"TT + 1,0×[Nhịp 1, Dmax trái, T −] + 0,9×[HTM] + 0,7×[GIO3]",1,1,0.9,,,0.7,,,,,,1,,-1,
+THTC241,tiêu chuẩn (TTGH II),"TT + 1,0×[Nhịp 1, Dmax trái, T −] + 0,9×[HTM] + 0,7×[GIO4]",1,1,0.9,,,,0.7,,,,,1,,-1,
+THTC242,tiêu chuẩn (TTGH II),"TT + 1,0×[Nhịp 1, Dmax trái, T −] + 0,9×[HTM] + 0,7×[GIO5]",1,1,0.9,,,,,0.7,,,,1,,-1,
+THTC243,tiêu chuẩn (TTGH II),"TT + 1,0×[Nhịp 1, Dmax trái, T −] + 0,9×[HTM] + 0,7×[GIO6]",1,1,0.9,,,,,,0.7,,,1,,-1,
+THTC244,tiêu chuẩn (TTGH II),"TT + 1,0×[Nhịp 1, Dmax trái, T −] + 0,9×[HTM] + 0,7×[GIO7]",1,1,0.9,,,,,,,0.7,,1,,-1,
+THTC245,tiêu chuẩn (TTGH II),"TT + 1,0×[Nhịp 1, Dmax trái, T −] + 0,9×[HTM] + 0,7×[GIO8]",1,1,0.9,,,,,,,,0.7,1,,-1,
+THTC246,tiêu chuẩn (TTGH II),"TT + 1,0×[Nhịp 1, Dmax phải, T +] + 0,9×[HTM] + 0,7×[GIO1]",1,1,0.9,0.7,,,,,,,,,1,,1
+THTC247,tiêu chuẩn (TTGH II),"TT + 1,0×[Nhịp 1, Dmax phải, T +] + 0,9×[HTM] + 0,7×[GIO2]",1,1,0.9,,0.7,,,,,,,,1,,1
+THTC248,tiêu chuẩn (TTGH II),"TT + 1,0×[Nhịp 1, Dmax phải, T +] + 0,9×[HTM] + 0,7×[GIO3]",1,1,0.9,,,0.7,,,,,,,1,,1
+THTC249,tiêu chuẩn (TTGH II),"TT + 1,0×[Nhịp 1, Dmax phải, T +] + 0,9×[HTM] + 0,7×[GIO4]",1,1,0.9,,,,0.7,,,,,,1,,1
+THTC250,tiêu chuẩn (TTGH II),"TT + 1,0×[Nhịp 1, Dmax phải, T +] + 0,9×[HTM] + 0,7×[GIO5]",1,1,0.9,,,,,0.7,,,,,1,,1
+THTC251,tiêu chuẩn (TTGH II),"TT + 1,0×[Nhịp 1, Dmax phải, T +] + 0,9×[HTM] + 0,7×[GIO6]",1,1,0.9,,,,,,0.7,,,,1,,1
+THTC252,tiêu chuẩn (TTGH II),"TT + 1,0×[Nhịp 1, Dmax phải, T +] + 0,9×[HTM] + 0,7×[GIO7]",1,1,0.9,,,,,,,0.7,,,1,,1
+THTC253,tiêu chuẩn (TTGH II),"TT + 1,0×[Nhịp 1, Dmax phải, T +] + 0,9×[HTM] + 0,7×[GIO8]",1,1,0.9,,,,,,,,0.7,,1,,1
+THTC254,tiêu chuẩn (TTGH II),"TT + 1,0×[Nhịp 1, Dmax phải, T −] + 0,9×[HTM] + 0,7×[GIO1]",1,1,0.9,0.7,,,,,,,,,1,,-1
+THTC255,tiêu chuẩn (TTGH II),"TT + 1,0×[Nhịp 1, Dmax phải, T −] + 0,9×[HTM] + 0,7×[GIO2]",1,1,0.9,,0.7,,,,,,,,1,,-1
+THTC256,tiêu chuẩn (TTGH II),"TT + 1,0×[Nhịp 1, Dmax phải, T −] + 0,9×[HTM] + 0,7×[GIO3]",1,1,0.9,,,0.7,,,,,,,1,,-1
+THTC257,tiêu chuẩn (TTGH II),"TT + 1,0×[Nhịp 1, Dmax phải, T −] + 0,9×[HTM] + 0,7×[GIO4]",1,1,0.9,,,,0.7,,,,,,1,,-1
+THTC258,tiêu chuẩn (TTGH II),"TT + 1,0×[Nhịp 1, Dmax phải, T −] + 0,9×[HTM] + 0,7×[GIO5]",1,1,0.9,,,,,0.7,,,,,1,,-1
+THTC259,tiêu chuẩn (TTGH II),"TT + 1,0×[Nhịp 1, Dmax phải, T −] + 0,9×[HTM] + 0,7×[GIO6]",1,1,0.9,,,,,,0.7,,,,1,,-1
+THTC260,tiêu chuẩn (TTGH II),"TT + 1,0×[Nhịp 1, Dmax phải, T −] + 0,9×[HTM] + 0,7×[GIO7]",1,1,0.9,,,,,,,0.7,,,1,,-1
+THTC261,tiêu chuẩn (TTGH II),"TT + 1,0×[Nhịp 1, Dmax phải, T −] + 0,9×[HTM] + 0,7×[GIO8]",1,1,0.9,,,,,,,,0.7,,1,,-1
+THTC262,tiêu chuẩn (TTGH II),"TT + 1,0×[Nhịp 1, Dmax trái, T +] + 0,9×[GIO1] + 0,7×[HTM]",1,1,0.7,0.9,,,,,,,,1,,1,
+THTC263,tiêu chuẩn (TTGH II),"TT + 1,0×[Nhịp 1, Dmax trái, T +] + 0,9×[GIO2] + 0,7×[HTM]",1,1,0.7,,0.9,,,,,,,1,,1,
+THTC264,tiêu chuẩn (TTGH II),"TT + 1,0×[Nhịp 1, Dmax trái, T +] + 0,9×[GIO3] + 0,7×[HTM]",1,1,0.7,,,0.9,,,,,,1,,1,
+THTC265,tiêu chuẩn (TTGH II),"TT + 1,0×[Nhịp 1, Dmax trái, T +] + 0,9×[GIO4] + 0,7×[HTM]",1,1,0.7,,,,0.9,,,,,1,,1,
+THTC266,tiêu chuẩn (TTGH II),"TT + 1,0×[Nhịp 1, Dmax trái, T +] + 0,9×[GIO5] + 0,7×[HTM]",1,1,0.7,,,,,0.9,,,,1,,1,
+THTC267,tiêu chuẩn (TTGH II),"TT + 1,0×[Nhịp 1, Dmax trái, T +] + 0,9×[GIO6] + 0,7×[HTM]",1,1,0.7,,,,,,0.9,,,1,,1,
+THTC268,tiêu chuẩn (TTGH II),"TT + 1,0×[Nhịp 1, Dmax trái, T +] + 0,9×[GIO7] + 0,7×[HTM]",1,1,0.7,,,,,,,0.9,,1,,1,
+THTC269,tiêu chuẩn (TTGH II),"TT + 1,0×[Nhịp 1, Dmax trái, T +] + 0,9×[GIO8] + 0,7×[HTM]",1,1,0.7,,,,,,,,0.9,1,,1,
+THTC270,tiêu chuẩn (TTGH II),"TT + 1,0×[Nhịp 1, Dmax trái, T −] + 0,9×[GIO1] + 0,7×[HTM]",1,1,0.7,0.9,,,,,,,,1,,-1,
+THTC271,tiêu chuẩn (TTGH II),"TT + 1,0×[Nhịp 1, Dmax trái, T −] + 0,9×[GIO2] + 0,7×[HTM]",1,1,0.7,,0.9,,,,,,,1,,-1,
+THTC272,tiêu chuẩn (TTGH II),"TT + 1,0×[Nhịp 1, Dmax trái, T −] + 0,9×[GIO3] + 0,7×[HTM]",1,1,0.7,,,0.9,,,,,,1,,-1,
+THTC273,tiêu chuẩn (TTGH II),"TT + 1,0×[Nhịp 1, Dmax trái, T −] + 0,9×[GIO4] + 0,7×[HTM]",1,1,0.7,,,,0.9,,,,,1,,-1,
+THTC274,tiêu chuẩn (TTGH II),"TT + 1,0×[Nhịp 1, Dmax trái, T −] + 0,9×[GIO5] + 0,7×[HTM]",1,1,0.7,,,,,0.9,,,,1,,-1,
+THTC275,tiêu chuẩn (TTGH II),"TT + 1,0×[Nhịp 1, Dmax trái, T −] + 0,9×[GIO6] + 0,7×[HTM]",1,1,0.7,,,,,,0.9,,,1,,-1,
+THTC276,tiêu chuẩn (TTGH II),"TT + 1,0×[Nhịp 1, Dmax trái, T −] + 0,9×[GIO7] + 0,7×[HTM]",1,1,0.7,,,,,,,0.9,,1,,-1,
+THTC277,tiêu chuẩn (TTGH II),"TT + 1,0×[Nhịp 1, Dmax trái, T −] + 0,9×[GIO8] + 0,7×[HTM]",1,1,0.7,,,,,,,,0.9,1,,-1,
+THTC278,tiêu chuẩn (TTGH II),"TT + 1,0×[Nhịp 1, Dmax phải, T +] + 0,9×[GIO1] + 0,7×[HTM]",1,1,0.7,0.9,,,,,,,,,1,,1
+THTC279,tiêu chuẩn (TTGH II),"TT + 1,0×[Nhịp 1, Dmax phải, T +] + 0,9×[GIO2] + 0,7×[HTM]",1,1,0.7,,0.9,,,,,,,,1,,1
+THTC280,tiêu chuẩn (TTGH II),"TT + 1,0×[Nhịp 1, Dmax phải, T +] + 0,9×[GIO3] + 0,7×[HTM]",1,1,0.7,,,0.9,,,,,,,1,,1
+THTC281,tiêu chuẩn (TTGH II),"TT + 1,0×[Nhịp 1, Dmax phải, T +] + 0,9×[GIO4] + 0,7×[HTM]",1,1,0.7,,,,0.9,,,,,,1,,1
+THTC282,tiêu chuẩn (TTGH II),"TT + 1,0×[Nhịp 1, Dmax phải, T +] + 0,9×[GIO5] + 0,7×[HTM]",1,1,0.7,,,,,0.9,,,,,1,,1
+THTC283,tiêu chuẩn (TTGH II),"TT + 1,0×[Nhịp 1, Dmax phải, T +] + 0,9×[GIO6] + 0,7×[HTM]",1,1,0.7,,,,,,0.9,,,,1,,1
+THTC284,tiêu chuẩn (TTGH II),"TT + 1,0×[Nhịp 1, Dmax phải, T +] + 0,9×[GIO7] + 0,7×[HTM]",1,1,0.7,,,,,,,0.9,,,1,,1
+THTC285,tiêu chuẩn (TTGH II),"TT + 1,0×[Nhịp 1, Dmax phải, T +] + 0,9×[GIO8] + 0,7×[HTM]",1,1,0.7,,,,,,,,0.9,,1,,1
+THTC286,tiêu chuẩn (TTGH II),"TT + 1,0×[Nhịp 1, Dmax phải, T −] + 0,9×[GIO1] + 0,7×[HTM]",1,1,0.7,0.9,,,,,,,,,1,,-1
+THTC287,tiêu chuẩn (TTGH II),"TT + 1,0×[Nhịp 1, Dmax phải, T −] + 0,9×[GIO2] + 0,7×[HTM]",1,1,0.7,,0.9,,,,,,,,1,,-1
+THTC288,tiêu chuẩn (TTGH II),"TT + 1,0×[Nhịp 1, Dmax phải, T −] + 0,9×[GIO3] + 0,7×[HTM]",1,1,0.7,,,0.9,,,,,,,1,,-1
+THTC289,tiêu chuẩn (TTGH II),"TT + 1,0×[Nhịp 1, Dmax phải, T −] + 0,9×[GIO4] + 0,7×[HTM]",1,1,0.7,,,,0.9,,,,,,1,,-1
+THTC290,tiêu chuẩn (TTGH II),"TT + 1,0×[Nhịp 1, Dmax phải, T −] + 0,9×[GIO5] + 0,7×[HTM]",1,1,0.7,,,,,0.9,,,,,1,,-1
+THTC291,tiêu chuẩn (TTGH II),"TT + 1,0×[Nhịp 1, Dmax phải, T −] + 0,9×[GIO6] + 0,7×[HTM]",1,1,0.7,,,,,,0.9,,,,1,,-1
+THTC292,tiêu chuẩn (TTGH II),"TT + 1,0×[Nhịp 1, Dmax phải, T −] + 0,9×[GIO7] + 0,7×[HTM]",1,1,0.7,,,,,,,0.9,,,1,,-1
+THTC293,tiêu chuẩn (TTGH II),"TT + 1,0×[Nhịp 1, Dmax phải, T −] + 0,9×[GIO8] + 0,7×[HTM]",1,1,0.7,,,,,,,,0.9,,1,,-1
+THCL001,"cơ bản, tĩnh tải có lợi (nhổ/lật)","0,9×TT (có lợi) + [GIO1]",0.9,0.9,,2.1,,,,,,,,,,,
+THCL002,"cơ bản, tĩnh tải có lợi (nhổ/lật)","0,9×TT (có lợi) + [GIO2]",0.9,0.9,,,2.1,,,,,,,,,,
+THCL003,"cơ bản, tĩnh tải có lợi (nhổ/lật)","0,9×TT (có lợi) + [GIO3]",0.9,0.9,,,,2.1,,,,,,,,,
+THCL004,"cơ bản, tĩnh tải có lợi (nhổ/lật)","0,9×TT (có lợi) + [GIO4]",0.9,0.9,,,,,2.1,,,,,,,,
+THCL005,"cơ bản, tĩnh tải có lợi (nhổ/lật)","0,9×TT (có lợi) + [GIO5]",0.9,0.9,,,,,,2.1,,,,,,,
+THCL006,"cơ bản, tĩnh tải có lợi (nhổ/lật)","0,9×TT (có lợi) + [GIO6]",0.9,0.9,,,,,,,2.1,,,,,,
+THCL007,"cơ bản, tĩnh tải có lợi (nhổ/lật)","0,9×TT (có lợi) + [GIO7]",0.9,0.9,,,,,,,,2.1,,,,,
+THCL008,"cơ bản, tĩnh tải có lợi (nhổ/lật)","0,9×TT (có lợi) + [GIO8]",0.9,0.9,,,,,,,,,2.1,,,,

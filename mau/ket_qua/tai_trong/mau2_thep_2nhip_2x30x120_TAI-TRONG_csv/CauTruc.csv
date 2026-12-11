@@ -1,0 +1,40 @@
+﻿Đại lượng,Ký hiệu,Giá trị,Đơn vị,Diễn giải / căn cứ
+Nhịp 1: sức nâng / nhịp cầu trục / nhóm chế độ,Q; Lk,10 T; 28 m; A4–A5,,mô hình cauTruc[]
+Nhịp 1: số cầu trục xét lực đứng trên một ray,n,1,,"TCVN 2737:2023 9.11–9.13: lực đứng xét tối đa 2 cầu trục trên một đường ray, 4 cầu trục khi nhiều nhịp; lực ngang tối đa 2 cầu trục"
+Nhịp 1: trọng lượng vật nâng,Q,98.1,kN,"Q × 9,81"
+Nhịp 1: trọng lượng toàn cầu trục,G,250.155,kN,
+Nhịp 1: trọng lượng xe con,Gxe,39.24,kN,
+Nhịp 1: bề rộng cầu trục / khoảng cách bánh,B; K,"6,3; 4,4",m,"THAM KHẢO: cầu trục 2 dầm chế độ trung bình, số liệu điển hình nội suy theo sức nâng và nhịp – PHẢI thay bằng catalogue nhà cung cấp (khai báo taiTrong.cauTruc[i]: pMax, pMin, trongLuong, xeCon, beRong, khoangCachBanh)"
+Nhịp 1: số bánh một bên,n0,2,,
+Nhịp 1: áp lực bánh xe lớn nhất,Pmax,118.946,kN,"tính từ trọng lượng (Pmax = [(G − Gxe)/2 + (Q + Gxe)(Lk − l)/Lk] / n0, l = 1 m); G, Gxe theo CATALOGUE THAM KHẢO – thay bằng số liệu nhà cung cấp"
+Nhịp 1: áp lực bánh xe nhỏ nhất,Pmin,55.181,kN,Pmin = (Q + G)/n0 − Pmax
+Nhịp 1: bước khung hai bên (khung giữa điển hình),b1; b2,"5,875; 6",m,dầm cầu trục đơn giản kê lên khung
+Nhịp 1: tổng tung độ đường ảnh hưởng,Σy,1.267,,"đặt một bánh tại gối, tìm vị trí cho tổng lớn nhất"
+Nhịp 1: áp lực đứng lớn nhất lên vai cột,Dmax,150.665,kN,Dmax = Pmax × Σy
+Nhịp 1: áp lực đứng nhỏ nhất lên vai cột,Dmin,69.896,kN,Dmin = Pmin × Σy
+Nhịp 1: lực hãm ngang một bánh,T1,3.434,kN,"T1 = k (Q + Gxe) / n0 – TCVN 2737:2023 9.4: lực hãm ngang xe con = 0,05 (Q + Gxe) với cầu trục móc mềm, truyền lên một phía ray, chia đều cho các bánh"
+Nhịp 1: lực hãm ngang lên cột,T,4.349,kN,T = T1 × Σy
+Nhịp 1: lực hãm dọc một đường ray,Tdọc,11.895,kN,"TCVN 2737:2023 9.3: lực hãm dọc = 0,1 áp lực đứng tiêu chuẩn lớn nhất của các bánh bị hãm (không có số liệu thì lấy một nửa số bánh mỗi bên là bánh hãm)"
+Nhịp 1: cao độ vai cột / điểm đặt lực hãm,z,"6,35; 6,85",m,đỉnh ray − chiều cao ray − chiều cao dầm; đỉnh ray − chiều cao ray
+Nhịp 1: hệ số tổ hợp nhiều cầu trục,ψ,1,,"TCVN 2737:2023 9.18: tổ hợp 2 cầu trục ψ = 0,85 (A1–A6), 0,95 (A7–A8); 4 cầu trục 0,70 / 0,80. Chế độ 'Nặng' gộp A6–A7 lấy hệ số A7 (bất lợi)"
+Nhịp 1: Dmax tính toán (γf · ψ · Dmax),,180.798,kN,"γf = 1,2"
+Nhịp 2: sức nâng / nhịp cầu trục / nhóm chế độ,Q; Lk,10 T; 28 m; A4–A5,,mô hình cauTruc[]
+Nhịp 2: số cầu trục xét lực đứng trên một ray,n,1,,"TCVN 2737:2023 9.11–9.13: lực đứng xét tối đa 2 cầu trục trên một đường ray, 4 cầu trục khi nhiều nhịp; lực ngang tối đa 2 cầu trục"
+Nhịp 2: trọng lượng vật nâng,Q,98.1,kN,"Q × 9,81"
+Nhịp 2: trọng lượng toàn cầu trục,G,250.155,kN,
+Nhịp 2: trọng lượng xe con,Gxe,39.24,kN,
+Nhịp 2: bề rộng cầu trục / khoảng cách bánh,B; K,"6,3; 4,4",m,"THAM KHẢO: cầu trục 2 dầm chế độ trung bình, số liệu điển hình nội suy theo sức nâng và nhịp – PHẢI thay bằng catalogue nhà cung cấp (khai báo taiTrong.cauTruc[i]: pMax, pMin, trongLuong, xeCon, beRong, khoangCachBanh)"
+Nhịp 2: số bánh một bên,n0,2,,
+Nhịp 2: áp lực bánh xe lớn nhất,Pmax,118.946,kN,"tính từ trọng lượng (Pmax = [(G − Gxe)/2 + (Q + Gxe)(Lk − l)/Lk] / n0, l = 1 m); G, Gxe theo CATALOGUE THAM KHẢO – thay bằng số liệu nhà cung cấp"
+Nhịp 2: áp lực bánh xe nhỏ nhất,Pmin,55.181,kN,Pmin = (Q + G)/n0 − Pmax
+Nhịp 2: bước khung hai bên (khung giữa điển hình),b1; b2,"5,875; 6",m,dầm cầu trục đơn giản kê lên khung
+Nhịp 2: tổng tung độ đường ảnh hưởng,Σy,1.267,,"đặt một bánh tại gối, tìm vị trí cho tổng lớn nhất"
+Nhịp 2: áp lực đứng lớn nhất lên vai cột,Dmax,150.665,kN,Dmax = Pmax × Σy
+Nhịp 2: áp lực đứng nhỏ nhất lên vai cột,Dmin,69.896,kN,Dmin = Pmin × Σy
+Nhịp 2: lực hãm ngang một bánh,T1,3.434,kN,"T1 = k (Q + Gxe) / n0 – TCVN 2737:2023 9.4: lực hãm ngang xe con = 0,05 (Q + Gxe) với cầu trục móc mềm, truyền lên một phía ray, chia đều cho các bánh"
+Nhịp 2: lực hãm ngang lên cột,T,4.349,kN,T = T1 × Σy
+Nhịp 2: lực hãm dọc một đường ray,Tdọc,11.895,kN,"TCVN 2737:2023 9.3: lực hãm dọc = 0,1 áp lực đứng tiêu chuẩn lớn nhất của các bánh bị hãm (không có số liệu thì lấy một nửa số bánh mỗi bên là bánh hãm)"
+Nhịp 2: cao độ vai cột / điểm đặt lực hãm,z,"6,35; 6,85",m,đỉnh ray − chiều cao ray − chiều cao dầm; đỉnh ray − chiều cao ray
+Nhịp 2: hệ số tổ hợp nhiều cầu trục,ψ,1,,"TCVN 2737:2023 9.18: tổ hợp 2 cầu trục ψ = 0,85 (A1–A6), 0,95 (A7–A8); 4 cầu trục 0,70 / 0,80. Chế độ 'Nặng' gộp A6–A7 lấy hệ số A7 (bất lợi)"
+Nhịp 2: Dmax tính toán (γf · ψ · Dmax),,180.798,kN,"γf = 1,2"
+Hai nhịp 1 + 2 cùng hoạt động,ψ,0.85,,"2 cầu trục – TCVN 2737:2023 9.18: tổ hợp 2 cầu trục ψ = 0,85 (A1–A6), 0,95 (A7–A8); 4 cầu trục 0,70 / 0,80. Chế độ 'Nặng' gộp A6–A7 lấy hệ số A7 (bất lợi)"

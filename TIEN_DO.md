@@ -118,10 +118,46 @@
 - Cầu trục vẽ dạng đường bao gabarit, không theo hình dạng hãng.
 - Chưa mở thử DXF bằng AutoCAD thật; ảnh PNG render bằng ezdxf.
 
+## Mốc 4 – Luồng B: Tải trọng và tổ hợp (hoàn thành, chờ kỹ sư kiểm tra hệ số)
+
+### Đã làm
+- **Dự án mới `NhaXuong.Structural`** (netstandard2.0, chỉ đọc mô hình đã dựng của Core, không sửa Core/Drawing). Lập tải **tiêu chuẩn** lên từng khung ngang (mỗi hàng cột khung một khung, kể cả cột đôi ở khe nhiệt; dải nhận tải đến giữa hai khung kề, khung đầu hồi đến mép mái). Phần tử khung: cột, các mặt kèo (cả vươn mái), đố và mái cửa trời, dầm sàn văn phòng, dầm sàn thao tác; toạ độ Y–Z (m).
+- **Tĩnh tải** (tách TT1…TT5 theo nhóm γf: thép 1,05; BTCT 1,1; xây 1,1; vật liệu nhà máy 1,2; hoàn thiện công trường 1,3): tôn + cách nhiệt + lưới + xà gồ/giằng mái (trừ lỗ cửa trời, cộng mái và lá chớp cửa trời), bản thân kèo/cột từ tiết diện sơ bộ của mốc 3 (I tổ hợp hoặc BTCT), tường tôn/panel và xà gồ tường treo trên cột biên phía trên phần xây, dầm cầu trục + ray (lực tập trung tại tim ray + mô men lệch tâm), sàn văn phòng (bản 120 + các lớp + tường ngăn quy đổi), sàn thao tác. Tường xây ghi riêng là tải lên dầm móng.
+- **Hoạt tải**: mái 0,3 kN/m² mỗi nhịp một trường hợp (HTM1, HTM2… và phương án toàn mái); sàn văn phòng theo công năng từng phòng (từ khoá tên phòng → B1 / B4 / C1 / kho, hành lang, ô cầu thang); sàn thao tác khai báo.
+- **Gió** TCVN 2737:2023: Wk = 0,852 W0 · k(ze) · c · Gf, k theo công thức (12), ze = h (hoặc theo cao độ cho tường đón gió), Gf = 0,85, γf = 2,1; hệ số khí động Phụ lục F: tường D/E nội suy theo h/d, tường dọc A/B/C, mái hai dốc θ = 0° (F/G/H/I/J) và θ = 90° (F/G/H/I) nội suy theo góc dốc; ranh giới vùng theo e = min(b; 2h); khi dải nhận tải của khung nằm qua nhiều vùng thì tích phân chính xác. Nhà nhiều nhịp, cửa trời (đố đón gió/khuất gió + mái cửa trời), phần tường trên đỉnh cột (sênô). Áp lực trong ci ±0,2 (khai báo được). 8 trường hợp gió (2 chiều ngang × 2 dấu ci + 2 chiều dọc × 2 dấu ci; tự thêm phương án áp lực dương khi mái dốc đủ lớn). Lực gió dọc nhà lên tường hồi ghi riêng để tính giằng.
+- **Cầu trục** TCVN 2737:2023 mục 9: Pmax/Pmin từ catalogue khai báo hoặc từ trọng lượng (bảng tham khảo, có cảnh báo), đường ảnh hưởng phản lực dầm cầu trục đơn giản (một hoặc hai cầu trục sát nhau, bỏ qua dầm qua khe nhiệt), Dmax/Dmin tại tim ray kèm mô men lệch tâm, lực hãm ngang T = 0,05(Q + Gxe)/n0 × Σy tại mặt dầm cầu trục, lực hãm dọc cho giằng; hệ số 2 / 4 cầu trục theo nhóm chế độ; hai nhịp kề cùng hoạt động.
+- **Tổ hợp** mục 6: cơ bản (ψ = 1,0 / 0,9 / 0,7 cho tải chủ đạo / thứ hai / còn lại, tối đa 3 tác động, mọi phương án loại trừ nhau), tĩnh tải có lợi 0,9 + gió (nhổ, lật), tiêu chuẩn (TTGH II), đặc biệt (khi khai báo `taiTrong.dacBiet`: ψ = 0,5 / 0,3). Hệ số tổ hợp đã gồm γf × ψ × hệ số phương án; bỏ tổ hợp trùng.
+- **Cấu hình** `src/NhaXuong.Structural/CauHinh/tai_trong.json`: mọi hệ số, bảng tra kèm trường `nguon` ghi điều khoản (thay bằng `--cau-hinh-tai`). Khai báo thêm mục `taiTrong` trong tệp mô hình hoặc `--tai-trong` (W0, ci, Gf, cách lấy ze, catalogue cầu trục, sàn thao tác, tải đặc biệt, tải treo mái); Core bỏ qua mục này nên không đổi schema.
+- **Lệnh** `nhaxuong taitrong <tep.json> --xuat <tep.xlsx|thu_muc>`: Excel tự ghi (không cần thư viện ngoài) mỗi bảng một trang, ô diễn giải có công thức để kiểm tra tay, + CSV từng bảng; in tóm tắt gió, cầu trục, khung điển hình. `tools/kiem_tra_xlsx.py` tính lại mọi công thức bằng LibreOffice và so với giá trị phần mềm.
+- **Test**: dự án `tests/NhaXuong.Structural.Tests`, 28 test với số liệu tính tay viết trong chú thích: k(z) 3 dạng địa hình và z < zmin, W0 tiểu vùng, nội suy ce theo góc dốc và h/d, khớp Ví dụ 12 hướng dẫn IBST, tích phân vùng, tải gió lên khung (chiều, độ lớn, gió dọc khung gần hồi, cửa trời, nhịp sau), Σy một/hai cầu trục, Pmax/Pmin, Dmax/Dmin/T/mô men lệch tâm, catalogue khai báo, hệ số 2 cầu trục, lớp mái, diện tích I sơ bộ, tổng tĩnh tải mái, hoạt tải từng nhịp và theo công năng phòng, ψ trong tổ hợp, không trùng tổ hợp, tổ hợp đặc biệt, công thức Excel, xuất xlsx/csv, 3 mẫu đủ tải.
+
+### Kết quả 3 mẫu (`mau/ket_qua/tai_trong/`: Excel + CSV + nhật ký; đối chiếu trong `DOI_CHIEU.md`)
+| Mẫu | Khung | Gió Wk/c (kN/m²) | Cầu trục (tiêu chuẩn) | Trường hợp / tổ hợp |
+|---|---|---|---|---|
+| 1. Thép 24 × 72 m | 13 | II-B: 0,680 (tính toán 1,427) | 5 T: Pmax 64,3, Dmax 91,1, T 2,50 kN | 15 / 594 |
+| 2. Thép 2 × 30 × 120 m, cửa trời | 22 | II-A: 0,638 (1,340) | 2 × 10 T: Pmax 118,9, Dmax 150,7, T 4,35 kN, ψ = 0,85 khi 2 nhịp | 20 / 8142 |
+| 3. BTCT 18 × 54 m + văn phòng | 11 | I-A: 0,388 (0,814) | không | 15 / 192 |
+
+Đối chiếu: không có thuyết minh thật trong Ngữ cảnh. Hệ số khí động khớp Ví dụ 12 hướng dẫn IBST (sai lệch ≤ 0,005 do làm tròn); tính tay mẫu 1 (gió, cầu trục, tĩnh tải) khớp phần mềm; áp lực gió tính toán theo bản 2023 lớn hơn cách tính 1995 khoảng 27 %.
+
+### Quyết định
+1. **Tiêu chuẩn TCVN 2737:2023** (thay bản 1995). Các bảng tra lấy từ bản điện tử công khai; chỗ bản điện tử lỗi định dạng (F.5a cột I/J hàng 5°–15°) lấy theo EN 1991-1-4 cùng nguồn gốc và ghi rõ trong `nguon`.
+2. **Tải trong trường hợp tải là giá trị tiêu chuẩn**, γf và ψ nằm trong hệ số tổ hợp, đúng cách ETABS dùng (mốc 8 xuất thẳng). Tĩnh tải tách theo nhóm γf thay vì một trường hợp TT.
+3. **Không sửa Core**: số liệu tải riêng đọc từ mục `taiTrong` của chính tệp JSON (Core bỏ qua thuộc tính lạ). Khi gộp có thể chuyển lớp `KhaiBaoTaiTrong` vào Core nếu luồng A muốn đưa vào schema.
+4. **Mọi giá trị kinh nghiệm** (catalogue cầu trục, xà gồ, dầm cầu trục, tiết diện sơ bộ, hệ số nhiều nhịp, cửa trời, tiểu vùng A) ghi "tham khảo/giả định/sơ bộ" trong cấu hình và in cảnh báo khi đang dùng.
+5. **Số tổ hợp lớn** (mẫu 2: 8142) là đầy đủ theo quy tắc ψ (thứ tự chủ đạo/thứ hai có ý nghĩa, 24 phương án cầu trục × 8 gió × 3 hoạt tải mái). Mốc 8 giải 20 trường hợp rồi cộng tuyến tính nên không tốn; khi xuất ETABS có thể lọc bao.
+
+### Hạn chế đã biết
+- Chưa có catalogue cầu trục thật cho 3 mẫu: Pmax đang theo bảng tham khảo (có thể lệch ±20–30 %).
+- Mái một dốc, răng cưa: hệ số đang lấy tạm theo bảng mái hai dốc (có cảnh báo). Ma sát gió, xoáy, động đất chưa xét.
+- Nách khung, sườn, bản mã chỉ kể bằng hệ số 1,1; tường gạch trên dầm sàn văn phòng chưa kể riêng (đã có tường ngăn quy đổi).
+- Hoạt tải mái chỉ xếp theo từng nhịp (chưa xếp lệch nửa nhịp).
+- Bản Drawing net48 của nhánh mốc 3 đang lỗi build (`System.Index` trong `MatCat.cs`); không thuộc luồng B, báo luồng A.
+
 ## Việc còn lại (đề xuất từ mốc 1)
 1. ~~Mặt đứng, mặt cắt ngang khung (cao độ đỉnh cột, vai cột, đỉnh ray, mái dốc, cửa trời) từ cùng mô hình~~ (xong ở mốc 3 luồng A); chi tiết cấu tạo theo ký hiệu chi tiết để mốc sau.
 2. ~~Bố trí cửa, mặt bằng các tầng văn phòng~~ (xong ở mốc 2 luồng A); cầu thang chi tiết để mốc 4.
-3. Tải trọng theo TCVN 2737 (tĩnh tải, hoạt tải mái, gió theo vùng/địa hình, cầu trục), tổ hợp tải trọng; bắt đầu `NhaXuong.Structural`.
+3. ~~Tải trọng theo TCVN 2737 (tĩnh tải, hoạt tải mái, gió theo vùng/địa hình, cầu trục), tổ hợp tải trọng; bắt đầu `NhaXuong.Structural`~~ (xong ở mốc 4 luồng B); giải khung, chọn tiết diện ở mốc 8.
 4. Xuất ETABS `.e2k` cho khung phẳng/không gian.
 5. Danh mục bản vẽ, đánh số tờ tự động cho bộ hồ sơ nhiều tờ; xuất PDF.
 6. Thay `chuan_ban_ve.json` bằng chuẩn công ty, đối chiếu giới hạn khe nhiệt với TCVN 5575:2024.

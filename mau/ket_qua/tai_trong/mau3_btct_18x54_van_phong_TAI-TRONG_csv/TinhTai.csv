@@ -1,0 +1,18 @@
+﻿Bộ phận,Lớp / thành phần,Diễn giải,g tiêu chuẩn,Đơn vị,Nhóm γf,γf,g tính toán
+Mái (trên 1 m² mặt dốc),"Tôn mái SongVuong dày 0,45 mm","78,5 × 0,00045 × 1,15",0.041,kN/m²,NhaMay,1.2,0.049
+Mái (trên 1 m² mặt dốc),Cách nhiệt BongThuyTinh dày 50 mm,"24 kg/m³ × 0,05 m × 0,00981",0.012,kN/m²,NhaMay,1.2,0.014
+Mái (trên 1 m² mặt dốc),Lưới thép đỡ cách nhiệt,tham khảo: lưới thép đỡ bông ≈ 1 kg/m²,0.01,kN/m²,NhaMay,1.2,0.012
+Mái (trên 1 m² mặt dốc),Xà gồ mái + giằng mái (sơ bộ),"sơ bộ: xà gồ C/Z 200 a = 1,2 m (≈ 5,5 kg/m²) + giằng mái, giằng xà gồ (≈ 1,5 kg/m²); mốc 8 thay bằng xà gồ tính",0.07,kN/m²,Thep,1.05,0.074
+Mái,Tổng (theo mặt dốc),,0.132,kN/m²,,,
+Mái,Quy về hình chiếu bằng,"chia cos α = 0,9889",0.134,kN/m²,,,
+Kèo / dầm mái,Trọng lượng bản thân (sơ bộ),300×900 × 25 (sơ bộ h = L/20 = 900 mm),6.75,kN/m,Btct,1.1,7.425
+Cột khung,Trọng lượng bản thân cột 400×600 (sơ bộ),400×600 × 25 – ký hiệu cột sơ bộ (cấu hình tietDienCotKyHieu),6,kN/m,Btct,1.1,6.6
+Tường xây trục A (lên dầm móng),"GachDac dày 220, cao 2 m","(18 × 0,22 + 18 × 0,03) × 2 – truyền xuống dầm móng, không vào khung",9,kN/m,Xay,1.1,9.9
+Tường bao trục A (treo lên cột),"Tôn 1 lớp dày 0,45 mm","78,5 × 0,00045 × 1,15",0.041,kN/m²,NhaMay,1.2,0.049
+Tường bao,Xà gồ tường (sơ bộ),"sơ bộ: xà gồ vách C150–C200 a = 1,5 m + giằng",0.06,kN/m²,Thep,1.05,0.063
+Sàn văn phòng (BTCT),Bản sàn BTCT dày 120 mm,"25 × 0,12 (sơ bộ: bản sàn BTCT hb = 120 mm (mốc 8 tính lại))",3,kN/m²,Btct,1.1,3.3
+Sàn văn phòng (BTCT),Gạch lát ceramic 10 mm,"tham khảo: 2000 kg/m³ × 0,01 m",0.2,kN/m²,NhaMay,1.2,0.24
+Sàn văn phòng (BTCT),Vữa lót 30 mm,"18 kN/m³ × 0,03 m",0.54,kN/m²,CongTruong,1.3,0.702
+Sàn văn phòng (BTCT),Vữa trát trần 15 mm,"18 kN/m³ × 0,015 m",0.27,kN/m²,CongTruong,1.3,0.351
+Sàn văn phòng (BTCT),Trần treo + hệ thống kỹ thuật,tham khảo,0.3,kN/m²,NhaMay,1.2,0.36
+Sàn văn phòng (BTCT),Tường ngăn nhẹ quy đổi,giả định: vách ngăn nhẹ quy đổi phân bố đều trên sàn (tham khảo TCVN 2737:2023 8.2 về tải vách ngăn tạm),0.75,kN/m²,Xay,1.1,0.825
