@@ -77,3 +77,41 @@
 - Đã thử lấy tệp công bố giá thật qua mạng: các trang Sở Xây dựng (.gov.vn) bị chặn, trang tổng hợp chỉ đăng bảng giá dạng ảnh. Bộ nhập mới chạy trên tệp giả lập.
 - **Địa chỉ trang Sở Xây dựng Bắc Ninh trong cấu hình chưa được kiểm tra** (máy phát triển bị chặn .gov.vn; tỉnh Bắc Giang đã sáp nhập vào Bắc Ninh nên để cả `sxd.bacninh.gov.vn` và `sxd.bacgiang.gov.vn`). Lần chạy đầu trên máy anh Toản: `nhaxuong gia cap-nhat --tinh "Bắc Ninh" --chi-xem`; nếu không thấy tệp, dán địa chỉ trang chuyên mục công bố giá vào `trangBatDau`. Bộ dò đã test với trang giả lập (trang chuyên mục → bài viết → tệp đính kèm).
 - PDF dạng ảnh scan cần OCR (tự gọi `ocrmypdf` nếu đã cài); bảng PDF có cột rất sát nhau có thể tách cột sai, nên ưu tiên bản Excel.
+
+## Mốc 3 – Luồng B: Gán mã hiệu định mức (`NhaXuong.DuToan/DinhMuc`)
+
+### Căn cứ
+- **Bộ định mức hiện hành: TT 38/2026/TT-BXD** (ban hành 26/6/2026, hiệu lực 01/7/2026), thay TT 12/2021, TT 09/2024, TT 08/2025 và Điều 2 TT 60/2025. Phụ lục II là định mức dự toán xây dựng, Phụ lục VII là định mức sử dụng vật liệu. Hệ mã AA…AL giữ như TT 12/2021.
+- Thư mục Ngữ cảnh **không có** tệp định mức hay dự toán G8. Máy phát triển bị chặn các trang .gov.vn; chỉ đọc được **phần đầu Phụ lục II (chương AA, AB)** qua công cụ đọc web. Từ đó lấy được số liệu thật cho đào móng thủ công (AB.114xx), đào móng bằng máy (AB.251xx–AB.254xx), đắp (AB.13111, AB.13411), vận chuyển đất ô tô 10T (AB.41xx3, AB.42xx3). Ván khuôn AF.82/AF.83 và tấm lấy sáng AK.1242 lấy từ QĐ 1172/QĐ-BXD (2012), cần đối chiếu lại với TT 38/2026.
+- Các mã còn lại (bê tông AF.1/AF.3, cốt thép AF.6, kết cấu thép AI, xây AE, trát/sơn/lát AK, ống BB) **theo hiểu biết chung về hệ mã TT 12/2021, CHƯA đối chiếu văn bản**, và được ghi rõ như vậy ở từng dòng.
+
+### Đã làm
+- **Bảng tra sửa được** (nhúng sẵn, xuất ra bằng `dinhmuc xuat`): `ma_dinh_muc.csv` 183 mã (81 đã trích văn bản, 90 chưa đối chiếu, 12 tạm tính), `hao_phi_dinh_muc.csv` 624 dòng VL/NC/M, `cap_phoi_vua.csv` 9 loại vữa. Mỗi mã có từ khoá nhận diện, điều kiện thuộc tính, mã gợi ý, mức đối chiếu, nguồn.
+- **Đọc thuộc tính từ mô tả** kiểu dự toán: cấp đất, rộng, sâu, cao, tiết diện, đường kính, chiều dày (tường/trát, tôn), mác bê tông (cả B20 → M250), mác vữa, cỡ đá, gầu, tải xe, cự ly, độ chặt K, khẩu độ, bơm/trộn tại chỗ, loại ván khuôn, cột tổ hợp/thép hình. Thuộc tính từ mô hình (cột trong bảng công việc hoặc truyền trong mã) đè lên mô tả.
+- **Gán mã**: từ điển người dùng → luật từ khoá (lấy họ công việc cụ thể nhất) → điều kiện thuộc tính lọc đúng lớp → kiểm đơn vị (m3 ↔ 100m3, kg ↔ tấn). **CẦN CHỌN** kèm 2–3 mã gợi ý khi: nhiều mã ngang nhau, mô tả thiếu thông tin (nói rõ thiếu gì), mã tạm tính, trái điều kiện, hoặc chỉ khớp gần đúng.
+- **Hao phí và giá**: hao phí cụ thể hoá theo thuộc tính (`BT.M{mac:250}` → `BT.M300`; thép Ø6–8 → thép cuộn; `TON.{ma_ton}`), vữa phân tích ra xi măng/cát/đá/nước theo cấp phối, đơn giá vật liệu tính từ `bang_gia_chung.csv` của mốc 2 (kỳ mới nhất mỗi tỉnh, trung vị các khu vực, chỉ dòng đã khớp chắc hoặc người dùng chọn). Đã thêm 11 vật tư vào danh mục (nước, đinh, ô xy, gas, gỗ đà nẹp, ván công nghiệp, vít tôn, bông thuỷ tinh, lưới thép, máng xối, keo dán ống).
+- **Lệnh** `nhaxuong dinhmuc`: `tim`, `kiemtra` (vật tư chưa có giá, xét mọi biến thể mác/đường kính/độ dày), `gan`, `chon`, `doichieu [--hoc]`, `nhap` (thay hao phí từ tệp định mức thật, giữ mẫu theo mác, đọc số kiểu Việt Nam "1,015"), `xuat`.
+- **Đối chiếu G8**: đọc bảng dự toán (cột Mã hiệu, Nội dung công việc, Đơn vị, Khối lượng; bỏ dòng nhóm, dòng diễn giải), so mã phần mềm gán với mã G8 (cùng mã / có trong gợi ý / KHÁC MÃ / mã chưa có trong bảng tra), báo khi chính tệp G8 dùng hai mã cho cùng một mô tả; `--hoc` ghi mã G8 vào từ điển để lần sau cùng công việc ra cùng mã.
+- **Test**: thêm 127 test (`DinhMucTests`), tổng dự án DuToan 253 test, đều đạt.
+
+### Kết quả (`mau/dinh_muc/ket_qua/`, bảng giá giả lập của mốc 2)
+| Danh sách | Công việc | Gán chắc | Cần chọn | Không có mã | Vật tư chưa có giá |
+|---|---|---|---|---|---|
+| Mẫu 1 – thép 24 × 72 m, cầu trục (viết như bảng khối lượng thường gặp) | 52 | 35 | 16 (11 là tạm tính: cửa, vách tôn, máng xối, bu lông, hardener, epoxy…) | 1 (chống sét) | 12 |
+| Mẫu 3 – BTCT 18 × 54 m + văn phòng (có thuộc tính từ mô hình) | 35 | 34 | 1 (cửa nhôm kính, tạm tính) | 0 | 11 |
+| Bảng tra (`kiemtra`) | 183 mã | | | | 39 / 62 vật tư |
+| Dự toán G8 **giả lập** (22 dòng, cài sẵn 2 lỗi) | 22 | 18 cùng mã | 1 có trong gợi ý | 1 mã G8 chưa có trong bảng tra | 2 KHÁC MÃ: đúng 2 lỗi cài sẵn |
+
+### Quyết định
+1. **Mác bê tông, mác vữa, đường kính thép, độ dày tôn chọn vật tư, không đổi mã hiệu** (thông lệ định mức sau TT 10/2019). Riêng xây/trát vẫn để mác vữa trong mã (AE.22214, AK.21224) như cách các phần mềm dự toán đang ghi.
+2. **Mô tả "≤6m", ">20m" là tên lớp định mức**: quy về một điểm đại diện để khớp đúng một lớp, không coi là khoảng.
+3. **"cốt thép" và "cột thép" bỏ dấu đều là "cot thep"**: phần mềm đổi "cốt thép" thành từ riêng `cotthep` trước khi so luật.
+4. Bê tông móng/cột/dầm/sàn **không ghi bơm hay trộn tại chỗ thì CẦN CHỌN**, không tự giả định.
+5. Công việc định mức không có mã riêng (cửa theo báo giá, vách tôn, máng xối, bu lông neo, cách nhiệt, hardener, sơn epoxy, xây gạch block) dùng mã `TT.*` và **luôn CẦN CHỌN** kèm mã vận dụng.
+6. Từ điển lựa chọn lưu theo mô tả chuẩn hoá (giữ phép so sánh, nên "d≤18" khác "d>18") ở `du_lieu/dinh_muc/tu_dien_dinh_muc.csv`.
+
+### Hạn chế / việc còn lại
+- **Cần tệp định mức TT 38/2026 (Phụ lục II, VII)** dạng Excel/Word để chạy `nhaxuong dinhmuc nhap` và đối chiếu 90 mã "CHƯA đối chiếu" + 484 dòng hao phí ước tính. Đây là việc phải làm trước khi dùng đơn giá cho hồ sơ.
+- **Chưa có tệp dự toán G8 thật**; tệp `du_toan_g8_gia_lap.csv` chỉ để thử lệnh. Gửi 1 tệp G8 của công ty để chạy `doichieu --hoc`.
+- Chưa có tiện ích tính khối lượng từ mô hình (mốc sau); hiện gán trên bảng khối lượng nhập tay hoặc xuất từ G8. Khi có, mô hình truyền thẳng thuộc tính (cấp đất, cao độ, tiết diện, mác…) nên phần lớn dòng sẽ gán chắc như mẫu 3.
+- Hao phí nhân công/máy đã có nhưng chưa có giá nhân công/ca máy (chỉ tính đơn giá vật liệu).
