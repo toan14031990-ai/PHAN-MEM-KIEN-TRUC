@@ -1,0 +1,30 @@
+{
+  "schemaVersion": "1.0",
+  "thongTin": {
+    "ten": "Xưởng cơ khí số 1",
+    "hangMuc": "Nhà xưởng chính",
+    "chuDauTu": "Công ty TNHH Mẫu Một",
+    "maHoSo": "NX01",
+    "cotNen": 0,
+    "diaDiem": { "ten": "KCN Quế Võ, Bắc Ninh", "vungGio": "II-B", "dangDiaHinh": "B" }
+  },
+  "khoiNha": {
+    "loaiKhung": "ThepTienChe",
+    "moiTruongNhiet": "KhongSuoi",
+    "nhip": [24000],
+    "chiaBuoc": { "chieuDaiTong": 72000, "buocMongMuon": 6000 },
+    "caoDoDinhCot": 8000,
+    "doDocMai": 10,
+    "cuaTroi": false,
+    "kheNhiet": { "cheDo": "TuDong" },
+    "baoChe": { "mepNgoaiDenTruc": 200, "vatLieuTuong": "Tôn sóng dày 0,45 mm", "vatLieuMai": "Tôn sóng dày 0,47 mm" }
+  },
+  "cauTruc": [
+    {
+      "nhip": 1, "soLuong": 1, "sucNang": 5, "nhipCauTruc": 22500, "cheDoLamViec": "TrungBinh",
+      "caoDoDinhRay": 6000, "timRayDenTruc": 750,
+      "vaiCot": { "chieuCao": 400, "chieuDaiConson": 500 },
+      "damCauTruc": { "chieuCao": 450, "beRongCanh": 200 }
+    }
+  ]
+}

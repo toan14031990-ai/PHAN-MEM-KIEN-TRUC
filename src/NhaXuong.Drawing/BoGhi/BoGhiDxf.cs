@@ -1,0 +1,197 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using netDxf;
+using netDxf.Blocks;
+using netDxf.Entities;
+using netDxf.Header;
+using netDxf.Tables;
+using NhaXuong.Drawing.CauHinh;
+using NhaXuong.Drawing.TrungGian;
+using TG = NhaXuong.Drawing.TrungGian;
+
+namespace NhaXuong.Drawing.BoGhi
+{
+    /// <summary>Ghi tờ bản vẽ trung gian ra tệp DXF (AutoCAD 2013) bằng netDxf. Đơn vị mm.</summary>
+    public sealed class BoGhiDxf : IBoGhiBanVe
+    {
+        public DxfVersion PhienBan { get; set; } = DxfVersion.AutoCad2013;
+
+        public void Ghi(ToBanVe to, ChuanBanVe chuan, string duongDan)
+        {
+            var doc = TaoTaiLieu(to, chuan);
+            doc.Save(duongDan);
+        }
+
+        public DxfDocument TaoTaiLieu(ToBanVe to, ChuanBanVe chuan)
+        {
+            var doc = new DxfDocument(PhienBan) { BuildDimensionBlocks = true };
+            doc.DrawingVariables.InsUnits = netDxf.Units.DrawingUnits.Millimeters;
+            doc.DrawingVariables.LtScale = to.TyLe;
+            doc.DrawingVariables.LwDisplay = true;
+
+            var kieuNet = new Dictionary<string, Linetype>(StringComparer.OrdinalIgnoreCase)
+            {
+                ["Continuous"] = Linetype.Continuous,
+            };
+            foreach (var kn in chuan.KieuNet)
+            {
+                var lt = new Linetype(kn.Ten, kn.Doan.Select(d => (LinetypeSegment)new LinetypeSimpleSegment(d)), kn.MoTa);
+                kieuNet[kn.Ten] = lt;
+                doc.Linetypes.Add(lt);
+            }
+
+            var lop = new Dictionary<string, Layer>(StringComparer.OrdinalIgnoreCase);
+            foreach (var l in chuan.Layer)
+            {
+                var layer = new Layer(l.Ten)
+                {
+                    Color = new AciColor(l.Mau),
+                    Linetype = kieuNet.TryGetValue(l.KieuNet, out var lt) ? lt : Linetype.Continuous,
+                    Lineweight = (Lineweight)l.NetIn,
+                    Description = l.MoTa,
+                };
+                lop[l.Ten] = doc.Layers.Add(layer);
+            }
+            Layer LayLop(string ten)
+            {
+                if (!lop.TryGetValue(ten, out var l)) { l = doc.Layers.Add(new Layer(ten)); lop[ten] = l; }
+                return l;
+            }
+
+            var kieuChu = new Dictionary<string, TextStyle>(StringComparer.OrdinalIgnoreCase);
+            foreach (var kc in chuan.KieuChu)
+            {
+                var ts = new TextStyle(kc.Ten, kc.Font) { WidthFactor = kc.HeSoRong };
+                kieuChu[kc.Ten] = doc.TextStyles.Add(ts);
+            }
+            TextStyle LayKieuChu(string ten) => kieuChu.TryGetValue(ten, out var t) ? t : kieuChu.Values.First();
+
+            var kt = chuan.KichThuoc;
+            var dimStyle = new DimensionStyle(kt.Ten)
+            {
+                TextStyle = LayKieuChu("NX_CHU"),
+                TextHeight = chuan.CoChu.KichThuoc,
+                ArrowSize = kt.CoMuiTen,
+                DimArrow1 = LayMuiTen(kt.MuiTen),
+                DimArrow2 = LayMuiTen(kt.MuiTen),
+                DimLineExtend = kt.VuotDuongGong,
+                ExtLineExtend = kt.VuotDuongGong,
+                ExtLineOffset = 0,
+                TextOffset = kt.KhoangCachChu,
+                DimScaleOverall = to.TyLe,
+                LengthPrecision = 0,
+                FitTextMove = DimensionStyleFitTextMove.OverDimLineWithoutLeader,
+                FitDimLineForce = true,
+                DimLineColor = AciColor.ByLayer,
+                ExtLineColor = AciColor.ByLayer,
+                TextColor = AciColor.ByLayer,
+            };
+            dimStyle = doc.DimensionStyles.Add(dimStyle);
+
+            var khoi = new Dictionary<string, Block>();
+            foreach (var kv in to.Khoi)
+            {
+                var b = new Block(kv.Key);
+                foreach (var t in kv.Value.ThucThe)
+                    foreach (var e in Doi(t, LayLop, LayKieuChu, dimStyle, khoi, to, laTrongKhoi: true)) b.Entities.Add(e);
+                khoi[kv.Key] = doc.Blocks.Add(b);
+            }
+
+            foreach (var t in to.ThucThe)
+                foreach (var e in Doi(t, LayLop, LayKieuChu, dimStyle, khoi, to, laTrongKhoi: false))
+                {
+                    doc.Entities.Add(e);
+                    if (e is LinearDimension dl && t is KichThuocThang k && k.ViTriChu is Diem vt)
+                        DatChuKichThuoc(dl, vt);
+                }
+            return doc;
+        }
+
+        /// <summary>netDxf luôn dựng chữ kích thước ở giữa đường kích thước; đặt lại chữ trong block theo vị trí bộ bố cục đã tính
+        /// và đánh dấu "chữ do người dùng đặt" để AutoCAD giữ vị trí khi cập nhật kích thước.</summary>
+        private static void DatChuKichThuoc(LinearDimension dl, Diem vt)
+        {
+            var chu = dl.Block?.Entities.OfType<MText>().FirstOrDefault();
+            if (chu != null)
+            {
+                chu.AttachmentPoint = MTextAttachmentPoint.MiddleCenter;
+                chu.Position = new Vector3(vt.X, vt.Y, 0);
+            }
+            dl.TextReferencePoint = V(vt);
+        }
+
+        private static Block LayMuiTen(string ten) => ten switch
+        {
+            "ArchitecturalTick" => DimensionArrowhead.ArchitecturalTick,
+            "Oblique" => DimensionArrowhead.Oblique,
+            "Dot" => DimensionArrowhead.DotSmall,
+            _ => DimensionArrowhead.Closed,
+        };
+
+        private static IEnumerable<EntityObject> Doi(ThucThe t, Func<string, Layer> lop, Func<string, TextStyle> kieuChu,
+            DimensionStyle dim, Dictionary<string, Block> khoi, ToBanVe to, bool laTrongKhoi)
+        {
+            var layer = laTrongKhoi ? Layer.Default : lop(t.Lop);
+            if (laTrongKhoi && t.Lop != "0") layer = lop(t.Lop);
+            switch (t)
+            {
+                case DuongThang d:
+                    yield return new Line(V(d.Dau), V(d.Cuoi)) { Layer = layer };
+                    break;
+                case DaTuyen p:
+                    yield return new Polyline2D(p.Dinh.Select(V), p.Kin) { Layer = layer };
+                    break;
+                case DuongTron c:
+                    yield return new Circle(V(c.Tam), c.BanKinh) { Layer = layer };
+                    break;
+                case TG.Chu c:
+                    yield return new Text(c.NoiDung, V(c.ViTri), c.ChieuCao, kieuChu(c.KieuChu))
+                    {
+                        Layer = layer,
+                        Rotation = c.Goc,
+                        Alignment = DoiCanLe(c.CanLe),
+                    };
+                    break;
+                case KichThuocThang k:
+                {
+                    var dl = new LinearDimension(V(k.Diem1), V(k.Diem2), 0, k.Goc, dim) { Layer = layer };
+                    dl.SetDimensionLinePosition(V(k.DiemDuongKichThuoc));
+                    if (k.NoiDungChu != null) dl.UserText = k.NoiDungChu;
+                    dl.Update();
+                    yield return dl;
+                    break;
+                }
+                case ToMau h:
+                {
+                    var bien = new Polyline2D(h.Bien.Select(V), true);
+                    var mau = h.Mau == MauToMau.Dac ? HatchPattern.Solid : HatchPattern.Line;
+                    if (h.Mau == MauToMau.GachCheo) { mau.Angle = 45; mau.Scale = h.TyLeMau; }
+                    var hatch = new Hatch(mau, new[] { new HatchBoundaryPath(new EntityObject[] { bien }) }, false) { Layer = layer };
+                    yield return hatch;
+                    break;
+                }
+                case ChenKhoi ck:
+                    if (khoi.TryGetValue(ck.TenKhoi, out var b))
+                        yield return new Insert(b, V(ck.ViTri)) { Layer = layer, Rotation = ck.Goc, Scale = new Vector3(ck.TyLe, ck.TyLe, 1) };
+                    break;
+            }
+        }
+
+        private static Vector2 V(Diem d) => new(d.X, d.Y);
+
+        private static TextAlignment DoiCanLe(CanLe c) => c switch
+        {
+            CanLe.TraiDuoi => TextAlignment.BottomLeft,
+            CanLe.GiuaDuoi => TextAlignment.BottomCenter,
+            CanLe.PhaiDuoi => TextAlignment.BottomRight,
+            CanLe.TraiGiua => TextAlignment.MiddleLeft,
+            CanLe.Giua => TextAlignment.MiddleCenter,
+            CanLe.PhaiGiua => TextAlignment.MiddleRight,
+            CanLe.TraiTren => TextAlignment.TopLeft,
+            CanLe.GiuaTren => TextAlignment.TopCenter,
+            CanLe.PhaiTren => TextAlignment.TopRight,
+            _ => TextAlignment.BottomLeft,
+        };
+    }
+}

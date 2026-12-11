@@ -1,0 +1,124 @@
+using System;
+using System.Collections.Generic;
+
+namespace NhaXuong.Drawing.TrungGian
+{
+    // Lớp vẽ trung gian: độc lập với DXF/AutoCAD. Toạ độ và kích thước đều là đơn vị mô hình (mm thật).
+    // Bộ ghi DXF hiện tại và bộ ghi AutoCAD API sau này cùng đọc cấu trúc này.
+
+    public readonly record struct Diem(double X, double Y)
+    {
+        public static Diem operator +(Diem a, Diem b) => new(a.X + b.X, a.Y + b.Y);
+        public static Diem operator -(Diem a, Diem b) => new(a.X - b.X, a.Y - b.Y);
+        public static Diem operator *(Diem a, double k) => new(a.X * k, a.Y * k);
+        public double DoDai => Math.Sqrt(X * X + Y * Y);
+        public override string ToString() => $"({X:0.#}, {Y:0.#})";
+    }
+
+    public enum CanLe { TraiDuoi, GiuaDuoi, PhaiDuoi, TraiGiua, Giua, PhaiGiua, TraiTren, GiuaTren, PhaiTren }
+
+    /// <summary>Vai trò của chữ, dùng cho bước tự kiểm tra chồng chữ.</summary>
+    public enum VaiTroChu { Thuong, DauTruc, KichThuoc, MaCot, Bang, KhungTen, TieuDe }
+
+    public abstract class ThucThe
+    {
+        public string Lop { get; set; } = "0";
+    }
+
+    public sealed class DuongThang : ThucThe
+    {
+        public Diem Dau { get; set; }
+        public Diem Cuoi { get; set; }
+        public DuongThang(string lop, Diem dau, Diem cuoi) { Lop = lop; Dau = dau; Cuoi = cuoi; }
+    }
+
+    public sealed class DaTuyen : ThucThe
+    {
+        public List<Diem> Dinh { get; } = new();
+        public bool Kin { get; set; }
+        public DaTuyen(string lop, IEnumerable<Diem> dinh, bool kin) { Lop = lop; Dinh.AddRange(dinh); Kin = kin; }
+    }
+
+    public sealed class DuongTron : ThucThe
+    {
+        public Diem Tam { get; set; }
+        public double BanKinh { get; set; }
+        public DuongTron(string lop, Diem tam, double banKinh) { Lop = lop; Tam = tam; BanKinh = banKinh; }
+    }
+
+    public sealed class Chu : ThucThe
+    {
+        public string NoiDung { get; set; } = "";
+        public Diem ViTri { get; set; }
+        public double ChieuCao { get; set; }
+        public double Goc { get; set; }
+        public CanLe CanLe { get; set; } = CanLe.TraiDuoi;
+        public string KieuChu { get; set; } = "NX_CHU";
+        public VaiTroChu VaiTro { get; set; } = VaiTroChu.Thuong;
+    }
+
+    /// <summary>Kích thước thẳng. Góc 0: đo theo X; 90: đo theo Y. <see cref="ViTriChu"/> là tâm chữ do bộ bố cục tính sẵn.</summary>
+    public sealed class KichThuocThang : ThucThe
+    {
+        public Diem Diem1 { get; set; }
+        public Diem Diem2 { get; set; }
+        /// <summary>Một điểm bất kỳ nằm trên đường kích thước.</summary>
+        public Diem DiemDuongKichThuoc { get; set; }
+        public double Goc { get; set; }
+        public Diem? ViTriChu { get; set; }
+        public string? NoiDungChu { get; set; }
+        public string KieuKichThuoc { get; set; } = "NX_KT";
+        public double GiaTri => Goc == 0 ? Math.Abs(Diem2.X - Diem1.X) : Math.Abs(Diem2.Y - Diem1.Y);
+        public string ChuHienThi => NoiDungChu ?? Math.Round(GiaTri).ToString("0");
+    }
+
+    public enum MauToMau { Dac, GachCheo }
+
+    public sealed class ToMau : ThucThe
+    {
+        public List<Diem> Bien { get; } = new();
+        public MauToMau Mau { get; set; } = MauToMau.Dac;
+        public double TyLeMau { get; set; } = 1;
+        public ToMau(string lop, IEnumerable<Diem> bien, MauToMau mau) { Lop = lop; Bien.AddRange(bien); Mau = mau; }
+    }
+
+    public sealed class ChenKhoi : ThucThe
+    {
+        public string TenKhoi { get; set; } = "";
+        public Diem ViTri { get; set; }
+        public double Goc { get; set; }
+        public double TyLe { get; set; } = 1;
+    }
+
+    /// <summary>Định nghĩa block: thực thể theo toạ độ cục bộ, gốc tại điểm chèn.</summary>
+    public sealed class KhoiVe
+    {
+        public string Ten { get; set; } = "";
+        public List<ThucThe> ThucThe { get; } = new();
+        /// <summary>Hộp bao cục bộ, dùng cho tự kiểm tra.</summary>
+        public double RongX { get; set; }
+        public double CaoY { get; set; }
+    }
+
+    /// <summary>Một tờ bản vẽ: các thực thể vẽ trong không gian mô hình, khung giấy đã phóng theo tỷ lệ.</summary>
+    public sealed class ToBanVe
+    {
+        public string Ten { get; set; } = "";
+        public string KyHieu { get; set; } = "";
+        public string KhoGiay { get; set; } = "A1";
+        public int TyLe { get; set; } = 100;
+        /// <summary>Gốc của tờ giấy (góc dưới trái) trong toạ độ mô hình.</summary>
+        public Diem GocGiay { get; set; }
+        public double RongGiay { get; set; }
+        public double CaoGiay { get; set; }
+        public List<ThucThe> ThucThe { get; } = new();
+        public Dictionary<string, KhoiVe> Khoi { get; } = new();
+        public List<string> GhiChuBoCuc { get; } = new();
+
+        /// <summary>Đổi toạ độ trên giấy (mm, gốc góc dưới trái tờ) sang toạ độ mô hình.</summary>
+        public Diem TuGiay(double x, double y) => new(GocGiay.X + x * TyLe, GocGiay.Y + y * TyLe);
+        public double Giay(double mm) => mm * TyLe;
+
+        public void Them(ThucThe t) => ThucThe.Add(t);
+    }
+}

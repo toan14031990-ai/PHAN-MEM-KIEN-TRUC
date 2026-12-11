@@ -1,0 +1,12 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net8.0</TargetFramework>
+    <AssemblyName>nhaxuong</AssemblyName>
+    <RootNamespace>NhaXuong.Cli</RootNamespace>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\NhaXuong.Core\NhaXuong.Core.csproj" />
+    <ProjectReference Include="..\NhaXuong.Drawing\NhaXuong.Drawing.csproj" />
+  </ItemGroup>
+</Project>

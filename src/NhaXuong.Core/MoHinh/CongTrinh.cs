@@ -1,0 +1,45 @@
+using System.Collections.Generic;
+
+namespace NhaXuong.Core.MoHinh
+{
+    /// <summary>Gốc của mô hình công trình trung tâm. Mọi đầu ra (bản vẽ, tính toán, ETABS, Revit, khối lượng) sinh từ đây.</summary>
+    public sealed class CongTrinh
+    {
+        /// <summary>Phiên bản schema của tệp JSON, dạng "chính.phụ".</summary>
+        public string SchemaVersion { get; set; } = PhienBanSchema.HienTai;
+        public ThongTinCongTrinh ThongTin { get; set; } = new();
+        public KhoiNha KhoiNha { get; set; } = new();
+        public List<CauTruc> CauTruc { get; set; } = new();
+        public KhoiVanPhong? KhoiVanPhong { get; set; }
+        /// <summary>Cấu kiện chi tiết. Mốc 1 chỉ khai báo lớp dữ liệu, chưa dùng.</summary>
+        public CauKien CauKien { get; set; } = new();
+    }
+
+    public static class PhienBanSchema
+    {
+        public const string HienTai = "1.0";
+        public static readonly string[] HoTro = { "1.0" };
+    }
+
+    public sealed class ThongTinCongTrinh
+    {
+        public string Ten { get; set; } = "";
+        public string HangMuc { get; set; } = "NHÀ XƯỞNG";
+        public string ChuDauTu { get; set; } = "";
+        public DiaDiem DiaDiem { get; set; } = new();
+        /// <summary>Cốt nền hoàn thiện so với cốt chuẩn ±0.000, đơn vị mm.</summary>
+        public double CotNen { get; set; }
+        /// <summary>Ký hiệu hồ sơ dùng trong khung tên, ví dụ "NX01".</summary>
+        public string MaHoSo { get; set; } = "";
+    }
+
+    public sealed class DiaDiem
+    {
+        public string Ten { get; set; } = "";
+        /// <summary>Vùng áp lực gió theo TCVN 2737, ví dụ "II-B".</summary>
+        public string VungGio { get; set; } = "II-B";
+        public DangDiaHinh DangDiaHinh { get; set; } = DangDiaHinh.B;
+    }
+
+    public enum DangDiaHinh { A, B, C }
+}

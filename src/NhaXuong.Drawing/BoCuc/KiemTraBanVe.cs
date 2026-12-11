@@ -1,0 +1,72 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using NhaXuong.Drawing.CauHinh;
+using NhaXuong.Drawing.TrungGian;
+
+namespace NhaXuong.Drawing.BoCuc
+{
+    /// <summary>Tự kiểm tra trình bày: chữ không chồng chữ, chữ kích thước không đè đường kích thước/đầu trục khác, chữ không tràn ra ngoài khung.</summary>
+    public static class KiemTraBanVe
+    {
+        private sealed record Vat(string MoTa, Hop Hop, int Nhom);
+
+        public static List<string> KiemTra(ToBanVe to, ChuanBanVe chuan)
+        {
+            var loi = new List<string>();
+            double ds = 0.2 * to.TyLe; // dung sai 0,2 mm trên giấy
+            var vat = new List<Vat>();
+            var duongKt = new List<(Diem A, Diem B, int Nhom)>();
+            int nhom = 0;
+            double caoKt = chuan.CoChu.KichThuoc * to.TyLe;
+
+            foreach (var t in to.ThucThe)
+            {
+                nhom++;
+                switch (t)
+                {
+                    case Chu c when !string.IsNullOrWhiteSpace(c.NoiDung):
+                        // Chữ trong khung tên/bảng được kẻ ô sẵn, vẫn kiểm tra chồng với nhau.
+                        vat.Add(new Vat($"chữ \"{c.NoiDung}\"", DoDacChu.HopBao(c), c.VaiTro == VaiTroChu.DauTruc ? -1 : nhom));
+                        break;
+                    case DuongTron d when d.Lop == "KT-DAUTRUC":
+                        vat.Add(new Vat($"đầu trục tại {d.Tam}", new Hop(d.Tam.X - d.BanKinh, d.Tam.Y - d.BanKinh, d.Tam.X + d.BanKinh, d.Tam.Y + d.BanKinh), -1));
+                        break;
+                    case KichThuocThang k:
+                        vat.Add(new Vat($"kích thước {k.ChuHienThi}", DoDacChu.HopChuKichThuoc(k, caoKt), nhom));
+                        var p = k.DiemDuongKichThuoc;
+                        if (k.Goc == 0) duongKt.Add((new Diem(Math.Min(k.Diem1.X, k.Diem2.X), p.Y), new Diem(Math.Max(k.Diem1.X, k.Diem2.X), p.Y), nhom));
+                        else duongKt.Add((new Diem(p.X, Math.Min(k.Diem1.Y, k.Diem2.Y)), new Diem(p.X, Math.Max(k.Diem1.Y, k.Diem2.Y)), nhom));
+                        break;
+                }
+            }
+
+            // Chữ trùng chữ (bỏ qua cặp vòng tròn đầu trục – tên trục của chính nó, cùng nhóm -1 thì so tâm).
+            for (int i = 0; i < vat.Count; i++)
+                for (int j = i + 1; j < vat.Count; j++)
+                {
+                    var a = vat[i]; var b = vat[j];
+                    if (a.Nhom == -1 && b.Nhom == -1)
+                    {
+                        // vòng đầu trục và chữ bên trong nó: cho phép khi tâm trùng nhau
+                        var d = a.Hop.Tam - b.Hop.Tam;
+                        if (d.DoDai < 0.5 * to.TyLe) continue;
+                    }
+                    if (a.Hop.Cat(b.Hop, ds)) loi.Add($"Chồng nhau: {a.MoTa} và {b.MoTa}");
+                }
+
+            // Chữ kích thước đè đường kích thước của chuỗi khác.
+            foreach (var v in vat.Where(v => v.MoTa.StartsWith("kích thước")))
+                foreach (var dk in duongKt.Where(d => d.Nhom != v.Nhom))
+                    if (v.Hop.No(-ds).CatDoan(dk.A, dk.B)) { loi.Add($"Chữ {v.MoTa} đè lên đường kích thước khác"); break; }
+
+            // Mọi chữ phải nằm trong khung bản vẽ.
+            var khung = new Hop(to.GocGiay.X + chuan.Le.Trai * to.TyLe, to.GocGiay.Y + chuan.Le.Duoi * to.TyLe,
+                to.GocGiay.X + (to.RongGiay - chuan.Le.Phai) * to.TyLe, to.GocGiay.Y + (to.CaoGiay - chuan.Le.Tren) * to.TyLe);
+            foreach (var v in vat)
+                if (v.Hop.XMin < khung.XMin || v.Hop.YMin < khung.YMin || v.Hop.XMax > khung.XMax || v.Hop.YMax > khung.YMax)
+                    loi.Add($"Tràn khung: {v.MoTa}");
+            return loi.Distinct().ToList();
+        }
+    }
+}

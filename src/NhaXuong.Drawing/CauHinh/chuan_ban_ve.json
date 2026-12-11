@@ -1,0 +1,71 @@
+{
+  "ghiChu": "Chuẩn trình bày bản vẽ mặc định (layer, kiểu chữ, kiểu kích thước, khổ giấy, khung tên). Kích thước chữ, mũi tên, khoảng cách đều tính bằng mm trên giấy in; phần mềm tự nhân với mẫu số tỷ lệ. Thay tệp này bằng chuẩn công ty khi cần.",
+  "layer": [
+    { "ten": "KT-TRUC",       "mau": 1, "kieuNet": "NX_TRUC",  "netIn": 18, "moTa": "Đường trục định vị" },
+    { "ten": "KT-DAUTRUC",    "mau": 7, "kieuNet": "Continuous", "netIn": 25, "moTa": "Vòng tròn và tên trục" },
+    { "ten": "KT-COT",        "mau": 7, "kieuNet": "Continuous", "netIn": 35, "moTa": "Ký hiệu cột" },
+    { "ten": "KT-COT-TEN",    "mau": 3, "kieuNet": "Continuous", "netIn": 18, "moTa": "Mã cột" },
+    { "ten": "KT-BAOCHE",     "mau": 8, "kieuNet": "Continuous", "netIn": 25, "moTa": "Đường bao che ngoài" },
+    { "ten": "KT-CAUTRUC",    "mau": 6, "kieuNet": "NX_KHUAT", "netIn": 18, "moTa": "Tim ray cầu trục" },
+    { "ten": "KT-VANPHONG",   "mau": 4, "kieuNet": "NX_KHUAT", "netIn": 25, "moTa": "Ranh giới khối văn phòng" },
+    { "ten": "KT-KHENHIET",   "mau": 5, "kieuNet": "Continuous", "netIn": 18, "moTa": "Ký hiệu khe nhiệt độ" },
+    { "ten": "KT-KICHTHUOC",  "mau": 2, "kieuNet": "Continuous", "netIn": 13, "moTa": "Đường kích thước" },
+    { "ten": "KT-CHU",        "mau": 7, "kieuNet": "Continuous", "netIn": 18, "moTa": "Chữ, ghi chú" },
+    { "ten": "KT-BANG",       "mau": 7, "kieuNet": "Continuous", "netIn": 18, "moTa": "Bảng ghi chú, bảng ký hiệu" },
+    { "ten": "KT-KHUNG",      "mau": 7, "kieuNet": "Continuous", "netIn": 50, "moTa": "Khung bản vẽ" },
+    { "ten": "KT-KHUNGTEN",   "mau": 7, "kieuNet": "Continuous", "netIn": 25, "moTa": "Khung tên" },
+    { "ten": "KT-HATCH",      "mau": 8, "kieuNet": "Continuous", "netIn": 9,  "moTa": "Tô vật liệu" }
+  ],
+  "kieuNet": [
+    { "ten": "NX_TRUC",  "moTa": "Trục định vị ____ . ____", "doan": [20, -2, 1, -2] },
+    { "ten": "NX_KHUAT", "moTa": "Nét khuất _ _ _",          "doan": [4, -2] }
+  ],
+  "kieuChu": [
+    { "ten": "NX_CHU",    "font": "arial.ttf",   "heSoRong": 0.85 },
+    { "ten": "NX_TIEUDE", "font": "arialbd.ttf", "heSoRong": 0.85 }
+  ],
+  "coChu": {
+    "tenBanVe": 5.0,
+    "tyLe": 3.5,
+    "dauTruc": 4.0,
+    "kichThuoc": 2.5,
+    "maCot": 2.0,
+    "ghiChu": 2.5,
+    "tieuDeBang": 3.0,
+    "bang": 2.5,
+    "khungTenLon": 4.0,
+    "khungTen": 2.2
+  },
+  "kichThuoc": {
+    "ten": "NX_KT",
+    "muiTen": "ArchitecturalTick",
+    "coMuiTen": 1.5,
+    "vuotDuongGong": 1.5,
+    "doDaiDuongGong": 3.0,
+    "khoangCachChu": 0.8,
+    "khoangCachLop": 8.0,
+    "khoangCachDenNha": 12.0
+  },
+  "dauTruc": { "banKinh": 4.5, "khoangCachDenKichThuoc": 4.0 },
+  "khoGiay": {
+    "A0": [1189, 841], "A1": [841, 594], "A2": [594, 420], "A3": [420, 297]
+  },
+  "le": { "trai": 25, "phai": 5, "tren": 5, "duoi": 5 },
+  "tyLeUuTien": [100, 200],
+  "tyLeDuPhong": [250, 500],
+  "khungTen": {
+    "rong": 185,
+    "cao": 60,
+    "congTy": {
+      "ten": "CÔNG TY TƯ VẤN THIẾT KẾ (TÊN CÔNG TY)",
+      "diaChi": "Địa chỉ công ty",
+      "chungChi": "Số chứng chỉ năng lực: ..."
+    },
+    "nguoiKy": {
+      "chuNhiem": "",
+      "chuTri": "",
+      "thietKe": "",
+      "kiemTra": ""
+    }
+  }
+}

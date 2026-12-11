@@ -1,0 +1,187 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using NhaXuong.Core.CauHinh;
+using NhaXuong.Core.MoHinh;
+using NhaXuong.Core.QuyTac;
+
+namespace NhaXuong.Core.KiemTra
+{
+    /// <summary>Kiểm tra dữ liệu nhập. Mỗi thông báo bằng tiếng Việt và chỉ rõ ô sai theo đường dẫn JSON.</summary>
+    public static class KiemTraNhapLieu
+    {
+        public static DanhSachThongBao KiemTra(CongTrinh ct, QuyTacThietKe qt)
+        {
+            var tb = new DanhSachThongBao();
+            var gh = qt.GioiHanNhapLieu;
+
+            if (!PhienBanSchema.HoTro.Contains(ct.SchemaVersion))
+                tb.Loi("schemaVersion", $"Phiên bản schema '{ct.SchemaVersion}' chưa được hỗ trợ.");
+            if (string.IsNullOrWhiteSpace(ct.ThongTin?.Ten))
+                tb.Loi("thongTin.ten", "Chưa nhập tên công trình.");
+            if (ct.ThongTin?.DiaDiem != null && !string.IsNullOrEmpty(ct.ThongTin.DiaDiem.VungGio) &&
+                !System.Text.RegularExpressions.Regex.IsMatch(ct.ThongTin.DiaDiem.VungGio, "^(I|II|III|IV|V)-?[AB]?$"))
+                tb.Loi("thongTin.diaDiem.vungGio", $"Vùng gió '{ct.ThongTin.DiaDiem.VungGio}' không đúng dạng của TCVN 2737 (I, II, III, IV, V kèm A/B, ví dụ \"II-B\").");
+
+            var k = ct.KhoiNha;
+            if (k == null) { tb.Loi("khoiNha", "Thiếu khai báo khối nhà."); return tb; }
+
+            // Nhịp
+            if (k.Nhip == null || k.Nhip.Count == 0)
+                tb.Loi("khoiNha.nhip", "Chưa nhập nhịp. Ví dụ: \"nhip\": [24000].");
+            else
+                for (int i = 0; i < k.Nhip.Count; i++)
+                {
+                    double n = k.Nhip[i];
+                    string p = $"khoiNha.nhip[{i}]";
+                    if (n <= 0) tb.Loi(p, $"Nhịp phải lớn hơn 0 (đang là {DinhDang.Mm(n)}).");
+                    else if (n < gh.NhipMin || n > gh.NhipMax) tb.Loi(p, $"Nhịp {DinhDang.Met(n)} ngoài phạm vi cho phép {DinhDang.Met(gh.NhipMin)} – {DinhDang.Met(gh.NhipMax)}. Kiểm tra lại đơn vị (phải nhập mm).");
+                    else
+                    {
+                        var md = qt.MoDunNhip.OrderBy(m => m.NhipToiDa).FirstOrDefault(m => n <= m.NhipToiDa);
+                        if (md != null && !ChiaBuoc.LaBoiSo(n, md.BoiSo))
+                            tb.CanhBao(p, $"Nhịp {DinhDang.Met(n)} không là bội số {DinhDang.Met(md.BoiSo)} ({md.Nguon}).");
+                    }
+                }
+
+            // Bước cột
+            bool coBuoc = k.BuocCot != null && k.BuocCot.Count > 0;
+            bool coChia = k.ChiaBuoc != null;
+            if (coBuoc && coChia)
+                tb.Loi("khoiNha.buocCot", "Chỉ nhập một trong hai: \"buocCot\" (danh sách bước) hoặc \"chiaBuoc\" (tổng chiều dài + bước mong muốn).");
+            else if (!coBuoc && !coChia)
+                tb.Loi("khoiNha.buocCot", "Chưa nhập bước cột. Nhập \"buocCot\": [6000, 6000, …] hoặc \"chiaBuoc\": { \"chieuDaiTong\": 72000, \"buocMongMuon\": 6000 }.");
+            else if (coBuoc)
+            {
+                for (int i = 0; i < k.BuocCot!.Count; i++)
+                    KiemTraBuoc(k.BuocCot[i], $"khoiNha.buocCot[{i}]", gh, tb);
+            }
+            else
+            {
+                if (k.ChiaBuoc!.ChieuDaiTong <= 0) tb.Loi("khoiNha.chiaBuoc.chieuDaiTong", $"Tổng chiều dài phải lớn hơn 0 (đang là {DinhDang.Mm(k.ChiaBuoc.ChieuDaiTong)}).");
+                if (k.ChiaBuoc.BuocMongMuon <= 0) tb.Loi("khoiNha.chiaBuoc.buocMongMuon", $"Bước mong muốn phải lớn hơn 0 (đang là {DinhDang.Mm(k.ChiaBuoc.BuocMongMuon)}).");
+                else KiemTraBuoc(k.ChiaBuoc.BuocMongMuon, "khoiNha.chiaBuoc.buocMongMuon", gh, tb);
+            }
+
+            // Cao độ, mái
+            if (k.CaoDoDinhCot <= 0) tb.Loi("khoiNha.caoDoDinhCot", "Chưa nhập cao độ đỉnh cột (mm, lớn hơn 0).");
+            else if (k.CaoDoDinhCot < gh.CaoDoDinhCotMin || k.CaoDoDinhCot > gh.CaoDoDinhCotMax)
+                tb.Loi("khoiNha.caoDoDinhCot", $"Cao độ đỉnh cột {DinhDang.Met(k.CaoDoDinhCot)} ngoài phạm vi {DinhDang.Met(gh.CaoDoDinhCotMin)} – {DinhDang.Met(gh.CaoDoDinhCotMax)}.");
+            if (k.DoDocMai < gh.DoDocMaiMin || k.DoDocMai > gh.DoDocMaiMax)
+                tb.Loi("khoiNha.doDocMai", $"Độ dốc mái {k.DoDocMai}% ngoài phạm vi {gh.DoDocMaiMin}% – {gh.DoDocMaiMax}%.");
+            else if (k.DoDocMai < gh.DoDocMaiKhuyenNghiMin || k.DoDocMai > gh.DoDocMaiKhuyenNghiMax)
+                tb.CanhBao("khoiNha.doDocMai", $"Độ dốc mái {k.DoDocMai}% ngoài khoảng hay dùng {gh.DoDocMaiKhuyenNghiMin}% – {gh.DoDocMaiKhuyenNghiMax}%.");
+            if (k.BuocCotHoiToiDa is double bh && bh <= 0)
+                tb.Loi("khoiNha.buocCotHoiToiDa", "Bước cột hồi phải lớn hơn 0.");
+            if (k.BaoChe != null && k.BaoChe.MepNgoaiDenTruc < 0)
+                tb.Loi("khoiNha.baoChe.mepNgoaiDenTruc", "Khoảng cách mép ngoài bao che đến trục không được âm.");
+
+            if (tb.CoLoi) return tb; // Không dựng được lưới để kiểm tra tham chiếu trục.
+
+            var buoc = coBuoc ? k.BuocCot! : ChiaBuoc.ChiaDeu(k.ChiaBuoc!.ChieuDaiTong, k.ChiaBuoc.BuocMongMuon);
+            var luoiChinh = LuoiTruc.Dung(buoc, k.Nhip!);
+
+            // Trục phụ
+            for (int i = 0; i < k.TrucPhu.Count; i++)
+            {
+                var tp = k.TrucPhu[i];
+                string p = $"khoiNha.trucPhu[{i}]";
+                var ds = tp.Phuong == PhuongTruc.Ngang ? luoiChinh.TrucNgang : luoiChinh.TrucDoc;
+                var chinh = ds.FirstOrDefault(t => t.Ten == tp.SauTruc);
+                if (chinh == null)
+                {
+                    tb.Loi(p + ".sauTruc", $"Không có trục {(tp.Phuong == PhuongTruc.Ngang ? "ngang" : "dọc")} '{tp.SauTruc}'. Các trục hiện có: {string.Join(", ", ds.Select(t => t.Ten))}.");
+                    continue;
+                }
+                var ke = ds.FirstOrDefault(t => t.ChiSoChinh == chinh.ChiSoChinh + 1);
+                if (ke == null) { tb.Loi(p + ".sauTruc", $"Trục '{tp.SauTruc}' là trục cuối cùng, không đặt trục phụ phía sau được."); continue; }
+                double kc = ke.ToaDo - chinh.ToaDo;
+                if (tp.KhoangCach <= 0 || tp.KhoangCach >= kc)
+                    tb.Loi(p + ".khoangCach", $"Khoảng cách trục phụ phải nằm trong khoảng 0 – {DinhDang.Mm(kc)} (giữa trục {chinh.Ten} và {ke.Ten}), đang là {DinhDang.Mm(tp.KhoangCach)}.");
+            }
+            var trungTp = k.TrucPhu.GroupBy(t => (t.Phuong, t.SauTruc, t.KhoangCach)).Where(g => g.Count() > 1);
+            foreach (var g in trungTp) tb.Loi("khoiNha.trucPhu", $"Trục phụ sau trục '{g.Key.SauTruc}' cách {DinhDang.Mm(g.Key.KhoangCach)} bị khai báo trùng.");
+            if (tb.CoLoi) return tb;
+
+            var luoi = LuoiTruc.Dung(buoc, k.Nhip!, k.TrucPhu);
+
+            // Khe nhiệt khai báo
+            if (k.KheNhiet != null)
+            {
+                if (k.KheNhiet.BeRong <= 0) tb.Loi("khoiNha.kheNhiet.beRong", "Bề rộng khe nhiệt phải lớn hơn 0.");
+                if (k.KheNhiet.CheDo == CheDoKheNhiet.TheoKhaiBao)
+                {
+                    if (k.KheNhiet.TaiTruc.Count == 0) tb.Loi("khoiNha.kheNhiet.taiTruc", "Chế độ TheoKhaiBao cần ít nhất một trục đặt khe nhiệt.");
+                    var chinhNgang = luoi.TrucNgangChinh.ToList();
+                    for (int i = 0; i < k.KheNhiet.TaiTruc.Count; i++)
+                    {
+                        var ten = k.KheNhiet.TaiTruc[i];
+                        var t = chinhNgang.FindIndex(x => x.Ten == ten);
+                        if (t < 0) tb.Loi($"khoiNha.kheNhiet.taiTruc[{i}]", $"Không có trục ngang chính '{ten}'.");
+                        else if (t == 0 || t == chinhNgang.Count - 1) tb.Loi($"khoiNha.kheNhiet.taiTruc[{i}]", $"Không đặt khe nhiệt tại trục hồi '{ten}'.");
+                    }
+                }
+            }
+
+            // Cầu trục
+            for (int i = 0; i < ct.CauTruc.Count; i++)
+            {
+                var c = ct.CauTruc[i];
+                string p = $"cauTruc[{i}]";
+                if (c.Nhip < 1 || c.Nhip > k.Nhip!.Count) { tb.Loi(p + ".nhip", $"Nhịp đặt cầu trục phải từ 1 đến {k.Nhip!.Count}, đang là {c.Nhip}."); continue; }
+                if (c.SoLuong < 1) tb.Loi(p + ".soLuong", "Số lượng cầu trục phải từ 1 trở lên.");
+                if (c.SucNang <= 0) tb.Loi(p + ".sucNang", "Sức nâng phải lớn hơn 0 (tấn).");
+                if (c.TimRayDenTruc < 0) tb.Loi(p + ".timRayDenTruc", "Khoảng cách tim ray đến trục không được âm.");
+                double nhip = k.Nhip![c.Nhip - 1];
+                double lkDung = nhip - 2 * c.TimRayDenTruc;
+                if (c.NhipCauTruc <= 0) tb.Loi(p + ".nhipCauTruc", $"Chưa nhập nhịp cầu trục Lk (mm). Với λ = {c.TimRayDenTruc:0} mm thì Lk = {lkDung:0} mm.");
+                else if (Math.Abs(c.NhipCauTruc - lkDung) > 1)
+                    tb.CanhBao(p + ".nhipCauTruc", $"Nhịp cầu trục {DinhDang.Mm(c.NhipCauTruc)} không khớp nhịp nhà {DinhDang.Mm(nhip)} − 2λ ({DinhDang.Mm(lkDung)}).");
+                if (c.CaoDoDinhRay <= 0) tb.Loi(p + ".caoDoDinhRay", "Chưa nhập cao độ đỉnh ray (mm).");
+                else if (c.CaoDoDinhRay >= k.CaoDoDinhCot) tb.Loi(p + ".caoDoDinhRay", $"Cao độ đỉnh ray {DinhDang.Met(c.CaoDoDinhRay)} phải thấp hơn cao độ đỉnh cột {DinhDang.Met(k.CaoDoDinhCot)}.");
+                else if (k.CaoDoDinhCot - c.CaoDoDinhRay < gh.KhoangHoDinhRayDenDinhCotMin)
+                    tb.CanhBao(p + ".caoDoDinhRay", $"Đỉnh ray chỉ thấp hơn đỉnh cột {DinhDang.Mm(k.CaoDoDinhCot - c.CaoDoDinhRay)}, nhỏ hơn {DinhDang.Mm(gh.KhoangHoDinhRayDenDinhCotMin)}: kiểm tra chiều cao cầu trục và khe hở an toàn.");
+                if (c.VaiCot != null && (c.VaiCot.ChieuCao <= 0 || c.VaiCot.ChieuDaiConson <= 0))
+                    tb.Loi(p + ".vaiCot", "Kích thước vai cột phải lớn hơn 0.");
+            }
+
+            // Khối văn phòng
+            var vp = ct.KhoiVanPhong;
+            if (vp != null)
+            {
+                void TrucCo(string ten, IEnumerable<Truc> ds, string o, string loai)
+                {
+                    if (ds.All(t => t.Ten != ten)) tb.Loi("khoiVanPhong." + o, $"Không có trục {loai} '{ten}'. Các trục hiện có: {string.Join(", ", ds.Select(t => t.Ten))}.");
+                }
+                TrucCo(vp.TuTrucNgang, luoi.TrucNgang, "tuTrucNgang", "ngang");
+                TrucCo(vp.DenTrucNgang, luoi.TrucNgang, "denTrucNgang", "ngang");
+                TrucCo(vp.TuTrucDoc, luoi.TrucDoc, "tuTrucDoc", "dọc");
+                TrucCo(vp.DenTrucDoc, luoi.TrucDoc, "denTrucDoc", "dọc");
+                var a = luoi.Tim(vp.TuTrucNgang); var b = luoi.Tim(vp.DenTrucNgang);
+                if (a != null && b != null && a.ToaDo >= b.ToaDo) tb.Loi("khoiVanPhong.denTrucNgang", $"Trục kết thúc '{vp.DenTrucNgang}' phải nằm sau trục bắt đầu '{vp.TuTrucNgang}'.");
+                a = luoi.Tim(vp.TuTrucDoc); b = luoi.Tim(vp.DenTrucDoc);
+                if (a != null && b != null && a.ToaDo >= b.ToaDo) tb.Loi("khoiVanPhong.denTrucDoc", $"Trục kết thúc '{vp.DenTrucDoc}' phải nằm sau trục bắt đầu '{vp.TuTrucDoc}'.");
+                if (vp.SoTang < 1 || vp.SoTang > gh.SoTangVanPhongMax) tb.Loi("khoiVanPhong.soTang", $"Số tầng văn phòng phải từ 1 đến {gh.SoTangVanPhongMax}.");
+                if (vp.ChieuCaoTang == null || vp.ChieuCaoTang.Count == 0) tb.Loi("khoiVanPhong.chieuCaoTang", "Chưa nhập chiều cao tầng.");
+                else
+                {
+                    if (vp.ChieuCaoTang.Count != 1 && vp.ChieuCaoTang.Count != vp.SoTang)
+                        tb.Loi("khoiVanPhong.chieuCaoTang", $"Nhập 1 giá trị dùng chung hoặc đủ {vp.SoTang} giá trị cho {vp.SoTang} tầng (đang có {vp.ChieuCaoTang.Count}).");
+                    for (int i = 0; i < vp.ChieuCaoTang.Count; i++)
+                        if (vp.ChieuCaoTang[i] < 2400 || vp.ChieuCaoTang[i] > 6000)
+                            tb.Loi($"khoiVanPhong.chieuCaoTang[{i}]", $"Chiều cao tầng {DinhDang.Met(vp.ChieuCaoTang[i])} ngoài phạm vi 2,4 – 6 m.");
+                    double tong = vp.ChieuCaoTang.Count == 1 ? vp.ChieuCaoTang[0] * vp.SoTang : vp.ChieuCaoTang.Sum();
+                    if (!tb.CoLoi && tong > k.CaoDoDinhCot)
+                        tb.CanhBao("khoiVanPhong.chieuCaoTang", $"Tổng chiều cao văn phòng {DinhDang.Met(tong)} vượt cao độ đỉnh cột xưởng {DinhDang.Met(k.CaoDoDinhCot)}.");
+                }
+            }
+            return tb;
+        }
+
+        private static void KiemTraBuoc(double b, string p, GioiHanNhapLieu gh, DanhSachThongBao tb)
+        {
+            if (b <= 0) tb.Loi(p, $"Bước cột phải lớn hơn 0 (đang là {DinhDang.Mm(b)}).");
+            else if (b < gh.BuocMin || b > gh.BuocMax) tb.Loi(p, $"Bước cột {DinhDang.Met(b)} ngoài phạm vi {DinhDang.Met(gh.BuocMin)} – {DinhDang.Met(gh.BuocMax)}. Kiểm tra lại đơn vị (phải nhập mm).");
+        }
+    }
+}
