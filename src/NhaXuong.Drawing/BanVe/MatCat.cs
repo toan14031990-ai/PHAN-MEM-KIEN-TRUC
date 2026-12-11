@@ -345,7 +345,7 @@ namespace NhaXuong.Drawing.BanVe
             double uNgoaiTrai = tuong.Count > 0 ? tuong.Min(w => Math.Min(US(w.SA), US(w.SB))) : Math.Min(US(S0), US(S1));
             double uNgoaiPhai = tuong.Count > 0 ? tuong.Max(w => Math.Max(US(w.SA), US(w.SB))) : Math.Max(US(S0), US(S1));
             double uTrongTrai = tuong.Count > 1 ? Math.Max(US(tuong[0].SA), US(tuong[0].SB)) : uNgoaiTrai;
-            double uTrongPhai = tuong.Count > 1 ? Math.Min(US(tuong[^1].SA), US(tuong[^1].SB)) : uNgoaiPhai;
+            double uTrongPhai = tuong.Count > 1 ? Math.Min(US(tuong[tuong.Count - 1].SA), US(tuong[tuong.Count - 1].SB)) : uNgoaiPhai;
 
             // Đất, sân ngoài nhà
             foreach (var (a, b) in new[] { (U0 - ext, uNgoaiTrai - 1), (uNgoaiPhai + 1, U1 + ext) })
