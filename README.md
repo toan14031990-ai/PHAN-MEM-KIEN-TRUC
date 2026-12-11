@@ -1,3 +1,101 @@
 # PHẦN MỀM THIẾT KẾ KIẾN TRÚC – NHÀ XƯỞNG
 
-Phần mềm hỗ trợ thiết kế nhà xưởng công nghiệp (khung thép tiền chế, khung BTCT) theo TCVN.
+Phần mềm hỗ trợ thiết kế nhà xưởng công nghiệp (khung thép tiền chế, khung BTCT, có cầu trục, có thể kèm khối văn phòng).
+Người dùng mô tả công trình bằng một tệp JSON; phần mềm dựng **một mô hình công trình trung tâm** rồi sinh mọi đầu ra từ đó,
+nên bản vẽ, tính toán, mô hình ETABS/Revit và khối lượng luôn khớp nhau.
+
+> Kết quả là công cụ hỗ trợ thiết kế. Kỹ sư có chứng chỉ phải kiểm tra và ký trước khi phát hành.
+
+**Mốc 1 (hiện tại):** mô hình trung tâm, lưới trục, định vị cột, xuất tờ A1 *MẶT BẰNG ĐỊNH VỊ LƯỚI TRỤC, CỘT* ra DXF.
+Xem [TIEN_DO.md](TIEN_DO.md) để biết đã làm gì và việc còn lại.
+
+## Cài đặt
+
+- .NET SDK 8 (Windows, Linux, macOS).
+- Tuỳ chọn, để render ảnh PNG kiểm tra bản vẽ: Python 3 và `pip install ezdxf matplotlib`
+  (trên Linux nên cài thêm `fonts-liberation` để chữ có số đo giống Arial).
+
+```bash
+dotnet build
+dotnet test
+```
+
+## Cách chạy
+
+```bash
+# Kiểm tra dữ liệu nhập
+dotnet run --project src/NhaXuong.Cli -- kiemtra mau/mau1_thep_1nhip_24x72.json
+
+# Xuất bản vẽ DXF (và ảnh PNG để tự kiểm tra)
+dotnet run --project src/NhaXuong.Cli -- ve mau/mau1_thep_1nhip_24x72.json -o ket_qua --png
+```
+
+Sau khi `dotnet publish src/NhaXuong.Cli -c Release -o publish`, lệnh rút gọn là `nhaxuong ve <file.json> -o <thu_muc>`.
+
+| Tuỳ chọn | Ý nghĩa |
+|---|---|
+| `-o <thu_muc>` | Thư mục ghi tệp DXF |
+| `--ty-le 200` | Cố định tỷ lệ; bỏ trống thì tự chọn 1:100 hoặc 1:200 (tỷ lệ dự phòng 1:250, 1:500 kèm cảnh báo) |
+| `--kho A1` | Khổ giấy (A0…A3 theo cấu hình) |
+| `--chuan-ban-ve <tep.json>` | Thay chuẩn layer, chữ, kích thước, khung tên bằng chuẩn công ty |
+| `--quy-tac <tep.json>` | Thay cấu hình quy tắc thiết kế (bước quy chuẩn, giới hạn khe nhiệt…) |
+| `--png` | Gọi `tools/ve_png.py` render ảnh PNG cạnh tệp DXF |
+| `--ngay dd/MM/yyyy` | Ngày ghi trong khung tên |
+
+Mã thoát: `0` thành công · `1` sai cú pháp lệnh · `2` dữ liệu nhập có lỗi (thông báo chỉ rõ ô sai, ví dụ `khoiNha.nhip[1]`) · `3` đã xuất nhưng bước tự kiểm tra trình bày còn vấn đề.
+
+## Tệp mô hình JSON
+
+Đơn vị mm, cao độ so với ±0.000. Ví dụ rút gọn:
+
+```json
+{
+  "schemaVersion": "1.0",
+  "thongTin": { "ten": "Xưởng cơ khí", "maHoSo": "NX01",
+                "diaDiem": { "ten": "Bắc Ninh", "vungGio": "II-B", "dangDiaHinh": "B" } },
+  "khoiNha": {
+    "loaiKhung": "ThepTienChe",               // hoặc "Btct" (+ "phuongPhapThiCong": "LapGhep" | "ToanKhoi")
+    "moiTruongNhiet": "KhongSuoi",            // "CoSuoi" | "HoNgoaiTroi" – dùng cho giới hạn khe nhiệt
+    "nhip": [24000],                          // nhịp giữa các trục dọc A, B, C…
+    "chiaBuoc": { "chieuDaiTong": 72000, "buocMongMuon": 6000 },   // hoặc "buocCot": [6000, 6000, …]
+    "caoDoDinhCot": 8000, "doDocMai": 10, "cuaTroi": false,
+    "trucPhu": [ { "phuong": "Doc", "sauTruc": "A", "khoangCach": 6000 } ],  // sinh trục A'
+    "kheNhiet": { "cheDo": "TuDong" },        // "TheoKhaiBao" + "taiTruc": ["11"] | "Khong"
+    "baoChe": { "mepNgoaiDenTruc": 200 }
+  },
+  "cauTruc": [ { "nhip": 1, "sucNang": 5, "nhipCauTruc": 22500, "caoDoDinhRay": 6000, "cheDoLamViec": "TrungBinh" } ],
+  "khoiVanPhong": { "tuTrucNgang": "1", "denTrucNgang": "3", "tuTrucDoc": "A", "denTrucDoc": "B",
+                    "soTang": 2, "chieuCaoTang": [3600] }
+}
+```
+
+Ba tệp mẫu đầy đủ nằm trong [`mau/`](mau), kết quả DXF + PNG của chúng trong [`mau/ket_qua/`](mau/ket_qua).
+
+## Cấu trúc solution
+
+```
+NhaXuong.sln
+├─ src/NhaXuong.Core        netstandard2.0 – nạp được trong AutoCAD đời cũ (.NET Framework 4.8) và AutoCAD/Revit 2025+ (.NET 8)
+│  ├─ MoHinh/               Lớp dữ liệu: CongTrinh, KhoiNha, CauTruc, KhoiVanPhong, CauKien (cột, dầm, kèo, sàn, tường, cửa, mái)
+│  ├─ QuyTac/               Đặt tên trục, chia bước, dựng lưới, khe nhiệt, bố trí cột, DungMoHinh (điểm vào)
+│  ├─ KiemTra/              Kiểm tra dữ liệu nhập, thông báo tiếng Việt kèm đường dẫn ô
+│  ├─ LuuTru/               Đọc/ghi JSON có phiên bản schema
+│  └─ CauHinh/              quy_tac_thiet_ke.json (nhúng sẵn): bước quy chuẩn, giới hạn khe nhiệt kèm nguồn TCVN, kích thước ký hiệu cột
+├─ src/NhaXuong.Drawing     net48 + net8.0 (netDxf chỉ phát hành cho net48/net6+)
+│  ├─ TrungGian/            Lớp vẽ trung gian: đường, đa tuyến, chữ, kích thước, tô, block, tờ giấy
+│  ├─ BoGhi/                IBoGhiBanVe + BoGhiDxf (netDxf). Bộ ghi AutoCAD API sau này dùng cùng giao diện
+│  ├─ BoCuc/                Đo chữ theo số đo Arial, tự kiểm tra chồng chữ/đè kích thước/tràn khung
+│  ├─ BanVe/                ToGiay (khung, khung tên, bảng), MatBangDinhVi (tờ mặt bằng định vị)
+│  └─ CauHinh/              chuan_ban_ve.json (nhúng sẵn): layer, kiểu nét, kiểu chữ, cỡ chữ, kiểu dim, khổ giấy, khung tên
+├─ src/NhaXuong.Cli         net8.0 – lệnh `nhaxuong`
+├─ tests/NhaXuong.Tests     xUnit – chia trục, đặt tên trục, kiểm tra dữ liệu, bố trí cột, khe nhiệt, bản vẽ
+├─ mau/                     3 mô hình mẫu + ket_qua/ (DXF, PNG)
+└─ tools/ve_png.py          Render DXF → PNG để soát bản vẽ
+```
+
+Các mốc sau dự kiến thêm `NhaXuong.Structural`, `NhaXuong.Etabs`, `NhaXuong.Revit`, `NhaXuong.AutoCAD`.
+
+## Thay chuẩn công ty
+
+Sao chép `src/NhaXuong.Drawing/CauHinh/chuan_ban_ve.json`, sửa tên layer, màu, kiểu nét, cỡ chữ, thông tin công ty và người ký trong `khungTen`,
+rồi chạy với `--chuan-ban-ve <tep_cua_ban.json>`. Tương tự với `src/NhaXuong.Core/CauHinh/quy_tac_thiet_ke.json` và `--quy-tac`.

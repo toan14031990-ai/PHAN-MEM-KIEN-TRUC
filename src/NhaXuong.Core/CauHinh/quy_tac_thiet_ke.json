@@ -1,0 +1,157 @@
+{
+  "ghiChu": "Cấu hình quy tắc thiết kế mặc định. Mọi con số có ghi nguồn; kỹ sư chủ trì cần đối chiếu với phiên bản tiêu chuẩn hiện hành trước khi dùng.",
+  "buocCotQuyChuan": [
+    6000,
+    7500,
+    9000,
+    12000
+  ],
+  "buocCotBoiSo": 100,
+  "moDunNhip": [
+    {
+      "nhipToiDa": 18000,
+      "boiSo": 3000,
+      "nguon": "Thông lệ thống nhất hoá nhà công nghiệp một tầng (mô đun 3 m khi nhịp ≤ 18 m, 6 m khi nhịp > 18 m)"
+    },
+    {
+      "nhipToiDa": 1000000,
+      "boiSo": 6000,
+      "nguon": "Như trên"
+    }
+  ],
+  "buocCotHoiToiDa": {
+    "ThepTienChe": 7500,
+    "Btct": 6000
+  },
+  "kheNhiet": {
+    "nguonChung": "Khoảng cách lớn nhất giữa các khe nhiệt độ. Khung thép: TCVN 5575:2012 (gốc SNiP II-23-81*), bảng khoảng cách lớn nhất giữa các khe nhiệt độ của nhà một tầng. Khung BTCT: TCVN 5574:2018 (gốc SP 63.13330), bảng khoảng cách lớn nhất giữa các khe nhiệt độ - co ngót. CẦN KỸ SƯ XÁC NHẬN với TCVN 5575:2024 và bản TCVN 5574 đang áp dụng.",
+    "gioiHan": [
+      {
+        "loaiKhung": "ThepTienChe",
+        "moiTruong": "CoSuoi",
+        "doc": 230000,
+        "ngang": 150000,
+        "nguon": "TCVN 5575:2012 - nhà có sưởi"
+      },
+      {
+        "loaiKhung": "ThepTienChe",
+        "moiTruong": "KhongSuoi",
+        "doc": 200000,
+        "ngang": 120000,
+        "nguon": "TCVN 5575:2012 - nhà không sưởi, xưởng nóng"
+      },
+      {
+        "loaiKhung": "ThepTienChe",
+        "moiTruong": "HoNgoaiTroi",
+        "doc": 130000,
+        "ngang": 130000,
+        "nguon": "TCVN 5575:2012 - kết cấu hở ngoài trời"
+      },
+      {
+        "loaiKhung": "Btct",
+        "phuongPhap": "LapGhep",
+        "moiTruong": "CoSuoi",
+        "doc": 72000,
+        "ngang": 72000,
+        "nguon": "TCVN 5574:2018 - khung lắp ghép một tầng, nhà có sưởi"
+      },
+      {
+        "loaiKhung": "Btct",
+        "phuongPhap": "LapGhep",
+        "moiTruong": "KhongSuoi",
+        "doc": 48000,
+        "ngang": 48000,
+        "nguon": "TCVN 5574:2018 - khung lắp ghép một tầng, nhà không sưởi"
+      },
+      {
+        "loaiKhung": "Btct",
+        "phuongPhap": "LapGhep",
+        "moiTruong": "HoNgoaiTroi",
+        "doc": 48000,
+        "ngang": 48000,
+        "nguon": "TCVN 5574:2018 - khung lắp ghép, ngoài trời (lấy như nhà không sưởi)"
+      },
+      {
+        "loaiKhung": "Btct",
+        "phuongPhap": "ToanKhoi",
+        "moiTruong": "CoSuoi",
+        "doc": 50000,
+        "ngang": 50000,
+        "nguon": "TCVN 5574:2018 - khung toàn khối, nhà có sưởi"
+      },
+      {
+        "loaiKhung": "Btct",
+        "phuongPhap": "ToanKhoi",
+        "moiTruong": "KhongSuoi",
+        "doc": 30000,
+        "ngang": 30000,
+        "nguon": "TCVN 5574:2018 - khung toàn khối, nhà không sưởi"
+      },
+      {
+        "loaiKhung": "Btct",
+        "phuongPhap": "ToanKhoi",
+        "moiTruong": "HoNgoaiTroi",
+        "doc": 30000,
+        "ngang": 30000,
+        "nguon": "TCVN 5574:2018 - khung toàn khối, ngoài trời"
+      }
+    ]
+  },
+  "tietDienCotKyHieu": {
+    "ThepTienChe": {
+      "Bien": {
+        "b": 250,
+        "h": 600
+      },
+      "Giua": {
+        "b": 250,
+        "h": 500
+      },
+      "Hoi": {
+        "b": 180,
+        "h": 350
+      },
+      "VanPhong": {
+        "b": 200,
+        "h": 300
+      }
+    },
+    "Btct": {
+      "Bien": {
+        "b": 400,
+        "h": 600
+      },
+      "Giua": {
+        "b": 400,
+        "h": 600
+      },
+      "Hoi": {
+        "b": 300,
+        "h": 400
+      },
+      "VanPhong": {
+        "b": 300,
+        "h": 300
+      }
+    }
+  },
+  "cotBienMepNgoaiTrungTruc": true,
+  "gioiHanNhapLieu": {
+    "nhipMin": 6000,
+    "nhipMax": 60000,
+    "buocMin": 3000,
+    "buocMax": 18000,
+    "caoDoDinhCotMin": 3000,
+    "caoDoDinhCotMax": 30000,
+    "doDocMaiMin": 1,
+    "doDocMaiMax": 50,
+    "doDocMaiKhuyenNghiMin": 5,
+    "doDocMaiKhuyenNghiMax": 30,
+    "soTangVanPhongMax": 5,
+    "khoangHoDinhRayDenDinhCotMin": 1500
+  },
+  "tamCotKhungDauHoiCachTruc": {
+    "ghiChu": "Không khai báo = mép ngoài cột khung đầu hồi trùng trục hồi. BTCT lắp ghép: tâm cột khung đầu hồi lùi vào 500 mm (quy tắc định vị nhà công nghiệp một tầng).",
+    "Btct": 500
+  }
+}

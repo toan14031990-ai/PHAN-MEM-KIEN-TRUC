@@ -1,0 +1,17 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- netDxf 2023.11.10 chỉ phát hành cho net48 và net6.0, nên lớp vẽ nhắm net48 (AutoCAD đời cũ) và net8.0 (AutoCAD/Revit 2025+). -->
+  <PropertyGroup>
+    <TargetFrameworks>net48;net8.0</TargetFrameworks>
+    <RootNamespace>NhaXuong.Drawing</RootNamespace>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="netDxf" Version="2023.11.10" />
+    <PackageReference Include="Microsoft.NETFramework.ReferenceAssemblies" Version="1.0.3" PrivateAssets="all" Condition="'$(TargetFramework)' == 'net48'" />
+  </ItemGroup>
+  <ItemGroup>
+    <EmbeddedResource Include="CauHinh\*.json" LogicalName="NhaXuong.Drawing.CauHinh.%(Filename)%(Extension)" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\NhaXuong.Core\NhaXuong.Core.csproj" />
+  </ItemGroup>
+</Project>

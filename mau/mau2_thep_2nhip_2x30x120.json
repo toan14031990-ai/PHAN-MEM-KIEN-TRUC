@@ -1,0 +1,26 @@
+{
+  "schemaVersion": "1.0",
+  "thongTin": {
+    "ten": "Xưởng sản xuất kết cấu thép",
+    "hangMuc": "Nhà xưởng 2 nhịp",
+    "chuDauTu": "Công ty CP Mẫu Hai",
+    "maHoSo": "NX02",
+    "cotNen": 0,
+    "diaDiem": { "ten": "KCN Hiệp Phước, TP. Hồ Chí Minh", "vungGio": "II-A", "dangDiaHinh": "B" }
+  },
+  "khoiNha": {
+    "loaiKhung": "ThepTienChe",
+    "moiTruongNhiet": "KhongSuoi",
+    "nhip": [30000, 30000],
+    "chiaBuoc": { "chieuDaiTong": 120000, "buocMongMuon": 6000 },
+    "caoDoDinhCot": 10500,
+    "doDocMai": 10,
+    "cuaTroi": true,
+    "kheNhiet": { "cheDo": "TheoKhaiBao", "taiTruc": ["11"], "beRong": 1000 },
+    "baoChe": { "mepNgoaiDenTruc": 200 }
+  },
+  "cauTruc": [
+    { "nhip": 1, "soLuong": 1, "sucNang": 10, "nhipCauTruc": 28500, "cheDoLamViec": "TrungBinh", "caoDoDinhRay": 8000, "timRayDenTruc": 750 },
+    { "nhip": 2, "soLuong": 1, "sucNang": 10, "nhipCauTruc": 28500, "cheDoLamViec": "TrungBinh", "caoDoDinhRay": 8000, "timRayDenTruc": 750 }
+  ]
+}

@@ -1,0 +1,238 @@
+using System.Collections.Generic;
+using System.Linq;
+using NhaXuong.Core.CauHinh;
+using NhaXuong.Core.KiemTra;
+using NhaXuong.Core.LuuTru;
+using NhaXuong.Core.MoHinh;
+using NhaXuong.Core.QuyTac;
+using Xunit;
+
+namespace NhaXuong.Tests
+{
+    public class KiemTraNhapLieuTests
+    {
+        private readonly QuyTacThietKe _qt = QuyTacThietKe.MacDinh();
+
+        private DanhSachThongBao KT(CongTrinh ct) => KiemTraNhapLieu.KiemTra(ct, _qt);
+
+        private static void CoLoiTai(DanhSachThongBao tb, string duongDan, string? chua = null) =>
+            Assert.Contains(tb, t => t.MucDo == MucDo.Loi && t.DuongDan == duongDan && (chua == null || t.NoiDung.Contains(chua)));
+
+        [Fact]
+        public void DuLieuHopLe_KhongCoLoi() => Assert.False(KT(TroGiup.XuongThep()).CoLoi);
+
+        [Fact]
+        public void ThieuTenCongTrinh()
+        {
+            var ct = TroGiup.XuongThep(); ct.ThongTin.Ten = " ";
+            CoLoiTai(KT(ct), "thongTin.ten", "tên công trình");
+        }
+
+        [Fact]
+        public void ThieuNhip()
+        {
+            var ct = TroGiup.XuongThep(); ct.KhoiNha.Nhip.Clear();
+            CoLoiTai(KT(ct), "khoiNha.nhip", "Chưa nhập nhịp");
+        }
+
+        [Fact]
+        public void NhipAm_ChiDungPhanTu()
+        {
+            var ct = TroGiup.XuongThep(); ct.KhoiNha.Nhip = new List<double> { 24000, -3000 };
+            var tb = KT(ct);
+            CoLoiTai(tb, "khoiNha.nhip[1]", "lớn hơn 0");
+            Assert.DoesNotContain(tb, t => t.DuongDan == "khoiNha.nhip[0]");
+        }
+
+        [Fact]
+        public void NhipNhapNhamDonViMet()
+        {
+            var ct = TroGiup.XuongThep(); ct.KhoiNha.Nhip = new List<double> { 24 };
+            CoLoiTai(KT(ct), "khoiNha.nhip[0]", "đơn vị");
+        }
+
+        [Fact]
+        public void NhipKhongTheoModun_CanhBao()
+        {
+            var ct = TroGiup.XuongThep(nhip: 25000);
+            Assert.Contains(KT(ct), t => t.MucDo == MucDo.CanhBao && t.DuongDan == "khoiNha.nhip[0]" && t.NoiDung.Contains("bội số"));
+        }
+
+        [Fact]
+        public void VuaBuocCotVuaChiaBuoc_Loi()
+        {
+            var ct = TroGiup.XuongThep(); ct.KhoiNha.ChiaBuoc = new ChiaBuocTuDong { ChieuDaiTong = 72000 };
+            CoLoiTai(KT(ct), "khoiNha.buocCot", "Chỉ nhập một");
+        }
+
+        [Fact]
+        public void KhongCoBuocCot_Loi()
+        {
+            var ct = TroGiup.XuongThep(); ct.KhoiNha.BuocCot = null;
+            CoLoiTai(KT(ct), "khoiNha.buocCot", "Chưa nhập bước cột");
+        }
+
+        [Fact]
+        public void BuocCotQuaLon_ChiDungPhanTu()
+        {
+            var ct = TroGiup.XuongThep(); ct.KhoiNha.BuocCot![3] = 60000;
+            CoLoiTai(KT(ct), "khoiNha.buocCot[3]");
+        }
+
+        [Fact]
+        public void DoDocMaiNgoaiPhamVi()
+        {
+            var ct = TroGiup.XuongThep(); ct.KhoiNha.DoDocMai = 0;
+            CoLoiTai(KT(ct), "khoiNha.doDocMai");
+        }
+
+        [Fact]
+        public void CaoDoDinhRayVuotDinhCot()
+        {
+            var ct = TroGiup.XuongThep();
+            ct.CauTruc.Add(new CauTruc { Nhip = 1, SucNang = 5, NhipCauTruc = 22500, CaoDoDinhRay = 9000 });
+            CoLoiTai(KT(ct), "cauTruc[0].caoDoDinhRay", "thấp hơn cao độ đỉnh cột");
+        }
+
+        [Fact]
+        public void CauTrucSaiNhip()
+        {
+            var ct = TroGiup.XuongThep();
+            ct.CauTruc.Add(new CauTruc { Nhip = 2, SucNang = 5, NhipCauTruc = 22500, CaoDoDinhRay = 6000 });
+            CoLoiTai(KT(ct), "cauTruc[0].nhip", "từ 1 đến 1");
+        }
+
+        [Fact]
+        public void NhipCauTrucKhongKhop_CanhBao()
+        {
+            var ct = TroGiup.XuongThep();
+            ct.CauTruc.Add(new CauTruc { Nhip = 1, SucNang = 5, NhipCauTruc = 22000, CaoDoDinhRay = 6000 });
+            var tb = KT(ct);
+            Assert.False(tb.CoLoi);
+            Assert.Contains(tb, t => t.MucDo == MucDo.CanhBao && t.DuongDan == "cauTruc[0].nhipCauTruc");
+        }
+
+        [Fact]
+        public void TrucPhuSauTrucKhongTonTai()
+        {
+            var ct = TroGiup.XuongThep();
+            ct.KhoiNha.TrucPhu.Add(new TrucPhu { Phuong = PhuongTruc.Doc, SauTruc = "C", KhoangCach = 3000 });
+            CoLoiTai(KT(ct), "khoiNha.trucPhu[0].sauTruc", "Không có trục dọc 'C'");
+        }
+
+        [Fact]
+        public void TrucPhuVuotKhoangCach()
+        {
+            var ct = TroGiup.XuongThep();
+            ct.KhoiNha.TrucPhu.Add(new TrucPhu { Phuong = PhuongTruc.Ngang, SauTruc = "1", KhoangCach = 6000 });
+            CoLoiTai(KT(ct), "khoiNha.trucPhu[0].khoangCach");
+        }
+
+        [Fact]
+        public void VanPhongTrucKhongTonTai()
+        {
+            var ct = TroGiup.XuongThep();
+            ct.KhoiVanPhong = new KhoiVanPhong { TuTrucNgang = "1", DenTrucNgang = "99", TuTrucDoc = "A", DenTrucDoc = "B", SoTang = 2 };
+            CoLoiTai(KT(ct), "khoiVanPhong.denTrucNgang", "Không có trục ngang '99'");
+        }
+
+        [Fact]
+        public void VanPhongTrucNguocChieu()
+        {
+            var ct = TroGiup.XuongThep();
+            ct.KhoiVanPhong = new KhoiVanPhong { TuTrucNgang = "3", DenTrucNgang = "1", TuTrucDoc = "A", DenTrucDoc = "B", SoTang = 2 };
+            CoLoiTai(KT(ct), "khoiVanPhong.denTrucNgang", "phải nằm sau");
+        }
+
+        [Fact]
+        public void VanPhongSoChieuCaoTangKhongKhop()
+        {
+            var ct = TroGiup.XuongThep();
+            ct.KhoiVanPhong = new KhoiVanPhong { TuTrucNgang = "1", DenTrucNgang = "2", TuTrucDoc = "A", DenTrucDoc = "B", SoTang = 3, ChieuCaoTang = new() { 3600, 3600 } };
+            CoLoiTai(KT(ct), "khoiVanPhong.chieuCaoTang");
+        }
+
+        [Fact]
+        public void KheNhietTaiTrucHoi_Loi()
+        {
+            var ct = TroGiup.XuongThep();
+            ct.KhoiNha.KheNhiet = new KheNhietKhaiBao { CheDo = CheDoKheNhiet.TheoKhaiBao, TaiTruc = new() { "1" } };
+            CoLoiTai(KT(ct), "khoiNha.kheNhiet.taiTruc[0]", "trục hồi");
+        }
+
+        [Fact]
+        public void VungGioSaiDang()
+        {
+            var ct = TroGiup.XuongThep(); ct.ThongTin.DiaDiem.VungGio = "VI-C";
+            CoLoiTai(KT(ct), "thongTin.diaDiem.vungGio", "TCVN 2737");
+        }
+
+        // ── đọc JSON ──
+
+        [Fact]
+        public void Json_SaiKieuSo_ChiRoO()
+        {
+            var kq = DocGhiMoHinh.DocChuoi("{ \"schemaVersion\": \"1.0\", \"khoiNha\": { \"caoDoDinhCot\": \"tám mét\" } }");
+            Assert.Null(kq.CongTrinh);
+            CoLoiTai(kq.ThongBao, "khoiNha.caoDoDinhCot", "phải là một số");
+        }
+
+        [Fact]
+        public void Json_EnumSai_LietKeLuaChon()
+        {
+            var kq = DocGhiMoHinh.DocChuoi("{ \"schemaVersion\": \"1.0\", \"khoiNha\": { \"loaiKhung\": \"Go\" } }");
+            CoLoiTai(kq.ThongBao, "khoiNha.loaiKhung", "ThepTienChe, Btct");
+        }
+
+        [Fact]
+        public void Json_PhanTuDanhSachSai()
+        {
+            var kq = DocGhiMoHinh.DocChuoi("{ \"schemaVersion\": \"1.0\", \"khoiNha\": { \"nhip\": [24000, \"x\"] } }");
+            CoLoiTai(kq.ThongBao, "khoiNha.nhip[1]", "phải là một số");
+        }
+
+        [Fact]
+        public void Json_ThieuPhienBanSchema()
+        {
+            var kq = DocGhiMoHinh.DocChuoi("{ \"khoiNha\": {} }");
+            CoLoiTai(kq.ThongBao, "schemaVersion", "Thiếu số phiên bản");
+        }
+
+        [Fact]
+        public void Json_PhienBanQuaMoi()
+        {
+            var kq = DocGhiMoHinh.DocChuoi("{ \"schemaVersion\": \"9.0\" }");
+            CoLoiTai(kq.ThongBao, "schemaVersion", "chưa được hỗ trợ");
+        }
+
+        [Fact]
+        public void Json_SaiCuPhap_BaoDong()
+        {
+            var kq = DocGhiMoHinh.DocChuoi("{ \"schemaVersion\": \"1.0\",\n \"khoiNha\": { ");
+            Assert.Contains(kq.ThongBao, t => t.MucDo == MucDo.Loi && t.NoiDung.Contains("dòng"));
+        }
+
+        [Fact]
+        public void Json_GhiRoiDocLai_GiuNguyen()
+        {
+            var ct = TroGiup.XuongThep();
+            ct.CauTruc.Add(new CauTruc { Nhip = 1, SucNang = 5, NhipCauTruc = 22500, CaoDoDinhRay = 6000, CheDoLamViec = CheDoLamViec.Nang });
+            var json = JsonTuyChon.Ghi(ct);
+            Assert.Contains("\"schemaVersion\": \"1.0\"", json);
+            Assert.Contains("\"Nang\"", json);
+            var kq = DocGhiMoHinh.DocChuoi(json);
+            Assert.NotNull(kq.CongTrinh);
+            Assert.Equal(CheDoLamViec.Nang, kq.CongTrinh!.CauTruc[0].CheDoLamViec);
+            Assert.Equal(ct.KhoiNha.BuocCot, kq.CongTrinh.KhoiNha.BuocCot);
+        }
+
+        [Fact]
+        public void DuLieuLoi_KhongDungMoHinh()
+        {
+            var ct = TroGiup.XuongThep(); ct.KhoiNha.CaoDoDinhCot = 0;
+            var kq = DungMoHinh.Dung(ct, _qt);
+            Assert.False(kq.ThanhCong);
+            Assert.Null(kq.MoHinh);
+        }
+    }
+}
