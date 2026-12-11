@@ -79,8 +79,47 @@
 - Cửa trên vách ngăn khai báo theo toạ độ chưa hỗ trợ chọn trục mốc (chỉ vách theo trục).
 - Chưa mở thử DXF bằng AutoCAD thật; ảnh PNG render bằng ezdxf.
 
+## Mốc 3 – Luồng A: Mái, mặt đứng, mặt cắt (hoàn thành, chờ kỹ sư soát bản vẽ)
+
+### Đã làm
+- **Mô hình (Core, `schemaVersion` = `1.2`, vẫn đọc tệp `1.0`, `1.1`)**: `kienTruc.mai` (dạng 2 mái dốc / 1 mái dốc / nhiều nhịp máng xối giữa / răng cưa, độ dốc %, phía thấp, vươn mái hoặc sênô, tôn: loại + dày + màu + mã màu, cách nhiệt PU / bông thuỷ tinh / EPS, lưới, cửa trời hoặc mái thông gió: cao, rộng, chạy từ trục đến trục, tấm lấy sáng theo tỷ lệ % hoặc theo ô trục), `mangXoi`, `mangXoiGiua` (rộng, sâu, độ dốc đáy, vật liệu), `ongThoatNuoc` (đường kính, m² mái tối đa mỗi ống, khoảng cách tối đa), `opTrangTri` (vùng ốp trên mặt nhà + mã màu), `cauTaoNen`, `maMau` cho phần xây / phần tấm của tường bao; `cauTruc[i].chieuCaoGabarit` (Hk), `b1`.
+- **Quy tắc tự động** (`BoTriKienTruc.Mai.cs`, cấu hình trong `kien_truc.json`):
+  - Mặt mái theo dạng; cao độ tự tính: sân, nền, đỉnh tường xây, vai cột, đỉnh ray, đỉnh cột (và đỉnh cột phía cao với mái 1 dốc / răng cưa), đỉnh mái, đỉnh cửa trời, đỉnh sênô. Mặt bằng mái, mặt đứng, mặt cắt đọc cùng danh sách này nên luôn khớp (có test so chữ cao độ trên mọi tờ với mô hình).
+  - Máng xối ở mép thấp và giữa các nhịp; ống thoát nước mỗi máng n = max(⌈diện tích thu / m² mỗi ống⌉, ⌈chiều dài máng / khoảng cách tối đa⌉), đặt vào trục ngang gần nhất, ống máng giữa né cột. Căn cứ mặc định (D114 ≤ 200 m², ≤ 24 m, q5 ≈ 450 l/(s·ha), tham khảo TCVN 4474:1987) ghi trong cấu hình `mangXoi.nguon` và in ra thông báo; người dùng khai báo thì ghi "theo khai báo".
+  - Cảnh báo độ dốc mái nhỏ hơn tối thiểu theo loại tôn (sóng vuông 5 %, sóng tròn 8,7 %, kẹp/khoá 1,7 %, cấu hình `mai.doDocToiThieu` kèm nguồn).
+  - Khe hở cầu trục: đứng (đỉnh cầu trục = ray + Hk đến đáy kèo/nách khung, quét trên toàn bề rộng cầu trục) ≥ 100 mm; ngang (mút cầu trục B1 đến mặt trong cột) ≥ 60 mm; Hk, B1 tra bảng theo sức nâng (3–50 T) hoặc người dùng nhập. Thiếu thì cảnh báo ghi ô `cauTruc[i].caoDoDinhRay` / `.timRayDenTruc`, đủ thì in khe hở thực tế.
+  - Cửa trời chỉ đặt trên nóc (cảnh báo với mái 1 dốc / răng cưa); cửa trời trên mặt bằng kiến trúc (mốc 2) giờ sinh từ chính dải cửa trời của mái. Tấm lấy sáng theo tỷ lệ hoặc theo ô, báo tỷ lệ đạt được.
+  - Khung vẽ theo tiết diện người dùng nhập (`cauKien.keo`, `cauKien.cot`) hoặc sơ bộ: kèo thép h = L/40 (≥ 400), nách 1,5h dài 0,1L; kèo BTCT h = L/20 (≥ 500). Ghi rõ nguồn trên bản vẽ.
+- **Bản vẽ** (bộ tờ mới, đánh số tiếp theo mốc 2):
+  - *MẶT BẰNG MÁI*: mép mái, tường nét đứt, nóc, hướng dốc + i, máng xối (mã MXn, độ dốc, mũi tên hướng chảy), ống thoát nước, cửa trời, tấm lấy sáng (tô), khe nhiệt, ký hiệu mặt cắt 1-1, 2-2 trùng vị trí mặt bằng kiến trúc, kích thước theo trục 3 lớp, bảng máng xối – ống (căn cứ số ống).
+  - *MẶT ĐỨNG TRỤC …* 4 phía (trục đầu – trục cuối): vùng gạch / tôn / panel / ốp hatch đúng vùng và trừ lỗ cửa, cửa theo mã, ống thoát nước, mái + cửa trời nhìn thấy, đường cao độ + cốt bên trái (tự giãn không đè nhau), ghi chú vật liệu + mã màu bằng đường dẫn bên phải (tự chọn điểm để đường dẫn không cắt chữ), mặt đứng khối văn phòng gắn liền (sàn tầng 2 trên cao độ).
+  - *MẶT CẮT 1-1* (ngang, qua nhịp): nền các lớp, tường bị cắt (xây tô gạch chéo, tấm bao che), khung nhìn thấy (cột, kèo có nách), vai cột, dầm cầu trục + ray bị cắt, đường bao cầu trục kèm kích thước khe hở đứng, mái bị cắt + xà gồ, máng xối, cửa trời, sênô. *MẶT CẮT 2-2* (dọc, qua bước cột): kèo bị cắt tại mỗi trục, hàng cột nhìn thấy, dầm cầu trục + cầu trục nhìn đầu, giằng cột chữ X (khoang thứ 2 từ hai đầu và hai bên khe nhiệt, cấu hình), cửa tường đối diện theo mã, sàn văn phòng. Ghi chú cấu tạo nền / mái / tường (các lớp), ký hiệu chi tiết vòng tròn số (①…) + bảng "KÝ HIỆU CHI TIẾT" trỏ sang mốc sau. Mặt cắt thử 1:50 trước 1:100, 1:200.
+  - Lớp mới trong `chuan_ban_ve.json` (KT-MAI…, KT-MD-…, KT-MC-…, KT-KETCAU, KT-GIANG, KT-CAUTRUC-MC, KT-GHICHU, KT-CHITIET…); mẫu hatch tôn sóng (nét đứng), panel (nét ngang), gạch xây.
+  - Tự kiểm tra thêm: đường cao độ / đường dẫn ghi chú / ký hiệu chi tiết không đè chữ, hatch mặt đứng / mặt cắt không chồng nhau và không phủ lên cửa.
+- **Test**: 111 test (thêm 27): cao độ 2 mái / 1 mái / nhiều nhịp / răng cưa / sênô, độ dốc tối thiểu theo 4 loại tôn, số ống theo diện tích và khoảng cách (mặc định và khai báo), khe hở cầu trục đủ / thiếu đứng / thiếu ngang / Hk nhập, cửa trời khớp mặt bằng, tấm lấy sáng, tự kiểm tra 7 tờ mới × 3 mẫu, cao độ khớp giữa các tờ, mặt cắt có cầu trục, ray, vai cột, giằng, ghi chú nền/mái.
+
+### Kết quả 3 mẫu (`mau/ket_qua/`, mọi tờ qua tự kiểm tra, đã soát PNG bằng mắt)
+| Mẫu | Mái | Cao độ chính | Ống | Khe hở cầu trục |
+|---|---|---|---|---|
+| 1. Thép 1 nhịp 24 × 72 m | 2 mái dốc 10 %, tôn sóng vuông 0,47 xanh ngọc BS-XN01, bông thuỷ tinh 50 + lưới, lấy sáng 5,2 % | vai cột +4.900, ray +5.500, đỉnh cột +8.000, đỉnh mái +9.401 | 10 (2 máng) | đứng 501, ngang 200 |
+| 2. Thép 2 nhịp 2 × 30 × 120 m | nhiều nhịp máng giữa 10 %, tôn kẹp 0,47 + PU 50, cửa trời 3000 × 1000 mỗi nóc, lấy sáng 10,1 % | vai cột +6.350, ray +7.000, đỉnh cột +10.500, đỉnh mái +12.201, cửa trời +13.201 | 27 (3 máng, D140 ≤ 300 m²) | đứng 544, ngang 170 |
+| 3. BTCT 18 × 54 m + văn phòng | 2 mái dốc 15 % có sênô cao 900, tôn đỏ đậm RD-02 | đỉnh cột +7.200, sênô +8.325, đỉnh mái +8.753 | 6 | (không cầu trục) |
+
+### Quyết định
+1. **Cao độ đỉnh cột H** = cao độ mặt trên kèo tại trục biên (mép ngoài cột) ở phía thấp; mặt tôn = H + (cao xà gồ + dày tôn)/cosα. Đỉnh mái, sênô, máng xối đều suy ra từ H và độ dốc.
+2. **Đổi số liệu cầu trục 2 mẫu** vì kiểm tra khe hở mới phát hiện mẫu cũ không lắp được: mẫu 1 ray +6.000 → +5.500, λ 750 → 1000, Lk 22500 → 22000; mẫu 2 ray +8.000 → +7.000, λ 750 → 1000, Lk 28500 → 28000 (ray cũ cộng Hk chạm nách khung, λ 750 làm mút cầu trục chạm cột). Kỹ sư kết cấu xác nhận lại theo catalogue cầu trục thực.
+3. Bảng Hk / B1 theo sức nâng, khe hở tối thiểu 100 / 60 mm, độ dốc tối thiểu theo loại tôn, căn cứ ống thoát nước, tiết diện sơ bộ là **giá trị cấu hình mặc định có ghi nguồn**, cần đối chiếu catalogue nhà sản xuất và TCVN 4474.
+4. Các phần dùng chung trong Core do luồng A làm chủ: `MoHinhMai` (cao độ, máng xối, kết cấu sơ bộ) để luồng B và các mốc sau đọc khối lượng mái, máng, ống mà không phải tính lại.
+5. Khối văn phòng nằm trong xưởng (mẫu 3) có mái là mái xưởng: mặt cắt không vẽ sàn mái riêng khi đỉnh văn phòng chạm đáy kèo.
+
+### Hạn chế đã biết
+- Mặt đứng dọc nhà dài (72–120 m) ra 1:200 trên A1 nên hình khá nhỏ; có thể ghép 2 mặt đứng một tờ hoặc dùng A0 (`--kho A0`).
+- Giằng mái, xà gồ trên mặt bằng mái, chi tiết diềm/úp nóc chưa vẽ (ký hiệu chi tiết đã đánh số, nội dung để mốc sau).
+- Cầu trục vẽ dạng đường bao gabarit, không theo hình dạng hãng.
+- Chưa mở thử DXF bằng AutoCAD thật; ảnh PNG render bằng ezdxf.
+
 ## Việc còn lại (đề xuất từ mốc 1)
-1. Mặt đứng, mặt cắt ngang khung (cao độ đỉnh cột, vai cột, đỉnh ray, mái dốc, cửa trời) từ cùng mô hình.
+1. ~~Mặt đứng, mặt cắt ngang khung (cao độ đỉnh cột, vai cột, đỉnh ray, mái dốc, cửa trời) từ cùng mô hình~~ (xong ở mốc 3 luồng A); chi tiết cấu tạo theo ký hiệu chi tiết để mốc sau.
 2. ~~Bố trí cửa, mặt bằng các tầng văn phòng~~ (xong ở mốc 2 luồng A); cầu thang chi tiết để mốc 4.
 3. Tải trọng theo TCVN 2737 (tĩnh tải, hoạt tải mái, gió theo vùng/địa hình, cầu trục), tổ hợp tải trọng; bắt đầu `NhaXuong.Structural`.
 4. Xuất ETABS `.e2k` cho khung phẳng/không gian.

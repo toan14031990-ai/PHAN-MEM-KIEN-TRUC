@@ -265,7 +265,7 @@ namespace NhaXuong.Core.QuyTac
                 mai.MangXoi.Add(mx);
             }
             if (tim.Count == 0) _tb.CanhBao("kienTruc.mai", "Mái không có mép thấp nào để đặt máng xối.");
-            _tb.ThongTin("kienTruc.ongThoatNuoc", $"Tự bố trí {mai.MangXoi.Sum(m => m.Ong.Count)} ống thoát nước mưa trên {mai.MangXoi.Count} máng: mỗi ống ≤ {So(aMax, "0")} m² mái, hai ống cách nhau ≤ {DinhDang.Met(sMax)}{(_q.MangXoi.Nguon != "" ? " (" + _q.MangXoi.Nguon + ")" : "")}.");
+            _tb.ThongTin("kienTruc.ongThoatNuoc", $"Tự bố trí {mai.MangXoi.Sum(m => m.Ong.Count)} ống thoát nước mưa trên {mai.MangXoi.Count} máng: mỗi ống ≤ {So(aMax, "0")} m² mái, hai ống cách nhau ≤ {DinhDang.Met(sMax)}{(ong?.DienTichToiDa != null || ong?.KhoangCachToiDa != null ? " (theo khai báo kienTruc.ongThoatNuoc)" : _q.MangXoi.Nguon != "" ? " (căn cứ mặc định: " + _q.MangXoi.Nguon + ")" : "")}.");
         }
 
         // ───────────────────────────── cửa trời, tấm lấy sáng ─────────────────────────────
