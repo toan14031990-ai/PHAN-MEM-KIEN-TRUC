@@ -60,7 +60,7 @@ namespace NhaXuong.Drawing.BanVe
         protected abstract List<BangChuanBi> ChuanBiBang();
         protected abstract void VeNoiDung();
 
-        public ToBanVe Tao()
+        public virtual ToBanVe Tao()
         {
             var (rong, cao) = _c.LayKhoGiay(_tc.KhoGiay);
             var bangs = ChuanBiBang();
@@ -242,7 +242,9 @@ namespace NhaXuong.Drawing.BanVe
         }
 
         /// <summary>Tạo một chuỗi kích thước liên tục và tự đặt chữ cho đoạn ngắn để không chồng nhau.</summary>
-        protected void ChuoiKichThuoc(Phia phia, List<double> diem, double viTriDuong)
+        /// <param name="heSo">Số mm thật ứng với một đơn vị mô hình (hình phóng to trên tờ chi tiết); khác 1 thì ghi chữ theo giá trị thật.</param>
+        /// <param name="nhan">Chữ riêng cho đoạn thứ i (a, b là toạ độ mô hình hai đầu); trả về null để ghi giá trị.</param>
+        protected void ChuoiKichThuoc(Phia phia, List<double> diem, double viTriDuong, double heSo = 1, Func<int, double, double, string?>? nhan = null)
         {
             var ds = diem.Select(x => Math.Round(x, 3)).Distinct().OrderBy(x => x).ToList();
             bool theoX = phia is Phia.Duoi or Phia.Tren;
@@ -266,6 +268,9 @@ namespace NhaXuong.Drawing.BanVe
                     Diem1 = P(a, viTriDuong + huongNha * gong), Diem2 = P(b, viTriDuong + huongNha * gong),
                     DiemDuongKichThuoc = P((a + b) / 2, viTriDuong),
                 };
+                var rieng = nhan?.Invoke(i, a, b);
+                if (rieng != null) k.NoiDungChu = rieng;
+                else if (Math.Abs(heSo - 1) > 1e-9) k.NoiDungChu = Math.Round((b - a) * heSo).ToString("0");
                 double w = DoDacChu.ChieuRong(k.ChuHienThi, ch);
                 cho.Add((k, a, b, w));
             }
@@ -340,6 +345,8 @@ namespace NhaXuong.Drawing.BanVe
             public double Rong => Cot.Sum(c => c.Rong);
             public double Cao;
             public Action<int, int, double, double, double, double>? VeO;
+            /// <summary>Chiều cao hàng tối thiểu, mm giấy (bỏ trống: 5,5 cho ghi chú, 7 cho bảng khác).</summary>
+            public double? HHang;
         }
 
         protected static string MoTaDanhSach(IReadOnlyList<double> ds)
@@ -354,11 +361,15 @@ namespace NhaXuong.Drawing.BanVe
             return string.Join(" + ", nhom.Select(g => (g.N > 1 ? g.N + " × " : "") + DinhDang.Met(g.V)));
         }
 
+        /// <summary>Ghi đè ô tỷ lệ trong khung tên (tờ nhiều tỷ lệ ghi "NHƯ HÌNH").</summary>
+        protected virtual string? TyLeKhungTen => null;
+
         protected void VeBangVaKhungTen(List<BangChuanBi> bangs, bool boCucPhai)
         {
             var ct = _m.CongTrinh;
             _g.VeKhungTen(new NoiDungKhungTen
             {
+                TyLe = TyLeKhungTen,
                 ChuDauTu = ct.ThongTin.ChuDauTu,
                 CongTrinh = (ct.ThongTin.Ten + (string.IsNullOrWhiteSpace(ct.ThongTin.DiaDiem.Ten) ? "" : " – " + ct.ThongTin.DiaDiem.Ten)).ToUpperInvariant(),
                 HangMuc = ct.ThongTin.HangMuc.ToUpperInvariant(),
@@ -374,7 +385,7 @@ namespace NhaXuong.Drawing.BanVe
                 double y = _to.CaoGiay - _c.Le.Tren - KhoangHo;
                 foreach (var b in bangs)
                 {
-                    _g.VeBang(b.TieuDe, x, y - 4, b.Cot, b.Hang, b.CoHangTieuDe, b.TieuDe == "GHI CHÚ" ? 5.5 : 7, b.VeO);
+                    _g.VeBang(b.TieuDe, x, y - 4, b.Cot, b.Hang, b.CoHangTieuDe, b.HHang ?? (b.TieuDe == "GHI CHÚ" ? 5.5 : 7), b.VeO);
                     y -= b.Cao + KhoangHo;
                 }
             }

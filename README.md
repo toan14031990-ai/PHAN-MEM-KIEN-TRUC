@@ -49,7 +49,8 @@ Sau khi `dotnet publish src/NhaXuong.Cli -c Release -o publish`, lệnh rút g�
 | `--ngay dd/MM/yyyy` | Ngày ghi trong khung tên |
 
 Lệnh `ve` xuất cả bộ tờ: `<ten>_MB-DINH-VI.dxf`, `<ten>_MB-KIEN-TRUC.dxf`, `<ten>_MB-VP-TANG-<n>.dxf` (khi có văn phòng),
-`<ten>_MB-MAI.dxf`, `<ten>_MAT-DUNG-1…4.dxf`, `<ten>_MAT-CAT-1-1.dxf`, `<ten>_MAT-CAT-2-2.dxf`, `<ten>_THONG-KE-CUA.dxf`.
+`<ten>_MB-MAI.dxf`, `<ten>_MAT-DUNG-1…4.dxf`, `<ten>_MAT-CAT-1-1.dxf`, `<ten>_MAT-CAT-2-2.dxf`, `<ten>_CT-THANG-<ma>.dxf` (mỗi cầu thang một tờ chi tiết), `<ten>_THONG-KE-CUA.dxf`.
+Cầu thang vẽ trên mặt bằng kiến trúc / mặt bằng từng tầng văn phòng (bậc, đường cắt, LÊN/XUỐNG, cao độ) và trỏ sang tờ chi tiết.
 Vị trí mặt cắt và hướng nhìn mặt đứng lấy đúng ký hiệu đặt trên mặt bằng kiến trúc; mọi cao độ đọc từ cùng một mô hình mái.
 
 Mã thoát: `0` thành công · `1` sai cú pháp lệnh · `2` dữ liệu nhập có lỗi (thông báo chỉ rõ ô sai, ví dụ `khoiNha.nhip[1]`) · `3` đã xuất nhưng bước tự kiểm tra trình bày còn vấn đề.
@@ -60,7 +61,7 @@ Mã thoát: `0` thành công · `1` sai cú pháp lệnh · `2` dữ liệu nh�
 
 ```json
 {
-  "schemaVersion": "1.2",
+  "schemaVersion": "1.3",
   "thongTin": { "ten": "Xưởng cơ khí", "maHoSo": "NX01",
                 "diaDiem": { "ten": "Bắc Ninh", "vungGio": "II-B", "dangDiaHinh": "B" } },
   "khoiNha": {
@@ -99,7 +100,18 @@ Mã thoát: `0` thành công · `1` sai cú pháp lệnh · `2` dữ liệu nh�
     "mangXoi": { "rong": 300, "sau": 200, "doDoc": 0.5, "vatLieu": "Máng xối tôn mạ kẽm dày 0,8 mm" },  // "mangXoiGiua" tương tự
     "ongThoatNuoc": { "duongKinh": 114, "dienTichToiDa": 200, "khoangCachToiDa": 24000 },       // m² mái mỗi ống, mm giữa hai ống
     "opTrangTri": [ { "truc": "A", "tuTruc": "5", "denTruc": "8", "tuCao": 6800, "denCao": 8000, "vatLieu": "Tấm ốp alu", "maMau": "AL-W01" } ],
-    "cauTaoNen": [ "Bê tông B20 dày 200…", "…" ]   // bỏ trống thì lấy cấu hình cauTao.nen
+    "cauTaoNen": [ "Bê tông B20 dày 200…", "…" ],  // bỏ trống thì lấy cấu hình cauTao.nen
+    "cauThang": [                              // mốc 4; văn phòng ≥ 2 tầng không khai báo thì tự đặt thang 2 vế BTCT trong ô thang
+      { "ma": "T1", "loai": "HaiVe",           // "MotVe" | "BaVeChuU" | "Xoan" | "ThepDocDung"
+        "vatLieu": "ThepBan",                  // "Btct" | "ThepXuongCa"
+        "moTa": "Thang thép lên sàn thao tác +3.000",
+        "goc": { "x": 800, "y": 1600 }, "huong": "YDuong", "quay": "Phai",   // chân thang, hướng lên, phía quay vế 2
+        "caoDoChan": 0, "caoDoDinh": 3000,
+        "rongVe": 900,                         // bỏ trống: soBac, chieuCaoBac, rongMatBac tự tính theo 2h + b (cấu hình cauThang)
+        "chieuNghi": { "sau": 1200 },
+        "lanCan": { "kieu": "ThanhNgang", "cao": 1100, "khoangCach": 500, "tayVin": "Ống thép D42×2,5" } }
+      // { "trongOThangVanPhong": true, "tuTang": 1, "denTang": 2, "loai": "HaiVe", "vatLieu": "Btct" }
+    ]
   }
 }
 ```
@@ -140,6 +152,8 @@ rồi chạy với `--chuan-ban-ve <tep_cua_ban.json>`. Tương tự với `src/
 `src/NhaXuong.Core/CauHinh/kien_truc.json` và `--quy-tac-kien-truc` (mốc 3 thêm các mục `mai` – độ dốc tối thiểu theo loại tôn,
 `mangXoi` – căn cứ bố trí ống thoát nước, `cauTruc` – bảng Hk/B1 và khe hở tối thiểu, `tietDienSoBo` – tiết diện kèo vẽ sơ bộ,
 `matDung` – hoàn thiện và màu mặc định, `cauTao` – các lớp nền/mái/tường, `matCat` – giằng cột, ghi chú chung).
+Mốc 4 thêm mục `cauThang`: giới hạn h, b, 2h + b, góc dốc, thông thuỷ, lan can theo 3 nhóm `VanPhong` / `CongNghiep` / `DocDung`
+(kèm nguồn, kỹ sư đối chiếu), kích thước mặc định, tiết diện sơ bộ bản thang / dầm chiếu nghỉ / limông và ghi chú cấu tạo thang.
 
 **Block cửa của công ty:** sao chép `src/NhaXuong.Drawing/CauHinh/thu_vien_cua.json`, với loại cửa cần thay điền
 `"tepDxf": "block_cua.dxf", "tenKhoi": "CUA_CUON", "rongGoc": 1000, "dayGoc": 200` (đường dẫn tương đối so với tệp cấu hình;

@@ -83,6 +83,7 @@ namespace NhaXuong.Drawing.BanVe
             VeLuoiTrucVaKichThuoc();
             if (LaVp) VeKichThuocTrong();
             VeCacCotCao();
+            VeCauThang();
             if (!LaVp) VeKyHieuCatDung();
             VeHuongBac();
         }
@@ -228,7 +229,28 @@ namespace NhaXuong.Drawing.BanVe
                 Them(new Chu { Lop = "KT-PHONG", NoiDung = ten, ViTri = D(tam + u * (0.6 * _s)), ChieuCao = c1 * _s, CanLe = CanLe.GiuaDuoi, KieuChu = "NX_TIEUDE", Goc = xoay ? 90 : 0 });
                 Them(new Chu { Lop = "KT-PHONG", NoiDung = dt, ViTri = D(tam - u * (0.6 * _s)), ChieuCao = c2 * _s, CanLe = CanLe.GiuaTren, Goc = xoay ? 90 : 0 });
             }
-            if (KT.Thang is ThangDinhVi t && Tang >= t.TangTu && Tang <= t.TangDen && TrongVung(new Diem2((t.X0 + t.X1) / 2, (t.Y0 + t.Y1) / 2)))
+        }
+
+        /// <summary>Cầu thang (mốc 4): vẽ đủ bậc, đường cắt, mũi tên; ô thang chưa có thang vẫn để trống như mốc 2.
+        /// Gọi sau kích thước trong nhà và cốt cao độ để chữ của thang tránh chữ đã đặt.</summary>
+        private void VeCauThang()
+        {
+            var dsThang = KT.CauThang.Where(c => TrongVung(TamThang(c))).ToList();
+            foreach (var ct in dsThang)
+            {
+                bool chan = ct.TangChan == Tang;
+                bool dinh = ct.TangDinh == Tang && !dsThang.Any(x => x.Ma == ct.Ma && x.TangChan == Tang);
+                if (!chan && !dinh) continue;
+                var ht = new HinhThang(_to, D, _s, _daDat);
+                ht.MatBang(ct, chan, KT.CaoMatPhangCat, soBac: true);
+                if (ToChiTietThang.TryGetValue(ct.Ma, out var to) && LaVp)
+                {
+                    var h = ct.HopBao; double d = 3.5 * _s;
+                    var tam = TamThang(ct);
+                    ht.DatChu($"XEM CHI TIẾT THANG {ct.Ma}: TỜ {to}", new[] { new Diem2(tam.X, h.Y1 - d), new Diem2(tam.X, h.Y0 + d), new Diem2(tam.X, h.Y0 - d), new Diem2(tam.X, h.Y1 + d) }, 1.8);
+                }
+            }
+            if (KT.Thang is ThangDinhVi t && dsThang.Count(c => c.TrongVanPhong) == 0 && Tang >= t.TangTu && Tang <= t.TangDen && TrongVung(new Diem2((t.X0 + t.X1) / 2, (t.Y0 + t.Y1) / 2)))
             {
                 double e = 120;
                 var hop = new[] { new Diem(t.X0 + e, t.Y0 + e), new Diem(t.X1 - e, t.Y0 + e), new Diem(t.X1 - e, t.Y1 - e), new Diem(t.X0 + e, t.Y1 - e) };
@@ -245,6 +267,11 @@ namespace NhaXuong.Drawing.BanVe
                 Them(new Chu { Lop = "KT-THANG", NoiDung = b, ViTri = D(tam - u * (0.6 * _s)), ChieuCao = ch * 0.85, CanLe = CanLe.GiuaTren, Goc = xoay ? 90 : 0 });
             }
         }
+
+        private static Diem2 TamThang(CauThangDinhVi c) { var h = c.HopBao; return new Diem2((h.X0 + h.X1) / 2, (h.Y0 + h.Y1) / 2); }
+
+        /// <summary>Mã thang → ký hiệu tờ chi tiết cầu thang, để ghi dẫn chiếu trên mặt bằng.</summary>
+        public Dictionary<string, string> ToChiTietThang { get; set; } = new();
 
         // ───────────────────────────── cửa ─────────────────────────────
 
@@ -639,7 +666,11 @@ namespace NhaXuong.Drawing.BanVe
                 dong.Add("Ký hiệu mặt cắt 1-1, 2-2 và mặt đứng: xem các tờ mặt đứng, mặt cắt.");
             }
             dong.Add("Mã cửa theo bảng THỐNG KÊ CỬA" + (_toThongKe != "" ? $" (tờ {_toThongKe})" : "") + "; cửa tự bố trí theo quy tắc trong tệp cấu hình, kiến trúc sư điều chỉnh khi cần.");
-            if (KT.Thang != null) dong.Add("Ô thang bộ khối văn phòng để trống: xem chi tiết thang.");
+            var maThang = KT.CauThang.Where(c => LaVp ? c.TrongVanPhong : true).Select(c => c.Ma).Distinct().ToList();
+            if (maThang.Count > 0)
+                dong.Add("Cầu thang " + string.Join(", ", maThang.Select(m => m + (ToChiTietThang.TryGetValue(m, out var to) ? $" (tờ {to})" : ""))) +
+                    ": số trên mặt bậc là thứ tự bậc từ chân thang; đường gãy khúc là vị trí mặt phẳng cắt, phần thang phía trên vẽ nét đứt; CN là cao độ chiếu nghỉ.");
+            else if (KT.Thang != null) dong.Add("Ô thang bộ khối văn phòng để trống: xem chi tiết thang.");
             if (LaVp) dong.Add("Diện tích phòng là diện tích thông thuỷ (đã trừ chiều dày tường), làm tròn 0,1 m².");
             dong.Add("Bản vẽ sinh tự động từ mô hình công trình. Kỹ sư có chứng chỉ phải kiểm tra và ký trước khi phát hành.");
             for (int i = 0; i < dong.Count; i++) gc.Hang.Add(new[] { (i + 1) + ".", dong[i] });

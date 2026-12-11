@@ -74,6 +74,7 @@ namespace NhaXuong.Core.QuyTac
             DungKyHieu();
             DungOpTrangTri();
             TinhDienTichPhong();
+            DungCauThang();
         }
 
         // ───────────────────────────── tường bao ─────────────────────────────

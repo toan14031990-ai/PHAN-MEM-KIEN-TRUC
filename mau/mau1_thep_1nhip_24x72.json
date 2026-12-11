@@ -1,5 +1,5 @@
 {
-  "schemaVersion": "1.2",
+  "schemaVersion": "1.3",
   "thongTin": {
     "ten": "Xưởng cơ khí số 1",
     "hangMuc": "Nhà xưởng chính",
@@ -113,6 +113,22 @@
         "denCao": 8000,
         "vatLieu": "Tấm ốp alu biển hiệu",
         "maMau": "AL-W01"
+      }
+    ],
+    "cauThang": [
+      {
+        "ma": "T1",
+        "loai": "HaiVe",
+        "vatLieu": "ThepBan",
+        "moTa": "Thang thép lên sàn thao tác +3.000",
+        "goc": {
+          "x": 800,
+          "y": 1600
+        },
+        "huong": "YDuong",
+        "quay": "Phai",
+        "caoDoChan": 0,
+        "caoDoDinh": 3000
       }
     ]
   }

@@ -1,0 +1,247 @@
+using System;
+using System.Collections.Generic;
+using System.Globalization;
+using System.Linq;
+using NhaXuong.Core.QuyTac;
+using NhaXuong.Drawing.BoCuc;
+using NhaXuong.Drawing.TrungGian;
+
+namespace NhaXuong.Drawing.BanVe
+{
+    /// <summary>Vẽ cầu thang trên mặt bằng (dùng chung cho mặt bằng kiến trúc, mặt bằng tầng văn phòng và mặt bằng thang phóng to
+    /// trên tờ chi tiết): vế, cổ bậc, đường cắt bậc, phần trên mặt phẳng cắt nét đứt, chiếu nghỉ, lan can, mũi tên LÊN/XUỐNG,
+    /// số bậc, cao độ chiếu nghỉ và sàn đến.</summary>
+    public sealed class HinhThang
+    {
+        public const string Lop = "KT-THANG", LopKhuat = "KT-THANG-KHUAT", LopLanCan = "KT-THANG-LANCAN", LopMuiTen = "KT-THANG-MUITEN", LopChu = "KT-THANG-CHU";
+
+        private readonly ToBanVe _to;
+        private readonly Func<Diem2, Diem> _m;
+        private readonly double _s;
+        private readonly List<Hop> _daDat;
+        /// <summary>Số mm giấy ứng với 1 mm thật.</summary>
+        private readonly double _giayMoiMm;
+
+        /// <param name="map">Đổi toạ độ mặt bằng (mm thật) sang toạ độ mô hình của tờ.</param>
+        /// <param name="s">Mẫu số tỷ lệ của tờ (đổi mm giấy sang đơn vị mô hình cho cỡ chữ).</param>
+        /// <param name="daDat">Hộp chữ đã đặt trên tờ, để chữ của thang tránh và được thêm vào.</param>
+        public HinhThang(ToBanVe to, Func<Diem2, Diem> map, double s, List<Hop> daDat)
+        {
+            _to = to; _m = map; _s = s; _daDat = daDat;
+            _giayMoiMm = (map(new Diem2(1000, 0)) - map(new Diem2(0, 0))).DoDai / 1000 / s;
+        }
+
+        private static string CaoDo(double mm) => Math.Abs(mm) < 0.5 ? "±0.000" : (mm / 1000).ToString("+0.000;-0.000", CultureInfo.InvariantCulture);
+        private void Duong(string lop, Diem2 a, Diem2 b) => _to.Them(new DuongThang(lop, _m(a), _m(b)));
+        private void DaTuyen(string lop, IEnumerable<Diem2> d, bool kin) => _to.Them(new DaTuyen(lop, d.Select(_m), kin));
+
+        /// <summary>Đặt chữ: thử các vị trí lần lượt, chọn chỗ đầu tiên không đè chữ đã đặt. Trả về false nếu không đặt được.</summary>
+        public bool DatChu(string nd, IEnumerable<Diem2> thu, double caoGiay, double goc = 0, string kieu = "NX_CHU", CanLe canLe = CanLe.Giua, bool batBuoc = false)
+        {
+            Chu? dau = null;
+            foreach (var p in thu)
+            {
+                var c = new Chu { Lop = LopChu, NoiDung = nd, ViTri = _m(p), ChieuCao = caoGiay * _s, CanLe = canLe, Goc = goc, KieuChu = kieu };
+                dau ??= c;
+                var h = DoDacChu.HopBao(c);
+                if (_daDat.Any(o => o.Cat(h.No(0.4 * _s)))) continue;
+                _to.Them(c); _daDat.Add(h); return true;
+            }
+            if (batBuoc && dau != null) { _to.Them(dau); _daDat.Add(DoDacChu.HopBao(dau)); return true; }
+            return false;
+        }
+
+        /// <summary>Góc chữ đọc được (0 hoặc 90°) theo hướng véc tơ.</summary>
+        private static double GocDoc(Diem2 huong) => Math.Abs(huong.X) >= Math.Abs(huong.Y) ? 0 : 90;
+
+        /// <param name="tangChan">true: mặt bằng tầng chân thang (cắt ở <paramref name="caoCat"/> trên chân thang, phần trên nét đứt, mũi tên LÊN).
+        /// false: mặt bằng sàn trên (thấy toàn bộ thang từ trên xuống, mũi tên XUỐNG).</param>
+        public void MatBang(CauThangDinhVi ct, bool tangChan, double caoCat, bool soBac = true, bool ghiCaoDo = true, string? ghiChuMa = null)
+        {
+            double zCat = ct.ZChan + caoCat;
+            bool daCat = false;
+            int dem = 0;
+            bool chuSo = soBac && ct.B * _giayMoiMm >= 3.0;
+            double chSo = Math.Min(2.0, Math.Max(1.6, ct.B * _giayMoiMm * 0.45));
+
+            foreach (var v in ct.Ve)
+            {
+                // Bậc thấy (dưới mặt phẳng cắt) vẽ nét liền; trên mặt cắt nét đứt (mặt bằng tầng chân).
+                for (int i = 0; i < v.SoBac; i++)
+                {
+                    dem++;
+                    double zDuoi = v.Z0 + i * ct.H;
+                    bool khuat = tangChan && zDuoi + ct.H > zCat + 1e-6;
+                    var (a, b) = v.CoBac[i];
+                    Duong(khuat ? LopKhuat : Lop, a, b);
+                    // Đường cắt bậc: giữa mặt bậc cuối cùng còn thấy, vạch chéo gãy khúc.
+                    if (tangChan && !daCat && khuat && i > 0)
+                    {
+                        daCat = true;
+                        var (pa, pb) = v.CoBac[i - 1];
+                        VeDuongCat(pa, pb, a, b);
+                    }
+                    if (chuSo && i < v.SoBac - 1)
+                    {
+                        var (c, d) = v.CoBac[i + 1];
+                        var tam = (a * 0.2 + b * 0.8 + c * 0.2 + d * 0.8) * 0.5;
+                        _to.Them(new Chu { Lop = LopChu, NoiDung = dem.ToString(), ViTri = _m(tam), ChieuCao = chSo * _s, CanLe = CanLe.Giua, Goc = v.Xoan ? 0 : GocDoc((b - a).DonVi) });
+                        _daDat.Add(DoDacChu.HopBao((Chu)_to.ThucThe[_to.ThucThe.Count - 1]));
+                    }
+                }
+                bool veKhuat = tangChan && v.ZBac[v.SoBac - 1] - ct.H > zCat;
+                if (v.Xoan) DaTuyen(veKhuat ? LopKhuat : Lop, v.Bien, true);
+                else
+                {
+                    // Hai mép vế (limông / mép bản thang).
+                    string lop = tangChan && v.Z0 + ct.H > zCat ? LopKhuat : Lop;
+                    Duong(lop, v.Bien[0], v.Bien[1]);
+                    Duong(lop, v.Bien[3], v.Bien[2]);
+                    if (tangChan && v.Z0 + ct.H <= zCat && v.Z1 > zCat)
+                    {
+                        // Vế bị cắt: mép vế liền đến đường cắt, phần còn lại nét đứt (đã vẽ bằng cổ bậc khuất).
+                    }
+                }
+            }
+            if (tangChan && !daCat && ct.Ve.Count > 0 && ct.Ve[0].Z1 > zCat)
+            {
+                var v = ct.Ve[0];
+                var (a, b) = v.CoBac[0];
+                VeDuongCat(a, b, a + (v.HuongLen * ct.B), b + (v.HuongLen * ct.B));
+            }
+
+            // Chiếu nghỉ, sàn đến.
+            foreach (var c in ct.ChieuNghi)
+            {
+                bool khuat = tangChan && c.Z > zCat;
+                if (c.LaChieuToi && ct.TrongVanPhong) continue; // sàn tầng trên là sàn văn phòng
+                DaTuyen(khuat ? LopKhuat : Lop, c.Bien, true);
+            }
+
+            // Lan can.
+            foreach (var lc in ct.LanCan)
+            {
+                if (lc.ChiTangTren && tangChan) continue;
+                string lop = tangChan ? LopKhuat : LopLanCan;
+                DaTuyen(lop, lc.Diem, false);
+            }
+
+            // Mũi tên đường đi.
+            var duong = DuongDi(ct);
+            if (duong.Count >= 2)
+            {
+                if (!tangChan) duong.Reverse();
+                DaTuyen(LopMuiTen, duong, false);
+                var cuoi = duong[duong.Count - 1]; var truoc = duong[duong.Count - 2];
+                var u = (cuoi - truoc).DonVi; var n = u.Xoay90;
+                double r = 1.0 / _giayMoiMm;
+                double dai = 3.0 / _giayMoiMm;
+                _to.Them(new ToMau(LopMuiTen, new[] { _m(cuoi), _m(cuoi - u * dai + n * r), _m(cuoi - u * dai - n * r) }, MauToMau.Dac));
+                var dau = duong[0];
+                _to.Them(new DuongTron(LopMuiTen, _m(dau), 0.8 * _s));
+                // Giữ chỗ đầu mũi tên và vòng tròn chân thang để chữ không đè lên.
+                _daDat.Add(Hop.BaoQuanh(new[] { _m(cuoi), _m(cuoi - u * dai + n * r), _m(cuoi - u * dai - n * r) }));
+                var md = _m(dau);
+                _daDat.Add(new Hop(md.X - 0.8 * _s, md.Y - 0.8 * _s, md.X + 0.8 * _s, md.Y + 0.8 * _s));
+                // Chữ LÊN / XUỐNG cạnh điểm đầu, lệch về phía trước chân thang.
+                var u0 = (duong[1] - duong[0]).DonVi;
+                double kc = 3.2 / _giayMoiMm;
+                string nhan = tangChan ? "LÊN" : "XUỐNG";
+                double goc = GocDoc(u0);
+                DatChu(nhan, new[] { dau - u0 * kc, dau - u0 * kc * 1.6, dau + u0.Xoay90 * kc, dau - u0.Xoay90 * kc, dau + u0 * kc }, 2.2, goc, "NX_TIEUDE", batBuoc: true);
+            }
+
+            // Mã thang, số bậc, cao độ.
+            var hop = ct.HopBao;
+            var tamThang = new Diem2((hop.X0 + hop.X1) / 2, (hop.Y0 + hop.Y1) / 2);
+            bool nho = ct.B * _giayMoiMm < 2.0; // tỷ lệ nhỏ (1:200): chỉ ghi mã thang, không ghi cao độ
+            string ma = ghiChuMa ?? (nho ? ct.Ma : $"THANG {ct.Ma} ({ct.SoBac} BẬC)");
+            if (nho) ghiCaoDo = false;
+            var cnGiua = ct.ChieuNghi.FirstOrDefault(c => !c.LaChieuToi);
+            var thuMa = new List<Diem2>();
+            if (ct.SDauVao > 2.5 / _giayMoiMm && ct.Ve.Count > 0 && !ct.Ve[0].Xoan)
+            {
+                var v0 = ct.Ve[0];
+                thuMa.Add(ct.P(ct.SDauVao / 2, (v0.T0 + v0.T1) / 2));
+                thuMa.Add(ct.P(ct.SDauVao / 2, v0.T1 + ct.Gieng / 2));
+            }
+            if (cnGiua != null) thuMa.Add(new Diem2(cnGiua.Bien.Average(p => p.X), cnGiua.Bien.Average(p => p.Y)));
+            double ra = 4.5 / _giayMoiMm;
+            thuMa.AddRange(new[] { tamThang, new Diem2(hop.X0 - ra, tamThang.Y), new Diem2(hop.X1 + ra, tamThang.Y), new Diem2(tamThang.X, hop.Y0 - ra), new Diem2(tamThang.X, hop.Y1 + ra) });
+            DatChu(ma, thuMa, 2.0, 0, "NX_TIEUDE", batBuoc: true);
+            if (ghiCaoDo)
+            {
+                foreach (var c in ct.ChieuNghi)
+                {
+                    if (c.LaChieuToi && ct.TrongVanPhong) continue;
+                    var tam = new Diem2(c.Bien.Average(p => p.X), c.Bien.Average(p => p.Y));
+                    string nd = (c.LaChieuToi ? "SÀN " : "CN ") + CaoDo(c.Z);
+                    double d = 2.8 / _giayMoiMm;
+                    DatChu(nd, new[] { tam + new Diem2(0, -d), tam + new Diem2(0, d), tam, tam + new Diem2(0, -2 * d), tam + new Diem2(0, 2 * d) }, 1.8);
+                }
+            }
+        }
+
+        private void VeDuongCat(Diem2 pa, Diem2 pb, Diem2 qa, Diem2 qb)
+        {
+            // Đường gãy khúc chéo qua mặt bậc giữa hai cổ bậc.
+            var a = pa * 0.75 + qa * 0.25; var b = pb * 0.25 + qb * 0.75;
+            var m = (a + b) * 0.5;
+            var u = (b - a).DonVi; var n = u.Xoay90;
+            double z = 1.2 / _giayMoiMm;
+            var p1 = m - u * z * 0.6 + n * z; var p2 = m + u * z * 0.6 - n * z;
+            double vuot = 1.5 / _giayMoiMm;
+            DaTuyen("KT-THANG-CAT", new[] { a - u * vuot, m - u * z * 0.6, p1, p2, m + u * z * 0.6, b + u * vuot }, false);
+        }
+
+        /// <summary>Đường đi giữa vế: từ cổ bậc đầu qua các chiếu nghỉ đến cổ bậc cuối.</summary>
+        public static List<Diem2> DuongDi(CauThangDinhVi ct)
+        {
+            var kq = new List<Diem2>();
+            if (ct.Ve.Count == 0) return kq;
+            if (ct.Ve[0].Xoan)
+            {
+                var v = ct.Ve[0];
+                foreach (var (a, b) in v.CoBac) kq.Add((a + b) * 0.5);
+                return kq;
+            }
+            for (int i = 0; i < ct.Ve.Count; i++)
+            {
+                var v = ct.Ve[i];
+                var dau = (v.CoBac[0].A + v.CoBac[0].B) * 0.5;
+                var cuoi = (v.CoBac[v.SoBac - 1].A + v.CoBac[v.SoBac - 1].B) * 0.5;
+                if (i > 0)
+                {
+                    var tr = ct.Ve[i - 1];
+                    var trCuoi = (tr.CoBac[tr.SoBac - 1].A + tr.CoBac[tr.SoBac - 1].B) * 0.5;
+                    // Góc chiếu nghỉ: giao đường đi vế trước (kéo dài) với đường đi vế sau (kéo dài ngược).
+                    var cn = ct.ChieuNghi.Where(c => !c.LaChieuToi).OrderBy(c => (new Diem2(c.Bien.Average(p => p.X), c.Bien.Average(p => p.Y)) - trCuoi).DoDai).FirstOrDefault();
+                    if (cn != null)
+                    {
+                        var tam = new Diem2(cn.Bien.Average(p => p.X), cn.Bien.Average(p => p.Y));
+                        var p1 = trCuoi + tr.HuongLen * (tam - trCuoi).Nhan(tr.HuongLen);
+                        var p2 = dau - v.HuongLen * (dau - tam).Nhan(v.HuongLen);
+                        if ((p1 - trCuoi).DoDai > 1) kq.Add(p1);
+                        if ((p2 - p1).DoDai > 1) kq.Add(p2);
+                    }
+                }
+                kq.Add(dau);
+                kq.Add(cuoi);
+            }
+            // Bỏ điểm trùng / thẳng hàng.
+            var gon = new List<Diem2>();
+            foreach (var p in kq)
+            {
+                if (gon.Count > 0 && (p - gon[gon.Count - 1]).DoDai < 1) continue;
+                if (gon.Count >= 2)
+                {
+                    var a = gon[gon.Count - 2]; var b = gon[gon.Count - 1];
+                    var x = (b - a).DonVi; var y = (p - b).DonVi;
+                    if (Math.Abs(x.X * y.Y - x.Y * y.X) < 1e-6 && x.Nhan(y) > 0) { gon[gon.Count - 1] = p; continue; }
+                }
+                gon.Add(p);
+            }
+            return gon;
+        }
+    }
+}

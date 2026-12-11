@@ -25,6 +25,10 @@ namespace NhaXuong.Core.MoHinh
         public List<OpTrangTriKhaiBao> OpTrangTri { get; set; } = new();
         /// <summary>Cấu tạo nền từ trên xuống, mỗi dòng một lớp. Bỏ trống thì lấy cấu hình.</summary>
         public List<string>? CauTaoNen { get; set; }
+
+        // ── schema 1.3 (mốc 4): cầu thang ──
+        /// <summary>Cầu thang. Bỏ trống: khối văn phòng nhiều tầng tự có thang 2 vế BTCT trong ô thang.</summary>
+        public List<CauThangKhaiBao> CauThang { get; set; } = new();
     }
 
     public enum VatLieuXay { GachDac, GachRong, Block }
