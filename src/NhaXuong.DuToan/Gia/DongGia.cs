@@ -39,6 +39,8 @@ namespace NhaXuong.DuToan.Gia
         /// <summary>Tên đúng như trong tệp công bố (đã ghép tên nhóm khi dòng chỉ ghi quy cách, ví dụ "- D10").</summary>
         public string TenGoc { get; set; } = "";
         public string QuyCach { get; set; } = "";
+        /// <summary>Mã hiệu vật tư ghi trong tệp nguồn (nếu có cột mã hiệu), giữ nguyên để đối chiếu với định mức.</summary>
+        public string MaHieuNguon { get; set; } = "";
         /// <summary>Nhóm/mục trong tệp công bố, ví dụ "II. THÉP XÂY DỰNG › Thép Hòa Phát".</summary>
         public string Nhom { get; set; } = "";
         /// <summary>Đơn vị tính đã chuẩn hoá theo tệp công bố (m3, kg, tấn, viên…).</summary>

@@ -55,7 +55,7 @@
 - **Khớp tên vật liệu → vật tư định mức** (`KhopVatTu`), danh mục 80 vật tư dùng cho nhà xưởng trong `CauHinh/vat_tu_dinh_muc.csv` (xi măng, cát, đá, gạch, thép tròn D6–D32, thép hình/tấm/hộp/ống, xà gồ, bu lông, tôn theo độ dày, panel, bê tông thương phẩm theo mác, sơn, cửa, ống…), mỗi vật tư có luật từ khoá bắt buộc/loại trừ. Thứ tự: (1) từ điển người dùng đã chọn, (2) luật từ khoá, lấy luật cụ thể nhất, (3) so khớp gần đúng chỉ để gợi ý. Đánh dấu **CẦN CHỌN** khi khớp nhiều vật tư ngang nhau (ví dụ "Ø16 – Ø22"), đơn vị không quy đổi được (xi măng tính theo "bao"), hoặc chỉ khớp gần đúng.
 - **Kho giá nhiều kỳ** (`KhoGia`, mặc định `du_lieu/gia/`): mỗi tỉnh/kỳ một tệp `.json` + `.csv`, `bang_gia_chung.csv` gộp mọi tỉnh mọi kỳ, `*_can_chon.csv` để người dùng điền mã, `*_bao_cao.txt`, `tu_dien_khop.csv` để kỳ sau tự khớp tên đã chọn. CSV ghi UTF-8 có BOM để Excel mở đúng tiếng Việt. Nhập lại cùng tỉnh + kỳ thì thay thế kỳ đó.
 - **Lệnh**: `nhaxuong gia nhap <tệp> --tinh <tên> [--ky <tháng/năm>]`, `nhaxuong gia tim <từ khoá> [--tinh] [--ky] [--lich-su]`, `nhaxuong gia chon <tệp _can_chon.csv>`.
-- **Test**: dự án `tests/NhaXuong.DuToan.Tests`, 113 test (chuẩn hoá chữ/số/đơn vị, kỳ, khớp 29 tên điển hình, nhận diện 2 kiểu bố cục, .xls = .xlsx, PDF = Excel, kho nhiều kỳ, chọn mã và dùng lại kỳ sau).
+- **Test**: dự án `tests/NhaXuong.DuToan.Tests`, 114 test (chuẩn hoá chữ/số/đơn vị, kỳ, khớp 29 tên điển hình, nhận diện 2 kiểu bố cục, .xls = .xlsx, PDF = Excel, kho nhiều kỳ, chọn mã và dùng lại kỳ sau).
 
 ### Kết quả trên tệp giả lập (`tests/NhaXuong.DuToan.Tests/TepMau/`, sinh bằng `tao_tep_mau.py`)
 | Tệp | Dòng giá | Khớp chắc | Cần chọn | Không thuộc danh mục | Bỏ qua |
@@ -68,8 +68,10 @@
 2. Tệp không ghi rõ trước/sau thuế thì coi là **giá chưa thuế** (thông lệ công bố giá) và in cảnh báo.
 3. Mặc định `gia tim` chỉ lấy **kỳ mới nhất của mỗi tỉnh**; `--lich-su` để xem mọi kỳ.
 4. Hỏi người dùng **một lần cho mỗi tên**; lựa chọn áp cho mọi khu vực cùng tên và lưu vào từ điển cho các kỳ sau.
+5. **Bảng giá của phần mềm nhà dân cũ (NhaPho)**: anh Toản muốn lấy giá theo công bố giá của phần mềm cũ nhưng phiên này không truy cập được kho/tệp đó. Giả định `dongia.csv` là bảng phẳng có tiêu đề kiểu `ma_hieu, ten_vat_tu, don_vi, don_gia` (hoặc tiếng Việt có dấu); bộ nhập nhận dạng được dạng này (cột mã hiệu giữ ở `ma_hieu_nguon`), nhưng bảng phẳng không ghi kỳ nên phải gõ `--ky`. Test: `TepMau/dongia_kieu_phan_mem_cu.csv` (giả lập). Khi có tệp thật, chỉ cần chỉnh nhãn cột nếu khác.
 
 ### Hạn chế / việc còn lại
 - **Chưa chạy với tệp công bố giá thật**: phiên làm việc không tải được tệp từ các trang .gov.vn (mạng bị chặn) và thư mục dự án chưa có tệp. Cần anh Toản gửi 1–2 tệp thật để chạy và chỉnh luật.
-- Chưa có tệp NhaPho (`DonGia.cs`, `dongia.csv`, `mahieu_g8.csv`) để đối chiếu cách làm đơn giá.
+- Chưa có tệp NhaPho (`DonGia.cs`, `dongia.csv`, `mahieu_g8.csv`) để đối chiếu cách làm đơn giá; định dạng ở quyết định 5 là giả định. Chưa ánh xạ mã hiệu G8 → mã nội bộ (cần `mahieu_g8.csv`).
+- Đã thử lấy tệp công bố giá thật qua mạng: các trang Sở Xây dựng (.gov.vn) bị chặn, trang tổng hợp chỉ đăng bảng giá dạng ảnh. Bộ nhập mới chạy trên tệp giả lập.
 - PDF dạng ảnh scan cần OCR trước; bảng PDF có cột rất sát nhau có thể tách cột sai, nên ưu tiên bản Excel.

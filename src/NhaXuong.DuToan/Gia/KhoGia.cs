@@ -130,7 +130,7 @@ namespace NhaXuong.DuToan.Gia
                 .SelectMany(k => k.Dong)
                 .Where(d =>
                 {
-                    var t = VanBan.ChuanHoa($"{d.TenGoc} {d.TenChuan} {d.QuyCach} {d.MaNoiBo} {d.Nhom} {d.GhiChu} {d.KhuVuc}");
+                    var t = VanBan.ChuanHoa($"{d.TenGoc} {d.TenChuan} {d.QuyCach} {d.MaNoiBo} {d.MaHieuNguon} {d.Nhom} {d.GhiChu} {d.KhuVuc}");
                     return tu.All(w => t.Contains(w));
                 }).ToList();
         }
@@ -199,7 +199,7 @@ namespace NhaXuong.DuToan.Gia
         public static readonly string[] CotBangGia =
         {
             "tinh", "ky", "ma_noi_bo", "ten_chuan", "ten_goc", "quy_cach", "don_vi", "gia_truoc_thue", "gia_sau_thue", "khu_vuc",
-            "nhom", "ghi_chu", "trang_thai_khop", "diem_khop", "don_vi_dinh_muc", "gia_quy_doi", "nguon",
+            "nhom", "ghi_chu", "trang_thai_khop", "diem_khop", "don_vi_dinh_muc", "gia_quy_doi", "ma_hieu_nguon", "nguon",
         };
 
         public static string CsvBangGia(IEnumerable<DongGia> dong)
@@ -210,7 +210,7 @@ namespace NhaXuong.DuToan.Gia
                 sb.AppendLine(string.Join(",", new[]
                 {
                     d.Tinh, d.Ky, d.MaNoiBo, d.TenChuan, d.TenGoc, d.QuyCach, d.DonVi, So(d.GiaTruocThue), So(d.GiaSauThue), d.KhuVuc,
-                    d.Nhom, d.GhiChu, d.TrangThai.ToString(), d.DiemKhop.ToString("0.##", CultureInfo.InvariantCulture), d.DonViDinhMuc, So(d.GiaQuyDoi), d.Nguon,
+                    d.Nhom, d.GhiChu, d.TrangThai.ToString(), d.DiemKhop.ToString("0.##", CultureInfo.InvariantCulture), d.DonViDinhMuc, So(d.GiaQuyDoi), d.MaHieuNguon, d.Nguon,
                 }.Select(Csv)));
             return sb.ToString();
         }

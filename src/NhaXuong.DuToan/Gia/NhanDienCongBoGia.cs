@@ -18,6 +18,8 @@ namespace NhaXuong.DuToan.Gia
         public int CotQuyCach { get; set; } = -1;
         public int CotDonVi { get; set; } = -1;
         public int CotGhiChu { get; set; } = -1;
+        /// <summary>Cột mã hiệu vật tư của nguồn (ví dụ bảng đơn giá của phần mềm cũ: "V0001", mã G8…).</summary>
+        public int CotMaHieu { get; set; } = -1;
         public List<CotGia> CotGia { get; } = new List<CotGia>();
     }
 
@@ -153,9 +155,11 @@ namespace NhaXuong.DuToan.Gia
                     var n = VanBan.ChuanHoa(nhanDay[c]);
                     if (n.Length == 0) continue;
                     if (ct.CotStt < 0 && c < cTen && Regex.IsMatch(n, @"^(stt|tt|so tt|so thu tu)\b")) ct.CotStt = c;
+                    else if (ct.CotMaHieu < 0 && Regex.IsMatch(n, @"^(ma hieu|ma vat tu|ma vt|ma vl|ma vat lieu|ma so|ma)\b|^ma_hieu|^mahieu"))
+                        ct.CotMaHieu = c;
                     else if (Regex.IsMatch(n, @"\bgia\b|\bdon gia\b") && !n.StartsWith("ghi chu") && !n.Contains("gia tri su dung"))
                         ct.CotGia.Add(TaoCotGia(c, nhanDay[c]));
-                    else if (ct.CotQuyCach < 0 && Regex.IsMatch(n, @"quy cach|tieu chuan|thong so|ky thuat|kich thuoc|ma hieu|chung loai|dac tinh"))
+                    else if (ct.CotQuyCach < 0 && Regex.IsMatch(n, @"quy cach|tieu chuan|thong so|ky thuat|kich thuoc|chung loai|dac tinh"))
                         ct.CotQuyCach = c;
                     else if (ct.CotGhiChu < 0 && Regex.IsMatch(n, @"ghi chu|nha san xuat|xuat xu|nguon|noi san xuat|nha cung cap|don vi cung cap|dia diem|cung cap|thuong hieu|hang san xuat"))
                         ct.CotGhiChu = c;
@@ -214,7 +218,7 @@ namespace NhaXuong.DuToan.Gia
         {
             string cot(int c) => c < 0 ? "–" : ((char)('A' + Math.Min(c, 25))).ToString();
             var gia = string.Join(", ", ct.CotGia.Select(g => $"{cot(g.Cot)} [{(g.KhuVuc.Length > 0 ? g.KhuVuc : "chung")}, {(g.Thue == LoaiThue.SauThue ? "có thuế" : "chưa thuế")}{(g.HeSo != 1 ? ", ×1000" : "")}]"));
-            return $"'{b.Ten}': tiêu đề dòng {b.DongGoc(ct.DongTieuDe)}, dữ liệu từ dòng {b.DongGoc(ct.DongDuLieuDau)}; STT {cot(ct.CotStt)}, tên {cot(ct.CotTen)}, quy cách {cot(ct.CotQuyCach)}, đơn vị {cot(ct.CotDonVi)}, ghi chú {cot(ct.CotGhiChu)}; giá {gia}";
+            return $"'{b.Ten}': tiêu đề dòng {b.DongGoc(ct.DongTieuDe)}, dữ liệu từ dòng {b.DongGoc(ct.DongDuLieuDau)}; STT {cot(ct.CotStt)}, tên {cot(ct.CotTen)}, quy cách {cot(ct.CotQuyCach)}, đơn vị {cot(ct.CotDonVi)}, ghi chú {cot(ct.CotGhiChu)}, mã hiệu {cot(ct.CotMaHieu)}; giá {gia}";
         }
 
         private static readonly Regex RxCanNguCanh = new Regex(@"^(loai|co|kich thuoc|kt|duong kinh|day|mac|d\d|phi|\d|cb\d|sd\d|pcb|pc\d|m\d|b\d)", RegexOptions.Compiled);
@@ -230,6 +234,7 @@ namespace NhaXuong.DuToan.Gia
                 string qc = ct.CotQuyCach >= 0 ? b.Chu(r, ct.CotQuyCach) : "";
                 string dv = b.Chu(r, ct.CotDonVi);
                 string gc = ct.CotGhiChu >= 0 ? b.Chu(r, ct.CotGhiChu) : "";
+                string mh = ct.CotMaHieu >= 0 ? b.Chu(r, ct.CotMaHieu) : "";
                 var gia = ct.CotGia.Select(c => (Cot: c, Chu: b.Chu(r, c.Cot), So: VanBan.DocSo(b.O(r, c.Cot)))).ToList();
                 bool coNoiDung = Enumerable.Range(0, soCotDuLieu).Any(c => b.Chu(r, c).Length > 0);
                 if (!coNoiDung) continue;
@@ -285,6 +290,7 @@ namespace NhaXuong.DuToan.Gia
                         DonVi = VanBan.ChuanHoaDonVi(dv),
                         KhuVuc = nhomKv.Key,
                         GhiChu = gc,
+                        MaHieuNguon = mh,
                         Nguon = nguon,
                     };
                     foreach (var g in nhomKv)

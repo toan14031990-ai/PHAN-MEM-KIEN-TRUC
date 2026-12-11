@@ -127,6 +127,20 @@ namespace NhaXuong.DuToan.Tests
             Assert.Equal(400000, Assert.Single(nd.Dong).GiaTruocThue);
         }
 
+        [Fact]
+        public void BangDonGiaPhang_CoMaHieu_CanKyNhapTay()
+        {
+            Assert.Throws<ArgumentException>(() => Nhap("dongia_kieu_phan_mem_cu.csv"));
+            var k = Nhap("dongia_kieu_phan_mem_cu.csv", "Q4/2026");
+            Assert.Equal(6, k.Dong.Count);
+            var xm = k.Dong.Single(d => d.MaHieuNguon == "V00010");
+            Assert.Equal("XM.PCB40", xm.MaNoiBo);
+            Assert.Equal(1650, xm.GiaTruocThue);
+            Assert.Equal("THEP.D12", k.Dong.Single(d => d.MaHieuNguon == "V00102").MaNoiBo);
+            Assert.Equal("GACH.DAC", k.Dong.Single(d => d.MaHieuNguon == "V00150").MaNoiBo);
+            Assert.Equal(TrangThaiKhop.KhongKhop, k.Dong.Single(d => d.MaHieuNguon == "V00999").TrangThai);
+        }
+
         [Theory]
         [InlineData("Giá chưa VAT tại TP. Bắc Ninh (đồng)", "TP. Bắc Ninh")]
         [InlineData("Giá bán đến chân công trình tại TX. Từ Sơn", "TX. Từ Sơn")]
