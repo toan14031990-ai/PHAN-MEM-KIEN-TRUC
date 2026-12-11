@@ -71,6 +71,33 @@ Mã thoát: `0` thành công · `1` sai cú pháp lệnh · `2` dữ liệu nh�
 
 Ba tệp mẫu đầy đủ nằm trong [`mau/`](mau), kết quả DXF + PNG của chúng trong [`mau/ket_qua/`](mau/ket_qua).
 
+## Công bố giá vật liệu (`nhaxuong gia`)
+
+Nhập tệp công bố giá của Sở Xây dựng (Excel .xlsx/.xls, CSV, hoặc PDF có lớp chữ), chuẩn hoá về một bảng chung và khớp với danh mục vật tư định mức.
+
+```bash
+# Nhập (kỳ tự đọc từ tiêu đề tệp nếu bỏ --ky)
+dotnet run --project src/NhaXuong.Cli -- gia nhap cong_bo_gia_T10_2026.xlsx --tinh "Bắc Ninh" --ky 10/2026
+
+# Tìm giá (không phân biệt dấu; mặc định kỳ mới nhất của mỗi tỉnh)
+dotnet run --project src/NhaXuong.Cli -- gia tim "xi mang pcb40"
+dotnet run --project src/NhaXuong.Cli -- gia tim thep d16 --tinh "Bắc Ninh" --lich-su
+
+# Điền cột chon_ma trong tệp *_can_chon.csv (mã vật tư, hoặc "-" nếu không thuộc danh mục) rồi áp dụng
+dotnet run --project src/NhaXuong.Cli -- gia chon du_lieu/gia/bac-ninh/2026-10_can_chon.csv
+```
+
+| Tuỳ chọn | Ý nghĩa |
+|---|---|
+| `--tinh <tên>` | Tỉnh của tệp công bố (bắt buộc khi nhập) |
+| `--ky <kỳ>` | `10/2026`, `T10/2026`, `Q3/2026`, `quý III/2026`, `2026` |
+| `--kho <thư mục>` | Kho giá, mặc định `du_lieu/gia` |
+| `--danh-muc <tệp.csv>` | Danh mục vật tư thay cho `src/NhaXuong.DuToan/CauHinh/vat_tu_dinh_muc.csv` |
+| `--lich-su` / `--tat-ca` | Khi tìm: xem mọi kỳ / in hết kết quả |
+
+Kho giá: `bang_gia_chung.csv` (mọi tỉnh, mọi kỳ), `<tinh>/<ky>.csv|.json`, `<tinh>/<ky>_can_chon.csv`, `<tinh>/<ky>_bao_cao.txt`, `tu_dien_khop.csv`.
+Cột bảng giá: tỉnh, kỳ, mã nội bộ, tên chuẩn, tên gốc, quy cách, đơn vị, giá trước thuế, giá sau thuế, khu vực, nhóm, ghi chú, trạng thái khớp, điểm, đơn vị định mức, giá quy đổi, nguồn.
+
 ## Cấu trúc solution
 
 ```
@@ -87,8 +114,11 @@ NhaXuong.sln
 │  ├─ BoCuc/                Đo chữ theo số đo Arial, tự kiểm tra chồng chữ/đè kích thước/tràn khung
 │  ├─ BanVe/                ToGiay (khung, khung tên, bảng), MatBangDinhVi (tờ mặt bằng định vị)
 │  └─ CauHinh/              chuan_ban_ve.json (nhúng sẵn): layer, kiểu nét, kiểu chữ, cỡ chữ, kiểu dim, khổ giấy, khung tên
+├─ src/NhaXuong.DuToan      netstandard2.0 – Gia/: đọc công bố giá (Excel, CSV, PDF), nhận diện bảng, khớp vật tư định mức, kho giá nhiều kỳ
+│  └─ CauHinh/              vat_tu_dinh_muc.csv (nhúng sẵn): danh mục vật tư + luật từ khoá
 ├─ src/NhaXuong.Cli         net8.0 – lệnh `nhaxuong`
 ├─ tests/NhaXuong.Tests     xUnit – chia trục, đặt tên trục, kiểm tra dữ liệu, bố trí cột, khe nhiệt, bản vẽ
+├─ tests/NhaXuong.DuToan.Tests  xUnit – nhập công bố giá; TepMau/ chứa tệp công bố giá giả lập (.xlsx, .xls, .pdf)
 ├─ mau/                     3 mô hình mẫu + ket_qua/ (DXF, PNG)
 └─ tools/ve_png.py          Render DXF → PNG để soát bản vẽ
 ```

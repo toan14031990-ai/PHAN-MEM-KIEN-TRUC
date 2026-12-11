@@ -44,3 +44,32 @@
 4. Xuất ETABS `.e2k` cho khung phẳng/không gian.
 5. Danh mục bản vẽ, đánh số tờ tự động cho bộ hồ sơ nhiều tờ; xuất PDF.
 6. Thay `chuan_ban_ve.json` bằng chuẩn công ty, đối chiếu giới hạn khe nhiệt với TCVN 5575:2024.
+
+## Mốc 2 – Luồng B: Nhập công bố giá vật liệu (dự án `NhaXuong.DuToan`)
+
+### Đã làm
+- **Dự án mới `src/NhaXuong.DuToan`** (netstandard2.0, không phụ thuộc Core/Drawing). Thư viện: ExcelDataReader 3.7 (.xlsx, .xls), PdfPig 0.1.13 (PDF có lớp chữ), System.Text.Json.
+- **Đọc tệp → bảng ô**: Excel (giữ vùng ô gộp), CSV (dấu phẩy hoặc chấm phẩy), PDF (gom chữ thành dòng theo cao độ, tách ô theo khoảng trống, lấy dòng tiêu đề làm mốc cột, tách cột "Giá" thành các cột con, nối dòng tên bị ngắt). PDF scan không có lớp chữ thì báo lỗi rõ ràng để xin bản Excel hoặc OCR.
+- **Nhận diện bảng công bố giá** (`NhanDienCongBoGia`): tìm dòng tiêu đề (cột Tên + Đơn vị, tiêu đề 1–3 dòng, bỏ dòng đánh số cột (1)(2)…), gán vai trò cột STT / tên / quy cách / đơn vị / ghi chú-nhà sản xuất / các cột giá. Mỗi cột giá nhận **khu vực** từ nhãn ("Giá bán đến chân công trình tại TX. Từ Sơn" → "TX. Từ Sơn") và **trước/sau thuế** từ nhãn hoặc từ câu ghi chú trong tệp ("giá chưa bao gồm thuế GTGT"); cột "nghìn đồng" nhân 1000. Giữ ngữ cảnh nhóm 2 cấp (I. XI MĂNG › Xi măng Bỉm Sơn) và ghép tên nhóm cho dòng chỉ ghi quy cách ("- Ø10" → "Thép Hòa Phát CB300-V – Ø10"). Kỳ công bố đọc từ tiêu đề/tên tệp ("tháng 10 năm 2026", "quý III/2026").
+- **Chuẩn hoá** về một bảng chung: tỉnh, kỳ (`2026-10`, `2026-Q3`, `2026`), mã nội bộ, tên chuẩn, tên gốc, quy cách, đơn vị (m3, m2, m, kg, tấn, viên, 1000 viên…), giá trước thuế, giá sau thuế, khu vực, nhóm, ghi chú, trạng thái khớp, đơn vị định mức, giá quy đổi (tấn → kg, 1000 viên → viên), nguồn (tệp › trang › dòng).
+- **Khớp tên vật liệu → vật tư định mức** (`KhopVatTu`), danh mục 80 vật tư dùng cho nhà xưởng trong `CauHinh/vat_tu_dinh_muc.csv` (xi măng, cát, đá, gạch, thép tròn D6–D32, thép hình/tấm/hộp/ống, xà gồ, bu lông, tôn theo độ dày, panel, bê tông thương phẩm theo mác, sơn, cửa, ống…), mỗi vật tư có luật từ khoá bắt buộc/loại trừ. Thứ tự: (1) từ điển người dùng đã chọn, (2) luật từ khoá, lấy luật cụ thể nhất, (3) so khớp gần đúng chỉ để gợi ý. Đánh dấu **CẦN CHỌN** khi khớp nhiều vật tư ngang nhau (ví dụ "Ø16 – Ø22"), đơn vị không quy đổi được (xi măng tính theo "bao"), hoặc chỉ khớp gần đúng.
+- **Kho giá nhiều kỳ** (`KhoGia`, mặc định `du_lieu/gia/`): mỗi tỉnh/kỳ một tệp `.json` + `.csv`, `bang_gia_chung.csv` gộp mọi tỉnh mọi kỳ, `*_can_chon.csv` để người dùng điền mã, `*_bao_cao.txt`, `tu_dien_khop.csv` để kỳ sau tự khớp tên đã chọn. CSV ghi UTF-8 có BOM để Excel mở đúng tiếng Việt. Nhập lại cùng tỉnh + kỳ thì thay thế kỳ đó.
+- **Lệnh**: `nhaxuong gia nhap <tệp> --tinh <tên> [--ky <tháng/năm>]`, `nhaxuong gia tim <từ khoá> [--tinh] [--ky] [--lich-su]`, `nhaxuong gia chon <tệp _can_chon.csv>`.
+- **Test**: dự án `tests/NhaXuong.DuToan.Tests`, 113 test (chuẩn hoá chữ/số/đơn vị, kỳ, khớp 29 tên điển hình, nhận diện 2 kiểu bố cục, .xls = .xlsx, PDF = Excel, kho nhiều kỳ, chọn mã và dùng lại kỳ sau).
+
+### Kết quả trên tệp giả lập (`tests/NhaXuong.DuToan.Tests/TepMau/`, sinh bằng `tao_tep_mau.py`)
+| Tệp | Dòng giá | Khớp chắc | Cần chọn | Không thuộc danh mục | Bỏ qua |
+|---|---|---|---|---|---|
+| Kiểu A (3 khu vực, .xlsx và .xls) | 75 | 69 (92%) | 3 | 3 (bồn cầu) | 1 ("Liên hệ") |
+| Kiểu B (giá trước/sau thuế, .xlsx và .pdf) | 13 | 12 (92%) | 0 | 1 (đèn LED) | 0 |
+
+### Quyết định
+1. **Mã nội bộ = mã vật tư trong danh mục định mức của phần mềm** (ví dụ `XM.PCB40`, `THEP.D16`), không phải mã hiệu định mức của Bộ Xây dựng. Khi có tệp mã hiệu (như `mahieu_g8.csv` của NhaPho) sẽ thêm cột ánh xạ, không đổi mã nội bộ.
+2. Tệp không ghi rõ trước/sau thuế thì coi là **giá chưa thuế** (thông lệ công bố giá) và in cảnh báo.
+3. Mặc định `gia tim` chỉ lấy **kỳ mới nhất của mỗi tỉnh**; `--lich-su` để xem mọi kỳ.
+4. Hỏi người dùng **một lần cho mỗi tên**; lựa chọn áp cho mọi khu vực cùng tên và lưu vào từ điển cho các kỳ sau.
+
+### Hạn chế / việc còn lại
+- **Chưa chạy với tệp công bố giá thật**: phiên làm việc không tải được tệp từ các trang .gov.vn (mạng bị chặn) và thư mục dự án chưa có tệp. Cần anh Toản gửi 1–2 tệp thật để chạy và chỉnh luật.
+- Chưa có tệp NhaPho (`DonGia.cs`, `dongia.csv`, `mahieu_g8.csv`) để đối chiếu cách làm đơn giá.
+- PDF dạng ảnh scan cần OCR trước; bảng PDF có cột rất sát nhau có thể tách cột sai, nên ưu tiên bản Excel.
