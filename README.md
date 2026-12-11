@@ -95,6 +95,27 @@ dotnet run --project src/NhaXuong.Cli -- gia chon du_lieu/gia/bac-ninh/2026-10_c
 | `--danh-muc <tệp.csv>` | Danh mục vật tư thay cho `src/NhaXuong.DuToan/CauHinh/vat_tu_dinh_muc.csv` |
 | `--lich-su` / `--tat-ca` | Khi tìm: xem mọi kỳ / in hết kết quả |
 
+### Tự cập nhật hằng tháng (Bắc Ninh)
+
+```bash
+# Dò trang Sở Xây dựng, tải công bố giá kỳ mới (chưa có trong kho), nhập vào kho; chạy lại không sao
+nhaxuong gia cap-nhat --tinh "Bắc Ninh"
+nhaxuong gia cap-nhat --tinh "Bắc Ninh" --chi-xem          # chỉ liệt kê các tệp tìm thấy
+nhaxuong gia cap-nhat --tinh "Bắc Ninh" --url <địa chỉ tệp> # tải đúng một tệp
+```
+
+Trang dò và từ khoá nằm trong `src/NhaXuong.DuToan/CauHinh/nguon_cong_bo_gia.json`; sửa bản sao rồi dùng `--nguon <tệp.json>`.
+Nên đặt `trangBatDau` đúng trang chuyên mục "Công bố giá" của Sở. Mã thoát: `0` không có kỳ mới, `10` đã nhập kỳ mới, `11` kỳ mới có dòng cần chọn mã, `2` lỗi.
+PDF dạng ảnh scan được OCR bằng `ocrmypdf` (cài `pip install ocrmypdf` và Tesseract có gói tiếng Việt `vie`).
+
+Đặt lịch trên Windows (chạy 8:30 ngày 5, 15, 25 hằng tháng; có kỳ mới thì hiện hộp thông báo, có dòng cần chọn mã thì mở luôn tệp `_can_chon.csv`):
+
+```powershell
+dotnet publish src/NhaXuong.Cli -c Release -o publish
+powershell -ExecutionPolicy Bypass -File tools\dat_lich_cap_nhat_gia.ps1 -Tinh "Bắc Ninh"
+schtasks /Run /TN "NhaXuong - Cap nhat cong bo gia"        # chạy thử ngay
+```
+
 Kho giá: `bang_gia_chung.csv` (mọi tỉnh, mọi kỳ), `<tinh>/<ky>.csv|.json`, `<tinh>/<ky>_can_chon.csv`, `<tinh>/<ky>_bao_cao.txt`, `tu_dien_khop.csv`.
 Cột bảng giá: tỉnh, kỳ, mã nội bộ, tên chuẩn, tên gốc, quy cách, đơn vị, giá trước thuế, giá sau thuế, khu vực, nhóm, ghi chú, trạng thái khớp, điểm, đơn vị định mức, giá quy đổi, nguồn.
 

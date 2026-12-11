@@ -10,6 +10,6 @@
     <PackageReference Include="System.Text.Json" Version="8.0.5" />
   </ItemGroup>
   <ItemGroup>
-    <EmbeddedResource Include="CauHinh\*.csv" LogicalName="NhaXuong.DuToan.CauHinh.%(Filename)%(Extension)" />
+    <EmbeddedResource Include="CauHinh\*.csv;CauHinh\*.json" LogicalName="NhaXuong.DuToan.CauHinh.%(Filename)%(Extension)" />
   </ItemGroup>
 </Project>
