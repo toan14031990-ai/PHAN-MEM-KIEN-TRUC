@@ -118,9 +118,44 @@
 - Cầu trục vẽ dạng đường bao gabarit, không theo hình dạng hãng.
 - Chưa mở thử DXF bằng AutoCAD thật; ảnh PNG render bằng ezdxf.
 
+## Mốc 4 – Luồng A: Cầu thang và chi tiết (hoàn thành, chờ kỹ sư soát bản vẽ)
+
+### Đã làm
+- **Mô hình (Core, `schemaVersion` = `1.3`, vẫn đọc tệp `1.0`–`1.2`)**: `kienTruc.cauThang[]` (`CauThangKhaiBao`): loại `MotVe` / `HaiVe` / `BaVeChuU` / `Xoan` / `ThepDocDung`; vật liệu `Btct` / `ThepBan` (limông + bậc thép) / `ThepXuongCa`; đặt trong ô thang văn phòng (`trongOThangVanPhong`, `tuTang`, `denTang`) hoặc tự do (`goc`, `huong`, `quay`, `caoDoChan`, `caoDoDinh`); bề rộng vế, số bậc, chiều cao bậc, bề rộng mặt bậc, giếng thang, chiếu nghỉ (sâu, cao độ), chiếu tới, lan can (kiểu thanh đứng / thanh ngang, cao, khoảng cách, cỡ thanh, vật liệu, tay vịn), bán kính thang xoắn, bản thang / dầm chiếu nghỉ / limông người dùng nhập. Ô nào bỏ trống thì tự tính.
+- **Cấu hình** `kien_truc.json` mục `cauThang`: 3 nhóm giới hạn `VanPhong` (thang BTCT), `CongNghiep` (thang thép lên sàn thao tác), `DocDung` (thang thép dốc 45–65°) — h, b, 2h + b, góc dốc, rộng vế, số bậc/vế, cao vế, thông thuỷ đầu người, cao lan can, khe hở thanh đứng/ngang; mỗi nhóm ghi nguồn (QCVN 06:2022/BXD, TCVN 4319:2012, QCVN 10:2024, ISO 14122-3). Mặc định kích thước, tiết diện sơ bộ (bản thang h = L/30, dầm chiếu nghỉ h = L/12, limông C200, xương cá hộp 200×100×6, dốc đứng PL 180×10) và ghi chú cấu tạo theo vật liệu. **Mốc 8 thay tiết diện sơ bộ bằng tiết diện tính.**
+- **Quy tắc** (`TinhBacThang` — hàm thuần; `BoTriKienTruc.CauThang.cs`):
+  - Số bậc n chọn trong [⌈H/hMax⌉, ⌊H/hMin⌋] gần h mục tiêu nhất (thang 2 vế ưu tiên n chẵn); chia đều h = H/n, bậc cuối trùng mặt sàn đến; b = (2h + b mục tiêu) − 2h làm tròn 10 mm (thang dốc đứng: b theo góc giữa khoảng); chia vế gần đều; số vế tối thiểu theo số bậc / chiều cao vế.
+  - Văn phòng ≥ 2 tầng chưa khai báo thang: tự đặt thang T1 2 vế BTCT trong ô thang, mỗi tầng một đợt, vế xuất phát phía hành lang, chiếu nghỉ sát tường xa; tránh cột.
+  - Kiểm tra (cảnh báo chỉ rõ ô `kienTruc.cauThang[i].…`): h, b, 2h + b, góc dốc, số bậc × h = chiều cao tầng, số bậc / vế, cao vế, rộng vế, sâu chiếu nghỉ ≥ rộng vế, thông thuỷ đầu người (vế trên, chiếu nghỉ, sàn trên, đáy kèo, dầm cầu trục và cầu trục), cao lan can, khe hở thanh; cột lấn vào vế.
+- **Bản vẽ**:
+  - Mặt bằng kiến trúc / mặt bằng từng tầng văn phòng (mốc 2): vẽ thang thay ô "xem chi tiết thang" — cổ bậc (phần trên mặt phẳng cắt +1.000 nét đứt), đường cắt bậc zic-zắc, số bậc, mép vế, chiếu nghỉ, lan can, đường đi + mũi tên + chữ LÊN / XUỐNG, nhãn "THANG Tn (n BẬC)", cao độ chiếu nghỉ / sàn; tầng trên vẽ vế đến. Ở 1:200 chỉ ghi "Tn". Ghi "XEM CHI TIẾT THANG Tn: TỜ …".
+  - Tờ mới **CHI TIẾT CẦU THANG Tn** (`<ten>_CT-THANG-Tn.dxf`, đánh số ngay trước THỐNG KÊ CỬA, tỷ lệ từng hình tự chọn 1:25–1:100 / 1:10–1:25): mặt bằng thang phóng to (tầng chân + sàn đến, kích thước "k×b=…", ký hiệu cắt A-A), mặt cắt dọc A-A (nền, bản thang BTCT hoặc limông thép, bậc, chiếu nghỉ + dầm, cột chống, lan can, cao độ, kích thước "n×h=H" từng vế, ghi chú vật liệu có đường dẫn, ký hiệu chi tiết ①–⑤), CHI TIẾT 1 bậc điển hình, CHI TIẾT 2 lan can + tay vịn + liên kết chân trụ; thang thép thêm CHI TIẾT 3, 4 liên kết limông vào nền / dầm (bản đế, bản mã, bulông) và CHI TIẾT 5 bậc thép chống trượt (mặt bằng + mặt cắt tấm); bảng THÔNG SỐ, KIỂM TRA, THỐNG KÊ BẬC (cao độ từng bậc), GHI CHÚ (cấu tạo, nguồn giới hạn, tờ liên quan).
+  - Lớp mới `KT-THANG-KHUAT`, `-LANCAN`, `-MUITEN`, `-CAT`, `-HATCH`, `-CHU`.
+- **Test**: 141 test (thêm 30): chọn số bậc (5 trường hợp, ưu tiên chẵn, h người dùng), chia bậc đều (tổng = H, bậc cuối = sàn), b theo 2h + b, 2h + b đạt / không đạt, thang dốc đứng theo góc, chia vế, số vế tối thiểu, thang văn phòng tự động khớp chiều cao và chiếu nghỉ, thang thép mẫu 2, cảnh báo h / lan can / khe hở / thông thuỷ dưới kèo, lỗi nhập chỉ rõ ô, thang xoắn + 3 vế dựng được, tờ chi tiết qua tự kiểm tra và "n×h" khớp số bậc mặt bằng (4 thang), mặt bằng văn phòng có thang + LÊN + số tờ chi tiết.
+
+### Kết quả 3 mẫu (`mau/ket_qua/`, mọi tờ qua tự kiểm tra, đã soát PNG bằng mắt)
+| Mẫu | Thang | Bậc | 2h + b, dốc | Thông thuỷ | Tờ chi tiết |
+|---|---|---|---|---|---|
+| 1. Thép 1 nhịp | T1 2 vế thép bản lên sàn thao tác ±0 → +3.000 | 17 × 176,5, b 280 (9 + 8) | 633, 32,2° | 2676 | 1:50 / 1:25 / 1:10 |
+| 2. Thép 2 nhịp | T1 1 vế xương cá lên sàn kỹ thuật +4.500 | 25 × 180, b 270 (13 + 12, chiếu nghỉ giữa) | 630, 33,7° | 2680 | 1:50 / 1:50 / 1:20 |
+| | T2 dốc đứng lên bục máy +2.400 | 11 × 218,2, b 150 | 55,5° | 4818 | 1:25 / 1:25 / 1:10 |
+| 3. BTCT + văn phòng 2 tầng | T1 2 vế BTCT tự bố trí trong ô thang | 22 × 163,6, b 300 (11 + 11) | 627, 28,6° | 3644 | 1:50 / 1:25 / 1:10 |
+
+### Quyết định
+1. Thang thuộc Core (`MoHinhKienTruc.CauThang`, `CauThangDinhVi`) để mốc 5+ (tải trọng, khối lượng, mốc 8 kết cấu thang) đọc lại, không tính lại.
+2. Nhóm giới hạn chọn theo loại/vật liệu: thang BTCT → `VanPhong`, thang thép → `CongNghiep`, dốc đứng → `DocDung`. Giá trị là **cấu hình mặc định có ghi nguồn, kỹ sư đối chiếu văn bản hiện hành** trước khi phát hành.
+3. Chia bậc đều không làm tròn h (ghi 1 chữ số thập phân) để số bậc × h đúng bằng chiều cao tầng; sai lệch thi công xử lý ở lớp hoàn thiện.
+4. Thang tự do (ngoài văn phòng) bắt buộc nhập `goc` và `caoDoDinh`; không tự đặt thang trong xưởng.
+
+### Hạn chế đã biết
+- Mặt cắt 1-1 / 2-2 (mốc 3) chưa vẽ thang khi mặt cắt đi qua thang.
+- Thang xoắn và thang 3 vế chữ U mới thử qua test đơn vị, chưa có trong mẫu; thang xoắn chưa đặt được trong ô thang văn phòng.
+- Chi tiết liên kết, bậc thép vẽ theo cấu tạo điển hình (kích thước bản mã, bulông lấy cấu hình), chưa tính.
+- Chưa mở thử DXF bằng AutoCAD thật; ảnh PNG render bằng ezdxf.
+
 ## Việc còn lại (đề xuất từ mốc 1)
 1. ~~Mặt đứng, mặt cắt ngang khung (cao độ đỉnh cột, vai cột, đỉnh ray, mái dốc, cửa trời) từ cùng mô hình~~ (xong ở mốc 3 luồng A); chi tiết cấu tạo theo ký hiệu chi tiết để mốc sau.
-2. ~~Bố trí cửa, mặt bằng các tầng văn phòng~~ (xong ở mốc 2 luồng A); cầu thang chi tiết để mốc 4.
+2. ~~Bố trí cửa, mặt bằng các tầng văn phòng~~ (xong ở mốc 2 luồng A); ~~cầu thang chi tiết~~ (xong ở mốc 4 luồng A).
 3. Tải trọng theo TCVN 2737 (tĩnh tải, hoạt tải mái, gió theo vùng/địa hình, cầu trục), tổ hợp tải trọng; bắt đầu `NhaXuong.Structural`.
 4. Xuất ETABS `.e2k` cho khung phẳng/không gian.
 5. Danh mục bản vẽ, đánh số tờ tự động cho bộ hồ sơ nhiều tờ; xuất PDF.

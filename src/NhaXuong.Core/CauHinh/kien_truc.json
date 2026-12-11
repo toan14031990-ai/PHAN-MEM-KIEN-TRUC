@@ -242,5 +242,80 @@
       "Khung kết cấu vẽ theo tiết diện người dùng nhập, nếu không có thì theo tiết diện sơ bộ (cấu hình tietDienSoBo); kích thước chính xác theo hồ sơ kết cấu.",
       "Ký hiệu chi tiết (vòng tròn số) chỉ sang bản vẽ chi tiết cấu tạo sẽ lập ở mốc sau."
     ]
+  },
+  "cauThang": {
+    "ghiChu": "Mốc 4. Giới hạn hình học cầu thang theo nhóm, tiết diện sơ bộ, ghi chú cấu tạo. Kích thước mm, góc độ. Giá trị mặc định có ghi nguồn; kỹ sư đối chiếu tiêu chuẩn hiện hành trước khi dùng.",
+    "gioiHan": {
+      "VanPhong": {
+        "hMin": 140, "hMax": 175, "hMucTieu": 160,
+        "bMin": 260, "bMax": 320,
+        "tongMin": 600, "tongMax": 650, "tongMucTieu": 630,
+        "gocMin": 0, "gocMax": 38,
+        "rongVeMin": 1050, "soBacVeMin": 3, "soBacVeMax": 16, "caoVeMax": 0,
+        "thongThuyMin": 2000,
+        "lanCanCaoMin": 900, "kheHoMax": 100,
+        "nguon": "Thang bộ trong nhà (BTCT): số bậc một vế 3–16, chiều cao thông thuỷ ≥ 2,0 m, bề rộng vế ≥ 1,05 m tham khảo QCVN 06:2022/BXD (mục 3.4, đường thoát nạn); 2h + b = 600–650 mm (công thức bước chân), h 140–175 mm, lan can ≥ 0,9 m, khe hở thanh đứng ≤ 100 mm theo thực hành thiết kế nhà công cộng (TCVN 4319:2012, QCVN 10:2024/BXD). Kỹ sư đối chiếu văn bản hiện hành."
+      },
+      "CongNghiep": {
+        "hMin": 150, "hMax": 200, "hMucTieu": 180,
+        "bMin": 240, "bMax": 300,
+        "tongMin": 600, "tongMax": 660, "tongMucTieu": 630,
+        "gocMin": 0, "gocMax": 45,
+        "rongVeMin": 800, "soBacVeMin": 3, "soBacVeMax": 18, "caoVeMax": 3000,
+        "thongThuyMin": 2300,
+        "lanCanCaoMin": 1100, "kheHoMax": 500,
+        "nguon": "Thang thép lên sàn thao tác: tham khảo TCVN ISO 14122-3 / ISO 14122-3 (góc 30°–45°, 600 ≤ 2h + b ≤ 660, vế cao ≤ 3 m, thông thuỷ ≥ 2,3 m, lan can ≥ 1,1 m có thanh giữa, khe hở ≤ 500 mm, tấm chắn chân ≥ 100 mm), bề rộng vế ≥ 800 mm. Kỹ sư đối chiếu văn bản hiện hành."
+      },
+      "DocDung": {
+        "hMin": 180, "hMax": 250, "hMucTieu": 220,
+        "bMin": 100, "bMax": 220,
+        "tongMin": 0, "tongMax": 0, "tongMucTieu": 0,
+        "gocMin": 45, "gocMax": 65,
+        "rongVeMin": 600, "soBacVeMin": 3, "soBacVeMax": 15, "caoVeMax": 3000,
+        "thongThuyMin": 2300,
+        "lanCanCaoMin": 1000, "kheHoMax": 500,
+        "nguon": "Thang thép dốc đứng (bậc thang dốc): tham khảo ISO 14122-3 (góc 45°–75°, ở đây giới hạn 65°; bậc cao 180–250 mm; tay vịn hai bên), vế cao ≤ 3 m. Kỹ sư đối chiếu văn bản hiện hành."
+      }
+    },
+    "macDinh": {
+      "rongVeVanPhong": 1200, "rongVeThep": 900, "rongVeDocDung": 700,
+      "giengBtct": 100, "giengThep": 200,
+      "sauChieuNghiMin": 1200, "sauChieuToi": 1200,
+      "daySanVanPhong": 120, "daySanThep": 200,
+      "banKinhTrongXoan": 150, "banKinhNgoaiXoan": 1100, "tyLeDuongDiXoan": 0.5,
+      "lanCanVanPhong": { "kieu": "ThanhDung", "cao": 900, "khoangCach": 110, "coThanh": 14, "vatLieu": "Thanh đứng thép hộp 14×14 @110, sơn tĩnh điện", "tayVin": "Gỗ tự nhiên 60×80" },
+      "lanCanThep": { "kieu": "ThanhNgang", "cao": 1100, "khoangCach": 500, "coThanh": 27, "vatLieu": "Trụ ống D42×2,5 @≤1500, thanh giữa ống D27×2, tấm chắn chân 100×3, mạ kẽm, sơn vàng an toàn", "tayVin": "Ống thép D42×2,5" }
+    },
+    "tietDien": {
+      "heSoBanThang": 30, "dayBanThangMin": 100,
+      "heSoDam": 12, "damCaoMin": 300, "damRong": 200,
+      "limongThepBan": { "ten": "C200×76×5,2", "h": 200, "b": 76 },
+      "xuongCa": { "ten": "Hộp 200×100×6", "h": 200, "b": 100 },
+      "limongDocDung": { "ten": "PL 180×10", "h": 180, "b": 10 },
+      "damChieuNghiThep": { "ten": "C200×76×5,2", "h": 200, "b": 76 },
+      "cotChongThep": { "ten": "Hộp 100×100×4", "h": 100, "b": 100 },
+      "dayBacThep": 4.5,
+      "nguon": "Sơ bộ theo kinh nghiệm: bản thang BTCT h ≈ L/30 (≥ 100), dầm chiếu nghỉ h ≈ L/12 (≥ 300); thép theo tiết diện thông dụng. Mốc 8 thay bằng tiết diện tính."
+    },
+    "cauTao": {
+      "Btct": [
+        "Bê tông bản thang, dầm chiếu nghỉ B20 (M250); cốt thép theo hồ sơ kết cấu.",
+        "Bậc xây gạch đặc vữa xi măng M75 trên bản thang; mặt bậc, cổ bậc ốp đá granite dày 20, mũi bậc xẻ rãnh chống trượt.",
+        "Trát mặt dưới bản thang vữa xi măng M75 dày 15, sơn nước hoàn thiện.",
+        "Lan can thanh đứng thép hộp 14×14, khe hở thông thuỷ ≤ 100; tay vịn gỗ 60×80 bắt vít vào thép dẹt 40×4; chân trụ bắt bản mã 100×100×6 + 4 bulông nở M8 vào bậc."
+      ],
+      "ThepBan": [
+        "Limông thép hình (tiết diện ghi trên mặt cắt), thép CT3/SS400; liên kết hàn đường hàn h = 6 mm, bulông cấp 8.8.",
+        "Bậc thép tấm chống trượt (tấm nhám) dày 4,5 gấp mép L, hàn hoặc bắt bulông M12 vào bản mã L50×50×5 trên limông.",
+        "Chân limông bắt bản đế + 4 bulông nở M12 vào nền BTCT; đầu limông liên kết bản mã vào dầm sàn/cột bằng 4 bulông M16.",
+        "Toàn bộ thép làm sạch Sa 2½, sơn 1 lớp chống gỉ + 2 lớp sơn phủ; lan can sơn vàng an toàn."
+      ],
+      "ThepXuongCa": [
+        "Dầm xương cá (dầm giữa) thép hộp, công-xôn đỡ bậc thép góc L63×6 hàn hai phía, mỗi bậc một cặp.",
+        "Bậc thép tấm chống trượt (tấm nhám) dày 4,5 gấp mép, bắt 4 bulông M10 vào công-xôn.",
+        "Chân dầm bắt bản đế + 4 bulông nở M16 vào nền BTCT; đầu dầm liên kết bản mã vào dầm sàn/cột bằng 4 bulông M16.",
+        "Toàn bộ thép làm sạch Sa 2½, sơn 1 lớp chống gỉ + 2 lớp sơn phủ; lan can sơn vàng an toàn."
+      ]
+    }
   }
 }

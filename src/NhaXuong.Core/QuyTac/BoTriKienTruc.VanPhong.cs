@@ -68,7 +68,9 @@ namespace NhaXuong.Core.QuyTac
             double ts0 = thangCuoi ? _u1 - ls : _u0, ts1 = thangCuoi ? _u1 : _u0 + ls;
             var (sv0, sv1) = dThang == 1 ? (_v0, _c0) : (_c1, _v1);
             var rt = R(ts0, ts1, sv0, sv1);
-            _kq.Thang = new ThangDinhVi { X0 = rt.X0, Y0 = rt.Y0, X1 = rt.X1, Y1 = rt.Y1, TangTu = 1, TangDen = vp.SoTang };
+            double huongHl = dThang == 1 ? 1 : -1;
+            _kq.Thang = new ThangDinhVi { X0 = rt.X0, Y0 = rt.Y0, X1 = rt.X1, Y1 = rt.Y1, TangTu = 1, TangDen = vp.SoTang,
+                HuongHanhLang = _vpTheoY ? new Diem2(huongHl, 0) : new Diem2(0, huongHl) };
             _uLoiVao = thangCuoi ? _u0 : _u1;
             _dirVao = thangCuoi ? 1 : -1;
 

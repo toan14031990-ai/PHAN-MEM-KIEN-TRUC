@@ -23,7 +23,8 @@ namespace NhaXuong.Cli
 
 Cách dùng:
   nhaxuong ve <tep.json> -o <thu_muc> [tuỳ chọn]   Kiểm tra dữ liệu, dựng mô hình, xuất bộ bản vẽ DXF:
-                                                   MB định vị, MB kiến trúc, MB từng tầng văn phòng, thống kê cửa
+                                                   MB định vị, MB kiến trúc, MB từng tầng văn phòng, mái,
+                                                   mặt đứng, mặt cắt, chi tiết cầu thang, thống kê cửa
   nhaxuong kiemtra <tep.json> [tuỳ chọn]           Chỉ kiểm tra dữ liệu nhập
 
 Tuỳ chọn:
@@ -114,19 +115,22 @@ Tuỳ chọn:
             string tienTo = string.IsNullOrWhiteSpace(m.CongTrinh.ThongTin.MaHoSo) ? "" : m.CongTrinh.ThongTin.MaHoSo + "-";
             int soTangVp = m.CongTrinh.KhoiVanPhong?.SoTang ?? 0;
             int soMatDung = m.KienTruc.MatDung.Count, soMatCat = m.KienTruc.MatCat.Count;
-            int tong = 3 + soTangVp + 1 + soMatDung + soMatCat;
+            var maThang = m.KienTruc.CauThang.Select(c => c.Ma).Distinct().ToList();
+            int tong = 3 + soTangVp + 1 + soMatDung + soMatCat + maThang.Count;
             string KyHieu(int i) => $"{tienTo}KT-{i:00}";
             TuyChonMatBang TuyChon(int i) => new()
             {
-                KhoGiay = tuyChon.KhoGiay, TyLe = i <= 2 || i > 2 + soTangVp && i < tong ? tuyChon.TyLe : null, Ngay = tuyChon.Ngay, SoTo = $"{i:00}/{tong:00}", KyHieu = KyHieu(i),
+                KhoGiay = tuyChon.KhoGiay, TyLe = i <= 2 || i > 2 + soTangVp && i < tong - maThang.Count ? tuyChon.TyLe : null, Ngay = tuyChon.Ngay, SoTo = $"{i:00}/{tong:00}", KyHieu = KyHieu(i),
             };
             string toTk = KyHieu(tong);
+            // Tờ chi tiết cầu thang đánh số ngay trước tờ thống kê cửa.
+            var toThang = maThang.Select((ma, i) => (ma, i)).ToDictionary(x => x.ma, x => KyHieu(tong - maThang.Count + x.i));
             var bo = new List<(string Duoi, Func<ToBanVe> Tao)>
             {
                 ("MB-DINH-VI", () => new MatBangDinhVi(m, chuan, TuyChon(1)).Tao()),
-                ("MB-KIEN-TRUC", () => new MatBangKienTruc(m, chuan, TuyChon(2), tv, null, toTk).Tao()),
+                ("MB-KIEN-TRUC", () => new MatBangKienTruc(m, chuan, TuyChon(2), tv, null, toTk) { ToChiTietThang = toThang }.Tao()),
             };
-            for (int t = 1; t <= soTangVp; t++) { int tt = t; bo.Add(($"MB-VP-TANG-{tt}", () => new MatBangKienTruc(m, chuan, TuyChon(2 + tt), tv, tt, toTk).Tao())); }
+            for (int t = 1; t <= soTangVp; t++) { int tt = t; bo.Add(($"MB-VP-TANG-{tt}", () => new MatBangKienTruc(m, chuan, TuyChon(2 + tt), tv, tt, toTk) { ToChiTietThang = toThang }.Tao())); }
             int so = 2 + soTangVp;
             int soMai = ++so;
             bo.Add(("MB-MAI", () => new MatBangMai(m, chuan, TuyChon(soMai)).Tao()));
@@ -140,6 +144,16 @@ Tuỳ chọn:
                 int ii = i, s2 = ++so;
                 string tenMc = m.KienTruc.MatCat[i].Ten;
                 bo.Add(($"MAT-CAT-{tenMc}", () => new MatCat(m, chuan, TuyChon(s2), ii).Tao()));
+            }
+            foreach (var ma in maThang)
+            {
+                var lq = new Dictionary<string, string>();
+                var ds = m.KienTruc.CauThang.Where(c => c.Ma == ma).ToList();
+                if (ds.Any(c => c.TrongVanPhong))
+                    foreach (var t in ds.SelectMany(c => new[] { c.TangChan, c.TangDinh }).Distinct().OrderBy(x => x)) lq[$"MB tầng {t} văn phòng"] = KyHieu(2 + t);
+                else lq["MB kiến trúc"] = KyHieu(2);
+                string kh = toThang[ma]; int so2 = int.Parse(kh.Substring(kh.Length - 2));
+                bo.Add(($"CT-THANG-{ma}", () => new ChiTietCauThang(m, chuan, TuyChon(so2), ma, lq).Tao()));
             }
             bo.Add(("THONG-KE-CUA", () => new BangThongKeCua(m, chuan, TuyChon(tong), tv).Tao()));
 

@@ -29,6 +29,8 @@ namespace NhaXuong.Core.CauHinh
         public QuyTacMatDung MatDung { get; set; } = new();
         public QuyTacCauTao CauTao { get; set; } = new();
         public QuyTacMatCat MatCat { get; set; } = new();
+        // Mốc 4
+        public QuyTacCauThang CauThang { get; set; } = new();
 
         public static QuyTacKienTruc MacDinh()
         {

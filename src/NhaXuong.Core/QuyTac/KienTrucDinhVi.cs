@@ -141,6 +141,8 @@ namespace NhaXuong.Core.QuyTac
         public double Y1 { get; set; }
         public int TangTu { get; set; } = 1;
         public int TangDen { get; set; } = 1;
+        /// <summary>Hướng từ ô thang ra hành lang (phía lối vào thang), véc tơ đơn vị.</summary>
+        public Diem2 HuongHanhLang { get; set; } = new(1, 0);
     }
 
     public sealed class RamDinhVi
@@ -207,6 +209,8 @@ namespace NhaXuong.Core.QuyTac
         public List<CuaDinhVi> Cua { get; set; } = new();
         public List<PhongDinhVi> Phong { get; set; } = new();
         public ThangDinhVi? Thang { get; set; }
+        /// <summary>Cầu thang đã chia bậc và kiểm tra (mốc 4); thang văn phòng nhiều tầng có một mục cho mỗi đợt tầng, cùng mã.</summary>
+        public List<CauThangDinhVi> CauThang { get; set; } = new();
         public NenDinhVi Nen { get; set; } = new();
         public List<MatCatKyHieu> MatCat { get; set; } = new();
         public List<MatDungKyHieu> MatDung { get; set; } = new();
