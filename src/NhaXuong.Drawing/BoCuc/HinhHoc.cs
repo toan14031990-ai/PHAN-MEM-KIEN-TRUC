@@ -38,6 +38,116 @@ namespace NhaXuong.Drawing.BoCuc
         }
     }
 
+    /// <summary>Phép hình học trên đa giác lồi: trừ lỗ chữ nhật (để hatch không phủ lên cửa) và kiểm tra hai đa giác chồng nhau.</summary>
+    public static class DaGiac
+    {
+        private const double Eps = 0.01;
+
+        private static (double Lo, double Hi) CatDung(IReadOnlyList<Diem> p, double x)
+        {
+            double lo = double.MaxValue, hi = double.MinValue;
+            for (int i = 0; i < p.Count; i++)
+            {
+                var a = p[i]; var b = p[(i + 1) % p.Count];
+                double x0 = Math.Min(a.X, b.X), x1 = Math.Max(a.X, b.X);
+                if (x < x0 - 1e-9 || x > x1 + 1e-9) continue;
+                if (Math.Abs(b.X - a.X) < 1e-9) { lo = Math.Min(lo, Math.Min(a.Y, b.Y)); hi = Math.Max(hi, Math.Max(a.Y, b.Y)); continue; }
+                double y = a.Y + (b.Y - a.Y) * (x - a.X) / (b.X - a.X);
+                lo = Math.Min(lo, y); hi = Math.Max(hi, y);
+            }
+            return (lo, hi);
+        }
+
+        /// <summary>Chia (đa giác lồi − các lỗ chữ nhật) thành các đa giác lồi (dải đứng, gộp dải liền kề cùng biên).</summary>
+        public static List<List<Diem>> TruLo(IReadOnlyList<Diem> p, IEnumerable<Hop> lo)
+        {
+            var kq = new List<List<Diem>>();
+            if (p.Count < 3) return kq;
+            double xMin = p.Min(d => d.X), xMax = p.Max(d => d.X);
+            var lo2 = lo.Where(h => h.XMax > xMin + Eps && h.XMin < xMax - Eps).ToList();
+            var xs = new List<double> { xMin, xMax };
+            xs.AddRange(p.Select(d => d.X));
+            foreach (var h in lo2)
+            {
+                xs.Add(h.XMin); xs.Add(h.XMax);
+                foreach (var y in new[] { h.YMin, h.YMax })
+                    for (int i = 0; i < p.Count; i++)
+                    {
+                        var a = p[i]; var b = p[(i + 1) % p.Count];
+                        if ((a.Y - y) * (b.Y - y) < 0 && Math.Abs(b.Y - a.Y) > 1e-9) xs.Add(a.X + (b.X - a.X) * (y - a.Y) / (b.Y - a.Y));
+                    }
+            }
+            xs = xs.Where(x => x >= xMin - 1e-9 && x <= xMax + 1e-9).Select(x => Math.Max(xMin, Math.Min(xMax, x))).OrderBy(x => x).ToList();
+            var moc = new List<double>();
+            foreach (var x in xs) if (moc.Count == 0 || x - moc[moc.Count - 1] > Eps) moc.Add(x);
+
+            // Mảnh đang mở: (xa, ybA, ytA, xb, ybB, ytB)
+            var mo = new List<double[]>();
+            for (int k = 0; k + 1 < moc.Count; k++)
+            {
+                double a = moc[k], b = moc[k + 1], m = (a + b) / 2;
+                var loM = lo2.Where(h => h.XMin < m && h.XMax > m).Select(h => (h.YMin, h.YMax)).OrderBy(h => h.YMin).ToList();
+                var (la, ha) = CatDung(p, a); var (lb, hb) = CatDung(p, b);
+                var (lm, hm) = CatDung(p, m);
+                // Các khoảng trống tại x = m: [đáy, đỉnh] với đáy/đỉnh là biên đa giác hoặc mép lỗ.
+                var trong = new List<(double? D, double? T)>();
+                double? day = null; double muc = lm; bool het = false;
+                foreach (var (y0, y1) in loM)
+                {
+                    if (y1 <= muc + Eps) continue;
+                    if (y0 >= hm - Eps) break;
+                    if (y0 > muc + Eps) trong.Add((day, y0));
+                    if (y1 >= hm - Eps) { het = true; break; }
+                    muc = y1; day = y1;
+                }
+                if (!het && hm > muc + Eps) trong.Add((day, null));
+                var moi = new List<double[]>();
+                foreach (var (d, t) in trong)
+                {
+                    double ybA = d ?? la, ybB = d ?? lb, ytA = t ?? ha, ytB = t ?? hb;
+                    if (d != null) { ybA = Math.Max(ybA, la); ybB = Math.Max(ybB, lb); }
+                    if (t != null) { ytA = Math.Min(ytA, ha); ytB = Math.Min(ytB, hb); }
+                    if (ytA - ybA < Eps && ytB - ybB < Eps) continue;
+                    var cu = mo.FirstOrDefault(q => Math.Abs(q[3] - a) < Eps && Math.Abs(q[4] - ybA) < Eps && Math.Abs(q[5] - ytA) < Eps
+                        && Math.Abs((q[4] - q[1]) / (q[3] - q[0]) - (ybB - ybA) / (b - a)) < 1e-6
+                        && Math.Abs((q[5] - q[2]) / (q[3] - q[0]) - (ytB - ytA) / (b - a)) < 1e-6);
+                    if (cu != null) { mo.Remove(cu); moi.Add(new[] { cu[0], cu[1], cu[2], b, ybB, ytB }); }
+                    else moi.Add(new[] { a, ybA, ytA, b, ybB, ytB });
+                }
+                foreach (var q in mo) kq.Add(TaoManh(q));
+                mo = moi;
+            }
+            foreach (var q in mo) kq.Add(TaoManh(q));
+            return kq.Where(q => q.Count >= 3).ToList();
+        }
+
+        private static List<Diem> TaoManh(double[] q)
+        {
+            var d = new List<Diem> { new(q[0], q[1]), new(q[3], q[4]) };
+            if (q[5] - q[4] > Eps) d.Add(new(q[3], q[5]));
+            if (q[2] - q[1] > Eps) d.Add(new(q[0], q[2]));
+            return d;
+        }
+
+        public static List<Diem> TuHop(Hop h) => new() { new(h.XMin, h.YMin), new(h.XMax, h.YMin), new(h.XMax, h.YMax), new(h.XMin, h.YMax) };
+
+        /// <summary>Hai đa giác lồi chồng lên nhau quá dung sai (định lý trục phân tách).</summary>
+        public static bool Chong(IReadOnlyList<Diem> a, IReadOnlyList<Diem> b, double dungSai)
+        {
+            foreach (var p in new[] { a, b })
+                for (int i = 0; i < p.Count; i++)
+                {
+                    var e = p[(i + 1) % p.Count] - p[i];
+                    double l = e.DoDai; if (l < 1e-9) continue;
+                    var n = new Diem(-e.Y / l, e.X / l);
+                    double aMin = a.Min(d => d.X * n.X + d.Y * n.Y), aMax = a.Max(d => d.X * n.X + d.Y * n.Y);
+                    double bMin = b.Min(d => d.X * n.X + d.Y * n.Y), bMax = b.Max(d => d.X * n.X + d.Y * n.Y);
+                    if (aMax <= bMin + dungSai || bMax <= aMin + dungSai) return false;
+                }
+            return true;
+        }
+    }
+
     /// <summary>Đo bề rộng chữ theo bảng độ rộng ký tự của font Arial (đơn vị 1/1000 em).
     /// Chiều cao chữ trong DXF là chiều cao chữ hoa (≈ 0,716 em), nên bề rộng = Σ(độ rộng em) × h / 0,716 × hệ số rộng.</summary>
     public static class DoDacChu

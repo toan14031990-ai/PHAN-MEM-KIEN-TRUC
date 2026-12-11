@@ -19,6 +19,10 @@ namespace NhaXuong.Core.MoHinh
         public double TimRayDenTruc { get; set; } = 750;
         public VaiCot VaiCot { get; set; } = new();
         public DamCauTruc DamCauTruc { get; set; } = new();
+        /// <summary>Chiều cao cầu trục Hk từ đỉnh ray đến điểm cao nhất, mm. Bỏ trống thì tra bảng cấu hình theo sức nâng.</summary>
+        public double? ChieuCaoGabarit { get; set; }
+        /// <summary>Phần cầu trục vượt ra ngoài tim ray về phía cột (B1), mm. Bỏ trống thì tra bảng cấu hình.</summary>
+        public double? B1 { get; set; }
     }
 
     public sealed class VaiCot

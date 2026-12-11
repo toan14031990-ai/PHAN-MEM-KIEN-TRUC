@@ -197,8 +197,14 @@ namespace NhaXuong.Drawing.BoGhi
                 case ToMau h:
                 {
                     var bien = new Polyline2D(h.Bien.Select(V), true);
-                    var mau = h.Mau == MauToMau.Dac ? HatchPattern.Solid : MauNet(h.Mau == MauToMau.LuoiCheo);
-                    if (h.Mau != MauToMau.Dac) { mau.Angle = 45; mau.Scale = h.TyLeMau; }
+                    var mau = h.Mau switch
+                    {
+                        MauToMau.Dac => HatchPattern.Solid,
+                        MauToMau.GachCheo or MauToMau.LuoiCheo => MauNet(h.Mau == MauToMau.LuoiCheo),
+                        _ => MauMatDung(h.Mau),
+                    };
+                    if (h.Mau is MauToMau.GachCheo or MauToMau.LuoiCheo) mau.Angle = 45;
+                    if (h.Mau != MauToMau.Dac) mau.Scale = h.TyLeMau;
                     var hatch = new Hatch(mau, new[] { new HatchBoundaryPath(new EntityObject[] { bien }) }, false) { Layer = layer };
                     yield return hatch;
                     break;
@@ -218,6 +224,25 @@ namespace NhaXuong.Drawing.BoGhi
             var ds = new List<HatchPatternLineDefinition> { new() { Angle = 0, Origin = Vector2.Zero, Delta = new Vector2(0, 1) } };
             if (luoi) ds.Add(new HatchPatternLineDefinition { Angle = 90, Origin = Vector2.Zero, Delta = new Vector2(0, 1) });
             return new HatchPattern(luoi ? "NX_LUOI" : "NX_GACH", ds, luoi ? "Lưới chéo" : "Gạch chéo") { Type = HatchType.Custom };
+        }
+
+        /// <summary>Mẫu mặt đứng: nét đứng / nét ngang cách 1 đơn vị; gạch xây hàng cao 1, viên dài 2, so le nửa viên.</summary>
+        private static HatchPattern MauMatDung(MauToMau m)
+        {
+            var ds = new List<HatchPatternLineDefinition>();
+            string ten;
+            switch (m)
+            {
+                case MauToMau.NetDung: ds.Add(new() { Angle = 90, Origin = Vector2.Zero, Delta = new Vector2(0, 1) }); ten = "NX_TON"; break;
+                case MauToMau.NetNgang: ds.Add(new() { Angle = 0, Origin = Vector2.Zero, Delta = new Vector2(0, 1) }); ten = "NX_PANEL"; break;
+                default:
+                    ds.Add(new() { Angle = 0, Origin = Vector2.Zero, Delta = new Vector2(0, 1) });
+                    var dung = new HatchPatternLineDefinition { Angle = 90, Origin = Vector2.Zero, Delta = new Vector2(1, 1) };
+                    dung.DashPattern.Add(1); dung.DashPattern.Add(-1);
+                    ds.Add(dung);
+                    ten = "NX_GACHXAY"; break;
+            }
+            return new HatchPattern(ten, ds, ten) { Type = HatchType.Custom };
         }
 
         private static TextAlignment DoiCanLe(CanLe c) => c switch

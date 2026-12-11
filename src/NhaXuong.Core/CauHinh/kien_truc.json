@@ -66,5 +66,170 @@
     "cotNgoaiNha": -150,
     "kheCoGianX": 6000,
     "kheCoGianY": 6000
+  },
+  "mai": {
+    "ghiChu": "Mốc 3. Dạng mái mặc định, vươn mái, sênô, tôn, cách nhiệt, cửa trời, tấm lấy sáng. Kích thước mm, độ dốc %.",
+    "dangMotNhip": "HaiMaiDoc",
+    "dangNhieuNhip": "NhieuNhipMangXoiGiua",
+    "diemMai": "VuonMai",
+    "vuonMai": 300,
+    "vuonMaiHoi": 200,
+    "caoSeno": 900,
+    "ton": {
+      "loai": "SongVuong",
+      "day": 0.47,
+      "mauSac": "trắng sữa",
+      "maMau": ""
+    },
+    "cachNhiet": {
+      "loai": "BongThuyTinh",
+      "day": 50
+    },
+    "luoi": true,
+    "doDocToiThieu": {
+      "SongVuong": 5,
+      "SongTron": 8.7,
+      "KlipLok": 1.7,
+      "SeamLock": 1.7
+    },
+    "nguonDoDocToiThieu": "Độ dốc nhỏ nhất theo khuyến nghị nhà sản xuất tôn (tôn sóng vuông 5 sóng ≥ 3°, sóng tròn ≥ 5°, tôn kẹp/khoá ≥ 1°). Kiến trúc sư đối chiếu catalogue loại tôn thực dùng.",
+    "cuaTroi": {
+      "rong": 3000,
+      "cao": 1000
+    },
+    "thongGioNoc": {
+      "rong": 800,
+      "cao": 300
+    },
+    "tamLaySang": {
+      "tyLe": 0,
+      "rong": 1000,
+      "luiNoc": 1500,
+      "luiDiem": 1500,
+      "vatLieu": "Tấm lấy sáng polycarbonate sóng cùng biên dạng tôn, dày 1,2 mm"
+    },
+    "xaGoCao": 200,
+    "xaGoMoTa": "Xà gồ C200x50x20x2,0 mạ kẽm, a = 1200"
+  },
+  "mangXoi": {
+    "bien": {
+      "rong": 300,
+      "sau": 200,
+      "doDoc": 0.5,
+      "vatLieu": "Máng xối tôn mạ kẽm dày 0,8 mm"
+    },
+    "giua": {
+      "rong": 500,
+      "sau": 300,
+      "doDoc": 0.5,
+      "vatLieu": "Máng xối inox 304 dày 1,2 mm"
+    },
+    "ong": {
+      "duongKinh": 114,
+      "vatLieu": "uPVC",
+      "dienTichToiDa": 200,
+      "khoangCachToiDa": 24000
+    },
+    "nguon": "Một ống D114 phục vụ ≤ 200 m² mái: lấy cường độ mưa tính toán q5 ≈ 450 l/(s·ha) và khả năng thoát của ống đứng D114 ≈ 9 l/s (tham khảo TCVN 4474:1987 Thoát nước bên trong); khoảng cách hai ống trên một máng ≤ 24 m để chiều dài dòng chảy trong máng ≤ 12 m. Kỹ sư cấp thoát nước kiểm tra lại theo số liệu mưa địa phương."
+  },
+  "cauTruc": {
+    "bang": [
+      {
+        "sucNangToiDa": 3,
+        "hk": 1000,
+        "b1": 180
+      },
+      {
+        "sucNangToiDa": 5,
+        "hk": 1200,
+        "b1": 200
+      },
+      {
+        "sucNangToiDa": 10,
+        "hk": 1900,
+        "b1": 230
+      },
+      {
+        "sucNangToiDa": 20,
+        "hk": 2400,
+        "b1": 260
+      },
+      {
+        "sucNangToiDa": 30,
+        "hk": 2750,
+        "b1": 300
+      },
+      {
+        "sucNangToiDa": 50,
+        "hk": 3150,
+        "b1": 300
+      }
+    ],
+    "kheHoDinhToiThieu": 100,
+    "kheHoNgangToiThieu": 60,
+    "chieuCaoRay": 150,
+    "nguon": "Hk, B1: bảng tham khảo cầu trục chế độ trung bình (≤ 5 T dầm đơn, > 5 T dầm đôi), thay bằng catalogue nhà cung cấp. Khe hở ≥ 100 mm từ đỉnh cầu trục đến mặt dưới kết cấu mái và ≥ 60 mm từ mút cầu trục đến mặt cột theo giáo trình thiết kế nhà công nghiệp (chưa kể độ võng kèo); kỹ sư kết cấu xác nhận."
+  },
+  "tietDienSoBo": {
+    "keoThepTyLe": 40,
+    "keoThepMin": 400,
+    "keoThepB": 200,
+    "nachTyLe": 1.5,
+    "nachDaiTyLeNhip": 0.1,
+    "keoBtctTyLe": 20,
+    "keoBtctMin": 500,
+    "keoBtctB": 300,
+    "nguon": "Sơ bộ theo kinh nghiệm: kèo thép h ≈ L/40, nách khung cao 1,5h dài 0,1L; dầm mái BTCT h ≈ L/20. Chỉ dùng để vẽ mặt cắt kiến trúc, tiết diện thật do mốc tính toán chọn."
+  },
+  "matDung": {
+    "hoanThien": {
+      "GachDac": "Tường gạch đặc trát vữa M75, sơn nước ngoài nhà",
+      "GachRong": "Tường gạch rỗng trát vữa M75, sơn nước ngoài nhà",
+      "Block": "Tường block bê tông trát vữa M75, sơn nước ngoài nhà",
+      "Ton1Lop": "Tôn sóng vuông mạ màu dày {day} mm",
+      "PanelEps": "Panel EPS dày {day} mm hai mặt tôn mạ màu",
+      "PanelPu": "Panel PU dày {day} mm hai mặt tôn mạ màu",
+      "PanelBongKhoang": "Panel bông khoáng dày {day} mm hai mặt tôn mạ màu",
+      "Seno": "Tường chắn mái (sênô) xây gạch trát vữa M75, sơn nước ngoài nhà"
+    },
+    "mauMacDinh": {
+      "GachDac": "ghi sáng",
+      "GachRong": "ghi sáng",
+      "Block": "ghi sáng",
+      "Ton1Lop": "trắng sữa",
+      "PanelEps": "trắng sữa",
+      "PanelPu": "trắng sữa",
+      "PanelBongKhoang": "trắng sữa",
+      "Seno": "ghi sáng"
+    },
+    "buocSongTon": 250,
+    "buocPanel": 1000,
+    "caoGachHatch": 400,
+    "ghiChuChung": [
+      "Cao độ ghi bằng m, lấy cốt ±0.000 là mặt nền hoàn thiện trong xưởng; kích thước ghi bằng mm.",
+      "Màu sắc ghi theo mã màu nhà sản xuất; thi công làm mẫu để chủ đầu tư và kiến trúc sư duyệt.",
+      "Ký hiệu cửa xem bảng thống kê cửa; kích thước lỗ cửa xem mặt bằng kiến trúc."
+    ]
+  },
+  "cauTao": {
+    "nen": [
+      "Bê tông nền B20 dày 200, thép D10a200 một lớp, xoa phẳng, rắc phụ gia tăng cứng mặt",
+      "Lớp nilon chống mất nước",
+      "Cấp phối đá dăm lu lèn chặt K98 dày 150",
+      "Cát đắp đầm chặt K95 từng lớp 200",
+      "Đất tự nhiên dọn sạch, đầm chặt"
+    ],
+    "tuongXay": [
+      "Trát vữa xi măng M75 dày 15 hai mặt",
+      "Giằng tường BTCT 200x(dày tường) tại cao độ ghi trên mặt đứng"
+    ],
+    "maiTon": "Tôn {loai} mạ màu dày {day} mm, màu {mau}",
+    "cachNhiet": {
+      "BongThuyTinh": "Bông thuỷ tinh tỷ trọng 12 kg/m³ dày {day} mm, một mặt bạc",
+      "PU": "Lớp PU cách nhiệt dày {day} mm (tôn PU ba lớp)",
+      "Eps": "Lớp EPS cách nhiệt dày {day} mm"
+    },
+    "luoi": "Lưới thép mạ kẽm ô 50x50 đỡ lớp cách nhiệt",
+    "dayNen": 350
   }
 }

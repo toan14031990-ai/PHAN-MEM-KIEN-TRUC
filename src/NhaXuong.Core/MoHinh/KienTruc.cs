@@ -14,6 +14,17 @@ namespace NhaXuong.Core.MoHinh
         public NenNgoaiNhaKhaiBao Nen { get; set; } = new();
         /// <summary>Góc hướng Bắc so với chiều đứng của bản vẽ (trục Y), độ, ngược chiều kim đồng hồ.</summary>
         public double HuongBac { get; set; }
+
+        // ── schema 1.2 (mốc 3): mái, máng xối, ống thoát nước, mặt đứng, cấu tạo ──
+        public MaiKhaiBaoKt? Mai { get; set; }
+        /// <summary>Máng xối biên (mép mái dọc nhà).</summary>
+        public MangXoiKhaiBao? MangXoi { get; set; }
+        /// <summary>Máng xối giữa (giữa các nhịp, mái nhiều nhịp / răng cưa).</summary>
+        public MangXoiKhaiBao? MangXoiGiua { get; set; }
+        public OngThoatNuocKhaiBao? OngThoatNuoc { get; set; }
+        public List<OpTrangTriKhaiBao> OpTrangTri { get; set; } = new();
+        /// <summary>Cấu tạo nền từ trên xuống, mỗi dòng một lớp. Bỏ trống thì lấy cấu hình.</summary>
+        public List<string>? CauTaoNen { get; set; }
     }
 
     public enum VatLieuXay { GachDac, GachRong, Block }
@@ -27,6 +38,8 @@ namespace NhaXuong.Core.MoHinh
         public double Cao { get; set; } = 1500;
         public double Day { get; set; } = 200;
         public VatLieuXay VatLieu { get; set; } = VatLieuXay.GachRong;
+        /// <summary>Hoàn thiện/màu mặt ngoài, ghi chú trên mặt đứng (vd "Sơn nước màu ghi sáng, mã ...").</summary>
+        public string? MaMau { get; set; }
     }
 
     public sealed class TamBaoCheKhaiBao
@@ -34,6 +47,8 @@ namespace NhaXuong.Core.MoHinh
         public LoaiTamBaoChe Loai { get; set; } = LoaiTamBaoChe.Ton1Lop;
         /// <summary>Chiều dày tấm, mm (tôn 0,45; panel 50/75/100…).</summary>
         public double Day { get; set; } = 0.45;
+        /// <summary>Màu tấm, ghi chú trên mặt đứng.</summary>
+        public string? MaMau { get; set; }
     }
 
     /// <summary>Tường bao một mặt nhà: phần xây phía dưới + tấm bao che phía trên, có giằng tường.</summary>

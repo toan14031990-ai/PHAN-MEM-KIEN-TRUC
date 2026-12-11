@@ -1,5 +1,5 @@
 {
-  "schemaVersion": "1.1",
+  "schemaVersion": "1.2",
   "thongTin": {
     "ten": "Xưởng chế biến gỗ",
     "hangMuc": "Nhà xưởng và khối văn phòng",
@@ -182,6 +182,21 @@
     "nen": {
       "kheCoGianX": 6000,
       "kheCoGianY": 6000
+    },
+    "mai": {
+      "diemMai": "Seno",
+      "caoSeno": 900,
+      "ton": {
+        "loai": "SongVuong",
+        "day": 0.45,
+        "mauSac": "đỏ đậm",
+        "maMau": "RD-02"
+      },
+      "cachNhiet": {
+        "loai": "BongThuyTinh",
+        "day": 50
+      },
+      "luoi": true
     }
   }
 }

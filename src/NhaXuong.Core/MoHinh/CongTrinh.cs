@@ -19,8 +19,8 @@ namespace NhaXuong.Core.MoHinh
 
     public static class PhienBanSchema
     {
-        public const string HienTai = "1.1";
-        public static readonly string[] HoTro = { "1.0", "1.1" };
+        public const string HienTai = "1.2";
+        public static readonly string[] HoTro = { "1.0", "1.1", "1.2" };
     }
 
     public sealed class ThongTinCongTrinh

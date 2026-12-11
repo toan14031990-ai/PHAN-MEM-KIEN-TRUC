@@ -1,0 +1,120 @@
+using System.Collections.Generic;
+using System.Linq;
+using NhaXuong.Core.MoHinh;
+
+namespace NhaXuong.Core.CauHinh
+{
+    // Quy tắc mái, máng xối, cao độ, mặt đứng, mặt cắt (mốc 3). Nằm trong kien_truc.json, mục "mai", "mangXoi", "cauTruc", "tietDienSoBo", "matDung", "cauTao".
+
+    public sealed class QuyTacMai
+    {
+        public DangMai DangMotNhip { get; set; } = DangMai.HaiMaiDoc;
+        public DangMai DangNhieuNhip { get; set; } = DangMai.NhieuNhipMangXoiGiua;
+        public KieuDiemMai DiemMai { get; set; } = KieuDiemMai.VuonMai;
+        public double VuonMai { get; set; } = 300;
+        public double VuonMaiHoi { get; set; } = 200;
+        public double CaoSeno { get; set; } = 900;
+        public TonMaiMacDinh Ton { get; set; } = new();
+        public CachNhietKhaiBao CachNhiet { get; set; } = new();
+        public bool Luoi { get; set; } = true;
+        /// <summary>Độ dốc tối thiểu theo loại tôn, %.</summary>
+        public Dictionary<string, double> DoDocToiThieu { get; set; } = new() { ["SongVuong"] = 5, ["SongTron"] = 8.7, ["KlipLok"] = 1.7, ["SeamLock"] = 1.7 };
+        public string NguonDoDocToiThieu { get; set; } = "";
+        public KichThuocCua CuaTroi { get; set; } = new() { Rong = 3000, Cao = 1000 };
+        public KichThuocCua ThongGioNoc { get; set; } = new() { Rong = 800, Cao = 300 };
+        public QuyTacTamLaySang TamLaySang { get; set; } = new();
+        /// <summary>Chiều cao xà gồ mái, mm (cộng vào chiều dày kết cấu mái để tính mặt mái).</summary>
+        public double XaGoCao { get; set; } = 200;
+        public string XaGoMoTa { get; set; } = "Xà gồ C200x50x20x2,0 mạ kẽm, a = 1200";
+
+        public double DoDocMin(LoaiTonMai l) => DoDocToiThieu.TryGetValue(l.ToString(), out var v) ? v : 0;
+    }
+
+    public sealed class TonMaiMacDinh
+    {
+        public LoaiTonMai Loai { get; set; } = LoaiTonMai.SongVuong;
+        public double Day { get; set; } = 0.47;
+        public string MauSac { get; set; } = "trắng sữa";
+        public string MaMau { get; set; } = "";
+    }
+
+    public sealed class QuyTacTamLaySang
+    {
+        public double TyLe { get; set; }
+        public double Rong { get; set; } = 1000;
+        /// <summary>Khoảng lùi đầu tấm so với nóc và mép mái, mm.</summary>
+        public double LuiNoc { get; set; } = 1500;
+        public double LuiDiem { get; set; } = 1500;
+        public string VatLieu { get; set; } = "Tấm lấy sáng polycarbonate sóng cùng biên dạng tôn, dày 1,2 mm";
+    }
+
+    public sealed class QuyTacMangXoi
+    {
+        public MangXoiKhaiBao Bien { get; set; } = new() { Rong = 300, Sau = 200, DoDoc = 0.5, VatLieu = "Máng xối tôn mạ kẽm dày 0,8 mm" };
+        public MangXoiKhaiBao Giua { get; set; } = new() { Rong = 500, Sau = 300, DoDoc = 0.5, VatLieu = "Máng xối inox 304 dày 1,2 mm" };
+        public OngThoatNuocKhaiBao Ong { get; set; } = new() { DuongKinh = 114, VatLieu = "uPVC", DienTichToiDa = 200, KhoangCachToiDa = 24000 };
+        /// <summary>Căn cứ của diện tích phục vụ và khoảng cách ống (ghi vào thuyết minh).</summary>
+        public string Nguon { get; set; } = "";
+    }
+
+    public sealed class GabaritCauTruc
+    {
+        public double SucNangToiDa { get; set; }
+        public double Hk { get; set; }
+        public double B1 { get; set; }
+    }
+
+    public sealed class QuyTacCauTruc
+    {
+        public List<GabaritCauTruc> Bang { get; set; } = new();
+        /// <summary>Khe hở nhỏ nhất từ điểm cao nhất cầu trục đến mặt dưới kết cấu mái, mm.</summary>
+        public double KheHoDinhToiThieu { get; set; } = 100;
+        /// <summary>Khe hở nhỏ nhất từ mút cầu trục đến mặt trong cột, mm.</summary>
+        public double KheHoNgangToiThieu { get; set; } = 60;
+        public double ChieuCaoRay { get; set; } = 150;
+        public string Nguon { get; set; } = "";
+
+        public GabaritCauTruc Tra(double sucNang) =>
+            Bang.OrderBy(b => b.SucNangToiDa).FirstOrDefault(b => sucNang <= b.SucNangToiDa + 1e-9) ?? Bang.OrderBy(b => b.SucNangToiDa).LastOrDefault() ?? new GabaritCauTruc { Hk = 2000, B1 = 260 };
+    }
+
+    /// <summary>Tiết diện sơ bộ theo quy tắc kinh nghiệm, chỉ để vẽ mặt cắt; mốc tính toán sẽ thay bằng tiết diện chọn.</summary>
+    public sealed class QuyTacTietDienSoBo
+    {
+        /// <summary>Kèo thép: h = nhịp / KeoThepTyLe, không nhỏ hơn KeoThepMin.</summary>
+        public double KeoThepTyLe { get; set; } = 40;
+        public double KeoThepMin { get; set; } = 400;
+        public double KeoThepB { get; set; } = 200;
+        /// <summary>Nách khung: chiều cao = NachTyLe × h kèo; chiều dài = NachDaiTyLeNhip × nhịp.</summary>
+        public double NachTyLe { get; set; } = 1.8;
+        public double NachDaiTyLeNhip { get; set; } = 0.1;
+        /// <summary>Dầm mái BTCT: h = nhịp / KeoBtctTyLe.</summary>
+        public double KeoBtctTyLe { get; set; } = 20;
+        public double KeoBtctMin { get; set; } = 500;
+        public double KeoBtctB { get; set; } = 300;
+        public string Nguon { get; set; } = "";
+    }
+
+    public sealed class QuyTacMatDung
+    {
+        /// <summary>Hoàn thiện mặt ngoài mặc định theo vật liệu (GachDac, GachRong, Block, Ton1Lop, PanelEps, PanelPu, PanelBongKhoang).</summary>
+        public Dictionary<string, string> HoanThien { get; set; } = new();
+        public Dictionary<string, string> MauMacDinh { get; set; } = new();
+        public List<string> GhiChuChung { get; set; } = new();
+        /// <summary>Khoảng cách nét hatch tôn sóng / mối nối panel trên mặt đứng, mm thật.</summary>
+        public double BuocSongTon { get; set; } = 250;
+        public double BuocPanel { get; set; } = 1000;
+        public double CaoGachHatch { get; set; } = 400;
+    }
+
+    public sealed class QuyTacCauTao
+    {
+        public List<string> Nen { get; set; } = new();
+        public List<string> TuongXay { get; set; } = new();
+        public string MaiTon { get; set; } = "Tôn {loai} mạ màu dày {day} mm, màu {mau}";
+        public Dictionary<string, string> CachNhiet { get; set; } = new();
+        public string Luoi { get; set; } = "Lưới thép mạ kẽm ô 50x50 đỡ lớp cách nhiệt";
+        /// <summary>Chiều dày tổng các lớp nền, mm (vẽ trên mặt cắt).</summary>
+        public double DayNen { get; set; } = 350;
+    }
+}
