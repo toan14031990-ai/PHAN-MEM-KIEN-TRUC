@@ -119,6 +119,50 @@ schtasks /Run /TN "NhaXuong - Cap nhat cong bo gia"        # chạy thử ngay
 Kho giá: `bang_gia_chung.csv` (mọi tỉnh, mọi kỳ), `<tinh>/<ky>.csv|.json`, `<tinh>/<ky>_can_chon.csv`, `<tinh>/<ky>_bao_cao.txt`, `tu_dien_khop.csv`.
 Cột bảng giá: tỉnh, kỳ, mã nội bộ, tên chuẩn, tên gốc, quy cách, đơn vị, giá trước thuế, giá sau thuế, khu vực, nhóm, ghi chú, trạng thái khớp, điểm, đơn vị định mức, giá quy đổi, nguồn.
 
+## Mã hiệu định mức (`nhaxuong dinhmuc`)
+
+Bảng tra **loại công việc → mã hiệu định mức** cho nhà xưởng (đào đắp, bê tông, cốt thép, ván khuôn, kết cấu thép, mái/vách tôn,
+xây, trát, sơn, nền, cửa, máng xối, ống thoát nước), kèm hao phí vật liệu/nhân công/máy và liên kết vật liệu sang bảng giá đã nhập bằng `nhaxuong gia`.
+Bộ định mức hiện hành là **TT 38/2026/TT-BXD** (hiệu lực 01/7/2026, thay TT 12/2021, 09/2024, 08/2025); hệ mã AB/AE/AF/AI/AK giữ như trước.
+
+> Mỗi mã ghi rõ mức đối chiếu: *đã trích văn bản* (cần soát toàn văn), *CHƯA đối chiếu* (theo hiểu biết chung về hệ mã), *tạm tính* (định mức không có mã riêng).
+> Phần lớn hao phí hiện là **số ước tính**: thay bằng số liệu văn bản bằng `dinhmuc nhap` trước khi dùng cho hồ sơ.
+
+```bash
+# Tra một mã / gán theo mô tả (in hao phí và đơn giá vật liệu nếu đủ thông tin)
+dotnet run --project src/NhaXuong.Cli -- dinhmuc tim "Bê tông móng thương phẩm đổ bằng bơm, rộng ≤250cm, mác 300"
+
+# Gán mã cho cả bảng khối lượng (.csv/.xlsx): ghi _dinh_muc.csv, _can_chon.csv, _bao_cao.txt
+dotnet run --project src/NhaXuong.Cli -- dinhmuc gan mau/dinh_muc/cong_viec_mau1_thep_24x72.csv -o ket_qua
+
+# Điền cột chon_ma cho dòng CẦN CHỌN rồi lưu vào từ điển (lần sau cùng mô tả tự nhận mã)
+dotnet run --project src/NhaXuong.Cli -- dinhmuc chon ket_qua/cong_viec_mau1_thep_24x72_can_chon.csv
+
+# Vật tư trong định mức chưa có giá trong bảng giá
+dotnet run --project src/NhaXuong.Cli -- dinhmuc kiemtra --ra vat_tu_chua_co_gia.csv
+
+# Đối chiếu với một dự toán G8 mẫu; --hoc ghi mã G8 vào từ điển
+dotnet run --project src/NhaXuong.Cli -- dinhmuc doichieu du_toan_mau.xlsx --hoc
+
+# Thay hao phí bằng số liệu từ tệp định mức thật (cột Mã hiệu | Thành phần hao phí | Đơn vị | Định mức)
+dotnet run --project src/NhaXuong.Cli -- dinhmuc nhap trich_dinh_muc_TT38.xlsx
+
+# Xuất 3 tệp bảng tra để sửa, rồi dùng bằng --bang-tra <thư mục>
+dotnet run --project src/NhaXuong.Cli -- dinhmuc xuat du_lieu/dinh_muc/bang_tra
+```
+
+| Tệp (trong `src/NhaXuong.DuToan/CauHinh/`, nhúng sẵn) | Nội dung |
+|---|---|
+| `ma_dinh_muc.csv` | Mã hiệu, tên, đơn vị, nhóm, **từ khoá** nhận diện (cú pháp như danh mục vật tư), **điều kiện** thuộc tính (`cap_dat=2; rong<=6; thi_cong=bom`), mã gợi ý, mức đối chiếu, nguồn |
+| `hao_phi_dinh_muc.csv` | Hao phí cho 1 đơn vị định mức: VL (mã vật tư, có mẫu `BT.M{mac:250}`, `TON.{ma_ton:045}`), NC, M; nguồn từng dòng |
+| `cap_phoi_vua.csv` | Vữa xi măng / vữa bê tông theo mác → xi măng, cát, đá, nước (ước tính, cần đối chiếu Phụ lục VII) |
+
+Cách gán: (1) từ điển người dùng; (2) luật từ khoá chọn họ công việc cụ thể nhất; (3) thuộc tính đọc từ mô tả (cấp đất, rộng, sâu, cao,
+tiết diện, đường kính, chiều dày, mác, gầu, tải xe, cự ly, độ chặt, bơm/trộn tại chỗ, loại ván khuôn…) hoặc truyền từ mô hình lọc đúng lớp
+(mô tả "≤6m" là lớp ≤6m). Còn nhiều mã, thiếu thông tin, mã tạm tính, hoặc chỉ khớp gần đúng → **CẦN CHỌN** kèm 2–3 mã gợi ý.
+Mác bê tông/vữa, đường kính thép, độ dày tôn chọn **vật tư** trong hao phí, không đổi mã hiệu.
+Mã thoát `doichieu`: 0 không có dòng khác mã, 3 có dòng KHÁC MÃ cần xem.
+
 ## Cấu trúc solution
 
 ```
@@ -136,11 +180,12 @@ NhaXuong.sln
 │  ├─ BanVe/                ToGiay (khung, khung tên, bảng), MatBangDinhVi (tờ mặt bằng định vị)
 │  └─ CauHinh/              chuan_ban_ve.json (nhúng sẵn): layer, kiểu nét, kiểu chữ, cỡ chữ, kiểu dim, khổ giấy, khung tên
 ├─ src/NhaXuong.DuToan      netstandard2.0 – Gia/: đọc công bố giá (Excel, CSV, PDF), nhận diện bảng, khớp vật tư định mức, kho giá nhiều kỳ
-│  └─ CauHinh/              vat_tu_dinh_muc.csv (nhúng sẵn): danh mục vật tư + luật từ khoá
+│  ├─ DinhMuc/              Bảng tra mã định mức, đọc thuộc tính công việc, gán mã, hao phí + đơn giá vật liệu, đối chiếu G8, nhập định mức
+│  └─ CauHinh/              vat_tu_dinh_muc.csv (danh mục vật tư + luật từ khoá), ma_dinh_muc.csv, hao_phi_dinh_muc.csv, cap_phoi_vua.csv
 ├─ src/NhaXuong.Cli         net8.0 – lệnh `nhaxuong`
 ├─ tests/NhaXuong.Tests     xUnit – chia trục, đặt tên trục, kiểm tra dữ liệu, bố trí cột, khe nhiệt, bản vẽ
-├─ tests/NhaXuong.DuToan.Tests  xUnit – nhập công bố giá; TepMau/ chứa tệp công bố giá giả lập (.xlsx, .xls, .pdf)
-├─ mau/                     3 mô hình mẫu + ket_qua/ (DXF, PNG)
+├─ tests/NhaXuong.DuToan.Tests  xUnit – nhập công bố giá, gán mã định mức; TepMau/ chứa tệp giả lập (công bố giá, dự toán G8, định mức)
+├─ mau/                     3 mô hình mẫu + ket_qua/ (DXF, PNG); dinh_muc/: bảng công việc mẫu, dự toán G8 giả lập, ket_qua/ gán mã
 └─ tools/ve_png.py          Render DXF → PNG để soát bản vẽ
 ```
 

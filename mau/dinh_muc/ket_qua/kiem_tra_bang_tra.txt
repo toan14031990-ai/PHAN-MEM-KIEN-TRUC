@@ -1,0 +1,47 @@
+KIỂM TRA BẢNG TRA ĐỊNH MỨC (mặc định nhúng sẵn) · bảng giá: bang_gia_chung_gia_lap.csv
+Mã định mức                      : 183 (đã trích văn bản 81, CHƯA đối chiếu 90, tạm tính 12)
+Dòng hao phí                     : 624 (số ước tính cần đối chiếu: 484)
+Mã chưa có hao phí               : 0
+Vật tư dùng trong định mức       : 62 (có giá 23, CHƯA CÓ GIÁ 39)
+Vật tư chưa có giá:
+  - BONG.TT          Bông thuỷ tinh / bông khoáng cách nhiệt (m2) – dùng bởi TT.CACHNHIET
+  - BOTBA            Bột bả tường (kg) – dùng bởi AK.82110
+  - BT.M150          Bê tông thương phẩm B12.5 (M150) (m3) – dùng bởi AF.31110, AF.31120, AF.31310, AF.32211, AF.32212, AF.32221 … (+5)
+  - BT.M200          Bê tông thương phẩm B15 (M200) (m3) – dùng bởi AF.31110, AF.31120, AF.31310, AF.32211, AF.32212, AF.32221 … (+5)
+  - BT.M300          Bê tông thương phẩm B22.5 (M300) (m3) – dùng bởi AF.31110, AF.31120, AF.31310, AF.32211, AF.32212, AF.32221 … (+5)
+  - BT.M350          Bê tông thương phẩm B25 (M350) (m3) – dùng bởi AF.31110, AF.31120, AF.31310, AF.32211, AF.32212, AF.32221 … (+5)
+  - BT.M400          Bê tông thương phẩm B30 (M400) (m3) – dùng bởi AF.31110, AF.31120, AF.31310, AF.32211, AF.32212, AF.32221 … (+5)
+  - BULONG           Bu lông các loại (cái) – dùng bởi AI.61111, AI.62111, AI.63111, AI.63121, AI.63131, AI.64111 … (+2)
+  - CUA.NHOMKINH     Cửa nhôm kính (m2) – dùng bởi TT.CUA.NHOMKINH
+  - CUA.THEP         Cửa thép / cửa chống cháy (m2) – dùng bởi TT.CUA.THEP
+  - DAYTHEP          Dây thép buộc (kg) – dùng bởi AF.61110, AF.61120, AF.61130, AF.61411, AF.61412, AF.61421 … (+13)
+  - DINH             Đinh các loại (kg) – dùng bởi AF.81111, AF.81122, AF.81132, AF.81141, AF.81151
+  - GACH.LAT         Gạch lát nền ceramic/granite (m2) – dùng bởi AK.51250
+  - GAS              Khí gas hàn cắt / đất đèn (kg) – dùng bởi AI.11111, AI.11211, AI.12111, AI.12121, AI.12131, AI.13111 … (+1)
+  - GO.DANEP         Gỗ đà nẹp / gỗ chống (m3) – dùng bởi AF.81111, AF.81122, AF.81132, AF.81141, AF.81151
+  - GO.VANKHUON      Gỗ ván khuôn / ván ép cốp pha (m3) – dùng bởi AF.81111, AF.81122, AF.81132, AF.81141, AF.81151
+  - KEO.DAN          Keo dán ống nhựa (kg) – dùng bởi BB.13107, BB.13108
+  - LOUVER           Cửa chớp / louver (m2) – dùng bởi TT.LOUVER
+  - LUOI.THEP        Lưới thép đỡ bông / lưới mắt cáo (m2) – dùng bởi TT.CACHNHIET
+  - MANG.XOI         Máng xối tôn / inox (m) – dùng bởi TT.MANGXOI
+  - NUOC             Nước thi công (lít) – dùng bởi AE.22113, AE.22114, AE.22115, AE.22213, AE.22214, AE.22215 … (+37)
+  - OXY              Ô xy công nghiệp (chai) – dùng bởi AI.11111, AI.11211, AI.12111, AI.12121, AI.12131, AI.13111 … (+1)
+  - SON.DAU          Sơn dầu/sơn sắt thép (kg) – dùng bởi AK.83411
+  - SON.EPOXY        Sơn epoxy sàn (kg) – dùng bởi TT.SON.EPOXY
+  - TAM.LAYSANG      Tấm lấy sáng polycarbonate/FRP (m2) – dùng bởi AK.12420
+  - THEP.D16         Thép thanh vằn D16 (kg) – dùng bởi AF.61110, AF.61120, AF.61130, AF.61411, AF.61412, AF.61421 … (+13)
+  - THEP.D18         Thép thanh vằn D18 (kg) – dùng bởi AF.61110, AF.61120, AF.61130, AF.61411, AF.61412, AF.61421 … (+13)
+  - THEP.D20         Thép thanh vằn D20 (kg) – dùng bởi AF.61110, AF.61120, AF.61130, AF.61411, AF.61412, AF.61421 … (+13)
+  - THEP.D22         Thép thanh vằn D22 (kg) – dùng bởi AF.61110, AF.61120, AF.61130, AF.61411, AF.61412, AF.61421 … (+13)
+  - THEP.D25         Thép thanh vằn D25 (kg) – dùng bởi AF.61110, AF.61120, AF.61130, AF.61411, AF.61412, AF.61421 … (+13)
+  - THEP.D28         Thép thanh vằn D28 (kg) – dùng bởi AF.61110, AF.61120, AF.61130, AF.61411, AF.61412, AF.61421 … (+13)
+  - THEP.D32         Thép thanh vằn D32 (kg) – dùng bởi AF.61110, AF.61120, AF.61130, AF.61411, AF.61412, AF.61421 … (+13)
+  - TON.035          Tôn mạ màu dày 0.35 mm (m2) – dùng bởi AK.12221, TT.VACHTON
+  - TON.042          Tôn mạ màu dày 0.42 mm (m2) – dùng bởi AK.12221, TT.VACHTON
+  - TON.047          Tôn mạ màu dày 0.47 mm (m2) – dùng bởi AK.12221, TT.VACHTON
+  - TON.050          Tôn mạ màu dày 0.50 mm (m2) – dùng bởi AK.12221, TT.VACHTON
+  - TON.CACHNHIET    Tôn cách nhiệt (tôn + PU/PE/xốp) (m2) – dùng bởi AK.12221, TT.VACHTON
+  - VAN.CONGNGHIEP   Ván ép công nghiệp / ván phủ phim (m2) – dùng bởi AF.83111, AF.83211, AF.83311, AF.83411
+  - VIT.TON          Vít tự khoan bắn tôn (cái) – dùng bởi AK.12221, AK.12420, TT.VACHTON
+
+=> Đã ghi ket_qua/vat_tu_chua_co_gia.csv.

@@ -1,0 +1,27 @@
+GÁN MÃ HIỆU ĐỊNH MỨC: cong_viec_mau1_thep_24x72.csv · bảng tra: mặc định nhúng sẵn · bảng giá: bang_gia_chung_gia_lap.csv
+Công việc                    : 52
+  - đã gán mã (chắc)          : 35 (67.3%)
+  - theo lựa chọn người dùng  : 0 (0%)
+  - CẦN CHỌN (có gợi ý)       : 16 (30.8%)
+  - không có mã               : 1 (1.9%)
+Mã khác nhau đã dùng         : 32 (CHƯA đối chiếu văn bản: 25)
+Dòng đủ giá vật liệu         : 8/35
+Vật tư chưa có giá           : 12 – BOTBA, BULONG, DAYTHEP, GACH.LAT, GAS, KEO.DAN, NUOC, OXY, SON.DAU, TAM.LAYSANG, THEP.D18, VIT.TON
+Dòng cần chọn:
+  - [10] Bê tông cột đá 1x2 M250, tiết diện ≤0,1m2, cao ≤6m – mô tả chưa ghi cách thi công bê tông (bơm/trộn tại chỗ) (2 mã phù hợp) – gợi ý: AF.12211 | AF.32211
+  - [16] Ván khuôn móng cột – mô tả chưa ghi loại ván khuôn (2 mã phù hợp) – gợi ý: AF.81122 | AF.82521
+  - [18] Lắp đặt bu lông neo M24 chân cột – mã tạm tính, định mức không có mã riêng: kỹ sư chọn mã vận dụng hoặc giữ tạm tính – gợi ý: TT.BULONG.NEO | AI.61111 | AF.61120
+  - [28] Bu lông liên kết cường độ cao – mã tạm tính, định mức không có mã riêng: kỹ sư chọn mã vận dụng hoặc giữ tạm tính – gợi ý: TT.BULONG.LK | AI.61111 | AI.63111
+  - [32] Lắp bông thủy tinh cách nhiệt mái kèm lưới – mã tạm tính, định mức không có mã riêng: kỹ sư chọn mã vận dụng hoặc giữ tạm tính – gợi ý: TT.CACHNHIET | AK.12221
+  - [33] Lắp dựng vách tôn dày 0.40mm – mã tạm tính, định mức không có mã riêng: kỹ sư chọn mã vận dụng hoặc giữ tạm tính – gợi ý: TT.VACHTON | AK.12221
+  - [34] Sản xuất lắp dựng máng xối tôn – mã tạm tính, định mức không có mã riêng: kỹ sư chọn mã vận dụng hoặc giữ tạm tính – gợi ý: TT.MANGXOI | AI.13111 | AI.65111
+  - [37] Xây tường gạch block bê tông – mã tạm tính, định mức không có mã riêng: kỹ sư chọn mã vận dụng hoặc giữ tạm tính – gợi ý: TT.XAY.BLOCK | AE.22214 | AE.22114
+  - [43] Xoa nền tăng cứng hardener – mã tạm tính, định mức không có mã riêng: kỹ sư chọn mã vận dụng hoặc giữ tạm tính – gợi ý: TT.NEN.TANGCUNG | AK.41124
+  - [44] Sơn epoxy sàn khu đóng gói – mã tạm tính, định mức không có mã riêng: kỹ sư chọn mã vận dụng hoặc giữ tạm tính – gợi ý: TT.SON.EPOXY | AK.84114
+  - [45] Cung cấp lắp dựng cửa cuốn – mã tạm tính, định mức không có mã riêng: kỹ sư chọn mã vận dụng hoặc giữ tạm tính – gợi ý: TT.CUA.CUON | AH.32111
+  - [46] Cửa nhôm kính – mã tạm tính, định mức không có mã riêng: kỹ sư chọn mã vận dụng hoặc giữ tạm tính – gợi ý: TT.CUA.NHOMKINH | AH.32111
+  - [47] Cửa thép chống cháy – mã tạm tính, định mức không có mã riêng: kỹ sư chọn mã vận dụng hoặc giữ tạm tính – gợi ý: TT.CUA.THEP | AH.32111
+  - [48] Cửa chớp louver thông gió – mã tạm tính, định mức không có mã riêng: kỹ sư chọn mã vận dụng hoặc giữ tạm tính – gợi ý: TT.LOUVER | AH.32111
+  - [49] Bê tông móng đá 1x2 M250 – mô tả chưa ghi cách thi công bê tông (bơm/trộn tại chỗ), chiều rộng (4 mã phù hợp) – gợi ý: AF.11211 | AF.11221 | AF.31110
+  - [50] Ván khuôn cột – mô tả chưa ghi loại ván khuôn, chiều cao (2 mã phù hợp) – gợi ý: AF.81132 | AF.83411
+  - [52] Lắp dựng hệ thống chống sét – không có mã nào trong bảng tra

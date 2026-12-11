@@ -79,3 +79,14 @@ ONG.HDPE,Ống nhựa HDPE,m,Ống nước,ong & hdpe
 ONG.PPR,Ống nhựa PPR,m,Ống nước,ong & ppr
 NHUA.DUONG,Nhựa đường,kg,Nhựa đường,nhua duong|bitum
 DAT.DAP,Đất đắp/đất san lấp,m3,Đất,dat dap|dat san lap|dat cap 3|dat dồi|dat doi
+NUOC,Nước thi công,lít,Khác,nuoc & thi cong|sach|sinh hoat|may & !thai|mua|ong|bon|be
+DINH,Đinh các loại,kg,Khác,dinh & !dinh vit|vit|tan
+OXY,Ô xy công nghiệp,chai,Khí hàn,oxy|o xy|oxi|o xi
+GAS,Khí gas hàn cắt / đất đèn,kg,Khí hàn,gas|dat den|axetylen|acetylen & !bep
+GO.DANEP,Gỗ đà nẹp / gỗ chống,m3,Gỗ,go & da nep|chong|thanh|nhom v
+VAN.CONGNGHIEP,Ván ép công nghiệp / ván phủ phim,m2,Gỗ,van VAN.CONGNGHIEP,Ván ép công nghiệp / ván phủ phim,m2,Gỗ,van & ep|phu phim|cong nghiep|coppha|cop pha|plywood phu phim|cong nghiep|plywood
+VIT.TON,Vít tự khoan bắn tôn,cái,Tôn lợp,vit & ton|tu khoan|ban ton
+BONG.TT,Bông thuỷ tinh / bông khoáng cách nhiệt,m2,Cách nhiệt,bong & thuy tinh|khoang|cach nhiet & !panel
+LUOI.THEP,Lưới thép đỡ bông / lưới mắt cáo,m2,Cách nhiệt,luoi & thep|ma kem|mat cao|b40 & !han
+MANG.XOI,Máng xối tôn / inox,m,Thoát nước,mang & xoi|nuoc|seno|se no
+KEO.DAN,Keo dán ống nhựa,kg,Ống nước,keo & dan & ong|pvc|nhua

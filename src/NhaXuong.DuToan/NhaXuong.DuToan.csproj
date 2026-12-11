@@ -12,4 +12,7 @@
   <ItemGroup>
     <EmbeddedResource Include="CauHinh\*.csv;CauHinh\*.json" LogicalName="NhaXuong.DuToan.CauHinh.%(Filename)%(Extension)" />
   </ItemGroup>
+  <ItemGroup>
+    <InternalsVisibleTo Include="NhaXuong.DuToan.Tests" />
+  </ItemGroup>
 </Project>
