@@ -117,4 +117,15 @@ namespace NhaXuong.Core.CauHinh
         /// <summary>Chiều dày tổng các lớp nền, mm (vẽ trên mặt cắt).</summary>
         public double DayNen { get; set; } = 350;
     }
+
+    public sealed class QuyTacMatCat
+    {
+        /// <summary>Chiều dày lớp bê tông nền vẽ tô trên mặt cắt, mm.</summary>
+        public double DayBeTongNen { get; set; } = 200;
+        /// <summary>Khoang đặt giằng cột tính từ mỗi đầu nhà (1 = khoang đầu tiên).</summary>
+        public int KhoangGiangTuDau { get; set; } = 2;
+        public bool GiangKeKheNhiet { get; set; } = true;
+        public string MoTaGiang { get; set; } = "Giằng cột chữ X";
+        public List<string> GhiChuChung { get; set; } = new();
+    }
 }

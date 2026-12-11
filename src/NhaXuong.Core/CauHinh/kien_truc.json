@@ -231,5 +231,16 @@
     },
     "luoi": "Lưới thép mạ kẽm ô 50x50 đỡ lớp cách nhiệt",
     "dayNen": 350
+  },
+  "matCat": {
+    "dayBeTongNen": 200,
+    "khoangGiangTuDau": 2,
+    "giangKeKheNhiet": true,
+    "moTaGiang": "Giằng cột chữ X (vị trí sơ bộ: khoang thứ {khoang} tính từ hai đầu nhà và hai bên khe nhiệt; tiết diện theo hồ sơ kết cấu)",
+    "ghiChuChung": [
+      "Cao độ ghi bằng m, lấy cốt ±0.000 là mặt nền hoàn thiện trong xưởng; kích thước ghi bằng mm.",
+      "Khung kết cấu vẽ theo tiết diện người dùng nhập, nếu không có thì theo tiết diện sơ bộ (cấu hình tietDienSoBo); kích thước chính xác theo hồ sơ kết cấu.",
+      "Ký hiệu chi tiết (vòng tròn số) chỉ sang bản vẽ chi tiết cấu tạo sẽ lập ở mốc sau."
+    ]
   }
 }

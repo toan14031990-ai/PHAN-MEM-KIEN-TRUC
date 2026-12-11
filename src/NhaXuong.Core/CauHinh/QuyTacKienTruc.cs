@@ -28,6 +28,7 @@ namespace NhaXuong.Core.CauHinh
         public QuyTacTietDienSoBo TietDienSoBo { get; set; } = new();
         public QuyTacMatDung MatDung { get; set; } = new();
         public QuyTacCauTao CauTao { get; set; } = new();
+        public QuyTacMatCat MatCat { get; set; } = new();
 
         public static QuyTacKienTruc MacDinh()
         {

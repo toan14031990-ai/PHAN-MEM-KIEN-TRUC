@@ -187,9 +187,10 @@ namespace NhaXuong.Drawing.BanVe
             var chon = new List<(GhiChuMuc G, Diem D, List<string> Dong)>();
             foreach (var g in _ghiChu)
             {
-                var d = g.Dich.FirstOrDefault(p => !_daDat.Any(h => h.No(0.3 * _s).CatDoan(P(xKhuyu, p.Y), p))) ;
                 if (g.Dich.Count == 0) continue;
-                chon.Add((g, d == default ? g.Dich[0] : d, ToGiay.NgatDong(g.NoiDung, RongGhiChuToiDa, CoChuGhiChu)));
+                // Điểm cắt ít chữ nhất (ưu tiên thứ tự khai báo khi bằng nhau).
+                var d = g.Dich.Select((p, i) => (p, i, n: _daDat.Count(h => h.No(0.3 * _s).CatDoan(P(xKhuyu, p.Y), p)))).OrderBy(x => x.n).ThenBy(x => x.i).First().p;
+                chon.Add((g, d, ToGiay.NgatDong(g.NoiDung, RongGhiChuToiDa, CoChuGhiChu)));
             }
             chon = chon.OrderBy(c => c.D.Y).ToList();
             // Mỗi ghi chú chiếm (số dòng × dòng) + khoảng hở; xếp theo cao độ đích, giữ thứ tự để đường dẫn không cắt nhau.
@@ -209,6 +210,8 @@ namespace NhaXuong.Drawing.BanVe
                 for (int k = 0; k < ds.Count; k++)
                     Them(new Chu { Lop = "KT-GHICHU", NoiDung = ds[k], ViTri = P(xChu, yTren - k * dong), ChieuCao = ch, CanLe = CanLe.TraiGiua, Nhom = nhom });
                 double yDan = yTren;
+                // Chọn lại điểm đích theo đúng vị trí khuỷu thật (cao độ dòng chữ đã xếp).
+                d = g.Dich.Select((p, j) => (p, j, n: _daDat.Count(h => h.No(0.3 * _s).CatDoan(P(xKhuyu, yDan), p)))).OrderBy(x => x.n).ThenBy(x => Math.Abs(x.p.Y - d.Y) > 1e-6 ? 1 : 0).ThenBy(x => x.j).First().p;
                 Duong("KT-GHICHU", P(xChu - 0.8 * _s, yDan), P(xKhuyu, yDan), nhom);
                 Duong("KT-GHICHU", P(xKhuyu, yDan), d, nhom);
                 _to.Them(new DuongTron("KT-GHICHU", d, 0.35 * _s) { Nhom = nhom });
@@ -240,18 +243,14 @@ namespace NhaXuong.Drawing.BanVe
 
         // ───────────── ký hiệu chi tiết (vòng tròn số) ─────────────
 
-        private int _soChiTiet;
-        protected readonly List<(int So, string MoTa)> _chiTiet = new();
-
-        /// <summary>Vòng tròn số chi tiết cạnh điểm <paramref name="dich"/>, đường dẫn ngắn; thử các hướng để không đè chữ.</summary>
-        protected void KyHieuChiTiet(Diem dich, string moTa)
+        /// <summary>Vòng tròn số chi tiết <paramref name="so"/> cạnh điểm <paramref name="dich"/>, đường dẫn ngắn; thử các hướng để không đè chữ.
+        /// Trả về false nếu không tìm được chỗ trống.</summary>
+        protected bool KyHieuChiTiet(int so, Diem dich, bool uuTienDuoi = false)
         {
-            int so = ++_soChiTiet;
-            _chiTiet.Add((so, moTa));
             double r = 3.5 * _s;
             string nhom = "CT-" + so;
-            foreach (var huong in new[] { (1.0, 1.0), (-1.0, 1.0), (1.0, -1.0), (-1.0, -1.0), (0.0, 1.0), (1.0, 0.0), (-1.0, 0.0), (0.0, -1.0) })
-                foreach (var kc in new[] { 9.0, 13.0, 17.0 })
+            foreach (var kc in new[] { 9.0, 13.0, 17.0, 22.0, 28.0 })
+                foreach (var huong in uuTienDuoi ? new[] { (-1.0, -1.0), (0.0, -1.0), (1.0, -1.0), (-1.0, 1.0), (0.0, 1.0), (1.0, 1.0), (-1.0, 0.0), (1.0, 0.0) } : new[] { (-1.0, 1.0), (-1.0, -1.0), (0.0, 1.0), (0.0, -1.0), (1.0, 1.0), (1.0, -1.0), (-1.0, 0.0), (1.0, 0.0) }) // ưu tiên phía trái: đường dẫn ghi chú đi từ phải sang
                 {
                     var l = Math.Sqrt(huong.Item1 * huong.Item1 + huong.Item2 * huong.Item2);
                     var tam = P(dich.X + huong.Item1 / l * kc * _s, dich.Y + huong.Item2 / l * kc * _s);
@@ -260,6 +259,7 @@ namespace NhaXuong.Drawing.BanVe
                     if (_daDat.Any(h => h.Cat(hop.No(0.5 * _s)) || h.No(0.3 * _s).CatDoan(dich, mep))) continue;
                     var khung = new Hop(_to.GocGiay.X + (_c.Le.Trai + 2) * _s, _to.GocGiay.Y + (_c.Le.Duoi + 2) * _s, _to.GocGiay.X + (_to.RongGiay - _c.Le.Phai - 2) * _s, _to.GocGiay.Y + (_to.CaoGiay - _c.Le.Tren - 2) * _s);
                     if (hop.XMin < khung.XMin || hop.XMax > khung.XMax || hop.YMin < khung.YMin || hop.YMax > khung.YMax) continue;
+                    if (hop.XMin < U0 || hop.XMax > U1) continue; // giữ trong dải hình: trái là cột cao độ, phải là cột ghi chú
                     _to.Them(new DuongTron("KT-CHITIET", tam, r) { Nhom = nhom });
                     _to.Them(new DuongThang("KT-CHITIET", P(tam.X - r, tam.Y), P(tam.X + r, tam.Y)) { Nhom = nhom });
                     _to.Them(new DuongThang("KT-CHITIET", dich, mep) { Nhom = nhom });
@@ -267,9 +267,9 @@ namespace NhaXuong.Drawing.BanVe
                     _to.Them(new Chu { Lop = "KT-CHITIET", NoiDung = so.ToString(), ViTri = P(tam.X, tam.Y + 1.6 * _s), ChieuCao = 2.2 * _s, CanLe = CanLe.Giua, KieuChu = "NX_TIEUDE", Nhom = nhom });
                     _to.Them(new Chu { Lop = "KT-CHITIET", NoiDung = "--", ViTri = P(tam.X, tam.Y - 1.6 * _s), ChieuCao = 1.8 * _s, CanLe = CanLe.Giua, Nhom = nhom });
                     _daDat.Add(hop);
-                    return;
+                    return true;
                 }
-            _chiTiet.RemoveAt(_chiTiet.Count - 1); _soChiTiet--;
+            return false;
         }
 
         // ───────────── bảng chung ─────────────
