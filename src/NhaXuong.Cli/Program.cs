@@ -25,6 +25,8 @@ Cách dùng:
   nhaxuong ve <tep.json> -o <thu_muc> [tuỳ chọn]   Kiểm tra dữ liệu, dựng mô hình, xuất bộ bản vẽ DXF:
                                                    MB định vị, MB kiến trúc, MB từng tầng văn phòng, thống kê cửa
   nhaxuong kiemtra <tep.json> [tuỳ chọn]           Chỉ kiểm tra dữ liệu nhập
+  nhaxuong taitrong <tep.json> --xuat <tep.xlsx|thu_muc>  Lập tải trọng + tổ hợp (TCVN 2737:2023), xuất Excel + CSV
+                                                   (xem: nhaxuong taitrong --help)
 
 Tuỳ chọn:
   --ty-le <100|200|…>        Cố định tỷ lệ (mặc định: tự chọn 1:100 hoặc 1:200)
@@ -40,6 +42,7 @@ Tuỳ chọn:
         {
             Console.OutputEncoding = Encoding.UTF8;
             if (args.Length == 0 || args[0] is "-h" or "--help" or "help") { Console.WriteLine(HuongDan); return args.Length == 0 ? 1 : 0; }
+            if (args[0] == "taitrong") return LenhTaiTrong.Chay(args.Skip(1).ToArray());
             try
             {
                 var lenh = args[0];

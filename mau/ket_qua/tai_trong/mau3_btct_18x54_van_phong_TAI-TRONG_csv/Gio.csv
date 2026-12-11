@@ -1,0 +1,38 @@
+﻿Đại lượng,Ký hiệu,Giá trị,Đơn vị,Diễn giải / căn cứ
+Vùng áp lực gió / dạng địa hình,,I-A / B,,khoiNha → thongTin.diaDiem
+"Áp lực gió cơ sở (3 s, 20 năm)",W0,0.55,kN/m²,"vùng I: W0 = 0.65 kN/m², tiểu vùng A giảm 0.10 → 0.55 kN/m² – TCVN 2737:2023 Bảng 7 (10.2.3): W0 vùng I…V = 65, 95, 125, 155, 185 daN/m² (3 s, chu kỳ lặp 20 năm); vùng theo địa danh tra QCVN 02:2022/BXD"
+"Áp lực gió 3 s, chu kỳ lặp 10 năm","W3s,10",0.469,kN/m²,"TCVN 2737:2023 10.2.2: W3s,10 = 0,852 × W0 (đổi chu kỳ lặp 20 năm về 10 năm)"
+Chiều cao nhà (đỉnh mái / cửa trời),h,8.753,m,
+Kích thước mặt bằng theo mép bao che,L × B,"54,44 × 18,44",m,"L dọc nhà (X), B ngang nhà (Y)"
+Độ cao tương đương,ze,8.753,m,TCVN 2737:2023 10.2.4: nhà có h ≤ b lấy ze = h (chiều cao nhà) cho toàn bộ mặt
+Tham số địa hình,zg; zmin; α; kmax,"274,32; 4,57; 9,5; 1,97",m,"TCVN 2737:2023 10.2.4, công thức (12) và Bảng 8: k(ze) = 2,01 (ze/zg)^(2/α), ze ≥ zmin, k ≤ kmax"
+Hệ số độ cao,k(ze),0.973,,"k = 2,01 (ze/zg)^(2/α)"
+Hệ số giật,Gf,0.85,,"TCVN 2737:2023 10.2.7: Gf = 0,85 cho công trình cứng (chu kỳ dao động riêng T1 ≤ 1 s); nhà xưởng 1 tầng khung thép nhẹ thường thoả – mốc 8 kiểm tra T1"
+Áp lực tiêu chuẩn ứng với c = 1,"W3s,10·k·Gf",0.388,kN/m²,nhân với c = ce − ci cho từng vùng
+Hệ số độ tin cậy,γf,2.1,,"TCVN 2737:2023 10.1.6: γf = 2,1 cho tải trọng gió chính (nằm trong hệ số tổ hợp)"
+Áp lực tính toán ứng với c = 1,γf·Wk/c,0.814,kN/m²,
+Góc dốc mái,β,8.531,độ,i = 15 %
+"Bề rộng vùng, gió vuông góc nóc",e (θ = 0°),17.505,m,"e = min(b; 2h), b = L"
+"Bề rộng vùng, gió dọc nóc",e (θ = 90°),17.505,m,"e = min(b; 2h), b = B"
+"Tường đón gió / khuất gió, θ = 0°",ce D; E,"0,73; -0,36",,"h/d = 0,475 – TCVN 2737:2023 Phụ lục F, Bảng F.4: tường nhà chữ nhật, vùng A–E (nội suy tuyến tính theo h/d); vùng A rộng e/5, B đến e, C còn lại, e = min(b; 2h)"
+"Tường hồi đón / khuất gió, θ = 90°",ce D; E,"0,70; -0,30",,"h/d = 0,161"
+Tường dọc khi gió dọc nhà,ce A; B; C,"-1,2; -0,8; -0,5",,"A: 0…e/5, B: e/5…e, C: > e tính từ đầu hồi đón gió"
+"Mái θ = 0°, vùng F","ce,F","-1,42 / +0,07",,"âm / dương, nội suy theo β – mép mái đón gió, sâu e/10 = 1,751 m, cách đầu hồi ≤ e/4 = 4,376 m"
+"Mái θ = 0°, vùng G","ce,G","-1,06 / +0,07",,"âm / dương, nội suy theo β – mép mái đón gió, sâu e/10 = 1,751 m, đoạn giữa"
+"Mái θ = 0°, vùng H","ce,H","-0,49 / +0,07",,"âm / dương, nội suy theo β – phần còn lại mặt mái đón gió"
+"Mái θ = 0°, vùng I","ce,I","-0,53 / +0,13",,"âm / dương, nội suy theo β – phần còn lại mặt mái khuất gió"
+"Mái θ = 0°, vùng J","ce,J","-0,74 / +0,13",,"âm / dương, nội suy theo β – mặt khuất gió sát nóc, rộng e/10 = 1,751 m"
+"Mái θ = 90°, vùng F","ce,F","-1,49",,"đầu hồi đón gió, sâu e/10 = 1,751 m, cách mép dọc ≤ e/4 = 4,376 m"
+"Mái θ = 90°, vùng G","ce,G","-1,30",,"đầu hồi đón gió, sâu e/10 = 1,751 m, đoạn giữa"
+"Mái θ = 90°, vùng H","ce,H","-0,66",,"từ e/10 đến e/2 = 8,753 m"
+"Mái θ = 90°, vùng I","ce,I","-0,56",,phần còn lại
+"Mái nhịp sau (nhà nhiều nhịp, θ = 0°)",ce,-0.6,,"giả định: nhà nhiều nhịp, gió vuông góc nóc – nhịp đầu đón gió theo Bảng F.5a, các nhịp sau lấy ce = −0,6 cho mọi mặt mái (tương tự F.8.3/F.9: phần mái còn lại ce = −0,5, lấy bất lợi hơn) – kỹ sư đối chiếu Phụ lục F"
+Cửa trời: mặt đón gió; khuất gió; mái,ce,"+0,7; −0,6; −0,8",,"giả định: cửa trời trên nóc – mặt đứng đón gió +0,7, mặt đứng khuất gió −0,6, mái cửa trời −0,8 (sơ đồ nhà có cửa mái quen dùng; TCVN 2737:2023 F.9 chưa đối chiếu được toàn văn) – kỹ sư kiểm tra"
+Áp lực trong,ci,"+0,2 / −0,2",,"TCVN 2737:2023 Phụ lục F (F.12): tỷ lệ diện tích lỗ mở μ ≤ 5 % lấy ci = ±0,2 (xét cả hai dấu); cửa lớn thường mở thì khai báo taiTrong.gio.ciDuong/ciAm (ví dụ +0,8 / −0,5)"
+Phương án áp lực dương trên mái đón gió,,không,,"chỉ lập khi ce dương vùng F/G/H ≥ 0,1"
+"Áp lực Wk/c tại z = 4,57 m",k(z); Wk/c,"0,849; 0,338",kN/m²,tham khảo theo cao độ
+Áp lực Wk/c tại z = 5 m,k(z); Wk/c,"0,865; 0,345",kN/m²,tham khảo theo cao độ
+"Áp lực Wk/c tại z = 7,2 m",k(z); Wk/c,"0,934; 0,372",kN/m²,tham khảo theo cao độ
+"Áp lực Wk/c tại z = 8,753 m",k(z); Wk/c,"0,973; 0,388",kN/m²,tham khảo theo cao độ
+Áp lực Wk/c tại z = 10 m,k(z); Wk/c,"1,001; 0,399",kN/m²,tham khảo theo cao độ
+Lực gió dọc nhà lên hai tường hồi (tiêu chuẩn),Fdọc,57.018,kN,"(D − E) × Wk/c × A hồi, A ≈ 147,1 m² – dùng tính hệ giằng dọc, cột hồi (mốc 8)"

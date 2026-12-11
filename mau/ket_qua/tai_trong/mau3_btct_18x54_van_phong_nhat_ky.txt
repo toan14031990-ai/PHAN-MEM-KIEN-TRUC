@@ -1,0 +1,8 @@
+[THÔNG TIN] Lập tải cho 11 khung ngang (mỗi hàng cột khung một khung, kể cả cột đôi tại khe nhiệt); bề rộng nhận tải lấy đến giữa hai khung kề, khung đầu hồi lấy đến mép mái.
+[THÔNG TIN] Ô 'taiTrong.dacBiet': Không có tải trọng đặc biệt trong mô hình nên chưa lập tổ hợp đặc biệt (động đất theo TCVN 9386 làm ở mốc sau; va chạm, cháy nổ khai báo ở taiTrong.dacBiet).
+[THÔNG TIN] Đã lập 15 trường hợp tải và 192 tổ hợp (92 cơ bản (TTGH I), 92 tiêu chuẩn (TTGH II), 8 cơ bản, tĩnh tải có lợi (nhổ/lật)).
+=> Đã xuất mau/ket_qua/tai_trong/mau3_btct_18x54_van_phong_TAI-TRONG.xlsx (9 trang: ThongSo, TinhTai, HoatTai, Gio, TruongHopTai, HinhHocKhung, TaiKhung, ToHop, CanCu).
+=> Đã xuất 9 tệp CSV vào /home/user/phan-mem-kien-truc/mau/ket_qua/tai_trong/mau3_btct_18x54_van_phong_TAI-TRONG_csv
+[GIÓ] Vùng I-A, địa hình B: W0 = 0.550 → W3s,10 = 0.469 kN/m²; h = ze = 8.75 m, k = 0.973, Gf = 0.85 → Wk/c = 0.388 kN/m² (tính toán ×2.1 = 0.814).
+[KHUNG 7] bề rộng nhận tải 6 m: tổng tĩnh tải đứng 226.3 kN; 78 tải phần tử.
+=> 11 khung, 15 trường hợp tải, 192 tổ hợp.
