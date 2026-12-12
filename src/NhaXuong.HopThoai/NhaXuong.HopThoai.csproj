@@ -1,0 +1,22 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- Chương trình hộp thoại chạy độc lập (không cần AutoCAD): soạn / lưu / mở phương án, xem trước, xuất bộ DXF nhiều layout.
+       Cùng hộp thoại với lệnh NHAXUONG trong AutoCAD. net48 để chạy được bằng Mono (ảnh demo). -->
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFrameworks>net48;net8.0-windows</TargetFrameworks>
+    <UseWindowsForms>true</UseWindowsForms>
+    <EnableWindowsTargeting>true</EnableWindowsTargeting>
+    <AssemblyName>NhaXuongHopThoai</AssemblyName>
+    <RootNamespace>NhaXuong.HopThoai</RootNamespace>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="Microsoft.NETFramework.ReferenceAssemblies" Version="1.0.3" PrivateAssets="all" Condition="'$(TargetFramework)' == 'net48'" />
+  </ItemGroup>
+  <ItemGroup Condition="'$(TargetFramework)' == 'net48'">
+    <Reference Include="System.Windows.Forms" />
+    <Reference Include="System.Drawing" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\NhaXuong.GiaoDien\NhaXuong.GiaoDien.csproj" />
+  </ItemGroup>
+</Project>

@@ -1,0 +1,138 @@
+# Plugin AutoCAD NHÀ XƯỞNG – hướng dẫn build, cài đặt, sử dụng (mốc 13)
+
+Lệnh **NHAXUONG** trong AutoCAD mở hộp thoại nhập liệu tiếng Việt, rồi vẽ thẳng **bộ hồ sơ kiến trúc** (và tuỳ chọn **bộ kết cấu**)
+vào bản vẽ đang mở: hình ở model space đúng kích thước thật, mỗi tờ một layout khổ giấy thật có khung tên và viewport đúng tỷ lệ.
+Bộ bản vẽ sinh từ cùng mô hình và cùng mã với lệnh dòng lệnh `nhaxuong xuat` / `hosokc`, nên khớp với PDF / DXF.
+
+> Kết quả là hồ sơ hỗ trợ thiết kế. Kỹ sư có chứng chỉ kiểm tra và ký trước khi phát hành.
+
+## 1. Phiên bản AutoCAD mục tiêu
+
+| AutoCAD | Mã | .NET | Gói build | Trạng thái |
+|---|---|---|---|---|
+| **2025** | R25.0 | .NET 8 | `build.ps1` (mặc định, gói NuGet `AutoCAD.NET` 25.0.1) | **mục tiêu chính** |
+| 2026 | R25.1 | .NET 8 (bản cập nhật có .NET 10) | dùng chung gói 2025, hoặc `build.ps1 -AutoCAD 2026` | nạp được (cùng dòng R25) |
+| 2027 | R26.0 | .NET 10 | dùng chung gói 2025, hoặc `build.ps1 -AutoCAD 2027` (cần .NET SDK 10) | Autodesk cho nạp plugin .NET 8; **chưa thử** |
+| 2024 trở về trước | ≤ R24.3 | .NET Framework 4.8 | không hỗ trợ ở mốc này | – |
+
+Kho NhaPho (để lấy phiên bản mặc định "như NhaPho") không có trong dự án, nên chọn AutoCAD 2025 / .NET 8: bản thấp nhất chạy .NET mới,
+và cùng một DLL nạp được trên 2025–2027. Nếu NhaPho nhắm bản khác, đổi tham số `-AutoCAD` của `build.ps1`.
+
+## 2. Build (trên máy Windows, không cần cài AutoCAD)
+
+Cần: Windows 10/11 x64, [.NET SDK 8](https://dotnet.microsoft.com/download) (hoặc mới hơn). Mở PowerShell tại thư mục kho:
+
+```powershell
+.\build.ps1              # build Release cho AutoCAD 2025, đóng gói dist\NhaXuong.bundle + dist\NhaXuongHopThoai
+.\build.ps1 -KiemThu     # chạy toàn bộ test (NhaXuong.Tests + NhaXuong.Structural.Tests) trước khi đóng gói
+.\build.ps1 -AutoCAD 2027
+.\build.ps1 -AcadDir "C:\Program Files\Autodesk\AutoCAD 2025"   # biên dịch với DLL của AutoCAD đã cài thay cho gói NuGet
+```
+
+Nếu PowerShell chặn script: `Set-ExecutionPolicy -Scope CurrentUser RemoteSigned` (một lần), hoặc chạy
+`powershell -ExecutionPolicy Bypass -File .\build.ps1`.
+
+Kết quả:
+
+```
+dist\NhaXuong.bundle\PackageContents.xml          gói tự nạp (Autoloader) cho R25.0–R26.0
+dist\NhaXuong.bundle\Contents\NhaXuong.AutoCAD.dll   plugin + thư viện (Core, Drawing, Structural, UngDung, GiaoDien, netDxf, PDFsharp…)
+dist\NhaXuongHopThoai\NhaXuongHopThoai.exe        hộp thoại chạy độc lập (không cần AutoCAD), xuất bộ DXF
+```
+
+Gói **không** chứa DLL của AutoCAD (chỉ tham chiếu khi biên dịch).
+
+## 3. Cài đặt / gỡ
+
+Đóng AutoCAD rồi chạy:
+
+```powershell
+.\caidat.ps1                    # cho người dùng hiện tại: %APPDATA%\Autodesk\ApplicationPlugins\NhaXuong.bundle
+.\caidat.ps1 -TatCaNguoiDung    # cho mọi người dùng (PowerShell "Run as administrator"): %ProgramData%\Autodesk\ApplicationPlugins
+.\caidat.ps1 -GoBo              # gỡ
+```
+
+Mở AutoCAD: dòng lệnh in *"NHÀ XƯỞNG đã nạp…"*. Cài cho người dùng hiện tại thì lần đầu AutoCAD có thể hỏi về tệp chưa tin cậy
+(SECURELOAD) – chọn **Always load**. Cài cho mọi người dùng thì thư mục `%ProgramData%\Autodesk\ApplicationPlugins` là thư mục tin cậy sẵn.
+
+Không muốn cài: gõ `NETLOAD` và chọn `dist\NhaXuong.bundle\Contents\NhaXuong.AutoCAD.dll`.
+
+## 4. Sử dụng
+
+| Lệnh | Việc |
+|---|---|
+| `NHAXUONG` | Hộp thoại → vẽ bộ bản vẽ vào bản vẽ đang mở |
+| `NHAXUONG_DWG` | Hộp thoại → ghi mỗi bộ ra một tệp DWG riêng (không đụng bản vẽ đang mở) |
+| `NHAXUONG_CHUAN` | Chỉ nạp layer, kiểu nét, kiểu chữ, kiểu kích thước theo chuẩn trình bày vào bản vẽ đang mở |
+
+### Hộp thoại
+
+![Hộp thoại](mau/ket_qua_moc13/01_mau_mo_ta.png)
+
+- **Mẫu & mô tả**: chọn một trong 13 mẫu xưởng (nhấp đúp để nạp), hoặc viết mô tả bằng chữ, ví dụ
+  *"xưởng 48x96m nhịp 24 bước 8 cao 9m cầu trục 10T văn phòng 2 tầng đầu hồi"* → **Đọc mô tả → điền các ô**. Ô kết quả cho biết mỗi ô
+  lấy từ đoạn chữ nào, ô nào là mặc định; phần chưa hiểu được báo "CHƯA HIỂU", phần mềm không đoán. Đánh dấu "Bắt đầu từ mẫu đang chọn"
+  để mô tả chỉ ghi đè các ô được nhắc tới.
+- **Công trình, Khối nhà, Cầu trục, Văn phòng, Kiến trúc, Mái, Cầu thang, Kết cấu, Rà soát**: **mọi thông số** của tệp mô hình,
+  nhãn tiếng Việt, đơn vị, gợi ý (rê chuột lên ô để xem cả tên ô trong JSON). Ô nền vàng nhạt là ô *được để trống* – phần mềm tự chọn
+  theo cấu hình. Nhóm có ô **"Có khai báo"**: bỏ đánh dấu = để phần mềm tự bố trí. Danh sách (cầu trục, cửa, vách, cầu thang, phòng,
+  móng…) có nút Thêm / Sao chép / Xoá mục. Số nhập dấu phẩy hay dấu chấm đều được; danh sách nhịp, bước: `24000; 24000` hoặc `24000 + 30000`.
+- **Xem trước** (bên phải): mặt bằng định vị, kiến trúc, từng tầng văn phòng, mái, mặt đứng, mặt cắt – vẽ lại sau mỗi lần sửa
+  (lăn chuột phóng, kéo dời, nhấp đúp vừa khung). Dưới là **kết quả kiểm tra**: tóm tắt mô hình, lỗi / cảnh báo; nhấp đúp một dòng lỗi
+  để nhảy tới ô cần sửa (ô lỗi tô hồng). Còn lỗi thì nút vẽ bị khoá.
+- **Mới / Mở… / Lưu / Lưu thành…** (Ctrl+O, Ctrl+S): phương án là tệp mô hình `.json` – đúng tệp của dòng lệnh `nhaxuong`, nên mở được
+  mọi tệp trong `mau/`, và tệp lưu từ hộp thoại dùng được cho `nhaxuong xuat / hosokc / rasoat / ...`. F5: kiểm tra lại.
+- **Tuỳ chọn vẽ** (dưới cùng): bộ kiến trúc / bộ kết cấu (có thể thiết kế tiết diện TCVN 5575 / 5574 trước, như `hosokc`), khổ giấy,
+  mỗi tờ một layout, giữ định nghĩa có sẵn, ghi đè layout trùng tên, tệp chuẩn trình bày và thư viện block cửa của công ty.
+
+Nhấn **Vẽ vào bản vẽ** → chọn điểm đặt (Enter = (0,0) với bản vẽ trống, hoặc bên phải phần đã vẽ) → AutoCAD vẽ, tạo layout
+`KT-01…` (`KC-01…`), in tóm tắt, kết quả tự kiểm tra trình bày, rồi ZOOM E. Bộ kết cấu đặt bên dưới bộ kiến trúc trong model space.
+Phương án và tuỳ chọn được giữ trong phiên AutoCAD: gõ lại NHAXUONG thấy đúng thông số lần trước.
+
+### Chuẩn công ty (layer, kiểu chữ, kiểu dim, block)
+
+- Layer, kiểu nét, kiểu chữ (Arial TTF, hệ số rộng), kiểu kích thước (`NX_KT`, `NX_KT_200`… DIMSCALE = mẫu số tỷ lệ, mũi tên
+  ArchTick), khung tên: tệp `chuan_ban_ve.json` (mặc định nhúng trong phần mềm; chọn tệp của công ty ở ô *Chuẩn trình bày công ty*).
+- **Bản vẽ tạo từ mẫu DWT của công ty**: để đánh dấu *"Giữ layer / kiểu chữ / kiểu dim / block có sẵn"* (mặc định) thì định nghĩa
+  trùng tên đã có trong bản vẽ được giữ nguyên (màu, nét, font, kiểu dim, block cửa…), phần mềm chỉ thêm cái còn thiếu. Bỏ đánh dấu
+  thì phần mềm đặt lại theo chuẩn trình bày.
+- Block cửa của công ty: ô *Thư viện block cửa* (như `--thu-vien-cua` của dòng lệnh) – tệp `thu_vien_cua.json` trỏ tới tệp chứa block
+  (lấy một block theo tên, hoặc cả tệp). Plugin AutoCAD đọc được cả **DWG và DXF** (`WblockCloneObjects` / `Database.Insert`);
+  bộ ghi DXF và chương trình độc lập chỉ đọc DXF.
+- Layout: máy in *DWG To PDF.pc3*, khổ *ISO full bleed* theo khổ giấy, mm, *monochrome.ctb*; viewport khoá tỷ lệ (Display locked), layer
+  `KT-VIEWPORT` không in.
+
+## 5. Chạy hộp thoại không cần AutoCAD
+
+`dist\NhaXuongHopThoai\NhaXuongHopThoai.exe [phuong_an.json]`: cùng hộp thoại; nút **Xuất bộ DXF…** ghi mỗi bộ một tệp DXF nhiều layout
+(mở bằng AutoCAD và lưu DWG). Dùng để soạn phương án trên máy chưa có AutoCAD.
+
+## 6. Kiến trúc mã
+
+```
+NhaXuong.Core/GiaoDien      NutTruong (cây ô dựng bằng phản chiếu trên CongTrinh), NhanTruong + CauHinh/nhan_truong.json
+                            (nhãn tiếng Việt mọi ô, nhãn lựa chọn, chia trang), PhuongAnNhap (mở / lưu / mẫu / mô tả / kiểm tra)
+NhaXuong.Drawing/BoGhi      IBeMatVe (giao diện mặt vẽ chung), TrinhPhatVe (đi qua tờ / bộ hồ sơ, phát lệnh vẽ),
+                            BeMatDxf (netDxf), BeMatGhiLai (kiểm thử)
+NhaXuong.UngDung            LapBoBanVe (phương án → bộ KT / KC như lệnh xuat / hosokc), XemTruoc
+NhaXuong.GiaoDien           HopThoaiNhaXuong (WinForms), TrinhDungO (dựng ô từ cây), KhungXemTruoc + BeMatGdi (xem trước GDI+)
+NhaXuong.AutoCAD            LenhNhaXuong (NHAXUONG, NHAXUONG_DWG, NHAXUONG_CHUAN), BeMatAutoCad (mặt vẽ AutoCAD .NET API),
+                            BoGhiAutoCad (IBoGhiBanVe → DWG), PackageContents.xml
+NhaXuong.HopThoai           NhaXuongHopThoai.exe (hộp thoại độc lập)
+```
+
+Bộ ghi DXF, lớp vẽ AutoCAD và khung xem trước dùng **cùng** `TrinhPhatVe` → `IBeMatVe`. Test `TrinhPhatVe_QuaMatVeDxf_GiongBoGhiDxfCu`
+và `TrinhPhatVe_BoHoSo_GiongBoGhiHoSoDxfGop` chứng minh: phát qua giao diện chung ra tệp DXF giống hệt bộ ghi cũ (cùng số thực thể theo
+từng loại, layer, layout, block, kiểu kích thước) – nên AutoCAD nhận đúng bộ lệnh vẽ mà DXF đang dùng.
+
+## 7. Khi gặp lỗi
+
+| Hiện tượng | Cách xử lý |
+|---|---|
+| Gõ NHAXUONG báo *Unknown command* | Plugin chưa nạp: kiểm tra thư mục `ApplicationPlugins\NhaXuong.bundle`, hoặc NETLOAD tệp DLL. AutoCAD ≤ 2024 không nạp được. |
+| *Could not load file or assembly* khi NETLOAD | Chạy `caidat.ps1` (có Unblock-File), hoặc chuột phải từng DLL → Properties → Unblock. |
+| Layout có khung tên nhưng viewport trống | Mở layout một lần (AutoCAD khởi tạo khung nhìn), REGEN. Ghi lại phiên bản AutoCAD và gửi nhóm phát triển. |
+| Khổ giấy layout không đúng | Máy in DWG To PDF thiếu khổ ISO full bleed tương ứng: dòng lệnh báo, khổ giữ mặc định; chỉnh trong Page Setup. |
+| Chữ tiếng Việt lỗi font | Kiểu chữ NX_CHU dùng arial.ttf; nếu bản vẽ mẫu công ty có NX_CHU dùng font SHX, bỏ "Giữ … có sẵn" hoặc sửa kiểu chữ. |
+
+Báo lỗi kèm: phiên bản AutoCAD, nội dung dòng lệnh sau khi vẽ, tệp phương án `.json`.

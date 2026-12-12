@@ -1,0 +1,19 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- Phần dùng chung của plugin AutoCAD và hộp thoại (không phụ thuộc WinForms / AutoCAD): lập bộ bản vẽ từ phương án.
+       net48 để chạy thử hộp thoại bằng Mono / AutoCAD đời cũ; net8.0 cho AutoCAD 2025+. -->
+  <PropertyGroup>
+    <TargetFrameworks>net48;net8.0</TargetFrameworks>
+    <RootNamespace>NhaXuong.UngDung</RootNamespace>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="Microsoft.NETFramework.ReferenceAssemblies" Version="1.0.3" PrivateAssets="all" Condition="'$(TargetFramework)' == 'net48'" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\NhaXuong.Core\NhaXuong.Core.csproj" />
+    <ProjectReference Include="..\NhaXuong.Drawing\NhaXuong.Drawing.csproj" />
+    <ProjectReference Include="..\NhaXuong.Structural\NhaXuong.Structural.csproj" />
+  </ItemGroup>
+  <ItemGroup>
+    <InternalsVisibleTo Include="NhaXuong.Tests" />
+  </ItemGroup>
+</Project>

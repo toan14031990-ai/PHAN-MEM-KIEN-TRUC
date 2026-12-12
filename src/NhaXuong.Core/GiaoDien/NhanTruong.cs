@@ -1,0 +1,76 @@
+using System;
+using System.Collections.Generic;
+using System.IO;
+using NhaXuong.Core.LuuTru;
+
+namespace NhaXuong.Core.GiaoDien
+{
+    /// <summary>Nhãn tiếng Việt của một ô: nhãn hiển thị, đơn vị, gợi ý (tooltip).</summary>
+    public sealed class MoTaTruong
+    {
+        public string Nhan { get; set; } = "";
+        public string DonVi { get; set; } = "";
+        public string GoiY { get; set; } = "";
+    }
+
+    /// <summary>Một trang (tab) của hộp thoại: các nhóm ô theo đường dẫn; <see cref="ChiGom"/> / <see cref="BoQua"/> lọc ô con trực tiếp.</summary>
+    public sealed class TrangHopThoai
+    {
+        public string Ten { get; set; } = "";
+        public List<NhomTrang> Nhom { get; set; } = new();
+    }
+
+    public sealed class NhomTrang
+    {
+        public string DuongDan { get; set; } = "";
+        public List<string>? ChiGom { get; set; }
+        public List<string>? BoQua { get; set; }
+    }
+
+    /// <summary>
+    /// Bảng nhãn tiếng Việt cho mọi ô của mô hình (<c>CauHinh/nhan_truong.json</c>): khoá là đường dẫn bỏ chỉ số
+    /// (<c>cauTruc[].sucNang</c>), nhãn của giá trị lựa chọn (<c>LoaiKhung.ThepTienChe</c> → "Thép tiền chế"), ô ẩn, và cách chia trang
+    /// của hộp thoại. Công ty có thể chép tệp này để đổi nhãn / thứ tự trang. Có test bảo đảm mọi ô và mọi lựa chọn đều có nhãn.
+    /// </summary>
+    public sealed class NhanTruong
+    {
+        public string GhiChu { get; set; } = "";
+        public Dictionary<string, MoTaTruong> Truong { get; set; } = new();
+        public Dictionary<string, string> LuaChon { get; set; } = new();
+        public List<string> An { get; set; } = new();
+        public List<TrangHopThoai> Trang { get; set; } = new();
+
+        private HashSet<string>? _an;
+
+        public static NhanTruong MacDinh()
+        {
+            using var s = typeof(NhanTruong).Assembly.GetManifestResourceStream("NhaXuong.Core.CauHinh.nhan_truong.json")
+                ?? throw new InvalidOperationException("Thiếu tài nguyên nhan_truong.json");
+            using var r = new StreamReader(s);
+            return JsonTuyChon.Doc<NhanTruong>(r.ReadToEnd());
+        }
+
+        public static NhanTruong DocTep(string duongDan) => JsonTuyChon.Doc<NhanTruong>(File.ReadAllText(duongDan));
+
+        public bool CoNhan(string mau) => Truong.ContainsKey(mau) || mau.EndsWith("[]", StringComparison.Ordinal);
+
+        public string Nhan(string mau, string khoa)
+        {
+            if (Truong.TryGetValue(mau, out var m) && m.Nhan != "") return m.Nhan;
+            if (mau.EndsWith("[]", StringComparison.Ordinal)) return "Mục " + khoa;
+            return khoa;
+        }
+
+        public string DonVi(string mau) => Truong.TryGetValue(mau, out var m) ? m.DonVi : "";
+        public string GoiY(string mau) => Truong.TryGetValue(mau, out var m) ? m.GoiY : "";
+
+        public bool LaAn(string mau)
+        {
+            _an ??= new HashSet<string>(An, StringComparer.Ordinal);
+            return _an.Contains(mau);
+        }
+
+        public bool CoNhanLuaChon(Type kieu, string ma) => LuaChon.ContainsKey(kieu.Name + "." + ma);
+        public string NhanLuaChon(Type kieu, string ma) => LuaChon.TryGetValue(kieu.Name + "." + ma, out var n) ? n : ma;
+    }
+}

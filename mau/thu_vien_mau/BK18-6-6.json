@@ -1,0 +1,52 @@
+{
+  "schemaVersion": "1.4",
+  "thongTin": {
+    "ten": "Nhà xưởng 18 × 36 m",
+    "hangMuc": "NHÀ XƯỞNG",
+    "chuDauTu": "",
+    "diaDiem": {
+      "ten": "",
+      "vungGio": "II-B",
+      "dangDiaHinh": "B"
+    },
+    "cotNen": 0,
+    "maHoSo": "",
+    "giaiDoan": ""
+  },
+  "khoiNha": {
+    "loaiKhung": "Btct",
+    "phuongPhapThiCong": "LapGhep",
+    "moiTruongNhiet": "KhongSuoi",
+    "nhip": [
+      18000
+    ],
+    "chiaBuoc": {
+      "chieuDaiTong": 36000,
+      "buocMongMuon": 6000
+    },
+    "caoDoDinhCot": 6000,
+    "doDocMai": 15,
+    "cuaTroi": false,
+    "trucPhu": [],
+    "kheNhiet": {
+      "cheDo": "TuDong",
+      "taiTruc": [],
+      "beRong": 1000
+    },
+    "baoChe": {
+      "mepNgoaiDenTruc": 220,
+      "vatLieuTuong": "",
+      "vatLieuMai": ""
+    }
+  },
+  "cauTruc": [],
+  "cauKien": {
+    "cot": [],
+    "dam": [],
+    "keo": [],
+    "san": [],
+    "tuong": [],
+    "cua": [],
+    "mai": []
+  }
+}

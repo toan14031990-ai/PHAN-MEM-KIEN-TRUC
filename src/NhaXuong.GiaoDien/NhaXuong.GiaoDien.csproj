@@ -1,0 +1,20 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- Hộp thoại nhập liệu tiếng Việt (WinForms) + khung xem trước. Dùng chung cho plugin AutoCAD (net8.0-windows, AutoCAD 2025+)
+       và chương trình NhaXuong.HopThoai chạy độc lập. net48 để chạy thử bằng Mono (ảnh demo dựng trên Linux) và AutoCAD đời cũ. -->
+  <PropertyGroup>
+    <TargetFrameworks>net48;net8.0-windows</TargetFrameworks>
+    <UseWindowsForms>true</UseWindowsForms>
+    <EnableWindowsTargeting>true</EnableWindowsTargeting>
+    <RootNamespace>NhaXuong.GiaoDien</RootNamespace>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="Microsoft.NETFramework.ReferenceAssemblies" Version="1.0.3" PrivateAssets="all" Condition="'$(TargetFramework)' == 'net48'" />
+  </ItemGroup>
+  <ItemGroup Condition="'$(TargetFramework)' == 'net48'">
+    <Reference Include="System.Windows.Forms" />
+    <Reference Include="System.Drawing" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\NhaXuong.UngDung\NhaXuong.UngDung.csproj" />
+  </ItemGroup>
+</Project>

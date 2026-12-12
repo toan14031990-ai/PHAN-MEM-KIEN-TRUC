@@ -1,0 +1,33 @@
+THƯ VIỆN MẪU XƯỞNG (chọn: nhaxuong mau <MÃ> -o <tep.json>)
+
+Thép 1 nhịp:
+  TK18-6-7             Kho thép 1 nhịp 18 m, không cầu trục
+                       18 × 48 m, bước 6 m, đỉnh cột +7,0 m, dốc 10 %. Kho nhỏ, xưởng nhẹ.
+  T24-6-8-VP2          Xưởng thép 1 nhịp 24 m + văn phòng 2 tầng
+                       24 × 60 m, bước 6 m, đỉnh cột +8,0 m, không cầu trục, văn phòng 2 tầng đầu hồi trục 1 dài 12 m.
+  T24-6-8-5T           Xưởng thép 1 nhịp 24 m, cầu trục 5 T
+                       24 × 72 m, bước 6 m, đỉnh cột +8,0 m, cầu trục 5 T (giống mẫu 1).
+  T24-8-9-10T          Xưởng thép 1 nhịp 24 m, bước 8 m, cầu trục 10 T
+                       24 × 96 m, bước 8 m, đỉnh cột +9,0 m, cầu trục 10 T.
+  T30-7.5-10-10T       Xưởng thép 1 nhịp 30 m, bước 7,5 m, cầu trục 10 T
+                       30 × 90 m, bước 7,5 m, đỉnh cột +10,0 m, cầu trục 10 T.
+  T36-9-12-20T         Xưởng thép 1 nhịp 36 m, bước 9 m, cầu trục 20 T
+                       36 × 108 m, bước 9 m, đỉnh cột +12,0 m, cầu trục 20 T chế độ trung bình.
+
+Thép nhiều nhịp:
+  T2x24-8-9-10T-VP2    Xưởng thép 2 nhịp 24 m, cầu trục 10 T + văn phòng 2 tầng
+                       48 × 96 m (2 × 24), bước 8 m, đỉnh cột +9,0 m, cầu trục 10 T mỗi nhịp, văn phòng 2 tầng đầu hồi trục 1.
+  T2x24-7.5-10.5-5T-VP3 Xưởng thép 2 nhịp 24 m, cầu trục 5 T nhịp 2 + văn phòng 3 tầng nhịp 1
+                       48 × 90 m, bước 7,5 m, đỉnh cột +10,5 m, cầu trục 5 T chỉ ở nhịp 2, văn phòng 3 tầng ở nhịp 1 đầu hồi trục 1 (không vướng cầu trục).
+  T2x30-6-10.5-10T     Xưởng thép 2 nhịp 30 m, cầu trục 10 T, cửa trời
+                       60 × 120 m (2 × 30), bước 6 m, đỉnh cột +10,5 m, cầu trục 10 T mỗi nhịp, có cửa trời (giống mẫu 2, không khai báo khe nhiệt).
+  TK3x24-8-8           Kho thép 3 nhịp 24 m, không cầu trục
+                       72 × 120 m (3 × 24), bước 8 m, đỉnh cột +8,0 m, kho hàng không cầu trục.
+
+BTCT:
+  B18-6-7.2-VP2        Xưởng BTCT 1 nhịp 18 m + văn phòng 2 tầng
+                       18 × 54 m, bước 6 m, đỉnh cột +7,2 m, dốc 15 %, văn phòng 2 tầng đầu hồi trục 1 dài 12 m (gần mẫu 3, không trục phụ).
+  B24-6-9-5T           Xưởng BTCT 1 nhịp 24 m, cầu trục 5 T
+                       24 × 72 m, bước 6 m, đỉnh cột +9,0 m, cầu trục 5 T.
+  BK18-6-6             Kho BTCT 1 nhịp 18 m, không cầu trục
+                       18 × 36 m, bước 6 m, đỉnh cột +6,0 m, dốc 15 %.

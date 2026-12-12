@@ -126,6 +126,69 @@ Vị trí mặt cắt và hướng nhìn mặt đứng lấy đúng ký hiệu �
 
 Mã thoát: `0` thành công · `1` sai cú pháp lệnh · `2` dữ liệu nhập có lỗi (thông báo chỉ rõ ô sai, ví dụ `khoiNha.nhip[1]`) · `3` đã xuất nhưng bước tự kiểm tra trình bày còn vấn đề.
 
+## Nhập nhanh: thư viện mẫu xưởng và ô mô tả (mốc 12)
+
+Không cần viết tệp JSON từ đầu: chọn một mẫu, hoặc viết một câu mô tả, phần mềm điền các ô rồi ghi tệp mô hình và kiểm tra ngay.
+
+```bash
+# Liệt kê 13 mẫu (thép 1 nhịp / nhiều nhịp / BTCT; có, không cầu trục; có, không văn phòng)
+nhaxuong mau
+# Nạp một mẫu: in các ô đã điền, ghi tệp mô hình
+nhaxuong mau T24-8-9-10T -o xuong.json
+# Ô mô tả bằng chữ (có dấu hoặc không dấu)
+nhaxuong mota "xưởng 48x96m nhịp 24 bước 8 cao 9m cầu trục 10T văn phòng 2 tầng đầu hồi" -o xuong.json
+# Bắt đầu từ mẫu, mô tả chỉ ghi đè các ô được nhắc tới
+nhaxuong mota "cao 9m cầu trục 10T" --mau T24-6-8-5T -o xuong.json
+# Sau đó dùng như mọi tệp mô hình
+nhaxuong ve xuong.json -o ket_qua
+```
+
+Lệnh `mota` in ba phần: **ĐÃ HIỂU** (ô ← đoạn chữ gốc), **CÁC Ô** (giá trị cuối kèm nguồn: mô tả / mẫu / mặc định / tự tính) và
+thông báo (phần chưa hiểu, giá trị đã suy ra, cảnh báo). Mã thoát 2 nếu mô hình có lỗi.
+
+Bộ đọc hiểu các cách viết sau (không phân biệt hoa thường, có dấu hay không dấu):
+
+| Ô | Ví dụ |
+|---|---|
+| Kích thước | `48x96m`, `48 × 96`, `rộng 48m dài 96m`, `2x30x120` (số nhịp × nhịp × dài) |
+| Nhịp | `nhịp 24`, `2 nhịp 24m`, `2 nhịp x 18m`, `nhịp 2x24`, `nhịp 24+30`, `3 nhịp` (chia đều bề rộng) |
+| Bước, cao | `bước 8`, `bước cột 7,5m`, `cao 9m`, `cao độ đỉnh cột +9.000`, `cao đỉnh mái 12m` (tự suy ra đỉnh cột) |
+| Cầu trục | `cầu trục 10T`, `2 cầu trục 5 tấn`, `cầu trục 10/3,2T`, `… mỗi nhịp`, `… ở nhịp 2`, `chế độ nặng`, `không cầu trục` |
+| Văn phòng | `văn phòng 2 tầng`, `văn phòng 12m 2 tầng`, `đầu hồi` / `đầu hồi phải`, `tầng cao 3,3m`, `không văn phòng` |
+| Khác | `khung BTCT` / `thép tiền chế`, `dốc mái 8%`, `có cửa trời`, `vùng gió II-B`, `địa hình C`, `tại KCN Quế Võ, Bắc Ninh`, tên đầu câu (`Xưởng cơ khí …`) |
+
+Đơn vị: có `mm` là mm, có `m` là mét; số trần ≤ 200 hiểu là mét, lớn hơn là mm. Từ nào không khớp mẫu câu nào được báo "Chưa hiểu"
+để người dùng kiểm tra, phần mềm không đoán.
+
+Khi dựng mô hình từ các ô: ô trống lấy mặc định và ghi rõ; chưa nhập nhịp thì chia bề rộng theo nhịp tối đa (thép 36 m, BTCT 24 m);
+đỉnh ray và λ cầu trục tự chọn bằng bộ kiểm tra khe hở cầu trục của mô hình (mốc 3), lấy đỉnh ray cao nhất còn đạt; văn phòng đặt ở
+đầu hồi, ưu tiên nhịp không có cầu trục, chiều dài làm tròn theo bước cột (cảnh báo nếu văn phòng nằm dưới đường chạy cầu trục);
+nhà dài tự khai báo thêm khoang giằng để khoảng cách giữa hai khoang ≤ 60 m. Thư viện mẫu là `src/NhaXuong.Core/CauHinh/thu_vien_mau.json`;
+công ty chép tệp này, sửa / thêm mẫu và dùng `--thu-vien <tep.json>`. Tệp mô hình của 13 mẫu có sẵn trong `mau/thu_vien_mau/`.
+
+## Rà soát theo tiêu chuẩn (mốc 12)
+
+```
+nhaxuong rasoat mau/mau1_thep_1nhip_24x72.json --xuat ra/ --png
+```
+
+Kiểm tra mô hình theo bảng quy tắc `src/NhaXuong.Core/CauHinh/ra_soat_tieu_chuan.json` (QCVN 06:2022/BXD + Sửa đổi 1:2023 và các
+tiêu chuẩn liên quan): số lối ra, phân tán lối ra, kích thước và chiều mở cửa thoát nạn, khoảng cách thoát nạn đo theo đường đi thực,
+hành lang, số lối ra tầng văn phòng; bậc thang (h, b, 2h + b, dốc, bề rộng vế, chiếu nghỉ, thông thuỷ), lan can; tĩnh không cầu trục.
+Mỗi lỗi / cảnh báo ghi vị trí theo trục và tầng, điều khoản, mức độ, đề xuất và ô dữ liệu cần sửa.
+
+Đầu ra: `<ten>_RA-SOAT.pdf / .docx / .md / .csv` và mặt bằng rà soát `<ten>_RA-SOAT.dxf` (+ `_RA-SOAT-TANG-n.dxf` cho tầng văn phòng).
+Mã thoát 3 khi còn lỗi. Thông số công trình nhập trong mục tuỳ chọn `raSoat` của tệp JSON:
+
+```json
+"raSoat": { "hangNguyHiemChayNo": "C2", "bacChiuLua": "II", "capNguyHiemKetCau": "S0",
+            "soNguoiXuong": 60, "soNguoiVanPhongMoiTang": 15, "coSprinkler": false,
+            "boQua": [ { "ma": "TN-07", "lyDo": "Đã tính riêng theo Phụ lục G" } ] }
+```
+
+Quy tắc đánh dấu "cần đối chiếu" là giá trị tham khảo (đặc biệt bảng khoảng cách thoát nạn nhà F5): kỹ sư PCCC sửa trong tệp cấu hình,
+tắt quy tắc bằng `"bat": false`, hoặc thay cả bảng bằng `--quy-tac-ra-soat <tep.json>`.
+
 ## Tải trọng và tổ hợp
 
 ```bash
@@ -300,6 +363,27 @@ mới đến khi ổn định. Đầu ra: `<ten>_THUYET-MINH-BTCT.docx/.pdf` (s�
 Sức chịu tải nền lấy `ketCau.diaChat.sucChiuTai`, cọc lấy `ketCau.coc {canh, chieuDai, sucChiuTai}`. Đổi cấp bê tông khung thì đổi
 đồng thời `ket_cau.json` (E của bộ giải) – phần mềm cảnh báo khi hai nơi khác nhau.
 
+## Plugin AutoCAD và hộp thoại nhập liệu (mốc 13)
+
+Lệnh **`NHAXUONG`** trong AutoCAD mở hộp thoại tiếng Việt, rồi vẽ thẳng bộ bản vẽ (kiến trúc và/hoặc kết cấu) vào bản vẽ đang mở,
+dùng layer, kiểu chữ, kiểu kích thước, block theo `chuan_ban_ve.json` của công ty; mỗi tờ một layout có viewport đúng tỷ lệ.
+Lớp vẽ AutoCAD và bộ ghi DXF dùng **chung một giao diện** (`IBeMatVe` + `TrinhPhatVe`), nên DXF và bản vẽ AutoCAD giống nhau (có test so sánh).
+
+- **Phiên bản mục tiêu:** AutoCAD **2025** (.NET 8, gói NuGet `AutoCAD.NET` 25.0.1). Bản build này cũng dự kiến chạy trên 2026;
+  2027 (.NET 10) build bằng `-AutoCAD 2027` khi máy có SDK .NET 10.
+- **Hộp thoại:** chọn mẫu xưởng, ô mô tả bằng chữ, mọi thông số theo trang (Công trình, Khối nhà, Cầu trục, Văn phòng, Kiến trúc, Mái,
+  Cầu thang, Kết cấu, Rà soát), nút Mới / Mở / Lưu phương án `.json`, kiểm tra tức thì (bấm vào lỗi để nhảy tới ô sai), xem trước bản vẽ.
+- **Ứng dụng độc lập** `NhaXuongHopThoai.exe`: cùng hộp thoại, không cần AutoCAD, xuất DXF.
+
+```powershell
+.\build.ps1                 # build plugin (AutoCAD 2025) + ứng dụng độc lập vào dist\
+.\build.ps1 -AutoCAD 2027   # build cho AutoCAD 2027 (.NET 10)
+.\caidat.ps1                # cài bundle vào %APPDATA%\Autodesk\ApplicationPlugins (đóng AutoCAD trước)
+.\caidat.ps1 -GoBo          # gỡ
+```
+
+Chi tiết: [HUONG_DAN_AUTOCAD.md](HUONG_DAN_AUTOCAD.md). Ảnh demo hộp thoại: `mau/ket_qua_moc13/`.
+
 ## Cấu trúc solution
 
 ```
@@ -312,12 +396,16 @@ NhaXuong.sln
 │  ├─ LuuTru/               Đọc/ghi JSON có phiên bản schema
 │  ├─ QuyTac/BoTriKienTruc*  Tường bao, vách, văn phòng, tự bố trí + kiểm tra cửa, mã cửa, nền, ký hiệu mặt cắt/đứng,
 │  │                         mái (BoTriKienTruc.Mai: mặt mái, máng xối, ống thoát nước, cửa trời, tấm lấy sáng, cao độ, khe hở cầu trục)
+│  ├─ GiaoDien/             Mốc 13: NutTruong (cây ô nhập theo mô hình), NhanTruong (nhãn tiếng Việt, nhan_truong.json), PhuongAnNhap (mở/lưu/mẫu/mô tả)
+│  ├─ NhapNhanh/            Mốc 12: ThongSoNhanh (các ô nhập nhanh), ThuVienMau (thư viện mẫu xưởng), DocMoTa (đọc mô tả bằng chữ),
+│  │                         DungTuThongSo (ô → CongTrinh, tự chọn đỉnh ray theo khe hở, văn phòng, khoang giằng)
 │  ├─ KetCau/               Mô hình kết cấu (MoHinhKetCau: khung ngang, cột, dầm cầu trục, xà gồ, giằng, móng, văn phòng, cốt thép sơ bộ, kiểm tra)
 │  │                         và DungKetCau (dựng từ lưới trục / cột / mái kiến trúc + ket_cau.json)
-│  └─ CauHinh/              quy_tac_thiet_ke.json, kien_truc.json, ket_cau.json (nhúng sẵn): bước quy chuẩn, giới hạn khe nhiệt kèm nguồn TCVN, quy tắc kiến trúc
+│  └─ CauHinh/              quy_tac_thiet_ke.json, kien_truc.json, ket_cau.json, thu_vien_mau.json (nhúng sẵn): bước quy chuẩn, giới hạn khe nhiệt kèm nguồn TCVN, quy tắc kiến trúc
 ├─ src/NhaXuong.Drawing     net48 + net8.0 (netDxf chỉ phát hành cho net48/net6+)
 │  ├─ TrungGian/            Lớp vẽ trung gian: đường, đa tuyến, chữ, kích thước, tô, block, tờ giấy
-│  ├─ BoGhi/                IBoGhiBanVe + BoGhiDxf (netDxf), BoGhiHoSoDxf (layout + viewport mỗi tờ), BoGhiPdf (PDFsharp, vector)
+│  ├─ BoGhi/                IBoGhiBanVe + BoGhiDxf (netDxf), BoGhiHoSoDxf (layout + viewport mỗi tờ), BoGhiPdf (PDFsharp, vector);
+│  │                         mốc 13: IBeMatVe (mặt vẽ chung), TrinhPhatVe, BeMatDxf, BeMatGhiLai (test)
 │  ├─ BoCuc/                Đo chữ theo số đo Arial, tự kiểm tra chồng chữ/đè kích thước/tràn khung, KiemTraHoSo (cả bộ tờ)
 │  ├─ BanVe/                ToGiay, MatBangCoSo, MatBangDinhVi, MatBangKienTruc (cả nhà / từng tầng văn phòng), BangThongKeCua,
 │  │                         MatBangMai, HinhDungCoSo (cao độ, ghi chú vật liệu, ký hiệu chi tiết), MatDung, MatCat,
@@ -340,6 +428,10 @@ NhaXuong.sln
 │  └─ CauHinh/              tai_trong.json, noi_luc.json, thiet_ke_thep.json, bang_phi_e.json, thiet_ke_btct.json (nhúng sẵn):
 │                            hệ số tải kèm điều khoản; vật liệu E, liên kết mặc định; vật liệu thép/BTCT, giới hạn, thư viện tiết diện; bảng φe
 ├─ src/NhaXuong.Cli         net8.0 – lệnh `nhaxuong`
+├─ src/NhaXuong.UngDung     net48 + net8.0 – mốc 13: LapBoBanVe (lập bộ KT/KC từ mô hình, dùng chung cho plugin và ứng dụng độc lập), XemTruoc
+├─ src/NhaXuong.GiaoDien    net48 + net8.0-windows (WinForms) – hộp thoại HopThoaiNhaXuong, TrinhDungO (ô nhập sinh từ mô hình), KhungXemTruoc
+├─ src/NhaXuong.HopThoai    ứng dụng độc lập NhaXuongHopThoai.exe (hộp thoại + xuất DXF, không cần AutoCAD)
+├─ src/NhaXuong.AutoCAD     net8.0-windows x64 – plugin: lệnh NHAXUONG / NHAXUONG_DWG / NHAXUONG_CHUAN, BeMatAutoCad, BoGhiAutoCad, PackageContents.xml
 ├─ tests/NhaXuong.Tests     xUnit – chia trục, đặt tên trục, kiểm tra dữ liệu, bố trí cột, khe nhiệt, bản vẽ, kết cấu (xà gồ, giằng, móng)
 ├─ tests/NhaXuong.Structural.Tests  xUnit – tải trọng (số liệu tính tay, ví dụ IBST), tổ hợp, Excel; bộ giải (lời giải tay, cân bằng, 3 mẫu)
 ├─ mau/                     3 mô hình mẫu + ket_qua/ (DXF, PNG; tai_trong/, noi_luc/) + ket_qua_moc5/ (PDF A1 + DXF) + ket_qua_moc6/ (KC) + ket_qua_moc8/ (bộ KC đã tính + thuyết minh)
@@ -348,7 +440,7 @@ NhaXuong.sln
                             kiem_chung_thep.py (tính tay độc lập thiết kế thép), kiem_chung_btct.py (lời giải tay BTCT & móng)
 ```
 
-Các mốc sau dự kiến thêm liên kết, chân cột trong `NhaXuong.Structural`, `NhaXuong.Etabs`, `NhaXuong.Revit`, `NhaXuong.AutoCAD`.
+Các mốc sau dự kiến thêm liên kết, chân cột trong `NhaXuong.Structural`, `NhaXuong.Etabs`, `NhaXuong.Revit`.
 
 ## Thay chuẩn công ty
 

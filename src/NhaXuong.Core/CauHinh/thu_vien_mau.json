@@ -1,0 +1,96 @@
+{
+  "ghiChu": "Thư viện mẫu nhà xưởng chọn nhanh (mốc 12). Mỗi mẫu là bộ ô nhập nhanh (đơn vị: mm, tấn, %); ô không ghi thì lấy mặc định khi dựng mô hình. Công ty thêm/sửa mẫu bằng cách chép tệp này và dùng --thu-vien <tep.json>. Thông số là cấu hình điển hình để bắt đầu, không phải kết quả tính: đỉnh ray, λ cầu trục tự chọn theo khe hở, tiết diện do các mốc tính toán chọn.",
+  "mau": [
+    {
+      "ma": "TK18-6-7",
+      "ten": "Kho thép 1 nhịp 18 m, không cầu trục",
+      "nhom": "Thép 1 nhịp",
+      "moTa": "18 × 48 m, bước 6 m, đỉnh cột +7,0 m, dốc 10 %. Kho nhỏ, xưởng nhẹ.",
+      "thongSo": { "loaiKhung": "ThepTienChe", "nhip": [18000], "chieuDai": 48000, "buoc": 6000, "caoDoDinhCot": 7000, "doDocMai": 10, "sucNangCauTruc": 0, "soTangVanPhong": 0 }
+    },
+    {
+      "ma": "T24-6-8-VP2",
+      "ten": "Xưởng thép 1 nhịp 24 m + văn phòng 2 tầng",
+      "nhom": "Thép 1 nhịp",
+      "moTa": "24 × 60 m, bước 6 m, đỉnh cột +8,0 m, không cầu trục, văn phòng 2 tầng đầu hồi trục 1 dài 12 m.",
+      "thongSo": { "loaiKhung": "ThepTienChe", "nhip": [24000], "chieuDai": 60000, "buoc": 6000, "caoDoDinhCot": 8000, "doDocMai": 10, "sucNangCauTruc": 0, "soTangVanPhong": 2, "viTriVanPhong": "DauHoiDau", "chieuDaiVanPhong": 12000, "chieuCaoTangVanPhong": 3600 }
+    },
+    {
+      "ma": "T24-6-8-5T",
+      "ten": "Xưởng thép 1 nhịp 24 m, cầu trục 5 T",
+      "nhom": "Thép 1 nhịp",
+      "moTa": "24 × 72 m, bước 6 m, đỉnh cột +8,0 m, cầu trục 5 T (giống mẫu 1).",
+      "thongSo": { "loaiKhung": "ThepTienChe", "nhip": [24000], "chieuDai": 72000, "buoc": 6000, "caoDoDinhCot": 8000, "doDocMai": 10, "sucNangCauTruc": 5, "soTangVanPhong": 0 }
+    },
+    {
+      "ma": "T24-8-9-10T",
+      "ten": "Xưởng thép 1 nhịp 24 m, bước 8 m, cầu trục 10 T",
+      "nhom": "Thép 1 nhịp",
+      "moTa": "24 × 96 m, bước 8 m, đỉnh cột +9,0 m, cầu trục 10 T.",
+      "thongSo": { "loaiKhung": "ThepTienChe", "nhip": [24000], "chieuDai": 96000, "buoc": 8000, "caoDoDinhCot": 9000, "doDocMai": 10, "sucNangCauTruc": 10, "soTangVanPhong": 0 }
+    },
+    {
+      "ma": "T30-7.5-10-10T",
+      "ten": "Xưởng thép 1 nhịp 30 m, bước 7,5 m, cầu trục 10 T",
+      "nhom": "Thép 1 nhịp",
+      "moTa": "30 × 90 m, bước 7,5 m, đỉnh cột +10,0 m, cầu trục 10 T.",
+      "thongSo": { "loaiKhung": "ThepTienChe", "nhip": [30000], "chieuDai": 90000, "buoc": 7500, "caoDoDinhCot": 10000, "doDocMai": 10, "sucNangCauTruc": 10, "soTangVanPhong": 0 }
+    },
+    {
+      "ma": "T36-9-12-20T",
+      "ten": "Xưởng thép 1 nhịp 36 m, bước 9 m, cầu trục 20 T",
+      "nhom": "Thép 1 nhịp",
+      "moTa": "36 × 108 m, bước 9 m, đỉnh cột +12,0 m, cầu trục 20 T chế độ trung bình.",
+      "thongSo": { "loaiKhung": "ThepTienChe", "nhip": [36000], "chieuDai": 108000, "buoc": 9000, "caoDoDinhCot": 12000, "doDocMai": 10, "sucNangCauTruc": 20, "soTangVanPhong": 0 }
+    },
+    {
+      "ma": "T2x24-8-9-10T-VP2",
+      "ten": "Xưởng thép 2 nhịp 24 m, cầu trục 10 T + văn phòng 2 tầng",
+      "nhom": "Thép nhiều nhịp",
+      "moTa": "48 × 96 m (2 × 24), bước 8 m, đỉnh cột +9,0 m, cầu trục 10 T mỗi nhịp, văn phòng 2 tầng đầu hồi trục 1.",
+      "thongSo": { "loaiKhung": "ThepTienChe", "nhip": [24000, 24000], "chieuDai": 96000, "buoc": 8000, "caoDoDinhCot": 9000, "doDocMai": 10, "sucNangCauTruc": 10, "soTangVanPhong": 2, "viTriVanPhong": "DauHoiDau", "chieuDaiVanPhong": 16000, "chieuCaoTangVanPhong": 3600 }
+    },
+    {
+      "ma": "T2x24-7.5-10.5-5T-VP3",
+      "ten": "Xưởng thép 2 nhịp 24 m, cầu trục 5 T nhịp 2 + văn phòng 3 tầng nhịp 1",
+      "nhom": "Thép nhiều nhịp",
+      "moTa": "48 × 90 m, bước 7,5 m, đỉnh cột +10,5 m, cầu trục 5 T chỉ ở nhịp 2, văn phòng 3 tầng ở nhịp 1 đầu hồi trục 1 (không vướng cầu trục).",
+      "thongSo": { "loaiKhung": "ThepTienChe", "nhip": [24000, 24000], "chieuDai": 90000, "buoc": 7500, "caoDoDinhCot": 10500, "doDocMai": 10, "sucNangCauTruc": 5, "nhipCoCauTruc": [2], "soTangVanPhong": 3, "viTriVanPhong": "DauHoiDau", "chieuDaiVanPhong": 15000, "chieuCaoTangVanPhong": 3300 }
+    },
+    {
+      "ma": "T2x30-6-10.5-10T",
+      "ten": "Xưởng thép 2 nhịp 30 m, cầu trục 10 T, cửa trời",
+      "nhom": "Thép nhiều nhịp",
+      "moTa": "60 × 120 m (2 × 30), bước 6 m, đỉnh cột +10,5 m, cầu trục 10 T mỗi nhịp, có cửa trời (giống mẫu 2, không khai báo khe nhiệt).",
+      "thongSo": { "loaiKhung": "ThepTienChe", "nhip": [30000, 30000], "chieuDai": 120000, "buoc": 6000, "caoDoDinhCot": 10500, "doDocMai": 10, "cuaTroi": true, "sucNangCauTruc": 10, "soTangVanPhong": 0 }
+    },
+    {
+      "ma": "TK3x24-8-8",
+      "ten": "Kho thép 3 nhịp 24 m, không cầu trục",
+      "nhom": "Thép nhiều nhịp",
+      "moTa": "72 × 120 m (3 × 24), bước 8 m, đỉnh cột +8,0 m, kho hàng không cầu trục.",
+      "thongSo": { "loaiKhung": "ThepTienChe", "nhip": [24000, 24000, 24000], "chieuDai": 120000, "buoc": 8000, "caoDoDinhCot": 8000, "doDocMai": 10, "sucNangCauTruc": 0, "soTangVanPhong": 0 }
+    },
+    {
+      "ma": "B18-6-7.2-VP2",
+      "ten": "Xưởng BTCT 1 nhịp 18 m + văn phòng 2 tầng",
+      "nhom": "BTCT",
+      "moTa": "18 × 54 m, bước 6 m, đỉnh cột +7,2 m, dốc 15 %, văn phòng 2 tầng đầu hồi trục 1 dài 12 m (gần mẫu 3, không trục phụ).",
+      "thongSo": { "loaiKhung": "Btct", "nhip": [18000], "chieuDai": 54000, "buoc": 6000, "caoDoDinhCot": 7200, "doDocMai": 15, "sucNangCauTruc": 0, "soTangVanPhong": 2, "viTriVanPhong": "DauHoiDau", "chieuDaiVanPhong": 12000, "chieuCaoTangVanPhong": 3600 }
+    },
+    {
+      "ma": "B24-6-9-5T",
+      "ten": "Xưởng BTCT 1 nhịp 24 m, cầu trục 5 T",
+      "nhom": "BTCT",
+      "moTa": "24 × 72 m, bước 6 m, đỉnh cột +9,0 m, cầu trục 5 T.",
+      "thongSo": { "loaiKhung": "Btct", "nhip": [24000], "chieuDai": 72000, "buoc": 6000, "caoDoDinhCot": 9000, "doDocMai": 15, "sucNangCauTruc": 5, "soTangVanPhong": 0 }
+    },
+    {
+      "ma": "BK18-6-6",
+      "ten": "Kho BTCT 1 nhịp 18 m, không cầu trục",
+      "nhom": "BTCT",
+      "moTa": "18 × 36 m, bước 6 m, đỉnh cột +6,0 m, dốc 15 %.",
+      "thongSo": { "loaiKhung": "Btct", "nhip": [18000], "chieuDai": 36000, "buoc": 6000, "caoDoDinhCot": 6000, "doDocMai": 15, "sucNangCauTruc": 0, "soTangVanPhong": 0 }
+    }
+  ]
+}

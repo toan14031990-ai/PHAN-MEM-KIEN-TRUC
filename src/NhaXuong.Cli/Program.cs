@@ -22,6 +22,11 @@ namespace NhaXuong.Cli
         private const string HuongDan = @"NHÀ XƯỞNG – công cụ dòng lệnh
 
 Cách dùng:
+  nhaxuong mau [<MA>] [-o <tep.json>]               Thư viện mẫu xưởng: liệt kê, hoặc nạp một mẫu (điền sẵn thông số)
+                                                   và ghi tệp mô hình (xem: nhaxuong mau --help)
+  nhaxuong mota ""<mô tả>"" [-o <tep.json>] [--mau <MA>]
+                                                   Đọc mô tả bằng chữ (vd ""xưởng 48x96m nhịp 24 bước 8 cao 9m cầu trục
+                                                   10T văn phòng 2 tầng đầu hồi""), điền các ô, ghi tệp mô hình + kiểm tra
   nhaxuong ve <tep.json> -o <thu_muc> [tuỳ chọn]   Kiểm tra dữ liệu, dựng mô hình, xuất bộ bản vẽ DXF:
                                                    MB định vị, MB kiến trúc, MB từng tầng văn phòng, mái,
                                                    mặt đứng, mặt cắt, chi tiết cầu thang, thống kê cửa
@@ -46,6 +51,9 @@ Cách dùng:
   nhaxuong hosokc <tep.json> --pdf <ten.pdf>        BỘ HỒ SƠ KẾT CẤU theo tiết diện đã tính: thiết kế thép → BTCT + móng,
                                                    bản vẽ KC PDF + DXF (bìa, danh mục, ghi chú, cảnh báo), thuyết minh
                                                    một tập có mục lục (xem: nhaxuong hosokc --help)
+  nhaxuong rasoat <tep.json> --xuat <thu_muc>       RÀ SOÁT THEO TIÊU CHUẨN: thoát nạn, cửa, cầu thang, lan can, PCCC cơ bản
+                                                   (QCVN 06:2022), tĩnh không cầu trục; báo cáo PDF/Word/MD/CSV + mặt bằng
+                                                   rà soát DXF (xem: nhaxuong rasoat --help)
 
 Tuỳ chọn:
   --ty-le <100|200|…>        Cố định tỷ lệ (mặc định: tự chọn 1:100 hoặc 1:200)
@@ -75,6 +83,13 @@ Tuỳ chọn riêng của lệnh xuat:
             if (args[0] == "thietke-btct") return LenhThietKeBtct.Chay(args.Skip(1).ToArray());
             if (args[0] == "thietke") return LenhThietKe.Chay(args.Skip(1).ToArray());
             if (args[0] == "hosokc") return LenhHoSoKetCau.Chay(args.Skip(1).ToArray());
+            if (args[0] == "rasoat") return LenhRaSoat.Chay(args.Skip(1).ToArray());
+            try
+            {
+                if (args[0] == "mau") return LenhNhapNhanh.ChayMau(args.Skip(1).ToArray());
+                if (args[0] == "mota") return LenhNhapNhanh.ChayMoTa(args.Skip(1).ToArray());
+            }
+            catch (ArgumentException ex) { Console.Error.WriteLine(ex.Message); return 1; }
             try
             {
                 var lenh = args[0];
@@ -315,6 +330,8 @@ Tuỳ chọn riêng của lệnh xuat:
             }
             catch (Exception ex) { Console.WriteLine("[PNG] Không chạy được python3: " + ex.Message); }
         }
+
+        public static void VePngCong(string dxf, string kho = "A1") => VePng(dxf, kho);
 
         private static void VePng(string dxf, string kho = "A1")
         {

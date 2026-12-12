@@ -1,0 +1,65 @@
+{
+  "schemaVersion": "1.4",
+  "thongTin": {
+    "ten": "Xưởng cơ khí",
+    "hangMuc": "NHÀ XƯỞNG",
+    "chuDauTu": "",
+    "diaDiem": {
+      "ten": "KCN Quế Võ, Bắc Ninh",
+      "vungGio": "II-B",
+      "dangDiaHinh": "B"
+    },
+    "cotNen": 0,
+    "maHoSo": "",
+    "giaiDoan": ""
+  },
+  "khoiNha": {
+    "loaiKhung": "Btct",
+    "phuongPhapThiCong": "LapGhep",
+    "moiTruongNhiet": "KhongSuoi",
+    "nhip": [
+      18000
+    ],
+    "chiaBuoc": {
+      "chieuDaiTong": 54000,
+      "buocMongMuon": 6000
+    },
+    "caoDoDinhCot": 7200,
+    "doDocMai": 15,
+    "cuaTroi": false,
+    "trucPhu": [],
+    "kheNhiet": {
+      "cheDo": "TuDong",
+      "taiTruc": [],
+      "beRong": 1000
+    },
+    "baoChe": {
+      "mepNgoaiDenTruc": 220,
+      "vatLieuTuong": "",
+      "vatLieuMai": ""
+    }
+  },
+  "cauTruc": [],
+  "khoiVanPhong": {
+    "tuTrucNgang": "8",
+    "denTrucNgang": "10",
+    "tuTrucDoc": "A",
+    "denTrucDoc": "B",
+    "soTang": 2,
+    "chieuCaoTang": [
+      3300
+    ],
+    "phong": [],
+    "cotNenTang1": 0,
+    "tongChieuCao": 6600
+  },
+  "cauKien": {
+    "cot": [],
+    "dam": [],
+    "keo": [],
+    "san": [],
+    "tuong": [],
+    "cua": [],
+    "mai": []
+  }
+}

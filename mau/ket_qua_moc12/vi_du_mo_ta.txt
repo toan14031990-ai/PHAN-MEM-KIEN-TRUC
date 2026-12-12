@@ -1,0 +1,231 @@
+################ VÍ DỤ 1
+$ nhaxuong mota "xưởng 48x96m nhịp 24 bước 8 cao 9m cầu trục 10T văn phòng 2 tầng đầu hồi" -o mau/ket_qua_moc12/vi_du_1.json
+MÔ TẢ: xưởng 48x96m nhịp 24 bước 8 cao 9m cầu trục 10T văn phòng 2 tầng đầu hồi
+
+ĐÃ HIỂU:
+  Cầu trục (T)                   10                     ← "cầu trục 10T"
+  Văn phòng (số tầng)            2                      ← "văn phòng 2 tầng"
+  Vị trí văn phòng               đầu hồi trục 1         ← "đầu hồi"
+  Nhịp (m)                       24                     ← "nhịp 24"
+  Bề rộng nhà (m)                48                     ← "48x96m"
+  Chiều dài nhà (m)              96                     ← "48x96m"
+  Bước cột (m)                   8                      ← "bước 8"
+  Cao độ đỉnh cột (m)            9                      ← "cao 9m"
+
+CÁC Ô:
+  Tên công trình                 Nhà xưởng 48 × 96 m        [mặc định]
+  Vùng gió                       II-B                       [mặc định]
+  Dạng địa hình                  B                          [mặc định]
+  Loại khung                     Thép tiền chế              [mặc định]
+  Bề rộng nhà (m)                48                         [mô tả]
+  Nhịp (m)                       24 + 24                    [mô tả]
+  Chiều dài nhà (m)              96                         [mô tả]
+  Bước cột (m)                   8                          [mô tả]
+  Cao độ đỉnh cột (m)            9                          [mô tả]
+  Độ dốc mái (%)                 10                         [mặc định]
+  Cửa trời                       không                      [mặc định]
+  Cầu trục (T)                   10                         [mô tả]
+  Số cầu trục mỗi nhịp           1                          [mặc định]
+  Nhịp có cầu trục               1, 2                       [mặc định]
+  Chế độ làm việc cầu trục       TrungBinh                  [mặc định]
+  Văn phòng (số tầng)            2                          [mô tả]
+  Vị trí văn phòng               đầu hồi trục 1             [mô tả]
+  Chiều dài văn phòng (m)        12                         [mặc định]
+  Chiều cao tầng văn phòng (m)   3,6                        [mặc định]
+  [THÔNG TIN] Ô 'vungGio': Chưa nhập vùng gió: tạm lấy II-B. Hãy nhập theo địa điểm xây dựng (TCVN 2737:2023 phụ lục F).
+  [THÔNG TIN] Ô 'chieuDaiVanPhong': Văn phòng dài 12 m được làm tròn theo bước cột: 2 bước = 16 m.
+  [CẢNH BÁO] Ô 'viTriVanPhong': Khối văn phòng 2 tầng (cao 7,2 m) nằm trong nhịp 1 có cầu trục, đỉnh ray +5,9: đường chạy cầu trục phải dừng trước trục 3 (có chặn cuối ray), hoặc chuyển văn phòng sang nhịp không có cầu trục / ra ngoài nhà. Kỹ sư kiểm tra điểm dừng ray và chặn cuối ray khi triển khai.
+  [THÔNG TIN] Ô 'sucNangCauTruc': Cầu trục nhịp 1: Q = 10 T, Lk = 22 m, λ = 1000 mm, đỉnh ray tự chọn +6,1 (đạt khe hở với Hk = 1900 mm tra bảng). Kỹ sư thay bằng số liệu catalogue cầu trục thực.
+  [THÔNG TIN] Ô 'sucNangCauTruc': Cầu trục nhịp 2: Q = 10 T, Lk = 22 m, λ = 1000 mm, đỉnh ray tự chọn +6,1 (đạt khe hở với Hk = 1900 mm tra bảng). Kỹ sư thay bằng số liệu catalogue cầu trục thực.
+  [THÔNG TIN] Ô 'ketCau.khoangGiang': Nhà dài 96 m: đặt khoang giằng mái + cột tại khoang 2, 6, 11 để khoảng cách giữa hai khoang giằng ≤ 60 m.
+
+Đã ghi tệp mô hình: mau/ket_qua_moc12/vi_du_1.json
+  [CẢNH BÁO] Ô 'khoiNha.chiaBuoc.buocMongMuon': Bước 8 m lệch các bước quy chuẩn hay dùng (6 m; 7,5 m; 9 m; 12 m).
+  [CẢNH BÁO] Ô 'ketCau.diaChat.sucChiuTai': Chưa nhập sức chịu tải nền R; móng sơ bộ tính với R = 150 kPa (cấu hình). Nhập theo báo cáo khảo sát địa chất.
+=> Dựng được mô hình: 13 trục ngang, 3 trục dọc, 51 cột, 59 cửa, 15 phòng, 1 cầu thang; 2 cảnh báo. Xuất bản vẽ: nhaxuong ve mau/ket_qua_moc12/vi_du_1.json -o <thu_muc>
+(mã thoát 0)
+
+################ VÍ DỤ 2
+$ nhaxuong mota "Xưởng cơ khí khung BTCT rộng 18m dài 54m bước 6m cao 7,2m, văn phòng 2 tầng đầu hồi phải, tầng cao 3,3m, tại KCN Quế Võ, Bắc Ninh, vùng gió II-B, địa hình B" -o mau/ket_qua_moc12/vi_du_2.json
+MÔ TẢ: Xưởng cơ khí khung BTCT rộng 18m dài 54m bước 6m cao 7,2m, văn phòng 2 tầng đầu hồi phải, tầng cao 3,3m, tại KCN Quế Võ, Bắc Ninh, vùng gió II-B, địa hình B
+
+ĐÃ HIỂU:
+  Chiều cao tầng văn phòng (m)   3,3                    ← "tầng cao 3,3m"
+  Văn phòng (số tầng)            2                      ← "văn phòng 2 tầng"
+  Vị trí văn phòng               đầu hồi trục cuối      ← "đầu hồi phải"
+  Bề rộng nhà (m)                18                     ← "rộng 18m"
+  Chiều dài nhà (m)              54                     ← "dài 54m"
+  Bước cột (m)                   6                      ← "bước 6m"
+  Cao độ đỉnh cột (m)            7,2                    ← "cao 7,2m"
+  Loại khung                     BTCT                   ← "khung BTCT"
+  Vùng gió                       II-B                   ← "vùng gió II-B"
+  Dạng địa hình                  B                      ← "địa hình B"
+  Địa điểm                       KCN Quế Võ, Bắc Ninh   ← "tại KCN Quế Võ, Bắc Ninh"
+  Tên công trình                 Xưởng cơ khí           ← "Xưởng cơ khí"
+
+CÁC Ô:
+  Tên công trình                 Xưởng cơ khí               [mô tả]
+  Địa điểm                       KCN Quế Võ, Bắc Ninh       [mô tả]
+  Vùng gió                       II-B                       [mô tả]
+  Dạng địa hình                  B                          [mô tả]
+  Loại khung                     BTCT                       [mô tả]
+  Bề rộng nhà (m)                18                         [mô tả]
+  Nhịp (m)                       18                         [mặc định]
+  Chiều dài nhà (m)              54                         [mô tả]
+  Bước cột (m)                   6                          [mô tả]
+  Cao độ đỉnh cột (m)            7,2                        [mô tả]
+  Độ dốc mái (%)                 15                         [mặc định]
+  Cửa trời                       không                      [mặc định]
+  Cầu trục (T)                   không                      [mặc định]
+  Văn phòng (số tầng)            2                          [mô tả]
+  Vị trí văn phòng               đầu hồi trục cuối          [mô tả]
+  Chiều dài văn phòng (m)        12                         [mặc định]
+  Chiều cao tầng văn phòng (m)   3,3                        [mô tả]
+  [THÔNG TIN] Ô 'nhip': Chưa nhập nhịp: chia bề rộng 18 m thành 1 nhịp 18 m (nhịp tối đa mặc định 24 m cho khung BTCT).
+
+Đã ghi tệp mô hình: mau/ket_qua_moc12/vi_du_2.json
+=> Dựng được mô hình: 10 trục ngang, 2 trục dọc, 26 cột, 43 cửa, 15 phòng, 1 cầu thang; 0 cảnh báo. Xuất bản vẽ: nhaxuong ve mau/ket_qua_moc12/vi_du_2.json -o <thu_muc>
+(mã thoát 0)
+
+################ VÍ DỤ 3
+$ nhaxuong mota "kho 2x30x120m khung thép tiền chế, có cửa trời, cầu trục 10 tấn mỗi nhịp, dốc mái 8%" -o mau/ket_qua_moc12/vi_du_3.json
+MÔ TẢ: kho 2x30x120m khung thép tiền chế, có cửa trời, cầu trục 10 tấn mỗi nhịp, dốc mái 8%
+
+ĐÃ HIỂU:
+  Cầu trục (T)                   10                     ← "cầu trục 10 tấn mỗi nhịp"
+  Nhịp (m)                       30 + 30                ← "2x30x120m"
+  Chiều dài nhà (m)              120                    ← "2x30x120m"
+  Độ dốc mái (%)                 8                      ← "dốc mái 8%"
+  Cửa trời                       có                     ← "có cửa trời"
+  Loại khung                     Thép tiền chế          ← "khung thép tiền chế"
+
+CÁC Ô:
+  Tên công trình                 Nhà xưởng 60 × 120 m       [mặc định]
+  Vùng gió                       II-B                       [mặc định]
+  Dạng địa hình                  B                          [mặc định]
+  Loại khung                     Thép tiền chế              [mô tả]
+  Bề rộng nhà (m)                60                         [tự tính]
+  Nhịp (m)                       30 + 30                    [mô tả]
+  Chiều dài nhà (m)              120                        [mô tả]
+  Bước cột (m)                   6                          [mặc định]
+  Cao độ đỉnh cột (m)            9                          [mặc định]
+  Độ dốc mái (%)                 8                          [mô tả]
+  Cửa trời                       có                         [mô tả]
+  Cầu trục (T)                   10                         [mô tả]
+  Số cầu trục mỗi nhịp           1                          [mặc định]
+  Nhịp có cầu trục               1, 2                       [mặc định]
+  Chế độ làm việc cầu trục       TrungBinh                  [mặc định]
+  Văn phòng (số tầng)            không                      [mặc định]
+  [THÔNG TIN] Ô 'vungGio': Chưa nhập vùng gió: tạm lấy II-B. Hãy nhập theo địa điểm xây dựng (TCVN 2737:2023 phụ lục F).
+  [THÔNG TIN] Ô 'sucNangCauTruc': Cầu trục nhịp 1: Q = 10 T, Lk = 28 m, λ = 1000 mm, đỉnh ray tự chọn +5,9 (đạt khe hở với Hk = 1900 mm tra bảng). Kỹ sư thay bằng số liệu catalogue cầu trục thực.
+  [THÔNG TIN] Ô 'sucNangCauTruc': Cầu trục nhịp 2: Q = 10 T, Lk = 28 m, λ = 1000 mm, đỉnh ray tự chọn +5,9 (đạt khe hở với Hk = 1900 mm tra bảng). Kỹ sư thay bằng số liệu catalogue cầu trục thực.
+  [THÔNG TIN] Ô 'ketCau.khoangGiang': Nhà dài 120 m: đặt khoang giằng mái + cột tại khoang 2, 10, 19 để khoảng cách giữa hai khoang giằng ≤ 60 m.
+
+Đã ghi tệp mô hình: mau/ket_qua_moc12/vi_du_3.json
+  [CẢNH BÁO] Ô 'ketCau.diaChat.sucChiuTai': Chưa nhập sức chịu tải nền R; móng sơ bộ tính với R = 150 kPa (cấu hình). Nhập theo báo cáo khảo sát địa chất.
+=> Dựng được mô hình: 21 trục ngang, 3 trục dọc, 75 cột, 136 cửa, 0 phòng, 0 cầu thang; 1 cảnh báo. Xuất bản vẽ: nhaxuong ve mau/ket_qua_moc12/vi_du_3.json -o <thu_muc>
+(mã thoát 0)
+
+################ VÍ DỤ 4
+$ nhaxuong mota "xuong 48x90 nhip 24 buoc 7,5 cao dinh mai 12m cau truc 5T o nhip 2 van phong 3 tang" -o mau/ket_qua_moc12/vi_du_4.json
+MÔ TẢ: xuong 48x90 nhip 24 buoc 7,5 cao dinh mai 12m cau truc 5T o nhip 2 van phong 3 tang
+
+ĐÃ HIỂU:
+  Cầu trục (T)                   5                      ← "cau truc 5T o nhip 2"
+  Nhịp có cầu trục               2                      ← "cau truc 5T o nhip 2"
+  Văn phòng (số tầng)            3                      ← "van phong 3 tang"
+  Nhịp (m)                       24                     ← "nhip 24"
+  Bề rộng nhà (m)                48                     ← "48x90"
+  Chiều dài nhà (m)              90                     ← "48x90"
+  Bước cột (m)                   7,5                    ← "buoc 7,5"
+  Cao độ đỉnh cột (m)            (đỉnh mái 12)          ← "cao dinh mai 12m"
+  [THÔNG TIN] Ô 'caoDoDinhCot': Mô tả cho cao đỉnh mái 12 m: suy ra cao độ đỉnh cột ≈ 10,8 m (nửa nhịp 12 m, dốc 10 %).
+
+CÁC Ô:
+  Tên công trình                 Nhà xưởng 48 × 90 m        [mặc định]
+  Vùng gió                       II-B                       [mặc định]
+  Dạng địa hình                  B                          [mặc định]
+  Loại khung                     Thép tiền chế              [mặc định]
+  Bề rộng nhà (m)                48                         [mô tả]
+  Nhịp (m)                       24 + 24                    [mô tả]
+  Chiều dài nhà (m)              90                         [mô tả]
+  Bước cột (m)                   7,5                        [mô tả]
+  Cao độ đỉnh cột (m)            10,8                       [mô tả]
+  Độ dốc mái (%)                 10                         [mặc định]
+  Cửa trời                       không                      [mặc định]
+  Cầu trục (T)                   5                          [mô tả]
+  Số cầu trục mỗi nhịp           1                          [mặc định]
+  Nhịp có cầu trục               2                          [mô tả]
+  Chế độ làm việc cầu trục       TrungBinh                  [mặc định]
+  Văn phòng (số tầng)            3                          [mô tả]
+  Vị trí văn phòng               đầu hồi trục 1             [mặc định]
+  Chiều dài văn phòng (m)        12                         [mặc định]
+  Chiều cao tầng văn phòng (m)   3,6                        [mặc định]
+  [THÔNG TIN] Ô 'vungGio': Chưa nhập vùng gió: tạm lấy II-B. Hãy nhập theo địa điểm xây dựng (TCVN 2737:2023 phụ lục F).
+  [THÔNG TIN] Ô 'chieuDaiVanPhong': Văn phòng dài 12 m được làm tròn theo bước cột: 2 bước = 15 m.
+  [THÔNG TIN] Ô 'sucNangCauTruc': Cầu trục nhịp 2: Q = 5 T, Lk = 22 m, λ = 1000 mm, đỉnh ray tự chọn +8,7 (đạt khe hở với Hk = 1200 mm tra bảng). Kỹ sư thay bằng số liệu catalogue cầu trục thực.
+
+Đã ghi tệp mô hình: mau/ket_qua_moc12/vi_du_4.json
+=> Dựng được mô hình: 13 trục ngang, 3 trục dọc, 51 cột, 68 cửa, 18 phòng, 2 cầu thang; 0 cảnh báo. Xuất bản vẽ: nhaxuong ve mau/ket_qua_moc12/vi_du_4.json -o <thu_muc>
+(mã thoát 0)
+
+################ VÍ DỤ 5
+$ nhaxuong mota "xưởng 24x72 nhịp 24 có hầm ngầm" -o mau/ket_qua_moc12/vi_du_5.json
+MÔ TẢ: xưởng 24x72 nhịp 24 có hầm ngầm
+
+ĐÃ HIỂU:
+  Nhịp (m)                       24                     ← "nhịp 24"
+  Bề rộng nhà (m)                24                     ← "24x72"
+  Chiều dài nhà (m)              72                     ← "24x72"
+  [CẢNH BÁO] Ô 'moTa': Chưa hiểu: "hầm", "ngầm". Kiểm tra lại các ô hoặc nhập tay.
+
+CÁC Ô:
+  Tên công trình                 Nhà xưởng 24 × 72 m        [mặc định]
+  Vùng gió                       II-B                       [mặc định]
+  Dạng địa hình                  B                          [mặc định]
+  Loại khung                     Thép tiền chế              [mặc định]
+  Bề rộng nhà (m)                24                         [mô tả]
+  Nhịp (m)                       24                         [mô tả]
+  Chiều dài nhà (m)              72                         [mô tả]
+  Bước cột (m)                   6                          [mặc định]
+  Cao độ đỉnh cột (m)            7                          [mặc định]
+  Độ dốc mái (%)                 10                         [mặc định]
+  Cửa trời                       không                      [mặc định]
+  Cầu trục (T)                   không                      [mặc định]
+  Văn phòng (số tầng)            không                      [mặc định]
+  [THÔNG TIN] Ô 'vungGio': Chưa nhập vùng gió: tạm lấy II-B. Hãy nhập theo địa điểm xây dựng (TCVN 2737:2023 phụ lục F).
+
+Đã ghi tệp mô hình: mau/ket_qua_moc12/vi_du_5.json
+=> Dựng được mô hình: 13 trục ngang, 2 trục dọc, 32 cột, 32 cửa, 0 phòng, 0 cầu thang; 0 cảnh báo. Xuất bản vẽ: nhaxuong ve mau/ket_qua_moc12/vi_du_5.json -o <thu_muc>
+(mã thoát 0)
+
+################ CHỌN MẪU RỒI MÔ TẢ GHI ĐÈ
+$ nhaxuong mota "cao 9m cầu trục 10T" --mau T24-6-8-5T
+MÔ TẢ: cao 9m cầu trục 10T
+
+ĐÃ HIỂU:
+  Cầu trục (T)                   10                     ← "cầu trục 10T"
+  Cao độ đỉnh cột (m)            9                      ← "cao 9m"
+
+CÁC Ô:
+  Tên công trình                 Nhà xưởng 24 × 72 m        [mặc định]
+  Vùng gió                       II-B                       [mặc định]
+  Dạng địa hình                  B                          [mặc định]
+  Loại khung                     Thép tiền chế              [mẫu T24-6-8-5T]
+  Bề rộng nhà (m)                24                         [tự tính]
+  Nhịp (m)                       24                         [mẫu T24-6-8-5T]
+  Chiều dài nhà (m)              72                         [mẫu T24-6-8-5T]
+  Bước cột (m)                   6                          [mẫu T24-6-8-5T]
+  Cao độ đỉnh cột (m)            9                          [mô tả]
+  Độ dốc mái (%)                 10                         [mẫu T24-6-8-5T]
+  Cửa trời                       không                      [mặc định]
+  Cầu trục (T)                   10                         [mô tả]
+  Số cầu trục mỗi nhịp           1                          [mặc định]
+  Nhịp có cầu trục               1                          [mặc định]
+  Chế độ làm việc cầu trục       TrungBinh                  [mặc định]
+  Văn phòng (số tầng)            không                      [mẫu T24-6-8-5T]
+  [THÔNG TIN] Ô 'vungGio': Chưa nhập vùng gió: tạm lấy II-B. Hãy nhập theo địa điểm xây dựng (TCVN 2737:2023 phụ lục F).
+  [THÔNG TIN] Ô 'sucNangCauTruc': Cầu trục nhịp 1: Q = 10 T, Lk = 22 m, λ = 1000 mm, đỉnh ray tự chọn +6,1 (đạt khe hở với Hk = 1900 mm tra bảng). Kỹ sư thay bằng số liệu catalogue cầu trục thực.
+
+Đã ghi tệp mô hình: mau/ket_qua_moc12/vi_du_mau_ghi_de.json
+=> Dựng được mô hình: 13 trục ngang, 2 trục dọc, 32 cột, 32 cửa, 0 phòng, 0 cầu thang; 0 cảnh báo. Xuất bản vẽ: nhaxuong ve mau/ket_qua_moc12/vi_du_mau_ghi_de.json -o <thu_muc>

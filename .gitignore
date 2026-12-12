@@ -482,3 +482,6 @@ $RECYCLE.BIN/
 
 # Vim temporary swap files
 *.swp
+
+# Đầu ra build.ps1 (gói plugin, hộp thoại độc lập)
+dist/

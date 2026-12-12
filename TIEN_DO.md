@@ -458,3 +458,166 @@ Nhánh gốc: `claude/project-thread-10izzh` = nhánh PR 12 (`claude/project-thr
 - Móng băng và móng đơn ghép nhiều cột giữ kích thước sơ bộ (ghi chú trên bản vẽ); đài cọc ghép chỉ nhân số cọc, kỹ sư kiểm tra đài.
 - Khung thép được thiết kế trước, BTCT văn phòng sau (chưa lặp lại khung thép khi văn phòng đổi độ cứng).
 - Thép cổ móng, giằng móng theo cấu tạo; Word cần cho phép cập nhật trường khi mở để mục lục đúng số trang của Word.
+
+## Mốc 12 – Luồng B: Thư viện mẫu xưởng + ô mô tả bằng chữ (hoàn thành, chờ anh dùng thử)
+
+Nhánh gốc: `claude/project-thread-10izzh` (PR 14, mốc 8 luồng A). Không sửa tệp Core có sẵn (luồng A rà soát làm chủ Core): mã mới nằm
+trong thư mục riêng `src/NhaXuong.Core/NhapNhanh/`, cấu hình mới `CauHinh/thu_vien_mau.json`, lệnh mới `src/NhaXuong.Cli/LenhNhapNhanh.cs`;
+`Program.cs` chỉ thêm 2 dòng gọi lệnh và dòng hướng dẫn.
+
+### Đã làm
+- **Các ô nhập nhanh** (`ThongSoNhanh`): tên, địa điểm, vùng gió, địa hình, loại khung, bề rộng, nhịp, chiều dài, bước, cao độ đỉnh cột,
+  độ dốc, cửa trời, cầu trục (sức nâng, số lượng mỗi nhịp, nhịp có cầu trục, chế độ), văn phòng (số tầng, vị trí đầu hồi đầu/cuối,
+  chiều dài, chiều cao tầng). Ô trống = chưa nhập. `GhepVoi` cho phép chọn mẫu rồi ghi đè bằng mô tả.
+- **Dựng mô hình từ ô** (`DungTuThongSo`): ô trống lấy mặc định và liệt kê ô nào là mặc định; tự chia nhịp từ bề rộng; cầu trục:
+  λ = 1000, Lk = L − 2λ, dầm cầu trục h ≈ bước/12, **đỉnh ray tự chọn** bằng chính bộ kiểm tra khe hở cầu trục (mốc 3): hạ tới khi đạt,
+  rồi nâng tới mức cao nhất còn đạt; λ tự tăng nếu khe hở ngang thiếu. Văn phòng: đầu hồi trục 1 hoặc trục cuối, chiều dài làm tròn lên theo
+  bước cột, **ưu tiên nhịp không có cầu trục**; nếu buộc nằm dưới cầu trục thì cảnh báo dừng ray trước văn phòng. Nhà dài: tự khai báo
+  `ketCau.khoangGiang` thêm khoang giằng giữa khi quy tắc giằng mặc định để khoảng cách > 60 m. Chặn đơn vị sai (nhịp, bước, chiều dài vô lý → lỗi).
+- **Thư viện 13 mẫu** (`thu_vien_mau.json`, thay bằng `--thu-vien`): thép 1 nhịp 18/24/30/36 m (không cầu trục, 5 T, 10 T, 20 T; bước
+  6 / 7,5 / 8 / 9 m), thép 2–3 nhịp (cầu trục mỗi nhịp, cầu trục một nhịp + văn phòng 3 tầng nhịp kia, cửa trời, kho 3 nhịp), BTCT 18/24 m
+  (văn phòng 2 tầng, cầu trục 5 T, kho). Tệp mô hình từng mẫu: `mau/thu_vien_mau/`.
+- **Ô mô tả bằng chữ** (`DocMoTa`): kho NhaPho (MoTa.cs) không có trong dự án nên **tự viết bộ đọc**: bỏ dấu giữ nguyên vị trí ký tự,
+  chạy lần lượt các mẫu câu (biểu thức chính quy) cho cầu trục, văn phòng, kích thước, nhịp, bước, cao, dốc, cửa trời, khung, vùng gió,
+  địa hình, địa điểm, tên; mỗi ô nhớ đoạn chữ gốc đã cho ra nó; từ không khớp mẫu nào báo "Chưa hiểu", không đoán. Cách viết hỗ trợ: xem README.
+- **Lệnh**: `nhaxuong mau` (liệt kê / nạp mẫu / `--tat-ca`), `nhaxuong mota "<mô tả>" [--mau MA] [-o tep.json]`; cả hai in các ô kèm nguồn
+  (mô tả / mẫu / mặc định / tự tính), ghi tệp mô hình rồi dựng thử mô hình trung tâm và in lỗi, cảnh báo.
+- **Test**: 21 test mới (202 test NhaXuong.Tests đều đạt): câu ví dụ đề bài, có dấu = không dấu, 5 cách viết nhịp, 3 số `2x30x120`,
+  phủ định, cầu trục theo nhịp, cao đỉnh mái → đỉnh cột, báo từ chưa hiểu, văn phòng tránh nhịp cầu trục và đầu hồi cuối, ô mặc định,
+  khoang giằng nhà dài, mọi mẫu dựng được không lỗi và không cảnh báo khe hở cầu trục / văn phòng / giằng, chọn mẫu rồi ghi đè.
+
+### Kết quả (`mau/ket_qua_moc12/`)
+- `vi_du_mo_ta.txt`: đầu ra lệnh `mota` cho 5 câu + 1 lần chọn mẫu rồi ghi đè; `vi_du_*.json` tệp mô hình tương ứng.
+- Câu đề bài "xưởng 48x96m nhịp 24 bước 8 cao 9m cầu trục 10T văn phòng 2 tầng đầu hồi" → 2 nhịp 24 m × 96 m, 12 bước 8 m, đỉnh cột +9,000,
+  2 cầu trục 10 T đỉnh ray +6,100, văn phòng 2 tầng trục 1–3 / A–B (16 m); mô hình 13 trục ngang, 51 cột, 59 cửa; bộ 13 tờ kiến trúc xuất được
+  (PNG định vị, kiến trúc, mặt cắt 1-1 kèm theo).
+- `thu_vien_mau_kiem_tra.txt`: 13/13 mẫu dựng được, 0 lỗi.
+
+### Quyết định
+1. Bộ đọc mô tả dùng mẫu câu cố định, không dùng AI: kết quả lặp lại được, chạy không cần mạng, mỗi ô chỉ ra đoạn chữ gốc. Câu lạ thì báo "Chưa hiểu".
+2. "cao X" hiểu là **cao độ đỉnh cột**; "cao đỉnh mái X" thì suy ra đỉnh cột = X − nửa nhịp × độ dốc. Kích thước "a×b": số nhỏ là bề rộng.
+3. Văn phòng chỉ đặt ở đầu hồi, trọn một nhịp (đúng kiểu mẫu 3). "Bên hông / dọc nhà / tách riêng" báo chưa hỗ trợ.
+4. Mặc định khi không nhập: khung thép, nhịp 24 m (BTCT 18 m), bước 6 m, dài 72 m, đỉnh cột 7 m không cầu trục / 8–12 m theo sức nâng,
+   dốc 10 % (BTCT 15 %), văn phòng dài 12 m, tầng cao 3,6 m, vùng gió II-B (kèm nhắc nhập theo địa điểm).
+
+### Hạn chế đã biết
+- Chưa có giao diện đồ hoạ: "ô" hiện là bảng in trên dòng lệnh; lớp `ThongSoNhanh.DanhSachO()` và `DocMoTa` sẵn để gắn vào form sau.
+- Chưa tra vùng gió theo tên tỉnh/huyện (TCVN 2737 phụ lục F); địa điểm chỉ ghi vào khung tên.
+- Xuất bản vẽ các mẫu mới làm lộ vài lỗi trình bày nhỏ ở mã vẽ có sẵn (tự kiểm tra báo, mã thoát 3, tờ vẫn xuất): (a) MẶT CẮT 2-2 nhà
+  1 nhịp: đường dẫn ghi chú mái cắt ký hiệu chi tiết ② (mẫu TK18-6-7, T24-8-9-10T, B24-6-9-5T, T24-6-8-VP2); (b) MB tầng văn phòng sâu
+  24 m: kích thước ô thang 2700 đè số bậc (T2x24-…-VP2, -VP3, câu ví dụ đề bài); (c) MB văn phòng 2 tầng nhịp 24 m: tên phòng đè kích thước
+  (T24-6-8-VP2); (d) MB định vị: nhãn "KHỐI VĂN PHÒNG 3 TẦNG" đè mã cột C3 (T2x24-7.5-10.5-5T-VP3). Không sửa ở luồng này để tránh đụng mã
+  bản vẽ của luồng khác; đề xuất sửa ở mốc sau.
+- Thông số mẫu là cấu hình điển hình để bắt đầu; Hk, B1 cầu trục tra bảng cấu hình, kỹ sư thay bằng catalogue thực.
+
+## Mốc 12 – Luồng A: Rà soát tự động theo tiêu chuẩn (hoàn thành, chờ kỹ sư thiết kế + kỹ sư PCCC soát bảng quy tắc)
+
+Nhánh gốc: `claude/project-thread-10izzh` (PR 14, mô hình KT + KC + cầu thang đến mốc 8). Mốc 9–11 nằm ở các nhánh khác, chưa gộp.
+
+### Đã làm
+- **Bảng quy tắc cấu hình** `src/NhaXuong.Core/CauHinh/ra_soat_tieu_chuan.json` (thay bằng `--quy-tac-ra-soat`): 26 quy tắc, mỗi dòng có
+  mã, nhóm, văn bản + điều khoản, mức độ (`Loi` / `CanhBao`), trạng thái số liệu (`DaDoiChieu` / `CanDoiChieu`), tham số, mô tả, cờ bật/tắt;
+  bảng khoảng cách thoát nạn nhà F5 theo hạng – bậc chịu lửa – cấp kết cấu – số tầng; mặc định công trình (hạng C, bậc IV thép / II BTCT,
+  S0, 20 m²/người xưởng, 6 m²/người văn phòng); loại cửa được / không được tính là lối ra; ánh xạ nhóm thang mốc 4 → loại thang thoát nạn.
+  - Lối ra / cửa: TN-01 số lối ra (QCVN 06:2022 3.2.5 f, 3.2.6.1 d), TN-02 phân tán ≥ 1/2 đường chéo, 1/3 khi có sprinkler (3.2.8),
+    TN-03 rộng thông thuỷ 0,8 / 1,2 m (3.2.9), TN-04 cao ≥ 1,9 m (3.2.9), TN-05 chiều mở + cửa cuốn / trượt không tính (3.2.10),
+    TN-07 tổng bề rộng theo số người.
+  - Đường thoát nạn: TN-06 khoảng cách từ chỗ làm việc xa nhất tới lối ra (3.3.2, Phụ lục G), TN-08 hành lang rộng 1,0 / 1,2 m, cao 2 m
+    (3.3.6), TN-09 số lối ra tầng văn phòng (3.2.6.1 a, 3.2.6.2), TN-10 khoảng cách thoát nạn tầng văn phòng tới thang.
+  - Cầu thang / lan can: TH-01 rộng vế 0,9 / 1,2 / 0,7 m (3.4.1), TH-02 h 5–22 cm, TH-03 b ≥ 25 cm, TH-04 dốc ≤ 45° (thang hở tới chỗ làm
+    việc đơn lẻ ≤ 63,5°) (3.4.2), TH-05 2h + b, TH-06 chiếu nghỉ ≥ bề rộng vế, thang thẳng ≥ 1,0 m (3.4.3), TH-07 thông thuỷ ≥ 2 m,
+    TH-08 số bậc / vế, TH-09 thang dưới vùng cầu trục; LC-01 cao lan can 0,9 / 1,1 m, LC-02 khe hở thanh.
+  - Cầu trục: CT-01 tĩnh không đứng ≥ 100 mm, CT-02 ngang ≥ 60 mm, CT-03 khối văn phòng trong vùng cầu trục chạy, CT-04 đỉnh cửa dưới
+    dầm cầu trục.
+- **Bộ rà soát** `NhaXuong.Core.RaSoat` (`RaSoatTieuChuan.Chay(moHinh)`): chỉ đọc mô hình đã dựng (tường, cửa, phòng, thang, mái, cầu trục),
+  không tính lại hình học. **Khoảng cách thoát nạn đo theo đường đi thực**: lưới 250 mm, tường / vách / khối văn phòng của từng tầng là vật
+  cản, cửa đi mở bản lề khoét qua tường (cửa cuốn, cửa trượt không cho người thoát qua), Dijkstra 16 hướng (sai số < 3 % so với đường thẳng,
+  có test); vùng sàn không tới được lối ra nào báo lỗi kèm vị trí và cửa cuốn / trượt gần đó. Mỗi mục: mô tả, đối tượng, **vị trí theo trục**
+  ("giữa trục 12–13, sát trục A"), **tầng**, thực tế / giới hạn, căn cứ, mức độ, đề xuất, **ô dữ liệu cần sửa**, toạ độ điểm.
+- **Core dùng chung**: `MoHinhMai.KheHoCauTruc` (khe hở cầu trục mốc 3 nay lưu lại trong mô hình), mục nhập tuỳ chọn `raSoat`
+  (`RaSoatKhaiBao`: hạng, bậc chịu lửa, cấp kết cấu, số người, sprinkler, `boQua` [{ma, lyDo}]) – thêm vào schema 1.4, không đổi số phiên bản
+  vì là mục tuỳ chọn, tệp cũ đọc như trước.
+- **Lệnh** `nhaxuong rasoat <tep.json> --xuat <thu_muc> [--png]` (mã thoát 3 khi có lỗi): báo cáo **PDF + Word** (kết luận, thông số, lỗi,
+  cảnh báo, mục đạt, bảng quy tắc + bảng F5, hạn chế), **Markdown**, **CSV** (mọi mục, có toạ độ), **MẶT BẰNG RÀ SOÁT THOÁT NẠN** DXF
+  (tầng 1 + mỗi tầng trên văn phòng): lối ra được tính, đường đẳng khoảng cách, điểm xa nhất, vòng số đánh dấu lỗi / cảnh báo, bảng
+  KẾT QUẢ RÀ SOÁT + TÓM TẮT, khung tên RS-01…; chữ tự tránh chữ / kích thước có sẵn, qua tự kiểm tra trình bày.
+- **Test**: 23 test mới (bảng quy tắc, mã trong code khớp cấu hình, tra bảng F5, 3 mẫu, cửa hẹp / mở vào trong, không có lối ra, sprinkler,
+  độ chính xác lưới, thang bậc cao / lan can thấp, thang dốc đứng, cầu trục ray cao, bỏ qua quy tắc, báo cáo, bản vẽ). Tổng 204 + 93 test đạt.
+
+### Kết quả 3 mẫu (`mau/ket_qua_moc12/`, thư mục dự án `moc12/luong_a/`)
+| Mẫu | Kết luận | Phát hiện chính | Khoảng cách thoát nạn lớn nhất |
+|---|---|---|---|
+| 1. Thép 1 nhịp 24 × 72 m | **1 lỗi**, 34 đạt | TN-06: vùng ~273 m² sau vách ngăn trục 11 (trục 11–13) chỉ ra được qua cửa trượt CT2 và cửa cuốn CC1 – không có lối thoát nạn. Sửa: thêm cửa thoát hiểm trên tường trục 13 hoặc cửa ngách mở bản lề trên vách (có test chứng minh hết lỗi) | 17,2 m, giữa trục A–B sát trục 5 (≤ 80 m) |
+| 2. Thép 2 nhịp 2 × 30 × 120 m | 0 lỗi, 0 cảnh báo | 2 cầu trục: khe hở đứng 544 / 546 mm, ngang ≥ 170 mm; thang dốc đứng T2 55,5° ≤ 63,5° | 33,2 m tại giữa đầu hồi trục 1 / trục B (≤ 80 m) – đầu hồi chỉ có cửa cuốn |
+| 3. BTCT 18 × 54 m + văn phòng 2 tầng | 0 lỗi, **1 cảnh báo** | TN-09: tầng 2 văn phòng (216 m², 36 người giả định) chỉ có 1 thang – cần thang thứ hai hoặc chứng minh điều kiện 3.2.6.2 | xưởng 17,1 m (≤ 100 m, bậc II); VP tầng 1 22,3 m, tầng 2 19,4 m (≤ 25 m tham khảo) |
+
+### Quyết định
+1. **Số liệu đã đối chiếu / cần đối chiếu.** Phiên này đọc được lời văn QCVN 06:2022/BXD (hợp nhất với Sửa đổi 1:2023) các mục 3.2.5,
+   3.2.6.1, 3.2.7, 3.2.8, 3.2.9, 3.3.6, 3.4.1, 3.4.2, 3.4.3 – đánh `DaDoiChieu`. **Bảng khoảng cách thoát nạn F5 (Phụ lục G) không truy
+   cập được toàn văn**: giá trị trong cấu hình là tham khảo theo cấu trúc bảng QCVN 06 cũ, đánh `CanDoiChieu`, in rõ trên báo cáo và bản vẽ.
+   Các ngưỡng 3.2.6.2 (một lối ra), 3.2.10, khoảng cách tầng văn phòng, cầu trục, lan can, 2h + b cũng là `CanDoiChieu`.
+2. Số người không nhập thì giả định theo m²/người và ghi "NHẬP raSoat.soNguoiXuong ĐỂ CHÍNH XÁC"; với mặc định 20 m²/người, mẫu 1 có 87
+   người nên cửa thoát hiểm phải ≥ 1,2 m (đạt).
+3. Cửa cuốn, cửa trượt không tính là lối ra và không cho người thoát qua trên lưới; cửa thoát hiểm của bộ tự bố trí cửa mở ra ngoài.
+4. Thang thép lên sàn thao tác coi là thang tới chỗ làm việc đơn lẻ (rộng ≥ 0,7 m); thang dốc đứng không kiểm tra b ≥ 25 cm, dốc ≤ 63,5°.
+5. Mặt bằng rà soát dùng lại mặt bằng kiến trúc (thêm `TieuDeThay`, `BangThem`, `VeThem` vào `MatBangKienTruc`), không vẽ lại tường / cửa.
+
+### Hạn chế đã biết
+- Chưa rà soát: khoảng cách phòng cháy giữa các nhà, diện tích khoang cháy, giới hạn chịu lửa từng cấu kiện, báo cháy / chữa cháy,
+  đường xe chữa cháy, buồng thang không nhiễm khói.
+- Đường thoát nạn chưa xét máy móc, kệ hàng, cột; cửa trong văn phòng chưa kiểm tra chiều mở (chỉ cửa ra ngoài của gian xưởng).
+- Sàn thao tác (đỉnh thang thép) chưa có mô hình riêng nên chưa kiểm tra lan can mép sàn.
+
+## Mốc 13: Plugin AutoCAD + hộp thoại nhập liệu (xong phần mã, chờ anh build và thử trên AutoCAD)
+
+Nhánh gốc `claude/project-thread-10izzh` (PR 14), đã gộp nhánh PR 20 (thư viện mẫu, ô mô tả) và PR 21 (rà soát).
+
+### Đã làm
+- **Giao diện vẽ chung** `IBeMatVe` + `TrinhPhatVe` (Drawing/BoGhi): một bộ duyệt tờ / hồ sơ phát lệnh vẽ (layer, kiểu chữ, kiểu dim,
+  block, layout, viewport, đường, chữ, kích thước, tô, chèn block) tới nhiều đích: `BeMatDxf` (netDxf), `BeMatAutoCad`
+  (AutoCAD .NET API), `BeMatGdi` (xem trước trong hộp thoại), `BeMatGhiLai` (test). Test chứng minh DXF đi qua giao diện mới
+  khớp bộ ghi DXF cũ (số thực thể theo loại và layer, layer, kiểu dim) trên mẫu 1 và 3, cả hồ sơ gộp có layout + viewport.
+- **Plugin `NhaXuong.AutoCAD`** (net8.0-windows, x64):
+  - `NHAXUONG`: mở hộp thoại → chọn điểm đặt (Enter = 0,0 hoặc bên phải hình đang có) → vẽ thẳng bộ KT và/hoặc KC vào model
+    space của bản vẽ đang mở, mỗi tờ một layout (khổ giấy, máy in DWG To PDF, monochrome.ctb, viewport khoá đúng tỷ lệ, layer
+    KT-VIEWPORT không in). Bộ KC đặt dưới bộ KT. Thông số và tuỳ chọn được giữ suốt phiên AutoCAD.
+  - `NHAXUONG_DWG`: ghi mỗi bộ ra một tệp DWG riêng. `NHAXUONG_CHUAN`: chỉ nạp layer / kiểu chữ / kiểu dim chuẩn công ty.
+  - Chuẩn công ty lấy từ `chuan_ban_ve.json` (hoặc tệp riêng chọn trong hộp thoại): layer (màu, nét, lineweight, in / không in),
+    kiểu chữ (font, hệ số rộng), kiểu dim theo tỷ lệ (`DIMSCALE` = mẫu số, mũi tên, cỡ chữ, khoảng hở…), block cửa (nạp từ thư viện
+    DWG/DXF nếu có). Tuỳ chọn *giữ định nghĩa có sẵn* (không ghi đè layer / style / block đã có trong bản vẽ) và *ghi đè layout trùng tên*.
+  - Bundle Autoloader `NhaXuong.bundle` (PackageContents.xml) tự nạp khi mở AutoCAD.
+- **Hộp thoại tiếng Việt** (`NhaXuong.GiaoDien`, WinForms, net48 + net8.0-windows):
+  - Trang *Mẫu & mô tả*: 13 mẫu xưởng theo nhóm, ô mô tả bằng chữ (có / không dấu), tuỳ chọn bắt đầu từ mẫu, kết quả đọc mô tả.
+  - 9 trang thông số sinh tự động từ mô hình (`NutTruong`), nhãn / đơn vị / gợi ý tiếng Việt cho 340 ô và mọi lựa chọn
+    (`nhan_truong.json`, có test bảo đảm không ô nào thiếu nhãn): Công trình, Khối nhà, Cầu trục, Văn phòng, Kiến trúc, Mái, Cầu thang,
+    Kết cấu, Rà soát. Danh sách (nhịp, cầu trục, thang…) có Thêm / Sao chép / Xoá mục; ô tuỳ chọn có ô "Có khai báo"; số nhập kiểu 7,5.
+  - Thanh công cụ Mới / Mở… / Lưu / Lưu thành… phương án `.json` (Ctrl+O, Ctrl+S), hỏi lưu khi đóng.
+  - Kiểm tra tức thì (F5 hoặc tự chạy sau 0,7 s): danh sách lỗi / cảnh báo, bấm đúp để nhảy tới ô sai, ô sai tô hồng.
+  - Xem trước từng hình (mặt bằng định vị, kiến trúc, mái, mặt đứng, mặt cắt, khung KC…) vẽ bằng cùng `TrinhPhatVe`, phóng / kéo / vừa khung.
+  - Tuỳ chọn vẽ: bộ KT, bộ KC (có / không thiết kế tiết diện), khổ giấy, mỗi tờ một layout, chuẩn trình bày, thư viện block cửa.
+- **Ứng dụng độc lập** `NhaXuongHopThoai.exe`: cùng hộp thoại, không cần AutoCAD, xuất hồ sơ DXF. Dùng để nhập liệu trên máy không có AutoCAD.
+- **`NhaXuong.UngDung`**: `LapBoBanVe` lập bộ KT (như lệnh `xuat`) và bộ KC (như `hosokc`), dùng chung cho plugin và ứng dụng độc lập.
+- **Script**: `build.ps1` (`-AutoCAD 2025|2026|2027`, `-AcadDir`, `-KiemThu`) đóng gói `dist\NhaXuong.bundle` + `dist\NhaXuongHopThoai`;
+  `caidat.ps1` (cài cho người dùng hiện tại hoặc `-TatCaNguoiDung`, `-GoBo`, từ chối khi AutoCAD đang mở, gỡ chặn tệp tải về).
+  Hướng dẫn: `HUONG_DAN_AUTOCAD.md`.
+- **Test**: 11 test mới (giao diện vẽ chung so với bộ ghi cũ, layout, nhãn tiếng Việt, cây ô nhập đọc / ghi / danh sách, phương án
+  mẫu / mô tả / lưu / mở, lập bộ KT và KC). Tổng 236 + 93 test đạt; `build.ps1 -KiemThu` chạy trọn (pwsh trên Linux) ra bundle.
+
+### Kết quả
+- Ảnh demo hộp thoại `mau/ket_qua_moc13/` (10 ảnh + `demo_hop_thoai.gif`): mẫu & mô tả, từng trang thông số, cầu thang mẫu 2, báo lỗi ô sai.
+
+### Quyết định
+1. **AutoCAD mục tiêu 2025 (R25.0, .NET 8)**, tham chiếu gói NuGet chính thức `AutoCAD.NET` 25.0.1 (không chép DLL AutoCAD vào bundle).
+   Repo NhaPho không có trong phiên này nên chưa đối chiếu được "mặc định như NhaPho"; nếu NhaPho nhắm bản khác, đổi bằng
+   `build.ps1 -AutoCAD 2026|2027` hoặc `-AcadDir`. AutoCAD 2026 vẫn .NET 8 nên dùng chung bản build; AutoCAD 2027 chuyển .NET 10 nên cần build riêng.
+2. Hộp thoại là WinForms (net48 + net8.0-windows) để dùng được cả trong AutoCAD lẫn ứng dụng độc lập, không phụ thuộc thư viện ngoài.
+3. Ô nhập sinh từ mô hình bằng reflection, đường dẫn ô trùng đường dẫn trong thông báo kiểm tra, nên thêm thuộc tính mới vào mô hình
+   chỉ cần thêm nhãn vào `nhan_truong.json` (test sẽ báo nếu thiếu).
+4. Vẽ vào AutoCAD theo đúng thứ tự và toạ độ của bộ ghi DXF (model space tỷ lệ thật, các tờ xếp dọc trục X cách 20 m), để DXF và DWG đối chiếu được với nhau.
+
+### Hạn chế đã biết
+- **Chưa chạy trong AutoCAD thật** (môi trường đám mây không có AutoCAD): plugin build sạch với API 2025 nhưng cần anh thử lệnh
+  `NHAXUONG`, kiểm tra layout / viewport, kiểu dim, tô hatch, block cửa ngoài. AutoCAD 2026 và 2027 chưa thử.
+- Ảnh demo chụp bằng Mono trên Linux, nên phông và khoảng cách khác bản Windows; bố cục có thể cần chỉnh nhẹ sau khi anh chạy thật.
+- Kích hoạt layout vừa tạo có bọc try/catch; nếu AutoCAD báo lỗi viewport lần đầu mở layout thì bấm REGEN.
+- Chưa có lệnh sửa phương án đã vẽ (vẽ lại sẽ tạo bộ mới bên cạnh hoặc ghi đè layout cùng tên tuỳ chọn).

@@ -1,0 +1,70 @@
+{
+  "schemaVersion": "1.4",
+  "thongTin": {
+    "ten": "Nhà xưởng 30 × 90 m",
+    "hangMuc": "NHÀ XƯỞNG",
+    "chuDauTu": "",
+    "diaDiem": {
+      "ten": "",
+      "vungGio": "II-B",
+      "dangDiaHinh": "B"
+    },
+    "cotNen": 0,
+    "maHoSo": "",
+    "giaiDoan": ""
+  },
+  "khoiNha": {
+    "loaiKhung": "ThepTienChe",
+    "phuongPhapThiCong": "LapGhep",
+    "moiTruongNhiet": "KhongSuoi",
+    "nhip": [
+      30000
+    ],
+    "chiaBuoc": {
+      "chieuDaiTong": 90000,
+      "buocMongMuon": 7500
+    },
+    "caoDoDinhCot": 10000,
+    "doDocMai": 10,
+    "cuaTroi": false,
+    "trucPhu": [],
+    "kheNhiet": {
+      "cheDo": "TuDong",
+      "taiTruc": [],
+      "beRong": 1000
+    },
+    "baoChe": {
+      "mepNgoaiDenTruc": 200,
+      "vatLieuTuong": "",
+      "vatLieuMai": ""
+    }
+  },
+  "cauTruc": [
+    {
+      "nhip": 1,
+      "soLuong": 1,
+      "sucNang": 10,
+      "nhipCauTruc": 28000,
+      "cheDoLamViec": "TrungBinh",
+      "caoDoDinhRay": 6900,
+      "timRayDenTruc": 1000,
+      "vaiCot": {
+        "chieuCao": 400,
+        "chieuDaiConson": 500
+      },
+      "damCauTruc": {
+        "chieuCao": 650,
+        "beRongCanh": 250
+      }
+    }
+  ],
+  "cauKien": {
+    "cot": [],
+    "dam": [],
+    "keo": [],
+    "san": [],
+    "tuong": [],
+    "cua": [],
+    "mai": []
+  }
+}

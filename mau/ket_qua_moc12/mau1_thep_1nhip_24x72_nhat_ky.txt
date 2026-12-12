@@ -1,0 +1,7 @@
+=> Đã xuất mau/ket_qua_moc12/mau1_thep_1nhip_24x72_RA-SOAT.dxf (NX01-RS-01: MẶT BẰNG RÀ SOÁT THOÁT NẠN, tỷ lệ 1:200); tự kiểm tra trình bày: đạt.
+OK mau/ket_qua_moc12/mau1_thep_1nhip_24x72_RA-SOAT.png
+[PNG] Đã render mau/ket_qua_moc12/mau1_thep_1nhip_24x72_RA-SOAT.png
+
+RÀ SOÁT Xưởng cơ khí số 1: Phát hiện 1 lỗi và 0 cảnh báo; 34 mục đạt.
+  [LỖI] TN-06 Vùng không có lối thoát – sát trục 12, giữa trục A–B, Tầng 1: không có lối ra (yêu cầu ≥ 1 lối ra (≥ 2 nếu > 25 người hoặc > 1 000 m², hạng C)) – QCVN 06:2022/BXD, 3.3.2, Phụ lục G (bảng cho nhà nhóm F5)
+Đã ghi mau/ket_qua_moc12/mau1_thep_1nhip_24x72_RA-SOAT.(pdf, docx, md, csv, dxf)
