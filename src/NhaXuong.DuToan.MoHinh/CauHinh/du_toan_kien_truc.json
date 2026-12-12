@@ -1,0 +1,50 @@
+{
+  "ghiChu": "Mốc 5 luồng B. Cấu hình bóc khối lượng và tổng hợp dự toán sơ bộ phần kiến trúc. Sửa bản xuất ra (nhaxuong dutoan --xuat-cau-hinh <tệp>) rồi chạy kèm --cau-hinh <tệp>.",
+
+  "hoanThien": {
+    "tratDayMm": 15,
+    "macVuaTrat": 75,
+    "macVuaXay": 75,
+    "baTuongTrongVanPhong": true,
+    "baTuongXuong": false,
+    "sonTuongXuong": true,
+    "opWcCao": 1800,
+    "gachLatVanPhong": "Lát nền gạch ceramic 600x600, vữa XM mác 75",
+    "gachOpWc": "Ốp gạch men tường WC 300x600, vữa XM mác 75",
+    "truLoCuaToiThieuM2": 0,
+    "nguon": "Thực hành tính khối lượng thông thường: trát/sơn trừ lỗ cửa, không cộng má cửa (sai số < 2 %). Định mức không quy định ngưỡng trừ lỗ; muốn chỉ trừ lỗ lớn hơn X m² thì sửa truLoCuaToiThieuM2."
+  },
+
+  "nen": {
+    "thiCongBeTong": "bom",
+    "maBeTongMacDinh": "B20",
+    "heSoNoiThep": 1.05,
+    "nguon": "thiCongBeTong: GIẢ ĐỊNH bê tông nền thương phẩm đổ bằng bơm (mô hình chưa có ô này). Đổi thành \"tron\" nếu trộn tại chỗ, hoặc để trống để phần mềm đánh dấu CẦN CHỌN. heSoNoiThep: cộng nối chồng, đầu móc cốt thép nền lưới một lớp."
+  },
+
+  "mai": {
+    "tinhUpNoc": true,
+    "tinhDiemHoi": true,
+    "pheuThuMoiOng": 1,
+    "doanThemOngM": 0.5,
+    "nguon": "Phụ kiện mái theo mô hình: úp nóc = chiều dài nóc (+ cửa trời), diềm hồi = chiều dài mép mái dốc ở hai đầu hồi. Ống thoát nước dài từ miệng máng đến cốt sân + đoạn thêm (cút, chân ống)."
+  },
+
+  "chiPhi": {
+    "loaiCongTrinh": "CongNghiep",
+    "chiPhiChung": [
+      { "denTyDong": 40, "tyLe": 6.2 }, { "denTyDong": 60, "tyLe": 6.0 }, { "denTyDong": 100, "tyLe": 5.6 },
+      { "denTyDong": 300, "tyLe": 5.3 }, { "denTyDong": 500, "tyLe": 5.1 }, { "denTyDong": 750, "tyLe": 5.0 },
+      { "denTyDong": 1000, "tyLe": 4.9 }, { "denTyDong": 0, "tyLe": 4.6 }
+    ],
+    "khongXacDinhKhoiLuong": 2.0,
+    "thuNhapChiuThue": 6.0,
+    "nhaTam": [
+      { "denTyDong": 15, "tyLe": 1.1 }, { "denTyDong": 100, "tyLe": 1.0 }, { "denTyDong": 500, "tyLe": 0.95 },
+      { "denTyDong": 1000, "tyLe": 0.9 }, { "denTyDong": 0, "tyLe": 0.85 }
+    ],
+    "thueGtgt": 10,
+    "heSoVung": 1.0,
+    "nguon": "TT 36/2026/TT-BXD (hiệu lực 01/7/2026, thay TT 11/2021) Phụ lục III, bảng 3.3 (chi phí chung, công trình công nghiệp, theo chi phí trực tiếp), 3.5 (không xác định được khối lượng từ thiết kế), 3.6 (thu nhập chịu thuế tính trước), 3.7 (nhà tạm, công trình còn lại), 3.8 (tổng hợp). Số liệu đọc qua công cụ đọc web, CẦN SOÁT toàn văn trước khi dùng. denTyDong = 0 là bậc cuối (lớn hơn). Thuế GTGT 10 % là mức chung, kiểm tra chính sách giảm thuế tại thời điểm lập. heSoVung 1,1 cho vùng núi, biên giới, hải đảo (mục 3.1.4)."
+  }
+}

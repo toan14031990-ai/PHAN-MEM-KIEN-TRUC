@@ -1,0 +1,11 @@
+GÁN MÃ HIỆU ĐỊNH MỨC: cong_viec_mau3_btct_18x54.csv · bảng tra: mặc định nhúng sẵn · bảng giá: bang_gia_chung_gia_lap.csv
+Công việc                    : 35
+  - đã gán mã (chắc)          : 34 (97.1%)
+  - theo lựa chọn người dùng  : 0 (0%)
+  - CẦN CHỌN (có gợi ý)       : 1 (2.9%)
+  - không có mã               : 0 (0%)
+Mã khác nhau đã dùng         : 34 (CHƯA đối chiếu văn bản: 28)
+Dòng đủ giá vật liệu         : 6/34
+Vật tư chưa có giá           : 11 – BT.M300, BULONG, DAYTHEP, GACH.LAT, GAS, NUOC, OXY, THEP.D18, TON.047, VAN.CONGNGHIEP, VIT.TON
+Dòng cần chọn:
+  - [35] Cửa nhôm kính văn phòng – mã tạm tính, định mức không có mã riêng: kỹ sư chọn mã vận dụng hoặc giữ tạm tính – gợi ý: TT.CUA.NHOMKINH | AH.32111

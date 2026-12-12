@@ -1,0 +1,23 @@
+TRÍCH ĐỊNH MỨC (GIẢ LẬP để thử lệnh nhập – không phải số liệu văn bản),,,
+Mã hiệu,Thành phần hao phí,Đơn vị,Định mức
+AF.31110,"Bê tông móng, rộng ≤250cm, đổ bằng bơm",,
+,Vật liệu,,
+,Bê tông thương phẩm,m3,"1,015"
+,Vật liệu khác,%,2
+,Nhân công,,
+,"Nhân công 3,0/7",công,"0,31"
+,Máy thi công,,
+,Máy bơm bê tông 50m3/h,ca,"0,036"
+,Máy đầm dùi 1.5kW,ca,"0,09"
+AE.22214,"Xây tường thẳng gạch chỉ dày ≤30cm, cao ≤6m, vữa mác 75",,
+,Vật liệu,,
+,Gạch chỉ 6.5x10.5x22,viên,552
+,Vữa,m3,"0,30"
+,Bột màu lạ không có trong danh mục,kg,1
+,Nhân công,,
+,"Nhân công 3,5/7",công,"1,97"
+,Máy thi công,,
+,Máy trộn vữa 150 lít,ca,"0,036"
+XX.99999,Mã không có trong bảng tra,,
+,Nhân công,,
+,"Nhân công 3,0/7",công,1

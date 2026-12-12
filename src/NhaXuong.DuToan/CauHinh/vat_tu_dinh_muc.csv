@@ -1,0 +1,97 @@
+# Danh mục vật tư định mức dùng cho nhà xưởng. Sửa/thêm dòng tuỳ ý rồi chạy với --danh-muc <tệp>.
+# tu_khoa: các nhóm cách nhau bởi "&" (phải có đủ), trong nhóm các cách viết cách nhau bởi "|"; nhóm bắt đầu bằng "!" là loại trừ; cách viết bắt đầu bằng "~" là biểu thức chính quy (.NET).
+# Từ khoá viết không dấu, chữ thường, theo dạng đã chuẩn hoá: "0,45" → "0.45", "1 x 2" → "1x2", "Ø10"/"phi 10" → "d10", "PCB 40" → "pcb40".
+ma,ten_chuan,don_vi,nhom,tu_khoa
+XM.PCB30,Xi măng PCB30,kg,Xi măng,xi mang & pcb30|pc30 & !trang
+XM.PCB40,Xi măng PCB40,kg,Xi măng,xi mang & pcb40|pc40 & !trang
+XM.PCB50,Xi măng PCB50,kg,Xi măng,xi mang & pcb50|pc50 & !trang
+XM.TRANG,Xi măng trắng,kg,Xi măng,xi mang trang
+CAT.VANG,Cát vàng (cát bê tông),m3,Cát,cat vang|cat be tong|cat song|cat thô|cat tho|cat hat lon|cat xay dung be tong & !nghien|san lap
+CAT.NGHIEN,Cát nghiền,m3,Cát,cat nghien|cat nhan tao
+CAT.XAY,Cát đen/cát mịn xây trát,m3,Cát,cat den|cat min|cat xay|cat trat|cat xay trat & !san lap
+CAT.SANLAP,Cát san lấp,m3,Cát,cat san lap|cat den san lap|cat dap nen|cat lap
+DA.0X4,Đá cấp phối / đá 0x4,m3,Đá,da 0x4|cap phoi da dam|cap phoi|da mi|da 0x5
+DA.1X2,Đá dăm 1x2,m3,Đá,da & 1x2|10x20|1x1.5 & !hoc
+DA.2X4,Đá dăm 2x4,m3,Đá,da & 2x4|20x40 & !hoc
+DA.4X6,Đá dăm 4x6,m3,Đá,da & 4x6|40x60 & !hoc
+DA.HOC,Đá hộc,m3,Đá,da hoc
+GACH.DAC,Gạch đặc đất sét nung,viên,Gạch xây,gach & dac|the|chi|dac nung & !khong nung|be tong|block|xi mang|bloc|lat|op
+GACH.RONG,Gạch rỗng đất sét nung,viên,Gạch xây,gach & rong|2 lo|4 lo|6 lo|lo & !khong nung|be tong|block|xi mang|bloc|lat|op
+GACH.BLOCK,Gạch không nung / block bê tông,viên,Gạch xây,gach|block|bloc|blok & block|bloc|blok|khong nung|be tong|xi mang cot lieu & !lat|op|terrazzo|via he|tu chen
+GACH.AAC,Gạch bê tông khí chưng áp (AAC),viên,Gạch xây,aac|be tong khi|be tong nhe|chung ap
+GACH.LAT,Gạch lát nền ceramic/granite,m2,Gạch ốp lát,gach & lat|ceramic|granite|porcelain|op lat & !via he|tu chen|terrazzo|block|khong nung
+GACH.OP,Gạch ốp tường,m2,Gạch ốp lát,gach op|op tuong
+THEP.CUON,Thép tròn trơn cuộn D6–D8,kg,Thép xây dựng,thep & cuon|d6|d8|d6-d8|d6-8 & !hinh|hop|ong|ton|tam|xa go|day buoc
+THEP.D10,Thép thanh vằn D10,kg,Thép xây dựng,thep & d10 & !hinh|hop|ong|ton|tam|xa go|cuon|bu long
+THEP.D12,Thép thanh vằn D12,kg,Thép xây dựng,thep & d12 & !hinh|hop|ong|ton|tam|xa go|cuon|bu long
+THEP.D14,Thép thanh vằn D14,kg,Thép xây dựng,thep & d14 & !hinh|hop|ong|ton|tam|xa go|bu long
+THEP.D16,Thép thanh vằn D16,kg,Thép xây dựng,thep & d16 & !hinh|hop|ong|ton|tam|xa go|bu long
+THEP.D18,Thép thanh vằn D18,kg,Thép xây dựng,thep & d18 & !hinh|hop|ong|ton|tam|xa go|bu long
+THEP.D20,Thép thanh vằn D20,kg,Thép xây dựng,thep & d20 & !hinh|hop|ong|ton|tam|xa go|bu long
+THEP.D22,Thép thanh vằn D22,kg,Thép xây dựng,thep & d22 & !hinh|hop|ong|ton|tam|xa go|bu long
+THEP.D25,Thép thanh vằn D25,kg,Thép xây dựng,thep & d25 & !hinh|hop|ong|ton|tam|xa go|bu long
+THEP.D28,Thép thanh vằn D28,kg,Thép xây dựng,thep & d28 & !hinh|hop|ong|ton|tam|xa go|bu long
+THEP.D32,Thép thanh vằn D32,kg,Thép xây dựng,thep & d32 & !hinh|hop|ong|ton|tam|xa go|bu long
+THEP.HINH,Thép hình I/H/U/V/L,kg,Thép kết cấu,thep hinh|thep i|thep h|thep u|thep v|thep l|thep goc|thep chu|~\bthep [ihuvl]\d|i100|i150|i200|h100|h150|h200|u100|u120|u150|v50|v63|l50|l63 & !ton|ma kem nhung nong cot
+THEP.TAM,Thép tấm/thép bản,kg,Thép kết cấu,thep tam|thep ban|thep la|ss400|tam thep & !ma mau|ton
+THEP.HOP,Thép hộp,kg,Thép kết cấu,thep hop|hop vuong|hop chu nhat|hop ma kem|hop den
+THEP.ONG,Thép ống,kg,Thép kết cấu,thep ong|ong thep
+XAGO,Xà gồ thép C/Z,kg,Thép kết cấu,xa go|thep c|thep z|~\bthep [cz]\d|c100|c150|c200|z150|z200
+BULONG,Bu lông các loại,cái,Thép kết cấu,bu long|bulong|bu loong|bulon|bu lon & !neo
+BULONG.NEO,Bu lông neo móng,cái,Thép kết cấu,bu long neo|bulong neo|bu loong neo|bu lon neo|neo mong
+QUEHAN,Que hàn,kg,Thép kết cấu,que han
+DAYTHEP,Dây thép buộc,kg,Thép xây dựng,day thep|thep buoc|day buoc|kem buoc
+TON.035,Tôn mạ màu dày 0.35 mm,m2,Tôn lợp,ton & 0.35|0.35mm|3.5 zem|3 dem 5 & !panel|cach nhiet|pu|eps|xop
+TON.040,Tôn mạ màu dày 0.40 mm,m2,Tôn lợp,ton & 0.4|0.4mm|4 zem|4 dem & !panel|cach nhiet|pu|eps|xop
+TON.042,Tôn mạ màu dày 0.42 mm,m2,Tôn lợp,ton & 0.42|0.42mm & !panel|cach nhiet|pu|eps|xop
+TON.045,Tôn mạ màu dày 0.45 mm,m2,Tôn lợp,ton & 0.45|0.45mm|4.5 zem|4 dem 5 & !panel|cach nhiet|pu|eps|xop
+TON.047,Tôn mạ màu dày 0.47 mm,m2,Tôn lợp,ton & 0.47|0.47mm & !panel|cach nhiet|pu|eps|xop
+TON.050,Tôn mạ màu dày 0.50 mm,m2,Tôn lợp,ton & 0.5|0.5mm|5 zem|5 dem & !panel|cach nhiet|pu|eps|xop
+TON.CACHNHIET,Tôn cách nhiệt (tôn + PU/PE/xốp),m2,Tôn lợp,ton & cach nhiet|pu|xop|pe|3 lop & !panel
+PANEL.EPS,Tấm panel EPS,m2,Panel,panel & eps
+PANEL.PU,Tấm panel PU,m2,Panel,panel & pu|polyurethane
+PANEL.BONG,Tấm panel bông khoáng/bông thuỷ tinh,m2,Panel,panel & bong khoang|rockwool|bong thuy tinh|glasswool
+TAM.LAYSANG,Tấm lấy sáng polycarbonate/FRP,m2,Tôn lợp,lay sang|polycarbonate|poly carbonate|frp|ton nhua|ton sang
+BT.M150,Bê tông thương phẩm B12.5 (M150),m3,Bê tông thương phẩm,be tong & m150|b12.5|mac 150 & !nhua|khi|block|gach|coc|cot
+BT.M200,Bê tông thương phẩm B15 (M200),m3,Bê tông thương phẩm,be tong & m200|b15|mac 200 & !nhua|khi|block|gach|coc|cot
+BT.M250,Bê tông thương phẩm B20 (M250),m3,Bê tông thương phẩm,be tong & m250|b20|mac 250 & !nhua|khi|block|gach|coc|cot
+BT.M300,Bê tông thương phẩm B22.5 (M300),m3,Bê tông thương phẩm,be tong & m300|b22.5|mac 300 & !nhua|khi|block|gach|coc|cot
+BT.M350,Bê tông thương phẩm B25 (M350),m3,Bê tông thương phẩm,be tong & m350|b25|mac 350 & !nhua|khi|block|gach|coc|cot
+BT.M400,Bê tông thương phẩm B30 (M400),m3,Bê tông thương phẩm,be tong & m400|b30|mac 400 & !nhua|khi|block|gach|coc|cot
+COC.BT,Cọc bê tông ly tâm / cọc vuông BTCT,m,Bê tông đúc sẵn,coc & be tong|btct|ly tam|phc|pc|vuong
+VUA.KHO,Vữa khô trộn sẵn,kg,Vữa,vua kho|vua tron san|vua xay|vua trat|vua xay to
+PHUGIA,Phụ gia bê tông,kg,Phụ gia,phu gia
+CHONGTHAM,Vật liệu chống thấm,kg,Chống thấm,chong tham & !son
+SON.CHONGGI,Sơn chống gỉ,kg,Sơn,son & chong ri|chong gi|lot chong ri|chong rỉ|ri|epoxy zinc|giau kem
+SON.NUOC,Sơn nước (nội/ngoại thất),lít,Sơn,son & nuoc|noi that|ngoai that|lot kiem|bot ba & !chong ri|chong gi|epoxy|giao thong|dau
+SON.EPOXY,Sơn epoxy sàn,kg,Sơn,son & epoxy & !zinc|kem
+SON.DAU,Sơn dầu/sơn sắt thép,kg,Sơn,son dau|son sat|son alkyd|son thep
+BOTBA,Bột bả tường,kg,Sơn,bot ba|ba tuong|matit
+GO.VANKHUON,Gỗ ván khuôn / ván ép cốp pha,m3,Gỗ,go van khuon|van khuon go|coppha|cop pha|van ep|go nhom
+CUA.CUON,Cửa cuốn,m2,Cửa,cua cuon
+CUA.NHOMKINH,Cửa nhôm kính,m2,Cửa,cua & nhom & !cuon
+CUA.THEP,Cửa thép / cửa chống cháy,m2,Cửa,cua & thep|chong chay|thoat hiem & !cuon
+CUA.NHUA,Cửa nhựa lõi thép uPVC,m2,Cửa,cua & upvc|nhua loi thep
+LOUVER,Cửa chớp / louver,m2,Cửa,louver|cua chop|lam gio
+KINH,Kính xây dựng,m2,Kính,kinh & cuong luc|dan|an toan|trang|phan quang|hop & !cua
+ONG.PVC,Ống nhựa PVC/uPVC,m,Ống nước,ong & pvc|upvc & !thep
+ONG.HDPE,Ống nhựa HDPE,m,Ống nước,ong & hdpe
+ONG.PPR,Ống nhựa PPR,m,Ống nước,ong & ppr
+NHUA.DUONG,Nhựa đường,kg,Nhựa đường,nhua duong|bitum
+DAT.DAP,Đất đắp/đất san lấp,m3,Đất,dat dap|dat san lap|dat cap 3|dat dồi|dat doi
+NUOC,Nước thi công,lít,Khác,nuoc & thi cong|sach|sinh hoat|may & !thai|mua|ong|bon|be
+DINH,Đinh các loại,kg,Khác,dinh & !dinh vit|vit|tan
+OXY,Ô xy công nghiệp,chai,Khí hàn,oxy|o xy|oxi|o xi
+GAS,Khí gas hàn cắt / đất đèn,kg,Khí hàn,gas|dat den|axetylen|acetylen & !bep
+GO.DANEP,Gỗ đà nẹp / gỗ chống,m3,Gỗ,go & da nep|chong|thanh|nhom v
+VAN.CONGNGHIEP,Ván ép công nghiệp / ván phủ phim,m2,Gỗ,van VAN.CONGNGHIEP,Ván ép công nghiệp / ván phủ phim,m2,Gỗ,van & ep|phu phim|cong nghiep|coppha|cop pha|plywood phu phim|cong nghiep|plywood
+VIT.TON,Vít tự khoan bắn tôn,cái,Tôn lợp,vit & ton|tu khoan|ban ton
+BONG.TT,Bông thuỷ tinh / bông khoáng cách nhiệt,m2,Cách nhiệt,bong & thuy tinh|khoang|cach nhiet & !panel
+LUOI.THEP,Lưới thép đỡ bông / lưới mắt cáo,m2,Cách nhiệt,luoi & thep|ma kem|mat cao|b40 & !han
+MANG.XOI,Máng xối tôn / inox,m,Thoát nước,mang & xoi|nuoc|seno|se no
+KEO.DAN,Keo dán ống nhựa,kg,Ống nước,keo & dan & ong|pvc|nhua
+NILON,Màng nilon lót nền,m2,Khác,nilon|ni lon
+PK.UPNOC,Tôn úp nóc mái,m,Tôn lợp,up noc
+PK.DIEM,"Tôn diềm mái, viền góc",m,Tôn lợp,diem & ton|mai|hoi|vien
+TAM.ALU,Tấm nhôm composite (alu),m2,Ốp,alu|nhom composite|aluminium composite
+PHEU.THU,Phễu thu nước mưa / cầu chắn rác,cái,Thoát nước,pheu thu|cau chan rac

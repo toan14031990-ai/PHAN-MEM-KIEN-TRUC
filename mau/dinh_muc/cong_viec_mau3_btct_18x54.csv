@@ -1,0 +1,38 @@
+# Danh sách công việc mẫu của xưởng BTCT 18 x 54 m kèm văn phòng 2 tầng (mẫu 3). Khối lượng minh hoạ.
+# Cột thi_cong, cao là thuộc tính truyền thẳng như khi lấy từ mô hình (bê tông thương phẩm đổ bằng bơm, cao độ cấu kiện).
+stt,mo_ta,don_vi,khoi_luong,thi_cong,cao
+1,"Đào móng bằng máy đào ≤0,8m3, rộng ≤10m, đất cấp II",100m3,6.2,,
+2,"Đào móng cột, trụ, hố kiểm tra, rộng >1m, sâu ≤1m, đất cấp II",m3,38,,
+3,"Đắp đất nền móng bằng máy đầm cóc, độ chặt K=0,90",100m3,2.4,,
+4,"Bê tông lót móng đá 4x6 mác 100, rộng >250cm",m3,24,,
+5,"Bê tông móng đá 1x2 mác 300, rộng >250cm",m3,142,bom,
+6,"Bê tông cột tiết diện >0,1m2, đá 1x2 mác 300",m3,48,bom,6
+7,"Bê tông cột tiết diện ≤0,1m2 khối văn phòng, mác 250",m3,9.6,bom,7.2
+8,"Bê tông xà dầm, giằng mác 300",m3,56,bom,6
+9,"Bê tông sàn mái văn phòng mác 250",m3,62,bom,7.2
+10,"Bê tông cầu thang văn phòng mác 250",m3,4.8,bom,3.6
+11,Bê tông nền xưởng mác 250,m3,180,bom,
+12,"Cốt thép móng d≤10",tấn,2.1,,
+13,"Cốt thép móng d≤18",tấn,8.6,,
+14,"Cốt thép cột d≤10",tấn,1.9,,6
+15,"Cốt thép cột d>18",tấn,6.4,,6
+16,"Cốt thép xà dầm d≤18",tấn,5.2,,6
+17,"Cốt thép sàn mái d≤10",tấn,4.3,,7.2
+18,"Ván khuôn thép móng cột",100m2,2.6,,
+19,"Ván khuôn cột ván ép phủ phim",100m2,3.1,,6
+20,"Ván khuôn xà dầm giằng ván ép công nghiệp",100m2,4.2,,6
+21,"Ván khuôn sàn mái ván phủ phim",100m2,5.4,,7.2
+22,"Sản xuất vì kèo thép khẩu độ 18m",tấn,12.4,,
+23,"Lắp dựng vì kèo thép, khẩu độ ≤18m",tấn,12.4,,
+24,Lắp dựng xà gồ thép,tấn,6.8,,
+25,"Lợp mái tôn múi chiều dài bất kỳ, tôn dày 0,47mm",100m2,10.6,,
+26,"Xây tường gạch đặc dày 220, cao ≤6m, vữa XM M75",m3,118,,
+27,"Xây tường gạch đặc dày 110, vữa XM M75",m3,26,,
+28,"Trát tường ngoài dày 1,5cm vữa M75",m2,980,,
+29,"Trát tường trong dày 1,5cm vữa M75",m2,1240,,
+30,"Trát trụ cột, cầu thang dày 1,5cm vữa M75",m2,160,,
+31,"Sơn tường trong nhà đã bả, 1 nước lót 2 nước phủ",m2,1240,,
+32,"Sơn tường ngoài nhà đã bả, 1 nước lót 2 nước phủ",m2,980,,
+33,"Lát nền gạch granite 600x600 văn phòng",m2,420,,
+34,"Láng nền sàn không đánh màu dày 2cm vữa M75",m2,64,,
+35,Cửa nhôm kính văn phòng,m2,86,,
