@@ -179,7 +179,7 @@
 3. Nách khung mô hình bằng đoạn thanh bậc có h tương đương (h_nách + h_kèo)/2 trên chiều dài nách – đủ cho mốc sơ bộ; mốc 8 có thể chia nhỏ đoạn vát.
 4. Dầm sàn văn phòng giữ đoạn công xôn ngắn ngoài cột khung (mép sàn) để không mất tải; nhịp trong gác khớp lên cột khung.
 5. Bảng nội lực là giá trị **từng trường hợp tiêu chuẩn** + **bao tổ hợp tính toán**; không in toàn bộ 4075 tổ hợp (mẫu 2) mà ghi mã tổ hợp gây cực trị.
-6. **E bê tông**: cấu hình B25 = 30 000 MPa (TCVN 5574:2018); luồng A dùng B20 = 27 500 MPa. Cần thống nhất cấp bê tông khi gộp.
+6. **E bê tông**: cấu hình B25 = 30 000 MPa (TCVN 5574:2018); luồng A dùng B20 = 27 500 MPa (`ket_cau.json`). Đã thống nhất với luồng A: bộ chuyển `KhungNgangKc → SoDoTinh` lấy E từ `TietDienKc` (một nguồn duy nhất, đổi cấp bê tông ở cấu hình của luồng A); liên kết mặc định hai luồng trùng nhau (dầm mái BTCT `KhopDau/KhopCuoi` = true). `KhungNgangKc` không có đố cửa trời và dầm sàn văn phòng: bộ chuyển cần bổ sung hai phần này từ hình học mốc 4.
 
 ### Hạn chế đã biết
 - Tuyến tính bậc nhất: chưa P-Δ, chưa giảm độ cứng BTCT do nứt; chưa so chuyển vị với giới hạn – mốc 8.
