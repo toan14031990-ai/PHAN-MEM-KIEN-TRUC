@@ -52,8 +52,21 @@ namespace NhaXuong.Drawing.BanVe.KetCau
 
         private string TrucApDung(KhungNgangKc k)
         {
-            var cung = KC.KhungNgang.Where(x => !x.DauHoi).Select(x => x.Ten.Substring(2)).ToList();
-            return cung.Count <= 1 ? $"TRỤC {k.Truc}" : $"TRỤC {cung.First()}÷{cung.Last()}";
+            // Chỉ gom khung cùng bố trí vai cột (khung ngoài đường chạy cầu trục không có vai → khác loại)
+            string Vai(KhungNgangKc x) => string.Join(";", x.Vai.Select(v => $"{v.TrucDoc}:{Math.Round(v.YRay)}:{Math.Round(v.ZVai)}").OrderBy(t => t, StringComparer.Ordinal));
+            var tat = KC.KhungNgang.Where(x => !x.DauHoi).ToList();
+            var cung = new List<(int I, string Truc)>();
+            for (int i = 0; i < tat.Count; i++) if (Vai(tat[i]) == Vai(k)) cung.Add((i, tat[i].Ten.Substring(2)));
+            if (cung.Count <= 1) return $"TRỤC {k.Truc}";
+            var doan = new List<string>();
+            for (int a = 0; a < cung.Count;)
+            {
+                int b = a;
+                while (b + 1 < cung.Count && cung[b + 1].I == cung[b].I + 1) b++;
+                doan.Add(a == b ? cung[a].Truc : $"{cung[a].Truc}÷{cung[b].Truc}");
+                a = b + 1;
+            }
+            return "TRỤC " + string.Join(", ", doan);
         }
 
         private double ZDuoi(double y) => Mai.ZDuoiKeo(y, BoTriKienTruc.MatCotNhip(Mai, Luoi, 0));
