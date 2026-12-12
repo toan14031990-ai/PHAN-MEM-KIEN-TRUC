@@ -257,8 +257,8 @@ namespace NhaXuong.Structural.Etabs
                     lech = Math.Max(lech, Math.Min(d1, d2)); soSo++;
                     if (g.TietDien != DungMoHinhEtabs.TenAscii(t.TietDien)) Loi.Add($"Thanh {t.Nhan}: tiết diện {g.TietDien} ≠ {t.TietDien}.");
                 }
-                if (lech > 0.0011) Loi.Add($"Toạ độ dựng lại từ tệp lệch mô hình tới {lech * 1000:0.0} mm.");
-                ThongTin.Add($"Dựng lại toạ độ {soSo} thanh từ điểm + tầng của tệp: lệch lớn nhất {lech * 1000:0.000} mm so với mô hình.");
+                if (lech > 0.0011) Loi.Add(string.Format(Iv, "Toạ độ dựng lại từ tệp lệch mô hình tới {0:0.0} mm.", lech * 1000));
+                ThongTin.Add(string.Format(Iv, "Dựng lại toạ độ {0} thanh từ điểm + tầng của tệp: lệch lớn nhất {1:0.000} mm so với mô hình.", soSo, lech * 1000));
             }
             ThongTin.Insert(0, $"Đọc lại: {CaoDoTang.Count} tầng, {Diem.Count} điểm, {Duong.Count} đường, {TietDien.Count} tiết diện, {VatLieu.Count} vật liệu, {SoGoi} gối, {Pattern.Count} load pattern, {LoadCase.Count} load case, {ToHop.Count} tổ hợp, {SoTaiThanh} tải thanh, {SoTaiNut} tải nút.");
         }

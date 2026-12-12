@@ -42,6 +42,38 @@ namespace NhaXuong.Structural.Tests
             return (m, bd, tep, tk, b);
         }
 
+        /// <summary>
+        /// Máy Windows định dạng số kiểu Việt (dấu phẩy thập phân): tệp .e2k và thông báo kiểm tra
+        /// vẫn phải dùng dấu chấm, đọc lại vẫn đạt.
+        /// </summary>
+        [Fact]
+        public void TepE2k_MayDinhDangViVN_VanDungDauCham()
+        {
+            var cu = System.Globalization.CultureInfo.CurrentCulture;
+            var cuUi = System.Globalization.CultureInfo.CurrentUICulture;
+            var vi = new System.Globalization.CultureInfo("vi-VN");
+            Assert.Equal(",", vi.NumberFormat.NumberDecimalSeparator);
+            System.Globalization.CultureInfo.CurrentCulture = vi;
+            System.Globalization.CultureInfo.CurrentUICulture = vi;
+            try
+            {
+                var (m, _, tep, _, _) = Xuat(M1, PhamViEtabs.KhongGian);
+                try
+                {
+                    var kt = KiemTraE2k.Doc(tep, m);
+                    Assert.True(kt.Dat, string.Join("\n", kt.Loi.Take(20)));
+                    Assert.Contains(kt.ThongTin, t => t.Contains("lệch lớn nhất 0.000 mm"));
+                    Assert.DoesNotContain(kt.ThongTin, t => t.Contains("0,000 mm"));
+                }
+                finally { File.Delete(tep); }
+            }
+            finally
+            {
+                System.Globalization.CultureInfo.CurrentCulture = cu;
+                System.Globalization.CultureInfo.CurrentUICulture = cuUi;
+            }
+        }
+
         [Theory]
         [InlineData(M1, PhamViEtabs.KhongGian)]
         [InlineData(M1, PhamViEtabs.KhungPhang)]
