@@ -1,6 +1,6 @@
 ﻿<#
 .SYNOPSIS
-  Cài (hoặc gỡ) plugin NhaXuong vào AutoCAD 2025 / 2026 / 2027 theo cơ chế tự nạp ApplicationPlugins.
+  Cài (hoặc gỡ) plugin NhaXuong vào AutoCAD 2017–2027 (R21–R26) theo cơ chế tự nạp ApplicationPlugins.
 
 .DESCRIPTION
   Chép dist\NhaXuong.bundle (do build.ps1 tạo) vào:
@@ -42,9 +42,13 @@ if ($GoBo) {
 
 if (-not (Test-Path (Join-Path $Nguon 'PackageContents.xml'))) { throw "Không thấy gói '$Nguon'. Chạy .\build.ps1 trước." }
 $acad = Get-ChildItem 'HKLM:\SOFTWARE\Autodesk\AutoCAD' -ErrorAction SilentlyContinue | ForEach-Object { $_.PSChildName }
-if ($acad) { Write-Host "Phiên bản AutoCAD tìm thấy trong registry: $($acad -join ', ') (R25.0 = 2025, R25.1 = 2026, R26.0 = 2027)" }
-if ($acad -and -not ($acad | Where-Object { $_ -in @('R25.0', 'R25.1', 'R26.0') })) {
-    Write-Warning 'Không thấy AutoCAD 2025/2026/2027. Plugin .NET 8 không nạp được trên AutoCAD 2024 trở về trước (.NET Framework).'
+if ($acad) { Write-Host "Phiên bản AutoCAD tìm thấy trong registry: $($acad -join ', ') (R21.0 = 2017 … R24.3 = 2024 dùng bản .NET Framework 4.8; R25.0 = 2025, R25.1 = 2026, R26.0 = 2027 dùng bản .NET 8)" }
+if ($acad -and -not ($acad | Where-Object { $_ -match '^R2[1-6]\.' })) {
+    Write-Warning 'Không thấy AutoCAD 2017–2027 (R21–R26). Plugin không nạp được trên AutoCAD 2016 trở về trước.'
+}
+$coR21 = Test-Path (Join-Path $Nguon 'Contents\R21\NhaXuong.AutoCAD.dll')
+if ($acad -and ($acad | Where-Object { $_ -match '^R2[1-4]\.' }) -and -not $coR21) {
+    Write-Warning 'Máy có AutoCAD 2017–2024 nhưng gói chưa có bản .NET Framework 4.8 (Contents\R21): build lại bằng .\build.ps1 (không dùng -KhongNet48).'
 }
 
 New-Item -ItemType Directory -Force $goc | Out-Null

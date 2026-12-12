@@ -133,7 +133,7 @@ namespace NhaXuong.AutoCAD
         {
             ltr.Color = Color.FromColorIndex(ColorMethod.ByAci, l.Mau);
             ltr.LinetypeObjectId = ltt.Has(l.KieuNet) ? ltt[l.KieuNet] : ltt["Continuous"];
-            ltr.LineWeight = Enum.IsDefined(typeof(LineWeight), l.NetIn) ? (LineWeight)l.NetIn : LineWeight.ByLineWeightDefault;
+            ltr.LineWeight = Enum.IsDefined(typeof(LineWeight), Convert.ChangeType(l.NetIn, Enum.GetUnderlyingType(typeof(LineWeight)))) ? (LineWeight)l.NetIn : LineWeight.ByLineWeightDefault;
             ltr.Description = l.MoTa ?? "";
         }
 
@@ -197,7 +197,7 @@ namespace NhaXuong.AutoCAD
             d.Dimclrd = kt.MauDuong > 0 ? Color.FromColorIndex(ColorMethod.ByAci, kt.MauDuong) : Color.FromColorIndex(ColorMethod.ByLayer, 256);
             d.Dimclre = kt.MauDuong > 0 ? Color.FromColorIndex(ColorMethod.ByAci, kt.MauDuong) : Color.FromColorIndex(ColorMethod.ByLayer, 256);
             d.Dimclrt = kt.MauChu > 0 ? Color.FromColorIndex(ColorMethod.ByAci, kt.MauChu) : Color.FromColorIndex(ColorMethod.ByLayer, 256);
-            if (kt.DuongGongCoDinh > 0) { d.Dimfxlon = true; d.Dimfxl = kt.DuongGongCoDinh; }
+            if (kt.DuongGongCoDinh > 0) { d.DimfxlenOn = true; d.Dimfxlen = kt.DuongGongCoDinh; }
             return ten;
         }
 
@@ -450,16 +450,15 @@ namespace NhaXuong.AutoCAD
                 case MauToMau.Dac: h.SetHatchPattern(HatchPatternType.PreDefined, "SOLID"); break;
                 case MauToMau.GachCheo:
                 case MauToMau.LuoiCheo:
-                    h.PatternAngle = Rad(45); h.PatternSpace = tyLeMau; h.PatternDouble = mau == MauToMau.LuoiCheo;
-                    h.SetHatchPattern(HatchPatternType.UserDefined, "_USER"); break;
+                    DatUser(h, Rad(45), tyLeMau, mau == MauToMau.LuoiCheo); break;
                 case MauToMau.NetDung:
-                    h.PatternAngle = Rad(90); h.PatternSpace = tyLeMau; h.PatternDouble = false;
-                    h.SetHatchPattern(HatchPatternType.UserDefined, "_USER"); break;
+                    DatUser(h, Rad(90), tyLeMau, false); break;
                 case MauToMau.NetNgang:
-                    h.PatternAngle = 0; h.PatternSpace = tyLeMau; h.PatternDouble = false;
-                    h.SetHatchPattern(HatchPatternType.UserDefined, "_USER"); break;
+                    DatUser(h, 0, tyLeMau, false); break;
                 default:
                     // Gạch xây mặt đứng: mẫu AR-B816 (hàng cao 8" = 203,2 đơn vị) phóng để một hàng cao đúng tyLeMau.
+                    // Gán mẫu trước rồi mới gán tỷ lệ, gán lại mẫu để AutoCAD dựng lại nét theo tỷ lệ (thử trên AutoCAD 2023).
+                    h.SetHatchPattern(HatchPatternType.PreDefined, "AR-B816");
                     h.PatternScale = tyLeMau / 203.2;
                     h.SetHatchPattern(HatchPatternType.PreDefined, "AR-B816"); break;
             }
@@ -488,6 +487,15 @@ namespace NhaXuong.AutoCAD
                 foreach (var t in _chuCanCanLe) t.AdjustAlignment(_db);
             }
             finally { HostApplicationServices.WorkingDatabase = cu; }
+        }
+
+        /// <summary>Mẫu _USER: AutoCAD chỉ nhận góc / khoảng sau khi đã có kiểu mẫu, và chỉ dựng lại nét khi gán mẫu lần nữa
+        /// (gán góc, khoảng trước SetHatchPattern bị bỏ qua – lỗi thấy khi chạy thử trên AutoCAD 2023).</summary>
+        private static void DatUser(Hatch h, double goc, double khoang, bool kep)
+        {
+            h.SetHatchPattern(HatchPatternType.UserDefined, "_USER");
+            h.PatternAngle = goc; h.PatternSpace = khoang; h.PatternDouble = kep;
+            h.SetHatchPattern(HatchPatternType.UserDefined, "_USER");
         }
     }
 }

@@ -24,6 +24,23 @@ namespace NhaXuong.AutoCAD
     /// <summary>Nạp plugin: in lời chào và danh sách lệnh lên dòng lệnh.</summary>
     public sealed class UngDungNhaXuong : IExtensionApplication
     {
+#if NET48
+        /// <summary>AutoCAD 2017–2024 (.NET Framework 4.8) không có deps.json: thư viện đi kèm (System.Text.Json, NhaXuong.*…) phải tự tìm
+        /// trong thư mục plugin, bỏ qua số phiên bản (vd cần System.Text.Json 8.0.0.0, gói mang 8.0.0.5).</summary>
+        static UngDungNhaXuong()
+        {
+            var thuMuc = Path.GetDirectoryName(typeof(UngDungNhaXuong).Assembly.Location) ?? "";
+            AppDomain.CurrentDomain.AssemblyResolve += (_, e) =>
+            {
+                var ten = new System.Reflection.AssemblyName(e.Name).Name;
+                var da = AppDomain.CurrentDomain.GetAssemblies().FirstOrDefault(a => a.GetName().Name == ten);
+                if (da != null) return da;
+                var tep = Path.Combine(thuMuc, ten + ".dll");
+                return File.Exists(tep) ? System.Reflection.Assembly.LoadFrom(tep) : null;
+            };
+        }
+#endif
+
         public void Initialize()
         {
             var ed = AcApp.DocumentManager.MdiActiveDocument?.Editor;

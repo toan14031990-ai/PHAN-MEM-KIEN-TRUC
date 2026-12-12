@@ -26,6 +26,12 @@
     <Reference Include="acdbmgd"><HintPath>$(AcadDir)\acdbmgd.dll</HintPath><Private>false</Private></Reference>
     <Reference Include="acmgd"><HintPath>$(AcadDir)\acmgd.dll</HintPath><Private>false</Private></Reference>
   </ItemGroup>
+  <!-- AutoCAD 2017–2024 (R21.0–R24.3, .NET Framework 4.8): build.ps1 build thêm bản -p:AcadTfm=net48 -p:AcadNuGet=21.0.2 vào Contents\R21. -->
+  <ItemGroup Condition="'$(TargetFramework)' == 'net48'">
+    <PackageReference Include="Microsoft.NETFramework.ReferenceAssemblies" Version="1.0.3" PrivateAssets="all" />
+    <Reference Include="System.Windows.Forms" />
+    <Reference Include="System.Drawing" />
+  </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="..\NhaXuong.GiaoDien\NhaXuong.GiaoDien.csproj" />
   </ItemGroup>

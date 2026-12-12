@@ -3,10 +3,12 @@
   Build plugin AutoCAD NhaXuong + chương trình hộp thoại độc lập, đóng gói thư mục tự nạp NhaXuong.bundle.
 
 .DESCRIPTION
-  Mặc định: AutoCAD 2025 (.NET 8) – gói này nạp được trên AutoCAD 2025, 2026 và 2027 (2027 chạy .NET 10, vẫn nạp plugin .NET 8).
+  Gói gồm hai bản plugin, AutoCAD tự chọn theo phiên bản (PackageContents.xml):
+    - .NET 8 (mặc định AutoCAD 2025) → Contents\R25 – nạp trên AutoCAD 2025, 2026, 2027 (2027 chạy .NET 10, vẫn nạp plugin .NET 8);
+    - .NET Framework 4.8 (gói AutoCAD.NET 21.0.2) → Contents\R21 – nạp trên AutoCAD 2017–2024 (đã chạy thử trên AutoCAD 2023).
   Kết quả:
     dist\NhaXuong.bundle\PackageContents.xml
-    dist\NhaXuong.bundle\Contents\NhaXuong.AutoCAD.dll (+ thư viện phụ thuộc)
+    dist\NhaXuong.bundle\Contents\R25\NhaXuong.AutoCAD.dll, Contents\R21\NhaXuong.AutoCAD.dll (+ thư viện phụ thuộc)
     dist\NhaXuongHopThoai\NhaXuongHopThoai.exe        (hộp thoại chạy không cần AutoCAD, xuất DXF)
   Cần: .NET SDK 8 (https://dotnet.microsoft.com/download), Windows 10/11 x64. Không cần cài AutoCAD để build
   (tham chiếu gói NuGet AutoCAD.NET của Autodesk); có AutoCAD thì có thể dùng DLL thật bằng -AcadDir.
@@ -16,13 +18,15 @@
   .\build.ps1 -KiemThu            # chạy toàn bộ test trước khi đóng gói
   .\build.ps1 -AutoCAD 2027       # biên dịch riêng cho 2027 (net10.0-windows, cần .NET SDK 10)
   .\build.ps1 -AcadDir "C:\Program Files\Autodesk\AutoCAD 2025"
+  .\build.ps1 -KhongNet48        # bỏ bản AutoCAD 2017–2024
 #>
 [CmdletBinding()]
 param(
     [ValidateSet('2025', '2026', '2027')] [string] $AutoCAD = '2025',
     [string] $AcadDir = '',
     [ValidateSet('Release', 'Debug')] [string] $CauHinh = 'Release',
-    [switch] $KiemThu
+    [switch] $KiemThu,
+    [switch] $KhongNet48
 )
 $ErrorActionPreference = 'Stop'
 $goc = $PSScriptRoot
@@ -57,22 +61,29 @@ if ($KiemThu) {
     if ($LASTEXITCODE -ne 0) { throw 'Có test không đạt – dừng đóng gói.' }
 }
 
-Buoc "Build plugin cho AutoCAD $AutoCAD"
 $plugin = Join-Path $goc 'src/NhaXuong.AutoCAD/NhaXuong.AutoCAD.csproj'
-$raPlugin = Join-Path $dist 'tam_plugin'
-if (Test-Path $raPlugin) { Remove-Item $raPlugin -Recurse -Force }
-& dotnet build $plugin @thamSo -o $raPlugin
-if ($LASTEXITCODE -ne 0) { throw 'Build plugin thất bại.' }
-
-Buoc 'Đóng gói NhaXuong.bundle'
 $bundle = Join-Path $dist 'NhaXuong.bundle'
 if (Test-Path $bundle) { Remove-Item $bundle -Recurse -Force }
-$contents = New-Item -ItemType Directory -Force (Join-Path $bundle 'Contents')
-Copy-Item (Join-Path $raPlugin 'PackageContents.xml') $bundle
-Get-ChildItem $raPlugin -File | Where-Object { $_.Name -ne 'PackageContents.xml' } | Copy-Item -Destination $contents
-# Phòng hờ: không bao giờ chép DLL của AutoCAD vào gói.
-Get-ChildItem $contents -File | Where-Object { $_.Name -match '^(acmgd|acdbmgd|accoremgd|AcWindows|AdWindows|AcCui|AcMr|AcDx|AcTcMgd|AcSeamless|AdUIMgd|AdUiPalettes)\.dll$' } | Remove-Item -Force
-Remove-Item $raPlugin -Recurse -Force
+New-Item -ItemType Directory -Force (Join-Path $bundle 'Contents') | Out-Null
+
+function DongGoi([string] $ten, [string[]] $thamSoBuild, [string] $thuMucCon) {
+    Buoc "Build plugin $ten"
+    $raPlugin = Join-Path $dist 'tam_plugin'
+    if (Test-Path $raPlugin) { Remove-Item $raPlugin -Recurse -Force }
+    & dotnet build $plugin @thamSoBuild -o $raPlugin
+    if ($LASTEXITCODE -ne 0) { throw "Build plugin $ten thất bại." }
+    $contents = New-Item -ItemType Directory -Force (Join-Path $bundle "Contents\$thuMucCon")
+    Copy-Item (Join-Path $raPlugin 'PackageContents.xml') $bundle -Force
+    Get-ChildItem $raPlugin -File | Where-Object { $_.Name -ne 'PackageContents.xml' } | Copy-Item -Destination $contents
+    # Phòng hờ: không bao giờ chép DLL của AutoCAD vào gói.
+    Get-ChildItem $contents -File | Where-Object { $_.Name -match '^(acmgd|acdbmgd|accoremgd|AcWindows|AdWindows|AcCui|AcMr|AcDx|AcTcMgd|AcSeamless|AdUIMgd|AdUiPalettes)\.dll$' } | Remove-Item -Force
+    Remove-Item $raPlugin -Recurse -Force
+}
+
+DongGoi "AutoCAD $AutoCAD (.NET)" $thamSo 'R25'
+if (-not $KhongNet48 -and -not $AcadDir) {
+    DongGoi 'AutoCAD 2017–2024 (.NET Framework 4.8)' @("-c", $CauHinh, "-nologo", "-v", "minimal", '-p:AcadTfm=net48', '-p:AcadNuGet=21.0.2') 'R21'
+}
 
 Buoc 'Build chương trình hộp thoại độc lập (NhaXuongHopThoai.exe)'
 $hop = Join-Path $goc 'src/NhaXuong.HopThoai/NhaXuong.HopThoai.csproj'
