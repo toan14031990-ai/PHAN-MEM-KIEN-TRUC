@@ -91,6 +91,11 @@ namespace NhaXuong.Core.CauHinh
         /// <summary>Tự bố trí ô thang thứ hai ở đầu hành lang đối diện khi tầng trên cần hai lối ra (QCVN 06:2022 3.2.6) hoặc
         /// khoảng cách thoát nạn tới một thang vượt giới hạn (3.3.2, Phụ lục G). Ngưỡng lấy từ rà soát TN-09, TN-10.</summary>
         public bool TuDongThangThuHai { get; set; } = true;
+        /// <summary>Tự thêm trục phụ dọc (cột phụ BTCT) trong khối văn phòng khi nhịp khung trong văn phòng lớn hơn
+        /// <see cref="NhipDamToiDa"/>, để dầm sàn không phải vượt cả nhịp khung và sàn không treo lên cột khung thép.</summary>
+        public bool TuDongCotPhu { get; set; } = true;
+        /// <summary>Nhịp dầm sàn văn phòng tối đa (mm) trước khi tự thêm cột phụ.</summary>
+        public double NhipDamToiDa { get; set; } = 9000;
         public KichThuocCua CuaChinh { get; set; } = new() { Rong = 1400, Cao = 2400 };
         public KichThuocCua CuaPhong { get; set; } = new() { Rong = 900, Cao = 2200 };
         public KichThuocCua CuaWc { get; set; } = new() { Rong = 750, Cao = 2200 };

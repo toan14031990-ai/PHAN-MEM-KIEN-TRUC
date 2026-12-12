@@ -108,6 +108,29 @@ namespace NhaXuong.Structural.Tests
         }
 
         [Fact]
+        public void CotKhungGiapVanPhong_SanLaDiemGiangNgoaiMatPhang()
+        {
+            // Văn phòng 3 tầng (tầng 3,3 m) ở trục 1–3, A–B: cột khung trục 2 được sàn văn phòng giằng ngoài mặt phẳng tại mỗi cao độ sàn,
+            // không lấy ly = cả chiều cao cột (lỗi cũ: hệ số ổn định ngoài mặt phẳng ≈ 7).
+            string tep = Path.Combine(AppContext.BaseDirectory, "mau", "thu_vien_mau", "T2x24-7.5-10.5-5T-VP3.json");
+            var tk = new ThietKeKhungThep(null, CauHinhTaiTrong.MacDinh(), KhaiBaoTaiTrong.DocTuMoHinh(tep), CauHinhNoiLuc.MacDinh(), KhaiBaoNoiLuc.DocTuMoHinh(tep)) { TuChon = false };
+            var kq = tk.ThietKe(DocGhiMoHinh.DocTep(tep).CongTrinh!);
+            var ck = kq.Nhom.SelectMany(n => n.CauKien).ToList();
+            var r2 = ck.Single(c => c.CauKien.Khung == "K-2" && c.CauKien.Ma == "C-A");
+            var cA2 = r2.CauKien;
+            Assert.True(cA2.DiemGiang.Count >= 2, string.Join("; ", cA2.DiemGiang));
+            // các đoạn giằng ≤ tầng cao + cổ móng, không còn đoạn dài bằng cả cột
+            var dg = cA2.DiemGiang.Append(0).Append(cA2.ChieuDai).OrderBy(z => z).ToList();
+            Assert.True(dg.Zip(dg.Skip(1), (a, b) => b - a).Take(3).All(l => l < 4.0), string.Join("; ", dg));
+            var oDinh = r2.Muc.Where(m => m.Ten == "Ổn định ngoài mặt phẳng").ToList();
+            Assert.NotEmpty(oDinh);
+            // khung xa văn phòng: không có điểm giằng do sàn
+            var xa = ck.Where(c => c.CauKien.Ma == "C-A" && c.CauKien.Khung is not ("K-1" or "K-2" or "K-3")).ToList();
+            Assert.NotEmpty(xa);
+            Assert.All(xa, c => Assert.Empty(c.CauKien.DiemGiang));
+        }
+
+        [Fact]
         public void Mau1_ChiKiemTraMoHinhDaChon_CungHeSo()
         {
             var kq = _kq1.Value;

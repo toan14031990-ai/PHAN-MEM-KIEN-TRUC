@@ -178,6 +178,10 @@ namespace NhaXuong.Structural.ThietKeThep
                 GanNoiLuc(ck, pt, ds);
                 // giằng ngoài mặt phẳng: chân, vai đỡ dầm cầu trục, đỉnh
                 foreach (var v in kk.Vai.Where(v => Math.Abs(v.YCot / 1000 - p.Y0) < 0.005)) ck.DiemGiang.Add(v.ZVai / 1000 - p.Z0);
+                // sàn văn phòng (BTCT, làm việc như tấm cứng) liên kết vào cột tại cao độ sàn → điểm giằng ngoài mặt phẳng
+                foreach (var ds0 in sk.PhanTu.Where(d => d.Loai == "DamSan" && Math.Abs(d.Z1 - d.Z0) < 1e-3
+                             && p.Y0 >= Math.Min(d.Y0, d.Y1) - 0.6 && p.Y0 <= Math.Max(d.Y0, d.Y1) + 0.6 && d.Z0 > p.Z0 + 0.05 && d.Z0 < p.Z1 - 0.05))
+                    ck.DiemGiang.Add(ds0.Z0 - p.Z0);
                 // μ trong mặt phẳng: Σ(Is/ls) các kèo nối vào đỉnh cột
                 int j = cotPt.IndexOf(p);
                 double tong = 0;

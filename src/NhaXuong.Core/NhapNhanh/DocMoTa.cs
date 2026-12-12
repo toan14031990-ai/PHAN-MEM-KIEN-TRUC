@@ -141,6 +141,15 @@ namespace NhaXuong.Core.NhapNhanh
                 int n = int.Parse(m.Groups[1].Value); double l = Dai(m.Groups[2].Value, m.Groups[3].Value);
                 ts.Nhip = Enumerable.Repeat(l, n).ToList(); Ghi("nhip", string.Join(" + ", ts.Nhip.Select(x => ThongSoNhanh.M(x))), m); return true;
             });
+            // "3 nhịp 24+22+24": số nhịp kèm danh sách nhịp
+            Khop(@"\b" + SO + @"\s+nhip\s*(?:la\s*|=\s*|:\s*)?(" + N + @"(?:\s*\+\s*\d+(?:[.,]\d+)?)+)" + DV, m =>
+            {
+                var ds = Regex.Matches(m.Groups[2].Value, @"\d+(?:[.,]\d+)?").Cast<Match>().Select(x => Dai(x.Value, m.Groups[4].Value)).ToList();
+                int dem = SoNguyen(m.Groups[1].Value);
+                ts.Nhip = ds; Ghi("nhip", string.Join(" + ", ds.Select(x => ThongSoNhanh.M(x))), m);
+                if (dem != ds.Count) tb.CanhBao("nhip", $"Mô tả ghi {dem} nhịp nhưng liệt kê {ds.Count} nhịp ({string.Join(" + ", ds.Select(x => ThongSoNhanh.M(x)))} m): lấy theo danh sách.");
+                return true;
+            });
             Khop(@"\b" + SO + @"\s+nhip(?:\s*(?:x|moi nhip|,|:)?\s*(?:nhip\s*)?" + N + DV + @")?", m =>
             {
                 soNhipDem = SoNguyen(m.Groups[1].Value);
