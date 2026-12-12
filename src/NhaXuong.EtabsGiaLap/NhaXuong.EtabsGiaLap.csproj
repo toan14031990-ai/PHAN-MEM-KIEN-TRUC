@@ -1,0 +1,12 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- Mốc 11: BỘ GIẢ LẬP ETABS API để kiểm thử khi không có ETABS. Biên dịch thành ETABSv1.dll với cùng tên lớp / giao diện / hàm / tham số
+       như thư viện CSI OAPI thật (theo tài liệu), nên bộ điều khiển OApiPhanChieu nạp nó y như nạp ETABSv1.dll của ETABS.
+       Có bộ giải khung không gian tuyến tính riêng (Euler–Bernoulli, khử tĩnh khớp) và "thiết kế" đơn giản – KHÔNG thay ETABS. -->
+  <PropertyGroup>
+    <TargetFramework>netstandard2.0</TargetFramework>
+    <AssemblyName>ETABSv1</AssemblyName>
+    <RootNamespace>ETABSv1</RootNamespace>
+    <Nullable>disable</Nullable>
+    <Version>0.0.11</Version>
+  </PropertyGroup>
+</Project>

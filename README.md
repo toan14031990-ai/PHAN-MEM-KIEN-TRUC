@@ -25,6 +25,9 @@ ghi tiết diện vào mô hình; lệnh `nhaxuong thietke` xuất thuyết minh
 ([báo cáo](mau/ket_qua/thiet_ke_thep/BAO_CAO_KIEM_CHUNG_THEP.md)).
 **Mốc 8 – xuất ETABS (luồng B):** lệnh `nhaxuong etabs` ghi mô hình kết cấu (không gian + khung phẳng) ra `.e2k` cho ETABS, kèm
 giá trị kỳ vọng; đã giải lại độc lập bằng PyNite và so với nội lực / tiết diện mốc 6–7 ([báo cáo](mau/ket_qua_moc8/etabs/BAO_CAO_KIEM_CHUNG_ETABS.md)).
+**Mốc 11 – kết nối ETABS API hai chiều:** lệnh `nhaxuong etabs-run` tự mở ETABS (22+), dựng mô hình qua CSI OAPI, chạy phân tích + thiết kế,
+đọc nội lực / chuyển vị / kết quả thiết kế về, so với phần mềm và đồng bộ tiết diện ([hướng dẫn](HUONG_DAN_ETABS_API.md),
+[báo cáo chạy thử](mau/ket_qua_moc11/BAO_CAO_CHAY_THU_ETABS.md)).
 Xem [TIEN_DO.md](TIEN_DO.md) để biết đã làm gì và việc còn lại.
 
 ## Cài đặt
@@ -318,6 +321,22 @@ mặt phẳng – đúng sơ đồ bộ giải `noiluc`); `--khung-phang` ghi c�
 theo từng trường hợp + bao TTGH1) và `<ten>_BANG-TEN.csv` (phần tử sơ đồ ↔ tên thanh ETABS). Đơn vị kN, m; tải ghi giá trị tiêu chuẩn,
 hệ số nằm trong tổ hợp; bao `BAO-TTGH1`, `BAO-TTGH2`. Cách đối chiếu trong ETABS: `mau/ket_qua_moc8/etabs/BAO_CAO_KIEM_CHUNG_ETABS.md` mục 4.
 
+## Kết nối ETABS API – mốc 11
+
+```bash
+# Trên Windows có ETABS 22+ (đường dẫn DLL trong src/NhaXuong.Structural/CauHinh/etabs.json hoặc --dll)
+nhaxuong etabs-run mau/ket_qua_moc8/mau1_thep_1nhip_24x72_KC_A1_DA-THIET-KE.json --xuat ket_qua/etabs [--pham-vi khung-phang] [--chi-phan-tich] [--cap-nhat cotBien,keo]
+# Không có ETABS: chạy với bộ giả lập (build src/NhaXuong.EtabsGiaLap trước)
+nhaxuong etabs-run <tep.json> --gia-lap --xuat ket_qua/etabs
+# Chạy thử đầy đủ trên máy có ETABS, gom nhật ký
+powershell -ExecutionPolicy Bypass -File tools\chay_thu_etabs.ps1 -Etabs "C:\Program Files\Computers and Structures\ETABS 22"
+```
+
+Phần mềm mở (hoặc gắn vào, `--gan-vao`) ETABS, dựng nút/thanh/tiết diện/gối/khớp/tải/tổ hợp trực tiếp qua API, chạy phân tích, thiết kế thép
+(AISC/EC3, tự chọn từ thư viện I của phần mềm) và BTCT, rồi ghi `_ETABS-BAO-CAO.md`, `_ETABS-NOI-LUC.csv`, `_ETABS-DONG-BO.csv`,
+`_ETABS-THANH-LECH.csv`, `_ETABS-KET-QUA.json`; `--cap-nhat` ghi thêm `_ETABS-CAP-NHAT.json` với tiết diện theo ETABS. Mã thoát 3 khi có cấu kiện
+lệch nhiều. Cấu hình phiên bản, quy trình chạy thử và lỗi thường gặp: [HUONG_DAN_ETABS_API.md](HUONG_DAN_ETABS_API.md).
+
 ## Cấu trúc solution
 
 ```
@@ -348,6 +367,8 @@ NhaXuong.sln
 ├─ src/NhaXuong.Structural  netstandard2.0 – tải trọng và tổ hợp theo TCVN 2737:2023
 │  ├─ TaiTrong/             LapTaiTrong (khung ngang, điểm vào), TinhTinhTaiHoatTai, TinhGio, TinhCauTruc, LapToHop, KhaiBaoTaiTrong
 │  ├─ Etabs/                MoHinhEtabs, DungMoHinhEtabs (từ SoDoTinh + cấu kiện phụ), GhiE2k, KiemTraE2k, KyVongEtabs
+│  ├─ Etabs/Api/            Mốc 11: IEtabsApi (lớp giao tiếp), OApiPhanChieu (CSI OAPI qua phản chiếu), DayMoHinhEtabs, ChayEtabs,
+│  │                         SoSanhEtabs, DongBoTietDien, BaoCaoEtabs; cấu hình phiên bản CauHinh/etabs.json
 │  ├─ NoiLuc/               SoDoTinh (nút, thanh, gối, khớp), GiaiKhung (ma trận độ cứng), DungSoDoTinh (từ mô hình + tải mốc 4),
 │  │                         PhanTichNoiLuc (tổ hợp, bao, bảng), KiemChung (bài mẫu có lời giải tay)
 │  ├─ Btct/                 Thiết kế BTCT & móng: TinhTietDien (uốn, cắt, nứt, độ cứng), TinhCot (nén lệch tâm), TamKirchhoff (ô bản),
@@ -359,12 +380,14 @@ NhaXuong.sln
 │  └─ CauHinh/              tai_trong.json, noi_luc.json, thiet_ke_thep.json, bang_phi_e.json, thiet_ke_btct.json (nhúng sẵn):
 │                            hệ số tải kèm điều khoản; vật liệu E, liên kết mặc định; vật liệu thép/BTCT, giới hạn, thư viện tiết diện; bảng φe
 ├─ src/NhaXuong.Cli         net8.0 – lệnh `nhaxuong`
+├─ src/NhaXuong.EtabsGiaLap netstandard2.0 – bộ giả lập ETABSv1.dll (cùng API, bộ giải khung không gian riêng) để kiểm thử không cần ETABS
 ├─ tests/NhaXuong.Tests     xUnit – chia trục, đặt tên trục, kiểm tra dữ liệu, bố trí cột, khe nhiệt, bản vẽ, kết cấu (xà gồ, giằng, móng)
 ├─ tests/NhaXuong.Structural.Tests  xUnit – tải trọng (số liệu tính tay, ví dụ IBST), tổ hợp, Excel; bộ giải (lời giải tay, cân bằng, 3 mẫu)
-├─ mau/                     3 mô hình mẫu + ket_qua/ (DXF, PNG; tai_trong/, noi_luc/) + ket_qua_moc5/ (PDF A1 + DXF) + ket_qua_moc6/ (KC) + ket_qua_moc8/ (bộ KC đã tính + thuyết minh)
+├─ mau/                     3 mô hình mẫu + ket_qua/ (DXF, PNG; tai_trong/, noi_luc/) + ket_qua_moc5/ (PDF A1 + DXF) + ket_qua_moc6/ (KC) + ket_qua_moc8/ (bộ KC đã tính + thuyết minh) + ket_qua_moc11/ (chạy ETABS API)
 └─ tools/                   ve_png.py (DXF → PNG), pdf_png.py (PDF → PNG từng trang), do_ty_le.py (đo tỷ lệ in trên PDF),
                             kiem_tra_xlsx.py (tính lại Excel tải), doi_chieu_pynite.py (giải lại bằng PyNite),
-                            kiem_chung_thep.py (tính tay độc lập thiết kế thép), kiem_chung_btct.py (lời giải tay BTCT & móng)
+                            kiem_chung_thep.py (tính tay độc lập thiết kế thép), kiem_chung_btct.py (lời giải tay BTCT & móng),
+                            chay_thu_etabs.ps1 (chạy thử ETABS API trên Windows)
 ```
 
 Các mốc sau dự kiến thêm liên kết, chân cột trong `NhaXuong.Structural`, `NhaXuong.Etabs`, `NhaXuong.Revit`, `NhaXuong.AutoCAD`.

@@ -1,0 +1,36 @@
+Mô hình ETABS (không gian): 557 nút, 892 thanh, 15 trường hợp, 192 tổ hợp.
+[GIẢ LẬP] Dùng bộ giả lập ETABS src/NhaXuong.EtabsGiaLap/bin/Release/netstandard2.0/ETABSv1.dll – KHÔNG phải ETABS, chỉ để thử luồng dữ liệu.
+Mở ETABS theo ProgID CSI.ETABS.API.ETABSObject…
+Kết nối: ETABS GiaLap-0.11 (bo gia lap NhaXuong, KHONG phai ETABS) (số hiệu 0.11), thư viện ETABSv1 0.0.11.0
+1. Dựng mô hình trong ETABS qua API (không qua .e2k)…
+  Vật liệu 2, tiết diện 10, tầng 29.
+  Nút 557.
+  Thanh 892 (0 thanh ETABS tự đảo chiều I–J, đã đổi khớp/tải theo).
+  Trường hợp 15, tải thanh 8057, tải nút 242, tổ hợp 192 + bao.
+2. Lưu mau/ket_qua_moc11/gia_lap/mau3_btct_18x54_van_phong_KC_A1_DA-THIET-KE.edb và chạy phân tích…
+3. Đọc kết quả: nội lực thanh, chuyển vị nút, phản lực gối (từng trường hợp tải)…
+  40140 dòng nội lực, 8355 dòng chuyển vị, 420 dòng phản lực.
+  So với bộ giải phần mềm: nội lực sai số lớn nhất 1.5E+1, chuyển vị 4.1E-1, phản lực 3.4E+0.
+4. Thiết kế thép trong ETABS…
+  Tiêu chuẩn AISC 360-16: 335 thanh, tỉ số lớn nhất 0.184.
+5. Thiết kế BTCT trong ETABS…
+  Tiêu chuẩn TCVN 5574:2012: 218 cột, 339 dầm.
+6. Đồng bộ tiết diện: 10 nhóm, 0 nhóm lệch nhiều, 0 thanh đánh dấu.
+
+ĐỒNG BỘ TIẾT DIỆN
+  Cột biên               BT300x400               0.98 → ETABS As 1679 mm²            tỉ số 0.35  KHỚP
+  Kèo (xà ngang)         BT250x1000              1.00 → ETABS As 1348 mm²            tỉ số 0.00  KHỚP
+  Dầm văn phòng          BT200x700               0.99 → ETABS As 1007 mm²            tỉ số 0.00  KHỚP
+  Cột hồi                BT200x200               0.59 → ETABS As 320 mm²             tỉ số 0.20  THAM KHẢO (mô hình thiếu tải quyết định)
+  Cột văn phòng          BT200x250               0.95 → ETABS As 584 mm²             tỉ số 0.29  KHỚP
+  Xà gồ mái              C200x50x20x2              –  → ETABS (giữ)                  tỉ số 0.00  THAM KHẢO (mô hình thiếu tải quyết định)
+  Thanh chống            ONG-D114x4                –  → ETABS (giữ)                  tỉ số 0.00  THAM KHẢO (mô hình thiếu tải quyết định)
+  Giằng mái              D20                       –  → ETABS (giữ)                  tỉ số 0.03  THAM KHẢO (mô hình thiếu tải quyết định)
+  Giằng cột              D22                       –  → ETABS (giữ)                  tỉ số 0.02  THAM KHẢO (mô hình thiếu tải quyết định)
+  Xà gồ tường            C150x50x20x1.8            –  → ETABS (giữ)                  tỉ số 0.18  THAM KHẢO (mô hình thiếu tải quyết định)
+=> mau/ket_qua_moc11/gia_lap/mau3_btct_18x54_van_phong_KC_A1_DA-THIET-KE_ETABS-BAO-CAO.md
+=> mau/ket_qua_moc11/gia_lap/mau3_btct_18x54_van_phong_KC_A1_DA-THIET-KE_ETABS-NOI-LUC.csv
+=> mau/ket_qua_moc11/gia_lap/mau3_btct_18x54_van_phong_KC_A1_DA-THIET-KE_ETABS-DONG-BO.csv
+=> mau/ket_qua_moc11/gia_lap/mau3_btct_18x54_van_phong_KC_A1_DA-THIET-KE_ETABS-THANH-LECH.csv
+=> mau/ket_qua_moc11/gia_lap/mau3_btct_18x54_van_phong_KC_A1_DA-THIET-KE_ETABS-KET-QUA.json
+KẾT QUẢ LÀ CÔNG CỤ HỖ TRỢ THIẾT KẾ – kỹ sư có chứng chỉ kiểm tra và ký.
