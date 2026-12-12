@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Đặt tệp này vào %APPDATA%\Autodesk\Revit\Addins\2026\ và thư mục NhaXuong\ (chứa NhaXuong.Revit.dll + các dll kèm theo) cạnh nó. -->
+<RevitAddIns>
+  <AddIn Type="Application">
+    <Name>NhaXuong – dựng mô hình nhà xưởng</Name>
+    <Assembly>NhaXuong\NhaXuong.Revit.dll</Assembly>
+    <AddInId>6B0E8C2A-3F5D-4B8E-9A61-2D7C4E1F9A03</AddInId>
+    <FullClassName>NhaXuong.Revit.UngDung</FullClassName>
+    <VendorId>NhaXuong</VendorId>
+    <VendorDescription>Phần mềm thiết kế nhà xưởng – công cụ hỗ trợ thiết kế, kỹ sư có chứng chỉ kiểm tra và ký.</VendorDescription>
+  </AddIn>
+  <!-- Revit 2026: nạp add-in trong ngữ cảnh riêng để thư viện kèm theo không xung đột với add-in khác. -->
+  <ManifestSettings>
+    <UseRevitContext>False</UseRevitContext>
+    <ContextName>NhaXuong</ContextName>
+  </ManifestSettings>
+</RevitAddIns>

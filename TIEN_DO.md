@@ -520,3 +520,46 @@ Luồng A làm chủ Core: mô hình 3D trung lập dùng chung cho IFC (luồng
   (chỉ ghi thuộc tính). Tôn mái là tấm phẳng dày quy ước (phần trên xà gồ, 50–150 mm), không có sóng.
 - Tường bao một tấm liền mỗi đoạn (chưa chia theo bước cột / tấm panel); vai cột không dựng hình (dầm cầu trục gác đúng cao độ vai).
 - Giằng `2L…` xuất như một thép góc đơn (tên giữ "2L…", khối lượng đúng theo mô hình).
+
+## Mốc 9 – Luồng B: Add-in Revit (`NhaXuong.Revit`)
+
+### Đã làm
+- **`src/NhaXuong.Revit.KeHoach`** (netstandard2.0, không phụ thuộc Revit, kiểm thử được trên đám mây): `LapKeHoach` đọc `MoHinh3D`
+  của luồng A (cùng nguồn với IFC) → `KeHoachRevit`: Level, trục, loại (family type + kích thước), cột, thanh (kèo, dầm cầu trục, xà gồ,
+  giằng, thanh chống, giằng móng, dầm sàn VP), móng + cổ móng, cọc, tường (phần xây / phần tấm, biên mặt đứng cho tường hồi theo dốc mái),
+  cửa (gắn tường chủ) và lỗ mở, sàn (có lỗ thang), mái. `KiemTraKeHoach` tự kiểm tra trước khi dựng: trục, level, loại, mã không trùng,
+  **mọi phần tử của mô hình 3D (IFC) đều có trong kế hoạch theo mã**, đầu kèo tựa mặt cột, cột có móng, tường bao không vượt mái,
+  cửa nằm trong tường chủ, mái phủ kín và đúng độ dốc. `TuyChonKeHoach` bật / tắt từng nhóm. `LuuKeHoach` ghi / đọc JSON kế hoạch.
+- **Chọn family** (`CauHinhFamily`, `CauHinh/nhaxuong_revit.json` nhúng sẵn, thay được bằng tệp cạnh dll hoặc `%APPDATA%\NhaXuong`):
+  family công ty trước → thư viện Revit 2026 metric (`M_W-Wide Flange-Column`, `M_Concrete-Rectangular-Column`, `M_Footing-Rectangular`…)
+  → family đã nạp cùng category có đủ tham số → DirectShape đúng tiết diện (cửa: lỗ mở). Ánh xạ tên tham số theo từng family.
+- **`src/NhaXuong.Revit`** (net8.0-windows, Revit 2026 API qua NuGet Nice3point – build được không cần cài Revit): tab ribbon "Nhà xưởng",
+  lệnh *Dựng mô hình* (chọn JSON mô hình hoặc JSON kế hoạch, hộp thoại tuỳ chọn) và *Xoá phần tử NX*. Dựng bằng phần tử thật: `Level` + mặt bằng,
+  `Grid`, cột / dầm / giằng / móng là `FamilyInstance` kết cấu (căn mặt trên kèo, góc xoay tiết diện xà gồ), `Wall` hệ thống (tường hồi
+  theo biên mặt đứng, không nối đầu, mặt ngoài quay ra ngoài), cửa gắn tường chủ, `Floor`, mái `FootPrintRoof` theo độ dốc.
+  Mỗi phần tử ghi `Mark` = mã và `Comments` = `NX:<mã>` để dựng lại / xoá đúng phần đã dựng. Mỗi pha một transaction trong
+  TransactionGroup, cảnh báo được nuốt và ghi nhật ký `<ten>_REVIT_NHAT_KY.txt`; kế hoạch ghi `<ten>_KE-HOACH-REVIT.json` cạnh tệp vào.
+- **Hướng dẫn** build / cài / dùng / cấu hình family / danh sách thử trên máy: `src/NhaXuong.Revit/HUONG_DAN.md`.
+- Solution riêng `NhaXuong.Revit.sln` (không sửa `NhaXuong.sln`, không sửa Core). **Test**: `tests/NhaXuong.Revit.Tests` 67 test đạt
+  (tự kiểm tra đạt cả 3 mẫu thô và đã thiết kế, mã trùng IFC, cao độ trùng IfcBuildingStorey, kèo / xà gồ / móng / tường / cửa / mái, cấu hình family,
+  đường bao tiết diện). Add-in build 0 cảnh báo, 0 lỗi.
+
+### Kết quả 3 mẫu (`mau/ket_qua_moc9/revit/`: JSON kế hoạch + [báo cáo](mau/ket_qua_moc9/revit/BAO_CAO_KE_HOACH_REVIT.md))
+| Mẫu (`_DA-THIET-KE.json` mốc 8) | Level | Trục | Loại | Cột (+cổ móng, cọc) | Thanh | Móng | Tường | Cửa / lỗ | Sàn | Mái | Khớp IFC theo mã | Tự kiểm tra |
+|---|---:|---:|---:|---:|---:|---:|---:|---|---:|---:|---|---|
+| 1. Thép 1 nhịp 24×72 | 4 | 15 | 22 | 64 | 226 | 32 | 9 | 33 / 10 | 1 | 2 | 335/335 | ĐẠT |
+| 2. Thép 2 nhịp 2×30×120 | 4 | 24 | 25 | 708 (552 cọc) | 634 | 75 | 6 | 56 / 8 | 1 | 4 | 1406/1406 | ĐẠT |
+| 3. BTCT 18×54 + văn phòng | 4 | 14 | 28 | 56 | 172 | 26 | 27 | 47 / 24 | 2 | 2 | 306/306 | ĐẠT |
+
+### Quyết định
+1. **Tách lập kế hoạch / dựng**: mọi tính toán hình học nằm ở KeHoach (netstandard2.0, có test); lớp Revit chỉ gọi API theo kế hoạch.
+2. **Đọc `MoHinh3D` của luồng A** thay vì tự đọc `MoHinhDaDung`: phần tử Revit và IFC trùng mã, trùng vị trí.
+3. Tham chiếu Revit API bằng NuGet Nice3point (ExcludeAssets runtime) để build trên máy không cài Revit; WinForms qua FrameworkReference.
+4. Kèo có nách: dùng tiết diện lớn hơn, đường định vị mặt trên (nách ghi chú, chưa dựng hình vát). Tôn mái / tường tấm: tường, mái hệ thống
+   dày tối thiểu 1 mm giữ mặt ngoài.
+5. Thiếu family → DirectShape đúng tiết diện (vẫn có mã, category), không bỏ phần tử.
+
+### Hạn chế đã biết
+- **Chưa chạy trong Revit thật** (đám mây không có Revit): anh build và thử theo danh sách trong `HUONG_DAN.md`; cần xác nhận chiều xoay
+  tiết diện xà gồ, hướng lật cửa, tên tệp family thư viện Revit 2026 trên máy.
+- Chưa dựng: nách vát, cầu thang (chỉ lỗ sàn), cửa trời, máng xối / sênô, ống thoát nước, bản mã, bu lông, cốt thép.
