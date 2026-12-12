@@ -138,14 +138,24 @@ namespace NhaXuong.Structural.NoiLuc
             var damSanDs = kq.PhanTu.Where(p => p.Loai == "DamSan").ToList();
             if (damSanDs.Count > 0)
             {
-                foreach (var c in _l.M.Cot.Where(c => c.Loai == LoaiCot.VanPhong && Math.Abs(c.X / 1000 - kn.X) <= 0.6).OrderBy(c => c.Y))
+                // cột hồi nằm dưới sàn văn phòng (khung đầu hồi BTCT lùi vào trong, cột hồi ở trục biên) cũng là gối của dầm sàn,
+                // trừ khi mô hình kết cấu đã đưa cột hồi vào khung (khung thép)
+                bool hoiTrongKc = kk != null && kk.Thanh.Any(t => t.Loai == NhaXuong.Core.KetCau.LoaiThanhKhung.CotHoi);
+                var vp = _l.M.KienTruc.VanPhong;
+                bool TrongVp(NhaXuong.Core.QuyTac.CotDinhVi c) => vp != null && c.X >= Math.Min(vp.Value.X0, vp.Value.X1) - 600 && c.X <= Math.Max(vp.Value.X0, vp.Value.X1) + 600 && c.Y > Math.Min(vp.Value.Y0, vp.Value.Y1) && c.Y < Math.Max(vp.Value.Y0, vp.Value.Y1);
+                foreach (var c in _l.M.Cot.Where(c => (c.Loai == LoaiCot.VanPhong || c.Loai == LoaiCot.Hoi && !hoiTrongKc && TrongVp(c)) && Math.Abs(c.X / 1000 - kn.X) <= 0.6).OrderBy(c => c.Y))
                 {
+                    bool hoi = c.Loai == LoaiCot.Hoi;
                     double y = c.Y / 1000;
                     var tren = damSanDs.Where(d => y > d.Y0 + 1e-6 && y < d.Y1 - 1e-6).Select(d => d.Z0).DefaultIfEmpty(-1).Max();
                     if (tren <= 0) continue;
-                    var pt = new PhanTuTinh { Ma = "CVP-" + c.TrucDoc, Loai = "CotVanPhong", MoTa = $"Cột văn phòng trục {c.TrucDoc} ({c.KichThuocX:0}×{c.KichThuocY:0}), từ ±0.000 đến dầm sàn +{So(tren)}", Y0 = y, Z0 = 0, Y1 = y, Z1 = tren };
-                    pt.S0Goc = 0; pt.S1Goc = tren; pt.ChieuDaiGoc = tren;
-                    pt.TietDien = _l.LaThep ? TietDienI(c.KichThuocY, c.KichThuocX, "ký hiệu cột văn phòng sơ bộ") : TietDienChuNhat(c.KichThuocX, c.KichThuocY, "ký hiệu cột văn phòng sơ bộ");
+                    // có mô hình kết cấu: chân cột văn phòng tại mặt móng như cột khung, tiết diện BTCT lấy từ mô hình kết cấu (một nguồn với thiết kế mốc 7)
+                    double z0 = Kc != null ? Kc.ZMatMong / 1000 : 0;
+                    var pt = new PhanTuTinh { Ma = (hoi ? "CH-" : "CVP-") + c.TrucDoc, Loai = hoi ? "CotHoi" : "CotVanPhong", MoTa = $"{(hoi ? "Cột hồi (đỡ sàn văn phòng)" : "Cột văn phòng")} trục {c.TrucDoc} ({c.KichThuocX:0}×{c.KichThuocY:0}), từ {(z0 < 0 ? "mặt móng " + So(z0 * 1000, "0") : "±0.000")} đến dầm sàn +{So(tren)}", Y0 = y, Z0 = z0, Y1 = y, Z1 = tren };
+                    pt.S0Goc = z0; pt.S1Goc = tren; pt.ChieuDaiGoc = tren - z0;
+                    var tdCot = hoi ? Kc?.CotHoi : Kc?.CotVanPhong;
+                    pt.TietDien = tdCot != null && tdCot.A > 0 ? TuKc(tdCot, $"mô hình kết cấu: {(hoi ? "cột hồi" : "cột văn phòng")} ({tdCot.NguonGoc})")
+                        : _l.LaThep ? TietDienI(c.KichThuocY, c.KichThuocX, "ký hiệu cột văn phòng sơ bộ") : TietDienChuNhat(c.KichThuocX, c.KichThuocY, "ký hiệu cột văn phòng sơ bộ");
                     kq.PhanTu.Add(pt);
                 }
             }
@@ -305,7 +315,9 @@ namespace NhaXuong.Structural.NoiLuc
                 double nhip = goi.Count >= 2 ? goi.Zip(goi.Skip(1), (a, b) => b - a).Max() : p.ChieuDai;
                 var ds = _ch.TietDien.DamSanBtct;
                 double h = Math.Max(ds.HMin, Math.Ceiling(nhip * 1000 / ds.TyLeNhip / ds.BoiSo) * ds.BoiSo);
-                var td = _l.LaThep && p.Loai == "DamSanThaoTac" ? TietDienI(h, 150, $"sơ bộ h = L/{So(ds.TyLeNhip)}") : TietDienChuNhat(ds.B, h, ds.Nguon + $" (nhịp {So(nhip, "0.0")} m)");
+                var tdKc = p.Loai == "DamSan" && Kc != null ? Kc.DamVanPhong.FirstOrDefault()?.TietDien : null;
+                var td = tdKc != null && tdKc.A > 0 ? TuKc(tdKc, $"mô hình kết cấu: dầm văn phòng ({tdKc.NguonGoc})")
+                    : _l.LaThep && p.Loai == "DamSanThaoTac" ? TietDienI(h, 150, $"sơ bộ h = L/{So(ds.TyLeNhip)}") : TietDienChuNhat(ds.B, h, ds.Nguon + $" (nhịp {So(nhip, "0.0")} m)");
                 p.TietDien = td;
                 foreach (var t in p.Thanh) sd.Thanh[t].TietDien = td;
                 // khớp dầm – cột khung: phía trong nhịp của các thanh nối vào cột khung

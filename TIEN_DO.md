@@ -311,10 +311,58 @@ Gốc: nhánh PR 11 (`claude/project-thread-afl8cd`, khung kết cấu, gốc PR
 - Sửa Core: tiết diện kèo / nách nhận `tw`, `tf` của `ketCau.keo` / `ketCau.nach` (trước chỉ nhận h, b).
 - Kiểm tra: 48 test Structural (thêm 2: nút khung kết cấu trùng nút sơ đồ < 0,1 mm và đủ tên thanh ở mọi khung 3 mẫu; E BTCT, cột hồi khớp, nách vát giảm dần) + 178 test Core/bản vẽ đạt; cân bằng và tổng tải đứng = bảng tải mọi trường hợp; PyNite giải lại sơ đồ mới lệch ≤ 1,3·10⁻⁸. Bảng tải, nội lực, biểu đồ 3 mẫu trong `mau/ket_qua/tai_trong`, `mau/ket_qua/noi_luc` đã xuất lại. Mẫu 2 chuyển vị đỉnh cột giữa nay H/441 (trước H/375) do dùng tiết diện cột thật của mô hình kết cấu.
 
+## Mốc 7 – Luồng B: Thiết kế kết cấu BTCT & móng (hoàn thành, chờ kỹ sư kiểm tra và ký)
+
+> **KẾT QUẢ LÀ CÔNG CỤ HỖ TRỢ THIẾT KẾ.** Kỹ sư có chứng chỉ hành nghề kiểm tra số liệu đầu vào, sơ đồ tính, nội lực và toàn bộ kết quả, chịu trách nhiệm và ký. Cảnh báo này in ở đầu, chân mọi trang và phần kết luận của thuyết minh.
+
+Gốc: nhánh tích hợp `claude/project-thread-pevvy1` (commit `cb8ab27`, đã có phần dùng chung `TaiLieu`/`GhiDocx`/`GhiPdfThuyetMinh` và `ketCau.mong` của luồng A).
+
+### Đã làm
+- **Lệnh** `nhaxuong thietke-btct <tep.json> --xuat <thu_muc> [--ghi-de]` (`src/NhaXuong.Cli/LenhThietKeBtct.cs`): đọc mô hình → dựng mô hình kết cấu + tải + sơ đồ tính mọi khung ngang (mốc 4, 6) → thiết kế → xuất thuyết minh **Word + PDF** (bộ ghi dùng chung của luồng A), bảng **Excel** (tiết diện + hệ số sử dụng, mọi điều kiện kiểm tra, móng), mô hình **đã cập nhật** `<ten>_CAP-NHAT-BTCT.json` (hoặc ghi đè tệp gốc với `--ghi-de`). Mã thoát 3 nếu có cấu kiện KHÔNG ĐẠT.
+- **Phạm vi**: khung BTCT (cột biên/giữa/hồi, dầm mái); khối văn phòng BTCT ở mọi loại khung (cột, dầm sàn, sàn); móng mọi loại khung (đơn hoặc cọc). Khung thép chỉ thiết kế móng (+ văn phòng nếu có); tiết diện thép do luồng A.
+- **Cột** (TCVN 5574:2018 8.1.2.4): duyệt mọi cặp nội lực bao (Mmax, Mmin, Nmax, Nmin + tương ứng) tại mọi điểm tính của mọi cột cùng nhóm ở mọi khung; ea, e0, φL (phần dài hạn = tĩnh tải cùng tổ hợp), δe, kb, D, Ncr, η; chiều cao vùng nén với σs theo (8.15) khi ξ > ξR (nén lệch tâm bé), x < 2a' kiểm tra N·e' ≤ Rs·As·zs; kéo lệch tâm; ngoài mặt phẳng với ea và l0y; độ mảnh ≤ 120; μmin mỗi phía theo λ (0,1–0,25 %); cốt đai Ø ≥ 0,25d, s ≤ 15d, chịu cắt. Chiều dài tính toán theo loại nhà (lắp ghép 1 nhịp 1,5H, nhiều nhịp 1,2H, ngoài mặt phẳng 1,2H; văn phòng 1,0H).
+- **Dầm** (dầm mái BTCT, dầm sàn văn phòng theo khung và dầm dọc liên tục tự giải): uốn (αm, ξ ≤ ξR, cốt kép khi cần, chọn thanh 1–2 lớp kiểm tra khoảng hở), cắt (Qb + Qsw với c nguy hiểm, dải nén 0,3Rb·b·h0, sw,max), **nứt** (σs từ tiết diện quy đổi có nứt, acrc dài hạn ≤ 0,3, ngắn hạn ≤ 0,4 mm), **võng** (độ cong κ = ML/BL + (M − ML)/BS từng điểm, tích phân với mô men đơn vị – đúng cả nhịp liên tục và dầm mái dốc; giới hạn L/150…L/300 nội suy). Không đạt nứt/võng thì tự tăng thép rồi mới tăng tiết diện.
+- **Sàn**: ô bản theo lưới dầm văn phòng, cạnh có ô kề là ngàm; mô men từ lời giải **tấm Kirchhoff sai phân hữu hạn** cho đúng tổ hợp biên từng ô (khớp bảng Timoshenko < 1 %), bản dầm khi l2/l1 > 2; tải từng ô theo công năng phòng (mốc 4); chọn hb nhỏ nhất thoả chịu lực, võng và l/h; thép dưới X/Y, thép gối.
+- **Móng đơn** (TCVN 9362:2012): mô men quy về đáy móng, lọc bao lồi (N, |M|); ptb ≤ R, pmax ≤ 1,2R, pmin ≥ 0; **lún** cộng lớp (Boussinesq, β = 0,8, dừng σz ≤ 0,2σbt); **chọc thủng** F/Fb,ult + M/Mb,ult ≤ 1; cắt không cốt đai; thép bản móng hai phương. Dò L × B × H chọn phương án rẻ nhất đạt.
+- **Móng cọc** (TCVN 10304:2014): khi `ketCau.loaiMong` = Coc / nền yếu / móng đơn quá lớn: [P] = min(Rc,d nhập, Pvl), n ≥ 1,2N/[P], lưới 2×1…5×5, khoảng cách 3d, Pmax ≤ [P], cọc chịu nhổ Pmin ≥ −Rt,d (Rt,d = 0,3·Rc,d giả định, cấu hình), chọc thủng đài, thép đài.
+- **Tự chọn tiết diện + lặp**: chọn trong dãy tiết diện cấu hình (b, h bước 50, h/b, μ hợp lý), ghi vào mô hình, **giải lại toàn bộ khung** với tiết diện mới đến khi không đổi (mẫu 3 hội tụ sau 4 vòng, 8 s).
+- **Cập nhật mô hình**: `ketCau.cotBien/cotGiua/cotHoi/keo {b,h}`, `ketCau.vanPhong {cotB,cotH,damB,damH,sanDay}`, `ketCau.mong[]` (khớp theo loại cột: Bx, By, H, cổ móng, lưới thép, số cọc) – Core (luồng A) dùng ngay cho bản vẽ móng; kiểm thử đọc lại mô hình xác nhận kích thước móng và tiết diện trong mô hình kết cấu khớp.
+- Bộ giải (`DungSoDoTinh.cs`, phần luồng B): cột văn phòng bắt đầu từ mặt móng và lấy tiết diện `CotVanPhong`; dầm sàn lấy tiết diện `DamVanPhong`; **cột hồi nằm dưới văn phòng ở khung đầu hồi làm gối cho dầm sàn** (trước đó dầm sàn khung K-1 thiếu gối giữa → M+ 1071 kNm sai). Tải sàn lấy chiều dày `ketCau.vanPhong.sanDay` khi có.
+- Cấu hình `src/NhaXuong.Structural/CauHinh/thiet_ke_btct.json` (cấp bê tông B15–B35, thép CB240-T…CB500-V, lớp bảo vệ, dãy tiết diện, hàm lượng, độ võng, sàn, móng, cọc – mỗi mục ghi nguồn); khai báo riêng trong mô hình `thietKeBtct {capBeTong, capBeTongMong, thepDoc, thepDai, diaChat {modunBienDang, trongLuongRieng}, soVongLap}`. Cấp bê tông khung mặc định lấy từ `ket_cau.json` (B20) để khớp E của bộ giải.
+
+### Kết quả 3 mẫu (`mau/ket_qua/thiet_ke_btct/`: DOCX + PDF + XLSX + JSON cập nhật)
+| Mẫu | Cấu kiện | Tiết diện / cốt thép | Hệ số sử dụng |
+|---|---|---|---|
+| 1. Thép 24 × 72 m | Móng M1 cột biên; M2 cột hồi | 3500×2300×400; 900×900×400 | 0,70; 0,33 |
+| 2. Thép 2 × 30 × 120 m (R = 70 kPa → cọc) | Đài M1 cột biên; M2 cột giữa; M3 cột hồi | 6 cọc 2400×1500×500; 6 cọc; 2 cọc | 0,98 (nhổ cọc); 1,00; 0,31 |
+| 3. BTCT 18 × 54 m + văn phòng | Cột biên | 300×400, 8Ø18, đai Ø6a250 | 0,98 |
+| | Cột hồi | 200×200, 4Ø16 | 0,59 |
+| | Dầm mái 18 m | 250×1000, dưới 3Ø28, trên 2Ø14, đai Ø8a300 | 1,00 (võng 75,7/75,8 mm) |
+| | Cột văn phòng | 200×250, 4Ø16 | 0,95 |
+| | Sàn văn phòng | hb = 150, Ø10a180 / Ø8a100, gối Ø12a100 | 0,89 (l/h) |
+| | Dầm sàn văn phòng | 200×700, dưới 4Ø16, trên 4Ø18, đai Ø12a250 | 0,99 (cắt) |
+| | Móng M1 cột biên; M2 cột hồi | 2300×1500×400 Ø12a200; 1400×1400×400 | 0,88; 1,00 (ptb) |
+
+### Kiểm chứng (`mau/ket_qua/thiet_ke_btct/BAO_CAO_KIEM_CHUNG_BTCT.md`)
+Lời giải tay viết độc lập (`tools/kiem_chung_btct.py`, không gọi mã C#; lún dùng tích phân số Boussinesq, cột lệch tâm bé giải x dạng đóng, c nguy hiểm tìm giải tích) cho **cột biên C-A, dầm mái 18 m, móng M1 của mẫu 3** (nội lực chi phối đúng như thuyết minh in), thêm cột nén lệch tâm bé, móng 4 cọc và hệ số ô bản: 38 đại lượng, **sai số lớn nhất 0,0003 %** (hệ số tấm so với bảng Timoshenko ≤ 0,85 %). Chạy lại: `nhaxuong thietke-btct --kiem-chung <thu_muc>` rồi `python3 tools/kiem_chung_btct.py <thu_muc>`. Ngữ cảnh dự án **không có thuyết minh tính toán xưởng thật** (chỉ có ảnh chụp màn hình), nên chưa đối chiếu được với thuyết minh thật – đề nghị anh gửi một bộ để đối chiếu.
+Kiểm thử: 75 test Structural (thêm 27: kiểm chứng tay, Timoshenko, cốt kép, mẫu 3 hội tụ + ĐẠT + ghi/đọc lại mô hình, mẫu 2 số cọc hợp lý) + 181 test Core/bản vẽ đạt.
+
+### Quyết định
+1. **Nội lực dùng bao tổ hợp của bộ giải mốc 6 ở mọi khung** (không chỉ khung điển hình); cấu kiện nhóm theo loại (một tiết diện cho mọi cột biên…), thuyết minh in cặp chi phối và 8 cặp bất lợi nhất.
+2. **Phần dài hạn** (φL cột, nứt/võng dài hạn) = phần tĩnh tải trong cùng tổ hợp (thiên an toàn hơn vì hoạt tải dài hạn bỏ qua phần giảm).
+3. Dầm mái BTCT 18 m tính như dầm chữ nhật không đổi – thuyết minh cảnh báo thực tế dùng dầm/vì kèo ƯLT chữ I.
+4. Móng khung thép cho phép tách đáy/cọc chịu nhổ có giới hạn; sức kháng nhổ cọc và E0 nền là **giả định cấu hình** khi chưa có số liệu khảo sát (thuyết minh ghi rõ).
+
+### Hạn chế đã biết
+- Móng băng (văn phòng mẫu 3 chọn móng băng MB1) chưa thiết kế – giữ sơ bộ, cảnh báo trong thuyết minh. Lún móng cọc (khối quy ước) chưa tính.
+- Cột hồi: khung phẳng chưa có gió thổi vào tường hồi (uốn ngoài mặt phẳng) – cảnh báo kỹ sư bổ sung. Vai cột / cột bậc nhà có cầu trục chưa thiết kế.
+- Cột một hướng uốn (khung phẳng) + kiểm tra ngoài mặt phẳng với ea; chưa nén lệch tâm xiên.
+- Ô sàn có lỗ cầu thang chỉ đánh dấu, chưa gia cường quanh lỗ. Chưa xuất bản vẽ bố trí thép chi tiết từ kết quả (bản vẽ KC luồng A dùng tiết diện + móng đã ghi vào mô hình).
+
 ## Việc còn lại (đề xuất từ mốc 1)
 1. ~~Mặt đứng, mặt cắt ngang khung (cao độ đỉnh cột, vai cột, đỉnh ray, mái dốc, cửa trời) từ cùng mô hình~~ (xong ở mốc 3 luồng A); chi tiết cấu tạo theo ký hiệu chi tiết để mốc sau.
 2. ~~Bố trí cửa, mặt bằng các tầng văn phòng~~ (xong ở mốc 2 luồng A); ~~cầu thang chi tiết~~ (xong ở mốc 4 luồng A).
-3. ~~Tải trọng theo TCVN 2737, tổ hợp~~ (mốc 4 luồng B); ~~hình học kết cấu, móng sơ bộ, bộ bản vẽ KC~~ (mốc 6 luồng A); ~~giải khung~~ (mốc 6 luồng B); chọn tiết diện ở mốc 7.
+3. ~~Tải trọng theo TCVN 2737, tổ hợp~~ (mốc 4 luồng B); ~~hình học kết cấu, móng sơ bộ, bộ bản vẽ KC~~ (mốc 6 luồng A); ~~giải khung~~ (mốc 6 luồng B); ~~chọn tiết diện BTCT + móng~~ (mốc 7 luồng B); tiết diện thép ở mốc 7 luồng A.
 4. Xuất ETABS `.e2k` cho khung phẳng/không gian (có sẵn JSON sơ đồ tính + tải của mốc 6 làm đầu vào).
 5. ~~Danh mục bản vẽ, đánh số tờ tự động cho bộ hồ sơ nhiều tờ; xuất PDF~~ (xong ở mốc 5 luồng A).
 6. Thay `chuan_ban_ve.json` bằng chuẩn công ty, đối chiếu giới hạn khe nhiệt với TCVN 5575:2024.

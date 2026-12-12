@@ -1,0 +1,266 @@
+{
+  "schemaVersion": "1.4",
+  "thongTin": {
+    "ten": "Xưởng chế biến gỗ",
+    "hangMuc": "Nhà xưởng và khối văn phòng",
+    "chuDauTu": "Công ty TNHH Mẫu Ba",
+    "maHoSo": "NX03",
+    "cotNen": 300,
+    "diaDiem": {
+      "ten": "KCN VSIP, Bình Dương",
+      "vungGio": "I-A",
+      "dangDiaHinh": "B"
+    }
+  },
+  "khoiNha": {
+    "loaiKhung": "Btct",
+    "phuongPhapThiCong": "LapGhep",
+    "moiTruongNhiet": "KhongSuoi",
+    "nhip": [
+      18000
+    ],
+    "buocCot": [
+      6000,
+      6000,
+      6000,
+      6000,
+      6000,
+      6000,
+      6000,
+      6000,
+      6000
+    ],
+    "caoDoDinhCot": 7200,
+    "doDocMai": 15,
+    "trucPhu": [
+      {
+        "phuong": "Doc",
+        "sauTruc": "A",
+        "khoangCach": 6000
+      },
+      {
+        "phuong": "Doc",
+        "sauTruc": "A",
+        "khoangCach": 12000
+      }
+    ],
+    "kheNhiet": {
+      "cheDo": "TuDong"
+    },
+    "baoChe": {
+      "mepNgoaiDenTruc": 220,
+      "vatLieuTuong": "Tường gạch 220"
+    }
+  },
+  "khoiVanPhong": {
+    "tuTrucNgang": "1",
+    "denTrucNgang": "3",
+    "tuTrucDoc": "A",
+    "denTrucDoc": "B",
+    "soTang": 2,
+    "chieuCaoTang": [
+      3600
+    ],
+    "phong": [
+      {
+        "ten": "Sảnh - lễ tân",
+        "tang": 1,
+        "dienTich": 48
+      },
+      {
+        "ten": "Phòng kỹ thuật",
+        "tang": 1,
+        "dienTich": 36
+      },
+      {
+        "ten": "Kho",
+        "tang": 1,
+        "dienTich": 30
+      },
+      {
+        "ten": "Phòng bảo vệ",
+        "tang": 1,
+        "dienTich": 24
+      },
+      {
+        "ten": "WC nam",
+        "tang": 1,
+        "dienTich": 12,
+        "laWc": true
+      },
+      {
+        "ten": "WC nữ",
+        "tang": 1,
+        "dienTich": 12,
+        "laWc": true
+      },
+      {
+        "ten": "Phòng giám đốc",
+        "tang": 2,
+        "dienTich": 36
+      },
+      {
+        "ten": "Phòng họp",
+        "tang": 2,
+        "dienTich": 36
+      },
+      {
+        "ten": "Phòng kế toán",
+        "tang": 2,
+        "dienTich": 36
+      },
+      {
+        "ten": "Phòng làm việc",
+        "tang": 2,
+        "dienTich": 30
+      },
+      {
+        "ten": "WC nam",
+        "tang": 2,
+        "dienTich": 12,
+        "laWc": true
+      },
+      {
+        "ten": "WC nữ",
+        "tang": 2,
+        "dienTich": 12,
+        "laWc": true
+      }
+    ]
+  },
+  "kienTruc": {
+    "tuongBao": [
+      {
+        "truc": "A",
+        "phanXay": {
+          "cao": 2000,
+          "day": 220,
+          "vatLieu": "GachDac"
+        },
+        "phanTren": {
+          "loai": "Ton1Lop",
+          "day": 0.45
+        }
+      },
+      {
+        "truc": "B",
+        "phanXay": {
+          "cao": 2000,
+          "day": 220,
+          "vatLieu": "GachDac"
+        },
+        "phanTren": {
+          "loai": "Ton1Lop",
+          "day": 0.45
+        }
+      },
+      {
+        "truc": "1",
+        "phanXay": {
+          "cao": 2000,
+          "day": 220,
+          "vatLieu": "GachDac"
+        },
+        "phanTren": {
+          "loai": "Ton1Lop",
+          "day": 0.45
+        }
+      },
+      {
+        "truc": "10",
+        "phanXay": {
+          "cao": 2000,
+          "day": 220,
+          "vatLieu": "GachDac"
+        },
+        "phanTren": {
+          "loai": "Ton1Lop",
+          "day": 0.45
+        }
+      }
+    ],
+    "nen": {
+      "kheCoGianX": 6000,
+      "kheCoGianY": 6000
+    },
+    "mai": {
+      "diemMai": "Seno",
+      "caoSeno": 900,
+      "ton": {
+        "loai": "SongVuong",
+        "day": 0.45,
+        "mauSac": "đỏ đậm",
+        "maMau": "RD-02"
+      },
+      "cachNhiet": {
+        "loai": "BongThuyTinh",
+        "day": 50
+      },
+      "luoi": true
+    }
+  },
+  "ketCau": {
+    "diaChat": {
+      "sucChiuTai": 120,
+      "chieuSauChonMong": 1500,
+      "moTa": "Sét pha dẻo mềm (giả định mẫu)"
+    },
+    "loaiMong": "TuDong",
+    "loaiMongVanPhong": "Bang",
+    "cotBien": {
+      "b": 300,
+      "h": 400
+    },
+    "cotHoi": {
+      "b": 200,
+      "h": 200
+    },
+    "keo": {
+      "b": 250,
+      "h": 1000
+    },
+    "vanPhong": {
+      "cotB": 200,
+      "cotH": 250,
+      "damB": 200,
+      "damH": 700,
+      "sanDay": 150
+    },
+    "mong": [
+      {
+        "loaiCot": "Bien",
+        "loai": "Don",
+        "bx": 1500,
+        "by": 2300,
+        "h": 400,
+        "coBx": 500,
+        "coBy": 600,
+        "thepX": {
+          "phi": 12,
+          "buoc": 200
+        },
+        "thepY": {
+          "phi": 12,
+          "buoc": 200
+        }
+      },
+      {
+        "loaiCot": "Hoi",
+        "loai": "Don",
+        "bx": 1400,
+        "by": 1400,
+        "h": 400,
+        "coBx": 400,
+        "coBy": 400,
+        "thepX": {
+          "phi": 12,
+          "buoc": 200
+        },
+        "thepY": {
+          "phi": 12,
+          "buoc": 200
+        }
+      }
+    ]
+  }
+}

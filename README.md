@@ -240,6 +240,30 @@ BTCT lắp ghép: chân ngàm, kèo gác khớp; đố cửa trời chân khớp
 
 Quy ước dấu: N dương kéo; M dương căng thớ dưới của kèo/dầm, căng thớ phải (+Y) của cột; biểu đồ M vẽ về phía thớ căng.
 
+## Thiết kế BTCT và móng (mốc 7 – luồng B)
+
+```bash
+dotnet run --project src/NhaXuong.Cli -- thietke-btct mau/mau3_btct_18x54_van_phong.json --xuat ket_qua/thiet_ke_btct
+dotnet run --project src/NhaXuong.Cli -- thietke-btct --kiem-chung ket_qua/kc && python3 tools/kiem_chung_btct.py ket_qua/kc
+```
+
+> **Công cụ hỗ trợ thiết kế:** kỹ sư có chứng chỉ hành nghề kiểm tra và ký trước khi phát hành.
+
+Thiết kế cột, dầm mái (khung BTCT), cột / dầm / sàn khối văn phòng BTCT (mọi loại khung) và móng (đơn hoặc cọc, mọi loại khung)
+theo TCVN 5574:2018, TCVN 9362:2012, TCVN 10304:2014 từ nội lực bộ giải khung. Tự chọn tiết diện + cốt thép, giải lại khung với tiết diện
+mới đến khi ổn định. Đầu ra: `<ten>_THUYET-MINH-BTCT.docx/.pdf` (số liệu, nội lực, công thức thay số, hệ số sử dụng, kết luận đạt/không),
+`<ten>_TIET-DIEN-BTCT.xlsx` (tiết diện + hệ số sử dụng, mọi điều kiện kiểm tra, móng), `<ten>_CAP-NHAT-BTCT.json` (mô hình đã ghi
+`ketCau.cotBien/cotGiua/cotHoi/keo`, `ketCau.vanPhong`, `ketCau.mong`; `--ghi-de` để ghi luôn vào tệp gốc). Thay cấu hình bằng
+`--cau-hinh-btct <tep.json>` (mẫu: `src/NhaXuong.Structural/CauHinh/thiet_ke_btct.json`). Khai báo riêng trong mô hình:
+
+```json
+"thietKeBtct": { "capBeTong": "B25", "capBeTongMong": "B20", "thepDoc": "CB400-V", "thepDai": "CB240-T",
+                 "diaChat": { "modunBienDang": 12000, "trongLuongRieng": 18 }, "soVongLap": 5 }
+```
+
+Sức chịu tải nền lấy `ketCau.diaChat.sucChiuTai`, cọc lấy `ketCau.coc {canh, chieuDai, sucChiuTai}`. Đổi cấp bê tông khung thì đổi
+đồng thời `ket_cau.json` (E của bộ giải) – phần mềm cảnh báo khi hai nơi khác nhau.
+
 ## Cấu trúc solution
 
 ```
@@ -270,14 +294,17 @@ NhaXuong.sln
 │  ├─ TaiTrong/             LapTaiTrong (khung ngang, điểm vào), TinhTinhTaiHoatTai, TinhGio, TinhCauTruc, LapToHop, KhaiBaoTaiTrong
 │  ├─ NoiLuc/               SoDoTinh (nút, thanh, gối, khớp), GiaiKhung (ma trận độ cứng), DungSoDoTinh (từ mô hình + tải mốc 4),
 │  │                         PhanTichNoiLuc (tổ hợp, bao, bảng), KiemChung (bài mẫu có lời giải tay)
+│  ├─ Btct/                 Thiết kế BTCT & móng: TinhTietDien (uốn, cắt, nứt, độ cứng), TinhCot (nén lệch tâm), TamKirchhoff (ô bản),
+│  │                         TinhMong (móng đơn, cọc), ThietKeBtct (chọn tiết diện + lặp giải khung), XuatThietKeBtct (thuyết minh, Excel, ghi mô hình)
 │  ├─ Xuat/                 GhiBang: Excel .xlsx (không cần thư viện ngoài, có công thức) và CSV; GhiSoDoTinh: JSON sơ đồ + kết quả
-│  └─ CauHinh/              tai_trong.json, noi_luc.json (nhúng sẵn): hệ số tải kèm điều khoản; vật liệu E, liên kết mặc định
+│  └─ CauHinh/              tai_trong.json, noi_luc.json, thiet_ke_btct.json (nhúng sẵn): hệ số tải kèm điều khoản; vật liệu E, liên kết mặc định
 ├─ src/NhaXuong.Cli         net8.0 – lệnh `nhaxuong`
 ├─ tests/NhaXuong.Tests     xUnit – chia trục, đặt tên trục, kiểm tra dữ liệu, bố trí cột, khe nhiệt, bản vẽ, kết cấu (xà gồ, giằng, móng)
 ├─ tests/NhaXuong.Structural.Tests  xUnit – tải trọng (số liệu tính tay, ví dụ IBST), tổ hợp, Excel; bộ giải (lời giải tay, cân bằng, 3 mẫu)
 ├─ mau/                     3 mô hình mẫu + ket_qua/ (DXF, PNG; tai_trong/, noi_luc/) + ket_qua_moc5/ (PDF A1 + DXF) + ket_qua_moc6/ (KC)
 └─ tools/                   ve_png.py (DXF → PNG), pdf_png.py (PDF → PNG từng trang), do_ty_le.py (đo tỷ lệ in trên PDF),
-                            kiem_tra_xlsx.py (tính lại Excel tải), doi_chieu_pynite.py (giải lại bằng PyNite)
+                            kiem_tra_xlsx.py (tính lại Excel tải), doi_chieu_pynite.py (giải lại bằng PyNite),
+                            kiem_chung_btct.py (lời giải tay độc lập cho thiết kế BTCT & móng)
 ```
 
 Các mốc sau dự kiến thêm chọn tiết diện (mốc 8) trong `NhaXuong.Structural`, `NhaXuong.Etabs`, `NhaXuong.Revit`, `NhaXuong.AutoCAD`.
