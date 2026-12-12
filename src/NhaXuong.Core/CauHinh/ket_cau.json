@@ -23,6 +23,7 @@
     "soBuLongKhop": 4, "duongKinhKhop": 24, "soBuLongNgam": 6, "soBuLongNgamCotLon": 8, "cotLonH": 600,
     "duongKinhNgam": 27, "duongKinhNgamCauTrucLon": 30, "cauTrucLonTu": 10,
     "dayBanDeKhop": 20, "dayBanDeNgam": 30, "vuonH": 100, "vuonB": 75, "heSoNeo": 25, "dayBanMa": 12, "dayBanBichKeo": 20,
+    "macBuLong": "cấp bền 5.6 (thép C45)", "macBuLongLienKet": "cấp bền 8.8", "duongKinhBuLongLienKet": 20, "chieuCaoDuongHan": 6,
     "nguon": "Cấu tạo chân cột, bu lông neo theo kinh nghiệm; chiều dài neo ≥ 25d (TCVN 5575, bu lông neo thép CCT38/C45)"
   },
   "mong": {

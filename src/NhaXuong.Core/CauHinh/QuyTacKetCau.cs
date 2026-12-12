@@ -115,6 +115,10 @@ namespace NhaXuong.Core.CauHinh
         public double HeSoNeo { get; set; } = 25;
         public double DayBanMa { get; set; } = 12;
         public double DayBanBichKeo { get; set; } = 20;
+        public string MacBuLong { get; set; } = "cấp bền 5.6 (thép C45)";
+        public string MacBuLongLienKet { get; set; } = "cấp bền 8.8";
+        public double DuongKinhBuLongLienKet { get; set; } = 20;
+        public double ChieuCaoDuongHan { get; set; } = 6;
         public string Nguon { get; set; } = "";
     }
 

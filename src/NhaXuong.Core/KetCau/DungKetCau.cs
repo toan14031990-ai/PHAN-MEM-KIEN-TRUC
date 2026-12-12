@@ -113,7 +113,7 @@ namespace NhaXuong.Core.KetCau
         {
             var kc = Mai.KetCau;
             _m.VatLieuKhung = Thep ? VatLieuKc.Thep : VatLieuKc.Btct;
-            string nCot = "sơ bộ (ký hiệu cột cấu hình tietDienCotKyHieu)";
+            string nCot = "sơ bộ theo kinh nghiệm";
             (double B, double H) C(LoaiCot l) => kc.Cot.TryGetValue(l, out var v) ? v : (250, 500);
             if (Thep)
             {

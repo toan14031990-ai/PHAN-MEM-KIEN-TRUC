@@ -259,6 +259,13 @@ namespace NhaXuong.Core.KetCau
 
             // Phân loại: cùng loại, cùng loại cột, cùng chân cột, cùng hình dạng ghép → lấy bao (lớn nhất) cho cả nhóm.
             string Khoa(YeuCauMong y) => $"{y.Loai}|{y.Cot.Any(c => TrongVanPhong(c.X, c.Y))}|{string.Join(",", y.Cot.Select(c => c.Loai).OrderBy(l => l))}|{y.Chan?.MoTa}|{y.Cot.Count}|{(y.Loai == LoaiMongDinhVi.Bang ? Math.Round(y.Bx) : 0)}|{Math.Round(y.Cot.Count > 1 ? y.Cot.Max(c => c.X) - y.Cot.Min(c => c.X) : 0)}|{Math.Round(y.Cot.Count > 1 ? y.Cot.Max(c => c.Y) - y.Cot.Min(c => c.Y) : 0)}";
+            // Kích thước tiết diện cột kết cấu theo X, Y (cột hồi đặt xoay: h theo X)
+            (double X, double Y) KichThuocCot(CotDinhVi c)
+            {
+                var ck = _m.Cot.FirstOrDefault(k => k.Cot == c);
+                if (ck == null) return (c.KichThuocX, c.KichThuocY);
+                return c.Loai == LoaiCot.Hoi ? (ck.TietDien.H, ck.TietDien.B) : (ck.TietDien.B, ck.TietDien.H);
+            }
             int dDon = 0, dCoc = 0, dBang = 0;
             foreach (var g in ds.GroupBy(Khoa).OrderBy(g => g.First().Loai).ThenByDescending(g => g.Max(y => y.N)))
             {
@@ -269,7 +276,7 @@ namespace NhaXuong.Core.KetCau
                     Loai = mau.Loai, Bx = l.Max(y => y.Bx), By = l.Max(y => y.By), H = l.Max(y => y.H), CoBx = l.Max(y => y.CoBx), CoBy = l.Max(y => y.CoBy),
                     ZDay = _m.ZDayMong, ZMat = _m.ZMatMong, ChanCot = mau.Chan, NTinhToan = l.Max(y => y.N), MTinhToan = l.Max(y => y.M),
                     ApLucTb = l.Max(y => y.PTb), ApLucMax = l.Max(y => y.PMax), CanCu = l.OrderByDescending(y => y.N).First().CanCu, SoLuong = l.Count,
-                    CotBx = mau.Cot.Max(c => c.KichThuocX), CotBy = mau.Cot.Max(c => c.KichThuocY),
+                    CotBx = mau.Cot.Max(c => KichThuocCot(c).X), CotBy = mau.Cot.Max(c => KichThuocCot(c).Y),
                 };
                 t.Ma = t.Loai switch { LoaiMongDinhVi.Coc => $"ĐC{++dCoc}", LoaiMongDinhVi.Bang => $"MB{++dBang}", _ => $"M{++dDon}" };
                 t.CotTren = mau.Cot.Select(c => (Math.Round(c.X - mau.X), Math.Round(c.Y - mau.Y))).ToList();

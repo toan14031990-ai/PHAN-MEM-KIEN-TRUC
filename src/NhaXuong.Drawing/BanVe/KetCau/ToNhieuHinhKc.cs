@@ -33,10 +33,12 @@ namespace NhaXuong.Drawing.BanVe.KetCau
             public double U0, V0, U1, V1;
             public double LeTrai = 12, LePhai = 12, LeDuoi = 14, LeTren = 6;
             public Action<Hinh> Ve = _ => { };
+            /// <summary>Hình là bảng (không ghi tỷ lệ, không tính vào tỷ lệ chung của tờ).</summary>
+            public bool LaBang;
             public double X, Y;
             public double RongHinh => (U1 - U0) / TyLe + LeTrai + LePhai;
-            public double Rong => Math.Max(RongHinh, DoDacChu.ChieuRong(Ten, 3.5, dam: true) + 4);
-            public double Cao => (V1 - V0) / TyLe + LeDuoi + LeTren + ChoTen;
+            public double Rong => LaBang ? RongHinh : Math.Max(RongHinh, DoDacChu.ChieuRong(Ten, 3.5, dam: true) + 4);
+            public double Cao => (V1 - V0) / TyLe + LeDuoi + LeTren + (LaBang ? 0 : ChoTen);
             public const double ChoTen = 11;
         }
 
@@ -70,7 +72,7 @@ namespace NhaXuong.Drawing.BanVe.KetCau
                 Xep(chon, x0, y0, x1, y1, epBuoc: true);
                 ghiChu = $"{TieuDeTo}: các hình không vừa khổ {_tc.KhoGiay}; chọn khổ lớn hơn (--kho A0).";
             }
-            int tyLe = chon.Select(h => h.TyLe).GroupBy(t => t).OrderByDescending(g => g.Count()).First().Key;
+            int tyLe = chon.Where(h => !h.LaBang).DefaultIfEmpty(chon[0]).Select(h => h!.TyLe).GroupBy(t => t).OrderByDescending(g => g.Count()).First().Key;
             _s = tyLe;
             _to = new ToBanVe { Ten = TieuDeTo, KhoGiay = _tc.KhoGiay, TyLe = tyLe, RongGiay = rong, CaoGiay = cao, KyHieu = KyHieuTo() };
             if (ghiChu != null) _to.GhiChuBoCuc.Add(ghiChu);
@@ -101,7 +103,7 @@ namespace NhaXuong.Drawing.BanVe.KetCau
                 foreach (var h in hang)
                 {
                     h.X = x + h.LeTrai + (h.Rong - h.RongHinh) / 2;
-                    h.Y = y - hMax + Hinh.ChoTen + h.LeDuoi + (hMax - h.Cao);
+                    h.Y = y - hMax + (h.LaBang ? 0 : Hinh.ChoTen) + h.LeDuoi + (hMax - h.Cao);
                     x += h.Rong + Math.Max(6, du);
                 }
                 y -= hMax + 6;
@@ -112,6 +114,7 @@ namespace NhaXuong.Drawing.BanVe.KetCau
 
         private void VeTenHinh(Hinh h)
         {
+            if (h.LaBang) return;
             double xm = h.X - h.LeTrai + h.RongHinh / 2, yb = h.Y - h.LeDuoi - 2;
             double co = 3.5;
             _g.Chu(h.Ten, xm, yb - co, co, CanLe.GiuaDuoi, "NX_TIEUDE", VaiTroChu.TieuDe);
@@ -283,6 +286,14 @@ namespace NhaXuong.Drawing.BanVe.KetCau
             b.Hang.AddRange(hang);
             b.Cao = new ToGiay(new ToBanVe(), _c).DoCaoBang(b.Cot, b.Hang, hHang ?? (tieuDe == "GHI CHÚ" ? 5.5 : 7));
             return b;
+        }
+
+        /// <summary>Hình là một bảng đặt trong vùng hình (tờ thống kê): bề rộng, chiều cao theo bảng (mm giấy).</summary>
+        protected Hinh HinhBang(BangChuanBi b)
+        {
+            var h = new Hinh { Ten = b.TieuDe, TyLe = 1, LaBang = true, U0 = 0, U1 = b.Rong, V0 = 0, V1 = b.Cao, LeTrai = 0, LePhai = 0, LeDuoi = 0, LeTren = 4 };
+            h.Ve = hh => _g.VeBang(b.TieuDe, hh.X, hh.Y + b.Cao, b.Cot, b.Hang, b.CoHangTieuDe, b.HHang ?? 7, b.VeO);
+            return h;
         }
 
         protected BangChuanBi BangGhiChu(IEnumerable<string> dong)
