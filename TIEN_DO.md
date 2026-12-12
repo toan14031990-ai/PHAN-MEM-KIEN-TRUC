@@ -621,3 +621,42 @@ Nhánh gốc `claude/project-thread-10izzh` (PR 14), đã gộp nhánh PR 20 (th
 - Ảnh demo chụp bằng Mono trên Linux, nên phông và khoảng cách khác bản Windows; bố cục có thể cần chỉnh nhẹ sau khi anh chạy thật.
 - Kích hoạt layout vừa tạo có bọc try/catch; nếu AutoCAD báo lỗi viewport lần đầu mở layout thì bấm REGEN.
 - Chưa có lệnh sửa phương án đã vẽ (vẽ lại sẽ tạo bộ mới bên cạnh hoặc ghi đè layout cùng tên tuỳ chọn).
+
+## Nâng cấp trình bày bản vẽ theo bộ mẫu công ty (xong, chờ anh mở DXF trên AutoCAD soát)
+
+Nhánh gốc: `claude/project-thread-chrccq` (PR 22, mốc 13). Bộ mẫu đọc (chỉ đọc) từ `D:\7. DL BẢN VẼ\mau ban ve`: 8 tệp DXF
+(A01.LQ.XUONG 1, S01 KCT, S03 BTCT, Intermax kiến trúc, Nikkosun KC, TSL KC, Hoà Thái kiến trúc, nhà văn phòng nghiên cứu 1).
+
+### Rút ra từ bộ mẫu
+- **Lớp**: kiến trúc và lớp dùng chung theo hệ đánh số DTC (`1.DTC-TUONG`, `2.DTC-BTCT`, `3.DTC-THAY`, `4.DTC-MANH`, `5.DTC-KHUAT`,
+  `6.DTC-THEP 1`, `7.DTC-PANEL&TON`, `8.DTC-TRUC`, `9.DTC-HATCH`, `11.DTC-CUA`, `12.DTC-DIM`, `17.DTC-TEXT`, `20.DTC-KHUNG`), kết cấu
+  theo hệ `KCS_*` (`KCS_STEEL`, `KCS_STIRRUP`, `KCS_HATCH`, `KCS_HIDDEN`, `KCS_PILE`, `KCS_TEXT`…). Màu theo mẫu (dim 252, hatch 251, khuất 161…).
+- **Kiểu kích thước** `DTC-1-<tỷ lệ>`: chữ 2,0 mm (1,8 ở tỷ lệ nhỏ), gạch chéo kiến trúc 1,2 mm, đường gióng vượt 1,0 mm, khe chữ 0,9 mm,
+  chữ trên đường kích thước, đường kích thước màu 8, chữ màu 3.
+- **Kiểu chữ**: `DTC-UNICODE1` (Arial), `DTC ARIAL.TIEU DE` (Arial Bold, hệ số rộng 0,85).
+- **Khung tên đứng** bên phải tờ suốt chiều cao (mẫu "KHUNG TEN" nhà văn phòng nghiên cứu 1): ghi chú, bảng hiệu chỉnh, phát hành
+  (thiết kế cơ sở / kỹ thuật / bản vẽ thi công), dự án, chủ đầu tư, đơn vị thiết kế, người ký, hạng mục, tên bản vẽ, tỷ lệ, bản vẽ số.
+- **Cốt cao độ trên mặt bằng**: vòng tròn tô hai góc phần tư đối đỉnh + đường gạch chân, chữ cao độ phía trên.
+
+### Đã làm
+- `chuan_ban_ve.json`: mỗi lớp thêm `tenXuat` (tên ghi ra DXF/DWG; nhiều lớp logic có thể chung một lớp xuất), màu theo mẫu; kiểu chữ thêm
+  `tenXuat`; kích thước thêm `mauTenTheoTyLe` (`DTC-1-{0}`), `mauDuong`, `mauChu`, `duongGongCoDinh`; khung tên thêm `kieu` (`Dung`/`Ngang`),
+  `rongDung` theo khổ (A0 75, A1 70, A2 65 mm), `giaiDoanPhatHanh`. Mã phần mềm vẫn dùng tên lớp logic (`KT-TRUC`…), PDF giữ nét in theo lớp logic.
+- Bộ ghi DXF (netDxf) và bộ ghi AutoCAD (plugin) dùng tên xuất; kiểu kích thước đặt tên/màu theo mẫu, chữ đặt trên đường kích thước.
+- Bộ hồ sơ (`xuat`, `hosokc`): khung tên đứng; vùng vẽ chừa cột khung tên; tờ KC dựng sẵn và tờ chi tiết thang tự chừa lề phải; dải cảnh báo
+  "THIẾT KẾ SƠ BỘ…" của bộ KC đặt trong ô ghi chú của cột khung tên. Khổ A3 (hẹp) tự dùng khung tên ngang.
+- Ký hiệu cốt cao độ mặt bằng kiểu mẫu; thêm dòng ký hiệu này vào bảng ký hiệu tờ ghi chú chung.
+
+### Kết quả (`mau/ket_qua_ban_ve_mau/`: PDF A1 + DXF theo tờ của KT và KC, ảnh so sánh trước/sau trong `so_sanh/`)
+| Mẫu | KT | KC | Tự kiểm tra |
+|---|---|---|---|
+| 1. Thép 1 nhịp 24 × 72 m | 12 trang | 11 trang | sạch |
+| 2. Thép 2 nhịp 2 × 30 × 120 m | 16 trang | 11 trang | sạch |
+| 3. BTCT 18 × 54 m + văn phòng | 13 trang | 12 trang | sạch |
+Kiểm thử: 236 + 93 test đạt (sửa 1 test đổi tên lớp `KT-TRUC` → `8.DTC-TRUC`).
+
+### Hạn chế đã biết
+- Bộ mẫu dùng font SHX (romans/vns, 3t-unicode, vnsimli) cho ghi chú và kích thước; phần mềm giữ Arial TrueType để PDF và mọi máy hiển thị đủ
+  dấu tiếng Việt. Muốn dùng SHX công ty: đổi `kieuChu[].font` trong `chuan_ban_ve.json`.
+- Chưa có block ký hiệu riêng của công ty (đầu trục, cửa, ghi chú vật liệu `VT.GhiChuVatLieu`…); có thể nạp block công ty như thư viện cửa.
+- Plugin AutoCAD không build được trên Linux (cần Windows Desktop SDK); phần sửa của plugin chỉ đổi cách đặt tên lớp/kiểu, cần anh build thử.

@@ -58,19 +58,30 @@ namespace NhaXuong.Drawing.BoGhi
                     kieuNet[kn.Ten] = lt;
                     doc.Linetypes.Add(lt);
                 }
+                // Tên lớp xuất theo chuẩn công ty: nhiều lớp logic có thể chung một lớp DXF (lớp đầu tiên quyết định màu, nét, độ dày).
+                var theoTenGhi = new Dictionary<string, Layer>(StringComparer.OrdinalIgnoreCase);
                 foreach (var l in chuan.Layer)
                 {
-                    var layer = new Layer(l.Ten)
+                    if (!theoTenGhi.TryGetValue(l.TenGhi, out var layer))
                     {
-                        Color = new AciColor(l.Mau),
-                        Linetype = kieuNet.TryGetValue(l.KieuNet, out var lt) ? lt : Linetype.Continuous,
-                        Lineweight = (Lineweight)l.NetIn,
-                        Description = l.MoTa,
-                    };
-                    tl._lop[l.Ten] = doc.Layers.Add(layer);
+                        layer = doc.Layers.Add(new Layer(l.TenGhi)
+                        {
+                            Color = new AciColor(l.Mau),
+                            Linetype = kieuNet.TryGetValue(l.KieuNet, out var lt) ? lt : Linetype.Continuous,
+                            Lineweight = (Lineweight)l.NetIn,
+                            Description = l.MoTa,
+                        });
+                        theoTenGhi[l.TenGhi] = layer;
+                    }
+                    tl._lop[l.Ten] = layer;
                 }
+                var kieuTheoTen = new Dictionary<string, TextStyle>(StringComparer.OrdinalIgnoreCase);
                 foreach (var kc in chuan.KieuChu)
-                    tl._kieuChu[kc.Ten] = doc.TextStyles.Add(new TextStyle(kc.Ten, kc.Font) { WidthFactor = kc.HeSoRong });
+                {
+                    if (!kieuTheoTen.TryGetValue(kc.TenGhi, out var ts))
+                        kieuTheoTen[kc.TenGhi] = ts = doc.TextStyles.Add(new TextStyle(kc.TenGhi, kc.Font) { WidthFactor = kc.HeSoRong });
+                    tl._kieuChu[kc.Ten] = ts;
+                }
                 return tl;
             }
 
@@ -87,7 +98,8 @@ namespace NhaXuong.Drawing.BoGhi
             {
                 if (_dim.TryGetValue(tyLe, out var d)) return d;
                 var kt = _c.KichThuoc;
-                string ten = _dim.Count == 0 ? kt.Ten : $"{kt.Ten}_{tyLe}";
+                string ten = !string.IsNullOrWhiteSpace(kt.MauTenTheoTyLe) ? string.Format(System.Globalization.CultureInfo.InvariantCulture, kt.MauTenTheoTyLe, tyLe)
+                    : _dim.Count == 0 ? kt.Ten : $"{kt.Ten}_{tyLe}";
                 var ds = new DimensionStyle(ten)
                 {
                     TextStyle = LayKieuChu("NX_CHU"),
@@ -103,10 +115,12 @@ namespace NhaXuong.Drawing.BoGhi
                     LengthPrecision = 0,
                     FitTextMove = DimensionStyleFitTextMove.OverDimLineWithoutLeader,
                     FitDimLineForce = true,
-                    DimLineColor = AciColor.ByLayer,
-                    ExtLineColor = AciColor.ByLayer,
-                    TextColor = AciColor.ByLayer,
+                    DimLineColor = kt.MauDuong > 0 ? new AciColor(kt.MauDuong) : AciColor.ByLayer,
+                    ExtLineColor = kt.MauDuong > 0 ? new AciColor(kt.MauDuong) : AciColor.ByLayer,
+                    TextColor = kt.MauChu > 0 ? new AciColor(kt.MauChu) : AciColor.ByLayer,
+                    TextVerticalPlacement = DimensionStyleTextVerticalPlacement.Above,
                 };
+                if (kt.DuongGongCoDinh > 0) { ds.ExtLineFixed = true; ds.ExtLineFixedLength = kt.DuongGongCoDinh; }
                 d = Doc.DimensionStyles.Add(ds);
                 _dim[tyLe] = d;
                 return d;
