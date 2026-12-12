@@ -24,7 +24,7 @@ namespace NhaXuong.Structural.NoiLuc
 
         /// <summary>Tiết diện tính toán (kN, m) từ tiết diện kết cấu (mm, MPa).</summary>
         internal static TietDienTinh TuKc(TietDienKc t, string nguon) =>
-            new() { Ten = t.Ten, E = t.E * 1000, A = t.A / 1e6, I = t.Ix / 1e12, Nguon = nguon };
+            new() { Ten = t.Ten, E = t.E * 1000, A = t.A / 1e6, I = t.Ix / 1e12, Nguon = nguon, HinhDang = t };
 
         /// <summary>Bước 1b: nắn phần tử theo đường tim của khung kết cấu; thêm cột hồi.</summary>
         private void NanTheoKetCau(SoDoKhung kq, KhungNgangKc kk)

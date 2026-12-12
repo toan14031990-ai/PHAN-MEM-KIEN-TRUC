@@ -43,6 +43,8 @@ Cách dùng:
                                                    tự chọn tiết diện, thuyết minh Word/PDF, Excel, cập nhật mô hình
   nhaxuong thietke <tep.json> --xuat <thu_muc>      Thiết kế kết cấu thép TCVN 5575: kiểm tra, tự chọn tiết diện,
                                                    thuyết minh Word/PDF, bảng tiết diện (xem: nhaxuong thietke --help)
+  nhaxuong etabs <tep.json> --xuat <ten.e2k>         Xuất mô hình kết cấu ra ETABS .e2k (lưới, nút, thanh, tiết diện, gối, tải, tổ hợp)
+                                                   + giá trị kỳ vọng để kiểm chứng chéo (xem: nhaxuong etabs --help)
 
 Tuỳ chọn:
   --ty-le <100|200|…>        Cố định tỷ lệ (mặc định: tự chọn 1:100 hoặc 1:200)
@@ -71,6 +73,7 @@ Tuỳ chọn riêng của lệnh xuat:
             if (args[0] == "noiluc") return LenhNoiLuc.Chay(args.Skip(1).ToArray());
             if (args[0] == "thietke-btct") return LenhThietKeBtct.Chay(args.Skip(1).ToArray());
             if (args[0] == "thietke") return LenhThietKe.Chay(args.Skip(1).ToArray());
+            if (args[0] == "etabs") return LenhEtabs.Chay(args.Skip(1).ToArray());
             try
             {
                 var lenh = args[0];

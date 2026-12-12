@@ -31,6 +31,8 @@ namespace NhaXuong.Structural.NoiLuc
         /// <summary>Mô men quán tính trong mặt phẳng khung, m⁴.</summary>
         public double I { get; set; }
         public string Nguon { get; set; } = "";
+        /// <summary>Hình dạng tiết diện (mm, MPa) khi biết – để xuất ETABS đúng dạng (chữ I, chữ nhật…); null với tiết diện chỉ có E, A, I.</summary>
+        public NhaXuong.Core.KetCau.TietDienKc? HinhDang { get; set; }
     }
 
     /// <summary>Thanh của sơ đồ tính: đoạn thẳng giữa hai nút, trục địa phương x từ nút đầu đến nút cuối,
