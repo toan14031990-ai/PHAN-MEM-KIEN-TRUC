@@ -1,0 +1,18 @@
+Mô hình ETABS (khung phẳng): 387 nút, 374 thanh, 15 trường hợp, 594 tổ hợp.
+[GIẢ LẬP] Dùng bộ giả lập ETABS src/NhaXuong.EtabsGiaLap/bin/Release/netstandard2.0/ETABSv1.dll – KHÔNG phải ETABS, chỉ để thử luồng dữ liệu.
+Mở ETABS theo ProgID CSI.ETABS.API.ETABSObject…
+Kết nối: ETABS GiaLap-0.11 (bo gia lap NhaXuong, KHONG phai ETABS) (số hiệu 0.11), thư viện ETABSv1 0.0.11.0
+1. Dựng mô hình trong ETABS qua API (không qua .e2k)…
+  Vật liệu 1, tiết diện 8, tầng 16.
+  Nút 387.
+  Thanh 374 (0 thanh ETABS tự đảo chiều I–J, đã đổi khớp/tải theo).
+  Trường hợp 15, tải thanh 5536, tải nút 364, tổ hợp 594 + bao.
+2. Lưu mau/ket_qua_moc11/gia_lap/mau1_thep_1nhip_24x72_KC_A1_DA-THIET-KE_KHUNG-PHANG.edb và chạy phân tích…
+3. Đọc kết quả: nội lực thanh, chuyển vị nút, phản lực gối (từng trường hợp tải)…
+  16830 dòng nội lực, 5805 dòng chuyển vị, 5805 dòng phản lực.
+  So với bộ giải phần mềm: nội lực sai số lớn nhất 2.8E-10, chuyển vị 9.9E-11, phản lực 3.2E-11.
+
+=> mau/ket_qua_moc11/gia_lap/mau1_thep_1nhip_24x72_KC_A1_DA-THIET-KE_KHUNG-PHANG_ETABS-BAO-CAO.md
+=> mau/ket_qua_moc11/gia_lap/mau1_thep_1nhip_24x72_KC_A1_DA-THIET-KE_KHUNG-PHANG_ETABS-NOI-LUC.csv
+=> mau/ket_qua_moc11/gia_lap/mau1_thep_1nhip_24x72_KC_A1_DA-THIET-KE_KHUNG-PHANG_ETABS-KET-QUA.json
+KẾT QUẢ LÀ CÔNG CỤ HỖ TRỢ THIẾT KẾ – kỹ sư có chứng chỉ kiểm tra và ký.

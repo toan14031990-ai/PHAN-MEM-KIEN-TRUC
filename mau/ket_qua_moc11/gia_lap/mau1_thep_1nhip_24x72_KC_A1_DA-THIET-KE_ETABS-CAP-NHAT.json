@@ -1,0 +1,237 @@
+{
+  "schemaVersion": "1.4",
+  "thongTin": {
+    "ten": "Xưởng cơ khí số 1",
+    "hangMuc": "Nhà xưởng chính",
+    "chuDauTu": "Công ty TNHH Mẫu Một",
+    "maHoSo": "NX01",
+    "cotNen": 0,
+    "diaDiem": {
+      "ten": "KCN Quế Võ, Bắc Ninh",
+      "vungGio": "II-B",
+      "dangDiaHinh": "B"
+    }
+  },
+  "khoiNha": {
+    "loaiKhung": "ThepTienChe",
+    "moiTruongNhiet": "KhongSuoi",
+    "nhip": [
+      24000
+    ],
+    "chiaBuoc": {
+      "chieuDaiTong": 72000,
+      "buocMongMuon": 6000
+    },
+    "caoDoDinhCot": 8000,
+    "doDocMai": 10,
+    "cuaTroi": false,
+    "kheNhiet": {
+      "cheDo": "TuDong"
+    },
+    "baoChe": {
+      "mepNgoaiDenTruc": 200,
+      "vatLieuTuong": "Tôn sóng dày 0,45 mm",
+      "vatLieuMai": "Tôn sóng dày 0,47 mm"
+    }
+  },
+  "cauTruc": [
+    {
+      "nhip": 1,
+      "soLuong": 1,
+      "sucNang": 5,
+      "nhipCauTruc": 22000,
+      "cheDoLamViec": "TrungBinh",
+      "caoDoDinhRay": 5500,
+      "timRayDenTruc": 1000,
+      "vaiCot": {
+        "chieuCao": 400,
+        "chieuDaiConson": 500
+      },
+      "damCauTruc": {
+        "chieuCao": 350,
+        "beRongCanh": 200
+      }
+    }
+  ],
+  "kienTruc": {
+    "tuDongBoTriCua": true,
+    "vachNgan": [
+      {
+        "truc": "11",
+        "vatLieu": "GachRong",
+        "day": 200,
+        "cao": 3000
+      }
+    ],
+    "cua": [
+      {
+        "loai": "CuaTruot",
+        "rong": 4000,
+        "cao": 4000,
+        "truc": "A",
+        "tuTruc": "6"
+      },
+      {
+        "loai": "CuaCuon",
+        "rong": 4000,
+        "cao": 4500,
+        "truc": "B",
+        "tuTruc": "9"
+      },
+      {
+        "loai": "CuaTruot",
+        "rong": 3000,
+        "cao": 2800,
+        "truc": "11",
+        "tuTruc": "A",
+        "khoangCach": 12000
+      }
+    ],
+    "huongBac": 0,
+    "mai": {
+      "ton": {
+        "loai": "SongVuong",
+        "day": 0.47,
+        "mauSac": "xanh ngọc",
+        "maMau": "BS-XN01"
+      },
+      "cachNhiet": {
+        "loai": "BongThuyTinh",
+        "day": 50
+      },
+      "luoi": true,
+      "tamLaySang": {
+        "tyLe": 5
+      }
+    },
+    "opTrangTri": [
+      {
+        "truc": "A",
+        "tuTruc": "5",
+        "denTruc": "8",
+        "tuCao": 6800,
+        "denCao": 8000,
+        "vatLieu": "Tấm ốp alu biển hiệu",
+        "maMau": "AL-W01"
+      }
+    ],
+    "cauThang": [
+      {
+        "ma": "T1",
+        "loai": "HaiVe",
+        "vatLieu": "ThepBan",
+        "moTa": "Thang thép lên sàn thao tác +3.000",
+        "goc": {
+          "x": 800,
+          "y": 1600
+        },
+        "huong": "YDuong",
+        "quay": "Phai",
+        "caoDoChan": 0,
+        "caoDoDinh": 3000
+      }
+    ]
+  },
+  "ketCau": {
+    "diaChat": {
+      "sucChiuTai": 150,
+      "chieuSauChonMong": 1500,
+      "moTa": "Sét pha dẻo cứng (giả định mẫu)"
+    },
+    "chanCot": "TuDong",
+    "loaiMong": "TuDong",
+    "cotBien": {
+      "h": 550,
+      "b": 180,
+      "tw": 6,
+      "tf": 14
+    },
+    "cotHoi": {
+      "h": 300,
+      "b": 150,
+      "tw": 6,
+      "tf": 8
+    },
+    "keo": {
+      "h": 450,
+      "b": 150,
+      "tw": 5,
+      "tf": 8
+    },
+    "nach": {
+      "h": 650,
+      "b": 150,
+      "tw": 5,
+      "tf": 8
+    },
+    "damCauTruc": {
+      "h": 350,
+      "b": 200,
+      "tw": 8,
+      "tf": 12
+    },
+    "xaGoMai": {
+      "loai": "C",
+      "h": 200,
+      "b": 65,
+      "c": 20,
+      "t": 2.5
+    },
+    "giangMai": "Φ28",
+    "giangCot": "2L63x5",
+    "daThietKe": {
+      "thep": false,
+      "btct": false,
+      "mong": true,
+      "ngay": "12/12/2026",
+      "thuyetMinh": "mau1_thep_1nhip_24x72_KC_A1_THUYET-MINH.pdf",
+      "ghiChu": "Tiết diện cập nhật theo ETABS (nhaxuong etabs-run --cap-nhat) – chạy lại nhaxuong thietke để kiểm tra theo TCVN 5575."
+    },
+    "mong": [
+      {
+        "loaiCot": "Bien",
+        "loai": "Don",
+        "bx": 2400,
+        "by": 3600,
+        "h": 400,
+        "coBx": 600,
+        "coBy": 900,
+        "thepX": {
+          "phi": 12,
+          "buoc": 200
+        },
+        "thepY": {
+          "phi": 12,
+          "buoc": 200
+        },
+        "nTinhToan": 167.1,
+        "mTinhToan": 348.4,
+        "apLucTb": 46.3,
+        "apLucMax": 69.8,
+        "heSoSuDung": 0.777
+      },
+      {
+        "loaiCot": "Hoi",
+        "loai": "Don",
+        "bx": 800,
+        "by": 800,
+        "h": 400,
+        "coBx": 600,
+        "coBy": 500,
+        "thepX": {
+          "phi": 12,
+          "buoc": 200
+        },
+        "thepY": {
+          "phi": 12,
+          "buoc": 200
+        },
+        "nTinhToan": 17.9,
+        "mTinhToan": 0,
+        "apLucTb": 53.3,
+        "apLucMax": 53.3,
+        "heSoSuDung": 0.355
+      }
+    ]
+  }
+}

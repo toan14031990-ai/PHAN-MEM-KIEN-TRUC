@@ -1,0 +1,8710 @@
+{
+  "mau": "mau3_btct_18x54_van_phong_KC_A1_DA-THIET-KE",
+  "ngay": "12/12/2026",
+  "etabs": "ETABS GiaLap-0.11 (bo gia lap NhaXuong, KHONG phai ETABS) (số hiệu 0.11), thư viện ETABSv1 0.0.11.0",
+  "phamVi": "KhongGian",
+  "soThanh": 892,
+  "soNut": 557,
+  "soSanh": {
+    "noiLucSaiSoMax": 14.562610595113082,
+    "chuyenViSaiSoMax": 0.4126840942181141,
+    "phanLucSaiSoMax": 3.387485967353477,
+    "thieuKetQua": 0,
+    "theoKhung": {
+      "1": 2.5528306032372705,
+      "2": 0.9515685922734376,
+      "3": 0.9119467098409263,
+      "4": 1.5668005375069054,
+      "5 (trái khe)": 1.566796827056251,
+      "5 (phải khe)": 1.5342102931816866,
+      "6": 1.5342141047827038,
+      "7": 5.734544557267629E-08,
+      "8": 1.0616687682709638,
+      "9": 1.0616646468383542,
+      "10": 14.562610595113082
+    }
+  },
+  "canBang": {
+    "TT1": [
+      0,
+      -100.9906529966489,
+      2.3233189400118093E-09,
+      100.99065300826014
+    ],
+    "TT2": [
+      0,
+      -2510.71677917748,
+      4.594980973493534E-08,
+      2510.716779373395
+    ],
+    "TT3": [
+      0,
+      -162,
+      3.852720029671238E-11,
+      161.99999999968165
+    ],
+    "TT4": [
+      0,
+      -191.10124266525207,
+      2.0882359175189436E-09,
+      191.10124267538325
+    ],
+    "TT5": [
+      0,
+      -174.95999999999998,
+      4.159520274602587E-11,
+      174.95999999965625
+    ],
+    "HTM": [
+      0,
+      -291.2004000000002,
+      9.681197399302732E-09,
+      291.2004000490818
+    ],
+    "HTS": [
+      0,
+      -520.2,
+      1.300814775279178E-10,
+      520.1999999988911
+    ],
+    "GIO1": [
+      190.18555468855277,
+      298.84283239575626,
+      -190.18555471775085,
+      -298.8428326589456
+    ],
+    "GIO2": [
+      190.18555468855266,
+      148.3290658895515,
+      -190.18555471323253,
+      -148.32906612984476
+    ],
+    "GIO3": [
+      -190.18555468855277,
+      298.84283239575626,
+      190.18555469904226,
+      -298.8428322271147
+    ],
+    "GIO4": [
+      -190.18555468855254,
+      148.32906588955146,
+      190.18555470356128,
+      -148.32906569801426
+    ],
+    "GIO5": [
+      3.230055112268815E-15,
+      302.5310912521954,
+      -9.568744019361475E-09,
+      -302.53109129774447
+    ],
+    "GIO6": [
+      3.5067435066871155E-15,
+      152.01732474599072,
+      -5.049574980375837E-09,
+      -152.0173247686436
+    ],
+    "GIO7": [
+      2.1909557501587074E-15,
+      302.5310912521953,
+      -8.514668081716081E-09,
+      -302.5310912956171
+    ],
+    "GIO8": [
+      -7.719519468096792E-16,
+      152.01732474599078,
+      -3.995430652992127E-09,
+      -152.017324766516
+    ]
+  },
+  "thietKeThep": [
+    {
+      "thanh": "F550",
+      "maKc": "XG",
+      "khung": "",
+      "tietDien": "C200x50x20x2",
+      "tiSo": 0.0002,
+      "toHop": "THCL003",
+      "tietDienThietKe": "C200x50x20x2"
+    },
+    {
+      "thanh": "F551",
+      "maKc": "XG",
+      "khung": "",
+      "tietDien": "C200x50x20x2",
+      "tiSo": 0.0012,
+      "toHop": "THCL001",
+      "tietDienThietKe": "C200x50x20x2"
+    },
+    {
+      "thanh": "F552",
+      "maKc": "XG",
+      "khung": "",
+      "tietDien": "C200x50x20x2",
+      "tiSo": 0.0026,
+      "toHop": "THCL001",
+      "tietDienThietKe": "C200x50x20x2"
+    },
+    {
+      "thanh": "F553",
+      "maKc": "XG",
+      "khung": "",
+      "tietDien": "C200x50x20x2",
+      "tiSo": 0.0017,
+      "toHop": "THCB001",
+      "tietDienThietKe": "C200x50x20x2"
+    },
+    {
+      "thanh": "F554",
+      "maKc": "XG",
+      "khung": "",
+      "tietDien": "C200x50x20x2",
+      "tiSo": 0.0016,
+      "toHop": "THCB001",
+      "tietDienThietKe": "C200x50x20x2"
+    },
+    {
+      "thanh": "F555",
+      "maKc": "XG",
+      "khung": "",
+      "tietDien": "C200x50x20x2",
+      "tiSo": 0.0027,
+      "toHop": "THCL001",
+      "tietDienThietKe": "C200x50x20x2"
+    },
+    {
+      "thanh": "F556",
+      "maKc": "XG",
+      "khung": "",
+      "tietDien": "C200x50x20x2",
+      "tiSo": 0.0025,
+      "toHop": "THCL001",
+      "tietDienThietKe": "C200x50x20x2"
+    },
+    {
+      "thanh": "F557",
+      "maKc": "XG",
+      "khung": "",
+      "tietDien": "C200x50x20x2",
+      "tiSo": 0.0016,
+      "toHop": "THCB001",
+      "tietDienThietKe": "C200x50x20x2"
+    },
+    {
+      "thanh": "F558",
+      "maKc": "XG",
+      "khung": "",
+      "tietDien": "C200x50x20x2",
+      "tiSo": 0.0002,
+      "toHop": "THCB005",
+      "tietDienThietKe": "C200x50x20x2"
+    },
+    {
+      "thanh": "F559",
+      "maKc": "XG",
+      "khung": "",
+      "tietDien": "C200x50x20x2",
+      "tiSo": 0.0002,
+      "toHop": "THCL001",
+      "tietDienThietKe": "C200x50x20x2"
+    },
+    {
+      "thanh": "F560",
+      "maKc": "XG",
+      "khung": "",
+      "tietDien": "C200x50x20x2",
+      "tiSo": 0.0009,
+      "toHop": "THCL001",
+      "tietDienThietKe": "C200x50x20x2"
+    },
+    {
+      "thanh": "F561",
+      "maKc": "XG",
+      "khung": "",
+      "tietDien": "C200x50x20x2",
+      "tiSo": 0.0018,
+      "toHop": "THCL001",
+      "tietDienThietKe": "C200x50x20x2"
+    },
+    {
+      "thanh": "F562",
+      "maKc": "XG",
+      "khung": "",
+      "tietDien": "C200x50x20x2",
+      "tiSo": 0.0009,
+      "toHop": "THCB001",
+      "tietDienThietKe": "C200x50x20x2"
+    },
+    {
+      "thanh": "F563",
+      "maKc": "XG",
+      "khung": "",
+      "tietDien": "C200x50x20x2",
+      "tiSo": 0.0009,
+      "toHop": "THCB001",
+      "tietDienThietKe": "C200x50x20x2"
+    },
+    {
+      "thanh": "F564",
+      "maKc": "XG",
+      "khung": "",
+      "tietDien": "C200x50x20x2",
+      "tiSo": 0.0019,
+      "toHop": "THCL001",
+      "tietDienThietKe": "C200x50x20x2"
+    },
+    {
+      "thanh": "F565",
+      "maKc": "XG",
+      "khung": "",
+      "tietDien": "C200x50x20x2",
+      "tiSo": 0.0017,
+      "toHop": "THCL001",
+      "tietDienThietKe": "C200x50x20x2"
+    },
+    {
+      "thanh": "F566",
+      "maKc": "XG",
+      "khung": "",
+      "tietDien": "C200x50x20x2",
+      "tiSo": 0.0009,
+      "toHop": "THCB001",
+      "tietDienThietKe": "C200x50x20x2"
+    },
+    {
+      "thanh": "F567",
+      "maKc": "XG",
+      "khung": "",
+      "tietDien": "C200x50x20x2",
+      "tiSo": 0.0002,
+      "toHop": "THCB024",
+      "tietDienThietKe": "C200x50x20x2"
+    },
+    {
+      "thanh": "F568",
+      "maKc": "XG",
+      "khung": "",
+      "tietDien": "C200x50x20x2",
+      "tiSo": 0.0003,
+      "toHop": "THCL001",
+      "tietDienThietKe": "C200x50x20x2"
+    },
+    {
+      "thanh": "F569",
+      "maKc": "XG",
+      "khung": "",
+      "tietDien": "C200x50x20x2",
+      "tiSo": 0.0006,
+      "toHop": "THCL001",
+      "tietDienThietKe": "C200x50x20x2"
+    },
+    {
+      "thanh": "F570",
+      "maKc": "XG",
+      "khung": "",
+      "tietDien": "C200x50x20x2",
+      "tiSo": 0.0009,
+      "toHop": "THCL001",
+      "tietDienThietKe": "C200x50x20x2"
+    },
+    {
+      "thanh": "F571",
+      "maKc": "XG",
+      "khung": "",
+      "tietDien": "C200x50x20x2",
+      "tiSo": 0.0005,
+      "toHop": "THCL001",
+      "tietDienThietKe": "C200x50x20x2"
+    },
+    {
+      "thanh": "F572",
+      "maKc": "XG",
+      "khung": "",
+      "tietDien": "C200x50x20x2",
+      "tiSo": 0.0006,
+      "toHop": "THCL001",
+      "tietDienThietKe": "C200x50x20x2"
+    },
+    {
+      "thanh": "F573",
+      "maKc": "XG",
+      "khung": "",
+      "tietDien": "C200x50x20x2",
+      "tiSo": 0.001,
+      "toHop": "THCL001",
+      "tietDienThietKe": "C200x50x20x2"
+    },
+    {
+      "thanh": "F574",
+      "maKc": "XG",
+      "khung": "",
+      "tietDien": "C200x50x20x2",
+      "tiSo": 0.0009,
+      "toHop": "THCL001",
+      "tietDienThietKe": "C200x50x20x2"
+    },
+    {
+      "thanh": "F575",
+      "maKc": "XG",
+      "khung": "",
+      "tietDien": "C200x50x20x2",
+      "tiSo": 0.0006,
+      "toHop": "THCL001",
+      "tietDienThietKe": "C200x50x20x2"
+    },
+    {
+      "thanh": "F576",
+      "maKc": "XG",
+      "khung": "",
+      "tietDien": "C200x50x20x2",
+      "tiSo": 0.0002,
+      "toHop": "THCB001",
+      "tietDienThietKe": "C200x50x20x2"
+    },
+    {
+      "thanh": "F577",
+      "maKc": "XG",
+      "khung": "",
+      "tietDien": "C200x50x20x2",
+      "tiSo": 0.0003,
+      "toHop": "THCB011",
+      "tietDienThietKe": "C200x50x20x2"
+    },
+    {
+      "thanh": "F578",
+      "maKc": "XG",
+      "khung": "",
+      "tietDien": "C200x50x20x2",
+      "tiSo": 0.0004,
+      "toHop": "THCB001",
+      "tietDienThietKe": "C200x50x20x2"
+    },
+    {
+      "thanh": "F579",
+      "maKc": "XG",
+      "khung": "",
+      "tietDien": "C200x50x20x2",
+      "tiSo": 0.0003,
+      "toHop": "THCL001",
+      "tietDienThietKe": "C200x50x20x2"
+    },
+    {
+      "thanh": "F580",
+      "maKc": "XG",
+      "khung": "",
+      "tietDien": "C200x50x20x2",
+      "tiSo": 0.0003,
+      "toHop": "THCL007",
+      "tietDienThietKe": "C200x50x20x2"
+    },
+    {
+      "thanh": "F581",
+      "maKc": "XG",
+      "khung": "",
+      "tietDien": "C200x50x20x2",
+      "tiSo": 0.0003,
+      "toHop": "THCL001",
+      "tietDienThietKe": "C200x50x20x2"
+    },
+    {
+      "thanh": "F582",
+      "maKc": "XG",
+      "khung": "",
+      "tietDien": "C200x50x20x2",
+      "tiSo": 0.0005,
+      "toHop": "THCL001",
+      "tietDienThietKe": "C200x50x20x2"
+    },
+    {
+      "thanh": "F583",
+      "maKc": "XG",
+      "khung": "",
+      "tietDien": "C200x50x20x2",
+      "tiSo": 0.0003,
+      "toHop": "THCB024",
+      "tietDienThietKe": "C200x50x20x2"
+    },
+    {
+      "thanh": "F584",
+      "maKc": "XG",
+      "khung": "",
+      "tietDien": "C200x50x20x2",
+      "tiSo": 0.0003,
+      "toHop": "THCL007",
+      "tietDienThietKe": "C200x50x20x2"
+    },
+    {
+      "thanh": "F585",
+      "maKc": "XG",
+      "khung": "",
+      "tietDien": "C200x50x20x2",
+      "tiSo": 0.0003,
+      "toHop": "THCB001",
+      "tietDienThietKe": "C200x50x20x2"
+    },
+    {
+      "thanh": "F586",
+      "maKc": "XG",
+      "khung": "",
+      "tietDien": "C200x50x20x2",
+      "tiSo": 0.0003,
+      "toHop": "THCL003",
+      "tietDienThietKe": "C200x50x20x2"
+    },
+    {
+      "thanh": "F587",
+      "maKc": "XG",
+      "khung": "",
+      "tietDien": "C200x50x20x2",
+      "tiSo": 0.0002,
+      "toHop": "THCL005",
+      "tietDienThietKe": "C200x50x20x2"
+    },
+    {
+      "thanh": "F588",
+      "maKc": "XG",
+      "khung": "",
+      "tietDien": "C200x50x20x2",
+      "tiSo": 0.0002,
+      "toHop": "THCL003",
+      "tietDienThietKe": "C200x50x20x2"
+    },
+    {
+      "thanh": "F589",
+      "maKc": "XG",
+      "khung": "",
+      "tietDien": "C200x50x20x2",
+      "tiSo": 0.0002,
+      "toHop": "THCB025",
+      "tietDienThietKe": "C200x50x20x2"
+    },
+    {
+      "thanh": "F590",
+      "maKc": "XG",
+      "khung": "",
+      "tietDien": "C200x50x20x2",
+      "tiSo": 0.0002,
+      "toHop": "THCL007",
+      "tietDienThietKe": "C200x50x20x2"
+    },
+    {
+      "thanh": "F591",
+      "maKc": "XG",
+      "khung": "",
+      "tietDien": "C200x50x20x2",
+      "tiSo": 0.0001,
+      "toHop": "THCB028",
+      "tietDienThietKe": "C200x50x20x2"
+    },
+    {
+      "thanh": "F592",
+      "maKc": "XG",
+      "khung": "",
+      "tietDien": "C200x50x20x2",
+      "tiSo": 0.0005,
+      "toHop": "THCL003",
+      "tietDienThietKe": "C200x50x20x2"
+    },
+    {
+      "thanh": "F593",
+      "maKc": "XG",
+      "khung": "",
+      "tietDien": "C200x50x20x2",
+      "tiSo": 0.0003,
+      "toHop": "THCB027",
+      "tietDienThietKe": "C200x50x20x2"
+    },
+    {
+      "thanh": "F594",
+      "maKc": "XG",
+      "khung": "",
+      "tietDien": "C200x50x20x2",
+      "tiSo": 0.0002,
+      "toHop": "THCL007",
+      "tietDienThietKe": "C200x50x20x2"
+    },
+    {
+      "thanh": "F595",
+      "maKc": "XG",
+      "khung": "",
+      "tietDien": "C200x50x20x2",
+      "tiSo": 0.0002,
+      "toHop": "THCB026",
+      "tietDienThietKe": "C200x50x20x2"
+    },
+    {
+      "thanh": "F596",
+      "maKc": "XG",
+      "khung": "",
+      "tietDien": "C200x50x20x2",
+      "tiSo": 0.0004,
+      "toHop": "THCB037",
+      "tietDienThietKe": "C200x50x20x2"
+    },
+    {
+      "thanh": "F597",
+      "maKc": "XG",
+      "khung": "",
+      "tietDien": "C200x50x20x2",
+      "tiSo": 0.0005,
+      "toHop": "THCB001",
+      "tietDienThietKe": "C200x50x20x2"
+    },
+    {
+      "thanh": "F598",
+      "maKc": "XG",
+      "khung": "",
+      "tietDien": "C200x50x20x2",
+      "tiSo": 0.0004,
+      "toHop": "THCL001",
+      "tietDienThietKe": "C200x50x20x2"
+    },
+    {
+      "thanh": "F599",
+      "maKc": "XG",
+      "khung": "",
+      "tietDien": "C200x50x20x2",
+      "tiSo": 0.0004,
+      "toHop": "THCL001",
+      "tietDienThietKe": "C200x50x20x2"
+    },
+    {
+      "thanh": "F600",
+      "maKc": "XG",
+      "khung": "",
+      "tietDien": "C200x50x20x2",
+      "tiSo": 0.0006,
+      "toHop": "THCB001",
+      "tietDienThietKe": "C200x50x20x2"
+    },
+    {
+      "thanh": "F601",
+      "maKc": "XG",
+      "khung": "",
+      "tietDien": "C200x50x20x2",
+      "tiSo": 0.0009,
+      "toHop": "THCB001",
+      "tietDienThietKe": "C200x50x20x2"
+    },
+    {
+      "thanh": "F602",
+      "maKc": "XG",
+      "khung": "",
+      "tietDien": "C200x50x20x2",
+      "tiSo": 0.0005,
+      "toHop": "THCB020",
+      "tietDienThietKe": "C200x50x20x2"
+    },
+    {
+      "thanh": "F603",
+      "maKc": "XG",
+      "khung": "",
+      "tietDien": "C200x50x20x2",
+      "tiSo": 0.0002,
+      "toHop": "THCB028",
+      "tietDienThietKe": "C200x50x20x2"
+    },
+    {
+      "thanh": "F604",
+      "maKc": "XG",
+      "khung": "",
+      "tietDien": "C200x50x20x2",
+      "tiSo": 0.0003,
+      "toHop": "THCL001",
+      "tietDienThietKe": "C200x50x20x2"
+    },
+    {
+      "thanh": "F605",
+      "maKc": "XG",
+      "khung": "",
+      "tietDien": "C200x50x20x2",
+      "tiSo": 0.0009,
+      "toHop": "THCL001",
+      "tietDienThietKe": "C200x50x20x2"
+    },
+    {
+      "thanh": "F606",
+      "maKc": "XG",
+      "khung": "",
+      "tietDien": "C200x50x20x2",
+      "tiSo": 0.0013,
+      "toHop": "THCB001",
+      "tietDienThietKe": "C200x50x20x2"
+    },
+    {
+      "thanh": "F607",
+      "maKc": "XG",
+      "khung": "",
+      "tietDien": "C200x50x20x2",
+      "tiSo": 0.0008,
+      "toHop": "THCL001",
+      "tietDienThietKe": "C200x50x20x2"
+    },
+    {
+      "thanh": "F608",
+      "maKc": "XG",
+      "khung": "",
+      "tietDien": "C200x50x20x2",
+      "tiSo": 0.0008,
+      "toHop": "THCL001",
+      "tietDienThietKe": "C200x50x20x2"
+    },
+    {
+      "thanh": "F609",
+      "maKc": "XG",
+      "khung": "",
+      "tietDien": "C200x50x20x2",
+      "tiSo": 0.0015,
+      "toHop": "THCB001",
+      "tietDienThietKe": "C200x50x20x2"
+    },
+    {
+      "thanh": "F610",
+      "maKc": "XG",
+      "khung": "",
+      "tietDien": "C200x50x20x2",
+      "tiSo": 0.0016,
+      "toHop": "THCB001",
+      "tietDienThietKe": "C200x50x20x2"
+    },
+    {
+      "thanh": "F611",
+      "maKc": "XG",
+      "khung": "",
+      "tietDien": "C200x50x20x2",
+      "tiSo": 0.0009,
+      "toHop": "THCB001",
+      "tietDienThietKe": "C200x50x20x2"
+    },
+    {
+      "thanh": "F612",
+      "maKc": "XG",
+      "khung": "",
+      "tietDien": "C200x50x20x2",
+      "tiSo": 0.0003,
+      "toHop": "THCB001",
+      "tietDienThietKe": "C200x50x20x2"
+    },
+    {
+      "thanh": "F613",
+      "maKc": "XG",
+      "khung": "",
+      "tietDien": "C200x50x20x2",
+      "tiSo": 0.0003,
+      "toHop": "THCB011",
+      "tietDienThietKe": "C200x50x20x2"
+    },
+    {
+      "thanh": "F614",
+      "maKc": "XG",
+      "khung": "",
+      "tietDien": "C200x50x20x2",
+      "tiSo": 0.0014,
+      "toHop": "THCB001",
+      "tietDienThietKe": "C200x50x20x2"
+    },
+    {
+      "thanh": "F615",
+      "maKc": "XG",
+      "khung": "",
+      "tietDien": "C200x50x20x2",
+      "tiSo": 0.0026,
+      "toHop": "THCB001",
+      "tietDienThietKe": "C200x50x20x2"
+    },
+    {
+      "thanh": "F616",
+      "maKc": "XG",
+      "khung": "",
+      "tietDien": "C200x50x20x2",
+      "tiSo": 0.0013,
+      "toHop": "THCL001",
+      "tietDienThietKe": "C200x50x20x2"
+    },
+    {
+      "thanh": "F617",
+      "maKc": "XG",
+      "khung": "",
+      "tietDien": "C200x50x20x2",
+      "tiSo": 0.0012,
+      "toHop": "THCB001",
+      "tietDienThietKe": "C200x50x20x2"
+    },
+    {
+      "thanh": "F618",
+      "maKc": "XG",
+      "khung": "",
+      "tietDien": "C200x50x20x2",
+      "tiSo": 0.0027,
+      "toHop": "THCB001",
+      "tietDienThietKe": "C200x50x20x2"
+    },
+    {
+      "thanh": "F619",
+      "maKc": "XG",
+      "khung": "",
+      "tietDien": "C200x50x20x2",
+      "tiSo": 0.0025,
+      "toHop": "THCB001",
+      "tietDienThietKe": "C200x50x20x2"
+    },
+    {
+      "thanh": "F620",
+      "maKc": "XG",
+      "khung": "",
+      "tietDien": "C200x50x20x2",
+      "tiSo": 0.0012,
+      "toHop": "THCB001",
+      "tietDienThietKe": "C200x50x20x2"
+    },
+    {
+      "thanh": "F621",
+      "maKc": "XG",
+      "khung": "",
+      "tietDien": "C200x50x20x2",
+      "tiSo": 0.0002,
+      "toHop": "THCB001",
+      "tietDienThietKe": "C200x50x20x2"
+    },
+    {
+      "thanh": "F622",
+      "maKc": "XG",
+      "khung": "",
+      "tietDien": "C200x50x20x2",
+      "tiSo": 0.0002,
+      "toHop": "THCL005",
+      "tietDienThietKe": "C200x50x20x2"
+    },
+    {
+      "thanh": "F623",
+      "maKc": "XG",
+      "khung": "",
+      "tietDien": "C200x50x20x2",
+      "tiSo": 0.0016,
+      "toHop": "THCB001",
+      "tietDienThietKe": "C200x50x20x2"
+    },
+    {
+      "thanh": "F624",
+      "maKc": "XG",
+      "khung": "",
+      "tietDien": "C200x50x20x2",
+      "tiSo": 0.0036,
+      "toHop": "THCB001",
+      "tietDienThietKe": "C200x50x20x2"
+    },
+    {
+      "thanh": "F625",
+      "maKc": "XG",
+      "khung": "",
+      "tietDien": "C200x50x20x2",
+      "tiSo": 0.0016,
+      "toHop": "THCB001",
+      "tietDienThietKe": "C200x50x20x2"
+    },
+    {
+      "thanh": "F626",
+      "maKc": "XG",
+      "khung": "",
+      "tietDien": "C200x50x20x2",
+      "tiSo": 0.0016,
+      "toHop": "THCB001",
+      "tietDienThietKe": "C200x50x20x2"
+    },
+    {
+      "thanh": "F627",
+      "maKc": "XG",
+      "khung": "",
+      "tietDien": "C200x50x20x2",
+      "tiSo": 0.0034,
+      "toHop": "THCB001",
+      "tietDienThietKe": "C200x50x20x2"
+    },
+    {
+      "thanh": "F628",
+      "maKc": "XG",
+      "khung": "",
+      "tietDien": "C200x50x20x2",
+      "tiSo": 0.003,
+      "toHop": "THCB001",
+      "tietDienThietKe": "C200x50x20x2"
+    },
+    {
+      "thanh": "F629",
+      "maKc": "XG",
+      "khung": "",
+      "tietDien": "C200x50x20x2",
+      "tiSo": 0.0014,
+      "toHop": "THCB001",
+      "tietDienThietKe": "C200x50x20x2"
+    },
+    {
+      "thanh": "F630",
+      "maKc": "XG",
+      "khung": "",
+      "tietDien": "C200x50x20x2",
+      "tiSo": 0.0002,
+      "toHop": "THCL007",
+      "tietDienThietKe": "C200x50x20x2"
+    },
+    {
+      "thanh": "F631",
+      "maKc": "XG",
+      "khung": "",
+      "tietDien": "C200x50x20x2",
+      "tiSo": 0.0002,
+      "toHop": "THCL005",
+      "tietDienThietKe": "C200x50x20x2"
+    },
+    {
+      "thanh": "F632",
+      "maKc": "XG",
+      "khung": "",
+      "tietDien": "C200x50x20x2",
+      "tiSo": 0.0016,
+      "toHop": "THCB001",
+      "tietDienThietKe": "C200x50x20x2"
+    },
+    {
+      "thanh": "F633",
+      "maKc": "XG",
+      "khung": "",
+      "tietDien": "C200x50x20x2",
+      "tiSo": 0.0036,
+      "toHop": "THCB001",
+      "tietDienThietKe": "C200x50x20x2"
+    },
+    {
+      "thanh": "F634",
+      "maKc": "XG",
+      "khung": "",
+      "tietDien": "C200x50x20x2",
+      "tiSo": 0.0016,
+      "toHop": "THCB001",
+      "tietDienThietKe": "C200x50x20x2"
+    },
+    {
+      "thanh": "F635",
+      "maKc": "XG",
+      "khung": "",
+      "tietDien": "C200x50x20x2",
+      "tiSo": 0.0016,
+      "toHop": "THCB001",
+      "tietDienThietKe": "C200x50x20x2"
+    },
+    {
+      "thanh": "F636",
+      "maKc": "XG",
+      "khung": "",
+      "tietDien": "C200x50x20x2",
+      "tiSo": 0.0034,
+      "toHop": "THCB001",
+      "tietDienThietKe": "C200x50x20x2"
+    },
+    {
+      "thanh": "F637",
+      "maKc": "XG",
+      "khung": "",
+      "tietDien": "C200x50x20x2",
+      "tiSo": 0.003,
+      "toHop": "THCB001",
+      "tietDienThietKe": "C200x50x20x2"
+    },
+    {
+      "thanh": "F638",
+      "maKc": "XG",
+      "khung": "",
+      "tietDien": "C200x50x20x2",
+      "tiSo": 0.0014,
+      "toHop": "THCB001",
+      "tietDienThietKe": "C200x50x20x2"
+    },
+    {
+      "thanh": "F639",
+      "maKc": "XG",
+      "khung": "",
+      "tietDien": "C200x50x20x2",
+      "tiSo": 0.0002,
+      "toHop": "THCL007",
+      "tietDienThietKe": "C200x50x20x2"
+    },
+    {
+      "thanh": "F640",
+      "maKc": "XG",
+      "khung": "",
+      "tietDien": "C200x50x20x2",
+      "tiSo": 0.0003,
+      "toHop": "THCB011",
+      "tietDienThietKe": "C200x50x20x2"
+    },
+    {
+      "thanh": "F641",
+      "maKc": "XG",
+      "khung": "",
+      "tietDien": "C200x50x20x2",
+      "tiSo": 0.0014,
+      "toHop": "THCB001",
+      "tietDienThietKe": "C200x50x20x2"
+    },
+    {
+      "thanh": "F642",
+      "maKc": "XG",
+      "khung": "",
+      "tietDien": "C200x50x20x2",
+      "tiSo": 0.0026,
+      "toHop": "THCB001",
+      "tietDienThietKe": "C200x50x20x2"
+    },
+    {
+      "thanh": "F643",
+      "maKc": "XG",
+      "khung": "",
+      "tietDien": "C200x50x20x2",
+      "tiSo": 0.0013,
+      "toHop": "THCL003",
+      "tietDienThietKe": "C200x50x20x2"
+    },
+    {
+      "thanh": "F644",
+      "maKc": "XG",
+      "khung": "",
+      "tietDien": "C200x50x20x2",
+      "tiSo": 0.0012,
+      "toHop": "THCB001",
+      "tietDienThietKe": "C200x50x20x2"
+    },
+    {
+      "thanh": "F645",
+      "maKc": "XG",
+      "khung": "",
+      "tietDien": "C200x50x20x2",
+      "tiSo": 0.0027,
+      "toHop": "THCB001",
+      "tietDienThietKe": "C200x50x20x2"
+    },
+    {
+      "thanh": "F646",
+      "maKc": "XG",
+      "khung": "",
+      "tietDien": "C200x50x20x2",
+      "tiSo": 0.0025,
+      "toHop": "THCB001",
+      "tietDienThietKe": "C200x50x20x2"
+    },
+    {
+      "thanh": "F647",
+      "maKc": "XG",
+      "khung": "",
+      "tietDien": "C200x50x20x2",
+      "tiSo": 0.0012,
+      "toHop": "THCB001",
+      "tietDienThietKe": "C200x50x20x2"
+    },
+    {
+      "thanh": "F648",
+      "maKc": "XG",
+      "khung": "",
+      "tietDien": "C200x50x20x2",
+      "tiSo": 0.0002,
+      "toHop": "THCB001",
+      "tietDienThietKe": "C200x50x20x2"
+    },
+    {
+      "thanh": "F649",
+      "maKc": "XG",
+      "khung": "",
+      "tietDien": "C200x50x20x2",
+      "tiSo": 0.0003,
+      "toHop": "THCL003",
+      "tietDienThietKe": "C200x50x20x2"
+    },
+    {
+      "thanh": "F650",
+      "maKc": "XG",
+      "khung": "",
+      "tietDien": "C200x50x20x2",
+      "tiSo": 0.0009,
+      "toHop": "THCL003",
+      "tietDienThietKe": "C200x50x20x2"
+    },
+    {
+      "thanh": "F651",
+      "maKc": "XG",
+      "khung": "",
+      "tietDien": "C200x50x20x2",
+      "tiSo": 0.0013,
+      "toHop": "THCB001",
+      "tietDienThietKe": "C200x50x20x2"
+    },
+    {
+      "thanh": "F652",
+      "maKc": "XG",
+      "khung": "",
+      "tietDien": "C200x50x20x2",
+      "tiSo": 0.0008,
+      "toHop": "THCL003",
+      "tietDienThietKe": "C200x50x20x2"
+    },
+    {
+      "thanh": "F653",
+      "maKc": "XG",
+      "khung": "",
+      "tietDien": "C200x50x20x2",
+      "tiSo": 0.0008,
+      "toHop": "THCL003",
+      "tietDienThietKe": "C200x50x20x2"
+    },
+    {
+      "thanh": "F654",
+      "maKc": "XG",
+      "khung": "",
+      "tietDien": "C200x50x20x2",
+      "tiSo": 0.0015,
+      "toHop": "THCB001",
+      "tietDienThietKe": "C200x50x20x2"
+    },
+    {
+      "thanh": "F655",
+      "maKc": "XG",
+      "khung": "",
+      "tietDien": "C200x50x20x2",
+      "tiSo": 0.0016,
+      "toHop": "THCB001",
+      "tietDienThietKe": "C200x50x20x2"
+    },
+    {
+      "thanh": "F656",
+      "maKc": "XG",
+      "khung": "",
+      "tietDien": "C200x50x20x2",
+      "tiSo": 0.0009,
+      "toHop": "THCB001",
+      "tietDienThietKe": "C200x50x20x2"
+    },
+    {
+      "thanh": "F657",
+      "maKc": "XG",
+      "khung": "",
+      "tietDien": "C200x50x20x2",
+      "tiSo": 0.0003,
+      "toHop": "THCB001",
+      "tietDienThietKe": "C200x50x20x2"
+    },
+    {
+      "thanh": "F658",
+      "maKc": "XG",
+      "khung": "",
+      "tietDien": "C200x50x20x2",
+      "tiSo": 0.0002,
+      "toHop": "THCB026",
+      "tietDienThietKe": "C200x50x20x2"
+    },
+    {
+      "thanh": "F659",
+      "maKc": "XG",
+      "khung": "",
+      "tietDien": "C200x50x20x2",
+      "tiSo": 0.0004,
+      "toHop": "THCB039",
+      "tietDienThietKe": "C200x50x20x2"
+    },
+    {
+      "thanh": "F660",
+      "maKc": "XG",
+      "khung": "",
+      "tietDien": "C200x50x20x2",
+      "tiSo": 0.0005,
+      "toHop": "THCB001",
+      "tietDienThietKe": "C200x50x20x2"
+    },
+    {
+      "thanh": "F661",
+      "maKc": "XG",
+      "khung": "",
+      "tietDien": "C200x50x20x2",
+      "tiSo": 0.0004,
+      "toHop": "THCL003",
+      "tietDienThietKe": "C200x50x20x2"
+    },
+    {
+      "thanh": "F662",
+      "maKc": "XG",
+      "khung": "",
+      "tietDien": "C200x50x20x2",
+      "tiSo": 0.0004,
+      "toHop": "THCL003",
+      "tietDienThietKe": "C200x50x20x2"
+    },
+    {
+      "thanh": "F663",
+      "maKc": "XG",
+      "khung": "",
+      "tietDien": "C200x50x20x2",
+      "tiSo": 0.0006,
+      "toHop": "THCB001",
+      "tietDienThietKe": "C200x50x20x2"
+    },
+    {
+      "thanh": "F664",
+      "maKc": "XG",
+      "khung": "",
+      "tietDien": "C200x50x20x2",
+      "tiSo": 0.0009,
+      "toHop": "THCB001",
+      "tietDienThietKe": "C200x50x20x2"
+    },
+    {
+      "thanh": "F665",
+      "maKc": "XG",
+      "khung": "",
+      "tietDien": "C200x50x20x2",
+      "tiSo": 0.0005,
+      "toHop": "THCB020",
+      "tietDienThietKe": "C200x50x20x2"
+    },
+    {
+      "thanh": "F666",
+      "maKc": "XG",
+      "khung": "",
+      "tietDien": "C200x50x20x2",
+      "tiSo": 0.0002,
+      "toHop": "THCB028",
+      "tietDienThietKe": "C200x50x20x2"
+    },
+    {
+      "thanh": "F667",
+      "maKc": "XG",
+      "khung": "",
+      "tietDien": "C200x50x20x2",
+      "tiSo": 0.0003,
+      "toHop": "THCL001",
+      "tietDienThietKe": "C200x50x20x2"
+    },
+    {
+      "thanh": "F668",
+      "maKc": "XG",
+      "khung": "",
+      "tietDien": "C200x50x20x2",
+      "tiSo": 0.0002,
+      "toHop": "THCL005",
+      "tietDienThietKe": "C200x50x20x2"
+    },
+    {
+      "thanh": "F669",
+      "maKc": "XG",
+      "khung": "",
+      "tietDien": "C200x50x20x2",
+      "tiSo": 0.0002,
+      "toHop": "THCL001",
+      "tietDienThietKe": "C200x50x20x2"
+    },
+    {
+      "thanh": "F670",
+      "maKc": "XG",
+      "khung": "",
+      "tietDien": "C200x50x20x2",
+      "tiSo": 0.0002,
+      "toHop": "THCB025",
+      "tietDienThietKe": "C200x50x20x2"
+    },
+    {
+      "thanh": "F671",
+      "maKc": "XG",
+      "khung": "",
+      "tietDien": "C200x50x20x2",
+      "tiSo": 0.0002,
+      "toHop": "THCL007",
+      "tietDienThietKe": "C200x50x20x2"
+    },
+    {
+      "thanh": "F672",
+      "maKc": "XG",
+      "khung": "",
+      "tietDien": "C200x50x20x2",
+      "tiSo": 0.0001,
+      "toHop": "THCB028",
+      "tietDienThietKe": "C200x50x20x2"
+    },
+    {
+      "thanh": "F673",
+      "maKc": "XG",
+      "khung": "",
+      "tietDien": "C200x50x20x2",
+      "tiSo": 0.0005,
+      "toHop": "THCL001",
+      "tietDienThietKe": "C200x50x20x2"
+    },
+    {
+      "thanh": "F674",
+      "maKc": "XG",
+      "khung": "",
+      "tietDien": "C200x50x20x2",
+      "tiSo": 0.0003,
+      "toHop": "THCB027",
+      "tietDienThietKe": "C200x50x20x2"
+    },
+    {
+      "thanh": "F675",
+      "maKc": "XG",
+      "khung": "",
+      "tietDien": "C200x50x20x2",
+      "tiSo": 0.0002,
+      "toHop": "THCL007",
+      "tietDienThietKe": "C200x50x20x2"
+    },
+    {
+      "thanh": "F676",
+      "maKc": "XG",
+      "khung": "",
+      "tietDien": "C200x50x20x2",
+      "tiSo": 0.0003,
+      "toHop": "THCB011",
+      "tietDienThietKe": "C200x50x20x2"
+    },
+    {
+      "thanh": "F677",
+      "maKc": "XG",
+      "khung": "",
+      "tietDien": "C200x50x20x2",
+      "tiSo": 0.0004,
+      "toHop": "THCB011",
+      "tietDienThietKe": "C200x50x20x2"
+    },
+    {
+      "thanh": "F678",
+      "maKc": "XG",
+      "khung": "",
+      "tietDien": "C200x50x20x2",
+      "tiSo": 0.0003,
+      "toHop": "THCL003",
+      "tietDienThietKe": "C200x50x20x2"
+    },
+    {
+      "thanh": "F679",
+      "maKc": "XG",
+      "khung": "",
+      "tietDien": "C200x50x20x2",
+      "tiSo": 0.0003,
+      "toHop": "THCL007",
+      "tietDienThietKe": "C200x50x20x2"
+    },
+    {
+      "thanh": "F680",
+      "maKc": "XG",
+      "khung": "",
+      "tietDien": "C200x50x20x2",
+      "tiSo": 0.0003,
+      "toHop": "THCL003",
+      "tietDienThietKe": "C200x50x20x2"
+    },
+    {
+      "thanh": "F681",
+      "maKc": "XG",
+      "khung": "",
+      "tietDien": "C200x50x20x2",
+      "tiSo": 0.0005,
+      "toHop": "THCL003",
+      "tietDienThietKe": "C200x50x20x2"
+    },
+    {
+      "thanh": "F682",
+      "maKc": "XG",
+      "khung": "",
+      "tietDien": "C200x50x20x2",
+      "tiSo": 0.0003,
+      "toHop": "THCB022",
+      "tietDienThietKe": "C200x50x20x2"
+    },
+    {
+      "thanh": "F683",
+      "maKc": "XG",
+      "khung": "",
+      "tietDien": "C200x50x20x2",
+      "tiSo": 0.0003,
+      "toHop": "THCL007",
+      "tietDienThietKe": "C200x50x20x2"
+    },
+    {
+      "thanh": "F684",
+      "maKc": "XG",
+      "khung": "",
+      "tietDien": "C200x50x20x2",
+      "tiSo": 0.0003,
+      "toHop": "THCB001",
+      "tietDienThietKe": "C200x50x20x2"
+    },
+    {
+      "thanh": "F685",
+      "maKc": "XG",
+      "khung": "",
+      "tietDien": "C200x50x20x2",
+      "tiSo": 0.0003,
+      "toHop": "THCL003",
+      "tietDienThietKe": "C200x50x20x2"
+    },
+    {
+      "thanh": "F686",
+      "maKc": "XG",
+      "khung": "",
+      "tietDien": "C200x50x20x2",
+      "tiSo": 0.0006,
+      "toHop": "THCL003",
+      "tietDienThietKe": "C200x50x20x2"
+    },
+    {
+      "thanh": "F687",
+      "maKc": "XG",
+      "khung": "",
+      "tietDien": "C200x50x20x2",
+      "tiSo": 0.0009,
+      "toHop": "THCL003",
+      "tietDienThietKe": "C200x50x20x2"
+    },
+    {
+      "thanh": "F688",
+      "maKc": "XG",
+      "khung": "",
+      "tietDien": "C200x50x20x2",
+      "tiSo": 0.0005,
+      "toHop": "THCL003",
+      "tietDienThietKe": "C200x50x20x2"
+    },
+    {
+      "thanh": "F689",
+      "maKc": "XG",
+      "khung": "",
+      "tietDien": "C200x50x20x2",
+      "tiSo": 0.0006,
+      "toHop": "THCL003",
+      "tietDienThietKe": "C200x50x20x2"
+    },
+    {
+      "thanh": "F690",
+      "maKc": "XG",
+      "khung": "",
+      "tietDien": "C200x50x20x2",
+      "tiSo": 0.001,
+      "toHop": "THCL003",
+      "tietDienThietKe": "C200x50x20x2"
+    },
+    {
+      "thanh": "F691",
+      "maKc": "XG",
+      "khung": "",
+      "tietDien": "C200x50x20x2",
+      "tiSo": 0.0009,
+      "toHop": "THCL003",
+      "tietDienThietKe": "C200x50x20x2"
+    },
+    {
+      "thanh": "F692",
+      "maKc": "XG",
+      "khung": "",
+      "tietDien": "C200x50x20x2",
+      "tiSo": 0.0006,
+      "toHop": "THCL003",
+      "tietDienThietKe": "C200x50x20x2"
+    },
+    {
+      "thanh": "F693",
+      "maKc": "XG",
+      "khung": "",
+      "tietDien": "C200x50x20x2",
+      "tiSo": 0.0002,
+      "toHop": "THCB001",
+      "tietDienThietKe": "C200x50x20x2"
+    },
+    {
+      "thanh": "F694",
+      "maKc": "XG",
+      "khung": "",
+      "tietDien": "C200x50x20x2",
+      "tiSo": 0.0002,
+      "toHop": "THCL003",
+      "tietDienThietKe": "C200x50x20x2"
+    },
+    {
+      "thanh": "F695",
+      "maKc": "XG",
+      "khung": "",
+      "tietDien": "C200x50x20x2",
+      "tiSo": 0.0009,
+      "toHop": "THCL003",
+      "tietDienThietKe": "C200x50x20x2"
+    },
+    {
+      "thanh": "F696",
+      "maKc": "XG",
+      "khung": "",
+      "tietDien": "C200x50x20x2",
+      "tiSo": 0.0018,
+      "toHop": "THCL003",
+      "tietDienThietKe": "C200x50x20x2"
+    },
+    {
+      "thanh": "F697",
+      "maKc": "XG",
+      "khung": "",
+      "tietDien": "C200x50x20x2",
+      "tiSo": 0.0009,
+      "toHop": "THCB001",
+      "tietDienThietKe": "C200x50x20x2"
+    },
+    {
+      "thanh": "F698",
+      "maKc": "XG",
+      "khung": "",
+      "tietDien": "C200x50x20x2",
+      "tiSo": 0.0009,
+      "toHop": "THCB001",
+      "tietDienThietKe": "C200x50x20x2"
+    },
+    {
+      "thanh": "F699",
+      "maKc": "XG",
+      "khung": "",
+      "tietDien": "C200x50x20x2",
+      "tiSo": 0.0019,
+      "toHop": "THCL003",
+      "tietDienThietKe": "C200x50x20x2"
+    },
+    {
+      "thanh": "F700",
+      "maKc": "XG",
+      "khung": "",
+      "tietDien": "C200x50x20x2",
+      "tiSo": 0.0017,
+      "toHop": "THCL003",
+      "tietDienThietKe": "C200x50x20x2"
+    },
+    {
+      "thanh": "F701",
+      "maKc": "XG",
+      "khung": "",
+      "tietDien": "C200x50x20x2",
+      "tiSo": 0.0009,
+      "toHop": "THCB001",
+      "tietDienThietKe": "C200x50x20x2"
+    },
+    {
+      "thanh": "F702",
+      "maKc": "XG",
+      "khung": "",
+      "tietDien": "C200x50x20x2",
+      "tiSo": 0.0002,
+      "toHop": "THCB022",
+      "tietDienThietKe": "C200x50x20x2"
+    },
+    {
+      "thanh": "F703",
+      "maKc": "XG",
+      "khung": "",
+      "tietDien": "C200x50x20x2",
+      "tiSo": 0.0002,
+      "toHop": "THCL001",
+      "tietDienThietKe": "C200x50x20x2"
+    },
+    {
+      "thanh": "F704",
+      "maKc": "XG",
+      "khung": "",
+      "tietDien": "C200x50x20x2",
+      "tiSo": 0.0012,
+      "toHop": "THCL003",
+      "tietDienThietKe": "C200x50x20x2"
+    },
+    {
+      "thanh": "F705",
+      "maKc": "XG",
+      "khung": "",
+      "tietDien": "C200x50x20x2",
+      "tiSo": 0.0026,
+      "toHop": "THCL003",
+      "tietDienThietKe": "C200x50x20x2"
+    },
+    {
+      "thanh": "F706",
+      "maKc": "XG",
+      "khung": "",
+      "tietDien": "C200x50x20x2",
+      "tiSo": 0.0017,
+      "toHop": "THCB001",
+      "tietDienThietKe": "C200x50x20x2"
+    },
+    {
+      "thanh": "F707",
+      "maKc": "XG",
+      "khung": "",
+      "tietDien": "C200x50x20x2",
+      "tiSo": 0.0016,
+      "toHop": "THCB001",
+      "tietDienThietKe": "C200x50x20x2"
+    },
+    {
+      "thanh": "F708",
+      "maKc": "XG",
+      "khung": "",
+      "tietDien": "C200x50x20x2",
+      "tiSo": 0.0027,
+      "toHop": "THCL003",
+      "tietDienThietKe": "C200x50x20x2"
+    },
+    {
+      "thanh": "F709",
+      "maKc": "XG",
+      "khung": "",
+      "tietDien": "C200x50x20x2",
+      "tiSo": 0.0025,
+      "toHop": "THCL003",
+      "tietDienThietKe": "C200x50x20x2"
+    },
+    {
+      "thanh": "F710",
+      "maKc": "XG",
+      "khung": "",
+      "tietDien": "C200x50x20x2",
+      "tiSo": 0.0016,
+      "toHop": "THCB001",
+      "tietDienThietKe": "C200x50x20x2"
+    },
+    {
+      "thanh": "F711",
+      "maKc": "XG",
+      "khung": "",
+      "tietDien": "C200x50x20x2",
+      "tiSo": 0.0002,
+      "toHop": "THCB003",
+      "tietDienThietKe": "C200x50x20x2"
+    },
+    {
+      "thanh": "F712",
+      "maKc": "CD",
+      "khung": "",
+      "tietDien": "ONG-D114x4",
+      "tiSo": 0.0002,
+      "toHop": "THCL003",
+      "tietDienThietKe": "ONG-D114x4"
+    },
+    {
+      "thanh": "F713",
+      "maKc": "CD",
+      "khung": "",
+      "tietDien": "ONG-D114x4",
+      "tiSo": 0.0013,
+      "toHop": "THCL001",
+      "tietDienThietKe": "ONG-D114x4"
+    },
+    {
+      "thanh": "F714",
+      "maKc": "CD",
+      "khung": "",
+      "tietDien": "ONG-D114x4",
+      "tiSo": 0.0027,
+      "toHop": "THCL001",
+      "tietDienThietKe": "ONG-D114x4"
+    },
+    {
+      "thanh": "F715",
+      "maKc": "CD",
+      "khung": "",
+      "tietDien": "ONG-D114x4",
+      "tiSo": 0.0018,
+      "toHop": "THCB001",
+      "tietDienThietKe": "ONG-D114x4"
+    },
+    {
+      "thanh": "F716",
+      "maKc": "CD",
+      "khung": "",
+      "tietDien": "ONG-D114x4",
+      "tiSo": 0.0017,
+      "toHop": "THCB001",
+      "tietDienThietKe": "ONG-D114x4"
+    },
+    {
+      "thanh": "F717",
+      "maKc": "CD",
+      "khung": "",
+      "tietDien": "ONG-D114x4",
+      "tiSo": 0.0028,
+      "toHop": "THCL001",
+      "tietDienThietKe": "ONG-D114x4"
+    },
+    {
+      "thanh": "F718",
+      "maKc": "CD",
+      "khung": "",
+      "tietDien": "ONG-D114x4",
+      "tiSo": 0.0026,
+      "toHop": "THCL001",
+      "tietDienThietKe": "ONG-D114x4"
+    },
+    {
+      "thanh": "F719",
+      "maKc": "CD",
+      "khung": "",
+      "tietDien": "ONG-D114x4",
+      "tiSo": 0.0017,
+      "toHop": "THCB001",
+      "tietDienThietKe": "ONG-D114x4"
+    },
+    {
+      "thanh": "F720",
+      "maKc": "CD",
+      "khung": "",
+      "tietDien": "ONG-D114x4",
+      "tiSo": 0.0001,
+      "toHop": "THCB005",
+      "tietDienThietKe": "ONG-D114x4"
+    },
+    {
+      "thanh": "F721",
+      "maKc": "CN",
+      "khung": "",
+      "tietDien": "ONG-D114x4",
+      "tiSo": 0.0002,
+      "toHop": "THCL005",
+      "tietDienThietKe": "ONG-D114x4"
+    },
+    {
+      "thanh": "F722",
+      "maKc": "CN",
+      "khung": "",
+      "tietDien": "ONG-D114x4",
+      "tiSo": 0.0016,
+      "toHop": "THCB001",
+      "tietDienThietKe": "ONG-D114x4"
+    },
+    {
+      "thanh": "F723",
+      "maKc": "CN",
+      "khung": "",
+      "tietDien": "ONG-D114x4",
+      "tiSo": 0.0036,
+      "toHop": "THCB001",
+      "tietDienThietKe": "ONG-D114x4"
+    },
+    {
+      "thanh": "F724",
+      "maKc": "CN",
+      "khung": "",
+      "tietDien": "ONG-D114x4",
+      "tiSo": 0.0016,
+      "toHop": "THCB001",
+      "tietDienThietKe": "ONG-D114x4"
+    },
+    {
+      "thanh": "F725",
+      "maKc": "CN",
+      "khung": "",
+      "tietDien": "ONG-D114x4",
+      "tiSo": 0.0016,
+      "toHop": "THCB001",
+      "tietDienThietKe": "ONG-D114x4"
+    },
+    {
+      "thanh": "F726",
+      "maKc": "CN",
+      "khung": "",
+      "tietDien": "ONG-D114x4",
+      "tiSo": 0.0034,
+      "toHop": "THCB001",
+      "tietDienThietKe": "ONG-D114x4"
+    },
+    {
+      "thanh": "F727",
+      "maKc": "CN",
+      "khung": "",
+      "tietDien": "ONG-D114x4",
+      "tiSo": 0.003,
+      "toHop": "THCB001",
+      "tietDienThietKe": "ONG-D114x4"
+    },
+    {
+      "thanh": "F728",
+      "maKc": "CN",
+      "khung": "",
+      "tietDien": "ONG-D114x4",
+      "tiSo": 0.0015,
+      "toHop": "THCB001",
+      "tietDienThietKe": "ONG-D114x4"
+    },
+    {
+      "thanh": "F729",
+      "maKc": "CN",
+      "khung": "",
+      "tietDien": "ONG-D114x4",
+      "tiSo": 0.0002,
+      "toHop": "THCL007",
+      "tietDienThietKe": "ONG-D114x4"
+    },
+    {
+      "thanh": "F730",
+      "maKc": "CD",
+      "khung": "",
+      "tietDien": "ONG-D114x4",
+      "tiSo": 0.0002,
+      "toHop": "THCL001",
+      "tietDienThietKe": "ONG-D114x4"
+    },
+    {
+      "thanh": "F731",
+      "maKc": "CD",
+      "khung": "",
+      "tietDien": "ONG-D114x4",
+      "tiSo": 0.0013,
+      "toHop": "THCL003",
+      "tietDienThietKe": "ONG-D114x4"
+    },
+    {
+      "thanh": "F732",
+      "maKc": "CD",
+      "khung": "",
+      "tietDien": "ONG-D114x4",
+      "tiSo": 0.0027,
+      "toHop": "THCL003",
+      "tietDienThietKe": "ONG-D114x4"
+    },
+    {
+      "thanh": "F733",
+      "maKc": "CD",
+      "khung": "",
+      "tietDien": "ONG-D114x4",
+      "tiSo": 0.0018,
+      "toHop": "THCB001",
+      "tietDienThietKe": "ONG-D114x4"
+    },
+    {
+      "thanh": "F734",
+      "maKc": "CD",
+      "khung": "",
+      "tietDien": "ONG-D114x4",
+      "tiSo": 0.0017,
+      "toHop": "THCB001",
+      "tietDienThietKe": "ONG-D114x4"
+    },
+    {
+      "thanh": "F735",
+      "maKc": "CD",
+      "khung": "",
+      "tietDien": "ONG-D114x4",
+      "tiSo": 0.0028,
+      "toHop": "THCL003",
+      "tietDienThietKe": "ONG-D114x4"
+    },
+    {
+      "thanh": "F736",
+      "maKc": "CD",
+      "khung": "",
+      "tietDien": "ONG-D114x4",
+      "tiSo": 0.0026,
+      "toHop": "THCL003",
+      "tietDienThietKe": "ONG-D114x4"
+    },
+    {
+      "thanh": "F737",
+      "maKc": "CD",
+      "khung": "",
+      "tietDien": "ONG-D114x4",
+      "tiSo": 0.0017,
+      "toHop": "THCB001",
+      "tietDienThietKe": "ONG-D114x4"
+    },
+    {
+      "thanh": "F738",
+      "maKc": "CD",
+      "khung": "",
+      "tietDien": "ONG-D114x4",
+      "tiSo": 0.0001,
+      "toHop": "THCB003",
+      "tietDienThietKe": "ONG-D114x4"
+    },
+    {
+      "thanh": "F739",
+      "maKc": "GM",
+      "khung": "",
+      "tietDien": "D20",
+      "tiSo": 0.0134,
+      "toHop": "THCB001",
+      "tietDienThietKe": "D20"
+    },
+    {
+      "thanh": "F740",
+      "maKc": "GM",
+      "khung": "",
+      "tietDien": "D20",
+      "tiSo": 0.0138,
+      "toHop": "THCL001",
+      "tietDienThietKe": "D20"
+    },
+    {
+      "thanh": "F741",
+      "maKc": "GM",
+      "khung": "",
+      "tietDien": "D20",
+      "tiSo": 0.0121,
+      "toHop": "THCL001",
+      "tietDienThietKe": "D20"
+    },
+    {
+      "thanh": "F742",
+      "maKc": "GM",
+      "khung": "",
+      "tietDien": "D20",
+      "tiSo": 0.011,
+      "toHop": "THCL001",
+      "tietDienThietKe": "D20"
+    },
+    {
+      "thanh": "F743",
+      "maKc": "GM",
+      "khung": "",
+      "tietDien": "D20",
+      "tiSo": 0.011,
+      "toHop": "THCL003",
+      "tietDienThietKe": "D20"
+    },
+    {
+      "thanh": "F744",
+      "maKc": "GM",
+      "khung": "",
+      "tietDien": "D20",
+      "tiSo": 0.0121,
+      "toHop": "THCL003",
+      "tietDienThietKe": "D20"
+    },
+    {
+      "thanh": "F745",
+      "maKc": "GM",
+      "khung": "",
+      "tietDien": "D20",
+      "tiSo": 0.0138,
+      "toHop": "THCL003",
+      "tietDienThietKe": "D20"
+    },
+    {
+      "thanh": "F746",
+      "maKc": "GM",
+      "khung": "",
+      "tietDien": "D20",
+      "tiSo": 0.0134,
+      "toHop": "THCB001",
+      "tietDienThietKe": "D20"
+    },
+    {
+      "thanh": "F747",
+      "maKc": "GM",
+      "khung": "",
+      "tietDien": "D20",
+      "tiSo": 0.0264,
+      "toHop": "THCL001",
+      "tietDienThietKe": "D20"
+    },
+    {
+      "thanh": "F748",
+      "maKc": "GM",
+      "khung": "",
+      "tietDien": "D20",
+      "tiSo": 0.0256,
+      "toHop": "THCL001",
+      "tietDienThietKe": "D20"
+    },
+    {
+      "thanh": "F749",
+      "maKc": "GM",
+      "khung": "",
+      "tietDien": "D20",
+      "tiSo": 0.0268,
+      "toHop": "THCL001",
+      "tietDienThietKe": "D20"
+    },
+    {
+      "thanh": "F750",
+      "maKc": "GM",
+      "khung": "",
+      "tietDien": "D20",
+      "tiSo": 0.0279,
+      "toHop": "THCL001",
+      "tietDienThietKe": "D20"
+    },
+    {
+      "thanh": "F751",
+      "maKc": "GM",
+      "khung": "",
+      "tietDien": "D20",
+      "tiSo": 0.0279,
+      "toHop": "THCL003",
+      "tietDienThietKe": "D20"
+    },
+    {
+      "thanh": "F752",
+      "maKc": "GM",
+      "khung": "",
+      "tietDien": "D20",
+      "tiSo": 0.0268,
+      "toHop": "THCL003",
+      "tietDienThietKe": "D20"
+    },
+    {
+      "thanh": "F753",
+      "maKc": "GM",
+      "khung": "",
+      "tietDien": "D20",
+      "tiSo": 0.0256,
+      "toHop": "THCL003",
+      "tietDienThietKe": "D20"
+    },
+    {
+      "thanh": "F754",
+      "maKc": "GM",
+      "khung": "",
+      "tietDien": "D20",
+      "tiSo": 0.0264,
+      "toHop": "THCL003",
+      "tietDienThietKe": "D20"
+    },
+    {
+      "thanh": "F755",
+      "maKc": "GM",
+      "khung": "",
+      "tietDien": "D20",
+      "tiSo": 0.0248,
+      "toHop": "THCL001",
+      "tietDienThietKe": "D20"
+    },
+    {
+      "thanh": "F756",
+      "maKc": "GM",
+      "khung": "",
+      "tietDien": "D20",
+      "tiSo": 0.0256,
+      "toHop": "THCL001",
+      "tietDienThietKe": "D20"
+    },
+    {
+      "thanh": "F757",
+      "maKc": "GM",
+      "khung": "",
+      "tietDien": "D20",
+      "tiSo": 0.0278,
+      "toHop": "THCL001",
+      "tietDienThietKe": "D20"
+    },
+    {
+      "thanh": "F758",
+      "maKc": "GM",
+      "khung": "",
+      "tietDien": "D20",
+      "tiSo": 0.0268,
+      "toHop": "THCL001",
+      "tietDienThietKe": "D20"
+    },
+    {
+      "thanh": "F759",
+      "maKc": "GM",
+      "khung": "",
+      "tietDien": "D20",
+      "tiSo": 0.0268,
+      "toHop": "THCL003",
+      "tietDienThietKe": "D20"
+    },
+    {
+      "thanh": "F760",
+      "maKc": "GM",
+      "khung": "",
+      "tietDien": "D20",
+      "tiSo": 0.0278,
+      "toHop": "THCL003",
+      "tietDienThietKe": "D20"
+    },
+    {
+      "thanh": "F761",
+      "maKc": "GM",
+      "khung": "",
+      "tietDien": "D20",
+      "tiSo": 0.0256,
+      "toHop": "THCL003",
+      "tietDienThietKe": "D20"
+    },
+    {
+      "thanh": "F762",
+      "maKc": "GM",
+      "khung": "",
+      "tietDien": "D20",
+      "tiSo": 0.0248,
+      "toHop": "THCL003",
+      "tietDienThietKe": "D20"
+    },
+    {
+      "thanh": "F763",
+      "maKc": "GM",
+      "khung": "",
+      "tietDien": "D20",
+      "tiSo": 0.0128,
+      "toHop": "THCL001",
+      "tietDienThietKe": "D20"
+    },
+    {
+      "thanh": "F764",
+      "maKc": "GM",
+      "khung": "",
+      "tietDien": "D20",
+      "tiSo": 0.0127,
+      "toHop": "THCB001",
+      "tietDienThietKe": "D20"
+    },
+    {
+      "thanh": "F765",
+      "maKc": "GM",
+      "khung": "",
+      "tietDien": "D20",
+      "tiSo": 0.0099,
+      "toHop": "THCL001",
+      "tietDienThietKe": "D20"
+    },
+    {
+      "thanh": "F766",
+      "maKc": "GM",
+      "khung": "",
+      "tietDien": "D20",
+      "tiSo": 0.011,
+      "toHop": "THCL001",
+      "tietDienThietKe": "D20"
+    },
+    {
+      "thanh": "F767",
+      "maKc": "GM",
+      "khung": "",
+      "tietDien": "D20",
+      "tiSo": 0.011,
+      "toHop": "THCL003",
+      "tietDienThietKe": "D20"
+    },
+    {
+      "thanh": "F768",
+      "maKc": "GM",
+      "khung": "",
+      "tietDien": "D20",
+      "tiSo": 0.0099,
+      "toHop": "THCL003",
+      "tietDienThietKe": "D20"
+    },
+    {
+      "thanh": "F769",
+      "maKc": "GM",
+      "khung": "",
+      "tietDien": "D20",
+      "tiSo": 0.0127,
+      "toHop": "THCB001",
+      "tietDienThietKe": "D20"
+    },
+    {
+      "thanh": "F770",
+      "maKc": "GM",
+      "khung": "",
+      "tietDien": "D20",
+      "tiSo": 0.0128,
+      "toHop": "THCL003",
+      "tietDienThietKe": "D20"
+    },
+    {
+      "thanh": "F771",
+      "maKc": "GC",
+      "khung": "",
+      "tietDien": "D22",
+      "tiSo": 0.0206,
+      "toHop": "THCB022",
+      "tietDienThietKe": "D22"
+    },
+    {
+      "thanh": "F772",
+      "maKc": "GC",
+      "khung": "",
+      "tietDien": "D22",
+      "tiSo": 0.0207,
+      "toHop": "THCB080",
+      "tietDienThietKe": "D22"
+    },
+    {
+      "thanh": "F773",
+      "maKc": "GC",
+      "khung": "",
+      "tietDien": "D22",
+      "tiSo": 0.0178,
+      "toHop": "THCB024",
+      "tietDienThietKe": "D22"
+    },
+    {
+      "thanh": "F774",
+      "maKc": "GC",
+      "khung": "",
+      "tietDien": "D22",
+      "tiSo": 0.0166,
+      "toHop": "THCB022",
+      "tietDienThietKe": "D22"
+    },
+    {
+      "thanh": "F775",
+      "maKc": "GC",
+      "khung": "",
+      "tietDien": "D22",
+      "tiSo": 0.0152,
+      "toHop": "THCB024",
+      "tietDienThietKe": "D22"
+    },
+    {
+      "thanh": "F776",
+      "maKc": "GC",
+      "khung": "",
+      "tietDien": "D22",
+      "tiSo": 0.0167,
+      "toHop": "THCB014",
+      "tietDienThietKe": "D22"
+    },
+    {
+      "thanh": "F777",
+      "maKc": "GC",
+      "khung": "",
+      "tietDien": "D22",
+      "tiSo": 0.0207,
+      "toHop": "THCB080",
+      "tietDienThietKe": "D22"
+    },
+    {
+      "thanh": "F778",
+      "maKc": "GC",
+      "khung": "",
+      "tietDien": "D22",
+      "tiSo": 0.0207,
+      "toHop": "THCB022",
+      "tietDienThietKe": "D22"
+    },
+    {
+      "thanh": "F779",
+      "maKc": "GC",
+      "khung": "",
+      "tietDien": "D22",
+      "tiSo": 0.0178,
+      "toHop": "THCB022",
+      "tietDienThietKe": "D22"
+    },
+    {
+      "thanh": "F780",
+      "maKc": "GC",
+      "khung": "",
+      "tietDien": "D22",
+      "tiSo": 0.0166,
+      "toHop": "THCB024",
+      "tietDienThietKe": "D22"
+    },
+    {
+      "thanh": "F781",
+      "maKc": "GC",
+      "khung": "",
+      "tietDien": "D22",
+      "tiSo": 0.0152,
+      "toHop": "THCB022",
+      "tietDienThietKe": "D22"
+    },
+    {
+      "thanh": "F782",
+      "maKc": "GC",
+      "khung": "",
+      "tietDien": "D22",
+      "tiSo": 0.0167,
+      "toHop": "THCB016",
+      "tietDienThietKe": "D22"
+    },
+    {
+      "thanh": "F783",
+      "maKc": "XGT",
+      "khung": "",
+      "tietDien": "C150x50x20x1.8",
+      "tiSo": 0,
+      "toHop": "THCL001",
+      "tietDienThietKe": "C150x50x20x1.8"
+    },
+    {
+      "thanh": "F784",
+      "maKc": "XGT",
+      "khung": "",
+      "tietDien": "C150x50x20x1.8",
+      "tiSo": 0.0001,
+      "toHop": "THCB039",
+      "tietDienThietKe": "C150x50x20x1.8"
+    },
+    {
+      "thanh": "F785",
+      "maKc": "XGT",
+      "khung": "",
+      "tietDien": "C150x50x20x1.8",
+      "tiSo": 0.0002,
+      "toHop": "THCB003",
+      "tietDienThietKe": "C150x50x20x1.8"
+    },
+    {
+      "thanh": "F786",
+      "maKc": "XGT",
+      "khung": "",
+      "tietDien": "C150x50x20x1.8",
+      "tiSo": 0.0003,
+      "toHop": "THCB022",
+      "tietDienThietKe": "C150x50x20x1.8"
+    },
+    {
+      "thanh": "F787",
+      "maKc": "XGT",
+      "khung": "",
+      "tietDien": "C150x50x20x1.8",
+      "tiSo": 0.0002,
+      "toHop": "THCB014",
+      "tietDienThietKe": "C150x50x20x1.8"
+    },
+    {
+      "thanh": "F788",
+      "maKc": "XGT",
+      "khung": "",
+      "tietDien": "C150x50x20x1.8",
+      "tiSo": 0.0001,
+      "toHop": "THCB003",
+      "tietDienThietKe": "C150x50x20x1.8"
+    },
+    {
+      "thanh": "F789",
+      "maKc": "XGT",
+      "khung": "",
+      "tietDien": "C150x50x20x1.8",
+      "tiSo": 0.0001,
+      "toHop": "THCB022",
+      "tietDienThietKe": "C150x50x20x1.8"
+    },
+    {
+      "thanh": "F790",
+      "maKc": "XGT",
+      "khung": "",
+      "tietDien": "C150x50x20x1.8",
+      "tiSo": 0.0002,
+      "toHop": "THCB001",
+      "tietDienThietKe": "C150x50x20x1.8"
+    },
+    {
+      "thanh": "F791",
+      "maKc": "XGT",
+      "khung": "",
+      "tietDien": "C150x50x20x1.8",
+      "tiSo": 0.0001,
+      "toHop": "THCB024",
+      "tietDienThietKe": "C150x50x20x1.8"
+    },
+    {
+      "thanh": "F792",
+      "maKc": "XGT",
+      "khung": "",
+      "tietDien": "C150x50x20x1.8",
+      "tiSo": 0,
+      "toHop": "THCL003",
+      "tietDienThietKe": "C150x50x20x1.8"
+    },
+    {
+      "thanh": "F793",
+      "maKc": "XGT",
+      "khung": "",
+      "tietDien": "C150x50x20x1.8",
+      "tiSo": 0,
+      "toHop": "THCL003",
+      "tietDienThietKe": "C150x50x20x1.8"
+    },
+    {
+      "thanh": "F794",
+      "maKc": "XGT",
+      "khung": "",
+      "tietDien": "C150x50x20x1.8",
+      "tiSo": 0.0005,
+      "toHop": "THCB022",
+      "tietDienThietKe": "C150x50x20x1.8"
+    },
+    {
+      "thanh": "F795",
+      "maKc": "XGT",
+      "khung": "",
+      "tietDien": "C150x50x20x1.8",
+      "tiSo": 0.0005,
+      "toHop": "THCB014",
+      "tietDienThietKe": "C150x50x20x1.8"
+    },
+    {
+      "thanh": "F796",
+      "maKc": "XGT",
+      "khung": "",
+      "tietDien": "C150x50x20x1.8",
+      "tiSo": 0.0004,
+      "toHop": "THCB001",
+      "tietDienThietKe": "C150x50x20x1.8"
+    },
+    {
+      "thanh": "F797",
+      "maKc": "XGT",
+      "khung": "",
+      "tietDien": "C150x50x20x1.8",
+      "tiSo": 0.0002,
+      "toHop": "THCB001",
+      "tietDienThietKe": "C150x50x20x1.8"
+    },
+    {
+      "thanh": "F798",
+      "maKc": "XGT",
+      "khung": "",
+      "tietDien": "C150x50x20x1.8",
+      "tiSo": 0.0002,
+      "toHop": "THCB001",
+      "tietDienThietKe": "C150x50x20x1.8"
+    },
+    {
+      "thanh": "F799",
+      "maKc": "XGT",
+      "khung": "",
+      "tietDien": "C150x50x20x1.8",
+      "tiSo": 0.0005,
+      "toHop": "THCB001",
+      "tietDienThietKe": "C150x50x20x1.8"
+    },
+    {
+      "thanh": "F800",
+      "maKc": "XGT",
+      "khung": "",
+      "tietDien": "C150x50x20x1.8",
+      "tiSo": 0.0003,
+      "toHop": "THCB001",
+      "tietDienThietKe": "C150x50x20x1.8"
+    },
+    {
+      "thanh": "F801",
+      "maKc": "XGT",
+      "khung": "",
+      "tietDien": "C150x50x20x1.8",
+      "tiSo": 0.0001,
+      "toHop": "THCL003",
+      "tietDienThietKe": "C150x50x20x1.8"
+    },
+    {
+      "thanh": "F802",
+      "maKc": "XGT",
+      "khung": "",
+      "tietDien": "C150x50x20x1.8",
+      "tiSo": 0.0004,
+      "toHop": "THCL003",
+      "tietDienThietKe": "C150x50x20x1.8"
+    },
+    {
+      "thanh": "F803",
+      "maKc": "XGT",
+      "khung": "",
+      "tietDien": "C150x50x20x1.8",
+      "tiSo": 0.0009,
+      "toHop": "THCL003",
+      "tietDienThietKe": "C150x50x20x1.8"
+    },
+    {
+      "thanh": "F804",
+      "maKc": "XGT",
+      "khung": "",
+      "tietDien": "C150x50x20x1.8",
+      "tiSo": 0.0016,
+      "toHop": "THCB001",
+      "tietDienThietKe": "C150x50x20x1.8"
+    },
+    {
+      "thanh": "F805",
+      "maKc": "XGT",
+      "khung": "",
+      "tietDien": "C150x50x20x1.8",
+      "tiSo": 0.0015,
+      "toHop": "THCB001",
+      "tietDienThietKe": "C150x50x20x1.8"
+    },
+    {
+      "thanh": "F806",
+      "maKc": "XGT",
+      "khung": "",
+      "tietDien": "C150x50x20x1.8",
+      "tiSo": 0.0005,
+      "toHop": "THCB003",
+      "tietDienThietKe": "C150x50x20x1.8"
+    },
+    {
+      "thanh": "F807",
+      "maKc": "XGT",
+      "khung": "",
+      "tietDien": "C150x50x20x1.8",
+      "tiSo": 0.0008,
+      "toHop": "THCB003",
+      "tietDienThietKe": "C150x50x20x1.8"
+    },
+    {
+      "thanh": "F808",
+      "maKc": "XGT",
+      "khung": "",
+      "tietDien": "C150x50x20x1.8",
+      "tiSo": 0.0016,
+      "toHop": "THCB001",
+      "tietDienThietKe": "C150x50x20x1.8"
+    },
+    {
+      "thanh": "F809",
+      "maKc": "XGT",
+      "khung": "",
+      "tietDien": "C150x50x20x1.8",
+      "tiSo": 0.0004,
+      "toHop": "THCB005",
+      "tietDienThietKe": "C150x50x20x1.8"
+    },
+    {
+      "thanh": "F810",
+      "maKc": "XGT",
+      "khung": "",
+      "tietDien": "C150x50x20x1.8",
+      "tiSo": 0.0002,
+      "toHop": "THCL001",
+      "tietDienThietKe": "C150x50x20x1.8"
+    },
+    {
+      "thanh": "F811",
+      "maKc": "XGT",
+      "khung": "",
+      "tietDien": "C150x50x20x1.8",
+      "tiSo": 0.0008,
+      "toHop": "THCL001",
+      "tietDienThietKe": "C150x50x20x1.8"
+    },
+    {
+      "thanh": "F812",
+      "maKc": "XGT",
+      "khung": "",
+      "tietDien": "C150x50x20x1.8",
+      "tiSo": 0.0017,
+      "toHop": "THCB039",
+      "tietDienThietKe": "C150x50x20x1.8"
+    },
+    {
+      "thanh": "F813",
+      "maKc": "XGT",
+      "khung": "",
+      "tietDien": "C150x50x20x1.8",
+      "tiSo": 0.0028,
+      "toHop": "THCB001",
+      "tietDienThietKe": "C150x50x20x1.8"
+    },
+    {
+      "thanh": "F814",
+      "maKc": "XGT",
+      "khung": "",
+      "tietDien": "C150x50x20x1.8",
+      "tiSo": 0.0027,
+      "toHop": "THCB001",
+      "tietDienThietKe": "C150x50x20x1.8"
+    },
+    {
+      "thanh": "F815",
+      "maKc": "XGT",
+      "khung": "",
+      "tietDien": "C150x50x20x1.8",
+      "tiSo": 0.0017,
+      "toHop": "THCB003",
+      "tietDienThietKe": "C150x50x20x1.8"
+    },
+    {
+      "thanh": "F816",
+      "maKc": "XGT",
+      "khung": "",
+      "tietDien": "C150x50x20x1.8",
+      "tiSo": 0.0021,
+      "toHop": "THCB003",
+      "tietDienThietKe": "C150x50x20x1.8"
+    },
+    {
+      "thanh": "F817",
+      "maKc": "XGT",
+      "khung": "",
+      "tietDien": "C150x50x20x1.8",
+      "tiSo": 0.0026,
+      "toHop": "THCB001",
+      "tietDienThietKe": "C150x50x20x1.8"
+    },
+    {
+      "thanh": "F818",
+      "maKc": "XGT",
+      "khung": "",
+      "tietDien": "C150x50x20x1.8",
+      "tiSo": 0.0006,
+      "toHop": "THCB005",
+      "tietDienThietKe": "C150x50x20x1.8"
+    },
+    {
+      "thanh": "F819",
+      "maKc": "XGT",
+      "khung": "",
+      "tietDien": "C150x50x20x1.8",
+      "tiSo": 0.0002,
+      "toHop": "THCL003",
+      "tietDienThietKe": "C150x50x20x1.8"
+    },
+    {
+      "thanh": "F820",
+      "maKc": "XGT",
+      "khung": "",
+      "tietDien": "C150x50x20x1.8",
+      "tiSo": 0.0013,
+      "toHop": "THCL001",
+      "tietDienThietKe": "C150x50x20x1.8"
+    },
+    {
+      "thanh": "F821",
+      "maKc": "XGT",
+      "khung": "",
+      "tietDien": "C150x50x20x1.8",
+      "tiSo": 0.0027,
+      "toHop": "THCL001",
+      "tietDienThietKe": "C150x50x20x1.8"
+    },
+    {
+      "thanh": "F822",
+      "maKc": "XGT",
+      "khung": "",
+      "tietDien": "C150x50x20x1.8",
+      "tiSo": 0.0018,
+      "toHop": "THCB001",
+      "tietDienThietKe": "C150x50x20x1.8"
+    },
+    {
+      "thanh": "F823",
+      "maKc": "XGT",
+      "khung": "",
+      "tietDien": "C150x50x20x1.8",
+      "tiSo": 0.0017,
+      "toHop": "THCB001",
+      "tietDienThietKe": "C150x50x20x1.8"
+    },
+    {
+      "thanh": "F824",
+      "maKc": "XGT",
+      "khung": "",
+      "tietDien": "C150x50x20x1.8",
+      "tiSo": 0.0028,
+      "toHop": "THCL001",
+      "tietDienThietKe": "C150x50x20x1.8"
+    },
+    {
+      "thanh": "F825",
+      "maKc": "XGT",
+      "khung": "",
+      "tietDien": "C150x50x20x1.8",
+      "tiSo": 0.0026,
+      "toHop": "THCL001",
+      "tietDienThietKe": "C150x50x20x1.8"
+    },
+    {
+      "thanh": "F826",
+      "maKc": "XGT",
+      "khung": "",
+      "tietDien": "C150x50x20x1.8",
+      "tiSo": 0.0017,
+      "toHop": "THCB001",
+      "tietDienThietKe": "C150x50x20x1.8"
+    },
+    {
+      "thanh": "F827",
+      "maKc": "XGT",
+      "khung": "",
+      "tietDien": "C150x50x20x1.8",
+      "tiSo": 0.0001,
+      "toHop": "THCB005",
+      "tietDienThietKe": "C150x50x20x1.8"
+    },
+    {
+      "thanh": "F828",
+      "maKc": "XGT",
+      "khung": "",
+      "tietDien": "C150x50x20x1.8",
+      "tiSo": 0,
+      "toHop": "THCL003",
+      "tietDienThietKe": "C150x50x20x1.8"
+    },
+    {
+      "thanh": "F829",
+      "maKc": "XGT",
+      "khung": "",
+      "tietDien": "C150x50x20x1.8",
+      "tiSo": 0.0001,
+      "toHop": "THCL001",
+      "tietDienThietKe": "C150x50x20x1.8"
+    },
+    {
+      "thanh": "F830",
+      "maKc": "XGT",
+      "khung": "",
+      "tietDien": "C150x50x20x1.8",
+      "tiSo": 0.0002,
+      "toHop": "THCB039",
+      "tietDienThietKe": "C150x50x20x1.8"
+    },
+    {
+      "thanh": "F831",
+      "maKc": "XGT",
+      "khung": "",
+      "tietDien": "C150x50x20x1.8",
+      "tiSo": 0.0003,
+      "toHop": "THCB080",
+      "tietDienThietKe": "C150x50x20x1.8"
+    },
+    {
+      "thanh": "F832",
+      "maKc": "XGT",
+      "khung": "",
+      "tietDien": "C150x50x20x1.8",
+      "tiSo": 0.0002,
+      "toHop": "THCB016",
+      "tietDienThietKe": "C150x50x20x1.8"
+    },
+    {
+      "thanh": "F833",
+      "maKc": "XGT",
+      "khung": "",
+      "tietDien": "C150x50x20x1.8",
+      "tiSo": 0.0001,
+      "toHop": "THCB005",
+      "tietDienThietKe": "C150x50x20x1.8"
+    },
+    {
+      "thanh": "F834",
+      "maKc": "XGT",
+      "khung": "",
+      "tietDien": "C150x50x20x1.8",
+      "tiSo": 0.0001,
+      "toHop": "THCB024",
+      "tietDienThietKe": "C150x50x20x1.8"
+    },
+    {
+      "thanh": "F835",
+      "maKc": "XGT",
+      "khung": "",
+      "tietDien": "C150x50x20x1.8",
+      "tiSo": 0.0002,
+      "toHop": "THCB001",
+      "tietDienThietKe": "C150x50x20x1.8"
+    },
+    {
+      "thanh": "F836",
+      "maKc": "XGT",
+      "khung": "",
+      "tietDien": "C150x50x20x1.8",
+      "tiSo": 0.0001,
+      "toHop": "THCB022",
+      "tietDienThietKe": "C150x50x20x1.8"
+    },
+    {
+      "thanh": "F837",
+      "maKc": "XGT",
+      "khung": "",
+      "tietDien": "C150x50x20x1.8",
+      "tiSo": 0,
+      "toHop": "THCL001",
+      "tietDienThietKe": "C150x50x20x1.8"
+    },
+    {
+      "thanh": "F838",
+      "maKc": "XGT",
+      "khung": "",
+      "tietDien": "C150x50x20x1.8",
+      "tiSo": 0,
+      "toHop": "THCL001",
+      "tietDienThietKe": "C150x50x20x1.8"
+    },
+    {
+      "thanh": "F839",
+      "maKc": "XGT",
+      "khung": "",
+      "tietDien": "C150x50x20x1.8",
+      "tiSo": 0.0005,
+      "toHop": "THCB080",
+      "tietDienThietKe": "C150x50x20x1.8"
+    },
+    {
+      "thanh": "F840",
+      "maKc": "XGT",
+      "khung": "",
+      "tietDien": "C150x50x20x1.8",
+      "tiSo": 0.0005,
+      "toHop": "THCB056",
+      "tietDienThietKe": "C150x50x20x1.8"
+    },
+    {
+      "thanh": "F841",
+      "maKc": "XGT",
+      "khung": "",
+      "tietDien": "C150x50x20x1.8",
+      "tiSo": 0.0004,
+      "toHop": "THCB001",
+      "tietDienThietKe": "C150x50x20x1.8"
+    },
+    {
+      "thanh": "F842",
+      "maKc": "XGT",
+      "khung": "",
+      "tietDien": "C150x50x20x1.8",
+      "tiSo": 0.0002,
+      "toHop": "THCB001",
+      "tietDienThietKe": "C150x50x20x1.8"
+    },
+    {
+      "thanh": "F843",
+      "maKc": "XGT",
+      "khung": "",
+      "tietDien": "C150x50x20x1.8",
+      "tiSo": 0.0002,
+      "toHop": "THCB001",
+      "tietDienThietKe": "C150x50x20x1.8"
+    },
+    {
+      "thanh": "F844",
+      "maKc": "XGT",
+      "khung": "",
+      "tietDien": "C150x50x20x1.8",
+      "tiSo": 0.0005,
+      "toHop": "THCB001",
+      "tietDienThietKe": "C150x50x20x1.8"
+    },
+    {
+      "thanh": "F845",
+      "maKc": "XGT",
+      "khung": "",
+      "tietDien": "C150x50x20x1.8",
+      "tiSo": 0.0003,
+      "toHop": "THCB001",
+      "tietDienThietKe": "C150x50x20x1.8"
+    },
+    {
+      "thanh": "F846",
+      "maKc": "XGT",
+      "khung": "",
+      "tietDien": "C150x50x20x1.8",
+      "tiSo": 0.0001,
+      "toHop": "THCL001",
+      "tietDienThietKe": "C150x50x20x1.8"
+    },
+    {
+      "thanh": "F847",
+      "maKc": "XGT",
+      "khung": "",
+      "tietDien": "C150x50x20x1.8",
+      "tiSo": 0.0004,
+      "toHop": "THCL001",
+      "tietDienThietKe": "C150x50x20x1.8"
+    },
+    {
+      "thanh": "F848",
+      "maKc": "XGT",
+      "khung": "",
+      "tietDien": "C150x50x20x1.8",
+      "tiSo": 0.0009,
+      "toHop": "THCL001",
+      "tietDienThietKe": "C150x50x20x1.8"
+    },
+    {
+      "thanh": "F849",
+      "maKc": "XGT",
+      "khung": "",
+      "tietDien": "C150x50x20x1.8",
+      "tiSo": 0.0016,
+      "toHop": "THCB001",
+      "tietDienThietKe": "C150x50x20x1.8"
+    },
+    {
+      "thanh": "F850",
+      "maKc": "XGT",
+      "khung": "",
+      "tietDien": "C150x50x20x1.8",
+      "tiSo": 0.0015,
+      "toHop": "THCB001",
+      "tietDienThietKe": "C150x50x20x1.8"
+    },
+    {
+      "thanh": "F851",
+      "maKc": "XGT",
+      "khung": "",
+      "tietDien": "C150x50x20x1.8",
+      "tiSo": 0.0005,
+      "toHop": "THCB005",
+      "tietDienThietKe": "C150x50x20x1.8"
+    },
+    {
+      "thanh": "F852",
+      "maKc": "XGT",
+      "khung": "",
+      "tietDien": "C150x50x20x1.8",
+      "tiSo": 0.0008,
+      "toHop": "THCB005",
+      "tietDienThietKe": "C150x50x20x1.8"
+    },
+    {
+      "thanh": "F853",
+      "maKc": "XGT",
+      "khung": "",
+      "tietDien": "C150x50x20x1.8",
+      "tiSo": 0.0016,
+      "toHop": "THCB001",
+      "tietDienThietKe": "C150x50x20x1.8"
+    },
+    {
+      "thanh": "F854",
+      "maKc": "XGT",
+      "khung": "",
+      "tietDien": "C150x50x20x1.8",
+      "tiSo": 0.0004,
+      "toHop": "THCB003",
+      "tietDienThietKe": "C150x50x20x1.8"
+    },
+    {
+      "thanh": "F855",
+      "maKc": "XGT",
+      "khung": "",
+      "tietDien": "C150x50x20x1.8",
+      "tiSo": 0.0002,
+      "toHop": "THCL003",
+      "tietDienThietKe": "C150x50x20x1.8"
+    },
+    {
+      "thanh": "F856",
+      "maKc": "XGT",
+      "khung": "",
+      "tietDien": "C150x50x20x1.8",
+      "tiSo": 0.0008,
+      "toHop": "THCL003",
+      "tietDienThietKe": "C150x50x20x1.8"
+    },
+    {
+      "thanh": "F857",
+      "maKc": "XGT",
+      "khung": "",
+      "tietDien": "C150x50x20x1.8",
+      "tiSo": 0.0017,
+      "toHop": "THCL001",
+      "tietDienThietKe": "C150x50x20x1.8"
+    },
+    {
+      "thanh": "F858",
+      "maKc": "XGT",
+      "khung": "",
+      "tietDien": "C150x50x20x1.8",
+      "tiSo": 0.0028,
+      "toHop": "THCB001",
+      "tietDienThietKe": "C150x50x20x1.8"
+    },
+    {
+      "thanh": "F859",
+      "maKc": "XGT",
+      "khung": "",
+      "tietDien": "C150x50x20x1.8",
+      "tiSo": 0.0027,
+      "toHop": "THCB001",
+      "tietDienThietKe": "C150x50x20x1.8"
+    },
+    {
+      "thanh": "F860",
+      "maKc": "XGT",
+      "khung": "",
+      "tietDien": "C150x50x20x1.8",
+      "tiSo": 0.0017,
+      "toHop": "THCB005",
+      "tietDienThietKe": "C150x50x20x1.8"
+    },
+    {
+      "thanh": "F861",
+      "maKc": "XGT",
+      "khung": "",
+      "tietDien": "C150x50x20x1.8",
+      "tiSo": 0.0021,
+      "toHop": "THCB005",
+      "tietDienThietKe": "C150x50x20x1.8"
+    },
+    {
+      "thanh": "F862",
+      "maKc": "XGT",
+      "khung": "",
+      "tietDien": "C150x50x20x1.8",
+      "tiSo": 0.0026,
+      "toHop": "THCB001",
+      "tietDienThietKe": "C150x50x20x1.8"
+    },
+    {
+      "thanh": "F863",
+      "maKc": "XGT",
+      "khung": "",
+      "tietDien": "C150x50x20x1.8",
+      "tiSo": 0.0006,
+      "toHop": "THCB003",
+      "tietDienThietKe": "C150x50x20x1.8"
+    },
+    {
+      "thanh": "F864",
+      "maKc": "XGT",
+      "khung": "",
+      "tietDien": "C150x50x20x1.8",
+      "tiSo": 0.0002,
+      "toHop": "THCL001",
+      "tietDienThietKe": "C150x50x20x1.8"
+    },
+    {
+      "thanh": "F865",
+      "maKc": "XGT",
+      "khung": "",
+      "tietDien": "C150x50x20x1.8",
+      "tiSo": 0.0013,
+      "toHop": "THCL003",
+      "tietDienThietKe": "C150x50x20x1.8"
+    },
+    {
+      "thanh": "F866",
+      "maKc": "XGT",
+      "khung": "",
+      "tietDien": "C150x50x20x1.8",
+      "tiSo": 0.0027,
+      "toHop": "THCL003",
+      "tietDienThietKe": "C150x50x20x1.8"
+    },
+    {
+      "thanh": "F867",
+      "maKc": "XGT",
+      "khung": "",
+      "tietDien": "C150x50x20x1.8",
+      "tiSo": 0.0018,
+      "toHop": "THCB001",
+      "tietDienThietKe": "C150x50x20x1.8"
+    },
+    {
+      "thanh": "F868",
+      "maKc": "XGT",
+      "khung": "",
+      "tietDien": "C150x50x20x1.8",
+      "tiSo": 0.0017,
+      "toHop": "THCB001",
+      "tietDienThietKe": "C150x50x20x1.8"
+    },
+    {
+      "thanh": "F869",
+      "maKc": "XGT",
+      "khung": "",
+      "tietDien": "C150x50x20x1.8",
+      "tiSo": 0.0028,
+      "toHop": "THCL003",
+      "tietDienThietKe": "C150x50x20x1.8"
+    },
+    {
+      "thanh": "F870",
+      "maKc": "XGT",
+      "khung": "",
+      "tietDien": "C150x50x20x1.8",
+      "tiSo": 0.0026,
+      "toHop": "THCL003",
+      "tietDienThietKe": "C150x50x20x1.8"
+    },
+    {
+      "thanh": "F871",
+      "maKc": "XGT",
+      "khung": "",
+      "tietDien": "C150x50x20x1.8",
+      "tiSo": 0.0017,
+      "toHop": "THCB001",
+      "tietDienThietKe": "C150x50x20x1.8"
+    },
+    {
+      "thanh": "F872",
+      "maKc": "XGT",
+      "khung": "",
+      "tietDien": "C150x50x20x1.8",
+      "tiSo": 0.0001,
+      "toHop": "THCB003",
+      "tietDienThietKe": "C150x50x20x1.8"
+    },
+    {
+      "thanh": "F873",
+      "maKc": "XGH",
+      "khung": "",
+      "tietDien": "C150x50x20x1.8",
+      "tiSo": 0.0464,
+      "toHop": "THCB080",
+      "tietDienThietKe": "C150x50x20x1.8"
+    },
+    {
+      "thanh": "F874",
+      "maKc": "XGH",
+      "khung": "",
+      "tietDien": "C150x50x20x1.8",
+      "tiSo": 0.0162,
+      "toHop": "THCB011",
+      "tietDienThietKe": "C150x50x20x1.8"
+    },
+    {
+      "thanh": "F875",
+      "maKc": "XGH",
+      "khung": "",
+      "tietDien": "C150x50x20x1.8",
+      "tiSo": 0.0464,
+      "toHop": "THCB078",
+      "tietDienThietKe": "C150x50x20x1.8"
+    },
+    {
+      "thanh": "F876",
+      "maKc": "XGH",
+      "khung": "",
+      "tietDien": "C150x50x20x1.8",
+      "tiSo": 0.0105,
+      "toHop": "THCB080",
+      "tietDienThietKe": "C150x50x20x1.8"
+    },
+    {
+      "thanh": "F877",
+      "maKc": "XGH",
+      "khung": "",
+      "tietDien": "C150x50x20x1.8",
+      "tiSo": 0.0032,
+      "toHop": "THCB080",
+      "tietDienThietKe": "C150x50x20x1.8"
+    },
+    {
+      "thanh": "F878",
+      "maKc": "XGH",
+      "khung": "",
+      "tietDien": "C150x50x20x1.8",
+      "tiSo": 0.0105,
+      "toHop": "THCB078",
+      "tietDienThietKe": "C150x50x20x1.8"
+    },
+    {
+      "thanh": "F879",
+      "maKc": "XGH",
+      "khung": "",
+      "tietDien": "C150x50x20x1.8",
+      "tiSo": 0.0565,
+      "toHop": "THCB011",
+      "tietDienThietKe": "C150x50x20x1.8"
+    },
+    {
+      "thanh": "F880",
+      "maKc": "XGH",
+      "khung": "",
+      "tietDien": "C150x50x20x1.8",
+      "tiSo": 0.1822,
+      "toHop": "THCB011",
+      "tietDienThietKe": "C150x50x20x1.8"
+    },
+    {
+      "thanh": "F881",
+      "maKc": "XGH",
+      "khung": "",
+      "tietDien": "C150x50x20x1.8",
+      "tiSo": 0.0288,
+      "toHop": "THCL007",
+      "tietDienThietKe": "C150x50x20x1.8"
+    },
+    {
+      "thanh": "F882",
+      "maKc": "XGH",
+      "khung": "",
+      "tietDien": "C150x50x20x1.8",
+      "tiSo": 0.0443,
+      "toHop": "THCB027",
+      "tietDienThietKe": "C150x50x20x1.8"
+    },
+    {
+      "thanh": "F883",
+      "maKc": "XGH",
+      "khung": "",
+      "tietDien": "C150x50x20x1.8",
+      "tiSo": 0.0761,
+      "toHop": "THCB027",
+      "tietDienThietKe": "C150x50x20x1.8"
+    },
+    {
+      "thanh": "F884",
+      "maKc": "XGH",
+      "khung": "",
+      "tietDien": "C150x50x20x1.8",
+      "tiSo": 0.1844,
+      "toHop": "THCB001",
+      "tietDienThietKe": "C150x50x20x1.8"
+    }
+  ],
+  "thietKeBtct": [
+    {
+      "thanh": "F1",
+      "cot": true,
+      "asDocMm2": 981.5,
+      "tiSo": 0.2045,
+      "asTrenMm2": 0,
+      "asDuoiMm2": 0,
+      "asDaiMm2TrenM": 166,
+      "toHop": "THCB078"
+    },
+    {
+      "thanh": "F2",
+      "cot": true,
+      "asDocMm2": 960,
+      "tiSo": 0.2,
+      "asTrenMm2": 0,
+      "asDuoiMm2": 0,
+      "asDaiMm2TrenM": 166,
+      "toHop": "THCB001"
+    },
+    {
+      "thanh": "F3",
+      "cot": true,
+      "asDocMm2": 960,
+      "tiSo": 0.2,
+      "asTrenMm2": 0,
+      "asDuoiMm2": 0,
+      "asDaiMm2TrenM": 120.4,
+      "toHop": "THCB001"
+    },
+    {
+      "thanh": "F4",
+      "cot": true,
+      "asDocMm2": 960,
+      "tiSo": 0.2,
+      "asTrenMm2": 0,
+      "asDuoiMm2": 0,
+      "asDaiMm2TrenM": 106.6,
+      "toHop": "THCB001"
+    },
+    {
+      "thanh": "F5",
+      "cot": true,
+      "asDocMm2": 960,
+      "tiSo": 0.2,
+      "asTrenMm2": 0,
+      "asDuoiMm2": 0,
+      "asDaiMm2TrenM": 88.4,
+      "toHop": "THCB001"
+    },
+    {
+      "thanh": "F6",
+      "cot": true,
+      "asDocMm2": 960,
+      "tiSo": 0.2,
+      "asTrenMm2": 0,
+      "asDuoiMm2": 0,
+      "asDaiMm2TrenM": 89.2,
+      "toHop": "THCB001"
+    },
+    {
+      "thanh": "F7",
+      "cot": true,
+      "asDocMm2": 960,
+      "tiSo": 0.2,
+      "asTrenMm2": 0,
+      "asDuoiMm2": 0,
+      "asDaiMm2TrenM": 96.2,
+      "toHop": "THCB001"
+    },
+    {
+      "thanh": "F8",
+      "cot": true,
+      "asDocMm2": 960,
+      "tiSo": 0.2,
+      "asTrenMm2": 0,
+      "asDuoiMm2": 0,
+      "asDaiMm2TrenM": 106.3,
+      "toHop": "THCB001"
+    },
+    {
+      "thanh": "F9",
+      "cot": true,
+      "asDocMm2": 960,
+      "tiSo": 0.2,
+      "asTrenMm2": 0,
+      "asDuoiMm2": 0,
+      "asDaiMm2TrenM": 84.1,
+      "toHop": "THCB001"
+    },
+    {
+      "thanh": "F10",
+      "cot": true,
+      "asDocMm2": 960,
+      "tiSo": 0.2,
+      "asTrenMm2": 0,
+      "asDuoiMm2": 0,
+      "asDaiMm2TrenM": 60.9,
+      "toHop": "THCB001"
+    },
+    {
+      "thanh": "F11",
+      "cot": true,
+      "asDocMm2": 960,
+      "tiSo": 0.2,
+      "asTrenMm2": 0,
+      "asDuoiMm2": 0,
+      "asDaiMm2TrenM": 51.2,
+      "toHop": "THCB001"
+    },
+    {
+      "thanh": "F12",
+      "cot": true,
+      "asDocMm2": 960,
+      "tiSo": 0.2,
+      "asTrenMm2": 0,
+      "asDuoiMm2": 0,
+      "asDaiMm2TrenM": 195.3,
+      "toHop": "THCB001"
+    },
+    {
+      "thanh": "F13",
+      "cot": true,
+      "asDocMm2": 981.5,
+      "tiSo": 0.2045,
+      "asTrenMm2": 0,
+      "asDuoiMm2": 0,
+      "asDaiMm2TrenM": 166,
+      "toHop": "THCB080"
+    },
+    {
+      "thanh": "F14",
+      "cot": true,
+      "asDocMm2": 960,
+      "tiSo": 0.2,
+      "asTrenMm2": 0,
+      "asDuoiMm2": 0,
+      "asDaiMm2TrenM": 166,
+      "toHop": "THCB001"
+    },
+    {
+      "thanh": "F15",
+      "cot": true,
+      "asDocMm2": 960,
+      "tiSo": 0.2,
+      "asTrenMm2": 0,
+      "asDuoiMm2": 0,
+      "asDaiMm2TrenM": 120.4,
+      "toHop": "THCB001"
+    },
+    {
+      "thanh": "F16",
+      "cot": true,
+      "asDocMm2": 960,
+      "tiSo": 0.2,
+      "asTrenMm2": 0,
+      "asDuoiMm2": 0,
+      "asDaiMm2TrenM": 106.6,
+      "toHop": "THCB001"
+    },
+    {
+      "thanh": "F17",
+      "cot": true,
+      "asDocMm2": 960,
+      "tiSo": 0.2,
+      "asTrenMm2": 0,
+      "asDuoiMm2": 0,
+      "asDaiMm2TrenM": 88.4,
+      "toHop": "THCB001"
+    },
+    {
+      "thanh": "F18",
+      "cot": true,
+      "asDocMm2": 960,
+      "tiSo": 0.2,
+      "asTrenMm2": 0,
+      "asDuoiMm2": 0,
+      "asDaiMm2TrenM": 89.2,
+      "toHop": "THCB001"
+    },
+    {
+      "thanh": "F19",
+      "cot": true,
+      "asDocMm2": 960,
+      "tiSo": 0.2,
+      "asTrenMm2": 0,
+      "asDuoiMm2": 0,
+      "asDaiMm2TrenM": 96.2,
+      "toHop": "THCB001"
+    },
+    {
+      "thanh": "F20",
+      "cot": true,
+      "asDocMm2": 960,
+      "tiSo": 0.2,
+      "asTrenMm2": 0,
+      "asDuoiMm2": 0,
+      "asDaiMm2TrenM": 106.3,
+      "toHop": "THCB001"
+    },
+    {
+      "thanh": "F21",
+      "cot": true,
+      "asDocMm2": 960,
+      "tiSo": 0.2,
+      "asTrenMm2": 0,
+      "asDuoiMm2": 0,
+      "asDaiMm2TrenM": 84.1,
+      "toHop": "THCB001"
+    },
+    {
+      "thanh": "F22",
+      "cot": true,
+      "asDocMm2": 960,
+      "tiSo": 0.2,
+      "asTrenMm2": 0,
+      "asDuoiMm2": 0,
+      "asDaiMm2TrenM": 60.9,
+      "toHop": "THCB001"
+    },
+    {
+      "thanh": "F23",
+      "cot": true,
+      "asDocMm2": 960,
+      "tiSo": 0.2,
+      "asTrenMm2": 0,
+      "asDuoiMm2": 0,
+      "asDaiMm2TrenM": 51.2,
+      "toHop": "THCB001"
+    },
+    {
+      "thanh": "F24",
+      "cot": true,
+      "asDocMm2": 960,
+      "tiSo": 0.2,
+      "asTrenMm2": 0,
+      "asDuoiMm2": 0,
+      "asDaiMm2TrenM": 195.3,
+      "toHop": "THCB001"
+    },
+    {
+      "thanh": "F61",
+      "cot": true,
+      "asDocMm2": 320,
+      "tiSo": 0.2,
+      "asTrenMm2": 0,
+      "asDuoiMm2": 0,
+      "asDaiMm2TrenM": 21.3,
+      "toHop": "THCB001"
+    },
+    {
+      "thanh": "F62",
+      "cot": true,
+      "asDocMm2": 320,
+      "tiSo": 0.2,
+      "asTrenMm2": 0,
+      "asDuoiMm2": 0,
+      "asDaiMm2TrenM": 35.1,
+      "toHop": "THCB001"
+    },
+    {
+      "thanh": "F63",
+      "cot": true,
+      "asDocMm2": 320,
+      "tiSo": 0.2,
+      "asTrenMm2": 0,
+      "asDuoiMm2": 0,
+      "asDaiMm2TrenM": 35.1,
+      "toHop": "THCB001"
+    },
+    {
+      "thanh": "F64",
+      "cot": true,
+      "asDocMm2": 320,
+      "tiSo": 0.2,
+      "asTrenMm2": 0,
+      "asDuoiMm2": 0,
+      "asDaiMm2TrenM": 48.6,
+      "toHop": "THCB001"
+    },
+    {
+      "thanh": "F65",
+      "cot": true,
+      "asDocMm2": 320,
+      "tiSo": 0.2,
+      "asTrenMm2": 0,
+      "asDuoiMm2": 0,
+      "asDaiMm2TrenM": 21.3,
+      "toHop": "THCB001"
+    },
+    {
+      "thanh": "F66",
+      "cot": true,
+      "asDocMm2": 320,
+      "tiSo": 0.2,
+      "asTrenMm2": 0,
+      "asDuoiMm2": 0,
+      "asDaiMm2TrenM": 35.1,
+      "toHop": "THCB001"
+    },
+    {
+      "thanh": "F67",
+      "cot": true,
+      "asDocMm2": 320,
+      "tiSo": 0.2,
+      "asTrenMm2": 0,
+      "asDuoiMm2": 0,
+      "asDaiMm2TrenM": 35.1,
+      "toHop": "THCB001"
+    },
+    {
+      "thanh": "F68",
+      "cot": true,
+      "asDocMm2": 320,
+      "tiSo": 0.2,
+      "asTrenMm2": 0,
+      "asDuoiMm2": 0,
+      "asDaiMm2TrenM": 48.6,
+      "toHop": "THCB001"
+    },
+    {
+      "thanh": "F69",
+      "cot": true,
+      "asDocMm2": 1052.9,
+      "tiSo": 0.2193,
+      "asTrenMm2": 0,
+      "asDuoiMm2": 0,
+      "asDaiMm2TrenM": 181.4,
+      "toHop": "THCB022"
+    },
+    {
+      "thanh": "F70",
+      "cot": true,
+      "asDocMm2": 960,
+      "tiSo": 0.2,
+      "asTrenMm2": 0,
+      "asDuoiMm2": 0,
+      "asDaiMm2TrenM": 181.4,
+      "toHop": "THCB001"
+    },
+    {
+      "thanh": "F71",
+      "cot": true,
+      "asDocMm2": 960,
+      "tiSo": 0.2,
+      "asTrenMm2": 0,
+      "asDuoiMm2": 0,
+      "asDaiMm2TrenM": 105.8,
+      "toHop": "THCB001"
+    },
+    {
+      "thanh": "F72",
+      "cot": true,
+      "asDocMm2": 960,
+      "tiSo": 0.2,
+      "asTrenMm2": 0,
+      "asDuoiMm2": 0,
+      "asDaiMm2TrenM": 109.4,
+      "toHop": "THCB001"
+    },
+    {
+      "thanh": "F73",
+      "cot": true,
+      "asDocMm2": 960,
+      "tiSo": 0.2,
+      "asTrenMm2": 0,
+      "asDuoiMm2": 0,
+      "asDaiMm2TrenM": 113,
+      "toHop": "THCB001"
+    },
+    {
+      "thanh": "F74",
+      "cot": true,
+      "asDocMm2": 960,
+      "tiSo": 0.2,
+      "asTrenMm2": 0,
+      "asDuoiMm2": 0,
+      "asDaiMm2TrenM": 123.6,
+      "toHop": "THCB001"
+    },
+    {
+      "thanh": "F75",
+      "cot": true,
+      "asDocMm2": 960,
+      "tiSo": 0.2,
+      "asTrenMm2": 0,
+      "asDuoiMm2": 0,
+      "asDaiMm2TrenM": 143.8,
+      "toHop": "THCB001"
+    },
+    {
+      "thanh": "F76",
+      "cot": true,
+      "asDocMm2": 960,
+      "tiSo": 0.2,
+      "asTrenMm2": 0,
+      "asDuoiMm2": 0,
+      "asDaiMm2TrenM": 121.6,
+      "toHop": "THCB001"
+    },
+    {
+      "thanh": "F77",
+      "cot": true,
+      "asDocMm2": 960,
+      "tiSo": 0.2,
+      "asTrenMm2": 0,
+      "asDuoiMm2": 0,
+      "asDaiMm2TrenM": 108.1,
+      "toHop": "THCB001"
+    },
+    {
+      "thanh": "F78",
+      "cot": true,
+      "asDocMm2": 1055.2,
+      "tiSo": 0.2198,
+      "asTrenMm2": 0,
+      "asDuoiMm2": 0,
+      "asDaiMm2TrenM": 181.8,
+      "toHop": "THCB080"
+    },
+    {
+      "thanh": "F79",
+      "cot": true,
+      "asDocMm2": 960,
+      "tiSo": 0.2,
+      "asTrenMm2": 0,
+      "asDuoiMm2": 0,
+      "asDaiMm2TrenM": 181.8,
+      "toHop": "THCB001"
+    },
+    {
+      "thanh": "F80",
+      "cot": true,
+      "asDocMm2": 960,
+      "tiSo": 0.2,
+      "asTrenMm2": 0,
+      "asDuoiMm2": 0,
+      "asDaiMm2TrenM": 106.3,
+      "toHop": "THCB001"
+    },
+    {
+      "thanh": "F81",
+      "cot": true,
+      "asDocMm2": 960,
+      "tiSo": 0.2,
+      "asTrenMm2": 0,
+      "asDuoiMm2": 0,
+      "asDaiMm2TrenM": 109.8,
+      "toHop": "THCB001"
+    },
+    {
+      "thanh": "F82",
+      "cot": true,
+      "asDocMm2": 960,
+      "tiSo": 0.2,
+      "asTrenMm2": 0,
+      "asDuoiMm2": 0,
+      "asDaiMm2TrenM": 113.4,
+      "toHop": "THCB001"
+    },
+    {
+      "thanh": "F83",
+      "cot": true,
+      "asDocMm2": 960,
+      "tiSo": 0.2,
+      "asTrenMm2": 0,
+      "asDuoiMm2": 0,
+      "asDaiMm2TrenM": 124,
+      "toHop": "THCB001"
+    },
+    {
+      "thanh": "F84",
+      "cot": true,
+      "asDocMm2": 960,
+      "tiSo": 0.2,
+      "asTrenMm2": 0,
+      "asDuoiMm2": 0,
+      "asDaiMm2TrenM": 143.8,
+      "toHop": "THCB001"
+    },
+    {
+      "thanh": "F85",
+      "cot": true,
+      "asDocMm2": 960,
+      "tiSo": 0.2,
+      "asTrenMm2": 0,
+      "asDuoiMm2": 0,
+      "asDaiMm2TrenM": 121.6,
+      "toHop": "THCB001"
+    },
+    {
+      "thanh": "F86",
+      "cot": true,
+      "asDocMm2": 960,
+      "tiSo": 0.2,
+      "asTrenMm2": 0,
+      "asDuoiMm2": 0,
+      "asDaiMm2TrenM": 108.1,
+      "toHop": "THCB001"
+    },
+    {
+      "thanh": "F124",
+      "cot": true,
+      "asDocMm2": 550.9,
+      "tiSo": 0.2754,
+      "asTrenMm2": 0,
+      "asDuoiMm2": 0,
+      "asDaiMm2TrenM": 153.8,
+      "toHop": "THCB086"
+    },
+    {
+      "thanh": "F125",
+      "cot": true,
+      "asDocMm2": 584.3,
+      "tiSo": 0.2921,
+      "asTrenMm2": 0,
+      "asDuoiMm2": 0,
+      "asDaiMm2TrenM": 153.8,
+      "toHop": "THCB086"
+    },
+    {
+      "thanh": "F126",
+      "cot": true,
+      "asDocMm2": 548.6,
+      "tiSo": 0.2743,
+      "asTrenMm2": 0,
+      "asDuoiMm2": 0,
+      "asDaiMm2TrenM": 152.7,
+      "toHop": "THCB088"
+    },
+    {
+      "thanh": "F127",
+      "cot": true,
+      "asDocMm2": 578.4,
+      "tiSo": 0.2892,
+      "asTrenMm2": 0,
+      "asDuoiMm2": 0,
+      "asDaiMm2TrenM": 152.7,
+      "toHop": "THCB088"
+    },
+    {
+      "thanh": "F128",
+      "cot": true,
+      "asDocMm2": 1061.5,
+      "tiSo": 0.2211,
+      "asTrenMm2": 0,
+      "asDuoiMm2": 0,
+      "asDaiMm2TrenM": 185.6,
+      "toHop": "THCB078"
+    },
+    {
+      "thanh": "F129",
+      "cot": true,
+      "asDocMm2": 960,
+      "tiSo": 0.2,
+      "asTrenMm2": 0,
+      "asDuoiMm2": 0,
+      "asDaiMm2TrenM": 185.6,
+      "toHop": "THCB001"
+    },
+    {
+      "thanh": "F130",
+      "cot": true,
+      "asDocMm2": 960,
+      "tiSo": 0.2,
+      "asTrenMm2": 0,
+      "asDuoiMm2": 0,
+      "asDaiMm2TrenM": 106.7,
+      "toHop": "THCB001"
+    },
+    {
+      "thanh": "F131",
+      "cot": true,
+      "asDocMm2": 960,
+      "tiSo": 0.2,
+      "asTrenMm2": 0,
+      "asDuoiMm2": 0,
+      "asDaiMm2TrenM": 113.8,
+      "toHop": "THCB001"
+    },
+    {
+      "thanh": "F132",
+      "cot": true,
+      "asDocMm2": 960,
+      "tiSo": 0.2,
+      "asTrenMm2": 0,
+      "asDuoiMm2": 0,
+      "asDaiMm2TrenM": 117.6,
+      "toHop": "THCB001"
+    },
+    {
+      "thanh": "F133",
+      "cot": true,
+      "asDocMm2": 960,
+      "tiSo": 0.2,
+      "asTrenMm2": 0,
+      "asDuoiMm2": 0,
+      "asDaiMm2TrenM": 128.7,
+      "toHop": "THCB001"
+    },
+    {
+      "thanh": "F134",
+      "cot": true,
+      "asDocMm2": 960,
+      "tiSo": 0.2,
+      "asTrenMm2": 0,
+      "asDuoiMm2": 0,
+      "asDaiMm2TrenM": 144.5,
+      "toHop": "THCB001"
+    },
+    {
+      "thanh": "F135",
+      "cot": true,
+      "asDocMm2": 960,
+      "tiSo": 0.2,
+      "asTrenMm2": 0,
+      "asDuoiMm2": 0,
+      "asDaiMm2TrenM": 121.4,
+      "toHop": "THCB001"
+    },
+    {
+      "thanh": "F136",
+      "cot": true,
+      "asDocMm2": 960,
+      "tiSo": 0.2,
+      "asTrenMm2": 0,
+      "asDuoiMm2": 0,
+      "asDaiMm2TrenM": 106.9,
+      "toHop": "THCB001"
+    },
+    {
+      "thanh": "F137",
+      "cot": true,
+      "asDocMm2": 1062.3,
+      "tiSo": 0.2213,
+      "asTrenMm2": 0,
+      "asDuoiMm2": 0,
+      "asDaiMm2TrenM": 185.6,
+      "toHop": "THCB080"
+    },
+    {
+      "thanh": "F138",
+      "cot": true,
+      "asDocMm2": 960,
+      "tiSo": 0.2,
+      "asTrenMm2": 0,
+      "asDuoiMm2": 0,
+      "asDaiMm2TrenM": 185.6,
+      "toHop": "THCB001"
+    },
+    {
+      "thanh": "F139",
+      "cot": true,
+      "asDocMm2": 960,
+      "tiSo": 0.2,
+      "asTrenMm2": 0,
+      "asDuoiMm2": 0,
+      "asDaiMm2TrenM": 106.7,
+      "toHop": "THCB001"
+    },
+    {
+      "thanh": "F140",
+      "cot": true,
+      "asDocMm2": 960,
+      "tiSo": 0.2,
+      "asTrenMm2": 0,
+      "asDuoiMm2": 0,
+      "asDaiMm2TrenM": 113.9,
+      "toHop": "THCB001"
+    },
+    {
+      "thanh": "F141",
+      "cot": true,
+      "asDocMm2": 960,
+      "tiSo": 0.2,
+      "asTrenMm2": 0,
+      "asDuoiMm2": 0,
+      "asDaiMm2TrenM": 117.6,
+      "toHop": "THCB001"
+    },
+    {
+      "thanh": "F142",
+      "cot": true,
+      "asDocMm2": 960,
+      "tiSo": 0.2,
+      "asTrenMm2": 0,
+      "asDuoiMm2": 0,
+      "asDaiMm2TrenM": 128.7,
+      "toHop": "THCB001"
+    },
+    {
+      "thanh": "F143",
+      "cot": true,
+      "asDocMm2": 960,
+      "tiSo": 0.2,
+      "asTrenMm2": 0,
+      "asDuoiMm2": 0,
+      "asDaiMm2TrenM": 144.5,
+      "toHop": "THCB001"
+    },
+    {
+      "thanh": "F144",
+      "cot": true,
+      "asDocMm2": 960,
+      "tiSo": 0.2,
+      "asTrenMm2": 0,
+      "asDuoiMm2": 0,
+      "asDaiMm2TrenM": 121.4,
+      "toHop": "THCB001"
+    },
+    {
+      "thanh": "F145",
+      "cot": true,
+      "asDocMm2": 960,
+      "tiSo": 0.2,
+      "asTrenMm2": 0,
+      "asDuoiMm2": 0,
+      "asDaiMm2TrenM": 106.9,
+      "toHop": "THCB001"
+    },
+    {
+      "thanh": "F180",
+      "cot": true,
+      "asDocMm2": 527.9,
+      "tiSo": 0.264,
+      "asTrenMm2": 0,
+      "asDuoiMm2": 0,
+      "asDaiMm2TrenM": 144.4,
+      "toHop": "THCB086"
+    },
+    {
+      "thanh": "F181",
+      "cot": true,
+      "asDocMm2": 537.6,
+      "tiSo": 0.2688,
+      "asTrenMm2": 0,
+      "asDuoiMm2": 0,
+      "asDaiMm2TrenM": 144.4,
+      "toHop": "THCB086"
+    },
+    {
+      "thanh": "F182",
+      "cot": true,
+      "asDocMm2": 528.7,
+      "tiSo": 0.2643,
+      "asTrenMm2": 0,
+      "asDuoiMm2": 0,
+      "asDaiMm2TrenM": 144.6,
+      "toHop": "THCB088"
+    },
+    {
+      "thanh": "F183",
+      "cot": true,
+      "asDocMm2": 538.4,
+      "tiSo": 0.2692,
+      "asTrenMm2": 0,
+      "asDuoiMm2": 0,
+      "asDaiMm2TrenM": 144.6,
+      "toHop": "THCB088"
+    },
+    {
+      "thanh": "F184",
+      "cot": true,
+      "asDocMm2": 1343.5,
+      "tiSo": 0.2799,
+      "asTrenMm2": 0,
+      "asDuoiMm2": 0,
+      "asDaiMm2TrenM": 221.6,
+      "toHop": "THCL002"
+    },
+    {
+      "thanh": "F185",
+      "cot": true,
+      "asDocMm2": 1188,
+      "tiSo": 0.2475,
+      "asTrenMm2": 0,
+      "asDuoiMm2": 0,
+      "asDaiMm2TrenM": 221.6,
+      "toHop": "THCB079"
+    },
+    {
+      "thanh": "F186",
+      "cot": true,
+      "asDocMm2": 1157,
+      "tiSo": 0.241,
+      "asTrenMm2": 0,
+      "asDuoiMm2": 0,
+      "asDaiMm2TrenM": 221.6,
+      "toHop": "THCB079"
+    },
+    {
+      "thanh": "F187",
+      "cot": true,
+      "asDocMm2": 960,
+      "tiSo": 0.2,
+      "asTrenMm2": 0,
+      "asDuoiMm2": 0,
+      "asDaiMm2TrenM": 146,
+      "toHop": "THCB001"
+    },
+    {
+      "thanh": "F188",
+      "cot": true,
+      "asDocMm2": 960,
+      "tiSo": 0.2,
+      "asTrenMm2": 0,
+      "asDuoiMm2": 0,
+      "asDaiMm2TrenM": 142.2,
+      "toHop": "THCB001"
+    },
+    {
+      "thanh": "F189",
+      "cot": true,
+      "asDocMm2": 960,
+      "tiSo": 0.2,
+      "asTrenMm2": 0,
+      "asDuoiMm2": 0,
+      "asDaiMm2TrenM": 96.1,
+      "toHop": "THCB001"
+    },
+    {
+      "thanh": "F190",
+      "cot": true,
+      "asDocMm2": 960,
+      "tiSo": 0.2,
+      "asTrenMm2": 0,
+      "asDuoiMm2": 0,
+      "asDaiMm2TrenM": 78.6,
+      "toHop": "THCB001"
+    },
+    {
+      "thanh": "F191",
+      "cot": true,
+      "asDocMm2": 960,
+      "tiSo": 0.2,
+      "asTrenMm2": 0,
+      "asDuoiMm2": 0,
+      "asDaiMm2TrenM": 70.6,
+      "toHop": "THCB001"
+    },
+    {
+      "thanh": "F192",
+      "cot": true,
+      "asDocMm2": 960,
+      "tiSo": 0.2,
+      "asTrenMm2": 0,
+      "asDuoiMm2": 0,
+      "asDaiMm2TrenM": 86.7,
+      "toHop": "THCB001"
+    },
+    {
+      "thanh": "F193",
+      "cot": true,
+      "asDocMm2": 1343.5,
+      "tiSo": 0.2799,
+      "asTrenMm2": 0,
+      "asDuoiMm2": 0,
+      "asDaiMm2TrenM": 221.6,
+      "toHop": "THCL004"
+    },
+    {
+      "thanh": "F194",
+      "cot": true,
+      "asDocMm2": 1187.9,
+      "tiSo": 0.2475,
+      "asTrenMm2": 0,
+      "asDuoiMm2": 0,
+      "asDaiMm2TrenM": 221.6,
+      "toHop": "THCB077"
+    },
+    {
+      "thanh": "F195",
+      "cot": true,
+      "asDocMm2": 1157,
+      "tiSo": 0.241,
+      "asTrenMm2": 0,
+      "asDuoiMm2": 0,
+      "asDaiMm2TrenM": 221.6,
+      "toHop": "THCB077"
+    },
+    {
+      "thanh": "F196",
+      "cot": true,
+      "asDocMm2": 960,
+      "tiSo": 0.2,
+      "asTrenMm2": 0,
+      "asDuoiMm2": 0,
+      "asDaiMm2TrenM": 146,
+      "toHop": "THCB001"
+    },
+    {
+      "thanh": "F197",
+      "cot": true,
+      "asDocMm2": 960,
+      "tiSo": 0.2,
+      "asTrenMm2": 0,
+      "asDuoiMm2": 0,
+      "asDaiMm2TrenM": 142.2,
+      "toHop": "THCB001"
+    },
+    {
+      "thanh": "F198",
+      "cot": true,
+      "asDocMm2": 960,
+      "tiSo": 0.2,
+      "asTrenMm2": 0,
+      "asDuoiMm2": 0,
+      "asDaiMm2TrenM": 96.1,
+      "toHop": "THCB001"
+    },
+    {
+      "thanh": "F199",
+      "cot": true,
+      "asDocMm2": 960,
+      "tiSo": 0.2,
+      "asTrenMm2": 0,
+      "asDuoiMm2": 0,
+      "asDaiMm2TrenM": 78.6,
+      "toHop": "THCB001"
+    },
+    {
+      "thanh": "F200",
+      "cot": true,
+      "asDocMm2": 960,
+      "tiSo": 0.2,
+      "asTrenMm2": 0,
+      "asDuoiMm2": 0,
+      "asDaiMm2TrenM": 70.6,
+      "toHop": "THCB001"
+    },
+    {
+      "thanh": "F201",
+      "cot": true,
+      "asDocMm2": 960,
+      "tiSo": 0.2,
+      "asTrenMm2": 0,
+      "asDuoiMm2": 0,
+      "asDaiMm2TrenM": 86.7,
+      "toHop": "THCB001"
+    },
+    {
+      "thanh": "F230",
+      "cot": true,
+      "asDocMm2": 1190.3,
+      "tiSo": 0.248,
+      "asTrenMm2": 0,
+      "asDuoiMm2": 0,
+      "asDaiMm2TrenM": 154.3,
+      "toHop": "THCB023"
+    },
+    {
+      "thanh": "F231",
+      "cot": true,
+      "asDocMm2": 1095.5,
+      "tiSo": 0.2282,
+      "asTrenMm2": 0,
+      "asDuoiMm2": 0,
+      "asDaiMm2TrenM": 154.3,
+      "toHop": "THCB023"
+    },
+    {
+      "thanh": "F232",
+      "cot": true,
+      "asDocMm2": 1071.7,
+      "tiSo": 0.2233,
+      "asTrenMm2": 0,
+      "asDuoiMm2": 0,
+      "asDaiMm2TrenM": 154.3,
+      "toHop": "THCB023"
+    },
+    {
+      "thanh": "F233",
+      "cot": true,
+      "asDocMm2": 960,
+      "tiSo": 0.2,
+      "asTrenMm2": 0,
+      "asDuoiMm2": 0,
+      "asDaiMm2TrenM": 111.6,
+      "toHop": "THCB001"
+    },
+    {
+      "thanh": "F234",
+      "cot": true,
+      "asDocMm2": 960,
+      "tiSo": 0.2,
+      "asTrenMm2": 0,
+      "asDuoiMm2": 0,
+      "asDaiMm2TrenM": 109.5,
+      "toHop": "THCB001"
+    },
+    {
+      "thanh": "F235",
+      "cot": true,
+      "asDocMm2": 960,
+      "tiSo": 0.2,
+      "asTrenMm2": 0,
+      "asDuoiMm2": 0,
+      "asDaiMm2TrenM": 88.9,
+      "toHop": "THCB001"
+    },
+    {
+      "thanh": "F236",
+      "cot": true,
+      "asDocMm2": 960,
+      "tiSo": 0.2,
+      "asTrenMm2": 0,
+      "asDuoiMm2": 0,
+      "asDaiMm2TrenM": 79,
+      "toHop": "THCB001"
+    },
+    {
+      "thanh": "F237",
+      "cot": true,
+      "asDocMm2": 960,
+      "tiSo": 0.2,
+      "asTrenMm2": 0,
+      "asDuoiMm2": 0,
+      "asDaiMm2TrenM": 74.5,
+      "toHop": "THCB001"
+    },
+    {
+      "thanh": "F238",
+      "cot": true,
+      "asDocMm2": 960,
+      "tiSo": 0.2,
+      "asTrenMm2": 0,
+      "asDuoiMm2": 0,
+      "asDaiMm2TrenM": 73.5,
+      "toHop": "THCB001"
+    },
+    {
+      "thanh": "F239",
+      "cot": true,
+      "asDocMm2": 1190.3,
+      "tiSo": 0.248,
+      "asTrenMm2": 0,
+      "asDuoiMm2": 0,
+      "asDaiMm2TrenM": 154.3,
+      "toHop": "THCB021"
+    },
+    {
+      "thanh": "F240",
+      "cot": true,
+      "asDocMm2": 1095.5,
+      "tiSo": 0.2282,
+      "asTrenMm2": 0,
+      "asDuoiMm2": 0,
+      "asDaiMm2TrenM": 154.3,
+      "toHop": "THCB021"
+    },
+    {
+      "thanh": "F241",
+      "cot": true,
+      "asDocMm2": 1071.7,
+      "tiSo": 0.2233,
+      "asTrenMm2": 0,
+      "asDuoiMm2": 0,
+      "asDaiMm2TrenM": 154.3,
+      "toHop": "THCB021"
+    },
+    {
+      "thanh": "F242",
+      "cot": true,
+      "asDocMm2": 960,
+      "tiSo": 0.2,
+      "asTrenMm2": 0,
+      "asDuoiMm2": 0,
+      "asDaiMm2TrenM": 111.6,
+      "toHop": "THCB001"
+    },
+    {
+      "thanh": "F243",
+      "cot": true,
+      "asDocMm2": 960,
+      "tiSo": 0.2,
+      "asTrenMm2": 0,
+      "asDuoiMm2": 0,
+      "asDaiMm2TrenM": 109.5,
+      "toHop": "THCB001"
+    },
+    {
+      "thanh": "F244",
+      "cot": true,
+      "asDocMm2": 960,
+      "tiSo": 0.2,
+      "asTrenMm2": 0,
+      "asDuoiMm2": 0,
+      "asDaiMm2TrenM": 88.9,
+      "toHop": "THCB001"
+    },
+    {
+      "thanh": "F245",
+      "cot": true,
+      "asDocMm2": 960,
+      "tiSo": 0.2,
+      "asTrenMm2": 0,
+      "asDuoiMm2": 0,
+      "asDaiMm2TrenM": 79,
+      "toHop": "THCB001"
+    },
+    {
+      "thanh": "F246",
+      "cot": true,
+      "asDocMm2": 960,
+      "tiSo": 0.2,
+      "asTrenMm2": 0,
+      "asDuoiMm2": 0,
+      "asDaiMm2TrenM": 74.5,
+      "toHop": "THCB001"
+    },
+    {
+      "thanh": "F247",
+      "cot": true,
+      "asDocMm2": 960,
+      "tiSo": 0.2,
+      "asTrenMm2": 0,
+      "asDuoiMm2": 0,
+      "asDaiMm2TrenM": 73.5,
+      "toHop": "THCB001"
+    },
+    {
+      "thanh": "F276",
+      "cot": true,
+      "asDocMm2": 1191.1,
+      "tiSo": 0.2481,
+      "asTrenMm2": 0,
+      "asDuoiMm2": 0,
+      "asDaiMm2TrenM": 154.4,
+      "toHop": "THCB023"
+    },
+    {
+      "thanh": "F277",
+      "cot": true,
+      "asDocMm2": 1096.1,
+      "tiSo": 0.2284,
+      "asTrenMm2": 0,
+      "asDuoiMm2": 0,
+      "asDaiMm2TrenM": 154.4,
+      "toHop": "THCB023"
+    },
+    {
+      "thanh": "F278",
+      "cot": true,
+      "asDocMm2": 1072.4,
+      "tiSo": 0.2234,
+      "asTrenMm2": 0,
+      "asDuoiMm2": 0,
+      "asDaiMm2TrenM": 154.4,
+      "toHop": "THCB023"
+    },
+    {
+      "thanh": "F279",
+      "cot": true,
+      "asDocMm2": 960,
+      "tiSo": 0.2,
+      "asTrenMm2": 0,
+      "asDuoiMm2": 0,
+      "asDaiMm2TrenM": 111.7,
+      "toHop": "THCB001"
+    },
+    {
+      "thanh": "F280",
+      "cot": true,
+      "asDocMm2": 960,
+      "tiSo": 0.2,
+      "asTrenMm2": 0,
+      "asDuoiMm2": 0,
+      "asDaiMm2TrenM": 109.5,
+      "toHop": "THCB001"
+    },
+    {
+      "thanh": "F281",
+      "cot": true,
+      "asDocMm2": 960,
+      "tiSo": 0.2,
+      "asTrenMm2": 0,
+      "asDuoiMm2": 0,
+      "asDaiMm2TrenM": 88.9,
+      "toHop": "THCB001"
+    },
+    {
+      "thanh": "F282",
+      "cot": true,
+      "asDocMm2": 960,
+      "tiSo": 0.2,
+      "asTrenMm2": 0,
+      "asDuoiMm2": 0,
+      "asDaiMm2TrenM": 79.1,
+      "toHop": "THCB001"
+    },
+    {
+      "thanh": "F283",
+      "cot": true,
+      "asDocMm2": 960,
+      "tiSo": 0.2,
+      "asTrenMm2": 0,
+      "asDuoiMm2": 0,
+      "asDaiMm2TrenM": 74.5,
+      "toHop": "THCB001"
+    },
+    {
+      "thanh": "F284",
+      "cot": true,
+      "asDocMm2": 960,
+      "tiSo": 0.2,
+      "asTrenMm2": 0,
+      "asDuoiMm2": 0,
+      "asDaiMm2TrenM": 73.6,
+      "toHop": "THCB001"
+    },
+    {
+      "thanh": "F285",
+      "cot": true,
+      "asDocMm2": 1191.1,
+      "tiSo": 0.2481,
+      "asTrenMm2": 0,
+      "asDuoiMm2": 0,
+      "asDaiMm2TrenM": 154.4,
+      "toHop": "THCB021"
+    },
+    {
+      "thanh": "F286",
+      "cot": true,
+      "asDocMm2": 1096.1,
+      "tiSo": 0.2284,
+      "asTrenMm2": 0,
+      "asDuoiMm2": 0,
+      "asDaiMm2TrenM": 154.4,
+      "toHop": "THCB021"
+    },
+    {
+      "thanh": "F287",
+      "cot": true,
+      "asDocMm2": 1072.4,
+      "tiSo": 0.2234,
+      "asTrenMm2": 0,
+      "asDuoiMm2": 0,
+      "asDaiMm2TrenM": 154.4,
+      "toHop": "THCB021"
+    },
+    {
+      "thanh": "F288",
+      "cot": true,
+      "asDocMm2": 960,
+      "tiSo": 0.2,
+      "asTrenMm2": 0,
+      "asDuoiMm2": 0,
+      "asDaiMm2TrenM": 111.7,
+      "toHop": "THCB001"
+    },
+    {
+      "thanh": "F289",
+      "cot": true,
+      "asDocMm2": 960,
+      "tiSo": 0.2,
+      "asTrenMm2": 0,
+      "asDuoiMm2": 0,
+      "asDaiMm2TrenM": 109.5,
+      "toHop": "THCB001"
+    },
+    {
+      "thanh": "F290",
+      "cot": true,
+      "asDocMm2": 960,
+      "tiSo": 0.2,
+      "asTrenMm2": 0,
+      "asDuoiMm2": 0,
+      "asDaiMm2TrenM": 88.9,
+      "toHop": "THCB001"
+    },
+    {
+      "thanh": "F291",
+      "cot": true,
+      "asDocMm2": 960,
+      "tiSo": 0.2,
+      "asTrenMm2": 0,
+      "asDuoiMm2": 0,
+      "asDaiMm2TrenM": 79.1,
+      "toHop": "THCB001"
+    },
+    {
+      "thanh": "F292",
+      "cot": true,
+      "asDocMm2": 960,
+      "tiSo": 0.2,
+      "asTrenMm2": 0,
+      "asDuoiMm2": 0,
+      "asDaiMm2TrenM": 74.5,
+      "toHop": "THCB001"
+    },
+    {
+      "thanh": "F293",
+      "cot": true,
+      "asDocMm2": 960,
+      "tiSo": 0.2,
+      "asTrenMm2": 0,
+      "asDuoiMm2": 0,
+      "asDaiMm2TrenM": 73.6,
+      "toHop": "THCB001"
+    },
+    {
+      "thanh": "F322",
+      "cot": true,
+      "asDocMm2": 1342.8,
+      "tiSo": 0.2798,
+      "asTrenMm2": 0,
+      "asDuoiMm2": 0,
+      "asDaiMm2TrenM": 221.5,
+      "toHop": "THCL002"
+    },
+    {
+      "thanh": "F323",
+      "cot": true,
+      "asDocMm2": 1187.3,
+      "tiSo": 0.2473,
+      "asTrenMm2": 0,
+      "asDuoiMm2": 0,
+      "asDaiMm2TrenM": 221.5,
+      "toHop": "THCB023"
+    },
+    {
+      "thanh": "F324",
+      "cot": true,
+      "asDocMm2": 1156.3,
+      "tiSo": 0.2409,
+      "asTrenMm2": 0,
+      "asDuoiMm2": 0,
+      "asDaiMm2TrenM": 221.5,
+      "toHop": "THCB023"
+    },
+    {
+      "thanh": "F325",
+      "cot": true,
+      "asDocMm2": 960,
+      "tiSo": 0.2,
+      "asTrenMm2": 0,
+      "asDuoiMm2": 0,
+      "asDaiMm2TrenM": 145.9,
+      "toHop": "THCB001"
+    },
+    {
+      "thanh": "F326",
+      "cot": true,
+      "asDocMm2": 960,
+      "tiSo": 0.2,
+      "asTrenMm2": 0,
+      "asDuoiMm2": 0,
+      "asDaiMm2TrenM": 142.2,
+      "toHop": "THCB001"
+    },
+    {
+      "thanh": "F327",
+      "cot": true,
+      "asDocMm2": 960,
+      "tiSo": 0.2,
+      "asTrenMm2": 0,
+      "asDuoiMm2": 0,
+      "asDaiMm2TrenM": 96.1,
+      "toHop": "THCB001"
+    },
+    {
+      "thanh": "F328",
+      "cot": true,
+      "asDocMm2": 960,
+      "tiSo": 0.2,
+      "asTrenMm2": 0,
+      "asDuoiMm2": 0,
+      "asDaiMm2TrenM": 78.6,
+      "toHop": "THCB001"
+    },
+    {
+      "thanh": "F329",
+      "cot": true,
+      "asDocMm2": 960,
+      "tiSo": 0.2,
+      "asTrenMm2": 0,
+      "asDuoiMm2": 0,
+      "asDaiMm2TrenM": 70.5,
+      "toHop": "THCB001"
+    },
+    {
+      "thanh": "F330",
+      "cot": true,
+      "asDocMm2": 960,
+      "tiSo": 0.2,
+      "asTrenMm2": 0,
+      "asDuoiMm2": 0,
+      "asDaiMm2TrenM": 73.7,
+      "toHop": "THCB001"
+    },
+    {
+      "thanh": "F331",
+      "cot": true,
+      "asDocMm2": 1342.8,
+      "tiSo": 0.2798,
+      "asTrenMm2": 0,
+      "asDuoiMm2": 0,
+      "asDaiMm2TrenM": 221.5,
+      "toHop": "THCL004"
+    },
+    {
+      "thanh": "F332",
+      "cot": true,
+      "asDocMm2": 1187.3,
+      "tiSo": 0.2473,
+      "asTrenMm2": 0,
+      "asDuoiMm2": 0,
+      "asDaiMm2TrenM": 221.5,
+      "toHop": "THCB021"
+    },
+    {
+      "thanh": "F333",
+      "cot": true,
+      "asDocMm2": 1156.3,
+      "tiSo": 0.2409,
+      "asTrenMm2": 0,
+      "asDuoiMm2": 0,
+      "asDaiMm2TrenM": 221.5,
+      "toHop": "THCB021"
+    },
+    {
+      "thanh": "F334",
+      "cot": true,
+      "asDocMm2": 960,
+      "tiSo": 0.2,
+      "asTrenMm2": 0,
+      "asDuoiMm2": 0,
+      "asDaiMm2TrenM": 145.9,
+      "toHop": "THCB001"
+    },
+    {
+      "thanh": "F335",
+      "cot": true,
+      "asDocMm2": 960,
+      "tiSo": 0.2,
+      "asTrenMm2": 0,
+      "asDuoiMm2": 0,
+      "asDaiMm2TrenM": 142.2,
+      "toHop": "THCB001"
+    },
+    {
+      "thanh": "F336",
+      "cot": true,
+      "asDocMm2": 960,
+      "tiSo": 0.2,
+      "asTrenMm2": 0,
+      "asDuoiMm2": 0,
+      "asDaiMm2TrenM": 96.1,
+      "toHop": "THCB001"
+    },
+    {
+      "thanh": "F337",
+      "cot": true,
+      "asDocMm2": 960,
+      "tiSo": 0.2,
+      "asTrenMm2": 0,
+      "asDuoiMm2": 0,
+      "asDaiMm2TrenM": 78.6,
+      "toHop": "THCB001"
+    },
+    {
+      "thanh": "F338",
+      "cot": true,
+      "asDocMm2": 960,
+      "tiSo": 0.2,
+      "asTrenMm2": 0,
+      "asDuoiMm2": 0,
+      "asDaiMm2TrenM": 70.5,
+      "toHop": "THCB001"
+    },
+    {
+      "thanh": "F339",
+      "cot": true,
+      "asDocMm2": 960,
+      "tiSo": 0.2,
+      "asTrenMm2": 0,
+      "asDuoiMm2": 0,
+      "asDaiMm2TrenM": 73.7,
+      "toHop": "THCB001"
+    },
+    {
+      "thanh": "F368",
+      "cot": true,
+      "asDocMm2": 1678.9,
+      "tiSo": 0.3498,
+      "asTrenMm2": 0,
+      "asDuoiMm2": 0,
+      "asDaiMm2TrenM": 252.5,
+      "toHop": "THCL002"
+    },
+    {
+      "thanh": "F369",
+      "cot": true,
+      "asDocMm2": 1457.8,
+      "tiSo": 0.3037,
+      "asTrenMm2": 0,
+      "asDuoiMm2": 0,
+      "asDaiMm2TrenM": 252.5,
+      "toHop": "THCB023"
+    },
+    {
+      "thanh": "F370",
+      "cot": true,
+      "asDocMm2": 960,
+      "tiSo": 0.2,
+      "asTrenMm2": 0,
+      "asDuoiMm2": 0,
+      "asDaiMm2TrenM": 173.6,
+      "toHop": "THCB001"
+    },
+    {
+      "thanh": "F371",
+      "cot": true,
+      "asDocMm2": 960,
+      "tiSo": 0.2,
+      "asTrenMm2": 0,
+      "asDuoiMm2": 0,
+      "asDaiMm2TrenM": 169.7,
+      "toHop": "THCB001"
+    },
+    {
+      "thanh": "F372",
+      "cot": true,
+      "asDocMm2": 960,
+      "tiSo": 0.2,
+      "asTrenMm2": 0,
+      "asDuoiMm2": 0,
+      "asDaiMm2TrenM": 121,
+      "toHop": "THCB001"
+    },
+    {
+      "thanh": "F373",
+      "cot": true,
+      "asDocMm2": 960,
+      "tiSo": 0.2,
+      "asTrenMm2": 0,
+      "asDuoiMm2": 0,
+      "asDaiMm2TrenM": 102.8,
+      "toHop": "THCB001"
+    },
+    {
+      "thanh": "F374",
+      "cot": true,
+      "asDocMm2": 960,
+      "tiSo": 0.2,
+      "asTrenMm2": 0,
+      "asDuoiMm2": 0,
+      "asDaiMm2TrenM": 94.4,
+      "toHop": "THCB001"
+    },
+    {
+      "thanh": "F375",
+      "cot": true,
+      "asDocMm2": 1678.9,
+      "tiSo": 0.3498,
+      "asTrenMm2": 0,
+      "asDuoiMm2": 0,
+      "asDaiMm2TrenM": 252.5,
+      "toHop": "THCL004"
+    },
+    {
+      "thanh": "F376",
+      "cot": true,
+      "asDocMm2": 1457.8,
+      "tiSo": 0.3037,
+      "asTrenMm2": 0,
+      "asDuoiMm2": 0,
+      "asDaiMm2TrenM": 252.5,
+      "toHop": "THCB021"
+    },
+    {
+      "thanh": "F377",
+      "cot": true,
+      "asDocMm2": 960,
+      "tiSo": 0.2,
+      "asTrenMm2": 0,
+      "asDuoiMm2": 0,
+      "asDaiMm2TrenM": 173.6,
+      "toHop": "THCB001"
+    },
+    {
+      "thanh": "F378",
+      "cot": true,
+      "asDocMm2": 960,
+      "tiSo": 0.2,
+      "asTrenMm2": 0,
+      "asDuoiMm2": 0,
+      "asDaiMm2TrenM": 169.7,
+      "toHop": "THCB001"
+    },
+    {
+      "thanh": "F379",
+      "cot": true,
+      "asDocMm2": 960,
+      "tiSo": 0.2,
+      "asTrenMm2": 0,
+      "asDuoiMm2": 0,
+      "asDaiMm2TrenM": 121,
+      "toHop": "THCB001"
+    },
+    {
+      "thanh": "F380",
+      "cot": true,
+      "asDocMm2": 960,
+      "tiSo": 0.2,
+      "asTrenMm2": 0,
+      "asDuoiMm2": 0,
+      "asDaiMm2TrenM": 102.8,
+      "toHop": "THCB001"
+    },
+    {
+      "thanh": "F381",
+      "cot": true,
+      "asDocMm2": 960,
+      "tiSo": 0.2,
+      "asTrenMm2": 0,
+      "asDuoiMm2": 0,
+      "asDaiMm2TrenM": 94.4,
+      "toHop": "THCB001"
+    },
+    {
+      "thanh": "F410",
+      "cot": true,
+      "asDocMm2": 1649.8,
+      "tiSo": 0.3437,
+      "asTrenMm2": 0,
+      "asDuoiMm2": 0,
+      "asDaiMm2TrenM": 250.3,
+      "toHop": "THCL002"
+    },
+    {
+      "thanh": "F411",
+      "cot": true,
+      "asDocMm2": 1469.6,
+      "tiSo": 0.3062,
+      "asTrenMm2": 0,
+      "asDuoiMm2": 0,
+      "asDaiMm2TrenM": 250.3,
+      "toHop": "THCL002"
+    },
+    {
+      "thanh": "F412",
+      "cot": true,
+      "asDocMm2": 1431.1,
+      "tiSo": 0.2981,
+      "asTrenMm2": 0,
+      "asDuoiMm2": 0,
+      "asDaiMm2TrenM": 250.3,
+      "toHop": "THCB023"
+    },
+    {
+      "thanh": "F413",
+      "cot": true,
+      "asDocMm2": 960,
+      "tiSo": 0.2,
+      "asTrenMm2": 0,
+      "asDuoiMm2": 0,
+      "asDaiMm2TrenM": 171.4,
+      "toHop": "THCB001"
+    },
+    {
+      "thanh": "F414",
+      "cot": true,
+      "asDocMm2": 960,
+      "tiSo": 0.2,
+      "asTrenMm2": 0,
+      "asDuoiMm2": 0,
+      "asDaiMm2TrenM": 167.5,
+      "toHop": "THCB001"
+    },
+    {
+      "thanh": "F415",
+      "cot": true,
+      "asDocMm2": 960,
+      "tiSo": 0.2,
+      "asTrenMm2": 0,
+      "asDuoiMm2": 0,
+      "asDaiMm2TrenM": 118.8,
+      "toHop": "THCB001"
+    },
+    {
+      "thanh": "F416",
+      "cot": true,
+      "asDocMm2": 960,
+      "tiSo": 0.2,
+      "asTrenMm2": 0,
+      "asDuoiMm2": 0,
+      "asDaiMm2TrenM": 100.5,
+      "toHop": "THCB001"
+    },
+    {
+      "thanh": "F417",
+      "cot": true,
+      "asDocMm2": 960,
+      "tiSo": 0.2,
+      "asTrenMm2": 0,
+      "asDuoiMm2": 0,
+      "asDaiMm2TrenM": 92.2,
+      "toHop": "THCB001"
+    },
+    {
+      "thanh": "F418",
+      "cot": true,
+      "asDocMm2": 960,
+      "tiSo": 0.2,
+      "asTrenMm2": 0,
+      "asDuoiMm2": 0,
+      "asDaiMm2TrenM": 111.4,
+      "toHop": "THCB001"
+    },
+    {
+      "thanh": "F419",
+      "cot": true,
+      "asDocMm2": 1649.8,
+      "tiSo": 0.3437,
+      "asTrenMm2": 0,
+      "asDuoiMm2": 0,
+      "asDaiMm2TrenM": 250.3,
+      "toHop": "THCL004"
+    },
+    {
+      "thanh": "F420",
+      "cot": true,
+      "asDocMm2": 1469.6,
+      "tiSo": 0.3062,
+      "asTrenMm2": 0,
+      "asDuoiMm2": 0,
+      "asDaiMm2TrenM": 250.3,
+      "toHop": "THCL004"
+    },
+    {
+      "thanh": "F421",
+      "cot": true,
+      "asDocMm2": 1431.1,
+      "tiSo": 0.2981,
+      "asTrenMm2": 0,
+      "asDuoiMm2": 0,
+      "asDaiMm2TrenM": 250.3,
+      "toHop": "THCB021"
+    },
+    {
+      "thanh": "F422",
+      "cot": true,
+      "asDocMm2": 960,
+      "tiSo": 0.2,
+      "asTrenMm2": 0,
+      "asDuoiMm2": 0,
+      "asDaiMm2TrenM": 171.4,
+      "toHop": "THCB001"
+    },
+    {
+      "thanh": "F423",
+      "cot": true,
+      "asDocMm2": 960,
+      "tiSo": 0.2,
+      "asTrenMm2": 0,
+      "asDuoiMm2": 0,
+      "asDaiMm2TrenM": 167.5,
+      "toHop": "THCB001"
+    },
+    {
+      "thanh": "F424",
+      "cot": true,
+      "asDocMm2": 960,
+      "tiSo": 0.2,
+      "asTrenMm2": 0,
+      "asDuoiMm2": 0,
+      "asDaiMm2TrenM": 118.8,
+      "toHop": "THCB001"
+    },
+    {
+      "thanh": "F425",
+      "cot": true,
+      "asDocMm2": 960,
+      "tiSo": 0.2,
+      "asTrenMm2": 0,
+      "asDuoiMm2": 0,
+      "asDaiMm2TrenM": 100.5,
+      "toHop": "THCB001"
+    },
+    {
+      "thanh": "F426",
+      "cot": true,
+      "asDocMm2": 960,
+      "tiSo": 0.2,
+      "asTrenMm2": 0,
+      "asDuoiMm2": 0,
+      "asDaiMm2TrenM": 92.2,
+      "toHop": "THCB001"
+    },
+    {
+      "thanh": "F427",
+      "cot": true,
+      "asDocMm2": 960,
+      "tiSo": 0.2,
+      "asTrenMm2": 0,
+      "asDuoiMm2": 0,
+      "asDaiMm2TrenM": 111.4,
+      "toHop": "THCB001"
+    },
+    {
+      "thanh": "F456",
+      "cot": true,
+      "asDocMm2": 1632,
+      "tiSo": 0.34,
+      "asTrenMm2": 0,
+      "asDuoiMm2": 0,
+      "asDaiMm2TrenM": 243.8,
+      "toHop": "THCL002"
+    },
+    {
+      "thanh": "F457",
+      "cot": true,
+      "asDocMm2": 1459.3,
+      "tiSo": 0.304,
+      "asTrenMm2": 0,
+      "asDuoiMm2": 0,
+      "asDaiMm2TrenM": 243.8,
+      "toHop": "THCB023"
+    },
+    {
+      "thanh": "F458",
+      "cot": true,
+      "asDocMm2": 1424.4,
+      "tiSo": 0.2967,
+      "asTrenMm2": 0,
+      "asDuoiMm2": 0,
+      "asDaiMm2TrenM": 243.8,
+      "toHop": "THCB023"
+    },
+    {
+      "thanh": "F459",
+      "cot": true,
+      "asDocMm2": 960,
+      "tiSo": 0.2,
+      "asTrenMm2": 0,
+      "asDuoiMm2": 0,
+      "asDaiMm2TrenM": 168.2,
+      "toHop": "THCB001"
+    },
+    {
+      "thanh": "F460",
+      "cot": true,
+      "asDocMm2": 960,
+      "tiSo": 0.2,
+      "asTrenMm2": 0,
+      "asDuoiMm2": 0,
+      "asDaiMm2TrenM": 164.4,
+      "toHop": "THCB001"
+    },
+    {
+      "thanh": "F461",
+      "cot": true,
+      "asDocMm2": 960,
+      "tiSo": 0.2,
+      "asTrenMm2": 0,
+      "asDuoiMm2": 0,
+      "asDaiMm2TrenM": 118.2,
+      "toHop": "THCB001"
+    },
+    {
+      "thanh": "F462",
+      "cot": true,
+      "asDocMm2": 960,
+      "tiSo": 0.2,
+      "asTrenMm2": 0,
+      "asDuoiMm2": 0,
+      "asDaiMm2TrenM": 100.8,
+      "toHop": "THCB001"
+    },
+    {
+      "thanh": "F463",
+      "cot": true,
+      "asDocMm2": 960,
+      "tiSo": 0.2,
+      "asTrenMm2": 0,
+      "asDuoiMm2": 0,
+      "asDaiMm2TrenM": 92.7,
+      "toHop": "THCB001"
+    },
+    {
+      "thanh": "F464",
+      "cot": true,
+      "asDocMm2": 960,
+      "tiSo": 0.2,
+      "asTrenMm2": 0,
+      "asDuoiMm2": 0,
+      "asDaiMm2TrenM": 107.2,
+      "toHop": "THCB001"
+    },
+    {
+      "thanh": "F465",
+      "cot": true,
+      "asDocMm2": 1632,
+      "tiSo": 0.34,
+      "asTrenMm2": 0,
+      "asDuoiMm2": 0,
+      "asDaiMm2TrenM": 243.8,
+      "toHop": "THCL004"
+    },
+    {
+      "thanh": "F466",
+      "cot": true,
+      "asDocMm2": 1459.3,
+      "tiSo": 0.304,
+      "asTrenMm2": 0,
+      "asDuoiMm2": 0,
+      "asDaiMm2TrenM": 243.8,
+      "toHop": "THCB021"
+    },
+    {
+      "thanh": "F467",
+      "cot": true,
+      "asDocMm2": 1424.4,
+      "tiSo": 0.2967,
+      "asTrenMm2": 0,
+      "asDuoiMm2": 0,
+      "asDaiMm2TrenM": 243.8,
+      "toHop": "THCB021"
+    },
+    {
+      "thanh": "F468",
+      "cot": true,
+      "asDocMm2": 960,
+      "tiSo": 0.2,
+      "asTrenMm2": 0,
+      "asDuoiMm2": 0,
+      "asDaiMm2TrenM": 168.2,
+      "toHop": "THCB001"
+    },
+    {
+      "thanh": "F469",
+      "cot": true,
+      "asDocMm2": 960,
+      "tiSo": 0.2,
+      "asTrenMm2": 0,
+      "asDuoiMm2": 0,
+      "asDaiMm2TrenM": 164.4,
+      "toHop": "THCB001"
+    },
+    {
+      "thanh": "F470",
+      "cot": true,
+      "asDocMm2": 960,
+      "tiSo": 0.2,
+      "asTrenMm2": 0,
+      "asDuoiMm2": 0,
+      "asDaiMm2TrenM": 118.2,
+      "toHop": "THCB001"
+    },
+    {
+      "thanh": "F471",
+      "cot": true,
+      "asDocMm2": 960,
+      "tiSo": 0.2,
+      "asTrenMm2": 0,
+      "asDuoiMm2": 0,
+      "asDaiMm2TrenM": 100.8,
+      "toHop": "THCB001"
+    },
+    {
+      "thanh": "F472",
+      "cot": true,
+      "asDocMm2": 960,
+      "tiSo": 0.2,
+      "asTrenMm2": 0,
+      "asDuoiMm2": 0,
+      "asDaiMm2TrenM": 92.7,
+      "toHop": "THCB001"
+    },
+    {
+      "thanh": "F473",
+      "cot": true,
+      "asDocMm2": 960,
+      "tiSo": 0.2,
+      "asTrenMm2": 0,
+      "asDuoiMm2": 0,
+      "asDaiMm2TrenM": 107.2,
+      "toHop": "THCB001"
+    },
+    {
+      "thanh": "F502",
+      "cot": true,
+      "asDocMm2": 988.1,
+      "tiSo": 0.2059,
+      "asTrenMm2": 0,
+      "asDuoiMm2": 0,
+      "asDaiMm2TrenM": 157.1,
+      "toHop": "THCB022"
+    },
+    {
+      "thanh": "F503",
+      "cot": true,
+      "asDocMm2": 960,
+      "tiSo": 0.2,
+      "asTrenMm2": 0,
+      "asDuoiMm2": 0,
+      "asDaiMm2TrenM": 157.1,
+      "toHop": "THCB001"
+    },
+    {
+      "thanh": "F504",
+      "cot": true,
+      "asDocMm2": 960,
+      "tiSo": 0.2,
+      "asTrenMm2": 0,
+      "asDuoiMm2": 0,
+      "asDaiMm2TrenM": 111.5,
+      "toHop": "THCB001"
+    },
+    {
+      "thanh": "F505",
+      "cot": true,
+      "asDocMm2": 960,
+      "tiSo": 0.2,
+      "asTrenMm2": 0,
+      "asDuoiMm2": 0,
+      "asDaiMm2TrenM": 126.7,
+      "toHop": "THCB001"
+    },
+    {
+      "thanh": "F506",
+      "cot": true,
+      "asDocMm2": 960,
+      "tiSo": 0.2,
+      "asTrenMm2": 0,
+      "asDuoiMm2": 0,
+      "asDaiMm2TrenM": 98.4,
+      "toHop": "THCB001"
+    },
+    {
+      "thanh": "F507",
+      "cot": true,
+      "asDocMm2": 960,
+      "tiSo": 0.2,
+      "asTrenMm2": 0,
+      "asDuoiMm2": 0,
+      "asDaiMm2TrenM": 105,
+      "toHop": "THCB001"
+    },
+    {
+      "thanh": "F508",
+      "cot": true,
+      "asDocMm2": 960,
+      "tiSo": 0.2,
+      "asTrenMm2": 0,
+      "asDuoiMm2": 0,
+      "asDaiMm2TrenM": 78.4,
+      "toHop": "THCB001"
+    },
+    {
+      "thanh": "F509",
+      "cot": true,
+      "asDocMm2": 960,
+      "tiSo": 0.2,
+      "asTrenMm2": 0,
+      "asDuoiMm2": 0,
+      "asDaiMm2TrenM": 59.2,
+      "toHop": "THCB001"
+    },
+    {
+      "thanh": "F510",
+      "cot": true,
+      "asDocMm2": 960,
+      "tiSo": 0.2,
+      "asTrenMm2": 0,
+      "asDuoiMm2": 0,
+      "asDaiMm2TrenM": 53.2,
+      "toHop": "THCB001"
+    },
+    {
+      "thanh": "F511",
+      "cot": true,
+      "asDocMm2": 960,
+      "tiSo": 0.2,
+      "asTrenMm2": 0,
+      "asDuoiMm2": 0,
+      "asDaiMm2TrenM": 195.9,
+      "toHop": "THCB001"
+    },
+    {
+      "thanh": "F512",
+      "cot": true,
+      "asDocMm2": 988.1,
+      "tiSo": 0.2059,
+      "asTrenMm2": 0,
+      "asDuoiMm2": 0,
+      "asDaiMm2TrenM": 157.1,
+      "toHop": "THCB024"
+    },
+    {
+      "thanh": "F513",
+      "cot": true,
+      "asDocMm2": 960,
+      "tiSo": 0.2,
+      "asTrenMm2": 0,
+      "asDuoiMm2": 0,
+      "asDaiMm2TrenM": 157.1,
+      "toHop": "THCB001"
+    },
+    {
+      "thanh": "F514",
+      "cot": true,
+      "asDocMm2": 960,
+      "tiSo": 0.2,
+      "asTrenMm2": 0,
+      "asDuoiMm2": 0,
+      "asDaiMm2TrenM": 111.5,
+      "toHop": "THCB001"
+    },
+    {
+      "thanh": "F515",
+      "cot": true,
+      "asDocMm2": 960,
+      "tiSo": 0.2,
+      "asTrenMm2": 0,
+      "asDuoiMm2": 0,
+      "asDaiMm2TrenM": 126.7,
+      "toHop": "THCB001"
+    },
+    {
+      "thanh": "F516",
+      "cot": true,
+      "asDocMm2": 960,
+      "tiSo": 0.2,
+      "asTrenMm2": 0,
+      "asDuoiMm2": 0,
+      "asDaiMm2TrenM": 98.4,
+      "toHop": "THCB001"
+    },
+    {
+      "thanh": "F517",
+      "cot": true,
+      "asDocMm2": 960,
+      "tiSo": 0.2,
+      "asTrenMm2": 0,
+      "asDuoiMm2": 0,
+      "asDaiMm2TrenM": 105,
+      "toHop": "THCB001"
+    },
+    {
+      "thanh": "F518",
+      "cot": true,
+      "asDocMm2": 960,
+      "tiSo": 0.2,
+      "asTrenMm2": 0,
+      "asDuoiMm2": 0,
+      "asDaiMm2TrenM": 78.4,
+      "toHop": "THCB001"
+    },
+    {
+      "thanh": "F519",
+      "cot": true,
+      "asDocMm2": 960,
+      "tiSo": 0.2,
+      "asTrenMm2": 0,
+      "asDuoiMm2": 0,
+      "asDaiMm2TrenM": 59.2,
+      "toHop": "THCB001"
+    },
+    {
+      "thanh": "F520",
+      "cot": true,
+      "asDocMm2": 960,
+      "tiSo": 0.2,
+      "asTrenMm2": 0,
+      "asDuoiMm2": 0,
+      "asDaiMm2TrenM": 53.2,
+      "toHop": "THCB001"
+    },
+    {
+      "thanh": "F521",
+      "cot": true,
+      "asDocMm2": 960,
+      "tiSo": 0.2,
+      "asTrenMm2": 0,
+      "asDuoiMm2": 0,
+      "asDaiMm2TrenM": 195.9,
+      "toHop": "THCB001"
+    },
+    {
+      "thanh": "F25",
+      "cot": false,
+      "asDocMm2": 0,
+      "tiSo": 0,
+      "asTrenMm2": 0,
+      "asDuoiMm2": 0,
+      "asDaiMm2TrenM": 0.8,
+      "toHop": "THCL001"
+    },
+    {
+      "thanh": "F26",
+      "cot": false,
+      "asDocMm2": 0,
+      "tiSo": 0,
+      "asTrenMm2": 0,
+      "asDuoiMm2": 44.1,
+      "asDaiMm2TrenM": 258.8,
+      "toHop": "THCB011"
+    },
+    {
+      "thanh": "F27",
+      "cot": false,
+      "asDocMm2": 0,
+      "tiSo": 0,
+      "asTrenMm2": 0,
+      "asDuoiMm2": 297.3,
+      "asDaiMm2TrenM": 253.5,
+      "toHop": "THCB011"
+    },
+    {
+      "thanh": "F28",
+      "cot": false,
+      "asDocMm2": 0,
+      "tiSo": 0,
+      "asTrenMm2": 0,
+      "asDuoiMm2": 395.3,
+      "asDaiMm2TrenM": 220.7,
+      "toHop": "THCB011"
+    },
+    {
+      "thanh": "F29",
+      "cot": false,
+      "asDocMm2": 0,
+      "tiSo": 0,
+      "asTrenMm2": 0,
+      "asDuoiMm2": 515.5,
+      "asDaiMm2TrenM": 206.6,
+      "toHop": "THCB011"
+    },
+    {
+      "thanh": "F30",
+      "cot": false,
+      "asDocMm2": 0,
+      "tiSo": 0,
+      "asTrenMm2": 0,
+      "asDuoiMm2": 698.6,
+      "asDaiMm2TrenM": 187.9,
+      "toHop": "THCB011"
+    },
+    {
+      "thanh": "F31",
+      "cot": false,
+      "asDocMm2": 0,
+      "tiSo": 0,
+      "asTrenMm2": 0,
+      "asDuoiMm2": 831.5,
+      "asDaiMm2TrenM": 155.1,
+      "toHop": "THCB011"
+    },
+    {
+      "thanh": "F32",
+      "cot": false,
+      "asDocMm2": 0,
+      "tiSo": 0,
+      "asTrenMm2": 0,
+      "asDuoiMm2": 846.8,
+      "asDaiMm2TrenM": 126.1,
+      "toHop": "THCB011"
+    },
+    {
+      "thanh": "F33",
+      "cot": false,
+      "asDocMm2": 0,
+      "tiSo": 0,
+      "asTrenMm2": 0,
+      "asDuoiMm2": 959.9,
+      "asDaiMm2TrenM": 122.3,
+      "toHop": "THCB011"
+    },
+    {
+      "thanh": "F34",
+      "cot": false,
+      "asDocMm2": 0,
+      "tiSo": 0,
+      "asTrenMm2": 0,
+      "asDuoiMm2": 1038,
+      "asDaiMm2TrenM": 89.5,
+      "toHop": "THCB011"
+    },
+    {
+      "thanh": "F35",
+      "cot": false,
+      "asDocMm2": 0,
+      "tiSo": 0,
+      "asTrenMm2": 0,
+      "asDuoiMm2": 1060.9,
+      "asDaiMm2TrenM": 56.7,
+      "toHop": "THCB011"
+    },
+    {
+      "thanh": "F36",
+      "cot": false,
+      "asDocMm2": 0,
+      "tiSo": 0,
+      "asTrenMm2": 0,
+      "asDuoiMm2": 1081.1,
+      "asDaiMm2TrenM": 42.6,
+      "toHop": "THCB011"
+    },
+    {
+      "thanh": "F37",
+      "cot": false,
+      "asDocMm2": 0,
+      "tiSo": 0,
+      "asTrenMm2": 0,
+      "asDuoiMm2": 1089.5,
+      "asDaiMm2TrenM": 23.9,
+      "toHop": "THCB011"
+    },
+    {
+      "thanh": "F38",
+      "cot": false,
+      "asDocMm2": 0,
+      "tiSo": 0,
+      "asTrenMm2": 0,
+      "asDuoiMm2": 1089.1,
+      "asDaiMm2TrenM": 12,
+      "toHop": "THCB011"
+    },
+    {
+      "thanh": "F39",
+      "cot": false,
+      "asDocMm2": 0,
+      "tiSo": 0,
+      "asTrenMm2": 0,
+      "asDuoiMm2": 1089.1,
+      "asDaiMm2TrenM": 12,
+      "toHop": "THCB011"
+    },
+    {
+      "thanh": "F40",
+      "cot": false,
+      "asDocMm2": 0,
+      "tiSo": 0,
+      "asTrenMm2": 0,
+      "asDuoiMm2": 1089.5,
+      "asDaiMm2TrenM": 23.9,
+      "toHop": "THCB011"
+    },
+    {
+      "thanh": "F41",
+      "cot": false,
+      "asDocMm2": 0,
+      "tiSo": 0,
+      "asTrenMm2": 0,
+      "asDuoiMm2": 1081.1,
+      "asDaiMm2TrenM": 42.6,
+      "toHop": "THCB011"
+    },
+    {
+      "thanh": "F42",
+      "cot": false,
+      "asDocMm2": 0,
+      "tiSo": 0,
+      "asTrenMm2": 0,
+      "asDuoiMm2": 1060.9,
+      "asDaiMm2TrenM": 56.7,
+      "toHop": "THCB011"
+    },
+    {
+      "thanh": "F43",
+      "cot": false,
+      "asDocMm2": 0,
+      "tiSo": 0,
+      "asTrenMm2": 0,
+      "asDuoiMm2": 1038,
+      "asDaiMm2TrenM": 89.5,
+      "toHop": "THCB011"
+    },
+    {
+      "thanh": "F44",
+      "cot": false,
+      "asDocMm2": 0,
+      "tiSo": 0,
+      "asTrenMm2": 0,
+      "asDuoiMm2": 959.9,
+      "asDaiMm2TrenM": 122.3,
+      "toHop": "THCB011"
+    },
+    {
+      "thanh": "F45",
+      "cot": false,
+      "asDocMm2": 0,
+      "tiSo": 0,
+      "asTrenMm2": 0,
+      "asDuoiMm2": 846.8,
+      "asDaiMm2TrenM": 126.1,
+      "toHop": "THCB011"
+    },
+    {
+      "thanh": "F46",
+      "cot": false,
+      "asDocMm2": 0,
+      "tiSo": 0,
+      "asTrenMm2": 0,
+      "asDuoiMm2": 831.5,
+      "asDaiMm2TrenM": 155.1,
+      "toHop": "THCB011"
+    },
+    {
+      "thanh": "F47",
+      "cot": false,
+      "asDocMm2": 0,
+      "tiSo": 0,
+      "asTrenMm2": 0,
+      "asDuoiMm2": 698.6,
+      "asDaiMm2TrenM": 187.9,
+      "toHop": "THCB011"
+    },
+    {
+      "thanh": "F48",
+      "cot": false,
+      "asDocMm2": 0,
+      "tiSo": 0,
+      "asTrenMm2": 0,
+      "asDuoiMm2": 515.5,
+      "asDaiMm2TrenM": 206.6,
+      "toHop": "THCB011"
+    },
+    {
+      "thanh": "F49",
+      "cot": false,
+      "asDocMm2": 0,
+      "tiSo": 0,
+      "asTrenMm2": 0,
+      "asDuoiMm2": 395.3,
+      "asDaiMm2TrenM": 220.7,
+      "toHop": "THCB011"
+    },
+    {
+      "thanh": "F50",
+      "cot": false,
+      "asDocMm2": 0,
+      "tiSo": 0,
+      "asTrenMm2": 0,
+      "asDuoiMm2": 297.3,
+      "asDaiMm2TrenM": 253.5,
+      "toHop": "THCB011"
+    },
+    {
+      "thanh": "F51",
+      "cot": false,
+      "asDocMm2": 0,
+      "tiSo": 0,
+      "asTrenMm2": 0,
+      "asDuoiMm2": 44.1,
+      "asDaiMm2TrenM": 258.8,
+      "toHop": "THCB011"
+    },
+    {
+      "thanh": "F52",
+      "cot": false,
+      "asDocMm2": 0,
+      "tiSo": 0,
+      "asTrenMm2": 0,
+      "asDuoiMm2": 0,
+      "asDaiMm2TrenM": 0.8,
+      "toHop": "THCL003"
+    },
+    {
+      "thanh": "F53",
+      "cot": false,
+      "asDocMm2": 0,
+      "tiSo": 0,
+      "asTrenMm2": 3.3,
+      "asDuoiMm2": 0,
+      "asDaiMm2TrenM": 33.9,
+      "toHop": "THCB029"
+    },
+    {
+      "thanh": "F54",
+      "cot": false,
+      "asDocMm2": 0,
+      "tiSo": 0,
+      "asTrenMm2": 533.3,
+      "asDuoiMm2": 437.2,
+      "asDaiMm2TrenM": 584.1,
+      "toHop": "THCB012"
+    },
+    {
+      "thanh": "F55",
+      "cot": false,
+      "asDocMm2": 0,
+      "tiSo": 0,
+      "asTrenMm2": 533.3,
+      "asDuoiMm2": 132.4,
+      "asDaiMm2TrenM": 450.5,
+      "toHop": "THCB012"
+    },
+    {
+      "thanh": "F56",
+      "cot": false,
+      "asDocMm2": 0,
+      "tiSo": 0,
+      "asTrenMm2": 501.7,
+      "asDuoiMm2": 0,
+      "asDaiMm2TrenM": 439.8,
+      "toHop": "THCB012"
+    },
+    {
+      "thanh": "F57",
+      "cot": false,
+      "asDocMm2": 0,
+      "tiSo": 0,
+      "asTrenMm2": 501.7,
+      "asDuoiMm2": 54.9,
+      "asDaiMm2TrenM": 529.1,
+      "toHop": "THCB012"
+    },
+    {
+      "thanh": "F58",
+      "cot": false,
+      "asDocMm2": 0,
+      "tiSo": 0,
+      "asTrenMm2": 0,
+      "asDuoiMm2": 425.6,
+      "asDaiMm2TrenM": 336.2,
+      "toHop": "THCB033"
+    },
+    {
+      "thanh": "F59",
+      "cot": false,
+      "asDocMm2": 0,
+      "tiSo": 0,
+      "asTrenMm2": 0,
+      "asDuoiMm2": 425.6,
+      "asDaiMm2TrenM": 384,
+      "toHop": "THCB033"
+    },
+    {
+      "thanh": "F60",
+      "cot": false,
+      "asDocMm2": 0,
+      "tiSo": 0,
+      "asTrenMm2": 3.3,
+      "asDuoiMm2": 0,
+      "asDaiMm2TrenM": 33.9,
+      "toHop": "THCB069"
+    },
+    {
+      "thanh": "F87",
+      "cot": false,
+      "asDocMm2": 0,
+      "tiSo": 0,
+      "asTrenMm2": 0,
+      "asDuoiMm2": 0,
+      "asDaiMm2TrenM": 1,
+      "toHop": "THCL001"
+    },
+    {
+      "thanh": "F88",
+      "cot": false,
+      "asDocMm2": 0,
+      "tiSo": 0,
+      "asTrenMm2": 0,
+      "asDuoiMm2": 51.4,
+      "asDaiMm2TrenM": 301.4,
+      "toHop": "THCB011"
+    },
+    {
+      "thanh": "F89",
+      "cot": false,
+      "asDocMm2": 0,
+      "tiSo": 0,
+      "asTrenMm2": 0,
+      "asDuoiMm2": 347.2,
+      "asDaiMm2TrenM": 295.5,
+      "toHop": "THCB011"
+    },
+    {
+      "thanh": "F90",
+      "cot": false,
+      "asDocMm2": 0,
+      "tiSo": 0,
+      "asTrenMm2": 0,
+      "asDuoiMm2": 462.1,
+      "asDaiMm2TrenM": 258.6,
+      "toHop": "THCB011"
+    },
+    {
+      "thanh": "F91",
+      "cot": false,
+      "asDocMm2": 0,
+      "tiSo": 0,
+      "asTrenMm2": 0,
+      "asDuoiMm2": 603.6,
+      "asDaiMm2TrenM": 242.7,
+      "toHop": "THCB011"
+    },
+    {
+      "thanh": "F92",
+      "cot": false,
+      "asDocMm2": 0,
+      "tiSo": 0,
+      "asTrenMm2": 0,
+      "asDuoiMm2": 820.5,
+      "asDaiMm2TrenM": 221.6,
+      "toHop": "THCB011"
+    },
+    {
+      "thanh": "F93",
+      "cot": false,
+      "asDocMm2": 0,
+      "tiSo": 0,
+      "asTrenMm2": 0,
+      "asDuoiMm2": 979.6,
+      "asDaiMm2TrenM": 184.7,
+      "toHop": "THCB011"
+    },
+    {
+      "thanh": "F94",
+      "cot": false,
+      "asDocMm2": 0,
+      "tiSo": 0,
+      "asTrenMm2": 0,
+      "asDuoiMm2": 998,
+      "asDaiMm2TrenM": 152,
+      "toHop": "THCB011"
+    },
+    {
+      "thanh": "F95",
+      "cot": false,
+      "asDocMm2": 0,
+      "tiSo": 0,
+      "asTrenMm2": 0,
+      "asDuoiMm2": 1136.1,
+      "asDaiMm2TrenM": 147.8,
+      "toHop": "THCB011"
+    },
+    {
+      "thanh": "F96",
+      "cot": false,
+      "asDocMm2": 0,
+      "tiSo": 0,
+      "asTrenMm2": 0,
+      "asDuoiMm2": 1234.8,
+      "asDaiMm2TrenM": 110.9,
+      "toHop": "THCB011"
+    },
+    {
+      "thanh": "F97",
+      "cot": false,
+      "asDocMm2": 0,
+      "tiSo": 0,
+      "asTrenMm2": 0,
+      "asDuoiMm2": 1265.2,
+      "asDaiMm2TrenM": 73.9,
+      "toHop": "THCB011"
+    },
+    {
+      "thanh": "F98",
+      "cot": false,
+      "asDocMm2": 0,
+      "tiSo": 0,
+      "asTrenMm2": 0,
+      "asDuoiMm2": 1294,
+      "asDaiMm2TrenM": 58,
+      "toHop": "THCB011"
+    },
+    {
+      "thanh": "F99",
+      "cot": false,
+      "asDocMm2": 0,
+      "tiSo": 0,
+      "asTrenMm2": 0,
+      "asDuoiMm2": 1313.8,
+      "asDaiMm2TrenM": 37,
+      "toHop": "THCB011"
+    },
+    {
+      "thanh": "F100",
+      "cot": false,
+      "asDocMm2": 0,
+      "tiSo": 0,
+      "asTrenMm2": 0,
+      "asDuoiMm2": 1313.8,
+      "asDaiMm2TrenM": 9,
+      "toHop": "THCB011"
+    },
+    {
+      "thanh": "F101",
+      "cot": false,
+      "asDocMm2": 0,
+      "tiSo": 0,
+      "asTrenMm2": 0,
+      "asDuoiMm2": 1313.8,
+      "asDaiMm2TrenM": 9,
+      "toHop": "THCB011"
+    },
+    {
+      "thanh": "F102",
+      "cot": false,
+      "asDocMm2": 0,
+      "tiSo": 0,
+      "asTrenMm2": 0,
+      "asDuoiMm2": 1313.8,
+      "asDaiMm2TrenM": 37,
+      "toHop": "THCB011"
+    },
+    {
+      "thanh": "F103",
+      "cot": false,
+      "asDocMm2": 0,
+      "tiSo": 0,
+      "asTrenMm2": 0,
+      "asDuoiMm2": 1294,
+      "asDaiMm2TrenM": 58,
+      "toHop": "THCB011"
+    },
+    {
+      "thanh": "F104",
+      "cot": false,
+      "asDocMm2": 0,
+      "tiSo": 0,
+      "asTrenMm2": 0,
+      "asDuoiMm2": 1265.2,
+      "asDaiMm2TrenM": 73.9,
+      "toHop": "THCB011"
+    },
+    {
+      "thanh": "F105",
+      "cot": false,
+      "asDocMm2": 0,
+      "tiSo": 0,
+      "asTrenMm2": 0,
+      "asDuoiMm2": 1234.8,
+      "asDaiMm2TrenM": 110.9,
+      "toHop": "THCB011"
+    },
+    {
+      "thanh": "F106",
+      "cot": false,
+      "asDocMm2": 0,
+      "tiSo": 0,
+      "asTrenMm2": 0,
+      "asDuoiMm2": 1136.1,
+      "asDaiMm2TrenM": 147.8,
+      "toHop": "THCB011"
+    },
+    {
+      "thanh": "F107",
+      "cot": false,
+      "asDocMm2": 0,
+      "tiSo": 0,
+      "asTrenMm2": 0,
+      "asDuoiMm2": 998,
+      "asDaiMm2TrenM": 152,
+      "toHop": "THCB011"
+    },
+    {
+      "thanh": "F108",
+      "cot": false,
+      "asDocMm2": 0,
+      "tiSo": 0,
+      "asTrenMm2": 0,
+      "asDuoiMm2": 979.6,
+      "asDaiMm2TrenM": 184.7,
+      "toHop": "THCB011"
+    },
+    {
+      "thanh": "F109",
+      "cot": false,
+      "asDocMm2": 0,
+      "tiSo": 0,
+      "asTrenMm2": 0,
+      "asDuoiMm2": 820.5,
+      "asDaiMm2TrenM": 221.6,
+      "toHop": "THCB011"
+    },
+    {
+      "thanh": "F110",
+      "cot": false,
+      "asDocMm2": 0,
+      "tiSo": 0,
+      "asTrenMm2": 0,
+      "asDuoiMm2": 603.6,
+      "asDaiMm2TrenM": 242.7,
+      "toHop": "THCB011"
+    },
+    {
+      "thanh": "F111",
+      "cot": false,
+      "asDocMm2": 0,
+      "tiSo": 0,
+      "asTrenMm2": 0,
+      "asDuoiMm2": 462.1,
+      "asDaiMm2TrenM": 258.6,
+      "toHop": "THCB011"
+    },
+    {
+      "thanh": "F112",
+      "cot": false,
+      "asDocMm2": 0,
+      "tiSo": 0,
+      "asTrenMm2": 0,
+      "asDuoiMm2": 347.2,
+      "asDaiMm2TrenM": 295.5,
+      "toHop": "THCB011"
+    },
+    {
+      "thanh": "F113",
+      "cot": false,
+      "asDocMm2": 0,
+      "tiSo": 0,
+      "asTrenMm2": 0,
+      "asDuoiMm2": 51.4,
+      "asDaiMm2TrenM": 301.4,
+      "toHop": "THCB011"
+    },
+    {
+      "thanh": "F114",
+      "cot": false,
+      "asDocMm2": 0,
+      "tiSo": 0,
+      "asTrenMm2": 0,
+      "asDuoiMm2": 0,
+      "asDaiMm2TrenM": 1,
+      "toHop": "THCL003"
+    },
+    {
+      "thanh": "F115",
+      "cot": false,
+      "asDocMm2": 0,
+      "tiSo": 0,
+      "asTrenMm2": 5.8,
+      "asDuoiMm2": 0,
+      "asDaiMm2TrenM": 58.6,
+      "toHop": "THCB072"
+    },
+    {
+      "thanh": "F116",
+      "cot": false,
+      "asDocMm2": 0,
+      "tiSo": 0,
+      "asTrenMm2": 997.2,
+      "asDuoiMm2": 750.5,
+      "asDaiMm2TrenM": 1024.1,
+      "toHop": "THCB070"
+    },
+    {
+      "thanh": "F117",
+      "cot": false,
+      "asDocMm2": 0,
+      "tiSo": 0,
+      "asTrenMm2": 1007,
+      "asDuoiMm2": 288.9,
+      "asDaiMm2TrenM": 850.1,
+      "toHop": "THCB072"
+    },
+    {
+      "thanh": "F118",
+      "cot": false,
+      "asDocMm2": 0,
+      "tiSo": 0,
+      "asTrenMm2": 465.2,
+      "asDuoiMm2": 288.9,
+      "asDaiMm2TrenM": 648.2,
+      "toHop": "THCB070"
+    },
+    {
+      "thanh": "F119",
+      "cot": false,
+      "asDocMm2": 0,
+      "tiSo": 0,
+      "asTrenMm2": 980,
+      "asDuoiMm2": 0,
+      "asDaiMm2TrenM": 841,
+      "toHop": "THCB070"
+    },
+    {
+      "thanh": "F120",
+      "cot": false,
+      "asDocMm2": 0,
+      "tiSo": 0,
+      "asTrenMm2": 968.9,
+      "asDuoiMm2": 105.3,
+      "asDaiMm2TrenM": 977.3,
+      "toHop": "THCB072"
+    },
+    {
+      "thanh": "F121",
+      "cot": false,
+      "asDocMm2": 0,
+      "tiSo": 0,
+      "asTrenMm2": 0,
+      "asDuoiMm2": 762.8,
+      "asDaiMm2TrenM": 619.3,
+      "toHop": "THCB029"
+    },
+    {
+      "thanh": "F122",
+      "cot": false,
+      "asDocMm2": 0,
+      "tiSo": 0,
+      "asTrenMm2": 0,
+      "asDuoiMm2": 762.8,
+      "asDaiMm2TrenM": 675.3,
+      "toHop": "THCB029"
+    },
+    {
+      "thanh": "F123",
+      "cot": false,
+      "asDocMm2": 0,
+      "tiSo": 0,
+      "asTrenMm2": 5.8,
+      "asDuoiMm2": 0,
+      "asDaiMm2TrenM": 58.6,
+      "toHop": "THCB069"
+    },
+    {
+      "thanh": "F146",
+      "cot": false,
+      "asDocMm2": 0,
+      "tiSo": 0,
+      "asTrenMm2": 0,
+      "asDuoiMm2": 0,
+      "asDaiMm2TrenM": 1,
+      "toHop": "THCL001"
+    },
+    {
+      "thanh": "F147",
+      "cot": false,
+      "asDocMm2": 0,
+      "tiSo": 0,
+      "asTrenMm2": 0,
+      "asDuoiMm2": 51.7,
+      "asDaiMm2TrenM": 303.4,
+      "toHop": "THCB011"
+    },
+    {
+      "thanh": "F148",
+      "cot": false,
+      "asDocMm2": 0,
+      "tiSo": 0,
+      "asTrenMm2": 0,
+      "asDuoiMm2": 349.3,
+      "asDaiMm2TrenM": 297.4,
+      "toHop": "THCB011"
+    },
+    {
+      "thanh": "F149",
+      "cot": false,
+      "asDocMm2": 0,
+      "tiSo": 0,
+      "asTrenMm2": 0,
+      "asDuoiMm2": 464.7,
+      "asDaiMm2TrenM": 259.9,
+      "toHop": "THCB011"
+    },
+    {
+      "thanh": "F150",
+      "cot": false,
+      "asDocMm2": 0,
+      "tiSo": 0,
+      "asTrenMm2": 0,
+      "asDuoiMm2": 606.9,
+      "asDaiMm2TrenM": 243.9,
+      "toHop": "THCB011"
+    },
+    {
+      "thanh": "F151",
+      "cot": false,
+      "asDocMm2": 0,
+      "tiSo": 0,
+      "asTrenMm2": 0,
+      "asDuoiMm2": 824.5,
+      "asDaiMm2TrenM": 222.5,
+      "toHop": "THCB011"
+    },
+    {
+      "thanh": "F152",
+      "cot": false,
+      "asDocMm2": 0,
+      "tiSo": 0,
+      "asTrenMm2": 0,
+      "asDuoiMm2": 983.8,
+      "asDaiMm2TrenM": 185.1,
+      "toHop": "THCB011"
+    },
+    {
+      "thanh": "F153",
+      "cot": false,
+      "asDocMm2": 0,
+      "tiSo": 0,
+      "asTrenMm2": 0,
+      "asDuoiMm2": 1002.2,
+      "asDaiMm2TrenM": 152,
+      "toHop": "THCB011"
+    },
+    {
+      "thanh": "F154",
+      "cot": false,
+      "asDocMm2": 0,
+      "tiSo": 0,
+      "asTrenMm2": 0,
+      "asDuoiMm2": 1139.9,
+      "asDaiMm2TrenM": 147.7,
+      "toHop": "THCB011"
+    },
+    {
+      "thanh": "F155",
+      "cot": false,
+      "asDocMm2": 0,
+      "tiSo": 0,
+      "asTrenMm2": 0,
+      "asDuoiMm2": 1237.7,
+      "asDaiMm2TrenM": 110.3,
+      "toHop": "THCB011"
+    },
+    {
+      "thanh": "F156",
+      "cot": false,
+      "asDocMm2": 0,
+      "tiSo": 0,
+      "asTrenMm2": 0,
+      "asDuoiMm2": 1267.6,
+      "asDaiMm2TrenM": 72.9,
+      "toHop": "THCB011"
+    },
+    {
+      "thanh": "F157",
+      "cot": false,
+      "asDocMm2": 0,
+      "tiSo": 0,
+      "asTrenMm2": 0,
+      "asDuoiMm2": 1295.5,
+      "asDaiMm2TrenM": 56.7,
+      "toHop": "THCB011"
+    },
+    {
+      "thanh": "F158",
+      "cot": false,
+      "asDocMm2": 0,
+      "tiSo": 0,
+      "asTrenMm2": 0,
+      "asDuoiMm2": 1313.4,
+      "asDaiMm2TrenM": 35.4,
+      "toHop": "THCB011"
+    },
+    {
+      "thanh": "F159",
+      "cot": false,
+      "asDocMm2": 0,
+      "tiSo": 0,
+      "asTrenMm2": 0,
+      "asDuoiMm2": 1313.4,
+      "asDaiMm2TrenM": 9.6,
+      "toHop": "THCB011"
+    },
+    {
+      "thanh": "F160",
+      "cot": false,
+      "asDocMm2": 0,
+      "tiSo": 0,
+      "asTrenMm2": 0,
+      "asDuoiMm2": 1313.4,
+      "asDaiMm2TrenM": 9.6,
+      "toHop": "THCB011"
+    },
+    {
+      "thanh": "F161",
+      "cot": false,
+      "asDocMm2": 0,
+      "tiSo": 0,
+      "asTrenMm2": 0,
+      "asDuoiMm2": 1313.4,
+      "asDaiMm2TrenM": 35.4,
+      "toHop": "THCB011"
+    },
+    {
+      "thanh": "F162",
+      "cot": false,
+      "asDocMm2": 0,
+      "tiSo": 0,
+      "asTrenMm2": 0,
+      "asDuoiMm2": 1295.5,
+      "asDaiMm2TrenM": 56.7,
+      "toHop": "THCB011"
+    },
+    {
+      "thanh": "F163",
+      "cot": false,
+      "asDocMm2": 0,
+      "tiSo": 0,
+      "asTrenMm2": 0,
+      "asDuoiMm2": 1267.6,
+      "asDaiMm2TrenM": 72.9,
+      "toHop": "THCB011"
+    },
+    {
+      "thanh": "F164",
+      "cot": false,
+      "asDocMm2": 0,
+      "tiSo": 0,
+      "asTrenMm2": 0,
+      "asDuoiMm2": 1237.7,
+      "asDaiMm2TrenM": 110.3,
+      "toHop": "THCB011"
+    },
+    {
+      "thanh": "F165",
+      "cot": false,
+      "asDocMm2": 0,
+      "tiSo": 0,
+      "asTrenMm2": 0,
+      "asDuoiMm2": 1139.9,
+      "asDaiMm2TrenM": 147.7,
+      "toHop": "THCB011"
+    },
+    {
+      "thanh": "F166",
+      "cot": false,
+      "asDocMm2": 0,
+      "tiSo": 0,
+      "asTrenMm2": 0,
+      "asDuoiMm2": 1002.2,
+      "asDaiMm2TrenM": 152,
+      "toHop": "THCB011"
+    },
+    {
+      "thanh": "F167",
+      "cot": false,
+      "asDocMm2": 0,
+      "tiSo": 0,
+      "asTrenMm2": 0,
+      "asDuoiMm2": 983.8,
+      "asDaiMm2TrenM": 185.1,
+      "toHop": "THCB011"
+    },
+    {
+      "thanh": "F168",
+      "cot": false,
+      "asDocMm2": 0,
+      "tiSo": 0,
+      "asTrenMm2": 0,
+      "asDuoiMm2": 824.5,
+      "asDaiMm2TrenM": 222.5,
+      "toHop": "THCB011"
+    },
+    {
+      "thanh": "F169",
+      "cot": false,
+      "asDocMm2": 0,
+      "tiSo": 0,
+      "asTrenMm2": 0,
+      "asDuoiMm2": 606.9,
+      "asDaiMm2TrenM": 243.9,
+      "toHop": "THCB011"
+    },
+    {
+      "thanh": "F170",
+      "cot": false,
+      "asDocMm2": 0,
+      "tiSo": 0,
+      "asTrenMm2": 0,
+      "asDuoiMm2": 464.7,
+      "asDaiMm2TrenM": 259.9,
+      "toHop": "THCB011"
+    },
+    {
+      "thanh": "F171",
+      "cot": false,
+      "asDocMm2": 0,
+      "tiSo": 0,
+      "asTrenMm2": 0,
+      "asDuoiMm2": 349.3,
+      "asDaiMm2TrenM": 297.4,
+      "toHop": "THCB011"
+    },
+    {
+      "thanh": "F172",
+      "cot": false,
+      "asDocMm2": 0,
+      "tiSo": 0,
+      "asTrenMm2": 0,
+      "asDuoiMm2": 51.7,
+      "asDaiMm2TrenM": 303.4,
+      "toHop": "THCB011"
+    },
+    {
+      "thanh": "F173",
+      "cot": false,
+      "asDocMm2": 0,
+      "tiSo": 0,
+      "asTrenMm2": 0,
+      "asDuoiMm2": 0,
+      "asDaiMm2TrenM": 1,
+      "toHop": "THCL003"
+    },
+    {
+      "thanh": "F174",
+      "cot": false,
+      "asDocMm2": 0,
+      "tiSo": 0,
+      "asTrenMm2": 2.7,
+      "asDuoiMm2": 0,
+      "asDaiMm2TrenM": 27.4,
+      "toHop": "THCB069"
+    },
+    {
+      "thanh": "F175",
+      "cot": false,
+      "asDocMm2": 0,
+      "tiSo": 0,
+      "asTrenMm2": 496,
+      "asDuoiMm2": 352.6,
+      "asDaiMm2TrenM": 483.7,
+      "toHop": "THCB070"
+    },
+    {
+      "thanh": "F176",
+      "cot": false,
+      "asDocMm2": 0,
+      "tiSo": 0,
+      "asTrenMm2": 515.5,
+      "asDuoiMm2": 151.8,
+      "asDaiMm2TrenM": 430.3,
+      "toHop": "THCB072"
+    },
+    {
+      "thanh": "F177",
+      "cot": false,
+      "asDocMm2": 0,
+      "tiSo": 0,
+      "asTrenMm2": 515.4,
+      "asDuoiMm2": 151.8,
+      "asDaiMm2TrenM": 430.3,
+      "toHop": "THCB070"
+    },
+    {
+      "thanh": "F178",
+      "cot": false,
+      "asDocMm2": 0,
+      "tiSo": 0,
+      "asTrenMm2": 496,
+      "asDuoiMm2": 352.5,
+      "asDaiMm2TrenM": 483.7,
+      "toHop": "THCB072"
+    },
+    {
+      "thanh": "F179",
+      "cot": false,
+      "asDocMm2": 0,
+      "tiSo": 0,
+      "asTrenMm2": 2.7,
+      "asDuoiMm2": 0,
+      "asDaiMm2TrenM": 27.4,
+      "toHop": "THCB031"
+    },
+    {
+      "thanh": "F202",
+      "cot": false,
+      "asDocMm2": 0,
+      "tiSo": 0,
+      "asTrenMm2": 0,
+      "asDuoiMm2": 0,
+      "asDaiMm2TrenM": 0.9,
+      "toHop": "THCL001"
+    },
+    {
+      "thanh": "F203",
+      "cot": false,
+      "asDocMm2": 0,
+      "tiSo": 0,
+      "asTrenMm2": 0,
+      "asDuoiMm2": 51.5,
+      "asDaiMm2TrenM": 301.9,
+      "toHop": "THCB011"
+    },
+    {
+      "thanh": "F204",
+      "cot": false,
+      "asDocMm2": 0,
+      "tiSo": 0,
+      "asTrenMm2": 0,
+      "asDuoiMm2": 347.7,
+      "asDaiMm2TrenM": 295.9,
+      "toHop": "THCB011"
+    },
+    {
+      "thanh": "F205",
+      "cot": false,
+      "asDocMm2": 0,
+      "tiSo": 0,
+      "asTrenMm2": 0,
+      "asDuoiMm2": 462.8,
+      "asDaiMm2TrenM": 259,
+      "toHop": "THCB011"
+    },
+    {
+      "thanh": "F206",
+      "cot": false,
+      "asDocMm2": 0,
+      "tiSo": 0,
+      "asTrenMm2": 0,
+      "asDuoiMm2": 604.6,
+      "asDaiMm2TrenM": 243.1,
+      "toHop": "THCB011"
+    },
+    {
+      "thanh": "F207",
+      "cot": false,
+      "asDocMm2": 0,
+      "tiSo": 0,
+      "asTrenMm2": 0,
+      "asDuoiMm2": 822,
+      "asDaiMm2TrenM": 222.1,
+      "toHop": "THCB011"
+    },
+    {
+      "thanh": "F208",
+      "cot": false,
+      "asDocMm2": 0,
+      "tiSo": 0,
+      "asTrenMm2": 0,
+      "asDuoiMm2": 981.5,
+      "asDaiMm2TrenM": 185.1,
+      "toHop": "THCB011"
+    },
+    {
+      "thanh": "F209",
+      "cot": false,
+      "asDocMm2": 0,
+      "tiSo": 0,
+      "asTrenMm2": 0,
+      "asDuoiMm2": 1000,
+      "asDaiMm2TrenM": 152.5,
+      "toHop": "THCB011"
+    },
+    {
+      "thanh": "F210",
+      "cot": false,
+      "asDocMm2": 0,
+      "tiSo": 0,
+      "asTrenMm2": 0,
+      "asDuoiMm2": 1138.5,
+      "asDaiMm2TrenM": 148.2,
+      "toHop": "THCB011"
+    },
+    {
+      "thanh": "F211",
+      "cot": false,
+      "asDocMm2": 0,
+      "tiSo": 0,
+      "asTrenMm2": 0,
+      "asDuoiMm2": 1237.6,
+      "asDaiMm2TrenM": 111.3,
+      "toHop": "THCB011"
+    },
+    {
+      "thanh": "F212",
+      "cot": false,
+      "asDocMm2": 0,
+      "tiSo": 0,
+      "asTrenMm2": 0,
+      "asDuoiMm2": 1268.3,
+      "asDaiMm2TrenM": 74.4,
+      "toHop": "THCB011"
+    },
+    {
+      "thanh": "F213",
+      "cot": false,
+      "asDocMm2": 0,
+      "tiSo": 0,
+      "asTrenMm2": 0,
+      "asDuoiMm2": 1297.4,
+      "asDaiMm2TrenM": 58.4,
+      "toHop": "THCB011"
+    },
+    {
+      "thanh": "F214",
+      "cot": false,
+      "asDocMm2": 0,
+      "tiSo": 0,
+      "asTrenMm2": 0,
+      "asDuoiMm2": 1317.6,
+      "asDaiMm2TrenM": 37.5,
+      "toHop": "THCB011"
+    },
+    {
+      "thanh": "F215",
+      "cot": false,
+      "asDocMm2": 0,
+      "tiSo": 0,
+      "asTrenMm2": 0,
+      "asDuoiMm2": 1317.6,
+      "asDaiMm2TrenM": 12.5,
+      "toHop": "THCB011"
+    },
+    {
+      "thanh": "F216",
+      "cot": false,
+      "asDocMm2": 0,
+      "tiSo": 0,
+      "asTrenMm2": 0,
+      "asDuoiMm2": 1317.6,
+      "asDaiMm2TrenM": 12.5,
+      "toHop": "THCB011"
+    },
+    {
+      "thanh": "F217",
+      "cot": false,
+      "asDocMm2": 0,
+      "tiSo": 0,
+      "asTrenMm2": 0,
+      "asDuoiMm2": 1317.6,
+      "asDaiMm2TrenM": 37.5,
+      "toHop": "THCB011"
+    },
+    {
+      "thanh": "F218",
+      "cot": false,
+      "asDocMm2": 0,
+      "tiSo": 0,
+      "asTrenMm2": 0,
+      "asDuoiMm2": 1297.4,
+      "asDaiMm2TrenM": 58.4,
+      "toHop": "THCB011"
+    },
+    {
+      "thanh": "F219",
+      "cot": false,
+      "asDocMm2": 0,
+      "tiSo": 0,
+      "asTrenMm2": 0,
+      "asDuoiMm2": 1268.3,
+      "asDaiMm2TrenM": 74.4,
+      "toHop": "THCB011"
+    },
+    {
+      "thanh": "F220",
+      "cot": false,
+      "asDocMm2": 0,
+      "tiSo": 0,
+      "asTrenMm2": 0,
+      "asDuoiMm2": 1237.6,
+      "asDaiMm2TrenM": 111.3,
+      "toHop": "THCB011"
+    },
+    {
+      "thanh": "F221",
+      "cot": false,
+      "asDocMm2": 0,
+      "tiSo": 0,
+      "asTrenMm2": 0,
+      "asDuoiMm2": 1138.5,
+      "asDaiMm2TrenM": 148.2,
+      "toHop": "THCB011"
+    },
+    {
+      "thanh": "F222",
+      "cot": false,
+      "asDocMm2": 0,
+      "tiSo": 0,
+      "asTrenMm2": 0,
+      "asDuoiMm2": 1000,
+      "asDaiMm2TrenM": 152.5,
+      "toHop": "THCB011"
+    },
+    {
+      "thanh": "F223",
+      "cot": false,
+      "asDocMm2": 0,
+      "tiSo": 0,
+      "asTrenMm2": 0,
+      "asDuoiMm2": 981.5,
+      "asDaiMm2TrenM": 185.1,
+      "toHop": "THCB011"
+    },
+    {
+      "thanh": "F224",
+      "cot": false,
+      "asDocMm2": 0,
+      "tiSo": 0,
+      "asTrenMm2": 0,
+      "asDuoiMm2": 822,
+      "asDaiMm2TrenM": 222.1,
+      "toHop": "THCB011"
+    },
+    {
+      "thanh": "F225",
+      "cot": false,
+      "asDocMm2": 0,
+      "tiSo": 0,
+      "asTrenMm2": 0,
+      "asDuoiMm2": 604.6,
+      "asDaiMm2TrenM": 243.1,
+      "toHop": "THCB011"
+    },
+    {
+      "thanh": "F226",
+      "cot": false,
+      "asDocMm2": 0,
+      "tiSo": 0,
+      "asTrenMm2": 0,
+      "asDuoiMm2": 462.8,
+      "asDaiMm2TrenM": 259,
+      "toHop": "THCB011"
+    },
+    {
+      "thanh": "F227",
+      "cot": false,
+      "asDocMm2": 0,
+      "tiSo": 0,
+      "asTrenMm2": 0,
+      "asDuoiMm2": 347.7,
+      "asDaiMm2TrenM": 295.9,
+      "toHop": "THCB011"
+    },
+    {
+      "thanh": "F228",
+      "cot": false,
+      "asDocMm2": 0,
+      "tiSo": 0,
+      "asTrenMm2": 0,
+      "asDuoiMm2": 51.5,
+      "asDaiMm2TrenM": 301.9,
+      "toHop": "THCB011"
+    },
+    {
+      "thanh": "F229",
+      "cot": false,
+      "asDocMm2": 0,
+      "tiSo": 0,
+      "asTrenMm2": 0,
+      "asDuoiMm2": 0,
+      "asDaiMm2TrenM": 0.9,
+      "toHop": "THCL003"
+    },
+    {
+      "thanh": "F248",
+      "cot": false,
+      "asDocMm2": 0,
+      "tiSo": 0,
+      "asTrenMm2": 0,
+      "asDuoiMm2": 0,
+      "asDaiMm2TrenM": 0.5,
+      "toHop": "THCL001"
+    },
+    {
+      "thanh": "F249",
+      "cot": false,
+      "asDocMm2": 0,
+      "tiSo": 0,
+      "asTrenMm2": 0,
+      "asDuoiMm2": 45,
+      "asDaiMm2TrenM": 264,
+      "toHop": "THCB001"
+    },
+    {
+      "thanh": "F250",
+      "cot": false,
+      "asDocMm2": 0,
+      "tiSo": 0,
+      "asTrenMm2": 0,
+      "asDuoiMm2": 304.4,
+      "asDaiMm2TrenM": 258.9,
+      "toHop": "THCB001"
+    },
+    {
+      "thanh": "F251",
+      "cot": false,
+      "asDocMm2": 0,
+      "tiSo": 0,
+      "asTrenMm2": 0,
+      "asDuoiMm2": 405.2,
+      "asDaiMm2TrenM": 226.9,
+      "toHop": "THCB001"
+    },
+    {
+      "thanh": "F252",
+      "cot": false,
+      "asDocMm2": 0,
+      "tiSo": 0,
+      "asTrenMm2": 0,
+      "asDuoiMm2": 529.6,
+      "asDaiMm2TrenM": 213.2,
+      "toHop": "THCB001"
+    },
+    {
+      "thanh": "F253",
+      "cot": false,
+      "asDocMm2": 0,
+      "tiSo": 0,
+      "asTrenMm2": 0,
+      "asDuoiMm2": 720.7,
+      "asDaiMm2TrenM": 194.9,
+      "toHop": "THCB001"
+    },
+    {
+      "thanh": "F254",
+      "cot": false,
+      "asDocMm2": 0,
+      "tiSo": 0,
+      "asTrenMm2": 0,
+      "asDuoiMm2": 861.4,
+      "asDaiMm2TrenM": 163,
+      "toHop": "THCB001"
+    },
+    {
+      "thanh": "F255",
+      "cot": false,
+      "asDocMm2": 0,
+      "tiSo": 0,
+      "asTrenMm2": 0,
+      "asDuoiMm2": 877.7,
+      "asDaiMm2TrenM": 134.7,
+      "toHop": "THCB001"
+    },
+    {
+      "thanh": "F256",
+      "cot": false,
+      "asDocMm2": 0,
+      "tiSo": 0,
+      "asTrenMm2": 0,
+      "asDuoiMm2": 1000.5,
+      "asDaiMm2TrenM": 131,
+      "toHop": "THCB001"
+    },
+    {
+      "thanh": "F257",
+      "cot": false,
+      "asDocMm2": 0,
+      "tiSo": 0,
+      "asTrenMm2": 0,
+      "asDuoiMm2": 1089.2,
+      "asDaiMm2TrenM": 99,
+      "toHop": "THCB001"
+    },
+    {
+      "thanh": "F258",
+      "cot": false,
+      "asDocMm2": 0,
+      "tiSo": 0,
+      "asTrenMm2": 0,
+      "asDuoiMm2": 1116.9,
+      "asDaiMm2TrenM": 67.1,
+      "toHop": "THCB001"
+    },
+    {
+      "thanh": "F259",
+      "cot": false,
+      "asDocMm2": 0,
+      "tiSo": 0,
+      "asTrenMm2": 0,
+      "asDuoiMm2": 1143.7,
+      "asDaiMm2TrenM": 53.3,
+      "toHop": "THCB001"
+    },
+    {
+      "thanh": "F260",
+      "cot": false,
+      "asDocMm2": 0,
+      "tiSo": 0,
+      "asTrenMm2": 0,
+      "asDuoiMm2": 1164.2,
+      "asDaiMm2TrenM": 35.1,
+      "toHop": "THCB001"
+    },
+    {
+      "thanh": "F261",
+      "cot": false,
+      "asDocMm2": 0,
+      "tiSo": 0,
+      "asTrenMm2": 0,
+      "asDuoiMm2": 1164.3,
+      "asDaiMm2TrenM": 7,
+      "toHop": "THCB001"
+    },
+    {
+      "thanh": "F262",
+      "cot": false,
+      "asDocMm2": 0,
+      "tiSo": 0,
+      "asTrenMm2": 0,
+      "asDuoiMm2": 1164.3,
+      "asDaiMm2TrenM": 7,
+      "toHop": "THCB001"
+    },
+    {
+      "thanh": "F263",
+      "cot": false,
+      "asDocMm2": 0,
+      "tiSo": 0,
+      "asTrenMm2": 0,
+      "asDuoiMm2": 1164.2,
+      "asDaiMm2TrenM": 35.1,
+      "toHop": "THCB001"
+    },
+    {
+      "thanh": "F264",
+      "cot": false,
+      "asDocMm2": 0,
+      "tiSo": 0,
+      "asTrenMm2": 0,
+      "asDuoiMm2": 1143.7,
+      "asDaiMm2TrenM": 53.3,
+      "toHop": "THCB001"
+    },
+    {
+      "thanh": "F265",
+      "cot": false,
+      "asDocMm2": 0,
+      "tiSo": 0,
+      "asTrenMm2": 0,
+      "asDuoiMm2": 1116.9,
+      "asDaiMm2TrenM": 67.1,
+      "toHop": "THCB001"
+    },
+    {
+      "thanh": "F266",
+      "cot": false,
+      "asDocMm2": 0,
+      "tiSo": 0,
+      "asTrenMm2": 0,
+      "asDuoiMm2": 1089.2,
+      "asDaiMm2TrenM": 99,
+      "toHop": "THCB001"
+    },
+    {
+      "thanh": "F267",
+      "cot": false,
+      "asDocMm2": 0,
+      "tiSo": 0,
+      "asTrenMm2": 0,
+      "asDuoiMm2": 1000.5,
+      "asDaiMm2TrenM": 131,
+      "toHop": "THCB001"
+    },
+    {
+      "thanh": "F268",
+      "cot": false,
+      "asDocMm2": 0,
+      "tiSo": 0,
+      "asTrenMm2": 0,
+      "asDuoiMm2": 877.7,
+      "asDaiMm2TrenM": 134.7,
+      "toHop": "THCB001"
+    },
+    {
+      "thanh": "F269",
+      "cot": false,
+      "asDocMm2": 0,
+      "tiSo": 0,
+      "asTrenMm2": 0,
+      "asDuoiMm2": 861.4,
+      "asDaiMm2TrenM": 163,
+      "toHop": "THCB001"
+    },
+    {
+      "thanh": "F270",
+      "cot": false,
+      "asDocMm2": 0,
+      "tiSo": 0,
+      "asTrenMm2": 0,
+      "asDuoiMm2": 720.7,
+      "asDaiMm2TrenM": 194.9,
+      "toHop": "THCB001"
+    },
+    {
+      "thanh": "F271",
+      "cot": false,
+      "asDocMm2": 0,
+      "tiSo": 0,
+      "asTrenMm2": 0,
+      "asDuoiMm2": 529.6,
+      "asDaiMm2TrenM": 213.2,
+      "toHop": "THCB001"
+    },
+    {
+      "thanh": "F272",
+      "cot": false,
+      "asDocMm2": 0,
+      "tiSo": 0,
+      "asTrenMm2": 0,
+      "asDuoiMm2": 405.2,
+      "asDaiMm2TrenM": 226.9,
+      "toHop": "THCB001"
+    },
+    {
+      "thanh": "F273",
+      "cot": false,
+      "asDocMm2": 0,
+      "tiSo": 0,
+      "asTrenMm2": 0,
+      "asDuoiMm2": 304.4,
+      "asDaiMm2TrenM": 258.9,
+      "toHop": "THCB001"
+    },
+    {
+      "thanh": "F274",
+      "cot": false,
+      "asDocMm2": 0,
+      "tiSo": 0,
+      "asTrenMm2": 0,
+      "asDuoiMm2": 45,
+      "asDaiMm2TrenM": 264,
+      "toHop": "THCB001"
+    },
+    {
+      "thanh": "F275",
+      "cot": false,
+      "asDocMm2": 0,
+      "tiSo": 0,
+      "asTrenMm2": 0,
+      "asDuoiMm2": 0,
+      "asDaiMm2TrenM": 0.5,
+      "toHop": "THCL003"
+    },
+    {
+      "thanh": "F294",
+      "cot": false,
+      "asDocMm2": 0,
+      "tiSo": 0,
+      "asTrenMm2": 0,
+      "asDuoiMm2": 0,
+      "asDaiMm2TrenM": 0.5,
+      "toHop": "THCL001"
+    },
+    {
+      "thanh": "F295",
+      "cot": false,
+      "asDocMm2": 0,
+      "tiSo": 0,
+      "asTrenMm2": 0,
+      "asDuoiMm2": 45,
+      "asDaiMm2TrenM": 264,
+      "toHop": "THCB001"
+    },
+    {
+      "thanh": "F296",
+      "cot": false,
+      "asDocMm2": 0,
+      "tiSo": 0,
+      "asTrenMm2": 0,
+      "asDuoiMm2": 304.4,
+      "asDaiMm2TrenM": 258.9,
+      "toHop": "THCB001"
+    },
+    {
+      "thanh": "F297",
+      "cot": false,
+      "asDocMm2": 0,
+      "tiSo": 0,
+      "asTrenMm2": 0,
+      "asDuoiMm2": 405.2,
+      "asDaiMm2TrenM": 226.9,
+      "toHop": "THCB001"
+    },
+    {
+      "thanh": "F298",
+      "cot": false,
+      "asDocMm2": 0,
+      "tiSo": 0,
+      "asTrenMm2": 0,
+      "asDuoiMm2": 529.6,
+      "asDaiMm2TrenM": 213.2,
+      "toHop": "THCB001"
+    },
+    {
+      "thanh": "F299",
+      "cot": false,
+      "asDocMm2": 0,
+      "tiSo": 0,
+      "asTrenMm2": 0,
+      "asDuoiMm2": 720.7,
+      "asDaiMm2TrenM": 194.9,
+      "toHop": "THCB001"
+    },
+    {
+      "thanh": "F300",
+      "cot": false,
+      "asDocMm2": 0,
+      "tiSo": 0,
+      "asTrenMm2": 0,
+      "asDuoiMm2": 861.3,
+      "asDaiMm2TrenM": 163,
+      "toHop": "THCB001"
+    },
+    {
+      "thanh": "F301",
+      "cot": false,
+      "asDocMm2": 0,
+      "tiSo": 0,
+      "asTrenMm2": 0,
+      "asDuoiMm2": 877.6,
+      "asDaiMm2TrenM": 134.7,
+      "toHop": "THCB001"
+    },
+    {
+      "thanh": "F302",
+      "cot": false,
+      "asDocMm2": 0,
+      "tiSo": 0,
+      "asTrenMm2": 0,
+      "asDuoiMm2": 1000.4,
+      "asDaiMm2TrenM": 131,
+      "toHop": "THCB001"
+    },
+    {
+      "thanh": "F303",
+      "cot": false,
+      "asDocMm2": 0,
+      "tiSo": 0,
+      "asTrenMm2": 0,
+      "asDuoiMm2": 1089.1,
+      "asDaiMm2TrenM": 99,
+      "toHop": "THCB001"
+    },
+    {
+      "thanh": "F304",
+      "cot": false,
+      "asDocMm2": 0,
+      "tiSo": 0,
+      "asTrenMm2": 0,
+      "asDuoiMm2": 1116.9,
+      "asDaiMm2TrenM": 67.1,
+      "toHop": "THCB001"
+    },
+    {
+      "thanh": "F305",
+      "cot": false,
+      "asDocMm2": 0,
+      "tiSo": 0,
+      "asTrenMm2": 0,
+      "asDuoiMm2": 1143.6,
+      "asDaiMm2TrenM": 53.3,
+      "toHop": "THCB001"
+    },
+    {
+      "thanh": "F306",
+      "cot": false,
+      "asDocMm2": 0,
+      "tiSo": 0,
+      "asTrenMm2": 0,
+      "asDuoiMm2": 1164.1,
+      "asDaiMm2TrenM": 35.1,
+      "toHop": "THCB001"
+    },
+    {
+      "thanh": "F307",
+      "cot": false,
+      "asDocMm2": 0,
+      "tiSo": 0,
+      "asTrenMm2": 0,
+      "asDuoiMm2": 1164.2,
+      "asDaiMm2TrenM": 6.9,
+      "toHop": "THCB001"
+    },
+    {
+      "thanh": "F308",
+      "cot": false,
+      "asDocMm2": 0,
+      "tiSo": 0,
+      "asTrenMm2": 0,
+      "asDuoiMm2": 1164.2,
+      "asDaiMm2TrenM": 6.9,
+      "toHop": "THCB001"
+    },
+    {
+      "thanh": "F309",
+      "cot": false,
+      "asDocMm2": 0,
+      "tiSo": 0,
+      "asTrenMm2": 0,
+      "asDuoiMm2": 1164.1,
+      "asDaiMm2TrenM": 35.1,
+      "toHop": "THCB001"
+    },
+    {
+      "thanh": "F310",
+      "cot": false,
+      "asDocMm2": 0,
+      "tiSo": 0,
+      "asTrenMm2": 0,
+      "asDuoiMm2": 1143.6,
+      "asDaiMm2TrenM": 53.3,
+      "toHop": "THCB001"
+    },
+    {
+      "thanh": "F311",
+      "cot": false,
+      "asDocMm2": 0,
+      "tiSo": 0,
+      "asTrenMm2": 0,
+      "asDuoiMm2": 1116.9,
+      "asDaiMm2TrenM": 67.1,
+      "toHop": "THCB001"
+    },
+    {
+      "thanh": "F312",
+      "cot": false,
+      "asDocMm2": 0,
+      "tiSo": 0,
+      "asTrenMm2": 0,
+      "asDuoiMm2": 1089.1,
+      "asDaiMm2TrenM": 99,
+      "toHop": "THCB001"
+    },
+    {
+      "thanh": "F313",
+      "cot": false,
+      "asDocMm2": 0,
+      "tiSo": 0,
+      "asTrenMm2": 0,
+      "asDuoiMm2": 1000.4,
+      "asDaiMm2TrenM": 131,
+      "toHop": "THCB001"
+    },
+    {
+      "thanh": "F314",
+      "cot": false,
+      "asDocMm2": 0,
+      "tiSo": 0,
+      "asTrenMm2": 0,
+      "asDuoiMm2": 877.6,
+      "asDaiMm2TrenM": 134.7,
+      "toHop": "THCB001"
+    },
+    {
+      "thanh": "F315",
+      "cot": false,
+      "asDocMm2": 0,
+      "tiSo": 0,
+      "asTrenMm2": 0,
+      "asDuoiMm2": 861.3,
+      "asDaiMm2TrenM": 163,
+      "toHop": "THCB001"
+    },
+    {
+      "thanh": "F316",
+      "cot": false,
+      "asDocMm2": 0,
+      "tiSo": 0,
+      "asTrenMm2": 0,
+      "asDuoiMm2": 720.7,
+      "asDaiMm2TrenM": 194.9,
+      "toHop": "THCB001"
+    },
+    {
+      "thanh": "F317",
+      "cot": false,
+      "asDocMm2": 0,
+      "tiSo": 0,
+      "asTrenMm2": 0,
+      "asDuoiMm2": 529.6,
+      "asDaiMm2TrenM": 213.2,
+      "toHop": "THCB001"
+    },
+    {
+      "thanh": "F318",
+      "cot": false,
+      "asDocMm2": 0,
+      "tiSo": 0,
+      "asTrenMm2": 0,
+      "asDuoiMm2": 405.2,
+      "asDaiMm2TrenM": 226.9,
+      "toHop": "THCB001"
+    },
+    {
+      "thanh": "F319",
+      "cot": false,
+      "asDocMm2": 0,
+      "tiSo": 0,
+      "asTrenMm2": 0,
+      "asDuoiMm2": 304.4,
+      "asDaiMm2TrenM": 258.9,
+      "toHop": "THCB001"
+    },
+    {
+      "thanh": "F320",
+      "cot": false,
+      "asDocMm2": 0,
+      "tiSo": 0,
+      "asTrenMm2": 0,
+      "asDuoiMm2": 45,
+      "asDaiMm2TrenM": 264,
+      "toHop": "THCB001"
+    },
+    {
+      "thanh": "F321",
+      "cot": false,
+      "asDocMm2": 0,
+      "tiSo": 0,
+      "asTrenMm2": 0,
+      "asDuoiMm2": 0,
+      "asDaiMm2TrenM": 0.5,
+      "toHop": "THCL003"
+    },
+    {
+      "thanh": "F340",
+      "cot": false,
+      "asDocMm2": 0,
+      "tiSo": 0,
+      "asTrenMm2": 0,
+      "asDuoiMm2": 0,
+      "asDaiMm2TrenM": 0.9,
+      "toHop": "THCL001"
+    },
+    {
+      "thanh": "F341",
+      "cot": false,
+      "asDocMm2": 0,
+      "tiSo": 0,
+      "asTrenMm2": 0,
+      "asDuoiMm2": 51.5,
+      "asDaiMm2TrenM": 301.9,
+      "toHop": "THCB001"
+    },
+    {
+      "thanh": "F342",
+      "cot": false,
+      "asDocMm2": 0,
+      "tiSo": 0,
+      "asTrenMm2": 0,
+      "asDuoiMm2": 347.7,
+      "asDaiMm2TrenM": 295.9,
+      "toHop": "THCB001"
+    },
+    {
+      "thanh": "F343",
+      "cot": false,
+      "asDocMm2": 0,
+      "tiSo": 0,
+      "asTrenMm2": 0,
+      "asDuoiMm2": 462.8,
+      "asDaiMm2TrenM": 259,
+      "toHop": "THCB001"
+    },
+    {
+      "thanh": "F344",
+      "cot": false,
+      "asDocMm2": 0,
+      "tiSo": 0,
+      "asTrenMm2": 0,
+      "asDuoiMm2": 604.6,
+      "asDaiMm2TrenM": 243.1,
+      "toHop": "THCB001"
+    },
+    {
+      "thanh": "F345",
+      "cot": false,
+      "asDocMm2": 0,
+      "tiSo": 0,
+      "asTrenMm2": 0,
+      "asDuoiMm2": 822,
+      "asDaiMm2TrenM": 222.1,
+      "toHop": "THCB001"
+    },
+    {
+      "thanh": "F346",
+      "cot": false,
+      "asDocMm2": 0,
+      "tiSo": 0,
+      "asTrenMm2": 0,
+      "asDuoiMm2": 981.5,
+      "asDaiMm2TrenM": 185.1,
+      "toHop": "THCB001"
+    },
+    {
+      "thanh": "F347",
+      "cot": false,
+      "asDocMm2": 0,
+      "tiSo": 0,
+      "asTrenMm2": 0,
+      "asDuoiMm2": 1000,
+      "asDaiMm2TrenM": 152.5,
+      "toHop": "THCB001"
+    },
+    {
+      "thanh": "F348",
+      "cot": false,
+      "asDocMm2": 0,
+      "tiSo": 0,
+      "asTrenMm2": 0,
+      "asDuoiMm2": 1138.5,
+      "asDaiMm2TrenM": 148.2,
+      "toHop": "THCB001"
+    },
+    {
+      "thanh": "F349",
+      "cot": false,
+      "asDocMm2": 0,
+      "tiSo": 0,
+      "asTrenMm2": 0,
+      "asDuoiMm2": 1237.7,
+      "asDaiMm2TrenM": 111.3,
+      "toHop": "THCB001"
+    },
+    {
+      "thanh": "F350",
+      "cot": false,
+      "asDocMm2": 0,
+      "tiSo": 0,
+      "asTrenMm2": 0,
+      "asDuoiMm2": 1268.3,
+      "asDaiMm2TrenM": 74.4,
+      "toHop": "THCB001"
+    },
+    {
+      "thanh": "F351",
+      "cot": false,
+      "asDocMm2": 0,
+      "tiSo": 0,
+      "asTrenMm2": 0,
+      "asDuoiMm2": 1297.4,
+      "asDaiMm2TrenM": 58.4,
+      "toHop": "THCB001"
+    },
+    {
+      "thanh": "F352",
+      "cot": false,
+      "asDocMm2": 0,
+      "tiSo": 0,
+      "asTrenMm2": 0,
+      "asDuoiMm2": 1317.6,
+      "asDaiMm2TrenM": 37.5,
+      "toHop": "THCB001"
+    },
+    {
+      "thanh": "F353",
+      "cot": false,
+      "asDocMm2": 0,
+      "tiSo": 0,
+      "asTrenMm2": 0,
+      "asDuoiMm2": 1317.6,
+      "asDaiMm2TrenM": 11.5,
+      "toHop": "THCB001"
+    },
+    {
+      "thanh": "F354",
+      "cot": false,
+      "asDocMm2": 0,
+      "tiSo": 0,
+      "asTrenMm2": 0,
+      "asDuoiMm2": 1317.6,
+      "asDaiMm2TrenM": 11.5,
+      "toHop": "THCB001"
+    },
+    {
+      "thanh": "F355",
+      "cot": false,
+      "asDocMm2": 0,
+      "tiSo": 0,
+      "asTrenMm2": 0,
+      "asDuoiMm2": 1317.6,
+      "asDaiMm2TrenM": 37.5,
+      "toHop": "THCB001"
+    },
+    {
+      "thanh": "F356",
+      "cot": false,
+      "asDocMm2": 0,
+      "tiSo": 0,
+      "asTrenMm2": 0,
+      "asDuoiMm2": 1297.4,
+      "asDaiMm2TrenM": 58.4,
+      "toHop": "THCB001"
+    },
+    {
+      "thanh": "F357",
+      "cot": false,
+      "asDocMm2": 0,
+      "tiSo": 0,
+      "asTrenMm2": 0,
+      "asDuoiMm2": 1268.3,
+      "asDaiMm2TrenM": 74.4,
+      "toHop": "THCB001"
+    },
+    {
+      "thanh": "F358",
+      "cot": false,
+      "asDocMm2": 0,
+      "tiSo": 0,
+      "asTrenMm2": 0,
+      "asDuoiMm2": 1237.7,
+      "asDaiMm2TrenM": 111.3,
+      "toHop": "THCB001"
+    },
+    {
+      "thanh": "F359",
+      "cot": false,
+      "asDocMm2": 0,
+      "tiSo": 0,
+      "asTrenMm2": 0,
+      "asDuoiMm2": 1138.5,
+      "asDaiMm2TrenM": 148.2,
+      "toHop": "THCB001"
+    },
+    {
+      "thanh": "F360",
+      "cot": false,
+      "asDocMm2": 0,
+      "tiSo": 0,
+      "asTrenMm2": 0,
+      "asDuoiMm2": 1000,
+      "asDaiMm2TrenM": 152.5,
+      "toHop": "THCB001"
+    },
+    {
+      "thanh": "F361",
+      "cot": false,
+      "asDocMm2": 0,
+      "tiSo": 0,
+      "asTrenMm2": 0,
+      "asDuoiMm2": 981.5,
+      "asDaiMm2TrenM": 185.1,
+      "toHop": "THCB001"
+    },
+    {
+      "thanh": "F362",
+      "cot": false,
+      "asDocMm2": 0,
+      "tiSo": 0,
+      "asTrenMm2": 0,
+      "asDuoiMm2": 822,
+      "asDaiMm2TrenM": 222.1,
+      "toHop": "THCB001"
+    },
+    {
+      "thanh": "F363",
+      "cot": false,
+      "asDocMm2": 0,
+      "tiSo": 0,
+      "asTrenMm2": 0,
+      "asDuoiMm2": 604.6,
+      "asDaiMm2TrenM": 243.1,
+      "toHop": "THCB001"
+    },
+    {
+      "thanh": "F364",
+      "cot": false,
+      "asDocMm2": 0,
+      "tiSo": 0,
+      "asTrenMm2": 0,
+      "asDuoiMm2": 462.8,
+      "asDaiMm2TrenM": 259,
+      "toHop": "THCB001"
+    },
+    {
+      "thanh": "F365",
+      "cot": false,
+      "asDocMm2": 0,
+      "tiSo": 0,
+      "asTrenMm2": 0,
+      "asDuoiMm2": 347.7,
+      "asDaiMm2TrenM": 295.9,
+      "toHop": "THCB001"
+    },
+    {
+      "thanh": "F366",
+      "cot": false,
+      "asDocMm2": 0,
+      "tiSo": 0,
+      "asTrenMm2": 0,
+      "asDuoiMm2": 51.5,
+      "asDaiMm2TrenM": 301.9,
+      "toHop": "THCB001"
+    },
+    {
+      "thanh": "F367",
+      "cot": false,
+      "asDocMm2": 0,
+      "tiSo": 0,
+      "asTrenMm2": 0,
+      "asDuoiMm2": 0,
+      "asDaiMm2TrenM": 0.9,
+      "toHop": "THCL003"
+    },
+    {
+      "thanh": "F382",
+      "cot": false,
+      "asDocMm2": 0,
+      "tiSo": 0,
+      "asTrenMm2": 0,
+      "asDuoiMm2": 0,
+      "asDaiMm2TrenM": 1,
+      "toHop": "THCL001"
+    },
+    {
+      "thanh": "F383",
+      "cot": false,
+      "asDocMm2": 0,
+      "tiSo": 0,
+      "asTrenMm2": 0,
+      "asDuoiMm2": 52.4,
+      "asDaiMm2TrenM": 307.4,
+      "toHop": "THCB001"
+    },
+    {
+      "thanh": "F384",
+      "cot": false,
+      "asDocMm2": 0,
+      "tiSo": 0,
+      "asTrenMm2": 0,
+      "asDuoiMm2": 354.2,
+      "asDaiMm2TrenM": 301.3,
+      "toHop": "THCB001"
+    },
+    {
+      "thanh": "F385",
+      "cot": false,
+      "asDocMm2": 0,
+      "tiSo": 0,
+      "asTrenMm2": 0,
+      "asDuoiMm2": 471.5,
+      "asDaiMm2TrenM": 263.9,
+      "toHop": "THCB001"
+    },
+    {
+      "thanh": "F386",
+      "cot": false,
+      "asDocMm2": 0,
+      "tiSo": 0,
+      "asTrenMm2": 0,
+      "asDuoiMm2": 616,
+      "asDaiMm2TrenM": 247.9,
+      "toHop": "THCB001"
+    },
+    {
+      "thanh": "F387",
+      "cot": false,
+      "asDocMm2": 0,
+      "tiSo": 0,
+      "asTrenMm2": 0,
+      "asDuoiMm2": 837.9,
+      "asDaiMm2TrenM": 226.5,
+      "toHop": "THCB001"
+    },
+    {
+      "thanh": "F388",
+      "cot": false,
+      "asDocMm2": 0,
+      "tiSo": 0,
+      "asTrenMm2": 0,
+      "asDuoiMm2": 1001,
+      "asDaiMm2TrenM": 189.1,
+      "toHop": "THCB001"
+    },
+    {
+      "thanh": "F389",
+      "cot": false,
+      "asDocMm2": 0,
+      "tiSo": 0,
+      "asTrenMm2": 0,
+      "asDuoiMm2": 1019.8,
+      "asDaiMm2TrenM": 156,
+      "toHop": "THCB001"
+    },
+    {
+      "thanh": "F390",
+      "cot": false,
+      "asDocMm2": 0,
+      "tiSo": 0,
+      "asTrenMm2": 0,
+      "asDuoiMm2": 1161.8,
+      "asDaiMm2TrenM": 151.7,
+      "toHop": "THCB001"
+    },
+    {
+      "thanh": "F391",
+      "cot": false,
+      "asDocMm2": 0,
+      "tiSo": 0,
+      "asTrenMm2": 0,
+      "asDuoiMm2": 1263.8,
+      "asDaiMm2TrenM": 114.2,
+      "toHop": "THCB001"
+    },
+    {
+      "thanh": "F392",
+      "cot": false,
+      "asDocMm2": 0,
+      "tiSo": 0,
+      "asTrenMm2": 0,
+      "asDuoiMm2": 1295.5,
+      "asDaiMm2TrenM": 76.8,
+      "toHop": "THCB001"
+    },
+    {
+      "thanh": "F393",
+      "cot": false,
+      "asDocMm2": 0,
+      "tiSo": 0,
+      "asTrenMm2": 0,
+      "asDuoiMm2": 1325.9,
+      "asDaiMm2TrenM": 60.7,
+      "toHop": "THCB001"
+    },
+    {
+      "thanh": "F394",
+      "cot": false,
+      "asDocMm2": 0,
+      "tiSo": 0,
+      "asTrenMm2": 0,
+      "asDuoiMm2": 1348,
+      "asDaiMm2TrenM": 39.4,
+      "toHop": "THCB001"
+    },
+    {
+      "thanh": "F395",
+      "cot": false,
+      "asDocMm2": 0,
+      "tiSo": 0,
+      "asTrenMm2": 0,
+      "asDuoiMm2": 1348,
+      "asDaiMm2TrenM": 12.5,
+      "toHop": "THCB001"
+    },
+    {
+      "thanh": "F396",
+      "cot": false,
+      "asDocMm2": 0,
+      "tiSo": 0,
+      "asTrenMm2": 0,
+      "asDuoiMm2": 1348,
+      "asDaiMm2TrenM": 12.5,
+      "toHop": "THCB001"
+    },
+    {
+      "thanh": "F397",
+      "cot": false,
+      "asDocMm2": 0,
+      "tiSo": 0,
+      "asTrenMm2": 0,
+      "asDuoiMm2": 1348,
+      "asDaiMm2TrenM": 39.4,
+      "toHop": "THCB001"
+    },
+    {
+      "thanh": "F398",
+      "cot": false,
+      "asDocMm2": 0,
+      "tiSo": 0,
+      "asTrenMm2": 0,
+      "asDuoiMm2": 1325.9,
+      "asDaiMm2TrenM": 60.7,
+      "toHop": "THCB001"
+    },
+    {
+      "thanh": "F399",
+      "cot": false,
+      "asDocMm2": 0,
+      "tiSo": 0,
+      "asTrenMm2": 0,
+      "asDuoiMm2": 1295.5,
+      "asDaiMm2TrenM": 76.8,
+      "toHop": "THCB001"
+    },
+    {
+      "thanh": "F400",
+      "cot": false,
+      "asDocMm2": 0,
+      "tiSo": 0,
+      "asTrenMm2": 0,
+      "asDuoiMm2": 1263.8,
+      "asDaiMm2TrenM": 114.2,
+      "toHop": "THCB001"
+    },
+    {
+      "thanh": "F401",
+      "cot": false,
+      "asDocMm2": 0,
+      "tiSo": 0,
+      "asTrenMm2": 0,
+      "asDuoiMm2": 1161.8,
+      "asDaiMm2TrenM": 151.7,
+      "toHop": "THCB001"
+    },
+    {
+      "thanh": "F402",
+      "cot": false,
+      "asDocMm2": 0,
+      "tiSo": 0,
+      "asTrenMm2": 0,
+      "asDuoiMm2": 1019.8,
+      "asDaiMm2TrenM": 156,
+      "toHop": "THCB001"
+    },
+    {
+      "thanh": "F403",
+      "cot": false,
+      "asDocMm2": 0,
+      "tiSo": 0,
+      "asTrenMm2": 0,
+      "asDuoiMm2": 1001,
+      "asDaiMm2TrenM": 189.1,
+      "toHop": "THCB001"
+    },
+    {
+      "thanh": "F404",
+      "cot": false,
+      "asDocMm2": 0,
+      "tiSo": 0,
+      "asTrenMm2": 0,
+      "asDuoiMm2": 837.9,
+      "asDaiMm2TrenM": 226.5,
+      "toHop": "THCB001"
+    },
+    {
+      "thanh": "F405",
+      "cot": false,
+      "asDocMm2": 0,
+      "tiSo": 0,
+      "asTrenMm2": 0,
+      "asDuoiMm2": 616,
+      "asDaiMm2TrenM": 247.9,
+      "toHop": "THCB001"
+    },
+    {
+      "thanh": "F406",
+      "cot": false,
+      "asDocMm2": 0,
+      "tiSo": 0,
+      "asTrenMm2": 0,
+      "asDuoiMm2": 471.5,
+      "asDaiMm2TrenM": 263.9,
+      "toHop": "THCB001"
+    },
+    {
+      "thanh": "F407",
+      "cot": false,
+      "asDocMm2": 0,
+      "tiSo": 0,
+      "asTrenMm2": 0,
+      "asDuoiMm2": 354.2,
+      "asDaiMm2TrenM": 301.3,
+      "toHop": "THCB001"
+    },
+    {
+      "thanh": "F408",
+      "cot": false,
+      "asDocMm2": 0,
+      "tiSo": 0,
+      "asTrenMm2": 0,
+      "asDuoiMm2": 52.4,
+      "asDaiMm2TrenM": 307.4,
+      "toHop": "THCB001"
+    },
+    {
+      "thanh": "F409",
+      "cot": false,
+      "asDocMm2": 0,
+      "tiSo": 0,
+      "asTrenMm2": 0,
+      "asDuoiMm2": 0,
+      "asDaiMm2TrenM": 1,
+      "toHop": "THCL003"
+    },
+    {
+      "thanh": "F428",
+      "cot": false,
+      "asDocMm2": 0,
+      "tiSo": 0,
+      "asTrenMm2": 0,
+      "asDuoiMm2": 0,
+      "asDaiMm2TrenM": 1,
+      "toHop": "THCL001"
+    },
+    {
+      "thanh": "F429",
+      "cot": false,
+      "asDocMm2": 0,
+      "tiSo": 0,
+      "asTrenMm2": 0,
+      "asDuoiMm2": 52.2,
+      "asDaiMm2TrenM": 306.4,
+      "toHop": "THCB001"
+    },
+    {
+      "thanh": "F430",
+      "cot": false,
+      "asDocMm2": 0,
+      "tiSo": 0,
+      "asTrenMm2": 0,
+      "asDuoiMm2": 353,
+      "asDaiMm2TrenM": 300.3,
+      "toHop": "THCB001"
+    },
+    {
+      "thanh": "F431",
+      "cot": false,
+      "asDocMm2": 0,
+      "tiSo": 0,
+      "asTrenMm2": 0,
+      "asDuoiMm2": 469.8,
+      "asDaiMm2TrenM": 262.9,
+      "toHop": "THCB001"
+    },
+    {
+      "thanh": "F432",
+      "cot": false,
+      "asDocMm2": 0,
+      "tiSo": 0,
+      "asTrenMm2": 0,
+      "asDuoiMm2": 613.8,
+      "asDaiMm2TrenM": 246.9,
+      "toHop": "THCB001"
+    },
+    {
+      "thanh": "F433",
+      "cot": false,
+      "asDocMm2": 0,
+      "tiSo": 0,
+      "asTrenMm2": 0,
+      "asDuoiMm2": 834.6,
+      "asDaiMm2TrenM": 225.5,
+      "toHop": "THCB001"
+    },
+    {
+      "thanh": "F434",
+      "cot": false,
+      "asDocMm2": 0,
+      "tiSo": 0,
+      "asTrenMm2": 0,
+      "asDuoiMm2": 996.7,
+      "asDaiMm2TrenM": 188.1,
+      "toHop": "THCB001"
+    },
+    {
+      "thanh": "F435",
+      "cot": false,
+      "asDocMm2": 0,
+      "tiSo": 0,
+      "asTrenMm2": 0,
+      "asDuoiMm2": 1015.4,
+      "asDaiMm2TrenM": 155,
+      "toHop": "THCB001"
+    },
+    {
+      "thanh": "F436",
+      "cot": false,
+      "asDocMm2": 0,
+      "tiSo": 0,
+      "asTrenMm2": 0,
+      "asDuoiMm2": 1156.4,
+      "asDaiMm2TrenM": 150.7,
+      "toHop": "THCB001"
+    },
+    {
+      "thanh": "F437",
+      "cot": false,
+      "asDocMm2": 0,
+      "tiSo": 0,
+      "asTrenMm2": 0,
+      "asDuoiMm2": 1257.3,
+      "asDaiMm2TrenM": 113.3,
+      "toHop": "THCB001"
+    },
+    {
+      "thanh": "F438",
+      "cot": false,
+      "asDocMm2": 0,
+      "tiSo": 0,
+      "asTrenMm2": 0,
+      "asDuoiMm2": 1288.6,
+      "asDaiMm2TrenM": 75.8,
+      "toHop": "THCB001"
+    },
+    {
+      "thanh": "F439",
+      "cot": false,
+      "asDocMm2": 0,
+      "tiSo": 0,
+      "asTrenMm2": 0,
+      "asDuoiMm2": 1318.3,
+      "asDaiMm2TrenM": 59.7,
+      "toHop": "THCB001"
+    },
+    {
+      "thanh": "F440",
+      "cot": false,
+      "asDocMm2": 0,
+      "tiSo": 0,
+      "asTrenMm2": 0,
+      "asDuoiMm2": 1339.4,
+      "asDaiMm2TrenM": 39.1,
+      "toHop": "THCB001"
+    },
+    {
+      "thanh": "F441",
+      "cot": false,
+      "asDocMm2": 0,
+      "tiSo": 0,
+      "asTrenMm2": 0,
+      "asDuoiMm2": 1339.4,
+      "asDaiMm2TrenM": 14.5,
+      "toHop": "THCB001"
+    },
+    {
+      "thanh": "F442",
+      "cot": false,
+      "asDocMm2": 0,
+      "tiSo": 0,
+      "asTrenMm2": 0,
+      "asDuoiMm2": 1339.4,
+      "asDaiMm2TrenM": 14.5,
+      "toHop": "THCB001"
+    },
+    {
+      "thanh": "F443",
+      "cot": false,
+      "asDocMm2": 0,
+      "tiSo": 0,
+      "asTrenMm2": 0,
+      "asDuoiMm2": 1339.4,
+      "asDaiMm2TrenM": 39.1,
+      "toHop": "THCB001"
+    },
+    {
+      "thanh": "F444",
+      "cot": false,
+      "asDocMm2": 0,
+      "tiSo": 0,
+      "asTrenMm2": 0,
+      "asDuoiMm2": 1318.3,
+      "asDaiMm2TrenM": 59.7,
+      "toHop": "THCB001"
+    },
+    {
+      "thanh": "F445",
+      "cot": false,
+      "asDocMm2": 0,
+      "tiSo": 0,
+      "asTrenMm2": 0,
+      "asDuoiMm2": 1288.6,
+      "asDaiMm2TrenM": 75.8,
+      "toHop": "THCB001"
+    },
+    {
+      "thanh": "F446",
+      "cot": false,
+      "asDocMm2": 0,
+      "tiSo": 0,
+      "asTrenMm2": 0,
+      "asDuoiMm2": 1257.3,
+      "asDaiMm2TrenM": 113.3,
+      "toHop": "THCB001"
+    },
+    {
+      "thanh": "F447",
+      "cot": false,
+      "asDocMm2": 0,
+      "tiSo": 0,
+      "asTrenMm2": 0,
+      "asDuoiMm2": 1156.4,
+      "asDaiMm2TrenM": 150.7,
+      "toHop": "THCB001"
+    },
+    {
+      "thanh": "F448",
+      "cot": false,
+      "asDocMm2": 0,
+      "tiSo": 0,
+      "asTrenMm2": 0,
+      "asDuoiMm2": 1015.4,
+      "asDaiMm2TrenM": 155,
+      "toHop": "THCB001"
+    },
+    {
+      "thanh": "F449",
+      "cot": false,
+      "asDocMm2": 0,
+      "tiSo": 0,
+      "asTrenMm2": 0,
+      "asDuoiMm2": 996.7,
+      "asDaiMm2TrenM": 188.1,
+      "toHop": "THCB001"
+    },
+    {
+      "thanh": "F450",
+      "cot": false,
+      "asDocMm2": 0,
+      "tiSo": 0,
+      "asTrenMm2": 0,
+      "asDuoiMm2": 834.6,
+      "asDaiMm2TrenM": 225.5,
+      "toHop": "THCB001"
+    },
+    {
+      "thanh": "F451",
+      "cot": false,
+      "asDocMm2": 0,
+      "tiSo": 0,
+      "asTrenMm2": 0,
+      "asDuoiMm2": 613.8,
+      "asDaiMm2TrenM": 246.9,
+      "toHop": "THCB001"
+    },
+    {
+      "thanh": "F452",
+      "cot": false,
+      "asDocMm2": 0,
+      "tiSo": 0,
+      "asTrenMm2": 0,
+      "asDuoiMm2": 469.8,
+      "asDaiMm2TrenM": 262.9,
+      "toHop": "THCB001"
+    },
+    {
+      "thanh": "F453",
+      "cot": false,
+      "asDocMm2": 0,
+      "tiSo": 0,
+      "asTrenMm2": 0,
+      "asDuoiMm2": 353,
+      "asDaiMm2TrenM": 300.3,
+      "toHop": "THCB001"
+    },
+    {
+      "thanh": "F454",
+      "cot": false,
+      "asDocMm2": 0,
+      "tiSo": 0,
+      "asTrenMm2": 0,
+      "asDuoiMm2": 52.2,
+      "asDaiMm2TrenM": 306.4,
+      "toHop": "THCB001"
+    },
+    {
+      "thanh": "F455",
+      "cot": false,
+      "asDocMm2": 0,
+      "tiSo": 0,
+      "asTrenMm2": 0,
+      "asDuoiMm2": 0,
+      "asDaiMm2TrenM": 1,
+      "toHop": "THCL003"
+    },
+    {
+      "thanh": "F474",
+      "cot": false,
+      "asDocMm2": 0,
+      "tiSo": 0,
+      "asTrenMm2": 0,
+      "asDuoiMm2": 0,
+      "asDaiMm2TrenM": 1,
+      "toHop": "THCL001"
+    },
+    {
+      "thanh": "F475",
+      "cot": false,
+      "asDocMm2": 0,
+      "tiSo": 0,
+      "asTrenMm2": 0,
+      "asDuoiMm2": 51.9,
+      "asDaiMm2TrenM": 304.3,
+      "toHop": "THCB001"
+    },
+    {
+      "thanh": "F476",
+      "cot": false,
+      "asDocMm2": 0,
+      "tiSo": 0,
+      "asTrenMm2": 0,
+      "asDuoiMm2": 350.7,
+      "asDaiMm2TrenM": 298.3,
+      "toHop": "THCB001"
+    },
+    {
+      "thanh": "F477",
+      "cot": false,
+      "asDocMm2": 0,
+      "tiSo": 0,
+      "asTrenMm2": 0,
+      "asDuoiMm2": 466.9,
+      "asDaiMm2TrenM": 261.4,
+      "toHop": "THCB001"
+    },
+    {
+      "thanh": "F478",
+      "cot": false,
+      "asDocMm2": 0,
+      "tiSo": 0,
+      "asTrenMm2": 0,
+      "asDuoiMm2": 610.2,
+      "asDaiMm2TrenM": 245.6,
+      "toHop": "THCB001"
+    },
+    {
+      "thanh": "F479",
+      "cot": false,
+      "asDocMm2": 0,
+      "tiSo": 0,
+      "asTrenMm2": 0,
+      "asDuoiMm2": 830.2,
+      "asDaiMm2TrenM": 224.5,
+      "toHop": "THCB001"
+    },
+    {
+      "thanh": "F480",
+      "cot": false,
+      "asDocMm2": 0,
+      "tiSo": 0,
+      "asTrenMm2": 0,
+      "asDuoiMm2": 992,
+      "asDaiMm2TrenM": 187.6,
+      "toHop": "THCB001"
+    },
+    {
+      "thanh": "F481",
+      "cot": false,
+      "asDocMm2": 0,
+      "tiSo": 0,
+      "asTrenMm2": 0,
+      "asDuoiMm2": 1010.7,
+      "asDaiMm2TrenM": 154.9,
+      "toHop": "THCB001"
+    },
+    {
+      "thanh": "F482",
+      "cot": false,
+      "asDocMm2": 0,
+      "tiSo": 0,
+      "asTrenMm2": 0,
+      "asDuoiMm2": 1151.9,
+      "asDaiMm2TrenM": 150.6,
+      "toHop": "THCB001"
+    },
+    {
+      "thanh": "F483",
+      "cot": false,
+      "asDocMm2": 0,
+      "tiSo": 0,
+      "asTrenMm2": 0,
+      "asDuoiMm2": 1253.6,
+      "asDaiMm2TrenM": 113.7,
+      "toHop": "THCB001"
+    },
+    {
+      "thanh": "F484",
+      "cot": false,
+      "asDocMm2": 0,
+      "tiSo": 0,
+      "asTrenMm2": 0,
+      "asDuoiMm2": 1285.3,
+      "asDaiMm2TrenM": 76.8,
+      "toHop": "THCB001"
+    },
+    {
+      "thanh": "F485",
+      "cot": false,
+      "asDocMm2": 0,
+      "tiSo": 0,
+      "asTrenMm2": 0,
+      "asDuoiMm2": 1315.9,
+      "asDaiMm2TrenM": 60.8,
+      "toHop": "THCB001"
+    },
+    {
+      "thanh": "F486",
+      "cot": false,
+      "asDocMm2": 0,
+      "tiSo": 0,
+      "asTrenMm2": 0,
+      "asDuoiMm2": 1338.8,
+      "asDaiMm2TrenM": 39.9,
+      "toHop": "THCB001"
+    },
+    {
+      "thanh": "F487",
+      "cot": false,
+      "asDocMm2": 0,
+      "tiSo": 0,
+      "asTrenMm2": 0,
+      "asDuoiMm2": 1338.9,
+      "asDaiMm2TrenM": 14.5,
+      "toHop": "THCB001"
+    },
+    {
+      "thanh": "F488",
+      "cot": false,
+      "asDocMm2": 0,
+      "tiSo": 0,
+      "asTrenMm2": 0,
+      "asDuoiMm2": 1338.9,
+      "asDaiMm2TrenM": 14.5,
+      "toHop": "THCB001"
+    },
+    {
+      "thanh": "F489",
+      "cot": false,
+      "asDocMm2": 0,
+      "tiSo": 0,
+      "asTrenMm2": 0,
+      "asDuoiMm2": 1338.8,
+      "asDaiMm2TrenM": 39.9,
+      "toHop": "THCB001"
+    },
+    {
+      "thanh": "F490",
+      "cot": false,
+      "asDocMm2": 0,
+      "tiSo": 0,
+      "asTrenMm2": 0,
+      "asDuoiMm2": 1315.9,
+      "asDaiMm2TrenM": 60.8,
+      "toHop": "THCB001"
+    },
+    {
+      "thanh": "F491",
+      "cot": false,
+      "asDocMm2": 0,
+      "tiSo": 0,
+      "asTrenMm2": 0,
+      "asDuoiMm2": 1285.3,
+      "asDaiMm2TrenM": 76.8,
+      "toHop": "THCB001"
+    },
+    {
+      "thanh": "F492",
+      "cot": false,
+      "asDocMm2": 0,
+      "tiSo": 0,
+      "asTrenMm2": 0,
+      "asDuoiMm2": 1253.6,
+      "asDaiMm2TrenM": 113.7,
+      "toHop": "THCB001"
+    },
+    {
+      "thanh": "F493",
+      "cot": false,
+      "asDocMm2": 0,
+      "tiSo": 0,
+      "asTrenMm2": 0,
+      "asDuoiMm2": 1151.9,
+      "asDaiMm2TrenM": 150.6,
+      "toHop": "THCB001"
+    },
+    {
+      "thanh": "F494",
+      "cot": false,
+      "asDocMm2": 0,
+      "tiSo": 0,
+      "asTrenMm2": 0,
+      "asDuoiMm2": 1010.7,
+      "asDaiMm2TrenM": 154.9,
+      "toHop": "THCB001"
+    },
+    {
+      "thanh": "F495",
+      "cot": false,
+      "asDocMm2": 0,
+      "tiSo": 0,
+      "asTrenMm2": 0,
+      "asDuoiMm2": 992,
+      "asDaiMm2TrenM": 187.6,
+      "toHop": "THCB001"
+    },
+    {
+      "thanh": "F496",
+      "cot": false,
+      "asDocMm2": 0,
+      "tiSo": 0,
+      "asTrenMm2": 0,
+      "asDuoiMm2": 830.2,
+      "asDaiMm2TrenM": 224.5,
+      "toHop": "THCB001"
+    },
+    {
+      "thanh": "F497",
+      "cot": false,
+      "asDocMm2": 0,
+      "tiSo": 0,
+      "asTrenMm2": 0,
+      "asDuoiMm2": 610.2,
+      "asDaiMm2TrenM": 245.6,
+      "toHop": "THCB001"
+    },
+    {
+      "thanh": "F498",
+      "cot": false,
+      "asDocMm2": 0,
+      "tiSo": 0,
+      "asTrenMm2": 0,
+      "asDuoiMm2": 466.9,
+      "asDaiMm2TrenM": 261.4,
+      "toHop": "THCB001"
+    },
+    {
+      "thanh": "F499",
+      "cot": false,
+      "asDocMm2": 0,
+      "tiSo": 0,
+      "asTrenMm2": 0,
+      "asDuoiMm2": 350.7,
+      "asDaiMm2TrenM": 298.3,
+      "toHop": "THCB001"
+    },
+    {
+      "thanh": "F500",
+      "cot": false,
+      "asDocMm2": 0,
+      "tiSo": 0,
+      "asTrenMm2": 0,
+      "asDuoiMm2": 51.9,
+      "asDaiMm2TrenM": 304.3,
+      "toHop": "THCB001"
+    },
+    {
+      "thanh": "F501",
+      "cot": false,
+      "asDocMm2": 0,
+      "tiSo": 0,
+      "asTrenMm2": 0,
+      "asDuoiMm2": 0,
+      "asDaiMm2TrenM": 1,
+      "toHop": "THCL003"
+    },
+    {
+      "thanh": "F522",
+      "cot": false,
+      "asDocMm2": 0,
+      "tiSo": 0,
+      "asTrenMm2": 0,
+      "asDuoiMm2": 0,
+      "asDaiMm2TrenM": 0.8,
+      "toHop": "THCL001"
+    },
+    {
+      "thanh": "F523",
+      "cot": false,
+      "asDocMm2": 0,
+      "tiSo": 0,
+      "asTrenMm2": 0,
+      "asDuoiMm2": 44.1,
+      "asDaiMm2TrenM": 258.8,
+      "toHop": "THCB001"
+    },
+    {
+      "thanh": "F524",
+      "cot": false,
+      "asDocMm2": 0,
+      "tiSo": 0,
+      "asTrenMm2": 0,
+      "asDuoiMm2": 297.3,
+      "asDaiMm2TrenM": 253.5,
+      "toHop": "THCB001"
+    },
+    {
+      "thanh": "F525",
+      "cot": false,
+      "asDocMm2": 0,
+      "tiSo": 0,
+      "asTrenMm2": 0,
+      "asDuoiMm2": 395.3,
+      "asDaiMm2TrenM": 220.7,
+      "toHop": "THCB001"
+    },
+    {
+      "thanh": "F526",
+      "cot": false,
+      "asDocMm2": 0,
+      "tiSo": 0,
+      "asTrenMm2": 0,
+      "asDuoiMm2": 515.5,
+      "asDaiMm2TrenM": 206.7,
+      "toHop": "THCB001"
+    },
+    {
+      "thanh": "F527",
+      "cot": false,
+      "asDocMm2": 0,
+      "tiSo": 0,
+      "asTrenMm2": 0,
+      "asDuoiMm2": 698.7,
+      "asDaiMm2TrenM": 187.9,
+      "toHop": "THCB001"
+    },
+    {
+      "thanh": "F528",
+      "cot": false,
+      "asDocMm2": 0,
+      "tiSo": 0,
+      "asTrenMm2": 0,
+      "asDuoiMm2": 831.6,
+      "asDaiMm2TrenM": 155.1,
+      "toHop": "THCB001"
+    },
+    {
+      "thanh": "F529",
+      "cot": false,
+      "asDocMm2": 0,
+      "tiSo": 0,
+      "asTrenMm2": 0,
+      "asDuoiMm2": 846.8,
+      "asDaiMm2TrenM": 126.1,
+      "toHop": "THCB001"
+    },
+    {
+      "thanh": "F530",
+      "cot": false,
+      "asDocMm2": 0,
+      "tiSo": 0,
+      "asTrenMm2": 0,
+      "asDuoiMm2": 959.9,
+      "asDaiMm2TrenM": 122.3,
+      "toHop": "THCB001"
+    },
+    {
+      "thanh": "F531",
+      "cot": false,
+      "asDocMm2": 0,
+      "tiSo": 0,
+      "asTrenMm2": 0,
+      "asDuoiMm2": 1038,
+      "asDaiMm2TrenM": 89.5,
+      "toHop": "THCB001"
+    },
+    {
+      "thanh": "F532",
+      "cot": false,
+      "asDocMm2": 0,
+      "tiSo": 0,
+      "asTrenMm2": 0,
+      "asDuoiMm2": 1060.9,
+      "asDaiMm2TrenM": 56.7,
+      "toHop": "THCB001"
+    },
+    {
+      "thanh": "F533",
+      "cot": false,
+      "asDocMm2": 0,
+      "tiSo": 0,
+      "asTrenMm2": 0,
+      "asDuoiMm2": 1081.1,
+      "asDaiMm2TrenM": 42.6,
+      "toHop": "THCB001"
+    },
+    {
+      "thanh": "F534",
+      "cot": false,
+      "asDocMm2": 0,
+      "tiSo": 0,
+      "asTrenMm2": 0,
+      "asDuoiMm2": 1089.5,
+      "asDaiMm2TrenM": 23.9,
+      "toHop": "THCB001"
+    },
+    {
+      "thanh": "F535",
+      "cot": false,
+      "asDocMm2": 0,
+      "tiSo": 0,
+      "asTrenMm2": 0,
+      "asDuoiMm2": 1089.2,
+      "asDaiMm2TrenM": 12.1,
+      "toHop": "THCB001"
+    },
+    {
+      "thanh": "F536",
+      "cot": false,
+      "asDocMm2": 0,
+      "tiSo": 0,
+      "asTrenMm2": 0,
+      "asDuoiMm2": 1089.2,
+      "asDaiMm2TrenM": 12.1,
+      "toHop": "THCB001"
+    },
+    {
+      "thanh": "F537",
+      "cot": false,
+      "asDocMm2": 0,
+      "tiSo": 0,
+      "asTrenMm2": 0,
+      "asDuoiMm2": 1089.5,
+      "asDaiMm2TrenM": 23.9,
+      "toHop": "THCB001"
+    },
+    {
+      "thanh": "F538",
+      "cot": false,
+      "asDocMm2": 0,
+      "tiSo": 0,
+      "asTrenMm2": 0,
+      "asDuoiMm2": 1081.1,
+      "asDaiMm2TrenM": 42.6,
+      "toHop": "THCB001"
+    },
+    {
+      "thanh": "F539",
+      "cot": false,
+      "asDocMm2": 0,
+      "tiSo": 0,
+      "asTrenMm2": 0,
+      "asDuoiMm2": 1060.9,
+      "asDaiMm2TrenM": 56.7,
+      "toHop": "THCB001"
+    },
+    {
+      "thanh": "F540",
+      "cot": false,
+      "asDocMm2": 0,
+      "tiSo": 0,
+      "asTrenMm2": 0,
+      "asDuoiMm2": 1038,
+      "asDaiMm2TrenM": 89.5,
+      "toHop": "THCB001"
+    },
+    {
+      "thanh": "F541",
+      "cot": false,
+      "asDocMm2": 0,
+      "tiSo": 0,
+      "asTrenMm2": 0,
+      "asDuoiMm2": 959.9,
+      "asDaiMm2TrenM": 122.3,
+      "toHop": "THCB001"
+    },
+    {
+      "thanh": "F542",
+      "cot": false,
+      "asDocMm2": 0,
+      "tiSo": 0,
+      "asTrenMm2": 0,
+      "asDuoiMm2": 846.8,
+      "asDaiMm2TrenM": 126.1,
+      "toHop": "THCB001"
+    },
+    {
+      "thanh": "F543",
+      "cot": false,
+      "asDocMm2": 0,
+      "tiSo": 0,
+      "asTrenMm2": 0,
+      "asDuoiMm2": 831.6,
+      "asDaiMm2TrenM": 155.1,
+      "toHop": "THCB001"
+    },
+    {
+      "thanh": "F544",
+      "cot": false,
+      "asDocMm2": 0,
+      "tiSo": 0,
+      "asTrenMm2": 0,
+      "asDuoiMm2": 698.7,
+      "asDaiMm2TrenM": 187.9,
+      "toHop": "THCB001"
+    },
+    {
+      "thanh": "F545",
+      "cot": false,
+      "asDocMm2": 0,
+      "tiSo": 0,
+      "asTrenMm2": 0,
+      "asDuoiMm2": 515.5,
+      "asDaiMm2TrenM": 206.7,
+      "toHop": "THCB001"
+    },
+    {
+      "thanh": "F546",
+      "cot": false,
+      "asDocMm2": 0,
+      "tiSo": 0,
+      "asTrenMm2": 0,
+      "asDuoiMm2": 395.3,
+      "asDaiMm2TrenM": 220.7,
+      "toHop": "THCB001"
+    },
+    {
+      "thanh": "F547",
+      "cot": false,
+      "asDocMm2": 0,
+      "tiSo": 0,
+      "asTrenMm2": 0,
+      "asDuoiMm2": 297.3,
+      "asDaiMm2TrenM": 253.5,
+      "toHop": "THCB001"
+    },
+    {
+      "thanh": "F548",
+      "cot": false,
+      "asDocMm2": 0,
+      "tiSo": 0,
+      "asTrenMm2": 0,
+      "asDuoiMm2": 44.1,
+      "asDaiMm2TrenM": 258.8,
+      "toHop": "THCB001"
+    },
+    {
+      "thanh": "F549",
+      "cot": false,
+      "asDocMm2": 0,
+      "tiSo": 0,
+      "asTrenMm2": 0,
+      "asDuoiMm2": 0,
+      "asDaiMm2TrenM": 0.8,
+      "toHop": "THCL003"
+    },
+    {
+      "thanh": "F885",
+      "cot": false,
+      "asDocMm2": 0,
+      "tiSo": 0,
+      "asTrenMm2": 0,
+      "asDuoiMm2": 0,
+      "asDaiMm2TrenM": 0,
+      "toHop": "THCB001"
+    },
+    {
+      "thanh": "F886",
+      "cot": false,
+      "asDocMm2": 0,
+      "tiSo": 0,
+      "asTrenMm2": 0,
+      "asDuoiMm2": 0,
+      "asDaiMm2TrenM": 0,
+      "toHop": "THCB001"
+    },
+    {
+      "thanh": "F887",
+      "cot": false,
+      "asDocMm2": 0,
+      "tiSo": 0,
+      "asTrenMm2": 0,
+      "asDuoiMm2": 0,
+      "asDaiMm2TrenM": 0,
+      "toHop": "THCB001"
+    },
+    {
+      "thanh": "F888",
+      "cot": false,
+      "asDocMm2": 0,
+      "tiSo": 0,
+      "asTrenMm2": 0,
+      "asDuoiMm2": 0,
+      "asDaiMm2TrenM": 0,
+      "toHop": "THCB001"
+    },
+    {
+      "thanh": "F889",
+      "cot": false,
+      "asDocMm2": 0,
+      "tiSo": 0,
+      "asTrenMm2": 0,
+      "asDuoiMm2": 0,
+      "asDaiMm2TrenM": 0,
+      "toHop": "THCB001"
+    },
+    {
+      "thanh": "F890",
+      "cot": false,
+      "asDocMm2": 0,
+      "tiSo": 0,
+      "asTrenMm2": 0,
+      "asDuoiMm2": 0,
+      "asDaiMm2TrenM": 0,
+      "toHop": "THCB001"
+    },
+    {
+      "thanh": "F891",
+      "cot": false,
+      "asDocMm2": 0,
+      "tiSo": 0,
+      "asTrenMm2": 0,
+      "asDuoiMm2": 0,
+      "asDaiMm2TrenM": 0,
+      "toHop": "THCB001"
+    },
+    {
+      "thanh": "F892",
+      "cot": false,
+      "asDocMm2": 0,
+      "tiSo": 0,
+      "asTrenMm2": 0,
+      "asDuoiMm2": 0,
+      "asDaiMm2TrenM": 0,
+      "toHop": "THCB001"
+    }
+  ],
+  "capNhat": [],
+  "canhBaoApi": []
+}

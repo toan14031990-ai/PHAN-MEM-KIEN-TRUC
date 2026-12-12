@@ -1,0 +1,43 @@
+Mô hình ETABS (không gian): 791 nút, 1318 thanh, 15 trường hợp, 594 tổ hợp.
+Kiểm tra tiết diện hiện có theo TCVN 5575 (phần mềm) để lấy hệ số sử dụng…
+[GIẢ LẬP] Dùng bộ giả lập ETABS src/NhaXuong.EtabsGiaLap/bin/Release/netstandard2.0/ETABSv1.dll – KHÔNG phải ETABS, chỉ để thử luồng dữ liệu.
+Mở ETABS theo ProgID CSI.ETABS.API.ETABSObject…
+Kết nối: ETABS GiaLap-0.11 (bo gia lap NhaXuong, KHONG phai ETABS) (số hiệu 0.11), thư viện ETABSv1 0.0.11.0
+1. Dựng mô hình trong ETABS qua API (không qua .e2k)…
+  Vật liệu 1, tiết diện 15, tầng 36.
+  Nút 791.
+  Thanh 1318 (0 thanh ETABS tự đảo chiều I–J, đã đổi khớp/tải theo).
+  Trường hợp 15, tải thanh 11338, tải nút 364, tổ hợp 594 + bao.
+  Danh sách tự chọn AUTO-cotBien: 39 tiết diện (I550x180x6x14 … I550x180x5x16), gán cho 274 thanh, bắt đầu từ I400x250x6x12.
+  Danh sách tự chọn AUTO-keo: 39 tiết diện (I450x150x5x8 … I400x180x6x10), gán cho 312 thanh, bắt đầu từ I550x150x5x8.
+2. Lưu mau/ket_qua_moc11/gia_lap/mau1_thep_1nhip_24x72_KC_A1_DA-THIET-KE.edb và chạy phân tích…
+3. Đọc kết quả: nội lực thanh, chuyển vị nút, phản lực gối (từng trường hợp tải)…
+  59310 dòng nội lực, 11865 dòng chuyển vị, 480 dòng phản lực.
+  So với bộ giải phần mềm: nội lực sai số lớn nhất 2.7E+0, chuyển vị 4.1E-1, phản lực 1.0E+0.
+4. Thiết kế thép trong ETABS…
+  Vòng 1: 586 thanh có tiết diện thiết kế khác tiết diện phân tích → phân tích lại.
+  Tự chọn hội tụ sau 2 vòng.
+  Tiêu chuẩn AISC 360-16: 1318 thanh, tỉ số lớn nhất 0.872.
+6. Đồng bộ tiết diện: 10 nhóm, 0 nhóm lệch nhiều, 0 thanh đánh dấu.
+
+ĐỒNG BỘ TIẾT DIỆN
+  Cột biên               I400x250x6x12           0.95 → ETABS I550x180x6x14          tỉ số 0.82  KHỚP
+  Kèo (xà ngang)         I550x150x5x8            0.94 → ETABS I450x150x5x8           tỉ số 0.84  KHỚP
+  Đoạn nách kèo (vát)    I581.3x150x5x8            –  → ETABS (giữ)                  tỉ số 0.87  KHỚP
+  Cột hồi                I300x150x6x8            0.93 → ETABS (giữ)                  tỉ số 0.07  THAM KHẢO (mô hình thiếu tải quyết định)
+  Dầm cầu trục           I350x200x8x12           0.93 → ETABS (giữ)                  tỉ số 0.00  THAM KHẢO (mô hình thiếu tải quyết định)
+  Xà gồ mái              C200x65x20x2.5          0.91 → ETABS (giữ)                  tỉ số 0.02  THAM KHẢO (mô hình thiếu tải quyết định)
+  Thanh chống            ONG-D114x4                –  → ETABS (giữ)                  tỉ số 0.01  THAM KHẢO (mô hình thiếu tải quyết định)
+  Giằng mái              D28                     0.80 → ETABS (giữ)                  tỉ số 0.04  THAM KHẢO (mô hình thiếu tải quyết định)
+  Giằng cột              2L75x6                  0.87 → ETABS (giữ)                  tỉ số 0.03  THAM KHẢO (mô hình thiếu tải quyết định)
+  Xà gồ tường            C150x50x20x1.8            –  → ETABS (giữ)                  tỉ số 0.08  THAM KHẢO (mô hình thiếu tải quyết định)
+  [CẬP NHẬT] ketCau.cotBien: {"h":400,"b":250,"tw":6,"tf":12} → {"h":550,"b":180,"tw":6,"tf":14} (I400x250x6x12 → I550x180x6x14)
+  [CẬP NHẬT] ketCau.keo: {"h":550,"b":150,"tw":5,"tf":8} → {"h":450,"b":150,"tw":5,"tf":8} (I550x150x5x8 → I450x150x5x8)
+  [CẬP NHẬT] ketCau.nach: {"h":800,"b":150,"tw":5,"tf":8} → {"h":650,"b":150,"tw":5,"tf":8} (giữ tỉ lệ nách/kèo 1.45)
+=> mau/ket_qua_moc11/gia_lap/mau1_thep_1nhip_24x72_KC_A1_DA-THIET-KE_ETABS-BAO-CAO.md
+=> mau/ket_qua_moc11/gia_lap/mau1_thep_1nhip_24x72_KC_A1_DA-THIET-KE_ETABS-NOI-LUC.csv
+=> mau/ket_qua_moc11/gia_lap/mau1_thep_1nhip_24x72_KC_A1_DA-THIET-KE_ETABS-DONG-BO.csv
+=> mau/ket_qua_moc11/gia_lap/mau1_thep_1nhip_24x72_KC_A1_DA-THIET-KE_ETABS-THANH-LECH.csv
+=> mau/ket_qua_moc11/gia_lap/mau1_thep_1nhip_24x72_KC_A1_DA-THIET-KE_ETABS-KET-QUA.json
+=> mau/ket_qua_moc11/gia_lap/mau1_thep_1nhip_24x72_KC_A1_DA-THIET-KE_ETABS-CAP-NHAT.json
+KẾT QUẢ LÀ CÔNG CỤ HỖ TRỢ THIẾT KẾ – kỹ sư có chứng chỉ kiểm tra và ký.
