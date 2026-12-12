@@ -1,0 +1,28 @@
+=> Đã xuất mau/ket_qua_moc8/etabs/mau3_btct_18x54_van_phong.e2k (không gian): 29 cao độ (story), 337 điểm mặt bằng, 557 nút, 892 thanh (218 cột, 322 dầm, 352 xiên), 10 tiết diện, 2 vật liệu, 28 nút có gối/ràng buộc, 15 trường hợp tải, 192 tổ hợp, 8057 tải thanh, 242 tải nút.
+   Kèm mau/ket_qua_moc8/etabs/mau3_btct_18x54_van_phong_KY-VONG.json (11 khung, dư cân bằng lớn nhất 1.5E-8 kN) và mau/ket_qua_moc8/etabs/mau3_btct_18x54_van_phong_BANG-TEN.csv. (0.2 s)
+   Cot               202 thanh   BT300x400
+   Keo               308 thanh   BT250x1000
+   DamSan             23 thanh   BT200x700
+   CotHoi              8 thanh   BT200x200
+   CotVanPhong         8 thanh   BT200x250
+   XaGoMai           162 thanh   C200x50x20x2
+   ThanhChong         27 thanh   ONG-D114x4
+   GiangMai           32 thanh   D20
+   GiangCot           12 thanh   D22
+   XaGoTuong         102 thanh   C150x50x20x1.8
+   DamDocVanPhong      8 thanh   BT200x700
+   Đọc lại: 29 tầng, 337 điểm, 892 đường, 10 tiết diện, 2 vật liệu, 28 gối, 15 load pattern, 15 load case, 194 tổ hợp, 8057 tải thanh, 242 tải nút.
+   Dựng lại toạ độ 892 thanh từ điểm + tầng của tệp: lệch lớn nhất 0.000 mm so với mô hình.
+   Kiểm tra cấu trúc tệp .e2k: ĐẠT (mục bắt buộc, mọi tham chiếu, tầng, số tầng vượt, toạ độ dựng lại).
+=> Đã xuất mau/ket_qua_moc8/etabs/mau3_btct_18x54_van_phong_KHUNG-PHANG.e2k (khung phẳng): 10 cao độ (story), 139 điểm mặt bằng, 219 nút, 211 thanh (78 cột, 23 dầm, 110 xiên), 5 tiết diện, 2 vật liệu, 219 nút có gối/ràng buộc, 15 trường hợp tải, 192 tổ hợp, 2799 tải thanh, 242 tải nút.
+   Kèm mau/ket_qua_moc8/etabs/mau3_btct_18x54_van_phong_KHUNG-PHANG_KY-VONG.json (11 khung, dư cân bằng lớn nhất 1.5E-8 kN) và mau/ket_qua_moc8/etabs/mau3_btct_18x54_van_phong_KHUNG-PHANG_BANG-TEN.csv. (0.1 s)
+   Cot                72 thanh   BT300x400
+   Keo               110 thanh   BT250x1000
+   DamSan             23 thanh   BT200x700
+   CotHoi              2 thanh   BT200x200
+   CotVanPhong         4 thanh   BT200x250
+   Đọc lại: 10 tầng, 139 điểm, 211 đường, 5 tiết diện, 2 vật liệu, 219 gối, 15 load pattern, 15 load case, 194 tổ hợp, 2799 tải thanh, 242 tải nút.
+   Dựng lại toạ độ 211 thanh từ điểm + tầng của tệp: lệch lớn nhất 0.000 mm so với mô hình.
+   Kiểm tra cấu trúc tệp .e2k: ĐẠT (mục bắt buộc, mọi tham chiếu, tầng, số tầng vượt, toạ độ dựng lại).
+   Kiểm chứng chéo: python3 tools/kiem_chung_e2k.py mau/ket_qua_moc8/etabs/mau3_btct_18x54_van_phong.e2k
+   KẾT QUẢ LÀ CÔNG CỤ HỖ TRỢ THIẾT KẾ – kỹ sư có chứng chỉ kiểm tra và ký.

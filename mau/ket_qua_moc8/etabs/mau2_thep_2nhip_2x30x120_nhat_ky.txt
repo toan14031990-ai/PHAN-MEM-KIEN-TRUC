@@ -1,0 +1,28 @@
+=> Đã xuất mau/ket_qua_moc8/etabs/mau2_thep_2nhip_2x30x120.e2k (không gian): 55 cao độ (story), 1738 điểm mặt bằng, 2678 nút, 4320 thanh (896 cột, 1500 dầm, 1924 xiên), 17 tiết diện, 1 vật liệu, 78 nút có gối/ràng buộc, 20 trường hợp tải, 8142 tổ hợp, 37150 tải thanh, 792 tải nút.
+   Kèm mau/ket_qua_moc8/etabs/mau2_thep_2nhip_2x30x120_KY-VONG.json (22 khung, dư cân bằng lớn nhất 3.3E-10 kN) và mau/ket_qua_moc8/etabs/mau2_thep_2nhip_2x30x120_BANG-TEN.csv. (6.8 s)
+   Cot               700 thanh   I550x300x8x12, I500x250x8x10
+   Keo              1628 thanh   I750x200x6x8, I925x200x6x8, I875x200x6x8, I843x200x6x8, I818x200x6x8, I775x200x6x8, I825x200x6x8
+   CuaTroiDung        88 thanh   I200x100x6x8
+   MaiCuaTroi        176 thanh   I200x100x6x8
+   CotHoi            108 thanh   I400x150x6x12
+   DamCauTruc         80 thanh   I350x200x10x20
+   XaGoMai           880 thanh   C250x72x20x2.3
+   ThanhChong        100 thanh   ONG-D114x4
+   GiangMai           64 thanh   D32
+   GiangCot           48 thanh   2L75x6
+   XaGoTuong         448 thanh   C150x50x20x1.8
+   Đọc lại: 55 tầng, 1738 điểm, 4320 đường, 17 tiết diện, 1 vật liệu, 78 gối, 20 load pattern, 20 load case, 8144 tổ hợp, 37150 tải thanh, 792 tải nút.
+   Dựng lại toạ độ 4320 thanh từ điểm + tầng của tệp: lệch lớn nhất 0.000 mm so với mô hình.
+   Kiểm tra cấu trúc tệp .e2k: ĐẠT (mục bắt buộc, mọi tham chiếu, tầng, số tầng vượt, toạ độ dựng lại).
+=> Đã xuất mau/ket_qua_moc8/etabs/mau2_thep_2nhip_2x30x120_KHUNG-PHANG.e2k (khung phẳng): 25 cao độ (story), 866 điểm mặt bằng, 1318 nút, 1340 thanh (408 cột, 0 dầm, 932 xiên), 11 tiết diện, 1 vật liệu, 1318 nút có gối/ràng buộc, 20 trường hợp tải, 8142 tổ hợp, 18698 tải thanh, 792 tải nút.
+   Kèm mau/ket_qua_moc8/etabs/mau2_thep_2nhip_2x30x120_KHUNG-PHANG_KY-VONG.json (22 khung, dư cân bằng lớn nhất 3.3E-10 kN) và mau/ket_qua_moc8/etabs/mau2_thep_2nhip_2x30x120_KHUNG-PHANG_BANG-TEN.csv. (6.2 s)
+   Cot               308 thanh   I550x300x8x12, I500x250x8x10
+   Keo               756 thanh   I750x200x6x8, I925x200x6x8, I875x200x6x8, I843x200x6x8, I818x200x6x8, I775x200x6x8, I825x200x6x8
+   CuaTroiDung        88 thanh   I200x100x6x8
+   MaiCuaTroi        176 thanh   I200x100x6x8
+   CotHoi             12 thanh   I400x150x6x12
+   Đọc lại: 25 tầng, 866 điểm, 1340 đường, 11 tiết diện, 1 vật liệu, 1318 gối, 20 load pattern, 20 load case, 8144 tổ hợp, 18698 tải thanh, 792 tải nút.
+   Dựng lại toạ độ 1340 thanh từ điểm + tầng của tệp: lệch lớn nhất 0.000 mm so với mô hình.
+   Kiểm tra cấu trúc tệp .e2k: ĐẠT (mục bắt buộc, mọi tham chiếu, tầng, số tầng vượt, toạ độ dựng lại).
+   Kiểm chứng chéo: python3 tools/kiem_chung_e2k.py mau/ket_qua_moc8/etabs/mau2_thep_2nhip_2x30x120.e2k
+   KẾT QUẢ LÀ CÔNG CỤ HỖ TRỢ THIẾT KẾ – kỹ sư có chứng chỉ kiểm tra và ký.

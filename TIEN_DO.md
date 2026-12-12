@@ -408,7 +408,7 @@ Kiểm thử: 75 test Structural (thêm 27: kiểm chứng tay, Timoshenko, cố
 1. ~~Mặt đứng, mặt cắt ngang khung (cao độ đỉnh cột, vai cột, đỉnh ray, mái dốc, cửa trời) từ cùng mô hình~~ (xong ở mốc 3 luồng A); chi tiết cấu tạo theo ký hiệu chi tiết để mốc sau.
 2. ~~Bố trí cửa, mặt bằng các tầng văn phòng~~ (xong ở mốc 2 luồng A); ~~cầu thang chi tiết~~ (xong ở mốc 4 luồng A).
 3. ~~Tải trọng theo TCVN 2737, tổ hợp~~ (mốc 4 luồng B); ~~hình học kết cấu, móng sơ bộ, bộ bản vẽ KC~~ (mốc 6 luồng A); ~~giải khung~~ (mốc 6 luồng B); ~~chọn tiết diện thép~~ (mốc 7 luồng A); ~~chọn tiết diện BTCT + móng~~ (mốc 7 luồng B); liên kết, chân cột ở mốc sau.
-4. Xuất ETABS `.e2k` cho khung phẳng/không gian (có sẵn JSON sơ đồ tính + tải của mốc 6 làm đầu vào).
+4. ~~Xuất ETABS `.e2k` cho khung phẳng/không gian~~ (xong ở mốc 8 luồng B; còn chờ người dùng mở thử trong ETABS thật).
 5. ~~Danh mục bản vẽ, đánh số tờ tự động cho bộ hồ sơ nhiều tờ; xuất PDF~~ (xong ở mốc 5 luồng A).
 6. Thay `chuan_ban_ve.json` bằng chuẩn công ty, đối chiếu giới hạn khe nhiệt với TCVN 5575:2024.
 
@@ -458,3 +458,50 @@ Nhánh gốc: `claude/project-thread-10izzh` = nhánh PR 12 (`claude/project-thr
 - Móng băng và móng đơn ghép nhiều cột giữ kích thước sơ bộ (ghi chú trên bản vẽ); đài cọc ghép chỉ nhân số cọc, kỹ sư kiểm tra đài.
 - Khung thép được thiết kế trước, BTCT văn phòng sau (chưa lặp lại khung thép khi văn phòng đổi độ cứng).
 - Thép cổ móng, giằng móng theo cấu tạo; Word cần cho phép cập nhật trường khi mở để mục lục đúng số trang của Word.
+
+## Mốc 8 – Luồng B: Xuất ETABS `.e2k` (hoàn thành, chờ người dùng mở thử trong ETABS và kỹ sư kiểm tra)
+
+Nhánh gốc: `claude/project-thread-10izzh` (nhánh tích hợp của luồng A, gồm cả commit `4e29f33`); luồng B đẩy lên `claude/project-thread-i7q9hg`.
+
+### Đã làm
+- **Lệnh** `nhaxuong etabs <tep.json> --xuat <ten.e2k> [--pham-vi khong-gian|khung-phang] [--khung-phang] [--ngay dd/MM/yyyy]`
+  (`Cli/LenhEtabs.cs`): ghi `.e2k` + `<ten>_KY-VONG.json` (giá trị kỳ vọng) + `<ten>_BANG-TEN.csv` (phần tử sơ đồ ↔ tên thanh ETABS);
+  `--khung-phang` ghi thêm bản khung phẳng `<ten>_KHUNG-PHANG.e2k`. Tự đọc lại tệp vừa ghi để kiểm tra cấu trúc; mã thoát 3 khi có lỗi.
+- **Mô hình ETABS** (`Structural/Etabs/`): `DungMoHinhEtabs` dựng từ đúng `SoDoTinh` của bộ giải mốc 6 (mọi khung ngang, cùng tiết diện,
+  khớp, tải) – nên số liệu trong ETABS và phần mềm cùng một sơ đồ. Bản **không gian** thêm dầm cầu trục, xà gồ mái, xà gồ tường (dọc nhà
+  và tường hồi), thanh chống, giằng mái, giằng cột, dầm dọc văn phòng (tiết diện lấy từ `ketCau`, khớp hai đầu, gắn vào nút/thanh gần nhất,
+  thanh khung tự chia tại điểm gắn). Bản **khung phẳng** khóa UX, RY, RZ từng nút = sơ đồ 2D của mốc 6.
+- **Ghi tệp** (`GhiE2k`): lưới trục, tầng theo cao độ nút (gộp 0,1 mm, toạ độ giữ chính xác), vật liệu CCT38 / bê tông tra theo E,
+  tiết diện I (đoạn vát chia nhiều I), C, ống, thép góc / đôi góc, chữ nhật BTCT; gối; giải phóng liên kết; tải phân bố đều / hình thang theo
+  phương tổng thể, tải nút; load pattern + load case theo trường hợp tải (giá trị tiêu chuẩn, `SELFWEIGHT 0` vì TT1 đã gồm bản thân);
+  toàn bộ tổ hợp mốc 6 + bao `BAO-TTGH1`, `BAO-TTGH2`. Tệp chỉ dùng ASCII, giả thiết ghi thành chú thích `$` đầu tệp.
+- **Kiểm tra cấu trúc** (`KiemTraE2k`, bộ đọc riêng): mục bắt buộc, tham chiếu, tầng, trùng lặp, ký tự, dựng lại toạ độ, tổng tải từng pattern.
+- **Kiểm chứng chéo** (`tools/kiem_chung_e2k.py`): đọc chính tệp `.e2k`, giải bằng **PyNite** (độc lập), so với KY-VONG (nội lực đầu thanh,
+  chuyển vị, phản lực, cân bằng); `--thiet-ke` so nội lực đã dùng thiết kế mốc 7 (thép: KIEM-CHUNG-THEP.json; BTCT: TIET-DIEN-BTCT.xlsx);
+  `--mo-hinh` so tiết diện đã chọn; `--bang-etabs` in bảng giá trị khung điển hình để so tay trong ETABS; `--bao-cao` ghi Markdown.
+- Kiểm thử: thêm 13 test `EtabsTests` (cấu trúc + đọc lại + toạ độ 3 mẫu × 2 phạm vi, tổng tải tệp = tổng tải sơ đồ, cấu kiện phụ khớp và
+  đúng tiết diện, số xà gồ, gối/ANG/khớp cột hồi bản phẳng, BTCT B20 + khớp đỉnh cột, KY-VONG nhất quán, tên ASCII, gộp tầng, chuỗi TRAPF). Tổng 181 + 106 test đạt.
+
+### Kết quả 3 mẫu (`mau/ket_qua_moc8/etabs/`: .e2k không gian + khung phẳng, KY-VONG.json, BANG-TEN.csv, nhật ký, `BAO_CAO_KIEM_CHUNG_ETABS.md`)
+Đầu vào: `mau/ket_qua_moc8/<mẫu>_KC_A1_DA-THIET-KE.json` (tiết diện đã tính của luồng A).
+
+| Mẫu | Không gian | Khung phẳng | PyNite khung phẳng (sai số tương đối lớn nhất) | Nội lực thiết kế mốc 7 | Tiết diện |
+|---|---|---|---|---|---|
+| 1 – thép 24×72 | 1318 thanh, 36 tầng, 594 tổ hợp | 374 thanh | ≤ 8e-9, ĐẠT | 430 bộ, ≤ 4,4e-5, ĐẠT | ĐẠT |
+| 2 – thép 2×30×120 | 4320 thanh, 55 tầng, 8142 tổ hợp | 1340 thanh | ≤ 3e-8, ĐẠT | 874 bộ, ≤ 4,7e-5, ĐẠT | ĐẠT |
+| 3 – BTCT 18×54 + VP | 892 thanh, 29 tầng, 192 tổ hợp | 211 thanh | ≤ 1e-8, ĐẠT | 3 bộ, lệch ≤ 0,45 (làm tròn bảng), ĐẠT | ĐẠT |
+
+Bản không gian: ổn định, cân bằng ≤ 6e-8; khung điển hình trùng sơ đồ phẳng (lệch 0,0 %); khung đầu hồi / cạnh khe nhiệt lệch lớn hơn
+do làm việc không gian (xà gồ tường hồi, giằng mái nối khung; tải cầu trục đặt mọi khung) – đã ghi trong báo cáo.
+
+### Quyết định
+- Hai bản: **khung phẳng** để đối chiếu đúng số liệu phần mềm, **không gian** để xem tổng thể; cả hai cùng một sơ đồ tải.
+- Tải ghi giá trị tiêu chuẩn theo trường hợp, hệ số nằm trong tổ hợp (giống mốc 4/6), để kỹ sư sửa tổ hợp trong ETABS dễ dàng.
+- Mỗi cao độ nút là một "tầng" ETABS – đơn giản, chính xác hình học; không dùng kết quả theo tầng.
+- Giá trị kỳ vọng lấy từ chính bộ giải mốc 6 và được kiểm lại bằng bộ giải độc lập, không tự đặt.
+
+### Hạn chế đã biết
+- **Chưa mở thử trong ETABS thật** (đám mây không có ETABS, không lấy được tệp mẫu chính thức): cú pháp viết theo tài liệu; ít chắc nhất là
+  `Double Angle` (DIS), `Channel` không mép, dòng phiên bản. Người dùng mở thử và gửi lại thông báo lỗi (nếu có).
+- Không xuất: thanh chống xà gồ, sàn/tấm, móng, giằng "chỉ chịu kéo", động đất. Tải cầu trục đặt đồng thời mọi khung như sơ đồ phẳng.
+- Tệp mẫu 2 lớn (7,7 MB, 8142 tổ hợp) – ETABS nhập có thể chậm.

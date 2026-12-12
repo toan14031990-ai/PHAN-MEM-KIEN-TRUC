@@ -279,6 +279,7 @@ def main():
     ap.add_argument("--thiet-ke")
     ap.add_argument("--mo-hinh")
     ap.add_argument("--bao-cao")
+    ap.add_argument("--bang-etabs", action="store_true", help="in bảng giá trị để so tay khi mở tệp trong ETABS (khung điển hình)")
     ap.add_argument("--nguong", type=float, default=1e-6, help="sai số tương đối cho phép (phạm vi khung phẳng)")
     a = ap.parse_args()
     kv_duong = a.ky_vong or re.sub(r"\.e2k$", "", a.e2k, flags=re.I) + "_KY-VONG.json"
@@ -393,12 +394,45 @@ def main():
     if a.mo_hinh:
         dat = doi_chieu_tiet_dien(a.mo_hinh, m, p, pham_vi) and dat
 
+    if a.bang_etabs:
+        bang_etabs(kv, m, p)
+
     bc = "\n".join(dong) + "\n"
     print(bc)
     if a.bao_cao:
         with open(a.bao_cao, "a", encoding="utf-8") as f:
             f.write(bc + "\n")
     return 0 if dat else 3
+
+
+def bang_etabs(kv, m, p):
+    """Bảng giá trị kỳ vọng tại hai đầu mỗi cấu kiện của khung điển hình – để kỹ sư so trong ETABS (Display → Frame Forces / Tables)."""
+    dh = kv["khungDienHinh"]
+    k = next(x for x in kv["khung"] if x["ten"] == dh)
+    cases = kv["truongHop"]
+    c0 = cases[0]
+    gio = next((c for c in cases if c.startswith("GIO")), cases[-1])
+    p(f"**Giá trị để so khi mở trong ETABS – khung điển hình trục {dh}** (bộ giải phần mềm; N kéo +, kN; M trong mặt phẳng khung, kNm, "
+      f"so trị tuyệt đối với M3 của ETABS vì dấu phụ thuộc trục địa phương). Đường ETABS và đầu thanh tra theo nhãn trong tệp; "
+      f"\"I\" là đầu dưới (cột) / đầu có Y nhỏ hơn hoặc thấp hơn (kèo).")
+    p()
+    p(f"| Cấu kiện | Đường ETABS | Đầu | N {c0} | M {c0} | N {gio} | M {gio} | Bao TTGH I: M max (tổ hợp) | M min (tổ hợp) |")
+    p("|---|---|---|---|---|---|---|---|---|")
+    ci0, cig = cases.index(c0), cases.index(gio)
+    nhom = {}
+    for t in k["thanh"]:
+        nhom.setdefault(t["maKc"], []).append(t)
+    for ma, ds in nhom.items():
+        ds.sort(key=lambda t: t["xDau"])
+        for (t, dau) in ((ds[0], True), (ds[-1], False)):
+            off = 0 if dau else 3
+            d = t["duong"][0] if dau else t["duong"][-1]
+            bao = t["baoTTGH1"].get("Mdau" if dau else "Mcuoi")
+            v0, vg = t["noiLuc"][ci0], t["noiLuc"][cig]
+            vt = t["dau"] if dau else t["cuoi"]
+            p(f"| {ma} | {d} | {vt} | {v0[off]:.2f} | {v0[off + 2]:.2f} | {vg[off]:.2f} | {vg[off + 2]:.2f} | "
+              f"{(f'{bao[0]:.2f} ({bao[1]})' if bao else '–')} | {(f'{bao[2]:.2f} ({bao[3]})' if bao else '–')} |")
+    p()
 
 
 def to_hop_dau(mo, thanh, ten_d, vt, he_so):

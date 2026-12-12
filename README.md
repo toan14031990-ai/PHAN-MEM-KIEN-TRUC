@@ -23,6 +23,8 @@ cho mọi trường hợp tải, tổ hợp, bao nội lực M/N/V, chuyển v�
 ổn định tổng thể / cục bộ, độ mảnh, biến dạng), **tự chọn tiết diện nhẹ nhất đạt** (hệ số ≤ 0,95), giải lại khung tới khi hội tụ,
 ghi tiết diện vào mô hình; lệnh `nhaxuong thietke` xuất thuyết minh Word/PDF từng cấu kiện + bảng Excel. Đã tính tay độc lập
 ([báo cáo](mau/ket_qua/thiet_ke_thep/BAO_CAO_KIEM_CHUNG_THEP.md)).
+**Mốc 8 – xuất ETABS (luồng B):** lệnh `nhaxuong etabs` ghi mô hình kết cấu (không gian + khung phẳng) ra `.e2k` cho ETABS, kèm
+giá trị kỳ vọng; đã giải lại độc lập bằng PyNite và so với nội lực / tiết diện mốc 6–7 ([báo cáo](mau/ket_qua_moc8/etabs/BAO_CAO_KIEM_CHUNG_ETABS.md)).
 Xem [TIEN_DO.md](TIEN_DO.md) để biết đã làm gì và việc còn lại.
 
 ## Cài đặt
@@ -300,6 +302,22 @@ mới đến khi ổn định. Đầu ra: `<ten>_THUYET-MINH-BTCT.docx/.pdf` (s�
 Sức chịu tải nền lấy `ketCau.diaChat.sucChiuTai`, cọc lấy `ketCau.coc {canh, chieuDai, sucChiuTai}`. Đổi cấp bê tông khung thì đổi
 đồng thời `ket_cau.json` (E của bộ giải) – phần mềm cảnh báo khi hai nơi khác nhau.
 
+## Xuất ETABS (.e2k) – mốc 8 luồng B
+
+```bash
+dotnet run --project src/NhaXuong.Cli -- etabs mau/ket_qua_moc8/mau1_thep_1nhip_24x72_KC_A1_DA-THIET-KE.json --xuat ket_qua/mau1.e2k --khung-phang
+python3 tools/kiem_chung_e2k.py ket_qua/mau1_KHUNG-PHANG.e2k --mo-hinh <tep.json> --thiet-ke <KIEM-CHUNG-THEP.json|TIET-DIEN-BTCT.xlsx> --bang-etabs --bao-cao bao_cao.md
+```
+
+> **Công cụ hỗ trợ thiết kế:** kỹ sư có chứng chỉ hành nghề kiểm tra và ký trước khi phát hành.
+
+Xuất mô hình kết cấu (lưới trục, cao độ, nút, cột/kèo/dầm/xà gồ/giằng, tiết diện, vật liệu, gối, tải trọng, tổ hợp) ra tệp `.e2k`
+cho ETABS *File › Import › ETABS .e2k Text File*. Nên dùng mô hình đã thiết kế (`…_DA-THIET-KE.json` của `hosokc`) để tiết diện là tiết diện đã tính.
+`--pham-vi khong-gian` (mặc định: toàn nhà, thêm dầm cầu trục, xà gồ, giằng, thanh chống) hoặc `khung-phang` (chỉ khung ngang, khóa ngoài
+mặt phẳng – đúng sơ đồ bộ giải `noiluc`); `--khung-phang` ghi cả hai. Kèm `<ten>_KY-VONG.json` (nội lực, chuyển vị, phản lực kỳ vọng
+theo từng trường hợp + bao TTGH1) và `<ten>_BANG-TEN.csv` (phần tử sơ đồ ↔ tên thanh ETABS). Đơn vị kN, m; tải ghi giá trị tiêu chuẩn,
+hệ số nằm trong tổ hợp; bao `BAO-TTGH1`, `BAO-TTGH2`. Cách đối chiếu trong ETABS: `mau/ket_qua_moc8/etabs/BAO_CAO_KIEM_CHUNG_ETABS.md` mục 4.
+
 ## Cấu trúc solution
 
 ```
@@ -329,6 +347,7 @@ NhaXuong.sln
 │  └─ CauHinh/              chuan_ban_ve.json, thu_vien_cua.json, ho_so.json (nhúng sẵn): layer, chữ, dim, khổ giấy, mẫu khung tên, block cửa, bộ hồ sơ
 ├─ src/NhaXuong.Structural  netstandard2.0 – tải trọng và tổ hợp theo TCVN 2737:2023
 │  ├─ TaiTrong/             LapTaiTrong (khung ngang, điểm vào), TinhTinhTaiHoatTai, TinhGio, TinhCauTruc, LapToHop, KhaiBaoTaiTrong
+│  ├─ Etabs/                MoHinhEtabs, DungMoHinhEtabs (từ SoDoTinh + cấu kiện phụ), GhiE2k, KiemTraE2k, KyVongEtabs
 │  ├─ NoiLuc/               SoDoTinh (nút, thanh, gối, khớp), GiaiKhung (ma trận độ cứng), DungSoDoTinh (từ mô hình + tải mốc 4),
 │  │                         PhanTichNoiLuc (tổ hợp, bao, bảng), KiemChung (bài mẫu có lời giải tay)
 │  ├─ Btct/                 Thiết kế BTCT & móng: TinhTietDien (uốn, cắt, nứt, độ cứng), TinhCot (nén lệch tâm), TamKirchhoff (ô bản),
