@@ -111,7 +111,7 @@ namespace NhaXuong.Drawing.ThuyetMinh
                         b.Y += 2;
                         break;
                     case LoaiKhoi.Doan:
-                        if (k.CapDo == 9) { b.Can(40); b.Y += 3; b.Chu(k.Chu, b.F(10, true), Trai, b.Rong); }
+                        if (k.CapDo == 9) { b.Can(110); b.Y += 3; b.Chu(k.Chu, b.F(10, true), Trai, b.Rong); }
                         else b.Chu(k.Chu, b.F(10), Trai, b.Rong);
                         b.Y += 2;
                         break;
@@ -194,7 +194,9 @@ namespace NhaXuong.Drawing.ThuyetMinh
             double hDau = Cao(dau, fDau);
             var nenDau = new XSolidBrush(XColor.FromArgb(217, 226, 243));
             var nenNoi = new XSolidBrush(XColor.FromArgb(248, 215, 218));
-            b.Can(hDau + 20);
+            // tiêu đề bảng không đứng một mình cuối trang: cần chỗ cho hàng đầu + hàng dữ liệu đầu tiên
+            double hDau1 = k.Hang.Count > 0 ? Cao(Tach(k.Hang[0], fTh), fTh) : 0;
+            b.Can(hDau + hDau1 + 2);
             VeHang(dau, fDau, hDau, nenDau);
             for (int r = 0; r < k.Hang.Count; r++)
             {

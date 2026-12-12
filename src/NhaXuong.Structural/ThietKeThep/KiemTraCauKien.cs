@@ -1,0 +1,305 @@
+using System;
+using System.Collections.Generic;
+using System.Globalization;
+using System.Linq;
+using NhaXuong.Core.KetCau;
+using NhaXuong.Structural.CauHinh;
+
+namespace NhaXuong.Structural.ThietKeThep
+{
+    public enum NhomKiemTra { Ben, OnDinhTongThe, OnDinhCucBo, DoManh, BienDang }
+
+    /// <summary>Một mục kiểm tra: công thức có thay số, giá trị, giới hạn, hệ số sử dụng = giá trị / giới hạn.</summary>
+    public sealed class MucKiemTra
+    {
+        public NhomKiemTra Nhom { get; set; }
+        public string Ten { get; set; } = "";
+        public string CongThuc { get; set; } = "";
+        public double GiaTri { get; set; }
+        public double GioiHan { get; set; }
+        public double HeSo => GioiHan > 0 ? GiaTri / GioiHan : 0;
+        public bool Dat => HeSo <= 1 + 1e-9;
+        public string ToHop { get; set; } = "";
+        public string ViTri { get; set; } = "";
+        public string DonVi { get; set; } = "";
+        public static string TenNhom(NhomKiemTra n) => n switch
+        {
+            NhomKiemTra.Ben => "Bền",
+            NhomKiemTra.OnDinhTongThe => "Ổn định tổng thể",
+            NhomKiemTra.OnDinhCucBo => "Ổn định cục bộ",
+            NhomKiemTra.DoManh => "Độ mảnh",
+            _ => "Biến dạng",
+        };
+    }
+
+    /// <summary>Một cặp nội lực tại một điểm (N nén âm như bộ giải; đơn vị kN, kNm).</summary>
+    public readonly record struct NoiLucDiem(double N, double M, double V);
+
+    /// <summary>Một điểm kiểm tra trên cấu kiện: toạ độ dọc cấu kiện s (m), tham số tiết diện vát (0 = tiết diện nách, 1 = tiết diện kèo) và nội lực theo từng tổ hợp.</summary>
+    public sealed class DiemCauKien
+    {
+        public double S { get; set; }
+        public double ThamSoVat { get; set; } = 1;
+        public NoiLucDiem[] NoiLuc { get; set; } = Array.Empty<NoiLucDiem>();
+        public string ViTri { get; set; } = "";
+    }
+
+    public enum LoaiCauKien { CotBien, CotGiua, Keo, CotHoi }
+
+    /// <summary>Một cấu kiện (cột, kèo một nhịp, cột hồi) của một khung, với nội lực tổ hợp tại các điểm và thông số chiều dài tính toán.</summary>
+    public sealed class CauKienKhung
+    {
+        public string Ma { get; set; } = "";
+        public string Khung { get; set; } = "";
+        public LoaiCauKien Loai { get; set; }
+        public List<DiemCauKien> Diem { get; set; } = new();
+        /// <summary>Mã các tổ hợp nguy hiểm (song song với NoiLuc của mỗi điểm).</summary>
+        public List<string> ToHop { get; set; } = new();
+        public double ChieuDai { get; set; }
+        /// <summary>Chiều dài tính toán trong mặt phẳng khung (m) và cách tính.</summary>
+        public double Lx { get; set; }
+        public string CanCuLx { get; set; } = "";
+        /// <summary>Các điểm giằng ngoài mặt phẳng (toạ độ s, m) – cột, cột hồi.</summary>
+        public List<double> DiemGiang { get; set; } = new();
+        /// <summary>Kèo: chiều dài tính toán ngoài mặt phẳng khi cánh trên / cánh dưới chịu nén (m).</summary>
+        public double LyCanhTren { get; set; }
+        public double LyCanhDuoi { get; set; }
+        /// <summary>Mô men thêm từ gió hồi (cột hồi), kNm tại giữa cột, cộng vào mọi tổ hợp.</summary>
+        public double MGioHoi { get; set; }
+        /// <summary>Cột khung: Σ(Is/ls) của các kèo nối vào đỉnh cột (mm³) và chân ngàm – để tính μ theo độ cứng cột ứng viên.</summary>
+        public double TongIsTrenLs { get; set; }
+        public bool ChanNgam { get; set; }
+        public string DienGiaiGioHoi { get; set; } = "";
+    }
+
+    /// <summary>Kết quả kiểm tra một cấu kiện với một tiết diện.</summary>
+    public sealed class KetQuaCauKien
+    {
+        public CauKienKhung CauKien { get; set; } = null!;
+        public TietDienKc TietDien { get; set; } = null!;
+        public TietDienKc? Nach { get; set; }
+        public List<MucKiemTra> Muc { get; } = new();
+        public MucKiemTra? QuyetDinh => Muc.OrderByDescending(m => m.HeSo).FirstOrDefault();
+        public double HeSoMax => Muc.Count == 0 ? 0 : Muc.Max(m => m.HeSo);
+        public bool Dat => Muc.All(m => m.Dat);
+    }
+
+    /// <summary>Kiểm tra cấu kiện chữ I (cột, kèo, cột hồi) theo TCVN 5575: bền, ổn định trong / ngoài mặt phẳng, ổn định cục bộ, độ mảnh.</summary>
+    public sealed class KiemTraCauKienI
+    {
+        private readonly CauHinhThietKeThep _c;
+        private static readonly CultureInfo Iv = CultureInfo.InvariantCulture;
+        internal static string S(double v, string f = "0.##") => v.ToString(f, Iv).Replace('.', ',');
+
+        public KiemTraCauKienI(CauHinhThietKeThep c) { _c = c; }
+
+        private double GammaC(LoaiCauKien l) => l == LoaiCauKien.Keo ? _c.GammaC.Keo : _c.GammaC.Cot;
+
+        /// <summary>Tiết diện tại tham số vát s (0 = nách, 1 = kèo).</summary>
+        public static TietDienKc TaiDiem(TietDienKc td, TietDienKc? nach, double s)
+        {
+            if (nach == null || s >= 1 - 1e-9 || Math.Abs(nach.H - td.H) < 0.5) return td;
+            var t = TietDienKc.NoiSuyI(nach, td, Math.Max(0, s));
+            t.E = td.E;
+            return t;
+        }
+
+        /// <param name="nhanh">true: chỉ trả về hệ số sử dụng lớn nhất (bỏ chuỗi công thức) – dùng khi dò thư viện.</param>
+        public KetQuaCauKien KiemTra(CauKienKhung ck, TietDienKc td, TietDienKc? nach, bool nhanh = false, double dungSai = double.PositiveInfinity)
+        {
+            var kq = new KetQuaCauKien { CauKien = ck, TietDien = td, Nach = nach };
+            var vl = _c.VatLieu;
+            double eM = vl.E, gc = GammaC(ck.Loai);
+            double tMax = Math.Max(Math.Max(td.Tf, td.Tw), nach != null ? Math.Max(nach.Tf, nach.Tw) : 0);
+            double f = vl.FTheoDay(tMax), fv = vl.HeSoCat * f;
+            int nTh = ck.ToHop.Count;
+            bool laKeo = ck.Loai == LoaiCauKien.Keo;
+            void Them(NhomKiemTra n, string ten, double gt, double gh, Func<string> ct, string th = "", string vt = "", string dv = "")
+            {
+                if (nhanh)
+                {
+                    var cu = kq.Muc.FirstOrDefault(m => m.Ten == ten);
+                    if (cu == null) kq.Muc.Add(new MucKiemTra { Nhom = n, Ten = ten, GiaTri = gt, GioiHan = gh });
+                    else if (gt / gh > cu.HeSo) { cu.GiaTri = gt; cu.GioiHan = gh; }
+                    return;
+                }
+                var c0 = kq.Muc.FirstOrDefault(m => m.Ten == ten);
+                if (c0 != null && c0.HeSo >= gt / gh) return;
+                kq.Muc.Remove(c0!);
+                kq.Muc.Add(new MucKiemTra { Nhom = n, Ten = ten, GiaTri = gt, GioiHan = gh, CongThuc = ct(), ToHop = th, ViTri = vt, DonVi = dv });
+            }
+            bool Vuot() => nhanh && kq.Muc.Any(m => m.HeSo > dungSai);
+
+            // ── 1. Bền tại mọi điểm (tiết diện tại điểm) ──
+            foreach (var d in ck.Diem)
+            {
+                var t = TaiDiem(td, nach, d.ThamSoVat);
+                var (sT, sF) = TieuChuanThep.MoMenTinh(t);
+                double hw = t.H - 2 * t.Tf;
+                for (int k = 0; k < nTh; k++)
+                {
+                    var nl = d.NoiLuc[k];
+                    double mAdd = ck.MGioHoi > 0 ? ck.MGioHoi * 4 * (d.S / ck.ChieuDai) * (1 - d.S / ck.ChieuDai) : 0;
+                    double n = Math.Abs(nl.N) * 1e3, m = (Math.Abs(nl.M) + mAdd) * 1e6, v = Math.Abs(nl.V) * 1e3;
+                    double wx = t.Ix / (t.H / 2);
+                    double sig = n / t.A + m / wx;
+                    Them(NhomKiemTra.Ben, "Ứng suất pháp", sig, f * gc, () => $"σ = N/A + M/Wx = {S(n / 1e3, "0.#")}·10³/{S(t.A, "0")} + {S(m / 1e6, "0.#")}·10⁶/{S(wx, "0")} = {S(sig, "0.#")} MPa ≤ f·γc = {S(f)}·{S(gc)} = {S(f * gc, "0.#")} MPa", ck.ToHop[k], d.ViTri, "MPa");
+                    double tau = v * sT / (t.Ix * t.Tw);
+                    Them(NhomKiemTra.Ben, "Ứng suất tiếp", tau, fv * gc, () => $"τ = V·S/(Ix·tw) = {S(v / 1e3, "0.#")}·10³·{S(sT, "0")}/({S(t.Ix, "0.###E+0")}·{S(t.Tw)}) = {S(tau, "0.#")} MPa ≤ fv·γc = {S(fv * gc, "0.#")} MPa", ck.ToHop[k], d.ViTri, "MPa");
+                    double s1 = n / t.A + m * (hw / 2) / t.Ix, t1 = v * sF / (t.Ix * t.Tw);
+                    double std = Math.Sqrt(s1 * s1 + 3 * t1 * t1);
+                    Them(NhomKiemTra.Ben, "Ứng suất tương đương (mép bụng)", std, 1.15 * f * gc, () => $"σtđ = √(σ1² + 3τ1²) = √({S(s1, "0.#")}² + 3·{S(t1, "0.#")}²) = {S(std, "0.#")} MPa ≤ 1,15·f·γc = {S(1.15 * f * gc, "0.#")} MPa", ck.ToHop[k], d.ViTri, "MPa");
+                }
+                if (Vuot()) return kq;
+            }
+
+            // ── 2. Độ mảnh ──
+            var tdOd = td; // tiết diện dùng cho ổn định tổng thể: tiết diện thân (kèo / cột)
+            double ix = Math.Sqrt(tdOd.Ix / tdOd.A), iy = Math.Sqrt(tdOd.Iy / tdOd.A);
+            double lx = ck.Lx * 1000;
+            if (ck.TongIsTrenLs > 0)
+            {
+                double nKc = ck.TongIsTrenLs / (tdOd.Ix / (ck.ChieuDai * 1000));
+                double mu = TieuChuanThep.MuCotKhung(nKc, ck.ChanNgam);
+                lx = mu * ck.ChieuDai * 1000;
+                ck.Lx = lx / 1000;
+                ck.CanCuLx = $"cột khung tự do chuyển vị ngang, chân {(ck.ChanNgam ? "ngàm: μ = √((n + 0,56)/(n + 0,14))" : "khớp: μ = 2√(1 + 0,38/n)")}, n = Σ(Is/ls)/(Ic/lc) = {S(nKc, "0.###")} → μ = {S(mu, "0.###")}, lx = μ·H = {S(lx, "0")} mm";
+            }
+            var doanGiang = new List<(double A, double B)>();
+            if (!laKeo)
+            {
+                var dg = ck.DiemGiang.Concat(new[] { 0.0, ck.ChieuDai }).Distinct().OrderBy(x => x).ToList();
+                for (int i = 0; i + 1 < dg.Count; i++) if (dg[i + 1] - dg[i] > 1e-3) doanGiang.Add((dg[i], dg[i + 1]));
+            }
+            double lyMax = laKeo ? Math.Max(ck.LyCanhTren, ck.LyCanhDuoi) * 1000 : doanGiang.Max(x => x.B - x.A) * 1000;
+            double lamX = lx / ix, lamY = lyMax / iy;
+            double lbx = TieuChuanThep.LamDaQuyUoc(lamX, f, eM), lby = TieuChuanThep.LamDaQuyUoc(lamY, f, eM);
+            double phiX = TieuChuanThep.Phi(lbx, LoaiDuongCong.B), phiY = TieuChuanThep.Phi(lby, LoaiDuongCong.C);
+            double nMax = 0; int kN = 0;
+            for (int k = 0; k < nTh; k++) foreach (var d in ck.Diem) if (-d.NoiLuc[k].N > nMax) { nMax = -d.NoiLuc[k].N; kN = k; }
+            double alphaM = Math.Max(0.5, nMax * 1e3 / (Math.Min(phiX, phiY) * tdOd.A * f * gc));
+            double lamGh = Math.Max(_c.DoManhGioiHan.CotNhoNhat, 180 - 60 * Math.Min(1, alphaM));
+            Them(NhomKiemTra.DoManh, "Độ mảnh trong mặt phẳng λx", lamX, lamGh, () => $"λx = lx/ix = {S(lx, "0")}/{S(ix, "0.#")} = {S(lamX, "0.#")} ≤ [λ] = 180 − 60α = {S(lamGh, "0.#")} (α = {S(Math.Min(1, alphaM), "0.###")})", "", "", "");
+            Them(NhomKiemTra.DoManh, "Độ mảnh ngoài mặt phẳng λy", lamY, lamGh, () => $"λy = ly/iy = {S(lyMax, "0")}/{S(iy, "0.#")} = {S(lamY, "0.#")} ≤ [λ] = {S(lamGh, "0.#")}", "", "", "");
+            if (Vuot()) return kq;
+
+            // ── 3. Ổn định tổng thể ──
+            double it = TieuChuanThep.It(tdOd);
+            for (int k = 0; k < nTh; k++)
+            {
+                double n = 0, mMax = 0; DiemCauKien? dM = null;
+                foreach (var d in ck.Diem)
+                {
+                    n = Math.Max(n, -d.NoiLuc[k].N);
+                    double mm = Math.Abs(d.NoiLuc[k].M) + (ck.MGioHoi > 0 ? ck.MGioHoi * 4 * (d.S / ck.ChieuDai) * (1 - d.S / ck.ChieuDai) : 0);
+                    if (mm > mMax) { mMax = mm; dM = d; }
+                }
+                double nN = n * 1e3;
+                // 3a. Trong mặt phẳng: N/(φe·A) ≤ f·γc (cấu kiện nén – uốn)
+                if (nN > 1e-3 * tdOd.A * f)
+                {
+                    double wx = tdOd.Ix / (tdOd.H / 2);
+                    // kèo vát: M lấy ngoài đoạn nách (thân kèo) – trong đoạn nách tiết diện lớn hơn đã kiểm tra bền; cột: M lớn nhất chiều dài cột
+                    double mOd = laKeo ? ck.Diem.Where(d => d.ThamSoVat >= 1 - 1e-9).Select(d => Math.Abs(d.NoiLuc[k].M)).DefaultIfEmpty(mMax).Max() : mMax;
+                    double e = mOd * 1e6 / nN, m = e * tdOd.A / wx;
+                    double phiE = TieuChuanThep.PhiE(tdOd, lx, e, f, eM);
+                    double sig = nN / (phiE * tdOd.A);
+                    Them(NhomKiemTra.OnDinhTongThe, "Ổn định trong mặt phẳng (nén – uốn)", sig, f * gc, () =>
+                        $"lx = {S(lx, "0")} mm, λ̄x = {S(lbx, "0.###")}; e = M/N = {S(mOd, "0.#")}/{S(n, "0.#")} = {S(e, "0")} mm; m = e·A/Wx = {S(m, "0.###")}; φe = {S(phiE, "0.###")} (Ježek, tiết diện thực); " +
+                        $"N/(φe·A) = {S(nN, "0")}/({S(phiE, "0.###")}·{S(tdOd.A, "0")}) = {S(sig, "0.#")} MPa ≤ f·γc = {S(f * gc, "0.#")} MPa", ck.ToHop[k], dM?.ViTri ?? "", "MPa");
+                }
+                // 3b. Ngoài mặt phẳng / ổn định tổng thể khi uốn
+                IEnumerable<(double A, double B, double Ly, TruongHopPsi Psi, string Ten)> Doan()
+                {
+                    if (!laKeo) { foreach (var (a, b) in doanGiang) yield return (a, b, (b - a) * 1000, TruongHopPsi.PhanBoCanhTren, $"đoạn {S(a, "0.##")}–{S(b, "0.##")} m"); }
+                    else
+                    {
+                        yield return (0, ck.ChieuDai, ck.LyCanhTren * 1000, TruongHopPsi.HaiDiemGiangTroLen, "cánh trên nén (giằng bởi xà gồ)");
+                        yield return (0, ck.ChieuDai, ck.LyCanhDuoi * 1000, TruongHopPsi.HaiDiemGiangTroLen, "cánh dưới nén (giằng bởi thanh chống xiên)");
+                    }
+                }
+                foreach (var (a, b, ly, psiTh, ten) in Doan())
+                {
+                    var trong = ck.Diem.Where(d => d.S >= a - 1e-6 && d.S <= b + 1e-6).ToList();
+                    if (trong.Count == 0) continue;
+                    // kèo: chỉ xét điểm thân kèo có mô men làm nén cánh tương ứng (M > 0 nén cánh trên)
+                    if (laKeo)
+                    {
+                        bool tren = ten.StartsWith("cánh trên");
+                        trong = trong.Where(d => d.ThamSoVat >= 1 - 1e-9 && (tren ? d.NoiLuc[k].M >= 0 : d.NoiLuc[k].M < 0)).ToList();
+                        if (trong.Count == 0) continue;
+                    }
+                    double mSeg = trong.Max(d => Math.Abs(d.NoiLuc[k].M) + (ck.MGioHoi > 0 ? ck.MGioHoi * 4 * (d.S / ck.ChieuDai) * (1 - d.S / ck.ChieuDai) : 0));
+                    double l3a = a + (b - a) / 3, l3b = b - (b - a) / 3;
+                    double mGiua = laKeo ? mSeg : Math.Max(0.5 * mSeg, trong.Where(d => d.S >= l3a - 1e-6 && d.S <= l3b + 1e-6).Select(d => Math.Abs(d.NoiLuc[k].M) + (ck.MGioHoi > 0 ? ck.MGioHoi * 4 * (d.S / ck.ChieuDai) * (1 - d.S / ck.ChieuDai) : 0)).DefaultIfEmpty(mSeg).Max());
+                    double nSeg = Math.Max(0, trong.Max(d => -d.NoiLuc[k].N)) * 1e3;
+                    double iyS = iy, lamYs = ly / iyS, lbyS = TieuChuanThep.LamDaQuyUoc(lamYs, f, eM);
+                    double phiYs = TieuChuanThep.Phi(lbyS, LoaiDuongCong.C);
+                    var pb = TieuChuanThep.PhiB(tdOd, ly, f, eM, psiTh);
+                    double wx = tdOd.Ix / (tdOd.H / 2);
+                    if (nSeg > 1e-3 * tdOd.A * f)
+                    {
+                        double mx = mGiua * 1e6 / nSeg * tdOd.A / wx;
+                        var (c, cMax) = TieuChuanThep.HeSoC(tdOd, mx, lamYs, phiYs, pb.PhiB, f, eM, mGiua * 1e6 / (nSeg * tdOd.H), it);
+                        double sig = nSeg / (c * phiYs * tdOd.A);
+                        Them(NhomKiemTra.OnDinhTongThe, "Ổn định ngoài mặt phẳng", sig, f * gc, () =>
+                            $"{ten}: ly = {S(ly, "0")} mm, λy = {S(lamYs, "0.#")}, φy = {S(phiYs, "0.###")}; M = {S(mGiua, "0.#")} kNm, N = {S(nSeg / 1e3, "0.#")} kN, mx = {S(mx, "0.###")}; " +
+                            $"φb = {S(pb.PhiB, "0.###")}; c = {S(c, "0.###")} (c_max = {S(cMax, "0.###")}); N/(c·φy·A) = {S(sig, "0.#")} MPa ≤ f·γc = {S(f * gc, "0.#")} MPa", ck.ToHop[k], ten, "MPa");
+                    }
+                    if (mSeg > 1e-6)
+                    {
+                        double sig = mSeg * 1e6 / (pb.PhiB * wx) + nSeg / tdOd.A;
+                        Them(NhomKiemTra.OnDinhTongThe, "Ổn định tổng thể khi uốn (φb)", sig, f * gc, () =>
+                            $"{ten}: lo = {S(ly, "0")} mm; α = {S(pb.Alpha, "0.##")}, ψ = {S(pb.Psi, "0.###")}, φ1 = {S(pb.Phi1, "0.###")} → φb = {S(pb.PhiB, "0.###")}; " +
+                            $"M/(φb·Wx) + N/A = {S(mSeg, "0.#")}·10⁶/({S(pb.PhiB, "0.###")}·{S(wx, "0")}) + {S(nSeg / 1e3, "0.#")}·10³/{S(tdOd.A, "0")} = {S(sig, "0.#")} MPa ≤ f·γc = {S(f * gc, "0.#")} MPa", ck.ToHop[k], ten, "MPa");
+                    }
+                }
+                if (Vuot()) return kq;
+            }
+
+            // ── 4. Ổn định cục bộ (tại điểm, tiết diện tại điểm) ──
+            foreach (var d in ck.Diem)
+            {
+                var t = TaiDiem(td, nach, d.ThamSoVat);
+                double hw = t.H - 2 * t.Tf, b0 = (t.B - t.Tw) / 2;
+                double canh = b0 / t.Tf;
+                double ghCanh = laKeo ? TieuChuanThep.GioiHanCanhDam(f, eM) : TieuChuanThep.GioiHanCanhNen(Math.Max(lbx, lby), f, eM);
+                Them(NhomKiemTra.OnDinhCucBo, "Bản cánh b0/tf", canh, ghCanh, () => laKeo
+                    ? $"b0/tf = {S(b0, "0.#")}/{S(t.Tf)} = {S(canh, "0.##")} ≤ 0,5√(E/f) = {S(ghCanh, "0.##")}"
+                    : $"b0/tf = {S(b0, "0.#")}/{S(t.Tf)} = {S(canh, "0.##")} ≤ (0,36 + 0,1λ̄)√(E/f) = {S(ghCanh, "0.##")} (λ̄ = {S(Math.Max(lbx, lby), "0.##")})", "", d.ViTri);
+                double lw = hw / t.Tw * Math.Sqrt(f / eM);
+                if (laKeo)
+                {
+                    if (lw <= 3.5)
+                        Them(NhomKiemTra.OnDinhCucBo, "Bản bụng λ̄w", lw, 3.5, () => $"λ̄w = (hw/tw)√(f/E) = ({S(hw, "0")}/{S(t.Tw)})·√({S(f)}/{S(eM, "0")}) = {S(lw, "0.##")} ≤ 3,5: không cần kiểm tra ổn định bản bụng", "", d.ViTri);
+                    else
+                    {
+                        Them(NhomKiemTra.OnDinhCucBo, "Bản bụng λ̄w (cấu tạo)", lw, _c.SuonBung.LamDaMax, () => $"λ̄w = {S(lw, "0.##")} > 3,5: đặt sườn ngang a = {S(_c.SuonBung.KhoangCachTheoHw)}hw; λ̄w ≤ {S(_c.SuonBung.LamDaMax)}", "", d.ViTri);
+                        double a = _c.SuonBung.KhoangCachTheoHw * hw;
+                        for (int k = 0; k < nTh; k++)
+                        {
+                            var nl = d.NoiLuc[k];
+                            double sig = Math.Abs(nl.N) * 1e3 / t.A + Math.Abs(nl.M) * 1e6 * (hw / 2) / t.Ix, tau = Math.Abs(nl.V) * 1e3 / (t.Tw * hw);
+                            var (tl, sCr, tCr) = TieuChuanThep.OnDinhOBung(t, a, sig, tau, f, fv, eM);
+                            Them(NhomKiemTra.OnDinhCucBo, "Ổn định ô bản bụng (có sườn)", tl, gc, () => $"a = {S(a, "0")} mm; σ = {S(sig, "0.#")}, σcr = {S(sCr, "0.#")}; τ = {S(tau, "0.#")}, τcr = {S(tCr, "0.#")} MPa; √((σ/σcr)² + (τ/τcr)²) = {S(tl, "0.###")} ≤ γc = {S(gc)}", ck.ToHop[k], d.ViTri);
+                        }
+                    }
+                }
+                else
+                {
+                    for (int k = 0; k < nTh; k++)
+                    {
+                        var nl = d.NoiLuc[k];
+                        double n = -nl.N * 1e3, m = Math.Abs(nl.M) * 1e6;
+                        double sig = n / t.A + m * (hw / 2) / t.Ix, sig1 = n / t.A - m * (hw / 2) / t.Ix;
+                        double tau = Math.Abs(nl.V) * 1e3 / (t.Tw * hw);
+                        double gh = TieuChuanThep.GioiHanBungNenUon(Math.Max(lbx, lby), Math.Max(sig, 1e-6), sig1, tau, f, eM);
+                        Them(NhomKiemTra.OnDinhCucBo, "Bản bụng hw/tw", hw / t.Tw, gh, () => $"hw/tw = {S(hw, "0")}/{S(t.Tw)} = {S(hw / t.Tw, "0.#")} ≤ [hw/tw] = {S(gh, "0.#")} (σ = {S(sig, "0.#")}, σ1 = {S(sig1, "0.#")}, α = {S(sig > 0 ? (sig - sig1) / sig : 0, "0.##")})", ck.ToHop[k], d.ViTri);
+                    }
+                }
+                if (Vuot()) return kq;
+            }
+            return kq;
+        }
+    }
+}

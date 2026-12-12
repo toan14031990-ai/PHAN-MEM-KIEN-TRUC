@@ -1,0 +1,50 @@
+{
+  "ghiChu": [
+    "Mốc 7 luồng A: kiểm tra và chọn tiết diện cấu kiện thép theo TCVN 5575:2024 (Thiết kế kết cấu thép; hệ công thức theo SP 16.13330.2017 / TCVN 5575:2012).",
+    "Mọi giá trị là CẤU HÌNH MẶC ĐỊNH có ghi nguồn; kỹ sư đối chiếu bản tiêu chuẩn hiện hành và chuẩn công ty trước khi phát hành. Thay tệp bằng --cau-hinh-thiet-ke."
+  ],
+  "vatLieu": {
+    "mac": "CCT38",
+    "f": [ { "toiDa": 20, "day": 230 }, { "toiDa": 40, "day": 220 }, { "toiDa": 100, "day": 210 } ],
+    "fy": 240, "fu": 380, "e": 210000, "heSoCat": 0.58,
+    "nguon": "TCVN 5575:2012 Bảng 5 (giữ trong TCVN 5575:2024): CCT38 fy = 240 MPa, f = 230 MPa (t ≤ 20), 220 (20 < t ≤ 40), 210 (40 < t ≤ 100); fv = 0,58f; E = 2,1·10⁵ MPa"
+  },
+  "gammaC": { "cot": 1.0, "keo": 1.0, "damCauTruc": 1.0, "xaGo": 0.95, "giangTron": 0.9, "giang": 0.95,
+    "nguon": "Hệ số điều kiện làm việc γc (TCVN 5575 Bảng 3): cấu kiện chính 1,0; xà gồ 0,95; thanh giằng bằng thép tròn 0,9" },
+  "doManhGioiHan": { "cotVaKeo": "180-60a", "cotNhoNhat": 120, "giangNen": 200, "giangKeo": 400, "giangKeoCoCauTruc": 300,
+    "nguon": "TCVN 5575 Bảng độ mảnh giới hạn: cột chính, thanh chịu nén chính [λ] = 180 − 60α (α = N/(φAfγc) ≥ 0,5); thanh giằng nén 200; thanh chịu kéo 400 (300 khi có cầu trục); thanh giằng bằng thép tròn căng trước không hạn chế" },
+  "bienDang": {
+    "keoVong": 250, "damCauTrucVong": 500, "xaGoVong": 200,
+    "chuyenViDinhCotKhongCauTruc": 150, "chuyenViDinhCotCoCauTruc": 300,
+    "nguon": "Giá trị giới hạn mặc định (TCVN 5575:2012 Bảng 5, TCVN 2737:2023 Phụ lục M): xà ngang khung / kèo L/250; dầm cầu trục chế độ trung bình L/500; xà gồ L/200; chuyển vị ngang đỉnh cột nhà một tầng không cầu trục H/150, có cầu trục H/300 – KỸ SƯ ĐỐI CHIẾU theo chế độ cầu trục và yêu cầu bao che"
+  },
+  "chieuDaiTinhToan": {
+    "keoTrongMatPhang": "nhip",
+    "chongXienMoiNXaGo": 2,
+    "cotNgoaiMatPhangDiem": "chan,vai,dinh",
+    "nguon": "Cột khung một tầng tiết diện không đổi: μ trong mặt phẳng theo TCVN 5575 (khung tự do) với n = (Is/ls)/(Ic/lc); ngoài mặt phẳng: khoảng cách giữa các điểm giằng dọc (chân, vai đỡ dầm cầu trục, đỉnh). Kèo: trong mặt phẳng lấy bằng nhịp khung; ngoài mặt phẳng – cánh trên: khoảng cách xà gồ, cánh dưới: khoảng cách thanh chống xiên (mặc định cách 2 xà gồ)"
+  },
+  "suonBung": { "khoangCachTheoHw": 2.0, "lamDaMax": 5.5, "nguon": "Sườn ngang bản bụng khi λ̄w > 3,5 (dầm, kèo), a ≤ 2hw; λ̄w không quá 5,5 (cấu tạo)" },
+  "heSoSuDung": { "toiDa": 0.95, "hopLyTu": 0.80, "nguon": "Chọn tiết diện nhẹ nhất có hệ số sử dụng lớn nhất ≤ 0,95 (dự trữ 5 % cho sai lệch nội lực khi đổi độ cứng); thấp hơn 0,80 thì ghi lý do (cấu tạo, độ mảnh, biến dạng)" },
+  "thuVien": {
+    "i": {
+      "h": [ 250, 300, 350, 400, 450, 500, 550, 600, 650, 700, 750, 800, 850, 900, 950, 1000, 1100, 1200 ],
+      "b": [ 150, 180, 200, 220, 250, 280, 300, 350, 400 ],
+      "tw": [ 5, 6, 8, 10, 12 ],
+      "tf": [ 8, 10, 12, 14, 16, 18, 20, 22, 25 ],
+      "bTrenHMin": 0.25, "bTrenHMax": 0.8, "bTrenTfMax": 30,
+      "nachTrenKeo": [ 1.0, 1.25, 1.5, 1.75, 2.0 ],
+      "nguon": "Tiết diện chữ I tổ hợp hàn từ thép tấm (chiều dày tấm thông dụng 5–25 mm, chiều rộng chẵn); b/h, b/tf trong giới hạn cấu tạo"
+    },
+    "xaGo": {
+      "loai": [ "C", "Z" ],
+      "kichThuoc": [ { "h": 150, "b": 50, "c": 20 }, { "h": 175, "b": 62, "c": 20 }, { "h": 200, "b": 65, "c": 20 }, { "h": 250, "b": 72, "c": 20 }, { "h": 300, "b": 80, "c": 22 } ],
+      "t": [ 1.5, 1.8, 2.0, 2.3, 2.5, 3.0 ],
+      "f": 290, "hTrenTMax": 120, "nguon": "Xà gồ thép cán nguội mạ kẽm G350 (fy = 350 MPa), cường độ tính toán lấy f ≈ fy/1,2 = 290 MPa; TCVN 5575 không quy định riêng thép thành mỏng – kỹ sư đối chiếu catalogue nhà sản xuất (tiết diện hữu hiệu)"
+    },
+    "giangTron": [ 12, 14, 16, 18, 20, 22, 24, 25, 28, 30, 32, 36 ],
+    "giangGoc": [ "L50x5", "L63x5", "L63x6", "L70x6", "L75x6", "L80x7", "L90x7", "2L63x5", "2L75x6", "2L90x7" ]
+  },
+  "damCauTruc": { "gammaF1": 1.1, "psiHaiCauTruc": 0.85, "heSoDong": 1.1, "lefHeSo": 3.25, "nguon": "TCVN 2737:2023 tải cầu trục: γf = 1,1; tổ hợp 2 cầu trục ψ = 0,85 (chế độ nhẹ, trung bình); hệ số động 1,1 cho dầm cầu trục; ứng suất cục bộ dưới bánh xe lef = 3,25·∛(If/tw) (TCVN 5575)" },
+  "giang": { "nguon": "Giằng mái và giằng cột tính gần đúng (không giải hệ không gian): tường hồi đón gió nhận phần D của lực gió dọc nhà (bảng gió mốc 4), nửa trên truyền qua đầu cột hồi vào dàn giằng gió mái ở khoang đầu hồi (mỗi nhịp một dàn gối lên hàng cột dọc); hàng cột truyền xuống móng qua các khoang giằng cột của khối nhiệt độ, cộng lực hãm dọc cầu trục. Giằng chữ thập: chỉ thanh chịu kéo làm việc" }
+}
