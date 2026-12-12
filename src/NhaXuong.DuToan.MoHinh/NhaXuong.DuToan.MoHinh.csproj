@@ -1,0 +1,21 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>netstandard2.0</TargetFramework>
+    <RootNamespace>NhaXuong.DuToan.MoHinh</RootNamespace>
+    <Description>Dự toán từ mô hình: bóc khối lượng, gán mã định mức, đơn giá, tổng hợp chi phí, xuất Excel kiểu G8 (mốc 5: phần kiến trúc).</Description>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\NhaXuong.Core\NhaXuong.Core.csproj" />
+    <ProjectReference Include="..\NhaXuong.DuToan\NhaXuong.DuToan.csproj" />
+  </ItemGroup>
+  <ItemGroup>
+    <PackageReference Include="ClosedXML" Version="0.104.2" />
+    <PackageReference Include="System.Text.Json" Version="8.0.5" />
+  </ItemGroup>
+  <ItemGroup>
+    <EmbeddedResource Include="CauHinh\*.json;CauHinh\*.csv" LogicalName="NhaXuong.DuToan.MoHinh.CauHinh.%(Filename)%(Extension)" />
+  </ItemGroup>
+  <ItemGroup>
+    <InternalsVisibleTo Include="NhaXuong.DuToan.MoHinh.Tests" />
+  </ItemGroup>
+</Project>

@@ -46,6 +46,8 @@ Cách dùng:
   nhaxuong hosokc <tep.json> --pdf <ten.pdf>        BỘ HỒ SƠ KẾT CẤU theo tiết diện đã tính: thiết kế thép → BTCT + móng,
                                                    bản vẽ KC PDF + DXF (bìa, danh mục, ghi chú, cảnh báo), thuyết minh
                                                    một tập có mục lục (xem: nhaxuong hosokc --help)
+  nhaxuong gia nhap|tim|chon …                      Công bố giá vật liệu của tỉnh (xem: nhaxuong gia --help)
+  nhaxuong dutoan <tep.json> --phan kientruc --xuat <ten.xlsx>   Dự toán sơ bộ phần kiến trúc (xem: nhaxuong dutoan --help)
 
 Tuỳ chọn:
   --ty-le <100|200|…>        Cố định tỷ lệ (mặc định: tự chọn 1:100 hoặc 1:200)
@@ -78,6 +80,9 @@ Tuỳ chọn riêng của lệnh xuat:
             try
             {
                 var lenh = args[0];
+                if (lenh == "gia") return LenhGia.Chay(args.Skip(1).ToArray());
+                if (lenh == "dinhmuc") return LenhDinhMuc.Chay(args.Skip(1).ToArray());
+                if (lenh == "dutoan") return LenhDuToan.Chay(args.Skip(1).ToArray());
                 var tuyChon = DocTuyChon(args.Skip(1).ToArray(), out var viTri);
                 if (viTri.Count != 1) { Console.Error.WriteLine("Thiếu đường dẫn tệp mô hình .json.\n\n" + HuongDan); return 1; }
                 return lenh switch
