@@ -137,10 +137,90 @@ namespace NhaXuong.Drawing.BanVe
             var kt = _c.KhungTen;
             double w = kt.Rong, h = kt.Cao;
             double x0 = _to.RongGiay - _c.Le.Phai - w, y0 = _c.Le.Duoi;
-            const string L = "KT-KHUNGTEN";
             HinhChuNhat("KT-KHUNG", x0, y0, w, h);
+            foreach (var o in kt.Mau.Count > 0 ? kt.Mau : MauMacDinh()) VeO(o, x0, y0, nd);
+            DanhDauKhungTen(n0);
+        }
+
+        /// <summary>Mẫu khung tên ĐỨNG (cột bên phải suốt chiều cao tờ) theo cách trình bày của các bộ hồ sơ mẫu công ty:
+        /// từ dưới lên: bản vẽ số + số tờ, tỷ lệ + ngày, tên bản vẽ, hạng mục, người ký (chủ nhiệm → kiểm tra), đơn vị thiết kế,
+        /// chủ đầu tư, dự án, giai đoạn phát hành (ô đánh dấu), bảng hiệu chỉnh, ghi chú (phần còn lại phía trên).
+        /// Trả về danh sách ô và vùng ghi chú (toạ độ trong cột, gốc góc dưới trái).</summary>
+        public (List<OKhungTen> O, double YGhiChu) MauDung(double w, double h)
+        {
+            var ds = new List<OKhungTen>();
+            double y = 0;
+            void Them(OKhungTen o) { ds.Add(o); }
+            double wk = Math.Round(w * 0.62);
+            Them(new() { X = 0, Y = y, Rong = wk, Cao = 12, Kieu = "NhanTren", Nhan = "BẢN VẼ SỐ", Truong = "KyHieu", CoChu = 3.5 });
+            Them(new() { X = wk, Y = y, Rong = w - wk, Cao = 12, Kieu = "NhanTren", Nhan = "SỐ TỜ", Truong = "SoTo", CoChu = 3.0 });
+            y += 12;
+            Them(new() { X = 0, Y = y, Rong = w / 2, Cao = 10, Kieu = "NhanTren", Nhan = "TỶ LỆ", Truong = "TyLe", CoChu = 2.8 });
+            Them(new() { X = w / 2, Y = y, Rong = w / 2, Cao = 10, Kieu = "NhanTren", Nhan = "NGÀY", Truong = "Ngay", CoChu = 2.5, Dam = false });
+            y += 10;
+            Them(new() { X = 0, Y = y, Rong = w, Cao = 26, Kieu = "Giua", Nhan = "TÊN BẢN VẼ:", Truong = "TenBanVe", CoChu = 3.5 });
+            y += 26;
+            Them(new() { X = 0, Y = y, Rong = w, Cao = 16, Kieu = "Giua", Nhan = "HẠNG MỤC:", Truong = "HangMuc", CoChu = 2.8 });
+            y += 16;
+            string[] vai = { "KIỂM TRA", "VẼ", "THIẾT KẾ", "CHỦ TRÌ", "CHỦ NHIỆM" };
+            string[] truong = { "KiemTra", "Ve", "ThietKe", "ChuTri", "ChuNhiem" };
+            double wv = Math.Round(w * 0.3), wt = Math.Round(w * 0.42);
+            for (int i = 0; i < vai.Length; i++)
+            {
+                Them(new() { X = 0, Y = y, Rong = wv, Cao = 7, Nhan = vai[i], RongNhan = 1.5, CoChu = 2.0 });
+                Them(new() { X = wv, Y = y, Rong = wt, Cao = 7, Truong = truong[i], RongNhan = 1.5, CoChu = 2.0, Dam = false });
+                Them(new() { X = wv + wt, Y = y, Rong = w - wv - wt, Cao = 7, Kieu = "Ky" });
+                y += 7;
+            }
+            Them(new() { X = 0, Y = y, Rong = w, Cao = 26, Kieu = "CongTy", Nhan = "ĐƠN VỊ THIẾT KẾ:", Truong = "CongTy", CoChu = 2.8 });
+            y += 26;
+            Them(new() { X = 0, Y = y, Rong = w, Cao = 16, Kieu = "Giua", Nhan = "CHỦ ĐẦU TƯ:", Truong = "ChuDauTu", CoChu = 2.8 });
+            y += 16;
+            Them(new() { X = 0, Y = y, Rong = w, Cao = 22, Kieu = "Giua", Nhan = "DỰ ÁN / CÔNG TRÌNH:", Truong = "CongTrinh", CoChu = 3.0 });
+            y += 22;
+            var gd = _c.KhungTen.GiaiDoanPhatHanh;
+            for (int i = gd.Count - 1; i >= 0; i--)
+            {
+                Them(new() { X = 0, Y = y, Rong = w, Cao = 5.5, Kieu = "PhatHanh", Nhan = gd[i], CoChu = 2.0 });
+                y += 5.5;
+            }
+            Them(new() { X = 0, Y = y, Rong = w, Cao = 6, Kieu = "NhanGiua", Nhan = "PHÁT HÀNH", CoChu = 2.2 });
+            y += 6;
+            double c1 = 8, c3 = 16;
+            for (int i = 0; i < 3; i++)
+            {
+                Them(new() { X = 0, Y = y, Rong = c1, Cao = 6, Kieu = "Ky" });
+                Them(new() { X = c1, Y = y, Rong = w - c1 - c3, Cao = 6, Kieu = "Ky" });
+                Them(new() { X = w - c3, Y = y, Rong = c3, Cao = 6, Kieu = "Ky" });
+                y += 6;
+            }
+            Them(new() { X = 0, Y = y, Rong = c1, Cao = 6, Kieu = "NhanGiua", Nhan = "T.T", CoChu = 2.0 });
+            Them(new() { X = c1, Y = y, Rong = w - c1 - c3, Cao = 6, Kieu = "NhanGiua", Nhan = "NỘI DUNG HIỆU CHỈNH", CoChu = 2.0 });
+            Them(new() { X = w - c3, Y = y, Rong = c3, Cao = 6, Kieu = "NhanGiua", Nhan = "NGÀY", CoChu = 2.0 });
+            y += 6;
+            if (h - y > 8) Them(new() { X = 0, Y = y, Rong = w, Cao = h - y, Kieu = "GhiChu", Nhan = "GHI CHÚ:" });
+            return (ds, y);
+        }
+
+        /// <summary>Vẽ khung tên đứng vào hộp <paramref name="o"/> (mm giấy). Trả về vùng trống của ô ghi chú (để đặt dải cảnh báo, ghi chú tờ).</summary>
+        public Hop VeKhungTenDung(NoiDungKhungTen nd, Hop o)
+        {
+            int n0 = _to.ThucThe.Count;
+            HinhChuNhat("KT-KHUNG", o.XMin, o.YMin, o.Rong, o.Cao);
+            var (ds, yGc) = MauDung(o.Rong, o.Cao);
+            _giaiDoan = nd.GiaiDoan;
+            foreach (var c in ds) VeO(c, o.XMin, o.YMin, nd);
+            DanhDauKhungTen(n0);
+            return new Hop(o.XMin + 2, o.YMin + yGc + 2, o.XMax - 2, o.YMax - 7);
+        }
+
+        private string _giaiDoan = "";
+
+        private void VeO(OKhungTen o, double x0, double y0, NoiDungKhungTen nd)
+        {
+            var kt = _c.KhungTen;
+            const string L = "KT-KHUNGTEN";
             double chNhan = _c.CoChu.KhungTen, chMin = Math.Max(1.8, kt.CoChuNhoNhat);
-            foreach (var o in kt.Mau.Count > 0 ? kt.Mau : MauMacDinh())
             {
                 double x = x0 + o.X, y = y0 + o.Y;
                 if (!o.KhongKe) HinhChuNhat(L, x, y, o.Rong, o.Cao);
@@ -149,8 +229,37 @@ namespace NhaXuong.Drawing.BanVe
                 switch (o.Kieu)
                 {
                     case "CongTy":
+                        if (!string.IsNullOrEmpty(o.Nhan))
+                        {
+                            Chu(o.Nhan, x + 2, y + o.Cao - 1.2 - chMin, chMin, vaiTro: VaiTroChu.KhungTen);
+                            var dongCt = NgatDong(gt, o.Rong - 4, o.CoChu, true);
+                            double yc = y + o.Cao - chMin - 3 - o.CoChu;
+                            foreach (var d in dongCt.Take(3)) { Chu(CatChu(d, o.Rong - 3, o.CoChu, true), x + o.Rong / 2, yc, o.CoChu, CanLe.GiuaDuoi, "NX_TIEUDE", VaiTroChu.KhungTen); yc -= o.CoChu * 1.5; }
+                            foreach (var d in NgatDong(Ghep(kt.CongTy.DiaChi, kt.CongTy.ChungChi), o.Rong - 4, chMin).Take(3))
+                            {
+                                if (yc < y + 1) break;
+                                Chu(d, x + o.Rong / 2, yc, chMin, CanLe.GiuaDuoi, vaiTro: VaiTroChu.KhungTen); yc -= chMin * 1.5;
+                            }
+                            break;
+                        }
                         Chu(CatChu(gt, o.Rong - 4, o.CoChu, true), x + o.Rong / 2, y + o.Cao * 0.6, o.CoChu, CanLe.Giua, "NX_TIEUDE", VaiTroChu.KhungTen);
                         Chu(CatChu(Ghep(kt.CongTy.DiaChi, kt.CongTy.ChungChi), o.Rong - 4, 2.0), x + o.Rong / 2, y + o.Cao * 0.25, 2.0, CanLe.Giua, vaiTro: VaiTroChu.KhungTen);
+                        break;
+                    case "NhanGiua":
+                        Chu(CatChu(o.Nhan, o.Rong - 1, Math.Max(chMin, o.CoChu), true), x + o.Rong / 2, y + o.Cao / 2, Math.Max(chMin, o.CoChu), CanLe.Giua, "NX_TIEUDE", VaiTroChu.KhungTen);
+                        break;
+                    case "PhatHanh":
+                    {
+                        // Ô đánh dấu giai đoạn phát hành: ô vuông 3 mm, tô đặc nếu trùng giai đoạn của hồ sơ.
+                        double s = 3, xs = x + 2.5, ys = y + (o.Cao - s) / 2;
+                        HinhChuNhat(L, xs, ys, s, s);
+                        bool chon = _giaiDoan.Length > 0 && (o.Nhan.Contains(_giaiDoan) || _giaiDoan.Contains(o.Nhan.Replace("THIẾT KẾ ", "")));
+                        if (chon) _to.Them(new ToMau(L, new[] { P(xs, ys), P(xs + s, ys), P(xs + s, ys + s), P(xs, ys + s) }, MauToMau.Dac));
+                        Chu(CatChu(o.Nhan, o.Rong - 9, Math.Max(chMin, o.CoChu)), xs + s + 2.5, y + o.Cao / 2, Math.Max(chMin, o.CoChu), CanLe.TraiGiua, vaiTro: VaiTroChu.KhungTen);
+                        break;
+                    }
+                    case "GhiChu":
+                        Chu(o.Nhan, x + 2, y + o.Cao - 1.5 - chNhan, chNhan, CanLe.TraiDuoi, "NX_TIEUDE", VaiTroChu.KhungTen);
                         break;
                     case "NhanTren":
                     {
@@ -193,7 +302,6 @@ namespace NhaXuong.Drawing.BanVe
                     }
                 }
             }
-            DanhDauKhungTen(n0);
         }
 
         /// <summary>Thu nhỏ cỡ chữ (không dưới <paramref name="nhoNhat"/>) cho vừa bề rộng.</summary>

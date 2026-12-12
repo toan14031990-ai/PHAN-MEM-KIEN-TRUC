@@ -36,9 +36,23 @@ namespace NhaXuong.Drawing.CauHinh
             KhoGiay.TryGetValue(kho, out var v) ? (v[0], v[1]) : throw new ArgumentException($"Không có khổ giấy {kho} trong cấu hình.");
     }
 
-    public sealed class LayerChuan { public string Ten { get; set; } = ""; public short Mau { get; set; } = 7; public string KieuNet { get; set; } = "Continuous"; public short NetIn { get; set; } = 25; public string MoTa { get; set; } = ""; }
+    public sealed class LayerChuan
+    {
+        /// <summary>Tên lớp dùng trong mã (logic), ví dụ KT-TRUC.</summary>
+        public string Ten { get; set; } = "";
+        /// <summary>Tên lớp ghi ra DXF/DWG theo chuẩn công ty (vd "8.DTC-TRUC"). Bỏ trống = dùng <see cref="Ten"/>. Nhiều lớp logic có thể chung một tên xuất.</summary>
+        public string TenXuat { get; set; } = "";
+        public short Mau { get; set; } = 7; public string KieuNet { get; set; } = "Continuous"; public short NetIn { get; set; } = 25; public string MoTa { get; set; } = "";
+        public string TenGhi => string.IsNullOrWhiteSpace(TenXuat) ? Ten : TenXuat;
+    }
     public sealed class KieuNetChuan { public string Ten { get; set; } = ""; public string MoTa { get; set; } = ""; public List<double> Doan { get; set; } = new(); }
-    public sealed class KieuChuChuan { public string Ten { get; set; } = ""; public string Font { get; set; } = "arial.ttf"; public double HeSoRong { get; set; } = 1; }
+    public sealed class KieuChuChuan
+    {
+        public string Ten { get; set; } = ""; public string Font { get; set; } = "arial.ttf"; public double HeSoRong { get; set; } = 1;
+        /// <summary>Tên kiểu chữ ghi ra DXF (vd "DTC-UNICODE1"). Bỏ trống = <see cref="Ten"/>.</summary>
+        public string TenXuat { get; set; } = "";
+        public string TenGhi => string.IsNullOrWhiteSpace(TenXuat) ? Ten : TenXuat;
+    }
 
     public sealed class CoChu
     {
@@ -66,6 +80,14 @@ namespace NhaXuong.Drawing.CauHinh
         public double KhoangCachChu { get; set; } = 0.8;
         public double KhoangCachLop { get; set; } = 8;
         public double KhoangCachDenNha { get; set; } = 12;
+        /// <summary>Mẫu tên kiểu kích thước theo tỷ lệ, {0} = mẫu số (vd "DTC-1-{0}"). Bỏ trống = Ten, Ten_200…</summary>
+        public string MauTenTheoTyLe { get; set; } = "";
+        /// <summary>Màu ACI đường kích thước / đường gióng (0 = theo lớp).</summary>
+        public short MauDuong { get; set; }
+        /// <summary>Màu ACI chữ kích thước (0 = theo lớp).</summary>
+        public short MauChu { get; set; }
+        /// <summary>Đường gióng dài cố định (mm giấy) tính từ đường kích thước, 0 = không cố định.</summary>
+        public double DuongGongCoDinh { get; set; }
     }
 
     public sealed class DauTrucChuan { public double BanKinh { get; set; } = 4.5; public double KhoangCachDenKichThuoc { get; set; } = 4; }
@@ -81,6 +103,14 @@ namespace NhaXuong.Drawing.CauHinh
         public List<OKhungTen> Mau { get; set; } = new();
         /// <summary>Cỡ chữ nhỏ nhất cho phép trên giấy in (mm), dùng cho bước tự kiểm tra hồ sơ.</summary>
         public double CoChuNhoNhat { get; set; } = 1.8;
+        /// <summary>Kiểu khung tên trong bộ hồ sơ: "Ngang" (ô góc dưới phải, Rong × Cao) hoặc "Dung" (cột đứng suốt chiều cao bên phải tờ, rộng RongDung).</summary>
+        public string Kieu { get; set; } = "Ngang";
+        /// <summary>Bề rộng cột khung tên đứng (mm giấy) theo khổ; khổ không có thì lấy "*".</summary>
+        public Dictionary<string, double> RongDung { get; set; } = new() { ["*"] = 70 };
+        /// <summary>Danh mục giai đoạn phát hành ghi trong khung tên đứng (ô đánh dấu theo giai đoạn của hồ sơ).</summary>
+        public List<string> GiaiDoanPhatHanh { get; set; } = new() { "THIẾT KẾ CƠ SỞ", "THIẾT KẾ KỸ THUẬT", "THIẾT KẾ BẢN VẼ THI CÔNG" };
+        public bool LaDung => string.Equals(Kieu, "Dung", StringComparison.OrdinalIgnoreCase);
+        public double LayRongDung(string kho) => RongDung.TryGetValue(kho, out var r) ? r : RongDung.TryGetValue("*", out var m) ? m : 70;
     }
 
     /// <summary>Một ô của mẫu khung tên.

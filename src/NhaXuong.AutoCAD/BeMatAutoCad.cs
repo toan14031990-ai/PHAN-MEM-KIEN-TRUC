@@ -27,6 +27,8 @@ namespace NhaXuong.AutoCAD
         private BlockTableRecord _dich = null!;
         private BlockTableRecord? _khoiDang;
         private readonly Dictionary<string, ObjectId> _lop = new(StringComparer.OrdinalIgnoreCase);
+        /// <summary>Tên lớp logic → tên lớp ghi vào bản vẽ (chuẩn công ty).</summary>
+        private readonly Dictionary<string, string> _tenGhi = new(StringComparer.OrdinalIgnoreCase);
         private readonly Dictionary<string, ObjectId> _kieuChu = new(StringComparer.OrdinalIgnoreCase);
         private readonly Dictionary<string, ObjectId> _dim = new(StringComparer.OrdinalIgnoreCase);
         private readonly Dictionary<int, string> _dimTheoTyLe = new();
@@ -90,14 +92,17 @@ namespace NhaXuong.AutoCAD
             var lt = Mo<LayerTable>(_db.LayerTableId);
             foreach (var l in chuan.Layer)
             {
-                if (lt.Has(l.Ten))
+                string tg = l.TenGhi;
+                _tenGhi[l.Ten] = tg;
+                if (lt.Has(tg))
                 {
-                    _lop[l.Ten] = lt[l.Ten];
-                    if (GiuDinhNghiaCoSan) continue;
-                    DatLop(Mo<LayerTableRecord>(lt[l.Ten], OpenMode.ForWrite), l, ltt);
+                    bool daDat = _lop.Values.Contains(lt[tg]);
+                    _lop[l.Ten] = lt[tg];
+                    if (GiuDinhNghiaCoSan || daDat) continue;
+                    DatLop(Mo<LayerTableRecord>(lt[tg], OpenMode.ForWrite), l, ltt);
                     continue;
                 }
-                var ltr = new LayerTableRecord { Name = l.Ten };
+                var ltr = new LayerTableRecord { Name = tg };
                 DatLop(ltr, l, ltt);
                 lt.UpgradeOpen();
                 _lop[l.Ten] = lt.Add(ltr);
@@ -107,15 +112,17 @@ namespace NhaXuong.AutoCAD
             var tst = Mo<TextStyleTable>(_db.TextStyleTableId);
             foreach (var kc in chuan.KieuChu)
             {
-                if (tst.Has(kc.Ten))
+                string tg = kc.TenGhi;
+                if (tst.Has(tg))
                 {
-                    _kieuChu[kc.Ten] = tst[kc.Ten];
-                    if (GiuDinhNghiaCoSan) continue;
-                    var cu = Mo<TextStyleTableRecord>(tst[kc.Ten], OpenMode.ForWrite);
+                    bool daDat = _kieuChu.Values.Contains(tst[tg]);
+                    _kieuChu[kc.Ten] = tst[tg];
+                    if (GiuDinhNghiaCoSan || daDat) continue;
+                    var cu = Mo<TextStyleTableRecord>(tst[tg], OpenMode.ForWrite);
                     cu.FileName = kc.Font; cu.XScale = kc.HeSoRong;
                     continue;
                 }
-                var t = new TextStyleTableRecord { Name = kc.Ten, FileName = kc.Font, XScale = kc.HeSoRong, TextSize = 0 };
+                var t = new TextStyleTableRecord { Name = tg, FileName = kc.Font, XScale = kc.HeSoRong, TextSize = 0 };
                 tst.UpgradeOpen();
                 _kieuChu[kc.Ten] = tst.Add(t);
                 ThemMoi(t);
@@ -133,6 +140,7 @@ namespace NhaXuong.AutoCAD
         private string Lop(string ten)
         {
             if (_khoiDang != null && ten == "0") return "0";
+            if (_tenGhi.TryGetValue(ten, out var tg)) return tg;
             if (_lop.ContainsKey(ten)) return ten;
             var lt = Mo<LayerTable>(_db.LayerTableId);
             if (!lt.Has(ten))
@@ -153,7 +161,8 @@ namespace NhaXuong.AutoCAD
         {
             if (_dimTheoTyLe.TryGetValue(tyLe, out var ten)) return ten;
             var kt = _c.KichThuoc;
-            ten = _dimTheoTyLe.Count == 0 ? kt.Ten : $"{kt.Ten}_{tyLe}";
+            ten = !string.IsNullOrWhiteSpace(kt.MauTenTheoTyLe) ? string.Format(System.Globalization.CultureInfo.InvariantCulture, kt.MauTenTheoTyLe, tyLe)
+                : _dimTheoTyLe.Count == 0 ? kt.Ten : $"{kt.Ten}_{tyLe}";
             _dimTheoTyLe[tyLe] = ten;
             var dst = Mo<DimStyleTable>(_db.DimStyleTableId);
             if (dst.Has(ten))
@@ -185,9 +194,10 @@ namespace NhaXuong.AutoCAD
             d.Dimtmove = 2;   // dời chữ không cần đường dẫn (như netDxf OverDimLineWithoutLeader)
             d.Dimtofl = true; // luôn vẽ đường kích thước giữa hai đường gióng
             d.Dimtih = false; d.Dimtoh = false; d.Dimtad = 1;
-            d.Dimclrd = Color.FromColorIndex(ColorMethod.ByLayer, 256);
-            d.Dimclre = Color.FromColorIndex(ColorMethod.ByLayer, 256);
-            d.Dimclrt = Color.FromColorIndex(ColorMethod.ByLayer, 256);
+            d.Dimclrd = kt.MauDuong > 0 ? Color.FromColorIndex(ColorMethod.ByAci, kt.MauDuong) : Color.FromColorIndex(ColorMethod.ByLayer, 256);
+            d.Dimclre = kt.MauDuong > 0 ? Color.FromColorIndex(ColorMethod.ByAci, kt.MauDuong) : Color.FromColorIndex(ColorMethod.ByLayer, 256);
+            d.Dimclrt = kt.MauChu > 0 ? Color.FromColorIndex(ColorMethod.ByAci, kt.MauChu) : Color.FromColorIndex(ColorMethod.ByLayer, 256);
+            if (kt.DuongGongCoDinh > 0) { d.Dimfxlon = true; d.Dimfxl = kt.DuongGongCoDinh; }
             return ten;
         }
 

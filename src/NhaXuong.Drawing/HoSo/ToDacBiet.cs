@@ -256,6 +256,19 @@ namespace NhaXuong.Drawing.HoSo
                     g.Duong("KT-COTCAO", x0 - 1.6, y + 0.8, x0 + 20, y + 0.8);
                     g.Chu("+0.000", x0 + 3, y + 1.6, 2.5, CanLe.TraiDuoi, lop: "KT-COTCAO");
                 }),
+                new("Cốt cao độ trên mặt bằng (m)", (g, to, x, y, w, h) =>
+                {
+                    double x0 = x - 12, r = 1.2;
+                    to.Them(new DuongTron("KT-COTCAO", new Diem(x0, y), r));
+                    foreach (var g0 in new[] { 0.0, 180.0 })
+                    {
+                        var bien = new List<Diem> { new(x0, y) };
+                        for (int i = 0; i <= 8; i++) { double a = (g0 + 90.0 * i / 8) * Math.PI / 180; bien.Add(new Diem(x0 + r * Math.Cos(a), y + r * Math.Sin(a))); }
+                        to.Them(new ToMau("KT-COTCAO", bien, MauToMau.Dac));
+                    }
+                    g.Duong("KT-COTCAO", x0 - r, y, x0 + 18, y);
+                    g.Chu("±0.000", x0 + r + 0.5, y + 0.6, 2.5, CanLe.TraiDuoi, lop: "KT-COTCAO");
+                }),
                 new("Ký hiệu mặt cắt (số mặt cắt, hướng nhìn)", (g, to, x, y, w, h) =>
                 {
                     g.Duong("KT-KYHIEU", x - 14, y - 3, x - 14, y + 3); g.Duong("KT-KYHIEU", x - 14, y + 3, x - 8, y + 3);

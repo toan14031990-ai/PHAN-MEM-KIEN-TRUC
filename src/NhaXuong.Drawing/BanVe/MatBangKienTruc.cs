@@ -488,14 +488,26 @@ namespace NhaXuong.Drawing.BanVe
 
         // ───────────────────────────── cốt cao độ, ký hiệu ─────────────────────────────
 
+        /// <summary>Ký hiệu cốt cao độ trên mặt bằng theo cách trình bày của bộ mẫu: vòng tròn Ø2,4 mm tô hai góc phần tư đối đỉnh,
+        /// đường gạch chân kéo sang phải, chữ cao độ trên đường gạch chân.</summary>
         private void VeCotCao(Diem2 p, double caoDo, string lop = "KT-COTCAO")
         {
-            double h = 1.6 * _s, b = 1.0 * _s, ch = 2.0 * _s;
+            double r = 1.2 * _s, ch = 2.0 * _s;
             string nd = Math.Abs(caoDo) < 0.5 ? "±0.000" : (caoDo / 1000).ToString("+0.000;-0.000", CultureInfo.InvariantCulture);
             double w = DoDacChu.ChieuRong(nd, 2.0) * _s;
-            _to.Them(new DaTuyen(lop, new[] { new Diem(p.X, p.Y), new Diem(p.X - b, p.Y + h), new Diem(p.X + b, p.Y + h) }, true));
-            _to.Them(new DuongThang(lop, new Diem(p.X - b, p.Y + h), new Diem(p.X + b + w + 0.5 * _s, p.Y + h)));
-            Them(new Chu { Lop = lop, NoiDung = nd, ViTri = new Diem(p.X + b + 0.3 * _s, p.Y + h + 0.5 * _s), ChieuCao = ch, CanLe = CanLe.TraiDuoi });
+            _to.Them(new DuongTron(lop, new Diem(p.X, p.Y), r));
+            foreach (var g0 in new[] { 0.0, 180.0 })
+            {
+                var bien = new List<Diem> { new(p.X, p.Y) };
+                for (int i = 0; i <= 8; i++)
+                {
+                    double a = (g0 + 90.0 * i / 8) * Math.PI / 180;
+                    bien.Add(new Diem(p.X + r * Math.Cos(a), p.Y + r * Math.Sin(a)));
+                }
+                _to.Them(new ToMau(lop, bien, MauToMau.Dac));
+            }
+            _to.Them(new DuongThang(lop, new Diem(p.X - r, p.Y), new Diem(p.X + r + w + 0.8 * _s, p.Y)));
+            Them(new Chu { Lop = lop, NoiDung = nd, ViTri = new Diem(p.X + r + 0.4 * _s, p.Y + 0.5 * _s), ChieuCao = ch, CanLe = CanLe.TraiDuoi });
         }
 
         private void VeCacCotCao()

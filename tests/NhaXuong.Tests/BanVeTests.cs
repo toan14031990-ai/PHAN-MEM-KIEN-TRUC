@@ -74,7 +74,7 @@ namespace NhaXuong.Tests
             new BoGhiDxf().Ghi(to, c, tep);
             var doc = netDxf.DxfDocument.Load(tep);
             Assert.NotNull(doc);
-            Assert.Contains(doc.Layers, l => l.Name == "KT-TRUC");
+            Assert.Contains(doc.Layers, l => l.Name == "8.DTC-TRUC");
             Assert.True(doc.Entities.Dimensions.Count() > 40);
             Assert.Contains(doc.Entities.Texts, t => t.Value == "KHE NHIỆT ĐỘ");
             Assert.Contains(doc.Entities.Texts, t => t.Value == MatBangDinhVi.TenBanVe);

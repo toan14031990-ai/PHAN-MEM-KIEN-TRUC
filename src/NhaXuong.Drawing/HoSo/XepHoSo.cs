@@ -23,6 +23,8 @@ namespace NhaXuong.Drawing.HoSo
         private readonly double _w, _h, _gap;
         private readonly Hop _vung, _khungTen, _vungA, _vungB, _khungTenThat;
         private readonly bool _ketCau;
+        /// <summary>Bộ hồ sơ dùng khung tên đứng (cột bên phải).</summary>
+        private readonly bool _dung;
         /// <summary>Chuẩn dùng khi sinh từng tờ: khung tên cao thêm dải cảnh báo để hình / bảng chừa chỗ.</summary>
         private readonly ChuanBanVe _cSinh;
 
@@ -42,9 +44,26 @@ namespace NhaXuong.Drawing.HoSo
             var le = _c.Le; double t = _ch.LeTrongKhung;
             _vung = new Hop(le.Trai + t, le.Duoi + t, _w - le.Phai - t, _h - le.Tren - t);
             double cb = string.IsNullOrWhiteSpace(_ch.CanhBao) ? 0 : _ch.CaoCanhBao;
+            _cSinh = _c;
+            // Khổ A3 hẹp: cột khung tên đứng chiếm quá nhiều bề rộng (tờ chi tiết thang không còn chỗ), dùng khung tên ngang.
+            _dung = _c.KhungTen.LaDung && _w >= 590;
+            if (_dung)
+            {
+                // Khung tên đứng: cột suốt chiều cao trong khung, sát lề phải; dải cảnh báo nằm trong ô ghi chú của cột.
+                double rd = _c.KhungTen.LayRongDung(_ch.KhoGiay);
+                _khungTenThat = new Hop(_w - le.Phai - rd, le.Duoi, _w - le.Phai, _h - le.Tren);
+                _khungTen = _khungTenThat;
+                _vung = new Hop(_vung.XMin, _vung.YMin, _khungTen.XMin - t, _vung.YMax);
+                // Tờ KC dựng sẵn tự chừa lề phải bằng cột khung tên.
+                _cSinh = NhaXuong.Core.LuuTru.JsonTuyChon.Doc<ChuanBanVe>(NhaXuong.Core.LuuTru.JsonTuyChon.Ghi(_c));
+                _cSinh.Le.Phai += rd;
+                _cSinh.KhungTen.Kieu = "Ngang";
+                _vungA = new Hop(_vung.XMin, _vung.YMin, _vung.XMax, _vung.YMax);
+                _vungB = _vungA;
+                return;
+            }
             _khungTenThat = new Hop(_w - le.Phai - _c.KhungTen.Rong, le.Duoi, _w - le.Phai, le.Duoi + _c.KhungTen.Cao);
             _khungTen = new Hop(_khungTenThat.XMin, _khungTenThat.YMin, _khungTenThat.XMax, _khungTenThat.YMax + cb);
-            _cSinh = _c;
             if (cb > 0)
             {
                 _cSinh = NhaXuong.Core.LuuTru.JsonTuyChon.Doc<ChuanBanVe>(NhaXuong.Core.LuuTru.JsonTuyChon.Ghi(_c));
@@ -158,7 +177,7 @@ namespace NhaXuong.Drawing.HoSo
                     foreach (var t in dsT.SelectMany(c => new[] { c.TangChan, c.TangDinh }).Distinct().OrderBy(x => x)) lq[$"MB tầng {t} văn phòng"] = Tc(tc, $"MB-VP-TANG-{t}");
                 else lq["MB kiến trúc"] = Tc(tc, "MB-KIEN-TRUC");
                 var tcT = new TuyChonMatBang { KhoGiay = _ch.KhoGiay, Ngay = _ngay, KyHieu = KyHieu(0), SoTo = "" };
-                foreach (var to in new ChiTietCauThang(m, _c, tcT, ma, lq).TaoNhieuTo())
+                foreach (var to in new ChiTietCauThang(m, _cSinh, tcT, ma, lq).TaoNhieuTo())
                 {
                     to.ThucThe.RemoveAll(e => e.ThuocKhungTen);
                     Them("CT-THANG-" + ma, "Thang", to, rieng: true, nhieu: true);
@@ -485,8 +504,17 @@ namespace NhaXuong.Drawing.HoSo
                 {
                     var nd = NoiDungKhungTen.TuMoHinh(_m.CongTrinh.ThongTin, _ch.GiaiDoan);
                     nd.TenBanVe = t.Ten; nd.KyHieu = t.KyHieu; nd.SoTo = t.SoTo; nd.Ngay = _ngay; nd.TyLe = t.TyLe;
-                    g.VeKhungTen(nd);
-                    if (_khungTen.YMax > _khungTenThat.YMax + 0.5) VeCanhBao(g, new Hop(_khungTenThat.XMin, _khungTenThat.YMax, _khungTenThat.XMax, _khungTen.YMax));
+                    if (_dung)
+                    {
+                        var gc = g.VeKhungTenDung(nd, _khungTenThat);
+                        if (!string.IsNullOrWhiteSpace(_ch.CanhBao) && gc.Cao > _ch.CaoCanhBao * 2)
+                            VeCanhBao(g, new Hop(gc.XMin, gc.YMax - _ch.CaoCanhBao * 2.2, gc.XMax, gc.YMax));
+                    }
+                    else
+                    {
+                        g.VeKhungTen(nd);
+                        if (_khungTen.YMax > _khungTenThat.YMax + 0.5) VeCanhBao(g, new Hop(_khungTenThat.XMin, _khungTenThat.YMax, _khungTenThat.XMax, _khungTen.YMax));
+                    }
                 }
                 if (t.Loai == LoaiToHoSo.Bia && !string.IsNullOrWhiteSpace(_ch.CanhBao))
                 {
