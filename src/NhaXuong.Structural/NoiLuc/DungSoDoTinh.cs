@@ -93,11 +93,11 @@ namespace NhaXuong.Structural.NoiLuc
             double tw = Math.Max(t.TwMin, Math.Ceiling(h / t.TyLeBung)), tf = Math.Max(t.TfMin, Math.Ceiling(b / t.TyLeCanh));
             double a = 2 * b * tf + (h - 2 * tf) * tw;
             double i = (b * h * h * h - (b - tw) * Math.Pow(h - 2 * tf, 3)) / 12;
-            return new TietDienTinh { Ten = $"I{h:0}×{b:0}×{tw:0}×{tf:0}", E = EThep, A = a / 1e6, I = i / 1e12, Nguon = nguon };
+            return new TietDienTinh { Ten = $"I{h:0}×{b:0}×{tw:0}×{tf:0}", E = EThep, A = a / 1e6, I = i / 1e12, Nguon = nguon, HinhDang = NhaXuong.Core.KetCau.TietDienKc.ChuI(h, b, tw, tf) };
         }
 
         internal TietDienTinh TietDienChuNhat(double b, double h, string nguon) =>
-            new() { Ten = $"{b:0}×{h:0}", E = EBtct, A = b * h / 1e6, I = b * h * h * h / 12 / 1e12, Nguon = nguon };
+            new() { Ten = $"{b:0}×{h:0}", E = EBtct, A = b * h / 1e6, I = b * h * h * h / 12 / 1e12, Nguon = nguon, HinhDang = NhaXuong.Core.KetCau.TietDienKc.ChuNhat(b, h, EBtct / 1000) };
 
         // ───────────────────────────── dựng ─────────────────────────────
 

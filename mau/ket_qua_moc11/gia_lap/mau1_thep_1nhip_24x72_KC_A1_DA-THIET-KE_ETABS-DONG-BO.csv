@@ -1,0 +1,11 @@
+﻿khoa;nhom;btct;so_thanh;tiet_dien_pm;ti_so_pm;tiet_dien_etabs;ti_so_etabs;to_hop;thanh_quyet_dinh;as_pm_mm2;as_etabs_mm2;ket_luan
+cotBien;Cột biên;;274;I400x250x6x12;0.948;I550x180x6x14;0.820;THCL001;F579 (C-A-1, 11);0;0;KHỚP
+keo;Kèo (xà ngang);;312;I550x150x5x8;0.943;I450x150x5x8;0.842;THCB038;F226 (K-A-B-2, 4);0;0;KHỚP
+nach;Đoạn nách kèo (vát);;156;I581.3x150x5x8;;;0.872;THCB049;F253 (K-A-B-4, 4);0;0;KHỚP
+cotHoi;Cột hồi;;36;I300x150x6x8;0.928;;0.067;THCB038;F76 (CH-18, 1);0;0;THAM KHẢO (mô hình thiếu tải quyết định)
+damCauTruc;Dầm cầu trục;;24;I350x200x8x12;0.934;;0.004;THCB036;F801 (DCT23);0;0;THAM KHẢO (mô hình thiếu tải quyết định)
+xaGoMai;Xà gồ mái;;264;C200x65x20x2.5;0.912;;0.025;THCL007;F873 (XG);0;0;THAM KHẢO (mô hình thiếu tải quyết định)
+thanhChong;Thanh chống;;36;ONG-D114x4;;;0.010;THCL005;F1080 (CN);0;0;THAM KHẢO (mô hình thiếu tải quyết định)
+giangMai;Giằng mái;;16;D28;0.803;;0.040;THCL005;F1107 (GM);0;0;THAM KHẢO (mô hình thiếu tải quyết định)
+giangCot;Giằng cột;;16;2L75x6;0.870;;0.027;THCB035;F1119 (GC);0;0;THAM KHẢO (mô hình thiếu tải quyết định)
+xaGoTuong;Xà gồ tường;;184;C150x50x20x1.8;;;0.076;THCB216;F1290 (XGH);0;0;THAM KHẢO (mô hình thiếu tải quyết định)
