@@ -300,6 +300,143 @@ mới đến khi ổn định. Đầu ra: `<ten>_THUYET-MINH-BTCT.docx/.pdf` (s�
 Sức chịu tải nền lấy `ketCau.diaChat.sucChiuTai`, cọc lấy `ketCau.coc {canh, chieuDai, sucChiuTai}`. Đổi cấp bê tông khung thì đổi
 đồng thời `ket_cau.json` (E của bộ giải) – phần mềm cảnh báo khi hai nơi khác nhau.
 
+## Công bố giá vật liệu (`nhaxuong gia`)
+
+Nhập tệp công bố giá của Sở Xây dựng (Excel .xlsx/.xls, CSV, hoặc PDF có lớp chữ), chuẩn hoá về một bảng chung và khớp với danh mục vật tư định mức.
+
+```bash
+# Nhập (kỳ tự đọc từ tiêu đề tệp nếu bỏ --ky)
+dotnet run --project src/NhaXuong.Cli -- gia nhap cong_bo_gia_T10_2026.xlsx --tinh "Bắc Ninh" --ky 10/2026
+
+# Tìm giá (không phân biệt dấu; mặc định kỳ mới nhất của mỗi tỉnh)
+dotnet run --project src/NhaXuong.Cli -- gia tim "xi mang pcb40"
+dotnet run --project src/NhaXuong.Cli -- gia tim thep d16 --tinh "Bắc Ninh" --lich-su
+
+# Điền cột chon_ma trong tệp *_can_chon.csv (mã vật tư, hoặc "-" nếu không thuộc danh mục) rồi áp dụng
+dotnet run --project src/NhaXuong.Cli -- gia chon du_lieu/gia/bac-ninh/2026-10_can_chon.csv
+```
+
+| Tuỳ chọn | Ý nghĩa |
+|---|---|
+| `--tinh <tên>` | Tỉnh của tệp công bố (bắt buộc khi nhập) |
+| `--ky <kỳ>` | `10/2026`, `T10/2026`, `Q3/2026`, `quý III/2026`, `2026` |
+| `--kho <thư mục>` | Kho giá, mặc định `du_lieu/gia` |
+| `--danh-muc <tệp.csv>` | Danh mục vật tư thay cho `src/NhaXuong.DuToan/CauHinh/vat_tu_dinh_muc.csv` |
+| `--lich-su` / `--tat-ca` | Khi tìm: xem mọi kỳ / in hết kết quả |
+
+### Tự cập nhật hằng tháng (Bắc Ninh)
+
+```bash
+# Dò trang Sở Xây dựng, tải công bố giá kỳ mới (chưa có trong kho), nhập vào kho; chạy lại không sao
+nhaxuong gia cap-nhat --tinh "Bắc Ninh"
+nhaxuong gia cap-nhat --tinh "Bắc Ninh" --chi-xem          # chỉ liệt kê các tệp tìm thấy
+nhaxuong gia cap-nhat --tinh "Bắc Ninh" --url <địa chỉ tệp> # tải đúng một tệp
+```
+
+Trang dò và từ khoá nằm trong `src/NhaXuong.DuToan/CauHinh/nguon_cong_bo_gia.json`; sửa bản sao rồi dùng `--nguon <tệp.json>`.
+Nên đặt `trangBatDau` đúng trang chuyên mục "Công bố giá" của Sở. Mã thoát: `0` không có kỳ mới, `10` đã nhập kỳ mới, `11` kỳ mới có dòng cần chọn mã, `2` lỗi.
+PDF dạng ảnh scan được OCR bằng `ocrmypdf` (cài `pip install ocrmypdf` và Tesseract có gói tiếng Việt `vie`).
+
+Đặt lịch trên Windows (chạy 8:30 ngày 5, 15, 25 hằng tháng; có kỳ mới thì hiện hộp thông báo, có dòng cần chọn mã thì mở luôn tệp `_can_chon.csv`):
+
+```powershell
+dotnet publish src/NhaXuong.Cli -c Release -o publish
+powershell -ExecutionPolicy Bypass -File tools\dat_lich_cap_nhat_gia.ps1 -Tinh "Bắc Ninh"
+schtasks /Run /TN "NhaXuong - Cap nhat cong bo gia"        # chạy thử ngay
+```
+
+Kho giá: `bang_gia_chung.csv` (mọi tỉnh, mọi kỳ), `<tinh>/<ky>.csv|.json`, `<tinh>/<ky>_can_chon.csv`, `<tinh>/<ky>_bao_cao.txt`, `tu_dien_khop.csv`.
+Cột bảng giá: tỉnh, kỳ, mã nội bộ, tên chuẩn, tên gốc, quy cách, đơn vị, giá trước thuế, giá sau thuế, khu vực, nhóm, ghi chú, trạng thái khớp, điểm, đơn vị định mức, giá quy đổi, nguồn.
+
+## Mã hiệu định mức (`nhaxuong dinhmuc`)
+
+Bảng tra **loại công việc → mã hiệu định mức** cho nhà xưởng (đào đắp, bê tông, cốt thép, ván khuôn, kết cấu thép, mái/vách tôn,
+xây, trát, sơn, nền, cửa, máng xối, ống thoát nước), kèm hao phí vật liệu/nhân công/máy và liên kết vật liệu sang bảng giá đã nhập bằng `nhaxuong gia`.
+Bộ định mức hiện hành là **TT 38/2026/TT-BXD** (hiệu lực 01/7/2026, thay TT 12/2021, 09/2024, 08/2025); hệ mã AB/AE/AF/AI/AK giữ như trước.
+
+> Mỗi mã ghi rõ mức đối chiếu: *đã trích văn bản* (cần soát toàn văn), *CHƯA đối chiếu* (theo hiểu biết chung về hệ mã), *tạm tính* (định mức không có mã riêng).
+> Phần lớn hao phí hiện là **số ước tính**: thay bằng số liệu văn bản bằng `dinhmuc nhap` trước khi dùng cho hồ sơ.
+
+```bash
+# Tra một mã / gán theo mô tả (in hao phí và đơn giá vật liệu nếu đủ thông tin)
+dotnet run --project src/NhaXuong.Cli -- dinhmuc tim "Bê tông móng thương phẩm đổ bằng bơm, rộng ≤250cm, mác 300"
+
+# Gán mã cho cả bảng khối lượng (.csv/.xlsx): ghi _dinh_muc.csv, _can_chon.csv, _bao_cao.txt
+dotnet run --project src/NhaXuong.Cli -- dinhmuc gan mau/dinh_muc/cong_viec_mau1_thep_24x72.csv -o ket_qua
+
+# Điền cột chon_ma cho dòng CẦN CHỌN rồi lưu vào từ điển (lần sau cùng mô tả tự nhận mã)
+dotnet run --project src/NhaXuong.Cli -- dinhmuc chon ket_qua/cong_viec_mau1_thep_24x72_can_chon.csv
+
+# Vật tư trong định mức chưa có giá trong bảng giá
+dotnet run --project src/NhaXuong.Cli -- dinhmuc kiemtra --ra vat_tu_chua_co_gia.csv
+
+# Đối chiếu với một dự toán G8 mẫu; --hoc ghi mã G8 vào từ điển
+dotnet run --project src/NhaXuong.Cli -- dinhmuc doichieu du_toan_mau.xlsx --hoc
+
+# Thay hao phí bằng số liệu từ tệp định mức thật (cột Mã hiệu | Thành phần hao phí | Đơn vị | Định mức)
+dotnet run --project src/NhaXuong.Cli -- dinhmuc nhap trich_dinh_muc_TT38.xlsx
+
+# Xuất 3 tệp bảng tra để sửa, rồi dùng bằng --bang-tra <thư mục>
+dotnet run --project src/NhaXuong.Cli -- dinhmuc xuat du_lieu/dinh_muc/bang_tra
+```
+
+| Tệp (trong `src/NhaXuong.DuToan/CauHinh/`, nhúng sẵn) | Nội dung |
+|---|---|
+| `ma_dinh_muc.csv` | Mã hiệu, tên, đơn vị, nhóm, **từ khoá** nhận diện (cú pháp như danh mục vật tư), **điều kiện** thuộc tính (`cap_dat=2; rong<=6; thi_cong=bom`), mã gợi ý, mức đối chiếu, nguồn |
+| `hao_phi_dinh_muc.csv` | Hao phí cho 1 đơn vị định mức: VL (mã vật tư, có mẫu `BT.M{mac:250}`, `TON.{ma_ton:045}`), NC, M; nguồn từng dòng |
+| `cap_phoi_vua.csv` | Vữa xi măng / vữa bê tông theo mác → xi măng, cát, đá, nước (ước tính, cần đối chiếu Phụ lục VII) |
+
+Cách gán: (1) từ điển người dùng; (2) luật từ khoá chọn họ công việc cụ thể nhất; (3) thuộc tính đọc từ mô tả (cấp đất, rộng, sâu, cao,
+tiết diện, đường kính, chiều dày, mác, gầu, tải xe, cự ly, độ chặt, bơm/trộn tại chỗ, loại ván khuôn…) hoặc truyền từ mô hình lọc đúng lớp
+(mô tả "≤6m" là lớp ≤6m). Còn nhiều mã, thiếu thông tin, mã tạm tính, hoặc chỉ khớp gần đúng → **CẦN CHỌN** kèm 2–3 mã gợi ý.
+Mác bê tông/vữa, đường kính thép, độ dày tôn chọn **vật tư** trong hao phí, không đổi mã hiệu.
+Mã thoát `doichieu`: 0 không có dòng khác mã, 3 có dòng KHÁC MÃ cần xem.
+
+## Dự toán sơ bộ phần kiến trúc (`nhaxuong dutoan`)
+
+Bóc khối lượng kiến trúc **từ chính mô hình** mà bản vẽ đọc (tường, cửa, phòng, nền, mái, máng, ống), gán mã bằng bảng tra định mức,
+điền đơn giá từ công bố giá, tính VL/NC/M và tổng hợp chi phí theo TT 36/2026/TT-BXD. Phần kết cấu: xem mục mốc 10 bên dưới.
+
+```bash
+dotnet run --project src/NhaXuong.Cli -- dutoan mau/mau1_thep_1nhip_24x72.json --phan kientruc --xuat ket_qua/mau1_DU-TOAN-KT.xlsx \
+    --bang-gia du_lieu/gia/bang_gia_chung.csv --gia-bo-sung bao_gia_cong_ty.csv
+
+# Xuất cấu hình (tỷ lệ chi phí, trát/bả/sơn, ốp WC, nền…) và bảng đơn giá nhân công/ca máy để sửa
+dotnet run --project src/NhaXuong.Cli -- dutoan --xuat-cau-hinh du_lieu/du_toan
+```
+
+| Đầu ra | Nội dung |
+|---|---|
+| `<tên>.xlsx` | Sheet **Tong hop** (kinh phí: VL, NC, M, T, chi phí chung, không xác định KL, TL, G, GTGT, Gxd, nhà tạm, bằng chữ); **Du toan chi tiet** (mã hiệu, nội dung, đơn vị định mức, khối lượng, đơn giá, thành tiền, **dòng diễn giải** khối lượng, cột đánh dấu); **Don gia chi tiet** (phân tích đơn giá từng mã); **Phan tich vat tu**; **Tong hop vat tu** (giá nhập một chỗ, chữ xanh); **Can bo sung**; **Thong so** |
+| `<tên>_nhap_G8.xlsx` | STT, Mã hiệu, Nội dung, Đơn vị (định mức), Khối lượng, diễn giải – để nhập khối lượng vào G8 |
+| `<tên>_can_chon.csv` | Dòng CẦN CHỌN / THIẾU MÃ: điền `chon_ma` rồi `nhaxuong dinhmuc chon <tệp>`, chạy lại `dutoan` |
+| `<tên>_bao_cao.txt` | Tóm tắt, dòng thiếu mã/giá, giả định bóc khối lượng |
+
+Mọi thành tiền trong Excel là **công thức**: sửa đơn giá ở `Tong hop vat tu` hoặc tỷ lệ ở `Tong hop` thì cả bảng tự tính lại.
+Đánh dấu: **CẦN CHỌN MÃ** (ô vàng, đang tạm tính bằng mã tạm tính / gợi ý 1), **THIẾU MÃ** (ô đỏ, chưa tính tiền), **THIẾU GIÁ: <mã vật tư>** (ô đỏ, vật tư đó tính 0).
+
+Tuỳ chọn: `--bang-gia`, `--tinh`, `--khu-vuc` (như `dinhmuc`), `--gia-bo-sung <csv: ma,ten,don_vi,gia,nguon>` (chỉ lấp vật tư công bố giá không có),
+`--don-gia-nc-may <csv>` (mặc định bảng **giả lập** nhúng sẵn – thay bằng đơn giá nhân công, giá ca máy tỉnh công bố), `--cau-hinh <json>`, `--bang-tra`, `--du-lieu`.
+
+### Dự toán tổng hợp toàn bộ công trình (mốc 10)
+
+Sau khi mô hình đã thiết kế kết cấu (mốc 8, tệp `*_DA-THIET-KE.json`), `--toanbo` bóc thêm **phần kết cấu** (đào đắp, cọc, bê tông,
+ván khuôn, cốt thép theo bảng thống kê bản vẽ, thép hình cột/kèo/dầm cầu trục/ray/giằng/xà gồ, bu lông neo, bản mã, sơn) và chia dự toán
+thành I. Kết cấu, II. Kiến trúc, III. Mái và bao che.
+
+```bash
+nhaxuong dutoan mau/ket_qua_moc8/mau1_thep_1nhip_24x72_KC_A1_DA-THIET-KE.json --toanbo --xuat ket_qua/mau1_DU-TOAN.xlsx \
+    --bang-gia mau/dinh_muc/bang_gia_chung_gia_lap.csv \
+    --ky-goc 2026-07 --bang-gia-goc mau/du_toan_moc10/bang_gia_ky_goc_2026-07_gia_lap.csv \
+    --gia-bo-sung mau/du_toan_moc10/bao_gia_bo_sung_gia_lap.csv
+```
+
+* `--phan kientruc|ketcau|toanbo` chọn phần (`--toanbo` = `--phan toanbo`). Mô hình chưa thiết kế kết cấu vẫn chạy được, phần kết cấu ghi "SƠ BỘ".
+* `--ky-goc <kỳ> --bang-gia-goc <tệp>`: đơn giá lập theo giá kỳ gốc, chênh lệch so với `--bang-gia` vào sheet **Bu gia** và dòng CLVL.
+* Excel thêm sheet **Tong hop theo phan** và **Bu gia**; tệp nhập G8 có dòng phần I/II/III.
+* Giả định bóc kết cấu (cấp đất, mở rộng hố đào, tỷ lệ đào thủ công, ván khuôn, tỷ lệ bản mã 8 %, sơn…) ở mục `ketCau` của cấu hình (`--xuat-cau-hinh`).
+* Mẫu đã chạy và báo cáo đối chiếu (suất vốn QĐ 425/QĐ-BXD, kiểm tay): `mau/ket_qua/du_toan_tong_hop/` (`DOI_CHIEU.md`). Giá là **giả lập**.
+
 ## Cấu trúc solution
 
 ```
@@ -339,10 +476,19 @@ NhaXuong.sln
 │  ├─ Xuat/                 GhiBang: Excel .xlsx (không cần thư viện ngoài, có công thức) và CSV; GhiSoDoTinh: JSON sơ đồ + kết quả
 │  └─ CauHinh/              tai_trong.json, noi_luc.json, thiet_ke_thep.json, bang_phi_e.json, thiet_ke_btct.json (nhúng sẵn):
 │                            hệ số tải kèm điều khoản; vật liệu E, liên kết mặc định; vật liệu thép/BTCT, giới hạn, thư viện tiết diện; bảng φe
+├─ src/NhaXuong.DuToan      netstandard2.0 – Gia/: đọc công bố giá (Excel, CSV, PDF), nhận diện bảng, khớp vật tư định mức, kho giá nhiều kỳ
+│  ├─ DinhMuc/              Bảng tra mã định mức, đọc thuộc tính công việc, gán mã, hao phí + đơn giá vật liệu, đối chiếu G8, nhập định mức
+│  └─ CauHinh/              vat_tu_dinh_muc.csv (danh mục vật tư + luật từ khoá), ma_dinh_muc.csv, hao_phi_dinh_muc.csv, cap_phoi_vua.csv
+├─ src/NhaXuong.DuToan.MoHinh  netstandard2.0 – dự toán từ mô hình: BocKhoiLuong/ (bóc khối lượng kiến trúc, kết cấu + diễn giải), LapDuToan/ (gán mã,
+│  │                         đơn giá VL/NC/M, tổng hợp chi phí theo phần, bù giá), Xuat/ (Excel kiểu G8 bằng ClosedXML, tệp nhập G8)
+│  └─ CauHinh/              du_toan_kien_truc.json (tỷ lệ chi phí TT 36/2026, hoàn thiện, nền, mái), don_gia_nhan_cong_may.csv (GIẢ LẬP)
 ├─ src/NhaXuong.Cli         net8.0 – lệnh `nhaxuong`
 ├─ tests/NhaXuong.Tests     xUnit – chia trục, đặt tên trục, kiểm tra dữ liệu, bố trí cột, khe nhiệt, bản vẽ, kết cấu (xà gồ, giằng, móng)
 ├─ tests/NhaXuong.Structural.Tests  xUnit – tải trọng (số liệu tính tay, ví dụ IBST), tổ hợp, Excel; bộ giải (lời giải tay, cân bằng, 3 mẫu)
+├─ tests/NhaXuong.DuToan.Tests  xUnit – nhập công bố giá, gán mã định mức; TepMau/ chứa tệp giả lập (công bố giá, dự toán G8, định mức)
+├─ tests/NhaXuong.DuToan.MoHinh.Tests  xUnit – khối lượng kiểm tra bằng tính tay, gán mã theo thuộc tính mô hình, đơn giá, tổng hợp, Excel
 ├─ mau/                     3 mô hình mẫu + ket_qua/ (DXF, PNG; tai_trong/, noi_luc/) + ket_qua_moc5/ (PDF A1 + DXF) + ket_qua_moc6/ (KC) + ket_qua_moc8/ (bộ KC đã tính + thuyết minh)
+│                            + ket_qua/du_toan_kt/ (dự toán KT mốc 5) + ket_qua/du_toan_tong_hop/ (dự toán toàn bộ mốc 10) + du_toan_moc10/ (giá kỳ gốc, báo giá bổ sung giả lập); dinh_muc/: bảng công việc mẫu, dự toán G8 giả lập, kết quả gán mã
 └─ tools/                   ve_png.py (DXF → PNG), pdf_png.py (PDF → PNG từng trang), do_ty_le.py (đo tỷ lệ in trên PDF),
                             kiem_tra_xlsx.py (tính lại Excel tải), doi_chieu_pynite.py (giải lại bằng PyNite),
                             kiem_chung_thep.py (tính tay độc lập thiết kế thép), kiem_chung_btct.py (lời giải tay BTCT & móng)

@@ -1,0 +1,683 @@
+# HAO PHÍ cho 1 đơn vị định mức của từng mã: loai VL (vật liệu), NC (nhân công), M (máy thi công).
+# VL: cột ma là mã vật tư trong vat_tu_dinh_muc.csv (để lấy giá từ bảng giá), VXM.*/VBT.* là vữa – phân tích tiếp theo cap_phoi_vua.csv, VLKHAC tính % trên vật liệu.
+# Mẫu {thuoc_tinh:mac_dinh} trong mã vật tư được thay theo thuộc tính công việc, ví dụ BT.M{mac:250} → BT.M300 khi mác 300.
+# nguon 'ước tính – cần đối chiếu' là số liệu tham khảo: thay bằng số của TT 38/2026 (lệnh: nhaxuong dinhmuc nhap <tệp định mức>).
+ma_hieu,loai,ma,ten,don_vi,hao_phi,nguon
+AB.11411,NC,NC.3.0/7,"Nhân công bậc 3,0/7 – nhóm 1",công,0.76,TT 38/2026/TT-BXD PL II (trích qua web)
+AB.11412,NC,NC.3.0/7,"Nhân công bậc 3,0/7 – nhóm 1",công,1.19,TT 38/2026/TT-BXD PL II (trích qua web)
+AB.11413,NC,NC.3.0/7,"Nhân công bậc 3,0/7 – nhóm 1",công,1.9,TT 38/2026/TT-BXD PL II (trích qua web)
+AB.11414,NC,NC.3.0/7,"Nhân công bậc 3,0/7 – nhóm 1",công,3.1,TT 38/2026/TT-BXD PL II (trích qua web)
+AB.11421,NC,NC.3.0/7,"Nhân công bậc 3,0/7 – nhóm 1",công,1.09,TT 38/2026/TT-BXD PL II (trích qua web)
+AB.11422,NC,NC.3.0/7,"Nhân công bậc 3,0/7 – nhóm 1",công,1.58,TT 38/2026/TT-BXD PL II (trích qua web)
+AB.11423,NC,NC.3.0/7,"Nhân công bậc 3,0/7 – nhóm 1",công,2.34,TT 38/2026/TT-BXD PL II (trích qua web)
+AB.11424,NC,NC.3.0/7,"Nhân công bậc 3,0/7 – nhóm 1",công,3.6,TT 38/2026/TT-BXD PL II (trích qua web)
+AB.11431,NC,NC.3.0/7,"Nhân công bậc 3,0/7 – nhóm 1",công,0.5,TT 38/2026/TT-BXD PL II (trích qua web)
+AB.11432,NC,NC.3.0/7,"Nhân công bậc 3,0/7 – nhóm 1",công,0.77,TT 38/2026/TT-BXD PL II (trích qua web)
+AB.11433,NC,NC.3.0/7,"Nhân công bậc 3,0/7 – nhóm 1",công,1.25,TT 38/2026/TT-BXD PL II (trích qua web)
+AB.11434,NC,NC.3.0/7,"Nhân công bậc 3,0/7 – nhóm 1",công,2,TT 38/2026/TT-BXD PL II (trích qua web)
+AB.11441,NC,NC.3.0/7,"Nhân công bậc 3,0/7 – nhóm 1",công,0.71,TT 38/2026/TT-BXD PL II (trích qua web)
+AB.11442,NC,NC.3.0/7,"Nhân công bậc 3,0/7 – nhóm 1",công,1.04,TT 38/2026/TT-BXD PL II (trích qua web)
+AB.11443,NC,NC.3.0/7,"Nhân công bậc 3,0/7 – nhóm 1",công,1.51,TT 38/2026/TT-BXD PL II (trích qua web)
+AB.11444,NC,NC.3.0/7,"Nhân công bậc 3,0/7 – nhóm 1",công,2.34,TT 38/2026/TT-BXD PL II (trích qua web)
+AB.25111,NC,NC.3.0/7,"Nhân công bậc 3,0/7 – nhóm 1",công,2.92,TT 38/2026/TT-BXD PL II (trích qua web)
+AB.25111,M,M.MAYDAO.0.8,"Máy đào ≤0,8m3",ca,0.316,TT 38/2026/TT-BXD PL II (trích qua web)
+AB.25112,NC,NC.3.0/7,"Nhân công bậc 3,0/7 – nhóm 1",công,3.8,TT 38/2026/TT-BXD PL II (trích qua web)
+AB.25112,M,M.MAYDAO.0.8,"Máy đào ≤0,8m3",ca,0.372,TT 38/2026/TT-BXD PL II (trích qua web)
+AB.25113,NC,NC.3.0/7,"Nhân công bậc 3,0/7 – nhóm 1",công,4.47,TT 38/2026/TT-BXD PL II (trích qua web)
+AB.25113,M,M.MAYDAO.0.8,"Máy đào ≤0,8m3",ca,0.52,TT 38/2026/TT-BXD PL II (trích qua web)
+AB.25114,NC,NC.3.0/7,"Nhân công bậc 3,0/7 – nhóm 1",công,4.96,TT 38/2026/TT-BXD PL II (trích qua web)
+AB.25114,M,M.MAYDAO.0.8,"Máy đào ≤0,8m3",ca,0.603,TT 38/2026/TT-BXD PL II (trích qua web)
+AB.25121,NC,NC.3.0/7,"Nhân công bậc 3,0/7 – nhóm 1",công,2.89,TT 38/2026/TT-BXD PL II (trích qua web)
+AB.25121,M,M.MAYDAO.1.25,"Máy đào ≤1,25m3",ca,0.237,TT 38/2026/TT-BXD PL II (trích qua web)
+AB.25122,NC,NC.3.0/7,"Nhân công bậc 3,0/7 – nhóm 1",công,3.75,TT 38/2026/TT-BXD PL II (trích qua web)
+AB.25122,M,M.MAYDAO.1.25,"Máy đào ≤1,25m3",ca,0.276,TT 38/2026/TT-BXD PL II (trích qua web)
+AB.25123,NC,NC.3.0/7,"Nhân công bậc 3,0/7 – nhóm 1",công,4.41,TT 38/2026/TT-BXD PL II (trích qua web)
+AB.25123,M,M.MAYDAO.1.25,"Máy đào ≤1,25m3",ca,0.321,TT 38/2026/TT-BXD PL II (trích qua web)
+AB.25124,NC,NC.3.0/7,"Nhân công bậc 3,0/7 – nhóm 1",công,4.89,TT 38/2026/TT-BXD PL II (trích qua web)
+AB.25124,M,M.MAYDAO.1.25,"Máy đào ≤1,25m3",ca,0.438,TT 38/2026/TT-BXD PL II (trích qua web)
+AB.25211,NC,NC.3.0/7,"Nhân công bậc 3,0/7 – nhóm 1",công,1.72,TT 38/2026/TT-BXD PL II (trích qua web)
+AB.25211,M,M.MAYDAO.0.8,"Máy đào ≤0,8m3",ca,0.301,TT 38/2026/TT-BXD PL II (trích qua web)
+AB.25212,NC,NC.3.0/7,"Nhân công bậc 3,0/7 – nhóm 1",công,2.12,TT 38/2026/TT-BXD PL II (trích qua web)
+AB.25212,M,M.MAYDAO.0.8,"Máy đào ≤0,8m3",ca,0.354,TT 38/2026/TT-BXD PL II (trích qua web)
+AB.25213,NC,NC.3.0/7,"Nhân công bậc 3,0/7 – nhóm 1",công,2.73,TT 38/2026/TT-BXD PL II (trích qua web)
+AB.25213,M,M.MAYDAO.0.8,"Máy đào ≤0,8m3",ca,0.448,TT 38/2026/TT-BXD PL II (trích qua web)
+AB.25214,NC,NC.3.0/7,"Nhân công bậc 3,0/7 – nhóm 1",công,3.94,TT 38/2026/TT-BXD PL II (trích qua web)
+AB.25214,M,M.MAYDAO.0.8,"Máy đào ≤0,8m3",ca,0.574,TT 38/2026/TT-BXD PL II (trích qua web)
+AB.25221,NC,NC.3.0/7,"Nhân công bậc 3,0/7 – nhóm 1",công,1.69,TT 38/2026/TT-BXD PL II (trích qua web)
+AB.25221,M,M.MAYDAO.1.25,"Máy đào ≤1,25m3",ca,0.226,TT 38/2026/TT-BXD PL II (trích qua web)
+AB.25222,NC,NC.3.0/7,"Nhân công bậc 3,0/7 – nhóm 1",công,2.07,TT 38/2026/TT-BXD PL II (trích qua web)
+AB.25222,M,M.MAYDAO.1.25,"Máy đào ≤1,25m3",ca,0.263,TT 38/2026/TT-BXD PL II (trích qua web)
+AB.25223,NC,NC.3.0/7,"Nhân công bậc 3,0/7 – nhóm 1",công,2.67,TT 38/2026/TT-BXD PL II (trích qua web)
+AB.25223,M,M.MAYDAO.1.25,"Máy đào ≤1,25m3",ca,0.306,TT 38/2026/TT-BXD PL II (trích qua web)
+AB.25224,NC,NC.3.0/7,"Nhân công bậc 3,0/7 – nhóm 1",công,3.87,TT 38/2026/TT-BXD PL II (trích qua web)
+AB.25224,M,M.MAYDAO.1.25,"Máy đào ≤1,25m3",ca,0.417,TT 38/2026/TT-BXD PL II (trích qua web)
+AB.25311,NC,NC.3.0/7,"Nhân công bậc 3,0/7 – nhóm 1",công,1.12,TT 38/2026/TT-BXD PL II (trích qua web)
+AB.25311,M,M.MAYDAO.0.8,"Máy đào ≤0,8m3",ca,0.279,TT 38/2026/TT-BXD PL II (trích qua web)
+AB.25311,M,M.MAYUI.110,Máy ủi 110CV,ca,0.033,TT 38/2026/TT-BXD PL II (trích qua web)
+AB.25312,NC,NC.3.0/7,"Nhân công bậc 3,0/7 – nhóm 1",công,1.48,TT 38/2026/TT-BXD PL II (trích qua web)
+AB.25312,M,M.MAYDAO.0.8,"Máy đào ≤0,8m3",ca,0.328,TT 38/2026/TT-BXD PL II (trích qua web)
+AB.25312,M,M.MAYUI.110,Máy ủi 110CV,ca,0.044,TT 38/2026/TT-BXD PL II (trích qua web)
+AB.25313,NC,NC.3.0/7,"Nhân công bậc 3,0/7 – nhóm 1",công,1.8,TT 38/2026/TT-BXD PL II (trích qua web)
+AB.25313,M,M.MAYDAO.0.8,"Máy đào ≤0,8m3",ca,0.415,TT 38/2026/TT-BXD PL II (trích qua web)
+AB.25313,M,M.MAYUI.110,Máy ủi 110CV,ca,0.054,TT 38/2026/TT-BXD PL II (trích qua web)
+AB.25314,NC,NC.3.0/7,"Nhân công bậc 3,0/7 – nhóm 1",công,2.75,TT 38/2026/TT-BXD PL II (trích qua web)
+AB.25314,M,M.MAYDAO.0.8,"Máy đào ≤0,8m3",ca,0.532,TT 38/2026/TT-BXD PL II (trích qua web)
+AB.25314,M,M.MAYUI.110,Máy ủi 110CV,ca,0.073,TT 38/2026/TT-BXD PL II (trích qua web)
+AB.25321,NC,NC.3.0/7,"Nhân công bậc 3,0/7 – nhóm 1",công,1.09,TT 38/2026/TT-BXD PL II (trích qua web)
+AB.25321,M,M.MAYDAO.1.25,"Máy đào ≤1,25m3",ca,0.21,TT 38/2026/TT-BXD PL II (trích qua web)
+AB.25321,M,M.MAYUI.110,Máy ủi 110CV,ca,0.025,TT 38/2026/TT-BXD PL II (trích qua web)
+AB.25322,NC,NC.3.0/7,"Nhân công bậc 3,0/7 – nhóm 1",công,1.43,TT 38/2026/TT-BXD PL II (trích qua web)
+AB.25322,M,M.MAYDAO.1.25,"Máy đào ≤1,25m3",ca,0.244,TT 38/2026/TT-BXD PL II (trích qua web)
+AB.25322,M,M.MAYUI.110,Máy ủi 110CV,ca,0.033,TT 38/2026/TT-BXD PL II (trích qua web)
+AB.25323,NC,NC.3.0/7,"Nhân công bậc 3,0/7 – nhóm 1",công,1.74,TT 38/2026/TT-BXD PL II (trích qua web)
+AB.25323,M,M.MAYDAO.1.25,"Máy đào ≤1,25m3",ca,0.284,TT 38/2026/TT-BXD PL II (trích qua web)
+AB.25323,M,M.MAYUI.110,Máy ủi 110CV,ca,0.037,TT 38/2026/TT-BXD PL II (trích qua web)
+AB.25324,NC,NC.3.0/7,"Nhân công bậc 3,0/7 – nhóm 1",công,2.68,TT 38/2026/TT-BXD PL II (trích qua web)
+AB.25324,M,M.MAYDAO.1.25,"Máy đào ≤1,25m3",ca,0.387,TT 38/2026/TT-BXD PL II (trích qua web)
+AB.25324,M,M.MAYUI.110,Máy ủi 110CV,ca,0.053,TT 38/2026/TT-BXD PL II (trích qua web)
+AB.25411,NC,NC.3.0/7,"Nhân công bậc 3,0/7 – nhóm 1",công,1,TT 38/2026/TT-BXD PL II (trích qua web)
+AB.25411,M,M.MAYDAO.0.8,"Máy đào ≤0,8m3",ca,0.264,TT 38/2026/TT-BXD PL II (trích qua web)
+AB.25411,M,M.MAYUI.110,Máy ủi 110CV,ca,0.031,TT 38/2026/TT-BXD PL II (trích qua web)
+AB.25412,NC,NC.3.0/7,"Nhân công bậc 3,0/7 – nhóm 1",công,1.32,TT 38/2026/TT-BXD PL II (trích qua web)
+AB.25412,M,M.MAYDAO.0.8,"Máy đào ≤0,8m3",ca,0.31,TT 38/2026/TT-BXD PL II (trích qua web)
+AB.25412,M,M.MAYUI.110,Máy ủi 110CV,ca,0.042,TT 38/2026/TT-BXD PL II (trích qua web)
+AB.25413,NC,NC.3.0/7,"Nhân công bậc 3,0/7 – nhóm 1",công,1.62,TT 38/2026/TT-BXD PL II (trích qua web)
+AB.25413,M,M.MAYDAO.0.8,"Máy đào ≤0,8m3",ca,0.391,TT 38/2026/TT-BXD PL II (trích qua web)
+AB.25413,M,M.MAYUI.110,Máy ủi 110CV,ca,0.051,TT 38/2026/TT-BXD PL II (trích qua web)
+AB.25414,NC,NC.3.0/7,"Nhân công bậc 3,0/7 – nhóm 1",công,2.5,TT 38/2026/TT-BXD PL II (trích qua web)
+AB.25414,M,M.MAYDAO.0.8,"Máy đào ≤0,8m3",ca,0.502,TT 38/2026/TT-BXD PL II (trích qua web)
+AB.25414,M,M.MAYUI.110,Máy ủi 110CV,ca,0.069,TT 38/2026/TT-BXD PL II (trích qua web)
+AB.25421,NC,NC.3.0/7,"Nhân công bậc 3,0/7 – nhóm 1",công,0.97,TT 38/2026/TT-BXD PL II (trích qua web)
+AB.25421,M,M.MAYDAO.1.25,"Máy đào ≤1,25m3",ca,0.199,TT 38/2026/TT-BXD PL II (trích qua web)
+AB.25421,M,M.MAYUI.110,Máy ủi 110CV,ca,0.023,TT 38/2026/TT-BXD PL II (trích qua web)
+AB.25422,NC,NC.3.0/7,"Nhân công bậc 3,0/7 – nhóm 1",công,1.27,TT 38/2026/TT-BXD PL II (trích qua web)
+AB.25422,M,M.MAYDAO.1.25,"Máy đào ≤1,25m3",ca,0.23,TT 38/2026/TT-BXD PL II (trích qua web)
+AB.25422,M,M.MAYUI.110,Máy ủi 110CV,ca,0.031,TT 38/2026/TT-BXD PL II (trích qua web)
+AB.25423,NC,NC.3.0/7,"Nhân công bậc 3,0/7 – nhóm 1",công,1.57,TT 38/2026/TT-BXD PL II (trích qua web)
+AB.25423,M,M.MAYDAO.1.25,"Máy đào ≤1,25m3",ca,0.268,TT 38/2026/TT-BXD PL II (trích qua web)
+AB.25423,M,M.MAYUI.110,Máy ủi 110CV,ca,0.035,TT 38/2026/TT-BXD PL II (trích qua web)
+AB.25424,NC,NC.3.0/7,"Nhân công bậc 3,0/7 – nhóm 1",công,2.42,TT 38/2026/TT-BXD PL II (trích qua web)
+AB.25424,M,M.MAYDAO.1.25,"Máy đào ≤1,25m3",ca,0.366,TT 38/2026/TT-BXD PL II (trích qua web)
+AB.25424,M,M.MAYUI.110,Máy ủi 110CV,ca,0.05,TT 38/2026/TT-BXD PL II (trích qua web)
+AB.13111,NC,NC.3.0/7,"Nhân công bậc 3,0/7 – nhóm 1",công,0.56,TT 38/2026/TT-BXD PL II (trích qua web)
+AB.13411,VL,CAT.SANLAP,Cát san lấp,m3,1.22,TT 38/2026/TT-BXD PL II (trích qua web)
+AB.13411,VL,VLKHAC,Vật liệu khác,%,2,TT 38/2026/TT-BXD PL II (trích qua web)
+AB.13411,NC,NC.3.0/7,"Nhân công bậc 3,0/7 – nhóm 1",công,0.45,TT 38/2026/TT-BXD PL II (trích qua web)
+AB.65120,NC,NC.3.0/7,"Nhân công bậc 3,0/7 – nhóm 1",công,8.24,ước tính – cần đối chiếu
+AB.65120,M,M.DAMCOC,Máy đầm cóc,ca,3.81,ước tính – cần đối chiếu
+AB.65130,NC,NC.3.0/7,"Nhân công bậc 3,0/7 – nhóm 1",công,9.63,ước tính – cần đối chiếu
+AB.65130,M,M.DAMCOC,Máy đầm cóc,ca,4.47,ước tính – cần đối chiếu
+AB.41131,M,M.OTO.10,Ô tô tự đổ 10T,ca,0.42,TT 38/2026/TT-BXD PL II (trích qua web)
+AB.41132,M,M.OTO.10,Ô tô tự đổ 10T,ca,0.48,TT 38/2026/TT-BXD PL II (trích qua web)
+AB.41133,M,M.OTO.10,Ô tô tự đổ 10T,ca,0.592,TT 38/2026/TT-BXD PL II (trích qua web)
+AB.41134,M,M.OTO.10,Ô tô tự đổ 10T,ca,0.66,TT 38/2026/TT-BXD PL II (trích qua web)
+AB.41231,M,M.OTO.10,Ô tô tự đổ 10T,ca,0.514,TT 38/2026/TT-BXD PL II (trích qua web)
+AB.41232,M,M.OTO.10,Ô tô tự đổ 10T,ca,0.589,TT 38/2026/TT-BXD PL II (trích qua web)
+AB.41233,M,M.OTO.10,Ô tô tự đổ 10T,ca,0.698,TT 38/2026/TT-BXD PL II (trích qua web)
+AB.41234,M,M.OTO.10,Ô tô tự đổ 10T,ca,0.76,TT 38/2026/TT-BXD PL II (trích qua web)
+AB.41331,M,M.OTO.10,Ô tô tự đổ 10T,ca,0.587,TT 38/2026/TT-BXD PL II (trích qua web)
+AB.41332,M,M.OTO.10,Ô tô tự đổ 10T,ca,0.665,TT 38/2026/TT-BXD PL II (trích qua web)
+AB.41333,M,M.OTO.10,Ô tô tự đổ 10T,ca,0.809,TT 38/2026/TT-BXD PL II (trích qua web)
+AB.41334,M,M.OTO.10,Ô tô tự đổ 10T,ca,0.848,TT 38/2026/TT-BXD PL II (trích qua web)
+AB.41431,M,M.OTO.10,Ô tô tự đổ 10T,ca,0.679,TT 38/2026/TT-BXD PL II (trích qua web)
+AB.41432,M,M.OTO.10,Ô tô tự đổ 10T,ca,0.769,TT 38/2026/TT-BXD PL II (trích qua web)
+AB.41433,M,M.OTO.10,Ô tô tự đổ 10T,ca,0.924,TT 38/2026/TT-BXD PL II (trích qua web)
+AB.41434,M,M.OTO.10,Ô tô tự đổ 10T,ca,0.984,TT 38/2026/TT-BXD PL II (trích qua web)
+AB.42131,M,M.OTO.10,Ô tô tự đổ 10T,ca,0.256,TT 38/2026/TT-BXD PL II (trích qua web)
+AB.42132,M,M.OTO.10,Ô tô tự đổ 10T,ca,0.294,TT 38/2026/TT-BXD PL II (trích qua web)
+AB.42133,M,M.OTO.10,Ô tô tự đổ 10T,ca,0.318,TT 38/2026/TT-BXD PL II (trích qua web)
+AB.42134,M,M.OTO.10,Ô tô tự đổ 10T,ca,0.363,TT 38/2026/TT-BXD PL II (trích qua web)
+AB.42231,M,M.OTO.10,Ô tô tự đổ 10T,ca,0.206,TT 38/2026/TT-BXD PL II (trích qua web)
+AB.42232,M,M.OTO.10,Ô tô tự đổ 10T,ca,0.236,TT 38/2026/TT-BXD PL II (trích qua web)
+AB.42233,M,M.OTO.10,Ô tô tự đổ 10T,ca,0.264,TT 38/2026/TT-BXD PL II (trích qua web)
+AB.42234,M,M.OTO.10,Ô tô tự đổ 10T,ca,0.293,TT 38/2026/TT-BXD PL II (trích qua web)
+AF.11111,VL,VBT.M{mac:100}.DA{da:4X6},"Vữa bê tông (theo mác, cỡ đá)",m3,1.025,ước tính – cần đối chiếu
+AF.11111,VL,VLKHAC,Vật liệu khác,%,1,ước tính – cần đối chiếu
+AF.11111,NC,NC.3.0/7,"Nhân công bậc 3,0/7 – nhóm 1",công,1.42,ước tính – cần đối chiếu
+AF.11111,M,M.TRONBT.250,Máy trộn bê tông 250 lít,ca,0.095,ước tính – cần đối chiếu
+AF.11111,M,M.DAMBAN.1,Máy đầm bàn 1kW,ca,0.089,ước tính – cần đối chiếu
+AF.11121,VL,VBT.M{mac:100}.DA{da:4X6},"Vữa bê tông (theo mác, cỡ đá)",m3,1.025,ước tính – cần đối chiếu
+AF.11121,VL,VLKHAC,Vật liệu khác,%,1,ước tính – cần đối chiếu
+AF.11121,NC,NC.3.0/7,"Nhân công bậc 3,0/7 – nhóm 1",công,1.26,ước tính – cần đối chiếu
+AF.11121,M,M.TRONBT.250,Máy trộn bê tông 250 lít,ca,0.095,ước tính – cần đối chiếu
+AF.11121,M,M.DAMBAN.1,Máy đầm bàn 1kW,ca,0.089,ước tính – cần đối chiếu
+AF.11211,VL,VBT.M{mac:200}.DA{da:1X2},"Vữa bê tông (theo mác, cỡ đá)",m3,1.025,ước tính – cần đối chiếu
+AF.11211,VL,NUOC,Nước (bảo dưỡng),lít,50,ước tính – cần đối chiếu
+AF.11211,VL,VLKHAC,Vật liệu khác,%,1,ước tính – cần đối chiếu
+AF.11211,NC,NC.3.0/7,"Nhân công bậc 3,0/7 – nhóm 1",công,1.64,ước tính – cần đối chiếu
+AF.11211,M,M.TRONBT.250,Máy trộn bê tông 250 lít,ca,0.095,ước tính – cần đối chiếu
+AF.11211,M,M.DAMDUI.1.5,Máy đầm,ca,0.089,ước tính – cần đối chiếu
+AF.11221,VL,VBT.M{mac:200}.DA{da:1X2},"Vữa bê tông (theo mác, cỡ đá)",m3,1.025,ước tính – cần đối chiếu
+AF.11221,VL,NUOC,Nước (bảo dưỡng),lít,50,ước tính – cần đối chiếu
+AF.11221,VL,VLKHAC,Vật liệu khác,%,1,ước tính – cần đối chiếu
+AF.11221,NC,NC.3.0/7,"Nhân công bậc 3,0/7 – nhóm 1",công,1.5,ước tính – cần đối chiếu
+AF.11221,M,M.TRONBT.250,Máy trộn bê tông 250 lít,ca,0.095,ước tính – cần đối chiếu
+AF.11221,M,M.DAMDUI.1.5,Máy đầm,ca,0.089,ước tính – cần đối chiếu
+AF.11311,VL,VBT.M{mac:200}.DA{da:1X2},"Vữa bê tông (theo mác, cỡ đá)",m3,1.025,ước tính – cần đối chiếu
+AF.11311,VL,NUOC,Nước (bảo dưỡng),lít,50,ước tính – cần đối chiếu
+AF.11311,VL,VLKHAC,Vật liệu khác,%,1,ước tính – cần đối chiếu
+AF.11311,NC,NC.3.0/7,"Nhân công bậc 3,0/7 – nhóm 1",công,1.26,ước tính – cần đối chiếu
+AF.11311,M,M.TRONBT.250,Máy trộn bê tông 250 lít,ca,0.095,ước tính – cần đối chiếu
+AF.11311,M,M.DAMBAN.1,Máy đầm,ca,0.089,ước tính – cần đối chiếu
+AF.12211,VL,VBT.M{mac:200}.DA{da:1X2},"Vữa bê tông (theo mác, cỡ đá)",m3,1.025,ước tính – cần đối chiếu
+AF.12211,VL,NUOC,Nước (bảo dưỡng),lít,50,ước tính – cần đối chiếu
+AF.12211,VL,VLKHAC,Vật liệu khác,%,1,ước tính – cần đối chiếu
+AF.12211,NC,NC.3.0/7,"Nhân công bậc 3,0/7 – nhóm 1",công,4.18,ước tính – cần đối chiếu
+AF.12211,M,M.TRONBT.250,Máy trộn bê tông 250 lít,ca,0.095,ước tính – cần đối chiếu
+AF.12211,M,M.DAMDUI.1.5,Máy đầm,ca,0.089,ước tính – cần đối chiếu
+AF.12221,VL,VBT.M{mac:200}.DA{da:1X2},"Vữa bê tông (theo mác, cỡ đá)",m3,1.025,ước tính – cần đối chiếu
+AF.12221,VL,NUOC,Nước (bảo dưỡng),lít,50,ước tính – cần đối chiếu
+AF.12221,VL,VLKHAC,Vật liệu khác,%,1,ước tính – cần đối chiếu
+AF.12221,NC,NC.3.0/7,"Nhân công bậc 3,0/7 – nhóm 1",công,3.04,ước tính – cần đối chiếu
+AF.12221,M,M.TRONBT.250,Máy trộn bê tông 250 lít,ca,0.095,ước tính – cần đối chiếu
+AF.12221,M,M.DAMDUI.1.5,Máy đầm,ca,0.089,ước tính – cần đối chiếu
+AF.12311,VL,VBT.M{mac:200}.DA{da:1X2},"Vữa bê tông (theo mác, cỡ đá)",m3,1.025,ước tính – cần đối chiếu
+AF.12311,VL,NUOC,Nước (bảo dưỡng),lít,50,ước tính – cần đối chiếu
+AF.12311,VL,VLKHAC,Vật liệu khác,%,1,ước tính – cần đối chiếu
+AF.12311,NC,NC.3.0/7,"Nhân công bậc 3,0/7 – nhóm 1",công,3.56,ước tính – cần đối chiếu
+AF.12311,M,M.TRONBT.250,Máy trộn bê tông 250 lít,ca,0.095,ước tính – cần đối chiếu
+AF.12311,M,M.DAMDUI.1.5,Máy đầm,ca,0.089,ước tính – cần đối chiếu
+AF.12411,VL,VBT.M{mac:200}.DA{da:1X2},"Vữa bê tông (theo mác, cỡ đá)",m3,1.025,ước tính – cần đối chiếu
+AF.12411,VL,NUOC,Nước (bảo dưỡng),lít,50,ước tính – cần đối chiếu
+AF.12411,VL,VLKHAC,Vật liệu khác,%,1,ước tính – cần đối chiếu
+AF.12411,NC,NC.3.0/7,"Nhân công bậc 3,0/7 – nhóm 1",công,2.48,ước tính – cần đối chiếu
+AF.12411,M,M.TRONBT.250,Máy trộn bê tông 250 lít,ca,0.095,ước tính – cần đối chiếu
+AF.12411,M,M.DAMDUI.1.5,Máy đầm,ca,0.089,ước tính – cần đối chiếu
+AF.31110,VL,BT.M{mac:250},Bê tông thương phẩm (theo mác),m3,1.015,ước tính – cần đối chiếu
+AF.31110,VL,NUOC,Nước (bảo dưỡng),lít,50,ước tính – cần đối chiếu
+AF.31110,VL,VLKHAC,Vật liệu khác,%,1,ước tính – cần đối chiếu
+AF.31110,NC,NC.3.0/7,"Nhân công bậc 3,0/7 – nhóm 1",công,0.24,ước tính – cần đối chiếu
+AF.31110,M,M.BOMBT.50,Máy bơm bê tông 50m3/h,ca,0.033,ước tính – cần đối chiếu
+AF.31110,M,M.DAMDUI.1.5,"Máy đầm dùi 1,5kW",ca,0.089,ước tính – cần đối chiếu
+AF.31120,VL,BT.M{mac:250},Bê tông thương phẩm (theo mác),m3,1.015,ước tính – cần đối chiếu
+AF.31120,VL,NUOC,Nước (bảo dưỡng),lít,50,ước tính – cần đối chiếu
+AF.31120,VL,VLKHAC,Vật liệu khác,%,1,ước tính – cần đối chiếu
+AF.31120,NC,NC.3.0/7,"Nhân công bậc 3,0/7 – nhóm 1",công,0.2,ước tính – cần đối chiếu
+AF.31120,M,M.BOMBT.50,Máy bơm bê tông 50m3/h,ca,0.033,ước tính – cần đối chiếu
+AF.31120,M,M.DAMDUI.1.5,"Máy đầm dùi 1,5kW",ca,0.089,ước tính – cần đối chiếu
+AF.31310,VL,BT.M{mac:250},Bê tông thương phẩm (theo mác),m3,1.015,ước tính – cần đối chiếu
+AF.31310,VL,NUOC,Nước (bảo dưỡng),lít,50,ước tính – cần đối chiếu
+AF.31310,VL,VLKHAC,Vật liệu khác,%,1,ước tính – cần đối chiếu
+AF.31310,NC,NC.3.0/7,"Nhân công bậc 3,0/7 – nhóm 1",công,0.22,ước tính – cần đối chiếu
+AF.31310,M,M.BOMBT.50,Máy bơm bê tông 50m3/h,ca,0.033,ước tính – cần đối chiếu
+AF.31310,M,M.DAMDUI.1.5,"Máy đầm dùi 1,5kW",ca,0.089,ước tính – cần đối chiếu
+AF.32211,VL,BT.M{mac:250},Bê tông thương phẩm (theo mác),m3,1.015,ước tính – cần đối chiếu
+AF.32211,VL,NUOC,Nước (bảo dưỡng),lít,50,ước tính – cần đối chiếu
+AF.32211,VL,VLKHAC,Vật liệu khác,%,1,ước tính – cần đối chiếu
+AF.32211,NC,NC.3.0/7,"Nhân công bậc 3,0/7 – nhóm 1",công,1.1,ước tính – cần đối chiếu
+AF.32211,M,M.BOMBT.50,Máy bơm bê tông 50m3/h,ca,0.033,ước tính – cần đối chiếu
+AF.32211,M,M.DAMDUI.1.5,"Máy đầm dùi 1,5kW",ca,0.089,ước tính – cần đối chiếu
+AF.32212,VL,BT.M{mac:250},Bê tông thương phẩm (theo mác),m3,1.015,ước tính – cần đối chiếu
+AF.32212,VL,NUOC,Nước (bảo dưỡng),lít,50,ước tính – cần đối chiếu
+AF.32212,VL,VLKHAC,Vật liệu khác,%,1,ước tính – cần đối chiếu
+AF.32212,NC,NC.3.0/7,"Nhân công bậc 3,0/7 – nhóm 1",công,1.21,ước tính – cần đối chiếu
+AF.32212,M,M.BOMBT.50,Máy bơm bê tông 50m3/h,ca,0.033,ước tính – cần đối chiếu
+AF.32212,M,M.DAMDUI.1.5,"Máy đầm dùi 1,5kW",ca,0.089,ước tính – cần đối chiếu
+AF.32221,VL,BT.M{mac:250},Bê tông thương phẩm (theo mác),m3,1.015,ước tính – cần đối chiếu
+AF.32221,VL,NUOC,Nước (bảo dưỡng),lít,50,ước tính – cần đối chiếu
+AF.32221,VL,VLKHAC,Vật liệu khác,%,1,ước tính – cần đối chiếu
+AF.32221,NC,NC.3.0/7,"Nhân công bậc 3,0/7 – nhóm 1",công,0.8,ước tính – cần đối chiếu
+AF.32221,M,M.BOMBT.50,Máy bơm bê tông 50m3/h,ca,0.033,ước tính – cần đối chiếu
+AF.32221,M,M.DAMDUI.1.5,"Máy đầm dùi 1,5kW",ca,0.089,ước tính – cần đối chiếu
+AF.32222,VL,BT.M{mac:250},Bê tông thương phẩm (theo mác),m3,1.015,ước tính – cần đối chiếu
+AF.32222,VL,NUOC,Nước (bảo dưỡng),lít,50,ước tính – cần đối chiếu
+AF.32222,VL,VLKHAC,Vật liệu khác,%,1,ước tính – cần đối chiếu
+AF.32222,NC,NC.3.0/7,"Nhân công bậc 3,0/7 – nhóm 1",công,0.88,ước tính – cần đối chiếu
+AF.32222,M,M.BOMBT.50,Máy bơm bê tông 50m3/h,ca,0.033,ước tính – cần đối chiếu
+AF.32222,M,M.DAMDUI.1.5,"Máy đầm dùi 1,5kW",ca,0.089,ước tính – cần đối chiếu
+AF.32311,VL,BT.M{mac:250},Bê tông thương phẩm (theo mác),m3,1.015,ước tính – cần đối chiếu
+AF.32311,VL,NUOC,Nước (bảo dưỡng),lít,50,ước tính – cần đối chiếu
+AF.32311,VL,VLKHAC,Vật liệu khác,%,1,ước tính – cần đối chiếu
+AF.32311,NC,NC.3.0/7,"Nhân công bậc 3,0/7 – nhóm 1",công,0.78,ước tính – cần đối chiếu
+AF.32311,M,M.BOMBT.50,Máy bơm bê tông 50m3/h,ca,0.033,ước tính – cần đối chiếu
+AF.32311,M,M.DAMDUI.1.5,"Máy đầm dùi 1,5kW",ca,0.089,ước tính – cần đối chiếu
+AF.32312,VL,BT.M{mac:250},Bê tông thương phẩm (theo mác),m3,1.015,ước tính – cần đối chiếu
+AF.32312,VL,NUOC,Nước (bảo dưỡng),lít,50,ước tính – cần đối chiếu
+AF.32312,VL,VLKHAC,Vật liệu khác,%,1,ước tính – cần đối chiếu
+AF.32312,NC,NC.3.0/7,"Nhân công bậc 3,0/7 – nhóm 1",công,0.86,ước tính – cần đối chiếu
+AF.32312,M,M.BOMBT.50,Máy bơm bê tông 50m3/h,ca,0.033,ước tính – cần đối chiếu
+AF.32312,M,M.DAMDUI.1.5,"Máy đầm dùi 1,5kW",ca,0.089,ước tính – cần đối chiếu
+AF.32411,VL,BT.M{mac:250},Bê tông thương phẩm (theo mác),m3,1.015,ước tính – cần đối chiếu
+AF.32411,VL,NUOC,Nước (bảo dưỡng),lít,50,ước tính – cần đối chiếu
+AF.32411,VL,VLKHAC,Vật liệu khác,%,1,ước tính – cần đối chiếu
+AF.32411,NC,NC.3.0/7,"Nhân công bậc 3,0/7 – nhóm 1",công,0.62,ước tính – cần đối chiếu
+AF.32411,M,M.BOMBT.50,Máy bơm bê tông 50m3/h,ca,0.033,ước tính – cần đối chiếu
+AF.32411,M,M.DAMDUI.1.5,"Máy đầm dùi 1,5kW",ca,0.089,ước tính – cần đối chiếu
+AF.32412,VL,BT.M{mac:250},Bê tông thương phẩm (theo mác),m3,1.015,ước tính – cần đối chiếu
+AF.32412,VL,NUOC,Nước (bảo dưỡng),lít,50,ước tính – cần đối chiếu
+AF.32412,VL,VLKHAC,Vật liệu khác,%,1,ước tính – cần đối chiếu
+AF.32412,NC,NC.3.0/7,"Nhân công bậc 3,0/7 – nhóm 1",công,0.68,ước tính – cần đối chiếu
+AF.32412,M,M.BOMBT.50,Máy bơm bê tông 50m3/h,ca,0.033,ước tính – cần đối chiếu
+AF.32412,M,M.DAMDUI.1.5,"Máy đầm dùi 1,5kW",ca,0.089,ước tính – cần đối chiếu
+AF.61110,VL,THEP.D{d:10},Thép tròn (theo đường kính),kg,1005,ước tính – cần đối chiếu
+AF.61110,VL,DAYTHEP,Dây thép buộc,kg,14.28,ước tính – cần đối chiếu
+AF.61110,NC,NC.3.5/7,"Nhân công bậc 3,5/7 – nhóm 1",công,11.32,ước tính – cần đối chiếu
+AF.61110,M,M.CATUON.5,Máy cắt uốn cốt thép 5kW,ca,0.32,ước tính – cần đối chiếu
+AF.61120,VL,THEP.D{d:16},Thép tròn (theo đường kính),kg,1020,ước tính – cần đối chiếu
+AF.61120,VL,DAYTHEP,Dây thép buộc,kg,14.28,ước tính – cần đối chiếu
+AF.61120,VL,QUEHAN,Que hàn,kg,4.64,ước tính – cần đối chiếu
+AF.61120,NC,NC.3.5/7,"Nhân công bậc 3,5/7 – nhóm 1",công,8.34,ước tính – cần đối chiếu
+AF.61120,M,M.CATUON.5,Máy cắt uốn cốt thép 5kW,ca,0.16,ước tính – cần đối chiếu
+AF.61120,M,M.HAN.23,Máy hàn điện 23kW,ca,1.123,ước tính – cần đối chiếu
+AF.61130,VL,THEP.D{d:22},Thép tròn (theo đường kính),kg,1020,ước tính – cần đối chiếu
+AF.61130,VL,DAYTHEP,Dây thép buộc,kg,14.28,ước tính – cần đối chiếu
+AF.61130,VL,QUEHAN,Que hàn,kg,5.3,ước tính – cần đối chiếu
+AF.61130,NC,NC.3.5/7,"Nhân công bậc 3,5/7 – nhóm 1",công,6.35,ước tính – cần đối chiếu
+AF.61130,M,M.CATUON.5,Máy cắt uốn cốt thép 5kW,ca,0.16,ước tính – cần đối chiếu
+AF.61130,M,M.HAN.23,Máy hàn điện 23kW,ca,1.07,ước tính – cần đối chiếu
+AF.61411,VL,THEP.D{d:10},Thép tròn (theo đường kính),kg,1005,ước tính – cần đối chiếu
+AF.61411,VL,DAYTHEP,Dây thép buộc,kg,14.28,ước tính – cần đối chiếu
+AF.61411,NC,NC.3.5/7,"Nhân công bậc 3,5/7 – nhóm 1",công,16.17,ước tính – cần đối chiếu
+AF.61411,M,M.CATUON.5,Máy cắt uốn cốt thép 5kW,ca,0.32,ước tính – cần đối chiếu
+AF.61412,VL,THEP.D{d:10},Thép tròn (theo đường kính),kg,1005,ước tính – cần đối chiếu
+AF.61412,VL,DAYTHEP,Dây thép buộc,kg,14.28,ước tính – cần đối chiếu
+AF.61412,NC,NC.3.5/7,"Nhân công bậc 3,5/7 – nhóm 1",công,17.79,ước tính – cần đối chiếu
+AF.61412,M,M.CATUON.5,Máy cắt uốn cốt thép 5kW,ca,0.32,ước tính – cần đối chiếu
+AF.61412,M,M.VANTHANG.0.8,"Vận thăng 0,8T",ca,0.04,ước tính – cần đối chiếu
+AF.61421,VL,THEP.D{d:16},Thép tròn (theo đường kính),kg,1020,ước tính – cần đối chiếu
+AF.61421,VL,DAYTHEP,Dây thép buộc,kg,14.28,ước tính – cần đối chiếu
+AF.61421,VL,QUEHAN,Que hàn,kg,4.64,ước tính – cần đối chiếu
+AF.61421,NC,NC.3.5/7,"Nhân công bậc 3,5/7 – nhóm 1",công,10.39,ước tính – cần đối chiếu
+AF.61421,M,M.CATUON.5,Máy cắt uốn cốt thép 5kW,ca,0.16,ước tính – cần đối chiếu
+AF.61421,M,M.HAN.23,Máy hàn điện 23kW,ca,1.123,ước tính – cần đối chiếu
+AF.61422,VL,THEP.D{d:16},Thép tròn (theo đường kính),kg,1020,ước tính – cần đối chiếu
+AF.61422,VL,DAYTHEP,Dây thép buộc,kg,14.28,ước tính – cần đối chiếu
+AF.61422,VL,QUEHAN,Que hàn,kg,4.64,ước tính – cần đối chiếu
+AF.61422,NC,NC.3.5/7,"Nhân công bậc 3,5/7 – nhóm 1",công,11.43,ước tính – cần đối chiếu
+AF.61422,M,M.CATUON.5,Máy cắt uốn cốt thép 5kW,ca,0.16,ước tính – cần đối chiếu
+AF.61422,M,M.HAN.23,Máy hàn điện 23kW,ca,1.123,ước tính – cần đối chiếu
+AF.61422,M,M.VANTHANG.0.8,"Vận thăng 0,8T",ca,0.04,ước tính – cần đối chiếu
+AF.61431,VL,THEP.D{d:22},Thép tròn (theo đường kính),kg,1020,ước tính – cần đối chiếu
+AF.61431,VL,DAYTHEP,Dây thép buộc,kg,14.28,ước tính – cần đối chiếu
+AF.61431,VL,QUEHAN,Que hàn,kg,5.3,ước tính – cần đối chiếu
+AF.61431,NC,NC.3.5/7,"Nhân công bậc 3,5/7 – nhóm 1",công,8.17,ước tính – cần đối chiếu
+AF.61431,M,M.CATUON.5,Máy cắt uốn cốt thép 5kW,ca,0.16,ước tính – cần đối chiếu
+AF.61431,M,M.HAN.23,Máy hàn điện 23kW,ca,1.07,ước tính – cần đối chiếu
+AF.61432,VL,THEP.D{d:22},Thép tròn (theo đường kính),kg,1020,ước tính – cần đối chiếu
+AF.61432,VL,DAYTHEP,Dây thép buộc,kg,14.28,ước tính – cần đối chiếu
+AF.61432,VL,QUEHAN,Que hàn,kg,5.3,ước tính – cần đối chiếu
+AF.61432,NC,NC.3.5/7,"Nhân công bậc 3,5/7 – nhóm 1",công,8.99,ước tính – cần đối chiếu
+AF.61432,M,M.CATUON.5,Máy cắt uốn cốt thép 5kW,ca,0.16,ước tính – cần đối chiếu
+AF.61432,M,M.HAN.23,Máy hàn điện 23kW,ca,1.07,ước tính – cần đối chiếu
+AF.61432,M,M.VANTHANG.0.8,"Vận thăng 0,8T",ca,0.04,ước tính – cần đối chiếu
+AF.61511,VL,THEP.D{d:10},Thép tròn (theo đường kính),kg,1005,ước tính – cần đối chiếu
+AF.61511,VL,DAYTHEP,Dây thép buộc,kg,14.28,ước tính – cần đối chiếu
+AF.61511,NC,NC.3.5/7,"Nhân công bậc 3,5/7 – nhóm 1",công,16.86,ước tính – cần đối chiếu
+AF.61511,M,M.CATUON.5,Máy cắt uốn cốt thép 5kW,ca,0.32,ước tính – cần đối chiếu
+AF.61512,VL,THEP.D{d:10},Thép tròn (theo đường kính),kg,1005,ước tính – cần đối chiếu
+AF.61512,VL,DAYTHEP,Dây thép buộc,kg,14.28,ước tính – cần đối chiếu
+AF.61512,NC,NC.3.5/7,"Nhân công bậc 3,5/7 – nhóm 1",công,18.55,ước tính – cần đối chiếu
+AF.61512,M,M.CATUON.5,Máy cắt uốn cốt thép 5kW,ca,0.32,ước tính – cần đối chiếu
+AF.61512,M,M.VANTHANG.0.8,"Vận thăng 0,8T",ca,0.04,ước tính – cần đối chiếu
+AF.61521,VL,THEP.D{d:16},Thép tròn (theo đường kính),kg,1020,ước tính – cần đối chiếu
+AF.61521,VL,DAYTHEP,Dây thép buộc,kg,14.28,ước tính – cần đối chiếu
+AF.61521,VL,QUEHAN,Que hàn,kg,4.64,ước tính – cần đối chiếu
+AF.61521,NC,NC.3.5/7,"Nhân công bậc 3,5/7 – nhóm 1",công,11.23,ước tính – cần đối chiếu
+AF.61521,M,M.CATUON.5,Máy cắt uốn cốt thép 5kW,ca,0.16,ước tính – cần đối chiếu
+AF.61521,M,M.HAN.23,Máy hàn điện 23kW,ca,1.123,ước tính – cần đối chiếu
+AF.61522,VL,THEP.D{d:16},Thép tròn (theo đường kính),kg,1020,ước tính – cần đối chiếu
+AF.61522,VL,DAYTHEP,Dây thép buộc,kg,14.28,ước tính – cần đối chiếu
+AF.61522,VL,QUEHAN,Que hàn,kg,4.64,ước tính – cần đối chiếu
+AF.61522,NC,NC.3.5/7,"Nhân công bậc 3,5/7 – nhóm 1",công,12.35,ước tính – cần đối chiếu
+AF.61522,M,M.CATUON.5,Máy cắt uốn cốt thép 5kW,ca,0.16,ước tính – cần đối chiếu
+AF.61522,M,M.HAN.23,Máy hàn điện 23kW,ca,1.123,ước tính – cần đối chiếu
+AF.61522,M,M.VANTHANG.0.8,"Vận thăng 0,8T",ca,0.04,ước tính – cần đối chiếu
+AF.61531,VL,THEP.D{d:22},Thép tròn (theo đường kính),kg,1020,ước tính – cần đối chiếu
+AF.61531,VL,DAYTHEP,Dây thép buộc,kg,14.28,ước tính – cần đối chiếu
+AF.61531,VL,QUEHAN,Que hàn,kg,5.3,ước tính – cần đối chiếu
+AF.61531,NC,NC.3.5/7,"Nhân công bậc 3,5/7 – nhóm 1",công,8.82,ước tính – cần đối chiếu
+AF.61531,M,M.CATUON.5,Máy cắt uốn cốt thép 5kW,ca,0.16,ước tính – cần đối chiếu
+AF.61531,M,M.HAN.23,Máy hàn điện 23kW,ca,1.07,ước tính – cần đối chiếu
+AF.61532,VL,THEP.D{d:22},Thép tròn (theo đường kính),kg,1020,ước tính – cần đối chiếu
+AF.61532,VL,DAYTHEP,Dây thép buộc,kg,14.28,ước tính – cần đối chiếu
+AF.61532,VL,QUEHAN,Que hàn,kg,5.3,ước tính – cần đối chiếu
+AF.61532,NC,NC.3.5/7,"Nhân công bậc 3,5/7 – nhóm 1",công,9.7,ước tính – cần đối chiếu
+AF.61532,M,M.CATUON.5,Máy cắt uốn cốt thép 5kW,ca,0.16,ước tính – cần đối chiếu
+AF.61532,M,M.HAN.23,Máy hàn điện 23kW,ca,1.07,ước tính – cần đối chiếu
+AF.61532,M,M.VANTHANG.0.8,"Vận thăng 0,8T",ca,0.04,ước tính – cần đối chiếu
+AF.61711,VL,THEP.D{d:10},Thép tròn (theo đường kính),kg,1005,ước tính – cần đối chiếu
+AF.61711,VL,DAYTHEP,Dây thép buộc,kg,14.28,ước tính – cần đối chiếu
+AF.61711,NC,NC.3.5/7,"Nhân công bậc 3,5/7 – nhóm 1",công,14.63,ước tính – cần đối chiếu
+AF.61711,M,M.CATUON.5,Máy cắt uốn cốt thép 5kW,ca,0.32,ước tính – cần đối chiếu
+AF.61712,VL,THEP.D{d:10},Thép tròn (theo đường kính),kg,1005,ước tính – cần đối chiếu
+AF.61712,VL,DAYTHEP,Dây thép buộc,kg,14.28,ước tính – cần đối chiếu
+AF.61712,NC,NC.3.5/7,"Nhân công bậc 3,5/7 – nhóm 1",công,16.09,ước tính – cần đối chiếu
+AF.61712,M,M.CATUON.5,Máy cắt uốn cốt thép 5kW,ca,0.32,ước tính – cần đối chiếu
+AF.61712,M,M.VANTHANG.0.8,"Vận thăng 0,8T",ca,0.04,ước tính – cần đối chiếu
+AF.61721,VL,THEP.D{d:16},Thép tròn (theo đường kính),kg,1020,ước tính – cần đối chiếu
+AF.61721,VL,DAYTHEP,Dây thép buộc,kg,14.28,ước tính – cần đối chiếu
+AF.61721,VL,QUEHAN,Que hàn,kg,4.64,ước tính – cần đối chiếu
+AF.61721,NC,NC.3.5/7,"Nhân công bậc 3,5/7 – nhóm 1",công,9.85,ước tính – cần đối chiếu
+AF.61721,M,M.CATUON.5,Máy cắt uốn cốt thép 5kW,ca,0.16,ước tính – cần đối chiếu
+AF.61721,M,M.HAN.23,Máy hàn điện 23kW,ca,1.123,ước tính – cần đối chiếu
+AF.61722,VL,THEP.D{d:16},Thép tròn (theo đường kính),kg,1020,ước tính – cần đối chiếu
+AF.61722,VL,DAYTHEP,Dây thép buộc,kg,14.28,ước tính – cần đối chiếu
+AF.61722,VL,QUEHAN,Que hàn,kg,4.64,ước tính – cần đối chiếu
+AF.61722,NC,NC.3.5/7,"Nhân công bậc 3,5/7 – nhóm 1",công,10.84,ước tính – cần đối chiếu
+AF.61722,M,M.CATUON.5,Máy cắt uốn cốt thép 5kW,ca,0.16,ước tính – cần đối chiếu
+AF.61722,M,M.HAN.23,Máy hàn điện 23kW,ca,1.123,ước tính – cần đối chiếu
+AF.61722,M,M.VANTHANG.0.8,"Vận thăng 0,8T",ca,0.04,ước tính – cần đối chiếu
+AF.82511,VL,THEP.TAM,Thép tấm,kg,51.81,QĐ 1172/QĐ-BXD 2012 (trích qua web) – cần đối chiếu TT 38/2026
+AF.82511,VL,THEP.HINH,Thép hình,kg,35.58,QĐ 1172/QĐ-BXD 2012 (trích qua web) – cần đối chiếu TT 38/2026
+AF.82511,VL,VLKHAC,Vật liệu khác,%,5,ước tính – cần đối chiếu
+AF.82511,NC,NC.4.0/7,"Nhân công bậc 4,0/7 – nhóm 1",công,12.25,QĐ 1172/QĐ-BXD 2012 (trích qua web) – cần đối chiếu TT 38/2026
+AF.82521,VL,THEP.TAM,Thép tấm,kg,51.81,QĐ 1172/QĐ-BXD 2012 (trích qua web) – cần đối chiếu TT 38/2026
+AF.82521,VL,THEP.HINH,Thép hình,kg,35.58,QĐ 1172/QĐ-BXD 2012 (trích qua web) – cần đối chiếu TT 38/2026
+AF.82521,VL,VLKHAC,Vật liệu khác,%,5,ước tính – cần đối chiếu
+AF.82521,NC,NC.4.0/7,"Nhân công bậc 4,0/7 – nhóm 1",công,26.73,QĐ 1172/QĐ-BXD 2012 (trích qua web) – cần đối chiếu TT 38/2026
+AF.83411,VL,VAN.CONGNGHIEP,Ván ép công nghiệp,m2,13.13,QĐ 1172/QĐ-BXD 2012 (trích qua web) – cần đối chiếu TT 38/2026
+AF.83411,VL,VLKHAC,Vật liệu khác,%,5,ước tính – cần đối chiếu
+AF.83411,NC,NC.4.0/7,"Nhân công bậc 4,0/7 – nhóm 1",công,22.52,QĐ 1172/QĐ-BXD 2012 (trích qua web) – cần đối chiếu TT 38/2026
+AF.83311,VL,VAN.CONGNGHIEP,Ván ép công nghiệp,m2,21,QĐ 1172/QĐ-BXD 2012 (trích qua web) – cần đối chiếu TT 38/2026
+AF.83311,VL,VLKHAC,Vật liệu khác,%,5,ước tính – cần đối chiếu
+AF.83311,NC,NC.4.0/7,"Nhân công bậc 4,0/7 – nhóm 1",công,21.45,QĐ 1172/QĐ-BXD 2012 (trích qua web) – cần đối chiếu TT 38/2026
+AF.83111,VL,VAN.CONGNGHIEP,Ván ép công nghiệp,m2,21,QĐ 1172/QĐ-BXD 2012 (trích qua web) – cần đối chiếu TT 38/2026
+AF.83111,VL,VLKHAC,Vật liệu khác,%,5,ước tính – cần đối chiếu
+AF.83111,NC,NC.4.0/7,"Nhân công bậc 4,0/7 – nhóm 1",công,19.5,QĐ 1172/QĐ-BXD 2012 (trích qua web) – cần đối chiếu TT 38/2026
+AF.83211,VL,VAN.CONGNGHIEP,Ván ép công nghiệp,m2,13.13,QĐ 1172/QĐ-BXD 2012 (trích qua web) – cần đối chiếu TT 38/2026
+AF.83211,VL,VLKHAC,Vật liệu khác,%,5,ước tính – cần đối chiếu
+AF.83211,NC,NC.4.0/7,"Nhân công bậc 4,0/7 – nhóm 1",công,20.47,QĐ 1172/QĐ-BXD 2012 (trích qua web) – cần đối chiếu TT 38/2026
+AF.81111,VL,GO.VANKHUON,Gỗ ván khuôn,m3,0.792,ước tính – cần đối chiếu
+AF.81111,VL,GO.DANEP,"Gỗ đà nẹp, chống",m3,0.45,ước tính – cần đối chiếu
+AF.81111,VL,DINH,Đinh,kg,12,ước tính – cần đối chiếu
+AF.81111,VL,VLKHAC,Vật liệu khác,%,1,ước tính – cần đối chiếu
+AF.81111,NC,NC.4.0/7,"Nhân công bậc 4,0/7 – nhóm 1",công,13.61,ước tính – cần đối chiếu
+AF.81122,VL,GO.VANKHUON,Gỗ ván khuôn,m3,0.792,ước tính – cần đối chiếu
+AF.81122,VL,GO.DANEP,"Gỗ đà nẹp, chống",m3,0.45,ước tính – cần đối chiếu
+AF.81122,VL,DINH,Đinh,kg,12,ước tính – cần đối chiếu
+AF.81122,VL,VLKHAC,Vật liệu khác,%,1,ước tính – cần đối chiếu
+AF.81122,NC,NC.4.0/7,"Nhân công bậc 4,0/7 – nhóm 1",công,25,ước tính – cần đối chiếu
+AF.81132,VL,GO.VANKHUON,Gỗ ván khuôn,m3,0.792,ước tính – cần đối chiếu
+AF.81132,VL,GO.DANEP,"Gỗ đà nẹp, chống",m3,0.45,ước tính – cần đối chiếu
+AF.81132,VL,DINH,Đinh,kg,12,ước tính – cần đối chiếu
+AF.81132,VL,VLKHAC,Vật liệu khác,%,1,ước tính – cần đối chiếu
+AF.81132,NC,NC.4.0/7,"Nhân công bậc 4,0/7 – nhóm 1",công,31.9,ước tính – cần đối chiếu
+AF.81141,VL,GO.VANKHUON,Gỗ ván khuôn,m3,0.792,ước tính – cần đối chiếu
+AF.81141,VL,GO.DANEP,"Gỗ đà nẹp, chống",m3,0.45,ước tính – cần đối chiếu
+AF.81141,VL,DINH,Đinh,kg,12,ước tính – cần đối chiếu
+AF.81141,VL,VLKHAC,Vật liệu khác,%,1,ước tính – cần đối chiếu
+AF.81141,NC,NC.4.0/7,"Nhân công bậc 4,0/7 – nhóm 1",công,34.38,ước tính – cần đối chiếu
+AF.81151,VL,GO.VANKHUON,Gỗ ván khuôn,m3,0.792,ước tính – cần đối chiếu
+AF.81151,VL,GO.DANEP,"Gỗ đà nẹp, chống",m3,0.45,ước tính – cần đối chiếu
+AF.81151,VL,DINH,Đinh,kg,12,ước tính – cần đối chiếu
+AF.81151,VL,VLKHAC,Vật liệu khác,%,1,ước tính – cần đối chiếu
+AF.81151,NC,NC.4.0/7,"Nhân công bậc 4,0/7 – nhóm 1",công,29.7,ước tính – cần đối chiếu
+AI.11111,VL,THEP.TAM,Thép (vật liệu chính),kg,1050,ước tính – cần đối chiếu
+AI.11111,VL,QUEHAN,Que hàn,kg,18,ước tính – cần đối chiếu
+AI.11111,VL,OXY,Ô xy,chai,2.5,ước tính – cần đối chiếu
+AI.11111,VL,GAS,Khí gas / đất đèn,kg,6,ước tính – cần đối chiếu
+AI.11111,VL,VLKHAC,Vật liệu khác,%,5,ước tính – cần đối chiếu
+AI.11111,NC,NC.3.5/7,"Nhân công bậc 3,5/7 – nhóm 4",công,13.5,ước tính – cần đối chiếu
+AI.11111,M,M.HAN.23,Máy hàn điện 23kW,ca,3.2,ước tính – cần đối chiếu
+AI.11111,M,M.CATTHEP,Máy cắt thép,ca,0.5,ước tính – cần đối chiếu
+AI.11111,M,M.CAUTRUC.10,Cầu trục 10T (xưởng gia công),ca,0.25,ước tính – cần đối chiếu
+AI.11211,VL,THEP.HINH,Thép (vật liệu chính),kg,1050,ước tính – cần đối chiếu
+AI.11211,VL,QUEHAN,Que hàn,kg,18,ước tính – cần đối chiếu
+AI.11211,VL,OXY,Ô xy,chai,2.5,ước tính – cần đối chiếu
+AI.11211,VL,GAS,Khí gas / đất đèn,kg,6,ước tính – cần đối chiếu
+AI.11211,VL,VLKHAC,Vật liệu khác,%,5,ước tính – cần đối chiếu
+AI.11211,NC,NC.3.5/7,"Nhân công bậc 3,5/7 – nhóm 4",công,9.6,ước tính – cần đối chiếu
+AI.11211,M,M.HAN.23,Máy hàn điện 23kW,ca,3.2,ước tính – cần đối chiếu
+AI.11211,M,M.CATTHEP,Máy cắt thép,ca,0.5,ước tính – cần đối chiếu
+AI.11211,M,M.CAUTRUC.10,Cầu trục 10T (xưởng gia công),ca,0.25,ước tính – cần đối chiếu
+AI.12111,VL,THEP.TAM,Thép (vật liệu chính),kg,1050,ước tính – cần đối chiếu
+AI.12111,VL,QUEHAN,Que hàn,kg,18,ước tính – cần đối chiếu
+AI.12111,VL,OXY,Ô xy,chai,2.5,ước tính – cần đối chiếu
+AI.12111,VL,GAS,Khí gas / đất đèn,kg,6,ước tính – cần đối chiếu
+AI.12111,VL,VLKHAC,Vật liệu khác,%,5,ước tính – cần đối chiếu
+AI.12111,NC,NC.3.5/7,"Nhân công bậc 3,5/7 – nhóm 4",công,14.6,ước tính – cần đối chiếu
+AI.12111,M,M.HAN.23,Máy hàn điện 23kW,ca,3.2,ước tính – cần đối chiếu
+AI.12111,M,M.CATTHEP,Máy cắt thép,ca,0.5,ước tính – cần đối chiếu
+AI.12111,M,M.CAUTRUC.10,Cầu trục 10T (xưởng gia công),ca,0.25,ước tính – cần đối chiếu
+AI.12121,VL,THEP.TAM,Thép (vật liệu chính),kg,1050,ước tính – cần đối chiếu
+AI.12121,VL,QUEHAN,Que hàn,kg,18,ước tính – cần đối chiếu
+AI.12121,VL,OXY,Ô xy,chai,2.5,ước tính – cần đối chiếu
+AI.12121,VL,GAS,Khí gas / đất đèn,kg,6,ước tính – cần đối chiếu
+AI.12121,VL,VLKHAC,Vật liệu khác,%,5,ước tính – cần đối chiếu
+AI.12121,NC,NC.3.5/7,"Nhân công bậc 3,5/7 – nhóm 4",công,13.9,ước tính – cần đối chiếu
+AI.12121,M,M.HAN.23,Máy hàn điện 23kW,ca,3.2,ước tính – cần đối chiếu
+AI.12121,M,M.CATTHEP,Máy cắt thép,ca,0.5,ước tính – cần đối chiếu
+AI.12121,M,M.CAUTRUC.10,Cầu trục 10T (xưởng gia công),ca,0.25,ước tính – cần đối chiếu
+AI.12131,VL,THEP.TAM,Thép (vật liệu chính),kg,1050,ước tính – cần đối chiếu
+AI.12131,VL,QUEHAN,Que hàn,kg,18,ước tính – cần đối chiếu
+AI.12131,VL,OXY,Ô xy,chai,2.5,ước tính – cần đối chiếu
+AI.12131,VL,GAS,Khí gas / đất đèn,kg,6,ước tính – cần đối chiếu
+AI.12131,VL,VLKHAC,Vật liệu khác,%,5,ước tính – cần đối chiếu
+AI.12131,NC,NC.3.5/7,"Nhân công bậc 3,5/7 – nhóm 4",công,13.2,ước tính – cần đối chiếu
+AI.12131,M,M.HAN.23,Máy hàn điện 23kW,ca,3.2,ước tính – cần đối chiếu
+AI.12131,M,M.CATTHEP,Máy cắt thép,ca,0.5,ước tính – cần đối chiếu
+AI.12131,M,M.CAUTRUC.10,Cầu trục 10T (xưởng gia công),ca,0.25,ước tính – cần đối chiếu
+AI.13111,VL,THEP.HINH,Thép (vật liệu chính),kg,1050,ước tính – cần đối chiếu
+AI.13111,VL,QUEHAN,Que hàn,kg,18,ước tính – cần đối chiếu
+AI.13111,VL,OXY,Ô xy,chai,2.5,ước tính – cần đối chiếu
+AI.13111,VL,GAS,Khí gas / đất đèn,kg,6,ước tính – cần đối chiếu
+AI.13111,VL,VLKHAC,Vật liệu khác,%,5,ước tính – cần đối chiếu
+AI.13111,NC,NC.3.5/7,"Nhân công bậc 3,5/7 – nhóm 4",công,12,ước tính – cần đối chiếu
+AI.13111,M,M.HAN.23,Máy hàn điện 23kW,ca,3.2,ước tính – cần đối chiếu
+AI.13111,M,M.CATTHEP,Máy cắt thép,ca,0.5,ước tính – cần đối chiếu
+AI.13111,M,M.CAUTRUC.10,Cầu trục 10T (xưởng gia công),ca,0.25,ước tính – cần đối chiếu
+AI.13211,VL,THEP.TAM,Thép (vật liệu chính),kg,1050,ước tính – cần đối chiếu
+AI.13211,VL,QUEHAN,Que hàn,kg,18,ước tính – cần đối chiếu
+AI.13211,VL,OXY,Ô xy,chai,2.5,ước tính – cần đối chiếu
+AI.13211,VL,GAS,Khí gas / đất đèn,kg,6,ước tính – cần đối chiếu
+AI.13211,VL,VLKHAC,Vật liệu khác,%,5,ước tính – cần đối chiếu
+AI.13211,NC,NC.3.5/7,"Nhân công bậc 3,5/7 – nhóm 4",công,14,ước tính – cần đối chiếu
+AI.13211,M,M.HAN.23,Máy hàn điện 23kW,ca,3.2,ước tính – cần đối chiếu
+AI.13211,M,M.CATTHEP,Máy cắt thép,ca,0.5,ước tính – cần đối chiếu
+AI.13211,M,M.CAUTRUC.10,Cầu trục 10T (xưởng gia công),ca,0.25,ước tính – cần đối chiếu
+AI.61111,VL,BULONG,Bu lông liên kết,cái,25,ước tính – cần đối chiếu
+AI.61111,VL,QUEHAN,Que hàn,kg,3,ước tính – cần đối chiếu
+AI.61111,VL,VLKHAC,Vật liệu khác,%,5,ước tính – cần đối chiếu
+AI.61111,NC,NC.4.0/7,"Nhân công bậc 4,0/7 – nhóm 4",công,6.1,ước tính – cần đối chiếu
+AI.61111,M,M.HAN.23,Máy hàn điện 23kW,ca,0.5,ước tính – cần đối chiếu
+AI.61111,M,M.CAU.25,Cần cẩu bánh hơi 25T,ca,0.35,ước tính – cần đối chiếu
+AI.63111,VL,BULONG,Bu lông liên kết,cái,25,ước tính – cần đối chiếu
+AI.63111,VL,QUEHAN,Que hàn,kg,3,ước tính – cần đối chiếu
+AI.63111,VL,VLKHAC,Vật liệu khác,%,5,ước tính – cần đối chiếu
+AI.63111,NC,NC.4.0/7,"Nhân công bậc 4,0/7 – nhóm 4",công,7.3,ước tính – cần đối chiếu
+AI.63111,M,M.HAN.23,Máy hàn điện 23kW,ca,0.5,ước tính – cần đối chiếu
+AI.63111,M,M.CAU.25,Cần cẩu bánh hơi 25T,ca,0.42,ước tính – cần đối chiếu
+AI.63121,VL,BULONG,Bu lông liên kết,cái,25,ước tính – cần đối chiếu
+AI.63121,VL,QUEHAN,Que hàn,kg,3,ước tính – cần đối chiếu
+AI.63121,VL,VLKHAC,Vật liệu khác,%,5,ước tính – cần đối chiếu
+AI.63121,NC,NC.4.0/7,"Nhân công bậc 4,0/7 – nhóm 4",công,7,ước tính – cần đối chiếu
+AI.63121,M,M.HAN.23,Máy hàn điện 23kW,ca,0.5,ước tính – cần đối chiếu
+AI.63121,M,M.CAU.25,Cần cẩu bánh hơi 25T,ca,0.4,ước tính – cần đối chiếu
+AI.63131,VL,BULONG,Bu lông liên kết,cái,25,ước tính – cần đối chiếu
+AI.63131,VL,QUEHAN,Que hàn,kg,3,ước tính – cần đối chiếu
+AI.63131,VL,VLKHAC,Vật liệu khác,%,5,ước tính – cần đối chiếu
+AI.63131,NC,NC.4.0/7,"Nhân công bậc 4,0/7 – nhóm 4",công,6.8,ước tính – cần đối chiếu
+AI.63131,M,M.HAN.23,Máy hàn điện 23kW,ca,0.5,ước tính – cần đối chiếu
+AI.63131,M,M.CAU.25,Cần cẩu bánh hơi 25T,ca,0.38,ước tính – cần đối chiếu
+AI.64111,VL,XAGO,Vật liệu chính,kg,1000,ước tính – cần đối chiếu
+AI.64111,VL,BULONG,Bu lông liên kết,cái,25,ước tính – cần đối chiếu
+AI.64111,VL,QUEHAN,Que hàn,kg,3,ước tính – cần đối chiếu
+AI.64111,VL,VLKHAC,Vật liệu khác,%,5,ước tính – cần đối chiếu
+AI.64111,NC,NC.4.0/7,"Nhân công bậc 4,0/7 – nhóm 4",công,4.6,ước tính – cần đối chiếu
+AI.64111,M,M.HAN.23,Máy hàn điện 23kW,ca,0.5,ước tính – cần đối chiếu
+AI.64111,M,M.CAU.25,Cần cẩu bánh hơi 25T,ca,0.12,ước tính – cần đối chiếu
+AI.65111,VL,BULONG,Bu lông liên kết,cái,25,ước tính – cần đối chiếu
+AI.65111,VL,QUEHAN,Que hàn,kg,3,ước tính – cần đối chiếu
+AI.65111,VL,VLKHAC,Vật liệu khác,%,5,ước tính – cần đối chiếu
+AI.65111,NC,NC.4.0/7,"Nhân công bậc 4,0/7 – nhóm 4",công,8.2,ước tính – cần đối chiếu
+AI.65111,M,M.HAN.23,Máy hàn điện 23kW,ca,0.5,ước tính – cần đối chiếu
+AI.65111,M,M.CAU.25,Cần cẩu bánh hơi 25T,ca,0.25,ước tính – cần đối chiếu
+AI.62111,VL,BULONG,Bu lông liên kết,cái,25,ước tính – cần đối chiếu
+AI.62111,VL,QUEHAN,Que hàn,kg,3,ước tính – cần đối chiếu
+AI.62111,VL,VLKHAC,Vật liệu khác,%,5,ước tính – cần đối chiếu
+AI.62111,NC,NC.4.0/7,"Nhân công bậc 4,0/7 – nhóm 4",công,7.8,ước tính – cần đối chiếu
+AI.62111,M,M.HAN.23,Máy hàn điện 23kW,ca,0.5,ước tính – cần đối chiếu
+AI.62111,M,M.CAU.25,Cần cẩu bánh hơi 25T,ca,0.45,ước tính – cần đối chiếu
+TT.BULONG.NEO,VL,BULONG.NEO,"Bu lông neo kèm đai ốc, long đen",cái,1,ước tính – cần đối chiếu
+TT.BULONG.NEO,NC,NC.3.5/7,"Nhân công bậc 3,5/7 – nhóm 1",công,0.15,ước tính – cần đối chiếu
+TT.BULONG.LK,VL,BULONG,Bu lông liên kết,cái,1,ước tính – cần đối chiếu
+AK.12221,VL,TON.{ma_ton:045},Tôn múi (theo độ dày),m2,117,ước tính – cần đối chiếu
+AK.12221,VL,VIT.TON,Vít tự khoan kèm đệm,cái,450,ước tính – cần đối chiếu
+AK.12221,VL,VLKHAC,Vật liệu khác,%,1,ước tính – cần đối chiếu
+AK.12221,NC,NC.3.5/7,"Nhân công bậc 3,5/7 – nhóm 1",công,5.5,ước tính – cần đối chiếu
+AK.12420,VL,TAM.LAYSANG,Tấm lấy sáng,m2,126.12,QĐ 1172/QĐ-BXD 2012 (trích qua web) – cần đối chiếu TT 38/2026
+AK.12420,VL,VIT.TON,Vít tự khoan kèm đệm,cái,450,ước tính – cần đối chiếu
+AK.12420,NC,NC.3.5/7,"Nhân công bậc 3,5/7 – nhóm 1",công,4.75,QĐ 1172/QĐ-BXD 2012 (trích qua web) – cần đối chiếu TT 38/2026
+TT.VACHTON,VL,TON.{ma_ton:045},Tôn múi (theo độ dày),m2,115,ước tính – cần đối chiếu
+TT.VACHTON,VL,VIT.TON,Vít tự khoan kèm đệm,cái,400,ước tính – cần đối chiếu
+TT.VACHTON,NC,NC.3.5/7,"Nhân công bậc 3,5/7 – nhóm 1",công,6.5,ước tính – cần đối chiếu
+TT.CACHNHIET,VL,BONG.TT,Bông thủy tinh cách nhiệt,m2,1.05,ước tính – cần đối chiếu
+TT.CACHNHIET,VL,LUOI.THEP,Lưới thép đỡ bông,m2,1.05,ước tính – cần đối chiếu
+TT.CACHNHIET,NC,NC.3.5/7,"Nhân công bậc 3,5/7 – nhóm 1",công,0.04,ước tính – cần đối chiếu
+TT.MANGXOI,VL,MANG.XOI,Máng xối (theo tiết diện),m,1.02,ước tính – cần đối chiếu
+TT.MANGXOI,NC,NC.3.5/7,"Nhân công bậc 3,5/7 – nhóm 1",công,0.12,ước tính – cần đối chiếu
+BB.13107,VL,ONG.PVC,Ống nhựa PVC,m,101.5,ước tính – cần đối chiếu
+BB.13107,VL,KEO.DAN,Keo dán ống,kg,0.6,ước tính – cần đối chiếu
+BB.13107,NC,NC.3.5/7,"Nhân công bậc 3,5/7 – nhóm 2",công,5,ước tính – cần đối chiếu
+BB.13108,VL,ONG.PVC,Ống nhựa PVC,m,101.5,ước tính – cần đối chiếu
+BB.13108,VL,KEO.DAN,Keo dán ống,kg,0.6,ước tính – cần đối chiếu
+BB.13108,NC,NC.3.5/7,"Nhân công bậc 3,5/7 – nhóm 2",công,5,ước tính – cần đối chiếu
+AE.22113,VL,GACH.DAC,"Gạch đặc 6,5x10,5x22",viên,643,ước tính – cần đối chiếu
+AE.22113,VL,VXM.M50,Vữa xi măng mác 50,m3,0.23,ước tính – cần đối chiếu
+AE.22113,VL,NUOC,Nước,lít,75,ước tính – cần đối chiếu
+AE.22113,NC,NC.3.5/7,"Nhân công bậc 3,5/7 – nhóm 1",công,2.17,ước tính – cần đối chiếu
+AE.22113,M,M.TRONVUA.150,Máy trộn vữa 150 lít,ca,0.036,ước tính – cần đối chiếu
+AE.22114,VL,GACH.DAC,"Gạch đặc 6,5x10,5x22",viên,643,ước tính – cần đối chiếu
+AE.22114,VL,VXM.M75,Vữa xi măng mác 75,m3,0.23,ước tính – cần đối chiếu
+AE.22114,VL,NUOC,Nước,lít,75,ước tính – cần đối chiếu
+AE.22114,NC,NC.3.5/7,"Nhân công bậc 3,5/7 – nhóm 1",công,2.17,ước tính – cần đối chiếu
+AE.22114,M,M.TRONVUA.150,Máy trộn vữa 150 lít,ca,0.036,ước tính – cần đối chiếu
+AE.22115,VL,GACH.DAC,"Gạch đặc 6,5x10,5x22",viên,643,ước tính – cần đối chiếu
+AE.22115,VL,VXM.M100,Vữa xi măng mác 100,m3,0.23,ước tính – cần đối chiếu
+AE.22115,VL,NUOC,Nước,lít,75,ước tính – cần đối chiếu
+AE.22115,NC,NC.3.5/7,"Nhân công bậc 3,5/7 – nhóm 1",công,2.17,ước tính – cần đối chiếu
+AE.22115,M,M.TRONVUA.150,Máy trộn vữa 150 lít,ca,0.036,ước tính – cần đối chiếu
+AE.22213,VL,GACH.DAC,"Gạch đặc 6,5x10,5x22",viên,550,ước tính – cần đối chiếu
+AE.22213,VL,VXM.M50,Vữa xi măng mác 50,m3,0.29,ước tính – cần đối chiếu
+AE.22213,VL,NUOC,Nước,lít,75,ước tính – cần đối chiếu
+AE.22213,NC,NC.3.5/7,"Nhân công bậc 3,5/7 – nhóm 1",công,1.92,ước tính – cần đối chiếu
+AE.22213,M,M.TRONVUA.150,Máy trộn vữa 150 lít,ca,0.036,ước tính – cần đối chiếu
+AE.22214,VL,GACH.DAC,"Gạch đặc 6,5x10,5x22",viên,550,ước tính – cần đối chiếu
+AE.22214,VL,VXM.M75,Vữa xi măng mác 75,m3,0.29,ước tính – cần đối chiếu
+AE.22214,VL,NUOC,Nước,lít,75,ước tính – cần đối chiếu
+AE.22214,NC,NC.3.5/7,"Nhân công bậc 3,5/7 – nhóm 1",công,1.92,ước tính – cần đối chiếu
+AE.22214,M,M.TRONVUA.150,Máy trộn vữa 150 lít,ca,0.036,ước tính – cần đối chiếu
+AE.22215,VL,GACH.DAC,"Gạch đặc 6,5x10,5x22",viên,550,ước tính – cần đối chiếu
+AE.22215,VL,VXM.M100,Vữa xi măng mác 100,m3,0.29,ước tính – cần đối chiếu
+AE.22215,VL,NUOC,Nước,lít,75,ước tính – cần đối chiếu
+AE.22215,NC,NC.3.5/7,"Nhân công bậc 3,5/7 – nhóm 1",công,1.92,ước tính – cần đối chiếu
+AE.22215,M,M.TRONVUA.150,Máy trộn vữa 150 lít,ca,0.036,ước tính – cần đối chiếu
+TT.XAY.BLOCK,VL,GACH.BLOCK,Gạch block bê tông,viên,72,ước tính – cần đối chiếu
+TT.XAY.BLOCK,VL,VXM.M75,Vữa xi măng mác 75,m3,0.12,ước tính – cần đối chiếu
+TT.XAY.BLOCK,NC,NC.3.5/7,"Nhân công bậc 3,5/7 – nhóm 1",công,1.6,ước tính – cần đối chiếu
+AK.21113,VL,VXM.M50,Vữa xi măng mác 50,m3,0.012,ước tính – cần đối chiếu
+AK.21113,NC,NC.4.0/7,"Nhân công bậc 4,0/7 – nhóm 1",công,0.2,ước tính – cần đối chiếu
+AK.21113,M,M.TRONVUA.150,Máy trộn vữa 150 lít,ca,0.003,ước tính – cần đối chiếu
+AK.21114,VL,VXM.M75,Vữa xi măng mác 75,m3,0.012,ước tính – cần đối chiếu
+AK.21114,NC,NC.4.0/7,"Nhân công bậc 4,0/7 – nhóm 1",công,0.2,ước tính – cần đối chiếu
+AK.21114,M,M.TRONVUA.150,Máy trộn vữa 150 lít,ca,0.003,ước tính – cần đối chiếu
+AK.21123,VL,VXM.M50,Vữa xi măng mác 50,m3,0.017,ước tính – cần đối chiếu
+AK.21123,NC,NC.4.0/7,"Nhân công bậc 4,0/7 – nhóm 1",công,0.2,ước tính – cần đối chiếu
+AK.21123,M,M.TRONVUA.150,Máy trộn vữa 150 lít,ca,0.003,ước tính – cần đối chiếu
+AK.21124,VL,VXM.M75,Vữa xi măng mác 75,m3,0.017,ước tính – cần đối chiếu
+AK.21124,NC,NC.4.0/7,"Nhân công bậc 4,0/7 – nhóm 1",công,0.2,ước tính – cần đối chiếu
+AK.21124,M,M.TRONVUA.150,Máy trộn vữa 150 lít,ca,0.003,ước tính – cần đối chiếu
+AK.21133,VL,VXM.M50,Vữa xi măng mác 50,m3,0.023,ước tính – cần đối chiếu
+AK.21133,NC,NC.4.0/7,"Nhân công bậc 4,0/7 – nhóm 1",công,0.2,ước tính – cần đối chiếu
+AK.21133,M,M.TRONVUA.150,Máy trộn vữa 150 lít,ca,0.003,ước tính – cần đối chiếu
+AK.21134,VL,VXM.M75,Vữa xi măng mác 75,m3,0.023,ước tính – cần đối chiếu
+AK.21134,NC,NC.4.0/7,"Nhân công bậc 4,0/7 – nhóm 1",công,0.2,ước tính – cần đối chiếu
+AK.21134,M,M.TRONVUA.150,Máy trộn vữa 150 lít,ca,0.003,ước tính – cần đối chiếu
+AK.21213,VL,VXM.M50,Vữa xi măng mác 50,m3,0.012,ước tính – cần đối chiếu
+AK.21213,NC,NC.4.0/7,"Nhân công bậc 4,0/7 – nhóm 1",công,0.15,ước tính – cần đối chiếu
+AK.21213,M,M.TRONVUA.150,Máy trộn vữa 150 lít,ca,0.003,ước tính – cần đối chiếu
+AK.21214,VL,VXM.M75,Vữa xi măng mác 75,m3,0.012,ước tính – cần đối chiếu
+AK.21214,NC,NC.4.0/7,"Nhân công bậc 4,0/7 – nhóm 1",công,0.15,ước tính – cần đối chiếu
+AK.21214,M,M.TRONVUA.150,Máy trộn vữa 150 lít,ca,0.003,ước tính – cần đối chiếu
+AK.21223,VL,VXM.M50,Vữa xi măng mác 50,m3,0.017,ước tính – cần đối chiếu
+AK.21223,NC,NC.4.0/7,"Nhân công bậc 4,0/7 – nhóm 1",công,0.15,ước tính – cần đối chiếu
+AK.21223,M,M.TRONVUA.150,Máy trộn vữa 150 lít,ca,0.003,ước tính – cần đối chiếu
+AK.21224,VL,VXM.M75,Vữa xi măng mác 75,m3,0.017,ước tính – cần đối chiếu
+AK.21224,NC,NC.4.0/7,"Nhân công bậc 4,0/7 – nhóm 1",công,0.15,ước tính – cần đối chiếu
+AK.21224,M,M.TRONVUA.150,Máy trộn vữa 150 lít,ca,0.003,ước tính – cần đối chiếu
+AK.21233,VL,VXM.M50,Vữa xi măng mác 50,m3,0.023,ước tính – cần đối chiếu
+AK.21233,NC,NC.4.0/7,"Nhân công bậc 4,0/7 – nhóm 1",công,0.15,ước tính – cần đối chiếu
+AK.21233,M,M.TRONVUA.150,Máy trộn vữa 150 lít,ca,0.003,ước tính – cần đối chiếu
+AK.21234,VL,VXM.M75,Vữa xi măng mác 75,m3,0.023,ước tính – cần đối chiếu
+AK.21234,NC,NC.4.0/7,"Nhân công bậc 4,0/7 – nhóm 1",công,0.15,ước tính – cần đối chiếu
+AK.21234,M,M.TRONVUA.150,Máy trộn vữa 150 lít,ca,0.003,ước tính – cần đối chiếu
+AK.22124,VL,VXM.M75,Vữa xi măng mác 75,m3,0.018,ước tính – cần đối chiếu
+AK.22124,NC,NC.4.0/7,"Nhân công bậc 4,0/7 – nhóm 1",công,0.33,ước tính – cần đối chiếu
+AK.23124,VL,VXM.M75,Vữa xi măng mác 75,m3,0.018,ước tính – cần đối chiếu
+AK.23124,NC,NC.4.0/7,"Nhân công bậc 4,0/7 – nhóm 1",công,0.33,ước tính – cần đối chiếu
+AK.82110,VL,BOTBA,Bột bả,kg,0.4,ước tính – cần đối chiếu
+AK.82110,NC,NC.4.0/7,"Nhân công bậc 4,0/7 – nhóm 1",công,0.09,ước tính – cần đối chiếu
+AK.84114,VL,SON.NUOC,Sơn nước (lót + phủ),lít,0.36,ước tính – cần đối chiếu
+AK.84114,NC,NC.4.0/7,"Nhân công bậc 4,0/7 – nhóm 1",công,0.066,ước tính – cần đối chiếu
+AK.84214,VL,SON.NUOC,Sơn nước (lót + phủ),lít,0.36,ước tính – cần đối chiếu
+AK.84214,NC,NC.4.0/7,"Nhân công bậc 4,0/7 – nhóm 1",công,0.066,ước tính – cần đối chiếu
+AK.83411,VL,SON.CHONGGI,Sơn chống gỉ,kg,0.11,ước tính – cần đối chiếu
+AK.83411,VL,SON.DAU,Sơn phủ tổng hợp,kg,0.18,ước tính – cần đối chiếu
+AK.83411,NC,NC.3.5/7,"Nhân công bậc 3,5/7 – nhóm 1",công,0.1,ước tính – cần đối chiếu
+TT.SON.EPOXY,VL,SON.EPOXY,Sơn epoxy,kg,0.45,ước tính – cần đối chiếu
+TT.SON.EPOXY,NC,NC.4.0/7,"Nhân công bậc 4,0/7 – nhóm 1",công,0.08,ước tính – cần đối chiếu
+AK.41124,VL,VXM.M75,Vữa xi măng mác 75,m3,0.025,ước tính – cần đối chiếu
+AK.41124,NC,NC.4.0/7,"Nhân công bậc 4,0/7 – nhóm 1",công,0.1,ước tính – cần đối chiếu
+AK.51250,VL,GACH.LAT,Gạch lát,m2,1.02,ước tính – cần đối chiếu
+AK.51250,VL,VXM.M75,Vữa xi măng mác 75,m3,0.025,ước tính – cần đối chiếu
+AK.51250,NC,NC.4.0/7,"Nhân công bậc 4,0/7 – nhóm 1",công,0.17,ước tính – cần đối chiếu
+TT.NEN.TANGCUNG,NC,NC.4.0/7,"Nhân công bậc 4,0/7 – nhóm 1",công,0.05,ước tính – cần đối chiếu
+AH.32111,NC,NC.3.5/7,"Nhân công bậc 3,5/7 – nhóm 1",công,0.25,ước tính – cần đối chiếu
+TT.CUA.CUON,VL,CUA.CUON,cửa cuốn,m2,1,ước tính – cần đối chiếu
+TT.CUA.NHOMKINH,VL,CUA.NHOMKINH,cửa nhôm kính,m2,1,ước tính – cần đối chiếu
+TT.CUA.THEP,VL,CUA.THEP,"cửa thép, cửa chống cháy",m2,1,ước tính – cần đối chiếu
+TT.LOUVER,VL,LOUVER,cửa chớp/louver,m2,1,ước tính – cần đối chiếu
+TT.XAY.GACHRONG,VL,GACH.RONG,"Gạch rỗng 2 lỗ 6,5x10,5x22",viên,560,ước tính – cần đối chiếu (mốc 5)
+TT.XAY.GACHRONG,VL,VXM.M75,Vữa xi măng mác 75,m3,0.25,ước tính – cần đối chiếu (mốc 5)
+TT.XAY.GACHRONG,VL,NUOC,Nước,lít,70,ước tính – cần đối chiếu (mốc 5)
+TT.XAY.GACHRONG,NC,NC.3.5/7,"Nhân công bậc 3,5/7 – nhóm 1",công,1.75,ước tính – cần đối chiếu (mốc 5)
+TT.XAY.GACHRONG,M,M.TRONVUA.150,Máy trộn vữa 150 lít,ca,0.032,ước tính – cần đối chiếu (mốc 5)
+AK.31110,VL,GACH.OP,Gạch ốp,m2,1.025,ước tính – cần đối chiếu (mốc 5)
+AK.31110,VL,VXM.M75,Vữa xi măng mác 75,m3,0.012,ước tính – cần đối chiếu (mốc 5)
+AK.31110,VL,XM.TRANG,Xi măng trắng (chít mạch),kg,0.17,ước tính – cần đối chiếu (mốc 5)
+AK.31110,NC,NC.4.0/7,"Nhân công bậc 4,0/7 – nhóm 1",công,0.5,ước tính – cần đối chiếu (mốc 5)
+TT.OPALU,VL,TAM.ALU,Tấm nhôm composite kèm khung xương,m2,1.05,ước tính – cần đối chiếu (mốc 5)
+TT.OPALU,NC,NC.4.0/7,"Nhân công bậc 4,0/7 – nhóm 1",công,0.35,ước tính – cần đối chiếu (mốc 5)
+TT.VACHPANEL,VL,PANEL.{loai_panel:EPS},Tấm panel (theo loại),m2,1.03,ước tính – cần đối chiếu (mốc 5)
+TT.VACHPANEL,VL,VIT.TON,Vít tự khoan kèm đệm,cái,3,ước tính – cần đối chiếu (mốc 5)
+TT.VACHPANEL,NC,NC.3.5/7,"Nhân công bậc 3,5/7 – nhóm 1",công,0.09,ước tính – cần đối chiếu (mốc 5)
+TT.UPNOC,VL,PK.UPNOC,Tôn úp nóc (khổ 600),m,1.05,ước tính – cần đối chiếu (mốc 5)
+TT.UPNOC,VL,VIT.TON,Vít tự khoan kèm đệm,cái,8,ước tính – cần đối chiếu (mốc 5)
+TT.UPNOC,NC,NC.3.5/7,"Nhân công bậc 3,5/7 – nhóm 1",công,0.06,ước tính – cần đối chiếu (mốc 5)
+TT.DIEMMAI,VL,PK.DIEM,Tôn diềm / viền góc (khổ 400),m,1.05,ước tính – cần đối chiếu (mốc 5)
+TT.DIEMMAI,VL,VIT.TON,Vít tự khoan kèm đệm,cái,6,ước tính – cần đối chiếu (mốc 5)
+TT.DIEMMAI,NC,NC.3.5/7,"Nhân công bậc 3,5/7 – nhóm 1",công,0.05,ước tính – cần đối chiếu (mốc 5)
+TT.PHEUTHU,VL,PHEU.THU,Phễu thu kèm cầu chắn rác,cái,1,ước tính – cần đối chiếu (mốc 5)
+TT.PHEUTHU,NC,NC.3.5/7,"Nhân công bậc 3,5/7 – nhóm 2",công,0.2,ước tính – cần đối chiếu (mốc 5)
+TT.NILON,VL,NILON,Màng nilon lót nền,m2,1.1,ước tính – cần đối chiếu (mốc 5)
+TT.NILON,NC,NC.3.0/7,"Nhân công bậc 3,0/7 – nhóm 1",công,0.005,ước tính – cần đối chiếu (mốc 5)
+TT.NEN.CPDD,VL,DA.0X4,Đá cấp phối 0x4,m3,1.3,ước tính – cần đối chiếu (mốc 5)
+TT.NEN.CPDD,NC,NC.3.0/7,"Nhân công bậc 3,0/7 – nhóm 1",công,0.35,ước tính – cần đối chiếu (mốc 5)
+TT.NEN.CPDD,M,M.MAYUI.110,Máy ủi 110CV,ca,0.004,ước tính – cần đối chiếu (mốc 5)
+TT.NEN.CPDD,M,M.DAMCOC,Máy đầm cóc,ca,0.02,ước tính – cần đối chiếu (mốc 5)
+AC.26222,VL,COC.BT,Cọc BTCT đúc sẵn,m,101,ước tính – cần đối chiếu (mốc 10)
+AC.26222,VL,VLKHAC,Vật liệu khác,%,1,ước tính – cần đối chiếu (mốc 10)
+AC.26222,NC,NC.3.7/7,"Nhân công bậc 3,7/7 – nhóm 1",công,11.5,ước tính – cần đối chiếu (mốc 10)
+AC.26222,M,M.EPCOC.150,Máy ép cọc 150T,ca,2.6,ước tính – cần đối chiếu (mốc 10)
+AC.26222,M,M.CAU.25,Cần cẩu bánh hơi 25T,ca,1.3,ước tính – cần đối chiếu (mốc 10)
+AC.26212,VL,COC.BT,Cọc BTCT đúc sẵn,m,101,ước tính – cần đối chiếu (mốc 10)
+AC.26212,VL,VLKHAC,Vật liệu khác,%,1,ước tính – cần đối chiếu (mốc 10)
+AC.26212,NC,NC.3.7/7,"Nhân công bậc 3,7/7 – nhóm 1",công,10.2,ước tính – cần đối chiếu (mốc 10)
+AC.26212,M,M.EPCOC.150,Máy ép cọc 150T,ca,2.3,ước tính – cần đối chiếu (mốc 10)
+AC.26212,M,M.CAU.25,Cần cẩu bánh hơi 25T,ca,1.15,ước tính – cần đối chiếu (mốc 10)
+AC.26232,VL,COC.BT,Cọc BTCT đúc sẵn,m,101,ước tính – cần đối chiếu (mốc 10)
+AC.26232,VL,VLKHAC,Vật liệu khác,%,1,ước tính – cần đối chiếu (mốc 10)
+AC.26232,NC,NC.3.7/7,"Nhân công bậc 3,7/7 – nhóm 1",công,13.4,ước tính – cần đối chiếu (mốc 10)
+AC.26232,M,M.EPCOC.150,Máy ép cọc 150T,ca,3.0,ước tính – cần đối chiếu (mốc 10)
+AC.26232,M,M.CAU.25,Cần cẩu bánh hơi 25T,ca,1.5,ước tính – cần đối chiếu (mốc 10)
+AC.26221,VL,COC.BT,Cọc BTCT đúc sẵn,m,101,ước tính – cần đối chiếu (mốc 10)
+AC.26221,VL,VLKHAC,Vật liệu khác,%,1,ước tính – cần đối chiếu (mốc 10)
+AC.26221,NC,NC.3.7/7,"Nhân công bậc 3,7/7 – nhóm 1",công,9.8,ước tính – cần đối chiếu (mốc 10)
+AC.26221,M,M.EPCOC.150,Máy ép cọc 150T,ca,2.2,ước tính – cần đối chiếu (mốc 10)
+AC.26221,M,M.CAU.25,Cần cẩu bánh hơi 25T,ca,1.1,ước tính – cần đối chiếu (mốc 10)
+TT.PHADAUCOC,NC,NC.3.5/7,"Nhân công bậc 3,5/7 – nhóm 1",công,2.8,ước tính – cần đối chiếu (mốc 10)
+TT.PHADAUCOC,M,M.BUACAN.3,Búa căn khí nén 3m3/ph,ca,0.9,ước tính – cần đối chiếu (mốc 10)
+TT.RAY,VL,RAY.CAUTRUC,Ray cầu trục kèm kẹp ray,kg,1020,ước tính – cần đối chiếu (mốc 10)
+TT.RAY,NC,NC.4.0/7,"Nhân công bậc 4,0/7 – nhóm 4",công,9.5,ước tính – cần đối chiếu (mốc 10)
+TT.RAY,M,M.CAU.25,Cần cẩu bánh hơi 25T,ca,0.3,ước tính – cần đối chiếu (mốc 10)
+TT.RAY,M,M.HAN.23,Máy hàn điện 23kW,ca,0.6,ước tính – cần đối chiếu (mốc 10)

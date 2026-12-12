@@ -1,0 +1,14 @@
+{
+  "_ghiChu": "Nguồn tự cập nhật công bố giá theo tỉnh. trangBatDau: trang danh sách/chuyên mục để bắt đầu dò (nên đặt đúng trang chuyên mục 'Công bố giá' của Sở Xây dựng). tuKhoa: chữ trong liên kết/tên tệp để coi là công bố giá vật liệu (không dấu). tuLoaiTru: bỏ các văn bản khác (chỉ số giá, giá ca máy, nhân công…). doSau: số tầng liên kết đi theo từ trang bắt đầu. Địa chỉ mặc định của Bắc Ninh CHƯA được kiểm tra từ máy chủ phát triển (bị chặn .gov.vn): nếu lệnh báo không tìm thấy, mở trang Sở Xây dựng, vào chuyên mục công bố giá và dán địa chỉ trang đó vào trangBatDau.",
+  "tinh": {
+    "Bắc Ninh": {
+      "trangBatDau": [
+        "https://sxd.bacninh.gov.vn/",
+        "https://sxd.bacgiang.gov.vn/"
+      ],
+      "tuKhoa": [ "cong bo gia", "gia vat lieu", "gia vlxd", "cbg", "congbogia", "cong-bo-gia", "gia-vat-lieu" ],
+      "tuLoaiTru": [ "chi so gia", "chi-so-gia", "gia ca may", "ca-may", "nhan cong", "nhan-cong", "de nghi cung cap", "thiet bi y te" ],
+      "doSau": 2
+    }
+  }
+}
