@@ -144,9 +144,14 @@ namespace NhaXuong.Core.QuyTac
             var t = _q.TietDienSoBo;
             bool thep = k.LoaiKhung == LoaiKhung.ThepTienChe;
             double nhipMax = k.Nhip.DefaultIfEmpty(B).Max();
-            var kc = new KetCauSoBo { LaThep = thep, XaGoCao = _q.Mai.XaGoCao };
+            var kc = new KetCauSoBo { LaThep = thep, XaGoCao = _ct.KetCau?.XaGoMai?.H ?? _q.Mai.XaGoCao };
             var keo = _ct.CauKien?.Keo?.FirstOrDefault(x => x.TietDien != null && x.TietDien.H > 0);
-            if (keo != null)
+            if (_ct.KetCau?.Keo is { H: > 0 } kk)
+            {
+                kc.KeoH = kk.H; kc.KeoB = kk.B > 0 ? kk.B : (thep ? t.KeoThepB : t.KeoBtctB);
+                kc.NguonKeo = $"người dùng nhập (ketCau.keo h = {kk.H:0})";
+            }
+            else if (keo != null)
             {
                 kc.KeoH = keo.TietDien!.H; kc.KeoB = keo.TietDien.B > 0 ? keo.TietDien.B : (thep ? t.KeoThepB : t.KeoBtctB);
                 kc.NguonKeo = $"người dùng nhập ({(string.IsNullOrEmpty(keo.TietDien.Ten) ? $"h = {kc.KeoH:0}" : keo.TietDien.Ten)})";
@@ -163,7 +168,7 @@ namespace NhaXuong.Core.QuyTac
             }
             if (thep)
             {
-                kc.NachH = Math.Ceiling(kc.KeoH * t.NachTyLe / 50) * 50;
+                kc.NachH = _ct.KetCau?.Nach is { H: > 0 } kn ? kn.H : Math.Ceiling(kc.KeoH * t.NachTyLe / 50) * 50;
                 kc.NachDai = Math.Round(nhipMax * t.NachDaiTyLeNhip / 100) * 100;
             }
             foreach (LoaiCot lc in Enum.GetValues(typeof(LoaiCot)))

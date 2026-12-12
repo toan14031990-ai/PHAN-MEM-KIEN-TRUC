@@ -15,12 +15,14 @@ namespace NhaXuong.Core.MoHinh
         public CauKien CauKien { get; set; } = new();
         /// <summary>Kiến trúc: tường bao, vách ngăn, cửa, nền và ngoài nhà (schema 1.1). Bỏ trống thì tự bố trí theo cấu hình.</summary>
         public KienTruc? KienTruc { get; set; }
+        /// <summary>Kết cấu: địa chất, loại móng, liên kết chân cột, tiết diện sơ bộ người dùng nhập (schema 1.4). Bỏ trống thì theo cấu hình.</summary>
+        public KetCauKhaiBao? KetCau { get; set; }
     }
 
     public static class PhienBanSchema
     {
-        public const string HienTai = "1.3";
-        public static readonly string[] HoTro = { "1.0", "1.1", "1.2", "1.3" };
+        public const string HienTai = "1.4";
+        public static readonly string[] HoTro = { "1.0", "1.1", "1.2", "1.3", "1.4" };
     }
 
     public sealed class ThongTinCongTrinh

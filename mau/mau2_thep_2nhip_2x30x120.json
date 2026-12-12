@@ -1,5 +1,5 @@
 {
-  "schemaVersion": "1.3",
+  "schemaVersion": "1.4",
   "thongTin": {
     "ten": "Xưởng sản xuất kết cấu thép",
     "hangMuc": "Nhà xưởng 2 nhịp",
@@ -175,5 +175,18 @@
         "rongVe": 700
       }
     ]
+  },
+  "ketCau": {
+    "diaChat": {
+      "sucChiuTai": 70,
+      "chieuSauChonMong": 1800,
+      "moTa": "Bùn sét, nền yếu (giả định mẫu)"
+    },
+    "loaiMong": "TuDong",
+    "coc": {
+      "canh": 300,
+      "chieuDai": 18000,
+      "sucChiuTai": 450
+    }
   }
 }
