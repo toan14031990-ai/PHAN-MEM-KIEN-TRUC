@@ -51,6 +51,9 @@ Cách dùng:
   nhaxuong hosokc <tep.json> --pdf <ten.pdf>        BỘ HỒ SƠ KẾT CẤU theo tiết diện đã tính: thiết kế thép → BTCT + móng,
                                                    bản vẽ KC PDF + DXF (bìa, danh mục, ghi chú, cảnh báo), thuyết minh
                                                    một tập có mục lục (xem: nhaxuong hosokc --help)
+  nhaxuong rasoat <tep.json> --xuat <thu_muc>       RÀ SOÁT THEO TIÊU CHUẨN: thoát nạn, cửa, cầu thang, lan can, PCCC cơ bản
+                                                   (QCVN 06:2022), tĩnh không cầu trục; báo cáo PDF/Word/MD/CSV + mặt bằng
+                                                   rà soát DXF (xem: nhaxuong rasoat --help)
 
 Tuỳ chọn:
   --ty-le <100|200|…>        Cố định tỷ lệ (mặc định: tự chọn 1:100 hoặc 1:200)
@@ -80,6 +83,7 @@ Tuỳ chọn riêng của lệnh xuat:
             if (args[0] == "thietke-btct") return LenhThietKeBtct.Chay(args.Skip(1).ToArray());
             if (args[0] == "thietke") return LenhThietKe.Chay(args.Skip(1).ToArray());
             if (args[0] == "hosokc") return LenhHoSoKetCau.Chay(args.Skip(1).ToArray());
+            if (args[0] == "rasoat") return LenhRaSoat.Chay(args.Skip(1).ToArray());
             try
             {
                 if (args[0] == "mau") return LenhNhapNhanh.ChayMau(args.Skip(1).ToArray());
@@ -326,6 +330,8 @@ Tuỳ chọn riêng của lệnh xuat:
             }
             catch (Exception ex) { Console.WriteLine("[PNG] Không chạy được python3: " + ex.Message); }
         }
+
+        public static void VePngCong(string dxf, string kho = "A1") => VePng(dxf, kho);
 
         private static void VePng(string dxf, string kho = "A1")
         {

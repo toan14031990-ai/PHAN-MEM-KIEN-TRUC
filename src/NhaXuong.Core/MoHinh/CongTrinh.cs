@@ -17,6 +17,8 @@ namespace NhaXuong.Core.MoHinh
         public KienTruc? KienTruc { get; set; }
         /// <summary>Kết cấu: địa chất, loại móng, liên kết chân cột, tiết diện sơ bộ người dùng nhập (schema 1.4). Bỏ trống thì theo cấu hình.</summary>
         public KetCauKhaiBao? KetCau { get; set; }
+        /// <summary>Thông số rà soát an toàn cháy / thoát nạn (mốc 12, tuỳ chọn). Bỏ trống thì theo cấu hình ra_soat_tieu_chuan.json.</summary>
+        public RaSoatKhaiBao? RaSoat { get; set; }
     }
 
     public static class PhienBanSchema

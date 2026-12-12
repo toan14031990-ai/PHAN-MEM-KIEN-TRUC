@@ -36,7 +36,15 @@ namespace NhaXuong.Drawing.BanVe
         private int Tang => _tangVp ?? 1;
         public static string TenToVanPhong(int tang) => $"MẶT BẰNG TẦNG {tang} KHỐI VĂN PHÒNG";
 
-        protected override string TieuDeTo => _tangVp is int t ? TenToVanPhong(t) : TenBanVe;
+        protected override string TieuDeTo => TieuDeThay ?? (_tangVp is int t ? TenToVanPhong(t) : TenBanVe);
+
+        // ── Mốc 12: tờ dẫn xuất (mặt bằng rà soát) dùng lại mặt bằng kiến trúc, thay tên, thêm bảng và lớp phủ ──
+        /// <summary>Tên tờ thay cho tên mặc định (vd "MẶT BẰNG RÀ SOÁT THOÁT NẠN").</summary>
+        public string? TieuDeThay { get; set; }
+        /// <summary>Bảng thêm, xếp trước các bảng của mặt bằng: tiêu đề, độ rộng cột (mm giấy, cột đầu căn giữa), các hàng (hàng đầu là tiêu đề cột).</summary>
+        public List<(string TieuDe, double[] Rong, List<string[]> Hang)> BangThem { get; } = new();
+        /// <summary>Vẽ thêm sau nội dung mặt bằng, toạ độ mô hình (mm thật); dùng ToBanVe.Giay(mm giấy) để đổi cỡ chữ.</summary>
+        public Action<ToBanVe>? VeThem { get; set; }
         protected override string KyHieuTo() => _tc.KyHieu ?? (string.IsNullOrWhiteSpace(_m.CongTrinh.ThongTin.MaHoSo) ? "" : _m.CongTrinh.ThongTin.MaHoSo + "-") + (_tangVp is int t ? $"KT-{t + 2:00}" : "KT-02");
         protected override IReadOnlyList<int> TyLeUuTien => LaVp ? new[] { 50, 100 } : _c.TyLeUuTien;
 
@@ -86,6 +94,7 @@ namespace NhaXuong.Drawing.BanVe
             VeCauThang();
             if (!LaVp) VeKyHieuCatDung();
             VeHuongBac();
+            VeThem?.Invoke(_to);
         }
 
         private static Diem D(Diem2 p) => new(p.X, p.Y);
@@ -692,7 +701,15 @@ namespace NhaXuong.Drawing.BanVe
             dong.Add("Bản vẽ sinh tự động từ mô hình công trình. Kỹ sư có chứng chỉ phải kiểm tra và ký trước khi phát hành.");
             for (int i = 0; i < dong.Count; i++) gc.Hang.Add(new[] { (i + 1) + ".", dong[i] });
             ds.Insert(0, gc);
-            foreach (var b in ds) b.Cao = tam.DoCaoBang(b.Cot, b.Hang, b == gc ? 5.5 : 7);
+            for (int i = BangThem.Count - 1; i >= 0; i--)
+            {
+                var (td, rong, hang) = BangThem[i];
+                var bt = new BangChuanBi { TieuDe = td, CoHangTieuDe = true, HHang = 5.5 };
+                for (int k = 0; k < rong.Length; k++) bt.Cot.Add(new CotBang(rong[k], k == 0));
+                bt.Hang.AddRange(hang);
+                ds.Insert(0, bt);
+            }
+            foreach (var b in ds) b.Cao = tam.DoCaoBang(b.Cot, b.Hang, b == gc || BangThem.Any(x => x.TieuDe == b.TieuDe) ? 5.5 : 7);
             return ds;
         }
     }

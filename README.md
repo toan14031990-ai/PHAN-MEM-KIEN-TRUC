@@ -166,6 +166,29 @@ Khi dựng mô hình từ các ô: ô trống lấy mặc định và ghi rõ; c
 nhà dài tự khai báo thêm khoang giằng để khoảng cách giữa hai khoang ≤ 60 m. Thư viện mẫu là `src/NhaXuong.Core/CauHinh/thu_vien_mau.json`;
 công ty chép tệp này, sửa / thêm mẫu và dùng `--thu-vien <tep.json>`. Tệp mô hình của 13 mẫu có sẵn trong `mau/thu_vien_mau/`.
 
+## Rà soát theo tiêu chuẩn (mốc 12)
+
+```
+nhaxuong rasoat mau/mau1_thep_1nhip_24x72.json --xuat ra/ --png
+```
+
+Kiểm tra mô hình theo bảng quy tắc `src/NhaXuong.Core/CauHinh/ra_soat_tieu_chuan.json` (QCVN 06:2022/BXD + Sửa đổi 1:2023 và các
+tiêu chuẩn liên quan): số lối ra, phân tán lối ra, kích thước và chiều mở cửa thoát nạn, khoảng cách thoát nạn đo theo đường đi thực,
+hành lang, số lối ra tầng văn phòng; bậc thang (h, b, 2h + b, dốc, bề rộng vế, chiếu nghỉ, thông thuỷ), lan can; tĩnh không cầu trục.
+Mỗi lỗi / cảnh báo ghi vị trí theo trục và tầng, điều khoản, mức độ, đề xuất và ô dữ liệu cần sửa.
+
+Đầu ra: `<ten>_RA-SOAT.pdf / .docx / .md / .csv` và mặt bằng rà soát `<ten>_RA-SOAT.dxf` (+ `_RA-SOAT-TANG-n.dxf` cho tầng văn phòng).
+Mã thoát 3 khi còn lỗi. Thông số công trình nhập trong mục tuỳ chọn `raSoat` của tệp JSON:
+
+```json
+"raSoat": { "hangNguyHiemChayNo": "C2", "bacChiuLua": "II", "capNguyHiemKetCau": "S0",
+            "soNguoiXuong": 60, "soNguoiVanPhongMoiTang": 15, "coSprinkler": false,
+            "boQua": [ { "ma": "TN-07", "lyDo": "Đã tính riêng theo Phụ lục G" } ] }
+```
+
+Quy tắc đánh dấu "cần đối chiếu" là giá trị tham khảo (đặc biệt bảng khoảng cách thoát nạn nhà F5): kỹ sư PCCC sửa trong tệp cấu hình,
+tắt quy tắc bằng `"bat": false`, hoặc thay cả bảng bằng `--quy-tac-ra-soat <tep.json>`.
+
 ## Tải trọng và tổ hợp
 
 ```bash
