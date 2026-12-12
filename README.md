@@ -23,11 +23,16 @@ cho mọi trường hợp tải, tổ hợp, bao nội lực M/N/V, chuyển v�
 ổn định tổng thể / cục bộ, độ mảnh, biến dạng), **tự chọn tiết diện nhẹ nhất đạt** (hệ số ≤ 0,95), giải lại khung tới khi hội tụ,
 ghi tiết diện vào mô hình; lệnh `nhaxuong thietke` xuất thuyết minh Word/PDF từng cấu kiện + bảng Excel. Đã tính tay độc lập
 ([báo cáo](mau/ket_qua/thiet_ke_thep/BAO_CAO_KIEM_CHUNG_THEP.md)).
+**Mốc 9 – xuất IFC4 (luồng A):** mô hình 3D trung lập trong Core (`NhaXuong.Core.MoHinh3D`, dùng chung cho IFC và add-in Revit) và lệnh
+`nhaxuong ifc` xuất lưới trục, cao độ, cột, dầm, kèo (nách vát), xà gồ, giằng, tường, cửa, sàn, mái, móng, cọc ra IFC4 đúng phân loại
+(IfcColumn, IfcBeam, IfcMember, IfcWall, IfcSlab, IfcRoof, IfcFooting, IfcPile, IfcDoor, IfcWindow…); kiểm tra độc lập bằng IfcOpenShell
+([báo cáo](mau/ket_qua_moc9/BAO_CAO_KIEM_TRA_IFC.md)).
 Xem [TIEN_DO.md](TIEN_DO.md) để biết đã làm gì và việc còn lại.
 
 ## Cài đặt
 
 - .NET SDK 8 (Windows, Linux, macOS).
+- Tuỳ chọn, để kiểm tra / xem tệp IFC: `pip install ifcopenshell numpy matplotlib` (`tools/kiem_tra_ifc.py`, `tools/ve_ifc_png.py`).
 - Tuỳ chọn, để render ảnh PNG kiểm tra bản vẽ: Python 3 và `pip install ezdxf matplotlib pymupdf`
   (`pymupdf` cho `xuat --png` và `tools/do_ty_le.py`; trên Linux nên cài thêm `fonts-liberation` để chữ có số đo giống Arial).
 - PDF dùng font Arial của máy; không có thì Liberation Sans hoặc DejaVu Sans. Đặt biến `NHAXUONG_FONT_DIR` để chỉ thư mục font khác.
@@ -104,6 +109,46 @@ Mã thoát 3 nếu còn cấu kiện không đạt hoặc tự kiểm tra còn v
 Trường mô hình do thiết kế ghi (đọc lại được bằng mọi lệnh): `ketCau.daThietKe {thep, btct, mong, ngay, thuyetMinh}`,
 `ketCau.cotThep.{cotBien|cotGiua|cotHoi|cotVanPhong|keo|damVanPhong}` (số thanh, Φ, đai, μ/η), `ketCau.mong[].nTinhToan/mTinhToan/apLucTb/apLucMax/pCocMax/heSoSuDung`,
 `vanPhong.thepSanDuoi/thepSanTren`.
+
+### Xuất mô hình IFC4 cho Revit / BIM (mốc 9)
+
+```bash
+dotnet run --project src/NhaXuong.Cli -- ifc mau/ket_qua_moc8/mau1_thep_1nhip_24x72_KC_A1_DA-THIET-KE.json --xuat ket_qua/mau1.ifc --kiem-tra
+# nhaxuong ifc <tep.json> --xuat <ten.ifc> [--kiem-tra] [--tac-gia <ten>] [--ngay dd/MM/yyyy] [--quy-tac* <tep.json>]
+```
+
+Xuất IFC4 (ISO 16739-1:2018, đơn vị mm, gốc giao trục 1-A, ±0.000 = nền xưởng; khung nhìn tham chiếu):
+
+| Mô hình | Lớp IFC | Ghi chú |
+|---|---|---|
+| Lưới trục (cả trục phụ) | `IfcGrid` + `IfcGridAxis` | trục ngang 1, 2… = UAxes; trục dọc A, B… = VAxes; vươn 3 m ra ngoài trục biên |
+| Cao độ | `IfcBuildingStorey` | MÓNG (đáy móng), TẦNG 1 ±0.000, tầng văn phòng, VAI CỘT (có cầu trục), ĐỈNH CỘT |
+| Cột khung, cột hồi, cột văn phòng | `IfcColumn` COLUMN | tiết diện tham số (`IfcIShapeProfileDef`, `IfcRectangleProfileDef`); cột hồi xoay (h theo trục X) |
+| Kèo / dầm mái, dầm cầu trục, dầm sàn VP, giằng móng | `IfcBeam` BEAM | kèo cắt tại mặt cột; nách vát là khối đa diện đúng hình, mặt trên phẳng với kèo |
+| Xà gồ mái / tường, giằng mái / cột, thanh chống | `IfcMember` PURLIN / MEMBER / BRACE / STRUT | xà gồ mái nghiêng theo mái, xà gồ tường quay ra ngoài |
+| Tường xây, tấm bao che, vách ngăn | `IfcWall` SOLIDWALL / ELEMENTEDWALL / PARTITIONING | phần xây và phần tấm tách riêng, mép ngoài phẳng; tường hồi theo dốc mái |
+| Cửa đi, cửa cuốn, cửa sổ | `IfcOpeningElement` + `IfcDoor` / `IfcWindow` | lỗ khoét mọi phần tường mà cửa đi qua; cửa lấp lỗ của tường chứa bậu |
+| Nền, sàn văn phòng (có lỗ thang), mặt mái | `IfcSlab` BASESLAB / FLOOR / ROOF | mặt mái gom trong `IfcRoof` |
+| Móng đơn, đài cọc, móng băng (+ cổ móng); cọc | `IfcFooting` PAD_FOOTING / PILE_CAP / STRIP_FOOTING; `IfcPile` | kích thước đã tính khi mô hình có `ketCau.mong` |
+
+Mỗi phần tử có vật liệu (`IfcMaterial`), `Pset_*Common` (Reference = tiết diện, LoadBearing, IsExternal), Pset `NhaXuong_ThongTin`
+(mã, ký hiệu, vị trí, tiết diện, nguồn tiết diện, liên kết, cốt thép…) và `BaseQuantities` (chiều dài, thể tích, khối lượng thép).
+GlobalId sinh tất định từ mã phần tử: xuất lại sau khi sửa mô hình, phần tử giữ nguyên id. Dùng `<goc>_DA-THIET-KE.json` của `hosokc`
+để IFC mang tiết diện đã tính. `--kiem-tra` ghi `<ten>_KIEM-TRA-IFC.json` và chạy `tools/kiem_tra_ifc.py` (IfcOpenShell) → `<ten>_BAO-CAO-KIEM-TRA-IFC.md`.
+Xem nhanh: `python3 tools/ve_ifc_png.py <ten.ifc> <anh.png> [--bo IfcWall,IfcSlab]`. Mẫu: `mau/ket_qua_moc9/`.
+
+Mở trong Revit: *Insert → Link IFC* (giữ liên kết, cập nhật khi xuất lại) hoặc *File → Open → IFC* (tạo tệp .rvt; phần tử thành
+DirectShape, category theo bảng ánh xạ lớp IFC của Revit – *IFC Options*; lưới trục và cao độ đọc từ IfcGrid / IfcBuildingStorey).
+Chưa mở thử bằng Revit thật trong môi trường đám mây: anh mở 3 tệp mẫu để xác nhận.
+Muốn đối tượng Revit "thật" (family hệ thống, sửa được tham số) thì dùng add-in `NhaXuong.Revit` (mốc 9 luồng B) – đọc cùng `MoHinh3D` nên trùng mã phần tử.
+
+### Dựng mô hình trực tiếp trong Revit 2026 (add-in, mốc 9)
+
+Add-in `NhaXuong.Revit` (.NET 8) đọc tệp JSON mô hình (hoặc `_DA-THIET-KE.json`) và dựng bằng phần tử Revit thật: Level, lưới trục, cột, dầm /
+kèo / xà gồ / giằng, móng, tường, cửa, sàn, mái – ưu tiên family công ty, thiếu thì family thư viện Revit, cuối cùng DirectShape.
+Phần tử trùng mã với IFC. Build trên Windows: `dotnet build src/NhaXuong.Revit -c Release` (tự chép vào
+`%APPDATA%\Autodesk\Revit\Addins\2026`), mở Revit → tab **Nhà xưởng** → *Dựng mô hình*.
+Chi tiết build, cài, cấu hình family, danh sách thử: [src/NhaXuong.Revit/HUONG_DAN.md](src/NhaXuong.Revit/HUONG_DAN.md). Kế hoạch dựng 3 mẫu: `mau/ket_qua_moc9/revit/`.
 
 Tuỳ chọn của lệnh `ve`:
 
@@ -535,6 +580,8 @@ NhaXuong.sln
 │  ├─ GiaoDien/             Mốc 13: NutTruong (cây ô nhập theo mô hình), NhanTruong (nhãn tiếng Việt, nhan_truong.json), PhuongAnNhap (mở/lưu/mẫu/mô tả)
 │  ├─ NhapNhanh/            Mốc 12: ThongSoNhanh (các ô nhập nhanh), ThuVienMau (thư viện mẫu xưởng), DocMoTa (đọc mô tả bằng chữ),
 │  │                         DungTuThongSo (ô → CongTrinh, tự chọn đỉnh ray theo khe hở, văn phòng, khoang giằng)
+│  ├─ MoHinh3D/             Mô hình 3D trung lập (mốc 9): Truc3D, CaoDo3D, Thanh3D, Tuong3D, San3D, MatMai3D, Mong3D, Coc3D, Cua3D;
+│  │                         DungMoHinh3D dựng từ MoHinhDaDung – đầu vào chung của IFC và add-in Revit
 │  ├─ KetCau/               Mô hình kết cấu (MoHinhKetCau: khung ngang, cột, dầm cầu trục, xà gồ, giằng, móng, văn phòng, cốt thép sơ bộ, kiểm tra)
 │  │                         và DungKetCau (dựng từ lưới trục / cột / mái kiến trúc + ket_cau.json)
 │  └─ CauHinh/              quy_tac_thiet_ke.json, kien_truc.json, ket_cau.json, thu_vien_mau.json (nhúng sẵn): bước quy chuẩn, giới hạn khe nhiệt kèm nguồn TCVN, quy tắc kiến trúc
@@ -580,12 +627,23 @@ NhaXuong.sln
 ├─ tests/NhaXuong.DuToan.MoHinh.Tests  xUnit – khối lượng kiểm tra bằng tính tay, gán mã theo thuộc tính mô hình, đơn giá, tổng hợp, Excel
 ├─ mau/                     3 mô hình mẫu + ket_qua/ (DXF, PNG; tai_trong/, noi_luc/) + ket_qua_moc5/ (PDF A1 + DXF) + ket_qua_moc6/ (KC) + ket_qua_moc8/ (bộ KC đã tính + thuyết minh)
 │                            + ket_qua/du_toan_kt/ (dự toán KT mốc 5) + ket_qua/du_toan_tong_hop/ (dự toán toàn bộ mốc 10) + du_toan_moc10/ (giá kỳ gốc, báo giá bổ sung giả lập); dinh_muc/: bảng công việc mẫu, dự toán G8 giả lập, kết quả gán mã
+├─ src/NhaXuong.Ifc         netstandard2.0 – BoGhiStep (ISO 10303-21, \X2\ tiếng Việt, GlobalId tất định), GhiIfc (MoHinh3D → IFC4),
+│                            BangKiemTraIfc (giá trị kỳ vọng cho tools/kiem_tra_ifc.py)
+├─ src/NhaXuong.Cli         net8.0 – lệnh `nhaxuong`
+├─ src/NhaXuong.Revit.KeHoach  netstandard2.0 – MoHinh3D → kế hoạch dựng Revit (level, trục, loại, phần tử), tự kiểm tra, cấu hình family
+├─ src/NhaXuong.Revit       net8.0-windows – add-in Revit 2026 (solution riêng NhaXuong.Revit.sln), xem HUONG_DAN.md
+├─ tests/NhaXuong.Tests     xUnit – chia trục, đặt tên trục, kiểm tra dữ liệu, bố trí cột, khe nhiệt, bản vẽ, kết cấu (xà gồ, giằng, móng), mô hình 3D + IFC
+├─ tests/NhaXuong.Revit.Tests  xUnit – kế hoạch dựng Revit 3 mẫu, khớp mã IFC, cấu hình family
+├─ tests/NhaXuong.Structural.Tests  xUnit – tải trọng (số liệu tính tay, ví dụ IBST), tổ hợp, Excel; bộ giải (lời giải tay, cân bằng, 3 mẫu)
+├─ mau/                     3 mô hình mẫu + ket_qua/ (DXF, PNG; tai_trong/, noi_luc/) + ket_qua_moc5/ (PDF A1 + DXF) + ket_qua_moc6/ (KC) + ket_qua_moc8/ (bộ KC đã tính + thuyết minh) + ket_qua_moc9/ (IFC4 + báo cáo kiểm tra)
 └─ tools/                   ve_png.py (DXF → PNG), pdf_png.py (PDF → PNG từng trang), do_ty_le.py (đo tỷ lệ in trên PDF),
                             kiem_tra_xlsx.py (tính lại Excel tải), doi_chieu_pynite.py (giải lại bằng PyNite),
-                            kiem_chung_thep.py (tính tay độc lập thiết kế thép), kiem_chung_btct.py (lời giải tay BTCT & móng)
+                            kiem_chung_thep.py (tính tay độc lập thiết kế thép), kiem_chung_btct.py (lời giải tay BTCT & móng),
+                            kiem_tra_ifc.py (mở lại IFC bằng IfcOpenShell, kiểm tra đủ đối tượng / đúng vị trí), ve_ifc_png.py (IFC → ảnh 3D)
 ```
 
 Các mốc sau dự kiến thêm liên kết, chân cột trong `NhaXuong.Structural`, `NhaXuong.Etabs`, `NhaXuong.Revit`.
+Các mốc sau dự kiến thêm liên kết, chân cột trong `NhaXuong.Structural`, `NhaXuong.Etabs`, `NhaXuong.AutoCAD`.
 
 ## Thay chuẩn công ty
 

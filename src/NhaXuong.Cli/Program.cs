@@ -58,6 +58,9 @@ Cách dùng:
   nhaxuong dutoan <tep.json> --toanbo --xuat <ten.xlsx>   DỰ TOÁN TỔNG HỢP kiểu G8 (kết cấu + kiến trúc + mái, bao che):
                                                    tổng hợp kinh phí, chi tiết, phân tích/tổng hợp vật tư, bù giá, tệp nhập G8
                                                    (--phan kientruc: chỉ kiến trúc như mốc 5; xem: nhaxuong dutoan --help)
+  nhaxuong ifc <tep.json> --xuat <ten.ifc>          Xuất mô hình kiến trúc + kết cấu ra IFC4 (lưới trục, cao độ, cột, dầm,
+                                                   kèo, xà gồ, giằng, tường, cửa, sàn, mái, móng, cọc) để mở bằng Revit,
+                                                   Tekla, BIM viewer (xem: nhaxuong ifc --help)
 
 Tuỳ chọn:
   --ty-le <100|200|…>        Cố định tỷ lệ (mặc định: tự chọn 1:100 hoặc 1:200)
@@ -94,6 +97,7 @@ Tuỳ chọn riêng của lệnh xuat:
                 if (args[0] == "mota") return LenhNhapNhanh.ChayMoTa(args.Skip(1).ToArray());
             }
             catch (ArgumentException ex) { Console.Error.WriteLine(ex.Message); return 1; }
+            if (args[0] == "ifc") return LenhIfc.Chay(args.Skip(1).ToArray());
             try
             {
                 var lenh = args[0];
@@ -136,7 +140,7 @@ Tuỳ chọn riêng của lệnh xuat:
             return d;
         }
 
-        private static (KetQuaDung? Kq, string Ten) DocVaDung(string tep, Dictionary<string, string?> tc)
+        internal static (KetQuaDung? Kq, string Ten) DocVaDung(string tep, Dictionary<string, string?> tc)
         {
             if (!File.Exists(tep)) { Console.Error.WriteLine($"Không tìm thấy tệp '{tep}'."); return (null, ""); }
             var doc = DocGhiMoHinh.DocTep(tep);
@@ -354,7 +358,7 @@ Tuỳ chọn riêng của lệnh xuat:
             catch (Exception ex) { Console.WriteLine("[PNG] Không chạy được python3: " + ex.Message); }
         }
 
-        private static string? TimScript(string ten = "ve_png.py")
+        internal static string? TimScript(string ten = "ve_png.py")
         {
             var d = new DirectoryInfo(AppContext.BaseDirectory);
             while (d != null)

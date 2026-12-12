@@ -1,0 +1,82 @@
+[THÔNG TIN] Ô 'khoiNha.kheNhiet': Giới hạn khoảng cách khe nhiệt: dọc nhà 48 m, ngang nhà 48 m (TCVN 5574:2018 - khung lắp ghép một tầng, nhà không sưởi).
+[THÔNG TIN] Ô 'khoiNha.kheNhiet': Chiều dài nhà 54 m vượt 48 m: tự đặt khe nhiệt tại trục 5.
+[THÔNG TIN] Ô 'kienTruc.cua': Tự bố trí 17 cửa: cửa cuốn đầu hồi theo nhịp, cửa thoát hiểm dọc nhà cách nhau ≤ 30 m, cửa sổ dọc nhà và louver đầu hồi theo bước cột.
+[THÔNG TIN] Ô 'kienTruc.ongThoatNuoc': Tự bố trí 6 ống thoát nước mưa trên 2 máng: mỗi ống ≤ 200 m² mái, hai ống cách nhau ≤ 24 m (căn cứ mặc định: Một ống D114 phục vụ ≤ 200 m² mái: lấy cường độ mưa tính toán q5 ≈ 450 l/(s·ha) và khả năng thoát của ống đứng D114 ≈ 9 l/s (tham khảo TCVN 4474:1987 Thoát nước bên trong); khoảng cách hai ống trên một máng ≤ 24 m để chiều dài dòng chảy trong máng ≤ 12 m. Kỹ sư cấp thoát nước kiểm tra lại theo số liệu mưa địa phương.).
+[THÔNG TIN] Ô 'kienTruc.mai': Mái hai mái dốc, i = 15%: sân -0.150; nền xưởng ±0.000; đỉnh tường xây +2.000; đỉnh cột +7.200; đỉnh mái +8.753; đỉnh sênô +8.325.
+[THÔNG TIN] Ô 'khoiVanPhong.phong': Tầng 1, phòng Phòng kỹ thuật: diện tích thông thuỷ 35,3 m², mong muốn 36 m² (lệch -2%).
+[THÔNG TIN] Ô 'khoiVanPhong.phong': Tầng 1, phòng Kho: diện tích thông thuỷ 30,9 m², mong muốn 30 m² (lệch +3%).
+[THÔNG TIN] Ô 'khoiVanPhong.phong': Tầng 1, phòng WC nam: diện tích thông thuỷ 11,2 m², mong muốn 12 m² (lệch -6%).
+[THÔNG TIN] Ô 'khoiVanPhong.phong': Tầng 1, phòng WC nữ: diện tích thông thuỷ 11,2 m², mong muốn 12 m² (lệch -6%).
+[THÔNG TIN] Ô 'khoiVanPhong.phong': Tầng 1, phòng Sảnh - lễ tân: diện tích thông thuỷ 45,8 m², mong muốn 48 m² (lệch -5%).
+[THÔNG TIN] Ô 'khoiVanPhong.phong': Tầng 1, phòng Phòng bảo vệ: diện tích thông thuỷ 22,8 m², mong muốn 24 m² (lệch -5%).
+[THÔNG TIN] Ô 'khoiVanPhong.phong': Tầng 2, phòng Phòng họp: diện tích thông thuỷ 35,3 m², mong muốn 36 m² (lệch -2%).
+[THÔNG TIN] Ô 'khoiVanPhong.phong': Tầng 2, phòng Phòng làm việc: diện tích thông thuỷ 30,9 m², mong muốn 30 m² (lệch +3%).
+[THÔNG TIN] Ô 'khoiVanPhong.phong': Tầng 2, phòng WC nam: diện tích thông thuỷ 11,2 m², mong muốn 12 m² (lệch -6%).
+[THÔNG TIN] Ô 'khoiVanPhong.phong': Tầng 2, phòng WC nữ: diện tích thông thuỷ 11,2 m², mong muốn 12 m² (lệch -6%).
+[THÔNG TIN] Ô 'khoiVanPhong.phong': Tầng 2, phòng Phòng giám đốc: diện tích thông thuỷ 34,3 m², mong muốn 36 m² (lệch -5%).
+[THÔNG TIN] Ô 'khoiVanPhong.phong': Tầng 2, phòng Phòng kế toán: diện tích thông thuỷ 34,3 m², mong muốn 36 m² (lệch -5%).
+[THÔNG TIN] Ô 'khoiVanPhong.thang': Chưa khai báo cầu thang: tự bố trí thang 2 vế BTCT trong ô thang văn phòng (sửa trong kienTruc.cauThang).
+[THÔNG TIN] Ô 'khoiVanPhong.thang': Thang T1 (tầng 1 → 2): thang 2 vế BTCT, 22 bậc × h = 163,6 mm, b = 300 mm, 2h + b = 627 mm, dốc 28,6°, vế rộng 1270 mm, thông thuỷ 3644 mm; đạt mọi mục kiểm tra.
+=> Đã xuất mau3_btct_18x54_van_phong.ifc (729 KB, 10723 thực thể, 0.8 s).
+   Cao độ: MÓNG (ĐÁY -1.500); TẦNG 1 – NỀN ±0.000; TẦNG 2 VĂN PHÒNG +3.600; ĐỈNH CỘT +7.200
+   Lưới trục: 10 trục ngang, 4 trục dọc.
+   IfcBeam                  63
+   IfcColumn                30
+   IfcDoor                  18
+   IfcFooting               26
+   IfcGrid                   1
+   IfcMember               127
+   IfcOpeningElement        71
+   IfcRoof                   1
+   IfcSlab                   4
+   IfcWall                  27
+   IfcWindow                29
+   Tiết diện: ĐÃ TÍNH.
+   [CHƯA XUẤT] Máng xối, sênô, ống thoát nước mái.
+   [CHƯA XUẤT] Cầu thang (có tờ chi tiết; mô hình 3D chỉ để lỗ sàn).
+   [CHƯA XUẤT] Bản mã, bu lông liên kết, bản đế chân cột, cốt thép (chỉ ghi thuộc tính).
+=> Đã ghi giá trị kỳ vọng mau3_btct_18x54_van_phong_KIEM-TRA-IFC.json; báo cáo kiểm tra: mau3_btct_18x54_van_phong_BAO-CAO-KIEM-TRA-IFC.md
+### mau3_btct_18x54_van_phong.ifc
+
+Công trình: Xưởng chế biến gỗ – khung Btct, tiết diện ĐÃ TÍNH; IfcOpenShell 0.9.0.post1; 2485 đối tượng gốc; 3.8 s.
+
+| Lớp IFC | Số lượng |
+|---|---:|
+| IfcBeam | 63 |
+| IfcColumn | 30 |
+| IfcDoor | 18 |
+| IfcFooting | 26 |
+| IfcGrid | 1 |
+| IfcMember | 127 |
+| IfcOpeningElement | 71 |
+| IfcRoof | 1 |
+| IfcSlab | 4 |
+| IfcWall | 27 |
+| IfcWindow | 29 |
+
+| Kiểm tra | Kết quả | Chi tiết |
+|---|---|---|
+| Schema IFC4 | ĐẠT | IFC4 |
+| ifcopenshell.validate: kiểu, số lượng, thuộc tính bắt buộc + luật WHERE của schema IFC4 | ĐẠT | 0 lỗi |
+| GlobalId duy nhất, 22 ký tự | ĐẠT | 2485 GlobalId, trùng 0 |
+| Mọi phần tử nằm trong đúng một tầng (mặt mái thuộc IfcRoof) | ĐẠT | 326 phần tử, lỗi 0 |
+| Cao độ: 4 IfcBuildingStorey đúng Elevation + placement | ĐẠT |  |
+| Lưới trục: 14 trục, đúng tên + toạ độ | ĐẠT |  |
+| Số lượng theo lớp IFC = số phần tử mô hình | ĐẠT |  |
+| Từng phần tử đúng lớp IFC + PredefinedType | ĐẠT |  |
+| Từng phần tử đúng tầng (IfcRelContainedInSpatialStructure) | ĐẠT |  |
+| Từng phần tử có vật liệu đúng (IfcRelAssociatesMaterial) | ĐẠT |  |
+| Mọi phần tử dựng được hình học (IfcOpenShell) | ĐẠT | 395 hình; thiếu:  |
+| Hộp bao hình học khớp mô hình (≤ 1 mm; thanh tròn theo đa giác hoá) | ĐẠT | lệch lớn nhất (trừ thanh tròn) 0.005 mm |
+| Cột đứng trên cổ móng (chân cột = mặt cổ móng, tâm cột trong cổ móng): 30 cột | ĐẠT |  |
+| Kèo gối đúng mặt cột (đầu kèo tại mặt cột, dưới đỉnh cột): 22 đầu kèo | ĐẠT |  |
+| Cửa lấp lỗ của đúng tường chủ, nằm trong tường: 47 cửa, 71 lỗ | ĐẠT |  |
+| Nền xưởng: mặt trên ±0.000 | ĐẠT |  |
+| Mặt mái (2) thuộc IfcRoof | ĐẠT |  |
+| Xà gồ mái tựa lên mặt trên kèo (18 xà gồ) | ĐẠT | 0 xà gồ lệch |
+
+Lệch hộp bao lớn nhất theo nhóm (mm): Cot 0.000, CotHoi 0.003, CotVanPhong 0.000, CuaDi 0.000, CuaSo 0.005, DamVanPhong 0.000, GiangCot 0.062, GiangMai 0.705, GiangMong 0.000, Keo 0.002, MaiTon 0.003, Mong 0.000, NenXuong 0.000, SanVanPhong 0.000, ThanhChong 0.416, ThanhChongXaGo 0.040, TuongTam 0.000, TuongXay 0.000, VachNgan 0.000, XaGoMai 0.004, XaGoTuong 0.000
+
+Chưa xuất sang IFC: Máng xối, sênô, ống thoát nước mái. Cầu thang (có tờ chi tiết; mô hình 3D chỉ để lỗ sàn). Bản mã, bu lông liên kết, bản đế chân cột, cốt thép (chỉ ghi thuộc tính).
+
+=> KẾT LUẬN: ĐẠT

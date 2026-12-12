@@ -820,3 +820,107 @@ Kiểm thử: 236 + 93 test đạt (sửa 1 test đổi tên lớp `KT-TRUC` →
 - **Cần 1 dự toán G8 thật** của xưởng tương tự để đối chiếu từng hạng mục, và thử nhập `_nhap_G8.xlsx` vào G8.
 - Cần công bố giá, đơn giá nhân công, giá ca máy thật; mã AC.262xx và phần lớn mã KC CHƯA đối chiếu văn bản định mức.
 - Chưa tính: cơ điện, san nền, sơn chống cháy, cọc thử/nén tĩnh, mối nối cọc, cầu thang BTCT, chi tiết liên kết thật (đang 8 %), trừ đào trùng giữa hai hố móng gần nhau.
+## Mốc 9 – Luồng A: Xuất IFC4 (hoàn thành, chờ anh mở thử bằng Revit)
+
+Nhánh gốc: `claude/project-thread-10izzh` (nhánh PR 14, commit `4e29f33`, đã có mô hình KT + KC đã thiết kế). Không gộp PR 15 (ETABS) vì IFC không phụ thuộc.
+Luồng A làm chủ Core: mô hình 3D trung lập dùng chung cho IFC (luồng A) và add-in Revit (luồng B).
+
+### Đã làm
+- **Mô hình 3D trung lập** (`NhaXuong.Core/MoHinh3D`, netstandard2.0): `DungMoHinh3D.Dung(MoHinhDaDung)` → `MoHinh3D` gồm `Truc3D` (lưới trục, cả trục phụ),
+  `CaoDo3D` (MONG, T1, T2…, VAI, MAI), `Thanh3D` (cột, kèo, dầm cầu trục, dầm sàn VP, giằng móng, xà gồ mái / tường, giằng, thanh chống: hai đầu trên
+  đường trọng tâm, véc tơ chiều cao tiết diện, tiết diện đầu / cuối, độ lệch nách), `Tuong3D` (tim, dày, chân, đường đỉnh (S, Z), lỗ), `San3D` (đa giác, lỗ),
+  `MatMai3D`, `Mong3D` (đế, cổ móng từng cột, sườn móng băng), `Coc3D`, `Cua3D`. Không tính lại gì: toạ độ, tiết diện lấy từ mô hình đã dựng nên
+  khớp bản vẽ và thuyết minh. Mỗi phần tử có `Ma` duy nhất, ổn định (vd `COT/2-A`, `KEO/K-2/K-A-B-1`, `TUONG/TB-A-1/XAY`) – Revit và IFC trùng mã.
+  - Kèo cắt tại mặt cột; nách vát giữ mặt trên phẳng với kèo (tiết diện dời xuống (h nách − h kèo)/2).
+  - Tường bao tách **phần xây** và **phần tấm** (mép ngoài phẳng); phần tấm lên tới mặt dưới lớp mái, tường hồi theo dốc mái (điểm gãy tại nóc / máng),
+    tường dọc có sênô lên tới đỉnh sênô; tường văn phòng, vách ngăn theo cao độ tầng.
+  - Cửa: tường chủ là phần chứa bậu; cửa cao đi qua cả phần tấm thì mọi phần bị khoét lỗ. Sàn văn phòng có lỗ ô thang.
+- **Bộ ghi IFC4** (`src/NhaXuong.Ifc`, netstandard2.0, không thư viện ngoài): `BoGhiStep` (ISO 10303-21, chuỗi tiếng Việt `\X2\…\X0\`,
+  GlobalId tất định từ mã phần tử theo quy ước nén 22 ký tự của IFC), `GhiIfc`:
+  - Không gian: IfcProject → IfcSite → IfcBuilding → IfcBuildingStorey; IfcGrid (UAxes 1, 2…, VAxes A, B…) trong tầng 1.
+  - Lớp: IfcColumn, IfcBeam (kèo, dầm cầu trục, dầm sàn, giằng móng), IfcMember (PURLIN, BRACE, STRUT, MEMBER), IfcWall (SOLIDWALL,
+    ELEMENTEDWALL cho tấm, PARTITIONING), IfcOpeningElement + IfcDoor (DOOR / GATE, ROLLINGUP, SLIDING…) / IfcWindow, IfcSlab (BASESLAB, FLOOR, ROOF trong IfcRoof),
+    IfcFooting (PAD_FOOTING, PILE_CAP, STRIP_FOOTING, có cổ móng), IfcPile.
+  - Hình học: khối quét theo tiết diện tham số (`IfcIShapeProfileDef`, `IfcCShapeProfileDef`, `IfcZShapeProfileDef`, `IfcLShapeProfileDef`,
+    `IfcCircle(Hollow)ProfileDef`, `IfcRectangleProfileDef`); nách vát là `IfcFacetedBrep` đúng hình (thử `IfcExtrudedAreaSolidTapered` trước:
+    IfcOpenShell dựng được nhưng in cảnh báo mặt; đổi sang đa diện để Revit / mọi viewer đọc chắc chắn); tường là khối quét đa giác mặt đứng;
+    biểu diễn `Axis` cho thanh. Màu theo vật liệu (IfcSurfaceStyle).
+  - Thuộc tính: IfcMaterial theo vật liệu (Thép CCT38, Bê tông B20, Gạch…), `Pset_*Common` (Reference = tiết diện, LoadBearing, IsExternal),
+    Pset `NhaXuong_ThongTin` (Ma, KyHieu, Nhom, ViTri, VatLieu, TietDien, NguonTietDien, liên kết chân / kèo, cốt thép sàn, kích thước móng…),
+    `BaseQuantities` (Length, Width, Height, NetVolume, NetWeight thép).
+- **Lệnh** `nhaxuong ifc <tep.json> --xuat <ten.ifc> [--kiem-tra] [--tac-gia] [--ngay] [--quy-tac*]` (`Cli/LenhIfc.cs`): in số đối tượng theo lớp,
+  cao độ, phần chưa xuất; `--kiem-tra` ghi `<ten>_KIEM-TRA-IFC.json` (giá trị kỳ vọng tính thẳng từ mô hình) và chạy `tools/kiem_tra_ifc.py`
+  → `<ten>_BAO-CAO-KIEM-TRA-IFC.md`; mã thoát 3 nếu kiểm tra không đạt.
+- **Kiểm tra độc lập bằng IfcOpenShell** (`tools/kiem_tra_ifc.py`, IfcOpenShell 0.9): schema IFC4 + `ifcopenshell.validate` kèm luật WHERE;
+  GlobalId duy nhất; mọi phần tử trong đúng một tầng; cao độ, lưới trục đúng toạ độ; số lượng theo lớp = mô hình; từng phần tử đúng lớp,
+  PredefinedType, tầng, vật liệu; **hộp bao hình học do IfcOpenShell dựng khớp hộp bao kỳ vọng ≤ 1 mm**; cột đứng trên cổ móng, đầu kèo tại mặt cột,
+  cửa lấp lỗ của đúng tường chủ, nền ±0.000, mặt mái thuộc IfcRoof, xà gồ tựa mặt trên kèo. Đã thử tệp hỏng (sai PredefinedType, thiếu
+  LastModifiedDate) → báo KHÔNG ĐẠT đúng mục. `tools/ve_ifc_png.py` render ảnh 3D từ IFC để soát bằng mắt.
+- **Test**: 12 test mới (`IfcTests`: nén GlobalId đối chiếu ifcopenshell.guid, mã hoá chuỗi, 3 mẫu đủ phần tử so mô hình kết cấu, cột đúng tâm / cao độ /
+  hướng, kèo cắt tại mặt cột + nách lệch đúng, tường hồi theo dốc mái, phần xây / tấm phẳng mép ngoài, cửa nằm trong lỗ tường chủ, sàn có lỗ thang,
+  móng – cọc, tệp IFC tham chiếu đủ, GlobalId duy nhất, xuất hai lần giống hệt, sửa mô hình vẫn giữ GlobalId). Tổng 193 + 93 test đạt.
+
+### Kết quả 3 mẫu (`mau/ket_qua_moc9/`: IFC + giá trị kỳ vọng + báo cáo kiểm tra + nhật ký + ảnh 3D; [báo cáo tổng hợp](mau/ket_qua_moc9/BAO_CAO_KIEM_TRA_IFC.md))
+| Mẫu (từ `_DA-THIET-KE.json` mốc 8) | Tệp | Cột | IfcBeam | IfcMember | Tường | Cửa đi / sổ | Móng / cọc | Kiểm tra IfcOpenShell |
+|---|---|---:|---:|---:|---:|---|---|---|
+| 1. Thép 1 nhịp 24×72 | 835 KB | 32 | 112 | 138 | 9 | 11 / 22 | 32 / 0 | ĐẠT, lệch hộp bao ≤ 0,005 mm |
+| 2. Thép 2 nhịp 2×30×120 | 3,2 MB | 78 | 340 | 374 | 6 | 12 / 44 | 75 / 552 | ĐẠT, ≤ 0,004 mm |
+| 3. BTCT 18×54 + văn phòng | 729 KB | 30 | 63 | 127 | 27 | 18 / 29 | 26 / 0 | ĐẠT, ≤ 0,005 mm |
+
+### Quyết định
+1. **Mô hình 3D trung lập trong Core** thay vì cho IFC và Revit mỗi bên tự đọc `MoHinhDaDung`: hai đầu ra trùng từng phần tử (cùng `Ma`),
+   add-in Revit (.NET 8) nạp thẳng Core netstandard2.0.
+2. **Tự viết STEP**, không dùng thư viện IFC (xBIM, GeometryGym): Core/Ifc giữ netstandard2.0, không phụ thuộc ngoài; kiểm tra đúng sai giao cho IfcOpenShell.
+3. Khung nhìn tham chiếu (ReferenceView), hình học khối quét tham số – Revit đọc được tiết diện; nách vát dùng đa diện (xem trên).
+4. GlobalId tất định (MD5 của tên công trình + mã hồ sơ + mã phần tử): xuất lại sau khi sửa, Revit *Reload link* giữ được phần tử, ghi chú.
+5. Cao độ "VAI CỘT", "ĐỈNH CỘT" là IfcBuildingStorey để Revit có Level tương ứng; kèo, xà gồ, mái thuộc ĐỈNH CỘT; móng, cọc, giằng móng thuộc MÓNG.
+
+### Hạn chế đã biết
+- **Chưa mở thử bằng Revit / Navisworks thật** (môi trường đám mây không có): anh mở 3 tệp mẫu (Link IFC hoặc Open IFC) để xác nhận.
+- Chưa xuất: máng xối, sênô, ống thoát nước; cửa trời; cầu thang (chỉ có lỗ sàn); ray, vai cột, cầu trục; bản mã, bu lông, bản đế; cốt thép
+  (chỉ ghi thuộc tính). Tôn mái là tấm phẳng dày quy ước (phần trên xà gồ, 50–150 mm), không có sóng.
+- Tường bao một tấm liền mỗi đoạn (chưa chia theo bước cột / tấm panel); vai cột không dựng hình (dầm cầu trục gác đúng cao độ vai).
+- Giằng `2L…` xuất như một thép góc đơn (tên giữ "2L…", khối lượng đúng theo mô hình).
+
+## Mốc 9 – Luồng B: Add-in Revit (`NhaXuong.Revit`)
+
+### Đã làm
+- **`src/NhaXuong.Revit.KeHoach`** (netstandard2.0, không phụ thuộc Revit, kiểm thử được trên đám mây): `LapKeHoach` đọc `MoHinh3D`
+  của luồng A (cùng nguồn với IFC) → `KeHoachRevit`: Level, trục, loại (family type + kích thước), cột, thanh (kèo, dầm cầu trục, xà gồ,
+  giằng, thanh chống, giằng móng, dầm sàn VP), móng + cổ móng, cọc, tường (phần xây / phần tấm, biên mặt đứng cho tường hồi theo dốc mái),
+  cửa (gắn tường chủ) và lỗ mở, sàn (có lỗ thang), mái. `KiemTraKeHoach` tự kiểm tra trước khi dựng: trục, level, loại, mã không trùng,
+  **mọi phần tử của mô hình 3D (IFC) đều có trong kế hoạch theo mã**, đầu kèo tựa mặt cột, cột có móng, tường bao không vượt mái,
+  cửa nằm trong tường chủ, mái phủ kín và đúng độ dốc. `TuyChonKeHoach` bật / tắt từng nhóm. `LuuKeHoach` ghi / đọc JSON kế hoạch.
+- **Chọn family** (`CauHinhFamily`, `CauHinh/nhaxuong_revit.json` nhúng sẵn, thay được bằng tệp cạnh dll hoặc `%APPDATA%\NhaXuong`):
+  family công ty trước → thư viện Revit 2026 metric (`M_W-Wide Flange-Column`, `M_Concrete-Rectangular-Column`, `M_Footing-Rectangular`…)
+  → family đã nạp cùng category có đủ tham số → DirectShape đúng tiết diện (cửa: lỗ mở). Ánh xạ tên tham số theo từng family.
+- **`src/NhaXuong.Revit`** (net8.0-windows, Revit 2026 API qua NuGet Nice3point – build được không cần cài Revit): tab ribbon "Nhà xưởng",
+  lệnh *Dựng mô hình* (chọn JSON mô hình hoặc JSON kế hoạch, hộp thoại tuỳ chọn) và *Xoá phần tử NX*. Dựng bằng phần tử thật: `Level` + mặt bằng,
+  `Grid`, cột / dầm / giằng / móng là `FamilyInstance` kết cấu (căn mặt trên kèo, góc xoay tiết diện xà gồ), `Wall` hệ thống (tường hồi
+  theo biên mặt đứng, không nối đầu, mặt ngoài quay ra ngoài), cửa gắn tường chủ, `Floor`, mái `FootPrintRoof` theo độ dốc.
+  Mỗi phần tử ghi `Mark` = mã và `Comments` = `NX:<mã>` để dựng lại / xoá đúng phần đã dựng. Mỗi pha một transaction trong
+  TransactionGroup, cảnh báo được nuốt và ghi nhật ký `<ten>_REVIT_NHAT_KY.txt`; kế hoạch ghi `<ten>_KE-HOACH-REVIT.json` cạnh tệp vào.
+- **Hướng dẫn** build / cài / dùng / cấu hình family / danh sách thử trên máy: `src/NhaXuong.Revit/HUONG_DAN.md`.
+- Solution riêng `NhaXuong.Revit.sln` (không sửa `NhaXuong.sln`, không sửa Core). **Test**: `tests/NhaXuong.Revit.Tests` 67 test đạt
+  (tự kiểm tra đạt cả 3 mẫu thô và đã thiết kế, mã trùng IFC, cao độ trùng IfcBuildingStorey, kèo / xà gồ / móng / tường / cửa / mái, cấu hình family,
+  đường bao tiết diện). Add-in build 0 cảnh báo, 0 lỗi.
+
+### Kết quả 3 mẫu (`mau/ket_qua_moc9/revit/`: JSON kế hoạch + [báo cáo](mau/ket_qua_moc9/revit/BAO_CAO_KE_HOACH_REVIT.md))
+| Mẫu (`_DA-THIET-KE.json` mốc 8) | Level | Trục | Loại | Cột (+cổ móng, cọc) | Thanh | Móng | Tường | Cửa / lỗ | Sàn | Mái | Khớp IFC theo mã | Tự kiểm tra |
+|---|---:|---:|---:|---:|---:|---:|---:|---|---:|---:|---|---|
+| 1. Thép 1 nhịp 24×72 | 4 | 15 | 22 | 64 | 226 | 32 | 9 | 33 / 10 | 1 | 2 | 335/335 | ĐẠT |
+| 2. Thép 2 nhịp 2×30×120 | 4 | 24 | 25 | 708 (552 cọc) | 634 | 75 | 6 | 56 / 8 | 1 | 4 | 1406/1406 | ĐẠT |
+| 3. BTCT 18×54 + văn phòng | 4 | 14 | 28 | 56 | 172 | 26 | 27 | 47 / 24 | 2 | 2 | 306/306 | ĐẠT |
+
+### Quyết định
+1. **Tách lập kế hoạch / dựng**: mọi tính toán hình học nằm ở KeHoach (netstandard2.0, có test); lớp Revit chỉ gọi API theo kế hoạch.
+2. **Đọc `MoHinh3D` của luồng A** thay vì tự đọc `MoHinhDaDung`: phần tử Revit và IFC trùng mã, trùng vị trí.
+3. Tham chiếu Revit API bằng NuGet Nice3point (ExcludeAssets runtime) để build trên máy không cài Revit; WinForms qua FrameworkReference.
+4. Kèo có nách: dùng tiết diện lớn hơn, đường định vị mặt trên (nách ghi chú, chưa dựng hình vát). Tôn mái / tường tấm: tường, mái hệ thống
+   dày tối thiểu 1 mm giữ mặt ngoài.
+5. Thiếu family → DirectShape đúng tiết diện (vẫn có mã, category), không bỏ phần tử.
+
+### Hạn chế đã biết
+- **Chưa chạy trong Revit thật** (đám mây không có Revit): anh build và thử theo danh sách trong `HUONG_DAN.md`; cần xác nhận chiều xoay
+  tiết diện xà gồ, hướng lật cửa, tên tệp family thư viện Revit 2026 trên máy.
+- Chưa dựng: nách vát, cầu thang (chỉ lỗ sàn), cửa trời, máng xối / sênô, ống thoát nước, bản mã, bu lông, cốt thép.

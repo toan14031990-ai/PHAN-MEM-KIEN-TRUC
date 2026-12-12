@@ -11,5 +11,6 @@
     <ProjectReference Include="..\NhaXuong.Structural\NhaXuong.Structural.csproj" />
     <ProjectReference Include="..\NhaXuong.DuToan\NhaXuong.DuToan.csproj" />
     <ProjectReference Include="..\NhaXuong.DuToan.MoHinh\NhaXuong.DuToan.MoHinh.csproj" />
+    <ProjectReference Include="..\NhaXuong.Ifc\NhaXuong.Ifc.csproj" />
   </ItemGroup>
 </Project>

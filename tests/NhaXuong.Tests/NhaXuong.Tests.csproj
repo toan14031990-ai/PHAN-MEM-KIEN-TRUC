@@ -16,6 +16,7 @@
     <ProjectReference Include="..\..\src\NhaXuong.Core\NhaXuong.Core.csproj" />
     <ProjectReference Include="..\..\src\NhaXuong.Drawing\NhaXuong.Drawing.csproj" />
     <ProjectReference Include="..\..\src\NhaXuong.UngDung\NhaXuong.UngDung.csproj" />
+    <ProjectReference Include="..\..\src\NhaXuong.Ifc\NhaXuong.Ifc.csproj" />
   </ItemGroup>
   <ItemGroup>
     <None Include="..\..\mau\*.json" Link="mau\%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
