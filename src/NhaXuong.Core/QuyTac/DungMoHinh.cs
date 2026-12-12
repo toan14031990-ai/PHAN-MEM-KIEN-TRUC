@@ -20,6 +20,9 @@ namespace NhaXuong.Core.QuyTac
         public QuyTacKienTruc QuyTacKienTruc { get; init; } = new();
         /// <summary>Phần kiến trúc: tường, cửa, phòng, nền, ký hiệu (mốc 2).</summary>
         public MoHinhKienTruc KienTruc { get; init; } = new();
+        public QuyTacKetCau QuyTacKetCau { get; init; } = new();
+        /// <summary>Phần kết cấu: khung ngang, cột, dầm cầu trục, xà gồ, giằng, móng, văn phòng BTCT, thống kê (mốc 6).</summary>
+        public KetCau.MoHinhKetCau KetCau { get; init; } = new();
     }
 
     public sealed class KetQuaDung
@@ -34,11 +37,17 @@ namespace NhaXuong.Core.QuyTac
         /// <summary>Tiết diện cột người dùng nhập theo mã (cauKien.cot[i].ma = C1…C4) thay cho ký hiệu sơ bộ, dùng chung cho mặt bằng và mặt cắt.</summary>
         private static QuyTacThietKe ApDungTietDienCot(CongTrinh ct, QuyTacThietKe qt, DanhSachThongBao tb)
         {
-            var ds = ct.CauKien?.Cot?.Select((c, i) => (c, i)).Where(x => x.c.TietDien != null).ToList();
-            if (ds == null || ds.Count == 0) return qt;
+            var ds = ct.CauKien?.Cot?.Select((c, i) => (c, i)).Where(x => x.c.TietDien != null).ToList() ?? new();
+            var kcb = ct.KetCau;
+            var kcCot = new List<(LoaiCot L, TietDienIKhaiBao? T)> { (LoaiCot.Bien, kcb?.CotBien), (LoaiCot.Giua, kcb?.CotGiua), (LoaiCot.Hoi, kcb?.CotHoi) }.Where(x => x.T != null && x.T.H > 0 && x.T.B > 0).ToList();
+            bool coVp = kcb?.VanPhong?.CotB is double && kcb.VanPhong.CotH is double;
+            if (ds.Count == 0 && kcCot.Count == 0 && !coVp) return qt;
             var moi = LuuTru.JsonTuyChon.Doc<QuyTacThietKe>(LuuTru.JsonTuyChon.Ghi(qt));
             string lk = ct.KhoiNha.LoaiKhung.ToString();
             if (!moi.TietDienCotKyHieu.TryGetValue(lk, out var bang)) moi.TietDienCotKyHieu[lk] = bang = new Dictionary<string, KichThuocKyHieu>();
+            // Tiết diện cột trong mục ketCau (mốc 6) dùng chung cho ký hiệu cột mặt bằng, mặt cắt và mô hình kết cấu.
+            foreach (var (l, t) in kcCot) bang[l.ToString()] = new KichThuocKyHieu { B = t!.B, H = t.H };
+            if (coVp) bang[LoaiCot.VanPhong.ToString()] = new KichThuocKyHieu { B = kcb!.VanPhong!.CotB!.Value, H = kcb.VanPhong.CotH!.Value };
             foreach (var (c, i) in ds)
             {
                 var loai = Enum.GetValues(typeof(LoaiCot)).Cast<LoaiCot>().FirstOrDefault(l => BoTriCot.MaCot(l) == c.Ma);
@@ -49,10 +58,11 @@ namespace NhaXuong.Core.QuyTac
             return moi;
         }
 
-        public static KetQuaDung Dung(CongTrinh ct, QuyTacThietKe? qt = null, QuyTacKienTruc? qkt = null)
+        public static KetQuaDung Dung(CongTrinh ct, QuyTacThietKe? qt = null, QuyTacKienTruc? qkt = null, QuyTacKetCau? qkc = null)
         {
             qt ??= QuyTacThietKe.MacDinh();
             qkt ??= QuyTacKienTruc.MacDinh();
+            qkc ??= QuyTacKetCau.MacDinh();
             var tb = KiemTraNhapLieu.KiemTra(ct, qt);
             if (tb.CoLoi) return new KetQuaDung { ThongBao = tb };
             qt = ApDungTietDienCot(ct, qt, tb);
@@ -76,6 +86,7 @@ namespace NhaXuong.Core.QuyTac
             var khe = BoTriCot.XacDinhKheNhiet(k, luoi, qt, tb);
             var cot = BoTriCot.BoTri(ct, luoi, khe, qt);
             var kt = BoTriKienTruc.Dung(ct, luoi, cot, khe, qt, qkt, tb);
+            var kc = tb.CoLoi ? new KetCau.MoHinhKetCau() : KetCau.DungKetCau.Dung(ct, luoi, cot, khe, kt, qkt, qkc, tb);
             return new KetQuaDung
             {
                 ThongBao = tb,
@@ -83,7 +94,7 @@ namespace NhaXuong.Core.QuyTac
                 {
                     CongTrinh = ct, QuyTac = qt, LuoiTruc = luoi, BuocCot = buoc, Cot = cot, KheNhiet = khe,
                     GioiHanKheNhiet = qt.TimGioiHanKheNhiet(k),
-                    QuyTacKienTruc = qkt, KienTruc = kt,
+                    QuyTacKienTruc = qkt, KienTruc = kt, QuyTacKetCau = qkc, KetCau = kc,
                 },
             };
         }

@@ -1,0 +1,308 @@
+using System.Collections.Generic;
+using System.Linq;
+using NhaXuong.Core.CauHinh;
+using NhaXuong.Core.MoHinh;
+
+namespace NhaXuong.Core.KetCau
+{
+    public enum LienKetGoi { Ngam, Khop }
+
+    public enum LoaiThanhKhung { Cot, Keo, CotHoi }
+
+    /// <summary>Nút của sơ đồ khung ngang phẳng: Y ngang nhà từ trục đầu (mm), Z cao độ so với ±0.000 (mm). Nút nằm trên đường tim cấu kiện.</summary>
+    public sealed class NutKhung
+    {
+        public int So { get; set; }
+        public double Y { get; set; }
+        public double Z { get; set; }
+        /// <summary>Gối tựa (chân cột): ngàm hoặc khớp; null là nút tự do.</summary>
+        public LienKetGoi? Goi { get; set; }
+        public string MoTa { get; set; } = "";
+    }
+
+    /// <summary>Thanh của sơ đồ khung ngang. Thanh vát (nách khung) có tiết diện đầu khác tiết diện cuối.
+    /// KhopDau/KhopCuoi: khớp xoay trong mặt phẳng khung tại đầu thanh (mô men = 0).</summary>
+    public sealed class ThanhKhung
+    {
+        public string Ma { get; set; } = "";
+        public LoaiThanhKhung Loai { get; set; }
+        public int NutDau { get; set; }
+        public int NutCuoi { get; set; }
+        public TietDienKc TietDienDau { get; set; } = new();
+        public TietDienKc TietDienCuoi { get; set; } = new();
+        public bool KhopDau { get; set; }
+        public bool KhopCuoi { get; set; }
+        public bool Vat => System.Math.Abs(TietDienDau.H - TietDienCuoi.H) > 0.5;
+        /// <summary>Trục dọc gắn với thanh (cột) hoặc hai trục đầu nhịp (kèo), để ghi bảng.</summary>
+        public string ViTri { get; set; } = "";
+    }
+
+    /// <summary>Vai cột đỡ dầm cầu trục: nút trên cột, độ lệch tâm từ tim ray đến tim cột (mm, + theo chiều Y).</summary>
+    public sealed class VaiCotKc
+    {
+        public int Nut { get; set; }
+        public string TrucDoc { get; set; } = "";
+        public double YCot { get; set; }
+        public double YRay { get; set; }
+        public double ZVai { get; set; }
+        public double LechTam => YRay - YCot;
+        public double ChieuCao { get; set; }
+        public double ConSon { get; set; }
+        public int CauTruc { get; set; }
+    }
+
+    /// <summary>Khung ngang tại hoành độ X (tim cột khung). Cột đôi ở khe nhiệt: mỗi cột thuộc một khung riêng.</summary>
+    public sealed class KhungNgangKc
+    {
+        public string Truc { get; set; } = "";
+        /// <summary>Tên khung: "K-2", cột đôi khe nhiệt "K-11a" / "K-11b".</summary>
+        public string Ten { get; set; } = "";
+        public double X { get; set; }
+        public bool DauHoi { get; set; }
+        public VatLieuKc VatLieu { get; set; }
+        public List<NutKhung> Nut { get; set; } = new();
+        public List<ThanhKhung> Thanh { get; set; } = new();
+        public List<VaiCotKc> Vai { get; set; } = new();
+        /// <summary>Vị trí mối nối kèo theo Y (gồm đỉnh nóc), để vẽ chi tiết.</summary>
+        public List<double> MoiNoi { get; set; } = new();
+        public NutKhung TimNut(int so) => Nut.First(n => n.So == so);
+    }
+
+    /// <summary>Một đường cấu kiện thẳng trong không gian (dầm cầu trục, xà gồ, giằng, thanh chống…), toạ độ mm.</summary>
+    public sealed class ThanhKhongGian
+    {
+        public string Ma { get; set; } = "";
+        public string Loai { get; set; } = "";
+        public double X0 { get; set; }
+        public double Y0 { get; set; }
+        public double Z0 { get; set; }
+        public double X1 { get; set; }
+        public double Y1 { get; set; }
+        public double Z1 { get; set; }
+        public TietDienKc TietDien { get; set; } = new();
+        /// <summary>Mặt chứa: "MAI", "TUONG-A", "TUONG-1"…; trục dọc với giằng cột.</summary>
+        public string Mat { get; set; } = "";
+        public double ChieuDai => System.Math.Sqrt((X1 - X0) * (X1 - X0) + (Y1 - Y0) * (Y1 - Y0) + (Z1 - Z0) * (Z1 - Z0));
+    }
+
+    /// <summary>Hàng xà gồ mái chạy dọc nhà tại Y (mặt bằng), cao độ mặt trên kèo Z tại đó.</summary>
+    public sealed class HangXaGoMai
+    {
+        public double Y { get; set; }
+        public double Z { get; set; }
+        public double X0 { get; set; }
+        public double X1 { get; set; }
+        public int Mat { get; set; }
+    }
+
+    /// <summary>Hàng xà gồ tường trên một mặt (trục biên), tại cao độ Z, chạy từ toạ độ S0 đến S1 dọc mặt.</summary>
+    public sealed class HangXaGoTuong
+    {
+        public string Mat { get; set; } = "";
+        public bool DocNha { get; set; }
+        public double Z { get; set; }
+        public double S0 { get; set; }
+        public double S1 { get; set; }
+    }
+
+    public enum LoaiMongDinhVi { Don, Coc, Bang }
+
+    /// <summary>Một loại móng (mã M1, M2… / ĐC1… / MB1…): kích thước và cấu tạo dùng chung cho các vị trí cùng mã.</summary>
+    public sealed class LoaiMongKc
+    {
+        public string Ma { get; set; } = "";
+        public LoaiMongDinhVi Loai { get; set; }
+        /// <summary>Kích thước đế (đài) theo phương X (dọc nhà) và Y (ngang nhà), chiều cao, mm.</summary>
+        public double Bx { get; set; }
+        public double By { get; set; }
+        public double H { get; set; }
+        public double CoBx { get; set; }
+        public double CoBy { get; set; }
+        public double ZDay { get; set; }
+        public double ZMat { get; set; }
+        /// <summary>Toạ độ cọc trong đài (so với tâm đài), mm.</summary>
+        public List<(double X, double Y)> Coc { get; set; } = new();
+        /// <summary>Vị trí tim các cột trên móng so với tâm móng (móng ghép cột đôi khe nhiệt có 2 cột).</summary>
+        public List<(double X, double Y)> CotTren { get; set; } = new() { (0, 0) };
+        /// <summary>Cột trên móng: tiết diện theo X, Y (để vẽ cổ móng, cột).</summary>
+        public double CotBx { get; set; }
+        public double CotBy { get; set; }
+        public double CanhCoc { get; set; }
+        public double DaiCoc { get; set; }
+        /// <summary>Lưới thép đáy theo X, Y: đường kính, bước.</summary>
+        public (double Phi, double Buoc) ThepX { get; set; }
+        public (double Phi, double Buoc) ThepY { get; set; }
+        /// <summary>Thép dọc cổ móng (số thanh, đường kính).</summary>
+        public (int So, double Phi) ThepCo { get; set; }
+        public ChanCotKc? ChanCot { get; set; }
+        public double NTinhToan { get; set; }
+        public double MTinhToan { get; set; }
+        public double ApLucTb { get; set; }
+        public double ApLucMax { get; set; }
+        public string CanCu { get; set; } = "";
+        public int SoLuong { get; set; }
+        /// <summary>Sườn móng băng (b × h), mm.</summary>
+        public double SuonB { get; set; }
+        public double SuonH { get; set; }
+        public double TheTichBeTong => (Bx * By * H + CoBx * CoBy * System.Math.Max(0, ZMat - (ZDay + H))) / 1e9;
+    }
+
+    /// <summary>Cấu tạo chân cột thép: bản đế, bu lông neo; BTCT: liên kết vào cổ móng.</summary>
+    public sealed class ChanCotKc
+    {
+        public LienKetGoi LienKet { get; set; }
+        public double BanDeX { get; set; }
+        public double BanDeY { get; set; }
+        public double BanDeDay { get; set; }
+        public int SoBuLong { get; set; }
+        public double DuongKinh { get; set; }
+        public double ChieuDaiNeo { get; set; }
+        /// <summary>Toạ độ bu lông so với tâm cột (X dọc nhà, Y ngang nhà), mm.</summary>
+        public List<(double X, double Y)> BuLong { get; set; } = new();
+        public bool CoSuonDe { get; set; }
+        public string MoTa => LienKet == LienKetGoi.Ngam ? $"ngàm, {SoBuLong}M{DuongKinh:0}" : $"khớp, {SoBuLong}M{DuongKinh:0}";
+    }
+
+    public sealed class MongDinhVi
+    {
+        public string Ma { get; set; } = "";
+        public double X { get; set; }
+        public double Y { get; set; }
+        public string ViTri { get; set; } = "";
+        public LoaiCot LoaiCot { get; set; }
+        /// <summary>Đế móng xoay 90° (cột hồi đặt quay).</summary>
+        public bool Xoay { get; set; }
+    }
+
+    /// <summary>Dầm (giằng móng, dầm văn phòng, dầm cầu trục) theo một đoạn thẳng trên mặt bằng tại cao độ mặt trên Z.</summary>
+    public sealed class DamKc
+    {
+        public string Ma { get; set; } = "";
+        public double X0 { get; set; }
+        public double Y0 { get; set; }
+        public double X1 { get; set; }
+        public double Y1 { get; set; }
+        public double ZTren { get; set; }
+        public TietDienKc TietDien { get; set; } = new();
+        public int Tang { get; set; }
+        public double ChieuDai => System.Math.Sqrt((X1 - X0) * (X1 - X0) + (Y1 - Y0) * (Y1 - Y0));
+    }
+
+    public sealed class CotKc
+    {
+        public string Ma { get; set; } = "";
+        public QuyTac.CotDinhVi Cot { get; set; } = null!;
+        public TietDienKc TietDien { get; set; } = new();
+        /// <summary>Tiết diện phần trên vai (cột bậc), null nếu cột không đổi tiết diện.</summary>
+        public double ZChan { get; set; }
+        public double ZDinh { get; set; }
+        public LienKetGoi Chan { get; set; }
+        public double ChieuDai => ZDinh - ZChan;
+    }
+
+    /// <summary>Thanh cốt thép sơ bộ của một cấu kiện BTCT.</summary>
+    public sealed class ThanhThep
+    {
+        public string CauKien { get; set; } = "";
+        public string SoHieu { get; set; } = "";
+        public double Phi { get; set; }
+        public double DaiMotThanh { get; set; }
+        public int SoThanhMotCk { get; set; }
+        public int SoCauKien { get; set; }
+        public string HinhDang { get; set; } = "";
+        public double KgM => 0.00617 * Phi * Phi;
+        public double TongKg => KgM * DaiMotThanh / 1000 * SoThanhMotCk * SoCauKien;
+    }
+
+    /// <summary>Cốt thép sơ bộ của một tiết diện BTCT (cột / dầm).</summary>
+    public sealed class BoTriThepTietDien
+    {
+        public int SoThanhTren { get; set; }
+        public double PhiTren { get; set; }
+        public int SoThanhDuoi { get; set; }
+        public double PhiDuoi { get; set; }
+        /// <summary>Cột: số thanh mỗi cạnh b (gồm góc) và cạnh h.</summary>
+        public int SoThanhCanhB { get; set; }
+        public int SoThanhCanhH { get; set; }
+        public double PhiCot { get; set; }
+        public double PhiDai { get; set; }
+        public double BuocDaiDau { get; set; }
+        public double BuocDaiGiua { get; set; }
+        public double LopBaoVe { get; set; }
+        public double HamLuong { get; set; }
+    }
+
+    /// <summary>Dòng thống kê thép hình (khối lượng sơ bộ).</summary>
+    public sealed record DongThepHinh(string Nhom, string CauKien, string TietDien, int SoLuong, double DaiMotCk, double KgM)
+    {
+        public double TongKg => SoLuong * DaiMotCk / 1000 * KgM;
+    }
+
+    /// <summary>Kết quả dựng kết cấu: khung ngang, cột, dầm cầu trục, xà gồ, giằng, móng, văn phòng, thống kê.
+    /// Bản vẽ kết cấu và bộ giải nội lực cùng đọc từ đây; hình học suy từ cùng lưới trục, cột và mái của kiến trúc.</summary>
+    public sealed class MoHinhKetCau
+    {
+        public VatLieuKc VatLieuKhung { get; set; }
+        public LienKetGoi ChanCot { get; set; }
+        public string CanCuChanCot { get; set; } = "";
+        public bool KeoKhopVoiCot { get; set; }
+        public double ZMatMong { get; set; }
+        public double ZDayMong { get; set; }
+        public double SucChiuTai { get; set; }
+        public string CanCuSucChiuTai { get; set; } = "";
+
+        public TietDienKc CotBien { get; set; } = new();
+        public TietDienKc CotGiua { get; set; } = new();
+        public TietDienKc CotHoi { get; set; } = new();
+        public TietDienKc CotVanPhong { get; set; } = new();
+        public TietDienKc Keo { get; set; } = new();
+        public TietDienKc Nach { get; set; } = new();
+        public double NachDai { get; set; }
+        public TietDienKc? DamCauTruc { get; set; }
+        public RayTheoSucNang? Ray { get; set; }
+        public TietDienKc XaGoMai { get; set; } = new();
+        public TietDienKc XaGoTuong { get; set; } = new();
+        public TietDienKc GiangMai { get; set; } = new();
+        public TietDienKc GiangCot { get; set; } = new();
+        public TietDienKc? GiangCotDuoi { get; set; }
+        public TietDienKc ThanhChong { get; set; } = new();
+        public TietDienKc ThanhChongXaGo { get; set; } = new();
+        public double KhoangCachXaGoMai { get; set; }
+        public string NguonTietDien { get; set; } = "";
+
+        public List<KhungNgangKc> KhungNgang { get; set; } = new();
+        public List<CotKc> Cot { get; set; } = new();
+        public List<DamKc> DamCauTrucDs { get; set; } = new();
+        public List<HangXaGoMai> XaGoMaiDs { get; set; } = new();
+        public List<HangXaGoTuong> XaGoTuongDs { get; set; } = new();
+        /// <summary>Thanh chống xà gồ mái: đoạn theo phương ngang nhà trong mỗi bước cột.</summary>
+        public List<ThanhKhongGian> ThanhChongXaGoDs { get; set; } = new();
+        /// <summary>Khoang (bước cột) có giằng: hoành độ hai trục.</summary>
+        public List<(double X0, double X1)> KhoangGiang { get; set; } = new();
+        public List<ThanhKhongGian> GiangMaiDs { get; set; } = new();
+        public List<ThanhKhongGian> GiangCotDs { get; set; } = new();
+        public List<ThanhKhongGian> ThanhChongDs { get; set; } = new();
+
+        public List<LoaiMongKc> LoaiMong { get; set; } = new();
+        public List<MongDinhVi> Mong { get; set; } = new();
+        public List<DamKc> GiangMong { get; set; } = new();
+        public TietDienKc GiangMongTd { get; set; } = new();
+
+        // Khối văn phòng BTCT
+        public List<DamKc> DamVanPhong { get; set; } = new();
+        public List<(int Tang, double Z)> SanVanPhong { get; set; } = new();
+        public double SanDay { get; set; }
+        public (double X0, double Y0, double X1, double Y1)? PhamViVanPhong { get; set; }
+
+        public Dictionary<string, BoTriThepTietDien> ThepTietDien { get; set; } = new();
+        public List<ThanhThep> ThongKeCotThep { get; set; } = new();
+        public List<DongThepHinh> ThongKeThepHinh { get; set; } = new();
+        /// <summary>Kết quả kiểm tra hình học / liên kết / giằng / móng (đạt hoặc vấn đề), để in lên bản vẽ và thuyết minh.</summary>
+        public List<(bool Dat, string NoiDung)> KiemTra { get; set; } = new();
+        public string TenTietDienVanPhong => DamVanPhong.Count > 0 ? DamVanPhong[0].TietDien.Ten : "";
+
+        public KhungNgangKc KhungDienHinh => KhungNgang.Where(k => !k.DauHoi && k.Ten == "K-" + k.Truc).OrderBy(k => System.Math.Abs(k.X - KhungNgang.Average(x => x.X))).FirstOrDefault() ?? KhungNgang[0];
+        public KhungNgangKc? KhungDauHoi => KhungNgang.FirstOrDefault(k => k.DauHoi);
+        public LoaiMongKc? TimLoaiMong(string ma) => LoaiMong.FirstOrDefault(l => l.Ma == ma);
+    }
+}

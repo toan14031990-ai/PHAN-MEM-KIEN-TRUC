@@ -193,10 +193,49 @@ Khổ A3 (`--kho A3`): mẫu 1 / 2 / 3 ra 33 / 59 / 41 trang, các mặt bằng 
 - Mẫu khung tên mặc định là bố cục TCVN 5571 chung; cần thay toạ độ ô theo mẫu công ty trong `chuan_ban_ve.json`.
 - Nội dung ghi chú chung, quy cách vật liệu là mẫu, kỹ sư soát trước khi phát hành.
 
+## Mốc 6 – Luồng A: Kết cấu – hình học và bản vẽ (hoàn thành, chờ kỹ sư soát bộ KC)
+
+Nhánh gốc: `claude/project-thread-tkqowq` (PR 9, đã chứa mốc 2–5 luồng A). Luồng B (bộ giải nội lực) làm song song ở PR riêng; phần dùng chung trong Core do luồng A làm chủ. **Tiết diện ở mốc này là SƠ BỘ** (người dùng nhập hoặc kinh nghiệm trong cấu hình); tiết diện tính toán thay vào ở mốc 8.
+
+### Đã làm
+- **Khai báo kết cấu** (schema **1.4**, tệp 1.0–1.3 vẫn đọc được): `ketCau` – địa chất (`diaChat.sucChiuTai` R kPa, `chieuSauChonMong`, mô tả), liên kết chân cột (`TuDong`/`Ngam`/`Khop`), loại móng (`TuDong`/`Don`/`Bang`/`Coc`, riêng khối văn phòng), cọc (cạnh, dài, sức chịu tải), tiết diện sơ bộ cột biên / giữa / hồi, kèo, nách, dầm cầu trục, xà gồ mái / tường, giằng, thanh chống, khoang giằng, kết cấu văn phòng. Bỏ trống thì lấy cấu hình.
+- **Cấu hình mới** `src/NhaXuong.Core/CauHinh/ket_cau.json` (nhúng sẵn, thay bằng `--quy-tac-ket-cau`), mỗi mục có `nguon`: chiều dày bản bụng/cánh theo chiều cao, E thép / bê tông, khoảng cách xà gồ theo loại tôn, thanh chống xà gồ, giằng (Φ20 mái, Φ22 cột, L75x6 / 2L75x6 khi có cầu trục, ống D114x4), chân cột (số / đường kính bu lông neo, bản đế, neo 25d, mác bu lông), móng (R mặc định, ngưỡng chuyển cọc, cạnh tối đa, γ, tỷ lệ L/B, cao độ mặt móng, giằng móng, cọc, đài, móng băng), tải sơ bộ (mái, tường, gió, sàn văn phòng, Pmax cầu trục), hàm lượng cốt thép, văn phòng, mối nối kèo, bảng ray theo sức nâng.
+- **Mô hình kết cấu** (`NhaXuong.Core.KetCau`, dựng trong `DungMoHinh` sau kiến trúc, `MoHinhDaDung.KetCau`):
+  - Khung ngang mỗi trục (khe nhiệt: 2 khung `K-11a`/`K-11b`, mỗi cột thuộc một khung): nút trên tim cột / tim kèo, cột chữ I tổ hợp hoặc BTCT, kèo (vì kèo thép có nách vát, mối nối ≤ 12 m, đỉnh nóc) hoặc dầm mái BTCT (gối khớp lên cột khi lắp ghép), vai cột đỡ dầm cầu trục (cao độ vai = đỉnh ray − ray − dầm), cột hồi khung đầu hồi. Chân cột: thép có cầu trục → ngàm, không cầu trục → khớp, BTCT → ngàm; người dùng ép được.
+  - Dầm cầu trục + ray theo sức nâng; xà gồ mái (khoảng cách theo loại tôn, đo theo mặt dốc, cách mép / nóc theo cấu hình), xà gồ tường 4 mặt (hồi cắt theo đáy kèo), thanh chống xà gồ (1 hàng nếu bước ≤ 6 m, 2 hàng nếu lớn hơn); khoang giằng tự chọn theo khối nhiệt độ (khoang thứ 2 hai đầu, cạnh khe nhiệt, khoảng cách ≤ 60 m) hoặc khai báo; giằng mái chữ thập, thanh chống đỉnh cột / nóc, giằng cột chữ thập mỗi hàng cột (có cầu trục: dưới vai 2L75x6, trên vai L75x6; khoang cao chia 2 chữ X; bỏ khoang thuộc văn phòng).
+  - Khối văn phòng BTCT: cột, dầm trên mọi đường lưới (h = L/12), sàn mỗi tầng.
+  - Móng: tải chân cột sơ bộ theo diện chịu tải (mái, cột, tường, sàn văn phòng, Dmax cầu trục, mô men gió khi chân ngàm); móng đơn kiểm tra p_tb ≤ R, p_max ≤ 1,2R; tự chuyển móng cọc khi R < 80 kPa hoặc cạnh > 4 m (số cọc theo N, M, [P], bố trí 3d, mép 1d); móng băng dưới ≥ 2 cột văn phòng cùng hàng; móng chồng nhau gộp thành móng ghép và tăng kích thước đến khi đạt; mã M#, ĐC#, MB#; cổ móng, giằng móng theo trục dọc và trục đầu hồi; bản đế, bu lông neo.
+  - Cốt thép sơ bộ (cột, dầm mái, dầm / sàn văn phòng, lưới đáy móng, cổ móng, giằng móng) và thống kê thép hình / cốt thép.
+  - **Kiểm tra** (in ở `kiemtra`, `ketcau`): cao độ đỉnh cột kết cấu khớp kiến trúc, trục / nhịp / cột đúng định vị, vai – dầm – ray khớp cao độ ray và λ, dầm cầu trục phủ suốt nhà, liên kết đủ bất biến hình, mỗi khối nhiệt độ có khoang giằng, khoảng cách xà gồ ≤ giới hạn tôn, đủ móng cho mọi cột, không chồng, áp lực ≤ R.
+- **Bộ bản vẽ KC** (lệnh mới `ketcau`, tờ đánh số `<mã>-KC-01…`, tham chiếu chéo số tờ chi tiết):
+  1. MẶT BẰNG MÓNG + thống kê móng; 2. CHI TIẾT MÓNG (mặt bằng + mặt cắt từng loại: lót, đế / đài, cọc, cổ, lưới thép, thép cổ + đai, bu lông neo, bản đế; mặt cắt giằng móng; bảng thông số); 3. MẶT BẰNG ĐỊNH VỊ CỘT (tiết diện thật, bản đế, bu lông, mã cột, lệch tim; thống kê cột); 4. SƠ ĐỒ KHUNG NGANG (khung điển hình ghi tiết diện, khung đầu hồi, sơ đồ tính có số nút / mã thanh / gối / khớp; bảng thanh, toạ độ nút, đặc trưng tiết diện); 5. MẶT BẰNG KẾT CẤU MÁI (kèo, xà gồ, thanh chống, giằng mái, thanh chống đỉnh cột / nóc); 6. HỆ GIẰNG CỘT – MẶT ĐỨNG (mỗi hàng cột, hàng giống nhau gộp; khung đầu hồi + xà gồ tường hồi); 7. CHI TIẾT LIÊN KẾT (thép: chân cột + mặt bằng bản đế, đỉnh cột – kèo, đỉnh nóc, mối nối kèo, xà gồ – kèo, vai cột – dầm cầu trục; BTCT: chân cột – cổ móng, gối dầm mái, đỉnh dầm mái, xà gồ – dầm mái); 8. CHI TIẾT THÉP BTCT – KẾT CẤU VĂN PHÒNG (khi có BTCT: mặt cắt cột, dầm mái, dầm văn phòng, mặt đứng dầm với vùng đai dày, mặt bằng kết cấu sàn); 9. BẢNG THỐNG KÊ THÉP HÌNH – CỐT THÉP.
+  - Lớp `KC-*` mới trong `chuan_ban_ve.json`; tờ nhiều hình tự thử tỷ lệ đến khi vừa khổ; mọi tờ qua tự kiểm tra (chữ chồng, đè kích thước, tràn khung).
+- **Test**: 178 test (thêm 28 trong `KetCauTests`): schema 1.4; mọi mục kiểm tra KC đạt ở 3 mẫu; khung khớp trục / cao độ kiến trúc; vai – dầm – ray; chân cột ngàm / khớp theo cầu trục, ép bằng khai báo; dầm mái BTCT gối khớp; **bố trí xà gồ** (khoảng cách theo mặt dốc, nằm trên mặt mái, hai bên nóc, theo loại tôn), thanh chống xà gồ theo bước, xà gồ tường; **giằng** (mỗi khối nhiệt độ có khoang, chữ thập đủ trên mỗi hàng cột, khoảng cách giữa khoang, giằng dưới vai khi có cầu trục); **định vị móng** (mỗi cột đúng một móng, tâm trùng tâm cột, không chồng, áp lực ≤ R, nền yếu → cọc, cọc trong đài, móng băng văn phòng, giằng móng gối lên móng); bộ KC 8 / 8 / 9 tờ tự kiểm tra sạch.
+
+### Kết quả 3 mẫu (`mau/ket_qua_moc6/`: DXF + PNG từng tờ và PDF gộp PNG; mọi tờ qua tự kiểm tra, đã soát PNG bằng mắt)
+| Mẫu | Khung | Móng | Thép hình / cốt thép (sơ bộ) | Tờ KC |
+|---|---|---|---|---|
+| 1. Thép 1 nhịp 24 × 72 m, cầu trục 5 T | 13 khung, chân ngàm; cột I600x250, kèo I600x200, nách I900 dài 2,4 m; 2 khoang giằng | R = 150 kPa: M1 1800×2400×400 (26), M2 1200×1200×400 (6) | 73,8 t / 4,8 t | 8 (MB móng 1:150, khung 1:100, chi tiết 1:15–1:20) |
+| 2. Thép 2 nhịp 2 × 30 × 120 m, 2 cầu trục, khe nhiệt | 22 khung (K-11a/b), chân ngàm; kèo I750x200, nách I1150; 4 khoang giằng | R = 70 kPa → cọc 300×300 L = 18 m: ĐC1–ĐC5 (2–9 cọc), ĐC1/ĐC2 đài ghép cột đôi khe nhiệt | 301,6 t / 12,5 t | 8 (MB 1:200, giằng 1:250) |
+| 3. BTCT 18 × 54 m + văn phòng | 11 khung BTCT, cột 400×600, dầm mái 300×900 gối khớp; văn phòng 17 dầm 220×500, sàn 120 | R = 120 kPa: M1–M5, MB1 móng băng văn phòng | 10,6 t / 21,8 t | 9 (thêm tờ thép BTCT – sàn văn phòng) |
+
+### Quyết định
+1. Kết cấu dựng từ **cùng** lưới trục, cột định vị và mô hình mái của kiến trúc; mọi cao độ (đỉnh cột, vai, ray, nóc) đọc lại từ đó nên hai bộ không lệch nhau. Kiến trúc nay đọc chiều cao xà gồ, kèo, nách từ `ketCau` (nếu có) để mặt cắt kiến trúc và khung kết cấu khớp.
+2. **Giao diện cho bộ giải (luồng B)**: `MoHinhKetCau.KhungNgang` – mỗi khung có `Nut` (Y, Z, gối ngàm/khớp), `Thanh` (mã `C-A`, `K-A-B-1`…, tiết diện đầu/cuối có E, A, Ix, Iy, Wx, kg/m; `KhopDau`/`KhopCuoi` = khớp xoay trong mặt phẳng), `Vai` (nút, độ lệch tâm ray). E theo vật liệu ở từng tiết diện (thép 210 000, bê tông theo cấp trong cấu hình). Bộ chuyển `KhungNgangKc → SoDoTinh` của luồng B do điều phối viên nối khi gộp. Tải chân cột sơ bộ hiện ở `LoaiMongKc.NTinhToan/MTinhToan`; khi có phản lực của bộ giải sẽ thay vào kích thước móng.
+3. Tải chân cột cho móng là **ước lượng** (diện chịu tải, không tổ hợp) để định kích thước sơ bộ; ghi rõ trên bản vẽ.
+4. Sức chịu tải nền: chưa khai báo `ketCau` thì chỉ thông tin (hồ sơ đang ở bước kiến trúc), đã khai báo mà thiếu R thì cảnh báo; móng tính với R mặc định 150 kPa.
+
+### Hạn chế đã biết
+- Tiết diện, bản mã, số bu lông, cốt thép đều theo cấu tạo / hàm lượng kinh nghiệm, **chưa tính** (mốc 8).
+- Chi tiết liên kết vẽ một cấu tạo điển hình cho mỗi loại (theo khung điển hình), chưa vẽ riêng từng nút khác tiết diện; vai cột BTCT, cửa trời, sênô chưa có chi tiết kết cấu riêng.
+- Mặt cắt móng ghép (cột đôi khe nhiệt) chỉ cắt qua một cổ móng; móng băng vẽ mặt bằng ở tỷ lệ nhỏ.
+- Bộ KC hiện xuất bằng lệnh `ketcau` (DXF + PNG từng tờ); chưa gộp vào bộ hồ sơ PDF của lệnh `xuat` (bìa, danh mục) — đề xuất mốc sau.
+- Chưa mở thử DXF bằng AutoCAD thật; PNG render bằng ezdxf.
+
 ## Việc còn lại (đề xuất từ mốc 1)
 1. ~~Mặt đứng, mặt cắt ngang khung (cao độ đỉnh cột, vai cột, đỉnh ray, mái dốc, cửa trời) từ cùng mô hình~~ (xong ở mốc 3 luồng A); chi tiết cấu tạo theo ký hiệu chi tiết để mốc sau.
 2. ~~Bố trí cửa, mặt bằng các tầng văn phòng~~ (xong ở mốc 2 luồng A); ~~cầu thang chi tiết~~ (xong ở mốc 4 luồng A).
-3. Tải trọng theo TCVN 2737 (tĩnh tải, hoạt tải mái, gió theo vùng/địa hình, cầu trục), tổ hợp tải trọng; bắt đầu `NhaXuong.Structural`.
+3. ~~Hình học kết cấu, móng sơ bộ, bộ bản vẽ KC~~ (xong ở mốc 6 luồng A). Tải trọng theo TCVN 2737 (tĩnh tải, hoạt tải mái, gió theo vùng/địa hình, cầu trục), tổ hợp tải trọng; bắt đầu `NhaXuong.Structural`.
 4. Xuất ETABS `.e2k` cho khung phẳng/không gian.
 5. ~~Danh mục bản vẽ, đánh số tờ tự động cho bộ hồ sơ nhiều tờ; xuất PDF~~ (xong ở mốc 5 luồng A).
 6. Thay `chuan_ban_ve.json` bằng chuẩn công ty, đối chiếu giới hạn khe nhiệt với TCVN 5575:2024.

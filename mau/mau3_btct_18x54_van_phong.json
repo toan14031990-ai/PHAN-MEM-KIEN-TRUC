@@ -1,5 +1,5 @@
 {
-  "schemaVersion": "1.3",
+  "schemaVersion": "1.4",
   "thongTin": {
     "ten": "Xưởng chế biến gỗ",
     "hangMuc": "Nhà xưởng và khối văn phòng",
@@ -198,5 +198,14 @@
       },
       "luoi": true
     }
+  },
+  "ketCau": {
+    "diaChat": {
+      "sucChiuTai": 120,
+      "chieuSauChonMong": 1500,
+      "moTa": "Sét pha dẻo mềm (giả định mẫu)"
+    },
+    "loaiMong": "TuDong",
+    "loaiMongVanPhong": "Bang"
   }
 }

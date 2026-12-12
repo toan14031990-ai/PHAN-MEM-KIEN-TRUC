@@ -1,0 +1,324 @@
+using System;
+using System.Collections.Generic;
+using System.IO;
+using System.Linq;
+using NhaXuong.Core.CauHinh;
+using NhaXuong.Core.KetCau;
+using NhaXuong.Core.LuuTru;
+using NhaXuong.Core.MoHinh;
+using NhaXuong.Core.QuyTac;
+using NhaXuong.Drawing.BanVe;
+using NhaXuong.Drawing.BanVe.KetCau;
+using NhaXuong.Drawing.BoCuc;
+using NhaXuong.Drawing.CauHinh;
+using Xunit;
+
+namespace NhaXuong.Tests
+{
+    public class KetCauTests
+    {
+        private const string Mau1 = "mau1_thep_1nhip_24x72.json", Mau2 = "mau2_thep_2nhip_2x30x120.json", Mau3 = "mau3_btct_18x54_van_phong.json";
+
+        private static CongTrinh Doc(string tep) => DocGhiMoHinh.DocTep(Path.Combine(TroGiup.ThuMucMau, tep)).CongTrinh!;
+        private static MoHinhDaDung Dung(CongTrinh ct)
+        {
+            var kq = DungMoHinh.Dung(ct);
+            Assert.True(kq.ThanhCong, string.Join("\n", kq.ThongBao.Select(t => t.ToString())));
+            return kq.MoHinh!;
+        }
+        private static MoHinhDaDung Dung(string tep) => Dung(Doc(tep));
+
+        // ───────────── Đọc khai báo (schema 1.4) ─────────────
+
+        [Fact]
+        public void Schema14_DocKhaiBaoKetCau()
+        {
+            var ct = Doc(Mau2);
+            Assert.Equal("1.4", ct.SchemaVersion);
+            Assert.Equal(70, ct.KetCau!.DiaChat!.SucChiuTai);
+            Assert.Equal(300, ct.KetCau.Coc!.Canh);
+            Assert.Equal(LoaiMong.Bang, Doc(Mau3).KetCau!.LoaiMongVanPhong);
+        }
+
+        [Theory]
+        [InlineData(Mau1)]
+        [InlineData(Mau2)]
+        [InlineData(Mau3)]
+        public void Mau_MoiMucKiemTraKetCauDat(string tep)
+        {
+            var kc = Dung(tep).KetCau;
+            Assert.NotEmpty(kc.KiemTra);
+            Assert.All(kc.KiemTra, k => Assert.True(k.Dat, k.NoiDung));
+        }
+
+        // ───────────── Hình học khớp kiến trúc ─────────────
+
+        [Theory]
+        [InlineData(Mau1)]
+        [InlineData(Mau2)]
+        [InlineData(Mau3)]
+        public void KhungNgang_KhopTrucCaoDoKienTruc(string tep)
+        {
+            var m = Dung(tep);
+            var kc = m.KetCau; var mai = m.KienTruc.Mai;
+            // Mỗi trục ngang chính có một khung (khe nhiệt: hai khung a/b)
+            var truc = m.LuoiTruc.TrucNgangChinh.Select(t => t.Ten).ToList();
+            Assert.Equal(truc.Count + m.KheNhiet.Count, kc.KhungNgang.Count);
+            Assert.All(truc, t => Assert.Contains(kc.KhungNgang, k => k.Truc == t));
+            foreach (var k in kc.KhungNgang)
+            {
+                // Chân cột ở mặt móng, gối đúng sơ đồ
+                var chan = k.Nut.Where(n => n.Goi != null).ToList();
+                Assert.All(chan, n => Assert.Equal(kc.ZMatMong, n.Z, 0));
+                // Tim cột khung trùng vị trí cột định vị
+                foreach (var t in k.Thanh.Where(t => t.Loai == LoaiThanhKhung.Cot))
+                {
+                    var n = k.TimNut(t.NutDau);
+                    Assert.Contains(m.Cot, c => c.Loai != LoaiCot.Hoi && Math.Abs(c.Y - n.Y) < 1 && Math.Abs(c.X - k.X) < 1);
+                }
+                // Thanh nối kín: mọi nút đều được thanh dùng
+                Assert.All(k.Nut, n => Assert.Contains(k.Thanh, t => t.NutDau == n.So || t.NutCuoi == n.So));
+            }
+            // Đỉnh kèo tại trục biên = cao độ đỉnh cột kiến trúc
+            Assert.Equal(mai.CaoDoDinhCot, Math.Min(mai.Zt(0), mai.Zt(m.LuoiTruc.ChieuRong)), 0);
+        }
+
+        [Fact]
+        public void CauTruc_VaiCotDamRayKhopCaoDoRay()
+        {
+            var m = Dung(Mau1);
+            var ct = m.CongTrinh.CauTruc[0];
+            var k = m.KetCau.KhungDienHinh;
+            Assert.Equal(2, k.Vai.Count);
+            double hRay = m.QuyTacKienTruc.CauTruc.ChieuCaoRay;
+            foreach (var v in k.Vai)
+            {
+                Assert.Equal(ct.CaoDoDinhRay, v.ZVai + m.KetCau.DamCauTruc!.H + hRay, 0);
+                var truc = m.LuoiTruc.TrucDoc.First(t => t.Ten == v.TrucDoc).ToaDo;
+                Assert.Equal(ct.TimRayDenTruc, Math.Abs(v.YRay - truc), 0);
+            }
+            // Dầm cầu trục phủ suốt chiều dài nhà trên mỗi đường ray
+            foreach (var g in m.KetCau.DamCauTrucDs.GroupBy(d => d.Y0))
+                Assert.True(g.Sum(d => d.ChieuDai) >= m.LuoiTruc.ChieuDai - 2 * m.KetCau.CotBien.B, $"dầm cầu trục dài {g.Sum(d => d.ChieuDai)}");
+        }
+
+        [Fact]
+        public void ChanCot_ThepKhongCauTrucLaKhop_CoCauTrucLaNgam()
+        {
+            Assert.Equal(LienKetGoi.Ngam, Dung(Mau1).KetCau.ChanCot);
+            var ct = Doc(Mau1);
+            ct.CauTruc.Clear();
+            var kc = Dung(ct).KetCau;
+            Assert.Equal(LienKetGoi.Khop, kc.ChanCot);
+            Assert.All(kc.KhungNgang.SelectMany(k => k.Nut).Where(n => n.Goi != null), n => Assert.Equal(LienKetGoi.Khop, n.Goi));
+            Assert.Empty(kc.DamCauTrucDs);
+            // Người dùng ép ngàm
+            ct.KetCau!.ChanCot = LienKetChanCot.Ngam;
+            Assert.Equal(LienKetGoi.Ngam, Dung(ct).KetCau.ChanCot);
+        }
+
+        [Fact]
+        public void Btct_DamMaiGacKhopLenCot()
+        {
+            var kc = Dung(Mau3).KetCau;
+            Assert.Equal(VatLieuKc.Btct, kc.VatLieuKhung);
+            var keo = kc.KhungDienHinh.Thanh.Where(t => t.Loai == LoaiThanhKhung.Keo).ToList();
+            Assert.True(keo.First().KhopDau && keo.Last().KhopCuoi);
+            Assert.All(kc.KhungNgang.SelectMany(k => k.Thanh), t => Assert.True(t.TietDienDau.E > 20000 && t.TietDienDau.E < 40000));
+        }
+
+        // ───────────── Bố trí xà gồ ─────────────
+
+        [Theory]
+        [InlineData(Mau1)]
+        [InlineData(Mau2)]
+        [InlineData(Mau3)]
+        public void XaGoMai_KhoangCachTheoMatDocKhongVuotGioiHan(string tep)
+        {
+            var m = Dung(tep);
+            var kc = m.KetCau; var mai = m.KienTruc.Mai;
+            foreach (var g in kc.XaGoMaiDs.GroupBy(x => x.Mat))
+            {
+                var ds = g.OrderBy(x => x.Y).ToList();
+                Assert.True(ds.Count >= 2);
+                for (int i = 1; i < ds.Count; i++)
+                {
+                    double dy = ds[i].Y - ds[i - 1].Y, dz = ds[i].Z - ds[i - 1].Z;
+                    Assert.True(Math.Sqrt(dy * dy + dz * dz) <= kc.KhoangCachXaGoMai + 1, $"{tep}: khoảng xà gồ {Math.Sqrt(dy * dy + dz * dz):0}");
+                }
+                // Xà gồ nằm trên mặt mái
+                Assert.All(ds, x => Assert.Equal(mai.Zt(x.Y), x.Z, 0));
+                // Mỗi nóc có xà gồ hai bên, cách nóc ≤ khoảng cách nóc theo cấu hình
+                foreach (var noc in mai.Noc.Where(n => n > 0 && n < m.LuoiTruc.ChieuRong))
+                    Assert.Contains(kc.XaGoMaiDs, x => Math.Abs(x.Y - noc) <= m.QuyTacKetCau.XaGo.CachNoc + 1);
+            }
+            // Xà gồ chạy suốt chiều dài nhà (gồm bao che)
+            Assert.All(kc.XaGoMaiDs, x => Assert.True(x.X0 <= 0 && x.X1 >= m.LuoiTruc.ChieuDai));
+        }
+
+        [Fact]
+        public void XaGoMai_KhoangCachTheoLoaiTon()
+        {
+            var ct = Doc(Mau1);
+            int soSongVuong = Dung(ct).KetCau.XaGoMaiDs.Count;
+            ct.KienTruc ??= new();
+            ct.KienTruc.Mai ??= new();
+            ct.KienTruc.Mai.Ton = new TonMaiKhaiBao { Loai = LoaiTonMai.KlipLok };
+            var kc = Dung(ct).KetCau;
+            Assert.Equal(1500, kc.KhoangCachXaGoMai);
+            Assert.True(kc.XaGoMaiDs.Count < soSongVuong);
+        }
+
+        [Fact]
+        public void ThanhChongXaGo_SoHangTheoBuocCot()
+        {
+            var kc = Dung(Mau1).KetCau; // bước 6 m → 1 hàng mỗi mặt mái mỗi bước
+            int soBuoc = 12, soMat = kc.XaGoMaiDs.Select(x => x.Mat).Distinct().Count();
+            Assert.Equal(soBuoc * soMat, kc.ThanhChongXaGoDs.Count);
+            var kc2 = Dung(TroGiup.XuongThep(24000, 8, 7500)).KetCau;
+            Assert.Equal(8 * 2 * soMat, kc2.ThanhChongXaGoDs.Count);
+        }
+
+        [Fact]
+        public void XaGoTuong_KhongVuotDinhCotVaCachDeu()
+        {
+            var m = Dung(Mau1);
+            var kc = m.KetCau;
+            foreach (var g in kc.XaGoTuongDs.Where(x => x.DocNha).GroupBy(x => x.Mat))
+            {
+                var z = g.Select(x => x.Z).OrderBy(v => v).ToList();
+                Assert.True(z.Last() + kc.XaGoTuong.H <= m.KienTruc.Mai.CaoDoDinhCot + 1);
+                for (int i = 1; i < z.Count; i++) Assert.True(z[i] - z[i - 1] <= m.QuyTacKetCau.XaGo.KhoangCachTuong + 1);
+            }
+        }
+
+        // ───────────── Giằng ─────────────
+
+        [Theory]
+        [InlineData(Mau1)]
+        [InlineData(Mau2)]
+        [InlineData(Mau3)]
+        public void Giang_MoiKhoiNhietCoKhoangGiangVaChuThapDayDu(string tep)
+        {
+            var m = Dung(tep);
+            var kc = m.KetCau;
+            Assert.NotEmpty(kc.KhoangGiang);
+            // Khối nhiệt độ: giữa các khe nhiệt
+            var bien = new List<double> { 0 };
+            bien.AddRange(m.KheNhiet.Select(k => k.X));
+            bien.Add(m.LuoiTruc.ChieuDai);
+            for (int i = 0; i + 1 < bien.Count; i++)
+                Assert.Contains(kc.KhoangGiang, g => g.X0 >= bien[i] - 1 && g.X1 <= bien[i + 1] + 1);
+            // Mỗi khoang giằng: giằng mái chữ thập (số thanh chẵn) và giằng cột trên mỗi hàng cột dọc (trừ khoang trong văn phòng)
+            foreach (var (x0, x1) in kc.KhoangGiang)
+            {
+                var gm = kc.GiangMaiDs.Where(g => Math.Min(g.X0, g.X1) >= x0 - 1 && Math.Max(g.X0, g.X1) <= x1 + 1).ToList();
+                Assert.NotEmpty(gm);
+                Assert.Equal(0, gm.Count % 2);
+                foreach (var t in m.LuoiTruc.TrucDocChinh)
+                {
+                    bool trongVp = m.KienTruc.VanPhong is (double v0, double vy0, double v1, double vy1) && x0 >= Math.Min(v0, v1) - 1 && x1 <= Math.Max(v0, v1) + 1 && t.ToaDo >= Math.Min(vy0, vy1) - 1 && t.ToaDo <= Math.Max(vy0, vy1) + 1;
+                    if (trongVp) continue;
+                    var gc = kc.GiangCotDs.Where(g => g.Mat == t.Ten && g.X0 >= x0 - 1 && g.X1 <= x1 + 1).ToList();
+                    Assert.True(gc.Count >= 2 && gc.Count % 2 == 0, $"{tep}: thiếu giằng cột trục {t.Ten} khoang {x0}-{x1}");
+                }
+            }
+            // Khoảng cách giữa hai khoang giằng liên tiếp ≤ giới hạn
+            var kg = kc.KhoangGiang.OrderBy(k => k.X0).ToList();
+            for (int i = 1; i < kg.Count; i++) Assert.True(kg[i].X0 - kg[i - 1].X1 <= m.QuyTacKetCau.Giang.KhoangCachKhoangGiangToiDa + 1);
+        }
+
+        [Fact]
+        public void Giang_CoCauTruc_GiangDuoiVaiTietDienLon()
+        {
+            var kc = Dung(Mau2).KetCau;
+            Assert.NotNull(kc.GiangCotDuoi);
+            Assert.Contains(kc.GiangCotDs, g => g.TietDien.Ten == kc.GiangCotDuoi!.Ten);
+            Assert.Contains(kc.GiangCotDs, g => g.TietDien.Ten == kc.GiangCot.Ten);
+            // Thanh chống đỉnh cột chạy suốt nhà trên mỗi hàng cột biên
+            foreach (var g in kc.ThanhChongDs.Where(t => t.Ma == "CD").GroupBy(t => t.Y0))
+                Assert.True(g.Sum(t => t.ChieuDai) >= Dung(Mau2).LuoiTruc.ChieuDai - 2000);
+        }
+
+        // ───────────── Định vị móng ─────────────
+
+        [Theory]
+        [InlineData(Mau1)]
+        [InlineData(Mau2)]
+        [InlineData(Mau3)]
+        public void Mong_MoiCotCoMong_KhongChong_ApLucDat(string tep)
+        {
+            var m = Dung(tep);
+            var kc = m.KetCau;
+            foreach (var c in m.Cot)
+            {
+                var ms = kc.Mong.Where(x => { var t = kc.TimLoaiMong(x.Ma)!; return Math.Abs(c.X - x.X) <= t.Bx / 2 + 1 && Math.Abs(c.Y - x.Y) <= t.By / 2 + 1; }).ToList();
+                Assert.True(ms.Count == 1, $"{tep}: cột {c.ViTri} nằm trên {ms.Count} móng");
+                var lm = kc.TimLoaiMong(ms[0].Ma)!;
+                // Cột đơn: tâm móng trùng tâm cột
+                if (lm.CotTren.Count == 1 && lm.Loai != LoaiMongDinhVi.Bang) { Assert.Equal(c.X, ms[0].X, 0); Assert.Equal(c.Y, ms[0].Y, 0); }
+            }
+            for (int i = 0; i < kc.Mong.Count; i++)
+                for (int j = i + 1; j < kc.Mong.Count; j++)
+                {
+                    var a = kc.Mong[i]; var b = kc.Mong[j];
+                    var ta = kc.TimLoaiMong(a.Ma)!; var tb = kc.TimLoaiMong(b.Ma)!;
+                    bool chong = Math.Abs(a.X - b.X) < (ta.Bx + tb.Bx) / 2 - 1 && Math.Abs(a.Y - b.Y) < (ta.By + tb.By) / 2 - 1;
+                    Assert.False(chong, $"{tep}: móng {a.Ma}@{a.X},{a.Y} chồng {b.Ma}@{b.X},{b.Y}");
+                }
+            foreach (var t in kc.LoaiMong.Where(t => t.Loai != LoaiMongDinhVi.Coc))
+            {
+                Assert.True(t.ApLucTb <= kc.SucChiuTai + 0.5, $"{t.Ma}: p_tb {t.ApLucTb}");
+                Assert.True(t.ApLucMax <= 1.2 * kc.SucChiuTai + 0.5, $"{t.Ma}: p_max {t.ApLucMax}");
+            }
+            Assert.Equal(kc.Mong.Count, kc.LoaiMong.Sum(t => t.SoLuong));
+        }
+
+        [Fact]
+        public void Mong_NenYeuChuyenSangCoc_NenTotMongDon()
+        {
+            Assert.All(Dung(Mau2).KetCau.LoaiMong, t => Assert.Equal(LoaiMongDinhVi.Coc, t.Loai)); // R = 70 < 80
+            Assert.All(Dung(Mau1).KetCau.LoaiMong, t => Assert.Equal(LoaiMongDinhVi.Don, t.Loai));
+            var ct = Doc(Mau1);
+            ct.KetCau!.DiaChat!.SucChiuTai = 60;
+            var kc = Dung(ct).KetCau;
+            Assert.All(kc.LoaiMong, t => Assert.Equal(LoaiMongDinhVi.Coc, t.Loai));
+            // Cọc nằm trong đài, cách mép ≥ 1d
+            foreach (var t in kc.LoaiMong)
+                Assert.All(t.Coc, p => Assert.True(Math.Abs(p.X) + t.CanhCoc / 2 <= t.Bx / 2 + 1 && Math.Abs(p.Y) + t.CanhCoc / 2 <= t.By / 2 + 1));
+        }
+
+        [Fact]
+        public void Mong_VanPhongMongBang_GiangMongNoiCacMong()
+        {
+            var kc = Dung(Mau3).KetCau;
+            Assert.Contains(kc.LoaiMong, t => t.Loai == LoaiMongDinhVi.Bang);
+            Assert.NotEmpty(kc.GiangMong);
+            // Hai đầu giằng móng nằm trong phạm vi một móng (gối lên cổ móng / đài)
+            bool TrongMong(double x, double y) => kc.Mong.Any(mg => { var t = kc.TimLoaiMong(mg.Ma)!; return Math.Abs(x - mg.X) <= t.Bx / 2 + 1 && Math.Abs(y - mg.Y) <= t.By / 2 + 1; });
+            Assert.All(kc.GiangMong, g => Assert.True(TrongMong(g.X0, g.Y0) && TrongMong(g.X1, g.Y1), $"{g.Ma} {g.X0},{g.Y0}→{g.X1},{g.Y1}"));
+        }
+
+        // ───────────── Bản vẽ ─────────────
+
+        [Theory]
+        [InlineData(Mau1, 8)]
+        [InlineData(Mau2, 8)]
+        [InlineData(Mau3, 9)]
+        public void BoBanVeKetCau_DuToVaTuKiemTraSach(string tep, int soTo)
+        {
+            var m = Dung(tep);
+            var c = ChuanBanVe.MacDinh();
+            var ds = BoBanVeKetCau.Lap(m, c, new TuyChonMatBang { Ngay = "01/01/2027" });
+            Assert.Equal(soTo, ds.Count);
+            foreach (var muc in ds)
+            {
+                var to = muc.Tao();
+                Assert.Empty(to.GhiChuBoCuc);
+                var loi = KiemTraBanVe.KiemTra(to, c);
+                Assert.True(loi.Count == 0, $"{muc.Duoi}:\n" + string.Join("\n", loi));
+            }
+            Assert.Contains(ds, d => d.Duoi == "KC-CT-LIEN-KET");
+        }
+    }
+}

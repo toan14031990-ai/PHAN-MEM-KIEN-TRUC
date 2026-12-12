@@ -66,6 +66,21 @@ của tệp mô hình; bỏ trống thì lấy cấu hình. Muốn có DWG: mở
 
 Đo tỷ lệ in trên PDF: `python tools/do_ty_le.py KT.pdf 4 150 1 2 6000` (trang 4, tỷ lệ 1:150, trục 1–2 cách 6000 mm).
 
+### Xuất bộ bản vẽ kết cấu (mốc 6)
+
+```bash
+dotnet run --project src/NhaXuong.Cli -- ketcau mau/mau1_thep_1nhip_24x72.json -o ket_qua/KC --png
+# rút gọn: nhaxuong ketcau <file.json> -o <thu_muc> [--png] [--kho A1] [--ngay dd/MM/yyyy] [--quy-tac-ket-cau <tep.json>]
+```
+
+Dựng mô hình kết cấu từ cùng lưới trục / cột / mái của kiến trúc (khung ngang, vai cột, dầm cầu trục, xà gồ, giằng, văn phòng BTCT, móng),
+in tóm tắt và các mục kiểm tra (cao độ khớp kiến trúc, cầu trục, liên kết, giằng theo khối nhiệt độ, xà gồ, móng), rồi xuất mỗi tờ một DXF
+`<ten>_KC-MB-MONG.dxf`, `_KC-CT-MONG`, `_KC-MB-COT`, `_KC-KHUNG-NGANG`, `_KC-MB-MAI`, `_KC-GIANG-COT`, `_KC-CT-LIEN-KET`,
+`_KC-THEP-BTCT` (khi có cấu kiện BTCT), `_KC-THONG-KE`; `--png` render ảnh cạnh DXF. Tiết diện là **sơ bộ** (nhập hoặc theo cấu hình
+`src/NhaXuong.Core/CauHinh/ket_cau.json`); lệnh `kiemtra` cũng in phần tóm tắt kết cấu.
+
+Tuỳ chọn của lệnh `ve`:
+
 | Tuỳ chọn | Ý nghĩa |
 |---|---|
 | `-o <thu_muc>` | Thư mục ghi tệp DXF |
@@ -91,7 +106,7 @@ Mã thoát: `0` thành công · `1` sai cú pháp lệnh · `2` dữ liệu nh�
 
 ```json
 {
-  "schemaVersion": "1.3",
+  "schemaVersion": "1.4",
   "thongTin": { "ten": "Xưởng cơ khí", "maHoSo": "NX01",
                 "diaDiem": { "ten": "Bắc Ninh", "vungGio": "II-B", "dangDiaHinh": "B" } },
   "khoiNha": {
@@ -146,7 +161,23 @@ Mã thoát: `0` thành công · `1` sai cú pháp lệnh · `2` dữ liệu nh�
 }
 ```
 
-Ba tệp mẫu đầy đủ nằm trong [`mau/`](mau), kết quả DXF + PNG của chúng trong [`mau/ket_qua/`](mau/ket_qua); bộ hồ sơ PDF A1 + DXF theo tờ trong [`mau/ket_qua_moc5/`](mau/ket_qua_moc5).
+Khai báo kết cấu (schema 1.4, mọi mục tuỳ chọn; bỏ trống thì lấy `ket_cau.json`):
+
+```json
+"ketCau": {
+  "diaChat": { "sucChiuTai": 150, "chieuSauChonMong": 1500, "moTa": "Sét pha dẻo cứng" },  // R (kPa), đáy móng (mm)
+  "chanCot": "TuDong",                       // "Ngam" | "Khop"; tự động: thép có cầu trục → ngàm, không → khớp; BTCT → ngàm
+  "loaiMong": "TuDong",                      // "Don" | "Bang" | "Coc"; tự động chuyển cọc khi R < 80 kPa hoặc cạnh móng > 4 m
+  "loaiMongVanPhong": "Bang",
+  "coc": { "canh": 300, "chieuDai": 18000, "sucChiuTai": 450 },
+  "cotBien": { "h": 600, "b": 250 }, "keo": { "h": 600, "b": 200 }, "nach": { "h": 900 },
+  "xaGoMai": { "h": 200, "khoangCach": 1200 },  // khoảng cách mặc định theo loại tôn
+  "giangMai": "Φ20", "giangCot": "Φ22", "khoangGiang": [2, 11],  // khoang giằng: số thứ tự bước cột
+  "vanPhong": { "sanDay": 120, "damB": 220, "damH": 500, "cotB": 300, "cotH": 300 }
+}
+```
+
+Ba tệp mẫu đầy đủ nằm trong [`mau/`](mau), kết quả DXF + PNG của chúng trong [`mau/ket_qua/`](mau/ket_qua); bộ hồ sơ PDF A1 + DXF theo tờ trong [`mau/ket_qua_moc5/`](mau/ket_qua_moc5); bộ bản vẽ kết cấu (DXF + PNG từng tờ, PDF gộp) trong [`mau/ket_qua_moc6/`](mau/ket_qua_moc6).
 
 ## Cấu trúc solution
 
@@ -159,7 +190,9 @@ NhaXuong.sln
 │  ├─ LuuTru/               Đọc/ghi JSON có phiên bản schema
 │  ├─ QuyTac/BoTriKienTruc*  Tường bao, vách, văn phòng, tự bố trí + kiểm tra cửa, mã cửa, nền, ký hiệu mặt cắt/đứng,
 │  │                         mái (BoTriKienTruc.Mai: mặt mái, máng xối, ống thoát nước, cửa trời, tấm lấy sáng, cao độ, khe hở cầu trục)
-│  └─ CauHinh/              quy_tac_thiet_ke.json, kien_truc.json (nhúng sẵn): bước quy chuẩn, giới hạn khe nhiệt kèm nguồn TCVN, quy tắc kiến trúc
+│  ├─ KetCau/               Mô hình kết cấu (MoHinhKetCau: khung ngang, cột, dầm cầu trục, xà gồ, giằng, móng, văn phòng, cốt thép sơ bộ, kiểm tra)
+│  │                         và DungKetCau (dựng từ lưới trục / cột / mái kiến trúc + ket_cau.json)
+│  └─ CauHinh/              quy_tac_thiet_ke.json, kien_truc.json, ket_cau.json (nhúng sẵn): bước quy chuẩn, giới hạn khe nhiệt kèm nguồn TCVN, quy tắc kiến trúc
 ├─ src/NhaXuong.Drawing     net48 + net8.0 (netDxf chỉ phát hành cho net48/net6+)
 │  ├─ TrungGian/            Lớp vẽ trung gian: đường, đa tuyến, chữ, kích thước, tô, block, tờ giấy
 │  ├─ BoGhi/                IBoGhiBanVe + BoGhiDxf (netDxf), BoGhiHoSoDxf (layout + viewport mỗi tờ), BoGhiPdf (PDFsharp, vector)
@@ -167,10 +200,12 @@ NhaXuong.sln
 │  ├─ BanVe/                ToGiay, MatBangCoSo, MatBangDinhVi, MatBangKienTruc (cả nhà / từng tầng văn phòng), BangThongKeCua,
 │  │                         MatBangMai, HinhDungCoSo (cao độ, ghi chú vật liệu, ký hiệu chi tiết), MatDung, MatCat,
 │  │                         ChiTietCauThang, ChiTietCua
+│  ├─ BanVe/KetCau/         Bộ bản vẽ KC: MB móng, chi tiết móng, MB định vị cột, sơ đồ khung ngang, MB kết cấu mái, hệ giằng cột,
+│  │                         chi tiết liên kết, thép BTCT – sàn văn phòng, thống kê thép (BoBanVeKetCau: danh mục, số tờ)
 │  ├─ HoSo/                 XepHoSo (xếp hình lên tờ, chọn tỷ lệ, tách tờ, đánh số), ToDacBiet (bìa, danh mục, ghi chú chung)
 │  └─ CauHinh/              chuan_ban_ve.json, thu_vien_cua.json, ho_so.json (nhúng sẵn): layer, chữ, dim, khổ giấy, mẫu khung tên, block cửa, bộ hồ sơ
 ├─ src/NhaXuong.Cli         net8.0 – lệnh `nhaxuong`
-├─ tests/NhaXuong.Tests     xUnit – chia trục, đặt tên trục, kiểm tra dữ liệu, bố trí cột, khe nhiệt, bản vẽ
+├─ tests/NhaXuong.Tests     xUnit – chia trục, đặt tên trục, kiểm tra dữ liệu, bố trí cột, khe nhiệt, bản vẽ, kết cấu (xà gồ, giằng, móng)
 ├─ mau/                     3 mô hình mẫu + ket_qua/ (DXF, PNG) + ket_qua_moc5/ (PDF A1 + DXF theo tờ)
 └─ tools/                   ve_png.py (DXF → PNG), pdf_png.py (PDF → PNG từng trang), do_ty_le.py (đo tỷ lệ in trên PDF)
 ```

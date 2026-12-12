@@ -29,7 +29,12 @@ Cách dùng:
                                                    Xuất BỘ HỒ SƠ KIẾN TRÚC: bìa, danh mục, ghi chú chung, các tờ
                                                    bản vẽ đã xếp khổ (tự chọn tỷ lệ, xếp nhiều hình / tách tờ),
                                                    khung tên đánh số KT-01…; ra 1 tệp PDF nhiều trang + DXF theo tờ
-  nhaxuong kiemtra <tep.json> [tuỳ chọn]           Chỉ kiểm tra dữ liệu nhập
+  nhaxuong ketcau <tep.json> -o <thu_muc> [tuỳ chọn]
+                                                   Dựng mô hình kết cấu (khung, cầu trục, xà gồ, giằng, móng,
+                                                   văn phòng BTCT) và xuất BỘ BẢN VẼ KẾT CẤU DXF KC-01…: MB móng,
+                                                   chi tiết móng, MB định vị cột, sơ đồ khung ngang, MB kết cấu
+                                                   mái, hệ giằng cột, chi tiết liên kết, thép BTCT, thống kê
+  nhaxuong kiemtra <tep.json> [tuỳ chọn]           Chỉ kiểm tra dữ liệu nhập (in tóm tắt kết cấu)
 
 Tuỳ chọn:
   --ty-le <100|200|…>        Cố định tỷ lệ (mặc định: tự chọn 1:100 hoặc 1:200)
@@ -38,6 +43,7 @@ Tuỳ chọn:
   --quy-tac <tep.json>       Tệp quy tắc thiết kế thay cho mặc định
   --quy-tac-kien-truc <tep.json>  Tệp quy tắc kiến trúc (tường, cửa, văn phòng, nền) thay cho mặc định
   --thu-vien-cua <tep.json>  Thư viện block cửa (thay block mặc định bằng block công ty)
+  --quy-tac-ket-cau <tep.json>  Quy tắc kết cấu sơ bộ (xà gồ, giằng, liên kết, móng, cốt thép) thay cho mặc định
   --png                      Sau khi xuất DXF, gọi tools/ve_png.py để render ảnh PNG kiểm tra
   --ngay <dd/MM/yyyy>        Ngày ghi trong khung tên
 
@@ -63,6 +69,7 @@ Tuỳ chọn riêng của lệnh xuat:
                     "ve" => Ve(viTri[0], tuyChon),
                     "kiemtra" => KiemTra(viTri[0], tuyChon),
                     "xuat" => Xuat(viTri[0], tuyChon),
+                    "ketcau" => KetCau(viTri[0], tuyChon),
                     _ => SaiLenh(lenh),
                 };
             }
@@ -80,7 +87,7 @@ Tuỳ chọn riêng của lệnh xuat:
                 if (a[i] == "--png" && (i + 1 >= a.Length || a[i + 1].StartsWith("-") || a[i + 1].EndsWith(".json"))) d["png"] = null;
                 else if (a[i] == "--dxf-gop") d["dxf-gop"] = null;
                 else if (a[i] is "-o" or "--ra" or "--ty-le" or "--kho" or "--chuan-ban-ve" or "--quy-tac" or "--ngay" or "--quy-tac-kien-truc" or "--thu-vien-cua"
-                         or "--pdf" or "--dxf" or "--ho-so" or "--png")
+                         or "--pdf" or "--dxf" or "--ho-so" or "--png" or "--quy-tac-ket-cau")
                 {
                     if (i + 1 >= a.Length) throw new ArgumentException($"Tuỳ chọn {a[i]} cần một giá trị.");
                     d[a[i].TrimStart('-')] = a[++i];
@@ -99,7 +106,8 @@ Tuỳ chọn riêng của lệnh xuat:
             if (doc.CongTrinh == null) return (null, "");
             var qt = tc.TryGetValue("quy-tac", out var q) && q != null ? QuyTacThietKe.DocTep(q) : QuyTacThietKe.MacDinh();
             var qkt = tc.TryGetValue("quy-tac-kien-truc", out var qk) && qk != null ? QuyTacKienTruc.DocTep(qk) : QuyTacKienTruc.MacDinh();
-            var kq = DungMoHinh.Dung(doc.CongTrinh, qt, qkt);
+            var qkc = tc.TryGetValue("quy-tac-ket-cau", out var qc) && qc != null ? QuyTacKetCau.DocTep(qc) : QuyTacKetCau.MacDinh();
+            var kq = DungMoHinh.Dung(doc.CongTrinh, qt, qkt, qkc);
             InThongBao(kq.ThongBao);
             return (kq, Path.GetFileNameWithoutExtension(tep));
         }
@@ -109,6 +117,7 @@ Tuỳ chọn riêng của lệnh xuat:
             var (kq, _) = DocVaDung(tep, tc);
             if (kq == null || !kq.ThanhCong) { Console.WriteLine("=> Dữ liệu nhập có lỗi, hãy sửa các ô được nêu ở trên."); return 2; }
             var kt = kq.MoHinh!.KienTruc;
+            TomTatKetCau.In(kq.MoHinh);
             Console.WriteLine($"=> Dữ liệu hợp lệ: {kq.MoHinh.LuoiTruc.TrucNgang.Count} trục ngang, {kq.MoHinh.LuoiTruc.TrucDoc.Count} trục dọc, {kq.MoHinh.Cot.Count} cột, {kt.Tuong.Count} đoạn tường, {kt.Cua.Count} cửa ({kt.ThongKeCua.Count} mã), {kt.Phong.Count} phòng.");
             return 0;
         }
@@ -191,6 +200,42 @@ Tuỳ chọn riêng của lệnh xuat:
                 if (tc.ContainsKey("png")) VePng(duong, to.KhoGiay);
             }
             Console.WriteLine($"=> Bộ bản vẽ {bo.Count} tờ; {m.Cot.Count} cột, {m.KienTruc.Cua.Count} cửa ({m.KienTruc.ThongKeCua.Count} mã).");
+            return tongLoi > 0 ? 3 : 0;
+        }
+
+        private static int KetCau(string tep, Dictionary<string, string?> tc)
+        {
+            if (!tc.TryGetValue("o", out var thuMuc) || thuMuc == null) throw new ArgumentException("Thiếu thư mục đầu ra: -o <thu_muc>.");
+            var (kq, ten) = DocVaDung(tep, tc);
+            if (kq == null || !kq.ThanhCong) { Console.WriteLine("=> Không xuất bản vẽ vì dữ liệu nhập có lỗi."); return 2; }
+            var chuan = tc.TryGetValue("chuan-ban-ve", out var cb) && cb != null ? ChuanBanVe.DocTep(cb) : ChuanBanVe.MacDinh();
+            var tuyChon = new TuyChonMatBang { KhoGiay = tc.TryGetValue("kho", out var k) && k != null ? k : "A1" };
+            if (tc.TryGetValue("ty-le", out var tl) && tl != null)
+                tuyChon.TyLe = int.TryParse(tl, out var t) && t > 0 ? t : throw new ArgumentException($"Tỷ lệ '{tl}' không hợp lệ, ví dụ: --ty-le 200.");
+            if (tc.TryGetValue("ngay", out var ng) && ng != null) tuyChon.Ngay = ng;
+            Directory.CreateDirectory(thuMuc);
+            var m = kq.MoHinh!;
+            TomTatKetCau.In(m);
+            var bo = NhaXuong.Drawing.BanVe.KetCau.BoBanVeKetCau.Lap(m, chuan, tuyChon);
+            int tongLoi = 0;
+            foreach (var muc in bo)
+            {
+                var to = muc.Tao();
+                var duong = Path.Combine(thuMuc, $"{ten}_{muc.Duoi}.dxf");
+                new BoGhiDxf().Ghi(to, chuan, duong);
+                foreach (var g in to.GhiChuBoCuc) Console.WriteLine("[CẢNH BÁO] " + g);
+                Console.WriteLine($"=> Đã xuất {duong} ({to.KyHieu}: {to.Ten}, khổ {to.KhoGiay}, tỷ lệ {(to.TyLe == 1 ? "—" : "1:" + to.TyLe)}).");
+                var loi = KiemTraBanVe.KiemTra(to, chuan);
+                tongLoi += loi.Count;
+                if (loi.Count > 0)
+                {
+                    Console.WriteLine($"[TỰ KIỂM TRA] {loi.Count} vấn đề trình bày:");
+                    foreach (var l in loi.Take(30)) Console.WriteLine("  - " + l);
+                }
+                else Console.WriteLine("[TỰ KIỂM TRA] Không phát hiện chữ chồng chữ, chữ đè đường kích thước, hatch hỏng hay tràn khung.");
+                if (tc.ContainsKey("png")) VePng(duong, to.KhoGiay);
+            }
+            Console.WriteLine($"=> Bộ bản vẽ kết cấu {bo.Count} tờ.");
             return tongLoi > 0 ? 3 : 0;
         }
 

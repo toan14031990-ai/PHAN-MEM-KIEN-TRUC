@@ -1,0 +1,59 @@
+{
+  "ghiChu": "Quy tắc kết cấu SƠ BỘ (mốc 6): tiết diện kinh nghiệm, bố trí xà gồ/giằng, liên kết, móng, cốt thép sơ bộ. Kỹ sư thay bằng chuẩn công ty; tiết diện tính toán do mốc thiết kế tiết diện chọn.",
+  "thep": {
+    "banBung": [ { "toiDa": 400, "day": 6 }, { "toiDa": 700, "day": 8 }, { "toiDa": 1000, "day": 10 }, { "toiDa": 99999, "day": 12 } ],
+    "banCanh": [ { "toiDa": 200, "day": 10 }, { "toiDa": 250, "day": 12 }, { "toiDa": 320, "day": 14 }, { "toiDa": 99999, "day": 16 } ],
+    "cotHoiTw": 6, "cotHoiTf": 8,
+    "eThep": 210000, "eBetong": 27500, "capBeTong": "B20", "macThep": "CCT38 (Q235B)",
+    "nguon": "Chiều dày bản theo kinh nghiệm nhà thép tiền chế (h_w/t_w ≤ 100, b_f/t_f ≤ 20); E thép theo TCVN 5575, E bê tông B20 theo TCVN 5574:2018 bảng 10"
+  },
+  "xaGo": {
+    "khoangCachMaiTheoTon": { "SongVuong": 1200, "SongTron": 1000, "KlipLok": 1500, "SeamLock": 1500 },
+    "maiB": 50, "maiC": 20, "maiT": 2.0, "cachMepMai": 150, "cachNoc": 150,
+    "tuongH": 150, "tuongB": 50, "tuongC": 20, "tuongT": 1.8, "khoangCachTuong": 1500, "cachDinhTuongXay": 100,
+    "buocMotHang": 6000, "duongKinhThanhChong": 12,
+    "nguon": "Khoảng cách xà gồ theo khả năng vượt nhịp tôn của nhà sản xuất (tôn sóng vuông 0,45–0,47 ≤ 1,2 m); thanh chống xà gồ theo kinh nghiệm thiết kế"
+  },
+  "giang": {
+    "giangMai": "Φ20", "giangCot": "Φ22", "giangCotTrenCauTruc": "L75x6", "giangCotDuoiCauTruc": "2L75x6", "thanhChong": "D114x4",
+    "rongOGiangMai": 7500, "khoangCachKhoangGiangToiDa": 60000,
+    "nguon": "Bố trí giằng theo TCVN 5575:2012 mục 15 (khoang giằng ở đầu khối nhiệt độ hoặc khoang thứ 2, khoảng cách giữa các khoang giằng); tiết diện theo kinh nghiệm"
+  },
+  "chanCot": {
+    "soBuLongKhop": 4, "duongKinhKhop": 24, "soBuLongNgam": 6, "soBuLongNgamCotLon": 8, "cotLonH": 600,
+    "duongKinhNgam": 27, "duongKinhNgamCauTrucLon": 30, "cauTrucLonTu": 10,
+    "dayBanDeKhop": 20, "dayBanDeNgam": 30, "vuonH": 100, "vuonB": 75, "heSoNeo": 25, "dayBanMa": 12, "dayBanBichKeo": 20,
+    "macBuLong": "cấp bền 5.6 (thép C45)", "macBuLongLienKet": "cấp bền 8.8", "duongKinhBuLongLienKet": 20, "chieuCaoDuongHan": 6,
+    "nguon": "Cấu tạo chân cột, bu lông neo theo kinh nghiệm; chiều dài neo ≥ 25d (TCVN 5575, bu lông neo thép CCT38/C45)"
+  },
+  "mong": {
+    "sucChiuTaiMacDinh": 150, "chieuSauChonMongMacDinh": 1500, "nguongCoc": 80, "canhDonToiDa": 4000,
+    "gammaTrungBinh": 20, "tyLeLBNgam": 1.3, "canhToiThieu": 1200, "lamTron": 100, "chieuCaoToiThieu": 400, "tyLeVuonCao": 2.2,
+    "lopLot": 100, "caoDoMatMongThep": -250, "caoDoMatMongBtct": -500, "coMongThemThep": 100, "coMongThemBtct": 100,
+    "giangMongB": 220, "giangMongH": 400, "caoDoDinhGiangMong": -300,
+    "cocCanh": 300, "cocDai": 18000, "cocSucChiuTai": 450, "heSoKhoangCachCoc": 3, "heSoMepDai": 1, "daiCocCao": 700,
+    "soCocToiThieuNgam": 4, "soCocToiThieuKhop": 2,
+    "bangRongToiThieu": 800, "bangCao": 400, "bangSuonB": 300, "bangSuonH": 600,
+    "nguon": "Kích thước móng sơ bộ: p_tb ≤ R, p_max ≤ 1,2R (TCVN 9362:2012); số cọc n = 1,2N/P_c; khoảng cách cọc ≥ 3d (TCVN 10304:2014). Tải chân cột ước lượng, bộ giải nội lực sẽ thay"
+  },
+  "taiSoBo": {
+    "maiThep": 0.95, "maiBtct": 1.1, "tuongBaoChe": 0.2, "apLucGioSoBo": 0.8, "heSoGio": 1.2, "sanVanPhong": 8.0,
+    "pMaxTheoSucNang": [ { "toiDa": 3.2, "day": 35 }, { "toiDa": 5, "day": 55 }, { "toiDa": 10, "day": 90 }, { "toiDa": 16, "day": 135 }, { "toiDa": 20, "day": 165 }, { "toiDa": 32, "day": 250 }, { "toiDa": 50, "day": 390 } ],
+    "tongTungDoDahAnhHuong": 1.8, "heSoCauTruc": 1.1,
+    "nguon": "Tải ước lượng chỉ để chọn móng sơ bộ (mái thép ≈ 0,95 kN/m² tính toán gồm tôn, xà gồ, kèo, hoạt tải 0,3 kN/m² × 1,3 theo TCVN 2737); P_max tham khảo catalogue cầu trục, kỹ sư thay theo số liệu hãng"
+  },
+  "cotThep": {
+    "hamLuongCot": 0.012, "hamLuongDamDuoi": 0.008, "hamLuongDamTren": 0.004, "hamLuongMong": 0.0015,
+    "duongKinhChu": [ 16, 18, 20, 22, 25, 28 ], "daiPhi": 8, "daiBuocDau": 100, "daiBuocGiua": 200,
+    "lopBaoVeCot": 30, "lopBaoVeMong": 50, "mongPhiToiThieu": 12, "mongBuocToiDa": 200, "sanPhi": 8, "sanBuoc": 200,
+    "macThepChu": "CB400-V", "macThepDai": "CB240-T",
+    "nguon": "Cốt thép SƠ BỘ theo hàm lượng kinh nghiệm và cấu tạo tối thiểu TCVN 5574:2018 (μ_min, lớp bảo vệ, bước đai); thép tính toán ở mốc thiết kế tiết diện"
+  },
+  "vanPhong": { "sanDay": 120, "damB": 220, "damTyLe": 12, "damHMin": 350, "nguon": "Sơ bộ h_dầm = L/12, sàn 120 (kinh nghiệm)" },
+  "moiNoi": { "doanKeoToiDa": 12000, "nguon": "Chiều dài đoạn kèo theo điều kiện vận chuyển (≤ 12 m)" },
+  "ray": [
+    { "sucNangToiDa": 5, "ten": "Ray P24", "h": 107, "b": 92, "kgM": 24.0 },
+    { "sucNangToiDa": 20, "ten": "Ray P38", "h": 135, "b": 114, "kgM": 38.7 },
+    { "sucNangToiDa": 50, "ten": "Ray KP70", "h": 120, "b": 120, "kgM": 52.8 }
+  ]
+}
