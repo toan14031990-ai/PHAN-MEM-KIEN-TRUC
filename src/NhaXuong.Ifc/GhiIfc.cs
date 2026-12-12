@@ -35,7 +35,7 @@ namespace NhaXuong.Ifc
     /// Lớp: IfcGrid (lưới trục), IfcBuildingStorey (cao độ), IfcColumn, IfcBeam (kèo, dầm, dầm cầu trục, giằng móng),
     /// IfcMember (xà gồ, giằng, thanh chống), IfcWall, IfcSlab (nền, sàn, mặt mái trong IfcRoof), IfcFooting, IfcPile,
     /// IfcOpeningElement + IfcDoor / IfcWindow. Hình học: khối quét theo tiết diện tham số (IfcIShapeProfileDef…),
-    /// nách khung bằng IfcExtrudedAreaSolidTapered; vật liệu, Pset_*Common, Pset NhaXuong_ThongTin, khối lượng cơ bản.</summary>
+    /// nách khung bằng khối đa diện IfcFacetedBrep; vật liệu, Pset_*Common, Pset NhaXuong_ThongTin, khối lượng cơ bản.</summary>
     public static class GhiIfc
     {
         public static string LopIfc(NhomPhanTu n) => n switch
@@ -444,10 +444,14 @@ namespace NhaXuong.Ifc
                 var viTri = Truc3(new Diem3(0, 0, 0));
                 var p0 = Profile(t.TdDau, t.LechDau);
                 R khoi; string loai = "SweptSolid";
-                if (t.Vat && t.TdDau.Dang == t.TdCuoi.Dang)
+                var vienDau = t.Vat && t.TdDau.Dang == t.TdCuoi.Dang ? Vien(t.TdDau, t.LechDau) : null;
+                var vienCuoi = vienDau != null ? Vien(t.TdCuoi, t.LechCuoi) : null;
+                if (vienDau != null && vienCuoi != null && vienDau.Count == vienCuoi.Count)
                 {
-                    khoi = _w.Them("IFCEXTRUDEDAREASOLIDTAPERED", p0, viTri, Huong(Diem3.TrucZ), L, Profile(t.TdCuoi, t.LechCuoi));
-                    loai = "AdvancedSweptSolid";
+                    // Thanh vát (nách khung): khối đa diện đúng hình (mặt bên là hình thang phẳng vì cạnh tương ứng song song) –
+                    // Revit, Tekla, mọi viewer đọc được, không phụ thuộc IfcExtrudedAreaSolidTapered.
+                    khoi = KhoiVat(vienDau, vienCuoi, L);
+                    loai = "Brep";
                 }
                 else khoi = Ep(p0, viTri, Diem3.TrucZ, L);
                 var truc = _w.Them("IFCPOLYLINE", new[] { Diem(0, 0, 0), Diem(0, 0, L) });
@@ -456,6 +460,32 @@ namespace NhaXuong.Ifc
                 string td = t.Vat ? $"{t.TdDau.Ten} → {t.TdCuoi.Ten}" : t.TdDau.Ten;
                 ThuocTinh(e, t, td, t.TdDau.NguonGoc);
                 KhoiLuong(e, t, dai: Math.Round(L, 1), theTich: t.TheTich, kg: t.TdDau.VatLieu == VatLieuKc.Thep ? t.KhoiLuong : null);
+            }
+
+            /// <summary>Đường bao tiết diện (ngược chiều kim đồng hồ, toạ độ profile, đã dời lech) cho khối vát; null nếu dạng chưa hỗ trợ.</summary>
+            private static List<Diem2>? Vien(TietDienKc t, double lech)
+            {
+                double b = t.B / 2, h = t.H / 2, w = t.Tw / 2, f = t.Tf;
+                List<Diem2> d;
+                if (t.Dang == DangTietDien.I && t.Tw > 0 && t.Tf > 0)
+                    d = new List<Diem2> { new(-b, -h), new(b, -h), new(b, -h + f), new(w, -h + f), new(w, h - f), new(b, h - f), new(b, h), new(-b, h), new(-b, h - f), new(-w, h - f), new(-w, -h + f), new(-b, -h + f) };
+                else if (t.Dang == DangTietDien.ChuNhat) d = new List<Diem2> { new(-b, -h), new(b, -h), new(b, h), new(-b, h) };
+                else return null;
+                return d.Select(p => new Diem2(p.X, p.Y - lech)).ToList();
+            }
+
+            private R KhoiVat(List<Diem2> dau, List<Diem2> cuoi, double L)
+            {
+                R Mat(IEnumerable<Diem3> pts) => _w.Them("IFCFACE", new[] { _w.Them("IFCFACEOUTERBOUND", _w.Them("IFCPOLYLOOP", pts.Select(Diem).ToList()), true) });
+                var p = dau.Select(q => new Diem3(q.X, q.Y, 0)).ToList();
+                var q2 = cuoi.Select(q => new Diem3(q.X, q.Y, L)).ToList();
+                var mat = new List<R> { Mat(Enumerable.Reverse(p)), Mat(q2) };
+                for (int i = 0; i < p.Count; i++)
+                {
+                    int j = (i + 1) % p.Count;
+                    mat.Add(Mat(new[] { p[i], p[j], q2[j], q2[i] }));
+                }
+                return _w.Them("IFCFACETEDBREP", _w.Them("IFCCLOSEDSHELL", mat));
             }
 
             private readonly Dictionary<string, (R Dat, Tuong3D W)> _tuongDat = new();

@@ -193,7 +193,8 @@ def main():
         e = f.by_guid(k["gid"])
         M = upl.get_local_placement(e.ObjectPlacement)
         o = M[:3, 3]
-        L = e.Representation.Representations[0].Items[0].Depth
+        truc = [r for r in e.Representation.Representations if r.RepresentationIdentifier == "Axis"][0]
+        L = truc.Items[0].Points[-1].Coordinates[2]  # biểu diễn Axis: đường tim 0 → L theo z cục bộ
         cuoi = (M @ np.array([0, 0, L, 1]))[:3]
         for q in (o, cuoi):
             gan = [c for c in cot_khung if abs(c["dau"][0] - q[0]) < 1 and abs(abs(q[1] - c["dau"][1]) - c["h"] / 2) < 1 and c["dau"][2] < q[2] <= c["cuoi"][2] + 1]

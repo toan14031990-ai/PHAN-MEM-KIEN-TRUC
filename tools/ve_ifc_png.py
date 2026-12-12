@@ -15,7 +15,7 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("ifc"); ap.add_argument("png")
     ap.add_argument("--goc", default="28,-58", help="elev,azim")
-    ap.add_argument("--bo", default="", help="lớp IFC bỏ qua, cách nhau dấu phẩy")
+    ap.add_argument("--bo", default="", help="lớp IFC bỏ qua, cách nhau dấu phẩy; dạng Lop:PredefinedType để bỏ riêng một loại, vd IfcSlab:BASESLAB")
     ap.add_argument("--tieu-de", default="")
     a = ap.parse_args()
     f = ifcopenshell.open(a.ifc)
@@ -29,8 +29,9 @@ def main():
     while True:
         sh = it.get()
         e = f.by_id(sh.id)
-        if e.is_a() not in bo and not e.is_a("IfcOpeningElement"):
-            v = np.array(sh.geometry.verts).reshape(-1, 3) / 1000.0
+        loai = f"{e.is_a()}:{getattr(e, 'PredefinedType', '')}"
+        if e.is_a() not in bo and loai not in bo and not e.is_a("IfcOpeningElement"):
+            v = np.array(sh.geometry.verts).reshape(-1, 3)  # IfcOpenShell trả về mét
             fa = np.array(sh.geometry.faces).reshape(-1, 3)
             mats = sh.geometry.materials
             mid = list(sh.geometry.material_ids)

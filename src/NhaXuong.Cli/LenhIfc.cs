@@ -28,8 +28,9 @@ Tiết diện lấy từ mô hình đưa vào: dùng <goc>_DA-THIET-KE.json củ
 
 Tuỳ chọn:
   --xuat <ten.ifc>            Tệp IFC đầu ra (bắt buộc)
-  --kiem-tra                  Ghi thêm <ten>_KIEM-TRA-IFC.json (giá trị kỳ vọng) và chạy tools/kiem_tra_ifc.py
-                              (python3 + ifcopenshell) để mở lại tệp, kiểm tra đủ đối tượng, đúng vị trí
+  --kiem-tra                  Ghi thêm <ten>_KIEM-TRA-IFC.json (giá trị kỳ vọng), chạy tools/kiem_tra_ifc.py
+                              (python3 + ifcopenshell) mở lại tệp, kiểm tra đủ đối tượng, đúng vị trí,
+                              ghi <ten>_BAO-CAO-KIEM-TRA-IFC.md
   --tac-gia <ten>             Tác giả ghi trong tệp
   --ngay <dd/MM/yyyy>         Ngày ghi trong tệp (mặc định hôm nay)
   --quy-tac, --quy-tac-kien-truc, --quy-tac-ket-cau <tep.json>   Như các lệnh khác
@@ -73,7 +74,7 @@ KẾT QUẢ LÀ THIẾT KẾ SƠ BỘ DO PHẦN MỀM HỖ TRỢ – kỹ sư c�
             var ifc = GhiIfc.Ghi(m3, Path.GetFileName(duong), tuyChon);
             File.WriteAllText(duong, ifc.NoiDung, new UTF8Encoding(false));
 
-            Console.WriteLine($"=> Đã xuất {duong} ({new FileInfo(duong).Length / 1024.0:0} KB, {ifc.SoThucThe} thực thể, {sw.Elapsed.TotalSeconds:0.0} s).");
+            Console.WriteLine($"=> Đã xuất {xuat} ({new FileInfo(duong).Length / 1024.0:0} KB, {ifc.SoThucThe} thực thể, {sw.Elapsed.TotalSeconds:0.0} s).");
             Console.WriteLine($"   Cao độ: {string.Join("; ", m3.CaoDo.Select(c => c.Ten))}");
             Console.WriteLine($"   Lưới trục: {m3.Truc.Count(t => t.Ngang)} trục ngang, {m3.Truc.Count(t => !t.Ngang)} trục dọc.");
             foreach (var kv in ifc.DemLop.OrderBy(k => k.Key)) Console.WriteLine($"   {kv.Key,-20} {kv.Value,6}");
@@ -83,12 +84,13 @@ KẾT QUẢ LÀ THIẾT KẾ SƠ BỘ DO PHẦN MỀM HỖ TRỢ – kỹ sư c�
             if (!tc.ContainsKey("kiem-tra")) return 0;
             var bang = Path.Combine(Path.GetDirectoryName(duong)!, Path.GetFileNameWithoutExtension(duong) + "_KIEM-TRA-IFC.json");
             File.WriteAllText(bang, BangKiemTraIfc.Tao(m3, ifc, Path.GetFileName(duong)), new UTF8Encoding(false));
-            Console.WriteLine($"=> Đã ghi giá trị kỳ vọng {bang}");
+            var baoCao = Path.Combine(Path.GetDirectoryName(duong)!, Path.GetFileNameWithoutExtension(duong) + "_BAO-CAO-KIEM-TRA-IFC.md");
+            Console.WriteLine($"=> Đã ghi giá trị kỳ vọng {Path.GetFileName(bang)}; báo cáo kiểm tra: {Path.GetFileName(baoCao)}");
             var script = Program.TimScript("kiem_tra_ifc.py");
             if (script == null) { Console.WriteLine("[KIỂM TRA] Không tìm thấy tools/kiem_tra_ifc.py, bỏ qua."); return 0; }
             try
             {
-                var p = Process.Start(new ProcessStartInfo("python3", $"-I \"{script}\" \"{duong}\" \"{bang}\"") { UseShellExecute = false })!;
+                var p = Process.Start(new ProcessStartInfo("python3", $"-I \"{script}\" \"{duong}\" \"{bang}\" --bao-cao \"{baoCao}\"") { UseShellExecute = false })!;
                 p.WaitForExit();
                 if (p.ExitCode == 0) return 0;
                 Console.WriteLine(p.ExitCode == 2 ? "[KIỂM TRA] Cần python3 + ifcopenshell (pip install ifcopenshell)." : "[KIỂM TRA] Có mục KHÔNG ĐẠT (xem báo cáo).");
