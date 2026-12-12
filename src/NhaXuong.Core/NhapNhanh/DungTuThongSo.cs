@@ -156,12 +156,15 @@ namespace NhaXuong.Core.NhapNhanh
                 // Kiểm tra văn phòng dưới cầu trục SAU khi đã tự chọn đỉnh ray (ChinhCauTruc), để thông báo dùng đúng cao độ ray cuối.
                 kiemTraVp = () =>
                 {
-                    var ctVp = ct.CauTruc.FirstOrDefault(c => c.Nhip == nhipVp);
-                    if (ctVp != null)
+                    double caoVp = soTang * caoTang;
+                    foreach (var ctVp in ct.CauTruc.Where(c => c.Nhip == nhipVp))
                     {
-                        double caoVp = soTang * caoTang;
-                        if (caoVp > ctVp.CaoDoDinhRay - ctVp.DamCauTruc.ChieuCao - qkt.CauTruc.KheHoDinhToiThieu)
-                            tb.CanhBao("viTriVanPhong", $"Khối văn phòng {soTang} tầng (cao {ThongSoNhanh.M(caoVp)} m) nằm trong nhịp {nhipVp} có cầu trục, đỉnh ray +{ThongSoNhanh.M(ctVp.CaoDoDinhRay)}: đường chạy cầu trục phải dừng trước trục {(viTri == NhapNhanh.ViTriVanPhong.DauHoiDau ? denN : tuN)} (có chặn cuối ray), hoặc chuyển văn phòng sang nhịp không có cầu trục / ra ngoài nhà. Mô hình hiện CHƯA thể hiện ray dừng giữa nhà (ray chạy suốt), nên lệnh rasoat sẽ báo lỗi CT-03; kỹ sư kiểm tra điểm dừng ray và chặn cuối ray khi triển khai.");
+                        if (caoVp <= ctVp.CaoDoDinhRay - qkt.CauTruc.ChieuCaoRay - ctVp.DamCauTruc.ChieuCao - qkt.CauTruc.KheHoDinhToiThieu) continue;
+                        // Văn phòng ở đầu hồi cao hơn đường chạy: ray, dầm cầu trục dừng trước văn phòng, có chặn cuối ray.
+                        string truc = viTri == NhapNhanh.ViTriVanPhong.DauHoiDau ? denN : tuN;
+                        if (viTri == NhapNhanh.ViTriVanPhong.DauHoiDau) ctVp.TuTrucNgang = denN; else ctVp.DenTrucNgang = tuN;
+                        tb.ThongTin("viTriVanPhong", $"Khối văn phòng {soTang} tầng (cao {ThongSoNhanh.M(caoVp)} m) nằm trong nhịp {nhipVp} có cầu trục, đỉnh ray +{ThongSoNhanh.M(ctVp.CaoDoDinhRay)}: " +
+                            $"đường chạy cầu trục dừng tại trục {truc} trước văn phòng, có chặn cuối ray (dầm cầu trục, ray, vai cột chỉ trong đường chạy). Muốn cầu trục chạy suốt nhà thì chuyển văn phòng sang nhịp không có cầu trục / ra ngoài nhà.");
                     }
                 };
             }

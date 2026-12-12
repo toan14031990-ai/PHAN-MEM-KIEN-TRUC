@@ -89,16 +89,12 @@ namespace NhaXuong.Drawing.BanVe
             {
                 var ct = nhom.First();
                 double y0 = doc[ct.Nhip - 1].ToaDo, y1 = doc[ct.Nhip].ToaDo;
-                double xa = 0, xb = DaiNha;
-                // Cầu trục không chạy vào phạm vi khối văn phòng (nếu văn phòng chiếm trọn nhịp ở đầu hồi).
-                if (vp != null)
-                {
-                    var c0 = Luoi.Tim(vp.TuTrucDoc)!.ToaDo; var c1 = Luoi.Tim(vp.DenTrucDoc)!.ToaDo;
-                    var a0 = Luoi.Tim(vp.TuTrucNgang)!.ToaDo; var a1 = Luoi.Tim(vp.DenTrucNgang)!.ToaDo;
-                    if (c0 <= y0 + 1 && c1 >= y1 - 1) { if (a0 <= 1) xa = a1; else if (a1 >= DaiNha - 1) xb = a0; }
-                }
+                // Đường chạy cầu trục cùng mô hình kết cấu (ray dừng trước văn phòng khi văn phòng cao hơn đường chạy).
+                var dc = DoanChayCauTruc.Tinh(ct, Luoi, _m.QuyTacKienTruc.CauTruc);
+                double xa = dc.X0, xb = dc.X1;
                 foreach (var y in new[] { y0 + ct.TimRayDenTruc, y1 - ct.TimRayDenTruc })
                     _to.Them(new DuongThang("KT-CAUTRUC", new Diem(xa, y), new Diem(xb, y)));
+                VeChanCuoiRay(_to, _m, nhom.Select(c => _m.CongTrinh.CauTruc.IndexOf(c)));
                 string sucNang = string.Join(" + ", nhom.Select(c => (c.SoLuong > 1 ? c.SoLuong + "×" : "") + c.SucNang.ToString("0.##", CultureInfo.InvariantCulture) + " T"));
                 string cd = ct.CheDoLamViec switch { CheDoLamViec.Nhe => "nhẹ", CheDoLamViec.TrungBinh => "trung bình", CheDoLamViec.Nang => "nặng", _ => "rất nặng" };
                 double x = DaiNha / 2;
@@ -113,6 +109,17 @@ namespace NhaXuong.Drawing.BanVe
                 double ym = (y0 + y1) / 2;
                 Them(new Chu { Lop = "KT-CHU", NoiDung = $"CẦU TRỤC Q = {sucNang}", ViTri = new Diem(tot, ym + 0.8 * _s), ChieuCao = _c.CoChu.GhiChu * _s, CanLe = CanLe.GiuaDuoi, KieuChu = "NX_TIEUDE" });
                 Them(new Chu { Lop = "KT-CHU", NoiDung = $"Lk = {DinhDang.Met(ct.NhipCauTruc)}, ray +{(ct.CaoDoDinhRay / 1000).ToString("0.000", CultureInfo.InvariantCulture)}, chế độ {cd}", ViTri = new Diem(tot, ym - 0.8 * _s), ChieuCao = 2.0 * _s, CanLe = CanLe.GiuaTren });
+            }
+        }
+
+        /// <summary>Chặn cuối ray trên mặt bằng: khối chữ nhật (dài × rộng cánh chặn) ở hai đầu mỗi ray, theo mô hình kết cấu.</summary>
+        internal static void VeChanCuoiRay(ToBanVe to, MoHinhDaDung m, IEnumerable<int> cauTruc, string lop = "KT-CAUTRUC")
+        {
+            var ds = new HashSet<int>(cauTruc);
+            foreach (var r in m.KetCau.ChanCuoiRayDs.Where(r => ds.Contains(r.CauTruc)))
+            {
+                double xa = Math.Min(r.X, r.XNgoai), xb = Math.Max(r.X, r.XNgoai), b = r.TietDien.B / 2;
+                to.Them(new DaTuyen(lop, new[] { new Diem(xa, r.Y - b), new Diem(xb, r.Y - b), new Diem(xb, r.Y + b), new Diem(xa, r.Y + b) }, true));
             }
         }
 
@@ -272,7 +279,9 @@ namespace NhaXuong.Drawing.BanVe
                 dong.Add($"Khe nhiệt độ tại trục {string.Join(", ", _m.KheNhiet.Select(k => k.TenTruc))}: cột đôi, tâm mỗi cột cách trục {_m.KheNhiet[0].BeRong / 2:0} mm.");
             if (_m.GioiHanKheNhiet is GioiHanKheNhiet ghk)
                 dong.Add($"Giới hạn khoảng cách khe nhiệt dọc nhà {Met(ghk.Doc)} ({ghk.Nguon}); giá trị lấy từ tệp cấu hình, kỹ sư cần xác nhận.");
-            if (ct.CauTruc.Count > 0) dong.Add("Nét đứt trong nhịp là tim ray cầu trục, cách trục định vị λ ghi trong bảng thông số.");
+            if (ct.CauTruc.Count > 0) dong.Add("Nét đứt trong nhịp là tim ray cầu trục, cách trục định vị λ ghi trong bảng thông số; khối chữ nhật ở hai đầu ray là chặn cuối ray.");
+            foreach (var (i, d) in _m.KetCau.DoanChay.Where(x => !x.Doan.SuotNha))
+                dong.Add($"Cầu trục nhịp {ct.CauTruc[i].Nhip}: đường chạy {d.MoTa}, dừng trước khối văn phòng; chặn cuối ray cách trục {(d.DungDau ? d.TrucDau : d.TrucCuoi)} {DinhDang.Mm(Math.Abs(d.DungDau ? d.XChanDau - d.X0 : d.X1 - d.XChanCuoi))}.");
             dong.Add("Kích thước ký hiệu cột là sơ bộ để định vị; tiết diện chính thức theo bản vẽ kết cấu.");
             dong.Add("Bản vẽ sinh tự động từ mô hình công trình. Kỹ sư có chứng chỉ phải kiểm tra và ký trước khi phát hành.");
             for (int i = 0; i < dong.Count; i++) gc.Hang.Add(new[] { (i + 1) + ".", dong[i] });

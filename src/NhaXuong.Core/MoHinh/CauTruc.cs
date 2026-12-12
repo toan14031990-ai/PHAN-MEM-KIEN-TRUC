@@ -23,6 +23,11 @@ namespace NhaXuong.Core.MoHinh
         public double? ChieuCaoGabarit { get; set; }
         /// <summary>Phần cầu trục vượt ra ngoài tim ray về phía cột (B1), mm. Bỏ trống thì tra bảng cấu hình.</summary>
         public double? B1 { get; set; }
+        /// <summary>Đường chạy cầu trục từ trục ngang này (dầm cầu trục, ray bắt đầu tại đây, có chặn cuối ray). Bỏ trống: từ trục hồi đầu,
+        /// trừ khi khối văn phòng ở đầu hồi cao hơn đường chạy thì phần mềm tự cho ray dừng trước văn phòng.</summary>
+        public string? TuTrucNgang { get; set; }
+        /// <summary>Đường chạy cầu trục đến trục ngang này. Bỏ trống: đến trục hồi cuối (hoặc dừng trước văn phòng như trên).</summary>
+        public string? DenTrucNgang { get; set; }
     }
 
     public sealed class VaiCot

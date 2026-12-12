@@ -136,6 +136,8 @@ namespace NhaXuong.Core.QuyTac
         public bool TrongVanPhong { get; set; }
         /// <summary>Tầng chân thang (văn phòng) hoặc 1 với thang trong xưởng.</summary>
         public int TangChan { get; set; } = 1;
+        /// <summary>Chỉ số ô thang văn phòng (trong MoHinhKienTruc.OThang) khi TrongVanPhong.</summary>
+        public int OThang { get; set; }
         public int TangDinh { get; set; } = 2;
         public double ZChan { get; set; }
         public double ZDinh { get; set; }

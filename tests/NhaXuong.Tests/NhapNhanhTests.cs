@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using NhaXuong.Core.KiemTra;
@@ -125,13 +126,26 @@ namespace NhaXuong.Tests
             Assert.NotNull(ct.KhoiVanPhong);
             Assert.Equal("1", ct.KhoiVanPhong!.TuTrucNgang);
             Assert.Equal("3", ct.KhoiVanPhong.DenTrucNgang); // 12 m làm tròn lên 2 bước 8 m
-            // Văn phòng nằm dưới cầu trục: phải cảnh báo, với cao độ ray CUỐI CÙNG (sau khi tự chọn đỉnh ray).
-            var cb = kq.ThongBao.Single(t => t.MucDo == MucDo.CanhBao && t.DuongDan == "viTriVanPhong");
-            Assert.Contains("đỉnh ray +" + (ct.CauTruc[0].CaoDoDinhRay / 1000.0).ToString("0.##", System.Globalization.CultureInfo.InvariantCulture).Replace(".", ",") + ":", cb.NoiDung);
+            // Văn phòng cao hơn đường chạy cầu trục: ray dừng tại trục 3 trước văn phòng (thông báo dùng cao độ ray CUỐI CÙNG, sau khi tự chọn đỉnh ray).
+            Assert.DoesNotContain(kq.ThongBao, t => t.MucDo == MucDo.CanhBao && t.DuongDan == "viTriVanPhong");
+            var tt = kq.ThongBao.Single(t => t.MucDo == MucDo.ThongTin && t.DuongDan == "viTriVanPhong" && t.NoiDung.Contains("dừng tại trục 3"));
+            Assert.Contains("đỉnh ray +" + (ct.CauTruc[0].CaoDoDinhRay / 1000.0).ToString("0.##", System.Globalization.CultureInfo.InvariantCulture).Replace(".", ",") + ":", tt.NoiDung);
+            // Văn phòng ở nhịp 1: chỉ cầu trục nhịp 1 dừng tại trục 3, cầu trục nhịp 2 chạy suốt nhà.
+            Assert.Equal(("3", (string?)null), (ct.CauTruc[0].TuTrucNgang, ct.CauTruc[0].DenTrucNgang));
+            Assert.Equal(((string?)null, (string?)null), (ct.CauTruc[1].TuTrucNgang, ct.CauTruc[1].DenTrucNgang));
             var dung = DungMoHinh.Dung(ct);
             Assert.True(dung.ThanhCong, string.Join("\n", dung.ThongBao.Where(t => t.MucDo == MucDo.Loi)));
             Assert.Equal(13, dung.MoHinh!.LuoiTruc.TrucNgang.Count);
             Assert.DoesNotContain(dung.ThongBao, t => t.MucDo == MucDo.CanhBao && t.DuongDan.StartsWith("cauTruc["));
+            // Dầm cầu trục, vai cột chỉ trong đường chạy; chặn cuối ray hai đầu mỗi ray.
+            var kc = dung.MoHinh.KetCau;
+            double x3 = dung.MoHinh.LuoiTruc.Tim("3")!.ToaDo;
+            double yB = dung.MoHinh.LuoiTruc.Tim("B")!.ToaDo;
+            Assert.All(kc.DamCauTrucDs.Where(d => d.Y0 < yB), d => Assert.True(Math.Min(d.X0, d.X1) >= x3 - 1));
+            Assert.Contains(kc.DamCauTrucDs, d => d.Y0 > yB && d.X0 < x3 - 1);
+            Assert.All(kc.KhungNgang.Where(k => k.X < x3 - 1), k => Assert.DoesNotContain(k.Vai, v => v.CauTruc == 0));
+            Assert.Equal(2 * 2 * 2, kc.ChanCuoiRayDs.Count);
+            Assert.Contains(kc.ThongKeThepHinh, d => d.CauKien.StartsWith("Chặn cuối ray"));
         }
 
         [Fact]

@@ -83,6 +83,9 @@ namespace NhaXuong.Core.QuyTac
             }
 
             var luoi = LuoiTruc.Dung(buoc, k.Nhip, k.TrucPhu);
+            DoanChayCauTruc.KiemTra(ct, luoi, tb);
+            if (tb.CoLoi) return new KetQuaDung { ThongBao = tb };
+            DoanChayCauTruc.TuDong(ct, luoi, qkt, tb);
             var khe = BoTriCot.XacDinhKheNhiet(k, luoi, qt, tb);
             var cot = BoTriCot.BoTri(ct, luoi, khe, qt);
             var kt = BoTriKienTruc.Dung(ct, luoi, cot, khe, qt, qkt, tb);

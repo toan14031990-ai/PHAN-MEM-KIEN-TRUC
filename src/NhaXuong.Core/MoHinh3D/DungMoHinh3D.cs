@@ -136,6 +136,19 @@ namespace NhaXuong.Core.MoHinh3D
                 t.ThuocTinh["CaoDoMatTren"] = CaoDoChu(dk.ZTren);
             }
             foreach (var d in kc.DamCauTrucDs) Dam(d, NhomPhanTu.DamCauTruc, zVai.HasValue ? Vai : Tang1, $"Dầm cầu trục {d.Ma}", $"DCT/{d.Ma}");
+            foreach (var r in kc.ChanCuoiRayDs)
+            {
+                double zc = r.ZTren + r.TietDien.H / 2;
+                var t = Them(new Thanh3D
+                {
+                    Ma = $"CCR/{r.Ma}", KyHieu = r.Ma, Ten = $"Chặn cuối ray {r.Ma} ({r.TietDien.Ten}, dài {S(r.Dai, "0")})", Nhom = NhomPhanTu.ChanCuoiRay,
+                    Tang = zVai.HasValue ? Vai : Tang1, ViTri = $"X = {S(r.X, "0")}, Y = {S(r.Y, "0")}",
+                    Dau = new Diem3(Math.Min(r.X, r.XNgoai), r.Y, zc), Cuoi = new Diem3(Math.Max(r.X, r.XNgoai), r.Y, zc),
+                    TdDau = r.TietDien, TdCuoi = r.TietDien, VatLieu = VL(r.TietDien), HuongCao = Diem3.TrucZ,
+                });
+                t.ThuocTinh["MatChan"] = $"X = {S(r.X, "0")} (mặt tì giảm chấn)";
+                if (r.DungTruocVanPhong) t.ThuocTinh["DungTruocVanPhong"] = "có (đầu đường chạy dừng trước khối văn phòng)";
+            }
             foreach (var d in kc.DamVanPhong) Dam(d, NhomPhanTu.DamVanPhong, MaTang(d.Tang), $"Dầm sàn văn phòng {d.Ma}", $"DVP/{d.Ma}");
             int ig = 0;
             foreach (var d in kc.GiangMong) Dam(d, NhomPhanTu.GiangMong, Mong, $"Giằng móng {d.Ma}-{++ig}", $"DGM/{ig}");
@@ -234,8 +247,7 @@ namespace NhaXuong.Core.MoHinh3D
                         Ma = $"SAN/T{tang}", KyHieu = $"S{tang}", Ten = $"Sàn văn phòng tầng {tang} dày {S(kc.SanDay, "0")}", Nhom = NhomPhanTu.SanVanPhong, Tang = MaTang(tang),
                         Bien = HopCN(vx0 - e, vy0 - e, vx1 + e, vy1 + e), ZMat = z, Day = kc.SanDay, VatLieu = beTong,
                     });
-                    var th = kt.Thang;
-                    if (th != null && tang > th.TangTu && tang <= th.TangDen)
+                    foreach (var th in kt.OThang.Where(th => tang > th.TangTu && tang <= th.TangDen))
                         s.Lo.Add(HopCN(Math.Min(th.X0, th.X1), Math.Min(th.Y0, th.Y1), Math.Max(th.X0, th.X1), Math.Max(th.Y0, th.Y1)));
                     if (kc.SanThep.DaTinh) s.ThuocTinh["CotThep"] = $"dưới Φ{S(kc.SanThep.PhiDuoi)}a{S(kc.SanThep.BuocDuoi)}, trên Φ{S(kc.SanThep.PhiTren)}a{S(kc.SanThep.BuocTren)}";
                 }
@@ -371,7 +383,7 @@ namespace NhaXuong.Core.MoHinh3D
             if (mai.CuaTroi.Count > 0) kq.ChuaXuat.Add("Cửa trời / mái thông gió trên nóc (chỉ có trên bản vẽ mặt bằng mái, mặt cắt).");
             if (mai.MangXoi.Count > 0) kq.ChuaXuat.Add("Máng xối, sênô, ống thoát nước mái.");
             if (kt.CauThang.Count > 0) kq.ChuaXuat.Add("Cầu thang (có tờ chi tiết; mô hình 3D chỉ để lỗ sàn).");
-            if (kc.DamCauTrucDs.Count > 0) kq.ChuaXuat.Add("Ray cầu trục, vai cột (bản mã đỡ dầm cầu trục), cầu trục.");
+            if (kc.DamCauTrucDs.Count > 0) kq.ChuaXuat.Add("Ray cầu trục, vai cột (bản mã đỡ dầm cầu trục), giảm chấn cao su của chặn cuối ray, cầu trục.");
             kq.ChuaXuat.Add("Bản mã, bu lông liên kết, bản đế chân cột, cốt thép (chỉ ghi thuộc tính).");
             return kq;
         }

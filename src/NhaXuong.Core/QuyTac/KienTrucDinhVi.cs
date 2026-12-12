@@ -208,7 +208,10 @@ namespace NhaXuong.Core.QuyTac
         public List<TuongDinhVi> Tuong { get; set; } = new();
         public List<CuaDinhVi> Cua { get; set; } = new();
         public List<PhongDinhVi> Phong { get; set; } = new();
-        public ThangDinhVi? Thang { get; set; }
+        /// <summary>Các ô thang khối văn phòng (ô 1 ở đầu hành lang phía trong, ô 2 – nếu có – ở đầu hành lang phía lối vào).</summary>
+        public List<ThangDinhVi> OThang { get; set; } = new();
+        /// <summary>Ô thang thứ nhất (giữ cho mã cũ).</summary>
+        public ThangDinhVi? Thang => OThang.Count > 0 ? OThang[0] : null;
         /// <summary>Cầu thang đã chia bậc và kiểm tra (mốc 4); thang văn phòng nhiều tầng có một mục cho mỗi đợt tầng, cùng mã.</summary>
         public List<CauThangDinhVi> CauThang { get; set; } = new();
         public NenDinhVi Nen { get; set; } = new();

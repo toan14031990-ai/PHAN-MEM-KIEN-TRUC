@@ -69,10 +69,39 @@ namespace NhaXuong.Core.QuyTac
             var (sv0, sv1) = dThang == 1 ? (_v0, _c0) : (_c1, _v1);
             var rt = R(ts0, ts1, sv0, sv1);
             double huongHl = dThang == 1 ? 1 : -1;
-            _kq.Thang = new ThangDinhVi { X0 = rt.X0, Y0 = rt.Y0, X1 = rt.X1, Y1 = rt.Y1, TangTu = 1, TangDen = vp.SoTang,
-                HuongHanhLang = _vpTheoY ? new Diem2(huongHl, 0) : new Diem2(0, huongHl) };
+            _kq.OThang.Clear();
+            _kq.OThang.Add(new ThangDinhVi { X0 = rt.X0, Y0 = rt.Y0, X1 = rt.X1, Y1 = rt.Y1, TangTu = 1, TangDen = vp.SoTang,
+                HuongHanhLang = _vpTheoY ? new Diem2(huongHl, 0) : new Diem2(0, huongHl) });
             _uLoiVao = thangCuoi ? _u0 : _u1;
             _dirVao = thangCuoi ? 1 : -1;
+
+            // 3b. Ô thang thứ hai ở đầu hành lang phía lối vào (dải đối diện nếu đủ sâu) khi tầng trên cần hai lối ra.
+            int dThang2 = 0; double ls2 = 0;
+            if (CanThangThuHai(vp, ls, Math.Max(d1, d2), _c1 - _c0, out var lyDo))
+            {
+                // Ưu tiên dải đủ sâu để ô thang quay cạnh ngắn ra hành lang (như ô thang 1); dải đối diện trước, rồi cùng dải.
+                int khac = 3 - dThang;
+                double Sau(int k) => k == 1 ? d1 : d2;
+                dThang2 = new[] { khac, dThang }.Where(k => Sau(k) >= thang.Dai).Concat(new[] { khac, dThang }.Where(k => Sau(k) >= Math.Min(thang.Rong, thang.Dai))).DefaultIfEmpty(dThang).First();
+                double sau2 = dThang2 == 1 ? d1 : d2;
+                ls2 = sau2 >= thang.Dai ? thang.Rong : thang.Dai;
+                double conLai = (_u1 - _u0) - ls2 - (dThang2 == dThang ? ls : 0);
+                if (conLai < 3000)
+                {
+                    _tb.CanhBao("khoiVanPhong.soThang", $"Cần ô thang thứ hai ({lyDo}) nhưng khối văn phòng không đủ dài để đặt ở đầu hành lang đối diện; bố trí thang thoát hiểm ngoài nhà hoặc tăng kích thước văn phòng.");
+                    dThang2 = 0; ls2 = 0;
+                }
+                else
+                {
+                    double t0 = thangCuoi ? _u0 : _u1 - ls2, t1 = thangCuoi ? _u0 + ls2 : _u1;
+                    var (w0, w1) = dThang2 == 1 ? (_v0, _c0) : (_c1, _v1);
+                    var r2 = R(t0, t1, w0, w1);
+                    double h2 = dThang2 == 1 ? 1 : -1;
+                    _kq.OThang.Add(new ThangDinhVi { X0 = r2.X0, Y0 = r2.Y0, X1 = r2.X1, Y1 = r2.Y1, TangTu = 1, TangDen = vp.SoTang,
+                        HuongHanhLang = _vpTheoY ? new Diem2(h2, 0) : new Diem2(0, h2) });
+                    _tb.ThongTin("khoiVanPhong.soThang", $"Bố trí thêm ô thang thứ hai {DinhDang.Mm(Math.Min(thang.Rong, thang.Dai))} × {DinhDang.Mm(Math.Max(thang.Rong, thang.Dai))} ở đầu hành lang phía lối vào: {lyDo}. Đặt khoiVanPhong.soThang = 1 nếu không muốn.");
+                }
+            }
 
             // 4. Phòng từng tầng.
             var ds = vp.Phong.Count > 0 ? vp.Phong : _q.VanPhong.PhongMacDinh.Where(p => p.Tang <= vp.SoTang).ToList();
@@ -95,7 +124,7 @@ namespace NhaXuong.Core.QuyTac
             {
                 var phong = ds.Where(p => p.Tang == t && p.DienTich > 0).ToList();
                 double daiDai = _u1 - _u0;
-                var dai = new[] { (Va: _v0, Vb: _c0, A: daiDai - (dThang == 1 ? ls : 0), Phong: new List<PhongKhaiBao>()), (Va: _c1, Vb: _v1, A: daiDai - (dThang == 2 ? ls : 0), Phong: new List<PhongKhaiBao>()) };
+                var dai = new[] { (Va: _v0, Vb: _c0, A: daiDai - (dThang == 1 ? ls : 0) - (dThang2 == 1 ? ls2 : 0), Phong: new List<PhongKhaiBao>()), (Va: _c1, Vb: _v1, A: daiDai - (dThang == 2 ? ls : 0) - (dThang2 == 2 ? ls2 : 0), Phong: new List<PhongKhaiBao>()) };
                 double DoDay(int k) => dai[k].Vb - dai[k].Va;
                 double TiLe(int k) => dai[k].A <= 0 ? double.MaxValue : dai[k].Phong.Sum(p => p.DienTich) * 1e6 / (dai[k].A * DoDay(k));
                 foreach (var p in phong.Where(p => p.LaWc)) dai[dThang - 1].Phong.Add(p);
@@ -105,6 +134,8 @@ namespace NhaXuong.Core.QuyTac
                 {
                     var (va, vb, A, ph) = dai[k];
                     if (A <= 0) continue;
+                    // Dải có ô thang thứ hai: phòng bắt đầu sau ô thang (tính từ đầu lối vào).
+                    double off = dThang2 == k + 1 ? ls2 : 0;
                     double sauDai = vb - va;
                     var thuong = ph.Where(p => !p.LaWc).ToList();
                     var wc = ph.Where(p => p.LaWc).ToList();
@@ -116,18 +147,18 @@ namespace NhaXuong.Core.QuyTac
                         _tb.CanhBao("khoiVanPhong.phong", $"Tầng {t}: tổng diện tích các phòng {string.Join(", ", ph.Select(p => p.Ten))} vượt chỗ của dải phòng ({DinhDang.Met(A)} × {DinhDang.Met(sauDai)}); thu nhỏ theo tỷ lệ {heSo:0.00}.");
                     }
                     double U(double w) => _uLoiVao + _dirVao * w;
-                    var bienThuong = new List<double> { 0 };
-                    double w0 = 0;
+                    var bienThuong = new List<double> { off };
+                    double w0 = off;
                     foreach (var p in thuong) { w0 += p.DienTich * 1e6 / sauDai * heSo; bienThuong.Add(Math.Abs(DatU(U(w0)) - _uLoiVao)); }
-                    var bienWc = new List<double> { A };
-                    double w1 = A;
+                    var bienWc = new List<double> { off + A };
+                    double w1 = off + A;
                     foreach (var p in wc) { w1 -= p.DienTich * 1e6 / sauDai * heSo; bienWc.Add(Math.Abs(DatU(U(w1)) - _uLoiVao)); }
                     double cuoiThuong = bienThuong[bienThuong.Count - 1], dauWc = bienWc[bienWc.Count - 1];
                     double khe = dauWc - cuoiThuong;
                     if (khe < 1500 - 1e-6)
                     {
                         if (thuong.Count > 0) bienThuong[bienThuong.Count - 1] = dauWc;
-                        else if (wc.Count > 0) bienWc[bienWc.Count - 1] = 0;
+                        else if (wc.Count > 0) bienWc[bienWc.Count - 1] = off;
                     }
                     void Them(string ten, double wa, double wb, double dt, bool laWc, bool mo)
                     {
@@ -137,7 +168,7 @@ namespace NhaXuong.Core.QuyTac
                     }
                     for (int i = 0; i < thuong.Count; i++) Them(thuong[i].Ten, bienThuong[i], bienThuong[i + 1], thuong[i].DienTich, false, false);
                     for (int i = 0; i < wc.Count; i++) Them(wc[i].Ten, bienWc[i + 1], bienWc[i], wc[i].DienTich, true, false);
-                    if (ph.Count == 0) Them(t == 1 ? "Sảnh chung" : "Không gian chung", 0, A, 0, false, true);
+                    if (ph.Count == 0) Them(t == 1 ? "Sảnh chung" : "Không gian chung", off, off + A, 0, false, true);
                     else if (khe >= 1500 - 1e-6) Them("Không gian chung", bienThuong[bienThuong.Count - 1], bienWc[bienWc.Count - 1], 0, false, true);
                 }
                 var hlR = R(_u0, _u1, _c0, _c1);
@@ -179,6 +210,36 @@ namespace NhaXuong.Core.QuyTac
                     }
                 }
             }
+        }
+
+        /// <summary>
+        /// Có cần ô thang thứ hai không: tầng trên phải có hai lối ra khi diện tích / số người vượt ngưỡng một lối ra (TN-09, QCVN 06:2022 3.2.6),
+        /// hoặc khi khoảng cách thoát nạn ước tính tới một thang vượt giới hạn "một lối ra" (TN-10). Ước tính lấy cận trên:
+        /// chiều dài hành lang từ ô thang đến đầu kia + chiều sâu dải phòng + bề rộng hành lang (đường đi qua cửa phòng rồi theo hành lang).
+        /// </summary>
+        private bool CanThangThuHai(KhoiVanPhong vp, double ls, double sauDai, double hl, out string lyDo)
+        {
+            lyDo = "";
+            if (vp.SoTang < 2) return false;
+            if (vp.SoThang is int n)
+            {
+                if (n < 1 || n > 2) _tb.CanhBao("khoiVanPhong.soThang", $"Số ô thang {n} không hỗ trợ (chỉ 1 hoặc 2); dùng {(n > 2 ? 2 : 1)}.");
+                lyDo = "theo khai báo khoiVanPhong.soThang";
+                return n >= 2;
+            }
+            if (!_q.VanPhong.TuDongThangThuHai) return false;
+            var qrs = RaSoat.QuyTacRaSoat.MacDinh();
+            var (x0, y0, x1, y1) = _kq.VanPhong!.Value;
+            double dt = (x1 - x0) * (y1 - y0) / 1e6;
+            int nguoi = _ct.RaSoat?.SoNguoiVanPhongMoiTang ?? (int)Math.Ceiling(dt / qrs.MacDinhCongTrinh.DienTichMoiNguoiVanPhong - 1e-9);
+            var ly = new List<string>();
+            if (qrs.Tim("TN-09") is { Bat: true } q9 && (dt > q9.So("dienTichMotLoiRa") || nguoi > q9.So("soNguoiMotLoiRa")))
+                ly.Add($"tầng {S(dt, "0")} m², {nguoi} người vượt ngưỡng một lối ra ({S(q9.So("dienTichMotLoiRa"), "0")} m² / {S(q9.So("soNguoiMotLoiRa"), "0")} người, QCVN 06:2022 3.2.6)");
+            double d = ((_u1 - _u0) - ls + sauDai + hl) / 1000;
+            if (qrs.Tim("TN-10") is { Bat: true } q10 && d > q10.So("motLoiRa"))
+                ly.Add($"quãng thoát nạn tới một thang ước tính {S(d, "0.#")} m > {S(q10.So("motLoiRa"), "0")} m (QCVN 06:2022 3.3.2)");
+            lyDo = string.Join("; ", ly);
+            return ly.Count > 0;
         }
 
         /// <summary>Cửa văn phòng: cửa chính tầng 1 ở đầu hành lang, cửa từng phòng ra hành lang, cửa sổ ở cạnh phòng giáp ngoài nhà.</summary>

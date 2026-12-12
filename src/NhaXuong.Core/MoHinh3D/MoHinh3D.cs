@@ -28,6 +28,8 @@ namespace NhaXuong.Core.MoHinh3D
     {
         Cot, CotHoi, CotVanPhong,
         Keo, DamCauTruc, DamVanPhong, GiangMong,
+        /// <summary>Chặn cuối ray cầu trục (khối thép trên cánh dầm cầu trục ở hai đầu đường chạy).</summary>
+        ChanCuoiRay,
         XaGoMai, XaGoTuong, ThanhChongXaGo, GiangMai, GiangCot, ThanhChong,
         TuongXay, TuongTam, VachNgan,
         NenXuong, SanVanPhong, MaiTon,

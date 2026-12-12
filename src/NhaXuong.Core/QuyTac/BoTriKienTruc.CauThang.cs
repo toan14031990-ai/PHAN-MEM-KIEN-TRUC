@@ -21,10 +21,25 @@ namespace NhaXuong.Core.QuyTac
             var q = _q.CauThang;
             var vp = _ct.KhoiVanPhong;
             var ds = _kt.CauThang.Select((t, i) => (T: t, Path: $"kienTruc.cauThang[{i}]")).ToList();
-            if (vp != null && vp.SoTang >= 2 && _kq.Thang != null && !ds.Any(x => x.T.TrongOThangVanPhong))
+            if (vp != null && vp.SoTang >= 2 && _kq.OThang.Count > 0 && !ds.Any(x => x.T.TrongOThangVanPhong))
             {
-                ds.Insert(0, (new CauThangKhaiBao { Loai = LoaiCauThang.HaiVe, VatLieu = VatLieuCauThang.Btct, TrongOThangVanPhong = true, MoTa = "Thang bộ khối văn phòng" }, "khoiVanPhong.thang"));
-                _tb.ThongTin("khoiVanPhong.thang", "Chưa khai báo cầu thang: tự bố trí thang 2 vế BTCT trong ô thang văn phòng (sửa trong kienTruc.cauThang).");
+                for (int i = _kq.OThang.Count - 1; i >= 0; i--)
+                    ds.Insert(0, (new CauThangKhaiBao { Loai = LoaiCauThang.HaiVe, VatLieu = VatLieuCauThang.Btct, TrongOThangVanPhong = true, SoOThang = i + 1,
+                        MoTa = _kq.OThang.Count > 1 ? $"Thang bộ khối văn phòng (ô thang {i + 1})" : "Thang bộ khối văn phòng" }, "khoiVanPhong.thang"));
+                _tb.ThongTin("khoiVanPhong.thang", $"Chưa khai báo cầu thang: tự bố trí thang 2 vế BTCT trong {(_kq.OThang.Count > 1 ? $"{_kq.OThang.Count} ô thang" : "ô thang")} văn phòng (sửa trong kienTruc.cauThang).");
+            }
+            else if (vp != null && vp.SoTang >= 2 && _kq.OThang.Count > 1)
+            {
+                // Có khai báo thang văn phòng nhưng còn ô thang trống: đặt thang giống thang đã khai báo.
+                var mau = ds.First(x => x.T.TrongOThangVanPhong);
+                for (int i = 0; i < _kq.OThang.Count; i++)
+                {
+                    if (ds.Any(x => x.T.TrongOThangVanPhong && (x.T.SoOThang ?? 1) == i + 1)) continue;
+                    var ban = LuuTru.JsonTuyChon.Doc<CauThangKhaiBao>(LuuTru.JsonTuyChon.Ghi(mau.T));
+                    ban.Ma = null; ban.SoOThang = i + 1;
+                    ds.Add((ban, mau.Path));
+                    _tb.ThongTin("khoiVanPhong.thang", $"Ô thang {i + 1} chưa có cầu thang khai báo: đặt thang giống {mau.Path}.");
+                }
             }
             var maDaCo = new HashSet<string>(ds.Where(x => !string.IsNullOrWhiteSpace(x.T.Ma)).Select(x => x.T.Ma!));
             int dem = 0;
@@ -36,14 +51,16 @@ namespace NhaXuong.Core.QuyTac
                 string ma = string.IsNullOrWhiteSpace(t.Ma) ? MaMoi() : t.Ma!;
                 if (t.TrongOThangVanPhong)
                 {
-                    if (vp == null || _kq.Thang == null) { _tb.Loi(path + ".trongOThangVanPhong", "Công trình không có khối văn phòng nên không có ô thang để đặt cầu thang."); continue; }
+                    if (vp == null || _kq.OThang.Count == 0) { _tb.Loi(path + ".trongOThangVanPhong", "Công trình không có khối văn phòng nên không có ô thang để đặt cầu thang."); continue; }
+                    int so = t.SoOThang ?? 1;
+                    if (so < 1 || so > _kq.OThang.Count) { _tb.Loi(path + ".soOThang", $"Văn phòng có {_kq.OThang.Count} ô thang, không có ô thang số {so}."); continue; }
                     int tu = t.TuTang ?? 1, den = t.DenTang ?? vp.SoTang;
                     if (tu < 1 || den > vp.SoTang || den <= tu) { _tb.Loi(path + ".denTang", $"Tầng {tu} → {den} không hợp lệ: khối văn phòng có {vp.SoTang} tầng, tầng đến phải lớn hơn tầng chân."); continue; }
                     for (int k = tu; k < den; k++)
                     {
                         double z0 = vp.CotNenTang1 + Enumerable.Range(1, k - 1).Sum(i => vp.CaoTang(i));
                         var ct = TaoThang(t, path, ma, z0, z0 + vp.CaoTang(k));
-                        ct.TrongVanPhong = true; ct.TangChan = k; ct.TangDinh = k + 1;
+                        ct.TrongVanPhong = true; ct.TangChan = k; ct.TangDinh = k + 1; ct.OThang = so - 1;
                         if (!XepTrongOThang(ct, t, path)) continue;
                         HoanTatThang(ct, t, path);
                     }
@@ -114,7 +131,7 @@ namespace NhaXuong.Core.QuyTac
         /// <summary>Đặt thang trong ô thang văn phòng: vế đầu bắt đầu phía hành lang, chiếu nghỉ áp tường cuối ô.</summary>
         private bool XepTrongOThang(CauThangDinhVi ct, CauThangKhaiBao t, string path)
         {
-            var o = _kq.Thang!;
+            var o = _kq.OThang[ct.OThang];
             int tang = ct.TangChan;
             // Mặt trong các cạnh ô thang: trừ nửa chiều dày tường nằm trên cạnh (cạnh phía hành lang để trống).
             double Lui(bool doc, double c, double a, double b)

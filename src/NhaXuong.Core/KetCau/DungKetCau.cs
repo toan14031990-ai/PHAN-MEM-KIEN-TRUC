@@ -246,6 +246,8 @@ namespace NhaXuong.Core.KetCau
                     {
                         var ctr = _ct.CauTruc[n2];
                         if (ctr.Nhip < 1 || ctr.Nhip >= doc.Count) continue;
+                        // Khung ngoài đường chạy cầu trục (ray dừng trước văn phòng): không có vai cột.
+                        if (!DoanChayCauTruc.Tinh(ctr, _l, _qkt.CauTruc).Chua(g.Key, 600)) continue;
                         int jc = doc.FindIndex(t => t.Ten == c.TrucDoc);
                         double? yRay = jc == ctr.Nhip - 1 ? doc[jc].ToaDo + ctr.TimRayDenTruc : jc == ctr.Nhip ? doc[jc].ToaDo - ctr.TimRayDenTruc : null;
                         if (yRay is not double yr) continue;
@@ -337,16 +339,33 @@ namespace NhaXuong.Core.KetCau
             var xs = _m.KhungNgang.Select(k => k.X).OrderBy(x => x).ToList();
             var doc = TrucDoc;
             int so = 0;
-            foreach (var ctr in _ct.CauTruc)
+            var cc = _qkt.CauTruc.ChanCuoiRay;
+            _m.ChanCuoiRay = TietDienKc.ChuI(cc.H, cc.B, cc.Tw, cc.Tf);
+            int soChan = 0;
+            for (int n = 0; n < _ct.CauTruc.Count; n++)
             {
+                var ctr = _ct.CauTruc[n];
                 if (ctr.Nhip < 1 || ctr.Nhip >= doc.Count) continue;
+                var dc = DoanChayCauTruc.Tinh(ctr, _l, _qkt.CauTruc);
+                _m.DoanChay.Add((n, dc));
                 double zTren = ZVai(ctr, _qkt) + (ctr.DamCauTruc?.ChieuCao ?? 500);
                 foreach (var yr in new[] { doc[ctr.Nhip - 1].ToaDo + ctr.TimRayDenTruc, doc[ctr.Nhip].ToaDo - ctr.TimRayDenTruc })
+                {
+                    // Dầm cầu trục chỉ trong đường chạy (ray dừng trước văn phòng thì bỏ các bước thuộc văn phòng).
                     for (int i = 0; i + 1 < xs.Count; i++)
                     {
                         if (xs[i + 1] - xs[i] < 1500) continue; // khe nhiệt: hai dầm tách nhau tại cột đôi
+                        if (!dc.Chua(xs[i], 600) || !dc.Chua(xs[i + 1], 600)) continue;
                         _m.DamCauTrucDs.Add(new DamKc { Ma = $"DCT{++so}", X0 = xs[i], Y0 = yr, X1 = xs[i + 1], Y1 = yr, ZTren = zTren, TietDien = _m.DamCauTruc });
                     }
+                    // Chặn cuối ray hai đầu: khối thép hàn trên cánh dầm, mặt tì (giảm chấn) tại XChan, thân chặn nằm phía ngoài đường chạy.
+                    foreach (var (x, h) in new[] { (dc.XChanDau, -1), (dc.XChanCuoi, +1) })
+                        _m.ChanCuoiRayDs.Add(new ChanCuoiRayKc
+                        {
+                            Ma = $"CR{++soChan}", CauTruc = n, X = x, Y = yr, ZTren = zTren, Huong = h, Dai = cc.Dai, TietDien = _m.ChanCuoiRay,
+                            DungTruocVanPhong = h < 0 ? dc.DungDau : dc.DungCuoi,
+                        });
+                }
             }
         }
 

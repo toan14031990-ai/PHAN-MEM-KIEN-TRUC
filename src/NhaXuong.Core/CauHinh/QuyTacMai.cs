@@ -73,9 +73,28 @@ namespace NhaXuong.Core.CauHinh
         public double KheHoNgangToiThieu { get; set; } = 60;
         public double ChieuCaoRay { get; set; } = 150;
         public string Nguon { get; set; } = "";
+        /// <summary>Chặn cuối ray (gối chặn có giảm chấn) ở hai đầu đường chạy cầu trục.</summary>
+        public QuyTacChanCuoiRay ChanCuoiRay { get; set; } = new();
 
         public GabaritCauTruc Tra(double sucNang) =>
             Bang.OrderBy(b => b.SucNangToiDa).FirstOrDefault(b => sucNang <= b.SucNangToiDa + 1e-9) ?? Bang.OrderBy(b => b.SucNangToiDa).LastOrDefault() ?? new GabaritCauTruc { Hk = 2000, B1 = 260 };
+    }
+
+    public sealed class QuyTacChanCuoiRay
+    {
+        /// <summary>Mặt chặn cách đầu đường chạy ở trục hồi, mm.</summary>
+        public double LuiTaiDauHoi { get; set; } = 500;
+        /// <summary>Mặt chặn cách trục giới hạn khi đường chạy dừng giữa nhà (trước khối văn phòng), mm.</summary>
+        public double LuiTaiVanPhong { get; set; } = 1200;
+        /// <summary>Phần cầu trục vượt qua mặt chặn theo phương dọc nhà khi tì vào giảm chấn ((B − K)/2 + giảm chấn), mm.</summary>
+        public double DoVuotCauTruc { get; set; } = 600;
+        /// <summary>Tiết diện chặn (thép I tổ hợp đặt dọc ray, hàn trên cánh dầm cầu trục) và chiều dài, mm.</summary>
+        public double H { get; set; } = 250;
+        public double B { get; set; } = 250;
+        public double Tw { get; set; } = 9;
+        public double Tf { get; set; } = 14;
+        public double Dai { get; set; } = 400;
+        public string Nguon { get; set; } = "";
     }
 
     /// <summary>Tiết diện sơ bộ theo quy tắc kinh nghiệm, chỉ để vẽ mặt cắt; mốc tính toán sẽ thay bằng tiết diện chọn.</summary>

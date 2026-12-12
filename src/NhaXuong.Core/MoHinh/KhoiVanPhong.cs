@@ -19,6 +19,9 @@ namespace NhaXuong.Core.MoHinh
         public double? RongHanhLang { get; set; }
         /// <summary>Kích thước ô thang bộ để trống (thang chi tiết làm ở mốc 4). Bỏ trống thì lấy theo cấu hình.</summary>
         public ThangKhaiBao? Thang { get; set; }
+        /// <summary>Số ô thang (1 hoặc 2). Bỏ trống: 1 thang, tự thêm thang thứ hai ở đầu hành lang đối diện khi tầng trên cần hai lối ra
+        /// hoặc khoảng cách thoát nạn tới một thang vượt giới hạn QCVN 06:2022.</summary>
+        public int? SoThang { get; set; }
         public TuongXayKhaiBao? TuongNgoai { get; set; }
         public TuongXayKhaiBao? TuongTrong { get; set; }
         /// <summary>Cốt nền tầng 1 văn phòng so với ±0.000 nền xưởng, mm.</summary>

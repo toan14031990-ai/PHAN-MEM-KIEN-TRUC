@@ -39,6 +39,7 @@
     "tuongNgoai": { "cao": 0, "day": 220, "vatLieu": "GachDac" },
     "tuongTrong": { "cao": 0, "day": 110, "vatLieu": "GachDac" },
     "thang": { "rong": 2700, "dai": 5400, "viTri": "Cuoi" },
+    "tuDongThangThuHai": true,
     "cuaChinh": { "rong": 1400, "cao": 2400 },
     "cuaPhong": { "rong": 900, "cao": 2200 },
     "cuaWc": { "rong": 750, "cao": 2200 },
@@ -168,6 +169,17 @@
     "kheHoDinhToiThieu": 100,
     "kheHoNgangToiThieu": 60,
     "chieuCaoRay": 150,
+    "chanCuoiRay": {
+      "luiTaiDauHoi": 500,
+      "luiTaiVanPhong": 1200,
+      "doVuotCauTruc": 600,
+      "h": 250,
+      "b": 250,
+      "tw": 9,
+      "tf": 14,
+      "dai": 400,
+      "nguon": "Chặn cuối ray kiểu khối thép I tổ hợp hàn trên cánh dầm cầu trục, có giảm chấn cao su ở mặt chặn, đặt ở cả hai đầu mỗi ray. Phần cầu trục vượt qua mặt chặn ≈ (B − K)/2 + hành trình giảm chấn, tham khảo catalogue cầu trục 5–20 T; chặn ở đầu dừng trước văn phòng lùi 1,2 m để mút cầu trục cách mặt văn phòng ≥ 0,5 m (khoảng an toàn rà soát CT-03). Kích thước chặn là cấu tạo tham khảo: kỹ sư kiểm tra lực va của cầu trục vào chặn theo catalogue nhà cung cấp (TCVN 2737:2023 mục tải trọng cầu trục)."
+    },
     "nguon": "Hk, B1: bảng tham khảo cầu trục chế độ trung bình (≤ 5 T dầm đơn, > 5 T dầm đôi), thay bằng catalogue nhà cung cấp. Khe hở ≥ 100 mm từ đỉnh cầu trục đến mặt dưới kết cấu mái và ≥ 60 mm từ mút cầu trục đến mặt cột theo giáo trình thiết kế nhà công nghiệp (chưa kể độ võng kèo); kỹ sư kết cấu xác nhận."
   },
   "tietDienSoBo": {

@@ -261,7 +261,9 @@ namespace NhaXuong.Structural.NoiLuc
                         foreach (double yn in new[] { y - kc.NachDai / 1000, y + kc.NachDai / 1000 })
                         {
                             if (yn <= keo.Y0 + 1e-6 || yn >= keo.Y1 - 1e-6) continue;
-                            keo.Diem.Add((yn - keo.Y0) / (keo.Y1 - keo.Y0));
+                            double tn = (yn - keo.Y0) / (keo.Y1 - keo.Y0);
+                            if (keo.Diem.Any(d => Math.Abs(d - tn) * keo.ChieuDai < KhoangGopDiem)) continue;
+                            keo.Diem.Add(tn);
                         }
                     }
                     vungNach.Add((y - kc.NachDai / 1000, y + kc.NachDai / 1000));

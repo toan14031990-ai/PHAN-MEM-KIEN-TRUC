@@ -136,7 +136,7 @@ namespace NhaXuong.Tests
             var ds = m.KienTruc.CauThang;
             Assert.NotEmpty(ds);
             int soTang = m.CongTrinh.KhoiVanPhong!.SoTang;
-            Assert.Equal(soTang - 1, ds.Count);
+            Assert.Equal((soTang - 1) * m.KienTruc.OThang.Count, ds.Count);
             foreach (var ct in ds)
             {
                 Assert.Equal(LoaiCauThang.HaiVe, ct.Loai);

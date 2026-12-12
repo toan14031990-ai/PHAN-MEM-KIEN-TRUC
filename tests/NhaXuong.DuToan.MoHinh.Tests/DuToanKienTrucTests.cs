@@ -18,9 +18,10 @@ namespace NhaXuong.DuToan.MoHinh.Tests
     {
         public const string Mau1 = "mau1_thep_1nhip_24x72", Mau2 = "mau2_thep_2nhip_2x30x120", Mau3 = "mau3_btct_18x54_van_phong";
 
-        internal static MoHinhDaDung Dung(string ten)
+        internal static MoHinhDaDung Dung(string ten, int? soThang = null)
         {
             var doc = DocGhiMoHinh.DocTep(Path.Combine(AppContext.BaseDirectory, "mau", ten + ".json"));
+            if (soThang != null) doc.CongTrinh!.KhoiVanPhong!.SoThang = soThang;
             var kq = DungMoHinh.Dung(doc.CongTrinh!);
             Assert.True(kq.ThanhCong, string.Join("\n", kq.ThongBao));
             return kq.MoHinh!;
@@ -116,7 +117,8 @@ namespace NhaXuong.DuToan.MoHinh.Tests
         [Fact]
         public void Mau3_Seno_VaVanPhong()
         {
-            var b = BocKhoiLuongKienTruc.Boc(Dung(Mau3));
+            // Số liệu tính tay theo bố cục một ô thang (khoiVanPhong.soThang = 1).
+            var b = BocKhoiLuongKienTruc.Boc(Dung(Mau3, soThang: 1));
             var xay = Dong(b, "Xây tường thẳng gạch đặc 6,5x10,5x22, dày 22cm, chiều cao ≤6m");
             var seno = xay.DienGiai.Where(d => d.NoiDung.StartsWith("Tường sênô")).ToList();
             Assert.Equal(2, seno.Count);
@@ -129,7 +131,7 @@ namespace NhaXuong.DuToan.MoHinh.Tests
             Assert.Contains(ba.DienGiai, d => d.NoiDung.StartsWith("VP-T1-"));
             Assert.Contains(ba.DienGiai, d => d.GiaTri < 0 && d.NoiDung.Contains("ốp"));
             // Lát nền = tổng diện tích thông thuỷ các phòng.
-            var m = Dung(Mau3);
+            var m = Dung(Mau3, soThang: 1);
             Assert.Equal(m.KienTruc.Phong.Sum(p => p.DienTich), Dong(b, "Lát nền gạch").KhoiLuong, 2);
         }
 

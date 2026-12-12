@@ -133,6 +133,8 @@ namespace NhaXuong.Drawing.BanVe
             foreach (var c in _m.CongTrinh.CauTruc)
             {
                 if (c.Nhip < 1 || c.Nhip >= doc.Count) continue;
+                // Mặt cắt ngang qua phần nhà ngoài đường chạy cầu trục (ray dừng trước văn phòng): không có cầu trục.
+                if (_ngang && !DoanChayCauTruc.Tinh(c, Luoi, _m.QuyTacKienTruc.CauTruc).Chua(_cat)) continue;
                 var g = _m.QuyTacKienTruc.CauTruc.Tra(c.SucNang);
                 double y0 = doc[c.Nhip - 1].ToaDo, y1 = doc[c.Nhip].ToaDo;
                 double zVai = c.CaoDoDinhRay - _m.QuyTacKienTruc.CauTruc.ChieuCaoRay - (c.DamCauTruc?.ChieuCao ?? 500);
@@ -240,7 +242,9 @@ namespace NhaXuong.Drawing.BanVe
             else if (CauTrucThay is var ctt && ctt.HasValue)
             {
                 var c = ctt.Value;
-                GhiChu($"Dầm cầu trục h = {c.C.DamCauTruc?.ChieuCao ?? 500:0} trên vai cột, ray {CaoDo(c.C.CaoDoDinhRay)}", Enumerable.Range(1, 8).Select(k => P(US(L - L * k / 18), c.ZVai + (c.C.DamCauTruc?.ChieuCao ?? 500) / 2)));
+                var dc = DoanChayCauTruc.Tinh(c.C, Luoi, _m.QuyTacKienTruc.CauTruc);
+                GhiChu($"Dầm cầu trục h = {c.C.DamCauTruc?.ChieuCao ?? 500:0} trên vai cột, ray {CaoDo(c.C.CaoDoDinhRay)}" + (dc.SuotNha ? "" : $", chạy {dc.MoTa} (dừng trước văn phòng, có chặn cuối ray)"),
+                    Enumerable.Range(1, 8).Select(k => P(US(dc.X1 - (dc.X1 - dc.X0) * k / 18), c.ZVai + (c.C.DamCauTruc?.ChieuCao ?? 500) / 2)));
             }
             // Giằng cột
             if (!_ngang && KhoangGiang().Count > 0)
@@ -557,15 +561,23 @@ namespace NhaXuong.Drawing.BanVe
             {
                 var c = ctt.Value;
                 double hDam = c.C.DamCauTruc?.ChieuCao ?? 500, ray = c.C.CaoDoDinhRay;
-                double x0 = Luoi.TrucNgangChinh.Min(t => t.ToaDo), x1 = Luoi.TrucNgangChinh.Max(t => t.ToaDo);
+                var dc = DoanChayCauTruc.Tinh(c.C, Luoi, _m.QuyTacKienTruc.CauTruc);
+                double x0 = dc.X0, x1 = dc.X1;
                 double ua = Math.Min(US(x0), US(x1)), ub = Math.Max(US(x0), US(x1));
                 string L = "KT-CAUTRUC-MC";
                 HinhChuNhat(L, ua, c.ZVai, ub, c.ZVai + hDam);
                 Duong(L, P(ua, ray), P(ub, ray));
-                foreach (var t in Luoi.TrucNgangChinh)
+                foreach (var t in Luoi.TrucNgangChinh.Where(t => dc.Chua(t.ToaDo)))
                 {
                     double u = US(t.ToaDo);
                     Duong(L, P(u, c.ZVai), P(u, c.ZVai + hDam));
+                }
+                // Chặn cuối ray hai đầu
+                foreach (var (xc, h) in new[] { (dc.XChanDau, -1), (dc.XChanCuoi, +1) })
+                {
+                    var cc = _m.QuyTacKienTruc.CauTruc.ChanCuoiRay;
+                    double a = US(xc), b = US(xc + h * cc.Dai), zr = c.ZVai + hDam;
+                    HinhChuNhat(L, Math.Min(a, b), zr, Math.Max(a, b), zr + cc.H);
                 }
                 // Cầu trục nhìn đầu (giữa chiều dài nhà)
                 double um = (ua + ub) / 2, w = 4000;

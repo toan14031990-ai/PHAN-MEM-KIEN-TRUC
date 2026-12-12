@@ -216,6 +216,8 @@ namespace NhaXuong.Core.KetCau
                 foreach (var g in _m.DamCauTrucDs.GroupBy(d => Math.Round(d.ChieuDai)))
                     ds.Add(new DongThepHinh("Cầu trục", "Dầm cầu trục", _m.DamCauTruc.Ten, g.Count(), g.Key, _m.DamCauTruc.KgM));
                 if (_m.Ray != null) ds.Add(new DongThepHinh("Cầu trục", "Ray (đường)", _m.Ray.Ten, 1, _m.DamCauTrucDs.Sum(d => d.ChieuDai), _m.Ray.KgM));
+                if (_m.ChanCuoiRay != null && _m.ChanCuoiRayDs.Count > 0)
+                    ds.Add(new DongThepHinh("Cầu trục", "Chặn cuối ray (khối I tổ hợp)", _m.ChanCuoiRay.Ten, _m.ChanCuoiRayDs.Count, _m.ChanCuoiRayDs[0].Dai, _m.ChanCuoiRay.KgM));
             }
             ds.Add(new DongThepHinh("Mái", "Xà gồ mái (ΣL)", _m.XaGoMai.Ten, 1, _m.XaGoMaiDs.Sum(x => x.X1 - x.X0), _m.XaGoMai.KgM));
             ds.Add(new DongThepHinh("Mái", "Thanh chống xà gồ (ΣL)", _m.ThanhChongXaGo.Ten, 1, _m.ThanhChongXaGoDs.Sum(x => x.ChieuDai), _m.ThanhChongXaGo.KgM));
@@ -280,11 +282,14 @@ namespace NhaXuong.Core.KetCau
                 var dam = _m.DamCauTrucDs.Where(d => Math.Abs(d.Y0 - (doc[c.Nhip - 1].ToaDo + c.TimRayDenTruc)) < ds || Math.Abs(d.Y0 - (doc[c.Nhip].ToaDo - c.TimRayDenTruc)) < ds).ToList();
                 bool ray = dam.All(d => Math.Abs(d.ZTren + _qkt.CauTruc.ChieuCaoRay - c.CaoDoDinhRay) < ds);
                 double phu = dam.Count == 0 ? 0 : dam.GroupBy(d => d.Y0).Min(g => g.Sum(d => d.ChieuDai));
-                bool du = phu >= _l.ChieuDai - _khe.Sum(k => k.BeRong) - 2 * Math.Max(0, _m.KhungNgang.Min(k => k.X) - _l.TrucNgang.Min(t => t.ToaDo)) - 1;
+                var dc = DoanChayCauTruc.Tinh(c, _l, _qkt.CauTruc);
+                double lechHoi = Math.Max(0, _m.KhungNgang.Min(k => k.X) - _l.TrucNgang.Min(t => t.ToaDo));
+                bool du = phu >= dc.X1 - dc.X0 - _khe.Where(k => dc.Chua(k.X)).Sum(k => k.BeRong) - (dc.DungDau ? 0 : lechHoi) - (dc.DungCuoi ? 0 : lechHoi) - 1;
+                int soChan = _m.ChanCuoiRayDs.Count(r => r.CauTruc == i);
                 bool vaiDung = mocVai == null || Math.Abs(mocVai.Value - zv) < ds || _ct.CauTruc.Any(o => Math.Abs(ZVai(o, _qkt) - mocVai.Value) < ds);
                 Dat(ray && du && vaiDung && dam.Count > 0,
                     ray && du && vaiDung && dam.Count > 0
-                        ? $"Cầu trục {i + 1} (nhịp {c.Nhip}): vai cột {CaoDo(zv)}, mặt dầm {CaoDo(zv + (c.DamCauTruc?.ChieuCao ?? 500))}, đỉnh ray {CaoDo(c.CaoDoDinhRay)}, tim ray cách trục {c.TimRayDenTruc:0} mm (λ) – khớp kiến trúc; dầm cầu trục phủ suốt chiều dài nhà."
+                        ? $"Cầu trục {i + 1} (nhịp {c.Nhip}): vai cột {CaoDo(zv)}, mặt dầm {CaoDo(zv + (c.DamCauTruc?.ChieuCao ?? 500))}, đỉnh ray {CaoDo(c.CaoDoDinhRay)}, tim ray cách trục {c.TimRayDenTruc:0} mm (λ) – khớp kiến trúc; dầm cầu trục phủ {(dc.SuotNha ? "suốt chiều dài nhà" : $"đường chạy {dc.MoTa} (dừng trước khối văn phòng)")}, {soChan} chặn cuối ray."
                         : $"Cầu trục {i + 1}: hình học dầm/ray/vai không khớp (ray {(ray ? "đúng" : "sai")} cao độ, phủ {(du ? "đủ" : "thiếu")} chiều dài, vai {(vaiDung ? "đúng" : "lệch")}).", $"cauTruc[{i}]");
             }
             // 4. Liên kết

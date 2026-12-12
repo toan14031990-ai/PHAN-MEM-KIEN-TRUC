@@ -244,17 +244,22 @@ namespace NhaXuong.Structural.TaiTrong
             foreach (var ct in l.M.CongTrinh.CauTruc)
             {
                 i++;
+                if (k == l.Khung[0])
+                    _bang.Them($"Dầm cầu trục nhịp {ct.Nhip}", $"Dầm + ray Q = {So(ct.SucNang)} T (sơ bộ)", l.Ch.TinhTai.NguonDamCauTruc, R(NoiSuy(l.Ch.TinhTai.DamCauTruc, ct.SucNang)), "kN/m", "Thep", Gamma("Thep"), new CongThuc("=D{r}*G{r}", R(NoiSuy(l.Ch.TinhTai.DamCauTruc, ct.SucNang) * Gamma("Thep"))));
                 if (w <= 0) continue;
+                // Đường chạy dừng giữa nhà: chỉ phần bề rộng nhận tải nằm trong đường chạy có dầm cầu trục.
+                var dc = Core.QuyTac.DoanChayCauTruc.Tinh(ct, l.M.LuoiTruc, l.M.QuyTacKienTruc.CauTruc);
+                double rong = k.K.XPhai - k.K.XTrai;
+                double wd = dc.SuotNha || rong <= 0 ? w : w * LapTaiTrong.Giao(k.K.XTrai, k.K.XPhai, M_(dc.X0), M_(dc.X1)) / rong;
+                if (wd <= 1e-6) continue;
                 double g = NoiSuy(l.Ch.TinhTai.DamCauTruc, ct.SucNang);
                 double zVai = M_(ct.CaoDoDinhRay - l.M.QuyTacKienTruc.CauTruc.ChieuCaoRay - (ct.DamCauTruc?.ChieuCao ?? 500));
                 foreach (var (ck, yRay) in TinhCauTruc.CotDoRay(l, k, ct))
                 {
-                    double p = g * w, e = yRay - ck.Y;
-                    k.TapTrung(MaTinhTai("Thep"), ck.Ma, HuongTai.Dung, zVai, p, $"Dầm cầu trục + ray Q = {So(ct.SucNang)} T: {So(g)} kN/m × {So(w)} m, đặt tại tim ray y = {So(yRay)}");
+                    double p = g * wd, e = yRay - ck.Y;
+                    k.TapTrung(MaTinhTai("Thep"), ck.Ma, HuongTai.Dung, zVai, p, $"Dầm cầu trục + ray Q = {So(ct.SucNang)} T: {So(g)} kN/m × {So(wd)} m, đặt tại tim ray y = {So(yRay)}");
                     k.Them(MaTinhTai("Thep"), ck.Ma, KieuTai.MoMen, HuongTai.Dung, zVai, zVai, -p * e, -p * e, $"M = −P × e, e = {So(e)} m (tim ray − tim cột)");
                 }
-                if (k == l.Khung[0])
-                    _bang.Them($"Dầm cầu trục nhịp {ct.Nhip}", $"Dầm + ray Q = {So(ct.SucNang)} T (sơ bộ)", l.Ch.TinhTai.NguonDamCauTruc, R(g), "kN/m", "Thep", Gamma("Thep"), new CongThuc("=D{r}*G{r}", R(g * Gamma("Thep"))));
             }
         }
 
@@ -442,7 +447,6 @@ namespace NhaXuong.Structural.TaiTrong
                 bool laMai = t > vp.SoTang;
                 // Sàn tầng t mang phòng tầng t; sàn mái mang hoạt tải mái.
                 var phong = laMai ? new List<PhongDinhVi>() : l.M.KienTruc.Phong.Where(p => p.Tang == t).ToList();
-                var thang = l.M.KienTruc.Thang;
                 foreach (var k in l.Khung)
                 {
                     double xa = k.K.XTrai, xb = k.K.XPhai;
@@ -464,7 +468,7 @@ namespace NhaXuong.Structural.TaiTrong
                         k.PhanBo(ma, pt, HuongTai.Dung, M_(p.Y0), M_(p.Y1), cn.GiaTri * w, $"{p.Ten}: {cn.Ma} {So(cn.GiaTri)} × {So(w)} m");
                         if (dsDaGhi.Add($"{t}|{p.Ten}")) _bang.Them($"Tầng {t}: {p.Ten}", $"{cn.Ten} ({cn.Ma})", cn.GiaTri, cn.GammaF, new CongThuc("=C{r}*D{r}", R(cn.GiaTri * cn.GammaF)), cn.Nguon);
                     }
-                    if (thang != null && t >= thang.TangTu && t <= thang.TangDen)
+                    foreach (var thang in l.M.KienTruc.OThang.Where(th => t >= th.TangTu && t <= th.TangDen))
                     {
                         double w = Giao(xa, xb, M_(thang.X0), M_(thang.X1));
                         var cn = l.Ch.HoatTai.Tim(l.Ch.HoatTai.CauThang);
