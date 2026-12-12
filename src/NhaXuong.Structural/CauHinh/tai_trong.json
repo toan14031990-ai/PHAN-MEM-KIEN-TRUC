@@ -1,0 +1,167 @@
+{
+  "tieuChuan": "TCVN 2737:2023 Tải trọng và tác động",
+  "ghiChu": [
+    "Đơn vị: kN, m, kN/m, kN/m². Tải trong các trường hợp tải là giá trị TIÊU CHUẨN; hệ số độ tin cậy γf và hệ số tổ hợp ψ nằm trong hệ số của tổ hợp.",
+    "Điều khoản ghi theo bản TCVN 2737:2023 tra được trong phiên làm việc (bản điện tử, không phải bản in chính thức). Kỹ sư phải đối chiếu bản chính thức trước khi dùng.",
+    "Các mục ghi 'giả định' hoặc 'tham khảo' là giá trị kinh nghiệm, không lấy từ tiêu chuẩn."
+  ],
+  "tinhTai": {
+    "heSoTinCay": {
+      "Thep": { "giaTri": 1.05, "nguon": "TCVN 2737:2023 Bảng 1 (7.2): kết cấu kim loại" },
+      "Btct": { "giaTri": 1.1, "nguon": "TCVN 2737:2023 Bảng 1 (7.2): bê tông có khối lượng thể tích > 1600 kg/m³, BTCT" },
+      "Xay": { "giaTri": 1.1, "nguon": "TCVN 2737:2023 Bảng 1 (7.2): khối xây gạch, đá" },
+      "NhaMay": { "giaTri": 1.2, "nguon": "TCVN 2737:2023 Bảng 1 (7.2): lớp cách nhiệt, lớp hoàn thiện sản xuất tại nhà máy" },
+      "CongTruong": { "giaTri": 1.3, "nguon": "TCVN 2737:2023 Bảng 1 (7.2): lớp cách nhiệt, lớp hoàn thiện thực hiện tại công trường" }
+    },
+    "heSoCoLoi": { "giaTri": 0.9, "nguon": "TCVN 2737:2023 7.3: γf = 0,9 khi giảm tĩnh tải làm bất lợi (kiểm tra ổn định lật, trượt, nhổ)" },
+    "trongLuongRieng": {
+      "Thep": { "giaTri": 78.5, "nguon": "thép cacbon 7850 kg/m³" },
+      "Btct": { "giaTri": 25, "nguon": "BTCT 2500 kg/m³" },
+      "GachDac": { "giaTri": 18, "nguon": "tham khảo: tường gạch đặc 1800 kg/m³" },
+      "GachRong": { "giaTri": 15, "nguon": "tham khảo: tường gạch rỗng 1500 kg/m³" },
+      "Block": { "giaTri": 13, "nguon": "tham khảo: block bê tông rỗng 1300 kg/m³ (cả vữa xây)" },
+      "ThachCao": { "giaTri": 10, "nguon": "tham khảo: vách thạch cao quy đổi" },
+      "VuaTrat": { "giaTri": 18, "nguon": "vữa xi măng cát 1800 kg/m³" }
+    },
+    "heSoSongTon": { "giaTri": 1.15, "nguon": "tham khảo: tôn sóng nặng hơn tấm phẳng cùng chiều dày ≈ 15 % (diện tích khai triển + lớp mạ)" },
+    "panel": {
+      "PanelEps": { "a": 0.075, "b": 0.00015, "nguon": "tham khảo: 2 mặt tôn 0,4–0,45 mm + lõi EPS 15 kg/m³" },
+      "PanelPu": { "a": 0.075, "b": 0.0004, "nguon": "tham khảo: 2 mặt tôn 0,4–0,45 mm + lõi PU 40 kg/m³" },
+      "PanelBongKhoang": { "a": 0.08, "b": 0.0012, "nguon": "tham khảo: 2 mặt tôn + lõi bông khoáng 120 kg/m³" }
+    },
+    "cachNhiet": {
+      "BongThuyTinh": { "giaTri": 24, "nguon": "tham khảo: bông thuỷ tinh cuộn 24 kg/m³" },
+      "PU": { "giaTri": 40, "nguon": "tham khảo: PU 40 kg/m³" },
+      "Eps": { "giaTri": 15, "nguon": "tham khảo: EPS 15 kg/m³" }
+    },
+    "luoiThep": { "giaTri": 0.01, "nguon": "tham khảo: lưới thép đỡ bông ≈ 1 kg/m²" },
+    "xaGoVaGiangMai": { "giaTri": 0.07, "nguon": "sơ bộ: xà gồ C/Z 200 a = 1,2 m (≈ 5,5 kg/m²) + giằng mái, giằng xà gồ (≈ 1,5 kg/m²); mốc 8 thay bằng xà gồ tính" },
+    "xaGoTuong": { "giaTri": 0.06, "nguon": "sơ bộ: xà gồ vách C150–C200 a = 1,5 m + giằng" },
+    "dayTratTuong": { "giaTri": 0.03, "nguon": "tham khảo: trát hai mặt, mỗi mặt 15 mm" },
+    "tietDienI": { "twMin": 6, "tyLeBung": 100, "tfMin": 8, "tyLeCanh": 25, "heSoCauTao": 1.1, "nguon": "sơ bộ: tw = max(6; h/100), tf = max(8; b/25), +10 % sườn, bản mã, bu lông; ETABS/mốc 8 thay bằng tiết diện tính" },
+    "damCauTruc": [
+      { "x": 3, "y": 0.6 },
+      { "x": 5, "y": 0.8 },
+      { "x": 10, "y": 1.2 },
+      { "x": 20, "y": 1.8 },
+      { "x": 32, "y": 2.6 },
+      { "x": 50, "y": 3.6 }
+    ],
+    "nguonDamCauTruc": "sơ bộ (kinh nghiệm): dầm cầu trục tổ hợp + ray + phụ kiện, kN/m theo sức nâng; mốc 8 thay bằng dầm tính",
+    "san": {
+      "dayBan": 120,
+      "nguonDayBan": "sơ bộ: bản sàn BTCT hb = 120 mm (mốc 8 tính lại)",
+      "lopHoanThien": [
+        { "ten": "Gạch lát ceramic 10 mm", "giaTri": 0.2, "nhom": "NhaMay", "nguon": "tham khảo: 2000 kg/m³ × 0,01 m" },
+        { "ten": "Vữa lót 30 mm", "giaTri": 0.54, "nhom": "CongTruong", "nguon": "18 kN/m³ × 0,03 m" },
+        { "ten": "Vữa trát trần 15 mm", "giaTri": 0.27, "nhom": "CongTruong", "nguon": "18 kN/m³ × 0,015 m" },
+        { "ten": "Trần treo + hệ thống kỹ thuật", "giaTri": 0.3, "nhom": "NhaMay", "nguon": "tham khảo" }
+      ],
+      "tuongNganQuyDoi": { "ten": "Tường ngăn nhẹ quy đổi", "giaTri": 0.75, "nhom": "Xay", "nguon": "giả định: vách ngăn nhẹ quy đổi phân bố đều trên sàn (tham khảo TCVN 2737:2023 8.2 về tải vách ngăn tạm)" }
+    }
+  },
+  "hoatTai": {
+    "mai": { "ma": "H", "ten": "Mái không sử dụng", "giaTri": 0.3, "gammaF": 1.3, "nguon": "TCVN 2737:2023 Bảng 4, vùng H (mái không sử dụng): 0,3 kN/m²; γf = 1,3 theo 8.3.5" },
+    "congNang": [
+      { "ma": "B1", "ten": "Văn phòng", "giaTri": 2.0, "gammaF": 1.3, "tuKhoa": [], "nguon": "TCVN 2737:2023 Bảng 4, vùng B1 (văn phòng): 2,0 kN/m²; γf = 1,3 theo 8.3.5" },
+      { "ma": "B4", "ten": "Sảnh, hành lang, cầu thang", "giaTri": 3.0, "gammaF": 1.3, "tuKhoa": ["sanh", "hanh lang", "cau thang", "le tan"], "nguon": "TCVN 2737:2023 Bảng 4, vùng B4 (sảnh, hành lang, cầu thang phục vụ vùng B): 3,0 kN/m²" },
+      { "ma": "C1", "ten": "Phòng họp, hội trường có bàn ghế", "giaTri": 3.0, "gammaF": 1.3, "tuKhoa": ["hop", "hoi truong", "an ca", "nha an"], "nguon": "giả định: phòng họp, nhà ăn lấy 3,0 kN/m² (vùng C TCVN 2737:2023 Bảng 4) – kỹ sư kiểm tra" },
+      { "ma": "E", "ten": "Kho, lưu trữ", "giaTri": 4.0, "gammaF": 1.3, "tuKhoa": ["kho", "luu tru"], "nguon": "giả định: kho hồ sơ, vật tư nhẹ 4,0 kN/m² (vùng E TCVN 2737:2023 Bảng 4 – lấy theo hàng hoá thực tế)" }
+    ],
+    "macDinh": "B1",
+    "hanhLang": "B4",
+    "wc": "B1",
+    "cauThang": "B4",
+    "sanThaoTac": { "ma": "STT", "ten": "Sàn thao tác, sàn kỹ thuật", "giaTri": 3.0, "gammaF": 1.3, "nguon": "giả định: lấy mức tối thiểu sàn công nghiệp 3,0 kN/m² (TCVN 2737:2023 Bảng 2, vùng E2) khi chưa có số liệu thiết bị" }
+  },
+  "gio": {
+    "w0": { "I": 0.65, "II": 0.95, "III": 1.25, "IV": 1.55, "V": 1.85 },
+    "nguonW0": "TCVN 2737:2023 Bảng 7 (10.2.3): W0 vùng I…V = 65, 95, 125, 155, 185 daN/m² (3 s, chu kỳ lặp 20 năm); vùng theo địa danh tra QCVN 02:2022/BXD",
+    "giamTieuVungA": { "I": 0.1, "II": 0.12, "III": 0.15 },
+    "nguonGiamTieuVungA": "giả định: giữ quy tắc tiểu vùng A (ít ảnh hưởng bão) của TCVN 2737:1995 Bảng 4 (IA 55, IIA 83, IIIA 110 daN/m²) – kỹ sư xác nhận với QCVN 02:2022/BXD",
+    "heSoChuKyLap": { "giaTri": 0.852, "nguon": "TCVN 2737:2023 10.2.2: W3s,10 = 0,852 × W0 (đổi chu kỳ lặp 20 năm về 10 năm)" },
+    "diaHinh": {
+      "A": { "zg": 213.36, "zMin": 2.13, "alpha": 11.5, "kMax": 1.99 },
+      "B": { "zg": 274.32, "zMin": 4.57, "alpha": 9.5, "kMax": 1.97 },
+      "C": { "zg": 365.76, "zMin": 9.14, "alpha": 7.0, "kMax": 1.98 }
+    },
+    "nguonDiaHinh": "TCVN 2737:2023 10.2.4, công thức (12) và Bảng 8: k(ze) = 2,01 (ze/zg)^(2/α), ze ≥ zmin, k ≤ kmax",
+    "gf": { "giaTri": 0.85, "nguon": "TCVN 2737:2023 10.2.7: Gf = 0,85 cho công trình cứng (chu kỳ dao động riêng T1 ≤ 1 s); nhà xưởng 1 tầng khung thép nhẹ thường thoả – mốc 8 kiểm tra T1" },
+    "gammaF": { "giaTri": 2.1, "nguon": "TCVN 2737:2023 10.1.6: γf = 2,1 cho tải trọng gió chính" },
+    "cachLayZe": "ChieuCaoNha",
+    "nguonZe": "TCVN 2737:2023 10.2.4: nhà có h ≤ b lấy ze = h (chiều cao nhà) cho toàn bộ mặt",
+    "ciDuong": 0.2,
+    "ciAm": -0.2,
+    "nguonCi": "TCVN 2737:2023 Phụ lục F (F.12): tỷ lệ diện tích lỗ mở μ ≤ 5 % lấy ci = ±0,2 (xét cả hai dấu); cửa lớn thường mở thì khai báo taiTrong.gio.ciDuong/ciAm (ví dụ +0,8 / −0,5)",
+    "tuongDE": [
+      { "hTrenD": 0.25, "d": 0.7, "e": -0.3 },
+      { "hTrenD": 1.0, "d": 0.8, "e": -0.5 },
+      { "hTrenD": 5.0, "d": 0.8, "e": -0.7 }
+    ],
+    "tuongABC": { "A": -1.2, "B": -0.8, "C": -0.5 },
+    "nguonTuong": "TCVN 2737:2023 Phụ lục F, Bảng F.4: tường nhà chữ nhật, vùng A–E (nội suy tuyến tính theo h/d); vùng A rộng e/5, B đến e, C còn lại, e = min(b; 2h)",
+    "maiTheta0": [
+      { "beta": 5, "vung": { "F": [-1.7, 0.0], "G": [-1.2, 0.0], "H": [-0.6, 0.0], "I": [-0.6, 0.2], "J": [-0.6, 0.2] } },
+      { "beta": 15, "vung": { "F": [-0.9, 0.2], "G": [-0.8, 0.2], "H": [-0.3, 0.2], "I": [-0.4, 0.0], "J": [-1.0, 0.0] } },
+      { "beta": 30, "vung": { "F": [-0.5, 0.7], "G": [-0.5, 0.7], "H": [-0.2, 0.4], "I": [-0.4, 0.0], "J": [-0.5, 0.0] } },
+      { "beta": 45, "vung": { "F": [0.0, 0.7], "G": [0.0, 0.7], "H": [0.0, 0.6], "I": [-0.2, 0.0], "J": [-0.3, 0.0] } },
+      { "beta": 60, "vung": { "F": [0.7, 0.7], "G": [0.7, 0.7], "H": [0.7, 0.7], "I": [-0.2, -0.2], "J": [-0.3, -0.3] } },
+      { "beta": 75, "vung": { "F": [0.8, 0.8], "G": [0.8, 0.8], "H": [0.8, 0.8], "I": [-0.2, -0.2], "J": [-0.3, -0.3] } }
+    ],
+    "maiTheta90": [
+      { "beta": 5, "vung": { "F": [-1.6, -1.6], "G": [-1.3, -1.3], "H": [-0.7, -0.7], "I": [-0.6, -0.6] } },
+      { "beta": 15, "vung": { "F": [-1.3, -1.3], "G": [-1.3, -1.3], "H": [-0.6, -0.6], "I": [-0.5, -0.5] } },
+      { "beta": 30, "vung": { "F": [-1.1, -1.1], "G": [-1.4, -1.4], "H": [-0.8, -0.8], "I": [-0.5, -0.5] } },
+      { "beta": 45, "vung": { "F": [-1.1, -1.1], "G": [-1.4, -1.4], "H": [-0.9, -0.9], "I": [-0.5, -0.5] } },
+      { "beta": 60, "vung": { "F": [-1.1, -1.1], "G": [-1.2, -1.2], "H": [-0.8, -0.8], "I": [-0.5, -0.5] } },
+      { "beta": 75, "vung": { "F": [-1.1, -1.1], "G": [-1.2, -1.2], "H": [-0.8, -0.8], "I": [-0.5, -0.5] } }
+    ],
+    "nguonMai": "TCVN 2737:2023 Phụ lục F, Bảng F.5a (θ = 0°) và F.5b (θ = 90°), mái dốc hai phía; nội suy tuyến tính theo góc dốc, góc < 5° lấy hàng 5°. Giá trị cột I, J hàng 5°–15° đọc từ bản điện tử bị lỗi định dạng, đã đối chiếu EN 1991-1-4 Bảng 7.4a (cùng nguồn gốc) – KỸ SƯ KIỂM TRA LẠI BẢN IN",
+    "nguongApLucDuong": 0.1,
+    "ceMaiNhipSau": { "giaTri": -0.6, "nguon": "giả định: nhà nhiều nhịp, gió vuông góc nóc – nhịp đầu đón gió theo Bảng F.5a, các nhịp sau lấy ce = −0,6 cho mọi mặt mái (tương tự F.8.3/F.9: phần mái còn lại ce = −0,5, lấy bất lợi hơn) – kỹ sư đối chiếu Phụ lục F" },
+    "cuaTroi": {
+      "matDonGio": 0.7,
+      "matKhuatGio": -0.6,
+      "mai": -0.8,
+      "nguon": "giả định: cửa trời trên nóc – mặt đứng đón gió +0,7, mặt đứng khuất gió −0,6, mái cửa trời −0,8 (sơ đồ nhà có cửa mái quen dùng; TCVN 2737:2023 F.9 chưa đối chiếu được toàn văn) – kỹ sư kiểm tra"
+    }
+  },
+  "cauTruc": {
+    "gammaF": { "giaTri": 1.2, "nguon": "TCVN 2737:2023 9.8: γf = 1,2 cho tải trọng cầu trục mọi nhóm chế độ làm việc" },
+    "heSoDong": { "giaTri": 1.2, "nguon": "TCVN 2737:2023 9.10: hệ số động 1,2 khi tính dầm cầu trục và liên kết của dầm – KHÔNG nhân vào tải lên khung" },
+    "hamNgangMocMem": { "giaTri": 0.05, "nguon": "TCVN 2737:2023 9.4: lực hãm ngang xe con = 0,05 (Q + Gxe) với cầu trục móc mềm, truyền lên một phía ray, chia đều cho các bánh" },
+    "hamNgangMocCung": { "giaTri": 0.1, "nguon": "TCVN 2737:2023 9.4: 0,1 (Q + Gxe) với cầu trục móc cứng" },
+    "hamDoc": { "giaTri": 0.1, "nguon": "TCVN 2737:2023 9.3: lực hãm dọc = 0,1 áp lực đứng tiêu chuẩn lớn nhất của các bánh bị hãm (không có số liệu thì lấy một nửa số bánh mỗi bên là bánh hãm)" },
+    "cheDo": {
+      "Nhe": { "nhom": "A1–A3", "psi2": 0.85, "psi4": 0.7 },
+      "TrungBinh": { "nhom": "A4–A5", "psi2": 0.85, "psi4": 0.7 },
+      "Nang": { "nhom": "A6–A7", "psi2": 0.95, "psi4": 0.8 },
+      "RatNang": { "nhom": "A8", "psi2": 0.95, "psi4": 0.8 }
+    },
+    "nguonTohopCauTruc": "TCVN 2737:2023 9.18: tổ hợp 2 cầu trục ψ = 0,85 (A1–A6), 0,95 (A7–A8); 4 cầu trục 0,70 / 0,80. Chế độ 'Nặng' gộp A6–A7 lấy hệ số A7 (bất lợi)",
+    "soCauTrucDungMotRay": 2,
+    "soCauTrucDungToiDa": 4,
+    "soCauTrucNgangToiDa": 2,
+    "nguonSoCauTruc": "TCVN 2737:2023 9.11–9.13: lực đứng xét tối đa 2 cầu trục trên một đường ray, 4 cầu trục khi nhiều nhịp; lực ngang tối đa 2 cầu trục",
+    "catalogue": [
+      { "sucNang": 3.2, "trongLuong": [ { "x": 16500, "y": 9.5 }, { "x": 22500, "y": 12.5 }, { "x": 28500, "y": 17.0 } ], "xeCon": 1.5, "beRong": 4400, "khoangCachBanh": 3500 },
+      { "sucNang": 5, "trongLuong": [ { "x": 16500, "y": 11.0 }, { "x": 22500, "y": 15.0 }, { "x": 28500, "y": 20.0 } ], "xeCon": 2.2, "beRong": 5000, "khoangCachBanh": 3500 },
+      { "sucNang": 10, "trongLuong": [ { "x": 16500, "y": 15.5 }, { "x": 22500, "y": 20.0 }, { "x": 28500, "y": 26.0 } ], "xeCon": 4.0, "beRong": 6300, "khoangCachBanh": 4400 },
+      { "sucNang": 16, "trongLuong": [ { "x": 16500, "y": 20.0 }, { "x": 22500, "y": 25.0 }, { "x": 28500, "y": 32.0 } ], "xeCon": 7.0, "beRong": 6300, "khoangCachBanh": 4400 },
+      { "sucNang": 20, "trongLuong": [ { "x": 16500, "y": 22.0 }, { "x": 22500, "y": 28.0 }, { "x": 28500, "y": 36.0 } ], "xeCon": 8.5, "beRong": 6300, "khoangCachBanh": 4400 },
+      { "sucNang": 32, "trongLuong": [ { "x": 16500, "y": 30.0 }, { "x": 22500, "y": 37.0 }, { "x": 28500, "y": 46.0 } ], "xeCon": 12.0, "beRong": 6650, "khoangCachBanh": 5250 },
+      { "sucNang": 50, "trongLuong": [ { "x": 16500, "y": 40.0 }, { "x": 22500, "y": 48.0 }, { "x": 28500, "y": 60.0 } ], "xeCon": 18.0, "beRong": 6650, "khoangCachBanh": 5250 }
+    ],
+    "nguonCatalogue": "THAM KHẢO: cầu trục 2 dầm chế độ trung bình, số liệu điển hình nội suy theo sức nâng và nhịp – PHẢI thay bằng catalogue nhà cung cấp (khai báo taiTrong.cauTruc[i]: pMax, pMin, trongLuong, xeCon, beRong, khoangCachBanh)",
+    "khoangCachMoc": 1000
+  },
+  "toHop": {
+    "psiNganHan": [1.0, 0.9, 0.7],
+    "nguonPsiNganHan": "TCVN 2737:2023 6.4: tổ hợp cơ bản – tải tạm thời ngắn hạn chủ đạo ψ = 1,0; thứ hai 0,9; các tải còn lại 0,7 (tải thường xuyên ψ = 1)",
+    "psiDacBiet": [0.5, 0.3],
+    "nguonPsiDacBiet": "TCVN 2737:2023 6.5: tổ hợp đặc biệt – tải trọng đặc biệt ψ = 1, tải tạm thời ngắn hạn chủ đạo 0,5, các tải còn lại 0,3; tải thường xuyên γf = 1",
+    "soTacDongToiDa": 3,
+    "xetTinhTaiCoLoi": true,
+    "lapToHopTieuChuan": true
+  }
+}

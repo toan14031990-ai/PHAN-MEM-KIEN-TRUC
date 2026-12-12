@@ -35,6 +35,10 @@ Cách dùng:
                                                    chi tiết móng, MB định vị cột, sơ đồ khung ngang, MB kết cấu
                                                    mái, hệ giằng cột, chi tiết liên kết, thép BTCT, thống kê
   nhaxuong kiemtra <tep.json> [tuỳ chọn]           Chỉ kiểm tra dữ liệu nhập (in tóm tắt kết cấu)
+  nhaxuong taitrong <tep.json> --xuat <tep.xlsx|thu_muc>  Lập tải trọng + tổ hợp (TCVN 2737:2023), xuất Excel + CSV
+                                                   (xem: nhaxuong taitrong --help)
+  nhaxuong noiluc <tep.json> --xuat <bang_noi_luc.xlsx> --bieudo <M,N,V>  Giải nội lực khung ngang phẳng,
+                                                   bảng nội lực + biểu đồ M/N/V (xem: nhaxuong noiluc --help)
 
 Tuỳ chọn:
   --ty-le <100|200|…>        Cố định tỷ lệ (mặc định: tự chọn 1:100 hoặc 1:200)
@@ -59,6 +63,8 @@ Tuỳ chọn riêng của lệnh xuat:
         {
             Console.OutputEncoding = Encoding.UTF8;
             if (args.Length == 0 || args[0] is "-h" or "--help" or "help") { Console.WriteLine(HuongDan); return args.Length == 0 ? 1 : 0; }
+            if (args[0] == "taitrong") return LenhTaiTrong.Chay(args.Skip(1).ToArray());
+            if (args[0] == "noiluc") return LenhNoiLuc.Chay(args.Skip(1).ToArray());
             try
             {
                 var lenh = args[0];

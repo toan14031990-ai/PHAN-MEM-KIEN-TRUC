@@ -1,0 +1,331 @@
+﻿Khung,X,Dải nhận tải từ,đến,Bề rộng,Phần tử,Loại,Y0,Z0,Y1,Z1,Mô tả
+1,0.125,-0.4,3.062,3.462,C-A,Cot,0.3,0,0.3,10.53,"Cột trục A (C1 250×600), chân lấy tại ±0.000"
+1,0.125,-0.4,3.062,3.462,C-B,Cot,30,0,30,10.5,"Cột trục B (C2 250×500), chân lấy tại ±0.000"
+1,0.125,-0.4,3.062,3.462,C-C,Cot,59.7,0,59.7,10.53,"Cột trục C (C1 250×600), chân lấy tại ±0.000"
+1,0.125,-0.4,3.062,3.462,K1,Keo,-0.5,10.45,15,12,"Kèo/mái mặt 1 (mặt trên kèo, gồm phần vươn mái)"
+1,0.125,-0.4,3.062,3.462,K2,Keo,15,12,30,10.5,"Kèo/mái mặt 2 (mặt trên kèo, gồm phần vươn mái)"
+1,0.125,-0.4,3.062,3.462,K3,Keo,30,10.5,45,12,"Kèo/mái mặt 3 (mặt trên kèo, gồm phần vươn mái)"
+1,0.125,-0.4,3.062,3.462,K4,Keo,45,12,60.5,10.45,"Kèo/mái mặt 4 (mặt trên kèo, gồm phần vươn mái)"
+1,0.125,-0.4,3.062,3.462,CTD1-T,CuaTroiDung,13.5,12.051,13.5,13.051,Đố cửa trời 1 phía trái
+1,0.125,-0.4,3.062,3.462,CTD1-P,CuaTroiDung,16.5,12.051,16.5,13.051,Đố cửa trời 1 phía phải
+1,0.125,-0.4,3.062,3.462,CTM1-T,MaiCuaTroi,13.2,13.051,15,13.201,Mái cửa trời 1 trái
+1,0.125,-0.4,3.062,3.462,CTM1-P,MaiCuaTroi,15,13.201,16.8,13.051,Mái cửa trời 1 phải
+1,0.125,-0.4,3.062,3.462,CTD2-T,CuaTroiDung,43.5,12.051,43.5,13.051,Đố cửa trời 2 phía trái
+1,0.125,-0.4,3.062,3.462,CTD2-P,CuaTroiDung,46.5,12.051,46.5,13.051,Đố cửa trời 2 phía phải
+1,0.125,-0.4,3.062,3.462,CTM2-T,MaiCuaTroi,43.2,13.051,45,13.201,Mái cửa trời 2 trái
+1,0.125,-0.4,3.062,3.462,CTM2-P,MaiCuaTroi,45,13.201,46.8,13.051,Mái cửa trời 2 phải
+2,6,3.062,9,5.938,C-A,Cot,0.3,0,0.3,10.53,"Cột trục A (C1 250×600), chân lấy tại ±0.000"
+2,6,3.062,9,5.938,C-B,Cot,30,0,30,10.5,"Cột trục B (C2 250×500), chân lấy tại ±0.000"
+2,6,3.062,9,5.938,C-C,Cot,59.7,0,59.7,10.53,"Cột trục C (C1 250×600), chân lấy tại ±0.000"
+2,6,3.062,9,5.938,K1,Keo,-0.5,10.45,15,12,"Kèo/mái mặt 1 (mặt trên kèo, gồm phần vươn mái)"
+2,6,3.062,9,5.938,K2,Keo,15,12,30,10.5,"Kèo/mái mặt 2 (mặt trên kèo, gồm phần vươn mái)"
+2,6,3.062,9,5.938,K3,Keo,30,10.5,45,12,"Kèo/mái mặt 3 (mặt trên kèo, gồm phần vươn mái)"
+2,6,3.062,9,5.938,K4,Keo,45,12,60.5,10.45,"Kèo/mái mặt 4 (mặt trên kèo, gồm phần vươn mái)"
+2,6,3.062,9,5.938,CTD1-T,CuaTroiDung,13.5,12.051,13.5,13.051,Đố cửa trời 1 phía trái
+2,6,3.062,9,5.938,CTD1-P,CuaTroiDung,16.5,12.051,16.5,13.051,Đố cửa trời 1 phía phải
+2,6,3.062,9,5.938,CTM1-T,MaiCuaTroi,13.2,13.051,15,13.201,Mái cửa trời 1 trái
+2,6,3.062,9,5.938,CTM1-P,MaiCuaTroi,15,13.201,16.8,13.051,Mái cửa trời 1 phải
+2,6,3.062,9,5.938,CTD2-T,CuaTroiDung,43.5,12.051,43.5,13.051,Đố cửa trời 2 phía trái
+2,6,3.062,9,5.938,CTD2-P,CuaTroiDung,46.5,12.051,46.5,13.051,Đố cửa trời 2 phía phải
+2,6,3.062,9,5.938,CTM2-T,MaiCuaTroi,43.2,13.051,45,13.201,Mái cửa trời 2 trái
+2,6,3.062,9,5.938,CTM2-P,MaiCuaTroi,45,13.201,46.8,13.051,Mái cửa trời 2 phải
+3,12,9,15,6,C-A,Cot,0.3,0,0.3,10.53,"Cột trục A (C1 250×600), chân lấy tại ±0.000"
+3,12,9,15,6,C-B,Cot,30,0,30,10.5,"Cột trục B (C2 250×500), chân lấy tại ±0.000"
+3,12,9,15,6,C-C,Cot,59.7,0,59.7,10.53,"Cột trục C (C1 250×600), chân lấy tại ±0.000"
+3,12,9,15,6,K1,Keo,-0.5,10.45,15,12,"Kèo/mái mặt 1 (mặt trên kèo, gồm phần vươn mái)"
+3,12,9,15,6,K2,Keo,15,12,30,10.5,"Kèo/mái mặt 2 (mặt trên kèo, gồm phần vươn mái)"
+3,12,9,15,6,K3,Keo,30,10.5,45,12,"Kèo/mái mặt 3 (mặt trên kèo, gồm phần vươn mái)"
+3,12,9,15,6,K4,Keo,45,12,60.5,10.45,"Kèo/mái mặt 4 (mặt trên kèo, gồm phần vươn mái)"
+3,12,9,15,6,CTD1-T,CuaTroiDung,13.5,12.051,13.5,13.051,Đố cửa trời 1 phía trái
+3,12,9,15,6,CTD1-P,CuaTroiDung,16.5,12.051,16.5,13.051,Đố cửa trời 1 phía phải
+3,12,9,15,6,CTM1-T,MaiCuaTroi,13.2,13.051,15,13.201,Mái cửa trời 1 trái
+3,12,9,15,6,CTM1-P,MaiCuaTroi,15,13.201,16.8,13.051,Mái cửa trời 1 phải
+3,12,9,15,6,CTD2-T,CuaTroiDung,43.5,12.051,43.5,13.051,Đố cửa trời 2 phía trái
+3,12,9,15,6,CTD2-P,CuaTroiDung,46.5,12.051,46.5,13.051,Đố cửa trời 2 phía phải
+3,12,9,15,6,CTM2-T,MaiCuaTroi,43.2,13.051,45,13.201,Mái cửa trời 2 trái
+3,12,9,15,6,CTM2-P,MaiCuaTroi,45,13.201,46.8,13.051,Mái cửa trời 2 phải
+4,18,15,21,6,C-A,Cot,0.3,0,0.3,10.53,"Cột trục A (C1 250×600), chân lấy tại ±0.000"
+4,18,15,21,6,C-B,Cot,30,0,30,10.5,"Cột trục B (C2 250×500), chân lấy tại ±0.000"
+4,18,15,21,6,C-C,Cot,59.7,0,59.7,10.53,"Cột trục C (C1 250×600), chân lấy tại ±0.000"
+4,18,15,21,6,K1,Keo,-0.5,10.45,15,12,"Kèo/mái mặt 1 (mặt trên kèo, gồm phần vươn mái)"
+4,18,15,21,6,K2,Keo,15,12,30,10.5,"Kèo/mái mặt 2 (mặt trên kèo, gồm phần vươn mái)"
+4,18,15,21,6,K3,Keo,30,10.5,45,12,"Kèo/mái mặt 3 (mặt trên kèo, gồm phần vươn mái)"
+4,18,15,21,6,K4,Keo,45,12,60.5,10.45,"Kèo/mái mặt 4 (mặt trên kèo, gồm phần vươn mái)"
+4,18,15,21,6,CTD1-T,CuaTroiDung,13.5,12.051,13.5,13.051,Đố cửa trời 1 phía trái
+4,18,15,21,6,CTD1-P,CuaTroiDung,16.5,12.051,16.5,13.051,Đố cửa trời 1 phía phải
+4,18,15,21,6,CTM1-T,MaiCuaTroi,13.2,13.051,15,13.201,Mái cửa trời 1 trái
+4,18,15,21,6,CTM1-P,MaiCuaTroi,15,13.201,16.8,13.051,Mái cửa trời 1 phải
+4,18,15,21,6,CTD2-T,CuaTroiDung,43.5,12.051,43.5,13.051,Đố cửa trời 2 phía trái
+4,18,15,21,6,CTD2-P,CuaTroiDung,46.5,12.051,46.5,13.051,Đố cửa trời 2 phía phải
+4,18,15,21,6,CTM2-T,MaiCuaTroi,43.2,13.051,45,13.201,Mái cửa trời 2 trái
+4,18,15,21,6,CTM2-P,MaiCuaTroi,45,13.201,46.8,13.051,Mái cửa trời 2 phải
+5,24,21,27,6,C-A,Cot,0.3,0,0.3,10.53,"Cột trục A (C1 250×600), chân lấy tại ±0.000"
+5,24,21,27,6,C-B,Cot,30,0,30,10.5,"Cột trục B (C2 250×500), chân lấy tại ±0.000"
+5,24,21,27,6,C-C,Cot,59.7,0,59.7,10.53,"Cột trục C (C1 250×600), chân lấy tại ±0.000"
+5,24,21,27,6,K1,Keo,-0.5,10.45,15,12,"Kèo/mái mặt 1 (mặt trên kèo, gồm phần vươn mái)"
+5,24,21,27,6,K2,Keo,15,12,30,10.5,"Kèo/mái mặt 2 (mặt trên kèo, gồm phần vươn mái)"
+5,24,21,27,6,K3,Keo,30,10.5,45,12,"Kèo/mái mặt 3 (mặt trên kèo, gồm phần vươn mái)"
+5,24,21,27,6,K4,Keo,45,12,60.5,10.45,"Kèo/mái mặt 4 (mặt trên kèo, gồm phần vươn mái)"
+5,24,21,27,6,CTD1-T,CuaTroiDung,13.5,12.051,13.5,13.051,Đố cửa trời 1 phía trái
+5,24,21,27,6,CTD1-P,CuaTroiDung,16.5,12.051,16.5,13.051,Đố cửa trời 1 phía phải
+5,24,21,27,6,CTM1-T,MaiCuaTroi,13.2,13.051,15,13.201,Mái cửa trời 1 trái
+5,24,21,27,6,CTM1-P,MaiCuaTroi,15,13.201,16.8,13.051,Mái cửa trời 1 phải
+5,24,21,27,6,CTD2-T,CuaTroiDung,43.5,12.051,43.5,13.051,Đố cửa trời 2 phía trái
+5,24,21,27,6,CTD2-P,CuaTroiDung,46.5,12.051,46.5,13.051,Đố cửa trời 2 phía phải
+5,24,21,27,6,CTM2-T,MaiCuaTroi,43.2,13.051,45,13.201,Mái cửa trời 2 trái
+5,24,21,27,6,CTM2-P,MaiCuaTroi,45,13.201,46.8,13.051,Mái cửa trời 2 phải
+6,30,27,33,6,C-A,Cot,0.3,0,0.3,10.53,"Cột trục A (C1 250×600), chân lấy tại ±0.000"
+6,30,27,33,6,C-B,Cot,30,0,30,10.5,"Cột trục B (C2 250×500), chân lấy tại ±0.000"
+6,30,27,33,6,C-C,Cot,59.7,0,59.7,10.53,"Cột trục C (C1 250×600), chân lấy tại ±0.000"
+6,30,27,33,6,K1,Keo,-0.5,10.45,15,12,"Kèo/mái mặt 1 (mặt trên kèo, gồm phần vươn mái)"
+6,30,27,33,6,K2,Keo,15,12,30,10.5,"Kèo/mái mặt 2 (mặt trên kèo, gồm phần vươn mái)"
+6,30,27,33,6,K3,Keo,30,10.5,45,12,"Kèo/mái mặt 3 (mặt trên kèo, gồm phần vươn mái)"
+6,30,27,33,6,K4,Keo,45,12,60.5,10.45,"Kèo/mái mặt 4 (mặt trên kèo, gồm phần vươn mái)"
+6,30,27,33,6,CTD1-T,CuaTroiDung,13.5,12.051,13.5,13.051,Đố cửa trời 1 phía trái
+6,30,27,33,6,CTD1-P,CuaTroiDung,16.5,12.051,16.5,13.051,Đố cửa trời 1 phía phải
+6,30,27,33,6,CTM1-T,MaiCuaTroi,13.2,13.051,15,13.201,Mái cửa trời 1 trái
+6,30,27,33,6,CTM1-P,MaiCuaTroi,15,13.201,16.8,13.051,Mái cửa trời 1 phải
+6,30,27,33,6,CTD2-T,CuaTroiDung,43.5,12.051,43.5,13.051,Đố cửa trời 2 phía trái
+6,30,27,33,6,CTD2-P,CuaTroiDung,46.5,12.051,46.5,13.051,Đố cửa trời 2 phía phải
+6,30,27,33,6,CTM2-T,MaiCuaTroi,43.2,13.051,45,13.201,Mái cửa trời 2 trái
+6,30,27,33,6,CTM2-P,MaiCuaTroi,45,13.201,46.8,13.051,Mái cửa trời 2 phải
+7,36,33,39,6,C-A,Cot,0.3,0,0.3,10.53,"Cột trục A (C1 250×600), chân lấy tại ±0.000"
+7,36,33,39,6,C-B,Cot,30,0,30,10.5,"Cột trục B (C2 250×500), chân lấy tại ±0.000"
+7,36,33,39,6,C-C,Cot,59.7,0,59.7,10.53,"Cột trục C (C1 250×600), chân lấy tại ±0.000"
+7,36,33,39,6,K1,Keo,-0.5,10.45,15,12,"Kèo/mái mặt 1 (mặt trên kèo, gồm phần vươn mái)"
+7,36,33,39,6,K2,Keo,15,12,30,10.5,"Kèo/mái mặt 2 (mặt trên kèo, gồm phần vươn mái)"
+7,36,33,39,6,K3,Keo,30,10.5,45,12,"Kèo/mái mặt 3 (mặt trên kèo, gồm phần vươn mái)"
+7,36,33,39,6,K4,Keo,45,12,60.5,10.45,"Kèo/mái mặt 4 (mặt trên kèo, gồm phần vươn mái)"
+7,36,33,39,6,CTD1-T,CuaTroiDung,13.5,12.051,13.5,13.051,Đố cửa trời 1 phía trái
+7,36,33,39,6,CTD1-P,CuaTroiDung,16.5,12.051,16.5,13.051,Đố cửa trời 1 phía phải
+7,36,33,39,6,CTM1-T,MaiCuaTroi,13.2,13.051,15,13.201,Mái cửa trời 1 trái
+7,36,33,39,6,CTM1-P,MaiCuaTroi,15,13.201,16.8,13.051,Mái cửa trời 1 phải
+7,36,33,39,6,CTD2-T,CuaTroiDung,43.5,12.051,43.5,13.051,Đố cửa trời 2 phía trái
+7,36,33,39,6,CTD2-P,CuaTroiDung,46.5,12.051,46.5,13.051,Đố cửa trời 2 phía phải
+7,36,33,39,6,CTM2-T,MaiCuaTroi,43.2,13.051,45,13.201,Mái cửa trời 2 trái
+7,36,33,39,6,CTM2-P,MaiCuaTroi,45,13.201,46.8,13.051,Mái cửa trời 2 phải
+8,42,39,45,6,C-A,Cot,0.3,0,0.3,10.53,"Cột trục A (C1 250×600), chân lấy tại ±0.000"
+8,42,39,45,6,C-B,Cot,30,0,30,10.5,"Cột trục B (C2 250×500), chân lấy tại ±0.000"
+8,42,39,45,6,C-C,Cot,59.7,0,59.7,10.53,"Cột trục C (C1 250×600), chân lấy tại ±0.000"
+8,42,39,45,6,K1,Keo,-0.5,10.45,15,12,"Kèo/mái mặt 1 (mặt trên kèo, gồm phần vươn mái)"
+8,42,39,45,6,K2,Keo,15,12,30,10.5,"Kèo/mái mặt 2 (mặt trên kèo, gồm phần vươn mái)"
+8,42,39,45,6,K3,Keo,30,10.5,45,12,"Kèo/mái mặt 3 (mặt trên kèo, gồm phần vươn mái)"
+8,42,39,45,6,K4,Keo,45,12,60.5,10.45,"Kèo/mái mặt 4 (mặt trên kèo, gồm phần vươn mái)"
+8,42,39,45,6,CTD1-T,CuaTroiDung,13.5,12.051,13.5,13.051,Đố cửa trời 1 phía trái
+8,42,39,45,6,CTD1-P,CuaTroiDung,16.5,12.051,16.5,13.051,Đố cửa trời 1 phía phải
+8,42,39,45,6,CTM1-T,MaiCuaTroi,13.2,13.051,15,13.201,Mái cửa trời 1 trái
+8,42,39,45,6,CTM1-P,MaiCuaTroi,15,13.201,16.8,13.051,Mái cửa trời 1 phải
+8,42,39,45,6,CTD2-T,CuaTroiDung,43.5,12.051,43.5,13.051,Đố cửa trời 2 phía trái
+8,42,39,45,6,CTD2-P,CuaTroiDung,46.5,12.051,46.5,13.051,Đố cửa trời 2 phía phải
+8,42,39,45,6,CTM2-T,MaiCuaTroi,43.2,13.051,45,13.201,Mái cửa trời 2 trái
+8,42,39,45,6,CTM2-P,MaiCuaTroi,45,13.201,46.8,13.051,Mái cửa trời 2 phải
+9,48,45,51,6,C-A,Cot,0.3,0,0.3,10.53,"Cột trục A (C1 250×600), chân lấy tại ±0.000"
+9,48,45,51,6,C-B,Cot,30,0,30,10.5,"Cột trục B (C2 250×500), chân lấy tại ±0.000"
+9,48,45,51,6,C-C,Cot,59.7,0,59.7,10.53,"Cột trục C (C1 250×600), chân lấy tại ±0.000"
+9,48,45,51,6,K1,Keo,-0.5,10.45,15,12,"Kèo/mái mặt 1 (mặt trên kèo, gồm phần vươn mái)"
+9,48,45,51,6,K2,Keo,15,12,30,10.5,"Kèo/mái mặt 2 (mặt trên kèo, gồm phần vươn mái)"
+9,48,45,51,6,K3,Keo,30,10.5,45,12,"Kèo/mái mặt 3 (mặt trên kèo, gồm phần vươn mái)"
+9,48,45,51,6,K4,Keo,45,12,60.5,10.45,"Kèo/mái mặt 4 (mặt trên kèo, gồm phần vươn mái)"
+9,48,45,51,6,CTD1-T,CuaTroiDung,13.5,12.051,13.5,13.051,Đố cửa trời 1 phía trái
+9,48,45,51,6,CTD1-P,CuaTroiDung,16.5,12.051,16.5,13.051,Đố cửa trời 1 phía phải
+9,48,45,51,6,CTM1-T,MaiCuaTroi,13.2,13.051,15,13.201,Mái cửa trời 1 trái
+9,48,45,51,6,CTM1-P,MaiCuaTroi,15,13.201,16.8,13.051,Mái cửa trời 1 phải
+9,48,45,51,6,CTD2-T,CuaTroiDung,43.5,12.051,43.5,13.051,Đố cửa trời 2 phía trái
+9,48,45,51,6,CTD2-P,CuaTroiDung,46.5,12.051,46.5,13.051,Đố cửa trời 2 phía phải
+9,48,45,51,6,CTM2-T,MaiCuaTroi,43.2,13.051,45,13.201,Mái cửa trời 2 trái
+9,48,45,51,6,CTM2-P,MaiCuaTroi,45,13.201,46.8,13.051,Mái cửa trời 2 phải
+10,54,51,56.75,5.75,C-A,Cot,0.3,0,0.3,10.53,"Cột trục A (C1 250×600), chân lấy tại ±0.000"
+10,54,51,56.75,5.75,C-B,Cot,30,0,30,10.5,"Cột trục B (C2 250×500), chân lấy tại ±0.000"
+10,54,51,56.75,5.75,C-C,Cot,59.7,0,59.7,10.53,"Cột trục C (C1 250×600), chân lấy tại ±0.000"
+10,54,51,56.75,5.75,K1,Keo,-0.5,10.45,15,12,"Kèo/mái mặt 1 (mặt trên kèo, gồm phần vươn mái)"
+10,54,51,56.75,5.75,K2,Keo,15,12,30,10.5,"Kèo/mái mặt 2 (mặt trên kèo, gồm phần vươn mái)"
+10,54,51,56.75,5.75,K3,Keo,30,10.5,45,12,"Kèo/mái mặt 3 (mặt trên kèo, gồm phần vươn mái)"
+10,54,51,56.75,5.75,K4,Keo,45,12,60.5,10.45,"Kèo/mái mặt 4 (mặt trên kèo, gồm phần vươn mái)"
+10,54,51,56.75,5.75,CTD1-T,CuaTroiDung,13.5,12.051,13.5,13.051,Đố cửa trời 1 phía trái
+10,54,51,56.75,5.75,CTD1-P,CuaTroiDung,16.5,12.051,16.5,13.051,Đố cửa trời 1 phía phải
+10,54,51,56.75,5.75,CTM1-T,MaiCuaTroi,13.2,13.051,15,13.201,Mái cửa trời 1 trái
+10,54,51,56.75,5.75,CTM1-P,MaiCuaTroi,15,13.201,16.8,13.051,Mái cửa trời 1 phải
+10,54,51,56.75,5.75,CTD2-T,CuaTroiDung,43.5,12.051,43.5,13.051,Đố cửa trời 2 phía trái
+10,54,51,56.75,5.75,CTD2-P,CuaTroiDung,46.5,12.051,46.5,13.051,Đố cửa trời 2 phía phải
+10,54,51,56.75,5.75,CTM2-T,MaiCuaTroi,43.2,13.051,45,13.201,Mái cửa trời 2 trái
+10,54,51,56.75,5.75,CTM2-P,MaiCuaTroi,45,13.201,46.8,13.051,Mái cửa trời 2 phải
+11 (trái khe),59.5,56.75,60,3.25,C-A,Cot,0.3,0,0.3,10.53,"Cột trục A (C1 250×600), chân lấy tại ±0.000"
+11 (trái khe),59.5,56.75,60,3.25,C-B,Cot,30,0,30,10.5,"Cột trục B (C2 250×500), chân lấy tại ±0.000"
+11 (trái khe),59.5,56.75,60,3.25,C-C,Cot,59.7,0,59.7,10.53,"Cột trục C (C1 250×600), chân lấy tại ±0.000"
+11 (trái khe),59.5,56.75,60,3.25,K1,Keo,-0.5,10.45,15,12,"Kèo/mái mặt 1 (mặt trên kèo, gồm phần vươn mái)"
+11 (trái khe),59.5,56.75,60,3.25,K2,Keo,15,12,30,10.5,"Kèo/mái mặt 2 (mặt trên kèo, gồm phần vươn mái)"
+11 (trái khe),59.5,56.75,60,3.25,K3,Keo,30,10.5,45,12,"Kèo/mái mặt 3 (mặt trên kèo, gồm phần vươn mái)"
+11 (trái khe),59.5,56.75,60,3.25,K4,Keo,45,12,60.5,10.45,"Kèo/mái mặt 4 (mặt trên kèo, gồm phần vươn mái)"
+11 (trái khe),59.5,56.75,60,3.25,CTD1-T,CuaTroiDung,13.5,12.051,13.5,13.051,Đố cửa trời 1 phía trái
+11 (trái khe),59.5,56.75,60,3.25,CTD1-P,CuaTroiDung,16.5,12.051,16.5,13.051,Đố cửa trời 1 phía phải
+11 (trái khe),59.5,56.75,60,3.25,CTM1-T,MaiCuaTroi,13.2,13.051,15,13.201,Mái cửa trời 1 trái
+11 (trái khe),59.5,56.75,60,3.25,CTM1-P,MaiCuaTroi,15,13.201,16.8,13.051,Mái cửa trời 1 phải
+11 (trái khe),59.5,56.75,60,3.25,CTD2-T,CuaTroiDung,43.5,12.051,43.5,13.051,Đố cửa trời 2 phía trái
+11 (trái khe),59.5,56.75,60,3.25,CTD2-P,CuaTroiDung,46.5,12.051,46.5,13.051,Đố cửa trời 2 phía phải
+11 (trái khe),59.5,56.75,60,3.25,CTM2-T,MaiCuaTroi,43.2,13.051,45,13.201,Mái cửa trời 2 trái
+11 (trái khe),59.5,56.75,60,3.25,CTM2-P,MaiCuaTroi,45,13.201,46.8,13.051,Mái cửa trời 2 phải
+11 (phải khe),60.5,60,63.25,3.25,C-A,Cot,0.3,0,0.3,10.53,"Cột trục A (C1 250×600), chân lấy tại ±0.000"
+11 (phải khe),60.5,60,63.25,3.25,C-B,Cot,30,0,30,10.5,"Cột trục B (C2 250×500), chân lấy tại ±0.000"
+11 (phải khe),60.5,60,63.25,3.25,C-C,Cot,59.7,0,59.7,10.53,"Cột trục C (C1 250×600), chân lấy tại ±0.000"
+11 (phải khe),60.5,60,63.25,3.25,K1,Keo,-0.5,10.45,15,12,"Kèo/mái mặt 1 (mặt trên kèo, gồm phần vươn mái)"
+11 (phải khe),60.5,60,63.25,3.25,K2,Keo,15,12,30,10.5,"Kèo/mái mặt 2 (mặt trên kèo, gồm phần vươn mái)"
+11 (phải khe),60.5,60,63.25,3.25,K3,Keo,30,10.5,45,12,"Kèo/mái mặt 3 (mặt trên kèo, gồm phần vươn mái)"
+11 (phải khe),60.5,60,63.25,3.25,K4,Keo,45,12,60.5,10.45,"Kèo/mái mặt 4 (mặt trên kèo, gồm phần vươn mái)"
+11 (phải khe),60.5,60,63.25,3.25,CTD1-T,CuaTroiDung,13.5,12.051,13.5,13.051,Đố cửa trời 1 phía trái
+11 (phải khe),60.5,60,63.25,3.25,CTD1-P,CuaTroiDung,16.5,12.051,16.5,13.051,Đố cửa trời 1 phía phải
+11 (phải khe),60.5,60,63.25,3.25,CTM1-T,MaiCuaTroi,13.2,13.051,15,13.201,Mái cửa trời 1 trái
+11 (phải khe),60.5,60,63.25,3.25,CTM1-P,MaiCuaTroi,15,13.201,16.8,13.051,Mái cửa trời 1 phải
+11 (phải khe),60.5,60,63.25,3.25,CTD2-T,CuaTroiDung,43.5,12.051,43.5,13.051,Đố cửa trời 2 phía trái
+11 (phải khe),60.5,60,63.25,3.25,CTD2-P,CuaTroiDung,46.5,12.051,46.5,13.051,Đố cửa trời 2 phía phải
+11 (phải khe),60.5,60,63.25,3.25,CTM2-T,MaiCuaTroi,43.2,13.051,45,13.201,Mái cửa trời 2 trái
+11 (phải khe),60.5,60,63.25,3.25,CTM2-P,MaiCuaTroi,45,13.201,46.8,13.051,Mái cửa trời 2 phải
+12,66,63.25,69,5.75,C-A,Cot,0.3,0,0.3,10.53,"Cột trục A (C1 250×600), chân lấy tại ±0.000"
+12,66,63.25,69,5.75,C-B,Cot,30,0,30,10.5,"Cột trục B (C2 250×500), chân lấy tại ±0.000"
+12,66,63.25,69,5.75,C-C,Cot,59.7,0,59.7,10.53,"Cột trục C (C1 250×600), chân lấy tại ±0.000"
+12,66,63.25,69,5.75,K1,Keo,-0.5,10.45,15,12,"Kèo/mái mặt 1 (mặt trên kèo, gồm phần vươn mái)"
+12,66,63.25,69,5.75,K2,Keo,15,12,30,10.5,"Kèo/mái mặt 2 (mặt trên kèo, gồm phần vươn mái)"
+12,66,63.25,69,5.75,K3,Keo,30,10.5,45,12,"Kèo/mái mặt 3 (mặt trên kèo, gồm phần vươn mái)"
+12,66,63.25,69,5.75,K4,Keo,45,12,60.5,10.45,"Kèo/mái mặt 4 (mặt trên kèo, gồm phần vươn mái)"
+12,66,63.25,69,5.75,CTD1-T,CuaTroiDung,13.5,12.051,13.5,13.051,Đố cửa trời 1 phía trái
+12,66,63.25,69,5.75,CTD1-P,CuaTroiDung,16.5,12.051,16.5,13.051,Đố cửa trời 1 phía phải
+12,66,63.25,69,5.75,CTM1-T,MaiCuaTroi,13.2,13.051,15,13.201,Mái cửa trời 1 trái
+12,66,63.25,69,5.75,CTM1-P,MaiCuaTroi,15,13.201,16.8,13.051,Mái cửa trời 1 phải
+12,66,63.25,69,5.75,CTD2-T,CuaTroiDung,43.5,12.051,43.5,13.051,Đố cửa trời 2 phía trái
+12,66,63.25,69,5.75,CTD2-P,CuaTroiDung,46.5,12.051,46.5,13.051,Đố cửa trời 2 phía phải
+12,66,63.25,69,5.75,CTM2-T,MaiCuaTroi,43.2,13.051,45,13.201,Mái cửa trời 2 trái
+12,66,63.25,69,5.75,CTM2-P,MaiCuaTroi,45,13.201,46.8,13.051,Mái cửa trời 2 phải
+13,72,69,75,6,C-A,Cot,0.3,0,0.3,10.53,"Cột trục A (C1 250×600), chân lấy tại ±0.000"
+13,72,69,75,6,C-B,Cot,30,0,30,10.5,"Cột trục B (C2 250×500), chân lấy tại ±0.000"
+13,72,69,75,6,C-C,Cot,59.7,0,59.7,10.53,"Cột trục C (C1 250×600), chân lấy tại ±0.000"
+13,72,69,75,6,K1,Keo,-0.5,10.45,15,12,"Kèo/mái mặt 1 (mặt trên kèo, gồm phần vươn mái)"
+13,72,69,75,6,K2,Keo,15,12,30,10.5,"Kèo/mái mặt 2 (mặt trên kèo, gồm phần vươn mái)"
+13,72,69,75,6,K3,Keo,30,10.5,45,12,"Kèo/mái mặt 3 (mặt trên kèo, gồm phần vươn mái)"
+13,72,69,75,6,K4,Keo,45,12,60.5,10.45,"Kèo/mái mặt 4 (mặt trên kèo, gồm phần vươn mái)"
+13,72,69,75,6,CTD1-T,CuaTroiDung,13.5,12.051,13.5,13.051,Đố cửa trời 1 phía trái
+13,72,69,75,6,CTD1-P,CuaTroiDung,16.5,12.051,16.5,13.051,Đố cửa trời 1 phía phải
+13,72,69,75,6,CTM1-T,MaiCuaTroi,13.2,13.051,15,13.201,Mái cửa trời 1 trái
+13,72,69,75,6,CTM1-P,MaiCuaTroi,15,13.201,16.8,13.051,Mái cửa trời 1 phải
+13,72,69,75,6,CTD2-T,CuaTroiDung,43.5,12.051,43.5,13.051,Đố cửa trời 2 phía trái
+13,72,69,75,6,CTD2-P,CuaTroiDung,46.5,12.051,46.5,13.051,Đố cửa trời 2 phía phải
+13,72,69,75,6,CTM2-T,MaiCuaTroi,43.2,13.051,45,13.201,Mái cửa trời 2 trái
+13,72,69,75,6,CTM2-P,MaiCuaTroi,45,13.201,46.8,13.051,Mái cửa trời 2 phải
+14,78,75,81,6,C-A,Cot,0.3,0,0.3,10.53,"Cột trục A (C1 250×600), chân lấy tại ±0.000"
+14,78,75,81,6,C-B,Cot,30,0,30,10.5,"Cột trục B (C2 250×500), chân lấy tại ±0.000"
+14,78,75,81,6,C-C,Cot,59.7,0,59.7,10.53,"Cột trục C (C1 250×600), chân lấy tại ±0.000"
+14,78,75,81,6,K1,Keo,-0.5,10.45,15,12,"Kèo/mái mặt 1 (mặt trên kèo, gồm phần vươn mái)"
+14,78,75,81,6,K2,Keo,15,12,30,10.5,"Kèo/mái mặt 2 (mặt trên kèo, gồm phần vươn mái)"
+14,78,75,81,6,K3,Keo,30,10.5,45,12,"Kèo/mái mặt 3 (mặt trên kèo, gồm phần vươn mái)"
+14,78,75,81,6,K4,Keo,45,12,60.5,10.45,"Kèo/mái mặt 4 (mặt trên kèo, gồm phần vươn mái)"
+14,78,75,81,6,CTD1-T,CuaTroiDung,13.5,12.051,13.5,13.051,Đố cửa trời 1 phía trái
+14,78,75,81,6,CTD1-P,CuaTroiDung,16.5,12.051,16.5,13.051,Đố cửa trời 1 phía phải
+14,78,75,81,6,CTM1-T,MaiCuaTroi,13.2,13.051,15,13.201,Mái cửa trời 1 trái
+14,78,75,81,6,CTM1-P,MaiCuaTroi,15,13.201,16.8,13.051,Mái cửa trời 1 phải
+14,78,75,81,6,CTD2-T,CuaTroiDung,43.5,12.051,43.5,13.051,Đố cửa trời 2 phía trái
+14,78,75,81,6,CTD2-P,CuaTroiDung,46.5,12.051,46.5,13.051,Đố cửa trời 2 phía phải
+14,78,75,81,6,CTM2-T,MaiCuaTroi,43.2,13.051,45,13.201,Mái cửa trời 2 trái
+14,78,75,81,6,CTM2-P,MaiCuaTroi,45,13.201,46.8,13.051,Mái cửa trời 2 phải
+15,84,81,87,6,C-A,Cot,0.3,0,0.3,10.53,"Cột trục A (C1 250×600), chân lấy tại ±0.000"
+15,84,81,87,6,C-B,Cot,30,0,30,10.5,"Cột trục B (C2 250×500), chân lấy tại ±0.000"
+15,84,81,87,6,C-C,Cot,59.7,0,59.7,10.53,"Cột trục C (C1 250×600), chân lấy tại ±0.000"
+15,84,81,87,6,K1,Keo,-0.5,10.45,15,12,"Kèo/mái mặt 1 (mặt trên kèo, gồm phần vươn mái)"
+15,84,81,87,6,K2,Keo,15,12,30,10.5,"Kèo/mái mặt 2 (mặt trên kèo, gồm phần vươn mái)"
+15,84,81,87,6,K3,Keo,30,10.5,45,12,"Kèo/mái mặt 3 (mặt trên kèo, gồm phần vươn mái)"
+15,84,81,87,6,K4,Keo,45,12,60.5,10.45,"Kèo/mái mặt 4 (mặt trên kèo, gồm phần vươn mái)"
+15,84,81,87,6,CTD1-T,CuaTroiDung,13.5,12.051,13.5,13.051,Đố cửa trời 1 phía trái
+15,84,81,87,6,CTD1-P,CuaTroiDung,16.5,12.051,16.5,13.051,Đố cửa trời 1 phía phải
+15,84,81,87,6,CTM1-T,MaiCuaTroi,13.2,13.051,15,13.201,Mái cửa trời 1 trái
+15,84,81,87,6,CTM1-P,MaiCuaTroi,15,13.201,16.8,13.051,Mái cửa trời 1 phải
+15,84,81,87,6,CTD2-T,CuaTroiDung,43.5,12.051,43.5,13.051,Đố cửa trời 2 phía trái
+15,84,81,87,6,CTD2-P,CuaTroiDung,46.5,12.051,46.5,13.051,Đố cửa trời 2 phía phải
+15,84,81,87,6,CTM2-T,MaiCuaTroi,43.2,13.051,45,13.201,Mái cửa trời 2 trái
+15,84,81,87,6,CTM2-P,MaiCuaTroi,45,13.201,46.8,13.051,Mái cửa trời 2 phải
+16,90,87,93,6,C-A,Cot,0.3,0,0.3,10.53,"Cột trục A (C1 250×600), chân lấy tại ±0.000"
+16,90,87,93,6,C-B,Cot,30,0,30,10.5,"Cột trục B (C2 250×500), chân lấy tại ±0.000"
+16,90,87,93,6,C-C,Cot,59.7,0,59.7,10.53,"Cột trục C (C1 250×600), chân lấy tại ±0.000"
+16,90,87,93,6,K1,Keo,-0.5,10.45,15,12,"Kèo/mái mặt 1 (mặt trên kèo, gồm phần vươn mái)"
+16,90,87,93,6,K2,Keo,15,12,30,10.5,"Kèo/mái mặt 2 (mặt trên kèo, gồm phần vươn mái)"
+16,90,87,93,6,K3,Keo,30,10.5,45,12,"Kèo/mái mặt 3 (mặt trên kèo, gồm phần vươn mái)"
+16,90,87,93,6,K4,Keo,45,12,60.5,10.45,"Kèo/mái mặt 4 (mặt trên kèo, gồm phần vươn mái)"
+16,90,87,93,6,CTD1-T,CuaTroiDung,13.5,12.051,13.5,13.051,Đố cửa trời 1 phía trái
+16,90,87,93,6,CTD1-P,CuaTroiDung,16.5,12.051,16.5,13.051,Đố cửa trời 1 phía phải
+16,90,87,93,6,CTM1-T,MaiCuaTroi,13.2,13.051,15,13.201,Mái cửa trời 1 trái
+16,90,87,93,6,CTM1-P,MaiCuaTroi,15,13.201,16.8,13.051,Mái cửa trời 1 phải
+16,90,87,93,6,CTD2-T,CuaTroiDung,43.5,12.051,43.5,13.051,Đố cửa trời 2 phía trái
+16,90,87,93,6,CTD2-P,CuaTroiDung,46.5,12.051,46.5,13.051,Đố cửa trời 2 phía phải
+16,90,87,93,6,CTM2-T,MaiCuaTroi,43.2,13.051,45,13.201,Mái cửa trời 2 trái
+16,90,87,93,6,CTM2-P,MaiCuaTroi,45,13.201,46.8,13.051,Mái cửa trời 2 phải
+17,96,93,99,6,C-A,Cot,0.3,0,0.3,10.53,"Cột trục A (C1 250×600), chân lấy tại ±0.000"
+17,96,93,99,6,C-B,Cot,30,0,30,10.5,"Cột trục B (C2 250×500), chân lấy tại ±0.000"
+17,96,93,99,6,C-C,Cot,59.7,0,59.7,10.53,"Cột trục C (C1 250×600), chân lấy tại ±0.000"
+17,96,93,99,6,K1,Keo,-0.5,10.45,15,12,"Kèo/mái mặt 1 (mặt trên kèo, gồm phần vươn mái)"
+17,96,93,99,6,K2,Keo,15,12,30,10.5,"Kèo/mái mặt 2 (mặt trên kèo, gồm phần vươn mái)"
+17,96,93,99,6,K3,Keo,30,10.5,45,12,"Kèo/mái mặt 3 (mặt trên kèo, gồm phần vươn mái)"
+17,96,93,99,6,K4,Keo,45,12,60.5,10.45,"Kèo/mái mặt 4 (mặt trên kèo, gồm phần vươn mái)"
+17,96,93,99,6,CTD1-T,CuaTroiDung,13.5,12.051,13.5,13.051,Đố cửa trời 1 phía trái
+17,96,93,99,6,CTD1-P,CuaTroiDung,16.5,12.051,16.5,13.051,Đố cửa trời 1 phía phải
+17,96,93,99,6,CTM1-T,MaiCuaTroi,13.2,13.051,15,13.201,Mái cửa trời 1 trái
+17,96,93,99,6,CTM1-P,MaiCuaTroi,15,13.201,16.8,13.051,Mái cửa trời 1 phải
+17,96,93,99,6,CTD2-T,CuaTroiDung,43.5,12.051,43.5,13.051,Đố cửa trời 2 phía trái
+17,96,93,99,6,CTD2-P,CuaTroiDung,46.5,12.051,46.5,13.051,Đố cửa trời 2 phía phải
+17,96,93,99,6,CTM2-T,MaiCuaTroi,43.2,13.051,45,13.201,Mái cửa trời 2 trái
+17,96,93,99,6,CTM2-P,MaiCuaTroi,45,13.201,46.8,13.051,Mái cửa trời 2 phải
+18,102,99,105,6,C-A,Cot,0.3,0,0.3,10.53,"Cột trục A (C1 250×600), chân lấy tại ±0.000"
+18,102,99,105,6,C-B,Cot,30,0,30,10.5,"Cột trục B (C2 250×500), chân lấy tại ±0.000"
+18,102,99,105,6,C-C,Cot,59.7,0,59.7,10.53,"Cột trục C (C1 250×600), chân lấy tại ±0.000"
+18,102,99,105,6,K1,Keo,-0.5,10.45,15,12,"Kèo/mái mặt 1 (mặt trên kèo, gồm phần vươn mái)"
+18,102,99,105,6,K2,Keo,15,12,30,10.5,"Kèo/mái mặt 2 (mặt trên kèo, gồm phần vươn mái)"
+18,102,99,105,6,K3,Keo,30,10.5,45,12,"Kèo/mái mặt 3 (mặt trên kèo, gồm phần vươn mái)"
+18,102,99,105,6,K4,Keo,45,12,60.5,10.45,"Kèo/mái mặt 4 (mặt trên kèo, gồm phần vươn mái)"
+18,102,99,105,6,CTD1-T,CuaTroiDung,13.5,12.051,13.5,13.051,Đố cửa trời 1 phía trái
+18,102,99,105,6,CTD1-P,CuaTroiDung,16.5,12.051,16.5,13.051,Đố cửa trời 1 phía phải
+18,102,99,105,6,CTM1-T,MaiCuaTroi,13.2,13.051,15,13.201,Mái cửa trời 1 trái
+18,102,99,105,6,CTM1-P,MaiCuaTroi,15,13.201,16.8,13.051,Mái cửa trời 1 phải
+18,102,99,105,6,CTD2-T,CuaTroiDung,43.5,12.051,43.5,13.051,Đố cửa trời 2 phía trái
+18,102,99,105,6,CTD2-P,CuaTroiDung,46.5,12.051,46.5,13.051,Đố cửa trời 2 phía phải
+18,102,99,105,6,CTM2-T,MaiCuaTroi,43.2,13.051,45,13.201,Mái cửa trời 2 trái
+18,102,99,105,6,CTM2-P,MaiCuaTroi,45,13.201,46.8,13.051,Mái cửa trời 2 phải
+19,108,105,111,6,C-A,Cot,0.3,0,0.3,10.53,"Cột trục A (C1 250×600), chân lấy tại ±0.000"
+19,108,105,111,6,C-B,Cot,30,0,30,10.5,"Cột trục B (C2 250×500), chân lấy tại ±0.000"
+19,108,105,111,6,C-C,Cot,59.7,0,59.7,10.53,"Cột trục C (C1 250×600), chân lấy tại ±0.000"
+19,108,105,111,6,K1,Keo,-0.5,10.45,15,12,"Kèo/mái mặt 1 (mặt trên kèo, gồm phần vươn mái)"
+19,108,105,111,6,K2,Keo,15,12,30,10.5,"Kèo/mái mặt 2 (mặt trên kèo, gồm phần vươn mái)"
+19,108,105,111,6,K3,Keo,30,10.5,45,12,"Kèo/mái mặt 3 (mặt trên kèo, gồm phần vươn mái)"
+19,108,105,111,6,K4,Keo,45,12,60.5,10.45,"Kèo/mái mặt 4 (mặt trên kèo, gồm phần vươn mái)"
+19,108,105,111,6,CTD1-T,CuaTroiDung,13.5,12.051,13.5,13.051,Đố cửa trời 1 phía trái
+19,108,105,111,6,CTD1-P,CuaTroiDung,16.5,12.051,16.5,13.051,Đố cửa trời 1 phía phải
+19,108,105,111,6,CTM1-T,MaiCuaTroi,13.2,13.051,15,13.201,Mái cửa trời 1 trái
+19,108,105,111,6,CTM1-P,MaiCuaTroi,15,13.201,16.8,13.051,Mái cửa trời 1 phải
+19,108,105,111,6,CTD2-T,CuaTroiDung,43.5,12.051,43.5,13.051,Đố cửa trời 2 phía trái
+19,108,105,111,6,CTD2-P,CuaTroiDung,46.5,12.051,46.5,13.051,Đố cửa trời 2 phía phải
+19,108,105,111,6,CTM2-T,MaiCuaTroi,43.2,13.051,45,13.201,Mái cửa trời 2 trái
+19,108,105,111,6,CTM2-P,MaiCuaTroi,45,13.201,46.8,13.051,Mái cửa trời 2 phải
+20,114,111,116.938,5.938,C-A,Cot,0.3,0,0.3,10.53,"Cột trục A (C1 250×600), chân lấy tại ±0.000"
+20,114,111,116.938,5.938,C-B,Cot,30,0,30,10.5,"Cột trục B (C2 250×500), chân lấy tại ±0.000"
+20,114,111,116.938,5.938,C-C,Cot,59.7,0,59.7,10.53,"Cột trục C (C1 250×600), chân lấy tại ±0.000"
+20,114,111,116.938,5.938,K1,Keo,-0.5,10.45,15,12,"Kèo/mái mặt 1 (mặt trên kèo, gồm phần vươn mái)"
+20,114,111,116.938,5.938,K2,Keo,15,12,30,10.5,"Kèo/mái mặt 2 (mặt trên kèo, gồm phần vươn mái)"
+20,114,111,116.938,5.938,K3,Keo,30,10.5,45,12,"Kèo/mái mặt 3 (mặt trên kèo, gồm phần vươn mái)"
+20,114,111,116.938,5.938,K4,Keo,45,12,60.5,10.45,"Kèo/mái mặt 4 (mặt trên kèo, gồm phần vươn mái)"
+20,114,111,116.938,5.938,CTD1-T,CuaTroiDung,13.5,12.051,13.5,13.051,Đố cửa trời 1 phía trái
+20,114,111,116.938,5.938,CTD1-P,CuaTroiDung,16.5,12.051,16.5,13.051,Đố cửa trời 1 phía phải
+20,114,111,116.938,5.938,CTM1-T,MaiCuaTroi,13.2,13.051,15,13.201,Mái cửa trời 1 trái
+20,114,111,116.938,5.938,CTM1-P,MaiCuaTroi,15,13.201,16.8,13.051,Mái cửa trời 1 phải
+20,114,111,116.938,5.938,CTD2-T,CuaTroiDung,43.5,12.051,43.5,13.051,Đố cửa trời 2 phía trái
+20,114,111,116.938,5.938,CTD2-P,CuaTroiDung,46.5,12.051,46.5,13.051,Đố cửa trời 2 phía phải
+20,114,111,116.938,5.938,CTM2-T,MaiCuaTroi,43.2,13.051,45,13.201,Mái cửa trời 2 trái
+20,114,111,116.938,5.938,CTM2-P,MaiCuaTroi,45,13.201,46.8,13.051,Mái cửa trời 2 phải
+21,119.875,116.938,120.4,3.463,C-A,Cot,0.3,0,0.3,10.53,"Cột trục A (C1 250×600), chân lấy tại ±0.000"
+21,119.875,116.938,120.4,3.463,C-B,Cot,30,0,30,10.5,"Cột trục B (C2 250×500), chân lấy tại ±0.000"
+21,119.875,116.938,120.4,3.463,C-C,Cot,59.7,0,59.7,10.53,"Cột trục C (C1 250×600), chân lấy tại ±0.000"
+21,119.875,116.938,120.4,3.463,K1,Keo,-0.5,10.45,15,12,"Kèo/mái mặt 1 (mặt trên kèo, gồm phần vươn mái)"
+21,119.875,116.938,120.4,3.463,K2,Keo,15,12,30,10.5,"Kèo/mái mặt 2 (mặt trên kèo, gồm phần vươn mái)"
+21,119.875,116.938,120.4,3.463,K3,Keo,30,10.5,45,12,"Kèo/mái mặt 3 (mặt trên kèo, gồm phần vươn mái)"
+21,119.875,116.938,120.4,3.463,K4,Keo,45,12,60.5,10.45,"Kèo/mái mặt 4 (mặt trên kèo, gồm phần vươn mái)"
+21,119.875,116.938,120.4,3.463,CTD1-T,CuaTroiDung,13.5,12.051,13.5,13.051,Đố cửa trời 1 phía trái
+21,119.875,116.938,120.4,3.463,CTD1-P,CuaTroiDung,16.5,12.051,16.5,13.051,Đố cửa trời 1 phía phải
+21,119.875,116.938,120.4,3.463,CTM1-T,MaiCuaTroi,13.2,13.051,15,13.201,Mái cửa trời 1 trái
+21,119.875,116.938,120.4,3.463,CTM1-P,MaiCuaTroi,15,13.201,16.8,13.051,Mái cửa trời 1 phải
+21,119.875,116.938,120.4,3.463,CTD2-T,CuaTroiDung,43.5,12.051,43.5,13.051,Đố cửa trời 2 phía trái
+21,119.875,116.938,120.4,3.463,CTD2-P,CuaTroiDung,46.5,12.051,46.5,13.051,Đố cửa trời 2 phía phải
+21,119.875,116.938,120.4,3.463,CTM2-T,MaiCuaTroi,43.2,13.051,45,13.201,Mái cửa trời 2 trái
+21,119.875,116.938,120.4,3.463,CTM2-P,MaiCuaTroi,45,13.201,46.8,13.051,Mái cửa trời 2 phải
