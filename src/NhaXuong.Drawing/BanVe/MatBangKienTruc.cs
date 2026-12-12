@@ -86,10 +86,11 @@ namespace NhaXuong.Drawing.BanVe
             if (!LaVp) VeKheNhiet();
             VeCot(coMa: false, loc: c => TrongVung(new Diem2(c.X, c.Y), 300));
             VeCua();
+            // Kích thước trong nhà vẽ TRƯỚC tên phòng: tên phòng tự dời tránh đường kích thước (phòng hẹp 4 m ở văn phòng 24 m sâu).
+            if (LaVp) VeKichThuocTrong();
             VePhongVaThang();
             if (!LaVp) { VeCauTruc(); VeNhanCuaTroi(); }
             VeLuoiTrucVaKichThuoc();
-            if (LaVp) VeKichThuocTrong();
             VeCacCotCao();
             VeCauThang();
             if (!LaVp) VeKyHieuCatDung();
@@ -232,6 +233,23 @@ namespace NhaXuong.Drawing.BanVe
                 bool xoay = rong > w && h > w;
                 double cho = xoay ? h : w;
                 if (rong > cho) { double k = Math.Max(0.7, cho / rong); c1 *= k; c2 *= k; }
+                // Phòng nông (WC, kho nhỏ ở tỷ lệ 1:200): hai dòng tên + diện tích phải lọt chiều sâu phòng, nếu không chữ tràn sang phòng bên.
+                double g = 0.6, sau = xoay ? w : h, coMin = _c.KhungTen.CoChuNhoNhat;
+                bool motDong = false;
+                if (c1 + c2 + 2 * g > sau && sau > 0)
+                {
+                    double k = sau / (c1 + c2 + 2 * g);
+                    if (c2 * k >= coMin) { c1 *= k; c2 *= k; g *= k; }
+                    else
+                    {
+                        // Không đủ chỗ cho hai dòng ở cỡ chữ tối thiểu: gộp một dòng "TÊN – S = … m²".
+                        motDong = true;
+                        ten = ten + " – " + dt;
+                        c1 = Math.Max(coMin, Math.Min(c1, sau - 0.6));
+                        double r1 = DoDacChu.ChieuRong(ten, c1, true);
+                        if (r1 > cho && c1 * cho / r1 >= coMin) c1 *= cho / r1;
+                    }
+                }
                 var tam = r.Tam;
                 // Tránh tâm phòng trùng cửa sổ/cột: chữ đặt ở tâm; hành lang hẹp thì xoay theo chiều dài.
                 var u = xoay ? new Diem2(-1, 0) : new Diem2(0, 1);
@@ -245,15 +263,17 @@ namespace NhaXuong.Drawing.BanVe
                     double k = (i % 2 == 0 ? 1 : -1) * ((i + 1) / 2) * 0.05 * dai;
                     if (Math.Abs(k) > gioiHan + 1e-6) continue;
                     var p = tam + doc * k;
-                    var a1 = new Chu { Lop = "KT-PHONG", NoiDung = ten, ViTri = D(p + u * (0.6 * _s)), ChieuCao = c1 * _s, CanLe = CanLe.GiuaDuoi, KieuChu = "NX_TIEUDE", Goc = xoay ? 90 : 0 };
-                    var a2 = new Chu { Lop = "KT-PHONG", NoiDung = dt, ViTri = D(p - u * (0.6 * _s)), ChieuCao = c2 * _s, CanLe = CanLe.GiuaTren, Goc = xoay ? 90 : 0 };
-                    var h1 = DoDacChu.HopBao(a1).No(0.5 * _s); var h2 = DoDacChu.HopBao(a2).No(0.5 * _s);
-                    int n = _daDat.Count(o => o.Cat(h1) || o.Cat(h2));
-                    if (n < tot) { tot = n; c1Chu = a1; c2Chu = a2; }
+                    var a1 = motDong
+                        ? new Chu { Lop = "KT-PHONG", NoiDung = ten, ViTri = D(p), ChieuCao = c1 * _s, CanLe = CanLe.Giua, KieuChu = "NX_TIEUDE", Goc = xoay ? 90 : 0 }
+                        : new Chu { Lop = "KT-PHONG", NoiDung = ten, ViTri = D(p + u * (g * _s)), ChieuCao = c1 * _s, CanLe = CanLe.GiuaDuoi, KieuChu = "NX_TIEUDE", Goc = xoay ? 90 : 0 };
+                    var a2 = motDong ? null : new Chu { Lop = "KT-PHONG", NoiDung = dt, ViTri = D(p - u * (g * _s)), ChieuCao = c2 * _s, CanLe = CanLe.GiuaTren, Goc = xoay ? 90 : 0 };
+                    var h1 = DoDacChu.HopBao(a1).No(0.5 * _s); var h2 = a2 == null ? (Hop?)null : DoDacChu.HopBao(a2).No(0.5 * _s);
+                    int n = _daDat.Count(o => o.Cat(h1) || (h2 is Hop hh && o.Cat(hh)));
+                    if (n < tot) { tot = n; c1Chu = a1; c2Chu = a2!; }
                     if (n == 0) break;
                 }
                 Them(c1Chu);
-                Them(c2Chu);
+                if (c2Chu != null) Them(c2Chu);
             }
         }
 
@@ -476,14 +496,68 @@ namespace NhaXuong.Drawing.BanVe
                 var diem = new List<double> { u0, u1 };
                 diem.AddRange(trong.SelectMany(p => theoY ? new[] { p.Y0, p.Y1 } : new[] { p.X0, p.X1 }));
                 if (KT.Thang is ThangDinhVi t) diem.AddRange(theoY ? new[] { t.Y0, t.Y1 } : new[] { t.X0, t.X1 });
-                double v = va + (vb - va) * 0.22;
-                ChuoiKichThuoc(theoY ? Phia.Trai : Phia.Duoi, diem.Where(d => d >= u0 - 1 && d <= u1 + 1).ToList(), v);
+                double v = ViTriTranhThang(va, vb, theoY, u0, u1);
+                // Ô thang phủ cả bề rộng dải (không còn chỗ đặt đường kích thước ngoài thang): ngắt chuỗi qua ô thang,
+                // kích thước ô thang ghi ở tờ chi tiết cầu thang – tránh số kích thước đè số bậc.
+                var chan = KT.CauThang.Where(c => c.TangChan == Tang || c.TangDinh == Tang).Select(c => c.HopBao)
+                    .Where(h => theoY ? v > h.X0 && v < h.X1 && h.Y1 > u0 && h.Y0 < u1 : v > h.Y0 && v < h.Y1 && h.X1 > u0 && h.X0 < u1)
+                    .Select(h => theoY ? (A: h.Y0, B: h.Y1) : (A: h.X0, B: h.X1)).OrderBy(k => k.A).ToList();
+                var dsDiem = diem.Where(d => d >= u0 - 1 && d <= u1 + 1).Distinct().OrderBy(d => d).ToList();
+                _daDat.Add(theoY ? new Hop(v - 0.3 * _s, u0, v + 0.3 * _s, u1) : new Hop(u0, v - 0.3 * _s, u1, v + 0.3 * _s));
+                if (chan.Count == 0) ChuoiKichThuoc(theoY ? Phia.Trai : Phia.Duoi, dsDiem, v);
+                else
+                {
+                    double dau = u0;
+                    foreach (var k in chan.Append((A: u1 + 1e9, B: u1 + 1e9)))
+                    {
+                        double cuoi = Math.Min(k.A, u1);
+                        var doan = dsDiem.Where(d => d >= dau - 1 && d <= cuoi + 1).ToList();
+                        if (cuoi - dau > 1 && !doan.Any(d => Math.Abs(d - cuoi) < 1)) doan.Add(cuoi);
+                        if (doan.Count >= 2) ChuoiKichThuoc(theoY ? Phia.Trai : Phia.Duoi, doan, v);
+                        dau = Math.Max(dau, k.B);
+                        if (dau >= u1) break;
+                    }
+                }
             }
             // Chuỗi ngang: mép các dải và hành lang, đặt gần đầu lối vào.
             var dauVao = phong.Where(p => theoY ? p.Y0 <= u0 + 1 : p.X0 <= u0 + 1).ToList();
             double uc = u0 + (dauVao.Count > 0 ? dauVao.Min(p => theoY ? p.Y1 - p.Y0 : p.X1 - p.X0) * 0.25 : 1000);
             var cheo = new List<double> { theoY ? x0 : y0, theoY ? x1 : y1, theoY ? hl.X0 : hl.Y0, theoY ? hl.X1 : hl.Y1 };
             ChuoiKichThuoc(theoY ? Phia.Duoi : Phia.Trai, cheo, uc);
+        }
+
+        /// <summary>Vị trí đường kích thước trong dải [va, vb]: mặc định 22 % bề rộng dải; nếu rơi vào ô cầu thang (số bậc, mũi tên)
+        /// thì đặt vào khoảng trống lớn nhất của dải ngoài các ô thang.</summary>
+        private double ViTriTranhThang(double va, double vb, bool theoY, double u0, double u1)
+        {
+            double dem = 1.5 * _s;
+            var thang = KT.CauThang.Where(c => c.TangChan == Tang || c.TangDinh == Tang).Select(c => c.HopBao)
+                .Where(h => (theoY ? h.Y1 > u0 && h.Y0 < u1 : h.X1 > u0 && h.X0 < u1))
+                .Select(h => theoY ? (A: h.X0 - dem, B: h.X1 + dem) : (A: h.Y0 - dem, B: h.Y1 + dem)).OrderBy(k => k.A).ToList();
+            double v = va + (vb - va) * 0.22;
+            // Ưu tiên vị trí đường kích thước (cả chữ số hai bên) không cắt tên phòng / chữ đã đặt và không qua ô thang.
+            double le = 3 * _s;
+            int Vuong(double x)
+            {
+                var dai = theoY ? new Hop(x - le, u0, x + le, u1) : new Hop(u0, x - le, u1, x + le);
+                return _daDat.Count(h => h.Cat(dai)) + (thang.Any(k => x > k.A && x < k.B) ? 100 : 0);
+            }
+            var ung = new[] { 0.22, 0.15, 0.3, 0.1, 0.38, 0.06, 0.46, 0.54, 0.62, 0.7, 0.78, 0.86, 0.94 }.Select(f => va + (vb - va) * f)
+                .Concat(new[] { va + 4 * _s, vb - 4 * _s, va + 6 * _s, vb - 6 * _s })
+                .Where(x => x - va > 3.9 * _s && vb - x > 3.9 * _s).ToList();
+            if (ung.Count > 0)
+            {
+                var tot = ung.Select((x, i) => (x, i, n: Vuong(x))).OrderBy(t => t.n).ThenBy(t => t.i).First();
+                if (tot.n < 100) return tot.x;
+            }
+            if (!thang.Any(k => v > k.A && v < k.B)) return v;
+            var trong = new List<(double A, double B)>(); double dau = va;
+            foreach (var k in thang) { if (k.A > dau) trong.Add((dau, Math.Min(k.A, vb))); dau = Math.Max(dau, k.B); }
+            if (dau < vb) trong.Add((dau, vb));
+            trong = trong.Where(k => k.B - k.A > 4 * _s).ToList();
+            if (trong.Count == 0) return v;
+            var lon = trong.OrderByDescending(k => k.B - k.A).First();
+            return lon.A + (lon.B - lon.A) * 0.4;
         }
 
         // ───────────────────────────── cốt cao độ, ký hiệu ─────────────────────────────

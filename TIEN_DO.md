@@ -1016,3 +1016,11 @@ và so với nhánh gốc này PR 18 xoá nhiều tệp – gộp sẽ gây xung
   nhật ký. Người dùng chạy `tools\chay_thu_etabs.ps1` và gửi lại thư mục kết quả.
 - Không dựng lưới trục (cần DatabaseTables), sàn/tấm, móng, động đất. ETABS không có TCVN 5575 nên tỉ số thép chỉ để đối chiếu.
 
+
+## Kiểm thử toàn quy trình trên 5 mẫu (hoàn thành, chờ anh quyết 2 mục mở)
+
+Nhánh `claude/project-thread-zemtxz` = PR 23 + gộp tạm PR 2, 4, 8, 18 (dự toán), 15, 19 (ETABS), 16, 17 (IFC, Revit).
+Chạy `tools/kiem_thu_toan_quy_trinh.py` trên 5 mẫu (thép không cầu trục, thép 30 m cầu trục 10 T, thép 2 nhịp + VP 3 tầng, BTCT cầu trục,
+nhập bằng chữ): 15 bước mỗi mẫu từ nhập tới kế hoạch Revit + đối chiếu chéo đầu ra. Lần cuối 74/75 bước đạt; 10 lỗi đã sửa
+(nghiêm trọng nhất: tiết diện đã tính làm cầu trục chạm dầm mái mà vẫn báo ĐẠT → nay tự hạ ray / tăng λ và thiết kế lại).
+Lệnh mới `nhaxuong revit`. 712/712 test đạt. Chi tiết, mục còn mở: [mau/ket_qua_kiem_thu/BAO_CAO_KIEM_THU.md](mau/ket_qua_kiem_thu/BAO_CAO_KIEM_THU.md).

@@ -413,6 +413,19 @@ mới đến khi ổn định. Đầu ra: `<ten>_THUYET-MINH-BTCT.docx/.pdf` (s�
 Sức chịu tải nền lấy `ketCau.diaChat.sucChiuTai`, cọc lấy `ketCau.coc {canh, chieuDai, sucChiuTai}`. Đổi cấp bê tông khung thì đổi
 đồng thời `ket_cau.json` (E của bộ giải) – phần mềm cảnh báo khi hai nơi khác nhau.
 
+## Kiểm thử toàn quy trình (`tools/kiem_thu_toan_quy_trinh.py`)
+
+Chạy cả chuỗi nhập → KT → KC → tính toán + thuyết minh → rà soát → dự toán → ETABS → IFC → kế hoạch Revit trên 5 mẫu xưởng, rồi đối chiếu chéo
+tiết diện / đỉnh ray giữa các đầu ra (`tools/doi_chieu_dau_ra.py`). Ghi bảng mã thoát và nhật ký từng bước.
+
+```bash
+dotnet build src/NhaXuong.Cli -c Release
+python3 tools/kiem_thu_toan_quy_trinh.py --ra ket_qua_kiem_thu      # --chi TK18 B24-5T để chạy một số mẫu
+nhaxuong revit <tep_DA-THIET-KE.json> --xuat <ten>_KE-HOACH-REVIT.json   # kế hoạch dựng Revit + tự kiểm tra (không cần Revit)
+```
+
+Báo cáo lần chạy 12/12/2026: [mau/ket_qua_kiem_thu/BAO_CAO_KIEM_THU.md](mau/ket_qua_kiem_thu/BAO_CAO_KIEM_THU.md).
+
 ## Plugin AutoCAD và hộp thoại nhập liệu (mốc 13)
 
 Lệnh **`NHAXUONG`** trong AutoCAD mở hộp thoại tiếng Việt, rồi vẽ thẳng bộ bản vẽ (kiến trúc và/hoặc kết cấu) vào bản vẽ đang mở,

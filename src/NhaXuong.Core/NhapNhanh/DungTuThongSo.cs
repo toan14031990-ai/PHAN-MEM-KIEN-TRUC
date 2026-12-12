@@ -130,6 +130,7 @@ namespace NhaXuong.Core.NhapNhanh
 
             // ── văn phòng ──
             int soTang = Lay(vao.SoTangVanPhong, "soTangVanPhong", 0);
+            Action? kiemTraVp = null;
             if (soTang > 0)
             {
                 var viTri = Lay(vao.ViTriVanPhong, "viTriVanPhong", NhapNhanh.ViTriVanPhong.DauHoiDau);
@@ -152,17 +153,22 @@ namespace NhaXuong.Core.NhapNhanh
                     TuTrucDoc = DatTenTruc.TrucDoc(nhipVp - 1), DenTrucDoc = DatTenTruc.TrucDoc(nhipVp),
                     SoTang = soTang, ChieuCaoTang = new List<double> { caoTang },
                 };
-                var ctVp = ct.CauTruc.FirstOrDefault(c => c.Nhip == nhipVp);
-                if (ctVp != null)
+                // Kiểm tra văn phòng dưới cầu trục SAU khi đã tự chọn đỉnh ray (ChinhCauTruc), để thông báo dùng đúng cao độ ray cuối.
+                kiemTraVp = () =>
                 {
-                    double caoVp = soTang * caoTang;
-                    if (caoVp > ctVp.CaoDoDinhRay - ctVp.DamCauTruc.ChieuCao - qkt.CauTruc.KheHoDinhToiThieu)
-                        tb.CanhBao("viTriVanPhong", $"Khối văn phòng {soTang} tầng (cao {ThongSoNhanh.M(caoVp)} m) nằm trong nhịp {nhipVp} có cầu trục, đỉnh ray +{ThongSoNhanh.M(ctVp.CaoDoDinhRay)}: đường chạy cầu trục phải dừng trước trục {(viTri == NhapNhanh.ViTriVanPhong.DauHoiDau ? denN : tuN)} (có chặn cuối ray), hoặc chuyển văn phòng sang nhịp không có cầu trục / ra ngoài nhà. Kỹ sư kiểm tra điểm dừng ray và chặn cuối ray khi triển khai.");
-                }
+                    var ctVp = ct.CauTruc.FirstOrDefault(c => c.Nhip == nhipVp);
+                    if (ctVp != null)
+                    {
+                        double caoVp = soTang * caoTang;
+                        if (caoVp > ctVp.CaoDoDinhRay - ctVp.DamCauTruc.ChieuCao - qkt.CauTruc.KheHoDinhToiThieu)
+                            tb.CanhBao("viTriVanPhong", $"Khối văn phòng {soTang} tầng (cao {ThongSoNhanh.M(caoVp)} m) nằm trong nhịp {nhipVp} có cầu trục, đỉnh ray +{ThongSoNhanh.M(ctVp.CaoDoDinhRay)}: đường chạy cầu trục phải dừng trước trục {(viTri == NhapNhanh.ViTriVanPhong.DauHoiDau ? denN : tuN)} (có chặn cuối ray), hoặc chuyển văn phòng sang nhịp không có cầu trục / ra ngoài nhà. Mô hình hiện CHƯA thể hiện ray dừng giữa nhà (ray chạy suốt), nên lệnh rasoat sẽ báo lỗi CT-03; kỹ sư kiểm tra điểm dừng ray và chặn cuối ray khi triển khai.");
+                    }
+                };
             }
             else { md.Add("viTriVanPhong"); md.Add("chieuDaiVanPhong"); md.Add("chieuCaoTangVanPhong"); }
 
             if (coCt) ChinhCauTruc(ct, qkt, tb);
+            kiemTraVp?.Invoke();
             ChinhKhoangGiang(ct, dsBuoc, qkt, tb);
 
             var ra = new ThongSoNhanh

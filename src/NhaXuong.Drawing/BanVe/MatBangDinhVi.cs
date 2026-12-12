@@ -63,6 +63,20 @@ namespace NhaXuong.Drawing.BanVe
             var ys = Luoi.TrucDoc.Where(t => t.ToaDo >= c.ToaDo - 1 && t.ToaDo <= d.ToaDo + 1).Select(t => t.ToaDo).ToList();
             var xs = Luoi.TrucNgang.Where(t => t.ToaDo >= a.ToaDo - 1 && t.ToaDo <= b.ToaDo + 1).Select(t => t.ToaDo).ToList();
             double yTam = KhoangTrongLonNhat(ys), xTam = KhoangTrongLonNhat(xs);
+            // Trục đầu hồi có hàng cột hồi + mã cột (C3…) sát mép trong: ưu tiên khoảng giữa hai trục KHÔNG chạm đầu hồi.
+            double xDau = Luoi.TrucNgang.Min(x => x.ToaDo), xCuoi = Luoi.TrucNgang.Max(x => x.ToaDo);
+            var xsTrong = xs.OrderBy(x => x).ToList();
+            var khoang = Enumerable.Range(0, Math.Max(0, xsTrong.Count - 1)).Select(i => (A: xsTrong[i], B: xsTrong[i + 1]))
+                .Where(k => Math.Abs(k.A - xDau) > 1 && Math.Abs(k.B - xCuoi) > 1).ToList();
+            if (khoang.Count > 0)
+            {
+                double rong = khoang.Max(k => k.B - k.A);
+                if (rong >= 0.99 * (xsTrong.Count < 2 ? 0 : Enumerable.Range(0, xsTrong.Count - 1).Max(i => xsTrong[i + 1] - xsTrong[i])))
+                {
+                    var k = khoang.First(k => k.B - k.A >= rong - 1);
+                    xTam = (k.A + k.B) / 2;
+                }
+            }
             Them(new Chu { Lop = "KT-CHU", NoiDung = $"KHỐI VĂN PHÒNG {vp.SoTang} TẦNG", ViTri = new Diem(xTam, yTam + 0.8 * _s), ChieuCao = _c.CoChu.GhiChu * _s, CanLe = CanLe.GiuaDuoi, KieuChu = "NX_TIEUDE" });
             Them(new Chu { Lop = "KT-CHU", NoiDung = $"({cao})", ViTri = new Diem(xTam, yTam - 0.8 * _s), ChieuCao = 2.0 * _s, CanLe = CanLe.GiuaTren });
         }

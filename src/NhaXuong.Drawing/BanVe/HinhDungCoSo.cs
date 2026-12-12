@@ -85,6 +85,7 @@ namespace NhaXuong.Drawing.BanVe
             VeTrucKichThuoc();
             VeCotCao();
             VeGhiChu();
+            DatLaiKyHieuCatDuongDan();
             VeSau();
         }
 
@@ -247,18 +248,44 @@ namespace NhaXuong.Drawing.BanVe
 
         /// <summary>Vòng tròn số chi tiết <paramref name="so"/> cạnh điểm <paramref name="dich"/>, đường dẫn ngắn; thử các hướng để không đè chữ.
         /// Trả về false nếu không tìm được chỗ trống.</summary>
-        protected bool KyHieuChiTiet(int so, Diem dich, bool uuTienDuoi = false)
+        protected bool KyHieuChiTiet(int so, Diem dich, bool uuTienDuoi = false) => KyHieuChiTiet(so, dich, uuTienDuoi, null);
+
+        private readonly List<(int So, Diem Dich, bool Duoi, Hop Hop)> _kyHieuDaDat = new();
+
+        /// <summary>Đường dẫn ghi chú vật liệu xếp SAU ký hiệu chi tiết; nếu một đường dẫn vẫn cắt qua vòng ký hiệu
+        /// (vd ký hiệu ② sát tường biên, cùng cao độ với dòng ghi chú) thì đặt lại ký hiệu đó ở vị trí khác tránh đường dẫn.</summary>
+        private void DatLaiKyHieuCatDuongDan()
+        {
+            var dan = _to.ThucThe.OfType<DuongThang>().Where(l => l.Lop == "KT-GHICHU" && (l.Nhom ?? "").StartsWith("GC-", StringComparison.Ordinal)).ToList();
+            if (dan.Count == 0) return;
+            bool Cat(Hop h) => dan.Any(l => h.CatDoan(l.Dau, l.Cuoi));
+            foreach (var k in _kyHieuDaDat.ToList())
+            {
+                if (!Cat(k.Hop.No(0.3 * _s))) continue;
+                string nhom = "CT-" + k.So;
+                var cu = _to.ThucThe.Where(e => e.Nhom == nhom).ToList();
+                _to.ThucThe.RemoveAll(e => e.Nhom == nhom);
+                _daDat.Remove(k.Hop); _kyHieuDaDat.Remove(k);
+                if (!KyHieuChiTiet(k.So, k.Dich, k.Duoi, h => Cat(h.No(0.5 * _s))))
+                { _to.ThucThe.AddRange(cu); _daDat.Add(k.Hop); _kyHieuDaDat.Add(k); }
+            }
+        }
+
+        private bool KyHieuChiTiet(int so, Diem dich, bool uuTienDuoi, Func<Hop, bool>? tranh)
         {
             double r = 3.5 * _s;
             string nhom = "CT-" + so;
-            foreach (var kc in new[] { 9.0, 13.0, 17.0, 22.0, 28.0 })
-                foreach (var huong in uuTienDuoi ? new[] { (-1.0, -1.0), (0.0, -1.0), (1.0, -1.0), (-1.0, 1.0), (0.0, 1.0), (1.0, 1.0), (-1.0, 0.0), (1.0, 0.0) } : new[] { (-1.0, 1.0), (-1.0, -1.0), (0.0, 1.0), (0.0, -1.0), (1.0, 1.0), (1.0, -1.0), (-1.0, 0.0), (1.0, 0.0) }) // ưu tiên phía trái: đường dẫn ghi chú đi từ phải sang
+            var dsKc = tranh == null ? new[] { 9.0, 13.0, 17.0, 22.0, 28.0 } : new[] { 9.0, 13.0, 17.0, 22.0, 28.0, 34.0, 40.0, 48.0 };
+            var them = tranh == null ? Array.Empty<(double, double)>() : new[] { (-2.0, 1.0), (-2.0, -1.0), (-1.0, 2.0), (-1.0, -2.0), (2.0, 1.0), (2.0, -1.0), (1.0, 2.0), (1.0, -2.0) };
+            foreach (var kc in dsKc)
+                foreach (var huong in (uuTienDuoi ? new[] { (-1.0, -1.0), (0.0, -1.0), (1.0, -1.0), (-1.0, 1.0), (0.0, 1.0), (1.0, 1.0), (-1.0, 0.0), (1.0, 0.0) } : new[] { (-1.0, 1.0), (-1.0, -1.0), (0.0, 1.0), (0.0, -1.0), (1.0, 1.0), (1.0, -1.0), (-1.0, 0.0), (1.0, 0.0) }).Concat(them)) // ưu tiên phía trái: đường dẫn ghi chú đi từ phải sang
                 {
                     var l = Math.Sqrt(huong.Item1 * huong.Item1 + huong.Item2 * huong.Item2);
                     var tam = P(dich.X + huong.Item1 / l * kc * _s, dich.Y + huong.Item2 / l * kc * _s);
                     var hop = new Hop(tam.X - r, tam.Y - r, tam.X + r, tam.Y + r);
                     var mep = tam - new Diem((tam.X - dich.X) / (kc * _s) * r, (tam.Y - dich.Y) / (kc * _s) * r);
                     if (_daDat.Any(h => h.Cat(hop.No(0.5 * _s)) || h.No(0.3 * _s).CatDoan(dich, mep))) continue;
+                    if (tranh != null && (tranh(hop))) continue;
                     var khung = new Hop(_to.GocGiay.X + (_c.Le.Trai + 2) * _s, _to.GocGiay.Y + (_c.Le.Duoi + 2) * _s, _to.GocGiay.X + (_to.RongGiay - _c.Le.Phai - 2) * _s, _to.GocGiay.Y + (_to.CaoGiay - _c.Le.Tren - 2) * _s);
                     if (hop.XMin < khung.XMin || hop.XMax > khung.XMax || hop.YMin < khung.YMin || hop.YMax > khung.YMax) continue;
                     if (hop.XMin < U0 || hop.XMax > U1) continue; // giữ trong dải hình: trái là cột cao độ, phải là cột ghi chú
@@ -269,6 +296,7 @@ namespace NhaXuong.Drawing.BanVe
                     _to.Them(new Chu { Lop = "KT-CHITIET", NoiDung = so.ToString(), ViTri = P(tam.X, tam.Y + 1.6 * _s), ChieuCao = 2.2 * _s, CanLe = CanLe.Giua, KieuChu = "NX_TIEUDE", Nhom = nhom });
                     _to.Them(new Chu { Lop = "KT-CHITIET", NoiDung = "--", ViTri = P(tam.X, tam.Y - 1.6 * _s), ChieuCao = 1.8 * _s, CanLe = CanLe.Giua, Nhom = nhom });
                     _daDat.Add(hop);
+                    _kyHieuDaDat.Add((so, dich, uuTienDuoi, hop));
                     return true;
                 }
             return false;

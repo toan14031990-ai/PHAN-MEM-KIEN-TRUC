@@ -89,11 +89,15 @@ KẾT QUẢ LÀ THIẾT KẾ SƠ BỘ DO PHẦN MỀM HỖ TRỢ – kỹ sư c�
                 return 2;
             }
             Console.WriteLine($"=> Thiết kế xong sau {sw.Elapsed.TotalSeconds:0.0} s – {(kq.Dat ? "mọi cấu kiện ĐẠT" : "CÒN CẤU KIỆN KHÔNG ĐẠT")}.");
+            foreach (var d in kq.DieuChinh) Console.WriteLine("[ĐIỀU CHỈNH] " + d);
+            foreach (var d in kq.CanhBaoKheHo) Console.WriteLine("[CẢNH BÁO] Khe hở cầu trục với tiết diện đã tính: " + d);
 
             // Mô hình đã thiết kế + bảng Excel
             string json = goc + "_DA-THIET-KE.json";
             File.WriteAllText(json, kq.JsonDaThietKe);
             Console.WriteLine($"=> Đã xuất {json}");
+            if (kq.DieuChinh.Count > 0)
+                Console.WriteLine($"=> Mô hình đã điều chỉnh vị trí ray cầu trục: xuất lại hồ sơ kiến trúc từ {Path.GetFileName(json)} (nhaxuong xuat {Path.GetFileName(json)} --pdf …) để KT khớp KC; dự toán, ETABS, IFC, Revit cũng dùng tệp này.");
             if (kq.Thep != null) { GhiBang.GhiXlsx(ThuyetMinhThep.TaoBang(kq.Thep), goc + "_TIET-DIEN-THEP.xlsx"); Console.WriteLine($"=> Đã xuất {goc}_TIET-DIEN-THEP.xlsx"); }
             GhiBang.GhiXlsx(XuatThietKeBtct.TaoBang(kq.Btct), goc + "_TIET-DIEN-BTCT.xlsx");
             GhiBang.GhiXlsx(kq.Tai.Bang, goc + "_TAI-TRONG.xlsx");
@@ -139,7 +143,7 @@ KẾT QUẢ LÀ THIẾT KẾ SƠ BỘ DO PHẦN MỀM HỖ TRỢ – kỹ sư c�
             else Console.WriteLine("[TỰ KIỂM TRA] Khung nhìn trong khung, không đè khung tên / dải cảnh báo, không chồng nhau; số tờ liên tục; danh mục đủ tờ; không chữ chồng chữ.");
             if (tc.TryGetValue("png", out var png)) Program.PdfRaPngCong(pdf, png);
             Console.WriteLine("Lưu ý: " + ch.CanhBao);
-            return !kq.Dat || loi.Count > 0 ? 3 : 0;
+            return !kq.Dat || loi.Count > 0 || kq.CanhBaoKheHo.Count > 0 ? 3 : 0;
         }
     }
 }

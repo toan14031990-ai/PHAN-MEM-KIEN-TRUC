@@ -65,6 +65,8 @@ Cách dùng:
   nhaxuong ifc <tep.json> --xuat <ten.ifc>          Xuất mô hình kiến trúc + kết cấu ra IFC4 (lưới trục, cao độ, cột, dầm,
                                                    kèo, xà gồ, giằng, tường, cửa, sàn, mái, móng, cọc) để mở bằng Revit,
                                                    Tekla, BIM viewer (xem: nhaxuong ifc --help)
+  nhaxuong revit <tep.json> --xuat <ke_hoach.json>  Lập kế hoạch dựng Revit (level, trục, family, phần tử) + tự kiểm tra; add-in
+                                                   NhaXuong.Revit đọc tệp này (xem: nhaxuong revit --help)
 
 Tuỳ chọn:
   --ty-le <100|200|…>        Cố định tỷ lệ (mặc định: tự chọn 1:100 hoặc 1:200)
@@ -104,6 +106,7 @@ Tuỳ chọn riêng của lệnh xuat:
             }
             catch (ArgumentException ex) { Console.Error.WriteLine(ex.Message); return 1; }
             if (args[0] == "ifc") return LenhIfc.Chay(args.Skip(1).ToArray());
+            if (args[0] == "revit") return LenhRevit.Chay(args.Skip(1).ToArray());
             try
             {
                 var lenh = args[0];

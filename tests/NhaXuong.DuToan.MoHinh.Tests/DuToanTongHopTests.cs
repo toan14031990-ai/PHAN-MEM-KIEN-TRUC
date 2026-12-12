@@ -173,9 +173,9 @@ namespace NhaXuong.DuToan.MoHinh.Tests
             Assert.Equal("AI.64111", Ma("Lắp dựng xà gồ"));
             Assert.Equal("AK.83411", Ma("Sơn sắt thép"));
             Assert.Equal(0, kq.SoThieuMa);
-            // Ray: mã tạm tính, thiếu giá ray → đánh dấu rõ.
+            // Ray: mã tạm tính → CẦN CHỌN; giá ray lấy từ báo giá bổ sung giả lập (có giá, không còn THIẾU GIÁ).
             var ray = kq.Dong.First(d => d.KhoiLuong.MoTa.Contains("ray cầu trục"));
-            Assert.Contains("THIẾU GIÁ: RAY.CAUTRUC", ray.DanhDau);
+            Assert.DoesNotContain("THIẾU GIÁ", ray.DanhDau);
             Assert.Contains("CẦN CHỌN", ray.DanhDau);
         }
 

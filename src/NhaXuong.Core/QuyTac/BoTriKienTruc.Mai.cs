@@ -149,7 +149,8 @@ namespace NhaXuong.Core.QuyTac
             if (_ct.KetCau?.Keo is { H: > 0 } kk)
             {
                 kc.KeoH = kk.H; kc.KeoB = kk.B > 0 ? kk.B : (thep ? t.KeoThepB : t.KeoBtctB);
-                kc.NguonKeo = $"người dùng nhập (ketCau.keo h = {kk.H:0})";
+                bool daTinh = _ct.KetCau.DaThietKe != null && (thep ? _ct.KetCau.DaThietKe.Thep : _ct.KetCau.DaThietKe.Btct);
+                kc.NguonKeo = daTinh ? $"tiết diện đã tính (h = {kk.H:0}, thuyết minh kết cấu)" : $"người dùng nhập (ketCau.keo h = {kk.H:0})";
             }
             else if (keo != null)
             {

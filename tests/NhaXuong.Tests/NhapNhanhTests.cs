@@ -125,8 +125,9 @@ namespace NhaXuong.Tests
             Assert.NotNull(ct.KhoiVanPhong);
             Assert.Equal("1", ct.KhoiVanPhong!.TuTrucNgang);
             Assert.Equal("3", ct.KhoiVanPhong.DenTrucNgang); // 12 m làm tròn lên 2 bước 8 m
-            // Văn phòng nằm dưới cầu trục: phải cảnh báo.
-            Assert.Contains(kq.ThongBao, t => t.MucDo == MucDo.CanhBao && t.DuongDan == "viTriVanPhong");
+            // Văn phòng nằm dưới cầu trục: phải cảnh báo, với cao độ ray CUỐI CÙNG (sau khi tự chọn đỉnh ray).
+            var cb = kq.ThongBao.Single(t => t.MucDo == MucDo.CanhBao && t.DuongDan == "viTriVanPhong");
+            Assert.Contains("đỉnh ray +" + (ct.CauTruc[0].CaoDoDinhRay / 1000.0).ToString("0.##", System.Globalization.CultureInfo.InvariantCulture).Replace(".", ",") + ":", cb.NoiDung);
             var dung = DungMoHinh.Dung(ct);
             Assert.True(dung.ThanhCong, string.Join("\n", dung.ThongBao.Where(t => t.MucDo == MucDo.Loi)));
             Assert.Equal(13, dung.MoHinh!.LuoiTruc.TrucNgang.Count);
@@ -180,6 +181,9 @@ namespace NhaXuong.Tests
             {
                 var kq = DungTuThongSo.Dung(m.ThongSo);
                 Assert.DoesNotContain(kq.ThongBao, t => t.MucDo == MucDo.Loi);
+                // Kiểm thử toàn quy trình: mẫu thư viện là điểm khởi đầu nên không được đặt văn phòng dưới đường chạy cầu trục
+                // (rà soát sẽ báo lỗi CT-03 vì mô hình chưa có ray dừng giữa nhà).
+                Assert.DoesNotContain(kq.ThongBao, t => t.MucDo == MucDo.CanhBao && t.DuongDan == "viTriVanPhong");
                 var dung = DungMoHinh.Dung(kq.CongTrinh);
                 Assert.True(dung.ThanhCong, m.Ma + ": " + string.Join("\n", dung.ThongBao.Where(t => t.MucDo == MucDo.Loi)));
                 // Đỉnh ray đã tự chọn đạt khe hở cầu trục; văn phòng không cao quá đỉnh cột; giằng đủ.

@@ -6,6 +6,7 @@ using System.Linq;
 using System.Text.Json;
 using System.Text.Json.Nodes;
 using NhaXuong.Core.CauHinh;
+using NhaXuong.Core.KiemTra;
 using NhaXuong.Core.LuuTru;
 using NhaXuong.Core.MoHinh;
 using NhaXuong.Core.QuyTac;
@@ -33,6 +34,10 @@ namespace NhaXuong.Structural.HoSo
         public TaiLieu ThuyetMinhBtct { get; set; } = null!;
         public List<BangTomTat> BangGhiChu { get; } = new();
         public List<string> NhatKy { get; } = new();
+        /// <summary>Điều chỉnh tự động sau thiết kế (vd hạ đỉnh ray để cầu trục không chạm kết cấu mái đã tính lại).</summary>
+        public List<string> DieuChinh { get; } = new();
+        /// <summary>Cảnh báo khe hở cầu trục còn lại trên mô hình cuối (không tự sửa được).</summary>
+        public List<string> CanhBaoKheHo { get; } = new();
         public bool Dat => (Thep == null || ThuyetMinhThepDat) && Btct.Dat;
         internal bool ThuyetMinhThepDat { get; set; } = true;
     }
@@ -45,9 +50,96 @@ namespace NhaXuong.Structural.HoSo
     {
         private static string S(double v, string f = "0.##") => v.ToString(f, CultureInfo.InvariantCulture).Replace('.', ',');
 
+        /// <summary>
+        /// Thiết kế toàn bộ. Tiết diện đã tính (kèo cao hơn, cột trên rộng hơn) có thể làm cầu trục chạm kết cấu mái hoặc mặt cột
+        /// dù mô hình sơ bộ đạt khe hở: khi đó hạ đỉnh ray (bước 100 mm) / tăng λ (bước 250 mm) trên mô hình gốc rồi thiết kế lại (≤ 3 lần),
+        /// ghi rõ điều chỉnh vào <see cref="KetQuaThietKeTongHop.DieuChinh"/> và thuyết minh.
+        /// </summary>
         public static KetQuaThietKeTongHop Chay(string tepMoHinh, string ngay, string tenThuyetMinh, Action<string>? log = null)
         {
             log ??= _ => { };
+            string tam = Path.Combine(Path.GetTempPath(), "nhaxuong_kh_" + Guid.NewGuid().ToString("N"));
+            Directory.CreateDirectory(tam);
+            try
+            {
+                string tep = tepMoHinh;
+                var doc0 = DocGhiMoHinh.DocTep(tepMoHinh);
+                var goc = doc0.CongTrinh == null ? null : DungMoHinh.Dung(doc0.CongTrinh, QuyTacThietKe.MacDinh(), QuyTacKienTruc.MacDinh(), QuyTacKetCau.MacDinh());
+                var kheHoGoc = goc == null ? new HashSet<string>() : new HashSet<string>(goc.ThongBao.Where(LaKheHoCauTruc).Select(t => t.DuongDan));
+                var dieuChinh = new List<string>();
+                for (int lan = 0; ; lan++)
+                {
+                    var kq = ChayMotLan(tep, ngay, tenThuyetMinh, lan == 0 ? log : (x => log("   " + x)));
+                    var doc = DocGhiMoHinh.DocTep(Ghi(tam, "kiem_tra.json", kq.JsonDaThietKe));
+                    var dung = DungMoHinh.Dung(doc.CongTrinh!, QuyTacThietKe.MacDinh(), QuyTacKienTruc.MacDinh(), QuyTacKetCau.MacDinh());
+                    var moi = dung.ThongBao.Where(t => LaKheHoCauTruc(t) && !kheHoGoc.Contains(t.DuongDan)).ToList();
+                    if (moi.Count == 0 || lan >= 3)
+                    {
+                        kq.DieuChinh.AddRange(dieuChinh);
+                        kq.CanhBaoKheHo.AddRange(moi.Select(t => t.NoiDung));
+                        if (dieuChinh.Count > 0) kq.ThuyetMinh = GopThuyetMinh(kq, doc.CongTrinh!, dung.MoHinh!, ngay);
+                        return kq;
+                    }
+                    // Tìm điều chỉnh nhỏ nhất trên mô hình ĐÃ THIẾT KẾ (tiết diện cố định), rồi áp vào mô hình gốc và thiết kế lại.
+                    var ct = doc.CongTrinh!;
+                    var truoc = ct.CauTruc.Select(c => (c.CaoDoDinhRay, c.TimRayDenTruc, c.NhipCauTruc)).ToList();
+                    if (!ChinhKheHoCauTruc(ct)) { kq.DieuChinh.AddRange(dieuChinh); kq.CanhBaoKheHo.AddRange(moi.Select(t => t.NoiDung)); return kq; }
+                    var nut = JsonNode.Parse(File.ReadAllText(tep))!;
+                    var mang = nut["cauTruc"]!.AsArray();
+                    for (int i = 0; i < ct.CauTruc.Count && i < mang.Count; i++)
+                    {
+                        var c = ct.CauTruc[i]; var t0 = truoc[i];
+                        if (c.CaoDoDinhRay == t0.CaoDoDinhRay && c.TimRayDenTruc == t0.TimRayDenTruc) continue;
+                        mang[i]!["caoDoDinhRay"] = c.CaoDoDinhRay;
+                        mang[i]!["timRayDenTruc"] = c.TimRayDenTruc;
+                        mang[i]!["nhipCauTruc"] = c.NhipCauTruc;
+                        var dc = $"Cầu trục {i + 1} (nhịp {c.Nhip}, {S(c.SucNang, "0.#")} T): tiết diện đã tính làm thiếu khe hở cầu trục – " +
+                                 (c.CaoDoDinhRay != t0.CaoDoDinhRay ? $"hạ đỉnh ray +{S(t0.CaoDoDinhRay / 1000, "0.000")} → +{S(c.CaoDoDinhRay / 1000, "0.000")}" : "") +
+                                 (c.CaoDoDinhRay != t0.CaoDoDinhRay && c.TimRayDenTruc != t0.TimRayDenTruc ? "; " : "") +
+                                 (c.TimRayDenTruc != t0.TimRayDenTruc ? $"tăng λ {t0.TimRayDenTruc:0} → {c.TimRayDenTruc:0} mm (Lk {S(t0.NhipCauTruc / 1000)} → {S(c.NhipCauTruc / 1000)} m)" : "") +
+                                 "; đã thiết kế lại với vị trí ray mới. Kỹ sư xác nhận với catalogue cầu trục.";
+                        dieuChinh.Add(dc);
+                        log("[ĐIỀU CHỈNH] " + dc);
+                    }
+                    tep = Ghi(tam, Path.GetFileName(tepMoHinh), nut.ToJsonString(new JsonSerializerOptions { WriteIndented = true, Encoder = System.Text.Encodings.Web.JavaScriptEncoder.UnsafeRelaxedJsonEscaping }));
+                }
+            }
+            finally
+            {
+                try { Directory.Delete(tam, true); } catch (IOException) { }
+            }
+        }
+
+        private static string Ghi(string thuMuc, string ten, string noiDung) { var p = Path.Combine(thuMuc, ten); File.WriteAllText(p, noiDung); return p; }
+
+        private static bool LaKheHoCauTruc(ThongBao t) => t.MucDo == MucDo.CanhBao && t.DuongDan.StartsWith("cauTruc[")
+            && (t.DuongDan.EndsWith(".caoDoDinhRay") || t.DuongDan.EndsWith(".timRayDenTruc"));
+
+        /// <summary>Hạ đỉnh ray / tăng λ trên mô hình (tiết diện cố định) tới khi hết cảnh báo khe hở. Trả về false nếu không chỉnh được.</summary>
+        public static bool ChinhKheHoCauTruc(CongTrinh ct)
+        {
+            bool daDoi = false;
+            for (int lan = 0; lan < 60; lan++)
+            {
+                var kq = DungMoHinh.Dung(ct, QuyTacThietKe.MacDinh(), QuyTacKienTruc.MacDinh(), QuyTacKetCau.MacDinh());
+                if (kq.MoHinh == null) return false;
+                bool doi = false;
+                for (int i = 0; i < ct.CauTruc.Count; i++)
+                {
+                    var c = ct.CauTruc[i];
+                    if (kq.ThongBao.Any(t => LaKheHoCauTruc(t) && t.DuongDan == $"cauTruc[{i}].timRayDenTruc") && c.TimRayDenTruc < 1500)
+                    { c.TimRayDenTruc += 250; c.NhipCauTruc -= 500; doi = true; }
+                    if (kq.ThongBao.Any(t => LaKheHoCauTruc(t) && t.DuongDan == $"cauTruc[{i}].caoDoDinhRay") && c.CaoDoDinhRay > 3000)
+                    { c.CaoDoDinhRay -= 100; doi = true; }
+                }
+                if (!doi) return daDoi && !kq.ThongBao.Any(LaKheHoCauTruc);
+                daDoi = true;
+            }
+            return false;
+        }
+
+        private static KetQuaThietKeTongHop ChayMotLan(string tepMoHinh, string ngay, string tenThuyetMinh, Action<string> log)
+        {
             var kq = new KetQuaThietKeTongHop();
             string tam = Path.Combine(Path.GetTempPath(), "nhaxuong_" + Guid.NewGuid().ToString("N"));
             Directory.CreateDirectory(tam);
@@ -159,6 +251,12 @@ namespace NhaXuong.Structural.HoSo
             t.Doan("Tập thuyết minh gồm: PHẦN 1 – tải trọng và tác động (TCVN 2737:2023); " + (thep ? "PHẦN 2 – kết cấu thép (TCVN 5575:2024); PHẦN 3 – " : "PHẦN 2 – ") +
                    "kết cấu bê tông cốt thép và móng (TCVN 5574:2018, TCVN 9362:2012, TCVN 10304:2014). Nội lực lấy từ bộ giải khung phẳng của phần mềm; mọi phần dùng chung một mô hình công trình, nên tiết diện trong thuyết minh trùng với bản vẽ kết cấu và bảng thống kê.");
             t.Doan("Trình tự: chọn tiết diện thép (giải lại khung tới khi tiết diện ổn định) → ghi vào mô hình → thiết kế cột/dầm/sàn BTCT và móng với phản lực của khung đã chọn → ghi vào mô hình → lập lại tải trọng, xuất bản vẽ từ mô hình cuối.");
+            if (kq.DieuChinh.Count > 0 || kq.CanhBaoKheHo.Count > 0)
+            {
+                t.Muc(2, "Điều chỉnh vị trí ray cầu trục sau thiết kế");
+                foreach (var d in kq.DieuChinh) t.Doan(d);
+                foreach (var d in kq.CanhBaoKheHo) t.Doan("CẢNH BÁO (chưa tự sửa được): " + d);
+            }
             t.Muc(2, "Tổng hợp tiết diện và hệ số sử dụng");
             var hang = new List<string[]>();
             var noi = new List<int>();

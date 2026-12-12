@@ -181,5 +181,24 @@ namespace NhaXuong.Structural.Tests
             Assert.Equal((3, "a) Bê tông"), m[3]);
             Assert.Equal(2, gop.MucTrongMucLuc().Count);
         }
-    }
+    
+        /// <summary>Kiểm thử toàn quy trình: mẫu BTCT 24 m cầu trục 5 T đạt khe hở với tiết diện sơ bộ, nhưng dầm mái/cột đã tính
+        /// làm cầu trục chạm kết cấu mái. Thiết kế tổng hợp phải tự hạ ray / tăng λ, thiết kế lại và mô hình cuối hết cảnh báo khe hở.</summary>
+        [Fact]
+        public void CauTruc_TietDienDaTinhLamThieuKheHo_TuHaRayVaThietKeLai()
+        {
+            var tep = Path.Combine(AppContext.BaseDirectory, "mau", "thu_vien_mau", "B24-6-9-5T.json");
+            var kq = ThietKeTongHop.Chay(tep, "12/12/2026", "TM.pdf");
+            Assert.NotEmpty(kq.DieuChinh);
+            Assert.Empty(kq.CanhBaoKheHo);
+            Assert.True(kq.Dat);
+            var doc = DocGhiMoHinh.DocChuoi(kq.JsonDaThietKe);
+            var dung = DungMoHinh.Dung(doc.CongTrinh!, QuyTacThietKe.MacDinh(), QuyTacKienTruc.MacDinh(), QuyTacKetCau.MacDinh());
+            Assert.True(dung.ThanhCong);
+            Assert.DoesNotContain(dung.ThongBao, t => t.MucDo == NhaXuong.Core.KiemTra.MucDo.CanhBao && t.DuongDan.StartsWith("cauTruc["));
+            Assert.True(doc.CongTrinh!.CauTruc[0].CaoDoDinhRay < 6600);
+            // Thuyết minh ghi rõ điều chỉnh.
+            Assert.Contains(kq.ThuyetMinh.MucTrongMucLuc(), m => m.Chu.Contains("Điều chỉnh vị trí ray"));
+        }
+}
 }
