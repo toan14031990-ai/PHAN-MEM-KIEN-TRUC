@@ -485,3 +485,4 @@ $RECYCLE.BIN/
 
 # Đầu ra build.ps1 (gói plugin, hộp thoại độc lập)
 dist/
+/du_lieu/

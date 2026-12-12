@@ -1,0 +1,38 @@
+# BÁO GIÁ BỔ SUNG – GIẢ LẬP để chạy thử dự toán tổng hợp mốc 10 (mốc 5 + vật tư kết cấu). KHÔNG phải báo giá thật.
+# Dùng cho vật tư công bố giá thường không có (cửa, panel, phụ kiện tôn, máng xối…). Giá trước thuế GTGT, đến chân công trình.
+# Phần mềm ưu tiên công bố giá (bang_gia_chung.csv); bảng này chỉ lấp chỗ trống. Cột ma = mã vật tư trong vat_tu_dinh_muc.csv.
+ma,ten,don_vi,gia,nguon
+TON.047,Tôn mạ màu 0.47 mm,m2,118000,báo giá giả lập
+TON.050,Tôn mạ màu 0.50 mm,m2,126000,báo giá giả lập
+TON.CACHNHIET,Tôn PU cách nhiệt 3 lớp,m2,215000,báo giá giả lập
+PANEL.PU,Panel PU 50 mm,m2,385000,báo giá giả lập
+PANEL.BONG,Panel bông khoáng 50 mm,m2,410000,báo giá giả lập
+VIT.TON,Vít tự khoan bắn tôn,cái,700,báo giá giả lập
+BONG.TT,Bông thuỷ tinh 50 mm một mặt bạc,m2,42000,báo giá giả lập
+LUOI.THEP,Lưới thép mạ kẽm ô 50x50,m2,18000,báo giá giả lập
+TAM.LAYSANG,Tấm lấy sáng polycarbonate,m2,165000,báo giá giả lập
+PK.UPNOC,Tôn úp nóc khổ 600,m,78000,báo giá giả lập
+PK.DIEM,Tôn diềm viền góc khổ 400,m,55000,báo giá giả lập
+MANG.XOI,Máng xối tôn mạ kẽm dày 0.8 mm,m,265000,báo giá giả lập
+KEO.DAN,Keo dán ống nhựa,kg,180000,báo giá giả lập
+PHEU.THU,Phễu thu kèm cầu chắn rác,cái,185000,báo giá giả lập
+CUA.NHOMKINH,Cửa nhôm hệ kính an toàn,m2,1950000,báo giá giả lập
+CUA.THEP,Cửa thép sơn tĩnh điện,m2,1650000,báo giá giả lập
+LOUVER,Louver nhôm chắn mưa,m2,1350000,báo giá giả lập
+GACH.LAT,Gạch ceramic 600x600,m2,185000,báo giá giả lập
+GACH.OP,Gạch men ốp tường 300x600,m2,165000,báo giá giả lập
+BOTBA,Bột bả tường,kg,9500,báo giá giả lập
+NUOC,Nước thi công,lít,15,báo giá giả lập
+NILON,Màng nilon lót nền,m2,4500,báo giá giả lập
+BT.M300,Bê tông thương phẩm B22.5,m3,1350000,báo giá giả lập
+THEP.D16,Thép thanh vằn D16,kg,15800,báo giá giả lập
+DAYTHEP,Dây thép buộc 1 mm,kg,24000,báo giá giả lập (mốc 10)
+OXY,Ô xy công nghiệp chai 40 lít,chai,85000,báo giá giả lập (mốc 10)
+GAS,Gas cắt LPG,kg,32000,báo giá giả lập (mốc 10)
+BULONG,Bu lông liên kết cấp bền 8.8 mạ kẽm (trung bình M16–M20),cái,18000,báo giá giả lập (mốc 10)
+BULONG.NEO,Bu lông neo M20–M30 kèm 2 đai ốc + long đen,cái,145000,báo giá giả lập (mốc 10)
+SON.DAU,Sơn phủ alkyd kết cấu thép,kg,98000,báo giá giả lập (mốc 10)
+COC.BT,Cọc BTCT vuông 300x300 đúc sẵn mác 300,m,385000,báo giá giả lập (mốc 10)
+THEP.D18,Thép thanh vằn D18 CB400-V,kg,15900,báo giá giả lập (mốc 10)
+THEP.D28,Thép thanh vằn D28 CB400-V,kg,16100,báo giá giả lập (mốc 10)
+VAN.CONGNGHIEP,Ván ép phủ phim 18 mm,m2,165000,báo giá giả lập (mốc 10)

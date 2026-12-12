@@ -1,0 +1,36 @@
+# CẤP PHỐI VỮA cho 1 m3 vữa (xi măng PCB40, cát vàng cho bê tông, cát mịn cho vữa xây trát).
+# Số liệu ước tính theo định mức sử dụng vật liệu cũ – CẦN ĐỐI CHIẾU Phụ lục VII TT 38/2026/TT-BXD trước khi dùng.
+ma_vua,ten,ma_vat_tu,don_vi,luong
+VXM.M50,Vữa xi măng cát mác 50,XM.PCB40,kg,213
+VXM.M50,Vữa xi măng cát mác 50,CAT.XAY,m3,1.11
+VXM.M50,Vữa xi măng cát mác 50,NUOC,lít,260
+VXM.M75,Vữa xi măng cát mác 75,XM.PCB40,kg,296
+VXM.M75,Vữa xi măng cát mác 75,CAT.XAY,m3,1.09
+VXM.M75,Vữa xi măng cát mác 75,NUOC,lít,260
+VXM.M100,Vữa xi măng cát mác 100,XM.PCB40,kg,385
+VXM.M100,Vữa xi măng cát mác 100,CAT.XAY,m3,1.06
+VXM.M100,Vữa xi măng cát mác 100,NUOC,lít,260
+VBT.M100.DA4X6,Vữa bê tông mác 100 đá 4x6,XM.PCB40,kg,200
+VBT.M100.DA4X6,Vữa bê tông mác 100 đá 4x6,CAT.VANG,m3,0.53
+VBT.M100.DA4X6,Vữa bê tông mác 100 đá 4x6,DA.4X6,m3,0.94
+VBT.M100.DA4X6,Vữa bê tông mác 100 đá 4x6,NUOC,lít,185
+VBT.M150.DA4X6,Vữa bê tông mác 150 đá 4x6,XM.PCB40,kg,240
+VBT.M150.DA4X6,Vữa bê tông mác 150 đá 4x6,CAT.VANG,m3,0.51
+VBT.M150.DA4X6,Vữa bê tông mác 150 đá 4x6,DA.4X6,m3,0.92
+VBT.M150.DA4X6,Vữa bê tông mác 150 đá 4x6,NUOC,lít,185
+VBT.M150.DA1X2,Vữa bê tông mác 150 đá 1x2,XM.PCB40,kg,233
+VBT.M150.DA1X2,Vữa bê tông mác 150 đá 1x2,CAT.VANG,m3,0.502
+VBT.M150.DA1X2,Vữa bê tông mác 150 đá 1x2,DA.1X2,m3,0.891
+VBT.M150.DA1X2,Vữa bê tông mác 150 đá 1x2,NUOC,lít,185
+VBT.M200.DA1X2,Vữa bê tông mác 200 đá 1x2,XM.PCB40,kg,281
+VBT.M200.DA1X2,Vữa bê tông mác 200 đá 1x2,CAT.VANG,m3,0.493
+VBT.M200.DA1X2,Vữa bê tông mác 200 đá 1x2,DA.1X2,m3,0.891
+VBT.M200.DA1X2,Vữa bê tông mác 200 đá 1x2,NUOC,lít,185
+VBT.M250.DA1X2,Vữa bê tông mác 250 đá 1x2,XM.PCB40,kg,327
+VBT.M250.DA1X2,Vữa bê tông mác 250 đá 1x2,CAT.VANG,m3,0.475
+VBT.M250.DA1X2,Vữa bê tông mác 250 đá 1x2,DA.1X2,m3,0.881
+VBT.M250.DA1X2,Vữa bê tông mác 250 đá 1x2,NUOC,lít,185
+VBT.M300.DA1X2,Vữa bê tông mác 300 đá 1x2,XM.PCB40,kg,374
+VBT.M300.DA1X2,Vữa bê tông mác 300 đá 1x2,CAT.VANG,m3,0.456
+VBT.M300.DA1X2,Vữa bê tông mác 300 đá 1x2,DA.1X2,m3,0.871
+VBT.M300.DA1X2,Vữa bê tông mác 300 đá 1x2,NUOC,lít,185
