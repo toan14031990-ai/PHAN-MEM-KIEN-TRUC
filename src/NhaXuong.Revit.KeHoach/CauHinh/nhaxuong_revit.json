@@ -1,0 +1,114 @@
+{
+  // Cấu hình chọn family cho add-in NhaXuong.Revit. Sao chép tệp này thành nhaxuong_revit.json cạnh NhaXuong.Revit.dll
+  // hoặc %APPDATA%\NhaXuong\nhaxuong_revit.json rồi sửa: thêm family công ty LÊN ĐẦU danh sách của từng nhóm.
+  // Thứ tự chọn: (1) ứng viên trong danh sách, theo thứ tự (family đã nạp trong dự án theo tên, hoặc tệp .rfa tìm trong
+  // thuMucFamilyCongTy rồi thuMucThuVienRevit); (2) family đã nạp bất kỳ cùng category có đủ tham số kích thước;
+  // (3) hình khối DirectShape đúng tiết diện và category (hinhKhoiDuPhong). Cửa không có family thì khoét lỗ tường.
+  "ghiChu": "Tên tệp thư viện Revit 2026 (metric) là giá trị gợi ý; kiểm tra lại theo thư viện đã cài trên máy.",
+  "thuMucFamilyCongTy": [],
+  "thuMucThuVienRevit": [
+    "C:\\ProgramData\\Autodesk\\RVT 2026\\Libraries"
+  ],
+  "dungFamilyDaNapCungLoai": true,
+  "hinhKhoiDuPhong": true,
+  "family": {
+    "CotThepI": [
+      { "family": "NX_Cot_I_To_Hop", "tep": "NX_Cot_I_To_Hop.rfa", "nguon": "công ty (ví dụ, đổi tên theo family thật)" },
+      { "tep": "M_W-Wide Flange-Column.rfa", "thamSo": { "h": ["d"], "b": ["bf"] }, "nguon": "thư viện Revit" },
+      { "tep": "M_UC-Universal Columns-Column.rfa", "thamSo": { "h": ["h"], "b": ["b"], "tw": ["tw", "s"], "tf": ["tf", "t"] }, "nguon": "thư viện Revit" }
+    ],
+    "CotBtct": [
+      { "family": "NX_Cot_BTCT", "tep": "NX_Cot_BTCT.rfa", "nguon": "công ty (ví dụ)" },
+      { "tep": "M_Concrete-Rectangular-Column.rfa", "thamSo": { "b": ["b"], "h": ["h"] }, "nguon": "thư viện Revit" }
+    ],
+    "DamThepI": [
+      { "family": "NX_Dam_I_To_Hop", "tep": "NX_Dam_I_To_Hop.rfa", "nguon": "công ty (ví dụ)" },
+      { "tep": "M_W-Wide Flange.rfa", "thamSo": { "h": ["d"], "b": ["bf"] }, "nguon": "thư viện Revit" },
+      { "tep": "M_UB-Universal Beams.rfa", "nguon": "thư viện Revit" }
+    ],
+    "DamBtct": [
+      { "family": "NX_Dam_BTCT", "tep": "NX_Dam_BTCT.rfa", "nguon": "công ty (ví dụ)" },
+      { "tep": "M_Concrete-Rectangular Beam.rfa", "thamSo": { "b": ["b"], "h": ["h"] }, "nguon": "thư viện Revit" }
+    ],
+    "XaGoC": [
+      { "family": "NX_Xa_Go_C", "tep": "NX_Xa_Go_C.rfa", "nguon": "công ty (ví dụ)" },
+      { "tep": "M_CFLC-Cold Formed Lipped Channel.rfa", "nguon": "thư viện Revit" },
+      { "tep": "M_C-Channel.rfa", "nguon": "thư viện Revit" }
+    ],
+    "XaGoZ": [
+      { "family": "NX_Xa_Go_Z", "tep": "NX_Xa_Go_Z.rfa", "nguon": "công ty (ví dụ)" },
+      { "tep": "M_CFLZ-Cold Formed Lipped Z.rfa", "nguon": "thư viện Revit" }
+    ],
+    "ThanhTron": [
+      { "tep": "M_Round Bar.rfa", "nguon": "thư viện Revit" }
+    ],
+    "Ong": [
+      { "tep": "M_Pipe.rfa", "thamSo": { "d": ["OD"], "t": ["Wall Nominal Thickness", "t"] }, "nguon": "thư viện Revit" },
+      { "tep": "M_HSS-Round Hollow Structural Section.rfa", "thamSo": { "d": ["OD"], "t": ["tdes", "t"] }, "nguon": "thư viện Revit" }
+    ],
+    "ThepGoc": [
+      { "tep": "M_L-Angle.rfa", "thamSo": { "h": ["d"], "b": ["b"], "t": ["t"] }, "nguon": "thư viện Revit" }
+    ],
+    "MongDon": [
+      { "family": "NX_Mong_Don", "tep": "NX_Mong_Don.rfa", "nguon": "công ty (ví dụ)" },
+      { "tep": "M_Footing-Rectangular.rfa", "thamSo": { "rong": ["Width"], "dai": ["Length"], "day": ["Foundation Thickness"] }, "nguon": "thư viện Revit" }
+    ],
+    "CuaCuon": [
+      { "tep": "M_Door-Overhead-Rolling.rfa", "nguon": "thư viện Revit" },
+      { "tep": "M_Overhead-Sectional.rfa", "nguon": "thư viện Revit" }
+    ],
+    "CuaTruot": [
+      { "tep": "M_Door-Double-Sliding.rfa", "nguon": "thư viện Revit" },
+      { "tep": "M_Sliding-2 panel.rfa", "nguon": "thư viện Revit" }
+    ],
+    "CuaDi1Canh": [
+      { "tep": "M_Single-Flush.rfa", "nguon": "thư viện Revit" },
+      { "tep": "M_Door-Single-Panel.rfa", "nguon": "thư viện Revit" }
+    ],
+    "CuaDi2Canh": [
+      { "tep": "M_Double-Flush.rfa", "nguon": "thư viện Revit" },
+      { "tep": "M_Door-Double-Flush Panel.rfa", "nguon": "thư viện Revit" }
+    ],
+    "CuaThoatHiem": [
+      { "tep": "M_Single-Flush.rfa", "nguon": "thư viện Revit" }
+    ],
+    "CuaSo": [
+      { "tep": "M_Fixed.rfa", "nguon": "thư viện Revit" },
+      { "tep": "M_Window-Fixed.rfa", "nguon": "thư viện Revit" }
+    ],
+    "Louver": [
+      { "tep": "M_Louver.rfa", "nguon": "thư viện Revit" },
+      { "tep": "M_Fixed.rfa", "nguon": "thư viện Revit" }
+    ]
+  },
+  "thamSoMacDinh": {
+    "h": ["h", "d", "H", "Height", "Depth", "Chiều cao"],
+    "b": ["b", "bf", "B", "Width", "Chiều rộng"],
+    "tw": ["tw", "Web Thickness", "Bề dày bụng"],
+    "tf": ["tf", "Flange Thickness", "Bề dày cánh"],
+    "t": ["t", "Thickness", "Bề dày"],
+    "c": ["c", "D", "Lip", "Mép gấp"],
+    "d": ["d", "D", "Diameter", "OD", "Đường kính"],
+    "rong": ["Width", "Rough Width", "b", "Rộng", "Chiều rộng"],
+    "dai": ["Length", "L", "Dài", "Chiều dài"],
+    "day": ["Foundation Thickness", "Thickness", "h", "Dày", "Chiều dày"],
+    "cao": ["Height", "Rough Height", "h", "Cao", "Chiều cao"]
+  },
+  "loaiHeThongCongTy": {
+    // "NX Gạch rỗng 200": "Tường gạch 200 – công ty",
+    // "NX Sàn BTCT 150": "Sàn BTCT 150 – công ty"
+  },
+  "mauVatLieu": {
+    "NX Gạch đặc": [178, 84, 64],
+    "NX Gạch rỗng": [196, 120, 92],
+    "NX Block bê tông": [160, 160, 160],
+    "NX Tôn": [70, 150, 160],
+    "NX Panel PU": [225, 225, 225],
+    "NX Panel EPS": [235, 235, 235],
+    "NX Panel bông khoáng": [215, 215, 205],
+    "NX Thạch cao": [240, 240, 240],
+    "NX Bê tông cốt thép": [170, 170, 165],
+    "NX Bê tông nền": [190, 190, 185],
+    "NX Thép kết cấu": [90, 110, 140]
+  }
+}

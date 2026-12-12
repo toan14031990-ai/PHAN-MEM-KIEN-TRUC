@@ -142,6 +142,14 @@ DirectShape, category theo bảng ánh xạ lớp IFC của Revit – *IFC Optio
 Chưa mở thử bằng Revit thật trong môi trường đám mây: anh mở 3 tệp mẫu để xác nhận.
 Muốn đối tượng Revit "thật" (family hệ thống, sửa được tham số) thì dùng add-in `NhaXuong.Revit` (mốc 9 luồng B) – đọc cùng `MoHinh3D` nên trùng mã phần tử.
 
+### Dựng mô hình trực tiếp trong Revit 2026 (add-in, mốc 9)
+
+Add-in `NhaXuong.Revit` (.NET 8) đọc tệp JSON mô hình (hoặc `_DA-THIET-KE.json`) và dựng bằng phần tử Revit thật: Level, lưới trục, cột, dầm /
+kèo / xà gồ / giằng, móng, tường, cửa, sàn, mái – ưu tiên family công ty, thiếu thì family thư viện Revit, cuối cùng DirectShape.
+Phần tử trùng mã với IFC. Build trên Windows: `dotnet build src/NhaXuong.Revit -c Release` (tự chép vào
+`%APPDATA%\Autodesk\Revit\Addins\2026`), mở Revit → tab **Nhà xưởng** → *Dựng mô hình*.
+Chi tiết build, cài, cấu hình family, danh sách thử: [src/NhaXuong.Revit/HUONG_DAN.md](src/NhaXuong.Revit/HUONG_DAN.md). Kế hoạch dựng 3 mẫu: `mau/ket_qua_moc9/revit/`.
+
 Tuỳ chọn của lệnh `ve`:
 
 | Tuỳ chọn | Ý nghĩa |
@@ -381,7 +389,10 @@ NhaXuong.sln
 ├─ src/NhaXuong.Ifc         netstandard2.0 – BoGhiStep (ISO 10303-21, \X2\ tiếng Việt, GlobalId tất định), GhiIfc (MoHinh3D → IFC4),
 │                            BangKiemTraIfc (giá trị kỳ vọng cho tools/kiem_tra_ifc.py)
 ├─ src/NhaXuong.Cli         net8.0 – lệnh `nhaxuong`
+├─ src/NhaXuong.Revit.KeHoach  netstandard2.0 – MoHinh3D → kế hoạch dựng Revit (level, trục, loại, phần tử), tự kiểm tra, cấu hình family
+├─ src/NhaXuong.Revit       net8.0-windows – add-in Revit 2026 (solution riêng NhaXuong.Revit.sln), xem HUONG_DAN.md
 ├─ tests/NhaXuong.Tests     xUnit – chia trục, đặt tên trục, kiểm tra dữ liệu, bố trí cột, khe nhiệt, bản vẽ, kết cấu (xà gồ, giằng, móng), mô hình 3D + IFC
+├─ tests/NhaXuong.Revit.Tests  xUnit – kế hoạch dựng Revit 3 mẫu, khớp mã IFC, cấu hình family
 ├─ tests/NhaXuong.Structural.Tests  xUnit – tải trọng (số liệu tính tay, ví dụ IBST), tổ hợp, Excel; bộ giải (lời giải tay, cân bằng, 3 mẫu)
 ├─ mau/                     3 mô hình mẫu + ket_qua/ (DXF, PNG; tai_trong/, noi_luc/) + ket_qua_moc5/ (PDF A1 + DXF) + ket_qua_moc6/ (KC) + ket_qua_moc8/ (bộ KC đã tính + thuyết minh) + ket_qua_moc9/ (IFC4 + báo cáo kiểm tra)
 └─ tools/                   ve_png.py (DXF → PNG), pdf_png.py (PDF → PNG từng trang), do_ty_le.py (đo tỷ lệ in trên PDF),
