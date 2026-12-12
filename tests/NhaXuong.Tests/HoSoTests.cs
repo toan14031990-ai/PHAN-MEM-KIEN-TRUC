@@ -29,6 +29,27 @@ namespace NhaXuong.Tests
         private static IEnumerable<string> ChuKhungTen(ToHoSo t) =>
             t.Giay.ThucThe.Where(e => e.ThuocKhungTen).OfType<Chu>().Select(x => x.NoiDung);
 
+        /// <summary>Kiểm thử toàn quy trình: bộ hồ sơ kiến trúc của mọi mẫu trong thư viện và câu mô tả ví dụ phải qua tự kiểm tra trình bày
+        /// (trước đây lộ: chữ "KHỐI VĂN PHÒNG" đè mã cột hồi, kích thước đè số bậc thang, tên + diện tích WC nông chồng nhau / quá nhỏ,
+        /// đường dẫn ghi chú mặt cắt cắt qua ký hiệu chi tiết).</summary>
+        [Fact]
+        public void ThuVienMau_VaMoTaViDu_BoHoSoKienTrucTuKiemTraSach()
+        {
+            var ds = NhaXuong.Core.NhapNhanh.ThuVienMau.MacDinh().Mau.Select(m => (m.Ma, m.ThongSo)).ToList();
+            ds.Add(("mô tả ví dụ", NhaXuong.Core.NhapNhanh.DocMoTa.Doc("xưởng 48x96m nhịp 24 bước 8 cao 9m cầu trục 10T văn phòng 2 tầng đầu hồi").ThongSo));
+            var tatCa = new List<string>();
+            foreach (var (ma, ts) in ds)
+            {
+                var ct = NhaXuong.Core.NhapNhanh.DungTuThongSo.Dung(ts).CongTrinh;
+                var m = DungMoHinh.Dung(ct).MoHinh!;
+                var c = ChuanBanVe.MacDinh();
+                var xep = new XepHoSo(m, c, CauHinhHoSo.MacDinh(), null, "01/01/2027");
+                var bo = xep.Tao();
+                tatCa.AddRange(KiemTraHoSo.KiemTra(bo, c, xep.VungDung, xep.OKhungTen).Select(l => ma + ": " + l));
+            }
+            Assert.True(tatCa.Count == 0, string.Join("\n", tatCa));
+        }
+
         [Theory]
         [InlineData("mau1_thep_1nhip_24x72.json")]
         [InlineData("mau2_thep_2nhip_2x30x120.json")]

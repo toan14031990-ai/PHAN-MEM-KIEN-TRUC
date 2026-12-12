@@ -1,0 +1,43 @@
+{
+  "ghiChu": [
+    "Mốc 11: cấu hình kết nối ETABS qua CSI OAPI (lệnh nhaxuong etabs-run). Thay tệp bằng --cau-hinh-etabs <tep.json>.",
+    "duongDanDll: ETABSv1.dll trong thư mục cài ETABS (ETABS 22, 23… là thư viện .NET Standard 2.0, nạp được từ nhaxuong chạy .NET 8).",
+    "duongDanExe để trống: mở bản ETABS đăng ký gần nhất theo progId; điền đường dẫn ETABS.exe để chọn đúng phiên bản khi máy cài nhiều bản.",
+    "ganVaoPhienDangMo = true: dùng ETABS đang mở (mô hình hiện tại bị thay bằng mô hình mới – lưu trước!).",
+    "ETABS không có tiêu chuẩn thép TCVN 5575: tỉ số thiết kế thép của ETABS theo tieuChuanThep, chỉ để đối chiếu – không thay kết quả TCVN của phần mềm.",
+    "boBienDangTruot = true: hệ số diện tích chịu cắt × 1000 cho mọi tiết diện để ETABS (mặc định kể biến dạng trượt) tính như bộ giải phần mềm (Euler–Bernoulli) – đối chiếu đúng số liệu. Đặt false để ETABS tính đầy đủ.",
+    "Mọi giá trị là cấu hình mặc định; kỹ sư chỉnh theo bản ETABS và quy định công ty."
+  ],
+  "duongDanDll": "C:\\Program Files\\Computers and Structures\\ETABS 22\\ETABSv1.dll",
+  "duongDanExe": "",
+  "progId": "CSI.ETABS.API.ETABSObject",
+  "ganVaoPhienDangMo": false,
+  "hienCuaSo": true,
+  "dongKhiXong": false,
+  "boBienDangTruot": true,
+  "tieuChuanThep": ["AISC 360-16", "AISC 360-22", "Eurocode 3-2005"],
+  "tieuChuanBtct": ["TCVN 5574:2012", "ACI 318-19", "Eurocode 2-2004"],
+  "vatLieuCotThep": { "ten": "CB400-V", "fy": 400000, "fu": 570000 },
+  "lopBaoVeCot": 0.03,
+  "lopBaoVeDam": 0.035,
+  "coThanhDoc": "16",
+  "coThanhDai": "8",
+  "tuChonTietDien": {
+    "bat": true,
+    "soUngVienToiDa": 40,
+    "tyLeKhoiLuong": [0.6, 1.8],
+    "tyLeChieuCao": [0.7, 1.5],
+    "soVongToiDa": 3,
+    "nhom": ["cotBien", "cotGiua", "keo"],
+    "nguon": "Chỉ tự chọn nhóm cấu kiện khung ngang: mô hình ETABS chứa đủ tải quyết định của chúng. Cột hồi (gió vuông góc mặt hồi), dầm cầu trục (bánh xe), xà gồ (tải mái) được phần mềm tính riêng – thêm vào danh sách sẽ khiến ETABS chọn tiết diện quá nhỏ."
+  },
+  "nguong": {
+    "noiLucDat": 0.02,
+    "noiLucLechNhieu": 0.10,
+    "chuyenViDat": 0.03,
+    "tietDienLechNhieu": 0.15,
+    "tiSoLechNhieu": 0.25,
+    "asLechNhieu": 0.25,
+    "nguon": "Ngưỡng mặc định: nội lực khung phẳng ≤ 2 % là trùng (ETABS kể biến dạng trượt, phần mềm thì không); > 10 % là lệch nhiều. Tiết diện: chênh diện tích > 15 %; tỉ số sử dụng chênh > 0,25 (khác tiêu chuẩn); thép BTCT yêu cầu chênh > 25 %."
+  }
+}

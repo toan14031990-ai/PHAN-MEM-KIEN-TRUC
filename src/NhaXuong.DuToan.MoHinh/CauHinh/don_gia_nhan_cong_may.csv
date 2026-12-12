@@ -1,0 +1,29 @@
+# ĐƠN GIÁ NHÂN CÔNG (đồng/công) VÀ GIÁ CA MÁY (đồng/ca) – GIẢ LẬP để chạy thử, KHÔNG phải công bố của tỉnh.
+# Thay bằng đơn giá nhân công xây dựng và giá ca máy do UBND tỉnh công bố (Sở Xây dựng), giữ nguyên cột ma (mã trong hao_phi_dinh_muc.csv).
+# Nhân công: mức tham khảo khoảng vùng II (2026), nhóm 1; bậc thợ quy đổi theo hệ số bậc. Ca máy: ước tính gồm khấu hao, sửa chữa, nhiên liệu, thợ lái.
+ma,ten,don_vi,don_gia,nguon
+NC.2.5/7,"Nhân công bậc 2,5/7",công,255000,giả lập
+NC.3.0/7,"Nhân công bậc 3,0/7",công,272000,giả lập
+NC.3.5/7,"Nhân công bậc 3,5/7",công,290000,giả lập
+NC.3.7/7,"Nhân công bậc 3,7/7",công,297000,giả lập (mốc 10)
+NC.4.0/7,"Nhân công bậc 4,0/7",công,310000,giả lập
+NC.4.5/7,"Nhân công bậc 4,5/7",công,332000,giả lập
+NC.5.0/7,"Nhân công bậc 5,0/7",công,355000,giả lập
+M.TRONVUA.150,Máy trộn vữa 150 lít,ca,320000,giả lập
+M.TRONBT.250,Máy trộn bê tông 250 lít,ca,410000,giả lập
+M.DAMBAN.1,Máy đầm bàn 1kW,ca,290000,giả lập
+M.DAMDUI.1.5,"Máy đầm dùi 1,5kW",ca,300000,giả lập
+M.DAMCOC,Máy đầm cóc,ca,380000,giả lập
+M.BOMBT.50,Máy bơm bê tông 50m3/h,ca,3900000,giả lập
+M.VANTHANG.0.8,"Máy vận thăng 0,8T",ca,520000,giả lập
+M.CATUON.5,Máy cắt uốn cốt thép 5kW,ca,330000,giả lập
+M.HAN.23,Máy hàn điện 23kW,ca,450000,giả lập
+M.CATTHEP,Máy cắt thép,ca,350000,giả lập
+M.CAU.25,Cần cẩu bánh hơi 25T,ca,4200000,giả lập
+M.CAUTRUC.10,Cầu trục 10T,ca,1600000,giả lập
+M.MAYDAO.0.8,"Máy đào 0,8m3",ca,3100000,giả lập
+M.MAYDAO.1.25,"Máy đào 1,25m3",ca,3900000,giả lập
+M.MAYUI.110,Máy ủi 110CV,ca,3300000,giả lập
+M.OTO.10,Ô tô tự đổ 10T,ca,2900000,giả lập
+M.EPCOC.150,Máy ép cọc 150T,ca,3600000,giả lập (mốc 10)
+M.BUACAN.3,"Búa căn khí nén 3m3/ph (kèm máy nén khí)",ca,950000,giả lập (mốc 10)

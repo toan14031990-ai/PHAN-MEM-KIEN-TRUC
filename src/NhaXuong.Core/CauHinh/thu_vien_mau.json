@@ -45,10 +45,10 @@
     },
     {
       "ma": "T2x24-8-9-10T-VP2",
-      "ten": "Xưởng thép 2 nhịp 24 m, cầu trục 10 T + văn phòng 2 tầng",
+      "ten": "Xưởng thép 2 nhịp 24 m, cầu trục 10 T nhịp 2 + văn phòng 2 tầng nhịp 1",
       "nhom": "Thép nhiều nhịp",
-      "moTa": "48 × 96 m (2 × 24), bước 8 m, đỉnh cột +9,0 m, cầu trục 10 T mỗi nhịp, văn phòng 2 tầng đầu hồi trục 1.",
-      "thongSo": { "loaiKhung": "ThepTienChe", "nhip": [24000, 24000], "chieuDai": 96000, "buoc": 8000, "caoDoDinhCot": 9000, "doDocMai": 10, "sucNangCauTruc": 10, "soTangVanPhong": 2, "viTriVanPhong": "DauHoiDau", "chieuDaiVanPhong": 16000, "chieuCaoTangVanPhong": 3600 }
+      "moTa": "48 × 96 m (2 × 24), bước 8 m, đỉnh cột +9,0 m, cầu trục 10 T ở nhịp 2, văn phòng 2 tầng ở nhịp 1 đầu hồi trục 1 (văn phòng cao 7,2 m không lọt dưới cầu trục nên nhịp văn phòng không đặt cầu trục).",
+      "thongSo": { "loaiKhung": "ThepTienChe", "nhip": [24000, 24000], "chieuDai": 96000, "buoc": 8000, "caoDoDinhCot": 9000, "doDocMai": 10, "sucNangCauTruc": 10, "nhipCoCauTruc": [2], "soTangVanPhong": 2, "viTriVanPhong": "DauHoiDau", "chieuDaiVanPhong": 16000, "chieuCaoTangVanPhong": 3600 }
     },
     {
       "ma": "T2x24-7.5-10.5-5T-VP3",

@@ -42,23 +42,6 @@
   },
   "cauTruc": [
     {
-      "nhip": 1,
-      "soLuong": 1,
-      "sucNang": 10,
-      "nhipCauTruc": 22000,
-      "cheDoLamViec": "TrungBinh",
-      "caoDoDinhRay": 6100,
-      "timRayDenTruc": 1000,
-      "vaiCot": {
-        "chieuCao": 400,
-        "chieuDaiConson": 500
-      },
-      "damCauTruc": {
-        "chieuCao": 700,
-        "beRongCanh": 250
-      }
-    },
-    {
       "nhip": 2,
       "soLuong": 1,
       "sucNang": 10,

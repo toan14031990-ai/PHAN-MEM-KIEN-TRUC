@@ -1,0 +1,15 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- Lớp KẾ HOẠCH DỰNG REVIT: không phụ thuộc Revit API, chạy và kiểm thử được trên mọi máy.
+       Chuyển mô hình đã dựng (NhaXuong.Core) thành danh sách phần tử Revit (Level, trục, cột, dầm, tường, cửa, sàn, mái, móng)
+       kèm loại family cần dùng; add-in NhaXuong.Revit chỉ việc đọc kế hoạch và gọi Revit API. -->
+  <PropertyGroup>
+    <TargetFramework>netstandard2.0</TargetFramework>
+    <RootNamespace>NhaXuong.Revit.KeHoach</RootNamespace>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\NhaXuong.Core\NhaXuong.Core.csproj" />
+  </ItemGroup>
+  <ItemGroup>
+    <EmbeddedResource Include="CauHinh\*.json" LogicalName="NhaXuong.Revit.KeHoach.CauHinh.%(Filename)%(Extension)" />
+  </ItemGroup>
+</Project>

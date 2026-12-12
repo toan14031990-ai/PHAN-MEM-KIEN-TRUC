@@ -408,7 +408,7 @@ Kiểm thử: 75 test Structural (thêm 27: kiểm chứng tay, Timoshenko, cố
 1. ~~Mặt đứng, mặt cắt ngang khung (cao độ đỉnh cột, vai cột, đỉnh ray, mái dốc, cửa trời) từ cùng mô hình~~ (xong ở mốc 3 luồng A); chi tiết cấu tạo theo ký hiệu chi tiết để mốc sau.
 2. ~~Bố trí cửa, mặt bằng các tầng văn phòng~~ (xong ở mốc 2 luồng A); ~~cầu thang chi tiết~~ (xong ở mốc 4 luồng A).
 3. ~~Tải trọng theo TCVN 2737, tổ hợp~~ (mốc 4 luồng B); ~~hình học kết cấu, móng sơ bộ, bộ bản vẽ KC~~ (mốc 6 luồng A); ~~giải khung~~ (mốc 6 luồng B); ~~chọn tiết diện thép~~ (mốc 7 luồng A); ~~chọn tiết diện BTCT + móng~~ (mốc 7 luồng B); liên kết, chân cột ở mốc sau.
-4. Xuất ETABS `.e2k` cho khung phẳng/không gian (có sẵn JSON sơ đồ tính + tải của mốc 6 làm đầu vào).
+4. ~~Xuất ETABS `.e2k` cho khung phẳng/không gian~~ (xong ở mốc 8 luồng B); ~~kết nối ETABS API hai chiều~~ (mốc 11, đã chạy với bộ giả lập; còn chờ người dùng chạy trên ETABS thật bằng `tools\chay_thu_etabs.ps1`).
 5. ~~Danh mục bản vẽ, đánh số tờ tự động cho bộ hồ sơ nhiều tờ; xuất PDF~~ (xong ở mốc 5 luồng A).
 6. Thay `chuan_ban_ve.json` bằng chuẩn công ty, đối chiếu giới hạn khe nhiệt với TCVN 5575:2024.
 
@@ -660,3 +660,367 @@ Kiểm thử: 236 + 93 test đạt (sửa 1 test đổi tên lớp `KT-TRUC` →
   dấu tiếng Việt. Muốn dùng SHX công ty: đổi `kieuChu[].font` trong `chuan_ban_ve.json`.
 - Chưa có block ký hiệu riêng của công ty (đầu trục, cửa, ghi chú vật liệu `VT.GhiChuVatLieu`…); có thể nạp block công ty như thư viện cửa.
 - Plugin AutoCAD không build được trên Linux (cần Windows Desktop SDK); phần sửa của plugin chỉ đổi cách đặt tên lớp/kiểu, cần anh build thử.
+## Mốc 2 – Luồng B: Nhập công bố giá vật liệu (dự án `NhaXuong.DuToan`)
+
+### Đã làm
+- **Dự án mới `src/NhaXuong.DuToan`** (netstandard2.0, không phụ thuộc Core/Drawing). Thư viện: ExcelDataReader 3.7 (.xlsx, .xls), PdfPig 0.1.13 (PDF có lớp chữ), System.Text.Json.
+- **Đọc tệp → bảng ô**: Excel (giữ vùng ô gộp), CSV (dấu phẩy hoặc chấm phẩy), PDF (gom chữ thành dòng theo cao độ, tách ô theo khoảng trống, lấy dòng tiêu đề làm mốc cột, tách cột "Giá" thành các cột con, nối dòng tên bị ngắt). PDF scan không có lớp chữ thì báo lỗi rõ ràng để xin bản Excel hoặc OCR.
+- **Nhận diện bảng công bố giá** (`NhanDienCongBoGia`): tìm dòng tiêu đề (cột Tên + Đơn vị, tiêu đề 1–3 dòng, bỏ dòng đánh số cột (1)(2)…), gán vai trò cột STT / tên / quy cách / đơn vị / ghi chú-nhà sản xuất / các cột giá. Mỗi cột giá nhận **khu vực** từ nhãn ("Giá bán đến chân công trình tại TX. Từ Sơn" → "TX. Từ Sơn") và **trước/sau thuế** từ nhãn hoặc từ câu ghi chú trong tệp ("giá chưa bao gồm thuế GTGT"); cột "nghìn đồng" nhân 1000. Giữ ngữ cảnh nhóm 2 cấp (I. XI MĂNG › Xi măng Bỉm Sơn) và ghép tên nhóm cho dòng chỉ ghi quy cách ("- Ø10" → "Thép Hòa Phát CB300-V – Ø10"). Kỳ công bố đọc từ tiêu đề/tên tệp ("tháng 10 năm 2026", "quý III/2026").
+- **Chuẩn hoá** về một bảng chung: tỉnh, kỳ (`2026-10`, `2026-Q3`, `2026`), mã nội bộ, tên chuẩn, tên gốc, quy cách, đơn vị (m3, m2, m, kg, tấn, viên, 1000 viên…), giá trước thuế, giá sau thuế, khu vực, nhóm, ghi chú, trạng thái khớp, đơn vị định mức, giá quy đổi (tấn → kg, 1000 viên → viên), nguồn (tệp › trang › dòng).
+- **Khớp tên vật liệu → vật tư định mức** (`KhopVatTu`), danh mục 80 vật tư dùng cho nhà xưởng trong `CauHinh/vat_tu_dinh_muc.csv` (xi măng, cát, đá, gạch, thép tròn D6–D32, thép hình/tấm/hộp/ống, xà gồ, bu lông, tôn theo độ dày, panel, bê tông thương phẩm theo mác, sơn, cửa, ống…), mỗi vật tư có luật từ khoá bắt buộc/loại trừ. Thứ tự: (1) từ điển người dùng đã chọn, (2) luật từ khoá, lấy luật cụ thể nhất, (3) so khớp gần đúng chỉ để gợi ý. Đánh dấu **CẦN CHỌN** khi khớp nhiều vật tư ngang nhau (ví dụ "Ø16 – Ø22"), đơn vị không quy đổi được (xi măng tính theo "bao"), hoặc chỉ khớp gần đúng.
+- **Kho giá nhiều kỳ** (`KhoGia`, mặc định `du_lieu/gia/`): mỗi tỉnh/kỳ một tệp `.json` + `.csv`, `bang_gia_chung.csv` gộp mọi tỉnh mọi kỳ, `*_can_chon.csv` để người dùng điền mã, `*_bao_cao.txt`, `tu_dien_khop.csv` để kỳ sau tự khớp tên đã chọn. CSV ghi UTF-8 có BOM để Excel mở đúng tiếng Việt. Nhập lại cùng tỉnh + kỳ thì thay thế kỳ đó.
+- **Lệnh**: `nhaxuong gia nhap <tệp> --tinh <tên> [--ky <tháng/năm>]`, `nhaxuong gia tim <từ khoá> [--tinh] [--ky] [--lich-su]`, `nhaxuong gia chon <tệp _can_chon.csv>`.
+- **Tự cập nhật hằng tháng** (`CapNhatGia`, lệnh `nhaxuong gia cap-nhat --tinh "Bắc Ninh"`): dò trang Sở Xây dựng theo `CauHinh/nguon_cong_bo_gia.json` (trang bắt đầu, từ khoá, từ loại trừ như "chỉ số giá", độ sâu 2), lấy liên kết tới .xlsx/.xls/.pdf/.csv hoặc tệp đính kèm dạng `/documents/…`, đọc kỳ từ chữ liên kết/tiêu đề bài/tên tệp, chỉ tải kỳ mới hơn kỳ mới nhất trong kho (lần đầu: kỳ mới nhất), ưu tiên kỳ ghi trong tệp, OCR PDF ảnh bằng `ocrmypdf`, nhập, ghi `cap_nhat.log`. Script `tools/cap_nhat_gia.ps1` + `tools/dat_lich_cap_nhat_gia.ps1` đặt lịch Task Scheduler (ngày 5/15/25 hằng tháng) và báo khi có kỳ mới / dòng cần chọn mã.
+- **Test**: dự án `tests/NhaXuong.DuToan.Tests`, 126 test (chuẩn hoá chữ/số/đơn vị, kỳ, khớp 29 tên điển hình, nhận diện 2 kiểu bố cục, .xls = .xlsx, PDF = Excel, kho nhiều kỳ, chọn mã và dùng lại kỳ sau).
+
+### Kết quả trên tệp giả lập (`tests/NhaXuong.DuToan.Tests/TepMau/`, sinh bằng `tao_tep_mau.py`)
+| Tệp | Dòng giá | Khớp chắc | Cần chọn | Không thuộc danh mục | Bỏ qua |
+|---|---|---|---|---|---|
+| Kiểu A (3 khu vực, .xlsx và .xls) | 75 | 69 (92%) | 3 | 3 (bồn cầu) | 1 ("Liên hệ") |
+| Kiểu B (giá trước/sau thuế, .xlsx và .pdf) | 13 | 12 (92%) | 0 | 1 (đèn LED) | 0 |
+
+### Quyết định
+1. **Mã nội bộ = mã vật tư trong danh mục định mức của phần mềm** (ví dụ `XM.PCB40`, `THEP.D16`), không phải mã hiệu định mức của Bộ Xây dựng. Khi có tệp mã hiệu (như `mahieu_g8.csv` của NhaPho) sẽ thêm cột ánh xạ, không đổi mã nội bộ.
+2. Tệp không ghi rõ trước/sau thuế thì coi là **giá chưa thuế** (thông lệ công bố giá) và in cảnh báo.
+3. Mặc định `gia tim` chỉ lấy **kỳ mới nhất của mỗi tỉnh**; `--lich-su` để xem mọi kỳ.
+4. Hỏi người dùng **một lần cho mỗi tên**; lựa chọn áp cho mọi khu vực cùng tên và lưu vào từ điển cho các kỳ sau.
+5. **Bảng giá của phần mềm nhà dân cũ (NhaPho)**: anh Toản muốn lấy giá theo công bố giá của phần mềm cũ nhưng phiên này không truy cập được kho/tệp đó. Giả định `dongia.csv` là bảng phẳng có tiêu đề kiểu `ma_hieu, ten_vat_tu, don_vi, don_gia` (hoặc tiếng Việt có dấu); bộ nhập nhận dạng được dạng này (cột mã hiệu giữ ở `ma_hieu_nguon`), nhưng bảng phẳng không ghi kỳ nên phải gõ `--ky`. Test: `TepMau/dongia_kieu_phan_mem_cu.csv` (giả lập). Khi có tệp thật, chỉ cần chỉnh nhãn cột nếu khác.
+
+### Hạn chế / việc còn lại
+- **Chưa chạy với tệp công bố giá thật**: phiên làm việc không tải được tệp từ các trang .gov.vn (mạng bị chặn) và thư mục dự án chưa có tệp. Cần anh Toản gửi 1–2 tệp thật để chạy và chỉnh luật.
+- Chưa có tệp NhaPho (`DonGia.cs`, `dongia.csv`, `mahieu_g8.csv`) để đối chiếu cách làm đơn giá; định dạng ở quyết định 5 là giả định. Chưa ánh xạ mã hiệu G8 → mã nội bộ (cần `mahieu_g8.csv`).
+- Đã thử lấy tệp công bố giá thật qua mạng: các trang Sở Xây dựng (.gov.vn) bị chặn, trang tổng hợp chỉ đăng bảng giá dạng ảnh. Bộ nhập mới chạy trên tệp giả lập.
+- **Địa chỉ trang Sở Xây dựng Bắc Ninh trong cấu hình chưa được kiểm tra** (máy phát triển bị chặn .gov.vn; tỉnh Bắc Giang đã sáp nhập vào Bắc Ninh nên để cả `sxd.bacninh.gov.vn` và `sxd.bacgiang.gov.vn`). Lần chạy đầu trên máy anh Toản: `nhaxuong gia cap-nhat --tinh "Bắc Ninh" --chi-xem`; nếu không thấy tệp, dán địa chỉ trang chuyên mục công bố giá vào `trangBatDau`. Bộ dò đã test với trang giả lập (trang chuyên mục → bài viết → tệp đính kèm).
+- PDF dạng ảnh scan cần OCR (tự gọi `ocrmypdf` nếu đã cài); bảng PDF có cột rất sát nhau có thể tách cột sai, nên ưu tiên bản Excel.
+
+## Mốc 3 – Luồng B: Gán mã hiệu định mức (`NhaXuong.DuToan/DinhMuc`)
+
+### Căn cứ
+- **Bộ định mức hiện hành: TT 38/2026/TT-BXD** (ban hành 26/6/2026, hiệu lực 01/7/2026), thay TT 12/2021, TT 09/2024, TT 08/2025 và Điều 2 TT 60/2025. Phụ lục II là định mức dự toán xây dựng, Phụ lục VII là định mức sử dụng vật liệu. Hệ mã AA…AL giữ như TT 12/2021.
+- Thư mục Ngữ cảnh **không có** tệp định mức hay dự toán G8. Máy phát triển bị chặn các trang .gov.vn; chỉ đọc được **phần đầu Phụ lục II (chương AA, AB)** qua công cụ đọc web. Từ đó lấy được số liệu thật cho đào móng thủ công (AB.114xx), đào móng bằng máy (AB.251xx–AB.254xx), đắp (AB.13111, AB.13411), vận chuyển đất ô tô 10T (AB.41xx3, AB.42xx3). Ván khuôn AF.82/AF.83 và tấm lấy sáng AK.1242 lấy từ QĐ 1172/QĐ-BXD (2012), cần đối chiếu lại với TT 38/2026.
+- Các mã còn lại (bê tông AF.1/AF.3, cốt thép AF.6, kết cấu thép AI, xây AE, trát/sơn/lát AK, ống BB) **theo hiểu biết chung về hệ mã TT 12/2021, CHƯA đối chiếu văn bản**, và được ghi rõ như vậy ở từng dòng.
+
+### Đã làm
+- **Bảng tra sửa được** (nhúng sẵn, xuất ra bằng `dinhmuc xuat`): `ma_dinh_muc.csv` 183 mã (81 đã trích văn bản, 90 chưa đối chiếu, 12 tạm tính), `hao_phi_dinh_muc.csv` 624 dòng VL/NC/M, `cap_phoi_vua.csv` 9 loại vữa. Mỗi mã có từ khoá nhận diện, điều kiện thuộc tính, mã gợi ý, mức đối chiếu, nguồn.
+- **Đọc thuộc tính từ mô tả** kiểu dự toán: cấp đất, rộng, sâu, cao, tiết diện, đường kính, chiều dày (tường/trát, tôn), mác bê tông (cả B20 → M250), mác vữa, cỡ đá, gầu, tải xe, cự ly, độ chặt K, khẩu độ, bơm/trộn tại chỗ, loại ván khuôn, cột tổ hợp/thép hình. Thuộc tính từ mô hình (cột trong bảng công việc hoặc truyền trong mã) đè lên mô tả.
+- **Gán mã**: từ điển người dùng → luật từ khoá (lấy họ công việc cụ thể nhất) → điều kiện thuộc tính lọc đúng lớp → kiểm đơn vị (m3 ↔ 100m3, kg ↔ tấn). **CẦN CHỌN** kèm 2–3 mã gợi ý khi: nhiều mã ngang nhau, mô tả thiếu thông tin (nói rõ thiếu gì), mã tạm tính, trái điều kiện, hoặc chỉ khớp gần đúng.
+- **Hao phí và giá**: hao phí cụ thể hoá theo thuộc tính (`BT.M{mac:250}` → `BT.M300`; thép Ø6–8 → thép cuộn; `TON.{ma_ton}`), vữa phân tích ra xi măng/cát/đá/nước theo cấp phối, đơn giá vật liệu tính từ `bang_gia_chung.csv` của mốc 2 (kỳ mới nhất mỗi tỉnh, trung vị các khu vực, chỉ dòng đã khớp chắc hoặc người dùng chọn). Đã thêm 11 vật tư vào danh mục (nước, đinh, ô xy, gas, gỗ đà nẹp, ván công nghiệp, vít tôn, bông thuỷ tinh, lưới thép, máng xối, keo dán ống).
+- **Lệnh** `nhaxuong dinhmuc`: `tim`, `kiemtra` (vật tư chưa có giá, xét mọi biến thể mác/đường kính/độ dày), `gan`, `chon`, `doichieu [--hoc]`, `nhap` (thay hao phí từ tệp định mức thật, giữ mẫu theo mác, đọc số kiểu Việt Nam "1,015"), `xuat`.
+- **Đối chiếu G8**: đọc bảng dự toán (cột Mã hiệu, Nội dung công việc, Đơn vị, Khối lượng; bỏ dòng nhóm, dòng diễn giải), so mã phần mềm gán với mã G8 (cùng mã / có trong gợi ý / KHÁC MÃ / mã chưa có trong bảng tra), báo khi chính tệp G8 dùng hai mã cho cùng một mô tả; `--hoc` ghi mã G8 vào từ điển để lần sau cùng công việc ra cùng mã.
+- **Test**: thêm 127 test (`DinhMucTests`), tổng dự án DuToan 253 test, đều đạt.
+
+### Kết quả (`mau/dinh_muc/ket_qua/`, bảng giá giả lập của mốc 2)
+| Danh sách | Công việc | Gán chắc | Cần chọn | Không có mã | Vật tư chưa có giá |
+|---|---|---|---|---|---|
+| Mẫu 1 – thép 24 × 72 m, cầu trục (viết như bảng khối lượng thường gặp) | 52 | 35 | 16 (11 là tạm tính: cửa, vách tôn, máng xối, bu lông, hardener, epoxy…) | 1 (chống sét) | 12 |
+| Mẫu 3 – BTCT 18 × 54 m + văn phòng (có thuộc tính từ mô hình) | 35 | 34 | 1 (cửa nhôm kính, tạm tính) | 0 | 11 |
+| Bảng tra (`kiemtra`) | 183 mã | | | | 39 / 62 vật tư |
+| Dự toán G8 **giả lập** (22 dòng, cài sẵn 2 lỗi) | 22 | 18 cùng mã | 1 có trong gợi ý | 1 mã G8 chưa có trong bảng tra | 2 KHÁC MÃ: đúng 2 lỗi cài sẵn |
+
+### Quyết định
+1. **Mác bê tông, mác vữa, đường kính thép, độ dày tôn chọn vật tư, không đổi mã hiệu** (thông lệ định mức sau TT 10/2019). Riêng xây/trát vẫn để mác vữa trong mã (AE.22214, AK.21224) như cách các phần mềm dự toán đang ghi.
+2. **Mô tả "≤6m", ">20m" là tên lớp định mức**: quy về một điểm đại diện để khớp đúng một lớp, không coi là khoảng.
+3. **"cốt thép" và "cột thép" bỏ dấu đều là "cot thep"**: phần mềm đổi "cốt thép" thành từ riêng `cotthep` trước khi so luật.
+4. Bê tông móng/cột/dầm/sàn **không ghi bơm hay trộn tại chỗ thì CẦN CHỌN**, không tự giả định.
+5. Công việc định mức không có mã riêng (cửa theo báo giá, vách tôn, máng xối, bu lông neo, cách nhiệt, hardener, sơn epoxy, xây gạch block) dùng mã `TT.*` và **luôn CẦN CHỌN** kèm mã vận dụng.
+6. Từ điển lựa chọn lưu theo mô tả chuẩn hoá (giữ phép so sánh, nên "d≤18" khác "d>18") ở `du_lieu/dinh_muc/tu_dien_dinh_muc.csv`.
+
+### Hạn chế / việc còn lại
+- **Cần tệp định mức TT 38/2026 (Phụ lục II, VII)** dạng Excel/Word để chạy `nhaxuong dinhmuc nhap` và đối chiếu 90 mã "CHƯA đối chiếu" + 484 dòng hao phí ước tính. Đây là việc phải làm trước khi dùng đơn giá cho hồ sơ.
+- **Chưa có tệp dự toán G8 thật**; tệp `du_toan_g8_gia_lap.csv` chỉ để thử lệnh. Gửi 1 tệp G8 của công ty để chạy `doichieu --hoc`.
+- Chưa có tiện ích tính khối lượng từ mô hình (mốc sau); hiện gán trên bảng khối lượng nhập tay hoặc xuất từ G8. Khi có, mô hình truyền thẳng thuộc tính (cấp đất, cao độ, tiết diện, mác…) nên phần lớn dòng sẽ gán chắc như mẫu 3.
+- Hao phí nhân công/máy đã có nhưng chưa có giá nhân công/ca máy (chỉ tính đơn giá vật liệu).
+
+## Mốc 5 – Luồng B: Dự toán sơ bộ phần kiến trúc (`NhaXuong.DuToan.MoHinh`, lệnh `nhaxuong dutoan`)
+
+### Căn cứ
+- **Chi phí: TT 36/2026/TT-BXD** (ban hành 26/6/2026, hiệu lực 01/7/2026, bãi bỏ TT 11/2021, TT 14/2023 và một phần TT 60/2025), Phụ lục III: bảng 3.3 chi phí chung (công trình công nghiệp 6,2 % khi ≤ 40 tỷ … 4,6 %), 3.5 chi phí không xác định được khối lượng từ thiết kế 2,0 %, 3.6 thu nhập chịu thuế tính trước 6,0 %, 3.7 nhà tạm 1,1 % … 0,85 %, 3.8 cách tổng hợp. Số liệu đọc qua công cụ đọc web (máy phát triển bị chặn trang .gov.vn), **cần soát toàn văn**. Mọi tỷ lệ là cấu hình (`du_toan_kien_truc.json`).
+- **Định mức**: bảng tra mốc 3 (TT 38/2026, phần lớn mã CHƯA đối chiếu văn bản, hao phí ước tính). **Giá vật liệu**: bảng giá chung mốc 2 (**giả lập**). **Đơn giá nhân công, ca máy**: bảng **giả lập** nhúng sẵn (thay bằng công bố của tỉnh).
+- Thư mục Ngữ cảnh **không có dự toán G8 thật**, nên chưa đối chiếu được khối lượng/giá với hồ sơ thật (xem `mau/ket_qua/du_toan_kt/DOI_CHIEU.md`).
+
+### Đã làm
+- **Dự án mới `src/NhaXuong.DuToan.MoHinh`** (netstandard2.0, tham chiếu Core + DuToan, ClosedXML 0.104 để ghi Excel). Không sửa Core.
+- **Bóc khối lượng kiến trúc từ mô hình đã dựng** (`BocKhoiLuongKienTruc`), đọc đúng đối tượng mà bản vẽ đọc nên khớp bản vẽ; mỗi dòng có **diễn giải kiểu G8** ("TB-A-1 (trục A): 72,40 × 1,50 − cửa 11,40 m² (CT1, CTH1) = 97,20 m² × dày 0,20"):
+  - Tường xây (m³) theo vật liệu + chiều dày + lớp chiều cao: tường bao, tường văn phòng, vách ngăn, tường sênô; trừ lỗ cửa giao với dải xây (theo cao độ bậu, tầng), trừ cột nằm trên tim tường.
+  - Trát ngoài / trong (m²), bả (tường văn phòng; tường xưởng theo cấu hình), sơn ngoài / trong (đã bả / không bả); trừ phần ốp WC.
+  - Ốp gạch WC (chu vi phòng × cao ốp − cửa), ốp trang trí mặt ngoài (alu) theo `opTrangTri`.
+  - Nền theo **cấu tạo nền của mô hình**: bê tông (mác từ "B20" → M250, cách thi công theo cấu hình), cốt thép lưới (D10a200 → kg/m²), tăng cứng, nilon, cấp phối đá dăm, cát đắp K95; lớp không nhận ra vẫn thành dòng để đánh dấu THIẾU MÃ. Diện tích nền = hộp mặt ngoài bao che trừ chiều dày tường. Lát gạch văn phòng = Σ diện tích thông thuỷ các phòng.
+  - Mái tôn theo mặt dốc (÷ cosα), trừ tấm lấy sáng, cộng mái cửa trời; tôn PU 3 lớp dùng vật tư tôn cách nhiệt; bông thuỷ tinh + lưới; tấm lấy sáng; úp nóc (nóc + cửa trời); diềm hồi; lá chớp cửa trời.
+  - Vách bao che phía trên phần xây: tôn / panel EPS / PU / bông khoáng; mặt dọc lên đến mặt kèo tại tường, mặt hồi tích phân theo dốc mái; trừ cửa.
+  - Cửa theo **bảng thống kê cửa** (mã, R × C, số bộ).
+  - Máng xối theo từng máng, ống thoát nước = số ống × (miệng máng − cốt sân + 0,5 m), phễu thu.
+- **Gán mã** bằng `GanMaDinhMuc` (mốc 3) với **thuộc tính truyền thẳng từ mô hình** (dày tường/trát, mác vữa, đường kính ống/thép, độ dày tôn, loại panel, mác + cách thi công bê tông). Đổi khối lượng sang đơn vị định mức (m² → 100m2, m → 100m, kg → tấn).
+- **Đơn giá**: hao phí cụ thể hoá (vữa → xi măng/cát), VL theo bảng giá chung (kỳ mới nhất, trung vị khu vực) + **báo giá bổ sung** (`--gia-bo-sung`, chỉ lấp chỗ công bố giá không có), NC theo bậc thợ, M theo ca máy; % vật liệu khác.
+- **Tổng hợp**: VL, NC, M → T; C = T × tỷ lệ (tra bậc theo T); TT; GT; TL = (T + GT) × 6 %; G; GTGT; Gxd; nhà tạm = G × tỷ lệ × (1 + GTGT); bằng chữ.
+- **Đánh dấu**: `CẦN CHỌN MÃ (đang tạm tính)` khi mã tạm tính hoặc nhiều mã (vẫn tính tiền bằng mã gợi ý 1, ô vàng); `THIẾU MÃ` (không tính tiền, ô đỏ); `THIẾU GIÁ: <mã vật tư>` (vật tư đó tính 0, ô đỏ). Sheet *Can bo sung* + tệp `_can_chon.csv` dùng được ngay với `nhaxuong dinhmuc chon`.
+- **Excel kiểu G8** (`XuatExcelG8`): Tong hop (kinh phí), Du toan chi tiet (có diễn giải), Don gia chi tiet, Phan tich vat tu, Tong hop vat tu, Can bo sung, Thong so. **Toàn bộ thành tiền là công thức** (đơn giá chi tiết → ô giá ở Tổng hợp vật tư; khối lượng vật tư = SUMIFS phân tích); kiểm bằng LibreOffice: 577–753 công thức mỗi tệp, 0 lỗi.
+- **Tệp nhập G8** `_nhap_G8.xlsx`: STT | Mã hiệu | Nội dung | Đơn vị định mức | Khối lượng (+ diễn giải, ghi chú đánh dấu).
+- **Bảng tra mốc 3 bổ sung 9 mã** (đều ghi "mốc 5"): `TT.XAY.GACHRONG`, `AK.31110` (ốp gạch – chưa đối chiếu), `TT.OPALU`, `TT.VACHPANEL`, `TT.UPNOC`, `TT.DIEMMAI`, `TT.PHEUTHU`, `TT.NILON`, `TT.NEN.CPDD`; 5 vật tư mới (`NILON`, `PK.UPNOC`, `PK.DIEM`, `TAM.ALU`, `PHEU.THU`); ống BB.13107/13108 đổi điều kiện từ `d=110`/`d=140` thành khoảng (`d≤125`, `125<d≤160`) để ống D114 của mô hình khớp. Kết quả mốc 3 trong `mau/dinh_muc/ket_qua/` chạy lại: đối chiếu G8 giả lập 19/22 cùng mã (trước 18), gán 2 bảng công việc mẫu không đổi.
+- **Test**: dự án `tests/NhaXuong.DuToan.MoHinh.Tests`, 27 test (khối lượng mẫu 1/3 kiểm bằng tính tay, cửa khớp thống kê cửa ×3 mẫu, sênô, ốp WC, vách panel, mái PU, gán mã theo thuộc tính, đổi đơn vị, đơn giá VL/NC/M, tỷ lệ TT 36, tra bậc, thiếu giá / thiếu mã / tạm tính / từ điển người dùng, báo giá bổ sung không đè công bố, Excel đủ sheet + công thức + đánh dấu, tệp nhập G8, đọc số thành chữ). Test DuToan 253 (sửa 1 test: AK.31110 nay có trong bảng tra), Core/Drawing 141: đều đạt.
+
+### Kết quả 3 mẫu (`mau/ket_qua/du_toan_kt/`, giá GIẢ LẬP)
+| Mẫu | Dòng | Gán chắc | CẦN CHỌN | THIẾU MÃ | THIẾU GIÁ | Tổng (gồm GTGT, nhà tạm) |
+|---|---|---|---|---|---|---|
+| 1. Thép 24 × 72 | 27 | 10 | 17 | 0 | 2 | 2,81 tỷ |
+| 2. Thép 2 × 30 × 120 | 26 | 10 | 16 | 0 | 1 | 11,54 tỷ |
+| 3. BTCT 18 × 54 + VP | 34 | 16 | 18 | 0 | 1 | 2,43 tỷ |
+
+### Quyết định
+1. **Dự án riêng `NhaXuong.DuToan.MoHinh`** thay vì thêm vào Core hay DuToan: DuToan giữ không phụ thuộc mô hình (nhập giá, định mức dùng độc lập), Core không phụ thuộc dự toán; phần kết cấu sau mốc 8 thêm vào cùng dự án.
+2. **Bóc khối lượng bằng mô tả kiểu dự toán + thuộc tính mô hình**, rồi gán mã bằng bảng tra mốc 3 (không gán cứng mã trong code): sửa bảng tra hoặc từ điển người dùng là đổi mã, không phải sửa phần mềm.
+3. **Dòng CẦN CHỌN vẫn tính tiền** bằng mã tạm tính / gợi ý 1 để dự toán sơ bộ không bị thiếu hạng mục lớn (cửa, vách, phụ kiện mái), nhưng luôn đánh dấu; chỉ THIẾU MÃ mới để 0.
+4. **Bê tông nền giả định thương phẩm đổ bơm** (`nen.thiCongBeTong = "bom"`) vì mô hình chưa có ô này; ghi rõ trong báo cáo, để trống để chuyển thành CẦN CHỌN.
+5. **Trát/sơn trừ lỗ cửa, không cộng má cửa**; ngưỡng trừ lỗ là cấu hình (`truLoCuaToiThieuM2`, mặc định trừ mọi lỗ).
+6. Nền nhà xưởng (bê tông, thép lưới, CPĐD, cát) tính trong phần kiến trúc theo yêu cầu mốc 5; mốc 8 có thể chuyển sang kết cấu bằng cấu hình nếu công ty tách khác.
+7. Bố cục tệp nhập G8 theo cách nhập Excel thông dụng (STT, Mã hiệu, Nội dung, Đơn vị, Khối lượng); **chưa thử trên bản G8 thật**.
+
+### Hạn chế / việc còn lại
+- **Cần 1 dự toán G8 thật** của nhà xưởng tương tự để đối chiếu khối lượng và mã (`dinhmuc doichieu --hoc`), và thử nhập `_nhap_G8.xlsx` vào G8.
+- **Cần công bố giá, đơn giá nhân công, giá ca máy thật của tỉnh**; hiện mọi số tiền chỉ để kiểm tra phần mềm.
+- Chưa tính: giằng tường BTCT, lanh tô, trần, cầu thang (hoàn thiện, lan can), vỉa hè, rãnh, ram dốc, điện nước, chống sét; má cửa; trát cột/dầm BTCT lộ ra; sàn tầng 2 văn phòng (kết cấu).
+- Ống thoát nước giả định chạy thẳng từ miệng máng xuống cốt sân + 0,5 m; chưa tính ống ngang, cút theo tuyến thực.
+- Cát đắp nền: cấu tạo chỉ ghi "từng lớp 200" nên lấy 300 mm (cấu hình được qua cấu tạo nền `dày …`); kỹ sư sửa theo cao độ san nền.
+- `NhaXuong.Drawing` (luồng A, từ mốc 3) build đích net48 báo lỗi `System.Index` ở `BanVe/MatCat.cs` dòng 348 (`tuong[^1]` không có trong .NET Framework 4.8), nên `dotnet build` cả solution lỗi; đích net8.0 và mọi test chạy bình thường. Luồng A sửa (thay bằng `tuong[tuong.Count - 1]`).
+
+## Mốc 10: Dự toán tổng hợp kiểu G8 (`nhaxuong dutoan --toanbo`), hoàn thành, chờ kỹ sư dự toán soát
+
+### Nhánh
+- Gốc: `claude/project-thread-10izzh` (PR 14, bộ hồ sơ KC mốc 8). Đã gộp `claude/project-thread-5lg4wn` (PR 8: dự toán KT mốc 5, kèm công bố giá mốc 2B và định mức mốc 3B) ở commit "Tích hợp mốc 10"; xung đột ở `NhaXuong.sln`, `NhaXuong.Cli.csproj`, `Program.cs`, README, TIEN_DO đã gộp hai phía. Làm tiếp trên `claude/project-thread-nhyh2m`.
+
+### Đã làm
+- **Bóc khối lượng kết cấu từ mô hình đã thiết kế** (`BocKhoiLuongKetCau`, đọc `ketCau.daThietKe`), mỗi dòng có diễn giải kiểu G8:
+  - Đất: đào hố móng thành đứng (mở rộng 300 mm, sâu từ cốt đất tự nhiên đến đáy lót), rãnh giằng móng; 90 % máy + 10 % thủ công; đắp K95 = đào − kết cấu chiếm chỗ; vận chuyển đất thừa.
+  - Cọc (mẫu 2): ép trước cọc BTCT 30×30 theo chiều dài khai báo, đập đầu cọc.
+  - Bê tông lót, bê tông móng (đế, sườn băng, cổ), giằng móng (chiều dài tim–tim trừ cổ móng), ván khuôn kim loại; cột, dầm khung, dầm và sàn văn phòng BTCT (mẫu 3) với ván khuôn công nghiệp.
+  - Cốt thép theo **bảng thống kê thép bản vẽ KC** (nhóm Móng/Cột/Dầm/Sàn × đường kính), khớp bảng thống kê đến 0,001 t ở cả 3 mẫu.
+  - Thép hình theo thống kê thép hình: sản xuất + lắp dựng cột (kèm vai, bản đế), kèo (khẩu độ theo nhịp), dầm cầu trục, ray, giằng, thanh chống, xà gồ; bu lông neo (cái); bản mã, chi tiết liên kết tạm cộng 8 % (cấu hình); sơn chống gỉ + phủ theo chu vi tiết diện (`ChuViSon`).
+- **Chia phần** I. Kết cấu, II. Kiến trúc, III. Mái và bao che (cơ điện: dòng "chưa lập", mô hình chưa có dữ liệu), hạng mục đánh chữ lại trong từng phần, dòng "CỘNG PHẦN".
+- **Bù giá**: `--ky-goc <kỳ> --bang-gia-goc <tệp>` lập đơn giá theo giá kỳ gốc rồi bù chênh lệch vật liệu (CLVL = Σ KL vật tư × (giá hiện hành − giá gốc)), cộng vào T. `BangGiaVatTu.Doc` lọc được theo kỳ.
+- **Excel kiểu G8** thêm sheet *Tong hop theo phan* (VL/NC/M → T, C, TT, TL, G, GTGT, Gxd, tỷ trọng cho từng phần) và *Bu gia*; sheet *Tong hop* tự thêm dòng CLVL. Toàn bộ là công thức: LibreOffice tính lại 1.544 / 1.571 / 1.853 công thức, 0 lỗi. Tệp nhập G8 có dòng phần I/II/III trước hạng mục.
+- Bảng tra bổ sung (ghi "mốc 10"): `AC.26212/26221/26222/26232` (ép cọc, CHƯA đối chiếu), `TT.PHADAUCOC`, `TT.RAY`; vật tư `RAY.CAUTRUC`; đơn giá nhân công 3,7/7, máy ép cọc 150 T, búa căn **giả lập**.
+- Cấu hình `ketCau` trong `du_toan_kien_truc.json`: cấp đất, gầu máy, tỷ lệ đào thủ công, mở rộng hố đào, độ chặt đắp, cự ly đổ đất, cách đổ bê tông, mác lót, loại ván khuôn, tỷ lệ bản mã, sơn xà gồ hay không, đoạn đập đầu cọc.
+- **Test**: `DuToanTongHopTests` 16 test (thép khớp bản vẽ ×3 mẫu, khối lượng móng/đất/ván khuôn mẫu 1 và cột/sàn mẫu 3 tính tay, cọc mẫu 2, gán mã, chia phần, bù giá, lọc kỳ, chu vi sơn, Excel đủ sheet, tệp G8, mô hình chưa thiết kế ghi "SƠ BỘ"). DuToan.MoHinh 43, DuToan 253, Structural 93, Core 181: đều đạt.
+
+### Kết quả 3 mẫu (`mau/ket_qua/du_toan_tong_hop/`, giá GIẢ LẬP, bù giá từ kỳ gốc 2026-07)
+| Mẫu | Dòng | Gán chắc / CẦN CHỌN / THIẾU MÃ | THIẾU GIÁ | KC / KT / Mái (T) | Gxd | Gxd/m² |
+|---|---|---|---|---|---|---|
+| 1. Thép 24 × 72, cầu trục 5T | 52 | 32 / 20 / 0 | 2 | 2,27 / 1,50 / 0,67 tỷ | 5,73 tỷ | 3,32 tr |
+| 2. Thép 2 × 30 × 120, 2 cầu trục 10T | 53 | 33 / 20 / 0 | 1 | 15,12 / 4,77 / 4,17 tỷ | 30,87 tỷ | 4,29 tr |
+| 3. BTCT 18 × 54 + VP 2 tầng | 65 | 47 / 18 / 0 | 0 | 1,12 / 1,50 / 0,39 tỷ | 3,85 tỷ | 3,96 tr |
+
+**Đối chiếu** (`mau/ket_qua/du_toan_tong_hop/DOI_CHIEU.md`): dự án **không có dự toán G8 xưởng thật**, nên so với suất vốn đầu tư QĐ 425/QĐ-BXD (30/3/2026, Bảng 45 nhà sản xuất, chi phí XD 4,7–8,5 tr/m²): các mẫu thấp hơn 26–50 %, chủ yếu vì chưa có cơ điện, giá giả lập, dòng tạm tính, chưa nhân Ktg/Kkv. Khối lượng kết cấu khớp bảng thống kê bản vẽ; 9 dòng kiểm tay mẫu 1 đều khớp.
+
+### Quyết định
+1. Khối lượng thép lấy **đúng bảng thống kê bản vẽ** (cùng hàm `ThongKeCotThep`/`ThongKeThepHinh`), nên dự toán và bản vẽ không thể lệch nhau; phần không có trong mô hình (bản mã) tách dòng riêng, ghi là ước tính.
+2. Nền nhà xưởng vẫn để ở phần kiến trúc như mốc 5; phần mái và bao che tách riêng (mái, vách, máng, ống).
+3. Ray cầu trục, bu lông neo, đập đầu cọc chưa có mã định mức riêng: dùng mã tạm tính, đánh dấu CẦN CHỌN.
+4. Giá kỳ gốc 2026-07 là bảng giả lập (giá chung × hệ số 0,95–0,98) để chạy thử bù giá.
+
+### Hạn chế / việc còn lại
+- **Cần 1 dự toán G8 thật** của xưởng tương tự để đối chiếu từng hạng mục, và thử nhập `_nhap_G8.xlsx` vào G8.
+- Cần công bố giá, đơn giá nhân công, giá ca máy thật; mã AC.262xx và phần lớn mã KC CHƯA đối chiếu văn bản định mức.
+- Chưa tính: cơ điện, san nền, sơn chống cháy, cọc thử/nén tĩnh, mối nối cọc, cầu thang BTCT, chi tiết liên kết thật (đang 8 %), trừ đào trùng giữa hai hố móng gần nhau.
+## Mốc 9 – Luồng A: Xuất IFC4 (hoàn thành, chờ anh mở thử bằng Revit)
+
+Nhánh gốc: `claude/project-thread-10izzh` (nhánh PR 14, commit `4e29f33`, đã có mô hình KT + KC đã thiết kế). Không gộp PR 15 (ETABS) vì IFC không phụ thuộc.
+Luồng A làm chủ Core: mô hình 3D trung lập dùng chung cho IFC (luồng A) và add-in Revit (luồng B).
+
+### Đã làm
+- **Mô hình 3D trung lập** (`NhaXuong.Core/MoHinh3D`, netstandard2.0): `DungMoHinh3D.Dung(MoHinhDaDung)` → `MoHinh3D` gồm `Truc3D` (lưới trục, cả trục phụ),
+  `CaoDo3D` (MONG, T1, T2…, VAI, MAI), `Thanh3D` (cột, kèo, dầm cầu trục, dầm sàn VP, giằng móng, xà gồ mái / tường, giằng, thanh chống: hai đầu trên
+  đường trọng tâm, véc tơ chiều cao tiết diện, tiết diện đầu / cuối, độ lệch nách), `Tuong3D` (tim, dày, chân, đường đỉnh (S, Z), lỗ), `San3D` (đa giác, lỗ),
+  `MatMai3D`, `Mong3D` (đế, cổ móng từng cột, sườn móng băng), `Coc3D`, `Cua3D`. Không tính lại gì: toạ độ, tiết diện lấy từ mô hình đã dựng nên
+  khớp bản vẽ và thuyết minh. Mỗi phần tử có `Ma` duy nhất, ổn định (vd `COT/2-A`, `KEO/K-2/K-A-B-1`, `TUONG/TB-A-1/XAY`) – Revit và IFC trùng mã.
+  - Kèo cắt tại mặt cột; nách vát giữ mặt trên phẳng với kèo (tiết diện dời xuống (h nách − h kèo)/2).
+  - Tường bao tách **phần xây** và **phần tấm** (mép ngoài phẳng); phần tấm lên tới mặt dưới lớp mái, tường hồi theo dốc mái (điểm gãy tại nóc / máng),
+    tường dọc có sênô lên tới đỉnh sênô; tường văn phòng, vách ngăn theo cao độ tầng.
+  - Cửa: tường chủ là phần chứa bậu; cửa cao đi qua cả phần tấm thì mọi phần bị khoét lỗ. Sàn văn phòng có lỗ ô thang.
+- **Bộ ghi IFC4** (`src/NhaXuong.Ifc`, netstandard2.0, không thư viện ngoài): `BoGhiStep` (ISO 10303-21, chuỗi tiếng Việt `\X2\…\X0\`,
+  GlobalId tất định từ mã phần tử theo quy ước nén 22 ký tự của IFC), `GhiIfc`:
+  - Không gian: IfcProject → IfcSite → IfcBuilding → IfcBuildingStorey; IfcGrid (UAxes 1, 2…, VAxes A, B…) trong tầng 1.
+  - Lớp: IfcColumn, IfcBeam (kèo, dầm cầu trục, dầm sàn, giằng móng), IfcMember (PURLIN, BRACE, STRUT, MEMBER), IfcWall (SOLIDWALL,
+    ELEMENTEDWALL cho tấm, PARTITIONING), IfcOpeningElement + IfcDoor (DOOR / GATE, ROLLINGUP, SLIDING…) / IfcWindow, IfcSlab (BASESLAB, FLOOR, ROOF trong IfcRoof),
+    IfcFooting (PAD_FOOTING, PILE_CAP, STRIP_FOOTING, có cổ móng), IfcPile.
+  - Hình học: khối quét theo tiết diện tham số (`IfcIShapeProfileDef`, `IfcCShapeProfileDef`, `IfcZShapeProfileDef`, `IfcLShapeProfileDef`,
+    `IfcCircle(Hollow)ProfileDef`, `IfcRectangleProfileDef`); nách vát là `IfcFacetedBrep` đúng hình (thử `IfcExtrudedAreaSolidTapered` trước:
+    IfcOpenShell dựng được nhưng in cảnh báo mặt; đổi sang đa diện để Revit / mọi viewer đọc chắc chắn); tường là khối quét đa giác mặt đứng;
+    biểu diễn `Axis` cho thanh. Màu theo vật liệu (IfcSurfaceStyle).
+  - Thuộc tính: IfcMaterial theo vật liệu (Thép CCT38, Bê tông B20, Gạch…), `Pset_*Common` (Reference = tiết diện, LoadBearing, IsExternal),
+    Pset `NhaXuong_ThongTin` (Ma, KyHieu, Nhom, ViTri, VatLieu, TietDien, NguonTietDien, liên kết chân / kèo, cốt thép sàn, kích thước móng…),
+    `BaseQuantities` (Length, Width, Height, NetVolume, NetWeight thép).
+- **Lệnh** `nhaxuong ifc <tep.json> --xuat <ten.ifc> [--kiem-tra] [--tac-gia] [--ngay] [--quy-tac*]` (`Cli/LenhIfc.cs`): in số đối tượng theo lớp,
+  cao độ, phần chưa xuất; `--kiem-tra` ghi `<ten>_KIEM-TRA-IFC.json` (giá trị kỳ vọng tính thẳng từ mô hình) và chạy `tools/kiem_tra_ifc.py`
+  → `<ten>_BAO-CAO-KIEM-TRA-IFC.md`; mã thoát 3 nếu kiểm tra không đạt.
+- **Kiểm tra độc lập bằng IfcOpenShell** (`tools/kiem_tra_ifc.py`, IfcOpenShell 0.9): schema IFC4 + `ifcopenshell.validate` kèm luật WHERE;
+  GlobalId duy nhất; mọi phần tử trong đúng một tầng; cao độ, lưới trục đúng toạ độ; số lượng theo lớp = mô hình; từng phần tử đúng lớp,
+  PredefinedType, tầng, vật liệu; **hộp bao hình học do IfcOpenShell dựng khớp hộp bao kỳ vọng ≤ 1 mm**; cột đứng trên cổ móng, đầu kèo tại mặt cột,
+  cửa lấp lỗ của đúng tường chủ, nền ±0.000, mặt mái thuộc IfcRoof, xà gồ tựa mặt trên kèo. Đã thử tệp hỏng (sai PredefinedType, thiếu
+  LastModifiedDate) → báo KHÔNG ĐẠT đúng mục. `tools/ve_ifc_png.py` render ảnh 3D từ IFC để soát bằng mắt.
+- **Test**: 12 test mới (`IfcTests`: nén GlobalId đối chiếu ifcopenshell.guid, mã hoá chuỗi, 3 mẫu đủ phần tử so mô hình kết cấu, cột đúng tâm / cao độ /
+  hướng, kèo cắt tại mặt cột + nách lệch đúng, tường hồi theo dốc mái, phần xây / tấm phẳng mép ngoài, cửa nằm trong lỗ tường chủ, sàn có lỗ thang,
+  móng – cọc, tệp IFC tham chiếu đủ, GlobalId duy nhất, xuất hai lần giống hệt, sửa mô hình vẫn giữ GlobalId). Tổng 193 + 93 test đạt.
+
+### Kết quả 3 mẫu (`mau/ket_qua_moc9/`: IFC + giá trị kỳ vọng + báo cáo kiểm tra + nhật ký + ảnh 3D; [báo cáo tổng hợp](mau/ket_qua_moc9/BAO_CAO_KIEM_TRA_IFC.md))
+| Mẫu (từ `_DA-THIET-KE.json` mốc 8) | Tệp | Cột | IfcBeam | IfcMember | Tường | Cửa đi / sổ | Móng / cọc | Kiểm tra IfcOpenShell |
+|---|---|---:|---:|---:|---:|---|---|---|
+| 1. Thép 1 nhịp 24×72 | 835 KB | 32 | 112 | 138 | 9 | 11 / 22 | 32 / 0 | ĐẠT, lệch hộp bao ≤ 0,005 mm |
+| 2. Thép 2 nhịp 2×30×120 | 3,2 MB | 78 | 340 | 374 | 6 | 12 / 44 | 75 / 552 | ĐẠT, ≤ 0,004 mm |
+| 3. BTCT 18×54 + văn phòng | 729 KB | 30 | 63 | 127 | 27 | 18 / 29 | 26 / 0 | ĐẠT, ≤ 0,005 mm |
+
+### Quyết định
+1. **Mô hình 3D trung lập trong Core** thay vì cho IFC và Revit mỗi bên tự đọc `MoHinhDaDung`: hai đầu ra trùng từng phần tử (cùng `Ma`),
+   add-in Revit (.NET 8) nạp thẳng Core netstandard2.0.
+2. **Tự viết STEP**, không dùng thư viện IFC (xBIM, GeometryGym): Core/Ifc giữ netstandard2.0, không phụ thuộc ngoài; kiểm tra đúng sai giao cho IfcOpenShell.
+3. Khung nhìn tham chiếu (ReferenceView), hình học khối quét tham số – Revit đọc được tiết diện; nách vát dùng đa diện (xem trên).
+4. GlobalId tất định (MD5 của tên công trình + mã hồ sơ + mã phần tử): xuất lại sau khi sửa, Revit *Reload link* giữ được phần tử, ghi chú.
+5. Cao độ "VAI CỘT", "ĐỈNH CỘT" là IfcBuildingStorey để Revit có Level tương ứng; kèo, xà gồ, mái thuộc ĐỈNH CỘT; móng, cọc, giằng móng thuộc MÓNG.
+
+### Hạn chế đã biết
+- **Chưa mở thử bằng Revit / Navisworks thật** (môi trường đám mây không có): anh mở 3 tệp mẫu (Link IFC hoặc Open IFC) để xác nhận.
+- Chưa xuất: máng xối, sênô, ống thoát nước; cửa trời; cầu thang (chỉ có lỗ sàn); ray, vai cột, cầu trục; bản mã, bu lông, bản đế; cốt thép
+  (chỉ ghi thuộc tính). Tôn mái là tấm phẳng dày quy ước (phần trên xà gồ, 50–150 mm), không có sóng.
+- Tường bao một tấm liền mỗi đoạn (chưa chia theo bước cột / tấm panel); vai cột không dựng hình (dầm cầu trục gác đúng cao độ vai).
+- Giằng `2L…` xuất như một thép góc đơn (tên giữ "2L…", khối lượng đúng theo mô hình).
+
+## Mốc 9 – Luồng B: Add-in Revit (`NhaXuong.Revit`)
+
+### Đã làm
+- **`src/NhaXuong.Revit.KeHoach`** (netstandard2.0, không phụ thuộc Revit, kiểm thử được trên đám mây): `LapKeHoach` đọc `MoHinh3D`
+  của luồng A (cùng nguồn với IFC) → `KeHoachRevit`: Level, trục, loại (family type + kích thước), cột, thanh (kèo, dầm cầu trục, xà gồ,
+  giằng, thanh chống, giằng móng, dầm sàn VP), móng + cổ móng, cọc, tường (phần xây / phần tấm, biên mặt đứng cho tường hồi theo dốc mái),
+  cửa (gắn tường chủ) và lỗ mở, sàn (có lỗ thang), mái. `KiemTraKeHoach` tự kiểm tra trước khi dựng: trục, level, loại, mã không trùng,
+  **mọi phần tử của mô hình 3D (IFC) đều có trong kế hoạch theo mã**, đầu kèo tựa mặt cột, cột có móng, tường bao không vượt mái,
+  cửa nằm trong tường chủ, mái phủ kín và đúng độ dốc. `TuyChonKeHoach` bật / tắt từng nhóm. `LuuKeHoach` ghi / đọc JSON kế hoạch.
+- **Chọn family** (`CauHinhFamily`, `CauHinh/nhaxuong_revit.json` nhúng sẵn, thay được bằng tệp cạnh dll hoặc `%APPDATA%\NhaXuong`):
+  family công ty trước → thư viện Revit 2026 metric (`M_W-Wide Flange-Column`, `M_Concrete-Rectangular-Column`, `M_Footing-Rectangular`…)
+  → family đã nạp cùng category có đủ tham số → DirectShape đúng tiết diện (cửa: lỗ mở). Ánh xạ tên tham số theo từng family.
+- **`src/NhaXuong.Revit`** (net8.0-windows, Revit 2026 API qua NuGet Nice3point – build được không cần cài Revit): tab ribbon "Nhà xưởng",
+  lệnh *Dựng mô hình* (chọn JSON mô hình hoặc JSON kế hoạch, hộp thoại tuỳ chọn) và *Xoá phần tử NX*. Dựng bằng phần tử thật: `Level` + mặt bằng,
+  `Grid`, cột / dầm / giằng / móng là `FamilyInstance` kết cấu (căn mặt trên kèo, góc xoay tiết diện xà gồ), `Wall` hệ thống (tường hồi
+  theo biên mặt đứng, không nối đầu, mặt ngoài quay ra ngoài), cửa gắn tường chủ, `Floor`, mái `FootPrintRoof` theo độ dốc.
+  Mỗi phần tử ghi `Mark` = mã và `Comments` = `NX:<mã>` để dựng lại / xoá đúng phần đã dựng. Mỗi pha một transaction trong
+  TransactionGroup, cảnh báo được nuốt và ghi nhật ký `<ten>_REVIT_NHAT_KY.txt`; kế hoạch ghi `<ten>_KE-HOACH-REVIT.json` cạnh tệp vào.
+- **Hướng dẫn** build / cài / dùng / cấu hình family / danh sách thử trên máy: `src/NhaXuong.Revit/HUONG_DAN.md`.
+- Solution riêng `NhaXuong.Revit.sln` (không sửa `NhaXuong.sln`, không sửa Core). **Test**: `tests/NhaXuong.Revit.Tests` 67 test đạt
+  (tự kiểm tra đạt cả 3 mẫu thô và đã thiết kế, mã trùng IFC, cao độ trùng IfcBuildingStorey, kèo / xà gồ / móng / tường / cửa / mái, cấu hình family,
+  đường bao tiết diện). Add-in build 0 cảnh báo, 0 lỗi.
+
+### Kết quả 3 mẫu (`mau/ket_qua_moc9/revit/`: JSON kế hoạch + [báo cáo](mau/ket_qua_moc9/revit/BAO_CAO_KE_HOACH_REVIT.md))
+| Mẫu (`_DA-THIET-KE.json` mốc 8) | Level | Trục | Loại | Cột (+cổ móng, cọc) | Thanh | Móng | Tường | Cửa / lỗ | Sàn | Mái | Khớp IFC theo mã | Tự kiểm tra |
+|---|---:|---:|---:|---:|---:|---:|---:|---|---:|---:|---|---|
+| 1. Thép 1 nhịp 24×72 | 4 | 15 | 22 | 64 | 226 | 32 | 9 | 33 / 10 | 1 | 2 | 335/335 | ĐẠT |
+| 2. Thép 2 nhịp 2×30×120 | 4 | 24 | 25 | 708 (552 cọc) | 634 | 75 | 6 | 56 / 8 | 1 | 4 | 1406/1406 | ĐẠT |
+| 3. BTCT 18×54 + văn phòng | 4 | 14 | 28 | 56 | 172 | 26 | 27 | 47 / 24 | 2 | 2 | 306/306 | ĐẠT |
+
+### Quyết định
+1. **Tách lập kế hoạch / dựng**: mọi tính toán hình học nằm ở KeHoach (netstandard2.0, có test); lớp Revit chỉ gọi API theo kế hoạch.
+2. **Đọc `MoHinh3D` của luồng A** thay vì tự đọc `MoHinhDaDung`: phần tử Revit và IFC trùng mã, trùng vị trí.
+3. Tham chiếu Revit API bằng NuGet Nice3point (ExcludeAssets runtime) để build trên máy không cài Revit; WinForms qua FrameworkReference.
+4. Kèo có nách: dùng tiết diện lớn hơn, đường định vị mặt trên (nách ghi chú, chưa dựng hình vát). Tôn mái / tường tấm: tường, mái hệ thống
+   dày tối thiểu 1 mm giữ mặt ngoài.
+5. Thiếu family → DirectShape đúng tiết diện (vẫn có mã, category), không bỏ phần tử.
+
+### Hạn chế đã biết
+- **Chưa chạy trong Revit thật** (đám mây không có Revit): anh build và thử theo danh sách trong `HUONG_DAN.md`; cần xác nhận chiều xoay
+  tiết diện xà gồ, hướng lật cửa, tên tệp family thư viện Revit 2026 trên máy.
+- Chưa dựng: nách vát, cầu thang (chỉ lỗ sàn), cửa trời, máng xối / sênô, ống thoát nước, bản mã, bu lông, cốt thép.
+## Mốc 8 – Luồng B: Xuất ETABS `.e2k` (hoàn thành, chờ người dùng mở thử trong ETABS và kỹ sư kiểm tra)
+
+Nhánh gốc: `claude/project-thread-10izzh` (nhánh tích hợp của luồng A, gồm cả commit `4e29f33`); luồng B đẩy lên `claude/project-thread-i7q9hg`.
+
+### Đã làm
+- **Lệnh** `nhaxuong etabs <tep.json> --xuat <ten.e2k> [--pham-vi khong-gian|khung-phang] [--khung-phang] [--ngay dd/MM/yyyy]`
+  (`Cli/LenhEtabs.cs`): ghi `.e2k` + `<ten>_KY-VONG.json` (giá trị kỳ vọng) + `<ten>_BANG-TEN.csv` (phần tử sơ đồ ↔ tên thanh ETABS);
+  `--khung-phang` ghi thêm bản khung phẳng `<ten>_KHUNG-PHANG.e2k`. Tự đọc lại tệp vừa ghi để kiểm tra cấu trúc; mã thoát 3 khi có lỗi.
+- **Mô hình ETABS** (`Structural/Etabs/`): `DungMoHinhEtabs` dựng từ đúng `SoDoTinh` của bộ giải mốc 6 (mọi khung ngang, cùng tiết diện,
+  khớp, tải) – nên số liệu trong ETABS và phần mềm cùng một sơ đồ. Bản **không gian** thêm dầm cầu trục, xà gồ mái, xà gồ tường (dọc nhà
+  và tường hồi), thanh chống, giằng mái, giằng cột, dầm dọc văn phòng (tiết diện lấy từ `ketCau`, khớp hai đầu, gắn vào nút/thanh gần nhất,
+  thanh khung tự chia tại điểm gắn). Bản **khung phẳng** khóa UX, RY, RZ từng nút = sơ đồ 2D của mốc 6.
+- **Ghi tệp** (`GhiE2k`): lưới trục, tầng theo cao độ nút (gộp 0,1 mm, toạ độ giữ chính xác), vật liệu CCT38 / bê tông tra theo E,
+  tiết diện I (đoạn vát chia nhiều I), C, ống, thép góc / đôi góc, chữ nhật BTCT; gối; giải phóng liên kết; tải phân bố đều / hình thang theo
+  phương tổng thể, tải nút; load pattern + load case theo trường hợp tải (giá trị tiêu chuẩn, `SELFWEIGHT 0` vì TT1 đã gồm bản thân);
+  toàn bộ tổ hợp mốc 6 + bao `BAO-TTGH1`, `BAO-TTGH2`. Tệp chỉ dùng ASCII, giả thiết ghi thành chú thích `$` đầu tệp.
+- **Kiểm tra cấu trúc** (`KiemTraE2k`, bộ đọc riêng): mục bắt buộc, tham chiếu, tầng, trùng lặp, ký tự, dựng lại toạ độ, tổng tải từng pattern.
+- **Kiểm chứng chéo** (`tools/kiem_chung_e2k.py`): đọc chính tệp `.e2k`, giải bằng **PyNite** (độc lập), so với KY-VONG (nội lực đầu thanh,
+  chuyển vị, phản lực, cân bằng); `--thiet-ke` so nội lực đã dùng thiết kế mốc 7 (thép: KIEM-CHUNG-THEP.json; BTCT: TIET-DIEN-BTCT.xlsx);
+  `--mo-hinh` so tiết diện đã chọn; `--bang-etabs` in bảng giá trị khung điển hình để so tay trong ETABS; `--bao-cao` ghi Markdown.
+- Kiểm thử: thêm 13 test `EtabsTests` (cấu trúc + đọc lại + toạ độ 3 mẫu × 2 phạm vi, tổng tải tệp = tổng tải sơ đồ, cấu kiện phụ khớp và
+  đúng tiết diện, số xà gồ, gối/ANG/khớp cột hồi bản phẳng, BTCT B20 + khớp đỉnh cột, KY-VONG nhất quán, tên ASCII, gộp tầng, chuỗi TRAPF). Tổng 181 + 106 test đạt.
+
+### Kết quả 3 mẫu (`mau/ket_qua_moc8/etabs/`: .e2k không gian + khung phẳng, KY-VONG.json, BANG-TEN.csv, nhật ký, `BAO_CAO_KIEM_CHUNG_ETABS.md`)
+Đầu vào: `mau/ket_qua_moc8/<mẫu>_KC_A1_DA-THIET-KE.json` (tiết diện đã tính của luồng A).
+
+| Mẫu | Không gian | Khung phẳng | PyNite khung phẳng (sai số tương đối lớn nhất) | Nội lực thiết kế mốc 7 | Tiết diện |
+|---|---|---|---|---|---|
+| 1 – thép 24×72 | 1318 thanh, 36 tầng, 594 tổ hợp | 374 thanh | ≤ 8e-9, ĐẠT | 430 bộ, ≤ 4,4e-5, ĐẠT | ĐẠT |
+| 2 – thép 2×30×120 | 4320 thanh, 55 tầng, 8142 tổ hợp | 1340 thanh | ≤ 3e-8, ĐẠT | 874 bộ, ≤ 4,7e-5, ĐẠT | ĐẠT |
+| 3 – BTCT 18×54 + VP | 892 thanh, 29 tầng, 192 tổ hợp | 211 thanh | ≤ 1e-8, ĐẠT | 3 bộ, lệch ≤ 0,45 (làm tròn bảng), ĐẠT | ĐẠT |
+
+Bản không gian: ổn định, cân bằng ≤ 6e-8; khung điển hình trùng sơ đồ phẳng (lệch 0,0 %); khung đầu hồi / cạnh khe nhiệt lệch lớn hơn
+do làm việc không gian (xà gồ tường hồi, giằng mái nối khung; tải cầu trục đặt mọi khung) – đã ghi trong báo cáo.
+
+### Quyết định
+- Hai bản: **khung phẳng** để đối chiếu đúng số liệu phần mềm, **không gian** để xem tổng thể; cả hai cùng một sơ đồ tải.
+- Tải ghi giá trị tiêu chuẩn theo trường hợp, hệ số nằm trong tổ hợp (giống mốc 4/6), để kỹ sư sửa tổ hợp trong ETABS dễ dàng.
+- Mỗi cao độ nút là một "tầng" ETABS – đơn giản, chính xác hình học; không dùng kết quả theo tầng.
+- Giá trị kỳ vọng lấy từ chính bộ giải mốc 6 và được kiểm lại bằng bộ giải độc lập, không tự đặt.
+
+### Hạn chế đã biết
+- **Chưa mở thử trong ETABS thật** (đám mây không có ETABS, không lấy được tệp mẫu chính thức): cú pháp viết theo tài liệu; ít chắc nhất là
+  `Double Angle` (DIS), `Channel` không mép, dòng phiên bản. Người dùng mở thử và gửi lại thông báo lỗi (nếu có).
+- Không xuất: thanh chống xà gồ, sàn/tấm, móng, giằng "chỉ chịu kéo", động đất. Tải cầu trục đặt đồng thời mọi khung như sơ đồ phẳng.
+- Tệp mẫu 2 lớn (7,7 MB, 8142 tổ hợp) – ETABS nhập có thể chậm.
+
+## Mốc 11 – Kết nối ETABS API hai chiều (mã xong, chờ chạy trên ETABS thật)
+
+Nhánh gốc: `claude/project-thread-i7q9hg` (PR 15 – xuất `.e2k`, nền PR 14). **Không gộp PR 18** (dự toán): không liên quan tới kết cấu/ETABS,
+và so với nhánh gốc này PR 18 xoá nhiều tệp – gộp sẽ gây xung đột không cần thiết.
+
+### Đã làm
+- **Lớp giao tiếp tách biệt** `NhaXuong.Structural/Etabs/Api/`: `IEtabsApi` (hàm nghiệp vụ tiếng Việt, không phụ thuộc ETABS) và
+  `OApiPhanChieu` (cài đặt bằng CSI OAPI qua phản chiếu: nạp `ETABSv1.dll` theo đường dẫn lúc chạy, gọi hàm theo **tên tham số**, có tên hàm
+  thay thế, đổi số → enum, cảnh báo khi hàm tuỳ chọn không có). Không biên dịch phụ thuộc ETABS → đổi phiên bản chỉ cần sửa
+  `CauHinh/etabs.json` (đường dẫn DLL/EXE, ProgID, tiêu chuẩn thiết kế, ngưỡng so sánh) hoặc `--cau-hinh-etabs`.
+- **Dựng mô hình qua API** (`DayMoHinhEtabs`, không qua `.e2k`): tầng theo cao độ nút, vật liệu, tiết diện I/hộp/chữ nhật BTCT + khai báo cốt
+  thép, nút, thanh, gối, khớp, góc xoay, trường hợp tải, tải phân bố/hình thang/tập trung, tổ hợp + bao `BAO-TTGH1/2`; phát hiện ETABS đảo đầu
+  I–J của cột và đổi khớp/tải tương ứng; tuỳ chọn bỏ biến dạng trượt (As×1000) cho trùng sơ đồ phần mềm.
+- **Chạy phân tích, đọc kết quả**: nội lực đầu thanh, chuyển vị nút, phản lực; thiết kế thép (AISC/EC3 theo cấu hình – ETABS không có TCVN
+  5575) với danh sách **tự chọn** từ thư viện I của phần mềm và lặp phân tích–thiết kế; thiết kế BTCT (thép yêu cầu As).
+- **So sánh và đồng bộ** (`SoSanhEtabs`, `DongBoTietDien`): nội lực/chuyển vị/phản lực theo khung phẳng của phần mềm, mức TRÙNG / CHÊNH /
+  LỆCH NHIỀU; tiết diện ETABS chọn so với tiết diện phần mềm theo nhóm (cột biên, cột giữa, kèo…), tỉ số ETABS so hệ số TCVN, As BTCT;
+  đánh dấu cấu kiện lệch nhiều; `--cap-nhat` ghi `_ETABS-CAP-NHAT.json` (tiết diện theo ETABS, nách giữ tỉ lệ, đặt lại cờ đã thiết kế).
+  Nhóm không có đủ tải trong mô hình (cột hồi, dầm cầu trục, xà gồ) chỉ để THAM KHẢO.
+- **Lệnh** `nhaxuong etabs-run <file.json>` (mở/gắn ETABS, dựng, chạy, lấy kết quả, báo cáo `_ETABS-BAO-CAO.md`, CSV nội lực / đồng bộ /
+  thanh lệch, JSON kết quả). Mã thoát 0 đạt, 3 có lệch nhiều, 4 lỗi ETABS.
+- **Bộ giả lập** `src/NhaXuong.EtabsGiaLap` (biên dịch thành `ETABSv1.dll`, cùng tên lớp/hàm/tham số): có bộ giải khung không gian riêng để
+  kiểm thử toàn chuỗi trên đám mây (`--gia-lap`).
+- **Bàn giao**: `HUONG_DAN_ETABS_API.md` (cài đặt, cấu hình phiên bản, quy trình chạy thử B0–B2, lỗi thường gặp),
+  `tools/chay_thu_etabs.ps1` (chạy thử một lệnh, gom nhật ký), `mau/ket_qua_moc11/BAO_CAO_CHAY_THU_ETABS.md`.
+- Kiểm thử: thêm 13 test `EtabsApiTests` (cấu hình, nối kết, gán tham số theo tên, khung phẳng trùng < 1e-6, khung không gian, đảo cột có
+  lời giải tay, tự chọn – đồng bộ – cập nhật JSON, BTCT, báo cáo). Tổng 181 + 119 test đạt.
+
+### Kết quả với bộ giả lập (`mau/ket_qua_moc11/gia_lap/`)
+| Mẫu | Khung phẳng (sai số lớn nhất) | Không gian – khung điển hình | Thời gian |
+|---|---|---|---|
+| 1 – thép 24×72 | 2,8e-10 – TRÙNG | 6,2e-9 – TRÙNG | 7 s |
+| 2 – thép 2×30×120 | – | 9,4e-8 – TRÙNG | 25 s |
+| 3 – BTCT 18×54 + VP | 9,4e-8 – TRÙNG | 5,7e-8 – TRÙNG | 3 s |
+
+### Quyết định
+- Gọi OAPI qua phản chiếu thay vì tham chiếu biên dịch: không cần ETABS để build, một mã chạy nhiều phiên bản, lỗi chữ ký báo rõ tên hàm.
+- Chỉ hỗ trợ ETABS 22 trở lên (`ETABSv1.dll` .NET Standard 2.0 dùng được từ .NET 8); ETABS ≤ 21 chỉ có COM (.NET Framework) – ghi trong hướng dẫn.
+- Tự chọn tiết diện ETABS chỉ cho nhóm có đủ tải trong mô hình (mặc định cột biên, cột giữa, kèo).
+
+### Hạn chế đã biết
+- **Chưa chạy trên ETABS thật** (đám mây không có ETABS): tên hàm/tham số viết theo tài liệu CSI OAPI; chênh lệch phiên bản sẽ hiện rõ trong
+  nhật ký. Người dùng chạy `tools\chay_thu_etabs.ps1` và gửi lại thư mục kết quả.
+- Không dựng lưới trục (cần DatabaseTables), sàn/tấm, móng, động đất. ETABS không có TCVN 5575 nên tỉ số thép chỉ để đối chiếu.
+
+
+## Kiểm thử toàn quy trình trên 5 mẫu (hoàn thành, chờ anh quyết 2 mục mở)
+
+Nhánh `claude/project-thread-zemtxz` = PR 23 + gộp tạm PR 2, 4, 8, 18 (dự toán), 15, 19 (ETABS), 16, 17 (IFC, Revit).
+Chạy `tools/kiem_thu_toan_quy_trinh.py` trên 5 mẫu (thép không cầu trục, thép 30 m cầu trục 10 T, thép 2 nhịp + VP 3 tầng, BTCT cầu trục,
+nhập bằng chữ): 15 bước mỗi mẫu từ nhập tới kế hoạch Revit + đối chiếu chéo đầu ra. Lần cuối 74/75 bước đạt; 10 lỗi đã sửa
+(nghiêm trọng nhất: tiết diện đã tính làm cầu trục chạm dầm mái mà vẫn báo ĐẠT → nay tự hạ ray / tăng λ và thiết kế lại).
+Lệnh mới `nhaxuong revit`. 712/712 test đạt. Chi tiết, mục còn mở: [mau/ket_qua_kiem_thu/BAO_CAO_KIEM_THU.md](mau/ket_qua_kiem_thu/BAO_CAO_KIEM_THU.md).

@@ -1,0 +1,47 @@
+Mô hình ETABS (không gian): 2678 nút, 4320 thanh, 20 trường hợp, 8142 tổ hợp.
+Kiểm tra tiết diện hiện có theo TCVN 5575 (phần mềm) để lấy hệ số sử dụng…
+[GIẢ LẬP] Dùng bộ giả lập ETABS src/NhaXuong.EtabsGiaLap/bin/Release/netstandard2.0/ETABSv1.dll – KHÔNG phải ETABS, chỉ để thử luồng dữ liệu.
+Mở ETABS theo ProgID CSI.ETABS.API.ETABSObject…
+Kết nối: ETABS GiaLap-0.11 (bo gia lap NhaXuong, KHONG phai ETABS) (số hiệu 0.11), thư viện ETABSv1 0.0.11.0
+1. Dựng mô hình trong ETABS qua API (không qua .e2k)…
+  Vật liệu 1, tiết diện 17, tầng 55.
+  Nút 2678.
+  Thanh 4320 (0 thanh ETABS tự đảo chiều I–J, đã đổi khớp/tải theo).
+  Trường hợp 20, tải thanh 37150, tải nút 792, tổ hợp 8142 + bao.
+  Danh sách tự chọn AUTO-cotBien: 39 tiết diện (I600x280x8x12 … I800x220x8x12), gán cho 564 thanh, bắt đầu từ I550x300x8x12.
+  Danh sách tự chọn AUTO-cotGiua: 39 tiết diện (I400x180x10x14 … I600x180x8x12), gán cho 136 thanh, bắt đầu từ I500x250x8x10.
+  Danh sách tự chọn AUTO-keo: 39 tiết diện (I650x220x6x8 … I550x150x6x16), gán cho 1056 thanh, bắt đầu từ I750x200x6x8.
+2. Lưu mau/ket_qua_moc11/gia_lap/mau2_thep_2nhip_2x30x120_KC_A1_DA-THIET-KE.edb và chạy phân tích…
+3. Đọc kết quả: nội lực thanh, chuyển vị nút, phản lực gối (từng trường hợp tải)…
+  259200 dòng nội lực, 53560 dòng chuyển vị, 1560 dòng phản lực.
+  So với bộ giải phần mềm: nội lực sai số lớn nhất 8.5E+0, chuyển vị 2.7E+0, phản lực 6.0E+0.
+4. Thiết kế thép trong ETABS…
+  Vòng 1: 1756 thanh có tiết diện thiết kế khác tiết diện phân tích → phân tích lại.
+  Tự chọn hội tụ sau 2 vòng.
+  Tiêu chuẩn AISC 360-16: 4320 thanh, tỉ số lớn nhất 0.899.
+6. Đồng bộ tiết diện: 12 nhóm, 1 nhóm lệch nhiều, 0 thanh đánh dấu.
+
+ĐỒNG BỘ TIẾT DIỆN
+  Cột biên               I550x300x8x12           0.95 → ETABS I600x280x8x12          tỉ số 0.87  KHỚP
+  Cột giữa               I500x250x8x10           0.94 → ETABS I400x180x10x14         tỉ số 0.86  KHỚP
+  Kèo (xà ngang)         I750x200x6x8            0.94 → ETABS I650x220x6x8           tỉ số 0.67  tỉ số ETABS 0.67 vs phần mềm 0.94
+  Đoạn nách kèo (vát)    I775x200x6x8              –  → ETABS (giữ)                  tỉ số 0.90  KHỚP
+  Khung cửa trời         I200x100x6x8              –  → ETABS (giữ)                  tỉ số 0.21  THAM KHẢO (mô hình thiếu tải quyết định)
+  Cột hồi                I400x150x6x12           0.93 → ETABS (giữ)                  tỉ số 0.09  THAM KHẢO (mô hình thiếu tải quyết định)
+  Dầm cầu trục           I350x200x10x20          0.91 → ETABS (giữ)                  tỉ số 0.01  THAM KHẢO (mô hình thiếu tải quyết định)
+  Xà gồ mái              C250x72x20x2.3          0.81 → ETABS (giữ)                  tỉ số 0.03  THAM KHẢO (mô hình thiếu tải quyết định)
+  Thanh chống            ONG-D114x4                –  → ETABS (giữ)                  tỉ số 0.02  THAM KHẢO (mô hình thiếu tải quyết định)
+  Giằng mái              D32                     0.95 → ETABS (giữ)                  tỉ số 0.10  THAM KHẢO (mô hình thiếu tải quyết định)
+  Giằng cột              2L75x6                  0.88 → ETABS (giữ)                  tỉ số 0.11  THAM KHẢO (mô hình thiếu tải quyết định)
+  Xà gồ tường            C150x50x20x1.8            –  → ETABS (giữ)                  tỉ số 0.13  THAM KHẢO (mô hình thiếu tải quyết định)
+  [CẬP NHẬT] ketCau.cotBien: {"h":550,"b":300,"tw":8,"tf":12} → {"h":600,"b":280,"tw":8,"tf":12} (I550x300x8x12 → I600x280x8x12)
+  [CẬP NHẬT] ketCau.cotGiua: {"h":500,"b":250,"tw":8,"tf":10} → {"h":400,"b":180,"tw":10,"tf":14} (I500x250x8x10 → I400x180x10x14)
+  [CẬP NHẬT] ketCau.keo: {"h":750,"b":200,"tw":6,"tf":8} → {"h":650,"b":220,"tw":6,"tf":8} (I750x200x6x8 → I650x220x6x8)
+  [CẬP NHẬT] ketCau.nach: {"h":950,"b":200,"tw":6,"tf":8} → {"h":800,"b":220,"tw":6,"tf":8} (giữ tỉ lệ nách/kèo 1.27)
+=> mau/ket_qua_moc11/gia_lap/mau2_thep_2nhip_2x30x120_KC_A1_DA-THIET-KE_ETABS-BAO-CAO.md
+=> mau/ket_qua_moc11/gia_lap/mau2_thep_2nhip_2x30x120_KC_A1_DA-THIET-KE_ETABS-NOI-LUC.csv
+=> mau/ket_qua_moc11/gia_lap/mau2_thep_2nhip_2x30x120_KC_A1_DA-THIET-KE_ETABS-DONG-BO.csv
+=> mau/ket_qua_moc11/gia_lap/mau2_thep_2nhip_2x30x120_KC_A1_DA-THIET-KE_ETABS-THANH-LECH.csv
+=> mau/ket_qua_moc11/gia_lap/mau2_thep_2nhip_2x30x120_KC_A1_DA-THIET-KE_ETABS-KET-QUA.json
+=> mau/ket_qua_moc11/gia_lap/mau2_thep_2nhip_2x30x120_KC_A1_DA-THIET-KE_ETABS-CAP-NHAT.json
+KẾT QUẢ LÀ CÔNG CỤ HỖ TRỢ THIẾT KẾ – kỹ sư có chứng chỉ kiểm tra và ký.

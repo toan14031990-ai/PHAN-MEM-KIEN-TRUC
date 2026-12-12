@@ -23,11 +23,21 @@ cho mọi trường hợp tải, tổ hợp, bao nội lực M/N/V, chuyển v�
 ổn định tổng thể / cục bộ, độ mảnh, biến dạng), **tự chọn tiết diện nhẹ nhất đạt** (hệ số ≤ 0,95), giải lại khung tới khi hội tụ,
 ghi tiết diện vào mô hình; lệnh `nhaxuong thietke` xuất thuyết minh Word/PDF từng cấu kiện + bảng Excel. Đã tính tay độc lập
 ([báo cáo](mau/ket_qua/thiet_ke_thep/BAO_CAO_KIEM_CHUNG_THEP.md)).
+**Mốc 9 – xuất IFC4 (luồng A):** mô hình 3D trung lập trong Core (`NhaXuong.Core.MoHinh3D`, dùng chung cho IFC và add-in Revit) và lệnh
+`nhaxuong ifc` xuất lưới trục, cao độ, cột, dầm, kèo (nách vát), xà gồ, giằng, tường, cửa, sàn, mái, móng, cọc ra IFC4 đúng phân loại
+(IfcColumn, IfcBeam, IfcMember, IfcWall, IfcSlab, IfcRoof, IfcFooting, IfcPile, IfcDoor, IfcWindow…); kiểm tra độc lập bằng IfcOpenShell
+([báo cáo](mau/ket_qua_moc9/BAO_CAO_KIEM_TRA_IFC.md)).
+**Mốc 8 – xuất ETABS (luồng B):** lệnh `nhaxuong etabs` ghi mô hình kết cấu (không gian + khung phẳng) ra `.e2k` cho ETABS, kèm
+giá trị kỳ vọng; đã giải lại độc lập bằng PyNite và so với nội lực / tiết diện mốc 6–7 ([báo cáo](mau/ket_qua_moc8/etabs/BAO_CAO_KIEM_CHUNG_ETABS.md)).
+**Mốc 11 – kết nối ETABS API hai chiều:** lệnh `nhaxuong etabs-run` tự mở ETABS (22+), dựng mô hình qua CSI OAPI, chạy phân tích + thiết kế,
+đọc nội lực / chuyển vị / kết quả thiết kế về, so với phần mềm và đồng bộ tiết diện ([hướng dẫn](HUONG_DAN_ETABS_API.md),
+[báo cáo chạy thử](mau/ket_qua_moc11/BAO_CAO_CHAY_THU_ETABS.md)).
 Xem [TIEN_DO.md](TIEN_DO.md) để biết đã làm gì và việc còn lại.
 
 ## Cài đặt
 
 - .NET SDK 8 (Windows, Linux, macOS).
+- Tuỳ chọn, để kiểm tra / xem tệp IFC: `pip install ifcopenshell numpy matplotlib` (`tools/kiem_tra_ifc.py`, `tools/ve_ifc_png.py`).
 - Tuỳ chọn, để render ảnh PNG kiểm tra bản vẽ: Python 3 và `pip install ezdxf matplotlib pymupdf`
   (`pymupdf` cho `xuat --png` và `tools/do_ty_le.py`; trên Linux nên cài thêm `fonts-liberation` để chữ có số đo giống Arial).
 - PDF dùng font Arial của máy; không có thì Liberation Sans hoặc DejaVu Sans. Đặt biến `NHAXUONG_FONT_DIR` để chỉ thư mục font khác.
@@ -104,6 +114,46 @@ Mã thoát 3 nếu còn cấu kiện không đạt hoặc tự kiểm tra còn v
 Trường mô hình do thiết kế ghi (đọc lại được bằng mọi lệnh): `ketCau.daThietKe {thep, btct, mong, ngay, thuyetMinh}`,
 `ketCau.cotThep.{cotBien|cotGiua|cotHoi|cotVanPhong|keo|damVanPhong}` (số thanh, Φ, đai, μ/η), `ketCau.mong[].nTinhToan/mTinhToan/apLucTb/apLucMax/pCocMax/heSoSuDung`,
 `vanPhong.thepSanDuoi/thepSanTren`.
+
+### Xuất mô hình IFC4 cho Revit / BIM (mốc 9)
+
+```bash
+dotnet run --project src/NhaXuong.Cli -- ifc mau/ket_qua_moc8/mau1_thep_1nhip_24x72_KC_A1_DA-THIET-KE.json --xuat ket_qua/mau1.ifc --kiem-tra
+# nhaxuong ifc <tep.json> --xuat <ten.ifc> [--kiem-tra] [--tac-gia <ten>] [--ngay dd/MM/yyyy] [--quy-tac* <tep.json>]
+```
+
+Xuất IFC4 (ISO 16739-1:2018, đơn vị mm, gốc giao trục 1-A, ±0.000 = nền xưởng; khung nhìn tham chiếu):
+
+| Mô hình | Lớp IFC | Ghi chú |
+|---|---|---|
+| Lưới trục (cả trục phụ) | `IfcGrid` + `IfcGridAxis` | trục ngang 1, 2… = UAxes; trục dọc A, B… = VAxes; vươn 3 m ra ngoài trục biên |
+| Cao độ | `IfcBuildingStorey` | MÓNG (đáy móng), TẦNG 1 ±0.000, tầng văn phòng, VAI CỘT (có cầu trục), ĐỈNH CỘT |
+| Cột khung, cột hồi, cột văn phòng | `IfcColumn` COLUMN | tiết diện tham số (`IfcIShapeProfileDef`, `IfcRectangleProfileDef`); cột hồi xoay (h theo trục X) |
+| Kèo / dầm mái, dầm cầu trục, dầm sàn VP, giằng móng | `IfcBeam` BEAM | kèo cắt tại mặt cột; nách vát là khối đa diện đúng hình, mặt trên phẳng với kèo |
+| Xà gồ mái / tường, giằng mái / cột, thanh chống | `IfcMember` PURLIN / MEMBER / BRACE / STRUT | xà gồ mái nghiêng theo mái, xà gồ tường quay ra ngoài |
+| Tường xây, tấm bao che, vách ngăn | `IfcWall` SOLIDWALL / ELEMENTEDWALL / PARTITIONING | phần xây và phần tấm tách riêng, mép ngoài phẳng; tường hồi theo dốc mái |
+| Cửa đi, cửa cuốn, cửa sổ | `IfcOpeningElement` + `IfcDoor` / `IfcWindow` | lỗ khoét mọi phần tường mà cửa đi qua; cửa lấp lỗ của tường chứa bậu |
+| Nền, sàn văn phòng (có lỗ thang), mặt mái | `IfcSlab` BASESLAB / FLOOR / ROOF | mặt mái gom trong `IfcRoof` |
+| Móng đơn, đài cọc, móng băng (+ cổ móng); cọc | `IfcFooting` PAD_FOOTING / PILE_CAP / STRIP_FOOTING; `IfcPile` | kích thước đã tính khi mô hình có `ketCau.mong` |
+
+Mỗi phần tử có vật liệu (`IfcMaterial`), `Pset_*Common` (Reference = tiết diện, LoadBearing, IsExternal), Pset `NhaXuong_ThongTin`
+(mã, ký hiệu, vị trí, tiết diện, nguồn tiết diện, liên kết, cốt thép…) và `BaseQuantities` (chiều dài, thể tích, khối lượng thép).
+GlobalId sinh tất định từ mã phần tử: xuất lại sau khi sửa mô hình, phần tử giữ nguyên id. Dùng `<goc>_DA-THIET-KE.json` của `hosokc`
+để IFC mang tiết diện đã tính. `--kiem-tra` ghi `<ten>_KIEM-TRA-IFC.json` và chạy `tools/kiem_tra_ifc.py` (IfcOpenShell) → `<ten>_BAO-CAO-KIEM-TRA-IFC.md`.
+Xem nhanh: `python3 tools/ve_ifc_png.py <ten.ifc> <anh.png> [--bo IfcWall,IfcSlab]`. Mẫu: `mau/ket_qua_moc9/`.
+
+Mở trong Revit: *Insert → Link IFC* (giữ liên kết, cập nhật khi xuất lại) hoặc *File → Open → IFC* (tạo tệp .rvt; phần tử thành
+DirectShape, category theo bảng ánh xạ lớp IFC của Revit – *IFC Options*; lưới trục và cao độ đọc từ IfcGrid / IfcBuildingStorey).
+Chưa mở thử bằng Revit thật trong môi trường đám mây: anh mở 3 tệp mẫu để xác nhận.
+Muốn đối tượng Revit "thật" (family hệ thống, sửa được tham số) thì dùng add-in `NhaXuong.Revit` (mốc 9 luồng B) – đọc cùng `MoHinh3D` nên trùng mã phần tử.
+
+### Dựng mô hình trực tiếp trong Revit 2026 (add-in, mốc 9)
+
+Add-in `NhaXuong.Revit` (.NET 8) đọc tệp JSON mô hình (hoặc `_DA-THIET-KE.json`) và dựng bằng phần tử Revit thật: Level, lưới trục, cột, dầm /
+kèo / xà gồ / giằng, móng, tường, cửa, sàn, mái – ưu tiên family công ty, thiếu thì family thư viện Revit, cuối cùng DirectShape.
+Phần tử trùng mã với IFC. Build trên Windows: `dotnet build src/NhaXuong.Revit -c Release` (tự chép vào
+`%APPDATA%\Autodesk\Revit\Addins\2026`), mở Revit → tab **Nhà xưởng** → *Dựng mô hình*.
+Chi tiết build, cài, cấu hình family, danh sách thử: [src/NhaXuong.Revit/HUONG_DAN.md](src/NhaXuong.Revit/HUONG_DAN.md). Kế hoạch dựng 3 mẫu: `mau/ket_qua_moc9/revit/`.
 
 Tuỳ chọn của lệnh `ve`:
 
@@ -363,6 +413,19 @@ mới đến khi ổn định. Đầu ra: `<ten>_THUYET-MINH-BTCT.docx/.pdf` (s�
 Sức chịu tải nền lấy `ketCau.diaChat.sucChiuTai`, cọc lấy `ketCau.coc {canh, chieuDai, sucChiuTai}`. Đổi cấp bê tông khung thì đổi
 đồng thời `ket_cau.json` (E của bộ giải) – phần mềm cảnh báo khi hai nơi khác nhau.
 
+## Kiểm thử toàn quy trình (`tools/kiem_thu_toan_quy_trinh.py`)
+
+Chạy cả chuỗi nhập → KT → KC → tính toán + thuyết minh → rà soát → dự toán → ETABS → IFC → kế hoạch Revit trên 5 mẫu xưởng, rồi đối chiếu chéo
+tiết diện / đỉnh ray giữa các đầu ra (`tools/doi_chieu_dau_ra.py`). Ghi bảng mã thoát và nhật ký từng bước.
+
+```bash
+dotnet build src/NhaXuong.Cli -c Release
+python3 tools/kiem_thu_toan_quy_trinh.py --ra ket_qua_kiem_thu      # --chi TK18 B24-5T để chạy một số mẫu
+nhaxuong revit <tep_DA-THIET-KE.json> --xuat <ten>_KE-HOACH-REVIT.json   # kế hoạch dựng Revit + tự kiểm tra (không cần Revit)
+```
+
+Báo cáo lần chạy 12/12/2026: [mau/ket_qua_kiem_thu/BAO_CAO_KIEM_THU.md](mau/ket_qua_kiem_thu/BAO_CAO_KIEM_THU.md).
+
 ## Plugin AutoCAD và hộp thoại nhập liệu (mốc 13)
 
 Lệnh **`NHAXUONG`** trong AutoCAD mở hộp thoại tiếng Việt, rồi vẽ thẳng bộ bản vẽ (kiến trúc và/hoặc kết cấu) vào bản vẽ đang mở,
@@ -383,6 +446,173 @@ Lớp vẽ AutoCAD và bộ ghi DXF dùng **chung một giao diện** (`IBeMatVe
 ```
 
 Chi tiết: [HUONG_DAN_AUTOCAD.md](HUONG_DAN_AUTOCAD.md). Ảnh demo hộp thoại: `mau/ket_qua_moc13/`.
+## Công bố giá vật liệu (`nhaxuong gia`)
+
+Nhập tệp công bố giá của Sở Xây dựng (Excel .xlsx/.xls, CSV, hoặc PDF có lớp chữ), chuẩn hoá về một bảng chung và khớp với danh mục vật tư định mức.
+
+```bash
+# Nhập (kỳ tự đọc từ tiêu đề tệp nếu bỏ --ky)
+dotnet run --project src/NhaXuong.Cli -- gia nhap cong_bo_gia_T10_2026.xlsx --tinh "Bắc Ninh" --ky 10/2026
+
+# Tìm giá (không phân biệt dấu; mặc định kỳ mới nhất của mỗi tỉnh)
+dotnet run --project src/NhaXuong.Cli -- gia tim "xi mang pcb40"
+dotnet run --project src/NhaXuong.Cli -- gia tim thep d16 --tinh "Bắc Ninh" --lich-su
+
+# Điền cột chon_ma trong tệp *_can_chon.csv (mã vật tư, hoặc "-" nếu không thuộc danh mục) rồi áp dụng
+dotnet run --project src/NhaXuong.Cli -- gia chon du_lieu/gia/bac-ninh/2026-10_can_chon.csv
+```
+
+| Tuỳ chọn | Ý nghĩa |
+|---|---|
+| `--tinh <tên>` | Tỉnh của tệp công bố (bắt buộc khi nhập) |
+| `--ky <kỳ>` | `10/2026`, `T10/2026`, `Q3/2026`, `quý III/2026`, `2026` |
+| `--kho <thư mục>` | Kho giá, mặc định `du_lieu/gia` |
+| `--danh-muc <tệp.csv>` | Danh mục vật tư thay cho `src/NhaXuong.DuToan/CauHinh/vat_tu_dinh_muc.csv` |
+| `--lich-su` / `--tat-ca` | Khi tìm: xem mọi kỳ / in hết kết quả |
+
+### Tự cập nhật hằng tháng (Bắc Ninh)
+
+```bash
+# Dò trang Sở Xây dựng, tải công bố giá kỳ mới (chưa có trong kho), nhập vào kho; chạy lại không sao
+nhaxuong gia cap-nhat --tinh "Bắc Ninh"
+nhaxuong gia cap-nhat --tinh "Bắc Ninh" --chi-xem          # chỉ liệt kê các tệp tìm thấy
+nhaxuong gia cap-nhat --tinh "Bắc Ninh" --url <địa chỉ tệp> # tải đúng một tệp
+```
+
+Trang dò và từ khoá nằm trong `src/NhaXuong.DuToan/CauHinh/nguon_cong_bo_gia.json`; sửa bản sao rồi dùng `--nguon <tệp.json>`.
+Nên đặt `trangBatDau` đúng trang chuyên mục "Công bố giá" của Sở. Mã thoát: `0` không có kỳ mới, `10` đã nhập kỳ mới, `11` kỳ mới có dòng cần chọn mã, `2` lỗi.
+PDF dạng ảnh scan được OCR bằng `ocrmypdf` (cài `pip install ocrmypdf` và Tesseract có gói tiếng Việt `vie`).
+
+Đặt lịch trên Windows (chạy 8:30 ngày 5, 15, 25 hằng tháng; có kỳ mới thì hiện hộp thông báo, có dòng cần chọn mã thì mở luôn tệp `_can_chon.csv`):
+
+```powershell
+dotnet publish src/NhaXuong.Cli -c Release -o publish
+powershell -ExecutionPolicy Bypass -File tools\dat_lich_cap_nhat_gia.ps1 -Tinh "Bắc Ninh"
+schtasks /Run /TN "NhaXuong - Cap nhat cong bo gia"        # chạy thử ngay
+```
+
+Kho giá: `bang_gia_chung.csv` (mọi tỉnh, mọi kỳ), `<tinh>/<ky>.csv|.json`, `<tinh>/<ky>_can_chon.csv`, `<tinh>/<ky>_bao_cao.txt`, `tu_dien_khop.csv`.
+Cột bảng giá: tỉnh, kỳ, mã nội bộ, tên chuẩn, tên gốc, quy cách, đơn vị, giá trước thuế, giá sau thuế, khu vực, nhóm, ghi chú, trạng thái khớp, điểm, đơn vị định mức, giá quy đổi, nguồn.
+
+## Mã hiệu định mức (`nhaxuong dinhmuc`)
+
+Bảng tra **loại công việc → mã hiệu định mức** cho nhà xưởng (đào đắp, bê tông, cốt thép, ván khuôn, kết cấu thép, mái/vách tôn,
+xây, trát, sơn, nền, cửa, máng xối, ống thoát nước), kèm hao phí vật liệu/nhân công/máy và liên kết vật liệu sang bảng giá đã nhập bằng `nhaxuong gia`.
+Bộ định mức hiện hành là **TT 38/2026/TT-BXD** (hiệu lực 01/7/2026, thay TT 12/2021, 09/2024, 08/2025); hệ mã AB/AE/AF/AI/AK giữ như trước.
+
+> Mỗi mã ghi rõ mức đối chiếu: *đã trích văn bản* (cần soát toàn văn), *CHƯA đối chiếu* (theo hiểu biết chung về hệ mã), *tạm tính* (định mức không có mã riêng).
+> Phần lớn hao phí hiện là **số ước tính**: thay bằng số liệu văn bản bằng `dinhmuc nhap` trước khi dùng cho hồ sơ.
+
+```bash
+# Tra một mã / gán theo mô tả (in hao phí và đơn giá vật liệu nếu đủ thông tin)
+dotnet run --project src/NhaXuong.Cli -- dinhmuc tim "Bê tông móng thương phẩm đổ bằng bơm, rộng ≤250cm, mác 300"
+
+# Gán mã cho cả bảng khối lượng (.csv/.xlsx): ghi _dinh_muc.csv, _can_chon.csv, _bao_cao.txt
+dotnet run --project src/NhaXuong.Cli -- dinhmuc gan mau/dinh_muc/cong_viec_mau1_thep_24x72.csv -o ket_qua
+
+# Điền cột chon_ma cho dòng CẦN CHỌN rồi lưu vào từ điển (lần sau cùng mô tả tự nhận mã)
+dotnet run --project src/NhaXuong.Cli -- dinhmuc chon ket_qua/cong_viec_mau1_thep_24x72_can_chon.csv
+
+# Vật tư trong định mức chưa có giá trong bảng giá
+dotnet run --project src/NhaXuong.Cli -- dinhmuc kiemtra --ra vat_tu_chua_co_gia.csv
+
+# Đối chiếu với một dự toán G8 mẫu; --hoc ghi mã G8 vào từ điển
+dotnet run --project src/NhaXuong.Cli -- dinhmuc doichieu du_toan_mau.xlsx --hoc
+
+# Thay hao phí bằng số liệu từ tệp định mức thật (cột Mã hiệu | Thành phần hao phí | Đơn vị | Định mức)
+dotnet run --project src/NhaXuong.Cli -- dinhmuc nhap trich_dinh_muc_TT38.xlsx
+
+# Xuất 3 tệp bảng tra để sửa, rồi dùng bằng --bang-tra <thư mục>
+dotnet run --project src/NhaXuong.Cli -- dinhmuc xuat du_lieu/dinh_muc/bang_tra
+```
+
+| Tệp (trong `src/NhaXuong.DuToan/CauHinh/`, nhúng sẵn) | Nội dung |
+|---|---|
+| `ma_dinh_muc.csv` | Mã hiệu, tên, đơn vị, nhóm, **từ khoá** nhận diện (cú pháp như danh mục vật tư), **điều kiện** thuộc tính (`cap_dat=2; rong<=6; thi_cong=bom`), mã gợi ý, mức đối chiếu, nguồn |
+| `hao_phi_dinh_muc.csv` | Hao phí cho 1 đơn vị định mức: VL (mã vật tư, có mẫu `BT.M{mac:250}`, `TON.{ma_ton:045}`), NC, M; nguồn từng dòng |
+| `cap_phoi_vua.csv` | Vữa xi măng / vữa bê tông theo mác → xi măng, cát, đá, nước (ước tính, cần đối chiếu Phụ lục VII) |
+
+Cách gán: (1) từ điển người dùng; (2) luật từ khoá chọn họ công việc cụ thể nhất; (3) thuộc tính đọc từ mô tả (cấp đất, rộng, sâu, cao,
+tiết diện, đường kính, chiều dày, mác, gầu, tải xe, cự ly, độ chặt, bơm/trộn tại chỗ, loại ván khuôn…) hoặc truyền từ mô hình lọc đúng lớp
+(mô tả "≤6m" là lớp ≤6m). Còn nhiều mã, thiếu thông tin, mã tạm tính, hoặc chỉ khớp gần đúng → **CẦN CHỌN** kèm 2–3 mã gợi ý.
+Mác bê tông/vữa, đường kính thép, độ dày tôn chọn **vật tư** trong hao phí, không đổi mã hiệu.
+Mã thoát `doichieu`: 0 không có dòng khác mã, 3 có dòng KHÁC MÃ cần xem.
+
+## Dự toán sơ bộ phần kiến trúc (`nhaxuong dutoan`)
+
+Bóc khối lượng kiến trúc **từ chính mô hình** mà bản vẽ đọc (tường, cửa, phòng, nền, mái, máng, ống), gán mã bằng bảng tra định mức,
+điền đơn giá từ công bố giá, tính VL/NC/M và tổng hợp chi phí theo TT 36/2026/TT-BXD. Phần kết cấu: xem mục mốc 10 bên dưới.
+
+```bash
+dotnet run --project src/NhaXuong.Cli -- dutoan mau/mau1_thep_1nhip_24x72.json --phan kientruc --xuat ket_qua/mau1_DU-TOAN-KT.xlsx \
+    --bang-gia du_lieu/gia/bang_gia_chung.csv --gia-bo-sung bao_gia_cong_ty.csv
+
+# Xuất cấu hình (tỷ lệ chi phí, trát/bả/sơn, ốp WC, nền…) và bảng đơn giá nhân công/ca máy để sửa
+dotnet run --project src/NhaXuong.Cli -- dutoan --xuat-cau-hinh du_lieu/du_toan
+```
+
+| Đầu ra | Nội dung |
+|---|---|
+| `<tên>.xlsx` | Sheet **Tong hop** (kinh phí: VL, NC, M, T, chi phí chung, không xác định KL, TL, G, GTGT, Gxd, nhà tạm, bằng chữ); **Du toan chi tiet** (mã hiệu, nội dung, đơn vị định mức, khối lượng, đơn giá, thành tiền, **dòng diễn giải** khối lượng, cột đánh dấu); **Don gia chi tiet** (phân tích đơn giá từng mã); **Phan tich vat tu**; **Tong hop vat tu** (giá nhập một chỗ, chữ xanh); **Can bo sung**; **Thong so** |
+| `<tên>_nhap_G8.xlsx` | STT, Mã hiệu, Nội dung, Đơn vị (định mức), Khối lượng, diễn giải – để nhập khối lượng vào G8 |
+| `<tên>_can_chon.csv` | Dòng CẦN CHỌN / THIẾU MÃ: điền `chon_ma` rồi `nhaxuong dinhmuc chon <tệp>`, chạy lại `dutoan` |
+| `<tên>_bao_cao.txt` | Tóm tắt, dòng thiếu mã/giá, giả định bóc khối lượng |
+
+Mọi thành tiền trong Excel là **công thức**: sửa đơn giá ở `Tong hop vat tu` hoặc tỷ lệ ở `Tong hop` thì cả bảng tự tính lại.
+Đánh dấu: **CẦN CHỌN MÃ** (ô vàng, đang tạm tính bằng mã tạm tính / gợi ý 1), **THIẾU MÃ** (ô đỏ, chưa tính tiền), **THIẾU GIÁ: <mã vật tư>** (ô đỏ, vật tư đó tính 0).
+
+Tuỳ chọn: `--bang-gia`, `--tinh`, `--khu-vuc` (như `dinhmuc`), `--gia-bo-sung <csv: ma,ten,don_vi,gia,nguon>` (chỉ lấp vật tư công bố giá không có),
+`--don-gia-nc-may <csv>` (mặc định bảng **giả lập** nhúng sẵn – thay bằng đơn giá nhân công, giá ca máy tỉnh công bố), `--cau-hinh <json>`, `--bang-tra`, `--du-lieu`.
+
+### Dự toán tổng hợp toàn bộ công trình (mốc 10)
+
+Sau khi mô hình đã thiết kế kết cấu (mốc 8, tệp `*_DA-THIET-KE.json`), `--toanbo` bóc thêm **phần kết cấu** (đào đắp, cọc, bê tông,
+ván khuôn, cốt thép theo bảng thống kê bản vẽ, thép hình cột/kèo/dầm cầu trục/ray/giằng/xà gồ, bu lông neo, bản mã, sơn) và chia dự toán
+thành I. Kết cấu, II. Kiến trúc, III. Mái và bao che.
+
+```bash
+nhaxuong dutoan mau/ket_qua_moc8/mau1_thep_1nhip_24x72_KC_A1_DA-THIET-KE.json --toanbo --xuat ket_qua/mau1_DU-TOAN.xlsx \
+    --bang-gia mau/dinh_muc/bang_gia_chung_gia_lap.csv \
+    --ky-goc 2026-07 --bang-gia-goc mau/du_toan_moc10/bang_gia_ky_goc_2026-07_gia_lap.csv \
+    --gia-bo-sung mau/du_toan_moc10/bao_gia_bo_sung_gia_lap.csv
+```
+
+* `--phan kientruc|ketcau|toanbo` chọn phần (`--toanbo` = `--phan toanbo`). Mô hình chưa thiết kế kết cấu vẫn chạy được, phần kết cấu ghi "SƠ BỘ".
+* `--ky-goc <kỳ> --bang-gia-goc <tệp>`: đơn giá lập theo giá kỳ gốc, chênh lệch so với `--bang-gia` vào sheet **Bu gia** và dòng CLVL.
+* Excel thêm sheet **Tong hop theo phan** và **Bu gia**; tệp nhập G8 có dòng phần I/II/III.
+* Giả định bóc kết cấu (cấp đất, mở rộng hố đào, tỷ lệ đào thủ công, ván khuôn, tỷ lệ bản mã 8 %, sơn…) ở mục `ketCau` của cấu hình (`--xuat-cau-hinh`).
+* Mẫu đã chạy và báo cáo đối chiếu (suất vốn QĐ 425/QĐ-BXD, kiểm tay): `mau/ket_qua/du_toan_tong_hop/` (`DOI_CHIEU.md`). Giá là **giả lập**.
+## Xuất ETABS (.e2k) – mốc 8 luồng B
+
+```bash
+dotnet run --project src/NhaXuong.Cli -- etabs mau/ket_qua_moc8/mau1_thep_1nhip_24x72_KC_A1_DA-THIET-KE.json --xuat ket_qua/mau1.e2k --khung-phang
+python3 tools/kiem_chung_e2k.py ket_qua/mau1_KHUNG-PHANG.e2k --mo-hinh <tep.json> --thiet-ke <KIEM-CHUNG-THEP.json|TIET-DIEN-BTCT.xlsx> --bang-etabs --bao-cao bao_cao.md
+```
+
+> **Công cụ hỗ trợ thiết kế:** kỹ sư có chứng chỉ hành nghề kiểm tra và ký trước khi phát hành.
+
+Xuất mô hình kết cấu (lưới trục, cao độ, nút, cột/kèo/dầm/xà gồ/giằng, tiết diện, vật liệu, gối, tải trọng, tổ hợp) ra tệp `.e2k`
+cho ETABS *File › Import › ETABS .e2k Text File*. Nên dùng mô hình đã thiết kế (`…_DA-THIET-KE.json` của `hosokc`) để tiết diện là tiết diện đã tính.
+`--pham-vi khong-gian` (mặc định: toàn nhà, thêm dầm cầu trục, xà gồ, giằng, thanh chống) hoặc `khung-phang` (chỉ khung ngang, khóa ngoài
+mặt phẳng – đúng sơ đồ bộ giải `noiluc`); `--khung-phang` ghi cả hai. Kèm `<ten>_KY-VONG.json` (nội lực, chuyển vị, phản lực kỳ vọng
+theo từng trường hợp + bao TTGH1) và `<ten>_BANG-TEN.csv` (phần tử sơ đồ ↔ tên thanh ETABS). Đơn vị kN, m; tải ghi giá trị tiêu chuẩn,
+hệ số nằm trong tổ hợp; bao `BAO-TTGH1`, `BAO-TTGH2`. Cách đối chiếu trong ETABS: `mau/ket_qua_moc8/etabs/BAO_CAO_KIEM_CHUNG_ETABS.md` mục 4.
+
+## Kết nối ETABS API – mốc 11
+
+```bash
+# Trên Windows có ETABS 22+ (đường dẫn DLL trong src/NhaXuong.Structural/CauHinh/etabs.json hoặc --dll)
+nhaxuong etabs-run mau/ket_qua_moc8/mau1_thep_1nhip_24x72_KC_A1_DA-THIET-KE.json --xuat ket_qua/etabs [--pham-vi khung-phang] [--chi-phan-tich] [--cap-nhat cotBien,keo]
+# Không có ETABS: chạy với bộ giả lập (build src/NhaXuong.EtabsGiaLap trước)
+nhaxuong etabs-run <tep.json> --gia-lap --xuat ket_qua/etabs
+# Chạy thử đầy đủ trên máy có ETABS, gom nhật ký
+powershell -ExecutionPolicy Bypass -File tools\chay_thu_etabs.ps1 -Etabs "C:\Program Files\Computers and Structures\ETABS 22"
+```
+
+Phần mềm mở (hoặc gắn vào, `--gan-vao`) ETABS, dựng nút/thanh/tiết diện/gối/khớp/tải/tổ hợp trực tiếp qua API, chạy phân tích, thiết kế thép
+(AISC/EC3, tự chọn từ thư viện I của phần mềm) và BTCT, rồi ghi `_ETABS-BAO-CAO.md`, `_ETABS-NOI-LUC.csv`, `_ETABS-DONG-BO.csv`,
+`_ETABS-THANH-LECH.csv`, `_ETABS-KET-QUA.json`; `--cap-nhat` ghi thêm `_ETABS-CAP-NHAT.json` với tiết diện theo ETABS. Mã thoát 3 khi có cấu kiện
+lệch nhiều. Cấu hình phiên bản, quy trình chạy thử và lỗi thường gặp: [HUONG_DAN_ETABS_API.md](HUONG_DAN_ETABS_API.md).
 
 ## Cấu trúc solution
 
@@ -399,6 +629,8 @@ NhaXuong.sln
 │  ├─ GiaoDien/             Mốc 13: NutTruong (cây ô nhập theo mô hình), NhanTruong (nhãn tiếng Việt, nhan_truong.json), PhuongAnNhap (mở/lưu/mẫu/mô tả)
 │  ├─ NhapNhanh/            Mốc 12: ThongSoNhanh (các ô nhập nhanh), ThuVienMau (thư viện mẫu xưởng), DocMoTa (đọc mô tả bằng chữ),
 │  │                         DungTuThongSo (ô → CongTrinh, tự chọn đỉnh ray theo khe hở, văn phòng, khoang giằng)
+│  ├─ MoHinh3D/             Mô hình 3D trung lập (mốc 9): Truc3D, CaoDo3D, Thanh3D, Tuong3D, San3D, MatMai3D, Mong3D, Coc3D, Cua3D;
+│  │                         DungMoHinh3D dựng từ MoHinhDaDung – đầu vào chung của IFC và add-in Revit
 │  ├─ KetCau/               Mô hình kết cấu (MoHinhKetCau: khung ngang, cột, dầm cầu trục, xà gồ, giằng, móng, văn phòng, cốt thép sơ bộ, kiểm tra)
 │  │                         và DungKetCau (dựng từ lưới trục / cột / mái kiến trúc + ket_cau.json)
 │  └─ CauHinh/              quy_tac_thiet_ke.json, kien_truc.json, ket_cau.json, thu_vien_mau.json (nhúng sẵn): bước quy chuẩn, giới hạn khe nhiệt kèm nguồn TCVN, quy tắc kiến trúc
@@ -417,6 +649,9 @@ NhaXuong.sln
 │  └─ CauHinh/              chuan_ban_ve.json, thu_vien_cua.json, ho_so.json (nhúng sẵn): layer, chữ, dim, khổ giấy, mẫu khung tên, block cửa, bộ hồ sơ
 ├─ src/NhaXuong.Structural  netstandard2.0 – tải trọng và tổ hợp theo TCVN 2737:2023
 │  ├─ TaiTrong/             LapTaiTrong (khung ngang, điểm vào), TinhTinhTaiHoatTai, TinhGio, TinhCauTruc, LapToHop, KhaiBaoTaiTrong
+│  ├─ Etabs/                MoHinhEtabs, DungMoHinhEtabs (từ SoDoTinh + cấu kiện phụ), GhiE2k, KiemTraE2k, KyVongEtabs
+│  ├─ Etabs/Api/            Mốc 11: IEtabsApi (lớp giao tiếp), OApiPhanChieu (CSI OAPI qua phản chiếu), DayMoHinhEtabs, ChayEtabs,
+│  │                         SoSanhEtabs, DongBoTietDien, BaoCaoEtabs; cấu hình phiên bản CauHinh/etabs.json
 │  ├─ NoiLuc/               SoDoTinh (nút, thanh, gối, khớp), GiaiKhung (ma trận độ cứng), DungSoDoTinh (từ mô hình + tải mốc 4),
 │  │                         PhanTichNoiLuc (tổ hợp, bao, bảng), KiemChung (bài mẫu có lời giải tay)
 │  ├─ Btct/                 Thiết kế BTCT & móng: TinhTietDien (uốn, cắt, nứt, độ cứng), TinhCot (nén lệch tâm), TamKirchhoff (ô bản),
@@ -427,6 +662,12 @@ NhaXuong.sln
 │  ├─ Xuat/                 GhiBang: Excel .xlsx (không cần thư viện ngoài, có công thức) và CSV; GhiSoDoTinh: JSON sơ đồ + kết quả
 │  └─ CauHinh/              tai_trong.json, noi_luc.json, thiet_ke_thep.json, bang_phi_e.json, thiet_ke_btct.json (nhúng sẵn):
 │                            hệ số tải kèm điều khoản; vật liệu E, liên kết mặc định; vật liệu thép/BTCT, giới hạn, thư viện tiết diện; bảng φe
+├─ src/NhaXuong.DuToan      netstandard2.0 – Gia/: đọc công bố giá (Excel, CSV, PDF), nhận diện bảng, khớp vật tư định mức, kho giá nhiều kỳ
+│  ├─ DinhMuc/              Bảng tra mã định mức, đọc thuộc tính công việc, gán mã, hao phí + đơn giá vật liệu, đối chiếu G8, nhập định mức
+│  └─ CauHinh/              vat_tu_dinh_muc.csv (danh mục vật tư + luật từ khoá), ma_dinh_muc.csv, hao_phi_dinh_muc.csv, cap_phoi_vua.csv
+├─ src/NhaXuong.DuToan.MoHinh  netstandard2.0 – dự toán từ mô hình: BocKhoiLuong/ (bóc khối lượng kiến trúc, kết cấu + diễn giải), LapDuToan/ (gán mã,
+│  │                         đơn giá VL/NC/M, tổng hợp chi phí theo phần, bù giá), Xuat/ (Excel kiểu G8 bằng ClosedXML, tệp nhập G8)
+│  └─ CauHinh/              du_toan_kien_truc.json (tỷ lệ chi phí TT 36/2026, hoàn thiện, nền, mái), don_gia_nhan_cong_may.csv (GIẢ LẬP)
 ├─ src/NhaXuong.Cli         net8.0 – lệnh `nhaxuong`
 ├─ src/NhaXuong.UngDung     net48 + net8.0 – mốc 13: LapBoBanVe (lập bộ KT/KC từ mô hình, dùng chung cho plugin và ứng dụng độc lập), XemTruoc
 ├─ src/NhaXuong.GiaoDien    net48 + net8.0-windows (WinForms) – hộp thoại HopThoaiNhaXuong, TrinhDungO (ô nhập sinh từ mô hình), KhungXemTruoc
@@ -434,13 +675,35 @@ NhaXuong.sln
 ├─ src/NhaXuong.AutoCAD     net8.0-windows x64 – plugin: lệnh NHAXUONG / NHAXUONG_DWG / NHAXUONG_CHUAN, BeMatAutoCad, BoGhiAutoCad, PackageContents.xml
 ├─ tests/NhaXuong.Tests     xUnit – chia trục, đặt tên trục, kiểm tra dữ liệu, bố trí cột, khe nhiệt, bản vẽ, kết cấu (xà gồ, giằng, móng)
 ├─ tests/NhaXuong.Structural.Tests  xUnit – tải trọng (số liệu tính tay, ví dụ IBST), tổ hợp, Excel; bộ giải (lời giải tay, cân bằng, 3 mẫu)
+├─ tests/NhaXuong.DuToan.Tests  xUnit – nhập công bố giá, gán mã định mức; TepMau/ chứa tệp giả lập (công bố giá, dự toán G8, định mức)
+├─ tests/NhaXuong.DuToan.MoHinh.Tests  xUnit – khối lượng kiểm tra bằng tính tay, gán mã theo thuộc tính mô hình, đơn giá, tổng hợp, Excel
 ├─ mau/                     3 mô hình mẫu + ket_qua/ (DXF, PNG; tai_trong/, noi_luc/) + ket_qua_moc5/ (PDF A1 + DXF) + ket_qua_moc6/ (KC) + ket_qua_moc8/ (bộ KC đã tính + thuyết minh)
+│                            + ket_qua/du_toan_kt/ (dự toán KT mốc 5) + ket_qua/du_toan_tong_hop/ (dự toán toàn bộ mốc 10) + du_toan_moc10/ (giá kỳ gốc, báo giá bổ sung giả lập); dinh_muc/: bảng công việc mẫu, dự toán G8 giả lập, kết quả gán mã
+├─ src/NhaXuong.Ifc         netstandard2.0 – BoGhiStep (ISO 10303-21, \X2\ tiếng Việt, GlobalId tất định), GhiIfc (MoHinh3D → IFC4),
+│                            BangKiemTraIfc (giá trị kỳ vọng cho tools/kiem_tra_ifc.py)
+├─ src/NhaXuong.Cli         net8.0 – lệnh `nhaxuong`
+├─ src/NhaXuong.Revit.KeHoach  netstandard2.0 – MoHinh3D → kế hoạch dựng Revit (level, trục, loại, phần tử), tự kiểm tra, cấu hình family
+├─ src/NhaXuong.Revit       net8.0-windows – add-in Revit 2026 (solution riêng NhaXuong.Revit.sln), xem HUONG_DAN.md
+├─ tests/NhaXuong.Tests     xUnit – chia trục, đặt tên trục, kiểm tra dữ liệu, bố trí cột, khe nhiệt, bản vẽ, kết cấu (xà gồ, giằng, móng), mô hình 3D + IFC
+├─ tests/NhaXuong.Revit.Tests  xUnit – kế hoạch dựng Revit 3 mẫu, khớp mã IFC, cấu hình family
+├─ tests/NhaXuong.Structural.Tests  xUnit – tải trọng (số liệu tính tay, ví dụ IBST), tổ hợp, Excel; bộ giải (lời giải tay, cân bằng, 3 mẫu)
+├─ mau/                     3 mô hình mẫu + ket_qua/ (DXF, PNG; tai_trong/, noi_luc/) + ket_qua_moc5/ (PDF A1 + DXF) + ket_qua_moc6/ (KC) + ket_qua_moc8/ (bộ KC đã tính + thuyết minh) + ket_qua_moc9/ (IFC4 + báo cáo kiểm tra)
 └─ tools/                   ve_png.py (DXF → PNG), pdf_png.py (PDF → PNG từng trang), do_ty_le.py (đo tỷ lệ in trên PDF),
                             kiem_tra_xlsx.py (tính lại Excel tải), doi_chieu_pynite.py (giải lại bằng PyNite),
-                            kiem_chung_thep.py (tính tay độc lập thiết kế thép), kiem_chung_btct.py (lời giải tay BTCT & móng)
+                            kiem_chung_thep.py (tính tay độc lập thiết kế thép), kiem_chung_btct.py (lời giải tay BTCT & móng),
+                            kiem_tra_ifc.py (mở lại IFC bằng IfcOpenShell, kiểm tra đủ đối tượng / đúng vị trí), ve_ifc_png.py (IFC → ảnh 3D)
+├─ src/NhaXuong.EtabsGiaLap netstandard2.0 – bộ giả lập ETABSv1.dll (cùng API, bộ giải khung không gian riêng) để kiểm thử không cần ETABS
+├─ tests/NhaXuong.Tests     xUnit – chia trục, đặt tên trục, kiểm tra dữ liệu, bố trí cột, khe nhiệt, bản vẽ, kết cấu (xà gồ, giằng, móng)
+├─ tests/NhaXuong.Structural.Tests  xUnit – tải trọng (số liệu tính tay, ví dụ IBST), tổ hợp, Excel; bộ giải (lời giải tay, cân bằng, 3 mẫu)
+├─ mau/                     3 mô hình mẫu + ket_qua/ (DXF, PNG; tai_trong/, noi_luc/) + ket_qua_moc5/ (PDF A1 + DXF) + ket_qua_moc6/ (KC) + ket_qua_moc8/ (bộ KC đã tính + thuyết minh) + ket_qua_moc11/ (chạy ETABS API)
+└─ tools/                   ve_png.py (DXF → PNG), pdf_png.py (PDF → PNG từng trang), do_ty_le.py (đo tỷ lệ in trên PDF),
+                            kiem_tra_xlsx.py (tính lại Excel tải), doi_chieu_pynite.py (giải lại bằng PyNite),
+                            kiem_chung_thep.py (tính tay độc lập thiết kế thép), kiem_chung_btct.py (lời giải tay BTCT & móng),
+                            chay_thu_etabs.ps1 (chạy thử ETABS API trên Windows)
 ```
 
 Các mốc sau dự kiến thêm liên kết, chân cột trong `NhaXuong.Structural`, `NhaXuong.Etabs`, `NhaXuong.Revit`.
+Các mốc sau dự kiến thêm liên kết, chân cột trong `NhaXuong.Structural`, `NhaXuong.Etabs`, `NhaXuong.AutoCAD`.
 
 ## Thay chuẩn công ty
 

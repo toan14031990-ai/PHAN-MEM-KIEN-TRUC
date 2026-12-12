@@ -1,0 +1,70 @@
+# BÁO CÁO RÀ SOÁT THEO TIÊU CHUẨN – Nhà xưởng 18 × 48 m
+
+Lập ngày 12/12/2026. **Công cụ hỗ trợ**: giá trị "cần đối chiếu" là tham khảo; kỹ sư thiết kế và kỹ sư PCCC đối chiếu QCVN 06:2022/BXD + SĐ1:2023 và ký.
+
+**Kết luận:** Không phát hiện lỗi hay cảnh báo theo bảng quy tắc.
+
+## Thông số rà soát
+| Thông số | Giá trị | Nguồn |
+|---|---|---|
+| Nhóm nguy hiểm cháy theo công năng | F5.1 (gian sản xuất) | QCVN 06:2022 Bảng 6 |
+| Hạng nguy hiểm cháy và cháy nổ gian xưởng | C | mặc định cấu hình |
+| Bậc chịu lửa của nhà | IV | mặc định cấu hình (khung thép không bọc chống cháy) |
+| Cấp nguy hiểm cháy kết cấu | S0 | mặc định cấu hình |
+| Sprinkler toàn bộ | không | mặc định cấu hình |
+| Diện tích gian xưởng (theo trục, trừ văn phòng) | 864 m² | mô hình |
+| Số người ca đông nhất ở gian xưởng | 44 | giả định 20 m²/người – NHẬP raSoat.soNguoiXuong ĐỂ CHÍNH XÁC |
+
+## Lỗi (0)
+Không có lỗi.
+
+## Cảnh báo (0)
+Không có cảnh báo.
+
+## Các mục đạt (9)
+| Mã | Đối tượng | Vị trí | Tầng | Nội dung | Thực tế | Giới hạn |
+|---|---|---|---|---|---|---|
+| TN-01 | Gian xưởng – tầng 1 | toàn nhà | Tầng 1 | Số lối ra thoát nạn (cửa đi mở bản lề trên tường bao: 4×CTH1). Yêu cầu: hạng C, 44 người, 864 m² (> 25 người hoặc > 1000 m² thì cần 2). Không tính 2 cửa cuốn / cửa trượt. | 4 | ≥ 2 |
+| TN-02 | Gian xưởng – tầng 1 | toàn nhà | Tầng 1 | Hai lối ra xa nhau nhất: CTH1 (trục A, ô 2–3, tim cách trục 2 3000 mm) và CTH1 (trục B, ô 6–7, tim cách trục 6 3000 mm); đường chéo mặt bằng 51,78 m. | 30,12 m | ≥ 1/2 đường chéo = 25,89 m |
+| TN-03 | Cửa CTH1 (4 cửa) | trục A, ô 2–3; trục A, ô 6–7; trục B, ô 2–3; trục B, ô 6–7 | Tầng 1 | Bề rộng thông thuỷ cửa thoát hiểm 1200 × 2400 | 1200 mm | ≥ 800 mm |
+| TN-04 | Cửa CTH1 (4 cửa) | trục A, ô 2–3; trục A, ô 6–7; trục B, ô 2–3; trục B, ô 6–7 | Tầng 1 | Chiều cao thông thuỷ cửa thoát hiểm | 2400 mm | ≥ 1900 mm |
+| TN-05 | Cửa CTH1 (4 cửa) | trục A, ô 2–3; trục A, ô 6–7; trục B, ô 2–3; trục B, ô 6–7 | Tầng 1 | Chiều mở cửa thoát hiểm trên lối ra: mở ra ngoài | ra ngoài | mở ra ngoài (theo chiều thoát nạn) |
+| TN-05 | Cửa CC1 | trục 1, ô A–B, tim cách trục A 9000 mm | Tầng 1 | cửa cuốn 4000 × 4500: không tính là lối ra thoát nạn (chỉ để vận chuyển). | không tính | — |
+| TN-05 | Cửa CC1 | trục 9, ô A–B, tim cách trục A 9000 mm | Tầng 1 | cửa cuốn 4000 × 4500: không tính là lối ra thoát nạn (chỉ để vận chuyển). | không tính | — |
+| TN-07 | Gian xưởng – tầng 1 | toàn nhà | Tầng 1 | Tổng bề rộng 4 lối ra 4,8 m, bỏ lối ra lớn nhất còn 3,6 m; 44 người / 100 người mỗi mét. | 3,6 m | ≥ 0,44 m |
+| TN-06 | Gian xưởng – tầng 1 | giữa trục 8–9, giữa trục A–B | Tầng 1 | Điểm xa nhất trên sàn xưởng cách lối ra gần nhất 17 m (đo theo đường đi vòng qua tường, vách, khối văn phòng; lưới 250 mm). Giới hạn tra theo hạng C, bậc IV, S0, nhà 1 tầng. | 17 m | ≤ 80 m |
+
+## Quy tắc áp dụng
+| Mã | Quy tắc | Căn cứ | Mức độ | Số liệu | Bật |
+|---|---|---|---|---|---|
+| TN-01 | Số lối ra thoát nạn từ gian xưởng / tầng 1 | QCVN 06:2022/BXD, 3.2.5 f), 3.2.6.1 d), 3.2.7 | Lỗi | đã đối chiếu | có |
+| TN-02 | Bố trí phân tán các lối ra | QCVN 06:2022/BXD, 3.2.8 | Lỗi | đã đối chiếu | có |
+| TN-03 | Chiều rộng thông thuỷ lối ra thoát nạn | QCVN 06:2022/BXD, 3.2.9 | Lỗi | đã đối chiếu | có |
+| TN-04 | Chiều cao thông thuỷ lối ra thoát nạn | QCVN 06:2022/BXD, 3.2.9 | Lỗi | đã đối chiếu | có |
+| TN-05 | Chiều mở cửa thoát nạn và loại cửa | QCVN 06:2022/BXD, 3.2.10 | Lỗi | CẦN ĐỐI CHIẾU | có |
+| TN-06 | Khoảng cách từ chỗ làm việc xa nhất tới lối ra thoát nạn gần nhất (xưởng F5) | QCVN 06:2022/BXD, 3.3.2, Phụ lục G (bảng cho nhà nhóm F5) | Lỗi | CẦN ĐỐI CHIẾU | có |
+| TN-07 | Tổng chiều rộng lối ra theo số người | QCVN 06:2022/BXD, 3.2.4, Phụ lục G | Cảnh báo | CẦN ĐỐI CHIẾU | có |
+| TN-08 | Chiều rộng và chiều cao hành lang thoát nạn | QCVN 06:2022/BXD, 3.3.6 | Lỗi | đã đối chiếu | có |
+| TN-09 | Số lối ra từ các tầng trên của khối văn phòng | QCVN 06:2022/BXD, 3.2.6.1 a), 3.2.6.2 | Cảnh báo | CẦN ĐỐI CHIẾU | có |
+| TN-10 | Khoảng cách thoát nạn trên tầng văn phòng tới lối ra (thang / cửa ra ngoài) | QCVN 06:2022/BXD, 3.3.2, Phụ lục G (bảng cho nhà nhóm F4) | Cảnh báo | CẦN ĐỐI CHIẾU | có |
+| TH-01 | Chiều rộng vế thang thoát nạn | QCVN 06:2022/BXD, 3.4.1 | Lỗi | đã đối chiếu | có |
+| TH-02 | Chiều cao bậc thang | QCVN 06:2022/BXD, 3.4.2 | Lỗi | đã đối chiếu | có |
+| TH-03 | Chiều rộng mặt bậc | QCVN 06:2022/BXD, 3.4.2 | Lỗi | đã đối chiếu | có |
+| TH-04 | Độ dốc vế thang | QCVN 06:2022/BXD, 3.4.2 | Lỗi | đã đối chiếu | có |
+| TH-05 | Công thức bước chân 2h + b | TCVN 4319:2012; ISO 14122-3 (thang thép công nghiệp), thực hành thiết kế | Cảnh báo | CẦN ĐỐI CHIẾU | có |
+| TH-06 | Chiều rộng / chiều dài chiếu nghỉ | QCVN 06:2022/BXD, 3.4.3 | Lỗi | đã đối chiếu | có |
+| TH-07 | Chiều cao thông thuỷ trên vế thang | QCVN 06:2022/BXD, 3.3.6 (đường thoát nạn cao thông thuỷ ≥ 2 m) | Lỗi | CẦN ĐỐI CHIẾU | có |
+| TH-08 | Số bậc trong một vế | TCVN 4319:2012, thực hành thiết kế | Cảnh báo | CẦN ĐỐI CHIẾU | có |
+| LC-01 | Chiều cao lan can cầu thang | TCVN 4319:2012; QCVN 06:2022/BXD 3.4.2 (thang loại 3); ISO 14122-3 (thang thép), lan can thang | Lỗi | CẦN ĐỐI CHIẾU | có |
+| LC-02 | Khe hở giữa các thanh lan can | TCVN 4319:2012; ISO 14122-3, lan can thang | Cảnh báo | CẦN ĐỐI CHIẾU | có |
+| CT-01 | Tĩnh không đứng: đỉnh cầu trục đến mặt dưới kết cấu mái | Giáo trình thiết kế nhà công nghiệp một tầng; catalogue cầu trục, khe hở an toàn | Lỗi | CẦN ĐỐI CHIẾU | có |
+| CT-02 | Tĩnh không ngang: mút cầu trục đến mặt trong cột | Giáo trình thiết kế nhà công nghiệp một tầng; catalogue cầu trục, khe hở an toàn | Lỗi | CẦN ĐỐI CHIẾU | có |
+| CT-03 | Khối văn phòng / sàn trong phạm vi cầu trục chạy | Yêu cầu an toàn cầu trục (TCVN 4244:2005), khoảng cách an toàn dưới cầu trục | Lỗi | CẦN ĐỐI CHIẾU | có |
+| CT-04 | Cửa trên tường dọc dưới dầm cầu trục | Thực hành thiết kế, phối hợp kiến trúc – kết cấu | Cảnh báo | CẦN ĐỐI CHIẾU | có |
+| TH-09 | Thông thuỷ đầu người dưới cầu trục và dầm cầu trục | QCVN 06:2022/BXD 3.3.6; TCVN 4244:2005, chiều cao thông thuỷ đường thoát nạn | Lỗi | CẦN ĐỐI CHIẾU | có |
+
+## Phạm vi và hạn chế
+- Khoảng cách thoát nạn đo theo đường đi ngắn nhất trên lưới ô vuông (mặc định 250 mm), vòng qua tường, vách, khối văn phòng; chưa xét máy móc, kệ hàng, cột.
+- Số người khi không nhập (raSoat.soNguoiXuong) là giả định theo định mức m²/người trong cấu hình; kết quả TN-01, TN-03, TN-05, TN-07 phụ thuộc số này.
+- Chưa rà soát: khoảng cách phòng cháy giữa các nhà, diện tích khoang cháy, giới hạn chịu lửa từng cấu kiện, hệ thống báo cháy / chữa cháy, đường cho xe chữa cháy, buồng thang không nhiễm khói.
+- Kích thước cửa được coi là thông thuỷ (khấu trừ khuôn theo cấu hình khauTruKhuonCua).

@@ -81,19 +81,7 @@ namespace NhaXuong.UngDung
             kq.MoHinh = dung.MoHinh;
             var tv = string.IsNullOrWhiteSpace(tc.TepThuVienCua) ? ThuVienCua.MacDinh() : ThuVienCua.DocTep(tc.TepThuVienCua!);
 
-            if (tc.BoKienTruc)
-            {
-                var ch = string.IsNullOrWhiteSpace(tc.TepCauHinhHoSo) ? CauHinhHoSo.MacDinh() : CauHinhHoSo.DocTep(tc.TepCauHinhHoSo!);
-                ch.KhoGiay = tc.KhoGiay;
-                var xep = new XepHoSo(dung.MoHinh!, kq.Chuan, ch, tv, tc.NgayKy);
-                var bo = xep.Tao();
-                var muc = new BoBanVeDaLap { Ten = "KT", Phan = ch.Phan, Bo = bo };
-                muc.LoiTuKiemTra.AddRange(KiemTraHoSo.KiemTra(bo, kq.Chuan, xep.VungDung, xep.OKhungTen));
-                foreach (var g in bo.CanhBao) kq.ThongBao.CanhBao("", g);
-                kq.Bo.Add(muc);
-                Ghi($"Bộ hồ sơ kiến trúc: {bo.To.Count} tờ (bìa + {bo.ToDanhSo.Count()} tờ đánh số), khổ {bo.KhoGiay}.");
-            }
-
+            MoHinhDaDung mHoSo = dung.MoHinh!;
             if (tc.BoKetCau)
             {
                 MoHinhDaDung m = dung.MoHinh!;
@@ -109,6 +97,8 @@ namespace NhaXuong.UngDung
                         Ghi("Đang thiết kế tiết diện (TCVN 5575 / 5574, móng)…");
                         var tk = ThietKeTongHop.Chay(tam, tc.NgayKy, "THUYET-MINH.pdf", Ghi);
                         Ghi(tk.Dat ? "Thiết kế xong: mọi cấu kiện ĐẠT." : "Thiết kế xong: CÒN CẤU KIỆN KHÔNG ĐẠT (xem bảng cảnh báo trên bản vẽ).");
+                        foreach (var d in tk.DieuChinh) kq.ThongBao.ThongTin("cauTruc", d);
+                        foreach (var d in tk.CanhBaoKheHo) kq.ThongBao.CanhBao("cauTruc", "Khe hở cầu trục với tiết diện đã tính: " + d);
                         var doc = DocGhiMoHinh.DocChuoi(tk.JsonDaThietKe);
                         var d2 = doc.CongTrinh == null ? null : DungMoHinh.Dung(doc.CongTrinh);
                         if (d2?.ThanhCong == true) m = d2.MoHinh!;
@@ -129,7 +119,23 @@ namespace NhaXuong.UngDung
                 foreach (var g in bo.CanhBao) kq.ThongBao.CanhBao("", g);
                 kq.Bo.Add(muc);
                 Ghi($"Bộ hồ sơ kết cấu: {bo.To.Count} tờ, khổ {bo.KhoGiay}.");
+                mHoSo = m;
             }
+            // Bộ kiến trúc vẽ SAU khi thiết kế, từ cùng mô hình cuối: nếu thiết kế phải điều chỉnh (vd hạ ray cầu trục)
+            // thì mặt cắt kiến trúc và bản vẽ kết cấu vẫn khớp nhau.
+            if (tc.BoKienTruc)
+            {
+                var ch = string.IsNullOrWhiteSpace(tc.TepCauHinhHoSo) ? CauHinhHoSo.MacDinh() : CauHinhHoSo.DocTep(tc.TepCauHinhHoSo!);
+                ch.KhoGiay = tc.KhoGiay;
+                var xep = new XepHoSo(mHoSo, kq.Chuan, ch, tv, tc.NgayKy);
+                var bo = xep.Tao();
+                var muc = new BoBanVeDaLap { Ten = "KT", Phan = ch.Phan, Bo = bo };
+                muc.LoiTuKiemTra.AddRange(KiemTraHoSo.KiemTra(bo, kq.Chuan, xep.VungDung, xep.OKhungTen));
+                foreach (var g in bo.CanhBao) kq.ThongBao.CanhBao("", g);
+                kq.Bo.Insert(0, muc);
+                Ghi($"Bộ hồ sơ kiến trúc: {bo.To.Count} tờ (bìa + {bo.ToDanhSo.Count()} tờ đánh số), khổ {bo.KhoGiay}.");
+            }
+
             return kq;
         }
     }

@@ -1,0 +1,42 @@
+﻿DỰ TOÁN SƠ BỘ TOÀN BỘ CÔNG TRÌNH – Xưởng cơ khí số 1 – Nhà xưởng chính
+Bảng giá: mau/du_toan_moc10/bang_gia_ky_goc_2026-07_gia_lap.csv (kỳ 2026-07) + báo giá bổ sung (33 vật tư)
+Đơn giá nhân công/ca máy: don_gia_nhan_cong_may.csv (nhúng sẵn, GIẢ LẬP)
+Công việc: 52 | đã gán mã: 32 | CẦN CHỌN (đang tạm tính): 20 | THIẾU MÃ: 0 | dòng THIẾU GIÁ: 2
+Đơn giá theo giá kỳ gốc 2026-07; bù chênh lệch theo mau/dinh_muc/bang_gia_chung_gia_lap.csv: 41/41 vật liệu có giá hiện hành, CLVL 100.566.358
+VL 3.363.967.139 + CLVL 100.566.358 | NC 784.355.983 | M 294.959.833 | T 4.543.849.313
+  PHẦN KẾT CẤU: VL 1.589.729.495 | NC 449.022.770 | M 233.427.761 | cộng 2.272.180.026
+  PHẦN KIẾN TRÚC: VL 1.179.432.821 | NC 255.278.425 | M 61.532.072 | cộng 1.496.243.318
+  PHẦN MÁI VÀ BAO CHE: VL 594.804.823 | NC 80.054.788 | M 0 | cộng 674.859.611
+C (6.2%) 281.718.657 | TT (2%) 90.876.986 | TL (6%) 294.986.697 | G 5.211.431.653 | GTGT (10%) 521.143.165
+Gxd 5.732.574.818 | nhà tạm (1.1%) 63.058.323 | TỔNG 5.795.633.141 đồng
+Dòng cần bổ sung:
+   19. Cung cấp, lắp đặt ray cầu trục Ray P24 [TT.RAY] – CẦN CHỌN MÃ (đang tạm tính); THIẾU GIÁ: RAY.CAUTRUC (mã tạm tính, định mức không có mã riêng: kỹ sư chọn mã vận dụng hoặc giữ tạm tính)
+   20. Lắp đặt bu lông neo móng M27 chân cột [TT.BULONG.NEO] – CẦN CHỌN MÃ (đang tạm tính) (mã tạm tính, định mức không có mã riêng: kỹ sư chọn mã vận dụng hoặc giữ tạm tính)
+   21. Lắp đặt bu lông neo móng M20 chân cột [TT.BULONG.NEO] – CẦN CHỌN MÃ (đang tạm tính) (mã tạm tính, định mức không có mã riêng: kỹ sư chọn mã vận dụng hoặc giữ tạm tính)
+   26. Xây tường thẳng gạch rỗng 2 lỗ 6,5x10,5x22, dày 20cm, chiều cao ≤6m, vữa XM mác 75 [TT.XAY.GACHRONG] – CẦN CHỌN MÃ (đang tạm tính) (mã tạm tính, định mức không có mã riêng: kỹ sư chọn mã vận dụng hoặc giữ tạm tính)
+   31. Cung cấp, lắp dựng tấm ốp alu biển hiệu, mã màu AL-W01 mặt ngoài [TT.OPALU] – CẦN CHỌN MÃ (đang tạm tính); THIẾU GIÁ: TAM.ALU (mã tạm tính, định mức không có mã riêng: kỹ sư chọn mã vận dụng hoặc giữ tạm tính)
+   34. Xoa phẳng, rải phụ gia tăng cứng mặt nền bê tông [TT.NEN.TANGCUNG] – CẦN CHỌN MÃ (đang tạm tính) (mã tạm tính, định mức không có mã riêng: kỹ sư chọn mã vận dụng hoặc giữ tạm tính)
+   35. Trải lớp nilon chống mất nước lót nền [TT.NILON] – CẦN CHỌN MÃ (đang tạm tính) (mã tạm tính, định mức không có mã riêng: kỹ sư chọn mã vận dụng hoặc giữ tạm tính)
+   36. Làm lớp cấp phối đá dăm nền nhà xưởng, lu lèn chặt, dày 150mm [TT.NEN.CPDD] – CẦN CHỌN MÃ (đang tạm tính) (mã tạm tính, định mức không có mã riêng: kỹ sư chọn mã vận dụng hoặc giữ tạm tính)
+   38. Cung cấp, lắp dựng cửa cuốn thép, mô tơ điện – CC1 (4000x4500) [TT.CUA.CUON] – CẦN CHỌN MÃ (đang tạm tính) (mã tạm tính, định mức không có mã riêng: kỹ sư chọn mã vận dụng hoặc giữ tạm tính)
+   39. Cung cấp, lắp dựng cửa sổ nhôm kính – CS1 (2400x1200) [TT.CUA.NHOMKINH] – CẦN CHỌN MÃ (đang tạm tính) (mã tạm tính, định mức không có mã riêng: kỹ sư chọn mã vận dụng hoặc giữ tạm tính)
+   40. Cung cấp, lắp dựng cửa trượt khung thép bọc tôn – CT1 (4000x4000) [TT.CUA.THEP] – CẦN CHỌN MÃ (đang tạm tính) (mã tạm tính, định mức không có mã riêng: kỹ sư chọn mã vận dụng hoặc giữ tạm tính)
+   41. Cung cấp, lắp dựng cửa trượt khung thép bọc tôn – CT2 (3000x2800) [TT.CUA.THEP] – CẦN CHỌN MÃ (đang tạm tính) (mã tạm tính, định mức không có mã riêng: kỹ sư chọn mã vận dụng hoặc giữ tạm tính)
+   42. Cung cấp, lắp dựng cửa thép thoát hiểm, tay đẩy, mở ra ngoài – CTH1 (1200x2400) [TT.CUA.THEP] – CẦN CHỌN MÃ (đang tạm tính) (mã tạm tính, định mức không có mã riêng: kỹ sư chọn mã vận dụng hoặc giữ tạm tính)
+   43. Cung cấp, lắp dựng louver nhôm chắn mưa – LV1 (2400x800) [TT.LOUVER] – CẦN CHỌN MÃ (đang tạm tính) (mã tạm tính, định mức không có mã riêng: kỹ sư chọn mã vận dụng hoặc giữ tạm tính)
+   45. Lắp bông thủy tinh cách nhiệt mái dày 50mm kèm lưới thép đỡ [TT.CACHNHIET] – CẦN CHỌN MÃ (đang tạm tính) (mã tạm tính, định mức không có mã riêng: kỹ sư chọn mã vận dụng hoặc giữ tạm tính)
+   47. Sản xuất, lắp dựng tôn úp nóc mái [TT.UPNOC] – CẦN CHỌN MÃ (đang tạm tính) (mã tạm tính, định mức không có mã riêng: kỹ sư chọn mã vận dụng hoặc giữ tạm tính)
+   48. Sản xuất, lắp dựng tôn diềm mái, diềm hồi [TT.DIEMMAI] – CẦN CHỌN MÃ (đang tạm tính) (mã tạm tính, định mức không có mã riêng: kỹ sư chọn mã vận dụng hoặc giữ tạm tính)
+   49. Lắp dựng vách tôn bao che, tôn sóng vuông mạ màu dày 0,45mm [TT.VACHTON] – CẦN CHỌN MÃ (đang tạm tính) (mã tạm tính, định mức không có mã riêng: kỹ sư chọn mã vận dụng hoặc giữ tạm tính)
+   50. Sản xuất, lắp dựng máng xối tôn mạ kẽm dày 0,8 mm, khổ 300x200 [TT.MANGXOI] – CẦN CHỌN MÃ (đang tạm tính) (mã tạm tính, định mức không có mã riêng: kỹ sư chọn mã vận dụng hoặc giữ tạm tính)
+   52. Lắp đặt phễu thu nước mưa kèm cầu chắn rác [TT.PHEUTHU] – CẦN CHỌN MÃ (đang tạm tính) (mã tạm tính, định mức không có mã riêng: kỹ sư chọn mã vận dụng hoặc giữ tạm tính)
+Đối chiếu với bảng thống kê bản vẽ KC:
+  Cốt thép (tấn) theo bảng thống kê thép bản vẽ KC: bản vẽ 5.218 | dự toán 5.218 (không kể bản mã ước tính) | lệch -0.00 %
+  Thép hình (tấn) theo bảng thống kê thép bản vẽ KC: bản vẽ 62.903 | dự toán 62.903 (không kể bản mã ước tính) | lệch -0.00 %
+Ghi chú bóc khối lượng:
+  - Kết cấu: tiết diện theo kết quả tính toán (ketCau.daThietKe), móng đã tính.
+  - Đất: hố móng thành đứng, mở rộng 300 mm mỗi bên mép lót, cốt đất tự nhiên = cốt ngoài nhà -0,15; đất cấp II (GIẢ ĐỊNH cấu hình). Hố móng gần nhau chưa trừ phần đào trùng.
+  - Kết cấu thép: bản mã, sườn, mặt bích, chi tiết liên kết chưa tính trong mô hình (tờ liên kết là cấu tạo) – tạm cộng 8 % khối lượng cột + kèo + vai (cấu hình ketCau.tyLeBanMaLienKet).
+  - Bê tông nền: GIẢ ĐỊNH cách thi công "bom" theo cấu hình nen.thiCongBeTong.
+  - Lớp "Cát đắp đầm chặt K95 từng lớp 200": cấu tạo không ghi tổng chiều dày lớp cát, phần mềm lấy 300 mm – kỹ sư sửa theo cao độ san nền thực tế.
+  - Lớp "Đất tự nhiên dọn sạch, đầm chặt": thuộc san nền/chuẩn bị mặt bằng, không tính trong phần kiến trúc.

@@ -48,12 +48,25 @@ Cách dùng:
                                                    tự chọn tiết diện, thuyết minh Word/PDF, Excel, cập nhật mô hình
   nhaxuong thietke <tep.json> --xuat <thu_muc>      Thiết kế kết cấu thép TCVN 5575: kiểm tra, tự chọn tiết diện,
                                                    thuyết minh Word/PDF, bảng tiết diện (xem: nhaxuong thietke --help)
+  nhaxuong etabs <tep.json> --xuat <ten.e2k>         Xuất mô hình kết cấu ra ETABS .e2k (lưới, nút, thanh, tiết diện, gối, tải, tổ hợp)
+                                                   + giá trị kỳ vọng để kiểm chứng chéo (xem: nhaxuong etabs --help)
+  nhaxuong etabs-run <tep.json>                      Mở ETABS qua API, dựng mô hình, chạy phân tích + thiết kế, đọc kết quả về,
+                                                   so nội lực / tiết diện với phần mềm, cập nhật tiết diện (xem: nhaxuong etabs-run --help)
   nhaxuong hosokc <tep.json> --pdf <ten.pdf>        BỘ HỒ SƠ KẾT CẤU theo tiết diện đã tính: thiết kế thép → BTCT + móng,
                                                    bản vẽ KC PDF + DXF (bìa, danh mục, ghi chú, cảnh báo), thuyết minh
                                                    một tập có mục lục (xem: nhaxuong hosokc --help)
   nhaxuong rasoat <tep.json> --xuat <thu_muc>       RÀ SOÁT THEO TIÊU CHUẨN: thoát nạn, cửa, cầu thang, lan can, PCCC cơ bản
                                                    (QCVN 06:2022), tĩnh không cầu trục; báo cáo PDF/Word/MD/CSV + mặt bằng
                                                    rà soát DXF (xem: nhaxuong rasoat --help)
+  nhaxuong gia nhap|tim|chon …                      Công bố giá vật liệu của tỉnh (xem: nhaxuong gia --help)
+  nhaxuong dutoan <tep.json> --toanbo --xuat <ten.xlsx>   DỰ TOÁN TỔNG HỢP kiểu G8 (kết cấu + kiến trúc + mái, bao che):
+                                                   tổng hợp kinh phí, chi tiết, phân tích/tổng hợp vật tư, bù giá, tệp nhập G8
+                                                   (--phan kientruc: chỉ kiến trúc như mốc 5; xem: nhaxuong dutoan --help)
+  nhaxuong ifc <tep.json> --xuat <ten.ifc>          Xuất mô hình kiến trúc + kết cấu ra IFC4 (lưới trục, cao độ, cột, dầm,
+                                                   kèo, xà gồ, giằng, tường, cửa, sàn, mái, móng, cọc) để mở bằng Revit,
+                                                   Tekla, BIM viewer (xem: nhaxuong ifc --help)
+  nhaxuong revit <tep.json> --xuat <ke_hoach.json>  Lập kế hoạch dựng Revit (level, trục, family, phần tử) + tự kiểm tra; add-in
+                                                   NhaXuong.Revit đọc tệp này (xem: nhaxuong revit --help)
 
 Tuỳ chọn:
   --ty-le <100|200|…>        Cố định tỷ lệ (mặc định: tự chọn 1:100 hoặc 1:200)
@@ -82,6 +95,8 @@ Tuỳ chọn riêng của lệnh xuat:
             if (args[0] == "noiluc") return LenhNoiLuc.Chay(args.Skip(1).ToArray());
             if (args[0] == "thietke-btct") return LenhThietKeBtct.Chay(args.Skip(1).ToArray());
             if (args[0] == "thietke") return LenhThietKe.Chay(args.Skip(1).ToArray());
+            if (args[0] == "etabs-run") return LenhEtabsRun.Chay(args.Skip(1).ToArray());
+            if (args[0] == "etabs") return LenhEtabs.Chay(args.Skip(1).ToArray());
             if (args[0] == "hosokc") return LenhHoSoKetCau.Chay(args.Skip(1).ToArray());
             if (args[0] == "rasoat") return LenhRaSoat.Chay(args.Skip(1).ToArray());
             try
@@ -90,9 +105,14 @@ Tuỳ chọn riêng của lệnh xuat:
                 if (args[0] == "mota") return LenhNhapNhanh.ChayMoTa(args.Skip(1).ToArray());
             }
             catch (ArgumentException ex) { Console.Error.WriteLine(ex.Message); return 1; }
+            if (args[0] == "ifc") return LenhIfc.Chay(args.Skip(1).ToArray());
+            if (args[0] == "revit") return LenhRevit.Chay(args.Skip(1).ToArray());
             try
             {
                 var lenh = args[0];
+                if (lenh == "gia") return LenhGia.Chay(args.Skip(1).ToArray());
+                if (lenh == "dinhmuc") return LenhDinhMuc.Chay(args.Skip(1).ToArray());
+                if (lenh == "dutoan") return LenhDuToan.Chay(args.Skip(1).ToArray());
                 var tuyChon = DocTuyChon(args.Skip(1).ToArray(), out var viTri);
                 if (viTri.Count != 1) { Console.Error.WriteLine("Thiếu đường dẫn tệp mô hình .json.\n\n" + HuongDan); return 1; }
                 return lenh switch
@@ -129,7 +149,7 @@ Tuỳ chọn riêng của lệnh xuat:
             return d;
         }
 
-        private static (KetQuaDung? Kq, string Ten) DocVaDung(string tep, Dictionary<string, string?> tc)
+        internal static (KetQuaDung? Kq, string Ten) DocVaDung(string tep, Dictionary<string, string?> tc)
         {
             if (!File.Exists(tep)) { Console.Error.WriteLine($"Không tìm thấy tệp '{tep}'."); return (null, ""); }
             var doc = DocGhiMoHinh.DocTep(tep);
@@ -347,7 +367,7 @@ Tuỳ chọn riêng của lệnh xuat:
             catch (Exception ex) { Console.WriteLine("[PNG] Không chạy được python3: " + ex.Message); }
         }
 
-        private static string? TimScript(string ten = "ve_png.py")
+        internal static string? TimScript(string ten = "ve_png.py")
         {
             var d = new DirectoryInfo(AppContext.BaseDirectory);
             while (d != null)

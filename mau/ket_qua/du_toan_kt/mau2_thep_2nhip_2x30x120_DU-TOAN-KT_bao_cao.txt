@@ -1,0 +1,29 @@
+﻿DỰ TOÁN SƠ BỘ PHẦN KIẾN TRÚC – Xưởng sản xuất kết cấu thép – Nhà xưởng 2 nhịp
+Bảng giá: mau/dinh_muc/bang_gia_chung_gia_lap.csv + báo giá bổ sung (24 vật tư)
+Đơn giá nhân công/ca máy: don_gia_nhan_cong_may.csv (nhúng sẵn, GIẢ LẬP)
+Công việc: 26 | đã gán mã: 10 | CẦN CHỌN (đang tạm tính): 16 | THIẾU MÃ: 0 | dòng THIẾU GIÁ: 1
+VL 7.768.548.539 | NC 1.031.069.167 | M 251.698.417 | T 9.051.316.123
+C (6.2%) 561.181.600 | TT (2%) 181.026.322 | TL (6%) 587.611.443 | G 10.381.135.488 | GTGT (10%) 1.038.113.549
+Gxd 11.419.249.037 | nhà tạm (1.1%) 125.611.739 | TỔNG 11.544.860.776 đồng
+Dòng cần bổ sung:
+    1. Xây tường thẳng gạch block bê tông không nung, dày 20cm, chiều cao ≤6m, vữa XM mác 75 [TT.XAY.BLOCK] – CẦN CHỌN MÃ (đang tạm tính) (mã tạm tính, định mức không có mã riêng: kỹ sư chọn mã vận dụng hoặc giữ tạm tính)
+    7. Sản xuất, lắp dựng cốt thép nền, đường kính d≤10mm [AF.61110] – THIẾU GIÁ: DAYTHEP
+    8. Xoa phẳng, rải phụ gia tăng cứng mặt nền bê tông [TT.NEN.TANGCUNG] – CẦN CHỌN MÃ (đang tạm tính) (mã tạm tính, định mức không có mã riêng: kỹ sư chọn mã vận dụng hoặc giữ tạm tính)
+    9. Trải lớp nilon chống mất nước lót nền [TT.NILON] – CẦN CHỌN MÃ (đang tạm tính) (mã tạm tính, định mức không có mã riêng: kỹ sư chọn mã vận dụng hoặc giữ tạm tính)
+   10. Làm lớp cấp phối đá dăm nền nhà xưởng, lu lèn chặt, dày 150mm [TT.NEN.CPDD] – CẦN CHỌN MÃ (đang tạm tính) (mã tạm tính, định mức không có mã riêng: kỹ sư chọn mã vận dụng hoặc giữ tạm tính)
+   14. Sản xuất, lắp dựng tôn úp nóc mái [TT.UPNOC] – CẦN CHỌN MÃ (đang tạm tính) (mã tạm tính, định mức không có mã riêng: kỹ sư chọn mã vận dụng hoặc giữ tạm tính)
+   15. Sản xuất, lắp dựng tôn diềm mái, diềm hồi [TT.DIEMMAI] – CẦN CHỌN MÃ (đang tạm tính) (mã tạm tính, định mức không có mã riêng: kỹ sư chọn mã vận dụng hoặc giữ tạm tính)
+   16. Cung cấp, lắp dựng lá chớp thông gió mái (louver tôn) [TT.LOUVER] – CẦN CHỌN MÃ (đang tạm tính) (mã tạm tính, định mức không có mã riêng: kỹ sư chọn mã vận dụng hoặc giữ tạm tính)
+   17. Lắp dựng vách panel PU bao che, dày 50mm, hai mặt tôn mạ màu [TT.VACHPANEL] – CẦN CHỌN MÃ (đang tạm tính) (mã tạm tính, định mức không có mã riêng: kỹ sư chọn mã vận dụng hoặc giữ tạm tính)
+   18. Lắp dựng vách panel EPS bao che, dày 75mm, hai mặt tôn mạ màu [TT.VACHPANEL] – CẦN CHỌN MÃ (đang tạm tính) (mã tạm tính, định mức không có mã riêng: kỹ sư chọn mã vận dụng hoặc giữ tạm tính)
+   19. Cung cấp, lắp dựng cửa cuốn thép, mô tơ điện – CC1 (4000x4500) [TT.CUA.CUON] – CẦN CHỌN MÃ (đang tạm tính) (mã tạm tính, định mức không có mã riêng: kỹ sư chọn mã vận dụng hoặc giữ tạm tính)
+   20. Cung cấp, lắp dựng cửa sổ nhôm kính – CS1 (2400x1200) [TT.CUA.NHOMKINH] – CẦN CHỌN MÃ (đang tạm tính) (mã tạm tính, định mức không có mã riêng: kỹ sư chọn mã vận dụng hoặc giữ tạm tính)
+   21. Cung cấp, lắp dựng cửa thép thoát hiểm, tay đẩy, mở ra ngoài – CTH1 (1200x2400) [TT.CUA.THEP] – CẦN CHỌN MÃ (đang tạm tính) (mã tạm tính, định mức không có mã riêng: kỹ sư chọn mã vận dụng hoặc giữ tạm tính)
+   22. Cung cấp, lắp dựng louver nhôm chắn mưa – LV1 (2400x800) [TT.LOUVER] – CẦN CHỌN MÃ (đang tạm tính) (mã tạm tính, định mức không có mã riêng: kỹ sư chọn mã vận dụng hoặc giữ tạm tính)
+   23. Sản xuất, lắp dựng máng xối tôn mạ kẽm dày 0,8 mm, khổ 300x200 [TT.MANGXOI] – CẦN CHỌN MÃ (đang tạm tính) (mã tạm tính, định mức không có mã riêng: kỹ sư chọn mã vận dụng hoặc giữ tạm tính)
+   24. Sản xuất, lắp dựng máng xối inox 304 dày 1,2 mm, khổ 500x300 [TT.MANGXOI] – CẦN CHỌN MÃ (đang tạm tính) (mã tạm tính, định mức không có mã riêng: kỹ sư chọn mã vận dụng hoặc giữ tạm tính)
+   26. Lắp đặt phễu thu nước mưa kèm cầu chắn rác [TT.PHEUTHU] – CẦN CHỌN MÃ (đang tạm tính) (mã tạm tính, định mức không có mã riêng: kỹ sư chọn mã vận dụng hoặc giữ tạm tính)
+Ghi chú bóc khối lượng:
+  - Bê tông nền: GIẢ ĐỊNH cách thi công "bom" theo cấu hình nen.thiCongBeTong.
+  - Lớp "Cát đắp đầm chặt K95 từng lớp 200": cấu tạo không ghi tổng chiều dày lớp cát, phần mềm lấy 300 mm – kỹ sư sửa theo cao độ san nền thực tế.
+  - Lớp "Đất tự nhiên dọn sạch, đầm chặt": thuộc san nền/chuẩn bị mặt bằng, không tính trong phần kiến trúc.

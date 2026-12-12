@@ -16,8 +16,11 @@
     <ProjectReference Include="..\..\src\NhaXuong.Core\NhaXuong.Core.csproj" />
     <ProjectReference Include="..\..\src\NhaXuong.Structural\NhaXuong.Structural.csproj" />
     <ProjectReference Include="..\..\src\NhaXuong.Drawing\NhaXuong.Drawing.csproj" />
+    <!-- Bộ giả lập ETABS API (ETABSv1.dll) – chép vào thư mục test để OApiPhanChieu nạp như thư viện ETABS thật -->
+    <ProjectReference Include="..\..\src\NhaXuong.EtabsGiaLap\NhaXuong.EtabsGiaLap.csproj" />
   </ItemGroup>
   <ItemGroup>
     <None Include="..\..\mau\*.json" Link="mau\%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="..\..\mau\thu_vien_mau\B24-6-9-5T.json" Link="mau\thu_vien_mau\B24-6-9-5T.json" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
 </Project>
