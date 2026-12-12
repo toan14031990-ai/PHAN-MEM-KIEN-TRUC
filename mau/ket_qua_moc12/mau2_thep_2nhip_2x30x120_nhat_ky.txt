@@ -1,0 +1,6 @@
+=> Đã xuất mau/ket_qua_moc12/mau2_thep_2nhip_2x30x120_RA-SOAT.dxf (NX02-RS-01: MẶT BẰNG RÀ SOÁT THOÁT NẠN, tỷ lệ 1:250); tự kiểm tra trình bày: đạt.
+OK mau/ket_qua_moc12/mau2_thep_2nhip_2x30x120_RA-SOAT.png
+[PNG] Đã render mau/ket_qua_moc12/mau2_thep_2nhip_2x30x120_RA-SOAT.png
+
+RÀ SOÁT Xưởng sản xuất kết cấu thép: Không phát hiện lỗi hay cảnh báo theo bảng quy tắc.
+Đã ghi mau/ket_qua_moc12/mau2_thep_2nhip_2x30x120_RA-SOAT.(pdf, docx, md, csv, dxf)

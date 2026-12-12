@@ -1,0 +1,198 @@
+{
+  "ghiChu": "Mốc 12. Bảng quy tắc rà soát tự động theo tiêu chuẩn: thoát nạn, cửa thoát nạn, cầu thang, lan can, PCCC cơ bản (QCVN 06:2022/BXD + Sửa đổi 1:2023), tĩnh không cầu trục. Kích thước mm, khoảng cách m, góc độ. Mỗi quy tắc ghi văn bản + điều khoản + mức độ (Loi = vi phạm quy chuẩn bắt buộc, CanhBao = khuyến nghị / giá trị tham khảo). trangThai: DaDoiChieu = số liệu đã đối chiếu với lời văn quy chuẩn hợp nhất (VBHN 92/2026, QCVN 06:2022 + SĐ1:2023); CanDoiChieu = giá trị tham khảo, kỹ sư PCCC phải đối chiếu toàn văn hiện hành trước khi dùng. Muốn tắt một quy tắc: \"bat\": false. Thay cả tệp bằng --quy-tac-ra-soat.",
+
+  "macDinhCongTrinh": {
+    "ghiChu": "Dùng khi tệp nhập không có mục raSoat. Hạng nguy hiểm cháy nổ theo QCVN 06:2022/BXD Phụ lục C (A, B, C1–C4, D, E); bậc chịu lửa I–V; cấp nguy hiểm cháy kết cấu S0–S3.",
+    "hangNguyHiemChayNo": "C",
+    "bacChiuLuaThep": "IV",
+    "bacChiuLuaBtct": "II",
+    "capNguyHiemKetCau": "S0",
+    "dienTichMoiNguoiXuong": 20,
+    "dienTichMoiNguoiVanPhong": 6,
+    "nhomVanPhong": "F4.3",
+    "coSprinkler": false,
+    "nguon": "Số người giả định = diện tích sàn / định mức (m²/người) khi người dùng không nhập raSoat.soNguoiXuong / soNguoiVanPhongMoiTang. Văn phòng 6 m²/người tham khảo TCVN 4601:2012 (trụ sở cơ quan); xưởng 20 m²/người là giả định của phần mềm – phải thay bằng số công nhân ca đông nhất của dây chuyền."
+  },
+
+  "loaiCuaThoatNan": ["CuaThoatHiem", "CuaDi1Canh", "CuaDi2Canh"],
+  "loaiCuaKhongTinhThoatNan": ["CuaCuon", "CuaTruot"],
+  "khauTruKhuonCua": 0,
+  "oLuoi": 250,
+
+  "quyTac": [
+    {
+      "ma": "TN-01", "nhom": "Lối ra thoát nạn", "ten": "Số lối ra thoát nạn từ gian xưởng / tầng 1",
+      "vanBan": "QCVN 06:2022/BXD", "dieuKhoan": "3.2.5 f), 3.2.6.1 d), 3.2.7", "mucDo": "Loi", "trangThai": "DaDoiChieu", "bat": true,
+      "thamSo": { "soNguoiHangAB": 5, "soNguoiHangC": 25, "dienTichHangC": 1000, "soLoiRaToiThieu": 2 },
+      "moTa": "Gian phòng / tầng nhà nhóm F5 hạng A, B có > 5 người ca đông nhất; hạng C có > 25 người hoặc diện tích > 1 000 m² phải có không ít hơn 2 lối ra thoát nạn. Số lối ra từ nhà không ít hơn số lối ra từ bất kỳ tầng nào."
+    },
+    {
+      "ma": "TN-02", "nhom": "Lối ra thoát nạn", "ten": "Bố trí phân tán các lối ra",
+      "vanBan": "QCVN 06:2022/BXD", "dieuKhoan": "3.2.8", "mucDo": "Loi", "trangThai": "DaDoiChieu", "bat": true,
+      "thamSo": { "tyLeDuongCheo": 0.5, "tyLeDuongCheoSprinkler": 0.3333 },
+      "moTa": "Khi có từ 2 lối ra trở lên, khoảng cách giữa hai lối ra xa nhau nhất không nhỏ hơn 1/2 đường chéo lớn nhất của mặt bằng gian phòng / tầng (1/3 nếu nhà có sprinkler toàn bộ)."
+    },
+    {
+      "ma": "TN-03", "nhom": "Cửa thoát nạn", "ten": "Chiều rộng thông thuỷ lối ra thoát nạn",
+      "vanBan": "QCVN 06:2022/BXD", "dieuKhoan": "3.2.9", "mucDo": "Loi", "trangThai": "DaDoiChieu", "bat": true,
+      "thamSo": { "rongToiThieu": 800, "rongNhieuNguoi": 1200, "soNguoiNhieu": 50 },
+      "moTa": "Chiều rộng thông thuỷ lối ra không nhỏ hơn 1,2 m từ nhà / gian phòng (khác F1) có > 50 người thoát nạn; 0,8 m trong các trường hợp còn lại."
+    },
+    {
+      "ma": "TN-04", "nhom": "Cửa thoát nạn", "ten": "Chiều cao thông thuỷ lối ra thoát nạn",
+      "vanBan": "QCVN 06:2022/BXD", "dieuKhoan": "3.2.9", "mucDo": "Loi", "trangThai": "DaDoiChieu", "bat": true,
+      "thamSo": { "caoToiThieu": 1900 },
+      "moTa": "Chiều cao thông thuỷ của lối ra thoát nạn không nhỏ hơn 1,9 m."
+    },
+    {
+      "ma": "TN-05", "nhom": "Cửa thoát nạn", "ten": "Chiều mở cửa thoát nạn và loại cửa",
+      "vanBan": "QCVN 06:2022/BXD", "dieuKhoan": "3.2.10", "mucDo": "Loi", "trangThai": "CanDoiChieu", "bat": true,
+      "thamSo": { "soNguoiDuocMoVaoTrong": 15 },
+      "moTa": "Cửa trên đường thoát nạn phải mở theo chiều thoát nạn từ trong nhà ra (trừ gian phòng ≤ 15 người và một số trường hợp riêng). Cửa cuốn, cửa trượt, cửa nâng không được tính là lối ra thoát nạn (trừ khi có cửa đi mở bản lề kèm theo)."
+    },
+    {
+      "ma": "TN-06", "nhom": "Đường thoát nạn", "ten": "Khoảng cách từ chỗ làm việc xa nhất tới lối ra thoát nạn gần nhất (xưởng F5)",
+      "vanBan": "QCVN 06:2022/BXD", "dieuKhoan": "3.3.2, Phụ lục G (bảng cho nhà nhóm F5)", "mucDo": "Loi", "trangThai": "CanDoiChieu", "bat": true,
+      "thamSo": {},
+      "moTa": "Khoảng cách đo theo đường đi thực (vòng qua tường, vách, khối văn phòng) từ điểm xa nhất trên sàn xưởng tới cửa thoát nạn gần nhất, không lớn hơn giá trị trong bảng khoangCachThoatNanF5 theo hạng nguy hiểm cháy nổ, bậc chịu lửa, cấp nguy hiểm cháy kết cấu và số tầng."
+    },
+    {
+      "ma": "TN-07", "nhom": "Lối ra thoát nạn", "ten": "Tổng chiều rộng lối ra theo số người",
+      "vanBan": "QCVN 06:2022/BXD", "dieuKhoan": "3.2.4, Phụ lục G", "mucDo": "CanhBao", "trangThai": "CanDoiChieu", "bat": true,
+      "thamSo": { "soNguoiMoiMetRong": 100 },
+      "moTa": "Tổng chiều rộng thông thuỷ các lối ra (bỏ lối ra lớn nhất phòng khi bị chặn) không nhỏ hơn số người / (số người trên 1 m chiều rộng). Giá trị 100 người/m là tham khảo; Phụ lục G quy định theo nhóm nhà và hạng."
+    },
+    {
+      "ma": "TN-08", "nhom": "Đường thoát nạn", "ten": "Chiều rộng và chiều cao hành lang thoát nạn",
+      "vanBan": "QCVN 06:2022/BXD", "dieuKhoan": "3.3.6", "mucDo": "Loi", "trangThai": "DaDoiChieu", "bat": true,
+      "thamSo": { "rongToiThieu": 1000, "rongNhieuNguoi": 1200, "soNguoiNhieu": 50, "caoToiThieu": 2000 },
+      "moTa": "Đoạn nằm ngang của đường thoát nạn cao thông thuỷ ≥ 2 m; hành lang chung rộng thông thuỷ ≥ 1,2 m khi thoát nạn cho > 50 người (nhóm khác F1), ≥ 1,0 m các trường hợp còn lại (0,7 m cho lối đến chỗ làm việc đơn lẻ)."
+    },
+    {
+      "ma": "TN-09", "nhom": "Lối ra thoát nạn", "ten": "Số lối ra từ các tầng trên của khối văn phòng",
+      "vanBan": "QCVN 06:2022/BXD", "dieuKhoan": "3.2.6.1 a), 3.2.6.2", "mucDo": "CanhBao", "trangThai": "CanDoiChieu", "bat": true,
+      "thamSo": { "dienTichMotLoiRa": 300, "soNguoiMotLoiRa": 20 },
+      "moTa": "Các tầng nhà nhóm F4 phải có ≥ 2 lối ra thoát nạn. Điều 3.2.6.2 cho phép 1 lối ra trong một số trường hợp (giới hạn diện tích tầng, số người, chiều cao nhà, bậc chịu lửa); ngưỡng 300 m² / 20 người ở đây là tham khảo – kỹ sư đối chiếu điều kiện cụ thể."
+    },
+    {
+      "ma": "TN-10", "nhom": "Đường thoát nạn", "ten": "Khoảng cách thoát nạn trên tầng văn phòng tới lối ra (thang / cửa ra ngoài)",
+      "vanBan": "QCVN 06:2022/BXD", "dieuKhoan": "3.3.2, Phụ lục G (bảng cho nhà nhóm F4)", "mucDo": "CanhBao", "trangThai": "CanDoiChieu", "bat": true,
+      "thamSo": { "motLoiRa": 25, "haiLoiRa": 40 },
+      "moTa": "Khoảng cách từ điểm xa nhất của tầng văn phòng tới lối ra thoát nạn gần nhất (buồng thang hoặc cửa ra ngoài). 25 m (chỉ một lối ra / hành lang cụt) và 40 m (nằm giữa hai lối ra) là giá trị tham khảo, phải đối chiếu bảng G cho nhóm F4 theo bậc chịu lửa và cấp kết cấu."
+    },
+    {
+      "ma": "TH-01", "nhom": "Cầu thang", "ten": "Chiều rộng vế thang thoát nạn",
+      "vanBan": "QCVN 06:2022/BXD", "dieuKhoan": "3.4.1", "mucDo": "Loi", "trangThai": "DaDoiChieu", "bat": true,
+      "thamSo": { "rongThoatNan": 900, "rongNhieuNguoi": 1200, "soNguoiNhieu": 200, "rongChoLamViecDonLe": 700 },
+      "moTa": "Chiều rộng bản thang dùng để thoát người ≥ 1,2 m khi số người ở tầng bất kỳ (trừ tầng 1) > 200; ≥ 0,7 m cho thang dẫn đến chỗ làm việc đơn lẻ; ≥ 0,9 m các trường hợp còn lại."
+    },
+    {
+      "ma": "TH-02", "nhom": "Cầu thang", "ten": "Chiều cao bậc thang",
+      "vanBan": "QCVN 06:2022/BXD", "dieuKhoan": "3.4.2", "mucDo": "Loi", "trangThai": "DaDoiChieu", "bat": true,
+      "thamSo": { "hMin": 50, "hMax": 220 },
+      "moTa": "Chiều cao bậc thang trên đường thoát nạn không nhỏ hơn 5 cm và không lớn hơn 22 cm."
+    },
+    {
+      "ma": "TH-03", "nhom": "Cầu thang", "ten": "Chiều rộng mặt bậc",
+      "vanBan": "QCVN 06:2022/BXD", "dieuKhoan": "3.4.2", "mucDo": "Loi", "trangThai": "DaDoiChieu", "bat": true,
+      "thamSo": { "bMin": 250 },
+      "moTa": "Chiều rộng mặt bậc không nhỏ hơn 25 cm (trừ cầu thang ngoài nhà). Thang hở dốc đứng dẫn đến chỗ làm việc đơn lẻ không áp dụng (xem TH-04)."
+    },
+    {
+      "ma": "TH-04", "nhom": "Cầu thang", "ten": "Độ dốc vế thang",
+      "vanBan": "QCVN 06:2022/BXD", "dieuKhoan": "3.4.2", "mucDo": "Loi", "trangThai": "DaDoiChieu", "bat": true,
+      "thamSo": { "gocMax": 45, "gocMaxChoLamViecDonLe": 63.5 },
+      "moTa": "Độ dốc thang trên đường thoát nạn không lớn hơn 1:1 (45°); thang hở dẫn đến chỗ làm việc đơn lẻ được dốc tới 2:1 (63,5°)."
+    },
+    {
+      "ma": "TH-05", "nhom": "Cầu thang", "ten": "Công thức bước chân 2h + b",
+      "vanBan": "TCVN 4319:2012; ISO 14122-3 (thang thép công nghiệp)", "dieuKhoan": "thực hành thiết kế", "mucDo": "CanhBao", "trangThai": "CanDoiChieu", "bat": true,
+      "thamSo": { "tongMin": 600, "tongMax": 650, "tongMaxThep": 660 },
+      "moTa": "Quan hệ bước chân 2h + b nằm trong 600–650 mm (thang thép công nghiệp 600–660 mm theo ISO 14122-3). Không áp dụng cho thang dốc đứng."
+    },
+    {
+      "ma": "TH-06", "nhom": "Cầu thang", "ten": "Chiều rộng / chiều dài chiếu nghỉ",
+      "vanBan": "QCVN 06:2022/BXD", "dieuKhoan": "3.4.3", "mucDo": "Loi", "trangThai": "DaDoiChieu", "bat": true,
+      "thamSo": { "daiChieuNghiThangThang": 1000 },
+      "moTa": "Chiều rộng chiếu nghỉ không nhỏ hơn chiều rộng bản thang; chiếu nghỉ trung gian của thang thẳng dài không nhỏ hơn 1,0 m."
+    },
+    {
+      "ma": "TH-07", "nhom": "Cầu thang", "ten": "Chiều cao thông thuỷ trên vế thang",
+      "vanBan": "QCVN 06:2022/BXD", "dieuKhoan": "3.3.6 (đường thoát nạn cao thông thuỷ ≥ 2 m)", "mucDo": "Loi", "trangThai": "CanDoiChieu", "bat": true,
+      "thamSo": { "thongThuyMin": 2000 },
+      "moTa": "Khoảng thông thuỷ từ mũi bậc đến kết cấu phía trên (vế trên, sàn, dầm, đáy kèo, dầm cầu trục) không nhỏ hơn 2,0 m."
+    },
+    {
+      "ma": "TH-08", "nhom": "Cầu thang", "ten": "Số bậc trong một vế",
+      "vanBan": "TCVN 4319:2012", "dieuKhoan": "thực hành thiết kế", "mucDo": "CanhBao", "trangThai": "CanDoiChieu", "bat": true,
+      "thamSo": { "soBacMin": 3, "soBacMax": 18 },
+      "moTa": "Một vế thang có không ít hơn 3 và không nhiều hơn 18 bậc."
+    },
+    {
+      "ma": "LC-01", "nhom": "Lan can", "ten": "Chiều cao lan can cầu thang",
+      "vanBan": "TCVN 4319:2012; QCVN 06:2022/BXD 3.4.2 (thang loại 3); ISO 14122-3 (thang thép)", "dieuKhoan": "lan can thang", "mucDo": "Loi", "trangThai": "CanDoiChieu", "bat": true,
+      "thamSo": { "caoThangTrongNha": 900, "caoThangThep": 1100, "caoThangDocDung": 900, "caoThangNgoaiNha": 1200 },
+      "moTa": "Lan can thang trong nhà cao ≥ 0,9 m (đo từ mũi bậc); thang thép lên sàn thao tác ≥ 1,1 m có thanh giữa; thang ngoài nhà loại 3 ≥ 1,2 m; thang hở dốc đứng tay vịn hai bên cao ≥ 0,9 m (ISO 14122-3)."
+    },
+    {
+      "ma": "LC-02", "nhom": "Lan can", "ten": "Khe hở giữa các thanh lan can",
+      "vanBan": "TCVN 4319:2012; ISO 14122-3", "dieuKhoan": "lan can thang", "mucDo": "CanhBao", "trangThai": "CanDoiChieu", "bat": true,
+      "thamSo": { "kheHoThanhDung": 100, "kheHoThanhNgang": 500 },
+      "moTa": "Lan can thanh đứng khe hở thông thuỷ ≤ 100 mm (chống lọt trẻ em ở khu công cộng); lan can công nghiệp thanh ngang: khoảng hở giữa tay vịn, thanh giữa, tấm chắn chân ≤ 500 mm."
+    },
+    {
+      "ma": "CT-01", "nhom": "Cầu trục", "ten": "Tĩnh không đứng: đỉnh cầu trục đến mặt dưới kết cấu mái",
+      "vanBan": "Giáo trình thiết kế nhà công nghiệp một tầng; catalogue cầu trục", "dieuKhoan": "khe hở an toàn", "mucDo": "Loi", "trangThai": "CanDoiChieu", "bat": true,
+      "thamSo": { "kheHoMin": 100 },
+      "moTa": "Khe hở từ điểm cao nhất cầu trục (đỉnh ray + Hk) đến mặt dưới kèo / nách khung trên toàn bề rộng cầu trục ≥ 100 mm (chưa kể độ võng kèo). Giá trị lấy cùng cấu hình mốc 3 (kien_truc.json cauTruc)."
+    },
+    {
+      "ma": "CT-02", "nhom": "Cầu trục", "ten": "Tĩnh không ngang: mút cầu trục đến mặt trong cột",
+      "vanBan": "Giáo trình thiết kế nhà công nghiệp một tầng; catalogue cầu trục", "dieuKhoan": "khe hở an toàn", "mucDo": "Loi", "trangThai": "CanDoiChieu", "bat": true,
+      "thamSo": { "kheHoMin": 60 },
+      "moTa": "Khe hở từ mút cầu trục (tim ray − B1) đến mặt trong cột ≥ 60 mm."
+    },
+    {
+      "ma": "CT-03", "nhom": "Cầu trục", "ten": "Khối văn phòng / sàn trong phạm vi cầu trục chạy",
+      "vanBan": "Yêu cầu an toàn cầu trục (TCVN 4244:2005)", "dieuKhoan": "khoảng cách an toàn dưới cầu trục", "mucDo": "Loi", "trangThai": "CanDoiChieu", "bat": true,
+      "thamSo": { "kheHoMin": 500 },
+      "moTa": "Kết cấu cố định (mái khối văn phòng, sàn thao tác) nằm trong vùng cầu trục chạy phải thấp hơn mặt dưới cầu trục (lấy bằng đỉnh ray) tối thiểu 500 mm; nếu không, cầu trục phải có giới hạn hành trình."
+    },
+    {
+      "ma": "CT-04", "nhom": "Cầu trục", "ten": "Cửa trên tường dọc dưới dầm cầu trục",
+      "vanBan": "Thực hành thiết kế", "dieuKhoan": "phối hợp kiến trúc – kết cấu", "mucDo": "CanhBao", "trangThai": "CanDoiChieu", "bat": true,
+      "thamSo": { "kheHoMin": 200 },
+      "moTa": "Đỉnh cửa trên tường dọc dưới đường ray phải thấp hơn mặt dưới dầm cầu trục (đỉnh ray − cao ray − cao dầm) tối thiểu 200 mm để lắp khuôn cửa / ray cửa cuốn."
+    },
+    {
+      "ma": "TH-09", "nhom": "Cầu thang", "ten": "Thông thuỷ đầu người dưới cầu trục và dầm cầu trục",
+      "vanBan": "QCVN 06:2022/BXD 3.3.6; TCVN 4244:2005", "dieuKhoan": "chiều cao thông thuỷ đường thoát nạn", "mucDo": "Loi", "trangThai": "CanDoiChieu", "bat": true,
+      "thamSo": { "thongThuyMin": 2000 },
+      "moTa": "Thang / sàn đến đặt dưới vùng cầu trục chạy: khoảng từ mặt sàn đến mặt dưới cầu trục ≥ 2,0 m."
+    }
+  ],
+
+  "khoangCachThoatNanF5": {
+    "trangThai": "CanDoiChieu",
+    "nguon": "Giá trị tham khảo (m) khoảng cách từ chỗ làm việc xa nhất tới lối ra thoát nạn gần nhất của nhà sản xuất, theo cấu trúc bảng nhà nhóm F5 trong QCVN 06 (bản 2010 Bảng G.2, gốc SNiP 31-03 / SP 1.13130). QCVN 06:2022 Phụ lục G còn chia theo mật độ dòng người – KỸ SƯ PCCC PHẢI ĐỐI CHIẾU BẢNG HIỆN HÀNH và sửa các dòng dưới đây. null = không hạn chế.",
+    "bang": [
+      { "hang": ["A", "B"], "bacChiuLua": ["I", "II", "III", "IV"], "capKetCau": ["S0"], "motTang": 50, "haiTang": 40, "baTangTroLen": 40 },
+      { "hang": ["C", "C1", "C2", "C3", "C4"], "bacChiuLua": ["I", "II"], "capKetCau": ["S0"], "motTang": 100, "haiTang": 75, "baTangTroLen": 75 },
+      { "hang": ["C", "C1", "C2", "C3", "C4"], "bacChiuLua": ["III", "IV"], "capKetCau": ["S0"], "motTang": 80, "haiTang": 60, "baTangTroLen": 60 },
+      { "hang": ["C", "C1", "C2", "C3", "C4"], "bacChiuLua": ["IV"], "capKetCau": ["S1"], "motTang": 50, "haiTang": 40, "baTangTroLen": 40 },
+      { "hang": ["C", "C1", "C2", "C3", "C4"], "bacChiuLua": ["IV", "V"], "capKetCau": ["S2", "S3"], "motTang": 50, "haiTang": 30, "baTangTroLen": null },
+      { "hang": ["D"], "bacChiuLua": ["I", "II"], "capKetCau": ["S0"], "motTang": null, "haiTang": null, "baTangTroLen": 240 },
+      { "hang": ["D"], "bacChiuLua": ["III", "IV"], "capKetCau": ["S0", "S1"], "motTang": 160, "haiTang": 120, "baTangTroLen": 120 },
+      { "hang": ["D"], "bacChiuLua": ["IV", "V"], "capKetCau": ["S2", "S3"], "motTang": 80, "haiTang": 60, "baTangTroLen": null },
+      { "hang": ["E"], "bacChiuLua": ["I", "II", "III", "IV"], "capKetCau": ["S0", "S1"], "motTang": null, "haiTang": null, "baTangTroLen": null },
+      { "hang": ["E"], "bacChiuLua": ["IV", "V"], "capKetCau": ["S2", "S3"], "motTang": 100, "haiTang": 80, "baTangTroLen": null }
+    ]
+  },
+
+  "nhomThang": {
+    "ghiChu": "Ánh xạ nhóm giới hạn thang của mốc 4 sang loại thang khi rà soát thoát nạn. ThoatNan: thang chung trên đường thoát nạn (văn phòng). ChoLamViecDonLe: thang thép lên sàn thao tác / sàn kỹ thuật ít người. DocDung: thang hở dốc đứng lên bục máy (chỉ kiểm tra độ dốc 2:1, h, lan can).",
+    "VanPhong": "ThoatNan",
+    "CongNghiep": "ChoLamViecDonLe",
+    "DocDung": "DocDung"
+  }
+}

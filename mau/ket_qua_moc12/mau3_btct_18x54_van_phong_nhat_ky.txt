@@ -1,0 +1,10 @@
+=> Đã xuất mau/ket_qua_moc12/mau3_btct_18x54_van_phong_RA-SOAT.dxf (NX03-RS-01: MẶT BẰNG RÀ SOÁT THOÁT NẠN, tỷ lệ 1:150); tự kiểm tra trình bày: đạt.
+OK mau/ket_qua_moc12/mau3_btct_18x54_van_phong_RA-SOAT.png
+[PNG] Đã render mau/ket_qua_moc12/mau3_btct_18x54_van_phong_RA-SOAT.png
+=> Đã xuất mau/ket_qua_moc12/mau3_btct_18x54_van_phong_RA-SOAT-TANG-2.dxf (NX03-RS-02: MẶT BẰNG RÀ SOÁT THOÁT NẠN – TẦNG 2 KHỐI VĂN PHÒNG, tỷ lệ 1:50); tự kiểm tra trình bày: đạt.
+OK mau/ket_qua_moc12/mau3_btct_18x54_van_phong_RA-SOAT-TANG-2.png
+[PNG] Đã render mau/ket_qua_moc12/mau3_btct_18x54_van_phong_RA-SOAT-TANG-2.png
+
+RÀ SOÁT Xưởng chế biến gỗ: Phát hiện 0 lỗi và 1 cảnh báo; 28 mục đạt.
+  [CẢNH BÁO] TN-09 Khối văn phòng – tầng 2 – sát trục 2, giữa trục A–B, Tầng 2: 1 (yêu cầu ≥ 2 (hoặc 1 theo 3.2.6.2)) – QCVN 06:2022/BXD, 3.2.6.1 a), 3.2.6.2
+Đã ghi mau/ket_qua_moc12/mau3_btct_18x54_van_phong_RA-SOAT.(pdf, docx, md, csv, dxf)

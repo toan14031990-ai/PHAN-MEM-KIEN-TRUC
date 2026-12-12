@@ -458,3 +458,61 @@ Nhánh gốc: `claude/project-thread-10izzh` = nhánh PR 12 (`claude/project-thr
 - Móng băng và móng đơn ghép nhiều cột giữ kích thước sơ bộ (ghi chú trên bản vẽ); đài cọc ghép chỉ nhân số cọc, kỹ sư kiểm tra đài.
 - Khung thép được thiết kế trước, BTCT văn phòng sau (chưa lặp lại khung thép khi văn phòng đổi độ cứng).
 - Thép cổ móng, giằng móng theo cấu tạo; Word cần cho phép cập nhật trường khi mở để mục lục đúng số trang của Word.
+
+## Mốc 12 – Luồng A: Rà soát tự động theo tiêu chuẩn (hoàn thành, chờ kỹ sư thiết kế + kỹ sư PCCC soát bảng quy tắc)
+
+Nhánh gốc: `claude/project-thread-10izzh` (PR 14, mô hình KT + KC + cầu thang đến mốc 8). Mốc 9–11 nằm ở các nhánh khác, chưa gộp.
+
+### Đã làm
+- **Bảng quy tắc cấu hình** `src/NhaXuong.Core/CauHinh/ra_soat_tieu_chuan.json` (thay bằng `--quy-tac-ra-soat`): 26 quy tắc, mỗi dòng có
+  mã, nhóm, văn bản + điều khoản, mức độ (`Loi` / `CanhBao`), trạng thái số liệu (`DaDoiChieu` / `CanDoiChieu`), tham số, mô tả, cờ bật/tắt;
+  bảng khoảng cách thoát nạn nhà F5 theo hạng – bậc chịu lửa – cấp kết cấu – số tầng; mặc định công trình (hạng C, bậc IV thép / II BTCT,
+  S0, 20 m²/người xưởng, 6 m²/người văn phòng); loại cửa được / không được tính là lối ra; ánh xạ nhóm thang mốc 4 → loại thang thoát nạn.
+  - Lối ra / cửa: TN-01 số lối ra (QCVN 06:2022 3.2.5 f, 3.2.6.1 d), TN-02 phân tán ≥ 1/2 đường chéo, 1/3 khi có sprinkler (3.2.8),
+    TN-03 rộng thông thuỷ 0,8 / 1,2 m (3.2.9), TN-04 cao ≥ 1,9 m (3.2.9), TN-05 chiều mở + cửa cuốn / trượt không tính (3.2.10),
+    TN-07 tổng bề rộng theo số người.
+  - Đường thoát nạn: TN-06 khoảng cách từ chỗ làm việc xa nhất tới lối ra (3.3.2, Phụ lục G), TN-08 hành lang rộng 1,0 / 1,2 m, cao 2 m
+    (3.3.6), TN-09 số lối ra tầng văn phòng (3.2.6.1 a, 3.2.6.2), TN-10 khoảng cách thoát nạn tầng văn phòng tới thang.
+  - Cầu thang / lan can: TH-01 rộng vế 0,9 / 1,2 / 0,7 m (3.4.1), TH-02 h 5–22 cm, TH-03 b ≥ 25 cm, TH-04 dốc ≤ 45° (thang hở tới chỗ làm
+    việc đơn lẻ ≤ 63,5°) (3.4.2), TH-05 2h + b, TH-06 chiếu nghỉ ≥ bề rộng vế, thang thẳng ≥ 1,0 m (3.4.3), TH-07 thông thuỷ ≥ 2 m,
+    TH-08 số bậc / vế, TH-09 thang dưới vùng cầu trục; LC-01 cao lan can 0,9 / 1,1 m, LC-02 khe hở thanh.
+  - Cầu trục: CT-01 tĩnh không đứng ≥ 100 mm, CT-02 ngang ≥ 60 mm, CT-03 khối văn phòng trong vùng cầu trục chạy, CT-04 đỉnh cửa dưới
+    dầm cầu trục.
+- **Bộ rà soát** `NhaXuong.Core.RaSoat` (`RaSoatTieuChuan.Chay(moHinh)`): chỉ đọc mô hình đã dựng (tường, cửa, phòng, thang, mái, cầu trục),
+  không tính lại hình học. **Khoảng cách thoát nạn đo theo đường đi thực**: lưới 250 mm, tường / vách / khối văn phòng của từng tầng là vật
+  cản, cửa đi mở bản lề khoét qua tường (cửa cuốn, cửa trượt không cho người thoát qua), Dijkstra 16 hướng (sai số < 3 % so với đường thẳng,
+  có test); vùng sàn không tới được lối ra nào báo lỗi kèm vị trí và cửa cuốn / trượt gần đó. Mỗi mục: mô tả, đối tượng, **vị trí theo trục**
+  ("giữa trục 12–13, sát trục A"), **tầng**, thực tế / giới hạn, căn cứ, mức độ, đề xuất, **ô dữ liệu cần sửa**, toạ độ điểm.
+- **Core dùng chung**: `MoHinhMai.KheHoCauTruc` (khe hở cầu trục mốc 3 nay lưu lại trong mô hình), mục nhập tuỳ chọn `raSoat`
+  (`RaSoatKhaiBao`: hạng, bậc chịu lửa, cấp kết cấu, số người, sprinkler, `boQua` [{ma, lyDo}]) – thêm vào schema 1.4, không đổi số phiên bản
+  vì là mục tuỳ chọn, tệp cũ đọc như trước.
+- **Lệnh** `nhaxuong rasoat <tep.json> --xuat <thu_muc> [--png]` (mã thoát 3 khi có lỗi): báo cáo **PDF + Word** (kết luận, thông số, lỗi,
+  cảnh báo, mục đạt, bảng quy tắc + bảng F5, hạn chế), **Markdown**, **CSV** (mọi mục, có toạ độ), **MẶT BẰNG RÀ SOÁT THOÁT NẠN** DXF
+  (tầng 1 + mỗi tầng trên văn phòng): lối ra được tính, đường đẳng khoảng cách, điểm xa nhất, vòng số đánh dấu lỗi / cảnh báo, bảng
+  KẾT QUẢ RÀ SOÁT + TÓM TẮT, khung tên RS-01…; chữ tự tránh chữ / kích thước có sẵn, qua tự kiểm tra trình bày.
+- **Test**: 23 test mới (bảng quy tắc, mã trong code khớp cấu hình, tra bảng F5, 3 mẫu, cửa hẹp / mở vào trong, không có lối ra, sprinkler,
+  độ chính xác lưới, thang bậc cao / lan can thấp, thang dốc đứng, cầu trục ray cao, bỏ qua quy tắc, báo cáo, bản vẽ). Tổng 204 + 93 test đạt.
+
+### Kết quả 3 mẫu (`mau/ket_qua_moc12/`, thư mục dự án `moc12/luong_a/`)
+| Mẫu | Kết luận | Phát hiện chính | Khoảng cách thoát nạn lớn nhất |
+|---|---|---|---|
+| 1. Thép 1 nhịp 24 × 72 m | **1 lỗi**, 34 đạt | TN-06: vùng ~273 m² sau vách ngăn trục 11 (trục 11–13) chỉ ra được qua cửa trượt CT2 và cửa cuốn CC1 – không có lối thoát nạn. Sửa: thêm cửa thoát hiểm trên tường trục 13 hoặc cửa ngách mở bản lề trên vách (có test chứng minh hết lỗi) | 17,2 m, giữa trục A–B sát trục 5 (≤ 80 m) |
+| 2. Thép 2 nhịp 2 × 30 × 120 m | 0 lỗi, 0 cảnh báo | 2 cầu trục: khe hở đứng 544 / 546 mm, ngang ≥ 170 mm; thang dốc đứng T2 55,5° ≤ 63,5° | 33,2 m tại giữa đầu hồi trục 1 / trục B (≤ 80 m) – đầu hồi chỉ có cửa cuốn |
+| 3. BTCT 18 × 54 m + văn phòng 2 tầng | 0 lỗi, **1 cảnh báo** | TN-09: tầng 2 văn phòng (216 m², 36 người giả định) chỉ có 1 thang – cần thang thứ hai hoặc chứng minh điều kiện 3.2.6.2 | xưởng 17,1 m (≤ 100 m, bậc II); VP tầng 1 22,3 m, tầng 2 19,4 m (≤ 25 m tham khảo) |
+
+### Quyết định
+1. **Số liệu đã đối chiếu / cần đối chiếu.** Phiên này đọc được lời văn QCVN 06:2022/BXD (hợp nhất với Sửa đổi 1:2023) các mục 3.2.5,
+   3.2.6.1, 3.2.7, 3.2.8, 3.2.9, 3.3.6, 3.4.1, 3.4.2, 3.4.3 – đánh `DaDoiChieu`. **Bảng khoảng cách thoát nạn F5 (Phụ lục G) không truy
+   cập được toàn văn**: giá trị trong cấu hình là tham khảo theo cấu trúc bảng QCVN 06 cũ, đánh `CanDoiChieu`, in rõ trên báo cáo và bản vẽ.
+   Các ngưỡng 3.2.6.2 (một lối ra), 3.2.10, khoảng cách tầng văn phòng, cầu trục, lan can, 2h + b cũng là `CanDoiChieu`.
+2. Số người không nhập thì giả định theo m²/người và ghi "NHẬP raSoat.soNguoiXuong ĐỂ CHÍNH XÁC"; với mặc định 20 m²/người, mẫu 1 có 87
+   người nên cửa thoát hiểm phải ≥ 1,2 m (đạt).
+3. Cửa cuốn, cửa trượt không tính là lối ra và không cho người thoát qua trên lưới; cửa thoát hiểm của bộ tự bố trí cửa mở ra ngoài.
+4. Thang thép lên sàn thao tác coi là thang tới chỗ làm việc đơn lẻ (rộng ≥ 0,7 m); thang dốc đứng không kiểm tra b ≥ 25 cm, dốc ≤ 63,5°.
+5. Mặt bằng rà soát dùng lại mặt bằng kiến trúc (thêm `TieuDeThay`, `BangThem`, `VeThem` vào `MatBangKienTruc`), không vẽ lại tường / cửa.
+
+### Hạn chế đã biết
+- Chưa rà soát: khoảng cách phòng cháy giữa các nhà, diện tích khoang cháy, giới hạn chịu lửa từng cấu kiện, báo cháy / chữa cháy,
+  đường xe chữa cháy, buồng thang không nhiễm khói.
+- Đường thoát nạn chưa xét máy móc, kệ hàng, cột; cửa trong văn phòng chưa kiểm tra chiều mở (chỉ cửa ra ngoài của gian xưởng).
+- Sàn thao tác (đỉnh thang thép) chưa có mô hình riêng nên chưa kiểm tra lan can mép sàn.

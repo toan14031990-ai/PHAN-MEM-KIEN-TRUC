@@ -105,6 +105,32 @@ namespace NhaXuong.Core.QuyTac
 
     public sealed record CaoDoMoc(string Ten, double CaoDo);
 
+    /// <summary>Khe hở (tĩnh không) của một cầu trục đã tính khi dựng mái (mốc 3); rà soát tiêu chuẩn (mốc 12) đọc lại, không tính lại.</summary>
+    public sealed class KheHoCauTrucDinhVi
+    {
+        /// <summary>Chỉ số trong danh sách cauTruc của tệp nhập.</summary>
+        public int ChiSo { get; set; }
+        public int Nhip { get; set; }
+        public double SucNang { get; set; }
+        public double Hk { get; set; }
+        public double B1 { get; set; }
+        public double CaoDoDinhRay { get; set; }
+        /// <summary>Cao độ điểm cao nhất cầu trục = đỉnh ray + Hk.</summary>
+        public double CaoDoDinhCauTruc { get; set; }
+        /// <summary>Khe hở đứng nhỏ nhất đến mặt dưới kèo/nách khung, mm, và vị trí (toạ độ Y, mô tả).</summary>
+        public double KheHoDung { get; set; }
+        public double YKheHoDung { get; set; }
+        public string ViTriKheHoDung { get; set; } = "";
+        /// <summary>Khe hở ngang từ mút cầu trục đến mặt trong cột hai bên, mm.</summary>
+        public double KheHoNgangTrai { get; set; }
+        public double KheHoNgangPhai { get; set; }
+        public string TrucTrai { get; set; } = "";
+        public string TrucPhai { get; set; } = "";
+        /// <summary>Tim hai ray (toạ độ Y).</summary>
+        public double YRay1 { get; set; }
+        public double YRay2 { get; set; }
+    }
+
     /// <summary>Tên các mốc cao độ dùng chung cho mặt đứng, mặt cắt, mặt bằng mái.</summary>
     public static class TenCaoDo
     {
@@ -161,6 +187,8 @@ namespace NhaXuong.Core.QuyTac
         public double DayMaiDung { get; set; }
         public double CaoDoDinhCot { get; set; }
         public List<CaoDoMoc> CaoDo { get; set; } = new();
+        /// <summary>Khe hở cầu trục đã kiểm tra (mốc 3), một mục mỗi cầu trục hợp lệ.</summary>
+        public List<KheHoCauTrucDinhVi> KheHoCauTruc { get; set; } = new();
 
         public double DienTichMai => Mat.Sum(m => m.Rong) * (XMax - XMin) / 1e6;
 
