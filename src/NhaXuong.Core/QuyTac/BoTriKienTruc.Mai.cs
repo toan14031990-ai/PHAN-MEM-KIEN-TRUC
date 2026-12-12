@@ -511,6 +511,7 @@ namespace NhaXuong.Core.QuyTac
                     ChiSo = n, Nhip = c.Nhip, SucNang = c.SucNang, Hk = hk, B1 = b1, CaoDoDinhRay = c.CaoDoDinhRay, CaoDoDinhCauTruc = dinh,
                     KheHoDung = hoMin, YKheHoDung = yMin, ViTriKheHoDung = viTri,
                     KheHoNgangTrai = hoTrai, KheHoNgangPhai = hoPhai, TrucTrai = doc[c.Nhip - 1].Ten, TrucPhai = doc[c.Nhip].Ten, YRay1 = r1, YRay2 = r2,
+                    Doan = DoanChayCauTruc.Tinh(c, _l, qc),
                 });
                 if (hoMin < qc.KheHoDinhToiThieu)
                     _tb.CanhBao(p + ".caoDoDinhRay", $"Khe hở từ đỉnh cầu trục {Cot3(dinh)} (ray {Cot3(c.CaoDoDinhRay)} + Hk {hk:0}) đến mặt dưới {(mai.KetCau.NachH > 0 ? "kèo/nách khung" : "kèo")} chỉ còn {hoMin:0} mm tại {viTri} < {qc.KheHoDinhToiThieu:0} mm ({qc.Nguon}). Hạ đỉnh ray, tăng cao độ đỉnh cột hoặc giảm nách khung.");

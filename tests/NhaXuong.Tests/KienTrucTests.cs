@@ -225,7 +225,10 @@ namespace NhaXuong.Tests
         [Fact]
         public void VanPhong_PhongDatGanDienTichMongMuon()
         {
-            var m = DungMau("mau3_btct_18x54_van_phong.json");
+            // Kiểm tra độ khớp diện tích với bố cục một ô thang (ô thang thứ hai lấy bớt chỗ của dải phòng – xem test riêng).
+            var cg = DocGhiMoHinh.DocTep(Path.Combine(TroGiup.ThuMucMau, "mau3_btct_18x54_van_phong.json")).CongTrinh!;
+            cg.KhoiVanPhong!.SoThang = 1;
+            var m = Dung(cg).MoHinh!;
             var ct = m.CongTrinh.KhoiVanPhong!;
             var phong = m.KienTruc.Phong.Where(p => p.DienTichMongMuon > 0).ToList();
             Assert.Equal(ct.Phong.Count, phong.Count);

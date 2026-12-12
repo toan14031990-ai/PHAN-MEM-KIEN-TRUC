@@ -42,7 +42,7 @@ namespace NhaXuong.Ifc
         {
             NhomPhanTu.Cot or NhomPhanTu.CotHoi or NhomPhanTu.CotVanPhong => "IfcColumn",
             NhomPhanTu.Keo or NhomPhanTu.DamCauTruc or NhomPhanTu.DamVanPhong or NhomPhanTu.GiangMong => "IfcBeam",
-            NhomPhanTu.XaGoMai or NhomPhanTu.XaGoTuong or NhomPhanTu.ThanhChongXaGo or NhomPhanTu.GiangMai or NhomPhanTu.GiangCot or NhomPhanTu.ThanhChong => "IfcMember",
+            NhomPhanTu.XaGoMai or NhomPhanTu.XaGoTuong or NhomPhanTu.ThanhChongXaGo or NhomPhanTu.GiangMai or NhomPhanTu.GiangCot or NhomPhanTu.ThanhChong or NhomPhanTu.ChanCuoiRay => "IfcMember",
             NhomPhanTu.TuongXay or NhomPhanTu.TuongTam or NhomPhanTu.VachNgan => "IfcWall",
             NhomPhanTu.NenXuong or NhomPhanTu.SanVanPhong or NhomPhanTu.MaiTon => "IfcSlab",
             NhomPhanTu.Mong => "IfcFooting",
@@ -59,7 +59,7 @@ namespace NhaXuong.Ifc
                 NhomPhanTu.XaGoMai => "PURLIN",
                 NhomPhanTu.GiangMai or NhomPhanTu.GiangCot => "BRACE",
                 NhomPhanTu.ThanhChong => "STRUT",
-                NhomPhanTu.XaGoTuong or NhomPhanTu.ThanhChongXaGo => "MEMBER",
+                NhomPhanTu.XaGoTuong or NhomPhanTu.ThanhChongXaGo or NhomPhanTu.ChanCuoiRay => "MEMBER",
                 NhomPhanTu.Cot or NhomPhanTu.CotHoi or NhomPhanTu.CotVanPhong => "COLUMN",
                 _ => "BEAM",
             },

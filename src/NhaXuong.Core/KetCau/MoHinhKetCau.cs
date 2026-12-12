@@ -196,6 +196,24 @@ namespace NhaXuong.Core.KetCau
         public double ChieuDai => System.Math.Sqrt((X1 - X0) * (X1 - X0) + (Y1 - Y0) * (Y1 - Y0));
     }
 
+    /// <summary>Chặn cuối ray: khối thép I đặt dọc ray trên cánh dầm cầu trục. X là mặt tì (giảm chấn); thân chặn kéo dài Dai về phía Huong
+    /// (−1: về phía X nhỏ, ở đầu đường chạy; +1: về phía X lớn, ở cuối đường chạy).</summary>
+    public sealed class ChanCuoiRayKc
+    {
+        public string Ma { get; set; } = "";
+        public int CauTruc { get; set; }
+        public double X { get; set; }
+        public double Y { get; set; }
+        /// <summary>Cao độ mặt trên dầm cầu trục (chân chặn), mm.</summary>
+        public double ZTren { get; set; }
+        public int Huong { get; set; }
+        public double Dai { get; set; }
+        public TietDienKc TietDien { get; set; } = new();
+        /// <summary>Chặn ở đầu đường chạy dừng giữa nhà (trước khối văn phòng).</summary>
+        public bool DungTruocVanPhong { get; set; }
+        public double XNgoai => X + Huong * Dai;
+    }
+
     public sealed class CotKc
     {
         public string Ma { get; set; } = "";
@@ -285,6 +303,11 @@ namespace NhaXuong.Core.KetCau
         public List<KhungNgangKc> KhungNgang { get; set; } = new();
         public List<CotKc> Cot { get; set; } = new();
         public List<DamKc> DamCauTrucDs { get; set; } = new();
+        /// <summary>Đường chạy của từng cầu trục (chỉ số trong cauTruc).</summary>
+        public List<(int CauTruc, NhaXuong.Core.QuyTac.DoanChay Doan)> DoanChay { get; set; } = new();
+        /// <summary>Chặn cuối ray ở hai đầu mỗi ray.</summary>
+        public List<ChanCuoiRayKc> ChanCuoiRayDs { get; set; } = new();
+        public TietDienKc? ChanCuoiRay { get; set; }
         public List<HangXaGoMai> XaGoMaiDs { get; set; } = new();
         public List<HangXaGoTuong> XaGoTuongDs { get; set; } = new();
         /// <summary>Thanh chống xà gồ mái: đoạn theo phương ngang nhà trong mỗi bước cột.</summary>
@@ -326,7 +349,8 @@ namespace NhaXuong.Core.KetCau
         public List<(bool Dat, string NoiDung)> KiemTra { get; set; } = new();
         public string TenTietDienVanPhong => DamVanPhong.Count > 0 ? DamVanPhong[0].TietDien.Ten : "";
 
-        public KhungNgangKc KhungDienHinh => KhungNgang.Where(k => !k.DauHoi && k.Ten == "K-" + k.Truc).OrderBy(k => System.Math.Abs(k.X - KhungNgang.Average(x => x.X))).FirstOrDefault() ?? KhungNgang[0];
+        /// <summary>Khung điển hình: khung giữa nhà, ưu tiên khung có vai cột (nằm trong đường chạy cầu trục).</summary>
+        public KhungNgangKc KhungDienHinh => KhungNgang.Where(k => !k.DauHoi && k.Ten == "K-" + k.Truc).OrderByDescending(k => k.Vai.Count).ThenBy(k => System.Math.Abs(k.X - KhungNgang.Average(x => x.X))).FirstOrDefault() ?? KhungNgang[0];
         public KhungNgangKc? KhungDauHoi => KhungNgang.FirstOrDefault(k => k.DauHoi);
         public LoaiMongKc? TimLoaiMong(string ma) => LoaiMong.FirstOrDefault(l => l.Ma == ma);
     }

@@ -38,6 +38,8 @@ namespace NhaXuong.Structural.TaiTrong
         public double ZVai { get; set; }
         public double ZHam { get; set; }
         public double Psi { get; set; } = 1;
+        /// <summary>Đường chạy khi ray dừng giữa nhà ("trục 4 – trục 13"); rỗng khi chạy suốt nhà.</summary>
+        public string DoanChay { get; set; } = "";
     }
 
     /// <summary>Tải cầu trục theo TCVN 2737:2023 mục 9: áp lực đứng Dmax/Dmin (đường ảnh hưởng phản lực dầm cầu trục), lực hãm ngang T, lực hãm dọc.</summary>
@@ -175,11 +177,18 @@ namespace NhaXuong.Structural.TaiTrong
                 l.ThemTruongHop(hP, $"Cầu trục nhịp {g.Key}: hãm ngang T tại cột phải, chiều +Y", LoaiTacDong.TamThoiNganHan, "CAU_TRUC", _c.GammaF.GiaTri, _c.HamNgangMocMem.Nguon);
                 var banh = ViTriBanh(r.SoCauTruc, r.SoBanhMotBen, r.BeRong, r.K);
                 bool daGhi = false;
+                // Đường chạy cầu trục (ray dừng trước văn phòng): chỉ bước cột nằm trong đường chạy mới có dầm cầu trục truyền tải vào khung.
+                var dc = Core.QuyTac.DoanChayCauTruc.Tinh(ct0, l.M.LuoiTruc, l.M.QuyTacKienTruc.CauTruc);
+                bool TrongDoan(double xa, double xb) => dc.Chua(xa * 1000, 600) && dc.Chua(xb * 1000, 600);
+                if (!dc.SuotNha) r.DoanChay = dc.MoTa;
                 for (int i = 0; i < l.Khung.Count; i++)
                 {
                     var k = l.Khung[i];
                     double bT = i > 0 ? xs[i] - xs[i - 1] : 0, bP = i < xs.Count - 1 ? xs[i + 1] - xs[i] : 0;
                     if (bT < 2) bT = 0; if (bP < 2) bP = 0; // khe nhiệt: dầm cầu trục không liên tục qua khe
+                    if (i > 0 && !TrongDoan(xs[i - 1], xs[i])) bT = 0;
+                    if (i < xs.Count - 1 && !TrongDoan(xs[i], xs[i + 1])) bP = 0;
+                    if (bT <= 0 && bP <= 0) continue; // khung ngoài đường chạy
                     double sy = TongTungDo(bT, bP, banh);
                     if (!daGhi && bT > 0 && bP > 0) { r.BuocTrai = bT; r.BuocPhai = bP; r.TongY = sy; daGhi = true; }
                     var cot = CotDoRay(l, k, ct0);
@@ -241,6 +250,8 @@ namespace NhaXuong.Structural.TaiTrong
         {
             var b = _bang; string n = $"Nhịp {r.Nhip}: ";
             b.Them(n + "sức nâng / nhịp cầu trục / nhóm chế độ", "Q; Lk", $"{So(r.SucNang)} T; {So(r.Lk)} m; {r.Nhom}", "", "mô hình cauTruc[]");
+            if (r.DoanChay != "")
+                b.Them(n + "đường chạy cầu trục (ray dừng trước khối văn phòng)", "", r.DoanChay, "", "khung ngoài đường chạy không nhận tải cầu trục; khung ở đầu đường chạy chỉ nhận tải từ một bước dầm; chặn cuối ray hai đầu");
             b.Them(n + "số cầu trục xét lực đứng trên một ray", "n", r.SoCauTruc, "", _c.NguonSoCauTruc);
             b.Them(n + "trọng lượng vật nâng", "Q", R(r.Q), "kN", "Q × 9,81");
             b.Them(n + "trọng lượng toàn cầu trục", "G", R(r.G), "kN", "");

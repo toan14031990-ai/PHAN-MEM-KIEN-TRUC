@@ -129,6 +129,8 @@ namespace NhaXuong.Core.QuyTac
         /// <summary>Tim hai ray (toạ độ Y).</summary>
         public double YRay1 { get; set; }
         public double YRay2 { get; set; }
+        /// <summary>Đường chạy dọc nhà (dầm cầu trục, ray, chặn cuối ray, phạm vi với tới).</summary>
+        public DoanChay Doan { get; set; } = new();
     }
 
     /// <summary>Tên các mốc cao độ dùng chung cho mặt đứng, mặt cắt, mặt bằng mái.</summary>

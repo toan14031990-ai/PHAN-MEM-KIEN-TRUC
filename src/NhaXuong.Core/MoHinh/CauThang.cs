@@ -30,6 +30,8 @@ namespace NhaXuong.Core.MoHinh
         public bool TrongOThangVanPhong { get; set; }
         public int? TuTang { get; set; }
         public int? DenTang { get; set; }
+        /// <summary>Ô thang văn phòng số mấy (1, 2) khi văn phòng có hai ô thang. Bỏ trống: ô thang 1.</summary>
+        public int? SoOThang { get; set; }
 
         /// <summary>Thang ngoài văn phòng: góc chân thang (mép ngoài vế đầu, tại bậc đầu tiên), mm, gốc giao 1-A.</summary>
         public ToaDoKhaiBao? Goc { get; set; }

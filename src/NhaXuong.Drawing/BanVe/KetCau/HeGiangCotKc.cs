@@ -30,7 +30,8 @@ namespace NhaXuong.Drawing.BanVe.KetCau
             var cot = KC.Cot.Where(c => c.Cot.TrucDoc == truc && c.Cot.Loai != LoaiCot.Hoi).Select(c => $"{c.Cot.X:0}:{c.TietDien.Ten}:{c.ZDinh:0}");
             var gc = KC.GiangCotDs.Where(g => g.Mat == truc).Select(g => $"{g.X0:0},{g.Z0:0},{g.X1:0},{g.Z1:0},{g.TietDien.Ten}");
             var xg = KC.XaGoTuongDs.Where(x => x.Mat == truc).Select(x => $"{x.Z:0}");
-            var dct = KC.DamCauTrucDs.Where(d => Math.Abs(d.Y0 - y) < 2000).Select(d => $"{d.X0:0}-{d.X1:0}");
+            var dct = KC.DamCauTrucDs.Where(d => Math.Abs(d.Y0 - y) < 2000).Select(d => $"{d.X0:0}-{d.X1:0}")
+                .Concat(KC.ChanCuoiRayDs.Where(r => Math.Abs(r.Y - y) < 2000).Select(r => $"CR{r.X:0}"));
             return string.Join("|", cot) + "#" + string.Join("|", gc) + "#" + string.Join("|", xg) + "#" + string.Join("|", dct);
         }
 
@@ -78,6 +79,9 @@ namespace NhaXuong.Drawing.BanVe.KetCau
                 {
                     ChuNhat("KC-DAMCT", d.X0, d.ZTren - d.TietDien.H, d.X1, d.ZTren);
                 }
+                // Chặn cuối ray hai đầu đường chạy (khối thép trên mặt dầm cầu trục)
+                foreach (var r in KC.ChanCuoiRayDs.Where(r => Math.Abs(r.Y - y) < 2000))
+                    ChuNhat("KC-DAMCT", Math.Min(r.X, r.XNgoai), r.ZTren, Math.Max(r.X, r.XNgoai), r.ZTren + r.TietDien.H);
                 // Thanh chống đỉnh cột trên hàng cột này
                 foreach (var t in KC.ThanhChongDs.Where(t => Math.Abs(t.Y0 - yc) < 1500))
                 {
@@ -183,6 +187,11 @@ namespace NhaXuong.Drawing.BanVe.KetCau
                 double l = KC.DamCauTrucDs.Sum(d => d.ChieuDai);
                 hang.Add(new[] { "DCT", "dầm cầu trục", KC.DamCauTruc!.Ten, KC.DamCauTrucDs.Count.ToString(), So(l / 1000, "0.0"), So(KC.DamCauTruc.KgM * l / 1000, "0") });
                 if (KC.Ray != null) hang.Add(new[] { "R", "ray cầu trục", KC.Ray.Ten, "", So(l / 1000, "0.0"), So(KC.Ray.KgM * l / 1000, "0") });
+                if (KC.ChanCuoiRay != null && KC.ChanCuoiRayDs.Count > 0)
+                {
+                    double lc = KC.ChanCuoiRayDs.Sum(r => r.Dai);
+                    hang.Add(new[] { "CR", "chặn cuối ray", KC.ChanCuoiRay.Ten, KC.ChanCuoiRayDs.Count.ToString(), So(lc / 1000, "0.0"), So(KC.ChanCuoiRay.KgM * lc / 1000, "0") });
+                }
             }
             var ds = new List<BangChuanBi> { Bang("THỐNG KÊ HỆ GIẰNG DỌC", new double[] { 20, 46, 40, 12, 22, 45 }, new[] { true, false, true, true, true, true }, hang) };
             var kg = KC.KhoangGiang.Select(k => $"{Luoi.TrucNgang.OrderBy(t => Math.Abs(t.ToaDo - k.X0)).First().Ten}-{Luoi.TrucNgang.OrderBy(t => Math.Abs(t.ToaDo - k.X1)).First().Ten}");
@@ -191,7 +200,8 @@ namespace NhaXuong.Drawing.BanVe.KetCau
             {
                 $"Giằng cột chữ thập bố trí cùng khoang với giằng mái ({string.Join(", ", kg)}), tạo thành hệ giằng không gian; mỗi khối nhiệt độ có ít nhất một khoang giằng, khoảng cách giữa các khoang ≤ {q.KhoangCachKhoangGiangToiDa / 1000:0} m.",
                 KC.DamCauTrucDs.Count > 0
-                    ? $"Có cầu trục: giằng dưới vai {KC.GiangCotDuoi?.Ten ?? KC.GiangCot.Ten} (chịu lực hãm dọc cầu trục), giằng trên vai {KC.GiangCot.Ten}."
+                    ? $"Có cầu trục: giằng dưới vai {KC.GiangCotDuoi?.Ten ?? KC.GiangCot.Ten} (chịu lực hãm dọc cầu trục), giằng trên vai {KC.GiangCot.Ten}. Chặn cuối ray CR ({KC.ChanCuoiRay?.Ten}) hàn trên cánh dầm cầu trục ở hai đầu mỗi ray, có giảm chấn cao su; lực va truyền qua dầm cầu trục vào giằng dưới vai."
+                      + string.Concat(KC.DoanChay.Where(x => !x.Doan.SuotNha).Select(x => $" Cầu trục nhịp {_m.CongTrinh.CauTruc[x.CauTruc].Nhip} chạy {x.Doan.MoTa}, dừng trước khối văn phòng."))
                     : $"Giằng cột {KC.GiangCot.Ten} căng bằng tăng đơ; khoang cao (cao/rộng > 1,6) chia hai chữ X.",
                 $"Thanh chống đỉnh cột {KC.ThanhChong.Ten} liên tục dọc nhà, truyền lực gió đầu hồi về khoang giằng.",
                 $"Xà gồ tường {KC.XaGoTuong.Ten}, khoảng cách ≤ {_m.QuyTacKetCau.XaGo.KhoangCachTuong:0}, hàng đầu trên đỉnh tường xây (nếu có).",

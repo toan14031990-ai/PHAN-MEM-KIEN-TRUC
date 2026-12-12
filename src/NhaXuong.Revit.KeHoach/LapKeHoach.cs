@@ -38,7 +38,7 @@ namespace NhaXuong.Revit.KeHoach
         {
             NhomPhanTu.Cot or NhomPhanTu.CotHoi or NhomPhanTu.CotVanPhong => tc.Cot,
             NhomPhanTu.Keo => tc.Keo,
-            NhomPhanTu.DamCauTruc => tc.DamCauTruc,
+            NhomPhanTu.DamCauTruc or NhomPhanTu.ChanCuoiRay => tc.DamCauTruc,
             NhomPhanTu.DamVanPhong => tc.DamVanPhong,
             NhomPhanTu.GiangMong => tc.GiangMong,
             NhomPhanTu.XaGoMai => tc.XaGoMai,
@@ -63,6 +63,7 @@ namespace NhaXuong.Revit.KeHoach
             NhomPhanTu.CotVanPhong => "KC-COT-VP",
             NhomPhanTu.Keo => "KC-KEO",
             NhomPhanTu.DamCauTruc => "KC-DAM-CAU-TRUC",
+            NhomPhanTu.ChanCuoiRay => "KC-CHAN-CUOI-RAY",
             NhomPhanTu.DamVanPhong => "KC-DAM-VP",
             NhomPhanTu.GiangMong => "KC-GIANG-MONG",
             NhomPhanTu.XaGoMai => "KC-XA-GO-MAI",

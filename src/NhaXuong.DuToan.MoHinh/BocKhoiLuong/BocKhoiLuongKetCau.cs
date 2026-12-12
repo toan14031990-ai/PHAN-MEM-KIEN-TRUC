@@ -402,7 +402,8 @@ namespace NhaXuong.DuToan.MoHinh.BocKhoiLuong
             var keo = ds.Where(d => d.Nhom == "Khung" && d.CauKien.StartsWith("Kèo")).ToList();
             var banDe = ds.Where(d => d.Nhom == "Chân cột" && d.CauKien.StartsWith("Bản đế")).ToList();
             var buLong = ds.Where(d => d.Nhom == "Chân cột" && d.CauKien.StartsWith("Bu lông")).ToList();
-            var damCt = ds.Where(d => d.Nhom == "Cầu trục" && d.CauKien.StartsWith("Dầm")).ToList();
+            // Dầm cầu trục và chặn cuối ray (khối thép tổ hợp hàn trên dầm) cùng công tác sản xuất, lắp dựng kết cấu đường cầu trục.
+            var damCt = ds.Where(d => d.Nhom == "Cầu trục" && (d.CauKien.StartsWith("Dầm") || d.CauKien.StartsWith("Chặn"))).ToList();
             var ray = ds.Where(d => d.Nhom == "Cầu trục" && d.CauKien.StartsWith("Ray")).ToList();
             var xaGo = ds.Where(d => d.CauKien.StartsWith("Xà gồ")).ToList();
             var giang = ds.Except(cot).Except(vai).Except(keo).Except(banDe).Except(buLong).Except(damCt).Except(ray).Except(xaGo).ToList();
@@ -439,7 +440,7 @@ namespace NhaXuong.DuToan.MoHinh.BocKhoiLuong
             {
                 _b.Them(HangMucKc.ThepKhung, "Sản xuất dầm cầu trục thép tổ hợp", "tấn", ChiTiet(d), d.TongKg / 1000, d.CauKien);
                 _b.Them(HangMucKc.ThepKhung, "Lắp dựng dầm cầu trục thép", "tấn", ChiTiet(d), d.TongKg / 1000, d.CauKien);
-                SonDong(d, Kc.DamCauTruc, d.TongKg);
+                SonDong(d, d.CauKien.StartsWith("Chặn") ? Kc.ChanCuoiRay : Kc.DamCauTruc, d.TongKg);
             }
             foreach (var d in ray)
                 _b.Them(HangMucKc.ThepKhung, $"Cung cấp, lắp đặt ray cầu trục {d.TietDien}", "tấn", ChiTiet(d), d.TongKg / 1000, d.CauKien);

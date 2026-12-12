@@ -350,7 +350,8 @@ namespace NhaXuong.Revit.Tests
             var k = Mau.KeHoach("mau3_btct_18x54_van_phong");
             var san = k.San.Single(s => s.Ma == "SAN/T2");
             Assert.Equal(3600, san.ZMat); Assert.Equal(m.KetCau.SanDay, san.Day);
-            Assert.Single(san.Lo);
+            // Mỗi ô thang văn phòng một lỗ sàn (mẫu 3: 36 người/tầng nên có ô thang thứ hai).
+            Assert.Equal(m.KienTruc.OThang.Count, san.Lo.Count);
             var nen = k.San.Single(s => s.Ma == "NEN");
             Assert.Equal(0, nen.ZMat);
             Assert.StartsWith("NX Nền xưởng", nen.LoaiSan);

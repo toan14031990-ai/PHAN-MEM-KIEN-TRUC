@@ -139,7 +139,7 @@ namespace NhaXuong.Tests
             var m3 = DungMoHinh3D.Dung(m);
             var san = m3.Loai<San3D>().Where(s => s.Nhom == NhomPhanTu.SanVanPhong).ToList();
             Assert.Equal(m.KetCau.SanVanPhong.Count, san.Count);
-            if (m.KienTruc.Thang != null) Assert.Contains(san, s => s.Lo.Count == 1);
+            if (m.KienTruc.Thang != null) Assert.Contains(san, s => s.Lo.Count == m.KienTruc.OThang.Count);
             foreach (var g in m3.Loai<Mong3D>())
             {
                 Assert.True(g.H > 0 && g.Bx > 0 && g.By > 0);

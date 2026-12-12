@@ -122,11 +122,28 @@ namespace NhaXuong.Tests
         [Fact]
         public void Mau3_TangHaiVanPhongMotThang_CanhBaoSoLoiRa()
         {
-            var (_, kq) = RaSoat(DocMau("mau3_btct_18x54_van_phong.json"));
+            // Ép một ô thang (khoiVanPhong.soThang = 1): tầng 2 chỉ một lối ra → TN-09.
+            var ct1 = DocMau("mau3_btct_18x54_van_phong.json");
+            ct1.KhoiVanPhong!.SoThang = 1;
+            var (_, kq) = RaSoat(ct1);
             var cb = Assert.Single(kq.CanhBao);
             Assert.Equal("TN-09", cb.Ma);
             Assert.Equal("Tầng 2", cb.Tang);
             Assert.Contains(kq.Luoi, l => l.Tang == 2);
+        }
+
+        [Fact]
+        public void Mau3_MacDinh_TuThemThangThuHai_HetCanhBaoLoiRa()
+        {
+            // 216 m², 36 người > ngưỡng một lối ra: phần mềm tự đặt ô thang thứ hai ở đầu hành lang phía lối vào.
+            var (m, kq) = RaSoat(DocMau("mau3_btct_18x54_van_phong.json"));
+            Assert.Equal(2, m.KienTruc.OThang.Count);
+            Assert.Equal(2, m.KienTruc.CauThang.Where(c => c.TrongVanPhong).Select(c => c.Ma).Distinct().Count());
+            Assert.DoesNotContain(kq.CanhBao, x => x.Ma is "TN-09" or "TN-10");
+            Assert.Contains(kq.Muc, x => x.Ma == "TN-09" && x.KetLuan == KetLuan.Dat && x.GiaTri == "2");
+            // Hai ô thang không chồng phòng nào.
+            foreach (var o in m.KienTruc.OThang)
+                Assert.DoesNotContain(m.KienTruc.Phong, p => p.Tang == 2 && Math.Min(p.X1, o.X1) - Math.Max(p.X0, o.X0) > 1 && Math.Min(p.Y1, o.Y1) - Math.Max(p.Y0, o.Y0) > 1);
         }
 
         [Fact]

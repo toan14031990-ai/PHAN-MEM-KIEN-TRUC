@@ -208,9 +208,15 @@ namespace NhaXuong.Core.RaSoat
                 // Các tầng trên: lối ra là buồng thang (ô thang) của văn phòng.
                 var thangTang = _m.KienTruc.CauThang.Where(c => c.TrongVanPhong && (c.TangDinh == t || c.TangChan == t)).Select(c => c.Ma).Distinct().ToList();
                 var oThang = new List<((double, double, double, double), string)>();
-                if (_m.KienTruc.Thang is { } th && th.TangDen >= t) oThang.Add(((th.X0, th.Y0, th.X1, th.Y1), thangTang.FirstOrDefault() ?? "ô thang"));
-                else foreach (var c in _m.KienTruc.CauThang.Where(c => c.TrongVanPhong && c.TangDinh == t)) { var h = c.HopBao; oThang.Add(((h.X0, h.Y0, h.X1, h.Y1), c.Ma)); }
-                int soLoiRa = Math.Max(thangTang.Count, oThang.Count == 0 ? 0 : 1);
+                var oTang = _m.KienTruc.OThang.Where(th => th.TangDen >= t).ToList();
+                for (int k = 0; k < oTang.Count; k++)
+                {
+                    var th = oTang[k];
+                    string ma = _m.KienTruc.CauThang.FirstOrDefault(c => c.TrongVanPhong && c.OThang == _m.KienTruc.OThang.IndexOf(th) && (c.TangDinh == t || c.TangChan == t))?.Ma ?? $"ô thang {k + 1}";
+                    oThang.Add(((th.X0, th.Y0, th.X1, th.Y1), ma));
+                }
+                if (oTang.Count == 0) foreach (var c in _m.KienTruc.CauThang.Where(c => c.TrongVanPhong && c.TangDinh == t)) { var h = c.HopBao; oThang.Add(((h.X0, h.Y0, h.X1, h.Y1), c.Ma)); }
+                int soLoiRa = Math.Max(thangTang.Count, oThang.Count);
 
                 if (Bat("TN-09"))
                 {
@@ -362,6 +368,7 @@ namespace NhaXuong.Core.RaSoat
                     {
                         double ya = kh.YRay1 - kh.B1, yb = kh.YRay2 + kh.B1;
                         if (hb.Y1 <= ya || hb.Y0 >= yb) continue;
+                        if (hb.X1 <= kh.Doan.XVoiDau || hb.X0 >= kh.Doan.XVoiCuoi) continue; // ngoài đường chạy cầu trục
                         double kg = kh.CaoDoDinhRay - c.ZDinh;
                         Them("TH-09", kg >= q.So("thongThuyMin") - 1e-6, dt, $"Thang / sàn đến {Cot(c.ZDinh)} nằm trong vùng cầu trục {S(kh.SucNang)} T chạy (nhịp {kh.TrucTrai}–{kh.TrucPhai}): khoảng tới mặt dưới cầu trục (≈ đỉnh ray {Cot(kh.CaoDoDinhRay)})",
                             S(kg, "0") + " mm", "≥ " + S(q.So("thongThuyMin"), "0") + " mm", vt, tang, "Dời thang ra ngoài vùng cầu trục hoặc hạ sàn đến.", dd, tam);
@@ -400,7 +407,21 @@ namespace NhaXuong.Core.RaSoat
                 if (Bat("CT-03") && _m.CongTrinh.KhoiVanPhong is { } vpk && _m.KienTruc.VanPhong is { } v)
                 {
                     double ya = kh.YRay1 - kh.B1, yb = kh.YRay2 + kh.B1;
-                    if (v.Y1 > ya + 1 && v.Y0 < yb - 1)
+                    var dc = kh.Doan;
+                    if (v.Y1 > ya + 1 && v.Y0 < yb - 1 && (v.X1 <= dc.XVoiDau + 1 || v.X0 >= dc.XVoiCuoi - 1))
+                    {
+                        // Đường chạy dừng trước văn phòng: kiểm tra khoảng từ mút cầu trục (khi tì vào chặn cuối ray) đến mặt văn phòng.
+                        var q = _q.Tim("CT-03")!;
+                        bool truoc = v.X1 <= dc.XVoiDau + 1;
+                        double matVp = truoc ? v.X1 : v.X0, xVoi = truoc ? dc.XVoiDau : dc.XVoiCuoi, xChan = truoc ? dc.XChanDau : dc.XChanCuoi;
+                        double kg = Math.Abs(xVoi - matVp);
+                        var p = new Diem2((matVp + xVoi) / 2, (Math.Max(v.Y0, ya) + Math.Min(v.Y1, yb)) / 2);
+                        Them("CT-03", kg >= q.So("kheHoMin") - 1e-6, dt,
+                            $"Đường chạy cầu trục {dc.MoTa} dừng trước khối văn phòng (trục {(truoc ? dc.TrucDau : dc.TrucCuoi)}): chặn cuối ray cách trục {S(Math.Abs(xChan - (truoc ? dc.X0 : dc.X1)), "0")} mm, mút cầu trục khi tì vào chặn cách mặt văn phòng",
+                            S(kg, "0") + " mm", "≥ " + S(q.So("kheHoMin"), "0") + " mm", ViTri(p), "Gian xưởng",
+                            "Dời chặn cuối ray xa văn phòng hơn (cấu hình kien_truc.json: cauTruc.chanCuoiRay.luiTaiVanPhong) hoặc dừng đường chạy ở trục kế tiếp.", dd + (truoc ? ".tuTrucNgang" : ".denTrucNgang"), p);
+                    }
+                    else if (v.Y1 > ya + 1 && v.Y0 < yb - 1)
                     {
                         var q = _q.Tim("CT-03")!;
                         double dinhVp = vpk.CotNenTang1 + vpk.TongChieuCao;
@@ -418,7 +439,8 @@ namespace NhaXuong.Core.RaSoat
                     var ctr = _m.CongTrinh.CauTruc[kh.ChiSo];
                     double dayDam = ctr.CaoDoDinhRay - _m.QuyTacKienTruc.CauTruc.ChieuCaoRay - ctr.DamCauTruc.ChieuCao;
                     var trucY = new[] { _m.LuoiTruc.Tim(kh.TrucTrai)?.ToaDo, _m.LuoiTruc.Tim(kh.TrucPhai)?.ToaDo }.Where(y => y != null).Select(y => y!.Value).ToList();
-                    foreach (var c in _m.KienTruc.Cua.Where(c => c.Tang == 1 && c.LaCuaDi && c.Tuong is { Loai: LoaiTuong.BaoChe } w && w.Ngang && trucY.Any(y => Math.Abs(w.Dau.Y - y) < 1000)))
+                    foreach (var c in _m.KienTruc.Cua.Where(c => c.Tang == 1 && c.LaCuaDi && c.Tuong is { Loai: LoaiTuong.BaoChe } w && w.Ngang && trucY.Any(y => Math.Abs(w.Dau.Y - y) < 1000)
+                        && c.Tam.X > kh.Doan.X0 - 1 && c.Tam.X < kh.Doan.X1 + 1))
                     {
                         double dinh = c.CaoDoBau + c.Cao, kg = dayDam - dinh;
                         Them("CT-04", kg >= q.So("kheHoMin") - 1e-6, $"Cửa {c.Ma}", $"Đỉnh cửa {Cot(dinh)} dưới mặt dưới dầm cầu trục {Cot(dayDam)} (ray {Cot(ctr.CaoDoDinhRay)} − cao ray − dầm {S(ctr.DamCauTruc.ChieuCao, "0")})",

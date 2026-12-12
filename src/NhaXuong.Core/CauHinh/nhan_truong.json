@@ -291,6 +291,16 @@
    "donVi": "mm",
    "goiY": "Bỏ trống tra bảng"
   },
+  "cauTruc[].tuTrucNgang": {
+   "nhan": "Đường chạy từ trục",
+   "donVi": "",
+   "goiY": "Bỏ trống: từ trục hồi đầu; văn phòng đầu hồi cao hơn ray thì tự dừng trước văn phòng"
+  },
+  "cauTruc[].denTrucNgang": {
+   "nhan": "Đường chạy đến trục",
+   "donVi": "",
+   "goiY": "Bỏ trống: đến trục hồi cuối; có chặn cuối ray ở hai đầu"
+  },
   "khoiVanPhong": {
    "nhan": "Khối văn phòng",
    "donVi": "",
@@ -360,6 +370,11 @@
    "nhan": "Ô thang bộ",
    "donVi": "",
    "goiY": ""
+  },
+  "khoiVanPhong.soThang": {
+   "nhan": "Số ô thang",
+   "donVi": "",
+   "goiY": "Bỏ trống: tự thêm thang thứ hai khi tầng trên cần hai lối ra / quãng thoát nạn vượt QCVN 06"
   },
   "khoiVanPhong.thang.rong": {
    "nhan": "Bề rộng ô thang",
@@ -1000,6 +1015,11 @@
    "nhan": "Đến tầng",
    "donVi": "",
    "goiY": ""
+  },
+  "kienTruc.cauThang[].soOThang": {
+   "nhan": "Ô thang văn phòng số",
+   "donVi": "",
+   "goiY": "1 hoặc 2 khi văn phòng có hai ô thang; bỏ trống là ô 1"
   },
   "kienTruc.cauThang[].goc": {
    "nhan": "Điểm góc",

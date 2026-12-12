@@ -71,6 +71,9 @@ namespace NhaXuong.Structural.NoiLuc
             return ds.Count == 0 ? zGan : ds.OrderBy(z => Math.Abs(z - zGan)).First();
         }
 
+        /// <summary>Khoảng cách (m) dưới đó điểm chia phụ được gộp vào điểm sẵn có.</summary>
+        private const double KhoangGopDiem = 0.05;
+
         /// <summary>Bước 4b: điểm chia kèo tại nút của khung kết cấu và chia nhỏ đoạn vát.</summary>
         private void DiemChiaKetCau(SoDoKhung kq, KhungNgangKc kk)
         {
@@ -85,7 +88,10 @@ namespace NhaXuong.Structural.NoiLuc
                     {
                         double y = (a.Y + (b.Y - a.Y) * i / n) / 1000;
                         if (y <= keo.Y0 + 1e-6 || y >= keo.Y1 - 1e-6) continue;
-                        keo.Diem.Add((y - keo.Y0) / (keo.Y1 - keo.Y0));
+                        double tc = (y - keo.Y0) / (keo.Y1 - keo.Y0);
+                        // Điểm chia phụ trong đoạn vát chỉ để làm mịn: bỏ nếu sát một điểm đã có (tránh thanh vài mm làm ma trận suy biến)
+                        if (i > 0 && i < n && keo.Diem.Any(d => Math.Abs(d - tc) * keo.ChieuDai < KhoangGopDiem)) continue;
+                        keo.Diem.Add(tc);
                     }
                 }
             }

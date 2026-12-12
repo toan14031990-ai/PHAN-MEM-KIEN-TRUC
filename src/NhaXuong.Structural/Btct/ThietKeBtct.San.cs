@@ -52,8 +52,7 @@ namespace NhaXuong.Structural.Btct
                         o.Ngam = new[] { i > 0, i < nx - 1, j > 0, j < ny - 1 };
                         var phong = M.KienTruc.Phong.Where(p => p.Tang == tang && LapTaiTrong.Giao(p.X0, p.X1, o.X0, o.X1) > 1 && LapTaiTrong.Giao(p.Y0, p.Y1, o.Y0, o.Y1) > 1).ToList();
                         var cn = phong.Count == 0 ? new List<CauHinh.HoatTaiCongNang> { Lap.Ch.HoatTai.Tim(Lap.Ch.HoatTai.MacDinh) } : phong.Select(p => ht.CongNangPhong(p)).ToList();
-                        var th = M.KienTruc.Thang;
-                        if (th != null && tang >= th.TangTu && tang <= th.TangDen && LapTaiTrong.Giao(th.X0, th.X1, o.X0, o.X1) > 1 && LapTaiTrong.Giao(th.Y0, th.Y1, o.Y0, o.Y1) > 1)
+                        if (M.KienTruc.OThang.Any(th => tang >= th.TangTu && tang <= th.TangDen && LapTaiTrong.Giao(th.X0, th.X1, o.X0, o.X1) > 1 && LapTaiTrong.Giao(th.Y0, th.Y1, o.Y0, o.Y1) > 1))
                         { o.CoThang = true; cn.Add(Lap.Ch.HoatTai.Tim(Lap.Ch.HoatTai.CauThang)); }
                         var max = cn.OrderByDescending(c => c.GiaTri * c.GammaF).First();
                         o.Ptc = max.GiaTri; o.Ptt = max.GiaTri * max.GammaF; o.CongNang = $"{max.Ten} ({max.Ma})";

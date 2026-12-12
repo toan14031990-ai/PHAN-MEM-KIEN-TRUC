@@ -329,7 +329,7 @@ namespace NhaXuong.Drawing.BanVe
             {
                 var ht = new HinhThang(_to, p => M(p), _s, _daDat);
                 // Ô thang văn phòng: mép tường quanh ô (nét mảnh) để thấy chỗ đặt thang.
-                if (ct.TrongVanPhong && _m.KienTruc.Thang is ThangDinhVi o)
+                if (ct.TrongVanPhong && ct.OThang < _m.KienTruc.OThang.Count && _m.KienTruc.OThang[ct.OThang] is ThangDinhVi o)
                     Da("KT-TUONG", new[] { (o.X0, o.Y0), (o.X1, o.Y0), (o.X1, o.Y1), (o.X0, o.Y1) });
                 // Mép sàn tầng trên (lỗ thang) và sàn đến.
                 foreach (var cn in ct.ChieuNghi.Where(c => c.LaChieuToi && ct.TrongVanPhong && !tangChan))

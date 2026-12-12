@@ -296,8 +296,9 @@ namespace NhaXuong.Drawing.BanVe
                     ht.DatChu($"XEM CHI TIẾT THANG {ct.Ma}: TỜ {to}", new[] { new Diem2(tam.X, h.Y1 - d), new Diem2(tam.X, h.Y0 + d), new Diem2(tam.X, h.Y0 - d), new Diem2(tam.X, h.Y1 + d) }, 1.8);
                 }
             }
-            if (KT.Thang is ThangDinhVi t && dsThang.Count(c => c.TrongVanPhong) == 0 && Tang >= t.TangTu && Tang <= t.TangDen && TrongVung(new Diem2((t.X0 + t.X1) / 2, (t.Y0 + t.Y1) / 2)))
+            foreach (var t in KT.OThang)
             {
+                if (dsThang.Count(c => c.TrongVanPhong) > 0 || Tang < t.TangTu || Tang > t.TangDen || !TrongVung(new Diem2((t.X0 + t.X1) / 2, (t.Y0 + t.Y1) / 2))) continue;
                 double e = 120;
                 var hop = new[] { new Diem(t.X0 + e, t.Y0 + e), new Diem(t.X1 - e, t.Y0 + e), new Diem(t.X1 - e, t.Y1 - e), new Diem(t.X0 + e, t.Y1 - e) };
                 _to.Them(new DaTuyen("KT-THANG", hop, true));
@@ -381,8 +382,10 @@ namespace NhaXuong.Drawing.BanVe
             {
                 var ct = nhom.First();
                 double y0 = doc[ct.Nhip - 1].ToaDo, y1 = doc[ct.Nhip].ToaDo;
-                double xa = 0, xb = DaiNha;
-                if (vp is var (a0, c0, a1, c1) && c0 <= y0 + 1 && c1 >= y1 - 1) { if (a0 <= 1) xa = a1; else if (a1 >= DaiNha - 1) xb = a0; }
+                // Đường chạy cầu trục cùng mô hình kết cấu (ray dừng trước văn phòng khi văn phòng cao hơn đường chạy).
+                var dc = DoanChayCauTruc.Tinh(ct, Luoi, _m.QuyTacKienTruc.CauTruc);
+                double xa = dc.X0, xb = dc.X1;
+                MatBangDinhVi.VeChanCuoiRay(_to, _m, nhom.Select(c => _m.CongTrinh.CauTruc.IndexOf(c)));
                 double bf = ct.DamCauTruc?.BeRongCanh ?? 250;
                 foreach (var y in new[] { y0 + ct.TimRayDenTruc, y1 - ct.TimRayDenTruc })
                 {
@@ -495,7 +498,13 @@ namespace NhaXuong.Drawing.BanVe
                 var trong = phong.Where(p => theoY ? p.X0 >= va - 1 && p.X1 <= vb + 1 : p.Y0 >= va - 1 && p.Y1 <= vb + 1).ToList();
                 var diem = new List<double> { u0, u1 };
                 diem.AddRange(trong.SelectMany(p => theoY ? new[] { p.Y0, p.Y1 } : new[] { p.X0, p.X1 }));
-                if (KT.Thang is ThangDinhVi t) diem.AddRange(theoY ? new[] { t.Y0, t.Y1 } : new[] { t.X0, t.X1 });
+                // Mép ô thang: ô thang 1 ghi ở mọi dải như trước; ô thang thứ hai chỉ ghi ở dải chứa nó (tránh số kích thước dồn ở đầu lối vào).
+                for (int io = 0; io < KT.OThang.Count; io++)
+                {
+                    var t = KT.OThang[io];
+                    bool trongDai = theoY ? t.X0 < vb - 1 && t.X1 > va + 1 : t.Y0 < vb - 1 && t.Y1 > va + 1;
+                    if (io == 0 || trongDai) diem.AddRange(theoY ? new[] { t.Y0, t.Y1 } : new[] { t.X0, t.X1 });
+                }
                 double v = ViTriTranhThang(va, vb, theoY, u0, u1);
                 // Ô thang phủ cả bề rộng dải (không còn chỗ đặt đường kích thước ngoài thang): ngắt chuỗi qua ô thang,
                 // kích thước ô thang ghi ở tờ chi tiết cầu thang – tránh số kích thước đè số bậc.
@@ -523,6 +532,25 @@ namespace NhaXuong.Drawing.BanVe
             var dauVao = phong.Where(p => theoY ? p.Y0 <= u0 + 1 : p.X0 <= u0 + 1).ToList();
             double uc = u0 + (dauVao.Count > 0 ? dauVao.Min(p => theoY ? p.Y1 - p.Y0 : p.X1 - p.X0) * 0.25 : 1000);
             var cheo = new List<double> { theoY ? x0 : y0, theoY ? x1 : y1, theoY ? hl.X0 : hl.Y0, theoY ? hl.X1 : hl.Y1 };
+            // Ô thang ở đầu lối vào (ô thang thứ hai) nằm trên đường chuỗi ngang: bỏ đoạn qua ô thang (số bậc), kích thước ô thang ở tờ chi tiết.
+            var oCat = KT.CauThang.Where(c => c.TangChan == Tang || c.TangDinh == Tang).Select(c => c.HopBao)
+                .Where(h => theoY ? uc > h.Y0 - 1.5 * _s && uc < h.Y1 + 1.5 * _s : uc > h.X0 - 1.5 * _s && uc < h.X1 + 1.5 * _s)
+                .Select(h => theoY ? (A: h.X0, B: h.X1) : (A: h.Y0, B: h.Y1)).ToList();
+            if (oCat.Count > 0)
+            {
+                cheo = cheo.Distinct().OrderBy(d => d).ToList();
+                var giu = new List<double>();
+                for (int i2 = 0; i2 + 1 < cheo.Count; i2++)
+                {
+                    double a = cheo[i2], b = cheo[i2 + 1];
+                    if (oCat.Any(k => Math.Min(b, k.B) - Math.Max(a, k.A) > 0.5 * (b - a))) continue;
+                    giu.Add(a); giu.Add(b);
+                }
+                cheo = giu.Distinct().OrderBy(d => d).ToList();
+                if (cheo.Count < 2) return;
+            }
+            double xa0 = cheo.Min(), xa1 = cheo.Max();
+            _daDat.Add(theoY ? new Hop(xa0, uc - 0.3 * _s, xa1, uc + 0.3 * _s) : new Hop(uc - 0.3 * _s, xa0, uc + 0.3 * _s, xa1));
             ChuoiKichThuoc(theoY ? Phia.Duoi : Phia.Trai, cheo, uc);
         }
 
@@ -774,7 +802,9 @@ namespace NhaXuong.Drawing.BanVe
                 var n = KT.Nen;
                 dong.Add($"Vỉa hè rộng {n.RongViaHe:0}, rãnh thoát nước B{n.RongRanh:0} quanh nhà, cốt sân {CaoDo(n.CotNgoaiNha)}." + (n.Ram.Count > 0 ? $" Ram dốc i = {So(n.Ram[0].DoDoc, "0.#")}% tại cửa xe; đoạn rãnh dưới ram (nét đứt) có nắp đan." : ""));
                 if (n.KheCoGian.Count > 0) dong.Add($"Khe co giãn nền theo lưới {So(n.KheCoGianX / 1000)} × {So(n.KheCoGianY / 1000)} m; cấu tạo khe theo bản vẽ kết cấu nền.");
-                if (ct.CauTruc.Count > 0) dong.Add("Nét đứt trong nhịp có cầu trục: dầm cầu trục và tim ray; Q là sức nâng, Lk là nhịp cầu trục.");
+                if (ct.CauTruc.Count > 0) dong.Add("Nét đứt trong nhịp có cầu trục: dầm cầu trục và tim ray; Q là sức nâng, Lk là nhịp cầu trục; khối chữ nhật ở hai đầu ray là chặn cuối ray.");
+                foreach (var (i, d) in _m.KetCau.DoanChay.Where(x => !x.Doan.SuotNha))
+                    dong.Add($"Cầu trục nhịp {ct.CauTruc[i].Nhip} chạy {d.MoTa}, dừng trước khối văn phòng (chặn cuối ray cách trục {(d.DungDau ? d.TrucDau : d.TrucCuoi)} {DinhDang.Mm(Math.Abs(d.DungDau ? d.XChanDau - d.X0 : d.X1 - d.XChanCuoi))}).");
                 dong.Add("Ký hiệu mặt cắt 1-1, 2-2 và mặt đứng: xem các tờ mặt đứng, mặt cắt.");
             }
             dong.Add("Mã cửa theo bảng THỐNG KÊ CỬA" + (_toThongKe != "" ? $" (tờ {_toThongKe})" : "") + "; cửa tự bố trí theo quy tắc trong tệp cấu hình, kiến trúc sư điều chỉnh khi cần.");
@@ -782,7 +812,7 @@ namespace NhaXuong.Drawing.BanVe
             if (maThang.Count > 0)
                 dong.Add("Cầu thang " + string.Join(", ", maThang.Select(m => m + (ToChiTietThang.TryGetValue(m, out var to) ? $" (tờ {to})" : ""))) +
                     ": số trên mặt bậc là thứ tự bậc từ chân thang; đường gãy khúc là vị trí mặt phẳng cắt, phần thang phía trên vẽ nét đứt; CN là cao độ chiếu nghỉ.");
-            else if (KT.Thang != null) dong.Add("Ô thang bộ khối văn phòng để trống: xem chi tiết thang.");
+            else if (KT.OThang.Count > 0) dong.Add("Ô thang bộ khối văn phòng để trống: xem chi tiết thang.");
             if (LaVp) dong.Add("Diện tích phòng là diện tích thông thuỷ (đã trừ chiều dày tường), làm tròn 0,1 m².");
             dong.Add("Bản vẽ sinh tự động từ mô hình công trình. Kỹ sư có chứng chỉ phải kiểm tra và ký trước khi phát hành.");
             for (int i = 0; i < dong.Count; i++) gc.Hang.Add(new[] { (i + 1) + ".", dong[i] });

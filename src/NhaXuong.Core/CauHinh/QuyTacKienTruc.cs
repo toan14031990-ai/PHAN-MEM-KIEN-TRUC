@@ -88,6 +88,9 @@ namespace NhaXuong.Core.CauHinh
         public TuongXayKhaiBao TuongNgoai { get; set; } = new() { Day = 220, VatLieu = VatLieuXay.GachDac };
         public TuongXayKhaiBao TuongTrong { get; set; } = new() { Day = 110, VatLieu = VatLieuXay.GachDac };
         public ThangKhaiBao Thang { get; set; } = new();
+        /// <summary>Tự bố trí ô thang thứ hai ở đầu hành lang đối diện khi tầng trên cần hai lối ra (QCVN 06:2022 3.2.6) hoặc
+        /// khoảng cách thoát nạn tới một thang vượt giới hạn (3.3.2, Phụ lục G). Ngưỡng lấy từ rà soát TN-09, TN-10.</summary>
+        public bool TuDongThangThuHai { get; set; } = true;
         public KichThuocCua CuaChinh { get; set; } = new() { Rong = 1400, Cao = 2400 };
         public KichThuocCua CuaPhong { get; set; } = new() { Rong = 900, Cao = 2200 };
         public KichThuocCua CuaWc { get; set; } = new() { Rong = 750, Cao = 2200 };
