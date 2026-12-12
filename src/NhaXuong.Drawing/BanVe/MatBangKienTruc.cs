@@ -76,9 +76,9 @@ namespace NhaXuong.Drawing.BanVe
             if (!LaVp) VeNen();
             VeTuong();
             if (!LaVp) VeKheNhiet();
-            VePhongVaThang();
             VeCot(coMa: false, loc: c => TrongVung(new Diem2(c.X, c.Y), 300));
             VeCua();
+            VePhongVaThang();
             if (!LaVp) { VeCauTruc(); VeNhanCuaTroi(); }
             VeLuoiTrucVaKichThuoc();
             if (LaVp) VeKichThuocTrong();
@@ -226,8 +226,25 @@ namespace NhaXuong.Drawing.BanVe
                 var tam = r.Tam;
                 // Tránh tâm phòng trùng cửa sổ/cột: chữ đặt ở tâm; hành lang hẹp thì xoay theo chiều dài.
                 var u = xoay ? new Diem2(-1, 0) : new Diem2(0, 1);
-                Them(new Chu { Lop = "KT-PHONG", NoiDung = ten, ViTri = D(tam + u * (0.6 * _s)), ChieuCao = c1 * _s, CanLe = CanLe.GiuaDuoi, KieuChu = "NX_TIEUDE", Goc = xoay ? 90 : 0 });
-                Them(new Chu { Lop = "KT-PHONG", NoiDung = dt, ViTri = D(tam - u * (0.6 * _s)), ChieuCao = c2 * _s, CanLe = CanLe.GiuaTren, Goc = xoay ? 90 : 0 });
+                // Dời dọc chiều dài phòng nếu tâm vướng mã cửa / chữ đã đặt (vd hành lang hẹp có cửa hai bên).
+                var doc = xoay ? new Diem2(0, 1) : new Diem2(1, 0);
+                double dai = xoay ? (r.Y1 - r.Y0) : (r.X1 - r.X0);
+                Chu c1Chu = null!, c2Chu = null!; int tot = int.MaxValue;
+                double gioiHan = Math.Max(0, (dai / _s - DoDacChu.ChieuRong(ten, c1, true) - 2) / 2) * _s;
+                for (int i = 0; i <= 16; i++)
+                {
+                    double k = (i % 2 == 0 ? 1 : -1) * ((i + 1) / 2) * 0.05 * dai;
+                    if (Math.Abs(k) > gioiHan + 1e-6) continue;
+                    var p = tam + doc * k;
+                    var a1 = new Chu { Lop = "KT-PHONG", NoiDung = ten, ViTri = D(p + u * (0.6 * _s)), ChieuCao = c1 * _s, CanLe = CanLe.GiuaDuoi, KieuChu = "NX_TIEUDE", Goc = xoay ? 90 : 0 };
+                    var a2 = new Chu { Lop = "KT-PHONG", NoiDung = dt, ViTri = D(p - u * (0.6 * _s)), ChieuCao = c2 * _s, CanLe = CanLe.GiuaTren, Goc = xoay ? 90 : 0 };
+                    var h1 = DoDacChu.HopBao(a1).No(0.5 * _s); var h2 = DoDacChu.HopBao(a2).No(0.5 * _s);
+                    int n = _daDat.Count(o => o.Cat(h1) || o.Cat(h2));
+                    if (n < tot) { tot = n; c1Chu = a1; c2Chu = a2; }
+                    if (n == 0) break;
+                }
+                Them(c1Chu);
+                Them(c2Chu);
             }
         }
 

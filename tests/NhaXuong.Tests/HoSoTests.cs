@@ -1,0 +1,171 @@
+using System.Collections.Generic;
+using System.IO;
+using System.Linq;
+using NhaXuong.Core.LuuTru;
+using NhaXuong.Core.QuyTac;
+using NhaXuong.Drawing.BoCuc;
+using NhaXuong.Drawing.BoGhi;
+using NhaXuong.Drawing.CauHinh;
+using NhaXuong.Drawing.HoSo;
+using NhaXuong.Drawing.TrungGian;
+using Xunit;
+
+namespace NhaXuong.Tests
+{
+    /// <summary>Mốc 5 – luồng A: xếp tờ, đánh số, danh mục, khung tên, xuất PDF/DXF.</summary>
+    public class HoSoTests
+    {
+        private static (BoHoSo Bo, XepHoSo Xep, ChuanBanVe C, CauHinhHoSo Ch) Tao(string tep, string kho = "A1")
+        {
+            var ct = DocGhiMoHinh.DocTep(Path.Combine(TroGiup.ThuMucMau, tep)).CongTrinh!;
+            var m = DungMoHinh.Dung(ct).MoHinh!;
+            var c = ChuanBanVe.MacDinh();
+            var ch = CauHinhHoSo.MacDinh();
+            ch.KhoGiay = kho;
+            var xep = new XepHoSo(m, c, ch, null, "01/01/2027");
+            return (xep.Tao(), xep, c, ch);
+        }
+
+        private static IEnumerable<string> ChuKhungTen(ToHoSo t) =>
+            t.Giay.ThucThe.Where(e => e.ThuocKhungTen).OfType<Chu>().Select(x => x.NoiDung);
+
+        [Theory]
+        [InlineData("mau1_thep_1nhip_24x72.json")]
+        [InlineData("mau2_thep_2nhip_2x30x120.json")]
+        [InlineData("mau3_btct_18x54_van_phong.json")]
+        public void MauA1_TuKiemTraSach_SoToLienTuc(string tep)
+        {
+            var (bo, xep, c, _) = Tao(tep);
+            var loi = KiemTraHoSo.KiemTra(bo, c, xep.VungDung, xep.OKhungTen);
+            Assert.True(loi.Count == 0, string.Join("\n", loi));
+
+            Assert.Equal(LoaiToHoSo.Bia, bo.To[0].Loai);
+            Assert.Equal(LoaiToHoSo.DanhMuc, bo.To[1].Loai);
+            Assert.Contains(bo.To, t => t.Loai == LoaiToHoSo.GhiChuChung);
+            var ds = bo.ToDanhSo.ToList();
+            Assert.Equal(bo.To.Count - 1, ds.Count);
+            for (int i = 0; i < ds.Count; i++)
+            {
+                Assert.EndsWith($"KT-{i + 1:00}", ds[i].KyHieu);
+                Assert.Equal($"{i + 1:00}/{ds.Count:00}", ds[i].SoTo);
+            }
+            // Đủ các loại bản vẽ, đúng thứ tự bộ.
+            var ma = ds.SelectMany(t => t.MaHinh).ToList();
+            string[] thuTu = { "MB-DINH-VI", "MB-KIEN-TRUC", "MB-MAI", "MAT-DUNG-1", "MAT-CAT-", "CT-THANG-", "THONG-KE-CUA" };
+            var viTri = thuTu.Select(p => ma.FindIndex(x => x.StartsWith(p))).ToList();
+            Assert.DoesNotContain(-1, viTri);
+            Assert.Equal(viTri.OrderBy(x => x), viTri);
+            // Mỗi tờ bản vẽ: tỷ lệ in trong bộ 1:50…1:200 (bảng không có tỷ lệ).
+            foreach (var t in ds.Where(t => t.Loai == LoaiToHoSo.BanVe))
+                Assert.All(t.CacTyLe, s => Assert.Contains(s, new[] { 10, 20, 25, 50, 100, 150, 200 }));
+        }
+
+        [Fact]
+        public void KhungTen_TuDienThongTinDuAn()
+        {
+            var (bo, _, _, _) = Tao("mau1_thep_1nhip_24x72.json");
+            var t = bo.ToDanhSo.First(x => x.MaHinh.Contains("MB-DINH-VI"));
+            var chu = string.Join("|", ChuKhungTen(t));
+            Assert.Contains(t.KyHieu, chu);
+            Assert.Contains(t.SoTo, chu);
+            Assert.Contains(t.TyLe, chu);
+            Assert.Contains("01/01/2027", chu);
+            Assert.Contains("THIẾT KẾ CƠ SỞ", chu); // giai đoạn mặc định từ ho_so.json
+            Assert.Equal("1:150", t.TyLe);
+        }
+
+        [Fact]
+        public void DanhMuc_KhopSoToThucTe()
+        {
+            var (bo, _, _, _) = Tao("mau2_thep_2nhip_2x30x120.json");
+            var chu = bo.To.Where(t => t.Loai == LoaiToHoSo.DanhMuc)
+                .SelectMany(t => t.Giay.ThucThe.Where(e => !e.ThuocKhungTen).OfType<Chu>().Select(x => x.NoiDung)).ToList();
+            foreach (var t in bo.ToDanhSo) Assert.Contains(t.KyHieu, chu);
+            Assert.Contains(chu, s => s.Contains($"{bo.ToDanhSo.Count()} tờ"));
+        }
+
+        [Fact]
+        public void KhoA3_TachHinhLon_ChiTietThangNhieuTo()
+        {
+            var (a1, _, _, _) = Tao("mau1_thep_1nhip_24x72.json");
+            var (bo, _, _, _) = Tao("mau1_thep_1nhip_24x72.json", "A3");
+            Assert.True(bo.To.Count > a1.To.Count);
+            Assert.All(bo.To, t => { Assert.Equal(420, t.Giay.RongGiay); Assert.Equal(297, t.Giay.CaoGiay); });
+            Assert.Contains(bo.To, t => t.Ten.Contains("(PHẦN 1/"));
+            var thang = bo.To.Where(t => t.MaHinh.Contains("CT-THANG-T1")).ToList();
+            Assert.True(thang.Count > 1);
+            Assert.All(thang, t => Assert.Contains("(TỜ ", t.Ten));
+            var so = bo.ToDanhSo.Select(t => t.So).ToList();
+            Assert.Equal(Enumerable.Range(1, so.Count), so);
+        }
+
+        [Fact]
+        public void ChiaDoan_PhuDuBeRong_UuTienDuongTruc()
+        {
+            var truc = Enumerable.Range(0, 21).Select(i => i * 6000.0).ToList();
+            var d = XepHoSo.ChiaDoan(120000, 70000, truc);
+            Assert.Equal(2, d.Count);
+            Assert.Equal(0, d[0].A);
+            Assert.Equal(120000, d[^1].B);
+            for (int i = 0; i + 1 < d.Count; i++) Assert.Equal(d[i].B, d[i + 1].A);
+            Assert.All(d, x => Assert.True(x.B - x.A <= 70000 + 1e-6));
+            Assert.Contains(d[0].B, truc);
+            Assert.Single(XepHoSo.ChiaDoan(50000, 70000, truc));
+        }
+
+        [Fact]
+        public void XuatPdfVaDxf_DungSoTrangVaKhoGiay()
+        {
+            var (bo, _, c, _) = Tao("mau1_thep_1nhip_24x72.json");
+            var thuMuc = Path.Combine(Path.GetTempPath(), "nhaxuong_hoso_" + System.Guid.NewGuid().ToString("N"));
+            Directory.CreateDirectory(thuMuc);
+            try
+            {
+                var pdf = Path.Combine(thuMuc, "kt.pdf");
+                new BoGhiPdf().Ghi(bo, c, pdf, "Thử");
+                using (var doc = PdfSharp.Pdf.IO.PdfReader.Open(pdf, PdfSharp.Pdf.IO.PdfDocumentOpenMode.Import))
+                {
+                    Assert.Equal(bo.To.Count, doc.PageCount);
+                    foreach (PdfSharp.Pdf.PdfPage p in doc.Pages)
+                    {
+                        Assert.Equal(841 / 25.4 * 72, p.Width.Point, 0);
+                        Assert.Equal(594 / 25.4 * 72, p.Height.Point, 0);
+                    }
+                }
+
+                var tep = new BoGhiHoSoDxf().Ghi(bo, c, Path.Combine(thuMuc, "dxf"), false, "kt");
+                Assert.Equal(bo.To.Count, tep.Count);
+                for (int i = 0; i < tep.Count; i++)
+                {
+                    var t = bo.To[i];
+                    var d = netDxf.DxfDocument.Load(tep[i]);
+                    var lay = d.Layouts.Single(l => l.Name != netDxf.Objects.Layout.ModelSpaceName);
+                    Assert.Equal(t.KyHieu == "" ? "BIA" : t.KyHieu, lay.Name);
+                    Assert.Equal(t.Giay.RongGiay, lay.MaxLimit.X, 3);
+                    d.Entities.ActiveLayout = lay.Name;
+                    var vp = d.Entities.Viewports.Count(v => v.Layer.Name == BoGhiHoSoDxf.LopKhungNhin);
+                    Assert.Equal(t.KhungNhin.Count, vp);
+                }
+
+                var gop = Path.Combine(thuMuc, "gop.dxf");
+                new BoGhiHoSoDxf().Ghi(bo, c, gop, true);
+                Assert.Equal(bo.To.Count, netDxf.DxfDocument.Load(gop).Layouts.Count - 1);
+            }
+            finally { Directory.Delete(thuMuc, true); }
+        }
+
+        [Fact]
+        public void TyLeIn_KhoangCachTrucTrenGiayDungTyLe()
+        {
+            // Khung nhìn MB định vị: hai đầu trục 1 và 2 (bước 6000) trên giấy cách đúng 6000 / tỷ lệ.
+            var (bo, _, _, _) = Tao("mau1_thep_1nhip_24x72.json");
+            var t = bo.ToDanhSo.First(x => x.MaHinh.Contains("MB-DINH-VI"));
+            var kn = t.KhungNhin.Single();
+            var dau = kn.Nguon.ThucThe.OfType<Chu>().Where(x => x.VaiTro == VaiTroChu.DauTruc).ToList();
+            var a = dau.Where(x => x.NoiDung == "1").OrderBy(x => x.ViTri.Y).First();
+            var b = dau.Where(x => x.NoiDung == "2").OrderBy(x => x.ViTri.Y).First();
+            double giay = System.Math.Abs(kn.LenGiay(b.ViTri).X - kn.LenGiay(a.ViTri).X);
+            Assert.Equal(6000.0 / kn.TyLe, giay, 3);
+        }
+    }
+}

@@ -153,10 +153,50 @@
 - Chi tiết liên kết, bậc thép vẽ theo cấu tạo điển hình (kích thước bản mã, bulông lấy cấu hình), chưa tính.
 - Chưa mở thử DXF bằng AutoCAD thật; ảnh PNG render bằng ezdxf.
 
+## Mốc 5 – Luồng A: Trình bày và xuất hồ sơ (hoàn thành, chờ kỹ sư soát bộ PDF)
+
+Nhánh gốc: `claude/project-thread-cd12w6` (PR 7, đã chứa code mốc 2–4 của PR 3, 5, 7).
+
+### Đã làm
+- **Lệnh mới** `nhaxuong xuat <file.json> --kho A1 --pdf <ten.pdf>`: dựng mô hình, sinh mọi hình, xếp thành bộ tờ, xuất **một PDF nhiều trang** (vector, đúng khổ, đúng thứ tự tờ) và **DXF mỗi tờ một layout** (mặc định mỗi tờ một tệp trong `<ten>_DXF/`; `--dxf-gop` hoặc `ho_so.json` → `dxf.gop` để gộp một tệp nhiều layout). Tuỳ chọn `--dxf <đường dẫn>`, `--ho-so <tep.json>`, `--png <thư mục>` (render từng trang PDF để soát), cùng các tuỳ chọn cấu hình của lệnh `ve`.
+- **Khung tên theo mẫu công ty (TCVN 5571)**: bố cục là danh sách ô trong `chuan_ban_ve.json` → `khungTen.mau` (toạ độ, kiểu ô, nhãn, trường, cỡ chữ), công ty thay được mà không sửa code. Tự điền từ mô hình: tên công trình, chủ đầu tư, hạng mục, giai đoạn, tên tờ, ký hiệu, số tờ "n/N", tỷ lệ, ngày; người ký (chủ nhiệm, chủ trì, thiết kế, vẽ, kiểm tra) lấy `thongTin.nguoiKy` trong mô hình, bỏ trống thì lấy cấu hình. Mô hình thêm `thongTin.giaiDoan`, `thongTin.nguoiKy` (tuỳ chọn, tệp cũ vẫn đọc được).
+- **Tự xếp tờ** (`HoSo/XepHoSo`): mỗi bản vẽ sinh ở dạng *khung nhìn* (hình + bảng ghi chú, không khung): MB định vị, MB kiến trúc, MB từng tầng văn phòng, MB mái, 4 mặt đứng, mặt cắt, chi tiết cầu thang, thống kê cửa và **tờ mới CHI TIẾT CỬA (MẶT ĐỨNG)** (mặt đứng từng mã cửa, kích thước, bậu, ghi chú). Tỷ lệ tự chọn 1:100 → 1:150 → 1:200 cho vừa vùng vẽ (mặt cắt thử 1:50 trước), chừa lề và chỗ khung tên; nếu ở tỷ lệ đó còn chữ chồng chữ thì thử tỷ lệ kế. Hình cùng nhóm (mặt đứng / mặt cắt / cửa) xếp chung tờ khi vừa (thuật toán MaxRects). Hình quá lớn cho khổ: tách thành lưới nhiều tờ, đường cắt ưu tiên trùng trục, có **đường nối (MATCH LINE) ghi số tờ bên kia** và tên "(PHẦN i/n)". Chi tiết cầu thang không vừa khổ (A3) thì chia hình sang nhiều tờ "(TỜ i/n)", bảng chia theo cột.
+- **Đánh số tờ** `<mã hồ sơ>-KT-01, 02…` (tiền tố, số bắt đầu, số chữ số cấu hình được), số tờ "01/15"; tham chiếu chéo (ký hiệu mặt cắt, "xem chi tiết thang tờ …", thống kê cửa) tính lại đến khi số tờ ổn định, nên thêm/bớt hình tự cập nhật.
+- **Tờ DANH MỤC BẢN VẼ** (STT, ký hiệu, tên, tỷ lệ, khổ, ghi chú, "Tổng cộng n tờ"); số tờ danh mục tự tăng nếu bảng dài.
+- **Tờ GHI CHÚ CHUNG – KÝ HIỆU – QUY CÁCH VẬT LIỆU**: ghi chú chung từ `ho_so.json`, bảng ký hiệu (đầu trục, cao độ, mặt cắt, chi tiết, cửa, vật liệu), quy cách vật liệu lấy từ mô hình (tôn mái, tường, nền, cửa…) + dòng cấu hình thêm.
+- **BÌA HỒ SƠ**: tên công trình, hạng mục, địa điểm, chủ đầu tư, phần, mã hồ sơ, giai đoạn, đơn vị tư vấn, thời gian, ô ký (cấu hình `ho_so.json` → `bia`).
+- **PDF** bằng PDFsharp 6.1.1 (MIT): nét theo bề dày lớp, kiểu đường đứt theo tỷ lệ, hatch, kích thước, block, chữ font Arial (không có thì Liberation Sans / DejaVu Sans; đổi bằng biến `NHAXUONG_FONT_DIR`). **DXF**: model space tỷ lệ thật, mỗi tờ một layout khổ giấy thật, mỗi hình một viewport (lớp `KT-VIEWPORT` không in) đúng tỷ lệ, kiểu kích thước riêng cho từng tỷ lệ, cài đặt in monochrome.ctb.
+- **Tự kiểm tra bộ hồ sơ** (`BoCuc/KiemTraHoSo`, CLI trả mã 3 nếu có vấn đề): khổ tờ, khung tên có ký hiệu / số tờ / tỷ lệ, khung nhìn trong khung và không đè khung tên, không chồng nhau, nội dung không bị cắt (trừ chỗ tách có đường nối), **chữ in ≥ 1,8 mm**, tự kiểm tra chữ chồng chữ trong từng hình, số tờ liên tục, danh mục đủ mọi ký hiệu tờ.
+- **Đo tỷ lệ in**: `tools/do_ty_le.py` đo khoảng cách hai đầu trục trên trang PDF × mẫu số tỷ lệ so với kích thước thật.
+- **Test**: 150 test (thêm 9): 3 mẫu A1 tự kiểm tra sạch, số tờ liên tục, đúng thứ tự bộ; khung tên tự điền; danh mục khớp số tờ; A3 tách hình và chia tờ chi tiết thang; chia đoạn theo trục; PDF đúng số trang và khổ; DXF mỗi tờ một layout, số viewport = số hình, tệp gộp đủ layout; khoảng cách trục trên giấy đúng tỷ lệ.
+
+### Kết quả 3 mẫu (`mau/ket_qua_moc5/`: PDF A1 + DXF theo tờ; mọi tờ qua tự kiểm tra, đã soát PNG từng trang bằng mắt)
+| Mẫu | Trang PDF | Tờ | Tỷ lệ |
+|---|---|---|---|
+| 1. Thép 1 nhịp 24 × 72 m | 12 | bìa + KT-01…11 | MB 1:150; 3 mặt đứng chung tờ; MC 1-1 1:50, 2-2 1:150; thang + thống kê/chi tiết cửa "NHƯ HÌNH" |
+| 2. Thép 2 nhịp 2 × 30 × 120 m | 16 | bìa + KT-01…15 | MB định vị / kiến trúc / mái 1:200 tách 2 tờ có đường nối; 2 tờ chi tiết thang (T1, T2) |
+| 3. BTCT 18 × 54 m + văn phòng 2 tầng | 14 | bìa + KT-01…13 | MB 1:100–1:150, MB tầng văn phòng 1:50, mặt đứng 1:100 |
+
+Đo trên PDF mẫu 1, tờ KT-03 (1:150): trục 1–2 = 40,00 mm giấy → 6000 mm; A–B = 160,00 mm → 24000 mm; 1–13 = 480,00 mm → 72000 mm (sai 0,00 %). Mẫu 2 (1:200) A–B → 30000 mm, mẫu 3 (1:100) 1–2 → 6000 mm, đều đúng. Khổ trang PDF 841 × 594 mm (A1), 420 × 297 mm (A3).
+
+Khổ A3 (`--kho A3`): mẫu 1 / 2 / 3 ra 33 / 59 / 41 trang, các mặt bằng tách 2–6 tờ; tự kiểm tra còn 1 / 13 / 13 chỗ chữ chồng ở các tờ đã tách (mặt bằng, mặt cắt, chi tiết thang; chữ dày ở tỷ lệ nhỏ) — xem hạn chế.
+
+### Quyết định
+1. Bản vẽ sinh một lần ở dạng khung nhìn rồi đặt lên tờ; PDF và DXF dùng chung cấu trúc `BoHoSo` nên thứ tự, số tờ, danh mục luôn khớp.
+2. Thêm 1:150 vào tỷ lệ ưu tiên (`chuan_ban_ve.json` → `tyLeUuTien`: 100, 150, 200); lệnh `ve` cũng dùng (mẫu 1 MB định vị nay 1:150).
+3. DWG: phần mềm xuất DXF (AutoCAD mở trực tiếp, Save As DWG hoặc chuyển hàng loạt bằng ODA File Converter); không nhúng thư viện DWG thương mại.
+4. Font PDF: dùng Arial nếu máy có, không thì Liberation Sans (cùng số đo). Chữ đậm/thường theo kiểu chữ của chuẩn bản vẽ.
+
+### Hạn chế đã biết
+- Khổ A3: các tờ tách của mặt bằng, mặt cắt, chi tiết thang còn vài chữ chồng (tự kiểm tra báo rõ tờ, chữ); khổ chuẩn của công ty là A1.
+- Chưa mở thử bằng AutoCAD thật; layout/viewport đã kiểm bằng netDxf và ezdxf (render layout ra ảnh đúng).
+- Mẫu khung tên mặc định là bố cục TCVN 5571 chung; cần thay toạ độ ô theo mẫu công ty trong `chuan_ban_ve.json`.
+- Nội dung ghi chú chung, quy cách vật liệu là mẫu, kỹ sư soát trước khi phát hành.
+
 ## Việc còn lại (đề xuất từ mốc 1)
 1. ~~Mặt đứng, mặt cắt ngang khung (cao độ đỉnh cột, vai cột, đỉnh ray, mái dốc, cửa trời) từ cùng mô hình~~ (xong ở mốc 3 luồng A); chi tiết cấu tạo theo ký hiệu chi tiết để mốc sau.
 2. ~~Bố trí cửa, mặt bằng các tầng văn phòng~~ (xong ở mốc 2 luồng A); ~~cầu thang chi tiết~~ (xong ở mốc 4 luồng A).
 3. Tải trọng theo TCVN 2737 (tĩnh tải, hoạt tải mái, gió theo vùng/địa hình, cầu trục), tổ hợp tải trọng; bắt đầu `NhaXuong.Structural`.
 4. Xuất ETABS `.e2k` cho khung phẳng/không gian.
-5. Danh mục bản vẽ, đánh số tờ tự động cho bộ hồ sơ nhiều tờ; xuất PDF.
+5. ~~Danh mục bản vẽ, đánh số tờ tự động cho bộ hồ sơ nhiều tờ; xuất PDF~~ (xong ở mốc 5 luồng A).
 6. Thay `chuan_ban_ve.json` bằng chuẩn công ty, đối chiếu giới hạn khe nhiệt với TCVN 5575:2024.

@@ -57,7 +57,9 @@ namespace NhaXuong.Drawing.BanVe
         private void DamBaoChuanBi() { if (!_daChuanBi) { ChuanBi(); _daChuanBi = true; } }
 
         protected override Hop HopNha { get { DamBaoChuanBi(); return new Hop(U0, Z0, U1, Z1); } }
-        protected override IReadOnlyList<int> TyLeUuTien => new[] { 100, 200 };
+        protected override IReadOnlyList<int> TyLeUuTien => new[] { 100, 150, 200 };
+        public override IReadOnlyList<double> DuongCatUuTien { get { DamBaoChuanBi(); return _truc.Select(t => t.U).ToList(); } }
+        public override IReadOnlyList<double> DuongCatUuTienY => Array.Empty<double>();
 
         protected const double CoChuCaoDo = 2.0, CoChuGhiChu = 2.2, RongGhiChuToiDa = 62;
         private double RongChuCaoDo => _cotCao.Select(c => DoDacChu.ChieuRong(NhanCaoDo(c.Z, c.Ten), CoChuCaoDo)).DefaultIfEmpty(20).Max();

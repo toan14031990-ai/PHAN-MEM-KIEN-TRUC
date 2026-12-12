@@ -11,7 +11,8 @@ namespace NhaXuong.Drawing.BoCuc
     {
         private sealed record Vat(string MoTa, Hop Hop, int Nhom);
 
-        public static List<string> KiemTra(ToBanVe to, ChuanBanVe chuan)
+        /// <param name="khungNhin">Tờ là khung nhìn của bộ hồ sơ (không có khung giấy): "khung" là toàn bộ phạm vi tờ, không trừ lề.</param>
+        public static List<string> KiemTra(ToBanVe to, ChuanBanVe chuan, bool khungNhin = false)
         {
             var loi = new List<string>();
             double ds = 0.2 * to.TyLe; // dung sai 0,2 mm trên giấy
@@ -61,8 +62,9 @@ namespace NhaXuong.Drawing.BoCuc
                     if (v.Hop.No(-ds).CatDoan(dk.A, dk.B)) { loi.Add($"Chữ {v.MoTa} đè lên đường kích thước khác"); break; }
 
             // Mọi chữ phải nằm trong khung bản vẽ.
-            var khung = new Hop(to.GocGiay.X + chuan.Le.Trai * to.TyLe, to.GocGiay.Y + chuan.Le.Duoi * to.TyLe,
-                to.GocGiay.X + (to.RongGiay - chuan.Le.Phai) * to.TyLe, to.GocGiay.Y + (to.CaoGiay - chuan.Le.Tren) * to.TyLe);
+            var le = khungNhin ? new LeGiay { Trai = 0, Phai = 0, Tren = 0, Duoi = 0 } : chuan.Le;
+            var khung = new Hop(to.GocGiay.X + le.Trai * to.TyLe, to.GocGiay.Y + le.Duoi * to.TyLe,
+                to.GocGiay.X + (to.RongGiay - le.Phai) * to.TyLe, to.GocGiay.Y + (to.CaoGiay - le.Tren) * to.TyLe);
             // Hatch: biên phải khép kín, có diện tích, không tự cắt (tứ giác), nằm trong khung.
             foreach (var h in to.ThucThe.OfType<ToMau>())
             {

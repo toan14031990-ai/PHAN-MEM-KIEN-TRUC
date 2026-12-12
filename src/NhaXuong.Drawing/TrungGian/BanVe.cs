@@ -25,6 +25,8 @@ namespace NhaXuong.Drawing.TrungGian
         public string Lop { get; set; } = "0";
         /// <summary>Nhóm ký hiệu (vd một mốc cao độ, một ghi chú kèm đường dẫn): bước tự kiểm tra bỏ qua va chạm trong cùng nhóm.</summary>
         public string? Nhom { get; set; }
+        /// <summary>Thuộc khung giấy / khung tên: bộ xếp tờ hồ sơ bỏ đi và vẽ lại khung tên theo số tờ của bộ.</summary>
+        public bool ThuocKhungTen { get; set; }
     }
 
     public sealed class DuongThang : ThucThe
@@ -145,6 +147,14 @@ namespace NhaXuong.Drawing.TrungGian
         public List<ThucThe> ThucThe { get; } = new();
         public Dictionary<string, KhoiVe> Khoi { get; } = new();
         public List<string> GhiChuBoCuc { get; } = new();
+        /// <summary>Khung nhìn quá lớn cho một tờ: bộ xếp tờ cần tách sang nhiều tờ.</summary>
+        public bool CanTach { get; set; }
+        /// <summary>Khung nhìn: hoành độ giấy (mm, theo gốc tờ) nên chọn làm đường cắt khi tách tờ.</summary>
+        public List<double> DuongCat { get; } = new();
+        /// <summary>Khung nhìn: tung độ giấy nên chọn làm đường cắt khi tách theo chiều đứng.</summary>
+        public List<double> DuongCatY { get; } = new();
+        /// <summary>Vị trí (mm giấy, theo gốc tờ khi vẽ) của điểm đặt tên hình: giữa, sát trên tên.</summary>
+        public Diem? ViTriTieuDe { get; set; }
 
         /// <summary>Đổi toạ độ trên giấy (mm, gốc góc dưới trái tờ) sang toạ độ mô hình.</summary>
         public Diem TuGiay(double x, double y) => new(GocGiay.X + x * TyLe, GocGiay.Y + y * TyLe);

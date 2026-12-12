@@ -25,6 +25,10 @@ Cách dùng:
   nhaxuong ve <tep.json> -o <thu_muc> [tuỳ chọn]   Kiểm tra dữ liệu, dựng mô hình, xuất bộ bản vẽ DXF:
                                                    MB định vị, MB kiến trúc, MB từng tầng văn phòng, mái,
                                                    mặt đứng, mặt cắt, chi tiết cầu thang, thống kê cửa
+  nhaxuong xuat <tep.json> --pdf <ten.pdf> [tuỳ chọn]
+                                                   Xuất BỘ HỒ SƠ KIẾN TRÚC: bìa, danh mục, ghi chú chung, các tờ
+                                                   bản vẽ đã xếp khổ (tự chọn tỷ lệ, xếp nhiều hình / tách tờ),
+                                                   khung tên đánh số KT-01…; ra 1 tệp PDF nhiều trang + DXF theo tờ
   nhaxuong kiemtra <tep.json> [tuỳ chọn]           Chỉ kiểm tra dữ liệu nhập
 
 Tuỳ chọn:
@@ -35,7 +39,15 @@ Tuỳ chọn:
   --quy-tac-kien-truc <tep.json>  Tệp quy tắc kiến trúc (tường, cửa, văn phòng, nền) thay cho mặc định
   --thu-vien-cua <tep.json>  Thư viện block cửa (thay block mặc định bằng block công ty)
   --png                      Sau khi xuất DXF, gọi tools/ve_png.py để render ảnh PNG kiểm tra
-  --ngay <dd/MM/yyyy>        Ngày ghi trong khung tên";
+  --ngay <dd/MM/yyyy>        Ngày ghi trong khung tên
+
+Tuỳ chọn riêng của lệnh xuat:
+  --kho <A1|A3|…>            Khổ giấy của cả bộ (mặc định theo cấu hình hồ sơ, A1)
+  --pdf <ten.pdf>            Tệp PDF đầu ra (bắt buộc)
+  --dxf <thu_muc|tep.dxf>    Nơi ghi DXF (mặc định: thư mục <ten>_DXF cạnh tệp PDF)
+  --dxf-gop                  Gộp mọi tờ vào một tệp DXF nhiều layout (mặc định: mỗi tờ một tệp)
+  --ho-so <tep.json>         Cấu hình bộ hồ sơ (bìa, ghi chú chung, đánh số, nhóm xếp tờ) thay cho mặc định
+  --png <thu_muc>            Render PNG từng trang PDF để soát bố cục (cần python3 + pymupdf)";
 
         public static int Main(string[] args)
         {
@@ -50,6 +62,7 @@ Tuỳ chọn:
                 {
                     "ve" => Ve(viTri[0], tuyChon),
                     "kiemtra" => KiemTra(viTri[0], tuyChon),
+                    "xuat" => Xuat(viTri[0], tuyChon),
                     _ => SaiLenh(lenh),
                 };
             }
@@ -64,8 +77,10 @@ Tuỳ chọn:
             viTri = new List<string>();
             for (int i = 0; i < a.Length; i++)
             {
-                if (a[i] == "--png") d["png"] = null;
-                else if (a[i] is "-o" or "--ra" or "--ty-le" or "--kho" or "--chuan-ban-ve" or "--quy-tac" or "--ngay" or "--quy-tac-kien-truc" or "--thu-vien-cua")
+                if (a[i] == "--png" && (i + 1 >= a.Length || a[i + 1].StartsWith("-") || a[i + 1].EndsWith(".json"))) d["png"] = null;
+                else if (a[i] == "--dxf-gop") d["dxf-gop"] = null;
+                else if (a[i] is "-o" or "--ra" or "--ty-le" or "--kho" or "--chuan-ban-ve" or "--quy-tac" or "--ngay" or "--quy-tac-kien-truc" or "--thu-vien-cua"
+                         or "--pdf" or "--dxf" or "--ho-so" or "--png")
                 {
                     if (i + 1 >= a.Length) throw new ArgumentException($"Tuỳ chọn {a[i]} cần một giá trị.");
                     d[a[i].TrimStart('-')] = a[++i];
@@ -179,6 +194,65 @@ Tuỳ chọn:
             return tongLoi > 0 ? 3 : 0;
         }
 
+        private static int Xuat(string tep, Dictionary<string, string?> tc)
+        {
+            if (!tc.TryGetValue("pdf", out var pdf) || pdf == null) throw new ArgumentException("Thiếu tệp PDF đầu ra: --pdf <ten.pdf>.");
+            var (kq, ten) = DocVaDung(tep, tc);
+            if (kq == null || !kq.ThanhCong) { Console.WriteLine("=> Không xuất hồ sơ vì dữ liệu nhập có lỗi."); return 2; }
+            var chuan = tc.TryGetValue("chuan-ban-ve", out var cb) && cb != null ? ChuanBanVe.DocTep(cb) : ChuanBanVe.MacDinh();
+            var ch = tc.TryGetValue("ho-so", out var hs) && hs != null ? CauHinhHoSo.DocTep(hs) : CauHinhHoSo.MacDinh();
+            if (tc.TryGetValue("kho", out var k) && k != null)
+            {
+                chuan.LayKhoGiay(k); // báo lỗi nếu khổ không có trong cấu hình
+                ch.KhoGiay = k;
+            }
+            if (tc.ContainsKey("dxf-gop")) ch.Dxf.Gop = true;
+            var tv = tc.TryGetValue("thu-vien-cua", out var tvp) && tvp != null ? ThuVienCua.DocTep(tvp) : ThuVienCua.MacDinh();
+            string? ngay = tc.TryGetValue("ngay", out var ng) ? ng : null;
+            var m = kq.MoHinh!;
+
+            var xep = new NhaXuong.Drawing.HoSo.XepHoSo(m, chuan, ch, tv, ngay);
+            var bo = xep.Tao();
+            foreach (var g in bo.CanhBao) Console.WriteLine("[CẢNH BÁO] " + g);
+            Console.WriteLine($"=> Bộ hồ sơ {bo.To.Count} trang (bìa + {bo.ToDanhSo.Count()} tờ đánh số), khổ {bo.KhoGiay}:");
+            foreach (var t in bo.To)
+                Console.WriteLine($"   {(t.KyHieu == "" ? "(bìa)" : t.KyHieu),-12} {t.SoTo,-6} {t.TyLe,-9} {t.Ten}" + (t.KhungNhin.Count > 1 ? $"  [{t.KhungNhin.Count} hình]" : ""));
+
+            var boPdf = new BoGhiPdf();
+            boPdf.Ghi(bo, chuan, pdf, $"{m.CongTrinh.ThongTin.Ten} – {ch.Phan}");
+            foreach (var g in boPdf.CanhBao) Console.WriteLine("[CẢNH BÁO] " + g);
+            Console.WriteLine($"=> Đã xuất PDF {pdf} ({bo.To.Count} trang, font {Path.GetFileName(FontNhaXuong.TepThuong)} / {Path.GetFileName(FontNhaXuong.TepDam)}).");
+
+            string goc = Path.Combine(Path.GetDirectoryName(Path.GetFullPath(pdf)) ?? ".", Path.GetFileNameWithoutExtension(pdf));
+            string dxf = tc.TryGetValue("dxf", out var dx) && dx != null ? dx : (ch.Dxf.Gop ? goc + ".dxf" : goc + "_DXF");
+            var tepDxf = new BoGhiHoSoDxf().Ghi(bo, chuan, dxf, ch.Dxf.Gop, ch.Dxf.Gop ? "" : ten);
+            Console.WriteLine(ch.Dxf.Gop ? $"=> Đã xuất DXF {dxf} ({bo.To.Count} layout)." : $"=> Đã xuất {tepDxf.Count} tệp DXF (mỗi tờ một layout) vào {dxf}.");
+
+            var loi = KiemTraHoSo.KiemTra(bo, chuan, xep.VungDung, xep.OKhungTen);
+            if (loi.Count > 0)
+            {
+                Console.WriteLine($"[TỰ KIỂM TRA] {loi.Count} vấn đề trình bày:");
+                foreach (var l in loi.Take(40)) Console.WriteLine("  - " + l);
+            }
+            else Console.WriteLine("[TỰ KIỂM TRA] Khung nhìn trong khung, không đè khung tên, không chồng nhau; chữ in ≥ " + chuan.KhungTen.CoChuNhoNhat + " mm; số tờ liên tục; danh mục đủ tờ; không chữ chồng chữ.");
+
+            if (tc.TryGetValue("png", out var png) && png != null) PdfRaPng(pdf, png);
+            return loi.Count > 0 ? 3 : 0;
+        }
+
+        private static void PdfRaPng(string pdf, string thuMuc)
+        {
+            var script = TimScript("pdf_png.py");
+            if (script == null) { Console.WriteLine("[PNG] Không tìm thấy tools/pdf_png.py, bỏ qua bước render."); return; }
+            try
+            {
+                var p = Process.Start(new ProcessStartInfo("python3", $"-I \"{script}\" \"{pdf}\" \"{thuMuc}\"") { UseShellExecute = false })!;
+                p.WaitForExit();
+                Console.WriteLine(p.ExitCode == 0 ? $"[PNG] Đã render từng trang vào {thuMuc}" : "[PNG] Render thất bại (cần python3 + pymupdf).");
+            }
+            catch (Exception ex) { Console.WriteLine("[PNG] Không chạy được python3: " + ex.Message); }
+        }
+
         private static void VePng(string dxf, string kho = "A1")
         {
             var script = TimScript();
@@ -193,12 +267,12 @@ Tuỳ chọn:
             catch (Exception ex) { Console.WriteLine("[PNG] Không chạy được python3: " + ex.Message); }
         }
 
-        private static string? TimScript()
+        private static string? TimScript(string ten = "ve_png.py")
         {
             var d = new DirectoryInfo(AppContext.BaseDirectory);
             while (d != null)
             {
-                var f = Path.Combine(d.FullName, "tools", "ve_png.py");
+                var f = Path.Combine(d.FullName, "tools", ten);
                 if (File.Exists(f)) return f;
                 d = d.Parent;
             }

@@ -17,7 +17,7 @@ namespace NhaXuong.Drawing.CauHinh
         public DauTrucChuan DauTruc { get; set; } = new();
         public Dictionary<string, double[]> KhoGiay { get; set; } = new();
         public LeGiay Le { get; set; } = new();
-        public List<int> TyLeUuTien { get; set; } = new() { 100, 200 };
+        public List<int> TyLeUuTien { get; set; } = new() { 100, 150, 200 };
         public List<int> TyLeDuPhong { get; set; } = new() { 250, 500 };
         public KhungTenChuan KhungTen { get; set; } = new();
 
@@ -77,8 +77,34 @@ namespace NhaXuong.Drawing.CauHinh
         public double Cao { get; set; } = 60;
         public ThongTinCongTy CongTy { get; set; } = new();
         public NguoiKy NguoiKy { get; set; } = new();
+        /// <summary>Mẫu khung tên của công ty: danh sách ô (toạ độ mm trong khung tên, gốc góc dưới trái). Bỏ trống thì dùng mẫu TCVN 5571 mặc định.</summary>
+        public List<OKhungTen> Mau { get; set; } = new();
+        /// <summary>Cỡ chữ nhỏ nhất cho phép trên giấy in (mm), dùng cho bước tự kiểm tra hồ sơ.</summary>
+        public double CoChuNhoNhat { get; set; } = 1.8;
+    }
+
+    /// <summary>Một ô của mẫu khung tên.
+    /// Kiểu: "NhanTrai" (nhãn bên trái, giá trị tiếp sau), "NhanTren" (nhãn nhỏ phía trên, giá trị căn giữa phía dưới),
+    /// "Giua" (chỉ giá trị, căn giữa, tự xuống dòng), "CongTy" (tên + địa chỉ công ty), "Ky" (ô ký, chỉ kẻ khung).
+    /// Trường: CongTy, ChuDauTu, CongTrinh, HangMuc, GiaiDoan, TenBanVe, TyLe, Ngay, KyHieu, SoTo, ChuNhiem, ChuTri, ThietKe, Ve, KiemTra; bỏ trống = chỉ ghi nhãn.</summary>
+    public sealed class OKhungTen
+    {
+        public double X { get; set; }
+        public double Y { get; set; }
+        public double Rong { get; set; }
+        public double Cao { get; set; }
+        public string Kieu { get; set; } = "NhanTrai";
+        public string Nhan { get; set; } = "";
+        public string Truong { get; set; } = "";
+        /// <summary>Cỡ chữ giá trị (mm giấy).</summary>
+        public double CoChu { get; set; } = 2.5;
+        /// <summary>Kiểu NhanTrai: bề rộng phần nhãn (mm).</summary>
+        public double RongNhan { get; set; } = 28;
+        public bool Dam { get; set; } = true;
+        /// <summary>Không kẻ khung ô (ô chỉ để ghi chữ).</summary>
+        public bool KhongKe { get; set; }
     }
 
     public sealed class ThongTinCongTy { public string Ten { get; set; } = ""; public string DiaChi { get; set; } = ""; public string ChungChi { get; set; } = ""; }
-    public sealed class NguoiKy { public string ChuNhiem { get; set; } = ""; public string ChuTri { get; set; } = ""; public string ThietKe { get; set; } = ""; public string KiemTra { get; set; } = ""; }
+    public sealed class NguoiKy { public string ChuNhiem { get; set; } = ""; public string ChuTri { get; set; } = ""; public string ThietKe { get; set; } = ""; public string Ve { get; set; } = ""; public string KiemTra { get; set; } = ""; }
 }
