@@ -53,7 +53,9 @@ namespace NhaXuong.Drawing.BanVe
             public Action<Hinh> Ve = _ => { };
             /// <summary>Gốc giấy (mm) của điểm cục bộ (U0, V0) sau khi xếp.</summary>
             public double X, Y;
-            public double Rong => (U1 - U0) / TyLe + LeTrai + LePhai;
+            public double RongHinh => (U1 - U0) / TyLe + LeTrai + LePhai;
+            /// <summary>Bề rộng chiếm chỗ: không nhỏ hơn tên hình (chữ 3,5 đậm) để tên hai hình cạnh nhau không chồng.</summary>
+            public double Rong => Math.Max(RongHinh, DoDacChu.ChieuRong(Ten, 3.5, dam: true) + 4);
             public double Cao => (V1 - V0) / TyLe + LeDuoi + LeTren + ChoTen;
             public const double ChoTen = 11;
         }
@@ -75,7 +77,7 @@ namespace NhaXuong.Drawing.BanVe
 
             // Thử tỷ lệ hình chính 1:50 → 1:100; chi tiết 1:10 → 1:20.
             List<Hinh>? chon = null; int tyLeChinh = 50;
-            foreach (var (tm, tc, tct) in new[] { (25, 25, 10), (50, 25, 10), (50, 50, 10), (50, 50, 20), (100, 50, 20), (100, 100, 25) })
+            foreach (var (tm, tc, tct) in new[] { (25, 25, 10), (50, 25, 10), (50, 50, 10), (50, 50, 20), (100, 50, 20), (100, 100, 25), (200, 150, 25), (200, 200, 25) })
             {
                 var ds = TaoHinh(tm, tc, tct);
                 if (Xep(ds, x0, y0, x1, y1)) { chon = ds; tyLeChinh = tc; break; }
@@ -103,6 +105,63 @@ namespace NhaXuong.Drawing.BanVe
             return _to;
         }
 
+        /// <summary>Như <see cref="Tao"/>, nhưng khi mọi hình không vừa một tờ (vd khổ A3) thì chia hình sang nhiều tờ cùng khổ
+        /// (mỗi hình giữ nguyên, không cắt); các bảng thông số đặt ở tờ cuối.</summary>
+        public List<ToBanVe> TaoNhieuTo()
+        {
+            var (rong, cao) = _c.LayKhoGiay(_tc.KhoGiay);
+            var le = _c.Le;
+            double x0 = le.Trai + KhoangHo, y0 = le.Duoi + KhoangHo, x1 = rong - le.Phai - 2 * KhoangHo - _c.KhungTen.Rong, y1 = cao - le.Tren - KhoangHo;
+            var bangs = ChuanBiBang();
+            // Cột bảng bên phải, phía trên khung tên.
+            double hCot = (cao - le.Tren - KhoangHo) - (le.Duoi + _c.KhungTen.Cao + KhoangHo);
+            var nhomBang = new List<List<BangChuanBi>>();
+            foreach (var bg in bangs)
+            {
+                double dung = nhomBang.Count == 0 ? double.MaxValue : nhomBang[nhomBang.Count - 1].Sum(x => x.Cao + KhoangHo);
+                if (nhomBang.Count == 0 || dung + bg.Cao > hCot + 1e-6) nhomBang.Add(new List<BangChuanBi>());
+                nhomBang[nhomBang.Count - 1].Add(bg);
+            }
+            var bo = new[] { (25, 25, 10), (50, 25, 10), (50, 50, 10), (50, 50, 20), (100, 50, 20), (100, 100, 25), (200, 150, 25), (200, 200, 25) };
+            if (nhomBang.Count <= 1)
+                for (int i0 = 0; i0 < 6; i0++)
+                    if (Xep(TaoHinh(bo[i0].Item1, bo[i0].Item2, bo[i0].Item3), x0, y0, x1, y1)) return new List<ToBanVe> { Tao() };
+
+            // Chọn bộ tỷ lệ lớn nhất mà từng hình riêng lẻ vừa một tờ, rồi chia trang tham lam theo thứ tự; bảng chia theo cột.
+            List<Hinh>? chon = null; int tyLe = 100;
+            foreach (var (tm, tc, tct) in bo)
+            {
+                var ds = TaoHinh(tm, tc, tct);
+                if (ds.All(h => Xep(new List<Hinh> { h }, x0, y0, x1, y1))) { chon = ds; tyLe = tc; break; }
+            }
+            if (chon == null) return new List<ToBanVe> { Tao() };
+            var trang = new List<List<Hinh>>();
+            int i = 0;
+            while (i < chon.Count)
+            {
+                var tr = new List<Hinh> { chon[i++] };
+                while (i < chon.Count && Xep(tr.Concat(new[] { chon[i] }).ToList(), x0, y0, x1, y1)) tr.Add(chon[i++]);
+                trang.Add(tr);
+            }
+            while (trang.Count < nhomBang.Count) trang.Add(new List<Hinh>());
+            var kq = new List<ToBanVe>();
+            for (int k = 0; k < trang.Count; k++)
+            {
+                if (trang[k].Count > 0) Xep(trang[k], x0, y0, x1, y1);
+                _daDat.Clear(); _dan.Clear(); _gc.Clear();
+                _s = tyLe;
+                _to = new ToBanVe { Ten = trang.Count == 1 ? TieuDeTo : $"{TieuDeTo} (TỜ {k + 1}/{trang.Count})", KhoGiay = _tc.KhoGiay, TyLe = tyLe, RongGiay = rong, CaoGiay = cao, KyHieu = KyHieuTo(), GocGiay = new Diem(0, 0) };
+                _g = new ToGiay(_to, _c);
+                _g.VeKhung();
+                foreach (var h in trang[k]) { _h = h; h.Ve(h); VeTenHinh(h); }
+                // Bảng: nhóm cuối về tờ cuối, các nhóm trước lùi dần lên các tờ trước.
+                int ib = k - (trang.Count - nhomBang.Count);
+                VeBangVaKhungTen(ib >= 0 && ib < nhomBang.Count ? nhomBang[ib] : new List<BangChuanBi>(), true);
+                kq.Add(_to);
+            }
+            return kq;
+        }
+
         /// <summary>Xếp các hình theo hàng (trái → phải, trên → dưới), mỗi hàng căn đáy theo hình cao nhất.</summary>
         private static bool Xep(List<Hinh> ds, double x0, double y0, double x1, double y1, bool epBuoc = false)
         {
@@ -117,7 +176,7 @@ namespace NhaXuong.Drawing.BanVe
                 double x = x0 + Math.Max(0, du);
                 foreach (var h in hang)
                 {
-                    h.X = x + h.LeTrai;
+                    h.X = x + h.LeTrai + (h.Rong - h.RongHinh) / 2;
                     h.Y = y - hMax + Hinh.ChoTen + h.LeDuoi + (hMax - h.Cao);
                     x += h.Rong + Math.Max(6, du);
                 }
@@ -129,7 +188,7 @@ namespace NhaXuong.Drawing.BanVe
 
         private void VeTenHinh(Hinh h)
         {
-            double xm = h.X - h.LeTrai + h.Rong / 2, yb = h.Y - h.LeDuoi - 2;
+            double xm = h.X - h.LeTrai + h.RongHinh / 2, yb = h.Y - h.LeDuoi - 2;
             double co = 3.5;
             _g.Chu(h.Ten, xm, yb - co, co, CanLe.GiuaDuoi, "NX_TIEUDE", VaiTroChu.TieuDe);
             double w = DoDacChu.ChieuRong(h.Ten, co, dam: true);
@@ -574,7 +633,7 @@ namespace NhaXuong.Drawing.BanVe
                     _to.Them(new DuongThang("KT-CHITIET", dich, mep) { Nhom = nhom });
                     _to.Them(new DuongTron("KT-CHITIET", dich, 0.4 * _s) { Nhom = nhom });
                     _to.Them(new Chu { Lop = "KT-CHITIET", NoiDung = so.ToString(), ViTri = new Diem(tam.X, tam.Y + 1.5 * _s), ChieuCao = G(2.2), CanLe = CanLe.Giua, KieuChu = "NX_TIEUDE", Nhom = nhom });
-                    _to.Them(new Chu { Lop = "KT-CHITIET", NoiDung = "--", ViTri = new Diem(tam.X, tam.Y - 1.5 * _s), ChieuCao = G(1.6), CanLe = CanLe.Giua, Nhom = nhom });
+                    _to.Them(new Chu { Lop = "KT-CHITIET", NoiDung = "--", ViTri = new Diem(tam.X, tam.Y - 1.5 * _s), ChieuCao = G(1.8), CanLe = CanLe.Giua, Nhom = nhom });
                     _daDat.Add(hop);
                     return;
                 }

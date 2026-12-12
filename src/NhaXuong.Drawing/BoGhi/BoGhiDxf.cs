@@ -25,94 +25,124 @@ namespace NhaXuong.Drawing.BoGhi
 
         public DxfDocument TaoTaiLieu(ToBanVe to, ChuanBanVe chuan)
         {
-            var doc = new DxfDocument(PhienBan) { BuildDimensionBlocks = true };
-            doc.DrawingVariables.InsUnits = netDxf.Units.DrawingUnits.Millimeters;
-            doc.DrawingVariables.LtScale = to.TyLe;
-            doc.DrawingVariables.LwDisplay = true;
+            var tl = TaiLieuDxf.KhoiTao(chuan, PhienBan, to.TyLe);
+            tl.ThemKhoi(to);
+            var dim = tl.KieuKichThuoc(to.TyLe);
+            foreach (var t in to.ThucThe) tl.ThemThucThe(t, dim, new Diem(0, 0), null);
+            return tl.Doc;
+        }
 
-            var kieuNet = new Dictionary<string, Linetype>(StringComparer.OrdinalIgnoreCase)
-            {
-                ["Continuous"] = Linetype.Continuous,
-            };
-            foreach (var kn in chuan.KieuNet)
-            {
-                var lt = new Linetype(kn.Ten, kn.Doan.Select(d => (LinetypeSegment)new LinetypeSimpleSegment(d)), kn.MoTa);
-                kieuNet[kn.Ten] = lt;
-                doc.Linetypes.Add(lt);
-            }
+        /// <summary>Tài liệu DXF đang dựng: layer, kiểu nét, kiểu chữ, kiểu kích thước theo tỷ lệ, block. Dùng chung cho tờ đơn và bộ hồ sơ.</summary>
+        internal sealed class TaiLieuDxf
+        {
+            public DxfDocument Doc { get; private set; } = null!;
+            private ChuanBanVe _c = null!;
+            private readonly Dictionary<string, Layer> _lop = new(StringComparer.OrdinalIgnoreCase);
+            private readonly Dictionary<string, TextStyle> _kieuChu = new(StringComparer.OrdinalIgnoreCase);
+            private readonly Dictionary<int, DimensionStyle> _dim = new();
+            public Dictionary<string, Block> Khoi { get; } = new();
+            private readonly Dictionary<string, Block> _ngoai = new(StringComparer.OrdinalIgnoreCase);
 
-            var lop = new Dictionary<string, Layer>(StringComparer.OrdinalIgnoreCase);
-            foreach (var l in chuan.Layer)
+            public static TaiLieuDxf KhoiTao(ChuanBanVe chuan, DxfVersion phienBan, double ltScale)
             {
-                var layer = new Layer(l.Ten)
+                var tl = new TaiLieuDxf { _c = chuan };
+                var doc = new DxfDocument(phienBan) { BuildDimensionBlocks = true };
+                tl.Doc = doc;
+                doc.DrawingVariables.InsUnits = netDxf.Units.DrawingUnits.Millimeters;
+                doc.DrawingVariables.LtScale = ltScale;
+                doc.DrawingVariables.LwDisplay = true;
+                var kieuNet = new Dictionary<string, Linetype>(StringComparer.OrdinalIgnoreCase) { ["Continuous"] = Linetype.Continuous };
+                foreach (var kn in chuan.KieuNet)
                 {
-                    Color = new AciColor(l.Mau),
-                    Linetype = kieuNet.TryGetValue(l.KieuNet, out var lt) ? lt : Linetype.Continuous,
-                    Lineweight = (Lineweight)l.NetIn,
-                    Description = l.MoTa,
-                };
-                lop[l.Ten] = doc.Layers.Add(layer);
+                    var lt = new Linetype(kn.Ten, kn.Doan.Select(d => (LinetypeSegment)new LinetypeSimpleSegment(d)), kn.MoTa);
+                    kieuNet[kn.Ten] = lt;
+                    doc.Linetypes.Add(lt);
+                }
+                foreach (var l in chuan.Layer)
+                {
+                    var layer = new Layer(l.Ten)
+                    {
+                        Color = new AciColor(l.Mau),
+                        Linetype = kieuNet.TryGetValue(l.KieuNet, out var lt) ? lt : Linetype.Continuous,
+                        Lineweight = (Lineweight)l.NetIn,
+                        Description = l.MoTa,
+                    };
+                    tl._lop[l.Ten] = doc.Layers.Add(layer);
+                }
+                foreach (var kc in chuan.KieuChu)
+                    tl._kieuChu[kc.Ten] = doc.TextStyles.Add(new TextStyle(kc.Ten, kc.Font) { WidthFactor = kc.HeSoRong });
+                return tl;
             }
-            Layer LayLop(string ten)
+
+            public Layer LayLop(string ten)
             {
-                if (!lop.TryGetValue(ten, out var l)) { l = doc.Layers.Add(new Layer(ten)); lop[ten] = l; }
+                if (!_lop.TryGetValue(ten, out var l)) { l = Doc.Layers.Add(new Layer(ten)); _lop[ten] = l; }
                 return l;
             }
 
-            var kieuChu = new Dictionary<string, TextStyle>(StringComparer.OrdinalIgnoreCase);
-            foreach (var kc in chuan.KieuChu)
-            {
-                var ts = new TextStyle(kc.Ten, kc.Font) { WidthFactor = kc.HeSoRong };
-                kieuChu[kc.Ten] = doc.TextStyles.Add(ts);
-            }
-            TextStyle LayKieuChu(string ten) => kieuChu.TryGetValue(ten, out var t) ? t : kieuChu.Values.First();
+            public TextStyle LayKieuChu(string ten) => _kieuChu.TryGetValue(ten, out var t) ? t : _kieuChu.Values.First();
 
-            var kt = chuan.KichThuoc;
-            var dimStyle = new DimensionStyle(kt.Ten)
+            /// <summary>Kiểu kích thước cho tỷ lệ 1:<paramref name="tyLe"/> (DIMSCALE = mẫu số). Bộ hồ sơ có nhiều tỷ lệ nên mỗi tỷ lệ một kiểu: NX_KT, NX_KT_200…</summary>
+            public DimensionStyle KieuKichThuoc(int tyLe)
             {
-                TextStyle = LayKieuChu("NX_CHU"),
-                TextHeight = chuan.CoChu.KichThuoc,
-                ArrowSize = kt.CoMuiTen,
-                DimArrow1 = LayMuiTen(kt.MuiTen),
-                DimArrow2 = LayMuiTen(kt.MuiTen),
-                DimLineExtend = kt.VuotDuongGong,
-                ExtLineExtend = kt.VuotDuongGong,
-                ExtLineOffset = 0,
-                TextOffset = kt.KhoangCachChu,
-                DimScaleOverall = to.TyLe,
-                LengthPrecision = 0,
-                FitTextMove = DimensionStyleFitTextMove.OverDimLineWithoutLeader,
-                FitDimLineForce = true,
-                DimLineColor = AciColor.ByLayer,
-                ExtLineColor = AciColor.ByLayer,
-                TextColor = AciColor.ByLayer,
-            };
-            dimStyle = doc.DimensionStyles.Add(dimStyle);
-
-            var khoi = new Dictionary<string, Block>();
-            var ngoai = new Dictionary<string, Block>(StringComparer.OrdinalIgnoreCase);
-            foreach (var kv in to.Khoi)
-            {
-                var b = new Block(kv.Key);
-                if (kv.Value.NguonNgoai is NguonKhoiNgoai ng)
+                if (_dim.TryGetValue(tyLe, out var d)) return d;
+                var kt = _c.KichThuoc;
+                string ten = _dim.Count == 0 ? kt.Ten : $"{kt.Ten}_{tyLe}";
+                var ds = new DimensionStyle(ten)
                 {
-                    var bn = NapKhoiNgoai(ng, ngoai, doc);
-                    b.Entities.Add(new Insert(bn) { Layer = Layer.Default, Scale = new Vector3(ng.TyLeX, ng.TyLeY, 1) });
+                    TextStyle = LayKieuChu("NX_CHU"),
+                    TextHeight = _c.CoChu.KichThuoc,
+                    ArrowSize = kt.CoMuiTen,
+                    DimArrow1 = LayMuiTen(kt.MuiTen),
+                    DimArrow2 = LayMuiTen(kt.MuiTen),
+                    DimLineExtend = kt.VuotDuongGong,
+                    ExtLineExtend = kt.VuotDuongGong,
+                    ExtLineOffset = 0,
+                    TextOffset = kt.KhoangCachChu,
+                    DimScaleOverall = tyLe,
+                    LengthPrecision = 0,
+                    FitTextMove = DimensionStyleFitTextMove.OverDimLineWithoutLeader,
+                    FitDimLineForce = true,
+                    DimLineColor = AciColor.ByLayer,
+                    ExtLineColor = AciColor.ByLayer,
+                    TextColor = AciColor.ByLayer,
+                };
+                d = Doc.DimensionStyles.Add(ds);
+                _dim[tyLe] = d;
+                return d;
+            }
+
+            /// <summary>Thêm các block của tờ (block trùng tên đã có thì giữ block đầu tiên).</summary>
+            public void ThemKhoi(ToBanVe to)
+            {
+                var dim = KieuKichThuoc(to.TyLe);
+                foreach (var kv in to.Khoi)
+                {
+                    if (Khoi.ContainsKey(kv.Key)) continue;
+                    var b = new Block(kv.Key);
+                    if (kv.Value.NguonNgoai is NguonKhoiNgoai ng)
+                    {
+                        var bn = NapKhoiNgoai(ng, _ngoai, Doc);
+                        b.Entities.Add(new Insert(bn) { Layer = Layer.Default, Scale = new Vector3(ng.TyLeX, ng.TyLeY, 1) });
+                    }
+                    else
+                        foreach (var t in kv.Value.ThucThe)
+                            foreach (var e in Doi(t, this, dim, true, new Diem(0, 0))) b.Entities.Add(e);
+                    Khoi[kv.Key] = Doc.Blocks.Add(b);
                 }
-                else
-                    foreach (var t in kv.Value.ThucThe)
-                        foreach (var e in Doi(t, LayLop, LayKieuChu, dimStyle, khoi, to, laTrongKhoi: true)) b.Entities.Add(e);
-                khoi[kv.Key] = doc.Blocks.Add(b);
             }
 
-            foreach (var t in to.ThucThe)
-                foreach (var e in Doi(t, LayLop, LayKieuChu, dimStyle, khoi, to, laTrongKhoi: false))
+            /// <summary>Thêm thực thể vào layout đang chọn, dời một đoạn <paramref name="dich"/> (đặt các hình khác nhau ở các vùng khác nhau của model space).</summary>
+            public void ThemThucThe(ThucThe t, DimensionStyle dim, Diem dich, string? layout)
+            {
+                foreach (var e in Doi(t, this, dim, false, dich))
                 {
-                    doc.Entities.Add(e);
+                    Doc.Entities.ActiveLayout = layout ?? netDxf.Objects.Layout.ModelSpaceName;
+                    Doc.Entities.Add(e);
                     if (e is LinearDimension dl && t is KichThuocThang k && k.ViTriChu is Diem vt)
-                        DatChuKichThuoc(dl, vt);
+                        DatChuKichThuoc(dl, vt + dich);
                 }
-            return doc;
+            }
         }
 
         /// <summary>netDxf luôn dựng chữ kích thước ở giữa đường kích thước; đặt lại chữ trong block theo vị trí bộ bố cục đã tính
@@ -158,9 +188,12 @@ namespace NhaXuong.Drawing.BoGhi
             _ => DimensionArrowhead.Closed,
         };
 
-        private static IEnumerable<EntityObject> Doi(ThucThe t, Func<string, Layer> lop, Func<string, TextStyle> kieuChu,
-            DimensionStyle dim, Dictionary<string, Block> khoi, ToBanVe to, bool laTrongKhoi)
+        private static IEnumerable<EntityObject> Doi(ThucThe t, TaiLieuDxf tl, DimensionStyle dim, bool laTrongKhoi, Diem o)
         {
+            Func<string, Layer> lop = tl.LayLop;
+            Func<string, TextStyle> kieuChu = tl.LayKieuChu;
+            var khoi = tl.Khoi;
+            Vector2 V(Diem d) => new(d.X + o.X, d.Y + o.Y);
             var layer = laTrongKhoi ? Layer.Default : lop(t.Lop);
             if (laTrongKhoi && t.Lop != "0") layer = lop(t.Lop);
             switch (t)

@@ -62,7 +62,7 @@ namespace NhaXuong.Drawing.BanVe
             bool daCat = false;
             int dem = 0;
             bool chuSo = soBac && ct.B * _giayMoiMm >= 3.0;
-            double chSo = Math.Min(2.0, Math.Max(1.6, ct.B * _giayMoiMm * 0.45));
+            double chSo = Math.Min(2.0, Math.Max(1.8, ct.B * _giayMoiMm * 0.45));
 
             foreach (var v in ct.Ve)
             {

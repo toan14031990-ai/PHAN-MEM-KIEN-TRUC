@@ -33,6 +33,19 @@ namespace NhaXuong.Core.MoHinh
         public double CotNen { get; set; }
         /// <summary>Ký hiệu hồ sơ dùng trong khung tên, ví dụ "NX01".</summary>
         public string MaHoSo { get; set; } = "";
+        /// <summary>Giai đoạn thiết kế ghi trên bìa và khung tên, ví dụ "THIẾT KẾ CƠ SỞ". Bỏ trống thì lấy cấu hình hồ sơ.</summary>
+        public string GiaiDoan { get; set; } = "";
+        /// <summary>Người ký trong khung tên (chủ nhiệm, chủ trì, thiết kế, vẽ, kiểm tra). Ô nào bỏ trống thì lấy chuẩn trình bày của công ty.</summary>
+        public NguoiKyHoSo? NguoiKy { get; set; }
+    }
+
+    public sealed class NguoiKyHoSo
+    {
+        public string ChuNhiem { get; set; } = "";
+        public string ChuTri { get; set; } = "";
+        public string ThietKe { get; set; } = "";
+        public string Ve { get; set; } = "";
+        public string KiemTra { get; set; } = "";
     }
 
     public sealed class DiaDiem

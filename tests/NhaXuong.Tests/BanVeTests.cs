@@ -24,7 +24,7 @@ namespace NhaXuong.Tests
         }
 
         [Theory]
-        [InlineData("mau1_thep_1nhip_24x72.json", 200)]
+        [InlineData("mau1_thep_1nhip_24x72.json", 150)]
         [InlineData("mau2_thep_2nhip_2x30x120.json", 200)]
         [InlineData("mau3_btct_18x54_van_phong.json", 100)]
         public void MauBanVe_TyLeVaTuKiemTra(string tep, int tyLe)

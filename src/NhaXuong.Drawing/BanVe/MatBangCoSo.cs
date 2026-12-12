@@ -21,6 +21,13 @@ namespace NhaXuong.Drawing.BanVe
         public int? TyLe { get; set; }
         public string Ngay { get; set; } = DateTime.Today.ToString("dd/MM/yyyy", CultureInfo.InvariantCulture);
         public string SoTo { get; set; } = "01/01";
+        /// <summary>Chế độ khung nhìn cho bộ hồ sơ: chỉ vẽ hình + tên hình + bảng (bảng xếp sát bên phải hình), không khung giấy, không khung tên.
+        /// Tờ trả về có RongGiay × CaoGiay đúng bằng phạm vi nội dung (mm giấy), gốc (0, 0) ở góc dưới trái nội dung.</summary>
+        public bool KhungNhin { get; set; }
+        /// <summary>Chế độ khung nhìn: kiểm tra một khối W × H (mm giấy) có đặt được lên tờ trống của bộ hay không, để chọn tỷ lệ.</summary>
+        public Func<double, double, bool>? VuaKhungNhin { get; set; }
+        /// <summary>Chế độ khung nhìn: bề rộng tối đa (mm giấy) cho hình tự xếp nhiều hàng (chi tiết cửa).</summary>
+        public double? RongKhungNhinToiDa { get; set; }
     }
 
 
@@ -62,6 +69,7 @@ namespace NhaXuong.Drawing.BanVe
 
         public virtual ToBanVe Tao()
         {
+            if (_tc.KhungNhin) return TaoKhungNhin();
             var (rong, cao) = _c.LayKhoGiay(_tc.KhoGiay);
             var bangs = ChuanBiBang();
             var (tyLe, boCucPhai, ghiChu) = ChonTyLe(rong, cao, bangs);
@@ -90,6 +98,68 @@ namespace NhaXuong.Drawing.BanVe
             VeNoiDung();
             VeTieuDe(gx + wNha / 2, gy - Chan(Phia.Duoi, _s) - 3);
             VeBangVaKhungTen(bangs, boCucPhai);
+            return _to;
+        }
+
+        /// <summary>Toạ độ mô hình ưu tiên làm đường cắt khi một hình phải tách sang nhiều tờ (trục ngang của mặt bằng, trục trên mặt đứng…).</summary>
+        public virtual IReadOnlyList<double> DuongCatUuTien => Luoi.TrucNgang.Select(t => t.ToaDo).ToList();
+        /// <summary>Toạ độ Y mô hình ưu tiên làm đường cắt khi tách hình theo chiều đứng (trục dọc của mặt bằng).</summary>
+        public virtual IReadOnlyList<double> DuongCatUuTienY => Luoi.TrucDoc.Select(t => t.ToaDo).ToList();
+
+        /// <summary>Kích thước khối khung nhìn (hình + chú thích + tên + cột bảng bên phải), mm giấy, ở tỷ lệ 1:<paramref name="s"/>.</summary>
+        private (double W, double H) KichThuocKhungNhin(double s, List<BangChuanBi> bangs, bool bangDuoi = false)
+        {
+            var (w, h) = KichThuocKhoi(s);
+            if (bangs.Count == 0) return (w, h);
+            double wCot = bangs.Max(b => b.Rong), hCot = bangs.Sum(b => b.Cao + KhoangHo) - KhoangHo + 1;
+            return bangDuoi ? (Math.Max(w, wCot), h + KhoangHo + hCot) : (w + KhoangHo + wCot, Math.Max(h, hCot));
+        }
+
+        /// <summary>Chế độ khung nhìn: chọn tỷ lệ lớn nhất trong danh sách ưu tiên mà khối vừa tờ trống của bộ (theo <see cref="TuyChonMatBang.VuaKhungNhin"/>);
+        /// không vừa ở tỷ lệ nào thì dùng tỷ lệ nhỏ nhất và đánh dấu để bộ xếp tờ tách hình sang nhiều tờ.</summary>
+        private ToBanVe TaoKhungNhin()
+        {
+            var bangs = ChuanBiBang();
+            int tyLe; bool canTach = false, bangDuoi = false;
+            var vua = _tc.VuaKhungNhin ?? ((_, _) => true);
+            bool Vua(int t, bool duoi) { var (w, h) = KichThuocKhungNhin(t, bangs, duoi); return vua(w, h); }
+            if (_tc.TyLe is int co) { tyLe = co; bangDuoi = !Vua(co, false) && Vua(co, true); }
+            else
+            {
+                // Bảng bên phải hình (ưu tiên), không vừa thì bảng xếp dưới hình.
+                var thu = TyLeUuTien.Select(t => (t, duoi: !Vua(t, false) && Vua(t, true))).FirstOrDefault(x => Vua(x.t, x.duoi));
+                if (thu.t > 0) { tyLe = thu.t; bangDuoi = thu.duoi; }
+                else { tyLe = TyLeUuTien.Last(); canTach = true; }
+            }
+            _s = tyLe;
+            var (W, H) = KichThuocKhungNhin(tyLe, bangs, bangDuoi);
+            // Vẽ trên tờ tạm có lề như tờ thật (để các bước tự tránh khung vẫn đúng), sau đó thu về đúng phạm vi nội dung.
+            double ox = _c.Le.Trai + 2, oy = _c.Le.Duoi + 2;
+            _to = new ToBanVe { Ten = TieuDeTo, KhoGiay = _tc.KhoGiay, TyLe = tyLe, RongGiay = W + ox + _c.Le.Phai + 2, CaoGiay = H + oy + _c.Le.Tren + 2, KyHieu = KyHieuTo() };
+            if (canTach) _to.GhiChuBoCuc.Add($"{TieuDeTo}: không vừa một tờ {_tc.KhoGiay} ở tỷ lệ {string.Join("/", TyLeUuTien.Select(x => "1:" + x))}; vẽ 1:{tyLe} và tách sang nhiều tờ.");
+            _to.CanTach = canTach;
+            _g = new ToGiay(_to, _c);
+
+            var hop = HopNha;
+            double wNha = hop.Rong / _s, hNha = hop.Cao / _s;
+            double gx = ox + Chan(Phia.Trai, _s);
+            double gy = oy + H - Chan(Phia.Tren, _s) - hNha;
+            KhoiGiay = new Hop(gx - Chan(Phia.Trai, _s), gy - Chan(Phia.Duoi, _s), gx + wNha + Chan(Phia.Phai, _s), gy + hNha + Chan(Phia.Tren, _s));
+            _to.GocGiay = new Diem(hop.XMin - gx * _s, hop.YMin - gy * _s);
+            VungVe = new Hop(ox, oy, ox + W, oy + H);
+
+            VeNoiDung();
+            VeTieuDe(gx + wNha / 2, gy - Chan(Phia.Duoi, _s) - 3);
+            double x = KhoiGiay.XMax + KhoangHo, y = oy + H;
+            if (bangDuoi) { x = ox; y = oy + H - KichThuocKhoi(_s).H - KhoangHo + 4; }
+            foreach (var b in bangs)
+            {
+                _g.VeBang(b.TieuDe, x, y - 5, b.Cot, b.Hang, b.CoHangTieuDe, b.HHang ?? (b.TieuDe == "GHI CHÚ" ? 5.5 : 7), b.VeO);
+                y -= b.Cao + KhoangHo;
+            }
+            var dc = DuongCatUuTien.Select(v => (v - _to.GocGiay.X) / _s).ToList();
+            var dcy = DuongCatUuTienY.Select(v => (v - _to.GocGiay.Y) / _s).ToList();
+            PhamViNoiDung.ThuGon(_to, dc, 1.5, dcy);
             return _to;
         }
 
@@ -328,12 +398,18 @@ namespace NhaXuong.Drawing.BanVe
             _daDat.Add(DoDacChu.HopBao(c));
         }
 
+        /// <summary>Nhóm của tên hình (tên + gạch chân + tỷ lệ): bộ xếp tờ bỏ nhóm này khi tách hình sang nhiều tờ và ghi tên từng phần.</summary>
+        public const string NhomTieuDeHinh = "TIEUDE-HINH";
+
         protected void VeTieuDe(double xGiay, double yGiay)
         {
             var c = _g.Chu(TieuDeTo, xGiay, yGiay - _c.CoChu.TenBanVe, _c.CoChu.TenBanVe, CanLe.GiuaDuoi, "NX_TIEUDE", VaiTroChu.TieuDe);
+            c.Nhom = NhomTieuDeHinh;
             double w = DoDacChu.ChieuRong(TieuDeTo, _c.CoChu.TenBanVe, dam: true);
-            _g.Duong("KT-CHU", xGiay - w / 2, yGiay - _c.CoChu.TenBanVe - 1.2, xGiay + w / 2, yGiay - _c.CoChu.TenBanVe - 1.2);
-            _g.Chu("TỶ LỆ 1:" + _to.TyLe, xGiay, yGiay - _c.CoChu.TenBanVe - 2.5, _c.CoChu.TyLe, CanLe.GiuaTren, "NX_CHU", VaiTroChu.TieuDe);
+            var d = new DuongThang("KT-CHU", _to.TuGiay(xGiay - w / 2, yGiay - _c.CoChu.TenBanVe - 1.2), _to.TuGiay(xGiay + w / 2, yGiay - _c.CoChu.TenBanVe - 1.2)) { Nhom = NhomTieuDeHinh };
+            _to.Them(d);
+            _g.Chu("TỶ LỆ 1:" + _to.TyLe, xGiay, yGiay - _c.CoChu.TenBanVe - 2.5, _c.CoChu.TyLe, CanLe.GiuaTren, "NX_CHU", VaiTroChu.TieuDe).Nhom = NhomTieuDeHinh;
+            _to.ViTriTieuDe = new Diem(xGiay, yGiay);
         }
 
         protected sealed class BangChuanBi
@@ -366,18 +442,9 @@ namespace NhaXuong.Drawing.BanVe
 
         protected void VeBangVaKhungTen(List<BangChuanBi> bangs, bool boCucPhai)
         {
-            var ct = _m.CongTrinh;
-            _g.VeKhungTen(new NoiDungKhungTen
-            {
-                TyLe = TyLeKhungTen,
-                ChuDauTu = ct.ThongTin.ChuDauTu,
-                CongTrinh = (ct.ThongTin.Ten + (string.IsNullOrWhiteSpace(ct.ThongTin.DiaDiem.Ten) ? "" : " – " + ct.ThongTin.DiaDiem.Ten)).ToUpperInvariant(),
-                HangMuc = ct.ThongTin.HangMuc.ToUpperInvariant(),
-                TenBanVe = TenToKhungTen,
-                KyHieu = _to.KyHieu,
-                Ngay = _tc.Ngay,
-                SoTo = _tc.SoTo,
-            });
+            var nd = NoiDungKhungTen.TuMoHinh(_m.CongTrinh.ThongTin);
+            nd.TyLe = TyLeKhungTen; nd.TenBanVe = TenToKhungTen; nd.KyHieu = _to.KyHieu; nd.Ngay = _tc.Ngay; nd.SoTo = _tc.SoTo;
+            _g.VeKhungTen(nd);
             double xPhai = _to.RongGiay - _c.Le.Phai;
             if (boCucPhai)
             {

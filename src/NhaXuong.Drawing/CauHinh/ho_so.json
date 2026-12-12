@@ -1,0 +1,48 @@
+{
+  "ghiChu": "Cấu hình bộ hồ sơ kiến trúc: khổ giấy, đánh số tờ, xếp hình lên tờ, bìa, danh mục, ghi chú chung. Thay bằng tệp công ty qua --ho-so <tep.json>. Kích thước tính bằng mm giấy.",
+  "khoGiay": "A1",
+  "tienToSoTo": "KT",
+  "soBatDau": 1,
+  "soChuSo": 2,
+  "phan": "KIẾN TRÚC",
+  "giaiDoan": "THIẾT KẾ CƠ SỞ",
+  "xepNhieuHinhMotTo": true,
+  "khoangCachHinh": 12,
+  "leTrongKhung": 6,
+  "nhomXepChung": [
+    ["MatDung"],
+    ["MatCat"],
+    ["Cua"]
+  ],
+  "dxf": {
+    "gop": false,
+    "ghiChu": "gop = false: mỗi tờ một tệp DXF (1 layout + model chứa các hình của tờ); true: một tệp DXF nhiều layout."
+  },
+  "bia": {
+    "tieuDe": "HỒ SƠ THIẾT KẾ",
+    "dongPhu": "BỘ BẢN VẼ KIẾN TRÚC",
+    "donViTuVan": "",
+    "thoiGian": "",
+    "coKhungTen": false
+  },
+  "danhMuc": {
+    "tieuDe": "DANH MỤC BẢN VẼ"
+  },
+  "ghiChuChung": {
+    "tieuDe": "GHI CHÚ CHUNG – KÝ HIỆU – QUY CÁCH VẬT LIỆU",
+    "noiDung": [
+      "Kích thước ghi trên bản vẽ tính bằng milimét (mm); cao độ tính bằng mét (m).",
+      "Cao độ ±0.000 lấy bằng cao độ nền hoàn thiện trong nhà xưởng; cao độ thực tế ngoài hiện trường theo hồ sơ san nền được duyệt.",
+      "Không đo trực tiếp trên bản vẽ; dùng kích thước ghi. Khi có sai khác giữa các bản vẽ, báo đơn vị thiết kế trước khi thi công.",
+      "Bản vẽ kiến trúc đọc cùng bản vẽ kết cấu, điện, nước, PCCC. Kích thước kết cấu (cột, kèo, dầm) lấy theo hồ sơ kết cấu.",
+      "Vật liệu dùng cho công trình phải có chứng chỉ xuất xưởng, phù hợp tiêu chuẩn hiện hành và được chủ đầu tư, tư vấn giám sát chấp thuận.",
+      "Thi công và nghiệm thu theo TCVN 4085 (kết cấu gạch đá), TCVN 9377 (công tác hoàn thiện), TCVN 5674 (công tác hoàn thiện), quy trình của nhà sản xuất tôn, panel, cửa.",
+      "Màu sắc hoàn thiện theo mã màu ghi trên mặt đứng; chủ đầu tư duyệt mẫu trước khi đặt hàng.",
+      "Hồ sơ do phần mềm hỗ trợ lập; kỹ sư, kiến trúc sư có chứng chỉ hành nghề kiểm tra và ký trước khi phát hành."
+    ],
+    "vatLieuThem": [
+      ["Vữa xây, trát", "Vữa xi măng cát mác 75 (xây), mác 75 (trát); trát dày 15 mm"],
+      ["Sơn tường", "Bả matít, 1 lớp sơn lót kháng kiềm, 2 lớp sơn phủ (trong nhà / ngoài nhà theo vị trí)"]
+    ]
+  }
+}

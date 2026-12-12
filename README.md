@@ -11,13 +11,17 @@ nên bản vẽ, tính toán, mô hình ETABS/Revit và khối lượng luôn kh
 xuất bộ tờ *MẶT BẰNG KIẾN TRÚC*, *MẶT BẰNG TẦNG n KHỐI VĂN PHÒNG*, *THỐNG KÊ CỬA*.
 **Mốc 3 – mái, mặt đứng, mặt cắt:** mái (dạng, độ dốc, vươn mái/sênô, cửa trời, tấm lấy sáng, vật liệu), máng xối và ống thoát nước
 tự bố trí, cao độ tự tính, kiểm tra khe hở cầu trục; xuất *MẶT BẰNG MÁI*, 4 *MẶT ĐỨNG*, *MẶT CẮT 1-1* (ngang) và *2-2* (dọc).
+**Mốc 5 – xuất hồ sơ:** khung tên mẫu công ty tự điền, tự xếp các bản vẽ lên tờ A1/A3 (chọn tỷ lệ 1:100/1:150/1:200, tách hình lớn
+có đường nối), đánh số tờ KT-01…, bìa, danh mục bản vẽ, ghi chú chung – ký hiệu – quy cách vật liệu, chi tiết cửa;
+xuất **một PDF nhiều trang** + **DXF mỗi tờ một layout** bằng lệnh `xuat`.
 Xem [TIEN_DO.md](TIEN_DO.md) để biết đã làm gì và việc còn lại.
 
 ## Cài đặt
 
 - .NET SDK 8 (Windows, Linux, macOS).
-- Tuỳ chọn, để render ảnh PNG kiểm tra bản vẽ: Python 3 và `pip install ezdxf matplotlib`
-  (trên Linux nên cài thêm `fonts-liberation` để chữ có số đo giống Arial).
+- Tuỳ chọn, để render ảnh PNG kiểm tra bản vẽ: Python 3 và `pip install ezdxf matplotlib pymupdf`
+  (`pymupdf` cho `xuat --png` và `tools/do_ty_le.py`; trên Linux nên cài thêm `fonts-liberation` để chữ có số đo giống Arial).
+- PDF dùng font Arial của máy; không có thì Liberation Sans hoặc DejaVu Sans. Đặt biến `NHAXUONG_FONT_DIR` để chỉ thư mục font khác.
 
 ```bash
 dotnet build
@@ -36,10 +40,36 @@ dotnet run --project src/NhaXuong.Cli -- ve mau/mau1_thep_1nhip_24x72.json -o ke
 
 Sau khi `dotnet publish src/NhaXuong.Cli -c Release -o publish`, lệnh rút gọn là `nhaxuong ve <file.json> -o <thu_muc>`.
 
+### Xuất bộ hồ sơ PDF + DXF
+
+```bash
+dotnet run --project src/NhaXuong.Cli -- xuat mau/mau1_thep_1nhip_24x72.json --kho A1 --pdf ket_qua/KT.pdf
+# rút gọn: nhaxuong xuat <file.json> --kho A1 --pdf <ten.pdf>
+```
+
+Kết quả: `KT.pdf` (bìa, danh mục, ghi chú chung, rồi từng tờ bản vẽ theo thứ tự bộ, đúng khổ) và thư mục `KT_DXF/`
+(mỗi tờ một tệp `.dxf` có 1 layout khổ thật, hình đặt bằng viewport đúng tỷ lệ). CLI in danh sách tờ và kết quả tự kiểm tra
+(khung tên đủ thông tin, số tờ liên tục, danh mục khớp, chữ in ≥ 1,8 mm, không chồng, không tràn khung).
+
+| Tuỳ chọn | Ý nghĩa |
+|---|---|
+| `--pdf <ten.pdf>` | Tệp PDF đầu ra (bắt buộc) |
+| `--kho A1` | Khổ tờ (A0…A3); mặc định theo `ho_so.json` |
+| `--dxf <đường dẫn>` | Thư mục DXF theo tờ (mặc định `<ten>_DXF/`), hoặc tên tệp khi gộp |
+| `--dxf-gop` | Một tệp DXF nhiều layout thay vì mỗi tờ một tệp |
+| `--ho-so <tep.json>` | Cấu hình bộ hồ sơ: tiền tố số tờ (KT), số bắt đầu, giai đoạn, nhóm hình xếp chung tờ, bìa, ghi chú chung, vật liệu thêm (mẫu: `src/NhaXuong.Drawing/CauHinh/ho_so.json`) |
+| `--png <thư mục>` | Render từng trang PDF ra PNG để soát bố cục (`tools/pdf_png.py`) |
+| `--chuan-ban-ve`, `--thu-vien-cua`, `--quy-tac…`, `--ngay` | Như lệnh `ve`. Mẫu khung tên công ty: `khungTen.mau` trong `chuan_ban_ve.json` |
+
+Người ký trong khung tên lấy `thongTin.nguoiKy` (`chuNhiem`, `chuTri`, `thietKe`, `ve`, `kiemTra`) và giai đoạn `thongTin.giaiDoan`
+của tệp mô hình; bỏ trống thì lấy cấu hình. Muốn có DWG: mở DXF bằng AutoCAD rồi lưu DWG, hoặc chuyển hàng loạt bằng ODA File Converter.
+
+Đo tỷ lệ in trên PDF: `python tools/do_ty_le.py KT.pdf 4 150 1 2 6000` (trang 4, tỷ lệ 1:150, trục 1–2 cách 6000 mm).
+
 | Tuỳ chọn | Ý nghĩa |
 |---|---|
 | `-o <thu_muc>` | Thư mục ghi tệp DXF |
-| `--ty-le 200` | Cố định tỷ lệ; bỏ trống thì tự chọn 1:100 hoặc 1:200 (mặt cắt thử 1:50 trước; tỷ lệ dự phòng 1:250, 1:500 kèm cảnh báo) |
+| `--ty-le 200` | Cố định tỷ lệ; bỏ trống thì tự chọn 1:100, 1:150 hoặc 1:200 (mặt cắt thử 1:50 trước; tỷ lệ dự phòng 1:250, 1:500 kèm cảnh báo) |
 | `--kho A1` | Khổ giấy (A0…A3 theo cấu hình) |
 | `--chuan-ban-ve <tep.json>` | Thay chuẩn layer, chữ, kích thước, khung tên bằng chuẩn công ty |
 | `--quy-tac <tep.json>` | Thay cấu hình quy tắc thiết kế (bước quy chuẩn, giới hạn khe nhiệt…) |
@@ -116,7 +146,7 @@ Mã thoát: `0` thành công · `1` sai cú pháp lệnh · `2` dữ liệu nh�
 }
 ```
 
-Ba tệp mẫu đầy đủ nằm trong [`mau/`](mau), kết quả DXF + PNG của chúng trong [`mau/ket_qua/`](mau/ket_qua).
+Ba tệp mẫu đầy đủ nằm trong [`mau/`](mau), kết quả DXF + PNG của chúng trong [`mau/ket_qua/`](mau/ket_qua); bộ hồ sơ PDF A1 + DXF theo tờ trong [`mau/ket_qua_moc5/`](mau/ket_qua_moc5).
 
 ## Cấu trúc solution
 
@@ -132,15 +162,17 @@ NhaXuong.sln
 │  └─ CauHinh/              quy_tac_thiet_ke.json, kien_truc.json (nhúng sẵn): bước quy chuẩn, giới hạn khe nhiệt kèm nguồn TCVN, quy tắc kiến trúc
 ├─ src/NhaXuong.Drawing     net48 + net8.0 (netDxf chỉ phát hành cho net48/net6+)
 │  ├─ TrungGian/            Lớp vẽ trung gian: đường, đa tuyến, chữ, kích thước, tô, block, tờ giấy
-│  ├─ BoGhi/                IBoGhiBanVe + BoGhiDxf (netDxf). Bộ ghi AutoCAD API sau này dùng cùng giao diện
-│  ├─ BoCuc/                Đo chữ theo số đo Arial, tự kiểm tra chồng chữ/đè kích thước/tràn khung
+│  ├─ BoGhi/                IBoGhiBanVe + BoGhiDxf (netDxf), BoGhiHoSoDxf (layout + viewport mỗi tờ), BoGhiPdf (PDFsharp, vector)
+│  ├─ BoCuc/                Đo chữ theo số đo Arial, tự kiểm tra chồng chữ/đè kích thước/tràn khung, KiemTraHoSo (cả bộ tờ)
 │  ├─ BanVe/                ToGiay, MatBangCoSo, MatBangDinhVi, MatBangKienTruc (cả nhà / từng tầng văn phòng), BangThongKeCua,
-│  │                         MatBangMai, HinhDungCoSo (cao độ, ghi chú vật liệu, ký hiệu chi tiết), MatDung, MatCat
-│  └─ CauHinh/              chuan_ban_ve.json, thu_vien_cua.json (nhúng sẵn): layer, chữ, dim, khổ giấy, khung tên, block cửa
+│  │                         MatBangMai, HinhDungCoSo (cao độ, ghi chú vật liệu, ký hiệu chi tiết), MatDung, MatCat,
+│  │                         ChiTietCauThang, ChiTietCua
+│  ├─ HoSo/                 XepHoSo (xếp hình lên tờ, chọn tỷ lệ, tách tờ, đánh số), ToDacBiet (bìa, danh mục, ghi chú chung)
+│  └─ CauHinh/              chuan_ban_ve.json, thu_vien_cua.json, ho_so.json (nhúng sẵn): layer, chữ, dim, khổ giấy, mẫu khung tên, block cửa, bộ hồ sơ
 ├─ src/NhaXuong.Cli         net8.0 – lệnh `nhaxuong`
 ├─ tests/NhaXuong.Tests     xUnit – chia trục, đặt tên trục, kiểm tra dữ liệu, bố trí cột, khe nhiệt, bản vẽ
-├─ mau/                     3 mô hình mẫu + ket_qua/ (DXF, PNG)
-└─ tools/ve_png.py          Render DXF → PNG để soát bản vẽ
+├─ mau/                     3 mô hình mẫu + ket_qua/ (DXF, PNG) + ket_qua_moc5/ (PDF A1 + DXF theo tờ)
+└─ tools/                   ve_png.py (DXF → PNG), pdf_png.py (PDF → PNG từng trang), do_ty_le.py (đo tỷ lệ in trên PDF)
 ```
 
 Các mốc sau dự kiến thêm `NhaXuong.Structural`, `NhaXuong.Etabs`, `NhaXuong.Revit`, `NhaXuong.AutoCAD`.
