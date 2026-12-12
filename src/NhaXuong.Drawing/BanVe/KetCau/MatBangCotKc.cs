@@ -98,7 +98,7 @@ namespace NhaXuong.Drawing.BanVe.KetCau
                 KC.VatLieuKhung == VatLieuKc.Thep
                     ? $"Bản đế, bu lông neo {q.ChanCot.MacBuLong}: chi tiết 1, tờ {_toChiTiet}. Đổ vữa không co ngót dày 50 dưới bản đế sau khi căn chỉnh cột."
                     : $"Cột BTCT đổ liền cổ móng, thép chờ cột neo vào móng: xem tờ CHI TIẾT MÓNG và CHI TIẾT THÉP BTCT.",
-                "Tiết diện cột là SƠ BỘ; thay bằng tiết diện tính toán ở mốc thiết kế tiết diện.",
+                KC.GhiChuNguonTietDien,
             }));
             return ds;
         }

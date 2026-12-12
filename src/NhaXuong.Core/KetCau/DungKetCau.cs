@@ -141,6 +141,13 @@ namespace NhaXuong.Core.KetCau
             }
             var vp = C(LoaiCot.VanPhong);
             _m.CotVanPhong = Btct(_kb.VanPhong?.CotB ?? vp.B, _kb.VanPhong?.CotH ?? vp.H, _kb.VanPhong?.CotB != null ? "người dùng nhập" : nCot);
+            _m.DaThietKe = _kb.DaThietKe;
+            if (_m.TietDienDaTinh)
+            {
+                string nt = Thep ? "tính toán TCVN 5575 (ketCau, đã chọn)" : "tính toán TCVN 5574 (ketCau, đã chọn)";
+                foreach (var td in new[] { _m.CotBien, _m.CotGiua, _m.CotHoi, _m.Keo, _m.Nach }.Distinct()) td.NguonGoc = nt;
+            }
+            if (_kb.DaThietKe?.Btct == true && _kb.VanPhong?.CotB != null) _m.CotVanPhong.NguonGoc = "tính toán TCVN 5574 (ketCau.vanPhong)";
             _m.NguonTietDien = $"Cột: {_m.CotBien.NguonGoc}; kèo: {_m.Keo.NguonGoc}.";
 
             // Liên kết chân cột và kèo – cột

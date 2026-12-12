@@ -274,7 +274,10 @@ namespace NhaXuong.Structural.TaiTrong
         internal static List<LopTai> LopSan(LapTaiTrong l)
         {
             var s = l.Ch.TinhTai.San;
-            var ds = new List<LopTai> { new($"Bản sàn BTCT dày {s.DayBan:0} mm", s.DayBan / 1000 * l.Ch.TinhTai.TrongLuongRieng["Btct"].GiaTri, "Btct", $"25 × {So(s.DayBan / 1000)} ({s.NguonDayBan})") };
+            // chiều dày bản: theo mô hình kết cấu (ketCau.vanPhong.sanDay – mốc 7 ghi chiều dày đã thiết kế), không có thì cấu hình
+            double day = l.M.KetCau.SanDay > 0 ? l.M.KetCau.SanDay : s.DayBan;
+            string nguon = l.M.KetCau.SanDay > 0 ? "mô hình kết cấu (ketCau.vanPhong.sanDay)" : s.NguonDayBan;
+            var ds = new List<LopTai> { new($"Bản sàn BTCT dày {day:0} mm", day / 1000 * l.Ch.TinhTai.TrongLuongRieng["Btct"].GiaTri, "Btct", $"25 × {So(day / 1000)} ({nguon})") };
             ds.AddRange(s.LopHoanThien.Select(x => new LopTai(x.Ten, x.GiaTri, x.Nhom, x.Nguon)));
             ds.Add(new LopTai(s.TuongNganQuyDoi.Ten, s.TuongNganQuyDoi.GiaTri, s.TuongNganQuyDoi.Nhom, s.TuongNganQuyDoi.Nguon));
             return ds;

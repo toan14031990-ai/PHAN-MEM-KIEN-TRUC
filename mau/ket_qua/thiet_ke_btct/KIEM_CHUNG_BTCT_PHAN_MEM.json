@@ -1,0 +1,261 @@
+[
+  {
+    "cauKien": "C1 – Cột biên C-A (mẫu 3)",
+    "ma": "eta",
+    "ten": "Hệ số uốn dọc η",
+    "donVi": "",
+    "giaTri": 1.0784378186300614
+  },
+  {
+    "cauKien": "C1 – Cột biên C-A (mẫu 3)",
+    "ma": "x",
+    "ten": "Chiều cao vùng nén x",
+    "donVi": "mm",
+    "giaTri": 17.47826086956521
+  },
+  {
+    "cauKien": "C1 – Cột biên C-A (mẫu 3)",
+    "ma": "Ne",
+    "ten": "N·e' (tác dụng)",
+    "donVi": "kNm",
+    "giaTri": 106.5983217208686
+  },
+  {
+    "cauKien": "C1 – Cột biên C-A (mẫu 3)",
+    "ma": "Mgh",
+    "ten": "Rs·As·zs (khả năng)",
+    "donVi": "kNm",
+    "giaTri": 109.01452171662724
+  },
+  {
+    "cauKien": "C1 – Cột biên C-A (mẫu 3)",
+    "ma": "heSo",
+    "ten": "Hệ số sử dụng",
+    "donVi": "",
+    "giaTri": 0.9778359804023237
+  },
+  {
+    "cauKien": "C2 – Cột nén lệch tâm bé (bài tự lập)",
+    "ma": "eta",
+    "ten": "Hệ số uốn dọc η",
+    "donVi": "",
+    "giaTri": 1.1297186017750804
+  },
+  {
+    "cauKien": "C2 – Cột nén lệch tâm bé (bài tự lập)",
+    "ma": "x",
+    "ten": "Chiều cao vùng nén x",
+    "donVi": "mm",
+    "giaTri": 294.1256810825031
+  },
+  {
+    "cauKien": "C2 – Cột nén lệch tâm bé (bài tự lập)",
+    "ma": "sigmaS",
+    "ten": "Ứng suất cốt thép As σs",
+    "donVi": "MPa",
+    "giaTri": -75.52367117709622
+  },
+  {
+    "cauKien": "C2 – Cột nén lệch tâm bé (bài tự lập)",
+    "ma": "Ne",
+    "ten": "N·e (tác dụng)",
+    "donVi": "kNm",
+    "giaTri": 307.7831161065048
+  },
+  {
+    "cauKien": "C2 – Cột nén lệch tâm bé (bài tự lập)",
+    "ma": "Mgh",
+    "ten": "[N·e] (khả năng)",
+    "donVi": "kNm",
+    "giaTri": 343.7990812591906
+  },
+  {
+    "cauKien": "C2 – Cột nén lệch tâm bé (bài tự lập)",
+    "ma": "heSo",
+    "ten": "Hệ số sử dụng",
+    "donVi": "",
+    "giaTri": 0.8952412408410909
+  },
+  {
+    "cauKien": "D1 – Dầm mái 18 m (mẫu 3)",
+    "ma": "alphaM",
+    "ten": "αm",
+    "donVi": "",
+    "giaTri": 0.15118341839804322
+  },
+  {
+    "cauKien": "D1 – Dầm mái 18 m (mẫu 3)",
+    "ma": "AsYc",
+    "ten": "As yêu cầu",
+    "donVi": "mm²",
+    "giaTri": 1287.035650654377
+  },
+  {
+    "cauKien": "D1 – Dầm mái 18 m (mẫu 3)",
+    "ma": "Mgh",
+    "ten": "Mgh với 3Ø28 + 2Ø14",
+    "donVi": "kNm",
+    "giaTri": 559.8487981301763
+  },
+  {
+    "cauKien": "D1 – Dầm mái 18 m (mẫu 3)",
+    "ma": "Qb",
+    "ten": "Qb tại c nguy hiểm",
+    "donVi": "kN",
+    "giaTri": 106.9875
+  },
+  {
+    "cauKien": "D1 – Dầm mái 18 m (mẫu 3)",
+    "ma": "Qsw",
+    "ten": "Qsw",
+    "donVi": "kN",
+    "giaTri": 81.26420548893789
+  },
+  {
+    "cauKien": "D1 – Dầm mái 18 m (mẫu 3)",
+    "ma": "Qgh",
+    "ten": "Qb + Qsw",
+    "donVi": "kN",
+    "giaTri": 188.25170548893792
+  },
+  {
+    "cauKien": "D1 – Dầm mái 18 m (mẫu 3)",
+    "ma": "sigmaSL",
+    "ten": "σs dài hạn",
+    "donVi": "MPa",
+    "giaTri": 178.9742020939967
+  },
+  {
+    "cauKien": "D1 – Dầm mái 18 m (mẫu 3)",
+    "ma": "sigmaS",
+    "ten": "σs toàn bộ",
+    "donVi": "MPa",
+    "giaTri": 224.19010899360853
+  },
+  {
+    "cauKien": "D1 – Dầm mái 18 m (mẫu 3)",
+    "ma": "acrc1",
+    "ten": "acrc,1 (dài hạn)",
+    "donVi": "mm",
+    "giaTri": 0.2505638829315953
+  },
+  {
+    "cauKien": "D1 – Dầm mái 18 m (mẫu 3)",
+    "ma": "acrc",
+    "ten": "acrc (ngắn hạn)",
+    "donVi": "mm",
+    "giaTri": 0.2957797898312071
+  },
+  {
+    "cauKien": "M1 – Móng đơn cột biên (mẫu 3)",
+    "ma": "ptb",
+    "ten": "ptb lớn nhất",
+    "donVi": "kPa",
+    "giaTri": 95.56521739130434
+  },
+  {
+    "cauKien": "M1 – Móng đơn cột biên (mẫu 3)",
+    "ma": "pmax",
+    "ten": "pmax",
+    "donVi": "kPa",
+    "giaTri": 127.33333333333334
+  },
+  {
+    "cauKien": "M1 – Móng đơn cột biên (mẫu 3)",
+    "ma": "pmin",
+    "ten": "pmin",
+    "donVi": "kPa",
+    "giaTri": 3.1392564587271536
+  },
+  {
+    "cauKien": "M1 – Móng đơn cột biên (mẫu 3)",
+    "ma": "S",
+    "ten": "Độ lún tâm móng",
+    "donVi": "mm",
+    "giaTri": 7.811073843821558
+  },
+  {
+    "cauKien": "M1 – Móng đơn cột biên (mẫu 3)",
+    "ma": "chocThung",
+    "ten": "F/Fb,ult + M/Mb,ult",
+    "donVi": "",
+    "giaTri": 0.25257706620632897
+  },
+  {
+    "cauKien": "M1 – Móng đơn cột biên (mẫu 3)",
+    "ma": "AsL",
+    "ten": "As yêu cầu phương L (cả bề rộng B)",
+    "donVi": "mm²",
+    "giaTri": 552.8969530703417
+  },
+  {
+    "cauKien": "MC – Móng cọc 4 cọc (bài tự lập)",
+    "ma": "n",
+    "ten": "Số cọc chọn",
+    "donVi": "",
+    "giaTri": 4
+  },
+  {
+    "cauKien": "MC – Móng cọc 4 cọc (bài tự lập)",
+    "ma": "Pmax",
+    "ten": "Pmax",
+    "donVi": "kN",
+    "giaTri": 310.2291666666667
+  },
+  {
+    "cauKien": "MC – Móng cọc 4 cọc (bài tự lập)",
+    "ma": "Pmin",
+    "ten": "Pmin",
+    "donVi": "kN",
+    "giaTri": 176.89583333333331
+  },
+  {
+    "cauKien": "MC – Móng cọc 4 cọc (bài tự lập)",
+    "ma": "L",
+    "ten": "Cạnh đài L",
+    "donVi": "mm",
+    "giaTri": 1500
+  },
+  {
+    "cauKien": "MC – Móng cọc 4 cọc (bài tự lập)",
+    "ma": "B",
+    "ten": "Cạnh đài B",
+    "donVi": "mm",
+    "giaTri": 1500
+  },
+  {
+    "cauKien": "S1 – Hệ số ô bản (tấm Kirchhoff)",
+    "ma": "vuongKhop",
+    "ten": "Tấm vuông tựa khớp: αM giữa",
+    "donVi": "",
+    "giaTri": 0.04782102276782898
+  },
+  {
+    "cauKien": "S1 – Hệ số ô bản (tấm Kirchhoff)",
+    "ma": "vuongKhopW",
+    "ten": "Tấm vuông tựa khớp: αw (w·D/(q·l⁴))",
+    "donVi": "",
+    "giaTri": 0.004061549211002411
+  },
+  {
+    "cauKien": "S1 – Hệ số ô bản (tấm Kirchhoff)",
+    "ma": "vuongNgam",
+    "ten": "Tấm vuông ngàm 4 cạnh: αM giữa",
+    "donVi": "",
+    "giaTri": 0.022969514490679813
+  },
+  {
+    "cauKien": "S1 – Hệ số ô bản (tấm Kirchhoff)",
+    "ma": "vuongNgamMep",
+    "ten": "Tấm vuông ngàm 4 cạnh: αM mép",
+    "donVi": "",
+    "giaTri": -0.05086596783949588
+  },
+  {
+    "cauKien": "S1 – Hệ số ô bản (tấm Kirchhoff)",
+    "ma": "chuNhat2",
+    "ten": "Tấm 1:2 tựa khớp: αM phương ngắn",
+    "donVi": "",
+    "giaTri": 0.10161447010209108
+  }
+]

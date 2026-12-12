@@ -145,7 +145,7 @@ namespace NhaXuong.Drawing.BanVe.KetCau
                     Chu($"(3) {t.ThepCo.So}Φ{t.ThepCo.Phi:0}", b + 0.6 * hh.TyLe, (zh + t.ZMat) / 2 + 300, 1.8, CanLe.TraiGiua);
                     Chu($"(4) Φ{q.CotThep.DaiPhi:0}a150", b + 0.6 * hh.TyLe, (zh + t.ZMat) / 2 - 300, 1.8, CanLe.TraiGiua);
                 }
-                if (bx > 0) Chu($"(1) Φ{px:0}a{bx:0}", 0, zb + 1.2 * hh.TyLe + 10 * px, 1.6, CanLe.GiuaDuoi);
+                if (bx > 0) Chu($"(1) Φ{px:0}a{bx:0}", 0, zb + 1.2 * hh.TyLe + 10 * px, 1.8, CanLe.GiuaDuoi);
                 // Bu lông neo + bản đế
                 if (cc != null)
                 {
@@ -209,19 +209,23 @@ namespace NhaXuong.Drawing.BanVe.KetCau
                 hang.Add(new[]
                 {
                     t.Ma, So(t.NTinhToan, "0"), So(t.MTinhToan, "0"),
-                    t.Loai == LoaiMongDinhVi.Coc ? $"{t.Coc.Count} cọc" : $"{So(t.ApLucTb, "0")} / {So(t.ApLucMax, "0")}",
+                    t.Loai == LoaiMongDinhVi.Coc ? $"{t.Coc.Count} cọc" + (t.PCocMax > 0 ? $", Pmax {So(t.PCocMax, "0")} kN" : "") : $"{So(t.ApLucTb, "0")} / {So(t.ApLucMax, "0")}",
                     $"Φ{t.ThepX.Phi:0}a{t.ThepX.Buoc:0}", t.Loai == LoaiMongDinhVi.Bang ? "sườn" : $"{t.ThepCo.So}Φ{t.ThepCo.Phi:0}",
                     t.ChanCot != null ? $"{t.ChanCot.SoBuLong}M{t.ChanCot.DuongKinh:0}" : "thép chờ",
                 });
-            var ds = new List<BangChuanBi> { Bang("THÔNG SỐ MÓNG (SƠ BỘ)", new double[] { 14, 20, 20, 33, 28, 30, 30 }, new[] { true, true, true, true, true, true, true }, hang) };
+            var ds = new List<BangChuanBi> { Bang(KC.MongDaTinh ? "THÔNG SỐ MÓNG (ĐÃ TÍNH)" : "THÔNG SỐ MÓNG (SƠ BỘ)", new double[] { 14, 20, 20, 33, 28, 30, 30 }, new[] { true, true, true, true, true, true, true }, hang) };
             var q = _m.QuyTacKetCau;
             ds.Add(BangGhiChu(new[]
             {
-                $"N, M: tải chân cột sơ bộ (diện chịu tải, cầu trục, gió) theo ket_cau.json → taiSoBo; p tb ≤ R = {So(KC.SucChiuTai, "0")} kPa, p max ≤ 1,2R ({KC.CanCuSucChiuTai}).",
+                KC.MongDaTinh
+                    ? $"N, |M|: nội lực tính toán lớn nhất tại chân cột (bao tổ hợp của bộ giải khung, quy về đáy móng); p tb ≤ R = {So(KC.SucChiuTai, "0")} kPa, p max ≤ 1,2R ({KC.CanCuSucChiuTai})."
+                    : $"N, M: tải chân cột sơ bộ (diện chịu tải, cầu trục, gió) theo ket_cau.json → taiSoBo; p tb ≤ R = {So(KC.SucChiuTai, "0")} kPa, p max ≤ 1,2R ({KC.CanCuSucChiuTai}).",
                 $"Bê tông {q.Thep.CapBeTong}; thép Φ < 10 {q.CotThep.MacThepDai}, Φ ≥ 10 {q.CotThep.MacThepChu}; lớp bảo vệ thép đáy {C:0}, cổ móng {C:0}.",
                 "Thép đáy hai phương (1)(2) đặt lưới, đầu thanh bẻ móc 10Φ; thép cổ (3) chân bẻ 20Φ tựa lên lưới đáy; đai cổ (4) a150.",
                 Thep ? $"Bu lông neo đặt bằng khung định vị (dưỡng) trước khi đổ bê tông cổ móng; sai số tim ≤ 3 mm, cao độ đầu bu lông ±5 mm." : "Cột BTCT: thép chờ cột neo vào cổ móng ≥ 30Φ, nối chồng với thép cột.",
-                "Hố móng đào đến cao độ đáy lót; gặp nền khác mô tả địa chất thì báo thiết kế. Kích thước là SƠ BỘ, kiểm tra lại với nội lực chân cột của bộ giải.",
+                KC.MongDaTinh
+                    ? "Hố móng đào đến cao độ đáy lót; gặp nền khác mô tả địa chất thì báo thiết kế. Kích thước, thép đáy theo thuyết minh tính toán móng; thép cổ móng, bu lông neo theo cấu tạo."
+                    : "Hố móng đào đến cao độ đáy lót; gặp nền khác mô tả địa chất thì báo thiết kế. Kích thước là SƠ BỘ, kiểm tra lại với nội lực chân cột của bộ giải.",
             }));
             return ds;
         }

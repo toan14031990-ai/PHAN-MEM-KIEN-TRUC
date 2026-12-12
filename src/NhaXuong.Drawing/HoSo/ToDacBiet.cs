@@ -164,6 +164,7 @@ namespace NhaXuong.Drawing.HoSo
             // 2. Ký hiệu
             var cotKh = new[] { new CotBang(44, true), new CotBang(Math.Min(140, rongToiDa - 44)) };
             var kyHieu = KyHieu();
+            if (_xep.LaKetCau) kyHieu = kyHieu.Where((k, i) => i <= 3 || k.MoTa.StartsWith("Đường kích thước")).ToList();
             var hangKh = new List<string[]> { new[] { "KÝ HIỆU", "DIỄN GIẢI" } };
             hangKh.AddRange(kyHieu.Select(k => new[] { "", k.MoTa }));
             kq.Add(new KhoiGiay
@@ -175,6 +176,21 @@ namespace NhaXuong.Drawing.HoSo
                     kyHieu[r - 1].Ve(g, to, xo + wo / 2, yo + ho / 2, wo, ho);
                 }),
             });
+
+            // 3. Bộ KC: bảng thêm (vật liệu, tải trọng, tiết diện đã chọn) thay quy cách vật liệu kiến trúc.
+            if (_xep.LaKetCau)
+            {
+                foreach (var b in _xep.BangThem)
+                {
+                    double tong = b.Rong.Sum(), k = tong > rongToiDa ? rongToiDa / tong : 1;
+                    var cot = b.Rong.Select((w, i) => new CotBang(w * k, i > 0 && w * k < 26)).ToArray();
+                    var hang = new List<string[]> { b.Cot };
+                    hang.AddRange(b.Hang);
+                    string td = b.TieuDe;
+                    kq.Add(new KhoiGiay { Rong = cot.Sum(c => c.Rong), Cao = tam.DoCaoBang(cot, hang, 7), Ve = (g, to, x, y) => g.VeBang(td, x, y - 6, cot, hang, true, 7) });
+                }
+                return kq;
+            }
 
             // 3. Quy cách vật liệu (từ mô hình + cấu hình)
             var cotVl = new[] { new CotBang(50), new CotBang(Math.Min(200, rongToiDa - 50)) };

@@ -1,0 +1,116 @@
+{
+  "ghiChu": [
+    "Mốc 7 luồng B: thiết kế cấu kiện BTCT và móng theo TCVN 5574:2018, TCVN 9362:2012, TCVN 10304:2014.",
+    "Mọi hệ số, bảng tra và giới hạn ở đây là GIÁ TRỊ CẤU HÌNH có ghi nguồn; kỹ sư có chứng chỉ đối chiếu tiêu chuẩn hiện hành trước khi dùng. Thay tệp này bằng --cau-hinh-btct."
+  ],
+  "canhBao": "KẾT QUẢ THIẾT KẾ LÀ CÔNG CỤ HỖ TRỢ. Kỹ sư kết cấu có chứng chỉ hành nghề phải kiểm tra số liệu đầu vào, sơ đồ tính, kết quả và ký chịu trách nhiệm trước khi sử dụng.",
+  "beTong": {
+    "B15": { "rb": 8.5,  "rbt": 0.75, "rbSer": 11.0, "rbtSer": 1.10, "eb": 24000, "phiCr": 3.4 },
+    "B20": { "rb": 11.5, "rbt": 0.90, "rbSer": 15.0, "rbtSer": 1.35, "eb": 27500, "phiCr": 2.8 },
+    "B25": { "rb": 14.5, "rbt": 1.05, "rbSer": 18.5, "rbtSer": 1.55, "eb": 30000, "phiCr": 2.5 },
+    "B30": { "rb": 17.0, "rbt": 1.15, "rbSer": 22.0, "rbtSer": 1.75, "eb": 32500, "phiCr": 2.3 },
+    "B35": { "rb": 19.5, "rbt": 1.30, "rbSer": 25.5, "rbtSer": 1.95, "eb": 34500, "phiCr": 2.1 }
+  },
+  "nguonBeTong": "TCVN 5574:2018 Bảng 7 (Rb,n = Rb,ser; Rbt,n = Rbt,ser), Bảng 8 (Rb, Rbt), Bảng 10 (Eb), Bảng 11 (φb,cr, độ ẩm 40–75 %)",
+  "thep": {
+    "CB240-T": { "rs": 210, "rsc": 210, "rsw": 170, "rsSer": 240 },
+    "CB300-V": { "rs": 260, "rsc": 260, "rsw": 210, "rsSer": 300 },
+    "CB400-V": { "rs": 350, "rsc": 350, "rsw": 280, "rsSer": 400 },
+    "CB500-V": { "rs": 435, "rsc": 400, "rsw": 300, "rsSer": 500 }
+  },
+  "es": 200000,
+  "nguonThep": "TCVN 5574:2018 Bảng 13 (Rs, Rsc, Rsw), 6.2.3.4 (Es = 2,0·10⁵ MPa); thép theo TCVN 1651-1,2:2018",
+  "gammaB1": 1.0,
+  "nguonGammaB1": "TCVN 5574:2018 6.1.2.3: γb1 = 1,0 khi tổ hợp có tải tạm thời ngắn hạn (gió, hoạt tải); kỹ sư lấy 0,9 nếu tải dài hạn chiếm ưu thế",
+  "vatLieu": {
+    "capBeTongKhung": "",
+    "capBeTongMong": "B20",
+    "thepDoc": "CB400-V",
+    "thepDai": "CB240-T",
+    "thepSan": "CB240-T",
+    "thepMong": "CB400-V",
+    "nguon": "mặc định: khung, dầm, sàn lấy cấp bê tông của cấu hình kết cấu ket_cau.json (một nguồn với E của bộ giải); móng B20 (như cấu hình luồng A); thép chủ CB400-V, đai và sàn CB240-T"
+  },
+  "lopBaoVe": { "cot": 30, "dam": 25, "san": 15, "mong": 50, "nguon": "TCVN 5574:2018 10.3.1.2 Bảng 20 (môi trường không xâm thực: dầm, cột ≥ 20; sàn ≥ 15; móng có lớp lót ≥ 35) – lấy tròn lên" },
+  "duongKinh": {
+    "doc": [14, 16, 18, 20, 22, 25, 28, 32],
+    "dai": [6, 8, 10, 12],
+    "san": [6, 8, 10, 12],
+    "mong": [10, 12, 14, 16, 18, 20],
+    "buocSan": [100, 120, 150, 180, 200],
+    "buocMong": [100, 120, 150, 180, 200],
+    "buocDai": [100, 150, 200, 250, 300]
+  },
+  "khoangHoThanhMin": 25,
+  "nguonKhoangHo": "TCVN 5574:2018 10.3.5: khoảng hở thông thuỷ ≥ max(d, 25 mm) ở lớp dưới, ≥ max(d, 30 mm) ở lớp trên khi đổ bê tông",
+  "dam": {
+    "b": [200, 220, 250, 300, 350, 400],
+    "hMin": 300, "hMax": 1500, "buocH": 50,
+    "tyLeHbMin": 1.5, "tyLeHbMax": 4.0,
+    "muMin": 0.001, "muHopLyMin": 0.006, "muHopLyMax": 0.02, "muMax": 0.03,
+    "nguon": "μmin = 0,1 % (TCVN 5574:2018 10.3.6.1); khoảng μ hợp lý 0,6–2 % là kinh nghiệm thiết kế, cấu hình được"
+  },
+  "cot": {
+    "b": [200, 220, 250, 300, 350, 400, 450, 500, 600],
+    "hMax": 1000, "buocH": 50,
+    "muHopLyMin": 0.008, "muHopLyMax": 0.03, "muMaxTong": 0.04,
+    "lamdaMax": 120,
+    "nguon": "μmin mỗi phía 0,1 % (λ ≤ 17) đến 0,25 % (λ ≥ 87), nội suy (TCVN 5574:2018 10.3.6.1); độ mảnh l0/i ≤ 120 (TCVN 5574:2018 10.2.2); tổng μ hợp lý 0,8–3 % là kinh nghiệm"
+  },
+  "chieuDaiTinhToan": {
+    "lapGhep1Nhip": 1.5,
+    "lapGhepNhieuNhip": 1.2,
+    "ngoaiMatPhangLapGhep": 1.2,
+    "toanKhoi": 1.0,
+    "vanPhong": 1.0,
+    "ngoaiMatPhangVanPhong": 1.0,
+    "nguon": "TCVN 5574:2018 8.1.2.4.4 và bảng chiều dài tính toán cột nhà một tầng (theo SP 63.13330 Phụ lục): nhà một tầng lắp ghép không cầu trục, mái gác khớp: 1 nhịp l0 = 1,5H, nhiều nhịp 1,2H, ngoài mặt phẳng khung 1,2H (có giằng dọc); khung nhiều tầng: l0 = 1,0H (sàn lắp ghép), 0,7H (sàn toàn khối) – lấy 1,0H thiên về an toàn"
+  },
+  "nut": {
+    "phiCr": 1.0,
+    "acrcDaiHan": 0.3, "acrcNganHan": 0.4,
+    "epsB1RedNganHan": 0.0015, "epsB1RedDaiHan": 0.0028,
+    "nguon": "TCVN 5574:2018 8.2.2: acrc = φ1 φ2 φ3 ψs σs/Es ls; φ1 = 1,4 (dài hạn) / 1,0 (ngắn hạn), φ2 = 0,5 (thép có gờ), φ3 = 1,0 (uốn), ψs = 1 (thiên an toàn); [acrc] = 0,3 mm dài hạn, 0,4 mm ngắn hạn (Bảng 17, kết cấu trong nhà); εb1,red theo 6.1.4.5"
+  },
+  "doVong": [
+    { "l": 1, "tyLe": 120 }, { "l": 3, "tyLe": 150 }, { "l": 6, "tyLe": 200 }, { "l": 24, "tyLe": 250 }, { "l": 36, "tyLe": 300 }
+  ],
+  "nguonDoVong": "Giới hạn độ võng theo yêu cầu thẩm mỹ – tâm lý: L/120 (L ≤ 1 m), L/150 (3 m), L/200 (6 m), L/250 (24 m), L/300 (≥ 36 m), nội suy (TCVN 5574:2018 mục 8.2.3 dẫn TCVN 2737 / SP 20.13330 Bảng E.1)",
+  "san": {
+    "hMin": 80, "hMax": 200, "buoc": 10,
+    "lOverHMax2Phuong": 45, "lOverHMax1Phuong": 35,
+    "heSoPoisson": 0.2,
+    "chiaLuoi": 24,
+    "nguon": "hb ≥ 80 mm (TCVN 5574:2018 10.3.1: sàn nhà dân dụng ≥ 50–60, lấy 80); hb ≥ l1/45 (bản kê 4 cạnh), l1/35 (bản dầm) – kinh nghiệm; ν = 0,2 (TCVN 5574:2018 6.1.4.4); nội lực ô bản giải bằng sai phân hữu hạn phương trình tấm Kirchhoff"
+  },
+  "giaThanh": {
+    "heSoThepBeTong": 60,
+    "nguon": "so sánh phương án: chi phí ∝ V_bêtông + 60 × V_thép (đơn giá 1 m³ thép ≈ 60 lần 1 m³ bê tông kể ván khuôn) – chỉ dùng để xếp thứ tự phương án"
+  },
+  "mong": {
+    "gammaTb": 20,
+    "heSoPMax": 1.2,
+    "choPhepPMinAm": false,
+    "hMin": 400, "hMax": 1500, "buocH": 50,
+    "buocCanh": 100, "canhMin": 800, "canhDonToiDa": 4500,
+    "tyLeCanhMax": 1.6,
+    "coMongThemThep": 200, "coMongThemBtct": 400,
+    "muMin": 0.0005,
+    "sucChiuTaiMacDinh": 150,
+    "chieuSauChonMongMacDinh": 1500,
+    "moDunBienDangMacDinh": 10000,
+    "trongLuongRiengDatMacDinh": 18,
+    "betaLun": 0.8,
+    "lunGioiHanBtct": 80, "lunGioiHanThep": 120,
+    "nguon": "TCVN 9362:2012: ptb ≤ R, pmax ≤ 1,2R, pmin ≥ 0 (4.6.29–4.6.30); γtb = 20 kN/m³; lún tính theo phương pháp cộng lún từng lớp (Phụ lục C), β = 0,8, dừng khi σz ≤ 0,2σbt; Sgh = 8 cm (khung BTCT), 12 cm (khung thép) – Bảng 16. Cổ móng: thép +100 mỗi phía quanh bản đế, BTCT lắp ghép cốc móng +200 mỗi phía"
+  },
+  "coc": {
+    "canh": 300, "chieuDai": 12000, "sucChiuTai": 400,
+    "capBeTong": "B25", "thep": "CB400-V", "soThanh": 4, "phi": 16,
+    "khoangCachMin": 3.0, "tamCocDenMepDai": 1.0,
+    "heSoTangN": 1.2,
+    "hDaiMin": 500,
+    "tyLeSucKhangNho": 0.3,
+    "nguon": "TCVN 10304:2014: Rc,d người dùng nhập (từ thí nghiệm hoặc tính theo 7.2), mặc định 400 kN cho cọc 300×300 dài 12 m là GIẢ ĐỊNH; khoảng cách cọc ≥ 3d (8.13), tim cọc đến mép đài ≥ 1,0d (mép cọc cách mép đài ≥ 0,5d); số cọc sơ bộ n = 1,2·N/Rc,d; kiểm tra Pmax ≤ Rc,d; cọc chịu nhổ Pmin ≥ −Rt,d với Rt,d = tyLeSucKhangNho·Rc,d (GIẢ ĐỊNH 0,3 – phần ma sát thân cọc; nhập 0 nếu không cho cọc chịu nhổ) và ≤ Rs·As của thép cọc"
+  }
+}
