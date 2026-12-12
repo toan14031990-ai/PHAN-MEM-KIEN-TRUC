@@ -40,21 +40,26 @@ namespace NhaXuong.Structural.NoiLuc
         public SoDoTinh SoDo { get; set; } = new();
         public List<PhanTuTinh> PhanTu { get; } = new();
         public DanhSachThongBao ThongBao { get; } = new();
+        /// <summary>Khung của mô hình kết cấu (Core) dùng để dựng sơ đồ; null nếu dựng theo hình học bảng tải mốc 4.</summary>
+        public NhaXuong.Core.KetCau.KhungNgangKc? KhungKc { get; set; }
         public PhanTuTinh? Tim(string ma) => PhanTu.FirstOrDefault(p => p.Ma == ma);
     }
 
     /// <summary>Dựng sơ đồ tính khung ngang phẳng từ hình học + tải của module tải trọng (mốc 4) và tiết diện sơ bộ (mốc 3):
     /// nối phần tử tại giao điểm, chia thanh tại điểm đặt / điểm đổi tải, gán gối, khớp, tiết diện, tải các trường hợp và tổ hợp.</summary>
-    public sealed class DungSoDoTinh
+    public sealed partial class DungSoDoTinh
     {
         private readonly LapTaiTrong _l;
         private readonly CauHinhNoiLuc _ch;
         private readonly KhaiBaoNoiLuc _kb;
+        private readonly bool _dungKetCau;
         private static readonly CultureInfo Iv = CultureInfo.InvariantCulture;
 
-        public DungSoDoTinh(LapTaiTrong l, CauHinhNoiLuc? ch = null, KhaiBaoNoiLuc? kb = null)
+        /// <param name="dungKetCau">true (mặc định): dựng theo mô hình kết cấu của Core (tim cấu kiện, tiết diện, liên kết) khi có;
+        /// false: theo hình học bảng tải mốc 4 và tiết diện sơ bộ (như mốc 6 luồng B, dùng cho bài kiểm chứng cũ).</param>
+        public DungSoDoTinh(LapTaiTrong l, CauHinhNoiLuc? ch = null, KhaiBaoNoiLuc? kb = null, bool dungKetCau = true)
         {
-            _l = l; _ch = ch ?? CauHinhNoiLuc.MacDinh(); _kb = kb ?? new KhaiBaoNoiLuc();
+            _l = l; _ch = ch ?? CauHinhNoiLuc.MacDinh(); _kb = kb ?? new KhaiBaoNoiLuc(); _dungKetCau = dungKetCau;
         }
 
         private static string So(double v, string f = "0.###") => v.ToString(f, Iv).Replace('.', ',');
@@ -80,7 +85,7 @@ namespace NhaXuong.Structural.NoiLuc
         // ───────────────────────────── tiết diện ─────────────────────────────
 
         private double EThep => _ch.VatLieu.TryGetValue("thep", out var v) ? v.E * 1000 : 2.1e8;
-        private double EBtct => _ch.VatLieu.TryGetValue("btct", out var v) ? v.E * 1000 : 3.0e7;
+        private double EBtct => Kc != null && Kc.CotVanPhong.E > 0 ? Kc.CotVanPhong.E * 1000 : _ch.VatLieu.TryGetValue("btct", out var v) ? v.E * 1000 : 2.75e7;
 
         internal TietDienTinh TietDienI(double h, double b, string nguon)
         {
@@ -107,8 +112,13 @@ namespace NhaXuong.Structural.NoiLuc
             var kc = _l.Mai.KetCau;
             double tol = _ch.PhanTich.DungSaiNoi;
 
-            string chanCot = _kb.ChanCot ?? (CoCauTruc ? lk.ChanCotCoCauTruc : lk.ChanCotKhongCauTruc);
-            string keoCot = _kb.KeoCot ?? lk.KeoCot, dinhGiua = _kb.DinhCotGiua ?? lk.DinhCotGiua, damSan = _kb.DamSanCotKhung ?? lk.DamSanCotKhung;
+            var kk = TimKhungKc(kn.X);
+            kq.KhungKc = kk;
+            // Liên kết: khai báo "noiLuc" > mô hình kết cấu (ketCau.chanCot, kèo gác khớp BTCT lắp ghép) > mặc định noi_luc.json
+            string? chanKc = kk == null ? null : Kc!.ChanCot == NhaXuong.Core.KetCau.LienKetGoi.Khop ? "Khop" : "Ngam";
+            string? keoKc = kk == null ? null : Kc!.KeoKhopVoiCot ? "Khop" : "Cung";
+            string chanCot = _kb.ChanCot ?? chanKc ?? (CoCauTruc ? lk.ChanCotCoCauTruc : lk.ChanCotKhongCauTruc);
+            string keoCot = _kb.KeoCot ?? keoKc ?? lk.KeoCot, dinhGiua = _kb.DinhCotGiua ?? keoKc ?? lk.DinhCotGiua, damSan = _kb.DamSanCotKhung ?? lk.DamSanCotKhung;
 
             // 1. Phần tử từ hình học mốc 4
             foreach (var p in kn.K.PhanTu)
@@ -140,17 +150,20 @@ namespace NhaXuong.Structural.NoiLuc
                 }
             }
 
+            double nangThem = 0;
+            if (kk != null) { NanTheoKetCau(kq, kk); nangThem = Kc!.Keo.H / 2 / _l.Mai.CosAlpha / 1000; }
+
             // 2. Nắn hình học: chân/đỉnh đố cửa trời hạ xuống mặt kèo / nâng lên mái cửa trời
             var keoDs = kq.PhanTu.Where(p => p.Loai == "Keo").ToList();
             foreach (var d in kq.PhanTu.Where(p => p.Loai == "CuaTroiDung"))
             {
                 var keo = keoDs.Where(k => d.Y0 >= k.Y0 - 1e-6 && d.Y0 <= k.Y1 + 1e-6).Select(k => (k, z: ZTai(k, d.Y0))).Where(x => x.z <= d.Z0 + 1e-6).OrderByDescending(x => x.z).FirstOrDefault();
-                if (keo.k != null && d.Z0 - keo.z <= _ch.PhanTich.NangDoCuaTroiToiDa)
+                if (keo.k != null && d.Z0 - keo.z <= _ch.PhanTich.NangDoCuaTroiToiDa + nangThem)
                 {
                     if (d.Z0 - keo.z > 1e-4) sd.GiaThiet.Add($"Đố {d.Ma}: chân hạ {So((d.Z0 - keo.z) * 1000, "0")} mm từ mặt tôn xuống mặt trên kèo {keo.k.Ma} để nối vào kèo (tải giữ nguyên tổng).");
                     d.Z0 = keo.z;
                 }
-                else kq.ThongBao.CanhBao("", $"Khung {kn.K.Ten}: đố {d.Ma} không tìm thấy kèo bên dưới trong phạm vi {So(_ch.PhanTich.NangDoCuaTroiToiDa)} m.");
+                else kq.ThongBao.CanhBao("", $"Khung {kn.K.Ten}: đố {d.Ma} không tìm thấy kèo bên dưới trong phạm vi {So(_ch.PhanTich.NangDoCuaTroiToiDa + nangThem)} m.");
                 var mai = kq.PhanTu.Where(p => p.Loai == "MaiCuaTroi" && d.Y0 >= p.Y0 - 1e-6 && d.Y0 <= p.Y1 + 1e-6).Select(p => (p, z: ZTai(p, d.Y0))).OrderBy(x => Math.Abs(x.z - d.Z1)).FirstOrDefault();
                 if (mai.p != null && Math.Abs(mai.z - d.Z1) <= 0.1) d.Z1 = mai.z;
             }
@@ -192,6 +205,7 @@ namespace NhaXuong.Structural.NoiLuc
                     case "DamSanThaoTac":
                         break; // gán sau khi biết nhịp
                     case "CotVanPhong":
+                    case "CotHoi":
                         break;
                     default:
                         p.TietDien = _l.LaThep ? TietDienI(kc.KeoH, kc.KeoB, kc.NguonKeo) : TietDienChuNhat(kc.KeoB, kc.KeoH, kc.NguonKeo);
@@ -222,7 +236,8 @@ namespace NhaXuong.Structural.NoiLuc
                 p.Diem.Add(ThamSo(p, t.A));
                 if (t.Kieu == KieuTai.PhanBo) p.Diem.Add(ThamSo(p, t.B));
             }
-            bool coNach = _l.LaThep && _ch.TietDien.DungNach && kc.NachH > kc.KeoH && kc.NachDai > 0 && !LaKhop(keoCot);
+            if (kk != null) DiemChiaKetCau(kq, kk);
+            bool coNach = kk == null && _l.LaThep && _ch.TietDien.DungNach && kc.NachH > kc.KeoH && kc.NachDai > 0 && !LaKhop(keoCot);
             var cotY = kq.PhanTu.Where(p => p.Loai == "Cot").Select(p => (p.Y0, p.Z1, Bien: kn.Cot.FirstOrDefault(c => c.Ma == p.Ma)?.BienTrai == true || kn.Cot.FirstOrDefault(c => c.Ma == p.Ma)?.BienPhai == true)).ToList();
             var vungNach = new List<(double Y0, double Y1)>();
             if (coNach)
@@ -274,7 +289,10 @@ namespace NhaXuong.Structural.NoiLuc
                             td = tn;
                         }
                     }
+                    string maKc = p.Ma;
+                    if (kk != null && TietDienKetCau(kk, p, ya, za, yb, zb) is { } tdk) { td = tdk.Td; maKc = tdk.Ma; }
                     int so = sd.ThemThanh(na, nb, td, p.Ma, p.Loai);
+                    sd.Thanh[so].MaKc = maKc;
                     sd.Thanh[so].XDau = gon[i] * p.ChieuDai; sd.Thanh[so].XCuoi = gon[i + 1] * p.ChieuDai;
                     p.Thanh.Add(so);
                 }
@@ -312,10 +330,17 @@ namespace NhaXuong.Structural.NoiLuc
             }
 
             // 6. Gối tựa và khớp
-            foreach (var p in kq.PhanTu.Where(p => p.Loai is "Cot" or "CotVanPhong"))
+            double zNen = kk != null ? Math.Max(0, Kc!.ZMatMong / 1000) : 0;
+            foreach (var p in kq.PhanTu.Where(p => p.Loai is "Cot" or "CotVanPhong" or "CotHoi"))
             {
                 var nutChan = sd.Thanh[p.Thanh.First()].NutDau;
-                if (Math.Abs(sd.Nut[nutChan].Z) > 1e-3) continue;
+                if (sd.Nut[nutChan].Z > zNen + 1e-3) continue;
+                if (p.Loai == "CotHoi")
+                {
+                    sd.Nut[nutChan].Goi = LoaiGoi.Khop; sd.Nut[nutChan].GhiChu = $"Chân {p.Ma}";
+                    sd.Thanh[p.Thanh.Last()].KhopCuoi = true;
+                    continue;
+                }
                 string lc = p.Loai == "Cot" ? chanCot : lk.ChanCotVanPhong;
                 sd.Nut[nutChan].Goi = LaKhop(lc) ? LoaiGoi.Khop : LoaiGoi.Ngam;
                 sd.Nut[nutChan].GhiChu = $"Chân {p.Ma}";
@@ -331,7 +356,7 @@ namespace NhaXuong.Structural.NoiLuc
                 if (LaKhop(lk.ChanDoCuaTroi) && p.Thanh.Count > 0) sd.Thanh[p.Thanh.First()].KhopDau = true;
             sd.GiaThiet.Add($"Liên kết ({KhoaLienKet}): chân cột khung {(LaKhop(chanCot) ? "khớp" : "ngàm")}{(CoCauTruc ? " (nhà có cầu trục)" : "")}, kèo – cột biên {(LaKhop(keoCot) ? "khớp" : "cứng")}, đỉnh cột giữa {(LaKhop(dinhGiua) ? "khớp" : "cứng")}, chân đố cửa trời {(LaKhop(lk.ChanDoCuaTroi) ? "khớp" : "cứng")}. {lk.Nguon}");
             if (_kb.ChanCot != null || _kb.KeoCot != null || _kb.DinhCotGiua != null || _kb.DamSanCotKhung != null) sd.GiaThiet.Add("Có liên kết người dùng khai báo trong mục \"noiLuc\" của tệp mô hình.");
-            sd.GiaThiet.Add("Cột tính từ ±0.000 (mặt móng lấy tại cốt nền, như bảng tải mốc 4); kèo theo đường mặt trên kèo; vai cột và tim ray không tạo nút lệch tâm – độ lệch tâm đã quy thành mô men tập trung trong bảng tải.");
+            if (kk == null) sd.GiaThiet.Add("Cột tính từ ±0.000 (mặt móng lấy tại cốt nền, như bảng tải mốc 4); kèo theo đường mặt trên kèo; vai cột và tim ray không tạo nút lệch tâm – độ lệch tâm đã quy thành mô men tập trung trong bảng tải.");
 
             // 7. Tải các trường hợp
             foreach (var th in _l.Kq.TruongHop) sd.LayTruongHop(th.Ma).Ten = th.Ten;
@@ -394,6 +419,20 @@ namespace NhaXuong.Structural.NoiLuc
 
             if (t.Kieu == KieuTai.PhanBo)
             {
+                // Phần tải nằm ngoài phần tử đã nắn (tải tường trên đỉnh tim cột) → lực tập trung tại đầu gần nhất, giữ nguyên tổng tải
+                if (p.Loai == "Cot" && kq.KhungKc != null)
+                {
+                    double s0 = Math.Min(t.A, t.B), s1 = Math.Max(t.A, t.B), q0 = t.A <= t.B ? t.Q1 : t.Q2, q1 = t.A <= t.B ? t.Q2 : t.Q1;
+                    double Qs(double s) => q0 + (q1 - q0) * (s - s0) / (s1 - s0);
+                    foreach (var (u0, u1, dau) in new[] { (s0, Math.Min(s1, p.S0Goc), 0), (Math.Max(s0, p.S1Goc), s1, 1) })
+                    {
+                        if (u1 - u0 < 1e-6 || s1 - s0 < 1e-9) continue;
+                        double r = (Qs(u0) + Qs(u1)) / 2 * (u1 - u0);
+                        var (uy0, uz0) = t.Huong switch { HuongTai.Dung => (0.0, -1.0), HuongTai.Ngang => (1.0, 0.0), _ => (p.Y0 < (kq.PhanTu.Min(x => Math.Min(x.Y0, x.Y1)) + kq.PhanTu.Max(x => Math.Max(x.Y0, x.Y1))) / 2 ? 1.0 : -1.0, 0.0) };
+                        int nutDau = dau == 0 ? sd.Thanh[p.Thanh.First()].NutDau : sd.Thanh[p.Thanh.Last()].NutCuoi;
+                        th.Nut.Add(new TaiNut(nutDau, uy0 * r, uz0 * r, 0, t.DienGiai + " (phần trên đỉnh tim cột, quy về nút)"));
+                    }
+                }
                 double ta = ThamSo(p, t.A), tb = ThamSo(p, t.B);
                 if (ta > tb) { (ta, tb) = (tb, ta); }
                 if (tb - ta < 1e-9) return;

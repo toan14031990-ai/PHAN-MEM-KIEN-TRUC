@@ -67,6 +67,10 @@ namespace NhaXuong.Structural.TaiTrong
         /// <summary>Diện tích tiết diện I tổ hợp sơ bộ, m².</summary>
         internal static (double A, string Dg) DienTichI(LapTaiTrong l, double h, double b)
         {
+            // Tiết diện của mô hình kết cấu (mốc 6/7: ketCau người dùng nhập hoặc tiết diện đã chọn) – cùng một nguồn với sơ đồ tính.
+            var kc = l.M.KetCau;
+            var tdKc = new[] { kc.Keo, kc.CotBien, kc.CotGiua, kc.CotHoi }.FirstOrDefault(x => x != null && x.Dang == NhaXuong.Core.KetCau.DangTietDien.I && Math.Abs(x.H - h) < 0.5 && Math.Abs(x.B - b) < 0.5 && x.Tw > 0 && x.Tf > 0);
+            if (tdKc != null) return (tdKc.A / 1e6, $"{tdKc.Ten}: A = {So(tdKc.A / 100, "0.0")} cm² (mô hình kết cấu)");
             var t = l.Ch.TinhTai.TietDienI;
             double tw = Math.Max(t.TwMin, Math.Ceiling(h / t.TyLeBung)), tf = Math.Max(t.TfMin, Math.Ceiling(b / t.TyLeCanh));
             double a = (2 * b * tf + (h - 2 * tf) * tw) / 1e6;

@@ -202,6 +202,63 @@ namespace NhaXuong.Structural.Tests
             Assert.Equal(2, s2.Thanh.Count(t => vp.SoDo.Thanh[t].KhopDau || vp.SoDo.Thanh[t].KhopCuoi));
         }
 
+        // ───────────────────────────── bộ chuyển mô hình kết cấu → sơ đồ tính ─────────────────────────────
+
+        [Theory]
+        [InlineData(M1)]
+        [InlineData(M2)]
+        [InlineData(M3)]
+        public void SoDoTuMoHinhKetCau_TrungNutVaTenThanh(string mau)
+        {
+            var l = Lap(mau);
+            var d = new DungSoDoTinh(l);
+            foreach (var ten in d.TenKhung)
+            {
+                var k = d.Dung(ten);
+                Assert.NotNull(k.KhungKc);
+                // mọi nút của khung kết cấu có nút sơ đồ tính trùng (sai lệch < 0,1 mm – làm tròn toạ độ 0,1 mm của mô hình kết cấu)
+                Assert.True(DungSoDoTinh.DoLechHinhHoc(k) < 0.1, $"{ten}: lệch {DungSoDoTinh.DoLechHinhHoc(k)} mm");
+                // mọi thanh của khung kết cấu xuất hiện trong sơ đồ tính dưới đúng tên
+                var maSd = k.SoDo.Thanh.Select(t => t.MaKc).ToHashSet();
+                foreach (var t in k.KhungKc!.Thanh) Assert.Contains(t.Ma, maSd);
+                // tiết diện + E của thanh cột = tiết diện mô hình kết cấu
+                foreach (var t in k.SoDo.Thanh.Where(t => t.Loai == "Cot"))
+                {
+                    var tk = k.KhungKc.Thanh.First(x => x.Ma == t.MaKc).TietDienDau;
+                    Assert.Equal(tk.E * 1000, t.TietDien.E, 6);
+                    Assert.Equal(tk.Ix / 1e12, t.TietDien.I, 12);
+                }
+                // chân cột tại mặt móng của mô hình kết cấu
+                double zMong = l.M.KetCau.ZMatMong / 1000;
+                Assert.Contains(k.SoDo.Nut, n => n.Goi != LoaiGoi.Khong && Math.Abs(n.Z - zMong) < 1e-6);
+            }
+        }
+
+        [Fact]
+        public void SoDoTuMoHinhKetCau_EBeTongMotNguon_CotHoiKhop_NachVat()
+        {
+            // BTCT: E của cột, dầm mái = E của mô hình kết cấu (ket_cau.json, B20 = 27 500 MPa); noi_luc.json cũng B20
+            var k3 = SoDo(M3);
+            Assert.All(k3.SoDo.Thanh.Where(t => t.Loai is "Cot" or "Keo"), t => Assert.Equal(27500e3, t.TietDien.E, 3));
+            Assert.Equal(27500, CauHinhNoiLuc.MacDinh().VatLieu["btct"].E);
+            // khung đầu hồi thép: cột hồi có trong sơ đồ, chân khớp, đầu khớp với kèo
+            var d1 = new DungSoDoTinh(Lap(M1));
+            var dh = d1.Dung(d1.TenKhung.First());
+            var ch = dh.PhanTu.Where(p => p.Loai == "CotHoi").ToList();
+            Assert.NotEmpty(ch);
+            foreach (var p in ch)
+            {
+                Assert.Equal(LoaiGoi.Khop, dh.SoDo.Nut[dh.SoDo.Thanh[p.Thanh.First()].NutDau].Goi);
+                Assert.True(dh.SoDo.Thanh[p.Thanh.Last()].KhopCuoi);
+            }
+            new PhanTichNoiLuc(dh); // giải được (không biến hình)
+            // nách vát: chia nhiều đoạn, h giảm dần từ mặt cột
+            var k1 = SoDo(M1);
+            var nach = k1.SoDo.Thanh.Where(t => t.TietDien.Ten.StartsWith("Nách") && t.MaKc == "K-A-B-1").Select(t => t.TietDien.I).ToList();
+            Assert.True(nach.Count >= 4);
+            for (int i = 1; i < nach.Count; i++) Assert.True(nach[i] < nach[i - 1]);
+        }
+
         [Fact]
         public void ToHop_BaoChuaMoiToHop()
         {

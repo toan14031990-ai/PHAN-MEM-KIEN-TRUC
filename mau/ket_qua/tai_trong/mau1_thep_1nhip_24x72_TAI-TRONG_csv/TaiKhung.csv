@@ -1,12 +1,12 @@
 ﻿Khung,Trường hợp,Phần tử,Kiểu,Hướng,Từ (m),Đến (m),q1 / P / M,q2,Hợp lực (kN),Diễn giải
 1,TT4,K1,phân bố,đứng,-0.5,12,0.223,0.223,2.793,"Tôn mái SongVuong dày 0,47 mm + Cách nhiệt BongThuyTinh dày 50 mm + Lưới thép đỡ cách nhiệt: 0,064 / cos α × 3,463 m"
 1,TT1,K1,phân bố,đứng,-0.5,12,0.244,0.244,3.045,"Xà gồ mái + giằng mái (sơ bộ): 0,07 / cos α × 3,463 m"
-1,TT1,K1,phân bố,đứng,0.3,12,0.582,0.582,6.807,Bản thân kèo (sơ bộ) / cos α; bỏ qua nách khung
+1,TT1,K1,phân bố,đứng,0.3,12,0.75,0.75,8.772,Bản thân kèo (sơ bộ) / cos α; bỏ qua nách khung
 1,TT4,K2,phân bố,đứng,12,24.5,0.223,0.223,2.793,"Tôn mái SongVuong dày 0,47 mm + Cách nhiệt BongThuyTinh dày 50 mm + Lưới thép đỡ cách nhiệt: 0,064 / cos α × 3,463 m"
 1,TT1,K2,phân bố,đứng,12,24.5,0.244,0.244,3.045,"Xà gồ mái + giằng mái (sơ bộ): 0,07 / cos α × 3,463 m"
-1,TT1,K2,phân bố,đứng,12,23.7,0.582,0.582,6.807,Bản thân kèo (sơ bộ) / cos α; bỏ qua nách khung
-1,TT1,C-A,phân bố,đứng,0,8.03,0.732,0.732,5.88,Bản thân cột (sơ bộ)
-1,TT1,C-B,phân bố,đứng,0,8.03,0.732,0.732,5.88,Bản thân cột (sơ bộ)
+1,TT1,K2,phân bố,đứng,12,23.7,0.75,0.75,8.772,Bản thân kèo (sơ bộ) / cos α; bỏ qua nách khung
+1,TT1,C-A,phân bố,đứng,0,8.03,0.916,0.916,7.355,Bản thân cột (sơ bộ)
+1,TT1,C-B,phân bố,đứng,0,8.03,0.916,0.916,7.355,Bản thân cột (sơ bộ)
 1,TT4,C-A,phân bố,đứng,1.5,8.03,0.133,0.133,0.865,"Tường Tôn 1 lớp dày 0,45 mm 0,041 × 3,263 m, từ đỉnh tường xây +1,5"
 1,TT1,C-A,phân bố,đứng,1.5,8.03,0.196,0.196,1.278,"Xà gồ tường 0,06 × 3,263 m"
 1,TT4,C-B,phân bố,đứng,1.5,8.03,0.133,0.133,0.865,"Tường Tôn 1 lớp dày 0,45 mm 0,041 × 3,263 m, từ đỉnh tường xây +1,5"
@@ -93,12 +93,12 @@
 1,CT1-HP,C-B,tập trung,ngang Y,5.35,,2.48,,2.48,"T = T1 1,77 × Σy = 1,404 (bước 0 / 5,875 m, 1 cầu trục), tại mặt dầm cầu trục"
 2,TT4,K1,phân bố,đứng,-0.5,12,0.383,0.383,4.789,"Tôn mái SongVuong dày 0,47 mm + Cách nhiệt BongThuyTinh dày 50 mm + Lưới thép đỡ cách nhiệt: 0,064 / cos α × 5,938 m"
 2,TT1,K1,phân bố,đứng,-0.5,12,0.418,0.418,5.221,"Xà gồ mái + giằng mái (sơ bộ): 0,07 / cos α × 5,938 m"
-2,TT1,K1,phân bố,đứng,0.3,12,0.582,0.582,6.807,Bản thân kèo (sơ bộ) / cos α; bỏ qua nách khung
+2,TT1,K1,phân bố,đứng,0.3,12,0.75,0.75,8.772,Bản thân kèo (sơ bộ) / cos α; bỏ qua nách khung
 2,TT4,K2,phân bố,đứng,12,24.5,0.383,0.383,4.789,"Tôn mái SongVuong dày 0,47 mm + Cách nhiệt BongThuyTinh dày 50 mm + Lưới thép đỡ cách nhiệt: 0,064 / cos α × 5,938 m"
 2,TT1,K2,phân bố,đứng,12,24.5,0.418,0.418,5.221,"Xà gồ mái + giằng mái (sơ bộ): 0,07 / cos α × 5,938 m"
-2,TT1,K2,phân bố,đứng,12,23.7,0.582,0.582,6.807,Bản thân kèo (sơ bộ) / cos α; bỏ qua nách khung
-2,TT1,C-A,phân bố,đứng,0,8.03,0.732,0.732,5.88,Bản thân cột (sơ bộ)
-2,TT1,C-B,phân bố,đứng,0,8.03,0.732,0.732,5.88,Bản thân cột (sơ bộ)
+2,TT1,K2,phân bố,đứng,12,23.7,0.75,0.75,8.772,Bản thân kèo (sơ bộ) / cos α; bỏ qua nách khung
+2,TT1,C-A,phân bố,đứng,0,8.03,0.916,0.916,7.355,Bản thân cột (sơ bộ)
+2,TT1,C-B,phân bố,đứng,0,8.03,0.916,0.916,7.355,Bản thân cột (sơ bộ)
 2,TT4,C-A,phân bố,đứng,1.5,8.03,0.241,0.241,1.575,"Tường Tôn 1 lớp dày 0,45 mm 0,041 × 5,938 m, từ đỉnh tường xây +1,5"
 2,TT1,C-A,phân bố,đứng,1.5,8.03,0.356,0.356,2.326,"Xà gồ tường 0,06 × 5,938 m"
 2,TT4,C-B,phân bố,đứng,1.5,8.03,0.241,0.241,1.575,"Tường Tôn 1 lớp dày 0,45 mm 0,041 × 5,938 m, từ đỉnh tường xây +1,5"
@@ -185,12 +185,12 @@
 2,CT1-HP,C-B,tập trung,ngang Y,5.35,,2.502,,2.502,"T = T1 1,77 × Σy = 1,417 (bước 5,875 / 6 m, 1 cầu trục), tại mặt dầm cầu trục"
 3,TT4,K1,phân bố,đứng,-0.5,12,0.387,0.387,4.839,"Tôn mái SongVuong dày 0,47 mm + Cách nhiệt BongThuyTinh dày 50 mm + Lưới thép đỡ cách nhiệt: 0,064 / cos α × 6 m"
 3,TT1,K1,phân bố,đứng,-0.5,12,0.422,0.422,5.276,"Xà gồ mái + giằng mái (sơ bộ): 0,07 / cos α × 6 m"
-3,TT1,K1,phân bố,đứng,0.3,12,0.582,0.582,6.807,Bản thân kèo (sơ bộ) / cos α; bỏ qua nách khung
+3,TT1,K1,phân bố,đứng,0.3,12,0.75,0.75,8.772,Bản thân kèo (sơ bộ) / cos α; bỏ qua nách khung
 3,TT4,K2,phân bố,đứng,12,24.5,0.387,0.387,4.839,"Tôn mái SongVuong dày 0,47 mm + Cách nhiệt BongThuyTinh dày 50 mm + Lưới thép đỡ cách nhiệt: 0,064 / cos α × 6 m"
 3,TT1,K2,phân bố,đứng,12,24.5,0.422,0.422,5.276,"Xà gồ mái + giằng mái (sơ bộ): 0,07 / cos α × 6 m"
-3,TT1,K2,phân bố,đứng,12,23.7,0.582,0.582,6.807,Bản thân kèo (sơ bộ) / cos α; bỏ qua nách khung
-3,TT1,C-A,phân bố,đứng,0,8.03,0.732,0.732,5.88,Bản thân cột (sơ bộ)
-3,TT1,C-B,phân bố,đứng,0,8.03,0.732,0.732,5.88,Bản thân cột (sơ bộ)
+3,TT1,K2,phân bố,đứng,12,23.7,0.75,0.75,8.772,Bản thân kèo (sơ bộ) / cos α; bỏ qua nách khung
+3,TT1,C-A,phân bố,đứng,0,8.03,0.916,0.916,7.355,Bản thân cột (sơ bộ)
+3,TT1,C-B,phân bố,đứng,0,8.03,0.916,0.916,7.355,Bản thân cột (sơ bộ)
 3,TT4,C-A,phân bố,đứng,1.5,8.03,0.244,0.244,1.592,"Tường Tôn 1 lớp dày 0,45 mm 0,041 × 6 m, từ đỉnh tường xây +1,5"
 3,TT1,C-A,phân bố,đứng,1.5,8.03,0.36,0.36,2.351,"Xà gồ tường 0,06 × 6 m"
 3,TT4,C-B,phân bố,đứng,1.5,8.03,0.244,0.244,1.592,"Tường Tôn 1 lớp dày 0,45 mm 0,041 × 6 m, từ đỉnh tường xây +1,5"
@@ -277,12 +277,12 @@
 3,CT1-HP,C-B,tập trung,ngang Y,5.35,,2.502,,2.502,"T = T1 1,77 × Σy = 1,417 (bước 6 / 6 m, 1 cầu trục), tại mặt dầm cầu trục"
 4,TT4,K1,phân bố,đứng,-0.5,12,0.387,0.387,4.839,"Tôn mái SongVuong dày 0,47 mm + Cách nhiệt BongThuyTinh dày 50 mm + Lưới thép đỡ cách nhiệt: 0,064 / cos α × 6 m"
 4,TT1,K1,phân bố,đứng,-0.5,12,0.422,0.422,5.276,"Xà gồ mái + giằng mái (sơ bộ): 0,07 / cos α × 6 m"
-4,TT1,K1,phân bố,đứng,0.3,12,0.582,0.582,6.807,Bản thân kèo (sơ bộ) / cos α; bỏ qua nách khung
+4,TT1,K1,phân bố,đứng,0.3,12,0.75,0.75,8.772,Bản thân kèo (sơ bộ) / cos α; bỏ qua nách khung
 4,TT4,K2,phân bố,đứng,12,24.5,0.387,0.387,4.839,"Tôn mái SongVuong dày 0,47 mm + Cách nhiệt BongThuyTinh dày 50 mm + Lưới thép đỡ cách nhiệt: 0,064 / cos α × 6 m"
 4,TT1,K2,phân bố,đứng,12,24.5,0.422,0.422,5.276,"Xà gồ mái + giằng mái (sơ bộ): 0,07 / cos α × 6 m"
-4,TT1,K2,phân bố,đứng,12,23.7,0.582,0.582,6.807,Bản thân kèo (sơ bộ) / cos α; bỏ qua nách khung
-4,TT1,C-A,phân bố,đứng,0,8.03,0.732,0.732,5.88,Bản thân cột (sơ bộ)
-4,TT1,C-B,phân bố,đứng,0,8.03,0.732,0.732,5.88,Bản thân cột (sơ bộ)
+4,TT1,K2,phân bố,đứng,12,23.7,0.75,0.75,8.772,Bản thân kèo (sơ bộ) / cos α; bỏ qua nách khung
+4,TT1,C-A,phân bố,đứng,0,8.03,0.916,0.916,7.355,Bản thân cột (sơ bộ)
+4,TT1,C-B,phân bố,đứng,0,8.03,0.916,0.916,7.355,Bản thân cột (sơ bộ)
 4,TT4,C-A,phân bố,đứng,1.5,8.03,0.244,0.244,1.592,"Tường Tôn 1 lớp dày 0,45 mm 0,041 × 6 m, từ đỉnh tường xây +1,5"
 4,TT1,C-A,phân bố,đứng,1.5,8.03,0.36,0.36,2.351,"Xà gồ tường 0,06 × 6 m"
 4,TT4,C-B,phân bố,đứng,1.5,8.03,0.244,0.244,1.592,"Tường Tôn 1 lớp dày 0,45 mm 0,041 × 6 m, từ đỉnh tường xây +1,5"
@@ -369,12 +369,12 @@
 4,CT1-HP,C-B,tập trung,ngang Y,5.35,,2.502,,2.502,"T = T1 1,77 × Σy = 1,417 (bước 6 / 6 m, 1 cầu trục), tại mặt dầm cầu trục"
 5,TT4,K1,phân bố,đứng,-0.5,12,0.387,0.387,4.839,"Tôn mái SongVuong dày 0,47 mm + Cách nhiệt BongThuyTinh dày 50 mm + Lưới thép đỡ cách nhiệt: 0,064 / cos α × 6 m"
 5,TT1,K1,phân bố,đứng,-0.5,12,0.422,0.422,5.276,"Xà gồ mái + giằng mái (sơ bộ): 0,07 / cos α × 6 m"
-5,TT1,K1,phân bố,đứng,0.3,12,0.582,0.582,6.807,Bản thân kèo (sơ bộ) / cos α; bỏ qua nách khung
+5,TT1,K1,phân bố,đứng,0.3,12,0.75,0.75,8.772,Bản thân kèo (sơ bộ) / cos α; bỏ qua nách khung
 5,TT4,K2,phân bố,đứng,12,24.5,0.387,0.387,4.839,"Tôn mái SongVuong dày 0,47 mm + Cách nhiệt BongThuyTinh dày 50 mm + Lưới thép đỡ cách nhiệt: 0,064 / cos α × 6 m"
 5,TT1,K2,phân bố,đứng,12,24.5,0.422,0.422,5.276,"Xà gồ mái + giằng mái (sơ bộ): 0,07 / cos α × 6 m"
-5,TT1,K2,phân bố,đứng,12,23.7,0.582,0.582,6.807,Bản thân kèo (sơ bộ) / cos α; bỏ qua nách khung
-5,TT1,C-A,phân bố,đứng,0,8.03,0.732,0.732,5.88,Bản thân cột (sơ bộ)
-5,TT1,C-B,phân bố,đứng,0,8.03,0.732,0.732,5.88,Bản thân cột (sơ bộ)
+5,TT1,K2,phân bố,đứng,12,23.7,0.75,0.75,8.772,Bản thân kèo (sơ bộ) / cos α; bỏ qua nách khung
+5,TT1,C-A,phân bố,đứng,0,8.03,0.916,0.916,7.355,Bản thân cột (sơ bộ)
+5,TT1,C-B,phân bố,đứng,0,8.03,0.916,0.916,7.355,Bản thân cột (sơ bộ)
 5,TT4,C-A,phân bố,đứng,1.5,8.03,0.244,0.244,1.592,"Tường Tôn 1 lớp dày 0,45 mm 0,041 × 6 m, từ đỉnh tường xây +1,5"
 5,TT1,C-A,phân bố,đứng,1.5,8.03,0.36,0.36,2.351,"Xà gồ tường 0,06 × 6 m"
 5,TT4,C-B,phân bố,đứng,1.5,8.03,0.244,0.244,1.592,"Tường Tôn 1 lớp dày 0,45 mm 0,041 × 6 m, từ đỉnh tường xây +1,5"
@@ -461,12 +461,12 @@
 5,CT1-HP,C-B,tập trung,ngang Y,5.35,,2.502,,2.502,"T = T1 1,77 × Σy = 1,417 (bước 6 / 6 m, 1 cầu trục), tại mặt dầm cầu trục"
 6,TT4,K1,phân bố,đứng,-0.5,12,0.387,0.387,4.839,"Tôn mái SongVuong dày 0,47 mm + Cách nhiệt BongThuyTinh dày 50 mm + Lưới thép đỡ cách nhiệt: 0,064 / cos α × 6 m"
 6,TT1,K1,phân bố,đứng,-0.5,12,0.422,0.422,5.276,"Xà gồ mái + giằng mái (sơ bộ): 0,07 / cos α × 6 m"
-6,TT1,K1,phân bố,đứng,0.3,12,0.582,0.582,6.807,Bản thân kèo (sơ bộ) / cos α; bỏ qua nách khung
+6,TT1,K1,phân bố,đứng,0.3,12,0.75,0.75,8.772,Bản thân kèo (sơ bộ) / cos α; bỏ qua nách khung
 6,TT4,K2,phân bố,đứng,12,24.5,0.387,0.387,4.839,"Tôn mái SongVuong dày 0,47 mm + Cách nhiệt BongThuyTinh dày 50 mm + Lưới thép đỡ cách nhiệt: 0,064 / cos α × 6 m"
 6,TT1,K2,phân bố,đứng,12,24.5,0.422,0.422,5.276,"Xà gồ mái + giằng mái (sơ bộ): 0,07 / cos α × 6 m"
-6,TT1,K2,phân bố,đứng,12,23.7,0.582,0.582,6.807,Bản thân kèo (sơ bộ) / cos α; bỏ qua nách khung
-6,TT1,C-A,phân bố,đứng,0,8.03,0.732,0.732,5.88,Bản thân cột (sơ bộ)
-6,TT1,C-B,phân bố,đứng,0,8.03,0.732,0.732,5.88,Bản thân cột (sơ bộ)
+6,TT1,K2,phân bố,đứng,12,23.7,0.75,0.75,8.772,Bản thân kèo (sơ bộ) / cos α; bỏ qua nách khung
+6,TT1,C-A,phân bố,đứng,0,8.03,0.916,0.916,7.355,Bản thân cột (sơ bộ)
+6,TT1,C-B,phân bố,đứng,0,8.03,0.916,0.916,7.355,Bản thân cột (sơ bộ)
 6,TT4,C-A,phân bố,đứng,1.5,8.03,0.244,0.244,1.592,"Tường Tôn 1 lớp dày 0,45 mm 0,041 × 6 m, từ đỉnh tường xây +1,5"
 6,TT1,C-A,phân bố,đứng,1.5,8.03,0.36,0.36,2.351,"Xà gồ tường 0,06 × 6 m"
 6,TT4,C-B,phân bố,đứng,1.5,8.03,0.244,0.244,1.592,"Tường Tôn 1 lớp dày 0,45 mm 0,041 × 6 m, từ đỉnh tường xây +1,5"
@@ -553,12 +553,12 @@
 6,CT1-HP,C-B,tập trung,ngang Y,5.35,,2.502,,2.502,"T = T1 1,77 × Σy = 1,417 (bước 6 / 6 m, 1 cầu trục), tại mặt dầm cầu trục"
 7,TT4,K1,phân bố,đứng,-0.5,12,0.387,0.387,4.839,"Tôn mái SongVuong dày 0,47 mm + Cách nhiệt BongThuyTinh dày 50 mm + Lưới thép đỡ cách nhiệt: 0,064 / cos α × 6 m"
 7,TT1,K1,phân bố,đứng,-0.5,12,0.422,0.422,5.276,"Xà gồ mái + giằng mái (sơ bộ): 0,07 / cos α × 6 m"
-7,TT1,K1,phân bố,đứng,0.3,12,0.582,0.582,6.807,Bản thân kèo (sơ bộ) / cos α; bỏ qua nách khung
+7,TT1,K1,phân bố,đứng,0.3,12,0.75,0.75,8.772,Bản thân kèo (sơ bộ) / cos α; bỏ qua nách khung
 7,TT4,K2,phân bố,đứng,12,24.5,0.387,0.387,4.839,"Tôn mái SongVuong dày 0,47 mm + Cách nhiệt BongThuyTinh dày 50 mm + Lưới thép đỡ cách nhiệt: 0,064 / cos α × 6 m"
 7,TT1,K2,phân bố,đứng,12,24.5,0.422,0.422,5.276,"Xà gồ mái + giằng mái (sơ bộ): 0,07 / cos α × 6 m"
-7,TT1,K2,phân bố,đứng,12,23.7,0.582,0.582,6.807,Bản thân kèo (sơ bộ) / cos α; bỏ qua nách khung
-7,TT1,C-A,phân bố,đứng,0,8.03,0.732,0.732,5.88,Bản thân cột (sơ bộ)
-7,TT1,C-B,phân bố,đứng,0,8.03,0.732,0.732,5.88,Bản thân cột (sơ bộ)
+7,TT1,K2,phân bố,đứng,12,23.7,0.75,0.75,8.772,Bản thân kèo (sơ bộ) / cos α; bỏ qua nách khung
+7,TT1,C-A,phân bố,đứng,0,8.03,0.916,0.916,7.355,Bản thân cột (sơ bộ)
+7,TT1,C-B,phân bố,đứng,0,8.03,0.916,0.916,7.355,Bản thân cột (sơ bộ)
 7,TT4,C-A,phân bố,đứng,1.5,8.03,0.244,0.244,1.592,"Tường Tôn 1 lớp dày 0,45 mm 0,041 × 6 m, từ đỉnh tường xây +1,5"
 7,TT1,C-A,phân bố,đứng,1.5,8.03,0.36,0.36,2.351,"Xà gồ tường 0,06 × 6 m"
 7,TT4,C-B,phân bố,đứng,1.5,8.03,0.244,0.244,1.592,"Tường Tôn 1 lớp dày 0,45 mm 0,041 × 6 m, từ đỉnh tường xây +1,5"
@@ -645,12 +645,12 @@
 7,CT1-HP,C-B,tập trung,ngang Y,5.35,,2.502,,2.502,"T = T1 1,77 × Σy = 1,417 (bước 6 / 6 m, 1 cầu trục), tại mặt dầm cầu trục"
 8,TT4,K1,phân bố,đứng,-0.5,12,0.387,0.387,4.839,"Tôn mái SongVuong dày 0,47 mm + Cách nhiệt BongThuyTinh dày 50 mm + Lưới thép đỡ cách nhiệt: 0,064 / cos α × 6 m"
 8,TT1,K1,phân bố,đứng,-0.5,12,0.422,0.422,5.276,"Xà gồ mái + giằng mái (sơ bộ): 0,07 / cos α × 6 m"
-8,TT1,K1,phân bố,đứng,0.3,12,0.582,0.582,6.807,Bản thân kèo (sơ bộ) / cos α; bỏ qua nách khung
+8,TT1,K1,phân bố,đứng,0.3,12,0.75,0.75,8.772,Bản thân kèo (sơ bộ) / cos α; bỏ qua nách khung
 8,TT4,K2,phân bố,đứng,12,24.5,0.387,0.387,4.839,"Tôn mái SongVuong dày 0,47 mm + Cách nhiệt BongThuyTinh dày 50 mm + Lưới thép đỡ cách nhiệt: 0,064 / cos α × 6 m"
 8,TT1,K2,phân bố,đứng,12,24.5,0.422,0.422,5.276,"Xà gồ mái + giằng mái (sơ bộ): 0,07 / cos α × 6 m"
-8,TT1,K2,phân bố,đứng,12,23.7,0.582,0.582,6.807,Bản thân kèo (sơ bộ) / cos α; bỏ qua nách khung
-8,TT1,C-A,phân bố,đứng,0,8.03,0.732,0.732,5.88,Bản thân cột (sơ bộ)
-8,TT1,C-B,phân bố,đứng,0,8.03,0.732,0.732,5.88,Bản thân cột (sơ bộ)
+8,TT1,K2,phân bố,đứng,12,23.7,0.75,0.75,8.772,Bản thân kèo (sơ bộ) / cos α; bỏ qua nách khung
+8,TT1,C-A,phân bố,đứng,0,8.03,0.916,0.916,7.355,Bản thân cột (sơ bộ)
+8,TT1,C-B,phân bố,đứng,0,8.03,0.916,0.916,7.355,Bản thân cột (sơ bộ)
 8,TT4,C-A,phân bố,đứng,1.5,8.03,0.244,0.244,1.592,"Tường Tôn 1 lớp dày 0,45 mm 0,041 × 6 m, từ đỉnh tường xây +1,5"
 8,TT1,C-A,phân bố,đứng,1.5,8.03,0.36,0.36,2.351,"Xà gồ tường 0,06 × 6 m"
 8,TT4,C-B,phân bố,đứng,1.5,8.03,0.244,0.244,1.592,"Tường Tôn 1 lớp dày 0,45 mm 0,041 × 6 m, từ đỉnh tường xây +1,5"
@@ -737,12 +737,12 @@
 8,CT1-HP,C-B,tập trung,ngang Y,5.35,,2.502,,2.502,"T = T1 1,77 × Σy = 1,417 (bước 6 / 6 m, 1 cầu trục), tại mặt dầm cầu trục"
 9,TT4,K1,phân bố,đứng,-0.5,12,0.387,0.387,4.839,"Tôn mái SongVuong dày 0,47 mm + Cách nhiệt BongThuyTinh dày 50 mm + Lưới thép đỡ cách nhiệt: 0,064 / cos α × 6 m"
 9,TT1,K1,phân bố,đứng,-0.5,12,0.422,0.422,5.276,"Xà gồ mái + giằng mái (sơ bộ): 0,07 / cos α × 6 m"
-9,TT1,K1,phân bố,đứng,0.3,12,0.582,0.582,6.807,Bản thân kèo (sơ bộ) / cos α; bỏ qua nách khung
+9,TT1,K1,phân bố,đứng,0.3,12,0.75,0.75,8.772,Bản thân kèo (sơ bộ) / cos α; bỏ qua nách khung
 9,TT4,K2,phân bố,đứng,12,24.5,0.387,0.387,4.839,"Tôn mái SongVuong dày 0,47 mm + Cách nhiệt BongThuyTinh dày 50 mm + Lưới thép đỡ cách nhiệt: 0,064 / cos α × 6 m"
 9,TT1,K2,phân bố,đứng,12,24.5,0.422,0.422,5.276,"Xà gồ mái + giằng mái (sơ bộ): 0,07 / cos α × 6 m"
-9,TT1,K2,phân bố,đứng,12,23.7,0.582,0.582,6.807,Bản thân kèo (sơ bộ) / cos α; bỏ qua nách khung
-9,TT1,C-A,phân bố,đứng,0,8.03,0.732,0.732,5.88,Bản thân cột (sơ bộ)
-9,TT1,C-B,phân bố,đứng,0,8.03,0.732,0.732,5.88,Bản thân cột (sơ bộ)
+9,TT1,K2,phân bố,đứng,12,23.7,0.75,0.75,8.772,Bản thân kèo (sơ bộ) / cos α; bỏ qua nách khung
+9,TT1,C-A,phân bố,đứng,0,8.03,0.916,0.916,7.355,Bản thân cột (sơ bộ)
+9,TT1,C-B,phân bố,đứng,0,8.03,0.916,0.916,7.355,Bản thân cột (sơ bộ)
 9,TT4,C-A,phân bố,đứng,1.5,8.03,0.244,0.244,1.592,"Tường Tôn 1 lớp dày 0,45 mm 0,041 × 6 m, từ đỉnh tường xây +1,5"
 9,TT1,C-A,phân bố,đứng,1.5,8.03,0.36,0.36,2.351,"Xà gồ tường 0,06 × 6 m"
 9,TT4,C-B,phân bố,đứng,1.5,8.03,0.244,0.244,1.592,"Tường Tôn 1 lớp dày 0,45 mm 0,041 × 6 m, từ đỉnh tường xây +1,5"
@@ -829,12 +829,12 @@
 9,CT1-HP,C-B,tập trung,ngang Y,5.35,,2.502,,2.502,"T = T1 1,77 × Σy = 1,417 (bước 6 / 6 m, 1 cầu trục), tại mặt dầm cầu trục"
 10,TT4,K1,phân bố,đứng,-0.5,12,0.387,0.387,4.839,"Tôn mái SongVuong dày 0,47 mm + Cách nhiệt BongThuyTinh dày 50 mm + Lưới thép đỡ cách nhiệt: 0,064 / cos α × 6 m"
 10,TT1,K1,phân bố,đứng,-0.5,12,0.422,0.422,5.276,"Xà gồ mái + giằng mái (sơ bộ): 0,07 / cos α × 6 m"
-10,TT1,K1,phân bố,đứng,0.3,12,0.582,0.582,6.807,Bản thân kèo (sơ bộ) / cos α; bỏ qua nách khung
+10,TT1,K1,phân bố,đứng,0.3,12,0.75,0.75,8.772,Bản thân kèo (sơ bộ) / cos α; bỏ qua nách khung
 10,TT4,K2,phân bố,đứng,12,24.5,0.387,0.387,4.839,"Tôn mái SongVuong dày 0,47 mm + Cách nhiệt BongThuyTinh dày 50 mm + Lưới thép đỡ cách nhiệt: 0,064 / cos α × 6 m"
 10,TT1,K2,phân bố,đứng,12,24.5,0.422,0.422,5.276,"Xà gồ mái + giằng mái (sơ bộ): 0,07 / cos α × 6 m"
-10,TT1,K2,phân bố,đứng,12,23.7,0.582,0.582,6.807,Bản thân kèo (sơ bộ) / cos α; bỏ qua nách khung
-10,TT1,C-A,phân bố,đứng,0,8.03,0.732,0.732,5.88,Bản thân cột (sơ bộ)
-10,TT1,C-B,phân bố,đứng,0,8.03,0.732,0.732,5.88,Bản thân cột (sơ bộ)
+10,TT1,K2,phân bố,đứng,12,23.7,0.75,0.75,8.772,Bản thân kèo (sơ bộ) / cos α; bỏ qua nách khung
+10,TT1,C-A,phân bố,đứng,0,8.03,0.916,0.916,7.355,Bản thân cột (sơ bộ)
+10,TT1,C-B,phân bố,đứng,0,8.03,0.916,0.916,7.355,Bản thân cột (sơ bộ)
 10,TT4,C-A,phân bố,đứng,1.5,8.03,0.244,0.244,1.592,"Tường Tôn 1 lớp dày 0,45 mm 0,041 × 6 m, từ đỉnh tường xây +1,5"
 10,TT1,C-A,phân bố,đứng,1.5,8.03,0.36,0.36,2.351,"Xà gồ tường 0,06 × 6 m"
 10,TT4,C-B,phân bố,đứng,1.5,8.03,0.244,0.244,1.592,"Tường Tôn 1 lớp dày 0,45 mm 0,041 × 6 m, từ đỉnh tường xây +1,5"
@@ -921,12 +921,12 @@
 10,CT1-HP,C-B,tập trung,ngang Y,5.35,,2.502,,2.502,"T = T1 1,77 × Σy = 1,417 (bước 6 / 6 m, 1 cầu trục), tại mặt dầm cầu trục"
 11,TT4,K1,phân bố,đứng,-0.5,12,0.387,0.387,4.839,"Tôn mái SongVuong dày 0,47 mm + Cách nhiệt BongThuyTinh dày 50 mm + Lưới thép đỡ cách nhiệt: 0,064 / cos α × 6 m"
 11,TT1,K1,phân bố,đứng,-0.5,12,0.422,0.422,5.276,"Xà gồ mái + giằng mái (sơ bộ): 0,07 / cos α × 6 m"
-11,TT1,K1,phân bố,đứng,0.3,12,0.582,0.582,6.807,Bản thân kèo (sơ bộ) / cos α; bỏ qua nách khung
+11,TT1,K1,phân bố,đứng,0.3,12,0.75,0.75,8.772,Bản thân kèo (sơ bộ) / cos α; bỏ qua nách khung
 11,TT4,K2,phân bố,đứng,12,24.5,0.387,0.387,4.839,"Tôn mái SongVuong dày 0,47 mm + Cách nhiệt BongThuyTinh dày 50 mm + Lưới thép đỡ cách nhiệt: 0,064 / cos α × 6 m"
 11,TT1,K2,phân bố,đứng,12,24.5,0.422,0.422,5.276,"Xà gồ mái + giằng mái (sơ bộ): 0,07 / cos α × 6 m"
-11,TT1,K2,phân bố,đứng,12,23.7,0.582,0.582,6.807,Bản thân kèo (sơ bộ) / cos α; bỏ qua nách khung
-11,TT1,C-A,phân bố,đứng,0,8.03,0.732,0.732,5.88,Bản thân cột (sơ bộ)
-11,TT1,C-B,phân bố,đứng,0,8.03,0.732,0.732,5.88,Bản thân cột (sơ bộ)
+11,TT1,K2,phân bố,đứng,12,23.7,0.75,0.75,8.772,Bản thân kèo (sơ bộ) / cos α; bỏ qua nách khung
+11,TT1,C-A,phân bố,đứng,0,8.03,0.916,0.916,7.355,Bản thân cột (sơ bộ)
+11,TT1,C-B,phân bố,đứng,0,8.03,0.916,0.916,7.355,Bản thân cột (sơ bộ)
 11,TT4,C-A,phân bố,đứng,1.5,8.03,0.244,0.244,1.592,"Tường Tôn 1 lớp dày 0,45 mm 0,041 × 6 m, từ đỉnh tường xây +1,5"
 11,TT1,C-A,phân bố,đứng,1.5,8.03,0.36,0.36,2.351,"Xà gồ tường 0,06 × 6 m"
 11,TT4,C-B,phân bố,đứng,1.5,8.03,0.244,0.244,1.592,"Tường Tôn 1 lớp dày 0,45 mm 0,041 × 6 m, từ đỉnh tường xây +1,5"
@@ -1013,12 +1013,12 @@
 11,CT1-HP,C-B,tập trung,ngang Y,5.35,,2.502,,2.502,"T = T1 1,77 × Σy = 1,417 (bước 6 / 6 m, 1 cầu trục), tại mặt dầm cầu trục"
 12,TT4,K1,phân bố,đứng,-0.5,12,0.383,0.383,4.789,"Tôn mái SongVuong dày 0,47 mm + Cách nhiệt BongThuyTinh dày 50 mm + Lưới thép đỡ cách nhiệt: 0,064 / cos α × 5,938 m"
 12,TT1,K1,phân bố,đứng,-0.5,12,0.418,0.418,5.221,"Xà gồ mái + giằng mái (sơ bộ): 0,07 / cos α × 5,938 m"
-12,TT1,K1,phân bố,đứng,0.3,12,0.582,0.582,6.807,Bản thân kèo (sơ bộ) / cos α; bỏ qua nách khung
+12,TT1,K1,phân bố,đứng,0.3,12,0.75,0.75,8.772,Bản thân kèo (sơ bộ) / cos α; bỏ qua nách khung
 12,TT4,K2,phân bố,đứng,12,24.5,0.383,0.383,4.789,"Tôn mái SongVuong dày 0,47 mm + Cách nhiệt BongThuyTinh dày 50 mm + Lưới thép đỡ cách nhiệt: 0,064 / cos α × 5,938 m"
 12,TT1,K2,phân bố,đứng,12,24.5,0.418,0.418,5.221,"Xà gồ mái + giằng mái (sơ bộ): 0,07 / cos α × 5,938 m"
-12,TT1,K2,phân bố,đứng,12,23.7,0.582,0.582,6.807,Bản thân kèo (sơ bộ) / cos α; bỏ qua nách khung
-12,TT1,C-A,phân bố,đứng,0,8.03,0.732,0.732,5.88,Bản thân cột (sơ bộ)
-12,TT1,C-B,phân bố,đứng,0,8.03,0.732,0.732,5.88,Bản thân cột (sơ bộ)
+12,TT1,K2,phân bố,đứng,12,23.7,0.75,0.75,8.772,Bản thân kèo (sơ bộ) / cos α; bỏ qua nách khung
+12,TT1,C-A,phân bố,đứng,0,8.03,0.916,0.916,7.355,Bản thân cột (sơ bộ)
+12,TT1,C-B,phân bố,đứng,0,8.03,0.916,0.916,7.355,Bản thân cột (sơ bộ)
 12,TT4,C-A,phân bố,đứng,1.5,8.03,0.241,0.241,1.575,"Tường Tôn 1 lớp dày 0,45 mm 0,041 × 5,938 m, từ đỉnh tường xây +1,5"
 12,TT1,C-A,phân bố,đứng,1.5,8.03,0.356,0.356,2.326,"Xà gồ tường 0,06 × 5,938 m"
 12,TT4,C-B,phân bố,đứng,1.5,8.03,0.241,0.241,1.575,"Tường Tôn 1 lớp dày 0,45 mm 0,041 × 5,938 m, từ đỉnh tường xây +1,5"
@@ -1105,12 +1105,12 @@
 12,CT1-HP,C-B,tập trung,ngang Y,5.35,,2.502,,2.502,"T = T1 1,77 × Σy = 1,417 (bước 6 / 5,875 m, 1 cầu trục), tại mặt dầm cầu trục"
 13,TT4,K1,phân bố,đứng,-0.5,12,0.223,0.223,2.793,"Tôn mái SongVuong dày 0,47 mm + Cách nhiệt BongThuyTinh dày 50 mm + Lưới thép đỡ cách nhiệt: 0,064 / cos α × 3,463 m"
 13,TT1,K1,phân bố,đứng,-0.5,12,0.244,0.244,3.045,"Xà gồ mái + giằng mái (sơ bộ): 0,07 / cos α × 3,463 m"
-13,TT1,K1,phân bố,đứng,0.3,12,0.582,0.582,6.807,Bản thân kèo (sơ bộ) / cos α; bỏ qua nách khung
+13,TT1,K1,phân bố,đứng,0.3,12,0.75,0.75,8.772,Bản thân kèo (sơ bộ) / cos α; bỏ qua nách khung
 13,TT4,K2,phân bố,đứng,12,24.5,0.223,0.223,2.793,"Tôn mái SongVuong dày 0,47 mm + Cách nhiệt BongThuyTinh dày 50 mm + Lưới thép đỡ cách nhiệt: 0,064 / cos α × 3,463 m"
 13,TT1,K2,phân bố,đứng,12,24.5,0.244,0.244,3.045,"Xà gồ mái + giằng mái (sơ bộ): 0,07 / cos α × 3,463 m"
-13,TT1,K2,phân bố,đứng,12,23.7,0.582,0.582,6.807,Bản thân kèo (sơ bộ) / cos α; bỏ qua nách khung
-13,TT1,C-A,phân bố,đứng,0,8.03,0.732,0.732,5.88,Bản thân cột (sơ bộ)
-13,TT1,C-B,phân bố,đứng,0,8.03,0.732,0.732,5.88,Bản thân cột (sơ bộ)
+13,TT1,K2,phân bố,đứng,12,23.7,0.75,0.75,8.772,Bản thân kèo (sơ bộ) / cos α; bỏ qua nách khung
+13,TT1,C-A,phân bố,đứng,0,8.03,0.916,0.916,7.355,Bản thân cột (sơ bộ)
+13,TT1,C-B,phân bố,đứng,0,8.03,0.916,0.916,7.355,Bản thân cột (sơ bộ)
 13,TT4,C-A,phân bố,đứng,1.5,8.03,0.133,0.133,0.865,"Tường Tôn 1 lớp dày 0,45 mm 0,041 × 3,263 m, từ đỉnh tường xây +1,5"
 13,TT1,C-A,phân bố,đứng,1.5,8.03,0.196,0.196,1.278,"Xà gồ tường 0,06 × 3,263 m"
 13,TT4,C-B,phân bố,đứng,1.5,8.03,0.133,0.133,0.865,"Tường Tôn 1 lớp dày 0,45 mm 0,041 × 3,263 m, từ đỉnh tường xây +1,5"

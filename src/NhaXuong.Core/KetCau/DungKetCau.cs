@@ -122,9 +122,11 @@ namespace NhaXuong.Core.KetCau
                 var hoi = C(LoaiCot.Hoi);
                 _m.CotHoi = _kb.CotHoi != null ? ThepI(hoi.H, hoi.B, _kb.CotHoi, nCot) : TietDienKc.ChuI(hoi.H, hoi.B, _q.Thep.CotHoiTw, _q.Thep.CotHoiTf);
                 if (_kb.CotHoi == null) { _m.CotHoi.E = _q.Thep.ETHep; _m.CotHoi.NguonGoc = nCot; }
-                _m.Keo = ThepI(kc.KeoH, kc.KeoB, null, kc.NguonKeo);
+                // kèo: h, b đã thống nhất với kiến trúc qua Mai.KetCau; tw, tf lấy từ ketCau.keo nếu người dùng (hoặc mốc 7) nhập
+                _m.Keo = TietDienKc.ChuI(kc.KeoH, kc.KeoB, _kb.Keo?.Tw ?? _q.Thep.Tw(kc.KeoH), _kb.Keo?.Tf ?? _q.Thep.Tf(kc.KeoB));
+                _m.Keo.E = _q.Thep.ETHep;
                 _m.Keo.NguonGoc = kc.NguonKeo;
-                _m.Nach = kc.NachH > kc.KeoH ? TietDienKc.ChuI(kc.NachH, kc.KeoB, _m.Keo.Tw, _m.Keo.Tf) : _m.Keo;
+                _m.Nach = kc.NachH > kc.KeoH ? TietDienKc.ChuI(kc.NachH, kc.KeoB, _kb.Nach?.Tw ?? _m.Keo.Tw, _kb.Nach?.Tf ?? _m.Keo.Tf) : _m.Keo;
                 _m.Nach.E = _q.Thep.ETHep;
                 if (_m.Nach != _m.Keo) _m.Nach.NguonGoc = _kb.Nach != null ? "người dùng nhập" : $"sơ bộ h nách = {So(_qkt.TietDienSoBo.NachTyLe)}h kèo";
                 _m.NachDai = kc.NachDai;

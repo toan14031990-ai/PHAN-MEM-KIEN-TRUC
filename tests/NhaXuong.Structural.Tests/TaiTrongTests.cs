@@ -259,8 +259,13 @@ namespace NhaXuong.Structural.Tests
         public void TietDienISoBo_DienTich()
         {
             var l = new LapTaiTrong(Dung("mau1_thep_1nhip_24x72"), Ch);
-            // I600×250: tw = max(6; 600/100) = 6, tf = max(8; 250/25) = 10: A = 2·250·10 + 580·6 = 8480 mm²
-            Assert.Equal(8480e-6, TinhTinhTai.DienTichI(l, 600, 250).A, 9);
+            // Tiết diện có trong mô hình kết cấu (cột biên I600×250 của mốc 6) → lấy đúng diện tích của mô hình kết cấu (một nguồn)
+            var cot = l.M.KetCau.CotBien;
+            Assert.Equal(600, cot.H); Assert.Equal(250, cot.B);
+            Assert.Equal(cot.A / 1e6, TinhTinhTai.DienTichI(l, 600, 250).A, 9);
+            // Tiết diện không có trong mô hình: quy tắc sơ bộ tai_trong.json. I700×300: tw = max(6; 700/100) = 7, tf = max(8; 300/25) = 12:
+            // A = 2·300·12 + 676·7 = 11932 mm²
+            Assert.Equal(11932e-6, TinhTinhTai.DienTichI(l, 700, 300).A, 9);
         }
 
         [Fact]

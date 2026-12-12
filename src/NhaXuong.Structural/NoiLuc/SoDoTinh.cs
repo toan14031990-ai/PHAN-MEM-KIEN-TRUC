@@ -41,6 +41,9 @@ namespace NhaXuong.Structural.NoiLuc
         public int So { get; set; }
         /// <summary>Mã phần tử khung gốc (C-A, K1, CTD1-T, S2…).</summary>
         public string PhanTu { get; set; } = "";
+        /// <summary>Mã cấu kiện trong mô hình kết cấu (luồng A: C-A, C-A-1, K-A-B-1, CH-6…); trùng tên trên bản vẽ khung ngang.
+        /// Phần tử không có trong mô hình kết cấu (đố cửa trời, dầm sàn) giữ mã phần tử của bảng tải.</summary>
+        public string MaKc { get; set; } = "";
         public string Loai { get; set; } = "";
         public int NutDau { get; set; }
         public int NutCuoi { get; set; }

@@ -79,6 +79,8 @@ namespace NhaXuong.Structural.CauHinh
         public double DungSaiNoi { get; set; } = 0.02;
         /// <summary>Khoảng hạ chân đố cửa trời xuống mặt kèo lớn nhất, m (bỏ chiều dày tôn + xà gồ).</summary>
         public double NangDoCuaTroiToiDa { get; set; } = 0.6;
+        /// <summary>Số đoạn chia mỗi thanh vát (nách khung) khi dựng từ mô hình kết cấu; mỗi đoạn lấy h tại giữa đoạn.</summary>
+        public int SoDoanNachVat { get; set; } = 4;
     }
 
     /// <summary>Khai báo riêng của người dùng trong mục <c>noiLuc</c> của tệp mô hình (Core bỏ qua mục này).</summary>

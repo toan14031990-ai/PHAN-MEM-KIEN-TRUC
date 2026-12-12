@@ -5,7 +5,7 @@
   ],
   "vatLieu": {
     "thep": { "e": 210000, "nguon": "TCVN 5575:2012, đặc trưng vật lý của thép cán và thép tổ hợp: E = 2,1·10⁵ MPa" },
-    "btct": { "e": 30000, "capBeTong": "B25", "nguon": "TCVN 5574:2018 Bảng 10: Eb = 30,0·10³ MPa với bê tông nặng B25 (không kể từ biến; mốc 8 xét độ cứng giảm khi tính chuyển vị)" }
+    "btct": { "e": 27500, "capBeTong": "B20", "nguon": "TCVN 5574:2018 Bảng 10: Eb = 27,5·10³ MPa với bê tông nặng B20 – trùng ket_cau.json (eBetong). Chỉ dùng khi không có mô hình kết cấu; bình thường E lấy từ tiết diện của mô hình kết cấu (một nguồn: ket_cau.json)" }
   },
   "lienKet": {
     "thep": {
@@ -48,6 +48,7 @@
   "phanTich": {
     "buocDiemBieuDo": 0.25,
     "dungSaiNoi": 0.02,
-    "nangDoCuaTroiToiDa": 0.6
+    "nangDoCuaTroiToiDa": 0.6,
+    "soDoanNachVat": 4
   }
 }

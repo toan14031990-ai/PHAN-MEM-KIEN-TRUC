@@ -302,6 +302,15 @@ Nhánh gốc: `claude/project-thread-tkqowq` (PR 9, đã chứa mốc 2–5 lu�
 - Chỉ giải khung ngang phẳng; gió dọc nhà lên tường hồi, lực hãm dọc (cho giằng) chưa giải.
 - Chưa mở thử DXF biểu đồ bằng AutoCAD thật; PNG render bằng ezdxf (đơn sắc).
 
+## Tích hợp mốc 6 (nhánh `tich-hop-moc6`, đẩy lên `claude/project-thread-pevvy1`)
+
+Gốc: nhánh PR 11 (`claude/project-thread-afl8cd`, khung kết cấu, gốc PR 9) gộp nhánh PR 10 (`claude/project-thread-cb3hx9`, bộ giải nội lực, gốc PR 6). Luồng B mốc 7 dựng trên commit tích hợp này.
+
+- **Bộ chuyển mô hình kết cấu → sơ đồ tính** (`NhaXuong.Structural/NoiLuc/DungSoDoTinh.KetCau.cs`): khi mô hình có `KetCau.KhungNgang`, sơ đồ tính lấy theo khung kết cấu cùng hoành độ (cột đôi khe nhiệt: K-11a / K-11b): chân cột tại mặt móng (`ZMatMong`), kèo theo đường tim (mặt trên kèo hạ h/2cosα), nút vai cột, **tiết diện + E từ `TietDienKc`** (nách vát chia 4 đoạn, h tại giữa đoạn – thay mô hình bậc h tương đương), liên kết theo mô hình kết cấu (`ketCau.chanCot`, dầm mái BTCT gác khớp), **cột hồi** khung đầu hồi (chân khớp, đầu khớp). Mỗi thanh mang `MaKc` = tên thanh trên bản vẽ khung ngang (C-A-1, K-A-B-2, CH-6…). Tải vẫn theo bảng tải mốc 4 (kèo theo Y, cột theo cao độ); phần tải tường trên đỉnh tim cột quy về lực tập trung tại đỉnh nên tổng tải không đổi. Đố cửa trời, dầm sàn văn phòng (không có trong khung kết cấu) giữ hình học mốc 4. Tuỳ chọn `dungKetCau: false` giữ cách dựng cũ.
+- **E bê tông một nguồn**: E lấy từ tiết diện mô hình kết cấu (`ket_cau.json` → `eBetong` B20 = 27 500 MPa); `noi_luc.json` (chỉ dùng khi không có mô hình kết cấu) đổi B25 → B20 = 27 500 cho trùng. Trọng lượng bản thân kèo/cột trong bảng tải cũng lấy diện tích tiết diện của mô hình kết cấu (trước: quy tắc tw, tf riêng).
+- Sửa Core: tiết diện kèo / nách nhận `tw`, `tf` của `ketCau.keo` / `ketCau.nach` (trước chỉ nhận h, b).
+- Kiểm tra: 48 test Structural (thêm 2: nút khung kết cấu trùng nút sơ đồ < 0,1 mm và đủ tên thanh ở mọi khung 3 mẫu; E BTCT, cột hồi khớp, nách vát giảm dần) + 178 test Core/bản vẽ đạt; cân bằng và tổng tải đứng = bảng tải mọi trường hợp; PyNite giải lại sơ đồ mới lệch ≤ 1,3·10⁻⁸. Bảng tải, nội lực, biểu đồ 3 mẫu trong `mau/ket_qua/tai_trong`, `mau/ket_qua/noi_luc` đã xuất lại. Mẫu 2 chuyển vị đỉnh cột giữa nay H/441 (trước H/375) do dùng tiết diện cột thật của mô hình kết cấu.
+
 ## Việc còn lại (đề xuất từ mốc 1)
 1. ~~Mặt đứng, mặt cắt ngang khung (cao độ đỉnh cột, vai cột, đỉnh ray, mái dốc, cửa trời) từ cùng mô hình~~ (xong ở mốc 3 luồng A); chi tiết cấu tạo theo ký hiệu chi tiết để mốc sau.
 2. ~~Bố trí cửa, mặt bằng các tầng văn phòng~~ (xong ở mốc 2 luồng A); ~~cầu thang chi tiết~~ (xong ở mốc 4 luồng A).

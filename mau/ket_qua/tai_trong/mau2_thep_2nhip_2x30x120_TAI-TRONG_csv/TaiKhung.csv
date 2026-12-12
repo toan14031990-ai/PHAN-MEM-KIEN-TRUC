@@ -1,16 +1,16 @@
 ﻿Khung,Trường hợp,Phần tử,Kiểu,Hướng,Từ (m),Đến (m),q1 / P / M,q2,Hợp lực (kN),Diễn giải
 1,TT4,K1,phân bố,đứng,-0.5,13.5,0.216,0.216,3.023,"Tôn mái KlipLok dày 0,47 mm + Cách nhiệt PU dày 50 mm: 0,062 / cos α × 3,463 m"
 1,TT1,K1,phân bố,đứng,-0.5,13.5,0.244,0.244,3.41,"Xà gồ mái + giằng mái (sơ bộ): 0,07 / cos α × 3,463 m"
-1,TT1,K1,phân bố,đứng,0.3,15,0.787,0.787,11.573,Bản thân kèo (sơ bộ) / cos α; bỏ qua nách khung
+1,TT1,K1,phân bố,đứng,0.3,15,0.981,0.981,14.415,Bản thân kèo (sơ bộ) / cos α; bỏ qua nách khung
 1,TT4,K2,phân bố,đứng,16.5,30,0.216,0.216,2.915,"Tôn mái KlipLok dày 0,47 mm + Cách nhiệt PU dày 50 mm: 0,062 / cos α × 3,463 m"
 1,TT1,K2,phân bố,đứng,16.5,30,0.244,0.244,3.288,"Xà gồ mái + giằng mái (sơ bộ): 0,07 / cos α × 3,463 m"
-1,TT1,K2,phân bố,đứng,15,30,0.787,0.787,11.809,Bản thân kèo (sơ bộ) / cos α; bỏ qua nách khung
+1,TT1,K2,phân bố,đứng,15,30,0.981,0.981,14.709,Bản thân kèo (sơ bộ) / cos α; bỏ qua nách khung
 1,TT4,K3,phân bố,đứng,30,43.5,0.216,0.216,2.915,"Tôn mái KlipLok dày 0,47 mm + Cách nhiệt PU dày 50 mm: 0,062 / cos α × 3,463 m"
 1,TT1,K3,phân bố,đứng,30,43.5,0.244,0.244,3.288,"Xà gồ mái + giằng mái (sơ bộ): 0,07 / cos α × 3,463 m"
-1,TT1,K3,phân bố,đứng,30,45,0.787,0.787,11.809,Bản thân kèo (sơ bộ) / cos α; bỏ qua nách khung
+1,TT1,K3,phân bố,đứng,30,45,0.981,0.981,14.709,Bản thân kèo (sơ bộ) / cos α; bỏ qua nách khung
 1,TT4,K4,phân bố,đứng,46.5,60.5,0.216,0.216,3.023,"Tôn mái KlipLok dày 0,47 mm + Cách nhiệt PU dày 50 mm: 0,062 / cos α × 3,463 m"
 1,TT1,K4,phân bố,đứng,46.5,60.5,0.244,0.244,3.41,"Xà gồ mái + giằng mái (sơ bộ): 0,07 / cos α × 3,463 m"
-1,TT1,K4,phân bố,đứng,45,59.7,0.787,0.787,11.573,Bản thân kèo (sơ bộ) / cos α; bỏ qua nách khung
+1,TT1,K4,phân bố,đứng,45,59.7,0.981,0.981,14.415,Bản thân kèo (sơ bộ) / cos α; bỏ qua nách khung
 1,TT4,CTD1-T,phân bố,đứng,12.051,13.051,0.147,0.147,0.147,"Lá chớp tôn cửa trời 0,042 × 3,463 m (cao 1 m)"
 1,TT4,CTD1-P,phân bố,đứng,12.051,13.051,0.147,0.147,0.147,"Lá chớp tôn cửa trời 0,042 × 3,463 m (cao 1 m)"
 1,TT4,CTM1-T,phân bố,đứng,13.2,15,0.216,0.216,0.388,"Mái cửa trời: 0,062 / cos α_ct × 3,463 m"
@@ -23,9 +23,9 @@
 1,TT4,CTM2-P,phân bố,đứng,45,46.8,0.216,0.216,0.388,"Mái cửa trời: 0,062 / cos α_ct × 3,463 m"
 1,TT1,CTM2-T,phân bố,đứng,43.2,45,0.243,0.243,0.438,"Mái cửa trời: 0,07 / cos α_ct × 3,463 m"
 1,TT1,CTM2-P,phân bố,đứng,45,46.8,0.243,0.243,0.438,"Mái cửa trời: 0,07 / cos α_ct × 3,463 m"
-1,TT1,C-A,phân bố,đứng,0,10.53,0.732,0.732,7.711,Bản thân cột (sơ bộ)
-1,TT1,C-B,phân bố,đứng,0,10.5,0.68,0.68,7.145,Bản thân cột (sơ bộ)
-1,TT1,C-C,phân bố,đứng,0,10.53,0.732,0.732,7.711,Bản thân cột (sơ bộ)
+1,TT1,C-A,phân bố,đứng,0,10.53,0.916,0.916,9.645,Bản thân cột (sơ bộ)
+1,TT1,C-B,phân bố,đứng,0,10.5,0.847,0.847,8.893,Bản thân cột (sơ bộ)
+1,TT1,C-C,phân bố,đứng,0,10.53,0.916,0.916,9.645,Bản thân cột (sơ bộ)
 1,TT4,C-A,phân bố,đứng,1.2,10.53,0.31,0.31,2.892,"Tường PanelPu dày 50 mm 0,095 × 3,263 m, từ đỉnh tường xây +1,2"
 1,TT1,C-A,phân bố,đứng,1.2,10.53,0.196,0.196,1.826,"Xà gồ tường 0,06 × 3,263 m"
 1,TT4,C-C,phân bố,đứng,1.2,10.53,0.31,0.31,2.892,"Tường PanelPu dày 50 mm 0,095 × 3,263 m, từ đỉnh tường xây +1,2"
@@ -216,16 +216,16 @@
 1,CT2-HP,C-C,tập trung,ngang Y,6.85,,4.296,,4.296,"T = T1 3,43 × Σy = 1,251 (bước 0 / 5,875 m, 1 cầu trục), tại mặt dầm cầu trục"
 2,TT4,K1,phân bố,đứng,-0.5,13.5,0.37,0.37,5.184,"Tôn mái KlipLok dày 0,47 mm + Cách nhiệt PU dày 50 mm: 0,062 / cos α × 5,938 m"
 2,TT1,K1,phân bố,đứng,-0.5,13.5,0.418,0.418,5.848,"Xà gồ mái + giằng mái (sơ bộ): 0,07 / cos α × 5,938 m"
-2,TT1,K1,phân bố,đứng,0.3,15,0.787,0.787,11.573,Bản thân kèo (sơ bộ) / cos α; bỏ qua nách khung
+2,TT1,K1,phân bố,đứng,0.3,15,0.981,0.981,14.415,Bản thân kèo (sơ bộ) / cos α; bỏ qua nách khung
 2,TT4,K2,phân bố,đứng,16.5,30,0.37,0.37,4.998,"Tôn mái KlipLok dày 0,47 mm + Cách nhiệt PU dày 50 mm: 0,062 / cos α × 5,938 m"
 2,TT1,K2,phân bố,đứng,16.5,30,0.418,0.418,5.639,"Xà gồ mái + giằng mái (sơ bộ): 0,07 / cos α × 5,938 m"
-2,TT1,K2,phân bố,đứng,15,30,0.787,0.787,11.809,Bản thân kèo (sơ bộ) / cos α; bỏ qua nách khung
+2,TT1,K2,phân bố,đứng,15,30,0.981,0.981,14.709,Bản thân kèo (sơ bộ) / cos α; bỏ qua nách khung
 2,TT4,K3,phân bố,đứng,30,43.5,0.37,0.37,4.998,"Tôn mái KlipLok dày 0,47 mm + Cách nhiệt PU dày 50 mm: 0,062 / cos α × 5,938 m"
 2,TT1,K3,phân bố,đứng,30,43.5,0.418,0.418,5.639,"Xà gồ mái + giằng mái (sơ bộ): 0,07 / cos α × 5,938 m"
-2,TT1,K3,phân bố,đứng,30,45,0.787,0.787,11.809,Bản thân kèo (sơ bộ) / cos α; bỏ qua nách khung
+2,TT1,K3,phân bố,đứng,30,45,0.981,0.981,14.709,Bản thân kèo (sơ bộ) / cos α; bỏ qua nách khung
 2,TT4,K4,phân bố,đứng,46.5,60.5,0.37,0.37,5.184,"Tôn mái KlipLok dày 0,47 mm + Cách nhiệt PU dày 50 mm: 0,062 / cos α × 5,938 m"
 2,TT1,K4,phân bố,đứng,46.5,60.5,0.418,0.418,5.848,"Xà gồ mái + giằng mái (sơ bộ): 0,07 / cos α × 5,938 m"
-2,TT1,K4,phân bố,đứng,45,59.7,0.787,0.787,11.573,Bản thân kèo (sơ bộ) / cos α; bỏ qua nách khung
+2,TT1,K4,phân bố,đứng,45,59.7,0.981,0.981,14.415,Bản thân kèo (sơ bộ) / cos α; bỏ qua nách khung
 2,TT4,CTD1-T,phân bố,đứng,12.051,13.051,0.252,0.252,0.252,"Lá chớp tôn cửa trời 0,042 × 5,938 m (cao 1 m)"
 2,TT4,CTD1-P,phân bố,đứng,12.051,13.051,0.252,0.252,0.252,"Lá chớp tôn cửa trời 0,042 × 5,938 m (cao 1 m)"
 2,TT4,CTM1-T,phân bố,đứng,13.2,15,0.37,0.37,0.665,"Mái cửa trời: 0,062 / cos α_ct × 5,938 m"
@@ -238,9 +238,9 @@
 2,TT4,CTM2-P,phân bố,đứng,45,46.8,0.37,0.37,0.665,"Mái cửa trời: 0,062 / cos α_ct × 5,938 m"
 2,TT1,CTM2-T,phân bố,đứng,43.2,45,0.417,0.417,0.751,"Mái cửa trời: 0,07 / cos α_ct × 5,938 m"
 2,TT1,CTM2-P,phân bố,đứng,45,46.8,0.417,0.417,0.751,"Mái cửa trời: 0,07 / cos α_ct × 5,938 m"
-2,TT1,C-A,phân bố,đứng,0,10.53,0.732,0.732,7.711,Bản thân cột (sơ bộ)
-2,TT1,C-B,phân bố,đứng,0,10.5,0.68,0.68,7.145,Bản thân cột (sơ bộ)
-2,TT1,C-C,phân bố,đứng,0,10.53,0.732,0.732,7.711,Bản thân cột (sơ bộ)
+2,TT1,C-A,phân bố,đứng,0,10.53,0.916,0.916,9.645,Bản thân cột (sơ bộ)
+2,TT1,C-B,phân bố,đứng,0,10.5,0.847,0.847,8.893,Bản thân cột (sơ bộ)
+2,TT1,C-C,phân bố,đứng,0,10.53,0.916,0.916,9.645,Bản thân cột (sơ bộ)
 2,TT4,C-A,phân bố,đứng,1.2,10.53,0.564,0.564,5.263,"Tường PanelPu dày 50 mm 0,095 × 5,938 m, từ đỉnh tường xây +1,2"
 2,TT1,C-A,phân bố,đứng,1.2,10.53,0.356,0.356,3.324,"Xà gồ tường 0,06 × 5,938 m"
 2,TT4,C-C,phân bố,đứng,1.2,10.53,0.564,0.564,5.263,"Tường PanelPu dày 50 mm 0,095 × 5,938 m, từ đỉnh tường xây +1,2"
@@ -431,16 +431,16 @@
 2,CT2-HP,C-C,tập trung,ngang Y,6.85,,4.349,,4.349,"T = T1 3,43 × Σy = 1,267 (bước 5,875 / 6 m, 1 cầu trục), tại mặt dầm cầu trục"
 3,TT4,K1,phân bố,đứng,-0.5,13.5,0.374,0.374,5.238,"Tôn mái KlipLok dày 0,47 mm + Cách nhiệt PU dày 50 mm: 0,062 / cos α × 6 m"
 3,TT1,K1,phân bố,đứng,-0.5,13.5,0.422,0.422,5.909,"Xà gồ mái + giằng mái (sơ bộ): 0,07 / cos α × 6 m"
-3,TT1,K1,phân bố,đứng,0.3,15,0.787,0.787,11.573,Bản thân kèo (sơ bộ) / cos α; bỏ qua nách khung
+3,TT1,K1,phân bố,đứng,0.3,15,0.981,0.981,14.415,Bản thân kèo (sơ bộ) / cos α; bỏ qua nách khung
 3,TT4,K2,phân bố,đứng,16.5,30,0.374,0.374,5.051,"Tôn mái KlipLok dày 0,47 mm + Cách nhiệt PU dày 50 mm: 0,062 / cos α × 6 m"
 3,TT1,K2,phân bố,đứng,16.5,30,0.422,0.422,5.698,"Xà gồ mái + giằng mái (sơ bộ): 0,07 / cos α × 6 m"
-3,TT1,K2,phân bố,đứng,15,30,0.787,0.787,11.809,Bản thân kèo (sơ bộ) / cos α; bỏ qua nách khung
+3,TT1,K2,phân bố,đứng,15,30,0.981,0.981,14.709,Bản thân kèo (sơ bộ) / cos α; bỏ qua nách khung
 3,TT4,K3,phân bố,đứng,30,43.5,0.374,0.374,5.051,"Tôn mái KlipLok dày 0,47 mm + Cách nhiệt PU dày 50 mm: 0,062 / cos α × 6 m"
 3,TT1,K3,phân bố,đứng,30,43.5,0.422,0.422,5.698,"Xà gồ mái + giằng mái (sơ bộ): 0,07 / cos α × 6 m"
-3,TT1,K3,phân bố,đứng,30,45,0.787,0.787,11.809,Bản thân kèo (sơ bộ) / cos α; bỏ qua nách khung
+3,TT1,K3,phân bố,đứng,30,45,0.981,0.981,14.709,Bản thân kèo (sơ bộ) / cos α; bỏ qua nách khung
 3,TT4,K4,phân bố,đứng,46.5,60.5,0.374,0.374,5.238,"Tôn mái KlipLok dày 0,47 mm + Cách nhiệt PU dày 50 mm: 0,062 / cos α × 6 m"
 3,TT1,K4,phân bố,đứng,46.5,60.5,0.422,0.422,5.909,"Xà gồ mái + giằng mái (sơ bộ): 0,07 / cos α × 6 m"
-3,TT1,K4,phân bố,đứng,45,59.7,0.787,0.787,11.573,Bản thân kèo (sơ bộ) / cos α; bỏ qua nách khung
+3,TT1,K4,phân bố,đứng,45,59.7,0.981,0.981,14.415,Bản thân kèo (sơ bộ) / cos α; bỏ qua nách khung
 3,TT4,CTD1-T,phân bố,đứng,12.051,13.051,0.255,0.255,0.255,"Lá chớp tôn cửa trời 0,042 × 6 m (cao 1 m)"
 3,TT4,CTD1-P,phân bố,đứng,12.051,13.051,0.255,0.255,0.255,"Lá chớp tôn cửa trời 0,042 × 6 m (cao 1 m)"
 3,TT4,CTM1-T,phân bố,đứng,13.2,15,0.374,0.374,0.672,"Mái cửa trời: 0,062 / cos α_ct × 6 m"
@@ -453,9 +453,9 @@
 3,TT4,CTM2-P,phân bố,đứng,45,46.8,0.374,0.374,0.672,"Mái cửa trời: 0,062 / cos α_ct × 6 m"
 3,TT1,CTM2-T,phân bố,đứng,43.2,45,0.421,0.421,0.759,"Mái cửa trời: 0,07 / cos α_ct × 6 m"
 3,TT1,CTM2-P,phân bố,đứng,45,46.8,0.421,0.421,0.759,"Mái cửa trời: 0,07 / cos α_ct × 6 m"
-3,TT1,C-A,phân bố,đứng,0,10.53,0.732,0.732,7.711,Bản thân cột (sơ bộ)
-3,TT1,C-B,phân bố,đứng,0,10.5,0.68,0.68,7.145,Bản thân cột (sơ bộ)
-3,TT1,C-C,phân bố,đứng,0,10.53,0.732,0.732,7.711,Bản thân cột (sơ bộ)
+3,TT1,C-A,phân bố,đứng,0,10.53,0.916,0.916,9.645,Bản thân cột (sơ bộ)
+3,TT1,C-B,phân bố,đứng,0,10.5,0.847,0.847,8.893,Bản thân cột (sơ bộ)
+3,TT1,C-C,phân bố,đứng,0,10.53,0.916,0.916,9.645,Bản thân cột (sơ bộ)
 3,TT4,C-A,phân bố,đứng,1.2,10.53,0.57,0.57,5.318,"Tường PanelPu dày 50 mm 0,095 × 6 m, từ đỉnh tường xây +1,2"
 3,TT1,C-A,phân bố,đứng,1.2,10.53,0.36,0.36,3.359,"Xà gồ tường 0,06 × 6 m"
 3,TT4,C-C,phân bố,đứng,1.2,10.53,0.57,0.57,5.318,"Tường PanelPu dày 50 mm 0,095 × 6 m, từ đỉnh tường xây +1,2"
@@ -646,16 +646,16 @@
 3,CT2-HP,C-C,tập trung,ngang Y,6.85,,4.349,,4.349,"T = T1 3,43 × Σy = 1,267 (bước 6 / 6 m, 1 cầu trục), tại mặt dầm cầu trục"
 4,TT4,K1,phân bố,đứng,-0.5,13.5,0.374,0.374,5.238,"Tôn mái KlipLok dày 0,47 mm + Cách nhiệt PU dày 50 mm: 0,062 / cos α × 6 m"
 4,TT1,K1,phân bố,đứng,-0.5,13.5,0.422,0.422,5.909,"Xà gồ mái + giằng mái (sơ bộ): 0,07 / cos α × 6 m"
-4,TT1,K1,phân bố,đứng,0.3,15,0.787,0.787,11.573,Bản thân kèo (sơ bộ) / cos α; bỏ qua nách khung
+4,TT1,K1,phân bố,đứng,0.3,15,0.981,0.981,14.415,Bản thân kèo (sơ bộ) / cos α; bỏ qua nách khung
 4,TT4,K2,phân bố,đứng,16.5,30,0.374,0.374,5.051,"Tôn mái KlipLok dày 0,47 mm + Cách nhiệt PU dày 50 mm: 0,062 / cos α × 6 m"
 4,TT1,K2,phân bố,đứng,16.5,30,0.422,0.422,5.698,"Xà gồ mái + giằng mái (sơ bộ): 0,07 / cos α × 6 m"
-4,TT1,K2,phân bố,đứng,15,30,0.787,0.787,11.809,Bản thân kèo (sơ bộ) / cos α; bỏ qua nách khung
+4,TT1,K2,phân bố,đứng,15,30,0.981,0.981,14.709,Bản thân kèo (sơ bộ) / cos α; bỏ qua nách khung
 4,TT4,K3,phân bố,đứng,30,43.5,0.374,0.374,5.051,"Tôn mái KlipLok dày 0,47 mm + Cách nhiệt PU dày 50 mm: 0,062 / cos α × 6 m"
 4,TT1,K3,phân bố,đứng,30,43.5,0.422,0.422,5.698,"Xà gồ mái + giằng mái (sơ bộ): 0,07 / cos α × 6 m"
-4,TT1,K3,phân bố,đứng,30,45,0.787,0.787,11.809,Bản thân kèo (sơ bộ) / cos α; bỏ qua nách khung
+4,TT1,K3,phân bố,đứng,30,45,0.981,0.981,14.709,Bản thân kèo (sơ bộ) / cos α; bỏ qua nách khung
 4,TT4,K4,phân bố,đứng,46.5,60.5,0.374,0.374,5.238,"Tôn mái KlipLok dày 0,47 mm + Cách nhiệt PU dày 50 mm: 0,062 / cos α × 6 m"
 4,TT1,K4,phân bố,đứng,46.5,60.5,0.422,0.422,5.909,"Xà gồ mái + giằng mái (sơ bộ): 0,07 / cos α × 6 m"
-4,TT1,K4,phân bố,đứng,45,59.7,0.787,0.787,11.573,Bản thân kèo (sơ bộ) / cos α; bỏ qua nách khung
+4,TT1,K4,phân bố,đứng,45,59.7,0.981,0.981,14.415,Bản thân kèo (sơ bộ) / cos α; bỏ qua nách khung
 4,TT4,CTD1-T,phân bố,đứng,12.051,13.051,0.255,0.255,0.255,"Lá chớp tôn cửa trời 0,042 × 6 m (cao 1 m)"
 4,TT4,CTD1-P,phân bố,đứng,12.051,13.051,0.255,0.255,0.255,"Lá chớp tôn cửa trời 0,042 × 6 m (cao 1 m)"
 4,TT4,CTM1-T,phân bố,đứng,13.2,15,0.374,0.374,0.672,"Mái cửa trời: 0,062 / cos α_ct × 6 m"
@@ -668,9 +668,9 @@
 4,TT4,CTM2-P,phân bố,đứng,45,46.8,0.374,0.374,0.672,"Mái cửa trời: 0,062 / cos α_ct × 6 m"
 4,TT1,CTM2-T,phân bố,đứng,43.2,45,0.421,0.421,0.759,"Mái cửa trời: 0,07 / cos α_ct × 6 m"
 4,TT1,CTM2-P,phân bố,đứng,45,46.8,0.421,0.421,0.759,"Mái cửa trời: 0,07 / cos α_ct × 6 m"
-4,TT1,C-A,phân bố,đứng,0,10.53,0.732,0.732,7.711,Bản thân cột (sơ bộ)
-4,TT1,C-B,phân bố,đứng,0,10.5,0.68,0.68,7.145,Bản thân cột (sơ bộ)
-4,TT1,C-C,phân bố,đứng,0,10.53,0.732,0.732,7.711,Bản thân cột (sơ bộ)
+4,TT1,C-A,phân bố,đứng,0,10.53,0.916,0.916,9.645,Bản thân cột (sơ bộ)
+4,TT1,C-B,phân bố,đứng,0,10.5,0.847,0.847,8.893,Bản thân cột (sơ bộ)
+4,TT1,C-C,phân bố,đứng,0,10.53,0.916,0.916,9.645,Bản thân cột (sơ bộ)
 4,TT4,C-A,phân bố,đứng,1.2,10.53,0.57,0.57,5.318,"Tường PanelPu dày 50 mm 0,095 × 6 m, từ đỉnh tường xây +1,2"
 4,TT1,C-A,phân bố,đứng,1.2,10.53,0.36,0.36,3.359,"Xà gồ tường 0,06 × 6 m"
 4,TT4,C-C,phân bố,đứng,1.2,10.53,0.57,0.57,5.318,"Tường PanelPu dày 50 mm 0,095 × 6 m, từ đỉnh tường xây +1,2"
@@ -861,16 +861,16 @@
 4,CT2-HP,C-C,tập trung,ngang Y,6.85,,4.349,,4.349,"T = T1 3,43 × Σy = 1,267 (bước 6 / 6 m, 1 cầu trục), tại mặt dầm cầu trục"
 5,TT4,K1,phân bố,đứng,-0.5,13.5,0.374,0.374,5.238,"Tôn mái KlipLok dày 0,47 mm + Cách nhiệt PU dày 50 mm: 0,062 / cos α × 6 m"
 5,TT1,K1,phân bố,đứng,-0.5,13.5,0.422,0.422,5.909,"Xà gồ mái + giằng mái (sơ bộ): 0,07 / cos α × 6 m"
-5,TT1,K1,phân bố,đứng,0.3,15,0.787,0.787,11.573,Bản thân kèo (sơ bộ) / cos α; bỏ qua nách khung
+5,TT1,K1,phân bố,đứng,0.3,15,0.981,0.981,14.415,Bản thân kèo (sơ bộ) / cos α; bỏ qua nách khung
 5,TT4,K2,phân bố,đứng,16.5,30,0.374,0.374,5.051,"Tôn mái KlipLok dày 0,47 mm + Cách nhiệt PU dày 50 mm: 0,062 / cos α × 6 m"
 5,TT1,K2,phân bố,đứng,16.5,30,0.422,0.422,5.698,"Xà gồ mái + giằng mái (sơ bộ): 0,07 / cos α × 6 m"
-5,TT1,K2,phân bố,đứng,15,30,0.787,0.787,11.809,Bản thân kèo (sơ bộ) / cos α; bỏ qua nách khung
+5,TT1,K2,phân bố,đứng,15,30,0.981,0.981,14.709,Bản thân kèo (sơ bộ) / cos α; bỏ qua nách khung
 5,TT4,K3,phân bố,đứng,30,43.5,0.374,0.374,5.051,"Tôn mái KlipLok dày 0,47 mm + Cách nhiệt PU dày 50 mm: 0,062 / cos α × 6 m"
 5,TT1,K3,phân bố,đứng,30,43.5,0.422,0.422,5.698,"Xà gồ mái + giằng mái (sơ bộ): 0,07 / cos α × 6 m"
-5,TT1,K3,phân bố,đứng,30,45,0.787,0.787,11.809,Bản thân kèo (sơ bộ) / cos α; bỏ qua nách khung
+5,TT1,K3,phân bố,đứng,30,45,0.981,0.981,14.709,Bản thân kèo (sơ bộ) / cos α; bỏ qua nách khung
 5,TT4,K4,phân bố,đứng,46.5,60.5,0.374,0.374,5.238,"Tôn mái KlipLok dày 0,47 mm + Cách nhiệt PU dày 50 mm: 0,062 / cos α × 6 m"
 5,TT1,K4,phân bố,đứng,46.5,60.5,0.422,0.422,5.909,"Xà gồ mái + giằng mái (sơ bộ): 0,07 / cos α × 6 m"
-5,TT1,K4,phân bố,đứng,45,59.7,0.787,0.787,11.573,Bản thân kèo (sơ bộ) / cos α; bỏ qua nách khung
+5,TT1,K4,phân bố,đứng,45,59.7,0.981,0.981,14.415,Bản thân kèo (sơ bộ) / cos α; bỏ qua nách khung
 5,TT4,CTD1-T,phân bố,đứng,12.051,13.051,0.255,0.255,0.255,"Lá chớp tôn cửa trời 0,042 × 6 m (cao 1 m)"
 5,TT4,CTD1-P,phân bố,đứng,12.051,13.051,0.255,0.255,0.255,"Lá chớp tôn cửa trời 0,042 × 6 m (cao 1 m)"
 5,TT4,CTM1-T,phân bố,đứng,13.2,15,0.374,0.374,0.672,"Mái cửa trời: 0,062 / cos α_ct × 6 m"
@@ -883,9 +883,9 @@
 5,TT4,CTM2-P,phân bố,đứng,45,46.8,0.374,0.374,0.672,"Mái cửa trời: 0,062 / cos α_ct × 6 m"
 5,TT1,CTM2-T,phân bố,đứng,43.2,45,0.421,0.421,0.759,"Mái cửa trời: 0,07 / cos α_ct × 6 m"
 5,TT1,CTM2-P,phân bố,đứng,45,46.8,0.421,0.421,0.759,"Mái cửa trời: 0,07 / cos α_ct × 6 m"
-5,TT1,C-A,phân bố,đứng,0,10.53,0.732,0.732,7.711,Bản thân cột (sơ bộ)
-5,TT1,C-B,phân bố,đứng,0,10.5,0.68,0.68,7.145,Bản thân cột (sơ bộ)
-5,TT1,C-C,phân bố,đứng,0,10.53,0.732,0.732,7.711,Bản thân cột (sơ bộ)
+5,TT1,C-A,phân bố,đứng,0,10.53,0.916,0.916,9.645,Bản thân cột (sơ bộ)
+5,TT1,C-B,phân bố,đứng,0,10.5,0.847,0.847,8.893,Bản thân cột (sơ bộ)
+5,TT1,C-C,phân bố,đứng,0,10.53,0.916,0.916,9.645,Bản thân cột (sơ bộ)
 5,TT4,C-A,phân bố,đứng,1.2,10.53,0.57,0.57,5.318,"Tường PanelPu dày 50 mm 0,095 × 6 m, từ đỉnh tường xây +1,2"
 5,TT1,C-A,phân bố,đứng,1.2,10.53,0.36,0.36,3.359,"Xà gồ tường 0,06 × 6 m"
 5,TT4,C-C,phân bố,đứng,1.2,10.53,0.57,0.57,5.318,"Tường PanelPu dày 50 mm 0,095 × 6 m, từ đỉnh tường xây +1,2"
@@ -1076,16 +1076,16 @@
 5,CT2-HP,C-C,tập trung,ngang Y,6.85,,4.349,,4.349,"T = T1 3,43 × Σy = 1,267 (bước 6 / 6 m, 1 cầu trục), tại mặt dầm cầu trục"
 6,TT4,K1,phân bố,đứng,-0.5,13.5,0.374,0.374,5.238,"Tôn mái KlipLok dày 0,47 mm + Cách nhiệt PU dày 50 mm: 0,062 / cos α × 6 m"
 6,TT1,K1,phân bố,đứng,-0.5,13.5,0.422,0.422,5.909,"Xà gồ mái + giằng mái (sơ bộ): 0,07 / cos α × 6 m"
-6,TT1,K1,phân bố,đứng,0.3,15,0.787,0.787,11.573,Bản thân kèo (sơ bộ) / cos α; bỏ qua nách khung
+6,TT1,K1,phân bố,đứng,0.3,15,0.981,0.981,14.415,Bản thân kèo (sơ bộ) / cos α; bỏ qua nách khung
 6,TT4,K2,phân bố,đứng,16.5,30,0.374,0.374,5.051,"Tôn mái KlipLok dày 0,47 mm + Cách nhiệt PU dày 50 mm: 0,062 / cos α × 6 m"
 6,TT1,K2,phân bố,đứng,16.5,30,0.422,0.422,5.698,"Xà gồ mái + giằng mái (sơ bộ): 0,07 / cos α × 6 m"
-6,TT1,K2,phân bố,đứng,15,30,0.787,0.787,11.809,Bản thân kèo (sơ bộ) / cos α; bỏ qua nách khung
+6,TT1,K2,phân bố,đứng,15,30,0.981,0.981,14.709,Bản thân kèo (sơ bộ) / cos α; bỏ qua nách khung
 6,TT4,K3,phân bố,đứng,30,43.5,0.374,0.374,5.051,"Tôn mái KlipLok dày 0,47 mm + Cách nhiệt PU dày 50 mm: 0,062 / cos α × 6 m"
 6,TT1,K3,phân bố,đứng,30,43.5,0.422,0.422,5.698,"Xà gồ mái + giằng mái (sơ bộ): 0,07 / cos α × 6 m"
-6,TT1,K3,phân bố,đứng,30,45,0.787,0.787,11.809,Bản thân kèo (sơ bộ) / cos α; bỏ qua nách khung
+6,TT1,K3,phân bố,đứng,30,45,0.981,0.981,14.709,Bản thân kèo (sơ bộ) / cos α; bỏ qua nách khung
 6,TT4,K4,phân bố,đứng,46.5,60.5,0.374,0.374,5.238,"Tôn mái KlipLok dày 0,47 mm + Cách nhiệt PU dày 50 mm: 0,062 / cos α × 6 m"
 6,TT1,K4,phân bố,đứng,46.5,60.5,0.422,0.422,5.909,"Xà gồ mái + giằng mái (sơ bộ): 0,07 / cos α × 6 m"
-6,TT1,K4,phân bố,đứng,45,59.7,0.787,0.787,11.573,Bản thân kèo (sơ bộ) / cos α; bỏ qua nách khung
+6,TT1,K4,phân bố,đứng,45,59.7,0.981,0.981,14.415,Bản thân kèo (sơ bộ) / cos α; bỏ qua nách khung
 6,TT4,CTD1-T,phân bố,đứng,12.051,13.051,0.255,0.255,0.255,"Lá chớp tôn cửa trời 0,042 × 6 m (cao 1 m)"
 6,TT4,CTD1-P,phân bố,đứng,12.051,13.051,0.255,0.255,0.255,"Lá chớp tôn cửa trời 0,042 × 6 m (cao 1 m)"
 6,TT4,CTM1-T,phân bố,đứng,13.2,15,0.374,0.374,0.672,"Mái cửa trời: 0,062 / cos α_ct × 6 m"
@@ -1098,9 +1098,9 @@
 6,TT4,CTM2-P,phân bố,đứng,45,46.8,0.374,0.374,0.672,"Mái cửa trời: 0,062 / cos α_ct × 6 m"
 6,TT1,CTM2-T,phân bố,đứng,43.2,45,0.421,0.421,0.759,"Mái cửa trời: 0,07 / cos α_ct × 6 m"
 6,TT1,CTM2-P,phân bố,đứng,45,46.8,0.421,0.421,0.759,"Mái cửa trời: 0,07 / cos α_ct × 6 m"
-6,TT1,C-A,phân bố,đứng,0,10.53,0.732,0.732,7.711,Bản thân cột (sơ bộ)
-6,TT1,C-B,phân bố,đứng,0,10.5,0.68,0.68,7.145,Bản thân cột (sơ bộ)
-6,TT1,C-C,phân bố,đứng,0,10.53,0.732,0.732,7.711,Bản thân cột (sơ bộ)
+6,TT1,C-A,phân bố,đứng,0,10.53,0.916,0.916,9.645,Bản thân cột (sơ bộ)
+6,TT1,C-B,phân bố,đứng,0,10.5,0.847,0.847,8.893,Bản thân cột (sơ bộ)
+6,TT1,C-C,phân bố,đứng,0,10.53,0.916,0.916,9.645,Bản thân cột (sơ bộ)
 6,TT4,C-A,phân bố,đứng,1.2,10.53,0.57,0.57,5.318,"Tường PanelPu dày 50 mm 0,095 × 6 m, từ đỉnh tường xây +1,2"
 6,TT1,C-A,phân bố,đứng,1.2,10.53,0.36,0.36,3.359,"Xà gồ tường 0,06 × 6 m"
 6,TT4,C-C,phân bố,đứng,1.2,10.53,0.57,0.57,5.318,"Tường PanelPu dày 50 mm 0,095 × 6 m, từ đỉnh tường xây +1,2"
@@ -1291,16 +1291,16 @@
 6,CT2-HP,C-C,tập trung,ngang Y,6.85,,4.349,,4.349,"T = T1 3,43 × Σy = 1,267 (bước 6 / 6 m, 1 cầu trục), tại mặt dầm cầu trục"
 7,TT4,K1,phân bố,đứng,-0.5,13.5,0.374,0.374,5.238,"Tôn mái KlipLok dày 0,47 mm + Cách nhiệt PU dày 50 mm: 0,062 / cos α × 6 m"
 7,TT1,K1,phân bố,đứng,-0.5,13.5,0.422,0.422,5.909,"Xà gồ mái + giằng mái (sơ bộ): 0,07 / cos α × 6 m"
-7,TT1,K1,phân bố,đứng,0.3,15,0.787,0.787,11.573,Bản thân kèo (sơ bộ) / cos α; bỏ qua nách khung
+7,TT1,K1,phân bố,đứng,0.3,15,0.981,0.981,14.415,Bản thân kèo (sơ bộ) / cos α; bỏ qua nách khung
 7,TT4,K2,phân bố,đứng,16.5,30,0.374,0.374,5.051,"Tôn mái KlipLok dày 0,47 mm + Cách nhiệt PU dày 50 mm: 0,062 / cos α × 6 m"
 7,TT1,K2,phân bố,đứng,16.5,30,0.422,0.422,5.698,"Xà gồ mái + giằng mái (sơ bộ): 0,07 / cos α × 6 m"
-7,TT1,K2,phân bố,đứng,15,30,0.787,0.787,11.809,Bản thân kèo (sơ bộ) / cos α; bỏ qua nách khung
+7,TT1,K2,phân bố,đứng,15,30,0.981,0.981,14.709,Bản thân kèo (sơ bộ) / cos α; bỏ qua nách khung
 7,TT4,K3,phân bố,đứng,30,43.5,0.374,0.374,5.051,"Tôn mái KlipLok dày 0,47 mm + Cách nhiệt PU dày 50 mm: 0,062 / cos α × 6 m"
 7,TT1,K3,phân bố,đứng,30,43.5,0.422,0.422,5.698,"Xà gồ mái + giằng mái (sơ bộ): 0,07 / cos α × 6 m"
-7,TT1,K3,phân bố,đứng,30,45,0.787,0.787,11.809,Bản thân kèo (sơ bộ) / cos α; bỏ qua nách khung
+7,TT1,K3,phân bố,đứng,30,45,0.981,0.981,14.709,Bản thân kèo (sơ bộ) / cos α; bỏ qua nách khung
 7,TT4,K4,phân bố,đứng,46.5,60.5,0.374,0.374,5.238,"Tôn mái KlipLok dày 0,47 mm + Cách nhiệt PU dày 50 mm: 0,062 / cos α × 6 m"
 7,TT1,K4,phân bố,đứng,46.5,60.5,0.422,0.422,5.909,"Xà gồ mái + giằng mái (sơ bộ): 0,07 / cos α × 6 m"
-7,TT1,K4,phân bố,đứng,45,59.7,0.787,0.787,11.573,Bản thân kèo (sơ bộ) / cos α; bỏ qua nách khung
+7,TT1,K4,phân bố,đứng,45,59.7,0.981,0.981,14.415,Bản thân kèo (sơ bộ) / cos α; bỏ qua nách khung
 7,TT4,CTD1-T,phân bố,đứng,12.051,13.051,0.255,0.255,0.255,"Lá chớp tôn cửa trời 0,042 × 6 m (cao 1 m)"
 7,TT4,CTD1-P,phân bố,đứng,12.051,13.051,0.255,0.255,0.255,"Lá chớp tôn cửa trời 0,042 × 6 m (cao 1 m)"
 7,TT4,CTM1-T,phân bố,đứng,13.2,15,0.374,0.374,0.672,"Mái cửa trời: 0,062 / cos α_ct × 6 m"
@@ -1313,9 +1313,9 @@
 7,TT4,CTM2-P,phân bố,đứng,45,46.8,0.374,0.374,0.672,"Mái cửa trời: 0,062 / cos α_ct × 6 m"
 7,TT1,CTM2-T,phân bố,đứng,43.2,45,0.421,0.421,0.759,"Mái cửa trời: 0,07 / cos α_ct × 6 m"
 7,TT1,CTM2-P,phân bố,đứng,45,46.8,0.421,0.421,0.759,"Mái cửa trời: 0,07 / cos α_ct × 6 m"
-7,TT1,C-A,phân bố,đứng,0,10.53,0.732,0.732,7.711,Bản thân cột (sơ bộ)
-7,TT1,C-B,phân bố,đứng,0,10.5,0.68,0.68,7.145,Bản thân cột (sơ bộ)
-7,TT1,C-C,phân bố,đứng,0,10.53,0.732,0.732,7.711,Bản thân cột (sơ bộ)
+7,TT1,C-A,phân bố,đứng,0,10.53,0.916,0.916,9.645,Bản thân cột (sơ bộ)
+7,TT1,C-B,phân bố,đứng,0,10.5,0.847,0.847,8.893,Bản thân cột (sơ bộ)
+7,TT1,C-C,phân bố,đứng,0,10.53,0.916,0.916,9.645,Bản thân cột (sơ bộ)
 7,TT4,C-A,phân bố,đứng,1.2,10.53,0.57,0.57,5.318,"Tường PanelPu dày 50 mm 0,095 × 6 m, từ đỉnh tường xây +1,2"
 7,TT1,C-A,phân bố,đứng,1.2,10.53,0.36,0.36,3.359,"Xà gồ tường 0,06 × 6 m"
 7,TT4,C-C,phân bố,đứng,1.2,10.53,0.57,0.57,5.318,"Tường PanelPu dày 50 mm 0,095 × 6 m, từ đỉnh tường xây +1,2"
@@ -1506,16 +1506,16 @@
 7,CT2-HP,C-C,tập trung,ngang Y,6.85,,4.349,,4.349,"T = T1 3,43 × Σy = 1,267 (bước 6 / 6 m, 1 cầu trục), tại mặt dầm cầu trục"
 8,TT4,K1,phân bố,đứng,-0.5,13.5,0.374,0.374,5.238,"Tôn mái KlipLok dày 0,47 mm + Cách nhiệt PU dày 50 mm: 0,062 / cos α × 6 m"
 8,TT1,K1,phân bố,đứng,-0.5,13.5,0.422,0.422,5.909,"Xà gồ mái + giằng mái (sơ bộ): 0,07 / cos α × 6 m"
-8,TT1,K1,phân bố,đứng,0.3,15,0.787,0.787,11.573,Bản thân kèo (sơ bộ) / cos α; bỏ qua nách khung
+8,TT1,K1,phân bố,đứng,0.3,15,0.981,0.981,14.415,Bản thân kèo (sơ bộ) / cos α; bỏ qua nách khung
 8,TT4,K2,phân bố,đứng,16.5,30,0.374,0.374,5.051,"Tôn mái KlipLok dày 0,47 mm + Cách nhiệt PU dày 50 mm: 0,062 / cos α × 6 m"
 8,TT1,K2,phân bố,đứng,16.5,30,0.422,0.422,5.698,"Xà gồ mái + giằng mái (sơ bộ): 0,07 / cos α × 6 m"
-8,TT1,K2,phân bố,đứng,15,30,0.787,0.787,11.809,Bản thân kèo (sơ bộ) / cos α; bỏ qua nách khung
+8,TT1,K2,phân bố,đứng,15,30,0.981,0.981,14.709,Bản thân kèo (sơ bộ) / cos α; bỏ qua nách khung
 8,TT4,K3,phân bố,đứng,30,43.5,0.374,0.374,5.051,"Tôn mái KlipLok dày 0,47 mm + Cách nhiệt PU dày 50 mm: 0,062 / cos α × 6 m"
 8,TT1,K3,phân bố,đứng,30,43.5,0.422,0.422,5.698,"Xà gồ mái + giằng mái (sơ bộ): 0,07 / cos α × 6 m"
-8,TT1,K3,phân bố,đứng,30,45,0.787,0.787,11.809,Bản thân kèo (sơ bộ) / cos α; bỏ qua nách khung
+8,TT1,K3,phân bố,đứng,30,45,0.981,0.981,14.709,Bản thân kèo (sơ bộ) / cos α; bỏ qua nách khung
 8,TT4,K4,phân bố,đứng,46.5,60.5,0.374,0.374,5.238,"Tôn mái KlipLok dày 0,47 mm + Cách nhiệt PU dày 50 mm: 0,062 / cos α × 6 m"
 8,TT1,K4,phân bố,đứng,46.5,60.5,0.422,0.422,5.909,"Xà gồ mái + giằng mái (sơ bộ): 0,07 / cos α × 6 m"
-8,TT1,K4,phân bố,đứng,45,59.7,0.787,0.787,11.573,Bản thân kèo (sơ bộ) / cos α; bỏ qua nách khung
+8,TT1,K4,phân bố,đứng,45,59.7,0.981,0.981,14.415,Bản thân kèo (sơ bộ) / cos α; bỏ qua nách khung
 8,TT4,CTD1-T,phân bố,đứng,12.051,13.051,0.255,0.255,0.255,"Lá chớp tôn cửa trời 0,042 × 6 m (cao 1 m)"
 8,TT4,CTD1-P,phân bố,đứng,12.051,13.051,0.255,0.255,0.255,"Lá chớp tôn cửa trời 0,042 × 6 m (cao 1 m)"
 8,TT4,CTM1-T,phân bố,đứng,13.2,15,0.374,0.374,0.672,"Mái cửa trời: 0,062 / cos α_ct × 6 m"
@@ -1528,9 +1528,9 @@
 8,TT4,CTM2-P,phân bố,đứng,45,46.8,0.374,0.374,0.672,"Mái cửa trời: 0,062 / cos α_ct × 6 m"
 8,TT1,CTM2-T,phân bố,đứng,43.2,45,0.421,0.421,0.759,"Mái cửa trời: 0,07 / cos α_ct × 6 m"
 8,TT1,CTM2-P,phân bố,đứng,45,46.8,0.421,0.421,0.759,"Mái cửa trời: 0,07 / cos α_ct × 6 m"
-8,TT1,C-A,phân bố,đứng,0,10.53,0.732,0.732,7.711,Bản thân cột (sơ bộ)
-8,TT1,C-B,phân bố,đứng,0,10.5,0.68,0.68,7.145,Bản thân cột (sơ bộ)
-8,TT1,C-C,phân bố,đứng,0,10.53,0.732,0.732,7.711,Bản thân cột (sơ bộ)
+8,TT1,C-A,phân bố,đứng,0,10.53,0.916,0.916,9.645,Bản thân cột (sơ bộ)
+8,TT1,C-B,phân bố,đứng,0,10.5,0.847,0.847,8.893,Bản thân cột (sơ bộ)
+8,TT1,C-C,phân bố,đứng,0,10.53,0.916,0.916,9.645,Bản thân cột (sơ bộ)
 8,TT4,C-A,phân bố,đứng,1.2,10.53,0.57,0.57,5.318,"Tường PanelPu dày 50 mm 0,095 × 6 m, từ đỉnh tường xây +1,2"
 8,TT1,C-A,phân bố,đứng,1.2,10.53,0.36,0.36,3.359,"Xà gồ tường 0,06 × 6 m"
 8,TT4,C-C,phân bố,đứng,1.2,10.53,0.57,0.57,5.318,"Tường PanelPu dày 50 mm 0,095 × 6 m, từ đỉnh tường xây +1,2"
@@ -1721,16 +1721,16 @@
 8,CT2-HP,C-C,tập trung,ngang Y,6.85,,4.349,,4.349,"T = T1 3,43 × Σy = 1,267 (bước 6 / 6 m, 1 cầu trục), tại mặt dầm cầu trục"
 9,TT4,K1,phân bố,đứng,-0.5,13.5,0.374,0.374,5.238,"Tôn mái KlipLok dày 0,47 mm + Cách nhiệt PU dày 50 mm: 0,062 / cos α × 6 m"
 9,TT1,K1,phân bố,đứng,-0.5,13.5,0.422,0.422,5.909,"Xà gồ mái + giằng mái (sơ bộ): 0,07 / cos α × 6 m"
-9,TT1,K1,phân bố,đứng,0.3,15,0.787,0.787,11.573,Bản thân kèo (sơ bộ) / cos α; bỏ qua nách khung
+9,TT1,K1,phân bố,đứng,0.3,15,0.981,0.981,14.415,Bản thân kèo (sơ bộ) / cos α; bỏ qua nách khung
 9,TT4,K2,phân bố,đứng,16.5,30,0.374,0.374,5.051,"Tôn mái KlipLok dày 0,47 mm + Cách nhiệt PU dày 50 mm: 0,062 / cos α × 6 m"
 9,TT1,K2,phân bố,đứng,16.5,30,0.422,0.422,5.698,"Xà gồ mái + giằng mái (sơ bộ): 0,07 / cos α × 6 m"
-9,TT1,K2,phân bố,đứng,15,30,0.787,0.787,11.809,Bản thân kèo (sơ bộ) / cos α; bỏ qua nách khung
+9,TT1,K2,phân bố,đứng,15,30,0.981,0.981,14.709,Bản thân kèo (sơ bộ) / cos α; bỏ qua nách khung
 9,TT4,K3,phân bố,đứng,30,43.5,0.374,0.374,5.051,"Tôn mái KlipLok dày 0,47 mm + Cách nhiệt PU dày 50 mm: 0,062 / cos α × 6 m"
 9,TT1,K3,phân bố,đứng,30,43.5,0.422,0.422,5.698,"Xà gồ mái + giằng mái (sơ bộ): 0,07 / cos α × 6 m"
-9,TT1,K3,phân bố,đứng,30,45,0.787,0.787,11.809,Bản thân kèo (sơ bộ) / cos α; bỏ qua nách khung
+9,TT1,K3,phân bố,đứng,30,45,0.981,0.981,14.709,Bản thân kèo (sơ bộ) / cos α; bỏ qua nách khung
 9,TT4,K4,phân bố,đứng,46.5,60.5,0.374,0.374,5.238,"Tôn mái KlipLok dày 0,47 mm + Cách nhiệt PU dày 50 mm: 0,062 / cos α × 6 m"
 9,TT1,K4,phân bố,đứng,46.5,60.5,0.422,0.422,5.909,"Xà gồ mái + giằng mái (sơ bộ): 0,07 / cos α × 6 m"
-9,TT1,K4,phân bố,đứng,45,59.7,0.787,0.787,11.573,Bản thân kèo (sơ bộ) / cos α; bỏ qua nách khung
+9,TT1,K4,phân bố,đứng,45,59.7,0.981,0.981,14.415,Bản thân kèo (sơ bộ) / cos α; bỏ qua nách khung
 9,TT4,CTD1-T,phân bố,đứng,12.051,13.051,0.255,0.255,0.255,"Lá chớp tôn cửa trời 0,042 × 6 m (cao 1 m)"
 9,TT4,CTD1-P,phân bố,đứng,12.051,13.051,0.255,0.255,0.255,"Lá chớp tôn cửa trời 0,042 × 6 m (cao 1 m)"
 9,TT4,CTM1-T,phân bố,đứng,13.2,15,0.374,0.374,0.672,"Mái cửa trời: 0,062 / cos α_ct × 6 m"
@@ -1743,9 +1743,9 @@
 9,TT4,CTM2-P,phân bố,đứng,45,46.8,0.374,0.374,0.672,"Mái cửa trời: 0,062 / cos α_ct × 6 m"
 9,TT1,CTM2-T,phân bố,đứng,43.2,45,0.421,0.421,0.759,"Mái cửa trời: 0,07 / cos α_ct × 6 m"
 9,TT1,CTM2-P,phân bố,đứng,45,46.8,0.421,0.421,0.759,"Mái cửa trời: 0,07 / cos α_ct × 6 m"
-9,TT1,C-A,phân bố,đứng,0,10.53,0.732,0.732,7.711,Bản thân cột (sơ bộ)
-9,TT1,C-B,phân bố,đứng,0,10.5,0.68,0.68,7.145,Bản thân cột (sơ bộ)
-9,TT1,C-C,phân bố,đứng,0,10.53,0.732,0.732,7.711,Bản thân cột (sơ bộ)
+9,TT1,C-A,phân bố,đứng,0,10.53,0.916,0.916,9.645,Bản thân cột (sơ bộ)
+9,TT1,C-B,phân bố,đứng,0,10.5,0.847,0.847,8.893,Bản thân cột (sơ bộ)
+9,TT1,C-C,phân bố,đứng,0,10.53,0.916,0.916,9.645,Bản thân cột (sơ bộ)
 9,TT4,C-A,phân bố,đứng,1.2,10.53,0.57,0.57,5.318,"Tường PanelPu dày 50 mm 0,095 × 6 m, từ đỉnh tường xây +1,2"
 9,TT1,C-A,phân bố,đứng,1.2,10.53,0.36,0.36,3.359,"Xà gồ tường 0,06 × 6 m"
 9,TT4,C-C,phân bố,đứng,1.2,10.53,0.57,0.57,5.318,"Tường PanelPu dày 50 mm 0,095 × 6 m, từ đỉnh tường xây +1,2"
@@ -1936,16 +1936,16 @@
 9,CT2-HP,C-C,tập trung,ngang Y,6.85,,4.349,,4.349,"T = T1 3,43 × Σy = 1,267 (bước 6 / 6 m, 1 cầu trục), tại mặt dầm cầu trục"
 10,TT4,K1,phân bố,đứng,-0.5,13.5,0.359,0.359,5.02,"Tôn mái KlipLok dày 0,47 mm + Cách nhiệt PU dày 50 mm: 0,062 / cos α × 5,75 m"
 10,TT1,K1,phân bố,đứng,-0.5,13.5,0.405,0.405,5.663,"Xà gồ mái + giằng mái (sơ bộ): 0,07 / cos α × 5,75 m"
-10,TT1,K1,phân bố,đứng,0.3,15,0.787,0.787,11.573,Bản thân kèo (sơ bộ) / cos α; bỏ qua nách khung
+10,TT1,K1,phân bố,đứng,0.3,15,0.981,0.981,14.415,Bản thân kèo (sơ bộ) / cos α; bỏ qua nách khung
 10,TT4,K2,phân bố,đứng,16.5,30,0.359,0.359,4.841,"Tôn mái KlipLok dày 0,47 mm + Cách nhiệt PU dày 50 mm: 0,062 / cos α × 5,75 m"
 10,TT1,K2,phân bố,đứng,16.5,30,0.405,0.405,5.461,"Xà gồ mái + giằng mái (sơ bộ): 0,07 / cos α × 5,75 m"
-10,TT1,K2,phân bố,đứng,15,30,0.787,0.787,11.809,Bản thân kèo (sơ bộ) / cos α; bỏ qua nách khung
+10,TT1,K2,phân bố,đứng,15,30,0.981,0.981,14.709,Bản thân kèo (sơ bộ) / cos α; bỏ qua nách khung
 10,TT4,K3,phân bố,đứng,30,43.5,0.359,0.359,4.841,"Tôn mái KlipLok dày 0,47 mm + Cách nhiệt PU dày 50 mm: 0,062 / cos α × 5,75 m"
 10,TT1,K3,phân bố,đứng,30,43.5,0.405,0.405,5.461,"Xà gồ mái + giằng mái (sơ bộ): 0,07 / cos α × 5,75 m"
-10,TT1,K3,phân bố,đứng,30,45,0.787,0.787,11.809,Bản thân kèo (sơ bộ) / cos α; bỏ qua nách khung
+10,TT1,K3,phân bố,đứng,30,45,0.981,0.981,14.709,Bản thân kèo (sơ bộ) / cos α; bỏ qua nách khung
 10,TT4,K4,phân bố,đứng,46.5,60.5,0.359,0.359,5.02,"Tôn mái KlipLok dày 0,47 mm + Cách nhiệt PU dày 50 mm: 0,062 / cos α × 5,75 m"
 10,TT1,K4,phân bố,đứng,46.5,60.5,0.405,0.405,5.663,"Xà gồ mái + giằng mái (sơ bộ): 0,07 / cos α × 5,75 m"
-10,TT1,K4,phân bố,đứng,45,59.7,0.787,0.787,11.573,Bản thân kèo (sơ bộ) / cos α; bỏ qua nách khung
+10,TT1,K4,phân bố,đứng,45,59.7,0.981,0.981,14.415,Bản thân kèo (sơ bộ) / cos α; bỏ qua nách khung
 10,TT4,CTD1-T,phân bố,đứng,12.051,13.051,0.244,0.244,0.244,"Lá chớp tôn cửa trời 0,042 × 5,75 m (cao 1 m)"
 10,TT4,CTD1-P,phân bố,đứng,12.051,13.051,0.244,0.244,0.244,"Lá chớp tôn cửa trời 0,042 × 5,75 m (cao 1 m)"
 10,TT4,CTM1-T,phân bố,đứng,13.2,15,0.358,0.358,0.644,"Mái cửa trời: 0,062 / cos α_ct × 5,75 m"
@@ -1958,9 +1958,9 @@
 10,TT4,CTM2-P,phân bố,đứng,45,46.8,0.358,0.358,0.644,"Mái cửa trời: 0,062 / cos α_ct × 5,75 m"
 10,TT1,CTM2-T,phân bố,đứng,43.2,45,0.404,0.404,0.727,"Mái cửa trời: 0,07 / cos α_ct × 5,75 m"
 10,TT1,CTM2-P,phân bố,đứng,45,46.8,0.404,0.404,0.727,"Mái cửa trời: 0,07 / cos α_ct × 5,75 m"
-10,TT1,C-A,phân bố,đứng,0,10.53,0.732,0.732,7.711,Bản thân cột (sơ bộ)
-10,TT1,C-B,phân bố,đứng,0,10.5,0.68,0.68,7.145,Bản thân cột (sơ bộ)
-10,TT1,C-C,phân bố,đứng,0,10.53,0.732,0.732,7.711,Bản thân cột (sơ bộ)
+10,TT1,C-A,phân bố,đứng,0,10.53,0.916,0.916,9.645,Bản thân cột (sơ bộ)
+10,TT1,C-B,phân bố,đứng,0,10.5,0.847,0.847,8.893,Bản thân cột (sơ bộ)
+10,TT1,C-C,phân bố,đứng,0,10.53,0.916,0.916,9.645,Bản thân cột (sơ bộ)
 10,TT4,C-A,phân bố,đứng,1.2,10.53,0.546,0.546,5.097,"Tường PanelPu dày 50 mm 0,095 × 5,75 m, từ đỉnh tường xây +1,2"
 10,TT1,C-A,phân bố,đứng,1.2,10.53,0.345,0.345,3.219,"Xà gồ tường 0,06 × 5,75 m"
 10,TT4,C-C,phân bố,đứng,1.2,10.53,0.546,0.546,5.097,"Tường PanelPu dày 50 mm 0,095 × 5,75 m, từ đỉnh tường xây +1,2"
@@ -2151,16 +2151,16 @@
 10,CT2-HP,C-C,tập trung,ngang Y,6.85,,4.349,,4.349,"T = T1 3,43 × Σy = 1,267 (bước 6 / 5,5 m, 1 cầu trục), tại mặt dầm cầu trục"
 11 (trái khe),TT4,K1,phân bố,đứng,-0.5,13.5,0.203,0.203,2.837,"Tôn mái KlipLok dày 0,47 mm + Cách nhiệt PU dày 50 mm: 0,062 / cos α × 3,25 m"
 11 (trái khe),TT1,K1,phân bố,đứng,-0.5,13.5,0.229,0.229,3.201,"Xà gồ mái + giằng mái (sơ bộ): 0,07 / cos α × 3,25 m"
-11 (trái khe),TT1,K1,phân bố,đứng,0.3,15,0.787,0.787,11.573,Bản thân kèo (sơ bộ) / cos α; bỏ qua nách khung
+11 (trái khe),TT1,K1,phân bố,đứng,0.3,15,0.981,0.981,14.415,Bản thân kèo (sơ bộ) / cos α; bỏ qua nách khung
 11 (trái khe),TT4,K2,phân bố,đứng,16.5,30,0.203,0.203,2.736,"Tôn mái KlipLok dày 0,47 mm + Cách nhiệt PU dày 50 mm: 0,062 / cos α × 3,25 m"
 11 (trái khe),TT1,K2,phân bố,đứng,16.5,30,0.229,0.229,3.087,"Xà gồ mái + giằng mái (sơ bộ): 0,07 / cos α × 3,25 m"
-11 (trái khe),TT1,K2,phân bố,đứng,15,30,0.787,0.787,11.809,Bản thân kèo (sơ bộ) / cos α; bỏ qua nách khung
+11 (trái khe),TT1,K2,phân bố,đứng,15,30,0.981,0.981,14.709,Bản thân kèo (sơ bộ) / cos α; bỏ qua nách khung
 11 (trái khe),TT4,K3,phân bố,đứng,30,43.5,0.203,0.203,2.736,"Tôn mái KlipLok dày 0,47 mm + Cách nhiệt PU dày 50 mm: 0,062 / cos α × 3,25 m"
 11 (trái khe),TT1,K3,phân bố,đứng,30,43.5,0.229,0.229,3.087,"Xà gồ mái + giằng mái (sơ bộ): 0,07 / cos α × 3,25 m"
-11 (trái khe),TT1,K3,phân bố,đứng,30,45,0.787,0.787,11.809,Bản thân kèo (sơ bộ) / cos α; bỏ qua nách khung
+11 (trái khe),TT1,K3,phân bố,đứng,30,45,0.981,0.981,14.709,Bản thân kèo (sơ bộ) / cos α; bỏ qua nách khung
 11 (trái khe),TT4,K4,phân bố,đứng,46.5,60.5,0.203,0.203,2.837,"Tôn mái KlipLok dày 0,47 mm + Cách nhiệt PU dày 50 mm: 0,062 / cos α × 3,25 m"
 11 (trái khe),TT1,K4,phân bố,đứng,46.5,60.5,0.229,0.229,3.201,"Xà gồ mái + giằng mái (sơ bộ): 0,07 / cos α × 3,25 m"
-11 (trái khe),TT1,K4,phân bố,đứng,45,59.7,0.787,0.787,11.573,Bản thân kèo (sơ bộ) / cos α; bỏ qua nách khung
+11 (trái khe),TT1,K4,phân bố,đứng,45,59.7,0.981,0.981,14.415,Bản thân kèo (sơ bộ) / cos α; bỏ qua nách khung
 11 (trái khe),TT4,CTD1-T,phân bố,đứng,12.051,13.051,0.138,0.138,0.138,"Lá chớp tôn cửa trời 0,042 × 3,25 m (cao 1 m)"
 11 (trái khe),TT4,CTD1-P,phân bố,đứng,12.051,13.051,0.138,0.138,0.138,"Lá chớp tôn cửa trời 0,042 × 3,25 m (cao 1 m)"
 11 (trái khe),TT4,CTM1-T,phân bố,đứng,13.2,15,0.202,0.202,0.364,"Mái cửa trời: 0,062 / cos α_ct × 3,25 m"
@@ -2173,9 +2173,9 @@
 11 (trái khe),TT4,CTM2-P,phân bố,đứng,45,46.8,0.202,0.202,0.364,"Mái cửa trời: 0,062 / cos α_ct × 3,25 m"
 11 (trái khe),TT1,CTM2-T,phân bố,đứng,43.2,45,0.228,0.228,0.411,"Mái cửa trời: 0,07 / cos α_ct × 3,25 m"
 11 (trái khe),TT1,CTM2-P,phân bố,đứng,45,46.8,0.228,0.228,0.411,"Mái cửa trời: 0,07 / cos α_ct × 3,25 m"
-11 (trái khe),TT1,C-A,phân bố,đứng,0,10.53,0.732,0.732,7.711,Bản thân cột (sơ bộ)
-11 (trái khe),TT1,C-B,phân bố,đứng,0,10.5,0.68,0.68,7.145,Bản thân cột (sơ bộ)
-11 (trái khe),TT1,C-C,phân bố,đứng,0,10.53,0.732,0.732,7.711,Bản thân cột (sơ bộ)
+11 (trái khe),TT1,C-A,phân bố,đứng,0,10.53,0.916,0.916,9.645,Bản thân cột (sơ bộ)
+11 (trái khe),TT1,C-B,phân bố,đứng,0,10.5,0.847,0.847,8.893,Bản thân cột (sơ bộ)
+11 (trái khe),TT1,C-C,phân bố,đứng,0,10.53,0.916,0.916,9.645,Bản thân cột (sơ bộ)
 11 (trái khe),TT4,C-A,phân bố,đứng,1.2,10.53,0.309,0.309,2.881,"Tường PanelPu dày 50 mm 0,095 × 3,25 m, từ đỉnh tường xây +1,2"
 11 (trái khe),TT1,C-A,phân bố,đứng,1.2,10.53,0.195,0.195,1.819,"Xà gồ tường 0,06 × 3,25 m"
 11 (trái khe),TT4,C-C,phân bố,đứng,1.2,10.53,0.309,0.309,2.881,"Tường PanelPu dày 50 mm 0,095 × 3,25 m, từ đỉnh tường xây +1,2"
@@ -2366,16 +2366,16 @@
 11 (trái khe),CT2-HP,C-C,tập trung,ngang Y,6.85,,0.687,,0.687,"T = T1 3,43 × Σy = 0,200 (bước 5,5 / 0 m, 1 cầu trục), tại mặt dầm cầu trục"
 11 (phải khe),TT4,K1,phân bố,đứng,-0.5,13.5,0.203,0.203,2.837,"Tôn mái KlipLok dày 0,47 mm + Cách nhiệt PU dày 50 mm: 0,062 / cos α × 3,25 m"
 11 (phải khe),TT1,K1,phân bố,đứng,-0.5,13.5,0.229,0.229,3.201,"Xà gồ mái + giằng mái (sơ bộ): 0,07 / cos α × 3,25 m"
-11 (phải khe),TT1,K1,phân bố,đứng,0.3,15,0.787,0.787,11.573,Bản thân kèo (sơ bộ) / cos α; bỏ qua nách khung
+11 (phải khe),TT1,K1,phân bố,đứng,0.3,15,0.981,0.981,14.415,Bản thân kèo (sơ bộ) / cos α; bỏ qua nách khung
 11 (phải khe),TT4,K2,phân bố,đứng,16.5,30,0.203,0.203,2.736,"Tôn mái KlipLok dày 0,47 mm + Cách nhiệt PU dày 50 mm: 0,062 / cos α × 3,25 m"
 11 (phải khe),TT1,K2,phân bố,đứng,16.5,30,0.229,0.229,3.087,"Xà gồ mái + giằng mái (sơ bộ): 0,07 / cos α × 3,25 m"
-11 (phải khe),TT1,K2,phân bố,đứng,15,30,0.787,0.787,11.809,Bản thân kèo (sơ bộ) / cos α; bỏ qua nách khung
+11 (phải khe),TT1,K2,phân bố,đứng,15,30,0.981,0.981,14.709,Bản thân kèo (sơ bộ) / cos α; bỏ qua nách khung
 11 (phải khe),TT4,K3,phân bố,đứng,30,43.5,0.203,0.203,2.736,"Tôn mái KlipLok dày 0,47 mm + Cách nhiệt PU dày 50 mm: 0,062 / cos α × 3,25 m"
 11 (phải khe),TT1,K3,phân bố,đứng,30,43.5,0.229,0.229,3.087,"Xà gồ mái + giằng mái (sơ bộ): 0,07 / cos α × 3,25 m"
-11 (phải khe),TT1,K3,phân bố,đứng,30,45,0.787,0.787,11.809,Bản thân kèo (sơ bộ) / cos α; bỏ qua nách khung
+11 (phải khe),TT1,K3,phân bố,đứng,30,45,0.981,0.981,14.709,Bản thân kèo (sơ bộ) / cos α; bỏ qua nách khung
 11 (phải khe),TT4,K4,phân bố,đứng,46.5,60.5,0.203,0.203,2.837,"Tôn mái KlipLok dày 0,47 mm + Cách nhiệt PU dày 50 mm: 0,062 / cos α × 3,25 m"
 11 (phải khe),TT1,K4,phân bố,đứng,46.5,60.5,0.229,0.229,3.201,"Xà gồ mái + giằng mái (sơ bộ): 0,07 / cos α × 3,25 m"
-11 (phải khe),TT1,K4,phân bố,đứng,45,59.7,0.787,0.787,11.573,Bản thân kèo (sơ bộ) / cos α; bỏ qua nách khung
+11 (phải khe),TT1,K4,phân bố,đứng,45,59.7,0.981,0.981,14.415,Bản thân kèo (sơ bộ) / cos α; bỏ qua nách khung
 11 (phải khe),TT4,CTD1-T,phân bố,đứng,12.051,13.051,0.138,0.138,0.138,"Lá chớp tôn cửa trời 0,042 × 3,25 m (cao 1 m)"
 11 (phải khe),TT4,CTD1-P,phân bố,đứng,12.051,13.051,0.138,0.138,0.138,"Lá chớp tôn cửa trời 0,042 × 3,25 m (cao 1 m)"
 11 (phải khe),TT4,CTM1-T,phân bố,đứng,13.2,15,0.202,0.202,0.364,"Mái cửa trời: 0,062 / cos α_ct × 3,25 m"
@@ -2388,9 +2388,9 @@
 11 (phải khe),TT4,CTM2-P,phân bố,đứng,45,46.8,0.202,0.202,0.364,"Mái cửa trời: 0,062 / cos α_ct × 3,25 m"
 11 (phải khe),TT1,CTM2-T,phân bố,đứng,43.2,45,0.228,0.228,0.411,"Mái cửa trời: 0,07 / cos α_ct × 3,25 m"
 11 (phải khe),TT1,CTM2-P,phân bố,đứng,45,46.8,0.228,0.228,0.411,"Mái cửa trời: 0,07 / cos α_ct × 3,25 m"
-11 (phải khe),TT1,C-A,phân bố,đứng,0,10.53,0.732,0.732,7.711,Bản thân cột (sơ bộ)
-11 (phải khe),TT1,C-B,phân bố,đứng,0,10.5,0.68,0.68,7.145,Bản thân cột (sơ bộ)
-11 (phải khe),TT1,C-C,phân bố,đứng,0,10.53,0.732,0.732,7.711,Bản thân cột (sơ bộ)
+11 (phải khe),TT1,C-A,phân bố,đứng,0,10.53,0.916,0.916,9.645,Bản thân cột (sơ bộ)
+11 (phải khe),TT1,C-B,phân bố,đứng,0,10.5,0.847,0.847,8.893,Bản thân cột (sơ bộ)
+11 (phải khe),TT1,C-C,phân bố,đứng,0,10.53,0.916,0.916,9.645,Bản thân cột (sơ bộ)
 11 (phải khe),TT4,C-A,phân bố,đứng,1.2,10.53,0.309,0.309,2.881,"Tường PanelPu dày 50 mm 0,095 × 3,25 m, từ đỉnh tường xây +1,2"
 11 (phải khe),TT1,C-A,phân bố,đứng,1.2,10.53,0.195,0.195,1.819,"Xà gồ tường 0,06 × 3,25 m"
 11 (phải khe),TT4,C-C,phân bố,đứng,1.2,10.53,0.309,0.309,2.881,"Tường PanelPu dày 50 mm 0,095 × 3,25 m, từ đỉnh tường xây +1,2"
@@ -2581,16 +2581,16 @@
 11 (phải khe),CT2-HP,C-C,tập trung,ngang Y,6.85,,4.12,,4.12,"T = T1 3,43 × Σy = 1,200 (bước 0 / 5,5 m, 1 cầu trục), tại mặt dầm cầu trục"
 12,TT4,K1,phân bố,đứng,-0.5,13.5,0.359,0.359,5.02,"Tôn mái KlipLok dày 0,47 mm + Cách nhiệt PU dày 50 mm: 0,062 / cos α × 5,75 m"
 12,TT1,K1,phân bố,đứng,-0.5,13.5,0.405,0.405,5.663,"Xà gồ mái + giằng mái (sơ bộ): 0,07 / cos α × 5,75 m"
-12,TT1,K1,phân bố,đứng,0.3,15,0.787,0.787,11.573,Bản thân kèo (sơ bộ) / cos α; bỏ qua nách khung
+12,TT1,K1,phân bố,đứng,0.3,15,0.981,0.981,14.415,Bản thân kèo (sơ bộ) / cos α; bỏ qua nách khung
 12,TT4,K2,phân bố,đứng,16.5,30,0.359,0.359,4.841,"Tôn mái KlipLok dày 0,47 mm + Cách nhiệt PU dày 50 mm: 0,062 / cos α × 5,75 m"
 12,TT1,K2,phân bố,đứng,16.5,30,0.405,0.405,5.461,"Xà gồ mái + giằng mái (sơ bộ): 0,07 / cos α × 5,75 m"
-12,TT1,K2,phân bố,đứng,15,30,0.787,0.787,11.809,Bản thân kèo (sơ bộ) / cos α; bỏ qua nách khung
+12,TT1,K2,phân bố,đứng,15,30,0.981,0.981,14.709,Bản thân kèo (sơ bộ) / cos α; bỏ qua nách khung
 12,TT4,K3,phân bố,đứng,30,43.5,0.359,0.359,4.841,"Tôn mái KlipLok dày 0,47 mm + Cách nhiệt PU dày 50 mm: 0,062 / cos α × 5,75 m"
 12,TT1,K3,phân bố,đứng,30,43.5,0.405,0.405,5.461,"Xà gồ mái + giằng mái (sơ bộ): 0,07 / cos α × 5,75 m"
-12,TT1,K3,phân bố,đứng,30,45,0.787,0.787,11.809,Bản thân kèo (sơ bộ) / cos α; bỏ qua nách khung
+12,TT1,K3,phân bố,đứng,30,45,0.981,0.981,14.709,Bản thân kèo (sơ bộ) / cos α; bỏ qua nách khung
 12,TT4,K4,phân bố,đứng,46.5,60.5,0.359,0.359,5.02,"Tôn mái KlipLok dày 0,47 mm + Cách nhiệt PU dày 50 mm: 0,062 / cos α × 5,75 m"
 12,TT1,K4,phân bố,đứng,46.5,60.5,0.405,0.405,5.663,"Xà gồ mái + giằng mái (sơ bộ): 0,07 / cos α × 5,75 m"
-12,TT1,K4,phân bố,đứng,45,59.7,0.787,0.787,11.573,Bản thân kèo (sơ bộ) / cos α; bỏ qua nách khung
+12,TT1,K4,phân bố,đứng,45,59.7,0.981,0.981,14.415,Bản thân kèo (sơ bộ) / cos α; bỏ qua nách khung
 12,TT4,CTD1-T,phân bố,đứng,12.051,13.051,0.244,0.244,0.244,"Lá chớp tôn cửa trời 0,042 × 5,75 m (cao 1 m)"
 12,TT4,CTD1-P,phân bố,đứng,12.051,13.051,0.244,0.244,0.244,"Lá chớp tôn cửa trời 0,042 × 5,75 m (cao 1 m)"
 12,TT4,CTM1-T,phân bố,đứng,13.2,15,0.358,0.358,0.644,"Mái cửa trời: 0,062 / cos α_ct × 5,75 m"
@@ -2603,9 +2603,9 @@
 12,TT4,CTM2-P,phân bố,đứng,45,46.8,0.358,0.358,0.644,"Mái cửa trời: 0,062 / cos α_ct × 5,75 m"
 12,TT1,CTM2-T,phân bố,đứng,43.2,45,0.404,0.404,0.727,"Mái cửa trời: 0,07 / cos α_ct × 5,75 m"
 12,TT1,CTM2-P,phân bố,đứng,45,46.8,0.404,0.404,0.727,"Mái cửa trời: 0,07 / cos α_ct × 5,75 m"
-12,TT1,C-A,phân bố,đứng,0,10.53,0.732,0.732,7.711,Bản thân cột (sơ bộ)
-12,TT1,C-B,phân bố,đứng,0,10.5,0.68,0.68,7.145,Bản thân cột (sơ bộ)
-12,TT1,C-C,phân bố,đứng,0,10.53,0.732,0.732,7.711,Bản thân cột (sơ bộ)
+12,TT1,C-A,phân bố,đứng,0,10.53,0.916,0.916,9.645,Bản thân cột (sơ bộ)
+12,TT1,C-B,phân bố,đứng,0,10.5,0.847,0.847,8.893,Bản thân cột (sơ bộ)
+12,TT1,C-C,phân bố,đứng,0,10.53,0.916,0.916,9.645,Bản thân cột (sơ bộ)
 12,TT4,C-A,phân bố,đứng,1.2,10.53,0.546,0.546,5.097,"Tường PanelPu dày 50 mm 0,095 × 5,75 m, từ đỉnh tường xây +1,2"
 12,TT1,C-A,phân bố,đứng,1.2,10.53,0.345,0.345,3.219,"Xà gồ tường 0,06 × 5,75 m"
 12,TT4,C-C,phân bố,đứng,1.2,10.53,0.546,0.546,5.097,"Tường PanelPu dày 50 mm 0,095 × 5,75 m, từ đỉnh tường xây +1,2"
@@ -2796,16 +2796,16 @@
 12,CT2-HP,C-C,tập trung,ngang Y,6.85,,4.349,,4.349,"T = T1 3,43 × Σy = 1,267 (bước 5,5 / 6 m, 1 cầu trục), tại mặt dầm cầu trục"
 13,TT4,K1,phân bố,đứng,-0.5,13.5,0.374,0.374,5.238,"Tôn mái KlipLok dày 0,47 mm + Cách nhiệt PU dày 50 mm: 0,062 / cos α × 6 m"
 13,TT1,K1,phân bố,đứng,-0.5,13.5,0.422,0.422,5.909,"Xà gồ mái + giằng mái (sơ bộ): 0,07 / cos α × 6 m"
-13,TT1,K1,phân bố,đứng,0.3,15,0.787,0.787,11.573,Bản thân kèo (sơ bộ) / cos α; bỏ qua nách khung
+13,TT1,K1,phân bố,đứng,0.3,15,0.981,0.981,14.415,Bản thân kèo (sơ bộ) / cos α; bỏ qua nách khung
 13,TT4,K2,phân bố,đứng,16.5,30,0.374,0.374,5.051,"Tôn mái KlipLok dày 0,47 mm + Cách nhiệt PU dày 50 mm: 0,062 / cos α × 6 m"
 13,TT1,K2,phân bố,đứng,16.5,30,0.422,0.422,5.698,"Xà gồ mái + giằng mái (sơ bộ): 0,07 / cos α × 6 m"
-13,TT1,K2,phân bố,đứng,15,30,0.787,0.787,11.809,Bản thân kèo (sơ bộ) / cos α; bỏ qua nách khung
+13,TT1,K2,phân bố,đứng,15,30,0.981,0.981,14.709,Bản thân kèo (sơ bộ) / cos α; bỏ qua nách khung
 13,TT4,K3,phân bố,đứng,30,43.5,0.374,0.374,5.051,"Tôn mái KlipLok dày 0,47 mm + Cách nhiệt PU dày 50 mm: 0,062 / cos α × 6 m"
 13,TT1,K3,phân bố,đứng,30,43.5,0.422,0.422,5.698,"Xà gồ mái + giằng mái (sơ bộ): 0,07 / cos α × 6 m"
-13,TT1,K3,phân bố,đứng,30,45,0.787,0.787,11.809,Bản thân kèo (sơ bộ) / cos α; bỏ qua nách khung
+13,TT1,K3,phân bố,đứng,30,45,0.981,0.981,14.709,Bản thân kèo (sơ bộ) / cos α; bỏ qua nách khung
 13,TT4,K4,phân bố,đứng,46.5,60.5,0.374,0.374,5.238,"Tôn mái KlipLok dày 0,47 mm + Cách nhiệt PU dày 50 mm: 0,062 / cos α × 6 m"
 13,TT1,K4,phân bố,đứng,46.5,60.5,0.422,0.422,5.909,"Xà gồ mái + giằng mái (sơ bộ): 0,07 / cos α × 6 m"
-13,TT1,K4,phân bố,đứng,45,59.7,0.787,0.787,11.573,Bản thân kèo (sơ bộ) / cos α; bỏ qua nách khung
+13,TT1,K4,phân bố,đứng,45,59.7,0.981,0.981,14.415,Bản thân kèo (sơ bộ) / cos α; bỏ qua nách khung
 13,TT4,CTD1-T,phân bố,đứng,12.051,13.051,0.255,0.255,0.255,"Lá chớp tôn cửa trời 0,042 × 6 m (cao 1 m)"
 13,TT4,CTD1-P,phân bố,đứng,12.051,13.051,0.255,0.255,0.255,"Lá chớp tôn cửa trời 0,042 × 6 m (cao 1 m)"
 13,TT4,CTM1-T,phân bố,đứng,13.2,15,0.374,0.374,0.672,"Mái cửa trời: 0,062 / cos α_ct × 6 m"
@@ -2818,9 +2818,9 @@
 13,TT4,CTM2-P,phân bố,đứng,45,46.8,0.374,0.374,0.672,"Mái cửa trời: 0,062 / cos α_ct × 6 m"
 13,TT1,CTM2-T,phân bố,đứng,43.2,45,0.421,0.421,0.759,"Mái cửa trời: 0,07 / cos α_ct × 6 m"
 13,TT1,CTM2-P,phân bố,đứng,45,46.8,0.421,0.421,0.759,"Mái cửa trời: 0,07 / cos α_ct × 6 m"
-13,TT1,C-A,phân bố,đứng,0,10.53,0.732,0.732,7.711,Bản thân cột (sơ bộ)
-13,TT1,C-B,phân bố,đứng,0,10.5,0.68,0.68,7.145,Bản thân cột (sơ bộ)
-13,TT1,C-C,phân bố,đứng,0,10.53,0.732,0.732,7.711,Bản thân cột (sơ bộ)
+13,TT1,C-A,phân bố,đứng,0,10.53,0.916,0.916,9.645,Bản thân cột (sơ bộ)
+13,TT1,C-B,phân bố,đứng,0,10.5,0.847,0.847,8.893,Bản thân cột (sơ bộ)
+13,TT1,C-C,phân bố,đứng,0,10.53,0.916,0.916,9.645,Bản thân cột (sơ bộ)
 13,TT4,C-A,phân bố,đứng,1.2,10.53,0.57,0.57,5.318,"Tường PanelPu dày 50 mm 0,095 × 6 m, từ đỉnh tường xây +1,2"
 13,TT1,C-A,phân bố,đứng,1.2,10.53,0.36,0.36,3.359,"Xà gồ tường 0,06 × 6 m"
 13,TT4,C-C,phân bố,đứng,1.2,10.53,0.57,0.57,5.318,"Tường PanelPu dày 50 mm 0,095 × 6 m, từ đỉnh tường xây +1,2"
@@ -3011,16 +3011,16 @@
 13,CT2-HP,C-C,tập trung,ngang Y,6.85,,4.349,,4.349,"T = T1 3,43 × Σy = 1,267 (bước 6 / 6 m, 1 cầu trục), tại mặt dầm cầu trục"
 14,TT4,K1,phân bố,đứng,-0.5,13.5,0.374,0.374,5.238,"Tôn mái KlipLok dày 0,47 mm + Cách nhiệt PU dày 50 mm: 0,062 / cos α × 6 m"
 14,TT1,K1,phân bố,đứng,-0.5,13.5,0.422,0.422,5.909,"Xà gồ mái + giằng mái (sơ bộ): 0,07 / cos α × 6 m"
-14,TT1,K1,phân bố,đứng,0.3,15,0.787,0.787,11.573,Bản thân kèo (sơ bộ) / cos α; bỏ qua nách khung
+14,TT1,K1,phân bố,đứng,0.3,15,0.981,0.981,14.415,Bản thân kèo (sơ bộ) / cos α; bỏ qua nách khung
 14,TT4,K2,phân bố,đứng,16.5,30,0.374,0.374,5.051,"Tôn mái KlipLok dày 0,47 mm + Cách nhiệt PU dày 50 mm: 0,062 / cos α × 6 m"
 14,TT1,K2,phân bố,đứng,16.5,30,0.422,0.422,5.698,"Xà gồ mái + giằng mái (sơ bộ): 0,07 / cos α × 6 m"
-14,TT1,K2,phân bố,đứng,15,30,0.787,0.787,11.809,Bản thân kèo (sơ bộ) / cos α; bỏ qua nách khung
+14,TT1,K2,phân bố,đứng,15,30,0.981,0.981,14.709,Bản thân kèo (sơ bộ) / cos α; bỏ qua nách khung
 14,TT4,K3,phân bố,đứng,30,43.5,0.374,0.374,5.051,"Tôn mái KlipLok dày 0,47 mm + Cách nhiệt PU dày 50 mm: 0,062 / cos α × 6 m"
 14,TT1,K3,phân bố,đứng,30,43.5,0.422,0.422,5.698,"Xà gồ mái + giằng mái (sơ bộ): 0,07 / cos α × 6 m"
-14,TT1,K3,phân bố,đứng,30,45,0.787,0.787,11.809,Bản thân kèo (sơ bộ) / cos α; bỏ qua nách khung
+14,TT1,K3,phân bố,đứng,30,45,0.981,0.981,14.709,Bản thân kèo (sơ bộ) / cos α; bỏ qua nách khung
 14,TT4,K4,phân bố,đứng,46.5,60.5,0.374,0.374,5.238,"Tôn mái KlipLok dày 0,47 mm + Cách nhiệt PU dày 50 mm: 0,062 / cos α × 6 m"
 14,TT1,K4,phân bố,đứng,46.5,60.5,0.422,0.422,5.909,"Xà gồ mái + giằng mái (sơ bộ): 0,07 / cos α × 6 m"
-14,TT1,K4,phân bố,đứng,45,59.7,0.787,0.787,11.573,Bản thân kèo (sơ bộ) / cos α; bỏ qua nách khung
+14,TT1,K4,phân bố,đứng,45,59.7,0.981,0.981,14.415,Bản thân kèo (sơ bộ) / cos α; bỏ qua nách khung
 14,TT4,CTD1-T,phân bố,đứng,12.051,13.051,0.255,0.255,0.255,"Lá chớp tôn cửa trời 0,042 × 6 m (cao 1 m)"
 14,TT4,CTD1-P,phân bố,đứng,12.051,13.051,0.255,0.255,0.255,"Lá chớp tôn cửa trời 0,042 × 6 m (cao 1 m)"
 14,TT4,CTM1-T,phân bố,đứng,13.2,15,0.374,0.374,0.672,"Mái cửa trời: 0,062 / cos α_ct × 6 m"
@@ -3033,9 +3033,9 @@
 14,TT4,CTM2-P,phân bố,đứng,45,46.8,0.374,0.374,0.672,"Mái cửa trời: 0,062 / cos α_ct × 6 m"
 14,TT1,CTM2-T,phân bố,đứng,43.2,45,0.421,0.421,0.759,"Mái cửa trời: 0,07 / cos α_ct × 6 m"
 14,TT1,CTM2-P,phân bố,đứng,45,46.8,0.421,0.421,0.759,"Mái cửa trời: 0,07 / cos α_ct × 6 m"
-14,TT1,C-A,phân bố,đứng,0,10.53,0.732,0.732,7.711,Bản thân cột (sơ bộ)
-14,TT1,C-B,phân bố,đứng,0,10.5,0.68,0.68,7.145,Bản thân cột (sơ bộ)
-14,TT1,C-C,phân bố,đứng,0,10.53,0.732,0.732,7.711,Bản thân cột (sơ bộ)
+14,TT1,C-A,phân bố,đứng,0,10.53,0.916,0.916,9.645,Bản thân cột (sơ bộ)
+14,TT1,C-B,phân bố,đứng,0,10.5,0.847,0.847,8.893,Bản thân cột (sơ bộ)
+14,TT1,C-C,phân bố,đứng,0,10.53,0.916,0.916,9.645,Bản thân cột (sơ bộ)
 14,TT4,C-A,phân bố,đứng,1.2,10.53,0.57,0.57,5.318,"Tường PanelPu dày 50 mm 0,095 × 6 m, từ đỉnh tường xây +1,2"
 14,TT1,C-A,phân bố,đứng,1.2,10.53,0.36,0.36,3.359,"Xà gồ tường 0,06 × 6 m"
 14,TT4,C-C,phân bố,đứng,1.2,10.53,0.57,0.57,5.318,"Tường PanelPu dày 50 mm 0,095 × 6 m, từ đỉnh tường xây +1,2"
@@ -3226,16 +3226,16 @@
 14,CT2-HP,C-C,tập trung,ngang Y,6.85,,4.349,,4.349,"T = T1 3,43 × Σy = 1,267 (bước 6 / 6 m, 1 cầu trục), tại mặt dầm cầu trục"
 15,TT4,K1,phân bố,đứng,-0.5,13.5,0.374,0.374,5.238,"Tôn mái KlipLok dày 0,47 mm + Cách nhiệt PU dày 50 mm: 0,062 / cos α × 6 m"
 15,TT1,K1,phân bố,đứng,-0.5,13.5,0.422,0.422,5.909,"Xà gồ mái + giằng mái (sơ bộ): 0,07 / cos α × 6 m"
-15,TT1,K1,phân bố,đứng,0.3,15,0.787,0.787,11.573,Bản thân kèo (sơ bộ) / cos α; bỏ qua nách khung
+15,TT1,K1,phân bố,đứng,0.3,15,0.981,0.981,14.415,Bản thân kèo (sơ bộ) / cos α; bỏ qua nách khung
 15,TT4,K2,phân bố,đứng,16.5,30,0.374,0.374,5.051,"Tôn mái KlipLok dày 0,47 mm + Cách nhiệt PU dày 50 mm: 0,062 / cos α × 6 m"
 15,TT1,K2,phân bố,đứng,16.5,30,0.422,0.422,5.698,"Xà gồ mái + giằng mái (sơ bộ): 0,07 / cos α × 6 m"
-15,TT1,K2,phân bố,đứng,15,30,0.787,0.787,11.809,Bản thân kèo (sơ bộ) / cos α; bỏ qua nách khung
+15,TT1,K2,phân bố,đứng,15,30,0.981,0.981,14.709,Bản thân kèo (sơ bộ) / cos α; bỏ qua nách khung
 15,TT4,K3,phân bố,đứng,30,43.5,0.374,0.374,5.051,"Tôn mái KlipLok dày 0,47 mm + Cách nhiệt PU dày 50 mm: 0,062 / cos α × 6 m"
 15,TT1,K3,phân bố,đứng,30,43.5,0.422,0.422,5.698,"Xà gồ mái + giằng mái (sơ bộ): 0,07 / cos α × 6 m"
-15,TT1,K3,phân bố,đứng,30,45,0.787,0.787,11.809,Bản thân kèo (sơ bộ) / cos α; bỏ qua nách khung
+15,TT1,K3,phân bố,đứng,30,45,0.981,0.981,14.709,Bản thân kèo (sơ bộ) / cos α; bỏ qua nách khung
 15,TT4,K4,phân bố,đứng,46.5,60.5,0.374,0.374,5.238,"Tôn mái KlipLok dày 0,47 mm + Cách nhiệt PU dày 50 mm: 0,062 / cos α × 6 m"
 15,TT1,K4,phân bố,đứng,46.5,60.5,0.422,0.422,5.909,"Xà gồ mái + giằng mái (sơ bộ): 0,07 / cos α × 6 m"
-15,TT1,K4,phân bố,đứng,45,59.7,0.787,0.787,11.573,Bản thân kèo (sơ bộ) / cos α; bỏ qua nách khung
+15,TT1,K4,phân bố,đứng,45,59.7,0.981,0.981,14.415,Bản thân kèo (sơ bộ) / cos α; bỏ qua nách khung
 15,TT4,CTD1-T,phân bố,đứng,12.051,13.051,0.255,0.255,0.255,"Lá chớp tôn cửa trời 0,042 × 6 m (cao 1 m)"
 15,TT4,CTD1-P,phân bố,đứng,12.051,13.051,0.255,0.255,0.255,"Lá chớp tôn cửa trời 0,042 × 6 m (cao 1 m)"
 15,TT4,CTM1-T,phân bố,đứng,13.2,15,0.374,0.374,0.672,"Mái cửa trời: 0,062 / cos α_ct × 6 m"
@@ -3248,9 +3248,9 @@
 15,TT4,CTM2-P,phân bố,đứng,45,46.8,0.374,0.374,0.672,"Mái cửa trời: 0,062 / cos α_ct × 6 m"
 15,TT1,CTM2-T,phân bố,đứng,43.2,45,0.421,0.421,0.759,"Mái cửa trời: 0,07 / cos α_ct × 6 m"
 15,TT1,CTM2-P,phân bố,đứng,45,46.8,0.421,0.421,0.759,"Mái cửa trời: 0,07 / cos α_ct × 6 m"
-15,TT1,C-A,phân bố,đứng,0,10.53,0.732,0.732,7.711,Bản thân cột (sơ bộ)
-15,TT1,C-B,phân bố,đứng,0,10.5,0.68,0.68,7.145,Bản thân cột (sơ bộ)
-15,TT1,C-C,phân bố,đứng,0,10.53,0.732,0.732,7.711,Bản thân cột (sơ bộ)
+15,TT1,C-A,phân bố,đứng,0,10.53,0.916,0.916,9.645,Bản thân cột (sơ bộ)
+15,TT1,C-B,phân bố,đứng,0,10.5,0.847,0.847,8.893,Bản thân cột (sơ bộ)
+15,TT1,C-C,phân bố,đứng,0,10.53,0.916,0.916,9.645,Bản thân cột (sơ bộ)
 15,TT4,C-A,phân bố,đứng,1.2,10.53,0.57,0.57,5.318,"Tường PanelPu dày 50 mm 0,095 × 6 m, từ đỉnh tường xây +1,2"
 15,TT1,C-A,phân bố,đứng,1.2,10.53,0.36,0.36,3.359,"Xà gồ tường 0,06 × 6 m"
 15,TT4,C-C,phân bố,đứng,1.2,10.53,0.57,0.57,5.318,"Tường PanelPu dày 50 mm 0,095 × 6 m, từ đỉnh tường xây +1,2"
@@ -3441,16 +3441,16 @@
 15,CT2-HP,C-C,tập trung,ngang Y,6.85,,4.349,,4.349,"T = T1 3,43 × Σy = 1,267 (bước 6 / 6 m, 1 cầu trục), tại mặt dầm cầu trục"
 16,TT4,K1,phân bố,đứng,-0.5,13.5,0.374,0.374,5.238,"Tôn mái KlipLok dày 0,47 mm + Cách nhiệt PU dày 50 mm: 0,062 / cos α × 6 m"
 16,TT1,K1,phân bố,đứng,-0.5,13.5,0.422,0.422,5.909,"Xà gồ mái + giằng mái (sơ bộ): 0,07 / cos α × 6 m"
-16,TT1,K1,phân bố,đứng,0.3,15,0.787,0.787,11.573,Bản thân kèo (sơ bộ) / cos α; bỏ qua nách khung
+16,TT1,K1,phân bố,đứng,0.3,15,0.981,0.981,14.415,Bản thân kèo (sơ bộ) / cos α; bỏ qua nách khung
 16,TT4,K2,phân bố,đứng,16.5,30,0.374,0.374,5.051,"Tôn mái KlipLok dày 0,47 mm + Cách nhiệt PU dày 50 mm: 0,062 / cos α × 6 m"
 16,TT1,K2,phân bố,đứng,16.5,30,0.422,0.422,5.698,"Xà gồ mái + giằng mái (sơ bộ): 0,07 / cos α × 6 m"
-16,TT1,K2,phân bố,đứng,15,30,0.787,0.787,11.809,Bản thân kèo (sơ bộ) / cos α; bỏ qua nách khung
+16,TT1,K2,phân bố,đứng,15,30,0.981,0.981,14.709,Bản thân kèo (sơ bộ) / cos α; bỏ qua nách khung
 16,TT4,K3,phân bố,đứng,30,43.5,0.374,0.374,5.051,"Tôn mái KlipLok dày 0,47 mm + Cách nhiệt PU dày 50 mm: 0,062 / cos α × 6 m"
 16,TT1,K3,phân bố,đứng,30,43.5,0.422,0.422,5.698,"Xà gồ mái + giằng mái (sơ bộ): 0,07 / cos α × 6 m"
-16,TT1,K3,phân bố,đứng,30,45,0.787,0.787,11.809,Bản thân kèo (sơ bộ) / cos α; bỏ qua nách khung
+16,TT1,K3,phân bố,đứng,30,45,0.981,0.981,14.709,Bản thân kèo (sơ bộ) / cos α; bỏ qua nách khung
 16,TT4,K4,phân bố,đứng,46.5,60.5,0.374,0.374,5.238,"Tôn mái KlipLok dày 0,47 mm + Cách nhiệt PU dày 50 mm: 0,062 / cos α × 6 m"
 16,TT1,K4,phân bố,đứng,46.5,60.5,0.422,0.422,5.909,"Xà gồ mái + giằng mái (sơ bộ): 0,07 / cos α × 6 m"
-16,TT1,K4,phân bố,đứng,45,59.7,0.787,0.787,11.573,Bản thân kèo (sơ bộ) / cos α; bỏ qua nách khung
+16,TT1,K4,phân bố,đứng,45,59.7,0.981,0.981,14.415,Bản thân kèo (sơ bộ) / cos α; bỏ qua nách khung
 16,TT4,CTD1-T,phân bố,đứng,12.051,13.051,0.255,0.255,0.255,"Lá chớp tôn cửa trời 0,042 × 6 m (cao 1 m)"
 16,TT4,CTD1-P,phân bố,đứng,12.051,13.051,0.255,0.255,0.255,"Lá chớp tôn cửa trời 0,042 × 6 m (cao 1 m)"
 16,TT4,CTM1-T,phân bố,đứng,13.2,15,0.374,0.374,0.672,"Mái cửa trời: 0,062 / cos α_ct × 6 m"
@@ -3463,9 +3463,9 @@
 16,TT4,CTM2-P,phân bố,đứng,45,46.8,0.374,0.374,0.672,"Mái cửa trời: 0,062 / cos α_ct × 6 m"
 16,TT1,CTM2-T,phân bố,đứng,43.2,45,0.421,0.421,0.759,"Mái cửa trời: 0,07 / cos α_ct × 6 m"
 16,TT1,CTM2-P,phân bố,đứng,45,46.8,0.421,0.421,0.759,"Mái cửa trời: 0,07 / cos α_ct × 6 m"
-16,TT1,C-A,phân bố,đứng,0,10.53,0.732,0.732,7.711,Bản thân cột (sơ bộ)
-16,TT1,C-B,phân bố,đứng,0,10.5,0.68,0.68,7.145,Bản thân cột (sơ bộ)
-16,TT1,C-C,phân bố,đứng,0,10.53,0.732,0.732,7.711,Bản thân cột (sơ bộ)
+16,TT1,C-A,phân bố,đứng,0,10.53,0.916,0.916,9.645,Bản thân cột (sơ bộ)
+16,TT1,C-B,phân bố,đứng,0,10.5,0.847,0.847,8.893,Bản thân cột (sơ bộ)
+16,TT1,C-C,phân bố,đứng,0,10.53,0.916,0.916,9.645,Bản thân cột (sơ bộ)
 16,TT4,C-A,phân bố,đứng,1.2,10.53,0.57,0.57,5.318,"Tường PanelPu dày 50 mm 0,095 × 6 m, từ đỉnh tường xây +1,2"
 16,TT1,C-A,phân bố,đứng,1.2,10.53,0.36,0.36,3.359,"Xà gồ tường 0,06 × 6 m"
 16,TT4,C-C,phân bố,đứng,1.2,10.53,0.57,0.57,5.318,"Tường PanelPu dày 50 mm 0,095 × 6 m, từ đỉnh tường xây +1,2"
@@ -3656,16 +3656,16 @@
 16,CT2-HP,C-C,tập trung,ngang Y,6.85,,4.349,,4.349,"T = T1 3,43 × Σy = 1,267 (bước 6 / 6 m, 1 cầu trục), tại mặt dầm cầu trục"
 17,TT4,K1,phân bố,đứng,-0.5,13.5,0.374,0.374,5.238,"Tôn mái KlipLok dày 0,47 mm + Cách nhiệt PU dày 50 mm: 0,062 / cos α × 6 m"
 17,TT1,K1,phân bố,đứng,-0.5,13.5,0.422,0.422,5.909,"Xà gồ mái + giằng mái (sơ bộ): 0,07 / cos α × 6 m"
-17,TT1,K1,phân bố,đứng,0.3,15,0.787,0.787,11.573,Bản thân kèo (sơ bộ) / cos α; bỏ qua nách khung
+17,TT1,K1,phân bố,đứng,0.3,15,0.981,0.981,14.415,Bản thân kèo (sơ bộ) / cos α; bỏ qua nách khung
 17,TT4,K2,phân bố,đứng,16.5,30,0.374,0.374,5.051,"Tôn mái KlipLok dày 0,47 mm + Cách nhiệt PU dày 50 mm: 0,062 / cos α × 6 m"
 17,TT1,K2,phân bố,đứng,16.5,30,0.422,0.422,5.698,"Xà gồ mái + giằng mái (sơ bộ): 0,07 / cos α × 6 m"
-17,TT1,K2,phân bố,đứng,15,30,0.787,0.787,11.809,Bản thân kèo (sơ bộ) / cos α; bỏ qua nách khung
+17,TT1,K2,phân bố,đứng,15,30,0.981,0.981,14.709,Bản thân kèo (sơ bộ) / cos α; bỏ qua nách khung
 17,TT4,K3,phân bố,đứng,30,43.5,0.374,0.374,5.051,"Tôn mái KlipLok dày 0,47 mm + Cách nhiệt PU dày 50 mm: 0,062 / cos α × 6 m"
 17,TT1,K3,phân bố,đứng,30,43.5,0.422,0.422,5.698,"Xà gồ mái + giằng mái (sơ bộ): 0,07 / cos α × 6 m"
-17,TT1,K3,phân bố,đứng,30,45,0.787,0.787,11.809,Bản thân kèo (sơ bộ) / cos α; bỏ qua nách khung
+17,TT1,K3,phân bố,đứng,30,45,0.981,0.981,14.709,Bản thân kèo (sơ bộ) / cos α; bỏ qua nách khung
 17,TT4,K4,phân bố,đứng,46.5,60.5,0.374,0.374,5.238,"Tôn mái KlipLok dày 0,47 mm + Cách nhiệt PU dày 50 mm: 0,062 / cos α × 6 m"
 17,TT1,K4,phân bố,đứng,46.5,60.5,0.422,0.422,5.909,"Xà gồ mái + giằng mái (sơ bộ): 0,07 / cos α × 6 m"
-17,TT1,K4,phân bố,đứng,45,59.7,0.787,0.787,11.573,Bản thân kèo (sơ bộ) / cos α; bỏ qua nách khung
+17,TT1,K4,phân bố,đứng,45,59.7,0.981,0.981,14.415,Bản thân kèo (sơ bộ) / cos α; bỏ qua nách khung
 17,TT4,CTD1-T,phân bố,đứng,12.051,13.051,0.255,0.255,0.255,"Lá chớp tôn cửa trời 0,042 × 6 m (cao 1 m)"
 17,TT4,CTD1-P,phân bố,đứng,12.051,13.051,0.255,0.255,0.255,"Lá chớp tôn cửa trời 0,042 × 6 m (cao 1 m)"
 17,TT4,CTM1-T,phân bố,đứng,13.2,15,0.374,0.374,0.672,"Mái cửa trời: 0,062 / cos α_ct × 6 m"
@@ -3678,9 +3678,9 @@
 17,TT4,CTM2-P,phân bố,đứng,45,46.8,0.374,0.374,0.672,"Mái cửa trời: 0,062 / cos α_ct × 6 m"
 17,TT1,CTM2-T,phân bố,đứng,43.2,45,0.421,0.421,0.759,"Mái cửa trời: 0,07 / cos α_ct × 6 m"
 17,TT1,CTM2-P,phân bố,đứng,45,46.8,0.421,0.421,0.759,"Mái cửa trời: 0,07 / cos α_ct × 6 m"
-17,TT1,C-A,phân bố,đứng,0,10.53,0.732,0.732,7.711,Bản thân cột (sơ bộ)
-17,TT1,C-B,phân bố,đứng,0,10.5,0.68,0.68,7.145,Bản thân cột (sơ bộ)
-17,TT1,C-C,phân bố,đứng,0,10.53,0.732,0.732,7.711,Bản thân cột (sơ bộ)
+17,TT1,C-A,phân bố,đứng,0,10.53,0.916,0.916,9.645,Bản thân cột (sơ bộ)
+17,TT1,C-B,phân bố,đứng,0,10.5,0.847,0.847,8.893,Bản thân cột (sơ bộ)
+17,TT1,C-C,phân bố,đứng,0,10.53,0.916,0.916,9.645,Bản thân cột (sơ bộ)
 17,TT4,C-A,phân bố,đứng,1.2,10.53,0.57,0.57,5.318,"Tường PanelPu dày 50 mm 0,095 × 6 m, từ đỉnh tường xây +1,2"
 17,TT1,C-A,phân bố,đứng,1.2,10.53,0.36,0.36,3.359,"Xà gồ tường 0,06 × 6 m"
 17,TT4,C-C,phân bố,đứng,1.2,10.53,0.57,0.57,5.318,"Tường PanelPu dày 50 mm 0,095 × 6 m, từ đỉnh tường xây +1,2"
@@ -3871,16 +3871,16 @@
 17,CT2-HP,C-C,tập trung,ngang Y,6.85,,4.349,,4.349,"T = T1 3,43 × Σy = 1,267 (bước 6 / 6 m, 1 cầu trục), tại mặt dầm cầu trục"
 18,TT4,K1,phân bố,đứng,-0.5,13.5,0.374,0.374,5.238,"Tôn mái KlipLok dày 0,47 mm + Cách nhiệt PU dày 50 mm: 0,062 / cos α × 6 m"
 18,TT1,K1,phân bố,đứng,-0.5,13.5,0.422,0.422,5.909,"Xà gồ mái + giằng mái (sơ bộ): 0,07 / cos α × 6 m"
-18,TT1,K1,phân bố,đứng,0.3,15,0.787,0.787,11.573,Bản thân kèo (sơ bộ) / cos α; bỏ qua nách khung
+18,TT1,K1,phân bố,đứng,0.3,15,0.981,0.981,14.415,Bản thân kèo (sơ bộ) / cos α; bỏ qua nách khung
 18,TT4,K2,phân bố,đứng,16.5,30,0.374,0.374,5.051,"Tôn mái KlipLok dày 0,47 mm + Cách nhiệt PU dày 50 mm: 0,062 / cos α × 6 m"
 18,TT1,K2,phân bố,đứng,16.5,30,0.422,0.422,5.698,"Xà gồ mái + giằng mái (sơ bộ): 0,07 / cos α × 6 m"
-18,TT1,K2,phân bố,đứng,15,30,0.787,0.787,11.809,Bản thân kèo (sơ bộ) / cos α; bỏ qua nách khung
+18,TT1,K2,phân bố,đứng,15,30,0.981,0.981,14.709,Bản thân kèo (sơ bộ) / cos α; bỏ qua nách khung
 18,TT4,K3,phân bố,đứng,30,43.5,0.374,0.374,5.051,"Tôn mái KlipLok dày 0,47 mm + Cách nhiệt PU dày 50 mm: 0,062 / cos α × 6 m"
 18,TT1,K3,phân bố,đứng,30,43.5,0.422,0.422,5.698,"Xà gồ mái + giằng mái (sơ bộ): 0,07 / cos α × 6 m"
-18,TT1,K3,phân bố,đứng,30,45,0.787,0.787,11.809,Bản thân kèo (sơ bộ) / cos α; bỏ qua nách khung
+18,TT1,K3,phân bố,đứng,30,45,0.981,0.981,14.709,Bản thân kèo (sơ bộ) / cos α; bỏ qua nách khung
 18,TT4,K4,phân bố,đứng,46.5,60.5,0.374,0.374,5.238,"Tôn mái KlipLok dày 0,47 mm + Cách nhiệt PU dày 50 mm: 0,062 / cos α × 6 m"
 18,TT1,K4,phân bố,đứng,46.5,60.5,0.422,0.422,5.909,"Xà gồ mái + giằng mái (sơ bộ): 0,07 / cos α × 6 m"
-18,TT1,K4,phân bố,đứng,45,59.7,0.787,0.787,11.573,Bản thân kèo (sơ bộ) / cos α; bỏ qua nách khung
+18,TT1,K4,phân bố,đứng,45,59.7,0.981,0.981,14.415,Bản thân kèo (sơ bộ) / cos α; bỏ qua nách khung
 18,TT4,CTD1-T,phân bố,đứng,12.051,13.051,0.255,0.255,0.255,"Lá chớp tôn cửa trời 0,042 × 6 m (cao 1 m)"
 18,TT4,CTD1-P,phân bố,đứng,12.051,13.051,0.255,0.255,0.255,"Lá chớp tôn cửa trời 0,042 × 6 m (cao 1 m)"
 18,TT4,CTM1-T,phân bố,đứng,13.2,15,0.374,0.374,0.672,"Mái cửa trời: 0,062 / cos α_ct × 6 m"
@@ -3893,9 +3893,9 @@
 18,TT4,CTM2-P,phân bố,đứng,45,46.8,0.374,0.374,0.672,"Mái cửa trời: 0,062 / cos α_ct × 6 m"
 18,TT1,CTM2-T,phân bố,đứng,43.2,45,0.421,0.421,0.759,"Mái cửa trời: 0,07 / cos α_ct × 6 m"
 18,TT1,CTM2-P,phân bố,đứng,45,46.8,0.421,0.421,0.759,"Mái cửa trời: 0,07 / cos α_ct × 6 m"
-18,TT1,C-A,phân bố,đứng,0,10.53,0.732,0.732,7.711,Bản thân cột (sơ bộ)
-18,TT1,C-B,phân bố,đứng,0,10.5,0.68,0.68,7.145,Bản thân cột (sơ bộ)
-18,TT1,C-C,phân bố,đứng,0,10.53,0.732,0.732,7.711,Bản thân cột (sơ bộ)
+18,TT1,C-A,phân bố,đứng,0,10.53,0.916,0.916,9.645,Bản thân cột (sơ bộ)
+18,TT1,C-B,phân bố,đứng,0,10.5,0.847,0.847,8.893,Bản thân cột (sơ bộ)
+18,TT1,C-C,phân bố,đứng,0,10.53,0.916,0.916,9.645,Bản thân cột (sơ bộ)
 18,TT4,C-A,phân bố,đứng,1.2,10.53,0.57,0.57,5.318,"Tường PanelPu dày 50 mm 0,095 × 6 m, từ đỉnh tường xây +1,2"
 18,TT1,C-A,phân bố,đứng,1.2,10.53,0.36,0.36,3.359,"Xà gồ tường 0,06 × 6 m"
 18,TT4,C-C,phân bố,đứng,1.2,10.53,0.57,0.57,5.318,"Tường PanelPu dày 50 mm 0,095 × 6 m, từ đỉnh tường xây +1,2"
@@ -4086,16 +4086,16 @@
 18,CT2-HP,C-C,tập trung,ngang Y,6.85,,4.349,,4.349,"T = T1 3,43 × Σy = 1,267 (bước 6 / 6 m, 1 cầu trục), tại mặt dầm cầu trục"
 19,TT4,K1,phân bố,đứng,-0.5,13.5,0.374,0.374,5.238,"Tôn mái KlipLok dày 0,47 mm + Cách nhiệt PU dày 50 mm: 0,062 / cos α × 6 m"
 19,TT1,K1,phân bố,đứng,-0.5,13.5,0.422,0.422,5.909,"Xà gồ mái + giằng mái (sơ bộ): 0,07 / cos α × 6 m"
-19,TT1,K1,phân bố,đứng,0.3,15,0.787,0.787,11.573,Bản thân kèo (sơ bộ) / cos α; bỏ qua nách khung
+19,TT1,K1,phân bố,đứng,0.3,15,0.981,0.981,14.415,Bản thân kèo (sơ bộ) / cos α; bỏ qua nách khung
 19,TT4,K2,phân bố,đứng,16.5,30,0.374,0.374,5.051,"Tôn mái KlipLok dày 0,47 mm + Cách nhiệt PU dày 50 mm: 0,062 / cos α × 6 m"
 19,TT1,K2,phân bố,đứng,16.5,30,0.422,0.422,5.698,"Xà gồ mái + giằng mái (sơ bộ): 0,07 / cos α × 6 m"
-19,TT1,K2,phân bố,đứng,15,30,0.787,0.787,11.809,Bản thân kèo (sơ bộ) / cos α; bỏ qua nách khung
+19,TT1,K2,phân bố,đứng,15,30,0.981,0.981,14.709,Bản thân kèo (sơ bộ) / cos α; bỏ qua nách khung
 19,TT4,K3,phân bố,đứng,30,43.5,0.374,0.374,5.051,"Tôn mái KlipLok dày 0,47 mm + Cách nhiệt PU dày 50 mm: 0,062 / cos α × 6 m"
 19,TT1,K3,phân bố,đứng,30,43.5,0.422,0.422,5.698,"Xà gồ mái + giằng mái (sơ bộ): 0,07 / cos α × 6 m"
-19,TT1,K3,phân bố,đứng,30,45,0.787,0.787,11.809,Bản thân kèo (sơ bộ) / cos α; bỏ qua nách khung
+19,TT1,K3,phân bố,đứng,30,45,0.981,0.981,14.709,Bản thân kèo (sơ bộ) / cos α; bỏ qua nách khung
 19,TT4,K4,phân bố,đứng,46.5,60.5,0.374,0.374,5.238,"Tôn mái KlipLok dày 0,47 mm + Cách nhiệt PU dày 50 mm: 0,062 / cos α × 6 m"
 19,TT1,K4,phân bố,đứng,46.5,60.5,0.422,0.422,5.909,"Xà gồ mái + giằng mái (sơ bộ): 0,07 / cos α × 6 m"
-19,TT1,K4,phân bố,đứng,45,59.7,0.787,0.787,11.573,Bản thân kèo (sơ bộ) / cos α; bỏ qua nách khung
+19,TT1,K4,phân bố,đứng,45,59.7,0.981,0.981,14.415,Bản thân kèo (sơ bộ) / cos α; bỏ qua nách khung
 19,TT4,CTD1-T,phân bố,đứng,12.051,13.051,0.255,0.255,0.255,"Lá chớp tôn cửa trời 0,042 × 6 m (cao 1 m)"
 19,TT4,CTD1-P,phân bố,đứng,12.051,13.051,0.255,0.255,0.255,"Lá chớp tôn cửa trời 0,042 × 6 m (cao 1 m)"
 19,TT4,CTM1-T,phân bố,đứng,13.2,15,0.374,0.374,0.672,"Mái cửa trời: 0,062 / cos α_ct × 6 m"
@@ -4108,9 +4108,9 @@
 19,TT4,CTM2-P,phân bố,đứng,45,46.8,0.374,0.374,0.672,"Mái cửa trời: 0,062 / cos α_ct × 6 m"
 19,TT1,CTM2-T,phân bố,đứng,43.2,45,0.421,0.421,0.759,"Mái cửa trời: 0,07 / cos α_ct × 6 m"
 19,TT1,CTM2-P,phân bố,đứng,45,46.8,0.421,0.421,0.759,"Mái cửa trời: 0,07 / cos α_ct × 6 m"
-19,TT1,C-A,phân bố,đứng,0,10.53,0.732,0.732,7.711,Bản thân cột (sơ bộ)
-19,TT1,C-B,phân bố,đứng,0,10.5,0.68,0.68,7.145,Bản thân cột (sơ bộ)
-19,TT1,C-C,phân bố,đứng,0,10.53,0.732,0.732,7.711,Bản thân cột (sơ bộ)
+19,TT1,C-A,phân bố,đứng,0,10.53,0.916,0.916,9.645,Bản thân cột (sơ bộ)
+19,TT1,C-B,phân bố,đứng,0,10.5,0.847,0.847,8.893,Bản thân cột (sơ bộ)
+19,TT1,C-C,phân bố,đứng,0,10.53,0.916,0.916,9.645,Bản thân cột (sơ bộ)
 19,TT4,C-A,phân bố,đứng,1.2,10.53,0.57,0.57,5.318,"Tường PanelPu dày 50 mm 0,095 × 6 m, từ đỉnh tường xây +1,2"
 19,TT1,C-A,phân bố,đứng,1.2,10.53,0.36,0.36,3.359,"Xà gồ tường 0,06 × 6 m"
 19,TT4,C-C,phân bố,đứng,1.2,10.53,0.57,0.57,5.318,"Tường PanelPu dày 50 mm 0,095 × 6 m, từ đỉnh tường xây +1,2"
@@ -4301,16 +4301,16 @@
 19,CT2-HP,C-C,tập trung,ngang Y,6.85,,4.349,,4.349,"T = T1 3,43 × Σy = 1,267 (bước 6 / 6 m, 1 cầu trục), tại mặt dầm cầu trục"
 20,TT4,K1,phân bố,đứng,-0.5,13.5,0.37,0.37,5.184,"Tôn mái KlipLok dày 0,47 mm + Cách nhiệt PU dày 50 mm: 0,062 / cos α × 5,938 m"
 20,TT1,K1,phân bố,đứng,-0.5,13.5,0.418,0.418,5.848,"Xà gồ mái + giằng mái (sơ bộ): 0,07 / cos α × 5,938 m"
-20,TT1,K1,phân bố,đứng,0.3,15,0.787,0.787,11.573,Bản thân kèo (sơ bộ) / cos α; bỏ qua nách khung
+20,TT1,K1,phân bố,đứng,0.3,15,0.981,0.981,14.415,Bản thân kèo (sơ bộ) / cos α; bỏ qua nách khung
 20,TT4,K2,phân bố,đứng,16.5,30,0.37,0.37,4.998,"Tôn mái KlipLok dày 0,47 mm + Cách nhiệt PU dày 50 mm: 0,062 / cos α × 5,938 m"
 20,TT1,K2,phân bố,đứng,16.5,30,0.418,0.418,5.639,"Xà gồ mái + giằng mái (sơ bộ): 0,07 / cos α × 5,938 m"
-20,TT1,K2,phân bố,đứng,15,30,0.787,0.787,11.809,Bản thân kèo (sơ bộ) / cos α; bỏ qua nách khung
+20,TT1,K2,phân bố,đứng,15,30,0.981,0.981,14.709,Bản thân kèo (sơ bộ) / cos α; bỏ qua nách khung
 20,TT4,K3,phân bố,đứng,30,43.5,0.37,0.37,4.998,"Tôn mái KlipLok dày 0,47 mm + Cách nhiệt PU dày 50 mm: 0,062 / cos α × 5,938 m"
 20,TT1,K3,phân bố,đứng,30,43.5,0.418,0.418,5.639,"Xà gồ mái + giằng mái (sơ bộ): 0,07 / cos α × 5,938 m"
-20,TT1,K3,phân bố,đứng,30,45,0.787,0.787,11.809,Bản thân kèo (sơ bộ) / cos α; bỏ qua nách khung
+20,TT1,K3,phân bố,đứng,30,45,0.981,0.981,14.709,Bản thân kèo (sơ bộ) / cos α; bỏ qua nách khung
 20,TT4,K4,phân bố,đứng,46.5,60.5,0.37,0.37,5.184,"Tôn mái KlipLok dày 0,47 mm + Cách nhiệt PU dày 50 mm: 0,062 / cos α × 5,938 m"
 20,TT1,K4,phân bố,đứng,46.5,60.5,0.418,0.418,5.848,"Xà gồ mái + giằng mái (sơ bộ): 0,07 / cos α × 5,938 m"
-20,TT1,K4,phân bố,đứng,45,59.7,0.787,0.787,11.573,Bản thân kèo (sơ bộ) / cos α; bỏ qua nách khung
+20,TT1,K4,phân bố,đứng,45,59.7,0.981,0.981,14.415,Bản thân kèo (sơ bộ) / cos α; bỏ qua nách khung
 20,TT4,CTD1-T,phân bố,đứng,12.051,13.051,0.252,0.252,0.252,"Lá chớp tôn cửa trời 0,042 × 5,938 m (cao 1 m)"
 20,TT4,CTD1-P,phân bố,đứng,12.051,13.051,0.252,0.252,0.252,"Lá chớp tôn cửa trời 0,042 × 5,938 m (cao 1 m)"
 20,TT4,CTM1-T,phân bố,đứng,13.2,15,0.37,0.37,0.665,"Mái cửa trời: 0,062 / cos α_ct × 5,938 m"
@@ -4323,9 +4323,9 @@
 20,TT4,CTM2-P,phân bố,đứng,45,46.8,0.37,0.37,0.665,"Mái cửa trời: 0,062 / cos α_ct × 5,938 m"
 20,TT1,CTM2-T,phân bố,đứng,43.2,45,0.417,0.417,0.751,"Mái cửa trời: 0,07 / cos α_ct × 5,938 m"
 20,TT1,CTM2-P,phân bố,đứng,45,46.8,0.417,0.417,0.751,"Mái cửa trời: 0,07 / cos α_ct × 5,938 m"
-20,TT1,C-A,phân bố,đứng,0,10.53,0.732,0.732,7.711,Bản thân cột (sơ bộ)
-20,TT1,C-B,phân bố,đứng,0,10.5,0.68,0.68,7.145,Bản thân cột (sơ bộ)
-20,TT1,C-C,phân bố,đứng,0,10.53,0.732,0.732,7.711,Bản thân cột (sơ bộ)
+20,TT1,C-A,phân bố,đứng,0,10.53,0.916,0.916,9.645,Bản thân cột (sơ bộ)
+20,TT1,C-B,phân bố,đứng,0,10.5,0.847,0.847,8.893,Bản thân cột (sơ bộ)
+20,TT1,C-C,phân bố,đứng,0,10.53,0.916,0.916,9.645,Bản thân cột (sơ bộ)
 20,TT4,C-A,phân bố,đứng,1.2,10.53,0.564,0.564,5.263,"Tường PanelPu dày 50 mm 0,095 × 5,938 m, từ đỉnh tường xây +1,2"
 20,TT1,C-A,phân bố,đứng,1.2,10.53,0.356,0.356,3.324,"Xà gồ tường 0,06 × 5,938 m"
 20,TT4,C-C,phân bố,đứng,1.2,10.53,0.564,0.564,5.263,"Tường PanelPu dày 50 mm 0,095 × 5,938 m, từ đỉnh tường xây +1,2"
@@ -4516,16 +4516,16 @@
 20,CT2-HP,C-C,tập trung,ngang Y,6.85,,4.349,,4.349,"T = T1 3,43 × Σy = 1,267 (bước 6 / 5,875 m, 1 cầu trục), tại mặt dầm cầu trục"
 21,TT4,K1,phân bố,đứng,-0.5,13.5,0.216,0.216,3.023,"Tôn mái KlipLok dày 0,47 mm + Cách nhiệt PU dày 50 mm: 0,062 / cos α × 3,463 m"
 21,TT1,K1,phân bố,đứng,-0.5,13.5,0.244,0.244,3.41,"Xà gồ mái + giằng mái (sơ bộ): 0,07 / cos α × 3,463 m"
-21,TT1,K1,phân bố,đứng,0.3,15,0.787,0.787,11.573,Bản thân kèo (sơ bộ) / cos α; bỏ qua nách khung
+21,TT1,K1,phân bố,đứng,0.3,15,0.981,0.981,14.415,Bản thân kèo (sơ bộ) / cos α; bỏ qua nách khung
 21,TT4,K2,phân bố,đứng,16.5,30,0.216,0.216,2.915,"Tôn mái KlipLok dày 0,47 mm + Cách nhiệt PU dày 50 mm: 0,062 / cos α × 3,463 m"
 21,TT1,K2,phân bố,đứng,16.5,30,0.244,0.244,3.288,"Xà gồ mái + giằng mái (sơ bộ): 0,07 / cos α × 3,463 m"
-21,TT1,K2,phân bố,đứng,15,30,0.787,0.787,11.809,Bản thân kèo (sơ bộ) / cos α; bỏ qua nách khung
+21,TT1,K2,phân bố,đứng,15,30,0.981,0.981,14.709,Bản thân kèo (sơ bộ) / cos α; bỏ qua nách khung
 21,TT4,K3,phân bố,đứng,30,43.5,0.216,0.216,2.915,"Tôn mái KlipLok dày 0,47 mm + Cách nhiệt PU dày 50 mm: 0,062 / cos α × 3,463 m"
 21,TT1,K3,phân bố,đứng,30,43.5,0.244,0.244,3.288,"Xà gồ mái + giằng mái (sơ bộ): 0,07 / cos α × 3,463 m"
-21,TT1,K3,phân bố,đứng,30,45,0.787,0.787,11.809,Bản thân kèo (sơ bộ) / cos α; bỏ qua nách khung
+21,TT1,K3,phân bố,đứng,30,45,0.981,0.981,14.709,Bản thân kèo (sơ bộ) / cos α; bỏ qua nách khung
 21,TT4,K4,phân bố,đứng,46.5,60.5,0.216,0.216,3.023,"Tôn mái KlipLok dày 0,47 mm + Cách nhiệt PU dày 50 mm: 0,062 / cos α × 3,463 m"
 21,TT1,K4,phân bố,đứng,46.5,60.5,0.244,0.244,3.41,"Xà gồ mái + giằng mái (sơ bộ): 0,07 / cos α × 3,463 m"
-21,TT1,K4,phân bố,đứng,45,59.7,0.787,0.787,11.573,Bản thân kèo (sơ bộ) / cos α; bỏ qua nách khung
+21,TT1,K4,phân bố,đứng,45,59.7,0.981,0.981,14.415,Bản thân kèo (sơ bộ) / cos α; bỏ qua nách khung
 21,TT4,CTD1-T,phân bố,đứng,12.051,13.051,0.147,0.147,0.147,"Lá chớp tôn cửa trời 0,042 × 3,463 m (cao 1 m)"
 21,TT4,CTD1-P,phân bố,đứng,12.051,13.051,0.147,0.147,0.147,"Lá chớp tôn cửa trời 0,042 × 3,463 m (cao 1 m)"
 21,TT4,CTM1-T,phân bố,đứng,13.2,15,0.216,0.216,0.388,"Mái cửa trời: 0,062 / cos α_ct × 3,463 m"
@@ -4538,9 +4538,9 @@
 21,TT4,CTM2-P,phân bố,đứng,45,46.8,0.216,0.216,0.388,"Mái cửa trời: 0,062 / cos α_ct × 3,463 m"
 21,TT1,CTM2-T,phân bố,đứng,43.2,45,0.243,0.243,0.438,"Mái cửa trời: 0,07 / cos α_ct × 3,463 m"
 21,TT1,CTM2-P,phân bố,đứng,45,46.8,0.243,0.243,0.438,"Mái cửa trời: 0,07 / cos α_ct × 3,463 m"
-21,TT1,C-A,phân bố,đứng,0,10.53,0.732,0.732,7.711,Bản thân cột (sơ bộ)
-21,TT1,C-B,phân bố,đứng,0,10.5,0.68,0.68,7.145,Bản thân cột (sơ bộ)
-21,TT1,C-C,phân bố,đứng,0,10.53,0.732,0.732,7.711,Bản thân cột (sơ bộ)
+21,TT1,C-A,phân bố,đứng,0,10.53,0.916,0.916,9.645,Bản thân cột (sơ bộ)
+21,TT1,C-B,phân bố,đứng,0,10.5,0.847,0.847,8.893,Bản thân cột (sơ bộ)
+21,TT1,C-C,phân bố,đứng,0,10.53,0.916,0.916,9.645,Bản thân cột (sơ bộ)
 21,TT4,C-A,phân bố,đứng,1.2,10.53,0.31,0.31,2.892,"Tường PanelPu dày 50 mm 0,095 × 3,263 m, từ đỉnh tường xây +1,2"
 21,TT1,C-A,phân bố,đứng,1.2,10.53,0.196,0.196,1.826,"Xà gồ tường 0,06 × 3,263 m"
 21,TT4,C-C,phân bố,đứng,1.2,10.53,0.31,0.31,2.892,"Tường PanelPu dày 50 mm 0,095 × 3,263 m, từ đỉnh tường xây +1,2"
