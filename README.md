@@ -395,7 +395,7 @@ Mã thoát `doichieu`: 0 không có dòng khác mã, 3 có dòng KHÁC MÃ cần
 ## Dự toán sơ bộ phần kiến trúc (`nhaxuong dutoan`)
 
 Bóc khối lượng kiến trúc **từ chính mô hình** mà bản vẽ đọc (tường, cửa, phòng, nền, mái, máng, ống), gán mã bằng bảng tra định mức,
-điền đơn giá từ công bố giá, tính VL/NC/M và tổng hợp chi phí theo TT 36/2026/TT-BXD. Phần kết cấu tính sau mốc 8 (khi có tiết diện).
+điền đơn giá từ công bố giá, tính VL/NC/M và tổng hợp chi phí theo TT 36/2026/TT-BXD. Phần kết cấu: xem mục mốc 10 bên dưới.
 
 ```bash
 dotnet run --project src/NhaXuong.Cli -- dutoan mau/mau1_thep_1nhip_24x72.json --phan kientruc --xuat ket_qua/mau1_DU-TOAN-KT.xlsx \
@@ -417,6 +417,25 @@ Mọi thành tiền trong Excel là **công thức**: sửa đơn giá ở `Tong
 
 Tuỳ chọn: `--bang-gia`, `--tinh`, `--khu-vuc` (như `dinhmuc`), `--gia-bo-sung <csv: ma,ten,don_vi,gia,nguon>` (chỉ lấp vật tư công bố giá không có),
 `--don-gia-nc-may <csv>` (mặc định bảng **giả lập** nhúng sẵn – thay bằng đơn giá nhân công, giá ca máy tỉnh công bố), `--cau-hinh <json>`, `--bang-tra`, `--du-lieu`.
+
+### Dự toán tổng hợp toàn bộ công trình (mốc 10)
+
+Sau khi mô hình đã thiết kế kết cấu (mốc 8, tệp `*_DA-THIET-KE.json`), `--toanbo` bóc thêm **phần kết cấu** (đào đắp, cọc, bê tông,
+ván khuôn, cốt thép theo bảng thống kê bản vẽ, thép hình cột/kèo/dầm cầu trục/ray/giằng/xà gồ, bu lông neo, bản mã, sơn) và chia dự toán
+thành I. Kết cấu, II. Kiến trúc, III. Mái và bao che.
+
+```bash
+nhaxuong dutoan mau/ket_qua_moc8/mau1_thep_1nhip_24x72_KC_A1_DA-THIET-KE.json --toanbo --xuat ket_qua/mau1_DU-TOAN.xlsx \
+    --bang-gia mau/dinh_muc/bang_gia_chung_gia_lap.csv \
+    --ky-goc 2026-07 --bang-gia-goc mau/du_toan_moc10/bang_gia_ky_goc_2026-07_gia_lap.csv \
+    --gia-bo-sung mau/du_toan_moc10/bao_gia_bo_sung_gia_lap.csv
+```
+
+* `--phan kientruc|ketcau|toanbo` chọn phần (`--toanbo` = `--phan toanbo`). Mô hình chưa thiết kế kết cấu vẫn chạy được, phần kết cấu ghi "SƠ BỘ".
+* `--ky-goc <kỳ> --bang-gia-goc <tệp>`: đơn giá lập theo giá kỳ gốc, chênh lệch so với `--bang-gia` vào sheet **Bu gia** và dòng CLVL.
+* Excel thêm sheet **Tong hop theo phan** và **Bu gia**; tệp nhập G8 có dòng phần I/II/III.
+* Giả định bóc kết cấu (cấp đất, mở rộng hố đào, tỷ lệ đào thủ công, ván khuôn, tỷ lệ bản mã 8 %, sơn…) ở mục `ketCau` của cấu hình (`--xuat-cau-hinh`).
+* Mẫu đã chạy và báo cáo đối chiếu (suất vốn QĐ 425/QĐ-BXD, kiểm tay): `mau/ket_qua/du_toan_tong_hop/` (`DOI_CHIEU.md`). Giá là **giả lập**.
 
 ## Cấu trúc solution
 
@@ -460,8 +479,8 @@ NhaXuong.sln
 ├─ src/NhaXuong.DuToan      netstandard2.0 – Gia/: đọc công bố giá (Excel, CSV, PDF), nhận diện bảng, khớp vật tư định mức, kho giá nhiều kỳ
 │  ├─ DinhMuc/              Bảng tra mã định mức, đọc thuộc tính công việc, gán mã, hao phí + đơn giá vật liệu, đối chiếu G8, nhập định mức
 │  └─ CauHinh/              vat_tu_dinh_muc.csv (danh mục vật tư + luật từ khoá), ma_dinh_muc.csv, hao_phi_dinh_muc.csv, cap_phoi_vua.csv
-├─ src/NhaXuong.DuToan.MoHinh  netstandard2.0 – dự toán từ mô hình: BocKhoiLuong/ (bóc khối lượng kiến trúc + diễn giải), LapDuToan/ (gán mã,
-│  │                         đơn giá VL/NC/M, tổng hợp chi phí), Xuat/ (Excel kiểu G8 bằng ClosedXML, tệp nhập G8)
+├─ src/NhaXuong.DuToan.MoHinh  netstandard2.0 – dự toán từ mô hình: BocKhoiLuong/ (bóc khối lượng kiến trúc, kết cấu + diễn giải), LapDuToan/ (gán mã,
+│  │                         đơn giá VL/NC/M, tổng hợp chi phí theo phần, bù giá), Xuat/ (Excel kiểu G8 bằng ClosedXML, tệp nhập G8)
 │  └─ CauHinh/              du_toan_kien_truc.json (tỷ lệ chi phí TT 36/2026, hoàn thiện, nền, mái), don_gia_nhan_cong_may.csv (GIẢ LẬP)
 ├─ src/NhaXuong.Cli         net8.0 – lệnh `nhaxuong`
 ├─ tests/NhaXuong.Tests     xUnit – chia trục, đặt tên trục, kiểm tra dữ liệu, bố trí cột, khe nhiệt, bản vẽ, kết cấu (xà gồ, giằng, móng)
@@ -469,7 +488,7 @@ NhaXuong.sln
 ├─ tests/NhaXuong.DuToan.Tests  xUnit – nhập công bố giá, gán mã định mức; TepMau/ chứa tệp giả lập (công bố giá, dự toán G8, định mức)
 ├─ tests/NhaXuong.DuToan.MoHinh.Tests  xUnit – khối lượng kiểm tra bằng tính tay, gán mã theo thuộc tính mô hình, đơn giá, tổng hợp, Excel
 ├─ mau/                     3 mô hình mẫu + ket_qua/ (DXF, PNG; tai_trong/, noi_luc/) + ket_qua_moc5/ (PDF A1 + DXF) + ket_qua_moc6/ (KC) + ket_qua_moc8/ (bộ KC đã tính + thuyết minh)
-│                            + ket_qua/du_toan_kt/ (dự toán KT mốc 5); dinh_muc/: bảng công việc mẫu, dự toán G8 giả lập, kết quả gán mã
+│                            + ket_qua/du_toan_kt/ (dự toán KT mốc 5) + ket_qua/du_toan_tong_hop/ (dự toán toàn bộ mốc 10) + du_toan_moc10/ (giá kỳ gốc, báo giá bổ sung giả lập); dinh_muc/: bảng công việc mẫu, dự toán G8 giả lập, kết quả gán mã
 └─ tools/                   ve_png.py (DXF → PNG), pdf_png.py (PDF → PNG từng trang), do_ty_le.py (đo tỷ lệ in trên PDF),
                             kiem_tra_xlsx.py (tính lại Excel tải), doi_chieu_pynite.py (giải lại bằng PyNite),
                             kiem_chung_thep.py (tính tay độc lập thiết kế thép), kiem_chung_btct.py (lời giải tay BTCT & móng)

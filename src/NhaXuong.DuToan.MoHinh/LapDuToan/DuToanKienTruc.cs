@@ -130,7 +130,9 @@ namespace NhaXuong.DuToan.MoHinh.LapDuToan
     public sealed class TongHopChiPhi
     {
         public double VL, NC, M;
-        public double T => VL + NC + M;
+        /// <summary>Bù chênh lệch giá vật liệu (giá hiện hành − giá kỳ gốc) × khối lượng vật tư; 0 khi lập thẳng theo giá hiện hành.</summary>
+        public double CLVL;
+        public double T => VL + CLVL + NC + M;
         public double TyLeC, TyLeTT, TyLeTL, TyLeLT, TyLeGtgt;
         public double C => Math.Round(T * TyLeC / 100, 0);
         public double TT => Math.Round(T * TyLeTT / 100, 0);
@@ -143,8 +145,38 @@ namespace NhaXuong.DuToan.MoHinh.LapDuToan
         public double Tong => Gxd + LT;
     }
 
+    /// <summary>Một dòng bảng bù giá vật liệu (kiểu G8): giá kỳ gốc trong đơn giá, giá hiện hành, chênh lệch.</summary>
+    public sealed class DongBuGia
+    {
+        public string Ma { get; set; } = "";
+        public string Ten { get; set; } = "";
+        public string DonVi { get; set; } = "";
+        public double KhoiLuong { get; set; }
+        public double GiaGoc { get; set; }
+        /// <summary>null = kỳ hiện hành không có giá vật tư này (giữ giá gốc, không bù).</summary>
+        public double? GiaHienHanh { get; set; }
+        public string NguonHienHanh { get; set; } = "";
+        public double ChenhLech => GiaHienHanh is double g ? g - GiaGoc : 0;
+        public double ThanhTien => Math.Round(KhoiLuong * ChenhLech, 0);
+    }
+
     public sealed class KetQuaDuToan
     {
+        /// <summary>true: dự toán toàn bộ công trình (kết cấu + kiến trúc + mái, bao che); false: một phần (mốc 5: kiến trúc).</summary>
+        public bool ToanBo { get => _toanBo; set { _toanBo = value; TenPhan = value ? "TOÀN BỘ CÔNG TRÌNH" : PhanDuToan.KienTruc; } }
+        private bool _toanBo;
+        /// <summary>Tên phạm vi in trên tiêu đề các bảng.</summary>
+        public string TenPhan { get; set; } = PhanDuToan.KienTruc;
+        /// <summary>Kỳ giá gốc dùng trong đơn giá khi có bù giá (rỗng = lập thẳng theo giá hiện hành).</summary>
+        public string KyGoc { get; set; } = "";
+        public string NguonGiaHienHanh { get; set; } = "";
+        public List<DongBuGia> BuGia { get; } = new();
+        /// <summary>Đối chiếu với bảng thống kê bản vẽ (tên, giá trị).</summary>
+        public List<(string Ten, double GiaTri)> KiemTraCheo { get; } = new();
+        /// <summary>Tổng VL, NC, M theo phần (thứ tự xuất hiện).</summary>
+        public List<(string Phan, double VL, double NC, double M)> TheoPhan() =>
+            Dong.GroupBy(d => d.KhoiLuong.Phan.Length > 0 ? d.KhoiLuong.Phan : TenPhan)
+                .Select(g => (g.Key, g.Sum(x => x.ThanhTienVL), g.Sum(x => x.ThanhTienNC), g.Sum(x => x.ThanhTienM))).ToList();
         public string TenCongTrinh { get; set; } = "";
         public string HangMuc { get; set; } = "";
         public string ChuDauTu { get; set; } = "";
@@ -165,10 +197,13 @@ namespace NhaXuong.DuToan.MoHinh.LapDuToan
     /// <summary>Gán mã (bảng tra mốc 3), điền đơn giá (công bố giá mốc 2 + báo giá bổ sung + đơn giá nhân công/ca máy), tổng hợp chi phí.</summary>
     public static class LapDuToanKienTruc
     {
-        public static KetQuaDuToan Lap(BangKhoiLuong kl, GanMaDinhMuc gan, BangGiaVatTu gia, DonGiaNcMay ncMay, CauHinhDuToanKt ch)
+        /// <param name="giaHienHanh">Khi có: <paramref name="gia"/> là giá KỲ GỐC dùng trong đơn giá, còn bảng này là giá hiện hành để lập bảng bù giá.</param>
+        public static KetQuaDuToan Lap(BangKhoiLuong kl, GanMaDinhMuc gan, BangGiaVatTu gia, DonGiaNcMay ncMay, CauHinhDuToanKt ch,
+            BangGiaVatTu? giaHienHanh = null, string kyGoc = "", bool toanBo = false)
         {
-            var kq = new KetQuaDuToan { CauHinh = ch, NguonGia = gia.Nguon, NguonNcMay = ncMay.TenNguon };
+            var kq = new KetQuaDuToan { CauHinh = ch, NguonGia = gia.Nguon, NguonNcMay = ncMay.TenNguon, ToanBo = toanBo, KyGoc = giaHienHanh != null ? kyGoc : "" };
             kq.ThongBao.AddRange(kl.ThongBao);
+            kq.KiemTraCheo.AddRange(kl.KiemTraCheo);
             int stt = 0;
             foreach (var d in kl.SapXep())
             {
@@ -198,15 +233,40 @@ namespace NhaXuong.DuToan.MoHinh.LapDuToan
                 if (dd.Ma != null) TinhDonGia(dd, g.ThuocTinh, gan.Bang, gia, ncMay);
                 kq.Dong.Add(dd);
             }
+            if (giaHienHanh != null) LapBuGia(kq, giaHienHanh);
             var th = new TongHopChiPhi
             {
                 VL = kq.Dong.Sum(x => x.ThanhTienVL), NC = kq.Dong.Sum(x => x.ThanhTienNC), M = kq.Dong.Sum(x => x.ThanhTienM),
+                CLVL = kq.BuGia.Sum(b => b.ThanhTien),
                 TyLeTT = ch.ChiPhi.KhongXacDinhKhoiLuong, TyLeTL = ch.ChiPhi.ThuNhapChiuThue, TyLeGtgt = ch.ChiPhi.ThueGtgt,
             };
             th.TyLeC = Math.Round(CauHinhDuToanKt.ChiPhiCh.TraBac(ch.ChiPhi.ChiPhiChung, th.T) * ch.ChiPhi.HeSoVung, 3);
             th.TyLeLT = CauHinhDuToanKt.ChiPhiCh.TraBac(ch.ChiPhi.NhaTam, th.G);
             kq.TongHop = th;
             return kq;
+        }
+
+        /// <summary>Bảng bù giá: mỗi vật liệu đã có giá kỳ gốc, khối lượng = Σ khối lượng công việc × định mức hao phí.</summary>
+        private static void LapBuGia(KetQuaDuToan kq, BangGiaVatTu hh)
+        {
+            kq.NguonGiaHienHanh = hh.Nguon;
+            foreach (var g in kq.Dong.SelectMany(d => d.HaoPhi.Where(h => h.HaoPhi.Loai == LoaiHaoPhi.VL && !h.HaoPhi.LaPhanTram && h.DonGia != null)
+                         .Select(h => (d, h))).GroupBy(x => (x.h.HaoPhi.Ma.ToUpperInvariant(), x.h.HaoPhi.DonVi)).OrderBy(g => g.Key.Item1, StringComparer.Ordinal))
+            {
+                var f = g.First().h;
+                var b = new DongBuGia
+                {
+                    Ma = f.HaoPhi.Ma, Ten = f.HaoPhi.Ten, DonVi = f.HaoPhi.DonVi, GiaGoc = f.DonGia!.Value,
+                    KhoiLuong = Math.Round(g.Sum(x => x.d.KhoiLuongDm * x.h.HaoPhi.HaoPhi), 4),
+                };
+                var p = hh.TimGia(f.HaoPhi.Ma);
+                if (p != null)
+                {
+                    var hs = VanBan.HeSoQuyDoiGia(VanBan.ChuanHoaDonVi(p.DonVi), VanBan.ChuanHoaDonVi(f.HaoPhi.DonVi));
+                    if (hs != null) { b.GiaHienHanh = Math.Round(p.Gia * hs.Value, 2); b.NguonHienHanh = $"{p.Tinh} {p.Ky}".Trim(); }
+                }
+                kq.BuGia.Add(b);
+            }
         }
 
         private static void TinhDonGia(DongDuToan dd, ThuocTinhCongViec tt, BangTraDinhMuc bang, BangGiaVatTu gia, DonGiaNcMay ncMay)
@@ -248,12 +308,17 @@ namespace NhaXuong.DuToan.MoHinh.LapDuToan
             var sb = new StringBuilder();
             var iv = CultureInfo.InvariantCulture;
             string t(double v) => v.ToString("#,##0", iv).Replace(",", ".");
-            sb.AppendLine($"DỰ TOÁN SƠ BỘ PHẦN KIẾN TRÚC – {kq.TenCongTrinh} – {kq.HangMuc}");
+            sb.AppendLine($"DỰ TOÁN SƠ BỘ {kq.TenPhan} – {kq.TenCongTrinh} – {kq.HangMuc}");
             sb.AppendLine($"Bảng giá: {kq.NguonGia}" + (kq.BoSungGia.Count > 0 ? $" + báo giá bổ sung ({kq.BoSungGia.Count} vật tư)" : ""));
             sb.AppendLine($"Đơn giá nhân công/ca máy: {kq.NguonNcMay}");
             sb.AppendLine($"Công việc: {kq.Dong.Count} | đã gán mã: {kq.SoDaGan} | CẦN CHỌN (đang tạm tính): {kq.SoCanChon} | THIẾU MÃ: {kq.SoThieuMa} | dòng THIẾU GIÁ: {kq.SoThieuGia}");
             var th = kq.TongHop;
-            sb.AppendLine($"VL {t(th.VL)} | NC {t(th.NC)} | M {t(th.M)} | T {t(th.T)}");
+            if (kq.KyGoc.Length > 0)
+                sb.AppendLine($"Đơn giá theo giá kỳ gốc {kq.KyGoc}; bù chênh lệch theo {kq.NguonGiaHienHanh}: {kq.BuGia.Count(b => b.GiaHienHanh != null)}/{kq.BuGia.Count} vật liệu có giá hiện hành, CLVL {t(th.CLVL)}");
+            sb.AppendLine($"VL {t(th.VL)}{(th.CLVL != 0 ? $" + CLVL {t(th.CLVL)}" : "")} | NC {t(th.NC)} | M {t(th.M)} | T {t(th.T)}");
+            if (kq.ToanBo)
+                foreach (var (ph, vl, nc, m) in kq.TheoPhan())
+                    sb.AppendLine($"  {ph}: VL {t(vl)} | NC {t(nc)} | M {t(m)} | cộng {t(vl + nc + m)}");
             sb.AppendLine($"C ({th.TyLeC}%) {t(th.C)} | TT ({th.TyLeTT}%) {t(th.TT)} | TL ({th.TyLeTL}%) {t(th.TL)} | G {t(th.G)} | GTGT ({th.TyLeGtgt}%) {t(th.Gtgt)}");
             sb.AppendLine($"Gxd {t(th.Gxd)} | nhà tạm ({th.TyLeLT}%) {t(th.LT)} | TỔNG {t(th.Tong)} đồng");
             var xem = kq.Dong.Where(d => d.CanXem).ToList();
@@ -262,6 +327,18 @@ namespace NhaXuong.DuToan.MoHinh.LapDuToan
                 sb.AppendLine("Dòng cần bổ sung:");
                 foreach (var d in xem)
                     sb.AppendLine($"  {d.Stt,3}. {d.KhoiLuong.MoTa} [{d.Ma?.MaHieu ?? "—"}] – {d.DanhDau}" + (d.Gan.LyDo.Length > 0 ? $" ({d.Gan.LyDo})" : ""));
+            }
+            if (kq.KiemTraCheo.Count > 0)
+            {
+                sb.AppendLine("Đối chiếu với bảng thống kê bản vẽ KC:");
+                foreach (var (ten, v) in kq.KiemTraCheo)
+                {
+                    var dt = ten.StartsWith("Cốt thép") ? kq.Dong.Where(d => d.KhoiLuong.MoTa.Contains("cốt thép") && d.KhoiLuong.HangMuc != HangMucKt.Nen)
+                        : kq.Dong.Where(d => d.KhoiLuong.MoTa.StartsWith("Sản xuất") && d.KhoiLuong.HangMuc is HangMucKc.ThepKhung or HangMucKc.ThepMai
+                                             || d.KhoiLuong.MoTa.StartsWith("Lắp dựng xà gồ") || d.KhoiLuong.MoTa.StartsWith("Cung cấp, lắp đặt ray"));
+                    double dtv = dt.Sum(d => d.KhoiLuong.DienGiai.Where(x => x.Nguon != "lien-ket").Sum(x => x.GiaTri));
+                    sb.AppendLine($"  {ten}: bản vẽ {v.ToString("0.000", iv)} | dự toán {dtv.ToString("0.000", iv)} (không kể bản mã ước tính) | lệch {(v > 0 ? (dtv - v) / v * 100 : 0).ToString("0.00", iv)} %");
+                }
             }
             if (kq.ThongBao.Count > 0)
             {

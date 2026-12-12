@@ -5,6 +5,7 @@ ma,ten,don_vi,don_gia,nguon
 NC.2.5/7,"Nhân công bậc 2,5/7",công,255000,giả lập
 NC.3.0/7,"Nhân công bậc 3,0/7",công,272000,giả lập
 NC.3.5/7,"Nhân công bậc 3,5/7",công,290000,giả lập
+NC.3.7/7,"Nhân công bậc 3,7/7",công,297000,giả lập (mốc 10)
 NC.4.0/7,"Nhân công bậc 4,0/7",công,310000,giả lập
 NC.4.5/7,"Nhân công bậc 4,5/7",công,332000,giả lập
 NC.5.0/7,"Nhân công bậc 5,0/7",công,355000,giả lập
@@ -24,3 +25,5 @@ M.MAYDAO.0.8,"Máy đào 0,8m3",ca,3100000,giả lập
 M.MAYDAO.1.25,"Máy đào 1,25m3",ca,3900000,giả lập
 M.MAYUI.110,Máy ủi 110CV,ca,3300000,giả lập
 M.OTO.10,Ô tô tự đổ 10T,ca,2900000,giả lập
+M.EPCOC.150,Máy ép cọc 150T,ca,3600000,giả lập (mốc 10)
+M.BUACAN.3,"Búa căn khí nén 3m3/ph (kèm máy nén khí)",ca,950000,giả lập (mốc 10)

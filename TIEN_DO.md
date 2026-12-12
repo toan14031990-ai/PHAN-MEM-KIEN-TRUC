@@ -580,3 +580,42 @@ Nhánh gốc: `claude/project-thread-10izzh` = nhánh PR 12 (`claude/project-thr
 - Ống thoát nước giả định chạy thẳng từ miệng máng xuống cốt sân + 0,5 m; chưa tính ống ngang, cút theo tuyến thực.
 - Cát đắp nền: cấu tạo chỉ ghi "từng lớp 200" nên lấy 300 mm (cấu hình được qua cấu tạo nền `dày …`); kỹ sư sửa theo cao độ san nền.
 - `NhaXuong.Drawing` (luồng A, từ mốc 3) build đích net48 báo lỗi `System.Index` ở `BanVe/MatCat.cs` dòng 348 (`tuong[^1]` không có trong .NET Framework 4.8), nên `dotnet build` cả solution lỗi; đích net8.0 và mọi test chạy bình thường. Luồng A sửa (thay bằng `tuong[tuong.Count - 1]`).
+
+## Mốc 10: Dự toán tổng hợp kiểu G8 (`nhaxuong dutoan --toanbo`), hoàn thành, chờ kỹ sư dự toán soát
+
+### Nhánh
+- Gốc: `claude/project-thread-10izzh` (PR 14, bộ hồ sơ KC mốc 8). Đã gộp `claude/project-thread-5lg4wn` (PR 8: dự toán KT mốc 5, kèm công bố giá mốc 2B và định mức mốc 3B) ở commit "Tích hợp mốc 10"; xung đột ở `NhaXuong.sln`, `NhaXuong.Cli.csproj`, `Program.cs`, README, TIEN_DO đã gộp hai phía. Làm tiếp trên `claude/project-thread-nhyh2m`.
+
+### Đã làm
+- **Bóc khối lượng kết cấu từ mô hình đã thiết kế** (`BocKhoiLuongKetCau`, đọc `ketCau.daThietKe`), mỗi dòng có diễn giải kiểu G8:
+  - Đất: đào hố móng thành đứng (mở rộng 300 mm, sâu từ cốt đất tự nhiên đến đáy lót), rãnh giằng móng; 90 % máy + 10 % thủ công; đắp K95 = đào − kết cấu chiếm chỗ; vận chuyển đất thừa.
+  - Cọc (mẫu 2): ép trước cọc BTCT 30×30 theo chiều dài khai báo, đập đầu cọc.
+  - Bê tông lót, bê tông móng (đế, sườn băng, cổ), giằng móng (chiều dài tim–tim trừ cổ móng), ván khuôn kim loại; cột, dầm khung, dầm và sàn văn phòng BTCT (mẫu 3) với ván khuôn công nghiệp.
+  - Cốt thép theo **bảng thống kê thép bản vẽ KC** (nhóm Móng/Cột/Dầm/Sàn × đường kính), khớp bảng thống kê đến 0,001 t ở cả 3 mẫu.
+  - Thép hình theo thống kê thép hình: sản xuất + lắp dựng cột (kèm vai, bản đế), kèo (khẩu độ theo nhịp), dầm cầu trục, ray, giằng, thanh chống, xà gồ; bu lông neo (cái); bản mã, chi tiết liên kết tạm cộng 8 % (cấu hình); sơn chống gỉ + phủ theo chu vi tiết diện (`ChuViSon`).
+- **Chia phần** I. Kết cấu, II. Kiến trúc, III. Mái và bao che (cơ điện: dòng "chưa lập", mô hình chưa có dữ liệu), hạng mục đánh chữ lại trong từng phần, dòng "CỘNG PHẦN".
+- **Bù giá**: `--ky-goc <kỳ> --bang-gia-goc <tệp>` lập đơn giá theo giá kỳ gốc rồi bù chênh lệch vật liệu (CLVL = Σ KL vật tư × (giá hiện hành − giá gốc)), cộng vào T. `BangGiaVatTu.Doc` lọc được theo kỳ.
+- **Excel kiểu G8** thêm sheet *Tong hop theo phan* (VL/NC/M → T, C, TT, TL, G, GTGT, Gxd, tỷ trọng cho từng phần) và *Bu gia*; sheet *Tong hop* tự thêm dòng CLVL. Toàn bộ là công thức: LibreOffice tính lại 1.544 / 1.571 / 1.853 công thức, 0 lỗi. Tệp nhập G8 có dòng phần I/II/III trước hạng mục.
+- Bảng tra bổ sung (ghi "mốc 10"): `AC.26212/26221/26222/26232` (ép cọc, CHƯA đối chiếu), `TT.PHADAUCOC`, `TT.RAY`; vật tư `RAY.CAUTRUC`; đơn giá nhân công 3,7/7, máy ép cọc 150 T, búa căn **giả lập**.
+- Cấu hình `ketCau` trong `du_toan_kien_truc.json`: cấp đất, gầu máy, tỷ lệ đào thủ công, mở rộng hố đào, độ chặt đắp, cự ly đổ đất, cách đổ bê tông, mác lót, loại ván khuôn, tỷ lệ bản mã, sơn xà gồ hay không, đoạn đập đầu cọc.
+- **Test**: `DuToanTongHopTests` 16 test (thép khớp bản vẽ ×3 mẫu, khối lượng móng/đất/ván khuôn mẫu 1 và cột/sàn mẫu 3 tính tay, cọc mẫu 2, gán mã, chia phần, bù giá, lọc kỳ, chu vi sơn, Excel đủ sheet, tệp G8, mô hình chưa thiết kế ghi "SƠ BỘ"). DuToan.MoHinh 43, DuToan 253, Structural 93, Core 181: đều đạt.
+
+### Kết quả 3 mẫu (`mau/ket_qua/du_toan_tong_hop/`, giá GIẢ LẬP, bù giá từ kỳ gốc 2026-07)
+| Mẫu | Dòng | Gán chắc / CẦN CHỌN / THIẾU MÃ | THIẾU GIÁ | KC / KT / Mái (T) | Gxd | Gxd/m² |
+|---|---|---|---|---|---|---|
+| 1. Thép 24 × 72, cầu trục 5T | 52 | 32 / 20 / 0 | 2 | 2,27 / 1,50 / 0,67 tỷ | 5,73 tỷ | 3,32 tr |
+| 2. Thép 2 × 30 × 120, 2 cầu trục 10T | 53 | 33 / 20 / 0 | 1 | 15,12 / 4,77 / 4,17 tỷ | 30,87 tỷ | 4,29 tr |
+| 3. BTCT 18 × 54 + VP 2 tầng | 65 | 47 / 18 / 0 | 0 | 1,12 / 1,50 / 0,39 tỷ | 3,85 tỷ | 3,96 tr |
+
+**Đối chiếu** (`mau/ket_qua/du_toan_tong_hop/DOI_CHIEU.md`): dự án **không có dự toán G8 xưởng thật**, nên so với suất vốn đầu tư QĐ 425/QĐ-BXD (30/3/2026, Bảng 45 nhà sản xuất, chi phí XD 4,7–8,5 tr/m²): các mẫu thấp hơn 26–50 %, chủ yếu vì chưa có cơ điện, giá giả lập, dòng tạm tính, chưa nhân Ktg/Kkv. Khối lượng kết cấu khớp bảng thống kê bản vẽ; 9 dòng kiểm tay mẫu 1 đều khớp.
+
+### Quyết định
+1. Khối lượng thép lấy **đúng bảng thống kê bản vẽ** (cùng hàm `ThongKeCotThep`/`ThongKeThepHinh`), nên dự toán và bản vẽ không thể lệch nhau; phần không có trong mô hình (bản mã) tách dòng riêng, ghi là ước tính.
+2. Nền nhà xưởng vẫn để ở phần kiến trúc như mốc 5; phần mái và bao che tách riêng (mái, vách, máng, ống).
+3. Ray cầu trục, bu lông neo, đập đầu cọc chưa có mã định mức riêng: dùng mã tạm tính, đánh dấu CẦN CHỌN.
+4. Giá kỳ gốc 2026-07 là bảng giả lập (giá chung × hệ số 0,95–0,98) để chạy thử bù giá.
+
+### Hạn chế / việc còn lại
+- **Cần 1 dự toán G8 thật** của xưởng tương tự để đối chiếu từng hạng mục, và thử nhập `_nhap_G8.xlsx` vào G8.
+- Cần công bố giá, đơn giá nhân công, giá ca máy thật; mã AC.262xx và phần lớn mã KC CHƯA đối chiếu văn bản định mức.
+- Chưa tính: cơ điện, san nền, sơn chống cháy, cọc thử/nén tĩnh, mối nối cọc, cầu thang BTCT, chi tiết liên kết thật (đang 8 %), trừ đào trùng giữa hai hố móng gần nhau.

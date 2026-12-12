@@ -47,7 +47,9 @@ Cách dùng:
                                                    bản vẽ KC PDF + DXF (bìa, danh mục, ghi chú, cảnh báo), thuyết minh
                                                    một tập có mục lục (xem: nhaxuong hosokc --help)
   nhaxuong gia nhap|tim|chon …                      Công bố giá vật liệu của tỉnh (xem: nhaxuong gia --help)
-  nhaxuong dutoan <tep.json> --phan kientruc --xuat <ten.xlsx>   Dự toán sơ bộ phần kiến trúc (xem: nhaxuong dutoan --help)
+  nhaxuong dutoan <tep.json> --toanbo --xuat <ten.xlsx>   DỰ TOÁN TỔNG HỢP kiểu G8 (kết cấu + kiến trúc + mái, bao che):
+                                                   tổng hợp kinh phí, chi tiết, phân tích/tổng hợp vật tư, bù giá, tệp nhập G8
+                                                   (--phan kientruc: chỉ kiến trúc như mốc 5; xem: nhaxuong dutoan --help)
 
 Tuỳ chọn:
   --ty-le <100|200|…>        Cố định tỷ lệ (mặc định: tự chọn 1:100 hoặc 1:200)

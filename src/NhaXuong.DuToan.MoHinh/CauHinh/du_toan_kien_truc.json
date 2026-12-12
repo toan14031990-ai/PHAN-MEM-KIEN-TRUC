@@ -30,6 +30,26 @@
     "nguon": "Phụ kiện mái theo mô hình: úp nóc = chiều dài nóc (+ cửa trời), diềm hồi = chiều dài mép mái dốc ở hai đầu hồi. Ống thoát nước dài từ miệng máng đến cốt sân + đoạn thêm (cút, chân ống)."
   },
 
+  "ketCau": {
+    "capDat": 2,
+    "gauMayDao": 0.8,
+    "tyLeDaoThuCong": 0.1,
+    "moRongHoDaoMm": 300,
+    "doChatDap": 0.95,
+    "tinhVanChuyenDatThua": true,
+    "cuLyVanChuyenM": 1000,
+    "thiCongBeTong": "bom",
+    "capBeTong": "",
+    "macBeTongLot": 100,
+    "vanKhuonMong": "kim_loai",
+    "vanKhuonKhung": "cong_nghiep",
+    "tyLeBanMaLienKet": 8,
+    "sonKetCauThep": true,
+    "sonXaGo": false,
+    "doanPhaDauCocMm": 500,
+    "nguon": "Mốc 10. GIẢ ĐỊNH khi mô hình chưa có: đất cấp II, máy đào 0,8 m3, đào sửa thủ công 10 %, hố móng thành đứng mở rộng 300 mm mỗi bên mép lót, đắp lại K95 bằng đầm cóc, đất thừa (thể tích kết cấu dưới mặt đất) chở đi 1 km; bê tông thương phẩm đổ bơm; ván khuôn kim loại cho móng, ván công nghiệp cho cột/dầm/sàn; bản mã, sườn, chi tiết liên kết thép (chưa tính trong mô hình) = 8 % khối lượng cột + kèo + vai; sơn kết cấu thép 1 lót 2 phủ theo diện tích bề mặt tiết diện, không sơn xà gồ mạ kẽm. Bu lông liên kết đã có trong hao phí lắp dựng (AI.6xxxx) nên không tách dòng. Sửa theo hồ sơ địa chất, biện pháp thi công và chi tiết liên kết thật."
+  },
+
   "chiPhi": {
     "loaiCongTrinh": "CongNghiep",
     "chiPhiChung": [

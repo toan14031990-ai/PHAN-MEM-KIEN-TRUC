@@ -18,5 +18,7 @@
   <ItemGroup>
     <None Include="..\..\mau\*.json" Link="mau\%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
     <None Include="..\..\mau\dinh_muc\bang_gia_chung_gia_lap.csv;..\..\mau\dinh_muc\bao_gia_bo_sung_gia_lap.csv" Link="mau\dinh_muc\%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="..\..\mau\ket_qua_moc8\*_DA-THIET-KE.json" Link="mau\da_thiet_ke\%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="..\..\mau\du_toan_moc10\*.csv" Link="mau\du_toan_moc10\%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
 </Project>

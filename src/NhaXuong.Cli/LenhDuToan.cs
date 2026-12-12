@@ -16,14 +16,21 @@ using NhaXuong.DuToan.MoHinh.Xuat;
 
 namespace NhaXuong.Cli
 {
-    /// <summary>Lệnh <c>nhaxuong dutoan &lt;tệp.json&gt; --phan kientruc --xuat &lt;tên.xlsx&gt;</c>: dự toán sơ bộ từ mô hình (mốc 5: phần kiến trúc).</summary>
+    /// <summary>Lệnh <c>nhaxuong dutoan &lt;tệp.json&gt; --toanbo --xuat &lt;tên.xlsx&gt;</c>: dự toán từ mô hình
+    /// (mốc 10: toàn bộ công trình – kết cấu, kiến trúc, mái và bao che; mốc 5: <c>--phan kientruc</c>).</summary>
     public static class LenhDuToan
     {
-        public const string HuongDan = @"Dự toán sơ bộ từ mô hình (mốc 5: phần kiến trúc; phần kết cấu tính sau mốc 8):
-  nhaxuong dutoan <tệp.json> --phan kientruc --xuat <tên.xlsx> [tuỳ chọn]
-      Bóc khối lượng kiến trúc từ mô hình, gán mã định mức (bảng tra mốc 3), điền đơn giá (công bố giá mốc 2),
+        public const string HuongDan = @"Dự toán từ mô hình (kiểu G8):
+  nhaxuong dutoan <tệp.json> --toanbo --xuat <tên.xlsx> [tuỳ chọn]
+      TOÀN BỘ CÔNG TRÌNH (mốc 10): kết cấu (đào đắp, cọc, bê tông + cốt thép + ván khuôn móng, giằng móng, cột/dầm/sàn BTCT,
+      thép hình cột/kèo/xà gồ/giằng/dầm cầu trục, ray, bu lông neo, sơn), kiến trúc (tường, hoàn thiện, nền, cửa),
+      mái và bao che (tôn, vách, phụ kiện, thoát nước). Nên dùng mô hình đã thiết kế (<tên>_DA-THIET-KE.json của lệnh hosokc)
+      để khối lượng kết cấu theo tiết diện tính toán; mô hình chưa thiết kế thì dùng tiết diện sơ bộ (có cảnh báo).
+  nhaxuong dutoan <tệp.json> --phan kientruc|ketcau --xuat <tên.xlsx> [tuỳ chọn]   Chỉ một phần (mốc 5: kiến trúc)
+      Bóc khối lượng từ mô hình, gán mã định mức (bảng tra mốc 3), điền đơn giá (công bố giá mốc 2),
       tính VL/NC/M, chi phí chung, thu nhập chịu thuế tính trước, GTGT, nhà tạm. Ghi:
-        <tên>.xlsx           Tổng hợp + Dự toán chi tiết (có diễn giải) + Đơn giá chi tiết + Phân tích vật tư + Tổng hợp vật tư
+        <tên>.xlsx           Tổng hợp kinh phí (theo phần) + Dự toán chi tiết (có diễn giải) + Đơn giá chi tiết + Phân tích vật tư
+                             + Tổng hợp vật tư + Bù giá
         <tên>_nhap_G8.xlsx   Bảng khối lượng (mã hiệu, đơn vị, khối lượng) để nhập vào G8
         <tên>_can_chon.csv   Dòng CẦN CHỌN / THIẾU MÃ: điền cột chon_ma rồi chạy 'nhaxuong dinhmuc chon'
         <tên>_bao_cao.txt    Tóm tắt, dòng thiếu mã/giá, giả định
@@ -32,6 +39,8 @@ namespace NhaXuong.Cli
 Tuỳ chọn:
   --bang-gia <tệp.csv>       Bảng giá chung (mặc định du_lieu/gia/bang_gia_chung.csv)
   --tinh <tên>  --khu-vuc <tên>   Lọc giá theo tỉnh / khu vực
+  --ky-goc <kỳ>              Lập đơn giá theo giá kỳ gốc (ví dụ 2026-07) và bù chênh lệch vật liệu đến kỳ mới nhất (sheet Bu gia)
+  --bang-gia-goc <tệp.csv>   Bảng giá chứa kỳ gốc (mặc định: cùng --bang-gia)
   --gia-bo-sung <tệp.csv>    Báo giá bổ sung (ma, ten, don_vi, gia, nguon) cho vật tư công bố giá không có
   --don-gia-nc-may <tệp.csv> Đơn giá nhân công / ca máy (mặc định bảng GIẢ LẬP nhúng sẵn)
   --cau-hinh <tệp.json>      Cấu hình bóc khối lượng và tỷ lệ chi phí (mặc định du_toan_kien_truc.json nhúng sẵn)
@@ -46,7 +55,8 @@ Tuỳ chọn:
             for (int i = 0; i < args.Length; i++)
             {
                 var a = args[i];
-                if (a is "--phan" or "--xuat" or "--bang-gia" or "--tinh" or "--khu-vuc" or "--gia-bo-sung" or "--don-gia-nc-may" or "--cau-hinh"
+                if (a is "--toanbo" or "--toan-bo") { tc["phan"] = "toanbo"; continue; }
+                if (a is "--phan" or "--ky-goc" or "--bang-gia-goc" or "--xuat" or "--bang-gia" or "--tinh" or "--khu-vuc" or "--gia-bo-sung" or "--don-gia-nc-may" or "--cau-hinh"
                     or "--bang-tra" or "--du-lieu" or "--quy-tac" or "--quy-tac-kien-truc" or "--xuat-cau-hinh" or "--danh-muc")
                 {
                     if (i + 1 >= args.Length) throw new ArgumentException($"Tuỳ chọn {a} cần một giá trị.");
@@ -63,10 +73,10 @@ Tuỳ chọn:
                 Console.WriteLine($"=> Đã xuất {CauHinhDuToanKt.TenTep}, {CauHinhDuToanKt.TenTepNcMay} vào {xch}.");
                 return 0;
             }
-            if (viTri.Count != 1) throw new ArgumentException("Cách dùng: nhaxuong dutoan <tệp.json> --phan kientruc --xuat <tên.xlsx>");
+            if (viTri.Count != 1) throw new ArgumentException("Cách dùng: nhaxuong dutoan <tệp.json> --toanbo --xuat <tên.xlsx>  (hoặc --phan kientruc|ketcau)");
             var phan = tc.TryGetValue("phan", out var p) && p != null ? p.ToLowerInvariant() : "kientruc";
-            if (phan is "ketcau" or "kc") { Console.Error.WriteLine("Phần kết cấu chưa làm: cần tiết diện từ mốc tính toán (sau mốc 8). Hiện chỉ có --phan kientruc."); return 1; }
-            if (phan is not ("kientruc" or "kt")) throw new ArgumentException($"--phan '{p}' không hợp lệ. Hiện chỉ có: kientruc.");
+            phan = phan switch { "kt" => "kientruc", "kc" => "ketcau", "toan-bo" or "tatca" => "toanbo", _ => phan };
+            if (phan is not ("kientruc" or "ketcau" or "toanbo")) throw new ArgumentException($"--phan '{p}' không hợp lệ: kientruc | ketcau | toanbo (hoặc --toanbo).");
             if (!tc.TryGetValue("xuat", out var xuat) || xuat == null) throw new ArgumentException("Thiếu --xuat <tên.xlsx>.");
 
             // 1. Mô hình.
@@ -95,18 +105,42 @@ Tuỳ chọn:
             if (File.Exists(bg)) gia = BangGiaVatTu.Doc(bg, tinh, kv);
             else if (tc.ContainsKey("bang-gia")) throw new ArgumentException($"Không tìm thấy bảng giá '{bg}'.");
             else { gia = BangGiaVatTu.Rong(); Console.WriteLine($"[CẢNH BÁO] Chưa có bảng giá {bg}: mọi vật tư sẽ THIẾU GIÁ. Nhập công bố giá bằng 'nhaxuong gia nhap' hoặc dùng --bang-gia."); }
+            // Bù giá: đơn giá theo kỳ gốc, bảng giá hiện hành để tính chênh lệch.
+            BangGiaVatTu? giaHienHanh = null;
+            tc.TryGetValue("ky-goc", out var kyGoc);
+            if (kyGoc != null)
+            {
+                var bgGoc = tc.TryGetValue("bang-gia-goc", out var bgg) && bgg != null ? bgg : bg;
+                if (!File.Exists(bgGoc)) throw new ArgumentException($"Không tìm thấy bảng giá kỳ gốc '{bgGoc}'.");
+                var giaGoc = BangGiaVatTu.Doc(bgGoc, tinh, kv, kyGoc);
+                if (giaGoc.Gia.Count == 0) throw new ArgumentException($"Bảng giá '{bgGoc}' không có dòng nào của kỳ '{kyGoc}'.");
+                giaHienHanh = gia;
+                gia = giaGoc;
+            }
             var boSung = new List<string>();
             if (tc.TryGetValue("gia-bo-sung", out var gbs) && gbs != null)
             {
                 if (!File.Exists(gbs)) throw new ArgumentException($"Không tìm thấy báo giá bổ sung '{gbs}'.");
                 boSung = BaoGiaBoSung.Gop(gia, gbs);
+                if (giaHienHanh != null) BaoGiaBoSung.Gop(giaHienHanh, gbs);
             }
             var ncMay = tc.TryGetValue("don-gia-nc-may", out var nm) && nm != null ? DonGiaNcMay.DocTep(nm) : DonGiaNcMay.MacDinh();
             var ch = tc.TryGetValue("cau-hinh", out var chp) && chp != null ? CauHinhDuToanKt.DocTep(chp) : CauHinhDuToanKt.MacDinh();
 
             // 3. Bóc khối lượng, lập dự toán, xuất.
-            var kl = BocKhoiLuongKienTruc.Boc(m, ch);
-            var kq = LapDuToanKienTruc.Lap(kl, gan, gia, ncMay, ch);
+            bool toanBo = phan == "toanbo";
+            BangKhoiLuong kl;
+            if (phan == "kientruc") kl = BocKhoiLuongKienTruc.Boc(m, ch);
+            else
+            {
+                if (m.KetCau.DaThietKe == null)
+                    Console.WriteLine("[CẢNH BÁO] Mô hình chưa có ketCau.daThietKe: khối lượng kết cấu theo tiết diện SƠ BỘ. Chạy 'nhaxuong hosokc' rồi lập dự toán từ tệp _DA-THIET-KE.json.");
+                kl = BocKhoiLuongKetCau.Boc(m, ch);
+                if (toanBo) { kl.Gop(BocKhoiLuongKienTruc.Boc(m, ch)); kl.ThuTu = PhanDuToan.ThuTuHangMuc; }
+                kl.GanPhan();
+            }
+            var kq = LapDuToanKienTruc.Lap(kl, gan, gia, ncMay, ch, giaHienHanh, kyGoc ?? "", toanBo || phan == "ketcau");
+            if (phan == "ketcau") { kq.TenPhan = PhanDuToan.KetCau; kq.ThongBao.Add("Chỉ lập phần kết cấu (--phan ketcau)."); }
             var tt = m.CongTrinh.ThongTin;
             kq.TenCongTrinh = tt.Ten; kq.HangMuc = tt.HangMuc; kq.ChuDauTu = tt.ChuDauTu; kq.DiaDiem = tt.DiaDiem.Ten;
             kq.BoSungGia.AddRange(boSung);

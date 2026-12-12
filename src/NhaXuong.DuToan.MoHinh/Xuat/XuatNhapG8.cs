@@ -7,6 +7,7 @@ namespace NhaXuong.DuToan.MoHinh.Xuat
     /// <summary>
     /// Tệp khối lượng để nhập vào G8 (chức năng nhập dữ liệu từ Excel): một sheet, dòng tiêu đề STT | Mã hiệu | Nội dung công việc | Đơn vị | Khối lượng,
     /// dòng hạng mục (A, B…) không có mã, dòng diễn giải để trống mã và đơn vị. Đơn vị và khối lượng theo đơn vị định mức (100m2, m3…) để G8 nhận đúng mã.
+    /// Dự toán toàn bộ công trình có thêm dòng phần (I, II, III) trên các hạng mục, như cây hạng mục của G8.
     /// Bố cục này là cách nhập thông dụng của các phần mềm dự toán; chưa thử trên bản G8 thật nên có thể phải chỉnh tên cột khi ghép.
     /// </summary>
     public static class XuatNhapG8
@@ -18,14 +19,25 @@ namespace NhaXuong.DuToan.MoHinh.Xuat
             var ws = wb.AddWorksheet("Khoi luong");
             ws.Cell(1, 1).Value = "STT"; ws.Cell(1, 2).Value = "Mã hiệu"; ws.Cell(1, 3).Value = "Nội dung công việc"; ws.Cell(1, 4).Value = "Đơn vị"; ws.Cell(1, 5).Value = "Khối lượng"; ws.Cell(1, 6).Value = "Ghi chú";
             ws.Range(1, 1, 1, 6).Style.Font.SetBold();
-            int r = 2, hm = 0;
-            foreach (var g in kq.Dong.GroupBy(d => d.KhoiLuong.HangMuc))
+            int r = 2, hm = 0, ph = 0;
+            string[] La = { "I", "II", "III", "IV", "V", "VI" };
+            string? phanTruoc = null;
+            foreach (var g in kq.Dong.GroupBy(d => (d.KhoiLuong.Phan, d.KhoiLuong.HangMuc)).Select(g => (Key: g.Key.HangMuc, Phan: g.Key.Phan, Ds: g.ToList())))
             {
+                if (g.Phan.Length > 0 && g.Phan != phanTruoc)
+                {
+                    ws.Cell(r, 1).Value = La[System.Math.Min(ph++, La.Length - 1)];
+                    ws.Cell(r, 3).Value = g.Phan;
+                    ws.Range(r, 1, r, 6).Style.Font.SetBold().Font.SetFontSize(12);
+                    r++;
+                    phanTruoc = g.Phan;
+                    hm = 0;
+                }
                 ws.Cell(r, 1).Value = ((char)('A' + hm++)).ToString();
                 ws.Cell(r, 3).Value = g.Key;
                 ws.Range(r, 1, r, 6).Style.Font.SetBold();
                 r++;
-                foreach (var d in g)
+                foreach (var d in g.Ds)
                 {
                     ws.Cell(r, 1).Value = d.Stt;
                     ws.Cell(r, 2).Value = d.Ma?.MaHieu ?? "";

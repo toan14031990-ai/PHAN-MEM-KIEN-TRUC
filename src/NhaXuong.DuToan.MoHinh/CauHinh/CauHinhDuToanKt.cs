@@ -16,6 +16,37 @@ namespace NhaXuong.DuToan.MoHinh.CauHinh
         public NenCh Nen { get; set; } = new();
         public MaiCh Mai { get; set; } = new();
         public ChiPhiCh ChiPhi { get; set; } = new();
+        /// <summary>Mốc 10: bóc khối lượng phần kết cấu (đất, móng, cọc, BTCT, kết cấu thép, sơn).</summary>
+        public KetCauCh KetCau { get; set; } = new();
+
+        public sealed class KetCauCh
+        {
+            /// <summary>Cấp đất đào (I–IV) khi hồ sơ địa chất chưa ghi.</summary>
+            public int CapDat { get; set; } = 2;
+            public double GauMayDao { get; set; } = 0.8;
+            /// <summary>Phần đào sửa hố móng bằng thủ công (0,1 = 10 %).</summary>
+            public double TyLeDaoThuCong { get; set; } = 0.1;
+            /// <summary>Mở rộng hố đào mỗi bên so với mép bê tông lót, mm (thành hố thẳng đứng).</summary>
+            public double MoRongHoDaoMm { get; set; } = 300;
+            public double DoChatDap { get; set; } = 0.95;
+            public bool TinhVanChuyenDatThua { get; set; } = true;
+            public double CuLyVanChuyenM { get; set; } = 1000;
+            /// <summary>"bom" | "tron" | rỗng (để CẦN CHỌN) cho bê tông móng, cột, dầm, sàn.</summary>
+            public string? ThiCongBeTong { get; set; } = "bom";
+            /// <summary>Cấp bê tông kết cấu; rỗng = theo quy tắc kết cấu của mô hình (ket_cau.json).</summary>
+            public string? CapBeTong { get; set; }
+            public int MacBeTongLot { get; set; } = 100;
+            public string VanKhuonMong { get; set; } = "kim_loai";
+            public string VanKhuonKhung { get; set; } = "cong_nghiep";
+            /// <summary>Bản mã, sườn, mặt bích, chi tiết liên kết (chưa tính trong mô hình): % khối lượng cột + kèo + vai.</summary>
+            public double TyLeBanMaLienKet { get; set; } = 8;
+            public bool SonKetCauThep { get; set; } = true;
+            /// <summary>Xà gồ cán nguội mạ kẽm thường không sơn.</summary>
+            public bool SonXaGo { get; set; }
+            /// <summary>Đoạn đập đầu cọc để ngàm vào đài, mm.</summary>
+            public double DoanPhaDauCocMm { get; set; } = 500;
+            public string Nguon { get; set; } = "";
+        }
 
         public sealed class HoanThienCh
         {

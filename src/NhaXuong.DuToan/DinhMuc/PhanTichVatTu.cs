@@ -46,9 +46,10 @@ namespace NhaXuong.DuToan.DinhMuc
         public string Nguon { get; set; } = "";
         public static BangGiaVatTu Rong() => new BangGiaVatTu { Nguon = "(chưa có bảng giá)" };
 
-        public static BangGiaVatTu Doc(string duongDan, string? tinh = null, string? khuVuc = null)
+        /// <param name="ky">Chỉ lấy kỳ công bố này (ví dụ "2026-07", "2026-Q3"); null = kỳ mới nhất của mỗi tỉnh.</param>
+        public static BangGiaVatTu Doc(string duongDan, string? tinh = null, string? khuVuc = null, string? ky = null)
         {
-            var b = new BangGiaVatTu { Nguon = duongDan };
+            var b = new BangGiaVatTu { Nguon = duongDan + (ky != null ? $" (kỳ {ky})" : "") };
             var dong = DocBang.DocDongCsv(File.ReadAllText(duongDan, Encoding.UTF8));
             if (dong.Count == 0) return b;
             var td = dong[0].Select(x => x.Trim()).ToList();
@@ -60,6 +61,7 @@ namespace NhaXuong.DuToan.DinhMuc
                 .Where(d => o(d, iMa).Length > 0 && (iTt < 0 || o(d, iTt) is "ChacChan" or "NguoiDungChon"))
                 .Where(d => tinh == null || VanBan.Slug(o(d, iTinh)).StartsWith(VanBan.Slug(tinh)))
                 .Where(d => khuVuc == null || VanBan.ChuanHoa(o(d, iKv)).Contains(VanBan.ChuanHoa(khuVuc)))
+                .Where(d => ky == null || string.Equals(o(d, iKy), ky, StringComparison.OrdinalIgnoreCase))
                 .Select(d => (Tinh: o(d, iTinh), Ky: o(d, iKy), Ma: o(d, iMa), Dv: o(d, iDv), Gia: VanBan.DocSo(o(d, iGqd))))
                 .Where(x => x.Gia != null && x.Gia > 0).ToList();
             // Kỳ mới nhất của mỗi tỉnh.
