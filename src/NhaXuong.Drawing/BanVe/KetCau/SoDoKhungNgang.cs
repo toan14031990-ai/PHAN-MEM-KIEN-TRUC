@@ -248,7 +248,7 @@ namespace NhaXuong.Drawing.BanVe.KetCau
                     var n = k.TimNut(v.Nut);
                     Duong("KC-SODO", n.Y, n.Z, v.YRay, n.Z);
                     Cham("KC-SODO", v.YRay, n.Z, 0.4 * hh.TyLe);
-                    Chu($"e={Math.Abs(v.LechTam):0}", (n.Y + v.YRay) / 2, n.Z - 1.5 * hh.TyLe, 1.6, CanLe.GiuaTren);
+                    Chu($"e={Math.Abs(v.LechTam):0}", (n.Y + v.YRay) / 2, n.Z - 1.5 * hh.TyLe, 1.8, CanLe.GiuaTren);
                 }
                 KichThuoc(true, k.Nut.Where(n => n.Goi != null).Select(n => n.Y).Distinct().ToList(), KC.ZMatMong - 1000);
             };
@@ -274,10 +274,10 @@ namespace NhaXuong.Drawing.BanVe.KetCau
             foreach (var t in KC.KhungNgang.SelectMany(x => x.Thanh)) { tdMoi[t.TietDienDau.Ten] = t.TietDienDau; tdMoi[t.TietDienCuoi.Ten] = t.TietDienCuoi; }
             var td = new List<string[]> { new[] { "TIẾT DIỆN", "A (cm²)", "Ix (cm⁴)", "E (MPa)", "kg/m" } };
             foreach (var t in tdMoi.Values) td.Add(new[] { t.Ten, So(t.A / 100, "0.0"), So(t.Ix / 1e4, "0"), So(t.E, "0"), So(t.KgM, "0.0") });
-            ds.Add(Bang("ĐẶC TRƯNG TIẾT DIỆN (SƠ BỘ)", new double[] { 55, 30, 40, 30, 30 }, new[] { false, true, true, true, true }, td, hHang: 5.5));
+            ds.Add(Bang(KC.TietDienDaTinh ? "ĐẶC TRƯNG TIẾT DIỆN (ĐÃ TÍNH)" : "ĐẶC TRƯNG TIẾT DIỆN (SƠ BỘ)", new double[] { 55, 30, 40, 30, 30 }, new[] { false, true, true, true, true }, td, hHang: 5.5));
             ds.Add(BangGhiChu(new[]
             {
-                "Tiết diện là SƠ BỘ (người dùng nhập hoặc kinh nghiệm); tiết diện tính toán thay ở mốc thiết kế tiết diện.",
+                KC.GhiChuNguonTietDien,
                 $"Chân cột {(KC.ChanCot == LienKetGoi.Ngam ? "ngàm" : "khớp")}: {KC.CanCuChanCot}.",
                 "Sơ đồ tính: nút trên đường tim cột / tim kèo; Y tính từ trục đầu, Z theo cao độ ±0.000. Vòng tròn nhỏ ở đầu thanh: khớp xoay trong mặt phẳng khung.",
                 $"Vòng tròn số: chi tiết liên kết, xem tờ {_toChiTiet}.",

@@ -2,7 +2,7 @@ using System.Collections.Generic;
 
 namespace NhaXuong.Core.ThuyetMinh
 {
-    public enum LoaiKhoi { Muc, Doan, CongThuc, Bang, CanhBao, NgatTrang }
+    public enum LoaiKhoi { Muc, Doan, CongThuc, Bang, CanhBao, NgatTrang, MucLuc }
 
     /// <summary>Một khối của thuyết minh. Muc: tiêu đề cấp 1–3; Doan: đoạn văn; CongThuc: một dòng công thức có thay số;
     /// Bang: bảng (Cot = tiêu đề cột, Hang = các dòng); CanhBao: khung nổi bật; NgatTrang: sang trang.</summary>
@@ -33,6 +33,36 @@ namespace NhaXuong.Core.ThuyetMinh
         /// <summary>Cảnh báo in nổi bật ngay dưới tiêu đề trang đầu.</summary>
         public string CanhBaoDau { get; set; } = CanhBaoMacDinh;
         public List<KhoiTaiLieu> Khoi { get; } = new();
+        /// <summary>Trang bìa (tuỳ chọn): các dòng (nhãn, giá trị) in giữa trang bìa; null = không có bìa, tiêu đề in đầu trang 1.</summary>
+        public List<(string Nhan, string GiaTri)>? Bia { get; set; }
+        /// <summary>Dòng ký duyệt ở chân trang bìa (vd "CHỦ TRÌ THIẾT KẾ", "KIỂM TRA").</summary>
+        public List<string> KyDuyet { get; set; } = new();
+
+        /// <summary>Mục lục: liệt kê các mục cấp ≤ <paramref name="capToiDa"/> kèm số trang (PDF tính đúng; Word cập nhật khi mở).</summary>
+        public TaiLieu MucLuc(string tieuDe = "MỤC LỤC", int capToiDa = 2) { Khoi.Add(new KhoiTaiLieu { Loai = LoaiKhoi.MucLuc, Chu = tieuDe, CapDo = capToiDa }); return this; }
+
+        /// <summary>Các mục được liệt kê trong mục lục (theo thứ tự), cấp ≤ cấp của khối mục lục đầu tiên.</summary>
+        public List<KhoiTaiLieu> MucTrongMucLuc()
+        {
+            var ml = Khoi.Find(k => k.Loai == LoaiKhoi.MucLuc);
+            return ml == null ? new List<KhoiTaiLieu>() : Khoi.FindAll(k => k.Loai == LoaiKhoi.Muc && k.CapDo <= ml.CapDo);
+        }
+
+        /// <summary>Gộp nhiều thuyết minh thành một tập: mỗi tài liệu thành một PHẦN (mục cấp 1 "PHẦN n. …"), mục cấp 1/2/3 của nó lùi
+        /// thành cấp 2/3/3 và số mục đánh lại có tiền tố số phần ("2. Bảng…" → "n.2. Bảng…"). Cảnh báo đầu từng tài liệu giữ lại dạng khối cảnh báo.</summary>
+        public void ThemPhan(int so, string tenPhan, TaiLieu t, bool ngatTrang = true)
+        {
+            if (ngatTrang) NgatTrang();
+            Muc(1, $"PHẦN {so}. {tenPhan}");
+            if (!string.IsNullOrWhiteSpace(t.PhuDe)) Doan(t.PhuDe);
+            foreach (var k in t.Khoi)
+            {
+                if (k.Loai == LoaiKhoi.MucLuc) continue;
+                if (k.Loai != LoaiKhoi.Muc) { Khoi.Add(k); continue; }
+                string chu = k.CapDo > 2 ? k.Chu : System.Text.RegularExpressions.Regex.Replace(k.Chu, @"^(\d+(?:\.\d+)*)\.?\s+", m => $"{so}.{m.Groups[1].Value}. ");
+                Khoi.Add(new KhoiTaiLieu { Loai = LoaiKhoi.Muc, CapDo = System.Math.Min(3, k.CapDo + 1), Chu = chu });
+            }
+        }
 
         public TaiLieu Muc(int capDo, string chu) { Khoi.Add(new KhoiTaiLieu { Loai = LoaiKhoi.Muc, CapDo = capDo, Chu = chu }); return this; }
         public TaiLieu Doan(string chu) { Khoi.Add(new KhoiTaiLieu { Loai = LoaiKhoi.Doan, Chu = chu }); return this; }

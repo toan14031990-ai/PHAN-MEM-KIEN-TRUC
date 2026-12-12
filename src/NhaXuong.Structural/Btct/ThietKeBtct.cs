@@ -33,6 +33,12 @@ namespace NhaXuong.Structural.Btct
         /// <summary>Tiết diện đã chọn theo nhóm (b × h, mm) – ghi vào ketCau của mô hình.</summary>
         public Dictionary<string, (double B, double H)> TietDien { get; } = new();
         public double SanDay { get; set; }
+        /// <summary>Cốt thép đã chọn theo nhóm (khoá cotBien, cotGiua, cotHoi, cotVanPhong, keo, damVanPhong) – ghi vào ketCau.cotThep.</summary>
+        public Dictionary<string, BoTriThepKhaiBao> CotThep { get; } = new();
+        /// <summary>Thép sàn văn phòng: lớp dưới (ô bất lợi), thép gối lớp trên (lớn nhất).</summary>
+        public ThepLuoiKhaiBao? ThepSanDuoi { get; set; }
+        public ThepLuoiKhaiBao? ThepSanTren { get; set; }
+        public static string KhoaNhom(string nhom) => char.ToLowerInvariant(nhom[0]) + nhom.Substring(1);
         public int SoVongLap { get; set; }
         public bool HoiTu { get; set; }
         public bool Dat => CauKien.All(c => c.Dat) && Mong.All(m => m.Tm.Dat);

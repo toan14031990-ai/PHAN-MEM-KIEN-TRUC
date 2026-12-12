@@ -47,6 +47,48 @@ namespace NhaXuong.Core.MoHinh
         /// <summary>Móng đã thiết kế (mốc 7 luồng B ghi vào, hoặc người dùng nhập): thay kích thước / cốt thép sơ bộ của loại móng cùng mã
         /// (M1, ĐC2, MB1…) hoặc của mọi loại móng đỡ loại cột <see cref="MongKhaiBao.LoaiCot"/>.</summary>
         public List<MongKhaiBao>? Mong { get; set; }
+
+        /// <summary>Cốt thép đã tính của cấu kiện BTCT (mốc 7 luồng B ghi vào): khoá cotBien, cotGiua, cotHoi, cotVanPhong (cột),
+        /// keo (dầm mái), damVanPhong (dầm sàn). Bỏ trống thì bản vẽ dùng cốt thép sơ bộ theo hàm lượng kinh nghiệm.</summary>
+        public Dictionary<string, BoTriThepKhaiBao>? CotThep { get; set; }
+
+        /// <summary>Đánh dấu tiết diện / móng / cốt thép trong mục này là kết quả TÍNH TOÁN (lệnh thietke, thietke-btct, hosokc),
+        /// không còn là sơ bộ. Bản vẽ kết cấu đổi ghi chú tương ứng.</summary>
+        public DaThietKeKhaiBao? DaThietKe { get; set; }
+    }
+
+    /// <summary>Cốt thép một nhóm cấu kiện BTCT. Cột: số thanh mỗi cạnh b / h (gồm thanh góc), đường kính; dầm: thép dưới / trên; đai.</summary>
+    public sealed class BoTriThepKhaiBao
+    {
+        public int? SoThanhCanhB { get; set; }
+        public int? SoThanhCanhH { get; set; }
+        public double? PhiCot { get; set; }
+        public int? SoThanhDuoi { get; set; }
+        public double? PhiDuoi { get; set; }
+        public int? SoThanhTren { get; set; }
+        public double? PhiTren { get; set; }
+        public double? PhiDai { get; set; }
+        /// <summary>Bước đai đoạn gần gối / đầu cột và đoạn giữa, mm.</summary>
+        public double? BuocDai { get; set; }
+        public double? BuocDaiGiua { get; set; }
+        /// <summary>Số nhánh đai (dầm rộng: 4 nhánh).</summary>
+        public int? SoNhanhDai { get; set; }
+        /// <summary>Hệ số sử dụng lớn nhất (ghi bảng trên bản vẽ).</summary>
+        public double? HeSoSuDung { get; set; }
+    }
+
+    /// <summary>Nguồn gốc tính toán của mục ketCau (ghi chú bản vẽ, thuyết minh).</summary>
+    public sealed class DaThietKeKhaiBao
+    {
+        /// <summary>Tiết diện thép (cột, kèo, nách, cột hồi, xà gồ, giằng, dầm cầu trục) đã chọn theo TCVN 5575.</summary>
+        public bool Thep { get; set; }
+        /// <summary>Tiết diện + cốt thép BTCT (cột, dầm, sàn) đã chọn theo TCVN 5574.</summary>
+        public bool Btct { get; set; }
+        /// <summary>Móng đã thiết kế theo TCVN 9362 / 10304.</summary>
+        public bool Mong { get; set; }
+        public string Ngay { get; set; } = "";
+        /// <summary>Tên tài liệu thuyết minh tính toán đi kèm (ghi trên bản vẽ).</summary>
+        public string ThuyetMinh { get; set; } = "";
     }
 
     public sealed class ThepLuoiKhaiBao
@@ -71,6 +113,13 @@ namespace NhaXuong.Core.MoHinh
         public ThepLuoiKhaiBao? ThepX { get; set; }
         public ThepLuoiKhaiBao? ThepY { get; set; }
         public int? SoCoc { get; set; }
+        /// <summary>Nội lực tính toán chi phối tại chân cột (bao tổ hợp, mốc 7): N (kN), |M| (kNm); áp lực đáy móng (kPa), lực cọc lớn nhất (kN).</summary>
+        public double? NTinhToan { get; set; }
+        public double? MTinhToan { get; set; }
+        public double? ApLucTb { get; set; }
+        public double? ApLucMax { get; set; }
+        public double? PCocMax { get; set; }
+        public double? HeSoSuDung { get; set; }
     }
 
     public sealed class DiaChatKhaiBao
@@ -117,5 +166,8 @@ namespace NhaXuong.Core.MoHinh
         public double? DamH { get; set; }
         public double? CotB { get; set; }
         public double? CotH { get; set; }
+        /// <summary>Lưới thép dưới / thép gối của sàn đã tính (ô bất lợi nhất), null thì theo cấu hình sơ bộ.</summary>
+        public ThepLuoiKhaiBao? ThepSanDuoi { get; set; }
+        public ThepLuoiKhaiBao? ThepSanTren { get; set; }
     }
 }

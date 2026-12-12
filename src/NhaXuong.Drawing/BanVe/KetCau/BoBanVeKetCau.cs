@@ -11,11 +11,21 @@ namespace NhaXuong.Drawing.BanVe.KetCau
     /// <summary>Danh mục bộ bản vẽ kết cấu (KC-01…): tên tệp, hàm dựng tờ. Số tờ, ký hiệu và tham chiếu chéo tính một lần ở đây.</summary>
     public static class BoBanVeKetCau
     {
-        public sealed record MucTo(string Duoi, string Ten, Func<ToBanVe> Tao);
+        /// <summary>Một tờ KC. <c>TyLeGhi</c>: tỷ lệ ghi khung tên/danh mục – null = theo tỷ lệ tờ, "NHƯ HÌNH" (nhiều hình), "—" (chỉ bảng).</summary>
+        public sealed record MucTo(string Duoi, string Ten, Func<ToBanVe> Tao, string? TyLeGhi = null);
+
+        private static string? TyLeGhi(string duoi) => duoi switch
+        {
+            "KC-MB-MONG" or "KC-MB-COT" or "KC-MB-MAI" => null,
+            "KC-THONG-KE" => "—",
+            _ => "NHƯ HÌNH",
+        };
 
         private static string CT(Dictionary<string, string> kh) => kh.TryGetValue("KC-CT-LIEN-KET", out var t) ? t : "--";
 
-        public static List<MucTo> Lap(MoHinhDaDung m, ChuanBanVe chuan, TuyChonMatBang tuyChon)
+        /// <param name="kyHieuTo">Ký hiệu tờ theo mã tờ (KC-CT-LIEN-KET…) khi bộ KC nằm trong bộ hồ sơ có bìa / danh mục (số tờ do bộ xếp quyết định);
+        /// null = đánh số KC-01… liên tục như lệnh ketcau.</param>
+        public static List<MucTo> Lap(MoHinhDaDung m, ChuanBanVe chuan, TuyChonMatBang tuyChon, Func<string, string>? kyHieuTo = null)
         {
             var kc = m.KetCau;
             string tienTo = string.IsNullOrWhiteSpace(m.CongTrinh.ThongTin.MaHoSo) ? "" : m.CongTrinh.ThongTin.MaHoSo + "-";
@@ -32,11 +42,11 @@ namespace NhaXuong.Drawing.BanVe.KetCau
             if (ThepBtctKc.CanLap(kc)) ds.Add(("KC-THEP-BTCT", ThepBtctKc.TenBanVe, (tc, _) => new ThepBtctKc(m, chuan, tc).Tao()));
             ds.Add(("KC-THONG-KE", ThongKeKc.TenBanVe, (tc, _) => new ThongKeKc(m, chuan, tc).Tao()));
             var kyHieu = new Dictionary<string, string>();
-            for (int i = 0; i < ds.Count; i++) kyHieu[ds[i].Duoi] = $"{tienTo}KC-{i + 1:00}";
+            for (int i = 0; i < ds.Count; i++) kyHieu[ds[i].Duoi] = kyHieuTo?.Invoke(ds[i].Duoi) ?? $"{tienTo}KC-{i + 1:00}";
             return ds.Select((d, i) => new MucTo(d.Duoi, d.Ten, () => d.Tao(new TuyChonMatBang
             {
                 KhoGiay = tuyChon.KhoGiay, TyLe = tuyChon.TyLe, Ngay = tuyChon.Ngay, SoTo = $"{i + 1:00}/{ds.Count:00}", KyHieu = kyHieu[d.Duoi],
-            }, kyHieu))).ToList();
+            }, kyHieu), TyLeGhi(d.Duoi))).ToList();
         }
     }
 }

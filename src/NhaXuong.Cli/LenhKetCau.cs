@@ -18,7 +18,7 @@ namespace NhaXuong.Cli
             foreach (var t in kc.LoaiMong)
                 Console.WriteLine($"   Móng {t.Ma} ({t.Loai}) {t.Bx:0}x{t.By:0}x{t.H:0}, cổ {t.CoBx:0}x{t.CoBy:0}, {t.SoLuong} cái" + (t.Coc.Count > 0 ? $", {t.Coc.Count} cọc" : "") + $" – {t.CanCu}");
             if (kc.DamVanPhong.Count > 0) Console.WriteLine($"   Văn phòng: {kc.SanVanPhong.Count} sàn dày {kc.SanDay:0}, {kc.DamVanPhong.Count} dầm {kc.TenTietDienVanPhong}");
-            Console.WriteLine($"   Thép hình ≈ {kc.ThongKeThepHinh.Sum(d => d.TongKg) / 1000:0.0} t; cốt thép ≈ {kc.ThongKeCotThep.Sum(d => d.TongKg) / 1000:0.0} t (sơ bộ)");
+            Console.WriteLine($"   Thép hình ≈ {kc.ThongKeThepHinh.Sum(d => d.TongKg) / 1000:0.0} t; cốt thép ≈ {kc.ThongKeCotThep.Sum(d => d.TongKg) / 1000:0.0} t{(kc.TietDienDaTinh ? " (tiết diện đã tính)" : " (sơ bộ)")}");
             foreach (var (dat, nd) in kc.KiemTra) Console.WriteLine($"   [{(dat ? "ĐẠT" : "XEM LẠI")}] {nd}");
         }
     }

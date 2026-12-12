@@ -88,17 +88,53 @@ namespace NhaXuong.Drawing.ThuyetMinh
             }
         }
 
-        public static void Ghi(TaiLieu t, string duongDan, ChuanBanVe? chuan = null)
+        /// <summary>Ghi PDF; trả về số trang của từng mục trong mục lục (theo thứ tự <see cref="TaiLieu.MucTrongMucLuc"/>).
+        /// Có mục lục thì dựng hai lượt: lượt 1 ghi nhận trang của mục, lượt 2 in mục lục với số trang đúng (cùng số dòng nên không xê dịch).</summary>
+        public static List<int> Ghi(TaiLieu t, string duongDan, ChuanBanVe? chuan = null)
         {
             FontNhaXuong.DangKy(chuan ?? ChuanBanVe.MacDinh());
+            var mucMl = t.MucTrongMucLuc();
+            var trang = Enumerable.Repeat(0, mucMl.Count).ToList();
+            BoVe b = Dung(t, mucMl, trang, out var ghiNhan);
+            if (mucMl.Count > 0) { b.G.Dispose(); trang = ghiNhan; b = Dung(t, mucMl, trang, out _); }
+            b.G.Dispose();
+            int n = b.Trang.Count;
+            for (int i = 0; i < n; i++)
+            {
+                if (i == 0 && t.Bia != null) continue;
+                using var g = XGraphics.FromPdfPage(b.Trang[i], XGraphicsPdfPageOptions.Append);
+                double y = CaoA4 - Duoi + 6 * Mm;
+                g.DrawLine(new XPen(XColors.Gray, 0.5), Trai, y - 4 * Mm, RongA4 - Phai, y - 4 * Mm);
+                var f = b.F(8, false, true);
+                string so = $"Trang {i + 1}/{n}";
+                // Chân trang dài: thu nhỏ chữ để không đè số trang.
+                double cho = RongA4 - Phai - Trai - g.MeasureString(so, f).Width - 4 * Mm;
+                var fc = f;
+                for (double pt = 8; pt >= 6.5 && g.MeasureString(t.ChanTrang, fc).Width > cho; pt -= 0.5) fc = b.F(pt - 0.5, false, true);
+                g.DrawString(t.ChanTrang, fc, XBrushes.Black, new XPoint(Trai, y));
+                g.DrawString(so, f, XBrushes.Black, new XPoint(RongA4 - Phai - g.MeasureString(so, f).Width, y));
+            }
+            var thuMuc = Path.GetDirectoryName(Path.GetFullPath(duongDan));
+            if (!string.IsNullOrEmpty(thuMuc)) Directory.CreateDirectory(thuMuc);
+            b.Doc.Save(duongDan);
+            return trang;
+        }
+
+        private static BoVe Dung(TaiLieu t, List<KhoiTaiLieu> mucMl, List<int> trangMl, out List<int> ghiNhan)
+        {
             var b = new BoVe();
             b.Doc.Info.Title = t.TieuDe;
+            ghiNhan = new List<int>();
             b.TrangMoi();
-            b.Chu(t.TieuDe, b.F(15, true), Trai, b.Rong, giua: true);
-            b.Y += 2;
-            if (!string.IsNullOrEmpty(t.PhuDe)) b.Chu(t.PhuDe, b.F(10.5, false, true), Trai, b.Rong, giua: true);
-            b.Y += 6;
-            if (!string.IsNullOrEmpty(t.CanhBaoDau)) KhungCanhBao(b, t.CanhBaoDau);
+            if (t.Bia != null) VeBia(b, t);
+            else
+            {
+                b.Chu(t.TieuDe, b.F(15, true), Trai, b.Rong, giua: true);
+                b.Y += 2;
+                if (!string.IsNullOrEmpty(t.PhuDe)) b.Chu(t.PhuDe, b.F(10.5, false, true), Trai, b.Rong, giua: true);
+                b.Y += 6;
+                if (!string.IsNullOrEmpty(t.CanhBaoDau)) KhungCanhBao(b, t.CanhBaoDau);
+            }
             foreach (var k in t.Khoi)
             {
                 switch (k.Loai)
@@ -107,8 +143,12 @@ namespace NhaXuong.Drawing.ThuyetMinh
                         double pt = k.CapDo <= 1 ? 12.5 : k.CapDo == 2 ? 11.5 : 10.5;
                         b.Can(pt * 4);
                         b.Y += k.CapDo <= 1 ? 8 : 5;
+                        if (mucMl.Contains(k)) ghiNhan.Add(b.Trang.Count);
                         b.Chu(k.CapDo <= 1 ? k.Chu.ToUpperInvariant() : k.Chu, b.F(pt, true, k.CapDo >= 3), Trai, b.Rong);
                         b.Y += 2;
+                        break;
+                    case LoaiKhoi.MucLuc:
+                        MucLuc(b, k, mucMl, trangMl);
                         break;
                     case LoaiKhoi.Doan:
                         if (k.CapDo == 9) { b.Can(110); b.Y += 3; b.Chu(k.Chu, b.F(10, true), Trai, b.Rong); }
@@ -122,28 +162,80 @@ namespace NhaXuong.Drawing.ThuyetMinh
                         KhungCanhBao(b, k.Chu);
                         break;
                     case LoaiKhoi.NgatTrang:
-                        b.TrangMoi();
+                        if (b.Y > Tren + 1) b.TrangMoi();
                         break;
                     case LoaiKhoi.Bang:
                         Bang(b, k);
                         break;
                 }
             }
-            b.G.Dispose();
-            int n = b.Trang.Count;
-            for (int i = 0; i < n; i++)
+            return b;
+        }
+
+        /// <summary>Trang bìa: tiêu đề, phụ đề, bảng thông tin công trình, khung cảnh báo, ô ký duyệt; sau đó sang trang.</summary>
+        private static void VeBia(BoVe b, TaiLieu t)
+        {
+            b.G.DrawRectangle(new XPen(XColors.Black, 1.2), Trai - 8 * Mm, Tren - 6 * Mm, b.Rong + 16 * Mm, CaoA4 - Tren - Duoi + 12 * Mm);
+            b.Y = Tren + 55 * Mm;
+            b.Chu(t.TieuDe, b.F(20, true), Trai, b.Rong, giua: true);
+            b.Y += 4;
+            if (!string.IsNullOrEmpty(t.PhuDe)) b.Chu(t.PhuDe, b.F(12, false, true), Trai, b.Rong, giua: true);
+            b.Y += 18 * Mm;
+            var fN = b.F(11); var fG = b.F(11, true);
+            double wN = 45 * Mm;
+            foreach (var (nhan, gt) in t.Bia!)
             {
-                using var g = XGraphics.FromPdfPage(b.Trang[i], XGraphicsPdfPageOptions.Append);
-                double y = CaoA4 - Duoi + 6 * Mm;
-                g.DrawLine(new XPen(XColors.Gray, 0.5), Trai, y - 4 * Mm, RongA4 - Phai, y - 4 * Mm);
-                var f = b.F(8, false, true);
-                g.DrawString(t.ChanTrang, f, XBrushes.Black, new XPoint(Trai, y));
-                string so = $"Trang {i + 1}/{n}";
-                g.DrawString(so, f, XBrushes.Black, new XPoint(RongA4 - Phai - g.MeasureString(so, f).Width, y));
+                double y0 = b.Y;
+                b.G.DrawString(nhan, fN, XBrushes.Black, new XPoint(Trai + 10 * Mm, b.Y + fN.Size));
+                b.Chu(gt, fG, Trai + 10 * Mm + wN, b.Rong - 20 * Mm - wN);
+                b.Y = Math.Max(b.Y, y0 + fN.Size * 1.25) + 3;
             }
-            var thuMuc = Path.GetDirectoryName(Path.GetFullPath(duongDan));
-            if (!string.IsNullOrEmpty(thuMuc)) Directory.CreateDirectory(thuMuc);
-            b.Doc.Save(duongDan);
+            b.Y += 10 * Mm;
+            if (!string.IsNullOrEmpty(t.CanhBaoDau)) KhungCanhBao(b, t.CanhBaoDau);
+            if (t.KyDuyet.Count > 0)
+            {
+                double y = CaoA4 - Duoi - 45 * Mm, w = b.Rong / t.KyDuyet.Count;
+                for (int i = 0; i < t.KyDuyet.Count; i++)
+                {
+                    var f = b.F(10, true);
+                    double x = Trai + i * w + (w - b.G.MeasureString(t.KyDuyet[i], f).Width) / 2;
+                    b.G.DrawString(t.KyDuyet[i], f, XBrushes.Black, new XPoint(x, y));
+                    var f2 = b.F(8.5, false, true); string kg = "(Ký, ghi rõ họ tên)";
+                    b.G.DrawString(kg, f2, XBrushes.Black, new XPoint(Trai + i * w + (w - b.G.MeasureString(kg, f2).Width) / 2, y + 12));
+                }
+            }
+            b.TrangMoi();
+        }
+
+        private static void MucLuc(BoVe b, KhoiTaiLieu k, List<KhoiTaiLieu> mucMl, List<int> trang)
+        {
+            if (b.Y > Tren + 1) b.TrangMoi();
+            b.Chu(k.Chu, b.F(14, true), Trai, b.Rong, giua: true);
+            b.Y += 8;
+            for (int i = 0; i < mucMl.Count; i++)
+            {
+                var m = mucMl[i];
+                var f = b.F(m.CapDo <= 1 ? 10.5 : 10, m.CapDo <= 1);
+                double lui = (m.CapDo - 1) * 7 * Mm, wSo = 12 * Mm;
+                string so = trang[i] > 0 ? trang[i].ToString(System.Globalization.CultureInfo.InvariantCulture) : "000";
+                var dong = b.Dong(m.CapDo <= 1 ? m.Chu.ToUpperInvariant() : m.Chu, f, b.Rong - lui - wSo - 4 * Mm);
+                double h = f.Size * 1.35;
+                if (m.CapDo <= 1) b.Y += 3;
+                for (int j = 0; j < dong.Count; j++)
+                {
+                    b.Can(h);
+                    b.G.DrawString(dong[j], f, XBrushes.Black, new XPoint(Trai + lui, b.Y + f.Size));
+                    if (j == dong.Count - 1)
+                    {
+                        double x0 = Trai + lui + b.G.MeasureString(dong[j], f).Width + 2, x1 = RongA4 - Phai - b.G.MeasureString(so, f).Width - 2;
+                        var fd = b.F(10);
+                        for (double x = x0; x < x1 - 3; x += 3) b.G.DrawString(".", fd, XBrushes.Gray, new XPoint(x, b.Y + f.Size));
+                        b.G.DrawString(so, f, XBrushes.Black, new XPoint(RongA4 - Phai - b.G.MeasureString(so, f).Width, b.Y + f.Size));
+                    }
+                    b.Y += h;
+                }
+            }
+            b.TrangMoi();
         }
 
         private static void KhungCanhBao(BoVe b, string chu)

@@ -1,0 +1,321 @@
+{
+  "schemaVersion": "1.4",
+  "thongTin": {
+    "ten": "Xưởng sản xuất kết cấu thép",
+    "hangMuc": "Nhà xưởng 2 nhịp",
+    "chuDauTu": "Công ty CP Mẫu Hai",
+    "maHoSo": "NX02",
+    "cotNen": 0,
+    "diaDiem": {
+      "ten": "KCN Hiệp Phước, TP. Hồ Chí Minh",
+      "vungGio": "II-A",
+      "dangDiaHinh": "B"
+    }
+  },
+  "khoiNha": {
+    "loaiKhung": "ThepTienChe",
+    "moiTruongNhiet": "KhongSuoi",
+    "nhip": [
+      30000,
+      30000
+    ],
+    "chiaBuoc": {
+      "chieuDaiTong": 120000,
+      "buocMongMuon": 6000
+    },
+    "caoDoDinhCot": 10500,
+    "doDocMai": 10,
+    "cuaTroi": true,
+    "kheNhiet": {
+      "cheDo": "TheoKhaiBao",
+      "taiTruc": [
+        "11"
+      ],
+      "beRong": 1000
+    },
+    "baoChe": {
+      "mepNgoaiDenTruc": 200
+    }
+  },
+  "cauTruc": [
+    {
+      "nhip": 1,
+      "soLuong": 1,
+      "sucNang": 10,
+      "nhipCauTruc": 28000,
+      "cheDoLamViec": "TrungBinh",
+      "caoDoDinhRay": 7000,
+      "timRayDenTruc": 1000,
+      "damCauTruc": {
+        "chieuCao": 350,
+        "beRongCanh": 200
+      }
+    },
+    {
+      "nhip": 2,
+      "soLuong": 1,
+      "sucNang": 10,
+      "nhipCauTruc": 28000,
+      "cheDoLamViec": "TrungBinh",
+      "caoDoDinhRay": 7000,
+      "timRayDenTruc": 1000,
+      "damCauTruc": {
+        "chieuCao": 350,
+        "beRongCanh": 200
+      }
+    }
+  ],
+  "kienTruc": {
+    "tuongBao": [
+      {
+        "truc": "A",
+        "phanXay": {
+          "cao": 1200,
+          "day": 200,
+          "vatLieu": "Block",
+          "maMau": "sơn ghi đậm"
+        },
+        "phanTren": {
+          "loai": "PanelPu",
+          "day": 50,
+          "maMau": "trắng sữa"
+        }
+      },
+      {
+        "truc": "C",
+        "phanXay": {
+          "cao": 1200,
+          "day": 200,
+          "vatLieu": "Block",
+          "maMau": "sơn ghi đậm"
+        },
+        "phanTren": {
+          "loai": "PanelPu",
+          "day": 50,
+          "maMau": "trắng sữa"
+        }
+      },
+      {
+        "truc": "1",
+        "phanXay": {
+          "cao": 0
+        },
+        "phanTren": {
+          "loai": "PanelEps",
+          "day": 75
+        }
+      },
+      {
+        "truc": "21",
+        "phanXay": {
+          "cao": 0
+        },
+        "phanTren": {
+          "loai": "PanelEps",
+          "day": 75
+        }
+      }
+    ],
+    "huongBac": 30,
+    "mai": {
+      "ton": {
+        "loai": "KlipLok",
+        "day": 0.47,
+        "mauSac": "trắng sữa"
+      },
+      "cachNhiet": {
+        "loai": "PU",
+        "day": 50
+      },
+      "luoi": false,
+      "cuaTroi": {
+        "loai": "CuaTroi",
+        "rong": 3000,
+        "cao": 1000
+      },
+      "tamLaySang": {
+        "viTri": [
+          {
+            "tuTruc": "2",
+            "denTruc": "10"
+          },
+          {
+            "tuTruc": "12",
+            "denTruc": "20"
+          }
+        ],
+        "soTamMoiO": 1
+      }
+    },
+    "ongThoatNuoc": {
+      "duongKinh": 140,
+      "dienTichToiDa": 300,
+      "khoangCachToiDa": 24000
+    },
+    "cauThang": [
+      {
+        "ma": "T1",
+        "loai": "MotVe",
+        "vatLieu": "ThepXuongCa",
+        "moTa": "Thang thép xương cá lên sàn kỹ thuật +4.500",
+        "goc": {
+          "x": 6600,
+          "y": 1500
+        },
+        "huong": "XDuong",
+        "quay": "Trai",
+        "caoDoChan": 0,
+        "caoDoDinh": 4500
+      },
+      {
+        "ma": "T2",
+        "loai": "ThepDocDung",
+        "vatLieu": "ThepBan",
+        "moTa": "Thang thép dốc lên bục máy +2.400",
+        "goc": {
+          "x": 117000,
+          "y": 27000
+        },
+        "huong": "XAm",
+        "quay": "Trai",
+        "caoDoChan": 0,
+        "caoDoDinh": 2400,
+        "rongVe": 700
+      }
+    ]
+  },
+  "ketCau": {
+    "diaChat": {
+      "sucChiuTai": 70,
+      "chieuSauChonMong": 1800,
+      "moTa": "Bùn sét, nền yếu (giả định mẫu)"
+    },
+    "chanCot": "TuDong",
+    "loaiMong": "TuDong",
+    "coc": {
+      "canh": 300,
+      "chieuDai": 18000,
+      "sucChiuTai": 450
+    },
+    "cotBien": {
+      "h": 550,
+      "b": 300,
+      "tw": 8,
+      "tf": 12
+    },
+    "cotGiua": {
+      "h": 500,
+      "b": 250,
+      "tw": 8,
+      "tf": 10
+    },
+    "cotHoi": {
+      "h": 400,
+      "b": 150,
+      "tw": 6,
+      "tf": 12
+    },
+    "keo": {
+      "h": 750,
+      "b": 200,
+      "tw": 6,
+      "tf": 8
+    },
+    "nach": {
+      "h": 950,
+      "b": 200,
+      "tw": 6,
+      "tf": 8
+    },
+    "damCauTruc": {
+      "h": 350,
+      "b": 200,
+      "tw": 10,
+      "tf": 20
+    },
+    "xaGoMai": {
+      "loai": "C",
+      "h": 250,
+      "b": 72,
+      "c": 20,
+      "t": 2.3
+    },
+    "giangMai": "Φ32",
+    "giangCot": "2L75x6",
+    "daThietKe": {
+      "thep": true,
+      "btct": false,
+      "mong": true,
+      "ngay": "12/12/2026",
+      "thuyetMinh": "mau2_thep_2nhip_2x30x120_KC_A1_THUYET-MINH.pdf"
+    },
+    "mong": [
+      {
+        "loaiCot": "Bien",
+        "loai": "Coc",
+        "bx": 2400,
+        "by": 2400,
+        "h": 500,
+        "coBx": 650,
+        "coBy": 1050,
+        "thepX": {
+          "phi": 12,
+          "buoc": 200
+        },
+        "thepY": {
+          "phi": 12,
+          "buoc": 200
+        },
+        "soCoc": 9,
+        "nTinhToan": 265.7,
+        "mTinhToan": 559.4,
+        "pCocMax": 131.8,
+        "heSoSuDung": 0.891
+      },
+      {
+        "loaiCot": "Giua",
+        "loai": "Coc",
+        "bx": 1500,
+        "by": 2400,
+        "h": 500,
+        "coBx": 600,
+        "coBy": 1000,
+        "thepX": {
+          "phi": 12,
+          "buoc": 200
+        },
+        "thepY": {
+          "phi": 12,
+          "buoc": 200
+        },
+        "soCoc": 6,
+        "nTinhToan": 448.5,
+        "mTinhToan": 280,
+        "pCocMax": 138.9,
+        "heSoSuDung": 0.985
+      },
+      {
+        "loaiCot": "Hoi",
+        "loai": "Coc",
+        "bx": 1100,
+        "by": 1500,
+        "h": 500,
+        "coBx": 700,
+        "coBy": 500,
+        "thepX": {
+          "phi": 12,
+          "buoc": 200
+        },
+        "thepY": {
+          "phi": 12,
+          "buoc": 200
+        },
+        "soCoc": 2,
+        "nTinhToan": 27.7,
+        "mTinhToan": 0,
+        "pCocMax": 46.5,
+        "heSoSuDung": 0.309
+      }
+    ]
+  }
+}

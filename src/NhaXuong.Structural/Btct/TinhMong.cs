@@ -44,6 +44,8 @@ namespace NhaXuong.Structural.Btct
         public List<(double X, double Y)> ViTriCoc { get; } = new();
         public double TheTich => L * B * H;
         public double KhoiLuongThep;
+        /// <summary>Nội lực tính toán lớn nhất tại chân cột (bao tổ hợp): N (kN), |M| (kNm).</summary>
+        public double NMax, MMax;
         public ThuyetMinhCk Tm { get; set; } = new();
         public string TenTietDien => LaCoc ? $"Đài {Dd.S(L * 1000, "0")}×{Dd.S(B * 1000, "0")}×{Dd.S(H * 1000, "0")}, {SoCoc} cọc" : $"{Dd.S(L * 1000, "0")}×{Dd.S(B * 1000, "0")}×{Dd.S(H * 1000, "0")}";
         public string TenThep => $"L: Ø{PhiL:0}a{SL:0}; B: Ø{PhiB:0}a{SB:0}";

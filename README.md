@@ -88,6 +88,23 @@ in tóm tắt và các mục kiểm tra (cao độ khớp kiến trúc, cầu tr
 `_KC-THEP-BTCT` (khi có cấu kiện BTCT), `_KC-THONG-KE`; `--png` render ảnh cạnh DXF. Tiết diện là **sơ bộ** (nhập hoặc theo cấu hình
 `src/NhaXuong.Core/CauHinh/ket_cau.json`); lệnh `kiemtra` cũng in phần tóm tắt kết cấu.
 
+### Bộ hồ sơ kết cấu hoàn chỉnh theo tiết diện đã tính (mốc 8)
+
+```bash
+dotnet run --project src/NhaXuong.Cli -- hosokc mau/mau3_btct_18x54_van_phong.json --pdf ket_qua/KC_A1.pdf --ngay 12/12/2026
+# nhaxuong hosokc <tep.json> --pdf <ten.pdf> [--kho A1] [--dxf <thu_muc>] [--dxf-gop] [--ho-so <tep.json>] [--png <thu_muc>] [--khong-docx]
+```
+
+Thiết kế thép (TCVN 5575) → BTCT + móng (TCVN 5574/9362/10304) → dựng bản vẽ KC từ mô hình đã thiết kế → xếp bộ (bìa, danh mục, ghi chú chung
+có vật liệu / tải trọng / tiết diện đã chọn, khung tên `KC-01…`, **dải cảnh báo "thiết kế sơ bộ – kỹ sư kiểm tra và ký" trên mọi tờ**).
+Đầu ra cạnh PDF: `<goc>_DXF/` (mỗi tờ một DXF; AutoCAD Save As DWG), `<goc>_THUYET-MINH.pdf/.docx` (một tập tải trọng + thép + BTCT + móng,
+có bìa và mục lục), `<goc>_DA-THIET-KE.json`, `<goc>_TIET-DIEN-THEP.xlsx`, `_TIET-DIEN-BTCT.xlsx`, `_TAI-TRONG.xlsx`.
+Mã thoát 3 nếu còn cấu kiện không đạt hoặc tự kiểm tra còn vấn đề. Mẫu: `mau/ket_qua_moc8/`.
+
+Trường mô hình do thiết kế ghi (đọc lại được bằng mọi lệnh): `ketCau.daThietKe {thep, btct, mong, ngay, thuyetMinh}`,
+`ketCau.cotThep.{cotBien|cotGiua|cotHoi|cotVanPhong|keo|damVanPhong}` (số thanh, Φ, đai, μ/η), `ketCau.mong[].nTinhToan/mTinhToan/apLucTb/apLucMax/pCocMax/heSoSuDung`,
+`vanPhong.thepSanDuoi/thepSanTren`.
+
 Tuỳ chọn của lệnh `ve`:
 
 | Tuỳ chọn | Ý nghĩa |
@@ -308,7 +325,7 @@ NhaXuong.sln
 │  │                         BieuDoNoiLuc (tờ biểu đồ M/N/V, dữ liệu trung lập không phụ thuộc Structural)
 │  ├─ BanVe/KetCau/         Bộ bản vẽ KC: MB móng, chi tiết móng, MB định vị cột, sơ đồ khung ngang, MB kết cấu mái, hệ giằng cột,
 │  │                         chi tiết liên kết, thép BTCT – sàn văn phòng, thống kê thép (BoBanVeKetCau: danh mục, số tờ)
-│  ├─ HoSo/                 XepHoSo (xếp hình lên tờ, chọn tỷ lệ, tách tờ, đánh số), ToDacBiet (bìa, danh mục, ghi chú chung)
+│  ├─ HoSo/                 XepHoSo (xếp hình lên tờ, chọn tỷ lệ, tách tờ, đánh số; chế độ KC có dải cảnh báo), ToDacBiet (bìa, danh mục, ghi chú chung)
 │  └─ CauHinh/              chuan_ban_ve.json, thu_vien_cua.json, ho_so.json (nhúng sẵn): layer, chữ, dim, khổ giấy, mẫu khung tên, block cửa, bộ hồ sơ
 ├─ src/NhaXuong.Structural  netstandard2.0 – tải trọng và tổ hợp theo TCVN 2737:2023
 │  ├─ TaiTrong/             LapTaiTrong (khung ngang, điểm vào), TinhTinhTaiHoatTai, TinhGio, TinhCauTruc, LapToHop, KhaiBaoTaiTrong
@@ -318,13 +335,14 @@ NhaXuong.sln
 │  │                         TinhMong (móng đơn, cọc), ThietKeBtct (chọn tiết diện + lặp giải khung), XuatThietKeBtct (thuyết minh, Excel, ghi mô hình)
 │  ├─ ThietKeThep/          TieuChuanThep (φ, φe, φb, c, giới hạn cục bộ, μ), KiemTraCauKien (cột, kèo, cột hồi),
 │  │                         ThietKeKhungThep (vòng chọn tiết diện + giải lại), ThietKePhu (xà gồ, dầm cầu trục, giằng), ThuyetMinhThep
+│  ├─ HoSo/                 ThietKeTongHop (mốc 8: thép → BTCT + móng → thuyết minh gộp có mục lục, bảng ghi chú KC)
 │  ├─ Xuat/                 GhiBang: Excel .xlsx (không cần thư viện ngoài, có công thức) và CSV; GhiSoDoTinh: JSON sơ đồ + kết quả
 │  └─ CauHinh/              tai_trong.json, noi_luc.json, thiet_ke_thep.json, bang_phi_e.json, thiet_ke_btct.json (nhúng sẵn):
 │                            hệ số tải kèm điều khoản; vật liệu E, liên kết mặc định; vật liệu thép/BTCT, giới hạn, thư viện tiết diện; bảng φe
 ├─ src/NhaXuong.Cli         net8.0 – lệnh `nhaxuong`
 ├─ tests/NhaXuong.Tests     xUnit – chia trục, đặt tên trục, kiểm tra dữ liệu, bố trí cột, khe nhiệt, bản vẽ, kết cấu (xà gồ, giằng, móng)
 ├─ tests/NhaXuong.Structural.Tests  xUnit – tải trọng (số liệu tính tay, ví dụ IBST), tổ hợp, Excel; bộ giải (lời giải tay, cân bằng, 3 mẫu)
-├─ mau/                     3 mô hình mẫu + ket_qua/ (DXF, PNG; tai_trong/, noi_luc/) + ket_qua_moc5/ (PDF A1 + DXF) + ket_qua_moc6/ (KC)
+├─ mau/                     3 mô hình mẫu + ket_qua/ (DXF, PNG; tai_trong/, noi_luc/) + ket_qua_moc5/ (PDF A1 + DXF) + ket_qua_moc6/ (KC) + ket_qua_moc8/ (bộ KC đã tính + thuyết minh)
 └─ tools/                   ve_png.py (DXF → PNG), pdf_png.py (PDF → PNG từng trang), do_ty_le.py (đo tỷ lệ in trên PDF),
                             kiem_tra_xlsx.py (tính lại Excel tải), doi_chieu_pynite.py (giải lại bằng PyNite),
                             kiem_chung_thep.py (tính tay độc lập thiết kế thép), kiem_chung_btct.py (lời giải tay BTCT & móng)

@@ -188,6 +188,7 @@ namespace NhaXuong.Structural.Btct
             tm.TieuDe("Kết luận");
             tm.Viet($"{TenNhom(nhom)}: {B:0} × {H:0} mm, thép dọc {kq.SoThanh}Ø{kq.D:0} ({kq.NB} thanh mỗi cạnh {B:0}, {kq.NH} thanh mỗi cạnh {H:0}), đai {dai}. Hệ số sử dụng lớn nhất {Dd.S(tm.HeSoMax, "0.00")} – {tm.KetLuan}.");
             tm.CotThep = $"{kq.SoThanh}Ø{kq.D:0}; đai {dai}";
+            Kq.CotThep[KetQuaThietKeBtct.KhoaNhom(nhom)] = new NhaXuong.Core.MoHinh.BoTriThepKhaiBao { SoThanhCanhB = kq.NB, SoThanhCanhH = kq.NH, PhiCot = kq.D, PhiDai = dai.D, BuocDai = dai.S, BuocDaiGiua = dai.S, SoNhanhDai = dai.Nhanh, HeSoSuDung = Math.Round(tm.HeSoMax, 3) };
             tm.NoiLucChiPhoi = $"{cap.Khung} {cap.PhanTu} z={Dd.S(cap.X)} m {cap.ToHop}: N={Dd.S(cap.N, "0")} kN, M={Dd.S(cap.M, "0")} kNm";
             Kq.Bang.Add(new DongTongHop("Cột", TenNhom(nhom), tm.ViTri, tm.TietDien, tm.CotThep, tm.HeSoMax, tm.NoiLucChiPhoi, tm.KetLuan));
             return (B, H);

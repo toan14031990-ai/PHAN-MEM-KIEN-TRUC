@@ -179,6 +179,13 @@ namespace NhaXuong.Structural.Btct
             tm.TieuDe("Kết luận");
             tm.Viet($"Sàn văn phòng dày {hs:0} mm; thép dưới lớn nhất Ø{ds.Max(r => r.TX.Phi):0}…, chi tiết từng ô theo bảng. Hệ số sử dụng lớn nhất {Dd.S(tm.HeSoMax, "0.00")} – {tm.KetLuan}.");
             tm.CotThep = $"dưới Ø{g.TX.Phi:0}a{g.TX.S:0} / Ø{g.TY.Phi:0}a{g.TY.S:0} (ô {g.O.Ten})";
+            {
+                // Lưới dưới: thép dày nhất (As/m lớn nhất) trong mọi ô, hai phương; thép gối: lớn nhất trong mọi cạnh ngàm.
+                var duoi = ds.SelectMany(r => new[] { r.TX, r.TY }).OrderByDescending(t => t.Phi * t.Phi / t.S).First();
+                var goi = ds.SelectMany(r => new[] { (r.MxTrai, r.TTrai), (r.MxPhai, r.TPhai), (r.MyDuoi, r.TDuoi), (r.MyTren, r.TTren) }).Where(x => x.Item1 < 0).Select(x => x.Item2).OrderByDescending(t => t.Phi * t.Phi / t.S).ToList();
+                Kq.ThepSanDuoi = new NhaXuong.Core.MoHinh.ThepLuoiKhaiBao { Phi = duoi.Phi, Buoc = duoi.S };
+                Kq.ThepSanTren = goi.Count == 0 ? null : new NhaXuong.Core.MoHinh.ThepLuoiKhaiBao { Phi = goi[0].Phi, Buoc = goi[0].S };
+            }
             tm.NoiLucChiPhoi = $"ô {g.O.Ten}: Mx = {Dd.S(g.Mx, "0.##")}, My = {Dd.S(g.My, "0.##")} kNm/m";
             Kq.Bang.Add(new DongTongHop("Sàn", "Sàn văn phòng", tm.ViTri, tm.TietDien, tm.CotThep, tm.HeSoMax, tm.NoiLucChiPhoi, tm.KetLuan));
             return hs;

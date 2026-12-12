@@ -45,6 +45,9 @@ Cách dùng:
                                                    thuyết minh Word/PDF, bảng tiết diện (xem: nhaxuong thietke --help)
   nhaxuong etabs <tep.json> --xuat <ten.e2k>         Xuất mô hình kết cấu ra ETABS .e2k (lưới, nút, thanh, tiết diện, gối, tải, tổ hợp)
                                                    + giá trị kỳ vọng để kiểm chứng chéo (xem: nhaxuong etabs --help)
+  nhaxuong hosokc <tep.json> --pdf <ten.pdf>        BỘ HỒ SƠ KẾT CẤU theo tiết diện đã tính: thiết kế thép → BTCT + móng,
+                                                   bản vẽ KC PDF + DXF (bìa, danh mục, ghi chú, cảnh báo), thuyết minh
+                                                   một tập có mục lục (xem: nhaxuong hosokc --help)
 
 Tuỳ chọn:
   --ty-le <100|200|…>        Cố định tỷ lệ (mặc định: tự chọn 1:100 hoặc 1:200)
@@ -74,6 +77,7 @@ Tuỳ chọn riêng của lệnh xuat:
             if (args[0] == "thietke-btct") return LenhThietKeBtct.Chay(args.Skip(1).ToArray());
             if (args[0] == "thietke") return LenhThietKe.Chay(args.Skip(1).ToArray());
             if (args[0] == "etabs") return LenhEtabs.Chay(args.Skip(1).ToArray());
+            if (args[0] == "hosokc") return LenhHoSoKetCau.Chay(args.Skip(1).ToArray());
             try
             {
                 var lenh = args[0];
@@ -299,6 +303,8 @@ Tuỳ chọn riêng của lệnh xuat:
             if (tc.TryGetValue("png", out var png) && png != null) PdfRaPng(pdf, png);
             return loi.Count > 0 ? 3 : 0;
         }
+
+        public static void PdfRaPngCong(string pdf, string thuMuc) => PdfRaPng(pdf, thuMuc);
 
         private static void PdfRaPng(string pdf, string thuMuc)
         {

@@ -272,7 +272,7 @@ namespace NhaXuong.Drawing.BanVe.KetCau
                     _to.Them(new DuongThang("KC-CHITIET", dich, mep) { Nhom = nhom });
                     _to.Them(new DuongTron("KC-CHITIET", dich, 0.4 * _s) { Nhom = nhom });
                     _to.Them(new Chu { Lop = "KC-CHITIET", NoiDung = so.ToString(), ViTri = new Diem(tam.X, tam.Y + 1.5 * _s), ChieuCao = G(2.2), CanLe = CanLe.Giua, KieuChu = "NX_TIEUDE", Nhom = nhom });
-                    _to.Them(new Chu { Lop = "KC-CHITIET", NoiDung = to, ViTri = new Diem(tam.X, tam.Y - 1.5 * _s), ChieuCao = G(1.5), CanLe = CanLe.Giua, Nhom = nhom });
+                    _to.Them(new Chu { Lop = "KC-CHITIET", NoiDung = to.Contains("KC-") ? to.Substring(to.LastIndexOf("KC-", StringComparison.Ordinal)) : to, ViTri = new Diem(tam.X, tam.Y - 1.5 * _s), ChieuCao = G(1.8), CanLe = CanLe.Giua, Nhom = nhom });
                     _daDat.Add(hop);
                     return;
                 }
