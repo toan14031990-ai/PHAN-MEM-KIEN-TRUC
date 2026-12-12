@@ -9,5 +9,6 @@
     <ProjectReference Include="..\NhaXuong.Core\NhaXuong.Core.csproj" />
     <ProjectReference Include="..\NhaXuong.Drawing\NhaXuong.Drawing.csproj" />
     <ProjectReference Include="..\NhaXuong.Structural\NhaXuong.Structural.csproj" />
+    <ProjectReference Include="..\NhaXuong.Ifc\NhaXuong.Ifc.csproj" />
   </ItemGroup>
 </Project>

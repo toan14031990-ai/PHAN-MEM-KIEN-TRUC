@@ -1,0 +1,394 @@
+using System;
+using System.Collections.Generic;
+using System.Globalization;
+using System.Linq;
+using NhaXuong.Core.CauHinh;
+using NhaXuong.Core.KetCau;
+using NhaXuong.Core.MoHinh;
+using NhaXuong.Core.QuyTac;
+
+namespace NhaXuong.Core.MoHinh3D
+{
+    /// <summary>Dựng <see cref="MoHinh3D"/> từ mô hình đã dựng: lưới trục, cao độ, cột, kèo, dầm, xà gồ, giằng (mô hình kết cấu),
+    /// tường, cửa, nền, sàn, mái (mô hình kiến trúc), móng, cọc, giằng móng. Không tính lại gì: mọi toạ độ, tiết diện lấy từ
+    /// <see cref="MoHinhDaDung"/> nên khớp bản vẽ, thuyết minh và thống kê.</summary>
+    public static class DungMoHinh3D
+    {
+        public const string Mong = "MONG", Tang1 = "T1", Vai = "VAI", Mai = "MAI";
+        /// <summary>Lưới trục vươn ra ngoài trục biên (mm).</summary>
+        public const double VuonTruc = 3000;
+
+        private static string S(double v, string f = "0.###") => v.ToString(f, CultureInfo.InvariantCulture);
+        private static string CaoDoChu(double mm) => Math.Abs(mm) < 0.5 ? "±0.000" : (mm / 1000).ToString("+0.000;-0.000", CultureInfo.InvariantCulture);
+
+        public static MoHinh3D Dung(MoHinhDaDung m)
+        {
+            var ct = m.CongTrinh;
+            var kc = m.KetCau;
+            var kt = m.KienTruc;
+            var mai = kt.Mai;
+            var q = m.QuyTacKetCau;
+            var kq = new MoHinh3D
+            {
+                TenCongTrinh = string.IsNullOrWhiteSpace(ct.ThongTin.Ten) ? "NHÀ XƯỞNG" : ct.ThongTin.Ten,
+                HangMuc = ct.ThongTin.HangMuc, DiaDiem = ct.ThongTin.DiaDiem?.Ten ?? "", ChuDauTu = ct.ThongTin.ChuDauTu,
+                MaHoSo = ct.ThongTin.MaHoSo, CotNen = ct.ThongTin.CotNen,
+                VatLieuKhung = kc.VatLieuKhung, TietDienDaTinh = kc.TietDienDaTinh, NguonTietDien = kc.GhiChuNguonTietDien,
+            };
+            string thep = "Thép " + q.Thep.MacThep, beTong = "Bê tông " + q.Thep.CapBeTong;
+            string VL(TietDienKc t) => t.VatLieu == VatLieuKc.Thep ? thep : beTong;
+            var dungMa = new HashSet<string>();
+            T Them<T>(T p) where T : PhanTu3D
+            {
+                string goc = p.Ma; int i = 1;
+                while (!dungMa.Add(p.Ma)) p.Ma = $"{goc}#{++i}";
+                kq.PhanTu.Add(p);
+                return p;
+            }
+
+            // ─────────── lưới trục ───────────
+            var l = m.LuoiTruc;
+            double xMin = l.TrucNgang.Min(t => t.ToaDo) - VuonTruc, xMax = l.TrucNgang.Max(t => t.ToaDo) + VuonTruc;
+            double yMin = l.TrucDoc.Min(t => t.ToaDo) - VuonTruc, yMax = l.TrucDoc.Max(t => t.ToaDo) + VuonTruc;
+            foreach (var t in l.TrucNgang) kq.Truc.Add(new Truc3D { Ten = t.Ten, Ngang = true, ToaDo = t.ToaDo, Tu = yMin, Den = yMax, LaTrucPhu = t.LaTrucPhu });
+            foreach (var t in l.TrucDoc) kq.Truc.Add(new Truc3D { Ten = t.Ten, Ngang = false, ToaDo = t.ToaDo, Tu = xMin, Den = xMax, LaTrucPhu = t.LaTrucPhu });
+
+            // ─────────── cao độ ───────────
+            var vp = ct.KhoiVanPhong;
+            double ZSanTang(int tang)
+            {
+                if (vp == null || tang <= 1) return tang <= 1 && vp != null ? vp.CotNenTang1 : 0;
+                double z = vp.CotNenTang1;
+                for (int k = 1; k < tang; k++) z += vp.CaoTang(k);
+                return z;
+            }
+            string MaTang(int tang) => tang <= 1 ? Tang1 : "T" + tang;
+            kq.CaoDo.Add(new CaoDo3D { Ma = Mong, Ten = $"MÓNG (ĐÁY {CaoDoChu(kc.ZDayMong)})", Z = kc.ZDayMong });
+            kq.CaoDo.Add(new CaoDo3D { Ma = Tang1, Ten = "TẦNG 1 – NỀN ±0.000", Z = 0 });
+            foreach (var (tang, z) in kc.SanVanPhong)
+                kq.CaoDo.Add(new CaoDo3D { Ma = MaTang(tang), Ten = $"TẦNG {tang} VĂN PHÒNG {CaoDoChu(z)}", Z = z });
+            double? zVai = kc.DamCauTrucDs.Count > 0 ? kc.DamCauTrucDs.Min(d => d.ZTren - d.TietDien.H) : null;
+            if (zVai is double zv) kq.CaoDo.Add(new CaoDo3D { Ma = Vai, Ten = $"VAI CỘT {CaoDoChu(zv)}", Z = zv });
+            kq.CaoDo.Add(new CaoDo3D { Ma = Mai, Ten = $"ĐỈNH CỘT {CaoDoChu(mai.CaoDoDinhCot)}", Z = mai.CaoDoDinhCot });
+            kq.CaoDo.Sort((a, b) => a.Z.CompareTo(b.Z));
+
+            // ─────────── cột ───────────
+            var cotTheoDinhVi = new Dictionary<CotDinhVi, Thanh3D>();
+            foreach (var c in kc.Cot)
+            {
+                var cv = c.Cot;
+                var nhom = cv.Loai switch { LoaiCot.Hoi => NhomPhanTu.CotHoi, LoaiCot.VanPhong => NhomPhanTu.CotVanPhong, _ => NhomPhanTu.Cot };
+                string loai = cv.Loai switch { LoaiCot.Bien => "biên", LoaiCot.Giua => "giữa", LoaiCot.Hoi => "hồi", _ => "văn phòng" };
+                var t = Them(new Thanh3D
+                {
+                    Ma = $"COT/{cv.ViTri}{(cv.TaiKheNhiet ? (cv.X < l.Tim(cv.TrucNgang)!.ToaDo ? "a" : "b") : "")}", KyHieu = c.Ma,
+                    Ten = $"Cột {loai} {c.Ma} {cv.ViTri}", Nhom = nhom, Tang = Tang1, ViTri = cv.ViTri,
+                    Dau = new Diem3(cv.X, cv.Y, c.ZChan), Cuoi = new Diem3(cv.X, cv.Y, c.ZDinh),
+                    TdDau = c.TietDien, TdCuoi = c.TietDien, VatLieu = VL(c.TietDien),
+                    // Cột khung: h theo Y (uốn trong mặt phẳng khung); cột hồi đặt xoay: h theo X (chịu gió lên tường hồi).
+                    HuongCao = cv.Loai == LoaiCot.Hoi ? Diem3.TrucX : Diem3.TrucY,
+                    BenNgoai = cv.Loai != LoaiCot.VanPhong && cv.Loai != LoaiCot.Giua,
+                });
+                t.ThuocTinh["LienKetChan"] = c.Chan == LienKetGoi.Ngam ? "ngàm" : "khớp";
+                cotTheoDinhVi[cv] = t;
+            }
+
+            // ─────────── kèo / dầm mái (khung ngang) ───────────
+            var keo = kc.Keo;
+            foreach (var k in kc.KhungNgang)
+            {
+                var cotNut = k.Thanh.Where(t => t.Loai == LoaiThanhKhung.Cot).GroupBy(t => t.NutCuoi).ToDictionary(g => g.Key, g => g.First());
+                var dinhCot = new HashSet<int>(k.Thanh.Where(t => t.Loai == LoaiThanhKhung.Cot).Select(t => t.NutCuoi)
+                    .Where(n => !k.Thanh.Any(t => t.Loai == LoaiThanhKhung.Cot && t.NutDau == n)));
+                foreach (var t in k.Thanh.Where(t => t.Loai == LoaiThanhKhung.Keo))
+                {
+                    var a = k.TimNut(t.NutDau); var b = k.TimNut(t.NutCuoi);
+                    var pa = new Diem3(k.X, a.Y, a.Z); var pb = new Diem3(k.X, b.Y, b.Z);
+                    var d = (pb - pa).DonVi;
+                    // Cắt kèo tại mặt cột (đầu kèo gối lên đỉnh cột): dời theo trục kèo sao cho hình chiếu bằng = h/2 cột.
+                    double CatTai(int nut) => dinhCot.Contains(nut) && cotNut.TryGetValue(nut, out var tc) ? tc.TietDienCuoi.H / 2 : 0;
+                    double ca = CatTai(t.NutDau), cb = CatTai(t.NutCuoi);
+                    if (Math.Abs(d.Y) > 1e-9) { pa = pa + d * (ca / Math.Abs(d.Y)); pb = pb - d * (cb / Math.Abs(d.Y)); }
+                    var len = (pb - pa).DonVi;
+                    var tk = Them(new Thanh3D
+                    {
+                        Ma = $"KEO/{k.Ten}/{t.Ma}", KyHieu = t.Ma, Ten = $"{(k.VatLieu == VatLieuKc.Thep ? "Kèo" : "Dầm mái")} {t.Ma} ({k.Ten})",
+                        Nhom = NhomPhanTu.Keo, Tang = Mai, ViTri = $"trục {k.Truc}, {t.ViTri}",
+                        Dau = pa, Cuoi = pb, TdDau = t.TietDienDau, TdCuoi = t.TietDienCuoi, VatLieu = VL(t.TietDienDau),
+                        HuongCao = LenVuongGoc(len),
+                        // Đường nút là tim kèo (mặt trên kèo hạ h/2): tiết diện nách sâu hơn dời xuống để mặt trên phẳng.
+                        LechDau = Math.Max(0, (t.TietDienDau.H - keo.H) / 2), LechCuoi = Math.Max(0, (t.TietDienCuoi.H - keo.H) / 2),
+                    });
+                    if (t.KhopDau || t.KhopCuoi) tk.ThuocTinh["LienKet"] = "khớp với cột";
+                }
+            }
+
+            // ─────────── dầm cầu trục, dầm văn phòng, giằng móng ───────────
+            void Dam(DamKc dk, NhomPhanTu nhom, string tang, string ten, string ma)
+            {
+                double zc = dk.ZTren - dk.TietDien.H / 2;
+                var t = Them(new Thanh3D
+                {
+                    Ma = ma, KyHieu = dk.Ma, Ten = ten, Nhom = nhom, Tang = tang, ViTri = $"({S(dk.X0, "0")}, {S(dk.Y0, "0")}) – ({S(dk.X1, "0")}, {S(dk.Y1, "0")})",
+                    Dau = new Diem3(dk.X0, dk.Y0, zc), Cuoi = new Diem3(dk.X1, dk.Y1, zc), TdDau = dk.TietDien, TdCuoi = dk.TietDien,
+                    VatLieu = VL(dk.TietDien), HuongCao = Diem3.TrucZ,
+                });
+                t.ThuocTinh["CaoDoMatTren"] = CaoDoChu(dk.ZTren);
+            }
+            foreach (var d in kc.DamCauTrucDs) Dam(d, NhomPhanTu.DamCauTruc, zVai.HasValue ? Vai : Tang1, $"Dầm cầu trục {d.Ma}", $"DCT/{d.Ma}");
+            foreach (var d in kc.DamVanPhong) Dam(d, NhomPhanTu.DamVanPhong, MaTang(d.Tang), $"Dầm sàn văn phòng {d.Ma}", $"DVP/{d.Ma}");
+            int ig = 0;
+            foreach (var d in kc.GiangMong) Dam(d, NhomPhanTu.GiangMong, Mong, $"Giằng móng {d.Ma}-{++ig}", $"DGM/{ig}");
+
+            // ─────────── xà gồ mái (nằm trên mặt kèo, bụng vuông góc mặt mái) ───────────
+            int ix = 0;
+            foreach (var h in kc.XaGoMaiDs)
+            {
+                var mm = mai.Mat[h.Mat];
+                double doc = (mm.Zt1 - mm.Zt0) / (mm.Y1 - mm.Y0);
+                var n = new Diem3(0, -doc, 1).DonVi; // pháp tuyến mặt mái (hướng lên)
+                var td = kc.XaGoMai;
+                var p0 = new Diem3(h.X0, h.Y, h.Z) + n * (td.H / 2);
+                Them(new Thanh3D
+                {
+                    Ma = $"XGM/{h.Mat}/{++ix}", KyHieu = "XG", Ten = $"Xà gồ mái {td.Ten} (mặt {h.Mat + 1}, Y = {S(h.Y, "0")})", Nhom = NhomPhanTu.XaGoMai, Tang = Mai,
+                    Dau = p0, Cuoi = p0 + new Diem3(h.X1 - h.X0, 0, 0), TdDau = td, TdCuoi = td, VatLieu = thep, HuongCao = n, ViTri = $"Y = {S(h.Y, "0")}",
+                });
+            }
+
+            // ─────────── xà gồ tường (bụng nằm ngang, ra ngoài mép cột) ───────────
+            var docTruc = l.TrucDocChinh.ToList(); var ngangTruc = l.TrucNgangChinh.ToList();
+            int it = 0;
+            foreach (var h in kc.XaGoTuongDs)
+            {
+                var td = kc.XaGoTuong;
+                var tr = l.Tim(h.Mat);
+                if (tr == null) continue;
+                Diem3 ra, p0, p1;
+                if (h.DocNha)
+                {
+                    ra = tr.ToaDo <= docTruc[0].ToaDo + 1 ? -Diem3.TrucY : Diem3.TrucY;
+                    p0 = new Diem3(h.S0, tr.ToaDo, h.Z); p1 = new Diem3(h.S1, tr.ToaDo, h.Z);
+                }
+                else
+                {
+                    ra = tr.ToaDo <= ngangTruc[0].ToaDo + 1 ? -Diem3.TrucX : Diem3.TrucX;
+                    p0 = new Diem3(tr.ToaDo, h.S0, h.Z); p1 = new Diem3(tr.ToaDo, h.S1, h.Z);
+                }
+                var lech = ra * (td.H / 2);
+                Them(new Thanh3D
+                {
+                    Ma = $"XGT/{h.Mat}/{++it}", KyHieu = "XGT", Ten = $"Xà gồ tường {td.Ten} trục {h.Mat} {CaoDoChu(h.Z)}", Nhom = NhomPhanTu.XaGoTuong, Tang = Tang1,
+                    Dau = p0 + lech, Cuoi = p1 + lech, TdDau = td, TdCuoi = td, VatLieu = thep, HuongCao = ra, ViTri = $"trục {h.Mat}", BenNgoai = true,
+                });
+            }
+
+            // ─────────── giằng, thanh chống ───────────
+            void Thanh(ThanhKhongGian g, NhomPhanTu nhom, string tang, string ten, string ma)
+            {
+                var a = new Diem3(g.X0, g.Y0, g.Z0); var b = new Diem3(g.X1, g.Y1, g.Z1);
+                Them(new Thanh3D
+                {
+                    Ma = ma, KyHieu = g.Ma, Ten = ten, Nhom = nhom, Tang = tang, Dau = a, Cuoi = b, TdDau = g.TietDien, TdCuoi = g.TietDien,
+                    VatLieu = thep, HuongCao = LenVuongGoc((b - a).DonVi), ViTri = g.Mat,
+                });
+            }
+            int n1 = 0, n2 = 0, n3 = 0, n4 = 0;
+            foreach (var g in kc.ThanhChongXaGoDs) Thanh(g, NhomPhanTu.ThanhChongXaGo, Mai, $"Thanh chống xà gồ {g.TietDien.Ten}", $"TCXG/{++n1}");
+            foreach (var g in kc.GiangMaiDs) Thanh(g, NhomPhanTu.GiangMai, Mai, $"Giằng mái {g.TietDien.Ten}", $"GMAI/{++n2}");
+            foreach (var g in kc.GiangCotDs) Thanh(g, NhomPhanTu.GiangCot, Tang1, $"Giằng cột {g.TietDien.Ten} trục {g.Mat}", $"GCOT/{++n3}");
+            foreach (var g in kc.ThanhChongDs) Thanh(g, NhomPhanTu.ThanhChong, Mai, $"{(g.Ma == "CN" ? "Thanh chống nóc" : "Thanh chống đỉnh cột")} {g.TietDien.Ten}", $"TC/{++n4}");
+
+            // ─────────── mái ───────────
+            double dayMai = DayMai(mai);
+            for (int i = 0; i < mai.Mat.Count; i++)
+            {
+                var mm = mai.Mat[i];
+                var p = Them(new MatMai3D
+                {
+                    Ma = $"MAI/{i + 1}", KyHieu = "MÁI", Ten = $"Mặt mái {i + 1} ({mai.LoaiTon} {S(mai.DayTon, "0.##")} mm, dốc {S(mai.DoDoc, "0.#")}%)", Nhom = NhomPhanTu.MaiTon, Tang = Mai,
+                    X0 = mai.XMin, X1 = mai.XMax, Y0 = mm.Y0, Y1 = mm.Y1, Z0 = mm.Zt0 + mai.DayMaiDung, Z1 = mm.Zt1 + mai.DayMaiDung, Day = dayMai,
+                    VatLieu = $"Tôn {mai.LoaiTon} {S(mai.DayTon, "0.##")} mm", ChiuLuc = false, BenNgoai = true,
+                });
+                if (mai.LopMai.Count > 0) p.ThuocTinh["CacLop"] = string.Join("; ", mai.LopMai);
+            }
+
+            // ─────────── nền, sàn văn phòng ───────────
+            var nen = kt.Nen;
+            if (nen.XMax > nen.XMin)
+            {
+                var s = Them(new San3D
+                {
+                    Ma = "NEN", KyHieu = "NỀN", Ten = $"Nền xưởng dày {S(mai.DayNen, "0")}", Nhom = NhomPhanTu.NenXuong, Tang = Tang1,
+                    Bien = HopCN(nen.XMin, nen.YMin, nen.XMax, nen.YMax), ZMat = 0, Day = mai.DayNen, VatLieu = beTong, ChiuLuc = false,
+                });
+                if (mai.LopNen.Count > 0) s.ThuocTinh["CacLop"] = string.Join("; ", mai.LopNen);
+            }
+            if (kc.PhamViVanPhong is (double vx0, double vy0, double vx1, double vy1))
+            {
+                double e = kc.DamVanPhong.Count > 0 ? kc.DamVanPhong[0].TietDien.B / 2 : 0;
+                foreach (var (tang, z) in kc.SanVanPhong)
+                {
+                    var s = Them(new San3D
+                    {
+                        Ma = $"SAN/T{tang}", KyHieu = $"S{tang}", Ten = $"Sàn văn phòng tầng {tang} dày {S(kc.SanDay, "0")}", Nhom = NhomPhanTu.SanVanPhong, Tang = MaTang(tang),
+                        Bien = HopCN(vx0 - e, vy0 - e, vx1 + e, vy1 + e), ZMat = z, Day = kc.SanDay, VatLieu = beTong,
+                    });
+                    var th = kt.Thang;
+                    if (th != null && tang > th.TangTu && tang <= th.TangDen)
+                        s.Lo.Add(HopCN(Math.Min(th.X0, th.X1), Math.Min(th.Y0, th.Y1), Math.Max(th.X0, th.X1), Math.Max(th.Y0, th.Y1)));
+                    if (kc.SanThep.DaTinh) s.ThuocTinh["CotThep"] = $"dưới Φ{S(kc.SanThep.PhiDuoi)}a{S(kc.SanThep.BuocDuoi)}, trên Φ{S(kc.SanThep.PhiTren)}a{S(kc.SanThep.BuocTren)}";
+                }
+            }
+
+            // ─────────── tường ───────────
+            double ZSeno = mai.Moc(TenCaoDo.DinhSeno)?.CaoDo ?? double.NaN;
+            bool seno = mai.DiemMai == KieuDiemMai.Seno;
+            double ZDuoiMai(double y) => mai.Zs(y) - dayMai;
+            var phanTuong = new Dictionary<TuongDinhVi, List<Tuong3D>>();
+            foreach (var w in kt.Tuong)
+            {
+                var ds = new List<Tuong3D>();
+                double len = w.ChieuDai;
+                double z0 = w.Loai == LoaiTuong.BaoChe ? 0 : ZSanTang(w.TangTu);
+                if (w.Loai == LoaiTuong.VachNgan && vp == null) z0 = 0;
+                string vlXay = w.VatLieu switch
+                {
+                    VatLieuCat.GachDac => "Gạch đặc", VatLieuCat.GachRong => "Gạch rỗng", VatLieuCat.Block => "Gạch block",
+                    VatLieuCat.ThachCao => "Vách thạch cao", VatLieuCat.Panel => "Tấm panel", _ => "Tôn",
+                };
+                Tuong3D Tao(string hau, NhomPhanTu nhom, double day, Diem2 lech, double zc, List<(double, double)> dinh, string vl, string ten) => new()
+                {
+                    Ma = $"TUONG/{w.Ma}{hau}", MaGoc = w.Ma, KyHieu = w.Ma, Ten = ten, Nhom = nhom, Tang = MaTang(w.Loai == LoaiTuong.BaoChe ? 1 : w.TangTu),
+                    Dau = w.Dau + lech, Cuoi = w.Cuoi + lech, Day = day, ZChan = zc, Dinh = dinh, PhapTuyenTrong = w.PhapTuyenTrong,
+                    LoaiTuong = w.Loai, Truc = w.Truc, VatLieu = vl, ChiuLuc = false, BenNgoai = w.Loai == LoaiTuong.BaoChe,
+                };
+                // Đỉnh phần tấm tường bao: theo mặt dưới lớp mái (tường hồi theo dốc mái), tường dọc có sênô lên tới đỉnh sênô.
+                List<(double, double)> DinhBao()
+                {
+                    var dsS = new SortedSet<double> { 0, len };
+                    if (!w.Ngang)
+                        foreach (var y in mai.Mat.SelectMany(x => new[] { x.Y0, x.Y1 }).Concat(mai.Noc))
+                        {
+                            double sy = (y - w.Dau.Y) / (w.Cuoi.Y - w.Dau.Y) * len;
+                            if (sy > 1 && sy < len - 1) dsS.Add(Math.Round(sy, 1));
+                        }
+                    return dsS.Select(sv =>
+                    {
+                        var p = w.DiemTai(sv);
+                        double z = w.Ngang && seno && !double.IsNaN(ZSeno) ? ZSeno : ZDuoiMai(p.Y);
+                        return (sv, Math.Round(z, 1));
+                    }).ToList();
+                }
+                List<(double, double)> Phang(double z) => new() { (0, Math.Round(z, 1)), (len, Math.Round(z, 1)) };
+                if (w.Loai == LoaiTuong.BaoChe)
+                {
+                    bool coXay = w.CaoXay > 0;
+                    if (coXay)
+                        ds.Add(Tao("/XAY", NhomPhanTu.TuongXay, w.Day, new Diem2(0, 0), 0, Phang(w.CaoXay), vlXay, $"Tường bao {vlXay.ToLowerInvariant()} {S(w.Day, "0")} trục {w.Truc} (cao {S(w.CaoXay, "0")})"));
+                    var tam = coXay ? w.PhanTren : w.LoaiTam;
+                    if (tam != LoaiTamBaoChe.Khong)
+                    {
+                        double day = coXay ? Math.Max(w.DayPhanTren, 0.45) : w.Day;
+                        // mép ngoài phần tấm trùng mép ngoài tường xây
+                        var lech = coXay ? w.PhapTuyenTrong * (-(w.Day - day) / 2) : new Diem2(0, 0);
+                        var dinh = DinhBao();
+                        if (dinh.All(d => d.Item2 > w.CaoXay + 1))
+                            ds.Add(Tao("/TAM", NhomPhanTu.TuongTam, day, lech, coXay ? w.CaoXay : 0, dinh, $"Tấm bao che {tam}", $"Tấm bao che {tam} trục {w.Truc}"));
+                    }
+                }
+                else
+                {
+                    double h = w.CaoXay;
+                    if (w.Loai == LoaiTuong.VanPhong && vp != null) h = ZSanTang(w.TangDen + 1) - z0;
+                    var nhom = w.Loai == LoaiTuong.VachNgan ? NhomPhanTu.VachNgan : NhomPhanTu.TuongXay;
+                    string loai = w.Loai == LoaiTuong.VachNgan ? "Vách ngăn" : "Tường văn phòng";
+                    ds.Add(Tao("", nhom, w.Day, new Diem2(0, 0), z0, Phang(z0 + h), vlXay, $"{loai} {vlXay.ToLowerInvariant()} {S(w.Day, "0")} {w.Ma}"));
+                }
+                foreach (var t in ds.Where(t => t.ChieuDai > 1)) { Them(t); }
+                phanTuong[w] = ds.Where(t => t.ChieuDai > 1).ToList();
+            }
+
+            // ─────────── cửa ───────────
+            int ic = 0;
+            foreach (var c in kt.Cua)
+            {
+                if (c.Loai == LoaiCua.CuaTroi || c.Tuong == null || !phanTuong.TryGetValue(c.Tuong, out var phan) || phan.Count == 0) continue;
+                double zb = ZSanTang(c.Tang) + c.CaoDoBau;
+                if (c.Tuong.Loai == LoaiTuong.BaoChe) zb = c.CaoDoBau + (c.Tang > 1 ? ZSanTang(c.Tang) : 0);
+                double zt = zb + c.Cao;
+                var (a, b) = c.KhoangMo;
+                // Tường chủ: phần chứa bậu; các phần khác giao với lỗ chỉ khoét lỗ.
+                var chu = phan.FirstOrDefault(t => zb >= t.ZChan - 1 && zb < t.ZDinh(c.T) - 1) ?? phan.OrderByDescending(t => Math.Min(zt, t.ZDinhMax) - Math.Max(zb, t.ZChan)).First();
+                bool di = c.LaCuaDi;
+                var cua = Them(new Cua3D
+                {
+                    Ma = $"CUA/{c.Ma}/{++ic}", KyHieu = c.Ma, Ten = $"{(di ? "Cửa đi" : "Cửa sổ")} {c.Ma} {S(c.Rong, "0")}x{S(c.Cao, "0")} ({c.ViTri})",
+                    Nhom = di ? NhomPhanTu.CuaDi : NhomPhanTu.CuaSo, LoaiCua = c.Loai, MaTuong = chu.Ma, Tang = MaTang(c.Tang), TangSo = c.Tang,
+                    Tam = chu.Dau + chu.Huong * c.T, HuongTuong = chu.Huong, PhapTuyenTrong = c.PhapTuyenTrong, Rong = c.Rong, Cao = c.Cao, ZBau = zb,
+                    DayTuong = chu.Day, VatLieu = c.VatLieu, ViTri = c.ViTri, ChiuLuc = false, BenNgoai = c.Tuong.Loai == LoaiTuong.BaoChe,
+                });
+                cua.ThuocTinh["LoaiCua"] = c.Loai.ToString();
+                foreach (var t in phan)
+                    if (zt > t.ZChan + 1 && zb < t.ZDinhMax - 1)
+                        t.Lo.Add(new Lo3D { S0 = a, S1 = b, Z0 = Math.Max(zb, t.ZChan), Z1 = Math.Min(zt, t.ZDinhMax), MaCua = t == chu ? cua.Ma : "" });
+            }
+
+            // ─────────── móng, cọc ───────────
+            int im = 0;
+            foreach (var md in kc.Mong)
+            {
+                var lm = kc.TimLoaiMong(md.Ma);
+                if (lm == null) continue;
+                double bx = md.Xoay ? lm.By : lm.Bx, by = md.Xoay ? lm.Bx : lm.By;
+                string loai = lm.Loai switch { LoaiMongDinhVi.Coc => "Đài cọc", LoaiMongDinhVi.Bang => "Móng băng", _ => "Móng đơn" };
+                var mg = Them(new Mong3D
+                {
+                    Ma = $"MONG/{md.Ma}/{++im}", KyHieu = md.Ma, Ten = $"{loai} {md.Ma} ({md.ViTri})", Nhom = NhomPhanTu.Mong, Tang = Mong, ViTri = md.ViTri,
+                    Loai = lm.Loai, X = md.X, Y = md.Y, Bx = bx, By = by, H = lm.H, ZDay = lm.ZDay, Xoay = md.Xoay, VatLieu = beTong,
+                    SuonB = lm.Loai == LoaiMongDinhVi.Bang ? lm.SuonB : 0, SuonH = lm.Loai == LoaiMongDinhVi.Bang ? lm.SuonH : 0,
+                });
+                double zCo = lm.ZDay + lm.H + (lm.Loai == LoaiMongDinhVi.Bang ? lm.SuonH : 0);
+                if (lm.ZMat > zCo + 1)
+                    foreach (var (dx, dy) in lm.CotTren)
+                        mg.CoMong.Add(new CoMong3D(md.X + (md.Xoay ? dy : dx), md.Y + (md.Xoay ? dx : dy), md.Xoay ? lm.CoBy : lm.CoBx, md.Xoay ? lm.CoBx : lm.CoBy, zCo, lm.ZMat));
+                mg.ThuocTinh["KichThuoc"] = $"{S(bx, "0")}x{S(by, "0")}x{S(lm.H, "0")}";
+                mg.ThuocTinh["NguonKichThuoc"] = lm.DaThietKe ? "đã tính (ketCau.mong)" : "sơ bộ";
+                int ik = 0;
+                foreach (var (dx, dy) in lm.Coc)
+                {
+                    var coc = Them(new Coc3D
+                    {
+                        Ma = $"COC/{md.Ma}/{im}/{++ik}", KyHieu = "CỌC", Ten = $"Cọc {S(lm.CanhCoc, "0")}x{S(lm.CanhCoc, "0")} L = {S(lm.DaiCoc / 1000, "0.#")} m ({md.Ma} {md.ViTri})",
+                        Nhom = NhomPhanTu.Coc, Tang = Mong, X = md.X + (md.Xoay ? dy : dx), Y = md.Y + (md.Xoay ? dx : dy), Canh = lm.CanhCoc,
+                        ZDinh = lm.ZDay, ZMui = lm.ZDay - lm.DaiCoc, MaDai = mg.Ma, VatLieu = beTong, ViTri = md.ViTri,
+                    });
+                    mg.MaCoc.Add(coc.Ma);
+                }
+            }
+
+            // ─────────── phần chưa xuất ───────────
+            if (mai.CuaTroi.Count > 0) kq.ChuaXuat.Add("Cửa trời / mái thông gió trên nóc (chỉ có trên bản vẽ mặt bằng mái, mặt cắt).");
+            if (mai.MangXoi.Count > 0) kq.ChuaXuat.Add("Máng xối, sênô, ống thoát nước mái.");
+            if (kt.CauThang.Count > 0) kq.ChuaXuat.Add("Cầu thang (có tờ chi tiết; mô hình 3D chỉ để lỗ sàn).");
+            if (kc.DamCauTrucDs.Count > 0) kq.ChuaXuat.Add("Ray cầu trục, vai cột (bản mã đỡ dầm cầu trục), cầu trục.");
+            kq.ChuaXuat.Add("Bản mã, bu lông liên kết, bản đế chân cột, cốt thép (chỉ ghi thuộc tính).");
+            return kq;
+        }
+
+        /// <summary>Véc tơ đơn vị vuông góc trục thanh, hướng lên nhiều nhất (thanh đứng: trục Y).</summary>
+        public static Diem3 LenVuongGoc(Diem3 truc)
+        {
+            var d = truc.DonVi;
+            var u = Diem3.TrucZ - d * d.Z;
+            if (u.DoDai < 1e-6) return Diem3.TrucY;
+            return u.DonVi;
+        }
+
+        /// <summary>Chiều dày đứng lớp mái trong mô hình 3D: phần trên xà gồ (tôn + cách nhiệt), tối thiểu 50 mm.</summary>
+        public static double DayMai(MoHinhMai mai) => Math.Round(Math.Min(150, Math.Max(50, mai.DayMaiDung - mai.KetCau.XaGoCao / mai.CosAlpha)), 1);
+
+        private static List<Diem2> HopCN(double x0, double y0, double x1, double y1) =>
+            new() { new(x0, y0), new(x1, y0), new(x1, y1), new(x0, y1) };
+    }
+}
