@@ -126,6 +126,46 @@ Vị trí mặt cắt và hướng nhìn mặt đứng lấy đúng ký hiệu �
 
 Mã thoát: `0` thành công · `1` sai cú pháp lệnh · `2` dữ liệu nhập có lỗi (thông báo chỉ rõ ô sai, ví dụ `khoiNha.nhip[1]`) · `3` đã xuất nhưng bước tự kiểm tra trình bày còn vấn đề.
 
+## Nhập nhanh: thư viện mẫu xưởng và ô mô tả (mốc 12)
+
+Không cần viết tệp JSON từ đầu: chọn một mẫu, hoặc viết một câu mô tả, phần mềm điền các ô rồi ghi tệp mô hình và kiểm tra ngay.
+
+```bash
+# Liệt kê 13 mẫu (thép 1 nhịp / nhiều nhịp / BTCT; có, không cầu trục; có, không văn phòng)
+nhaxuong mau
+# Nạp một mẫu: in các ô đã điền, ghi tệp mô hình
+nhaxuong mau T24-8-9-10T -o xuong.json
+# Ô mô tả bằng chữ (có dấu hoặc không dấu)
+nhaxuong mota "xưởng 48x96m nhịp 24 bước 8 cao 9m cầu trục 10T văn phòng 2 tầng đầu hồi" -o xuong.json
+# Bắt đầu từ mẫu, mô tả chỉ ghi đè các ô được nhắc tới
+nhaxuong mota "cao 9m cầu trục 10T" --mau T24-6-8-5T -o xuong.json
+# Sau đó dùng như mọi tệp mô hình
+nhaxuong ve xuong.json -o ket_qua
+```
+
+Lệnh `mota` in ba phần: **ĐÃ HIỂU** (ô ← đoạn chữ gốc), **CÁC Ô** (giá trị cuối kèm nguồn: mô tả / mẫu / mặc định / tự tính) và
+thông báo (phần chưa hiểu, giá trị đã suy ra, cảnh báo). Mã thoát 2 nếu mô hình có lỗi.
+
+Bộ đọc hiểu các cách viết sau (không phân biệt hoa thường, có dấu hay không dấu):
+
+| Ô | Ví dụ |
+|---|---|
+| Kích thước | `48x96m`, `48 × 96`, `rộng 48m dài 96m`, `2x30x120` (số nhịp × nhịp × dài) |
+| Nhịp | `nhịp 24`, `2 nhịp 24m`, `2 nhịp x 18m`, `nhịp 2x24`, `nhịp 24+30`, `3 nhịp` (chia đều bề rộng) |
+| Bước, cao | `bước 8`, `bước cột 7,5m`, `cao 9m`, `cao độ đỉnh cột +9.000`, `cao đỉnh mái 12m` (tự suy ra đỉnh cột) |
+| Cầu trục | `cầu trục 10T`, `2 cầu trục 5 tấn`, `cầu trục 10/3,2T`, `… mỗi nhịp`, `… ở nhịp 2`, `chế độ nặng`, `không cầu trục` |
+| Văn phòng | `văn phòng 2 tầng`, `văn phòng 12m 2 tầng`, `đầu hồi` / `đầu hồi phải`, `tầng cao 3,3m`, `không văn phòng` |
+| Khác | `khung BTCT` / `thép tiền chế`, `dốc mái 8%`, `có cửa trời`, `vùng gió II-B`, `địa hình C`, `tại KCN Quế Võ, Bắc Ninh`, tên đầu câu (`Xưởng cơ khí …`) |
+
+Đơn vị: có `mm` là mm, có `m` là mét; số trần ≤ 200 hiểu là mét, lớn hơn là mm. Từ nào không khớp mẫu câu nào được báo "Chưa hiểu"
+để người dùng kiểm tra, phần mềm không đoán.
+
+Khi dựng mô hình từ các ô: ô trống lấy mặc định và ghi rõ; chưa nhập nhịp thì chia bề rộng theo nhịp tối đa (thép 36 m, BTCT 24 m);
+đỉnh ray và λ cầu trục tự chọn bằng bộ kiểm tra khe hở cầu trục của mô hình (mốc 3), lấy đỉnh ray cao nhất còn đạt; văn phòng đặt ở
+đầu hồi, ưu tiên nhịp không có cầu trục, chiều dài làm tròn theo bước cột (cảnh báo nếu văn phòng nằm dưới đường chạy cầu trục);
+nhà dài tự khai báo thêm khoang giằng để khoảng cách giữa hai khoang ≤ 60 m. Thư viện mẫu là `src/NhaXuong.Core/CauHinh/thu_vien_mau.json`;
+công ty chép tệp này, sửa / thêm mẫu và dùng `--thu-vien <tep.json>`. Tệp mô hình của 13 mẫu có sẵn trong `mau/thu_vien_mau/`.
+
 ## Tải trọng và tổ hợp
 
 ```bash
@@ -312,9 +352,11 @@ NhaXuong.sln
 │  ├─ LuuTru/               Đọc/ghi JSON có phiên bản schema
 │  ├─ QuyTac/BoTriKienTruc*  Tường bao, vách, văn phòng, tự bố trí + kiểm tra cửa, mã cửa, nền, ký hiệu mặt cắt/đứng,
 │  │                         mái (BoTriKienTruc.Mai: mặt mái, máng xối, ống thoát nước, cửa trời, tấm lấy sáng, cao độ, khe hở cầu trục)
+│  ├─ NhapNhanh/            Mốc 12: ThongSoNhanh (các ô nhập nhanh), ThuVienMau (thư viện mẫu xưởng), DocMoTa (đọc mô tả bằng chữ),
+│  │                         DungTuThongSo (ô → CongTrinh, tự chọn đỉnh ray theo khe hở, văn phòng, khoang giằng)
 │  ├─ KetCau/               Mô hình kết cấu (MoHinhKetCau: khung ngang, cột, dầm cầu trục, xà gồ, giằng, móng, văn phòng, cốt thép sơ bộ, kiểm tra)
 │  │                         và DungKetCau (dựng từ lưới trục / cột / mái kiến trúc + ket_cau.json)
-│  └─ CauHinh/              quy_tac_thiet_ke.json, kien_truc.json, ket_cau.json (nhúng sẵn): bước quy chuẩn, giới hạn khe nhiệt kèm nguồn TCVN, quy tắc kiến trúc
+│  └─ CauHinh/              quy_tac_thiet_ke.json, kien_truc.json, ket_cau.json, thu_vien_mau.json (nhúng sẵn): bước quy chuẩn, giới hạn khe nhiệt kèm nguồn TCVN, quy tắc kiến trúc
 ├─ src/NhaXuong.Drawing     net48 + net8.0 (netDxf chỉ phát hành cho net48/net6+)
 │  ├─ TrungGian/            Lớp vẽ trung gian: đường, đa tuyến, chữ, kích thước, tô, block, tờ giấy
 │  ├─ BoGhi/                IBoGhiBanVe + BoGhiDxf (netDxf), BoGhiHoSoDxf (layout + viewport mỗi tờ), BoGhiPdf (PDFsharp, vector)

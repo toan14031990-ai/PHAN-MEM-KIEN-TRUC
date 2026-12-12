@@ -458,3 +458,54 @@ Nhánh gốc: `claude/project-thread-10izzh` = nhánh PR 12 (`claude/project-thr
 - Móng băng và móng đơn ghép nhiều cột giữ kích thước sơ bộ (ghi chú trên bản vẽ); đài cọc ghép chỉ nhân số cọc, kỹ sư kiểm tra đài.
 - Khung thép được thiết kế trước, BTCT văn phòng sau (chưa lặp lại khung thép khi văn phòng đổi độ cứng).
 - Thép cổ móng, giằng móng theo cấu tạo; Word cần cho phép cập nhật trường khi mở để mục lục đúng số trang của Word.
+
+## Mốc 12 – Luồng B: Thư viện mẫu xưởng + ô mô tả bằng chữ (hoàn thành, chờ anh dùng thử)
+
+Nhánh gốc: `claude/project-thread-10izzh` (PR 14, mốc 8 luồng A). Không sửa tệp Core có sẵn (luồng A rà soát làm chủ Core): mã mới nằm
+trong thư mục riêng `src/NhaXuong.Core/NhapNhanh/`, cấu hình mới `CauHinh/thu_vien_mau.json`, lệnh mới `src/NhaXuong.Cli/LenhNhapNhanh.cs`;
+`Program.cs` chỉ thêm 2 dòng gọi lệnh và dòng hướng dẫn.
+
+### Đã làm
+- **Các ô nhập nhanh** (`ThongSoNhanh`): tên, địa điểm, vùng gió, địa hình, loại khung, bề rộng, nhịp, chiều dài, bước, cao độ đỉnh cột,
+  độ dốc, cửa trời, cầu trục (sức nâng, số lượng mỗi nhịp, nhịp có cầu trục, chế độ), văn phòng (số tầng, vị trí đầu hồi đầu/cuối,
+  chiều dài, chiều cao tầng). Ô trống = chưa nhập. `GhepVoi` cho phép chọn mẫu rồi ghi đè bằng mô tả.
+- **Dựng mô hình từ ô** (`DungTuThongSo`): ô trống lấy mặc định và liệt kê ô nào là mặc định; tự chia nhịp từ bề rộng; cầu trục:
+  λ = 1000, Lk = L − 2λ, dầm cầu trục h ≈ bước/12, **đỉnh ray tự chọn** bằng chính bộ kiểm tra khe hở cầu trục (mốc 3): hạ tới khi đạt,
+  rồi nâng tới mức cao nhất còn đạt; λ tự tăng nếu khe hở ngang thiếu. Văn phòng: đầu hồi trục 1 hoặc trục cuối, chiều dài làm tròn lên theo
+  bước cột, **ưu tiên nhịp không có cầu trục**; nếu buộc nằm dưới cầu trục thì cảnh báo dừng ray trước văn phòng. Nhà dài: tự khai báo
+  `ketCau.khoangGiang` thêm khoang giằng giữa khi quy tắc giằng mặc định để khoảng cách > 60 m. Chặn đơn vị sai (nhịp, bước, chiều dài vô lý → lỗi).
+- **Thư viện 13 mẫu** (`thu_vien_mau.json`, thay bằng `--thu-vien`): thép 1 nhịp 18/24/30/36 m (không cầu trục, 5 T, 10 T, 20 T; bước
+  6 / 7,5 / 8 / 9 m), thép 2–3 nhịp (cầu trục mỗi nhịp, cầu trục một nhịp + văn phòng 3 tầng nhịp kia, cửa trời, kho 3 nhịp), BTCT 18/24 m
+  (văn phòng 2 tầng, cầu trục 5 T, kho). Tệp mô hình từng mẫu: `mau/thu_vien_mau/`.
+- **Ô mô tả bằng chữ** (`DocMoTa`): kho NhaPho (MoTa.cs) không có trong dự án nên **tự viết bộ đọc**: bỏ dấu giữ nguyên vị trí ký tự,
+  chạy lần lượt các mẫu câu (biểu thức chính quy) cho cầu trục, văn phòng, kích thước, nhịp, bước, cao, dốc, cửa trời, khung, vùng gió,
+  địa hình, địa điểm, tên; mỗi ô nhớ đoạn chữ gốc đã cho ra nó; từ không khớp mẫu nào báo "Chưa hiểu", không đoán. Cách viết hỗ trợ: xem README.
+- **Lệnh**: `nhaxuong mau` (liệt kê / nạp mẫu / `--tat-ca`), `nhaxuong mota "<mô tả>" [--mau MA] [-o tep.json]`; cả hai in các ô kèm nguồn
+  (mô tả / mẫu / mặc định / tự tính), ghi tệp mô hình rồi dựng thử mô hình trung tâm và in lỗi, cảnh báo.
+- **Test**: 21 test mới (202 test NhaXuong.Tests đều đạt): câu ví dụ đề bài, có dấu = không dấu, 5 cách viết nhịp, 3 số `2x30x120`,
+  phủ định, cầu trục theo nhịp, cao đỉnh mái → đỉnh cột, báo từ chưa hiểu, văn phòng tránh nhịp cầu trục và đầu hồi cuối, ô mặc định,
+  khoang giằng nhà dài, mọi mẫu dựng được không lỗi và không cảnh báo khe hở cầu trục / văn phòng / giằng, chọn mẫu rồi ghi đè.
+
+### Kết quả (`mau/ket_qua_moc12/`)
+- `vi_du_mo_ta.txt`: đầu ra lệnh `mota` cho 5 câu + 1 lần chọn mẫu rồi ghi đè; `vi_du_*.json` tệp mô hình tương ứng.
+- Câu đề bài "xưởng 48x96m nhịp 24 bước 8 cao 9m cầu trục 10T văn phòng 2 tầng đầu hồi" → 2 nhịp 24 m × 96 m, 12 bước 8 m, đỉnh cột +9,000,
+  2 cầu trục 10 T đỉnh ray +6,100, văn phòng 2 tầng trục 1–3 / A–B (16 m); mô hình 13 trục ngang, 51 cột, 59 cửa; bộ 13 tờ kiến trúc xuất được
+  (PNG định vị, kiến trúc, mặt cắt 1-1 kèm theo).
+- `thu_vien_mau_kiem_tra.txt`: 13/13 mẫu dựng được, 0 lỗi.
+
+### Quyết định
+1. Bộ đọc mô tả dùng mẫu câu cố định, không dùng AI: kết quả lặp lại được, chạy không cần mạng, mỗi ô chỉ ra đoạn chữ gốc. Câu lạ thì báo "Chưa hiểu".
+2. "cao X" hiểu là **cao độ đỉnh cột**; "cao đỉnh mái X" thì suy ra đỉnh cột = X − nửa nhịp × độ dốc. Kích thước "a×b": số nhỏ là bề rộng.
+3. Văn phòng chỉ đặt ở đầu hồi, trọn một nhịp (đúng kiểu mẫu 3). "Bên hông / dọc nhà / tách riêng" báo chưa hỗ trợ.
+4. Mặc định khi không nhập: khung thép, nhịp 24 m (BTCT 18 m), bước 6 m, dài 72 m, đỉnh cột 7 m không cầu trục / 8–12 m theo sức nâng,
+   dốc 10 % (BTCT 15 %), văn phòng dài 12 m, tầng cao 3,6 m, vùng gió II-B (kèm nhắc nhập theo địa điểm).
+
+### Hạn chế đã biết
+- Chưa có giao diện đồ hoạ: "ô" hiện là bảng in trên dòng lệnh; lớp `ThongSoNhanh.DanhSachO()` và `DocMoTa` sẵn để gắn vào form sau.
+- Chưa tra vùng gió theo tên tỉnh/huyện (TCVN 2737 phụ lục F); địa điểm chỉ ghi vào khung tên.
+- Xuất bản vẽ các mẫu mới làm lộ vài lỗi trình bày nhỏ ở mã vẽ có sẵn (tự kiểm tra báo, mã thoát 3, tờ vẫn xuất): (a) MẶT CẮT 2-2 nhà
+  1 nhịp: đường dẫn ghi chú mái cắt ký hiệu chi tiết ② (mẫu TK18-6-7, T24-8-9-10T, B24-6-9-5T, T24-6-8-VP2); (b) MB tầng văn phòng sâu
+  24 m: kích thước ô thang 2700 đè số bậc (T2x24-…-VP2, -VP3, câu ví dụ đề bài); (c) MB văn phòng 2 tầng nhịp 24 m: tên phòng đè kích thước
+  (T24-6-8-VP2); (d) MB định vị: nhãn "KHỐI VĂN PHÒNG 3 TẦNG" đè mã cột C3 (T2x24-7.5-10.5-5T-VP3). Không sửa ở luồng này để tránh đụng mã
+  bản vẽ của luồng khác; đề xuất sửa ở mốc sau.
+- Thông số mẫu là cấu hình điển hình để bắt đầu; Hk, B1 cầu trục tra bảng cấu hình, kỹ sư thay bằng catalogue thực.

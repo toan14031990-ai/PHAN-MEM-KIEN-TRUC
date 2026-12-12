@@ -1,0 +1,52 @@
+[THÔNG TIN] Ô 'khoiNha.chiaBuoc': Chia 96 m thành 12 bước × 8 m.
+[CẢNH BÁO] Ô 'khoiNha.chiaBuoc.buocMongMuon': Bước 8 m lệch các bước quy chuẩn hay dùng (6 m; 7,5 m; 9 m; 12 m).
+[THÔNG TIN] Ô 'khoiNha.kheNhiet': Giới hạn khoảng cách khe nhiệt: dọc nhà 200 m, ngang nhà 120 m (TCVN 5575:2012 - nhà không sưởi, xưởng nóng).
+[THÔNG TIN] Ô 'khoiVanPhong.phong': Chưa khai báo phòng: dùng danh sách phòng mặc định trong cấu hình.
+[THÔNG TIN] Ô 'kienTruc.cua': Tự bố trí 34 cửa: cửa cuốn đầu hồi theo nhịp, cửa thoát hiểm dọc nhà cách nhau ≤ 30 m, cửa sổ dọc nhà và louver đầu hồi theo bước cột.
+[THÔNG TIN] Ô 'kienTruc.ongThoatNuoc': Tự bố trí 26 ống thoát nước mưa trên 3 máng: mỗi ống ≤ 200 m² mái, hai ống cách nhau ≤ 24 m (căn cứ mặc định: Một ống D114 phục vụ ≤ 200 m² mái: lấy cường độ mưa tính toán q5 ≈ 450 l/(s·ha) và khả năng thoát của ống đứng D114 ≈ 9 l/s (tham khảo TCVN 4474:1987 Thoát nước bên trong); khoảng cách hai ống trên một máng ≤ 24 m để chiều dài dòng chảy trong máng ≤ 12 m. Kỹ sư cấp thoát nước kiểm tra lại theo số liệu mưa địa phương.).
+[THÔNG TIN] Ô 'kienTruc.mai': Mái nhiều nhịp, máng xối giữa, i = 10%: sân -0.150; nền xưởng ±0.000; đỉnh tường xây +1.500; vai cột +5.250; đỉnh ray +6.100; đỉnh cột +9.000; đỉnh mái +10.401.
+[THÔNG TIN] Ô 'cauTruc[0]': Khe hở cầu trục: đứng 194 mm (≥ 100), ngang 170 mm (≥ 60); Hk = 1900, B1 = 230.
+[THÔNG TIN] Ô 'cauTruc[1]': Khe hở cầu trục: đứng 196 mm (≥ 100), ngang 170 mm (≥ 60); Hk = 1900, B1 = 230.
+[THÔNG TIN] Ô 'khoiVanPhong.phong': Tầng 1, phòng Phòng kỹ thuật: diện tích thông thuỷ 23,4 m², mong muốn 24 m² (lệch -3%).
+[THÔNG TIN] Ô 'khoiVanPhong.phong': Tầng 1, phòng WC nam: diện tích thông thuỷ 7,9 m², mong muốn 9 m² (lệch -13%).
+[THÔNG TIN] Ô 'khoiVanPhong.phong': Tầng 1, phòng WC nữ: diện tích thông thuỷ 8,7 m², mong muốn 9 m² (lệch -4%).
+[THÔNG TIN] Ô 'khoiVanPhong.phong': Tầng 1, phòng Sảnh - lễ tân: diện tích thông thuỷ 28,9 m², mong muốn 30 m² (lệch -4%).
+[THÔNG TIN] Ô 'khoiVanPhong.phong': Tầng 2, phòng Phòng họp: diện tích thông thuỷ 29,8 m², mong muốn 30 m² (lệch -1%).
+[THÔNG TIN] Ô 'khoiVanPhong.phong': Tầng 2, phòng WC nam: diện tích thông thuỷ 7,9 m², mong muốn 9 m² (lệch -13%).
+[THÔNG TIN] Ô 'khoiVanPhong.phong': Tầng 2, phòng WC nữ: diện tích thông thuỷ 8,7 m², mong muốn 9 m² (lệch -4%).
+[THÔNG TIN] Ô 'khoiVanPhong.phong': Tầng 2, phòng Phòng giám đốc: diện tích thông thuỷ 23,0 m², mong muốn 24 m² (lệch -4%).
+[THÔNG TIN] Ô 'khoiVanPhong.phong': Tầng 2, phòng Phòng làm việc: diện tích thông thuỷ 34,4 m², mong muốn 36 m² (lệch -5%).
+[THÔNG TIN] Ô 'khoiVanPhong.thang': Chưa khai báo cầu thang: tự bố trí thang 2 vế BTCT trong ô thang văn phòng (sửa trong kienTruc.cauThang).
+[THÔNG TIN] Ô 'khoiVanPhong.thang': Thang T1 (tầng 1 → 2): thang 2 vế BTCT, 22 bậc × h = 163,6 mm, b = 300 mm, 2h + b = 627 mm, dốc 28,6°, vế rộng 1210 mm, thông thuỷ 3644 mm; đạt mọi mục kiểm tra.
+[CẢNH BÁO] Ô 'ketCau.diaChat.sucChiuTai': Chưa nhập sức chịu tải nền R; móng sơ bộ tính với R = 150 kPa (cấu hình). Nhập theo báo cáo khảo sát địa chất.
+=> Đã xuất ket_qua/vi_du_1_MB-DINH-VI.dxf (KT-01: MẶT BẰNG ĐỊNH VỊ LƯỚI TRỤC, CỘT, khổ A1, tỷ lệ 1:150).
+[TỰ KIỂM TRA] Không phát hiện chữ chồng chữ, chữ đè đường kích thước, hatch hỏng hay tràn khung.
+=> Đã xuất ket_qua/vi_du_1_MB-KIEN-TRUC.dxf (KT-02: MẶT BẰNG KIẾN TRÚC, khổ A1, tỷ lệ 1:150).
+[TỰ KIỂM TRA] Không phát hiện chữ chồng chữ, chữ đè đường kích thước, hatch hỏng hay tràn khung.
+=> Đã xuất ket_qua/vi_du_1_MB-VP-TANG-1.dxf (KT-03: MẶT BẰNG TẦNG 1 KHỐI VĂN PHÒNG, khổ A1, tỷ lệ 1:100).
+[TỰ KIỂM TRA] 2 vấn đề trình bày:
+  - Chồng nhau: kích thước 2700 và chữ "9"
+  - Chồng nhau: kích thước 2700 và chữ "10"
+=> Đã xuất ket_qua/vi_du_1_MB-VP-TANG-2.dxf (KT-04: MẶT BẰNG TẦNG 2 KHỐI VĂN PHÒNG, khổ A1, tỷ lệ 1:100).
+[TỰ KIỂM TRA] 2 vấn đề trình bày:
+  - Chồng nhau: kích thước 2700 và chữ "9"
+  - Chồng nhau: kích thước 2700 và chữ "10"
+=> Đã xuất ket_qua/vi_du_1_MB-MAI.dxf (KT-05: MẶT BẰNG MÁI, khổ A1, tỷ lệ 1:150).
+[TỰ KIỂM TRA] Không phát hiện chữ chồng chữ, chữ đè đường kích thước, hatch hỏng hay tràn khung.
+=> Đã xuất ket_qua/vi_du_1_MAT-DUNG-1.dxf (KT-06: MẶT ĐỨNG TRỤC 1-13, khổ A1, tỷ lệ 1:150).
+[TỰ KIỂM TRA] Không phát hiện chữ chồng chữ, chữ đè đường kích thước, hatch hỏng hay tràn khung.
+=> Đã xuất ket_qua/vi_du_1_MAT-DUNG-2.dxf (KT-07: MẶT ĐỨNG TRỤC 13-1, khổ A1, tỷ lệ 1:150).
+[TỰ KIỂM TRA] Không phát hiện chữ chồng chữ, chữ đè đường kích thước, hatch hỏng hay tràn khung.
+=> Đã xuất ket_qua/vi_du_1_MAT-DUNG-3.dxf (KT-08: MẶT ĐỨNG TRỤC C-A, khổ A1, tỷ lệ 1:100).
+[TỰ KIỂM TRA] Không phát hiện chữ chồng chữ, chữ đè đường kích thước, hatch hỏng hay tràn khung.
+=> Đã xuất ket_qua/vi_du_1_MAT-DUNG-4.dxf (KT-09: MẶT ĐỨNG TRỤC A-C, khổ A1, tỷ lệ 1:100).
+[TỰ KIỂM TRA] Không phát hiện chữ chồng chữ, chữ đè đường kích thước, hatch hỏng hay tràn khung.
+=> Đã xuất ket_qua/vi_du_1_MAT-CAT-1-1.dxf (KT-10: MẶT CẮT 1-1, khổ A1, tỷ lệ 1:100).
+[TỰ KIỂM TRA] Không phát hiện chữ chồng chữ, chữ đè đường kích thước, hatch hỏng hay tràn khung.
+=> Đã xuất ket_qua/vi_du_1_MAT-CAT-2-2.dxf (KT-11: MẶT CẮT 2-2, khổ A1, tỷ lệ 1:150).
+[TỰ KIỂM TRA] Không phát hiện chữ chồng chữ, chữ đè đường kích thước, hatch hỏng hay tràn khung.
+=> Đã xuất ket_qua/vi_du_1_CT-THANG-T1.dxf (KT-12: CHI TIẾT CẦU THANG T1, khổ A1, tỷ lệ 1:25).
+[TỰ KIỂM TRA] Không phát hiện chữ chồng chữ, chữ đè đường kích thước, hatch hỏng hay tràn khung.
+=> Đã xuất ket_qua/vi_du_1_THONG-KE-CUA.dxf (KT-13: THỐNG KÊ CỬA, khổ A3, tỷ lệ —).
+[TỰ KIỂM TRA] Không phát hiện chữ chồng chữ, chữ đè đường kích thước, hatch hỏng hay tràn khung.
+=> Bộ bản vẽ 13 tờ; 51 cột, 59 cửa (9 mã).
