@@ -567,3 +567,57 @@ Nhánh gốc: `claude/project-thread-10izzh` (PR 14, mô hình KT + KC + cầu t
   đường xe chữa cháy, buồng thang không nhiễm khói.
 - Đường thoát nạn chưa xét máy móc, kệ hàng, cột; cửa trong văn phòng chưa kiểm tra chiều mở (chỉ cửa ra ngoài của gian xưởng).
 - Sàn thao tác (đỉnh thang thép) chưa có mô hình riêng nên chưa kiểm tra lan can mép sàn.
+
+## Mốc 13: Plugin AutoCAD + hộp thoại nhập liệu (xong phần mã, chờ anh build và thử trên AutoCAD)
+
+Nhánh gốc `claude/project-thread-10izzh` (PR 14), đã gộp nhánh PR 20 (thư viện mẫu, ô mô tả) và PR 21 (rà soát).
+
+### Đã làm
+- **Giao diện vẽ chung** `IBeMatVe` + `TrinhPhatVe` (Drawing/BoGhi): một bộ duyệt tờ / hồ sơ phát lệnh vẽ (layer, kiểu chữ, kiểu dim,
+  block, layout, viewport, đường, chữ, kích thước, tô, chèn block) tới nhiều đích: `BeMatDxf` (netDxf), `BeMatAutoCad`
+  (AutoCAD .NET API), `BeMatGdi` (xem trước trong hộp thoại), `BeMatGhiLai` (test). Test chứng minh DXF đi qua giao diện mới
+  khớp bộ ghi DXF cũ (số thực thể theo loại và layer, layer, kiểu dim) trên mẫu 1 và 3, cả hồ sơ gộp có layout + viewport.
+- **Plugin `NhaXuong.AutoCAD`** (net8.0-windows, x64):
+  - `NHAXUONG`: mở hộp thoại → chọn điểm đặt (Enter = 0,0 hoặc bên phải hình đang có) → vẽ thẳng bộ KT và/hoặc KC vào model
+    space của bản vẽ đang mở, mỗi tờ một layout (khổ giấy, máy in DWG To PDF, monochrome.ctb, viewport khoá đúng tỷ lệ, layer
+    KT-VIEWPORT không in). Bộ KC đặt dưới bộ KT. Thông số và tuỳ chọn được giữ suốt phiên AutoCAD.
+  - `NHAXUONG_DWG`: ghi mỗi bộ ra một tệp DWG riêng. `NHAXUONG_CHUAN`: chỉ nạp layer / kiểu chữ / kiểu dim chuẩn công ty.
+  - Chuẩn công ty lấy từ `chuan_ban_ve.json` (hoặc tệp riêng chọn trong hộp thoại): layer (màu, nét, lineweight, in / không in),
+    kiểu chữ (font, hệ số rộng), kiểu dim theo tỷ lệ (`DIMSCALE` = mẫu số, mũi tên, cỡ chữ, khoảng hở…), block cửa (nạp từ thư viện
+    DWG/DXF nếu có). Tuỳ chọn *giữ định nghĩa có sẵn* (không ghi đè layer / style / block đã có trong bản vẽ) và *ghi đè layout trùng tên*.
+  - Bundle Autoloader `NhaXuong.bundle` (PackageContents.xml) tự nạp khi mở AutoCAD.
+- **Hộp thoại tiếng Việt** (`NhaXuong.GiaoDien`, WinForms, net48 + net8.0-windows):
+  - Trang *Mẫu & mô tả*: 13 mẫu xưởng theo nhóm, ô mô tả bằng chữ (có / không dấu), tuỳ chọn bắt đầu từ mẫu, kết quả đọc mô tả.
+  - 9 trang thông số sinh tự động từ mô hình (`NutTruong`), nhãn / đơn vị / gợi ý tiếng Việt cho 340 ô và mọi lựa chọn
+    (`nhan_truong.json`, có test bảo đảm không ô nào thiếu nhãn): Công trình, Khối nhà, Cầu trục, Văn phòng, Kiến trúc, Mái, Cầu thang,
+    Kết cấu, Rà soát. Danh sách (nhịp, cầu trục, thang…) có Thêm / Sao chép / Xoá mục; ô tuỳ chọn có ô "Có khai báo"; số nhập kiểu 7,5.
+  - Thanh công cụ Mới / Mở… / Lưu / Lưu thành… phương án `.json` (Ctrl+O, Ctrl+S), hỏi lưu khi đóng.
+  - Kiểm tra tức thì (F5 hoặc tự chạy sau 0,7 s): danh sách lỗi / cảnh báo, bấm đúp để nhảy tới ô sai, ô sai tô hồng.
+  - Xem trước từng hình (mặt bằng định vị, kiến trúc, mái, mặt đứng, mặt cắt, khung KC…) vẽ bằng cùng `TrinhPhatVe`, phóng / kéo / vừa khung.
+  - Tuỳ chọn vẽ: bộ KT, bộ KC (có / không thiết kế tiết diện), khổ giấy, mỗi tờ một layout, chuẩn trình bày, thư viện block cửa.
+- **Ứng dụng độc lập** `NhaXuongHopThoai.exe`: cùng hộp thoại, không cần AutoCAD, xuất hồ sơ DXF. Dùng để nhập liệu trên máy không có AutoCAD.
+- **`NhaXuong.UngDung`**: `LapBoBanVe` lập bộ KT (như lệnh `xuat`) và bộ KC (như `hosokc`), dùng chung cho plugin và ứng dụng độc lập.
+- **Script**: `build.ps1` (`-AutoCAD 2025|2026|2027`, `-AcadDir`, `-KiemThu`) đóng gói `dist\NhaXuong.bundle` + `dist\NhaXuongHopThoai`;
+  `caidat.ps1` (cài cho người dùng hiện tại hoặc `-TatCaNguoiDung`, `-GoBo`, từ chối khi AutoCAD đang mở, gỡ chặn tệp tải về).
+  Hướng dẫn: `HUONG_DAN_AUTOCAD.md`.
+- **Test**: 11 test mới (giao diện vẽ chung so với bộ ghi cũ, layout, nhãn tiếng Việt, cây ô nhập đọc / ghi / danh sách, phương án
+  mẫu / mô tả / lưu / mở, lập bộ KT và KC). Tổng 236 + 93 test đạt; `build.ps1 -KiemThu` chạy trọn (pwsh trên Linux) ra bundle.
+
+### Kết quả
+- Ảnh demo hộp thoại `mau/ket_qua_moc13/` (10 ảnh + `demo_hop_thoai.gif`): mẫu & mô tả, từng trang thông số, cầu thang mẫu 2, báo lỗi ô sai.
+
+### Quyết định
+1. **AutoCAD mục tiêu 2025 (R25.0, .NET 8)**, tham chiếu gói NuGet chính thức `AutoCAD.NET` 25.0.1 (không chép DLL AutoCAD vào bundle).
+   Repo NhaPho không có trong phiên này nên chưa đối chiếu được "mặc định như NhaPho"; nếu NhaPho nhắm bản khác, đổi bằng
+   `build.ps1 -AutoCAD 2026|2027` hoặc `-AcadDir`. AutoCAD 2026 vẫn .NET 8 nên dùng chung bản build; AutoCAD 2027 chuyển .NET 10 nên cần build riêng.
+2. Hộp thoại là WinForms (net48 + net8.0-windows) để dùng được cả trong AutoCAD lẫn ứng dụng độc lập, không phụ thuộc thư viện ngoài.
+3. Ô nhập sinh từ mô hình bằng reflection, đường dẫn ô trùng đường dẫn trong thông báo kiểm tra, nên thêm thuộc tính mới vào mô hình
+   chỉ cần thêm nhãn vào `nhan_truong.json` (test sẽ báo nếu thiếu).
+4. Vẽ vào AutoCAD theo đúng thứ tự và toạ độ của bộ ghi DXF (model space tỷ lệ thật, các tờ xếp dọc trục X cách 20 m), để DXF và DWG đối chiếu được với nhau.
+
+### Hạn chế đã biết
+- **Chưa chạy trong AutoCAD thật** (môi trường đám mây không có AutoCAD): plugin build sạch với API 2025 nhưng cần anh thử lệnh
+  `NHAXUONG`, kiểm tra layout / viewport, kiểu dim, tô hatch, block cửa ngoài. AutoCAD 2026 và 2027 chưa thử.
+- Ảnh demo chụp bằng Mono trên Linux, nên phông và khoảng cách khác bản Windows; bố cục có thể cần chỉnh nhẹ sau khi anh chạy thật.
+- Kích hoạt layout vừa tạo có bọc try/catch; nếu AutoCAD báo lỗi viewport lần đầu mở layout thì bấm REGEN.
+- Chưa có lệnh sửa phương án đã vẽ (vẽ lại sẽ tạo bộ mới bên cạnh hoặc ghi đè layout cùng tên tuỳ chọn).

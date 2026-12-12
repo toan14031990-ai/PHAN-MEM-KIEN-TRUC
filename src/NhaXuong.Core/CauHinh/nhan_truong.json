@@ -1,0 +1,1894 @@
+{
+ "ghiChu": "Nhãn tiếng Việt cho mọi ô của mô hình công trình (hộp thoại NHAXUONG). Khoá: đường dẫn JSON bỏ chỉ số. Công ty có thể chép tệp, sửa nhãn / gợi ý / thứ tự trang.",
+ "truong": {
+  "thongTin": {
+   "nhan": "Thông tin công trình",
+   "donVi": "",
+   "goiY": ""
+  },
+  "thongTin.ten": {
+   "nhan": "Tên công trình",
+   "donVi": "",
+   "goiY": "Ghi trên bìa và khung tên"
+  },
+  "thongTin.hangMuc": {
+   "nhan": "Hạng mục",
+   "donVi": "",
+   "goiY": ""
+  },
+  "thongTin.chuDauTu": {
+   "nhan": "Chủ đầu tư",
+   "donVi": "",
+   "goiY": ""
+  },
+  "thongTin.maHoSo": {
+   "nhan": "Mã hồ sơ",
+   "donVi": "",
+   "goiY": "Tiền tố ký hiệu tờ, ví dụ NX01 → NX01-KT-01"
+  },
+  "thongTin.giaiDoan": {
+   "nhan": "Giai đoạn thiết kế",
+   "donVi": "",
+   "goiY": "Ví dụ THIẾT KẾ CƠ SỞ; bỏ trống lấy cấu hình hồ sơ"
+  },
+  "thongTin.cotNen": {
+   "nhan": "Cốt nền hoàn thiện",
+   "donVi": "mm",
+   "goiY": "So với cốt chuẩn ±0.000"
+  },
+  "thongTin.diaDiem": {
+   "nhan": "Địa điểm xây dựng",
+   "donVi": "",
+   "goiY": ""
+  },
+  "thongTin.diaDiem.ten": {
+   "nhan": "Tên địa điểm",
+   "donVi": "",
+   "goiY": ""
+  },
+  "thongTin.diaDiem.vungGio": {
+   "nhan": "Vùng gió",
+   "donVi": "",
+   "goiY": "Theo TCVN 2737, ví dụ II-B"
+  },
+  "thongTin.diaDiem.dangDiaHinh": {
+   "nhan": "Dạng địa hình",
+   "donVi": "",
+   "goiY": ""
+  },
+  "thongTin.nguoiKy": {
+   "nhan": "Người ký khung tên",
+   "donVi": "",
+   "goiY": "Bỏ trống lấy chuẩn trình bày của công ty"
+  },
+  "thongTin.nguoiKy.chuNhiem": {
+   "nhan": "Chủ nhiệm",
+   "donVi": "",
+   "goiY": ""
+  },
+  "thongTin.nguoiKy.chuTri": {
+   "nhan": "Chủ trì",
+   "donVi": "",
+   "goiY": ""
+  },
+  "thongTin.nguoiKy.thietKe": {
+   "nhan": "Thiết kế",
+   "donVi": "",
+   "goiY": ""
+  },
+  "thongTin.nguoiKy.ve": {
+   "nhan": "Vẽ",
+   "donVi": "",
+   "goiY": ""
+  },
+  "thongTin.nguoiKy.kiemTra": {
+   "nhan": "Kiểm tra",
+   "donVi": "",
+   "goiY": ""
+  },
+  "khoiNha": {
+   "nhan": "Khối nhà xưởng",
+   "donVi": "",
+   "goiY": ""
+  },
+  "khoiNha.loaiKhung": {
+   "nhan": "Loại khung",
+   "donVi": "",
+   "goiY": ""
+  },
+  "khoiNha.phuongPhapThiCong": {
+   "nhan": "Phương pháp thi công (BTCT)",
+   "donVi": "",
+   "goiY": "Ảnh hưởng giới hạn khe nhiệt"
+  },
+  "khoiNha.moiTruongNhiet": {
+   "nhan": "Điều kiện nhiệt",
+   "donVi": "",
+   "goiY": "Ảnh hưởng giới hạn khe nhiệt"
+  },
+  "khoiNha.nhip": {
+   "nhan": "Các nhịp",
+   "donVi": "mm",
+   "goiY": "Ngăn bằng dấu ; hoặc +, ví dụ 24000; 24000"
+  },
+  "khoiNha.buocCot": {
+   "nhan": "Các bước cột",
+   "donVi": "mm",
+   "goiY": "Ngăn bằng dấu ;. Bỏ trống nếu dùng chia bước tự động"
+  },
+  "khoiNha.chiaBuoc": {
+   "nhan": "Chia bước tự động",
+   "donVi": "",
+   "goiY": "Dùng thay cho danh sách bước cột"
+  },
+  "khoiNha.chiaBuoc.chieuDaiTong": {
+   "nhan": "Chiều dài nhà",
+   "donVi": "mm",
+   "goiY": ""
+  },
+  "khoiNha.chiaBuoc.buocMongMuon": {
+   "nhan": "Bước cột mong muốn",
+   "donVi": "mm",
+   "goiY": ""
+  },
+  "khoiNha.caoDoDinhCot": {
+   "nhan": "Cao độ đỉnh cột",
+   "donVi": "mm",
+   "goiY": "So với ±0.000"
+  },
+  "khoiNha.doDocMai": {
+   "nhan": "Độ dốc mái",
+   "donVi": "%",
+   "goiY": ""
+  },
+  "khoiNha.cuaTroi": {
+   "nhan": "Có cửa trời",
+   "donVi": "",
+   "goiY": ""
+  },
+  "khoiNha.buocCotHoiToiDa": {
+   "nhan": "Bước cột hồi tối đa",
+   "donVi": "mm",
+   "goiY": "Bỏ trống lấy theo quy tắc"
+  },
+  "khoiNha.trucPhu": {
+   "nhan": "Trục phụ",
+   "donVi": "",
+   "goiY": ""
+  },
+  "khoiNha.trucPhu[].phuong": {
+   "nhan": "Phương trục",
+   "donVi": "",
+   "goiY": ""
+  },
+  "khoiNha.trucPhu[].sauTruc": {
+   "nhan": "Sau trục chính",
+   "donVi": "",
+   "goiY": "Ví dụ 1 hoặc A"
+  },
+  "khoiNha.trucPhu[].khoangCach": {
+   "nhan": "Khoảng cách",
+   "donVi": "mm",
+   "goiY": ""
+  },
+  "khoiNha.kheNhiet": {
+   "nhan": "Khe nhiệt độ",
+   "donVi": "",
+   "goiY": ""
+  },
+  "khoiNha.kheNhiet.cheDo": {
+   "nhan": "Cách đặt khe",
+   "donVi": "",
+   "goiY": ""
+  },
+  "khoiNha.kheNhiet.taiTruc": {
+   "nhan": "Tại các trục",
+   "donVi": "",
+   "goiY": "Khi chọn theo khai báo; ngăn bằng ;"
+  },
+  "khoiNha.kheNhiet.beRong": {
+   "nhan": "Bề rộng khe",
+   "donVi": "mm",
+   "goiY": ""
+  },
+  "khoiNha.baoChe": {
+   "nhan": "Bao che",
+   "donVi": "",
+   "goiY": ""
+  },
+  "khoiNha.baoChe.mepNgoaiDenTruc": {
+   "nhan": "Mép ngoài bao che đến trục",
+   "donVi": "mm",
+   "goiY": ""
+  },
+  "khoiNha.baoChe.vatLieuTuong": {
+   "nhan": "Vật liệu tường",
+   "donVi": "",
+   "goiY": ""
+  },
+  "khoiNha.baoChe.vatLieuMai": {
+   "nhan": "Vật liệu mái",
+   "donVi": "",
+   "goiY": ""
+  },
+  "cauTruc": {
+   "nhan": "Cầu trục",
+   "donVi": "",
+   "goiY": ""
+  },
+  "cauTruc[].nhip": {
+   "nhan": "Đặt ở nhịp số",
+   "donVi": "",
+   "goiY": "Đếm từ 1"
+  },
+  "cauTruc[].soLuong": {
+   "nhan": "Số lượng",
+   "donVi": "",
+   "goiY": ""
+  },
+  "cauTruc[].sucNang": {
+   "nhan": "Sức nâng",
+   "donVi": "T",
+   "goiY": ""
+  },
+  "cauTruc[].nhipCauTruc": {
+   "nhan": "Nhịp cầu trục Lk",
+   "donVi": "mm",
+   "goiY": "Tim ray đến tim ray"
+  },
+  "cauTruc[].cheDoLamViec": {
+   "nhan": "Chế độ làm việc",
+   "donVi": "",
+   "goiY": ""
+  },
+  "cauTruc[].caoDoDinhRay": {
+   "nhan": "Cao độ đỉnh ray",
+   "donVi": "mm",
+   "goiY": ""
+  },
+  "cauTruc[].timRayDenTruc": {
+   "nhan": "Tim ray đến trục λ",
+   "donVi": "mm",
+   "goiY": ""
+  },
+  "cauTruc[].vaiCot": {
+   "nhan": "Vai cột",
+   "donVi": "",
+   "goiY": ""
+  },
+  "cauTruc[].vaiCot.chieuCao": {
+   "nhan": "Chiều cao vai",
+   "donVi": "mm",
+   "goiY": ""
+  },
+  "cauTruc[].vaiCot.chieuDaiConson": {
+   "nhan": "Chiều dài công-xôn",
+   "donVi": "mm",
+   "goiY": ""
+  },
+  "cauTruc[].damCauTruc": {
+   "nhan": "Dầm cầu trục",
+   "donVi": "",
+   "goiY": ""
+  },
+  "cauTruc[].damCauTruc.chieuCao": {
+   "nhan": "Chiều cao dầm",
+   "donVi": "mm",
+   "goiY": ""
+  },
+  "cauTruc[].damCauTruc.beRongCanh": {
+   "nhan": "Bề rộng cánh",
+   "donVi": "mm",
+   "goiY": ""
+  },
+  "cauTruc[].chieuCaoGabarit": {
+   "nhan": "Chiều cao gabarit Hk",
+   "donVi": "mm",
+   "goiY": "Bỏ trống tra bảng theo sức nâng"
+  },
+  "cauTruc[].b1": {
+   "nhan": "Phần vượt ra ngoài tim ray B1",
+   "donVi": "mm",
+   "goiY": "Bỏ trống tra bảng"
+  },
+  "khoiVanPhong": {
+   "nhan": "Khối văn phòng",
+   "donVi": "",
+   "goiY": ""
+  },
+  "khoiVanPhong.tuTrucNgang": {
+   "nhan": "Từ trục ngang",
+   "donVi": "",
+   "goiY": ""
+  },
+  "khoiVanPhong.denTrucNgang": {
+   "nhan": "Đến trục ngang",
+   "donVi": "",
+   "goiY": ""
+  },
+  "khoiVanPhong.tuTrucDoc": {
+   "nhan": "Từ trục dọc",
+   "donVi": "",
+   "goiY": ""
+  },
+  "khoiVanPhong.denTrucDoc": {
+   "nhan": "Đến trục dọc",
+   "donVi": "",
+   "goiY": ""
+  },
+  "khoiVanPhong.soTang": {
+   "nhan": "Số tầng",
+   "donVi": "",
+   "goiY": ""
+  },
+  "khoiVanPhong.chieuCaoTang": {
+   "nhan": "Chiều cao tầng",
+   "donVi": "mm",
+   "goiY": "Một số dùng chung mọi tầng, hoặc từng tầng ngăn bằng ;"
+  },
+  "khoiVanPhong.phong": {
+   "nhan": "Danh sách phòng",
+   "donVi": "",
+   "goiY": "Bỏ trống dùng danh sách mặc định"
+  },
+  "khoiVanPhong.phong[].ten": {
+   "nhan": "Tên phòng",
+   "donVi": "",
+   "goiY": ""
+  },
+  "khoiVanPhong.phong[].tang": {
+   "nhan": "Tầng",
+   "donVi": "",
+   "goiY": ""
+  },
+  "khoiVanPhong.phong[].dienTich": {
+   "nhan": "Diện tích mong muốn",
+   "donVi": "m²",
+   "goiY": ""
+  },
+  "khoiVanPhong.phong[].laWc": {
+   "nhan": "Là phòng vệ sinh",
+   "donVi": "",
+   "goiY": ""
+  },
+  "khoiVanPhong.rongHanhLang": {
+   "nhan": "Bề rộng hành lang",
+   "donVi": "mm",
+   "goiY": "Bỏ trống lấy cấu hình"
+  },
+  "khoiVanPhong.thang": {
+   "nhan": "Ô thang bộ",
+   "donVi": "",
+   "goiY": ""
+  },
+  "khoiVanPhong.thang.rong": {
+   "nhan": "Bề rộng ô thang",
+   "donVi": "mm",
+   "goiY": ""
+  },
+  "khoiVanPhong.thang.dai": {
+   "nhan": "Chiều dài ô thang",
+   "donVi": "mm",
+   "goiY": ""
+  },
+  "khoiVanPhong.thang.viTri": {
+   "nhan": "Vị trí ô thang",
+   "donVi": "",
+   "goiY": "Dau = đầu hành lang, Cuoi = cuối hành lang"
+  },
+  "khoiVanPhong.tuongNgoai": {
+   "nhan": "Tường ngoài",
+   "donVi": "",
+   "goiY": ""
+  },
+  "khoiVanPhong.tuongNgoai.cao": {
+   "nhan": "Chiều cao phần xây",
+   "donVi": "mm",
+   "goiY": ""
+  },
+  "khoiVanPhong.tuongNgoai.day": {
+   "nhan": "Chiều dày",
+   "donVi": "mm",
+   "goiY": ""
+  },
+  "khoiVanPhong.tuongNgoai.vatLieu": {
+   "nhan": "Vật liệu xây",
+   "donVi": "",
+   "goiY": ""
+  },
+  "khoiVanPhong.tuongNgoai.maMau": {
+   "nhan": "Hoàn thiện / màu",
+   "donVi": "",
+   "goiY": ""
+  },
+  "khoiVanPhong.tuongTrong": {
+   "nhan": "Tường trong",
+   "donVi": "",
+   "goiY": ""
+  },
+  "khoiVanPhong.tuongTrong.cao": {
+   "nhan": "Chiều cao phần xây",
+   "donVi": "mm",
+   "goiY": ""
+  },
+  "khoiVanPhong.tuongTrong.day": {
+   "nhan": "Chiều dày",
+   "donVi": "mm",
+   "goiY": ""
+  },
+  "khoiVanPhong.tuongTrong.vatLieu": {
+   "nhan": "Vật liệu xây",
+   "donVi": "",
+   "goiY": ""
+  },
+  "khoiVanPhong.tuongTrong.maMau": {
+   "nhan": "Hoàn thiện / màu",
+   "donVi": "",
+   "goiY": ""
+  },
+  "khoiVanPhong.cotNenTang1": {
+   "nhan": "Cốt nền tầng 1 văn phòng",
+   "donVi": "mm",
+   "goiY": "So với ±0.000 nền xưởng"
+  },
+  "kienTruc": {
+   "nhan": "Kiến trúc",
+   "donVi": "",
+   "goiY": "Bỏ trống: tự bố trí theo cấu hình"
+  },
+  "kienTruc.tuDongBoTriCua": {
+   "nhan": "Tự bố trí thêm cửa",
+   "donVi": "",
+   "goiY": "Trống: chỉ tự bố trí khi danh sách cửa rỗng"
+  },
+  "kienTruc.huongBac": {
+   "nhan": "Hướng Bắc",
+   "donVi": "độ",
+   "goiY": "Góc so với trục Y bản vẽ, ngược chiều kim đồng hồ"
+  },
+  "kienTruc.cauTaoNen": {
+   "nhan": "Cấu tạo nền",
+   "donVi": "",
+   "goiY": "Mỗi lớp ngăn bằng ;, từ trên xuống"
+  },
+  "kienTruc.tuongBao": {
+   "nhan": "Tường bao",
+   "donVi": "",
+   "goiY": ""
+  },
+  "kienTruc.tuongBao[].truc": {
+   "nhan": "Trục biên của mặt",
+   "donVi": "",
+   "goiY": ""
+  },
+  "kienTruc.tuongBao[].tuTruc": {
+   "nhan": "Từ trục",
+   "donVi": "",
+   "goiY": "Trống = cả mặt"
+  },
+  "kienTruc.tuongBao[].denTruc": {
+   "nhan": "Đến trục",
+   "donVi": "",
+   "goiY": ""
+  },
+  "kienTruc.tuongBao[].phanXay": {
+   "nhan": "Phần xây",
+   "donVi": "",
+   "goiY": ""
+  },
+  "kienTruc.tuongBao[].phanXay.cao": {
+   "nhan": "Chiều cao xây",
+   "donVi": "mm",
+   "goiY": "0 = không xây"
+  },
+  "kienTruc.tuongBao[].phanXay.day": {
+   "nhan": "Chiều dày",
+   "donVi": "mm",
+   "goiY": ""
+  },
+  "kienTruc.tuongBao[].phanXay.vatLieu": {
+   "nhan": "Vật liệu xây",
+   "donVi": "",
+   "goiY": ""
+  },
+  "kienTruc.tuongBao[].phanXay.maMau": {
+   "nhan": "Hoàn thiện / màu",
+   "donVi": "",
+   "goiY": ""
+  },
+  "kienTruc.tuongBao[].phanTren": {
+   "nhan": "Tấm bao che phía trên",
+   "donVi": "",
+   "goiY": ""
+  },
+  "kienTruc.tuongBao[].phanTren.loai": {
+   "nhan": "Loại tấm",
+   "donVi": "",
+   "goiY": ""
+  },
+  "kienTruc.tuongBao[].phanTren.day": {
+   "nhan": "Chiều dày tấm",
+   "donVi": "mm",
+   "goiY": ""
+  },
+  "kienTruc.tuongBao[].phanTren.maMau": {
+   "nhan": "Màu tấm",
+   "donVi": "",
+   "goiY": ""
+  },
+  "kienTruc.tuongBao[].giangTuong": {
+   "nhan": "Cao độ giằng tường",
+   "donVi": "mm",
+   "goiY": "Ngăn bằng ;. Trống: tự đặt"
+  },
+  "kienTruc.vachNgan": {
+   "nhan": "Vách ngăn",
+   "donVi": "",
+   "goiY": ""
+  },
+  "kienTruc.vachNgan[].truc": {
+   "nhan": "Trên trục",
+   "donVi": "",
+   "goiY": ""
+  },
+  "kienTruc.vachNgan[].tuTruc": {
+   "nhan": "Từ trục",
+   "donVi": "",
+   "goiY": ""
+  },
+  "kienTruc.vachNgan[].denTruc": {
+   "nhan": "Đến trục",
+   "donVi": "",
+   "goiY": ""
+  },
+  "kienTruc.vachNgan[].dau": {
+   "nhan": "Điểm đầu (toạ độ)",
+   "donVi": "",
+   "goiY": "Thay cho trục; gốc tại giao trục 1-A"
+  },
+  "kienTruc.vachNgan[].cuoi": {
+   "nhan": "Điểm cuối (toạ độ)",
+   "donVi": "",
+   "goiY": ""
+  },
+  "kienTruc.vachNgan[].dau.x": {
+   "nhan": "X",
+   "donVi": "mm",
+   "goiY": ""
+  },
+  "kienTruc.vachNgan[].dau.y": {
+   "nhan": "Y",
+   "donVi": "mm",
+   "goiY": ""
+  },
+  "kienTruc.vachNgan[].cuoi.x": {
+   "nhan": "X",
+   "donVi": "mm",
+   "goiY": ""
+  },
+  "kienTruc.vachNgan[].cuoi.y": {
+   "nhan": "Y",
+   "donVi": "mm",
+   "goiY": ""
+  },
+  "kienTruc.vachNgan[].vatLieu": {
+   "nhan": "Vật liệu",
+   "donVi": "",
+   "goiY": ""
+  },
+  "kienTruc.vachNgan[].day": {
+   "nhan": "Chiều dày",
+   "donVi": "mm",
+   "goiY": ""
+  },
+  "kienTruc.vachNgan[].cao": {
+   "nhan": "Chiều cao",
+   "donVi": "mm",
+   "goiY": ""
+  },
+  "kienTruc.cua": {
+   "nhan": "Cửa",
+   "donVi": "",
+   "goiY": ""
+  },
+  "kienTruc.cua[].ma": {
+   "nhan": "Mã cửa",
+   "donVi": "",
+   "goiY": "Trống: tự sinh (C1, CC1…)"
+  },
+  "kienTruc.cua[].loai": {
+   "nhan": "Loại cửa",
+   "donVi": "",
+   "goiY": ""
+  },
+  "kienTruc.cua[].rong": {
+   "nhan": "Rộng",
+   "donVi": "mm",
+   "goiY": ""
+  },
+  "kienTruc.cua[].cao": {
+   "nhan": "Cao",
+   "donVi": "mm",
+   "goiY": ""
+  },
+  "kienTruc.cua[].caoDoBau": {
+   "nhan": "Cao độ bậu",
+   "donVi": "mm",
+   "goiY": "Trống: cửa đi 0, cửa sổ theo cấu hình"
+  },
+  "kienTruc.cua[].truc": {
+   "nhan": "Trên trục",
+   "donVi": "",
+   "goiY": ""
+  },
+  "kienTruc.cua[].tuTruc": {
+   "nhan": "Trục mốc",
+   "donVi": "",
+   "goiY": ""
+  },
+  "kienTruc.cua[].khoangCach": {
+   "nhan": "Tim cửa cách trục mốc",
+   "donVi": "mm",
+   "goiY": "Trống: đặt giữa ô"
+  },
+  "kienTruc.cua[].tang": {
+   "nhan": "Tầng",
+   "donVi": "",
+   "goiY": ""
+  },
+  "kienTruc.cua[].huongMo": {
+   "nhan": "Hướng mở",
+   "donVi": "",
+   "goiY": ""
+  },
+  "kienTruc.cua[].banLe": {
+   "nhan": "Bản lề",
+   "donVi": "",
+   "goiY": ""
+  },
+  "kienTruc.cua[].vatLieu": {
+   "nhan": "Vật liệu",
+   "donVi": "",
+   "goiY": ""
+  },
+  "kienTruc.nen": {
+   "nhan": "Nền và ngoài nhà",
+   "donVi": "",
+   "goiY": ""
+  },
+  "kienTruc.nen.rongViaHe": {
+   "nhan": "Bề rộng vỉa hè",
+   "donVi": "mm",
+   "goiY": ""
+  },
+  "kienTruc.nen.rongRanh": {
+   "nhan": "Bề rộng rãnh",
+   "donVi": "mm",
+   "goiY": ""
+  },
+  "kienTruc.nen.sauRam": {
+   "nhan": "Chiều sâu ram dốc",
+   "donVi": "mm",
+   "goiY": ""
+  },
+  "kienTruc.nen.doDocRam": {
+   "nhan": "Độ dốc ram",
+   "donVi": "%",
+   "goiY": ""
+  },
+  "kienTruc.nen.cotNgoaiNha": {
+   "nhan": "Cốt sân ngoài nhà",
+   "donVi": "mm",
+   "goiY": ""
+  },
+  "kienTruc.nen.kheCoGianX": {
+   "nhan": "Khe co giãn nền phương X",
+   "donVi": "mm",
+   "goiY": "0 = không vẽ"
+  },
+  "kienTruc.nen.kheCoGianY": {
+   "nhan": "Khe co giãn nền phương Y",
+   "donVi": "mm",
+   "goiY": "0 = không vẽ"
+  },
+  "kienTruc.mai": {
+   "nhan": "Mái",
+   "donVi": "",
+   "goiY": ""
+  },
+  "kienTruc.mai.dang": {
+   "nhan": "Dạng mái",
+   "donVi": "",
+   "goiY": ""
+  },
+  "kienTruc.mai.doDoc": {
+   "nhan": "Độ dốc",
+   "donVi": "%",
+   "goiY": "Trống: lấy độ dốc của khối nhà"
+  },
+  "kienTruc.mai.phiaThap": {
+   "nhan": "Phía thấp (mái một dốc)",
+   "donVi": "",
+   "goiY": "Trục biên phía thấp"
+  },
+  "kienTruc.mai.diemMai": {
+   "nhan": "Kiểu đầu mái",
+   "donVi": "",
+   "goiY": ""
+  },
+  "kienTruc.mai.vuonMai": {
+   "nhan": "Vươn mái dọc nhà",
+   "donVi": "mm",
+   "goiY": ""
+  },
+  "kienTruc.mai.vuonMaiHoi": {
+   "nhan": "Vươn mái đầu hồi",
+   "donVi": "mm",
+   "goiY": ""
+  },
+  "kienTruc.mai.caoSeno": {
+   "nhan": "Chiều cao sê nô",
+   "donVi": "mm",
+   "goiY": ""
+  },
+  "kienTruc.mai.ton": {
+   "nhan": "Tôn mái",
+   "donVi": "",
+   "goiY": ""
+  },
+  "kienTruc.mai.ton.loai": {
+   "nhan": "Loại tôn",
+   "donVi": "",
+   "goiY": ""
+  },
+  "kienTruc.mai.ton.day": {
+   "nhan": "Chiều dày",
+   "donVi": "mm",
+   "goiY": ""
+  },
+  "kienTruc.mai.ton.mauSac": {
+   "nhan": "Màu sắc",
+   "donVi": "",
+   "goiY": ""
+  },
+  "kienTruc.mai.ton.maMau": {
+   "nhan": "Mã màu",
+   "donVi": "",
+   "goiY": ""
+  },
+  "kienTruc.mai.cachNhiet": {
+   "nhan": "Cách nhiệt",
+   "donVi": "",
+   "goiY": ""
+  },
+  "kienTruc.mai.cachNhiet.loai": {
+   "nhan": "Loại",
+   "donVi": "",
+   "goiY": ""
+  },
+  "kienTruc.mai.cachNhiet.day": {
+   "nhan": "Chiều dày",
+   "donVi": "mm",
+   "goiY": ""
+  },
+  "kienTruc.mai.luoi": {
+   "nhan": "Lưới đỡ cách nhiệt",
+   "donVi": "",
+   "goiY": ""
+  },
+  "kienTruc.mai.cuaTroi": {
+   "nhan": "Cửa trời / thông gió",
+   "donVi": "",
+   "goiY": ""
+  },
+  "kienTruc.mai.cuaTroi.loai": {
+   "nhan": "Loại",
+   "donVi": "",
+   "goiY": ""
+  },
+  "kienTruc.mai.cuaTroi.cao": {
+   "nhan": "Chiều cao",
+   "donVi": "mm",
+   "goiY": ""
+  },
+  "kienTruc.mai.cuaTroi.rong": {
+   "nhan": "Bề rộng",
+   "donVi": "mm",
+   "goiY": ""
+  },
+  "kienTruc.mai.cuaTroi.tuTruc": {
+   "nhan": "Từ trục",
+   "donVi": "",
+   "goiY": ""
+  },
+  "kienTruc.mai.cuaTroi.denTruc": {
+   "nhan": "Đến trục",
+   "donVi": "",
+   "goiY": ""
+  },
+  "kienTruc.mai.tamLaySang": {
+   "nhan": "Tấm lấy sáng",
+   "donVi": "",
+   "goiY": ""
+  },
+  "kienTruc.mai.tamLaySang.tyLe": {
+   "nhan": "Tỷ lệ diện tích",
+   "donVi": "%",
+   "goiY": ""
+  },
+  "kienTruc.mai.tamLaySang.viTri": {
+   "nhan": "Vị trí (đoạn trục)",
+   "donVi": "",
+   "goiY": ""
+  },
+  "kienTruc.mai.tamLaySang.viTri[].tuTruc": {
+   "nhan": "Từ trục",
+   "donVi": "",
+   "goiY": ""
+  },
+  "kienTruc.mai.tamLaySang.viTri[].denTruc": {
+   "nhan": "Đến trục",
+   "donVi": "",
+   "goiY": ""
+  },
+  "kienTruc.mai.tamLaySang.soTamMoiO": {
+   "nhan": "Số tấm mỗi ô",
+   "donVi": "",
+   "goiY": ""
+  },
+  "kienTruc.mai.tamLaySang.rong": {
+   "nhan": "Bề rộng tấm",
+   "donVi": "mm",
+   "goiY": ""
+  },
+  "kienTruc.mai.tamLaySang.vatLieu": {
+   "nhan": "Vật liệu",
+   "donVi": "",
+   "goiY": ""
+  },
+  "kienTruc.mangXoi": {
+   "nhan": "Máng xối biên",
+   "donVi": "",
+   "goiY": ""
+  },
+  "kienTruc.mangXoi.rong": {
+   "nhan": "Bề rộng",
+   "donVi": "mm",
+   "goiY": ""
+  },
+  "kienTruc.mangXoi.sau": {
+   "nhan": "Chiều sâu",
+   "donVi": "mm",
+   "goiY": ""
+  },
+  "kienTruc.mangXoi.doDoc": {
+   "nhan": "Độ dốc",
+   "donVi": "%",
+   "goiY": ""
+  },
+  "kienTruc.mangXoi.vatLieu": {
+   "nhan": "Vật liệu",
+   "donVi": "",
+   "goiY": ""
+  },
+  "kienTruc.mangXoiGiua": {
+   "nhan": "Máng xối giữa",
+   "donVi": "",
+   "goiY": ""
+  },
+  "kienTruc.mangXoiGiua.rong": {
+   "nhan": "Bề rộng",
+   "donVi": "mm",
+   "goiY": ""
+  },
+  "kienTruc.mangXoiGiua.sau": {
+   "nhan": "Chiều sâu",
+   "donVi": "mm",
+   "goiY": ""
+  },
+  "kienTruc.mangXoiGiua.doDoc": {
+   "nhan": "Độ dốc",
+   "donVi": "%",
+   "goiY": ""
+  },
+  "kienTruc.mangXoiGiua.vatLieu": {
+   "nhan": "Vật liệu",
+   "donVi": "",
+   "goiY": ""
+  },
+  "kienTruc.ongThoatNuoc": {
+   "nhan": "Ống thoát nước mái",
+   "donVi": "",
+   "goiY": ""
+  },
+  "kienTruc.ongThoatNuoc.duongKinh": {
+   "nhan": "Đường kính",
+   "donVi": "mm",
+   "goiY": ""
+  },
+  "kienTruc.ongThoatNuoc.vatLieu": {
+   "nhan": "Vật liệu",
+   "donVi": "",
+   "goiY": ""
+  },
+  "kienTruc.ongThoatNuoc.dienTichToiDa": {
+   "nhan": "Diện tích mái tối đa mỗi ống",
+   "donVi": "m²",
+   "goiY": ""
+  },
+  "kienTruc.ongThoatNuoc.khoangCachToiDa": {
+   "nhan": "Khoảng cách tối đa giữa ống",
+   "donVi": "mm",
+   "goiY": ""
+  },
+  "kienTruc.opTrangTri": {
+   "nhan": "Ốp trang trí mặt đứng",
+   "donVi": "",
+   "goiY": ""
+  },
+  "kienTruc.opTrangTri[].truc": {
+   "nhan": "Trên mặt trục",
+   "donVi": "",
+   "goiY": ""
+  },
+  "kienTruc.opTrangTri[].tuTruc": {
+   "nhan": "Từ trục",
+   "donVi": "",
+   "goiY": ""
+  },
+  "kienTruc.opTrangTri[].denTruc": {
+   "nhan": "Đến trục",
+   "donVi": "",
+   "goiY": ""
+  },
+  "kienTruc.opTrangTri[].tuCao": {
+   "nhan": "Từ cao độ",
+   "donVi": "mm",
+   "goiY": ""
+  },
+  "kienTruc.opTrangTri[].denCao": {
+   "nhan": "Đến cao độ",
+   "donVi": "mm",
+   "goiY": ""
+  },
+  "kienTruc.opTrangTri[].vatLieu": {
+   "nhan": "Vật liệu",
+   "donVi": "",
+   "goiY": ""
+  },
+  "kienTruc.opTrangTri[].maMau": {
+   "nhan": "Mã màu",
+   "donVi": "",
+   "goiY": ""
+  },
+  "kienTruc.cauThang": {
+   "nhan": "Cầu thang",
+   "donVi": "",
+   "goiY": "Trống: văn phòng nhiều tầng tự có thang 2 vế BTCT"
+  },
+  "kienTruc.cauThang[].ma": {
+   "nhan": "Mã thang",
+   "donVi": "",
+   "goiY": ""
+  },
+  "kienTruc.cauThang[].loai": {
+   "nhan": "Loại thang",
+   "donVi": "",
+   "goiY": ""
+  },
+  "kienTruc.cauThang[].vatLieu": {
+   "nhan": "Vật liệu",
+   "donVi": "",
+   "goiY": ""
+  },
+  "kienTruc.cauThang[].moTa": {
+   "nhan": "Mô tả",
+   "donVi": "",
+   "goiY": ""
+  },
+  "kienTruc.cauThang[].trongOThangVanPhong": {
+   "nhan": "Đặt trong ô thang văn phòng",
+   "donVi": "",
+   "goiY": ""
+  },
+  "kienTruc.cauThang[].tuTang": {
+   "nhan": "Từ tầng",
+   "donVi": "",
+   "goiY": ""
+  },
+  "kienTruc.cauThang[].denTang": {
+   "nhan": "Đến tầng",
+   "donVi": "",
+   "goiY": ""
+  },
+  "kienTruc.cauThang[].goc": {
+   "nhan": "Điểm góc",
+   "donVi": "",
+   "goiY": "Toạ độ góc thang, gốc tại giao trục 1-A"
+  },
+  "kienTruc.cauThang[].huong": {
+   "nhan": "Hướng đi lên",
+   "donVi": "",
+   "goiY": ""
+  },
+  "kienTruc.cauThang[].quay": {
+   "nhan": "Chiều quay",
+   "donVi": "",
+   "goiY": ""
+  },
+  "kienTruc.cauThang[].caoDoChan": {
+   "nhan": "Cao độ chân thang",
+   "donVi": "mm",
+   "goiY": ""
+  },
+  "kienTruc.cauThang[].caoDoDinh": {
+   "nhan": "Cao độ đỉnh thang",
+   "donVi": "mm",
+   "goiY": ""
+  },
+  "kienTruc.cauThang[].rongVe": {
+   "nhan": "Bề rộng vế",
+   "donVi": "mm",
+   "goiY": ""
+  },
+  "kienTruc.cauThang[].soBac": {
+   "nhan": "Số bậc",
+   "donVi": "",
+   "goiY": ""
+  },
+  "kienTruc.cauThang[].chieuCaoBac": {
+   "nhan": "Chiều cao bậc",
+   "donVi": "mm",
+   "goiY": ""
+  },
+  "kienTruc.cauThang[].rongMatBac": {
+   "nhan": "Bề rộng mặt bậc",
+   "donVi": "mm",
+   "goiY": ""
+  },
+  "kienTruc.cauThang[].giengThang": {
+   "nhan": "Bề rộng giếng thang",
+   "donVi": "mm",
+   "goiY": ""
+  },
+  "kienTruc.cauThang[].chieuNghi": {
+   "nhan": "Chiếu nghỉ",
+   "donVi": "",
+   "goiY": ""
+  },
+  "kienTruc.cauThang[].sauChieuToi": {
+   "nhan": "Chiều sâu chiếu tới",
+   "donVi": "mm",
+   "goiY": ""
+  },
+  "kienTruc.cauThang[].lanCan": {
+   "nhan": "Lan can",
+   "donVi": "",
+   "goiY": ""
+  },
+  "kienTruc.cauThang[].banKinhNgoai": {
+   "nhan": "Bán kính ngoài (thang xoắn)",
+   "donVi": "mm",
+   "goiY": ""
+  },
+  "kienTruc.cauThang[].banKinhTrong": {
+   "nhan": "Bán kính trong (thang xoắn)",
+   "donVi": "mm",
+   "goiY": ""
+  },
+  "kienTruc.cauThang[].dayBanThang": {
+   "nhan": "Chiều dày bản thang",
+   "donVi": "mm",
+   "goiY": ""
+  },
+  "kienTruc.cauThang[].damChieuNghi": {
+   "nhan": "Dầm chiếu nghỉ",
+   "donVi": "",
+   "goiY": ""
+  },
+  "kienTruc.cauThang[].limong": {
+   "nhan": "Limông (dầm thang)",
+   "donVi": "",
+   "goiY": ""
+  },
+  "kienTruc.cauThang[].goc.x": {
+   "nhan": "X",
+   "donVi": "mm",
+   "goiY": ""
+  },
+  "kienTruc.cauThang[].goc.y": {
+   "nhan": "Y",
+   "donVi": "mm",
+   "goiY": ""
+  },
+  "kienTruc.cauThang[].chieuNghi.sau": {
+   "nhan": "Chiều sâu",
+   "donVi": "mm",
+   "goiY": ""
+  },
+  "kienTruc.cauThang[].chieuNghi.caoDo": {
+   "nhan": "Cao độ",
+   "donVi": "mm",
+   "goiY": ""
+  },
+  "kienTruc.cauThang[].lanCan.kieu": {
+   "nhan": "Kiểu lan can",
+   "donVi": "",
+   "goiY": ""
+  },
+  "kienTruc.cauThang[].lanCan.cao": {
+   "nhan": "Chiều cao",
+   "donVi": "mm",
+   "goiY": ""
+  },
+  "kienTruc.cauThang[].lanCan.khoangCach": {
+   "nhan": "Khoảng cách thanh",
+   "donVi": "mm",
+   "goiY": ""
+  },
+  "kienTruc.cauThang[].lanCan.coThanh": {
+   "nhan": "Cỡ thanh",
+   "donVi": "mm",
+   "goiY": ""
+  },
+  "kienTruc.cauThang[].lanCan.vatLieu": {
+   "nhan": "Vật liệu",
+   "donVi": "",
+   "goiY": ""
+  },
+  "kienTruc.cauThang[].lanCan.tayVin": {
+   "nhan": "Tay vịn",
+   "donVi": "",
+   "goiY": ""
+  },
+  "kienTruc.cauThang[].damChieuNghi.ten": {
+   "nhan": "Tên tiết diện",
+   "donVi": "",
+   "goiY": ""
+  },
+  "kienTruc.cauThang[].damChieuNghi.b": {
+   "nhan": "Bề rộng b",
+   "donVi": "mm",
+   "goiY": ""
+  },
+  "kienTruc.cauThang[].damChieuNghi.h": {
+   "nhan": "Chiều cao h",
+   "donVi": "mm",
+   "goiY": ""
+  },
+  "kienTruc.cauThang[].limong.ten": {
+   "nhan": "Tên tiết diện",
+   "donVi": "",
+   "goiY": ""
+  },
+  "kienTruc.cauThang[].limong.b": {
+   "nhan": "Bề rộng b",
+   "donVi": "mm",
+   "goiY": ""
+  },
+  "kienTruc.cauThang[].limong.h": {
+   "nhan": "Chiều cao h",
+   "donVi": "mm",
+   "goiY": ""
+  },
+  "ketCau": {
+   "nhan": "Kết cấu",
+   "donVi": "",
+   "goiY": "Bỏ trống: tiết diện sơ bộ theo cấu hình ket_cau.json"
+  },
+  "ketCau.diaChat": {
+   "nhan": "Địa chất",
+   "donVi": "",
+   "goiY": ""
+  },
+  "ketCau.diaChat.sucChiuTai": {
+   "nhan": "Sức chịu tải nền R",
+   "donVi": "kPa",
+   "goiY": ""
+  },
+  "ketCau.diaChat.chieuSauChonMong": {
+   "nhan": "Chiều sâu chôn móng",
+   "donVi": "mm",
+   "goiY": ""
+  },
+  "ketCau.diaChat.moTa": {
+   "nhan": "Mô tả địa chất",
+   "donVi": "",
+   "goiY": ""
+  },
+  "ketCau.chanCot": {
+   "nhan": "Liên kết chân cột",
+   "donVi": "",
+   "goiY": ""
+  },
+  "ketCau.loaiMong": {
+   "nhan": "Loại móng",
+   "donVi": "",
+   "goiY": ""
+  },
+  "ketCau.loaiMongVanPhong": {
+   "nhan": "Loại móng văn phòng",
+   "donVi": "",
+   "goiY": "Trống: như móng khung"
+  },
+  "ketCau.coc": {
+   "nhan": "Cọc",
+   "donVi": "",
+   "goiY": ""
+  },
+  "ketCau.coc.canh": {
+   "nhan": "Cạnh cọc",
+   "donVi": "mm",
+   "goiY": ""
+  },
+  "ketCau.coc.chieuDai": {
+   "nhan": "Chiều dài cọc",
+   "donVi": "mm",
+   "goiY": ""
+  },
+  "ketCau.coc.sucChiuTai": {
+   "nhan": "Sức chịu tải một cọc",
+   "donVi": "kN",
+   "goiY": ""
+  },
+  "ketCau.caoDoMatMong": {
+   "nhan": "Cao độ mặt cổ móng",
+   "donVi": "mm",
+   "goiY": ""
+  },
+  "ketCau.cotBien": {
+   "nhan": "Cột biên (tiết diện I)",
+   "donVi": "",
+   "goiY": ""
+  },
+  "ketCau.cotBien.h": {
+   "nhan": "Chiều cao h",
+   "donVi": "mm",
+   "goiY": ""
+  },
+  "ketCau.cotBien.b": {
+   "nhan": "Bề rộng cánh b",
+   "donVi": "mm",
+   "goiY": ""
+  },
+  "ketCau.cotBien.tw": {
+   "nhan": "Dày bụng tw",
+   "donVi": "mm",
+   "goiY": ""
+  },
+  "ketCau.cotBien.tf": {
+   "nhan": "Dày cánh tf",
+   "donVi": "mm",
+   "goiY": ""
+  },
+  "ketCau.cotGiua": {
+   "nhan": "Cột giữa (tiết diện I)",
+   "donVi": "",
+   "goiY": ""
+  },
+  "ketCau.cotGiua.h": {
+   "nhan": "Chiều cao h",
+   "donVi": "mm",
+   "goiY": ""
+  },
+  "ketCau.cotGiua.b": {
+   "nhan": "Bề rộng cánh b",
+   "donVi": "mm",
+   "goiY": ""
+  },
+  "ketCau.cotGiua.tw": {
+   "nhan": "Dày bụng tw",
+   "donVi": "mm",
+   "goiY": ""
+  },
+  "ketCau.cotGiua.tf": {
+   "nhan": "Dày cánh tf",
+   "donVi": "mm",
+   "goiY": ""
+  },
+  "ketCau.cotHoi": {
+   "nhan": "Cột hồi (tiết diện I)",
+   "donVi": "",
+   "goiY": ""
+  },
+  "ketCau.cotHoi.h": {
+   "nhan": "Chiều cao h",
+   "donVi": "mm",
+   "goiY": ""
+  },
+  "ketCau.cotHoi.b": {
+   "nhan": "Bề rộng cánh b",
+   "donVi": "mm",
+   "goiY": ""
+  },
+  "ketCau.cotHoi.tw": {
+   "nhan": "Dày bụng tw",
+   "donVi": "mm",
+   "goiY": ""
+  },
+  "ketCau.cotHoi.tf": {
+   "nhan": "Dày cánh tf",
+   "donVi": "mm",
+   "goiY": ""
+  },
+  "ketCau.keo": {
+   "nhan": "Kèo (tiết diện I)",
+   "donVi": "",
+   "goiY": ""
+  },
+  "ketCau.keo.h": {
+   "nhan": "Chiều cao h",
+   "donVi": "mm",
+   "goiY": ""
+  },
+  "ketCau.keo.b": {
+   "nhan": "Bề rộng cánh b",
+   "donVi": "mm",
+   "goiY": ""
+  },
+  "ketCau.keo.tw": {
+   "nhan": "Dày bụng tw",
+   "donVi": "mm",
+   "goiY": ""
+  },
+  "ketCau.keo.tf": {
+   "nhan": "Dày cánh tf",
+   "donVi": "mm",
+   "goiY": ""
+  },
+  "ketCau.nach": {
+   "nhan": "Kèo tại nách (tiết diện I)",
+   "donVi": "",
+   "goiY": ""
+  },
+  "ketCau.nach.h": {
+   "nhan": "Chiều cao h",
+   "donVi": "mm",
+   "goiY": ""
+  },
+  "ketCau.nach.b": {
+   "nhan": "Bề rộng cánh b",
+   "donVi": "mm",
+   "goiY": ""
+  },
+  "ketCau.nach.tw": {
+   "nhan": "Dày bụng tw",
+   "donVi": "mm",
+   "goiY": ""
+  },
+  "ketCau.nach.tf": {
+   "nhan": "Dày cánh tf",
+   "donVi": "mm",
+   "goiY": ""
+  },
+  "ketCau.damCauTruc": {
+   "nhan": "Dầm cầu trục (tiết diện I)",
+   "donVi": "",
+   "goiY": ""
+  },
+  "ketCau.damCauTruc.h": {
+   "nhan": "Chiều cao h",
+   "donVi": "mm",
+   "goiY": ""
+  },
+  "ketCau.damCauTruc.b": {
+   "nhan": "Bề rộng cánh b",
+   "donVi": "mm",
+   "goiY": ""
+  },
+  "ketCau.damCauTruc.tw": {
+   "nhan": "Dày bụng tw",
+   "donVi": "mm",
+   "goiY": ""
+  },
+  "ketCau.damCauTruc.tf": {
+   "nhan": "Dày cánh tf",
+   "donVi": "mm",
+   "goiY": ""
+  },
+  "ketCau.xaGoMai": {
+   "nhan": "Xà gồ mái",
+   "donVi": "",
+   "goiY": ""
+  },
+  "ketCau.xaGoMai.loai": {
+   "nhan": "Loại",
+   "donVi": "",
+   "goiY": ""
+  },
+  "ketCau.xaGoMai.h": {
+   "nhan": "Chiều cao h",
+   "donVi": "mm",
+   "goiY": ""
+  },
+  "ketCau.xaGoMai.b": {
+   "nhan": "Bề rộng b",
+   "donVi": "mm",
+   "goiY": ""
+  },
+  "ketCau.xaGoMai.c": {
+   "nhan": "Mép gấp c",
+   "donVi": "mm",
+   "goiY": ""
+  },
+  "ketCau.xaGoMai.t": {
+   "nhan": "Chiều dày t",
+   "donVi": "mm",
+   "goiY": ""
+  },
+  "ketCau.xaGoMai.khoangCach": {
+   "nhan": "Khoảng cách tối đa",
+   "donVi": "mm",
+   "goiY": ""
+  },
+  "ketCau.xaGoTuong": {
+   "nhan": "Xà gồ tường",
+   "donVi": "",
+   "goiY": ""
+  },
+  "ketCau.xaGoTuong.loai": {
+   "nhan": "Loại",
+   "donVi": "",
+   "goiY": ""
+  },
+  "ketCau.xaGoTuong.h": {
+   "nhan": "Chiều cao h",
+   "donVi": "mm",
+   "goiY": ""
+  },
+  "ketCau.xaGoTuong.b": {
+   "nhan": "Bề rộng b",
+   "donVi": "mm",
+   "goiY": ""
+  },
+  "ketCau.xaGoTuong.c": {
+   "nhan": "Mép gấp c",
+   "donVi": "mm",
+   "goiY": ""
+  },
+  "ketCau.xaGoTuong.t": {
+   "nhan": "Chiều dày t",
+   "donVi": "mm",
+   "goiY": ""
+  },
+  "ketCau.xaGoTuong.khoangCach": {
+   "nhan": "Khoảng cách tối đa",
+   "donVi": "mm",
+   "goiY": ""
+  },
+  "ketCau.giangMai": {
+   "nhan": "Thanh giằng mái",
+   "donVi": "",
+   "goiY": "Ví dụ Φ20, L75x6"
+  },
+  "ketCau.giangCot": {
+   "nhan": "Thanh giằng cột",
+   "donVi": "",
+   "goiY": "Ví dụ 2L75x6"
+  },
+  "ketCau.thanhChong": {
+   "nhan": "Thanh chống dọc nhà",
+   "donVi": "",
+   "goiY": "Ví dụ D114x4"
+  },
+  "ketCau.khoangGiang": {
+   "nhan": "Khoang đặt giằng",
+   "donVi": "",
+   "goiY": "Thứ tự bước cột, ngăn bằng ;"
+  },
+  "ketCau.vanPhong": {
+   "nhan": "Kết cấu văn phòng (BTCT)",
+   "donVi": "",
+   "goiY": ""
+  },
+  "ketCau.vanPhong.sanDay": {
+   "nhan": "Chiều dày sàn",
+   "donVi": "mm",
+   "goiY": ""
+  },
+  "ketCau.vanPhong.damB": {
+   "nhan": "Dầm b",
+   "donVi": "mm",
+   "goiY": ""
+  },
+  "ketCau.vanPhong.damH": {
+   "nhan": "Dầm h",
+   "donVi": "mm",
+   "goiY": ""
+  },
+  "ketCau.vanPhong.cotB": {
+   "nhan": "Cột b",
+   "donVi": "mm",
+   "goiY": ""
+  },
+  "ketCau.vanPhong.cotH": {
+   "nhan": "Cột h",
+   "donVi": "mm",
+   "goiY": ""
+  },
+  "ketCau.vanPhong.thepSanDuoi": {
+   "nhan": "Thép sàn dưới",
+   "donVi": "",
+   "goiY": ""
+  },
+  "ketCau.vanPhong.thepSanDuoi.phi": {
+   "nhan": "Đường kính Φ",
+   "donVi": "mm",
+   "goiY": ""
+  },
+  "ketCau.vanPhong.thepSanDuoi.buoc": {
+   "nhan": "Bước",
+   "donVi": "mm",
+   "goiY": ""
+  },
+  "ketCau.vanPhong.thepSanTren": {
+   "nhan": "Thép sàn trên (gối)",
+   "donVi": "",
+   "goiY": ""
+  },
+  "ketCau.vanPhong.thepSanTren.phi": {
+   "nhan": "Đường kính Φ",
+   "donVi": "mm",
+   "goiY": ""
+  },
+  "ketCau.vanPhong.thepSanTren.buoc": {
+   "nhan": "Bước",
+   "donVi": "mm",
+   "goiY": ""
+  },
+  "ketCau.mong": {
+   "nhan": "Móng khai báo / đã thiết kế",
+   "donVi": "",
+   "goiY": ""
+  },
+  "ketCau.mong[].ma": {
+   "nhan": "Mã móng",
+   "donVi": "",
+   "goiY": ""
+  },
+  "ketCau.mong[].trucDoc": {
+   "nhan": "Trục dọc",
+   "donVi": "",
+   "goiY": ""
+  },
+  "ketCau.mong[].loaiCot": {
+   "nhan": "Loại cột",
+   "donVi": "",
+   "goiY": ""
+  },
+  "ketCau.mong[].loai": {
+   "nhan": "Loại móng",
+   "donVi": "",
+   "goiY": ""
+  },
+  "ketCau.mong[].bx": {
+   "nhan": "Bx",
+   "donVi": "mm",
+   "goiY": ""
+  },
+  "ketCau.mong[].by": {
+   "nhan": "By",
+   "donVi": "mm",
+   "goiY": ""
+  },
+  "ketCau.mong[].h": {
+   "nhan": "Chiều cao h",
+   "donVi": "mm",
+   "goiY": ""
+  },
+  "ketCau.mong[].coBx": {
+   "nhan": "Cổ móng bx",
+   "donVi": "mm",
+   "goiY": ""
+  },
+  "ketCau.mong[].coBy": {
+   "nhan": "Cổ móng by",
+   "donVi": "mm",
+   "goiY": ""
+  },
+  "ketCau.mong[].thepX": {
+   "nhan": "Thép phương X",
+   "donVi": "",
+   "goiY": ""
+  },
+  "ketCau.mong[].thepY": {
+   "nhan": "Thép phương Y",
+   "donVi": "",
+   "goiY": ""
+  },
+  "ketCau.mong[].soCoc": {
+   "nhan": "Số cọc",
+   "donVi": "",
+   "goiY": ""
+  },
+  "ketCau.mong[].nTinhToan": {
+   "nhan": "N tính toán",
+   "donVi": "kN",
+   "goiY": ""
+  },
+  "ketCau.mong[].mTinhToan": {
+   "nhan": "M tính toán",
+   "donVi": "kNm",
+   "goiY": ""
+  },
+  "ketCau.mong[].apLucTb": {
+   "nhan": "Áp lực đáy trung bình",
+   "donVi": "kPa",
+   "goiY": ""
+  },
+  "ketCau.mong[].apLucMax": {
+   "nhan": "Áp lực đáy lớn nhất",
+   "donVi": "kPa",
+   "goiY": ""
+  },
+  "ketCau.mong[].pCocMax": {
+   "nhan": "Lực cọc lớn nhất",
+   "donVi": "kN",
+   "goiY": ""
+  },
+  "ketCau.mong[].heSoSuDung": {
+   "nhan": "Hệ số sử dụng",
+   "donVi": "",
+   "goiY": ""
+  },
+  "ketCau.mong[].thepX.phi": {
+   "nhan": "Đường kính Φ",
+   "donVi": "mm",
+   "goiY": ""
+  },
+  "ketCau.mong[].thepX.buoc": {
+   "nhan": "Bước",
+   "donVi": "mm",
+   "goiY": ""
+  },
+  "ketCau.mong[].thepY.phi": {
+   "nhan": "Đường kính Φ",
+   "donVi": "mm",
+   "goiY": ""
+  },
+  "ketCau.mong[].thepY.buoc": {
+   "nhan": "Bước",
+   "donVi": "mm",
+   "goiY": ""
+  },
+  "raSoat": {
+   "nhan": "Rà soát PCCC / thoát nạn",
+   "donVi": "",
+   "goiY": "Bỏ trống: theo cấu hình ra_soat_tieu_chuan.json"
+  },
+  "raSoat.hangNguyHiemChayNo": {
+   "nhan": "Hạng nguy hiểm cháy nổ",
+   "donVi": "",
+   "goiY": "A, B, C1…C4, D, E"
+  },
+  "raSoat.bacChiuLua": {
+   "nhan": "Bậc chịu lửa",
+   "donVi": "",
+   "goiY": "I…V"
+  },
+  "raSoat.capNguyHiemKetCau": {
+   "nhan": "Cấp nguy hiểm cháy kết cấu",
+   "donVi": "",
+   "goiY": "S0…S3"
+  },
+  "raSoat.soNguoiXuong": {
+   "nhan": "Số người trong xưởng",
+   "donVi": "",
+   "goiY": ""
+  },
+  "raSoat.soNguoiVanPhongMoiTang": {
+   "nhan": "Số người văn phòng mỗi tầng",
+   "donVi": "",
+   "goiY": ""
+  },
+  "raSoat.coSprinkler": {
+   "nhan": "Có sprinkler",
+   "donVi": "",
+   "goiY": ""
+  },
+  "raSoat.boQua": {
+   "nhan": "Bỏ qua quy tắc",
+   "donVi": "",
+   "goiY": ""
+  },
+  "raSoat.boQua[].ma": {
+   "nhan": "Mã quy tắc",
+   "donVi": "",
+   "goiY": ""
+  },
+  "raSoat.boQua[].lyDo": {
+   "nhan": "Lý do",
+   "donVi": "",
+   "goiY": ""
+  }
+ },
+ "luaChon": {
+  "BanLeCua.Phai": "Phải",
+  "BanLeCua.Trai": "Trái",
+  "CheDoKheNhiet.Khong": "Không đặt khe",
+  "CheDoKheNhiet.TheoKhaiBao": "Theo khai báo",
+  "CheDoKheNhiet.TuDong": "Tự động",
+  "CheDoLamViec.Nang": "Nặng",
+  "CheDoLamViec.Nhe": "Nhẹ",
+  "CheDoLamViec.RatNang": "Rất nặng",
+  "CheDoLamViec.TrungBinh": "Trung bình",
+  "ChieuQuayThang.Phai": "Quay phải",
+  "ChieuQuayThang.Trai": "Quay trái",
+  "DangDiaHinh.A": "A – trống trải",
+  "DangDiaHinh.B": "B – tương đối trống trải",
+  "DangDiaHinh.C": "C – bị che chắn mạnh",
+  "DangMai.HaiMaiDoc": "Hai mái dốc",
+  "DangMai.MotMaiDoc": "Một mái dốc",
+  "DangMai.NhieuNhipMangXoiGiua": "Nhiều nhịp, máng xối giữa",
+  "DangMai.RangCua": "Răng cưa",
+  "HuongMoCua.RaNgoai": "Mở ra ngoài",
+  "HuongMoCua.VaoTrong": "Mở vào trong",
+  "HuongThang.XAm": "Theo −X",
+  "HuongThang.XDuong": "Theo +X",
+  "HuongThang.YAm": "Theo −Y",
+  "HuongThang.YDuong": "Theo +Y",
+  "KieuDiemMai.Seno": "Sê nô (tường chắn mái)",
+  "KieuDiemMai.VuonMai": "Vươn mái",
+  "KieuLanCan.ThanhDung": "Thanh đứng",
+  "KieuLanCan.ThanhNgang": "Thanh ngang",
+  "LienKetChanCot.Khop": "Khớp",
+  "LienKetChanCot.Ngam": "Ngàm",
+  "LienKetChanCot.TuDong": "Tự động",
+  "LoaiCachNhiet.BongThuyTinh": "Bông thuỷ tinh",
+  "LoaiCachNhiet.Eps": "Xốp EPS",
+  "LoaiCachNhiet.Khong": "Không",
+  "LoaiCachNhiet.PU": "PU",
+  "LoaiCauThang.BaVeChuU": "Ba vế chữ U",
+  "LoaiCauThang.HaiVe": "Hai vế",
+  "LoaiCauThang.MotVe": "Một vế",
+  "LoaiCauThang.ThepDocDung": "Thang thép dốc đứng",
+  "LoaiCauThang.Xoan": "Thang xoắn",
+  "LoaiCot.Bien": "Cột biên",
+  "LoaiCot.Giua": "Cột giữa",
+  "LoaiCot.Hoi": "Cột hồi",
+  "LoaiCot.VanPhong": "Cột văn phòng",
+  "LoaiCua.CuaCuon": "Cửa cuốn",
+  "LoaiCua.CuaDi1Canh": "Cửa đi 1 cánh",
+  "LoaiCua.CuaDi2Canh": "Cửa đi 2 cánh",
+  "LoaiCua.CuaSo": "Cửa sổ",
+  "LoaiCua.CuaThoatHiem": "Cửa thoát hiểm",
+  "LoaiCua.CuaTroi": "Cửa trời",
+  "LoaiCua.CuaTruot": "Cửa trượt",
+  "LoaiCua.Louver": "Louver (chớp thông gió)",
+  "LoaiKhung.Btct": "Bê tông cốt thép",
+  "LoaiKhung.ThepTienChe": "Thép tiền chế",
+  "LoaiMong.Bang": "Móng băng",
+  "LoaiMong.Coc": "Móng cọc",
+  "LoaiMong.Don": "Móng đơn",
+  "LoaiMong.TuDong": "Tự động",
+  "LoaiTamBaoChe.Khong": "Không",
+  "LoaiTamBaoChe.PanelBongKhoang": "Panel bông khoáng",
+  "LoaiTamBaoChe.PanelEps": "Panel EPS",
+  "LoaiTamBaoChe.PanelPu": "Panel PU",
+  "LoaiTamBaoChe.Ton1Lop": "Tôn 1 lớp",
+  "LoaiThongGioMai.CuaTroi": "Cửa trời",
+  "LoaiThongGioMai.ThongGioNoc": "Thông gió nóc",
+  "LoaiTonMai.KlipLok": "Klip-Lok",
+  "LoaiTonMai.SeamLock": "Seam-Lock",
+  "LoaiTonMai.SongTron": "Sóng tròn",
+  "LoaiTonMai.SongVuong": "Sóng vuông",
+  "LoaiXaGo.C": "Chữ C",
+  "LoaiXaGo.Z": "Chữ Z",
+  "MoiTruongNhiet.CoSuoi": "Có sưởi",
+  "MoiTruongNhiet.HoNgoaiTroi": "Hở / ngoài trời",
+  "MoiTruongNhiet.KhongSuoi": "Không sưởi",
+  "PhuongPhapThiCong.LapGhep": "Lắp ghép",
+  "PhuongPhapThiCong.ToanKhoi": "Toàn khối",
+  "PhuongTruc.Doc": "Dọc",
+  "PhuongTruc.Ngang": "Ngang",
+  "VatLieuCauThang.Btct": "BTCT",
+  "VatLieuCauThang.ThepBan": "Thép bản",
+  "VatLieuCauThang.ThepXuongCa": "Thép xương cá",
+  "VatLieuVach.Block": "Block",
+  "VatLieuVach.GachDac": "Gạch đặc",
+  "VatLieuVach.GachRong": "Gạch rỗng",
+  "VatLieuVach.Panel": "Panel",
+  "VatLieuVach.ThachCao": "Thạch cao",
+  "VatLieuXay.Block": "Block",
+  "VatLieuXay.GachDac": "Gạch đặc",
+  "VatLieuXay.GachRong": "Gạch rỗng"
+ },
+ "an": [
+  "schemaVersion",
+  "cauKien",
+  "ketCau.daThietKe",
+  "ketCau.cotThep"
+ ],
+ "trang": [
+  {
+   "ten": "Công trình",
+   "nhom": [
+    {
+     "duongDan": "thongTin"
+    }
+   ]
+  },
+  {
+   "ten": "Khối nhà",
+   "nhom": [
+    {
+     "duongDan": "khoiNha"
+    }
+   ]
+  },
+  {
+   "ten": "Cầu trục",
+   "nhom": [
+    {
+     "duongDan": "cauTruc"
+    }
+   ]
+  },
+  {
+   "ten": "Văn phòng",
+   "nhom": [
+    {
+     "duongDan": "khoiVanPhong"
+    }
+   ]
+  },
+  {
+   "ten": "Kiến trúc",
+   "nhom": [
+    {
+     "duongDan": "kienTruc",
+     "boQua": [
+      "mai",
+      "mangXoi",
+      "mangXoiGiua",
+      "ongThoatNuoc",
+      "opTrangTri",
+      "cauThang"
+     ]
+    }
+   ]
+  },
+  {
+   "ten": "Mái",
+   "nhom": [
+    {
+     "duongDan": "kienTruc",
+     "chiGom": [
+      "mai",
+      "mangXoi",
+      "mangXoiGiua",
+      "ongThoatNuoc",
+      "opTrangTri"
+     ]
+    }
+   ]
+  },
+  {
+   "ten": "Cầu thang",
+   "nhom": [
+    {
+     "duongDan": "kienTruc",
+     "chiGom": [
+      "cauThang"
+     ]
+    }
+   ]
+  },
+  {
+   "ten": "Kết cấu",
+   "nhom": [
+    {
+     "duongDan": "ketCau"
+    }
+   ]
+  },
+  {
+   "ten": "Rà soát",
+   "nhom": [
+    {
+     "duongDan": "raSoat"
+    }
+   ]
+  }
+ ]
+}

@@ -363,6 +363,27 @@ mới đến khi ổn định. Đầu ra: `<ten>_THUYET-MINH-BTCT.docx/.pdf` (s�
 Sức chịu tải nền lấy `ketCau.diaChat.sucChiuTai`, cọc lấy `ketCau.coc {canh, chieuDai, sucChiuTai}`. Đổi cấp bê tông khung thì đổi
 đồng thời `ket_cau.json` (E của bộ giải) – phần mềm cảnh báo khi hai nơi khác nhau.
 
+## Plugin AutoCAD và hộp thoại nhập liệu (mốc 13)
+
+Lệnh **`NHAXUONG`** trong AutoCAD mở hộp thoại tiếng Việt, rồi vẽ thẳng bộ bản vẽ (kiến trúc và/hoặc kết cấu) vào bản vẽ đang mở,
+dùng layer, kiểu chữ, kiểu kích thước, block theo `chuan_ban_ve.json` của công ty; mỗi tờ một layout có viewport đúng tỷ lệ.
+Lớp vẽ AutoCAD và bộ ghi DXF dùng **chung một giao diện** (`IBeMatVe` + `TrinhPhatVe`), nên DXF và bản vẽ AutoCAD giống nhau (có test so sánh).
+
+- **Phiên bản mục tiêu:** AutoCAD **2025** (.NET 8, gói NuGet `AutoCAD.NET` 25.0.1). Bản build này cũng dự kiến chạy trên 2026;
+  2027 (.NET 10) build bằng `-AutoCAD 2027` khi máy có SDK .NET 10.
+- **Hộp thoại:** chọn mẫu xưởng, ô mô tả bằng chữ, mọi thông số theo trang (Công trình, Khối nhà, Cầu trục, Văn phòng, Kiến trúc, Mái,
+  Cầu thang, Kết cấu, Rà soát), nút Mới / Mở / Lưu phương án `.json`, kiểm tra tức thì (bấm vào lỗi để nhảy tới ô sai), xem trước bản vẽ.
+- **Ứng dụng độc lập** `NhaXuongHopThoai.exe`: cùng hộp thoại, không cần AutoCAD, xuất DXF.
+
+```powershell
+.\build.ps1                 # build plugin (AutoCAD 2025) + ứng dụng độc lập vào dist\
+.\build.ps1 -AutoCAD 2027   # build cho AutoCAD 2027 (.NET 10)
+.\caidat.ps1                # cài bundle vào %APPDATA%\Autodesk\ApplicationPlugins (đóng AutoCAD trước)
+.\caidat.ps1 -GoBo          # gỡ
+```
+
+Chi tiết: [HUONG_DAN_AUTOCAD.md](HUONG_DAN_AUTOCAD.md). Ảnh demo hộp thoại: `mau/ket_qua_moc13/`.
+
 ## Cấu trúc solution
 
 ```
@@ -375,6 +396,7 @@ NhaXuong.sln
 │  ├─ LuuTru/               Đọc/ghi JSON có phiên bản schema
 │  ├─ QuyTac/BoTriKienTruc*  Tường bao, vách, văn phòng, tự bố trí + kiểm tra cửa, mã cửa, nền, ký hiệu mặt cắt/đứng,
 │  │                         mái (BoTriKienTruc.Mai: mặt mái, máng xối, ống thoát nước, cửa trời, tấm lấy sáng, cao độ, khe hở cầu trục)
+│  ├─ GiaoDien/             Mốc 13: NutTruong (cây ô nhập theo mô hình), NhanTruong (nhãn tiếng Việt, nhan_truong.json), PhuongAnNhap (mở/lưu/mẫu/mô tả)
 │  ├─ NhapNhanh/            Mốc 12: ThongSoNhanh (các ô nhập nhanh), ThuVienMau (thư viện mẫu xưởng), DocMoTa (đọc mô tả bằng chữ),
 │  │                         DungTuThongSo (ô → CongTrinh, tự chọn đỉnh ray theo khe hở, văn phòng, khoang giằng)
 │  ├─ KetCau/               Mô hình kết cấu (MoHinhKetCau: khung ngang, cột, dầm cầu trục, xà gồ, giằng, móng, văn phòng, cốt thép sơ bộ, kiểm tra)
@@ -382,7 +404,8 @@ NhaXuong.sln
 │  └─ CauHinh/              quy_tac_thiet_ke.json, kien_truc.json, ket_cau.json, thu_vien_mau.json (nhúng sẵn): bước quy chuẩn, giới hạn khe nhiệt kèm nguồn TCVN, quy tắc kiến trúc
 ├─ src/NhaXuong.Drawing     net48 + net8.0 (netDxf chỉ phát hành cho net48/net6+)
 │  ├─ TrungGian/            Lớp vẽ trung gian: đường, đa tuyến, chữ, kích thước, tô, block, tờ giấy
-│  ├─ BoGhi/                IBoGhiBanVe + BoGhiDxf (netDxf), BoGhiHoSoDxf (layout + viewport mỗi tờ), BoGhiPdf (PDFsharp, vector)
+│  ├─ BoGhi/                IBoGhiBanVe + BoGhiDxf (netDxf), BoGhiHoSoDxf (layout + viewport mỗi tờ), BoGhiPdf (PDFsharp, vector);
+│  │                         mốc 13: IBeMatVe (mặt vẽ chung), TrinhPhatVe, BeMatDxf, BeMatGhiLai (test)
 │  ├─ BoCuc/                Đo chữ theo số đo Arial, tự kiểm tra chồng chữ/đè kích thước/tràn khung, KiemTraHoSo (cả bộ tờ)
 │  ├─ BanVe/                ToGiay, MatBangCoSo, MatBangDinhVi, MatBangKienTruc (cả nhà / từng tầng văn phòng), BangThongKeCua,
 │  │                         MatBangMai, HinhDungCoSo (cao độ, ghi chú vật liệu, ký hiệu chi tiết), MatDung, MatCat,
@@ -405,6 +428,10 @@ NhaXuong.sln
 │  └─ CauHinh/              tai_trong.json, noi_luc.json, thiet_ke_thep.json, bang_phi_e.json, thiet_ke_btct.json (nhúng sẵn):
 │                            hệ số tải kèm điều khoản; vật liệu E, liên kết mặc định; vật liệu thép/BTCT, giới hạn, thư viện tiết diện; bảng φe
 ├─ src/NhaXuong.Cli         net8.0 – lệnh `nhaxuong`
+├─ src/NhaXuong.UngDung     net48 + net8.0 – mốc 13: LapBoBanVe (lập bộ KT/KC từ mô hình, dùng chung cho plugin và ứng dụng độc lập), XemTruoc
+├─ src/NhaXuong.GiaoDien    net48 + net8.0-windows (WinForms) – hộp thoại HopThoaiNhaXuong, TrinhDungO (ô nhập sinh từ mô hình), KhungXemTruoc
+├─ src/NhaXuong.HopThoai    ứng dụng độc lập NhaXuongHopThoai.exe (hộp thoại + xuất DXF, không cần AutoCAD)
+├─ src/NhaXuong.AutoCAD     net8.0-windows x64 – plugin: lệnh NHAXUONG / NHAXUONG_DWG / NHAXUONG_CHUAN, BeMatAutoCad, BoGhiAutoCad, PackageContents.xml
 ├─ tests/NhaXuong.Tests     xUnit – chia trục, đặt tên trục, kiểm tra dữ liệu, bố trí cột, khe nhiệt, bản vẽ, kết cấu (xà gồ, giằng, móng)
 ├─ tests/NhaXuong.Structural.Tests  xUnit – tải trọng (số liệu tính tay, ví dụ IBST), tổ hợp, Excel; bộ giải (lời giải tay, cân bằng, 3 mẫu)
 ├─ mau/                     3 mô hình mẫu + ket_qua/ (DXF, PNG; tai_trong/, noi_luc/) + ket_qua_moc5/ (PDF A1 + DXF) + ket_qua_moc6/ (KC) + ket_qua_moc8/ (bộ KC đã tính + thuyết minh)
@@ -413,7 +440,7 @@ NhaXuong.sln
                             kiem_chung_thep.py (tính tay độc lập thiết kế thép), kiem_chung_btct.py (lời giải tay BTCT & móng)
 ```
 
-Các mốc sau dự kiến thêm liên kết, chân cột trong `NhaXuong.Structural`, `NhaXuong.Etabs`, `NhaXuong.Revit`, `NhaXuong.AutoCAD`.
+Các mốc sau dự kiến thêm liên kết, chân cột trong `NhaXuong.Structural`, `NhaXuong.Etabs`, `NhaXuong.Revit`.
 
 ## Thay chuẩn công ty
 

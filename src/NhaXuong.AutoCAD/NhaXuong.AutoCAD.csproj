@@ -1,0 +1,35 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!--
+    Plugin AutoCAD: lệnh NHAXUONG mở hộp thoại nhập liệu và vẽ thẳng bộ bản vẽ vào bản vẽ đang mở.
+    Mục tiêu: AutoCAD 2025 (R25.0, .NET 8) – nạp được trên AutoCAD 2026 (R25.1) và 2027 (R26.0, .NET 10 chạy được plugin .NET 8).
+    Build trên máy không có AutoCAD: tham chiếu gói NuGet AutoCAD.NET của Autodesk (chỉ để biên dịch, không chép DLL AutoCAD ra đầu ra).
+    Đổi phiên bản: build.ps1 -AutoCAD 2026 (gói 25.1.0) / -AutoCAD 2027 (gói 26.0.0, net10.0-windows, cần .NET SDK 10),
+    hoặc biên dịch với DLL trong thư mục cài AutoCAD: build.ps1 -AcadDir "C:\Program Files\Autodesk\AutoCAD 2025".
+  -->
+  <PropertyGroup>
+    <AcadTfm Condition="'$(AcadTfm)' == ''">net8.0-windows</AcadTfm>
+    <TargetFramework>$(AcadTfm)</TargetFramework>
+    <UseWindowsForms>true</UseWindowsForms>
+    <EnableWindowsTargeting>true</EnableWindowsTargeting>
+    <RootNamespace>NhaXuong.AutoCAD</RootNamespace>
+    <AssemblyName>NhaXuong.AutoCAD</AssemblyName>
+    <PlatformTarget>x64</PlatformTarget>
+    <CopyLocalLockFileAssemblies>true</CopyLocalLockFileAssemblies>
+    <AcadNuGet Condition="'$(AcadNuGet)' == ''">25.0.1</AcadNuGet>
+    <NoWarn>$(NoWarn);MSB3270;CA1416</NoWarn>
+  </PropertyGroup>
+  <ItemGroup Condition="'$(AcadDir)' == ''">
+    <PackageReference Include="AutoCAD.NET" Version="$(AcadNuGet)" ExcludeAssets="runtime" PrivateAssets="all" />
+  </ItemGroup>
+  <ItemGroup Condition="'$(AcadDir)' != ''">
+    <Reference Include="accoremgd"><HintPath>$(AcadDir)\accoremgd.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="acdbmgd"><HintPath>$(AcadDir)\acdbmgd.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="acmgd"><HintPath>$(AcadDir)\acmgd.dll</HintPath><Private>false</Private></Reference>
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\NhaXuong.GiaoDien\NhaXuong.GiaoDien.csproj" />
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="PackageContents.xml" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+</Project>

@@ -147,6 +147,8 @@ namespace NhaXuong.Drawing.BoGhi
 
         /// <summary>netDxf luôn dựng chữ kích thước ở giữa đường kích thước; đặt lại chữ trong block theo vị trí bộ bố cục đã tính
         /// và đánh dấu "chữ do người dùng đặt" để AutoCAD giữ vị trí khi cập nhật kích thước.</summary>
+        internal static void DatChuKichThuocCong(LinearDimension dl, Diem vt) => DatChuKichThuoc(dl, vt);
+
         private static void DatChuKichThuoc(LinearDimension dl, Diem vt)
         {
             var chu = dl.Block?.Entities.OfType<MText>().FirstOrDefault();
@@ -159,7 +161,7 @@ namespace NhaXuong.Drawing.BoGhi
         }
 
         /// <summary>Nạp block từ DXF thư viện (một lần cho mỗi tệp/tên), sao chép thực thể vào block mới cùng tên trong bản vẽ.</summary>
-        private static Block NapKhoiNgoai(NguonKhoiNgoai ng, Dictionary<string, Block> daNap, DxfDocument dich)
+        internal static Block NapKhoiNgoai(NguonKhoiNgoai ng, Dictionary<string, Block> daNap, DxfDocument dich)
         {
             string khoa = ng.TepDxf + "|" + ng.TenKhoi;
             if (daNap.TryGetValue(khoa, out var b)) return b;
@@ -228,20 +230,8 @@ namespace NhaXuong.Drawing.BoGhi
                     break;
                 }
                 case ToMau h:
-                {
-                    var bien = new Polyline2D(h.Bien.Select(V), true);
-                    var mau = h.Mau switch
-                    {
-                        MauToMau.Dac => HatchPattern.Solid,
-                        MauToMau.GachCheo or MauToMau.LuoiCheo => MauNet(h.Mau == MauToMau.LuoiCheo),
-                        _ => MauMatDung(h.Mau),
-                    };
-                    if (h.Mau is MauToMau.GachCheo or MauToMau.LuoiCheo) mau.Angle = 45;
-                    if (h.Mau != MauToMau.Dac) mau.Scale = h.TyLeMau;
-                    var hatch = new Hatch(mau, new[] { new HatchBoundaryPath(new EntityObject[] { bien }) }, false) { Layer = layer };
-                    yield return hatch;
+                    yield return TaoHatch(h, layer, V);
                     break;
-                }
                 case ChenKhoi ck:
                     if (khoi.TryGetValue(ck.TenKhoi, out var b))
                         yield return new Insert(b, V(ck.ViTri)) { Layer = layer, Rotation = ck.Goc, Scale = new Vector3(ck.TyLe * (ck.LatX ? -1 : 1), ck.TyLe * (ck.LatY ? -1 : 1), 1) };
@@ -250,6 +240,21 @@ namespace NhaXuong.Drawing.BoGhi
         }
 
         private static Vector2 V(Diem d) => new(d.X, d.Y);
+
+        /// <summary>Hatch theo mẫu tô của lớp trung gian (dùng chung cho bộ ghi và mặt vẽ DXF).</summary>
+        internal static Hatch TaoHatch(ToMau h, Layer layer, Func<Diem, Vector2> V)
+        {
+            var bien = new Polyline2D(h.Bien.Select(V), true);
+            var mau = h.Mau switch
+            {
+                MauToMau.Dac => HatchPattern.Solid,
+                MauToMau.GachCheo or MauToMau.LuoiCheo => MauNet(h.Mau == MauToMau.LuoiCheo),
+                _ => MauMatDung(h.Mau),
+            };
+            if (h.Mau is MauToMau.GachCheo or MauToMau.LuoiCheo) mau.Angle = 45;
+            if (h.Mau != MauToMau.Dac) mau.Scale = h.TyLeMau;
+            return new Hatch(mau, new[] { new HatchBoundaryPath(new EntityObject[] { bien }) }, false) { Layer = layer };
+        }
 
         /// <summary>Mẫu nét song song khoảng cách 1 đơn vị (nhân Scale); lưới thì thêm họ nét vuông góc.</summary>
         private static HatchPattern MauNet(bool luoi)
@@ -277,6 +282,8 @@ namespace NhaXuong.Drawing.BoGhi
             }
             return new HatchPattern(ten, ds, ten) { Type = HatchType.Custom };
         }
+
+        internal static TextAlignment DoiCanLeCong(CanLe c) => DoiCanLe(c);
 
         private static TextAlignment DoiCanLe(CanLe c) => c switch
         {
