@@ -210,6 +210,32 @@ tiết diện, đường kính, chiều dày, mác, gầu, tải xe, cự ly, đ
 Mác bê tông/vữa, đường kính thép, độ dày tôn chọn **vật tư** trong hao phí, không đổi mã hiệu.
 Mã thoát `doichieu`: 0 không có dòng khác mã, 3 có dòng KHÁC MÃ cần xem.
 
+## Dự toán sơ bộ phần kiến trúc (`nhaxuong dutoan`)
+
+Bóc khối lượng kiến trúc **từ chính mô hình** mà bản vẽ đọc (tường, cửa, phòng, nền, mái, máng, ống), gán mã bằng bảng tra định mức,
+điền đơn giá từ công bố giá, tính VL/NC/M và tổng hợp chi phí theo TT 36/2026/TT-BXD. Phần kết cấu tính sau mốc 8 (khi có tiết diện).
+
+```bash
+dotnet run --project src/NhaXuong.Cli -- dutoan mau/mau1_thep_1nhip_24x72.json --phan kientruc --xuat ket_qua/mau1_DU-TOAN-KT.xlsx \
+    --bang-gia du_lieu/gia/bang_gia_chung.csv --gia-bo-sung bao_gia_cong_ty.csv
+
+# Xuất cấu hình (tỷ lệ chi phí, trát/bả/sơn, ốp WC, nền…) và bảng đơn giá nhân công/ca máy để sửa
+dotnet run --project src/NhaXuong.Cli -- dutoan --xuat-cau-hinh du_lieu/du_toan
+```
+
+| Đầu ra | Nội dung |
+|---|---|
+| `<tên>.xlsx` | Sheet **Tong hop** (kinh phí: VL, NC, M, T, chi phí chung, không xác định KL, TL, G, GTGT, Gxd, nhà tạm, bằng chữ); **Du toan chi tiet** (mã hiệu, nội dung, đơn vị định mức, khối lượng, đơn giá, thành tiền, **dòng diễn giải** khối lượng, cột đánh dấu); **Don gia chi tiet** (phân tích đơn giá từng mã); **Phan tich vat tu**; **Tong hop vat tu** (giá nhập một chỗ, chữ xanh); **Can bo sung**; **Thong so** |
+| `<tên>_nhap_G8.xlsx` | STT, Mã hiệu, Nội dung, Đơn vị (định mức), Khối lượng, diễn giải – để nhập khối lượng vào G8 |
+| `<tên>_can_chon.csv` | Dòng CẦN CHỌN / THIẾU MÃ: điền `chon_ma` rồi `nhaxuong dinhmuc chon <tệp>`, chạy lại `dutoan` |
+| `<tên>_bao_cao.txt` | Tóm tắt, dòng thiếu mã/giá, giả định bóc khối lượng |
+
+Mọi thành tiền trong Excel là **công thức**: sửa đơn giá ở `Tong hop vat tu` hoặc tỷ lệ ở `Tong hop` thì cả bảng tự tính lại.
+Đánh dấu: **CẦN CHỌN MÃ** (ô vàng, đang tạm tính bằng mã tạm tính / gợi ý 1), **THIẾU MÃ** (ô đỏ, chưa tính tiền), **THIẾU GIÁ: <mã vật tư>** (ô đỏ, vật tư đó tính 0).
+
+Tuỳ chọn: `--bang-gia`, `--tinh`, `--khu-vuc` (như `dinhmuc`), `--gia-bo-sung <csv: ma,ten,don_vi,gia,nguon>` (chỉ lấp vật tư công bố giá không có),
+`--don-gia-nc-may <csv>` (mặc định bảng **giả lập** nhúng sẵn – thay bằng đơn giá nhân công, giá ca máy tỉnh công bố), `--cau-hinh <json>`, `--bang-tra`, `--du-lieu`.
+
 ## Cấu trúc solution
 
 ```
@@ -232,10 +258,15 @@ NhaXuong.sln
 ├─ src/NhaXuong.DuToan      netstandard2.0 – Gia/: đọc công bố giá (Excel, CSV, PDF), nhận diện bảng, khớp vật tư định mức, kho giá nhiều kỳ
 │  ├─ DinhMuc/              Bảng tra mã định mức, đọc thuộc tính công việc, gán mã, hao phí + đơn giá vật liệu, đối chiếu G8, nhập định mức
 │  └─ CauHinh/              vat_tu_dinh_muc.csv (danh mục vật tư + luật từ khoá), ma_dinh_muc.csv, hao_phi_dinh_muc.csv, cap_phoi_vua.csv
+├─ src/NhaXuong.DuToan.MoHinh  netstandard2.0 – dự toán từ mô hình: BocKhoiLuong/ (bóc khối lượng kiến trúc + diễn giải), LapDuToan/ (gán mã,
+│  │                         đơn giá VL/NC/M, tổng hợp chi phí), Xuat/ (Excel kiểu G8 bằng ClosedXML, tệp nhập G8)
+│  └─ CauHinh/              du_toan_kien_truc.json (tỷ lệ chi phí TT 36/2026, hoàn thiện, nền, mái), don_gia_nhan_cong_may.csv (GIẢ LẬP)
 ├─ src/NhaXuong.Cli         net8.0 – lệnh `nhaxuong`
 ├─ tests/NhaXuong.Tests     xUnit – chia trục, đặt tên trục, kiểm tra dữ liệu, bố trí cột, khe nhiệt, bản vẽ
 ├─ tests/NhaXuong.DuToan.Tests  xUnit – nhập công bố giá, gán mã định mức; TepMau/ chứa tệp giả lập (công bố giá, dự toán G8, định mức)
-├─ mau/                     3 mô hình mẫu + ket_qua/ (DXF, PNG); dinh_muc/: bảng công việc mẫu, dự toán G8 giả lập, ket_qua/ gán mã
+├─ tests/NhaXuong.DuToan.MoHinh.Tests  xUnit – khối lượng kiểm tra bằng tính tay, gán mã theo thuộc tính mô hình, đơn giá, tổng hợp, Excel
+├─ mau/                     3 mô hình mẫu + ket_qua/ (DXF, PNG; du_toan_kt/: dự toán KT 3 mẫu); dinh_muc/: bảng công việc mẫu,
+│                            dự toán G8 giả lập, báo giá bổ sung giả lập, ket_qua/ gán mã
 └─ tools/ve_png.py          Render DXF → PNG để soát bản vẽ
 ```
 

@@ -1,14 +1,13 @@
 ĐỐI CHIẾU MÃ HIỆU VỚI DỰ TOÁN G8: du_toan_g8_gia_lap.csv
 Dòng có mã hiệu                 : 22
-  - cùng mã                     : 18
+  - cùng mã                     : 19
   - cần chọn, mã G8 trong gợi ý : 1
   - KHÁC MÃ (cần xem)           : 2
   - cần chọn, gợi ý thiếu mã G8 : 0
-  - mã G8 chưa có trong bảng tra: 1
+  - mã G8 chưa có trong bảng tra: 0
 Tệp G8 tự mâu thuẫn (cùng mô tả, khác mã):
   - "Trát tường trong, chiều dày trát 1,5cm, vữa XM mác 75": tệp G8 dùng AK.21224, AK.21223
 Dòng cần xem:
   - [KHÁC MÃ] Đào móng bằng máy đào ≤0,8m3, rộng ≤6m, đất cấp II | G8: AB.25122 | phần mềm: AB.25112
   - [KHÁC MÃ] Trát tường trong, chiều dày trát 1,5cm, vữa XM mác 75 | G8: AK.21223 | phần mềm: AK.21224
   - [có trong gợi ý] Lắp dựng vách tôn | G8: AK.12221 | phần mềm: — | gợi ý: TT.VACHTON, AK.12221 | mã tạm tính, định mức không có mã riêng: kỹ sư chọn mã vận dụng hoặc giữ tạm tính
-  - [mã G8 chưa có trong bảng tra] Ốp gạch vào tường, trụ, cột | G8: AK.31110 | phần mềm: — | không có mã nào trong bảng tra

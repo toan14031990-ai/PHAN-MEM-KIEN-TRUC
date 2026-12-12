@@ -231,3 +231,54 @@
 - **Chưa có tệp dự toán G8 thật**; tệp `du_toan_g8_gia_lap.csv` chỉ để thử lệnh. Gửi 1 tệp G8 của công ty để chạy `doichieu --hoc`.
 - Chưa có tiện ích tính khối lượng từ mô hình (mốc sau); hiện gán trên bảng khối lượng nhập tay hoặc xuất từ G8. Khi có, mô hình truyền thẳng thuộc tính (cấp đất, cao độ, tiết diện, mác…) nên phần lớn dòng sẽ gán chắc như mẫu 3.
 - Hao phí nhân công/máy đã có nhưng chưa có giá nhân công/ca máy (chỉ tính đơn giá vật liệu).
+
+## Mốc 5 – Luồng B: Dự toán sơ bộ phần kiến trúc (`NhaXuong.DuToan.MoHinh`, lệnh `nhaxuong dutoan`)
+
+### Căn cứ
+- **Chi phí: TT 36/2026/TT-BXD** (ban hành 26/6/2026, hiệu lực 01/7/2026, bãi bỏ TT 11/2021, TT 14/2023 và một phần TT 60/2025), Phụ lục III: bảng 3.3 chi phí chung (công trình công nghiệp 6,2 % khi ≤ 40 tỷ … 4,6 %), 3.5 chi phí không xác định được khối lượng từ thiết kế 2,0 %, 3.6 thu nhập chịu thuế tính trước 6,0 %, 3.7 nhà tạm 1,1 % … 0,85 %, 3.8 cách tổng hợp. Số liệu đọc qua công cụ đọc web (máy phát triển bị chặn trang .gov.vn), **cần soát toàn văn**. Mọi tỷ lệ là cấu hình (`du_toan_kien_truc.json`).
+- **Định mức**: bảng tra mốc 3 (TT 38/2026, phần lớn mã CHƯA đối chiếu văn bản, hao phí ước tính). **Giá vật liệu**: bảng giá chung mốc 2 (**giả lập**). **Đơn giá nhân công, ca máy**: bảng **giả lập** nhúng sẵn (thay bằng công bố của tỉnh).
+- Thư mục Ngữ cảnh **không có dự toán G8 thật**, nên chưa đối chiếu được khối lượng/giá với hồ sơ thật (xem `mau/ket_qua/du_toan_kt/DOI_CHIEU.md`).
+
+### Đã làm
+- **Dự án mới `src/NhaXuong.DuToan.MoHinh`** (netstandard2.0, tham chiếu Core + DuToan, ClosedXML 0.104 để ghi Excel). Không sửa Core.
+- **Bóc khối lượng kiến trúc từ mô hình đã dựng** (`BocKhoiLuongKienTruc`), đọc đúng đối tượng mà bản vẽ đọc nên khớp bản vẽ; mỗi dòng có **diễn giải kiểu G8** ("TB-A-1 (trục A): 72,40 × 1,50 − cửa 11,40 m² (CT1, CTH1) = 97,20 m² × dày 0,20"):
+  - Tường xây (m³) theo vật liệu + chiều dày + lớp chiều cao: tường bao, tường văn phòng, vách ngăn, tường sênô; trừ lỗ cửa giao với dải xây (theo cao độ bậu, tầng), trừ cột nằm trên tim tường.
+  - Trát ngoài / trong (m²), bả (tường văn phòng; tường xưởng theo cấu hình), sơn ngoài / trong (đã bả / không bả); trừ phần ốp WC.
+  - Ốp gạch WC (chu vi phòng × cao ốp − cửa), ốp trang trí mặt ngoài (alu) theo `opTrangTri`.
+  - Nền theo **cấu tạo nền của mô hình**: bê tông (mác từ "B20" → M250, cách thi công theo cấu hình), cốt thép lưới (D10a200 → kg/m²), tăng cứng, nilon, cấp phối đá dăm, cát đắp K95; lớp không nhận ra vẫn thành dòng để đánh dấu THIẾU MÃ. Diện tích nền = hộp mặt ngoài bao che trừ chiều dày tường. Lát gạch văn phòng = Σ diện tích thông thuỷ các phòng.
+  - Mái tôn theo mặt dốc (÷ cosα), trừ tấm lấy sáng, cộng mái cửa trời; tôn PU 3 lớp dùng vật tư tôn cách nhiệt; bông thuỷ tinh + lưới; tấm lấy sáng; úp nóc (nóc + cửa trời); diềm hồi; lá chớp cửa trời.
+  - Vách bao che phía trên phần xây: tôn / panel EPS / PU / bông khoáng; mặt dọc lên đến mặt kèo tại tường, mặt hồi tích phân theo dốc mái; trừ cửa.
+  - Cửa theo **bảng thống kê cửa** (mã, R × C, số bộ).
+  - Máng xối theo từng máng, ống thoát nước = số ống × (miệng máng − cốt sân + 0,5 m), phễu thu.
+- **Gán mã** bằng `GanMaDinhMuc` (mốc 3) với **thuộc tính truyền thẳng từ mô hình** (dày tường/trát, mác vữa, đường kính ống/thép, độ dày tôn, loại panel, mác + cách thi công bê tông). Đổi khối lượng sang đơn vị định mức (m² → 100m2, m → 100m, kg → tấn).
+- **Đơn giá**: hao phí cụ thể hoá (vữa → xi măng/cát), VL theo bảng giá chung (kỳ mới nhất, trung vị khu vực) + **báo giá bổ sung** (`--gia-bo-sung`, chỉ lấp chỗ công bố giá không có), NC theo bậc thợ, M theo ca máy; % vật liệu khác.
+- **Tổng hợp**: VL, NC, M → T; C = T × tỷ lệ (tra bậc theo T); TT; GT; TL = (T + GT) × 6 %; G; GTGT; Gxd; nhà tạm = G × tỷ lệ × (1 + GTGT); bằng chữ.
+- **Đánh dấu**: `CẦN CHỌN MÃ (đang tạm tính)` khi mã tạm tính hoặc nhiều mã (vẫn tính tiền bằng mã gợi ý 1, ô vàng); `THIẾU MÃ` (không tính tiền, ô đỏ); `THIẾU GIÁ: <mã vật tư>` (vật tư đó tính 0, ô đỏ). Sheet *Can bo sung* + tệp `_can_chon.csv` dùng được ngay với `nhaxuong dinhmuc chon`.
+- **Excel kiểu G8** (`XuatExcelG8`): Tong hop (kinh phí), Du toan chi tiet (có diễn giải), Don gia chi tiet, Phan tich vat tu, Tong hop vat tu, Can bo sung, Thong so. **Toàn bộ thành tiền là công thức** (đơn giá chi tiết → ô giá ở Tổng hợp vật tư; khối lượng vật tư = SUMIFS phân tích); kiểm bằng LibreOffice: 577–753 công thức mỗi tệp, 0 lỗi.
+- **Tệp nhập G8** `_nhap_G8.xlsx`: STT | Mã hiệu | Nội dung | Đơn vị định mức | Khối lượng (+ diễn giải, ghi chú đánh dấu).
+- **Bảng tra mốc 3 bổ sung 9 mã** (đều ghi "mốc 5"): `TT.XAY.GACHRONG`, `AK.31110` (ốp gạch – chưa đối chiếu), `TT.OPALU`, `TT.VACHPANEL`, `TT.UPNOC`, `TT.DIEMMAI`, `TT.PHEUTHU`, `TT.NILON`, `TT.NEN.CPDD`; 5 vật tư mới (`NILON`, `PK.UPNOC`, `PK.DIEM`, `TAM.ALU`, `PHEU.THU`); ống BB.13107/13108 đổi điều kiện từ `d=110`/`d=140` thành khoảng (`d≤125`, `125<d≤160`) để ống D114 của mô hình khớp. Kết quả mốc 3 trong `mau/dinh_muc/ket_qua/` chạy lại: đối chiếu G8 giả lập 19/22 cùng mã (trước 18), gán 2 bảng công việc mẫu không đổi.
+- **Test**: dự án `tests/NhaXuong.DuToan.MoHinh.Tests`, 27 test (khối lượng mẫu 1/3 kiểm bằng tính tay, cửa khớp thống kê cửa ×3 mẫu, sênô, ốp WC, vách panel, mái PU, gán mã theo thuộc tính, đổi đơn vị, đơn giá VL/NC/M, tỷ lệ TT 36, tra bậc, thiếu giá / thiếu mã / tạm tính / từ điển người dùng, báo giá bổ sung không đè công bố, Excel đủ sheet + công thức + đánh dấu, tệp nhập G8, đọc số thành chữ). Test DuToan 253 (sửa 1 test: AK.31110 nay có trong bảng tra), Core/Drawing 141: đều đạt.
+
+### Kết quả 3 mẫu (`mau/ket_qua/du_toan_kt/`, giá GIẢ LẬP)
+| Mẫu | Dòng | Gán chắc | CẦN CHỌN | THIẾU MÃ | THIẾU GIÁ | Tổng (gồm GTGT, nhà tạm) |
+|---|---|---|---|---|---|---|
+| 1. Thép 24 × 72 | 27 | 10 | 17 | 0 | 2 | 2,81 tỷ |
+| 2. Thép 2 × 30 × 120 | 26 | 10 | 16 | 0 | 1 | 11,54 tỷ |
+| 3. BTCT 18 × 54 + VP | 34 | 16 | 18 | 0 | 1 | 2,43 tỷ |
+
+### Quyết định
+1. **Dự án riêng `NhaXuong.DuToan.MoHinh`** thay vì thêm vào Core hay DuToan: DuToan giữ không phụ thuộc mô hình (nhập giá, định mức dùng độc lập), Core không phụ thuộc dự toán; phần kết cấu sau mốc 8 thêm vào cùng dự án.
+2. **Bóc khối lượng bằng mô tả kiểu dự toán + thuộc tính mô hình**, rồi gán mã bằng bảng tra mốc 3 (không gán cứng mã trong code): sửa bảng tra hoặc từ điển người dùng là đổi mã, không phải sửa phần mềm.
+3. **Dòng CẦN CHỌN vẫn tính tiền** bằng mã tạm tính / gợi ý 1 để dự toán sơ bộ không bị thiếu hạng mục lớn (cửa, vách, phụ kiện mái), nhưng luôn đánh dấu; chỉ THIẾU MÃ mới để 0.
+4. **Bê tông nền giả định thương phẩm đổ bơm** (`nen.thiCongBeTong = "bom"`) vì mô hình chưa có ô này; ghi rõ trong báo cáo, để trống để chuyển thành CẦN CHỌN.
+5. **Trát/sơn trừ lỗ cửa, không cộng má cửa**; ngưỡng trừ lỗ là cấu hình (`truLoCuaToiThieuM2`, mặc định trừ mọi lỗ).
+6. Nền nhà xưởng (bê tông, thép lưới, CPĐD, cát) tính trong phần kiến trúc theo yêu cầu mốc 5; mốc 8 có thể chuyển sang kết cấu bằng cấu hình nếu công ty tách khác.
+7. Bố cục tệp nhập G8 theo cách nhập Excel thông dụng (STT, Mã hiệu, Nội dung, Đơn vị, Khối lượng); **chưa thử trên bản G8 thật**.
+
+### Hạn chế / việc còn lại
+- **Cần 1 dự toán G8 thật** của nhà xưởng tương tự để đối chiếu khối lượng và mã (`dinhmuc doichieu --hoc`), và thử nhập `_nhap_G8.xlsx` vào G8.
+- **Cần công bố giá, đơn giá nhân công, giá ca máy thật của tỉnh**; hiện mọi số tiền chỉ để kiểm tra phần mềm.
+- Chưa tính: giằng tường BTCT, lanh tô, trần, cầu thang (hoàn thiện, lan can), vỉa hè, rãnh, ram dốc, điện nước, chống sét; má cửa; trát cột/dầm BTCT lộ ra; sàn tầng 2 văn phòng (kết cấu).
+- Ống thoát nước giả định chạy thẳng từ miệng máng xuống cốt sân + 0,5 m; chưa tính ống ngang, cút theo tuyến thực.
+- Cát đắp nền: cấu tạo chỉ ghi "từng lớp 200" nên lấy 300 mm (cấu hình được qua cấu tạo nền `dày …`); kỹ sư sửa theo cao độ san nền.
+- `NhaXuong.Drawing` (luồng A, từ mốc 3) build đích net48 báo lỗi `System.Index` ở `BanVe/MatCat.cs` dòng 348 (`tuong[^1]` không có trong .NET Framework 4.8), nên `dotnet build` cả solution lỗi; đích net8.0 và mọi test chạy bình thường. Luồng A sửa (thay bằng `tuong[tuong.Count - 1]`).

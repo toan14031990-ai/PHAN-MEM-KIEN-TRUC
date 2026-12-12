@@ -445,7 +445,8 @@ namespace NhaXuong.DuToan.Tests
             Assert.Equal(22, kq.Tong);
             Assert.True(kq.Khop >= 17, kq.TaoVanBan("x"));
             Assert.Contains(kq.Dong, d => d.Loai == KetQuaDoiChieu.LoaiKhac && d.Kq.CongViec.MaHieuNguon == "AB.25122");
-            Assert.Contains(kq.Dong, d => d.Loai == KetQuaDoiChieu.LoaiChuaCo && d.Kq.CongViec.MaHieuNguon == "AK.31110");
+            // Mốc 5 thêm AK.31110 (ốp gạch tường) vào bảng tra: dòng này từ "mã G8 chưa có trong bảng tra" thành khớp.
+            Assert.Contains(kq.Dong, d => d.Loai == KetQuaDoiChieu.LoaiKhop && d.Kq.CongViec.MaHieuNguon == "AK.31110");
             Assert.Single(kq.KhongNhatQuan);
             Assert.Contains("AK.21223", kq.KhongNhatQuan[0]);
         }
