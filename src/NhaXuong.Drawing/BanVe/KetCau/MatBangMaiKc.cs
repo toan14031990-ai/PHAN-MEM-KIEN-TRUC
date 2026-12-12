@@ -90,7 +90,7 @@ namespace NhaXuong.Drawing.BanVe.KetCau
                 $"Khoang giằng mái và giằng cột: {string.Join(", ", kg)}; giằng mái chữ thập {KC.GiangMai.Ten} căng bằng tăng đơ; thanh chống {KC.ThanhChong.Ten} truyền lực dọc nhà về khoang giằng.",
                 $"Thanh chống xà gồ {KC.ThanhChongXaGo.Ten} giữ ổn định cánh dưới xà gồ khi gió hút; bố trí 1 hàng khi bước cột ≤ 6 m, 2 hàng khi lớn hơn.",
                 $"Liên kết xà gồ – kèo: chi tiết 5; mối nối kèo: chi tiết 4; đỉnh nóc: chi tiết 3, tờ {_toChiTiet}.",
-                "Tiết diện SƠ BỘ, kiểm tra lại ở mốc thiết kế tiết diện.",
+                KC.GhiChuNguonTietDien,
             }));
             return ds;
         }

@@ -144,6 +144,9 @@ namespace NhaXuong.Core.KetCau
         public double MTinhToan { get; set; }
         public double ApLucTb { get; set; }
         public double ApLucMax { get; set; }
+        /// <summary>Lực lớn nhất một cọc (kN) và hệ số sử dụng lớn nhất của móng đã tính (0 nếu sơ bộ).</summary>
+        public double PCocMax { get; set; }
+        public double HeSoSuDung { get; set; }
         public string CanCu { get; set; } = "";
         public int SoLuong { get; set; }
         /// <summary>Sườn móng băng (b × h), mm.</summary>
@@ -235,6 +238,10 @@ namespace NhaXuong.Core.KetCau
         public double BuocDaiGiua { get; set; }
         public double LopBaoVe { get; set; }
         public double HamLuong { get; set; }
+        public int SoNhanhDai { get; set; } = 2;
+        public double HeSoSuDung { get; set; }
+        /// <summary>true: lấy từ kết quả tính (ketCau.cotThep); false: sơ bộ theo hàm lượng kinh nghiệm.</summary>
+        public bool DaTinh { get; set; }
     }
 
     /// <summary>Dòng thống kê thép hình (khối lượng sơ bộ).</summary>
@@ -297,9 +304,22 @@ namespace NhaXuong.Core.KetCau
         public List<DamKc> DamVanPhong { get; set; } = new();
         public List<(int Tang, double Z)> SanVanPhong { get; set; } = new();
         public double SanDay { get; set; }
+        /// <summary>Thép sàn văn phòng: lớp dưới, lớp trên (gối); DaTinh = lấy từ ketCau.vanPhong.thepSanDuoi/Tren.</summary>
+        public (double PhiDuoi, double BuocDuoi, double PhiTren, double BuocTren, bool DaTinh) SanThep { get; set; }
         public (double X0, double Y0, double X1, double Y1)? PhamViVanPhong { get; set; }
 
         public Dictionary<string, BoTriThepTietDien> ThepTietDien { get; set; } = new();
+        /// <summary>Khoá ThepTietDien (COT-C1, KEO, DVP…) có cốt thép lấy từ kết quả tính (ketCau.cotThep), không phải sơ bộ.</summary>
+        public HashSet<string> ThepDaTinh { get; set; } = new();
+        /// <summary>Nguồn gốc tính toán (ketCau.daThietKe): null = mọi tiết diện là sơ bộ.</summary>
+        public NhaXuong.Core.MoHinh.DaThietKeKhaiBao? DaThietKe { get; set; }
+        /// <summary>Tiết diện khung (thép: TCVN 5575; BTCT: TCVN 5574) là kết quả tính toán.</summary>
+        public bool TietDienDaTinh => DaThietKe != null && (VatLieuKhung == VatLieuKc.Thep ? DaThietKe.Thep : DaThietKe.Btct);
+        public bool MongDaTinh => DaThietKe?.Mong == true || (LoaiMong.Count > 0 && LoaiMong.Where(m => m.Loai != LoaiMongDinhVi.Bang).All(m => m.DaThietKe));
+        /// <summary>Câu ghi nguồn tiết diện trên bản vẽ.</summary>
+        public string GhiChuNguonTietDien => TietDienDaTinh
+            ? $"Tiết diện theo kết quả tính toán ({(VatLieuKhung == VatLieuKc.Thep ? "TCVN 5575:2024" : "TCVN 5574:2018")}){(string.IsNullOrWhiteSpace(DaThietKe!.ThuyetMinh) ? "" : ", xem " + DaThietKe.ThuyetMinh)}. Thiết kế sơ bộ do phần mềm hỗ trợ: kỹ sư có chứng chỉ kiểm tra và ký."
+            : "Tiết diện là SƠ BỘ (người dùng nhập hoặc kinh nghiệm); chạy thiết kế (nhaxuong hosokc) để thay bằng tiết diện tính toán.";
         public List<ThanhThep> ThongKeCotThep { get; set; } = new();
         public List<DongThepHinh> ThongKeThepHinh { get; set; } = new();
         /// <summary>Kết quả kiểm tra hình học / liên kết / giằng / móng (đạt hoặc vấn đề), để in lên bản vẽ và thuyết minh.</summary>

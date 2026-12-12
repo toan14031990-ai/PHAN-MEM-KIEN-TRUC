@@ -91,6 +91,7 @@ namespace NhaXuong.Structural.Btct
                     kq = TinhMong.ThietKeMongCoc(v, cocCh, Kq.BtMong, Kq.ThMong, _ch);
                 }
                 if (kq == null) { Kq.CanhBao.Add($"Móng {v.Ma} ({TenLoaiCot(lc)}): không tìm được phương án móng đơn hay móng cọc đạt."); continue; }
+                kq.NMax = v.TinhToan.Max(t => t.N); kq.MMax = v.TinhToan.Max(t => Math.Abs(t.M));
                 kq.Tm.Viet($"Ghi vào mô hình: ketCau.mong (loaiCot = {lc}) – bản vẽ kết cấu dùng kích thước và lưới thép này cho mọi móng {TenLoaiCot(lc)}.");
                 Kq.Mong.Add(kq);
                 MongTheoLoaiCot[lc] = kq;
@@ -107,6 +108,9 @@ namespace NhaXuong.Structural.Btct
             ThepX = new ThepLuoiKhaiBao { Phi = kv.Value.PhiB, Buoc = kv.Value.SB },
             ThepY = new ThepLuoiKhaiBao { Phi = kv.Value.PhiL, Buoc = kv.Value.SL },
             SoCoc = kv.Value.LaCoc ? kv.Value.SoCoc : null,
+            NTinhToan = Math.Round(kv.Value.NMax, 1), MTinhToan = Math.Round(kv.Value.MMax, 1),
+            ApLucTb = kv.Value.LaCoc ? null : Math.Round(kv.Value.PTb, 1), ApLucMax = kv.Value.LaCoc ? null : Math.Round(kv.Value.PMax, 1),
+            PCocMax = kv.Value.LaCoc ? Math.Round(kv.Value.PCocMax, 1) : null, HeSoSuDung = Math.Round(kv.Value.Tm.HeSoMax, 3),
         }).ToList();
     }
 }

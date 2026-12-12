@@ -411,3 +411,50 @@ Kiểm thử: 75 test Structural (thêm 27: kiểm chứng tay, Timoshenko, cố
 4. Xuất ETABS `.e2k` cho khung phẳng/không gian (có sẵn JSON sơ đồ tính + tải của mốc 6 làm đầu vào).
 5. ~~Danh mục bản vẽ, đánh số tờ tự động cho bộ hồ sơ nhiều tờ; xuất PDF~~ (xong ở mốc 5 luồng A).
 6. Thay `chuan_ban_ve.json` bằng chuẩn công ty, đối chiếu giới hạn khe nhiệt với TCVN 5575:2024.
+
+## Mốc 8 – Luồng A: Hoàn thiện bộ hồ sơ kết cấu (hoàn thành, chờ kỹ sư kiểm tra và ký)
+
+Nhánh gốc: `claude/project-thread-10izzh` = nhánh PR 12 (`claude/project-thread-f79e77`, thiết kế thép + BTCT) gộp nhánh PR 13
+(`claude/project-thread-pevvy1`, tích hợp mốc 6), commit tích hợp `f39d577` – luồng B (xuất ETABS) dựng trên cùng nhánh.
+
+### Đã làm
+- **Lệnh** `nhaxuong hosokc <tep.json> --pdf <ten.pdf> [--kho A1] [--ngay] [--png] [--dxf …] [--dxf-gop] [--khong-docx]` (`Cli/LenhHoSoKetCau.cs`):
+  chuỗi thiết kế một lần (thép TCVN 5575 → ghi tiết diện → BTCT + móng TCVN 5574/9362/10304 → ghi cốt thép, móng) rồi dựng bản vẽ KC
+  **từ mô hình đã thiết kế**, nên tiết diện trên bản vẽ, thuyết minh và thống kê trùng nhau. Đầu ra: PDF bộ KC, DXF theo tờ (layout + viewport,
+  AutoCAD Save As DWG), thuyết minh PDF + Word, `<goc>_DA-THIET-KE.json`, Excel tiết diện thép / BTCT / tải trọng. Mã thoát 3 khi còn cấu kiện
+  không đạt hoặc tự kiểm tra còn vấn đề.
+- **Mô hình (Core)**: `ketCau.cotThep` (cốt thép đã tính theo nhóm: cotBien, cotGiua, cotHoi, cotVanPhong, keo, damVanPhong),
+  `ketCau.daThietKe {thep, btct, mong, ngay, thuyetMinh}`, `ketCau.mong[].nTinhToan/mTinhToan/apLucTb/apLucMax/pCocMax/heSoSuDung`,
+  `vanPhong.thepSanDuoi/thepSanTren`. `MoHinhKetCau.TietDienDaTinh/MongDaTinh/GhiChuNguonTietDien` quyết định câu ghi chú "đã tính" hay "sơ bộ".
+  Đài cọc ghép nhiều cột: số cọc = số cọc thiết kế cho một cột × số cột, có ghi chú "kỹ sư kiểm tra đài ghép".
+- **Bản vẽ KC theo tiết diện đã tính**: MB móng, chi tiết móng (bảng "THÔNG SỐ MÓNG (ĐÃ TÍNH)": N, M, p tb/max, số cọc, Pmax), MB cột,
+  khung ngang, MB mái, thép BTCT (cốt thép đã tính + cột μ/η, đai), thống kê thép theo tiết diện đã tính. Tờ liên kết ghi rõ **chưa tính liên kết**.
+- **Xếp bộ KC** (`XepHoSo(..., ketCau: true)`, cấu hình nhúng `Drawing/CauHinh/ho_so_ket_cau.json`): bìa, danh mục, ghi chú chung KC
+  (vật liệu, tải trọng, bảng tiết diện đã chọn), khung tên đánh số `…-KC-01…`, tỷ lệ ghi theo tờ. **Dải cảnh báo** khung đôi chữ đậm
+  "THIẾT KẾ SƠ BỘ DO PHẦN MỀM HỖ TRỢ – KỸ SƯ CÓ CHỨNG CHỈ HÀNH NGHỀ KIỂM TRA VÀ KÝ TRƯỚC KHI PHÁT HÀNH" ngay trên khung tên mọi tờ và trên bìa.
+- **Thuyết minh gộp một tập** (`Structural/HoSo/ThietKeTongHop.cs`, `TaiTrong/ThuyetMinhTaiTrong.cs`): bìa (thông tin, cảnh báo, ô ký),
+  **mục lục** (PDF đúng số trang – dựng hai lượt; Word dùng trường TOC, đệm sẵn số trang, tự cập nhật khi mở), MỞ ĐẦU + bảng tổng hợp
+  kết quả, PHẦN tải trọng (thông số, tĩnh / hoạt / gió / cầu trục, khung điển hình, tổ hợp), PHẦN thép, PHẦN BTCT + móng, KẾT LUẬN CHUNG.
+  `TaiLieu.ThemPhan` lùi cấp mục và đánh số lại theo phần.
+- Kiểm thử: thêm 10 test Structural (`HoSoKetCauTests`: mẫu 1/3 đạt và ghi `daThietKe` + `cotThep`; mô hình đã thiết kế có tiết diện + móng
+  đã tính; mô hình sơ bộ ghi "SƠ BỘ"; bộ KC tự kiểm tra sạch, ký hiệu KC-xx liên tục, đủ tờ, cảnh báo trên mọi trang, ghi chú có bảng vật liệu +
+  tiết diện; thuyết minh có mục lục, số trang PDF tăng dần, Word có trường TOC; `ThemPhan`; mẫu 2 đài ghép n × số cột). Tổng 181 + 93 test đạt.
+
+### Kết quả 3 mẫu (`mau/ket_qua_moc8/`: PDF A1 + DXF theo tờ + thuyết minh PDF/Word + JSON đã thiết kế + Excel; mọi tờ qua tự kiểm tra, đã soát PNG bằng mắt)
+| Mẫu | Thiết kế | Bộ KC | Thuyết minh | Tiết diện / móng đã tính |
+|---|---|---|---|---|
+| 1 – thép 1 nhịp 24×72 | 3,9 s, mọi cấu kiện ĐẠT | 11 trang (bìa + KC-01…10) | 49 trang, mục lục 28 mục | cột I400x250x6x12 / I500x250x8x12, kèo I550x150x5x8, nách I800x150x5x8; móng M1 2400×3600, M2 800×800 |
+| 2 – thép 2 nhịp 2×30×120 | 24,4 s, mọi cấu kiện ĐẠT | 11 trang (bìa + KC-01…10) | 78 trang, mục lục 29 mục | cột I550x300x8x12 / I500x250x8x10, kèo I750x200x6x8; đài cọc ĐC1–ĐC5 (ĐC1 12 cọc, ĐC2 18 cọc – đài ghép) |
+| 3 – BTCT 18×54 + văn phòng | 6,3 s, mọi cấu kiện ĐẠT | 12 trang (bìa + KC-01…11, có tờ thép BTCT) | 42 trang, mục lục 19 mục | cột 300×400 / 400×600, dầm mái 250×1000; cốt thép cột, dầm mái, dầm sàn, sàn VP đã tính; móng đơn M1, M3–M5 |
+
+### Quyết định
+- Một lệnh `hosokc` chạy cả thiết kế lẫn xuất bản vẽ (không bắt người dùng chạy `thietke` → `thietke-btct` → `ketcau`), để bản vẽ không
+  bao giờ lệch thuyết minh. `ketcau` giữ nguyên cho bản vẽ sơ bộ; khi mô hình có `ketCau.daThietKe` thì `ketcau` cũng in "đã tính".
+- Dải cảnh báo là phần của khung tên (không thể tắt bằng chuẩn bản vẽ), nội dung đổi được trong `ho_so_ket_cau.json`.
+- DWG: xuất DXF R2018 theo tờ (layout + viewport) như bộ KT mốc 5 – mở AutoCAD / ODA File Converter lưu DWG; không tự ghi DWG (định dạng đóng).
+
+### Hạn chế đã biết
+- **Chưa tính liên kết** (bu lông, hàn, bản mã đầu kèo, chân cột): tờ chi tiết liên kết vẫn là cấu tạo, có ghi rõ.
+- Móng băng và móng đơn ghép nhiều cột giữ kích thước sơ bộ (ghi chú trên bản vẽ); đài cọc ghép chỉ nhân số cọc, kỹ sư kiểm tra đài.
+- Khung thép được thiết kế trước, BTCT văn phòng sau (chưa lặp lại khung thép khi văn phòng đổi độ cứng).
+- Thép cổ móng, giằng móng theo cấu tạo; Word cần cho phép cập nhật trường khi mở để mục lục đúng số trang của Word.

@@ -58,6 +58,22 @@ namespace NhaXuong.Core.KetCau
             return (20, 100);
         }
 
+        /// <summary>Cốt thép đã tính (ketCau.cotThep[khoa]) thay bố trí sơ bộ; ô bỏ trống giữ giá trị sơ bộ.</summary>
+        private BoTriThepTietDien ThepTinh(string khoaMoHinh, string khoaKhaiBao, BoTriThepTietDien soBo)
+        {
+            if (_kb.CotThep == null || !_kb.CotThep.TryGetValue(khoaKhaiBao, out var k) || k == null) return soBo;
+            _m.ThepDaTinh.Add(khoaMoHinh);
+            return new BoTriThepTietDien
+            {
+                SoThanhCanhB = k.SoThanhCanhB ?? soBo.SoThanhCanhB, SoThanhCanhH = k.SoThanhCanhH ?? soBo.SoThanhCanhH, PhiCot = k.PhiCot ?? soBo.PhiCot,
+                SoThanhDuoi = k.SoThanhDuoi ?? soBo.SoThanhDuoi, PhiDuoi = k.PhiDuoi ?? soBo.PhiDuoi, SoThanhTren = k.SoThanhTren ?? soBo.SoThanhTren, PhiTren = k.PhiTren ?? soBo.PhiTren,
+                PhiDai = k.PhiDai ?? soBo.PhiDai, BuocDaiDau = k.BuocDai ?? soBo.BuocDaiDau, BuocDaiGiua = k.BuocDaiGiua ?? k.BuocDai ?? soBo.BuocDaiGiua,
+                LopBaoVe = soBo.LopBaoVe, HamLuong = soBo.HamLuong, SoNhanhDai = k.SoNhanhDai ?? 2, HeSoSuDung = k.HeSoSuDung ?? 0, DaTinh = true,
+            };
+        }
+
+        private static string KhoaCot(LoaiCot l) => l switch { LoaiCot.Bien => "cotBien", LoaiCot.Giua => "cotGiua", LoaiCot.Hoi => "cotHoi", _ => "cotVanPhong" };
+
         private void CotThep()
         {
             var q = _q.CotThep;
@@ -72,7 +88,8 @@ namespace NhaXuong.Core.KetCau
             // Cột BTCT (khung BTCT và văn phòng)
             foreach (var g in _m.Cot.Where(c => c.TietDien.VatLieu == VatLieuKc.Btct).GroupBy(c => c.Ma))
             {
-                var td = g.First().TietDien; var t = ThepCot(td.B, td.H, q);
+                var td = g.First().TietDien; var t = ThepTinh("COT-" + g.Key, KhoaCot(g.First().Cot.Loai), ThepCot(td.B, td.H, q));
+                if (t.DaTinh) t.HamLuong = (2 * t.SoThanhCanhB + 2 * t.SoThanhCanhH - 4) * DienTich(t.PhiCot) / (td.B * td.H);
                 _m.ThepTietDien["COT-" + g.Key] = t;
                 double l = g.Max(c => c.ChieuDai) + 30 * t.PhiCot + 500;
                 Them($"Cột {g.Key} {td.Ten}", "1", t.PhiCot, l, 2 * t.SoThanhCanhB + 2 * t.SoThanhCanhH - 4, g.Count(), "thẳng, neo vào móng 30Φ");
@@ -81,7 +98,7 @@ namespace NhaXuong.Core.KetCau
             // Dầm mái BTCT
             if (!Thep)
             {
-                var t = ThepDam(_m.Keo.B, _m.Keo.H, q);
+                var t = ThepTinh("KEO", "keo", ThepDam(_m.Keo.B, _m.Keo.H, q));
                 _m.ThepTietDien["KEO"] = t;
                 var k = _m.KhungDienHinh;
                 double l = k.Thanh.Where(x => x.Loai == LoaiThanhKhung.Keo).Sum(x => DoDai(k, x));
@@ -92,7 +109,7 @@ namespace NhaXuong.Core.KetCau
             // Dầm văn phòng
             if (_m.DamVanPhong.Count > 0)
             {
-                var td = _m.DamVanPhong[0].TietDien; var t = ThepDam(td.B, td.H, q);
+                var td = _m.DamVanPhong[0].TietDien; var t = ThepTinh("DVP", "damVanPhong", ThepDam(td.B, td.H, q));
                 _m.ThepTietDien["DVP"] = t;
                 foreach (var g in _m.DamVanPhong.GroupBy(d => Math.Round(d.ChieuDai / 100) * 100))
                 {
@@ -104,9 +121,25 @@ namespace NhaXuong.Core.KetCau
                 if (_m.PhamViVanPhong is (double x0, double y0, double x1, double y1))
                 {
                     double dx = x1 - x0, dy = y1 - y0;
-                    int nX = (int)Math.Ceiling(dy / q.SanBuoc) + 1, nY = (int)Math.Ceiling(dx / q.SanBuoc) + 1;
-                    Them($"Sàn VP dày {_m.SanDay:0} (2 lớp)", "1", q.SanPhi, dx + 200, 2 * nX, _m.SanVanPhong.Count, $"lưới Φ{q.SanPhi:0}a{q.SanBuoc:0} theo X");
-                    Them($"Sàn VP dày {_m.SanDay:0} (2 lớp)", "2", q.SanPhi, dy + 200, 2 * nY, _m.SanVanPhong.Count, $"lưới Φ{q.SanPhi:0}a{q.SanBuoc:0} theo Y");
+                    var sd = _kb.VanPhong?.ThepSanDuoi; var st = _kb.VanPhong?.ThepSanTren;
+                    if (sd is { Phi: > 0, Buoc: > 0 })
+                    {
+                        // Thép đã tính (ô bất lợi nhất) – thống kê lưới dưới hai phương, thép gối lớp trên theo lưới tương đương.
+                        _m.SanThep = (sd.Phi, sd.Buoc, st is { Phi: > 0, Buoc: > 0 } ? st.Phi : q.SanPhi, st is { Phi: > 0, Buoc: > 0 } ? st.Buoc : q.SanBuoc, true);
+                        int nX = (int)Math.Ceiling(dy / sd.Buoc) + 1, nY = (int)Math.Ceiling(dx / sd.Buoc) + 1;
+                        int nXt = (int)Math.Ceiling(dy / _m.SanThep.BuocTren) + 1, nYt = (int)Math.Ceiling(dx / _m.SanThep.BuocTren) + 1;
+                        Them($"Sàn VP dày {_m.SanDay:0} (đã tính)", "1", sd.Phi, dx + 200, nX, _m.SanVanPhong.Count, $"lớp dưới Φ{sd.Phi:0}a{sd.Buoc:0} theo X");
+                        Them($"Sàn VP dày {_m.SanDay:0} (đã tính)", "2", sd.Phi, dy + 200, nY, _m.SanVanPhong.Count, $"lớp dưới Φ{sd.Phi:0}a{sd.Buoc:0} theo Y");
+                        Them($"Sàn VP dày {_m.SanDay:0} (đã tính)", "3", _m.SanThep.PhiTren, dx + 200, nXt, _m.SanVanPhong.Count, $"lớp trên Φ{_m.SanThep.PhiTren:0}a{_m.SanThep.BuocTren:0} theo X (thiên an toàn: cả ô)");
+                        Them($"Sàn VP dày {_m.SanDay:0} (đã tính)", "4", _m.SanThep.PhiTren, dy + 200, nYt, _m.SanVanPhong.Count, $"lớp trên Φ{_m.SanThep.PhiTren:0}a{_m.SanThep.BuocTren:0} theo Y");
+                    }
+                    else
+                    {
+                        _m.SanThep = (q.SanPhi, q.SanBuoc, q.SanPhi, q.SanBuoc, false);
+                        int nX = (int)Math.Ceiling(dy / q.SanBuoc) + 1, nY = (int)Math.Ceiling(dx / q.SanBuoc) + 1;
+                        Them($"Sàn VP dày {_m.SanDay:0} (2 lớp)", "1", q.SanPhi, dx + 200, 2 * nX, _m.SanVanPhong.Count, $"lưới Φ{q.SanPhi:0}a{q.SanBuoc:0} theo X");
+                        Them($"Sàn VP dày {_m.SanDay:0} (2 lớp)", "2", q.SanPhi, dy + 200, 2 * nY, _m.SanVanPhong.Count, $"lưới Φ{q.SanPhi:0}a{q.SanBuoc:0} theo Y");
+                    }
                 }
             }
             // Móng: lưới đáy, thép cổ móng

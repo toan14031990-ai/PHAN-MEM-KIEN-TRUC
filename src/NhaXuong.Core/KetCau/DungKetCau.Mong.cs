@@ -329,6 +329,23 @@ namespace NhaXuong.Core.KetCau
             if (i < 0) i = ds.FindIndex(m => string.IsNullOrWhiteSpace(m.Ma) && m.LoaiCot is LoaiCot lc && cot.Any(c => c.Loai == lc && (m.TrucDoc == null || c.TrucDoc == m.TrucDoc)));
             if (i < 0) return;
             var m = ds[i];
+            // Móng / đài ghép nhiều cột (cột đôi khe nhiệt): kết quả thiết kế là cho MỘT cột – không lấy kích thước;
+            // đài cọc nhân số cọc theo số cột (thiên an toàn), móng đơn giữ kích thước sơ bộ của móng ghép.
+            if (t.CotTren.Count > 1 && string.IsNullOrWhiteSpace(m.Ma))
+            {
+                if (t.Loai == LoaiMongDinhVi.Coc && m.SoCoc > 0)
+                {
+                    int nGhep = m.SoCoc.Value * t.CotTren.Count;
+                    var (bx2, by2, dsCoc2) = BoTriCoc(nGhep, coc.Canh, t.CotTren);
+                    t.CanhCoc = coc.Canh; t.DaiCoc = coc.ChieuDai; t.Coc = dsCoc2;
+                    t.Bx = Math.Max(t.Bx, bx2); t.By = Math.Max(t.By, by2);
+                    if (m.H > 0) t.H = Math.Max(t.H, m.H.Value);
+                    t.CanCu = $"đài ghép {t.CotTren.Count} cột: {m.SoCoc} cọc/cột theo thiết kế (ketCau.mong[{i}]) × {t.CotTren.Count} = {nGhep} cọc – kỹ sư kiểm tra đài ghép";
+                    t.DaThietKe = true;
+                }
+                else t.CanCu += $"; móng ghép {t.CotTren.Count} cột giữ kích thước sơ bộ (thiết kế ketCau.mong[{i}] cho một cột)";
+                return;
+            }
             if (m.Loai is LoaiMong lm && lm != LoaiMong.TuDong)
                 t.Loai = lm switch { LoaiMong.Coc => LoaiMongDinhVi.Coc, LoaiMong.Bang => LoaiMongDinhVi.Bang, _ => LoaiMongDinhVi.Don };
             if (m.Bx > 0) t.Bx = m.Bx.Value;
@@ -346,6 +363,12 @@ namespace NhaXuong.Core.KetCau
             }
             t.ThepKhaiBaoX = m.ThepX is { Phi: > 0, Buoc: > 0 } tx ? (tx.Phi, tx.Buoc) : null;
             t.ThepKhaiBaoY = m.ThepY is { Phi: > 0, Buoc: > 0 } ty ? (ty.Phi, ty.Buoc) : null;
+            if (m.NTinhToan is double n) t.NTinhToan = n;
+            if (m.MTinhToan is double mm) t.MTinhToan = mm;
+            if (m.ApLucTb is double ptb) t.ApLucTb = ptb;
+            if (m.ApLucMax is double pmax) t.ApLucMax = pmax;
+            if (m.PCocMax is double pc) t.PCocMax = pc;
+            if (m.HeSoSuDung is double hs) t.HeSoSuDung = hs;
             t.CanCu = $"thiết kế (ketCau.mong[{i}])";
             t.DaThietKe = true;
         }

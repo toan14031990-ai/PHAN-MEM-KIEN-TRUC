@@ -29,6 +29,20 @@ namespace NhaXuong.Drawing.CauHinh
         public CauHinhBia Bia { get; set; } = new();
         public CauHinhDanhMuc DanhMuc { get; set; } = new();
         public CauHinhGhiChuChung GhiChuChung { get; set; } = new();
+        /// <summary>Cảnh báo in nổi bật trên mọi tờ (dải khung đỏ ngay trên khung tên) và trên bìa; rỗng = không in.</summary>
+        public string CanhBao { get; set; } = "";
+        /// <summary>Chiều cao dải cảnh báo trên khung tên, mm.</summary>
+        public double CaoCanhBao { get; set; } = 14;
+
+        /// <summary>Cấu hình mặc định bộ hồ sơ KẾT CẤU (ho_so_ket_cau.json): đánh số KC-…, bìa, ghi chú chung kết cấu, cảnh báo thiết kế sơ bộ.</summary>
+        public static CauHinhHoSo MacDinhKetCau()
+        {
+            var asm = typeof(CauHinhHoSo).Assembly;
+            using var s = asm.GetManifestResourceStream("NhaXuong.Drawing.CauHinh.ho_so_ket_cau.json")
+                ?? throw new InvalidOperationException("Thiếu tài nguyên ho_so_ket_cau.json");
+            using var r = new StreamReader(s);
+            return JsonTuyChon.Doc<CauHinhHoSo>(r.ReadToEnd());
+        }
 
         public static CauHinhHoSo MacDinh()
         {

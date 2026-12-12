@@ -191,7 +191,7 @@ namespace NhaXuong.Drawing.BanVe.KetCau
                 Duong("KT-TRUC", 0, -cc.BanDeX / 2 - 60, 0, cc.BanDeX / 2 + 40);
                 KichThuoc(true, new List<double> { -cc.BanDeY / 2, cc.BanDeY / 2 }.Concat(cc.BuLong.Select(p => p.Y)).Distinct().ToList(), -cc.BanDeX / 2 - 80);
                 KichThuoc(false, new List<double> { -cc.BanDeX / 2, cc.BanDeX / 2 }.Concat(cc.BuLong.Select(p => p.X)).Distinct().ToList(), -cc.BanDeY / 2 - 70);
-                Chu($"lỗ bu lông Φ{cc.DuongKinh + 6:0}", cc.BuLong.Max(p => p.Y) + 40, cc.BuLong.Max(p => p.X) + 40, 1.6, CanLe.TraiDuoi);
+                Chu($"lỗ bu lông Φ{cc.DuongKinh + 6:0}", cc.BuLong.Max(p => p.Y) + 40, cc.BuLong.Max(p => p.X) + 40, 1.8, CanLe.TraiDuoi);
             };
             return h;
         }
@@ -524,7 +524,7 @@ namespace NhaXuong.Drawing.BanVe.KetCau
             {
                 $"Thép bản, thép hình {q.Thep.MacThep}; bu lông liên kết {QC.MacBuLongLienKet}, bu lông neo {QC.MacBuLong}; que hàn N42 (E43xx), chiều cao đường hàn góc tối thiểu {QC.ChieuCaoDuongHan:0} mm nếu không ghi.",
                 "Lỗ bu lông khoan, đường kính lỗ = d + 2 (bu lông neo d + 6); bu lông bản bích xiết đủ lực theo quy định của nhà sản xuất.",
-                "Kích thước bản mã, số bu lông là SƠ BỘ theo cấu tạo; kiểm tra lại với nội lực tính toán ở mốc thiết kế tiết diện.",
+                "Kích thước bản mã, số bu lông, đường hàn là SƠ BỘ theo cấu tạo (CHƯA tính liên kết); kỹ sư tính kiểm tra với nội lực trong thuyết minh trước khi phát hành.",
                 "Làm sạch bề mặt Sa 2,5, sơn lót chống gỉ + 2 lớp sơn phủ; mối hàn hiện trường sơn dặm sau khi lắp.",
             }));
             return ds;

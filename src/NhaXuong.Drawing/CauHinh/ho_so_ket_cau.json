@@ -1,0 +1,44 @@
+{
+  "ghiChu": "Cấu hình bộ hồ sơ KẾT CẤU (lệnh hosokc): khổ giấy, đánh số tờ KC, bìa, danh mục, ghi chú chung kết cấu, cảnh báo in trên mọi tờ. Thay bằng tệp công ty qua --ho-so <tep.json>. Kích thước mm giấy.",
+  "khoGiay": "A1",
+  "tienToSoTo": "KC",
+  "soBatDau": 1,
+  "soChuSo": 2,
+  "phan": "KẾT CẤU",
+  "giaiDoan": "THIẾT KẾ CƠ SỞ",
+  "xepNhieuHinhMotTo": true,
+  "khoangCachHinh": 12,
+  "leTrongKhung": 6,
+  "nhomXepChung": [],
+  "canhBao": "THIẾT KẾ SƠ BỘ DO PHẦN MỀM HỖ TRỢ – KỸ SƯ CÓ CHỨNG CHỈ HÀNH NGHỀ KIỂM TRA VÀ KÝ TRƯỚC KHI PHÁT HÀNH",
+  "caoCanhBao": 14,
+  "dxf": {
+    "gop": false,
+    "ghiChu": "gop = false: mỗi tờ một tệp DXF; true: một tệp DXF nhiều layout."
+  },
+  "bia": {
+    "tieuDe": "HỒ SƠ THIẾT KẾ",
+    "dongPhu": "BỘ BẢN VẼ KẾT CẤU",
+    "donViTuVan": "",
+    "thoiGian": "",
+    "coKhungTen": false
+  },
+  "danhMuc": {
+    "tieuDe": "DANH MỤC BẢN VẼ KẾT CẤU"
+  },
+  "ghiChuChung": {
+    "tieuDe": "GHI CHÚ CHUNG KẾT CẤU – VẬT LIỆU – TIẾT DIỆN ĐÃ CHỌN",
+    "noiDung": [
+      "Kích thước ghi trên bản vẽ tính bằng milimét (mm); cao độ tính bằng mét (m), cốt ±0.000 là cao độ nền hoàn thiện nhà xưởng.",
+      "Tiêu chuẩn áp dụng: TCVN 2737:2023 Tải trọng và tác động; TCVN 5575:2024 Kết cấu thép; TCVN 5574:2018 Kết cấu bê tông và BTCT; TCVN 9362:2012 Nền nhà và công trình; TCVN 10304:2014 Móng cọc.",
+      "Thi công, nghiệm thu: TCVN 170:2007 (gia công kết cấu thép), TCVN 5017 / AWS D1.1 (hàn), TCVN 4453:1995 (BTCT toàn khối), TCVN 9394:2012 (đóng, ép cọc), TCVN 9361:2012 (công tác nền móng).",
+      "Tiết diện, cốt thép, kích thước móng lấy theo thuyết minh tính toán kết cấu đi kèm (cùng mô hình); bảng tiết diện đã chọn trên tờ này là tóm tắt. Mọi tờ sinh từ cùng một mô hình nên luôn khớp nhau.",
+      "Bản vẽ kết cấu đọc cùng bản vẽ kiến trúc. Lưới trục, cao độ, vị trí cột theo mặt bằng định vị; sai khác báo đơn vị thiết kế trước khi thi công.",
+      "Thép tấm tổ hợp hàn tự động, đường hàn góc liên tục hai phía bản bụng – bản cánh; mối nối, bản mã, bu lông liên kết theo chi tiết (liên kết CHƯA tính, kỹ sư kiểm tra).",
+      "Kết cấu thép làm sạch bề mặt Sa 2.5, sơn 2 lớp chống gỉ + 2 lớp phủ; chiều dày màng sơn và chống cháy theo yêu cầu PCCC của công trình.",
+      "Bê tông lót móng B7,5 dày 100; hố móng nghiệm thu nền trước khi đổ bê tông; gặp địa chất khác báo cáo khảo sát phải báo thiết kế.",
+      "Hồ sơ là THIẾT KẾ SƠ BỘ do phần mềm hỗ trợ lập: kỹ sư kết cấu có chứng chỉ hành nghề kiểm tra số liệu, sơ đồ tính, nội lực, tiết diện, chi tiết và ký trước khi phát hành."
+    ],
+    "vatLieuThem": []
+  }
+}

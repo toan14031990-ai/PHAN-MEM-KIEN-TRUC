@@ -145,7 +145,7 @@ namespace NhaXuong.Structural.Btct
 
         /// <summary>Ghi tiết diện đã chọn (ketCau.cotBien/cotGiua/cotHoi/keo, ketCau.vanPhong) và móng (ketCau.mong) vào văn bản JSON của mô hình,
         /// giữ nguyên mọi mục khác. Khung thép: không đụng tiết diện cột/kèo (luồng thiết kế thép ghi), chỉ ghi vanPhong (nếu có) và mong.</summary>
-        public static string CapNhatJson(string json, KetQuaThietKeBtct kq, KetCauKhaiBao? kc, List<MongKhaiBao> mong)
+        public static string CapNhatJson(string json, KetQuaThietKeBtct kq, KetCauKhaiBao? kc, List<MongKhaiBao> mong, string? ngay = null, string? thuyetMinh = null)
         {
             var goc = JsonNode.Parse(json, documentOptions: new JsonDocumentOptions { CommentHandling = JsonCommentHandling.Skip, AllowTrailingCommas = true })!.AsObject();
             var k = goc["ketCau"] as JsonObject;
@@ -189,6 +189,25 @@ namespace NhaXuong.Structural.Btct
                 foreach (var m in mong) arr.Add(Nut(m));
                 k["mong"] = arr;
             }
+            // Cốt thép đã tính (bản vẽ BTCT dùng thay cốt thép sơ bộ) và thép sàn.
+            if (kq.CotThep.Count > 0)
+            {
+                var ct = k["cotThep"] as JsonObject ?? new JsonObject();
+                foreach (var kv in kq.CotThep) ct[kv.Key] = Nut(kv.Value);
+                k["cotThep"] = ct;
+            }
+            if (kq.ThepSanDuoi != null && k["vanPhong"] is JsonObject vp)
+            {
+                vp["thepSanDuoi"] = Nut(kq.ThepSanDuoi);
+                if (kq.ThepSanTren != null) vp["thepSanTren"] = Nut(kq.ThepSanTren);
+            }
+            // Đánh dấu nguồn tính toán: BTCT (khung BTCT hoặc văn phòng) và móng.
+            var dtk = k["daThietKe"] as JsonObject ?? new JsonObject();
+            if (kq.KhungBtct || kq.CotThep.Count > 0) dtk["btct"] = kq.KhungBtct || kq.CotThep.Count > 0;
+            if (mong.Count > 0) dtk["mong"] = true;
+            if (!string.IsNullOrEmpty(ngay)) dtk["ngay"] = ngay;
+            if (!string.IsNullOrEmpty(thuyetMinh)) dtk["thuyetMinh"] = thuyetMinh;
+            k["daThietKe"] = dtk;
             return goc.ToJsonString(JsonTuyChon.MacDinh);
         }
     }
