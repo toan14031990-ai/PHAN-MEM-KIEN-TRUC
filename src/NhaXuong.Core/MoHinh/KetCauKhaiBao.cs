@@ -43,6 +43,34 @@ namespace NhaXuong.Core.MoHinh
         public List<int>? KhoangGiang { get; set; }
 
         public VanPhongKetCauKhaiBao? VanPhong { get; set; }
+
+        /// <summary>Móng đã thiết kế (mốc 7 luồng B ghi vào, hoặc người dùng nhập): thay kích thước / cốt thép sơ bộ của loại móng cùng mã
+        /// (M1, ĐC2, MB1…) hoặc của mọi loại móng đỡ loại cột <see cref="MongKhaiBao.LoaiCot"/>.</summary>
+        public List<MongKhaiBao>? Mong { get; set; }
+    }
+
+    public sealed class ThepLuoiKhaiBao
+    {
+        public double Phi { get; set; }
+        public double Buoc { get; set; }
+    }
+
+    /// <summary>Một loại móng khai báo. Ô bỏ trống giữ giá trị sơ bộ. Khớp theo <c>Ma</c> trước, không có thì theo <c>LoaiCot</c>
+    /// (Bien/Giua/Hoi/VanPhong), có thể thêm <c>TrucDoc</c> để chỉ áp cho móng dưới cột của trục dọc đó.</summary>
+    public sealed class MongKhaiBao
+    {
+        public string? Ma { get; set; }
+        public string? TrucDoc { get; set; }
+        public NhaXuong.Core.CauHinh.LoaiCot? LoaiCot { get; set; }
+        public LoaiMong? Loai { get; set; }
+        public double? Bx { get; set; }
+        public double? By { get; set; }
+        public double? H { get; set; }
+        public double? CoBx { get; set; }
+        public double? CoBy { get; set; }
+        public ThepLuoiKhaiBao? ThepX { get; set; }
+        public ThepLuoiKhaiBao? ThepY { get; set; }
+        public int? SoCoc { get; set; }
     }
 
     public sealed class DiaChatKhaiBao

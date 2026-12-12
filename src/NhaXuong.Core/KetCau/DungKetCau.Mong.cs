@@ -288,6 +288,7 @@ namespace NhaXuong.Core.KetCau
                     t.Bx = Math.Max(Math.Max(t.Bx, bx), Tron(t.CoBx + 200, 50)); t.By = Math.Max(Math.Max(t.By, by), Tron(t.CoBy + 200, 50)); t.Coc = ds2; t.H = Math.Max(t.H, qm.DaiCocCao);
                 }
                 if (t.Loai == LoaiMongDinhVi.Bang) { t.SuonB = Math.Max(qm.BangSuonB, t.CoBy); t.SuonH = qm.BangSuonH; }
+                ApDungMongKhaiBao(t, l.SelectMany(y => y.Cot).ToList(), coc);
                 if (t.ZDay + t.H > t.ZMat - 100)
                     _tb.CanhBao("ketCau.diaChat.chieuSauChonMong", $"Móng {t.Ma} cao {t.H:0} mm, đáy {CaoDo(t.ZDay)}: mặt móng chạm cổ móng {CaoDo(t.ZMat)}; tăng chiều sâu chôn móng.");
                 _m.LoaiMong.Add(t);
@@ -317,6 +318,36 @@ namespace NhaXuong.Core.KetCau
                 for (int i = 0; i + 1 < hang.Count; i++)
                     _m.GiangMong.Add(new DamKc { Ma = "DGM", X0 = t.ToaDo, Y0 = hang[i], X1 = t.ToaDo, Y1 = hang[i + 1], ZTren = _q.Mong.CaoDoDinhGiangMong, TietDien = _m.GiangMongTd });
             }
+        }
+
+        /// <summary>Móng đã thiết kế trong <c>ketCau.mong</c> thay kích thước sơ bộ (khớp theo mã, hoặc loại cột [+ trục dọc]).</summary>
+        private void ApDungMongKhaiBao(LoaiMongKc t, List<CotDinhVi> cot, CocKhaiBao coc)
+        {
+            var ds = _kb.Mong;
+            if (ds == null || ds.Count == 0) return;
+            int i = ds.FindIndex(m => !string.IsNullOrWhiteSpace(m.Ma) && string.Equals(m.Ma!.Trim(), t.Ma, StringComparison.OrdinalIgnoreCase));
+            if (i < 0) i = ds.FindIndex(m => string.IsNullOrWhiteSpace(m.Ma) && m.LoaiCot is LoaiCot lc && cot.Any(c => c.Loai == lc && (m.TrucDoc == null || c.TrucDoc == m.TrucDoc)));
+            if (i < 0) return;
+            var m = ds[i];
+            if (m.Loai is LoaiMong lm && lm != LoaiMong.TuDong)
+                t.Loai = lm switch { LoaiMong.Coc => LoaiMongDinhVi.Coc, LoaiMong.Bang => LoaiMongDinhVi.Bang, _ => LoaiMongDinhVi.Don };
+            if (m.Bx > 0) t.Bx = m.Bx.Value;
+            if (m.By > 0) t.By = m.By.Value;
+            if (m.H > 0) t.H = m.H.Value;
+            if (m.CoBx > 0) t.CoBx = m.CoBx.Value;
+            if (m.CoBy > 0) t.CoBy = m.CoBy.Value;
+            if (t.Loai == LoaiMongDinhVi.Coc && m.SoCoc > 0)
+            {
+                t.CanhCoc = coc.Canh; t.DaiCoc = coc.ChieuDai;
+                var (bx, by, dsCoc) = BoTriCoc(m.SoCoc.Value, coc.Canh, t.CotTren);
+                t.Coc = dsCoc;
+                if (!(m.Bx > 0)) t.Bx = Math.Max(t.Bx, bx);
+                if (!(m.By > 0)) t.By = Math.Max(t.By, by);
+            }
+            t.ThepKhaiBaoX = m.ThepX is { Phi: > 0, Buoc: > 0 } tx ? (tx.Phi, tx.Buoc) : null;
+            t.ThepKhaiBaoY = m.ThepY is { Phi: > 0, Buoc: > 0 } ty ? (ty.Phi, ty.Buoc) : null;
+            t.CanCu = $"thiết kế (ketCau.mong[{i}])";
+            t.DaThietKe = true;
         }
 
         private void KichThuocDon(YeuCauMong y, double Rn, double R)

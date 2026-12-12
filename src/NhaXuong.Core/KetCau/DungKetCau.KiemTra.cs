@@ -113,7 +113,7 @@ namespace NhaXuong.Core.KetCau
             foreach (var t in _m.LoaiMong)
             {
                 double c = q.LopBaoVeMong;
-                t.ThepX = LuoiMong(t.H, q); t.ThepY = t.ThepX;
+                t.ThepX = t.ThepKhaiBaoX ?? LuoiMong(t.H, q); t.ThepY = t.ThepKhaiBaoY ?? t.ThepKhaiBaoX ?? LuoiMong(t.H, q);
                 var co = ThepCot(t.CoBx, t.CoBy, new QuyTacCotThep { HamLuongCot = 0.005, DuongKinhChu = q.DuongKinhChu, LopBaoVeCot = c, DaiPhi = q.DaiPhi, DaiBuocDau = 150, DaiBuocGiua = 200 });
                 t.ThepCo = (2 * co.SoThanhCanhB + 2 * co.SoThanhCanhH - 4, co.PhiCot);
                 _m.ThepTietDien["CO-" + t.Ma] = co;

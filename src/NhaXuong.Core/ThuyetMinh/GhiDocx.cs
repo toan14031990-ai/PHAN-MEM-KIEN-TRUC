@@ -1,0 +1,173 @@
+using System;
+using System.IO;
+using System.IO.Compression;
+using System.Linq;
+using System.Security;
+using System.Text;
+
+namespace NhaXuong.Core.ThuyetMinh
+{
+    /// <summary>Ghi <see cref="TaiLieu"/> ra Word .docx (OOXML tối thiểu, không cần thư viện ngoài): khổ A4 dọc, Times New Roman 12,
+    /// tiêu đề Heading 1–3 (hiện trong mục lục điều hướng của Word), bảng có viền, chân trang có cảnh báo và số trang.</summary>
+    public static class GhiDocx
+    {
+        private static string X(string s) => SecurityElement.Escape(s ?? "") ?? "";
+
+        private static string Run(string chu, bool dam = false, bool nghieng = false, int coChu = 0, string? mau = null)
+        {
+            var rpr = new StringBuilder();
+            if (dam) rpr.Append("<w:b/>");
+            if (nghieng) rpr.Append("<w:i/>");
+            if (mau != null) rpr.Append($"<w:color w:val=\"{mau}\"/>");
+            if (coChu > 0) rpr.Append($"<w:sz w:val=\"{coChu}\"/><w:szCs w:val=\"{coChu}\"/>");
+            var parts = (chu ?? "").Split('\n');
+            var sb = new StringBuilder();
+            for (int i = 0; i < parts.Length; i++)
+            {
+                if (i > 0) sb.Append("<w:r><w:br/></w:r>");
+                sb.Append($"<w:r>{(rpr.Length > 0 ? "<w:rPr>" + rpr + "</w:rPr>" : "")}<w:t xml:space=\"preserve\">{X(parts[i])}</w:t></w:r>");
+            }
+            return sb.ToString();
+        }
+
+        private static string Para(string runs, string? style = null, string? canh = null, int truoc = -1, int sau = -1, string? nen = null, bool vien = false, int thutLe = 0)
+        {
+            var ppr = new StringBuilder();
+            if (style != null) ppr.Append($"<w:pStyle w:val=\"{style}\"/>");
+            if (vien) ppr.Append("<w:pBdr><w:top w:val=\"single\" w:sz=\"8\" w:space=\"4\" w:color=\"C00000\"/><w:left w:val=\"single\" w:sz=\"8\" w:space=\"4\" w:color=\"C00000\"/><w:bottom w:val=\"single\" w:sz=\"8\" w:space=\"4\" w:color=\"C00000\"/><w:right w:val=\"single\" w:sz=\"8\" w:space=\"4\" w:color=\"C00000\"/></w:pBdr>");
+            if (nen != null) ppr.Append($"<w:shd w:val=\"clear\" w:color=\"auto\" w:fill=\"{nen}\"/>");
+            if (truoc >= 0 || sau >= 0) ppr.Append($"<w:spacing{(truoc >= 0 ? $" w:before=\"{truoc}\"" : "")}{(sau >= 0 ? $" w:after=\"{sau}\"" : "")}/>");
+            if (thutLe > 0) ppr.Append($"<w:ind w:left=\"{thutLe}\"/>");
+            if (canh != null) ppr.Append($"<w:jc w:val=\"{canh}\"/>");
+            return $"<w:p>{(ppr.Length > 0 ? "<w:pPr>" + ppr + "</w:pPr>" : "")}{runs}</w:p>";
+        }
+
+        private const int RongTrang = 9638; // twip: A4 210 mm − lề 30 + 20 mm
+
+        private static string Bang(KhoiTaiLieu k)
+        {
+            int n = Math.Max(1, k.Cot.Length);
+            var dr = k.DoRong != null && k.DoRong.Length == n ? k.DoRong : Enumerable.Repeat(1.0, n).ToArray();
+            double tong = dr.Sum();
+            var w = dr.Select(d => (int)(RongTrang * d / tong)).ToArray();
+            var sb = new StringBuilder();
+            sb.Append("<w:tbl><w:tblPr><w:tblW w:w=\"5000\" w:type=\"pct\"/><w:tblBorders>");
+            foreach (var b in new[] { "top", "left", "bottom", "right", "insideH", "insideV" }) sb.Append($"<w:{b} w:val=\"single\" w:sz=\"4\" w:color=\"000000\"/>");
+            sb.Append("</w:tblBorders><w:tblLayout w:type=\"fixed\"/><w:tblCellMar><w:left w:w=\"60\" w:type=\"dxa\"/><w:right w:w=\"60\" w:type=\"dxa\"/></w:tblCellMar></w:tblPr><w:tblGrid>");
+            foreach (var x in w) sb.Append($"<w:gridCol w:w=\"{x}\"/>");
+            sb.Append("</w:tblGrid>");
+            void Hang(string[] o, bool dau, bool noi)
+            {
+                sb.Append(dau ? "<w:tr><w:trPr><w:tblHeader/><w:cantSplit/></w:trPr>" : "<w:tr><w:trPr><w:cantSplit/></w:trPr>");
+                for (int i = 0; i < n; i++)
+                {
+                    string chu = i < o.Length ? o[i] ?? "" : "";
+                    string nen = dau ? "<w:shd w:val=\"clear\" w:color=\"auto\" w:fill=\"D9E2F3\"/>" : noi ? "<w:shd w:val=\"clear\" w:color=\"auto\" w:fill=\"F8D7DA\"/>" : "";
+                    sb.Append($"<w:tc><w:tcPr><w:tcW w:w=\"{w[i]}\" w:type=\"dxa\"/>{nen}</w:tcPr>");
+                    sb.Append(Para(Run(chu, dau, false, 20), canh: dau ? "center" : null, truoc: 0, sau: 0));
+                    sb.Append("</w:tc>");
+                }
+                sb.Append("</w:tr>");
+            }
+            Hang(k.Cot, true, false);
+            for (int i = 0; i < k.Hang.Count; i++) Hang(k.Hang[i], false, k.HangNoi.Contains(i));
+            sb.Append("</w:tbl>");
+            sb.Append(Para("", truoc: 0, sau: 60));
+            return sb.ToString();
+        }
+
+        public static string TaoDocument(TaiLieu t)
+        {
+            var b = new StringBuilder();
+            b.Append(Para(Run(t.TieuDe, true, false, 32), "Title", "center", 0, 120));
+            if (!string.IsNullOrEmpty(t.PhuDe)) b.Append(Para(Run(t.PhuDe, false, true, 24), canh: "center", truoc: 0, sau: 200));
+            if (!string.IsNullOrEmpty(t.CanhBaoDau)) b.Append(Para(Run(t.CanhBaoDau, true, false, 22, "C00000"), canh: "center", truoc: 120, sau: 240, nen: "FFF2CC", vien: true));
+            foreach (var k in t.Khoi)
+            {
+                switch (k.Loai)
+                {
+                    case LoaiKhoi.Muc:
+                        int c = Math.Max(1, Math.Min(3, k.CapDo));
+                        b.Append(Para(Run(k.Chu), "Heading" + c));
+                        break;
+                    case LoaiKhoi.Doan:
+                        b.Append(k.CapDo == 9 ? Para(Run(k.Chu, true, false, 22), truoc: 120, sau: 60) : Para(Run(k.Chu), canh: "both"));
+                        break;
+                    case LoaiKhoi.CongThuc:
+                        b.Append(Para(Run(k.Chu, false, false, 22), "CongThuc", thutLe: 567));
+                        break;
+                    case LoaiKhoi.CanhBao:
+                        b.Append(Para(Run(k.Chu, true, false, 22, "C00000"), truoc: 120, sau: 120, nen: "FFF2CC", vien: true));
+                        break;
+                    case LoaiKhoi.NgatTrang:
+                        b.Append("<w:p><w:r><w:br w:type=\"page\"/></w:r></w:p>");
+                        break;
+                    case LoaiKhoi.Bang:
+                        b.Append(Bang(k));
+                        break;
+                }
+            }
+            b.Append("<w:sectPr><w:footerReference w:type=\"default\" r:id=\"rIdFooter\"/><w:pgSz w:w=\"11906\" w:h=\"16838\"/>" +
+                     "<w:pgMar w:top=\"1134\" w:right=\"1134\" w:bottom=\"1134\" w:left=\"1701\" w:header=\"567\" w:footer=\"567\" w:gutter=\"0\"/></w:sectPr>");
+            return "<?xml version=\"1.0\" encoding=\"UTF-8\" standalone=\"yes\"?>" +
+                   "<w:document xmlns:w=\"http://schemas.openxmlformats.org/wordprocessingml/2006/main\" xmlns:r=\"http://schemas.openxmlformats.org/officeDocument/2006/relationships\"><w:body>" +
+                   b + "</w:body></w:document>";
+        }
+
+        private static string Styles() =>
+            "<?xml version=\"1.0\" encoding=\"UTF-8\" standalone=\"yes\"?>" +
+            "<w:styles xmlns:w=\"http://schemas.openxmlformats.org/wordprocessingml/2006/main\">" +
+            "<w:docDefaults><w:rPrDefault><w:rPr><w:rFonts w:ascii=\"Times New Roman\" w:hAnsi=\"Times New Roman\" w:cs=\"Times New Roman\" w:eastAsia=\"Times New Roman\"/><w:sz w:val=\"24\"/><w:szCs w:val=\"24\"/><w:lang w:val=\"vi-VN\"/></w:rPr></w:rPrDefault>" +
+            "<w:pPrDefault><w:pPr><w:spacing w:after=\"80\" w:line=\"276\" w:lineRule=\"auto\"/></w:pPr></w:pPrDefault></w:docDefaults>" +
+            "<w:style w:type=\"paragraph\" w:default=\"1\" w:styleId=\"Normal\"><w:name w:val=\"Normal\"/></w:style>" +
+            "<w:style w:type=\"paragraph\" w:styleId=\"Title\"><w:name w:val=\"Title\"/><w:basedOn w:val=\"Normal\"/><w:rPr><w:b/><w:sz w:val=\"32\"/></w:rPr></w:style>" +
+            "<w:style w:type=\"paragraph\" w:styleId=\"Heading1\"><w:name w:val=\"heading 1\"/><w:basedOn w:val=\"Normal\"/><w:next w:val=\"Normal\"/><w:pPr><w:keepNext/><w:spacing w:before=\"360\" w:after=\"120\"/><w:outlineLvl w:val=\"0\"/></w:pPr><w:rPr><w:b/><w:caps/><w:sz w:val=\"28\"/></w:rPr></w:style>" +
+            "<w:style w:type=\"paragraph\" w:styleId=\"Heading2\"><w:name w:val=\"heading 2\"/><w:basedOn w:val=\"Normal\"/><w:next w:val=\"Normal\"/><w:pPr><w:keepNext/><w:spacing w:before=\"240\" w:after=\"80\"/><w:outlineLvl w:val=\"1\"/></w:pPr><w:rPr><w:b/><w:sz w:val=\"26\"/></w:rPr></w:style>" +
+            "<w:style w:type=\"paragraph\" w:styleId=\"Heading3\"><w:name w:val=\"heading 3\"/><w:basedOn w:val=\"Normal\"/><w:next w:val=\"Normal\"/><w:pPr><w:keepNext/><w:spacing w:before=\"180\" w:after=\"60\"/><w:outlineLvl w:val=\"2\"/></w:pPr><w:rPr><w:b/><w:i/><w:sz w:val=\"24\"/></w:rPr></w:style>" +
+            "<w:style w:type=\"paragraph\" w:styleId=\"CongThuc\"><w:name w:val=\"Cong thuc\"/><w:basedOn w:val=\"Normal\"/><w:pPr><w:spacing w:after=\"40\"/></w:pPr><w:rPr><w:rFonts w:ascii=\"Cambria Math\" w:hAnsi=\"Cambria Math\"/></w:rPr></w:style>" +
+            "</w:styles>";
+
+        private static string Footer(TaiLieu t) =>
+            "<?xml version=\"1.0\" encoding=\"UTF-8\" standalone=\"yes\"?>" +
+            "<w:ftr xmlns:w=\"http://schemas.openxmlformats.org/wordprocessingml/2006/main\"><w:p><w:pPr><w:pBdr><w:top w:val=\"single\" w:sz=\"4\" w:space=\"1\" w:color=\"808080\"/></w:pBdr><w:tabs><w:tab w:val=\"right\" w:pos=\"9638\"/></w:tabs></w:pPr>" +
+            Run(t.ChanTrang, false, true, 18) + "<w:r><w:rPr><w:sz w:val=\"18\"/></w:rPr><w:tab/><w:t xml:space=\"preserve\">Trang </w:t></w:r>" +
+            "<w:r><w:rPr><w:sz w:val=\"18\"/></w:rPr><w:fldChar w:fldCharType=\"begin\"/></w:r><w:r><w:rPr><w:sz w:val=\"18\"/></w:rPr><w:instrText xml:space=\"preserve\"> PAGE </w:instrText></w:r><w:r><w:rPr><w:sz w:val=\"18\"/></w:rPr><w:fldChar w:fldCharType=\"separate\"/></w:r><w:r><w:rPr><w:sz w:val=\"18\"/></w:rPr><w:t>1</w:t></w:r><w:r><w:rPr><w:sz w:val=\"18\"/></w:rPr><w:fldChar w:fldCharType=\"end\"/></w:r>" +
+            "</w:p></w:ftr>";
+
+        public static void Ghi(TaiLieu t, string duongDan)
+        {
+            var thuMuc = Path.GetDirectoryName(Path.GetFullPath(duongDan));
+            if (!string.IsNullOrEmpty(thuMuc)) Directory.CreateDirectory(thuMuc);
+            if (File.Exists(duongDan)) File.Delete(duongDan);
+            using var fs = File.Create(duongDan);
+            using var zip = new ZipArchive(fs, ZipArchiveMode.Create);
+            void Them(string ten, string noiDung)
+            {
+                var e = zip.CreateEntry(ten, CompressionLevel.Optimal);
+                using var s = new StreamWriter(e.Open(), new UTF8Encoding(false));
+                s.Write(noiDung);
+            }
+            Them("[Content_Types].xml",
+                "<?xml version=\"1.0\" encoding=\"UTF-8\" standalone=\"yes\"?><Types xmlns=\"http://schemas.openxmlformats.org/package/2006/content-types\">" +
+                "<Default Extension=\"rels\" ContentType=\"application/vnd.openxmlformats-package.relationships+xml\"/><Default Extension=\"xml\" ContentType=\"application/xml\"/>" +
+                "<Override PartName=\"/word/document.xml\" ContentType=\"application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml\"/>" +
+                "<Override PartName=\"/word/styles.xml\" ContentType=\"application/vnd.openxmlformats-officedocument.wordprocessingml.styles+xml\"/>" +
+                "<Override PartName=\"/word/footer1.xml\" ContentType=\"application/vnd.openxmlformats-officedocument.wordprocessingml.footer+xml\"/>" +
+                "<Override PartName=\"/docProps/core.xml\" ContentType=\"application/vnd.openxmlformats-package.core-properties+xml\"/></Types>");
+            Them("_rels/.rels",
+                "<?xml version=\"1.0\" encoding=\"UTF-8\" standalone=\"yes\"?><Relationships xmlns=\"http://schemas.openxmlformats.org/package/2006/relationships\">" +
+                "<Relationship Id=\"rId1\" Type=\"http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument\" Target=\"word/document.xml\"/>" +
+                "<Relationship Id=\"rId2\" Type=\"http://schemas.openxmlformats.org/package/2006/relationships/metadata/core-properties\" Target=\"docProps/core.xml\"/></Relationships>");
+            Them("word/_rels/document.xml.rels",
+                "<?xml version=\"1.0\" encoding=\"UTF-8\" standalone=\"yes\"?><Relationships xmlns=\"http://schemas.openxmlformats.org/package/2006/relationships\">" +
+                "<Relationship Id=\"rIdStyles\" Type=\"http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles\" Target=\"styles.xml\"/>" +
+                "<Relationship Id=\"rIdFooter\" Type=\"http://schemas.openxmlformats.org/officeDocument/2006/relationships/footer\" Target=\"footer1.xml\"/></Relationships>");
+            Them("docProps/core.xml",
+                "<?xml version=\"1.0\" encoding=\"UTF-8\" standalone=\"yes\"?><cp:coreProperties xmlns:cp=\"http://schemas.openxmlformats.org/package/2006/metadata/core-properties\" xmlns:dc=\"http://purl.org/dc/elements/1.1/\">" +
+                $"<dc:title>{X(t.TieuDe)}</dc:title><dc:creator>NhaXuong</dc:creator></cp:coreProperties>");
+            Them("word/styles.xml", Styles());
+            Them("word/footer1.xml", Footer(t));
+            Them("word/document.xml", TaoDocument(t));
+        }
+    }
+}
