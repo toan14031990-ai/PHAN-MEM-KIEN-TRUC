@@ -13,7 +13,7 @@ namespace NhaXuong.Structural.CauHinh
         public Dictionary<string, VatLieuTinh> VatLieu { get; set; } = new();
         public Dictionary<string, LienKetMacDinh> LienKet { get; set; } = new();
         public TietDienPhu TietDien { get; set; } = new();
-        public PhanTichNoiLuc PhanTich { get; set; } = new();
+        public ThongSoPhanTich PhanTich { get; set; } = new();
 
         public static CauHinhNoiLuc MacDinh()
         {
@@ -71,7 +71,7 @@ namespace NhaXuong.Structural.CauHinh
         public string NguonNach { get; set; } = "";
     }
 
-    public sealed class PhanTichNoiLuc
+    public sealed class ThongSoPhanTich
     {
         /// <summary>Khoảng cách lớn nhất giữa hai điểm tính trên biểu đồ, m.</summary>
         public double BuocDiemBieuDo { get; set; } = 0.25;

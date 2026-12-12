@@ -13,6 +13,9 @@ xuất bộ tờ *MẶT BẰNG KIẾN TRÚC*, *MẶT BẰNG TẦNG n KHỐI VĂN
 tự bố trí, cao độ tự tính, kiểm tra khe hở cầu trục; xuất *MẶT BẰNG MÁI*, 4 *MẶT ĐỨNG*, *MẶT CẮT 1-1* (ngang) và *2-2* (dọc).
 **Mốc 4 – tải trọng và tổ hợp (luồng B):** dự án `NhaXuong.Structural` lập tĩnh tải, hoạt tải, gió, cầu trục lên từng khung ngang
 và tổ hợp tải trọng theo TCVN 2737:2023 (chưa giải khung); lệnh `nhaxuong taitrong` xuất Excel + CSV để kiểm tra tay.
+**Mốc 6 – bộ giải nội lực khung phẳng (luồng B):** dựng sơ đồ tính khung ngang 2D từ mô hình, giải PTHH thanh (ma trận độ cứng)
+cho mọi trường hợp tải, tổ hợp, bao nội lực M/N/V, chuyển vị, phản lực; lệnh `nhaxuong noiluc` xuất Excel + biểu đồ DXF/PNG.
+Đã kiểm chứng với lời giải tay và với PyNite ([báo cáo](mau/ket_qua/noi_luc/BAO_CAO_KIEM_CHUNG.md)). Tiết diện mốc này là SƠ BỘ.
 Xem [TIEN_DO.md](TIEN_DO.md) để biết đã làm gì và việc còn lại.
 
 ## Cài đặt
@@ -141,6 +144,29 @@ hệ số tổ hợp đã gồm γf × ψ. Đối chiếu với tính tay và v�
 
 Ba tệp mẫu đầy đủ nằm trong [`mau/`](mau), kết quả DXF + PNG của chúng trong [`mau/ket_qua/`](mau/ket_qua).
 
+## Nội lực khung phẳng
+
+```bash
+dotnet run --project src/NhaXuong.Cli -- noiluc mau/mau1_thep_1nhip_24x72.json --xuat ket_qua/bang_noi_luc.xlsx --bieudo M,N,V --png
+dotnet run --project src/NhaXuong.Cli -- noiluc --kiem-chung ket_qua/   # chạy bài mẫu có lời giải tay
+```
+
+Mặc định giải **khung điển hình** (bề rộng nhận tải lớn nhất, gần giữa nhà); `--khung 2` hoặc `--khung tat-ca` để chọn khác.
+Excel gồm: ThongSo (giả thiết, liên kết, quy ước dấu), Nut, Thanh (tiết diện sơ bộ, E, A, I, khớp), NoiLucTH (N, V, M từng trường hợp
+tải tại đầu/giữa/cuối mỗi thanh), BaoNoiLuc (Mmax/Mmin/Nmax/Nmin/|V|max kèm nội lực tương ứng và mã tổ hợp – TTGH I), CucTri
+(cực trị theo phần tử kể cả trong thân thanh), ChuyenVi, BaoChuyenVi (TTGH II), PhanLuc (từng trường hợp + bao cho móng), CanBang.
+Biểu đồ: mỗi đại lượng một tờ A1 `<ten>_BIEU-DO-M_K<khung>.dxf` – hình lớn là bao TTGH I, các hình nhỏ là từng trường hợp tải.
+`--so-do` ghi thêm `<ten>_SO-DO-TINH_K<khung>.json`; `python3 tools/doi_chieu_pynite.py <tep.json>` giải lại bằng PyNite và so.
+
+Liên kết mặc định theo loại khung trong `src/NhaXuong.Structural/CauHinh/noi_luc.json` (thép có cầu trục: chân ngàm, cột–kèo cứng;
+BTCT lắp ghép: chân ngàm, kèo gác khớp; đố cửa trời chân khớp; dầm sàn văn phòng gác khớp lên cột khung). Đổi riêng trong tệp mô hình:
+
+```json
+"noiLuc": { "chanCot": "Khop", "keoCot": "Cung", "dinhCotGiua": "Khop", "damSanCotKhung": "Cung", "khung": "4" }
+```
+
+Quy ước dấu: N dương kéo; M dương căng thớ dưới của kèo/dầm, căng thớ phải (+Y) của cột; biểu đồ M vẽ về phía thớ căng.
+
 ## Cấu trúc solution
 
 ```
@@ -158,21 +184,26 @@ NhaXuong.sln
 │  ├─ BoGhi/                IBoGhiBanVe + BoGhiDxf (netDxf). Bộ ghi AutoCAD API sau này dùng cùng giao diện
 │  ├─ BoCuc/                Đo chữ theo số đo Arial, tự kiểm tra chồng chữ/đè kích thước/tràn khung
 │  ├─ BanVe/                ToGiay, MatBangCoSo, MatBangDinhVi, MatBangKienTruc (cả nhà / từng tầng văn phòng), BangThongKeCua,
-│  │                         MatBangMai, HinhDungCoSo (cao độ, ghi chú vật liệu, ký hiệu chi tiết), MatDung, MatCat
+│  │                         MatBangMai, HinhDungCoSo (cao độ, ghi chú vật liệu, ký hiệu chi tiết), MatDung, MatCat,
+│  │                         BieuDoNoiLuc (tờ biểu đồ M/N/V, dữ liệu trung lập không phụ thuộc Structural)
 │  └─ CauHinh/              chuan_ban_ve.json, thu_vien_cua.json (nhúng sẵn): layer, chữ, dim, khổ giấy, khung tên, block cửa
 ├─ src/NhaXuong.Structural  netstandard2.0 – tải trọng và tổ hợp theo TCVN 2737:2023
 │  ├─ TaiTrong/             LapTaiTrong (khung ngang, điểm vào), TinhTinhTaiHoatTai, TinhGio, TinhCauTruc, LapToHop, KhaiBaoTaiTrong
-│  ├─ Xuat/                 GhiBang: Excel .xlsx (không cần thư viện ngoài, có công thức) và CSV
-│  └─ CauHinh/              tai_trong.json (nhúng sẵn): mọi hệ số, bảng tra kèm điều khoản; catalogue cầu trục tham khảo
+│  ├─ NoiLuc/               SoDoTinh (nút, thanh, gối, khớp), GiaiKhung (ma trận độ cứng), DungSoDoTinh (từ mô hình + tải mốc 4),
+│  │                         PhanTichNoiLuc (tổ hợp, bao, bảng), KiemChung (bài mẫu có lời giải tay)
+│  ├─ Xuat/                 GhiBang: Excel .xlsx (không cần thư viện ngoài, có công thức) và CSV; GhiSoDoTinh: JSON sơ đồ + kết quả
+│  └─ CauHinh/              tai_trong.json, noi_luc.json (nhúng sẵn): hệ số tải kèm điều khoản; vật liệu E, liên kết mặc định
 ├─ src/NhaXuong.Cli         net8.0 – lệnh `nhaxuong`
 ├─ tests/NhaXuong.Tests     xUnit – chia trục, đặt tên trục, kiểm tra dữ liệu, bố trí cột, khe nhiệt, bản vẽ
-├─ tests/NhaXuong.Structural.Tests  xUnit – từng loại tải với số liệu tính tay, đối chiếu ví dụ IBST, tổ hợp, xuất Excel
-├─ mau/                     3 mô hình mẫu + ket_qua/ (DXF, PNG; tai_trong/: Excel, CSV, báo cáo đối chiếu)
+├─ tests/NhaXuong.Structural.Tests  xUnit – từng loại tải với số liệu tính tay, đối chiếu ví dụ IBST, tổ hợp, xuất Excel;
+│                                    bộ giải: bài mẫu lời giải tay, cân bằng, đối xứng, liên kết, dựng sơ đồ 3 mẫu, bao tổ hợp
+├─ mau/                     3 mô hình mẫu + ket_qua/ (DXF, PNG; tai_trong/: Excel, CSV, đối chiếu; noi_luc/: nội lực, biểu đồ, kiểm chứng)
 ├─ tools/ve_png.py          Render DXF → PNG để soát bản vẽ
-└─ tools/kiem_tra_xlsx.py   Tính lại công thức Excel bảng tải bằng LibreOffice
+├─ tools/kiem_tra_xlsx.py   Tính lại công thức Excel bảng tải bằng LibreOffice
+└─ tools/doi_chieu_pynite.py  Giải lại sơ đồ tính bằng PyNite (PTHH độc lập) và so chuyển vị, phản lực, nội lực
 ```
 
-Các mốc sau dự kiến thêm phần giải khung trong `NhaXuong.Structural`, `NhaXuong.Etabs`, `NhaXuong.Revit`, `NhaXuong.AutoCAD`.
+Các mốc sau dự kiến thêm chọn tiết diện (mốc 8) trong `NhaXuong.Structural`, `NhaXuong.Etabs`, `NhaXuong.Revit`, `NhaXuong.AutoCAD`.
 
 ## Thay chuẩn công ty
 

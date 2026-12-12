@@ -1,0 +1,17 @@
+=> Đã xuất mau/ket_qua/noi_luc/mau3_btct_18x54_van_phong_NOI-LUC_K7.xlsx (10 trang: ThongSo, Nut, Thanh, NoiLucTH, BaoNoiLuc, CucTri, ChuyenVi, BaoChuyenVi, PhanLuc, CanBang).
+=> Đã xuất mau/ket_qua/noi_luc/mau3_btct_18x54_van_phong_SO-DO-TINH_K7.json
+[KHUNG TRỤC 7] 15 nút, 14 thanh, 15 trường hợp, 100 tổ hợp tính toán + 92 tiêu chuẩn; dư cân bằng lớn nhất 1.3E-9.
+  C-A      M:    -82,4 ÷   118,0 kNm   N:   -145,3 ÷   -24,0 kN   V:   -26,2 ÷    27,8 kN
+  C-B      M:   -118,0 ÷    82,4 kNm   N:   -145,3 ÷   -24,0 kN   V:   -27,8 ÷    26,2 kN
+  K1       M:     -0,0 ÷   399,0 kNm   N:    -23,1 ÷    17,8 kN   V:    -2,4 ÷    91,6 kN
+  K2       M:     -0,0 ÷   399,0 kNm   N:    -23,1 ÷    17,8 kN   V:   -91,6 ÷     2,4 kN
+  Chuyển vị ngang lớn nhất đỉnh cột (TTGH II): 5,5 mm tại Đỉnh C-A (H = 7,25 m, H/1318).
+=> Đã xuất mau/ket_qua/noi_luc/mau3_btct_18x54_van_phong_BIEU-DO-M_K7.dxf (tự kiểm tra: không có chữ chồng chữ)
+OK mau/ket_qua/noi_luc/mau3_btct_18x54_van_phong_BIEU-DO-M_K7.png
+[PNG] Đã render mau/ket_qua/noi_luc/mau3_btct_18x54_van_phong_BIEU-DO-M_K7.png
+=> Đã xuất mau/ket_qua/noi_luc/mau3_btct_18x54_van_phong_BIEU-DO-N_K7.dxf (tự kiểm tra: không có chữ chồng chữ)
+OK mau/ket_qua/noi_luc/mau3_btct_18x54_van_phong_BIEU-DO-N_K7.png
+[PNG] Đã render mau/ket_qua/noi_luc/mau3_btct_18x54_van_phong_BIEU-DO-N_K7.png
+=> Đã xuất mau/ket_qua/noi_luc/mau3_btct_18x54_van_phong_BIEU-DO-V_K7.dxf (tự kiểm tra: không có chữ chồng chữ)
+OK mau/ket_qua/noi_luc/mau3_btct_18x54_van_phong_BIEU-DO-V_K7.png
+[PNG] Đã render mau/ket_qua/noi_luc/mau3_btct_18x54_van_phong_BIEU-DO-V_K7.png
