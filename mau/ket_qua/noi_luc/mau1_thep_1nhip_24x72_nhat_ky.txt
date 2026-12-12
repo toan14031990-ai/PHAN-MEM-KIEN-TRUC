@@ -1,0 +1,18 @@
+[CẢNH BÁO] Ô 'taiTrong.cauTruc[0]': Cầu trục nhịp 1 (5 T, Lk = 22 m) chưa có catalogue: dùng số liệu tham khảo G = 143,9 kN, Gxe = 21,6 kN → Pmax = 64,3 kN. Khai báo pMax/pMin theo nhà cung cấp.
+=> Đã xuất mau/ket_qua/noi_luc/mau1_thep_1nhip_24x72_NOI-LUC_K7.xlsx (10 trang: ThongSo, Nut, Thanh, NoiLucTH, BaoNoiLuc, CucTri, ChuyenVi, BaoChuyenVi, PhanLuc, CanBang).
+=> Đã xuất mau/ket_qua/noi_luc/mau1_thep_1nhip_24x72_SO-DO-TINH_K7.json
+[KHUNG TRỤC 7] 21 nút, 20 thanh, 15 trường hợp, 301 tổ hợp tính toán + 293 tiêu chuẩn; dư cân bằng lớn nhất 8.8E-11.
+  C-A      M:   -247,7 ÷   250,3 kNm   N:   -169,2 ÷    80,9 kN   V:   -40,7 ÷    79,2 kN
+  C-B      M:   -250,3 ÷   247,7 kNm   N:   -169,2 ÷    80,9 kN   V:   -79,2 ÷    40,7 kN
+  K1       M:   -158,3 ÷   253,8 kNm   N:    -43,7 ÷    68,8 kN   V:   -67,4 ÷    41,8 kN
+  K2       M:   -158,3 ÷   253,8 kNm   N:    -43,7 ÷    68,8 kN   V:   -41,8 ÷    67,4 kN
+  Chuyển vị ngang lớn nhất đỉnh cột (TTGH II): 10,0 mm tại Đỉnh C-B (H = 8,03 m, H/807).
+=> Đã xuất mau/ket_qua/noi_luc/mau1_thep_1nhip_24x72_BIEU-DO-M_K7.dxf (tự kiểm tra: không có chữ chồng chữ)
+OK mau/ket_qua/noi_luc/mau1_thep_1nhip_24x72_BIEU-DO-M_K7.png
+[PNG] Đã render mau/ket_qua/noi_luc/mau1_thep_1nhip_24x72_BIEU-DO-M_K7.png
+=> Đã xuất mau/ket_qua/noi_luc/mau1_thep_1nhip_24x72_BIEU-DO-N_K7.dxf (tự kiểm tra: không có chữ chồng chữ)
+OK mau/ket_qua/noi_luc/mau1_thep_1nhip_24x72_BIEU-DO-N_K7.png
+[PNG] Đã render mau/ket_qua/noi_luc/mau1_thep_1nhip_24x72_BIEU-DO-N_K7.png
+=> Đã xuất mau/ket_qua/noi_luc/mau1_thep_1nhip_24x72_BIEU-DO-V_K7.dxf (tự kiểm tra: không có chữ chồng chữ)
+OK mau/ket_qua/noi_luc/mau1_thep_1nhip_24x72_BIEU-DO-V_K7.png
+[PNG] Đã render mau/ket_qua/noi_luc/mau1_thep_1nhip_24x72_BIEU-DO-V_K7.png
