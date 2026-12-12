@@ -1,0 +1,22 @@
+Thiết kế xong sau 3,8 s, 3 vòng (hội tụ).
+  Cấu kiện phụ chọn trước vòng khung: Xà gồ mái C200x65x20x2,5; Giằng mái (chữ thập) Φ28; Giằng cột (chữ thập) 2L63x5; Dầm cầu trục nhịp 1 (Q = 5 T) I350x200x8x12 → giải lại khung
+  Tiết diện sơ bộ: cột biên I600x250x8x12 (hệ số 1,04); kèo I600x200x8x10 / nách I900x200x8x10 (hệ số 1); cột hồi I350x180x6x8 (hệ số 0,89)
+  Vòng 1: cột biên I400x250x6x12; kèo I550x150x5x8 / nách I700x150x5x8; cột hồi I300x150x6x8 → giải lại khung
+  Vòng 2: cột biên I400x250x6x12; kèo I550x150x5x8 / nách I800x150x5x8; cột hồi I300x150x6x8 → giải lại khung
+  Vòng 3: cột biên I400x250x6x12; kèo I550x150x5x8 / nách I800x150x5x8; cột hồi I300x150x6x8 → không đổi, hội tụ
+
+BẢNG TIẾT DIỆN ĐÃ CHỌN
+  Cột biên                 I600x250x8x12                  → I400x250x6x12                      hệ số  0,95  Đạt       (Bản bụng hw/tw – C-A khung K-1)
+  Kèo (xà ngang)           I600x200x8x10 / nách I900x200x8x10 → I550x150x5x8 / nách I800x150x5x8   hệ số  0,94  Đạt       (Bản bụng λ̄w (cấu tạo) – K-A-B khung K-1)
+  Cột hồi                  I350x180x6x8                   → I300x150x6x8                       hệ số  0,93  Đạt       (Ổn định ngoài mặt phẳng – CH-12 khung K-1)
+  Xà gồ mái                C200x50x20x2                   → C200x65x20x2,5                     hệ số  0,91  Đạt       (Uốn do gió bốc mái)
+  Giằng mái (chữ thập)     Φ20                            → Φ28                                hệ số  0,80  Đạt       (Bền chịu kéo)
+  Giằng cột (chữ thập)     L75x6                          → 2L63x5                             hệ số  0,87  Đạt       (Độ mảnh thanh kéo)
+  Dầm cầu trục nhịp 1 (Q = 5 T) I450x200x8x10                  → I350x200x8x12                      hệ số  0,93  Đạt       (Ứng suất cục bộ dưới bánh xe)
+=> Đã xuất mau/ket_qua/thiet_ke_thep/mau1_thep_1nhip_24x72_TIET-DIEN-THEP.xlsx
+=> Đã xuất mau/ket_qua/thiet_ke_thep/mau1_thep_1nhip_24x72_THUYET-MINH-THEP.docx
+=> Đã xuất mau/ket_qua/thiet_ke_thep/mau1_thep_1nhip_24x72_THUYET-MINH-THEP.pdf
+=> Đã xuất mau/ket_qua/thiet_ke_thep/mau1_thep_1nhip_24x72_DA-CHON.json (mô hình đã cập nhật tiết diện – dùng cho ketcau / noiluc / mốc sau)
+=> Đã xuất mau/ket_qua/thiet_ke_thep/mau1_thep_1nhip_24x72_KIEM-CHUNG-THEP.json (số liệu tính tay độc lập: python3 tools/kiem_chung_thep.py mau/ket_qua/thiet_ke_thep/mau1_thep_1nhip_24x72_KIEM-CHUNG-THEP.json)
+=> Mọi cấu kiện ĐẠT.
+Lưu ý: KẾT QUẢ LÀ CÔNG CỤ HỖ TRỢ THIẾT KẾ. Kỹ sư có chứng chỉ hành nghề phải kiểm tra số liệu đầu vào, sơ đồ tính, nội lực và toàn bộ kết quả, chịu trách nhiệm và ký trước khi phát hành.

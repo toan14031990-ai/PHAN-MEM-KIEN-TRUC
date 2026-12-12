@@ -132,6 +132,11 @@ namespace NhaXuong.Core.KetCau
         /// <summary>Lưới thép đáy theo X, Y: đường kính, bước.</summary>
         public (double Phi, double Buoc) ThepX { get; set; }
         public (double Phi, double Buoc) ThepY { get; set; }
+        /// <summary>Cốt thép đáy đã thiết kế (ketCau.mong), null thì dùng lưới sơ bộ.</summary>
+        public (double Phi, double Buoc)? ThepKhaiBaoX { get; set; }
+        public (double Phi, double Buoc)? ThepKhaiBaoY { get; set; }
+        /// <summary>true: kích thước / thép lấy từ móng đã thiết kế (ketCau.mong), không còn là sơ bộ.</summary>
+        public bool DaThietKe { get; set; }
         /// <summary>Thép dọc cổ móng (số thanh, đường kính).</summary>
         public (int So, double Phi) ThepCo { get; set; }
         public ChanCotKc? ChanCot { get; set; }

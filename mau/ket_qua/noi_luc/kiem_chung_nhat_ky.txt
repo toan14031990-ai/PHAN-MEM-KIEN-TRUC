@@ -1,0 +1,1 @@
+[KIỂM CHỨNG] 13 bài, 50 đại lượng; sai số tương đối lớn nhất 2.7E-8 → ĐẠT. Đã ghi mau/ket_qua/noi_luc/KIEM_CHUNG.xlsx, .md

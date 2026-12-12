@@ -1,0 +1,25 @@
+Thiết kế xong sau 47,9 s, 4 vòng (hội tụ).
+  Cấu kiện phụ chọn trước vòng khung: Xà gồ mái C250x72x20x2,3; Giằng mái (chữ thập) Φ32; Giằng cột (chữ thập) 2L75x6; Dầm cầu trục nhịp 1 (Q = 10 T) I350x200x10x20; Dầm cầu trục nhịp 2 (Q = 10 T) I350x200x10x20 → giải lại khung
+  Tiết diện sơ bộ: cột biên I600x250x8x12 (hệ số 1,15); cột giữa I500x250x8x12 (hệ số 0,86); kèo I750x200x10x10 / nách I1150x200x10x10 (hệ số 1); cột hồi I350x180x6x8 (hệ số 1,21)
+  Vòng 1: cột biên I550x280x8x12; cột giữa I500x250x8x10; kèo I750x200x6x8 / nách I950x200x6x8; cột hồi I400x150x6x12 → giải lại khung
+  Vòng 2: cột biên I550x300x8x12; cột giữa I450x280x8x10; kèo I750x200x6x8 / nách I950x200x6x8; cột hồi I400x150x6x12 → giải lại khung
+  Vòng 3: cột biên I550x300x8x12; cột giữa I500x250x8x10; kèo I750x200x6x8 / nách I950x200x6x8; cột hồi I400x150x6x12 → giải lại khung
+  Vòng 4: cột biên I550x300x8x12; cột giữa I500x250x8x10; kèo I750x200x6x8 / nách I950x200x6x8; cột hồi I400x150x6x12 → không đổi, hội tụ
+
+BẢNG TIẾT DIỆN ĐÃ CHỌN
+  Cột biên                 I600x250x8x12                  → I550x300x8x12                      hệ số  0,95  Đạt       (Bản bụng hw/tw – C-A khung K-1)
+  Cột giữa                 I500x250x8x12                  → I500x250x8x10                      hệ số  0,94  Đạt       (Ổn định tổng thể khi uốn (φb) – C-B khung K-3)
+  Kèo (xà ngang)           I750x200x10x10 / nách I1150x200x10x10 → I750x200x6x8 / nách I950x200x6x8   hệ số  0,94  Đạt       (Bản bụng λ̄w (cấu tạo) – K-A-B khung K-1)
+  Cột hồi                  I350x180x6x8                   → I400x150x6x12                      hệ số  0,93  Đạt       (Bản bụng hw/tw – CH-7,5 khung K-1)
+  Xà gồ mái                C200x50x20x2                   → C250x72x20x2,3                     hệ số  0,81  Đạt       (Uốn do gió bốc mái)
+  Giằng mái (chữ thập)     Φ20                            → Φ32                                hệ số  0,95  Đạt       (Bền chịu kéo)
+  Giằng cột (chữ thập)     L75x6                          → 2L75x6                             hệ số  0,88  Đạt       (Độ mảnh thanh kéo)
+  Dầm cầu trục nhịp 1 (Q = 10 T) I500x250x8x12                  → I350x200x10x20                     hệ số  0,91  Đạt       (Độ võng (1 cầu trục, tiêu chuẩn))
+  Dầm cầu trục nhịp 2 (Q = 10 T) I500x250x8x12                  → I350x200x10x20                     hệ số  0,91  Đạt       (Độ võng (1 cầu trục, tiêu chuẩn))
+=> Đã xuất mau/ket_qua/thiet_ke_thep/mau2_thep_2nhip_2x30x120_TIET-DIEN-THEP.xlsx
+=> Đã xuất mau/ket_qua/thiet_ke_thep/mau2_thep_2nhip_2x30x120_THUYET-MINH-THEP.docx
+=> Đã xuất mau/ket_qua/thiet_ke_thep/mau2_thep_2nhip_2x30x120_THUYET-MINH-THEP.pdf
+=> Đã xuất mau/ket_qua/thiet_ke_thep/mau2_thep_2nhip_2x30x120_DA-CHON.json (mô hình đã cập nhật tiết diện – dùng cho ketcau / noiluc / mốc sau)
+=> Đã xuất mau/ket_qua/thiet_ke_thep/mau2_thep_2nhip_2x30x120_KIEM-CHUNG-THEP.json (số liệu tính tay độc lập: python3 tools/kiem_chung_thep.py mau/ket_qua/thiet_ke_thep/mau2_thep_2nhip_2x30x120_KIEM-CHUNG-THEP.json)
+=> Mọi cấu kiện ĐẠT.
+Lưu ý: KẾT QUẢ LÀ CÔNG CỤ HỖ TRỢ THIẾT KẾ. Kỹ sư có chứng chỉ hành nghề phải kiểm tra số liệu đầu vào, sơ đồ tính, nội lực và toàn bộ kết quả, chịu trách nhiệm và ký trước khi phát hành.

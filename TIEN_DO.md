@@ -232,10 +232,134 @@ Nhánh gốc: `claude/project-thread-tkqowq` (PR 9, đã chứa mốc 2–5 lu�
 - Bộ KC hiện xuất bằng lệnh `ketcau` (DXF + PNG từng tờ); chưa gộp vào bộ hồ sơ PDF của lệnh `xuat` (bìa, danh mục) — đề xuất mốc sau.
 - Chưa mở thử DXF bằng AutoCAD thật; PNG render bằng ezdxf.
 
+## Mốc 4 – Luồng B: Tải trọng và tổ hợp (hoàn thành, chờ kỹ sư kiểm tra hệ số)
+
+### Đã làm
+- **Dự án mới `NhaXuong.Structural`** (netstandard2.0, chỉ đọc mô hình đã dựng của Core, không sửa Core/Drawing). Lập tải **tiêu chuẩn** lên từng khung ngang (mỗi hàng cột khung một khung, kể cả cột đôi ở khe nhiệt; dải nhận tải đến giữa hai khung kề, khung đầu hồi đến mép mái). Phần tử khung: cột, các mặt kèo (cả vươn mái), đố và mái cửa trời, dầm sàn văn phòng, dầm sàn thao tác; toạ độ Y–Z (m).
+- **Tĩnh tải** (tách TT1…TT5 theo nhóm γf: thép 1,05; BTCT 1,1; xây 1,1; vật liệu nhà máy 1,2; hoàn thiện công trường 1,3): tôn + cách nhiệt + lưới + xà gồ/giằng mái (trừ lỗ cửa trời, cộng mái và lá chớp cửa trời), bản thân kèo/cột từ tiết diện sơ bộ của mốc 3 (I tổ hợp hoặc BTCT), tường tôn/panel và xà gồ tường treo trên cột biên phía trên phần xây, dầm cầu trục + ray (lực tập trung tại tim ray + mô men lệch tâm), sàn văn phòng (bản 120 + các lớp + tường ngăn quy đổi), sàn thao tác. Tường xây ghi riêng là tải lên dầm móng.
+- **Hoạt tải**: mái 0,3 kN/m² mỗi nhịp một trường hợp (HTM1, HTM2… và phương án toàn mái); sàn văn phòng theo công năng từng phòng (từ khoá tên phòng → B1 / B4 / C1 / kho, hành lang, ô cầu thang); sàn thao tác khai báo.
+- **Gió** TCVN 2737:2023: Wk = 0,852 W0 · k(ze) · c · Gf, k theo công thức (12), ze = h (hoặc theo cao độ cho tường đón gió), Gf = 0,85, γf = 2,1; hệ số khí động Phụ lục F: tường D/E nội suy theo h/d, tường dọc A/B/C, mái hai dốc θ = 0° (F/G/H/I/J) và θ = 90° (F/G/H/I) nội suy theo góc dốc; ranh giới vùng theo e = min(b; 2h); khi dải nhận tải của khung nằm qua nhiều vùng thì tích phân chính xác. Nhà nhiều nhịp, cửa trời (đố đón gió/khuất gió + mái cửa trời), phần tường trên đỉnh cột (sênô). Áp lực trong ci ±0,2 (khai báo được). 8 trường hợp gió (2 chiều ngang × 2 dấu ci + 2 chiều dọc × 2 dấu ci; tự thêm phương án áp lực dương khi mái dốc đủ lớn). Lực gió dọc nhà lên tường hồi ghi riêng để tính giằng.
+- **Cầu trục** TCVN 2737:2023 mục 9: Pmax/Pmin từ catalogue khai báo hoặc từ trọng lượng (bảng tham khảo, có cảnh báo), đường ảnh hưởng phản lực dầm cầu trục đơn giản (một hoặc hai cầu trục sát nhau, bỏ qua dầm qua khe nhiệt), Dmax/Dmin tại tim ray kèm mô men lệch tâm, lực hãm ngang T = 0,05(Q + Gxe)/n0 × Σy tại mặt dầm cầu trục, lực hãm dọc cho giằng; hệ số 2 / 4 cầu trục theo nhóm chế độ; hai nhịp kề cùng hoạt động.
+- **Tổ hợp** mục 6: cơ bản (ψ = 1,0 / 0,9 / 0,7 cho tải chủ đạo / thứ hai / còn lại, tối đa 3 tác động, mọi phương án loại trừ nhau), tĩnh tải có lợi 0,9 + gió (nhổ, lật), tiêu chuẩn (TTGH II), đặc biệt (khi khai báo `taiTrong.dacBiet`: ψ = 0,5 / 0,3). Hệ số tổ hợp đã gồm γf × ψ × hệ số phương án; bỏ tổ hợp trùng.
+- **Cấu hình** `src/NhaXuong.Structural/CauHinh/tai_trong.json`: mọi hệ số, bảng tra kèm trường `nguon` ghi điều khoản (thay bằng `--cau-hinh-tai`). Khai báo thêm mục `taiTrong` trong tệp mô hình hoặc `--tai-trong` (W0, ci, Gf, cách lấy ze, catalogue cầu trục, sàn thao tác, tải đặc biệt, tải treo mái); Core bỏ qua mục này nên không đổi schema.
+- **Lệnh** `nhaxuong taitrong <tep.json> --xuat <tep.xlsx|thu_muc>`: Excel tự ghi (không cần thư viện ngoài) mỗi bảng một trang, ô diễn giải có công thức để kiểm tra tay, + CSV từng bảng; in tóm tắt gió, cầu trục, khung điển hình. `tools/kiem_tra_xlsx.py` tính lại mọi công thức bằng LibreOffice và so với giá trị phần mềm.
+- **Test**: dự án `tests/NhaXuong.Structural.Tests`, 28 test với số liệu tính tay viết trong chú thích: k(z) 3 dạng địa hình và z < zmin, W0 tiểu vùng, nội suy ce theo góc dốc và h/d, khớp Ví dụ 12 hướng dẫn IBST, tích phân vùng, tải gió lên khung (chiều, độ lớn, gió dọc khung gần hồi, cửa trời, nhịp sau), Σy một/hai cầu trục, Pmax/Pmin, Dmax/Dmin/T/mô men lệch tâm, catalogue khai báo, hệ số 2 cầu trục, lớp mái, diện tích I sơ bộ, tổng tĩnh tải mái, hoạt tải từng nhịp và theo công năng phòng, ψ trong tổ hợp, không trùng tổ hợp, tổ hợp đặc biệt, công thức Excel, xuất xlsx/csv, 3 mẫu đủ tải.
+
+### Kết quả 3 mẫu (`mau/ket_qua/tai_trong/`: Excel + CSV + nhật ký; đối chiếu trong `DOI_CHIEU.md`)
+| Mẫu | Khung | Gió Wk/c (kN/m²) | Cầu trục (tiêu chuẩn) | Trường hợp / tổ hợp |
+|---|---|---|---|---|
+| 1. Thép 24 × 72 m | 13 | II-B: 0,680 (tính toán 1,427) | 5 T: Pmax 64,3, Dmax 91,1, T 2,50 kN | 15 / 594 |
+| 2. Thép 2 × 30 × 120 m, cửa trời | 22 | II-A: 0,638 (1,340) | 2 × 10 T: Pmax 118,9, Dmax 150,7, T 4,35 kN, ψ = 0,85 khi 2 nhịp | 20 / 8142 |
+| 3. BTCT 18 × 54 m + văn phòng | 11 | I-A: 0,388 (0,814) | không | 15 / 192 |
+
+Đối chiếu: không có thuyết minh thật trong Ngữ cảnh. Hệ số khí động khớp Ví dụ 12 hướng dẫn IBST (sai lệch ≤ 0,005 do làm tròn); tính tay mẫu 1 (gió, cầu trục, tĩnh tải) khớp phần mềm; áp lực gió tính toán theo bản 2023 lớn hơn cách tính 1995 khoảng 27 %.
+
+### Quyết định
+1. **Tiêu chuẩn TCVN 2737:2023** (thay bản 1995). Các bảng tra lấy từ bản điện tử công khai; chỗ bản điện tử lỗi định dạng (F.5a cột I/J hàng 5°–15°) lấy theo EN 1991-1-4 cùng nguồn gốc và ghi rõ trong `nguon`.
+2. **Tải trong trường hợp tải là giá trị tiêu chuẩn**, γf và ψ nằm trong hệ số tổ hợp, đúng cách ETABS dùng (mốc 8 xuất thẳng). Tĩnh tải tách theo nhóm γf thay vì một trường hợp TT.
+3. **Không sửa Core**: số liệu tải riêng đọc từ mục `taiTrong` của chính tệp JSON (Core bỏ qua thuộc tính lạ). Khi gộp có thể chuyển lớp `KhaiBaoTaiTrong` vào Core nếu luồng A muốn đưa vào schema.
+4. **Mọi giá trị kinh nghiệm** (catalogue cầu trục, xà gồ, dầm cầu trục, tiết diện sơ bộ, hệ số nhiều nhịp, cửa trời, tiểu vùng A) ghi "tham khảo/giả định/sơ bộ" trong cấu hình và in cảnh báo khi đang dùng.
+5. **Số tổ hợp lớn** (mẫu 2: 8142) là đầy đủ theo quy tắc ψ (thứ tự chủ đạo/thứ hai có ý nghĩa, 24 phương án cầu trục × 8 gió × 3 hoạt tải mái). Mốc 8 giải 20 trường hợp rồi cộng tuyến tính nên không tốn; khi xuất ETABS có thể lọc bao.
+
+### Hạn chế đã biết
+- Chưa có catalogue cầu trục thật cho 3 mẫu: Pmax đang theo bảng tham khảo (có thể lệch ±20–30 %).
+- Mái một dốc, răng cưa: hệ số đang lấy tạm theo bảng mái hai dốc (có cảnh báo). Ma sát gió, xoáy, động đất chưa xét.
+- Nách khung, sườn, bản mã chỉ kể bằng hệ số 1,1; tường gạch trên dầm sàn văn phòng chưa kể riêng (đã có tường ngăn quy đổi).
+- Hoạt tải mái chỉ xếp theo từng nhịp (chưa xếp lệch nửa nhịp).
+- Bản Drawing net48 của nhánh mốc 3 đang lỗi build (`System.Index` trong `MatCat.cs`); không thuộc luồng B, báo luồng A.
+
+## Mốc 6 – Luồng B: Bộ giải nội lực khung phẳng (hoàn thành, chờ kỹ sư soát sơ đồ tính)
+
+### Đã làm
+- **Bộ giải** `NhaXuong.Structural/NoiLuc` (netstandard2.0, không sửa Core): PTHH thanh phẳng 3 bậc tự do/nút, ma trận độ cứng trực tiếp, thanh Euler–Bernoulli kể biến dạng dọc trục; khớp đầu thanh bằng khử tĩnh; tải phân bố tuyến tính (lực đầu ngàm chính xác), lực/mô men tập trung tại nút; giải Cholesky nhiều vế phải; báo **sơ đồ biến hình** bằng tiếng Việt (nút nào, bậc tự do nào không bị cản); nút có mọi thanh khớp được giữ xoay tự động. Nội lực N, V, M tại vị trí bất kỳ phục hồi chính xác (M bậc ba). Phản lực, kiểm tra cân bằng tổng thể từng trường hợp.
+- **Dựng sơ đồ tính từ mô hình** (`DungSoDoTinh`): lấy hình học khung ngang và tải tiêu chuẩn của module tải trọng mốc 4 (cột theo tim cột từ ±0.000, kèo theo mặt trên kèo kể vươn mái, đố + mái cửa trời, dầm sàn văn phòng), thêm cột văn phòng từ mô hình; nối phần tử tại giao điểm (đỉnh cột trên kèo, nóc, khe máng, dầm sàn cắt cột), chia thanh tại mọi điểm đặt lực / điểm đổi tải / giới hạn nách; hạ chân đố cửa trời ~200 mm từ mặt tôn xuống mặt kèo (giữ nguyên tổng tải). Quy đổi tải: đứng theo mặt bằng → theo chiều dài thanh (× cos α), pháp tuyến theo chiều dài thật hướng vào mặt, ngang, tập trung, mô men lệch tâm cầu trục. Tiết diện SƠ BỘ: cột từ ký hiệu cột (I tổ hợp tw = max(6; h/100), tf = max(8; b/25) hoặc chữ nhật BTCT), kèo h = L/40 có nách (mô hình bậc, h tương đương), đố cửa trời I200×100, dầm sàn 220 × L/12.
+- **Liên kết** theo loại khung (`CauHinh/noi_luc.json`, có ghi nguồn): thép có cầu trục chân ngàm / không cầu trục chân khớp, cột–kèo cứng; BTCT lắp ghép chân ngàm, kèo gác khớp đầu cột; BTCT toàn khối nút cứng; chân đố cửa trời khớp; dầm sàn văn phòng gác khớp lên cột khung, liên tục qua cột văn phòng. Đổi riêng trong mục `noiLuc` của tệp mô hình (`chanCot`, `keoCot`, `dinhCotGiua`, `damSanCotKhung`, `khung`).
+- **Tổ hợp và bao** (`PhanTichNoiLuc`): giải mọi trường hợp tải một lần, tổ hợp tuyến tính theo hệ số mốc 4 (đã gồm γf × ψ); bao M, N, V (lớn nhất / nhỏ nhất kèm nội lực tương ứng và mã tổ hợp) tại điểm cách nhau ≤ 0,25 m, TTGH I; bao chuyển vị nút TTGH II; bao phản lực chân cột cho móng.
+- **Lệnh** `nhaxuong noiluc <tep.json> --xuat <bang_noi_luc.xlsx|thu_muc> --bieudo M,N,V [--khung …] [--png] [--so-do] [--kiem-chung <thu_muc>]`: Excel 10 trang (ThongSo, Nut, Thanh, NoiLucTH, BaoNoiLuc, CucTri, ChuyenVi, BaoChuyenVi, PhanLuc, CanBang); mỗi đại lượng một tờ A1 DXF (hình lớn: bao TTGH I đỏ/xanh; hình nhỏ: từng trường hợp tải tiêu chuẩn; ghi giá trị đầu thanh và cực trị, tự né chữ chồng, khung tên); JSON sơ đồ + kết quả.
+- **Kiểm chứng** (`mau/ket_qua/noi_luc/BAO_CAO_KIEM_CHUNG.md`): (1) 13 bài có lời giải tay, 50 đại lượng – dầm đơn giản, công xôn, hai đầu ngàm, ngàm–khớp (2 cách, có khớp đầu thanh), liên tục 2 nhịp, tải tam giác, nén dọc trục, khung cổng chữ nhật chân ngàm/khớp (Kleinlogel), khung mái dốc hai khớp (phương pháp lực) và ba khớp: **sai số lớn nhất 2,7·10⁻⁸**; (2) giải lại sơ đồ tính 3 mẫu + khung văn phòng bằng **PyNite** (PTHH mã nguồn mở) qua `tools/doi_chieu_pynite.py`: lệch chuyển vị, phản lực, nội lực đầu thanh ≤ **4·10⁻¹²**; (3) cân bằng mọi trường hợp ≤ 4·10⁻⁹ kN và tổng tải đứng sơ đồ = bảng tải mốc 4.
+- **Test**: `tests/NhaXuong.Structural.Tests` thêm 16 test (tổng 44): bài mẫu lời giải tay, dầm đơn giản/thanh nghiêng tính tay, báo biến hình, khung ba khớp, cân bằng + tổng tải 4 khung, đối xứng mẫu 1, liên kết + nách, chân khớp khai báo cho M chân = 0, đố cửa trời nối kèo chân khớp, BTCT kèo khớp + văn phòng (cột, dầm sàn khớp), bao chứa mọi tổ hợp và bằng Σ hệ số × trường hợp, xuất Excel/JSON. `NhaXuong.Tests` 111 test vẫn đạt.
+
+### Kết quả 3 mẫu (`mau/ket_qua/noi_luc/`: Excel, DXF + PNG biểu đồ M/N/V, JSON sơ đồ, đối chiếu PyNite, nhật ký)
+| Mẫu – khung | Sơ đồ | Tổ hợp TTGH I | M cột (kNm) | M kèo / dầm (kNm) | N cột min (kN) | uY đỉnh cột TTGH II |
+|---|---|---|---|---|---|---|
+| 1. Thép 24 m – trục 7 | 21 nút, 20 thanh, chân ngàm, nách 2,4 m | 301 | −247,7 ÷ 250,3 | kèo −158,3 ÷ 253,8 | −169,2 | 10,0 mm (H/807) |
+| 2. Thép 2 × 30 m, cửa trời – trục 9 | 44 nút, 45 thanh | 4075 | biên −373,8 ÷ 373,8; giữa ±219,5 | kèo −364,3 ÷ 503,2 | −454,5 (cột giữa) | 28,0 mm (H/375, cột giữa 250×500 sơ bộ) |
+| 3. BTCT 18 m – trục 7 | 15 nút, 14 thanh, kèo gác khớp | 100 | −118,0 ÷ 118,0 | kèo 0 ÷ 399,0 | −145,3 | 5,5 mm |
+| 3. BTCT – trục 2 (có văn phòng) | 27 nút, 27 thanh, 2 cột VP, dầm S2 | 100 | −93,3 ÷ 94,0 | dầm S2 −193,2 ÷ 137,1 | −342,9 (cột VP) | 4,7 mm |
+
+### Quyết định
+1. **Dựng sơ đồ từ hình học + tải mốc 4** vì nhánh này dựng trên PR 6, chưa có `MoHinhKetCau` của luồng A (đang ở nhánh `claude/project-thread-afl8cd`, dựng trên PR 9). Bộ giải chỉ ăn `SoDoTinh` trung lập; khi gộp, viết bộ chuyển `KhungNgangKc → SoDoTinh` (giữ tên thanh của luồng A) để sơ đồ tính khớp bản vẽ khung ngang. Tải vẫn đặt theo phần tử mốc 4.
+2. Biểu đồ vẽ trong `NhaXuong.Drawing/BanVe/BieuDoNoiLuc.cs` với dữ liệu trung lập (Drawing không tham chiếu Structural); layer `KC-NL-*` thêm lúc chạy, không sửa `chuan_ban_ve.json`.
+3. Nách khung mô hình bằng đoạn thanh bậc có h tương đương (h_nách + h_kèo)/2 trên chiều dài nách – đủ cho mốc sơ bộ; mốc 8 có thể chia nhỏ đoạn vát.
+4. Dầm sàn văn phòng giữ đoạn công xôn ngắn ngoài cột khung (mép sàn) để không mất tải; nhịp trong gác khớp lên cột khung.
+5. Bảng nội lực là giá trị **từng trường hợp tiêu chuẩn** + **bao tổ hợp tính toán**; không in toàn bộ 4075 tổ hợp (mẫu 2) mà ghi mã tổ hợp gây cực trị.
+6. **E bê tông**: cấu hình B25 = 30 000 MPa (TCVN 5574:2018); luồng A dùng B20 = 27 500 MPa (`ket_cau.json`). Đã thống nhất với luồng A: bộ chuyển `KhungNgangKc → SoDoTinh` lấy E từ `TietDienKc` (một nguồn duy nhất, đổi cấp bê tông ở cấu hình của luồng A); liên kết mặc định hai luồng trùng nhau (dầm mái BTCT `KhopDau/KhopCuoi` = true). `KhungNgangKc` không có đố cửa trời và dầm sàn văn phòng: bộ chuyển cần bổ sung hai phần này từ hình học mốc 4.
+
+### Hạn chế đã biết
+- Tuyến tính bậc nhất: chưa P-Δ, chưa giảm độ cứng BTCT do nứt; chưa so chuyển vị với giới hạn – mốc 8.
+- Cột tính từ ±0.000 (chưa kể chiều sâu cổ móng); vai cột không tạo nút lệch tâm (lệch tâm đã là mô men trong bảng tải).
+- Mẫu 2: chuyển vị ngang cột giữa H/375 với tiết diện sơ bộ 250×500 – dấu hiệu cần tăng tiết diện ở mốc 8.
+- Chỉ giải khung ngang phẳng; gió dọc nhà lên tường hồi, lực hãm dọc (cho giằng) chưa giải.
+- Chưa mở thử DXF biểu đồ bằng AutoCAD thật; PNG render bằng ezdxf (đơn sắc).
+
+## Tích hợp mốc 6 (nhánh `tich-hop-moc6`, đẩy lên `claude/project-thread-pevvy1`)
+
+Gốc: nhánh PR 11 (`claude/project-thread-afl8cd`, khung kết cấu, gốc PR 9) gộp nhánh PR 10 (`claude/project-thread-cb3hx9`, bộ giải nội lực, gốc PR 6). Luồng B mốc 7 dựng trên commit tích hợp này.
+
+- **Bộ chuyển mô hình kết cấu → sơ đồ tính** (`NhaXuong.Structural/NoiLuc/DungSoDoTinh.KetCau.cs`): khi mô hình có `KetCau.KhungNgang`, sơ đồ tính lấy theo khung kết cấu cùng hoành độ (cột đôi khe nhiệt: K-11a / K-11b): chân cột tại mặt móng (`ZMatMong`), kèo theo đường tim (mặt trên kèo hạ h/2cosα), nút vai cột, **tiết diện + E từ `TietDienKc`** (nách vát chia 4 đoạn, h tại giữa đoạn – thay mô hình bậc h tương đương), liên kết theo mô hình kết cấu (`ketCau.chanCot`, dầm mái BTCT gác khớp), **cột hồi** khung đầu hồi (chân khớp, đầu khớp). Mỗi thanh mang `MaKc` = tên thanh trên bản vẽ khung ngang (C-A-1, K-A-B-2, CH-6…). Tải vẫn theo bảng tải mốc 4 (kèo theo Y, cột theo cao độ); phần tải tường trên đỉnh tim cột quy về lực tập trung tại đỉnh nên tổng tải không đổi. Đố cửa trời, dầm sàn văn phòng (không có trong khung kết cấu) giữ hình học mốc 4. Tuỳ chọn `dungKetCau: false` giữ cách dựng cũ.
+- **E bê tông một nguồn**: E lấy từ tiết diện mô hình kết cấu (`ket_cau.json` → `eBetong` B20 = 27 500 MPa); `noi_luc.json` (chỉ dùng khi không có mô hình kết cấu) đổi B25 → B20 = 27 500 cho trùng. Trọng lượng bản thân kèo/cột trong bảng tải cũng lấy diện tích tiết diện của mô hình kết cấu (trước: quy tắc tw, tf riêng).
+- Sửa Core: tiết diện kèo / nách nhận `tw`, `tf` của `ketCau.keo` / `ketCau.nach` (trước chỉ nhận h, b).
+- Kiểm tra: 48 test Structural (thêm 2: nút khung kết cấu trùng nút sơ đồ < 0,1 mm và đủ tên thanh ở mọi khung 3 mẫu; E BTCT, cột hồi khớp, nách vát giảm dần) + 178 test Core/bản vẽ đạt; cân bằng và tổng tải đứng = bảng tải mọi trường hợp; PyNite giải lại sơ đồ mới lệch ≤ 1,3·10⁻⁸. Bảng tải, nội lực, biểu đồ 3 mẫu trong `mau/ket_qua/tai_trong`, `mau/ket_qua/noi_luc` đã xuất lại. Mẫu 2 chuyển vị đỉnh cột giữa nay H/441 (trước H/375) do dùng tiết diện cột thật của mô hình kết cấu.
+
+## Mốc 7 – Luồng A: Thiết kế kết cấu thép (hoàn thành, chờ kỹ sư kiểm tra và ký)
+
+> KẾT QUẢ LÀ CÔNG CỤ HỖ TRỢ THIẾT KẾ – kỹ sư có chứng chỉ hành nghề kiểm tra và ký. Cảnh báo này in ở đầu, chân mọi trang và cuối thuyết minh.
+
+Gốc: nhánh tích hợp mốc 6 ở trên (PR 11 + PR 10). Luồng A làm chủ phần dùng chung trong Core (bộ ghi thuyết minh, `ketCau.mong`).
+
+### Đã làm
+- **Phần dùng chung (Core)**: `NhaXuong.Core/ThuyetMinh` – `TaiLieu` (mục, đoạn, công thức, bảng, cảnh báo, ngắt trang) + `GhiDocx` (OOXML tự viết, không thư viện ngoài); `NhaXuong.Drawing/ThuyetMinh/GhiPdfThuyetMinh` (PDFsharp, A4, bảng lặp tiêu đề, chân trang "Trang i/N"); khai báo móng đã thiết kế `ketCau.mong[]` (luồng B ghi).
+- **Công thức TCVN 5575** (`Structural/ThietKeThep/TieuChuanThep.cs`, hàm thuần, kiểm tra tay được): φ (đường cong a/b/c), φe (bảng φe(λ̄, m, Af/Aw) nhúng sẵn lập bằng phương pháp Ježek – thanh khớp, nửa sóng sin, thép đàn hồi – dẻo, độ cong ban đầu hiệu chỉnh để φe(m = 0) = φ; tái lập bằng `nhaxuong thietke --tao-bang-phi-e`), φb (α, ψ, φ1), hệ số c và c_max, giới hạn b0/tf, hw/tw cấu kiện nén – uốn, ô bụng có sườn (σcr, τcr), μ cột khung.
+- **Kiểm tra cấu kiện chữ I** (cột biên, cột giữa, kèo có nách vát, cột hồi): bền (σ, τ, σtđ) tại mọi điểm với tiết diện tại điểm; độ mảnh [λ] = 180 − 60α; ổn định trong mặt phẳng (N/(φe·A)), ngoài mặt phẳng (N/(c·φy·A)) theo từng đoạn giằng (cột: chân – vai – đỉnh; kèo: cánh trên = bước xà gồ, cánh dưới = bước chống xiên), ổn định tổng thể khi uốn (φb); ổn định cục bộ cánh, bụng; biến dạng: võng kèo L/250, chuyển vị ngang đỉnh cột H/150 (H/300 khi có cầu trục) từ bộ giải. Nội lực: 6 tổ hợp nguy hiểm mỗi tiết diện (Mmax, Mmin, Nmax, Nmin, Vmax, Vmin kèm nội lực tương ứng) của mọi khung khác nhau.
+- **Cấu kiện phụ**: xà gồ C/Z (uốn xiên tĩnh + hoạt, gió bốc, võng L/200), dầm cầu trục (dò đoàn bánh xe, σ, τ, σloc, φb, cánh, bụng, võng L/500 chồng nghiệm đường đàn hồi), giằng mái (dàn gió đầu hồi) và giằng cột (gió dọc + hãm dọc cầu trục) – thanh tròn / thép góc chỉ chịu kéo.
+- **Tự chọn tiết diện**: thư viện I tổ hợp hàn (h 250–1200, b 150–400, tw 5–12, tf 8–25, ràng buộc cấu tạo; nách = 1–2 lần kèo), xếp theo khối lượng, lấy tiết diện nhẹ nhất có hệ số ≤ 0,95; dưới 0,80 ghi lý do. Đổi tiết diện → giải lại khung → chọn lại tới khi không đổi (sau vòng 3 chỉ cho tăng). Cấu kiện phụ chọn trước (đổi tĩnh tải mái, cao độ vai cột). Kết quả ghi vào mô hình (`ketCau.cotBien/cotGiua/cotHoi/keo/nach/xaGoMai/giangMai/giangCot`, `cauTruc[i].damCauTruc`).
+- **Lệnh** `nhaxuong thietke <tep.json> --xuat <thu_muc> [--chi-kiem-tra] [--cau-hinh-thiet-ke <tep>]`: thuyết minh Word + PDF (căn cứ, số liệu, bảng tiết diện đã chọn + hệ số, quá trình chọn, từng cấu kiện: đặc trưng tiết diện, chiều dài tính toán, bảng nội lực tổ hợp quyết định, công thức thay số, hệ số, kết luận; biến dạng; cấu kiện phụ; kết luận và phạm vi), Excel (TIET-DIEN, KIEM-TRA từng điều kiện kèm công thức, BIEN-DANG), mô hình đã cập nhật `<ten>_DA-CHON.json`, số liệu kiểm chứng `<ten>_KIEM-CHUNG-THEP.json`. Mã thoát 3 nếu còn cấu kiện không đạt; khung BTCT từ chối (mã 2).
+- **Cấu hình** `Structural/CauHinh/thiet_ke_thep.json` (mọi giá trị kèm nguồn): CCT38 f theo chiều dày, γc, độ mảnh giới hạn, biến dạng giới hạn, chiều dài tính toán, sườn bụng, hệ số sử dụng mục tiêu, thư viện tiết diện, hệ số dầm cầu trục.
+- Sửa Core: cột khung đầu hồi lùi cùng một khoảng (theo bề rộng cánh cột biên) để mọi cột của khung đầu hồi nằm trên một mặt phẳng khi cột biên và cột giữa khác bề rộng cánh (trước đó tách thành hai "khung" và lỗi dựng cột hồi).
+
+### Kết quả 2 mẫu thép (`mau/ket_qua/thiet_ke_thep/`: thuyết minh DOCX + PDF, Excel, mô hình đã chọn, số liệu + báo cáo kiểm chứng, nhật ký)
+| Cấu kiện | Mẫu 1 (24 m, cầu trục 5 T) | Mẫu 2 (2×30 m, cầu trục 10 T) |
+|---|---|---|
+| Cột biên | I600×250×8×12 → **I400×250×6×12** (0,95 – bụng hw/tw) | I600×250×8×12 → **I550×300×8×12** (0,95 – bụng) |
+| Cột giữa | – | I500×250×8×12 → **I500×250×8×10** (0,94 – φb) |
+| Kèo / nách | I600/I900×200×8×10 → **I550 / I800×150×5×8** (0,94 – λ̄w cấu tạo) | I750/I1150×200×10×10 → **I750 / I950×200×6×8** (0,94) |
+| Cột hồi | I350×180×6×8 → **I300×150×6×8** (0,93) | → **I400×150×6×12** (0,93) |
+| Xà gồ | C200×50×20×2 → **C200×65×20×2,5** (0,91 – gió bốc) | → **C250×72×20×2,3** (0,81) |
+| Giằng mái / cột | Φ28 / 2L63×5 | Φ32 / 2L75×6 |
+| Dầm cầu trục | I450×200×8×10 → **I350×200×8×12** (0,93 – σloc) | → **I350×200×10×20** (0,91 – võng) |
+Mẫu 1 hội tụ sau 3 vòng (≈ 4 s), mẫu 2 sau 4 vòng (≈ 50 s, 4 khung khác nhau × hàng nghìn tổ hợp). Mọi cấu kiện ĐẠT. Mẫu 3 là khung BTCT – thuộc luồng B.
+
+### Kiểm chứng (`mau/ket_qua/thiet_ke_thep/BAO_CAO_KIEM_CHUNG_THEP.md`)
+- `tools/kiem_chung_thep.py` tính lại độc lập (Python, không gọi mã C#) cột biên, cột giữa, kèo, cột hồi, dầm cầu trục của 2 mẫu: **145 đại lượng, 0 lệch ngoài ngưỡng**; công thức trực tiếp lệch ≤ 0,11 %; ổn định trong mặt phẳng (φe bảng nội suy so với Ježek trực tiếp trên tiết diện thực) lệch ≤ 1,5 %.
+- Kiểm chứng đã phát hiện và sửa: ngoại suy φe khi m > 20 không an toàn 5–6 % (mở rộng bảng tới m = 100, nội suy 1/φe); khoảng cách bánh xe dầm cầu trục chia 1000 hai lần; độ võng dầm cầu trục gần đúng lệch tới 16 %.
+- Móng: luồng B kiểm chứng (móng M1 mẫu 3, móng cọc). Không có thuyết minh xưởng thật trong ngữ cảnh để đối chiếu.
+- Kiểm thử: 56 test Structural (thêm 8: φ, φb, μ, đoàn bánh xe có lời giải tay; φe bảng ↔ Ježek; giới hạn cục bộ; mẫu 1 hội tụ, đạt, hệ số hợp lý, ghi vào mô hình; chỉ kiểm tra mô hình đã chọn cho cùng hệ số; từ chối khung BTCT; thuyết minh DOCX có cảnh báo và đủ cấu kiện) + 181 test Core/bản vẽ đạt.
+
+### Quyết định
+- φe bằng Ježek (cơ sở lý thuyết bảng φe của TCVN 5575) thay vì chép bảng mef = η·m – không có bản bảng đáng tin để đối chiếu; ghi rõ trong thuyết minh để kỹ sư đối chiếu.
+- Hệ số sử dụng mục tiêu ≤ 0,95 (dự trữ cho thay đổi nội lực khi đổi độ cứng); thư viện I chỉ gồm tấm chiều dày / bề rộng thông dụng.
+- Xà gồ khi tự chọn chỉ lấy h/t ≤ 120 (chưa tính tiết diện hữu hiệu thành mỏng).
+- Giằng tính gần đúng: tường hồi đón gió nhận phần D (ceD/(ceD + |ceE|)), nửa trên vào dàn giằng gió mái mỗi nhịp, hàng cột chuyển xuống móng qua các khoang giằng cột của khối.
+
+### Hạn chế đã biết
+- Chưa tính liên kết (bulông, hàn, bản mã đầu kèo), chân cột, mỏi dầm cầu trục, P-Δ, động đất; giằng chưa giải hệ không gian.
+- ψ của φb: cột lấy tải phân bố cánh trên, kèo lấy ≥ 2 điểm giằng – kỹ sư điều chỉnh khi sơ đồ giằng khác.
+- Bản vẽ KC chưa tự xuất lại sau khi chọn tiết diện (chạy `ketcau` trên `<ten>_DA-CHON.json`).
+
 ## Việc còn lại (đề xuất từ mốc 1)
 1. ~~Mặt đứng, mặt cắt ngang khung (cao độ đỉnh cột, vai cột, đỉnh ray, mái dốc, cửa trời) từ cùng mô hình~~ (xong ở mốc 3 luồng A); chi tiết cấu tạo theo ký hiệu chi tiết để mốc sau.
 2. ~~Bố trí cửa, mặt bằng các tầng văn phòng~~ (xong ở mốc 2 luồng A); ~~cầu thang chi tiết~~ (xong ở mốc 4 luồng A).
-3. ~~Hình học kết cấu, móng sơ bộ, bộ bản vẽ KC~~ (xong ở mốc 6 luồng A). Tải trọng theo TCVN 2737 (tĩnh tải, hoạt tải mái, gió theo vùng/địa hình, cầu trục), tổ hợp tải trọng; bắt đầu `NhaXuong.Structural`.
-4. Xuất ETABS `.e2k` cho khung phẳng/không gian.
+3. ~~Tải trọng theo TCVN 2737, tổ hợp~~ (mốc 4 luồng B); ~~hình học kết cấu, móng sơ bộ, bộ bản vẽ KC~~ (mốc 6 luồng A); ~~giải khung~~ (mốc 6 luồng B); ~~chọn tiết diện thép~~ (mốc 7 luồng A); liên kết, chân cột ở mốc sau.
+4. Xuất ETABS `.e2k` cho khung phẳng/không gian (có sẵn JSON sơ đồ tính + tải của mốc 6 làm đầu vào).
 5. ~~Danh mục bản vẽ, đánh số tờ tự động cho bộ hồ sơ nhiều tờ; xuất PDF~~ (xong ở mốc 5 luồng A).
 6. Thay `chuan_ban_ve.json` bằng chuẩn công ty, đối chiếu giới hạn khe nhiệt với TCVN 5575:2024.

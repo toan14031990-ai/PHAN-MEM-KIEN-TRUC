@@ -1,0 +1,12 @@
+[THÔNG TIN] Lập tải cho 22 khung ngang (mỗi hàng cột khung một khung, kể cả cột đôi tại khe nhiệt); bề rộng nhận tải lấy đến giữa hai khung kề, khung đầu hồi lấy đến mép mái.
+[CẢNH BÁO] Ô 'taiTrong.cauTruc[0]': Cầu trục nhịp 1 (10 T, Lk = 28 m) chưa có catalogue: dùng số liệu tham khảo G = 250,2 kN, Gxe = 39,2 kN → Pmax = 118,9 kN. Khai báo pMax/pMin theo nhà cung cấp.
+[CẢNH BÁO] Ô 'taiTrong.cauTruc[1]': Cầu trục nhịp 2 (10 T, Lk = 28 m) chưa có catalogue: dùng số liệu tham khảo G = 250,2 kN, Gxe = 39,2 kN → Pmax = 118,9 kN. Khai báo pMax/pMin theo nhà cung cấp.
+[THÔNG TIN] Ô 'taiTrong.dacBiet': Không có tải trọng đặc biệt trong mô hình nên chưa lập tổ hợp đặc biệt (động đất theo TCVN 9386 làm ở mốc sau; va chạm, cháy nổ khai báo ở taiTrong.dacBiet).
+[THÔNG TIN] Đã lập 20 trường hợp tải và 8142 tổ hợp (4067 cơ bản (TTGH I), 4067 tiêu chuẩn (TTGH II), 8 cơ bản, tĩnh tải có lợi (nhổ/lật)).
+=> Đã xuất mau/ket_qua/tai_trong/mau2_thep_2nhip_2x30x120_TAI-TRONG.xlsx (10 trang: ThongSo, TinhTai, HoatTai, Gio, CauTruc, TruongHopTai, HinhHocKhung, TaiKhung, ToHop, CanCu).
+=> Đã xuất 10 tệp CSV vào /home/user/phan-mem-kien-truc/mau/ket_qua/tai_trong/mau2_thep_2nhip_2x30x120_TAI-TRONG_csv
+[GIÓ] Vùng II-A, địa hình B: W0 = 0.830 → W3s,10 = 0.707 kN/m²; h = ze = 13.20 m, k = 1.061, Gf = 0.85 → Wk/c = 0.638 kN/m² (tính toán ×2.1 = 1.340).
+[CẦU TRỤC] Nhịp 1: 1 × 10 T, Pmax = 118.9 kN, Pmin = 55.2 kN, Σy = 1.267 → Dmax = 150.7, Dmin = 69.9, T = 4.35 kN (tiêu chuẩn).
+[CẦU TRỤC] Nhịp 2: 1 × 10 T, Pmax = 118.9 kN, Pmin = 55.2 kN, Σy = 1.267 → Dmax = 150.7, Dmin = 69.9, T = 4.35 kN (tiêu chuẩn).
+[KHUNG 9] bề rộng nhận tải 6 m: tổng tĩnh tải đứng 183.1 kN; 215 tải phần tử.
+=> 22 khung, 20 trường hợp tải, 8142 tổ hợp.

@@ -1,0 +1,30 @@
+[CẢNH BÁO] Ô 'taiTrong.cauTruc[0]': Cầu trục nhịp 1 (10 T, Lk = 28 m) chưa có catalogue: dùng số liệu tham khảo G = 250,2 kN, Gxe = 39,2 kN → Pmax = 118,9 kN. Khai báo pMax/pMin theo nhà cung cấp.
+[CẢNH BÁO] Ô 'taiTrong.cauTruc[1]': Cầu trục nhịp 2 (10 T, Lk = 28 m) chưa có catalogue: dùng số liệu tham khảo G = 250,2 kN, Gxe = 39,2 kN → Pmax = 118,9 kN. Khai báo pMax/pMin theo nhà cung cấp.
+=> Đã xuất mau/ket_qua/noi_luc/mau2_thep_2nhip_2x30x120_NOI-LUC_K9.xlsx (10 trang: ThongSo, Nut, Thanh, NoiLucTH, BaoNoiLuc, CucTri, ChuyenVi, BaoChuyenVi, PhanLuc, CanBang).
+=> Đã xuất mau/ket_qua/noi_luc/mau2_thep_2nhip_2x30x120_SO-DO-TINH_K9.json
+[KHUNG TRỤC 9] 59 nút, 60 thanh, 20 trường hợp, 4075 tổ hợp tính toán + 4067 tiêu chuẩn; dư cân bằng lớn nhất 2.8E-8.
+  C-A      M:   -370,2 ÷   341,3 kNm   N:   -267,8 ÷    89,9 kN   V:   -50,8 ÷    86,5 kN
+  C-B      M:   -223,6 ÷   223,4 kNm   N:   -462,7 ÷   162,1 kN   V:   -50,1 ÷    50,0 kN
+  C-C      M:   -341,2 ÷   370,2 kNm   N:   -268,7 ÷    89,2 kN   V:   -86,5 ÷    50,8 kN
+  K1       M:   -250,3 ÷   344,6 kNm   N:    -55,2 ÷    75,3 kN   V:   -77,7 ÷    57,4 kN
+  K2       M:   -380,9 ÷   486,0 kNm   N:    -56,3 ÷    75,8 kN   V:   -66,9 ÷    80,7 kN
+  K3       M:   -381,0 ÷   485,9 kNm   N:    -56,3 ÷    75,8 kN   V:   -80,7 ÷    67,0 kN
+  K4       M:   -250,5 ÷   344,4 kNm   N:    -55,3 ÷    75,3 kN   V:   -58,2 ÷    76,9 kN
+  CTD1-T   M:     -3,3 ÷     7,9 kNm   N:     -6,1 ÷    16,0 kN   V:    -4,2 ÷     7,5 kN
+  CTD1-P   M:     -7,9 ÷     3,3 kNm   N:     -6,1 ÷    16,0 kN   V:    -7,5 ÷     4,2 kN
+  CTM1-T   M:     -4,4 ÷     8,2 kNm   N:     -1,4 ÷     6,0 kN   V:   -13,5 ÷     4,7 kN
+  CTM1-P   M:     -4,4 ÷     8,2 kNm   N:     -1,4 ÷     6,0 kN   V:    -4,7 ÷    13,5 kN
+  CTD2-T   M:     -3,3 ÷     7,9 kNm   N:     -6,1 ÷    16,0 kN   V:    -4,2 ÷     7,5 kN
+  CTD2-P   M:     -7,9 ÷     3,3 kNm   N:     -6,1 ÷    16,0 kN   V:    -7,5 ÷     4,2 kN
+  CTM2-T   M:     -4,4 ÷     8,2 kNm   N:     -1,4 ÷     6,0 kN   V:   -13,5 ÷     4,7 kN
+  CTM2-P   M:     -4,4 ÷     8,2 kNm   N:     -1,4 ÷     6,0 kN   V:    -4,7 ÷    13,5 kN
+  Chuyển vị ngang lớn nhất đỉnh cột (TTGH II): 23,0 mm tại Đỉnh C-B (H = 10,12 m, H/441).
+=> Đã xuất mau/ket_qua/noi_luc/mau2_thep_2nhip_2x30x120_BIEU-DO-M_K9.dxf (tự kiểm tra: không có chữ chồng chữ)
+OK mau/ket_qua/noi_luc/mau2_thep_2nhip_2x30x120_BIEU-DO-M_K9.png
+[PNG] Đã render mau/ket_qua/noi_luc/mau2_thep_2nhip_2x30x120_BIEU-DO-M_K9.png
+=> Đã xuất mau/ket_qua/noi_luc/mau2_thep_2nhip_2x30x120_BIEU-DO-N_K9.dxf (tự kiểm tra: không có chữ chồng chữ)
+OK mau/ket_qua/noi_luc/mau2_thep_2nhip_2x30x120_BIEU-DO-N_K9.png
+[PNG] Đã render mau/ket_qua/noi_luc/mau2_thep_2nhip_2x30x120_BIEU-DO-N_K9.png
+=> Đã xuất mau/ket_qua/noi_luc/mau2_thep_2nhip_2x30x120_BIEU-DO-V_K9.dxf (tự kiểm tra: không có chữ chồng chữ)
+OK mau/ket_qua/noi_luc/mau2_thep_2nhip_2x30x120_BIEU-DO-V_K9.png
+[PNG] Đã render mau/ket_qua/noi_luc/mau2_thep_2nhip_2x30x120_BIEU-DO-V_K9.png

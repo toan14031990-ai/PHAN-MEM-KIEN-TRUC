@@ -1,0 +1,54 @@
+{
+  "ghiChu": [
+    "Mốc 6: sơ đồ tính khung ngang phẳng dùng tiết diện SƠ BỘ (người dùng nhập hoặc kinh nghiệm); mốc 8 thay bằng tiết diện tính toán.",
+    "Liên kết mặc định theo loại khung; khai báo khác trong mục \"noiLuc\" của tệp mô hình hoặc thay tệp này bằng --cau-hinh-noi-luc."
+  ],
+  "vatLieu": {
+    "thep": { "e": 210000, "nguon": "TCVN 5575:2012, đặc trưng vật lý của thép cán và thép tổ hợp: E = 2,1·10⁵ MPa" },
+    "btct": { "e": 27500, "capBeTong": "B20", "nguon": "TCVN 5574:2018 Bảng 10: Eb = 27,5·10³ MPa với bê tông nặng B20 – trùng ket_cau.json (eBetong). Chỉ dùng khi không có mô hình kết cấu; bình thường E lấy từ tiết diện của mô hình kết cấu (một nguồn: ket_cau.json)" }
+  },
+  "lienKet": {
+    "thep": {
+      "chanCotCoCauTruc": "Ngam",
+      "chanCotKhongCauTruc": "Khop",
+      "keoCot": "Cung",
+      "dinhCotGiua": "Cung",
+      "chanDoCuaTroi": "Khop",
+      "damSanCotKhung": "Khop",
+      "chanCotVanPhong": "Ngam",
+      "nguon": "Thông lệ khung thép tiền chế: có cầu trục chân cột ngàm (bản đế + 4–6 bu lông neo) để hạn chế chuyển vị ngang tại vai cột; không cầu trục chân khớp (2–4 bu lông). Cột–kèo nối cứng bằng mặt bích bu lông cường độ cao. Đố cửa trời liên kết khớp lên kèo."
+    },
+    "btctLapGhep": {
+      "chanCotCoCauTruc": "Ngam",
+      "chanCotKhongCauTruc": "Ngam",
+      "keoCot": "Khop",
+      "dinhCotGiua": "Khop",
+      "chanDoCuaTroi": "Khop",
+      "damSanCotKhung": "Khop",
+      "chanCotVanPhong": "Ngam",
+      "nguon": "BTCT lắp ghép: cột ngàm vào cốc móng, dầm/vì kèo mái gác khớp lên đầu cột (bản mã hàn + bu lông neo); dầm sàn văn phòng gác lên vai cột khung."
+    },
+    "btctToanKhoi": {
+      "chanCotCoCauTruc": "Ngam",
+      "chanCotKhongCauTruc": "Ngam",
+      "keoCot": "Cung",
+      "dinhCotGiua": "Cung",
+      "chanDoCuaTroi": "Khop",
+      "damSanCotKhung": "Cung",
+      "chanCotVanPhong": "Ngam",
+      "nguon": "BTCT toàn khối: nút khung đổ liền khối, chân cột ngàm vào móng."
+    }
+  },
+  "tietDien": {
+    "doCuaTroi": { "h": 200, "b": 100, "nguon": "sơ bộ I200×100 tổ hợp cho đố và kèo cửa trời (nhịp 2–4 m)" },
+    "damSanBtct": { "b": 220, "tyLeNhip": 12, "hMin": 300, "boiSo": 50, "nguon": "sơ bộ dầm sàn BTCT h = L/12 (≥ 300, làm tròn 50 mm), b = 220" },
+    "dungNach": true,
+    "nguonNach": "nách khung thép: đoạn dài l_nách tính từ tim cột theo phương ngang, chiều cao bằng trung bình (h_nách + h_kèo)/2 – mô hình bậc thay cho tiết diện vát"
+  },
+  "phanTich": {
+    "buocDiemBieuDo": 0.25,
+    "dungSaiNoi": 0.02,
+    "nangDoCuaTroiToiDa": 0.6,
+    "soDoanNachVat": 4
+  }
+}
