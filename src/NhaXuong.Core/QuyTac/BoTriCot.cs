@@ -112,7 +112,8 @@ namespace NhaXuong.Core.QuyTac
                     double x = tn.ToaDo;
                     if (dau || cuoi)
                     {
-                        double lui = luiDauHoi ?? kt.B / 2;
+                        // cùng một khoảng lùi cho mọi cột của khung đầu hồi (theo bề rộng cánh cột biên) để các cột nằm trên một mặt phẳng khung
+                        double lui = luiDauHoi ?? kBien.B / 2;
                         x += (dau ? 1 : -1) * lui;
                     }
                     var loai = bien ? LoaiCot.Bien : LoaiCot.Giua;

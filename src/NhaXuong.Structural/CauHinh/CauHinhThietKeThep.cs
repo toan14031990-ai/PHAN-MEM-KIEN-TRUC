@@ -1,0 +1,119 @@
+using System.Collections.Generic;
+using System.IO;
+using System.Linq;
+using NhaXuong.Core.LuuTru;
+
+namespace NhaXuong.Structural.CauHinh
+{
+    public sealed class BacDay { public double ToiDa { get; set; } public double Day { get; set; } }
+
+    public sealed class VatLieuThep
+    {
+        public string Mac { get; set; } = "CCT38";
+        public List<BacDay> F { get; set; } = new();
+        public double Fy { get; set; } = 240;
+        public double Fu { get; set; } = 380;
+        public double E { get; set; } = 210000;
+        public double HeSoCat { get; set; } = 0.58;
+        public string Nguon { get; set; } = "";
+        /// <summary>Cường độ tính toán f theo chiều dày lớn nhất của tiết diện, MPa.</summary>
+        public double FTheoDay(double t) => (F.OrderBy(b => b.ToiDa).FirstOrDefault(b => t <= b.ToiDa) ?? F.OrderBy(b => b.ToiDa).Last()).Day;
+    }
+
+    public sealed class GammaCThep
+    {
+        public double Cot { get; set; } = 1; public double Keo { get; set; } = 1; public double DamCauTruc { get; set; } = 1;
+        public double XaGo { get; set; } = 0.95; public double GiangTron { get; set; } = 0.9; public double Giang { get; set; } = 0.95;
+        public string Nguon { get; set; } = "";
+    }
+
+    public sealed class DoManhGioiHanThep
+    {
+        public string CotVaKeo { get; set; } = "180-60a";
+        public double CotNhoNhat { get; set; } = 120;
+        public double GiangNen { get; set; } = 200; public double GiangKeo { get; set; } = 400; public double GiangKeoCoCauTruc { get; set; } = 300;
+        public string Nguon { get; set; } = "";
+    }
+
+    public sealed class BienDangThep
+    {
+        public double KeoVong { get; set; } = 250; public double DamCauTrucVong { get; set; } = 500; public double XaGoVong { get; set; } = 200;
+        public double ChuyenViDinhCotKhongCauTruc { get; set; } = 150; public double ChuyenViDinhCotCoCauTruc { get; set; } = 300;
+        public string Nguon { get; set; } = "";
+    }
+
+    public sealed class ChieuDaiTinhToanThep
+    {
+        public string KeoTrongMatPhang { get; set; } = "nhip";
+        public int ChongXienMoiNXaGo { get; set; } = 2;
+        public string CotNgoaiMatPhangDiem { get; set; } = "chan,vai,dinh";
+        public string Nguon { get; set; } = "";
+    }
+
+    public sealed class SuonBungThep { public double KhoangCachTheoHw { get; set; } = 2; public double LamDaMax { get; set; } = 5.5; public string Nguon { get; set; } = ""; }
+    public sealed class HeSoSuDungThep { public double ToiDa { get; set; } = 0.95; public double HopLyTu { get; set; } = 0.8; public string Nguon { get; set; } = ""; }
+
+    public sealed class ThuVienI
+    {
+        public List<double> H { get; set; } = new(); public List<double> B { get; set; } = new();
+        public List<double> Tw { get; set; } = new(); public List<double> Tf { get; set; } = new();
+        public double BTrenHMin { get; set; } = 0.25; public double BTrenHMax { get; set; } = 0.8; public double BTrenTfMax { get; set; } = 30;
+        public List<double> NachTrenKeo { get; set; } = new() { 1.0, 1.25, 1.5, 1.75, 2.0 };
+        public string Nguon { get; set; } = "";
+    }
+
+    public sealed class KichThuocXaGo { public double H { get; set; } public double B { get; set; } public double C { get; set; } }
+
+    public sealed class ThuVienXaGo
+    {
+        public List<string> Loai { get; set; } = new() { "C", "Z" };
+        public List<KichThuocXaGo> KichThuoc { get; set; } = new();
+        public List<double> T { get; set; } = new();
+        public double F { get; set; } = 290;
+        /// <summary>Giới hạn h/t của xà gồ khi tự chọn (bù cho việc chưa tính tiết diện hữu hiệu thành mỏng).</summary>
+        public double HTrenTMax { get; set; } = 120;
+        public string Nguon { get; set; } = "";
+    }
+
+    public sealed class ThuVienThep
+    {
+        public ThuVienI I { get; set; } = new();
+        public ThuVienXaGo XaGo { get; set; } = new();
+        public List<double> GiangTron { get; set; } = new();
+        public List<string> GiangGoc { get; set; } = new();
+    }
+
+    public sealed class DamCauTrucThep
+    {
+        public double GammaF1 { get; set; } = 1.1; public double PsiHaiCauTruc { get; set; } = 0.85; public double HeSoDong { get; set; } = 1.1; public double LefHeSo { get; set; } = 3.25;
+        public string Nguon { get; set; } = "";
+    }
+
+    public sealed class GiangThep { public string Nguon { get; set; } = ""; }
+
+    /// <summary>Cấu hình thiết kế thép (mốc 7 luồng A), tệp nhúng <c>thiet_ke_thep.json</c>.</summary>
+    public sealed class CauHinhThietKeThep
+    {
+        public List<string> GhiChu { get; set; } = new();
+        public VatLieuThep VatLieu { get; set; } = new();
+        public GammaCThep GammaC { get; set; } = new();
+        public DoManhGioiHanThep DoManhGioiHan { get; set; } = new();
+        public BienDangThep BienDang { get; set; } = new();
+        public ChieuDaiTinhToanThep ChieuDaiTinhToan { get; set; } = new();
+        public SuonBungThep SuonBung { get; set; } = new();
+        public HeSoSuDungThep HeSoSuDung { get; set; } = new();
+        public ThuVienThep ThuVien { get; set; } = new();
+        public DamCauTrucThep DamCauTruc { get; set; } = new();
+        public GiangThep Giang { get; set; } = new();
+
+        public static CauHinhThietKeThep MacDinh()
+        {
+            var asm = typeof(CauHinhThietKeThep).Assembly;
+            using var s = asm.GetManifestResourceStream("NhaXuong.Structural.CauHinh.thiet_ke_thep.json")!;
+            using var r = new StreamReader(s);
+            return JsonTuyChon.Doc<CauHinhThietKeThep>(r.ReadToEnd());
+        }
+
+        public static CauHinhThietKeThep DocTep(string duong) => JsonTuyChon.Doc<CauHinhThietKeThep>(File.ReadAllText(duong));
+    }
+}
