@@ -161,7 +161,9 @@ namespace NhaXuong.Core.KetCau
             {
                 _m.SucChiuTai = _q.Mong.SucChiuTaiMacDinh;
                 _m.CanCuSucChiuTai = "giả định theo cấu hình — CẦN số liệu khảo sát địa chất";
-                _tb.CanhBao("ketCau.diaChat.sucChiuTai", $"Chưa nhập sức chịu tải nền R; móng sơ bộ tính với R = {So(_m.SucChiuTai)} kPa (cấu hình). Nhập theo báo cáo khảo sát địa chất.");
+                // Chưa khai báo phần kết cấu: chỉ thông tin (hồ sơ đang ở bước kiến trúc); đã khai báo mà thiếu R: cảnh báo.
+                if (_ct.KetCau == null) _tb.ThongTin("ketCau.diaChat.sucChiuTai", $"Chưa khai báo kết cấu; móng sơ bộ tính với R = {So(_m.SucChiuTai)} kPa (cấu hình). Nhập ketCau.diaChat theo báo cáo khảo sát địa chất.");
+                else _tb.CanhBao("ketCau.diaChat.sucChiuTai", $"Chưa nhập sức chịu tải nền R; móng sơ bộ tính với R = {So(_m.SucChiuTai)} kPa (cấu hình). Nhập theo báo cáo khảo sát địa chất.");
             }
 
             // Dầm cầu trục, ray
