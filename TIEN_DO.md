@@ -1,5 +1,13 @@
 # TIẾN ĐỘ
 
+## Gộp vào nhánh chính `main` (12/12/2026)
+
+Anh Toản đồng ý gộp hết. Cả 24 PR xếp chồng (PR 1 → PR 24) đã vào `main`; PR 24 (`claude/project-thread-zemtxz`) chứa toàn bộ 23 nhánh kia, các xung đột giữa luồng A/B đã được giải ở các bước tích hợp trước đó (tích hợp mốc 6 trên PR 13, gộp tạm ở PR 24), nên `main` được đưa lên đúng commit đã kiểm thử, không phát sinh xung đột mới.
+
+- **Bộ giải nội lực ↔ khung kết cấu**: đã nối từ bước tích hợp mốc 6 (`DungSoDoTinh.KetCau.cs`, mục "Tích hợp mốc 6" ở trên); test Structural kiểm nút khung trùng nút sơ đồ và đủ tên thanh ở 3 mẫu.
+- **Test theo từng bước gộp** (chạy lại toàn bộ test có ở mỗi đầu nhánh, .NET 8 trên Linux, thứ tự PR 1 → 24): tất cả đạt, không test nào hỏng. Trạng thái cuối trên `main`: **732/732 đạt** (NhaXuong.Tests 249, NhaXuong.Structural.Tests 120, NhaXuong.DuToan.Tests 253, NhaXuong.DuToan.MoHinh.Tests 43, NhaXuong.Revit.Tests 67).
+- Chưa kiểm được trên Linux: biên dịch bản net48 / net8.0-windows (plugin AutoCAD, add-in Revit, hộp thoại) – chạy `.\build.ps1 -KiemThu` trên Windows.
+
 ## Mốc 1 – Nền móng (hoàn thành, chờ kỹ sư soát bản vẽ)
 
 ### Đã làm
