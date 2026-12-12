@@ -40,6 +40,8 @@
     "tuongTrong": { "cao": 0, "day": 110, "vatLieu": "GachDac" },
     "thang": { "rong": 2700, "dai": 5400, "viTri": "Cuoi" },
     "tuDongThangThuHai": true,
+    "tuDongCotPhu": true,
+    "nhipDamToiDa": 9000,
     "cuaChinh": { "rong": 1400, "cao": 2400 },
     "cuaPhong": { "rong": 900, "cao": 2200 },
     "cuaWc": { "rong": 750, "cao": 2200 },

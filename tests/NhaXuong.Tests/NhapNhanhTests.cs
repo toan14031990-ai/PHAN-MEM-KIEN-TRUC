@@ -118,6 +118,28 @@ namespace NhaXuong.Tests
         }
 
         [Fact]
+        public void DocMoTa_SoNhipKemDanhSachNhip()
+        {
+            var ts = DocMoTa.Doc("xưởng thép 70x180m 3 nhịp 24+22+24 bước cột 7.5m cao đỉnh cột 12m").ThongSo;
+            Assert.Equal(new double[] { 24000, 22000, 24000 }, ts.Nhip!.ToArray());
+        }
+
+        [Fact]
+        public void VanPhongNhipLon_TuThemTrucPhuVaCotVanPhong()
+        {
+            // Văn phòng 3 tầng chiếm trọn nhịp 24 m: tự thêm 3 trục phụ dọc (6 m, thẳng hàng cột hồi) và cột BTCT văn phòng tại trục 2, 3
+            var kq = DungTuThongSo.Dung(DocMoTa.Doc("xưởng thép 70x180m 3 nhịp 24+22+24 bước cột 7.5m cao đỉnh cột 12m văn phòng 3 tầng đầu hồi").ThongSo);
+            var ct = kq.CongTrinh;
+            Assert.Equal(new double[] { 6000, 12000, 18000 }, ct.KhoiNha.TrucPhu.Where(t => t.SauTruc == "A").Select(t => t.KhoangCach).OrderBy(x => x).ToArray());
+            var d = DungMoHinh.Dung(ct);
+            var cotVp = d.MoHinh!.Cot.Where(c => c.Loai == NhaXuong.Core.CauHinh.LoaiCot.VanPhong).ToList();
+            Assert.Equal(6, cotVp.Count); // trục 2, 3 × 3 trục phụ (trục 1 đã có cột hồi)
+            Assert.All(cotVp, c => Assert.True(c.Y > 0 && c.Y < 24000));
+            // dựng lại từ mô hình đã có trục phụ: không thêm trùng
+            Assert.Equal(3, ct.KhoiNha.TrucPhu.Count);
+        }
+
+        [Fact]
         public void DungTuMoTa_ViDuDeBai_DungDuocMoHinhVaVeDuoc()
         {
             var kq = DungTuThongSo.Dung(DocMoTa.Doc(ViDu).ThongSo);

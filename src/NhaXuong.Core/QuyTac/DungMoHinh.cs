@@ -83,6 +83,7 @@ namespace NhaXuong.Core.QuyTac
             }
 
             var luoi = LuoiTruc.Dung(buoc, k.Nhip, k.TrucPhu);
+            if (CotPhuVanPhong.TuDong(ct, luoi, qt, qkt, tb)) luoi = LuoiTruc.Dung(buoc, k.Nhip, k.TrucPhu);
             DoanChayCauTruc.KiemTra(ct, luoi, tb);
             if (tb.CoLoi) return new KetQuaDung { ThongBao = tb };
             DoanChayCauTruc.TuDong(ct, luoi, qkt, tb);
