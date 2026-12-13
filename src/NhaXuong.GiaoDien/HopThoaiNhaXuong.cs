@@ -72,6 +72,7 @@ namespace NhaXuong.GiaoDien
                 // Đặt tỷ lệ chia sau khi form đã có kích thước thật: nhập liệu ~ 55 %, xem trước ~ 45 %.
                 _tach.SplitterDistance = (int)(_tach.Width * 0.55);
                 _tachPhai.SplitterDistance = (int)(_tachPhai.Height * 0.62);
+                if (_trangChinh != null) _tab.SelectedTab = _trangChinh;
                 DungLaiTatCa(); KiemTraVaXemTruoc();
             };
         }
@@ -109,24 +110,25 @@ namespace NhaXuong.GiaoDien
             tachPhai.Panel2.Controls.Add(_tomTat);
             tach.Panel2.Controls.Add(tachPhai);
 
-            // Trang mẫu & mô tả + các trang thông số theo cấu hình
-            _tab.TabPages.Add(DungTrangMau());
+            // Trang "Nhập thông số thiết kế" (khối nhà) luôn đứng đầu, chữ đỏ và được mở sẵn; sau đó "Mẫu & mô tả" và các trang còn lại.
+            // Thêm theo đúng thứ tự (không Remove/Insert: TabPages.Insert bị bỏ qua khi TabControl chưa có handle).
+            var cacTrang = new List<TabPage>();
             foreach (var t in PhuongAn.Nhan.Trang)
             {
                 var p = new TabPage(t.Ten) { BackColor = SystemColors.Window };
                 _trang[p] = t;
                 _canDung.Add(p);
-                _tab.TabPages.Add(p);
+                if (_trangChinh == null && t.Nhom.Any(n => n.DuongDan == "khoiNha")) _trangChinh = p;
+                cacTrang.Add(p);
             }
-            // Trang "Nhập thông số thiết kế" (khối nhà) luôn đứng đầu, chữ đỏ và được mở sẵn.
-            _trangChinh = _trang.FirstOrDefault(kv => kv.Value.Nhom.Any(n => n.DuongDan == "khoiNha")).Key;
             if (_trangChinh != null)
             {
-                _tab.TabPages.Remove(_trangChinh);
                 _trangChinh.Text = "  " + _trangChinh.Text + "  "; // chừa chỗ cho chữ đậm
-                _tab.TabPages.Insert(0, _trangChinh);
-                _tab.SelectedIndex = 0;
+                _tab.TabPages.Add(_trangChinh);
             }
+            _tab.TabPages.Add(DungTrangMau());
+            foreach (var p in cacTrang) if (p != _trangChinh) _tab.TabPages.Add(p);
+            _tab.SelectedIndex = 0;
             _tab.DrawMode = TabDrawMode.OwnerDrawFixed;
             _tab.SizeMode = TabSizeMode.Normal;
             _tab.DrawItem += VeTieuDeTab;
