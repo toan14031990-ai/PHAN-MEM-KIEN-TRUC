@@ -218,8 +218,44 @@ namespace NhaXuong.Core.QuyTac
     }
 
     /// <summary>Kết quả dựng phần kiến trúc. Bản vẽ, thống kê, xuất IFC/khối lượng sau này đều đọc từ đây.</summary>
+    public enum LoaiThietBiVs { XiBet, TieuNam, Lavabo, ChauGiat, PheuThu }
+
+    /// <summary>Thiết bị vệ sinh (mẫu A01): <see cref="Goc"/> là giữa mép sau áp tường, <see cref="Huong"/> chỉ ra phía trước (vào phòng).
+    /// Lavabo: Goc là giữa mép bàn đá áp tường, <see cref="Dai"/> chiều dài bàn đá dọc tường. Phễu thu: Goc là tâm.</summary>
+    public sealed class ThietBiVsDinhVi
+    {
+        public LoaiThietBiVs Loai { get; set; }
+        public int Tang { get; set; } = 1;
+        public Diem2 Goc { get; set; }
+        public Diem2 Huong { get; set; } = new(0, 1);
+        public double Dai { get; set; }
+        public string Phong { get; set; } = "";
+    }
+
+    /// <summary>Vách ngăn compact buồng vệ sinh (đoạn thẳng, dày 12 mm).</summary>
+    public sealed class VachVsDinhVi
+    {
+        public int Tang { get; set; } = 1;
+        public Diem2 Dau { get; set; }
+        public Diem2 Cuoi { get; set; }
+    }
+
+    /// <summary>Cửa buồng vệ sinh trên vách compact: bản lề tại <see cref="BanLe"/>, cánh đóng nằm theo <see cref="Doc"/>, mở vào phía <see cref="MoVao"/>.</summary>
+    public sealed class CuaBuongDinhVi
+    {
+        public int Tang { get; set; } = 1;
+        public Diem2 BanLe { get; set; }
+        public Diem2 Doc { get; set; } = new(1, 0);
+        public Diem2 MoVao { get; set; } = new(0, 1);
+        public double Rong { get; set; } = 600;
+    }
+
     public sealed class MoHinhKienTruc
     {
+        /// <summary>Thiết bị vệ sinh, vách compact và cửa buồng trong các phòng WC.</summary>
+        public List<ThietBiVsDinhVi> ThietBiVs { get; set; } = new();
+        public List<VachVsDinhVi> VachVs { get; set; } = new();
+        public List<CuaBuongDinhVi> CuaBuong { get; set; } = new();
         public List<TuongDinhVi> Tuong { get; set; } = new();
         public List<CuaDinhVi> Cua { get; set; } = new();
         public List<PhongDinhVi> Phong { get; set; } = new();

@@ -97,6 +97,7 @@ namespace NhaXuong.Drawing.BanVe
             VeCot(coMa: false, loc: c => TrongVung(new Diem2(c.X, c.Y), 300));
             VeCua();
             if (Tang == 1) VeTamCap();
+            VeThietBiVeSinh();
             // Kích thước trong nhà vẽ TRƯỚC tên phòng: tên phòng tự dời tránh đường kích thước (phòng hẹp 4 m ở văn phòng 24 m sâu).
             if (LaVp) VeKichThuocTrong();
             VePhongVaThang();
@@ -258,6 +259,7 @@ namespace NhaXuong.Drawing.BanVe
 
         private void VePhongVaThang()
         {
+            var tbVs = HopThietBiVs().ToList();
             foreach (var r in KT.Phong.Where(p => p.Tang == Tang && TrongVung(p.Tam)))
             {
                 double w = (r.X1 - r.X0) / _s - 2, h = (r.Y1 - r.Y0) / _s - 2;
@@ -303,7 +305,8 @@ namespace NhaXuong.Drawing.BanVe
                         : new Chu { Lop = "KT-PHONG", NoiDung = ten, ViTri = D(p + u * (g * _s)), ChieuCao = c1 * _s, CanLe = CanLe.GiuaDuoi, KieuChu = "NX_TIEUDE", Goc = xoay ? 90 : 0 };
                     var a2 = motDong ? null : new Chu { Lop = "KT-PHONG", NoiDung = dt, ViTri = D(p - u * (g * _s)), ChieuCao = c2 * _s, CanLe = CanLe.GiuaTren, Goc = xoay ? 90 : 0 };
                     var h1 = DoDacChu.HopBao(a1).No(0.5 * _s); var h2 = a2 == null ? (Hop?)null : DoDacChu.HopBao(a2).No(0.5 * _s);
-                    int n = _daDat.Count(o => o.Cat(h1) || (h2 is Hop hh && o.Cat(hh)));
+                    int n = _daDat.Count(o => o.Cat(h1) || (h2 is Hop hh && o.Cat(hh)))
+                        + tbVs.Count(o => o.Cat(h1) || (h2 is Hop hh2 && o.Cat(hh2)));
                     if (n < tot) { tot = n; c1Chu = a1; c2Chu = a2!; }
                     if (n == 0) break;
                 }
@@ -615,11 +618,20 @@ namespace NhaXuong.Drawing.BanVe
             int Vuong(double x)
             {
                 var dai = theoY ? new Hop(x - le, u0, x + le, u1) : new Hop(u0, x - le, u1, x + le);
-                return _daDat.Count(h => h.Cat(dai)) + (thang.Any(k => x > k.A && x < k.B) ? 100 : 0);
+                return _daDat.Count(h => h.Cat(dai)) + (thang.Any(k => x > k.A && x < k.B) ? 100 : 0)
+                    + HopThietBiVs().Count(h => h.Cat(dai));
             }
             var ung = new[] { 0.22, 0.15, 0.3, 0.1, 0.38, 0.06, 0.46, 0.54, 0.62, 0.7, 0.78, 0.86, 0.94 }.Select(f => va + (vb - va) * f)
                 .Concat(new[] { va + 4 * _s, vb - 4 * _s, va + 6 * _s, vb - 6 * _s })
                 .Where(x => x - va > 3.9 * _s && vb - x > 3.9 * _s).ToList();
+            // Chỉ đặt trong phạm vi các phòng của dải (không ra khoảng hiên / mái đua ngoài tường).
+            var phDai = KT.Phong.Where(p => p.Tang == Tang && !p.LaHanhLang && (theoY ? p.X0 >= va - 1 && p.X1 <= vb + 1 : p.Y0 >= va - 1 && p.Y1 <= vb + 1)).ToList();
+            if (phDai.Count > 0)
+            {
+                double pa = phDai.Min(p => theoY ? p.X0 : p.Y0) + 2 * _s, pb = phDai.Max(p => theoY ? p.X1 : p.Y1) - 2 * _s;
+                var loc = ung.Where(x => x > pa && x < pb).ToList();
+                if (loc.Count > 0) ung = loc;
+            }
             if (ung.Count > 0)
             {
                 var tot = ung.Select((x, i) => (x, i, n: Vuong(x))).OrderBy(t => t.n).ThenBy(t => t.i).First();
@@ -836,9 +848,11 @@ namespace NhaXuong.Drawing.BanVe
                 var dt = new BangChuanBi { TieuDe = $"DIỆN TÍCH PHÒNG TẦNG {Tang}", CoHangTieuDe = true, Cot = new() { new(12, true), new(W - 12 - 40 - 40), new(40, true), new(40, true) } };
                 dt.Hang.Add(new[] { "TT", "TÊN PHÒNG", "MONG MUỐN (m²)", "THÔNG THUỶ (m²)" });
                 int i = 0;
-                foreach (var p in KT.Phong.Where(p => p.Tang == Tang))
+                var phVp = KT.Phong.Where(p => p.Tang == Tang && (KT.VanPhong is not { } hv
+                    || (p.Tam.X > hv.X0 && p.Tam.X < hv.X1 && p.Tam.Y > hv.Y0 && p.Tam.Y < hv.Y1))).ToList();
+                foreach (var p in phVp)
                     dt.Hang.Add(new[] { (++i).ToString(), p.Ten, p.DienTichMongMuon > 0 ? So(p.DienTichMongMuon, "0.#") : "—", So(p.DienTich, "0.0") });
-                dt.Hang.Add(new[] { "", "Tổng", "", So(KT.Phong.Where(p => p.Tang == Tang).Sum(p => p.DienTich), "0.0") });
+                dt.Hang.Add(new[] { "", "Tổng", "", So(phVp.Sum(p => p.DienTich), "0.0") });
                 ds.Add(dt);
             }
 

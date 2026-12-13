@@ -431,7 +431,8 @@ namespace NhaXuong.Core.QuyTac
         }
 
         /// <summary>Diện tích thông thuỷ: trừ phần tường lấn vào phòng ở bốn cạnh.</summary>
-        public static double DienTichThongThuy(PhongDinhVi r, IEnumerable<TuongDinhVi> tuong)
+        /// <summary>Hình chữ nhật thông thuỷ của phòng (mặt trong các tường bao quanh).</summary>
+        public static (double X0, double Y0, double X1, double Y1) LongThongThuy(PhongDinhVi r, IEnumerable<TuongDinhVi> tuong)
         {
             var ds = tuong.Where(w => w.CoTang(r.Tang)).ToList();
             double Lan(bool doc, double c, double a, double b, int huong)
@@ -452,7 +453,13 @@ namespace NhaXuong.Core.QuyTac
             }
             double oT = Lan(true, r.X0, r.Y0, r.Y1, 1), oP = Lan(true, r.X1, r.Y0, r.Y1, -1);
             double oD = Lan(false, r.Y0, r.X0, r.X1, 1), oTr = Lan(false, r.Y1, r.X0, r.X1, -1);
-            return Math.Max(0, (r.X1 - r.X0 - oT - oP) * (r.Y1 - r.Y0 - oD - oTr)) / 1e6;
+            return (r.X0 + oT, r.Y0 + oD, r.X1 - oP, r.Y1 - oTr);
+        }
+
+        public static double DienTichThongThuy(PhongDinhVi r, IEnumerable<TuongDinhVi> tuong)
+        {
+            var (x0, y0, x1, y1) = LongThongThuy(r, tuong);
+            return Math.Max(0, (x1 - x0) * (y1 - y0)) / 1e6;
         }
 
         private void TinhDienTichPhong()

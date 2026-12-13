@@ -78,6 +78,7 @@ namespace NhaXuong.Core.QuyTac
             DungKyHieu();
             DungOpTrangTri();
             TinhDienTichPhong();
+            BoTriThietBiVeSinh();
             DungCauThang();
             DungThangNhieuTang();
         }

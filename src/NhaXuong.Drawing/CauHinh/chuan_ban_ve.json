@@ -218,6 +218,14 @@
       "moTa": "Thanh đứng / thanh ngang lan can (nét mảnh, nhạt)"
     },
     {
+      "ten": "KT-THIETBI-VS",
+      "tenXuat": "PT-NOITHAT",
+      "mau": 155,
+      "kieuNet": "Continuous",
+      "netIn": 13,
+      "moTa": "Thiết bị vệ sinh, vách ngăn compact, cửa buồng"
+    },
+    {
       "ten": "KT-MC-MANH",
       "tenXuat": "4.DTC-MANH",
       "mau": 9,

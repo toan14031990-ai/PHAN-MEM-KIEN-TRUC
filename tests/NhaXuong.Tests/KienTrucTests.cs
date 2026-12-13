@@ -190,6 +190,29 @@ namespace NhaXuong.Tests
         }
 
         [Fact]
+        public void KhuVeSinh_BoTriThietBiTheoMauA01()
+        {
+            var ct = TroGiup.XuongThep();
+            ct.KienTruc = new KienTruc { KhuVeSinh = { new KhuVeSinhKhaiBao { TuTrucNgang = "1", TuTrucDoc = "A", Dai = 6000, Rong = 4000 } } };
+            var kt = Dung(ct).MoHinh!.KienTruc;
+            var nam = kt.ThietBiVs.Where(t => t.Phong == "WC NAM").ToList();
+            var nu = kt.ThietBiVs.Where(t => t.Phong == "WC NỮ").ToList();
+            Assert.Contains(nam, t => t.Loai == LoaiThietBiVs.XiBet);
+            Assert.Contains(nam, t => t.Loai == LoaiThietBiVs.TieuNam);
+            Assert.Contains(nam, t => t.Loai == LoaiThietBiVs.Lavabo);
+            Assert.DoesNotContain(nu, t => t.Loai == LoaiThietBiVs.TieuNam);
+            Assert.Contains(nu, t => t.Loai == LoaiThietBiVs.ChauGiat);
+            Assert.Equal(kt.ThietBiVs.Count(t => t.Loai == LoaiThietBiVs.XiBet), kt.CuaBuong.Count);
+            // Thiết bị nằm trong phòng của nó.
+            foreach (var t in kt.ThietBiVs)
+            {
+                var p = kt.Phong.Single(r => r.Ten == t.Phong);
+                Assert.InRange(t.Goc.X, p.X0, p.X1);
+                Assert.InRange(t.Goc.Y, p.Y0, p.Y1);
+            }
+        }
+
+        [Fact]
         public void TuongBao_LoiTrucKhongPhaiBien()
         {
             var ct = TroGiup.XuongThep();
