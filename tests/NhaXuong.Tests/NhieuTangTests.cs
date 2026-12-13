@@ -147,6 +147,24 @@ namespace NhaXuong.Tests
             Assert.Contains(kq.ThongBao, t => t.MucDo == MucDo.CanhBao && t.NoiDung.Contains("BỎ dốc xe"));
         }
 
+        [Theory]
+        [InlineData(7000)]
+        [InlineData(9500)]
+        [InlineData(12000)]
+        public void ThangThoatNan_TangCao_TuChiaVe_MoiVeKhongQua16Bac(double cao)
+        {
+            var ct = Doc();
+            ct.KhoiNha.NhieuTang!.SoTang = 2;
+            ct.KhoiNha.NhieuTang.ChieuCaoTang = new() { cao };
+            ct.KhoiNha.CaoDoDinhCot = cao + 7000;
+            var kq = DungMoHinh.Dung(ct);
+            Assert.True(kq.ThanhCong, string.Join("\n", kq.ThongBao.Where(t => t.MucDo == MucDo.Loi)));
+            var ds = kq.MoHinh!.KienTruc.CauThang.Where(c => c.Ma.StartsWith("TN")).ToList();
+            Assert.NotEmpty(ds);
+            Assert.All(ds, c => Assert.All(c.Ve, v => Assert.InRange(v.SoBac, 2, 16)));
+            Assert.All(ds, c => Assert.Equal(c.SoBac, c.Ve.Sum(v => v.SoBac)));
+        }
+
         [Fact]
         public void DocXeQuaDai_TuTangDoDoc_CoCanhBao()
         {

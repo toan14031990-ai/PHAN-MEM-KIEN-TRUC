@@ -231,7 +231,8 @@ namespace NhaXuong.Core.QuyTac
                 MoTa = "Thang bộ thoát nạn (buồng thang kín)",
             };
             int nThu = TinhBacThang.ChonSoBac(hMax, g, null, true);
-            if ((int)Math.Ceiling(nThu / 2.0) > g.SoBacVeMax) mau.Loai = LoaiCauThang.BaVeChuU;
+            // 2 vế không đủ: 3 vế chữ U nếu mỗi vế ≤ giới hạn (vế giữa ≤ giới hạn); cao hơn nữa: thang gấp khúc nhiều vế (HaiVe tự chia).
+            if ((int)Math.Ceiling(nThu / 2.0) > g.SoBacVeMax && nThu <= 3 * g.SoBacVeMax) mau.Loai = LoaiCauThang.BaVeChuU;
             var (dai, rong, sDau) = KichThuocThang(mau, hMax);
 
             // Số thang: thang đặt sát hai mặt dọc, cùng hoành độ, cửa buồng thang cách tường bao ~1,3 m.

@@ -985,7 +985,7 @@ namespace NhaXuong.Drawing.BanVe
 
             var ts = new BangChuanBi { TieuDe = $"THÔNG SỐ THANG {T.Ma}", Cot = new() { new(62), new(W - 62) }, HHang = 5 };
             string tang = T.TrongVanPhong ? $"Tầng {_ds[0].TangChan} → tầng {_ds[_ds.Count - 1].TangDinh}, {CaoDo(_ds[0].ZChan)} → {CaoDo(_ds[_ds.Count - 1].ZDinh)}" : $"{CaoDo(T.ZChan)} → {CaoDo(T.ZDinh)}";
-            ts.Hang.Add(new[] { "Loại, vật liệu", Viet(BoTriKienTruc.TenLoai(T.Loai)) + ", " + BoTriKienTruc.TenVatLieu(T.VatLieu) });
+            ts.Hang.Add(new[] { "Loại, vật liệu", Viet(BoTriKienTruc.TenLoai(T)) + ", " + BoTriKienTruc.TenVatLieu(T.VatLieu) });
             if (T.MoTa.Length > 0) ts.Hang.Add(new[] { "Công năng", T.MoTa });
             ts.Hang.Add(new[] { "Phạm vi", tang });
             ts.Hang.Add(new[] { "Số bậc mỗi đợt", $"{T.SoBac} bậc ({string.Join(" + ", T.Ve.Select(v => v.SoBac))})" });
