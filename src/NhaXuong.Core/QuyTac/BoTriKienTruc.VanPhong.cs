@@ -20,6 +20,9 @@ namespace NhaXuong.Core.QuyTac
             return _vpTheoY ? (va, a, vb, b) : (a, va, b, vb);
         }
 
+        /// <summary>Bề ngang tối thiểu một phòng WC văn phòng (dọc hành lang), mm.</summary>
+        private const double WcRongToiThieu = 2700;
+
         private void DungVanPhong(KhoiVanPhong vp)
         {
             var (x0, y0, x1, y1) = _kq.VanPhong!.Value;
@@ -62,6 +65,14 @@ namespace NhaXuong.Core.QuyTac
 
             // 3. Ô thang để trống ở dải sâu hơn, một đầu hành lang; lối vào ở đầu còn lại.
             var thang = vp.Thang ?? q.Thang;
+            if (vp.Thang == null)
+            {
+                // Ô thang theo tiêu chuẩn, vừa đủ: số bậc theo tầng cao nhất (h ≤ 170), b = 300, chiếu nghỉ 1200; chiếu tới tận dụng hành lang (để 600 trong ô).
+                double caoMax = Enumerable.Range(1, Math.Max(1, vp.SoTang)).Max(i => vp.CaoTang(i));
+                int nBac = (int)Math.Ceiling(caoMax / 170); if (nBac % 2 == 1) nBac++;
+                double daiCan = Math.Ceiling(((nBac / 2 - 1) * 300.0 + 1200 + 600) / 100) * 100;
+                thang = new ThangKhaiBao { Rong = thang.Rong, Dai = Math.Min(thang.Dai, daiCan), ViTri = thang.ViTri };
+            }
             bool thangCuoi = !string.Equals(thang.ViTri, "Dau", StringComparison.OrdinalIgnoreCase);
             double d1 = _c0 - _v0, d2 = _v1 - _c1;
             int dThang = d1 >= d2 ? 1 : 2;
@@ -156,7 +167,8 @@ namespace NhaXuong.Core.QuyTac
                     foreach (var p in thuong) { w0 += p.DienTich * 1e6 / sauDai * heSo; bienThuong.Add(Math.Abs(DatU(U(w0)) - _uLoiVao)); }
                     var bienWc = new List<double> { off + A };
                     double w1 = off + A;
-                    foreach (var p in wc) { w1 -= p.DienTich * 1e6 / sauDai * heSo; bienWc.Add(Math.Abs(DatU(U(w1)) - _uLoiVao)); }
+                    // WC: bề ngang dọc hành lang tới 2,7 m (buồng xí 1,2 × 1,5 m + lối đi + chậu rửa) nếu không vượt 25 % diện tích mong muốn; không bóp theo hệ số.
+                    foreach (var p in wc) { w1 -= Math.Max(p.DienTich * 1e6 / sauDai * heSo, Math.Min(WcRongToiThieu, 1.25 * p.DienTich * 1e6 / sauDai)); bienWc.Add(Math.Abs(DatU(U(w1)) - _uLoiVao)); }
                     double cuoiThuong = bienThuong[bienThuong.Count - 1], dauWc = bienWc[bienWc.Count - 1];
                     double khe = dauWc - cuoiThuong;
                     if (khe < 1500 - 1e-6)

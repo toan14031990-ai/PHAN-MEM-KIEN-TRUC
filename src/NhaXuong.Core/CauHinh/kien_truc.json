@@ -49,13 +49,13 @@
     "phongMacDinh": [
       { "ten": "Sảnh - lễ tân", "tang": 1, "dienTich": 30 },
       { "ten": "Phòng kỹ thuật", "tang": 1, "dienTich": 24 },
-      { "ten": "WC nam", "tang": 1, "dienTich": 9, "laWc": true },
-      { "ten": "WC nữ", "tang": 1, "dienTich": 9, "laWc": true },
+      { "ten": "WC nam", "tang": 1, "dienTich": 12, "laWc": true },
+      { "ten": "WC nữ", "tang": 1, "dienTich": 12, "laWc": true },
       { "ten": "Phòng giám đốc", "tang": 2, "dienTich": 24 },
       { "ten": "Phòng họp", "tang": 2, "dienTich": 30 },
       { "ten": "Phòng làm việc", "tang": 2, "dienTich": 36 },
-      { "ten": "WC nam", "tang": 2, "dienTich": 9, "laWc": true },
-      { "ten": "WC nữ", "tang": 2, "dienTich": 9, "laWc": true }
+      { "ten": "WC nam", "tang": 2, "dienTich": 12, "laWc": true },
+      { "ten": "WC nữ", "tang": 2, "dienTich": 12, "laWc": true }
     ]
   },
   "nenNgoaiNha": {
