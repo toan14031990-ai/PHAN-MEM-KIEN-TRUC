@@ -181,7 +181,7 @@ namespace NhaXuong.Drawing.BanVe.KetCau
             ds.AddRange(SuonDamSanZ(c));
             // Hai phía cột cùng cao độ (cột giữa, kèo đối xứng): một sườn xuyên bụng, không đếm / vẽ hai lần.
             var gon = new List<double>();
-            foreach (var z in ds.OrderBy(z => z)) if (gon.Count == 0 || z - gon[^1] > 20) gon.Add(z);
+            foreach (var z in ds.OrderBy(z => z)) if (gon.Count == 0 || z - gon[gon.Count - 1] > 20) gon.Add(z);
             return gon;
         }
 

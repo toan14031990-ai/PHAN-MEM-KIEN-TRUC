@@ -284,6 +284,20 @@ def do_loi_tep(f, gioi_han=30):
         hop.append((pts, h, s))
     if nho > 3:
         them("CẢNH BÁO", "CHU_NHO", f"… tổng {nho} chữ in nhỏ hơn 1,8 mm")
+    # Chữ số kích thước cũng tham gia kiểm tra chồng (hình tràn sang bảng: số kích thước đè chữ trong bảng)
+    for e in msp.query("DIMENSION"):
+        try:
+            ds = e.dimstyle
+            h = (e.get_dim_style().get("dimtxt") or ds.dxf.get("dimtxt", 2.5)) * (ds.dxf.get("dimscale", 1) or 1)
+            p = e.dxf.text_midpoint
+            nd = e.dxf.text if e.dxf.text not in ("", "<>") else f"{e.get_measurement():.0f}"
+            w = len(nd) * h * 0.62
+            goc = math.radians(e.dxf.get("text_rotation", None) or e.dxf.get("angle", 0) or 0)
+            c, sn = math.cos(goc), math.sin(goc)
+            pts = [(p.x + u * c - v * sn, p.y + u * sn + v * c) for u, v in ((-w / 2, -h / 2), (w / 2, -h / 2), (w / 2, h / 2), (-w / 2, h / 2))]
+            hop.append((pts, h, "KT " + nd))
+        except Exception:
+            continue
 
     # Chữ chồng chữ: lưới không gian
     o = defaultdict(list)

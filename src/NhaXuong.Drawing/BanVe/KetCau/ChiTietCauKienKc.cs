@@ -29,14 +29,14 @@ namespace NhaXuong.Drawing.BanVe.KetCau
         /// <summary>Tên tờ (khung tên): tối đa 3 mã, nhiều hơn ghi "mã đầu … mã cuối (n CK)" để không tràn ô tên bản vẽ.</summary>
         protected override string TieuDeTo => $"{TenBanVe} {TenNgan}";
         /// <summary>Danh sách mã gọn cho tên tờ, tên hình, tên bảng: "DS2-AB.1 … DS3-CD.2" khi quá 3 mã / quá dài (danh sách đủ ở ghi chú 1 và sơ đồ vị trí).</summary>
-        private string TenNgan => CK.Ma.Count <= 3 && TenCK.Length <= 26 ? TenCK : $"{CK.Ma[0]} … {CK.Ma[^1]}";
-        private static readonly int[] Muc = { 15, 20, 25, 30, 40, 50 };
+        private string TenNgan => CK.Ma.Count <= 3 && TenCK.Length <= 26 ? TenCK : $"{CK.Ma[0]} … {CK.Ma[CK.Ma.Count - 1]}";
+        private static readonly int[] Muc = { 15, 20, 25, 30, 40, 50, 75, 100 };
         protected override int SoMuc => Muc.Length;
         private double D => HH.D;
 
         protected override List<Hinh> TaoHinh(int muc)
         {
-            int tl = Muc[muc], tn = muc == 0 ? 5 : muc <= 2 ? 10 : 15;
+            int tl = Muc[muc], tn = muc == 0 ? 5 : muc <= 2 ? 10 : muc <= 5 ? 15 : 20;
             var ds = new List<Hinh>();
             if (CK.Cot != null)
             {
@@ -73,7 +73,7 @@ namespace NhaXuong.Drawing.BanVe.KetCau
                 var b = CK.BuLong.FirstOrDefault(x => x.Ten.StartsWith("M") && !x.Ten.StartsWith("M12"));
                 if (b != null && TachBuLong(b.Ten, out double dd, out double ll)) ds.Add(HinhBuLong(tn == 5 ? 2 : 5, dd, ll, Math.Min(ll - 10, 2 * dd + 6), false, $"BU LÔNG {b.Ten} ({b.Mac})"));
             }
-            ds.Add(HinhViTri(muc <= 3 ? 300 : 400));
+            ds.Add(HinhViTri(muc <= 3 ? 300 : muc <= 5 ? 400 : 500));
             return ds;
         }
 
@@ -142,20 +142,46 @@ namespace NhaXuong.Drawing.BanVe.KetCau
                 if (phia > 0 ? c != HH.Cots[HH.Cots.Count - 1] : c != HH.Cots[0]) moc.Add(HH.LienKetCotKeo(c, phia).ZDuoi - z0);
             foreach (var dam in HH.DamSans.Where(dm => dm.CotTrai == c || dm.CotPhai == c)) { var lk = HH.LienKetDamSan(dam); moc.Add(lk.ZDuoi - z0); moc.Add(lk.ZTren - z0); }
             moc = moc.Distinct().OrderBy(x => x).ToList();
-            double ga = 0, gb = 0;
-            for (int i = 0; i + 1 < moc.Count; i++) if (moc[i + 1] - moc[i] - 800 > gb - ga) { ga = moc[i] + 400; gb = moc[i + 1] - 400; }
-            bool cat = gb - ga > 1500;
+            // Mọi khoảng thân cột trơn dài > 1,5 m (giữa chân cột, vai, sàn tầng, vùng liên kết kèo) đều cắt ngắn còn Gap.
             const double Gap = 250;
-            double X(double x) => !cat || x <= ga ? x : x >= gb ? x - (gb - ga) + Gap : ga + (x - ga) / (gb - ga) * Gap;
-            double XN(double xv) => !cat || xv <= ga ? xv : xv >= ga + Gap ? xv + (gb - ga) - Gap : ga + (xv - ga) / Gap * (gb - ga);
+            var cats = new List<(double A, double B)>();
+            for (int i = 0; i + 1 < moc.Count; i++) if (moc[i + 1] - moc[i] - 800 > 1500) cats.Add((moc[i] + 400, moc[i + 1] - 400));
+            bool cat = cats.Count > 0;
+            double X(double x)
+            {
+                double bot = 0;
+                foreach (var (a, b) in cats)
+                {
+                    if (x >= b) bot += b - a - Gap;
+                    else if (x > a) return x - bot - (x - a) + (x - a) / (b - a) * Gap;
+                }
+                return x - bot;
+            }
+            double XN(double xv)
+            {
+                double them = 0;
+                foreach (var (a, b) in cats)
+                {
+                    double av = a - them;
+                    if (xv >= av + Gap) them += b - a - Gap;
+                    else if (xv > av) return a + (xv - av) / Gap * (b - a);
+                }
+                return xv + them;
+            }
             double xt(double y) => X(xt0(y));
-            int tlv = cat ? Math.Max(10, tl / 2) : tl;
+            // Cột cắt ngắn: tỷ lệ lớn gấp đôi tỷ lệ tờ, nhưng nếu chiều dài sau cắt vẫn dài thì giữ tỷ lệ tờ
+            double lVe = X(L) + 700;
+            int tlv = cat && lVe / Math.Max(10, tl / 2) <= 520 ? Math.Max(10, tl / 2) : tl;
             string? Nhan(int i, double a, double b) => So(Math.Round(XN(b)) - Math.Round(XN(a)), "0");
             void DoanNgang(string lop, double x0, double x1, double v)
             {
-                if (!cat || x1 <= ga || x0 >= gb) { Duong(lop, X(x0), v, X(x1), v); return; }
-                Duong(lop, X(x0), v, ga, v);
-                Duong(lop, ga + Gap, v, X(x1), v);
+                double u = x0;
+                foreach (var (a, b) in cats.Where(c => c.B > x0 && c.A < x1))
+                {
+                    Duong(lop, X(u), v, X(a), v);
+                    u = b;
+                }
+                Duong(lop, X(u), v, X(x1), v);
             }
             var h = new Hinh { Ten = $"MẶT ĐỨNG CỘT {TenNgan} (SL: {CK.SoLuongMotKhung * HH.SoKhung})", TyLe = tlv, U0 = -400, U1 = X(L) + 300, V0 = -vMax - 30 * tlv / 2.0 - 300, V1 = vMax + 24 * tlv / 2.0 + 200, LeTrai = 18, LePhai = 8, LeDuoi = 6, LeTren = 4 };
             h.Ve = hh =>
@@ -168,13 +194,13 @@ namespace NhaXuong.Drawing.BanVe.KetCau
                 DoanNgang("KC-COT", 0, xt0(c.Trai + td.Tf) - 12, -td.H / 2 + td.Tf);
                 DoanNgang("KC-COT", 0, xt0(c.Phai - td.Tf) - 12, td.H / 2 - td.Tf);
                 DoanNgang("KT-TRUC", -250, L + 200, 0);
-                if (cat)
-                    foreach (double xc in new[] { ga, ga + Gap })
+                foreach (var (ca, cb) in cats)
+                    foreach (double xc in new[] { X(ca), X(ca) + Gap })
                     {
                         double e = 40;
                         Da("KC-COT", new[] { (xc, -td.H / 2 - 60), (xc, -e), (xc - e, -e / 2), (xc + e, e / 2), (xc, e), (xc, td.H / 2 + 60) }, false);
                     }
-                double xa = cat ? ga : L;
+                double xa = cat ? cats[0].A : L;
                 Bong("1", Math.Max(320, xa * 0.55), -td.H / 2 + td.Tf / 2);
                 Bong("2", Math.Max(320, xa * 0.8), td.H / 2 - td.Tf / 2);
                 Bong("3", Math.Max(320, xa * 0.68), 0);
