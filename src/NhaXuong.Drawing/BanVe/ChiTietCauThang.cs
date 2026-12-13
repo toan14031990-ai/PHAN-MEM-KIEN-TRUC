@@ -609,8 +609,43 @@ namespace NhaXuong.Drawing.BanVe
                     KyHieuCT(3, U(vc.S0 + vc.Dir * (vc.N - 1) * T.B), vc.Z0 + vc.N * T.H - 100);
                     KyHieuCT(4, U(vc.S0), vc.Z0 + 60);
                 }
+                // Ký hiệu cấu tạo (lục giác) theo BẢNG CẤU TẠO: N nền, ST1 bậc thang, ST2 chiếu nghỉ, S sàn tầng.
+                if (!Thep)
+                {
+                    var ct0 = _ds[0];
+                    KyHieuCauTao(ct0.TrongVanPhong && ct0.TangChan > 1 ? "S1" : "N1", U(veCat[0].S0) - vc.Dir * 0, ct0.ZChan);
+                    foreach (var v in veCat.Take(2)) KyHieuCauTao("ST1", U(v.S0 + v.Dir * v.N / 2 * T.B), v.Z0 + v.N / 2 * T.H);
+                    foreach (var c in cn.Where(c => !c.Toi).Take(1)) KyHieuCauTao("ST2", U((c.S0 + c.S1) / 2), c.Z);
+                    foreach (var c in cn.Where(c => c.Toi).Take(1)) KyHieuCauTao("S2", U((c.S0 + c.S1) / 2), c.Z);
+                }
             };
             return h;
+        }
+
+        private int _demCauTao;
+        /// <summary>Ký hiệu cấu tạo lớp (lục giác có mã: N1, S2, ST1, ST2…) cạnh điểm đích, thử các hướng để không đè chữ.</summary>
+        private void KyHieuCauTao(string ma, double u, double v)
+        {
+            var dich = M(u, v);
+            double r = 3.4 * _s;
+            string nhom = "KHCTAO-" + ma + "-" + (++_demCauTao);
+            foreach (var kc in new[] { 9.0, 12.0, 16.0, 20.0 })
+                foreach (var (dx, dy) in new[] { (1.0, 1.0), (-1.0, 1.0), (1.0, -1.0), (-1.0, -1.0), (0.0, 1.0), (0.0, -1.0) })
+                {
+                    double l = Math.Sqrt(dx * dx + dy * dy);
+                    var tam = new Diem(dich.X + dx / l * kc * _s, dich.Y + dy / l * kc * _s);
+                    var hop = new Hop(tam.X - r, tam.Y - r, tam.X + r, tam.Y + r);
+                    var mep = new Diem(tam.X - dx / l * r * 0.87, tam.Y - dy / l * r * 0.87);
+                    if (_daDat.Any(o => o.Cat(hop.No(0.5 * _s)) || o.No(0.3 * _s).CatDoan(dich, mep))) continue;
+                    if (_dan.Any(d => hop.No(0.5 * _s).CatDoan(d.A, d.B))) continue;
+                    var dinh = Enumerable.Range(0, 6).Select(i => new Diem(tam.X + r * Math.Cos(Math.PI / 3 * i), tam.Y + r * Math.Sin(Math.PI / 3 * i))).ToList();
+                    _to.Them(new DaTuyen("KT-CHITIET", dinh, true) { Nhom = nhom });
+                    _to.Them(new DuongThang("KT-CHITIET", dich, mep) { Nhom = nhom });
+                    _to.Them(new DuongTron("KT-CHITIET", dich, 0.4 * _s) { Nhom = nhom });
+                    _to.Them(new Chu { Lop = "KT-CHITIET", NoiDung = ma, ViTri = tam, ChieuCao = G(2.2), CanLe = CanLe.Giua, KieuChu = "NX_TIEUDE", Nhom = nhom });
+                    _daDat.Add(hop);
+                    return;
+                }
         }
 
         /// <summary>Vòng tròn số chi tiết cạnh điểm đích, thử các hướng để không đè chữ.</summary>
@@ -923,6 +958,18 @@ namespace NhaXuong.Drawing.BanVe
                 tk.Hang.Add(hang.ToArray());
             }
             ds.Add(tk);
+
+            if (!Thep)
+            {
+                var bct = new BangChuanBi { TieuDe = "BẢNG CẤU TẠO", CoHangTieuDe = true, Cot = new() { new(14, true), new(W - 14) }, HHang = 5 };
+                bct.Hang.Add(new[] { "KÝ HIỆU", "CẤU TẠO (từ trên xuống)" });
+                bct.Hang.Add(new[] { "ST1", $"Bậc thang: đá granite mặt bậc dày 20, cổ bậc dày 20, mũi bậc xẻ 2 rãnh chống trượt; vữa xi măng M75 dày 20; bậc xây gạch đặc VXM M75; bản thang BTCT dày {So(T.DayBanThang)}; trát trần VXM M75 dày 15, sơn nước" });
+                bct.Hang.Add(new[] { "ST2", $"Chiếu nghỉ: đá granite dày 20; vữa lót VXM M75 dày 20; bản chiếu nghỉ BTCT dày {So(T.DayBanThang)}; dầm chiếu nghỉ {T.DamChieuNghi.Ten}; trát trần VXM M75 dày 15, sơn nước" });
+                bct.Hang.Add(new[] { "S2", "Sàn tầng: gạch ceramic 600×600; vữa lót VXM M75 dày 20; sàn BTCT; trát trần / trần thạch cao khung xương nổi" });
+                bct.Hang.Add(new[] { "N1", "Nền tầng 1: gạch ceramic 600×600; vữa lót VXM M75 dày 20; bê tông lót đá 4×6 M150 dày 100; cát tôn nền tưới nước đầm kỹ; đất tự nhiên đầm chặt" });
+                bct.Hang.Add(new[] { "Lan can", $"{(T.KieuLanCan == KieuLanCan.ThanhDung ? "Thanh đứng" : "Thanh ngang")} cao {So(T.CaoLanCan)}, @{So(T.KhoangCachThanh)}; tay vịn {T.TayVin}" });
+                ds.Add(bct);
+            }
 
             var gc = new BangChuanBi { TieuDe = "GHI CHÚ", Cot = new() { new(8, true), new(W - 8) } };
             var dong = new List<string> { "Kích thước ghi bằng mm, cao độ ghi bằng m. Chiều cao bậc chia đều theo chiều cao tầng; số bậc × h = chiều cao tầng." };
