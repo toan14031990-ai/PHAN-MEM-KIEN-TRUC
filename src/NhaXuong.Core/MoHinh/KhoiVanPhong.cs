@@ -10,6 +10,8 @@ namespace NhaXuong.Core.MoHinh
         public string TuTrucDoc { get; set; } = "";
         public string DenTrucDoc { get; set; } = "";
         public int SoTang { get; set; } = 2;
+        /// <summary>Vách kính mặt tiền (mặt dựng khung nhôm kính) cho các mặt phòng giáp ngoài nhà, thay cửa sổ. Mặc định bật.</summary>
+        public bool VachKinhMatTien { get; set; } = true;
         /// <summary>Chiều dài văn phòng theo chiều dài nhà, mm. Có nhập thì phần mềm tự tìm trục kết thúc (DenTrucNgang) gần nhất tính từ TuTrucNgang.</summary>
         public double? Dai { get; set; }
         /// <summary>Chiều rộng văn phòng theo chiều rộng nhà, mm. Có nhập thì phần mềm tự tìm trục kết thúc (DenTrucDoc) gần nhất tính từ TuTrucDoc.</summary>

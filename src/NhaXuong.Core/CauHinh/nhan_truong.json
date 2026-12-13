@@ -437,6 +437,11 @@
   "kienTruc.khuVeSinh[].rong": { "nhan": "NHẬP CHIỀU RỘNG", "donVi": "mm", "goiY": "Theo chiều rộng nhà" },
   "kienTruc.khuVeSinh[].cao": { "nhan": "Chiều cao vách", "donVi": "mm", "goiY": "" },
   "kienTruc.khuVeSinh[].tang": { "nhan": "Tầng", "donVi": "", "goiY": "1 = tầng trệt" },
+  "khoiVanPhong.vachKinhMatTien": {
+   "nhan": "VÁCH KÍNH MẶT TIỀN",
+   "donVi": "",
+   "goiY": "Mặt phòng giáp ngoài nhà làm vách kính khung nhôm thay cửa sổ (mặc định có)"
+  },
   "khoiVanPhong.dai": {
    "nhan": "NHẬP CHIỀU DÀI văn phòng",
    "donVi": "mm",
@@ -2108,7 +2113,7 @@
   {
    "ten": "Văn phòng",
    "coKhaiBao": "khoiVanPhong",
-   "noiBat": [ "khoiVanPhong.dai", "khoiVanPhong.rong", "khoiVanPhong.chieuCaoTang", "khoiVanPhong.soTang", "khoiVanPhong.tuTrucNgang", "khoiVanPhong.tuTrucDoc" ],
+   "noiBat": [ "khoiVanPhong.dai", "khoiVanPhong.rong", "khoiVanPhong.vachKinhMatTien", "khoiVanPhong.chieuCaoTang", "khoiVanPhong.soTang", "khoiVanPhong.tuTrucNgang", "khoiVanPhong.tuTrucDoc" ],
    "nhom": [
     {
      "duongDan": "khoiVanPhong"

@@ -309,6 +309,22 @@ namespace NhaXuong.Core.QuyTac
                         var w = TimTuong(x => x.Loai == LoaiTuong.BaoChe && x.Ngang == ngang, giua, t);
                         if (w == null) continue;
                         double sa = ngang ? a.X : a.Y, sb = ngang ? b.X : b.Y, dai = sb - sa;
+                        if (vp.VachKinhMatTien)
+                        {
+                            // Vách kính mặt tiền: kín mặt phòng giữa các cột, mỗi tấm ≤ 6 m, từ cao 100 tới dưới dầm tầng.
+                            double cao = Math.Max(1800, vp.CaoTang(t) - 800);
+                            int m = Math.Max(1, (int)Math.Ceiling(dai / 6000 - 1e-9));
+                            for (int k = 0; k < m; k++)
+                            {
+                                double ka = sa + dai * k / m, kb = sa + dai * (k + 1) / m;
+                                var (fa, fb) = KhoangTrong(w, ka + 150, kb - 150);
+                                double rr = LamXuong100(fb - fa);
+                                if (rr < 1200) continue;
+                                var c = TaoCua(LoaiCua.CuaSo, rr, cao, 100, w, Lam50((fa + fb) / 2), t, nguon + " (vách kính mặt tiền)", true);
+                                c.VatLieu = "Vách kính mặt dựng khung nhôm, kính an toàn 8,38 mm";
+                            }
+                            continue;
+                        }
                         int n = Math.Max(1, (int)Math.Floor(dai / 4500));
                         for (int k = 0; k < n; k++)
                         {
