@@ -63,11 +63,15 @@ namespace NhaXuong.HopThoai
             if (d.ShowDialog() != DialogResult.OK) return 0;
             var kq = LapBoBanVe.Lap(pa.CongTrinh, f.TuyChon);
             if (!kq.ThanhCong) { MessageBox.Show(string.Join("\n", kq.ThongBao.Select(x => x.ToString())), "NHÀ XƯỞNG", MessageBoxButtons.OK, MessageBoxIcon.Error); return 2; }
-            // Mọi bộ (kiến trúc + kết cấu) chung MỘT tệp DXF, mỗi tờ một layout (BIA-KT, KT-01…, BIA-KC, KC-01…).
+            // Mỗi bộ một tệp DXF đầy đủ, mỗi tờ một layout: <tên>_KIEN-TRUC.dxf (BIA, KT-01…) và <tên>_KET-CAU.dxf (BIA, KC-01…).
             var ds = new System.Collections.Generic.List<string>();
-            new BoGhiHoSoDxf().GhiTatCa(kq.Bo.Select(b => (b.Bo, b.Ten)).ToList(), kq.Chuan, d.FileName);
-            ds.Add($"{d.FileName}  ({kq.Bo.Sum(b => b.Bo.To.Count)} layout)");
-            foreach (var bo in kq.Bo.Where(b => b.LoiTuKiemTra.Count > 0)) ds.Add($"  {bo.Ten}: tự kiểm tra {bo.LoiTuKiemTra.Count} vấn đề");
+            foreach (var bo in kq.Bo)
+            {
+                string duoi = bo.Ten == "KT" ? "KIEN-TRUC" : bo.Ten == "KC" ? "KET-CAU" : bo.Ten;
+                string p = kq.Bo.Count == 1 ? d.FileName : Path.Combine(Path.GetDirectoryName(d.FileName)!, Path.GetFileNameWithoutExtension(d.FileName) + "_" + duoi + ".dxf");
+                new BoGhiHoSoDxf().Ghi(bo.Bo, kq.Chuan, p, true);
+                ds.Add($"{p}  ({bo.Bo.To.Count} layout{(bo.LoiTuKiemTra.Count > 0 ? $", tự kiểm tra: {bo.LoiTuKiemTra.Count} vấn đề" : "")})");
+            }
             MessageBox.Show("Đã xuất:\n" + string.Join("\n", ds) + "\n\nMở bằng AutoCAD, lưu thành DWG nếu cần.", "NHÀ XƯỞNG", MessageBoxButtons.OK, MessageBoxIcon.Information);
             return 0;
         }
