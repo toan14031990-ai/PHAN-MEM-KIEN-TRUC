@@ -499,7 +499,10 @@ namespace NhaXuong.Drawing.HoSo
                     {
                         // Đường nối ngang (x là tung độ, y0..y1 là hoành độ): chữ phía trên (phia > 0) hoặc dưới.
                         g.Duong("KT-KYHIEU", y0, x, y1, x);
-                        g.Chu(chu, (y0 + y1) / 2, phia > 0 ? x + 1.5 : x - 1.5, co, phia > 0 ? CanLe.GiuaDuoi : CanLe.GiuaTren, "NX_TIEUDE", VaiTroChu.Thuong, "KT-KYHIEU");
+                        // Chữ lệch về đầu phải đường nối: giữa đường là chỗ đặt tên hình (đường nối ở mép dưới khung nhìn).
+                        double rc = DoDacChu.ChieuRong(chu, co, true);
+                        double xc = Math.Max((y0 + y1) / 2, Math.Max(y0, y1) - rc / 2 - 3);
+                        g.Chu(chu, xc, phia > 0 ? x + 1.5 : x - 1.5, co, phia > 0 ? CanLe.GiuaDuoi : CanLe.GiuaTren, "NX_TIEUDE", VaiTroChu.Thuong, "KT-KYHIEU");
                         continue;
                     }
                     g.Duong("KT-KYHIEU", x, y0, x, y1);
