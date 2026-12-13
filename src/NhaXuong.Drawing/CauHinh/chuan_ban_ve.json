@@ -28,9 +28,9 @@
     {
       "ten": "KT-COT-TEN",
       "tenXuat": "17.DTC-TEXT",
-      "mau": 3,
+      "mau": 9,
       "kieuNet": "Continuous",
-      "netIn": 18,
+      "netIn": 13,
       "moTa": "Mã cột"
     },
     {
@@ -76,9 +76,9 @@
     {
       "ten": "KT-CHU",
       "tenXuat": "17.DTC-TEXT",
-      "mau": 3,
+      "mau": 9,
       "kieuNet": "Continuous",
-      "netIn": 18,
+      "netIn": 13,
       "moTa": "Chữ, ghi chú"
     },
     {
@@ -172,17 +172,17 @@
     {
       "ten": "KT-CUA-TEN",
       "tenXuat": "17.DTC-TEXT",
-      "mau": 3,
+      "mau": 9,
       "kieuNet": "Continuous",
-      "netIn": 18,
+      "netIn": 13,
       "moTa": "Mã cửa"
     },
     {
       "ten": "KT-PHONG",
       "tenXuat": "17.DTC-TEXT",
-      "mau": 3,
+      "mau": 9,
       "kieuNet": "Continuous",
-      "netIn": 18,
+      "netIn": 13,
       "moTa": "Tên phòng, diện tích"
     },
     {
@@ -252,9 +252,9 @@
     {
       "ten": "KT-THANG-CHU",
       "tenXuat": "17.DTC-TEXT",
-      "mau": 3,
+      "mau": 9,
       "kieuNet": "Continuous",
-      "netIn": 18,
+      "netIn": 13,
       "moTa": "Số bậc, mã thang, cao độ chiếu nghỉ"
     },
     {
@@ -775,7 +775,7 @@
     "khoangCachDenNha": 12.0,
     "mauTenTheoTyLe": "DTC-1-{0}",
     "mauDuong": 8,
-    "mauChu": 3
+    "mauChu": 0
   },
   "dauTruc": {
     "banKinh": 4.5,
