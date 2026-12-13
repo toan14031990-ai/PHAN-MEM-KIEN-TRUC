@@ -173,6 +173,12 @@ namespace NhaXuong.Core.KiemTra
                         tb.CanhBao("khoiVanPhong." + oDen, $"Văn phòng {(loai == "ngang" ? "dài" : "rộng")} {DinhDang.Met(d)} được làm tròn theo trục: {tu} → {b0.Ten} = {DinhDang.Met(thuc)}.");
                     return b0;
                 }
+                // Trục còn trống (vừa tích "có khối văn phòng"): mặc định từ trục đầu, rộng một ô lưới, để vẽ được ngay.
+                var dsN = luoi.TrucNgang.ToList(); var dsD = luoi.TrucDoc.ToList();
+                if (string.IsNullOrWhiteSpace(vp.TuTrucNgang) && dsN.Count > 0) vp.TuTrucNgang = dsN[0].Ten;
+                if (string.IsNullOrWhiteSpace(vp.TuTrucDoc) && dsD.Count > 0) vp.TuTrucDoc = dsD[0].Ten;
+                if (string.IsNullOrWhiteSpace(vp.DenTrucNgang) && vp.Dai is not > 0) { int j = dsN.FindIndex(t => t.Ten == vp.TuTrucNgang); if (j >= 0 && j + 1 < dsN.Count) vp.DenTrucNgang = dsN[j + 1].Ten; }
+                if (string.IsNullOrWhiteSpace(vp.DenTrucDoc) && vp.Rong is not > 0) { int j = dsD.FindIndex(t => t.Ten == vp.TuTrucDoc); if (j >= 0 && j + 1 < dsD.Count) vp.DenTrucDoc = dsD[j + 1].Ten; }
                 string tuN = vp.TuTrucNgang, tuD = vp.TuTrucDoc;
                 var dn = Chot(luoi.TrucNgang.ToList(), ref tuN, vp.Dai, "tuTrucNgang", "dai", "ngang");
                 if (dn != null) { vp.TuTrucNgang = tuN; vp.DenTrucNgang = dn.Ten; }
