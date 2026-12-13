@@ -52,6 +52,7 @@ namespace NhaXuong.Drawing.BanVe
 
         private double CotTang(int t)
         {
+            if (KT.NhieuTang is { } nt) return t <= 1 ? 0 : nt.ZTang(Math.Min(t, nt.SoTang));
             var vp = _m.CongTrinh.KhoiVanPhong;
             if (t <= 1 || vp == null) return 0;
             double z = vp.CotNenTang1;
@@ -144,6 +145,7 @@ namespace NhaXuong.Drawing.BanVe
             // Cao độ: đủ các mốc của mô hình + đỉnh cầu trục.
             foreach (var m in mai.CaoDo) _cotCao.Add((m.CaoDo, m.Ten));
             foreach (var ct in _cauTruc.Select(c => c.C.CaoDoDinhRay + c.Hk).Distinct()) _cotCao.Add((ct, "ĐỈNH CẦU TRỤC"));
+            if (KT.NhieuTang is { } ntc) foreach (var sn in ntc.San) _cotCao.Add((sn.Z, $"SÀN TẦNG {sn.Tang}"));
             if (VanPhongCat is var vp && vp.HasValue && _m.CongTrinh.KhoiVanPhong is KhoiVanPhong kvp)
             {
                 for (int t = 2; t <= kvp.SoTang; t++) _cotCao.Add((CotTang(t), $"SÀN TẦNG {t} VĂN PHÒNG"));
@@ -370,6 +372,7 @@ namespace NhaXuong.Drawing.BanVe
             VeCauTruc();
             VeMai();
             VeVanPhong();
+            VeSanXuong(uTrongTrai, uTrongPhai);
             // Ký hiệu chi tiết đặt trước ghi chú để đường dẫn ghi chú tự tránh.
             foreach (var (so, _, d) in _ct) KyHieuChiTiet(so, d, d.Y > 1000);
         }
@@ -659,6 +662,41 @@ namespace NhaXuong.Drawing.BanVe
                     double z0 = Math.Max(c.ZChan, zs);
                     if (c.ZDinh > z0 + 1) HinhChuNhat(cat ? "KT-CUATROI" : "KT-MC-THAY", a, z0, b, c.ZDinh);
                 }
+            }
+        }
+
+        /// <summary>Xưởng nhiều tầng: sàn BTCT các tầng bị cắt (trừ lỗ sàn trên đường cắt), dầm sàn nhìn thấy; dốc xe bị cắt (mặt cắt ngang).</summary>
+        private void VeSanXuong(double ua, double ub)
+        {
+            if (KT.NhieuTang is not { } nt) return;
+            double day = nt.DaySan;
+            foreach (var sn in nt.San)
+            {
+                // Các lỗ sàn cắt qua mặt phẳng cắt → ngắt bản sàn
+                var lo = sn.Lo.Where(l => _ngang ? _cat > l.X0 && _cat < l.X1 : _cat > l.Y0 && _cat < l.Y1)
+                    .Select(l => (A: Math.Min(US(_ngang ? l.Y0 : l.X0), US(_ngang ? l.Y1 : l.X1)), B: Math.Max(US(_ngang ? l.Y0 : l.X0), US(_ngang ? l.Y1 : l.X1)))).OrderBy(l => l.A).ToList();
+                double a = ua;
+                foreach (var seg in lo.Append((A: ub, B: ub)))
+                {
+                    double b = Math.Min(seg.A, ub);
+                    if (b > a + 1)
+                    {
+                        var p = DaGiac.TuHop(new Hop(a, sn.Z - day, b, sn.Z));
+                        DaTuyen("KT-MC-CAT", p, true);
+                        _to.Them(new ToMau("KT-MC-HATCH", p, MauToMau.Dac) { TyLeMau = 0.5 * _s });
+                    }
+                    a = Math.Max(a, seg.B);
+                }
+            }
+            if (_ngang && nt.DocXe is { } dx && _cat > dx.XDau && _cat < dx.XCuoi)
+            {
+                double z = dx.ZTai(_cat);
+                double a = Math.Min(US(dx.Y0), US(dx.Y1)), b = Math.Max(US(dx.Y0), US(dx.Y1));
+                var p = DaGiac.TuHop(new Hop(a, z - dx.DayBan, b, z));
+                DaTuyen("KT-MC-CAT", p, true);
+                _to.Them(new ToMau("KT-MC-HATCH", p, MauToMau.Dac) { TyLeMau = 0.5 * _s });
+                Duong("KT-MC-THAY", P(a, z), P(a, z + 1100));
+                Duong("KT-MC-THAY", P(b, z), P(b, z + 1100));
             }
         }
 

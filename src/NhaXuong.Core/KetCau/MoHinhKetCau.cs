@@ -7,7 +7,7 @@ namespace NhaXuong.Core.KetCau
 {
     public enum LienKetGoi { Ngam, Khop }
 
-    public enum LoaiThanhKhung { Cot, Keo, CotHoi }
+    public enum LoaiThanhKhung { Cot, Keo, CotHoi, DamSan }
 
     /// <summary>Nút của sơ đồ khung ngang phẳng: Y ngang nhà từ trục đầu (mm), Z cao độ so với ±0.000 (mm). Nút nằm trên đường tim cấu kiện.</summary>
     public sealed class NutKhung
@@ -330,6 +330,26 @@ namespace NhaXuong.Core.KetCau
         /// <summary>Thép sàn văn phòng: lớp dưới, lớp trên (gối); DaTinh = lấy từ ketCau.vanPhong.thepSanDuoi/Tren.</summary>
         public (double PhiDuoi, double BuocDuoi, double PhiTren, double BuocTren, bool DaTinh) SanThep { get; set; }
         public (double X0, double Y0, double X1, double Y1)? PhamViVanPhong { get; set; }
+
+        // Xưởng nhiều tầng: sàn tầng, dầm sàn chính (theo khung, phương Y), dầm phụ (dọc nhà, phương X), dốc xe BTCT độc lập
+        public List<(int Tang, double Z)> SanXuong { get; set; } = new();
+        public List<DamKc> DamSanChinh { get; set; } = new();
+        public List<DamKc> DamSanPhu { get; set; } = new();
+        public TietDienKc DamChinhSan { get; set; } = new();
+        public TietDienKc DamPhuSan { get; set; } = new();
+        public double SanXuongDay { get; set; }
+        public bool DamSanCung { get; set; }
+        /// <summary>Ô sàn (mặt bằng, mm) mỗi tầng sau khi trừ lỗ buồng thang: dùng cho tải, khối lượng, IFC.</summary>
+        public List<(int Tang, double Z, double X0, double Y0, double X1, double Y1)> OSanXuong { get; set; } = new();
+        public List<ThanhKhongGian> CotDocXe { get; set; } = new();
+        public List<ThanhKhongGian> DamDocXe { get; set; } = new();
+        public TietDienKc TdCotDoc { get; set; } = new();
+        public TietDienKc TdDamDoc { get; set; } = new();
+        public double DayBanDoc { get; set; }
+        public bool NhieuTang => SanXuong.Count > 0;
+        /// <summary>Thể tích bê tông (m³): sàn tầng, bản dốc + dầm + cột dốc.</summary>
+        public double BeTongSanXuong { get; set; }
+        public double BeTongDocXe { get; set; }
 
         public Dictionary<string, BoTriThepTietDien> ThepTietDien { get; set; } = new();
         /// <summary>Khoá ThepTietDien (COT-C1, KEO, DVP…) có cốt thép lấy từ kết quả tính (ketCau.cotThep), không phải sơ bộ.</summary>

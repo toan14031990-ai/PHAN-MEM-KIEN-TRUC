@@ -40,6 +40,9 @@ namespace NhaXuong.Core.MoHinh
         public List<TrucPhu> TrucPhu { get; set; } = new();
         public KheNhietKhaiBao KheNhiet { get; set; } = new();
         public BaoChe BaoChe { get; set; } = new();
+        /// <summary>Xưởng nhiều tầng (schema 1.5): sàn tầng 2…n trên toàn mặt bằng, dốc xe và thang thoát nạn. null = xưởng một tầng.</summary>
+        public NhieuTangKhaiBao? NhieuTang { get; set; }
+        public bool LaNhieuTang => NhieuTang != null && NhieuTang.SoTang >= 2;
     }
 
     public sealed class ChiaBuocTuDong

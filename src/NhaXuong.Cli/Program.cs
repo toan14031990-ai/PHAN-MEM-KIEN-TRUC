@@ -196,11 +196,12 @@ Tuỳ chọn riêng của lệnh xuat:
             int soTangVp = m.CongTrinh.KhoiVanPhong?.SoTang ?? 0;
             int soMatDung = m.KienTruc.MatDung.Count, soMatCat = m.KienTruc.MatCat.Count;
             var maThang = m.KienTruc.CauThang.Select(c => c.Ma).Distinct().ToList();
-            int tong = 3 + soTangVp + 1 + soMatDung + soMatCat + maThang.Count;
+            int nTx = Math.Max(0, (m.KienTruc.NhieuTang?.SoTang ?? 1) - 1);  // mặt bằng các tầng trên của xưởng nhiều tầng
+            int tong = 3 + nTx + soTangVp + 1 + soMatDung + soMatCat + maThang.Count;
             string KyHieu(int i) => $"{tienTo}KT-{i:00}";
             TuyChonMatBang TuyChon(int i) => new()
             {
-                KhoGiay = tuyChon.KhoGiay, TyLe = i <= 2 || i > 2 + soTangVp && i < tong - maThang.Count ? tuyChon.TyLe : null, Ngay = tuyChon.Ngay, SoTo = $"{i:00}/{tong:00}", KyHieu = KyHieu(i),
+                KhoGiay = tuyChon.KhoGiay, TyLe = i <= 2 + nTx || i > 2 + nTx + soTangVp && i < tong - maThang.Count ? tuyChon.TyLe : null, Ngay = tuyChon.Ngay, SoTo = $"{i:00}/{tong:00}", KyHieu = KyHieu(i),
             };
             string toTk = KyHieu(tong);
             // Tờ chi tiết cầu thang đánh số ngay trước tờ thống kê cửa.
@@ -210,8 +211,9 @@ Tuỳ chọn riêng của lệnh xuat:
                 ("MB-DINH-VI", () => new MatBangDinhVi(m, chuan, TuyChon(1)).Tao()),
                 ("MB-KIEN-TRUC", () => new MatBangKienTruc(m, chuan, TuyChon(2), tv, null, toTk) { ToChiTietThang = toThang }.Tao()),
             };
-            for (int t = 1; t <= soTangVp; t++) { int tt = t; bo.Add(($"MB-VP-TANG-{tt}", () => new MatBangKienTruc(m, chuan, TuyChon(2 + tt), tv, tt, toTk) { ToChiTietThang = toThang }.Tao())); }
-            int so = 2 + soTangVp;
+            for (int t = 2; t <= nTx + 1; t++) { int tt = t; bo.Add(($"MB-TANG-{tt}", () => new MatBangKienTruc(m, chuan, TuyChon(1 + tt), tv, null, toTk) { ToChiTietThang = toThang, TangXuong = tt }.Tao())); }
+            for (int t = 1; t <= soTangVp; t++) { int tt = t; bo.Add(($"MB-VP-TANG-{tt}", () => new MatBangKienTruc(m, chuan, TuyChon(2 + nTx + tt), tv, tt, toTk) { ToChiTietThang = toThang }.Tao())); }
+            int so = 2 + nTx + soTangVp;
             int soMai = ++so;
             bo.Add(("MB-MAI", () => new MatBangMai(m, chuan, TuyChon(soMai)).Tao()));
             for (int i = 0; i < soMatDung; i++)
@@ -230,8 +232,12 @@ Tuỳ chọn riêng của lệnh xuat:
                 var lq = new Dictionary<string, string>();
                 var ds = m.KienTruc.CauThang.Where(c => c.Ma == ma).ToList();
                 if (ds.Any(c => c.TrongVanPhong))
-                    foreach (var t in ds.SelectMany(c => new[] { c.TangChan, c.TangDinh }).Distinct().OrderBy(x => x)) lq[$"MB tầng {t} văn phòng"] = KyHieu(2 + t);
-                else lq["MB kiến trúc"] = KyHieu(2);
+                    foreach (var t in ds.SelectMany(c => new[] { c.TangChan, c.TangDinh }).Distinct().OrderBy(x => x)) lq[$"MB tầng {t} văn phòng"] = KyHieu(2 + nTx + t);
+                else
+                {
+                    lq["MB kiến trúc"] = KyHieu(2);
+                    foreach (var t in ds.SelectMany(c => new[] { c.TangChan, c.TangDinh }).Distinct().Where(t => t >= 2).OrderBy(x => x)) lq[$"MB tầng {t}"] = KyHieu(1 + t);
+                }
                 string kh = toThang[ma]; int so2 = int.Parse(kh.Substring(kh.Length - 2));
                 bo.Add(($"CT-THANG-{ma}", () => new ChiTietCauThang(m, chuan, TuyChon(so2), ma, lq).Tao()));
             }

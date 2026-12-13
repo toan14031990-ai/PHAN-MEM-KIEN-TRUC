@@ -109,6 +109,28 @@ namespace NhaXuong.Drawing.BanVe.KetCau
                     ChuNhat("KC-COT", n.Y - hb, KC.ZMatMong, n.Y + hb, ZDuoi(n.Y));
                     if (day == false) Chu(t.TietDienDau.Ten, n.Y + hb + 100, (KC.ZMatMong + ZDuoi(n.Y)) / 2, 1.8, CanLe.Giua, 90);
                 }
+                // Xưởng nhiều tầng: dầm sàn chính (nhìn bên) giữa các mặt cột + bản sàn BTCT bị cắt
+                var ntv = _m.KienTruc.NhieuTang;
+                if (ntv != null && KC.NhieuTang)
+                {
+                    var dsC = k.Thanh.Where(t => t.Loai is LoaiThanhKhung.Cot or LoaiThanhKhung.CotHoi).Select(t => (Y: k.TimNut(t.NutDau).Y, R: t.Loai == LoaiThanhKhung.Cot ? t.TietDienDau.H / 2 : t.TietDienDau.B / 2))
+                        .GroupBy(c => Math.Round(c.Y)).Select(g => g.First()).OrderBy(c => c.Y).ToList();
+                    var dc = KC.DamChinhSan;
+                    foreach (var sn in ntv.San)
+                    {
+                        double zb = sn.Z - KC.SanXuongDay;
+                        ToChuNhat("KC-HATCH", y0, zb, y1, sn.Z, MauToMau.Dac, 0.5);
+                        ChuNhat("KC-MONG", y0, zb, y1, sn.Z);
+                        for (int i = 0; i + 1 < dsC.Count; i++)
+                        {
+                            double a = dsC[i].Y + dsC[i].R, b = dsC[i + 1].Y - dsC[i + 1].R;
+                            if (b - a < 300) continue;
+                            ChuNhat("KC-KEO", a, zb - dc.H, b, zb);
+                            Duong("KC-KEO", a, zb - dc.Tf, b, zb - dc.Tf);
+                            Duong("KC-KEO", a, zb - dc.H + dc.Tf, b, zb - dc.H + dc.Tf);
+                        }
+                    }
+                }
                 // Xà gồ trên kèo (tiết diện nhỏ)
                 foreach (var x in KC.XaGoMaiDs) ChuNhat("KC-XAGO", x.Y - KC.XaGoMai.B / 2, x.Z, x.Y + KC.XaGoMai.B / 2, x.Z + KC.XaGoMai.H);
                 // Vai cột, dầm cầu trục, ray
@@ -140,6 +162,7 @@ namespace NhaXuong.Drawing.BanVe.KetCau
                     var ctr = _m.CongTrinh.CauTruc[v.CauTruc];
                     mocs.Add((ctr.CaoDoDinhRay, $"{CaoDo(ctr.CaoDoDinhRay)} ĐỈNH RAY"));
                 }
+                if (_m.KienTruc.NhieuTang is { } ntm && KC.NhieuTang) foreach (var sn in ntm.San) mocs.Add((sn.Z, $"{CaoDo(sn.Z)} SÀN TẦNG {sn.Tang}"));
                 mocs = mocs.GroupBy(x => Math.Round(x.Z)).Select(g => g.First()).OrderBy(x => x.Z).ToList();
                 double uChu = -1800;
                 double vTruoc = double.MinValue;
@@ -152,6 +175,7 @@ namespace NhaXuong.Drawing.BanVe.KetCau
                 // Kích thước đứng bên phải: mặt móng – vai – đỉnh cột – đỉnh mái
                 var ctz = new List<double> { KC.ZMatMong, Mai.CaoDoDinhCot, Mai.DinhMai, 0 };
                 ctz.AddRange(k.Vai.Select(v => v.ZVai));
+                if (_m.KienTruc.NhieuTang is { } ntz && KC.NhieuTang) ctz.AddRange(ntz.San.Select(x => x.Z));
                 KichThuoc(false, ctz.Distinct().ToList(), B + 1600);
                 if (!day) return;
                 // Ghi chú tiết diện
@@ -165,6 +189,11 @@ namespace NhaXuong.Drawing.BanVe.KetCau
                 {
                     double yn = cots.Last().Y - cots.Last().Td.H / 2 - KC.NachDai / 2;
                     GhiChu($"Nách khung vát h = {KC.Nach.H:0} → {KC.Keo.H:0}, dài {KC.NachDai:0}", yn, ZDuoi(yn));
+                }
+                if (KC.NhieuTang && _m.KienTruc.NhieuTang is { } ntg && ntg.San.Count > 0)
+                {
+                    var sn0 = ntg.San[0]; double yg = cots.Count > 1 ? (cots[0].Y + cots[1].Y) / 2 : B / 2;
+                    GhiChu($"Dầm sàn chính {KC.DamChinhSan.Ten} ({(KC.DamSanCung ? "liên kết cứng" : "liên kết khớp")} với cột); sàn BTCT dày {KC.SanXuongDay:0} trên dầm phụ {KC.DamPhuSan.Ten}", yg, sn0.Z - KC.SanXuongDay - KC.DamChinhSan.H / 2);
                 }
                 GhiChu($"Xà gồ {KC.XaGoMai.Ten}, a ≤ {KC.KhoangCachXaGoMai:0}", KC.XaGoMaiDs.OrderBy(x => Math.Abs(x.Y - B * 0.8)).First().Y, KC.XaGoMaiDs.OrderBy(x => Math.Abs(x.Y - B * 0.8)).First().Z + KC.XaGoMai.H);
                 if (k.Vai.Count > 0)
@@ -266,10 +295,16 @@ namespace NhaXuong.Drawing.BanVe.KetCau
                 string lk = (t.KhopDau ? "khớp" : "cứng") + " – " + (t.KhopCuoi ? "khớp" : "cứng");
                 hang.Add(new[] { $"[{t.Ma}]", $"{t.NutDau}–{t.NutCuoi}", t.Vat ? $"{t.TietDienDau.Ten} → {t.TietDienCuoi.Ten}" : t.TietDienDau.Ten, So(l, "0"), lk });
             }
-            var ds = new List<BangChuanBi> { Bang($"BẢNG THANH KHUNG {k.Ten}", new double[] { 26, 16, 82, 20, 41 }, new[] { true, true, true, true, true }, hang) };
-            var nut = new List<string[]> { new[] { "NÚT", "Y (mm)", "Z (mm)", "GỐI", "MÔ TẢ" } };
-            foreach (var n in k.Nut) nut.Add(new[] { n.So.ToString(), So(n.Y, "0"), So(n.Z, "0"), n.Goi == null ? "" : n.Goi == LienKetGoi.Ngam ? "ngàm" : "khớp", n.MoTa });
-            ds.Add(Bang($"TOẠ ĐỘ NÚT KHUNG {k.Ten}", new double[] { 14, 26, 26, 18, 101 }, new[] { true, true, true, true, false }, nut, hHang: 5.5));
+            // Khung nhiều nhịp / nhiều tầng: dòng thấp hơn để các bảng vừa cột bảng của tờ.
+            var ds = new List<BangChuanBi> { Bang($"BẢNG THANH KHUNG {k.Ten}", new double[] { 26, 16, 82, 20, 41 }, new[] { true, true, true, true, true }, hang, hHang: k.Thanh.Count > 30 ? 5.5 : null) };
+            string Goi(LienKetGoi? g) => g == null ? "" : g == LienKetGoi.Ngam ? "ngàm" : "khớp";
+            if (k.Nut.Count <= 24)
+            {
+                var nut = new List<string[]> { new[] { "NÚT", "Y (mm)", "Z (mm)", "GỐI", "MÔ TẢ" } };
+                foreach (var n in k.Nut) nut.Add(new[] { n.So.ToString(), So(n.Y, "0"), So(n.Z, "0"), Goi(n.Goi), n.MoTa });
+                ds.Add(Bang($"TOẠ ĐỘ NÚT KHUNG {k.Ten}", new double[] { 14, 26, 26, 18, 101 }, new[] { true, true, true, true, false }, nut, hHang: 5.5));
+            }
+            // Nhiều nút (khung nhiều nhịp, nhiều tầng): không đủ chỗ trên tờ – toạ độ nút xem thuyết minh / mô hình ETABS (ghi chú).
             var tdMoi = new Dictionary<string, TietDienKc>();
             foreach (var t in KC.KhungNgang.SelectMany(x => x.Thanh)) { tdMoi[t.TietDienDau.Ten] = t.TietDienDau; tdMoi[t.TietDienCuoi.Ten] = t.TietDienCuoi; }
             var td = new List<string[]> { new[] { "TIẾT DIỆN", "A (cm²)", "Ix (cm⁴)", "E (MPa)", "kg/m" } };
@@ -282,7 +317,7 @@ namespace NhaXuong.Drawing.BanVe.KetCau
                 "Sơ đồ tính: nút trên đường tim cột / tim kèo; Y tính từ trục đầu, Z theo cao độ ±0.000. Vòng tròn nhỏ ở đầu thanh: khớp xoay trong mặt phẳng khung.",
                 "Mã trong ngoặc vuông [K-A-B-1] là phần tử tính toán; mã cấu kiện gia công (C-A, K-A-B.1 …) xem tờ mặt đứng triển khai khung và tờ chi tiết cấu kiện.",
                 $"Vòng tròn số: chi tiết liên kết, xem tờ {_toChiTiet}.",
-            }));
+            }.Concat(k.Nut.Count > 24 ? new[] { $"Toạ độ {k.Nut.Count} nút khung {k.Ten}: xem thuyết minh tính toán kết cấu và mô hình ETABS (.e2k) xuất kèm." } : Array.Empty<string>())));
             return ds;
         }
     }

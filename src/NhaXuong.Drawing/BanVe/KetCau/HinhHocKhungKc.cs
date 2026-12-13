@@ -178,11 +178,77 @@ namespace NhaXuong.Drawing.BanVe.KetCau
                 ds.Add(ZDuoi(yMat + phia * 2) + KC.Nach.Tf / cs / 2);
             }
             foreach (var v in Khung.Vai.Where(v => Math.Abs(v.YCot - c.Y) < 1)) { ds.Add(v.ZVai - 6); ds.Add(v.ZVai - v.ChieuCao + 6); }
+            ds.AddRange(SuonDamSanZ(c));
             // Hai phía cột cùng cao độ (cột giữa, kèo đối xứng): một sườn xuyên bụng, không đếm / vẽ hai lần.
             var gon = new List<double>();
             foreach (var z in ds.OrderBy(z => z)) if (gon.Count == 0 || z - gon[^1] > 20) gon.Add(z);
             return gon;
         }
+
+        // ───────────────────────────── dầm sàn tầng (xưởng nhiều tầng) ─────────────────────────────
+        /// <summary>Dầm sàn chính trong mặt phẳng khung, giữa hai mặt cột (Y0, Y1), mặt trên ZTren; Cung = liên kết cứng với cột.</summary>
+        public sealed record DamSanVe(string Ten, int Tang, double Y0, double Y1, double ZTren, TietDienKc Td, bool Cung, int Nhip, CotVe? CotTrai, CotVe? CotPhai);
+        /// <summary>Đoạn dầm sàn gia công (≤ 12 m, nối bản bích); Ma = DS2-AB.1 …</summary>
+        public sealed record DoanDamSan(string Ma, DamSanVe Dam, double Y0, double Y1, LoaiDau DauTrai, LoaiDau DauPhai)
+        {
+            public double Dai => Y1 - Y0;
+        }
+
+        private List<DamSanVe>? _ds;
+        public List<DamSanVe> DamSans => _ds ??= LapDamSan();
+        private List<DamSanVe> LapDamSan()
+        {
+            var ds = new List<DamSanVe>();
+            var cotY = Khung.Thanh.Where(t => t.Loai is LoaiThanhKhung.Cot or LoaiThanhKhung.CotHoi)
+                .Select(t => (Y: Khung.TimNut(t.NutDau).Y, R: t.Loai == LoaiThanhKhung.Cot ? t.TietDienDau.H / 2 : t.TietDienDau.B / 2))
+                .GroupBy(c => Math.Round(c.Y)).Select(g => g.First()).ToList();
+            double R(double y) => cotY.Where(c => Math.Abs(c.Y - y) < 1).Select(c => c.R).DefaultIfEmpty(0).First();
+            foreach (var t in Khung.Thanh.Where(t => t.Loai == LoaiThanhKhung.DamSan))
+            {
+                var a = Khung.TimNut(t.NutDau); var b = Khung.TimNut(t.NutCuoi);
+                if (a.Y > b.Y) (a, b) = (b, a);
+                var m = System.Text.RegularExpressions.Regex.Match(t.Ma ?? "", @"^DS(\d+)-");
+                int tang = m.Success ? int.Parse(m.Groups[1].Value) : 0;
+                int nhip = Cots.FindLastIndex(c => c.Y <= a.Y + 1);
+                if (nhip < 0 || nhip >= Cots.Count - 1) continue;
+                var ct = Cots.FirstOrDefault(c => Math.Abs(c.Y - a.Y) < 1); var cp = Cots.FirstOrDefault(c => Math.Abs(c.Y - b.Y) < 1);
+                ds.Add(new DamSanVe(t.Ma ?? $"DS{tang}", tang, a.Y + R(a.Y), b.Y - R(b.Y), Math.Round((a.Z + b.Z) / 2 + t.TietDienDau.H / 2, 1), t.TietDienDau, !t.KhopDau, nhip, ct, cp));
+            }
+            return ds.OrderBy(d => d.Tang).ThenBy(d => d.Y0).ToList();
+        }
+        public List<DamSanVe> DamSanNhip(int j) => DamSans.Where(d => d.Nhip == j).ToList();
+
+        /// <summary>Dầm dài hơn 12 m chia đều thành các đoạn gia công nối bằng bản bích.</summary>
+        public const double DaiDoanDamToiDa = 12000;
+        public List<double> MoiNoiDam(DamSanVe d)
+        {
+            int n = (int)Math.Ceiling((d.Y1 - d.Y0) / DaiDoanDamToiDa);
+            return Enumerable.Range(1, n - 1).Select(i => Math.Round(d.Y0 + (d.Y1 - d.Y0) * i / n)).ToList();
+        }
+        public List<DoanDamSan> DoanDam(DamSanVe d)
+        {
+            var moc = new List<double> { d.Y0 };
+            moc.AddRange(MoiNoiDam(d).SelectMany(y => new[] { y, y }));
+            moc.Add(d.Y1);
+            var ds = new List<DoanDamSan>();
+            string ten = $"DS{d.Tang}-{d.CotTrai?.Truc}{d.CotPhai?.Truc}";
+            for (int i = 0; i + 1 < moc.Count; i += 2)
+                ds.Add(new DoanDamSan(moc.Count > 2 ? $"{ten}.{i / 2 + 1}" : ten, d, moc[i], moc[i + 1], i == 0 ? LoaiDau.Cot : LoaiDau.Noi, i + 2 == moc.Count ? LoaiDau.Cot : LoaiDau.Noi));
+            return ds;
+        }
+
+        /// <summary>Liên kết dầm sàn – cột: bản bích đầu dầm (cứng: thò trên + dưới 80, có hàng bu lông ngoài cánh trên), cao độ tuyệt đối.</summary>
+        public (double ZTren, double ZDuoi, List<double> Hang) LienKetDamSan(DamSanVe d)
+        {
+            double zt = d.ZTren + (d.Cung ? CauTaoLienKetKc.KeoDaiDuoi : 0), zd = d.ZTren - d.Td.H - CauTaoLienKetKc.KeoDaiDuoi;
+            return (zt, zd, CauTaoLienKetKc.HangBuLong(d.ZTren, d.ZTren - d.Td.H, d.Td.Tf, D, d.Cung));
+        }
+        /// <summary>Mối nối dầm sàn: bản bích vuông góc trục, hàng bu lông tính từ mặt trên dầm (âm xuống), bản cao h + 80.</summary>
+        public List<double> LienKetNoiDam(DamSanVe d) => CauTaoLienKetKc.HangBuLong(0, -d.Td.H, d.Td.Tf, D, false);
+
+        /// <summary>Sườn cột tại cánh dầm sàn liên kết cứng (tâm sườn).</summary>
+        public List<double> SuonDamSanZ(CotVe c) => DamSans.Where(d => d.Cung && (d.CotTrai == c || d.CotPhai == c))
+            .SelectMany(d => new[] { d.ZTren - d.Td.Tf / 2, d.ZTren - d.Td.H + d.Td.Tf / 2 }).Distinct().ToList();
 
         public List<HangXaGoMai> XaGoTrong(double y0, double y1) => KC.XaGoMaiDs.Where(x => x.Y > y0 && x.Y < y1).GroupBy(x => Math.Round(x.Y)).Select(g => g.First()).OrderBy(x => x.Y).ToList();
 
@@ -209,6 +275,7 @@ namespace NhaXuong.Drawing.BanVe.KetCau
             public string Loai { get; set; } = "";
             public CotVe? Cot { get; set; }
             public DoanKeo? Doan { get; set; }
+            public DoanDamSan? DoanDam { get; set; }
             public string TietDien { get; set; } = "";
             public double Dai { get; set; }
             public List<TamGC> Tam { get; } = new();
@@ -240,6 +307,8 @@ namespace NhaXuong.Drawing.BanVe.KetCau
                 double lMax = Math.Max(Mai.Zt(c.Trai), Math.Max(Mai.Zt(c.Phai), Mai.Zt(c.Y))) - z0 - 12;
                 var ck = new CauKienGC { Loai = "CỘT", Cot = c, TietDien = td.Ten, Dai = Mai.Zt(c.Y) - z0 };
                 int loTrai = i > 0 ? 2 * LienKetCotKeo(c, -1).Hang.Count : 0, loPhai = i < Cots.Count - 1 ? 2 * LienKetCotKeo(c, 1).Hang.Count : 0;
+                var damTrai = DamSans.Where(d => d.CotPhai == c).ToList(); var damPhai = DamSans.Where(d => d.CotTrai == c).ToList();
+                loTrai += damTrai.Sum(d => 2 * LienKetDamSan(d).Hang.Count); loPhai += damPhai.Sum(d => 2 * LienKetDamSan(d).Hang.Count);
                 ck.Tam.Add(new TamGC("1", "Cánh cột phía trái", td.Tf, td.B, Math.Round(Mai.Zt(c.Trai) - z0 - 12), 1, loTrai, D + 2) { VeRieng = false });
                 ck.Tam.Add(new TamGC("2", "Cánh cột phía phải", td.Tf, td.B, Math.Round(Mai.Zt(c.Phai) - z0 - 12), 1, loPhai, D + 2) { VeRieng = false });
                 ck.Tam.Add(new TamGC("3", "Bụng cột", td.Tw, td.H - 2 * td.Tf, Math.Round(lMax), 1) { VeRieng = false });
@@ -258,7 +327,7 @@ namespace NhaXuong.Drawing.BanVe.KetCau
                     ck.Tam.Add(new TamGC("10", "Sườn đầu vai", 12, Math.Round((td.B - 12) / 2 - 5), Math.Round(v.ChieuCao * 0.5 - 24), 2) { Vat = 20 });
                 }
                 ck.BuLong.Add(new BuLongGC("Chân cột – móng", $"M{cc.DuongKinh:0} L={cc.ChieuDaiNeo:0}", cc.SoBuLong, QC.MacBuLong));
-                ck.ChuKy = $"C|{td.Ten}|{Math.Round(ck.Dai / 5)}|{Math.Min(loTrai, loPhai)}|{Math.Max(loTrai, loPhai)}|{nSuon}|{Khung.Vai.Count(v => Math.Abs(v.YCot - c.Y) < 1)}";
+                ck.ChuKy = $"C|{td.Ten}|{Math.Round(ck.Dai / 5)}|{Math.Min(loTrai, loPhai)}|{Math.Max(loTrai, loPhai)}|{nSuon}|{Khung.Vai.Count(v => Math.Abs(v.YCot - c.Y) < 1)}|{string.Join(",", damTrai.Concat(damPhai).Select(d => Math.Round(d.ZTren)).Distinct().OrderBy(z => z))}";
                 Them(ck, $"C-{c.Truc}");
             }
             for (int j = 0; j + 1 < Cots.Count; j++)
@@ -308,6 +377,41 @@ namespace NhaXuong.Drawing.BanVe.KetCau
                     var dau = new[] { d.DauTrai.ToString(), d.DauPhai.ToString() }.OrderBy(x => x);
                     ck.ChuKy = $"K|{string.Join(",", ten2)}|{Math.Round(d.Dai / 5)}|{string.Join(",", dau)}|{nXg}|{ck.Tam.Sum(t => t.SoLo * t.SL)}";
                     Them(ck, d.Ma);
+                }
+            // Dầm sàn tầng: mỗi đoạn gia công một cấu kiện (cánh, bụng, bản bích hai đầu có lỗ)
+            foreach (var dam in DamSans)
+                foreach (var dd in DoanDam(dam))
+                {
+                    var td = dam.Td;
+                    var ck = new CauKienGC { Loai = "DẦM SÀN", DoanDam = dd, Dai = dd.Dai, TietDien = td.Ten };
+                    double l = Math.Round(dd.Dai - 2 * TBich);
+                    ck.Tam.Add(new TamGC("1", "Cánh trên", td.Tf, td.B, l, 1) { VeRieng = false });
+                    ck.Tam.Add(new TamGC("2", "Cánh dưới", td.Tf, td.B, l, 1) { VeRieng = false });
+                    ck.Tam.Add(new TamGC("3", "Bụng", td.Tw, td.H - 2 * td.Tf, l, 1) { VeRieng = false });
+                    double wB = CauTaoLienKetKc.RongBanBich(td.B), gB = CauTaoLienKetKc.KhoangCachDay(td.B);
+                    List<(double, double)> LoBich(IEnumerable<double> yTuTren, double hp) => yTuTren.SelectMany(y => new[] { (wB / 2 - gB / 2, hp - y), (wB / 2 + gB / 2, hp - y) }).ToList();
+                    int so = 4;
+                    foreach (var (loai, ten) in new[] { (dd.DauTrai, "trái"), (dd.DauPhai, "phải") })
+                    {
+                        if (loai == LoaiDau.Cot)
+                        {
+                            var lk = LienKetDamSan(dam);
+                            double hp = Math.Round(lk.ZTren - lk.ZDuoi);
+                            var c = ten == "trái" ? dam.CotTrai : dam.CotPhai;
+                            ck.Tam.Add(new TamGC((so++).ToString(), $"Bản bích đầu {ten} (cột {c?.Truc})", TBich, wB, hp, 1, 2 * lk.Hang.Count, D + 2) { Lo = LoBich(lk.Hang.Select(z => lk.ZTren - z), hp) });
+                            ck.BuLong.Add(new BuLongGC($"Đầu {ten} – cột {c?.Truc}", CauTaoLienKetKc.TenBuLong(D, CauTaoLienKetKc.ChieuDaiBuLong(TBich + (c?.Td.Tf ?? 12), D)), 2 * lk.Hang.Count, QC.MacBuLongLienKet));
+                        }
+                        else
+                        {
+                            var hang = LienKetNoiDam(dam);
+                            double hp = Math.Round(td.H + CauTaoLienKetKc.KeoDaiDuoi);
+                            ck.Tam.Add(new TamGC((so++).ToString(), $"Bản bích đầu {ten} (nối dầm)", TBich, wB, hp, 1, 2 * hang.Count, D + 2) { Lo = LoBich(hang.Select(r => -r), hp) });
+                            if (ten == "phải") ck.BuLong.Add(new BuLongGC("Đầu phải – nối dầm", CauTaoLienKetKc.TenBuLong(D, CauTaoLienKetKc.ChieuDaiBuLong(2 * TBich, D)), 2 * hang.Count, QC.MacBuLongLienKet));
+                        }
+                    }
+                    if (dam.Cung) ck.Tam.Add(new TamGC((so++).ToString(), "Sườn bản bích (cứng)", 10, Math.Round((td.B - td.Tw) / 2 - 5), 120, 2 * (dd.DauTrai == LoaiDau.Cot ? 1 : 0) + 2 * (dd.DauPhai == LoaiDau.Cot ? 1 : 0)) { Vat = 20 });
+                    ck.ChuKy = $"D|{td.Ten}|{Math.Round(dd.Dai / 5)}|{string.Join(",", new[] { dd.DauTrai.ToString(), dd.DauPhai.ToString() }.OrderBy(x => x))}|{ck.Tam.Sum(t => t.SoLo * t.SL)}";
+                    Them(ck, dd.Ma);
                 }
             return ds;
         }

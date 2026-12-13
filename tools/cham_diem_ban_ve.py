@@ -56,7 +56,7 @@ RE_TIEU_DE_CT = re.compile(r"(?i)^(?:%%u)?\s*chi\s+ti[eế]t\s+(?:c[aấ]u\s+ki[
 RE_TEN_CK = re.compile(r"^[A-Z]{1,4}\d*(?:[-.][A-Z0-9]+)+$")
 RE_TOKEN_CK = re.compile(r"[A-Z]{1,4}\d*(?:[-.][A-Z0-9]+)+")
 RE_TO_KHUNG = re.compile(r"^(?:%%[uU])?\s*(M[ẶA]T\s+Đ[ỨU]NG\s+TRI[ỂE]N\s+KHAI|S[ƠO]\s+Đ[ỒO]\s+(T[ÍI]NH\s+)?KHUNG|KHUNG\s+K)")
-RE_MA_TO = re.compile(r"^[A-Z]{1,3}-\d+$")  # số tờ KC-05 … hoặc mã khung K-2 trên mặt bằng: không phải cấu kiện
+RE_MA_TO = re.compile(r"^[A-Z]{1,3}-\d+$|(^|-)KC-\d+$")  # số tờ KC-05 … hoặc mã khung K-2 trên mặt bằng: không phải cấu kiện
 RE_GHI_CHU_LOP = re.compile(r"(?i)ghi\s*ch|note|chi$|_chi|leader")
 KHO_A1 = 841.0
 # Lớp khung tờ: "20.DTC-KHUNG", "KCS_BORDER" … (không lấy lớp kèo KCS_FRAME hay khung tên DTC-KHUNGTEN)
@@ -100,10 +100,16 @@ def ty_le_to(msp):
         if w <= 0:
             return 1.0, None
         # Khổ A0..A4 theo chiều ngang: chọn khổ gần nhất với tỷ lệ tròn
+        # Khung tờ là mép giấy hoặc khung trong (lề trái 20 + phải 10): thử cả hai, lấy tỷ lệ nguyên khớp nhất
+        ung = []
         for kho in (1189, 841, 594, 420, 297):
-            k = w / kho
-            if abs(k - round(k)) < 0.05 and round(k) >= 1:
-                return float(round(k)), bb
+            for r in (kho, kho - 30):
+                k = w / r
+                if round(k) >= 1:
+                    ung.append((abs(k - round(k)) / k, float(round(k))))
+        sai, k = min(ung)
+        if sai < 0.002:
+            return k, bb
         return w / KHO_A1, bb
     except Exception:
         return 1.0, None
@@ -155,7 +161,7 @@ def chi_so(tep_list, so_to=None):
                 tong["hinh"] += 1
             if RE_GHI_CHU_LOP.search(e.dxf.layer or "") or len(s) > 25:
                 tong["ghi_chu"] += 1
-            if la_to_khung and RE_TEN_CK.match(s) and not RE_MA_TO.match(s) and re.search(r"[-\d]", s):
+            if la_to_khung and RE_TEN_CK.match(s) and not RE_MA_TO.search(s) and re.search(r"[-\d]", s):
                 ten_ck.add(s)
             m = RE_TIEU_DE_CT.match(s)
             if m:
@@ -163,6 +169,9 @@ def chi_so(tep_list, so_to=None):
                 if tk:
                     co_ct = True
                     ten_ct.update(tk)
+        if co_ct:
+            # Tờ chi tiết: mọi mã cấu kiện đứng riêng trên tờ (sơ đồ vị trí, bóng tên) đều được coi là đã có chi tiết
+            ten_ct.update(s for s, _ in chu if s and RE_TEN_CK.match(s))
         to_ct += 1 if co_ct else 0
     n = so_to or max(1, len(tep_list))
     phu = len(ten_ck & ten_ct) / len(ten_ck) if ten_ck else (1.0 if ten_ct else 0.0)

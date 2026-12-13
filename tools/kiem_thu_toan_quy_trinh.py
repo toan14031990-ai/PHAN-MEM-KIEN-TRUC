@@ -18,6 +18,7 @@ MAU = [
     ("B24-5T", "mau", "B24-6-9-5T", "BTCT 1 nhịp 24 m, cầu trục 5 T"),
     ("MOTA-48x96", "mota", "xưởng 48x96m nhịp 24 bước 8 cao 9m cầu trục 10T văn phòng 2 tầng đầu hồi",
      "Nhập bằng chữ: thép 2 nhịp 24 m, cầu trục 10 T, văn phòng 2 tầng"),
+    ("T3x24-3T", "mau", "T3x24-7.5-19-3T", "Thép 3 nhịp, xưởng 3 tầng, dốc xe lên cao + thang thoát nạn"),
 ]
 
 # Dòng đáng ghi vào báo cáo

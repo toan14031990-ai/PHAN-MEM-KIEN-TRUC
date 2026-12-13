@@ -141,7 +141,7 @@ KẾT QUẢ LÀ CÔNG CỤ HỖ TRỢ THIẾT KẾ – kỹ sư có chứng ch�
                     var tk = new ThietKeKhungThep(chTk, chTai, kbTai, chNl, kbNl, qt, qkt) { TuChon = false };
                     var kqTk = tk.ThietKe(DocGhiMoHinh.DocTep(tep).CongTrinh!);
                     foreach (var n in kqTk.Nhom)
-                        pm[n.Loai switch { LoaiCauKien.CotBien => "cotBien", LoaiCauKien.CotGiua => "cotGiua", LoaiCauKien.Keo => "keo", _ => "cotHoi" }] = new KetQuaNhomPhanMem(n.HeSoMax, n.QuyetDinh);
+                        pm[n.Loai switch { LoaiCauKien.CotBien => "cotBien", LoaiCauKien.CotGiua => "cotGiua", LoaiCauKien.Keo => "keo", LoaiCauKien.DamSan => "damSan", LoaiCauKien.DamPhu => "damPhu", _ => "cotHoi" }] = new KetQuaNhomPhanMem(n.HeSoMax, n.QuyetDinh);
                     if (kqTk.Phu != null)
                     {
                         if (kqTk.Phu.XaGo != null) pm["xaGoMai"] = new KetQuaNhomPhanMem(kqTk.Phu.XaGo.HeSoMax);

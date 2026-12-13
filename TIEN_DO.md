@@ -20,6 +20,10 @@ Anh Toản đồng ý gộp hết. Cả 24 PR xếp chồng (PR 1 → PR 24) đ�
 - **Bộ dò lỗi** (`--do-loi`): chữ chồng chữ, chữ in < 1,8 mm, đường / vòng trùng, kích thước trùng / bằng 0, chữ ra ngoài khung, tờ chi tiết không có kích thước,
   cấu kiện trên mặt đứng khung chưa có tờ chi tiết. Đã bắt và sửa: tên phần tử tính toán K-A-B-1 trùng kiểu tên cấu kiện K-A-B.1 (nay ghi [K-A-B-1]),
   sườn cột giữa bị đếm / vẽ hai lần, vai cột ngắn hơn khoảng cách tới tim ray (nay công xôn ≥ mép cột → tim ray + 200).
+- Gộp nhánh xưởng nhiều tầng: tờ mặt đứng triển khai khung vẽ **dầm sàn tầng** (bao, cánh, sàn BTCT, bản bích đầu dầm + bu lông xuyên cánh cột,
+  sườn bản bích khi liên kết cứng, sườn cột tại cánh dầm, mối nối dầm > 12 m), cao độ sàn, mặt bích B4/B5, bảng cấu kiện + bu lông dầm sàn;
+  mỗi đoạn dầm sàn (DS2-AB.1 …) có tờ chi tiết; tờ chi tiết cột có lỗ liên kết dầm sàn. Tên tờ / hình / bảng rút gọn "mã đầu … mã cuối" khi quá 3 mã.
+  Mẫu 3 tầng 70×180: 19 tờ, điểm tổng 95,0/100, 0 lỗi.
 - Xưởng 70×180 (cầu trục 10T): 22 tờ, **điểm chi tiết 87,8/100, sạch lỗi 100/100, tổng 90,2/100**. Còn thiếu so với KC1: số kích thước / tờ (54 so với 82), ghi chú / tờ.
 
 ## Bản vẽ KC thép: mặt đứng triển khai khung + chi tiết bu lông (13/12/2026)
@@ -1059,3 +1063,16 @@ Chạy `tools/kiem_thu_toan_quy_trinh.py` trên 5 mẫu (thép không cầu tr�
 nhập bằng chữ): 15 bước mỗi mẫu từ nhập tới kế hoạch Revit + đối chiếu chéo đầu ra. Lần cuối 74/75 bước đạt; 10 lỗi đã sửa
 (nghiêm trọng nhất: tiết diện đã tính làm cầu trục chạm dầm mái mà vẫn báo ĐẠT → nay tự hạ ray / tăng λ và thiết kế lại).
 Lệnh mới `nhaxuong revit`. 712/712 test đạt. Chi tiết, mục còn mở: [mau/ket_qua_kiem_thu/BAO_CAO_KIEM_THU.md](mau/ket_qua_kiem_thu/BAO_CAO_KIEM_THU.md).
+
+## Xưởng nhiều tầng + lối lên cao (hoàn thành, chờ anh duyệt)
+
+### Đã làm
+- Khai báo `khoiNha.nhieuTang` (schema 1.5): số tầng, chiều cao tầng, hoạt tải/tĩnh tải sàn, loại sàn, dầm phụ, liên kết dầm–cột; `loiLenCao`: dốc xe (mặt, đến tầng, làn, độ dốc, sân đỗ, hoạt tải), số thang thoát nạn, vế thang, hạng nguy hiểm cháy, thang máy hàng. Nhập nhanh: "xưởng 3 tầng … cao tầng 6m tải sàn 5 có dốc xe"; mẫu thư viện `T3x24-7.5-19-3T`; tệp mẫu `mau/mau4_thep_3tang_70x180.json`.
+- Kiến trúc: sàn tầng có lỗ buồng thang; dốc xe BTCT ngoài nhà dọc trục biên (QCVN 13:2018: làn ≥ 3,5 m, dốc thiết kế 10 %, tự tăng tới 15 % kèm cảnh báo khi nhà ngắn), sân đỗ + cửa cuốn mỗi tầng; buồng thang bộ kín (QCVN 06:2022) số lượng theo khoảng cách thoát nạn F5, không đặt sau cửa xe.
+- Kết cấu: dầm sàn chính/phụ, tải sàn (HT_SX), khung nhiều tầng chân ngàm, tự chọn tiết diện cột lớn, giằng phân tải theo tầng; khung BTCT đỡ dốc. Mẫu 70 × 180 m: mọi cấu kiện Đạt.
+- Bản vẽ: MB kiến trúc từng tầng (KT-02.t), mặt đứng/mặt cắt có sàn và dốc xe, sơ đồ khung có sàn, KC-MB-SAN (mặt bằng kết cấu sàn tầng), chi tiết thang thoát nạn nhiều tầng (bảng bậc 3 cột).
+- ETABS, IFC (IfcSlab/IfcBeam sàn, bản dốc), Revit, dự toán (thép dầm sàn, bê tông sàn + dốc) khớp khối lượng; rà soát TN-01/TN-06 cho từng tầng trên.
+
+### Hạn chế đã biết
+- Dầm phụ sàn chưa xuất riêng sang ETABS (tải sàn quy về dầm chính).
+- Hoạt tải sàn mặc định 5 kN/m² là giá trị cấu hình; phải thay bằng tải dây chuyền thực.
