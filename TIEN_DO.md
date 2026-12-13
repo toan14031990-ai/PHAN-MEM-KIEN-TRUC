@@ -8,6 +8,20 @@ Anh Toản đồng ý gộp hết. Cả 24 PR xếp chồng (PR 1 → PR 24) đ�
 - **Test theo từng bước gộp** (chạy lại toàn bộ test có ở mỗi đầu nhánh, .NET 8 trên Linux, thứ tự PR 1 → 24): tất cả đạt, không test nào hỏng. Trạng thái cuối trên `main`: **732/732 đạt** (NhaXuong.Tests 249, NhaXuong.Structural.Tests 120, NhaXuong.DuToan.Tests 253, NhaXuong.DuToan.MoHinh.Tests 43, NhaXuong.Revit.Tests 67).
 - Chưa kiểm được trên Linux: biên dịch bản net48 / net8.0-windows (plugin AutoCAD, add-in Revit, hộp thoại) – chạy `.\build.ps1 -KiemThu` trên Windows.
 
+## Bản vẽ KC thép: tờ chi tiết từng cấu kiện + chấm điểm + dò lỗi (13/12/2026)
+
+- Tờ **CHI TIẾT CẤU KIỆN** (KC-CK-n, `ChiTietCauKienKc`): mỗi cột / đoạn kèo khác nhau một tờ (gộp cấu kiện giống hệt, kể cả đối xứng), như bộ mẫu KC1:
+  mặt đứng cấu kiện có bóng số từng bản thép (cột vẽ cắt ngắn để lên tỷ lệ 1:10–1:15, con số kích thước vẫn là kích thước thật),
+  mặt cánh có lỗ, mặt bích hai đầu kèo, mặt cắt, bản đế, **chi tiết từng bản thép** (PL…x…x…, lỗ / lỗ ô van, vát góc hàn, chiều dày, SL/CK),
+  **chi tiết bu lông** (neo M24/M30 có móc + 2 đai ốc; bu lông liên kết M20 cấp bền 8.8), sơ đồ vị trí, bảng chi tiết (KG) + bảng bu lông.
+- Hình học khung + mô hình gia công dùng chung (`HinhHocKhungKc`): tờ triển khai khung, tờ chi tiết cấu kiện, bảng bu lông luôn khớp nhau.
+- **Bộ chấm điểm** `tools/cham_diem_ban_ve.py` / `nhaxuong chamdiem <thư mục DXF> [--do-loi]`: so với chuẩn KC1 (`tools/chuan_kc1.json`, lập từ 181 tờ):
+  kích thước / tờ, bu lông / tờ, ghi quy cách / tờ, hình có tên / tờ, ghi chú / tờ, độ phủ tờ chi tiết cấu kiện → điểm 0–100.
+- **Bộ dò lỗi** (`--do-loi`): chữ chồng chữ, chữ in < 1,8 mm, đường / vòng trùng, kích thước trùng / bằng 0, chữ ra ngoài khung, tờ chi tiết không có kích thước,
+  cấu kiện trên mặt đứng khung chưa có tờ chi tiết. Đã bắt và sửa: tên phần tử tính toán K-A-B-1 trùng kiểu tên cấu kiện K-A-B.1 (nay ghi [K-A-B-1]),
+  sườn cột giữa bị đếm / vẽ hai lần, vai cột ngắn hơn khoảng cách tới tim ray (nay công xôn ≥ mép cột → tim ray + 200).
+- Xưởng 70×180 (cầu trục 10T): 22 tờ, **điểm chi tiết 87,8/100, sạch lỗi 100/100, tổng 90,2/100**. Còn thiếu so với KC1: số kích thước / tờ (54 so với 82), ghi chú / tờ.
+
 ## Bản vẽ KC thép: mặt đứng triển khai khung + chi tiết bu lông (13/12/2026)
 
 - **Tờ mới `KC-KHUNG-TK-n` "MẶT ĐỨNG TRIỂN KHAI KHUNG"** (`Drawing/BanVe/KetCau/KhungTrienKhaiKc.cs`), khung thép, mỗi nhịp một tờ, tỷ lệ 1:40…1:100 (thường 1:50):

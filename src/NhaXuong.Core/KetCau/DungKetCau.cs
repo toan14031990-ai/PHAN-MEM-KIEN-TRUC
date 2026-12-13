@@ -253,8 +253,9 @@ namespace NhaXuong.Core.KetCau
                         if (yRay is not double yr) continue;
                         double zv = ZVai(ctr, _qkt);
                         var nv = Nut(c.Y, zv, null, $"vai cột {c.TrucDoc}");
+                        // Công xôn vai đủ dài để dầm cầu trục (tim ray) nằm trọn trên vai: ≥ mép cột → tim ray + 200.
                         moc.Add(nv);
-                        k.Vai.Add(new VaiCotKc { Nut = nv.So, TrucDoc = c.TrucDoc, YCot = c.Y, YRay = yr, ZVai = zv, ChieuCao = ctr.VaiCot?.ChieuCao ?? 400, ConSon = ctr.VaiCot?.ChieuDaiConson ?? 500, CauTruc = n2 });
+                        k.Vai.Add(new VaiCotKc { Nut = nv.So, TrucDoc = c.TrucDoc, YCot = c.Y, YRay = yr, ZVai = zv, ChieuCao = ctr.VaiCot?.ChieuCao ?? 400, ConSon = Math.Max(ctr.VaiCot?.ChieuDaiConson ?? 500, Math.Ceiling((Math.Abs(yr - c.Y) - td.H / 2 + 200) / 50) * 50), CauTruc = n2 });
                     }
                     var dinh = Nut(c.Y, ZTimKeo(c.Y), null, $"đỉnh cột {c.TrucDoc}");
                     moc.Add(dinh);

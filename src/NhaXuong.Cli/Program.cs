@@ -58,6 +58,10 @@ Cách dùng:
   nhaxuong rasoat <tep.json> --xuat <thu_muc>       RÀ SOÁT THEO TIÊU CHUẨN: thoát nạn, cửa, cầu thang, lan can, PCCC cơ bản
                                                    (QCVN 06:2022), tĩnh không cầu trục; báo cáo PDF/Word/MD/CSV + mặt bằng
                                                    rà soát DXF (xem: nhaxuong rasoat --help)
+  nhaxuong chamdiem <thu_muc_dxf|tep.dxf> [--do-loi] [--json <kq.json>]
+                                                   CHẤM ĐIỂM độ chi tiết bản vẽ KC so với bộ mẫu KC1 (kích thước, bu lông,
+                                                   quy cách, hình, ghi chú, độ phủ tờ chi tiết cấu kiện) + DÒ LỖI (chữ chồng,
+                                                   chữ nhỏ, hình trùng, kích thước trùng/bằng 0, cấu kiện thiếu tờ chi tiết)
   nhaxuong gia nhap|tim|chon …                      Công bố giá vật liệu của tỉnh (xem: nhaxuong gia --help)
   nhaxuong dutoan <tep.json> --toanbo --xuat <ten.xlsx>   DỰ TOÁN TỔNG HỢP kiểu G8 (kết cấu + kiến trúc + mái, bao che):
                                                    tổng hợp kinh phí, chi tiết, phân tích/tổng hợp vật tư, bù giá, tệp nhập G8
@@ -99,6 +103,7 @@ Tuỳ chọn riêng của lệnh xuat:
             if (args[0] == "etabs") return LenhEtabs.Chay(args.Skip(1).ToArray());
             if (args[0] == "hosokc") return LenhHoSoKetCau.Chay(args.Skip(1).ToArray());
             if (args[0] == "rasoat") return LenhRaSoat.Chay(args.Skip(1).ToArray());
+            if (args[0] == "chamdiem") return ChamDiem(args.Skip(1).ToArray());
             try
             {
                 if (args[0] == "mau") return LenhNhapNhanh.ChayMau(args.Skip(1).ToArray());
@@ -365,6 +370,24 @@ Tuỳ chọn riêng của lệnh xuat:
                 Console.WriteLine(p.ExitCode == 0 ? $"[PNG] Đã render {png}" : "[PNG] Render thất bại (cần python3 + ezdxf + matplotlib).");
             }
             catch (Exception ex) { Console.WriteLine("[PNG] Không chạy được python3: " + ex.Message); }
+        }
+
+        /// <summary>Gọi tools/cham_diem_ban_ve.py; mã thoát 3 khi bộ dò lỗi còn LỖI.</summary>
+        private static int ChamDiem(string[] a)
+        {
+            if (a.Length == 0 || a[0] is "-h" or "--help") { Console.WriteLine("nhaxuong chamdiem <thu_muc_dxf|tep.dxf> [--do-loi] [--json <kq.json>] [--chi KC-]"); return a.Length == 0 ? 1 : 0; }
+            var script = TimScript("cham_diem_ban_ve.py");
+            if (script == null) { Console.WriteLine("Không tìm thấy tools/cham_diem_ban_ve.py."); return 1; }
+            try
+            {
+                var psi = new ProcessStartInfo("python3") { UseShellExecute = false };
+                psi.ArgumentList.Add("-I"); psi.ArgumentList.Add(script);
+                foreach (var x in a) psi.ArgumentList.Add(x);
+                var p = Process.Start(psi)!;
+                p.WaitForExit();
+                return p.ExitCode;
+            }
+            catch (Exception ex) { Console.WriteLine("Không chạy được python3 (cần python3 + ezdxf): " + ex.Message); return 1; }
         }
 
         internal static string? TimScript(string ten = "ve_png.py")

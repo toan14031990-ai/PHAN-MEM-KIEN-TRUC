@@ -38,104 +38,20 @@ namespace NhaXuong.Drawing.BanVe.KetCau
         private string TenNhip => $"{Cots[_nhip].Truc}-{Cots[_nhip + 1].Truc}";
         private int SoKhung => Math.Max(1, KC.KhungNgang.Count(k => !k.DauHoi));
 
-        // ───────────────────────────── hình học khung ─────────────────────────────
-        private sealed record CotVe(double Y, TietDienKc Td, string Truc, Core.CauHinh.LoaiCot Loai)
-        {
-            public double Trai => Y - Td.H / 2;
-            public double Phai => Y + Td.H / 2;
-        }
-
-        private List<CotVe>? _cots;
-        private List<CotVe> Cots => _cots ??= Khung.Thanh.Where(t => t.Loai == LoaiThanhKhung.Cot).GroupBy(t => t.ViTri)
-            .Select(g =>
-            {
-                var n = Khung.TimNut(g.First().NutDau);
-                var c = KC.Cot.FirstOrDefault(x => x.Cot.TrucDoc == g.Key && Math.Abs(x.Cot.Y - n.Y) < 1 && x.Cot.Loai != Core.CauHinh.LoaiCot.Hoi);
-                return new CotVe(n.Y, g.First().TietDienDau, g.Key, c?.Cot.Loai ?? Core.CauHinh.LoaiCot.Bien);
-            })
-            .OrderBy(c => c.Y).ToList();
-
-        /// <summary>Độ dốc mặt trên kèo tại y (dz/dy), lấy phía bên phải nếu nhảy dấu ở đỉnh nóc.</summary>
-        private double Doc(double y, int phia = 1) => (Mai.Zt(y + phia * 2) - Mai.Zt(y)) / (phia * 2);
-        private static double CosOf(double s) => 1 / Math.Sqrt(1 + s * s);
-
-        /// <summary>Chiều cao kèo (vuông góc trục kèo) tại y: nách vát cạnh mặt cột, ngoài nách là tiết diện kèo.</summary>
-        private double HKeo(double y)
-        {
-            double h = KC.Keo.H;
-            if (KC.NachDai > 0 && KC.Nach.H > KC.Keo.H + 0.5)
-                foreach (var c in Cots)
-                {
-                    double d = y >= c.Y ? y - c.Phai : c.Trai - y;
-                    if (d < -1 || d > KC.NachDai) continue;
-                    double t = Math.Max(0, d) / KC.NachDai;
-                    h = Math.Max(h, KC.Nach.H + (KC.Keo.H - KC.Nach.H) * t);
-                }
-            return h;
-        }
-        private TietDienKc TdKeo(double y) => HKeo(y) > KC.Keo.H + 0.5 ? KC.Nach : KC.Keo;
-        private double ZDuoi(double y) => Mai.Zt(y) - HKeo(y) / CosOf(Doc(y));
-
-        /// <summary>Một mối nối trên kèo: Y trên mặt trên kèo, loại (đỉnh nóc: bản bích đứng; mối nối thường: vuông góc trục kèo).</summary>
-        private sealed record MoiNoiVe(double Y, bool Noc);
-
-        private List<MoiNoiVe> MoiNoiNhip(CotVe a, CotVe b)
-        {
-            var ds = Khung.MoiNoi.Where(y => y > a.Phai + 1 && y < b.Trai - 1).Select(y => new MoiNoiVe(y, Mai.Noc.Any(n => Math.Abs(n - y) < 1))).ToList();
-            foreach (var n in Mai.Noc.Where(n => n > a.Phai + 1 && n < b.Trai - 1 && !ds.Any(x => Math.Abs(x.Y - n) < 1))) ds.Add(new MoiNoiVe(n, true));
-            return ds.OrderBy(x => x.Y).ToList();
-        }
-
-        /// <summary>Một cấu kiện kèo gia công: từ đầu trái đến đầu phải (mặt bản bích), có mã và tiết diện.</summary>
-        private sealed record DoanKeo(string Ma, double Y0, double Y1, (double U, double V)[] Bien, TietDienKc TdDau, TietDienKc TdCuoi, double Dai);
-
-        /// <summary>Đầu kèo: hai điểm (trên, dưới) của mặt cắt cuối thanh. phia = +1 khi thanh nằm bên phải mặt cắt.</summary>
-        private ((double U, double V) Tren, (double U, double V) Duoi) DauKeo(double y, bool dung, int phia, double lui)
-        {
-            if (dung)
-            {
-                double yy = y + phia * lui;
-                return ((yy, Mai.Zt(yy)), (yy, ZDuoi(yy)));
-            }
-            double s = Doc(y, phia);
-            double c = CosOf(s), sn = s * c; // e = (c, sn), n = (-sn, c)
-            double u0 = y + phia * lui * c, v0 = Mai.Zt(y) + phia * lui * sn;
-            double h = HKeo(y);
-            return ((u0, v0), (u0 + sn * h, v0 - c * h));
-        }
-
-        private List<DoanKeo> DoanNhip(int j)
-        {
-            var a = Cots[j]; var b = Cots[j + 1];
-            var moc = new List<(double Y, bool Dung, bool LaCot)> { (a.Phai + TBich, true, true) };
-            moc.AddRange(MoiNoiNhip(a, b).Select(m => (m.Y, m.Noc, false)));
-            moc.Add((b.Trai - TBich, true, true));
-            var ds = new List<DoanKeo>();
-            string ten = $"K-{a.Truc}-{b.Truc}";
-            for (int i = 0; i + 1 < moc.Count; i++)
-            {
-                var (y0, d0, c0) = moc[i]; var (y1, d1, c1) = moc[i + 1];
-                var trai = c0 ? DauKeo(y0, true, 1, 0) : DauKeo(y0, d0, 1, TBich);
-                var phai = c1 ? DauKeo(y1, true, -1, 0) : DauKeo(y1, d1, -1, TBich);
-                var duoi = new List<(double, double)> { trai.Duoi };
-                foreach (var yn in Cots.SelectMany(c => new[] { c.Trai - KC.NachDai, c.Phai + KC.NachDai }).Where(yn => yn > trai.Duoi.U + 1 && yn < phai.Duoi.U - 1).OrderBy(x => x))
-                    duoi.Add((yn, ZDuoi(yn)));
-                duoi.Add(phai.Duoi);
-                var bien = new List<(double U, double V)> { trai.Tren, phai.Tren };
-                bien.AddRange(Enumerable.Reverse(duoi));
-                double dai = Math.Sqrt(Math.Pow(phai.Tren.U - trai.Tren.U, 2) + Math.Pow(phai.Tren.V - trai.Tren.V, 2));
-                double ym = (trai.Tren.U + phai.Tren.U) / 2;
-                ds.Add(new DoanKeo($"{ten}.{i + 1}", trai.Tren.U, phai.Tren.U, bien.ToArray(), TdKeo(trai.Tren.U + 1), TdKeo(phai.Tren.U - 1), dai));
-                _ = ym;
-            }
-            return ds;
-        }
-
-        private ChanCotKc ChanCot => KC.LoaiMong.Where(t => t.ChanCot != null).OrderByDescending(t => t.NTinhToan).Select(t => t.ChanCot!).FirstOrDefault()
-            ?? new ChanCotKc { LienKet = KC.ChanCot, BanDeX = KC.CotBien.B + 150, BanDeY = KC.CotBien.H + 200, BanDeDay = 20, SoBuLong = 4, DuongKinh = 24, ChieuDaiNeo = 600, BuLong = new() { (-60, -(KC.CotBien.H / 2 + 50)), (60, -(KC.CotBien.H / 2 + 50)), (-60, KC.CotBien.H / 2 + 50), (60, KC.CotBien.H / 2 + 50) } };
-
-        private const double Vua = 50; // vữa không co ngót dưới bản đế
-        private double ZChanCot => KC.ZMatMong + Vua + ChanCot.BanDeDay;
+        // ───────────────────────────── hình học khung (dùng chung HinhHocKhungKc) ─────────────────────────────
+        private HinhHocKhungKc? _hhk;
+        private HinhHocKhungKc HH => _hhk ??= new HinhHocKhungKc(_m);
+        private List<HinhHocKhungKc.CotVe> Cots => HH.Cots;
+        private double Doc(double y, int phia = 1) => HH.Doc(y, phia);
+        private static double CosOf(double s) => HinhHocKhungKc.CosOf(s);
+        private double HKeo(double y) => HH.HKeo(y);
+        private double ZDuoi(double y) => HH.ZDuoi(y);
+        private List<HinhHocKhungKc.MoiNoiVe> MoiNoiNhip(HinhHocKhungKc.CotVe a, HinhHocKhungKc.CotVe b) => HH.MoiNoiNhip(a, b);
+        private List<HinhHocKhungKc.DoanKeo> DoanNhip(int j) => HH.DoanNhip(j);
+        private List<(double Y0, double Y1)> MatDocNhip(HinhHocKhungKc.CotVe a, HinhHocKhungKc.CotVe b) => HH.MatDocNhip(a, b);
+        private ChanCotKc ChanCot => HH.ChanCot;
+        private const double Vua = HinhHocKhungKc.Vua;
+        private double ZChanCot => HH.ZChanCot;
 
         // ───────────────────────────── vẽ ─────────────────────────────
         protected override List<Hinh> TaoHinh(int muc)
@@ -170,7 +86,7 @@ namespace NhaXuong.Drawing.BanVe.KetCau
             return ds;
         }
 
-        private void VeNhip(Hinh hh, CotVe a, CotVe b)
+        private void VeNhip(Hinh hh, HinhHocKhungKc.CotVe a, HinhHocKhungKc.CotVe b)
         {
             int tl = hh.TyLe;
             var doan = DoanNhip(_nhip);
@@ -245,21 +161,10 @@ namespace NhaXuong.Drawing.BanVe.KetCau
             if (vai != null) KyHieuCT(SoChiTietKc.VaiCot, vai.YRay, vai.ZVai, _toChiTiet);
         }
 
-        private double TrucY(CotVe c)
+        private double TrucY(HinhHocKhungKc.CotVe c)
         {
             var t = Luoi.TrucDocChinh.FirstOrDefault(x => x.Ten == c.Truc);
             return t?.ToaDo ?? c.Y;
-        }
-
-        /// <summary>Các mặt dốc phẳng trong nhịp (giữa mặt cột và đỉnh nóc / đáy máng).</summary>
-        private List<(double Y0, double Y1)> MatDocNhip(CotVe a, CotVe b)
-        {
-            var moc = new List<double> { a.Phai };
-            moc.AddRange(Mai.Noc.Where(n => n > a.Phai + 1 && n < b.Trai - 1));
-            moc.Add(b.Trai);
-            var ds = new List<(double, double)>();
-            for (int i = 0; i + 1 < moc.Count; i++) ds.Add((moc[i], moc[i + 1]));
-            return ds;
         }
 
         /// <summary>Chuỗi kích thước song song mặt trên kèo (đo theo phương dốc), cách mặt kèo một khoảng lech (mm thật).</summary>
@@ -289,7 +194,7 @@ namespace NhaXuong.Drawing.BanVe.KetCau
         }
 
         /// <summary>Cột chữ I nhìn trong mặt phẳng khung: bao ngoài, hai đường cánh, đỉnh theo dốc mái, bản đầu cột, bản đế, bu lông neo, sườn tại cao độ cánh kèo.</summary>
-        private void VeCot(CotVe c, int tl)
+        private void VeCot(HinhHocKhungKc.CotVe c, int tl)
         {
             var td = c.Td;
             double z0 = ZChanCot;
@@ -346,7 +251,7 @@ namespace NhaXuong.Drawing.BanVe.KetCau
             }
         }
 
-        private void SuonCot(CotVe c, double v)
+        private void SuonCot(HinhHocKhungKc.CotVe c, double v)
         {
             ChuNhat("KC-BANMA", c.Trai + c.Td.Tf, v - 6, c.Phai - c.Td.Tf, v + 6);
         }
@@ -359,7 +264,7 @@ namespace NhaXuong.Drawing.BanVe.KetCau
         }
 
         /// <summary>Hai đường cánh trong của kèo (song song mặt trên / mặt dưới).</summary>
-        private void VeBanCanh(DoanKeo d)
+        private void VeBanCanh(HinhHocKhungKc.DoanKeo d)
         {
             var b = d.Bien;
             var tren0 = b[0]; var tren1 = b[1];
@@ -372,7 +277,7 @@ namespace NhaXuong.Drawing.BanVe.KetCau
         }
 
         /// <summary>Tên cấu kiện (khung chữ nhật) + tiết diện, nằm giữa bụng kèo, nghiêng theo dốc.</summary>
-        private void VeMaCauKien(DoanKeo d, int tl)
+        private void VeMaCauKien(HinhHocKhungKc.DoanKeo d, int tl)
         {
             var b = d.Bien;
             double um = (b[0].U + b[1].U) / 2;
@@ -426,7 +331,7 @@ namespace NhaXuong.Drawing.BanVe.KetCau
         }
 
         /// <summary>Liên kết cột – kèo: bản bích đứng sát mặt cột, kéo dài dưới cánh dưới kèo, bu lông xuyên cánh cột.</summary>
-        private void VeLienKetCot(CotVe c, int phia)
+        private void VeLienKetCot(HinhHocKhungKc.CotVe c, int phia)
         {
             double yMat = phia > 0 ? c.Phai : c.Trai;
             double yB = yMat + phia * TBich;
@@ -442,7 +347,7 @@ namespace NhaXuong.Drawing.BanVe.KetCau
         }
 
         /// <summary>Mối nối kèo (hai bản bích, bu lông song song trục kèo) hoặc đỉnh nóc (bản bích đứng).</summary>
-        private void VeMoiNoi(MoiNoiVe m)
+        private void VeMoiNoi(HinhHocKhungKc.MoiNoiVe m)
         {
             if (m.Noc)
             {
@@ -505,7 +410,7 @@ namespace NhaXuong.Drawing.BanVe.KetCau
         }
 
         /// <summary>Vai cột thép (công xôn vát), sườn cột tại cánh vai, dầm cầu trục cắt ngang + ray + bu lông dầm – vai.</summary>
-        private void VeVai(VaiCotKc v, CotVe c)
+        private void VeVai(VaiCotKc v, HinhHocKhungKc.CotVe c)
         {
             int g = Math.Sign(v.YRay - v.YCot);
             double mat = g > 0 ? c.Phai : c.Trai, dau = mat + g * v.ConSon;
@@ -549,7 +454,7 @@ namespace NhaXuong.Drawing.BanVe.KetCau
             int sl = SoKhung;
             var doan = DoanNhip(_nhip);
             var hang = new List<string[]> { new[] { "KÝ HIỆU", "TIẾT DIỆN", "DÀI (mm)", "SL", "KG/CK" } };
-            var cotCuaTo = new List<CotVe> { a };
+            var cotCuaTo = new List<HinhHocKhungKc.CotVe> { a };
             if (_nhip + 1 == Cots.Count - 1) cotCuaTo.Add(b);
             foreach (var c in cotCuaTo)
             {

@@ -42,6 +42,12 @@ namespace NhaXuong.Drawing.BanVe.KetCau
                 int nhip = j;
                 ds.Add(($"KC-KHUNG-TK-{j + 1}", KhungTrienKhaiKc.TenBanVe, (tc, kh) => new KhungTrienKhaiKc(m, chuan, tc, nhip, CT(kh)).Tao()));
             }
+            int soCk = ChiTietCauKienKc.SoTo(m);
+            for (int j = 0; j < soCk; j++)
+            {
+                int so = j;
+                ds.Add(($"KC-CK-{j + 1}", ChiTietCauKienKc.TenBanVe, (tc, kh) => new ChiTietCauKienKc(m, chuan, tc, so, kh.TryGetValue("KC-KHUNG-TK-1", out var t) ? t : "--").Tao()));
+            }
             ds.AddRange(new List<(string Duoi, string Ten, Func<TuyChonMatBang, Dictionary<string, string>, ToBanVe> Tao)>
             {
                 ("KC-MB-MAI", MatBangMaiKc.TenBanVe, (tc, kh) => new MatBangMaiKc(m, chuan, tc, CT(kh)).Tao()),

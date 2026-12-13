@@ -224,7 +224,7 @@ namespace NhaXuong.Drawing.BanVe.KetCau
                     // Mã thanh ở giữa, lệch sang trái/phải
                     double nu = -dv / l, nv = du / l;
                     if (nv < 0) { nu = -nu; nv = -nv; }
-                    Chu(t.Ma, (a.Y + b.Y) / 2 + nu * 2.5 * hh.TyLe, (a.Z + b.Z) / 2 + nv * 2.5 * hh.TyLe, 1.8, CanLe.Giua, batBuoc: true);
+                    Chu($"[{t.Ma}]", (a.Y + b.Y) / 2 + nu * 2.5 * hh.TyLe, (a.Z + b.Z) / 2 + nv * 2.5 * hh.TyLe, 1.8, CanLe.Giua, batBuoc: true);
                 }
                 foreach (var n in k.Nut)
                 {
@@ -258,13 +258,13 @@ namespace NhaXuong.Drawing.BanVe.KetCau
         protected override List<BangChuanBi> ChuanBiBang()
         {
             var k = KC.KhungDienHinh;
-            var hang = new List<string[]> { new[] { "THANH", "NÚT", "TIẾT DIỆN ĐẦU → CUỐI", "L (mm)", "LIÊN KẾT" } };
+            var hang = new List<string[]> { new[] { "PHẦN TỬ TÍNH", "NÚT", "TIẾT DIỆN ĐẦU → CUỐI", "L (mm)", "LIÊN KẾT" } };
             foreach (var t in k.Thanh)
             {
                 var a = k.TimNut(t.NutDau); var b = k.TimNut(t.NutCuoi);
                 double l = Math.Sqrt((b.Y - a.Y) * (b.Y - a.Y) + (b.Z - a.Z) * (b.Z - a.Z));
                 string lk = (t.KhopDau ? "khớp" : "cứng") + " – " + (t.KhopCuoi ? "khớp" : "cứng");
-                hang.Add(new[] { t.Ma, $"{t.NutDau}–{t.NutCuoi}", t.Vat ? $"{t.TietDienDau.Ten} → {t.TietDienCuoi.Ten}" : t.TietDienDau.Ten, So(l, "0"), lk });
+                hang.Add(new[] { $"[{t.Ma}]", $"{t.NutDau}–{t.NutCuoi}", t.Vat ? $"{t.TietDienDau.Ten} → {t.TietDienCuoi.Ten}" : t.TietDienDau.Ten, So(l, "0"), lk });
             }
             var ds = new List<BangChuanBi> { Bang($"BẢNG THANH KHUNG {k.Ten}", new double[] { 26, 16, 82, 20, 41 }, new[] { true, true, true, true, true }, hang) };
             var nut = new List<string[]> { new[] { "NÚT", "Y (mm)", "Z (mm)", "GỐI", "MÔ TẢ" } };
@@ -280,6 +280,7 @@ namespace NhaXuong.Drawing.BanVe.KetCau
                 KC.GhiChuNguonTietDien,
                 $"Chân cột {(KC.ChanCot == LienKetGoi.Ngam ? "ngàm" : "khớp")}: {KC.CanCuChanCot}.",
                 "Sơ đồ tính: nút trên đường tim cột / tim kèo; Y tính từ trục đầu, Z theo cao độ ±0.000. Vòng tròn nhỏ ở đầu thanh: khớp xoay trong mặt phẳng khung.",
+                "Mã trong ngoặc vuông [K-A-B-1] là phần tử tính toán; mã cấu kiện gia công (C-A, K-A-B.1 …) xem tờ mặt đứng triển khai khung và tờ chi tiết cấu kiện.",
                 $"Vòng tròn số: chi tiết liên kết, xem tờ {_toChiTiet}.",
             }));
             return ds;

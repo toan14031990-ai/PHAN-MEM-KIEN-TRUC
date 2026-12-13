@@ -302,8 +302,8 @@ namespace NhaXuong.Tests
         // ───────────── Bản vẽ ─────────────
 
         [Theory]
-        [InlineData(Mau1, 9)]
-        [InlineData(Mau2, 10)]
+        [InlineData(Mau1, 11)]
+        [InlineData(Mau2, 16)]
         [InlineData(Mau3, 9)]
         public void BoBanVeKetCau_DuToVaTuKiemTraSach(string tep, int soTo)
         {
@@ -357,6 +357,45 @@ namespace NhaXuong.Tests
             Assert.All(h.Zip(h.Skip(1)), p => Assert.True(p.First - p.Second <= 160));
             Assert.Equal(80, CauTaoLienKetKc.ChieuDaiBuLong(40, 20));
             Assert.Equal(140, CauTaoLienKetKc.KhoangCachDay(280));
+        }
+        [Theory]
+        [InlineData(Mau1)]
+        [InlineData(Mau2)]
+        public void ChiTietCauKien_MoiCauKienMotTo_LoKhopBuLong(string tep)
+        {
+            var m = Dung(tep);
+            var c = ChuanBanVe.MacDinh();
+            var hh = new HinhHocKhungKc(m);
+            var ck = hh.DanhSachCauKien();
+            var ds = BoBanVeKetCau.Lap(m, c, new TuyChonMatBang { Ngay = "01/01/2027" }).Where(d => d.Duoi.StartsWith("KC-CK-")).ToList();
+            Assert.Equal(ck.Count, ds.Count);
+            // Mọi cấu kiện trên mặt đứng triển khai khung đều có tờ chi tiết (cùng mã)
+            var maCk = ck.SelectMany(x => x.Ma).ToHashSet();
+            var tk = BoBanVeKetCau.Lap(m, c, new TuyChonMatBang { Ngay = "01/01/2027" }).Where(d => d.Duoi.StartsWith("KC-KHUNG-TK-")).ToList();
+            foreach (var muc in tk)
+                foreach (var nd in muc.Tao().ThucThe.OfType<NhaXuong.Drawing.TrungGian.Chu>().Select(x => x.NoiDung).Where(x => x.StartsWith("C-") || x.StartsWith("K-")))
+                    if (System.Text.RegularExpressions.Regex.IsMatch(nd, @"^[CK]-[A-Z0-9.\-]+$")) Assert.Contains(nd, maCk);
+            foreach (var x in ck)
+            {
+                // Lỗ khoan trên bản thép (toạ độ) khớp số lỗ khai báo, nằm trong tấm
+                foreach (var t in x.Tam.Where(t => t.Lo.Count > 0))
+                {
+                    Assert.Equal(t.SoLo, t.Lo.Count);
+                    Assert.All(t.Lo, p => Assert.True(p.X > 0 && p.X < t.Rong && p.Y > 0 && p.Y < t.Dai, $"{x.Ma[0]} chi tiết {t.Ma}: lỗ ra ngoài tấm"));
+                }
+                // Kèo: số bu lông liên kết đầu cột = số lỗ bản bích đầu cột
+                if (x.Doan != null)
+                    foreach (var b in x.BuLong.Where(b => b.ViTri.Contains("cột")))
+                        Assert.Contains(x.Tam, t => t.Ten.Contains("cột") && t.SoLo == b.SL);
+            }
+            foreach (var muc in ds)
+            {
+                var to = muc.Tao();
+                var chu = to.ThucThe.OfType<NhaXuong.Drawing.TrungGian.Chu>().Select(x => x.NoiDung).ToList();
+                Assert.Contains(chu, x => x.StartsWith("BẢNG CHI TIẾT"));
+                Assert.Contains(chu, x => x.StartsWith("CHI TIẾT ") && x.Contains("– PL"));
+                Assert.True(to.ThucThe.OfType<NhaXuong.Drawing.TrungGian.KichThuocThang>().Count() >= 30, $"{muc.Duoi}: quá ít kích thước");
+            }
         }
 }
 }
