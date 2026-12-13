@@ -127,6 +127,18 @@ namespace NhaXuong.GiaoDien
                 _canDung.Add(p);
                 _tab.TabPages.Add(p);
             }
+            // Trang "Nhập thông số thiết kế" (khối nhà) luôn đứng đầu, chữ đỏ và được mở sẵn.
+            _trangChinh = _trang.FirstOrDefault(kv => kv.Value.Nhom.Any(n => n.DuongDan == "khoiNha")).Key;
+            if (_trangChinh != null)
+            {
+                _tab.TabPages.Remove(_trangChinh);
+                _trangChinh.Text = "  " + _trangChinh.Text + "  "; // chừa chỗ cho chữ đậm
+                _tab.TabPages.Insert(0, _trangChinh);
+                _tab.SelectedIndex = 0;
+            }
+            _tab.DrawMode = TabDrawMode.OwnerDrawFixed;
+            _tab.SizeMode = TabSizeMode.Normal;
+            _tab.DrawItem += VeTieuDeTab;
             _tab.SelectedIndexChanged += (_, _) => { if (_tab.SelectedTab != null && _canDung.Contains(_tab.SelectedTab)) DungTrang(_tab.SelectedTab); };
 
             Controls.Add(tach);
@@ -136,6 +148,18 @@ namespace NhaXuong.GiaoDien
             ss.Items.Add(_trangThai);
             Controls.Add(ss);
             CapNhatTrangThai();
+        }
+
+        private TabPage? _trangChinh;
+
+        private void VeTieuDeTab(object? sender, DrawItemEventArgs e)
+        {
+            var p = _tab.TabPages[e.Index];
+            bool chinh = p == _trangChinh, chon = e.Index == _tab.SelectedIndex;
+            using (var nen = new SolidBrush(chon ? SystemColors.Window : SystemColors.Control)) e.Graphics.FillRectangle(nen, e.Bounds);
+            using var f = new Font(_tab.Font, chinh ? FontStyle.Bold : FontStyle.Regular);
+            TextRenderer.DrawText(e.Graphics, p.Text.Replace("&&", "&"), f, e.Bounds, chinh ? Color.FromArgb(200, 0, 0) : SystemColors.ControlText,
+                TextFormatFlags.HorizontalCenter | TextFormatFlags.VerticalCenter | TextFormatFlags.SingleLine | TextFormatFlags.NoPrefix);
         }
 
         private TabPage DungTrangMau()
