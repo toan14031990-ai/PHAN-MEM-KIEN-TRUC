@@ -35,7 +35,7 @@ namespace NhaXuong.Drawing.BanVe.KetCau
             var kt = _c.KichThuoc;
             var hop = HopNha;
             double d0 = kt.KhoangCachDenNha * _s, dl = kt.KhoangCachLop * _s;
-            var ngang = Luoi.TrucNgang; var doc = Luoi.TrucDoc;
+            var ngang = TrucNgangCoVp; var doc = TrucDocCoVp;
             var n2 = ngang.Where(t => !t.LaTrucPhu).Select(t => t.ToaDo).ToList();
             var d2 = doc.Where(t => !t.LaTrucPhu).Select(t => t.ToaDo).ToList();
             var ctX = new List<double> { hop.XMin, hop.XMax }.Concat(ngang.Select(t => t.ToaDo)).Concat(DiemChiTietX).ToList();

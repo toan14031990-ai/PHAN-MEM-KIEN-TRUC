@@ -437,6 +437,9 @@
   "kienTruc.khuVeSinh[].rong": { "nhan": "NHẬP CHIỀU RỘNG", "donVi": "mm", "goiY": "Theo chiều rộng nhà" },
   "kienTruc.khuVeSinh[].cao": { "nhan": "Chiều cao vách", "donVi": "mm", "goiY": "" },
   "kienTruc.khuVeSinh[].tang": { "nhan": "Tầng", "donVi": "", "goiY": "1 = tầng trệt" },
+  "khoiVanPhong.viTri": { "nhan": "VỊ TRÍ: TRONG / NGOÀI XƯỞNG", "donVi": "", "goiY": "Ngoài xưởng: khối riêng ghép một mặt nhà, có lưới cột V1, V2…, móng, mái riêng, tách xưởng bằng khe lún" },
+  "khoiVanPhong.matGhep": { "nhan": "GHÉP VÀO MẶT NHÀ", "donVi": "", "goiY": "Chỉ dùng khi ngoài xưởng. Mặt trước = phía trục A" },
+  "khoiVanPhong.kheLun": { "nhan": "Khe lún", "donVi": "mm", "goiY": "Ngoài xưởng: khe giữa mép bao che xưởng và mép cột văn phòng" },
   "khoiVanPhong.vachKinhMatTien": {
    "nhan": "VÁCH KÍNH MẶT TIỀN",
    "donVi": "",
@@ -445,12 +448,12 @@
   "khoiVanPhong.dai": {
    "nhan": "NHẬP CHIỀU DÀI văn phòng",
    "donVi": "mm",
-   "goiY": "Theo chiều dài nhà, tính từ trục ngang bắt đầu; phần mềm làm tròn tới trục gần nhất"
+   "goiY": "Theo chiều dài nhà, tính từ trục ngang bắt đầu; phần mềm làm tròn tới trục gần nhất (ngoài xưởng ghép hồi: là chiều sâu)"
   },
   "khoiVanPhong.rong": {
    "nhan": "NHẬP CHIỀU RỘNG văn phòng",
    "donVi": "mm",
-   "goiY": "Theo chiều rộng nhà, tính từ trục dọc bắt đầu; phần mềm làm tròn tới trục gần nhất"
+   "goiY": "Theo chiều rộng nhà, tính từ trục dọc bắt đầu; phần mềm làm tròn tới trục gần nhất (ngoài xưởng mặt trước/sau: là chiều sâu)"
   },
   "khoiVanPhong.tuTrucNgang": {
    "nhan": "BẮT ĐẦU TỪ TRỤC NGANG",
@@ -1984,6 +1987,12 @@
   }
  },
  "luaChon": {
+  "ViTriKhoiVanPhong.TrongXuong": "Trong xưởng",
+  "ViTriKhoiVanPhong.NgoaiXuong": "Ngoài xưởng (khối riêng)",
+  "MatGhepVanPhong.MatTruoc": "Mặt trước (trục A)",
+  "MatGhepVanPhong.MatSau": "Mặt sau (trục dọc cuối)",
+  "MatGhepVanPhong.HoiDau": "Hồi đầu (trục 1)",
+  "MatGhepVanPhong.HoiCuoi": "Hồi cuối (trục ngang cuối)",
   "BanLeCua.Phai": "Phải",
   "BanLeCua.Trai": "Trái",
   "CheDoKheNhiet.Khong": "Không đặt khe",
@@ -2113,7 +2122,7 @@
   {
    "ten": "Văn phòng",
    "coKhaiBao": "khoiVanPhong",
-   "noiBat": [ "khoiVanPhong.dai", "khoiVanPhong.rong", "khoiVanPhong.vachKinhMatTien", "khoiVanPhong.chieuCaoTang", "khoiVanPhong.soTang", "khoiVanPhong.tuTrucNgang", "khoiVanPhong.tuTrucDoc" ],
+   "noiBat": [ "khoiVanPhong.viTri", "khoiVanPhong.matGhep", "khoiVanPhong.dai", "khoiVanPhong.rong", "khoiVanPhong.vachKinhMatTien", "khoiVanPhong.chieuCaoTang", "khoiVanPhong.soTang", "khoiVanPhong.tuTrucNgang", "khoiVanPhong.tuTrucDoc" ],
    "nhom": [
     {
      "duongDan": "khoiVanPhong"

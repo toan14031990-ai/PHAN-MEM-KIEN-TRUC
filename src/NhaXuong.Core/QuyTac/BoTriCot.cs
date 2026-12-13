@@ -151,16 +151,15 @@ namespace NhaXuong.Core.QuyTac
             var vp = ct.KhoiVanPhong;
             if (vp != null)
             {
-                var a = luoi.Tim(vp.TuTrucNgang); var b = luoi.Tim(vp.DenTrucNgang);
-                var c = luoi.Tim(vp.TuTrucDoc); var d = luoi.Tim(vp.DenTrucDoc);
-                if (a != null && b != null && c != null && d != null)
+                var vung = VungVanPhong.Tinh(ct, luoi, qt);
+                if (vung != null)
                 {
-                    foreach (var tn in luoi.TrucNgang.Where(t => t.ToaDo >= a.ToaDo - 0.5 && t.ToaDo <= b.ToaDo + 0.5))
-                        foreach (var td in luoi.TrucDoc.Where(t => t.ToaDo >= c.ToaDo - 0.5 && t.ToaDo <= d.ToaDo + 0.5))
+                    foreach (var tn in vung.TrucNgang)
+                        foreach (var td in vung.TrucDoc)
                         {
                             // Đã có cột (khung, hồi, cột đôi khe nhiệt) phục vụ giao trục này: cột lệch trục tối đa ~ nửa khe/lùi đầu hồi.
                             const double dungSai = 600;
-                            bool daCo = ds.Any(q => Math.Abs(q.Y - td.ToaDo) <= q.KichThuocY / 2 + dungSai &&
+                            bool daCo = !vung.NgoaiXuong && ds.Any(q => Math.Abs(q.Y - td.ToaDo) <= q.KichThuocY / 2 + dungSai &&
                                                     Math.Abs(q.X - tn.ToaDo) <= q.KichThuocX / 2 + dungSai);
                             if (!daCo) ds.Add(new CotDinhVi(LoaiCot.VanPhong, tn.ToaDo, td.ToaDo, kVp.B, kVp.H, tn.Ten, td.Ten, false));
                         }

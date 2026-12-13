@@ -533,7 +533,7 @@ namespace NhaXuong.Core.KetCau
             }
 
             // Giằng cột: mỗi hàng cột dọc, trong khoang giằng (bỏ khoang thuộc khối văn phòng)
-            var vp = _kt.VanPhong;
+            var vp = _kt.VungVanPhong?.NgoaiXuong == true ? null : _kt.VanPhong;
             foreach (var t in doc)
             {
                 var cotHang = _cot.Where(c => c.TrucDoc == t.Ten && c.Loai is LoaiCot.Bien or LoaiCot.Giua).ToList();

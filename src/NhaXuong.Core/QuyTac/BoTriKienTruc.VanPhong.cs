@@ -26,7 +26,8 @@ namespace NhaXuong.Core.QuyTac
             var q = _q.VanPhong;
             var tn = vp.TuongNgoai ?? q.TuongNgoai;
             var tt = vp.TuongTrong ?? q.TuongTrong;
-            bool bL = x0 < 1, bR = x1 > L - 1, bD = y0 < 1, bT = y1 > B - 1;
+            var vung = _kq.VungVanPhong!;
+            bool bL = vung.ChungTrai, bR = vung.ChungPhai, bD = vung.ChungDuoi, bT = vung.ChungTren;
             double H = vp.TongChieuCao, h = tn.Day / 2;
 
             // 1. Tường bao khối văn phòng ở các cạnh không trùng tường bao xưởng: tim trên trục, cao hết khối văn phòng.
@@ -36,10 +37,13 @@ namespace NhaXuong.Core.QuyTac
                 VatLieu = DoiVatLieu(tn.VatLieu), CaoXay = H, TangTu = 1, TangDen = vp.SoTang, Nguon = "khoiVanPhong",
                 GiangTuong = Enumerable.Range(1, vp.SoTang).Select(i => Enumerable.Range(1, i).Sum(k => vp.CaoTang(k))).ToList(),
             });
-            if (!bL) TuongVp(vp.TuTrucNgang, new(x0, y0 - (bD ? 0 : h)), new(x0, y1 + (bT ? 0 : h)), new(1, 0), vp.TuTrucNgang);
-            if (!bR) TuongVp(vp.DenTrucNgang, new(x1, y0 - (bD ? 0 : h)), new(x1, y1 + (bT ? 0 : h)), new(-1, 0), vp.DenTrucNgang);
-            if (!bD) TuongVp(vp.TuTrucDoc, new(x0 - (bL ? 0 : h), y0), new(x1 + (bR ? 0 : h), y0), new(0, 1), vp.TuTrucDoc);
-            if (!bT) TuongVp(vp.DenTrucDoc, new(x0 - (bL ? 0 : h), y1), new(x1 + (bR ? 0 : h), y1), new(0, -1), vp.DenTrucDoc);
+            // Ngoài xưởng: cạnh chung là tường bao xưởng (mép ngoài cách trục bc), tường văn phòng dừng ở mép đó.
+            double eD = vung.NgoaiXuong && bD ? bc : 0, eT = vung.NgoaiXuong && bT ? bc : 0, eL = vung.NgoaiXuong && bL ? bc : 0, eR = vung.NgoaiXuong && bR ? bc : 0;
+            string n0 = vung.TenCanh(0), n1 = vung.TenCanh(1), n2 = vung.TenCanh(2), n3 = vung.TenCanh(3);
+            if (!bL) TuongVp(n0, new(x0, y0 - (bD ? -eD : h)), new(x0, y1 + (bT ? -eT : h)), new(1, 0), n0);
+            if (!bR) TuongVp(n1, new(x1, y0 - (bD ? -eD : h)), new(x1, y1 + (bT ? -eT : h)), new(-1, 0), n1);
+            if (!bD) TuongVp(n2, new(x0 - (bL ? -eL : h), y0), new(x1 + (bR ? -eR : h), y0), new(0, 1), n2);
+            if (!bT) TuongVp(n3, new(x0 - (bL ? -eL : h), y1), new(x1 + (bR ? -eR : h), y1), new(0, -1), n3);
 
             // 2. Hành lang giữa chạy theo cạnh dài, mép hành lang đặt trên trục trong (để cột nằm trong vách) nếu có.
             _vpTheoY = (y1 - y0) >= (x1 - x0);
@@ -249,7 +253,8 @@ namespace NhaXuong.Core.QuyTac
             var (x0, y0, x1, y1) = _kq.VanPhong!.Value;
             double nuaVach = (vp.TuongTrong ?? q.TuongTrong).Day / 2;
             const string nguon = "khoiVanPhong (tự bố trí)";
-            bool LaNgoaiNha(Diem2 p) => p.X < 1 || p.X > L - 1 || p.Y < 1 || p.Y > B - 1;
+            var vung = _kq.VungVanPhong!;
+            bool LaNgoaiNha(Diem2 p) => vung.LaMatNgoai(p.X, p.Y, L, B);
 
             for (int t = 1; t <= vp.SoTang; t++)
             {
@@ -306,7 +311,7 @@ namespace NhaXuong.Core.QuyTac
                         var giua = (a + b) * 0.5;
                         if (!LaNgoaiNha(giua)) continue;
                         bool ngang = Math.Abs(a.Y - b.Y) < 1;
-                        var w = TimTuong(x => x.Loai == LoaiTuong.BaoChe && x.Ngang == ngang, giua, t);
+                        var w = TimTuong(x => x.Loai is LoaiTuong.BaoChe or LoaiTuong.VanPhong && x.Ngang == ngang, giua, t);
                         if (w == null) continue;
                         double sa = ngang ? a.X : a.Y, sb = ngang ? b.X : b.Y, dai = sb - sa;
                         if (vp.VachKinhMatTien)

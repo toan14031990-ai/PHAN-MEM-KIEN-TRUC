@@ -294,6 +294,8 @@ namespace NhaXuong.Structural.TaiTrong
             var vp = l.M.CongTrinh.KhoiVanPhong;
             var kq = new List<(int, double)>();
             if (vp == null || l.M.KienTruc.VanPhong == null) return kq;
+            // Văn phòng ngoài xưởng là khối BTCT riêng (tách khe lún): không truyền tải sàn vào khung ngang xưởng.
+            if (vp.LaNgoaiXuong()) return kq;
             double z = vp.CotNenTang1;
             for (int t = 1; t < vp.SoTang; t++) { z += vp.CaoTang(t); kq.Add((t + 1, M_(z))); }
             // Sàn mái văn phòng riêng nếu đỉnh văn phòng thấp hơn đáy kèo đủ nhiều

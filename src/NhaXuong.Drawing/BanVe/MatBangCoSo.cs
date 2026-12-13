@@ -55,6 +55,33 @@ namespace NhaXuong.Drawing.BanVe
         protected double DaiNha => Luoi.ChieuDai;
         protected double RongNha => Luoi.ChieuRong;
 
+        /// <summary>Khối văn phòng ngoài xưởng (null nếu không có hoặc nằm trong xưởng).</summary>
+        protected VungVanPhong? VpNgoai => _m.KienTruc.VungVanPhong is { NgoaiXuong: true } v ? v : null;
+        /// <summary>Hộp nhà gồm cả khối văn phòng ngoài xưởng (mép ngoài bao che / mép ngoài tường văn phòng).</summary>
+        protected Hop HopNhaCoVp
+        {
+            get
+            {
+                double b = BaoChe, x0 = -b, y0 = -b, x1 = DaiNha + b, y1 = RongNha + b;
+                if (VpNgoai is { } v)
+                {
+                    const double t = 150;
+                    x0 = Math.Min(x0, v.X0 - t); y0 = Math.Min(y0, v.Y0 - t); x1 = Math.Max(x1, v.X1 + t); y1 = Math.Max(y1, v.Y1 + t);
+                }
+                return new Hop(x0, y0, x1, y1);
+            }
+        }
+        /// <summary>Trục ngang để vẽ: trục xưởng + trục riêng của văn phòng ngoài xưởng (ghép hồi).</summary>
+        protected List<Truc> TrucNgangCoVp => GhepTruc(Luoi.TrucNgang, VpNgoai?.TrucNgang);
+        /// <summary>Trục dọc để vẽ: trục xưởng + trục riêng của văn phòng ngoài xưởng (ghép mặt trước / sau).</summary>
+        protected List<Truc> TrucDocCoVp => GhepTruc(Luoi.TrucDoc, VpNgoai?.TrucDoc);
+        protected static List<Truc> GhepTruc(List<Truc> xuong, List<Truc>? vp)
+        {
+            var ds = xuong.ToList();
+            if (vp != null) ds.AddRange(vp.Where(t => xuong.All(x => x.Ten != t.Ten)));
+            return ds.OrderBy(t => t.ToaDo).ToList();
+        }
+
         /// <summary>Tên in dưới hình vẽ.</summary>
         protected abstract string TieuDeTo { get; }
         protected virtual string TenToKhungTen => TieuDeTo;

@@ -220,6 +220,9 @@ namespace NhaXuong.Core.QuyTac
         public List<NhomCua> ThongKeCua { get; set; } = new();
         /// <summary>Hộp khối văn phòng theo trục (null nếu không có).</summary>
         public (double X0, double Y0, double X1, double Y1)? VanPhong { get; set; }
+        /// <summary>Phạm vi, lưới trục và cạnh chung với xưởng của khối văn phòng (trong hoặc ngoài xưởng).</summary>
+        [System.Text.Json.Serialization.JsonIgnore]
+        public VungVanPhong? VungVanPhong { get; set; }
         public double HuongBac { get; set; }
         public double CaoMatPhangCat { get; set; } = 1000;
         /// <summary>Mái, máng xối, ống thoát nước, cửa trời, cao độ (mốc 3).</summary>

@@ -16,10 +16,18 @@ namespace NhaXuong.Core.KetCau
             var kvp = _ct.KhoiVanPhong;
             if (kvp == null || _kt.VanPhong is not (double ax, double ay, double bx, double by)) return;
             double x0 = Math.Min(ax, bx), x1 = Math.Max(ax, bx), y0 = Math.Min(ay, by), y1 = Math.Max(ay, by);
+            var vung = _kt.VungVanPhong;
+            bool ngoai = vung?.NgoaiXuong == true;
+            // Ngoài xưởng: kết cấu văn phòng là khối riêng, phạm vi theo lưới cột văn phòng (không gồm hàng cột xưởng, tách bằng khe lún).
+            if (ngoai && vung!.TrucNgang.Count > 1 && vung.TrucDoc.Count > 1)
+            {
+                x0 = vung.TrucNgang.Min(t => t.ToaDo); x1 = vung.TrucNgang.Max(t => t.ToaDo);
+                y0 = vung.TrucDoc.Min(t => t.ToaDo); y1 = vung.TrucDoc.Max(t => t.ToaDo);
+            }
             _m.PhamViVanPhong = (x0, y0, x1, y1);
             _m.SanDay = _kb.VanPhong?.SanDay ?? _q.VanPhong.SanDay;
             double dayKeoMin = double.MaxValue;
-            for (double y = y0; y <= y1; y += 250) dayKeoMin = Math.Min(dayKeoMin, Mai.Zt(y) - _m.Keo.H / Mai.CosAlpha);
+            if (!ngoai) for (double y = y0; y <= y1; y += 250) dayKeoMin = Math.Min(dayKeoMin, Mai.Zt(y) - _m.Keo.H / Mai.CosAlpha);
             double z = kvp.CotNenTang1;
             for (int t = 1; t <= kvp.SoTang; t++)
             {
@@ -27,8 +35,8 @@ namespace NhaXuong.Core.KetCau
                 if (t == kvp.SoTang && z > dayKeoMin - 300) break; // mái văn phòng là mái xưởng
                 _m.SanVanPhong.Add((t + 1, z));
             }
-            var gx = _l.TrucNgang.Where(tr => tr.ToaDo >= x0 - 1 && tr.ToaDo <= x1 + 1).Select(tr => tr.ToaDo).ToList();
-            var gy = _l.TrucDoc.Where(tr => tr.ToaDo >= y0 - 1 && tr.ToaDo <= y1 + 1).Select(tr => tr.ToaDo).ToList();
+            var gx = (vung?.TrucNgang ?? _l.TrucNgang.Where(tr => tr.ToaDo >= x0 - 1 && tr.ToaDo <= x1 + 1).ToList()).Select(tr => tr.ToaDo).ToList();
+            var gy = (vung?.TrucDoc ?? _l.TrucDoc.Where(tr => tr.ToaDo >= y0 - 1 && tr.ToaDo <= y1 + 1).ToList()).Select(tr => tr.ToaDo).ToList();
             double lMax = 0;
             for (int i = 0; i + 1 < gx.Count; i++) lMax = Math.Max(lMax, gx[i + 1] - gx[i]);
             for (int i = 0; i + 1 < gy.Count; i++) lMax = Math.Max(lMax, gy[i + 1] - gy[i]);
@@ -79,6 +87,13 @@ namespace NhaXuong.Core.KetCau
             var cungY = _cot.Where(o => Math.Abs(o.Y - c.Y) < 600 && o.Loai != LoaiCot.VanPhong).Select(o => o.X);
             var cungX = _cot.Where(o => Math.Abs(o.X - c.X) < 600 && o.Loai != LoaiCot.VanPhong).Select(o => o.Y);
             if (c.Loai == LoaiCot.VanPhong) { cungY = _cot.Where(o => Math.Abs(o.Y - c.Y) < 600).Select(o => o.X); cungX = _cot.Where(o => Math.Abs(o.X - c.X) < 600).Select(o => o.Y); }
+            if (c.Loai == LoaiCot.VanPhong && _kt.VungVanPhong?.NgoaiXuong == true && _m.PhamViVanPhong is (double vx0, double vy0, double vx1, double vy1))
+            {
+                // Văn phòng ngoài xưởng: khối riêng, diện chịu tải chỉ trong lưới cột văn phòng.
+                cungY = _cot.Where(o => o.Loai == LoaiCot.VanPhong && Math.Abs(o.Y - c.Y) < 600).Select(o => o.X);
+                cungX = _cot.Where(o => o.Loai == LoaiCot.VanPhong && Math.Abs(o.X - c.X) < 600).Select(o => o.Y);
+                L0 = vx0; L1 = vx1; B0 = vy0; B1 = vy1;
+            }
             double tx = NuaKe(cungY, c.X, L0, L1), ty = NuaKe(cungX, c.Y, B0, B1);
             if (c.Loai == LoaiCot.Hoi) tx = Math.Min(tx, 3000);
             double dt = tx * ty / 1e6;

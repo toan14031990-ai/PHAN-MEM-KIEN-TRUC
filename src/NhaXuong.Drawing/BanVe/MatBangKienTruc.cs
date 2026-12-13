@@ -64,7 +64,7 @@ namespace NhaXuong.Drawing.BanVe
             }
         }
 
-        protected override Hop HopNha => LaVp ? HopVp : new Hop(-BaoChe, -BaoChe, DaiNha + BaoChe, RongNha + BaoChe);
+        protected override Hop HopNha => LaVp ? HopVp : HopNhaCoVp;
 
         private double NgoaiNhaToiDa => Math.Max(NgoaiDocXe, KT.Nen.Ram.Select(r => r.Bien.Max(p => KhoangRaNgoai(p))).DefaultIfEmpty(0).Max());
         private double KhoangRaNgoai(Diem2 p) => Math.Max(Math.Max(KT.Nen.XMin - p.X, p.X - KT.Nen.XMax), Math.Max(KT.Nen.YMin - p.Y, p.Y - KT.Nen.YMax));
@@ -425,8 +425,8 @@ namespace NhaXuong.Drawing.BanVe
 
         // ───────────────────────────── lưới trục, kích thước ─────────────────────────────
 
-        private List<Truc> TrucNgangVe => LaVp ? Luoi.TrucNgang.Where(t => t.ToaDo >= KT.VanPhong!.Value.X0 - 1 && t.ToaDo <= KT.VanPhong.Value.X1 + 1).ToList() : Luoi.TrucNgang;
-        private List<Truc> TrucDocVe => LaVp ? Luoi.TrucDoc.Where(t => t.ToaDo >= KT.VanPhong!.Value.Y0 - 1 && t.ToaDo <= KT.VanPhong.Value.Y1 + 1).ToList() : Luoi.TrucDoc;
+        private List<Truc> TrucNgangVe => LaVp ? GhepTruc(Luoi.TrucNgang.Where(t => t.ToaDo >= KT.VanPhong!.Value.X0 - 1 && t.ToaDo <= KT.VanPhong.Value.X1 + 1).ToList(), VpNgoai?.TrucNgang) : TrucNgangCoVp;
+        private List<Truc> TrucDocVe => LaVp ? GhepTruc(Luoi.TrucDoc.Where(t => t.ToaDo >= KT.VanPhong!.Value.Y0 - 1 && t.ToaDo <= KT.VanPhong.Value.Y1 + 1).ToList(), VpNgoai?.TrucDoc) : TrucDocCoVp;
 
         private double _tamDuoi, _tamTren, _tamTrai, _tamPhai;
 

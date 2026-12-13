@@ -179,24 +179,33 @@ namespace NhaXuong.Core.KiemTra
                 if (string.IsNullOrWhiteSpace(vp.TuTrucDoc) && dsD.Count > 0) vp.TuTrucDoc = dsD[0].Ten;
                 if (string.IsNullOrWhiteSpace(vp.DenTrucNgang) && vp.Dai is not > 0) { int j = dsN.FindIndex(t => t.Ten == vp.TuTrucNgang); if (j >= 0 && j + 1 < dsN.Count) vp.DenTrucNgang = dsN[j + 1].Ten; }
                 if (string.IsNullOrWhiteSpace(vp.DenTrucDoc) && vp.Rong is not > 0) { int j = dsD.FindIndex(t => t.Ten == vp.TuTrucDoc); if (j >= 0 && j + 1 < dsD.Count) vp.DenTrucDoc = dsD[j + 1].Ten; }
+                // Ngoài xưởng: chỉ chốt trục dọc theo mặt ghép; chiều còn lại là chiều sâu khối văn phòng (trục riêng V1, V2…).
+                bool ngoai = vp.LaNgoaiXuong(), hoi = vp.MatGhep is MatGhepVanPhong.HoiDau or MatGhepVanPhong.HoiCuoi;
+                bool chotN = !ngoai || !hoi, chotD = !ngoai || hoi;
                 string tuN = vp.TuTrucNgang, tuD = vp.TuTrucDoc;
-                var dn = Chot(luoi.TrucNgang.ToList(), ref tuN, vp.Dai, "tuTrucNgang", "dai", "ngang");
+                var dn = chotN ? Chot(luoi.TrucNgang.ToList(), ref tuN, vp.Dai, "tuTrucNgang", "dai", "ngang") : null;
                 if (dn != null) { vp.TuTrucNgang = tuN; vp.DenTrucNgang = dn.Ten; }
-                var dd = Chot(luoi.TrucDoc.ToList(), ref tuD, vp.Rong, "tuTrucDoc", "rong", "dọc");
+                var dd = chotD ? Chot(luoi.TrucDoc.ToList(), ref tuD, vp.Rong, "tuTrucDoc", "rong", "dọc") : null;
                 if (dd != null) { vp.TuTrucDoc = tuD; vp.DenTrucDoc = dd.Ten; }
+                if (ngoai)
+                {
+                    double sau = (hoi ? vp.Dai : vp.Rong) ?? VungVanPhong.SauMacDinh;
+                    tb.ThongTin("khoiVanPhong.viTri", $"Văn phòng ngoài xưởng ghép {(vp.MatGhep switch { MatGhepVanPhong.MatSau => "mặt sau", MatGhepVanPhong.HoiDau => "hồi đầu", MatGhepVanPhong.HoiCuoi => "hồi cuối", _ => "mặt trước" })}, sâu {DinhDang.Met(sau)}, tách xưởng bằng khe lún {DinhDang.Mm(vp.KheLun)}.");
+                    if (sau < 4000) tb.CanhBao("khoiVanPhong." + (hoi ? "dai" : "rong"), $"Văn phòng ngoài xưởng sâu {DinhDang.Met(sau)} quá hẹp; nên từ 6 m trở lên.");
+                }
 
                 void TrucCo(string ten, IEnumerable<Truc> ds, string o, string loai)
                 {
                     if (ds.All(t => t.Ten != ten)) tb.Loi("khoiVanPhong." + o, $"Không có trục {loai} '{ten}'. Các trục hiện có: {string.Join(", ", ds.Select(t => t.Ten))}.");
                 }
-                TrucCo(vp.TuTrucNgang, luoi.TrucNgang, "tuTrucNgang", "ngang");
-                TrucCo(vp.DenTrucNgang, luoi.TrucNgang, "denTrucNgang", "ngang");
-                TrucCo(vp.TuTrucDoc, luoi.TrucDoc, "tuTrucDoc", "dọc");
-                TrucCo(vp.DenTrucDoc, luoi.TrucDoc, "denTrucDoc", "dọc");
+                if (chotN) TrucCo(vp.TuTrucNgang, luoi.TrucNgang, "tuTrucNgang", "ngang");
+                if (chotN) TrucCo(vp.DenTrucNgang, luoi.TrucNgang, "denTrucNgang", "ngang");
+                if (chotD) TrucCo(vp.TuTrucDoc, luoi.TrucDoc, "tuTrucDoc", "dọc");
+                if (chotD) TrucCo(vp.DenTrucDoc, luoi.TrucDoc, "denTrucDoc", "dọc");
                 var a = luoi.Tim(vp.TuTrucNgang); var b = luoi.Tim(vp.DenTrucNgang);
-                if (a != null && b != null && a.ToaDo >= b.ToaDo) tb.Loi("khoiVanPhong.denTrucNgang", $"Trục kết thúc '{vp.DenTrucNgang}' phải nằm sau trục bắt đầu '{vp.TuTrucNgang}'.");
+                if (chotN && a != null && b != null && a.ToaDo >= b.ToaDo) tb.Loi("khoiVanPhong.denTrucNgang", $"Trục kết thúc '{vp.DenTrucNgang}' phải nằm sau trục bắt đầu '{vp.TuTrucNgang}'.");
                 a = luoi.Tim(vp.TuTrucDoc); b = luoi.Tim(vp.DenTrucDoc);
-                if (a != null && b != null && a.ToaDo >= b.ToaDo) tb.Loi("khoiVanPhong.denTrucDoc", $"Trục kết thúc '{vp.DenTrucDoc}' phải nằm sau trục bắt đầu '{vp.TuTrucDoc}'.");
+                if (chotD && a != null && b != null && a.ToaDo >= b.ToaDo) tb.Loi("khoiVanPhong.denTrucDoc", $"Trục kết thúc '{vp.DenTrucDoc}' phải nằm sau trục bắt đầu '{vp.TuTrucDoc}'.");
                 if (vp.SoTang < 1 || vp.SoTang > gh.SoTangVanPhongMax) tb.Loi("khoiVanPhong.soTang", $"Số tầng văn phòng phải từ 1 đến {gh.SoTangVanPhongMax}.");
                 if (vp.ChieuCaoTang == null || vp.ChieuCaoTang.Count == 0) tb.Loi("khoiVanPhong.chieuCaoTang", "Chưa nhập chiều cao tầng.");
                 else
@@ -207,7 +216,7 @@ namespace NhaXuong.Core.KiemTra
                         if (vp.ChieuCaoTang[i] < 2400 || vp.ChieuCaoTang[i] > 6000)
                             tb.Loi($"khoiVanPhong.chieuCaoTang[{i}]", $"Chiều cao tầng {DinhDang.Met(vp.ChieuCaoTang[i])} ngoài phạm vi 2,4 – 6 m.");
                     double tong = vp.ChieuCaoTang.Count == 1 ? vp.ChieuCaoTang[0] * vp.SoTang : vp.ChieuCaoTang.Sum();
-                    if (!tb.CoLoi && tong > k.CaoDoDinhCot)
+                    if (!tb.CoLoi && !vp.LaNgoaiXuong() && tong > k.CaoDoDinhCot)
                         tb.CanhBao("khoiVanPhong.chieuCaoTang", $"Tổng chiều cao văn phòng {DinhDang.Met(tong)} vượt cao độ đỉnh cột xưởng {DinhDang.Met(k.CaoDoDinhCot)}.");
                 }
             }

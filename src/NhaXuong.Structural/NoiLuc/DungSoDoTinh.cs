@@ -143,7 +143,8 @@ namespace NhaXuong.Structural.NoiLuc
                 bool hoiTrongKc = kk != null && kk.Thanh.Any(t => t.Loai == NhaXuong.Core.KetCau.LoaiThanhKhung.CotHoi);
                 var vp = _l.M.KienTruc.VanPhong;
                 bool TrongVp(NhaXuong.Core.QuyTac.CotDinhVi c) => vp != null && c.X >= Math.Min(vp.Value.X0, vp.Value.X1) - 600 && c.X <= Math.Max(vp.Value.X0, vp.Value.X1) + 600 && c.Y > Math.Min(vp.Value.Y0, vp.Value.Y1) && c.Y < Math.Max(vp.Value.Y0, vp.Value.Y1);
-                foreach (var c in _l.M.Cot.Where(c => (c.Loai == LoaiCot.VanPhong || c.Loai == LoaiCot.Hoi && !hoiTrongKc && TrongVp(c)) && Math.Abs(c.X / 1000 - kn.X) <= 0.6).OrderBy(c => c.Y))
+                bool vpNgoai = _l.M.CongTrinh.KhoiVanPhong?.LaNgoaiXuong() == true;
+                foreach (var c in _l.M.Cot.Where(c => !vpNgoai && (c.Loai == LoaiCot.VanPhong || c.Loai == LoaiCot.Hoi && !hoiTrongKc && TrongVp(c)) && Math.Abs(c.X / 1000 - kn.X) <= 0.6).OrderBy(c => c.Y))
                 {
                     bool hoi = c.Loai == LoaiCot.Hoi;
                     double y = c.Y / 1000;

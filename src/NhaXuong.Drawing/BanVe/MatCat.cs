@@ -770,7 +770,7 @@ namespace NhaXuong.Drawing.BanVe
             for (int t = 2; t <= vp.SoTang + 1; t++)
             {
                 double z = CotTang(t);
-                if (t == vp.SoTang + 1 && z > zKeo - 300) continue; // mái văn phòng nằm dưới mái xưởng: không có sàn mái riêng
+                if (t == vp.SoTang + 1 && !vp.LaNgoaiXuong() && z > zKeo - 300) continue; // mái văn phòng nằm dưới mái xưởng: không có sàn mái riêng
                 var p = DaGiac.TuHop(new Hop(a, z - 120, b, z));
                 DaTuyen("KT-MC-CAT", p, true);
                 _to.Them(new ToMau("KT-MC-HATCH", p, MauToMau.Dac) { TyLeMau = 0.5 * _s });
