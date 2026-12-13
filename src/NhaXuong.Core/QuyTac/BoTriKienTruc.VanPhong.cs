@@ -12,6 +12,8 @@ namespace NhaXuong.Core.QuyTac
         private bool _vpTheoY;
         private double _u0, _u1, _v0, _v1, _c0, _c1, _uLoiVao;
         private int _dirVao;
+        private (double X0, double Y0, double X1, double Y1) _vpRieng;
+        private int _daiTrong = -1;
 
         private Diem2 P(double u, double v) => _vpTheoY ? new Diem2(v, u) : new Diem2(u, v);
         private (double X0, double Y0, double X1, double Y1) R(double ua, double ub, double va, double vb)
@@ -20,14 +22,28 @@ namespace NhaXuong.Core.QuyTac
             return _vpTheoY ? (va, a, vb, b) : (a, va, b, vb);
         }
 
+        /// <summary>Bề ngang tối thiểu một phòng WC văn phòng (dọc hành lang), mm.</summary>
+        private const double WcRongToiThieu = 2700;
+
         private void DungVanPhong(KhoiVanPhong vp)
         {
             var (x0, y0, x1, y1) = _kq.VanPhong!.Value;
             var q = _q.VanPhong;
             var tn = vp.TuongNgoai ?? q.TuongNgoai;
             var tt = vp.TuongTrong ?? q.TuongTrong;
-            bool bL = x0 < 1, bR = x1 > L - 1, bD = y0 < 1, bT = y1 > B - 1;
+            var vung = _kq.VungVanPhong!;
+            bool bL = vung.ChungTrai, bR = vung.ChungPhai, bD = vung.ChungDuoi, bT = vung.ChungTren;
             double H = vp.TongChieuCao, h = tn.Day / 2;
+            // Ngoài xưởng: văn phòng có tường riêng trên hàng cột sát xưởng (khe lún giữa hai tường), cột không đứng lơ giữa phòng.
+            int canhRieng = -1;
+            if (vung.NgoaiXuong)
+            {
+                double lui = vung.LuiHangSatXuong;
+                if (bL) { x0 += lui; bL = false; canhRieng = 0; }
+                else if (bR) { x1 -= lui; bR = false; canhRieng = 1; }
+                else if (bD) { y0 += lui; bD = false; canhRieng = 2; }
+                else if (bT) { y1 -= lui; bT = false; canhRieng = 3; }
+            }
 
             // 1. Tường bao khối văn phòng ở các cạnh không trùng tường bao xưởng: tim trên trục, cao hết khối văn phòng.
             void TuongVp(string truc, Diem2 a, Diem2 b, Diem2 n, string ten) => _kq.Tuong.Add(new TuongDinhVi
@@ -36,13 +52,22 @@ namespace NhaXuong.Core.QuyTac
                 VatLieu = DoiVatLieu(tn.VatLieu), CaoXay = H, TangTu = 1, TangDen = vp.SoTang, Nguon = "khoiVanPhong",
                 GiangTuong = Enumerable.Range(1, vp.SoTang).Select(i => Enumerable.Range(1, i).Sum(k => vp.CaoTang(k))).ToList(),
             });
-            if (!bL) TuongVp(vp.TuTrucNgang, new(x0, y0 - (bD ? 0 : h)), new(x0, y1 + (bT ? 0 : h)), new(1, 0), vp.TuTrucNgang);
-            if (!bR) TuongVp(vp.DenTrucNgang, new(x1, y0 - (bD ? 0 : h)), new(x1, y1 + (bT ? 0 : h)), new(-1, 0), vp.DenTrucNgang);
-            if (!bD) TuongVp(vp.TuTrucDoc, new(x0 - (bL ? 0 : h), y0), new(x1 + (bR ? 0 : h), y0), new(0, 1), vp.TuTrucDoc);
-            if (!bT) TuongVp(vp.DenTrucDoc, new(x0 - (bL ? 0 : h), y1), new(x1 + (bR ? 0 : h), y1), new(0, -1), vp.DenTrucDoc);
+            // Ngoài xưởng: cạnh chung là tường bao xưởng (mép ngoài cách trục bc), tường văn phòng dừng ở mép đó.
+            double eD = vung.NgoaiXuong && bD ? bc : 0, eT = vung.NgoaiXuong && bT ? bc : 0, eL = vung.NgoaiXuong && bL ? bc : 0, eR = vung.NgoaiXuong && bR ? bc : 0;
+            string TenGan(bool ngang, double c) => (ngang ? vung.TrucNgang : vung.TrucDoc).OrderBy(t => Math.Abs(t.ToaDo - c)).FirstOrDefault()?.Ten ?? "VP";
+            string n0 = canhRieng == 0 ? TenGan(true, x0) : vung.TenCanh(0), n1 = canhRieng == 1 ? TenGan(true, x1) : vung.TenCanh(1);
+            string n2 = canhRieng == 2 ? TenGan(false, y0) : vung.TenCanh(2), n3 = canhRieng == 3 ? TenGan(false, y1) : vung.TenCanh(3);
+            _vpRieng = (x0, y0, x1, y1);
+            // Dải phòng phía trong (giáp xưởng): 0 = dải v0, 1 = dải v1, -1 = không có (văn phòng trong xưởng).
+            _daiTrong = canhRieng < 0 ? -1 : (canhRieng is 0 or 2) ? 0 : 1;
+            if (!bL) TuongVp(n0, new(x0, y0 - (bD ? -eD : h)), new(x0, y1 + (bT ? -eT : h)), new(1, 0), n0);
+            if (!bR) TuongVp(n1, new(x1, y0 - (bD ? -eD : h)), new(x1, y1 + (bT ? -eT : h)), new(-1, 0), n1);
+            if (!bD) TuongVp(n2, new(x0 - (bL ? -eL : h), y0), new(x1 + (bR ? -eR : h), y0), new(0, 1), n2);
+            if (!bT) TuongVp(n3, new(x0 - (bL ? -eL : h), y1), new(x1 + (bR ? -eR : h), y1), new(0, -1), n3);
 
             // 2. Hành lang giữa chạy theo cạnh dài, mép hành lang đặt trên trục trong (để cột nằm trong vách) nếu có.
             _vpTheoY = (y1 - y0) >= (x1 - x0);
+            if (_daiTrong >= 0 && (canhRieng is 0 or 1) != _vpTheoY) _daiTrong = -1; // mặt ghép ở đầu hành lang
             _u0 = _vpTheoY ? y0 : x0; _u1 = _vpTheoY ? y1 : x1; _v0 = _vpTheoY ? x0 : y0; _v1 = _vpTheoY ? x1 : y1;
             double hl = vp.RongHanhLang ?? q.RongHanhLang;
             if (hl < 1200 || hl > _v1 - _v0 - 2000)
@@ -50,7 +75,7 @@ namespace NhaXuong.Core.QuyTac
                 _tb.CanhBao("khoiVanPhong.rongHanhLang", $"Hành lang rộng {DinhDang.Mm(hl)} không hợp với khối văn phòng rộng {DinhDang.Mm(_v1 - _v0)}; dùng 1800 mm.");
                 hl = Math.Min(1800, (_v1 - _v0) / 3);
             }
-            var trucV = (_vpTheoY ? _l.TrucNgang : _l.TrucDoc).Select(t => t.ToaDo).Where(c => c > _v0 + 2400 && c < _v1 - 2400).ToList();
+            var trucV = (_vpTheoY ? vung.TrucNgang : vung.TrucDoc).Select(t => t.ToaDo).Where(c => c > _v0 + 2400 && c < _v1 - 2400).ToList();
             var ungVien = trucV.SelectMany(a => new[] { (a, a + hl), (a - hl, a) })
                 .Where(c => c.Item1 - _v0 >= 2400 && _v1 - c.Item2 >= 2400)
                 .OrderBy(c => Math.Abs((c.Item1 - _v0) - (_v1 - c.Item2))).ToList();
@@ -58,6 +83,14 @@ namespace NhaXuong.Core.QuyTac
 
             // 3. Ô thang để trống ở dải sâu hơn, một đầu hành lang; lối vào ở đầu còn lại.
             var thang = vp.Thang ?? q.Thang;
+            if (vp.Thang == null)
+            {
+                // Ô thang theo tiêu chuẩn, vừa đủ: số bậc theo tầng cao nhất (h ≤ 170), b = 300, chiếu nghỉ 1200; chiếu tới tận dụng hành lang (để 600 trong ô).
+                double caoMax = Enumerable.Range(1, Math.Max(1, vp.SoTang)).Max(i => vp.CaoTang(i));
+                int nBac = (int)Math.Ceiling(caoMax / 170); if (nBac % 2 == 1) nBac++;
+                double daiCan = Math.Ceiling(((nBac / 2 - 1) * 300.0 + 1200 + 600) / 100) * 100;
+                thang = new ThangKhaiBao { Rong = thang.Rong, Dai = Math.Min(thang.Dai, daiCan), ViTri = thang.ViTri };
+            }
             bool thangCuoi = !string.Equals(thang.ViTri, "Dau", StringComparison.OrdinalIgnoreCase);
             double d1 = _c0 - _v0, d2 = _v1 - _c1;
             int dThang = d1 >= d2 ? 1 : 2;
@@ -113,7 +146,7 @@ namespace NhaXuong.Core.QuyTac
                 if (p.DienTich <= 0) _tb.Loi($"khoiVanPhong.phong[{i}].dienTich", "Diện tích mong muốn phải lớn hơn 0 (m²).");
                 if (string.IsNullOrWhiteSpace(p.Ten)) _tb.Loi($"khoiVanPhong.phong[{i}].ten", "Chưa nhập tên phòng.");
             }
-            var uTruc = (_vpTheoY ? _l.TrucDoc : _l.TrucNgang).Select(t => t.ToaDo).Where(c => c > _u0 + 1 && c < _u1 - 1).ToList();
+            var uTruc = (_vpTheoY ? _kq.VungVanPhong!.TrucDoc : _kq.VungVanPhong!.TrucNgang).Select(t => t.ToaDo).Where(c => c > _u0 + 1 && c < _u1 - 1).ToList();
             double DatU(double u)
             {
                 var gan = uTruc.OrderBy(c => Math.Abs(c - u)).ToList();
@@ -127,8 +160,14 @@ namespace NhaXuong.Core.QuyTac
                 var dai = new[] { (Va: _v0, Vb: _c0, A: daiDai - (dThang == 1 ? ls : 0) - (dThang2 == 1 ? ls2 : 0), Phong: new List<PhongKhaiBao>()), (Va: _c1, Vb: _v1, A: daiDai - (dThang == 2 ? ls : 0) - (dThang2 == 2 ? ls2 : 0), Phong: new List<PhongKhaiBao>()) };
                 double DoDay(int k) => dai[k].Vb - dai[k].Va;
                 double TiLe(int k) => dai[k].A <= 0 ? double.MaxValue : dai[k].Phong.Sum(p => p.DienTich) * 1e6 / (dai[k].A * DoDay(k));
-                foreach (var p in phong.Where(p => p.LaWc)) dai[dThang - 1].Phong.Add(p);
-                foreach (var p in phong.Where(p => !p.LaWc)) dai[TiLe(0) <= TiLe(1) ? 0 : 1].Phong.Add(p);
+                // WC ở góc trong cùng: dải giáp xưởng (nếu có), cuối dải xa lối vào; sảnh ở dải mặt tiền ngoài.
+                int kWc = _daiTrong >= 0 ? _daiTrong : dThang - 1;
+                foreach (var p in phong.Where(p => p.LaWc)) dai[kWc].Phong.Add(p);
+                foreach (var p in phong.Where(p => !p.LaWc))
+                {
+                    bool sanh = t == 1 && _daiTrong >= 0 && p.Ten.IndexOf("sảnh", StringComparison.OrdinalIgnoreCase) >= 0;
+                    dai[sanh ? 1 - _daiTrong : TiLe(0) <= TiLe(1) ? 0 : 1].Phong.Add(p);
+                }
 
                 for (int k = 0; k < 2; k++)
                 {
@@ -152,7 +191,8 @@ namespace NhaXuong.Core.QuyTac
                     foreach (var p in thuong) { w0 += p.DienTich * 1e6 / sauDai * heSo; bienThuong.Add(Math.Abs(DatU(U(w0)) - _uLoiVao)); }
                     var bienWc = new List<double> { off + A };
                     double w1 = off + A;
-                    foreach (var p in wc) { w1 -= p.DienTich * 1e6 / sauDai * heSo; bienWc.Add(Math.Abs(DatU(U(w1)) - _uLoiVao)); }
+                    // WC: bề ngang dọc hành lang tới 2,7 m (buồng xí 1,2 × 1,5 m + lối đi + chậu rửa) nếu không vượt 25 % diện tích mong muốn; không bóp theo hệ số.
+                    foreach (var p in wc) { w1 -= Math.Max(p.DienTich * 1e6 / sauDai * heSo, Math.Min(WcRongToiThieu, 1.25 * p.DienTich * 1e6 / sauDai)); bienWc.Add(Math.Abs(DatU(U(w1)) - _uLoiVao)); }
                     double cuoiThuong = bienThuong[bienThuong.Count - 1], dauWc = bienWc[bienWc.Count - 1];
                     double khe = dauWc - cuoiThuong;
                     if (khe < 1500 - 1e-6)
@@ -169,7 +209,7 @@ namespace NhaXuong.Core.QuyTac
                     for (int i = 0; i < thuong.Count; i++) Them(thuong[i].Ten, bienThuong[i], bienThuong[i + 1], thuong[i].DienTich, false, false);
                     for (int i = 0; i < wc.Count; i++) Them(wc[i].Ten, bienWc[i + 1], bienWc[i], wc[i].DienTich, true, false);
                     if (ph.Count == 0) Them(t == 1 ? "Sảnh chung" : "Không gian chung", off, off + A, 0, false, true);
-                    else if (khe >= 1500 - 1e-6) Them("Không gian chung", bienThuong[bienThuong.Count - 1], bienWc[bienWc.Count - 1], 0, false, true);
+                    else if (khe >= 1500 - 1e-6) Them("Không gian chung", bienThuong[bienThuong.Count - 1], bienWc[bienWc.Count - 1], 0, false, false);
                 }
                 var hlR = R(_u0, _u1, _c0, _c1);
                 _kq.Phong.Add(new PhongDinhVi { Ten = "Hành lang", Tang = t, X0 = hlR.X0, Y0 = hlR.Y0, X1 = hlR.X1, Y1 = hlR.Y1, LaHanhLang = true });
@@ -249,7 +289,50 @@ namespace NhaXuong.Core.QuyTac
             var (x0, y0, x1, y1) = _kq.VanPhong!.Value;
             double nuaVach = (vp.TuongTrong ?? q.TuongTrong).Day / 2;
             const string nguon = "khoiVanPhong (tự bố trí)";
-            bool LaNgoaiNha(Diem2 p) => p.X < 1 || p.X > L - 1 || p.Y < 1 || p.Y > B - 1;
+            var vung = _kq.VungVanPhong!;
+            bool LaNgoaiNha(Diem2 p) => vung.LaMatNgoai(p.X, p.Y, L, B);
+
+            // Cửa chính mặt tiền (tầng 1): cửa kính 2 cánh ở giữa sảnh, mặt ngoài dải phòng mặt tiền, có tam cấp.
+            var danhRieng = new List<(TuongDinhVi W, double A, double B)>();
+            _kq.TamCap.Clear();
+            if (_daiTrong >= 0)
+            {
+                var sanh = _kq.Phong.Where(p => p.Tang == 1 && !p.LaHanhLang && p.Ten.IndexOf("sảnh", StringComparison.OrdinalIgnoreCase) >= 0).FirstOrDefault()
+                    ?? _kq.Phong.Where(p => p.Tang == 1 && !p.LaHanhLang && !p.LaWc).OrderBy(p => Math.Abs((_vpTheoY ? p.Y0 : p.X0) - _uLoiVao)).FirstOrDefault();
+                if (sanh != null)
+                {
+                    double ua = _vpTheoY ? sanh.Y0 : sanh.X0, ub = _vpTheoY ? sanh.Y1 : sanh.X1;
+                    double vNgoai = _daiTrong == 0 ? _v1 : _v0;
+                    var p = P((ua + ub) / 2, vNgoai);
+                    var w = TimTuong(x => x.Loai is LoaiTuong.BaoChe or LoaiTuong.VanPhong && x.Ngang == !_vpTheoY, p, 1);
+                    if (w != null && LaNgoaiNha(p))
+                    {
+                        var (fa, fb) = KhoangTrong(w, ua + nuaVach + 150, ub - nuaVach - 150);
+                        double r = Math.Min(Math.Max(q.CuaChinh.Rong, 1800), LamXuong100(fb - fa));
+                        if (r >= 1200)
+                        {
+                            double sc = Lam50((fa + fb) / 2);
+                            var c = TaoCua(LoaiCua.CuaDi2Canh, r, q.CuaChinh.Cao, 0, w, sc, 1, nguon + " (cửa chính mặt tiền)", true, HuongMoCua.RaNgoai,
+                                vatLieu: "Cửa đi kính 2 cánh khung nhôm, kính cường lực 10 mm");
+                            danhRieng.Add((w, sc - r / 2 - 250, sc + r / 2 + 250));
+                            var nRa = w.PhapTuyenTrong * -1;
+                            var tamMat = c.Tam + nRa * (w.Day / 2);
+                            var doc = w.Huong;
+                            var tc = new TamCapDinhVi { HuongLen = w.PhapTuyenTrong, Cua = c };
+                            double nua = r / 2 + 600, sauTc = tc.SauChieuNghi + tc.SoBac * tc.RongBac;
+                            tc.Bien.AddRange(new[] { tamMat - doc * nua, tamMat + doc * nua, tamMat + doc * nua + nRa * sauTc, tamMat - doc * nua + nRa * sauTc });
+                            _kq.TamCap.Add(tc);
+                        }
+                    }
+                }
+            }
+            IEnumerable<(double A, double B)> TruDanhRieng(TuongDinhVi w, double a, double b, int tang)
+            {
+                var ds = new List<(double A, double B)> { (a, b) };
+                foreach (var (dw, da, db) in danhRieng.Where(x => x.W == w && tang == 1))
+                    ds = ds.SelectMany(k => da >= k.B || db <= k.A ? new[] { k } : new[] { (k.A, Math.Min(k.B, da)), (Math.Max(k.A, db), k.B) }).Where(k => k.Item2 - k.Item1 > 1).ToList();
+                return ds;
+            }
 
             for (int t = 1; t <= vp.SoTang; t++)
             {
@@ -306,17 +389,41 @@ namespace NhaXuong.Core.QuyTac
                         var giua = (a + b) * 0.5;
                         if (!LaNgoaiNha(giua)) continue;
                         bool ngang = Math.Abs(a.Y - b.Y) < 1;
-                        var w = TimTuong(x => x.Loai == LoaiTuong.BaoChe && x.Ngang == ngang, giua, t);
+                        var w = TimTuong(x => x.Loai is LoaiTuong.BaoChe or LoaiTuong.VanPhong && x.Ngang == ngang, giua, t);
                         if (w == null) continue;
                         double sa = ngang ? a.X : a.Y, sb = ngang ? b.X : b.Y, dai = sb - sa;
-                        int n = Math.Max(1, (int)Math.Floor(dai / 4500));
+                        if (vp.VachKinhMatTien)
+                        {
+                            // Vách kính mặt tiền: kín mặt phòng giữa các cột, mỗi tấm ≤ 6 m, từ cao 100 tới dưới dầm tầng.
+                            double cao = Math.Max(1800, vp.CaoTang(t) - 800);
+                            foreach (var (pa, pb) in TruDanhRieng(w, sa, sb, t))
+                            {
+                            double pd = pb - pa;
+                            int m = Math.Max(1, (int)Math.Ceiling(pd / 6000 - 1e-9));
+                            for (int k = 0; k < m; k++)
+                            {
+                                double ka = pa + pd * k / m, kb = pa + pd * (k + 1) / m;
+                                var (fa, fb) = KhoangTrong(w, ka + 150, kb - 150);
+                                double rr = LamXuong100(fb - fa);
+                                if (rr < 1200) continue;
+                                var c = TaoCua(LoaiCua.CuaSo, rr, cao, 100, w, Lam50((fa + fb) / 2), t, nguon + " (vách kính mặt tiền)", true);
+                                c.VatLieu = "Vách kính mặt dựng khung nhôm, kính an toàn 8,38 mm";
+                            }
+                            }
+                            continue;
+                        }
+                        foreach (var (pa, pb) in TruDanhRieng(w, sa, sb, t))
+                        {
+                        double pd = pb - pa;
+                        int n = Math.Max(1, (int)Math.Floor(pd / 4500));
                         for (int k = 0; k < n; k++)
                         {
-                            double ka = sa + dai * k / n, kb = sa + dai * (k + 1) / n;
+                            double ka = pa + pd * k / n, kb = pa + pd * (k + 1) / n;
                             var (fa, fb) = KhoangTrong(w, ka + 300, kb - 300);
                             double rr = Math.Min(q.CuaSo.Rong, LamXuong100(fb - fa));
                             if (rr < _q.BoTriCuaTuDong.RongToiThieu) continue;
                             TaoCua(LoaiCua.CuaSo, rr, q.CuaSo.Cao, q.CuaSo.CaoDoBau, w, Lam50((fa + fb) / 2), t, nguon, true);
+                        }
                         }
                     }
                 }
@@ -324,7 +431,8 @@ namespace NhaXuong.Core.QuyTac
         }
 
         /// <summary>Diện tích thông thuỷ: trừ phần tường lấn vào phòng ở bốn cạnh.</summary>
-        public static double DienTichThongThuy(PhongDinhVi r, IEnumerable<TuongDinhVi> tuong)
+        /// <summary>Hình chữ nhật thông thuỷ của phòng (mặt trong các tường bao quanh).</summary>
+        public static (double X0, double Y0, double X1, double Y1) LongThongThuy(PhongDinhVi r, IEnumerable<TuongDinhVi> tuong)
         {
             var ds = tuong.Where(w => w.CoTang(r.Tang)).ToList();
             double Lan(bool doc, double c, double a, double b, int huong)
@@ -345,7 +453,13 @@ namespace NhaXuong.Core.QuyTac
             }
             double oT = Lan(true, r.X0, r.Y0, r.Y1, 1), oP = Lan(true, r.X1, r.Y0, r.Y1, -1);
             double oD = Lan(false, r.Y0, r.X0, r.X1, 1), oTr = Lan(false, r.Y1, r.X0, r.X1, -1);
-            return Math.Max(0, (r.X1 - r.X0 - oT - oP) * (r.Y1 - r.Y0 - oD - oTr)) / 1e6;
+            return (r.X0 + oT, r.Y0 + oD, r.X1 - oP, r.Y1 - oTr);
+        }
+
+        public static double DienTichThongThuy(PhongDinhVi r, IEnumerable<TuongDinhVi> tuong)
+        {
+            var (x0, y0, x1, y1) = LongThongThuy(r, tuong);
+            return Math.Max(0, (x1 - x0) * (y1 - y0)) / 1e6;
         }
 
         private void TinhDienTichPhong()

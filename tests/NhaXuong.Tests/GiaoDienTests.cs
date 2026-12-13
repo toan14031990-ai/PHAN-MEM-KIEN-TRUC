@@ -220,7 +220,7 @@ namespace NhaXuong.Tests
             Assert.Equal(2, pa.CongTrinh.KhoiVanPhong!.SoTang);
             var kt = pa.KiemTra();
             Assert.True(kt.ThanhCong);
-            Assert.Contains("2 nhịp 24 m × 96 m", PhuongAnNhap.TomTat(kt.MoHinh!));
+            Assert.Contains("RỘNG 48 m × DÀI 96 m (2 nhịp 24 m)", PhuongAnNhap.TomTat(kt.MoHinh!));
             Assert.Contains("ĐÃ HIỂU", mt.InRa());
 
             // Ghi đè mẫu: chỉ ô được nhắc tới.

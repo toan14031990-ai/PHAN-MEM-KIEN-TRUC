@@ -49,6 +49,18 @@ namespace NhaXuong.Drawing.BanVe.KetCau
                 if (k.MoiNoi.Any(y => !Mai.Noc.Any(n => Math.Abs(n - y) < 1))) ds.Add(HinhMoiNoi(tl));
                 ds.Add(HinhXaGo(TyLeNho(tl), false));
                 if (k.Vai.Count > 0) ds.Add(HinhVaiCot(tl));
+                if (KC.GiangCotDs.Count > 0) ds.Add(HinhBanMaGiang(TyLeNho(tl)));
+                if (KC.DamSanPhu.Count > 0) ds.Add(HinhDamPhu(tl));
+                // Mặt bích nhìn chính diện: vị trí lỗ bu lông, khoảng cách hàng / dãy
+                double hn = KC.Nach.H / Cos;
+                ds.Add(HinhMatBich("MẶT BÍCH CHI TIẾT 2 (NHÌN TỪ NHỊP)", tl, KC.Nach, hn, 0, CauTaoLienKetKc.KeoDaiDuoi, HangBuLong(0, -hn, KC.Nach.Tf, false), D, TBich, QC.MacBuLongLienKet));
+                if (Mai.Noc.Count > 0)
+                {
+                    double hk = KC.Keo.H / Cos;
+                    ds.Add(HinhMatBich("MẶT BÍCH CHI TIẾT 3", tl, KC.Keo, hk, 0, CauTaoLienKetKc.KeoDaiDuoi, HangBuLong(0, -hk, KC.Keo.Tf, false).Where(v => v > -hk - CauTaoLienKetKc.KeoDaiDuoi + 20).ToList(), D, TBich, QC.MacBuLongLienKet));
+                }
+                if (k.MoiNoi.Any(y => !Mai.Noc.Any(n => Math.Abs(n - y) < 1)))
+                    ds.Add(HinhMatBich("MẶT BÍCH CHI TIẾT 4", tl, KC.Keo, KC.Keo.H, 0, 100, HangBuLong(0, -KC.Keo.H, KC.Keo.Tf, false), D, TBich, QC.MacBuLongLienKet));
             }
             else
             {
@@ -105,20 +117,8 @@ namespace NhaXuong.Drawing.BanVe.KetCau
             Duong("KC-COT", u0 + c.H - c.Tf, v0, u0 + c.H - c.Tf, vt(u0 + c.H - c.Tf));
         }
 
-        /// <summary>Hàng bu lông trên bản bích cao từ vDuoi đến vTren: hai hàng quanh mỗi cánh, giữa chia đều ≤ 150.</summary>
-        private List<double> HangBuLong(double vTren, double vDuoi, double tf, bool keoDaiTren)
-        {
-            var ds = new List<double>();
-            double a = 2.5 * D;
-            if (keoDaiTren) ds.Add(vTren + a);
-            ds.Add(vTren - tf - a);
-            ds.Add(vDuoi + tf + a);
-            ds.Add(vDuoi - a);
-            double g0 = vTren - tf - a, g1 = vDuoi + tf + a;
-            int n = (int)Math.Floor((g0 - g1) / 150);
-            for (int i = 1; i < n; i++) ds.Add(g0 - (g0 - g1) * i / n);
-            return ds.OrderByDescending(v => v).ToList();
-        }
+        /// <summary>Hàng bu lông trên bản bích cao từ vDuoi đến vTren: dùng chung với tờ mặt đứng triển khai khung.</summary>
+        private List<double> HangBuLong(double vTren, double vDuoi, double tf, bool keoDaiTren) => CauTaoLienKetKc.HangBuLong(vTren, vDuoi, tf, D, keoDaiTren);
 
         // ─────────── 1. chân cột thép ───────────
         private ChanCotKc ChanCot => KC.LoaiMong.Where(t => t.ChanCot != null).OrderByDescending(t => t.NTinhToan).Select(t => t.ChanCot!).FirstOrDefault()
@@ -248,7 +248,7 @@ namespace NhaXuong.Drawing.BanVe.KetCau
         {
             var k = KC.Keo;
             double s = DoDoc, hk = k.H / Cos, L = 900;
-            double hNoc = hk + 100;
+            double hNoc = hk + CauTaoLienKetKc.KeoDaiDuoi;
             var h = new Hinh { Ten = TenCT(3), TyLe = tl, U0 = -L - 50, U1 = L + 50, V0 = -s * L - hk - 250, V1 = 250, LeTrai = 10, LePhai = 44, LeDuoi = 12, LeTren = 4 };
             h.Ve = hh =>
             {
@@ -307,6 +307,78 @@ namespace NhaXuong.Drawing.BanVe.KetCau
                 GhiChu($"Hàn bản bích – kèo hf = {QC.ChieuCaoDuongHan:0}, hàn hai phía cánh và bụng", t + 10, -k.Tf / 2);
                 VeGhiChu(L + 200, -hk - 200, 150, 40);
                 KichThuoc(false, hang.Concat(new[] { -hk - 100, 0.0 }).Distinct().ToList(), -L - 40);
+            };
+            return h;
+        }
+
+        // ─────────── 7. bản mã giằng cột ───────────
+        private Hinh HinhBanMaGiang(int tl)
+        {
+            var g0 = KC.GiangCotDs.OrderByDescending(g => HinhHocKhungKc.BuLongGiang(g.TietDien).MoiDau).First();
+            var td = g0.TietDien; var c = KC.CotBien;
+            var (md, gx) = HinhHocKhungKc.BuLongGiang(td);
+            double L0 = Math.Sqrt((g0.X1 - g0.X0) * (g0.X1 - g0.X0) + (g0.Z1 - g0.Z0) * (g0.Z1 - g0.Z0));
+            double du = Math.Abs(g0.X1 - g0.X0) / L0, dv = Math.Abs(g0.Z1 - g0.Z0) / L0;
+            double bc = c.B / 2, p = 70, e = 40, nb = Math.Max(md, 1);
+            double t0 = bc / du + 60, tEnd = t0 + (nb - 1) * p + e + 20, tVe = tEnd + 350;
+            var h = new Hinh { Ten = "CHI TIẾT 7 – BẢN MÃ GIẰNG CỘT", TyLe = tl, U0 = -bc - 250, U1 = du * tVe + 150, V0 = -250, V1 = dv * tVe + 200, LeTrai = 12, LePhai = 44, LeDuoi = 12, LeTren = 4 };
+            h.Ve = hh =>
+            {
+                // Cột nhìn mặt cánh (bề rộng b), cắt hai đầu
+                ChuNhat("KC-COT", -bc, -200, bc, dv * tVe + 150);
+                NetCat(-bc, bc, -200); NetCat(-bc, bc, dv * tVe + 150);
+                (double, double) Q(double t, double n) => (du * t - dv * n, dv * t + du * n);
+                // Bản mã PL10 hàn vào cánh cột
+                Da("KC-BANMA", BanMaGiang(0, 0, du, dv, bc, tEnd, 90));
+                // Thanh giằng (thép góc: hai mép + mép cánh; thanh tròn: hai mép)
+                double w = Math.Max(td.B > 0 ? td.B : td.H, 20);
+                Duong("KC-CHITIET", Q(t0 - e, -w / 2).Item1, Q(t0 - e, -w / 2).Item2, Q(tVe, -w / 2).Item1, Q(tVe, -w / 2).Item2);
+                Duong("KC-CHITIET", Q(t0 - e, w / 2).Item1, Q(t0 - e, w / 2).Item2, Q(tVe, w / 2).Item1, Q(tVe, w / 2).Item2);
+                Duong("KC-CHITIET", Q(t0 - e, -w / 2).Item1, Q(t0 - e, -w / 2).Item2, Q(t0 - e, w / 2).Item1, Q(t0 - e, w / 2).Item2);
+                Duong("KT-TRUC", Q(t0 - 120, 0).Item1, Q(t0 - 120, 0).Item2, Q(tVe + 80, 0).Item1, Q(tVe + 80, 0).Item2);
+                var lo = new List<(double, double)>();
+                for (int i = 0; i < md; i++) { var (a, b) = Q(t0 + i * p, 0); BuLong("KC-BULONG", a, b, HinhHocKhungKc.DBuLongGiang); lo.Add((a, b)); }
+                KyHieuHan(bc + 8, dv * tEnd * 0.5, 1);
+                GhiChu($"Bản mã PL10 hàn vào cánh cột, hf = {QC.ChieuCaoDuongHan:0}", bc, dv * tEnd + 60);
+                GhiChu(md > 0 ? $"{md}M16 ({QC.MacBuLongLienKet}) mỗi đầu, bước {p:0}, mép {e:0}" : $"Thanh tròn {td.Ten}: ren đầu, đai ốc kép + long đen vát qua bản mã", lo.Count > 0 ? lo[0].Item1 : Q(t0, 0).Item1, lo.Count > 0 ? lo[0].Item2 : Q(t0, 0).Item2);
+                GhiChu(md > 0 ? $"Giằng {td.Ten}; giao điểm chữ X: {gx}M16 + bản đệm" : $"Giằng {td.Ten}, căng bằng tăng đơ giữa thanh", Q(tVe - 100, w / 2).Item1, Q(tVe - 100, w / 2).Item2);
+                GhiChu($"Cột {c.Ten} (nhìn mặt cánh)", -bc * 0.5, -120);
+                VeGhiChu(du * tVe + 250, -200, dv * tVe + 150, 40);
+            };
+            return h;
+        }
+
+        // ─────────── 8. dầm phụ sàn – dầm chính ───────────
+        private Hinh HinhDamPhu(int tl)
+        {
+            var dc = KC.DamChinhSan; var dp = KC.DamPhuSan;
+            var hhk = new HinhHocKhungKc(_m);
+            int n = hhk.BuLongDamPhu; double p = 70, hm = hhk.BanMaDamPhuCao, L = 650, khe = 15;
+            double bc = dc.B / 2, cope = hhk.CatVatDamPhu, vTopMa = -cope - 10;
+            var h = new Hinh { Ten = "CHI TIẾT 8 – DẦM PHỤ SÀN – DẦM CHÍNH", TyLe = tl, U0 = -bc - 200, U1 = L + 150, V0 = -dc.H - 200, V1 = 250, LeTrai = 12, LePhai = 44, LeDuoi = 12, LeTren = 4 };
+            h.Ve = hh =>
+            {
+                // Dầm chính cắt ngang (chữ I) + bản sàn
+                Da("KC-KEO", new[] { (-bc, 0.0), (bc, 0.0), (bc, -dc.Tf), (dc.Tw / 2, -dc.Tf), (dc.Tw / 2, -dc.H + dc.Tf), (bc, -dc.H + dc.Tf), (bc, -dc.H), (-bc, -dc.H), (-bc, -dc.H + dc.Tf), (-dc.Tw / 2, -dc.H + dc.Tf), (-dc.Tw / 2, -dc.Tf), (-bc, -dc.Tf) });
+                ChuNhat("KC-MONG", -bc - 150, 0, L + 100, KC.SanXuongDay);
+                // Bản mã PL10 hàn vào bụng dầm chính (+ sườn), nhô ra phía dầm phụ
+                double u0 = dc.Tw / 2, u1 = bc + khe + 90;
+                ChuNhat("KC-BANMA", u0, vTopMa - hm, u1, vTopMa);
+                // Dầm phụ nhìn cạnh: cắt vát cánh trên (cope) để luồn dưới cánh dầm chính
+                double ud = bc + khe;
+                Da("KC-XAGO", new[] { (L, 0.0), (ud + 60, 0.0), (ud + 60, -cope), (ud, -cope), (ud, -dp.H), (L, -dp.H) }, false);
+                Duong("KC-XAGO", ud + 60, -dp.Tf, L, -dp.Tf); Duong("KC-XAGO", ud, -dp.H + dp.Tf, L, -dp.H + dp.Tf);
+                NetCatDung(-dp.H, 0, L);
+                var hang = Enumerable.Range(0, n).Select(i => vTopMa - 40 - i * p).ToList();
+                foreach (var v in hang) BuLong("KC-BULONG", ud + 45, v, 16);
+                KyHieuHan(u0 + 8, vTopMa - hm / 2, 1);
+                GhiChu($"Bản mã PL10x{u1 - u0:0}x{hm:0} hàn bụng dầm chính hf = {QC.ChieuCaoDuongHan:0}", u1, vTopMa - 10);
+                GhiChu($"{n}M16 ({QC.MacBuLongLienKet}) mỗi đầu dầm phụ, bước {p:0}", ud + 45, hang[0]);
+                GhiChu($"Dầm phụ {dp.Ten}, cắt vát cánh trên {cope:0}", L - 120, -dp.H / 2);
+                GhiChu($"Dầm chính {dc.Ten}", -bc, -dc.H / 2);
+                GhiChu($"Sàn BTCT dày {KC.SanXuongDay:0}", L - 50, KC.SanXuongDay / 2);
+                VeGhiChu(L + 260, -dc.H - 150, 200, 40);
+                KichThuoc(false, new List<double> { vTopMa }.Concat(hang).Concat(new[] { vTopMa - hm }).Distinct().OrderBy(v => v).ToList(), -bc - 120);
             };
             return h;
         }
@@ -518,6 +590,8 @@ namespace NhaXuong.Drawing.BanVe.KetCau
             }
             hang.Add(new[] { "5", "Xà gồ – kèo", $"bản mã PL6, 2M12; xà gồ {KC.XaGoMai.Ten}" });
             if (KC.KhungDienHinh.Vai.Count > 0) hang.Add(new[] { "6", "Vai cột – dầm cầu trục", $"dầm {KC.DamCauTruc?.Ten}; ray {KC.Ray?.Ten}; 4M20" });
+            if (Thep && KC.GiangCotDs.Count > 0) { var (md, _) = HinhHocKhungKc.BuLongGiang(KC.GiangCotDs[0].TietDien); hang.Add(new[] { "7", "Bản mã giằng cột", md > 0 ? $"PL10 hàn cánh cột; {md}M16/đầu + 1M16 giao X" : "PL10 hàn cánh cột; thanh tròn ren đầu + tăng đơ" }); }
+            if (Thep && KC.DamSanPhu.Count > 0) hang.Add(new[] { "8", "Dầm phụ – dầm chính sàn", $"bản mã PL10 hàn bụng dầm chính; {new HinhHocKhungKc(_m).BuLongDamPhu}M16/đầu" });
             ds.Add(Bang("DANH MỤC CHI TIẾT LIÊN KẾT", new double[] { 12, 55, 108 }, new[] { true, false, false }, hang));
             var q = _m.QuyTacKetCau;
             ds.Add(BangGhiChu(new[]

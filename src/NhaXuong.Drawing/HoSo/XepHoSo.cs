@@ -161,12 +161,16 @@ namespace NhaXuong.Drawing.HoSo
 
             Them("MB-DINH-VI", "DinhVi", Chon(tc0 => new MatBangDinhVi(m, _c, tc0).Tao()));
             Them("MB-KIEN-TRUC", "MatBang", Chon(tc0 => new MatBangKienTruc(m, _c, tc0, _tv, null, toTk) { ToChiTietThang = toThang }.Tao()));
+            for (int t = 2; t <= (m.KienTruc.NhieuTang?.SoTang ?? 1); t++)
+                Them($"MB-TANG-{t}", "MatBang", Chon(tc0 => new MatBangKienTruc(m, _c, tc0, _tv, null, toTk) { ToChiTietThang = toThang, TangXuong = t }.Tao()));
             int soTangVp = m.CongTrinh.KhoiVanPhong?.SoTang ?? 0;
             for (int t = 1; t <= soTangVp; t++)
                 Them($"MB-VP-TANG-{t}", "MatBang", Chon(tc0 => new MatBangKienTruc(m, _c, tc0, _tv, t, toTk) { ToChiTietThang = toThang }.Tao()));
             Them("MB-MAI", "Mai", Chon(tc0 => new MatBangMai(m, _c, tc0).Tao()));
             for (int i = 0; i < m.KienTruc.MatDung.Count; i++)
                 Them($"MAT-DUNG-{i + 1}", "MatDung", Chon(tc0 => new MatDung(m, _c, tc0, i, toTk).Tao()));
+            foreach (var (canh, tenMd) in MatDungVanPhong.CacMat(m))
+                Them($"MAT-DUNG-VP-{canh + 1}", "MatDung", Chon(tc0 => new MatDungVanPhong(m, _c, tc0, canh, tenMd).Tao()));
             for (int i = 0; i < m.KienTruc.MatCat.Count; i++)
                 Them($"MAT-CAT-{m.KienTruc.MatCat[i].Ten}", "MatCat", Chon(tc0 => new MatCat(m, _c, tc0, i).Tao()));
             foreach (var ma in maThang)
@@ -175,7 +179,11 @@ namespace NhaXuong.Drawing.HoSo
                 var dsT = m.KienTruc.CauThang.Where(c => c.Ma == ma).ToList();
                 if (dsT.Any(c => c.TrongVanPhong))
                     foreach (var t in dsT.SelectMany(c => new[] { c.TangChan, c.TangDinh }).Distinct().OrderBy(x => x)) lq[$"MB tầng {t} văn phòng"] = Tc(tc, $"MB-VP-TANG-{t}");
-                else lq["MB kiến trúc"] = Tc(tc, "MB-KIEN-TRUC");
+                else
+                {
+                    lq["MB kiến trúc"] = Tc(tc, "MB-KIEN-TRUC");
+                    foreach (var t in dsT.SelectMany(c => new[] { c.TangChan, c.TangDinh }).Distinct().Where(t => t >= 2).OrderBy(x => x)) lq[$"MB tầng {t}"] = Tc(tc, $"MB-TANG-{t}");
+                }
                 var tcT = new TuyChonMatBang { KhoGiay = _ch.KhoGiay, Ngay = _ngay, KyHieu = KyHieu(0), SoTo = "" };
                 foreach (var to in new ChiTietCauThang(m, _cSinh, tcT, ma, lq).TaoNhieuTo())
                 {
@@ -183,6 +191,14 @@ namespace NhaXuong.Drawing.HoSo
                     Them("CT-THANG-" + ma, "Thang", to, rieng: true, nhieu: true);
                 }
             }
+
+            // Mặt bằng bố trí thiết bị vệ sinh 1:50 (mỗi cụm WC một hình).
+            foreach (var wc in new ChiTietWc(m, _c, TuyChonKhungNhin(), _tv).TaoTatCa())
+                Them("CT-WC", "Wc", wc);
+
+            // Chi tiết bao che mái: máng thoát nước, nẹp đầu hồi, chân tường tôn.
+            foreach (var ct in new ChiTietMai(m, _c, TuyChonKhungNhin()).TaoTatCa())
+                Them("CT-MAI", "ChiTietMai", ct);
 
             // Thống kê cửa: chia dòng cho vừa chiều cao tờ.
             var tk = new BangThongKeCua(m, _c, new TuyChonMatBang { KhoGiay = _ch.KhoGiay, Ngay = _ngay }, _tv);
@@ -493,7 +509,10 @@ namespace NhaXuong.Drawing.HoSo
                     {
                         // Đường nối ngang (x là tung độ, y0..y1 là hoành độ): chữ phía trên (phia > 0) hoặc dưới.
                         g.Duong("KT-KYHIEU", y0, x, y1, x);
-                        g.Chu(chu, (y0 + y1) / 2, phia > 0 ? x + 1.5 : x - 1.5, co, phia > 0 ? CanLe.GiuaDuoi : CanLe.GiuaTren, "NX_TIEUDE", VaiTroChu.Thuong, "KT-KYHIEU");
+                        // Chữ lệch về đầu phải đường nối: giữa đường là chỗ đặt tên hình (đường nối ở mép dưới khung nhìn).
+                        double rc = DoDacChu.ChieuRong(chu, co, true);
+                        double xc = Math.Max((y0 + y1) / 2, Math.Max(y0, y1) - rc / 2 - 3);
+                        g.Chu(chu, xc, phia > 0 ? x + 1.5 : x - 1.5, co, phia > 0 ? CanLe.GiuaDuoi : CanLe.GiuaTren, "NX_TIEUDE", VaiTroChu.Thuong, "KT-KYHIEU");
                         continue;
                     }
                     g.Duong("KT-KYHIEU", x, y0, x, y1);

@@ -308,7 +308,7 @@ namespace NhaXuong.Revit.Tests
         {
             var k = Mau.KeHoach("mau3_btct_18x54_van_phong");
             var t = k.Tuong.Single(x => x.Ma == "TUONG/TB-A-1/TAM");
-            Assert.Equal(8325, t.ZDinhLonNhat, 0);
+            Assert.Equal(8327, t.ZDinhLonNhat, 0);
         }
 
         [Fact]

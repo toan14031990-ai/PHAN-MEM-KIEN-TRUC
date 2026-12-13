@@ -63,10 +63,12 @@ namespace NhaXuong.HopThoai
             if (d.ShowDialog() != DialogResult.OK) return 0;
             var kq = LapBoBanVe.Lap(pa.CongTrinh, f.TuyChon);
             if (!kq.ThanhCong) { MessageBox.Show(string.Join("\n", kq.ThongBao.Select(x => x.ToString())), "NHÀ XƯỞNG", MessageBoxButtons.OK, MessageBoxIcon.Error); return 2; }
+            // Mỗi bộ một tệp DXF đầy đủ, mỗi tờ một layout: <tên>_KIEN-TRUC.dxf (BIA, KT-01…) và <tên>_KET-CAU.dxf (BIA, KC-01…).
             var ds = new System.Collections.Generic.List<string>();
             foreach (var bo in kq.Bo)
             {
-                string p = kq.Bo.Count == 1 ? d.FileName : Path.Combine(Path.GetDirectoryName(d.FileName)!, Path.GetFileNameWithoutExtension(d.FileName) + "_" + bo.Ten + ".dxf");
+                string duoi = bo.Ten == "KT" ? "KIEN-TRUC" : bo.Ten == "KC" ? "KET-CAU" : bo.Ten;
+                string p = kq.Bo.Count == 1 ? d.FileName : Path.Combine(Path.GetDirectoryName(d.FileName)!, Path.GetFileNameWithoutExtension(d.FileName) + "_" + duoi + ".dxf");
                 new BoGhiHoSoDxf().Ghi(bo.Bo, kq.Chuan, p, true);
                 ds.Add($"{p}  ({bo.Bo.To.Count} layout{(bo.LoiTuKiemTra.Count > 0 ? $", tự kiểm tra: {bo.LoiTuKiemTra.Count} vấn đề" : "")})");
             }

@@ -52,12 +52,17 @@ namespace NhaXuong.Tests
                 for (int i = 1; i < th.Count; i++) Assert.InRange(th[i] - th[i - 1], 1, 30000);
             }
 
-            // Cửa sổ ở các bước cột còn trống dọc nhà; louver ở đầu hồi; không 2 cửa trong cùng một ô.
+            // Cửa sổ ở các bước cột còn trống dọc nhà (mẫu A01: cửa dưới + cửa trên cánh lật, louver giữa); louver ở đầu hồi;
+            // mỗi ô chỉ một cột cửa (các cửa trong ô cùng tim, không chồng cao độ).
             var cs = cua.Where(c => c.Loai == LoaiCua.CuaSo).ToList();
-            Assert.Equal(2 * 12 - 6, cs.Count);
+            Assert.Equal(2 * (2 * 12 - 6), cs.Count);
             Assert.Contains(cua, c => c.Loai == LoaiCua.Louver);
             foreach (var g in cua.GroupBy(c => (c.Tuong.Truc, O: (int)System.Math.Floor((c.Tuong.Ngang ? c.Tam.X : c.Tam.Y) / 6000))))
-                Assert.True(g.Count() == 1, $"Ô {g.Key} có {g.Count()} cửa");
+            {
+                Assert.True(g.Select(c => System.Math.Round(c.Tam.X + c.Tam.Y)).Distinct().Count() == 1, $"Ô {g.Key} có cửa lệch tim");
+                var z = g.OrderBy(c => c.CaoDoBau).ToList();
+                for (int i = 1; i < z.Count; i++) Assert.True(z[i].CaoDoBau >= z[i - 1].CaoDoBau + z[i - 1].Cao, $"Ô {g.Key}: cửa chồng cao độ");
+            }
         }
 
         [Fact]
@@ -182,6 +187,29 @@ namespace NhaXuong.Tests
             Assert.Contains(kq.ThongBao, t => t.MucDo == MucDo.Loi && t.DuongDan == "kienTruc.cua[0].truc");
             Assert.Contains(kq.ThongBao, t => t.MucDo == MucDo.Loi && t.DuongDan == "kienTruc.cua[1].tuTruc");
             Assert.Contains(kq.ThongBao, t => t.MucDo == MucDo.Loi && t.DuongDan == "kienTruc.cua[2].rong");
+        }
+
+        [Fact]
+        public void KhuVeSinh_BoTriThietBiTheoMauA01()
+        {
+            var ct = TroGiup.XuongThep();
+            ct.KienTruc = new KienTruc { KhuVeSinh = { new KhuVeSinhKhaiBao { TuTrucNgang = "1", TuTrucDoc = "A", Dai = 6000, Rong = 4000 } } };
+            var kt = Dung(ct).MoHinh!.KienTruc;
+            var nam = kt.ThietBiVs.Where(t => t.Phong == "WC NAM").ToList();
+            var nu = kt.ThietBiVs.Where(t => t.Phong == "WC NỮ").ToList();
+            Assert.Contains(nam, t => t.Loai == LoaiThietBiVs.XiBet);
+            Assert.Contains(nam, t => t.Loai == LoaiThietBiVs.TieuNam);
+            Assert.Contains(nam, t => t.Loai == LoaiThietBiVs.Lavabo);
+            Assert.DoesNotContain(nu, t => t.Loai == LoaiThietBiVs.TieuNam);
+            Assert.Contains(nu, t => t.Loai == LoaiThietBiVs.ChauGiat);
+            Assert.Equal(kt.ThietBiVs.Count(t => t.Loai == LoaiThietBiVs.XiBet), kt.CuaBuong.Count);
+            // Thiết bị nằm trong phòng của nó.
+            foreach (var t in kt.ThietBiVs)
+            {
+                var p = kt.Phong.Single(r => r.Ten == t.Phong);
+                Assert.InRange(t.Goc.X, p.X0, p.X1);
+                Assert.InRange(t.Goc.Y, p.Y0, p.Y1);
+            }
         }
 
         [Fact]

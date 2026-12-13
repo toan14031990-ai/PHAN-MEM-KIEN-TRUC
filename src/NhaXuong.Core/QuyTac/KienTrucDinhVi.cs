@@ -156,6 +156,21 @@ namespace NhaXuong.Core.QuyTac
         public CuaDinhVi Cua { get; set; } = null!;
     }
 
+    /// <summary>Tam cấp trước cửa chính văn phòng: chiếu nghỉ trước cửa + các bậc đi lên (mặt bằng).</summary>
+    public sealed class TamCapDinhVi
+    {
+        /// <summary>Bốn đỉnh (mm): hai đỉnh đầu nằm trên mặt ngoài tường, hai đỉnh sau ở mép bậc dưới cùng.</summary>
+        public List<Diem2> Bien { get; set; } = new();
+        /// <summary>Hướng đi lên (từ sân vào cửa).</summary>
+        public Diem2 HuongLen { get; set; }
+        public int SoBac { get; set; } = 3;
+        public double CaoBac { get; set; } = 150;
+        public double RongBac { get; set; } = 300;
+        /// <summary>Chiều sâu chiếu nghỉ trước cửa (cao độ sàn), mm.</summary>
+        public double SauChieuNghi { get; set; } = 1200;
+        public CuaDinhVi Cua { get; set; } = null!;
+    }
+
     public sealed class NenDinhVi
     {
         /// <summary>Hộp mặt ngoài bao che (mép ngoài tường bao).</summary>
@@ -203,13 +218,51 @@ namespace NhaXuong.Core.QuyTac
     }
 
     /// <summary>Kết quả dựng phần kiến trúc. Bản vẽ, thống kê, xuất IFC/khối lượng sau này đều đọc từ đây.</summary>
+    public enum LoaiThietBiVs { XiBet, TieuNam, Lavabo, ChauGiat, PheuThu }
+
+    /// <summary>Thiết bị vệ sinh (mẫu A01): <see cref="Goc"/> là giữa mép sau áp tường, <see cref="Huong"/> chỉ ra phía trước (vào phòng).
+    /// Lavabo: Goc là giữa mép bàn đá áp tường, <see cref="Dai"/> chiều dài bàn đá dọc tường. Phễu thu: Goc là tâm.</summary>
+    public sealed class ThietBiVsDinhVi
+    {
+        public LoaiThietBiVs Loai { get; set; }
+        public int Tang { get; set; } = 1;
+        public Diem2 Goc { get; set; }
+        public Diem2 Huong { get; set; } = new(0, 1);
+        public double Dai { get; set; }
+        public string Phong { get; set; } = "";
+    }
+
+    /// <summary>Vách ngăn compact buồng vệ sinh (đoạn thẳng, dày 12 mm).</summary>
+    public sealed class VachVsDinhVi
+    {
+        public int Tang { get; set; } = 1;
+        public Diem2 Dau { get; set; }
+        public Diem2 Cuoi { get; set; }
+    }
+
+    /// <summary>Cửa buồng vệ sinh trên vách compact: bản lề tại <see cref="BanLe"/>, cánh đóng nằm theo <see cref="Doc"/>, mở vào phía <see cref="MoVao"/>.</summary>
+    public sealed class CuaBuongDinhVi
+    {
+        public int Tang { get; set; } = 1;
+        public Diem2 BanLe { get; set; }
+        public Diem2 Doc { get; set; } = new(1, 0);
+        public Diem2 MoVao { get; set; } = new(0, 1);
+        public double Rong { get; set; } = 600;
+    }
+
     public sealed class MoHinhKienTruc
     {
+        /// <summary>Thiết bị vệ sinh, vách compact và cửa buồng trong các phòng WC.</summary>
+        public List<ThietBiVsDinhVi> ThietBiVs { get; set; } = new();
+        public List<VachVsDinhVi> VachVs { get; set; } = new();
+        public List<CuaBuongDinhVi> CuaBuong { get; set; } = new();
         public List<TuongDinhVi> Tuong { get; set; } = new();
         public List<CuaDinhVi> Cua { get; set; } = new();
         public List<PhongDinhVi> Phong { get; set; } = new();
         /// <summary>Các ô thang khối văn phòng (ô 1 ở đầu hành lang phía trong, ô 2 – nếu có – ở đầu hành lang phía lối vào).</summary>
         public List<ThangDinhVi> OThang { get; set; } = new();
+        /// <summary>Tam cấp trước cửa chính văn phòng.</summary>
+        public List<TamCapDinhVi> TamCap { get; set; } = new();
         /// <summary>Ô thang thứ nhất (giữ cho mã cũ).</summary>
         public ThangDinhVi? Thang => OThang.Count > 0 ? OThang[0] : null;
         /// <summary>Cầu thang đã chia bậc và kiểm tra (mốc 4); thang văn phòng nhiều tầng có một mục cho mỗi đợt tầng, cùng mã.</summary>
@@ -220,12 +273,18 @@ namespace NhaXuong.Core.QuyTac
         public List<NhomCua> ThongKeCua { get; set; } = new();
         /// <summary>Hộp khối văn phòng theo trục (null nếu không có).</summary>
         public (double X0, double Y0, double X1, double Y1)? VanPhong { get; set; }
+        /// <summary>Phạm vi, lưới trục và cạnh chung với xưởng của khối văn phòng (trong hoặc ngoài xưởng).</summary>
+        [System.Text.Json.Serialization.JsonIgnore]
+        public VungVanPhong? VungVanPhong { get; set; }
         public double HuongBac { get; set; }
         public double CaoMatPhangCat { get; set; } = 1000;
         /// <summary>Mái, máng xối, ống thoát nước, cửa trời, cao độ (mốc 3).</summary>
         public MoHinhMai Mai { get; set; } = new();
         /// <summary>Vùng ốp trang trí trên mặt đứng (mốc 3).</summary>
         public List<OpTrangTriDinhVi> OpTrangTri { get; set; } = new();
+        /// <summary>Xưởng nhiều tầng: sàn tầng, dốc xe, buồng thang thoát nạn (null nếu xưởng một tầng).</summary>
+        public NhieuTangDinhVi? NhieuTang { get; set; }
+        public int SoTangXuong => NhieuTang?.SoTang ?? 1;
 
         public IEnumerable<TuongDinhVi> TuongTang(int t) => Tuong.Where(w => w.CoTang(t));
         public IEnumerable<CuaDinhVi> CuaTang(int t) => Cua.Where(c => c.Tang == t);

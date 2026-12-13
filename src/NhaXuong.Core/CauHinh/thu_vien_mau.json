@@ -72,6 +72,13 @@
       "thongSo": { "loaiKhung": "ThepTienChe", "nhip": [24000, 24000, 24000], "chieuDai": 120000, "buoc": 8000, "caoDoDinhCot": 8000, "doDocMai": 10, "sucNangCauTruc": 0, "soTangVanPhong": 0 }
     },
     {
+      "ma": "T3x24-7.5-19-3T",
+      "ten": "Xưởng thép 3 tầng, 3 nhịp 24 + 22 + 24 m, dốc xe lên tầng",
+      "nhom": "Thép nhiều tầng",
+      "moTa": "70 × 180 m, bước 7,5 m, 3 tầng (sàn +6,0 / +12,0 m), đỉnh cột +19,0 m, hoạt tải sàn 5 kN/m², dốc xe ngoài nhà lên các tầng (QCVN 13:2018), buồng thang thoát nạn kín (QCVN 06:2022).",
+      "thongSo": { "loaiKhung": "ThepTienChe", "nhip": [24000, 22000, 24000], "chieuDai": 180000, "buoc": 7500, "caoDoDinhCot": 19000, "doDocMai": 10, "sucNangCauTruc": 0, "soTangVanPhong": 0, "soTangXuong": 3, "chieuCaoTangXuong": 6000, "hoatTaiSan": 5, "docXe": true }
+    },
+    {
       "ma": "B18-6-7.2-VP2",
       "ten": "Xưởng BTCT 1 nhịp 18 m + văn phòng 2 tầng",
       "nhom": "BTCT",

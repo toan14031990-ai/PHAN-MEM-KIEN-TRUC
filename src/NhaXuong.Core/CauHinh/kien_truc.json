@@ -29,7 +29,10 @@
   "boTriCuaTuDong": {
     "cuaCuonDauHoi": { "rong": 4000, "cao": 4500 },
     "cuaThoatHiem": { "rong": 1200, "cao": 2400, "khoangCachToiDa": 30000 },
-    "cuaSoDocNha": { "rong": 2400, "cao": 1200, "caoDoBau": 1500 },
+    "cuaSoDocNha": { "rong": 3000, "cao": 2000, "caoDoBau": 0 },
+    "louverDocNha": { "rong": 3000, "cao": 1000, "caoDoBau": 5000 },
+    "cuaSoTrenDocNha": { "rong": 3000, "cao": 1000, "caoDoBau": 8200 },
+    "caoMauDinhTuong": 13200, "caoMauTuongXay": 1000,
     "louverDauHoi": { "rong": 2400, "cao": 800, "caoDoBauCachDinhCot": 1800 },
     "cuaTroi": { "rongDai": 3000, "cao": 1000 },
     "rongToiThieu": 600
@@ -49,13 +52,13 @@
     "phongMacDinh": [
       { "ten": "Sảnh - lễ tân", "tang": 1, "dienTich": 30 },
       { "ten": "Phòng kỹ thuật", "tang": 1, "dienTich": 24 },
-      { "ten": "WC nam", "tang": 1, "dienTich": 9, "laWc": true },
-      { "ten": "WC nữ", "tang": 1, "dienTich": 9, "laWc": true },
+      { "ten": "WC nam", "tang": 1, "dienTich": 12, "laWc": true },
+      { "ten": "WC nữ", "tang": 1, "dienTich": 12, "laWc": true },
       { "ten": "Phòng giám đốc", "tang": 2, "dienTich": 24 },
       { "ten": "Phòng họp", "tang": 2, "dienTich": 30 },
       { "ten": "Phòng làm việc", "tang": 2, "dienTich": 36 },
-      { "ten": "WC nam", "tang": 2, "dienTich": 9, "laWc": true },
-      { "ten": "WC nữ", "tang": 2, "dienTich": 9, "laWc": true }
+      { "ten": "WC nam", "tang": 2, "dienTich": 12, "laWc": true },
+      { "ten": "WC nữ", "tang": 2, "dienTich": 12, "laWc": true }
     ]
   },
   "nenNgoaiNha": {
@@ -114,10 +117,10 @@
   },
   "mangXoi": {
     "bien": {
-      "rong": 300,
-      "sau": 200,
+      "rong": 330,
+      "sau": 345,
       "doDoc": 0.5,
-      "vatLieu": "Máng xối tôn mạ kẽm dày 0,8 mm"
+      "vatLieu": "Máng nước tôn dày 0,45 mm"
     },
     "giua": {
       "rong": 500,

@@ -311,6 +311,10 @@ namespace NhaXuong.Structural.ThietKeThep
             // Tường hồi đón gió nhận phần D của lực dọc nhà: Fh = Fd·ceD/(ceD − ceE); nửa trên truyền qua đầu cột hồi vào dàn giằng gió mái ở khoang đầu hồi
             double tyLeD = Math.Abs(gio.CeD90) / Math.Max(1e-6, Math.Abs(gio.CeD90) + Math.Abs(gio.CeE90));
             double fh = fd * tyLeD, fm = fh / 2;
+            var ntm = m.CongTrinh.KhoiNha.NhieuTang;
+            double zSanTren = kc.NhieuTang && ntm != null ? ntm.CaoDoSan(ntm.SoTang) / 1000.0 : 0, hNha = m.CongTrinh.KhoiNha.CaoDoDinhCot / 1000.0;
+            // Xưởng nhiều tầng: tường hồi gối lên sàn tầng trên cùng và mái → mái chỉ nhận nửa phần tường phía trên sàn tầng trên cùng
+            if (zSanTren > 0 && hNha > zSanTren) fm = fh * (hNha - zSanTren) / 2 / hNha;
             int soNhip = Math.Max(1, m.CongTrinh.KhoiNha.Nhip.Count);
             // dàn giằng gió mái gối lên các hàng cột dọc, mỗi nhịp là một dàn: phản lực / lực cắt lớn nhất ở đầu dàn V = (Fm/số nhịp)/2
             double vMai = fm / soNhip / 2;
@@ -322,7 +326,14 @@ namespace NhaXuong.Structural.ThietKeThep
             int soTang = kc.GiangCotDs.Count > 0 && hCot > 2 * buoc ? 2 : 1;
             double hO = hCot / soTang;
             // hàng cột giữa nhận phản lực của hai dàn (Fm/số nhịp), hàng biên một nửa; chia cho các khoang giằng cột của khối + lực hãm dọc cầu trục
-            double rHang = soNhip > 1 ? fm / soNhip : fm / 2;
+            double fCot = fm;
+            var nt = m.CongTrinh.KhoiNha.NhieuTang;
+            if (kc.NhieuTang && nt != null)
+            {
+                // Xưởng nhiều tầng: nửa dưới tường hồi truyền qua sàn tầng (sàn cứng trong mặt phẳng) cũng về giằng cột → ô dưới cùng nhận toàn bộ Fh
+                fCot = fh; soTang = Math.Max(soTang, nt.SoTang); hO = nt.CaoTang(1) / 1000.0;
+            }
+            double rHang = soNhip > 1 ? fCot / soNhip : fCot / 2;
             double vCot = rHang / nk + tdc / nk;
             double dCot = Math.Sqrt(buoc * buoc + hO * hO);
             double nCot = vCot * dCot / buoc;
@@ -362,9 +373,9 @@ namespace NhaXuong.Structural.ThietKeThep
                 }
                 kq.Td = chon; kq.TietDien = chon.Ten;
                 kq.Muc.AddRange(KiemTra(chon));
-                kq.SoLieu.Add($"Lực gió dọc nhà lên hai tường hồi (tính toán) Fd = {S(gio.LucDocNha, "0.##")}·{S(gio.GammaF)} = {S(fd, "0.##")} kN; tường đón gió Fh = Fd·ceD/(ceD + |ceE|) = {S(fd, "0.#")}·{S(tyLeD, "0.###")} = {S(fh, "0.##")} kN; nửa trên vào mái Fm = Fh/2 = {S(fm, "0.##")} kN; {soKhoi} khối nhiệt độ, {S(nk, "0.#")} khoang giằng mỗi khối, bước khoang {S(buoc, "0.##")} m");
+                kq.SoLieu.Add($"Lực gió dọc nhà lên hai tường hồi (tính toán) Fd = {S(gio.LucDocNha, "0.##")}·{S(gio.GammaF)} = {S(fd, "0.##")} kN; tường đón gió Fh = Fd·ceD/(ceD + |ceE|) = {S(fd, "0.#")}·{S(tyLeD, "0.###")} = {S(fh, "0.##")} kN; {(zSanTren > 0 ? $"mái nhận nửa phần tường trên sàn tầng trên cùng Fm = Fh·(H − zsàn)/2H = {S(fm, "0.##")} kN" : $"nửa trên vào mái Fm = Fh/2 = {S(fm, "0.##")} kN")}; {soKhoi} khối nhiệt độ, {S(nk, "0.#")} khoang giằng mỗi khối, bước khoang {S(buoc, "0.##")} m");
                 if (laMai) kq.SoLieu.Add($"Dàn giằng gió mái ở khoang đầu hồi, mỗi nhịp một dàn gối lên hàng cột dọc ({soNhip} nhịp): lực cắt đầu dàn V = Fm/{soNhip}/2 = {S(vMai, "0.##")} kN; thanh xiên d = √({S(buoc, "0.##")}² + {S(rong, "0.##")}²) = {S(dMai, "0.##")} m → N = V·d/bước = {S(n, "0.##")} kN (chỉ thanh chịu kéo làm việc)");
-                else kq.SoLieu.Add($"Giằng cột: hàng cột nhận phản lực dàn mái R = {S(rHang, "0.##")} kN (hàng giữa nhận hai dàn) + lực hãm dọc cầu trục ΣTdọc·1,1 = {S(tdc, "0.##")} kN, chia {S(nk, "0.#")} khoang: V = {S(vCot, "0.##")} kN; {soTang} ô theo chiều cao, h ô = {S(hO, "0.##")} m, d = {S(dCot, "0.##")} m → N = V·d/bước = {S(n, "0.##")} kN");
+                else kq.SoLieu.Add($"Giằng cột: hàng cột nhận {(fCot > fm ? "toàn bộ lực tường hồi (dàn mái + sàn tầng)" : "phản lực dàn mái")} R = {S(rHang, "0.##")} kN (hàng giữa nhận hai dàn) + lực hãm dọc cầu trục ΣTdọc·1,1 = {S(tdc, "0.##")} kN, chia {S(nk, "0.#")} khoang: V = {S(vCot, "0.##")} kN; {soTang} ô theo chiều cao, h ô = {S(hO, "0.##")} m, d = {S(dCot, "0.##")} m → N = V·d/bước = {S(n, "0.##")} kN");
                 kq.GhiChu = _c.Giang.Nguon + (kq.Dat ? "" : " – KHÔNG có tiết diện trong thư viện đạt: tăng số khoang giằng, dùng giằng kép hoặc thép hình, kỹ sư quyết định.");
                 return kq;
             }

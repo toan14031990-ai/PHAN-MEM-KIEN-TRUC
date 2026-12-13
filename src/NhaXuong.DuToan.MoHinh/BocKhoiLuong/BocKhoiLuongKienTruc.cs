@@ -45,6 +45,7 @@ namespace NhaXuong.DuToan.MoHinh.BocKhoiLuong
         private double ZTang(int t)
         {
             double z = 0;
+            if (Kt.NhieuTang is { } nt) return t <= 1 ? 0 : nt.ZTang(Math.Min(t, nt.SoTang));
             if (Vp == null) return 0;
             for (int k = 1; k < t; k++) z += Vp.CaoTang(k);
             return z;
@@ -53,7 +54,7 @@ namespace NhaXuong.DuToan.MoHinh.BocKhoiLuong
         /// <summary>Tường thuộc khối văn phòng: tường bao văn phòng, tường bao xưởng cao hết khối văn phòng, vách ngăn nằm trong khối văn phòng.</summary>
         private bool LaTuongVanPhong(TuongDinhVi w)
         {
-            if (w.Loai == LoaiTuong.VanPhong || (w.Loai == LoaiTuong.BaoChe && w.TangDen > 1)) return true;
+            if (w.Loai == LoaiTuong.VanPhong || (w.Loai == LoaiTuong.BaoChe && w.TangDen > 1 && Kt.NhieuTang == null)) return true;
             if (w.Loai != LoaiTuong.VachNgan || Kt.VanPhong == null) return false;
             var (x0, y0, x1, y1) = Kt.VanPhong.Value;
             var t = w.DiemTai(w.ChieuDai / 2);

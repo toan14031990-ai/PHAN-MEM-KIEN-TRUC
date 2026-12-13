@@ -30,7 +30,10 @@ namespace NhaXuong.Drawing.BanVe
             {
                 so++;
                 var tc = new TuyChonMatBang { KhoGiay = kho, Ngay = ngay, SoTo = $"{so:00}/{tong:00}", KyHieu = $"{tienTo}RS-{so:00}" };
-                var mb = new MatBangKienTruc(m, c, tc, null, t == 1 ? null : t) { TieuDeThay = t == 1 ? TenBanVe : $"{TenBanVe} – TẦNG {t} KHỐI VĂN PHÒNG" };
+                bool xuongTang = m.KienTruc.NhieuTang != null;
+                var mb = xuongTang
+                    ? new MatBangKienTruc(m, c, tc) { TangXuong = t == 1 ? null : t, TieuDeThay = t == 1 ? TenBanVe : $"{TenBanVe} – TẦNG {t}" }
+                    : new MatBangKienTruc(m, c, tc, null, t == 1 ? null : t) { TieuDeThay = t == 1 ? TenBanVe : $"{TenBanVe} – TẦNG {t} KHỐI VĂN PHÒNG" };
                 var luoi = kq.Luoi.FirstOrDefault(l => l.Tang == t);
                 var muc = kq.Muc.Where(x => x.KetLuan != KetLuan.Dat && x.MucDo != MucDo.ThongTin && ThuocTang(x, t)).ToList();
                 var danhSo = new Dictionary<MucRaSoat, int>();

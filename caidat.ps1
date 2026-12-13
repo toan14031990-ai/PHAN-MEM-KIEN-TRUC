@@ -19,8 +19,13 @@
 param(
     [switch] $GoBo,
     [switch] $TatCaNguoiDung,
-    [string] $Nguon = (Join-Path $PSScriptRoot 'dist/NhaXuong.bundle')
+    [string] $Nguon
 )
+# PowerShell 5.1: $PSScriptRoot có thể rỗng trong khối param, nên đặt mặc định ở đây.
+if (-not $Nguon) {
+    $thuMuc = if ($PSScriptRoot) { $PSScriptRoot } else { Split-Path -Parent $MyInvocation.MyCommand.Path }
+    $Nguon = Join-Path $thuMuc 'dist\NhaXuong.bundle'
+}
 $ErrorActionPreference = 'Stop'
 $goc = if ($TatCaNguoiDung) { Join-Path $env:ProgramData 'Autodesk\ApplicationPlugins' } else { Join-Path $env:APPDATA 'Autodesk\ApplicationPlugins' }
 $dich = Join-Path $goc 'NhaXuong.bundle'

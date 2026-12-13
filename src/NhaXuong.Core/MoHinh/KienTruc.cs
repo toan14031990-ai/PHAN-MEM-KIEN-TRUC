@@ -29,6 +29,20 @@ namespace NhaXuong.Core.MoHinh
         // ── schema 1.3 (mốc 4): cầu thang ──
         /// <summary>Cầu thang. Bỏ trống: khối văn phòng nhiều tầng tự có thang 2 vế BTCT trong ô thang.</summary>
         public List<CauThangKhaiBao> CauThang { get; set; } = new();
+
+        /// <summary>Khu vệ sinh trong xưởng: mỗi khu tự chia hai phòng WC NAM / WC NỮ, có vách và cửa (chưa bố trí thiết bị).</summary>
+        public List<KhuVeSinhKhaiBao> KhuVeSinh { get; set; } = new();
+    }
+
+    /// <summary>Một khu vệ sinh: góc đặt tại giao trục (TuTrucNgang, TuTrucDoc), dài theo chiều dài nhà, rộng theo chiều rộng nhà.</summary>
+    public sealed class KhuVeSinhKhaiBao
+    {
+        public string TuTrucNgang { get; set; } = "1";
+        public string TuTrucDoc { get; set; } = "A";
+        public double Dai { get; set; } = 6000;
+        public double Rong { get; set; } = 4000;
+        public double Cao { get; set; } = 3000;
+        public int Tang { get; set; } = 1;
     }
 
     public enum VatLieuXay { GachDac, GachRong, Block }

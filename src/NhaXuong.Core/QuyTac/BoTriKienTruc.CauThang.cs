@@ -472,7 +472,7 @@ namespace NhaXuong.Core.QuyTac
             _kq.CauThang.Add(ct);
         }
 
-        private string TenDot(CauThangDinhVi ct) => ct.TrongVanPhong ? $" (tầng {ct.TangChan} → {ct.TangDinh})" : "";
+        private string TenDot(CauThangDinhVi ct) => ct.TrongVanPhong || NT != null ? $" (tầng {ct.TangChan} → {ct.TangDinh})" : "";
 
         public static string TenLoai(LoaiCauThang l) => l switch
         {

@@ -14,7 +14,7 @@
       "tenXuat": "8.DTC-TRUC-KH",
       "mau": 7,
       "kieuNet": "Continuous",
-      "netIn": 25,
+      "netIn": 13,
       "moTa": "Vòng tròn và tên trục"
     },
     {
@@ -28,9 +28,9 @@
     {
       "ten": "KT-COT-TEN",
       "tenXuat": "17.DTC-TEXT",
-      "mau": 3,
+      "mau": 9,
       "kieuNet": "Continuous",
-      "netIn": 18,
+      "netIn": 13,
       "moTa": "Mã cột"
     },
     {
@@ -76,9 +76,9 @@
     {
       "ten": "KT-CHU",
       "tenXuat": "17.DTC-TEXT",
-      "mau": 3,
+      "mau": 9,
       "kieuNet": "Continuous",
-      "netIn": 18,
+      "netIn": 13,
       "moTa": "Chữ, ghi chú"
     },
     {
@@ -172,17 +172,17 @@
     {
       "ten": "KT-CUA-TEN",
       "tenXuat": "17.DTC-TEXT",
-      "mau": 3,
+      "mau": 9,
       "kieuNet": "Continuous",
-      "netIn": 18,
+      "netIn": 13,
       "moTa": "Mã cửa"
     },
     {
       "ten": "KT-PHONG",
       "tenXuat": "17.DTC-TEXT",
-      "mau": 3,
+      "mau": 9,
       "kieuNet": "Continuous",
-      "netIn": 18,
+      "netIn": 13,
       "moTa": "Tên phòng, diện tích"
     },
     {
@@ -208,6 +208,30 @@
       "kieuNet": "Continuous",
       "netIn": 18,
       "moTa": "Lan can, tay vịn"
+    },
+    {
+      "ten": "KT-THANG-LANCAN-MANH",
+      "tenXuat": "PT-NOITHAT",
+      "mau": 155,
+      "kieuNet": "Continuous",
+      "netIn": 13,
+      "moTa": "Thanh đứng / thanh ngang lan can (nét mảnh, nhạt)"
+    },
+    {
+      "ten": "KT-THIETBI-VS",
+      "tenXuat": "PT-NOITHAT",
+      "mau": 155,
+      "kieuNet": "Continuous",
+      "netIn": 13,
+      "moTa": "Thiết bị vệ sinh, vách ngăn compact, cửa buồng"
+    },
+    {
+      "ten": "KT-MC-MANH",
+      "tenXuat": "4.DTC-MANH",
+      "mau": 9,
+      "kieuNet": "Continuous",
+      "netIn": 13,
+      "moTa": "Bộ phận nhìn thấy ở xa (vế thang thấy, mặt dưới bản)"
     },
     {
       "ten": "KT-THANG-MUITEN",
@@ -236,9 +260,9 @@
     {
       "ten": "KT-THANG-CHU",
       "tenXuat": "17.DTC-TEXT",
-      "mau": 3,
+      "mau": 9,
       "kieuNet": "Continuous",
-      "netIn": 18,
+      "netIn": 13,
       "moTa": "Số bậc, mã thang, cao độ chiếu nghỉ"
     },
     {
@@ -288,6 +312,14 @@
       "kieuNet": "Continuous",
       "netIn": 35,
       "moTa": "Mép mái, nóc, đường gãy mái (mặt bằng mái)"
+    },
+    {
+      "ten": "KT-MAI-SONG",
+      "tenXuat": "9.DTC-HATCH",
+      "mau": 8,
+      "kieuNet": "Continuous",
+      "netIn": 9,
+      "moTa": "Sóng tôn mái (hatch nét song song theo dốc)"
     },
     {
       "ten": "KT-MAI-DOC",
@@ -703,11 +735,9 @@
   "kieuNet": [
     {
       "ten": "NX_TRUC",
-      "moTa": "Trục định vị ____ . ____",
+      "moTa": "Trục định vị nét đứt ____ ____",
       "doan": [
-        20,
-        -2,
-        1,
+        6,
         -2
       ]
     },
@@ -728,6 +758,12 @@
       "heSoRong": 0.85
     },
     {
+      "ten": "NX_DIM",
+      "tenXuat": "ROMANS",
+      "font": "romans.shx",
+      "heSoRong": 0.6
+    },
+    {
       "ten": "NX_TIEUDE",
       "tenXuat": "DTC ARIAL.TIEU DE",
       "font": "arialbd.ttf",
@@ -737,7 +773,7 @@
   "coChu": {
     "tenBanVe": 5.0,
     "tyLe": 3.5,
-    "dauTruc": 4.0,
+    "dauTruc": 4.5,
     "kichThuoc": 2.0,
     "maCot": 2.0,
     "ghiChu": 2.5,

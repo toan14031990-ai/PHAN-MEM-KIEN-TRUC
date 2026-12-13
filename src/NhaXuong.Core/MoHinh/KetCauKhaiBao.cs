@@ -43,6 +43,8 @@ namespace NhaXuong.Core.MoHinh
         public List<int>? KhoangGiang { get; set; }
 
         public VanPhongKetCauKhaiBao? VanPhong { get; set; }
+        /// <summary>Xưởng nhiều tầng: tiết diện dầm sàn chính / phụ, kết cấu dốc xe (người dùng nhập hoặc thiết kế ghi lại).</summary>
+        public SanXuongKetCauKhaiBao? SanXuong { get; set; }
 
         /// <summary>Móng đã thiết kế (mốc 7 luồng B ghi vào, hoặc người dùng nhập): thay kích thước / cốt thép sơ bộ của loại móng cùng mã
         /// (M1, ĐC2, MB1…) hoặc của mọi loại móng đỡ loại cột <see cref="MongKhaiBao.LoaiCot"/>.</summary>
@@ -169,5 +171,17 @@ namespace NhaXuong.Core.MoHinh
         /// <summary>Lưới thép dưới / thép gối của sàn đã tính (ô bất lợi nhất), null thì theo cấu hình sơ bộ.</summary>
         public ThepLuoiKhaiBao? ThepSanDuoi { get; set; }
         public ThepLuoiKhaiBao? ThepSanTren { get; set; }
+    }
+
+    /// <summary>Kết cấu sàn xưởng nhiều tầng. Khung thép: dầm I tổ hợp (H, B, Tw, Tf); khung BTCT: dầm chữ nhật (B × H, Tw/Tf bỏ trống).</summary>
+    public sealed class SanXuongKetCauKhaiBao
+    {
+        public TietDienIKhaiBao? DamChinh { get; set; }
+        public TietDienIKhaiBao? DamPhu { get; set; }
+        public double? DaySan { get; set; }
+        /// <summary>Cột và dầm khung đỡ dốc xe (BTCT b × h), chiều dày bản dốc.</summary>
+        public TietDienIKhaiBao? CotDoc { get; set; }
+        public TietDienIKhaiBao? DamDoc { get; set; }
+        public double? DayBanDoc { get; set; }
     }
 }

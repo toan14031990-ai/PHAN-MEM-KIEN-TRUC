@@ -3,13 +3,32 @@ using System.Collections.Generic;
 namespace NhaXuong.Core.MoHinh
 {
     /// <summary>Khối văn phòng đặt trong lưới trục của xưởng, giới hạn bởi bốn trục.</summary>
+    /// <summary>Khối văn phòng nằm trong nhà xưởng (giữa các trục xưởng) hay là khối riêng ghép ngoài một mặt nhà.</summary>
+    public enum ViTriKhoiVanPhong { TrongXuong, NgoaiXuong }
+
+    /// <summary>Mặt nhà xưởng mà khối văn phòng ngoài xưởng ghép vào.</summary>
+    public enum MatGhepVanPhong { MatTruoc, MatSau, HoiDau, HoiCuoi }
+
     public sealed class KhoiVanPhong
     {
+        /// <summary>Trong xưởng (mặc định) hay ngoài xưởng (khối riêng có lưới cột, móng, mái riêng; tách xưởng bằng khe lún).</summary>
+        public ViTriKhoiVanPhong ViTri { get; set; } = ViTriKhoiVanPhong.TrongXuong;
+        /// <summary>Văn phòng ngoài xưởng: ghép vào mặt nào của xưởng. Mặt trước = phía trục dọc đầu (A), mặt sau = trục dọc cuối, hồi đầu = trục 1, hồi cuối = trục ngang cuối.</summary>
+        public MatGhepVanPhong MatGhep { get; set; } = MatGhepVanPhong.MatTruoc;
+        /// <summary>Văn phòng ngoài xưởng: khe lún giữa mép ngoài bao che xưởng và mép cột văn phòng, mm.</summary>
+        public double KheLun { get; set; } = 100;
         public string TuTrucNgang { get; set; } = "";
         public string DenTrucNgang { get; set; } = "";
         public string TuTrucDoc { get; set; } = "";
         public string DenTrucDoc { get; set; } = "";
         public int SoTang { get; set; } = 2;
+        /// <summary>Vách kính mặt tiền (mặt dựng khung nhôm kính) cho các mặt phòng giáp ngoài nhà, thay cửa sổ. Mặc định bật.</summary>
+        public bool VachKinhMatTien { get; set; } = true;
+        public bool LaNgoaiXuong() => ViTri == ViTriKhoiVanPhong.NgoaiXuong;
+        /// <summary>Chiều dài văn phòng theo chiều dài nhà, mm. Có nhập thì phần mềm tự tìm trục kết thúc (DenTrucNgang) gần nhất tính từ TuTrucNgang.</summary>
+        public double? Dai { get; set; }
+        /// <summary>Chiều rộng văn phòng theo chiều rộng nhà, mm. Có nhập thì phần mềm tự tìm trục kết thúc (DenTrucDoc) gần nhất tính từ TuTrucDoc.</summary>
+        public double? Rong { get; set; }
         /// <summary>Chiều cao từng tầng, mm. Một phần tử thì dùng chung cho mọi tầng.</summary>
         public List<double> ChieuCaoTang { get; set; } = new() { 3600 };
 

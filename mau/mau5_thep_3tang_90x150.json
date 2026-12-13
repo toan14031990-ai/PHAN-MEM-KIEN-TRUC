@@ -1,0 +1,132 @@
+{
+  "schemaVersion": "1.5",
+  "thongTin": {
+    "ten": "Xưởng sản xuất 3 tầng 90 × 150 m",
+    "hangMuc": "NHÀ XƯỞNG",
+    "chuDauTu": "",
+    "diaDiem": {
+      "ten": "",
+      "vungGio": "II-B",
+      "dangDiaHinh": "B"
+    },
+    "cotNen": 0,
+    "maHoSo": "",
+    "giaiDoan": ""
+  },
+  "khoiNha": {
+    "loaiKhung": "ThepTienChe",
+    "phuongPhapThiCong": "LapGhep",
+    "moiTruongNhiet": "KhongSuoi",
+    "nhip": [
+      15000,
+      15000,
+      15000,
+      15000,
+      15000,
+      15000
+    ],
+    "chiaBuoc": {
+      "chieuDaiTong": 150000,
+      "buocMongMuon": 7500
+    },
+    "caoDoDinhCot": 19000,
+    "doDocMai": 10,
+    "cuaTroi": false,
+    "trucPhu": [],
+    "kheNhiet": {
+      "cheDo": "TuDong",
+      "taiTruc": [],
+      "beRong": 1000
+    },
+    "baoChe": {
+      "mepNgoaiDenTruc": 200,
+      "vatLieuTuong": "",
+      "vatLieuMai": ""
+    },
+    "nhieuTang": {
+      "soTang": 3,
+      "chieuCaoTang": [
+        6000
+      ],
+      "hoatTaiSan": 5,
+      "loaiSan": "BtctDoTaiCho",
+      "loiLenCao": {
+        "docXe": true,
+        "matDocXe": "TrucDau"
+      }
+    },
+    "laNhieuTang": true
+  },
+  "cauTruc": [],
+  "cauKien": {
+    "cot": [],
+    "dam": [],
+    "keo": [],
+    "san": [],
+    "tuong": [],
+    "cua": [],
+    "mai": []
+  },
+  "ketCau": {
+    "chanCot": "TuDong",
+    "loaiMong": "TuDong",
+    "cotBien": {
+      "h": 700,
+      "b": 350,
+      "tw": 12,
+      "tf": 18
+    },
+    "cotGiua": {
+      "h": 500,
+      "b": 400,
+      "tw": 10,
+      "tf": 18
+    },
+    "cotHoi": {
+      "h": 250,
+      "b": 200,
+      "tw": 5,
+      "tf": 8
+    },
+    "keo": {
+      "h": 400,
+      "b": 150,
+      "tw": 5,
+      "tf": 8
+    },
+    "nach": {
+      "h": 800,
+      "b": 150,
+      "tw": 5,
+      "tf": 8
+    },
+    "xaGoMai": {
+      "loai": "C",
+      "h": 300,
+      "b": 80,
+      "c": 22,
+      "t": 2.5
+    },
+    "giangMai": "Φ20",
+    "giangCot": "L70x6",
+    "khoangGiang": [
+      2,
+      10,
+      19
+    ],
+    "sanXuong": {
+      "damChinh": {
+        "h": 1400,
+        "b": 350,
+        "tw": 10,
+        "tf": 16
+      },
+      "damPhu": {
+        "h": 450,
+        "b": 250,
+        "tw": 5,
+        "tf": 10
+      }
+    }
+  }
+}

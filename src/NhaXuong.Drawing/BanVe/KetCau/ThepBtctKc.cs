@@ -222,6 +222,16 @@ namespace NhaXuong.Drawing.BanVe.KetCau
             foreach (var d in KC.ThongKeThepHinh) th.Add(new[] { d.Nhom, d.CauKien, d.TietDien, d.SoLuong.ToString(), So(d.DaiMotCk, "0"), So(d.KgM, "0.0"), So(d.TongKg, "0") });
             th.Add(new[] { "", "TỔNG", "", "", "", "", So(KC.ThongKeThepHinh.Sum(d => d.TongKg), "0") });
             foreach (var b in Chia(KC.TietDienDaTinh ? "THỐNG KÊ THÉP HÌNH" : "THỐNG KÊ THÉP HÌNH (SƠ BỘ)", new[] { "NHÓM", "CẤU KIỆN", "TIẾT DIỆN", "SL", "L 1 CK (mm)", "kg/m", "TỔNG (kg)" }, new double[] { 18, 52, 44, 12, 22, 16, 22 }, th, dong)) ds.Add(HinhBang(b));
+            // Bu lông toàn công trình (bóc khối lượng) — cùng quy tắc với bảng bu lông từng tờ
+            var tk = new HinhHocKhungKc(_m).ThongKeBuLong();
+            if (tk.Count > 0)
+            {
+                var bl = new List<string[]> { new[] { "HẠNG MỤC LIÊN KẾT", "BU LÔNG", "SL (bộ)", "CẤP BỀN", "DIỄN GIẢI" } };
+                foreach (var d in tk) bl.Add(new[] { d.HangMuc, d.BuLong, d.SoLuong.ToString(), d.CapBen, d.DienGiai });
+                foreach (var g in tk.GroupBy(d => (d.BuLong, d.CapBen)).OrderBy(g => g.Key.BuLong))
+                    bl.Add(new[] { "TỔNG THEO LOẠI", g.Key.BuLong, g.Sum(d => d.SoLuong).ToString(), g.Key.CapBen, "bộ = bu lông + đai ốc + 2 long đen" });
+                ds.Add(HinhBang(Bang("THỐNG KÊ BU LÔNG TOÀN CÔNG TRÌNH", new double[] { 50, 30, 16, 34, 64 }, new[] { false, true, true, true, false }, bl, hHang: 5.5)));
+            }
             // Cốt thép
             var ct = new List<string[]>();
             foreach (var t in KC.ThongKeCotThep) ct.Add(new[] { t.CauKien, t.SoHieu, $"Φ{t.Phi:0}", So(t.DaiMotThanh, "0"), t.SoThanhMotCk.ToString(), t.SoCauKien.ToString(), So(t.TongKg, "0"), t.HinhDang });
@@ -252,8 +262,8 @@ namespace NhaXuong.Drawing.BanVe.KetCau
             BangGhiChu(new[]
             {
                 KC.TietDienDaTinh
-                    ? "Khối lượng theo tiết diện và cốt thép ĐÃ TÍNH (cấu kiện chưa tính – thép cổ móng, giằng móng, bản mã – theo cấu tạo); chưa kể bản mã, bu lông, hao hụt. Thiết kế sơ bộ: kỹ sư kiểm tra trước khi dùng đặt hàng."
-                    : "Khối lượng SƠ BỘ theo tiết diện và cốt thép sơ bộ (chưa kể bản mã, bu lông, hao hụt); dùng cho khái toán, không dùng đặt hàng.",
+                    ? "Khối lượng theo tiết diện và cốt thép ĐÃ TÍNH (cấu kiện chưa tính – thép cổ móng, giằng móng, bản mã – theo cấu tạo); chưa kể bản mã, hao hụt; bu lông xem bảng thống kê bu lông. Thiết kế sơ bộ: kỹ sư kiểm tra trước khi dùng đặt hàng."
+                    : "Khối lượng SƠ BỘ theo tiết diện và cốt thép sơ bộ (chưa kể bản mã, hao hụt; bu lông xem bảng thống kê bu lông); dùng cho khái toán, không dùng đặt hàng.",
                 "Thép hình: chiều dài theo hình học mô hình kết cấu (tim cấu kiện); kèo gồm đoạn nách vát tính theo tiết diện trung bình.",
                 "Cốt thép: chiều dài thanh gồm đoạn neo / móc; đai tính theo bước đầu và giữa cấu kiện.",
                 "Thống kê lập lại tự động từ mô hình mỗi lần xuất, nên luôn khớp tiết diện trên các tờ khác.",

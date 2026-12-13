@@ -12,7 +12,9 @@
   "nhomXepChung": [
     ["MatDung"],
     ["MatCat"],
-    ["Cua"]
+    ["Cua"],
+    ["Wc"],
+    ["ChiTietMai"]
   ],
   "dxf": {
     "gop": false,
