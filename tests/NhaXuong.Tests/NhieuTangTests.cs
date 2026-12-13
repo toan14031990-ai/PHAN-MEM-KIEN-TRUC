@@ -133,10 +133,25 @@ namespace NhaXuong.Tests
         }
 
         [Fact]
+        public void DocXe_MacDinhKhongCo_KhongQuaDaiThiBoVaCanhBao()
+        {
+            var ct = Doc();
+            ct.KhoiNha.NhieuTang!.LoiLenCao = null;
+            var kq = DungMoHinh.Dung(ct);
+            Assert.True(kq.ThanhCong);
+            Assert.Null(kq.MoHinh!.KienTruc.NhieuTang!.DocXe);
+            ct.KhoiNha.NhieuTang!.LoiLenCao = new LoiLenCaoKhaiBao { DocXe = true, DaiSanTang = 400000 };
+            kq = DungMoHinh.Dung(ct);
+            Assert.True(kq.ThanhCong, string.Join("\n", kq.ThongBao.Where(t => t.MucDo == MucDo.Loi)));
+            Assert.Null(kq.MoHinh!.KienTruc.NhieuTang!.DocXe);
+            Assert.Contains(kq.ThongBao, t => t.MucDo == MucDo.CanhBao && t.NoiDung.Contains("BỎ dốc xe"));
+        }
+
+        [Fact]
         public void DocXeQuaDai_TuTangDoDoc_CoCanhBao()
         {
             var ct = Doc();
-            ct.KhoiNha.NhieuTang!.LoiLenCao = new LoiLenCaoKhaiBao { DaiSanTang = 40000 };
+            ct.KhoiNha.NhieuTang!.LoiLenCao = new LoiLenCaoKhaiBao { DocXe = true, DaiSanTang = 40000 };
             var kq = DungMoHinh.Dung(ct);
             Assert.True(kq.ThanhCong, string.Join("\n", kq.ThongBao.Where(t => t.MucDo == MucDo.Loi)));
             var d = kq.MoHinh!.KienTruc.NhieuTang!.DocXe!;

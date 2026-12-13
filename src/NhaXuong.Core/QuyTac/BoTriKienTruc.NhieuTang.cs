@@ -69,7 +69,7 @@ namespace NhaXuong.Core.QuyTac
         private void DungDocXe(NhieuTangKhaiBao nt, NhieuTangDinhVi kq)
         {
             var ll = nt.LoiLenCao ?? new LoiLenCaoKhaiBao();
-            if (ll.DocXe == false) return;
+            if (ll.DocXe != true) return;   // mặc định không có dốc xe; chỉ dựng khi khai báo loiLenCao.docXe = true
             string p = PathNt + ".loiLenCao";
             int den = Math.Min(ll.DenTang ?? nt.SoTang, nt.SoTang);
             if (den < 2) { _tb.Loi(p + ".denTang", "Dốc xe phải lên ít nhất tầng 2."); return; }
@@ -114,7 +114,11 @@ namespace NhaXuong.Core.QuyTac
             }
             if (x > L + bc + 1)
             {
-                _tb.Loi(p + ".doDoc", $"Dốc xe dài {DinhDang.Met(x - (ll.XChanDoc ?? 0))} (độ dốc {i:0.#} %, {den - 1} đợt + sân tầng {DinhDang.Met(san)}) vượt chiều dài nhà {DinhDang.Met(L)}: tăng độ dốc (≤ {QuyTacNhieuTang.DoDocToiDa:0} %), giảm sân tầng hoặc giảm số tầng dốc lên (denTang).");
+                // Không chặn bản vẽ: bỏ dốc xe, báo bằng lời dễ hiểu kèm cách xử lý.
+                double iMax = QuyTacNhieuTang.DoDocToiDa, caoDen = nt.CaoDoSan(den);
+                double canMax = caoDen / (iMax / 100) + (den - 1) * san;
+                _tb.CanhBao(p + ".doDoc", $"Nhà dài {DinhDang.Met(L)} không đủ chỗ cho dốc xe thẳng lên tầng {den}: cao {DinhDang.Met(caoDen)} cần dốc dài {DinhDang.Met(x - x0Doc)} (độ dốc {i:0.#} %), " +
+                    $"dốc tối đa {iMax:0} % vẫn cần {DinhDang.Met(canMax)}. Phần mềm BỎ dốc xe, vẫn vẽ các phần khác. Cách xử lý: dùng thang máy chở hàng, giảm số tầng xe lên (denTang), giảm sân tầng, hoặc đặt dốc riêng ngoài nhà.");
                 return;
             }
             // Khung đỡ: tại các trục ngang nằm dưới phần dốc cao hơn 1,2 m và ở hai đầu mỗi sân tầng (phần thấp đắp đất, bản trên nền).

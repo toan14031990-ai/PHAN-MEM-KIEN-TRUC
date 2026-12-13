@@ -175,7 +175,7 @@ namespace NhaXuong.Core.NhapNhanh
             if (soTangX >= 2)
             {
                 double caoX = Lay(vao.ChieuCaoTangXuong, "chieuCaoTangXuong", QuyTac.QuyTacNhieuTang.ChieuCaoTang);
-                bool docXe = Lay(vao.DocXe, "docXe", true);
+                bool docXe = Lay(vao.DocXe, "docXe", false);
                 ct.KhoiNha.NhieuTang = new NhieuTangKhaiBao
                 {
                     SoTang = soTangX, ChieuCaoTang = new List<double> { caoX }, HoatTaiSan = vao.HoatTaiSan,
@@ -200,7 +200,7 @@ namespace NhaXuong.Core.NhapNhanh
                 ChieuDaiVanPhong = soTang > 0 ? vao.ChieuDaiVanPhong ?? ChieuDaiVanPhongMacDinh : null,
                 ChieuCaoTangVanPhong = soTang > 0 ? vao.ChieuCaoTangVanPhong ?? 3600 : null,
                 SoTangXuong = soTangX, ChieuCaoTangXuong = soTangX >= 2 ? vao.ChieuCaoTangXuong ?? QuyTac.QuyTacNhieuTang.ChieuCaoTang : null,
-                HoatTaiSan = soTangX >= 2 ? vao.HoatTaiSan : null, DocXe = soTangX >= 2 ? vao.DocXe ?? true : null,
+                HoatTaiSan = soTangX >= 2 ? vao.HoatTaiSan : null, DocXe = soTangX >= 2 ? vao.DocXe ?? false : null,
             };
             return new KetQuaDungNhanh { CongTrinh = ct, ThongSo = ra, OMacDinh = md, ThongBao = tb };
         }
