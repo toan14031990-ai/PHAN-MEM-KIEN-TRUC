@@ -310,7 +310,7 @@ namespace NhaXuong.Drawing.BanVe
             // Lan can / tường chắn
             DaTuyen("KT-MD-NET", xs.Select(x => P(UOf(x), dx.ZTai(x) + lanCan)), false);
             Duong("KT-MD-NET", P(UOf(xs[0]), dx.ZTai(xs[0])), P(UOf(xs[0]), dx.ZTai(xs[0]) + lanCan));
-            Duong("KT-MD-NET", P(UOf(xs[^1]), dx.ZTai(xs[^1])), P(UOf(xs[^1]), dx.ZTai(xs[^1]) + lanCan));
+            Duong("KT-MD-NET", P(UOf(xs[xs.Count - 1]), dx.ZTai(xs[xs.Count - 1])), P(UOf(xs[xs.Count - 1]), dx.ZTai(xs[xs.Count - 1]) + lanCan));
             // Cột khung đỡ
             double c = 400;
             foreach (var x in dx.KhungDo)
