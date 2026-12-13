@@ -188,5 +188,17 @@ namespace NhaXuong.Tests
             foreach (var muc in BoBanVeKetCau.Lap(m, c, new TuyChonMatBang { Ngay = "01/01/2027" }).Where(d => d.Duoi.StartsWith("KC-CK-")))
                 Assert.Empty(muc.Tao().GhiChuBoCuc);
         }
+
+        [Fact]
+        public void ThongKeBuLong_90x150_DuMoiLienKet_KhopBuLongNeo()
+        {
+            var m = Dung(DocGhiMoHinh.DocTep(Path.Combine(TroGiup.ThuMucMau, "mau5_thep_3tang_90x150.json")).CongTrinh!);
+            var ds = new NhaXuong.Drawing.BanVe.KetCau.HinhHocKhungKc(m).ThongKeBuLong();
+            foreach (var hm in new[] { "Cột – kèo", "Đỉnh nóc", "Dầm sàn chính – cột", "Xà gồ mái", "Xà gồ tường", "Giằng cột", "Thanh chống", "Dầm phụ sàn", "Bu lông neo" })
+                Assert.Contains(ds, d => d.HangMuc.StartsWith(hm) && d.SoLuong > 0);
+            // Bu lông neo khớp bảng thép hình (cùng loại móng, cùng số lượng)
+            int neoTh = m.KetCau.ThongKeThepHinh.Where(d => d.CauKien.StartsWith("Bu lông neo")).Sum(d => d.SoLuong);
+            Assert.Equal(neoTh, ds.Where(d => d.HangMuc.StartsWith("Bu lông neo")).Sum(d => d.SoLuong));
+        }
     }
 }

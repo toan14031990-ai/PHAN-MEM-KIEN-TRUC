@@ -415,5 +415,89 @@ namespace NhaXuong.Drawing.BanVe.KetCau
                 }
             return ds;
         }
+            // ───────────────────────────── bu lông hệ giằng, dầm phụ, toàn công trình ─────────────────────────────
+        public const double DBuLongGiang = 16;
+        /// <summary>Thanh tròn (Φ): ren hai đầu + đai ốc kép qua bản mã, tăng đơ giữa thanh — không bu lông.</summary>
+        public static bool LaThanhTron(TietDienKc td) => td.Ten.StartsWith("Φ") || td.Ten.StartsWith("D") && !td.Ten.Contains("x");
+        /// <summary>Số bu lông M16 mỗi đầu thanh giằng thép góc (2L: 3, L: 2) và tại giao điểm chữ X (1).</summary>
+        public static (int MoiDau, int GiaoX) BuLongGiang(TietDienKc td) => LaThanhTron(td) ? (0, 0) : (td.Ten.StartsWith("2L") ? 3 : 2, 1);
+        /// <summary>Thanh chống ống: bản mã xẻ rãnh hàn đầu ống, 2 bu lông M16 mỗi đầu vào bản mã cột / kèo.</summary>
+        public const int BuLongThanhChongMoiDau = 2;
+        /// <summary>Dầm phụ sàn gối lên dầm chính: bản mã PL10 hàn bụng dầm chính, n bu lông M16 một hàng đứng mỗi đầu.</summary>
+        public double CatVatDamPhu => KC.DamChinhSan.Tf + 25;
+        /// <summary>Số bu lông một đầu dầm phụ: bước 70, mép 40, bản mã nằm trong bụng dầm phụ dưới đoạn cắt vát cánh trên.</summary>
+        public int BuLongDamPhu => Math.Max(2, (int)Math.Floor((KC.DamPhuSan.H - CatVatDamPhu - 10 - KC.DamPhuSan.Tf - 90) / 70) + 1);
+        public double BanMaDamPhuCao => (BuLongDamPhu - 1) * 70 + 80;
+
+        public sealed record DongBuLong(string HangMuc, string BuLong, int SoLuong, string CapBen, string DienGiai);
+
+        /// <summary>Bảng bu lông toàn công trình (bóc khối lượng): khung (mọi khung ngang, gồm khung hồi), xà gồ, giằng, dầm sàn, dầm phụ,
+        /// dầm cầu trục, bu lông neo. Cùng quy tắc với bảng bu lông từng tờ.</summary>
+        public List<DongBuLong> ThongKeBuLong()
+        {
+            var ds = new List<DongBuLong>();
+            int nk = Math.Max(1, KC.KhungNgang.Count);
+            string lk = QC.MacBuLongLienKet, kh = $"× {nk} khung";
+            var cv = Cots;
+            int nCot = 0, nNoc = 0, nNoi = 0, nXg = 0;
+            string blCot = "", blNoi = CauTaoLienKetKc.TenBuLong(D, CauTaoLienKetKc.ChieuDaiBuLong(2 * TBich, D));
+            for (int j = 0; j + 1 < cv.Count; j++)
+            {
+                foreach (var (c, ph) in new[] { (cv[j], 1), (cv[j + 1], -1) }) { nCot += 2 * LienKetCotKeo(c, ph).Hang.Count; blCot = CauTaoLienKetKc.TenBuLong(D, CauTaoLienKetKc.ChieuDaiBuLong(TBich + c.Td.Tf, D)); }
+                foreach (var m in MoiNoiNhip(cv[j], cv[j + 1])) { if (m.Noc) nNoc += SoBuLongNoi(LoaiDau.Noc, m.Y); else nNoi += SoBuLongNoi(LoaiDau.Noi, m.Y); }
+                nXg += XaGoTrong(cv[j].Y, cv[j + 1].Y).Count;
+            }
+            if (KC.VatLieuKhung == VatLieuKc.Thep)
+            {
+                if (nCot > 0) ds.Add(new("Cột – kèo (bản bích)", blCot, nCot * nk, lk, $"{nCot}/khung {kh}"));
+                if (nNoc > 0) ds.Add(new("Đỉnh nóc kèo", blNoi, nNoc * nk, lk, $"{nNoc}/khung {kh}"));
+                if (nNoi > 0) ds.Add(new("Mối nối kèo", blNoi, nNoi * nk, lk, $"{nNoi}/khung {kh}"));
+                var dsT = DamSans;
+                if (dsT.Count > 0)
+                {
+                    int a = dsT.Sum(d => 2 * 2 * LienKetDamSan(d).Hang.Count), b = dsT.Sum(d => MoiNoiDam(d).Count * 2 * LienKetNoiDam(d).Count);
+                    ds.Add(new("Dầm sàn chính – cột", blCot, a * nk, lk, $"{a}/khung {kh}"));
+                    if (b > 0) ds.Add(new("Nối dầm sàn chính", blNoi, b * nk, lk, $"{b}/khung {kh}"));
+                }
+                int nHoi = KC.Cot.Count(c => c.Cot.Loai == Core.CauHinh.LoaiCot.Hoi);
+                if (nHoi > 0) ds.Add(new("Đầu cột hồi – kèo hồi", "M16x50", 2 * nHoi, lk, $"2 × {nHoi} cột hồi (lỗ ô van)"));
+            }
+            if (nXg > 0) ds.Add(new("Xà gồ mái – bản mã", "M12x35", 2 * nXg * nk, "cấp bền 4.6", $"2 × {nXg} hàng {kh}"));
+            int nXgt = 0;
+            foreach (var x in KC.XaGoTuongDs)
+                nXgt += KC.Cot.Select(c => x.DocNha ? (c.Cot.TrucDoc == x.Mat && c.Cot.Loai != Core.CauHinh.LoaiCot.Hoi ? c.Cot.X : double.NaN) : (c.Cot.TrucNgang == x.Mat ? c.Cot.Y : double.NaN))
+                    .Count(s => s >= x.S0 - 1 && s <= x.S1 + 1);
+            if (nXgt > 0) ds.Add(new("Xà gồ tường – bản mã cột", "M12x35", 2 * nXgt, "cấp bền 4.6", $"2 × {nXgt} điểm gối"));
+            void Giang(string ten, IEnumerable<ThanhKhongGian> g)
+            {
+                foreach (var t in g.GroupBy(x => x.TietDien.Ten))
+                {
+                    var (md, gx) = BuLongGiang(t.First().TietDien);
+                    if (md == 0) continue;
+                    int n = t.Count() * 2 * md + t.Count() / 2 * gx;
+                    ds.Add(new($"{ten} {t.Key}", "M16x45", n, lk, $"{t.Count()} thanh × 2 đầu × {md} + {t.Count() / 2} giao X"));
+                }
+            }
+            Giang("Giằng cột", KC.GiangCotDs);
+            Giang("Giằng mái", KC.GiangMaiDs);
+            if (KC.ThanhChongDs.Count > 0) ds.Add(new("Thanh chống đỉnh cột / nóc", "M16x45", KC.ThanhChongDs.Count * 2 * BuLongThanhChongMoiDau, lk, $"{KC.ThanhChongDs.Count} thanh × 2 đầu × {BuLongThanhChongMoiDau}"));
+            if (KC.DamSanPhu.Count > 0) ds.Add(new("Dầm phụ sàn – dầm chính", "M16x45", KC.DamSanPhu.Count * 2 * BuLongDamPhu, lk, $"{KC.DamSanPhu.Count} dầm × 2 đầu × {BuLongDamPhu}"));
+            if (KC.DamCauTrucDs.Count > 0) ds.Add(new("Dầm cầu trục – vai cột", "M20x60", KC.DamCauTrucDs.Count * 4, lk, $"{KC.DamCauTrucDs.Count} dầm × 2 đầu × 2 (lỗ ô van)"));
+            // Bu lông neo: theo từng loại móng (khớp bảng thép hình), chiều dài toàn bộ = neo + 150 phần ren trên bản đế
+            var lm = KC.LoaiMong.Where(t => t.ChanCot != null).ToList();
+            if (lm.Count > 0)
+                foreach (var t in lm)
+                {
+                    var c = t.ChanCot!;
+                    int sl = t.SoLuong * t.CotTren.Count;
+                    ds.Add(new($"Bu lông neo chân cột ({t.Ma})", $"M{c.DuongKinh:0} L={c.ChieuDaiNeo + 150:0}", sl * c.SoBuLong, QC.MacBuLong, $"{sl} chân cột × {c.SoBuLong}"));
+                }
+            else
+            {
+                var cc = ChanCot;
+                ds.Add(new("Bu lông neo chân cột", $"M{cc.DuongKinh:0} L={cc.ChieuDaiNeo + 150:0}", KC.Cot.Count * cc.SoBuLong, QC.MacBuLong, $"{KC.Cot.Count} cột × {cc.SoBuLong}"));
+            }
+            return ds;
+        }
     }
 }

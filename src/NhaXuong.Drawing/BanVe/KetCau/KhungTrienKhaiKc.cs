@@ -264,10 +264,7 @@ namespace NhaXuong.Drawing.BanVe.KetCau
             foreach (var z in HH.SuonDamSanZ(c)) SuonCot(c, z);
         }
 
-        private void SuonCot(HinhHocKhungKc.CotVe c, double v)
-        {
-            ChuNhat("KC-BANMA", c.Trai + c.Td.Tf, v - 6, c.Phai - c.Td.Tf, v + 6);
-        }
+
 
         /// <summary>Nét cắt lượn ngang tại v, từ u0 đến u1.</summary>
         private void NetCatNgang(double u0, double u1, double v)
@@ -313,156 +310,19 @@ namespace NhaXuong.Drawing.BanVe.KetCau
             Chu(td, u, v + hw + 1.5 * tl + DoDacChu.ChieuRong(td, 1.8) / 2 * tl, 1.8, CanLe.Giua, 90);
         }
 
-        private void NhanNghieng(string ma, string td, double u, double v, double goc, int tl, double hBung)
-        {
-            double co = 2.5;
-            double w = DoDacChu.ChieuRong(ma, co, dam: true) + 1.6, hh = co + 1.4;
-            double r = goc * Math.PI / 180, cu = Math.Cos(r), cv = Math.Sin(r);
-            bool haiDong = hBung / tl > 9.5;
-            double dv = haiDong ? 1.6 * tl : 0;
-            double uc = u - cv * dv, vc = v + cu * dv; // tâm khung mã (lệch lên trên theo pháp tuyến)
-            (double, double) P(double a, double b) => (uc + cu * a * tl - cv * b * tl, vc + cv * a * tl + cu * b * tl);
-            Da("KC-CHU", new[] { P(-w / 2, -hh / 2), P(w / 2, -hh / 2), P(w / 2, hh / 2), P(-w / 2, hh / 2) });
-            Chu(ma, uc, vc, co, CanLe.Giua, goc, kieu: "NX_TIEUDE");
-            if (haiDong) Chu(td, u + cv * 1.8 * tl, v - cu * 1.8 * tl, 1.8, CanLe.Giua, goc);
-            else Chu(td, uc + cu * (w / 2 + 2) * tl, vc + cv * (w / 2 + 2) * tl, 1.8, CanLe.TraiGiua, goc);
-        }
 
-        /// <summary>Bu lông nhìn cạnh: thân dài l theo phương (cu, cv), tâm tại (u, v), đai ốc + long đen hai đầu, đường tim.</summary>
-        private void BuLong(double u, double v, double cu, double cv, double kep, double d)
-        {
-            double nu = -cv, nv = cu;
-            (double, double) P(double a, double b) => (u + cu * a + nu * b, v + cv * a + nv * b);
-            double l = kep / 2;
-            Da("KC-BULONG", new[] { P(-l - 0.8 * d, -d / 2), P(l + 0.8 * d + 0.4 * d, -d / 2), P(l + 0.8 * d + 0.4 * d, d / 2), P(-l - 0.8 * d, d / 2) });
-            foreach (int g in new[] { -1, 1 })
-            {
-                double a0 = g * l, a1 = g * (l + 0.8 * d);
-                Da("KC-BULONG", new[] { P(a0, -0.95 * d), P(a1, -0.95 * d), P(a1, 0.95 * d), P(a0, 0.95 * d) });
-            }
-            Duong("KT-TRUC", P(-l - 1.6 * d, 0).Item1, P(-l - 1.6 * d, 0).Item2, P(l + 1.8 * d, 0).Item1, P(l + 1.8 * d, 0).Item2);
-        }
 
-        /// <summary>Liên kết cột – kèo: bản bích đứng sát mặt cột, kéo dài dưới cánh dưới kèo, bu lông xuyên cánh cột.</summary>
-        private void VeLienKetCot(HinhHocKhungKc.CotVe c, int phia)
-        {
-            double yMat = phia > 0 ? c.Phai : c.Trai;
-            double yB = yMat + phia * TBich;
-            double vTop = Mai.Zt(yMat), vBot = ZDuoi(yMat + phia * 2) - CauTaoLienKetKc.KeoDaiDuoi;
-            Da("KC-BANMA", new[] { (yMat, vTop), (yB, Mai.Zt(yB)), (yB, vBot), (yMat, vBot) });
-            double s = Doc(yMat, phia), cs = CosOf(s);
-            var hang = CauTaoLienKetKc.HangBuLong(vTop, ZDuoi(yMat + phia * 2), KC.Nach.Tf / cs, D, false);
-            double kep = TBich + c.Td.Tf;
-            double um = yMat + phia * (TBich - kep / 2) ;
-            foreach (var v in hang) BuLong(um - phia * 0, v, 1, 0, kep, D);
-            // Hàn bản bích – kèo
-            KyHieuHan(yB + phia * 8, vTop - 60, phia);
-        }
 
-        /// <summary>Mối nối kèo (hai bản bích, bu lông song song trục kèo) hoặc đỉnh nóc (bản bích đứng).</summary>
-        private void VeMoiNoi(HinhHocKhungKc.MoiNoiVe m)
-        {
-            if (m.Noc)
-            {
-                double vt = Mai.Zt(m.Y), h = HKeo(m.Y) / CosOf(Doc(m.Y, 1));
-                double vb = vt - h - CauTaoLienKetKc.KeoDaiDuoi;
-                foreach (int g in new[] { -1, 1 })
-                    Da("KC-BANMA", new[] { (m.Y, vt), (m.Y + g * TBich, Mai.Zt(m.Y + g * TBich)), (m.Y + g * TBich, vb), (m.Y, vb) });
-                double cs = CosOf(Doc(m.Y, 1));
-                foreach (var v in CauTaoLienKetKc.HangBuLong(vt, vt - h, KC.Keo.Tf / cs, D, false).Where(v => v > vb + 20))
-                    BuLong(m.Y, v, 1, 0, 2 * TBich, D);
-                return;
-            }
-            double s = Doc(m.Y, 1), c = CosOf(s), sn = s * c;
-            double hk = HKeo(m.Y);
-            // Bản bích dài hk + 100 (thò 50 mỗi phía), vuông góc trục kèo
-            double u0 = m.Y, v0 = Mai.Zt(m.Y);
-            (double, double) P(double a, double b) => (u0 + c * a + sn * b, v0 + sn * a - c * b); // a dọc trục, b xuống theo pháp tuyến
-            foreach (int g in new[] { -1, 1 })
-                Da("KC-BANMA", new[] { P(0, 0), P(g * TBich, 0), P(g * TBich, hk + 100), P(0, hk + 100) });
-            var hang = CauTaoLienKetKc.HangBuLong(0, -hk, KC.Keo.Tf, D, false);
-            foreach (var v in hang)
-            {
-                var (pu, pv) = P(0, -v);
-                BuLong(pu, pv, c, sn, 2 * TBich, D);
-            }
-        }
 
-        /// <summary>Dầm sàn tầng nhìn bên: bao + cánh, bản sàn BTCT trên dầm, bản bích đầu dầm bắt vào cánh cột (bu lông nhìn cạnh),
-        /// sườn bản bích (liên kết cứng), mối nối bản bích giữa dầm, ô tên đoạn dầm DS&lt;tầng&gt;-&lt;trục&gt;&lt;trục&gt;.n, kích thước đoạn.</summary>
-        private void VeDamSan(HinhHocKhungKc.DamSanVe dam, int tl)
-        {
-            var td = dam.Td; double zt = dam.ZTren, zb = zt - td.H;
-            // bản sàn BTCT (cắt)
-            ToChuNhat("KC-HATCH", dam.Y0, zt, dam.Y1, zt + KC.SanXuongDay, MauToMau.LuoiCheo, 0.5);
-            ChuNhat("KC-MONG", dam.Y0, zt, dam.Y1, zt + KC.SanXuongDay);
-            var lk = HH.LienKetDamSan(dam);
-            double kepC(HinhHocKhungKc.CotVe? c) => TBich + (c?.Td.Tf ?? 12);
-            foreach (var dd in HH.DoanDam(dam))
-            {
-                double x0 = dd.Y0 + TBich, x1 = dd.Y1 - TBich;
-                ChuNhat("KC-KEO", x0, zb, x1, zt);
-                Duong("KC-KEO", x0, zt - td.Tf, x1, zt - td.Tf);
-                Duong("KC-KEO", x0, zb + td.Tf, x1, zb + td.Tf);
-                NhanNghieng(dd.Ma, td.Ten, (dd.Y0 + dd.Y1) / 2, zt - td.H / 2, 0, tl, td.H);
-            }
-            // đầu dầm tại cột
-            foreach (var (y, g, c) in new[] { (dam.Y0, 1, dam.CotTrai), (dam.Y1, -1, dam.CotPhai) })
-            {
-                ChuNhat("KC-BANMA", y, lk.ZDuoi, y + g * TBich, lk.ZTren);
-                foreach (var v in lk.Hang) BuLong(y - g * (kepC(c) / 2 - TBich), v, 1, 0, kepC(c), D);
-                if (dam.Cung)
-                {
-                    double xs = y + g * TBich;
-                    Da("KC-BANMA", new[] { (xs, zt), (xs, lk.ZTren), (xs + g * 40, lk.ZTren), (xs + g * 120, zt) }, false);
-                    Da("KC-BANMA", new[] { (xs, zb), (xs, lk.ZDuoi), (xs + g * 40, lk.ZDuoi), (xs + g * 120, zb) }, false);
-                }
-                KyHieuHan(y + g * (TBich + 8), zt - 60, g);
-            }
-            // mối nối giữa dầm
-            foreach (var y in HH.MoiNoiDam(dam))
-            {
-                foreach (int g in new[] { -1, 1 }) ChuNhat("KC-BANMA", y, zb - CauTaoLienKetKc.KeoDaiDuoi, y + g * TBich, zt);
-                foreach (var r in HH.LienKetNoiDam(dam)) BuLong(y, zt + r, 1, 0, 2 * TBich, D);
-            }
-            // kích thước đoạn dầm (dưới dầm)
-            var ct = new List<double> { dam.Y0, dam.Y1 }; ct.AddRange(HH.MoiNoiDam(dam));
-            KichThuoc(true, ct.Distinct().OrderBy(x => x).ToList(), zb - CauTaoLienKetKc.KeoDaiDuoi - 4 * tl);
-        }
 
-        /// <summary>Sườn bụng kèo (cặp sườn hai phía bụng, vẽ một nét đôi vuông góc trục kèo) tại y.</summary>
-        private void VeSuonBung(double y)
-        {
-            double s = Doc(y, 1), c = CosOf(s), sn = s * c;
-            double h = HKeo(y), tf = KC.Keo.Tf;
-            double u0 = y, v0 = Mai.Zt(y);
-            (double, double) P(double a, double b) => (u0 + c * a + sn * b, v0 + sn * a - c * b);
-            Da("KC-BANMA", new[] { P(-5, tf), P(5, tf), P(5, h - tf), P(-5, h - tf) });
-        }
 
-        /// <summary>Xà gồ C cắt ngang trên kèo (bụng vuông góc mặt mái), bản mã hàn cánh kèo, 2 bu lông M12 xuyên bụng xà gồ.</summary>
-        private void VeXaGo(double y, double z)
-        {
-            var x = KC.XaGoMai;
-            double s = Doc(y, 1), c = CosOf(s), sn = s * c;
-            // hướng dốc xuống: mở cánh C về phía thấp
-            int g = s > 0 ? -1 : 1;
-            double hx = x.H, bx = x.B, t = Math.Max(x.Tw, 2), lip = Math.Min(20, 0.25 * hx);
-            (double, double) P(double a, double b) => (y + c * a - sn * b, z + sn * a + c * b); // a dọc mặt mái, b vuông góc lên trên
-            var ngoai = new[] { P(g * bx, lip), P(g * bx, 0), P(0, 0), P(0, hx), P(g * bx, hx), P(g * bx, hx - lip) };
-            Da("KC-XAGO", ngoai, false);
-            Da("KC-XAGO", new[] { P(g * (bx - t), lip), P(g * (bx - t), t), P(g * t, t), P(g * t, hx - t), P(g * (bx - t), hx - t), P(g * (bx - t), hx - lip) }, false);
-            Duong("KC-XAGO", P(g * bx, lip).Item1, P(g * bx, lip).Item2, P(g * (bx - t), lip).Item1, P(g * (bx - t), lip).Item2);
-            Duong("KC-XAGO", P(g * bx, hx - lip).Item1, P(g * bx, hx - lip).Item2, P(g * (bx - t), hx - lip).Item1, P(g * (bx - t), hx - lip).Item2);
-            // Bản mã dày 6 phía đối diện, cao hx - 30
-            double tm = 6, hm = hx - 30;
-            Da("KC-BANMA", new[] { P(0, 0), P(-g * tm, 0), P(-g * tm, hm), P(0, hm) });
-            foreach (var b in new[] { hm * 0.3, hm * 0.75 })
-            {
-                var (pu, pv) = P(-g * tm / 2 + g * t / 2, b);
-                BuLong(pu, pv, c, sn, tm + t, 12);
-            }
-        }
+
+
+
+
+
+
+
 
         /// <summary>Vai cột thép (công xôn vát), sườn cột tại cánh vai, dầm cầu trục cắt ngang + ray + bu lông dầm – vai.</summary>
         private void VeVai(VaiCotKc v, HinhHocKhungKc.CotVe c)
@@ -487,20 +347,15 @@ namespace NhaXuong.Drawing.BanVe.KetCau
             Da("KC-DAMCT", new[] { (u0 - rb / 2, z + d.H), (u0 + rb / 2, z + d.H), (u0 + rb / 4, z + d.H + hr * 0.3), (u0 + rb / 6, z + d.H + hr * 0.7), (u0 + rb / 3, z + d.H + hr * 0.75), (u0 + rb / 3, z + d.H + hr), (u0 - rb / 3, z + d.H + hr), (u0 - rb / 3, z + d.H + hr * 0.75), (u0 - rb / 6, z + d.H + hr * 0.7), (u0 - rb / 4, z + d.H + hr * 0.3) });
             foreach (int s in new[] { -1, 1 })
             {
-                BuLong(u0 + s * (d.B / 2 - 35), z - 6, 0, 1, d.Tf + 12, 20);
-                BuLong(u0 + s * (rb / 2 + 35), z + d.H - d.Tf / 2 + 7, 0, 1, d.Tf + 14, 16);
+                VeBuLongCanh(u0 + s * (d.B / 2 - 35), z - 6, 0, 1, d.Tf + 12, 20);
+                VeBuLongCanh(u0 + s * (rb / 2 + 35), z + d.H - d.Tf / 2 + 7, 0, 1, d.Tf + 14, 16);
                 ChuNhat("KC-BANMA", u0 + s * rb / 2, z + d.H, u0 + s * (rb / 2 + 60), z + d.H + 14);
             }
             Duong("KT-TRUC", u0, z - v.ChieuCao * 0.5 - 100, u0, z + d.H + hr + 150);
             Chu($"DCT {d.Ten}", u0 + g * (d.B / 2 + 80), z + d.H * 0.5, 1.8, g > 0 ? CanLe.TraiGiua : CanLe.PhaiGiua);
         }
 
-        /// <summary>Ký hiệu hàn góc (tam giác nhỏ trên đường dẫn ngắn).</summary>
-        private void KyHieuHan(double u, double v, int phia)
-        {
-            double k = 1.2 * _h.TyLe;
-            Da("KC-HAN", new[] { (u, v), (u + phia * k, v), (u, v + k) });
-        }
+
 
         // ───────────────────────────── bảng ─────────────────────────────
         protected override List<BangChuanBi> ChuanBiBang()

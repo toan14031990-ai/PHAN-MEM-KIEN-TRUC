@@ -12,7 +12,7 @@ namespace NhaXuong.Drawing.BanVe.KetCau
 {
     /// <summary>Tờ kết cấu gồm nhiều hình, mỗi hình một tỷ lệ (sơ đồ khung, hệ giằng, chi tiết móng, chi tiết liên kết, BTCT, bảng thống kê).
     /// Hình xếp theo hàng trái → phải, trên → dưới; bảng xếp cột phải phía trên khung tên. Thử lần lượt các mức tỷ lệ cho đến khi vừa khổ giấy.</summary>
-    public abstract class ToNhieuHinhKc : MatBangCoSo
+    public abstract partial class ToNhieuHinhKc : MatBangCoSo
     {
         protected ToNhieuHinhKc(MoHinhDaDung m, ChuanBanVe c, TuyChonMatBang? tc) : base(m, c, tc) { }
 

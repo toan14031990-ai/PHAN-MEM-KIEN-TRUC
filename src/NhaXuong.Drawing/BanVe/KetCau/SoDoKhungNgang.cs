@@ -99,14 +99,34 @@ namespace NhaXuong.Drawing.BanVe.KetCau
                 ys = ys.Where(y => y >= y0 - 0.5 && y <= y1 + 0.5).Distinct().OrderBy(y => y).ToList();
                 Da("KC-KEO", ys.Select(y => (y, Mai.Zt(y))), false);
                 Da("KC-KEO", ys.Select(y => (y, ZDuoi(y))), false);
-                // Mối nối kèo (vạch vuông góc), đỉnh nóc
-                foreach (var y in k.MoiNoi) Duong("KC-BANMA", y, ZDuoi(y) - 60, y, Mai.Zt(y) + 60);
+                // Liên kết bu lông (thép): bản bích cột – kèo, đỉnh nóc, mối nối kèo, sườn — cùng bộ vẽ với tờ triển khai khung
+                if (Thep)
+                {
+                    var cv = HHK.Cots;
+                    for (int j = 0; j + 1 < cv.Count; j++)
+                    {
+                        VeLienKetCot(cv[j], +1);
+                        VeLienKetCot(cv[j + 1], -1);
+                        foreach (var mnk in HHK.MoiNoiNhip(cv[j], cv[j + 1])) VeMoiNoi(mnk);
+                        foreach (var yn in new[] { cv[j].Phai + KC.NachDai, cv[j + 1].Trai - KC.NachDai }.Where(y => KC.NachDai > 0 && y > cv[j].Phai && y < cv[j + 1].Trai && KC.Nach.H > KC.Keo.H + 0.5))
+                            VeSuonBung(yn);
+                    }
+                    foreach (var c in cv) foreach (var z in HHK.SuonCotZ(c).Where(z => !k.Vai.Any(v => Math.Abs(v.YCot - c.Y) < 1 && (Math.Abs(v.ZVai - 6 - z) < 1 || Math.Abs(v.ZVai - v.ChieuCao + 6 - z) < 1)))) SuonCot(c, z);
+                }
+                else foreach (var y in k.MoiNoi) Duong("KC-BANMA", y, ZDuoi(y) - 60, y, Mai.Zt(y) + 60);
                 // Cột hồi
-                foreach (var t in k.Thanh.Where(t => t.Loai == LoaiThanhKhung.CotHoi))
+                foreach (var t in k.Thanh.Where(t => t.Loai == LoaiThanhKhung.CotHoi).GroupBy(t => Math.Round(k.TimNut(t.NutDau).Y)).Select(g => g.First()))
                 {
                     var n = k.TimNut(t.NutDau);
                     double hb = t.TietDienDau.B / 2;
                     ChuNhat("KC-COT", n.Y - hb, KC.ZMatMong, n.Y + hb, ZDuoi(n.Y));
+                    if (Thep)
+                    {
+                        // Đầu cột hồi: bản đầu cột PL12 + 2 bu lông M16 bắt cánh dưới kèo (lỗ ô van cho kèo võng)
+                        double zk = ZDuoi(n.Y);
+                        ChuNhat("KC-BANMA", n.Y - hb - 30, zk - 12, n.Y + hb + 30, zk);
+                        foreach (int g in new[] { -1, 1 }) VeBuLongCanh(n.Y + g * Math.Min(hb - 10, 45), zk - 6, 0, 1, 12 + KC.Keo.Tf, 16);
+                    }
                     if (day == false) Chu(t.TietDienDau.Ten, n.Y + hb + 100, (KC.ZMatMong + ZDuoi(n.Y)) / 2, 1.8, CanLe.Giua, 90);
                 }
                 // Xưởng nhiều tầng: dầm sàn chính (nhìn bên) giữa các mặt cột + bản sàn BTCT bị cắt
@@ -121,6 +141,7 @@ namespace NhaXuong.Drawing.BanVe.KetCau
                         double zb = sn.Z - KC.SanXuongDay;
                         ToChuNhat("KC-HATCH", y0, zb, y1, sn.Z, MauToMau.Dac, 0.5);
                         ChuNhat("KC-MONG", y0, zb, y1, sn.Z);
+                        if (Thep && HHK.DamSans.Count > 0) continue; // dầm sàn thép: vẽ kèm bản bích + bu lông bên dưới
                         for (int i = 0; i + 1 < dsC.Count; i++)
                         {
                             double a = dsC[i].Y + dsC[i].R, b = dsC[i + 1].Y - dsC[i + 1].R;
@@ -131,8 +152,10 @@ namespace NhaXuong.Drawing.BanVe.KetCau
                         }
                     }
                 }
-                // Xà gồ trên kèo (tiết diện nhỏ)
-                foreach (var x in KC.XaGoMaiDs) ChuNhat("KC-XAGO", x.Y - KC.XaGoMai.B / 2, x.Z, x.Y + KC.XaGoMai.B / 2, x.Z + KC.XaGoMai.H);
+                if (Thep) foreach (var dam in HHK.DamSans) VeDamSan(dam, hh.TyLe, ghiTen: false, kichThuoc: false);
+                // Xà gồ trên kèo: thép — xà gồ C + bản mã + 2 bu lông M12; BTCT — tiết diện nhỏ
+                if (Thep) foreach (var x in KC.XaGoMaiDs.GroupBy(x => Math.Round(x.Y)).Select(g => g.First())) VeXaGo(x.Y, x.Z);
+                else foreach (var x in KC.XaGoMaiDs) ChuNhat("KC-XAGO", x.Y - KC.XaGoMai.B / 2, x.Z, x.Y + KC.XaGoMai.B / 2, x.Z + KC.XaGoMai.H);
                 // Vai cột, dầm cầu trục, ray
                 foreach (var v in k.Vai)
                 {
