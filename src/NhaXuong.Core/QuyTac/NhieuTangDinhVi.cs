@@ -17,6 +17,32 @@ namespace NhaXuong.Core.QuyTac
         /// <summary>Tiết diện sơ bộ dầm sàn: thép h = L/18 (dầm chính), L/22 (dầm phụ); BTCT h = L/12, L/16.</summary>
         public const double DamChinhThepTyLe = 18, DamPhuThepTyLe = 22, DamChinhBtctTyLe = 12, DamPhuBtctTyLe = 16;
         public const string NguonTietDienDam = "sơ bộ theo kinh nghiệm: dầm thép h = L/18 (chính), L/22 (phụ); dầm BTCT h = L/12 (chính), L/16 (phụ)";
+        /// <summary>
+        /// Tiết diện dầm sàn (h, b) dùng chung cho kiến trúc và kết cấu: khai báo/đã tính (kb) nếu có, ngược lại sơ bộ theo nhịp
+        /// lớn nhất (dầm chính) và bước cột lớn nhất (dầm phụ).
+        /// </summary>
+        public static (double H1, double B1, double H2, double B2) TietDienDamSan(bool thep, double lChinh, double lPhu, MoHinh.SanXuongKetCauKhaiBao? kb)
+        {
+            double h1, b1, h2, b2;
+            if (thep)
+            {
+                // Như DungKetCau.ThepI: h, b khai báo thay cho sơ bộ; b sơ bộ khi chỉ khai báo h.
+                h1 = Math.Max(500, Tron(lChinh / DamChinhThepTyLe, 50)); b1 = Math.Max(200, Tron(h1 / 3.5, 50));
+                h2 = Math.Max(250, Tron(lPhu / DamPhuThepTyLe, 50)); b2 = Math.Max(150, Tron(h2 / 2.5, 25));
+                if (kb?.DamChinh is { H: > 0 } c) { h1 = c.H; if (c.B > 0) b1 = c.B; }
+                if (kb?.DamPhu is { H: > 0 } d) { h2 = d.H; if (d.B > 0) b2 = d.B; }
+            }
+            else
+            {
+                h1 = kb?.DamChinh?.H > 0 ? kb.DamChinh.H : Math.Max(500, Tron(lChinh / DamChinhBtctTyLe, 50));
+                h2 = kb?.DamPhu?.H > 0 ? kb.DamPhu.H : Math.Max(350, Tron(lPhu / DamPhuBtctTyLe, 50));
+                b1 = kb?.DamChinh?.B > 0 ? kb.DamChinh.B : Math.Max(300, Tron(h1 / 2.5, 50));
+                b2 = kb?.DamPhu?.B > 0 ? kb.DamPhu.B : Math.Max(220, Tron(h2 / 2.5, 10));
+            }
+            return (h1, b1, h2, b2);
+            static double Tron(double v, double buoc) => Math.Ceiling(v / buoc - 1e-9) * buoc;
+        }
+
         public const double VongDamChinh = 400, VongDamPhu = 250;
         public const string NguonVong = "TCVN 5575:2024 – giới hạn độ võng dầm sàn: dầm chính L/400, dầm phụ L/250 (cấu hình)";
 
@@ -124,6 +150,14 @@ namespace NhaXuong.Core.QuyTac
         public double HoatTaiSan { get; set; }
         public string NguonHoatTaiSan { get; set; } = "";
         public double DaySan { get; set; }
+        /// <summary>Dầm sàn (b × h, mm) cho bản vẽ kiến trúc: lấy tiết diện kết cấu khai báo/đã tính (ketCau.sanXuong), không có thì sơ bộ như phần kết cấu.</summary>
+        public double DamChinhH { get; set; }
+        public double DamChinhB { get; set; }
+        public double DamPhuH { get; set; }
+        public double DamPhuB { get; set; }
+        public string NguonDam { get; set; } = "";
+        /// <summary>Toạ độ Y các dầm phụ dọc nhà (mọi trục dọc + chia đều trong nhịp).</summary>
+        public List<double> YDamPhu { get; set; } = new();
         /// <summary>Khoảng cách thoát nạn giới hạn (m) và lớn nhất đo được mỗi tầng.</summary>
         public double KhoangCachGioiHan { get; set; }
         public string CanCuKhoangCach { get; set; } = "";

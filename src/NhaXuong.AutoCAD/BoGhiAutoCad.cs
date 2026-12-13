@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using System.IO;
 using Autodesk.AutoCAD.DatabaseServices;
 using NhaXuong.Drawing.BoGhi;
@@ -41,6 +42,34 @@ namespace NhaXuong.AutoCAD
                 HostApplicationServices.WorkingDatabase = db;
                 using var tr = db.TransactionManager.StartTransaction();
                 n = new TrinhPhatVe(new BeMatAutoCad(db, tr, false) { GiuDinhNghiaCoSan = false }).PhatHoSo(bo, chuan);
+                tr.Commit();
+            }
+            finally { HostApplicationServices.WorkingDatabase = cu; }
+            Luu(db, duongDan);
+            return n;
+        }
+
+        /// <summary>Ghi nhiều bộ hồ sơ (kiến trúc, kết cấu…) vào MỘT tệp DWG: bộ sau đặt dưới bộ trước trong model space,
+        /// mỗi tờ một layout, bìa từng bộ tên BIA-&lt;bộ&gt;. Trả về tổng số layout.</summary>
+        public static int GhiCacBo(IList<(BoHoSo Bo, string Ten)> cacBo, ChuanBanVe chuan, string duongDan)
+        {
+            using var db = new Database(true, true);
+            var cu = HostApplicationServices.WorkingDatabase;
+            int n = 0;
+            try
+            {
+                HostApplicationServices.WorkingDatabase = db;
+                using var tr = db.TransactionManager.StartTransaction();
+                var be = new BeMatAutoCad(db, tr, false) { GiuDinhNghiaCoSan = false };
+                be.BatDau(chuan, 1);
+                double y = 0;
+                foreach (var (bo, ten) in cacBo)
+                {
+                    var p = new TrinhPhatVe(be) { GocModel = new Diem(0, y), TenBia = cacBo.Count > 1 ? "BIA-" + ten : "BIA" };
+                    n += p.PhatHoSo(bo, chuan, khoiTao: false);
+                    y -= TrinhPhatVe.CaoModel(bo) + 40000;
+                }
+                be.KetThuc();
                 tr.Commit();
             }
             finally { HostApplicationServices.WorkingDatabase = cu; }

@@ -28,19 +28,17 @@ namespace NhaXuong.Core.KetCau
             double lChinh = doc.Zip(doc.Skip(1), (a, b) => b.ToaDo - a.ToaDo).DefaultIfEmpty(6000).Max();
             double lPhu = ngang.Zip(ngang.Skip(1), (a, b) => b.ToaDo - a.ToaDo).DefaultIfEmpty(6000).Max();
             string ng = QuyTacNhieuTang.NguonTietDienDam;
+            // Cùng công thức với bản vẽ kiến trúc (QuyTacNhieuTang.TietDienDamSan) để hai bộ khớp nhau.
+            var (h1, b1, h2, b2) = QuyTacNhieuTang.TietDienDamSan(Thep, lChinh, lPhu, kb);
             if (Thep)
             {
-                double h1 = Math.Max(500, Tron(lChinh / QuyTacNhieuTang.DamChinhThepTyLe, 50)), b1 = Math.Max(200, Tron(h1 / 3.5, 50));
-                double h2 = Math.Max(250, Tron(lPhu / QuyTacNhieuTang.DamPhuThepTyLe, 50)), b2 = Math.Max(150, Tron(h2 / 2.5, 25));
                 _m.DamChinhSan = ThepI(h1, b1, kb?.DamChinh, ng);
                 _m.DamPhuSan = ThepI(h2, b2, kb?.DamPhu, ng);
             }
             else
             {
-                double h1 = kb?.DamChinh?.H > 0 ? kb.DamChinh.H : Math.Max(500, Tron(lChinh / QuyTacNhieuTang.DamChinhBtctTyLe, 50));
-                double h2 = kb?.DamPhu?.H > 0 ? kb.DamPhu.H : Math.Max(350, Tron(lPhu / QuyTacNhieuTang.DamPhuBtctTyLe, 50));
-                _m.DamChinhSan = Btct(kb?.DamChinh?.B > 0 ? kb.DamChinh.B : Math.Max(300, Tron(h1 / 2.5, 50)), h1, kb?.DamChinh?.H > 0 ? "người dùng nhập" : ng);
-                _m.DamPhuSan = Btct(kb?.DamPhu?.B > 0 ? kb.DamPhu.B : Math.Max(220, Tron(h2 / 2.5, 10)), h2, kb?.DamPhu?.H > 0 ? "người dùng nhập" : ng);
+                _m.DamChinhSan = Btct(b1, h1, kb?.DamChinh?.H > 0 ? "người dùng nhập" : ng);
+                _m.DamPhuSan = Btct(b2, h2, kb?.DamPhu?.H > 0 ? "người dùng nhập" : ng);
             }
 
             // 1. Dầm chính trong mỗi khung ngang: tách cột tại cao độ tim dầm, thêm thanh dầm giữa các cột.

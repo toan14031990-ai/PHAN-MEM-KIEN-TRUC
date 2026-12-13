@@ -123,7 +123,7 @@ namespace NhaXuong.AutoCAD
             double y = goc.Y;
             foreach (var bo in kq.Bo)
             {
-                var tr = new TrinhPhatVe(be) { GocModel = new Diem(goc.X, y) };
+                var tr = new TrinhPhatVe(be) { GocModel = new Diem(goc.X, y), TenBia = kq.Bo.Count > 1 ? "BIA-" + bo.Ten : "BIA" };
                 tr.PhatHoSo(bo.Bo, kq.Chuan, khoiTao: false, taoLayout: _tuyChon.TaoLayout);
                 y -= TrinhPhatVe.CaoModel(bo.Bo) + 40000;
             }
@@ -164,7 +164,7 @@ namespace NhaXuong.AutoCAD
             ed.WriteMessage("\n   Bản vẽ là hồ sơ hỗ trợ thiết kế: kỹ sư có chứng chỉ kiểm tra và ký.\n");
         }
 
-        /// <summary>NHAXUONG_DWG: hộp thoại như NHAXUONG nhưng ghi mỗi bộ ra một tệp DWG riêng (không đụng bản vẽ đang mở).</summary>
+        /// <summary>NHAXUONG_DWG: hộp thoại như NHAXUONG nhưng ghi mỗi bộ (kiến trúc, kết cấu) ra một tệp DWG đầy đủ riêng (không đụng bản vẽ đang mở).</summary>
         [CommandMethod("NHAXUONG_DWG", CommandFlags.Session)]
         public void XuatDwg()
         {
@@ -177,9 +177,11 @@ namespace NhaXuong.AutoCAD
             if (d.ShowDialog() != DialogResult.OK) return;
             var kq = LapBoBanVe.Lap(_phuongAn.CongTrinh, _tuyChon, s => ed?.WriteMessage("\n  " + s));
             if (!kq.ThanhCong) { ed?.WriteMessage("\n=> Dữ liệu nhập có lỗi, không xuất.\n"); return; }
+            // Mỗi bộ một tệp DWG đầy đủ, mỗi tờ một layout: <tên>_KIEN-TRUC.dwg và <tên>_KET-CAU.dwg.
             foreach (var bo in kq.Bo)
             {
-                string tep = kq.Bo.Count == 1 ? d.FileName : Path.Combine(Path.GetDirectoryName(d.FileName)!, Path.GetFileNameWithoutExtension(d.FileName) + "_" + bo.Ten + ".dwg");
+                string duoi = bo.Ten == "KT" ? "KIEN-TRUC" : bo.Ten == "KC" ? "KET-CAU" : bo.Ten;
+                string tep = kq.Bo.Count == 1 ? d.FileName : Path.Combine(Path.GetDirectoryName(d.FileName)!, Path.GetFileNameWithoutExtension(d.FileName) + "_" + duoi + ".dwg");
                 int n = BoGhiAutoCad.GhiBoHoSo(bo.Bo, kq.Chuan, tep);
                 ed?.WriteMessage($"\n=> Đã ghi {tep} ({n} layout).");
             }
