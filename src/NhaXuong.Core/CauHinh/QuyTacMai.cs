@@ -50,7 +50,7 @@ namespace NhaXuong.Core.CauHinh
 
     public sealed class QuyTacMangXoi
     {
-        public MangXoiKhaiBao Bien { get; set; } = new() { Rong = 300, Sau = 200, DoDoc = 0.5, VatLieu = "Máng xối tôn mạ kẽm dày 0,8 mm" };
+        public MangXoiKhaiBao Bien { get; set; } = new() { Rong = 330, Sau = 345, DoDoc = 0.5, VatLieu = "Máng nước tôn dày 0,45 mm" };
         public MangXoiKhaiBao Giua { get; set; } = new() { Rong = 500, Sau = 300, DoDoc = 0.5, VatLieu = "Máng xối inox 304 dày 1,2 mm" };
         public OngThoatNuocKhaiBao Ong { get; set; } = new() { DuongKinh = 114, VatLieu = "uPVC", DienTichToiDa = 200, KhoangCachToiDa = 24000 };
         /// <summary>Căn cứ của diện tích phục vụ và khoảng cách ống (ghi vào thuyết minh).</summary>

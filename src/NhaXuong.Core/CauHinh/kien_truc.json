@@ -117,10 +117,10 @@
   },
   "mangXoi": {
     "bien": {
-      "rong": 300,
-      "sau": 200,
+      "rong": 330,
+      "sau": 345,
       "doDoc": 0.5,
-      "vatLieu": "Máng xối tôn mạ kẽm dày 0,8 mm"
+      "vatLieu": "Máng nước tôn dày 0,45 mm"
     },
     "giua": {
       "rong": 500,

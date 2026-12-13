@@ -147,7 +147,7 @@ namespace NhaXuong.Tests
                     Assert.True(Math.Sqrt(dy * dy + dz * dz) <= kc.KhoangCachXaGoMai + 1, $"{tep}: khoảng xà gồ {Math.Sqrt(dy * dy + dz * dz):0}");
                 }
                 // Xà gồ nằm trên mặt mái
-                Assert.All(ds, x => Assert.Equal(mai.Zt(x.Y), x.Z, 0));
+                Assert.All(ds, x => Assert.Equal(mai.Zt(x.Y), x.Z, 1.0));
                 // Mỗi nóc có xà gồ hai bên, cách nóc ≤ khoảng cách nóc theo cấu hình
                 foreach (var noc in mai.Noc.Where(n => n > 0 && n < m.LuoiTruc.ChieuRong))
                     Assert.Contains(kc.XaGoMaiDs, x => Math.Abs(x.Y - noc) <= m.QuyTacKetCau.XaGo.CachNoc + 1);

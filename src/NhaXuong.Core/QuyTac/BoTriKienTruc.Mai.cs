@@ -127,11 +127,11 @@ namespace NhaXuong.Core.QuyTac
         {
             var m = new MangXoiKhaiBao
             {
-                Rong = nhap?.Rong ?? md.Rong ?? 300, Sau = nhap?.Sau ?? md.Sau ?? 200,
+                Rong = nhap?.Rong ?? md.Rong ?? 330, Sau = nhap?.Sau ?? md.Sau ?? 345,
                 DoDoc = nhap?.DoDoc ?? md.DoDoc ?? 0.5, VatLieu = nhap?.VatLieu ?? md.VatLieu ?? "",
             };
-            if (m.Rong <= 0) { _tb.Loi(p + ".rong", "Bề rộng máng xối phải lớn hơn 0."); m.Rong = md.Rong ?? 300; }
-            if (m.Sau <= 0) { _tb.Loi(p + ".sau", "Chiều sâu máng xối phải lớn hơn 0."); m.Sau = md.Sau ?? 200; }
+            if (m.Rong <= 0) { _tb.Loi(p + ".rong", "Bề rộng máng xối phải lớn hơn 0."); m.Rong = md.Rong ?? 330; }
+            if (m.Sau <= 0) { _tb.Loi(p + ".sau", "Chiều sâu máng xối phải lớn hơn 0."); m.Sau = md.Sau ?? 345; }
             if (m.DoDoc <= 0 || m.DoDoc > 5) { _tb.Loi(p + ".doDoc", "Độ dốc đáy máng phải trong khoảng 0 – 5 %."); m.DoDoc = md.DoDoc ?? 0.5; }
             return m;
         }
