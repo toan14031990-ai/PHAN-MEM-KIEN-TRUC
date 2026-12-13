@@ -20,6 +20,14 @@ namespace NhaXuong.Drawing.BoGhi
         public void Ghi(ToBanVe to, ChuanBanVe chuan, string duongDan)
         {
             var doc = TaoTaiLieu(to, chuan);
+            // Mở tệp thấy trọn tờ (khung giấy trong model space theo tỷ lệ), không mở vào một góc phóng to.
+            double w = to.RongGiay * to.TyLe, h = to.CaoGiay * to.TyLe;
+            if (w > 0 && h > 0)
+            {
+                doc.Viewport.ViewCenter = new Vector2(to.GocGiay.X + w / 2, to.GocGiay.Y + h / 2);
+                doc.Viewport.ViewHeight = Math.Max(h, w / 1.6) * 1.05;
+                doc.Viewport.ViewAspectRatio = 1.6;
+            }
             doc.Save(duongDan);
         }
 

@@ -45,14 +45,50 @@ namespace NhaXuong.Drawing.BoGhi
             {
                 var tl = BoGhiDxf.TaiLieuDxf.KhoiTao(chuan, PhienBan, 1);
                 double x = 0;
-                ThemTo(tl, t, chuan, new Dictionary<ToBanVe, Diem>(), ref x);
+                var daDat = new Dictionary<ToBanVe, Diem>();
+                ThemTo(tl, t, chuan, daDat, ref x);
+                MoDungTo(tl, t, daDat.Keys);
                 string ten = $"{(tenGoc == "" ? "" : tenGoc + "_")}{i:00}_{(t.KyHieu == "" ? "BIA" : t.KyHieu)}.dxf";
                 var p = Path.Combine(duongDan, ten);
                 tl.Doc.Save(p);
+                if (t.KhungNhin.Count > 0 || t.Giay.ThucThe.Count > 0) MoTabLayout(p);
                 kq.Add(p);
                 i++;
             }
             return kq;
+        }
+
+        /// <summary>Tệp mỗi tờ mở ra đúng tờ: layout của tờ là tab hiện hành, khung nhìn model thu về toàn bộ hình
+        /// (không mở ra một góc phóng to của model space).</summary>
+        private void MoDungTo(BoGhiDxf.TaiLieuDxf tl, ToHoSo t, IEnumerable<ToBanVe> nguon)
+        {
+            var ds = nguon.ToList();
+            double w = 0, h = 0;
+            foreach (var n in ds) { w += n.RongGiay * n.TyLe + KhoangCachModel; h = Math.Max(h, n.CaoGiay * n.TyLe); }
+            w = Math.Max(1, w - KhoangCachModel); h = Math.Max(1, h);
+            var vp = tl.Doc.Viewport;
+            vp.ViewCenter = new Vector2(w / 2, h / 2);
+            vp.ViewHeight = Math.Max(h, w / 1.6) * 1.05;
+            vp.ViewAspectRatio = 1.6;
+            if (t.KhungNhin.Count > 0 || t.Giay.ThucThe.Count > 0) tl.Doc.Entities.ActiveLayout = TenLayout(t);
+        }
+
+        /// <summary>netDxf không ghi $TILEMODE: chèn $TILEMODE = 0 vào HEADER để AutoCAD mở tệp ở tab layout (tờ giấy) thay vì model.</summary>
+        private static void MoTabLayout(string p)
+        {
+            var nd = File.ReadAllText(p);
+            if (nd.Contains("$TILEMODE")) return;
+            int h = nd.IndexOf("HEADER", StringComparison.Ordinal);
+            if (h < 0) return;
+            int e = nd.IndexOf("ENDSEC", h, StringComparison.Ordinal);
+            if (e < 0) return;
+            int dau = nd.LastIndexOf('\n', e - 1, e - h);   // đầu dòng mã nhóm "  0" trước ENDSEC
+            if (dau < 0) return;
+            int dau0 = nd.LastIndexOf('\n', dau - 1, dau - h);
+            if (dau0 < 0) return;
+            string xd = nd.Contains("\r\n") ? "\r\n" : "\n";
+            nd = nd.Substring(0, dau0 + 1) + "  9" + xd + "$TILEMODE" + xd + " 70" + xd + "     0" + xd + nd.Substring(dau0 + 1);
+            File.WriteAllText(p, nd, new System.Text.UTF8Encoding(false));
         }
 
         private static string TenLayout(ToHoSo t) => t.KyHieu == "" ? "BIA" : t.KyHieu;
