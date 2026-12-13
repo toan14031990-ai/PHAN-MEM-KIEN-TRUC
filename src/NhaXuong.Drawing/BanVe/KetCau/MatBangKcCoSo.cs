@@ -19,7 +19,7 @@ namespace NhaXuong.Drawing.BanVe.KetCau
         protected override string KyHieuTo() => _tc.KyHieu ?? "";
         protected static string So(double v, string f = "0.##") => v.ToString(f, CultureInfo.InvariantCulture).Replace('.', ',');
         protected static string CaoDo(double mm) => Math.Abs(mm) < 0.5 ? "±0.000" : (mm / 1000).ToString("+0.000;-0.000", CultureInfo.InvariantCulture);
-        protected virtual Hop HopNoiDung => new(-BaoChe, -BaoChe, DaiNha + BaoChe, RongNha + BaoChe);
+        protected virtual Hop HopNoiDung => HopNhaCoVp;
         protected override Hop HopNha => HopNoiDung;
         protected const double DaiKyHieu = 4;
 
