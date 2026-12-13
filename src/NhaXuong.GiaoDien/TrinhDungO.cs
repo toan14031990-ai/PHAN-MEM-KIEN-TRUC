@@ -24,6 +24,7 @@ namespace NhaXuong.GiaoDien
 
         private const int RongNhan = 230, RongO = 210;
         private readonly HashSet<string> _noiBat = new();
+        private string? _coKhaiBao;
 
         public TrinhDungO(PhuongAnNhap pa, ToolTip tip, ErrorProvider loi) { _pa = pa; _tip = tip; _loi = loi; }
 
@@ -36,6 +37,21 @@ namespace NhaXuong.GiaoDien
             var goc = _pa.Goc();
             _noiBat.Clear();
             var oChinh = trang.NoiBat.Select(d => goc.Tim(d)).Where(n => n != null && n.LaODon).ToList();
+            // Ô đánh dấu "CÓ …" cho đối tượng tuỳ chọn (vd khối văn phòng): đặt to ở đầu trang.
+            _coKhaiBao = trang.CoKhaiBao;
+            var cha = trang.CoKhaiBao != null ? goc.Tim(trang.CoKhaiBao) : null;
+            if (cha != null && cha.CoTheTrong)
+            {
+                var co = new CheckBox { Text = "CÓ " + cha.Nhan.ToUpperInvariant(), Checked = !cha.DangTrong, AutoSize = true, Margin = new Padding(3, 6, 3, 6),
+                    Font = new Font("Segoe UI", 12f, FontStyle.Bold), ForeColor = Color.FromArgb(0, 70, 160) };
+                co.CheckedChanged += (_, _) =>
+                {
+                    if (co.Checked) cha.TaoMoi(); else cha.BoTrong();
+                    _pa.DanhDauDaSua();
+                    CanDungLai?.Invoke();
+                };
+                luong.Controls.Add(co);
+            }
             if (oChinh.Count > 0)
             {
                 // Ô chính: đầu trang, gần nhau, chữ và ô to, màu xanh đậm nổi bật.
@@ -105,7 +121,8 @@ namespace NhaXuong.GiaoDien
             if (!string.IsNullOrEmpty(nut.GoiY)) _tip.SetToolTip(khung, nut.GoiY);
             int hang = 0;
             var nhomCon = new List<Control>();
-            if (nut.CoTheTrong)
+            if (nut.CoTheTrong && nut.DuongDan == _coKhaiBao && nut.DangTrong) return khung; // ô "CÓ …" đã ở đầu trang
+            if (nut.CoTheTrong && nut.DuongDan != _coKhaiBao)
             {
                 var cb = new CheckBox { Text = "Có khai báo" + (nut.GoiY != "" ? $"  ({nut.GoiY})" : ""), Checked = !nut.DangTrong, AutoSize = true, Margin = new Padding(3, 3, 3, 6) };
                 cb.CheckedChanged += (_, _) =>

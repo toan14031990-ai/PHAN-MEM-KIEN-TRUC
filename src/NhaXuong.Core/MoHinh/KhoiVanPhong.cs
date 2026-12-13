@@ -10,6 +10,10 @@ namespace NhaXuong.Core.MoHinh
         public string TuTrucDoc { get; set; } = "";
         public string DenTrucDoc { get; set; } = "";
         public int SoTang { get; set; } = 2;
+        /// <summary>Chiều dài văn phòng theo chiều dài nhà, mm. Có nhập thì phần mềm tự tìm trục kết thúc (DenTrucNgang) gần nhất tính từ TuTrucNgang.</summary>
+        public double? Dai { get; set; }
+        /// <summary>Chiều rộng văn phòng theo chiều rộng nhà, mm. Có nhập thì phần mềm tự tìm trục kết thúc (DenTrucDoc) gần nhất tính từ TuTrucDoc.</summary>
+        public double? Rong { get; set; }
         /// <summary>Chiều cao từng tầng, mm. Một phần tử thì dùng chung cho mọi tầng.</summary>
         public List<double> ChieuCaoTang { get; set; } = new() { 3600 };
 

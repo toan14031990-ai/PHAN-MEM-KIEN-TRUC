@@ -158,6 +158,27 @@ namespace NhaXuong.Core.KiemTra
             var vp = ct.KhoiVanPhong;
             if (vp != null)
             {
+                // Nhập dài / rộng văn phòng: tự tìm trục kết thúc gần nhất (văn phòng trong xưởng nằm giữa các trục).
+                Truc? Chot(List<Truc> ds, ref string tu, double? kt, string oTu, string oDen, string loai)
+                {
+                    if (kt is not double d || d <= 0) return null;
+                    if (string.IsNullOrWhiteSpace(tu) && ds.Count > 0) tu = ds[0].Ten;
+                    string tuTen = tu;
+                    var a0 = ds.FirstOrDefault(t => t.Ten == tuTen);
+                    if (a0 == null) return null;
+                    var b0 = ds.Where(t => t.ToaDo > a0.ToaDo + 1).OrderBy(t => Math.Abs(t.ToaDo - a0.ToaDo - d)).FirstOrDefault();
+                    if (b0 == null) { tb.Loi("khoiVanPhong." + oTu, $"Sau trục {loai} '{tu}' không còn trục nào để đặt văn phòng."); return null; }
+                    double thuc = b0.ToaDo - a0.ToaDo;
+                    if (Math.Abs(thuc - d) > 1)
+                        tb.CanhBao("khoiVanPhong." + oDen, $"Văn phòng {(loai == "ngang" ? "dài" : "rộng")} {DinhDang.Met(d)} được làm tròn theo trục: {tu} → {b0.Ten} = {DinhDang.Met(thuc)}.");
+                    return b0;
+                }
+                string tuN = vp.TuTrucNgang, tuD = vp.TuTrucDoc;
+                var dn = Chot(luoi.TrucNgang.ToList(), ref tuN, vp.Dai, "tuTrucNgang", "dai", "ngang");
+                if (dn != null) { vp.TuTrucNgang = tuN; vp.DenTrucNgang = dn.Ten; }
+                var dd = Chot(luoi.TrucDoc.ToList(), ref tuD, vp.Rong, "tuTrucDoc", "rong", "dọc");
+                if (dd != null) { vp.TuTrucDoc = tuD; vp.DenTrucDoc = dd.Ten; }
+
                 void TrucCo(string ten, IEnumerable<Truc> ds, string o, string loai)
                 {
                     if (ds.All(t => t.Ten != ten)) tb.Loi("khoiVanPhong." + o, $"Không có trục {loai} '{ten}'. Các trục hiện có: {string.Join(", ", ds.Select(t => t.Ten))}.");

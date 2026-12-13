@@ -20,6 +20,8 @@ namespace NhaXuong.Core.GiaoDien
         public List<NhomTrang> Nhom { get; set; } = new();
         /// <summary>Các ô chính đặt riêng ở đầu trang (chữ, ô to, màu nổi bật), ví dụ chiều dài, chiều rộng, chiều cao nhà.</summary>
         public List<string> NoiBat { get; set; } = new();
+        /// <summary>Đối tượng tuỳ chọn có ô đánh dấu "CÓ …" to ở đầu trang (vd "khoiVanPhong").</summary>
+        public string? CoKhaiBao { get; set; }
     }
 
     public sealed class NhomTrang

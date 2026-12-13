@@ -426,8 +426,18 @@
    "donVi": "",
    "goiY": ""
   },
+  "khoiVanPhong.dai": {
+   "nhan": "NHẬP CHIỀU DÀI văn phòng",
+   "donVi": "mm",
+   "goiY": "Theo chiều dài nhà, tính từ trục ngang bắt đầu; phần mềm làm tròn tới trục gần nhất"
+  },
+  "khoiVanPhong.rong": {
+   "nhan": "NHẬP CHIỀU RỘNG văn phòng",
+   "donVi": "mm",
+   "goiY": "Theo chiều rộng nhà, tính từ trục dọc bắt đầu; phần mềm làm tròn tới trục gần nhất"
+  },
   "khoiVanPhong.tuTrucNgang": {
-   "nhan": "Từ trục ngang",
+   "nhan": "BẮT ĐẦU TỪ TRỤC NGANG",
    "donVi": "",
    "goiY": ""
   },
@@ -437,7 +447,7 @@
    "goiY": ""
   },
   "khoiVanPhong.tuTrucDoc": {
-   "nhan": "Từ trục dọc",
+   "nhan": "BẮT ĐẦU TỪ TRỤC DỌC",
    "donVi": "",
    "goiY": ""
   },
@@ -447,12 +457,12 @@
    "goiY": ""
   },
   "khoiVanPhong.soTang": {
-   "nhan": "Số tầng",
+   "nhan": "SỐ TẦNG văn phòng",
    "donVi": "",
    "goiY": ""
   },
   "khoiVanPhong.chieuCaoTang": {
-   "nhan": "Chiều cao tầng",
+   "nhan": "NHẬP CHIỀU CAO tầng",
    "donVi": "mm",
    "goiY": "Một số dùng chung mọi tầng, hoặc từng tầng ngăn bằng ;"
   },
@@ -2086,6 +2096,8 @@
   },
   {
    "ten": "Văn phòng",
+   "coKhaiBao": "khoiVanPhong",
+   "noiBat": [ "khoiVanPhong.dai", "khoiVanPhong.rong", "khoiVanPhong.chieuCaoTang", "khoiVanPhong.soTang", "khoiVanPhong.tuTrucNgang", "khoiVanPhong.tuTrucDoc" ],
    "nhom": [
     {
      "duongDan": "khoiVanPhong"
