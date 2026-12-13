@@ -57,7 +57,7 @@ namespace NhaXuong.Core.QuyTac
                 _tb.CanhBao("khoiVanPhong.rongHanhLang", $"Hành lang rộng {DinhDang.Mm(hl)} không hợp với khối văn phòng rộng {DinhDang.Mm(_v1 - _v0)}; dùng 1800 mm.");
                 hl = Math.Min(1800, (_v1 - _v0) / 3);
             }
-            var trucV = (_vpTheoY ? _l.TrucNgang : _l.TrucDoc).Select(t => t.ToaDo).Where(c => c > _v0 + 2400 && c < _v1 - 2400).ToList();
+            var trucV = (_vpTheoY ? vung.TrucNgang : vung.TrucDoc).Select(t => t.ToaDo).Where(c => c > _v0 + 2400 && c < _v1 - 2400).ToList();
             var ungVien = trucV.SelectMany(a => new[] { (a, a + hl), (a - hl, a) })
                 .Where(c => c.Item1 - _v0 >= 2400 && _v1 - c.Item2 >= 2400)
                 .OrderBy(c => Math.Abs((c.Item1 - _v0) - (_v1 - c.Item2))).ToList();
@@ -128,7 +128,7 @@ namespace NhaXuong.Core.QuyTac
                 if (p.DienTich <= 0) _tb.Loi($"khoiVanPhong.phong[{i}].dienTich", "Diện tích mong muốn phải lớn hơn 0 (m²).");
                 if (string.IsNullOrWhiteSpace(p.Ten)) _tb.Loi($"khoiVanPhong.phong[{i}].ten", "Chưa nhập tên phòng.");
             }
-            var uTruc = (_vpTheoY ? _l.TrucDoc : _l.TrucNgang).Select(t => t.ToaDo).Where(c => c > _u0 + 1 && c < _u1 - 1).ToList();
+            var uTruc = (_vpTheoY ? _kq.VungVanPhong!.TrucDoc : _kq.VungVanPhong!.TrucNgang).Select(t => t.ToaDo).Where(c => c > _u0 + 1 && c < _u1 - 1).ToList();
             double DatU(double u)
             {
                 var gan = uTruc.OrderBy(c => Math.Abs(c - u)).ToList();

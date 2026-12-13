@@ -221,6 +221,11 @@ Tuỳ chọn riêng của lệnh xuat:
                 int ii = i, s2 = ++so;
                 bo.Add(($"MAT-DUNG-{i + 1}", () => new MatDung(m, chuan, TuyChon(s2), ii, toTk).Tao()));
             }
+            foreach (var (canh, tenMd) in MatDungVanPhong.CacMat(m))
+            {
+                int s2 = ++so;
+                bo.Add(($"MAT-DUNG-VP-{canh + 1}", () => new MatDungVanPhong(m, chuan, TuyChon(s2), canh, tenMd).Tao()));
+            }
             for (int i = 0; i < soMatCat; i++)
             {
                 int ii = i, s2 = ++so;

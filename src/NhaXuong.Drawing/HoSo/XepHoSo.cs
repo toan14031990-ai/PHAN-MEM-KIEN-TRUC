@@ -169,6 +169,8 @@ namespace NhaXuong.Drawing.HoSo
             Them("MB-MAI", "Mai", Chon(tc0 => new MatBangMai(m, _c, tc0).Tao()));
             for (int i = 0; i < m.KienTruc.MatDung.Count; i++)
                 Them($"MAT-DUNG-{i + 1}", "MatDung", Chon(tc0 => new MatDung(m, _c, tc0, i, toTk).Tao()));
+            foreach (var (canh, tenMd) in MatDungVanPhong.CacMat(m))
+                Them($"MAT-DUNG-VP-{canh + 1}", "MatDung", Chon(tc0 => new MatDungVanPhong(m, _c, tc0, canh, tenMd).Tao()));
             for (int i = 0; i < m.KienTruc.MatCat.Count; i++)
                 Them($"MAT-CAT-{m.KienTruc.MatCat[i].Ten}", "MatCat", Chon(tc0 => new MatCat(m, _c, tc0, i).Tao()));
             foreach (var ma in maThang)

@@ -101,9 +101,6 @@ namespace NhaXuong.Core.QuyTac
             double lui = TinhLui(ct, qt);
             double sau = (hoi ? vp.Dai : vp.Rong) ?? SauMacDinh;
             sau = Math.Max(sau, lui + 3000);
-            int n = Math.Max(1, (int)Math.Ceiling((sau - lui) / BuocSauToiDa - 1e-9));
-            var cacMuc = new List<double>();
-            for (int i = 0; i <= n; i++) cacMuc.Add(i == n ? sau : Math.Round((lui + (sau - lui) * i / n) / 50) * 50);
             v.LuiHangSatXuong = lui;
 
             // Gốc và chiều ra ngoài theo mặt ghép.
@@ -114,6 +111,27 @@ namespace NhaXuong.Core.QuyTac
                 case MatGhepVanPhong.HoiDau: goc = 0; chieu = -1; break;
                 case MatGhepVanPhong.HoiCuoi: goc = L; chieu = +1; break;
                 default: goc = 0; chieu = -1; break;
+            }
+            // Hàng cột theo chiều sâu: sát xưởng, hai mép hành lang giữa (cột nằm trong vách hành lang, không đứng giữa phòng), mép ngoài.
+            // Hành lang đặt giữa khối như bố trí kiến trúc (làm tròn 100 mm theo toạ độ tuyệt đối).
+            double hl = vp.RongHanhLang ?? 2000;
+            double ra0 = Math.Min(goc, goc + chieu * sau), ra1 = Math.Max(goc, goc + chieu * sau);
+            double hc0 = Math.Round(((ra0 + ra1 - hl) / 2) / 100) * 100, hc1 = hc0 + hl;
+            var cacMuc = new List<double> { lui, sau };
+            foreach (var hc in new[] { hc0, hc1 })
+            {
+                double m = Math.Abs(hc - goc);
+                if (m > lui + 2000 && m < sau - 2000) cacMuc.Add(m);
+            }
+            cacMuc = cacMuc.Distinct().OrderBy(m => m).ToList();
+            // Bước nào còn quá lớn thì chia đều thêm.
+            for (int i = 0; i + 1 < cacMuc.Count; i++)
+            {
+                double d = cacMuc[i + 1] - cacMuc[i];
+                if (d <= BuocSauToiDa + 1) continue;
+                int k = (int)Math.Ceiling(d / BuocSauToiDa - 1e-9);
+                var them = Enumerable.Range(1, k - 1).Select(j => Math.Round((cacMuc[i] + d * j / k) / 50) * 50).ToList();
+                cacMuc.InsertRange(i + 1, them); i += them.Count;
             }
             var trucSau = cacMuc.Select((m, i) => new Truc("V" + (i + 1), hoi ? PhuongTruc.Ngang : PhuongTruc.Doc, goc + chieu * m, false, i))
                 .OrderBy(t => t.ToaDo).ToList();

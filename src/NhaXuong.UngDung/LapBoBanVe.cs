@@ -150,6 +150,7 @@ namespace NhaXuong.UngDung
             for (int t = 1; t <= (m.CongTrinh.KhoiVanPhong?.SoTang ?? 0); t++) ds.Add($"Mặt bằng văn phòng tầng {t}");
             ds.Add("Mặt bằng mái");
             for (int i = 0; i < m.KienTruc.MatDung.Count; i++) ds.Add($"Mặt đứng {i + 1}");
+            foreach (var (_, tenMd) in MatDungVanPhong.CacMat(m)) ds.Add(tenMd[0] + tenMd.Substring(1).ToLowerInvariant());
             foreach (var mc in m.KienTruc.MatCat) ds.Add($"Mặt cắt {mc.Ten}");
             return ds;
         }
@@ -164,6 +165,8 @@ namespace NhaXuong.UngDung
             if (ten.StartsWith("Mặt bằng văn phòng tầng ", StringComparison.Ordinal))
                 return new MatBangKienTruc(m, c, tc, null, int.Parse(ten.Substring("Mặt bằng văn phòng tầng ".Length), CultureInfo.InvariantCulture)).Tao();
             if (ten == "Mặt bằng mái") return new MatBangMai(m, c, tc).Tao();
+            foreach (var (canh, tenMd) in MatDungVanPhong.CacMat(m))
+                if (string.Equals(ten, tenMd, StringComparison.OrdinalIgnoreCase)) return new MatDungVanPhong(m, c, tc, canh, tenMd).Tao();
             if (ten.StartsWith("Mặt đứng ", StringComparison.Ordinal))
                 return new MatDung(m, c, tc, int.Parse(ten.Substring("Mặt đứng ".Length), CultureInfo.InvariantCulture) - 1).Tao();
             if (ten.StartsWith("Mặt cắt ", StringComparison.Ordinal))
