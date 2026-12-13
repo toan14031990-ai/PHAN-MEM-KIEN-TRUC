@@ -146,6 +146,7 @@ namespace NhaXuong.UngDung
         public static IReadOnlyList<string> CacHinh(MoHinhDaDung m)
         {
             var ds = new List<string> { "Mặt bằng định vị", "Mặt bằng kiến trúc" };
+            for (int t = 2; t <= (m.KienTruc.NhieuTang?.SoTang ?? 1); t++) ds.Add($"Mặt bằng tầng {t}");
             for (int t = 1; t <= (m.CongTrinh.KhoiVanPhong?.SoTang ?? 0); t++) ds.Add($"Mặt bằng văn phòng tầng {t}");
             ds.Add("Mặt bằng mái");
             for (int i = 0; i < m.KienTruc.MatDung.Count; i++) ds.Add($"Mặt đứng {i + 1}");
@@ -158,6 +159,8 @@ namespace NhaXuong.UngDung
         {
             var tc = new TuyChonMatBang { KhoGiay = khoGiay };
             if (ten == "Mặt bằng kiến trúc") return new MatBangKienTruc(m, c, tc).Tao();
+            if (ten.StartsWith("Mặt bằng tầng ", StringComparison.Ordinal))
+                return new MatBangKienTruc(m, c, tc) { TangXuong = int.Parse(ten.Substring("Mặt bằng tầng ".Length), CultureInfo.InvariantCulture) }.Tao();
             if (ten.StartsWith("Mặt bằng văn phòng tầng ", StringComparison.Ordinal))
                 return new MatBangKienTruc(m, c, tc, null, int.Parse(ten.Substring("Mặt bằng văn phòng tầng ".Length), CultureInfo.InvariantCulture)).Tao();
             if (ten == "Mặt bằng mái") return new MatBangMai(m, c, tc).Tao();

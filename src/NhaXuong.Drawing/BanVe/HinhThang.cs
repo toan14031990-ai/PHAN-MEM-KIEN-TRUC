@@ -168,6 +168,7 @@ namespace NhaXuong.Drawing.BanVe
             if (cnGiua != null) thuMa.Add(new Diem2(cnGiua.Bien.Average(p => p.X), cnGiua.Bien.Average(p => p.Y)));
             double ra = 4.5 / _giayMoiMm;
             thuMa.AddRange(new[] { tamThang, new Diem2(hop.X0 - ra, tamThang.Y), new Diem2(hop.X1 + ra, tamThang.Y), new Diem2(tamThang.X, hop.Y0 - ra), new Diem2(tamThang.X, hop.Y1 + ra) });
+            for (int k = 2; k <= 4; k++) thuMa.AddRange(new[] { new Diem2(tamThang.X, hop.Y1 + k * ra), new Diem2(tamThang.X, hop.Y0 - k * ra) });
             DatChu(ma, thuMa, 2.0, 0, "NX_TIEUDE", batBuoc: true);
             if (ghiCaoDo)
             {

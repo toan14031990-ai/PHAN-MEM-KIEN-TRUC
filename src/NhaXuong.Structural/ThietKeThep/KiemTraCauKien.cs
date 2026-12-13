@@ -44,7 +44,7 @@ namespace NhaXuong.Structural.ThietKeThep
         public string ViTri { get; set; } = "";
     }
 
-    public enum LoaiCauKien { CotBien, CotGiua, Keo, CotHoi }
+    public enum LoaiCauKien { CotBien, CotGiua, Keo, CotHoi, DamSan, DamPhu }
 
     /// <summary>Một cấu kiện (cột, kèo một nhịp, cột hồi) của một khung, với nội lực tổ hợp tại các điểm và thông số chiều dài tính toán.</summary>
     public sealed class CauKienKhung
@@ -93,7 +93,7 @@ namespace NhaXuong.Structural.ThietKeThep
 
         public KiemTraCauKienI(CauHinhThietKeThep c) { _c = c; }
 
-        private double GammaC(LoaiCauKien l) => l == LoaiCauKien.Keo ? _c.GammaC.Keo : _c.GammaC.Cot;
+        private double GammaC(LoaiCauKien l) => l is LoaiCauKien.Keo or LoaiCauKien.DamSan or LoaiCauKien.DamPhu ? _c.GammaC.Keo : _c.GammaC.Cot;
 
         /// <summary>Tiết diện tại tham số vát s (0 = nách, 1 = kèo).</summary>
         public static TietDienKc TaiDiem(TietDienKc td, TietDienKc? nach, double s)
@@ -113,7 +113,7 @@ namespace NhaXuong.Structural.ThietKeThep
             double tMax = Math.Max(Math.Max(td.Tf, td.Tw), nach != null ? Math.Max(nach.Tf, nach.Tw) : 0);
             double f = vl.FTheoDay(tMax), fv = vl.HeSoCat * f;
             int nTh = ck.ToHop.Count;
-            bool laKeo = ck.Loai == LoaiCauKien.Keo;
+            bool laKeo = ck.Loai is LoaiCauKien.Keo or LoaiCauKien.DamSan or LoaiCauKien.DamPhu;
             void Them(NhomKiemTra n, string ten, double gt, double gh, Func<string> ct, string th = "", string vt = "", string dv = "")
             {
                 if (nhanh)

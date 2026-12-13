@@ -35,6 +35,8 @@ namespace NhaXuong.Core.MoHinh3D
         NenXuong, SanVanPhong, MaiTon,
         Mong, Coc,
         CuaDi, CuaSo,
+        /// <summary>Xưởng nhiều tầng: dầm sàn (chính + phụ), bản sàn tầng; dốc xe BTCT: bản dốc, dầm, cột.</summary>
+        DamSanXuong, SanXuong, BanDocXe, DamDocXe, CotDocXe,
     }
 
     /// <summary>Lưới trục: trục ngang (1, 2…) là đường X = ToaDo chạy theo Y từ Tu đến Den; trục dọc (A, B…) là đường Y = ToaDo chạy theo X.</summary>

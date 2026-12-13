@@ -103,6 +103,14 @@ namespace NhaXuong.Core.KetCau
                 double ns = ts.SanVanPhong * dt * _m.SanVanPhong.Count;
                 n += ns; phan.Add($"sàn VP {So(ns, "0")}");
             }
+            if (_m.SanXuong.Count > 0 && c.Loai != LoaiCot.VanPhong)
+            {
+                // Sàn xưởng nhiều tầng: (bản + hoàn thiện + dầm thép) × 1,1 + hoạt tải × 1,2 trên diện chịu tải, mỗi sàn.
+                double g = 25 * _m.SanXuongDay / 1000 + QuyTacNhieuTang.TinhTaiHoanThien + (Thep ? 0.6 : 1.5);
+                double p = (_kt.NhieuTang?.HoatTaiSan ?? QuyTacNhieuTang.HoatTaiSan);
+                double ns = (1.1 * g + 1.2 * p) * dt * _m.SanXuong.Count;
+                n += ns; phan.Add($"sàn xưởng {So(ns, "0")}");
+            }
             // Cầu trục
             var doc = TrucDoc;
             int jc = doc.FindIndex(t => t.Ten == c.TrucDoc);

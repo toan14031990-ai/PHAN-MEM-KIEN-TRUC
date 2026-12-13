@@ -19,7 +19,7 @@ namespace NhaXuong.Structural.ThietKeThep
 
         public static string TenNhom(LoaiCauKien l) => l switch
         {
-            LoaiCauKien.CotBien => "Cột biên", LoaiCauKien.CotGiua => "Cột giữa", LoaiCauKien.Keo => "Kèo (xà ngang)", _ => "Cột hồi",
+            LoaiCauKien.CotBien => "Cột biên", LoaiCauKien.CotGiua => "Cột giữa", LoaiCauKien.Keo => "Kèo (xà ngang)", LoaiCauKien.DamSan => "Dầm sàn chính", LoaiCauKien.DamPhu => "Dầm sàn phụ", _ => "Cột hồi",
         };
 
         private static string TenTd(TietDienKc td, TietDienKc? nach) => nach == null ? td.Ten : $"{td.Ten} / nách {nach.Ten}";
@@ -206,7 +206,7 @@ namespace NhaXuong.Structural.ThietKeThep
                     t.Muc(2, $"{so}.{k}. Biến dạng (tải tiêu chuẩn, TTGH II)");
                     t.Doan("Biến dạng lấy từ bộ giải với tiết diện đã chọn; độ võng kèo là độ võng tương đối so với đường nối hai đầu kèo, chuyển vị ngang đỉnh cột so với chân cột.");
                     t.Bang(new[] { "Khung", "Nội dung", "Vị trí", "Giá trị (mm)", "Giới hạn", "Hệ số", "Tổ hợp", "Kết luận" },
-                        n.BienDang.Select(d => new[] { d.Khung, d.Ten, d.ViTri, S(d.GiaTri, "0.0"), $"{(d.Nhom == LoaiCauKien.Keo ? "L" : "H")}/{S(d.MauSo, "0")} = {S(d.GioiHan, "0.0")}", S(d.HeSo, "0.000"), d.ToHop, Kl(d.HeSo <= 1 + 1e-9) }).ToList(),
+                        n.BienDang.Select(d => new[] { d.Khung, d.Ten, d.ViTri, S(d.GiaTri, "0.0"), $"{(d.Nhom is LoaiCauKien.Keo or LoaiCauKien.DamSan or LoaiCauKien.DamPhu ? "L" : "H")}/{S(d.MauSo, "0")} = {S(d.GioiHan, "0.0")}", S(d.HeSo, "0.000"), d.ToHop, Kl(d.HeSo <= 1 + 1e-9) }).ToList(),
                         null, new double[] { 1.2, 3.2, 1.8, 1.5, 2.2, 1.2, 1.5, 1.3 });
                 }
                 so++;
@@ -258,7 +258,9 @@ namespace NhaXuong.Structural.ThietKeThep
         {
             var ck = x.CauKien;
             t.Doan($"Tiết diện {TenTd(x.TietDien, x.Nach)}; chiều dài hình học {S(ck.ChieuDai, "0.###")} m.");
-            if (ck.Loai == LoaiCauKien.Keo)
+            if (ck.Loai is LoaiCauKien.DamSan or LoaiCauKien.DamPhu)
+                t.Doan($"Chiều dài tính toán: nhịp {S(ck.Lx, "0.###")} m ({ck.CanCuLx}); cánh trên được bản sàn giằng liên tục, ổn định tổng thể kiểm tra với ly = {S(ck.LyCanhTren, "0.###")} m (cánh trên) / {S(ck.LyCanhDuoi, "0.###")} m (cánh dưới, giằng tại dầm phụ).");
+            else if (ck.Loai == LoaiCauKien.Keo)
                 t.Doan($"Chiều dài tính toán: trong mặt phẳng lx = {S(ck.Lx, "0.###")} m ({ck.CanCuLx}); ngoài mặt phẳng cánh trên ly = {S(ck.LyCanhTren, "0.###")} m (bước xà gồ), cánh dưới ly = {S(ck.LyCanhDuoi, "0.###")} m (bước thanh chống xiên).");
             else
                 t.Doan($"Chiều dài tính toán: trong mặt phẳng lx = {S(ck.Lx, "0.###")} m ({ck.CanCuLx}); ngoài mặt phẳng: điểm giằng tại z = {string.Join("; ", ck.DiemGiang.Prepend(0).Append(ck.ChieuDai).Distinct().OrderBy(z => z).Select(z => S(z, "0.##")))} m.");

@@ -226,6 +226,9 @@ namespace NhaXuong.Core.QuyTac
         public MoHinhMai Mai { get; set; } = new();
         /// <summary>Vùng ốp trang trí trên mặt đứng (mốc 3).</summary>
         public List<OpTrangTriDinhVi> OpTrangTri { get; set; } = new();
+        /// <summary>Xưởng nhiều tầng: sàn tầng, dốc xe, buồng thang thoát nạn (null nếu xưởng một tầng).</summary>
+        public NhieuTangDinhVi? NhieuTang { get; set; }
+        public int SoTangXuong => NhieuTang?.SoTang ?? 1;
 
         public IEnumerable<TuongDinhVi> TuongTang(int t) => Tuong.Where(w => w.CoTang(t));
         public IEnumerable<CuaDinhVi> CuaTang(int t) => Cua.Where(c => c.Tang == t);

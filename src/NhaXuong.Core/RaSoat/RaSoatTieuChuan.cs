@@ -44,6 +44,7 @@ namespace NhaXuong.Core.RaSoat
 
             XacDinhThongSo();
             KiemTraLoiRaXuong();
+            KiemTraTangTrenXuong();
             KiemTraVanPhong();
             KiemTraCauThang();
             KiemTraCauTruc();
@@ -257,10 +258,11 @@ namespace NhaXuong.Core.RaSoat
             {
                 var luoi = TinhLuoi(1, _xMin, _yMin, _xMax, _yMax, loiRa.Select(c => (c, c.Ma)).ToList(), null);
                 _kq.Luoi.Add(luoi);
-                var (tim, gh) = _q.KhoangCachThoatNanF5.Tra(_hang, _bac, _cap, 1);
+                int soTangNha = _m.KienTruc.NhieuTang?.SoTang ?? 1;
+                var (tim, gh) = _q.KhoangCachThoatNanF5.Tra(_hang, _bac, _cap, soTangNha);
                 var (dMax, pMax, kin) = XaNhat(luoi, p => !TrongVanPhong(p));
                 string gioiHan = !tim ? "không có dòng phù hợp trong bảng" : gh is double g ? "≤ " + S(g, "0.#") + " m" : "không hạn chế";
-                string bang = $"hạng {_hang}, bậc {_bac}, {_cap}, nhà 1 tầng";
+                string bang = $"hạng {_hang}, bậc {_bac}, {_cap}, nhà {soTangNha} tầng";
                 if (loiRa.Count == 0)
                     Them("TN-06", false, "Gian xưởng – tầng 1", "Không có lối ra thoát nạn nào để đo khoảng cách.", "—", gioiHan, "toàn nhà", TenTang(1),
                         "Bố trí cửa thoát hiểm.", "kienTruc.cua");
@@ -281,6 +283,31 @@ namespace NhaXuong.Core.RaSoat
                         "không có lối ra", "≥ 1 lối ra (≥ 2 nếu > 25 người hoặc > 1 000 m², hạng C)", ViTri(p), TenTang(1),
                         "Thêm cửa thoát hiểm ra ngoài trên tường bao của vùng này, hoặc cửa đi mở bản lề (cửa ngách) trên vách ngăn / cạnh cửa trượt.", "kienTruc.cua", p, MucDo.Loi);
                 }
+            }
+        }
+
+        /// <summary>Xưởng nhiều tầng: mỗi sàn tầng trên thoát nạn qua cửa buồng thang bộ (cửa thoát hiểm trên vách buồng thang):
+        /// TN-01 số lối ra ≥ 2, TN-06 khoảng cách tới cửa buồng thang gần nhất (đường đi thực trên lưới, tra bảng F5 theo số tầng nhà).</summary>
+        private void KiemTraTangTrenXuong()
+        {
+            var nt = _m.KienTruc.NhieuTang;
+            if (nt == null) return;
+            var (tim, gh) = _q.KhoangCachThoatNanF5.Tra(_hang, _bac, _cap, nt.SoTang);
+            string gioiHan = !tim ? "không có dòng phù hợp trong bảng" : gh is double g ? "≤ " + S(g, "0.#") + " m" : "không hạn chế";
+            for (int t = 2; t <= nt.SoTang; t++)
+            {
+                var loiRa = _m.KienTruc.CuaTang(t).Where(c => c.Loai == LoaiCua.CuaThoatHiem && c.Tuong?.Loai == LoaiTuong.VachNgan).ToList();
+                string dt = $"Sàn xưởng – tầng {t}";
+                if (Bat("TN-01"))
+                    Them("TN-01", loiRa.Count >= 2, dt, $"Số lối ra thoát nạn vào buồng thang bộ kín ({loiRa.Count} cửa thép chống cháy). Mỗi tầng nhà sản xuất cần ≥ 2 lối ra (QCVN 06:2022 3.2.6).",
+                        loiRa.Count.ToString(Vn), "≥ 2", "toàn sàn", TenTang(t), "Thêm buồng thang thoát nạn (khoiNha.nhieuTang.loiLenCao.soThangThoatNan).", "khoiNha.nhieuTang.loiLenCao");
+                if (!Bat("TN-06") || loiRa.Count == 0) continue;
+                var luoi = TinhLuoi(t, _xMin, _yMin, _xMax, _yMax, loiRa.Select(c => (c, c.Ma)).ToList(), null);
+                _kq.Luoi.Add(luoi);
+                var (dMax, pMax, _) = XaNhat(luoi, _ => true);
+                Them("TN-06", gh is not double gg || dMax <= gg + 1e-6, dt,
+                    $"Điểm xa nhất trên sàn tầng {t} cách cửa buồng thang thoát nạn gần nhất {S(dMax, "0.#")} m (đường đi thực, lưới {S(_q.OLuoi, "0")} mm). Giới hạn tra theo hạng {_hang}, bậc {_bac}, {_cap}, nhà {nt.SoTang} tầng.",
+                    S(dMax, "0.#") + " m", gioiHan, ViTri(pMax), TenTang(t), "Thêm buồng thang thoát nạn hoặc dời buồng thang về vùng xa nhất.", "khoiNha.nhieuTang.loiLenCao", pMax);
             }
         }
 

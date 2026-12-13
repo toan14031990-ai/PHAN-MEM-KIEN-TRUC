@@ -1,0 +1,316 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using NhaXuong.Core.KiemTra;
+using NhaXuong.Core.MoHinh;
+
+namespace NhaXuong.Core.QuyTac
+{
+    /// <summary>
+    /// Xưởng nhiều tầng: sàn tầng 2…n, dốc xe (cầu dẫn) ngoài nhà lên các tầng kèm cửa cuốn ở sân đỗ mỗi tầng,
+    /// buồng thang bộ thoát nạn (số lượng theo khoảng cách thoát nạn QCVN 06:2022, tối thiểu 2), cửa sổ lặp lên các tầng.
+    /// </summary>
+    public sealed partial class BoTriKienTruc
+    {
+        private NhieuTangKhaiBao? NT => _ct.KhoiNha.LaNhieuTang ? _ct.KhoiNha.NhieuTang : null;
+        /// <summary>Mẫu thang thoát nạn và vị trí từng buồng thang (gốc, U, V) để dựng thang mỗi tầng ở bước cầu thang.</summary>
+        private readonly List<(string Ma, CauThangKhaiBao T, Diem2 Goc, Diem2 U, Diem2 V)> _thangXuong = new();
+        private const string PathNt = "khoiNha.nhieuTang";
+
+        private void DungNhieuTangTruocCua()
+        {
+            var nt = NT;
+            if (nt == null) return;
+            var kq = new NhieuTangDinhVi { SoTang = nt.SoTang };
+            _kq.NhieuTang = kq;
+            kq.HoatTaiSan = nt.HoatTaiSan ?? QuyTacNhieuTang.HoatTaiSan;
+            kq.NguonHoatTaiSan = nt.HoatTaiSan != null ? $"{PathNt}.hoatTaiSan" : QuyTacNhieuTang.NguonHoatTaiSan;
+            kq.DaySan = nt.DaySan ?? QuyTacNhieuTang.DaySan;
+            for (int t = 2; t <= nt.SoTang; t++)
+                kq.San.Add(new SanTangDinhVi { Tang = t, Z = nt.CaoDoSan(t), X0 = -bc, Y0 = -bc, X1 = L + bc, Y1 = B + bc });
+            double zTren = nt.CaoDoSan(nt.SoTang);
+            _tb.ThongTin(PathNt, $"Xưởng {nt.SoTang} tầng: sàn {string.Join(", ", kq.San.Select(s => $"tầng {s.Tang} {DinhDang.Mm(s.Z)}"))}; tầng {nt.SoTang} cao tới đỉnh cột {DinhDang.Mm(_ct.KhoiNha.CaoDoDinhCot)}. Hoạt tải sàn {kq.HoatTaiSan:0.##} kN/m² ({kq.NguonHoatTaiSan}).");
+            if (_ct.KhoiNha.CaoDoDinhCot - zTren < 4000)
+                _tb.Loi("khoiNha.caoDoDinhCot", $"Đỉnh cột {DinhDang.Mm(_ct.KhoiNha.CaoDoDinhCot)} chỉ cao hơn sàn tầng {nt.SoTang} ({DinhDang.Mm(zTren)}) {DinhDang.Mm(_ct.KhoiNha.CaoDoDinhCot - zTren)}: tầng trên cùng cần ≥ 4,0 m (tăng caoDoDinhCot hoặc giảm chiều cao tầng).");
+            foreach (var c in _ct.CauTruc)
+                if (c.CaoDoDinhRay > 0 && c.CaoDoDinhRay - zTren < 3500)
+                    _tb.Loi("cauTruc", $"Cầu trục nhịp {c.Nhip}: đỉnh ray {DinhDang.Mm(c.CaoDoDinhRay)} phải nằm ở tầng trên cùng, cao hơn sàn tầng {nt.SoTang} ({DinhDang.Mm(zTren)}) ≥ 3,5 m.");
+            if (_ct.KhoiVanPhong != null)
+                _tb.CanhBao("khoiVanPhong", "Xưởng nhiều tầng kèm khối văn phòng trong lưới trục: sàn văn phòng và sàn xưởng trùng vùng – nên bỏ khối văn phòng và bố trí phòng trên sàn tầng (vách ngăn).");
+
+            // Tường bao có mặt ở mọi tầng.
+            foreach (var w in _kq.Tuong.Where(w => w.Loai == LoaiTuong.BaoChe)) w.TangDen = Math.Max(w.TangDen, nt.SoTang);
+
+            DungDocXe(nt, kq);
+            DungBuongThang(nt, kq);
+        }
+
+        // ───────────────────────────── dốc xe ─────────────────────────────
+
+        private void DungDocXe(NhieuTangKhaiBao nt, NhieuTangDinhVi kq)
+        {
+            var ll = nt.LoiLenCao ?? new LoiLenCaoKhaiBao();
+            if (ll.DocXe == false) return;
+            string p = PathNt + ".loiLenCao";
+            int den = Math.Min(ll.DenTang ?? nt.SoTang, nt.SoTang);
+            if (den < 2) { _tb.Loi(p + ".denTang", "Dốc xe phải lên ít nhất tầng 2."); return; }
+            var doc = _l.TrucDocChinh.ToList();
+            bool dau = ll.MatDocXe == MatDocXe.TrucDau;
+            var truc = dau ? doc[0] : doc[doc.Count - 1];
+            double rong = ll.RongLanXe ?? QuyTacNhieuTang.RongLanXe, i = ll.DoDoc ?? QuyTacNhieuTang.DoDoc, san = ll.DaiSanTang ?? QuyTacNhieuTang.DaiSanTang;
+            if (rong <= 0 || i <= 0 || san <= 0) { _tb.Loi(p, "Bề rộng làn, độ dốc và chiều dài sân tầng của dốc xe phải lớn hơn 0."); return; }
+            double go = QuyTacNhieuTang.GoChan;
+            double yTrong = dau ? -bc - QuyTacNhieuTang.KheVoiNha : B + bc + QuyTacNhieuTang.KheVoiNha;
+            double yNgoai = dau ? yTrong - rong - 2 * go : yTrong + rong + 2 * go;
+            var d = new DocXeDinhVi
+            {
+                Truc = truc.Ten, YTrong = yTrong, YNgoai = yNgoai, RongLanXe = rong, GoChan = go, DoDoc = i, DayBan = QuyTacNhieuTang.DayBanDoc,
+                HoatTai = ll.HoatTaiDoc ?? QuyTacNhieuTang.HoatTaiDoc, NguonGioiHan = QuyTacNhieuTang.NguonDoc,
+            };
+            double x0Doc = ll.XChanDoc ?? 0;
+            // Nhà ngắn: dốc 10 % không đủ chỗ → tự tăng độ dốc (không quá giới hạn xe tải) nếu người dùng không khai báo độ dốc.
+            if (ll.DoDoc == null)
+            {
+                double chieuDaiCo = L + bc - x0Doc - (den - 1) * san, cao = nt.CaoDoSan(den);
+                if (chieuDaiCo > 0 && cao / chieuDaiCo * 100 > i + 1e-9)
+                {
+                    double iCan = Math.Ceiling(cao / chieuDaiCo * 100 * 2 + 1e-6) / 2;
+                    if (iCan <= QuyTacNhieuTang.DoDocToiDa + 1e-9)
+                    {
+                        _tb.CanhBao(p + ".doDoc", $"Nhà dài {DinhDang.Met(L)}: dốc {i:0.#} % không đủ chỗ lên tầng {den}; tự tăng độ dốc lên {iCan:0.#} % (≤ {QuyTacNhieuTang.DoDocToiDa:0} % cho xe tải). Kiểm tra loại xe hoặc khai báo loiLenCao.doDoc.");
+                        i = iCan; d.DoDoc = i;
+                    }
+                }
+            }
+            double x = x0Doc;
+            double z = 0;
+            for (int t = 2; t <= den; t++)
+            {
+                double zt = nt.CaoDoSan(t);
+                double dai = Math.Ceiling((zt - z) / (i / 100) / 100) * 100;
+                d.Doan.Add(new DoanDocDinhVi { X0 = x, X1 = x + dai, Z0 = z, Z1 = zt });
+                x += dai;
+                d.Doan.Add(new DoanDocDinhVi { X0 = x, X1 = x + san, Z0 = zt, Z1 = zt, TangSan = t });
+                x += san; z = zt;
+            }
+            if (x > L + bc + 1)
+            {
+                _tb.Loi(p + ".doDoc", $"Dốc xe dài {DinhDang.Met(x - (ll.XChanDoc ?? 0))} (độ dốc {i:0.#} %, {den - 1} đợt + sân tầng {DinhDang.Met(san)}) vượt chiều dài nhà {DinhDang.Met(L)}: tăng độ dốc (≤ {QuyTacNhieuTang.DoDocToiDa:0} %), giảm sân tầng hoặc giảm số tầng dốc lên (denTang).");
+                return;
+            }
+            // Khung đỡ: tại các trục ngang nằm dưới phần dốc cao hơn 1,2 m và ở hai đầu mỗi sân tầng (phần thấp đắp đất, bản trên nền).
+            var xs = _l.TrucNgangChinh.Select(t => t.ToaDo).Where(xx => xx >= d.XDau - 1 && xx <= d.XCuoi + 1).ToList();
+            foreach (var s in d.Doan.Where(s => s.LaSan)) { xs.Add(s.X0); xs.Add(s.X1); }
+            foreach (var xx in xs.Distinct().OrderBy(v => v))
+                if (d.ZTai(xx) >= 1200 && !d.KhungDo.Any(k => Math.Abs(k - xx) < 1500)) d.KhungDo.Add(xx);
+            d.KhungDo.Sort();
+
+            // Kiểm tra theo QCVN 13:2018 / cấu hình.
+            void KT(bool dat, string nd) { d.KiemTra.Add((dat, nd)); if (!dat) _tb.CanhBao(p, "Dốc xe: " + nd); }
+            KT(i <= QuyTacNhieuTang.DoDocToiDa + 1e-9, $"độ dốc {i:0.#} % ≤ {QuyTacNhieuTang.DoDocToiDa:0} % (xe tải); QCVN 13:2018 dốc thẳng ≤ 18 %");
+            KT(rong >= QuyTacNhieuTang.RongLanXeToiThieu - 1e-9, $"bề rộng làn xe {DinhDang.Mm(rong)} ≥ {DinhDang.Mm(QuyTacNhieuTang.RongLanXeToiThieu)} (một làn một chiều)");
+            KT(san >= 12000, $"sân đỗ trước cửa mỗi tầng dài {DinhDang.Met(san)} ≥ 12 m (xe tải 10 m quay đầu lùi vào cửa)");
+            kq.DocXe = d;
+            _tb.ThongTin(p, $"Dốc xe ngoài nhà dọc trục {truc.Ten}: làn {DinhDang.Mm(rong)} + 2 gờ chắn {DinhDang.Mm(go)}, độ dốc {i:0.#} %, " +
+                string.Join("; ", d.Doan.Select(s => s.LaSan ? $"sân tầng {s.TangSan} {DinhDang.Met(s.X0)}–{DinhDang.Met(s.X1)} ở {DinhDang.Mm(s.Z0)}" : $"dốc {DinhDang.Met(s.X0)}–{DinhDang.Met(s.X1)} ({DinhDang.Mm(s.Z0)} → {DinhDang.Mm(s.Z1)})")) +
+                $"; {d.KhungDo.Count} khung BTCT đỡ, khe {DinhDang.Mm(QuyTacNhieuTang.KheVoiNha)} với nhà. {QuyTacNhieuTang.NguonDoc}.");
+
+            // Cửa cuốn ở sân đỗ mỗi tầng, tim cửa ở giữa khoảng trống không vướng cột gần tim sân.
+            var mat = _mat.First(m => m.Truc == truc.Ten);
+            foreach (var s in d.Doan.Where(s => s.LaSan))
+            {
+                var w = _kq.Tuong.Where(w => w.Loai == LoaiTuong.BaoChe && w.Truc == truc.Ten && w.CoTang(s.TangSan))
+                    .FirstOrDefault(w => { double v = w.ThamSo(new Diem2((s.X0 + s.X1) / 2, w.Dau.Y)); return v >= 0 && v <= w.ChieuDai; });
+                if (w == null) continue;
+                var (fa, fb) = KhoangTrong(w, s.X0 + 500, s.X1 - 500);
+                double r = Math.Min(4000, LamXuong100(fb - fa));
+                if (r < 3000) { _tb.CanhBao(p, $"Sân đỗ tầng {s.TangSan} (x = {DinhDang.Met(s.X0)}–{DinhDang.Met(s.X1)}) không có khoảng tường trống ≥ 3 m giữa các cột để đặt cửa cuốn."); continue; }
+                var c = TaoCua(LoaiCua.CuaCuon, r, 4000, 0, w, Lam50((fa + fb) / 2), s.TangSan, p + " (cửa sân đỗ dốc xe)", true);
+                c.ViTri += " – cửa xe từ dốc";
+            }
+        }
+
+        // ───────────────────────────── buồng thang thoát nạn ─────────────────────────────
+
+        /// <summary>Khoảng cách thoát nạn giới hạn (m) theo bảng F5 của bộ rà soát (hạng, bậc chịu lửa, cấp kết cấu, số tầng).</summary>
+        private (double Gh, string CanCu) GioiHanThoatNan(NhieuTangKhaiBao nt)
+        {
+            var q = RaSoat.QuyTacRaSoat.MacDinh();
+            var md = q.MacDinhCongTrinh; var rs = _ct.RaSoat;
+            string hang = nt.LoiLenCao?.HangNguyHiemChay ?? rs?.HangNguyHiemChayNo ?? md.HangNguyHiemChayNo;
+            string bac = rs?.BacChiuLua ?? (_ct.KhoiNha.LoaiKhung == LoaiKhung.Btct ? md.BacChiuLuaBtct : md.BacChiuLuaThep);
+            string cap = rs?.CapNguyHiemKetCau ?? md.CapNguyHiemKetCau;
+            var (tim, gt) = q.KhoangCachThoatNanF5.Tra(hang, bac, cap, nt.SoTang);
+            string cc = $"QCVN 06:2022 (bảng F5 trong ra_soat_tieu_chuan.json): hạng {hang}, bậc chịu lửa {bac}, {cap}, {nt.SoTang} tầng";
+            if (!tim) return (QuyTacNhieuTang.KhoangCachThoatNanMacDinh, cc + $" – không tra được, tạm lấy {QuyTacNhieuTang.KhoangCachThoatNanMacDinh:0} m");
+            if (gt == null) return (double.PositiveInfinity, cc + " – không hạn chế");
+            return (gt.Value, cc + $" → ≤ {gt.Value:0} m");
+        }
+
+        /// <summary>Thử chia bậc một đợt thang để biết kích thước mặt bằng (không ghi thông báo).</summary>
+        private (double Dai, double Rong, double SDau) KichThuocThang(CauThangKhaiBao t, double H)
+        {
+            var tbCu = _tb; _tb = new DanhSachThongBao();
+            try
+            {
+                var ct = TaoThang(t, "tam", "TAM", 0, H);
+                ct.Goc = new Diem2(0, 0); ct.U = new Diem2(1, 0); ct.V = new Diem2(0, 1);
+                XepThang(ct, t, "tam", null, null);
+                var (x0, y0, x1, y1) = ct.HopBao;
+                return (x1 - x0, y1 - y0, x0);
+            }
+            finally { _tb = tbCu; }
+        }
+
+        private void DungBuongThang(NhieuTangKhaiBao nt, NhieuTangDinhVi kq)
+        {
+            var ll = nt.LoiLenCao ?? new LoiLenCaoKhaiBao();
+            string p = PathNt + ".loiLenCao";
+            var (gh, canCu) = GioiHanThoatNan(nt);
+            kq.KhoangCachGioiHan = gh; kq.CanCuKhoangCach = canCu;
+
+            // Mẫu thang: BTCT, 2 vế; nếu số bậc một vế vượt giới hạn thì 3 vế chữ U.
+            double hMax = Enumerable.Range(1, nt.SoTang - 1).Max(t => nt.CaoTang(t));
+            var g = _q.CauThang.LayGioiHan("VanPhong");
+            var mau = new CauThangKhaiBao
+            {
+                Loai = LoaiCauThang.HaiVe, VatLieu = VatLieuCauThang.Btct, RongVe = ll.RongVeThang ?? QuyTacNhieuTang.RongVeThang, SauChieuToi = 2000,
+                MoTa = "Thang bộ thoát nạn (buồng thang kín)",
+            };
+            int nThu = TinhBacThang.ChonSoBac(hMax, g, null, true);
+            if ((int)Math.Ceiling(nThu / 2.0) > g.SoBacVeMax) mau.Loai = LoaiCauThang.BaVeChuU;
+            var (dai, rong, sDau) = KichThuocThang(mau, hMax);
+
+            // Số thang: thang đặt sát hai mặt dọc, cùng hoành độ; điểm xa nhất ở giữa nhà: B/2 + L/(2k) + lối vào buồng thang.
+            double ghMm = double.IsInfinity(gh) ? double.MaxValue : gh * 1000;
+            int k;
+            if (ll.SoThangThoatNan is int n && n > 0) k = Math.Max(1, (int)Math.Ceiling(n / 2.0));
+            else if (ghMm <= B / 2 + 2000) { k = Math.Max(1, (int)Math.Ceiling(L / 30000.0)); _tb.CanhBao(p, $"Nhà rộng {DinhDang.Met(B)}: điểm giữa nhà cách mặt dọc {DinhDang.Met(B / 2)}, gần bằng giới hạn thoát nạn {gh:0} m – cần thêm thang ở giữa nhà (khai báo kienTruc.cauThang) hoặc tăng bậc chịu lửa."); }
+            else k = Math.Max(1, (int)Math.Ceiling(L / (2 * (ghMm - B / 2 - 2000)) - 1e-9));
+            var ngang = _l.TrucNgangChinh.ToList();
+            var doc = _l.TrucDocChinh.ToList();
+            k = Math.Min(k, ngang.Count - 1);
+            _tb.ThongTin(p, $"Thang thoát nạn: {2 * k} buồng thang BTCT {(mau.Loai == LoaiCauThang.BaVeChuU ? "3 vế chữ U" : "2 vế")} (vế rộng {DinhDang.Mm(mau.RongVe!.Value)}), {k} thang mỗi mặt dọc – khoảng cách thoát nạn giới hạn {(double.IsInfinity(gh) ? "không hạn chế" : gh.ToString("0") + " m")} ({canCu}). {QuyTacNhieuTang.NguonThang}.");
+
+            var doc0 = _mat.First(m => m.Truc == doc[0].Ten);
+            var docN = _mat.First(m => m.Truc == doc[doc.Count - 1].Ten);
+            int so = 0;
+            var daDung = new HashSet<int>();
+            foreach (var (m, phia) in new[] { (doc0, 1), (docN, -1) })
+            {
+                var tuong = _kq.Tuong.FirstOrDefault(w => w.Loai == LoaiTuong.BaoChe && w.Truc == m.Truc);
+                double yMat = m.ToaDoTruc + phia * (-bc + (tuong?.Day ?? 200));  // mặt trong tường bao
+                for (int j = 0; j < k; j++)
+                {
+                    double muc = L * (2 * j + 1) / (2 * k);
+                    // Ô bước cột gần mức nhất, chưa dùng ở mặt này, đủ rộng cho buồng thang giữa hai cột.
+                    int chon = -1;
+                    foreach (int ii in Enumerable.Range(0, ngang.Count - 1).OrderBy(ii => Math.Abs((ngang[ii].ToaDo + ngang[ii + 1].ToaDo) / 2 - muc)))
+                    {
+                        if (daDung.Contains(ii * 2 + (phia > 0 ? 0 : 1))) continue;
+                        // Không đặt buồng thang sau cửa xe ở sân đỗ dốc xe (mặt có dốc).
+                        if (kq.DocXe is DocXeDinhVi dx && dx.Truc == m.Truc && dx.Doan.Any(sd => sd.LaSan && Math.Min(sd.X0, sd.X1) < ngang[ii + 1].ToaDo && Math.Max(sd.X0, sd.X1) > ngang[ii].ToaDo)) continue;
+                        double rongO = ngang[ii + 1].ToaDo - ngang[ii].ToaDo;
+                        if (rongO - 2 * 600 >= rong + 400) { chon = ii; break; }
+                    }
+                    if (chon < 0) { _tb.CanhBao(p, $"Không tìm được ô bước cột đủ rộng ({DinhDang.Mm(rong + 1600)}) để đặt buồng thang ở mặt trục {m.Truc}."); continue; }
+                    daDung.Add(chon * 2 + (phia > 0 ? 0 : 1));
+                    double xm = (ngang[chon].ToaDo + ngang[chon + 1].ToaDo) / 2;
+                    double xa = xm - rong / 2, xb = xm + rong / 2;
+                    // U đi vào trong nhà (vuông góc mặt dọc), V theo X; lối vào (chiếu tới) sát tường bao.
+                    var u = new Diem2(0, phia);
+                    var v = phia > 0 ? new Diem2(1, 0) : new Diem2(-1, 0);
+                    double sGoc = yMat * phia - sDau;      // s = 0 của thang
+                    var goc = new Diem2(phia > 0 ? xa : xb, phia * sGoc);
+                    double yCuoi = yMat + phia * dai;
+                    string ma = "TN" + (++so);
+                    _thangXuong.Add((ma, mau, goc, u, v));
+                    var bt = new BuongThangDinhVi { Ma = ma, X0 = xa - 200, X1 = xb + 200, Y0 = Math.Min(yMat, yCuoi + phia * 200), Y1 = Math.Max(yMat, yCuoi + phia * 200), ViTri = $"trục {m.Truc}, ô {ngang[chon].Ten}–{ngang[chon + 1].Ten}" };
+                    kq.Buong.Add(bt);
+                    foreach (var s in kq.San) s.Lo.Add((bt.X0, Math.Min(bt.Y0, m.ToaDoTruc), bt.X1, Math.Max(bt.Y1, m.ToaDoTruc), "buồng thang " + ma));
+
+                    // Vách buồng thang (block 200, mọi tầng): hai vách bên + vách trong.
+                    TuongDinhVi Vach(string mv, Diem2 a, Diem2 b, Diem2 nTrong) { var w = new TuongDinhVi { Ma = mv, Loai = LoaiTuong.VachNgan, Dau = a, Cuoi = b, PhapTuyenTrong = nTrong, Day = 200, VatLieu = VatLieuCat.Block, CaoXay = _ct.KhoiNha.CaoDoDinhCot, TangTu = 1, TangDen = nt.SoTang, Nguon = p + " (buồng thang thoát nạn)" }; _kq.Tuong.Add(w); return w; }
+                    double yT = yCuoi + phia * 100;
+                    var vTrai = Vach($"VT-{ma}-1", new Diem2(xa - 100, yMat), new Diem2(xa - 100, yT), new Diem2(1, 0));
+                    var vPhai = Vach($"VT-{ma}-2", new Diem2(xb + 100, yMat), new Diem2(xb + 100, yT), new Diem2(-1, 0));
+                    Vach($"VT-{ma}-3", new Diem2(xa - 200, yT), new Diem2(xb + 200, yT), new Diem2(0, -phia));
+                    // Cửa chống cháy từ sàn vào buồng thang ở mọi tầng (vùng lối vào sát tường bao), mở theo chiều thoát nạn (vào buồng thang).
+                    double yCua = yMat + phia * 1300;
+                    var vCua = phia > 0 ? vTrai : vPhai;
+                    for (int t = 1; t <= nt.SoTang; t++)
+                    {
+                        var c = TaoCua(LoaiCua.CuaThoatHiem, 1200, 2200, 0, vCua, yCua, t, p + " (cửa buồng thang)", true, HuongMoCua.VaoTrong);
+                        c.VatLieu = "Cửa thép chống cháy EI 60, tự đóng";
+                        c.ViTri = $"{(t > 1 ? $"tầng {t}, " : "")}buồng thang {ma} ({bt.ViTri})";
+                    }
+                    // Tầng 1: cửa ra thẳng ngoài nhà trên tường bao, giữa buồng thang.
+                    var wb = TuongMat(m, xm);
+                    if (wb != null)
+                    {
+                        var c = TaoCua(LoaiCua.CuaThoatHiem, 1200, 2200, 0, wb, Lam50(xm), 1, p + " (lối ra buồng thang)", true, HuongMoCua.RaNgoai);
+                        c.VatLieu = "Cửa thép chống cháy EI 60";
+                    }
+                }
+            }
+        }
+
+        // ───────────────────────────── sau khi tự bố trí cửa ─────────────────────────────
+
+        /// <summary>Cửa sổ / louver tầng 1 trên tường bao lặp lên các tầng (bỏ chỗ trùng cửa của tầng đó), không lặp sau dốc xe.</summary>
+        private void LapCuaSoNhieuTang()
+        {
+            var nt = NT; if (nt == null) return;
+            var d = _kq.NhieuTang?.DocXe;
+            var goc = _kq.Cua.Where(c => c.Tang == 1 && c.Loai is LoaiCua.CuaSo or LoaiCua.Louver && c.Tuong?.Loai == LoaiTuong.BaoChe
+                && c.CaoDoBau + c.Cao <= nt.CaoTang(1) - 300).ToList();  // chỉ ô cửa nằm gọn trong tầng 1 mới lặp lên tầng trên
+            for (int t = 2; t <= nt.SoTang; t++)
+                foreach (var c in goc)
+                {
+                    var w = c.Tuong!;
+                    if (!w.CoTang(t)) continue;
+                    double s = DocTuong(w, c.Tam);
+                    if (_kq.Cua.Any(o => o.Tang == t && o.Tuong == w && Math.Abs(DocTuong(w, o.Tam) - s) < (o.Rong + c.Rong) / 2 + 300)) continue;
+                    if (d != null && w.Truc == d.Truc && s > d.XDau - 1000 && s < d.XCuoi + 1000) continue;
+                    var n = TaoCua(c.Loai, c.Rong, c.Cao, c.CaoDoBau, w, s, t, c.Nguon, true);
+                    n.VatLieu = c.VatLieu;
+                }
+        }
+
+        /// <summary>Thang thoát nạn mỗi tầng (cùng mã cho một buồng thang) + kiểm tra khoảng cách thoát nạn trên từng sàn.</summary>
+        private void DungThangNhieuTang()
+        {
+            var nt = NT; var kq = _kq.NhieuTang;
+            if (nt == null || kq == null) return;
+            string p = PathNt + ".loiLenCao";
+            foreach (var (ma, t, goc, u, v) in _thangXuong)
+                for (int k = 1; k < nt.SoTang; k++)
+                {
+                    var ct = TaoThang(t, p, ma, nt.CaoDoSan(k), nt.CaoDoSan(k + 1));
+                    ct.Goc = goc; ct.U = u; ct.V = v; ct.TangChan = k; ct.TangDinh = k + 1;
+                    XepThang(ct, t, p, null, null);
+                    HoanTatThang(ct, t, p);
+                }
+            // Khoảng cách thoát nạn: điểm lưới 1 m trên sàn mỗi tầng → cửa buồng thang gần nhất (đường gấp khúc theo X, Y).
+            for (int tang = 1; tang <= nt.SoTang; tang++)
+            {
+                var cua = _kq.Cua.Where(c => c.Tang == tang && c.Loai == LoaiCua.CuaThoatHiem).Select(c => c.Tam).ToList();
+                if (tang == 1) cua.AddRange(_kq.Cua.Where(c => c.Tang == 1 && c.LaCuaDi && c.Tuong?.Loai == LoaiTuong.BaoChe).Select(c => c.Tam));
+                if (cua.Count == 0) continue;
+                double max = 0;
+                for (double x = 0; x <= L + 1; x += Math.Max(1000, L / 120))
+                    for (double y = 0; y <= B + 1; y += Math.Max(1000, B / 60))
+                    {
+                        if (kq.Buong.Any(b => x > b.X0 && x < b.X1 && y > b.Y0 && y < b.Y1)) continue;
+                        double dmin = cua.Min(c => Math.Abs(c.X - x) + Math.Abs(c.Y - y));
+                        max = Math.Max(max, dmin);
+                    }
+                kq.KhoangCachThoatNan.Add((tang, max / 1000));
+                if (max / 1000 > kq.KhoangCachGioiHan + 1e-6)
+                    _tb.CanhBao(p, $"Tầng {tang}: khoảng cách thoát nạn lớn nhất (đi theo phương X, Y) {max / 1000:0.#} m > {kq.KhoangCachGioiHan:0} m – thêm thang thoát nạn (soThangThoatNan) hoặc tăng bậc chịu lửa.");
+            }
+            if (kq.KhoangCachThoatNan.Count > 0)
+                _tb.ThongTin(p, "Khoảng cách thoát nạn lớn nhất: " + string.Join("; ", kq.KhoangCachThoatNan.Select(x => $"tầng {x.Tang} {x.DoDuoc:0.#} m")) + $" (giới hạn {(double.IsInfinity(kq.KhoangCachGioiHan) ? "không hạn chế" : kq.KhoangCachGioiHan.ToString("0") + " m")}).");
+        }
+    }
+}

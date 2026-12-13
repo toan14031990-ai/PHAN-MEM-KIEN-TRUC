@@ -170,6 +170,23 @@ namespace NhaXuong.Core.NhapNhanh
             }
             else { md.Add("viTriVanPhong"); md.Add("chieuDaiVanPhong"); md.Add("chieuCaoTangVanPhong"); }
 
+            // ── xưởng nhiều tầng ──
+            int soTangX = Math.Max(1, Lay(vao.SoTangXuong, "soTangXuong", 1));
+            if (soTangX >= 2)
+            {
+                double caoX = Lay(vao.ChieuCaoTangXuong, "chieuCaoTangXuong", QuyTac.QuyTacNhieuTang.ChieuCaoTang);
+                bool docXe = Lay(vao.DocXe, "docXe", true);
+                ct.KhoiNha.NhieuTang = new NhieuTangKhaiBao
+                {
+                    SoTang = soTangX, ChieuCaoTang = new List<double> { caoX }, HoatTaiSan = vao.HoatTaiSan,
+                    LoiLenCao = new LoiLenCaoKhaiBao { DocXe = docXe },
+                };
+                if (vao.HoatTaiSan == null) md.Add("hoatTaiSan");
+                double canDinh = (soTangX - 1) * caoX + 4000;
+                if (h < canDinh) tb.CanhBao("caoDoDinhCot", $"Xưởng {soTangX} tầng, tầng cao {ThongSoNhanh.M(caoX)} m: đỉnh cột {ThongSoNhanh.M(h)} m thấp – tầng trên cùng cần ≥ 4 m (đỉnh cột ≥ {ThongSoNhanh.M(canDinh)} m).");
+            }
+            else { md.Add("chieuCaoTangXuong"); md.Add("hoatTaiSan"); md.Add("docXe"); }
+
             if (coCt) ChinhCauTruc(ct, qkt, tb);
             kiemTraVp?.Invoke();
             ChinhKhoangGiang(ct, dsBuoc, qkt, tb);
@@ -182,6 +199,8 @@ namespace NhaXuong.Core.NhapNhanh
                 SoTangVanPhong = soTang, ViTriVanPhong = soTang > 0 ? vao.ViTriVanPhong ?? NhapNhanh.ViTriVanPhong.DauHoiDau : null,
                 ChieuDaiVanPhong = soTang > 0 ? vao.ChieuDaiVanPhong ?? ChieuDaiVanPhongMacDinh : null,
                 ChieuCaoTangVanPhong = soTang > 0 ? vao.ChieuCaoTangVanPhong ?? 3600 : null,
+                SoTangXuong = soTangX, ChieuCaoTangXuong = soTangX >= 2 ? vao.ChieuCaoTangXuong ?? QuyTac.QuyTacNhieuTang.ChieuCaoTang : null,
+                HoatTaiSan = soTangX >= 2 ? vao.HoatTaiSan : null, DocXe = soTangX >= 2 ? vao.DocXe ?? true : null,
             };
             return new KetQuaDungNhanh { CongTrinh = ct, ThongSo = ra, OMacDinh = md, ThongBao = tb };
         }

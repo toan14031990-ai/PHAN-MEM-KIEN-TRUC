@@ -40,6 +40,7 @@ namespace NhaXuong.Revit.KeHoach
             NhomPhanTu.Keo => tc.Keo,
             NhomPhanTu.DamCauTruc or NhomPhanTu.ChanCuoiRay => tc.DamCauTruc,
             NhomPhanTu.DamVanPhong => tc.DamVanPhong,
+            NhomPhanTu.DamSanXuong => tc.DamVanPhong,
             NhomPhanTu.GiangMong => tc.GiangMong,
             NhomPhanTu.XaGoMai => tc.XaGoMai,
             NhomPhanTu.XaGoTuong => tc.XaGoTuong,
@@ -48,7 +49,9 @@ namespace NhaXuong.Revit.KeHoach
             NhomPhanTu.GiangCot => tc.GiangCot,
             NhomPhanTu.ThanhChong => tc.ThanhChong,
             NhomPhanTu.TuongXay or NhomPhanTu.TuongTam or NhomPhanTu.VachNgan => tc.Tuong,
-            NhomPhanTu.NenXuong or NhomPhanTu.SanVanPhong => tc.San,
+            NhomPhanTu.NenXuong or NhomPhanTu.SanVanPhong or NhomPhanTu.SanXuong => tc.San,
+            NhomPhanTu.BanDocXe or NhomPhanTu.DamDocXe => tc.San,
+            NhomPhanTu.CotDocXe => tc.Cot,
             NhomPhanTu.MaiTon => tc.Mai,
             NhomPhanTu.Mong => tc.Mong || tc.CoMong,
             NhomPhanTu.Coc => tc.Coc,
@@ -65,6 +68,9 @@ namespace NhaXuong.Revit.KeHoach
             NhomPhanTu.DamCauTruc => "KC-DAM-CAU-TRUC",
             NhomPhanTu.ChanCuoiRay => "KC-CHAN-CUOI-RAY",
             NhomPhanTu.DamVanPhong => "KC-DAM-VP",
+            NhomPhanTu.DamSanXuong => "KC-DAM-SAN",
+            NhomPhanTu.SanXuong => "KC-SAN-TANG",
+            NhomPhanTu.BanDocXe or NhomPhanTu.DamDocXe or NhomPhanTu.CotDocXe => "KC-DOC-XE",
             NhomPhanTu.GiangMong => "KC-GIANG-MONG",
             NhomPhanTu.XaGoMai => "KC-XA-GO-MAI",
             NhomPhanTu.XaGoTuong => "KC-XA-GO-TUONG",
@@ -109,7 +115,7 @@ namespace NhaXuong.Revit.KeHoach
                 if (!CoDung(_tc, p.Nhom)) continue;
                 switch (p)
                 {
-                    case Thanh3D t when t.Nhom is NhomPhanTu.Cot or NhomPhanTu.CotHoi or NhomPhanTu.CotVanPhong: ThemCot(t); break;
+                    case Thanh3D t when t.Nhom is NhomPhanTu.Cot or NhomPhanTu.CotHoi or NhomPhanTu.CotVanPhong or NhomPhanTu.CotDocXe: ThemCot(t); break;
                     case Thanh3D t: ThemThanh(t); break;
                     case Mong3D mg: ThemMong(mg); break;
                     case Coc3D c: ThemCoc(c); break;

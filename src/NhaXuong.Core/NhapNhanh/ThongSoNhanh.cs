@@ -46,6 +46,16 @@ namespace NhaXuong.Core.NhapNhanh
         public double? ChieuDaiVanPhong { get; set; }
         public double? ChieuCaoTangVanPhong { get; set; }
 
+        // Xưởng nhiều tầng (sàn tầng toàn nhà) + lối lên cao
+        /// <summary>Số tầng của xưởng (≥ 2: có sàn tầng toàn nhà; 1 hoặc trống: xưởng 1 tầng).</summary>
+        public int? SoTangXuong { get; set; }
+        /// <summary>Chiều cao tầng xưởng (mm, mặt sàn đến mặt sàn), các tầng dưới tầng trên cùng.</summary>
+        public double? ChieuCaoTangXuong { get; set; }
+        /// <summary>Hoạt tải sàn tầng (kN/m²).</summary>
+        public double? HoatTaiSan { get; set; }
+        /// <summary>Có dốc xe (cầu dẫn) lên các tầng.</summary>
+        public bool? DocXe { get; set; }
+
         /// <summary>Ghép: ô nào của <paramref name="tren"/> có giá trị thì đè lên ô tương ứng của bản này.</summary>
         public ThongSoNhanh GhepVoi(ThongSoNhanh tren) => new()
         {
@@ -70,6 +80,10 @@ namespace NhaXuong.Core.NhapNhanh
             ViTriVanPhong = tren.ViTriVanPhong ?? ViTriVanPhong,
             ChieuDaiVanPhong = tren.ChieuDaiVanPhong ?? ChieuDaiVanPhong,
             ChieuCaoTangVanPhong = tren.ChieuCaoTangVanPhong ?? ChieuCaoTangVanPhong,
+            SoTangXuong = tren.SoTangXuong ?? SoTangXuong,
+            ChieuCaoTangXuong = tren.ChieuCaoTangXuong ?? ChieuCaoTangXuong,
+            HoatTaiSan = tren.HoatTaiSan ?? HoatTaiSan,
+            DocXe = tren.DocXe ?? DocXe,
         };
 
         /// <summary>Danh sách ô để hiển thị trên form / dòng lệnh: (khoá, nhãn, giá trị đã định dạng hoặc null nếu trống).</summary>
@@ -95,6 +109,10 @@ namespace NhaXuong.Core.NhapNhanh
             ("viTriVanPhong", "Vị trí văn phòng", ViTriVanPhong switch { NhapNhanh.ViTriVanPhong.DauHoiDau => "đầu hồi trục 1", NhapNhanh.ViTriVanPhong.DauHoiCuoi => "đầu hồi trục cuối", _ => null }),
             ("chieuDaiVanPhong", "Chiều dài văn phòng (m)", M(ChieuDaiVanPhong)),
             ("chieuCaoTangVanPhong", "Chiều cao tầng văn phòng (m)", M(ChieuCaoTangVanPhong)),
+            ("soTangXuong", "Xưởng nhiều tầng (số tầng)", SoTangXuong == null ? null : SoTangXuong.Value <= 1 ? "1 tầng" : SoTangXuong.ToString()),
+            ("chieuCaoTangXuong", "Chiều cao tầng xưởng (m)", M(ChieuCaoTangXuong)),
+            ("hoatTaiSan", "Hoạt tải sàn tầng (kN/m²)", So(HoatTaiSan)),
+            ("docXe", "Dốc xe lên tầng", DocXe == null ? null : DocXe.Value ? "có" : "không"),
         };
 
         internal static string? M(double? mm) => mm == null ? null : So(mm.Value / 1000.0);

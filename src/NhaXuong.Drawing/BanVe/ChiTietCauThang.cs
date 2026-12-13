@@ -323,7 +323,7 @@ namespace NhaXuong.Drawing.BanVe
             var h = new Hinh
             {
                 TyLe = tl, U0 = hop.X0 - du, V0 = hop.Y0 - du, U1 = hop.X1 + du, V1 = hop.Y1 + du, LeTrai = 18, LePhai = 18, LeDuoi = 18, LeTren = 10,
-                Ten = (ct.TrongVanPhong ? $"MẶT BẰNG THANG {ct.Ma} – TẦNG {(tangChan ? ct.TangChan : ct.TangDinh)}" : tangChan ? $"MẶT BẰNG THANG {ct.Ma} – CHÂN THANG" : $"MẶT BẰNG THANG {ct.Ma} – SÀN ĐẾN {CaoDo(ct.ZDinh)}"),
+                Ten = (ct.TrongVanPhong ? $"MẶT BẰNG THANG {ct.Ma} – TẦNG {(tangChan ? ct.TangChan : ct.TangDinh)}" : tangChan ? (ct.ZChan > 1 ? $"MẶT BẰNG THANG {ct.Ma} – SÀN {CaoDo(ct.ZChan)}" : $"MẶT BẰNG THANG {ct.Ma} – CHÂN THANG") : $"MẶT BẰNG THANG {ct.Ma} – SÀN ĐẾN {CaoDo(ct.ZDinh)}"),
             };
             h.Ve = hh =>
             {
@@ -356,8 +356,7 @@ namespace NhaXuong.Drawing.BanVe
                     KichThuoc(false, ny, hh.U0 + 150, NhanVe(false));
                     if (ny.Count > 2) KichThuoc(false, new List<double> { ny.First(), ny.Last() }, hh.U0 - 2.5 * hh.TyLe * 2.4);
                 }
-                ht.MatBang(ct, tangChan, _m.KienTruc.CaoMatPhangCat, soBac: true);
-                // Ký hiệu mặt cắt A-A trên mặt bằng tầng chân.
+                // Ký hiệu mặt cắt A-A trên mặt bằng tầng chân (vẽ trước để mã thang tránh chữ A).
                 if (tangChan && ct == _ds[0] && ct.Ve.Count > 0)
                 {
                     double tc = ct.Ve[0].Xoan ? 0 : (ct.Ve[0].T0 + ct.Ve[0].T1) / 2;
@@ -379,6 +378,7 @@ namespace NhaXuong.Drawing.BanVe
                     }
                     _to.Them(new DuongThang("KT-MC-THAY", M(a), M(b)));
                 }
+                ht.MatBang(ct, tangChan, _m.KienTruc.CaoMatPhangCat, soBac: true);
             };
             return h;
         }
@@ -887,9 +887,6 @@ namespace NhaXuong.Drawing.BanVe
 
             // Thống kê bậc: hai cột song song (bậc, vế, cao độ mặt bậc, khoảng cách từ cổ bậc đầu theo đường đi).
             var tk = new BangChuanBi { TieuDe = $"THỐNG KÊ BẬC THANG {T.Ma}", CoHangTieuDe = true, HHang = 4.6 };
-            double c1 = 12, c2 = 12, c3 = (W / 2 - c1 - c2);
-            tk.Cot = new() { new(c1, true), new(c2, true), new(c3, true), new(c1, true), new(c2, true), new(W - W / 2 - c1 - c2, true) };
-            tk.Hang.Add(new[] { "BẬC", "VẾ", "CAO ĐỘ MẶT BẬC", "BẬC", "VẾ", "CAO ĐỘ MẶT BẬC" });
             var bac = new List<string[]>();
             foreach (var ct in _ds)
             {
@@ -906,11 +903,24 @@ namespace NhaXuong.Drawing.BanVe
                     }
                 }
             }
-            int nh = (bac.Count + 1) / 2;
+            // Thang nhiều tầng (nhiều bậc): ba cặp cột để bảng không tràn xuống khung tên.
+            int nc = bac.Count > 50 ? 3 : 2;
+            double c1 = nc == 3 ? 10 : 12, c2 = nc == 3 ? 11 : 12, rc = W / nc;
+            tk.Cot = new();
+            var tieuDe = new List<string>();
+            for (int k = 0; k < nc; k++)
+            {
+                double c3 = (k == nc - 1 ? W - rc * (nc - 1) : rc) - c1 - c2;
+                tk.Cot.Add(new(c1, true)); tk.Cot.Add(new(c2, true)); tk.Cot.Add(new(c3, true));
+                tieuDe.AddRange(new[] { "BẬC", "VẾ", nc == 3 ? "CAO ĐỘ" : "CAO ĐỘ MẶT BẬC" });
+            }
+            tk.Hang.Add(tieuDe.ToArray());
+            int nh = (bac.Count + nc - 1) / nc;
             for (int i = 0; i < nh; i++)
             {
-                var a = bac[i]; var b = i + nh < bac.Count ? bac[i + nh] : new[] { "", "", "" };
-                tk.Hang.Add(new[] { a[0], a[1], a[2], b[0], b[1], b[2] });
+                var hang = new List<string>();
+                for (int k = 0; k < nc; k++) hang.AddRange(i + k * nh < bac.Count ? bac[i + k * nh] : new[] { "", "", "" });
+                tk.Hang.Add(hang.ToArray());
             }
             ds.Add(tk);
 
