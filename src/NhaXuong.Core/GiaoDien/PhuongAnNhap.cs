@@ -176,7 +176,7 @@ namespace NhaXuong.Core.GiaoDien
             double dai = m.BuocCot.Sum();
             var ct = m.CongTrinh.CauTruc.Count > 0 ? $" · cầu trục {string.Join(", ", m.CongTrinh.CauTruc.Select(c => c.SucNang + " T").Distinct())}" : "";
             var vp = m.CongTrinh.KhoiVanPhong != null ? $" · văn phòng {m.CongTrinh.KhoiVanPhong.SoTang} tầng" : "";
-            return $"{nhip} × {DinhDang.Met(dai)}{ct}{vp} · {m.LuoiTruc.TrucNgang.Count} trục ngang, {m.LuoiTruc.TrucDoc.Count} trục dọc · {m.Cot.Count} cột · {m.KienTruc.Cua.Count} cửa";
+            return $"RỘNG {DinhDang.Met(kn.Nhip.Sum())} × DÀI {DinhDang.Met(dai)} ({nhip}){ct}{vp} · {m.LuoiTruc.TrucNgang.Count} trục ngang, {m.LuoiTruc.TrucDoc.Count} trục dọc · {m.Cot.Count} cột · {m.KienTruc.Cua.Count} cửa";
         }
     }
 }

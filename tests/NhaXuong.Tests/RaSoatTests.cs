@@ -62,16 +62,27 @@ namespace NhaXuong.Tests
         }
 
         [Fact]
-        public void BangF5_TraTheoHangBacCap_HangC1KhopDongC()
+        public void BangG3_TraTheoKhoiTichMatDoChieuCao()
         {
             var b = QuyTacRaSoat.MacDinh().KhoangCachThoatNanF5;
-            var (tim, gh) = b.Tra("C2", "IV", "S0", 1);
+            // C2, bậc IV, S0, 10 nghìn m³, ≤ 1 người/m² → 100 m (dòng ≤ 15).
+            var (tim, gh, _) = b.Tra("C2", "IV", "S0", 10000);
             Assert.True(tim);
-            Assert.Equal(80, gh);
-            var (tim2, gh2) = b.Tra("E", "II", "S0", 1);
+            Assert.Equal(100, gh);
+            // Nội suy 15 → 30: 22,5 nghìn m³ → (100 + 145) / 2 = 122,5 m.
+            Assert.Equal(122.5, b.Tra("C", "II", "S0", 22500).GiaTri);
+            // ≥ 80 nghìn m³ → 240; mật độ 2 người/m² → 140.
+            Assert.Equal(240, b.Tra("C", "IV", "S0", 81000).GiaTri);
+            Assert.Equal(140, b.Tra("C", "IV", "S0", 81000, 2).GiaTri);
+            // Cao 9 m: +20 % (100 → 120), hạng C trần 240 m.
+            Assert.Equal(120, b.Tra("C", "IV", "S0", 10000, 1, 9).GiaTri);
+            Assert.Equal(240, b.Tra("C", "IV", "S0", 81000, 1, 9).GiaTri);
+            // Hạng E, D: không hạn chế.
+            var (tim2, gh2, _) = b.Tra("E", "II", "S0", 50000);
             Assert.True(tim2);
-            Assert.Null(gh2); // không hạn chế
-            Assert.False(b.Tra("C", "V", "S0", 1).TimThay);
+            Assert.Null(gh2);
+            Assert.Null(b.Tra("D", "IV", "S0", 50000).GiaTri);
+            Assert.False(b.Tra("C", "V", "S0", 10000).TimThay);
         }
 
         // ───────────── 3 mẫu ─────────────

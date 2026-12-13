@@ -97,6 +97,18 @@ namespace NhaXuong.Core.RaSoat
 
         // ───────────────────────────── thông số công trình ─────────────────────────────
 
+        /// <summary>Giới hạn khoảng cách thoát nạn sàn xưởng tầng t theo Bảng G.3: khối tích = diện tích sàn xưởng × chiều cao tầng, mật độ = số người / diện tích.</summary>
+        private (bool Tim, double? Gh, string MoTa) GioiHanG3(int tang)
+        {
+            var nt = _m.KienTruc.NhieuTang;
+            double zDinh = _m.CongTrinh.KhoiNha.CaoDoDinhCot;
+            double cao = nt == null || nt.San.Count == 0 ? zDinh
+                : tang >= nt.SoTang ? zDinh - nt.ZTang(nt.SoTang) : nt.ZTang(tang + 1) - nt.ZTang(tang);
+            double khoiTich = _dienTichXuong * cao / 1000;
+            double matDo = _dienTichXuong > 0 ? _nguoiXuong / _dienTichXuong : 1;
+            return _q.KhoangCachThoatNanF5.Tra(_hang, _bac, _cap, khoiTich, matDo, cao / 1000);
+        }
+
         private void XacDinhThongSo()
         {
             var md = _q.MacDinhCongTrinh;
@@ -258,11 +270,10 @@ namespace NhaXuong.Core.RaSoat
             {
                 var luoi = TinhLuoi(1, _xMin, _yMin, _xMax, _yMax, loiRa.Select(c => (c, c.Ma)).ToList(), null);
                 _kq.Luoi.Add(luoi);
-                int soTangNha = _m.KienTruc.NhieuTang?.SoTang ?? 1;
-                var (tim, gh) = _q.KhoangCachThoatNanF5.Tra(_hang, _bac, _cap, soTangNha);
+                var (tim, gh, moTaG3) = GioiHanG3(1);
                 var (dMax, pMax, kin) = XaNhat(luoi, p => !TrongVanPhong(p));
                 string gioiHan = !tim ? "không có dòng phù hợp trong bảng" : gh is double g ? "≤ " + S(g, "0.#") + " m" : "không hạn chế";
-                string bang = $"hạng {_hang}, bậc {_bac}, {_cap}, nhà {soTangNha} tầng";
+                string bang = tim ? moTaG3 : $"hạng {_hang}, bậc {_bac}, {_cap}";
                 if (loiRa.Count == 0)
                     Them("TN-06", false, "Gian xưởng – tầng 1", "Không có lối ra thoát nạn nào để đo khoảng cách.", "—", gioiHan, "toàn nhà", TenTang(1),
                         "Bố trí cửa thoát hiểm.", "kienTruc.cua");
@@ -292,10 +303,10 @@ namespace NhaXuong.Core.RaSoat
         {
             var nt = _m.KienTruc.NhieuTang;
             if (nt == null) return;
-            var (tim, gh) = _q.KhoangCachThoatNanF5.Tra(_hang, _bac, _cap, nt.SoTang);
-            string gioiHan = !tim ? "không có dòng phù hợp trong bảng" : gh is double g ? "≤ " + S(g, "0.#") + " m" : "không hạn chế";
             for (int t = 2; t <= nt.SoTang; t++)
             {
+                var (tim, gh, moTaG3) = GioiHanG3(t);
+                string gioiHan = !tim ? "không có dòng phù hợp trong bảng" : gh is double g ? "≤ " + S(g, "0.#") + " m" : "không hạn chế";
                 var loiRa = _m.KienTruc.CuaTang(t).Where(c => c.Loai == LoaiCua.CuaThoatHiem && c.Tuong?.Loai == LoaiTuong.VachNgan).ToList();
                 string dt = $"Sàn xưởng – tầng {t}";
                 if (Bat("TN-01"))
@@ -306,7 +317,7 @@ namespace NhaXuong.Core.RaSoat
                 _kq.Luoi.Add(luoi);
                 var (dMax, pMax, _) = XaNhat(luoi, _ => true);
                 Them("TN-06", gh is not double gg || dMax <= gg + 1e-6, dt,
-                    $"Điểm xa nhất trên sàn tầng {t} cách cửa buồng thang thoát nạn gần nhất {S(dMax, "0.#")} m (đường đi thực, lưới {S(_q.OLuoi, "0")} mm). Giới hạn tra theo hạng {_hang}, bậc {_bac}, {_cap}, nhà {nt.SoTang} tầng.",
+                    $"Điểm xa nhất trên sàn tầng {t} cách cửa buồng thang thoát nạn gần nhất {S(dMax, "0.#")} m (đường đi thực, lưới {S(_q.OLuoi, "0")} mm). Giới hạn tra Bảng G.3 QCVN 06:2022: {(tim ? moTaG3 : $"hạng {_hang}, bậc {_bac}, {_cap} – không có dòng phù hợp")}.",
                     S(dMax, "0.#") + " m", gioiHan, ViTri(pMax), TenTang(t), "Thêm buồng thang thoát nạn hoặc dời buồng thang về vùng xa nhất.", "khoiNha.nhieuTang.loiLenCao", pMax);
             }
         }

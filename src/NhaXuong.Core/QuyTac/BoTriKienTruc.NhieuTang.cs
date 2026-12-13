@@ -151,7 +151,7 @@ namespace NhaXuong.Core.QuyTac
 
         // ───────────────────────────── buồng thang thoát nạn ─────────────────────────────
 
-        /// <summary>Khoảng cách thoát nạn giới hạn (m) theo bảng F5 của bộ rà soát (hạng, bậc chịu lửa, cấp kết cấu, số tầng).</summary>
+        /// <summary>Khoảng cách thoát nạn giới hạn (m) theo Bảng G.3 QCVN 06:2022 (hạng, bậc chịu lửa, cấp kết cấu, khối tích, mật độ, chiều cao tầng).</summary>
         private (double Gh, string CanCu) GioiHanThoatNan(NhieuTangKhaiBao nt)
         {
             var q = RaSoat.QuyTacRaSoat.MacDinh();
@@ -159,11 +159,41 @@ namespace NhaXuong.Core.QuyTac
             string hang = nt.LoiLenCao?.HangNguyHiemChay ?? rs?.HangNguyHiemChayNo ?? md.HangNguyHiemChayNo;
             string bac = rs?.BacChiuLua ?? (_ct.KhoiNha.LoaiKhung == LoaiKhung.Btct ? md.BacChiuLuaBtct : md.BacChiuLuaThep);
             string cap = rs?.CapNguyHiemKetCau ?? md.CapNguyHiemKetCau;
-            var (tim, gt) = q.KhoangCachThoatNanF5.Tra(hang, bac, cap, nt.SoTang);
-            string cc = $"QCVN 06:2022 (bảng F5 trong ra_soat_tieu_chuan.json): hạng {hang}, bậc chịu lửa {bac}, {cap}, {nt.SoTang} tầng";
-            if (!tim) return (QuyTacNhieuTang.KhoangCachThoatNanMacDinh, cc + $" – không tra được, tạm lấy {QuyTacNhieuTang.KhoangCachThoatNanMacDinh:0} m");
-            if (gt == null) return (double.PositiveInfinity, cc + " – không hạn chế");
-            return (gt.Value, cc + $" → ≤ {gt.Value:0} m");
+            // Bảng G.3: tra cho từng tầng (khối tích = L × B × chiều cao tầng, mật độ dòng người = số người / diện tích sàn), lấy giới hạn nhỏ nhất.
+            double dienTich = L * B / 1e6;
+            double nguoi = _ct.RaSoat?.SoNguoiXuong ?? Math.Ceiling(dienTich / md.DienTichMoiNguoiXuong);
+            double matDo = dienTich > 0 ? nguoi / dienTich : 1;
+            double? ghMin = null; string moTa = ""; bool coDong = false, khongHan = false;
+            for (int t = 1; t <= nt.SoTang; t++)
+            {
+                double cao = t < nt.SoTang ? nt.CaoTang(t) : _ct.KhoiNha.CaoDoDinhCot - nt.CaoDoSan(nt.SoTang);
+                var (tim, gt, mt) = q.KhoangCachThoatNanF5.Tra(hang, bac, cap, dienTich * cao / 1000, matDo, cao / 1000);
+                if (!tim) continue;
+                coDong = true;
+                if (gt == null) { khongHan = true; moTa = mt; continue; }
+                if (ghMin == null || gt < ghMin) { ghMin = gt; moTa = $"tầng {t}: {mt}"; }
+            }
+            string cc = "QCVN 06:2022 Bảng G.3";
+            if (!coDong) return (QuyTacNhieuTang.KhoangCachThoatNanMacDinh, cc + $" – không tra được cho hạng {hang}, bậc {bac}, {cap}; tạm lấy {QuyTacNhieuTang.KhoangCachThoatNanMacDinh:0} m");
+            if (ghMin == null && khongHan) return (double.PositiveInfinity, cc + $" ({moTa})");
+            return (ghMin!.Value, cc + $" ({moTa}) → ≤ {ghMin.Value:0.#} m");
+        }
+
+        /// <summary>Số người trên một tầng (raSoat.soNguoiXuong hoặc diện tích / định mức) và số người qua 1 m bề rộng lối ra theo Bảng G.8 QCVN 06:2022.</summary>
+        private (double Nguoi, double NguoiMoiMet, string CanCu) SoNguoiThoatNan()
+        {
+            var q = RaSoat.QuyTacRaSoat.MacDinh();
+            var md = q.MacDinhCongTrinh; var rs = _ct.RaSoat;
+            string hang = NT?.LoiLenCao?.HangNguyHiemChay ?? rs?.HangNguyHiemChayNo ?? md.HangNguyHiemChayNo;
+            string cap = rs?.CapNguyHiemKetCau ?? md.CapNguyHiemKetCau;
+            double dt = L * B / 1e6;
+            double nguoi = rs?.SoNguoiXuong ?? Math.Ceiling(dt / md.DienTichMoiNguoiXuong - 1e-9);
+            string h = hang.ToUpperInvariant();
+            double m = h is "A" or "B" ? 85
+                : h is "C4" or "D" or "E" ? (cap == "S0" ? 260 : cap == "S1" ? 180 : 130)
+                : (cap == "S0" ? 173 : cap == "S1" ? 120 : 85);
+            string nguon = rs?.SoNguoiXuong != null ? "raSoat.soNguoiXuong" : $"{dt:0} m² ÷ {md.DienTichMoiNguoiXuong:0} m²/người";
+            return (nguoi, m, $"{nguon}; Bảng G.8 hạng {hang}, {cap}: {m:0} người/m");
         }
 
         /// <summary>Thử chia bậc một đợt thang để biết kích thước mặt bằng (không ghi thông báo).</summary>
@@ -200,16 +230,53 @@ namespace NhaXuong.Core.QuyTac
             if ((int)Math.Ceiling(nThu / 2.0) > g.SoBacVeMax) mau.Loai = LoaiCauThang.BaVeChuU;
             var (dai, rong, sDau) = KichThuocThang(mau, hMax);
 
-            // Số thang: thang đặt sát hai mặt dọc, cùng hoành độ; điểm xa nhất ở giữa nhà: B/2 + L/(2k) + lối vào buồng thang.
-            double ghMm = double.IsInfinity(gh) ? double.MaxValue : gh * 1000;
+            // Số thang: thang đặt sát hai mặt dọc, cùng hoành độ, cửa buồng thang cách tường bao ~1,3 m.
+            // Khoảng cách thoát nạn đo theo đường đi thực trên sàn trống (QCVN 06:2022: theo trục đường thoát nạn) = đường thẳng × hệ số đường đi;
+            // điểm xa nhất ở giữa nhà, giữa hai thang: √((B/2 − 1,3)² + (L/2k)²) × hệ số ≤ giới hạn → k nhỏ nhất (≥ 1 mỗi mặt, tối thiểu 2 thang/tầng).
+            double ghMm = double.IsInfinity(gh) ? double.MaxValue : gh * 1000 / QuyTacNhieuTang.HeSoDuongDi;
+            double ngangXa = Math.Max(0, B / 2 - 1300);
             int k;
             if (ll.SoThangThoatNan is int n && n > 0) k = Math.Max(1, (int)Math.Ceiling(n / 2.0));
-            else if (ghMm <= B / 2 + 2000) { k = Math.Max(1, (int)Math.Ceiling(L / 30000.0)); _tb.CanhBao(p, $"Nhà rộng {DinhDang.Met(B)}: điểm giữa nhà cách mặt dọc {DinhDang.Met(B / 2)}, gần bằng giới hạn thoát nạn {gh:0} m – cần thêm thang ở giữa nhà (khai báo kienTruc.cauThang) hoặc tăng bậc chịu lửa."); }
-            else k = Math.Max(1, (int)Math.Ceiling(L / (2 * (ghMm - B / 2 - 2000)) - 1e-9));
+            else if (ghMm <= ngangXa + 1000) { k = Math.Max(1, (int)Math.Ceiling(L / 30000.0)); _tb.CanhBao(p, $"Nhà rộng {DinhDang.Met(B)}: điểm giữa nhà cách mặt dọc {DinhDang.Met(B / 2)}, gần bằng giới hạn thoát nạn {gh:0} m – cần thêm thang ở giữa nhà (khai báo kienTruc.cauThang) hoặc tăng bậc chịu lửa."); }
+            else
+            {
+                double nuaKhoang = double.IsInfinity(ghMm) || ghMm == double.MaxValue ? double.MaxValue : Math.Sqrt(ghMm * ghMm - ngangXa * ngangXa);
+                k = nuaKhoang == double.MaxValue ? 1 : Math.Max(1, (int)Math.Ceiling(L / (2 * nuaKhoang) - 1e-9));
+            }
             var ngang = _l.TrucNgangChinh.ToList();
             var doc = _l.TrucDocChinh.ToList();
             k = Math.Min(k, ngang.Count - 1);
-            _tb.ThongTin(p, $"Thang thoát nạn: {2 * k} buồng thang BTCT {(mau.Loai == LoaiCauThang.BaVeChuU ? "3 vế chữ U" : "2 vế")} (vế rộng {DinhDang.Mm(mau.RongVe!.Value)}), {k} thang mỗi mặt dọc – khoảng cách thoát nạn giới hạn {(double.IsInfinity(gh) ? "không hạn chế" : gh.ToString("0") + " m")} ({canCu}). {QuyTacNhieuTang.NguonThang}.");
+            // Số thang theo bề rộng (QCVN 06:2022 3.2.8 + Bảng G.8): giả thiết một lối ra bị đám cháy chặn, các thang còn lại phải đủ
+            // tổng bề rộng = số người trên tầng / số người qua 1 m; tối thiểu 2 lối ra mỗi tầng (3.2.6).
+            var (nguoiTang, nguoiMoiMet, canCuRong) = SoNguoiThoatNan();
+            double rongCan = nguoiTang / nguoiMoiMet;                       // m
+            double rongVe = mau.RongVe!.Value / 1000;
+            int nRong = Math.Max(2, (int)Math.Ceiling(rongCan / rongVe - 1e-9) + 1);
+            int nThang = ll.SoThangThoatNan is int n2 && n2 > 0 ? Math.Max(2, n2) : Math.Max(2 * k, nRong);
+            int k1 = (int)Math.Ceiling(nThang / 2.0), k2 = nThang - k1;
+            k1 = Math.Min(k1, ngang.Count - 1); k2 = Math.Min(k2, ngang.Count - 1);
+            // 3.2.8: hai lối ra cách nhau ≥ 1/2 đường chéo lớn nhất của tầng (1/3 nếu có sprinkler toàn nhà). Chỉ 2 thang: đặt so le
+            // (1/4 và 3/4 chiều dài, hai mặt dọc) nếu khoảng cách thoát nạn vẫn đạt; không thì đặt giữa nhà.
+            bool soLe = false;
+            if (k1 == 1 && k2 == 1)
+            {
+                double yA = 1300, yB = B - 1300;
+                double MaxKc(double xa, double xb)
+                {
+                    double mx = 0;
+                    for (double x = 0; x <= L + 1; x += Math.Max(1000, L / 120))
+                        for (double y = 0; y <= B + 1; y += Math.Max(1000, B / 60))
+                            mx = Math.Max(mx, Math.Min(Math.Sqrt((x - xa) * (x - xa) + (y - yA) * (y - yA)), Math.Sqrt((x - xb) * (x - xb) + (y - yB) * (y - yB))));
+                    return mx * QuyTacNhieuTang.HeSoDuongDi;
+                }
+                soLe = MaxKc(L / 4, 3 * L / 4) <= ghMm;
+            }
+            bool sprinkler = _ct.RaSoat?.CoSprinkler ?? RaSoat.QuyTacRaSoat.MacDinh().MacDinhCongTrinh.CoSprinkler;
+            double cheo = Math.Sqrt(L * L + B * B), cachToiThieu = cheo / (sprinkler ? 3 : 2);
+            _tb.ThongTin(p, $"Thang thoát nạn: {nThang} buồng thang BTCT {(mau.Loai == LoaiCauThang.BaVeChuU ? "3 vế chữ U" : "2 vế")} (vế rộng {DinhDang.Mm(mau.RongVe!.Value)}), {k1} thang ở mặt trục {doc[0].Ten}, {k2} thang ở mặt trục {doc[doc.Count - 1].Ten}{(soLe ? " (đặt so le)" : "")}. " +
+                $"Căn cứ: (1) khoảng cách thoát nạn giới hạn {(double.IsInfinity(gh) ? "không hạn chế" : gh.ToString("0.#") + " m")} – {canCu} → cần {2 * k} thang; " +
+                $"(2) bề rộng: {nguoiTang:0} người/tầng ÷ {nguoiMoiMet:0} người/m = {rongCan:0.00} m, bỏ 1 thang bị chặn → cần {nRong} thang ({canCuRong}); " +
+                $"(3) ≥ 2 lối ra mỗi tầng (3.2.6), hai lối ra cách nhau ≥ {(sprinkler ? "1/3" : "1/2")} đường chéo = {cachToiThieu / 1000:0.#} m (3.2.8). {QuyTacNhieuTang.NguonThang}.");
 
             var doc0 = _mat.First(m => m.Truc == doc[0].Ten);
             var docN = _mat.First(m => m.Truc == doc[doc.Count - 1].Ten);
@@ -219,9 +286,10 @@ namespace NhaXuong.Core.QuyTac
             {
                 var tuong = _kq.Tuong.FirstOrDefault(w => w.Loai == LoaiTuong.BaoChe && w.Truc == m.Truc);
                 double yMat = m.ToaDoTruc + phia * (-bc + (tuong?.Day ?? 200));  // mặt trong tường bao
-                for (int j = 0; j < k; j++)
+                int kMat = phia > 0 ? k1 : k2;
+                for (int j = 0; j < kMat; j++)
                 {
-                    double muc = L * (2 * j + 1) / (2 * k);
+                    double muc = soLe ? (phia > 0 ? L / 4 : 3 * L / 4) : L * (2 * j + 1) / (2 * kMat);
                     // Ô bước cột gần mức nhất, chưa dùng ở mặt này, đủ rộng cho buồng thang giữa hai cột.
                     int chon = -1;
                     foreach (int ii in Enumerable.Range(0, ngang.Count - 1).OrderBy(ii => Math.Abs((ngang[ii].ToaDo + ngang[ii + 1].ToaDo) / 2 - muc)))
@@ -255,8 +323,15 @@ namespace NhaXuong.Core.QuyTac
                     var vPhai = Vach($"VT-{ma}-2", new Diem2(xb + 100, yMat), new Diem2(xb + 100, yT), new Diem2(-1, 0));
                     Vach($"VT-{ma}-3", new Diem2(xa - 200, yT), new Diem2(xb + 200, yT), new Diem2(0, -phia));
                     // Cửa chống cháy từ sàn vào buồng thang ở mọi tầng (vùng lối vào sát tường bao), mở theo chiều thoát nạn (vào buồng thang).
-                    double yCua = yMat + phia * 1300;
                     var vCua = phia > 0 ? vTrai : vPhai;
+                    // Lối vào sát tường bao nhưng mép cửa cách mép cột trên trục dọc ≥ khoảng hở quy định.
+                    double xVach = phia > 0 ? xa - 100 : xb + 100, sCua = 1300;
+                    foreach (var q in _cot.Where(q => Math.Abs(q.X - xVach) - q.KichThuocX / 2 <= 100 + 1000))
+                    {
+                        double trong = (q.Y - yMat) * phia + q.KichThuocY / 2;  // mép cột phía trong nhà, đo từ mặt trong tường bao
+                        if (trong > -600 && trong < 3000) sCua = Math.Max(sCua, trong + _q.GioiHanCua.KhoangHoMepCot + 600 + 50);
+                    }
+                    double yCua = yMat + phia * sCua;
                     for (int t = 1; t <= nt.SoTang; t++)
                     {
                         var c = TaoCua(LoaiCua.CuaThoatHiem, 1200, 2200, 0, vCua, yCua, t, p + " (cửa buồng thang)", true, HuongMoCua.VaoTrong);
@@ -310,7 +385,8 @@ namespace NhaXuong.Core.QuyTac
                     XepThang(ct, t, p, null, null);
                     HoanTatThang(ct, t, p);
                 }
-            // Khoảng cách thoát nạn: điểm lưới 1 m trên sàn mỗi tầng → cửa buồng thang gần nhất (đường gấp khúc theo X, Y).
+            // Khoảng cách thoát nạn: điểm lưới trên sàn mỗi tầng → cửa buồng thang gần nhất, đo theo đường đi trên sàn trống
+            // (đường thẳng × hệ số đường đi QuyTacNhieuTang.HeSoDuongDi).
             for (int tang = 1; tang <= nt.SoTang; tang++)
             {
                 var cua = _kq.Cua.Where(c => c.Tang == tang && c.Loai == LoaiCua.CuaThoatHiem).Select(c => c.Tam).ToList();
@@ -321,12 +397,12 @@ namespace NhaXuong.Core.QuyTac
                     for (double y = 0; y <= B + 1; y += Math.Max(1000, B / 60))
                     {
                         if (kq.Buong.Any(b => x > b.X0 && x < b.X1 && y > b.Y0 && y < b.Y1)) continue;
-                        double dmin = cua.Min(c => Math.Abs(c.X - x) + Math.Abs(c.Y - y));
+                        double dmin = cua.Min(c => Math.Sqrt((c.X - x) * (c.X - x) + (c.Y - y) * (c.Y - y))) * QuyTacNhieuTang.HeSoDuongDi;
                         max = Math.Max(max, dmin);
                     }
                 kq.KhoangCachThoatNan.Add((tang, max / 1000));
                 if (max / 1000 > kq.KhoangCachGioiHan + 1e-6)
-                    _tb.CanhBao(p, $"Tầng {tang}: khoảng cách thoát nạn lớn nhất (đi theo phương X, Y) {max / 1000:0.#} m > {kq.KhoangCachGioiHan:0} m – thêm thang thoát nạn (soThangThoatNan) hoặc tăng bậc chịu lửa.");
+                    _tb.CanhBao(p, $"Tầng {tang}: khoảng cách thoát nạn lớn nhất (theo đường đi trên sàn) {max / 1000:0.#} m > {kq.KhoangCachGioiHan:0} m – thêm thang thoát nạn (soThangThoatNan) hoặc tăng bậc chịu lửa.");
             }
             if (kq.KhoangCachThoatNan.Count > 0)
                 _tb.ThongTin(p, "Khoảng cách thoát nạn lớn nhất: " + string.Join("; ", kq.KhoangCachThoatNan.Select(x => $"tầng {x.Tang} {x.DoDuoc:0.#} m")) + $" (giới hạn {(double.IsInfinity(kq.KhoangCachGioiHan) ? "không hạn chế" : kq.KhoangCachGioiHan.ToString("0") + " m")}).");

@@ -61,7 +61,7 @@ namespace NhaXuong.Core.QuyTac
 
         // ── Thang thoát nạn ──
         public const double RongVeThang = 1350;
-        public const string NguonThang = "QCVN 06:2022/BXD: mỗi tầng ≥ 2 lối ra thoát nạn; thang bộ thoát nạn trong buồng thang kín, bề rộng vế ≥ 1,2 m (nhà sản xuất > 200 người/tầng lấy 1,35 m – cấu hình); khoảng cách thoát nạn theo bảng F5 (ra_soat_tieu_chuan.json)";
+        public const string NguonThang = "QCVN 06:2022/BXD: mỗi tầng ≥ 2 lối ra thoát nạn; thang bộ thoát nạn trong buồng thang kín, bề rộng vế ≥ 1,2 m (nhà sản xuất > 200 người/tầng lấy 1,35 m – cấu hình); khoảng cách thoát nạn theo Bảng G.3, số thang theo bề rộng Bảng G.8 và 3.2.8 (ra_soat_tieu_chuan.json)";
         /// <summary>Khoảng cách thoát nạn mặc định khi không tra được bảng (hạng C, bậc chịu lửa II, ≥ 3 tầng), m.</summary>
         public const string GiangCot = "2L75x6";
         public const double KhoangCachThoatNanMacDinh = 75;
