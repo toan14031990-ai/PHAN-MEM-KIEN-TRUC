@@ -370,10 +370,11 @@ namespace NhaXuong.Drawing.BanVe
                         var u = ct.U * (dau ? -1 : 1);
                         var q = p + u * (2.5 * hh.TyLe);
                         _to.Them(new DuongThang("KT-KYHIEU", M(p), M(q)));
-                        var mt = q + ct.V * (3.5 * hh.TyLe);
+                        var vn = ct.V * HuongNhin(ct);
+                        var mt = q + vn * (3.5 * hh.TyLe);
                         _to.Them(new DuongThang("KT-KYHIEU", M(q), M(mt)));
-                        _to.Them(new ToMau("KT-KYHIEU", new[] { M(mt + ct.V * (1.6 * hh.TyLe)), M(mt + ct.U * (0.7 * hh.TyLe)), M(mt - ct.U * (0.7 * hh.TyLe)) }, MauToMau.Dac));
-                        var vt = q - u * (1.2 * hh.TyLe) + ct.V * (6.0 * hh.TyLe);
+                        _to.Them(new ToMau("KT-KYHIEU", new[] { M(mt + vn * (1.6 * hh.TyLe)), M(mt + ct.U * (0.7 * hh.TyLe)), M(mt - ct.U * (0.7 * hh.TyLe)) }, MauToMau.Dac));
+                        var vt = q - u * (1.2 * hh.TyLe) + vn * (6.0 * hh.TyLe);
                         Them(new Chu { Lop = "KT-KYHIEU", NoiDung = "A", ViTri = M(vt), ChieuCao = G(3.5), CanLe = CanLe.Giua, KieuChu = "NX_TIEUDE" });
                     }
                     _to.Them(new DuongThang("KT-MC-THAY", M(a), M(b)));
@@ -385,11 +386,54 @@ namespace NhaXuong.Drawing.BanVe
 
         // ───────────────────────────── 2. mặt cắt A-A ─────────────────────────────
 
+        /// <summary>Phần đoạn thẳng nằm ngoài mọi đa giác lồi che (Cyrus–Beck), để nét khuất sau lan can phía trước không vẽ.</summary>
+        private static List<(double, double, double, double)> CatKhuat(double u1, double v1, double u2, double v2, List<(double U, double V)[]> che)
+        {
+            var khoang = new List<(double A, double B)> { (0, 1) };
+            double du = u2 - u1, dv = v2 - v1;
+            foreach (var pg in che)
+            {
+                // diện tích có dấu để biết chiều đa giác
+                double dt = 0; for (int i = 0; i < pg.Length; i++) { var a = pg[i]; var b = pg[(i + 1) % pg.Length]; dt += a.U * b.V - b.U * a.V; }
+                double sg = dt >= 0 ? 1 : -1, t0 = 0, t1 = 1; bool ngoai = false;
+                for (int i = 0; i < pg.Length && !ngoai; i++)
+                {
+                    var a = pg[i]; var b = pg[(i + 1) % pg.Length];
+                    double nx = -(b.V - a.V) * sg, ny = (b.U - a.U) * sg; // pháp tuyến hướng vào trong
+                    double f = nx * (u1 - a.U) + ny * (v1 - a.V), g = nx * du + ny * dv;
+                    if (Math.Abs(g) < 1e-12) { if (f < 0) ngoai = true; continue; }
+                    double t = -f / g;
+                    if (g > 0) t0 = Math.Max(t0, t); else t1 = Math.Min(t1, t);
+                }
+                if (ngoai || t1 - t0 < 1e-6) continue;
+                var moi = new List<(double A, double B)>();
+                foreach (var (a, b) in khoang)
+                {
+                    if (t0 > a) moi.Add((a, Math.Min(b, t0)));
+                    if (t1 < b) moi.Add((Math.Max(a, t1), b));
+                }
+                khoang = moi.Where(k => k.B - k.A > 1e-6).ToList();
+            }
+            return khoang.Select(k => (u1 + du * k.A, v1 + dv * k.A, u1 + du * k.B, v1 + dv * k.B)).ToList();
+        }
+
+        /// <summary>Hướng nhìn mặt cắt A-A theo V (+1/−1): nhìn về phía có vế thấy (không cắt), để vế thứ hai hiện sau mặt cắt.</summary>
+        private static int HuongNhin(CauThangDinhVi ct)
+        {
+            if (ct.Ve.Count == 0 || ct.Ve[0].Xoan) return 1;
+            double tc = (ct.Ve[0].T0 + ct.Ve[0].T1) / 2;
+            bool sauDuong = ct.Ve.Any(v => v.TheoS && v.T0 > tc + 1);
+            bool sauAm = ct.Ve.Any(v => v.TheoS && v.T1 < tc - 1);
+            return !sauDuong && sauAm ? -1 : 1;
+        }
+
         /// <summary>Phần tử mặt cắt: vế/chiếu nghỉ theo hệ (s, z). Thang xoắn vẽ khai triển theo đường đi.</summary>
         private Hinh HinhMatCat(int tl)
         {
-            // Hướng nhìn +V; trục ngang hình = s·dấu (để hình không bị lật).
-            var r = new Diem2(T.V.Y, -T.V.X);
+            // Hướng nhìn về phía vế còn lại (vế thấy nằm sau mặt cắt); trục ngang hình = s·dấu (để hình không bị lật).
+            int hn = HuongNhin(T);
+            var vn = T.V * hn;
+            var r = new Diem2(vn.Y, -vn.X);
             int dau = T.U.Nhan(r) >= 0 ? 1 : -1;
             bool xoan = T.Loai == LoaiCauThang.Xoan;
             double tc = xoan ? T.RongVe / 2 : (T.Ve[0].T0 + T.Ve[0].T1) / 2;
@@ -440,7 +484,7 @@ namespace NhaXuong.Drawing.BanVe
                     foreach (var v in veCat.Where(x => x.Ct == ct))
                     {
                         bool cat = v.TheoS && tc >= v.T0 - 1 && tc <= v.T1 + 1;
-                        bool thay = !cat && v.T0 > tc;
+                        bool thay = !cat && (hn > 0 ? v.T0 > tc : v.T1 < tc);
                         if (!cat && !thay) continue;
                         string lop = cat ? "KT-MC-CAT" : "KT-MC-THAY";
                         if (!v.TheoS)
@@ -527,15 +571,25 @@ namespace NhaXuong.Drawing.BanVe
                         }
                     }
                     // Lan can: tay vịn song song mũi bậc, trụ hai đầu vế; thanh đứng hoặc thanh giữa.
-                    foreach (var v in veCat.Where(x => x.Ct == ct && x.TheoS))
+                    // Lan can vế bị cắt nằm trước vế thấy: phần lan can vế thấy khuất sau nó được bỏ (không vẽ chồng chéo).
+                    var lcVe = veCat.Where(x => x.Ct == ct && x.TheoS)
+                        .Select(v => (v, cat: tc >= v.T0 - 1 && tc <= v.T1 + 1))
+                        .Where(x => x.cat || (hn > 0 ? x.v.T0 > tc : x.v.T1 < tc))
+                        .OrderByDescending(x => x.cat).ToList();
+                    var che = new List<(double, double)[]>();
+                    foreach (var (v, catLc) in lcVe)
                     {
-                        if (!(v.T1 > tc - 1)) continue;
                         double sDau = v.S0, sCuoi = v.S0 + v.Dir * (v.N - 1) * ct.B;
                         double zDau = v.Z0 + ct.H, zCuoi = v.Z0 + v.N * ct.H;
                         double H = ct.CaoLanCan;
-                        Duong("KT-THANG-LANCAN", U(sDau), zDau + H, U(sCuoi), zCuoi + H);
-                        Duong("KT-THANG-LANCAN", U(sDau), zDau, U(sDau), zDau + H);
-                        Duong("KT-THANG-LANCAN", U(sCuoi), zCuoi, U(sCuoi), zCuoi + H);
+                        void LC(double u1, double v1, double u2, double v2)
+                        {
+                            foreach (var (a1, b1, a2, b2) in CatKhuat(u1, v1, u2, v2, catLc ? new List<(double, double)[]>() : che))
+                                Duong("KT-THANG-LANCAN", a1, b1, a2, b2);
+                        }
+                        LC(U(sDau), zDau + H, U(sCuoi), zCuoi + H);
+                        LC(U(sDau), zDau, U(sDau), zDau + H);
+                        LC(U(sCuoi), zCuoi, U(sCuoi), zCuoi + H);
                         if (ct.KieuLanCan == KieuLanCan.ThanhDung)
                         {
                             int n = (int)Math.Floor(Math.Abs(sCuoi - sDau) / ct.KhoangCachThanh);
@@ -543,10 +597,11 @@ namespace NhaXuong.Drawing.BanVe
                             {
                                 double s = sDau + v.Dir * i * ct.KhoangCachThanh;
                                 double zm = zDau + (s - sDau) * v.Dir * ct.H / ct.B;
-                                Duong("KT-THANG-LANCAN", U(s), zm, U(s), zm + H - 80);
+                                LC(U(s), zm, U(s), zm + H - 80);
                             }
                         }
-                        else Duong("KT-THANG-LANCAN", U(sDau), zDau + H / 2, U(sCuoi), zCuoi + H / 2);
+                        else LC(U(sDau), zDau + H / 2, U(sCuoi), zCuoi + H / 2);
+                        if (catLc) che.Add(new[] { (U(sDau), zDau), (U(sCuoi), zCuoi), (U(sCuoi), zCuoi + H), (U(sDau), zDau + H) });
                     }
                 }
                 // Ghi chú cấu tạo.
