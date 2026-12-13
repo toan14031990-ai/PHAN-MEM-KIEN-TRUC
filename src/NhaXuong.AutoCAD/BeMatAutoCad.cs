@@ -179,7 +179,7 @@ namespace NhaXuong.AutoCAD
                 _dim[ten] = dst.Add(d);
                 ThemMoi(d);
             }
-            d.Dimtxsty = KieuChuId("NX_CHU");
+            d.Dimtxsty = KieuChuId("NX_DIM");
             d.Dimtxt = _c.CoChu.KichThuoc;
             d.Dimasz = kt.CoMuiTen;
             var muiTen = MuiTen(kt.MuiTen);

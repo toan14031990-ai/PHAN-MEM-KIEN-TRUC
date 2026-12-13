@@ -52,12 +52,17 @@ namespace NhaXuong.Tests
                 for (int i = 1; i < th.Count; i++) Assert.InRange(th[i] - th[i - 1], 1, 30000);
             }
 
-            // Cửa sổ ở các bước cột còn trống dọc nhà; louver ở đầu hồi; không 2 cửa trong cùng một ô.
+            // Cửa sổ ở các bước cột còn trống dọc nhà (mẫu A01: cửa dưới + cửa trên cánh lật, louver giữa); louver ở đầu hồi;
+            // mỗi ô chỉ một cột cửa (các cửa trong ô cùng tim, không chồng cao độ).
             var cs = cua.Where(c => c.Loai == LoaiCua.CuaSo).ToList();
-            Assert.Equal(2 * 12 - 6, cs.Count);
+            Assert.Equal(2 * (2 * 12 - 6), cs.Count);
             Assert.Contains(cua, c => c.Loai == LoaiCua.Louver);
             foreach (var g in cua.GroupBy(c => (c.Tuong.Truc, O: (int)System.Math.Floor((c.Tuong.Ngang ? c.Tam.X : c.Tam.Y) / 6000))))
-                Assert.True(g.Count() == 1, $"Ô {g.Key} có {g.Count()} cửa");
+            {
+                Assert.True(g.Select(c => System.Math.Round(c.Tam.X + c.Tam.Y)).Distinct().Count() == 1, $"Ô {g.Key} có cửa lệch tim");
+                var z = g.OrderBy(c => c.CaoDoBau).ToList();
+                for (int i = 1; i < z.Count; i++) Assert.True(z[i].CaoDoBau >= z[i - 1].CaoDoBau + z[i - 1].Cao, $"Ô {g.Key}: cửa chồng cao độ");
+            }
         }
 
         [Fact]

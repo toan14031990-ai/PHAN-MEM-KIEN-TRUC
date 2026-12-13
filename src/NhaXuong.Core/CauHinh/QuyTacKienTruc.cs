@@ -76,7 +76,15 @@ namespace NhaXuong.Core.CauHinh
     {
         public KichThuocCua CuaCuonDauHoi { get; set; } = new() { Rong = 4000, Cao = 4500 };
         public KichThuocCua CuaThoatHiem { get; set; } = new() { Rong = 1200, Cao = 2400, KhoangCachToiDa = 30000 };
-        public KichThuocCua CuaSoDocNha { get; set; } = new() { Rong = 2400, Cao = 1200, CaoDoBau = 1500 };
+        /// <summary>Cửa sổ dưới dọc nhà (mẫu A01: 3000 × 2000, bậu = đỉnh tường xây). CaoDoBau = 0: lấy theo đỉnh tường xây.</summary>
+        public KichThuocCua CuaSoDocNha { get; set; } = new() { Rong = 3000, Cao = 2000, CaoDoBau = 0 };
+        /// <summary>Louver giữa dọc nhà (mẫu: 3000 × 1000, bậu +5.000 khi đỉnh tường +13.200).</summary>
+        public KichThuocCua LouverDocNha { get; set; } = new() { Rong = 3000, Cao = 1000, CaoDoBau = 5000 };
+        /// <summary>Cửa sổ trên dọc nhà (mẫu: 3000 × 1000, cánh lật, bậu +8.200 khi đỉnh tường +13.200).</summary>
+        public KichThuocCua CuaSoTrenDocNha { get; set; } = new() { Rong = 3000, Cao = 1000, CaoDoBau = 8200 };
+        /// <summary>Cao độ đỉnh tường bao và đỉnh tường xây của mặt đứng mẫu, để co giãn cao độ cửa theo tỷ lệ.</summary>
+        public double CaoMauDinhTuong { get; set; } = 13200;
+        public double CaoMauTuongXay { get; set; } = 1000;
         public KichThuocCua LouverDauHoi { get; set; } = new() { Rong = 2400, Cao = 800, CaoDoBauCachDinhCot = 1800 };
         public KichThuocCua CuaTroi { get; set; } = new() { RongDai = 3000, Cao = 1000 };
         public double RongToiThieu { get; set; } = 600;

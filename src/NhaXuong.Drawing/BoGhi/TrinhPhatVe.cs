@@ -114,7 +114,7 @@ namespace NhaXuong.Drawing.BoGhi
                 case CungTron a: _b.Cung(lop, V(a.Tam), a.BanKinh, a.GocDau, a.GocCuoi); break;
                 case Chu c: _b.Chu(lop, c.NoiDung, V(c.ViTri), c.ChieuCao, c.Goc, c.CanLe, c.KieuChu); break;
                 case KichThuocThang k:
-                    _b.KichThuoc(lop, V(k.Diem1), V(k.Diem2), V(k.DiemDuongKichThuoc), k.Goc, k.NoiDungChu,
+                    _b.KichThuoc(lop, V(k.Diem1), V(k.Diem2), V(k.DiemDuongKichThuoc), k.Goc, k.NoiDungChu?.Replace("×", "x"),
                         k.ViTriChu is Diem vt ? V(vt) : (Diem?)null, dim);
                     break;
                 case ToMau h: _b.To(lop, h.Bien.Select(V).ToList(), h.Mau, h.TyLeMau); break;

@@ -486,14 +486,54 @@ namespace NhaXuong.Drawing.BanVe
                 bool chuTrong = h.Cao >= 1.7 * ch && h.Rong >= DoDacChu.ChieuRong(c.Ma, _c.CoChu.MaCua, true) * _s + 1 * _s;
                 double zChu = chuTrong ? h.YMax - 0.9 * ch : h.YMin - 1.1 * ch;
                 double zNan = chuTrong ? h.YMax - 1.8 * ch : h.YMax;
+                double xChu = h.Tam.X; var canChu = CanLe.Giua;
                 switch (c.Loai)
                 {
                     case LoaiCua.CuaCuon:
                         for (double z = h.YMin + 150; z < zNan - 1; z += Math.Max(150, 0.8 * _s)) Duong(L, P(h.XMin, z), P(h.XMax, z));
                         break;
                     case LoaiCua.Louver:
-                        for (double z = h.YMin + 100; z < zNan - 1; z += Math.Max(100, 0.6 * _s)) Duong(L, P(h.XMin + e, z), P(h.XMax - e, z));
+                    {
+                        // Mẫu A01: khung trong lùi 50, đố đứng đôi giữa, lá louver.
+                        HinhChuNhat(L, h.XMin + 50, h.YMin + 50, h.XMax - 50, h.YMax - 50);
+                        double ug = h.Tam.X;
+                        if (h.Rong >= 1800) { Duong(L, P(ug - 25, h.YMin + 50), P(ug - 25, h.YMax - 50)); Duong(L, P(ug + 25, h.YMin + 50), P(ug + 25, h.YMax - 50)); }
+                        for (double z = h.YMin + 150; z < h.YMax - 99; z += Math.Max(100, 0.6 * _s))
+                        {
+                            if (h.Rong >= 1800) { Duong(L, P(h.XMin + 50, z), P(ug - 25, z)); Duong(L, P(ug + 25, z), P(h.XMax - 50, z)); }
+                            else Duong(L, P(h.XMin + 50, z), P(h.XMax - 50, z));
+                        }
+                        chuTrong = false; zChu = h.Tam.Y; xChu = h.XMax + 0.6 * _s; canChu = CanLe.TraiGiua;
                         break;
+                    }
+                    case LoaiCua.CuaSo when h.Rong >= 1800 && h.Cao >= 1600:
+                    {
+                        // Mẫu A01 cửa dưới: khung trong lùi 50; đố đứng đôi chia 3 (725/775, 2225/2275 trên 3000); đố ngang đôi cách đỉnh 600/650;
+                        // ô giữa hai cánh lùa (khung cánh lùi 60), hai ô bên và ba ô trên cố định.
+                        double f = h.Rong / 3000, x0 = h.XMin, y0 = h.YMin, y1 = h.YMax;
+                        HinhChuNhat(L, x0 + 50, y0 + 50, h.XMax - 50, y1 - 50);
+                        foreach (var dx in new[] { 725.0, 775.0, 2225.0, 2275.0 }) Duong(L, P(x0 + dx * f, y0 + 50), P(x0 + dx * f, y1 - 50));
+                        double t0 = y1 - 650, t1 = y1 - 600;
+                        Duong(L, P(x0 + 50, t0), P(h.XMax - 50, t0)); Duong(L, P(x0 + 50, t1), P(h.XMax - 50, t1));
+                        double a = x0 + 775 * f, b = x0 + 2225 * f, m = (a + b) / 2;
+                        HinhChuNhat(L, a + 60, y0 + 110, m - 30, t0 - 60);
+                        HinhChuNhat(L, m + 30, y0 + 110, b - 60, t0 - 60);
+                        Duong(L, P(m, y0 + 50), P(m, t0));
+                        chuTrong = false; zChu = h.YMin - 1.1 * ch;
+                        break;
+                    }
+                    case LoaiCua.CuaSo when h.Rong >= 1800:
+                    {
+                        // Mẫu A01 cửa trên: 3 ô (hai ô bên cố định, ô giữa cánh lật – nét khuất chữ V từ đỉnh giữa xuống hai góc dưới).
+                        double f = h.Rong / 3000, x0 = h.XMin, y0 = h.YMin, y1 = h.YMax;
+                        foreach (var (pa, pb) in new[] { (50.0, 950.0), (1000.0, 2000.0), (2050.0, 2950.0) })
+                            HinhChuNhat(L, x0 + pa * f, y0 + 50, x0 + pb * f, y1 - 50);
+                        HinhChuNhat(L, x0 + 1060 * f, y0 + 110, x0 + 1940 * f, y1 - 110);
+                        Duong("KT-CUA-KHUAT", P(x0 + 1500 * f, y1 - 60), P(x0 + 1990 * f, y0 + 60));
+                        Duong("KT-CUA-KHUAT", P(x0 + 1500 * f, y1 - 60), P(x0 + 1010 * f, y0 + 60));
+                        chuTrong = false; zChu = h.Tam.Y; xChu = h.XMax + 0.6 * _s; canChu = CanLe.TraiGiua;
+                        break;
+                    }
                     case LoaiCua.CuaSo:
                     {
                         HinhChuNhat(L, h.XMin + e, h.YMin + e, h.XMax - e, h.YMax - e);
@@ -509,7 +549,7 @@ namespace NhaXuong.Drawing.BanVe
                         break;
                     }
                 }
-                Them(new Chu { Lop = MatBangKienTruc.LopMaCua, NoiDung = c.Ma, ViTri = P(h.Tam.X, zChu), ChieuCao = ch, CanLe = CanLe.Giua, KieuChu = "NX_TIEUDE" });
+                Them(new Chu { Lop = MatBangKienTruc.LopMaCua, NoiDung = c.Ma, ViTri = P(xChu, zChu), ChieuCao = ch, CanLe = canChu, KieuChu = "NX_TIEUDE" });
             }
         }
 

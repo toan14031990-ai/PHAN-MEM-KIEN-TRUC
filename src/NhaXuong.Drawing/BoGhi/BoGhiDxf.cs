@@ -110,7 +110,7 @@ namespace NhaXuong.Drawing.BoGhi
                     : _dim.Count == 0 ? kt.Ten : $"{kt.Ten}_{tyLe}";
                 var ds = new DimensionStyle(ten)
                 {
-                    TextStyle = LayKieuChu("NX_CHU"),
+                    TextStyle = LayKieuChu("NX_DIM"),
                     TextHeight = _c.CoChu.KichThuoc,
                     ArrowSize = kt.CoMuiTen,
                     DimArrow1 = LayMuiTen(kt.MuiTen),
@@ -246,7 +246,7 @@ namespace NhaXuong.Drawing.BoGhi
                 {
                     var dl = new LinearDimension(V(k.Diem1), V(k.Diem2), 0, k.Goc, dim) { Layer = layer };
                     dl.SetDimensionLinePosition(V(k.DiemDuongKichThuoc));
-                    if (k.NoiDungChu != null) dl.UserText = k.NoiDungChu;
+                    if (k.NoiDungChu != null) dl.UserText = k.NoiDungChu.Replace("×", "x");
                     dl.Update();
                     yield return dl;
                     break;

@@ -236,7 +236,8 @@ namespace NhaXuong.Drawing.BanVe
         {
             var l = lo.ToList();
             double zm = (z0 + z1) / 2;
-            bool Trong(double u, double z) => !l.Any(h => u > h.XMin - 100 && u < h.XMax + 100 && z > h.YMin - 100 && z < h.YMax + 100);
+            // Chừa cả dải mã cửa ghi dưới / cạnh lỗ.
+            bool Trong(double u, double z) => !l.Any(h => u > h.XMin - 100 && u < h.XMax + 900 && z > h.YMin - 900 && z < h.YMax + 100);
             for (int k = 1; k <= 24; k++)
             {
                 double u = u1 - (u1 - u0) * (k - 0.5) / 24;

@@ -360,8 +360,19 @@ namespace NhaXuong.Drawing.BanVe
         private void VeCua()
         {
             double ch = _c.CoChu.MaCua * _s;
+            // Cột cửa chồng nhau (cửa dưới, louver, cửa trên cùng vị trí): ghi một nhãn gộp "CS6/LV1/CS7".
+            var nhomCho = KT.CuaTang(Tang).Where(c => c.Loai != LoaiCua.CuaTroi && TrongVung(c.Tam, c.Day))
+                .GroupBy(c => (Math.Round(c.Tam.X / 10), Math.Round(c.Tam.Y / 10))).ToList();
+            var nhanGop = new Dictionary<CuaDinhVi, string?>();
+            foreach (var g in nhomCho)
+            {
+                var ds = g.OrderBy(c => c.CaoDoBau).ToList();
+                nhanGop[ds[0]] = string.Join("/", ds.Select(c => c.Ma).Distinct());
+                foreach (var c in ds.Skip(1)) nhanGop[c] = null;
+            }
             foreach (var c in KT.CuaTang(Tang).Where(c => c.Loai != LoaiCua.CuaTroi && TrongVung(c.Tam, c.Day)))
             {
+                string? ma = nhanGop.TryGetValue(c, out var mg) ? mg : c.Ma;
                 var y = c.Huong.Xoay90;
                 bool latY = y.Nhan(c.PhapTuyenTrong) < 0;
                 if (c.HuongMo == HuongMoCua.RaNgoai) latY = !latY;
@@ -376,7 +387,8 @@ namespace NhaXuong.Drawing.BanVe
                 // Cửa trên tường bao: luôn ghi phía ngoài (trong nhà vướng dầm cầu trục); cánh mở ra ngoài thì dời sang cạnh cánh.
                 Diem2 huong; double them = 0, doc = 0;
                 bool bao = c.Tuong?.Loai == LoaiTuong.BaoChe;
-                double w = DoDacChu.ChieuRong(c.Ma, _c.CoChu.MaCua, true) * _s;
+                if (ma == null) continue;
+                double w = DoDacChu.ChieuRong(ma, _c.CoChu.MaCua, true) * _s;
                 if (c.LaCuaXe) { huong = c.PhapTuyenTrong; them = 500; }
                 else if (c.Loai is LoaiCua.CuaSo or LoaiCua.Louver) huong = c.PhapTuyenTrong * -1;
                 else if (bao)
@@ -387,7 +399,7 @@ namespace NhaXuong.Drawing.BanVe
                 else huong = phiaCanh * -1;
                 double ext = Math.Abs(huong.X) > 0.5 ? w : 1.6 * ch;
                 var vt = c.Tam + huong * (c.Day / 2 + them + 0.8 * _s + ext / 2) + c.Huong * doc;
-                Them(new Chu { Lop = LopMaCua, NoiDung = c.Ma, ViTri = D(vt), ChieuCao = ch, CanLe = CanLe.Giua, KieuChu = "NX_TIEUDE" });
+                Them(new Chu { Lop = LopMaCua, NoiDung = ma, ViTri = D(vt), ChieuCao = ch, CanLe = CanLe.Giua, KieuChu = "NX_TIEUDE" });
             }
             foreach (var c in KT.CuaTang(Tang).Where(c => c.Loai == LoaiCua.CuaTroi && TrongVung(c.Tam)))
                 _to.Them(new ChenKhoi { Lop = "KT-CUA", TenKhoi = ThuVienCua.TenKhoi(c.Ma), ViTri = D(c.Tam) });

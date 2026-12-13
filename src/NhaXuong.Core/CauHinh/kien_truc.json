@@ -29,7 +29,10 @@
   "boTriCuaTuDong": {
     "cuaCuonDauHoi": { "rong": 4000, "cao": 4500 },
     "cuaThoatHiem": { "rong": 1200, "cao": 2400, "khoangCachToiDa": 30000 },
-    "cuaSoDocNha": { "rong": 2400, "cao": 1200, "caoDoBau": 1500 },
+    "cuaSoDocNha": { "rong": 3000, "cao": 2000, "caoDoBau": 0 },
+    "louverDocNha": { "rong": 3000, "cao": 1000, "caoDoBau": 5000 },
+    "cuaSoTrenDocNha": { "rong": 3000, "cao": 1000, "caoDoBau": 8200 },
+    "caoMauDinhTuong": 13200, "caoMauTuongXay": 1000,
     "louverDauHoi": { "rong": 2400, "cao": 800, "caoDoBauCachDinhCot": 1800 },
     "cuaTroi": { "rongDai": 3000, "cao": 1000 },
     "rongToiThieu": 600

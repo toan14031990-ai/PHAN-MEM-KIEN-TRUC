@@ -481,7 +481,9 @@ namespace NhaXuong.Drawing.BanVe
             foreach (var (h, c) in _cuaThay)
             {
                 DaTuyen("KT-MC-THAY", DaGiac.TuHop(h), true);
-                bool chuTrong = h.Cao >= 1.7 * ch && h.Rong >= DoDacChu.ChieuRong(c.Ma, _c.CoChu.MaCua, true) * _s + 1 * _s;
+                // Cột cửa chồng (cửa dưới, louver, cửa trên): mặt cắt chỉ ghi mã cửa thấp nhất, mã đủ xem mặt đứng.
+                if (_cuaThay.Any(o => Math.Abs(o.Hop.Tam.X - h.Tam.X) < 10 && o.Hop.YMin < h.YMin - 1)) continue;
+                bool chuTrong = c.Loai != LoaiCua.CuaSo && h.Cao >= 1.7 * ch && h.Rong >= DoDacChu.ChieuRong(c.Ma, _c.CoChu.MaCua, true) * _s + 1 * _s;
                 Them(new Chu { Lop = MatBangKienTruc.LopMaCua, NoiDung = c.Ma, ViTri = P(h.Tam.X, chuTrong ? h.YMax - 0.9 * ch : h.YMin - 1.1 * ch), ChieuCao = ch, CanLe = CanLe.Giua, KieuChu = "NX_TIEUDE" });
             }
         }
