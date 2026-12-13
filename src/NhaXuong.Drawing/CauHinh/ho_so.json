@@ -13,7 +13,8 @@
     ["MatDung"],
     ["MatCat"],
     ["Cua"],
-    ["Wc"]
+    ["Wc"],
+    ["ChiTietMai"]
   ],
   "dxf": {
     "gop": false,

@@ -196,6 +196,10 @@ namespace NhaXuong.Drawing.HoSo
             foreach (var wc in new ChiTietWc(m, _c, TuyChonKhungNhin(), _tv).TaoTatCa())
                 Them("CT-WC", "Wc", wc);
 
+            // Chi tiết bao che mái: máng thoát nước, nẹp đầu hồi, chân tường tôn.
+            foreach (var ct in new ChiTietMai(m, _c, TuyChonKhungNhin()).TaoTatCa())
+                Them("CT-MAI", "ChiTietMai", ct);
+
             // Thống kê cửa: chia dòng cho vừa chiều cao tờ.
             var tk = new BangThongKeCua(m, _c, new TuyChonMatBang { KhoGiay = _ch.KhoGiay, Ngay = _ngay }, _tv);
             if (tk.SoDong > 0)
