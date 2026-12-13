@@ -80,17 +80,8 @@ namespace NhaXuong.GiaoDien
 
         private void DungGiaoDien()
         {
-            // Thanh công cụ
-            var ts = new ToolStrip { GripStyle = ToolStripGripStyle.Hidden, Padding = new Padding(6, 2, 6, 2), ImageScalingSize = new Size(16, 16) };
-            ToolStripButton Nut(string chu, string tip, EventHandler bam) { var b = new ToolStripButton(chu) { ToolTipText = tip }; b.Click += bam; ts.Items.Add(b); return b; }
-            Nut("Mới", "Phương án mới (trống)", (_, _) => { if (HoiLuu()) { PhuongAn.TaoMoi(); DungLaiTatCa(); } });
-            Nut("Mở…", "Mở phương án .json (Ctrl+O)", (_, _) => MoTep());
-            Nut("Lưu", "Lưu phương án (Ctrl+S)", (_, _) => LuuTep(false));
-            Nut("Lưu thành…", "Lưu phương án ra tệp khác", (_, _) => LuuTep(true));
-            ts.Items.Add(new ToolStripSeparator());
-            Nut("Kiểm tra", "Dựng thử mô hình và cập nhật xem trước (F5)", (_, _) => KiemTraVaXemTruoc());
-            ts.Items.Add(new ToolStripSeparator());
-            ts.Items.Add(new ToolStripLabel("Mọi ô nhập theo mm (trừ ghi chú khác). Rê chuột lên ô để xem gợi ý và tên ô trong tệp JSON."));
+            // Không còn thanh công cụ (Mới/Mở/Lưu/Kiểm tra) cho gọn: dữ liệu tự kiểm tra sau mỗi lần sửa,
+            // vẫn mở/lưu được bằng Ctrl+O / Ctrl+S và F5 để kiểm tra lại.
 
             // Trái: các trang nhập; phải: xem trước + kiểm tra
             var tach = _tach = new SplitContainer { Dock = DockStyle.Fill, Orientation = Orientation.Vertical };
@@ -143,7 +134,6 @@ namespace NhaXuong.GiaoDien
 
             Controls.Add(tach);
             Controls.Add(DungKhungTuyChon());
-            Controls.Add(ts);
             var ss = new StatusStrip();
             ss.Items.Add(_trangThai);
             Controls.Add(ss);
