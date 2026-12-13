@@ -71,7 +71,10 @@ namespace NhaXuong.Structural.ThietKeThep
                     {
                         Ma = $"D{dp.Ma.Replace("SX", "S")}-{goi[i].Ten}{goi[i + 1].Ten}", Khung = kk.Ten, Loai = LoaiCauKien.DamSan, ChieuDai = L, Lx = L,
                         CanCuLx = $"dầm sàn: lx = nhịp giữa hai gối = {S(L, "0.###")} m", LyCanhTren = buocPhu, LyCanhDuoi = buocPhu,
+                        // Dầm phụ gác lên dầm chính giằng ngoài mặt phẳng tại mỗi điểm gác (ly = bước dầm phụ).
+                        DiemGiang = ysPhu.Select(y => y / 1000 - ya).Where(s0 => s0 > 1e-3 && s0 < L - 1e-3).ToList(),
                     };
+                    if (ck.DiemGiang.Count == 0 && buocPhu > 0 && buocPhu < L) for (double s0 = buocPhu; s0 < L - 1e-3; s0 += buocPhu) ck.DiemGiang.Add(s0);
                     var ds = new List<(int, DiemCauKien)>();
                     for (int k = 0; k < pt.Diem.Count; k++)
                     {
