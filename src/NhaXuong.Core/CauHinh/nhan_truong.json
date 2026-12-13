@@ -107,9 +107,19 @@
    "goiY": "Ảnh hưởng giới hạn khe nhiệt"
   },
   "khoiNha.nhip": {
-   "nhan": "NHẬP CHIỀU RỘNG (các nhịp)",
+   "nhan": "Các nhịp chi tiết (nâng cao)",
    "donVi": "mm",
-   "goiY": "Ngăn bằng dấu ; hoặc +. Ví dụ rộng 90 m chia 6 nhịp 15 m: 15000; 15000; 15000; 15000; 15000; 15000"
+   "goiY": "Chỉ dùng khi nhịp không đều. Nhập NHẬP CHIỀU RỘNG ở trên thì phần mềm tự chia, ô này bị thay. Ngăn bằng dấu ; hoặc +"
+  },
+  "khoiNha.chieuRong": {
+   "nhan": "NHẬP CHIỀU RỘNG",
+   "donVi": "mm",
+   "goiY": "Tổng chiều rộng nhà, ví dụ 90000 = 90 m. Phần mềm tự chia nhịp đều theo Nhịp mong muốn"
+  },
+  "khoiNha.nhipMongMuon": {
+   "nhan": "Nhịp mong muốn",
+   "donVi": "mm",
+   "goiY": "Bỏ trống: khung thép 24 m (nhiều tầng 15 m), khung BTCT 18 m"
   },
   "khoiNha.buocCot": {
    "nhan": "Các bước cột",
@@ -127,7 +137,7 @@
    "goiY": "Ví dụ dài 150 m: 150000. Phần mềm tự chia bước cột theo Bước cột mong muốn"
   },
   "khoiNha.chiaBuoc.buocMongMuon": {
-   "nhan": "Bước cột mong muốn",
+   "nhan": "BƯỚC CỘT",
    "donVi": "mm",
    "goiY": ""
   },
@@ -2059,7 +2069,7 @@
   },
   {
    "ten": "Khối nhà",
-   "noiBat": [ "khoiNha.chiaBuoc.chieuDaiTong", "khoiNha.nhip", "khoiNha.caoDoDinhCot" ],
+   "noiBat": [ "khoiNha.chiaBuoc.chieuDaiTong", "khoiNha.chieuRong", "khoiNha.chiaBuoc.buocMongMuon", "khoiNha.nhipMongMuon", "khoiNha.caoDoDinhCot" ],
    "nhom": [
     {
      "duongDan": "khoiNha"

@@ -26,6 +26,15 @@ namespace NhaXuong.Core.KiemTra
             var k = ct.KhoiNha;
             if (k == null) { tb.Loi("khoiNha", "Thiếu khai báo khối nhà."); return tb; }
 
+            // Chiều rộng nhà → tự chia nhịp đều (thay danh sách nhịp).
+            if (k.ChieuRong is double w && w > 0)
+            {
+                double mm = k.NhipMongMuon is double nm && nm > 0 ? nm
+                    : k.LoaiKhung == LoaiKhung.ThepTienChe ? (k.LaNhieuTang ? 15000 : 24000) : 18000;
+                k.Nhip = QuyTac.ChiaBuoc.ChiaDeu(w, mm).Select(x => Math.Round(x)).ToList();
+                tb.ThongTin("khoiNha.chieuRong", $"Chia chiều rộng {DinhDang.Met(w)} thành {k.Nhip.Count} nhịp × {DinhDang.Met(k.Nhip[0])} (nhịp mong muốn {DinhDang.Met(mm)}).");
+            }
+
             // Nhịp
             if (k.Nhip == null || k.Nhip.Count == 0)
                 tb.Loi("khoiNha.nhip", "Chưa nhập nhịp. Ví dụ: \"nhip\": [24000].");
