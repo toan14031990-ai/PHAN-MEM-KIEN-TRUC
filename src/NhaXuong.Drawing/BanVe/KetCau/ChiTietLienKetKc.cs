@@ -49,6 +49,16 @@ namespace NhaXuong.Drawing.BanVe.KetCau
                 if (k.MoiNoi.Any(y => !Mai.Noc.Any(n => Math.Abs(n - y) < 1))) ds.Add(HinhMoiNoi(tl));
                 ds.Add(HinhXaGo(TyLeNho(tl), false));
                 if (k.Vai.Count > 0) ds.Add(HinhVaiCot(tl));
+                // Mặt bích nhìn chính diện: vị trí lỗ bu lông, khoảng cách hàng / dãy
+                double hn = KC.Nach.H / Cos;
+                ds.Add(HinhMatBich("MẶT BÍCH CHI TIẾT 2 (NHÌN TỪ NHỊP)", tl, KC.Nach, hn, 0, CauTaoLienKetKc.KeoDaiDuoi, HangBuLong(0, -hn, KC.Nach.Tf, false), D, TBich, QC.MacBuLongLienKet));
+                if (Mai.Noc.Count > 0)
+                {
+                    double hk = KC.Keo.H / Cos;
+                    ds.Add(HinhMatBich("MẶT BÍCH CHI TIẾT 3", tl, KC.Keo, hk, 0, CauTaoLienKetKc.KeoDaiDuoi, HangBuLong(0, -hk, KC.Keo.Tf, false).Where(v => v > -hk - CauTaoLienKetKc.KeoDaiDuoi + 20).ToList(), D, TBich, QC.MacBuLongLienKet));
+                }
+                if (k.MoiNoi.Any(y => !Mai.Noc.Any(n => Math.Abs(n - y) < 1)))
+                    ds.Add(HinhMatBich("MẶT BÍCH CHI TIẾT 4", tl, KC.Keo, KC.Keo.H, 0, 100, HangBuLong(0, -KC.Keo.H, KC.Keo.Tf, false), D, TBich, QC.MacBuLongLienKet));
             }
             else
             {
@@ -105,20 +115,8 @@ namespace NhaXuong.Drawing.BanVe.KetCau
             Duong("KC-COT", u0 + c.H - c.Tf, v0, u0 + c.H - c.Tf, vt(u0 + c.H - c.Tf));
         }
 
-        /// <summary>Hàng bu lông trên bản bích cao từ vDuoi đến vTren: hai hàng quanh mỗi cánh, giữa chia đều ≤ 150.</summary>
-        private List<double> HangBuLong(double vTren, double vDuoi, double tf, bool keoDaiTren)
-        {
-            var ds = new List<double>();
-            double a = 2.5 * D;
-            if (keoDaiTren) ds.Add(vTren + a);
-            ds.Add(vTren - tf - a);
-            ds.Add(vDuoi + tf + a);
-            ds.Add(vDuoi - a);
-            double g0 = vTren - tf - a, g1 = vDuoi + tf + a;
-            int n = (int)Math.Floor((g0 - g1) / 150);
-            for (int i = 1; i < n; i++) ds.Add(g0 - (g0 - g1) * i / n);
-            return ds.OrderByDescending(v => v).ToList();
-        }
+        /// <summary>Hàng bu lông trên bản bích cao từ vDuoi đến vTren: dùng chung với tờ mặt đứng triển khai khung.</summary>
+        private List<double> HangBuLong(double vTren, double vDuoi, double tf, bool keoDaiTren) => CauTaoLienKetKc.HangBuLong(vTren, vDuoi, tf, D, keoDaiTren);
 
         // ─────────── 1. chân cột thép ───────────
         private ChanCotKc ChanCot => KC.LoaiMong.Where(t => t.ChanCot != null).OrderByDescending(t => t.NTinhToan).Select(t => t.ChanCot!).FirstOrDefault()
@@ -248,7 +246,7 @@ namespace NhaXuong.Drawing.BanVe.KetCau
         {
             var k = KC.Keo;
             double s = DoDoc, hk = k.H / Cos, L = 900;
-            double hNoc = hk + 100;
+            double hNoc = hk + CauTaoLienKetKc.KeoDaiDuoi;
             var h = new Hinh { Ten = TenCT(3), TyLe = tl, U0 = -L - 50, U1 = L + 50, V0 = -s * L - hk - 250, V1 = 250, LeTrai = 10, LePhai = 44, LeDuoi = 12, LeTren = 4 };
             h.Ve = hh =>
             {

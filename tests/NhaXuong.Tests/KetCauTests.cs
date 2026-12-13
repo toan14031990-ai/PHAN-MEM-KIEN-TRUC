@@ -302,8 +302,8 @@ namespace NhaXuong.Tests
         // ───────────── Bản vẽ ─────────────
 
         [Theory]
-        [InlineData(Mau1, 8)]
-        [InlineData(Mau2, 8)]
+        [InlineData(Mau1, 9)]
+        [InlineData(Mau2, 10)]
         [InlineData(Mau3, 9)]
         public void BoBanVeKetCau_DuToVaTuKiemTraSach(string tep, int soTo)
         {
@@ -320,5 +320,43 @@ namespace NhaXuong.Tests
             }
             Assert.Contains(ds, d => d.Duoi == "KC-CT-LIEN-KET");
         }
-    }
+    
+        [Theory]
+        [InlineData(Mau1, 1)]
+        [InlineData(Mau2, 2)]
+        public void KhungTrienKhai_MoiNhipMotTo_DuBuLongVaTenCauKien(string tep, int soNhip)
+        {
+            var m = Dung(tep);
+            var c = ChuanBanVe.MacDinh();
+            var ds = BoBanVeKetCau.Lap(m, c, new TuyChonMatBang { Ngay = "01/01/2027" }).Where(d => d.Duoi.StartsWith("KC-KHUNG-TK-")).ToList();
+            Assert.Equal(soNhip, ds.Count);
+            Assert.Equal(soNhip, KhungTrienKhaiKc.SoTo(m.KetCau));
+            foreach (var muc in ds)
+            {
+                var to = muc.Tao();
+                var chu = to.ThucThe.OfType<NhaXuong.Drawing.TrungGian.Chu>().Select(x => x.NoiDung).ToList();
+                Assert.Contains(chu, x => x.StartsWith("C-"));
+                Assert.Contains(chu, x => x.StartsWith("K-") && x.Contains('.'));
+                Assert.Contains(chu, x => x.StartsWith("BẢNG BU LÔNG"));
+                Assert.Contains(chu, x => x.StartsWith("MẶT BÍCH B1"));
+                // Liên kết cột – kèo hai đầu nhịp: mỗi bu lông nhìn cạnh = 1 thân + 2 đai ốc; mặt bích = 2 vòng mỗi lỗ
+                var bl = to.ThucThe.Where(e => e.Lop == "KC-BULONG").ToList();
+                Assert.True(bl.OfType<NhaXuong.Drawing.TrungGian.DaTuyen>().Count() >= 3 * 2 * 4, $"{muc.Duoi}: quá ít bu lông");
+                Assert.True(bl.OfType<NhaXuong.Drawing.TrungGian.DuongTron>().Count() >= 2 * 2 * 4, $"{muc.Duoi}: thiếu lỗ bu lông trên mặt bích");
+                // Ô số lượng bu lông cột – kèo trong bảng = 2 dãy × số hàng (cùng hàm với tờ chi tiết)
+                Assert.Contains(chu, x => x.StartsWith("Cột ") && x.EndsWith("(CT2)"));
+            }
+        }
+
+        [Fact]
+        public void CauTaoLienKet_HangBuLong_DoiXungQuanhCanhVaChieuDaiBuLong()
+        {
+            var h = CauTaoLienKetKc.HangBuLong(0, -600, 10, 20, false);
+            Assert.Equal(-60, h[0], 6);                 // trong cánh trên: tf + 2,5d
+            Assert.Equal(-600 - 50, h[^1], 6);          // ngoài cánh dưới: 2,5d
+            Assert.All(h.Zip(h.Skip(1)), p => Assert.True(p.First - p.Second <= 160));
+            Assert.Equal(80, CauTaoLienKetKc.ChieuDaiBuLong(40, 20));
+            Assert.Equal(140, CauTaoLienKetKc.KhoangCachDay(280));
+        }
+}
 }

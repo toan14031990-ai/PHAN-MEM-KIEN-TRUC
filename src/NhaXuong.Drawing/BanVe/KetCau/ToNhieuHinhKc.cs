@@ -278,6 +278,40 @@ namespace NhaXuong.Drawing.BanVe.KetCau
                 }
         }
 
+        /// <summary>Hình "mặt bích" nhìn chính diện: bản bích (rộng b + 40), tiết diện chữ I phía sau (nét mảnh), lỗ bu lông theo hàng
+        /// (hai dãy cách nhau g), kích thước hàng / dãy, ghi chú bản + bu lông. hang: cao độ hàng tính từ mặt trên tiết diện (âm xuống dưới).</summary>
+        protected Hinh HinhMatBich(string ten, int tl, TietDienKc td, double hv, double tren, double duoi, IReadOnlyList<double> hang, double d, double t, string macBuLong)
+        {
+            double W = CauTaoLienKetKc.RongBanBich(td.B), g = CauTaoLienKetKc.KhoangCachDay(td.B);
+            double vT = tren, vB = -hv - duoi;
+            var h = new Hinh { Ten = ten, TyLe = tl, U0 = -W / 2 - 160, U1 = W / 2 + 60, V0 = vB - 150, V1 = vT + 60, LeTrai = 10, LePhai = 46, LeDuoi = 12, LeTren = 4 };
+            h.Ve = hh =>
+            {
+                ChuNhat("KC-BANMA", -W / 2, vB, W / 2, vT);
+                // Tiết diện I phía sau bản bích
+                ChuNhat("KC-KEO", -td.B / 2, -td.Tf, td.B / 2, 0);
+                ChuNhat("KC-KEO", -td.B / 2, -hv, td.B / 2, -hv + td.Tf);
+                ChuNhat("KC-KEO", -td.Tw / 2, -hv + td.Tf, td.Tw / 2, -td.Tf);
+                foreach (var v in hang)
+                    foreach (var u in new[] { -g / 2, g / 2 })
+                    {
+                        Tron("KC-BULONG", u, v, d / 2 + 1);
+                        Tron("KC-BULONG", u, v, 0.95 * d);
+                        Duong("KT-TRUC", u - 1.3 * d, v, u + 1.3 * d, v);
+                        Duong("KT-TRUC", u, v - 1.3 * d, u, v + 1.3 * d);
+                    }
+                Duong("KT-TRUC", 0, vB - 40, 0, vT + 40);
+                int n = 2 * hang.Count;
+                GhiChu($"Bản bích PL{t:0}x{W:0}x{vT - vB:0}", W / 2, vB + 25);
+                GhiChu($"{n}M{d:0} ({macBuLong}), lỗ Φ{d + 2:0}", g / 2, hang[0]);
+                GhiChu($"Cánh {td.B:0}x{td.Tf:0}, bụng {td.Tw:0} (tiết diện {td.Ten})", td.B / 2, -td.Tf / 2);
+                VeGhiChu(W / 2 + 160, vB, vT, 40);
+                KichThuoc(false, hang.Concat(new[] { vT, vB }).Distinct().ToList(), -W / 2 - 100);
+                KichThuoc(true, new List<double> { -W / 2, -g / 2, g / 2, W / 2 }, vB - 90);
+            };
+            return h;
+        }
+
         /// <summary>Bảng dựng sẵn (cột cuối giãn đủ bề rộng khung tên).</summary>
         protected BangChuanBi Bang(string tieuDe, double[] rongCot, bool[] canGiua, IEnumerable<string[]> hang, bool coTieuDe = true, double? hHang = null)
         {

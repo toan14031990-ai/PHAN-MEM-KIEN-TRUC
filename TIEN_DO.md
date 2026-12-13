@@ -8,6 +8,19 @@ Anh Toản đồng ý gộp hết. Cả 24 PR xếp chồng (PR 1 → PR 24) đ�
 - **Test theo từng bước gộp** (chạy lại toàn bộ test có ở mỗi đầu nhánh, .NET 8 trên Linux, thứ tự PR 1 → 24): tất cả đạt, không test nào hỏng. Trạng thái cuối trên `main`: **732/732 đạt** (NhaXuong.Tests 249, NhaXuong.Structural.Tests 120, NhaXuong.DuToan.Tests 253, NhaXuong.DuToan.MoHinh.Tests 43, NhaXuong.Revit.Tests 67).
 - Chưa kiểm được trên Linux: biên dịch bản net48 / net8.0-windows (plugin AutoCAD, add-in Revit, hộp thoại) – chạy `.\build.ps1 -KiemThu` trên Windows.
 
+## Bản vẽ KC thép: mặt đứng triển khai khung + chi tiết bu lông (13/12/2026)
+
+- **Tờ mới `KC-KHUNG-TK-n` "MẶT ĐỨNG TRIỂN KHAI KHUNG"** (`Drawing/BanVe/KetCau/KhungTrienKhaiKc.cs`), khung thép, mỗi nhịp một tờ, tỷ lệ 1:40…1:100 (thường 1:50):
+  cột, kèo vẽ đủ bản cánh và nách vát; kèo chia thành cấu kiện gia công theo mối nối / đỉnh nóc (K-A-B.1, K-A-B.2…, khung tên + tiết diện trên thân);
+  bản bích + **từng bu lông** nhìn cạnh (thân + 2 đai ốc) ở liên kết cột – kèo, đỉnh nóc, mối nối kèo; sườn cột tại cao độ cánh kèo, sườn bụng cuối nách;
+  xà gồ C cắt ngang + bản mã + 2 bu lông M12; chân cột (vữa, bản đế, sườn đế, bu lông neo, cổ móng); vai cột + dầm cầu trục + ray + bu lông;
+  kích thước theo phương dốc (bước xà gồ, chiều dài từng cấu kiện), kích thước ngang (mặt cột, cuối nách, mối nối, trục), cao độ, ký hiệu chi tiết sang tờ chi tiết liên kết;
+  hình **mặt bích nhìn chính diện** (lỗ bu lông, khoảng cách hàng / dãy) cho đầu kèo, đỉnh nóc, mối nối; **bảng cấu kiện** (tiết diện, dài, SL, kg) và **bảng bu lông** theo liên kết (M20x70…, số lượng / khung).
+- Tờ chi tiết liên kết thêm mặt bích chi tiết 2 / 3 / 4 nhìn chính diện.
+- `CauTaoLienKetKc`: hàng bu lông, khoảng cách dãy (≈ b/2), bề rộng bản bích, chiều dài bu lông – dùng chung cho hai tờ để số bu lông luôn khớp.
+- Bộ KC thép tăng thêm số nhịp tờ (mẫu 1: 9 tờ, mẫu 2: 10 tờ). Test: `KhungTrienKhai_MoiNhipMotTo_DuBuLongVaTenCauKien`, `CauTaoLienKet_HangBuLong_…`.
+- Việc còn lại: giằng chống xoắn cánh dưới (fly brace) chưa có trong mô hình nên chưa vẽ; bản vẽ gia công từng cấu kiện (kiểu "CHI TIẾT CỘT SC3-1") là bước sau; liên kết vẫn là cấu tạo, CHƯA tính.
+
 ## Mốc 1 – Nền móng (hoàn thành, chờ kỹ sư soát bản vẽ)
 
 ### Đã làm
