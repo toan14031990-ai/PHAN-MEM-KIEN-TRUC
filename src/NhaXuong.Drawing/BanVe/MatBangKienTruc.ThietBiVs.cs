@@ -10,7 +10,15 @@ namespace NhaXuong.Drawing.BanVe
     /// <summary>Thiết bị vệ sinh trên mặt bằng, hình vẽ lấy theo block mẫu A01 (xí bệt có két, tiểu nam treo, lavabo âm bàn đá, chậu giặt, cửa buồng compact).</summary>
     public sealed partial class MatBangKienTruc
     {
-        private const string LopTb = "KT-THIETBI-VS";
+        private IEnumerable<Hop> HopThietBiVs() => HinhThietBiVs.CacHop(KT, Tang);
+        private void VeThietBiVeSinh() => HinhThietBiVs.Ve(_to, KT, Tang, p => TrongVung(p, 500));
+    }
+
+    /// <summary>Vẽ thiết bị vệ sinh (toạ độ mô hình) – dùng chung cho mặt bằng và tờ chi tiết WC.</summary>
+    public static class HinhThietBiVs
+    {
+        public const string LopTb = "KT-THIETBI-VS";
+        private static Diem D(Diem2 p) => new(p.X, p.Y);
 
         // Đường bao (x, y, bulge) trong hệ cục bộ: gốc giữa mép sau áp tường, x dọc tường, y âm về phía trước.
         private static readonly double[] XiBao =
@@ -37,8 +45,8 @@ namespace NhaXuong.Drawing.BanVe
             161,-117,0, 21,-239,-0.170, 0,-248,-0.170, -21,-239,0, -161,-117,0
         };
 
-        /// <summary>Hộp bao thiết bị vệ sinh tầng đang vẽ (để đường kích thước tránh).</summary>
-        private IEnumerable<Hop> HopThietBiVs() => KT.VachVs.Where(v => v.Tang == Tang)
+        /// <summary>Hộp bao thiết bị vệ sinh, vách compact của tầng (để chữ, đường kích thước tránh).</summary>
+        public static IEnumerable<Hop> CacHop(MoHinhKienTruc KT, int Tang) => KT.VachVs.Where(v => v.Tang == Tang)
             .Select(v => new Hop(Math.Min(v.Dau.X, v.Cuoi.X) - 20, Math.Min(v.Dau.Y, v.Cuoi.Y) - 20, Math.Max(v.Dau.X, v.Cuoi.X) + 20, Math.Max(v.Dau.Y, v.Cuoi.Y) + 20))
             .Concat(KT.ThietBiVs.Where(t => t.Tang == Tang && t.Loai != LoaiThietBiVs.PheuThu).Select(t =>
         {
@@ -49,21 +57,21 @@ namespace NhaXuong.Drawing.BanVe
             return new Hop(g.Min(p => p.X), g.Min(p => p.Y), g.Max(p => p.X), g.Max(p => p.Y));
         }));
 
-        private void VeThietBiVeSinh()
+        public static void Ve(ToBanVe _to, MoHinhKienTruc KT, int Tang, Func<Diem2, bool> TrongVung)
         {
-            foreach (var v in KT.VachVs.Where(v => v.Tang == Tang && TrongVung(v.Dau, 500)))
+            foreach (var v in KT.VachVs.Where(v => v.Tang == Tang && TrongVung(v.Dau)))
             {
                 var u = (v.Cuoi - v.Dau).DonVi; var nn = u.Xoay90 * 6;
                 _to.Them(new DaTuyen(LopTb, new[] { v.Dau + nn, v.Cuoi + nn, v.Cuoi - nn, v.Dau - nn }.Select(D), true));
             }
-            foreach (var c in KT.CuaBuong.Where(c => c.Tang == Tang && TrongVung(c.BanLe, 500)))
+            foreach (var c in KT.CuaBuong.Where(c => c.Tang == Tang && TrongVung(c.BanLe)))
             {
                 var mo = c.BanLe + c.MoVao * c.Rong;
                 _to.Them(new DaTuyen(LopTb, new[] { c.BanLe, mo, mo + c.Doc * 20, c.BanLe + c.Doc * 20 }.Select(D), true));
                 var cung = Enumerable.Range(0, 13).Select(i => { double a = i * Math.PI / 24; return c.BanLe + (c.Doc * Math.Cos(a) + c.MoVao * Math.Sin(a)) * c.Rong; });
                 _to.Them(new DaTuyen(LopTb, cung.Select(D), false));
             }
-            foreach (var tb in KT.ThietBiVs.Where(t => t.Tang == Tang && TrongVung(t.Goc, 500)))
+            foreach (var tb in KT.ThietBiVs.Where(t => t.Tang == Tang && TrongVung(t.Goc)))
             {
                 var h = tb.Huong.DonVi; var u = h.Xoay90;
                 Diem2 G(double x, double y) => tb.Goc + u * x - h * y;

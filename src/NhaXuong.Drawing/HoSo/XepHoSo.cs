@@ -192,6 +192,10 @@ namespace NhaXuong.Drawing.HoSo
                 }
             }
 
+            // Mặt bằng bố trí thiết bị vệ sinh 1:50 (mỗi cụm WC một hình).
+            foreach (var wc in new ChiTietWc(m, _c, TuyChonKhungNhin(), _tv).TaoTatCa())
+                Them("CT-WC", "Wc", wc);
+
             // Thống kê cửa: chia dòng cho vừa chiều cao tờ.
             var tk = new BangThongKeCua(m, _c, new TuyChonMatBang { KhoGiay = _ch.KhoGiay, Ngay = _ngay }, _tv);
             if (tk.SoDong > 0)
