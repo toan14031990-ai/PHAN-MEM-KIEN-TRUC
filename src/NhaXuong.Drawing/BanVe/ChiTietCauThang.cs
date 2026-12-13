@@ -605,7 +605,7 @@ namespace NhaXuong.Drawing.BanVe
                         // Trụ lan can Ø38 cách 3 bậc + hai đầu vế, đế 105×5 trên mũi bậc.
                         var dsTru = new List<double>();
                         for (int i = 0; i < v.N; i += 3) dsTru.Add(sDau + v.Dir * i * ct.B);
-                        if (Math.Abs(dsTru[^1] - sCuoi) > ct.B * 1.5) dsTru.Add(sCuoi); else dsTru[^1] = sCuoi;
+                        if (Math.Abs(dsTru[dsTru.Count - 1] - sCuoi) > ct.B * 1.5) dsTru.Add(sCuoi); else dsTru[dsTru.Count - 1] = sCuoi;
                         foreach (var st in dsTru)
                         {
                             double zb = Mui(st);
