@@ -107,7 +107,7 @@
    "goiY": "Ảnh hưởng giới hạn khe nhiệt"
   },
   "khoiNha.nhip": {
-   "nhan": "Các nhịp (RỘNG NHÀ = tổng các nhịp)",
+   "nhan": "NHẬP CHIỀU RỘNG (các nhịp)",
    "donVi": "mm",
    "goiY": "Ngăn bằng dấu ; hoặc +. Ví dụ rộng 90 m chia 6 nhịp 15 m: 15000; 15000; 15000; 15000; 15000; 15000"
   },
@@ -122,7 +122,7 @@
    "goiY": "Dùng thay cho danh sách bước cột"
   },
   "khoiNha.chiaBuoc.chieuDaiTong": {
-   "nhan": "DÀI NHÀ (chiều dài theo trục ngang)",
+   "nhan": "NHẬP CHIỀU DÀI",
    "donVi": "mm",
    "goiY": "Ví dụ dài 150 m: 150000. Phần mềm tự chia bước cột theo Bước cột mong muốn"
   },
@@ -132,7 +132,7 @@
    "goiY": ""
   },
   "khoiNha.caoDoDinhCot": {
-   "nhan": "Cao độ đỉnh cột",
+   "nhan": "NHẬP CHIỀU CAO (cao độ đỉnh cột)",
    "donVi": "mm",
    "goiY": "So với ±0.000"
   },
@@ -2059,6 +2059,7 @@
   },
   {
    "ten": "Khối nhà",
+   "noiBat": [ "khoiNha.chiaBuoc.chieuDaiTong", "khoiNha.nhip", "khoiNha.caoDoDinhCot" ],
    "nhom": [
     {
      "duongDan": "khoiNha"
