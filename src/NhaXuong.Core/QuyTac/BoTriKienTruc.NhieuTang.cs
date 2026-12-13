@@ -25,7 +25,26 @@ namespace NhaXuong.Core.QuyTac
             _kq.NhieuTang = kq;
             kq.HoatTaiSan = nt.HoatTaiSan ?? QuyTacNhieuTang.HoatTaiSan;
             kq.NguonHoatTaiSan = nt.HoatTaiSan != null ? $"{PathNt}.hoatTaiSan" : QuyTacNhieuTang.NguonHoatTaiSan;
-            kq.DaySan = nt.DaySan ?? QuyTacNhieuTang.DaySan;
+            // Sàn, dầm sàn: cùng nguồn với kết cấu (ketCau.sanXuong đã tính/khai báo) để kiến trúc tự cập nhật khi kết cấu tính xong.
+            var kbSan = _ct.KetCau?.SanXuong;
+            kq.DaySan = kbSan?.DaySan ?? nt.DaySan ?? QuyTacNhieuTang.DaySan;
+            {
+                var doc = _l.TrucDocChinh.ToList(); var ngang = _l.TrucNgangChinh.ToList();
+                double lChinh = doc.Zip(doc.Skip(1), (a, b) => b.ToaDo - a.ToaDo).DefaultIfEmpty(6000).Max();
+                double lPhu = ngang.Zip(ngang.Skip(1), (a, b) => b.ToaDo - a.ToaDo).DefaultIfEmpty(6000).Max();
+                bool thep = _ct.KhoiNha.LoaiKhung == LoaiKhung.ThepTienChe;
+                (kq.DamChinhH, kq.DamChinhB, kq.DamPhuH, kq.DamPhuB) = QuyTacNhieuTang.TietDienDamSan(thep, lChinh, lPhu, kbSan);
+                bool daTinh = _ct.KetCau?.DaThietKe != null && (thep ? _ct.KetCau.DaThietKe.Thep : _ct.KetCau.DaThietKe.Btct);
+                kq.NguonDam = kbSan?.DamChinh is { H: > 0 } ? (daTinh ? "tiết diện đã tính (thuyết minh kết cấu)" : "ketCau.sanXuong người dùng nhập") : "sơ bộ – cập nhật sau khi tính kết cấu";
+                double buoc = nt.BuocDamPhu ?? QuyTacNhieuTang.BuocDamPhu;
+                for (int j = 0; j + 1 < doc.Count; j++)
+                {
+                    double a = doc[j].ToaDo, b = doc[j + 1].ToaDo;
+                    int n = Math.Max(1, (int)Math.Ceiling((b - a) / buoc - 1e-9));
+                    for (int i = 0; i <= n; i++) kq.YDamPhu.Add(Math.Round(a + (b - a) * i / n));
+                }
+                kq.YDamPhu = kq.YDamPhu.Distinct().OrderBy(y => y).ToList();
+            }
             for (int t = 2; t <= nt.SoTang; t++)
                 kq.San.Add(new SanTangDinhVi { Tang = t, Z = nt.CaoDoSan(t), X0 = -bc, Y0 = -bc, X1 = L + bc, Y1 = B + bc });
             double zTren = nt.CaoDoSan(nt.SoTang);

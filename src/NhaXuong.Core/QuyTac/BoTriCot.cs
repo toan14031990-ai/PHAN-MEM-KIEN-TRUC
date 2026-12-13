@@ -89,10 +89,10 @@ namespace NhaXuong.Core.QuyTac
             var ds = new List<CotDinhVi>();
             var ngang = luoi.TrucNgangChinh.ToList();
             var doc = luoi.TrucDocChinh.ToList();
-            var kBien = qt.LayKichThuocCot(k.LoaiKhung, LoaiCot.Bien);
-            var kGiua = qt.LayKichThuocCot(k.LoaiKhung, LoaiCot.Giua);
-            var kHoi = qt.LayKichThuocCot(k.LoaiKhung, LoaiCot.Hoi);
-            var kVp = qt.LayKichThuocCot(k.LoaiKhung, LoaiCot.VanPhong);
+            var kBien = qt.LayKichThuocCot(ct, LoaiCot.Bien);
+            var kGiua = qt.LayKichThuocCot(ct, LoaiCot.Giua);
+            var kHoi = qt.LayKichThuocCot(ct, LoaiCot.Hoi);
+            var kVp = qt.LayKichThuocCot(ct, LoaiCot.VanPhong);
             double? luiDauHoi = qt.LayTamCotDauHoiCachTruc(k.LoaiKhung);
 
             // 1. Cột khung: mỗi giao trục ngang chính × trục dọc chính.

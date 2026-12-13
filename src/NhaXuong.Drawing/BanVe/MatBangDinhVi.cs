@@ -231,11 +231,13 @@ namespace NhaXuong.Drawing.BanVe
                 CoHangTieuDe = true,
                 Cot = new() { new(24, true), new(14, true), new(W - 24 - 14 - 34 - 16), new(34, true), new(16, true) },
             };
-            kyHieu.Hang.Add(new[] { "KÝ HIỆU", "MÃ", "LOẠI CỘT", "KT KÝ HIỆU (mm)", "SL" });
+            kyHieu.Hang.Add(new[] { "KÝ HIỆU", "MÃ", "LOẠI CỘT", "TIẾT DIỆN (mm)", "SL" });
             foreach (var g in loaiCo)
             {
-                var kt = _m.QuyTac.LayKichThuocCot(K.LoaiKhung, g.Key);
-                kyHieu.Hang.Add(new[] { "", MaCot(g.Key), TenLoaiCot(g.Key), $"{kt.B:0}×{kt.H:0}", g.Count().ToString() });
+                var kt = _m.QuyTac.LayKichThuocCot(_m.CongTrinh, g.Key);
+                bool theoKc = NhaXuong.Core.CauHinh.QuyTacThietKe.CotTheoKetCau(_m.CongTrinh, g.Key);
+                string td = theoKc && K.LoaiKhung == LoaiKhung.ThepTienChe ? $"I{kt.H:0}×{kt.B:0}" : $"{kt.B:0}×{kt.H:0}";
+                kyHieu.Hang.Add(new[] { "", MaCot(g.Key), TenLoaiCot(g.Key), td, g.Count().ToString() });
             }
             kyHieu.Hang.Add(new[] { "", "", "Tổng số cột", "", _m.Cot.Count.ToString() });
             kyHieu.VeO = (r, c, x, y, w, h) =>
@@ -244,7 +246,7 @@ namespace NhaXuong.Drawing.BanVe
                 var loai = loaiCo[r - 1].Key;
                 var tamO = _to.TuGiay(x + w / 2, y + h / 2);
                 // Ký hiệu trong bảng phóng to tối đa 1,5 lần nhưng không vượt 70% ô.
-                var ktc = _m.QuyTac.LayKichThuocCot(K.LoaiKhung, loai);
+                var ktc = _m.QuyTac.LayKichThuocCot(_m.CongTrinh, loai);
                 double lon = Math.Max(ktc.B, ktc.H);
                 double tyLe = Math.Min(1.5, 0.7 * Math.Min(w, h) * _s / lon);
                 _to.Them(new ChenKhoi { Lop = "KT-COT", TenKhoi = TenKhoi(K.LoaiKhung, loai), ViTri = tamO, Goc = loai == LoaiCot.Hoi ? 90 : 0, TyLe = tyLe });

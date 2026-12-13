@@ -228,7 +228,7 @@ namespace NhaXuong.Drawing.BanVe
         {
             foreach (LoaiCot lc in Enum.GetValues(typeof(LoaiCot)))
             {
-                var kt = _m.QuyTac.LayKichThuocCot(K.LoaiKhung, lc);
+                var kt = _m.QuyTac.LayKichThuocCot(_m.CongTrinh, lc);
                 double b = kt.B, h = kt.H;
                 var khoi = new KhoiVe { Ten = TenKhoi(K.LoaiKhung, lc), RongX = b, CaoY = h };
                 List<Diem> vien;
