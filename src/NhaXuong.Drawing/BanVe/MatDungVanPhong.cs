@@ -28,7 +28,8 @@ namespace NhaXuong.Drawing.BanVe
         public static List<(int Canh, string Ten)> CacMat(MoHinhDaDung m)
         {
             var kq = new List<(int, string)>();
-            if (m.KienTruc.VungVanPhong is not { NgoaiXuong: true } v) return kq;
+            // Khối văn phòng luôn vẽ thêm trên mặt đứng xưởng; tờ riêng có thể tắt bằng GopVaoMatDungXuong.
+            if (GopVaoMatDungXuong || m.KienTruc.VungVanPhong is not { NgoaiXuong: true } v) return kq;
             var chung = new[] { v.ChungTrai, v.ChungPhai, v.ChungDuoi, v.ChungTren };
             for (int c = 0; c < 4; c++)
             {
@@ -40,6 +41,9 @@ namespace NhaXuong.Drawing.BanVe
             }
             return kq;
         }
+
+        /// <summary>true: chỉ vẽ văn phòng trên mặt đứng xưởng, bỏ tờ riêng. Mặc định false: có cả tờ riêng và hình trên mặt đứng xưởng.</summary>
+        public static bool GopVaoMatDungXuong { get; set; } = false;
 
         private static Diem2 HuongNhin(int canh) => canh switch { 0 => new Diem2(1, 0), 1 => new Diem2(-1, 0), 2 => new Diem2(0, 1), _ => new Diem2(0, -1) };
 

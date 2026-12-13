@@ -59,6 +59,21 @@ namespace NhaXuong.Core.QuyTac
             double x = buoc.OrderBy(v => Math.Abs(v - 0.3 * L)).First();
             double y = Math.Round(0.3 * B / 100) * 100;
             if (_l.TrucDoc.Any(t => Math.Abs(t.ToaDo - y) < 500)) y += 1000;
+            // Văn phòng ngoài xưởng: mặt cắt đi qua khối văn phòng (giữa một bước cột trong phạm vi văn phòng).
+            if (_kq.VungVanPhong is { NgoaiXuong: true } vg)
+            {
+                if (vg.MatGhep is MatGhepVanPhong.MatTruoc or MatGhepVanPhong.MatSau)
+                {
+                    var trong = buoc.Where(v => v > vg.X0 + 1 && v < vg.X1 - 1).ToList();
+                    if (trong.Count > 0) x = trong.OrderByDescending(v => Math.Abs(v - L / 2)).First(); // tránh giữa nhà (chỗ ghi tên mặt đứng)
+                }
+                else
+                {
+                    var ys = vg.TrucDoc.Select(t => t.ToaDo).OrderBy(v => v).ToList();
+                    var giua = Enumerable.Range(0, Math.Max(0, ys.Count - 1)).Select(i => Math.Round((ys[i] + ys[i + 1]) / 2 / 100) * 100).ToList();
+                    if (giua.Count > 0) y = giua.OrderBy(v => Math.Abs(v - (vg.Y0 + vg.Y1) / 2)).First();
+                }
+            }
             _kq.MatCat.Add(new MatCatKyHieu("1-1", true, x, -1));
             _kq.MatCat.Add(new MatCatKyHieu("2-2", false, y, 1));
             string a = doc[0].Ten, z = doc[doc.Count - 1].Ten, d1 = ngang[0].Ten, dn = ngang[ngang.Count - 1].Ten;
