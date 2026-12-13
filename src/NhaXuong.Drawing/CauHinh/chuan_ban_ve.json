@@ -306,6 +306,14 @@
       "moTa": "Mép mái, nóc, đường gãy mái (mặt bằng mái)"
     },
     {
+      "ten": "KT-MAI-SONG",
+      "tenXuat": "9.DTC-HATCH",
+      "mau": 8,
+      "kieuNet": "Continuous",
+      "netIn": 9,
+      "moTa": "Sóng tôn mái (hatch nét song song theo dốc)"
+    },
+    {
       "ten": "KT-MAI-DOC",
       "tenXuat": "4.DTC-MANH",
       "mau": 9,

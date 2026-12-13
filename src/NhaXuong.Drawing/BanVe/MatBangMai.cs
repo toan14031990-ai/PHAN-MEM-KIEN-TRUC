@@ -46,6 +46,7 @@ namespace NhaXuong.Drawing.BanVe
                 foreach (var y in new[] { -bc + mai.DaySeno, B + bc - mai.DaySeno })
                     _to.Them(new DuongThang("KT-MAI", new Diem(-bc, y), new Diem(L + bc, y)));
 
+            VeSongTon();
             VeLaySang();
             VeCuaTroi();
             VeMangVaOng();
@@ -53,6 +54,25 @@ namespace NhaXuong.Drawing.BanVe
             VeLuoiTruc();
             VeKyHieuCat();
             VeKheNhiet();
+        }
+
+        /// <summary>Sóng tôn: nét mảnh song song theo chiều dốc trên từng mặt mái (trừ tấm lấy sáng, cửa trời).</summary>
+        private void VeSongTon()
+        {
+            var mai = Mai;
+            var lo = mai.TamLaySang.Select(t => new Hop(Math.Min(t.X0, t.X1), Math.Min(t.Y0, t.Y1), Math.Max(t.X0, t.X1), Math.Max(t.Y0, t.Y1)))
+                .Concat(mai.CuaTroi.Select(c => new Hop(c.X0, c.YTim - c.Rong / 2, c.X1, c.YTim + c.Rong / 2))).ToList();
+            double buoc = Math.Max(1000, 4.0 * _s);
+            foreach (var m in mai.Mat)
+            {
+                var vung = new List<Diem> { new(mai.XMin, m.Y0), new(mai.XMax, m.Y0), new(mai.XMax, m.Y1), new(mai.XMin, m.Y1) };
+                foreach (var manh in DaGiac.TruLo(vung, lo))
+                {
+                    var h = Hop.BaoQuanh(manh);
+                    if (h.Rong < 0.3 * _s || h.Cao < 0.3 * _s) continue;
+                    _to.Them(new ToMau("KT-MAI-SONG", manh, MauToMau.NetDung) { TyLeMau = buoc });
+                }
+            }
         }
 
         private void VeLaySang()
@@ -155,7 +175,7 @@ namespace NhaXuong.Drawing.BanVe
                 {
                     var tu = new Diem2(x, yCao + h * 0.3 * w); var den = new Diem2(x, yThap - h * 0.25 * w);
                     MuiTen("KT-MAI-DOC", tu, den);
-                    Them(new Chu { Lop = "KT-MAI-DOC", NoiDung = doc, ViTri = D((tu + den) * 0.5 + new Diem2(-0.9 * _s, 0)), ChieuCao = 2.2 * _s, Goc = 90, CanLe = CanLe.GiuaDuoi });
+                    Them(new Chu { Lop = "KT-MAI-DOC", NoiDung = doc, ViTri = D((tu + den) * 0.5 + new Diem2(-0.9 * _s, 0)), ChieuCao = 3.0 * _s, Goc = 90, CanLe = CanLe.GiuaDuoi });
                 }
             }
         }
