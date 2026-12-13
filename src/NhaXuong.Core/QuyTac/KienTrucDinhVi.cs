@@ -156,6 +156,21 @@ namespace NhaXuong.Core.QuyTac
         public CuaDinhVi Cua { get; set; } = null!;
     }
 
+    /// <summary>Tam cấp trước cửa chính văn phòng: chiếu nghỉ trước cửa + các bậc đi lên (mặt bằng).</summary>
+    public sealed class TamCapDinhVi
+    {
+        /// <summary>Bốn đỉnh (mm): hai đỉnh đầu nằm trên mặt ngoài tường, hai đỉnh sau ở mép bậc dưới cùng.</summary>
+        public List<Diem2> Bien { get; set; } = new();
+        /// <summary>Hướng đi lên (từ sân vào cửa).</summary>
+        public Diem2 HuongLen { get; set; }
+        public int SoBac { get; set; } = 3;
+        public double CaoBac { get; set; } = 150;
+        public double RongBac { get; set; } = 300;
+        /// <summary>Chiều sâu chiếu nghỉ trước cửa (cao độ sàn), mm.</summary>
+        public double SauChieuNghi { get; set; } = 1200;
+        public CuaDinhVi Cua { get; set; } = null!;
+    }
+
     public sealed class NenDinhVi
     {
         /// <summary>Hộp mặt ngoài bao che (mép ngoài tường bao).</summary>
@@ -210,6 +225,8 @@ namespace NhaXuong.Core.QuyTac
         public List<PhongDinhVi> Phong { get; set; } = new();
         /// <summary>Các ô thang khối văn phòng (ô 1 ở đầu hành lang phía trong, ô 2 – nếu có – ở đầu hành lang phía lối vào).</summary>
         public List<ThangDinhVi> OThang { get; set; } = new();
+        /// <summary>Tam cấp trước cửa chính văn phòng.</summary>
+        public List<TamCapDinhVi> TamCap { get; set; } = new();
         /// <summary>Ô thang thứ nhất (giữ cho mã cũ).</summary>
         public ThangDinhVi? Thang => OThang.Count > 0 ? OThang[0] : null;
         /// <summary>Cầu thang đã chia bậc và kiểm tra (mốc 4); thang văn phòng nhiều tầng có một mục cho mỗi đợt tầng, cùng mã.</summary>

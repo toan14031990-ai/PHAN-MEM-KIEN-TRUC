@@ -68,8 +68,17 @@ namespace NhaXuong.Drawing.BanVe
 
         private double NgoaiNhaToiDa => Math.Max(NgoaiDocXe, KT.Nen.Ram.Select(r => r.Bien.Max(p => KhoangRaNgoai(p))).DefaultIfEmpty(0).Max());
         private double KhoangRaNgoai(Diem2 p) => Math.Max(Math.Max(KT.Nen.XMin - p.X, p.X - KT.Nen.XMax), Math.Max(KT.Nen.YMin - p.Y, p.Y - KT.Nen.YMax));
+        /// <summary>Tam cấp nhô ra ngoài hộp nhà bao nhiêu (mm), để đẩy kích thước ra ngoài, không cắt qua bậc.</summary>
+        private double TamCapRaNgoai
+        {
+            get
+            {
+                var h = HopNha;
+                return KT.TamCap.SelectMany(t => t.Bien).Select(p => Math.Max(Math.Max(h.XMin - p.X, p.X - h.XMax), Math.Max(h.YMin - p.Y, p.Y - h.YMax))).DefaultIfEmpty(0).Max();
+            }
+        }
         private double D0(double s) => LaVp ? _c.KichThuoc.KhoangCachDenNha
-            : Math.Max(_c.KichThuoc.KhoangCachDenNha, Math.Max((KT.Nen.RongViaHe + KT.Nen.RongRanh) / s + 7, NgoaiNhaToiDa / s + 3));
+            : Math.Max(_c.KichThuoc.KhoangCachDenNha, Math.Max(Math.Max((KT.Nen.RongViaHe + KT.Nen.RongRanh) / s + 7, NgoaiNhaToiDa / s + 3), TamCapRaNgoai > 0 ? TamCapRaNgoai / s + 7 : 0));
         private const double DaiKyHieu = 14;
 
         protected override double Chan(Phia phia, double s) =>
@@ -87,6 +96,7 @@ namespace NhaXuong.Drawing.BanVe
             if (!LaVp && !LaTangTren) VeKheNhiet();
             VeCot(coMa: false, loc: c => TrongVung(new Diem2(c.X, c.Y), 300));
             VeCua();
+            if (Tang == 1) VeTamCap();
             // Kích thước trong nhà vẽ TRƯỚC tên phòng: tên phòng tự dời tránh đường kích thước (phòng hẹp 4 m ở văn phòng 24 m sâu).
             if (LaVp) VeKichThuocTrong();
             VePhongVaThang();
@@ -150,6 +160,30 @@ namespace NhaXuong.Drawing.BanVe
                 Them(new Chu { Lop = "KT-NEN", NoiDung = $"i={r.DoDoc.ToString("0.#", CultureInfo.InvariantCulture).Replace('.', ',')}%", ViTri = D(vt), ChieuCao = ch, CanLe = doc ? CanLe.PhaiGiua : CanLe.GiuaDuoi });
             }
             foreach (var (a, b) in n.KheCoGian) _to.Them(new DuongThang("KT-NEN-KHE", D(a), D(b)));
+        }
+
+        /// <summary>Tam cấp trước cửa chính văn phòng: đường bao, mép các bậc, mũi tên "LÊN", ghi số bậc.</summary>
+        private void VeTamCap()
+        {
+            foreach (var tc in KT.TamCap)
+            {
+                _to.Them(new DaTuyen("KT-NEN", tc.Bien.Select(D), true));
+                var a = tc.Bien[0]; var b = tc.Bien[1];
+                var ra = tc.HuongLen * -1;
+                for (int i = 0; i < tc.SoBac; i++)
+                {
+                    double d = tc.SauChieuNghi + i * tc.RongBac;
+                    _to.Them(new DuongThang("KT-NEN", D(a + ra * d), D(b + ra * d)));
+                }
+                var giua = (a + b) * 0.5;
+                double sau = tc.SauChieuNghi + tc.SoBac * tc.RongBac;
+                MuiTen("KT-NEN", giua + ra * (sau - 100), giua + ra * (tc.SauChieuNghi * 0.4));
+                var doc = (b - a).DonVi;
+                bool dung = Math.Abs(doc.Y) > 0.5;
+                var vt = giua + ra * (sau + 1.5 * _s);
+                Them(new Chu { Lop = "KT-NEN", NoiDung = $"TAM CẤP {tc.SoBac} BẬC h={tc.CaoBac:0}, b={tc.RongBac:0}", ViTri = D(vt), ChieuCao = 2.0 * _s,
+                    CanLe = CanLe.Giua, Goc = dung ? 90 : 0 });
+            }
         }
 
         private void MuiTen(string lop, Diem2 tu, Diem2 den)
@@ -637,7 +671,12 @@ namespace NhaXuong.Drawing.BanVe
                 {
                     double cao = vp.CotNenTang1 + Enumerable.Range(1, Tang - 1).Sum(i => vp.CaoTang(i));
                     bool theoY = (hl.Y1 - hl.Y0) >= (hl.X1 - hl.X0);
-                    var p = theoY ? new Diem2((hl.X0 + hl.X1) / 2 - 0.3 * (hl.X1 - hl.X0), hl.Y0 + 0.62 * (hl.Y1 - hl.Y0)) : new Diem2(hl.X0 + 0.62 * (hl.X1 - hl.X0), (hl.Y0 + hl.Y1) / 2 - 0.3 * (hl.Y1 - hl.Y0));
+                    // Chọn vị trí dọc hành lang xa các cửa (tránh chữ mã cửa).
+                    var cua = KT.CuaTang(Tang).Select(c => theoY ? c.Tam.Y : c.Tam.X).ToList();
+                    double f = new[] { 0.62, 0.7, 0.38, 0.8, 0.3, 0.75, 0.25 }
+                        .Select(k => (k, u: theoY ? hl.Y0 + k * (hl.Y1 - hl.Y0) : hl.X0 + k * (hl.X1 - hl.X0)))
+                        .OrderByDescending(x => Math.Min(cua.Select(c => Math.Abs(c - x.u)).DefaultIfEmpty(1e9).Min(), 2500)).ThenBy(x => Math.Abs(x.k - 0.62)).First().k;
+                    var p = theoY ? new Diem2((hl.X0 + hl.X1) / 2 - 0.3 * (hl.X1 - hl.X0), hl.Y0 + f * (hl.Y1 - hl.Y0)) : new Diem2(hl.X0 + f * (hl.X1 - hl.X0), (hl.Y0 + hl.Y1) / 2 - 0.3 * (hl.Y1 - hl.Y0));
                     VeCotCao(p, cao);
                 }
             }
