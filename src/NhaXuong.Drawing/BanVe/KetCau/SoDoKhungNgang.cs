@@ -35,7 +35,7 @@ namespace NhaXuong.Drawing.BanVe.KetCau
         private MoHinhMai Mai => _m.KienTruc.Mai;
         private bool Thep => KC.VatLieuKhung == VatLieuKc.Thep;
 
-        private static readonly int[][] Muc = { new[] { 50, 100 }, new[] { 100, 100 }, new[] { 100, 150 }, new[] { 150, 200 }, new[] { 200, 250 } };
+        private static readonly int[][] Muc = { new[] { 50, 100 }, new[] { 100, 100 }, new[] { 100, 150 }, new[] { 150, 200 }, new[] { 200, 250 }, new[] { 250, 300 }, new[] { 300, 400 } };
         protected override int SoMuc => Muc.Length;
 
         protected override List<Hinh> TaoHinh(int muc)
