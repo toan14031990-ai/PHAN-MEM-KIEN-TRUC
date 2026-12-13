@@ -210,6 +210,22 @@
       "moTa": "Lan can, tay vịn"
     },
     {
+      "ten": "KT-THANG-LANCAN-MANH",
+      "tenXuat": "PT-NOITHAT",
+      "mau": 155,
+      "kieuNet": "Continuous",
+      "netIn": 13,
+      "moTa": "Thanh đứng / thanh ngang lan can (nét mảnh, nhạt)"
+    },
+    {
+      "ten": "KT-MC-MANH",
+      "tenXuat": "4.DTC-MANH",
+      "mau": 9,
+      "kieuNet": "Continuous",
+      "netIn": 13,
+      "moTa": "Bộ phận nhìn thấy ở xa (vế thang thấy, mặt dưới bản)"
+    },
+    {
       "ten": "KT-THANG-MUITEN",
       "tenXuat": "4.DTC-MANH",
       "mau": 9,
