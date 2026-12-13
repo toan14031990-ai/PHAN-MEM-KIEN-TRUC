@@ -86,28 +86,50 @@ namespace NhaXuong.GiaoDien
             h++;
 
             var cao = CacChieuCaoTang(k);
+            bool thep = k.LoaiKhung == LoaiKhung.ThepTienChe;
+            var caoDo = new Label { AutoSize = true, Margin = new Padding(3, 6, 3, 3), Font = new Font("Segoe UI", 10.5f, FontStyle.Italic), ForeColor = Color.FromArgb(90, 90, 90) };
+            void CapNhatCaoDo() => caoDo.Text = MoTaCaoDo(k);
+            CapNhatCaoDo();
             for (int i = 0; i < cao.Count; i++)
             {
                 int tang = i;
                 var o = new TextBox { Text = cao[i].ToString("0.###", System.Globalization.CultureInfo.InvariantCulture), Width = 380, Margin = new Padding(3),
                     Font = new Font("Segoe UI", 13f, FontStyle.Bold), ForeColor = mau };
-                _tip.SetToolTip(o, tang == cao.Count - 1
-                    ? "Tầng trên cùng: tính tới đỉnh cột (cao độ đỉnh cột = tổng chiều cao các tầng)."
-                    : "Mặt sàn đến mặt sàn.");
+                bool tren = tang == cao.Count - 1;
+                _tip.SetToolTip(o, !tren ? "Từ mặt sàn tầng này đến mặt sàn tầng trên."
+                    : thep ? "Từ mặt sàn (nền) tầng trên cùng đến ĐỈNH CỘT, tức chỗ thấp nhất của mái (mép mái). Nóc mái phần mềm tự tính theo độ dốc."
+                    : "Từ mặt sàn (nền) tầng trên cùng đến đỉnh cột / mặt sàn mái.");
                 o.TextChanged += (_, _) =>
                 {
                     if (NutTruong.DocSo(o.Text, out var v) && v > 0)
                     {
                         _loi.SetError(o, "");
                         var ds = CacChieuCaoTang(k);
-                        if (tang < ds.Count && ds[tang] != v) { ds[tang] = v; GhiTang(k, ds); _pa.DanhDauDaSua(); }
+                        if (tang < ds.Count && ds[tang] != v) { ds[tang] = v; GhiTang(k, ds); _pa.DanhDauDaSua(); CapNhatCaoDo(); }
                     }
                     else _loi.SetError(o, "Nhập chiều cao tầng (mm), lớn hơn 0.");
                 };
-                bang.Controls.Add(Nhan($"Chiều cao tầng {tang + 1}"), 0, h); bang.Controls.Add(o, 1, h); bang.Controls.Add(DonVi("mm"), 2, h);
+                string ten = cao.Count == 1 ? "Chiều cao nhà" : $"Chiều cao tầng {tang + 1}";
+                var nhan = Nhan(ten);
+                if (tren && thep) { nhan.Height = 46; nhan.Text = ten + "\n(tới đỉnh cột – điểm thấp mái)"; nhan.Font = new Font("Segoe UI", 11f, FontStyle.Bold); }
+                bang.Controls.Add(nhan, 0, h); bang.Controls.Add(o, 1, h); bang.Controls.Add(DonVi("mm"), 2, h);
                 h++;
             }
-            return h;
+            bang.Controls.Add(caoDo, 0, h); bang.SetColumnSpan(caoDo, 3);
+            return h + 1;
+        }
+
+        /// <summary>Dòng xem cao độ: đỉnh cột (= tổng chiều cao tầng) và, với khung thép, nóc mái ước tính theo độ dốc và nhịp lớn nhất.</summary>
+        internal static string MoTaCaoDo(KhoiNha k)
+        {
+            var iv = System.Globalization.CultureInfo.InvariantCulture;
+            string m(double mm) => "+" + (mm / 1000).ToString("0.000", iv);
+            string t = "→ Cao độ đỉnh cột " + m(k.CaoDoDinhCot);
+            if (k.LoaiKhung != LoaiKhung.ThepTienChe) return t;
+            double nhip = k.Nhip.Count > 0 ? k.Nhip.Max()
+                : k.ChieuRong is double r && r > 0 ? r / Math.Max(1, Math.Round(r / (k.NhipMongMuon ?? 24000))) : 0;
+            if (nhip <= 0) return t + "   (nóc mái: nhập chiều rộng để tính)";
+            return t + $"   ·   nóc mái ≈ {m(k.CaoDoDinhCot + nhip / 2 * k.DoDocMai / 100)} (dốc {k.DoDocMai.ToString("0.#", iv)} %, nhịp {(nhip / 1000).ToString("0.#", iv)} m, tự tính)";
         }
 
         public Control DungTrang(TrangHopThoai trang)
