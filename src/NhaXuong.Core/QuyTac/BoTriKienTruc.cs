@@ -61,6 +61,7 @@ namespace NhaXuong.Core.QuyTac
             }
             DungTuongBao();
             DungVachNgan();
+            DungKhuVeSinh();
             DungNhieuTangTruocCua();
             if (vp != null) DungVanPhong(vp);
             DatCuaKhaiBao();

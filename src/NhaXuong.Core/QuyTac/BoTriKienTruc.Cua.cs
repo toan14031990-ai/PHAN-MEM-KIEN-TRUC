@@ -56,6 +56,13 @@ namespace NhaXuong.Core.QuyTac
         private bool Vuong(Mat m, double a, double b)
         {
             if (DaDung(m).Any(d => d.B > a + 1 && d.A < b - 1)) return true;
+            // Khu vệ sinh sát mặt này: không đặt cửa xưởng sau khu vệ sinh.
+            foreach (var (x0, y0, x1, y1) in _khuWc)
+            {
+                bool sat = m.TheoX ? Math.Abs(y0 - m.ToaDoTruc) < 1 || Math.Abs(y1 - m.ToaDoTruc) < 1 : Math.Abs(x0 - m.ToaDoTruc) < 1 || Math.Abs(x1 - m.ToaDoTruc) < 1;
+                double s0 = m.TheoX ? x0 : y0, s1 = m.TheoX ? x1 : y1;
+                if (sat && s1 > a + 1 && s0 < b - 1) return true;
+            }
             return KhoangVanPhongTrenMat(m) is var vp && vp.HasValue && vp.Value.S1 > a + 1 && vp.Value.S0 < b - 1;
         }
 

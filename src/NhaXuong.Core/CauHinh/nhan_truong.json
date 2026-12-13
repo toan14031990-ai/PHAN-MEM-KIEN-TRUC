@@ -426,6 +426,17 @@
    "donVi": "",
    "goiY": ""
   },
+  "kienTruc.khuVeSinh": {
+   "nhan": "KHU VỆ SINH",
+   "donVi": "",
+   "goiY": "Mỗi khu tự chia WC NAM / WC NỮ, có vách và cửa. Bấm Thêm mục để thêm khu"
+  },
+  "kienTruc.khuVeSinh[].tuTrucNgang": { "nhan": "BẮT ĐẦU TỪ TRỤC NGANG", "donVi": "", "goiY": "Ví dụ 1" },
+  "kienTruc.khuVeSinh[].tuTrucDoc": { "nhan": "BẮT ĐẦU TỪ TRỤC DỌC", "donVi": "", "goiY": "Ví dụ A" },
+  "kienTruc.khuVeSinh[].dai": { "nhan": "NHẬP CHIỀU DÀI", "donVi": "mm", "goiY": "Theo chiều dài nhà" },
+  "kienTruc.khuVeSinh[].rong": { "nhan": "NHẬP CHIỀU RỘNG", "donVi": "mm", "goiY": "Theo chiều rộng nhà" },
+  "kienTruc.khuVeSinh[].cao": { "nhan": "Chiều cao vách", "donVi": "mm", "goiY": "" },
+  "kienTruc.khuVeSinh[].tang": { "nhan": "Tầng", "donVi": "", "goiY": "1 = tầng trệt" },
   "khoiVanPhong.dai": {
    "nhan": "NHẬP CHIỀU DÀI văn phòng",
    "donVi": "mm",
@@ -2105,6 +2116,17 @@
    ]
   },
   {
+   "ten": "Khu vệ sinh",
+   "nhom": [
+    {
+     "duongDan": "kienTruc",
+     "chiGom": [
+      "khuVeSinh"
+     ]
+    }
+   ]
+  },
+  {
    "ten": "Kiến trúc",
    "nhom": [
     {
@@ -2115,7 +2137,8 @@
       "mangXoiGiua",
       "ongThoatNuoc",
       "opTrangTri",
-      "cauThang"
+      "cauThang",
+       "khuVeSinh"
      ]
     }
    ]
