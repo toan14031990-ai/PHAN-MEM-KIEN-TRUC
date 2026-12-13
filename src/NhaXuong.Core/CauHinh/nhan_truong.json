@@ -2103,8 +2103,12 @@
    ]
   },
   {
-   "ten": "Khối nhà",
-   "noiBat": [ "khoiNha.chiaBuoc.chieuDaiTong", "khoiNha.chieuRong", "khoiNha.chiaBuoc.buocMongMuon", "khoiNha.nhipMongMuon", "khoiNha.caoDoDinhCot" ],
+   "ten": "Nhập thông số thiết kế",
+   "nhapTang": true,
+   "noiBat": [
+    "khoiNha.chiaBuoc.chieuDaiTong",
+    "khoiNha.chieuRong"
+   ],
    "nhom": [
     {
      "duongDan": "khoiNha"
