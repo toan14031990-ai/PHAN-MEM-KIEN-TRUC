@@ -90,6 +90,20 @@ namespace NhaXuong.Core.NhapNhanh
                 Ghi("cheDoCauTruc", ts.CheDoCauTruc.ToString()!, m); return true;
             });
 
+            // ── xưởng nhiều tầng, lối lên cao (trước văn phòng: "xưởng 3 tầng văn phòng 2 tầng") ──
+            Khop(@"\b(?:nha\s+)?xuong\s+(?:san\s+xuat\s+)?" + SO + @"\s*tang\b|\b" + SO + @"\s*tang\s+san(?:\s+xuong)?\b", m =>
+            {
+                ts.SoTangXuong = SoNguyen(m.Groups[1].Success ? m.Groups[1].Value : m.Groups[2].Value);
+                Ghi("soTangXuong", ts.SoTangXuong.ToString()!, m); return true;
+            });
+            Khop(@"\bkhong\s+(?:co\s+)?(?:doc xe|cau dan)\b", m => { ts.DocXe = false; Ghi("docXe", "không", m); return true; });
+            Khop(@"\b(?:co\s+)?(?:doc xe|cau dan|ram doc)(?:\s+(?:len\s+)?(?:tang|cao))?(?:\s+cho\s+xe(?:\s+tai)?)?\b", m => { ts.DocXe = true; Ghi("docXe", "có", m); return true; });
+            Khop(@"\b(?:hoat\s+)?tai\s+(?:trong\s+)?san\s*(?:=\s*)?" + N + @"\s*(?:kn(?:\s*/\s*m2?)?)?", m =>
+            {
+                ts.HoatTaiSan = So(m.Groups[1].Value);
+                Ghi("hoatTaiSan", ThongSoNhanh.So(ts.HoatTaiSan)!, m); return true;
+            });
+
             // ── văn phòng ──
             Khop(@"\b(?:chieu\s+)?cao\s+(?:moi\s+)?tang\s*(?:la\s*|=\s*)?" + N + DV + @"|\btang\s+cao\s*" + N + DV, m =>
             {
@@ -244,6 +258,12 @@ namespace NhaXuong.Core.NhapNhanh
                 }
             }
 
+            // "cao tầng 6 m" khi chỉ có xưởng nhiều tầng (không nhắc văn phòng): là chiều cao tầng xưởng.
+            if (ts.SoTangXuong is > 1 && !nhacVanPhong && ts.ChieuCaoTangVanPhong is double ctx)
+            {
+                ts.ChieuCaoTangXuong = ctx; ts.ChieuCaoTangVanPhong = null;
+                tb.ThongTin("chieuCaoTangXuong", $"Chiều cao tầng {ThongSoNhanh.M(ctx)} m áp cho các tầng xưởng.");
+            }
             if (nhacVanPhong && ts.SoTangVanPhong == null)
             {
                 ts.SoTangVanPhong = 2;

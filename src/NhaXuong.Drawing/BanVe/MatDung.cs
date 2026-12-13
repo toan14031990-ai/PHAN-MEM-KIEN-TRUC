@@ -244,7 +244,7 @@ namespace NhaXuong.Drawing.BanVe
             if (_ong.Count > 0)
             {
                 var o = _ong[0].Ong;
-                GhiChu($"Ống thoát nước mưa {o.VatLieu} D{o.DuongKinh:0}", _ong.OrderByDescending(x => x.Hop.XMax).Select(x => P(x.Hop.Tam.X, x.Hop.YMin + (x.Hop.YMax - x.Hop.YMin) * 0.45)));
+                GhiChu($"Ống thoát nước mưa {o.VatLieu} D{o.DuongKinh:0}", _ong.OrderByDescending(x => x.Hop.XMax).SelectMany(x => new[] { 0.45, 0.35, 0.55, 0.25, 0.65 }.Select(k => P(x.Hop.Tam.X, x.Hop.YMin + (x.Hop.YMax - x.Hop.YMin) * k))));
             }
             if (mai.CuaTroi.Count > 0)
             {

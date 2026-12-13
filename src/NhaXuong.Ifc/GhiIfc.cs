@@ -40,11 +40,11 @@ namespace NhaXuong.Ifc
     {
         public static string LopIfc(NhomPhanTu n) => n switch
         {
-            NhomPhanTu.Cot or NhomPhanTu.CotHoi or NhomPhanTu.CotVanPhong => "IfcColumn",
-            NhomPhanTu.Keo or NhomPhanTu.DamCauTruc or NhomPhanTu.DamVanPhong or NhomPhanTu.GiangMong => "IfcBeam",
+            NhomPhanTu.Cot or NhomPhanTu.CotHoi or NhomPhanTu.CotVanPhong or NhomPhanTu.CotDocXe => "IfcColumn",
+            NhomPhanTu.Keo or NhomPhanTu.DamCauTruc or NhomPhanTu.DamVanPhong or NhomPhanTu.GiangMong or NhomPhanTu.DamSanXuong or NhomPhanTu.DamDocXe => "IfcBeam",
             NhomPhanTu.XaGoMai or NhomPhanTu.XaGoTuong or NhomPhanTu.ThanhChongXaGo or NhomPhanTu.GiangMai or NhomPhanTu.GiangCot or NhomPhanTu.ThanhChong or NhomPhanTu.ChanCuoiRay => "IfcMember",
             NhomPhanTu.TuongXay or NhomPhanTu.TuongTam or NhomPhanTu.VachNgan => "IfcWall",
-            NhomPhanTu.NenXuong or NhomPhanTu.SanVanPhong or NhomPhanTu.MaiTon => "IfcSlab",
+            NhomPhanTu.NenXuong or NhomPhanTu.SanVanPhong or NhomPhanTu.MaiTon or NhomPhanTu.SanXuong or NhomPhanTu.BanDocXe => "IfcSlab",
             NhomPhanTu.Mong => "IfcFooting",
             NhomPhanTu.Coc => "IfcPile",
             NhomPhanTu.CuaDi => "IfcDoor",
@@ -60,7 +60,8 @@ namespace NhaXuong.Ifc
                 NhomPhanTu.GiangMai or NhomPhanTu.GiangCot => "BRACE",
                 NhomPhanTu.ThanhChong => "STRUT",
                 NhomPhanTu.XaGoTuong or NhomPhanTu.ThanhChongXaGo or NhomPhanTu.ChanCuoiRay => "MEMBER",
-                NhomPhanTu.Cot or NhomPhanTu.CotHoi or NhomPhanTu.CotVanPhong => "COLUMN",
+                NhomPhanTu.Cot or NhomPhanTu.CotHoi or NhomPhanTu.CotVanPhong or NhomPhanTu.CotDocXe => "COLUMN",
+                NhomPhanTu.BanDocXe => "FLOOR",
                 _ => "BEAM",
             },
             Tuong3D w => w.Nhom switch { NhomPhanTu.VachNgan => "PARTITIONING", NhomPhanTu.TuongTam => "ELEMENTEDWALL", _ => "SOLIDWALL" },
@@ -317,7 +318,7 @@ namespace NhaXuong.Ifc
                 NhomPhanTu.TuongXay or NhomPhanTu.VachNgan => KieuMau("Tường xây", 0.80, 0.55, 0.45),
                 NhomPhanTu.TuongTam => KieuMau("Tấm bao che", 0.85, 0.88, 0.90),
                 NhomPhanTu.MaiTon => KieuMau("Mái tôn", 0.55, 0.70, 0.85, 0.3),
-                NhomPhanTu.NenXuong or NhomPhanTu.SanVanPhong or NhomPhanTu.Mong or NhomPhanTu.Coc or NhomPhanTu.GiangMong => KieuMau("Bê tông", 0.70, 0.70, 0.68),
+                NhomPhanTu.NenXuong or NhomPhanTu.SanVanPhong or NhomPhanTu.SanXuong or NhomPhanTu.BanDocXe or NhomPhanTu.DamDocXe or NhomPhanTu.CotDocXe or NhomPhanTu.Mong or NhomPhanTu.Coc or NhomPhanTu.GiangMong => KieuMau("Bê tông", 0.70, 0.70, 0.68),
                 NhomPhanTu.CuaDi => KieuMau("Cửa đi", 0.55, 0.40, 0.25),
                 NhomPhanTu.CuaSo => KieuMau("Cửa sổ", 0.60, 0.80, 0.90, 0.5),
                 _ => p.VatLieu.StartsWith("Bê tông") ? KieuMau("Bê tông", 0.70, 0.70, 0.68) :

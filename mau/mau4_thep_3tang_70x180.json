@@ -1,0 +1,81 @@
+{
+  "schemaVersion": "1.5",
+  "thongTin": {
+    "ten": "Xưởng sản xuất 3 tầng 70 × 180 m",
+    "hangMuc": "NHÀ XƯỞNG NHIỀU TẦNG",
+    "chuDauTu": "",
+    "diaDiem": {
+      "ten": "KCN mẫu",
+      "vungGio": "II-B",
+      "dangDiaHinh": "B"
+    },
+    "cotNen": 0,
+    "maHoSo": "NX04",
+    "giaiDoan": ""
+  },
+  "khoiNha": {
+    "loaiKhung": "ThepTienChe",
+    "phuongPhapThiCong": "LapGhep",
+    "moiTruongNhiet": "KhongSuoi",
+    "nhip": [
+      24000,
+      22000,
+      24000
+    ],
+    "chiaBuoc": {
+      "chieuDaiTong": 180000,
+      "buocMongMuon": 7500
+    },
+    "caoDoDinhCot": 19000,
+    "doDocMai": 10,
+    "cuaTroi": false,
+    "trucPhu": [],
+    "kheNhiet": {
+      "cheDo": "TuDong",
+      "taiTruc": [],
+      "beRong": 1000
+    },
+    "baoChe": {
+      "mepNgoaiDenTruc": 200,
+      "vatLieuTuong": "",
+      "vatLieuMai": ""
+    },
+    "nhieuTang": {
+      "soTang": 3,
+      "chieuCaoTang": [
+        6000
+      ],
+      "hoatTaiSan": 5,
+      "loaiSan": "BtctDoTaiCho",
+      "loiLenCao": {
+        "docXe": true,
+        "matDocXe": "TrucDau"
+      }
+    },
+    "laNhieuTang": true
+  },
+  "cauTruc": [],
+  "cauKien": {
+    "cot": [],
+    "dam": [],
+    "keo": [],
+    "san": [],
+    "tuong": [],
+    "cua": [],
+    "mai": []
+  },
+  "ketCau": {
+    "chanCot": "TuDong",
+    "loaiMong": "TuDong",
+    "khoangGiang": [
+      2,
+      9,
+      16,
+      23
+    ]
+  },
+  "raSoat": {
+    "bacChiuLua": "II",
+    "hangNguyHiemChayNo": "C"
+  }
+}

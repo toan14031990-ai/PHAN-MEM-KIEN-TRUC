@@ -109,6 +109,28 @@ namespace NhaXuong.Drawing.BanVe.KetCau
                     ChuNhat("KC-COT", n.Y - hb, KC.ZMatMong, n.Y + hb, ZDuoi(n.Y));
                     if (day == false) Chu(t.TietDienDau.Ten, n.Y + hb + 100, (KC.ZMatMong + ZDuoi(n.Y)) / 2, 1.8, CanLe.Giua, 90);
                 }
+                // Xưởng nhiều tầng: dầm sàn chính (nhìn bên) giữa các mặt cột + bản sàn BTCT bị cắt
+                var ntv = _m.KienTruc.NhieuTang;
+                if (ntv != null && KC.NhieuTang)
+                {
+                    var dsC = k.Thanh.Where(t => t.Loai is LoaiThanhKhung.Cot or LoaiThanhKhung.CotHoi).Select(t => (Y: k.TimNut(t.NutDau).Y, R: t.Loai == LoaiThanhKhung.Cot ? t.TietDienDau.H / 2 : t.TietDienDau.B / 2))
+                        .GroupBy(c => Math.Round(c.Y)).Select(g => g.First()).OrderBy(c => c.Y).ToList();
+                    var dc = KC.DamChinhSan;
+                    foreach (var sn in ntv.San)
+                    {
+                        double zb = sn.Z - KC.SanXuongDay;
+                        ToChuNhat("KC-HATCH", y0, zb, y1, sn.Z, MauToMau.Dac, 0.5);
+                        ChuNhat("KC-MONG", y0, zb, y1, sn.Z);
+                        for (int i = 0; i + 1 < dsC.Count; i++)
+                        {
+                            double a = dsC[i].Y + dsC[i].R, b = dsC[i + 1].Y - dsC[i + 1].R;
+                            if (b - a < 300) continue;
+                            ChuNhat("KC-KEO", a, zb - dc.H, b, zb);
+                            Duong("KC-KEO", a, zb - dc.Tf, b, zb - dc.Tf);
+                            Duong("KC-KEO", a, zb - dc.H + dc.Tf, b, zb - dc.H + dc.Tf);
+                        }
+                    }
+                }
                 // Xà gồ trên kèo (tiết diện nhỏ)
                 foreach (var x in KC.XaGoMaiDs) ChuNhat("KC-XAGO", x.Y - KC.XaGoMai.B / 2, x.Z, x.Y + KC.XaGoMai.B / 2, x.Z + KC.XaGoMai.H);
                 // Vai cột, dầm cầu trục, ray
@@ -140,6 +162,7 @@ namespace NhaXuong.Drawing.BanVe.KetCau
                     var ctr = _m.CongTrinh.CauTruc[v.CauTruc];
                     mocs.Add((ctr.CaoDoDinhRay, $"{CaoDo(ctr.CaoDoDinhRay)} ĐỈNH RAY"));
                 }
+                if (_m.KienTruc.NhieuTang is { } ntm && KC.NhieuTang) foreach (var sn in ntm.San) mocs.Add((sn.Z, $"{CaoDo(sn.Z)} SÀN TẦNG {sn.Tang}"));
                 mocs = mocs.GroupBy(x => Math.Round(x.Z)).Select(g => g.First()).OrderBy(x => x.Z).ToList();
                 double uChu = -1800;
                 double vTruoc = double.MinValue;
@@ -152,6 +175,7 @@ namespace NhaXuong.Drawing.BanVe.KetCau
                 // Kích thước đứng bên phải: mặt móng – vai – đỉnh cột – đỉnh mái
                 var ctz = new List<double> { KC.ZMatMong, Mai.CaoDoDinhCot, Mai.DinhMai, 0 };
                 ctz.AddRange(k.Vai.Select(v => v.ZVai));
+                if (_m.KienTruc.NhieuTang is { } ntz && KC.NhieuTang) ctz.AddRange(ntz.San.Select(x => x.Z));
                 KichThuoc(false, ctz.Distinct().ToList(), B + 1600);
                 if (!day) return;
                 // Ghi chú tiết diện
@@ -165,6 +189,11 @@ namespace NhaXuong.Drawing.BanVe.KetCau
                 {
                     double yn = cots.Last().Y - cots.Last().Td.H / 2 - KC.NachDai / 2;
                     GhiChu($"Nách khung vát h = {KC.Nach.H:0} → {KC.Keo.H:0}, dài {KC.NachDai:0}", yn, ZDuoi(yn));
+                }
+                if (KC.NhieuTang && _m.KienTruc.NhieuTang is { } ntg && ntg.San.Count > 0)
+                {
+                    var sn0 = ntg.San[0]; double yg = cots.Count > 1 ? (cots[0].Y + cots[1].Y) / 2 : B / 2;
+                    GhiChu($"Dầm sàn chính {KC.DamChinhSan.Ten} ({(KC.DamSanCung ? "liên kết cứng" : "liên kết khớp")} với cột); sàn BTCT dày {KC.SanXuongDay:0} trên dầm phụ {KC.DamPhuSan.Ten}", yg, sn0.Z - KC.SanXuongDay - KC.DamChinhSan.H / 2);
                 }
                 GhiChu($"Xà gồ {KC.XaGoMai.Ten}, a ≤ {KC.KhoangCachXaGoMai:0}", KC.XaGoMaiDs.OrderBy(x => Math.Abs(x.Y - B * 0.8)).First().Y, KC.XaGoMaiDs.OrderBy(x => Math.Abs(x.Y - B * 0.8)).First().Z + KC.XaGoMai.H);
                 if (k.Vai.Count > 0)

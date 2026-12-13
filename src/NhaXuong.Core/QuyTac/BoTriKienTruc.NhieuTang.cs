@@ -67,7 +67,22 @@ namespace NhaXuong.Core.QuyTac
                 Truc = truc.Ten, YTrong = yTrong, YNgoai = yNgoai, RongLanXe = rong, GoChan = go, DoDoc = i, DayBan = QuyTacNhieuTang.DayBanDoc,
                 HoatTai = ll.HoatTaiDoc ?? QuyTacNhieuTang.HoatTaiDoc, NguonGioiHan = QuyTacNhieuTang.NguonDoc,
             };
-            double x = ll.XChanDoc ?? 0;
+            double x0Doc = ll.XChanDoc ?? 0;
+            // Nhà ngắn: dốc 10 % không đủ chỗ → tự tăng độ dốc (không quá giới hạn xe tải) nếu người dùng không khai báo độ dốc.
+            if (ll.DoDoc == null)
+            {
+                double chieuDaiCo = L + bc - x0Doc - (den - 1) * san, cao = nt.CaoDoSan(den);
+                if (chieuDaiCo > 0 && cao / chieuDaiCo * 100 > i + 1e-9)
+                {
+                    double iCan = Math.Ceiling(cao / chieuDaiCo * 100 * 2 + 1e-6) / 2;
+                    if (iCan <= QuyTacNhieuTang.DoDocToiDa + 1e-9)
+                    {
+                        _tb.CanhBao(p + ".doDoc", $"Nhà dài {DinhDang.Met(L)}: dốc {i:0.#} % không đủ chỗ lên tầng {den}; tự tăng độ dốc lên {iCan:0.#} % (≤ {QuyTacNhieuTang.DoDocToiDa:0} % cho xe tải). Kiểm tra loại xe hoặc khai báo loiLenCao.doDoc.");
+                        i = iCan; d.DoDoc = i;
+                    }
+                }
+            }
+            double x = x0Doc;
             double z = 0;
             for (int t = 2; t <= den; t++)
             {
@@ -193,6 +208,8 @@ namespace NhaXuong.Core.QuyTac
                     foreach (int ii in Enumerable.Range(0, ngang.Count - 1).OrderBy(ii => Math.Abs((ngang[ii].ToaDo + ngang[ii + 1].ToaDo) / 2 - muc)))
                     {
                         if (daDung.Contains(ii * 2 + (phia > 0 ? 0 : 1))) continue;
+                        // Không đặt buồng thang sau cửa xe ở sân đỗ dốc xe (mặt có dốc).
+                        if (kq.DocXe is DocXeDinhVi dx && dx.Truc == m.Truc && dx.Doan.Any(sd => sd.LaSan && Math.Min(sd.X0, sd.X1) < ngang[ii + 1].ToaDo && Math.Max(sd.X0, sd.X1) > ngang[ii].ToaDo)) continue;
                         double rongO = ngang[ii + 1].ToaDo - ngang[ii].ToaDo;
                         if (rongO - 2 * 600 >= rong + 400) { chon = ii; break; }
                     }
@@ -213,7 +230,7 @@ namespace NhaXuong.Core.QuyTac
                     foreach (var s in kq.San) s.Lo.Add((bt.X0, Math.Min(bt.Y0, m.ToaDoTruc), bt.X1, Math.Max(bt.Y1, m.ToaDoTruc), "buồng thang " + ma));
 
                     // Vách buồng thang (block 200, mọi tầng): hai vách bên + vách trong.
-                    TuongDinhVi Vach(string mv, Diem2 a, Diem2 b, Diem2 nTrong) { var w = new TuongDinhVi { Ma = mv, Loai = LoaiTuong.VachNgan, Dau = a, Cuoi = b, PhapTuyenTrong = nTrong, Day = 200, VatLieu = VatLieuCat.Block, CaoXay = nt.CaoTang(1), TangTu = 1, TangDen = nt.SoTang, Nguon = p + " (buồng thang thoát nạn)" }; _kq.Tuong.Add(w); return w; }
+                    TuongDinhVi Vach(string mv, Diem2 a, Diem2 b, Diem2 nTrong) { var w = new TuongDinhVi { Ma = mv, Loai = LoaiTuong.VachNgan, Dau = a, Cuoi = b, PhapTuyenTrong = nTrong, Day = 200, VatLieu = VatLieuCat.Block, CaoXay = _ct.KhoiNha.CaoDoDinhCot, TangTu = 1, TangDen = nt.SoTang, Nguon = p + " (buồng thang thoát nạn)" }; _kq.Tuong.Add(w); return w; }
                     double yT = yCuoi + phia * 100;
                     var vTrai = Vach($"VT-{ma}-1", new Diem2(xa - 100, yMat), new Diem2(xa - 100, yT), new Diem2(1, 0));
                     var vPhai = Vach($"VT-{ma}-2", new Diem2(xb + 100, yMat), new Diem2(xb + 100, yT), new Diem2(-1, 0));

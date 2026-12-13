@@ -133,7 +133,7 @@ namespace NhaXuong.Core.KetCau
             _m.BeTongSanXuong = _m.OSanXuong.Sum(o => (o.X1 - o.X0) * (o.Y1 - o.Y0)) * _m.SanXuongDay / 1e9;
             if (!Thep) _m.BeTongSanXuong += (_m.DamSanChinh.Sum(d => d.ChieuDai) * _m.DamChinhSan.B * (_m.DamChinhSan.H - _m.SanXuongDay) + _m.DamSanPhu.Sum(d => d.ChieuDai) * _m.DamPhuSan.B * (_m.DamPhuSan.H - _m.SanXuongDay)) / 1e9;
 
-            Dat(true, $"Sàn xưởng {kt.San.Count} tầng ({string.Join(", ", _m.SanXuong.Select(s => $"tầng {s.Tang} {CaoDo(s.Z)}"))}): bản {(nt.LoaiSan == LoaiSanXuong.SanLienHopDeck ? "liên hợp tôn sàn + BTCT" : "BTCT")} dày {_m.SanXuongDay:0}, " +
+            Dat(true, $"Sàn tầng xưởng ({kt.San.Count} sàn: {string.Join(", ", _m.SanXuong.Select(s => $"tầng {s.Tang} {CaoDo(s.Z)}"))}): bản {(nt.LoaiSan == LoaiSanXuong.SanLienHopDeck ? "liên hợp tôn sàn + BTCT" : "BTCT")} dày {_m.SanXuongDay:0}, " +
                 $"dầm chính {_m.DamChinhSan.Ten} (nhịp {So(lChinh / 1000)} m, {(_m.DamSanCung ? "liên kết cứng với cột" : "gác khớp")}), dầm phụ {_m.DamPhuSan.Ten} cách ≤ {So(buoc / 1000)} m; {_m.DamSanChinh.Count} dầm chính, {_m.DamSanPhu.Count} dầm phụ; ô sàn trừ {kt.Buong.Count} lỗ buồng thang.");
             double zDinh = ZDinhCotTang(nt);
             if (zDinh > 0) Dat(true, $"Tầng {nt.SoTang}: sàn {CaoDo(nt.CaoDoSan(nt.SoTang))} → đỉnh cột {CaoDo(_ct.KhoiNha.CaoDoDinhCot)}; thông thuỷ dưới dầm sàn tầng 2 = {So((nt.CaoDoSan(2) - _m.SanXuongDay - _m.DamChinhSan.H) / 1000, "0.00")} m.");

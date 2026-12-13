@@ -211,6 +211,116 @@
    "donVi": "",
    "goiY": ""
   },
+  "khoiNha.nhieuTang": {
+   "nhan": "Xưởng nhiều tầng",
+   "donVi": "",
+   "goiY": "Bỏ trống: xưởng 1 tầng. Tầng 1 là nền, sàn tầng 2…n trên dầm khung"
+  },
+  "khoiNha.nhieuTang.soTang": {
+   "nhan": "Số tầng xưởng",
+   "donVi": "",
+   "goiY": "≥ 2"
+  },
+  "khoiNha.nhieuTang.chieuCaoTang": {
+   "nhan": "Chiều cao tầng",
+   "donVi": "mm",
+   "goiY": "Mặt sàn đến mặt sàn; một giá trị dùng chung, ngăn bằng ;"
+  },
+  "khoiNha.nhieuTang.hoatTaiSan": {
+   "nhan": "Hoạt tải sàn",
+   "donVi": "kN/m²",
+   "goiY": "Theo dây chuyền công nghệ; bỏ trống 5,0 (cấu hình)"
+  },
+  "khoiNha.nhieuTang.tinhTaiThem": {
+   "nhan": "Tĩnh tải thêm trên sàn",
+   "donVi": "kN/m²",
+   "goiY": "Thiết bị, tường ngăn quy đổi"
+  },
+  "khoiNha.nhieuTang.loaiSan": {
+   "nhan": "Loại sàn tầng",
+   "donVi": "",
+   "goiY": ""
+  },
+  "khoiNha.nhieuTang.daySan": {
+   "nhan": "Chiều dày bản sàn",
+   "donVi": "mm",
+   "goiY": ""
+  },
+  "khoiNha.nhieuTang.buocDamPhu": {
+   "nhan": "Bước dầm phụ",
+   "donVi": "mm",
+   "goiY": "Nhịp bản sàn"
+  },
+  "khoiNha.nhieuTang.damLienKetCung": {
+   "nhan": "Dầm sàn liên kết cứng với cột",
+   "donVi": "",
+   "goiY": "Bỏ chọn: gác khớp"
+  },
+  "khoiNha.nhieuTang.loiLenCao": {
+   "nhan": "Lối lên cao (dốc xe, thang thoát nạn)",
+   "donVi": "",
+   "goiY": "Bỏ trống: tự bố trí theo QCVN 06:2022 và QCVN 13:2018"
+  },
+  "khoiNha.nhieuTang.loiLenCao.docXe": {
+   "nhan": "Có dốc xe lên tầng",
+   "donVi": "",
+   "goiY": ""
+  },
+  "khoiNha.nhieuTang.loiLenCao.matDocXe": {
+   "nhan": "Mặt nhà đặt dốc xe",
+   "donVi": "",
+   "goiY": ""
+  },
+  "khoiNha.nhieuTang.loiLenCao.denTang": {
+   "nhan": "Dốc lên đến tầng",
+   "donVi": "",
+   "goiY": "Bỏ trống: tầng trên cùng"
+  },
+  "khoiNha.nhieuTang.loiLenCao.rongLanXe": {
+   "nhan": "Bề rộng làn xe",
+   "donVi": "mm",
+   "goiY": "≥ 3500 (QCVN 13:2018)"
+  },
+  "khoiNha.nhieuTang.loiLenCao.doDoc": {
+   "nhan": "Độ dốc",
+   "donVi": "%",
+   "goiY": "Thiết kế ≤ 10 %, cảnh báo > 15 %"
+  },
+  "khoiNha.nhieuTang.loiLenCao.daiSanTang": {
+   "nhan": "Chiều dài sân đỗ mỗi tầng",
+   "donVi": "mm",
+   "goiY": ""
+  },
+  "khoiNha.nhieuTang.loiLenCao.hoatTaiDoc": {
+   "nhan": "Hoạt tải dốc",
+   "donVi": "kN/m²",
+   "goiY": ""
+  },
+  "khoiNha.nhieuTang.loiLenCao.xChanDoc": {
+   "nhan": "Vị trí chân dốc (dọc nhà)",
+   "donVi": "mm",
+   "goiY": "Bỏ trống: từ đầu hồi trục 1"
+  },
+  "khoiNha.nhieuTang.loiLenCao.soThangThoatNan": {
+   "nhan": "Số thang bộ thoát nạn",
+   "donVi": "",
+   "goiY": "Bỏ trống: tự tính theo khoảng cách thoát nạn, tối thiểu 2"
+  },
+  "khoiNha.nhieuTang.loiLenCao.rongVeThang": {
+   "nhan": "Bề rộng vế thang",
+   "donVi": "mm",
+   "goiY": "≥ 1200"
+  },
+  "khoiNha.nhieuTang.loiLenCao.hangNguyHiemChay": {
+   "nhan": "Hạng nguy hiểm cháy nổ",
+   "donVi": "",
+   "goiY": "A, B, C, D, E"
+  },
+  "khoiNha.nhieuTang.loiLenCao.soThangMayHang": {
+   "nhan": "Số thang máy hàng",
+   "donVi": "",
+   "goiY": ""
+  },
   "cauTruc": {
    "nhan": "Cầu trục",
    "donVi": "",
@@ -1556,6 +1666,121 @@
    "donVi": "mm",
    "goiY": ""
   },
+  "ketCau.sanXuong": {
+   "nhan": "Kết cấu sàn tầng xưởng",
+   "donVi": "",
+   "goiY": "Bỏ trống: tự chọn"
+  },
+  "ketCau.sanXuong.damChinh": {
+   "nhan": "Dầm sàn chính",
+   "donVi": "",
+   "goiY": ""
+  },
+  "ketCau.sanXuong.damChinh.h": {
+   "nhan": "Dầm sàn chính h",
+   "donVi": "mm",
+   "goiY": ""
+  },
+  "ketCau.sanXuong.damChinh.b": {
+   "nhan": "Dầm sàn chính b",
+   "donVi": "mm",
+   "goiY": ""
+  },
+  "ketCau.sanXuong.damChinh.tw": {
+   "nhan": "Dầm sàn chính tw",
+   "donVi": "mm",
+   "goiY": ""
+  },
+  "ketCau.sanXuong.damChinh.tf": {
+   "nhan": "Dầm sàn chính tf",
+   "donVi": "mm",
+   "goiY": ""
+  },
+  "ketCau.sanXuong.damPhu": {
+   "nhan": "Dầm sàn phụ",
+   "donVi": "",
+   "goiY": ""
+  },
+  "ketCau.sanXuong.damPhu.h": {
+   "nhan": "Dầm sàn phụ h",
+   "donVi": "mm",
+   "goiY": ""
+  },
+  "ketCau.sanXuong.damPhu.b": {
+   "nhan": "Dầm sàn phụ b",
+   "donVi": "mm",
+   "goiY": ""
+  },
+  "ketCau.sanXuong.damPhu.tw": {
+   "nhan": "Dầm sàn phụ tw",
+   "donVi": "mm",
+   "goiY": ""
+  },
+  "ketCau.sanXuong.damPhu.tf": {
+   "nhan": "Dầm sàn phụ tf",
+   "donVi": "mm",
+   "goiY": ""
+  },
+  "ketCau.sanXuong.daySan": {
+   "nhan": "Chiều dày bản sàn",
+   "donVi": "mm",
+   "goiY": ""
+  },
+  "ketCau.sanXuong.cotDoc": {
+   "nhan": "Cột khung dốc xe",
+   "donVi": "",
+   "goiY": ""
+  },
+  "ketCau.sanXuong.cotDoc.h": {
+   "nhan": "Cột khung dốc xe h",
+   "donVi": "mm",
+   "goiY": ""
+  },
+  "ketCau.sanXuong.cotDoc.b": {
+   "nhan": "Cột khung dốc xe b",
+   "donVi": "mm",
+   "goiY": ""
+  },
+  "ketCau.sanXuong.cotDoc.tw": {
+   "nhan": "Cột khung dốc xe tw",
+   "donVi": "mm",
+   "goiY": ""
+  },
+  "ketCau.sanXuong.cotDoc.tf": {
+   "nhan": "Cột khung dốc xe tf",
+   "donVi": "mm",
+   "goiY": ""
+  },
+  "ketCau.sanXuong.damDoc": {
+   "nhan": "Dầm khung dốc xe",
+   "donVi": "",
+   "goiY": ""
+  },
+  "ketCau.sanXuong.damDoc.h": {
+   "nhan": "Dầm khung dốc xe h",
+   "donVi": "mm",
+   "goiY": ""
+  },
+  "ketCau.sanXuong.damDoc.b": {
+   "nhan": "Dầm khung dốc xe b",
+   "donVi": "mm",
+   "goiY": ""
+  },
+  "ketCau.sanXuong.damDoc.tw": {
+   "nhan": "Dầm khung dốc xe tw",
+   "donVi": "mm",
+   "goiY": ""
+  },
+  "ketCau.sanXuong.damDoc.tf": {
+   "nhan": "Dầm khung dốc xe tf",
+   "donVi": "mm",
+   "goiY": ""
+  },
+  "ketCau.sanXuong.dayBanDoc": {
+   "nhan": "Chiều dày bản dốc",
+   "donVi": "mm",
+   "goiY": ""
+  },
   "ketCau.mong": {
    "nhan": "Móng khai báo / đã thiết kế",
    "donVi": "",
@@ -1811,7 +2036,11 @@
   "VatLieuVach.ThachCao": "Thạch cao",
   "VatLieuXay.Block": "Block",
   "VatLieuXay.GachDac": "Gạch đặc",
-  "VatLieuXay.GachRong": "Gạch rỗng"
+  "VatLieuXay.GachRong": "Gạch rỗng",
+  "LoaiSanXuong.BtctDoTaiCho": "BTCT đổ tại chỗ",
+  "LoaiSanXuong.SanLienHopDeck": "Sàn liên hợp tôn sàn (deck)",
+  "MatDocXe.TrucDau": "Trục biên đầu (A)",
+  "MatDocXe.TrucCuoi": "Trục biên cuối"
  },
  "an": [
   "schemaVersion",
