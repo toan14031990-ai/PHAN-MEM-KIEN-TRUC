@@ -18,7 +18,7 @@ namespace NhaXuong.Core.QuyTac
         private readonly List<KheNhietDinhVi> _khe;
         private readonly QuyTacThietKe _qt;
         private readonly QuyTacKienTruc _q;
-        private readonly DanhSachThongBao _tb;
+        private DanhSachThongBao _tb;
         private readonly KienTruc _kt;
         private readonly MoHinhKienTruc _kq = new();
         private readonly double L, B, bc;
@@ -61,10 +61,12 @@ namespace NhaXuong.Core.QuyTac
             }
             DungTuongBao();
             DungVachNgan();
+            DungNhieuTangTruocCua();
             if (vp != null) DungVanPhong(vp);
             DatCuaKhaiBao();
             bool tuDong = _kt.TuDongBoTriCua ?? _kt.Cua.Count == 0;
             if (tuDong) TuDongBoTriCua();
+            LapCuaSoNhieuTang();
             DungMai();
             DatCuaTroi();
             if (vp != null) DatCuaVanPhong(vp);
@@ -75,6 +77,7 @@ namespace NhaXuong.Core.QuyTac
             DungOpTrangTri();
             TinhDienTichPhong();
             DungCauThang();
+            DungThangNhieuTang();
         }
 
         // ───────────────────────────── tường bao ─────────────────────────────

@@ -161,6 +161,8 @@ namespace NhaXuong.Drawing.HoSo
 
             Them("MB-DINH-VI", "DinhVi", Chon(tc0 => new MatBangDinhVi(m, _c, tc0).Tao()));
             Them("MB-KIEN-TRUC", "MatBang", Chon(tc0 => new MatBangKienTruc(m, _c, tc0, _tv, null, toTk) { ToChiTietThang = toThang }.Tao()));
+            for (int t = 2; t <= (m.KienTruc.NhieuTang?.SoTang ?? 1); t++)
+                Them($"MB-TANG-{t}", "MatBang", Chon(tc0 => new MatBangKienTruc(m, _c, tc0, _tv, null, toTk) { ToChiTietThang = toThang, TangXuong = t }.Tao()));
             int soTangVp = m.CongTrinh.KhoiVanPhong?.SoTang ?? 0;
             for (int t = 1; t <= soTangVp; t++)
                 Them($"MB-VP-TANG-{t}", "MatBang", Chon(tc0 => new MatBangKienTruc(m, _c, tc0, _tv, t, toTk) { ToChiTietThang = toThang }.Tao()));
@@ -175,7 +177,11 @@ namespace NhaXuong.Drawing.HoSo
                 var dsT = m.KienTruc.CauThang.Where(c => c.Ma == ma).ToList();
                 if (dsT.Any(c => c.TrongVanPhong))
                     foreach (var t in dsT.SelectMany(c => new[] { c.TangChan, c.TangDinh }).Distinct().OrderBy(x => x)) lq[$"MB tầng {t} văn phòng"] = Tc(tc, $"MB-VP-TANG-{t}");
-                else lq["MB kiến trúc"] = Tc(tc, "MB-KIEN-TRUC");
+                else
+                {
+                    lq["MB kiến trúc"] = Tc(tc, "MB-KIEN-TRUC");
+                    foreach (var t in dsT.SelectMany(c => new[] { c.TangChan, c.TangDinh }).Distinct().Where(t => t >= 2).OrderBy(x => x)) lq[$"MB tầng {t}"] = Tc(tc, $"MB-TANG-{t}");
+                }
                 var tcT = new TuyChonMatBang { KhoGiay = _ch.KhoGiay, Ngay = _ngay, KyHieu = KyHieu(0), SoTo = "" };
                 foreach (var to in new ChiTietCauThang(m, _cSinh, tcT, ma, lq).TaoNhieuTo())
                 {

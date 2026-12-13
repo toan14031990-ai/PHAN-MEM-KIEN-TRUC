@@ -12,7 +12,7 @@ using NhaXuong.Drawing.TrungGian;
 namespace NhaXuong.Drawing.BanVe
 {
     /// <summary>Sinh tờ "MẶT BẰNG KIẾN TRÚC" (toàn xưởng, tầng 1) hoặc mặt bằng một tầng của khối văn phòng, từ cùng mô hình kiến trúc.</summary>
-    public sealed class MatBangKienTruc : MatBangCoSo
+    public sealed partial class MatBangKienTruc : MatBangCoSo
     {
         public const string TenBanVe = "MẶT BẰNG KIẾN TRÚC";
         public const string LopMaCua = "KT-CUA-TEN";
@@ -33,10 +33,10 @@ namespace NhaXuong.Drawing.BanVe
 
         private MoHinhKienTruc KT => _m.KienTruc;
         private bool LaVp => _tangVp != null;
-        private int Tang => _tangVp ?? 1;
+        private int Tang => _tangVp ?? TangXuong ?? 1;
         public static string TenToVanPhong(int tang) => $"MẶT BẰNG TẦNG {tang} KHỐI VĂN PHÒNG";
 
-        protected override string TieuDeTo => TieuDeThay ?? (_tangVp is int t ? TenToVanPhong(t) : TenBanVe);
+        protected override string TieuDeTo => TieuDeThay ?? (_tangVp is int t ? TenToVanPhong(t) : LaTangTren ? TenToTangXuong(Tang, NT!.ZTang(Tang)) : NT != null ? TenBanVe + " TẦNG 1" : TenBanVe);
 
         // ── Mốc 12: tờ dẫn xuất (mặt bằng rà soát) dùng lại mặt bằng kiến trúc, thay tên, thêm bảng và lớp phủ ──
         /// <summary>Tên tờ thay cho tên mặc định (vd "MẶT BẰNG RÀ SOÁT THOÁT NẠN").</summary>
@@ -45,7 +45,7 @@ namespace NhaXuong.Drawing.BanVe
         public List<(string TieuDe, double[] Rong, List<string[]> Hang)> BangThem { get; } = new();
         /// <summary>Vẽ thêm sau nội dung mặt bằng, toạ độ mô hình (mm thật); dùng ToBanVe.Giay(mm giấy) để đổi cỡ chữ.</summary>
         public Action<ToBanVe>? VeThem { get; set; }
-        protected override string KyHieuTo() => _tc.KyHieu ?? (string.IsNullOrWhiteSpace(_m.CongTrinh.ThongTin.MaHoSo) ? "" : _m.CongTrinh.ThongTin.MaHoSo + "-") + (_tangVp is int t ? $"KT-{t + 2:00}" : "KT-02");
+        protected override string KyHieuTo() => _tc.KyHieu ?? (string.IsNullOrWhiteSpace(_m.CongTrinh.ThongTin.MaHoSo) ? "" : _m.CongTrinh.ThongTin.MaHoSo + "-") + (_tangVp is int t ? $"KT-{t + 2:00}" : LaTangTren ? $"KT-02.{Tang}" : "KT-02");
         protected override IReadOnlyList<int> TyLeUuTien => LaVp ? new[] { 50, 100 } : _c.TyLeUuTien;
 
         private Hop? _hopVp;
@@ -66,7 +66,7 @@ namespace NhaXuong.Drawing.BanVe
 
         protected override Hop HopNha => LaVp ? HopVp : new Hop(-BaoChe, -BaoChe, DaiNha + BaoChe, RongNha + BaoChe);
 
-        private double NgoaiNhaToiDa => KT.Nen.Ram.Select(r => r.Bien.Max(p => KhoangRaNgoai(p))).DefaultIfEmpty(0).Max();
+        private double NgoaiNhaToiDa => Math.Max(NgoaiDocXe, KT.Nen.Ram.Select(r => r.Bien.Max(p => KhoangRaNgoai(p))).DefaultIfEmpty(0).Max());
         private double KhoangRaNgoai(Diem2 p) => Math.Max(Math.Max(KT.Nen.XMin - p.X, p.X - KT.Nen.XMax), Math.Max(KT.Nen.YMin - p.Y, p.Y - KT.Nen.YMax));
         private double D0(double s) => LaVp ? _c.KichThuoc.KhoangCachDenNha
             : Math.Max(_c.KichThuoc.KhoangCachDenNha, Math.Max((KT.Nen.RongViaHe + KT.Nen.RongRanh) / s + 7, NgoaiNhaToiDa / s + 3));
@@ -81,15 +81,16 @@ namespace NhaXuong.Drawing.BanVe
         {
             TaoKhoiCot();
             foreach (var n in KT.ThongKeCua) _to.Khoi[ThuVienCua.TenKhoi(n.Ma)] = _tv.TaoKhoi(n, KT.CaoMatPhangCat);
-            if (!LaVp) VeNen();
+            if (!LaVp && !LaTangTren) VeNen();
+            VeNhieuTang();
             VeTuong();
-            if (!LaVp) VeKheNhiet();
+            if (!LaVp && !LaTangTren) VeKheNhiet();
             VeCot(coMa: false, loc: c => TrongVung(new Diem2(c.X, c.Y), 300));
             VeCua();
             // Kích thước trong nhà vẽ TRƯỚC tên phòng: tên phòng tự dời tránh đường kích thước (phòng hẹp 4 m ở văn phòng 24 m sâu).
             if (LaVp) VeKichThuocTrong();
             VePhongVaThang();
-            if (!LaVp) { VeCauTruc(); VeNhanCuaTroi(); }
+            if (!LaVp && !LaTangTren) { VeCauTruc(); VeNhanCuaTroi(); }
             VeLuoiTrucVaKichThuoc();
             VeCacCotCao();
             VeCauThang();
@@ -615,6 +616,7 @@ namespace NhaXuong.Drawing.BanVe
         private void VeCacCotCao()
         {
             var vp = _m.CongTrinh.KhoiVanPhong;
+            if (LaTangTren) return;  // cốt sàn tầng vẽ ở VeNhieuTang
             if (!LaVp)
             {
                 var ngang = Luoi.TrucNgangChinh.ToList(); var doc = Luoi.TrucDocChinh.ToList();
@@ -800,12 +802,21 @@ namespace NhaXuong.Drawing.BanVe
             if (!LaVp)
             {
                 var n = KT.Nen;
-                dong.Add($"Vỉa hè rộng {n.RongViaHe:0}, rãnh thoát nước B{n.RongRanh:0} quanh nhà, cốt sân {CaoDo(n.CotNgoaiNha)}." + (n.Ram.Count > 0 ? $" Ram dốc i = {So(n.Ram[0].DoDoc, "0.#")}% tại cửa xe; đoạn rãnh dưới ram (nét đứt) có nắp đan." : ""));
-                if (n.KheCoGian.Count > 0) dong.Add($"Khe co giãn nền theo lưới {So(n.KheCoGianX / 1000)} × {So(n.KheCoGianY / 1000)} m; cấu tạo khe theo bản vẽ kết cấu nền.");
+                if (!LaTangTren) dong.Add($"Vỉa hè rộng {n.RongViaHe:0}, rãnh thoát nước B{n.RongRanh:0} quanh nhà, cốt sân {CaoDo(n.CotNgoaiNha)}." + (n.Ram.Count > 0 ? $" Ram dốc i = {So(n.Ram[0].DoDoc, "0.#")}% tại cửa xe; đoạn rãnh dưới ram (nét đứt) có nắp đan." : ""));
+                if (n.KheCoGian.Count > 0 && !LaTangTren) dong.Add($"Khe co giãn nền theo lưới {So(n.KheCoGianX / 1000)} × {So(n.KheCoGianY / 1000)} m; cấu tạo khe theo bản vẽ kết cấu nền.");
                 if (ct.CauTruc.Count > 0) dong.Add("Nét đứt trong nhịp có cầu trục: dầm cầu trục và tim ray; Q là sức nâng, Lk là nhịp cầu trục; khối chữ nhật ở hai đầu ray là chặn cuối ray.");
                 foreach (var (i, d) in _m.KetCau.DoanChay.Where(x => !x.Doan.SuotNha))
                     dong.Add($"Cầu trục nhịp {ct.CauTruc[i].Nhip} chạy {d.MoTa}, dừng trước khối văn phòng (chặn cuối ray cách trục {(d.DungDau ? d.TrucDau : d.TrucCuoi)} {DinhDang.Mm(Math.Abs(d.DungDau ? d.XChanDau - d.X0 : d.X1 - d.XChanCuoi))}).");
                 dong.Add("Ký hiệu mặt cắt 1-1, 2-2 và mặt đứng: xem các tờ mặt đứng, mặt cắt.");
+                if (NT != null)
+                {
+                    dong.Add($"Xưởng {NT.SoTang} tầng: sàn BTCT dày {NT.DaySan:0} mm, cốt sàn " + string.Join("; ", NT.San.Select(x => $"tầng {x.Tang} {CaoDo(x.Z)}")) +
+                        $"; hoạt tải sàn {So(NT.HoatTaiSan, "0.#")} kN/m². Lỗ sàn (ngoài buồng thang) gạch chéo nét đứt.");
+                    if (NT.DocXe is { } dx)
+                        dong.Add($"Dốc xe lên cao dọc trục {dx.Truc}: làn {dx.RongLanXe:0} mm + gờ chắn {dx.GoChan:0} mm hai bên, i ≤ {So(dx.DoDoc, "0.#")}%, sân đỗ trước cửa cuốn mỗi tầng; phần dốc cao hơn mặt phẳng cắt vẽ nét đứt; khung đỡ BTCT độc lập, khe với nhà (xem kết cấu).");
+                    if (NT.Buong.Count > 0)
+                        dong.Add($"{NT.Buong.Count} buồng thang bộ thoát nạn kín (tường block 200, cửa thép chống cháy EI 60 tự đóng mỗi tầng), khoảng cách thoát nạn ≤ {So(NT.KhoangCachGioiHan, "0")} m ({NT.CanCuKhoangCach}).");
+                }
             }
             dong.Add("Mã cửa theo bảng THỐNG KÊ CỬA" + (_toThongKe != "" ? $" (tờ {_toThongKe})" : "") + "; cửa tự bố trí theo quy tắc trong tệp cấu hình, kiến trúc sư điều chỉnh khi cần.");
             var maThang = KT.CauThang.Where(c => LaVp ? c.TrongVanPhong : true).Select(c => c.Ma).Distinct().ToList();

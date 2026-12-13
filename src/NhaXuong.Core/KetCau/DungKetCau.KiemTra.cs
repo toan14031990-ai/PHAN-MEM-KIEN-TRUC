@@ -219,6 +219,13 @@ namespace NhaXuong.Core.KetCau
                 if (_m.ChanCuoiRay != null && _m.ChanCuoiRayDs.Count > 0)
                     ds.Add(new DongThepHinh("Cầu trục", "Chặn cuối ray (khối I tổ hợp)", _m.ChanCuoiRay.Ten, _m.ChanCuoiRayDs.Count, _m.ChanCuoiRayDs[0].Dai, _m.ChanCuoiRay.KgM));
             }
+            if (_m.NhieuTang && Thep)
+            {
+                foreach (var g in _m.DamSanChinh.GroupBy(d => Math.Round(d.ChieuDai / 100) * 100))
+                    ds.Add(new DongThepHinh("Sàn tầng", "Dầm sàn chính", _m.DamChinhSan.Ten, g.Count(), g.Key, _m.DamChinhSan.KgM));
+                foreach (var g in _m.DamSanPhu.GroupBy(d => Math.Round(d.ChieuDai / 100) * 100))
+                    ds.Add(new DongThepHinh("Sàn tầng", "Dầm sàn phụ", _m.DamPhuSan.Ten, g.Count(), g.Key, _m.DamPhuSan.KgM));
+            }
             ds.Add(new DongThepHinh("Mái", "Xà gồ mái (ΣL)", _m.XaGoMai.Ten, 1, _m.XaGoMaiDs.Sum(x => x.X1 - x.X0), _m.XaGoMai.KgM));
             ds.Add(new DongThepHinh("Mái", "Thanh chống xà gồ (ΣL)", _m.ThanhChongXaGo.Ten, 1, _m.ThanhChongXaGoDs.Sum(x => x.ChieuDai), _m.ThanhChongXaGo.KgM));
             if (_m.GiangMaiDs.Count > 0) ds.Add(new DongThepHinh("Mái", "Giằng mái", _m.GiangMai.Ten, _m.GiangMaiDs.Count, Math.Round(_m.GiangMaiDs.Average(x => x.ChieuDai)), _m.GiangMai.KgM));
