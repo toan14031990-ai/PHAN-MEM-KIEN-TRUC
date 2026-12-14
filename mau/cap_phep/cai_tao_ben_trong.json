@@ -1,0 +1,29 @@
+{
+  "MaSoDuAn": "0000000003",
+  "TenDuAn": "Cải tạo bên trong nhà xưởng – Công ty TNHH Mẫu C",
+  "NhaDauTu": "CÔNG TY TNHH MẪU C",
+  "DiaDiem": "Lô mẫu, Khu công nghiệp mẫu, tỉnh Bình Dương",
+  "KhuVuc": "KhuCongNghiep",
+  "TenKhu": "Khu công nghiệp mẫu",
+  "MucTieu": [
+    {
+      "NoiDung": "Sản xuất linh kiện điện tử",
+      "MaVSIC": "2610"
+    }
+  ],
+  "TongVonDauTu": 6500000000.0,
+  "LoaiCongViec": "SuaChuaBenTrong",
+  "CongTrinh": [
+    {
+      "Ten": "Nhà xưởng (cải tạo bên trong)",
+      "Loai": "NhaSanXuat",
+      "LaCongTrinhChinh": true,
+      "SoTang": 2,
+      "ChieuCao": 14,
+      "TongDienTichSan": 9800,
+      "DienTichXayDung": 5200,
+      "NhipLonNhat": 32,
+      "HangChayNo": "D"
+    }
+  ]
+}

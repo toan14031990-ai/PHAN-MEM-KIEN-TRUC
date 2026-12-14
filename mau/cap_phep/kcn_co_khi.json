@@ -1,0 +1,88 @@
+{
+  "MaSoDuAn": "1234567890",
+  "TenDuAn": "NHÀ MÁY CÔNG TY TNHH MẪU A",
+  "NhaDauTu": "CÔNG TY TNHH MẪU A",
+  "DiaDiem": "Lô CN08, Khu công nghiệp Gia Bình II, xã Thái Bảo, tỉnh Bắc Ninh",
+  "KhuVuc": "KhuCongNghiep",
+  "TenKhu": "Khu Công Nghiệp Gia Bình Ii",
+  "MucTieu": [
+    {
+      "NoiDung": "Sản xuất và gia công các sản phẩm cơ khí phụ trợ công nghiệp như: Giá kệ, xe đẩy và bàn thao",
+      "MaVSIC": "2599"
+    },
+    {
+      "NoiDung": "tác. 2 Sửa chữa các sản phẩm do công ty sản xuất",
+      "MaVSIC": "3311"
+    }
+  ],
+  "QuyMo": "- Sản xuất, gia công các sản phẩm cơ khí phụ trợ công nghiệp như: Giá kệ, xe đẩy, bàn thao tác: 100 tấn sản phẩm/năm. - Sửa chữa các sản phẩm do công ty sản xuất doanh thu khoảng: 50.000 USD/năm.",
+  "DienTichDat": 12204,
+  "TongVonDauTu": 90000000000,
+  "ChiPhiBoiThuongVaTienDat": 0,
+  "HinhThucDauTu": "DauTuKinhDoanh",
+  "QuocHoiThuTuongChapThuan": false,
+  "LaHaTangKhuCongNghiep": false,
+  "SanXuatChatDocHaiChatNo": false,
+  "LoaiCongViec": "XayMoi",
+  "TruongHopDacBietMienPhep": false,
+  "ThueNhaXuongCoSan": false,
+  "CongTrinh": [
+    {
+      "Ten": "Nhà xưởng sản xuất",
+      "Loai": "NhaSanXuat",
+      "LaCongTrinhChinh": true,
+      "SoTang": 1,
+      "ChieuCao": 12.5,
+      "TongDienTichSan": 7200,
+      "DienTichXayDung": 7200,
+      "NhipLonNhat": 36,
+      "GianPhong": [
+        {
+          "Ten": "Khu gia công cơ khí",
+          "DienTich": 6200,
+          "Hang": "E"
+        },
+        {
+          "Ten": "Khu sơn tĩnh điện",
+          "DienTich": 300,
+          "Hang": "B"
+        },
+        {
+          "Ten": "Kho bán thành phẩm",
+          "DienTich": 700,
+          "TaiTrongChay": 900
+        }
+      ]
+    },
+    {
+      "Ten": "Nhà văn phòng",
+      "Loai": "VanPhong",
+      "LaCongTrinhChinh": false,
+      "SoTang": 3,
+      "ChieuCao": 12.6,
+      "TongDienTichSan": 1260,
+      "DienTichXayDung": 420,
+      "NhipLonNhat": 8.4
+    },
+    {
+      "Ten": "Nhà để xe",
+      "Loai": "NhaDeXe",
+      "LaCongTrinhChinh": false,
+      "SoTang": 1,
+      "ChieuCao": 4.5,
+      "TongDienTichSan": 300,
+      "DienTichXayDung": 300,
+      "NhipLonNhat": 6
+    },
+    {
+      "Ten": "Nhà bảo vệ",
+      "Loai": "NhaBaoVe",
+      "LaCongTrinhChinh": false,
+      "SoTang": 1,
+      "ChieuCao": 3.6,
+      "TongDienTichSan": 24,
+      "DienTichXayDung": 24,
+      "NhipLonNhat": 4
+    }
+  ]
+}
