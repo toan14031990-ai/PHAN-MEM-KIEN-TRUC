@@ -1,0 +1,113 @@
+{
+  "hangChayNo": {
+    "nguon": "QCVN 06:2022/BXD (Sửa đổi 1:2023), mục 2.5.6 và Phụ lục C",
+    "taiTrongChayC": {
+      "canCu": "QCVN 06:2022/BXD Phụ lục C, Bảng C.1",
+      "bac": [
+        { "hang": "C1", "tu": 2200 },
+        { "hang": "C2", "tu": 1400 },
+        { "hang": "C3", "tu": 180 },
+        { "hang": "C4", "tu": 0 }
+      ],
+      "ghiChu": "C1 > 2 200 MJ/m²; C2 1 401–2 200; C3 181–1 400; C4 1–180"
+    },
+    "nha": {
+      "canCu": "QCVN 06:2022/BXD Phụ lục C, mục C.2",
+      "A": { "tyLe": 0.05, "dienTich": 200, "ngoaiLeTyLe": 0.25, "ngoaiLeDienTich": 1000 },
+      "B": { "tyLe": 0.05, "dienTich": 200, "ngoaiLeTyLe": 0.25, "ngoaiLeDienTich": 1000 },
+      "C": { "tyLe": 0.05, "tyLeKhongCoAB": 0.10, "ngoaiLeTyLe": 0.25, "ngoaiLeDienTich": 3500 },
+      "D": { "tyLe": 0.05, "ngoaiLeTyLe": 0.25, "ngoaiLeDienTich": 5000 }
+    },
+    "nhietTriThamKhao": {
+      "ghiChu": "Nhiệt trị thấp tham khảo (MJ/kg) để ước tính tải trọng cháy riêng q = Σ(G·Q)/S. Số liệu tham khảo, kỹ sư kiểm tra lại theo tài liệu chuẩn mà QCVN 06 mục C.3.1 dẫn.",
+      "vatLieu": [
+        { "ten": "Gỗ, đồ gỗ", "Q": 13.8 },
+        { "ten": "Giấy, bìa carton", "Q": 13.4 },
+        { "ten": "Vải bông", "Q": 15.7 },
+        { "ten": "Nhựa PE, PP", "Q": 47.1 },
+        { "ten": "Nhựa PVC", "Q": 20.7 },
+        { "ten": "Cao su", "Q": 33.5 },
+        { "ten": "Xăng", "Q": 43.6 },
+        { "ten": "Dầu diesel", "Q": 43.0 },
+        { "ten": "Dầu nhớt, dầu thủy lực", "Q": 41.9 }
+      ]
+    }
+  },
+  "pccc": {
+    "nguon": "NĐ 105/2025/NĐ-CP, Phụ lục III (được thay thế bởi Phụ lục III NĐ 347/2026/NĐ-CP, hiệu lực 15/9/2026)",
+    "ghiChuChung": "Tổng diện tích sàn xác định theo nhà có quy mô lớn nhất của dự án. Dự án có công trình thuộc diện thẩm định thì các hạng mục khác có yêu cầu PCCC (khoản 1 Điều 16 Luật PCCC và CNCH) cũng phải thẩm định.",
+    "quyTac": [
+      { "ma": "SanXuat", "muc": "mục 9 điểm d", "ten": "Nhà phục vụ sản xuất công nghiệp", "theoHang": [
+          { "hang": ["A", "B"], "khoiTich": 7000, "dienTichSan": 1000 },
+          { "hang": ["C"], "khoiTich": 15000, "dienTichSan": 2000 },
+          { "hang": ["D", "E"], "khoiTich": 30000, "dienTichSan": 10000 } ] },
+      { "ma": "Kho", "muc": "mục 10", "ten": "Nhà kho chứa hàng hóa", "theoHang": [
+          { "hang": ["A", "B", "C"], "khoiTich": 15000, "dienTichSan": 2000 } ] },
+      { "ma": "VanPhong", "muc": "mục 7 điểm c", "ten": "Tòa nhà làm trụ sở, nhà làm việc", "soTang": 7, "dienTichSan": 3000 },
+      { "ma": "LuuTru", "muc": "mục 7 điểm a", "ten": "Khách sạn, nhà nghỉ, cơ sở lưu trú", "soTang": 7, "dienTichSan": 3000 },
+      { "ma": "NhaO", "muc": "mục 1", "ten": "Nhà chung cư, nhà ở tập thể", "soTang": 7, "dienTichSan": 3000 },
+      { "ma": "NhaHang", "muc": "mục 6", "ten": "Nhà hàng, cửa hàng ăn uống", "dienTichSan": 3000 },
+      { "ma": "ThuongMai", "muc": "mục 6", "ten": "Trung tâm thương mại, siêu thị, chợ", "dienTichSan": 2000 },
+      { "ma": "GiaoDuc", "muc": "mục 2", "ten": "Trường học, cơ sở đào tạo, nghiên cứu", "soTang": 5, "dienTichSan": 3000 },
+      { "ma": "YTe", "muc": "mục 3", "ten": "Bệnh viện, phòng khám, cơ sở y tế", "soTang": 5, "dienTichSan": 2000 },
+      { "ma": "DeXe", "muc": "mục 12", "ten": "Nhà để xe ô tô, xe máy dạng kín", "dienTichSan": 2000 },
+      { "ma": "TramBienAp", "muc": "mục 9 điểm b", "ten": "Trạm biến áp", "dienApKV": 110 },
+      { "ma": "XangDau", "muc": "mục 9 điểm a", "ten": "Cửa hàng xăng dầu, trạm cấp xăng dầu nội bộ", "luonThuoc": true }
+    ],
+    "haTangKhuCongNghiep": { "muc": "mục 11", "ten": "Hạ tầng kỹ thuật khu đô thị, khu nhà ở, khu công nghiệp, cụm công nghiệp…" },
+    "thoiGianCongAn": { "canCu": "NĐ 105/2025 Điều 9 khoản 6 điểm a", "nhomAQuanTrongQG": "không quá 10 ngày", "conLai": "không quá 06 ngày làm việc" }
+  },
+  "phuLucIV": {
+    "nguon": "NĐ 217/2026/NĐ-CP, Phụ lục IV – Danh mục công trình ảnh hưởng lớn đến an toàn, lợi ích cộng đồng (xây mới; cải tạo làm thay đổi quy mô, công suất, công năng, kết cấu chịu lực chính)",
+    "muc": [
+      { "ma": "I.1", "ten": "Nhà chung cư, nhà ở tập thể", "capToiThieu": "II" },
+      { "ma": "I.2.1", "ten": "Công trình giáo dục, đào tạo, nghiên cứu", "capToiThieu": "II" },
+      { "ma": "I.2.2", "ten": "Công trình y tế", "capToiThieu": "II" },
+      { "ma": "I.2.3", "ten": "Công trình thể thao có khán đài, công trình văn hóa", "capToiThieu": "II" },
+      { "ma": "I.2.4", "ten": "Trung tâm thương mại, siêu thị", "capToiThieu": "II" },
+      { "ma": "I.2.5", "ten": "Nhà hàng, cửa hàng ăn uống, giải khát", "capToiThieu": "II" },
+      { "ma": "I.2.6", "ten": "Khách sạn, nhà khách, nhà nghỉ, căn hộ lưu trú; bưu điện, viễn thông", "capToiThieu": "II" },
+      { "ma": "I.2.7", "ten": "Tòa nhà trụ sở, văn phòng làm việc", "capToiThieu": "II" },
+      { "ma": "I.2.8", "ten": "Công trình đa năng, hỗn hợp", "capToiThieu": "II" },
+      { "ma": "II.1", "ten": "Công trình sản xuất vật liệu, sản phẩm xây dựng", "capToiThieu": "II" },
+      { "ma": "II.2", "ten": "Công trình luyện kim và cơ khí chế tạo", "capToiThieu": "II" },
+      { "ma": "II.3", "ten": "Công trình khai thác mỏ và chế biến khoáng sản", "capToiThieu": "II" },
+      { "ma": "II.4", "ten": "Công trình dầu khí", "capToiThieu": "II" },
+      { "ma": "II.5", "ten": "Công trình năng lượng", "capToiThieu": "II" },
+      { "ma": "II.6", "ten": "Công trình hóa chất", "capToiThieu": "II" },
+      { "ma": "II.7", "ten": "Công trình công nghiệp nhẹ", "capToiThieu": "II" },
+      { "ma": "III.1", "ten": "Công trình cấp nước", "capToiThieu": "II" },
+      { "ma": "III.2", "ten": "Công trình thoát nước", "capToiThieu": "II" },
+      { "ma": "III.3", "ten": "Công trình xử lý chất thải rắn", "capToiThieu": "II" },
+      { "ma": "III.6", "ten": "Nhà để xe (ngầm và nổi)", "capToiThieu": "II" }
+    ]
+  },
+  "nhomDuAn": {
+    "nguon": "Luật Đầu tư công 58/2024/QH15, Điều 8, 9, 10, 11 (Luật Xây dựng 2025 Điều 17 khoản 2 điểm b). Cần đối chiếu văn bản hợp nhất mới nhất.",
+    "quanTrongQuocGia": 30000,
+    "khoan": {
+      "K2": { "ten": "Giao thông (cầu, cảng, sân bay, đường sắt, quốc lộ); công nghiệp điện; khai thác dầu khí; hóa chất, phân bón, xi măng; chế tạo máy, luyện kim; khai thác, chế biến khoáng sản; xây dựng khu nhà ở", "A": 4600, "B": 240 },
+      "K3": { "ten": "Giao thông khác; thủy lợi; cấp thoát nước, xử lý rác, HTKT khác; kỹ thuật điện; sản xuất thiết bị thông tin, điện tử; hóa dược; sản xuất vật liệu; công trình cơ khí; bưu chính, viễn thông", "A": 3000, "B": 160 },
+      "K4": { "ten": "Nông, lâm, diêm nghiệp, thủy sản; vườn quốc gia; hạ tầng khu đô thị mới; công nghiệp khác", "A": 2000, "B": 120 },
+      "K5": { "ten": "Y tế, văn hóa, giáo dục; nghiên cứu khoa học, công nghệ thông tin; kho tàng; du lịch, thể thao; xây dựng dân dụng", "A": 1600, "B": 90 }
+    },
+    "luonNhomA": "Điều 9 khoản 1: dự án sản xuất chất độc hại, chất nổ; dự án hạ tầng khu công nghiệp, khu chế xuất, khu công nghệ cao (không phân biệt tổng mức đầu tư)"
+  },
+  "baoCaoKTKT": {
+    "canCu": "NĐ 217/2026/NĐ-CP Điều 27 khoản 2, 3",
+    "tongMucToiDa": 40000000000,
+    "ghiChu": "Tổng mức đầu tư không quá 40 tỷ đồng, không bao gồm chi phí bồi thường, giải phóng mặt bằng, tiền sử dụng đất (điểm b). Người quyết định đầu tư vẫn được quyết định lập BCNCKT; khi đó không thẩm định tại cơ quan chuyên môn (khoản 3)."
+  },
+  "thoiGianThamDinh": {
+    "canCu": "NĐ 217/2026/NĐ-CP Điều 37 khoản 1",
+    "QuanTrongQuocGia": { "coCapI": "không quá 60 ngày", "conLai": "không quá 60 ngày" },
+    "A": { "coCapI": "không quá 25 ngày làm việc", "conLai": "không quá 20 ngày làm việc" },
+    "B": { "coCapI": "không quá 20 ngày làm việc", "conLai": "không quá 16 ngày làm việc" },
+    "C": { "coCapI": "không quá 15 ngày làm việc", "conLai": "không quá 12 ngày làm việc" }
+  },
+  "matDoXayDung": {
+    "canCu": "QCVN 01:2021/BXD mục 2.5.3 (thay bằng QCVN 01:2026/BXD từ 01/01/2027)",
+    "toiDa": 0.70,
+    "toiDaTren5SanSanXuat": 0.60
+  }
+}

@@ -1,0 +1,20 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- Chương trình Windows: mở Giấy chứng nhận đăng ký đầu tư (PDF scan → OCR tiếng Việt của Windows), nhập công trình, xem và xuất kết quả.
+       TFM có số phiên bản Windows để gọi Windows.Data.Pdf và Windows.Media.Ocr. Build được trên Linux nhờ EnableWindowsTargeting, chạy trên Windows 10/11. -->
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net8.0-windows10.0.19041.0</TargetFramework>
+    <EnableWindowsTargeting>true</EnableWindowsTargeting>
+    <SupportedOSPlatformVersion>10.0.17763.0</SupportedOSPlatformVersion>
+    <AssemblyName>CapPhep</AssemblyName>
+    <RootNamespace>CapPhep.UngDung</RootNamespace>
+  </PropertyGroup>
+  <ItemGroup>
+    <!-- WinForms qua FrameworkReference (giống NhaXuong.Revit) để build được cả bằng SDK Linux không có WindowsDesktop. -->
+    <FrameworkReference Include="Microsoft.WindowsDesktop.App.WindowsForms" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\CapPhep.Core\CapPhep.Core.csproj" />
+    <ProjectReference Include="..\CapPhep.TepTin\CapPhep.TepTin.csproj" />
+  </ItemGroup>
+</Project>

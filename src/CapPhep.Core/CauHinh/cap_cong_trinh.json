@@ -1,0 +1,150 @@
+{
+  "nguon": "Thông tư 34/2026/TT-BXD ngày 25/6/2026 (hiệu lực 01/7/2026) – Điều 2, Điều 3, Phụ lục I, Phụ lục II",
+  "ghiChuNguong": "Mỗi tiêu chí là danh sách bậc xét từ cấp cao xuống thấp: giá trị > 'tu' (hoặc ≥ khi 'baoGom' = true) thì lấy cấp đó; bậc cuối 'tu' = null là cấp còn lại. Bỏ qua tiêu chí khi không có số liệu.",
+  "phuLucII": [
+    {
+      "ma": "2.1",
+      "ten": "Nhà, kết cấu dạng nhà; công trình nhiều tầng có sàn; kết cấu nhịp lớn dạng khung",
+      "canCu": "TT 34/2026/TT-BXD, Phụ lục II, Bảng 2, mục 2.1",
+      "tieuChi": [
+        {
+          "truong": "ChieuCao", "ten": "Chiều cao (m)",
+          "ghiChu": "H* = 150 m với nhà nhóm F1.2, F1.3, F4.2, F4.3 và nhà hỗn hợp (chiều cao PCCC theo QCVN 06); H* = 200 m với trường hợp khác (Ghi chú 1, 2 mục 2.1)",
+          "bac": [
+            { "cap": "DacBiet", "tu": "H*" },
+            { "cap": "I", "tu": 75 },
+            { "cap": "II", "tu": 28 },
+            { "cap": "III", "tu": 6 },
+            { "cap": "IV", "tu": null }
+          ]
+        },
+        {
+          "truong": "SoTang", "ten": "Số tầng cao",
+          "bac": [
+            { "cap": "DacBiet", "tu": 50 },
+            { "cap": "I", "tu": 25, "baoGom": true },
+            { "cap": "II", "tu": 8, "baoGom": true },
+            { "cap": "III", "tu": 2, "baoGom": true },
+            { "cap": "IV", "tu": null }
+          ]
+        },
+        {
+          "truong": "TongDienTichSan", "ten": "Tổng diện tích sàn (m²)",
+          "bac": [
+            { "cap": "I", "tu": 30000 },
+            { "cap": "II", "tu": 10000 },
+            { "cap": "III", "tu": 1000, "baoGom": true },
+            { "cap": "IV", "tu": null }
+          ]
+        },
+        {
+          "truong": "NhipLonNhat", "ten": "Nhịp kết cấu lớn nhất (m)",
+          "bac": [
+            { "cap": "DacBiet", "tu": 200 },
+            { "cap": "I", "tu": 100, "baoGom": true },
+            { "cap": "II", "tu": 50, "baoGom": true },
+            { "cap": "III", "tu": 15, "baoGom": true },
+            { "cap": "IV", "tu": null }
+          ]
+        },
+        {
+          "truong": "DoSauNgam", "ten": "Độ sâu ngầm (m)",
+          "bac": [
+            { "cap": "II", "tu": 18 },
+            { "cap": "III", "tu": 6, "baoGom": true },
+            { "cap": "IV", "tu": null }
+          ]
+        },
+        {
+          "truong": "SoTangHam", "ten": "Số tầng ngầm",
+          "boQuaKhiBang0": true,
+          "bac": [
+            { "cap": "I", "tu": 5, "baoGom": true },
+            { "cap": "II", "tu": 2, "baoGom": true },
+            { "cap": "III", "tu": 1, "baoGom": true }
+          ]
+        }
+      ]
+    },
+    {
+      "ma": "2.4",
+      "ten": "Kết cấu dạng bể chứa, si lô (bể, giếng chứa chất lỏng, khí, vật liệu rời; tháp nước…)",
+      "canCu": "TT 34/2026/TT-BXD, Phụ lục II, Bảng 2, mục 2.4",
+      "tieuChi": [
+        {
+          "truong": "ChieuCao", "ten": "Chiều cao kết cấu chứa (m)",
+          "bac": [
+            { "cap": "I", "tu": 75, "baoGom": true },
+            { "cap": "II", "tu": 28 },
+            { "cap": "III", "tu": 6, "baoGom": true },
+            { "cap": "IV", "tu": null }
+          ]
+        },
+        {
+          "truong": "DoSauNgam", "ten": "Độ sâu ngầm (m)",
+          "bac": [
+            { "cap": "I", "tu": 18 },
+            { "cap": "II", "tu": 6 },
+            { "cap": "III", "tu": 3 },
+            { "cap": "IV", "tu": null }
+          ]
+        }
+      ],
+      "ghiChu": "Chưa đưa tiêu chí dung tích chứa vào cấu hình; kết cấu chứa hóa chất nguy hiểm: tăng một cấp, không thấp hơn cấp II."
+    }
+  ],
+  "phuLucI": [
+    { "ma": "1.1.1.1", "ten": "Nhà trẻ, trường mẫu giáo, trường mầm non", "canCu": "TT 34/2026 Phụ lục I Bảng 1.1 mục 1.1.1.1", "capCoDinh": "III" },
+    { "ma": "1.1.1.2", "ten": "Trường tiểu học", "donVi": "học sinh", "canCu": "TT 34/2026 Phụ lục I Bảng 1.1 mục 1.1.1.2",
+      "bac": [ { "cap": "II", "tu": 700, "baoGom": true }, { "cap": "III", "tu": null } ] },
+    { "ma": "1.1.1.3", "ten": "Trường THCS, THPT, trường phổ thông nhiều cấp học", "donVi": "học sinh", "canCu": "TT 34/2026 Phụ lục I Bảng 1.1 mục 1.1.1.3",
+      "bac": [ { "cap": "II", "tu": 1350, "baoGom": true }, { "cap": "III", "tu": null } ] },
+    { "ma": "1.1.1.4", "ten": "Cơ sở giáo dục đại học, cao đẳng, trung cấp, trung tâm giáo dục nghề nghiệp", "donVi": "sinh viên", "canCu": "TT 34/2026 Phụ lục I Bảng 1.1 mục 1.1.1.4",
+      "bac": [ { "cap": "I", "tu": 8000 }, { "cap": "II", "tu": 5000, "baoGom": true }, { "cap": "III", "tu": null } ] },
+    { "ma": "1.1.2.1", "ten": "Bệnh viện đa khoa, chuyên khoa", "donVi": "giường bệnh lưu trú", "canCu": "TT 34/2026 Phụ lục I Bảng 1.1 mục 1.1.2.1",
+      "bac": [ { "cap": "DacBiet", "tu": 1000 }, { "cap": "I", "tu": 500, "baoGom": true }, { "cap": "II", "tu": 250, "baoGom": true }, { "cap": "III", "tu": null } ] },
+    { "ma": "1.1.3.2", "ten": "Nhà thi đấu, tập luyện có khán đài", "donVi": "nghìn chỗ", "canCu": "TT 34/2026 Phụ lục I Bảng 1.1 mục 1.1.3.2",
+      "bac": [ { "cap": "DacBiet", "tu": 7.5 }, { "cap": "I", "tu": 5, "baoGom": true }, { "cap": "II", "tu": 2, "baoGom": true }, { "cap": "III", "tu": null } ] },
+    { "ma": "1.1.4.1", "ten": "Trung tâm hội nghị, nhà văn hóa, câu lạc bộ, vũ trường…", "donVi": "nghìn người", "canCu": "TT 34/2026 Phụ lục I Bảng 1.1 mục 1.1.4.1",
+      "bac": [ { "cap": "DacBiet", "tu": 3 }, { "cap": "I", "tu": 1.2 }, { "cap": "II", "tu": 0.3 }, { "cap": "III", "tu": null } ] },
+    { "ma": "1.1.5", "ten": "Chợ", "donVi": "điểm kinh doanh", "canCu": "TT 34/2026 Phụ lục I Bảng 1.1 mục 1.1.5",
+      "bac": [ { "cap": "III", "tu": 400 }, { "cap": "IV", "tu": null } ] },
+    { "ma": "1.1.6", "ten": "Công trình tôn giáo", "canCu": "TT 34/2026 Phụ lục I Bảng 1.1 mục 1.1.6", "capCoDinh": "III" },
+    { "ma": "1.2.2.3", "ten": "Nhà máy chế tạo máy động lực và máy nông nghiệp", "donVi": "nghìn sản phẩm/năm", "canCu": "TT 34/2026 Phụ lục I Bảng 1.2 mục 1.2.2.3",
+      "bac": [ { "cap": "I", "tu": 5 }, { "cap": "II", "tu": 2.5, "baoGom": true }, { "cap": "III", "tu": null } ] },
+    { "ma": "1.2.2.4", "ten": "Nhà máy chế tạo máy công cụ và thiết bị công nghiệp", "donVi": "nghìn sản phẩm/năm", "canCu": "TT 34/2026 Phụ lục I Bảng 1.2 mục 1.2.2.4",
+      "bac": [ { "cap": "I", "tu": 1 }, { "cap": "II", "tu": 0.5, "baoGom": true }, { "cap": "III", "tu": null } ] },
+    { "ma": "1.2.2.5", "ten": "Nhà máy chế tạo thiết bị nâng hạ", "donVi": "nghìn tấn sản phẩm/năm", "canCu": "TT 34/2026 Phụ lục I Bảng 1.2 mục 1.2.2.5",
+      "bac": [ { "cap": "I", "tu": 200 }, { "cap": "II", "tu": null } ] },
+    { "ma": "1.2.2.7", "ten": "Nhà máy chế tạo thiết bị toàn bộ", "donVi": "nghìn tấn thiết bị/năm", "canCu": "TT 34/2026 Phụ lục I Bảng 1.2 mục 1.2.2.7",
+      "bac": [ { "cap": "I", "tu": 10 }, { "cap": "II", "tu": 5, "baoGom": true }, { "cap": "III", "tu": null } ] },
+    { "ma": "1.2.7.1a", "ten": "Nhà máy sữa", "donVi": "triệu lít/năm", "canCu": "TT 34/2026 Phụ lục I Bảng 1.2 mục 1.2.7.1 a",
+      "bac": [ { "cap": "I", "tu": 100 }, { "cap": "II", "tu": 30, "baoGom": true }, { "cap": "III", "tu": null } ] },
+    { "ma": "1.2.7.1b", "ten": "Nhà máy sản xuất bánh kẹo, mỳ ăn liền", "donVi": "nghìn tấn sản phẩm/năm", "canCu": "TT 34/2026 Phụ lục I Bảng 1.2 mục 1.2.7.1 b",
+      "bac": [ { "cap": "I", "tu": 25 }, { "cap": "II", "tu": 5, "baoGom": true }, { "cap": "III", "tu": null } ] },
+    { "ma": "1.2.7.1d", "ten": "Nhà máy sản xuất rượu, bia, nước giải khát", "donVi": "triệu lít/năm", "canCu": "TT 34/2026 Phụ lục I Bảng 1.2 mục 1.2.7.1 d",
+      "bac": [ { "cap": "I", "tu": 100 }, { "cap": "II", "tu": 25, "baoGom": true }, { "cap": "III", "tu": null } ] },
+    { "ma": "1.2.7.2a", "ten": "Nhà máy xơ sợi", "donVi": "nghìn tấn sản phẩm/năm", "canCu": "TT 34/2026 Phụ lục I Bảng 1.2 mục 1.2.7.2 a",
+      "bac": [ { "cap": "I", "tu": 75 }, { "cap": "II", "tu": 30, "baoGom": true }, { "cap": "III", "tu": null } ] },
+    { "ma": "1.2.7.2b", "ten": "Nhà máy dệt", "donVi": "triệu m² sản phẩm/năm", "canCu": "TT 34/2026 Phụ lục I Bảng 1.2 mục 1.2.7.2 b",
+      "bac": [ { "cap": "I", "tu": 25 }, { "cap": "II", "tu": 5, "baoGom": true }, { "cap": "III", "tu": null } ] },
+    { "ma": "1.2.7.2c", "ten": "Nhà máy in, nhuộm (dệt, may)", "donVi": "triệu m² sản phẩm/năm", "canCu": "TT 34/2026 Phụ lục I Bảng 1.2 mục 1.2.7.2 c",
+      "bac": [ { "cap": "I", "tu": 35 }, { "cap": "II", "tu": 10, "baoGom": true }, { "cap": "III", "tu": null } ] },
+    { "ma": "1.2.7.2d", "ten": "Nhà máy sản xuất các sản phẩm may", "donVi": "triệu sản phẩm/năm", "canCu": "TT 34/2026 Phụ lục I Bảng 1.2 mục 1.2.7.2 d",
+      "bac": [ { "cap": "I", "tu": 10 }, { "cap": "II", "tu": 2, "baoGom": true }, { "cap": "III", "tu": null } ] },
+    { "ma": "1.2.7.2đ", "ten": "Nhà máy thuộc da và sản xuất sản phẩm từ da", "donVi": "triệu sản phẩm/năm", "canCu": "TT 34/2026 Phụ lục I Bảng 1.2 mục 1.2.7.2 đ",
+      "bac": [ { "cap": "I", "tu": 12 }, { "cap": "II", "tu": 1, "baoGom": true }, { "cap": "III", "tu": null } ] },
+    { "ma": "1.2.7.2e", "ten": "Nhà máy sản xuất các sản phẩm nhựa", "donVi": "nghìn tấn sản phẩm/năm", "canCu": "TT 34/2026 Phụ lục I Bảng 1.2 mục 1.2.7.2 e",
+      "bac": [ { "cap": "I", "tu": 15 }, { "cap": "II", "tu": 2, "baoGom": true }, { "cap": "III", "tu": null } ] },
+    { "ma": "1.2.7.2g", "ten": "Nhà máy sản xuất đồ sành sứ, thủy tinh", "donVi": "nghìn tấn sản phẩm/năm", "canCu": "TT 34/2026 Phụ lục I Bảng 1.2 mục 1.2.7.2 g",
+      "bac": [ { "cap": "I", "tu": 25 }, { "cap": "II", "tu": 3, "baoGom": true }, { "cap": "III", "tu": null } ] },
+    { "ma": "1.2.7.2h", "ten": "Nhà máy bột giấy và giấy", "donVi": "nghìn tấn sản phẩm/năm", "canCu": "TT 34/2026 Phụ lục I Bảng 1.2 mục 1.2.7.2 h",
+      "bac": [ { "cap": "I", "tu": 100 }, { "cap": "II", "tu": 60, "baoGom": true }, { "cap": "III", "tu": null } ] },
+    { "ma": "1.2.7.2k", "ten": "Nhà máy sản xuất/lắp ráp điện tử, điện lạnh", "donVi": "nghìn sản phẩm/năm", "canCu": "TT 34/2026 Phụ lục I Bảng 1.2 mục 1.2.7.2 k",
+      "bac": [ { "cap": "I", "tu": 300 }, { "cap": "II", "tu": 100, "baoGom": true }, { "cap": "III", "tu": null } ] },
+    { "ma": "1.2.7.2l", "ten": "Nhà máy chế tạo linh kiện, phụ tùng thông tin và điện tử", "donVi": "triệu sản phẩm/năm", "canCu": "TT 34/2026 Phụ lục I Bảng 1.2 mục 1.2.7.2 l",
+      "bac": [ { "cap": "I", "tu": 400 }, { "cap": "II", "tu": 300, "baoGom": true }, { "cap": "III", "tu": null } ] },
+    { "ma": "1.2.7.3a", "ten": "Nhà máy chế biến thủy, hải sản", "donVi": "tấn nguyên liệu/ngày", "canCu": "TT 34/2026 Phụ lục I Bảng 1.2 mục 1.2.7.3 a",
+      "bac": [ { "cap": "I", "tu": 300 }, { "cap": "II", "tu": 100, "baoGom": true }, { "cap": "III", "tu": null } ] }
+  ]
+}

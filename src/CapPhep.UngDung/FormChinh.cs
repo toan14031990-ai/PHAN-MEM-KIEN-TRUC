@@ -1,0 +1,536 @@
+using System;
+using System.Collections.Generic;
+using System.ComponentModel;
+using System.Drawing;
+using System.Globalization;
+using System.IO;
+using System.Linq;
+using System.Text;
+using System.Windows.Forms;
+using CapPhep.Core.BaoCao;
+using CapPhep.Core.CauHinh;
+using CapPhep.Core.DocTep;
+using CapPhep.Core.MoHinh;
+using CapPhep.Core.QuyTac;
+using CapPhep.TepTin;
+
+namespace CapPhep.UngDung
+{
+    /// <summary>
+    /// Cửa sổ chính: 3 trang
+    ///  1. Giấy chứng nhận: mở tệp GCN (PDF scan thì OCR), sửa thông tin dự án.
+    ///  2. Công trình: bảng công trình + gian phòng của công trình đang chọn.
+    ///  3. Kết quả: hạng cháy nổ, cấp công trình, nhóm dự án, loại báo cáo, thẩm định, giấy phép, PCCC, danh mục hồ sơ.
+    /// </summary>
+    internal sealed class FormChinh : Form
+    {
+        private static readonly CultureInfo Vi = CultureInfo.GetCultureInfo("vi-VN");
+        private readonly CauHinhCapPhep _ch;
+        private HoSoDuAn _hs = new HoSoDuAn();
+        private KetQuaPhanLoai? _kq;
+        private string? _tepHoSo;
+
+        // Trang GCN
+        private readonly TextBox _txtChu = new TextBox { Multiline = true, ScrollBars = ScrollBars.Both, WordWrap = false, Dock = DockStyle.Fill, Font = new Font("Consolas", 9.5f) };
+        private readonly TextBox _txtMa = new TextBox(), _txtTen = new TextBox(), _txtNhaDauTu = new TextBox(), _txtDiaDiem = new TextBox(), _txtTenKhu = new TextBox();
+        private readonly TextBox _txtDienTichDat = new TextBox(), _txtVon = new TextBox(), _txtChiPhiDat = new TextBox(), _txtTongMuc = new TextBox(), _txtNganhChinh = new TextBox(), _txtSoSan = new TextBox();
+        private readonly ComboBox _cboKhuVuc = new ComboBox { DropDownStyle = ComboBoxStyle.DropDownList };
+        private readonly ComboBox _cboHinhThuc = new ComboBox { DropDownStyle = ComboBoxStyle.DropDownList };
+        private readonly ComboBox _cboCongViec = new ComboBox { DropDownStyle = ComboBoxStyle.DropDownList };
+        private readonly CheckBox _chkQuocHoi = new CheckBox { Text = "Quốc hội / Thủ tướng chấp thuận chủ trương đầu tư", AutoSize = true };
+        private readonly CheckBox _chkHaTangKcn = new CheckBox { Text = "Dự án hạ tầng khu công nghiệp, khu chế xuất", AutoSize = true };
+        private readonly CheckBox _chkDocHai = new CheckBox { Text = "Sản xuất chất độc hại, chất nổ", AutoSize = true };
+        private readonly CheckBox _chkDacBiet = new CheckBox { Text = "Công trình bí mật nhà nước, khẩn cấp, tạm, đất quốc phòng an ninh (miễn phép điểm a)", AutoSize = true };
+        private readonly CheckBox _chkThueXuong = new CheckBox { Text = "Thuê nhà xưởng có sẵn", AutoSize = true };
+        private readonly DataGridView _luoiMucTieu = TaoLuoi();
+
+        // Trang công trình
+        private readonly DataGridView _luoiCongTrinh = TaoLuoi();
+        private readonly DataGridView _luoiGianPhong = TaoLuoi();
+        private readonly Label _lblGianPhong = new Label { Dock = DockStyle.Top, Height = 22, TextAlign = ContentAlignment.MiddleLeft, Font = new Font("Segoe UI", 9f, FontStyle.Bold) };
+        private BindingList<CongTrinh> _dsCongTrinh = new BindingList<CongTrinh>();
+        private BindingList<MucTieu> _dsMucTieu = new BindingList<MucTieu>();
+
+        // Trang kết quả
+        private readonly TextBox _txtTomTat = new TextBox { Multiline = true, ReadOnly = true, Dock = DockStyle.Top, Height = 150, Font = new Font("Segoe UI", 10.5f, FontStyle.Bold), BackColor = Color.FromArgb(240, 246, 255), ScrollBars = ScrollBars.Vertical };
+        private readonly DataGridView _luoiKetQua = TaoLuoi();
+        private readonly TextBox _txtHoSo = new TextBox { Multiline = true, ReadOnly = true, Dock = DockStyle.Fill, ScrollBars = ScrollBars.Vertical, Font = new Font("Segoe UI", 9.5f) };
+
+        private readonly TabControl _tab = new TabControl { Dock = DockStyle.Fill };
+        private readonly ToolStripStatusLabel _trangThai = new ToolStripStatusLabel { Spring = true, TextAlign = ContentAlignment.MiddleLeft };
+
+        public FormChinh(string? tepMo)
+        {
+            _ch = CauHinhCapPhep.Doc(Path.Combine(AppContext.BaseDirectory, "CauHinh"));
+            Text = "Phân loại hồ sơ cấp phép xây dựng – NĐ 217/2026, Luật XD 135/2025, TT 34/2026, NĐ 105/2025";
+            Font = new Font("Segoe UI", 9.5f);
+            Size = new Size(1350, 860);
+            StartPosition = FormStartPosition.CenterScreen;
+            KeyPreview = true;
+
+            Controls.Add(_tab);
+            Controls.Add(TaoThanhCongCu());
+            var tt = new StatusStrip();
+            tt.Items.Add(_trangThai);
+            Controls.Add(tt);
+
+            _tab.TabPages.Add(TaoTrangGcn());
+            _tab.TabPages.Add(TaoTrangCongTrinh());
+            _tab.TabPages.Add(TaoTrangKetQua());
+
+            KeyDown += (s, e) => { if (e.KeyCode == Keys.F5) { PhanLoai(); e.Handled = true; } };
+            NapHoSo(new HoSoDuAn());
+            _trangThai.Text = NhanDangChu.CoTiengViet
+                ? "Sẵn sàng. Mở Giấy chứng nhận đăng ký đầu tư (PDF, Word, ảnh) hoặc hồ sơ đã lưu (.json)."
+                : "Chưa có gói nhận dạng chữ tiếng Việt của Windows: PDF scan sẽ đọc sai dấu. Xem Trợ giúp → Cài OCR tiếng Việt.";
+            if (tepMo != null) Shown += async (s, e) => await MoTepAsync(tepMo);
+        }
+
+        // ================================================================ dựng giao diện
+        /// <summary>Đặt vạch chia theo tỉ lệ sau khi cửa sổ đã có kích thước (đặt sớm WinForms báo lỗi vì SplitContainer còn 150×100).</summary>
+        private void DatVachChia(SplitContainer tach, double tiLe)
+        {
+            void Dat()
+            {
+                int tong = tach.Orientation == Orientation.Vertical ? tach.Width : tach.Height;
+                int d = (int)(tong * tiLe);
+                if (d > tach.Panel1MinSize && d < tong - tach.Panel2MinSize) tach.SplitterDistance = d;
+            }
+            Load += (s, e) => Dat();
+            tach.VisibleChanged += (s, e) => { if (tach.Visible && tach.Tag == null) { tach.Tag = 1; Dat(); } };
+        }
+
+        private static DataGridView TaoLuoi() => new DataGridView
+        {
+            Dock = DockStyle.Fill,
+            AutoGenerateColumns = false,
+            AllowUserToAddRows = true,
+            AllowUserToDeleteRows = true,
+            RowHeadersWidth = 28,
+            BackgroundColor = SystemColors.Window,
+            ColumnHeadersHeightSizeMode = DataGridViewColumnHeadersHeightSizeMode.AutoSize,
+            EditMode = DataGridViewEditMode.EditOnKeystrokeOrF2,
+        };
+
+        private ToolStrip TaoThanhCongCu()
+        {
+            var ts = new ToolStrip { GripStyle = ToolStripGripStyle.Hidden, Padding = new Padding(4), ImageScalingSize = new Size(16, 16) };
+            ToolStripButton Nut(string t, EventHandler h) { var b = new ToolStripButton(t) { DisplayStyle = ToolStripItemDisplayStyle.Text }; b.Click += h; ts.Items.Add(b); return b; }
+            Nut("Mở GCN / hồ sơ…", async (s, e) =>
+            {
+                using var dlg = new OpenFileDialog
+                {
+                    Filter = "Giấy chứng nhận hoặc hồ sơ|*.pdf;*.docx;*.txt;*.jpg;*.jpeg;*.png;*.tif;*.tiff;*.json|Tất cả|*.*",
+                    Title = "Mở Giấy chứng nhận đăng ký đầu tư hoặc hồ sơ đã lưu",
+                };
+                if (dlg.ShowDialog(this) == DialogResult.OK) await MoTepAsync(dlg.FileName);
+            });
+            Nut("Hồ sơ mới", (s, e) => { _tepHoSo = null; _txtChu.Clear(); NapHoSo(new HoSoDuAn()); });
+            Nut("Lưu hồ sơ…", (s, e) => LuuHoSo());
+            ts.Items.Add(new ToolStripSeparator());
+            var pl = Nut("▶ Phân loại (F5)", (s, e) => PhanLoai());
+            pl.Font = new Font(pl.Font, FontStyle.Bold);
+            ts.Items.Add(new ToolStripSeparator());
+            Nut("Xuất Word…", (s, e) => Xuat(".docx"));
+            Nut("Xuất Markdown…", (s, e) => Xuat(".md"));
+            ts.Items.Add(new ToolStripSeparator());
+            var tg = new ToolStripDropDownButton("Trợ giúp") { DisplayStyle = ToolStripItemDisplayStyle.Text };
+            tg.DropDownItems.Add("Cài OCR tiếng Việt…", null, (s, e) => HuongDanOcr());
+            tg.DropDownItems.Add("Mở thư mục cấu hình ngưỡng (JSON)…", null, (s, e) => MoThuMucCauHinh());
+            tg.DropDownItems.Add("Căn cứ pháp lý…", null, (s, e) => MessageBox.Show(this,
+                "Nghị định 217/2026/NĐ-CP (dự án, thẩm định, giấy phép)\nLuật Xây dựng 135/2025/QH15\nThông tư 34/2026/TT-BXD (cấp công trình)\n" +
+                "Luật Đầu tư công 58/2024/QH15 (nhóm dự án)\nNghị định 105/2025/NĐ-CP, Phụ lục III thay bởi NĐ 347/2026/NĐ-CP (thẩm định PCCC)\n" +
+                "QCVN 06:2022/BXD sửa đổi 1:2023 (hạng nguy hiểm cháy nổ)\nQCVN 01:2021/BXD (mật độ xây dựng)\n\n" +
+                "Kết quả là gợi ý để kỹ sư kiểm tra, không thay văn bản của cơ quan có thẩm quyền.", "Căn cứ pháp lý"));
+            ts.Items.Add(tg);
+            return ts;
+        }
+
+        private TabPage TaoTrangGcn()
+        {
+            var trang = new TabPage("1. Giấy chứng nhận đầu tư");
+            var tach = new SplitContainer { Dock = DockStyle.Fill };
+            DatVachChia(tach, 0.40);
+            trang.Controls.Add(tach);
+
+            var nutDoc = new Button { Text = "Đọc lại thông tin từ chữ bên dưới →", Dock = DockStyle.Top, Height = 32 };
+            nutDoc.Click += (s, e) => DocTuChu(_txtChu.Text, giuCongTrinh: true);
+            var ghiChu = new Label
+            {
+                Dock = DockStyle.Top, Height = 38, ForeColor = Color.DimGray,
+                Text = "Chữ lấy từ tệp GCN (bản scan được nhận dạng bằng OCR của Windows). Có thể sửa lỗi chính tả rồi bấm Đọc lại.",
+            };
+            tach.Panel1.Controls.Add(_txtChu);
+            tach.Panel1.Controls.Add(nutDoc);
+            tach.Panel1.Controls.Add(ghiChu);
+
+            var bang = new TableLayoutPanel { Dock = DockStyle.Fill, ColumnCount = 2, AutoScroll = true, Padding = new Padding(6) };
+            bang.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 230));
+            bang.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100));
+            void Dong(string nhan, Control c, int cao = 0)
+            {
+                bang.RowCount++;
+                bang.RowStyles.Add(cao > 0 ? new RowStyle(SizeType.Absolute, cao) : new RowStyle(SizeType.AutoSize));
+                var l = new Label { Text = nhan, AutoSize = false, Dock = DockStyle.Fill, TextAlign = ContentAlignment.MiddleLeft };
+                c.Dock = DockStyle.Fill;
+                bang.Controls.Add(l);
+                bang.Controls.Add(c);
+            }
+            void DongDon(Control c) { bang.RowCount++; bang.RowStyles.Add(new RowStyle(SizeType.AutoSize)); bang.Controls.Add(new Label()); bang.Controls.Add(c); }
+
+            foreach (var k in (KhuVuc[])Enum.GetValues(typeof(KhuVuc))) _cboKhuVuc.Items.Add(new MucChon<KhuVuc>(k, PhanLoaiDuAn.TenKhuVuc(k)));
+            foreach (var h in (HinhThucDauTu[])Enum.GetValues(typeof(HinhThucDauTu))) _cboHinhThuc.Items.Add(new MucChon<HinhThucDauTu>(h, PhanLoaiDuAn.TenHinhThuc(h)));
+            foreach (var c in (LoaiCongViec[])Enum.GetValues(typeof(LoaiCongViec))) _cboCongViec.Items.Add(new MucChon<LoaiCongViec>(c, TenCongViec(c)));
+
+            Dong("Mã số dự án", _txtMa);
+            Dong("Tên dự án", _txtTen);
+            Dong("Nhà đầu tư", _txtNhaDauTu);
+            Dong("Địa điểm", _txtDiaDiem);
+            Dong("Khu vực xây dựng", _cboKhuVuc);
+            Dong("Tên khu / cụm công nghiệp", _txtTenKhu);
+            _luoiMucTieu.Columns.Add(CotChu("NoiDung", "Mục tiêu (nội dung)", 360));
+            _luoiMucTieu.Columns.Add(CotChu("MaVSIC", "Mã VSIC", 80));
+            Dong("Mục tiêu dự án", _luoiMucTieu, 130);
+            Dong("Mã ngành chính (nếu muốn chọn)", _txtNganhChinh);
+            Dong("Diện tích đất (m²)", _txtDienTichDat);
+            Dong("Tổng vốn đầu tư (đồng)", _txtVon);
+            Dong("Tổng mức đầu tư xây dựng (đồng)", _txtTongMuc);
+            Dong("Chi phí bồi thường, GPMB, tiền đất (đồng)", _txtChiPhiDat);
+            Dong("Hình thức đầu tư", _cboHinhThuc);
+            Dong("Loại công việc", _cboCongViec);
+            Dong("Số sàn sản xuất (xét mật độ)", _txtSoSan);
+            DongDon(_chkThueXuong);
+            DongDon(_chkQuocHoi);
+            DongDon(_chkHaTangKcn);
+            DongDon(_chkDocHai);
+            DongDon(_chkDacBiet);
+            bang.RowCount++; bang.RowStyles.Add(new RowStyle(SizeType.Percent, 100));
+            tach.Panel2.Controls.Add(bang);
+            return trang;
+        }
+
+        private TabPage TaoTrangCongTrinh()
+        {
+            var trang = new TabPage("2. Công trình");
+            var tach = new SplitContainer { Dock = DockStyle.Fill, Orientation = Orientation.Horizontal };
+            DatVachChia(tach, 0.58);
+            trang.Controls.Add(tach);
+
+            var ghiChu = new Label
+            {
+                Dock = DockStyle.Top, Height = 40, ForeColor = Color.DimGray,
+                Text = "Mỗi dòng một công trình. Đánh dấu công trình chính (dùng xác định thẩm quyền thẩm định). Để trống Hạng cháy nổ nếu muốn phần mềm tính từ gian phòng " +
+                       "hoặc gợi ý theo ngành. Khối tích để trống thì ước tính = diện tích xây dựng × chiều cao.",
+            };
+            var g = _luoiCongTrinh;
+            g.Columns.Add(CotChu(nameof(CongTrinh.Ten), "Tên công trình", 200));
+            var cotLoai = new DataGridViewComboBoxColumn
+            {
+                DataPropertyName = nameof(CongTrinh.Loai), HeaderText = "Loại công trình", Width = 220,
+                DataSource = _ch.LoaiCongTrinh.ToList(), DisplayMember = nameof(LoaiCongTrinhCauHinh.Ten), ValueMember = nameof(LoaiCongTrinhCauHinh.Ma),
+                FlatStyle = FlatStyle.Flat,
+            };
+            g.Columns.Add(cotLoai);
+            g.Columns.Add(new DataGridViewCheckBoxColumn { DataPropertyName = nameof(CongTrinh.LaCongTrinhChinh), HeaderText = "Công trình chính", Width = 70 });
+            g.Columns.Add(CotSo(nameof(CongTrinh.SoTang), "Số tầng nổi", "0"));
+            g.Columns.Add(CotSo(nameof(CongTrinh.ChieuCao), "Chiều cao (m)"));
+            g.Columns.Add(CotSo(nameof(CongTrinh.TongDienTichSan), "Tổng DT sàn (m²)"));
+            g.Columns.Add(CotSo(nameof(CongTrinh.DienTichXayDung), "DT xây dựng (m²)"));
+            g.Columns.Add(CotSo(nameof(CongTrinh.NhipLonNhat), "Nhịp lớn nhất (m)"));
+            g.Columns.Add(CotSo(nameof(CongTrinh.SoTangHam), "Số tầng hầm", "0"));
+            g.Columns.Add(CotSo(nameof(CongTrinh.DoSauNgam), "Độ sâu ngầm (m)"));
+            g.Columns.Add(CotSo(nameof(CongTrinh.KhoiTich), "Khối tích (m³)"));
+            g.Columns.Add(CotChu(nameof(CongTrinh.HangChayNo), "Hạng cháy nổ (A–E)", 70));
+            g.Columns.Add(new DataGridViewCheckBoxColumn { DataPropertyName = nameof(CongTrinh.CoChuaChayTuDong), HeaderText = "Chữa cháy tự động", Width = 70 });
+            g.Columns.Add(CotChu(nameof(CongTrinh.MaPhuLucI), "Mã Phụ lục I TT34 (nếu có)", 90));
+            g.Columns.Add(CotSo(nameof(CongTrinh.CongSuat), "Công suất (theo PL I)"));
+            g.Columns.Add(CotSo(nameof(CongTrinh.DienApKV), "Điện áp (kV)"));
+            g.SelectionChanged += (s, e) => HienGianPhong();
+            g.DataError += (s, e) => { _trangThai.Text = "Giá trị không hợp lệ: " + e.Exception?.Message; e.ThrowException = false; };
+            tach.Panel1.Controls.Add(g);
+            tach.Panel1.Controls.Add(ghiChu);
+
+            var p = _luoiGianPhong;
+            p.Columns.Add(CotChu(nameof(GianPhong.Ten), "Gian phòng / khu vực", 260));
+            p.Columns.Add(CotSo(nameof(GianPhong.DienTich), "Diện tích (m²)"));
+            p.Columns.Add(CotChu(nameof(GianPhong.Hang), "Hạng (A, B, C1–C4, D, E)", 90));
+            p.Columns.Add(CotSo(nameof(GianPhong.TaiTrongChay), "Tải trọng cháy (MJ/m²)"));
+            p.Columns.Add(new DataGridViewCheckBoxColumn { DataPropertyName = nameof(GianPhong.CoChuaChayTuDong), HeaderText = "Chữa cháy tự động", Width = 70 });
+            p.DataError += (s, e) => { _trangThai.Text = "Giá trị không hợp lệ: " + e.Exception?.Message; e.ThrowException = false; };
+            tach.Panel2.Controls.Add(p);
+            tach.Panel2.Controls.Add(_lblGianPhong);
+            return trang;
+        }
+
+        private TabPage TaoTrangKetQua()
+        {
+            var trang = new TabPage("3. Kết quả");
+            var tach = new SplitContainer { Dock = DockStyle.Fill };
+            DatVachChia(tach, 0.70);
+            trang.Controls.Add(tach);
+            var r = _luoiKetQua;
+            r.AllowUserToAddRows = false; r.AllowUserToDeleteRows = false; r.ReadOnly = true;
+            r.RowHeadersVisible = false;
+            r.AutoSizeRowsMode = DataGridViewAutoSizeRowsMode.AllCells;
+            r.DefaultCellStyle.WrapMode = DataGridViewTriState.True;
+            r.Columns.Add(new DataGridViewTextBoxColumn { HeaderText = "Nội dung", Width = 210 });
+            r.Columns.Add(new DataGridViewTextBoxColumn { HeaderText = "Kết quả", Width = 260 });
+            r.Columns.Add(new DataGridViewTextBoxColumn { HeaderText = "Căn cứ", Width = 220 });
+            r.Columns.Add(new DataGridViewTextBoxColumn { HeaderText = "Giải thích", AutoSizeMode = DataGridViewAutoSizeColumnMode.Fill });
+            tach.Panel1.Controls.Add(r);
+            tach.Panel1.Controls.Add(_txtTomTat);
+            tach.Panel2.Controls.Add(_txtHoSo);
+            tach.Panel2.Controls.Add(new Label { Text = "Danh mục hồ sơ cần chuẩn bị", Dock = DockStyle.Top, Height = 24, Font = new Font("Segoe UI", 9.5f, FontStyle.Bold) });
+            return trang;
+        }
+
+        private static DataGridViewTextBoxColumn CotChu(string thuocTinh, string tieuDe, int rong) =>
+            new DataGridViewTextBoxColumn { DataPropertyName = thuocTinh, HeaderText = tieuDe, Width = rong };
+
+        private static DataGridViewTextBoxColumn CotSo(string thuocTinh, string tieuDe, string dang = "#,##0.##") => new DataGridViewTextBoxColumn
+        {
+            DataPropertyName = thuocTinh, HeaderText = tieuDe, Width = 85,
+            DefaultCellStyle = { Format = dang, FormatProvider = Vi, Alignment = DataGridViewContentAlignment.MiddleRight },
+        };
+
+        private static string TenCongViec(LoaiCongViec c) => c switch
+        {
+            LoaiCongViec.XayMoi => "Xây dựng mới",
+            LoaiCongViec.SuaChuaCaiTao => "Sửa chữa, cải tạo (thay đổi kết cấu, công năng, quy mô)",
+            LoaiCongViec.SuaChuaBenTrong => "Sửa chữa, cải tạo bên trong (không đổi kết cấu chịu lực, công năng)",
+            LoaiCongViec.DiDoi => "Di dời công trình",
+            LoaiCongViec.CoThoiHan => "Xây dựng có thời hạn",
+            _ => c.ToString(),
+        };
+
+        private sealed class MucChon<T>
+        {
+            public MucChon(T giaTri, string ten) { GiaTri = giaTri; Ten = ten; }
+            public T GiaTri { get; }
+            public string Ten { get; }
+            public override string ToString() => Ten;
+        }
+
+        private static void Chon<T>(ComboBox c, T giaTri)
+        {
+            foreach (var m in c.Items)
+                if (m is MucChon<T> mc && EqualityComparer<T>.Default.Equals(mc.GiaTri, giaTri)) { c.SelectedItem = m; return; }
+        }
+
+        private static T LayChon<T>(ComboBox c, T macDinh) => c.SelectedItem is MucChon<T> m ? m.GiaTri : macDinh;
+
+        // ================================================================ dữ liệu ↔ giao diện
+        private static string So(double v) => v == 0 ? "" : v.ToString("#,##0.##", Vi);
+        private static double DocSo(TextBox t) => string.IsNullOrWhiteSpace(t.Text) ? 0 : DocGiayChungNhan.DocSo(t.Text);
+
+        private void NapHoSo(HoSoDuAn hs)
+        {
+            _hs = hs;
+            _txtMa.Text = hs.MaSoDuAn; _txtTen.Text = hs.TenDuAn; _txtNhaDauTu.Text = hs.NhaDauTu; _txtDiaDiem.Text = hs.DiaDiem; _txtTenKhu.Text = hs.TenKhu;
+            _txtDienTichDat.Text = So(hs.DienTichDat); _txtVon.Text = So(hs.TongVonDauTu); _txtChiPhiDat.Text = So(hs.ChiPhiBoiThuongVaTienDat);
+            _txtTongMuc.Text = hs.TongMucDauTuXayDung == null ? "" : So(hs.TongMucDauTuXayDung.Value);
+            _txtNganhChinh.Text = hs.MaNganhChinh ?? "";
+            _txtSoSan.Text = hs.SoSanSanXuat?.ToString(Vi) ?? "";
+            Chon(_cboKhuVuc, hs.KhuVuc); Chon(_cboHinhThuc, hs.HinhThucDauTu); Chon(_cboCongViec, hs.LoaiCongViec);
+            _chkQuocHoi.Checked = hs.QuocHoiThuTuongChapThuan; _chkHaTangKcn.Checked = hs.LaHaTangKhuCongNghiep; _chkDocHai.Checked = hs.SanXuatChatDocHaiChatNo;
+            _chkDacBiet.Checked = hs.TruongHopDacBietMienPhep; _chkThueXuong.Checked = hs.ThueNhaXuongCoSan;
+
+            _dsMucTieu = new BindingList<MucTieu>(hs.MucTieu);
+            _luoiMucTieu.DataSource = _dsMucTieu;
+            _dsCongTrinh = new BindingList<CongTrinh>(hs.CongTrinh);
+            _luoiCongTrinh.DataSource = _dsCongTrinh;
+            HienGianPhong();
+        }
+
+        private HoSoDuAn LayHoSo()
+        {
+            _luoiCongTrinh.EndEdit(); _luoiGianPhong.EndEdit(); _luoiMucTieu.EndEdit();
+            var hs = _hs;
+            hs.MaSoDuAn = _txtMa.Text.Trim(); hs.TenDuAn = _txtTen.Text.Trim(); hs.NhaDauTu = _txtNhaDauTu.Text.Trim(); hs.DiaDiem = _txtDiaDiem.Text.Trim(); hs.TenKhu = _txtTenKhu.Text.Trim();
+            hs.DienTichDat = DocSo(_txtDienTichDat); hs.TongVonDauTu = DocSo(_txtVon); hs.ChiPhiBoiThuongVaTienDat = DocSo(_txtChiPhiDat);
+            hs.TongMucDauTuXayDung = string.IsNullOrWhiteSpace(_txtTongMuc.Text) ? (double?)null : DocSo(_txtTongMuc);
+            hs.MaNganhChinh = string.IsNullOrWhiteSpace(_txtNganhChinh.Text) ? null : _txtNganhChinh.Text.Trim();
+            hs.SoSanSanXuat = int.TryParse(_txtSoSan.Text.Trim(), out var ss) ? ss : (int?)null;
+            hs.KhuVuc = LayChon(_cboKhuVuc, KhuVuc.KhuCongNghiep); hs.HinhThucDauTu = LayChon(_cboHinhThuc, HinhThucDauTu.DauTuKinhDoanh); hs.LoaiCongViec = LayChon(_cboCongViec, LoaiCongViec.XayMoi);
+            hs.QuocHoiThuTuongChapThuan = _chkQuocHoi.Checked; hs.LaHaTangKhuCongNghiep = _chkHaTangKcn.Checked; hs.SanXuatChatDocHaiChatNo = _chkDocHai.Checked;
+            hs.TruongHopDacBietMienPhep = _chkDacBiet.Checked; hs.ThueNhaXuongCoSan = _chkThueXuong.Checked;
+            hs.MucTieu.RemoveAll(m => string.IsNullOrWhiteSpace(m.MaVSIC) && string.IsNullOrWhiteSpace(m.NoiDung));
+            hs.CongTrinh.RemoveAll(c => string.IsNullOrWhiteSpace(c.Ten) && c.TongDienTichSan == 0);
+            foreach (var c in hs.CongTrinh)
+            {
+                if (string.IsNullOrWhiteSpace(c.Loai)) c.Loai = "NhaSanXuat";
+                if (string.IsNullOrWhiteSpace(c.HangChayNo)) c.HangChayNo = null;
+                c.GianPhong.RemoveAll(g => string.IsNullOrWhiteSpace(g.Ten) && g.DienTich == 0);
+            }
+            return hs;
+        }
+
+        private void HienGianPhong()
+        {
+            var ct = _luoiCongTrinh.CurrentRow?.DataBoundItem as CongTrinh;
+            if (ct == null)
+            {
+                _luoiGianPhong.DataSource = null;
+                _luoiGianPhong.Enabled = false;
+                _lblGianPhong.Text = "Gian phòng: chọn một công trình ở bảng trên";
+                return;
+            }
+            _luoiGianPhong.Enabled = true;
+            _luoiGianPhong.DataSource = new BindingList<GianPhong>(ct.GianPhong);
+            _lblGianPhong.Text = $"Gian phòng của: {(ct.Ten == "" ? "(chưa đặt tên)" : ct.Ten)} – dùng để tính hạng cháy nổ của nhà theo QCVN 06 Phụ lục C (C.2)";
+        }
+
+        // ================================================================ mở, lưu
+        private async System.Threading.Tasks.Task MoTepAsync(string duongDan)
+        {
+            var duoi = Path.GetExtension(duongDan).ToLowerInvariant();
+            Cursor = Cursors.WaitCursor;
+            try
+            {
+                if (duoi == ".json")
+                {
+                    NapHoSo(BaoCaoVanBan.DocHoSo(duongDan));
+                    _tepHoSo = duongDan;
+                    _txtChu.Clear();
+                    _trangThai.Text = "Đã mở hồ sơ " + Path.GetFileName(duongDan);
+                    PhanLoai();
+                    return;
+                }
+                string chu = "";
+                bool laAnh = duoi is ".jpg" or ".jpeg" or ".png" or ".tif" or ".tiff" or ".bmp";
+                if (!laAnh) chu = DocChuTuTep.Doc(duongDan);
+                if (laAnh || (duoi == ".pdf" && !DocChuTuTep.CoLopChu(chu)))
+                {
+                    var tienDo = new Progress<string>(t => _trangThai.Text = t);
+                    var (ocr, ngonNgu) = await NhanDangChu.DocAsync(duongDan, tienDo);
+                    chu = ocr;
+                    _trangThai.Text = $"Đã nhận dạng chữ (OCR {ngonNgu}). Kiểm tra lại các ô thông tin.";
+                }
+                _txtChu.Text = chu.Replace("\r\n", "\n").Replace("\n", Environment.NewLine);
+                DocTuChu(chu, giuCongTrinh: true);
+                _tepHoSo = null;
+                _tab.SelectedIndex = 0;
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show(this, ex.Message, "Không mở được tệp", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+            }
+            finally { Cursor = Cursors.Default; }
+        }
+
+        private void DocTuChu(string chu, bool giuCongTrinh)
+        {
+            var cu = LayHoSo();
+            var r = DocGiayChungNhan.Doc(chu);
+            if (giuCongTrinh && cu.CongTrinh.Count > 0) r.HoSo.CongTrinh = cu.CongTrinh;
+            NapHoSo(r.HoSo);
+            var tb = new StringBuilder();
+            tb.Append($"Đọc được {r.DaDoc.Count} mục");
+            if (r.ChuaDoc.Count > 0) tb.Append(". Chưa đọc được, cần nhập tay: " + string.Join(", ", r.ChuaDoc));
+            _trangThai.Text = tb.ToString();
+        }
+
+        private void LuuHoSo()
+        {
+            var hs = LayHoSo();
+            using var dlg = new SaveFileDialog { Filter = "Hồ sơ dự án (*.json)|*.json", FileName = _tepHoSo != null ? Path.GetFileName(_tepHoSo) : TenTep(hs) + ".json" };
+            if (dlg.ShowDialog(this) != DialogResult.OK) return;
+            BaoCaoVanBan.GhiHoSo(hs, dlg.FileName);
+            _tepHoSo = dlg.FileName;
+            _trangThai.Text = "Đã lưu " + dlg.FileName;
+        }
+
+        private static string TenTep(HoSoDuAn hs)
+        {
+            var ten = string.IsNullOrWhiteSpace(hs.TenDuAn) ? "ho_so_du_an" : hs.TenDuAn;
+            foreach (var c in Path.GetInvalidFileNameChars()) ten = ten.Replace(c, '_');
+            return ten.Length > 80 ? ten.Substring(0, 80) : ten;
+        }
+
+        // ================================================================ phân loại, xuất
+        private void PhanLoai()
+        {
+            try
+            {
+                var hs = LayHoSo();
+                _kq = new PhanLoaiDuAn(_ch).PhanLoai(hs);
+                NapHoSo(hs);
+                HienKetQua(_kq);
+                _tab.SelectedIndex = 2;
+                _trangThai.Text = "Đã phân loại. " + (_kq.CanhBao.Count > 0 ? _kq.CanhBao.Count + " cảnh báo." : "");
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show(this, ex.Message, "Lỗi phân loại", MessageBoxButtons.OK, MessageBoxIcon.Error);
+            }
+        }
+
+        private void HienKetQua(KetQuaPhanLoai kq)
+        {
+            _txtTomTat.Text = string.Join(Environment.NewLine, BaoCaoVanBan.TomTat(kq).Concat(kq.CanhBao.Select(c => "⚠ " + c)));
+            var r = _luoiKetQua;
+            r.Rows.Clear();
+            var dam = new Font(r.Font, FontStyle.Bold);
+            foreach (var n in kq.Nhom)
+            {
+                int i = r.Rows.Add(n.Ten, "", "", "");
+                var dong = r.Rows[i];
+                dong.DefaultCellStyle.BackColor = Color.FromArgb(31, 78, 121);
+                dong.DefaultCellStyle.ForeColor = Color.White;
+                dong.DefaultCellStyle.Font = dam;
+                foreach (var d in n.Dong)
+                {
+                    i = r.Rows.Add(d.TieuDe, d.GiaTri, d.CanCu, d.GiaiThich);
+                    if (d.MucDo == MucDo.CanhBao) r.Rows[i].DefaultCellStyle.BackColor = Color.FromArgb(255, 228, 225);
+                    else if (d.MucDo == MucDo.LuuY) r.Rows[i].DefaultCellStyle.BackColor = Color.FromArgb(255, 248, 220);
+                }
+            }
+            _txtHoSo.Text = string.Join(Environment.NewLine, kq.DanhMucHoSo);
+        }
+
+        private void Xuat(string duoi)
+        {
+            if (_kq == null) PhanLoai();
+            if (_kq == null) return;
+            using var dlg = new SaveFileDialog
+            {
+                Filter = duoi == ".docx" ? "Word (*.docx)|*.docx" : "Markdown (*.md)|*.md",
+                FileName = "Ket_qua_phan_loai_" + TenTep(_kq.HoSo) + duoi,
+            };
+            if (dlg.ShowDialog(this) != DialogResult.OK) return;
+            try
+            {
+                if (duoi == ".docx") XuatWord.Ghi(_kq, dlg.FileName);
+                else File.WriteAllText(dlg.FileName, BaoCaoVanBan.Markdown(_kq), Encoding.UTF8);
+                _trangThai.Text = "Đã xuất " + dlg.FileName;
+                if (MessageBox.Show(this, "Đã xuất. Mở tệp ngay?", "Xuất kết quả", MessageBoxButtons.YesNo) == DialogResult.Yes)
+                    System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo(dlg.FileName) { UseShellExecute = true });
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show(this, ex.Message, "Không xuất được", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+            }
+        }
+
+        // ================================================================ trợ giúp
+        private void HuongDanOcr()
+        {
+            var tb = (NhanDangChu.CoTiengViet ? "Máy đã có gói nhận dạng chữ tiếng Việt.\n\n" : "Máy CHƯA có gói nhận dạng chữ tiếng Việt.\n\n") +
+                     "Cài bằng PowerShell (Run as Administrator):\n\n" + NhanDangChu.LenhCaiTiengViet +
+                     "\n\nHoặc: Settings → Time & Language → Language → Add a language → Tiếng Việt.\n\nBấm OK để chép lệnh vào bộ nhớ tạm.";
+            if (MessageBox.Show(this, tb, "Cài OCR tiếng Việt", MessageBoxButtons.OKCancel, MessageBoxIcon.Information) == DialogResult.OK)
+                Clipboard.SetText(NhanDangChu.LenhCaiTiengViet);
+        }
+
+        private void MoThuMucCauHinh()
+        {
+            var thuMuc = Path.Combine(AppContext.BaseDirectory, "CauHinh");
+            Directory.CreateDirectory(thuMuc);
+            MessageBox.Show(this,
+                "Các ngưỡng theo luật (cấp công trình, nhóm dự án, diện thẩm định PCCC, ngành VSIC…) nằm trong tệp JSON có ghi nguồn.\n\n" +
+                "Muốn sửa: chép tệp JSON tương ứng (cap_cong_trinh.json, loai_cong_trinh.json, nganh_vsic.json, quy_tac.json) vào thư mục:\n" + thuMuc +
+                "\nrồi sửa; khởi động lại chương trình để dùng tệp mới. Thư mục trống thì dùng bản cài sẵn.", "Cấu hình ngưỡng");
+            System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo(thuMuc) { UseShellExecute = true });
+        }
+    }
+}

@@ -1,0 +1,14 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- Lõi phần mềm phân loại hồ sơ cấp phép xây dựng: mô hình hồ sơ, bộ quy tắc theo Luật XD 2025, NĐ 217/2026,
+       TT 34/2026, QCVN 06:2022 (SĐ1:2023), NĐ 105/2025 (sửa bởi NĐ 347/2026), Luật Đầu tư công. Ngưỡng nằm trong CauHinh/*.json. -->
+  <PropertyGroup>
+    <TargetFramework>netstandard2.0</TargetFramework>
+    <RootNamespace>CapPhep.Core</RootNamespace>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="System.Text.Json" Version="8.0.5" />
+  </ItemGroup>
+  <ItemGroup>
+    <EmbeddedResource Include="CauHinh\*.json" LogicalName="CapPhep.Core.CauHinh.%(Filename)%(Extension)" />
+  </ItemGroup>
+</Project>
