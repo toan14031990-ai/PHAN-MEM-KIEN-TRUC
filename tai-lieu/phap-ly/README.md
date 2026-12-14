@@ -6,7 +6,8 @@
 | `ND-217-2026-ND-CP.md` | Như trên, chuyển sang Markdown để tra cứu, tìm kiếm | Chuyển tự động bằng pandoc, đối chiếu bản .docx khi trích dẫn |
 | `Luat-135-2025-QH15.docx` / `.md` | Luật Xây dựng số 135/2025/QH15 ngày 10/12/2025 (hiệu lực 01/7/2026) | Bản gốc anh Toản gửi + bản Markdown |
 | `TT-01-2021-TT-BXD_QCVN-01-2021.doc` / `.md` | Thông tư 01/2021/TT-BXD ban hành QCVN 01:2021/BXD về Quy hoạch xây dựng | Sẽ được thay bằng QCVN 01:2026/BXD (TT 46/2026/TT-BXD) từ 01/01/2027 |
-| `QCVN-06-2022-BXD_SuaDoi1-2023.txt` | QCVN 06:2022/BXD kèm Sửa đổi 1:2023, an toàn cháy cho nhà và công trình | Bản chữ trích từ PDF anh gửi, đối chiếu PDF gốc khi trích dẫn số liệu |
+| `QCVN-06-2022-BXD_SuaDoi1-2023.txt` | QCVN 06:2022/BXD đã lồng Sửa đổi 1:2023 (bản đầy đủ), an toàn cháy cho nhà và công trình | Bản chữ trích từ PDF anh gửi; **bản chính để tra Phụ lục C, H** |
+| `QCVN-06-2022-BXD_SuaDoi1-2023.docx` / `.md` | Văn bản Sửa đổi 1:2023 (chỉ các nội dung sửa đổi, bổ sung) | Dùng để đối chiếu điểm nào đã sửa |
 
 ## Các điều dùng để phân loại
 
