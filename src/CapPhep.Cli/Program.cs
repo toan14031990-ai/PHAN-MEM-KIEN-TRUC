@@ -57,6 +57,13 @@ namespace CapPhep.Cli
             if (md != null) { File.WriteAllText(md, BaoCaoVanBan.Markdown(kq), Encoding.UTF8); Console.WriteLine("Đã ghi " + md); }
             var docx = TuyChon(args, "--docx");
             if (docx != null) { XuatWord.Ghi(kq, docx); Console.WriteLine("Đã ghi " + docx); }
+            var boHoSo = TuyChon(args, "--hoso");
+            if (boHoSo != null)
+            {
+                var x = XuatBoHoSo.Xuat(kq, boHoSo, false, thuMuc == null ? CauHinhCapPhep.MacDinh() : CauHinhCapPhep.Doc(thuMuc));
+                Console.WriteLine("Đã lập bộ hồ sơ: " + x.ThuMuc);
+                foreach (var v in x.VanBan) Console.WriteLine("  " + v.TenTep);
+            }
             return 0;
         }
 
@@ -95,7 +102,7 @@ namespace CapPhep.Cli
             Console.WriteLine("Phân loại hồ sơ cấp phép xây dựng (NĐ 217/2026, Luật XD 135/2025, TT 34/2026, NĐ 105/2025)");
             Console.WriteLine("  capphep docgcn <gcn.pdf|.docx|.txt> [-o ho_so.json]");
             Console.WriteLine("  capphep chinhta <van_ban.txt> [-o da_sua.txt]");
-            Console.WriteLine("  capphep phanloai <ho_so.json> [--docx ket_qua.docx] [--md ket_qua.md] [--cauhinh thu_muc_json]");
+            Console.WriteLine("  capphep phanloai <ho_so.json> [--docx ket_qua.docx] [--md ket_qua.md] [--hoso thu_muc_luu_bo_ho_so] [--cauhinh thu_muc_json]");
             return 1;
         }
     }

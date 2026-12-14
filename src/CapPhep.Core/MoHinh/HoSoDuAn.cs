@@ -71,6 +71,21 @@ namespace CapPhep.Core.MoHinh
         public string MaSoDuAn { get; set; } = "";
         public string TenDuAn { get; set; } = "";
         public string NhaDauTu { get; set; } = "";
+        /// <summary>Mã số doanh nghiệp (số Giấy chứng nhận đăng ký doanh nghiệp) của nhà đầu tư – dùng cho đơn, tờ trình.</summary>
+        public string MaSoDoanhNghiep { get; set; } = "";
+        /// <summary>Địa chỉ trụ sở nhà đầu tư.</summary>
+        public string DiaChiTruSo { get; set; } = "";
+        public string NguoiDaiDien { get; set; } = "";
+        public string ChucVuNguoiDaiDien { get; set; } = "";
+        public string SoDienThoai { get; set; } = "";
+        /// <summary>Cơ quan cấp Giấy chứng nhận đăng ký đầu tư (ví dụ Ban Quản lý các KCN tỉnh …).</summary>
+        public string CoQuanCapGcn { get; set; } = "";
+        /// <summary>Tiến độ thực hiện dự án ghi trong Giấy chứng nhận.</summary>
+        public string TienDoThucHien { get; set; } = "";
+        /// <summary>Thời hạn hoạt động của dự án ghi trong Giấy chứng nhận.</summary>
+        public string ThoiHanHoatDong { get; set; } = "";
+        /// <summary>Đơn vị tư vấn lập dự án / thiết kế (nếu đã chọn).</summary>
+        public string DonViTuVan { get; set; } = "";
         public string DiaDiem { get; set; } = "";
         public KhuVuc KhuVuc { get; set; } = KhuVuc.KhuCongNghiep;
         public string TenKhu { get; set; } = "";

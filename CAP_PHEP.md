@@ -69,13 +69,16 @@ Còn thiếu / cần đối chiếu: văn bản gốc NĐ 347/2026 (mới tra tr
 | 14/12/2026 | Kiểm thử | 53 bài đạt (ví dụ TT 34 PL III, C.2 QCVN 06, kịch bản dự án, đọc GCN, 3 hồ sơ mẫu `mau/cap_phep`) |
 
 | 14/12/2026 | Chạy trên máy anh: OCR Windows không có tiếng Việt (mất dấu, đọc 0 mục) → chuyển sang Tesseract + `vie.traineddata` (tải khi build); bộ đọc GCN tìm nhãn trên bản bỏ dấu | GCN thật đọc đủ 8 mục trên máy anh (~18 giây/3 trang); 55 bài kiểm thử đạt |
+| 14/12/2026 | Gói tự chứa (.NET, tessdata, VC++ DLL); kiểm tra chính tả tiếng Việt offline (`CapPhep.Core.ChinhTa`) | "thành phố", "Gia Bình II"… tự sửa; chữ nghi ngờ tô đỏ |
+| 14/12/2026 | Trang 3 tự phân loại khi mở; nhà xưởng mẫu (3 tầng, cao 25 m, 80 × 150 m) tô cam đến khi nhập số thật; trang 2 ghi rõ Rộng/Dài là của từng nhà, nút Thêm xưởng/kho/văn phòng/nhà khác, Nhân bản, Xóa | đã chạy trên máy anh |
+| 14/12/2026 | **Xuất bộ hồ sơ Word** (`CapPhep.TepTin/XuatBoHoSo.cs`, nút ở thanh công cụ và trang 3, CLI `--hoso`): chọn văn bản theo kết quả phân loại, điền sẵn; **chữ đỏ = phần mềm tự điền (anh yêu cầu để kiểm tra), nền vàng = còn thiếu**; trang 1 thêm MSDN, địa chỉ, người đại diện, chức vụ, điện thoại, cơ quan cấp GCN, tiến độ, thời hạn, đơn vị tư vấn (đọc từ GCN nếu có) | 88 bài kiểm thử đạt |
 
 ### Cấu trúc mã
 
 - `src/CapPhep.Core/CauHinh/*.json`: mọi ngưỡng theo luật, có ghi nguồn (nhúng vào dll; đặt bản sửa vào thư mục `CauHinh` cạnh exe để ghi đè).
 - `src/CapPhep.Core/QuyTac/`: `XacDinhCapCongTrinh`, `XacDinhHangChayNo`, `PhanLoaiDuAn` (luồng chính).
 - `src/CapPhep.Core/DocTep/DocGiayChungNhan.cs`: tách thông tin từ chữ của GCN.
-- `src/CapPhep.TepTin/`: lấy chữ từ .pdf/.docx/.txt, xuất Word.
+- `src/CapPhep.TepTin/`: lấy chữ từ .pdf/.docx/.txt, xuất Word; `XuatBoHoSo` + `VanBanWord` lập bộ hồ sơ (đánh dấu «đỏ» ‹vàng› ⟦đậm⟧ ⟨nghiêng⟩).
 - `src/CapPhep.Cli/`: `capphep docgcn <gcn> -o ho_so.json`, `capphep phanloai ho_so.json --docx kq.docx`.
 - `src/CapPhep.UngDung/`: WinForms 3 trang (GCN, công trình + gian phòng, kết quả). OCR: Tesseract tiếng Việt (`tessdata/vie.traineddata`, gói NuGet Tesseract 5.2.0, cần VC++ 2015–2022 x64), dự phòng `Windows.Media.Ocr`. `CapPhep.exe --ocr gcn.pdf ra.txt` để thử OCR không cần giao diện.
 - Đóng gói: `.\capphep.ps1` → `phat-hanh\CapPhep\CapPhep.exe`.
@@ -88,15 +91,27 @@ Còn thiếu / cần đối chiếu: văn bản gốc NĐ 347/2026 (mới tra tr
 - không cần quyền Administrator; giải nén `CapPhep.zip` ở đâu cũng chạy.
 Khi sửa phần OCR hoặc đóng gói, phải giữ đủ các điều trên.
 
+### Bộ hồ sơ xuất ra (theo kết quả phân loại)
+| Văn bản | Khi nào | Mẫu / căn cứ |
+|---|---|---|
+| 00 Danh mục bộ hồ sơ | luôn | tóm tắt kết quả, danh sách tệp, hồ sơ cần chuẩn bị thêm, cách kiểm tra |
+| 01 Kết quả phân loại | luôn | báo cáo phân loại có căn cứ |
+| Văn bản đề nghị thẩm định BC KTKT + khung thuyết minh BC KTKT | chỉ lập BC KTKT | Mẫu 04 PL I NĐ 217; Luật XD Đ25, NĐ 217 Đ30 k1 (a–q) |
+| Tờ trình thẩm định BCNCKT | BCNCKT thẩm định tại cơ quan chuyên môn | Mẫu 01 PL I NĐ 217 |
+| Văn bản đề nghị thẩm định BCNCKT + khung thuyết minh BCNCKT | lập BCNCKT | Mẫu 05 PL I NĐ 217; Luật XD Đ24 k2, NĐ 217 Đ29 k2 |
+| Đề nghị thẩm định thiết kế PCCC | có nhà thuộc diện thẩm định PCCC | Mẫu PC11 NĐ 105/2025, Đ9 k4 |
+| Đơn đề nghị cấp GPXD | không miễn phép | Mẫu 01 PL II NĐ 217 (1 nhà: mục 4.1/4.5; nhiều nhà: mục 4.7 Dự án); tài liệu kèm theo Đ57 k1 |
+| Thông báo khởi công | luôn (trừ trường hợp đặc biệt Đ43 k2 a) | Luật XD Đ43 k3, Đ48 k1 đ; **NĐ 217 không có mẫu** – soạn theo nội dung luật; miễn phép thì kèm hồ sơ tương ứng hồ sơ GPXD |
+
 ### Bảo mật hồ sơ khách hàng
 Repo công khai: **không commit** bản gốc GCN, đơn thẩm định, tên công ty thật. Bản gốc chỉ để trong thư mục dự án riêng (`/mnt/project-files/ho-so-mau/`). Dữ liệu mẫu trong repo đã ẩn danh ("CÔNG TY TNHH MẪU A/B/C").
 
 ## 5. Việc còn lại
 
-1. Anh dùng thử bản `Downloads\\CapPhep-v2` trên máy; sửa lỗi theo phản hồi (chính tả OCR nhỏ còn sót ở dòng Quy mô).
+1. Anh dùng thử bản mới (gói zip trong thread, chạy ở máy công ty); sửa lỗi theo phản hồi. Còn một dòng rác OCR "4 AẠ . | 2599" ở khung chữ bên trái.
 2. Đối chiếu: bản gốc NĐ 347/2026 (Phụ lục III mới); bản hợp nhất Luật ĐTC 81/VBHN-VPQH; nhà ăn có tính là "nhà hàng" trong Phụ lục III PCCC không.
 3. NĐ 105 Phụ lục I, II, VII (cơ sở thuộc diện quản lý PCCC, bảo hiểm cháy nổ bắt buộc): chưa đưa vào kết quả.
 4. Hồ sơ mẫu thêm: kho hóa chất hạng A, văn phòng cao tầng ngoài KCN.
-5. Xuất PDF (hiện có Word, Markdown); mẫu tờ trình/đơn đề nghị theo NĐ 217, mẫu PC11.
+5. Xuất PDF (hiện có Word, Markdown). Bộ hồ sơ: anh kiểm tra nội dung các mẫu; thẩm quyền PCCC (Cục C07 hay Công an tỉnh) đang ghi gợi ý Công an tỉnh; thông báo khởi công dùng mẫu địa phương nếu có.
 6. Giao diện giống phần mềm PCCC cũ của anh (cần anh chỉ chỗ để).
 7. QCVN 01:2026 có hiệu lực 01/01/2027: cập nhật ngưỡng mật độ.

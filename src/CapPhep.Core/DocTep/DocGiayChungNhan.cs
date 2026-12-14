@@ -39,6 +39,8 @@ namespace CapPhep.Core.DocTep
             hs.TenDuAn = Regex.Replace(hs.TenDuAn, @"\s*M[ãa] ?ng[àa]nh.*$", "", Op).Trim();
             hs.DiaDiem = Gon(Lay(t, f, @"dia diem thuc hien du an\s*[:;]\s*(.+?)(?=\n\s*\d\s*\.|\n\s*\(|$)", RegexOptions.Singleline) ?? "").TrimEnd('.', '-', '—', ' ');
 
+            DocThongTinNhaDauTu(t, f, hs);
+
             // Mục tiêu: các dòng có mã VSIC 4 chữ số trong phần "Mục tiêu".
             int iMt = Tim(f, @"muc tieu");
             int iQm = Tim(f, @"quy mo (cua )?du an", iMt < 0 ? 0 : iMt);
@@ -79,6 +81,8 @@ namespace CapPhep.Core.DocTep
 
             Ghi(kq, "Mã số dự án", hs.MaSoDuAn);
             Ghi(kq, "Nhà đầu tư", hs.NhaDauTu);
+            Ghi(kq, "Mã số doanh nghiệp", hs.MaSoDoanhNghiep);
+            Ghi(kq, "Địa chỉ trụ sở", hs.DiaChiTruSo);
             Ghi(kq, "Tên dự án", hs.TenDuAn);
             Ghi(kq, "Địa điểm", hs.DiaDiem);
             Ghi(kq, "Mục tiêu (mã VSIC)", hs.MucTieu.Count > 0 ? string.Join(", ", hs.MucTieu.Select(m => m.MaVSIC)) : "");
@@ -86,6 +90,30 @@ namespace CapPhep.Core.DocTep
             Ghi(kq, "Diện tích đất", hs.DienTichDat > 0 ? hs.DienTichDat.ToString("#,##0.##", CultureInfo.GetCultureInfo("vi-VN")) + " m²" : "");
             Ghi(kq, "Tổng vốn đầu tư", hs.TongVonDauTu > 0 ? hs.TongVonDauTu.ToString("#,##0", CultureInfo.GetCultureInfo("vi-VN")) + " đồng" : "");
             return kq;
+        }
+
+        /// <summary>Thông tin nhà đầu tư, tiến độ, thời hạn, cơ quan cấp: dùng để điền đơn, tờ trình (không ảnh hưởng phân loại).</summary>
+        private static void DocThongTinNhaDauTu(string t, string f, HoSoDuAn hs)
+        {
+            hs.MaSoDoanhNghiep = Regex.Replace(Lay(t, f, @"(?:ma so doanh nghiep|giay chung nhan dang ky doanh nghiep|ma so thue)[^0-9\n:;]{0,12}[:;]?\s*([0-9][0-9 \.\-]{8,14}[0-9])") ?? "", @"[\s\.]", "");
+            hs.DiaChiTruSo = Gon(Lay(t, f, @"dia chi(?: tru so(?: chinh)?| lien lac)?\s*[:;]\s*([^\n]+(?:\n(?!\s*(dien thoai|so dien thoai|email|fax|dai dien|nguoi dai dien|ho (va )?ten|dang ky|chuc|thong tin|dieu|\d+\s*\.))[^\n:]{0,80})?)") ?? "").TrimEnd('.', ';', ',', ' ');
+            hs.SoDienThoai = Gon(Lay(t, f, @"dien thoai\s*[:;]\s*([0-9\.\(\)\+ ]{8,20}[0-9])") ?? "");
+            var dd = Lay(t, f, @"(?:dai dien theo phap luat|nguoi dai dien(?: theo phap luat)?|ho (?:va )?ten)\s*[:;]\s*(?:ong|ba)?\s*([^\n;,:]{4,60})");
+            if (dd != null)
+            {
+                dd = Regex.Replace(dd, @"\s*(Chức (danh|vụ)|Sinh ngày|Giới tính|Quốc tịch|CCCD|Số định danh).*$", "", Op);
+                hs.NguoiDaiDien = Gon(Regex.Replace(dd, @"^(Ông|Bà)\s+", "", Op)).TrimEnd('.');
+            }
+            hs.ChucVuNguoiDaiDien = Gon(Lay(t, f, @"chuc (?:danh|vu)\s*[:;]\s*([^\n;,]{2,50})") ?? "").TrimEnd('.');
+            hs.TienDoThucHien = Gon(Lay(t, f, @"tien do (?:thuc hien )?(?:du an|dau tu)[^:\n]{0,40}[:;]\s*(.{3,600}?)(?=\n\s*\d{1,2}\s*\.\s|\n\s*dieu \d|$)", RegexOptions.Singleline) ?? "").TrimEnd('.', ';');
+            hs.ThoiHanHoatDong = Gon(Lay(t, f, @"thoi han hoat dong(?: cua du an)?\s*[:;]\s*(.{3,300}?)(?=\n\s*\d{1,2}\s*\.\s|\n\s*dieu \d|$)", RegexOptions.Singleline) ?? "").TrimEnd('.', ';');
+            var cq = Lay(t, f, @"(?:^|\n)\s*((?:ban quan ly|so ke hoach va dau tu|so tai chinh|uy ban nhan dan)[^\n]{3,90})\s*\n\s*chung nhan");
+            if (cq == null)
+            {
+                var m = Regex.Match(f, @"(?:^|\n)\s*(ban quan ly (?:cac )?khu [^\n]{3,80})\s*(?=\n)", Op);
+                if (m.Success) cq = t.Substring(m.Groups[1].Index, m.Groups[1].Length);
+            }
+            hs.CoQuanCapGcn = Gon(cq ?? "");
         }
 
         private static string Gon(string s) => Regex.Replace(s, @"\s+", " ").Trim().Trim('|', '!', '¡', ' ');
@@ -107,7 +135,9 @@ namespace CapPhep.Core.DocTep
                 var m = Regex.Match(f, @"\b" + mau + @"\b[^,;\n]*");
                 if (!m.Success) continue;
                 string ten = goc.Length >= m.Index + m.Length ? goc.Substring(m.Index, m.Length) : m.Value;
-                return (k, CultureInfo.GetCultureInfo("vi-VN").TextInfo.ToTitleCase(ten.Trim().ToLowerInvariant()));
+                var tenHoa = CultureInfo.GetCultureInfo("vi-VN").TextInfo.ToTitleCase(ten.Trim().ToLowerInvariant());
+                tenHoa = Regex.Replace(tenHoa, @"\b(Ii|Iii|Iv|Vi|Vii|Viii|Ix|Xi|Xii)\b", m2 => m2.Value.ToUpperInvariant());
+                return (k, tenHoa);
             }
             if (Regex.IsMatch(f, @"\b(phuong|thanh pho|thi xa|quan)\b")) return (KhuVuc.DoThi, "");
             return null;

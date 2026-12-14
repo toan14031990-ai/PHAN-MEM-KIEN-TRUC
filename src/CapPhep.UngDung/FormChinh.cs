@@ -36,6 +36,8 @@ namespace CapPhep.UngDung
         private readonly ToolTip _goiY = new ToolTip { AutoPopDelay = 15000 };
         private static readonly Color MauNghiNgo = Color.FromArgb(255, 242, 204);
         private readonly TextBox _txtMa = new TextBox(), _txtTen = new TextBox(), _txtNhaDauTu = new TextBox(), _txtDiaDiem = new TextBox(), _txtTenKhu = new TextBox();
+        private readonly TextBox _txtMsdn = new TextBox(), _txtDiaChi = new TextBox(), _txtDaiDien = new TextBox(), _txtChucVu = new TextBox(), _txtDienThoai = new TextBox();
+        private readonly TextBox _txtCoQuanGcn = new TextBox(), _txtTienDo = new TextBox(), _txtThoiHan = new TextBox(), _txtTuVan = new TextBox();
         private readonly TextBox _txtDienTichDat = new TextBox(), _txtVon = new TextBox(), _txtChiPhiDat = new TextBox(), _txtTongMuc = new TextBox(), _txtNganhChinh = new TextBox(), _txtSoSan = new TextBox();
         private readonly ComboBox _cboKhuVuc = new ComboBox { DropDownStyle = ComboBoxStyle.DropDownList };
         private readonly ComboBox _cboHinhThuc = new ComboBox { DropDownStyle = ComboBoxStyle.DropDownList };
@@ -146,6 +148,9 @@ namespace CapPhep.UngDung
             var pl = Nut("▶ Phân loại (F5)", (s, e) => PhanLoai());
             pl.Font = new Font(pl.Font, FontStyle.Bold);
             ts.Items.Add(new ToolStripSeparator());
+            var bo = Nut("📁 Xuất bộ hồ sơ Word…", (s, e) => XuatBoHoSoWord());
+            bo.Font = new Font(bo.Font, FontStyle.Bold);
+            bo.ToolTipText = "Theo kết quả phân loại, lập đủ đơn, tờ trình, khung báo cáo, thông báo khởi công, PC11 vào một thư mục. Chữ đỏ = phần mềm tự điền, nền vàng = còn thiếu.";
             Nut("Xuất Word…", (s, e) => Xuat(".docx"));
             Nut("Xuất Markdown…", (s, e) => Xuat(".md"));
             ts.Items.Add(new ToolStripSeparator());
@@ -198,7 +203,13 @@ namespace CapPhep.UngDung
 
             Dong("Mã số dự án", _txtMa);
             Dong("Tên dự án", _txtTen);
-            Dong("Nhà đầu tư", _txtNhaDauTu);
+            Dong("Nhà đầu tư (chủ đầu tư)", _txtNhaDauTu);
+            Dong("Mã số doanh nghiệp", _txtMsdn);
+            Dong("Địa chỉ trụ sở", _txtDiaChi);
+            Dong("Người đại diện", _txtDaiDien);
+            Dong("Chức vụ người đại diện", _txtChucVu);
+            Dong("Điện thoại", _txtDienThoai);
+            Dong("Cơ quan cấp GCN", _txtCoQuanGcn);
             Dong("Địa điểm", _txtDiaDiem);
             Dong("Khu vực xây dựng", _cboKhuVuc);
             Dong("Tên khu / cụm công nghiệp", _txtTenKhu);
@@ -213,6 +224,9 @@ namespace CapPhep.UngDung
             Dong("Hình thức đầu tư", _cboHinhThuc);
             Dong("Loại công việc", _cboCongViec);
             Dong("Số sàn sản xuất (xét mật độ)", _txtSoSan);
+            Dong("Tiến độ thực hiện dự án", _txtTienDo);
+            Dong("Thời hạn hoạt động", _txtThoiHan);
+            Dong("Đơn vị tư vấn thiết kế (để điền đơn)", _txtTuVan);
             DongDon(_chkThueXuong);
             DongDon(_chkQuocHoi);
             DongDon(_chkHaTangKcn);
@@ -220,7 +234,7 @@ namespace CapPhep.UngDung
             DongDon(_chkDacBiet);
             bang.RowCount++; bang.RowStyles.Add(new RowStyle(SizeType.Percent, 100));
             tach.Panel2.Controls.Add(bang);
-            foreach (var o in new[] { _txtTen, _txtNhaDauTu, _txtDiaDiem, _txtTenKhu })
+            foreach (var o in new[] { _txtTen, _txtNhaDauTu, _txtDiaDiem, _txtTenKhu, _txtDiaChi, _txtDaiDien, _txtCoQuanGcn })
                 o.TextChanged += (s, e) => DanhDauO((TextBox)s!);
             _luoiMucTieu.CellFormatting += (s, e) =>
             {
@@ -357,6 +371,13 @@ namespace CapPhep.UngDung
             r.Columns.Add(new DataGridViewTextBoxColumn { HeaderText = "Căn cứ", Width = 220 });
             r.Columns.Add(new DataGridViewTextBoxColumn { HeaderText = "Giải thích", AutoSizeMode = DataGridViewAutoSizeColumnMode.Fill });
             tach.Panel1.Controls.Add(r);
+            var nutBo = new Button
+            {
+                Text = "📁  XUẤT BỘ HỒ SƠ WORD (đơn, tờ trình, khung báo cáo, thông báo khởi công, PC11…)", Dock = DockStyle.Top, Height = 40,
+                Font = new Font("Segoe UI", 10.5f, FontStyle.Bold), BackColor = Color.FromArgb(198, 224, 180), FlatStyle = FlatStyle.Flat,
+            };
+            nutBo.Click += (s, e) => XuatBoHoSoWord();
+            tach.Panel1.Controls.Add(nutBo);
             tach.Panel1.Controls.Add(_txtTomTat);
             tach.Panel1.Controls.Add(_lblThieu);
             tach.Panel2.Controls.Add(_txtHoSo);
@@ -443,6 +464,8 @@ namespace CapPhep.UngDung
             hs.CongTrinh.RemoveAll(c => c.TongDienTichSan <= 0 && c.ChieuCao <= 0 && c.DienTichXayDung <= 0 && c.GianPhong.Count == 0 && !_oMau.ContainsKey(c));
             if (hs.CongTrinh.Count == 0) hs.CongTrinh.Add(TaoXuongMau());
             _hs = hs;
+            _txtMsdn.Text = hs.MaSoDoanhNghiep; _txtDiaChi.Text = hs.DiaChiTruSo; _txtDaiDien.Text = hs.NguoiDaiDien; _txtChucVu.Text = hs.ChucVuNguoiDaiDien;
+            _txtDienThoai.Text = hs.SoDienThoai; _txtCoQuanGcn.Text = hs.CoQuanCapGcn; _txtTienDo.Text = hs.TienDoThucHien; _txtThoiHan.Text = hs.ThoiHanHoatDong; _txtTuVan.Text = hs.DonViTuVan;
             _txtMa.Text = hs.MaSoDuAn; _txtTen.Text = hs.TenDuAn; _txtNhaDauTu.Text = hs.NhaDauTu; _txtDiaDiem.Text = hs.DiaDiem; _txtTenKhu.Text = hs.TenKhu;
             _txtDienTichDat.Text = So(hs.DienTichDat); _txtVon.Text = So(hs.TongVonDauTu); _txtChiPhiDat.Text = So(hs.ChiPhiBoiThuongVaTienDat);
             _txtTongMuc.Text = hs.TongMucDauTuXayDung == null ? "" : So(hs.TongMucDauTuXayDung.Value);
@@ -463,6 +486,8 @@ namespace CapPhep.UngDung
         {
             _luoiCongTrinh.EndEdit(); _luoiGianPhong.EndEdit(); _luoiMucTieu.EndEdit();
             var hs = _hs;
+            hs.MaSoDoanhNghiep = _txtMsdn.Text.Trim(); hs.DiaChiTruSo = _txtDiaChi.Text.Trim(); hs.NguoiDaiDien = _txtDaiDien.Text.Trim(); hs.ChucVuNguoiDaiDien = _txtChucVu.Text.Trim();
+            hs.SoDienThoai = _txtDienThoai.Text.Trim(); hs.CoQuanCapGcn = _txtCoQuanGcn.Text.Trim(); hs.TienDoThucHien = _txtTienDo.Text.Trim(); hs.ThoiHanHoatDong = _txtThoiHan.Text.Trim(); hs.DonViTuVan = _txtTuVan.Text.Trim();
             hs.MaSoDuAn = _txtMa.Text.Trim(); hs.TenDuAn = _txtTen.Text.Trim(); hs.NhaDauTu = _txtNhaDauTu.Text.Trim(); hs.DiaDiem = _txtDiaDiem.Text.Trim(); hs.TenKhu = _txtTenKhu.Text.Trim();
             hs.DienTichDat = DocSo(_txtDienTichDat); hs.TongVonDauTu = DocSo(_txtVon); hs.ChiPhiBoiThuongVaTienDat = DocSo(_txtChiPhiDat);
             hs.TongMucDauTuXayDung = string.IsNullOrWhiteSpace(_txtTongMuc.Text) ? (double?)null : DocSo(_txtTongMuc);
@@ -688,6 +713,38 @@ namespace CapPhep.UngDung
             catch (Exception ex)
             {
                 MessageBox.Show(this, ex.Message, "Không xuất được", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+            }
+        }
+
+        private void XuatBoHoSoWord()
+        {
+            PhanLoai();
+            if (_kq == null) return;
+            using var dlg = new FolderBrowserDialog
+            {
+                Description = "Chọn nơi lưu. Phần mềm tạo thư mục \"Bộ hồ sơ - <tên dự án>\" chứa các văn bản Word.",
+                UseDescriptionForTitle = true, ShowNewFolderButton = true,
+                SelectedPath = _tepHoSo != null ? Path.GetDirectoryName(_tepHoSo)! : Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments),
+            };
+            if (dlg.ShowDialog(this) != DialogResult.OK) return;
+            try
+            {
+                Cursor = Cursors.WaitCursor;
+                var x = XuatBoHoSo.Xuat(_kq, dlg.SelectedPath, ConSoLieuMau);
+                Cursor = Cursors.Default;
+                _trangThai.Text = $"Đã xuất {x.VanBan.Count} văn bản vào {x.ThuMuc}";
+                var ds = string.Join("\n", x.VanBan.Select(v => "• " + v.TenTep));
+                var nhac = string.IsNullOrWhiteSpace(_kq.HoSo.NguoiDaiDien) || string.IsNullOrWhiteSpace(_kq.HoSo.DiaChiTruSo)
+                    ? "\n\nTrang 1 còn thiếu người đại diện / địa chỉ trụ sở: các ô này trong đơn đang tô vàng. Điền ở trang 1 rồi xuất lại sẽ tự vào đơn." : "";
+                var mau = ConSoLieuMau ? "\n\n⚠ Số liệu công trình vẫn là SỐ LIỆU MẪU – nhập số thật ở trang 2 rồi xuất lại." : "";
+                if (MessageBox.Show(this, $"Đã lập {x.VanBan.Count} văn bản:\n{ds}\n\nChữ ĐỎ = phần mềm tự điền, anh kiểm tra lại; nền VÀNG = còn thiếu.{nhac}{mau}\n\nMở thư mục ngay?",
+                        "Xuất bộ hồ sơ", MessageBoxButtons.YesNo, MessageBoxIcon.Information) == DialogResult.Yes)
+                    System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo(x.ThuMuc) { UseShellExecute = true });
+            }
+            catch (Exception ex)
+            {
+                Cursor = Cursors.Default;
+                MessageBox.Show(this, ex.Message + (ex.InnerException != null ? "\n" + ex.InnerException.Message : ""), "Không xuất được bộ hồ sơ", MessageBoxButtons.OK, MessageBoxIcon.Warning);
             }
         }
 
