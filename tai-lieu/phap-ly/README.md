@@ -5,6 +5,7 @@
 | `ND-217-2026-ND-CP.docx` | Nghị định 217/2026/NĐ-CP ngày 19/6/2026 quy định chi tiết một số điều của Luật Xây dựng về quản lý hoạt động xây dựng (hiệu lực 01/7/2026) | Bản gốc anh Toản gửi |
 | `ND-217-2026-ND-CP.md` | Như trên, chuyển sang Markdown để tra cứu, tìm kiếm | Chuyển tự động bằng pandoc, đối chiếu bản .docx khi trích dẫn |
 | `Luat-135-2025-QH15.docx` / `.md` | Luật Xây dựng số 135/2025/QH15 ngày 10/12/2025 (hiệu lực 01/7/2026) | Bản gốc anh Toản gửi + bản Markdown |
+| `TT-34-2026-TT-BXD.docx` / `.md` | Thông tư 34/2026/TT-BXD quy định chi tiết cấp công trình xây dựng (hiệu lực 01/7/2026) | Bản gốc anh Toản gửi + bản Markdown |
 | `TT-01-2021-TT-BXD_QCVN-01-2021.doc` / `.md` | Thông tư 01/2021/TT-BXD ban hành QCVN 01:2021/BXD về Quy hoạch xây dựng | Sẽ được thay bằng QCVN 01:2026/BXD (TT 46/2026/TT-BXD) từ 01/01/2027 |
 | `QCVN-06-2022-BXD_SuaDoi1-2023.txt` | QCVN 06:2022/BXD đã lồng Sửa đổi 1:2023 (bản đầy đủ), an toàn cháy cho nhà và công trình | Bản chữ trích từ PDF anh gửi; **bản chính để tra Phụ lục C, H** |
 | `QCVN-06-2022-BXD_SuaDoi1-2023.docx` / `.md` | Văn bản Sửa đổi 1:2023 (chỉ các nội dung sửa đổi, bổ sung) | Dùng để đối chiếu điểm nào đã sửa |
@@ -31,3 +32,10 @@
 
 ### QCVN 01:2021/BXD
 - Mục 2.5.3: mật độ xây dựng thuần lô đất nhà máy, kho tàng tối đa 70 % (60 % khi trên 5 sàn sản xuất).
+
+### Thông tư 34/2026/TT-BXD (cấp công trình)
+- Điều 2: cấp của công trình độc lập là cấp cao nhất theo Phụ lục I (mức độ quan trọng, quy mô công suất) và Phụ lục II (quy mô kết cấu); tổ hợp / dây chuyền theo công trình chính cấp cao nhất; sửa chữa, cải tạo.
+- Điều 3: áp dụng cấp công trình cho thẩm quyền thẩm định, cấp giấy phép (công trình cấp cao nhất), miễn giấy phép, Phụ lục IV NĐ 217…
+- Phụ lục I: Bảng 1.1 dân dụng, 1.2 công nghiệp, 1.3 hạ tầng kỹ thuật, 1.4 giao thông, 1.5 nông nghiệp và môi trường.
+- Phụ lục II, Bảng 2: mục 2.1 nhà, kết cấu dạng nhà (chiều cao, số tầng, tổng diện tích sàn, nhịp lớn nhất, độ sâu ngầm, số tầng ngầm); 2.4 bể chứa, si lô…
+- Phụ lục III: ví dụ xác định cấp.
