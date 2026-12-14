@@ -60,6 +60,14 @@ namespace CapPhep.UngDung
         private readonly TextBox _txtHoSo = new TextBox { Multiline = true, ReadOnly = true, Dock = DockStyle.Fill, ScrollBars = ScrollBars.Vertical, Font = new Font("Segoe UI", 9.5f) };
 
         private readonly TabControl _tab = new TabControl { Dock = DockStyle.Fill };
+        private readonly LinkLabel _lblThieu = new LinkLabel
+        {
+            Dock = DockStyle.Top, Height = 46, Visible = false, Padding = new Padding(8, 6, 8, 6),
+            BackColor = Color.FromArgb(255, 235, 156), Font = new Font("Segoe UI", 10f, FontStyle.Bold),
+            Text = "CHƯA NHẬP CÔNG TRÌNH → bấm vào đây sang trang 2 nhập nhà xưởng, kho, văn phòng… (loại, số tầng, chiều cao, diện tích sàn, nhịp) " +
+                   "để ra cấp công trình, hạng nguy hiểm cháy nổ và diện thẩm định PCCC. Kết quả dưới đây mới dựa trên Giấy chứng nhận.",
+        };
+        private bool _dangPhanLoai;
         private readonly ToolStripStatusLabel _trangThai = new ToolStripStatusLabel { Spring = true, TextAlign = ContentAlignment.MiddleLeft };
 
         public FormChinh(string? tepMo)
@@ -80,6 +88,9 @@ namespace CapPhep.UngDung
             _tab.TabPages.Add(TaoTrangGcn());
             _tab.TabPages.Add(TaoTrangCongTrinh());
             _tab.TabPages.Add(TaoTrangKetQua());
+            // Sang trang Kết quả là tự phân loại lại theo số liệu đang nhập (không cần nhớ bấm F5).
+            _tab.Selected += (s, e) => { if (_tab.SelectedIndex == 2 && !_dangPhanLoai) PhanLoai(); };
+            _lblThieu.LinkClicked += (s, e) => _tab.SelectedIndex = 1;
 
             KeyDown += (s, e) => { if (e.KeyCode == Keys.F5) { PhanLoai(); e.Handled = true; } };
             NapHoSo(new HoSoDuAn());
@@ -288,6 +299,7 @@ namespace CapPhep.UngDung
             r.Columns.Add(new DataGridViewTextBoxColumn { HeaderText = "Giải thích", AutoSizeMode = DataGridViewAutoSizeColumnMode.Fill });
             tach.Panel1.Controls.Add(r);
             tach.Panel1.Controls.Add(_txtTomTat);
+            tach.Panel1.Controls.Add(_lblThieu);
             tach.Panel2.Controls.Add(_txtHoSo);
             tach.Panel2.Controls.Add(new Label { Text = "Danh mục hồ sơ cần chuẩn bị", Dock = DockStyle.Top, Height = 24, Font = new Font("Segoe UI", 9.5f, FontStyle.Bold) });
             return trang;
@@ -493,6 +505,8 @@ namespace CapPhep.UngDung
         // ================================================================ phân loại, xuất
         private void PhanLoai()
         {
+            if (_dangPhanLoai) return;
+            _dangPhanLoai = true;
             try
             {
                 var hs = LayHoSo();
@@ -500,12 +514,16 @@ namespace CapPhep.UngDung
                 NapHoSo(hs);
                 HienKetQua(_kq);
                 _tab.SelectedIndex = 2;
-                _trangThai.Text = "Đã phân loại. " + (_kq.CanhBao.Count > 0 ? _kq.CanhBao.Count + " cảnh báo." : "");
+                _trangThai.Text = $"Đã phân loại lúc {DateTime.Now:HH:mm:ss}. " +
+                    (hs.CongTrinh.Count == 0 ? "Chưa có công trình: nhập ở trang 2 để ra cấp công trình, hạng cháy nổ, PCCC. " : "") +
+                    (_kq.CanhBao.Count > 0 ? _kq.CanhBao.Count + " cảnh báo." : "");
             }
             catch (Exception ex)
             {
-                MessageBox.Show(this, ex.Message, "Lỗi phân loại", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                _trangThai.Text = "Lỗi phân loại: " + ex.Message;
+                MessageBox.Show(this, ex.Message + "\n\nChi tiết (gửi Claude để sửa):\n" + ex, "Lỗi phân loại", MessageBoxButtons.OK, MessageBoxIcon.Error);
             }
+            finally { _dangPhanLoai = false; }
         }
 
         private void HienKetQua(KetQuaPhanLoai kq)
@@ -529,6 +547,20 @@ namespace CapPhep.UngDung
                 }
             }
             _txtHoSo.Text = string.Join(Environment.NewLine, kq.DanhMucHoSo);
+            var thieuSo = kq.CongTrinh.Where(c => c.CongTrinh.TongDienTichSan <= 0 || c.CongTrinh.ChieuCao <= 0).Select(c => c.CongTrinh.Ten == "" ? "(chưa đặt tên)" : c.CongTrinh.Ten).ToList();
+            if (kq.CongTrinh.Count == 0)
+            {
+                _lblThieu.Text = "CHƯA NHẬP CÔNG TRÌNH → bấm vào đây sang trang 2 nhập nhà xưởng, kho, văn phòng… (loại, số tầng, chiều cao, diện tích sàn, nhịp) " +
+                                 "để ra cấp công trình, hạng nguy hiểm cháy nổ và diện thẩm định PCCC. Kết quả dưới đây mới dựa trên Giấy chứng nhận.";
+                _lblThieu.Visible = true;
+            }
+            else if (thieuSo.Count > 0)
+            {
+                _lblThieu.Text = $"CÔNG TRÌNH CHƯA CÓ SỐ LIỆU: {string.Join(", ", thieuSo)} – chiều cao / tổng diện tích sàn đang bằng 0. " +
+                                 "Bấm vào đây sang trang 2 nhập đủ thì cấp công trình và diện thẩm định PCCC mới đúng.";
+                _lblThieu.Visible = true;
+            }
+            else _lblThieu.Visible = false;
         }
 
         private void Xuat(string duoi)
