@@ -68,6 +68,9 @@ namespace CapPhep.UngDung
                    "để ra cấp công trình, hạng nguy hiểm cháy nổ và diện thẩm định PCCC. Kết quả dưới đây mới dựa trên Giấy chứng nhận.",
         };
         private bool _dangPhanLoai;
+        // Ô đang giữ số liệu mẫu (tô cam): công trình → tên thuộc tính. Người dùng sửa ô nào thì ô đó hết tô.
+        private readonly Dictionary<CongTrinh, HashSet<string>> _oMau = new Dictionary<CongTrinh, HashSet<string>>();
+        private static readonly Color MauOMau = Color.FromArgb(255, 199, 128);
         private readonly ToolStripStatusLabel _trangThai = new ToolStripStatusLabel { Spring = true, TextAlign = ContentAlignment.MiddleLeft };
 
         public FormChinh(string? tepMo)
@@ -255,6 +258,8 @@ namespace CapPhep.UngDung
             g.Columns.Add(CotSo(nameof(CongTrinh.SoTang), "Số tầng nổi", "0"));
             g.Columns.Add(CotSo(nameof(CongTrinh.ChieuCao), "Chiều cao (m)"));
             g.Columns.Add(CotSo(nameof(CongTrinh.TongDienTichSan), "Tổng DT sàn (m²)"));
+            g.Columns.Add(CotSo(nameof(CongTrinh.ChieuRong), "Rộng (m)"));
+            g.Columns.Add(CotSo(nameof(CongTrinh.ChieuDai), "Dài (m)"));
             g.Columns.Add(CotSo(nameof(CongTrinh.DienTichXayDung), "DT xây dựng (m²)"));
             g.Columns.Add(CotSo(nameof(CongTrinh.NhipLonNhat), "Nhịp lớn nhất (m)"));
             g.Columns.Add(CotSo(nameof(CongTrinh.SoTangHam), "Số tầng hầm", "0"));
@@ -267,6 +272,33 @@ namespace CapPhep.UngDung
             g.Columns.Add(CotSo(nameof(CongTrinh.DienApKV), "Điện áp (kV)"));
             g.SelectionChanged += (s, e) => HienGianPhong();
             g.DataError += (s, e) => { _trangThai.Text = "Giá trị không hợp lệ: " + e.Exception?.Message; e.ThrowException = false; };
+            g.CellFormatting += (s, e) =>
+            {
+                if (e.RowIndex < 0 || e.RowIndex >= _dsCongTrinh.Count) return;
+                var ct = _dsCongTrinh[e.RowIndex];
+                var tt = g.Columns[e.ColumnIndex].DataPropertyName;
+                bool laMau = _oMau.TryGetValue(ct, out var ds) && ds.Contains(tt);
+                e.CellStyle!.BackColor = laMau ? MauOMau : SystemColors.Window;
+                if (laMau) e.CellStyle.Font = new Font(g.Font, FontStyle.Bold);
+                g.Rows[e.RowIndex].Cells[e.ColumnIndex].ToolTipText = laMau ? "Số liệu MẪU – thay bằng số liệu thật của dự án" : "";
+            };
+            g.CellValueChanged += (s, e) =>
+            {
+                if (e.RowIndex < 0 || e.RowIndex >= _dsCongTrinh.Count) return;
+                var ct = _dsCongTrinh[e.RowIndex];
+                var tt = g.Columns[e.ColumnIndex].DataPropertyName;
+                if (_oMau.TryGetValue(ct, out var ds)) ds.Remove(tt);
+                // Rộng × dài → diện tích xây dựng; × số tầng → tổng diện tích sàn; × chiều cao → khối tích (ô người dùng tự nhập thì không đè).
+                if (tt is nameof(CongTrinh.ChieuRong) or nameof(CongTrinh.ChieuDai) or nameof(CongTrinh.SoTang) or nameof(CongTrinh.ChieuCao))
+                {
+                    if (ct.ChieuRong > 0 && ct.ChieuDai > 0) ct.DienTichXayDung = Math.Round(ct.ChieuRong * ct.ChieuDai, 2);
+                    if (ct.DienTichXayDung > 0) ct.TongDienTichSan = Math.Round(ct.DienTichXayDung * Math.Max(1, ct.SoTang), 2);
+                    if (ct.DienTichXayDung > 0 && ct.ChieuCao > 0) ct.KhoiTich = Math.Round(ct.DienTichXayDung * ct.ChieuCao, 0);
+                    if (_oMau.TryGetValue(ct, out ds))
+                        foreach (var x in new[] { nameof(CongTrinh.DienTichXayDung), nameof(CongTrinh.TongDienTichSan), nameof(CongTrinh.KhoiTich) }) ds.Remove(x);
+                }
+                g.InvalidateRow(e.RowIndex);
+            };
             tach.Panel1.Controls.Add(g);
             tach.Panel1.Controls.Add(ghiChu);
 
@@ -344,8 +376,34 @@ namespace CapPhep.UngDung
         private static string So(double v) => v == 0 ? "" : v.ToString("#,##0.##", Vi);
         private static double DocSo(TextBox t) => string.IsNullOrWhiteSpace(t.Text) ? 0 : DocGiayChungNhan.DocSo(t.Text);
 
+        /// <summary>Nhà xưởng mẫu điền sẵn để ra kết quả ngay; mọi ô tô cam cho đến khi người dùng nhập số liệu thật.</summary>
+        private CongTrinh TaoXuongMau()
+        {
+            var ct = new CongTrinh
+            {
+                Ten = "Nhà xưởng sản xuất (số liệu mẫu)", Loai = "NhaSanXuat", LaCongTrinhChinh = true,
+                SoTang = 3, ChieuCao = 25, ChieuRong = 80, ChieuDai = 150, NhipLonNhat = 24,
+                SoTangHam = 0, DoSauNgam = 0,
+            };
+            ct.DienTichXayDung = ct.ChieuRong * ct.ChieuDai;           // 12.000 m²
+            ct.TongDienTichSan = ct.DienTichXayDung * ct.SoTang;       // 36.000 m²
+            ct.KhoiTich = ct.DienTichXayDung * ct.ChieuCao;            // 300.000 m³
+            _oMau[ct] = new HashSet<string>
+            {
+                nameof(CongTrinh.Ten), nameof(CongTrinh.SoTang), nameof(CongTrinh.ChieuCao), nameof(CongTrinh.ChieuRong), nameof(CongTrinh.ChieuDai),
+                nameof(CongTrinh.DienTichXayDung), nameof(CongTrinh.TongDienTichSan), nameof(CongTrinh.NhipLonNhat), nameof(CongTrinh.KhoiTich),
+                nameof(CongTrinh.SoTangHam), nameof(CongTrinh.DoSauNgam),
+            };
+            return ct;
+        }
+
+        private bool ConSoLieuMau => _hs.CongTrinh.Any(c => _oMau.TryGetValue(c, out var ds) && ds.Count > 0);
+
         private void NapHoSo(HoSoDuAn hs)
         {
+            // Hồ sơ chưa có công trình (hoặc chỉ có dòng trống): điền sẵn nhà xưởng mẫu.
+            hs.CongTrinh.RemoveAll(c => c.TongDienTichSan <= 0 && c.ChieuCao <= 0 && c.DienTichXayDung <= 0 && c.GianPhong.Count == 0 && !_oMau.ContainsKey(c));
+            if (hs.CongTrinh.Count == 0) hs.CongTrinh.Add(TaoXuongMau());
             _hs = hs;
             _txtMa.Text = hs.MaSoDuAn; _txtTen.Text = hs.TenDuAn; _txtNhaDauTu.Text = hs.NhaDauTu; _txtDiaDiem.Text = hs.DiaDiem; _txtTenKhu.Text = hs.TenKhu;
             _txtDienTichDat.Text = So(hs.DienTichDat); _txtVon.Text = So(hs.TongVonDauTu); _txtChiPhiDat.Text = So(hs.ChiPhiBoiThuongVaTienDat);
@@ -548,7 +606,14 @@ namespace CapPhep.UngDung
             }
             _txtHoSo.Text = string.Join(Environment.NewLine, kq.DanhMucHoSo);
             var thieuSo = kq.CongTrinh.Where(c => c.CongTrinh.TongDienTichSan <= 0 || c.CongTrinh.ChieuCao <= 0).Select(c => c.CongTrinh.Ten == "" ? "(chưa đặt tên)" : c.CongTrinh.Ten).ToList();
-            if (kq.CongTrinh.Count == 0)
+            if (ConSoLieuMau)
+            {
+                _lblThieu.Text = "ĐANG DÙNG SỐ LIỆU MẪU (nhà xưởng 3 tầng, cao 25 m, 80 × 150 m – các ô tô cam ở trang 2). " +
+                                 "Bấm vào đây sang trang 2 thay bằng số liệu thật của dự án; kết quả dưới đây chỉ để tham khảo.";
+                _lblThieu.BackColor = MauOMau;
+                _lblThieu.Visible = true;
+            }
+            else if (kq.CongTrinh.Count == 0)
             {
                 _lblThieu.Text = "CHƯA NHẬP CÔNG TRÌNH → bấm vào đây sang trang 2 nhập nhà xưởng, kho, văn phòng… (loại, số tầng, chiều cao, diện tích sàn, nhịp) " +
                                  "để ra cấp công trình, hạng nguy hiểm cháy nổ và diện thẩm định PCCC. Kết quả dưới đây mới dựa trên Giấy chứng nhận.";
@@ -561,6 +626,7 @@ namespace CapPhep.UngDung
                 _lblThieu.Visible = true;
             }
             else _lblThieu.Visible = false;
+            if (!ConSoLieuMau) _lblThieu.BackColor = Color.FromArgb(255, 235, 156);
         }
 
         private void Xuat(string duoi)

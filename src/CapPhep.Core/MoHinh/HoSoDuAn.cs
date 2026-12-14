@@ -46,6 +46,9 @@ namespace CapPhep.Core.MoHinh
         public double TongDienTichSan { get; set; }
         public double DienTichXayDung { get; set; }
         public double NhipLonNhat { get; set; }
+        /// <summary>Kích thước mặt bằng (m), để tự tính diện tích xây dựng = rộng × dài (không bắt buộc).</summary>
+        public double ChieuRong { get; set; }
+        public double ChieuDai { get; set; }
         public int SoTangHam { get; set; }
         public double DoSauNgam { get; set; }
         /// <summary>Khối tích (m³). Bỏ trống thì ước tính = diện tích xây dựng × chiều cao.</summary>
