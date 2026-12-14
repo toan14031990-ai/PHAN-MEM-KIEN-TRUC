@@ -40,3 +40,9 @@
 - Phụ lục II, Bảng 2: mục 2.1 nhà, kết cấu dạng nhà (chiều cao, số tầng, tổng diện tích sàn, nhịp lớn nhất, độ sâu ngầm, số tầng ngầm); 2.4 bể chứa, si lô…
 - Phụ lục III: 12+ ví dụ (trường THPT, bệnh viện, khu phức hợp, nhà máy xi măng, thủy điện, **nhà máy cơ khí C**, tháp truyền hình, nhà máy nước, nhà để xe, cao tốc…) – dùng làm ca kiểm thử cho phần tính cấp công trình.
 - Các tệp `TT-34-2026_PhuLuc-I/II/III_*.docx`: ba phụ lục tách riêng anh gửi, nội dung trùng với phụ lục trong tệp thông tư đầy đủ.
+
+### Nghị định 105/2025/NĐ-CP (PCCC và CNCH) – thư mục `ND-105-2025-PCCC/`
+- `ND-105-2025-ND-CP.docx`: toàn văn nghị định (khoản 1 Điều 6 đã được NĐ 217/2026 Điều 74 sửa: thẩm định thiết kế PCCC lồng ghép khi cơ quan chuyên môn về xây dựng thẩm định Báo cáo nghiên cứu khả thi).
+- **Phụ lục III**: danh mục công trình thuộc diện thẩm định thiết kế PCCC (mục 9 nhà sản xuất theo hạng A, B / C / D, E và khối tích, diện tích sàn; mục 10 nhà kho A, B, C ≥ 15.000 m³ hoặc ≥ 2.000 m²…). Tổng diện tích sàn tính theo nhà lớn nhất của dự án.
+- Phụ lục I: cơ sở thuộc diện quản lý về PCCC; Phụ lục II: cơ sở có nguy hiểm về cháy, nổ; Phụ lục VII: cơ sở phải mua bảo hiểm cháy nổ bắt buộc; Phụ lục IV, V, VI: phương tiện, giấy phép lưu thông, phí bảo hiểm.
+- `mau/`: các mẫu PC01–PC23 (PC11 đề nghị thẩm định thiết kế PCCC, PC15 đề nghị kiểm tra nghiệm thu, PC18 văn bản nghiệm thu…).
