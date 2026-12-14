@@ -35,7 +35,8 @@ namespace CapPhep.Core.BaoCao
             return new[]
             {
                 "Nhóm dự án: " + kq.NhomDuAn,
-                "Cấp công trình: " + (kq.CapCaoNhat?.Ten() ?? "chưa xác định") + (kq.CapCongTrinhChinh != null && kq.CapCongTrinhChinh != kq.CapCaoNhat ? $" (công trình chính {kq.CapCongTrinhChinh.Value.Ten()})" : ""),
+                "Cấp công trình: " + (kq.CapCaoNhat?.Ten() ?? "chưa xác định") + (kq.CapCongTrinhChinh != null && kq.CapCongTrinhChinh != kq.CapCaoNhat ? $" (công trình chính {kq.CapCongTrinhChinh.Value.Ten()})" : "") +
+                    (kq.CongTrinh.Count > 1 ? " – từng nhà: " + string.Join("; ", kq.CongTrinh.Select(c => $"{c.CongTrinh.Ten} {c.Cap.Ten().ToLowerInvariant()}")) : ""),
                 "Hạng nguy hiểm cháy nổ: " + (hangNha.Count > 0 ? string.Join("; ", hangNha) : "không phân hạng / chưa có công trình"),
                 "Loại báo cáo: " + (kq.ChiLapBaoCaoKTKT ? "Báo cáo kinh tế - kỹ thuật" : "Báo cáo nghiên cứu khả thi"),
                 "Thẩm định: " + (kq.ThamDinhTaiCoQuanChuyenMon ? "tại cơ quan chuyên môn về xây dựng – " + kq.CoQuanThamDinh + (kq.ThoiGianThamDinh != "" ? "; " + kq.ThoiGianThamDinh : "") : "người quyết định đầu tư tự thẩm định"),

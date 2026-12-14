@@ -206,7 +206,7 @@ namespace CapPhep.UngDung
             _luoiMucTieu.Columns.Add(CotChu("MaVSIC", "Mã VSIC", 80));
             Dong("Mục tiêu dự án", _luoiMucTieu, 130);
             Dong("Mã ngành chính (nếu muốn chọn)", _txtNganhChinh);
-            Dong("Diện tích đất (m²)", _txtDienTichDat);
+            Dong("Diện tích lô đất của dự án (m²)", _txtDienTichDat);
             Dong("Tổng vốn đầu tư (đồng)", _txtVon);
             Dong("Tổng mức đầu tư xây dựng (đồng)", _txtTongMuc);
             Dong("Chi phí bồi thường, GPMB, tiền đất (đồng)", _txtChiPhiDat);
@@ -241,10 +241,33 @@ namespace CapPhep.UngDung
 
             var ghiChu = new Label
             {
-                Dock = DockStyle.Top, Height = 40, ForeColor = Color.DimGray,
-                Text = "Mỗi dòng một công trình. Đánh dấu công trình chính (dùng xác định thẩm quyền thẩm định). Để trống Hạng cháy nổ nếu muốn phần mềm tính từ gian phòng " +
-                       "hoặc gợi ý theo ngành. Khối tích để trống thì ước tính = diện tích xây dựng × chiều cao.",
+                Dock = DockStyle.Top, Height = 58, ForeColor = Color.DimGray,
+                Text = "MỖI DÒNG LÀ MỘT NHÀ (xưởng 1, xưởng 2, kho, văn phòng, nhà bảo vệ…). Rộng nhà × Dài nhà là kích thước mặt bằng của CHÍNH NHÀ ĐÓ, không phải lô đất " +
+                       "(diện tích lô đất nhập ở trang 1). Dự án nhiều nhà: bấm Thêm nhà; phần mềm tính cấp từng nhà, cấp để xin phép lấy theo nhà có cấp cao nhất, " +
+                       "cấp để thẩm định lấy theo nhà được đánh dấu Công trình chính. Để trống Hạng cháy nổ thì phần mềm tính từ gian phòng hoặc gợi ý theo ngành.",
             };
+            var thanhNut = new FlowLayoutPanel { Dock = DockStyle.Top, Height = 36, Padding = new Padding(2), WrapContents = false };
+            Button NutNha(string chu, EventHandler h) { var b = new Button { Text = chu, AutoSize = true, Height = 28 }; b.Click += h; thanhNut.Controls.Add(b); return b; }
+            NutNha("➕ Thêm nhà xưởng", (s, e) => ThemNha(new CongTrinh { Ten = $"Nhà xưởng {_dsCongTrinh.Count(c => c.Loai == "NhaSanXuat") + 1}", Loai = "NhaSanXuat", SoTang = 1 }));
+            NutNha("➕ Thêm kho", (s, e) => ThemNha(new CongTrinh { Ten = $"Nhà kho {_dsCongTrinh.Count(c => c.Loai == "NhaKho") + 1}", Loai = "NhaKho", SoTang = 1 }));
+            NutNha("➕ Thêm văn phòng", (s, e) => ThemNha(new CongTrinh { Ten = "Nhà văn phòng", Loai = "VanPhong", SoTang = 3 }));
+            NutNha("➕ Thêm nhà khác", (s, e) => ThemNha(new CongTrinh { Ten = "Công trình phụ trợ", Loai = "NhaBaoVe", SoTang = 1 }));
+            NutNha("⧉ Nhân bản nhà đang chọn", (s, e) =>
+            {
+                if (_luoiCongTrinh.CurrentRow?.DataBoundItem is not CongTrinh ct) return;
+                var json = System.Text.Json.JsonSerializer.Serialize(ct, BaoCaoVanBan.TuyChonJson);
+                var moi = System.Text.Json.JsonSerializer.Deserialize<CongTrinh>(json, BaoCaoVanBan.TuyChonJson)!;
+                moi.Ten = ct.Ten + " (bản sao)"; moi.LaCongTrinhChinh = false;
+                ThemNha(moi);
+            });
+            NutNha("✖ Xóa nhà đang chọn", (s, e) =>
+            {
+                if (_luoiCongTrinh.CurrentRow?.DataBoundItem is not CongTrinh ct) return;
+                if (MessageBox.Show(this, $"Xóa \"{ct.Ten}\" khỏi dự án?", "Xóa nhà", MessageBoxButtons.YesNo, MessageBoxIcon.Question) != DialogResult.Yes) return;
+                _oMau.Remove(ct);
+                _dsCongTrinh.Remove(ct);
+                HienGianPhong();
+            });
             var g = _luoiCongTrinh;
             g.Columns.Add(CotChu(nameof(CongTrinh.Ten), "Tên công trình", 200));
             var cotLoai = new DataGridViewComboBoxColumn
@@ -258,8 +281,11 @@ namespace CapPhep.UngDung
             g.Columns.Add(CotSo(nameof(CongTrinh.SoTang), "Số tầng nổi", "0"));
             g.Columns.Add(CotSo(nameof(CongTrinh.ChieuCao), "Chiều cao (m)"));
             g.Columns.Add(CotSo(nameof(CongTrinh.TongDienTichSan), "Tổng DT sàn (m²)"));
-            g.Columns.Add(CotSo(nameof(CongTrinh.ChieuRong), "Rộng (m)"));
-            g.Columns.Add(CotSo(nameof(CongTrinh.ChieuDai), "Dài (m)"));
+            g.Columns.Add(CotSo(nameof(CongTrinh.ChieuRong), "Rộng nhà (m)"));
+            g.Columns.Add(CotSo(nameof(CongTrinh.ChieuDai), "Dài nhà (m)"));
+            foreach (DataGridViewColumn c in g.Columns)
+                if (c.DataPropertyName is nameof(CongTrinh.ChieuRong) or nameof(CongTrinh.ChieuDai))
+                    c.ToolTipText = "Kích thước mặt bằng của NHÀ này (không phải lô đất). Nhập rộng, dài → tự tính DT xây dựng, tổng sàn, khối tích.";
             g.Columns.Add(CotSo(nameof(CongTrinh.DienTichXayDung), "DT xây dựng (m²)"));
             g.Columns.Add(CotSo(nameof(CongTrinh.NhipLonNhat), "Nhịp lớn nhất (m)"));
             g.Columns.Add(CotSo(nameof(CongTrinh.SoTangHam), "Số tầng hầm", "0"));
@@ -300,6 +326,7 @@ namespace CapPhep.UngDung
                 g.InvalidateRow(e.RowIndex);
             };
             tach.Panel1.Controls.Add(g);
+            tach.Panel1.Controls.Add(thanhNut);
             tach.Panel1.Controls.Add(ghiChu);
 
             var p = _luoiGianPhong;
@@ -395,6 +422,17 @@ namespace CapPhep.UngDung
                 nameof(CongTrinh.SoTangHam), nameof(CongTrinh.DoSauNgam),
             };
             return ct;
+        }
+
+        private void ThemNha(CongTrinh ct)
+        {
+            _luoiCongTrinh.EndEdit();
+            if (_dsCongTrinh.Count == 0) ct.LaCongTrinhChinh = true;
+            _dsCongTrinh.Add(ct);
+            int i = _dsCongTrinh.IndexOf(ct);
+            _luoiCongTrinh.CurrentCell = _luoiCongTrinh.Rows[i].Cells[0];
+            HienGianPhong();
+            _trangThai.Text = $"Đã thêm \"{ct.Ten}\". Nhập rộng, dài, số tầng, chiều cao, nhịp của nhà này.";
         }
 
         private bool ConSoLieuMau => _hs.CongTrinh.Any(c => _oMau.TryGetValue(c, out var ds) && ds.Count > 0);
