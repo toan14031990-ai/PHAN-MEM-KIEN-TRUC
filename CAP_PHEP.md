@@ -68,6 +68,8 @@ Còn thiếu / cần đối chiếu: văn bản gốc NĐ 347/2026 (mới tra tr
 | 14/12/2026 | CLI `capphep`, chương trình Windows `CapPhep.UngDung` (OCR Windows cho GCN scan), `CapPhep.sln`, `capphep.ps1` | build OK trên Linux; **chưa chạy thử giao diện trên Windows** |
 | 14/12/2026 | Kiểm thử | 53 bài đạt (ví dụ TT 34 PL III, C.2 QCVN 06, kịch bản dự án, đọc GCN, 3 hồ sơ mẫu `mau/cap_phep`) |
 
+| 14/12/2026 | Chạy trên máy anh: OCR Windows không có tiếng Việt (mất dấu, đọc 0 mục) → chuyển sang Tesseract + `vie.traineddata` (tải khi build); bộ đọc GCN tìm nhãn trên bản bỏ dấu | GCN thật đọc đủ 8 mục trên máy anh (~18 giây/3 trang); 55 bài kiểm thử đạt |
+
 ### Cấu trúc mã
 
 - `src/CapPhep.Core/CauHinh/*.json`: mọi ngưỡng theo luật, có ghi nguồn (nhúng vào dll; đặt bản sửa vào thư mục `CauHinh` cạnh exe để ghi đè).
@@ -75,7 +77,7 @@ Còn thiếu / cần đối chiếu: văn bản gốc NĐ 347/2026 (mới tra tr
 - `src/CapPhep.Core/DocTep/DocGiayChungNhan.cs`: tách thông tin từ chữ của GCN.
 - `src/CapPhep.TepTin/`: lấy chữ từ .pdf/.docx/.txt, xuất Word.
 - `src/CapPhep.Cli/`: `capphep docgcn <gcn> -o ho_so.json`, `capphep phanloai ho_so.json --docx kq.docx`.
-- `src/CapPhep.UngDung/`: WinForms 3 trang (GCN, công trình + gian phòng, kết quả), OCR `Windows.Media.Ocr`.
+- `src/CapPhep.UngDung/`: WinForms 3 trang (GCN, công trình + gian phòng, kết quả). OCR: Tesseract tiếng Việt (`tessdata/vie.traineddata`, gói NuGet Tesseract 5.2.0, cần VC++ 2015–2022 x64), dự phòng `Windows.Media.Ocr`. `CapPhep.exe --ocr gcn.pdf ra.txt` để thử OCR không cần giao diện.
 - Đóng gói: `.\capphep.ps1` → `phat-hanh\CapPhep\CapPhep.exe`.
 
 ### Bảo mật hồ sơ khách hàng
@@ -83,7 +85,7 @@ Repo công khai: **không commit** bản gốc GCN, đơn thẩm định, tên c
 
 ## 5. Việc còn lại
 
-1. Anh chạy thử `CapPhep.exe` trên Windows với 2 GCN thật (bản scan → OCR); sửa lỗi đọc GCN theo kết quả OCR thực tế.
+1. Anh dùng thử bản `Downloads\\CapPhep-v2` trên máy; sửa lỗi theo phản hồi (chính tả OCR nhỏ còn sót ở dòng Quy mô).
 2. Đối chiếu: bản gốc NĐ 347/2026 (Phụ lục III mới); bản hợp nhất Luật ĐTC 81/VBHN-VPQH; nhà ăn có tính là "nhà hàng" trong Phụ lục III PCCC không.
 3. NĐ 105 Phụ lục I, II, VII (cơ sở thuộc diện quản lý PCCC, bảo hiểm cháy nổ bắt buộc): chưa đưa vào kết quả.
 4. Hồ sơ mẫu thêm: kho hóa chất hạng A, văn phòng cao tầng ngoài KCN.
