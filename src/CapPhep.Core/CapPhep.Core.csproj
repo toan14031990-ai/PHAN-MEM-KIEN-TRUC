@@ -10,5 +10,7 @@
   </ItemGroup>
   <ItemGroup>
     <EmbeddedResource Include="CauHinh\*.json" LogicalName="CapPhep.Core.CauHinh.%(Filename)%(Extension)" />
+    <!-- Dữ liệu chính tả: tạo bằng cong-cu/tao_tu_dien_chinh_ta.py từ văn bản pháp luật trong tai-lieu/phap-ly. -->
+    <EmbeddedResource Include="ChinhTa\du_lieu_chinh_ta.txt.gz" LogicalName="CapPhep.Core.ChinhTa.du_lieu_chinh_ta.txt.gz" />
   </ItemGroup>
 </Project>

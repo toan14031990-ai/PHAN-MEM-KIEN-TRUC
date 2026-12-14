@@ -26,6 +26,7 @@ namespace CapPhep.Cli
                 {
                     "phanloai" => PhanLoai(args),
                     "docgcn" => DocGcn(args),
+                    "chinhta" => ChinhTa(args),
                     _ => HuongDan(),
                 };
             }
@@ -67,7 +68,9 @@ namespace CapPhep.Cli
                 Console.Error.WriteLine("Tệp là bản scan, không có lớp chữ. Mở bằng chương trình Windows (CapPhep.UngDung) để nhận dạng chữ (OCR), hoặc nhập tay vào tệp JSON.");
                 return 2;
             }
-            var r = DocGiayChungNhan.Doc(chu);
+            var ct = CapPhep.Core.ChinhTa.KiemTraChinhTa.MacDinh.Sua(chu);
+            if (ct.DaSua.Count > 0) Console.WriteLine($"Đã sửa chính tả {ct.DaSua.Count} chỗ; nghi ngờ {ct.NghiNgo.Count} chỗ.");
+            var r = DocGiayChungNhan.Doc(ct.VanBan);
             Console.WriteLine("Đã đọc: " + string.Join(", ", r.DaDoc));
             if (r.ChuaDoc.Count > 0) Console.WriteLine("Chưa đọc được (nhập tay): " + string.Join(", ", r.ChuaDoc));
             var ra = TuyChon(args, "-o", "--ra") ?? Path.ChangeExtension(args[1], ".json");
@@ -76,10 +79,22 @@ namespace CapPhep.Cli
             return 0;
         }
 
+        private static int ChinhTa(string[] args)
+        {
+            var kq = CapPhep.Core.ChinhTa.KiemTraChinhTa.MacDinh.Sua(File.ReadAllText(args[1], Encoding.UTF8));
+            Console.WriteLine($"Ký tự rác đã bỏ: {kq.SoKyTuRac}");
+            Console.WriteLine($"Đã sửa ({kq.DaSua.Count}): " + string.Join("\n  ", kq.DaSua.Select(x => x + "   (" + x.NgCanh + ")")));
+            Console.WriteLine($"Nghi ngờ ({kq.NghiNgo.Count}): " + string.Join("; ", kq.NghiNgo.Select(n => n.Goc)));
+            var ra = TuyChon(args, "-o");
+            if (ra != null) File.WriteAllText(ra, kq.VanBan, Encoding.UTF8);
+            return 0;
+        }
+
         private static int HuongDan()
         {
             Console.WriteLine("Phân loại hồ sơ cấp phép xây dựng (NĐ 217/2026, Luật XD 135/2025, TT 34/2026, NĐ 105/2025)");
             Console.WriteLine("  capphep docgcn <gcn.pdf|.docx|.txt> [-o ho_so.json]");
+            Console.WriteLine("  capphep chinhta <van_ban.txt> [-o da_sua.txt]");
             Console.WriteLine("  capphep phanloai <ho_so.json> [--docx ket_qua.docx] [--md ket_qua.md] [--cauhinh thu_muc_json]");
             return 1;
         }

@@ -152,6 +152,7 @@ namespace CapPhep.Core.DocTep
         private static string DonMucTieu(string nd)
         {
             nd = Regex.Replace(nd, @"\s+", " ").Trim();
+            nd = Regex.Replace(nd, @"^([^\p{Ll}\s]{1,3}\s+)+(?=\p{Lu}\p{Ll})", "");   // rác OCR đầu ô: "? AA . Sản xuất"
             nd = Regex.Replace(nd, @"^(\S{1,2}\s*\|\s*)+", "");            // rác OCR đầu ô: "Ì |", "1 |"
             nd = Regex.Replace(nd, @"^\d{1,2}\s*\|?\s*", "");
             nd = Regex.Replace(nd, @"\s\d{1,2}\s(?=\p{Ll})", " ");        // số thứ tự bị OCR chèn giữa câu

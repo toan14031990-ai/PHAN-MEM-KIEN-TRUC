@@ -9,6 +9,7 @@ using System.Text;
 using System.Windows.Forms;
 using CapPhep.Core.BaoCao;
 using CapPhep.Core.CauHinh;
+using CapPhep.Core.ChinhTa;
 using CapPhep.Core.DocTep;
 using CapPhep.Core.MoHinh;
 using CapPhep.Core.QuyTac;
@@ -31,7 +32,9 @@ namespace CapPhep.UngDung
         private string? _tepHoSo;
 
         // Trang GCN
-        private readonly TextBox _txtChu = new TextBox { Multiline = true, ScrollBars = ScrollBars.Both, WordWrap = false, Dock = DockStyle.Fill, Font = new Font("Consolas", 9.5f) };
+        private readonly RichTextBox _txtChu = new RichTextBox { ScrollBars = RichTextBoxScrollBars.Both, WordWrap = false, Dock = DockStyle.Fill, Font = new Font("Consolas", 9.5f), DetectUrls = false, HideSelection = false };
+        private readonly ToolTip _goiY = new ToolTip { AutoPopDelay = 15000 };
+        private static readonly Color MauNghiNgo = Color.FromArgb(255, 242, 204);
         private readonly TextBox _txtMa = new TextBox(), _txtTen = new TextBox(), _txtNhaDauTu = new TextBox(), _txtDiaDiem = new TextBox(), _txtTenKhu = new TextBox();
         private readonly TextBox _txtDienTichDat = new TextBox(), _txtVon = new TextBox(), _txtChiPhiDat = new TextBox(), _txtTongMuc = new TextBox(), _txtNganhChinh = new TextBox(), _txtSoSan = new TextBox();
         private readonly ComboBox _cboKhuVuc = new ComboBox { DropDownStyle = ComboBoxStyle.DropDownList };
@@ -155,7 +158,7 @@ namespace CapPhep.UngDung
             var ghiChu = new Label
             {
                 Dock = DockStyle.Top, Height = 38, ForeColor = Color.DimGray,
-                Text = "Chữ lấy từ tệp GCN (bản scan được nhận dạng bằng OCR của Windows). Có thể sửa lỗi chính tả rồi bấm Đọc lại.",
+                Text = "Chữ lấy từ tệp GCN (bản scan: nhận dạng tiếng Việt). Nền xanh: chữ đã tự sửa chính tả; chữ đỏ gạch chân: nghi ngờ, anh sửa tay rồi bấm Đọc lại.",
             };
             tach.Panel1.Controls.Add(_txtChu);
             tach.Panel1.Controls.Add(nutDoc);
@@ -203,6 +206,15 @@ namespace CapPhep.UngDung
             DongDon(_chkDacBiet);
             bang.RowCount++; bang.RowStyles.Add(new RowStyle(SizeType.Percent, 100));
             tach.Panel2.Controls.Add(bang);
+            foreach (var o in new[] { _txtTen, _txtNhaDauTu, _txtDiaDiem, _txtTenKhu })
+                o.TextChanged += (s, e) => DanhDauO((TextBox)s!);
+            _luoiMucTieu.CellFormatting += (s, e) =>
+            {
+                if (e.ColumnIndex != 0 || e.Value is not string v || v.Length == 0) return;
+                var nghi = KiemTraChinhTa.MacDinh.Sua(v).NghiNgo;
+                e.CellStyle!.BackColor = nghi.Count > 0 ? MauNghiNgo : SystemColors.Window;
+                _luoiMucTieu.Rows[e.RowIndex].Cells[e.ColumnIndex].ToolTipText = nghi.Count > 0 ? "Chữ nghi ngờ: " + string.Join(", ", nghi.Select(n => n.Goc)) : "";
+            };
             return trang;
         }
 
@@ -403,8 +415,7 @@ namespace CapPhep.UngDung
                     chu = ocr;
                     _trangThai.Text = $"Đã nhận dạng chữ (OCR {ngonNgu}). Kiểm tra lại các ô thông tin.";
                 }
-                _txtChu.Text = chu.Replace("\r\n", "\n").Replace("\n", Environment.NewLine);
-                DocTuChu(chu, giuCongTrinh: true);
+                    DocTuChu(chu, giuCongTrinh: true);
                 _tepHoSo = null;
                 _tab.SelectedIndex = 0;
             }
@@ -418,13 +429,48 @@ namespace CapPhep.UngDung
         private void DocTuChu(string chu, bool giuCongTrinh)
         {
             var cu = LayHoSo();
-            var r = DocGiayChungNhan.Doc(chu);
+            // Kiểm soát chính tả trước khi tách thông tin.
+            var ct = KiemTraChinhTa.MacDinh.Sua(chu.Replace("\r\n", "\n"));
+            HienChinhTa(ct);
+            var r = DocGiayChungNhan.Doc(ct.VanBan);
             if (giuCongTrinh && cu.CongTrinh.Count > 0) r.HoSo.CongTrinh = cu.CongTrinh;
             NapHoSo(r.HoSo);
             var tb = new StringBuilder();
-            tb.Append($"Đọc được {r.DaDoc.Count} mục");
+            tb.Append($"Đọc được {r.DaDoc.Count} mục. Chính tả: tự sửa {ct.DaSua.Count} chữ (nền xanh), {ct.NghiNgo.Count} chữ nghi ngờ (chữ đỏ)");
+            if (ct.SoKyTuRac > 0) tb.Append($", bỏ {ct.SoKyTuRac} ký tự rác");
             if (r.ChuaDoc.Count > 0) tb.Append(". Chưa đọc được, cần nhập tay: " + string.Join(", ", r.ChuaDoc));
             _trangThai.Text = tb.ToString();
+        }
+
+        /// <summary>Đưa chữ đã sửa vào khung bên trái: nền xanh chỗ đã tự sửa, chữ đỏ gạch chân chỗ nghi ngờ.</summary>
+        private void HienChinhTa(KetQuaChinhTa ct)
+        {
+            _txtChu.SuspendLayout();
+            _txtChu.Text = ct.VanBan;   // RichTextBox dùng \n, vị trí khớp với ct.VanBan
+            var gach = new Font(_txtChu.Font, FontStyle.Underline | FontStyle.Bold);
+            foreach (var c in ct.DaSua)
+            {
+                _txtChu.Select(c.ViTri, c.DoDai);
+                _txtChu.SelectionBackColor = Color.FromArgb(214, 245, 214);
+            }
+            foreach (var c in ct.NghiNgo)
+            {
+                _txtChu.Select(c.ViTri, c.DoDai);
+                _txtChu.SelectionColor = Color.Red;
+                _txtChu.SelectionFont = gach;
+            }
+            _txtChu.Select(0, 0);
+            _txtChu.ResumeLayout();
+            _goiY.SetToolTip(_txtChu, ct.DaSua.Count == 0 ? "" :
+                "Đã tự sửa:\n" + string.Join("\n", ct.DaSua.Take(25).Select(x => $"{x.Goc} → {x.Moi}   ({x.NgCanh})")) + (ct.DaSua.Count > 25 ? "\n…" : ""));
+        }
+
+        /// <summary>Ô thông tin có chữ nghi ngờ sai chính tả: tô vàng, rê chuột xem chữ nào.</summary>
+        private void DanhDauO(TextBox o)
+        {
+            var nghi = string.IsNullOrWhiteSpace(o.Text) ? new List<ChoChinhTa>() : KiemTraChinhTa.MacDinh.Sua(o.Text).NghiNgo;
+            o.BackColor = nghi.Count > 0 ? MauNghiNgo : SystemColors.Window;
+            _goiY.SetToolTip(o, nghi.Count > 0 ? "Chữ nghi ngờ sai chính tả: " + string.Join(", ", nghi.Select(n => n.Goc)) : "");
         }
 
         private void LuuHoSo()
