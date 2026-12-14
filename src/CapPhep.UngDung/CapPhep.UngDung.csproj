@@ -14,7 +14,22 @@
     <FrameworkReference Include="Microsoft.WindowsDesktop.App.WindowsForms" />
   </ItemGroup>
   <ItemGroup>
+    <!-- OCR tiếng Việt: Tesseract (Apache 2.0). Bộ OCR có sẵn của Windows không có tiếng Việt nên chỉ dùng dự phòng. -->
+    <PackageReference Include="Tesseract" Version="5.2.0" />
+  </ItemGroup>
+  <ItemGroup>
     <ProjectReference Include="..\CapPhep.Core\CapPhep.Core.csproj" />
     <ProjectReference Include="..\CapPhep.TepTin\CapPhep.TepTin.csproj" />
+  </ItemGroup>
+  <!-- Dữ liệu nhận dạng tiếng Việt (tessdata_best, ~12 MB): tải về một lần khi build, không lưu trong repo. -->
+  <PropertyGroup>
+    <TessdataUrl>https://raw.githubusercontent.com/tesseract-ocr/tessdata_best/main/vie.traineddata</TessdataUrl>
+    <TessdataTep>$(MSBuildProjectDirectory)\obj\tessdata\vie.traineddata</TessdataTep>
+  </PropertyGroup>
+  <Target Name="TaiTessdata" BeforeTargets="AssignTargetPaths" Condition="!Exists('$(TessdataTep)')">
+    <DownloadFile SourceUrl="$(TessdataUrl)" DestinationFolder="$(MSBuildProjectDirectory)\obj\tessdata" DestinationFileName="vie.traineddata" Retries="3" />
+  </Target>
+  <ItemGroup>
+    <None Include="$(TessdataTep)" Link="tessdata\vie.traineddata" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" ExcludeFromSingleFile="true" Visible="false" />
   </ItemGroup>
 </Project>

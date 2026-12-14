@@ -80,9 +80,7 @@ namespace CapPhep.UngDung
 
             KeyDown += (s, e) => { if (e.KeyCode == Keys.F5) { PhanLoai(); e.Handled = true; } };
             NapHoSo(new HoSoDuAn());
-            _trangThai.Text = NhanDangChu.CoTiengViet
-                ? "Sẵn sàng. Mở Giấy chứng nhận đăng ký đầu tư (PDF, Word, ảnh) hoặc hồ sơ đã lưu (.json)."
-                : "Chưa có gói nhận dạng chữ tiếng Việt của Windows: PDF scan sẽ đọc sai dấu. Xem Trợ giúp → Cài OCR tiếng Việt.";
+            _trangThai.Text = "Sẵn sàng. Mở Giấy chứng nhận đăng ký đầu tư (PDF, Word, ảnh) hoặc hồ sơ đã lưu (.json). Nhận dạng chữ: " + NhanDangChu.MoTa + ".";
             if (tepMo != null) Shown += async (s, e) => await MoTepAsync(tepMo);
         }
 
@@ -135,7 +133,6 @@ namespace CapPhep.UngDung
             Nut("Xuất Markdown…", (s, e) => Xuat(".md"));
             ts.Items.Add(new ToolStripSeparator());
             var tg = new ToolStripDropDownButton("Trợ giúp") { DisplayStyle = ToolStripItemDisplayStyle.Text };
-            tg.DropDownItems.Add("Cài OCR tiếng Việt…", null, (s, e) => HuongDanOcr());
             tg.DropDownItems.Add("Mở thư mục cấu hình ngưỡng (JSON)…", null, (s, e) => MoThuMucCauHinh());
             tg.DropDownItems.Add("Căn cứ pháp lý…", null, (s, e) => MessageBox.Show(this,
                 "Nghị định 217/2026/NĐ-CP (dự án, thẩm định, giấy phép)\nLuật Xây dựng 135/2025/QH15\nThông tư 34/2026/TT-BXD (cấp công trình)\n" +
@@ -513,15 +510,6 @@ namespace CapPhep.UngDung
         }
 
         // ================================================================ trợ giúp
-        private void HuongDanOcr()
-        {
-            var tb = (NhanDangChu.CoTiengViet ? "Máy đã có gói nhận dạng chữ tiếng Việt.\n\n" : "Máy CHƯA có gói nhận dạng chữ tiếng Việt.\n\n") +
-                     "Cài bằng PowerShell (Run as Administrator):\n\n" + NhanDangChu.LenhCaiTiengViet +
-                     "\n\nHoặc: Settings → Time & Language → Language → Add a language → Tiếng Việt.\n\nBấm OK để chép lệnh vào bộ nhớ tạm.";
-            if (MessageBox.Show(this, tb, "Cài OCR tiếng Việt", MessageBoxButtons.OKCancel, MessageBoxIcon.Information) == DialogResult.OK)
-                Clipboard.SetText(NhanDangChu.LenhCaiTiengViet);
-        }
-
         private void MoThuMucCauHinh()
         {
             var thuMuc = Path.Combine(AppContext.BaseDirectory, "CauHinh");

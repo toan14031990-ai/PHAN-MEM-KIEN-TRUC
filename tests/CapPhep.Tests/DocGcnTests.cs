@@ -28,6 +28,30 @@ namespace CapPhep.Tests
             Assert.StartsWith("Sửa chữa", hs.MucTieu[1].NoiDung);
         }
 
+        /// <summary>Chữ OCR mất dấu (bộ OCR Windows không có tiếng Việt) vẫn phải tự điền được các ô.</summary>
+        [Fact]
+        public void DocGcn_ChuMatDau_VanDocDuoc()
+        {
+            var r = DocGiayChungNhan.Doc(Mau("gcn_kcn_khong_dau.txt"));
+            var hs = r.HoSo;
+            Assert.Equal("1234567890", hs.MaSoDuAn);
+            Assert.Equal("CONG TY TNHH MAU A", hs.NhaDauTu);
+            Assert.StartsWith("NHA MAY", hs.TenDuAn);
+            Assert.Equal(KhuVuc.KhuCongNghiep, hs.KhuVuc);
+            Assert.Equal(12204, hs.DienTichDat);
+            Assert.Equal(90e9, hs.TongVonDauTu);
+            Assert.Equal(new[] { "2599", "3311" }, hs.MucTieu.Select(m => m.MaVSIC).ToArray());
+            Assert.True(r.DaDoc.Count >= 8);
+        }
+
+        [Fact]
+        public void BoDau_GiuDoDai()
+        {
+            const string s = "Nhà đầu tư: CÔNG TY Đức";
+            Assert.Equal(s.Length, DocGiayChungNhan.BoDau(s).Length);
+            Assert.Equal("nha dau tu: cong ty duc", DocGiayChungNhan.BoDau(s));
+        }
+
         [Fact]
         public void DocGcn_CumCongNghiep_ThueXuong()
         {
