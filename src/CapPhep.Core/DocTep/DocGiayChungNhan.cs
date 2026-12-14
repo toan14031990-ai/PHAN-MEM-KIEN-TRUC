@@ -126,11 +126,19 @@ namespace CapPhep.Core.DocTep
                     var nd = (cho + " " + d.Substring(0, m.Index)).Trim();
                     nd = Regex.Replace(nd, @"^\s*\d{1,2}\s+", "");
                     nd = Regex.Replace(nd, @"\s+", " ").Trim(' ', '|', '.');
+                    var sau = d.Substring(m.Index + m.Length).Trim();
+                    if (Regex.IsMatch(sau, @"\p{L}")) nd = (nd + " " + sau).Trim();
                     ds.Add(new MucTieu { NoiDung = nd, MaVSIC = m.Groups[1].Value });
                     cho.Clear();
                 }
                 else if (!Regex.IsMatch(d, @"^\(|^\d+\s*\.\s"))
-                    cho.Append(' ').Append(d);
+                {
+                    // Ô bảng xuống dòng: dòng không mở đầu bằng số thứ tự ngay sau dòng có mã là phần đuôi của mục tiêu trước.
+                    if (cho.Length == 0 && ds.Count > 0 && !Regex.IsMatch(d, @"^\d{1,2}\s+\S"))
+                        ds[ds.Count - 1].NoiDung = Regex.Replace(ds[ds.Count - 1].NoiDung + " " + d, @"\s+", " ").Trim(' ', '|');
+                    else
+                        cho.Append(' ').Append(d);
+                }
             }
             return ds;
         }

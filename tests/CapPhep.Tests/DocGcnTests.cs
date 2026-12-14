@@ -24,6 +24,8 @@ namespace CapPhep.Tests
             Assert.Equal(90e9, hs.TongVonDauTu);
             Assert.Equal(new[] { "2599", "3311" }, hs.MucTieu.Select(m => m.MaVSIC).ToArray());
             Assert.False(hs.ThueNhaXuongCoSan);
+            Assert.EndsWith("bàn thao tác.", hs.MucTieu[0].NoiDung);
+            Assert.StartsWith("Sửa chữa", hs.MucTieu[1].NoiDung);
         }
 
         [Fact]
