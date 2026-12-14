@@ -46,3 +46,7 @@
 - **Phụ lục III**: danh mục công trình thuộc diện thẩm định thiết kế PCCC (mục 9 nhà sản xuất theo hạng A, B / C / D, E và khối tích, diện tích sàn; mục 10 nhà kho A, B, C ≥ 15.000 m³ hoặc ≥ 2.000 m²…). Tổng diện tích sàn tính theo nhà lớn nhất của dự án.
 - Phụ lục I: cơ sở thuộc diện quản lý về PCCC; Phụ lục II: cơ sở có nguy hiểm về cháy, nổ; Phụ lục VII: cơ sở phải mua bảo hiểm cháy nổ bắt buộc; Phụ lục IV, V, VI: phương tiện, giấy phép lưu thông, phí bảo hiểm.
 - `mau/`: các mẫu PC01–PC23 (PC11 đề nghị thẩm định thiết kế PCCC, PC15 đề nghị kiểm tra nghiệm thu, PC18 văn bản nghiệm thu…).
+
+### Luật Đầu tư công 58/2024/QH15 – `Luat-58-2024-QH15_Dau-tu-cong.docx`
+- Điều 8: dự án quan trọng quốc gia (vốn đầu tư công ≥ 30.000 tỷ…); Điều 9, 10, 11: tiêu chí dự án nhóm A, B, C theo lĩnh vực và tổng mức đầu tư (dùng cho Luật XD 2025 Điều 17 khoản 2 và NĐ 217 Điều 37 về thời gian thẩm định).
+- Lưu ý: luật đã được sửa đổi sau 2024 (có văn bản hợp nhất 81/VBHN-VPQH năm 2026). Các ngưỡng tỷ đồng để trong tệp cấu hình, cần đối chiếu bản hợp nhất mới nhất.
