@@ -80,6 +80,14 @@ Còn thiếu / cần đối chiếu: văn bản gốc NĐ 347/2026 (mới tra tr
 - `src/CapPhep.UngDung/`: WinForms 3 trang (GCN, công trình + gian phòng, kết quả). OCR: Tesseract tiếng Việt (`tessdata/vie.traineddata`, gói NuGet Tesseract 5.2.0, cần VC++ 2015–2022 x64), dự phòng `Windows.Media.Ocr`. `CapPhep.exe --ocr gcn.pdf ra.txt` để thử OCR không cần giao diện.
 - Đóng gói: `.\capphep.ps1` → `phat-hanh\CapPhep\CapPhep.exe`.
 
+### Yêu cầu cố định của anh (14/12/2026)
+**Bộ đọc tiếng Việt phải chạy được trên mọi máy Windows 10/11 64-bit mà không cài thêm gì.** Gói phát hành (`capphep.ps1`) vì vậy:
+- tự chứa .NET 8 (self-contained, không dùng single-file vì Tesseract nạp DLL gốc từ thư mục `x64`);
+- kèm `tessdata\vie.traineddata` (OCR tiếng Việt, không dựa vào gói ngôn ngữ của Windows);
+- kèm `msvcp140.dll`, `vcruntime140.dll`, `vcruntime140_1.dll` (Tesseract cần) ở thư mục gốc và `x64`;
+- không cần quyền Administrator; giải nén `CapPhep.zip` ở đâu cũng chạy.
+Khi sửa phần OCR hoặc đóng gói, phải giữ đủ các điều trên.
+
 ### Bảo mật hồ sơ khách hàng
 Repo công khai: **không commit** bản gốc GCN, đơn thẩm định, tên công ty thật. Bản gốc chỉ để trong thư mục dự án riêng (`/mnt/project-files/ho-so-mau/`). Dữ liệu mẫu trong repo đã ẩn danh ("CÔNG TY TNHH MẪU A/B/C").
 
