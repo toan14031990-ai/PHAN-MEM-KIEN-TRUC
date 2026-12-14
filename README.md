@@ -34,6 +34,8 @@ giá trị kỳ vọng; đã giải lại độc lập bằng PyNite và so vớ
 [báo cáo chạy thử](mau/ket_qua_moc11/BAO_CAO_CHAY_THU_ETABS.md)).
 Xem [TIEN_DO.md](TIEN_DO.md) để biết đã làm gì và việc còn lại.
 
+> **Phần mềm thứ hai đang làm – phân loại hồ sơ cấp phép xây dựng** (hạng nguy hiểm cháy nổ, cấp công trình, nhóm dự án, BC KTKT / BCNCKT / giấy phép xây dựng theo Luật XD 2025, NĐ 217/2026): mục tiêu, kế hoạch, văn bản pháp lý và tiến độ ở [CAP_PHEP.md](CAP_PHEP.md).
+
 ## Cài đặt
 
 - .NET SDK 8 (Windows, Linux, macOS).
