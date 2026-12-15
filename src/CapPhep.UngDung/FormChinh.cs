@@ -156,6 +156,7 @@ namespace CapPhep.UngDung
             Nut("Hồ sơ mới", (s, e) => { _tepHoSo = null; _txtChu.Clear(); NapHoSo(new HoSoDuAn()); });
             Nut("Lưu hồ sơ…", (s, e) => LuuHoSo());
             ts.Items.Add(new ToolStripSeparator());
+            Nut("👁 Xem trước bộ hồ sơ", (s, e) => XemTruocBoHoSo());
             var bo = Nut("📁 Xuất bộ hồ sơ Word…", (s, e) => XuatBoHoSoWord());
             bo.Font = new Font(bo.Font, FontStyle.Bold);
             bo.ToolTipText = "Theo kết quả phân loại, lập đủ đơn, tờ trình, khung báo cáo, thông báo khởi công, PC11 vào một thư mục. Chữ đỏ = phần mềm tự điền, nền vàng = còn thiếu.";
@@ -446,6 +447,13 @@ namespace CapPhep.UngDung
                 Font = new Font("Segoe UI", 10.5f, FontStyle.Bold), BackColor = Color.FromArgb(198, 224, 180), FlatStyle = FlatStyle.Flat,
             };
             nutBo.Click += (s, e) => XuatBoHoSoWord();
+            var nutXem = new Button
+            {
+                Text = "👁  XEM TRƯỚC BỘ HỒ SƠ (bấm từng văn bản để kiểm tra, chưa cần lưu)", Dock = DockStyle.Top, Height = 34,
+                Font = new Font("Segoe UI", 10f, FontStyle.Bold), BackColor = Color.FromArgb(221, 235, 247), FlatStyle = FlatStyle.Flat,
+            };
+            nutXem.Click += (s, e) => XemTruocBoHoSo();
+            tach.Panel1.Controls.Add(nutXem);
             tach.Panel1.Controls.Add(nutBo);
             tach.Panel1.Controls.Add(_txtTomTat);
             tach.Panel1.Controls.Add(_lblThieu);
@@ -849,18 +857,44 @@ namespace CapPhep.UngDung
                 var x = XuatBoHoSo.Xuat(_kq, dlg.SelectedPath, ConSoLieuMau);
                 Cursor = Cursors.Default;
                 _trangThai.Text = $"Đã xuất {x.VanBan.Count} văn bản vào {x.ThuMuc}";
-                var ds = string.Join("\n", x.VanBan.Select(v => "• " + v.TenTep));
-                var nhac = string.IsNullOrWhiteSpace(_kq.HoSo.NguoiDaiDien) || string.IsNullOrWhiteSpace(_kq.HoSo.DiaChiTruSo)
-                    ? "\n\nTrang 1 còn thiếu người đại diện / địa chỉ trụ sở: các ô này trong đơn đang tô vàng. Điền ở trang 1 rồi xuất lại sẽ tự vào đơn." : "";
-                var mau = ConSoLieuMau ? "\n\n⚠ Số liệu công trình vẫn là SỐ LIỆU MẪU – nhập số thật ở trang 2 rồi xuất lại." : "";
-                if (MessageBox.Show(this, $"Đã lập {x.VanBan.Count} văn bản:\n{ds}\n\nChữ ĐỎ = phần mềm tự điền, anh kiểm tra lại; nền VÀNG = còn thiếu.{nhac}{mau}\n\nMở thư mục ngay?",
-                        "Xuất bộ hồ sơ", MessageBoxButtons.YesNo, MessageBoxIcon.Information) == DialogResult.Yes)
-                    System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo(x.ThuMuc) { UseShellExecute = true });
+                using var f = new FormXemBoHoSo(x.ThuMuc, x.VanBan, GhiChuXuat(), null);
+                f.ShowDialog(this);
             }
             catch (Exception ex)
             {
                 Cursor = Cursors.Default;
                 MessageBox.Show(this, ex.Message + (ex.InnerException != null ? "\n" + ex.InnerException.Message : ""), "Không xuất được bộ hồ sơ", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+            }
+        }
+
+        private string GhiChuXuat()
+        {
+            var nhac = new List<string>();
+            if (_kq != null && (string.IsNullOrWhiteSpace(_kq.HoSo.NguoiDaiDien) || string.IsNullOrWhiteSpace(_kq.HoSo.DiaChiTruSo)))
+                nhac.Add("Trang 1 còn thiếu người đại diện / địa chỉ trụ sở (đang tô vàng trong đơn): điền ở trang 1 rồi xuất lại.");
+            if (ConSoLieuMau) nhac.Add("⚠ Số liệu công trình vẫn là SỐ LIỆU MẪU – nhập số thật ở trang 2 rồi xuất lại.");
+            return string.Join(" ", nhac);
+        }
+
+        /// <summary>Lập bộ hồ sơ vào thư mục tạm và mở khung xem trước; muốn giữ thì bấm Lưu (lập lại vào thư mục anh chọn).</summary>
+        private void XemTruocBoHoSo()
+        {
+            PhanLoai();
+            if (_kq == null) return;
+            try
+            {
+                Cursor = Cursors.WaitCursor;
+                var tam = Path.Combine(Path.GetTempPath(), "CapPhep_XemTruoc");
+                try { if (Directory.Exists(tam)) Directory.Delete(tam, true); } catch (IOException) { tam += "_" + DateTime.Now.Ticks; }
+                var x = XuatBoHoSo.Xuat(_kq, tam, ConSoLieuMau);
+                Cursor = Cursors.Default;
+                using var f = new FormXemBoHoSo(x.ThuMuc, x.VanBan, GhiChuXuat(), () => BeginInvoke(new Action(XuatBoHoSoWord)));
+                f.ShowDialog(this);
+            }
+            catch (Exception ex)
+            {
+                Cursor = Cursors.Default;
+                MessageBox.Show(this, ex.Message, "Không xem trước được", MessageBoxButtons.OK, MessageBoxIcon.Warning);
             }
         }
 

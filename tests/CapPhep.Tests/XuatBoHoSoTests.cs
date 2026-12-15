@@ -90,6 +90,23 @@ namespace CapPhep.Tests
         }
 
         [Fact]
+        public void XemTruoc_Rtf_CoChuDoNenVangVaBang()
+        {
+            var kq = PhanLoai("kcn_co_khi.json");
+            var goc = Path.Combine(Path.GetTempPath(), "bo_ho_so_test_rtf");
+            if (Directory.Exists(goc)) Directory.Delete(goc, true);
+            var x = XuatBoHoSo.Xuat(kq, goc);
+            foreach (var v in x.VanBan)
+            {
+                var rtf = XemTruocWord.Rtf(v.DuongDan);
+                Assert.StartsWith("{\\rtf1", rtf);
+                Assert.Equal(rtf.Count(c => c == '{') - rtf.Split("\\{").Length + 1, rtf.Count(c => c == '}') - rtf.Split("\\}").Length + 1);
+                if (v.Ma != "KetQua") { Assert.Contains("\\cf2", rtf); Assert.Contains("\\highlight3", rtf); }
+            }
+            Assert.Contains("\\cellx", XemTruocWord.Rtf(x.VanBan.First(v => v.Ma == "ThamTraTKCS").DuongDan));
+        }
+
+        [Fact]
         public void TenChuDauTu_TrongDon_LaChuDo()
         {
             var kq = PhanLoai("kcn_co_khi.json");
