@@ -74,6 +74,7 @@ Còn thiếu / cần đối chiếu: văn bản gốc NĐ 347/2026 (mới tra tr
 | 14/12/2026 | **Xuất bộ hồ sơ Word** (`CapPhep.TepTin/XuatBoHoSo.cs`, nút ở thanh công cụ và trang 3, CLI `--hoso`): chọn văn bản theo kết quả phân loại, điền sẵn; **chữ đỏ = phần mềm tự điền (anh yêu cầu để kiểm tra), nền vàng = còn thiếu**; trang 1 thêm MSDN, địa chỉ, người đại diện, chức vụ, điện thoại, cơ quan cấp GCN, tiến độ, thời hạn, đơn vị tư vấn (đọc từ GCN nếu có) | 88 bài kiểm thử đạt |
 | 15/12/2026 | Trang 2 tự hiện **hạng cháy nổ** (tính từ gian phòng, hoặc gợi ý theo ngành VSIC của GCN, tô cam); nút **tạo gian phòng gợi ý theo ngành** (khu sản xuất chính = toàn bộ sàn, khu hàn/nhiệt luyện D, khu sơn, kho C – `gianPhongMau` trong `nganh_vsic.json`); **tính tải trọng cháy riêng** q = Σ(G×Q)/S, S ≥ 10 m² (`tai_trong_chay.json`: nhiệt trị tham khảo theo cách tính SP 12.13130, QCVN 06 C.3.1 cho tham khảo tài liệu chuẩn) → C1–C4 theo Bảng C.1; cột "Hạng phần mềm tính" từng gian | 92 bài kiểm thử đạt |
 | 15/12/2026 | **Danh mục hồ sơ theo mẫu anh** (STT – Tên hồ sơ – Phiên bản – Ghi chú): `danh_muc_ho_so.json` (NĐ 217 Đ35 k2, Mẫu 04/05 mục II, Đ55–57; NĐ 105 Đ9 k4; Luật XD Đ43 k3) + mục thực tế của anh; bảng ở trang 3 và tệp Word riêng từng bộ; mọi văn bản ghi GCN đủ "mã số – cơ quan cấp – ngày cấp" (đọc thêm ngày cấp lần đầu/thay đổi) bằng chữ đỏ | 95 bài kiểm thử đạt; **chưa đóng gói zip theo yêu cầu anh** |
+| 15/12/2026 | Anh gửi 3 mẫu (thẩm tra TKCS, thuyết minh TKTC, BCNCKT – chỉ tham khảo bố cục, hồ sơ khách hàng không lưu vào repo). Thêm xuất Word: **Báo cáo kết quả thẩm tra thiết kế trong BCNCKT (Mẫu 02 PL I NĐ 217)**, **Báo cáo kết quả thẩm tra thiết kế triển khai sau (Mẫu 11 PL I)**, **Thuyết minh thiết kế bản vẽ thi công** (NĐ 217 Đ23, Đ22 k2, Đ24; 10 phần: chung, kiến trúc, kết cấu, điện, điện nhẹ, cấp thoát nước, thông gió, PCCC có bảng hạng gian phòng, chỉ dẫn kỹ thuật/bảo trì, danh mục bản vẽ); khung BCNCKT viết lại theo bố cục mẫu (hạ tầng, công nghệ, nhân lực, từng hạng mục, tiêu chuẩn, giải pháp điện/nước/HVAC, môi trường, cơ cấu tổng mức). Danh mục quy chuẩn, tiêu chuẩn theo bộ môn trong `tieu_chuan_ap_dung.json` (tham khảo, kiểm hiệu lực). Thẩm tra "bắt buộc" khi Luật XD Đ26 k5 (thẩm định PCCC hoặc thẩm định tại CQCM) | 97 bài kiểm thử đạt |
 
 ### Cấu trúc mã
 
@@ -105,6 +106,9 @@ Khi sửa phần OCR hoặc đóng gói, phải giữ đủ các điều trên.
 | Văn bản đề nghị thẩm định BC KTKT + khung thuyết minh BC KTKT | chỉ lập BC KTKT | Mẫu 04 PL I NĐ 217; Luật XD Đ25, NĐ 217 Đ30 k1 (a–q) |
 | Tờ trình thẩm định BCNCKT | BCNCKT thẩm định tại cơ quan chuyên môn | Mẫu 01 PL I NĐ 217 |
 | Văn bản đề nghị thẩm định BCNCKT + khung thuyết minh BCNCKT | lập BCNCKT | Mẫu 05 PL I NĐ 217; Luật XD Đ24 k2, NĐ 217 Đ29 k2 |
+| Báo cáo kết quả thẩm tra thiết kế trong BCNCKT | lập BCNCKT (bắt buộc khi Luật XD Đ26 k5) | Mẫu 02 PL I NĐ 217 |
+| Thuyết minh thiết kế bản vẽ thi công | luôn | NĐ 217 Đ23, Đ22 k2, Đ24; Luật XD Đ65; tiêu chuẩn từ `tieu_chuan_ap_dung.json` |
+| Báo cáo kết quả thẩm tra thiết kế triển khai sau (BC KTKT: thiết kế một bước) | luôn | Mẫu 11 PL I NĐ 217; Luật XD Đ29 k3 |
 | Đề nghị thẩm định thiết kế PCCC | có nhà thuộc diện thẩm định PCCC | Mẫu PC11 NĐ 105/2025, Đ9 k4 |
 | Đơn đề nghị cấp GPXD | không miễn phép | Mẫu 01 PL II NĐ 217 (1 nhà: mục 4.1/4.5; nhiều nhà: mục 4.7 Dự án); tài liệu kèm theo Đ57 k1 |
 | Thông báo khởi công | luôn (trừ trường hợp đặc biệt Đ43 k2 a) | Luật XD Đ43 k3, Đ48 k1 đ; **NĐ 217 không có mẫu** – soạn theo nội dung luật; miễn phép thì kèm hồ sơ tương ứng hồ sơ GPXD |

@@ -247,6 +247,29 @@ namespace CapPhep.Core.CauHinh
         public string CanCuThoiGian => ThoiGianThamDinh["canCu"].GetString() ?? "";
     }
 
+    /// <summary>Một quy chuẩn/tiêu chuẩn áp dụng.</summary>
+    public sealed class TieuChuanMuc
+    {
+        [JsonPropertyName("so")] public string So { get; set; } = "";
+        [JsonPropertyName("ten")] public string Ten { get; set; } = "";
+    }
+
+    /// <summary>Quy chuẩn, tiêu chuẩn theo bộ môn thiết kế.</summary>
+    public sealed class BoMonTieuChuan
+    {
+        [JsonPropertyName("ma")] public string Ma { get; set; } = "";
+        [JsonPropertyName("ten")] public string Ten { get; set; } = "";
+        [JsonPropertyName("ds")] public List<TieuChuanMuc> Ds { get; set; } = new List<TieuChuanMuc>();
+    }
+
+    /// <summary>tieu_chuan_ap_dung.json: danh mục tham khảo, người lập hồ sơ kiểm tra hiệu lực.</summary>
+    public sealed class DanhMucTieuChuan
+    {
+        [JsonPropertyName("nguon")] public string Nguon { get; set; } = "";
+        [JsonPropertyName("boMon")] public List<BoMonTieuChuan> BoMon { get; set; } = new List<BoMonTieuChuan>();
+        public BoMonTieuChuan? Lay(string ma) => BoMon.FirstOrDefault(b => b.Ma == ma);
+    }
+
     /// <summary>Toàn bộ cấu hình; mặc định đọc từ tài nguyên nhúng, có thể thay bằng thư mục ngoài (cùng tên tệp).</summary>
     public sealed class CauHinhCapPhep
     {
@@ -256,6 +279,7 @@ namespace CapPhep.Core.CauHinh
         public CauHinhQuyTac QuyTac { get; private set; } = new CauHinhQuyTac();
         public CauHinhTaiTrongChay TaiTrongChay { get; private set; } = new CauHinhTaiTrongChay();
         public DanhSachBoHoSo DanhMucHoSo { get; private set; } = new DanhSachBoHoSo();
+        public DanhMucTieuChuan TieuChuan { get; private set; } = new DanhMucTieuChuan();
 
         private static readonly JsonSerializerOptions Tuy = new JsonSerializerOptions { ReadCommentHandling = JsonCommentHandling.Skip, AllowTrailingCommas = true };
 
@@ -285,6 +309,7 @@ namespace CapPhep.Core.CauHinh
                 QuyTac = JsonSerializer.Deserialize<CauHinhQuyTac>(Lay("quy_tac.json"), Tuy)!,
                 TaiTrongChay = JsonSerializer.Deserialize<CauHinhTaiTrongChay>(Lay("tai_trong_chay.json"), Tuy)!,
                 DanhMucHoSo = JsonSerializer.Deserialize<DanhSachBoHoSo>(Lay("danh_muc_ho_so.json"), Tuy)!,
+                TieuChuan = JsonSerializer.Deserialize<DanhMucTieuChuan>(Lay("tieu_chuan_ap_dung.json"), Tuy)!,
             };
         }
 

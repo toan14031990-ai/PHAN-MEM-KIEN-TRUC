@@ -57,6 +57,39 @@ namespace CapPhep.Tests
         }
 
         [Fact]
+        public void MauThietKe_ThamTra_ThuyetMinh_DuocChonTheoBuoc()
+        {
+            var nckt = XuatBoHoSo.ChonVanBan(PhanLoai("kcn_co_khi.json")).Select(v => v.Ma).ToList();
+            Assert.Contains("ThamTraTKCS", nckt);
+            Assert.Contains("ThuyetMinhTKTC", nckt);
+            Assert.Contains("ThamTraTKTC", nckt);
+            var ktkt = XuatBoHoSo.ChonVanBan(PhanLoai("cai_tao_ben_trong.json")).Select(v => v.Ma).ToList();
+            Assert.DoesNotContain("ThamTraTKCS", ktkt);
+            Assert.Contains("ThuyetMinhTKTC", ktkt);
+            Assert.Contains("ThamTraTKTC", ktkt);
+        }
+
+        [Fact]
+        public void ThuyetMinhTKTC_CoTungCongTrinhChuDo_VaTieuChuanTuCauHinh()
+        {
+            var kq = PhanLoai("kcn_co_khi.json");
+            var goc = Path.Combine(Path.GetTempPath(), "bo_ho_so_test_tktc");
+            if (Directory.Exists(goc)) Directory.Delete(goc, true);
+            var x = XuatBoHoSo.Xuat(kq, goc);
+            var ch = Core.CauHinh.CauHinhCapPhep.MacDinh();
+            Assert.Contains(ch.TieuChuan.BoMon, b => b.Ma == "KetCau" && b.Ds.Count > 0);
+            foreach (var ma in new[] { "ThuyetMinhTKTC", "ThamTraTKTC", "ThamTraTKCS", "KhungNCKT" })
+            {
+                using var doc = WordprocessingDocument.Open(x.VanBan.First(v => v.Ma == ma).DuongDan, false);
+                var body = doc.MainDocumentPart!.Document.Body!;
+                var runs = body.Descendants<Run>().ToList();
+                foreach (var k in kq.CongTrinh)
+                    Assert.Contains(runs, r => r.InnerText.Contains(k.CongTrinh.Ten) && r.RunProperties?.Color?.Val?.Value == VanBanWord.MauDo);
+                Assert.Contains("QCVN 06:2022/BXD", body.InnerText);
+            }
+        }
+
+        [Fact]
         public void TenChuDauTu_TrongDon_LaChuDo()
         {
             var kq = PhanLoai("kcn_co_khi.json");

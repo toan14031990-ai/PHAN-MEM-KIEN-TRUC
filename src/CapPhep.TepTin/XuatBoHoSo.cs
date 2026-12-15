@@ -35,7 +35,7 @@ namespace CapPhep.TepTin
     /// đề nghị thẩm định thiết kế PCCC (Mẫu PC11 NĐ 105/2025), kèm danh mục hồ sơ.
     /// Chữ đỏ = phần mềm tự điền (cần kiểm tra); nền vàng = còn thiếu.
     /// </summary>
-    public static class XuatBoHoSo
+    public static partial class XuatBoHoSo
     {
         private static readonly CultureInfo Vi = CultureInfo.GetCultureInfo("vi-VN");
 
@@ -55,6 +55,7 @@ namespace CapPhep.TepTin
                     CanCu = "Mẫu số 04 Phụ lục I NĐ 217/2026/NĐ-CP", NopCho = "Cơ quan/đơn vị được người quyết định đầu tư giao thẩm định" });
                 ds.Add(new VanBanHoSo { Ma = "KhungKTKT", TenTep = Ten("Khung thuyết minh Báo cáo kinh tế - kỹ thuật"), TenVanBan = "Khung thuyết minh Báo cáo kinh tế - kỹ thuật",
                     CanCu = "Luật Xây dựng 2025 Điều 25; NĐ 217/2026 Điều 30 khoản 1", NopCho = "Kèm văn bản đề nghị thẩm định" });
+                ThemThietKe(ds, kq, Ten, false);
             }
             else
             {
@@ -65,6 +66,10 @@ namespace CapPhep.TepTin
                     CanCu = "Mẫu số 05 Phụ lục I NĐ 217/2026/NĐ-CP; Điều 31", NopCho = "Cơ quan/đơn vị được người quyết định đầu tư giao thẩm định" });
                 ds.Add(new VanBanHoSo { Ma = "KhungNCKT", TenTep = Ten("Khung thuyết minh Báo cáo nghiên cứu khả thi"), TenVanBan = "Khung thuyết minh Báo cáo nghiên cứu khả thi",
                     CanCu = "Luật Xây dựng 2025 Điều 24; NĐ 217/2026 Điều 29", NopCho = "Kèm tờ trình / văn bản đề nghị thẩm định" });
+                ds.Add(new VanBanHoSo { Ma = "ThamTraTKCS", TenTep = Ten("Báo cáo kết quả thẩm tra thiết kế cơ sở (Mẫu 02 PL I NĐ 217)"), TenVanBan = "Báo cáo kết quả thẩm tra thiết kế xây dựng trong Báo cáo nghiên cứu khả thi",
+                    CanCu = "Mẫu số 02 Phụ lục I NĐ 217/2026/NĐ-CP; Luật Xây dựng 2025 Điều 26 khoản 5" + (PhaiThamTra(kq) ? " (bắt buộc)" : " (khuyến khích)"),
+                    NopCho = "Nhà thầu thẩm tra lập, chủ đầu tư nộp kèm hồ sơ trình thẩm định BCNCKT" });
+                ThemThietKe(ds, kq, Ten, true);
             }
             if (kq.CoCongTrinhThamDinhPccc)
                 ds.Add(new VanBanHoSo { Ma = "PC11", TenTep = Ten("Đề nghị thẩm định thiết kế về PCCC (Mẫu PC11 NĐ 105)"), TenVanBan = "Văn bản đề nghị thẩm định thiết kế về phòng cháy và chữa cháy",
@@ -116,6 +121,9 @@ namespace CapPhep.TepTin
                     case "Mau05": g.ToTrinh(vb.DuongDan, LoaiToTrinh.Mau05); break;
                     case "KhungNCKT": g.KhungNCKT(vb.DuongDan); break;
                     case "KhungKTKT": g.KhungKTKT(vb.DuongDan); break;
+                    case "ThamTraTKCS": g.ThamTraTKCS(vb.DuongDan); break;
+                    case "ThuyetMinhTKTC": g.ThuyetMinhTKTC(vb.DuongDan); break;
+                    case "ThamTraTKTC": g.ThamTraTKTC(vb.DuongDan); break;
                     case "PC11": g.PC11(vb.DuongDan); break;
                     case "DonGPXD": g.DonGPXD(vb.DuongDan); break;
                     case "KhoiCong": g.ThongBaoKhoiCong(vb.DuongDan); break;
@@ -143,7 +151,7 @@ namespace CapPhep.TepTin
         internal enum LoaiToTrinh { Mau01, Mau04, Mau05 }
 
         // =====================================================================================
-        private sealed class BoGhi
+        private sealed partial class BoGhi
         {
             private readonly KetQuaPhanLoai _kq;
             private readonly HoSoDuAn _hs;
@@ -400,64 +408,6 @@ namespace CapPhep.TepTin
                     w.P(s);
                 }
                 w.P("- Giải pháp PCCC: bậc chịu lửa, khoảng cách an toàn, giao thông chữa cháy, ngăn cháy, thoát nạn, hệ thống báo cháy, chữa cháy, hút khói, cấp nước chữa cháy: " + T("mô tả giải pháp theo QCVN 06:2022/BXD") + ".");
-            }
-
-            public void KhungNCKT(string duongDan)
-            {
-                using var w = new VanBanWord(duongDan);
-                KhungDau(w, "Báo cáo nghiên cứu khả thi đầu tư xây dựng");
-                w.P("⟨Khung mục lục theo Luật Xây dựng 2025 Điều 24 khoản 2 và NĐ 217/2026 Điều 29 khoản 2 (dự án đầu tư kinh doanh: các điểm a, b, c, d, đ, e, g, p khoản 1 và yêu cầu của người quyết định đầu tư); thiết kế cơ sở theo NĐ 217 Điều 20.⟩", sau: 160);
-                w.Muc("CHƯƠNG 1. THÔNG TIN CHUNG, SỰ CẦN THIẾT VÀ MỤC TIÊU ĐẦU TƯ");
-                w.Muc("1.1. Thông tin chung");
-                ChungThongTin(w);
-                w.Muc("1.2. Sự cần thiết đầu tư ⟨(Đ29 k1 a)⟩");
-                w.P(T("Phân tích thị trường, nhu cầu sản phẩm, sự cần thiết đầu tư") + ".");
-                w.Muc("1.3. Mục tiêu, quy mô công suất; sự phù hợp với chủ trương đầu tư");
-                MucTieu(w);
-                w.P("- Quy mô công suất: " + D(_hs.QuyMo.TrimEnd('.', ' '), "quy mô công suất") + ".");
-                w.P("- Sự phù hợp với văn bản chấp thuận chủ trương / GCN đăng ký đầu tư: " + T("đánh giá") + ".");
-                w.Muc("CHƯƠNG 2. ĐỊA ĐIỂM XÂY DỰNG, DIỆN TÍCH VÀ CHỨC NĂNG SỬ DỤNG ĐẤT ⟨(Đ29 k1 b)⟩");
-                DiaDiem(w);
-                w.Muc("CHƯƠNG 3. CÁC YẾU TỐ BẢO ĐẢM THỰC HIỆN DỰ ÁN ⟨(Đ29 k1 c)⟩");
-                w.P("3.1. Điều kiện tự nhiên (địa hình, địa chất, khí hậu, thủy văn): " + T("……") + ".");
-                w.P("3.2. Điều kiện kinh tế - kỹ thuật, sử dụng tài nguyên, sử dụng lao động: " + T("số lao động, nguồn lao động") + ".");
-                w.P("3.3. Lựa chọn công nghệ, thiết bị: " + T("dây chuyền công nghệ, danh mục thiết bị chính") + ".");
-                w.P("3.4. Giải pháp tổ chức quản lý thực hiện dự án, khai thác, sử dụng: " + T("……") + ".");
-                w.Muc("CHƯƠNG 4. QUY MÔ XÂY DỰNG VÀ THIẾT KẾ CƠ SỞ");
-                w.Muc("4.1. Quy mô, phân cấp công trình ⟨(TT 34/2026/TT-BXD)⟩");
-                QuyMoNha(w);
-                w.Muc("4.2. Thuyết minh thiết kế cơ sở ⟨(NĐ 217 Điều 20)⟩");
-                w.P("- Giải pháp tổng mặt bằng, kiến trúc: " + T("……") + ".");
-                w.P("- Giải pháp kết cấu (móng, khung, mái; nhịp lớn nhất " + (_kq.CongTrinh.Count > 0 ? SoCt(_kq.CongTrinh.Max(c => c.CongTrinh.NhipLonNhat), " m", "…") : T("…")) + "): " + T("……") + ".");
-                w.P("- Giải pháp hạ tầng kỹ thuật, cấp điện, cấp thoát nước, thông gió, điều hòa: " + T("……") + ".");
-                w.P("- Danh mục quy chuẩn, tiêu chuẩn áp dụng: «QCVN 06:2022/BXD (Sửa đổi 1:2023); QCVN 01:2021/BXD»; " + T("bổ sung") + ".");
-                w.Muc("CHƯƠNG 5. PHƯƠNG ÁN PHÂN CHIA DỰ ÁN THÀNH PHẦN, PHÂN KỲ ĐẦU TƯ ⟨(Đ29 k1 d)⟩");
-                w.P(T("Không phân chia / nêu phương án phân kỳ") + ".");
-                w.Muc("CHƯƠNG 6. ĐÁNH GIÁ TÁC ĐỘNG MÔI TRƯỜNG, AN TOÀN, PHÒNG CHÁY CHỮA CHÁY ⟨(Luật XD Đ24 k2 d; NĐ 217 Đ29 k1 đ)⟩");
-                w.P("6.1. Bảo vệ môi trường: " + T("kết quả ĐTM/giấy phép môi trường hoặc biện pháp bảo vệ môi trường") + ".");
-                w.P("6.2. An toàn trong xây dựng: " + T("……") + ".");
-                w.P("6.3. Phòng cháy và chữa cháy:");
-                Pccc(w);
-                w.Muc("CHƯƠNG 7. PHƯƠNG ÁN BỒI THƯỜNG, HỖ TRỢ, TÁI ĐỊNH CƯ ⟨(Đ29 k1 e)⟩");
-                w.P(_hs.KhuVuc == KhuVuc.KhuCongNghiep || _hs.KhuVuc == KhuVuc.CumCongNghiep || _hs.KhuVuc == KhuVuc.KhuCheXuat || _hs.KhuVuc == KhuVuc.KhuCongNgheCao
-                    ? "«Dự án thuê lại đất đã có hạ tầng trong " + (_hs.TenKhu != "" ? _hs.TenKhu : PhanLoaiDuAn.TenKhuVuc(_hs.KhuVuc).ToLower(Vi)) + ", không phát sinh bồi thường, giải phóng mặt bằng, tái định cư.»"
-                    : T("Phương án tổng thể bồi thường, hỗ trợ, tái định cư (nếu có)") + ".");
-                w.Muc("CHƯƠNG 8. THỜI GIAN THỰC HIỆN, TIẾN ĐỘ ⟨(Đ29 k1 g)⟩");
-                w.P("- Tiến độ thực hiện dự án: " + D(_hs.TienDoThucHien, "các mốc tiến độ") + ".");
-                w.P("- Thời hạn hoạt động của dự án: " + D(_hs.ThoiHanHoatDong, "thời hạn hoạt động") + ".");
-                w.Muc("CHƯƠNG 9. TỔNG MỨC ĐẦU TƯ, NGUỒN VỐN, HÌNH THỨC ĐẦU TƯ ⟨(Luật XD Đ24 k2 c)⟩");
-                w.P("- Tổng vốn đầu tư theo GCN: " + Tien(_hs.TongVonDauTu) + ".");
-                w.P("- Tổng mức đầu tư xây dựng: " + (_hs.TongMucDauTuXayDung != null ? Tien(_hs.TongMucDauTuXayDung.Value) : T("lập theo quy định về quản lý chi phí đầu tư xây dựng")) + ".");
-                w.P("- Nguồn vốn: " + NguonVon + ".");
-                w.Muc("CHƯƠNG 10. CHỦ ĐẦU TƯ, HÌNH THỨC QUẢN LÝ DỰ ÁN ⟨(Luật XD Đ24 k2 đ)⟩");
-                w.P("- Chủ đầu tư: " + Cdt + ".");
-                w.P("- Hình thức quản lý dự án: " + T("chủ đầu tư trực tiếp quản lý / thuê tư vấn quản lý dự án") + ".");
-                w.Muc("CHƯƠNG 11. KẾT LUẬN VÀ KIẾN NGHỊ");
-                w.P("- Kiến nghị thẩm định: «" + (_kq.ThamDinhTaiCoQuanChuyenMon ? "thẩm định tại " + CatGon(_kq.CoQuanThamDinh) : "người quyết định đầu tư tự tổ chức thẩm định") + "».");
-                w.P(T("Các kiến nghị khác") + ".");
-                w.Muc("PHẦN THIẾT KẾ CƠ SỞ (BẢN VẼ)");
-                w.P(T("Danh mục bản vẽ: tổng mặt bằng; mặt bằng, mặt đứng, mặt cắt chính; sơ đồ kết cấu; sơ đồ hạ tầng kỹ thuật; sơ đồ PCCC") + ".");
-                w.Luu();
             }
 
             public void KhungKTKT(string duongDan)
