@@ -96,7 +96,8 @@ namespace CapPhep.UngDung
         public FormChinh(string? tepMo)
         {
             _ch = CauHinhCapPhep.Doc(Path.Combine(AppContext.BaseDirectory, "CauHinh"));
-            Text = "Phân loại hồ sơ cấp phép xây dựng – NĐ 217/2026, Luật XD 135/2025, TT 34/2026, NĐ 105/2025";
+            var th = ThuongHieu.Doc();
+            Text = th.Ten + (th.LienHe != "" ? " – " + th.LienHe : "") + "   |   NĐ 217/2026, Luật XD 135/2025, TT 34/2026, NĐ 105/2025";
             Font = new Font("Segoe UI", 9.5f);
             Size = new Size(1350, 860);
             StartPosition = FormStartPosition.CenterScreen;
@@ -104,6 +105,7 @@ namespace CapPhep.UngDung
 
             Controls.Add(_tab);
             Controls.Add(TaoThanhCongCu());
+            Controls.Add(TaoBangTen(th));
             var tt = new StatusStrip();
             tt.Items.Add(_trangThai);
             Controls.Add(tt);
@@ -115,13 +117,34 @@ namespace CapPhep.UngDung
             _tab.Selected += (s, e) => { if (_tab.SelectedIndex == 2 && !_dangPhanLoai) PhanLoai(); };
             _lblThieu.LinkClicked += (s, e) => _tab.SelectedIndex = 1;
 
-            KeyDown += (s, e) => { if (e.KeyCode == Keys.F5) { PhanLoai(); e.Handled = true; } };
+            KeyDown += (s, e) =>
+            {
+                if (e.KeyCode == Keys.F5) { PhanLoai(); e.Handled = true; }
+                else if (e.Control && e.KeyCode == Keys.S) { LuuHoSo(nhanh: true); e.Handled = true; e.SuppressKeyPress = true; }
+                else if (e.Control && e.KeyCode == Keys.O) { MoHopThoai(); e.Handled = true; e.SuppressKeyPress = true; }
+            };
+            // Kéo thả GCN (PDF, Word, ảnh) hoặc hồ sơ .json vào cửa sổ là mở luôn.
+            AllowDrop = true;
+            DragEnter += (s, e) => { if (e.Data?.GetDataPresent(DataFormats.FileDrop) == true) e.Effect = DragDropEffects.Copy; };
+            DragDrop += async (s, e) => { if (e.Data?.GetData(DataFormats.FileDrop) is string[] tep && tep.Length > 0) await MoTepAsync(tep[0]); };
             NapHoSo(new HoSoDuAn());
             _trangThai.Text = "Sẵn sàng. Mở Giấy chứng nhận đăng ký đầu tư (PDF, Word, ảnh) hoặc hồ sơ đã lưu (.json). Nhận dạng chữ: " + NhanDangChu.MoTa + ".";
             if (tepMo != null) Shown += async (s, e) => await MoTepAsync(tepMo);
         }
 
         // ================================================================ dựng giao diện
+        /// <summary>Dải tên phần mềm trên cùng (chữ to, màu nổi); tên và liên hệ đọc từ thuong_hieu.json cạnh CapPhep.exe.</summary>
+        private static Control TaoBangTen(ThuongHieu th)
+        {
+            var p = new Panel { Dock = DockStyle.Top, Height = 46, BackColor = Color.FromArgb(31, 78, 121), Padding = new Padding(12, 0, 12, 0) };
+            var ten = new Label { Text = th.Ten.ToUpper(Vi), AutoSize = true, Dock = DockStyle.Left, Font = new Font("Segoe UI", 16f, FontStyle.Bold), ForeColor = Color.FromArgb(255, 192, 0), TextAlign = ContentAlignment.MiddleLeft };
+            var lh = new Label { Text = th.LienHe, AutoSize = true, Dock = DockStyle.Right, Font = new Font("Segoe UI", 12f, FontStyle.Bold), ForeColor = Color.White, TextAlign = ContentAlignment.MiddleRight };
+            ten.AutoSize = false; ten.Width = 700; lh.AutoSize = false; lh.Width = 520;
+            p.Controls.Add(ten);
+            p.Controls.Add(lh);
+            return p;
+        }
+
         /// <summary>Đặt vạch chia theo tỉ lệ sau khi cửa sổ đã có kích thước (đặt sớm WinForms báo lỗi vì SplitContainer còn 150×100).</summary>
         private void DatVachChia(SplitContainer tach, double tiLe)
         {
@@ -151,17 +174,9 @@ namespace CapPhep.UngDung
         {
             var ts = new ToolStrip { GripStyle = ToolStripGripStyle.Hidden, Padding = new Padding(4), ImageScalingSize = new Size(16, 16) };
             ToolStripButton Nut(string t, EventHandler h) { var b = new ToolStripButton(t) { DisplayStyle = ToolStripItemDisplayStyle.Text }; b.Click += h; ts.Items.Add(b); return b; }
-            Nut("Mở GCN / hồ sơ…", async (s, e) =>
-            {
-                using var dlg = new OpenFileDialog
-                {
-                    Filter = "Giấy chứng nhận hoặc hồ sơ|*.pdf;*.docx;*.txt;*.jpg;*.jpeg;*.png;*.tif;*.tiff;*.json|Tất cả|*.*",
-                    Title = "Mở Giấy chứng nhận đăng ký đầu tư hoặc hồ sơ đã lưu",
-                };
-                if (dlg.ShowDialog(this) == DialogResult.OK) await MoTepAsync(dlg.FileName);
-            });
+            Nut("Mở GCN / hồ sơ… (Ctrl+O)", (s, e) => MoHopThoai());
             Nut("Hồ sơ mới", (s, e) => { _tepHoSo = null; _txtChu.Clear(); NapHoSo(new HoSoDuAn()); });
-            Nut("Lưu hồ sơ…", (s, e) => LuuHoSo());
+            Nut("Lưu hồ sơ (Ctrl+S)", (s, e) => LuuHoSo(nhanh: true));
             ts.Items.Add(new ToolStripSeparator());
             Nut("👁 Xem trước bộ hồ sơ", (s, e) => XemTruocBoHoSo());
             var bo = Nut("📁 Xuất bộ hồ sơ Word…", (s, e) => XuatBoHoSoWord());
@@ -761,9 +776,26 @@ namespace CapPhep.UngDung
             _goiY.SetToolTip(o, nghi.Count > 0 ? "Chữ nghi ngờ sai chính tả: " + string.Join(", ", nghi.Select(n => n.Goc)) : "");
         }
 
-        private void LuuHoSo()
+        private async void MoHopThoai()
+        {
+            using var dlg = new OpenFileDialog
+            {
+                Filter = "Giấy chứng nhận hoặc hồ sơ|*.pdf;*.docx;*.txt;*.jpg;*.jpeg;*.png;*.tif;*.tiff;*.json|Tất cả|*.*",
+                Title = "Mở Giấy chứng nhận đăng ký đầu tư hoặc hồ sơ đã lưu (có thể kéo thả tệp vào cửa sổ)",
+            };
+            if (dlg.ShowDialog(this) == DialogResult.OK) await MoTepAsync(dlg.FileName);
+        }
+
+        /// <param name="nhanh">true: hồ sơ đã có tệp .json thì ghi đè luôn, không hỏi lại.</param>
+        private void LuuHoSo(bool nhanh = false)
         {
             var hs = LayHoSo();
+            if (nhanh && _tepHoSo != null && _tepHoSo.EndsWith(".json", StringComparison.OrdinalIgnoreCase))
+            {
+                BaoCaoVanBan.GhiHoSo(hs, _tepHoSo);
+                _trangThai.Text = "Đã lưu " + _tepHoSo + " lúc " + DateTime.Now.ToString("HH:mm");
+                return;
+            }
             using var dlg = new SaveFileDialog { Filter = "Hồ sơ dự án (*.json)|*.json", FileName = _tepHoSo != null ? Path.GetFileName(_tepHoSo) : TenTep(hs) + ".json" };
             if (dlg.ShowDialog(this) != DialogResult.OK) return;
             BaoCaoVanBan.GhiHoSo(hs, dlg.FileName);
