@@ -93,6 +93,8 @@ Còn thiếu / cần đối chiếu: văn bản gốc NĐ 347/2026 (mới tra tr
 - không cần quyền Administrator; giải nén `CapPhep.zip` ở đâu cũng chạy.
 Khi sửa phần OCR hoặc đóng gói, phải giữ đủ các điều trên.
 
+**Mẫu, danh mục anh gửi chỉ để tham khảo cách trình bày (15/12/2026).** Thành phần hồ sơ, mẫu đơn, tờ trình phải theo văn bản pháp luật hiện hành; khi luật hoặc mẫu thay đổi thì cập nhật theo quy định mới (sửa `CauHinh/danh_muc_ho_so.json` và mẫu trong `XuatBoHoSo.cs`, ghi nguồn). Mục lấy từ mẫu của anh mà luật không yêu cầu thì ghi "Theo thực tế hồ sơ". Chưa đóng gói zip khi anh chưa bảo.
+
 ### Bộ hồ sơ xuất ra (theo kết quả phân loại)
 | Văn bản | Khi nào | Mẫu / căn cứ |
 |---|---|---|
