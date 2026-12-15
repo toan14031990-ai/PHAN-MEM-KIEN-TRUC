@@ -40,7 +40,7 @@ namespace CapPhep.TepTin
         private static readonly CultureInfo Vi = CultureInfo.GetCultureInfo("vi-VN");
 
         /// <summary>Chọn các văn bản cần lập theo kết quả phân loại (không ghi tệp).</summary>
-        public static List<VanBanHoSo> ChonVanBan(KetQuaPhanLoai kq)
+        public static List<VanBanHoSo> ChonVanBan(KetQuaPhanLoai kq, CauHinhCapPhep? ch = null)
         {
             var ds = new List<VanBanHoSo>
             {
@@ -75,8 +75,22 @@ namespace CapPhep.TepTin
             if (!kq.HoSo.TruongHopDacBietMienPhep)
                 ds.Add(new VanBanHoSo { Ma = "KhoiCong", TenTep = Ten("Thông báo khởi công xây dựng"), TenVanBan = "Thông báo khởi công xây dựng công trình",
                     CanCu = "Luật Xây dựng 2025 Điều 43 khoản 3, Điều 48 khoản 1 điểm đ", NopCho = "Cơ quan quản lý nhà nước về xây dựng tại địa phương" });
+            foreach (var bo in DanhMucHoSoChiTiet.Lap(kq, ch))
+                ds.Add(new VanBanHoSo { Ma = "DM_" + bo.Ma, TenTep = Ten("Danh mục " + TenNgan(bo.Ma)), TenVanBan = "Danh mục " + bo.Ten.ToLowerInvariant(),
+                    CanCu = bo.CanCu, NopCho = bo.NopTai });
             return ds;
         }
+
+        private static string TenNgan(string ma) => ma switch
+        {
+            "BCNCKT_CQCM" => "hồ sơ BCNCKT và thiết kế cơ sở",
+            "BCNCKT" => "hồ sơ BCNCKT",
+            "KTKT" => "hồ sơ BC KTKT",
+            "PCCC" => "hồ sơ thẩm định PCCC",
+            "GPXD" => "hồ sơ cấp phép xây dựng",
+            "KHOICONG" => "hồ sơ thông báo khởi công",
+            _ => "hồ sơ " + ma,
+        };
 
         /// <summary>Ghi bộ hồ sơ vào thư mục con mang tên dự án trong <paramref name="thuMucGoc"/>.</summary>
         /// <param name="soLieuMau">true khi số liệu công trình vẫn là số liệu mẫu: các số này được tô vàng và danh mục ghi cảnh báo.</param>
@@ -87,7 +101,8 @@ namespace CapPhep.TepTin
             var thuMuc = Path.Combine(thuMucGoc, "Bộ hồ sơ - " + ten);
             if (Directory.Exists(thuMuc)) thuMuc += " " + DateTime.Now.ToString("yyyy-MM-dd HH'h'mm", Vi);
             Directory.CreateDirectory(thuMuc);
-            var ds = ChonVanBan(kq);
+            var ds = ChonVanBan(kq, ch);
+            var danhMuc = DanhMucHoSoChiTiet.Lap(kq, ch);
             var g = new BoGhi(kq, ch, soLieuMau);
             foreach (var vb in ds)
             {
@@ -104,9 +119,13 @@ namespace CapPhep.TepTin
                     case "PC11": g.PC11(vb.DuongDan); break;
                     case "DonGPXD": g.DonGPXD(vb.DuongDan); break;
                     case "KhoiCong": g.ThongBaoKhoiCong(vb.DuongDan); break;
+                    default:
+                        if (vb.Ma.StartsWith("DM_", StringComparison.Ordinal))
+                            g.DanhMucMotBo(vb.DuongDan, danhMuc.First(b => "DM_" + b.Ma == vb.Ma));
+                        break;
                 }
             }
-            g.DanhMuc(ds[0].DuongDan, ds);
+            g.DanhMuc(ds[0].DuongDan, ds, danhMuc);
             return new KetQuaXuatBoHoSo { ThuMuc = thuMuc, VanBan = ds };
         }
 
@@ -119,14 +138,7 @@ namespace CapPhep.TepTin
         }
 
         /// <summary>Bỏ phần căn cứ sau dấu " – " trong tên cơ quan do bộ phân loại ghi.</summary>
-        internal static string CatGon(string s)
-        {
-            if (string.IsNullOrWhiteSpace(s)) return "";
-            int i = s.IndexOf(" – ", StringComparison.Ordinal);
-            s = i > 0 ? s.Substring(0, i) : s;
-            s = Regex.Replace(s, @"\s*\([^()]*(NĐ|Điều|nếu được giao)[^()]*\)", "");
-            return s.Trim();
-        }
+        internal static string CatGon(string s) => DanhMucHoSoChiTiet.CatGon(s);
 
         internal enum LoaiToTrinh { Mau01, Mau04, Mau05 }
 
@@ -171,6 +183,7 @@ namespace CapPhep.TepTin
                     return cq;
                 }
             }
+            private string Gcn => DanhMucHoSoChiTiet.MoTaGcn(_hs);
             private double TongMuc => _hs.TongMucDauTuXayDung ?? _hs.TongVonDauTu;
             private string NhomCap
             {
@@ -231,9 +244,7 @@ namespace CapPhep.TepTin
 
             private IEnumerable<string> VanBanPhapLy()
             {
-                var gcn = "Giấy chứng nhận đăng ký đầu tư" + (_hs.MaSoDuAn != "" ? $" mã số dự án «{_hs.MaSoDuAn}»" : " " + T("mã số dự án")) +
-                          (_hs.CoQuanCapGcn != "" ? $" do «{_hs.CoQuanCapGcn}» cấp" : " do " + T("cơ quan cấp") + " cấp") + $", ngày {T("…/…/…")};";
-                yield return "- " + gcn;
+                yield return "- " + Gcn + ";";
                 yield return "- Giấy chứng nhận đăng ký doanh nghiệp " + (_hs.MaSoDoanhNghiep != "" ? $"mã số «{_hs.MaSoDoanhNghiep}»;" : T("mã số doanh nghiệp") + ";");
                 yield return "- " + T("Giấy tờ về đất đai: quyết định giao/cho thuê đất, hợp đồng thuê lại đất có hạ tầng (số, ngày)") + ";";
                 yield return "- " + T("Quy hoạch sử dụng làm căn cứ lập dự án (quy hoạch chi tiết/phân khu, mã số thông tin nếu có)") + ";";
@@ -263,7 +274,7 @@ namespace CapPhep.TepTin
                 w.P("Kính gửi: " + coQuan + ".", VanBanWord.Can.Giua, thutDau: 0, sau: 160);
                 w.P("Căn cứ Luật Xây dựng số 135/2025/QH15;");
                 w.P("Căn cứ Nghị định số 217/2026/NĐ-CP ngày 19 tháng 6 năm 2026 của Chính phủ quy định chi tiết một số điều của Luật Xây dựng về quản lý hoạt động xây dựng;");
-                w.P("Căn cứ Giấy chứng nhận đăng ký đầu tư" + (_hs.MaSoDuAn != "" ? " mã số dự án «" + _hs.MaSoDuAn + "»" : "") + (_hs.CoQuanCapGcn != "" ? " do «" + _hs.CoQuanCapGcn + "» cấp" : "") + ";");
+                w.P("Căn cứ " + Gcn + ";");
                 w.P("Các căn cứ pháp lý khác có liên quan " + T("…") + ";");
                 w.P($"{Cdt} trình {coQuan} thẩm định {bc} {TenDA} với các nội dung chính sau:");
                 w.Muc("I. THÔNG TIN CHUNG DỰ ÁN");
@@ -349,7 +360,7 @@ namespace CapPhep.TepTin
                 w.P("- Tên dự án: " + TenDA + ".");
                 w.P("- Chủ đầu tư: " + Cdt + "; mã số doanh nghiệp: " + D(_hs.MaSoDoanhNghiep, "mã số doanh nghiệp") + "; địa chỉ: " + D(_hs.DiaChiTruSo, "địa chỉ trụ sở") + ".");
                 w.P("- Người đại diện: " + D(_hs.NguoiDaiDien, "họ tên") + "; chức vụ: " + D(_hs.ChucVuNguoiDaiDien, "chức vụ") + ".");
-                w.P("- Căn cứ: Giấy chứng nhận đăng ký đầu tư" + (_hs.MaSoDuAn != "" ? " mã số dự án «" + _hs.MaSoDuAn + "»" : " " + T("mã số dự án")) + (_hs.CoQuanCapGcn != "" ? " do «" + _hs.CoQuanCapGcn + "» cấp" : "") + ".");
+                w.P("- Căn cứ: " + Gcn + ".");
                 w.P("- Hình thức đầu tư: «" + PhanLoaiDuAn.TenHinhThuc(_hs.HinhThucDauTu) + "»; nhóm dự án: «" + _kq.NhomDuAn + "».");
             }
 
@@ -565,6 +576,7 @@ namespace CapPhep.TepTin
 
             private IEnumerable<string> TaiLieuGpxd()
             {
+                yield return "Hồ sơ pháp lý của chủ đầu tư: " + Gcn + ";";
                 yield return T("Giấy tờ hợp pháp về đất đai (NĐ 217 Điều 55): hợp đồng thuê lại đất / quyết định giao, cho thuê đất") + ";";
                 yield return "Quyết định phê duyệt dự án " + T("số, ngày") + "; Báo cáo kết quả thẩm tra thiết kế xây dựng (nếu có);";
                 if (_kq.CoCongTrinhThamDinhPccc) yield return "Văn bản thẩm định thiết kế về phòng cháy và chữa cháy " + T("số, ngày, cơ quan Công an") + ";";
@@ -585,6 +597,7 @@ namespace CapPhep.TepTin
                 w.P("Kính gửi: " + kinhGui + ".", VanBanWord.Can.Giua, thutDau: 0, sau: 160);
                 w.P("Căn cứ Luật Xây dựng số 135/2025/QH15 (Điều 43 khoản 3; Điều 48 khoản 1 điểm đ);");
                 w.P("Căn cứ Nghị định số 217/2026/NĐ-CP ngày 19 tháng 6 năm 2026 của Chính phủ;");
+                w.P("Căn cứ " + Gcn + ";");
                 w.P(Cdt + " thông báo khởi công xây dựng công trình như sau:");
                 w.P("1. Chủ đầu tư: " + Cdt + "; mã số doanh nghiệp: " + D(_hs.MaSoDoanhNghiep, "mã số doanh nghiệp") + "; địa chỉ: " + D(_hs.DiaChiTruSo, "địa chỉ trụ sở") +
                     "; người đại diện: " + D(_hs.NguoiDaiDien, "họ tên") + ", chức vụ: " + D(_hs.ChucVuNguoiDaiDien, "chức vụ") + "; điện thoại: " + D(_hs.SoDienThoai, "số điện thoại") + ".");
@@ -650,8 +663,7 @@ namespace CapPhep.TepTin
                 }
                 w.P("10. Các thông tin khác (nếu có): " + T("……") + ".");
                 w.Muc("II. DANH MỤC HỒ SƠ GỬI KÈM ⟨(khoản 4 Điều 9 Nghị định số 105/2025/NĐ-CP)⟩");
-                w.P("1. Giấy tờ hợp pháp về đất đai chứng minh sự phù hợp mục đích sử dụng đất hoặc văn bản về chủ trương đầu tư: Giấy chứng nhận đăng ký đầu tư" +
-                    (_hs.MaSoDuAn != "" ? " mã số dự án «" + _hs.MaSoDuAn + "»" : "") + "; " + T("hợp đồng thuê lại đất / giấy tờ đất") + ".");
+                w.P("1. Giấy tờ hợp pháp về đất đai chứng minh sự phù hợp mục đích sử dụng đất hoặc văn bản về chủ trương đầu tư: " + Gcn + "; " + T("hợp đồng thuê lại đất / giấy tờ đất") + ".");
                 w.P("2. Hồ sơ thiết kế kỹ thuật hoặc thiết kế bản vẽ thi công thể hiện nội dung tại điểm e, g khoản 1 Điều 16 Luật Phòng cháy, chữa cháy và cứu nạn, cứu hộ: " + T("danh mục bản vẽ, thuyết minh PCCC") + ".");
                 w.P("3. Văn bản thẩm định thiết kế về phòng cháy và chữa cháy của chủ đầu tư (Mẫu PC13): " + T("số, ngày") + ".");
                 w.P("Chúng tôi cam kết về tính chính xác của các thông tin, hồ sơ, tài liệu gửi kèm, bảo đảm đúng quy định của pháp luật và chịu trách nhiệm về tính pháp lý của hồ sơ.");
@@ -660,7 +672,23 @@ namespace CapPhep.TepTin
             }
 
             // ---------------------------------------------------------------- Danh mục
-            public void DanhMuc(string duongDan, List<VanBanHoSo> ds)
+            private static string[] DongMuc(MucHoSoCanNop m) => new[] { m.Stt.ToString(), m.Ten, m.PhienBan, m.GhiChu };
+
+            /// <summary>Danh mục một bộ hồ sơ, trình bày theo mẫu anh Toản (STT – Tên hồ sơ – Phiên bản – Ghi chú).</summary>
+            public void DanhMucMotBo(string duongDan, BoHoSoCanNop bo)
+            {
+                using var w = new VanBanWord(duongDan);
+                w.P("Dự án: ⟦" + TenDA + "⟧", VanBanWord.Can.Trai, thutDau: 0, sau: 20);
+                w.P("Chủ đầu tư: " + Cdt + (_hs.MaSoDoanhNghiep != "" ? " – MSDN «" + _hs.MaSoDoanhNghiep + "»" : ""), VanBanWord.Can.Trai, thutDau: 0, sau: 20);
+                w.P("Căn cứ: " + Gcn, VanBanWord.Can.Trai, thutDau: 0, sau: 20);
+                w.P("Địa điểm: " + D(_hs.DiaDiem, "địa điểm"), VanBanWord.Can.Trai, thutDau: 0, sau: 20);
+                w.P("Nộp tại: " + D(bo.NopTai, "cơ quan tiếp nhận"), VanBanWord.Can.Trai, thutDau: 0, sau: 120);
+                w.BangDanhMuc(bo.Ten, bo.Muc.Select(DongMuc));
+                w.P("⟨Căn cứ thành phần hồ sơ: " + bo.CanCu + ". Ghi chú \"Theo thực tế hồ sơ\" là tài liệu thường nộp kèm, không phải thành phần bắt buộc theo văn bản.⟩", sau: 0);
+                w.Luu();
+            }
+
+            public void DanhMuc(string duongDan, List<VanBanHoSo> ds, List<BoHoSoCanNop> danhMuc)
             {
                 using var w = new VanBanWord(duongDan);
                 w.TieuDe("DANH MỤC BỘ HỒ SƠ DỰ ÁN", 30);
@@ -685,11 +713,11 @@ namespace CapPhep.TepTin
                     w.P("⟨Thông báo khởi công: NĐ 217/2026/NĐ-CP không ban hành mẫu; văn bản soạn theo nội dung Luật Xây dựng 2025 Điều 43 khoản 3 và Điều 48 khoản 1 điểm đ. Nếu địa phương có mẫu riêng hoặc nộp trực tuyến, dùng theo mẫu của địa phương.⟩");
                 if (ds.Any(v => v.Ma == "PC11"))
                     w.P("⟨PC11: kiểm tra thẩm quyền thẩm định PCCC (Cục Cảnh sát PCCC và CNCH hay Công an cấp tỉnh) theo NĐ 105/2025/NĐ-CP trước khi ghi Kính gửi.⟩");
-                w.Muc("HỒ SƠ CẦN CHUẨN BỊ THÊM (theo kết quả phân loại)");
-                foreach (var d in _kq.DanhMucHoSo)
+                w.Muc("DANH MỤC HỒ SƠ CẦN CHUẨN BỊ");
+                foreach (var bo in danhMuc)
                 {
-                    bool tieuDe = d.Length > 2 && char.IsUpper(d[0]) && d[1] == '.';
-                    w.P((tieuDe ? "⟦" + d + "⟧" : "☐ " + d), VanBanWord.Can.Trai, thutDau: tieuDe ? 0 : 284);
+                    w.P("Nộp tại: " + D(bo.NopTai, "cơ quan tiếp nhận") + " ⟨(" + bo.CanCu + ")⟩", VanBanWord.Can.Trai, thutDau: 0, sau: 40, giuVoiSau: true);
+                    w.BangDanhMuc(bo.Ten, bo.Muc.Select(DongMuc));
                 }
                 w.P("⟨Kết quả do phần mềm tự xác định để tham khảo; đối chiếu văn bản hiện hành trước khi nộp hồ sơ.⟩", sau: 0);
                 w.Luu();

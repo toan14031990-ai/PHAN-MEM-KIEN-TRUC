@@ -90,6 +90,8 @@ namespace CapPhep.Core.MoHinh
         public string SoDienThoai { get; set; } = "";
         /// <summary>Cơ quan cấp Giấy chứng nhận đăng ký đầu tư (ví dụ Ban Quản lý các KCN tỉnh …).</summary>
         public string CoQuanCapGcn { get; set; } = "";
+        /// <summary>Ngày cấp GCN: "lần đầu ngày …; thay đổi lần thứ … ngày …".</summary>
+        public string NgayCapGcn { get; set; } = "";
         /// <summary>Tiến độ thực hiện dự án ghi trong Giấy chứng nhận.</summary>
         public string TienDoThucHien { get; set; } = "";
         /// <summary>Thời hạn hoạt động của dự án ghi trong Giấy chứng nhận.</summary>

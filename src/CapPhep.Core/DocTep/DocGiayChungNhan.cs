@@ -114,6 +114,12 @@ namespace CapPhep.Core.DocTep
                 if (m.Success) cq = t.Substring(m.Groups[1].Index, m.Groups[1].Length);
             }
             hs.CoQuanCapGcn = Gon(cq ?? "");
+            var ngay = new List<string>();
+            var dau = Lay(t, f, @"chung nhan lan dau\s*[:;]?\s*(ngay\s*\d{1,2}\s*(?:thang|/)\s*\d{1,2}\s*(?:nam|/)\s*\d{4})");
+            if (dau != null) ngay.Add("lần đầu " + Gon(dau).ToLowerInvariant());
+            foreach (Match m in Regex.Matches(f, @"(?:chung nhan )?(?:thay doi|dieu chinh) lan thu\s*([^\n:;]{1,12}?)\s*[:;]?\s*(ngay\s*\d{1,2}\s*(?:thang|/)\s*\d{1,2}\s*(?:nam|/)\s*\d{4})", Op))
+                ngay.Add("thay đổi lần thứ " + Gon(t.Substring(m.Groups[1].Index, m.Groups[1].Length)) + " " + Gon(t.Substring(m.Groups[2].Index, m.Groups[2].Length)).ToLowerInvariant());
+            hs.NgayCapGcn = string.Join("; ", ngay);
         }
 
         private static string Gon(string s) => Regex.Replace(s, @"\s+", " ").Trim().Trim('|', '!', '¡', ' ');

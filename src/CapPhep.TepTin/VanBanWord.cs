@@ -131,6 +131,38 @@ namespace CapPhep.TepTin
             Trong(8);
         }
 
+        /// <summary>Bảng danh mục hồ sơ theo mẫu anh Toản: dòng đầu gộp là tên bộ hồ sơ, rồi STT | TÊN HỒ SƠ | PHIÊN BẢN | GHI CHÚ.</summary>
+        public void BangDanhMuc(string tieuDe, IEnumerable<string[]> dong)
+        {
+            int[] rong = { 760, 4900, 1900, 2140 };
+            var t = new Table();
+            var vien = new TableBorders(
+                new TopBorder { Val = BorderValues.Single, Size = 6 }, new BottomBorder { Val = BorderValues.Single, Size = 6 },
+                new LeftBorder { Val = BorderValues.Single, Size = 6 }, new RightBorder { Val = BorderValues.Single, Size = 6 },
+                new InsideHorizontalBorder { Val = BorderValues.Single, Size = 4 }, new InsideVerticalBorder { Val = BorderValues.Single, Size = 4 });
+            t.Append(new TableProperties(vien, new TableWidth { Type = TableWidthUnitValues.Dxa, Width = rong.Sum().ToString() }, new TableLayout { Type = TableLayoutValues.Fixed }));
+            t.Append(new TableGrid(rong.Select(w => new GridColumn { Width = w.ToString() })));
+            var r0 = new TableRow(new TableRowProperties(new TableHeader()));
+            r0.Append(new TableCell(new TableCellProperties(new TableCellWidth { Type = TableWidthUnitValues.Dxa, Width = rong.Sum().ToString() }, new GridSpan { Val = 4 }),
+                TaoDoan("⟦" + tieuDe + "⟧", Can.Giua, 32, false, false, 0, 60, false)));
+            t.Append(r0);
+            var r1 = new TableRow(new TableRowProperties(new TableHeader()));
+            foreach (var (chu, w) in new[] { "STT", "TÊN HỒ SƠ", "PHIÊN BẢN", "GHI CHÚ" }.Zip(rong, (a, b) => (a, b)))
+                r1.Append(new TableCell(new TableCellProperties(new TableCellWidth { Type = TableWidthUnitValues.Dxa, Width = w.ToString() }, new TableCellVerticalAlignment { Val = TableVerticalAlignmentValues.Center }),
+                    TaoDoan("⟦" + chu + "⟧", Can.Giua, 26, false, false, 0, 0, false)));
+            t.Append(r1);
+            foreach (var d in dong)
+            {
+                var r = new TableRow();
+                for (int i = 0; i < 4; i++)
+                    r.Append(new TableCell(new TableCellProperties(new TableCellWidth { Type = TableWidthUnitValues.Dxa, Width = rong[i].ToString() }, new TableCellVerticalAlignment { Val = TableVerticalAlignmentValues.Center }),
+                        TaoDoan(i < d.Length ? d[i] : "", i == 1 ? Can.Trai : i == 3 ? Can.Trai : Can.Giua, i == 3 ? 22 : 26, false, i == 3, 0, 0, false)));
+                t.Append(r);
+            }
+            _body.Append(t);
+            Trong(8);
+        }
+
         public void Luu()
         {
             _body.Append(new SectionProperties(

@@ -37,6 +37,7 @@ namespace CapPhep.UngDung
         private static readonly Color MauNghiNgo = Color.FromArgb(255, 242, 204);
         private readonly TextBox _txtMa = new TextBox(), _txtTen = new TextBox(), _txtNhaDauTu = new TextBox(), _txtDiaDiem = new TextBox(), _txtTenKhu = new TextBox();
         private readonly TextBox _txtMsdn = new TextBox(), _txtDiaChi = new TextBox(), _txtDaiDien = new TextBox(), _txtChucVu = new TextBox(), _txtDienThoai = new TextBox();
+        private readonly TextBox _txtNgayGcn = new TextBox();
         private readonly TextBox _txtCoQuanGcn = new TextBox(), _txtTienDo = new TextBox(), _txtThoiHan = new TextBox(), _txtTuVan = new TextBox();
         private readonly TextBox _txtDienTichDat = new TextBox(), _txtVon = new TextBox(), _txtChiPhiDat = new TextBox(), _txtTongMuc = new TextBox(), _txtNganhChinh = new TextBox(), _txtSoSan = new TextBox();
         private readonly ComboBox _cboKhuVuc = new ComboBox { DropDownStyle = ComboBoxStyle.DropDownList };
@@ -59,7 +60,13 @@ namespace CapPhep.UngDung
         // Trang kết quả
         private readonly TextBox _txtTomTat = new TextBox { Multiline = true, ReadOnly = true, Dock = DockStyle.Top, Height = 150, Font = new Font("Segoe UI", 10.5f, FontStyle.Bold), BackColor = Color.FromArgb(240, 246, 255), ScrollBars = ScrollBars.Vertical };
         private readonly DataGridView _luoiKetQua = TaoLuoi();
-        private readonly TextBox _txtHoSo = new TextBox { Multiline = true, ReadOnly = true, Dock = DockStyle.Fill, ScrollBars = ScrollBars.Vertical, Font = new Font("Segoe UI", 9.5f) };
+        /// <summary>Danh mục hồ sơ từng bộ (STT | Tên hồ sơ | Phiên bản | Ghi chú) theo mẫu anh Toản.</summary>
+        private readonly DataGridView _luoiHoSo = new DataGridView
+        {
+            Dock = DockStyle.Fill, ReadOnly = true, AllowUserToAddRows = false, AllowUserToDeleteRows = false, RowHeadersVisible = false,
+            BackgroundColor = SystemColors.Window, AutoSizeRowsMode = DataGridViewAutoSizeRowsMode.AllCells, SelectionMode = DataGridViewSelectionMode.FullRowSelect,
+            ColumnHeadersHeightSizeMode = DataGridViewColumnHeadersHeightSizeMode.AutoSize, Font = new Font("Segoe UI", 9f),
+        };
 
         private readonly TabControl _tab = new TabControl { Dock = DockStyle.Fill };
         private readonly LinkLabel _lblThieu = new LinkLabel
@@ -214,6 +221,7 @@ namespace CapPhep.UngDung
             Dong("Chức vụ người đại diện", _txtChucVu);
             Dong("Điện thoại", _txtDienThoai);
             Dong("Cơ quan cấp GCN", _txtCoQuanGcn);
+            Dong("Ngày cấp GCN (lần đầu, thay đổi)", _txtNgayGcn);
             Dong("Địa điểm", _txtDiaDiem);
             Dong("Khu vực xây dựng", _cboKhuVuc);
             Dong("Tên khu / cụm công nghiệp", _txtTenKhu);
@@ -425,7 +433,7 @@ namespace CapPhep.UngDung
         {
             var trang = new TabPage("3. Kết quả");
             var tach = new SplitContainer { Dock = DockStyle.Fill };
-            DatVachChia(tach, 0.70);
+            DatVachChia(tach, 0.52);
             trang.Controls.Add(tach);
             var r = _luoiKetQua;
             r.AllowUserToAddRows = false; r.AllowUserToDeleteRows = false; r.ReadOnly = true;
@@ -446,8 +454,14 @@ namespace CapPhep.UngDung
             tach.Panel1.Controls.Add(nutBo);
             tach.Panel1.Controls.Add(_txtTomTat);
             tach.Panel1.Controls.Add(_lblThieu);
-            tach.Panel2.Controls.Add(_txtHoSo);
-            tach.Panel2.Controls.Add(new Label { Text = "Danh mục hồ sơ cần chuẩn bị", Dock = DockStyle.Top, Height = 24, Font = new Font("Segoe UI", 9.5f, FontStyle.Bold) });
+            var l = _luoiHoSo;
+            l.DefaultCellStyle.WrapMode = DataGridViewTriState.True;
+            l.Columns.Add(new DataGridViewTextBoxColumn { HeaderText = "STT", Width = 36, DefaultCellStyle = { Alignment = DataGridViewContentAlignment.TopCenter } });
+            l.Columns.Add(new DataGridViewTextBoxColumn { HeaderText = "TÊN HỒ SƠ", AutoSizeMode = DataGridViewAutoSizeColumnMode.Fill, MinimumWidth = 200 });
+            l.Columns.Add(new DataGridViewTextBoxColumn { HeaderText = "PHIÊN BẢN", Width = 110 });
+            l.Columns.Add(new DataGridViewTextBoxColumn { HeaderText = "GHI CHÚ", Width = 130 });
+            tach.Panel2.Controls.Add(l);
+            tach.Panel2.Controls.Add(new Label { Text = "DANH MỤC HỒ SƠ CẦN CHUẨN BỊ (chữ đỏ: lấy từ GCN đầu tư; nền vàng: còn thiếu)", Dock = DockStyle.Top, Height = 24, Font = new Font("Segoe UI", 9.5f, FontStyle.Bold) });
             return trang;
         }
 
@@ -531,7 +545,7 @@ namespace CapPhep.UngDung
             if (hs.CongTrinh.Count == 0) hs.CongTrinh.Add(TaoXuongMau());
             _hs = hs;
             _txtMsdn.Text = hs.MaSoDoanhNghiep; _txtDiaChi.Text = hs.DiaChiTruSo; _txtDaiDien.Text = hs.NguoiDaiDien; _txtChucVu.Text = hs.ChucVuNguoiDaiDien;
-            _txtDienThoai.Text = hs.SoDienThoai; _txtCoQuanGcn.Text = hs.CoQuanCapGcn; _txtTienDo.Text = hs.TienDoThucHien; _txtThoiHan.Text = hs.ThoiHanHoatDong; _txtTuVan.Text = hs.DonViTuVan;
+            _txtDienThoai.Text = hs.SoDienThoai; _txtCoQuanGcn.Text = hs.CoQuanCapGcn; _txtNgayGcn.Text = hs.NgayCapGcn; _txtTienDo.Text = hs.TienDoThucHien; _txtThoiHan.Text = hs.ThoiHanHoatDong; _txtTuVan.Text = hs.DonViTuVan;
             _txtMa.Text = hs.MaSoDuAn; _txtTen.Text = hs.TenDuAn; _txtNhaDauTu.Text = hs.NhaDauTu; _txtDiaDiem.Text = hs.DiaDiem; _txtTenKhu.Text = hs.TenKhu;
             _txtDienTichDat.Text = So(hs.DienTichDat); _txtVon.Text = So(hs.TongVonDauTu); _txtChiPhiDat.Text = So(hs.ChiPhiBoiThuongVaTienDat);
             _txtTongMuc.Text = hs.TongMucDauTuXayDung == null ? "" : So(hs.TongMucDauTuXayDung.Value);
@@ -553,7 +567,7 @@ namespace CapPhep.UngDung
             _luoiCongTrinh.EndEdit(); _luoiGianPhong.EndEdit(); _luoiMucTieu.EndEdit();
             var hs = _hs;
             hs.MaSoDoanhNghiep = _txtMsdn.Text.Trim(); hs.DiaChiTruSo = _txtDiaChi.Text.Trim(); hs.NguoiDaiDien = _txtDaiDien.Text.Trim(); hs.ChucVuNguoiDaiDien = _txtChucVu.Text.Trim();
-            hs.SoDienThoai = _txtDienThoai.Text.Trim(); hs.CoQuanCapGcn = _txtCoQuanGcn.Text.Trim(); hs.TienDoThucHien = _txtTienDo.Text.Trim(); hs.ThoiHanHoatDong = _txtThoiHan.Text.Trim(); hs.DonViTuVan = _txtTuVan.Text.Trim();
+            hs.SoDienThoai = _txtDienThoai.Text.Trim(); hs.CoQuanCapGcn = _txtCoQuanGcn.Text.Trim(); hs.NgayCapGcn = _txtNgayGcn.Text.Trim(); hs.TienDoThucHien = _txtTienDo.Text.Trim(); hs.ThoiHanHoatDong = _txtThoiHan.Text.Trim(); hs.DonViTuVan = _txtTuVan.Text.Trim();
             hs.MaSoDuAn = _txtMa.Text.Trim(); hs.TenDuAn = _txtTen.Text.Trim(); hs.NhaDauTu = _txtNhaDauTu.Text.Trim(); hs.DiaDiem = _txtDiaDiem.Text.Trim(); hs.TenKhu = _txtTenKhu.Text.Trim();
             hs.DienTichDat = DocSo(_txtDienTichDat); hs.TongVonDauTu = DocSo(_txtVon); hs.ChiPhiBoiThuongVaTienDat = DocSo(_txtChiPhiDat);
             hs.TongMucDauTuXayDung = string.IsNullOrWhiteSpace(_txtTongMuc.Text) ? (double?)null : DocSo(_txtTongMuc);
@@ -775,7 +789,7 @@ namespace CapPhep.UngDung
                     else if (d.MucDo == MucDo.LuuY) r.Rows[i].DefaultCellStyle.BackColor = Color.FromArgb(255, 248, 220);
                 }
             }
-            _txtHoSo.Text = string.Join(Environment.NewLine, kq.DanhMucHoSo);
+            HienDanhMucHoSo(kq);
             var thieuSo = kq.CongTrinh.Where(c => c.CongTrinh.TongDienTichSan <= 0 || c.CongTrinh.ChieuCao <= 0).Select(c => c.CongTrinh.Ten == "" ? "(chưa đặt tên)" : c.CongTrinh.Ten).ToList();
             if (ConSoLieuMau)
             {
@@ -821,6 +835,29 @@ namespace CapPhep.UngDung
             catch (Exception ex)
             {
                 MessageBox.Show(this, ex.Message, "Không xuất được", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+            }
+        }
+
+        /// <summary>Điền bảng danh mục hồ sơ: mỗi bộ một dòng tiêu đề; chữ đỏ = thông tin lấy từ GCN, nền vàng = còn thiếu.</summary>
+        private void HienDanhMucHoSo(KetQuaPhanLoai kq)
+        {
+            var l = _luoiHoSo;
+            l.Rows.Clear();
+            foreach (var bo in DanhMucHoSoChiTiet.Lap(kq, _ch))
+            {
+                int i = l.Rows.Add("", bo.Ten + "\nNộp tại: " + DanhMucHoSoChiTiet.ChuTron(bo.NopTai) + "  (" + bo.CanCu + ")", "", "");
+                var r = l.Rows[i];
+                r.DefaultCellStyle.BackColor = Color.FromArgb(31, 78, 121);
+                r.DefaultCellStyle.ForeColor = Color.White;
+                r.DefaultCellStyle.Font = new Font(l.Font, FontStyle.Bold);
+                foreach (var m in bo.Muc)
+                {
+                    int j = l.Rows.Add(m.Stt.ToString(), DanhMucHoSoChiTiet.ChuTron(m.Ten), m.PhienBan, m.GhiChu);
+                    var c = l.Rows[j].Cells[1];
+                    if (m.Ten.Contains("«")) { c.Style.ForeColor = Color.FromArgb(192, 0, 0); c.ToolTipText = "Chữ đỏ: thông tin lấy từ Giấy chứng nhận đầu tư – kiểm tra lại"; }
+                    if (m.Ten.Contains("‹")) { c.Style.BackColor = Color.FromArgb(255, 242, 0); c.ToolTipText = "Còn thiếu thông tin (mã số, cơ quan cấp, ngày cấp…) – điền ở trang 1"; }
+                    if (!m.TheoLuat) l.Rows[j].Cells[3].Style.ForeColor = Color.DimGray;
+                }
             }
         }
 

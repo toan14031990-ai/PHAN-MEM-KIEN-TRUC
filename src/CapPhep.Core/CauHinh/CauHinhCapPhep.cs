@@ -108,6 +108,31 @@ namespace CapPhep.Core.CauHinh
         }
     }
 
+    public sealed class MucHoSoCauHinh
+    {
+        [JsonPropertyName("ten")] public string Ten { get; set; } = "";
+        [JsonPropertyName("phienBan")] public string PhienBan { get; set; } = "";
+        [JsonPropertyName("canCu")] public string CanCu { get; set; } = "";
+        [JsonPropertyName("luat")] public bool Luat { get; set; }
+        [JsonPropertyName("dieuKien")] public string? DieuKien { get; set; }
+        [JsonPropertyName("khongKhiMien")] public bool KhongKhiMien { get; set; }
+    }
+
+    public sealed class BoHoSoCauHinh
+    {
+        [JsonPropertyName("ma")] public string Ma { get; set; } = "";
+        [JsonPropertyName("ten")] public string Ten { get; set; } = "";
+        [JsonPropertyName("canCu")] public string CanCu { get; set; } = "";
+        [JsonPropertyName("muc")] public List<MucHoSoCauHinh> Muc { get; set; } = new List<MucHoSoCauHinh>();
+        [JsonPropertyName("kemBoKhiMien")] public string? KemBoKhiMien { get; set; }
+    }
+
+    public sealed class DanhSachBoHoSo
+    {
+        [JsonPropertyName("nguon")] public string Nguon { get; set; } = "";
+        [JsonPropertyName("bo")] public List<BoHoSoCauHinh> Bo { get; set; } = new List<BoHoSoCauHinh>();
+    }
+
     public sealed class DanhSachNganh
     {
         [JsonPropertyName("nganh")] public List<NganhCauHinh> Nganh { get; set; } = new List<NganhCauHinh>();
@@ -230,6 +255,7 @@ namespace CapPhep.Core.CauHinh
         public List<NganhCauHinh> Nganh { get; private set; } = new List<NganhCauHinh>();
         public CauHinhQuyTac QuyTac { get; private set; } = new CauHinhQuyTac();
         public CauHinhTaiTrongChay TaiTrongChay { get; private set; } = new CauHinhTaiTrongChay();
+        public DanhSachBoHoSo DanhMucHoSo { get; private set; } = new DanhSachBoHoSo();
 
         private static readonly JsonSerializerOptions Tuy = new JsonSerializerOptions { ReadCommentHandling = JsonCommentHandling.Skip, AllowTrailingCommas = true };
 
@@ -258,6 +284,7 @@ namespace CapPhep.Core.CauHinh
                 Nganh = JsonSerializer.Deserialize<DanhSachNganh>(Lay("nganh_vsic.json"), Tuy)!.Nganh,
                 QuyTac = JsonSerializer.Deserialize<CauHinhQuyTac>(Lay("quy_tac.json"), Tuy)!,
                 TaiTrongChay = JsonSerializer.Deserialize<CauHinhTaiTrongChay>(Lay("tai_trong_chay.json"), Tuy)!,
+                DanhMucHoSo = JsonSerializer.Deserialize<DanhSachBoHoSo>(Lay("danh_muc_ho_so.json"), Tuy)!,
             };
         }
 
