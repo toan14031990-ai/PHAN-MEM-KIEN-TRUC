@@ -106,6 +106,23 @@ namespace CapPhep.Tests
             Assert.Contains("\\cellx", XemTruocWord.Rtf(x.VanBan.First(v => v.Ma == "ThamTraTKCS").DuongDan));
         }
 
+        [Theory]
+        [InlineData("kcn_co_khi.json")]
+        [InlineData("ccn_thue_xuong.json")]
+        [InlineData("cai_tao_ben_trong.json")]
+        public void DanhMuc_MucCoVanBan_DeuDuocLap(string ten)
+        {
+            var kq = PhanLoai(ten);
+            var ma = XuatBoHoSo.ChonVanBan(kq).Select(v => v.Ma).ToHashSet();
+            var bo = DanhMucHoSoChiTiet.Lap(kq);
+            Assert.Contains(bo.SelectMany(b => b.Muc), m => m.VanBan != null);
+            foreach (var b in bo)
+            {
+                Assert.Contains("DM_" + b.Ma, ma);
+                foreach (var m in b.Muc.Where(m => m.VanBan != null)) Assert.True(ma.Contains(m.VanBan!), b.Ma + ": " + m.VanBan);
+            }
+        }
+
         [Fact]
         public void TenChuDauTu_TrongDon_LaChuDo()
         {

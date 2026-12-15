@@ -116,6 +116,8 @@ namespace CapPhep.Core.CauHinh
         [JsonPropertyName("luat")] public bool Luat { get; set; }
         [JsonPropertyName("dieuKien")] public string? DieuKien { get; set; }
         [JsonPropertyName("khongKhiMien")] public bool KhongKhiMien { get; set; }
+        /// <summary>Mã văn bản phần mềm lập được cho mục này (Mau05, KhungNCKT, DonGPXD…), để xem trước.</summary>
+        [JsonPropertyName("vanBan")] public string? VanBan { get; set; }
     }
 
     public sealed class BoHoSoCauHinh

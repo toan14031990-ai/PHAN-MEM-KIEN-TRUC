@@ -15,6 +15,8 @@ namespace CapPhep.Core.BaoCao
         public string PhienBan { get; set; } = "";
         public string GhiChu { get; set; } = "";
         public bool TheoLuat { get; set; }
+        /// <summary>Mã văn bản phần mềm lập được tương ứng (null nếu anh chuẩn bị ngoài phần mềm).</summary>
+        public string? VanBan { get; set; }
     }
 
     /// <summary>Một bộ hồ sơ (thẩm định BCNCKT, cấp phép…) cần nộp.</summary>
@@ -62,7 +64,7 @@ namespace CapPhep.Core.BaoCao
                 if (ghiTruoc != null && m.KhongKhiMien) return;
                 bo.Muc.Add(new MucHoSoCanNop
                 {
-                    Stt = stt++, Ten = DienCho(m.Ten, kq.HoSo), PhienBan = m.PhienBan, TheoLuat = m.Luat,
+                    Stt = stt++, Ten = DienCho(m.Ten, kq.HoSo), PhienBan = m.PhienBan, TheoLuat = m.Luat, VanBan = m.VanBan,
                     GhiChu = (ghiTruoc ?? "") + (m.Luat ? CanCuDu(m.CanCu, ghiTruoc != null ? "GPXD" : cfg.Ma) : "Theo thực tế hồ sơ" + (m.CanCu != "" ? " – " + CanCuDu(m.CanCu, cfg.Ma) : "")),
                 });
             }

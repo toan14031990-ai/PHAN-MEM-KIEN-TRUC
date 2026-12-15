@@ -1,5 +1,6 @@
 {
   "nguon": "Thành phần hồ sơ theo NĐ 217/2026/NĐ-CP (Điều 35 khoản 2: thẩm định BCNCKT tại cơ quan chuyên môn; Mẫu số 04, 05 Phụ lục I mục II: thẩm định BC KTKT/BCNCKT của người quyết định đầu tư; Điều 55, 56, 57: cấp giấy phép xây dựng mới), NĐ 105/2025/NĐ-CP Điều 9 khoản 4 (thẩm định thiết kế PCCC), Luật Xây dựng 135/2025/QH15 Điều 43 khoản 3 (thông báo khởi công). Cách trình bày (STT – Tên hồ sơ – Phiên bản – Ghi chú) và các mục thực tế (quyết định chọn thầu, hồ sơ năng lực nhà thầu, biên bản bàn giao đất…) theo mẫu danh mục anh Toản dùng.",
+  "vanBanGhiChu": "vanBan = mã văn bản phần mềm lập được (bấm dòng đó ở trang 3 để xem trước).",
   "ghiChu": "Mã giữ chỗ: {GCN} = Giấy chứng nhận đăng ký đầu tư (mã số, ngày cấp, cơ quan cấp); {CDT} chủ đầu tư; {MSDN} mã số doanh nghiệp; {DuAn} tên dự án. dieuKien: PCCC (có nhà thuộc diện thẩm định PCCC), SuaChua (sửa chữa, cải tạo), CQCM (thẩm định tại cơ quan chuyên môn), Mien (miễn giấy phép). luat = true: thành phần bắt buộc theo văn bản; false: tài liệu thực tế thường nộp kèm.",
   "bo": [
     {
@@ -7,7 +8,7 @@
       "ten": "HỒ SƠ TRÌNH THẨM ĐỊNH BÁO CÁO NGHIÊN CỨU KHẢ THI VÀ THIẾT KẾ CƠ SỞ",
       "canCu": "NĐ 217/2026 Điều 35 khoản 2; Mẫu số 01 Phụ lục I",
       "muc": [
-        { "ten": "Tờ trình thẩm định Báo cáo nghiên cứu khả thi (Mẫu số 01 Phụ lục I NĐ 217/2026)", "phienBan": "Bản gốc", "canCu": "Đ35 k2", "luat": true },
+        { "ten": "Tờ trình thẩm định Báo cáo nghiên cứu khả thi (Mẫu số 01 Phụ lục I NĐ 217/2026)", "vanBan": "Mau01", "phienBan": "Bản gốc", "canCu": "Đ35 k2", "luat": true },
         { "ten": "Hồ sơ pháp lý của chủ đầu tư {CDT}: {GCN}; Giấy chứng nhận đăng ký doanh nghiệp {MSDN}", "phienBan": "Bản photo công chứng", "canCu": "Đ35 k2 a, b", "luat": true },
         { "ten": "Hợp đồng thuê đất / thuê lại đất có hạ tầng; biên bản bàn giao đất", "phienBan": "Bản photo công chứng", "canCu": "Đ35 k2 e", "luat": false },
         { "ten": "Văn bản phê duyệt quy hoạch sử dụng làm căn cứ lập dự án (quy hoạch chi tiết/phân khu) và bản vẽ quy hoạch, quy hoạch tổng mặt bằng", "phienBan": "Bản photo", "canCu": "Đ35 k2 d; Đ26", "luat": true },
@@ -18,11 +19,11 @@
         { "ten": "Hồ sơ năng lực nhà thầu tư vấn thẩm tra (ĐKKD, chứng chỉ năng lực tổ chức, chứng chỉ hành nghề chủ trì)", "phienBan": "Bản photo công chứng", "canCu": "Mẫu 01 mục II.3", "luat": true },
         { "ten": "Hồ sơ năng lực nhà thầu khảo sát (ĐKKD, chứng chỉ năng lực tổ chức, chứng chỉ hành nghề chủ nhiệm khảo sát)", "phienBan": "Bản photo công chứng", "canCu": "Mẫu 01 mục II.3", "luat": true },
         { "ten": "Báo cáo kết quả khảo sát xây dựng (khảo sát địa chất, địa hình) và quyết định phê duyệt", "phienBan": "Bản gốc", "canCu": "Đ35 k2 g", "luat": true },
-        { "ten": "Báo cáo nghiên cứu khả thi (thuyết minh) dự án {DuAn}", "phienBan": "Bản gốc", "canCu": "Đ35 k2 h; Luật XD Đ24", "luat": true },
+        { "ten": "Báo cáo nghiên cứu khả thi (thuyết minh) dự án {DuAn}", "vanBan": "KhungNCKT", "phienBan": "Bản gốc", "canCu": "Đ35 k2 h; Luật XD Đ24", "luat": true },
         { "ten": "Thuyết minh thiết kế cơ sở + phụ lục tính toán", "phienBan": "Bản gốc", "canCu": "Đ35 k2 h; NĐ 217 Đ20", "luat": true },
         { "ten": "Bản vẽ thiết kế cơ sở", "phienBan": "Bản gốc", "canCu": "Đ35 k2 h", "luat": true },
         { "ten": "Danh mục quy chuẩn kỹ thuật, tiêu chuẩn áp dụng", "phienBan": "Bản gốc", "canCu": "Mẫu 01 mục II.2", "luat": true },
-        { "ten": "Báo cáo kết quả thẩm tra thiết kế xây dựng (Mẫu số 02 Phụ lục I) – bắt buộc khi thuộc khoản 5 Điều 26 Luật Xây dựng", "phienBan": "Bản gốc", "canCu": "Đ35 k2 h", "luat": true },
+        { "ten": "Báo cáo kết quả thẩm tra thiết kế xây dựng (Mẫu số 02 Phụ lục I) – bắt buộc khi thuộc khoản 5 Điều 26 Luật Xây dựng", "vanBan": "ThamTraTKCS", "phienBan": "Bản gốc", "canCu": "Đ35 k2 h", "luat": true },
         { "ten": "Hồ sơ thiết kế phòng cháy chữa cháy (thuyết minh, bản vẽ) để thẩm định lồng ghép", "phienBan": "Bản gốc", "canCu": "NĐ 217 Đ74", "luat": true, "dieuKien": "PCCC" },
         { "ten": "Giấy phép môi trường / quyết định phê duyệt ĐTM (nếu có yêu cầu)", "phienBan": "Bản photo công chứng", "canCu": "Đ35 k2 e", "luat": true },
         { "ten": "Hồ sơ khảo sát hiện trạng; báo cáo kiểm định khả năng chịu lực công trình", "phienBan": "Bản gốc", "canCu": "Đ35 k2 m", "luat": true, "dieuKien": "SuaChua" }
@@ -33,7 +34,7 @@
       "ten": "HỒ SƠ THẨM ĐỊNH BÁO CÁO NGHIÊN CỨU KHẢ THI (NGƯỜI QUYẾT ĐỊNH ĐẦU TƯ THẨM ĐỊNH)",
       "canCu": "NĐ 217/2026 Điều 31; Mẫu số 05 Phụ lục I mục II",
       "muc": [
-        { "ten": "Văn bản đề nghị thẩm định Báo cáo nghiên cứu khả thi (Mẫu số 05 Phụ lục I NĐ 217/2026)", "phienBan": "Bản gốc", "canCu": "Mẫu 05", "luat": true },
+        { "ten": "Văn bản đề nghị thẩm định Báo cáo nghiên cứu khả thi (Mẫu số 05 Phụ lục I NĐ 217/2026)", "vanBan": "Mau05", "phienBan": "Bản gốc", "canCu": "Mẫu 05", "luat": true },
         { "ten": "Hồ sơ pháp lý của chủ đầu tư {CDT}: {GCN}; Giấy chứng nhận đăng ký doanh nghiệp {MSDN}", "phienBan": "Bản photo công chứng", "canCu": "Mẫu 05 mục II.1", "luat": true },
         { "ten": "Hợp đồng thuê đất / thuê lại đất có hạ tầng; biên bản bàn giao đất", "phienBan": "Bản photo công chứng", "canCu": "", "luat": false },
         { "ten": "Quy hoạch sử dụng làm căn cứ lập dự án; quy hoạch tổng mặt bằng; thỏa thuận đấu nối hạ tầng", "phienBan": "Bản photo", "canCu": "Mẫu 05 mục II.1", "luat": true },
@@ -42,9 +43,9 @@
         { "ten": "Hồ sơ năng lực nhà thầu tư vấn thẩm tra (nếu có)", "phienBan": "Bản photo công chứng", "canCu": "Mẫu 05 mục II.3", "luat": true },
         { "ten": "Hồ sơ năng lực nhà thầu khảo sát", "phienBan": "Bản photo công chứng", "canCu": "Mẫu 05 mục II.3", "luat": true },
         { "ten": "Hồ sơ khảo sát xây dựng phục vụ lập dự án", "phienBan": "Bản gốc", "canCu": "Mẫu 05 mục II.2", "luat": true },
-        { "ten": "Thuyết minh Báo cáo nghiên cứu khả thi dự án {DuAn}; danh mục quy chuẩn, tiêu chuẩn áp dụng", "phienBan": "Bản gốc", "canCu": "Mẫu 05 mục II.2; Luật XD Đ24", "luat": true },
+        { "ten": "Thuyết minh Báo cáo nghiên cứu khả thi dự án {DuAn}; danh mục quy chuẩn, tiêu chuẩn áp dụng", "vanBan": "KhungNCKT", "phienBan": "Bản gốc", "canCu": "Mẫu 05 mục II.2; Luật XD Đ24", "luat": true },
         { "ten": "Thiết kế cơ sở (thuyết minh, phụ lục tính toán, bản vẽ)", "phienBan": "Bản gốc", "canCu": "Mẫu 05 mục II.2", "luat": true },
-        { "ten": "Báo cáo kết quả thẩm tra (nếu có)", "phienBan": "Bản gốc", "canCu": "Mẫu 05 mục II.2", "luat": true },
+        { "ten": "Báo cáo kết quả thẩm tra (nếu có)", "vanBan": "ThamTraTKCS", "phienBan": "Bản gốc", "canCu": "Mẫu 05 mục II.2", "luat": true },
         { "ten": "Giấy phép môi trường / quyết định phê duyệt ĐTM (nếu có yêu cầu)", "phienBan": "Bản photo công chứng", "canCu": "", "luat": false },
         { "ten": "Giấy phép hoạt động xây dựng của nhà thầu tư vấn nước ngoài (nếu có)", "phienBan": "Bản photo công chứng", "canCu": "Mẫu 05 mục II.3", "luat": true }
       ]
@@ -54,7 +55,7 @@
       "ten": "HỒ SƠ THẨM ĐỊNH BÁO CÁO KINH TẾ - KỸ THUẬT VÀ THIẾT KẾ BẢN VẼ THI CÔNG",
       "canCu": "NĐ 217/2026 Điều 31; Mẫu số 04 Phụ lục I mục II",
       "muc": [
-        { "ten": "Văn bản đề nghị thẩm định Báo cáo kinh tế - kỹ thuật (Mẫu số 04 Phụ lục I NĐ 217/2026)", "phienBan": "Bản gốc", "canCu": "Mẫu 04", "luat": true },
+        { "ten": "Văn bản đề nghị thẩm định Báo cáo kinh tế - kỹ thuật (Mẫu số 04 Phụ lục I NĐ 217/2026)", "vanBan": "Mau04", "phienBan": "Bản gốc", "canCu": "Mẫu 04", "luat": true },
         { "ten": "Hồ sơ pháp lý của chủ đầu tư {CDT}: {GCN}; Giấy chứng nhận đăng ký doanh nghiệp {MSDN}", "phienBan": "Bản photo công chứng", "canCu": "Mẫu 04 mục II.1", "luat": true },
         { "ten": "Hợp đồng thuê đất / thuê lại đất có hạ tầng; biên bản bàn giao đất", "phienBan": "Bản photo công chứng", "canCu": "", "luat": false },
         { "ten": "Quy hoạch sử dụng làm căn cứ lập dự án; quy hoạch tổng mặt bằng; thỏa thuận đấu nối hạ tầng", "phienBan": "Bản photo", "canCu": "Mẫu 04 mục II.1", "luat": true },
@@ -63,10 +64,10 @@
         { "ten": "Hồ sơ năng lực nhà thầu tư vấn thẩm tra (nếu có)", "phienBan": "Bản photo công chứng", "canCu": "Mẫu 04 mục II.3", "luat": true },
         { "ten": "Hồ sơ năng lực nhà thầu khảo sát", "phienBan": "Bản photo công chứng", "canCu": "Mẫu 04 mục II.3", "luat": true },
         { "ten": "Hồ sơ khảo sát xây dựng (báo cáo khảo sát địa chất)", "phienBan": "Bản gốc", "canCu": "Mẫu 04 mục II.2", "luat": true },
-        { "ten": "Thuyết minh Báo cáo kinh tế - kỹ thuật dự án {DuAn}", "phienBan": "Bản gốc", "canCu": "Mẫu 04 mục II.2; NĐ 217 Đ30 k1", "luat": true },
+        { "ten": "Thuyết minh Báo cáo kinh tế - kỹ thuật dự án {DuAn}", "vanBan": "KhungKTKT", "phienBan": "Bản gốc", "canCu": "Mẫu 04 mục II.2; NĐ 217 Đ30 k1", "luat": true },
         { "ten": "Danh mục quy chuẩn kỹ thuật, tiêu chuẩn áp dụng", "phienBan": "Bản gốc", "canCu": "Mẫu 04 mục II.2", "luat": true },
-        { "ten": "Thiết kế bản vẽ thi công (thuyết minh, bản vẽ), thiết kế công nghệ (nếu có)", "phienBan": "Bản gốc", "canCu": "Mẫu 04 mục II.2", "luat": true },
-        { "ten": "Báo cáo kết quả thẩm tra thiết kế (nếu có)", "phienBan": "Bản gốc", "canCu": "Mẫu 04 mục II.2", "luat": true },
+        { "ten": "Thiết kế bản vẽ thi công (thuyết minh, bản vẽ), thiết kế công nghệ (nếu có)", "vanBan": "ThuyetMinhTKTC", "phienBan": "Bản gốc", "canCu": "Mẫu 04 mục II.2", "luat": true },
+        { "ten": "Báo cáo kết quả thẩm tra thiết kế (nếu có)", "vanBan": "ThamTraTKTC", "phienBan": "Bản gốc", "canCu": "Mẫu 04 mục II.2", "luat": true },
         { "ten": "Giấy phép môi trường / quyết định phê duyệt ĐTM (nếu có yêu cầu)", "phienBan": "Bản photo công chứng", "canCu": "", "luat": false },
         { "ten": "Giấy phép hoạt động xây dựng của nhà thầu tư vấn nước ngoài (nếu có)", "phienBan": "Bản photo công chứng", "canCu": "Mẫu 04 mục II.3", "luat": true }
       ]
@@ -76,9 +77,9 @@
       "ten": "HỒ SƠ ĐỀ NGHỊ THẨM ĐỊNH THIẾT KẾ VỀ PHÒNG CHÁY VÀ CHỮA CHÁY",
       "canCu": "NĐ 105/2025/NĐ-CP Điều 9 khoản 4 điểm a, c",
       "muc": [
-        { "ten": "Văn bản đề nghị thẩm định thiết kế về phòng cháy và chữa cháy (Mẫu số PC11 NĐ 105/2025)", "phienBan": "Bản gốc", "canCu": "Đ9 k4 a", "luat": true },
+        { "ten": "Văn bản đề nghị thẩm định thiết kế về phòng cháy và chữa cháy (Mẫu số PC11 NĐ 105/2025)", "vanBan": "PC11", "phienBan": "Bản gốc", "canCu": "Đ9 k4 a", "luat": true },
         { "ten": "Giấy tờ hợp pháp về đất đai hoặc văn bản về chủ trương đầu tư: {GCN}; hợp đồng thuê đất / thuê lại đất", "phienBan": "Bản photo công chứng", "canCu": "Đ9 k4 a", "luat": true },
-        { "ten": "Hồ sơ thiết kế kỹ thuật / thiết kế bản vẽ thi công phần PCCC (thuyết minh, bản vẽ) thể hiện nội dung điểm e, g khoản 1 Điều 16 Luật PCCC và CNCH", "phienBan": "Bản gốc", "canCu": "Đ9 k4 a", "luat": true },
+        { "ten": "Hồ sơ thiết kế kỹ thuật / thiết kế bản vẽ thi công phần PCCC (thuyết minh, bản vẽ) thể hiện nội dung điểm e, g khoản 1 Điều 16 Luật PCCC và CNCH", "vanBan": "ThuyetMinhTKTC", "phienBan": "Bản gốc", "canCu": "Đ9 k4 a", "luat": true },
         { "ten": "Văn bản thẩm định thiết kế về PCCC của chủ đầu tư (Mẫu số PC13)", "phienBan": "Bản gốc", "canCu": "Đ9 k4 a", "luat": true },
         { "ten": "Hồ sơ năng lực đơn vị tư vấn thiết kế PCCC (ĐKKD, chứng chỉ)", "phienBan": "Bản photo công chứng", "canCu": "", "luat": false }
       ]
@@ -88,7 +89,7 @@
       "ten": "HỒ SƠ CẤP PHÉP XÂY DỰNG",
       "canCu": "NĐ 217/2026 Điều 55, 56, 57 khoản 1; Mẫu số 01 Phụ lục II",
       "muc": [
-        { "ten": "Đơn đề nghị cấp giấy phép xây dựng (Mẫu số 01 Phụ lục II NĐ 217/2026)", "phienBan": "Bản gốc", "canCu": "Đ57 k1 a", "luat": true, "khongKhiMien": true },
+        { "ten": "Đơn đề nghị cấp giấy phép xây dựng (Mẫu số 01 Phụ lục II NĐ 217/2026)", "vanBan": "DonGPXD", "phienBan": "Bản gốc", "canCu": "Đ57 k1 a", "luat": true, "khongKhiMien": true },
         { "ten": "Hồ sơ pháp lý của chủ đầu tư {CDT}: {GCN}; Giấy chứng nhận đăng ký doanh nghiệp {MSDN}", "phienBan": "Bản photo công chứng", "canCu": "Đ56 k2", "luat": true },
         { "ten": "Giấy tờ hợp pháp về đất đai (giấy chứng nhận quyền sử dụng đất / hợp đồng thuê lại đất có hạ tầng), biên bản bàn giao đất", "phienBan": "Bản photo công chứng", "canCu": "Đ57 k1 b; Đ55", "luat": true },
         { "ten": "Quyết định phê duyệt dự án (Mẫu số 09/10 Phụ lục I); quyết định phê duyệt thiết kế xây dựng triển khai sau (Mẫu số 13 Phụ lục I)", "phienBan": "Bản gốc", "canCu": "Đ57 k1 c", "luat": true },
@@ -96,11 +97,11 @@
         { "ten": "Hồ sơ năng lực nhà thầu tư vấn thiết kế (ĐKKD, chứng chỉ năng lực tổ chức, chứng chỉ hành nghề cá nhân)", "phienBan": "Bản photo công chứng", "canCu": "Mẫu 01 PL II mục 3", "luat": true },
         { "ten": "Hồ sơ năng lực nhà thầu tư vấn thẩm tra (ĐKKD, chứng chỉ năng lực tổ chức, chứng chỉ hành nghề cá nhân)", "phienBan": "Bản photo công chứng", "canCu": "Mẫu 01 PL II mục 3", "luat": true },
         { "ten": "Hồ sơ năng lực nhà thầu khảo sát (ĐKKD, chứng chỉ năng lực tổ chức, chứng chỉ hành nghề cá nhân)", "phienBan": "Bản photo công chứng", "canCu": "", "luat": false },
-        { "ten": "Báo cáo kết quả thẩm tra thiết kế xây dựng (Mẫu số 11 Phụ lục I) (nếu có)", "phienBan": "Bản gốc", "canCu": "Đ57 k1 c; Đ56 k4", "luat": true },
+        { "ten": "Báo cáo kết quả thẩm tra thiết kế xây dựng (Mẫu số 11 Phụ lục I) (nếu có)", "vanBan": "ThamTraTKTC", "phienBan": "Bản gốc", "canCu": "Đ57 k1 c; Đ56 k4", "luat": true },
         { "ten": "Thông báo kết quả thẩm định thiết kế xây dựng triển khai sau (Mẫu số 12 Phụ lục I) (nếu có)", "phienBan": "Bản gốc", "canCu": "", "luat": false },
         { "ten": "Văn bản thẩm định thiết kế về PCCC của cơ quan Công an (Mẫu số PC12 NĐ 105/2025)", "phienBan": "Bản photo công chứng", "canCu": "Đ57 k1 c", "luat": true, "dieuKien": "PCCC" },
         { "ten": "Giấy phép môi trường / kết quả thủ tục bảo vệ môi trường (nếu có yêu cầu)", "phienBan": "Bản photo công chứng", "canCu": "Đ57 k1 c", "luat": true },
-        { "ten": "Thuyết minh thiết kế thi công", "phienBan": "Bản gốc", "canCu": "", "luat": false },
+        { "ten": "Thuyết minh thiết kế thi công", "vanBan": "ThuyetMinhTKTC", "phienBan": "Bản gốc", "canCu": "", "luat": false },
         { "ten": "Bản vẽ thiết kế (có chữ ký số): tổng mặt bằng, định vị công trình, mặt bằng – mặt đứng – mặt cắt kiến trúc, mặt bằng và mặt cắt móng, giải pháp kết cấu chính, đấu nối hạ tầng kỹ thuật", "phienBan": "Bản gốc", "canCu": "Đ57 k1 d; Đ56 k3", "luat": true },
         { "ten": "Báo cáo khảo sát địa chất", "phienBan": "Bản gốc", "canCu": "", "luat": false }
       ]
@@ -110,7 +111,7 @@
       "ten": "HỒ SƠ THÔNG BÁO KHỞI CÔNG XÂY DỰNG",
       "canCu": "Luật Xây dựng 2025 Điều 43 khoản 3, Điều 48 khoản 1 điểm đ",
       "muc": [
-        { "ten": "Thông báo khởi công xây dựng công trình", "phienBan": "Bản gốc", "canCu": "Luật XD Đ43 k3; Đ48 k1 đ", "luat": true },
+        { "ten": "Thông báo khởi công xây dựng công trình", "vanBan": "KhoiCong", "phienBan": "Bản gốc", "canCu": "Luật XD Đ43 k3; Đ48 k1 đ", "luat": true },
         { "ten": "Giấy phép xây dựng đã được cấp", "phienBan": "Bản photo công chứng", "canCu": "Luật XD Đ48 k1 b", "luat": true, "dieuKien": "!Mien" }
       ],
       "kemBoKhiMien": "GPXD"

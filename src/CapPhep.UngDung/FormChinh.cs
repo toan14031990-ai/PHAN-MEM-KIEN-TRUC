@@ -68,6 +68,13 @@ namespace CapPhep.UngDung
             ColumnHeadersHeightSizeMode = DataGridViewColumnHeadersHeightSizeMode.AutoSize, Font = new Font("Segoe UI", 9f),
         };
 
+        // Khung xem trước văn bản dưới bảng danh mục (bấm dòng nào xem văn bản đó).
+        private readonly RichTextBox _xemVanBan = new RichTextBox { Dock = DockStyle.Fill, ReadOnly = true, BackColor = Color.White, BorderStyle = BorderStyle.None, DetectUrls = false };
+        private readonly Label _lblXemVanBan = new Label { Dock = DockStyle.Fill, Font = new Font("Segoe UI", 9.5f, FontStyle.Bold), TextAlign = ContentAlignment.MiddleLeft, AutoEllipsis = true,
+            Text = "XEM TRƯỚC: bấm vào một dòng trong danh mục ở trên" };
+        private KetQuaXuatBoHoSo? _boTam;      // bộ hồ sơ lập tạm để xem trước; null khi số liệu đã đổi
+        private string? _tepDangXem;
+
         private readonly TabControl _tab = new TabControl { Dock = DockStyle.Fill };
         private readonly LinkLabel _lblThieu = new LinkLabel
         {
@@ -459,12 +466,35 @@ namespace CapPhep.UngDung
             tach.Panel1.Controls.Add(_lblThieu);
             var l = _luoiHoSo;
             l.DefaultCellStyle.WrapMode = DataGridViewTriState.True;
-            l.Columns.Add(new DataGridViewTextBoxColumn { HeaderText = "STT", Width = 36, DefaultCellStyle = { Alignment = DataGridViewContentAlignment.TopCenter } });
+            l.Columns.Add(new DataGridViewTextBoxColumn { HeaderText = "STT", Width = 52, DefaultCellStyle = { Alignment = DataGridViewContentAlignment.TopCenter } });
             l.Columns.Add(new DataGridViewTextBoxColumn { HeaderText = "TÊN HỒ SƠ", AutoSizeMode = DataGridViewAutoSizeColumnMode.Fill, MinimumWidth = 200 });
             l.Columns.Add(new DataGridViewTextBoxColumn { HeaderText = "PHIÊN BẢN", Width = 110 });
             l.Columns.Add(new DataGridViewTextBoxColumn { HeaderText = "GHI CHÚ", Width = 130 });
-            tach.Panel2.Controls.Add(l);
-            tach.Panel2.Controls.Add(new Label { Text = "DANH MỤC HỒ SƠ CẦN CHUẨN BỊ (chữ đỏ: lấy từ GCN đầu tư; nền vàng: còn thiếu)", Dock = DockStyle.Top, Height = 24, Font = new Font("Segoe UI", 9.5f, FontStyle.Bold) });
+            var phai = new SplitContainer { Dock = DockStyle.Fill, Orientation = Orientation.Horizontal };
+            tach.Panel2.Controls.Add(phai);
+            phai.Panel1.Controls.Add(l);
+            phai.Panel1.Controls.Add(new Label { Text = "DANH MỤC HỒ SƠ CẦN CHUẨN BỊ (chữ đỏ: lấy từ GCN đầu tư; nền vàng: còn thiếu) – bấm một dòng để xem văn bản ở dưới", Dock = DockStyle.Top, Height = 24, Font = new Font("Segoe UI", 9.5f, FontStyle.Bold) });
+            var thanh = new TableLayoutPanel { Dock = DockStyle.Top, Height = 32, ColumnCount = 3, BackColor = Color.FromArgb(221, 235, 247) };
+            thanh.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100));
+            thanh.ColumnStyles.Add(new ColumnStyle(SizeType.AutoSize));
+            thanh.ColumnStyles.Add(new ColumnStyle(SizeType.AutoSize));
+            var nutWord = new Button { Text = "📝 Mở bằng Word", AutoSize = true, Height = 26 };
+            nutWord.Click += (s, e) => { if (_tepDangXem != null) MoTep(_tepDangXem); };
+            var nutLon = new Button { Text = "🔍 Xem cả bộ", AutoSize = true, Height = 26 };
+            nutLon.Click += (s, e) => XemTruocBoHoSo();
+            thanh.Controls.Add(_lblXemVanBan, 0, 0);
+            thanh.Controls.Add(nutWord, 1, 0);
+            thanh.Controls.Add(nutLon, 2, 0);
+            phai.Panel2.Controls.Add(_xemVanBan);
+            phai.Panel2.Controls.Add(thanh);
+            bool daChia = false;
+            phai.SizeChanged += (s, e) =>
+            {
+                if (daChia || phai.Height < 300) return;
+                try { phai.SplitterDistance = phai.Height * 55 / 100; daChia = true; } catch (Exception) { }
+            };
+            l.SelectionChanged += (s, e) => { if (l.Focused && l.CurrentRow != null) XemDongDanhMuc(l.CurrentRow); };
+            l.CellClick += (s, e) => { if (e.RowIndex >= 0) XemDongDanhMuc(l.Rows[e.RowIndex]); };
             return trang;
         }
 
@@ -757,6 +787,7 @@ namespace CapPhep.UngDung
             {
                 var hs = LayHoSo();
                 _kq = new PhanLoaiDuAn(_ch).PhanLoai(hs);
+                _boTam = null;
                 NapHoSo(hs);
                 HienKetQua(_kq);
                 _tab.SelectedIndex = 2;
@@ -829,15 +860,70 @@ namespace CapPhep.UngDung
                 r.DefaultCellStyle.BackColor = Color.FromArgb(31, 78, 121);
                 r.DefaultCellStyle.ForeColor = Color.White;
                 r.DefaultCellStyle.Font = new Font(l.Font, FontStyle.Bold);
+                r.Tag = "DM_" + bo.Ma;
                 foreach (var m in bo.Muc)
                 {
                     int j = l.Rows.Add(m.Stt.ToString(), DanhMucHoSoChiTiet.ChuTron(m.Ten), m.PhienBan, m.GhiChu);
                     var c = l.Rows[j].Cells[1];
+                    l.Rows[j].Tag = m.VanBan;
+                    if (m.VanBan != null) l.Rows[j].Cells[0].Value = m.Stt + " 👁";
                     if (m.Ten.Contains("«")) { c.Style.ForeColor = Color.FromArgb(192, 0, 0); c.ToolTipText = "Chữ đỏ: thông tin lấy từ Giấy chứng nhận đầu tư – kiểm tra lại"; }
                     if (m.Ten.Contains("‹")) { c.Style.BackColor = Color.FromArgb(255, 242, 0); c.ToolTipText = "Còn thiếu thông tin (mã số, cơ quan cấp, ngày cấp…) – điền ở trang 1"; }
                     if (!m.TheoLuat) l.Rows[j].Cells[3].Style.ForeColor = Color.DimGray;
                 }
             }
+        }
+
+        /// <summary>Bấm một dòng danh mục: nếu phần mềm lập được văn bản đó thì hiện bản xem ở khung dưới.</summary>
+        private void XemDongDanhMuc(DataGridViewRow dong)
+        {
+            if (_kq == null) return;
+            var ma = dong.Tag as string;
+            var ten = Convert.ToString(dong.Cells[1].Value) ?? "";
+            if (ma == null)
+            {
+                _tepDangXem = null;
+                _lblXemVanBan.Text = "Mục này anh chuẩn bị ngoài phần mềm (không có mẫu Word)";
+                _xemVanBan.Clear();
+                _xemVanBan.SelectionFont = new Font("Segoe UI", 10f);
+                _xemVanBan.AppendText(ten + "\n\nPhần mềm không lập văn bản này. Các dòng có biểu tượng 👁 ở cột STT là văn bản phần mềm lập được – bấm vào để xem.");
+                return;
+            }
+            try
+            {
+                Cursor = Cursors.WaitCursor;
+                if (_boTam == null)
+                {
+                    var tam = Path.Combine(Path.GetTempPath(), "CapPhep_XemNhanh");
+                    try { if (Directory.Exists(tam)) Directory.Delete(tam, true); } catch (IOException) { tam += "_" + DateTime.Now.Ticks; }
+                    _boTam = XuatBoHoSo.Xuat(_kq, tam, ConSoLieuMau);
+                }
+                var vb = _boTam.VanBan.FirstOrDefault(v => v.Ma == ma);
+                if (vb == null)
+                {
+                    _tepDangXem = null;
+                    _lblXemVanBan.Text = "Văn bản này không thuộc bộ hồ sơ của dự án hiện tại";
+                    _xemVanBan.Clear();
+                    return;
+                }
+                _tepDangXem = vb.DuongDan;
+                _lblXemVanBan.Text = "XEM TRƯỚC: " + vb.TenTep.Replace(".docx", "");
+                _xemVanBan.Rtf = XemTruocWord.Rtf(vb.DuongDan);
+                try { _xemVanBan.ZoomFactor = 1f; _xemVanBan.ZoomFactor = 0.85f; } catch (ArgumentException) { }
+                _xemVanBan.SelectionStart = 0;
+                _xemVanBan.ScrollToCaret();
+            }
+            catch (Exception ex)
+            {
+                _xemVanBan.Text = "Không xem trước được: " + ex.Message;
+            }
+            finally { Cursor = Cursors.Default; }
+        }
+
+        private void MoTep(string duongDan)
+        {
+            try { System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo(duongDan) { UseShellExecute = true }); }
+            catch (Exception ex) { MessageBox.Show(this, ex.Message, "Không mở được", MessageBoxButtons.OK, MessageBoxIcon.Warning); }
         }
 
         private void XuatBoHoSoWord()
