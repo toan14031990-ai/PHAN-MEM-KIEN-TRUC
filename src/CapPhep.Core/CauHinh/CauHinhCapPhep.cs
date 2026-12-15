@@ -75,6 +75,37 @@ namespace CapPhep.Core.CauHinh
         [JsonPropertyName("khoanDTC")] public string KhoanDTC { get; set; } = "K4";
         [JsonPropertyName("hangGoiY")] public string? HangGoiY { get; set; }
         [JsonPropertyName("lyDoHang")] public string? LyDoHang { get; set; }
+        /// <summary>Các khu vực thường gặp của ngành (gợi ý tạo gian phòng).</summary>
+        [JsonPropertyName("gianPhongMau")] public List<GianPhongMau>? GianPhongMau { get; set; }
+    }
+
+    public sealed class GianPhongMau
+    {
+        [JsonPropertyName("ten")] public string Ten { get; set; } = "";
+        [JsonPropertyName("hang")] public string Hang { get; set; } = "";
+        [JsonPropertyName("ghiChu")] public string GhiChu { get; set; } = "";
+    }
+
+    public sealed class VatLieuChay
+    {
+        [JsonPropertyName("ten")] public string Ten { get; set; } = "";
+        /// <summary>Nhiệt trị thấp (MJ/kg).</summary>
+        [JsonPropertyName("nhietTri")] public double NhietTri { get; set; }
+        public override string ToString() => $"{Ten} ({NhietTri:0.#} MJ/kg)";
+    }
+
+    public sealed class CauHinhTaiTrongChay
+    {
+        [JsonPropertyName("nguon")] public string Nguon { get; set; } = "";
+        [JsonPropertyName("dienTichToiThieu")] public double DienTichToiThieu { get; set; } = 10;
+        [JsonPropertyName("vatLieu")] public List<VatLieuChay> VatLieu { get; set; } = new List<VatLieuChay>();
+
+        /// <summary>q = Σ(G × Q) / max(S, S min) (MJ/m²).</summary>
+        public double Tinh(IEnumerable<(double khoiLuong, double nhietTri)> ds, double dienTich)
+        {
+            double Q = ds.Sum(x => Math.Max(0, x.khoiLuong) * Math.Max(0, x.nhietTri));
+            return Q / Math.Max(dienTich, DienTichToiThieu);
+        }
     }
 
     public sealed class DanhSachNganh
@@ -198,6 +229,7 @@ namespace CapPhep.Core.CauHinh
         public List<LoaiCongTrinhCauHinh> LoaiCongTrinh { get; private set; } = new List<LoaiCongTrinhCauHinh>();
         public List<NganhCauHinh> Nganh { get; private set; } = new List<NganhCauHinh>();
         public CauHinhQuyTac QuyTac { get; private set; } = new CauHinhQuyTac();
+        public CauHinhTaiTrongChay TaiTrongChay { get; private set; } = new CauHinhTaiTrongChay();
 
         private static readonly JsonSerializerOptions Tuy = new JsonSerializerOptions { ReadCommentHandling = JsonCommentHandling.Skip, AllowTrailingCommas = true };
 
@@ -225,6 +257,7 @@ namespace CapPhep.Core.CauHinh
                 LoaiCongTrinh = JsonSerializer.Deserialize<DanhSachLoai>(Lay("loai_cong_trinh.json"), Tuy)!.Loai,
                 Nganh = JsonSerializer.Deserialize<DanhSachNganh>(Lay("nganh_vsic.json"), Tuy)!.Nganh,
                 QuyTac = JsonSerializer.Deserialize<CauHinhQuyTac>(Lay("quy_tac.json"), Tuy)!,
+                TaiTrongChay = JsonSerializer.Deserialize<CauHinhTaiTrongChay>(Lay("tai_trong_chay.json"), Tuy)!,
             };
         }
 

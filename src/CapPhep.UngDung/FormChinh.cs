@@ -73,6 +73,10 @@ namespace CapPhep.UngDung
         // Ô đang giữ số liệu mẫu (tô cam): công trình → tên thuộc tính. Người dùng sửa ô nào thì ô đó hết tô.
         private readonly Dictionary<CongTrinh, HashSet<string>> _oMau = new Dictionary<CongTrinh, HashSet<string>>();
         private static readonly Color MauOMau = Color.FromArgb(255, 199, 128);
+        /// <summary>Gian phòng do phần mềm gợi ý (tô cam đến khi sửa) và ghi chú căn cứ của từng gian.</summary>
+        private readonly HashSet<GianPhong> _gpMau = new HashSet<GianPhong>();
+        private readonly Dictionary<GianPhong, string> _gpGhiChu = new Dictionary<GianPhong, string>();
+        private const string DuoiGoiY = " (gợi ý)", DuoiTinh = " (tính từ gian phòng)";
         private readonly ToolStripStatusLabel _trangThai = new ToolStripStatusLabel { Spring = true, TextAlign = ContentAlignment.MiddleLeft };
 
         public FormChinh(string? tepMo)
@@ -321,6 +325,25 @@ namespace CapPhep.UngDung
                 e.CellStyle!.BackColor = laMau ? MauOMau : SystemColors.Window;
                 if (laMau) e.CellStyle.Font = new Font(g.Font, FontStyle.Bold);
                 g.Rows[e.RowIndex].Cells[e.ColumnIndex].ToolTipText = laMau ? "Số liệu MẪU – thay bằng số liệu thật của dự án" : "";
+                if (tt == nameof(CongTrinh.HangChayNo) && string.IsNullOrWhiteSpace(ct.HangChayNo))
+                {
+                    // Chưa nhập hạng: hiện hạng phần mềm tính (từ gian phòng) hoặc gợi ý theo ngành, tô cam để kiểm tra.
+                    var (h, goiY, dg) = TinhHang(ct);
+                    e.Value = h == null ? "không phân hạng" : h + (goiY ? DuoiGoiY : DuoiTinh);
+                    e.FormattingApplied = true;
+                    e.CellStyle.BackColor = h == null ? SystemColors.Window : MauOMau;
+                    e.CellStyle.ForeColor = h == null ? Color.Gray : Color.Black;
+                    e.CellStyle.Font = new Font(g.Font, h == null ? FontStyle.Italic : FontStyle.Bold);
+                    g.Rows[e.RowIndex].Cells[e.ColumnIndex].ToolTipText = dg + "\nGõ hạng (A, B, C, D, E) để thay, hoặc nhập gian phòng ở bảng dưới để phần mềm tính.";
+                }
+            };
+            g.CellParsing += (s, e) =>
+            {
+                if (g.Columns[e.ColumnIndex].DataPropertyName != nameof(CongTrinh.HangChayNo) || e.Value is not string v) return;
+                v = v.Replace(DuoiGoiY, "").Replace(DuoiTinh, "").Trim();
+                if (v == "không phân hạng") v = "";
+                e.Value = v.Length == 0 ? null : v.ToUpperInvariant();
+                e.ParsingApplied = true;
             };
             g.CellValueChanged += (s, e) =>
             {
@@ -349,8 +372,51 @@ namespace CapPhep.UngDung
             p.Columns.Add(CotChu(nameof(GianPhong.Hang), "Hạng (A, B, C1–C4, D, E)", 90));
             p.Columns.Add(CotSo(nameof(GianPhong.TaiTrongChay), "Tải trọng cháy (MJ/m²)"));
             p.Columns.Add(new DataGridViewCheckBoxColumn { DataPropertyName = nameof(GianPhong.CoChuaChayTuDong), HeaderText = "Chữa cháy tự động", Width = 70 });
+            p.Columns.Add(new DataGridViewTextBoxColumn { Name = "HangTinh", HeaderText = "Hạng phần mềm tính", Width = 110, ReadOnly = true });
+            p.Columns.Add(new DataGridViewTextBoxColumn { Name = "GhiChu", HeaderText = "Căn cứ / ghi chú", Width = 520, ReadOnly = true });
             p.DataError += (s, e) => { _trangThai.Text = "Giá trị không hợp lệ: " + e.Exception?.Message; e.ThrowException = false; };
+            p.CellFormatting += (s, e) =>
+            {
+                if (e.RowIndex < 0 || p.Rows[e.RowIndex].DataBoundItem is not GianPhong gp || _luoiCongTrinh.CurrentRow?.DataBoundItem is not CongTrinh ct) return;
+                var ten = p.Columns[e.ColumnIndex].Name;
+                if (ten == "HangTinh")
+                {
+                    var h = new PhanLoaiDuAn(_ch).HangGianPhong(HoSoTamThoi(), ct, gp);
+                    e.Value = h == "KPH" ? "không phân hạng" : h + (gp.TaiTrongChay != null && string.IsNullOrWhiteSpace(gp.Hang) ? $" (q = {gp.TaiTrongChay:#,##0} MJ/m²)" : "");
+                    e.FormattingApplied = true;
+                    e.CellStyle!.BackColor = Color.FromArgb(242, 242, 242);
+                    e.CellStyle.Font = new Font(p.Font, FontStyle.Bold);
+                    return;
+                }
+                if (ten == "GhiChu")
+                {
+                    e.Value = _gpGhiChu.TryGetValue(gp, out var gc) ? gc : (gp.VatLieu?.Count > 0 ? "Tải trọng cháy tính từ " + gp.VatLieu.Count + " vật liệu (bấm Tính tải trọng cháy để xem, sửa)" : "");
+                    e.FormattingApplied = true;
+                    e.CellStyle!.ForeColor = Color.DimGray;
+                    return;
+                }
+                if (_gpMau.Contains(gp)) { e.CellStyle!.BackColor = MauOMau; e.CellStyle.Font = new Font(p.Font, FontStyle.Bold); }
+            };
+            p.CellValueChanged += (s, e) =>
+            {
+                if (e.RowIndex < 0 || p.Rows[e.RowIndex].DataBoundItem is not GianPhong gp) return;
+                _gpMau.Remove(gp);
+                p.InvalidateRow(e.RowIndex);
+                _luoiCongTrinh.Invalidate();
+            };
+            p.UserDeletedRow += (s, e) => _luoiCongTrinh.Invalidate();
+            p.CellDoubleClick += (s, e) => { if (e.RowIndex >= 0 && p.Columns[e.ColumnIndex].DataPropertyName == nameof(GianPhong.TaiTrongChay)) MoTinhTaiTrong(); };
+
+            var thanhGp = new FlowLayoutPanel { Dock = DockStyle.Top, Height = 36, Padding = new Padding(2), WrapContents = false };
+            Button NutGp(string chu, EventHandler h) { var b = new Button { Text = chu, AutoSize = true, Height = 28 }; b.Click += h; thanhGp.Controls.Add(b); return b; }
+            NutGp("✨ Tạo gian phòng gợi ý theo ngành nghề GCN", (s, e) => TaoGianPhongGoiY());
+            NutGp("🔥 Tính tải trọng cháy cho gian phòng đang chọn…", (s, e) => MoTinhTaiTrong());
+            NutGp("✖ Xóa gian phòng đang chọn", (s, e) =>
+            {
+                if (p.CurrentRow?.DataBoundItem is GianPhong gp && p.DataSource is BindingList<GianPhong> bl) { bl.Remove(gp); _luoiCongTrinh.Invalidate(); }
+            });
             tach.Panel2.Controls.Add(p);
+            tach.Panel2.Controls.Add(thanhGp);
             tach.Panel2.Controls.Add(_lblGianPhong);
             return trang;
         }
@@ -507,6 +573,48 @@ namespace CapPhep.UngDung
             return hs;
         }
 
+        /// <summary>Hồ sơ tạm (mục tiêu + mã ngành chính đang nhập ở trang 1) để tra ngành khi gợi ý hạng.</summary>
+        private HoSoDuAn HoSoTamThoi() => new HoSoDuAn
+        {
+            MucTieu = _hs.MucTieu,
+            MaNganhChinh = string.IsNullOrWhiteSpace(_txtNganhChinh.Text) ? null : _txtNganhChinh.Text.Trim(),
+        };
+
+        private (string? hang, bool goiY, string dienGiai) TinhHang(CongTrinh ct)
+        {
+            try { return new PhanLoaiDuAn(_ch).HangChayNoCongTrinh(HoSoTamThoi(), ct); }
+            catch (Exception ex) { return (null, true, ex.Message); }
+        }
+
+        private void TaoGianPhongGoiY()
+        {
+            _luoiCongTrinh.EndEdit();
+            if (_luoiCongTrinh.CurrentRow?.DataBoundItem is not CongTrinh ct) { _trangThai.Text = "Chọn một nhà ở bảng trên trước."; return; }
+            if (!_ch.Loai(ct.Loai).PhanHangChayNo)
+            {
+                MessageBox.Show(this, "Nhà này (" + _ch.Loai(ct.Loai).Ten + ") không phải nhà sản xuất, kho nên không phân hạng nguy hiểm cháy nổ (QCVN 06 mục 2.5.6.2.2).", "Gian phòng gợi ý");
+                return;
+            }
+            if (ct.GianPhong.Count > 0 && MessageBox.Show(this, "Nhà này đã có gian phòng. Thêm các gian phòng gợi ý vào cuối danh sách?", "Gian phòng gợi ý", MessageBoxButtons.YesNo) != DialogResult.Yes) return;
+            var ds = new PhanLoaiDuAn(_ch).GianPhongGoiY(HoSoTamThoi(), ct);
+            foreach (var (gp, gc) in ds) { ct.GianPhong.Add(gp); _gpMau.Add(gp); _gpGhiChu[gp] = gc; }
+            HienGianPhong();
+            _luoiCongTrinh.Invalidate();
+            _trangThai.Text = $"Đã thêm {ds.Count} gian phòng gợi ý (tô cam). Sửa diện tích từng khu; khu có vật liệu cháy bấm \"Tính tải trọng cháy\".";
+        }
+
+        private void MoTinhTaiTrong()
+        {
+            _luoiGianPhong.EndEdit();
+            if (_luoiGianPhong.CurrentRow?.DataBoundItem is not GianPhong gp) { _trangThai.Text = "Chọn (hoặc thêm) một gian phòng ở bảng dưới trước."; return; }
+            using var f = new FormTaiTrongChay(gp, _ch);
+            if (f.ShowDialog(this) != DialogResult.OK) return;
+            _gpMau.Remove(gp);
+            _luoiGianPhong.Refresh();
+            _luoiCongTrinh.Invalidate();
+            _trangThai.Text = $"Gian \"{gp.Ten}\": tải trọng cháy {gp.TaiTrongChay:#,##0.#} MJ/m².";
+        }
+
         private void HienGianPhong()
         {
             var ct = _luoiCongTrinh.CurrentRow?.DataBoundItem as CongTrinh;
@@ -519,7 +627,7 @@ namespace CapPhep.UngDung
             }
             _luoiGianPhong.Enabled = true;
             _luoiGianPhong.DataSource = new BindingList<GianPhong>(ct.GianPhong);
-            _lblGianPhong.Text = $"Gian phòng của: {(ct.Ten == "" ? "(chưa đặt tên)" : ct.Ten)} – dùng để tính hạng cháy nổ của nhà theo QCVN 06 Phụ lục C (C.2)";
+            _lblGianPhong.Text = $"Gian phòng của: {(ct.Ten == "" ? "(chưa đặt tên)" : ct.Ten)} – hạng của nhà tính theo QCVN 06 mục C.2 từ diện tích và hạng các gian. Chưa có gian phòng: hạng nhà lấy gợi ý theo ngành nghề GCN.";
         }
 
         // ================================================================ mở, lưu

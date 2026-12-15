@@ -1,0 +1,17 @@
+{
+  "nguon": "Tải trọng cháy riêng q = Q / S (MJ/m²), Q = Σ Gᵢ × Qᵢ (khối lượng vật liệu cháy kg × nhiệt trị thấp MJ/kg), S = diện tích đặt vật liệu cháy nhưng không lấy nhỏ hơn 10 m². QCVN 06:2022/BXD Phụ lục C mục C.3.1 cho phép tham khảo tài liệu chuẩn; phương pháp và nhiệt trị dưới đây theo cách tính thông dụng của SP 12.13130.2009 (Phụ lục B). Nhiệt trị là giá trị THAM KHẢO – kiểm tra theo vật liệu thực tế, sửa được trong tệp này.",
+  "dienTichToiThieu": 10,
+  "vatLieu": [
+    { "ten": "Gỗ (pallet, thùng, đồ gỗ)", "nhietTri": 13.8 },
+    { "ten": "Giấy, bìa carton", "nhietTri": 13.4 },
+    { "ten": "Vải bông, sợi bông", "nhietTri": 15.7 },
+    { "ten": "Nhựa PE (polyetylen), màng PE", "nhietTri": 47.1 },
+    { "ten": "Nhựa PP (polypropylen)", "nhietTri": 45.7 },
+    { "ten": "Nhựa PS (polystyren), xốp EPS", "nhietTri": 39.0 },
+    { "ten": "Nhựa PVC", "nhietTri": 14.3 },
+    { "ten": "Xốp PU (polyurethan)", "nhietTri": 24.3 },
+    { "ten": "Cao su", "nhietTri": 33.5 },
+    { "ten": "Dầu máy, dầu thủy lực, mỡ", "nhietTri": 41.9 },
+    { "ten": "Dầu diesel", "nhietTri": 43.0 }
+  ]
+}

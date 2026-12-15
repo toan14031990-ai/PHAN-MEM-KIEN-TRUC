@@ -72,6 +72,7 @@ Còn thiếu / cần đối chiếu: văn bản gốc NĐ 347/2026 (mới tra tr
 | 14/12/2026 | Gói tự chứa (.NET, tessdata, VC++ DLL); kiểm tra chính tả tiếng Việt offline (`CapPhep.Core.ChinhTa`) | "thành phố", "Gia Bình II"… tự sửa; chữ nghi ngờ tô đỏ |
 | 14/12/2026 | Trang 3 tự phân loại khi mở; nhà xưởng mẫu (3 tầng, cao 25 m, 80 × 150 m) tô cam đến khi nhập số thật; trang 2 ghi rõ Rộng/Dài là của từng nhà, nút Thêm xưởng/kho/văn phòng/nhà khác, Nhân bản, Xóa | đã chạy trên máy anh |
 | 14/12/2026 | **Xuất bộ hồ sơ Word** (`CapPhep.TepTin/XuatBoHoSo.cs`, nút ở thanh công cụ và trang 3, CLI `--hoso`): chọn văn bản theo kết quả phân loại, điền sẵn; **chữ đỏ = phần mềm tự điền (anh yêu cầu để kiểm tra), nền vàng = còn thiếu**; trang 1 thêm MSDN, địa chỉ, người đại diện, chức vụ, điện thoại, cơ quan cấp GCN, tiến độ, thời hạn, đơn vị tư vấn (đọc từ GCN nếu có) | 88 bài kiểm thử đạt |
+| 15/12/2026 | Trang 2 tự hiện **hạng cháy nổ** (tính từ gian phòng, hoặc gợi ý theo ngành VSIC của GCN, tô cam); nút **tạo gian phòng gợi ý theo ngành** (khu sản xuất chính = toàn bộ sàn, khu hàn/nhiệt luyện D, khu sơn, kho C – `gianPhongMau` trong `nganh_vsic.json`); **tính tải trọng cháy riêng** q = Σ(G×Q)/S, S ≥ 10 m² (`tai_trong_chay.json`: nhiệt trị tham khảo theo cách tính SP 12.13130, QCVN 06 C.3.1 cho tham khảo tài liệu chuẩn) → C1–C4 theo Bảng C.1; cột "Hạng phần mềm tính" từng gian | 92 bài kiểm thử đạt |
 
 ### Cấu trúc mã
 

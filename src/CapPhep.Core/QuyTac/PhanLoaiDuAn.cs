@@ -74,6 +74,47 @@ namespace CapPhep.Core.QuyTac
         }
 
         // ---------------------------------------------------------------- hạng cháy nổ
+        /// <summary>Hạng cháy nổ của một nhà tính ngay (không cần phân loại cả dự án): theo hạng nhập tay, gian phòng, hoặc gợi ý theo ngành VSIC.</summary>
+        public (string? Hang, bool LaGoiY, string DienGiai) HangChayNoCongTrinh(HoSoDuAn hs, CongTrinh ct)
+        {
+            var k = new KetQuaCongTrinh { CongTrinh = ct };
+            XepHangChayNo(ct, k, TimNganhChinh(hs));
+            return (k.HangChayNo, k.HangLaGoiY, k.DienGiaiHang);
+        }
+
+        /// <summary>Hạng của một gian phòng (A, B, C1…C4, D, E, KPH) như khi tính hạng nhà.</summary>
+        public string HangGianPhong(HoSoDuAn hs, CongTrinh ct, GianPhong g)
+        {
+            var (goiY, _) = GoiYHang(ct, TimNganhChinh(hs));
+            return _hang.HangGianPhong(g, goiY);
+        }
+
+        /// <summary>Gian phòng gợi ý cho nhà sản xuất/kho: khu chính lấy toàn bộ diện tích sàn với hạng gợi ý theo ngành; các khu thường gặp của ngành để diện tích 0 cho người dùng nhập.</summary>
+        public List<(GianPhong Phong, string GhiChu)> GianPhongGoiY(HoSoDuAn hs, CongTrinh ct)
+        {
+            var nganh = TimNganhChinh(hs);
+            var (goiY, lyDo) = GoiYHang(ct, nganh);
+            var ds = new List<(GianPhong, string)>();
+            bool kho = ct.Loai == "NhaKho";
+            ds.Add((new GianPhong
+            {
+                Ten = kho ? "Khu chứa hàng" : "Khu sản xuất chính" + (nganh != null ? " – " + nganh.Ten : ""),
+                DienTich = ct.TongDienTichSan, Hang = goiY,
+            }, (lyDo != "" ? lyDo : "Hạng gợi ý") + ". Diện tích tạm lấy bằng tổng diện tích sàn – trừ đi diện tích các khu khác."));
+            if (!kho && nganh?.GianPhongMau != null)
+                foreach (var m in nganh.GianPhongMau) ds.Add((new GianPhong { Ten = m.Ten, Hang = m.Hang }, m.GhiChu));
+            if (!kho)
+                ds.Add((new GianPhong { Ten = "Kho nguyên liệu, bao bì, thành phẩm trong xưởng (nếu có)", Hang = "C" },
+                    "QCVN 06 C.3.2.3: kho hàng hỗn hợp, kho chứa vật liệu cháy – nhập tải trọng cháy để ra C1–C4"));
+            return ds;
+        }
+
+        private (string? goiY, string lyDo) GoiYHang(CongTrinh ct, NganhCauHinh? nganh)
+        {
+            if (ct.Loai == "NhaKho") return ("C", "kho hàng hỗn hợp, kho chứa vật liệu cháy (QCVN 06 mục C.3.2.3)");
+            return (nganh?.HangGoiY, nganh?.LyDoHang != null ? $"ngành {nganh.Ten}: {nganh.LyDoHang} (QCVN 06 Phụ lục C)" : "");
+        }
+
         private void XepHangChayNo(CongTrinh ct, KetQuaCongTrinh k, NganhCauHinh? nganh)
         {
             var loai = _ch.Loai(ct.Loai);
@@ -83,8 +124,7 @@ namespace CapPhep.Core.QuyTac
                 k.DienGiaiHang = $"Nhà {loai.NhomF ?? ""} không phải sản xuất, kho: không phân hạng nguy hiểm cháy nổ (QCVN 06 mục 2.5.6.2.2).";
                 return;
             }
-            string? goiY = ct.Loai == "NhaKho" ? "C" : nganh?.HangGoiY;
-            string lyDoGoiY = ct.Loai == "NhaKho" ? "kho hàng hỗn hợp, kho chứa vật liệu cháy (QCVN 06 mục C.3.2.3)" : (nganh?.LyDoHang ?? "");
+            var (goiY, lyDoGoiY) = GoiYHang(ct, nganh);
             if (!string.IsNullOrWhiteSpace(ct.HangChayNo))
             {
                 k.HangChayNo = ChuanHang(ct.HangChayNo!);
@@ -99,7 +139,7 @@ namespace CapPhep.Core.QuyTac
             {
                 k.HangChayNo = ChuanHang(goiY);
                 k.HangLaGoiY = true;
-                k.DienGiaiHang = $"GỢI Ý theo ngành: {lyDoGoiY}. Cần nhập gian phòng hoặc xác nhận hạng.";
+                k.DienGiaiHang = $"GỢI Ý theo {lyDoGoiY}. Cần nhập gian phòng hoặc xác nhận hạng.";
             }
             else
             {

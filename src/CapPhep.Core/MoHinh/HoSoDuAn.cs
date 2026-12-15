@@ -31,6 +31,16 @@ namespace CapPhep.Core.MoHinh
         /// <summary>Tải trọng cháy riêng (MJ/m²), dùng để chia C1…C4.</summary>
         public double? TaiTrongChay { get; set; }
         public bool CoChuaChayTuDong { get; set; }
+        /// <summary>Vật liệu cháy đã kê để tính tải trọng cháy (lưu lại để sửa).</summary>
+        public List<VatLieuGianPhong>? VatLieu { get; set; }
+    }
+
+    /// <summary>Một dòng vật liệu cháy trong gian phòng: khối lượng × nhiệt trị thấp.</summary>
+    public sealed class VatLieuGianPhong
+    {
+        public string Ten { get; set; } = "";
+        public double KhoiLuong { get; set; }
+        public double NhietTri { get; set; }
     }
 
     /// <summary>Một công trình (nhà, hạng mục) trong dự án.</summary>
