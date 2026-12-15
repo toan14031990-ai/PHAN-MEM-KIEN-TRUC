@@ -156,14 +156,9 @@ namespace CapPhep.UngDung
             Nut("Hồ sơ mới", (s, e) => { _tepHoSo = null; _txtChu.Clear(); NapHoSo(new HoSoDuAn()); });
             Nut("Lưu hồ sơ…", (s, e) => LuuHoSo());
             ts.Items.Add(new ToolStripSeparator());
-            var pl = Nut("▶ Phân loại (F5)", (s, e) => PhanLoai());
-            pl.Font = new Font(pl.Font, FontStyle.Bold);
-            ts.Items.Add(new ToolStripSeparator());
             var bo = Nut("📁 Xuất bộ hồ sơ Word…", (s, e) => XuatBoHoSoWord());
             bo.Font = new Font(bo.Font, FontStyle.Bold);
             bo.ToolTipText = "Theo kết quả phân loại, lập đủ đơn, tờ trình, khung báo cáo, thông báo khởi công, PC11 vào một thư mục. Chữ đỏ = phần mềm tự điền, nền vàng = còn thiếu.";
-            Nut("Xuất Word…", (s, e) => Xuat(".docx"));
-            Nut("Xuất Markdown…", (s, e) => Xuat(".md"));
             ts.Items.Add(new ToolStripSeparator());
             var tg = new ToolStripDropDownButton("Trợ giúp") { DisplayStyle = ToolStripItemDisplayStyle.Text };
             tg.DropDownItems.Add("Mở thư mục cấu hình ngưỡng (JSON)…", null, (s, e) => MoThuMucCauHinh());
@@ -812,30 +807,6 @@ namespace CapPhep.UngDung
             }
             else _lblThieu.Visible = false;
             if (!ConSoLieuMau) _lblThieu.BackColor = Color.FromArgb(255, 235, 156);
-        }
-
-        private void Xuat(string duoi)
-        {
-            if (_kq == null) PhanLoai();
-            if (_kq == null) return;
-            using var dlg = new SaveFileDialog
-            {
-                Filter = duoi == ".docx" ? "Word (*.docx)|*.docx" : "Markdown (*.md)|*.md",
-                FileName = "Ket_qua_phan_loai_" + TenTep(_kq.HoSo) + duoi,
-            };
-            if (dlg.ShowDialog(this) != DialogResult.OK) return;
-            try
-            {
-                if (duoi == ".docx") XuatWord.Ghi(_kq, dlg.FileName);
-                else File.WriteAllText(dlg.FileName, BaoCaoVanBan.Markdown(_kq), Encoding.UTF8);
-                _trangThai.Text = "Đã xuất " + dlg.FileName;
-                if (MessageBox.Show(this, "Đã xuất. Mở tệp ngay?", "Xuất kết quả", MessageBoxButtons.YesNo) == DialogResult.Yes)
-                    System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo(dlg.FileName) { UseShellExecute = true });
-            }
-            catch (Exception ex)
-            {
-                MessageBox.Show(this, ex.Message, "Không xuất được", MessageBoxButtons.OK, MessageBoxIcon.Warning);
-            }
         }
 
         /// <summary>Điền bảng danh mục hồ sơ: mỗi bộ một dòng tiêu đề; chữ đỏ = thông tin lấy từ GCN, nền vàng = còn thiếu.</summary>
