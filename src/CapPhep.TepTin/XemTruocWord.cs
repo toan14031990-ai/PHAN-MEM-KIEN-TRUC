@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.Linq;
 using System.Text;
 using DocumentFormat.OpenXml;
@@ -9,8 +10,46 @@ namespace CapPhep.TepTin
 {
     /// <summary>Chuyển tệp Word (.docx) sang RTF để xem nhanh trong khung xem trước của phần mềm
     /// (giữ chữ đậm, nghiêng, chữ đỏ, nền vàng, căn lề và bảng). Chỉ để kiểm tra, không thay Word.</summary>
+    /// <summary>Một ô vàng (còn thiếu) gặp trong bộ hồ sơ.</summary>
+    public sealed class OTrong
+    {
+        public string GoiY { get; set; } = "";
+        public int SoCho { get; set; }
+        public List<string> VanBan { get; set; } = new List<string>();
+        public List<string> ViDu { get; set; } = new List<string>();
+    }
+
     public static class XemTruocWord
     {
+        /// <summary>Gom các ô vàng có chữ (bỏ ô chỉ có dấu chấm, ô số liệu mẫu) trong các tệp, kèm tên văn bản và câu chứa ô đó.</summary>
+        public static List<OTrong> TimOTrong(IEnumerable<(string duongDan, string tenVanBan)> tep)
+        {
+            var ds = new Dictionary<string, OTrong>();
+            var thuTu = new List<string>();
+            foreach (var (duongDan, tenVb) in tep)
+            {
+                using var doc = WordprocessingDocument.Open(duongDan, false);
+                var body = doc.MainDocumentPart?.Document?.Body;
+                if (body == null) continue;
+                foreach (var p in body.Descendants<Paragraph>())
+                    foreach (var r in p.Elements<Run>().Where(r => r.RunProperties?.Highlight != null))
+                    {
+                        var g = r.InnerText.Trim();
+                        if (g.Length < 2 || !g.Any(char.IsLetter) || g.Contains("số liệu mẫu")) continue;
+                        if (!ds.TryGetValue(g, out var o)) { o = new OTrong { GoiY = g }; ds[g] = o; thuTu.Add(g); }
+                        o.SoCho++;
+                        if (!o.VanBan.Contains(tenVb)) o.VanBan.Add(tenVb);
+                        if (o.ViDu.Count < 3)
+                        {
+                            var cau = p.InnerText.Trim();
+                            if (cau.Length > 160) { int i = Math.Max(0, cau.IndexOf(g, StringComparison.Ordinal) - 70); cau = (i > 0 ? "…" : "") + cau.Substring(i, Math.Min(160, cau.Length - i)) + "…"; }
+                            if (!o.ViDu.Contains(cau)) o.ViDu.Add(cau);
+                        }
+                    }
+            }
+            return thuTu.Select(k => ds[k]).ToList();
+        }
+
         // Bảng màu: 1 đen, 2 đỏ (tự điền), 3 vàng (còn thiếu), 4 nền tiêu đề bảng.
         private const string BangMau = @"{\colortbl;\red0\green0\blue0;\red192\green0\blue0;\red255\green255\blue0;\red217\green226\blue243;}";
 

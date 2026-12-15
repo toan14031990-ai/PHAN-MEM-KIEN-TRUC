@@ -126,5 +126,9 @@ namespace CapPhep.Core.MoHinh
         /// <summary>Mã ngành VSIC chính (bỏ trống = lấy mã sản xuất đầu tiên trong mục tiêu).</summary>
         public string? MaNganhChinh { get; set; }
         public List<CongTrinh> CongTrinh { get; set; } = new List<CongTrinh>();
+        /// <summary>Nội dung anh điền cho các ô vàng của bộ hồ sơ (gợi ý → giá trị); khi lập lại văn bản ô đó thành chữ đỏ.</summary>
+        public Dictionary<string, string> DienThem { get; set; } = new Dictionary<string, string>();
+        /// <summary>Mã các mục trong danh mục hồ sơ anh đã đánh dấu là đã có (bộ|nguồn#thứ tự).</summary>
+        public List<string> DaCo { get; set; } = new List<string>();
     }
 }

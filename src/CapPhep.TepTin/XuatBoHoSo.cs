@@ -101,11 +101,18 @@ namespace CapPhep.TepTin
         /// <param name="soLieuMau">true khi số liệu công trình vẫn là số liệu mẫu: các số này được tô vàng và danh mục ghi cảnh báo.</param>
         public static KetQuaXuatBoHoSo Xuat(KetQuaPhanLoai kq, string thuMucGoc, bool soLieuMau = false, CauHinhCapPhep? ch = null)
         {
-            ch ??= CauHinhCapPhep.MacDinh();
             var ten = TenThuMuc(kq.HoSo.TenDuAn);
             var thuMuc = Path.Combine(thuMucGoc, "Bộ hồ sơ - " + ten);
             if (Directory.Exists(thuMuc)) thuMuc += " " + DateTime.Now.ToString("yyyy-MM-dd HH'h'mm", Vi);
+            return XuatVao(kq, thuMuc, soLieuMau, ch);
+        }
+
+        /// <summary>Ghi bộ hồ sơ vào đúng thư mục <paramref name="thuMuc"/> (ghi đè tệp cùng tên) – dùng khi lập lại sau khi sửa.</summary>
+        public static KetQuaXuatBoHoSo XuatVao(KetQuaPhanLoai kq, string thuMuc, bool soLieuMau = false, CauHinhCapPhep? ch = null)
+        {
+            ch ??= CauHinhCapPhep.MacDinh();
             Directory.CreateDirectory(thuMuc);
+            using var dien = VanBanWord.DungDienThem(kq.HoSo.DienThem);
             var ds = ChonVanBan(kq, ch);
             var danhMuc = DanhMucHoSoChiTiet.Lap(kq, ch);
             var g = new BoGhi(kq, ch, soLieuMau);
@@ -622,7 +629,7 @@ namespace CapPhep.TepTin
             }
 
             // ---------------------------------------------------------------- Danh mục
-            private static string[] DongMuc(MucHoSoCanNop m) => new[] { m.Stt.ToString(), m.Ten, m.PhienBan, m.GhiChu };
+            private string[] DongMuc(MucHoSoCanNop m) => new[] { m.Stt.ToString(), m.Ten, m.PhienBan, (_hs.DaCo.Contains(m.Ma) ? "⟦✓ Đã có⟧ – " : "") + m.GhiChu };
 
             /// <summary>Danh mục một bộ hồ sơ, trình bày theo mẫu anh Toản (STT – Tên hồ sơ – Phiên bản – Ghi chú).</summary>
             public void DanhMucMotBo(string duongDan, BoHoSoCanNop bo)

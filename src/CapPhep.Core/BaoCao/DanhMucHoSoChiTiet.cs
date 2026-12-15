@@ -17,6 +17,8 @@ namespace CapPhep.Core.BaoCao
         public bool TheoLuat { get; set; }
         /// <summary>Mã văn bản phần mềm lập được tương ứng (null nếu anh chuẩn bị ngoài phần mềm).</summary>
         public string? VanBan { get; set; }
+        /// <summary>Mã ổn định của mục (bộ|bộ nguồn#thứ tự trong cấu hình) để lưu dấu "đã có".</summary>
+        public string Ma { get; set; } = "";
     }
 
     /// <summary>Một bộ hồ sơ (thẩm định BCNCKT, cấp phép…) cần nộp.</summary>
@@ -58,18 +60,18 @@ namespace CapPhep.Core.BaoCao
             int stt = 1;
             string CanCuDu(string c, string maBo) =>
                 c.StartsWith("Đ", StringComparison.Ordinal) || c.StartsWith("Mẫu", StringComparison.Ordinal) ? (maBo == "PCCC" ? "NĐ 105/2025 " : "NĐ 217/2026 ") + c : c;
-            void ThemMuc(MucHoSoCauHinh m, string? ghiTruoc)
+            void ThemMuc(MucHoSoCauHinh m, string? ghiTruoc, string maNguon, int thuTu)
             {
                 if (!DatDieuKien(m.DieuKien, kq)) return;
                 if (ghiTruoc != null && m.KhongKhiMien) return;
                 bo.Muc.Add(new MucHoSoCanNop
                 {
-                    Stt = stt++, Ten = DienCho(m.Ten, kq.HoSo), PhienBan = m.PhienBan, TheoLuat = m.Luat, VanBan = m.VanBan,
+                    Stt = stt++, Ten = DienCho(m.Ten, kq.HoSo), PhienBan = m.PhienBan, TheoLuat = m.Luat, VanBan = m.VanBan, Ma = cfg.Ma + "|" + maNguon + "#" + thuTu,
                     GhiChu = (ghiTruoc ?? "") + (m.Luat ? CanCuDu(m.CanCu, ghiTruoc != null ? "GPXD" : cfg.Ma) : "Theo thực tế hồ sơ" + (m.CanCu != "" ? " – " + CanCuDu(m.CanCu, cfg.Ma) : "")),
                 });
             }
-            foreach (var m in cfg.Muc) ThemMuc(m, null);
-            if (kem != null) foreach (var m in kem.Muc) ThemMuc(m, "Kèm theo Luật XD Đ43 k3 b (hồ sơ tương ứng hồ sơ GPXD, không gồm đơn) – ");
+            for (int i = 0; i < cfg.Muc.Count; i++) ThemMuc(cfg.Muc[i], null, cfg.Ma, i);
+            if (kem != null) for (int i = 0; i < kem.Muc.Count; i++) ThemMuc(kem.Muc[i], "Kèm theo Luật XD Đ43 k3 b (hồ sơ tương ứng hồ sơ GPXD, không gồm đơn) – ", kem.Ma, i);
             ds.Add(bo);
         }
 

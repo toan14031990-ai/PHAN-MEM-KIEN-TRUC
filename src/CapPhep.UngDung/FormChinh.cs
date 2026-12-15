@@ -72,6 +72,7 @@ namespace CapPhep.UngDung
         private readonly RichTextBox _xemVanBan = new RichTextBox { Dock = DockStyle.Fill, ReadOnly = true, BackColor = Color.White, BorderStyle = BorderStyle.None, DetectUrls = false };
         private readonly Label _lblXemVanBan = new Label { Dock = DockStyle.Fill, Font = new Font("Segoe UI", 9.5f, FontStyle.Bold), TextAlign = ContentAlignment.MiddleLeft, AutoEllipsis = true,
             Text = "XEM TRƯỚC: bấm vào một dòng trong danh mục ở trên" };
+        private readonly Label _lblDanhMuc = new Label { Dock = DockStyle.Top, Height = 40, Font = new Font("Segoe UI", 9.5f, FontStyle.Bold), Padding = new Padding(4, 2, 4, 2), Text = "DANH MỤC HỒ SƠ CẦN CHUẨN BỊ" };
         private KetQuaXuatBoHoSo? _boTam;      // bộ hồ sơ lập tạm để xem trước; null khi số liệu đã đổi
         private string? _tepDangXem;
 
@@ -130,6 +131,7 @@ namespace CapPhep.UngDung
             NapHoSo(new HoSoDuAn());
             _trangThai.Text = "Sẵn sàng. Mở Giấy chứng nhận đăng ký đầu tư (PDF, Word, ảnh) hoặc hồ sơ đã lưu (.json). Nhận dạng chữ: " + NhanDangChu.MoTa + ".";
             if (tepMo != null) Shown += async (s, e) => await MoTepAsync(tepMo);
+            FormClosing += (s, e) => { try { LayHoSo(); } catch (Exception) { } TuLuu(); };
         }
 
         // ================================================================ dựng giao diện
@@ -175,6 +177,22 @@ namespace CapPhep.UngDung
             var ts = new ToolStrip { GripStyle = ToolStripGripStyle.Hidden, Padding = new Padding(4), ImageScalingSize = new Size(16, 16) };
             ToolStripButton Nut(string t, EventHandler h) { var b = new ToolStripButton(t) { DisplayStyle = ToolStripItemDisplayStyle.Text }; b.Click += h; ts.Items.Add(b); return b; }
             Nut("Mở GCN / hồ sơ… (Ctrl+O)", (s, e) => MoHopThoai());
+            var ganDay = new ToolStripDropDownButton("🕘 Gần đây") { DisplayStyle = ToolStripItemDisplayStyle.Text, ToolTipText = "Hồ sơ mở/lưu gần đây (kể cả bản tự lưu)" };
+            ganDay.DropDownOpening += (s, e) =>
+            {
+                ganDay.DropDownItems.Clear();
+                var ds = DocGanDay().Where(File.Exists).ToList();
+                if (ds.Count == 0) ganDay.DropDownItems.Add(new ToolStripMenuItem("(chưa có)") { Enabled = false });
+                foreach (var t in ds)
+                {
+                    var tu = t.StartsWith(ThuMucRieng, StringComparison.OrdinalIgnoreCase);
+                    var mi = new ToolStripMenuItem(Path.GetFileNameWithoutExtension(t) + (tu ? "   (tự lưu)" : "") + "   –   " + File.GetLastWriteTime(t).ToString("dd/MM HH:mm")) { ToolTipText = t };
+                    mi.Click += async (s2, e2) => await MoTepAsync(t);
+                    ganDay.DropDownItems.Add(mi);
+                }
+            };
+            ganDay.DropDownItems.Add("(chưa có)");
+            ts.Items.Add(ganDay);
             Nut("Hồ sơ mới", (s, e) => { _tepHoSo = null; _txtChu.Clear(); NapHoSo(new HoSoDuAn()); });
             Nut("Lưu hồ sơ (Ctrl+S)", (s, e) => LuuHoSo(nhanh: true));
             ts.Items.Add(new ToolStripSeparator());
@@ -485,10 +503,24 @@ namespace CapPhep.UngDung
             l.Columns.Add(new DataGridViewTextBoxColumn { HeaderText = "TÊN HỒ SƠ", AutoSizeMode = DataGridViewAutoSizeColumnMode.Fill, MinimumWidth = 200 });
             l.Columns.Add(new DataGridViewTextBoxColumn { HeaderText = "PHIÊN BẢN", Width = 110 });
             l.Columns.Add(new DataGridViewTextBoxColumn { HeaderText = "GHI CHÚ", Width = 130 });
+            l.Columns.Add(new DataGridViewCheckBoxColumn { HeaderText = "Đã có", Width = 50 });
+            l.ReadOnly = false;
+            for (int c = 0; c < 4; c++) l.Columns[c].ReadOnly = true;
+            l.CurrentCellDirtyStateChanged += (s, e) => { if (l.IsCurrentCellDirty && l.CurrentCell?.ColumnIndex == 4) l.CommitEdit(DataGridViewDataErrorContexts.Commit); };
+            l.CellValueChanged += (s, e) =>
+            {
+                if (_dangNapDanhMuc || e.RowIndex < 0 || e.ColumnIndex != 4 || l.Rows[e.RowIndex].Tag is not DongHoSo d || d.Ma == null) return;
+                bool da = l.Rows[e.RowIndex].Cells[4].Value is true;
+                _hs.DaCo.Remove(d.Ma);
+                if (da) _hs.DaCo.Add(d.Ma);
+                CapNhatDaCo();
+                TuLuu();
+            };
             var phai = new SplitContainer { Dock = DockStyle.Fill, Orientation = Orientation.Horizontal };
             tach.Panel2.Controls.Add(phai);
             phai.Panel1.Controls.Add(l);
-            phai.Panel1.Controls.Add(new Label { Text = "DANH MỤC HỒ SƠ CẦN CHUẨN BỊ (chữ đỏ: lấy từ GCN đầu tư; nền vàng: còn thiếu) – bấm một dòng để xem văn bản ở dưới", Dock = DockStyle.Top, Height = 24, Font = new Font("Segoe UI", 9.5f, FontStyle.Bold) });
+            phai.Panel1.Controls.Add(_lblDanhMuc);
+            phai.Panel1.Controls.Add(new Label { Text = "Chữ đỏ: lấy từ GCN đầu tư; nền vàng: còn thiếu. Bấm dòng có 👁 để xem văn bản ở dưới; tích \"Đã có\" khi đã chuẩn bị xong giấy tờ.", Dock = DockStyle.Top, Height = 20, Font = new Font("Segoe UI", 8.5f), ForeColor = Color.DimGray });
             var thanh = new TableLayoutPanel { Dock = DockStyle.Top, Height = 32, ColumnCount = 3, BackColor = Color.FromArgb(221, 235, 247) };
             thanh.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100));
             thanh.ColumnStyles.Add(new ColumnStyle(SizeType.AutoSize));
@@ -703,6 +735,7 @@ namespace CapPhep.UngDung
                 {
                     NapHoSo(BaoCaoVanBan.DocHoSo(duongDan));
                     _tepHoSo = duongDan;
+                    GhiGanDay(duongDan);
                     _txtChu.Clear();
                     _trangThai.Text = "Đã mở hồ sơ " + Path.GetFileName(duongDan);
                     PhanLoai();
@@ -800,6 +833,7 @@ namespace CapPhep.UngDung
             if (dlg.ShowDialog(this) != DialogResult.OK) return;
             BaoCaoVanBan.GhiHoSo(hs, dlg.FileName);
             _tepHoSo = dlg.FileName;
+            GhiGanDay(dlg.FileName);
             _trangThai.Text = "Đã lưu " + dlg.FileName;
         }
 
@@ -833,6 +867,48 @@ namespace CapPhep.UngDung
                 MessageBox.Show(this, ex.Message + "\n\nChi tiết (gửi Claude để sửa):\n" + ex, "Lỗi phân loại", MessageBoxButtons.OK, MessageBoxIcon.Error);
             }
             finally { _dangPhanLoai = false; }
+            TuLuu();
+        }
+
+        // ================================================================ tự lưu, gần đây
+        private static readonly string ThuMucRieng = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "CapPhep");
+        private static string TepGanDay => Path.Combine(ThuMucRieng, "gan_day.json");
+
+        /// <summary>Tự lưu hồ sơ (không hỏi): đang mở tệp .json thì ghi đè tệp đó; chưa có thì lưu vào %AppData%\CapPhep\tu_luu.</summary>
+        private void TuLuu()
+        {
+            try
+            {
+                var hs = _hs;
+                if (string.IsNullOrWhiteSpace(hs.TenDuAn) && string.IsNullOrWhiteSpace(hs.NhaDauTu)) return;
+                string tep;
+                if (_tepHoSo != null && _tepHoSo.EndsWith(".json", StringComparison.OrdinalIgnoreCase)) tep = _tepHoSo;
+                else
+                {
+                    var tm = Path.Combine(ThuMucRieng, "tu_luu");
+                    Directory.CreateDirectory(tm);
+                    tep = Path.Combine(tm, TenTep(hs) + ".json");
+                }
+                BaoCaoVanBan.GhiHoSo(hs, tep);
+                GhiGanDay(tep);
+            }
+            catch (Exception) { /* tự lưu không được thì bỏ qua, không làm phiền */ }
+        }
+
+        private static List<string> DocGanDay()
+        {
+            try { return File.Exists(TepGanDay) ? System.Text.Json.JsonSerializer.Deserialize<List<string>>(File.ReadAllText(TepGanDay)) ?? new List<string>() : new List<string>(); }
+            catch (Exception) { return new List<string>(); }
+        }
+
+        private static void GhiGanDay(string tep)
+        {
+            var ds = DocGanDay();
+            ds.RemoveAll(t => string.Equals(t, tep, StringComparison.OrdinalIgnoreCase));
+            ds.Insert(0, tep);
+            if (ds.Count > 12) ds.RemoveRange(12, ds.Count - 12);
+            Directory.CreateDirectory(ThuMucRieng);
+            File.WriteAllText(TepGanDay, System.Text.Json.JsonSerializer.Serialize(ds));
         }
 
         private void HienKetQua(KetQuaPhanLoai kq)
@@ -881,7 +957,37 @@ namespace CapPhep.UngDung
         }
 
         /// <summary>Điền bảng danh mục hồ sơ: mỗi bộ một dòng tiêu đề; chữ đỏ = thông tin lấy từ GCN, nền vàng = còn thiếu.</summary>
+        private sealed class DongHoSo { public string? VanBan; public string? Ma; public bool TheoLuat; public string Ten = ""; }
+
+        /// <summary>Đếm mục đã có / còn thiếu, ghi lên tiêu đề bảng danh mục; tô xanh dòng đã có.</summary>
+        private void CapNhatDaCo()
+        {
+            int tong = 0, co = 0, thieuLuat = 0;
+            var thieu = new List<string>();
+            foreach (DataGridViewRow r in _luoiHoSo.Rows)
+            {
+                if (r.Tag is not DongHoSo d || d.Ma == null) continue;
+                tong++;
+                bool da = r.Cells[4].Value is true;
+                if (da) co++;
+                else { if (d.TheoLuat) thieuLuat++; if (thieu.Count < 4) thieu.Add(d.Ten.Length > 40 ? d.Ten.Substring(0, 40) + "…" : d.Ten); }
+                r.DefaultCellStyle.BackColor = da ? Color.FromArgb(226, 239, 218) : Color.Empty;
+            }
+            _lblDanhMuc.Text = tong == 0 ? "DANH MỤC HỒ SƠ CẦN CHUẨN BỊ"
+                : $"DANH MỤC HỒ SƠ – ĐÃ CÓ {co}/{tong}" + (co < tong ? $", còn thiếu {tong - co} (theo luật: {thieuLuat}): " + string.Join("; ", thieu) + (tong - co > thieu.Count ? "…" : "") : " ✓ ĐỦ");
+            _lblDanhMuc.BackColor = co == tong && tong > 0 ? Color.FromArgb(198, 224, 180) : Color.FromArgb(255, 242, 204);
+        }
+
+        private bool _dangNapDanhMuc;
+
         private void HienDanhMucHoSo(KetQuaPhanLoai kq)
+        {
+            _dangNapDanhMuc = true;
+            try { NapDanhMuc(kq); } finally { _dangNapDanhMuc = false; }
+            CapNhatDaCo();
+        }
+
+        private void NapDanhMuc(KetQuaPhanLoai kq)
         {
             var l = _luoiHoSo;
             l.Rows.Clear();
@@ -892,12 +998,14 @@ namespace CapPhep.UngDung
                 r.DefaultCellStyle.BackColor = Color.FromArgb(31, 78, 121);
                 r.DefaultCellStyle.ForeColor = Color.White;
                 r.DefaultCellStyle.Font = new Font(l.Font, FontStyle.Bold);
-                r.Tag = "DM_" + bo.Ma;
+                r.Tag = new DongHoSo { VanBan = "DM_" + bo.Ma };
+                r.Cells[4].ReadOnly = true;
                 foreach (var m in bo.Muc)
                 {
                     int j = l.Rows.Add(m.Stt.ToString(), DanhMucHoSoChiTiet.ChuTron(m.Ten), m.PhienBan, m.GhiChu);
                     var c = l.Rows[j].Cells[1];
-                    l.Rows[j].Tag = m.VanBan;
+                    l.Rows[j].Tag = new DongHoSo { VanBan = m.VanBan, Ma = m.Ma, TheoLuat = m.TheoLuat, Ten = DanhMucHoSoChiTiet.ChuTron(m.Ten) };
+                    l.Rows[j].Cells[4].Value = _hs.DaCo.Contains(m.Ma);
                     if (m.VanBan != null) l.Rows[j].Cells[0].Value = m.Stt + " 👁";
                     if (m.Ten.Contains("«")) { c.Style.ForeColor = Color.FromArgb(192, 0, 0); c.ToolTipText = "Chữ đỏ: thông tin lấy từ Giấy chứng nhận đầu tư – kiểm tra lại"; }
                     if (m.Ten.Contains("‹")) { c.Style.BackColor = Color.FromArgb(255, 242, 0); c.ToolTipText = "Còn thiếu thông tin (mã số, cơ quan cấp, ngày cấp…) – điền ở trang 1"; }
@@ -910,7 +1018,7 @@ namespace CapPhep.UngDung
         private void XemDongDanhMuc(DataGridViewRow dong)
         {
             if (_kq == null) return;
-            var ma = dong.Tag as string;
+            var ma = (dong.Tag as DongHoSo)?.VanBan;
             var ten = Convert.ToString(dong.Cells[1].Value) ?? "";
             if (ma == null)
             {
@@ -928,7 +1036,7 @@ namespace CapPhep.UngDung
                 {
                     var tam = Path.Combine(Path.GetTempPath(), "CapPhep_XemNhanh");
                     try { if (Directory.Exists(tam)) Directory.Delete(tam, true); } catch (IOException) { tam += "_" + DateTime.Now.Ticks; }
-                    _boTam = XuatBoHoSo.Xuat(_kq, tam, ConSoLieuMau);
+                    _boTam = XuatBoHoSo.Xuat(_kq, tam, ConSoLieuMau, _ch);
                 }
                 var vb = _boTam.VanBan.FirstOrDefault(v => v.Ma == ma);
                 if (vb == null)
@@ -958,6 +1066,18 @@ namespace CapPhep.UngDung
             catch (Exception ex) { MessageBox.Show(this, ex.Message, "Không mở được", MessageBoxButtons.OK, MessageBoxIcon.Warning); }
         }
 
+        /// <summary>Sau khi sửa trong cửa sổ xem: nạp lại trang 1–2 từ hồ sơ, phân loại lại, lập lại bộ hồ sơ vào đúng thư mục cũ.</summary>
+        private KetQuaXuatBoHoSo? LapLai(string thuMuc)
+        {
+            NapHoSo(_hs);
+            PhanLoai();
+            if (_kq == null) return null;
+            _boTam = null;
+            var x = XuatBoHoSo.XuatVao(_kq, thuMuc, ConSoLieuMau, _ch);
+            TuLuu();
+            return x;
+        }
+
         private void XuatBoHoSoWord()
         {
             PhanLoai();
@@ -972,10 +1092,11 @@ namespace CapPhep.UngDung
             try
             {
                 Cursor = Cursors.WaitCursor;
-                var x = XuatBoHoSo.Xuat(_kq, dlg.SelectedPath, ConSoLieuMau);
+                var x = XuatBoHoSo.Xuat(_kq, dlg.SelectedPath, ConSoLieuMau, _ch);
+                TuLuu();
                 Cursor = Cursors.Default;
                 _trangThai.Text = $"Đã xuất {x.VanBan.Count} văn bản vào {x.ThuMuc}";
-                using var f = new FormXemBoHoSo(x.ThuMuc, x.VanBan, GhiChuXuat(), null);
+                using var f = new FormXemBoHoSo(x, _hs, GhiChuXuat(), false, null, () => LapLai(x.ThuMuc));
                 f.ShowDialog(this);
             }
             catch (Exception ex)
@@ -1004,9 +1125,9 @@ namespace CapPhep.UngDung
                 Cursor = Cursors.WaitCursor;
                 var tam = Path.Combine(Path.GetTempPath(), "CapPhep_XemTruoc");
                 try { if (Directory.Exists(tam)) Directory.Delete(tam, true); } catch (IOException) { tam += "_" + DateTime.Now.Ticks; }
-                var x = XuatBoHoSo.Xuat(_kq, tam, ConSoLieuMau);
+                var x = XuatBoHoSo.Xuat(_kq, tam, ConSoLieuMau, _ch);
                 Cursor = Cursors.Default;
-                using var f = new FormXemBoHoSo(x.ThuMuc, x.VanBan, GhiChuXuat(), () => BeginInvoke(new Action(XuatBoHoSoWord)));
+                using var f = new FormXemBoHoSo(x, _hs, GhiChuXuat(), true, () => BeginInvoke(new Action(XuatBoHoSoWord)), () => LapLai(x.ThuMuc));
                 f.ShowDialog(this);
             }
             catch (Exception ex)

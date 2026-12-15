@@ -220,8 +220,39 @@ namespace CapPhep.TepTin
         [Flags]
         public enum KieuChu { Thuong = 0, DaDien = 1, Thieu = 2, Dam = 4, Nghieng = 8 }
 
+        [ThreadStatic] private static IDictionary<string, string>? _dienThem;
+
+        /// <summary>Trong khi lập văn bản: ô vàng nào có trong <paramref name="dien"/> (gợi ý → giá trị) thì ghi giá trị bằng chữ đỏ.</summary>
+        public static IDisposable DungDienThem(IDictionary<string, string>? dien)
+        {
+            var cu = _dienThem;
+            _dienThem = dien;
+            return new KhoiPhuc(() => _dienThem = cu);
+        }
+
+        private sealed class KhoiPhuc : IDisposable
+        {
+            private Action? _a;
+            public KhoiPhuc(Action a) { _a = a; }
+            public void Dispose() { _a?.Invoke(); _a = null; }
+        }
+
         /// <summary>Tách chuỗi đánh dấu thành các đoạn cùng kiểu.</summary>
         public static List<(string chu, KieuChu kieu)> TachDanhDau(string s)
+        {
+            var kq = TachDanhDauGoc(s);
+            var dien = _dienThem;
+            if (dien == null || dien.Count == 0) return kq;
+            for (int i = 0; i < kq.Count; i++)
+            {
+                var (chu, kieu) = kq[i];
+                if ((kieu & KieuChu.Thieu) != 0 && dien.TryGetValue(chu.Trim(), out var gt) && !string.IsNullOrWhiteSpace(gt))
+                    kq[i] = (gt.Trim(), (kieu & ~KieuChu.Thieu) | KieuChu.DaDien);
+            }
+            return kq;
+        }
+
+        private static List<(string chu, KieuChu kieu)> TachDanhDauGoc(string s)
         {
             var kq = new List<(string, KieuChu)>();
             var sb = new StringBuilder();
