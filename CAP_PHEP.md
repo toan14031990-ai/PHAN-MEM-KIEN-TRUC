@@ -97,7 +97,7 @@ Khi sửa phần OCR hoặc đóng gói, phải giữ đủ các điều trên.
 
 **Mẫu, danh mục anh gửi chỉ để tham khảo cách trình bày (15/12/2026).** Thành phần hồ sơ, mẫu đơn, tờ trình phải theo văn bản pháp luật hiện hành; khi luật hoặc mẫu thay đổi thì cập nhật theo quy định mới (sửa `CauHinh/danh_muc_ho_so.json` và mẫu trong `XuatBoHoSo.cs`, ghi nguồn). Mục lấy từ mẫu của anh mà luật không yêu cầu thì ghi "Theo thực tế hồ sơ". Chưa đóng gói zip khi anh chưa bảo.
 
-**Cập nhật phần mềm trên máy công ty (15/12/2026):** máy công ty cài tại `C:\Users\ADMIN\Documents\CAP PHEP XAY DUNG\CapPhep`. Mỗi lần sửa xong: publish self-contained vào `/mnt/project-files/phan-mem/ban-moi-nhat/CapPhep` (không zip, ghi `PHIEN_BAN.txt` = commit + giờ), rồi báo điều phối (luồng này không nhắn trực tiếp được luồng "Cập nhật phần mềm trên máy công ty") danh sách tệp thay đổi so với bản đang cài để chép đè và mở lại. **Bản đang cài trên máy công ty: 007fb0f** (15/12/2026); bản a3f31b5 (bỏ nút F5, Xuất Word, Xuất Markdown) chờ chép.
+**Cập nhật phần mềm trên máy công ty (15/12/2026):** máy công ty cài tại `C:\Users\ADMIN\Documents\CAP PHEP XAY DUNG\CapPhep`. Mỗi lần sửa xong: publish self-contained vào `/mnt/project-files/phan-mem/ban-moi-nhat/CapPhep` (không zip, ghi `PHIEN_BAN.txt` = commit + giờ), rồi báo điều phối (luồng này không nhắn trực tiếp được luồng "Cập nhật phần mềm trên máy công ty") danh sách tệp thay đổi so với bản đang cài để chép đè và mở lại. **Bản đang cài trên máy công ty: d4e65e2** (15/12/2026, có xem trước bộ hồ sơ). Sau khi chép chạy `Get-ChildItem <thư mục> -Recurse | Unblock-File` để Windows không chặn.
 
 ### Bộ hồ sơ xuất ra (theo kết quả phân loại)
 | Văn bản | Khi nào | Mẫu / căn cứ |
