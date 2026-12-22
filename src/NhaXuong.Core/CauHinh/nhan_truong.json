@@ -825,6 +825,86 @@
    "donVi": "",
    "goiY": ""
   },
+  "kienTruc.mauCua": {
+   "nhan": "Kích thước và block cửa",
+   "donVi": "",
+   "goiY": ""
+  },
+  "kienTruc.mauCua.cuaDi": {
+   "nhan": "CỬA ĐI",
+   "donVi": "",
+   "goiY": ""
+  },
+  "kienTruc.mauCua.cuaDi.rong": {
+   "nhan": "Rộng",
+   "donVi": "mm",
+   "goiY": "Trống: theo block, không có block thì 1200"
+  },
+  "kienTruc.mauCua.cuaDi.cao": {
+   "nhan": "Cao",
+   "donVi": "mm",
+   "goiY": "Trống: 2400, cửa buồng thang 2200"
+  },
+  "kienTruc.mauCua.cuaDi.tepBlock": {
+   "nhan": "Tệp CAD chứa block cửa",
+   "donVi": "",
+   "goiY": "Tệp DWG hoặc DXF của anh. Chọn xong phần mềm đo bề rộng lỗ cửa và điền vào ô Rộng, lỗ trên tường mở theo. Trống: block mẫu"
+  },
+  "kienTruc.mauCua.cuaDi.tenBlock": {
+   "nhan": "Tên block trong tệp",
+   "donVi": "",
+   "goiY": "Trống: lấy toàn bộ hình vẽ trong tệp"
+  },
+  "kienTruc.mauCua.cuaSo": {
+   "nhan": "CỬA SỔ",
+   "donVi": "",
+   "goiY": ""
+  },
+  "kienTruc.mauCua.cuaSo.rong": {
+   "nhan": "Rộng",
+   "donVi": "mm",
+   "goiY": "Trống: theo block, không có block thì 3000 (buồng thang 2000)"
+  },
+  "kienTruc.mauCua.cuaSo.cao": {
+   "nhan": "Cao",
+   "donVi": "mm",
+   "goiY": "Trống: 2000"
+  },
+  "kienTruc.mauCua.cuaSo.tepBlock": {
+   "nhan": "Tệp CAD chứa block cửa",
+   "donVi": "",
+   "goiY": "Tệp DWG hoặc DXF của anh. Chọn xong phần mềm đo bề rộng lỗ cửa và điền vào ô Rộng, lỗ trên tường mở theo. Trống: block mẫu"
+  },
+  "kienTruc.mauCua.cuaSo.tenBlock": {
+   "nhan": "Tên block trong tệp",
+   "donVi": "",
+   "goiY": "Trống: lấy toàn bộ hình vẽ trong tệp"
+  },
+  "kienTruc.mauCua.cuaCuon": {
+   "nhan": "CỬA CUỐN",
+   "donVi": "",
+   "goiY": ""
+  },
+  "kienTruc.mauCua.cuaCuon.rong": {
+   "nhan": "Rộng",
+   "donVi": "mm",
+   "goiY": "Trống: theo block, không có block thì 6000. Tự thu khi không lọt giữa hai cột"
+  },
+  "kienTruc.mauCua.cuaCuon.cao": {
+   "nhan": "Cao",
+   "donVi": "mm",
+   "goiY": "Trống: 6000. Tự hạ khi vướng dầm sàn tầng 2"
+  },
+  "kienTruc.mauCua.cuaCuon.tepBlock": {
+   "nhan": "Tệp CAD chứa block cửa",
+   "donVi": "",
+   "goiY": "Tệp DWG hoặc DXF của anh. Chọn xong phần mềm đo bề rộng lỗ cửa và điền vào ô Rộng, lỗ trên tường mở theo. Trống: block mẫu"
+  },
+  "kienTruc.mauCua.cuaCuon.tenBlock": {
+   "nhan": "Tên block trong tệp",
+   "donVi": "",
+   "goiY": "Trống: lấy toàn bộ hình vẽ trong tệp"
+  },
   "kienTruc.nen": {
    "nhan": "Nền và ngoài nhà",
    "donVi": "",
@@ -2127,6 +2207,19 @@
    ]
   },
   {
+   "ten": "Cửa",
+   "nhom": [
+    {
+     "duongDan": "kienTruc",
+     "chiGom": [
+      "mauCua",
+      "tuDongBoTriCua",
+      "cua"
+     ]
+    }
+   ]
+  },
+  {
    "ten": "Cầu trục",
    "nhom": [
     {
@@ -2161,6 +2254,9 @@
     {
      "duongDan": "kienTruc",
      "boQua": [
+      "mauCua",
+      "tuDongBoTriCua",
+      "cua",
       "mai",
       "mangXoi",
       "mangXoiGiua",

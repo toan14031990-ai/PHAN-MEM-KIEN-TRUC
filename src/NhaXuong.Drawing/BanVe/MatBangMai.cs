@@ -280,7 +280,7 @@ namespace NhaXuong.Drawing.BanVe
                     _dan.Add((new Diem(xa, yL), new Diem(xb, yL)));
                     var tranh = KT.MatCat.Where(m => m.CatNgang).Select(m => m.ToaDo).Concat(Luoi.TrucNgang.Select(t => t.ToaDo)).ToList();
                     double xc = Enumerable.Range(0, 21).Select(k => xa + w / 2 + (xb - xa - w) * k / 20).OrderBy(x => tranh.Any(t => Math.Abs(t - x) < w / 2 + 0.5 * _s) ? 1 : 0).ThenBy(x => Math.Abs(x - (xa + xb) / 2)).First();
-                    Them(new Chu { Lop = "KT-CHU", NoiDung = nd, ViTri = new Diem(xc, yL + h * 1.0 * _s), ChieuCao = _c.CoChu.GhiChu * _s, CanLe = duoi ? CanLe.GiuaTren : CanLe.GiuaDuoi, KieuChu = "NX_GHICHU" });
+                    Them(new Chu { Lop = "KT-CHU", NoiDung = nd, ViTri = new Diem(xc, yL + h * ((duoi ? 0.6 : 0.35) * _c.CoChu.GhiChu + 0.6) * _s), ChieuCao = _c.CoChu.GhiChu * _s, CanLe = duoi ? CanLe.GiuaTren : CanLe.GiuaDuoi, KieuChu = "NX_GHICHU" });
                 }
             }
         }
@@ -309,12 +309,12 @@ namespace NhaXuong.Drawing.BanVe
                     }
                 foreach (var (dich, gay, vai) in thu)
                 {
-                    var hop = new Hop(Math.Min(gay.X, vai.X), gay.Y - 0.3 * _s, Math.Max(gay.X, vai.X), gay.Y + 0.6 * _s + ch * 1.3);
+                    var hop = new Hop(Math.Min(gay.X, vai.X), gay.Y - 0.3 * _s, Math.Max(gay.X, vai.X), gay.Y + 0.6 * _s + ch * 2);
                     if (_daDat.Any(o => o.Cat(hop)) || _canopy.Any(o => o.H.Cat(hop)) || _dan.Any(d => hop.CatDoan(d.A, d.B))) continue;
                     if (ngang && (hop.XMin < -BaoChe || hop.XMax > DaiNha + BaoChe)) continue;
                     Dan(dich, gay);
                     _to.Them(new DuongThang("KT-GHICHU", gay, vai));
-                    Them(new Chu { Lop = "KT-CHU", NoiDung = nd, ViTri = new Diem((gay.X + vai.X) / 2, gay.Y + 0.6 * _s), ChieuCao = ch, CanLe = CanLe.GiuaDuoi, KieuChu = "NX_GHICHU" });
+                    Them(new Chu { Lop = "KT-CHU", NoiDung = nd, ViTri = new Diem((gay.X + vai.X) / 2, gay.Y + 0.6 * _s + 0.35 * ch), ChieuCao = ch, CanLe = CanLe.GiuaDuoi, KieuChu = "NX_GHICHU" });
                     break;
                 }
             }

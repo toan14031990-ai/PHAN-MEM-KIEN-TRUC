@@ -43,11 +43,23 @@ namespace NhaXuong.AutoCAD
 
         public void Initialize()
         {
+            // Block cửa của người dùng ở tệp DWG: để chính AutoCAD đọc và đổi sang DXF tạm cho bộ đo block.
+            NhaXuong.Drawing.CauHinh.DocHinhCad.DoiDwgSangDxf = DoiDwgSangDxf;
             var ed = AcApp.DocumentManager.MdiActiveDocument?.Editor;
             ed?.WriteMessage("\nNHÀ XƯỞNG đã nạp. Lệnh: NHAXUONG (hộp thoại + vẽ bộ bản vẽ), NHAXUONG_DWG (xuất DWG riêng), NHAXUONG_CHUAN (nạp layer / kiểu chữ / kiểu dim chuẩn).\n");
         }
 
         public void Terminate() { }
+
+        private static string DoiDwgSangDxf(string tep)
+        {
+            var ra = Path.Combine(Path.GetTempPath(), "nhaxuong_block_" + Guid.NewGuid().ToString("N") + ".dxf");
+            using var db = new Database(false, true);
+            db.ReadDwgFile(tep, FileShare.ReadWrite, true, null);
+            db.CloseInput(true);
+            db.DxfOut(ra, 16, DwgVersion.AC1027);
+            return ra;
+        }
     }
 
     /// <summary>
@@ -201,6 +213,7 @@ namespace NhaXuong.AutoCAD
                 var be = new BeMatAutoCad(doc.Database, tr, true) { GiuDinhNghiaCoSan = _tuyChon.GiuDinhNghiaCoSan };
                 be.BatDau(chuan, 1);
                 foreach (var tl in chuan.TyLeUuTien.Prepend(1)) be.KieuKichThuoc(tl);
+                if (chuan.KhoGon.TryGetValue(_tuyChon.KhoGiay, out var gon)) foreach (var tl in gon.TyLe.Prepend(1)) be.KieuKichThuoc(tl, gon.Chu);
                 tr.Commit();
             }
             doc.Editor.WriteMessage($"\n=> Đã nạp {chuan.Layer.Count} layer, {chuan.KieuNet.Count} kiểu nét, {chuan.KieuChu.Count} kiểu chữ, kiểu kích thước {chuan.KichThuoc.Ten} theo tỷ lệ {string.Join(", ", chuan.TyLeUuTien)}.\n");

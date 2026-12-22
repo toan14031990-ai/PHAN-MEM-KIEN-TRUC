@@ -5,6 +5,7 @@ using System.Linq;
 using System.Windows.Forms;
 using NhaXuong.Core.GiaoDien;
 using NhaXuong.Core.MoHinh;
+using NhaXuong.Drawing.CauHinh;
 
 namespace NhaXuong.GiaoDien
 {
@@ -303,8 +304,59 @@ namespace NhaXuong.GiaoDien
             return khung;
         }
 
+        /// <summary>Chọn tệp CAD của block cửa: đọc danh sách block, hỏi block cần lấy, đo bề rộng lỗ cửa rồi điền các ô tệp, tên block, rộng.</summary>
+        private void ChonBlockCua(NutTruong o, Control cha)
+        {
+            using var d = new OpenFileDialog { Title = "Chọn tệp CAD chứa block cửa", Filter = "Tệp CAD (*.dwg;*.dxf)|*.dwg;*.dxf|Mọi tệp|*.*" };
+            if (d.ShowDialog(cha.FindForm()) != DialogResult.OK) return;
+            try
+            {
+                var ten = DocHinhCad.CacKhoi(d.FileName);
+                string? chon = ten.Count == 0 ? null : HoiTenBlock(ten, cha.FindForm());
+                if (chon == "") return;
+                string l = ApBlockCua(_pa.CongTrinh, o.DuongDan, d.FileName, chon == ToanBoTep ? null : chon);
+                _pa.DanhDauDaSua();
+                CanDungLai?.Invoke();
+                MessageBox.Show(cha.FindForm(), l, "Block cửa", MessageBoxButtons.OK, MessageBoxIcon.Information);
+            }
+            catch (InvalidOperationException ex) { MessageBox.Show(cha.FindForm(), ex.Message, "Block cửa", MessageBoxButtons.OK, MessageBoxIcon.Warning); }
+        }
+
+        internal const string ToanBoTep = "(toàn bộ hình vẽ trong tệp)";
+
+        /// <summary>Ghi tệp, tên block và bề rộng đo được vào loại cửa của ô <paramref name="duongDan"/> (kienTruc.mauCua.cuaDi.tepBlock…). Trả về câu báo cho người dùng.</summary>
+        internal static string ApBlockCua(CongTrinh ct, string duongDan, string tep, string? tenBlock)
+        {
+            var m = (ct.KienTruc ??= new KienTruc()).MauCua;
+            var (mau, loai, ten) = duongDan.Contains(".cuaDi.") ? (m.CuaDi, LoaiCua.CuaDi1Canh, "Cửa đi") : duongDan.Contains(".cuaSo.") ? (m.CuaSo, LoaiCua.CuaSo, "Cửa sổ") : (m.CuaCuon, LoaiCua.CuaCuon, "Cửa cuốn");
+            var b = BlockCua.Doc(tep, tenBlock, loai);
+            mau.TepBlock = tep; mau.TenBlock = tenBlock; mau.Rong = Math.Round(b.Rong);
+            return $"{ten}: đo được lỗ cửa rộng {mau.Rong:0} mm" + (b.CoCanh ? $", {b.SoCanh} cánh" : "") + ", đã điền vào ô Rộng. Lỗ trên tường mở theo kích thước này.\nSửa ô Rộng thì block co giãn theo. Chiều cao nhập ở ô Cao vì block mặt bằng không có chiều cao.";
+        }
+
+        private static string HoiTenBlock(List<string> ten, IWin32Window? cha)
+        {
+            using var f = new Form { Text = "Chọn block cửa trong tệp", Width = 420, Height = 460, StartPosition = FormStartPosition.CenterParent, MinimizeBox = false, MaximizeBox = false, Font = new Font("Segoe UI", 9.5f) };
+            var ds = new ListBox { Dock = DockStyle.Fill, IntegralHeight = false };
+            ds.Items.AddRange(ten.Cast<object>().ToArray()); ds.Items.Add(ToanBoTep); ds.SelectedIndex = 0;
+            var ok = new Button { Text = "Lấy block này", Dock = DockStyle.Bottom, Height = 34, DialogResult = DialogResult.OK };
+            ds.DoubleClick += (_, _) => { f.DialogResult = DialogResult.OK; f.Close(); };
+            f.Controls.Add(ds); f.Controls.Add(ok); f.AcceptButton = ok;
+            return f.ShowDialog(cha) == DialogResult.OK && ds.SelectedItem is string s ? s : "";
+        }
+
         private Control DungO(NutTruong o)
         {
+            if (o.Khoa == "tepBlock")
+            {
+                var hang = new FlowLayoutPanel { AutoSize = true, WrapContents = false, Margin = new Padding(0) };
+                var tb0 = new TextBox { Text = o.Chuoi, Width = RongO + 90, Margin = new Padding(3, 2, 3, 2) };
+                tb0.Validating += (_, _) => { if (tb0.Text != o.Chuoi && o.DatChuoi(tb0.Text.Trim()) == null) _pa.DanhDauDaSua(); };
+                var nut = new Button { Text = "Chọn tệp CAD…", AutoSize = true, Margin = new Padding(3, 0, 3, 0) };
+                nut.Click += (_, _) => ChonBlockCua(o, nut);
+                hang.Controls.Add(tb0); hang.Controls.Add(nut);
+                return hang;
+            }
             if (o.Kieu == KieuTruong.LuaChon || (o.Kieu == KieuTruong.CoKhong && o.CoTheTrong))
             {
                 var cb = new ComboBox { DropDownStyle = ComboBoxStyle.DropDownList, Width = RongO, Margin = new Padding(3, 2, 3, 2) };

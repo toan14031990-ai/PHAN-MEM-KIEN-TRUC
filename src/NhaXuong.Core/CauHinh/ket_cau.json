@@ -9,7 +9,7 @@
   },
   "xaGo": {
     "khoangCachMaiTheoTon": { "SongVuong": 1200, "SongTron": 1000, "KlipLok": 1500, "SeamLock": 1500 },
-    "maiB": 50, "maiC": 20, "maiT": 2.0, "cachMepMai": 150, "cachNoc": 150,
+    "maiLoai": "Z", "maiB": 50, "maiC": 20, "maiT": 2.0, "cachMepMai": 150, "cachNoc": 150,
     "tuongH": 150, "tuongB": 50, "tuongC": 20, "tuongT": 1.8, "khoangCachTuong": 1500, "cachDinhTuongXay": 100,
     "buocMotHang": 6000, "duongKinhThanhChong": 12,
     "nguon": "Khoảng cách xà gồ theo khả năng vượt nhịp tôn của nhà sản xuất (tôn sóng vuông 0,45–0,47 ≤ 1,2 m); thanh chống xà gồ theo kinh nghiệm thiết kế"

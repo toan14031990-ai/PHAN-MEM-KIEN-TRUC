@@ -196,8 +196,44 @@ namespace NhaXuong.Drawing.TrungGian
         {
             if (HeSoGiay == 1) return;
             int in_ = TyLeIn; double h = HeSoGiay;
+            if (TyLe == 1)
+            {
+                // Bảng, chữ vẽ thẳng bằng mm giấy: thu chính các thực thể.
+                Phong(h); HeSoGiay = 1;
+                RongGiay *= h; CaoGiay *= h;
+                if (ViTriTieuDe is Diem t) ViTriTieuDe = t * h;
+                return;
+            }
             RongGiay *= h; CaoGiay *= h; TyLe = in_; HeSoGiay = 1;
             if (ViTriTieuDe is Diem v) ViTriTieuDe = new Diem(v.X * h, v.Y * h);
+        }
+
+        /// <summary>Phóng mọi thực thể quanh gốc toạ độ (block giữ nguyên định nghĩa, đổi tỷ lệ chèn; kích thước giữ số đã ghi).</summary>
+        private void Phong(double k)
+        {
+            GocGiay *= k;
+            var daPhong = new HashSet<ThucThe>();
+            void Doi(ThucThe t)
+            {
+                if (!daPhong.Add(t)) return;
+                switch (t)
+                {
+                    case DuongThang d: d.Dau *= k; d.Cuoi *= k; break;
+                    case DaTuyen p: for (int i = 0; i < p.Dinh.Count; i++) p.Dinh[i] *= k; break;
+                    case DuongTron c: c.Tam *= k; c.BanKinh *= k; break;
+                    case CungTron a: a.Tam *= k; a.BanKinh *= k; break;
+                    case Chu c: c.ViTri *= k; c.ChieuCao *= k; break;
+                    case ToMau m: for (int i = 0; i < m.Bien.Count; i++) m.Bien[i] *= k; m.TyLeMau *= k; break;
+                    case KichThuocThang kt:
+                        kt.NoiDungChu = kt.ChuHienThi;
+                        kt.Diem1 *= k; kt.Diem2 *= k; kt.DiemDuongKichThuoc *= k;
+                        if (kt.ViTriChu is Diem v) kt.ViTriChu = v * k;
+                        break;
+                    case ChenKhoi ck: ck.ViTri *= k; ck.TyLe *= k; if (ck.ThuocTinh != null) Doi(ck.ThuocTinh); break;
+                    default: throw new NotSupportedException(t.GetType().Name);
+                }
+            }
+            foreach (var t in ThucThe) Doi(t);
         }
 
         public void Them(ThucThe t) => ThucThe.Add(t);

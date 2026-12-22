@@ -69,11 +69,14 @@ namespace NhaXuong.Drawing.BanVe
                 // Ram ngang (mặt dọc nhà): chữ ở bên cạnh ram; ram dọc (đầu hồi): chữ phía trên hoặc dưới ram.
                 var thu = dung
                     ? new[] { new Diem(x0 - 2 * _s - rong, (y0 + y1) / 2), new Diem(x1 + 2 * _s, (y0 + y1) / 2) }
-                    : new[] { new Diem(p1(x0, x1), y1 + 2.5 * _s), new Diem(p1(x0, x1), y0 - 4.5 * _s) };
+                    : new[] { new Diem(p1(x0, x1), y1 + 2.5 * _s), new Diem(p1(x0, x1), y0 - 2.5 * _s) };
                 double p1(double a, double b) => (a + b) / 2 < h.XMin ? b - rong - 0.5 * _s : a + 0.5 * _s;
                 foreach (var p in thu)
                 {
-                    var c = ChuMau("RAM DỐC LỐI XE HÀNG", new Diem(p.X, p.Y + 0.6 * _s), _c.MatBang.CoChuTen, CanLe.TraiDuoi);
+                    // Gạch ngang nằm dưới ram thì đường dẫn đi lên, chữ đặt dưới gạch để không bị cắt.
+                    bool duoiGach = !dung && p.Y < y0; double coTen = _c.MatBang.CoChuTen;
+                    var c = duoiGach ? ChuMau("RAM DỐC LỐI XE HÀNG", new Diem(p.X, p.Y - (0.6 + 0.6 * coTen) * _s), coTen, CanLe.TraiTren)
+                        : ChuMau("RAM DỐC LỐI XE HÀNG", new Diem(p.X, p.Y + (0.6 + 0.25 * coTen) * _s), coTen, CanLe.TraiDuoi);
                     if (!ConCho(c)) continue;
                     Them(c);
                     var g1 = new Diem(p.X, p.Y); var g2 = new Diem(p.X + rong, p.Y);
@@ -139,12 +142,37 @@ namespace NhaXuong.Drawing.BanVe
             string nd = "THANG BỘ " + (so.Length == 1 ? "0" + so : so);
             bool duoi = (b.Y0 + b.Y1) / 2 < RongNha / 2;
             double x = (b.X0 + b.X1) / 2, co = _c.MatBang.CoChuTen, h = co * _s;
+            double lech = Math.Max(0, (b.X1 - b.X0 - DoDacChu.ChieuRong(nd, co, false) * _s) / 2);
             foreach (double kc in new[] { 0.9, 3.0, 5.0 })
+            foreach (double dx in new[] { 0, -0.3, 0.3, -0.6, 0.6, -1, 1 })
             {
-                // Dấu tiếng Việt cao hơn chữ hoa nên phía dưới buồng thang chừa thêm chỗ.
-                var c = ChuMau(nd, new Diem(x, duoi ? b.Y1 + kc * _s : b.Y0 - (kc + 0.8) * _s - h), co);
+                // Dấu tiếng Việt cao hơn chữ hoa nên phía dưới buồng thang chừa thêm chỗ. Vướng mã cửa, nhãn chịu lửa thì dời dọc vách trước.
+                var c = ChuMau(nd, new Diem(x + dx * lech, duoi ? b.Y1 + kc * _s : b.Y0 - (kc + 0.8) * _s - h), co);
                 if (!ConCho(c)) continue;
                 Them(c); return;
+            }
+        }
+
+        /// <summary>Nhãn giới hạn chịu lửa của cửa (vd "EI60") đóng khung, đặt sát mã cửa <paramref name="ma"/>: phía ngoài mã trước, rồi hai bên.</summary>
+        private void VeChiuLua(CuaDinhVi c, Chu ma, Diem2 huong)
+        {
+            if (c.ChiuLua == "") return;
+            double co = _c.MatBang.CoChuTen, cao = 2.2 * co * _s, rong = (DoDacChu.ChieuRong(c.ChiuLua, co, true) + 1.6 * co) * _s;
+            var hm = DoDacChu.HopBao(ma); var tam = hm.Tam;
+            bool dung = Math.Abs(huong.X) < 0.5; double ho = 0.7 * _s;
+            var ngoai = dung ? new Diem(tam.X, huong.Y > 0 ? hm.YMax + ho + cao / 2 : hm.YMin - ho - cao / 2) : new Diem(huong.X > 0 ? hm.XMax + ho + rong / 2 : hm.XMin - ho - rong / 2, tam.Y);
+            var tren = new Diem(tam.X, hm.YMax + ho + cao / 2); var duoi = new Diem(tam.X, hm.YMin - ho - cao / 2);
+            var phai = new Diem(hm.XMax + ho + rong / 2, tam.Y); var trai = new Diem(hm.XMin - ho - rong / 2, tam.Y);
+            var thu = dung ? new[] { ngoai, phai, trai } : new[] { ngoai, tren, duoi };
+            foreach (var p in thu)
+            {
+                var h = Hop.TuTamVaKichThuoc(p, rong, cao);
+                if (_daDat.Any(o => o.Cat(h.No(0.2 * _s)))) continue;
+                string nhom = "CHIULUA-" + c.Ma + "-" + c.ViTri;
+                _to.Them(new DaTuyen("KT-CHIULUA", new[] { new Diem(h.XMin, h.YMin), new Diem(h.XMax, h.YMin), new Diem(h.XMax, h.YMax), new Diem(h.XMin, h.YMax) }, true) { Nhom = nhom });
+                _to.Them(new Chu { Lop = "KT-CHIULUA", NoiDung = c.ChiuLua, ViTri = p, ChieuCao = co * _s, CanLe = CanLe.Giua, KieuChu = "NX_TIEUDE", Nhom = nhom });
+                _daDat.Add(h);
+                return;
             }
         }
     }

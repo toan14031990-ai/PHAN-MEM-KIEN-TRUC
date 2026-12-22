@@ -66,6 +66,19 @@ namespace NhaXuong.Drawing.CauHinh
             return c;
         }
 
+        /// <summary>Cỡ chữ viết sẵn (mm giấy khổ lớn) đổi theo khổ: khổ nhỏ chỉ có hai cỡ, chữ kỹ thuật và chữ tiêu đề.</summary>
+        public double Co(double mm) => HeSoGiay == 1 ? mm : mm >= 3.4 ? CoChu.TenBanVe : CoChu.GhiChu;
+        /// <summary>Tỷ lệ in 1:<paramref name="tyLe"/> → mẫu số dùng khi vẽ.</summary>
+        public int Quy(int tyLe) => QuyTyLe(tyLe, HeSoGiay);
+
+        /// <summary>Bản sao riêng để sửa lề, khung tên mà không ảnh hưởng bản gốc.</summary>
+        public ChuanBanVe SaoChep()
+        {
+            var c = JsonTuyChon.Doc<ChuanBanVe>(JsonTuyChon.Ghi(this));
+            c.HeSoGiay = HeSoGiay;
+            return c;
+        }
+
         /// <summary>Mẫu số tỷ lệ in → mẫu số dùng khi vẽ; phải là số nguyên để tỷ lệ ghi trên tờ đúng tuyệt đối.</summary>
         public static int QuyTyLe(int tyLe, double heSo)
         {

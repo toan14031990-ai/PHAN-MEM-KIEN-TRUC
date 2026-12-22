@@ -27,7 +27,9 @@ namespace NhaXuong.Drawing.BanVe
 
         private List<NhomCua> DanhSach => _m.KienTruc.ThongKeCua.Where(n => n.Loai != LoaiCua.CuaTroi).ToList();
 
-        private const double LeTrai = 14, LeDuoi = 27, LeTren = 9, Ho = 8, CoMa = 3.5, CoNhan = 2.2;
+        private const double LeTrai = 14, LeDuoi = 27, LeTren = 9, Ho = 8;
+        private double CoMa => _c.HeSoGiay == 1 ? 3.5 : _c.CoChu.MaCua;
+        private double CoNhan => _c.Co(2.2);
 
         private (double W, double H) KichThuocO(NhomCua n, double s)
         {
@@ -38,7 +40,7 @@ namespace NhaXuong.Drawing.BanVe
 
         private static string[] Nhan(NhomCua n) => new[]
         {
-            $"{BangThongKeCua.TenLoai(n.Loai, n.Rong)} {n.Rong:0} × {n.Cao:0}",
+            $"{BangThongKeCua.TenLoai(n)} {n.Rong:0} × {n.Cao:0}",
             $"SL: {n.SoLuong}" + (Math.Abs(n.CaoDoBau) > 0.5 ? " – bậu " + (n.CaoDoBau / 1000).ToString("+0.000;-0.000", CultureInfo.InvariantCulture) : ""),
             n.VatLieu,
         }.Where(d => d.Length > 0).ToArray();
@@ -74,23 +76,20 @@ namespace NhaXuong.Drawing.BanVe
             if (DanhSach.Count == 0) return null;
             double rongToiDa = _tc.RongKhungNhinToiDa ?? 760;
             var vua = _tc.VuaKhungNhin ?? ((_, _) => true);
-            int s = 100;
-            foreach (var t in new[] { 50, 100 })
+            int s = _c.Quy(100);
+            foreach (var t in new[] { _c.Quy(50), _c.Quy(100) })
             {
                 var (_, w0, h0) = XepO(t, rongToiDa);
                 if (vua(w0, h0 + 20)) { s = t; break; }
             }
             var (o, W, H) = XepO(s, rongToiDa);
             double day = 20; // dải tên hình phía dưới
-            var to = new ToBanVe { Ten = TenBanVe, KhoGiay = _tc.KhoGiay, TyLe = s, RongGiay = W, CaoGiay = H + day, GocGiay = new Diem(0, 0) };
+            var to = new ToBanVe { Ten = TenBanVe, KhoGiay = _tc.KhoGiay, TyLe = s, RongGiay = W, CaoGiay = H + day, HeSoGiay = _c.HeSoGiay, GocGiay = new Diem(0, 0) };
             var g = new ToGiay(to, _c);
             foreach (var (n, x, y) in o) VeO(to, g, n, x, y + day, s);
             // Tên hình
             double co = _c.CoChu.TenBanVe, xm = W / 2, yt = day - 2;
-            g.Chu(TenBanVe, xm, yt - co, co, CanLe.GiuaDuoi, "NX_TIEUDE", VaiTroChu.TieuDe).Nhom = MatBangCoSo.NhomTieuDeHinh;
-            double wt = DoDacChu.ChieuRong(TenBanVe, co, true);
-            g.Duong("KT-CHU", xm - wt / 2, yt - co - 1.2, xm + wt / 2, yt - co - 1.2);
-            g.Chu("TỶ LỆ 1:" + s + (_toThongKe != "" ? $" – SỐ LƯỢNG XEM THỐNG KÊ CỬA TỜ {_toThongKe}" : ""), xm, yt - co - 2.5, _c.CoChu.TyLe, CanLe.GiuaTren, "NX_CHU", VaiTroChu.TieuDe);
+            g.TenHinh(TenBanVe, "TỶ LỆ 1:" + to.TyLeIn + (_toThongKe != "" ? $" – SỐ LƯỢNG XEM THỐNG KÊ CỬA TỜ {_toThongKe}" : ""), xm, yt, co, _c.CoChu.TyLe, MatBangCoSo.NhomTieuDeHinh);
             to.ViTriTieuDe = new Diem(xm, yt);
             to.DuongCat.AddRange(o.Select(v => v.X - Ho / 2).Where(x => x > 0));
             PhamViNoiDung.ThuGon(to, to.DuongCat.ToList());
@@ -144,7 +143,7 @@ namespace NhaXuong.Drawing.BanVe
                 }
                 default: // cửa đi 1/2 cánh, thoát hiểm
                 {
-                    bool hai = CuaDinhVi.LaHaiCanh(n.Loai, n.Rong);
+                    bool hai = n.HaiCanh;
                     g.HinhChuNhat(L, x0 + e, y0, w - 2 * e, h - e);
                     int k = hai ? 2 : 1;
                     for (int i = 0; i < k; i++)
@@ -191,7 +190,7 @@ namespace NhaXuong.Drawing.BanVe
             // Nhãn dưới ô
             var nhan = Nhan(n);
             for (int i = 0; i < nhan.Length; i++)
-                g.Chu(nhan[i], x + wO / 2, yd - 6 - i * 4.2, CoNhan, CanLe.GiuaTren, i == 0 ? "NX_TIEUDE" : "NX_CHU", VaiTroChu.Thuong, "KT-CHU");
+                g.Chu(nhan[i], x + wO / 2, yd - 6 - 0.3 * (CoNhan - 2.2) - i * (1.9 * CoNhan), CoNhan, CanLe.GiuaTren, i == 0 ? "NX_TIEUDE" : "NX_CHU", VaiTroChu.Thuong, "KT-CHU");
         }
     }
 }

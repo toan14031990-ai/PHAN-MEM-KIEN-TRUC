@@ -29,7 +29,7 @@ namespace NhaXuong.Drawing.BoGhi
         {
             if (khoiTao) _b.BatDau(chuan, to.TyLe);
             PhatKhoi(to);
-            var dim = _b.KieuKichThuoc(to.TyLe);
+            var dim = _b.KieuKichThuoc(to.TyLe, to.CoChuKichThuoc);
             foreach (var t in to.ThucThe) PhatThucThe(t, dim, GocModel);
             if (khoiTao) _b.KetThuc();
         }
@@ -67,7 +67,7 @@ namespace NhaXuong.Drawing.BoGhi
                 var dich = new Diem(x - n.GocGiay.X, GocModel.Y - n.GocGiay.Y);
                 daDat[n] = dich;
                 PhatKhoi(n);
-                var dim = _b.KieuKichThuoc(n.TyLe);
+                var dim = _b.KieuKichThuoc(n.TyLe, n.CoChuKichThuoc);
                 foreach (var e in n.ThucThe) PhatThucThe(e, dim, dich);
                 x += n.RongGiay * n.TyLe + KhoangCachModel;
             }
@@ -75,7 +75,7 @@ namespace NhaXuong.Drawing.BoGhi
             if (!_taoLayout) return;
             string ten = t.KyHieu == "" ? TenBia : t.KyHieu;
             PhatKhoi(t.Giay);
-            var dimGiay = _b.KieuKichThuoc(1);
+            var dimGiay = _b.KieuKichThuoc(1, t.Giay.CoChuKichThuoc);
             _b.BatDauLayout(ten, t.Giay.KhoGiay, t.Giay.RongGiay, t.Giay.CaoGiay);
             foreach (var e in t.Giay.ThucThe) PhatThucThe(e, dimGiay, new Diem(0, 0));
             foreach (var kn in t.KhungNhin)
@@ -90,7 +90,7 @@ namespace NhaXuong.Drawing.BoGhi
 
         private void PhatKhoi(ToBanVe to)
         {
-            var dim = _b.KieuKichThuoc(to.TyLe);
+            var dim = _b.KieuKichThuoc(to.TyLe, to.CoChuKichThuoc);
             foreach (var kv in to.Khoi)
             {
                 if (_b.CoKhoi(kv.Key)) continue;

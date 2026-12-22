@@ -3,12 +3,14 @@ using System.Collections.Generic;
 using System.Globalization;
 using System.Linq;
 using System.Text.RegularExpressions;
+using NhaXuong.Core.LuuTru;
 using NhaXuong.Core.MoHinh;
 using NhaXuong.Core.QuyTac;
 using NhaXuong.Drawing.BanVe;
 using NhaXuong.Drawing.BoCuc;
 using NhaXuong.Drawing.CauHinh;
 using NhaXuong.Drawing.TrungGian;
+using NhaXuong.Structural.HoSo;
 
 namespace NhaXuong.UngDung.DongBo
 {
@@ -55,25 +57,66 @@ namespace NhaXuong.UngDung.DongBo
 
         internal static PhanTichSuaTay Chay(CongTrinh ct, TepCad tep, ChuanBanVe chuan, ThuVienCua? thuVien, Action<string>? log)
         {
-            var d = DungMoHinh.Dung(ct);
+            var d = DungCt(ct);
             if (!d.ThanhCong) throw new System.IO.InvalidDataException("Phương án đang nhập còn lỗi nên chưa so được với bản vẽ: " + string.Join("; ", d.ThongBao.Where(t => t.MucDo == Core.KiemTra.MucDo.Loi).Take(3).Select(t => t.NoiDung)));
             log?.Invoke("Đang tìm mặt bằng, mặt đứng, mặt cắt trong tệp…");
-            List<HinhDaKhop>? tot = null; Func<MoHinhDaDung, List<ToBanVe>>? cach = null; List<ToBanVe>? toTot = null; double diem = 0;
-            foreach (var c in DoHinh.CacCachVe(chuan, thuVien))
+            var (tot, cach, toTot, diem) = TimCachVe(d.MoHinh!, tep, chuan, thuVien);
+            // Bản vẽ xuất kèm bộ kết cấu có thiết kế tiết diện được vẽ theo tiết diện đã tính: phải so với đúng mô hình đó,
+            // nếu không mọi cột đổi tiết diện đều bị hiểu nhầm là người dùng dời cột.
+            bool daThietKe = false;
+            if (GhiDaTinh(tep.Net) && !GhiDaTinh(tot.SelectMany(h => h.NetPm)) && MoHinhDaThietKe(ct, log) is { } ct2 && DungCt(ct2) is { ThanhCong: true } d2)
             {
-                var to = c(d.MoHinh!);
-                var h = DoHinh.Tim(to, tep, chuan);
-                double s = h.Sum(x => x.DiemKhop);
-                if (s > diem + 1e-6) { tot = h; diem = s; cach = c; toTot = to; }
-                if (h.Count > 0 && h.Average(x => x.DiemKhop) > 0.9) break; // đúng cách trình bày đã dùng khi xuất
+                var k2 = TimCachVe(d2.MoHinh!, tep, chuan, thuVien);
+                if (k2.Diem > diem + 0.02) { (tot, cach, toTot, diem) = k2; ct = ct2; d = d2; daThietKe = true; }
             }
-            if (tot == null || tot.Count == 0)
+            if (tot.Count == 0)
                 throw new System.IO.InvalidDataException("Tệp này không có mặt bằng, mặt đứng hay mặt cắt nào của phương án đang mở. Anh kiểm tra lại: đúng phương án đã dùng để xuất bản vẽ chưa, và các thông số trên hộp thoại có bị đổi sau khi xuất không.");
             var p = new PhanTichSuaTay(ct, d.MoHinh!, chuan, tep, tot, cach!);
             var daCo = tot.Select(h => h.ChiSo).ToList();
-            for (int i = 0; i < toTot!.Count; i++) if (!daCo.Contains(i)) p.HinhKhongThay.Add(toTot[i].Ten);
+            for (int i = 0; i < toTot.Count; i++) if (!daCo.Contains(i)) p.HinhKhongThay.Add(toTot[i].Ten);
+            if (daThietKe) p.CanhBao.Add("Bản vẽ này xuất kèm thiết kế tiết diện, nên phương án sau khi đồng bộ dùng luôn tiết diện cột, dầm đã tính.");
             p.RutRa();
             return p;
+        }
+
+        /// <summary>Dựng mô hình như khi xuất bản vẽ: đọc block cửa người dùng chọn trước (số cánh đo được không lưu trong tệp phương án).</summary>
+        private static KetQuaDung DungCt(CongTrinh ct)
+        {
+            BlockCua.DienKichThuoc(ct, new Core.KiemTra.DanhSachThongBao());
+            return DungMoHinh.Dung(ct);
+        }
+
+        /// <summary>Thử các cách trình bày, lấy cách khớp tệp nhất.</summary>
+        private static (List<HinhDaKhop> Hinh, Func<MoHinhDaDung, List<ToBanVe>>? Cach, List<ToBanVe> To, double Diem) TimCachVe(MoHinhDaDung m, TepCad tep, ChuanBanVe chuan, ThuVienCua? thuVien)
+        {
+            (List<HinhDaKhop>, Func<MoHinhDaDung, List<ToBanVe>>?, List<ToBanVe>, double Diem) tot = (new(), null, new(), 0);
+            foreach (var c in DoHinh.CacCachVe(chuan, thuVien))
+            {
+                var to = c(m);
+                var h = DoHinh.Tim(to, tep, chuan);
+                double s = h.Sum(x => x.DiemKhop);
+                if (s > tot.Diem + 1e-6) tot = (h, c, to, s);
+                if (h.Count > 0 && h.Average(x => x.DiemKhop) > 0.9) break; // đúng cách trình bày đã dùng khi xuất
+            }
+            return tot;
+        }
+
+        /// <summary>Ghi chú trên bản vẽ cho biết tiết diện lấy từ bước thiết kế (cụm này có thể bị ngắt sang dòng sau).</summary>
+        private static bool GhiDaTinh(IEnumerable<NetCad> net) => string.Join(" ", net.Where(n => n.Loai == LoaiNet.Chu).Select(n => n.Chu)).Contains("đã tính");
+
+        /// <summary>Mô hình mang tiết diện đã tính, như <see cref="LapBoBanVe"/> dùng khi xuất kèm thiết kế; null nếu không thiết kế được.</summary>
+        private static CongTrinh? MoHinhDaThietKe(CongTrinh ct, Action<string>? log)
+        {
+            if (LapBoBanVe.ThietKeGanNhat is { } co && co.PhuongAn == JsonTuyChon.Ghi(ct)) return DocGhiMoHinh.DocChuoi(co.DaThietKe).CongTrinh;
+            string tam = System.IO.Path.Combine(System.IO.Path.GetTempPath(), "nhaxuong_dongbo_" + Guid.NewGuid().ToString("N") + ".json");
+            try
+            {
+                log?.Invoke("Đang tính tiết diện để so với bản vẽ xuất kèm thiết kế kết cấu…");
+                DocGhiMoHinh.GhiTep(ct, tam);
+                return DocGhiMoHinh.DocChuoi(ThietKeTongHop.Chay(tam, "", "THUYET-MINH.pdf", _ => { }).JsonDaThietKe).CongTrinh;
+            }
+            catch (Exception ex) when (ex is ArgumentException or InvalidOperationException or System.Text.Json.JsonException) { return null; }
+            finally { try { System.IO.File.Delete(tam); } catch (System.IO.IOException) { } }
         }
 
         private PhanTichSuaTay(CongTrinh ct, MoHinhDaDung m, ChuanBanVe chuan, TepCad tep, List<HinhDaKhop> hinh, Func<MoHinhDaDung, List<ToBanVe>> cachVe)

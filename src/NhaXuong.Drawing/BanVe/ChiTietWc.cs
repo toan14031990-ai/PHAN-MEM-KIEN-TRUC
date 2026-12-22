@@ -23,7 +23,7 @@ namespace NhaXuong.Drawing.BanVe
 
         public ChiTietWc(MoHinhDaDung m, ChuanBanVe c, TuyChonMatBang? tc = null, ThuVienCua? tv = null)
         {
-            _m = m; _c = c; _tc = tc ?? new TuyChonMatBang { KhungNhin = true }; _tv = tv ?? ThuVienCua.MacDinh();
+            _m = m; _c = c; _tc = tc ?? new TuyChonMatBang { KhungNhin = true }; _tv = (tv ?? ThuVienCua.MacDinh()).VoiBlockCua(m);
         }
 
         private MoHinhKienTruc KT => _m.KienTruc;
@@ -87,14 +87,14 @@ namespace NhaXuong.Drawing.BanVe
         {
             var vua = _tc.VuaKhungNhin ?? ((_, _) => true);
             var h = cum.Hop;
-            int s = 100;
-            foreach (var t in new[] { 50, 100 })
+            int s = _c.Quy(100);
+            foreach (var t in new[] { _c.Quy(50), _c.Quy(100) })
                 if (vua(h.Rong / t + 2 * LeKt, h.Cao / t + 2 * LeKt + DayTen + 30)) { s = t; break; }
             double rong = h.Rong / s + 2 * LeKt, cao = h.Cao / s + 2 * LeKt + DayTen + 30;
             string ten = TenHinh(cum, stt);
             var to = new ToBanVe
             {
-                Ten = ten, KhoGiay = _tc.KhoGiay, TyLe = s, RongGiay = rong, CaoGiay = cao,
+                Ten = ten, KhoGiay = _tc.KhoGiay, TyLe = s, RongGiay = rong, CaoGiay = cao, HeSoGiay = _c.HeSoGiay,
                 GocGiay = new Diem(h.XMin - LeKt * s, h.YMin - (LeKt + DayTen + 30) * s),
             };
             var g = new ToGiay(to, _c);
@@ -108,10 +108,7 @@ namespace NhaXuong.Drawing.BanVe
 
             // Tên hình + ghi chú
             double co = _c.CoChu.TenBanVe, xm = rong / 2, yt = DayTen + 28;
-            g.Chu(ten, xm, yt - co, co, CanLe.GiuaDuoi, "NX_TIEUDE", VaiTroChu.TieuDe).Nhom = MatBangCoSo.NhomTieuDeHinh;
-            double wt = DoDacChu.ChieuRong(ten, co, true);
-            g.Duong("KT-CHU", xm - wt / 2, yt - co - 1.2, xm + wt / 2, yt - co - 1.2);
-            g.Chu("TỶ LỆ 1:" + s, xm, yt - co - 2.5, _c.CoChu.TyLe, CanLe.GiuaTren, "NX_CHU", VaiTroChu.TieuDe);
+            g.TenHinh(ten, "TỶ LỆ 1:" + to.TyLeIn, xm, yt, co, _c.CoChu.TyLe, MatBangCoSo.NhomTieuDeHinh);
             to.ViTriTieuDe = new Diem(xm, yt);
             var ghiChu = new[]
             {
@@ -122,7 +119,7 @@ namespace NhaXuong.Drawing.BanVe
                 "- Ốp gạch tường WC cao 2700 mm; kích thước thiết bị lấy theo catalogue nhà cung cấp được duyệt.",
             };
             double yg = DayTen - 2;
-            foreach (var d in ghiChu) { g.Chu(d, 2, yg, _c.CoChu.GhiChu, CanLe.TraiTren, d.StartsWith("GHI") ? "NX_TIEUDE" : "NX_CHU", VaiTroChu.Thuong, "KT-CHU"); yg -= _c.CoChu.GhiChu * 1.7; }
+            foreach (var d in ghiChu) { g.Chu(d, 2, yg, _c.CoChu.GhiChu, CanLe.TraiTren, d.StartsWith("GHI") ? "NX_TIEUDE" : "NX_CHU", VaiTroChu.Thuong, "KT-CHU"); yg -= _c.CoChu.GhiChu * DoDacChu.BuocDongBang; }
             PhamViNoiDung.ThuGon(to);
             return to;
         }
@@ -190,21 +187,21 @@ namespace NhaXuong.Drawing.BanVe
                 var (x0, y0, x1, y1) = BoTriKienTruc.LongThongThuy(r, KT.Tuong);
                 string ten = r.Ten.ToUpperInvariant();
                 string dt = "S = " + r.DienTich.ToString("0.0", CultureInfo.InvariantCulture).Replace('.', ',') + " m²";
-                double c1 = _c.CoChu.TenPhong * s, c2 = c1 * 0.8;
-                double wChu = Math.Max(DoDacChu.ChieuRong(ten, _c.CoChu.TenPhong, true), DoDacChu.ChieuRong(dt, _c.CoChu.TenPhong * 0.8)) * s;
+                double c1 = _c.CoChu.TenPhong * s, c2 = _c.Co(_c.CoChu.TenPhong * 0.8) * s, ho = ToGiay.HoHaiDong(c1 / s, c2 / s) * s;
+                double wChu = Math.Max(DoDacChu.ChieuRong(ten, _c.CoChu.TenPhong, true), DoDacChu.ChieuRong(dt, c2 / s)) * s;
                 // Chọn chỗ trống trong lòng phòng: lưới ứng viên, ít va chạm thiết bị nhất, gần tâm nhất.
                 Diem2 tot = new((x0 + x1) / 2, (y0 + y1) / 2); double diem = double.MaxValue;
                 for (int i = 1; i < 10; i++)
                     for (int j = 1; j < 10; j++)
                     {
                         var p = new Diem2(x0 + (x1 - x0) * i / 10, y0 + (y1 - y0) * j / 10);
-                        var hb = new Hop(p.X - wChu / 2 - 100, p.Y - c2 - 0.8 * s - 100, p.X + wChu / 2 + 100, p.Y + c1 + 0.8 * s + 100);
+                        var hb = new Hop(p.X - wChu / 2 - 100, p.Y - c2 - ho - 0.2 * s - 100, p.X + wChu / 2 + 100, p.Y + c1 + ho + 0.2 * s + 100);
                         if (hb.XMin < x0 || hb.XMax > x1 || hb.YMin < y0 || hb.YMax > y1) continue;
                         double d = 1e6 * tranh.Count(o => o.Cat(hb)) + (p - new Diem2((x0 + x1) / 2, (y0 + y1) / 2)).DoDai;
                         if (d < diem) { diem = d; tot = p; }
                     }
-                to.Them(new Chu { Lop = "KT-PHONG", NoiDung = ten, ViTri = new Diem(tot.X, tot.Y + 0.6 * s), ChieuCao = c1, CanLe = CanLe.GiuaDuoi, KieuChu = "NX_TIEUDE" });
-                to.Them(new Chu { Lop = "KT-PHONG", NoiDung = dt, ViTri = new Diem(tot.X, tot.Y - 0.6 * s), ChieuCao = c2, CanLe = CanLe.GiuaTren });
+                to.Them(new Chu { Lop = "KT-PHONG", NoiDung = ten, ViTri = new Diem(tot.X, tot.Y + ho), ChieuCao = c1, CanLe = CanLe.GiuaDuoi, KieuChu = "NX_TIEUDE" });
+                to.Them(new Chu { Lop = "KT-PHONG", NoiDung = dt, ViTri = new Diem(tot.X, tot.Y - ho), ChieuCao = c2, CanLe = CanLe.GiuaTren });
             }
         }
 

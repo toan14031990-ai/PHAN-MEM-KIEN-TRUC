@@ -126,7 +126,7 @@ namespace NhaXuong.Drawing.BanVe.KetCau
             Da("KC-BANMA", new[] { P(-5, tf), P(5, tf), P(5, h - tf), P(-5, h - tf) });
         }
 
-        /// <summary>Xà gồ C cắt ngang trên kèo (bụng vuông góc mặt mái), bản mã hàn cánh kèo, 2 bu lông M12 xuyên bụng xà gồ.</summary>
+        /// <summary>Xà gồ C hoặc Z cắt ngang trên kèo (bụng vuông góc mặt mái), bản mã hàn cánh kèo, 2 bu lông M12 xuyên bụng xà gồ.</summary>
         protected void VeXaGo(double y, double z)
         {
             var x = KC.XaGoMai;
@@ -135,11 +135,8 @@ namespace NhaXuong.Drawing.BanVe.KetCau
             int g = s > 0 ? -1 : 1;
             double hx = x.H, bx = x.B, t = Math.Max(x.Tw, 2), lip = Math.Min(20, 0.25 * hx);
             (double, double) P(double a, double b) => (y + c * a - sn * b, z + sn * a + c * b); // a dọc mặt mái, b vuông góc lên trên
-            var ngoai = new[] { P(g * bx, lip), P(g * bx, 0), P(0, 0), P(0, hx), P(g * bx, hx), P(g * bx, hx - lip) };
-            Da("KC-XAGO", ngoai, false);
-            Da("KC-XAGO", new[] { P(g * (bx - t), lip), P(g * (bx - t), t), P(g * t, t), P(g * t, hx - t), P(g * (bx - t), hx - t), P(g * (bx - t), hx - lip) }, false);
-            Duong("KC-XAGO", P(g * bx, lip).Item1, P(g * bx, lip).Item2, P(g * (bx - t), lip).Item1, P(g * (bx - t), lip).Item2);
-            Duong("KC-XAGO", P(g * bx, hx - lip).Item1, P(g * bx, hx - lip).Item2, P(g * (bx - t), hx - lip).Item1, P(g * (bx - t), hx - lip).Item2);
+            // Chữ Z: cánh trên quay ngược phía cánh dưới (qua bên bản mã, cao hơn đỉnh bản mã).
+            Da("KC-XAGO", TietDienXaGo(x.Dang == DangTietDien.Z, hx, bx, t, lip, g).Select(q => P(q.A, q.B)), true);
             // Bản mã dày 6 phía đối diện, cao hx - 30
             double tm = 6, hm = hx - 30;
             Da("KC-BANMA", new[] { P(0, 0), P(-g * tm, 0), P(-g * tm, hm), P(0, hm) });
@@ -148,6 +145,16 @@ namespace NhaXuong.Drawing.BanVe.KetCau
                 var (pu, pv) = P(-g * tm / 2 + g * t / 2, b);
                 VeBuLongCanh(pu, pv, c, sn, tm + t, 12);
             }
+        }
+
+        /// <summary>Đường bao tiết diện xà gồ thành mỏng: bụng đứng tại a = 0…g·t, cánh dưới quay về phía g; chữ C cánh trên cùng phía, chữ Z ngược phía.</summary>
+        protected static IEnumerable<(double A, double B)> TietDienXaGo(bool z, double h, double b, double t, double lip, int g)
+        {
+            var duoi = new[] { (g * t, t), (g * (b - t), t), (g * (b - t), lip), (g * b, lip), (g * b, 0.0), (0.0, 0.0) };
+            var tren = z
+                ? new[] { (0.0, h - t), (-g * (b - 2 * t), h - t), (-g * (b - 2 * t), h - lip), (-g * (b - t), h - lip), (-g * (b - t), h), (g * t, h) }
+                : new[] { (0.0, h), (g * b, h), (g * b, h - lip), (g * (b - t), h - lip), (g * (b - t), h - t), (g * t, h - t) };
+            return duoi.Concat(tren);
         }
 
         /// <summary>Ký hiệu hàn góc (tam giác nhỏ trên đường dẫn ngắn).</summary>

@@ -26,7 +26,7 @@ namespace NhaXuong.Drawing.BanVe
         public MatBangKienTruc(MoHinhDaDung m, ChuanBanVe c, TuyChonMatBang? tc = null, ThuVienCua? tv = null, int? tangVanPhong = null, string kyHieuToThongKe = "")
             : base(m, c, tc)
         {
-            _tangVp = tangVanPhong; _tv = tv ?? ThuVienCua.MacDinh(); _toThongKe = kyHieuToThongKe;
+            _tangVp = tangVanPhong; _tv = (tv ?? ThuVienCua.MacDinh()).VoiBlockCua(m); _toThongKe = kyHieuToThongKe;
             if (tangVanPhong != null && (m.KienTruc.VanPhong == null || m.CongTrinh.KhoiVanPhong == null))
                 throw new ArgumentException("Công trình không có khối văn phòng.");
         }
@@ -277,10 +277,12 @@ namespace NhaXuong.Drawing.BanVe
                 double c1 = _c.CoChu.TenPhong, c2 = Co(c1 * 0.8);
                 double rong = Math.Max(DoDacChu.ChieuRong(ten, c1, true), DoDacChu.ChieuRong(dt, c2));
                 bool xoay = rong > w && h > w;
+                // Khổ nhỏ không thu chữ dưới cỡ ghi chú của khổ đó.
+                double coNho = _c.HeSoGiay == 1 ? _c.KhungTen.CoChuNhoNhat : _c.CoChu.GhiChu;
                 double cho = xoay ? h : w;
-                if (rong > cho) { double k = Math.Max(0.7, cho / rong); c1 *= k; c2 *= k; }
+                if (rong > cho) { double k = Math.Max(0.7, cho / rong); c1 = Math.Max(coNho, c1 * k); c2 = Math.Max(coNho, c2 * k); }
                 // Phòng nông (WC, kho nhỏ ở tỷ lệ 1:200): hai dòng tên + diện tích phải lọt chiều sâu phòng, nếu không chữ tràn sang phòng bên.
-                double g = 0.6, sau = xoay ? w : h, coMin = _c.KhungTen.CoChuNhoNhat;
+                double g = ToGiay.HoHaiDong(c1, c2), sau = xoay ? w : h, coMin = coNho;
                 bool motDong = false;
                 if (c1 + c2 + 2 * g > sau && sau > 0)
                 {
@@ -304,13 +306,15 @@ namespace NhaXuong.Drawing.BanVe
                 double dai = xoay ? (r.Y1 - r.Y0) : (r.X1 - r.X0);
                 Chu c1Chu = null!, c2Chu = null!; int tot = int.MaxValue;
                 double gioiHan = Math.Max(0, (dai / _s - DoDacChu.ChieuRong(ten, c1, true) - 2) / 2) * _s;
-                for (int i = 0; i <= 16; i++)
+                // Dời dọc phòng; phòng nông vẫn vướng thì chỉ ghi tên (diện tích có trong bảng phòng).
+                var bienThe = from nd in motDong ? new[] { ten, r.Ten.ToUpperInvariant() } : new[] { ten } from i in Enumerable.Range(0, 17) select (nd, i);
+                foreach (var (nd, i) in bienThe)
                 {
                     double k = (i % 2 == 0 ? 1 : -1) * ((i + 1) / 2) * 0.05 * dai;
                     if (Math.Abs(k) > gioiHan + 1e-6) continue;
                     var p = tam + doc * k;
                     var a1 = motDong
-                        ? new Chu { Lop = "KT-PHONG", NoiDung = ten, ViTri = D(p), ChieuCao = c1 * _s, CanLe = CanLe.Giua, KieuChu = "NX_TIEUDE", Goc = xoay ? 90 : 0 }
+                        ? new Chu { Lop = "KT-PHONG", NoiDung = nd, ViTri = D(p), ChieuCao = c1 * _s, CanLe = CanLe.Giua, KieuChu = "NX_TIEUDE", Goc = xoay ? 90 : 0 }
                         : new Chu { Lop = "KT-PHONG", NoiDung = ten, ViTri = D(p + u * (g * _s)), ChieuCao = c1 * _s, CanLe = CanLe.GiuaDuoi, KieuChu = "NX_TIEUDE", Goc = xoay ? 90 : 0 };
                     var a2 = motDong ? null : new Chu { Lop = "KT-PHONG", NoiDung = dt, ViTri = D(p - u * (g * _s)), ChieuCao = c2 * _s, CanLe = CanLe.GiuaTren, Goc = xoay ? 90 : 0 };
                     var h1 = DoDacChu.HopBao(a1).No(0.5 * _s); var h2 = a2 == null ? (Hop?)null : DoDacChu.HopBao(a2).No(0.5 * _s);
@@ -319,6 +323,8 @@ namespace NhaXuong.Drawing.BanVe
                     if (n < tot) { tot = n; c1Chu = a1; c2Chu = a2!; }
                     if (n == 0) break;
                 }
+                // Phòng nhỏ trên hình tổng thể khổ nhỏ: chữ không lọt giữa các mã cửa thì để tên ở mặt bằng riêng của khối văn phòng.
+                if (tot > 0 && KT.VanPhong != null && !LaVp && _c.HeSoGiay != 1) continue;
                 Them(c1Chu);
                 if (c2Chu != null) Them(c2Chu);
             }
@@ -334,7 +340,7 @@ namespace NhaXuong.Drawing.BanVe
                 bool chan = ct.TangChan == Tang;
                 bool dinh = ct.TangDinh == Tang && !dsThang.Any(x => x.Ma == ct.Ma && x.TangChan == Tang);
                 if (!chan && !dinh) continue;
-                var ht = new HinhThang(_to, D, _s, _daDat);
+                var ht = new HinhThang(_to, D, _s, _daDat, _c.Co);
                 if (NT?.Buong.FirstOrDefault(b => b.Ma == ct.Ma) is { } bt)
                 {
                     ht.MatBangTheoMau(ct, chan, KT.CaoMatPhangCat, coDuoi: Tang > 1, tenKhoi: $"THANG {ct.Ma}-T{Tang}");
@@ -430,6 +436,7 @@ namespace NhaXuong.Drawing.BanVe
                     if (ConCho(khac, 0.1)) nhan = khac;
                 }
                 Them(nhan);
+                VeChiuLua(c, nhan, huong);
             }
             foreach (var c in KT.CuaTang(Tang).Where(c => c.Loai == LoaiCua.CuaTroi && TrongVung(c.Tam)))
                 _to.Them(new ChenKhoi { Lop = "KT-CUA", TenKhoi = ThuVienCua.TenKhoi(c.Ma), ViTri = D(c.Tam) });
@@ -740,7 +747,13 @@ namespace NhaXuong.Drawing.BanVe
                 var ngang = Luoi.TrucNgangChinh.ToList();
                 // Cốt sân ngoài nhà: phía dưới, ngoài rãnh, tại trục thứ hai.
                 double yN = KT.Nen.YMin - KT.Nen.RongViaHe - KT.Nen.RongRanh - 3.2 * _s;
-                double xN = ngang.Count > 1 ? ngang[1].ToaDo : DaiNha / 2;
+                // Hình thu quá nhỏ: vỉa hè và rãnh không đủ chỗ cho hàng mã cửa phía trên cốt sân.
+                if (5 * _s > KT.Nen.RongViaHe + KT.Nen.RongRanh && _c.HeSoGiay != 1) yN -= 3 * _s;
+                // Trục thứ hai; vướng mã cửa, ghi chú thì sang trục kế tiếp còn trống.
+                var dsX = ngang.Count > 1 ? ngang.Skip(1).Select(t => t.ToaDo).ToList() : new List<double> { DaiNha / 2 };
+                double rong = DoDacChu.ChieuRong("-0.150", Co(2.0)) * _s + 2.8 * _s;
+                double xN = dsX.FirstOrDefault(x => !_daDat.Any(o => o.Cat(new Hop(x - 0.8 * _s, yN - 1.4 * _s, x + 0.8 * _s + rong, yN + 0.8 * _s + Co(2.0) * _s))));
+                if (xN == 0) xN = dsX[0];
                 VeCotCao(new Diem2(xN + 0.6 * _s, yN), KT.Nen.CotNgoaiNha);
             }
             else if (vp != null)

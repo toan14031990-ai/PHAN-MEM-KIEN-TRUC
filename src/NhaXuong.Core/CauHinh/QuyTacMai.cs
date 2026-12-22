@@ -29,7 +29,7 @@ namespace NhaXuong.Core.CauHinh
         public double XaGoCao { get; set; } = 200;
         /// <summary>Chiều dày tấm mái (cả sóng tôn) trên lưng xà gồ, mm; bản vẽ mẫu 30.</summary>
         public double DaySongTon { get; set; } = 30;
-        public string XaGoMoTa { get; set; } = "Xà gồ C200x50x20x2,0 mạ kẽm, a = 1200";
+        public string XaGoMoTa { get; set; } = "Xà gồ Z200x50x20x2,0 mạ kẽm, a = 1200";
 
         public double DoDocMin(LoaiTonMai l) => DoDocToiThieu.TryGetValue(l.ToString(), out var v) ? v : 0;
     }

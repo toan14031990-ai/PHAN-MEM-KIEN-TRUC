@@ -372,6 +372,61 @@ namespace NhaXuong.Tests
         }
 
         [Fact]
+        public void BanVeXuatKemThietKe_KhongBaoNhamCotBiDoi()
+        {
+            var ct = Mau(M1); var tep = Path.Combine(Path.GetTempPath(), $"dongbo_{Guid.NewGuid():N}.dxf");
+            try
+            {
+                var kq = LapBoBanVe.Lap(ct, new TuyChonVe { BoKetCau = true, Ngay = "01/01/2026" });
+                new BoGhiHoSoDxf().Ghi(kq.Bo.Single(b => b.Ten == "KT").Bo, kq.Chuan, tep, true);
+                var doc = DxfDocument.Load(tep);
+                var c = kq.MoHinh!.KienTruc.Cua.First(q => q.Loai == LoaiCua.CuaSo && q.Tuong!.Ngang);
+                var khoi = doc.Entities.Inserts.First(i => i.Block.Name == ThuVienCua.TenKhoi(c.Ma)); Dich(khoi, 600, 0); doc.Save(tep);
+                var p = PhanTichSuaTay.Chay(ct, tep);
+                Assert.NotEmpty(p.ThayDoi); Assert.All(p.ThayDoi, t => { Assert.Contains("Cửa", t.MoTa); Assert.Contains("600 mm", t.MoTa); });
+                Assert.Contains(p.CanhBao, t => t.Contains("thiết kế tiết diện"));
+                var k = p.Ap(); Assert.True(k.ThanhCong); Assert.Empty(k.ChuaHieu);
+            }
+            finally { File.Delete(tep); }
+        }
+
+        [Fact]
+        public void BlockCuaTuTepDwg_DocKhongCanAutoCad()
+        {
+            var dwg = Path.Combine(Path.GetTempPath(), $"cua_{Guid.NewGuid():N}.dwg"); string? dxf = null;
+            try
+            {
+                var doc = new ACadSharp.CadDocument(); var b = new ACadSharp.Tables.BlockRecord("SO"); doc.BlockRecords.Add(b);
+                void L(double x0, double y0, double x1, double y1) => b.Entities.Add(new ACadSharp.Entities.Line { StartPoint = new CSMath.XYZ(x0, y0, 0), EndPoint = new CSMath.XYZ(x1, y1, 0) });
+                L(0, 0, 2400, 0); L(0, 200, 2400, 200); L(0, 0, 0, 200); L(2400, 0, 2400, 200);
+                using (var w = new ACadSharp.IO.DwgWriter(dwg, doc)) w.Write();
+                dxf = DocDwg.DoiSangDxf(dwg);
+                Assert.Contains("SO", DocHinhCad.CacKhoi(dxf));
+                Assert.Equal(2400, BlockCua.Doc(dxf, "SO", LoaiCua.CuaSo).Rong, 1);
+            }
+            finally { File.Delete(dwg); if (dxf != null) File.Delete(dxf); }
+        }
+
+        [Fact]
+        public void CuaTheoBlockNguoiDung_DongBoVanGiuSoCanh()
+        {
+            var tep = Path.Combine(Path.GetTempPath(), $"cua_{Guid.NewGuid():N}.dxf"); var cad = "";
+            try
+            {
+                var d = new DxfDocument(); Line L(double x0, double y0, double x1, double y1) => new(new Vector2(x0, y0), new Vector2(x1, y1));
+                d.Blocks.Add(new netDxf.Blocks.Block("DI-2", new EntityObject[] { L(0, 0, 0, -200), L(1800, 0, 1800, -200), L(0, 0, 0, 900), L(1800, 0, 1800, 900), new Arc(new Vector2(0, 0), 900, 0, 90), new Arc(new Vector2(1800, 0), 900, 90, 180) })); d.Save(tep);
+                var ct = Mau(M1); ct.KienTruc ??= new KienTruc(); ct.KienTruc.MauCua.CuaDi.TepBlock = tep; ct.KienTruc.MauCua.CuaDi.TenBlock = "DI-2";
+                BlockCua.DienKichThuoc(ct, new NhaXuong.Core.KiemTra.DanhSachThongBao());
+                var x = Xuat(ct); cad = x.Luu();
+                var ctMo = DocGhiMoHinh.DocChuoi(JsonTuyChon.Ghi(ct)).CongTrinh!; // mở lại phương án từ tệp: số cánh phải đọc lại từ block
+                var p = PhanTichSuaTay.Chay(ctMo, cad); var k = p.Ap();
+                Assert.All(p.HinhTimThay, h => Assert.True(h.DiemKhop > 0.999, $"{h.Ten}: {h.DiemKhop}"));
+                Assert.Empty(p.ThayDoi); Assert.Empty(k.ChuaHieu);
+            }
+            finally { File.Delete(tep); if (cad != "") File.Delete(cad); }
+        }
+
+        [Fact]
         public void TepKhongLienQuan_BaoRo()
         {
             var tep = Path.Combine(Path.GetTempPath(), $"dongbo_{Guid.NewGuid():N}.dxf");

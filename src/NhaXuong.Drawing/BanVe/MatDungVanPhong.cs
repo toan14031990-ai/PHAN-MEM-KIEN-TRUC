@@ -134,7 +134,7 @@ namespace NhaXuong.Drawing.BanVe
                 else
                 {
                     HinhChuNhat(L, h.XMin + e, h.YMin, h.XMax - e, h.YMax - e);
-                    if (CuaDinhVi.LaHaiCanh(c.Loai, c.Rong)) Duong(L, P(h.Tam.X, h.YMin), P(h.Tam.X, h.YMax - e));
+                    if (c.HaiCanh) Duong(L, P(h.Tam.X, h.YMin), P(h.Tam.X, h.YMax - e));
                 }
                 });
                 double ch = _c.CoChu.MaCua * _s;

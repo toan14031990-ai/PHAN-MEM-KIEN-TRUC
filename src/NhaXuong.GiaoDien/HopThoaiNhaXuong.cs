@@ -53,6 +53,7 @@ namespace NhaXuong.GiaoDien
         /// <param name="cheDoAutoCad">true: hộp thoại của lệnh NHAXUONG (có ô giữ định nghĩa / ghi đè layout); false: chương trình độc lập.</param>
         public HopThoaiNhaXuong(PhuongAnNhap? pa = null, bool cheDoAutoCad = true, TuyChonVe? tuyChon = null)
         {
+            NhaXuong.UngDung.DongBo.DocDwg.CaiDat();
             TuyChon = tuyChon ?? new TuyChonVe();
             CheDoAutoCad = cheDoAutoCad;
             PhuongAn = pa ?? new PhuongAnNhap();
@@ -376,7 +377,10 @@ namespace NhaXuong.GiaoDien
 
         public void KiemTraVaXemTruoc()
         {
+            var tbCua = new DanhSachThongBao();
+            BlockCua.DienKichThuoc(PhuongAn.CongTrinh, tbCua);
             KetQuaKiemTra = PhuongAn.KiemTra();
+            KetQuaKiemTra.ThongBao.AddRange(tbCua);
             _thongBao.BeginUpdate();
             _thongBao.Items.Clear();
             foreach (var t in KetQuaKiemTra.ThongBao.OrderByDescending(t => t.MucDo))

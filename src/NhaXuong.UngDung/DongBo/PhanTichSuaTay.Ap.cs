@@ -41,8 +41,8 @@ namespace NhaXuong.UngDung.DongBo
             ApCua(m1, st, chon.Where(t => t.Cua != null).Select(t => t.Cua!), gocMoi, kq);
             if (st.Cua.Count == 0 && st.Cot.Count == 0) ct.KienTruc.SuaTay = null;
 
-            var d = DungMoHinh.Dung(ct);
-            var cu = new HashSet<string>(DungMoHinh.Dung(_ct).ThongBao.Select(t => t.NoiDung));
+            var d = DungCt(ct);
+            var cu = new HashSet<string>(DungCt(_ct).ThongBao.Select(t => t.NoiDung));
             kq.ThongBao.AddRange(d.ThongBao.Where(t => t.MucDo != MucDo.ThongTin && !cu.Contains(t.NoiDung)));
             if (!d.ThanhCong) return kq;
             kq.CongTrinh = ct;
@@ -52,7 +52,7 @@ namespace NhaXuong.UngDung.DongBo
 
         private static MoHinhDaDung? Dung(CongTrinh ct, KetQuaDongBo kq)
         {
-            var d = DungMoHinh.Dung(ct);
+            var d = DungCt(ct);
             if (d.ThanhCong) return d.MoHinh;
             kq.ThongBao.AddRange(d.ThongBao.Where(t => t.MucDo == MucDo.Loi));
             return null;
@@ -162,7 +162,7 @@ namespace NhaXuong.UngDung.DongBo
             var st = ct.KienTruc!.SuaTay!;
             var cu = Chep(_ct); cu.KienTruc!.SuaTay = null;
             var moi = Chep(ct); moi.KienTruc!.SuaTay = null;
-            var a = DungMoHinh.Dung(cu).MoHinh; var b = DungMoHinh.Dung(moi).MoHinh;
+            var a = DungCt(cu).MoHinh; var b = DungCt(moi).MoHinh;
             if (a == null || b == null) return;
             foreach (var s in st.Cot)
             {

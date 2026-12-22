@@ -62,7 +62,7 @@ namespace NhaXuong.GiaoDien
         private void Them(HinhGdi h) { if (!_trongLayout) (_dangKhoi ?? Hinh).Add(h); }
         private static PointF P(Diem d) => new((float)d.X, (float)d.Y);
 
-        public string KieuKichThuoc(int tyLe) => "NX_KT_" + tyLe;
+        public string KieuKichThuoc(int tyLe, double? coChu = null) => "NX_KT_" + tyLe;
         public bool CoKhoi(string ten) => _khoi.ContainsKey(ten);
         public void BatDauKhoi(string ten) { _tenKhoi = ten; _dangKhoi = new List<HinhGdi>(); }
         public void ChenKhoiNgoai(NguonKhoiNgoai nguon) { }

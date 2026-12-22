@@ -21,7 +21,7 @@ namespace NhaXuong.Drawing.BoGhi
         private string _noiTruocKhoi = "MODEL";
 
         public void BatDau(ChuanBanVe chuan, double ltScale) { Chuan = chuan; }
-        public string KieuKichThuoc(int tyLe) { string t = tyLe == 1 && KieuKt.Count == 0 ? "NX_KT" : $"NX_KT_{tyLe}"; KieuKt.Add(t); return t; }
+        public string KieuKichThuoc(int tyLe, double? coChu = null) { string t = tyLe == 1 && KieuKt.Count == 0 ? "NX_KT" : $"NX_KT_{tyLe}"; KieuKt.Add(t); return t; }
         public bool CoKhoi(string ten) => Khoi.Contains(ten);
         public void BatDauKhoi(string ten) { Khoi.Add(ten); _noiTruocKhoi = _noi; _noi = "KHOI:" + ten; }
         public void ChenKhoiNgoai(NguonKhoiNgoai nguon) => Lenh.Add(new LenhVe("KhoiNgoai", "0", _noi, nguon.TepDxf));

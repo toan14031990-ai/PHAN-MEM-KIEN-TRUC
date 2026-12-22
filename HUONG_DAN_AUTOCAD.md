@@ -89,6 +89,21 @@ Nhấn **Vẽ vào bản vẽ** → chọn điểm đặt (Enter = (0,0) với b
 `KT-01…` (`KC-01…`), in tóm tắt, kết quả tự kiểm tra trình bày, rồi ZOOM E. Bộ kết cấu đặt bên dưới bộ kiến trúc trong model space.
 Phương án và tuỳ chọn được giữ trong phiên AutoCAD: gõ lại NHAXUONG thấy đúng thông số lần trước.
 
+### Nhập lại bản vẽ đã sửa tay
+
+Sửa mặt bằng, mặt đứng hoặc mặt cắt trong AutoCAD, lưu tệp, mở lại đúng phương án đã dùng để xuất rồi nhấn **Nhập CAD đã sửa tay…**
+và chọn tệp **DWG hoặc DXF**. Phần mềm liệt kê các chỗ sửa đọc được; bỏ dấu chọn chỗ không muốn nhận, nhấn **Áp dụng**. Mọi hình
+vẽ lại từ cùng một mô hình nên mặt bằng, mặt đứng, mặt cắt khớp nhau.
+
+- Nhận được: dời, thêm, xoá, đổi kích thước **cửa** (mặt bằng và mặt đứng); dời, thêm, xoá **cột**; **vách ngăn** kẻ thêm, dời, xoá;
+  dời **trục**; sửa **cao độ** trên mặt đứng, mặt cắt.
+- Hai hình sửa cùng một chỗ mà khác nhau: vị trí trên mặt bằng lấy theo mặt bằng, chiều cao lấy theo mặt đứng, và có dòng báo.
+- Nét phần mềm chưa hiểu (chữ ghi thêm, hình vẽ tự do…) được liệt kê kèm toạ độ. Bản vẽ xuất lại **không có** các nét này.
+- Nên lưu bản vẽ mới ra tệp khác, giữ lại tệp đã sửa tay.
+- Bản vẽ xuất kèm *Thiết kế tiết diện trước* mà mở lại phần mềm mới nhập thì phải tính lại tiết diện; xưởng nhiều tầng lớn có thể mất vài phút.
+
+Dòng lệnh: `nhaxuong dongbo <phuong_an.json> --cad <tep.dwg|dxf> -o <moi.json> [--ve <thu_muc>] [--chi-xem] [--bo 1,3]`.
+
 ### Chuẩn công ty (layer, kiểu chữ, kiểu dim, block)
 
 - Layer, kiểu nét, kiểu chữ (Arial TTF, hệ số rộng), kiểu kích thước (`NX_KT`, `NX_KT_200`… DIMSCALE = mẫu số tỷ lệ, mũi tên

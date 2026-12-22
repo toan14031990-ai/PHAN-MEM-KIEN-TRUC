@@ -99,6 +99,7 @@ Tuỳ chọn riêng của lệnh xuat:
         public static int Main(string[] args)
         {
             Console.OutputEncoding = Encoding.UTF8;
+            NhaXuong.UngDung.DongBo.DocDwg.CaiDat();
             if (args.Length == 0 || args[0] is "-h" or "--help" or "help") { Console.WriteLine(HuongDan); return args.Length == 0 ? 1 : 0; }
             if (args[0] == "taitrong") return LenhTaiTrong.Chay(args.Skip(1).ToArray());
             if (args[0] == "noiluc") return LenhNoiLuc.Chay(args.Skip(1).ToArray());
@@ -172,6 +173,9 @@ Tuỳ chọn riêng của lệnh xuat:
             var qt = tc.TryGetValue("quy-tac", out var q) && q != null ? QuyTacThietKe.DocTep(q) : QuyTacThietKe.MacDinh();
             var qkt = tc.TryGetValue("quy-tac-kien-truc", out var qk) && qk != null ? QuyTacKienTruc.DocTep(qk) : QuyTacKienTruc.MacDinh();
             var qkc = tc.TryGetValue("quy-tac-ket-cau", out var qc) && qc != null ? QuyTacKetCau.DocTep(qc) : QuyTacKetCau.MacDinh();
+            var tbCua = new NhaXuong.Core.KiemTra.DanhSachThongBao();
+            BlockCua.DienKichThuoc(doc.CongTrinh, tbCua);
+            InThongBao(tbCua);
             var kq = DungMoHinh.Dung(doc.CongTrinh, qt, qkt, qkc);
             InThongBao(kq.ThongBao);
             return (kq, Path.GetFileNameWithoutExtension(tep));
@@ -194,7 +198,7 @@ Tuỳ chọn riêng của lệnh xuat:
             if (kq == null || !kq.ThanhCong) { Console.WriteLine("=> Không xuất bản vẽ vì dữ liệu nhập có lỗi."); return 2; }
             var chuan = tc.TryGetValue("chuan-ban-ve", out var cb) && cb != null ? ChuanBanVe.DocTep(cb) : ChuanBanVe.MacDinh();
             var tuyChon = new TuyChonMatBang { KhoGiay = tc.TryGetValue("kho", out var k) && k != null ? k : "A1" };
-            // Không chọn khổ: mặt bằng, mái, mặt đứng, mặt cắt khổ A3 như bản vẽ mẫu; tờ chi tiết và thống kê vẫn khổ A1.
+            // Không chọn khổ: mọi tờ khổ A3 như bản vẽ mẫu.
             string khoHinh = k ?? (chuan.KhoGon.ContainsKey("A3") ? "A3" : "A1");
             if (tc.TryGetValue("ty-le", out var tl) && tl != null)
                 tuyChon.TyLe = int.TryParse(tl, out var t) && t > 0 ? t : throw new ArgumentException($"Tỷ lệ '{tl}' không hợp lệ, ví dụ: --ty-le 200.");
@@ -212,36 +216,36 @@ Tuỳ chọn riêng của lệnh xuat:
             string KyHieu(int i) => $"{tienTo}KT-{i:00}";
             TuyChonMatBang TuyChon(int i) => new()
             {
-                KhoGiay = i <= tong - maThang.Count - 1 ? khoHinh : tuyChon.KhoGiay, TyLe = i <= 2 + nTx || i > 2 + nTx + soTangVp && i < tong - maThang.Count ? tuyChon.TyLe : null, Ngay = tuyChon.Ngay, SoTo = $"{i:00}/{tong:00}", KyHieu = KyHieu(i),
+                KhoGiay = khoHinh, TyLe = i <= 2 + nTx || i > 2 + nTx + soTangVp && i < tong - maThang.Count ? tuyChon.TyLe : null, Ngay = tuyChon.Ngay, SoTo = $"{i:00}/{tong:00}", KyHieu = KyHieu(i),
             };
             string toTk = KyHieu(tong);
             // Tờ chi tiết cầu thang đánh số ngay trước tờ thống kê cửa.
             var toThang = maThang.Select((ma, i) => (ma, i)).ToDictionary(x => x.ma, x => KyHieu(tong - maThang.Count + x.i));
-            var bo = new List<(string Duoi, Func<ToBanVe> Tao)>
+            var bo = new List<(string Duoi, Func<List<ToBanVe>> Tao)>
             {
-                ("MB-DINH-VI", () => new MatBangDinhVi(m, chuan, TuyChon(1)).Tao()),
-                ("MB-KIEN-TRUC", () => new MatBangKienTruc(m, chuan, TuyChon(2), tv, null, toTk) { ToChiTietThang = toThang }.Tao()),
+                ("MB-DINH-VI", () => new MatBangDinhVi(m, chuan, TuyChon(1)).Tao().MotTo()),
+                ("MB-KIEN-TRUC", () => new MatBangKienTruc(m, chuan, TuyChon(2), tv, null, toTk) { ToChiTietThang = toThang }.Tao().MotTo()),
             };
-            for (int t = 2; t <= nTx + 1; t++) { int tt = t; bo.Add(($"MB-TANG-{tt}", () => new MatBangKienTruc(m, chuan, TuyChon(1 + tt), tv, null, toTk) { ToChiTietThang = toThang, TangXuong = tt }.Tao())); }
-            for (int t = 1; t <= soTangVp; t++) { int tt = t; bo.Add(($"MB-VP-TANG-{tt}", () => new MatBangKienTruc(m, chuan, TuyChon(2 + nTx + tt), tv, tt, toTk) { ToChiTietThang = toThang }.Tao())); }
+            for (int t = 2; t <= nTx + 1; t++) { int tt = t; bo.Add(($"MB-TANG-{tt}", () => new MatBangKienTruc(m, chuan, TuyChon(1 + tt), tv, null, toTk) { ToChiTietThang = toThang, TangXuong = tt }.Tao().MotTo())); }
+            for (int t = 1; t <= soTangVp; t++) { int tt = t; bo.Add(($"MB-VP-TANG-{tt}", () => new MatBangKienTruc(m, chuan, TuyChon(2 + nTx + tt), tv, tt, toTk) { ToChiTietThang = toThang }.Tao().MotTo())); }
             int so = 2 + nTx + soTangVp;
             int soMai = ++so;
-            bo.Add(("MB-MAI", () => new MatBangMai(m, chuan, TuyChon(soMai)).Tao()));
+            bo.Add(("MB-MAI", () => new MatBangMai(m, chuan, TuyChon(soMai)).Tao().MotTo()));
             for (int i = 0; i < soMatDung; i++)
             {
                 int ii = i, s2 = ++so;
-                bo.Add(($"MAT-DUNG-{i + 1}", () => new MatDung(m, chuan, TuyChon(s2), ii, toTk).Tao()));
+                bo.Add(($"MAT-DUNG-{i + 1}", () => new MatDung(m, chuan, TuyChon(s2), ii, toTk).Tao().MotTo()));
             }
             foreach (var (canh, tenMd) in MatDungVanPhong.CacMat(m))
             {
                 int s2 = ++so;
-                bo.Add(($"MAT-DUNG-VP-{canh + 1}", () => new MatDungVanPhong(m, chuan, TuyChon(s2), canh, tenMd).Tao()));
+                bo.Add(($"MAT-DUNG-VP-{canh + 1}", () => new MatDungVanPhong(m, chuan, TuyChon(s2), canh, tenMd).Tao().MotTo()));
             }
             for (int i = 0; i < soMatCat; i++)
             {
                 int ii = i, s2 = ++so;
                 string tenMc = m.KienTruc.MatCat[i].Ten;
-                bo.Add(($"MAT-CAT-{tenMc}", () => new MatCat(m, chuan, TuyChon(s2), ii).Tao()));
+                bo.Add(($"MAT-CAT-{tenMc}", () => new MatCat(m, chuan, TuyChon(s2), ii).Tao().MotTo()));
             }
             foreach (var ma in maThang)
             {
@@ -255,9 +259,9 @@ Tuỳ chọn riêng của lệnh xuat:
                     foreach (var t in ds.SelectMany(c => new[] { c.TangChan, c.TangDinh }).Distinct().Where(t => t >= 2).OrderBy(x => x)) lq[$"MB tầng {t}"] = KyHieu(1 + t);
                 }
                 string kh = toThang[ma]; int so2 = int.Parse(kh.Substring(kh.Length - 2));
-                bo.Add(($"CT-THANG-{ma}", () => new ChiTietCauThang(m, chuan, TuyChon(so2), ma, lq).Tao()));
+                bo.Add(($"CT-THANG-{ma}", () => new ChiTietCauThang(m, chuan, TuyChon(so2), ma, lq).TaoNhieuTo()));
             }
-            bo.Add(("THONG-KE-CUA", () => new BangThongKeCua(m, chuan, TuyChon(tong), tv).Tao()));
+            bo.Add(("THONG-KE-CUA", () => new BangThongKeCua(m, chuan, TuyChon(tong), tv).TaoNhieuTo()));
 
             if (tc.TryGetValue("chi", out var chi) && chi != null)
             {
@@ -268,13 +272,17 @@ Tuỳ chọn riêng của lệnh xuat:
             bool gop = tc.ContainsKey("gop");
             var daVe = new List<(string Duoi, ToBanVe To)>();
             int tongLoi = 0;
-            foreach (var (duoi, tao) in bo)
+            foreach (var (duoiTo, tao) in bo)
             {
-                var to = tao();
+              var ds = tao();
+              for (int iTo = 0; iTo < ds.Count; iTo++)
+              {
+                var to = ds[iTo];
+                string duoi = ds.Count == 1 ? duoiTo : $"{duoiTo}-{iTo + 1}";
                 if (to.QuaKho && k == null && khoHinh == "A3")
                 {
                     // Nhà lớn: khổ A3 phải thu quá nhỏ, tự chuyển riêng tờ này sang A1 (muốn giữ A3 thì ghi rõ --kho A3).
-                    khoHinh = "A1"; to = tao(); khoHinh = "A3";
+                    khoHinh = "A1"; to = tao()[iTo]; khoHinh = "A3";
                     to.GhiChuBoCuc.Add($"{to.Ten}: hình lớn, khổ A3 không đủ ở tỷ lệ 1:300 nên chuyển sang khổ {to.KhoGiay}.");
                 }
                 var duong = Path.Combine(thuMuc, gop ? $"{ten}_BAN-VE.dxf" : $"{ten}_{duoi}.dxf");
@@ -290,6 +298,7 @@ Tuỳ chọn riêng của lệnh xuat:
                 }
                 else Console.WriteLine("[TỰ KIỂM TRA] Không phát hiện chữ chồng chữ, chữ đè đường kích thước, hatch hỏng hay tràn khung.");
                 if (tc.ContainsKey("png") && !gop) VePng(duong, to.KhoGiay);
+              }
             }
             if (gop)
             {
@@ -301,6 +310,8 @@ Tuỳ chọn riêng của lệnh xuat:
             Console.WriteLine($"=> Bộ bản vẽ {bo.Count} tờ; {m.Cot.Count} cột, {m.KienTruc.Cua.Count} cửa ({m.KienTruc.ThongKeCua.Count} mã).");
             return tongLoi > 0 ? 3 : 0;
         }
+
+        private static List<ToBanVe> MotTo(this ToBanVe to) => new() { to };
 
         private static int KetCau(string tep, Dictionary<string, string?> tc)
         {
@@ -378,7 +389,7 @@ Tuỳ chọn riêng của lệnh xuat:
                 Console.WriteLine($"[TỰ KIỂM TRA] {loi.Count} vấn đề trình bày:");
                 foreach (var l in loi.Take(40)) Console.WriteLine("  - " + l);
             }
-            else Console.WriteLine("[TỰ KIỂM TRA] Khung nhìn trong khung, không đè khung tên, không chồng nhau; chữ in ≥ " + chuan.KhungTen.CoChuNhoNhat + " mm; số tờ liên tục; danh mục đủ tờ; không chữ chồng chữ.");
+            else Console.WriteLine("[TỰ KIỂM TRA] Khung nhìn trong khung, không đè khung tên, không chồng nhau; chữ in ≥ " + (chuan.KhoGon.TryGetValue(bo.KhoGiay, out var gonIn) ? gonIn.Chu : chuan.KhungTen.CoChuNhoNhat) + " mm; số tờ liên tục; danh mục đủ tờ; không chữ chồng chữ.");
 
             if (tc.TryGetValue("png", out var png) && png != null) PdfRaPng(pdf, png);
             return loi.Count > 0 ? 3 : 0;

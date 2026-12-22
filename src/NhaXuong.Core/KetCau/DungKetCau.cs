@@ -190,7 +190,7 @@ namespace NhaXuong.Core.KetCau
             // Xà gồ
             var xm = _kb.XaGoMai;
             double hx = xm?.H ?? Mai.KetCau.XaGoCao;
-            _m.XaGoMai = TietDienKc.ThepHinhMong(xm?.Loai == LoaiXaGo.Z ? DangTietDien.Z : DangTietDien.C, hx, xm?.B ?? _q.XaGo.MaiB, xm?.C ?? _q.XaGo.MaiC, xm?.T ?? _q.XaGo.MaiT);
+            _m.XaGoMai = TietDienKc.ThepHinhMong((xm?.Loai ?? _q.XaGo.MaiLoai) == LoaiXaGo.Z ? DangTietDien.Z : DangTietDien.C, hx, xm?.B ?? _q.XaGo.MaiB, xm?.C ?? _q.XaGo.MaiC, xm?.T ?? _q.XaGo.MaiT);
             var xt = _kb.XaGoTuong;
             _m.XaGoTuong = TietDienKc.ThepHinhMong(xt?.Loai == LoaiXaGo.Z ? DangTietDien.Z : DangTietDien.C, xt?.H ?? _q.XaGo.TuongH, xt?.B ?? _q.XaGo.TuongB, xt?.C ?? _q.XaGo.TuongC, xt?.T ?? _q.XaGo.TuongT);
             _m.ThanhChongXaGo = TietDienKc.Tron(_q.XaGo.DuongKinhThanhChong);

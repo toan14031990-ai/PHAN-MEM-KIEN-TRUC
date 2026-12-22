@@ -50,15 +50,15 @@ namespace NhaXuong.DuToan.MoHinh.Tests
         public void Mau1_XayTuong_KhopTinhTay()
         {
             // Mặt A: 72,4 × 1,5 − (CT1 4×4 → phần dưới 1,5 m: 4×1,5 = 6) − (CTH1 2 cửa × 1,2×1,5 = 3,6) = 97,2 m² × 0,2 = 19,44 m³.
-            // Mặt B tương tự (CC1 + 2 CTH1) = 19,44; hồi 1, 13: 24 × 1,5 − CC1 4×1,5 = 30 → 6 m³ mỗi mặt.
-            // Vách trục 11: 24 × 3 − CT2 3×2,8 − 2 cột × 0,6 × 3 = 60 → 12 m³. Tổng 62,88 m³.
+            // Mặt B tương tự (CC1 + 2 CTH1) = 19,44; hồi 1, 13: 24 × 1,5 − cửa cuốn 5,6×1,5 (6 m thu cho lọt cột hồi) = 27,6 → 5,52 m³ mỗi mặt.
+            // Vách trục 11: 24 × 3 − CT2 3×2,8 − 2 cột × 0,6 × 3 = 60 → 12 m³. Tổng 61,92 m³.
             var b = BocKhoiLuongKienTruc.Boc(Dung(Mau1));
             var xay = Dong(b, "Xây tường thẳng gạch rỗng");
-            Assert.Equal(62.88, xay.KhoiLuong, 3);
+            Assert.Equal(61.92, xay.KhoiLuong, 3);
             Assert.Equal("m3", xay.DonVi);
             Assert.Contains(xay.DienGiai, d => d.GiaTri == 19.44 && d.NoiDung.Contains("trục A"));
-            Assert.Equal(254.4, Dong(b, "Trát tường ngoài").KhoiLuong, 3);   // 97,2 × 2 + 30 × 2
-            Assert.Equal(374.4, Dong(b, "Trát tường trong").KhoiLuong, 3);   // 254,4 + vách 60 × 2
+            Assert.Equal(249.6, Dong(b, "Trát tường ngoài").KhoiLuong, 3);   // 97,2 × 2 + 27,6 × 2
+            Assert.Equal(369.6, Dong(b, "Trát tường trong").KhoiLuong, 3);   // 249,6 + vách 60 × 2
         }
 
         [Fact]
