@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
+using System;
 using NhaXuong.Core.KiemTra;
 using NhaXuong.Core.LuuTru;
 using NhaXuong.Core.MoHinh;
@@ -315,8 +316,9 @@ namespace NhaXuong.Tests
                 Assert.Single(m.KienTruc.ThongKeCua, n => ThuVienCua.TenKhoi(n.Ma) == g.Key);
             if (tangVp == 0)
             {
-                int soCua = m.KienTruc.CuaTang(1).Count();
-                Assert.Equal(soCua, chen.Count);
+                // Cửa chồng nhau theo chiều cao (louver trên cửa sổ…) chỉ chèn một block tại mỗi vị trí, mã các cửa ghi gộp.
+                var viTri = m.KienTruc.CuaTang(1).Select(x => (Math.Round(x.Tam.X / 10), Math.Round(x.Tam.Y / 10))).ToHashSet();
+                Assert.Equal(viTri, chen.Select(k => (Math.Round(k.ViTri.X / 10), Math.Round(k.ViTri.Y / 10))).ToHashSet());
             }
         }
 

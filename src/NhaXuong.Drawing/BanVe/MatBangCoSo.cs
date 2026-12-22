@@ -269,7 +269,9 @@ namespace NhaXuong.Drawing.BanVe
                     };
                 }
                 else vien = new List<Diem> { new(-b / 2, -h / 2), new(b / 2, -h / 2), new(b / 2, h / 2), new(-b / 2, h / 2) };
-                khoi.ThucThe.Add(new ToMau("KT-COT", vien, MauToMau.Dac));
+                // Cột thép tô đặc chữ I; cột bê tông vẽ khung và ký hiệu bê tông của bản vẽ mẫu.
+                if (K.LoaiKhung == LoaiKhung.ThepTienChe) khoi.ThucThe.Add(new ToMau("KT-COT", vien, MauToMau.Dac));
+                else khoi.ThucThe.AddRange(MauBeTong.Ve("KT-COT-HATCH", b, h));
                 khoi.ThucThe.Add(new DaTuyen("KT-COT", vien, true));
                 _to.Khoi[khoi.Ten] = khoi;
             }
@@ -327,13 +329,29 @@ namespace NhaXuong.Drawing.BanVe
             return kq;
         }
 
-        protected void VeVongTruc(Diem tam, string ten, double r)
+        /// <summary>Tên block đầu trục của bản vẽ mẫu xưởng; thuộc tính TRUC là tên trục.</summary>
+        public const string KhoiDauTruc = "K.H TRUC", ThuocTinhTruc = "TRUC";
+
+        /// <summary>Đầu trục theo mẫu: block hai vòng tròn, đoạn nối về phía nhà, tên trục là thuộc tính của block.</summary>
+        /// <param name="goc">Góc xoay block (độ): 0 = đầu trục phía dưới nhà (đoạn nối hướng lên), −90 = bên trái, 180 = phía trên, 90 = bên phải.</param>
+        protected void VeVongTruc(Diem tam, string ten, double r, double goc = 0)
         {
-            _to.Them(new DuongTron("KT-DAUTRUC", tam, r));
-            var c = new Chu { Lop = "KT-DAUTRUC", NoiDung = ten, ViTri = tam, ChieuCao = _c.CoChu.DauTruc * _s, CanLe = CanLe.Giua, VaiTro = VaiTroChu.DauTruc, KieuChu = "NX_CHU" };
+            var dt = _c.DauTruc;
+            if (!_to.Khoi.ContainsKey(KhoiDauTruc))
+            {
+                // Vẽ theo mm giấy, chèn phóng theo mẫu số tỷ lệ như block của mẫu.
+                var k = new KhoiVe { Ten = KhoiDauTruc, RongX = 2 * dt.BanKinh, CaoY = 2 * dt.BanKinh };
+                k.ThucThe.Add(new DuongTron("KT-DAUTRUC", new Diem(0, 0), dt.BanKinh));
+                if (dt.BanKinhTrong > 0) k.ThucThe.Add(new DuongTron("KT-DAUTRUC-TRONG", new Diem(0, 0), dt.BanKinhTrong));
+                if (dt.DoanNoi > 0) k.ThucThe.Add(new DuongThang("KT-DAUTRUC", new Diem(0, dt.BanKinh), new Diem(0, dt.BanKinh + dt.DoanNoi)));
+                k.DinhNghiaThuocTinh = new Chu { Lop = "KT-DAUTRUC-TRONG", NoiDung = "1", ViTri = new Diem(0, 0), ChieuCao = _c.CoChu.DauTruc, CanLe = CanLe.Giua, KieuChu = "NX_TRUC_TEN", TenThuocTinh = ThuocTinhTruc };
+                _to.Khoi[KhoiDauTruc] = k;
+            }
+            var c = new Chu { Lop = "KT-DAUTRUC-TRONG", NoiDung = ten, ViTri = tam, ChieuCao = _c.CoChu.DauTruc * _s, CanLe = CanLe.Giua, VaiTro = VaiTroChu.DauTruc, KieuChu = "NX_TRUC_TEN", TenThuocTinh = ThuocTinhTruc };
             // Tên dài (A'', 1a) thu nhỏ để nằm trong vòng tròn.
-            double w = DoDacChu.ChieuRong(ten, c.ChieuCao);
-            if (w > 1.5 * r) c.ChieuCao *= 1.5 * r / w;
+            double w = DoDacChu.ChieuRong(ten, c.ChieuCao), cho = 1.6 * (dt.BanKinhTrong > 0 ? r * dt.BanKinhTrong / dt.BanKinh : r);
+            if (w > cho) c.ChieuCao *= cho / w;
+            _to.Them(new ChenKhoi { Lop = "KT-DAUTRUC", TenKhoi = KhoiDauTruc, ViTri = tam, Goc = goc, TyLe = r / dt.BanKinh, ThuocTinh = c });
             _to.Them(c);
             _daDat.Add(new Hop(tam.X - r, tam.Y - r, tam.X + r, tam.Y + r));
         }
@@ -341,7 +359,7 @@ namespace NhaXuong.Drawing.BanVe
         /// <summary>Tạo một chuỗi kích thước liên tục và tự đặt chữ cho đoạn ngắn để không chồng nhau.</summary>
         /// <param name="heSo">Số mm thật ứng với một đơn vị mô hình (hình phóng to trên tờ chi tiết); khác 1 thì ghi chữ theo giá trị thật.</param>
         /// <param name="nhan">Chữ riêng cho đoạn thứ i (a, b là toạ độ mô hình hai đầu); trả về null để ghi giá trị.</param>
-        protected void ChuoiKichThuoc(Phia phia, List<double> diem, double viTriDuong, double heSo = 1, Func<int, double, double, string?>? nhan = null)
+        protected void ChuoiKichThuoc(Phia phia, List<double> diem, double viTriDuong, double heSo = 1, Func<int, double, double, string?>? nhan = null, string lop = "KT-KICHTHUOC")
         {
             var ds = diem.Select(x => Math.Round(x, 3)).Distinct().OrderBy(x => x).ToList();
             bool theoX = phia is Phia.Duoi or Phia.Tren;
@@ -361,7 +379,7 @@ namespace NhaXuong.Drawing.BanVe
                 Diem P(double t, double n) => theoX ? new Diem(t, n) : new Diem(n, t);
                 var k = new KichThuocThang
                 {
-                    Lop = "KT-KICHTHUOC", Goc = goc, KieuKichThuoc = _c.KichThuoc.Ten,
+                    Lop = lop, Goc = goc, KieuKichThuoc = _c.KichThuoc.Ten,
                     Diem1 = P(a, viTriDuong + huongNha * gong), Diem2 = P(b, viTriDuong + huongNha * gong),
                     DiemDuongKichThuoc = P((a + b) / 2, viTriDuong),
                 };

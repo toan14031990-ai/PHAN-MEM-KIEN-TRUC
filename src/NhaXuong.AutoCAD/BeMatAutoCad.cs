@@ -477,6 +477,45 @@ namespace NhaXuong.AutoCAD
             Them(new BlockReference(P(viTri), bt[tenKhoi]) { Rotation = Rad(goc), ScaleFactors = new Scale3d(tyLeX, tyLeY, 1), Layer = Lop(lop) });
         }
 
+        public void DinhNghiaThuocTinh(Chu dn)
+        {
+            var ad = new AttributeDefinition
+            {
+                Tag = dn.TenThuocTinh, Prompt = dn.TenThuocTinh, TextString = dn.NoiDung, Height = dn.ChieuCao, TextStyleId = KieuChuId(dn.KieuChu), Layer = Lop(dn.Lop),
+                WidthFactor = _c.KieuChu.FirstOrDefault(k => k.Ten == dn.KieuChu)?.HeSoRong ?? 1, Position = P(dn.ViTri),
+            };
+            ad.HorizontalMode = TextHorizontalMode.TextCenter; ad.VerticalMode = TextVerticalMode.TextVerticalMid; ad.AlignmentPoint = P(dn.ViTri);
+            Them(ad);
+            _chuCanCanLe.Add(ad);
+        }
+
+        public void ChenThuocTinh(string lop, string tenKhoi, Diem viTri, double goc, double tyLeX, double tyLeY, Chu chu)
+        {
+            var bt = Mo<BlockTable>(_db.BlockTableId);
+            if (!bt.Has(tenKhoi)) { NhatKy.Add($"Thiếu định nghĩa block '{tenKhoi}'."); return; }
+            var br = new BlockReference(P(viTri), bt[tenKhoi]) { Rotation = Rad(goc), ScaleFactors = new Scale3d(tyLeX, tyLeY, 1), Layer = Lop(lop) };
+            Them(br);
+            bool co = false;
+            foreach (ObjectId id in Mo<BlockTableRecord>(bt[tenKhoi]))
+            {
+                if (Mo<DBObject>(id) is not AttributeDefinition ad || ad.Constant) continue;
+                var ar = new AttributeReference();
+                ar.SetAttributeFromBlock(ad, br.BlockTransform);
+                if (string.Equals(ad.Tag, chu.TenThuocTinh, StringComparison.OrdinalIgnoreCase))
+                {
+                    // Tên trục luôn đọc ngang, đúng tâm vòng tròn dù block xoay cho trục dọc.
+                    ar.TextString = chu.NoiDung; ar.Height = chu.ChieuCao; ar.Rotation = Rad(chu.Goc);
+                    ar.HorizontalMode = TextHorizontalMode.TextCenter; ar.VerticalMode = TextVerticalMode.TextVerticalMid; ar.AlignmentPoint = P(chu.ViTri);
+                    co = true;
+                }
+                br.AttributeCollection.AppendAttribute(ar);
+                ThemMoi(ar);
+                _chuCanCanLe.Add(ar);
+            }
+            // Block có sẵn trong bản vẽ nhưng không có thuộc tính này: ghi tên bằng chữ thường.
+            if (!co) Chu(chu.Lop, chu.NoiDung, chu.ViTri, chu.ChieuCao, chu.Goc, chu.CanLe, chu.KieuChu);
+        }
+
         public void KetThuc()
         {
             // Chữ căn lề khác trái-chân: AutoCAD cần tính lại vị trí theo điểm căn.

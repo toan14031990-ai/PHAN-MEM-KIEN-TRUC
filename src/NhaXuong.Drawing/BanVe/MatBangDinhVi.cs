@@ -205,14 +205,14 @@ namespace NhaXuong.Drawing.BanVe
                 }
                 else _to.Them(new DuongThang("KT-TRUC", new Diem(t.ToaDo, ya), new Diem(t.ToaDo, yb)));
                 VeVongTruc(new Diem(t.ToaDo, tamNgangDuoi[i]), t.Ten, r);
-                VeVongTruc(new Diem(t.ToaDo, tamNgangTren[i]), t.Ten, r);
+                VeVongTruc(new Diem(t.ToaDo, tamNgangTren[i]), t.Ten, r, 180);
             }
             for (int i = 0; i < trucDoc.Count; i++)
             {
                 var t = trucDoc[i];
                 _to.Them(new DuongThang("KT-TRUC", new Diem(tamDocTrai[i] + r, t.ToaDo), new Diem(tamDocPhai[i] - r, t.ToaDo)));
-                VeVongTruc(new Diem(tamDocTrai[i], t.ToaDo), t.Ten, r);
-                VeVongTruc(new Diem(tamDocPhai[i], t.ToaDo), t.Ten, r);
+                VeVongTruc(new Diem(tamDocTrai[i], t.ToaDo), t.Ten, r, -90);
+                VeVongTruc(new Diem(tamDocPhai[i], t.ToaDo), t.Ten, r, 90);
             }
         }
 

@@ -204,7 +204,7 @@ namespace NhaXuong.Core.QuyTac
         }
 
         /// <summary>Xếp vế, chiếu nghỉ, chiếu tới theo hệ cục bộ. <paramref name="Ls"/>, <paramref name="Wt"/>: kích thước ô (null: thang tự do).</summary>
-        private void XepThang(CauThangDinhVi ct, CauThangKhaiBao t, string path, double? Ls, double? Wt)
+        private void XepThang(CauThangDinhVi ct, CauThangKhaiBao t, string path, double? Ls, double? Wt, bool buong = false)
         {
             var g = _q.CauThang.LayGioiHan(ct.NhomGioiHan);
             var m = _q.CauThang.MacDinh;
@@ -276,13 +276,13 @@ namespace NhaXuong.Core.QuyTac
                     for (int i = 1; i < k; i++)
                     {
                         if (i % 2 == 1) { ct.ChieuNghi.Add(CN(R, R + Ln, 0, W, z)); ct.Ve.Add(Ve(R, -1, w + gi, W, q, z)); }
-                        else { ct.ChieuNghi.Add(CN(-Ln, 0, 0, W, z)); ct.Ve.Add(Ve(0, 1, 0, w, q, z)); }
+                        else { ct.ChieuNghi.Add(CN(buong ? -Lt : -Ln, 0, 0, W, z)); ct.Ve.Add(Ve(0, 1, 0, w, q, z)); }
                         z += q * h;
                     }
                     ct.SDauVao = R - R1;
-                    ct.ChieuNghi.Add(CN(-Lt, 0, w + gi, W, ct.ZDinh, true));
+                    ct.ChieuNghi.Add(CN(-Lt, 0, buong ? 0 : w + gi, W, ct.ZDinh, true));
                     LC(false, (R - R1, w - e), (R + e, w - e), (R + e, w + gi + e), (0, w + gi + e));
-                    LC(false, (R - R1, e), (R + Ln - e, e), (R + Ln - e, W - e), (-Lt, W - e));
+                    if (!buong) LC(false, (R - R1, e), (R + Ln - e, e), (R + Ln - e, W - e), (-Lt, W - e));
                     _tb.ThongTin(path, $"Thang {ct.Ma}: tầng cao {DinhDang.Mm(ct.ZDinh - ct.ZChan)} → tự chia {k} vế gấp khúc ({n1} + {k - 1} × {q} bậc), {k - 1} chiếu nghỉ, mỗi vế ≤ {g.SoBacVeMax} bậc.");
                     break;
                 }
@@ -302,11 +302,11 @@ namespace NhaXuong.Core.QuyTac
                     ct.Ve.Add(Ve(sL, -1, w + gi, W, n2, zCn));
                     ct.SDauVao = s1;
                     if (o) ct.ChieuNghi.Add(CN(Math.Min(0, sArr), sArr, 0, W, ct.ZDinh, true));
-                    else ct.ChieuNghi.Add(CN(sArr - Lt, sArr, w + gi, W, ct.ZDinh, true));
+                    else ct.ChieuNghi.Add(CN(sArr - Lt, sArr, buong ? 0 : w + gi, W, ct.ZDinh, true));
                     // Lan can giếng thang (và mép lỗ sàn tầng trên); thang tự do thêm lan can phía ngoài.
                     LC(false, (s1, w - e), (sL + e, w - e), (sL + e, w + gi + e), (sArr, w + gi + e));
                     if (o) LC(true, (sArr, w + gi + e), (sArr - e, w + gi + e), (sArr - e, e));
-                    else
+                    else if (!buong)
                     {
                         LC(false, (s1, e), (sL + Ln - e, e), (sL + Ln - e, W - e), (sArr - Lt, W - e));
                         LC(false, (sArr, w + gi + e), (sArr - Lt, w + gi + e));

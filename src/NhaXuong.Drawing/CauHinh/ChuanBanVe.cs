@@ -15,6 +15,8 @@ namespace NhaXuong.Drawing.CauHinh
         public CoChu CoChu { get; set; } = new();
         public KieuKichThuocChuan KichThuoc { get; set; } = new();
         public DauTrucChuan DauTruc { get; set; } = new();
+        /// <summary>Cách ghi trục và kích thước của mặt bằng kiến trúc theo bản vẽ mẫu xưởng (chỉ phía dưới và bên trái).</summary>
+        public MatBangChuan MatBang { get; set; } = new();
         public Dictionary<string, double[]> KhoGiay { get; set; } = new();
         public LeGiay Le { get; set; } = new();
         public List<int> TyLeUuTien { get; set; } = new() { 100, 150, 200 };
@@ -90,7 +92,32 @@ namespace NhaXuong.Drawing.CauHinh
         public double DuongGongCoDinh { get; set; }
     }
 
-    public sealed class DauTrucChuan { public double BanKinh { get; set; } = 4.5; public double KhoangCachDenKichThuoc { get; set; } = 4; }
+    public sealed class DauTrucChuan { public double BanKinh { get; set; } = 4.5; public double KhoangCachDenKichThuoc { get; set; } = 4;
+        /// <summary>Vòng tròn thứ hai bên trong (0: chỉ một vòng).</summary>
+        public double BanKinhTrong { get; set; } = 3.012;
+        /// <summary>Đoạn nối từ mép vòng ngoài về phía nhà.</summary>
+        public double DoanNoi { get; set; } = 1.27; }
+
+    /// <summary>Khoảng cách tính bằng mm giấy, đo từ bản vẽ mẫu xưởng 78 × 33 m (tỷ lệ 1:270).</summary>
+    public sealed class MatBangChuan
+    {
+        /// <summary>Từ mép ngoài tường đến chuỗi kích thước chi tiết.</summary>
+        public double KhoangCachDenNha { get; set; } = 19.35;
+        public double KhoangCachLop { get; set; } = 5.87;
+        /// <summary>Từ đường kích thước tổng đến mép vòng đầu trục.</summary>
+        public double KhoangCachDenDauTruc { get; set; } = 2;
+        /// <summary>Đường trục kéo quá mép tường ở hai phía không có đầu trục.</summary>
+        public double TrucVuotTren { get; set; } = 3.3;
+        public double TrucVuotPhai { get; set; } = 11;
+        /// <summary>Cỡ chữ "THANG BỘ", "RAM DỐC"… và cỡ chữ tên tầng, diện tích.</summary>
+        public double CoChuTen { get; set; } = 2.0;
+        public double CoChuPhu { get; set; } = 1.8;
+        /// <summary>Mẫu không vẽ vỉa hè, rãnh và lưới khe co giãn nền trên mặt bằng kiến trúc; bật lại tại đây khi cần.</summary>
+        public bool VeViaHe { get; set; }
+        public bool VeKheNen { get; set; }
+        /// <summary>Vùng (đường bao khép kín) để phần mềm PCCC nhận dạng: loại vùng → tên lớp; để trống thì không vẽ vùng đó.</summary>
+        public Dictionary<string, string> VungNhanDang { get; set; } = new();
+    }
     public sealed class LeGiay { public double Trai { get; set; } = 25; public double Phai { get; set; } = 5; public double Tren { get; set; } = 5; public double Duoi { get; set; } = 5; }
 
     public sealed class KhungTenChuan

@@ -249,7 +249,7 @@ namespace NhaXuong.Drawing.BanVe.KetCau
             var tam = M(u, v);
             if (!ngang) { Duong("KT-TRUC", u, vDen, u, v + (vDen > v ? 1 : -1) * r / K); }
             else { Duong("KT-TRUC", vDen, v, u + (vDen > u ? 1 : -1) * r / K, v); }
-            VeVongTruc(tam, ten, r);
+            VeVongTruc(tam, ten, r, ngang ? (vDen > u ? -90 : 90) : vDen > v ? 0 : 180);
         }
 
         /// <summary>Vòng tròn số chi tiết cạnh điểm đích (u, v), ghi tờ dẫn chiếu dưới gạch ngang.</summary>

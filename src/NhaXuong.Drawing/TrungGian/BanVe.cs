@@ -59,6 +59,9 @@ namespace NhaXuong.Drawing.TrungGian
         public CanLe CanLe { get; set; } = CanLe.TraiDuoi;
         public string KieuChu { get; set; } = "NX_CHU";
         public VaiTroChu VaiTro { get; set; } = VaiTroChu.Thuong;
+        /// <summary>Có giá trị: chữ này là thuộc tính (attribute) của một block đã chèn, xem <see cref="ChenKhoi.ThuocTinh"/>.
+        /// Bộ ghi CAD ghi vào block và bỏ qua chữ rời; PDF, tự kiểm tra và xem trước vẫn đọc như chữ thường.</summary>
+        public string? TenThuocTinh { get; set; }
     }
 
     /// <summary>Kích thước thẳng. Góc 0: đo theo X; 90: đo theo Y. <see cref="ViTriChu"/> là tâm chữ do bộ bố cục tính sẵn.</summary>
@@ -109,6 +112,8 @@ namespace NhaXuong.Drawing.TrungGian
         public bool LatX { get; set; }
         /// <summary>Lật theo trục Y cục bộ của block (đổi phía mở trong/ngoài).</summary>
         public bool LatY { get; set; }
+        /// <summary>Chữ thuộc tính của block (tên trục trong block K.H TRUC), toạ độ mô hình; cũng nằm trong danh sách thực thể của tờ.</summary>
+        public Chu? ThuocTinh { get; set; }
     }
 
     /// <summary>Block lấy từ tệp DXF ngoài (thư viện công ty): chèn lồng vào block của mã, phóng theo hai phương.</summary>
@@ -126,6 +131,8 @@ namespace NhaXuong.Drawing.TrungGian
     {
         public string Ten { get; set; } = "";
         public List<ThucThe> ThucThe { get; } = new();
+        /// <summary>Định nghĩa thuộc tính của block, toạ độ cục bộ (<see cref="Chu.TenThuocTinh"/> là tên thuộc tính).</summary>
+        public Chu? DinhNghiaThuocTinh { get; set; }
         /// <summary>Hộp bao cục bộ, dùng cho tự kiểm tra.</summary>
         public double RongX { get; set; }
         public double CaoY { get; set; }

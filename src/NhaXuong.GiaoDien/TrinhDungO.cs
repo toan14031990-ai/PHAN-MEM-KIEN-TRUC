@@ -64,6 +64,34 @@ namespace NhaXuong.GiaoDien
             GhiTang(k, h);
         }
 
+        /// <summary>Hai nút to chọn loại cột ở đầu trang; đổi loại thì dựng lại trang vì các ô thép / bê tông khác nhau.</summary>
+        private int ThemOLoaiCot(TableLayoutPanel bang, int h, Color mau)
+        {
+            var k = _pa.CongTrinh.KhoiNha;
+            var nhan = new Label { Text = "Loại cột", AutoSize = false, Width = 250, Height = 34, TextAlign = ContentAlignment.MiddleLeft, Margin = new Padding(3),
+                Font = new Font("Segoe UI", 12f, FontStyle.Bold), ForeColor = mau };
+            var hang = new FlowLayoutPanel { AutoSize = true, WrapContents = false, Margin = new Padding(0) };
+            foreach (var (loai, ten) in new[] { (LoaiKhung.Btct, "CỘT BÊ TÔNG"), (LoaiKhung.ThepTienChe, "CỘT THÉP") })
+            {
+                bool chon = k.LoaiKhung == loai;
+                var nut = new RadioButton { Text = ten, Checked = chon, Appearance = Appearance.Button, FlatStyle = FlatStyle.Flat, TextAlign = ContentAlignment.MiddleCenter,
+                    Width = 187, Height = 34, Margin = new Padding(3), Font = new Font("Segoe UI", 12f, FontStyle.Bold),
+                    ForeColor = chon ? Color.White : mau, BackColor = chon ? mau : Color.White };
+                nut.CheckedChanged += (_, _) =>
+                {
+                    if (!nut.Checked || k.LoaiKhung == loai) return;
+                    k.LoaiKhung = loai;
+                    _pa.DanhDauDaSua();
+                    CanDungLai?.Invoke();
+                };
+                _tip.SetToolTip(nut, loai == LoaiKhung.Btct ? "Khung cột bê tông cốt thép: cột vẽ hình chữ nhật có ký hiệu bê tông." : "Khung thép tiền chế: cột vẽ tiết diện chữ I.");
+                hang.Controls.Add(nut);
+            }
+            bang.Controls.Add(nhan, 0, h); bang.Controls.Add(hang, 1, h);
+            OTheoDuongDan["khoiNha.loaiKhung"] = hang;
+            return h + 1;
+        }
+
         private int ThemOTang(TableLayoutPanel bang, int h, Color mau)
         {
             var k = _pa.CongTrinh.KhoiNha;
@@ -159,6 +187,7 @@ namespace NhaXuong.GiaoDien
             if (trang.NhapTang)
             {
                 // Số tầng và chiều cao từng tầng do khung ô chính quản lý: không lặp lại ở danh sách bên dưới.
+                _noiBat.Add("khoiNha.loaiKhung");
                 _noiBat.Add("khoiNha.caoDoDinhCot");
                 _noiBat.Add("khoiNha.nhieuTang.soTang");
                 _noiBat.Add("khoiNha.nhieuTang.chieuCaoTang");
@@ -170,7 +199,7 @@ namespace NhaXuong.GiaoDien
                 var khung = new GroupBox { Text = "", AutoSize = true, AutoSizeMode = AutoSizeMode.GrowAndShrink, Padding = new Padding(8, 6, 8, 8),
                     Margin = new Padding(0, 4, 4, 10), Font = new Font("Segoe UI", 11f, FontStyle.Bold), ForeColor = mau, BackColor = Color.FromArgb(232, 241, 255) };
                 var bang = new TableLayoutPanel { ColumnCount = 3, AutoSize = true, AutoSizeMode = AutoSizeMode.GrowAndShrink, Location = new Point(8, 14), Margin = new Padding(0) };
-                int h = 0;
+                int h = trang.NhapTang ? ThemOLoaiCot(bang, 0, mau) : 0;
                 foreach (var con in oChinh)
                 {
                     var nhan = new Label { Text = con!.Nhan, AutoSize = false, Width = 250, Height = 34, TextAlign = ContentAlignment.MiddleLeft, Margin = new Padding(3, 3, 3, 3),

@@ -33,6 +33,10 @@ namespace NhaXuong.Drawing.BoCuc
                     case DuongTron d when d.Lop == "KT-DAUTRUC":
                         vat.Add(new Vat($"đầu trục tại {d.Tam}", new Hop(d.Tam.X - d.BanKinh, d.Tam.Y - d.BanKinh, d.Tam.X + d.BanKinh, d.Tam.Y + d.BanKinh), -1));
                         break;
+                    case ChenKhoi { ThuocTinh: not null } dt:
+                        double rt = chuan.DauTruc.BanKinh * dt.TyLe;
+                        vat.Add(new Vat($"đầu trục tại {dt.ViTri}", new Hop(dt.ViTri.X - rt, dt.ViTri.Y - rt, dt.ViTri.X + rt, dt.ViTri.Y + rt), -1));
+                        break;
                     case KichThuocThang k:
                         vat.Add(new Vat($"kích thước {k.ChuHienThi}", DoDacChu.HopChuKichThuoc(k, caoKt), nhom));
                         var p = k.DiemDuongKichThuoc;

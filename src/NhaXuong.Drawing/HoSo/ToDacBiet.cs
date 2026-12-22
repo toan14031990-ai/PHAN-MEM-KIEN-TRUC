@@ -247,6 +247,7 @@ namespace NhaXuong.Drawing.HoSo
                 {
                     g.Duong("KT-TRUC", x - w / 2 + 3, y, x + w / 2 - 3 - 2 * r, y);
                     to.Them(new DuongTron("KT-DAUTRUC", new Diem(x + w / 2 - 3 - r, y), r));
+                    to.Them(new DuongTron("KT-DAUTRUC-TRONG", new Diem(x + w / 2 - 3 - r, y), _c.DauTruc.BanKinhTrong));
                     g.Chu("A", x + w / 2 - 3 - r, y, _c.CoChu.DauTruc, CanLe.Giua, vaiTro: VaiTroChu.DauTruc, lop: "KT-DAUTRUC");
                 }),
                 new("Cao độ (m), so với cốt ±0.000 nền hoàn thiện", (g, to, x, y, w, h) =>

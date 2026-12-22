@@ -11,7 +11,7 @@ namespace NhaXuong.Drawing.BanVe
     /// <summary>Vẽ cầu thang trên mặt bằng (dùng chung cho mặt bằng kiến trúc, mặt bằng tầng văn phòng và mặt bằng thang phóng to
     /// trên tờ chi tiết): vế, cổ bậc, đường cắt bậc, phần trên mặt phẳng cắt nét đứt, chiếu nghỉ, lan can, mũi tên LÊN/XUỐNG,
     /// số bậc, cao độ chiếu nghỉ và sàn đến.</summary>
-    public sealed class HinhThang
+    public sealed partial class HinhThang
     {
         public const string Lop = "KT-THANG", LopKhuat = "KT-THANG-KHUAT", LopLanCan = "KT-THANG-LANCAN", LopMuiTen = "KT-THANG-MUITEN", LopChu = "KT-THANG-CHU";
 

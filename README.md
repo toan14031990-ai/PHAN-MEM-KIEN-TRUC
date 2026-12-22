@@ -705,6 +705,25 @@ NhaXuong.sln
 Các mốc sau dự kiến thêm liên kết, chân cột trong `NhaXuong.Structural`, `NhaXuong.Etabs`, `NhaXuong.Revit`.
 Các mốc sau dự kiến thêm liên kết, chân cột trong `NhaXuong.Structural`, `NhaXuong.Etabs`, `NhaXuong.AutoCAD`.
 
+## Mặt bằng theo mẫu xưởng và layer cho phần mềm PCCC
+
+Mặt bằng kiến trúc chép theo bản vẽ mẫu xưởng 78 × 33 m: đầu trục là block `K.H TRUC`, kích thước đặt phía dưới và bên trái, cột bê tông có ký hiệu vật liệu,
+cột thép vẽ chữ I, thang bộ hai vế trong buồng gạch 220, ram dốc có mũi tên lối xe, bước cột chia đều theo chiều dài nhà.
+Chọn **cột bê tông / cột thép** bằng hai nút đầu trang "Nhập thông số thiết kế" (`khoiNha.loaiKhung`).
+
+Tên layer theo bộ lệnh NT để phần mềm PCCC mở ra là nhận dạng được:
+
+| Đối tượng | Layer |
+|---|---|
+| Tường | `NT-TUONG` |
+| Cột | `NT-COT` |
+| Vách panel / vách khác | `NT-VACH PANEL` / `NT-VACH KHAC` |
+| Trục | `NT-TRUC` |
+| Cửa đi / cửa cuốn (block) | `NT-CUA` / `NT-CUA CUON` |
+| Vùng xưởng tường gạch / vùng thang bộ (đa tuyến kín) | `NT-XUONG (GACH)` / `NT-THANG` |
+
+Vùng văn phòng, WC, ram dốc, xưởng vách tôn: điền tên lớp vào `matBang.vungNhanDang` trong `chuan_ban_ve.json` là vẽ; để trống thì không vẽ.
+
 ## Thay chuẩn công ty
 
 Sao chép `src/NhaXuong.Drawing/CauHinh/chuan_ban_ve.json`, sửa tên layer, màu, kiểu nét, cỡ chữ, thông tin công ty và người ký trong `khungTen`,

@@ -97,6 +97,7 @@ namespace NhaXuong.Drawing.BoGhi
                 _b.BatDauKhoi(kv.Key);
                 if (kv.Value.NguonNgoai is NguonKhoiNgoai ng) _b.ChenKhoiNgoai(ng);
                 else foreach (var t in kv.Value.ThucThe) PhatThucThe(t, dim, new Diem(0, 0));
+                if (kv.Value.DinhNghiaThuocTinh is Chu dn) _b.DinhNghiaThuocTinh(dn);
                 _b.KetThucKhoi();
             }
         }
@@ -112,12 +113,17 @@ namespace NhaXuong.Drawing.BoGhi
                 case DaTuyen p: _b.DaTuyen(lop, p.Dinh.Select(V).ToList(), p.Kin); break;
                 case DuongTron c: _b.Tron(lop, V(c.Tam), c.BanKinh); break;
                 case CungTron a: _b.Cung(lop, V(a.Tam), a.BanKinh, a.GocDau, a.GocCuoi); break;
+                case Chu { TenThuocTinh: not null }: break; // đã ghi cùng block
                 case Chu c: _b.Chu(lop, c.NoiDung, V(c.ViTri), c.ChieuCao, c.Goc, c.CanLe, c.KieuChu); break;
                 case KichThuocThang k:
                     _b.KichThuoc(lop, V(k.Diem1), V(k.Diem2), V(k.DiemDuongKichThuoc), k.Goc, k.NoiDungChu?.Replace("×", "x"),
                         k.ViTriChu is Diem vt ? V(vt) : (Diem?)null, dim);
                     break;
                 case ToMau h: _b.To(lop, h.Bien.Select(V).ToList(), h.Mau, h.TyLeMau); break;
+                case ChenKhoi { ThuocTinh: Chu tt } ck:
+                    _b.ChenThuocTinh(lop, ck.TenKhoi, V(ck.ViTri), ck.Goc, ck.TyLe * (ck.LatX ? -1 : 1), ck.TyLe * (ck.LatY ? -1 : 1),
+                        new Chu { Lop = tt.Lop, NoiDung = tt.NoiDung, ViTri = V(tt.ViTri), ChieuCao = tt.ChieuCao, Goc = tt.Goc, CanLe = tt.CanLe, KieuChu = tt.KieuChu, TenThuocTinh = tt.TenThuocTinh });
+                    break;
                 case ChenKhoi ck:
                     _b.Chen(lop, ck.TenKhoi, V(ck.ViTri), ck.Goc, ck.TyLe * (ck.LatX ? -1 : 1), ck.TyLe * (ck.LatY ? -1 : 1));
                     break;

@@ -20,7 +20,10 @@ namespace NhaXuong.Drawing.CauHinh
         [System.Text.Json.Serialization.JsonIgnore] public string ThuMucGoc { get; set; } = "";
 
         public const string LopCua = "KT-CUA";
+        public const string LopSo = "KT-CUA-SO", LopCuon = "KT-CUA-CUON";
         public const string LopKhuat = "KT-CUA-KHUAT";
+        /// <summary>Lớp chèn block theo loại cửa (NT-CUA, NT-CUA CUON, 11.DTC-CUA của bản vẽ mẫu).</summary>
+        public static string LopChen(LoaiCua l) => l is LoaiCua.CuaCuon or LoaiCua.CuaTruot ? LopCuon : l is LoaiCua.CuaSo or LoaiCua.Louver ? LopSo : LopCua;
 
         public static ThuVienCua MacDinh()
         {
@@ -63,54 +66,68 @@ namespace NhaXuong.Drawing.CauHinh
             var e = k.ThucThe;
             void D(string lop, double x1, double y1, double x2, double y2) => e.Add(new DuongThang(lop, new Diem(x1, y1), new Diem(x2, y2)));
             void Hcn(string lop, double x1, double y1, double x2, double y2) => e.Add(new DaTuyen(lop, new[] { new Diem(x1, y1), new Diem(x2, y1), new Diem(x2, y2), new Diem(x1, y2) }, true));
-            double h = T / 2;
+            double h = T / 2, kh = Math.Min(110, h);
+            // Khuôn và cánh cửa đi theo block NT-CUA-01 của mẫu: khuôn 60 có gờ 10 ở nửa tường phía cánh mở, cánh dày 40 có ô kính, cung mở.
+            // x: mép lỗ cửa; d = +1: khuôn trái, −1: khuôn phải.
+            void Khuon(double x, int d)
+            {
+                e.Add(new DaTuyen(LopCua, new[] { new Diem(x, h - kh), new Diem(x + d * 60, h - kh), new Diem(x + d * 60, h - 40), new Diem(x + d * 50, h - 40), new Diem(x + d * 50, h), new Diem(x, h) }, true));
+                D(LopCua, x, -h, x, h);
+            }
+            void Canh(double x, int d, double dai)
+            {
+                Hcn(LopCua, x + d * 50, h, x + d * 90, h + dai);
+                if (dai > 400) Hcn(LopCua, x + d * 50, h + 100, x + d * 90, h + dai - 100);
+                D(LopCua, x + d * 70, h + 100, x + d * 70, h + dai - 100);
+                e.Add(new CungTron(LopCua, new Diem(x + d * 50, h), dai, d > 0 ? 0 : 90, d > 0 ? 90 : 180));
+            }
             switch (cfg.Kieu)
             {
                 case "Canh1":
-                    // Cánh mở vào phía +Y, bản lề bên trái; khung cửa hai bên.
-                    Hcn(LopCua, -W / 2, h, -W / 2 + 40, h + W);
-                    e.Add(new CungTron(LopCua, new Diem(-W / 2, h), W, 0, 90));
-                    D(LopCua, -W / 2, -h, -W / 2, h); D(LopCua, W / 2, -h, W / 2, h);
+                    Khuon(-W / 2, 1); Khuon(W / 2, -1);
+                    Canh(-W / 2, 1, W - 100);
                     break;
                 case "Canh2":
-                    Hcn(LopCua, -W / 2, h, -W / 2 + 40, h + W / 2);
-                    Hcn(LopCua, W / 2 - 40, h, W / 2, h + W / 2);
-                    e.Add(new CungTron(LopCua, new Diem(-W / 2, h), W / 2, 0, 90));
-                    e.Add(new CungTron(LopCua, new Diem(W / 2, h), W / 2, 90, 180));
-                    D(LopCua, -W / 2, -h, -W / 2, h); D(LopCua, W / 2, -h, W / 2, h);
+                    Khuon(-W / 2, 1); Khuon(W / 2, -1);
+                    Canh(-W / 2, 1, (W - 100) / 2); Canh(W / 2, -1, (W - 100) / 2);
                     break;
                 case "Cuon":
-                {
-                    double sau = TS("sauHopCuon", 450), vuot = TS("vuotHopCuon", 150);
-                    // Ray dẫn hai bên, lá cuốn ở mép trong tường, hộp cuốn phía trên (nét đứt).
-                    Hcn(LopCua, -W / 2, h - 80, -W / 2 + 80, h);
-                    Hcn(LopCua, W / 2 - 80, h - 80, W / 2, h);
-                    D(LopCua, -W / 2 + 80, h - 40, W / 2 - 80, h - 40);
-                    Hcn(LopKhuat, -W / 2 - vuot, h, W / 2 + vuot, h + sau);
-                    D(LopCua, -W / 2, -h, -W / 2, h); D(LopCua, W / 2, -h, W / 2, h);
+                    // Theo mẫu NT-CUACUON-01: hai ray 80 × 78 ở mép ngoài tường, hai nét lá cuốn.
+                    Hcn(LopCuon, -W / 2, -h, -W / 2 + 80, -h + 78);
+                    Hcn(LopCuon, W / 2 - 80, -h, W / 2, -h + 78);
+                    D(LopCuon, -W / 2 + 40, -h + 46.4, W / 2 - 40, -h + 46.4); D(LopCuon, -W / 2 + 40, -h + 74.6, W / 2 - 40, -h + 74.6);
+                    D(LopCuon, -W / 2, -h, -W / 2, h); D(LopCuon, W / 2, -h, W / 2, h);
                     break;
-                }
                 case "Truot":
                 {
                     double d = TS("dayLaCuaTruot", 60), v = TS("vuotCuaTruot", 100);
-                    Hcn(LopCua, -W / 2 - v, h + 20, W / 2 + v, h + 20 + d);
+                    Hcn(LopCuon, -W / 2 - v, h + 20, W / 2 + v, h + 20 + d);
                     Hcn(LopKhuat, W / 2 - v, h + 20, 1.5 * W + v, h + 20 + d);
                     // Mũi tên chiều trượt.
                     double ym = h + 20 + d + 150;
-                    D(LopCua, 0, ym, W / 2, ym); D(LopCua, W / 2, ym, W / 2 - 150, ym + 80); D(LopCua, W / 2, ym, W / 2 - 150, ym - 80);
-                    D(LopCua, -W / 2, -h, -W / 2, h); D(LopCua, W / 2, -h, W / 2, h);
+                    D(LopCuon, 0, ym, W / 2, ym); D(LopCuon, W / 2, ym, W / 2 - 150, ym + 80); D(LopCuon, W / 2, ym, W / 2 - 150, ym - 80);
+                    D(LopCuon, -W / 2, -h, -W / 2, h); D(LopCuon, W / 2, -h, W / 2, h);
                     break;
                 }
                 case "So":
                 {
-                    string l = cat ? LopCua : LopKhuat;
-                    Hcn(l, -W / 2, -h, W / 2, h);
-                    D(l, -W / 2, -15, W / 2, -15); D(l, -W / 2, 15, W / 2, 15);
+                    if (!cat) { Hcn(LopKhuat, -W / 2, -h, W / 2, h); break; }
+                    // Theo mẫu "Cửa sổ MB": cánh trượt so le trên hai ray 50, khuôn 50 hai đầu mỗi cánh, kính ở giữa cánh.
+                    Hcn(LopSo, -W / 2, -h, W / 2, h);
+                    int so = Math.Max(2, 2 * (int)Math.Round(W / 1500));
+                    double p = W / so, ray = Math.Min(50, T / 2);
+                    for (int i = 0; i < so; i++)
+                    {
+                        double x0 = -W / 2 + i * p, x1 = x0 + p, y0 = -h + (i % 4 is 1 or 2 ? ray : 0);
+                        Hcn(LopSo, x0, y0, x0 + 50, y0 + ray); Hcn(LopSo, x1 - 50, y0, x1, y0 + ray);
+                        D(LopSo, x0 + 50, y0 + ray * 0.4, x1 - 50, y0 + ray * 0.4); D(LopSo, x0 + 50, y0 + ray * 0.6, x1 - 50, y0 + ray * 0.6);
+                    }
+                    D(LopKhuat, -W / 2, -h + 2 * ray, W / 2, -h + 2 * ray);
                     break;
                 }
                 case "Louver":
                 {
-                    string l = cat ? LopCua : LopKhuat;
+                    string l = cat ? LopSo : LopKhuat;
                     Hcn(l, -W / 2, -h, W / 2, h);
                     double b = TS("buocLaLouver", 200);
                     for (double x = -W / 2 + b / 2; x < W / 2 - T * 0.6; x += b) D(l, x, -h, x + T * 0.6, h);

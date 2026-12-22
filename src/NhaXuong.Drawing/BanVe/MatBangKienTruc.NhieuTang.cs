@@ -39,10 +39,6 @@ namespace NhaXuong.Drawing.BanVe
                         _to.Them(new DuongThang("KT-THANG-KHUAT", p[0], p[2]));
                         _to.Them(new DuongThang("KT-THANG-KHUAT", p[1], p[3]));
                     }
-                // Cốt sàn tầng: giữa nhịp, giữa bước gần 3/4 chiều dài nhà (giống cốt nền tầng 1).
-                var ngang = Luoi.TrucNgangChinh.ToList(); var doc = Luoi.TrucDocChinh.ToList();
-                double xc = Enumerable.Range(0, ngang.Count - 1).Select(i => (ngang[i].ToaDo + ngang[i + 1].ToaDo) / 2).OrderBy(x => Math.Abs(x - 0.75 * DaiNha)).First();
-                VeCotCao(new Diem2(xc, doc[0].ToaDo + (doc[1].ToaDo - doc[0].ToaDo) * 0.38), NT.ZTang(Tang));
             }
             var dx = NT.DocXe;
             if (dx == null) return;

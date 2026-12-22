@@ -150,6 +150,7 @@ namespace NhaXuong.Drawing.BoGhi
                     else
                         foreach (var t in kv.Value.ThucThe)
                             foreach (var e in Doi(t, this, dim, true, new Diem(0, 0))) b.Entities.Add(e);
+                    if (kv.Value.DinhNghiaThuocTinh is TG.Chu dn) b.AttributeDefinitions.Add(TaoDinhNghiaThuocTinh(dn, this));
                     Khoi[kv.Key] = Doc.Blocks.Add(b);
                 }
             }
@@ -234,6 +235,7 @@ namespace NhaXuong.Drawing.BoGhi
                 case CungTron a:
                     yield return new Arc(V(a.Tam), a.BanKinh, a.GocDau, a.GocCuoi) { Layer = layer };
                     break;
+                case TG.Chu { TenThuocTinh: not null }: break; // đã ghi cùng block
                 case TG.Chu c:
                     yield return new Text(c.NoiDung, V(c.ViTri), c.ChieuCao, kieuChu(c.KieuChu))
                     {
@@ -256,12 +258,31 @@ namespace NhaXuong.Drawing.BoGhi
                     break;
                 case ChenKhoi ck:
                     if (khoi.TryGetValue(ck.TenKhoi, out var b))
-                        yield return new Insert(b, V(ck.ViTri)) { Layer = layer, Rotation = ck.Goc, Scale = new Vector3(ck.TyLe * (ck.LatX ? -1 : 1), ck.TyLe * (ck.LatY ? -1 : 1), 1) };
+                    {
+                        var ins = new Insert(b, V(ck.ViTri)) { Layer = layer, Rotation = ck.Goc, Scale = new Vector3(ck.TyLe * (ck.LatX ? -1 : 1), ck.TyLe * (ck.LatY ? -1 : 1), 1) };
+                        if (ck.ThuocTinh is TG.Chu tt) GanThuocTinh(ins, tt, tt.ViTri + o);
+                        yield return ins;
+                    }
                     break;
             }
         }
 
         private static Vector2 V(Diem d) => new(d.X, d.Y);
+
+        internal static AttributeDefinition TaoDinhNghiaThuocTinh(TG.Chu dn, TaiLieuDxf tl) =>
+            new(dn.TenThuocTinh!, dn.ChieuCao, tl.LayKieuChu(dn.KieuChu))
+            {
+                Prompt = dn.TenThuocTinh, Value = dn.NoiDung, Position = new Vector3(dn.ViTri.X, dn.ViTri.Y, 0), Alignment = DoiCanLe(dn.CanLe), Layer = tl.LayLop(dn.Lop),
+            };
+
+        /// <summary>Ghi giá trị thuộc tính của block đã chèn: chữ luôn nằm đúng chỗ, đọc ngang dù block xoay.</summary>
+        internal static void GanThuocTinh(Insert ins, TG.Chu c, Diem viTri)
+        {
+            foreach (var a in ins.Attributes.Where(a => a.Tag == c.TenThuocTinh))
+            {
+                a.Value = c.NoiDung; a.Position = new Vector3(viTri.X, viTri.Y, 0); a.Height = c.ChieuCao; a.Rotation = c.Goc; a.Alignment = DoiCanLe(c.CanLe);
+            }
+        }
 
         /// <summary>Hatch theo mẫu tô của lớp trung gian (dùng chung cho bộ ghi và mặt vẽ DXF).</summary>
         internal static Hatch TaoHatch(ToMau h, Layer layer, Func<Diem, Vector2> V)

@@ -126,6 +126,16 @@ namespace NhaXuong.Drawing.BoGhi
                 Them(new Insert(b, V(viTri)) { Layer = Lop(lop), Rotation = goc, Scale = new Vector3(tyLeX, tyLeY, 1) });
         }
 
+        public void DinhNghiaThuocTinh(Chu dn) => _khoiDangVe!.AttributeDefinitions.Add(BoGhiDxf.TaoDinhNghiaThuocTinh(dn, _tl));
+
+        public void ChenThuocTinh(string lop, string tenKhoi, Diem viTri, double goc, double tyLeX, double tyLeY, Chu chu)
+        {
+            if (!_tl.Khoi.TryGetValue(tenKhoi, out var b)) return;
+            var ins = new Insert(b, V(viTri)) { Layer = Lop(lop), Rotation = goc, Scale = new Vector3(tyLeX, tyLeY, 1) };
+            BoGhiDxf.GanThuocTinh(ins, chu, chu.ViTri);
+            Them(ins);
+        }
+
         public void KetThuc() { }
     }
 }

@@ -44,6 +44,11 @@ namespace NhaXuong.Drawing.BoGhi
         void To(string lop, IReadOnlyList<Diem> bien, MauToMau mau, double tyLeMau);
         void Chen(string lop, string tenKhoi, Diem viTri, double goc, double tyLeX, double tyLeY);
 
+        /// <summary>Định nghĩa thuộc tính (attribute) trong block đang dựng.</summary>
+        void DinhNghiaThuocTinh(Chu dn);
+        /// <summary>Chèn block có thuộc tính; <paramref name="chu"/> là giá trị và vị trí chữ (toạ độ đã cộng độ dời).</summary>
+        void ChenThuocTinh(string lop, string tenKhoi, Diem viTri, double goc, double tyLeX, double tyLeY, Chu chu);
+
         void KetThuc();
     }
 }

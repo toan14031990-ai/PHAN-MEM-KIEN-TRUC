@@ -60,7 +60,9 @@ namespace NhaXuong.Core.QuyTac
         public const string NguonHoatTaiDoc = "Hoạt tải dốc xe tải quy đổi phân bố 10 kN/m² (cấu hình, tương đương xe ≤ 10 T; kiểm tra lại với tải trục xe thực theo TCVN 2737:2023 / TCVN 11823)";
 
         // ── Thang thoát nạn ──
-        public const double RongVeThang = 1350;
+        public const double RongVeThang = 1500;
+        /// <summary>Theo thang bộ của bản vẽ mẫu xưởng: giếng thang 300, chiếu tới sâu 2100, vách gạch 220.</summary>
+        public const double GiengThang = 300, SauChieuToi = 2100, DayVachThang = 220;
         public const string NguonThang = "QCVN 06:2022/BXD: mỗi tầng ≥ 2 lối ra thoát nạn; thang bộ thoát nạn trong buồng thang kín, bề rộng vế ≥ 1,2 m (nhà sản xuất > 200 người/tầng lấy 1,35 m – cấu hình); khoảng cách thoát nạn theo Bảng G.3, số thang theo bề rộng Bảng G.8 và 3.2.8 (ra_soat_tieu_chuan.json)";
         /// <summary>Khoảng cách thoát nạn mặc định khi không tra được bảng (hạng C, bậc chịu lửa II, ≥ 3 tầng), m.</summary>
         public const string GiangCot = "2L75x6";
