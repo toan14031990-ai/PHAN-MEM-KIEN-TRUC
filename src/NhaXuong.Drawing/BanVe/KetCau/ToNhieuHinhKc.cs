@@ -40,7 +40,7 @@ namespace NhaXuong.Drawing.BanVe.KetCau
             public double RongHinh => (U1 - U0) / TyLe + LeTrai + LePhai;
             public double Rong => LaBang ? RongHinh : Math.Max(RongHinh, DoDacChu.ChieuRong(Ten, 3.5, dam: true) + 4);
             public double Cao => (V1 - V0) / TyLe + LeDuoi + LeTren + (LaBang ? 0 : ChoTen);
-            public const double ChoTen = 11;
+            public const double ChoTen = 13;
         }
 
         /// <summary>Số mức tỷ lệ thử (0 = lớn nhất).</summary>
@@ -118,11 +118,9 @@ namespace NhaXuong.Drawing.BanVe.KetCau
             if (h.LaBang) return;
             double xm = h.X - h.LeTrai + h.RongHinh / 2, yb = h.Y - h.LeDuoi - 2;
             double co = 3.5;
-            _g.Chu(h.Ten, xm, yb - co, co, CanLe.GiuaDuoi, "NX_TIEUDE", VaiTroChu.TieuDe);
             double w = DoDacChu.ChieuRong(h.Ten, co, dam: true);
-            _g.Duong("KC-CHU", xm - w / 2, yb - co - 1.0, xm + w / 2, yb - co - 1.0);
-            _g.Chu("TỶ LỆ 1:" + h.TyLe, xm, yb - co - 2.2, 2.5, CanLe.GiuaTren, "NX_CHU", VaiTroChu.TieuDe);
-            var hop = new Hop(xm - w / 2, yb - co - 2.2 - 3.5, xm + w / 2, yb + 1);
+            _g.TenHinh(h.Ten, "TỶ LỆ 1:" + h.TyLe, xm, yb, co, 2.5, lop: "KC-CHU");
+            var hop = new Hop(xm - w / 2, yb - ToGiay.CaoTenHinh(co, 2.5), xm + w / 2, yb + 1);
             _daDat.Add(new Hop(hop.XMin * _s, hop.YMin * _s, hop.XMax * _s, hop.YMax * _s));
         }
 
@@ -180,9 +178,9 @@ namespace NhaXuong.Drawing.BanVe.KetCau
         protected void VeGhiChu(double uCot, double vMin, double vMax, double rongChu = 48)
         {
             if (_gc.Count == 0) return;
-            double co = 2.0, dong = co * 1.6 * _s;
+            double co = 2.0, dong = co * DoDacChu.BuocDong * _s;
             var ds = _gc.OrderBy(g => g.V).ToList();
-            var dongs = ds.Select(g => ToGiay.NgatDong(g.Nd, rongChu, co)).ToList();
+            var dongs = ds.Select(g => ToGiay.NgatGon(g.Nd, rongChu, co)).ToList();
             var cao = dongs.Select(d => d.Count * dong + 1.4 * _s).ToList();
             var pCot = M(uCot, 0);
             double xKhuyu = pCot.X - 4 * _s, xChu = pCot.X;

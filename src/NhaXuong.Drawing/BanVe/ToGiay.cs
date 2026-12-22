@@ -59,6 +59,23 @@ namespace NhaXuong.Drawing.BanVe
             return c;
         }
 
+        /// <summary>Nửa khoảng hở giữa hai dòng tên phòng / diện tích để dấu nặng dòng trên không chạm dòng dưới, mm giấy.</summary>
+        public static double HoHaiDong(double coTren, double coDuoi) => Math.Max(0.6, 0.175 * coTren + 0.15 * coDuoi + 0.05);
+
+        /// <summary>Chiều cao khối tên hình tính từ đỉnh thân chữ: tên, gạch chân (dưới dấu nặng), dòng tỷ lệ (dấu hỏi chữ Ỷ không chạm gạch), mm giấy.</summary>
+        public static double CaoTenHinh(double co, double coTyLe) => co + HoGach(co) + HoTyLe(coTyLe) + 1.35 * coTyLe;
+        private static double HoGach(double co) => 0.35 * co + 0.4;
+        private static double HoTyLe(double coTyLe) => 0.6 * coTyLe + 0.5;
+
+        /// <summary>Tên hình đậm, gạch chân, dòng tỷ lệ bên dưới; (x, y) là giữa đỉnh thân chữ.</summary>
+        public void TenHinh(string ten, string tyLe, double x, double y, double co, double coTyLe, string? nhom = null, string lop = "KT-CHU")
+        {
+            Chu(ten, x, y - co, co, CanLe.GiuaDuoi, "NX_TIEUDE", VaiTroChu.TieuDe).Nhom = nhom;
+            double w = DoDacChu.ChieuRong(ten, co, dam: true), yg = y - co - HoGach(co);
+            _to.Them(new DuongThang(lop, P(x - w / 2, yg), P(x + w / 2, yg)) { Nhom = nhom });
+            Chu(tyLe, x, yg - HoTyLe(coTyLe), coTyLe, CanLe.GiuaTren, "NX_CHU", VaiTroChu.TieuDe).Nhom = nhom;
+        }
+
         /// <summary>Khung bản vẽ: đường mép giấy nét mảnh và khung trong cách mép theo cấu hình lề.</summary>
         public void VeKhung()
         {
@@ -286,10 +303,10 @@ namespace NhaXuong.Drawing.BanVe
                         while (true)
                         {
                             dong = NgatDong(gt, o.Rong - 4, ch, o.Dam);
-                            if (dong.Count * ch * 1.55 <= hCon || ch <= chMin) break;
+                            if (((dong.Count - 1) * DoDacChu.BuocDongBang + 1.95) * ch <= hCon || ch <= chMin) break;
                             ch = Math.Max(chMin, ch - 0.2);
                         }
-                        double buoc = ch * 1.55, tam = y + 0.5 + hCon / 2;
+                        double buoc = ch * DoDacChu.BuocDongBang, tam = y + 0.5 + hCon / 2 - 0.12 * ch;
                         for (int i = 0; i < dong.Count; i++)
                             Chu(CatChu(dong[i], o.Rong - 2, ch, o.Dam), x + o.Rong / 2, tam + ((dong.Count - 1) / 2.0 - i) * buoc, ch, CanLe.Giua, kieuGt, VaiTroChu.KhungTen);
                         break;
@@ -330,7 +347,7 @@ namespace NhaXuong.Drawing.BanVe
 
             // Tính số dòng chữ của từng hàng để giãn chiều cao.
             var dongMoiO = hang.Select(h => h.Select((s, i) => NgatDong(s ?? "", cot[i].Rong - 3, cb)).ToList()).ToList();
-            var cao = dongMoiO.Select(r => Math.Max(hHang, r.Max(d => d.Count) * cb * 1.6 + 2.5)).ToList();
+            var cao = dongMoiO.Select(r => Math.Max(hHang, r.Max(d => d.Count) * cb * DoDacChu.BuocDongBang + 2.5)).ToList();
             double tong = cao.Sum();
             HinhChuNhat(L, x, yTren - tong, w, tong);
             double xc = x;
@@ -348,7 +365,7 @@ namespace NhaXuong.Drawing.BanVe
                     double tamY = yb + cao[r] / 2;
                     for (int k = 0; k < dong.Count; k++)
                     {
-                        double yy = tamY + ((dong.Count - 1) / 2.0 - k) * cb * 1.6;
+                        double yy = tamY + ((dong.Count - 1) / 2.0 - k) * cb * DoDacChu.BuocDongBang;
                         if (cot[c].CanGiua || tieuDeHang)
                             Chu(dong[k], xo + cot[c].Rong / 2, yy, cb, CanLe.Giua, tieuDeHang ? "NX_TIEUDE" : "NX_CHU", VaiTroChu.Bang, L);
                         else
@@ -366,7 +383,7 @@ namespace NhaXuong.Drawing.BanVe
         public double DoCaoBang(IReadOnlyList<CotBang> cot, IReadOnlyList<string[]> hang, double hHang = 7)
         {
             double cb = _c.CoChu.Bang;
-            return hang.Sum(h => Math.Max(hHang, h.Select((s, i) => NgatDong(s ?? "", cot[i].Rong - 3, cb).Count).Max() * cb * 1.6 + 2.5)) + 6;
+            return hang.Sum(h => Math.Max(hHang, h.Select((s, i) => NgatDong(s ?? "", cot[i].Rong - 3, cb).Count).Max() * cb * DoDacChu.BuocDongBang + 2.5)) + 6;
         }
 
         public static List<string> NgatDong(string s, double rongToiDa, double cao) => NgatDong(s, rongToiDa, cao, false);
@@ -385,6 +402,39 @@ namespace NhaXuong.Drawing.BanVe
                     else dong = thu;
                 }
                 kq.Add(dong);
+            }
+            return kq;
+        }
+
+        /// <summary>Ngắt ghi chú thành ít dòng nhất, các dòng dài gần bằng nhau và ưu tiên ngắt sau dấu phẩy, chấm phẩy.</summary>
+        public static List<string> NgatGon(string s, double rongToiDa, double cao)
+        {
+            var kq = new List<string>();
+            foreach (var doan in s.Split('\n'))
+            {
+                var tu = doan.Split(' '); int n = tu.Length, soDong = NgatDong(doan, rongToiDa, cao, false).Count;
+                if (soDong == 1) { kq.Add(doan); continue; }
+                string Ghep(int a, int b) => string.Join(" ", tu.Skip(a).Take(b - a));
+                double Phat(int a, int b)
+                {
+                    double r = DoDacChu.ChieuRong(Ghep(a, b), cao) / rongToiDa;
+                    if (r > 1 && b - a > 1) return 1e6;
+                    char cuoi = tu[b - 1].Length > 0 ? tu[b - 1][tu[b - 1].Length - 1] : ' ';
+                    return r * r + (b == n || cuoi is ',' or ';' or ':' or ')' ? 0 : 0.3);
+                }
+                // tot[k][j]: phạt nhỏ nhất khi j từ đầu xếp thành k dòng.
+                var tot = new double[soDong + 1, n + 1]; var tu0 = new int[soDong + 1, n + 1];
+                for (int k = 0; k <= soDong; k++) for (int j = 0; j <= n; j++) tot[k, j] = k == 0 && j == 0 ? 0 : 1e9;
+                for (int k = 1; k <= soDong; k++)
+                    for (int j = k; j <= n; j++)
+                        for (int i = k - 1; i < j; i++)
+                        {
+                            double v = tot[k - 1, i] + Phat(i, j);
+                            if (v < tot[k, j]) { tot[k, j] = v; tu0[k, j] = i; }
+                        }
+                var dong = new List<string>();
+                for (int k = soDong, j = n; k > 0; j = tu0[k, j], k--) dong.Insert(0, Ghep(tu0[k, j], j));
+                kq.AddRange(dong);
             }
             return kq;
         }

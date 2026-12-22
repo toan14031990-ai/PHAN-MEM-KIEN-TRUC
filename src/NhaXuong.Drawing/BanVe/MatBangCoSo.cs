@@ -479,12 +479,7 @@ namespace NhaXuong.Drawing.BanVe
 
         protected void VeTieuDe(double xGiay, double yGiay)
         {
-            var c = _g.Chu(TieuDeTo, xGiay, yGiay - _c.CoChu.TenBanVe, _c.CoChu.TenBanVe, CanLe.GiuaDuoi, "NX_TIEUDE", VaiTroChu.TieuDe);
-            c.Nhom = NhomTieuDeHinh;
-            double w = DoDacChu.ChieuRong(TieuDeTo, _c.CoChu.TenBanVe, dam: true);
-            var d = new DuongThang("KT-CHU", _to.TuGiay(xGiay - w / 2, yGiay - _c.CoChu.TenBanVe - 1.2), _to.TuGiay(xGiay + w / 2, yGiay - _c.CoChu.TenBanVe - 1.2)) { Nhom = NhomTieuDeHinh };
-            _to.Them(d);
-            _g.Chu("TỶ LỆ 1:" + _to.TyLeIn, xGiay, yGiay - _c.CoChu.TenBanVe - 2.5, _c.CoChu.TyLe, CanLe.GiuaTren, "NX_CHU", VaiTroChu.TieuDe).Nhom = NhomTieuDeHinh;
+            _g.TenHinh(TieuDeTo, "TỶ LỆ 1:" + _to.TyLeIn, xGiay, yGiay, _c.CoChu.TenBanVe, _c.CoChu.TyLe, NhomTieuDeHinh);
             _to.ViTriTieuDe = new Diem(xGiay, yGiay);
         }
 

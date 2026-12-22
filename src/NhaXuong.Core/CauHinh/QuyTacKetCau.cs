@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using NhaXuong.Core.LuuTru;
+using NhaXuong.Core.MoHinh;
 
 namespace NhaXuong.Core.CauHinh
 {
@@ -61,6 +62,8 @@ namespace NhaXuong.Core.CauHinh
     {
         /// <summary>Khoảng cách lớn nhất giữa xà gồ mái theo loại tôn (SongVuong, SongTron, KlipLok, SeamLock), mm đo theo mặt dốc.</summary>
         public Dictionary<string, double> KhoangCachMaiTheoTon { get; set; } = new();
+        /// <summary>Loại xà gồ mái khi mô hình không khai: Z200 tạm tính theo yêu cầu của anh Toản (22/12/2026).</summary>
+        public LoaiXaGo MaiLoai { get; set; } = LoaiXaGo.Z;
         public double MaiB { get; set; } = 50;
         public double MaiC { get; set; } = 20;
         public double MaiT { get; set; } = 2.0;

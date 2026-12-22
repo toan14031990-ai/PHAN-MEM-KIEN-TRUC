@@ -152,7 +152,8 @@ namespace NhaXuong.Core.MoHinh
 
     public sealed class XaGoKhaiBao
     {
-        public LoaiXaGo Loai { get; set; } = LoaiXaGo.C;
+        /// <summary>Bỏ trống: xà gồ mái theo quy tắc kết cấu (Z), xà gồ tường C.</summary>
+        public LoaiXaGo? Loai { get; set; }
         public double? H { get; set; }
         public double? B { get; set; }
         public double? C { get; set; }

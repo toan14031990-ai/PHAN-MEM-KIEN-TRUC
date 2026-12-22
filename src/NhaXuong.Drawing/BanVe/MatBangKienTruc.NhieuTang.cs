@@ -60,7 +60,10 @@ namespace NhaXuong.Drawing.BanVe
                 if (d.LaSan)
                 {
                     string nd = $"SÂN ĐỖ TẦNG {d.TangSan} {(d.Z0 / 1000).ToString("+0.000", CultureInfo.InvariantCulture)}";
-                    Them(new Chu { Lop = "KT-THANG-CHU", NoiDung = nd, ViTri = new Diem((x0 + x1) / 2, ym), ChieuCao = Math.Min(ch, Math.Abs(yo - yi) * 0.35), CanLe = CanLe.Giua });
+                    // Sân đỗ thường có cửa mở ra: thử dời tên quanh tâm sân để không đè mã cửa.
+                    var cs = new[] { (0.5, 0.5), (0.5, 0.3), (0.5, 0.7), (0.35, 0.5), (0.65, 0.5), (0.35, 0.3), (0.65, 0.3), (0.35, 0.7), (0.65, 0.7), (0.5, 0.85), (0.5, 0.15) }
+                        .Select(k => new Chu { Lop = "KT-THANG-CHU", NoiDung = nd, ViTri = new Diem(x0 + (x1 - x0) * k.Item1, yi + (yo - yi) * k.Item2), ChieuCao = Math.Min(ch, Math.Abs(yo - yi) * 0.35), CanLe = CanLe.Giua }).ToList();
+                    Them(cs.FirstOrDefault(k => ConCho(k, 0.2)) ?? cs[0]);
                 }
                 else
                 {

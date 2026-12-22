@@ -279,7 +279,7 @@ namespace NhaXuong.Drawing.BanVe
                 double cho = xoay ? h : w;
                 if (rong > cho) { double k = Math.Max(0.7, cho / rong); c1 *= k; c2 *= k; }
                 // Phòng nông (WC, kho nhỏ ở tỷ lệ 1:200): hai dòng tên + diện tích phải lọt chiều sâu phòng, nếu không chữ tràn sang phòng bên.
-                double g = 0.6, sau = xoay ? w : h, coMin = _c.KhungTen.CoChuNhoNhat;
+                double g = ToGiay.HoHaiDong(c1, c2), sau = xoay ? w : h, coMin = _c.KhungTen.CoChuNhoNhat;
                 bool motDong = false;
                 if (c1 + c2 + 2 * g > sau && sau > 0)
                 {

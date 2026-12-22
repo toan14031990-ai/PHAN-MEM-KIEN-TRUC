@@ -85,10 +85,16 @@ namespace NhaXuong.Drawing.BoCuc
 
             // Mặt đứng/mặt cắt: đường dóng cao độ, đường dẫn ghi chú không đè chữ của nhóm khác.
             var chuNhom = to.ThucThe.OfType<Chu>().Where(c => !string.IsNullOrWhiteSpace(c.NoiDung)).Select(c => (Hop: DoDacChu.HopBao(c).No(-ds), c.Nhom, c.NoiDung)).ToList();
-            foreach (var d in to.ThucThe.OfType<DuongThang>().Where(d => d.Lop is "KT-COTCAO" or "KT-COTCAO-DAN" or "KT-GHICHU" or "KT-CHITIET"))
+            foreach (var d in to.ThucThe.OfType<DuongThang>().Where(d => d.Lop is "KT-COTCAO" or "KT-COTCAO-DAN" or "KT-GHICHU" or "KT-RAM" or "KT-CHITIET"))
                 foreach (var c in chuNhom)
                     if ((d.Nhom == null || d.Nhom != c.Nhom) && c.Hop.CatDoan(d.Dau, d.Cuoi))
                     { loi.Add($"Đường {(d.Lop == "KT-GHICHU" ? "dẫn ghi chú" : d.Lop == "KT-CHITIET" ? "ký hiệu chi tiết" : "cao độ")} tại {d.Dau}–{d.Cuoi} đè chữ \"{c.NoiDung}\""); }
+
+            // Gạch ngang của đường dẫn không chạm dấu tiếng Việt của chính ghi chú đó, chữ ghi chú không dài quá một dòng gọn.
+            var chuDan = to.ThucThe.OfType<Chu>().Where(c => c.Nhom != null && !string.IsNullOrWhiteSpace(c.NoiDung)).ToLookup(c => c.Nhom!);
+            foreach (var d in to.ThucThe.OfType<DuongThang>().Where(d => d.Lop is "KT-GHICHU" or "KC-GHICHU" && d.Nhom != null))
+                foreach (var c in chuDan[d.Nhom!])
+                    if (DoDacChu.HopBao(c).CatDoan(d.Dau, d.Cuoi)) loi.Add($"Đường dẫn ghi chú chạm chữ \"{c.NoiDung}\" của nó");
 
             // Hatch vật liệu mặt đứng: không chồng nhau và không phủ lên lỗ cửa.
             var hatchMd = to.ThucThe.OfType<ToMau>().Where(h => h.Lop.StartsWith("KT-MD-") || h.Lop == "KT-MC-HATCH").Select(h => (h, Hop.BaoQuanh(h.Bien))).ToList();

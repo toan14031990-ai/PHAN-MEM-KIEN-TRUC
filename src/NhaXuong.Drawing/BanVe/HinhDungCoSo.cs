@@ -76,10 +76,20 @@ namespace NhaXuong.Drawing.BanVe
         public override IReadOnlyList<double> DuongCatUuTien { get { DamBaoChuanBi(); return _truc.Select(t => t.U).ToList(); } }
         public override IReadOnlyList<double> DuongCatUuTienY => Array.Empty<double>();
 
-        protected const double RongGhiChuToiDa = 62;
+        /// <summary>Bề rộng một dòng ghi chú có đường dẫn, mm giấy: khoảng 24 lần cao chữ, dài hơn thì ngắt dòng.</summary>
+        private double RongGhiChuToiDa => 24 * CoChuGhiChu;
         protected double CoChuCaoDo => Co(2.0);
         protected double CoChuGhiChu => Co(2.2);
-        private double RongGhiChu => Phai.SelectMany(g => ToGiay.NgatDong(g.NoiDung, RongGhiChuToiDa, CoChuGhiChu)).Select(d => DoDacChu.ChieuRong(d, CoChuGhiChu)).DefaultIfEmpty(20).Max();
+        private double RongGhiChu => Phai.SelectMany(Dong).Select(d => DoDacChu.ChieuRong(d, CoChuGhiChu)).DefaultIfEmpty(20).Max();
+
+        private List<string> Dong(GhiChuMuc g) => ToGiay.NgatGon(g.NoiDung, RongGhiChuToiDa, CoChuGhiChu);
+        /// <summary>Từ gạch ngang đến chân dòng chữ phía trên, và đến đỉnh thân chữ dòng phía dưới (chừa dấu tiếng Việt), mm giấy.</summary>
+        private double HoTrenGach => 0.35 * CoChuGhiChu + 0.5;
+        private double HoDuoiGach => 0.6 * CoChuGhiChu + 0.6;
+        private double CaoHangTren => Math.Max(6, HoTrenGach + (1.6 + DoDacChu.BuocDong * (_ghiChu.Where(g => g.ViTri == ViTriGhiChu.Tren).Select(g => Dong(g).Count).DefaultIfEmpty(1).Max() - 1)) * CoChuGhiChu + 0.8);
+        /// <summary>Phần ghi chú nằm dưới gạch ngang (các dòng sau dòng đầu).</summary>
+        private double CaoGhiChuDuoi => _ghiChu.Where(g => g.ViTri == ViTriGhiChu.Duoi).Select(g => Dong(g).Count - 1).DefaultIfEmpty(0).Max() is var n && n > 0
+            ? HoDuoiGach + (1.35 + DoDacChu.BuocDong * (n - 1)) * CoChuGhiChu : 1;
 
         private IEnumerable<GhiChuMuc> Phai => _ghiChu.Where(g => g.ViTri == ViTriGhiChu.Phai);
 
@@ -115,7 +125,7 @@ namespace NhaXuong.Drawing.BanVe
             double rong = _ghiChu.Where(g => g.ViTri == ViTriGhiChu.Tren).Sum(g => RongGc(g, s) + 5 * s);
             return rong <= 0 ? 0 : rong < 0.85 * (U1 - U0) ? 1 : rong < 1.7 * (U1 - U0) ? 2 : 3;
         }
-        private double RongGc(GhiChuMuc g, double s) => g.NoiDung.Split('\n').Max(d => DoDacChu.ChieuRong(d, CoChuGhiChu)) * s;
+        private double RongGc(GhiChuMuc g, double s) => (Dong(g).Max(d => DoDacChu.ChieuRong(d, CoChuGhiChu)) + 1) * s;
 
         protected override double Chan(Phia phia, double s)
         {
@@ -124,8 +134,8 @@ namespace NhaXuong.Drawing.BanVe
             {
                 Phia.Trai => CotMoc + VuotTrai + 1 + (MocChinh.Count == 0 ? 0 : CotCuaMoc(MocChinh, s).Max()) * RongMoc,
                 Phia.Phai => Math.Max(10, Phai.Any() ? 12 + RongGhiChu + 2 : 0),
-                Phia.Tren => 7 + (SoHangTren(s) > 0 ? 4 + 6 * SoHangTren(s) : 0),
-                _ => DimNgang + (SoChuoiNgang - 1) * LopDim + GanDauTruc + 2 * _c.DauTruc.BanKinh + 2 + (CoGhiChuDuoi ? 10 : 0),
+                Phia.Tren => 7 + (SoHangTren(s) > 0 ? 4 + CaoHangTren * SoHangTren(s) : 0),
+                _ => DimNgang + (SoChuoiNgang - 1) * LopDim + GanDauTruc + 2 * _c.DauTruc.BanKinh + 2 + (CoGhiChuDuoi ? 6 + CaoGhiChuDuoi : 0),
             };
         }
 
@@ -244,9 +254,11 @@ namespace NhaXuong.Drawing.BanVe
                 int h = i % hang;
                 double x = Math.Min(Math.Max(d.X, cuoi[h] + 4 * _s), U1 + 6 * _s - w);
                 cuoi[h] = x + w;
-                double y = Z1 + (9 + 6 * h) * _s;
+                double y = Z1 + (9 + CaoHangTren * h) * _s;
                 string nhom = "GT-" + i;
-                Them(new Chu { Lop = "KT-CHU", NoiDung = g.NoiDung, ViTri = P(x + 0.5 * _s, y + 0.7 * _s), ChieuCao = CoChuGhiChu * _s, CanLe = CanLe.TraiDuoi, KieuChu = "NX_GHICHU", Nhom = nhom });
+                var dong = Dong(g);
+                for (int k = 0; k < dong.Count; k++)
+                    Them(new Chu { Lop = "KT-CHU", NoiDung = dong[k], ViTri = P(x + 0.5 * _s, y + (HoTrenGach + (dong.Count - 1 - k) * DoDacChu.BuocDong * CoChuGhiChu) * _s), ChieuCao = CoChuGhiChu * _s, CanLe = CanLe.TraiDuoi, KieuChu = "NX_GHICHU", Nhom = nhom });
                 Duong("KT-GHICHU", P(x, y), P(x + w, y), nhom);
                 DanMuiTen(P(Math.Min(Math.Max(d.X, x), x + w), y), d, nhom);
             }
@@ -263,12 +275,14 @@ namespace NhaXuong.Drawing.BanVe
                 // Đường dẫn đứng đi qua dải kích thước và giữa hai đầu trục: chọn điểm không chạm chữ nào.
                 double r = (_c.DauTruc.BanKinh + 1) * _s;
                 var d = g.Dich.OrderBy(p => _truc.Any(t => Math.Abs(t.U - p.X) < r) ? 1 : 0).ThenBy(p => _daDat.Count(h => h.No(0.5 * _s).CatDoan(p, P(p.X, y)))).ThenBy(p => Math.Abs(p.X - muc)).First();
-                double x = Math.Max(Math.Min(d.X, U1 + 6 * _s - w), cuoi);
+                // Đường dẫn đi lên từ đầu trái gạch ngang; hết chỗ bên phải thì từ đầu phải, để không cắt qua dòng chữ trên gạch.
+                double x = d.X + w > U1 + 6 * _s && d.X - w >= cuoi ? d.X - w : Math.Max(d.X, cuoi);
                 cuoi = x + w + 4 * _s;
                 string nhom = "GD-" + i;
-                var dong = g.NoiDung.Split('\n');
-                Them(new Chu { Lop = "KT-CHU", NoiDung = dong[0], ViTri = P(x + 0.5 * _s, y + 0.7 * _s), ChieuCao = CoChuGhiChu * _s, CanLe = CanLe.TraiDuoi, KieuChu = "NX_GHICHU", Nhom = nhom });
-                if (dong.Length > 1) Them(new Chu { Lop = "KT-CHU", NoiDung = dong[1], ViTri = P(x + 0.5 * _s, y - 0.9 * _s), ChieuCao = CoChuGhiChu * _s, CanLe = CanLe.TraiTren, KieuChu = "NX_GHICHU", Nhom = nhom });
+                var dong = Dong(g);
+                Them(new Chu { Lop = "KT-CHU", NoiDung = dong[0], ViTri = P(x + 0.5 * _s, y + HoTrenGach * _s), ChieuCao = CoChuGhiChu * _s, CanLe = CanLe.TraiDuoi, KieuChu = "NX_GHICHU", Nhom = nhom });
+                for (int k = 1; k < dong.Count; k++)
+                    Them(new Chu { Lop = "KT-CHU", NoiDung = dong[k], ViTri = P(x + 0.5 * _s, y - (HoDuoiGach + (k - 1) * DoDacChu.BuocDong * CoChuGhiChu) * _s), ChieuCao = CoChuGhiChu * _s, CanLe = CanLe.TraiTren, KieuChu = "NX_GHICHU", Nhom = nhom });
                 Duong("KT-GHICHU", P(x, y), P(x + w, y), nhom);
                 DanMuiTen(P(Math.Min(Math.Max(d.X, x), x + w), y), d, nhom);
             }
@@ -311,7 +325,7 @@ namespace NhaXuong.Drawing.BanVe
         private void VeGhiChu()
         {
             if (!Phai.Any()) return;
-            double ch = CoChuGhiChu * _s, dong = ch * 1.55;
+            double ch = CoChuGhiChu * _s, dong = ch * DoDacChu.BuocDong;
             double xKhuyu = U1 + 3 * _s, xChu = U1 + 12 * _s;
             // Chọn điểm đích: điểm đầu tiên mà đường dẫn (từ khuỷu vào) không cắt chữ đã đặt.
             var chon = new List<(GhiChuMuc G, Diem D, List<string> Dong)>();
@@ -320,7 +334,7 @@ namespace NhaXuong.Drawing.BanVe
                 if (g.Dich.Count == 0) continue;
                 // Điểm cắt ít chữ nhất (ưu tiên thứ tự khai báo khi bằng nhau).
                 var d = g.Dich.Select((p, i) => (p, i, n: _daDat.Count(h => h.No(0.3 * _s).CatDoan(P(xKhuyu, p.Y), p)))).OrderBy(x => x.n).ThenBy(x => x.i).First().p;
-                chon.Add((g, d, ToGiay.NgatDong(g.NoiDung, RongGhiChuToiDa, CoChuGhiChu)));
+                chon.Add((g, d, Dong(g)));
             }
             chon = chon.OrderBy(c => c.D.Y).ToList();
             // Mỗi ghi chú chiếm (số dòng × dòng) + khoảng hở; xếp theo cao độ đích, giữ thứ tự để đường dẫn không cắt nhau.

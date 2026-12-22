@@ -69,11 +69,14 @@ namespace NhaXuong.Drawing.BanVe
                 // Ram ngang (mặt dọc nhà): chữ ở bên cạnh ram; ram dọc (đầu hồi): chữ phía trên hoặc dưới ram.
                 var thu = dung
                     ? new[] { new Diem(x0 - 2 * _s - rong, (y0 + y1) / 2), new Diem(x1 + 2 * _s, (y0 + y1) / 2) }
-                    : new[] { new Diem(p1(x0, x1), y1 + 2.5 * _s), new Diem(p1(x0, x1), y0 - 4.5 * _s) };
+                    : new[] { new Diem(p1(x0, x1), y1 + 2.5 * _s), new Diem(p1(x0, x1), y0 - 2.5 * _s) };
                 double p1(double a, double b) => (a + b) / 2 < h.XMin ? b - rong - 0.5 * _s : a + 0.5 * _s;
                 foreach (var p in thu)
                 {
-                    var c = ChuMau("RAM DỐC LỐI XE HÀNG", new Diem(p.X, p.Y + 0.6 * _s), _c.MatBang.CoChuTen, CanLe.TraiDuoi);
+                    // Gạch ngang nằm dưới ram thì đường dẫn đi lên, chữ đặt dưới gạch để không bị cắt.
+                    bool duoiGach = !dung && p.Y < y0; double coTen = _c.MatBang.CoChuTen;
+                    var c = duoiGach ? ChuMau("RAM DỐC LỐI XE HÀNG", new Diem(p.X, p.Y - (0.6 + 0.6 * coTen) * _s), coTen, CanLe.TraiTren)
+                        : ChuMau("RAM DỐC LỐI XE HÀNG", new Diem(p.X, p.Y + (0.6 + 0.25 * coTen) * _s), coTen, CanLe.TraiDuoi);
                     if (!ConCho(c)) continue;
                     Them(c);
                     var g1 = new Diem(p.X, p.Y); var g2 = new Diem(p.X + rong, p.Y);

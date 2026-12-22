@@ -58,7 +58,7 @@ namespace NhaXuong.Drawing.BanVe
             /// <summary>Bề rộng chiếm chỗ: không nhỏ hơn tên hình (chữ 3,5 đậm) để tên hai hình cạnh nhau không chồng.</summary>
             public double Rong => Math.Max(RongHinh, DoDacChu.ChieuRong(Ten, 3.5, dam: true) + 4);
             public double Cao => (V1 - V0) / TyLe + LeDuoi + LeTren + ChoTen;
-            public const double ChoTen = 11;
+            public const double ChoTen = 13;
         }
 
         private Hinh _h = null!;
@@ -191,11 +191,9 @@ namespace NhaXuong.Drawing.BanVe
         {
             double xm = h.X - h.LeTrai + h.RongHinh / 2, yb = h.Y - h.LeDuoi - 2;
             double co = 3.5;
-            _g.Chu(h.Ten, xm, yb - co, co, CanLe.GiuaDuoi, "NX_TIEUDE", VaiTroChu.TieuDe);
             double w = DoDacChu.ChieuRong(h.Ten, co, dam: true);
-            _g.Duong("KT-CHU", xm - w / 2, yb - co - 1.0, xm + w / 2, yb - co - 1.0);
-            _g.Chu("TỶ LỆ 1:" + h.TyLe, xm, yb - co - 2.2, 2.5, CanLe.GiuaTren, "NX_CHU", VaiTroChu.TieuDe);
-            var hop = new Hop(xm - w / 2, yb - co - 2.2 - 3.5, xm + w / 2, yb + 1);
+            _g.TenHinh(h.Ten, "TỶ LỆ 1:" + h.TyLe, xm, yb, co, 2.5);
+            var hop = new Hop(xm - w / 2, yb - ToGiay.CaoTenHinh(co, 2.5), xm + w / 2, yb + 1);
             _daDat.Add(new Hop(hop.XMin * _s, hop.YMin * _s, hop.XMax * _s, hop.YMax * _s));
         }
 
@@ -250,9 +248,9 @@ namespace NhaXuong.Drawing.BanVe
         private void VeGhiChu(double uCot, double vMin, double vMax)
         {
             if (_gc.Count == 0) return;
-            double co = 2.0, dong = co * 1.6 * _s;
+            double co = 2.0, dong = co * DoDacChu.BuocDong * _s;
             var ds = _gc.OrderBy(g => g.V).ToList();
-            var dongs = ds.Select(g => ToGiay.NgatDong(g.Nd, 48, co)).ToList();
+            var dongs = ds.Select(g => ToGiay.NgatGon(g.Nd, 48, co)).ToList();
             var cao = dongs.Select(d => d.Count * dong + 1.4 * _s).ToList();
             var pCot = M(uCot, 0);
             double xKhuyu = pCot.X - 4 * _s, xChu = pCot.X;

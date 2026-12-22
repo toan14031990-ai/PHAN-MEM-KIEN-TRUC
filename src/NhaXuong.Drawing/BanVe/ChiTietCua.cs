@@ -87,10 +87,7 @@ namespace NhaXuong.Drawing.BanVe
             foreach (var (n, x, y) in o) VeO(to, g, n, x, y + day, s);
             // Tên hình
             double co = _c.CoChu.TenBanVe, xm = W / 2, yt = day - 2;
-            g.Chu(TenBanVe, xm, yt - co, co, CanLe.GiuaDuoi, "NX_TIEUDE", VaiTroChu.TieuDe).Nhom = MatBangCoSo.NhomTieuDeHinh;
-            double wt = DoDacChu.ChieuRong(TenBanVe, co, true);
-            g.Duong("KT-CHU", xm - wt / 2, yt - co - 1.2, xm + wt / 2, yt - co - 1.2);
-            g.Chu("TỶ LỆ 1:" + s + (_toThongKe != "" ? $" – SỐ LƯỢNG XEM THỐNG KÊ CỬA TỜ {_toThongKe}" : ""), xm, yt - co - 2.5, _c.CoChu.TyLe, CanLe.GiuaTren, "NX_CHU", VaiTroChu.TieuDe);
+            g.TenHinh(TenBanVe, "TỶ LỆ 1:" + s + (_toThongKe != "" ? $" – SỐ LƯỢNG XEM THỐNG KÊ CỬA TỜ {_toThongKe}" : ""), xm, yt, co, _c.CoChu.TyLe, MatBangCoSo.NhomTieuDeHinh);
             to.ViTriTieuDe = new Diem(xm, yt);
             to.DuongCat.AddRange(o.Select(v => v.X - Ho / 2).Where(x => x > 0));
             PhamViNoiDung.ThuGon(to, to.DuongCat.ToList());

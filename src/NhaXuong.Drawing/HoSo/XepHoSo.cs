@@ -412,7 +412,7 @@ namespace NhaXuong.Drawing.HoSo
                     CanGiua(t);
                     // Tên phần hình: tại vị trí tên gốc nếu cửa sổ chứa dải tên, không thì ngay dưới khung nhìn.
                     double yTen = motHang && to.ViTriTieuDe is Diem vt ? kn.ViTri.YMin + (vt.Y - cuaSo.YMin) : kn.ViTri.YMin - 3;
-                    if (yTen - 12 < _vung.YMin) yTen = _vung.YMin + 12;
+                    { double hTen = ToGiay.CaoTenHinh(_c.CoChu.TenBanVe, _c.CoChu.TyLe); if (yTen - hTen < _vung.YMin) yTen = _vung.YMin + hTen; }
                     VeTenHinh(new ToGiay(t.Giay, _c), ten, "TỶ LỆ 1:" + to.TyLe, kn.ViTri.Tam.X, yTen);
                     bo.To.Add(t); luoi[r, c] = t;
                 }
@@ -450,10 +450,7 @@ namespace NhaXuong.Drawing.HoSo
         public void VeTenHinh(ToGiay g, string ten, string tyLe, double x, double y)
         {
             double co = _c.CoChu.TenBanVe;
-            g.Chu(ten, x, y - co, co, CanLe.GiuaDuoi, "NX_TIEUDE", VaiTroChu.TieuDe);
-            double w = DoDacChu.ChieuRong(ten, co, dam: true);
-            g.Duong("KT-CHU", x - w / 2, y - co - 1.2, x + w / 2, y - co - 1.2);
-            g.Chu(tyLe, x, y - co - 2.5, _c.CoChu.TyLe, CanLe.GiuaTren, "NX_CHU", VaiTroChu.TieuDe);
+            g.TenHinh(ten, tyLe, x, y, co, _c.CoChu.TyLe);
         }
 
         // ───────────────────────────── đánh số, hoàn thiện ─────────────────────────────
