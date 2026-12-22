@@ -398,6 +398,9 @@ namespace NhaXuong.Drawing.BanVe
         /// <summary>Tạo một chuỗi kích thước liên tục và tự đặt chữ cho đoạn ngắn để không chồng nhau.</summary>
         /// <param name="heSo">Số mm thật ứng với một đơn vị mô hình (hình phóng to trên tờ chi tiết); khác 1 thì ghi chữ theo giá trị thật.</param>
         /// <param name="nhan">Chữ riêng cho đoạn thứ i (a, b là toạ độ mô hình hai đầu); trả về null để ghi giá trị.</param>
+        /// <summary>Vị trí các đường trục chạy cắt qua chuỗi kích thước (theoX: trục đứng), để số của kích thước tổng né sang bên. Mặc định không có.</summary>
+        protected virtual IEnumerable<double> TrucCatQuaKichThuoc(bool theoX) => Array.Empty<double>();
+
         protected void ChuoiKichThuoc(Phia phia, List<double> diem, double viTriDuong, double heSo = 1, Func<int, double, double, string?>? nhan = null, string lop = "KT-KICHTHUOC")
         {
             var ds = diem.Select(x => Math.Round(x, 3)).Distinct().OrderBy(x => x).ToList();
@@ -440,7 +443,13 @@ namespace NhaXuong.Drawing.BanVe
                 var (k, a, b, w) = cho[i];
                 if (b - a >= w + 1.0 * _s)
                 {
-                    var h = HopTai((a + b) / 2, nTren, w);
+                    double t = (a + b) / 2;
+                    if (cho.Count == 1)
+                    {
+                        double nua = w / 2 + 0.6 * _s;
+                        foreach (var x in TrucCatQuaKichThuoc(theoX)) if (x > a + 1 && x < b - 1 && Math.Abs(x - t) < nua && x + 2 * nua < b) { t = x + nua; break; }
+                    }
+                    var h = HopTai(t, nTren, w);
                     k.ViTriChu = h.Tam; hopChuoi.Add(h);
                 }
                 else hep.Add(i);

@@ -255,7 +255,10 @@ namespace NhaXuong.Core.QuyTac
                     var (fa, fb) = KhoangTrong(w, a, b);
                     double r = Math.Min(cfg.LouverDauHoi.Rong, LamXuong100(fb - fa - 2 * 300));
                     if (r < cfg.RongToiThieu) continue;
-                    TaoCua(LoaiCua.Louver, r, cfg.LouverDauHoi.Cao, bauLv, w, Lam50((fa + fb) / 2), 1, nguon, true);
+                    // Xưởng nhiều tầng: louver nằm trong tầng nào thì thuộc mặt bằng tầng đó, cao độ bậu tính từ sàn tầng.
+                    int tLv = 1;
+                    if (NT is { } nt) while (tLv < nt.SoTang && w.CoTang(tLv + 1) && nt.CaoDoSan(tLv + 1) <= bauLv) tLv++;
+                    TaoCua(LoaiCua.Louver, r, cfg.LouverDauHoi.Cao, tLv > 1 ? bauLv - NT!.CaoDoSan(tLv) : bauLv, w, Lam50((fa + fb) / 2), tLv, nguon, true);
                 }
             if (_cuonThu.Count > 0)
                 // Kích thước người dùng nhập mà phải thu thì cảnh báo; kích thước mặc định tự thu chỉ là thông tin.

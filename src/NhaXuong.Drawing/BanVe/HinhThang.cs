@@ -46,12 +46,16 @@ namespace NhaXuong.Drawing.BanVe
                 var c = new Chu { Lop = LopChu, NoiDung = nd, ViTri = _m(p), ChieuCao = _co(caoGiay) * _s, CanLe = canLe, Goc = goc, KieuChu = kieu };
                 dau ??= c;
                 var h = DoDacChu.HopBao(c);
-                if (_daDat.Any(o => o.Cat(h.No(0.4 * _s)))) continue;
+                if (_daDat.Any(o => o.Cat(h.No(0.4 * _s))) || _netTranh.Any(d => h.No(0.4 * _s).CatDoan(d.A, d.B))) continue;
                 _to.Them(c); _daDat.Add(h); return true;
             }
             if (batBuoc && dau != null) { _to.Them(dau); _daDat.Add(DoDacChu.HopBao(dau)); return true; }
             return false;
         }
+
+        /// <summary>Đường đi và lan can trên hình phóng to: chữ mã thang, cao độ không đè lên.</summary>
+        private readonly List<(Diem A, Diem B)> _netTranh = new();
+        private void Tranh(IReadOnlyList<Diem2> d) { for (int i = 0; i + 1 < d.Count; i++) _netTranh.Add((_m(d[i]), _m(d[i + 1]))); }
 
         /// <summary>Góc chữ đọc được (0 hoặc 90°) theo hướng véc tơ.</summary>
         private static double GocDoc(Diem2 huong) => Math.Abs(huong.X) >= Math.Abs(huong.Y) ? 0 : 90;
@@ -127,6 +131,7 @@ namespace NhaXuong.Drawing.BanVe
                 DaTuyen(khuat ? LopKhuat : Lop, c.Bien, true);
             }
 
+            bool rongRai = ct.RongVe * _giayMoiMm > 25 && !ct.Ve.Any(v => v.Xoan); // hình phóng to đủ chỗ để chữ né nét
             // Lan can.
             foreach (var lc in ct.LanCan)
             {
@@ -141,6 +146,7 @@ namespace NhaXuong.Drawing.BanVe
             {
                 if (!tangChan) duong.Reverse();
                 DaTuyen(LopMuiTen, duong, false);
+                if (rongRai) Tranh(duong);
                 var cuoi = duong[duong.Count - 1]; var truoc = duong[duong.Count - 2];
                 var u = (cuoi - truoc).DonVi; var n = u.Xoay90;
                 double r = 1.0 / _giayMoiMm;
@@ -157,9 +163,17 @@ namespace NhaXuong.Drawing.BanVe
                 double kc = 3.2 / _giayMoiMm;
                 string nhan = tangChan ? "LÊN" : "XUỐNG";
                 double goc = GocDoc(u0);
-                DatChu(nhan, new[] { dau - u0 * kc, dau - u0 * kc * 1.6, dau + u0.Xoay90 * kc, dau - u0.Xoay90 * kc, dau + u0 * kc }, 2.2, goc, "NX_TIEUDE", batBuoc: _co(2.0) == 2.0 || _s <= 180); // khổ nhỏ, hình thu quá 1:300: chật thì để ở tờ chi tiết thang
+                DatChu(nhan, new[] { dau - u0 * kc, dau - u0 * kc * 1.6, dau + u0.Xoay90 * kc, dau - u0.Xoay90 * kc, dau + u0 * kc, dau - u0 * kc * 1.8 + u0.Xoay90 * kc, dau - u0 * kc * 1.8 - u0.Xoay90 * kc }, 2.2, goc, "NX_TIEUDE", batBuoc: _co(2.0) == 2.0 || _s <= 180); // khổ nhỏ, hình thu quá 1:300: chật thì để ở tờ chi tiết thang
             }
 
+            if (rongRai) foreach (var v in ct.Ve) foreach (var (a, b) in v.CoBac) _netTranh.Add((_m(a), _m(b)));
+            // Cánh cửa buồng thang quét vào chiếu tới: chữ né cung quét.
+            if (rongRai) foreach (var q in _to.ThucThe.OfType<CungTron>())
+            {
+                double g0 = q.GocDau * Math.PI / 180, dg = ((q.GocCuoi - q.GocDau + 360) % 360) * Math.PI / 180;
+                Diem Tai(int i) => new Diem(q.Tam.X + q.BanKinh * Math.Cos(g0 + dg * i / 8), q.Tam.Y + q.BanKinh * Math.Sin(g0 + dg * i / 8));
+                for (int i = 0; i < 8; i++) _netTranh.Add((Tai(i), Tai(i + 1)));
+            }
             // Mã thang, số bậc, cao độ.
             var hop = ct.HopBao;
             var tamThang = new Diem2((hop.X0 + hop.X1) / 2, (hop.Y0 + hop.Y1) / 2);
@@ -168,6 +182,15 @@ namespace NhaXuong.Drawing.BanVe
             if (nho) ghiCaoDo = false;
             var cnGiua = ct.ChieuNghi.FirstOrDefault(c => !c.LaChieuToi);
             var thuMa = new List<Diem2>();
+            // Hình phóng to: mã thang ở chiếu tới hoặc chiếu nghỉ, phía ngoài đường đi.
+            if (rongRai) foreach (var ctoi in ct.ChieuNghi.OrderBy(c => c.LaChieuToi ? 0 : 1))
+            {
+                double cx = ctoi.Bien.Average(p => p.X), cy = ctoi.Bien.Average(p => p.Y), hy = (ctoi.Bien.Max(p => p.Y) - ctoi.Bien.Min(p => p.Y)) / 2, hx = (ctoi.Bien.Max(p => p.X) - ctoi.Bien.Min(p => p.X)) / 2;
+                var tai = new List<Diem2>();
+                foreach (var k in new[] { 0.8, -0.8, 0.75, -0.75, 0.7, -0.7, 0.65, -0.65 }) tai.Add(new Diem2(cx, cy + k * hy));
+                foreach (var k in new[] { 0.5, -0.5 }) tai.Add(new Diem2(cx + k * hx, cy));
+                thuMa.AddRange(tai);
+            }
             if (ct.SDauVao > 2.5 / _giayMoiMm && ct.Ve.Count > 0 && !ct.Ve[0].Xoan)
             {
                 var v0 = ct.Ve[0];
@@ -187,7 +210,12 @@ namespace NhaXuong.Drawing.BanVe
                     var tam = new Diem2(c.Bien.Average(p => p.X), c.Bien.Average(p => p.Y));
                     string nd = (c.LaChieuToi ? "SÀN " : "CN ") + CaoDo(c.Z);
                     double d = 2.8 / _giayMoiMm;
-                    DatChu(nd, new[] { tam + new Diem2(0, -d), tam + new Diem2(0, d), tam, tam + new Diem2(0, -2 * d), tam + new Diem2(0, 2 * d) }, 1.8);
+                    var cho = new[] { tam + new Diem2(0, -d), tam + new Diem2(0, d), tam, tam + new Diem2(0, -2 * d), tam + new Diem2(0, 2 * d) }.ToList();
+                    // Chiếu nghỉ hẹp trên giấy: chữ nằm phía ngoài đường đi, không tràn qua tường.
+                    double nuaX = (c.Bien.Max(p => p.X) - c.Bien.Min(p => p.X)) / 2 * _giayMoiMm, nuaY = (c.Bien.Max(p => p.Y) - c.Bien.Min(p => p.Y)) / 2;
+                    if (rongRai && nuaX < 16) foreach (var k in new[] { 0.7, -0.7, 0.82, -0.82, 0.62, -0.62 }) cho.Add(tam + new Diem2(0, k * nuaY));
+                    if (rongRai) foreach (var x in new[] { 8.0, -8.0, 11.0, -11.0 }) foreach (var y in new[] { 0.0, d, -d, 2 * d, -2 * d }) cho.Add(tam + new Diem2(x / _giayMoiMm, y));
+                    DatChu(nd, cho, 1.8, batBuoc: rongRai);
                 }
             }
         }

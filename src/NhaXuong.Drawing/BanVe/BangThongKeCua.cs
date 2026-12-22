@@ -48,9 +48,11 @@ namespace NhaXuong.Drawing.BanVe
         private static string ViTri(NhomCua n)
         {
             if (n.Loai == LoaiCua.CuaTroi) return "Mái, dọc đỉnh nhịp";
-            var truc = n.Cua.Where(c => c.Tuong != null).Select(c => string.IsNullOrEmpty(c.Tuong!.Truc) ? "vách" : c.Tuong.Truc).Distinct().ToList();
+            var truc = n.Cua.Where(c => !string.IsNullOrEmpty(c.Tuong?.Truc)).Select(c => c.Tuong!.Truc).Distinct().ToList();
+            var vach = n.Cua.Where(c => c.Tuong != null && string.IsNullOrEmpty(c.Tuong.Truc)).Select(c => c.Tuong!.Ma.StartsWith("VT-", StringComparison.Ordinal) ? "buồng thang" : "vách ngăn").Distinct().ToList();
             var tang = n.Cua.Select(c => c.Tang).Distinct().OrderBy(t => t).ToList();
-            string s = truc.Count <= 4 ? "Trục " + string.Join(", ", truc) : $"{truc.Count} trục";
+            string s = string.Join("; ", new[] { truc.Count == 0 ? "" : truc.Count <= 4 ? "trục " + string.Join(", ", truc) : $"{truc.Count} trục" }.Concat(vach).Where(x => x != ""));
+            if (s != "") s = char.ToUpperInvariant(s[0]) + s.Substring(1);
             return tang.Count == 1 && tang[0] == 1 && !n.Cua.Any(c => c.Tuong?.Loai is LoaiTuong.VachNgan or LoaiTuong.VanPhong) ? s : s + "; tầng " + string.Join(", ", tang);
         }
 
