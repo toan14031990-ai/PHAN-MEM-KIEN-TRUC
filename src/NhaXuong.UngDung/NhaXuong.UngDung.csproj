@@ -9,6 +9,7 @@
     <PackageReference Include="Microsoft.NETFramework.ReferenceAssemblies" Version="1.0.3" PrivateAssets="all" Condition="'$(TargetFramework)' == 'net48'" />
   </ItemGroup>
   <ItemGroup>
+    <PackageReference Include="ACadSharp" Version="3.8.67" />
     <ProjectReference Include="..\NhaXuong.Core\NhaXuong.Core.csproj" />
     <ProjectReference Include="..\NhaXuong.Drawing\NhaXuong.Drawing.csproj" />
     <ProjectReference Include="..\NhaXuong.Structural\NhaXuong.Structural.csproj" />

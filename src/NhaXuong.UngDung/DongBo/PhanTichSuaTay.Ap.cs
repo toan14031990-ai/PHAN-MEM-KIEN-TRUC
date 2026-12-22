@@ -1,0 +1,334 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Text.RegularExpressions;
+using NhaXuong.Core.KiemTra;
+using NhaXuong.Core.LuuTru;
+using NhaXuong.Core.MoHinh;
+using NhaXuong.Core.QuyTac;
+using NhaXuong.Drawing.TrungGian;
+
+namespace NhaXuong.UngDung.DongBo
+{
+    public sealed partial class PhanTichSuaTay
+    {
+        private static CongTrinh Chep(CongTrinh ct) => DocGhiMoHinh.DocChuoi(JsonTuyChon.Ghi(ct)).CongTrinh ?? throw new InvalidOperationException("Không chép được phương án.");
+
+        /// <summary>
+        /// Đưa các chỗ sửa đang chọn vào một bản sao của mô hình, dựng lại và liệt kê những nét trong tệp CAD mà bản vẽ mới vẫn chưa thể hiện.
+        /// Mô hình gốc và tệp CAD không bị đổi.
+        /// </summary>
+        public KetQuaDongBo Ap()
+        {
+            var kq = new KetQuaDongBo();
+            var chon = ThayDoi.Where(t => t.Chon).ToList();
+            var ct = Chep(_ct);
+            ct.KienTruc ??= new KienTruc();
+            // Các chỗ sửa của lần nhập trước được chuyển theo khi trục, cao độ đổi.
+            var truc = chon.Where(t => t.Truc != null).Select(t => t.Truc!).ToList();
+            var gocMoi = new Diem2(truc.FirstOrDefault(v => v.T.Phuong == PhuongTruc.Ngang && v.T.ToaDo == 0)?.ToaDo ?? 0, truc.FirstOrDefault(v => v.T.Phuong == PhuongTruc.Doc && v.T.ToaDo == 0)?.ToaDo ?? 0);
+            if (truc.Count > 0 && !ApTruc(ct, truc, gocMoi, kq)) return kq;
+            ApCaoDo(ct, chon.Where(t => t.CaoDo != null).Select(t => t.CaoDo!).ToList(), kq);
+            bool doiKhung = truc.Count > 0 || chon.Any(t => t.CaoDo != null);
+            if (doiKhung && _ct.KienTruc?.SuaTay != null) ChuyenSuaTayCu(ct, gocMoi);
+            ApVach(ct, chon.Where(t => t.Vach != null).Select(t => t.Vach!).ToList(), gocMoi);
+
+            var m1 = Dung(ct, kq); if (m1 == null) return kq;
+            var st = ct.KienTruc.SuaTay ??= new SuaTayKhaiBao();
+            ApCot(m1, st, chon.Where(t => t.Cot != null).Select(t => t.Cot!), gocMoi);
+            // Dựng lại sau khi dời cột: cửa tự bố trí tránh cột nên có thể đã nhích theo.
+            if (chon.Any(t => t.Cot != null)) { m1 = Dung(ct, kq); if (m1 == null) return kq; }
+            ApCua(m1, st, chon.Where(t => t.Cua != null).Select(t => t.Cua!), gocMoi, kq);
+            if (st.Cua.Count == 0 && st.Cot.Count == 0) ct.KienTruc.SuaTay = null;
+
+            var d = DungMoHinh.Dung(ct);
+            var cu = new HashSet<string>(DungMoHinh.Dung(_ct).ThongBao.Select(t => t.NoiDung));
+            kq.ThongBao.AddRange(d.ThongBao.Where(t => t.MucDo != MucDo.ThongTin && !cu.Contains(t.NoiDung)));
+            if (!d.ThanhCong) return kq;
+            kq.CongTrinh = ct;
+            TimChuaHieu(d.MoHinh!, gocMoi, kq);
+            return kq;
+        }
+
+        private static MoHinhDaDung? Dung(CongTrinh ct, KetQuaDongBo kq)
+        {
+            var d = DungMoHinh.Dung(ct);
+            if (d.ThanhCong) return d.MoHinh;
+            kq.ThongBao.AddRange(d.ThongBao.Where(t => t.MucDo == MucDo.Loi));
+            return null;
+        }
+
+        // ───────────── trục, cao độ ─────────────
+
+        private bool ApTruc(CongTrinh ct, List<ViecTruc> viec, Diem2 goc, KetQuaDongBo kq)
+        {
+            var k = ct.KhoiNha;
+            double Moi(Truc t) => (viec.FirstOrDefault(v => v.T == t)?.ToaDo ?? t.ToaDo) - (t.Phuong == PhuongTruc.Ngang ? goc.X : goc.Y);
+            foreach (var phuong in new[] { PhuongTruc.Ngang, PhuongTruc.Doc })
+            {
+                if (viec.All(v => v.T.Phuong != phuong)) continue;
+                var tatCa = (phuong == PhuongTruc.Ngang ? _m.LuoiTruc.TrucNgang : _m.LuoiTruc.TrucDoc).OrderBy(t => t.ToaDo).ToList();
+                for (int i = 0; i + 1 < tatCa.Count; i++)
+                    if (Moi(tatCa[i + 1]) - Moi(tatCa[i]) < 100)
+                    {
+                        kq.ThongBao.Loi("khoiNha", $"Trục {tatCa[i + 1].Ten} đã bị kéo trùng hoặc vượt qua trục {tatCa[i].Ten}. Bỏ chọn chỗ dời trục này hoặc sửa lại trên bản vẽ.");
+                        return false;
+                    }
+                var chinh = tatCa.Where(t => !t.LaTrucPhu).ToList();
+                var buoc = Enumerable.Range(0, chinh.Count - 1).Select(i => Moi(chinh[i + 1]) - Moi(chinh[i])).ToList();
+                if (phuong == PhuongTruc.Ngang) { k.BuocCot = buoc; k.ChiaBuoc = null; } else { k.Nhip = buoc; k.ChieuRong = null; }
+                // Trục phụ khai theo khoảng cách từ trục chính đứng trước.
+                foreach (var nhom in k.TrucPhu.Where(t => t.Phuong == phuong).GroupBy(t => t.SauTruc))
+                {
+                    var c = chinh.FirstOrDefault(t => t.Ten == nhom.Key);
+                    if (c == null) continue;
+                    var phu = tatCa.Where(t => t.LaTrucPhu && t.ChiSoChinh == c.ChiSoChinh).ToList(); int j = 0;
+                    foreach (var tp in nhom.OrderBy(t => t.KhoangCach)) { if (j < phu.Count && Math.Abs(phu[j].ToaDo - c.ToaDo - tp.KhoangCach) < 1) { tp.KhoangCach = Moi(phu[j]) - Moi(c); j++; } }
+                }
+            }
+            bool Dung1()
+            {
+                var l = Dung(ct, new KetQuaDongBo())?.LuoiTruc;
+                return l == null || _m.LuoiTruc.TrucNgang.Concat(_m.LuoiTruc.TrucDoc).All(t => l.Tim(t.Ten) is Truc n && Math.Abs(n.ToaDo - Moi(t)) < 1);
+            }
+            // Nhập theo phủ bì tường thì phần mềm lùi trục biên thêm một lần nữa: chuyển sang nhập theo tim trục.
+            if (!Dung1() && k.BaoChe.TinhPhuBi) { k.BaoChe.TinhPhuBi = false; kq.GhiChu.Add("Kích thước nhà chuyển sang nhập theo tim trục biên, vì khoảng cách trục lấy từ bản vẽ."); }
+            if (goc.DoDai > 1)
+            {
+                foreach (var v in ct.KienTruc!.VachNgan.Where(v => v.Truc == null)) { Doi(v.Dau, goc); Doi(v.Cuoi, goc); }
+                kq.GhiChu.Add("Trục 1 hoặc trục A đã dời nên gốc toạ độ dời theo; cửa, cột, vách sửa tay đã được chuyển, các khai báo khác theo toạ độ (nếu có) anh kiểm tra lại.");
+            }
+            return true;
+        }
+
+        private static void Doi(ToaDoKhaiBao? p, Diem2 goc) { if (p != null) { p.X -= goc.X; p.Y -= goc.Y; } }
+
+        private void ApCaoDo(CongTrinh ct, List<ViecCaoDo> viec, KetQuaDongBo kq)
+        {
+            if (viec.Count == 0) return;
+            foreach (var v in viec.Where(v => v.Ten == TenCaoDo.DinhCot)) ct.KhoiNha.CaoDoDinhCot = v.Z;
+            var san = viec.Where(v => LaSanTang(v.Ten) != null).ToDictionary(v => LaSanTang(v.Ten)!.Value, v => v.Z);
+            if (san.Count > 0 && ct.KhoiNha.NhieuTang is { } nt)
+            {
+                var z = Enumerable.Range(1, nt.SoTang).Select(t => san.TryGetValue(t, out var moi) ? moi : _ct.KhoiNha.NhieuTang!.CaoDoSan(t)).ToList();
+                nt.ChieuCaoTang = Enumerable.Range(0, nt.SoTang - 1).Select(i => z[i + 1] - z[i]).ToList();
+            }
+            if (viec.FirstOrDefault(v => v.Ten == TenCaoDo.DinhMai) is { } mai)
+            {
+                double? Dinh(double doc) { ct.KhoiNha.DoDocMai = doc; return Dung(ct, new KetQuaDongBo())?.KienTruc.Mai.DinhMai; }
+                double s0 = _ct.KhoiNha.DoDocMai, s1 = s0 + 1;
+                double? f0 = Dinh(s0), f1 = Dinh(s1);
+                for (int i = 0; i < 6 && f0 != null && f1 != null && Math.Abs(f1.Value - mai.Z) > 0.5 && Math.Abs(f1.Value - f0.Value) > 1e-6; i++)
+                {
+                    double s2 = s1 + (mai.Z - f1.Value) * (s1 - s0) / (f1.Value - f0.Value);
+                    if (s2 <= 0 || s2 > 100) { f1 = null; break; }
+                    s0 = s1; f0 = f1; s1 = s2; f1 = Dinh(s1);
+                }
+                if (f1 == null || Math.Abs(f1.Value - mai.Z) > 5)
+                {
+                    ct.KhoiNha.DoDocMai = _ct.KhoiNha.DoDocMai;
+                    kq.ThongBao.CanhBao("khoiNha.doDocMai", $"Không tìm được độ dốc mái để đỉnh mái đạt cao độ {Mm(mai.Z)}; giữ độ dốc {_ct.KhoiNha.DoDocMai:0.##}%.");
+                }
+                else
+                {
+                    ct.KhoiNha.DoDocMai = Math.Round(s1, 4);
+                    if (Math.Abs(s1 - _ct.KhoiNha.DoDocMai) > 0.001) kq.GhiChu.Add($"Độ dốc mái đổi từ {_ct.KhoiNha.DoDocMai:0.##}% thành {s1:0.##}% để đỉnh mái đúng cao độ trên bản vẽ.");
+                }
+            }
+        }
+
+        // ───────────── nối đối tượng giữa mô hình cũ và mô hình mới ─────────────
+
+        private static CotDinhVi? CotTuongUng(MoHinhDaDung a, MoHinhDaDung b, CotDinhVi c)
+        {
+            bool Cung(CotDinhVi o) => o.Loai == c.Loai && o.TrucNgang == c.TrucNgang && o.TrucDoc == c.TrucDoc && o.TaiKheNhiet == c.TaiKheNhiet;
+            var da = a.Cot.Where(Cung).ToList(); var db = b.Cot.Where(Cung).ToList();
+            int i = da.IndexOf(c);
+            return i >= 0 && da.Count == db.Count ? db[i] : db.OrderBy(o => Math.Abs(o.X - c.X) + Math.Abs(o.Y - c.Y)).FirstOrDefault();
+        }
+
+        private static CuaDinhVi? CuaTuongUng(MoHinhDaDung a, MoHinhDaDung b, CuaDinhVi c, HashSet<CuaDinhVi> daDung)
+        {
+            List<CuaDinhVi> Nhom(MoHinhDaDung m) => m.KienTruc.Cua.Where(o => o.Loai == c.Loai && o.Tang == c.Tang && o.Tuong?.Ma == c.Tuong?.Ma)
+                .OrderBy(o => Math.Round(o.Tam.X / 20)).ThenBy(o => Math.Round(o.Tam.Y / 20)).ThenBy(o => o.CaoDoBau).ToList();
+            var da = Nhom(a); var db = Nhom(b); int i = da.IndexOf(c);
+            if (i >= 0 && da.Count == db.Count && !daDung.Contains(db[i])) return db[i];
+            return b.KienTruc.Cua.Where(o => o.Loai == c.Loai && o.Tang == c.Tang && !daDung.Contains(o) && (o.Tam - c.Tam).DoDai < 1500).OrderBy(o => (o.Tam - c.Tam).DoDai + Math.Abs(o.CaoDoBau - c.CaoDoBau)).FirstOrDefault();
+        }
+
+        /// <summary>Trục hoặc cao độ đổi làm cửa, cột tự bố trí đổi chỗ: tìm lại vị trí gốc của các chỗ sửa tay lần trước.</summary>
+        private void ChuyenSuaTayCu(CongTrinh ct, Diem2 goc)
+        {
+            var st = ct.KienTruc!.SuaTay!;
+            var cu = Chep(_ct); cu.KienTruc!.SuaTay = null;
+            var moi = Chep(ct); moi.KienTruc!.SuaTay = null;
+            var a = DungMoHinh.Dung(cu).MoHinh; var b = DungMoHinh.Dung(moi).MoHinh;
+            if (a == null || b == null) return;
+            foreach (var s in st.Cot)
+            {
+                Doi(s.Moi, goc);
+                if (s.Goc == null) continue;
+                var c = a.Cot.FirstOrDefault(o => Math.Abs(o.X - s.Goc.X) <= ApSuaTay.DungSai && Math.Abs(o.Y - s.Goc.Y) <= ApSuaTay.DungSai);
+                if (c != null && CotTuongUng(a, b, c) is { } n) s.Goc = new ToaDoKhaiBao { X = n.X, Y = n.Y };
+                else Doi(s.Goc, goc);
+            }
+            var daDung = new HashSet<CuaDinhVi>();
+            foreach (var s in st.Cua)
+            {
+                if (s.Moi != null) { s.Moi.X -= goc.X; s.Moi.Y -= goc.Y; }
+                if (s.Goc is not { } g) continue;
+                var c = a.KienTruc.Cua.Where(o => o.Loai == g.Loai && o.Tang == g.Tang && Math.Abs(o.Tam.X - g.X) <= ApSuaTay.DungSai && Math.Abs(o.Tam.Y - g.Y) <= ApSuaTay.DungSai).OrderBy(o => Math.Abs(o.CaoDoBau - g.Bau)).FirstOrDefault();
+                if (c != null && CuaTuongUng(a, b, c, daDung) is { } n) { daDung.Add(n); s.Goc = Doc(n); }
+                else { g.X -= goc.X; g.Y -= goc.Y; }
+            }
+        }
+
+        // ───────────── vách, cột, cửa ─────────────
+
+        private static void ApVach(CongTrinh ct, List<ViecVach> viec, Diem2 goc)
+        {
+            var ds = ct.KienTruc!.VachNgan;
+            foreach (var v in viec.Where(v => v.Moi != null))
+            {
+                var m = v.Moi!;
+                var moi = new VachNganKhaiBao { Dau = new ToaDoKhaiBao { X = m.Dau!.X - goc.X, Y = m.Dau.Y - goc.Y }, Cuoi = new ToaDoKhaiBao { X = m.Cuoi!.X - goc.X, Y = m.Cuoi.Y - goc.Y }, Day = m.Day, Cao = m.Cao, Tang = m.Tang, VatLieu = m.VatLieu };
+                if (v.ChiSo is int i) ds[i] = moi; else ds.Add(moi);
+            }
+            foreach (var i in viec.Where(v => v.Moi == null).Select(v => v.ChiSo!.Value).OrderByDescending(i => i)) ds.RemoveAt(i);
+        }
+
+        private void ApCot(MoHinhDaDung m1, SuaTayKhaiBao st, IEnumerable<ViecCot> viec, Diem2 goc)
+        {
+            var bo = new List<SuaCotKhaiBao>();
+            foreach (var v in viec.ToList())
+            {
+                ToaDoKhaiBao? moi = v.Moi is Diem2 p ? new ToaDoKhaiBao { X = p.X - goc.X, Y = p.Y - goc.Y } : null;
+                bool Trung(double x, double y, ToaDoKhaiBao q) => Math.Abs(x - q.X) <= 2 && Math.Abs(y - q.Y) <= 2;
+                if (v.Goc == null) { if (!m1.Cot.Any(c => Trung(c.X, c.Y, moi!))) st.Cot.Add(new SuaCotKhaiBao { Moi = moi }); continue; }
+                var c1 = CotTuongUng(_m, m1, v.Goc);
+                if (c1 == null || moi != null && Trung(c1.X, c1.Y, moi)) continue; // đã đúng chỗ nhờ dời trục
+                var cu = st.Cot.FirstOrDefault(s => s.Moi != null && Trung(c1.X, c1.Y, s.Moi));
+                if (cu == null) st.Cot.Add(new SuaCotKhaiBao { Goc = new ToaDoKhaiBao { X = c1.X, Y = c1.Y }, Moi = moi });
+                else if (cu.Goc == null && moi == null) bo.Add(cu);
+                else cu.Moi = moi;
+            }
+            // Cột kéo về đúng chỗ tự bố trí thì không còn là chỗ sửa tay.
+            st.Cot.RemoveAll(s => bo.Contains(s) || s.Goc != null && s.Moi != null && Math.Abs(s.Goc.X - s.Moi.X) <= 2 && Math.Abs(s.Goc.Y - s.Moi.Y) <= 2);
+        }
+
+        private static CuaSuaTay Doc(CuaDinhVi c) => new()
+        {
+            Loai = c.Loai, Tang = c.Tang, X = Math.Round(c.Tam.X, 1), Y = Math.Round(c.Tam.Y, 1), Rong = c.Rong, Cao = c.Cao, Bau = c.CaoDoBau, HuongMo = c.HuongMo, BanLe = c.BanLe, VatLieu = c.VatLieu,
+        };
+
+        private static bool Giong(CuaSuaTay a, CuaSuaTay b) => a.Loai == b.Loai && a.Tang == b.Tang && a.HuongMo == b.HuongMo && a.BanLe == b.BanLe
+            && !Khac(a.X, b.X) && !Khac(a.Y, b.Y) && !Khac(a.Rong, b.Rong) && !Khac(a.Cao, b.Cao) && !Khac(a.Bau, b.Bau);
+
+        private void ApCua(MoHinhDaDung m1, SuaTayKhaiBao st, IEnumerable<ViecCua> viec, Diem2 goc, KetQuaDongBo kq)
+        {
+            var bo = new List<SuaCuaKhaiBao>(); var daDung = new HashSet<CuaDinhVi>();
+            var muc = st.Cua.ToList(); // chỉ số trong Nguon của cửa tính theo danh sách lúc dựng m1
+            foreach (var v in viec.ToList())
+            {
+                if (v.Goc == null)
+                {
+                    var loai = v.Loai!.Value;
+                    var them = new CuaSuaTay
+                    {
+                        Loai = loai, Tang = v.Tang, X = v.X!.Value - goc.X, Y = v.Y!.Value - goc.Y, Rong = v.Rong!.Value, Cao = v.Cao!.Value, Bau = Math.Round(v.Z!.Value - CotTang(_m, v.Tang)),
+                        HuongMo = v.HuongMo ?? HuongMoCua.VaoTrong, BanLe = v.BanLe ?? BanLeCua.Trai, VatLieu = v.Mau?.VatLieu,
+                    };
+                    st.Cua.Add(new SuaCuaKhaiBao { Moi = them });
+                    continue;
+                }
+                var c1 = CuaTuongUng(_m, m1, v.Goc, daDung);
+                if (c1 == null)
+                {
+                    if (!v.Xoa) kq.ThongBao.CanhBao("kienTruc.suaTay.cua", $"Cửa {v.Goc.Ma} ({v.Goc.ViTri}) không còn sau khi dời trục / vách nên chỗ sửa của cửa này chưa áp dụng được.");
+                    continue;
+                }
+                daDung.Add(c1);
+                CuaSuaTay? moi = null;
+                if (!v.Xoa)
+                {
+                    moi = Doc(c1);
+                    if (v.X is double x) moi.X = x - goc.X;
+                    if (v.Y is double y) moi.Y = y - goc.Y;
+                    moi.Rong = v.Rong ?? moi.Rong; moi.Cao = v.Cao ?? moi.Cao;
+                    if (v.Z is double z) moi.Bau = Math.Round(z - CotTang(m1, c1.Tang));
+                    moi.HuongMo = v.HuongMo ?? moi.HuongMo; moi.BanLe = v.BanLe ?? moi.BanLe;
+                    if (v.Loai is LoaiCua l && l != moi.Loai) { moi.Loai = l; moi.VatLieu = null; if (v.Z == null && l is not (LoaiCua.CuaSo or LoaiCua.Louver)) moi.Bau = 0; }
+                    if (Giong(moi, Doc(c1))) continue;
+                }
+                var k = Regex.Match(c1.Nguon, @"^kienTruc\.suaTay\.cua\[(\d+)\]$");
+                var cu = k.Success ? muc[int.Parse(k.Groups[1].Value)] : null;
+                if (cu == null) st.Cua.Add(new SuaCuaKhaiBao { Goc = Doc(c1), Moi = moi });
+                else if (cu.Goc == null && moi == null) bo.Add(cu);
+                else cu.Moi = moi;
+            }
+            st.Cua.RemoveAll(s => bo.Contains(s) || s.Goc != null && s.Moi != null && Giong(s.Goc, s.Moi));
+        }
+
+        // ───────────── nét chưa hiểu ─────────────
+
+        private void TimChuaHieu(MoHinhDaDung m2, Diem2 goc, KetQuaDongBo kq)
+        {
+            kq.ChuaHieu.AddRange(_chuaHieuSan);
+            var to = _cachVe(m2);
+            var maCua = new HashSet<string>(_m.KienTruc.Cua.Concat(m2.KienTruc.Cua).Select(c => c.Ma));
+            foreach (var h in _hinh)
+            {
+                var t = h.ChiSo < to.Count ? to[h.ChiSo] : null;
+                var net = t == null ? new List<NetCad>() : NetPhanMem.Doi(t.ThucThe.Where(x => !x.ThuocKhungTen), _chuan);
+                // Gốc 1-A dời thì hình vẽ lại lệch đúng đoạn đó so với tệp.
+                var r = TayPhai(h);
+                var doi = h.Doi + (LaMatBang(h) ? new Diem(goc.X, goc.Y) : new Diem(goc.Nhan(r), 0));
+                var theoKhoa = net.GroupBy(n => n.Khoa).ToDictionary(g => g.Key, g => g.ToList());
+                bool Co(NetCad n, Diem d) => theoKhoa.TryGetValue(n.Khoa, out var l) && l.Any(x => Math.Abs(x.Neo.X + d.X - n.Neo.X) <= DoHinh.SaiSo && Math.Abs(x.Neo.Y + d.Y - n.Neo.Y) <= DoHinh.SaiSo);
+                var con = h.Moi.Where(n => !_daHieu.Contains(n) && !Co(n, doi)).ToList();
+                var mat = h.Mat.Where(n => n.Loai != LoaiNet.Khoi && n.Nguon?.DoiTuong == null && Co(n, new Diem(0, 0))).ToList();
+
+                // Bảng ghi chú, ký hiệu khác hẳn (tệp xuất từ phiên bản hoặc cấu hình khác): không so từng dòng.
+                var bang = h.NetPm.Where(n => n.Nguon!.ThuocBang).ToList();
+                if (bang.Count > 0 && h.Mat.Count(n => n.Nguon!.ThuocBang) > 0.15 * bang.Count)
+                {
+                    var o = bang.Select(n => n.Bao).Aggregate((a, b) => a.Gop(b)); double le = 0.12 * o.Cao;
+                    int truoc = con.Count;
+                    mat.RemoveAll(n => n.Nguon!.ThuocBang);
+                    con.RemoveAll(n => { var p = h.VeHinh(n.Bao.Tam); return p.X >= o.XMin - 100 && p.X <= o.XMax + 100 && p.Y >= o.YMin - le && p.Y <= o.YMax + le; });
+                    if (con.Count < truoc) kq.GhiChu.Add($"{h.Ten}: bảng ghi chú, ký hiệu trong tệp khác bảng phần mềm vẽ, không so từng dòng.");
+                }
+
+                // Chữ: sửa nội dung tại chỗ, hoặc chỉ dời chỗ.
+                var chuCu = h.Mat.Where(n => n.Loai == LoaiNet.Chu).ToList();
+                foreach (var (a, b) in Ghep(h, chuCu, con.Where(n => n.Loai == LoaiNet.Chu), (a, b) => a.Chu == b.Chu)) con.Remove(b);
+                foreach (var (a, b) in Ghep(h, chuCu, con.Where(n => n.Loai == LoaiNet.Chu), (a, b) => a.Chu != b.Chu && Cach(a.D[0], h.VeHinh(b.D[0])) < 2 * Math.Max(a.R, 1)))
+                {
+                    con.Remove(b); mat.Remove(a);
+                    Them(b, $"chữ \"{Ngan(a.Chu)}\" sửa thành \"{Ngan(b.Chu)}\"");
+                }
+                con.RemoveAll(n => n.Loai == LoaiNet.Chu && maCua.Overlaps(n.Chu.Split('/')));
+                // Kích thước không ghi đè chữ, nét tô: phần mềm tự ghi lại theo mô hình.
+                con.RemoveAll(n => n.Loai == LoaiNet.To || n.Loai == LoaiNet.KichThuoc && n.Chu == "");
+                mat.RemoveAll(n => n.Loai is LoaiNet.To or LoaiNet.KichThuoc or LoaiNet.Chu && chuCu.Contains(n) && h.NetTep.Any(b => b.Loai == LoaiNet.Chu && b.Chu == n.Chu && h.Moi.Contains(b)));
+                foreach (var g in con.GroupBy(n => (n.Loai, n.Lop, n.Loai is LoaiNet.Chu or LoaiNet.KichThuoc or LoaiNet.Khoi ? n.Chu : "")))
+                {
+                    string sl = g.Count() > 1 ? $"{g.Count()} " : "";
+                    Them(g.First(), g.Key.Loai switch
+                    {
+                        LoaiNet.Chu => $"{sl}chữ thêm \"{Ngan(g.Key.Item3)}\"", LoaiNet.KichThuoc => $"{sl}kích thước ghi tay \"{Ngan(g.Key.Item3)}\"", LoaiNet.Khoi => $"{sl}block \"{g.Key.Item3}\" thêm hoặc dời",
+                        LoaiNet.Tron => $"{sl}đường tròn", LoaiNet.Cung => $"{sl}cung tròn", _ => $"{sl}nét vẽ thêm hoặc dời",
+                    });
+                }
+                foreach (var g in mat.GroupBy(n => (n.Loai, n.Lop, n.Loai == LoaiNet.Chu ? n.Chu : "")))
+                {
+                    var n = g.First();
+                    kq.ChuaHieu.Add(new NetChuaHieu { Hinh = h.Ten, Lop = n.Lop, X = Math.Round(n.Neo.X + h.Doi.X), Y = Math.Round(n.Neo.Y + h.Doi.Y), MoTa = (g.Count() > 1 ? $"{g.Count()} " : "") + (n.Loai == LoaiNet.Chu ? $"chữ \"{Ngan(n.Chu)}\"" : "nét") + " đã xoá hoặc dời trong CAD, bản vẽ xuất lại vẫn vẽ như cũ" });
+                }
+                void Them(NetCad n, string moTa) => kq.ChuaHieu.Add(new NetChuaHieu { Hinh = h.Ten, Lop = n.Lop, MoTa = moTa, X = Math.Round(n.Neo.X), Y = Math.Round(n.Neo.Y) });
+            }
+        }
+
+        private static string Ngan(string s) { s = s.Replace("\n", " "); return s.Length > 60 ? s.Substring(0, 57) + "…" : s; }
+    }
+}

@@ -325,6 +325,7 @@ namespace NhaXuong.Drawing.BanVe
         {
             const string L = "KT-BANG";
             double cb = _c.CoChu.Bang;
+            int n0 = _to.ThucThe.Count;
             double w = cot.Sum(c => c.Rong);
             Chu(tieuDe, x + w / 2, yTren + 2.2, _c.CoChu.TieuDeBang, CanLe.GiuaDuoi, "NX_TIEUDE", VaiTroChu.Bang);
 
@@ -359,6 +360,7 @@ namespace NhaXuong.Drawing.BanVe
                 }
                 y = yb;
             }
+            for (int i = n0; i < _to.ThucThe.Count; i++) _to.ThucThe[i].ThuocBang = true;
             return tong + 6;
         }
 

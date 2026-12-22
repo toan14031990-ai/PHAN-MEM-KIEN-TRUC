@@ -27,6 +27,10 @@ namespace NhaXuong.Drawing.TrungGian
         public string? Nhom { get; set; }
         /// <summary>Thuộc khung giấy / khung tên: bộ xếp tờ hồ sơ bỏ đi và vẽ lại khung tên theo số tờ của bộ.</summary>
         public bool ThuocKhungTen { get; set; }
+        /// <summary>Thuộc bảng xếp cạnh hình (ghi chú, ký hiệu).</summary>
+        public bool ThuocBang { get; set; }
+        /// <summary>Đối tượng mô hình mà nét này thể hiện (cửa, cột, tường, mốc cao độ), để bước nhập lại bản vẽ sửa tay biết sửa vào đâu.</summary>
+        public object? DoiTuong { get; set; }
     }
 
     public sealed class DuongThang : ThucThe
@@ -140,6 +144,15 @@ namespace NhaXuong.Drawing.TrungGian
         public NguonKhoiNgoai? NguonNgoai { get; set; }
     }
 
+    public enum LoaiHinhVe { MatBang, MatDung, MatCat }
+
+    /// <summary>Hình thuộc loại nào và cách đổi toạ độ hình về toạ độ công trình. Mặt bằng: (x, y) là toạ độ công trình.
+    /// Mặt đứng, mặt cắt: x là khoảng cách theo tay phải người nhìn, y là cao độ.</summary>
+    public sealed record ThongTinHinh(LoaiHinhVe Loai, int Tang, Core.QuyTac.Diem2 HuongNhin);
+
+    /// <summary>Mốc cao độ có mũi tên bên trái mặt đứng, mặt cắt, kèm tên các mốc cùng cao độ.</summary>
+    public sealed record MocCaoDo(double Z, IReadOnlyList<string> Ten);
+
     /// <summary>Một tờ bản vẽ: các thực thể vẽ trong không gian mô hình, khung giấy đã phóng theo tỷ lệ.</summary>
     public sealed class ToBanVe
     {
@@ -151,6 +164,8 @@ namespace NhaXuong.Drawing.TrungGian
         public Diem GocGiay { get; set; }
         public double RongGiay { get; set; }
         public double CaoGiay { get; set; }
+        /// <summary>null: tờ không phải mặt bằng, mặt đứng, mặt cắt (chi tiết, thống kê…).</summary>
+        public ThongTinHinh? Hinh { get; set; }
         public List<ThucThe> ThucThe { get; } = new();
         public Dictionary<string, KhoiVe> Khoi { get; } = new();
         public List<string> GhiChuBoCuc { get; } = new();

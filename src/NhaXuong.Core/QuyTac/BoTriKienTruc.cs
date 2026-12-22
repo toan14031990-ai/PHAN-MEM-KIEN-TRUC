@@ -72,6 +72,7 @@ namespace NhaXuong.Core.QuyTac
             DungMai();
             DatCuaTroi();
             if (vp != null) DatCuaVanPhong(vp);
+            ApSuaTayCua();
             GanMaCua();
             KiemTraCua();
             DungNen();
@@ -254,7 +255,7 @@ namespace NhaXuong.Core.QuyTac
                 _kq.Tuong.Add(new TuongDinhVi
                 {
                     Ma = $"VN-{i + 1}", Loai = LoaiTuong.VachNgan, Truc = truc, Dau = a, Cuoi = b, PhapTuyenTrong = (b - a).DonVi.Xoay90,
-                    Day = v.Day, VatLieu = DoiVatLieu(v.VatLieu), CaoXay = v.Cao, Nguon = p,
+                    Day = v.Day, VatLieu = DoiVatLieu(v.VatLieu), CaoXay = v.Cao, Nguon = p, TangTu = Math.Max(1, v.Tang), TangDen = Math.Max(1, v.Tang),
                 });
             }
         }

@@ -26,6 +26,7 @@ namespace NhaXuong.Drawing.BanVe
 
         protected MoHinhKienTruc KT => _m.KienTruc;
         protected MoHinhMai Mai => _m.KienTruc.Mai;
+        protected override ThongTinHinh? HinhCuaTo => new(this is MatCat ? LoaiHinhVe.MatCat : LoaiHinhVe.MatDung, 0, _n);
         /// <summary>Toạ độ ngang trên hình chiếu của điểm mặt bằng.</summary>
         protected double U(Diem2 p) => p.Nhan(_r);
         protected double U(double x, double y) => U(new Diem2(x, y));
@@ -223,7 +224,8 @@ namespace NhaXuong.Drawing.BanVe
                 _to.Them(new ToMau("KT-COTCAO", new[] { P(x, z[i]), P(x - b, z[i] + h * cao), P(x + b, z[i] + h * cao) }, MauToMau.Dac) { Nhom = nhom });
                 Duong("KT-COTCAO", P(x, z[i]), P(x, z[i] + h * 5.1 * _s), nhom);
                 Duong("KT-COTCAO", P(x - b, z[i] + h * gach), P(x + 7.8 * _s, z[i] + h * gach), nhom);
-                Them(new Chu { Lop = "KT-COTCAO-CHU", NoiDung = CaoDo(z[i]), ViTri = P(x + 0.8 * _s, z[i] + h * (gach + 0.5 * _s)), ChieuCao = CoChuCaoDo * _s, CanLe = h > 0 ? CanLe.TraiDuoi : CanLe.TraiTren, KieuChu = "NX_GHICHU", Nhom = nhom });
+                Them(new Chu { Lop = "KT-COTCAO-CHU", NoiDung = CaoDo(z[i]), ViTri = P(x + 0.8 * _s, z[i] + h * (gach + 0.5 * _s)), ChieuCao = CoChuCaoDo * _s, CanLe = h > 0 ? CanLe.TraiDuoi : CanLe.TraiTren, KieuChu = "NX_GHICHU", Nhom = nhom,
+                    DoiTuong = new MocCaoDo(z[i], _cotCao.Where(c => Math.Round(c.Z) == z[i]).Select(c => c.Ten).Distinct().ToList()) });
             }
         }
 
@@ -408,7 +410,7 @@ namespace NhaXuong.Drawing.BanVe
                     });
                 _to.Khoi[ten] = k;
             }
-            _to.Them(new ChenKhoi { Lop = "KT-MD-CUA", TenKhoi = ten, ViTri = new Diem(h.XMin, h.YMin) });
+            _to.Them(new ChenKhoi { Lop = "KT-MD-CUA", TenKhoi = ten, ViTri = new Diem(h.XMin, h.YMin), DoiTuong = c });
         }
 
         public const string KhoiCuaDung = "NX_CUADUNG_";

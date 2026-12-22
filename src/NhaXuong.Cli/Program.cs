@@ -41,6 +41,9 @@ Cách dùng:
                                                    văn phòng BTCT) và xuất BỘ BẢN VẼ KẾT CẤU DXF KC-01…: MB móng,
                                                    chi tiết móng, MB định vị cột, sơ đồ khung ngang, MB kết cấu
                                                    mái, hệ giằng cột, chi tiết liên kết, thép BTCT, thống kê
+  nhaxuong dongbo <tep.json> --cad <ban_ve.dwg|dxf>  Nhập lại bản vẽ đã SỬA TAY trong AutoCAD: đọc chỗ dời / thêm / bớt cửa, cột, vách,
+                                                   trục, cao độ trên mặt bằng, mặt đứng, mặt cắt rồi cập nhật mô hình
+                                                   (xem: nhaxuong dongbo --help)
   nhaxuong kiemtra <tep.json> [tuỳ chọn]           Chỉ kiểm tra dữ liệu nhập (in tóm tắt kết cấu)
   nhaxuong taitrong <tep.json> --xuat <tep.xlsx|thu_muc>  Lập tải trọng + tổ hợp (TCVN 2737:2023), xuất Excel + CSV
                                                    (xem: nhaxuong taitrong --help)
@@ -112,6 +115,7 @@ Tuỳ chọn riêng của lệnh xuat:
                 if (args[0] == "mota") return LenhNhapNhanh.ChayMoTa(args.Skip(1).ToArray());
             }
             catch (ArgumentException ex) { Console.Error.WriteLine(ex.Message); return 1; }
+            if (args[0] == "dongbo") return LenhDongBo.Chay(args.Skip(1).ToArray());
             if (args[0] == "ifc") return LenhIfc.Chay(args.Skip(1).ToArray());
             if (args[0] == "revit") return LenhRevit.Chay(args.Skip(1).ToArray());
             try
@@ -133,6 +137,9 @@ Tuỳ chọn riêng của lệnh xuat:
             }
             catch (ArgumentException ex) { Console.Error.WriteLine(ex.Message); return 1; }
         }
+
+        /// <summary>Vẽ lại bộ bản vẽ kiến trúc, dùng sau khi nhập bản vẽ sửa tay.</summary>
+        internal static int VeLai(string tep, string thuMuc) => Ve(tep, new Dictionary<string, string?> { ["o"] = thuMuc, ["gop"] = null });
 
         private static int SaiLenh(string l) { Console.Error.WriteLine($"Không có lệnh '{l}'.\n\n" + HuongDan); return 1; }
 

@@ -21,6 +21,7 @@ namespace NhaXuong.Drawing.BanVe
 
         private MoHinhKienTruc KT => _m.KienTruc;
         private MoHinhMai Mai => _m.KienTruc.Mai;
+        protected override ThongTinHinh? HinhCuaTo => new(LoaiHinhVe.MatBang, 1, default);
         protected override string TieuDeTo => TenBanVe;
         protected override string KyHieuTo() => _tc.KyHieu ?? "";
         /// <summary>Kích thước tính từ mép ngoài tường như bản vẽ mẫu; mái canopy, ghi chú nằm trong vùng chú thích.</summary>

@@ -77,6 +77,9 @@ namespace NhaXuong.Core.GiaoDien
             DaThayDoi?.Invoke();
         }
 
+        /// <summary>Nhận mô hình đã sửa từ bên ngoài (nhập bản vẽ CAD sửa tay); vẫn là phương án và tệp đang mở, chưa lưu.</summary>
+        public void NhanMoHinh(CongTrinh ct) => Thay(ct, true);
+
         public void TaoMoi()
         {
             Thay(new CongTrinh(), false);

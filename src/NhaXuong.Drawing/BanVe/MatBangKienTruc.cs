@@ -45,6 +45,7 @@ namespace NhaXuong.Drawing.BanVe
         public List<(string TieuDe, double[] Rong, List<string[]> Hang)> BangThem { get; } = new();
         /// <summary>Vẽ thêm sau nội dung mặt bằng, toạ độ mô hình (mm thật); dùng ToBanVe.Giay(mm giấy) để đổi cỡ chữ.</summary>
         public Action<ToBanVe>? VeThem { get; set; }
+        protected override ThongTinHinh? HinhCuaTo => new(LoaiHinhVe.MatBang, Tang, default);
         protected override string KyHieuTo() => _tc.KyHieu ?? (string.IsNullOrWhiteSpace(_m.CongTrinh.ThongTin.MaHoSo) ? "" : _m.CongTrinh.ThongTin.MaHoSo + "-") + (_tangVp is int t ? $"KT-{t + 2:00}" : LaTangTren ? $"KT-02.{Tang}" : "KT-02");
         protected override int TyLeInLonNhat => LaVp ? 100 : base.TyLeInLonNhat;
         protected override IReadOnlyList<int> TyLeUuTien => LaVp ? new[] { 50, 100 } : _c.TyLeUuTien;
@@ -251,14 +252,14 @@ namespace NhaXuong.Drawing.BanVe
                     {
                         // Tường bao theo mẫu: hai nét, tô gạch 45°; nét tôn/panel cách mép ngoài 50 mm.
                         _to.Them(new ToMau("KT-TUONG-HATCH", bien, MauToMau.GachCheo) { TyLeMau = BuocHatchGach });
-                        _to.Them(new DaTuyen("KT-TUONG-BAO", bien, true));
+                        _to.Them(new DaTuyen("KT-TUONG-BAO", bien, true) { DoiTuong = w });
                         if (w.PhanTren != LoaiTamBaoChe.Khong)
                             _to.Them(new DuongThang("KT-TUONG-BAO-TON", D(w.DiemTai(a) - n * (w.Day / 2 - 50)), D(w.DiemTai(b) - n * (w.Day / 2 - 50))));
                         continue;
                     }
                     var (mau, kc, lop) = KieuTo(w.VatLieu);
                     _to.Them(new ToMau(lop, bien, mau) { TyLeMau = kc });
-                    _to.Them(new DaTuyen(w.VatLieu switch { VatLieuCat.Panel => "KT-VACH-PANEL", VatLieuCat.ThachCao => "KT-VACH-KHAC", _ => "KT-TUONG" }, bien, true));
+                    _to.Them(new DaTuyen(w.VatLieu switch { VatLieuCat.Panel => "KT-VACH-PANEL", VatLieuCat.ThachCao => "KT-VACH-KHAC", _ => "KT-TUONG" }, bien, true) { DoiTuong = w });
                 }
             }
         }
@@ -400,7 +401,7 @@ namespace NhaXuong.Drawing.BanVe
                 if (ma != null || c.CatTuong(CaoCatCua)) _to.Them(new ChenKhoi
                 {
                     Lop = ThuVienCua.LopChen(c.Loai), TenKhoi = ThuVienCua.TenKhoi(c.Ma), ViTri = D(c.Tam), Goc = Math.Atan2(c.Huong.Y, c.Huong.X) * 180 / Math.PI,
-                    LatX = c.BanLe == BanLeCua.Phai, LatY = latY,
+                    LatX = c.BanLe == BanLeCua.Phai, LatY = latY, DoiTuong = c,
                 });
 
                 // Mã cửa đặt phía không có cánh mở: cửa đi → ngược phía cánh; cửa cuốn/trượt (có ram) → phía trong, ngoài hộp cuốn; cửa sổ → phía ngoài.

@@ -755,6 +755,11 @@
    "donVi": "mm",
    "goiY": ""
   },
+  "kienTruc.vachNgan[].tang": {
+   "nhan": "Tầng đặt vách",
+   "donVi": "",
+   "goiY": "1 = tầng trệt"
+  },
   "kienTruc.cua": {
    "nhan": "Cửa",
    "donVi": "",
@@ -2096,7 +2101,8 @@
   "schemaVersion",
   "cauKien",
   "ketCau.daThietKe",
-  "ketCau.cotThep"
+  "ketCau.cotThep",
+  "kienTruc.suaTay"
  ],
  "trang": [
   {

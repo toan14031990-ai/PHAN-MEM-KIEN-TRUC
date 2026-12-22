@@ -32,6 +32,9 @@ namespace NhaXuong.Core.MoHinh
 
         /// <summary>Khu vệ sinh trong xưởng: mỗi khu tự chia hai phòng WC NAM / WC NỮ, có vách và cửa (chưa bố trí thiết bị).</summary>
         public List<KhuVeSinhKhaiBao> KhuVeSinh { get; set; } = new();
+
+        /// <summary>Các chỗ sửa tay trên bản vẽ CAD đã nhập ngược lại (cửa, cột). null = chưa có.</summary>
+        public SuaTayKhaiBao? SuaTay { get; set; }
     }
 
     /// <summary>Một khu vệ sinh: góc đặt tại giao trục (TuTrucNgang, TuTrucDoc), dài theo chiều dài nhà, rộng theo chiều rộng nhà.</summary>
@@ -96,6 +99,8 @@ namespace NhaXuong.Core.MoHinh
         public VatLieuVach VatLieu { get; set; } = VatLieuVach.GachRong;
         public double Day { get; set; } = 110;
         public double Cao { get; set; } = 3000;
+        /// <summary>Tầng đặt vách (1 = tầng trệt).</summary>
+        public int Tang { get; set; } = 1;
     }
 
     public sealed class ToaDoKhaiBao { public double X { get; set; } public double Y { get; set; } }

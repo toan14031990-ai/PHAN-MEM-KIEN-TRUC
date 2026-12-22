@@ -17,7 +17,7 @@ namespace NhaXuong.GiaoDien
     /// xem trước bản vẽ, danh sách kiểm tra (nhấp đúp để tới ô lỗi) và tuỳ chọn vẽ. Đóng bằng nút vẽ thì
     /// <see cref="Form.DialogResult"/> = OK; đọc <see cref="PhuongAn"/>, <see cref="TuyChon"/>.
     /// </summary>
-    public sealed class HopThoaiNhaXuong : Form
+    public sealed partial class HopThoaiNhaXuong : Form
     {
         public PhuongAnNhap PhuongAn { get; }
         public TuyChonVe TuyChon { get; }
@@ -262,6 +262,7 @@ namespace NhaXuong.GiaoDien
             var dong = new Button { Text = "Đóng", Width = 90, Height = 30 };
             dong.Click += (_, _) => { DialogResult = DialogResult.Cancel; Close(); };
             k.Controls.Add(_nutVe);
+            k.Controls.Add(DungNutNhapCad());
             k.Controls.Add(dong);
             CancelButton = dong;
             return k;
