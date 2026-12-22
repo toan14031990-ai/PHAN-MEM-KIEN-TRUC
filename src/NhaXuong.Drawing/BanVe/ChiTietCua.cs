@@ -38,7 +38,7 @@ namespace NhaXuong.Drawing.BanVe
 
         private static string[] Nhan(NhomCua n) => new[]
         {
-            $"{BangThongKeCua.TenLoai(n.Loai)} {n.Rong:0} × {n.Cao:0}",
+            $"{BangThongKeCua.TenLoai(n.Loai, n.Rong)} {n.Rong:0} × {n.Cao:0}",
             $"SL: {n.SoLuong}" + (Math.Abs(n.CaoDoBau) > 0.5 ? " – bậu " + (n.CaoDoBau / 1000).ToString("+0.000;-0.000", CultureInfo.InvariantCulture) : ""),
             n.VatLieu,
         }.Where(d => d.Length > 0).ToArray();
@@ -144,7 +144,7 @@ namespace NhaXuong.Drawing.BanVe
                 }
                 default: // cửa đi 1/2 cánh, thoát hiểm
                 {
-                    bool hai = n.Loai is LoaiCua.CuaDi2Canh || n.Rong >= 2400;
+                    bool hai = CuaDinhVi.LaHaiCanh(n.Loai, n.Rong);
                     g.HinhChuNhat(L, x0 + e, y0, w - 2 * e, h - e);
                     int k = hai ? 2 : 1;
                     for (int i = 0; i < k; i++)

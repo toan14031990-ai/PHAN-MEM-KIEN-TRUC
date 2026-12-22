@@ -204,7 +204,7 @@ namespace NhaXuong.Drawing.BanVe
 
         private (MauToMau Mau, double KhoangCach, string Lop) KieuTo(VatLieuCat v) => v switch
         {
-            VatLieuCat.GachDac => (MauToMau.GachCheo, 0.7 * _s, "KT-TUONG-HATCH"),
+            VatLieuCat.GachDac => (MauToMau.GachCheo, BuocHatchGach, "KT-TUONG-HATCH"),
             VatLieuCat.GachRong => (MauToMau.GachCheo, 1.4 * _s, "KT-TUONG-HATCH"),
             VatLieuCat.Block => (MauToMau.LuoiCheo, 1.2 * _s, "KT-TUONG-HATCH"),
             VatLieuCat.ThachCao => (MauToMau.GachCheo, 2.5 * _s, "KT-TUONG-HATCH"),
@@ -248,7 +248,8 @@ namespace NhaXuong.Drawing.BanVe
                     var bien = new[] { w.DiemTai(a) - n * (w.Day / 2), w.DiemTai(b) - n * (w.Day / 2), w.DiemTai(b) + n * (w.Day / 2), w.DiemTai(a) + n * (w.Day / 2) }.Select(D).ToList();
                     if (w.Loai == LoaiTuong.BaoChe && w.CaoXay > 0)
                     {
-                        // Tường bao theo mẫu: hai nét, không tô; nét tôn/panel cách mép ngoài 50 mm.
+                        // Tường bao theo mẫu: hai nét, tô gạch 45°; nét tôn/panel cách mép ngoài 50 mm.
+                        _to.Them(new ToMau("KT-TUONG-HATCH", bien, MauToMau.GachCheo) { TyLeMau = BuocHatchGach });
                         _to.Them(new DaTuyen("KT-TUONG-BAO", bien, true));
                         if (w.PhanTren != LoaiTamBaoChe.Khong)
                             _to.Them(new DuongThang("KT-TUONG-BAO-TON", D(w.DiemTai(a) - n * (w.Day / 2 - 50)), D(w.DiemTai(b) - n * (w.Day / 2 - 50))));

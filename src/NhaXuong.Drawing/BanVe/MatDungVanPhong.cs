@@ -118,6 +118,8 @@ namespace NhaXuong.Drawing.BanVe
             // Cửa, vách kính
             foreach (var (h, c) in _lo)
             {
+                DongKhoiCua(h, c, "_VP", () =>
+                {
                 DaTuyen("KT-MD-CUA", DaGiac.TuHop(h), true);
                 const string L = "KT-MD-CUA-CT";
                 double e = Math.Min(50, h.Rong / 10);
@@ -132,8 +134,9 @@ namespace NhaXuong.Drawing.BanVe
                 else
                 {
                     HinhChuNhat(L, h.XMin + e, h.YMin, h.XMax - e, h.YMax - e);
-                    if (c.Loai == LoaiCua.CuaDi2Canh || c.Rong >= 1400) Duong(L, P(h.Tam.X, h.YMin), P(h.Tam.X, h.YMax - e));
+                    if (CuaDinhVi.LaHaiCanh(c.Loai, c.Rong)) Duong(L, P(h.Tam.X, h.YMin), P(h.Tam.X, h.YMax - e));
                 }
+                });
                 double ch = _c.CoChu.MaCua * _s;
                 Them(new Chu { Lop = "KT-MD-CUA", NoiDung = c.Ma, ViTri = P(h.Tam.X, h.YMin - 1.1 * ch), ChieuCao = ch, CanLe = CanLe.Giua });
             }

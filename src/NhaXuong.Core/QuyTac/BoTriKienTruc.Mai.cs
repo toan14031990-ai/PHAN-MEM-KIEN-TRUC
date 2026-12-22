@@ -61,7 +61,8 @@ namespace NhaXuong.Core.QuyTac
 
             mai.KetCau = TinhKetCau();
             double i = mai.DoDoc / 100, H = k.CaoDoDinhCot;
-            mai.DayMaiDung = (q.XaGoCao + mai.DayTon) / mai.CosAlpha;
+            mai.DaySongTon = q.DaySongTon;
+            mai.DayMaiDung = (q.XaGoCao + mai.DaySongTon) / mai.CosAlpha;
             mai.DaySeno = 220;
 
             // Mép mái theo X: vươn qua mặt ngoài tường hồi.
@@ -167,6 +168,7 @@ namespace NhaXuong.Core.QuyTac
                 kc.KeoH = Math.Max(t.KeoBtctMin, Math.Ceiling(nhipMax / t.KeoBtctTyLe / 50) * 50); kc.KeoB = t.KeoBtctB;
                 kc.NguonKeo = $"sơ bộ h = L/{So(t.KeoBtctTyLe)} = {kc.KeoH:0} mm";
             }
+            kc.KeoThep = thep || t.KeoThepTrenCotBtct && _ct.KetCau?.Keo is not { H: > 0 } && keo == null && _ct.CauTruc.Count == 0;
             if (thep)
             {
                 kc.NachH = _ct.KetCau?.Nach is { H: > 0 } kn ? kn.H : Math.Ceiling(kc.KeoH * t.NachTyLe / 50) * 50;
@@ -424,7 +426,7 @@ namespace NhaXuong.Core.QuyTac
             if (mai.Luoi) mai.LopMai.Add(c.Luoi);
             mai.LopMai.Add(_q.Mai.XaGoMoTa);
             var kc = mai.KetCau;
-            mai.LopMai.Add(kc.LaThep ? $"Kèo thép tổ hợp I{kc.KeoH:0}x{kc.KeoB:0} ({kc.NguonKeo})" : $"Dầm mái BTCT {kc.KeoB:0}x{kc.KeoH:0} ({kc.NguonKeo})");
+            mai.LopMai.Add(kc.LaThep ? $"Kèo thép tổ hợp I{kc.KeoH:0}x{kc.KeoB:0} ({kc.NguonKeo})" : kc.KeoThep ? "Vì kèo thép tổ hợp tiết diện thay đổi trên cột BTCT (xem bản vẽ kết cấu)" : $"Dầm mái BTCT {kc.KeoB:0}x{kc.KeoH:0} ({kc.NguonKeo})");
             mai.LopNen = (_kt.CauTaoNen is { Count: > 0 } n ? n : c.Nen).ToList();
             mai.DayNen = c.DayNen;
         }

@@ -111,6 +111,15 @@ namespace NhaXuong.Core.QuyTac
         public bool CatTuong(double caoMatPhangCat) => Loai != LoaiCua.CuaTroi && CaoDoBau < caoMatPhangCat;
         public bool LaCuaDi => Loai is LoaiCua.CuaCuon or LoaiCua.CuaTruot or LoaiCua.CuaDi1Canh or LoaiCua.CuaDi2Canh or LoaiCua.CuaThoatHiem;
         public bool LaCuaXe => Loai is LoaiCua.CuaCuon or LoaiCua.CuaTruot;
+        /// <summary>Bề rộng nhỏ nhất của cửa đi mở quay hai cánh; hẹp hơn thì một cánh.</summary>
+        public const double RongHaiCanh = 1600;
+        /// <summary>Cửa đi mở quay có hai cánh hay không – dùng chung cho mặt bằng, mặt đứng, mặt cắt, thống kê.</summary>
+        public static bool LaHaiCanh(LoaiCua loai, double rong) => loai switch
+        {
+            LoaiCua.CuaDi2Canh or LoaiCua.CuaThoatHiem => rong >= RongHaiCanh,
+            LoaiCua.CuaDi1Canh => rong >= 2400,
+            _ => false,
+        };
         public (double A, double B) KhoangMo => (T - Rong / 2, T + Rong / 2);
     }
 

@@ -80,8 +80,8 @@ namespace NhaXuong.Drawing.TrungGian
     }
 
     /// <summary>Kiểu tô: đặc; gạch chéo 45° (khoảng cách = TyLeMau); lưới chéo 45°/135°; nét đứng (sóng tôn), nét ngang (mối nối panel),
-    /// gạch xây mặt đứng (cao một hàng = TyLeMau, viên dài gấp đôi, so le).</summary>
-    public enum MauToMau { Dac, GachCheo, LuoiCheo, NetDung, NetNgang, GachXay }
+    /// gạch xây mặt đứng (cao một hàng = TyLeMau, viên dài gấp đôi, so le), bê tông (mẫu BT-DA1X2 của bản vẽ mẫu, TyLeMau = 1 là đúng cỡ mẫu).</summary>
+    public enum MauToMau { Dac, GachCheo, LuoiCheo, NetDung, NetNgang, GachXay, BeTong }
 
     /// <summary>Cung tròn, góc tính bằng độ, ngược chiều kim đồng hồ từ GocDau đến GocCuoi.</summary>
     public sealed class CungTron : ThucThe

@@ -29,10 +29,13 @@ namespace NhaXuong.Drawing.BanVe
             LoaiCua.CuaThoatHiem => "Cửa thoát hiểm", LoaiCua.CuaSo => "Cửa sổ", LoaiCua.Louver => "Louver", _ => "Cửa trời",
         };
 
+        /// <summary>Tên loại kèm số cánh với cửa thoát hiểm.</summary>
+        public static string TenLoai(LoaiCua l, double rong) => TenLoai(l) + (l == LoaiCua.CuaThoatHiem ? CuaDinhVi.LaHaiCanh(l, rong) ? " 2 cánh" : " 1 cánh" : "");
+
         /// <summary>Các dòng bảng (dùng cho bản vẽ và kiểm thử): mã, loại, kích thước, bậu, số lượng, vị trí, vật liệu.</summary>
         public static List<string[]> Dong(MoHinhKienTruc kt) => kt.ThongKeCua.Select(n => new[]
         {
-            n.Ma, TenLoai(n.Loai), $"{n.Rong:0} × {n.Cao:0}",
+            n.Ma, TenLoai(n.Loai, n.Rong), $"{n.Rong:0} × {n.Cao:0}",
             Math.Abs(n.CaoDoBau) < 0.5 ? "±0.000" : (n.CaoDoBau / 1000).ToString("+0.000;-0.000", CultureInfo.InvariantCulture),
             n.SoLuong.ToString(CultureInfo.InvariantCulture), ViTri(n), n.VatLieu,
         }).ToList();
@@ -109,7 +112,7 @@ namespace NhaXuong.Drawing.BanVe
                 if (c != 0 || r == 0 || r > den - tu) return;
                 var n = nhom[tu + r - 1];
                 // Ký hiệu: chèn block của mã, thu nhỏ vừa ô (chiều dài lớn nhất gồm cánh mở/hộp cuốn).
-                double dai = n.Rong * (n.Loai == LoaiCua.CuaTruot ? 2.1 : 1.3), sau = Math.Max(n.Day, 1) + (n.Loai is LoaiCua.CuaDi1Canh ? n.Rong : n.Loai is LoaiCua.CuaDi2Canh or LoaiCua.CuaThoatHiem ? n.Rong / 2 : 500);
+                double dai = n.Rong * (n.Loai == LoaiCua.CuaTruot ? 2.1 : 1.3), sau = Math.Max(n.Day, 1) + (n.Loai is LoaiCua.CuaDi1Canh or LoaiCua.CuaDi2Canh or LoaiCua.CuaThoatHiem ? CuaDinhVi.LaHaiCanh(n.Loai, n.Rong) ? n.Rong / 2 : n.Rong : 500);
                 double k = Math.Min((wo - 6) / dai, (ho - 4) / sau);
                 double tx = n.Loai == LoaiCua.CuaTruot ? x + wo / 2 - 0.25 * n.Rong * k : x + wo / 2;
                 double ty = y + ho / 2 - (sau / 2 - Math.Max(n.Day, 1) / 2) * k;

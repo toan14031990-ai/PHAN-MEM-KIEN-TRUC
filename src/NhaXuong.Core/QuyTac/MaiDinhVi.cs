@@ -92,6 +92,8 @@ namespace NhaXuong.Core.QuyTac
     public sealed class KetCauSoBo
     {
         public bool LaThep { get; set; } = true;
+        /// <summary>Bản vẽ kiến trúc thể hiện kèo thép: khung thép, hoặc cột bê tông đỡ kèo thép như bản vẽ mẫu (khi chưa nhập, chưa tính dầm mái BTCT).</summary>
+        public bool KeoThep { get; set; } = true;
         public double KeoH { get; set; }
         public double KeoB { get; set; }
         public double NachH { get; set; }
@@ -187,6 +189,8 @@ namespace NhaXuong.Core.QuyTac
         public KetCauSoBo KetCau { get; set; } = new();
         /// <summary>Chiều dày từ mặt trên kèo đến mặt tôn, đo theo phương đứng.</summary>
         public double DayMaiDung { get; set; }
+        /// <summary>Chiều dày tấm mái kể trên lưng xà gồ, vuông góc mái (mm).</summary>
+        public double DaySongTon { get; set; }
         public double CaoDoDinhCot { get; set; }
         public List<CaoDoMoc> CaoDo { get; set; } = new();
         /// <summary>Khe hở cầu trục đã kiểm tra (mốc 3), một mục mỗi cầu trục hợp lệ.</summary>

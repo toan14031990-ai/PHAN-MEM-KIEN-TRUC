@@ -442,6 +442,13 @@ namespace NhaXuong.AutoCAD
 
         public void To(string lop, IReadOnlyList<Diem> bien, MauToMau mau, double tyLeMau)
         {
+            if (mau == MauToMau.BeTong)
+            {
+                // Mẫu BT-DA1X2 = cốt liệu AR-CONC + nét chéo 45°; máy không có tệp .pat của mẫu vẫn vẽ được.
+                To(lop, bien, MauToMau.GachCheo, 95.25 * tyLeMau);
+                ToMauCoSan(lop, bien, "AR-CONC", tyLeMau);
+                return;
+            }
             var h = new Hatch { Layer = Lop(lop) };
             Them(h);
             h.Associative = false;
@@ -462,6 +469,22 @@ namespace NhaXuong.AutoCAD
                     h.PatternScale = tyLeMau / 203.2;
                     h.SetHatchPattern(HatchPatternType.PreDefined, "AR-B816"); break;
             }
+            DongBien(h, bien);
+        }
+
+        private void ToMauCoSan(string lop, IReadOnlyList<Diem> bien, string ten, double tyLe)
+        {
+            var h = new Hatch { Layer = Lop(lop) };
+            Them(h);
+            h.Associative = false;
+            h.SetHatchPattern(HatchPatternType.PreDefined, ten);
+            h.PatternScale = tyLe;
+            h.SetHatchPattern(HatchPatternType.PreDefined, ten);
+            DongBien(h, bien);
+        }
+
+        private static void DongBien(Hatch h, IReadOnlyList<Diem> bien)
+        {
             var pts = new Point2dCollection();
             var phinh = new DoubleCollection();
             foreach (var d in bien) { pts.Add(new Point2d(d.X, d.Y)); phinh.Add(0); }

@@ -35,7 +35,7 @@ namespace NhaXuong.Tests
             return ct;
         }
 
-        private static double DayMai(MoHinhMai m) => (m.KetCau.XaGoCao + m.DayTon) / m.CosAlpha;
+        private static double DayMai(MoHinhMai m) => (m.KetCau.XaGoCao + m.DaySongTon) / m.CosAlpha;
 
         // ───────────── cao độ, độ dốc ─────────────
 
@@ -414,6 +414,51 @@ namespace NhaXuong.Tests
             string Khoi(KhoiVe k) => string.Join("|", k.ThucThe.Select(t => t.Lop + (t is ToMau h ? $"{h.Mau}{h.TyLeMau}" + string.Join(";", h.Bien) : t is DaTuyen d ? string.Join(";", d.Dinh) : t.GetType().Name)));
             foreach (var g in hang.SelectMany(h => h).SelectMany(t => t.Khoi).GroupBy(k => k.Key))
                 Assert.Single(g.Select(k => Khoi(k.Value)).Distinct());
+        }
+
+        /// <summary>Mặt cắt theo mẫu xưởng: sàn có hatch bê tông, kèo thép 3 đoạn mỗi mái dốc nối bích bu lông, xà gồ Z, cửa đóng block.</summary>
+        [Fact]
+        public void MatCat_SanBeTong_KeoTheoMau_CuaDongKhoi()
+        {
+            var m = DungMau("mau5_btct_2tang_78x33.json");
+            var c = ChuanBanVe.MacDinh();
+            Assert.True(m.KienTruc.Mai.KetCau.KeoThep);
+            int i = m.KienTruc.MatCat.FindIndex(k => k.CatNgang);
+            var to = new MatCat(m, c, null, i).Tao();
+            int Dem(string ten) => to.ThucThe.OfType<ChenKhoi>().Count(k => k.TenKhoi == ten);
+            Assert.Equal(4, Dem("NX_KEO_NOI_TREN"));   // hai mái dốc, mỗi mái 3 đoạn
+            Assert.Equal(4, Dem("NX_KEO_NOI_DUOI"));
+            Assert.Equal(1, Dem("NX_KEO_DINH_TREN"));
+            Assert.Equal(2, Dem("NX_XAGO_BIEN"));
+            Assert.InRange(Dem("NX_XAGO_Z"), 24, 28);
+            double zSan = m.KienTruc.NhieuTang!.San[0].Z;
+            Assert.Contains(to.ThucThe.OfType<ToMau>(), h => h.Mau == MauToMau.BeTong && Hop.BaoQuanh(h.Bien) is var b && Math.Abs(b.YMax - zSan) < 1 && b.Rong > 30000);
+            Assert.DoesNotContain(to.ThucThe.OfType<DaTuyen>(), d => d.Lop.StartsWith("KT-MD-CUA"));
+            Assert.Contains(to.ThucThe.OfType<ChenKhoi>(), k => k.TenKhoi.StartsWith("NX_CUADUNG_"));
+        }
+
+        [Theory]
+        [InlineData(5000, 1)]
+        [InlineData(10000, 2)]
+        [InlineData(16500, 3)]
+        [InlineData(30000, 3)]
+        [InlineData(45000, 4)]
+        public void Keo_ChiaDoan_KhongQua12m(double dai, int soDoan)
+        {
+            var moc = MatCat.ViTriNoi(dai).Prepend(0).Append(1).ToList();
+            Assert.Equal(soDoan, moc.Count - 1);
+            for (int i = 1; i < moc.Count; i++) Assert.True((moc[i] - moc[i - 1]) * dai <= 12000);
+        }
+
+        [Theory]
+        [InlineData(1200, 1)]
+        [InlineData(1500, 1)]
+        [InlineData(1600, 2)]
+        public void CuaDi_MotCanhDuoi1600(double rong, int soCanh)
+        {
+            foreach (var l in new[] { LoaiCua.CuaDi2Canh, LoaiCua.CuaThoatHiem }) Assert.Equal(soCanh == 2, CuaDinhVi.LaHaiCanh(l, rong));
+            var k = ThuVienCua.MacDinh().TaoKhoi(new NhomCua { Ma = "X", Loai = LoaiCua.CuaThoatHiem, Rong = rong, Cao = 2200, Day = 220 }, 1200);
+            Assert.Equal(soCanh, k.ThucThe.OfType<CungTron>().Count());
         }
     }
 }

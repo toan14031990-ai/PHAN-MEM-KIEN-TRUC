@@ -372,7 +372,7 @@ namespace NhaXuong.Drawing.BanVe
                 double z = CotTangVp(t);
                 HinhChuNhat("KT-MD-NET", h.XMin, z - DaySanVp, h.XMax, z);
             }
-            foreach (var (o, c) in _loVp)
+            foreach (var (o, c) in _loVp) DongKhoiCua(o, c, "_VP", () =>
             {
                 DaTuyen("KT-MD-CUA", DaGiac.TuHop(o), true);
                 const string Lp = "KT-MD-CUA-CT";
@@ -388,9 +388,9 @@ namespace NhaXuong.Drawing.BanVe
                 else
                 {
                     HinhChuNhat(Lp, o.XMin + e, o.YMin, o.XMax - e, o.YMax - e);
-                    if (c.Loai == LoaiCua.CuaDi2Canh || c.Rong >= 1400) Duong(Lp, P(o.Tam.X, o.YMin), P(o.Tam.X, o.YMax - e));
+                    if (CuaDinhVi.LaHaiCanh(c.Loai, c.Rong)) Duong(Lp, P(o.Tam.X, o.YMin), P(o.Tam.X, o.YMax - e));
                 }
-            }
+            });
         }
 
         /// <summary>Dốc xe lên cao chạy trước mặt dọc này: bản dốc, lan can, khung đỡ BTCT (vẽ đè lên tường phía sau).</summary>

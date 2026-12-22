@@ -376,7 +376,38 @@ namespace NhaXuong.Drawing.BanVe
         }
 
         /// <summary>Vẽ một cửa nhìn chính diện (mặt đứng, mặt cắt) theo block cửa của mẫu, không ghi mã.</summary>
-        protected void VeCuaDung(Hop h, CuaDinhVi c)
+        /// <summary>Cửa trên mặt đứng, mặt cắt: mỗi mã cửa một block, gốc ở góc dưới trái lỗ cửa.</summary>
+        protected void VeCuaDung(Hop h, CuaDinhVi c) => DongKhoiCua(h, c, "", () => VeNetCuaDung(h, c));
+
+        /// <summary>Đóng các nét do <paramref name="ve"/> vẽ thành block <see cref="KhoiCuaDung"/> + mã cửa rồi chèn vào chỗ cũ.</summary>
+        protected void DongKhoiCua(Hop h, CuaDinhVi c, string duoi, Action ve)
+        {
+            // Nan cửa cuốn, lá louver thưa ra ở tỷ lệ nhỏ nên block của tỷ lệ đó mang tên riêng.
+            string ten = KhoiCuaDung + ThuVienCua.TenKhoi(c.Ma).Substring("NX_CUA_".Length) + duoi + (_s > 166 && c.Loai is (LoaiCua.CuaCuon or LoaiCua.Louver) ? "_" + _s.ToString("0") : "");
+            int dau = _to.ThucThe.Count;
+            ve();
+            var net = _to.ThucThe.Skip(dau).ToList();
+            _to.ThucThe.RemoveRange(dau, net.Count);
+            if (!_to.Khoi.ContainsKey(ten))
+            {
+                Diem V(Diem d) => new(Math.Round(d.X - h.XMin, 3), Math.Round(d.Y - h.YMin, 3));
+                var k = new KhoiVe { Ten = ten, RongX = h.Rong, CaoY = h.Cao };
+                foreach (var t in net)
+                    k.ThucThe.Add(t switch
+                    {
+                        DuongThang d => new DuongThang(d.Lop, V(d.Dau), V(d.Cuoi)),
+                        DaTuyen d => new DaTuyen(d.Lop, d.Dinh.Select(V), d.Kin),
+                        ToMau m => new ToMau(m.Lop, m.Bien.Select(V), m.Mau) { TyLeMau = m.TyLeMau },
+                        _ => throw new InvalidOperationException("Nét cửa không đóng được thành block: " + t.GetType().Name),
+                    });
+                _to.Khoi[ten] = k;
+            }
+            _to.Them(new ChenKhoi { Lop = "KT-MD-CUA", TenKhoi = ten, ViTri = new Diem(h.XMin, h.YMin) });
+        }
+
+        public const string KhoiCuaDung = "NX_CUADUNG_";
+
+        private void VeNetCuaDung(Hop h, CuaDinhVi c)
         {
             // Ba nét phản quang chéo trong ô kính.
             void Kinh(double a, double z0, double b2, double z1)
@@ -451,7 +482,7 @@ namespace NhaXuong.Drawing.BanVe
                     default:
                     {
                         HinhChuNhat(L, h.XMin + e, h.YMin, h.XMax - e, h.YMax - e);
-                        bool hai = c.Loai is LoaiCua.CuaDi2Canh or LoaiCua.CuaTruot || c.Rong >= 2400;
+                        bool hai = c.Loai == LoaiCua.CuaTruot || CuaDinhVi.LaHaiCanh(c.Loai, c.Rong);
                         if (hai) Duong(L, P(h.Tam.X, h.YMin), P(h.Tam.X, h.YMax - e));
                         // Nét khuất chữ V chỉ phía bản lề của từng cánh.
                         double za = h.YMin + 60, zb = h.YMax - e - 60, zg = (za + zb) / 2;

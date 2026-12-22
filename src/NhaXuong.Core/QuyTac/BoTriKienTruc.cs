@@ -299,6 +299,7 @@ namespace NhaXuong.Core.QuyTac
         {
             var p = w.Ngang ? new Diem2(sTheGioi, w.Dau.Y) : new Diem2(w.Dau.X, sTheGioi);
             double t = w.ThamSo(p);
+            if (loai == LoaiCua.CuaDi2Canh && !CuaDinhVi.LaHaiCanh(loai, rong)) { loai = LoaiCua.CuaDi1Canh; vatLieu = vatLieu?.Replace("2 cánh", "1 cánh"); }
             var c = new CuaDinhVi
             {
                 Loai = loai, Rong = rong, Cao = cao, CaoDoBau = bau ?? _q.CaoDoBau(loai), VatLieu = vatLieu ?? _q.VatLieuCua(loai),

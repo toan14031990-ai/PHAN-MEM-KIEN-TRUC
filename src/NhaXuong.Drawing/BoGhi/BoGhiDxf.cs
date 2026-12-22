@@ -343,6 +343,7 @@ namespace NhaXuong.Drawing.BoGhi
             {
                 MauToMau.Dac => HatchPattern.Solid,
                 MauToMau.GachCheo or MauToMau.LuoiCheo => MauNet(h.Mau == MauToMau.LuoiCheo),
+                MauToMau.BeTong => MauBeTongDxf(),
                 _ => MauMatDung(h.Mau),
             };
             if (h.Mau is MauToMau.GachCheo or MauToMau.LuoiCheo) mau.Angle = 45;
@@ -356,6 +357,18 @@ namespace NhaXuong.Drawing.BoGhi
             var ds = new List<HatchPatternLineDefinition> { new() { Angle = 0, Origin = Vector2.Zero, Delta = new Vector2(0, 1) } };
             if (luoi) ds.Add(new HatchPatternLineDefinition { Angle = 90, Origin = Vector2.Zero, Delta = new Vector2(0, 1) });
             return new HatchPattern(luoi ? "NX_LUOI" : "NX_GACH", ds, luoi ? "Lưới chéo" : "Gạch chéo") { Type = HatchType.Custom };
+        }
+
+        private static HatchPattern MauBeTongDxf()
+        {
+            var ds = new List<HatchPatternLineDefinition>();
+            foreach (var n in MauBtDa1x2.Net)
+            {
+                var l = new HatchPatternLineDefinition { Angle = n[0], Origin = new Vector2(n[1], n[2]), Delta = new Vector2(n[3], n[4]) };
+                for (int i = 5; i < n.Length; i++) l.DashPattern.Add(n[i]);
+                ds.Add(l);
+            }
+            return new HatchPattern(MauBtDa1x2.Ten, ds, "Bê tông đá 1x2") { Type = HatchType.Custom };
         }
 
         /// <summary>Mẫu mặt đứng: nét đứng / nét ngang cách 1 đơn vị; gạch xây hàng cao 1, viên dài 2, so le nửa viên.</summary>

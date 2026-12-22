@@ -27,6 +27,8 @@ namespace NhaXuong.Core.CauHinh
         public QuyTacTamLaySang TamLaySang { get; set; } = new();
         /// <summary>Chiều cao xà gồ mái, mm (cộng vào chiều dày kết cấu mái để tính mặt mái).</summary>
         public double XaGoCao { get; set; } = 200;
+        /// <summary>Chiều dày tấm mái (cả sóng tôn) trên lưng xà gồ, mm; bản vẽ mẫu 30.</summary>
+        public double DaySongTon { get; set; } = 30;
         public string XaGoMoTa { get; set; } = "Xà gồ C200x50x20x2,0 mạ kẽm, a = 1200";
 
         public double DoDocMin(LoaiTonMai l) => DoDocToiThieu.TryGetValue(l.ToString(), out var v) ? v : 0;
@@ -110,6 +112,8 @@ namespace NhaXuong.Core.CauHinh
         public double NachTyLe { get; set; } = 1.8;
         public double NachDaiTyLeNhip { get; set; } = 0.1;
         /// <summary>Dầm mái BTCT: h = nhịp / KeoBtctTyLe.</summary>
+        /// <summary>Khung cột BTCT: vẽ kèo thép (mẫu xưởng) thay cho dầm mái BTCT sơ bộ.</summary>
+        public bool KeoThepTrenCotBtct { get; set; } = true;
         public double KeoBtctTyLe { get; set; } = 20;
         public double KeoBtctMin { get; set; } = 500;
         public double KeoBtctB { get; set; } = 300;

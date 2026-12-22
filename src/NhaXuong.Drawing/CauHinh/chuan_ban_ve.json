@@ -458,6 +458,14 @@
       "moTa": "Mũi tên ký hiệu lớp cấu tạo M1, S1, n1"
     },
     {
+      "ten": "KT-XAGO",
+      "tenXuat": "03_TOKENEC. XA GO",
+      "mau": 37,
+      "kieuNet": "Continuous",
+      "netIn": 13,
+      "moTa": "Bu lông bắt xà gồ trên mặt cắt"
+    },
+    {
       "ten": "KT-MAI-VIEN",
       "tenXuat": "14.DTC-TON-PK",
       "mau": 4,

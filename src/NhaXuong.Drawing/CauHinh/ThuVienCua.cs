@@ -81,7 +81,7 @@ namespace NhaXuong.Drawing.CauHinh
                 D(LopCua, x + d * 70, h + 100, x + d * 70, h + dai - 100);
                 e.Add(new CungTron(LopCua, new Diem(x + d * 50, h), dai, d > 0 ? 0 : 90, d > 0 ? 90 : 180));
             }
-            switch (cfg.Kieu)
+            switch (cfg.Kieu == "Canh" ? CuaDinhVi.LaHaiCanh(n.Loai, W) ? "Canh2" : "Canh1" : cfg.Kieu)
             {
                 case "Canh1":
                     Khuon(-W / 2, 1); Khuon(W / 2, -1);
@@ -142,7 +142,7 @@ namespace NhaXuong.Drawing.CauHinh
 
         private static string KieuMacDinh(LoaiCua l) => l switch
         {
-            LoaiCua.CuaDi1Canh => "Canh1", LoaiCua.CuaDi2Canh or LoaiCua.CuaThoatHiem => "Canh2", LoaiCua.CuaCuon => "Cuon",
+            LoaiCua.CuaDi1Canh => "Canh1", LoaiCua.CuaDi2Canh or LoaiCua.CuaThoatHiem => "Canh", LoaiCua.CuaCuon => "Cuon",
             LoaiCua.CuaTruot => "Truot", LoaiCua.CuaSo => "So", LoaiCua.Louver => "Louver", _ => "Troi",
         };
     }

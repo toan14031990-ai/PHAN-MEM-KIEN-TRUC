@@ -34,6 +34,9 @@ namespace NhaXuong.Drawing.BanVe
     /// <summary>Phần dùng chung của các tờ mặt bằng: chọn tỷ lệ và bố cục, khung, đầu trục, chuỗi kích thước tự tránh chữ, bảng, khung tên.</summary>
     public abstract class MatBangCoSo
     {
+        /// <summary>Bước nét tô tường gạch như mẫu xưởng (ANSI31 tỷ lệ 500 = 62,5 mm thật); tỷ lệ nhỏ thì thưa ra để in không bít.</summary>
+        protected double BuocHatchGach => Math.Max(62.5, 0.35 * _s);
+
         protected readonly MoHinhDaDung _m;
         protected readonly ChuanBanVe _c;
         protected readonly TuyChonMatBang _tc;
