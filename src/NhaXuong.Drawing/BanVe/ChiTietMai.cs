@@ -181,7 +181,7 @@ namespace NhaXuong.Drawing.BanVe
 
         private ToBanVe MatCatMang(MangXoiDinhVi mx)
         {
-            var h = new Hinh { Ten = "MẶT CẮT MÁNG THOÁT NƯỚC MÁI", S = _c.Quy(10) };
+            var h = new Hinh { Ten = "CHI TIẾT MÁNG NƯỚC – MẶT CẮT", S = _c.Quy(10) };
             double W = mx.Rong, H = mx.Sau, kx = W / 330, ky = H / 345, i = Mai.DoDoc / 100;
             var ong = mx.Ong.FirstOrDefault();
             double dOng = ong?.DuongKinh ?? 110;
@@ -230,7 +230,7 @@ namespace NhaXuong.Drawing.BanVe
             h.GhiChu.Add(("THÉP ĐỠ MÁNG L50×2 @1200; " + vl.ToUpperInvariant() + $", RỘNG {W:0}, SÂU {H:0}, DỐC {So(mx.DoDoc)}% VỀ ỐNG", new(-278 * kx, -6)));
             h.GhiChu.Add(($"ỐNG THOÁT NƯỚC MÁI {(ong?.VatLieu ?? "PVC").ToUpperInvariant()} D{dOng:0}", new(xc + dOng / 2, -400)));
             h.GhiChu.Add(("TÔN TƯỜNG", new(-27, -480)));
-            h.GhiChu.Add(("CỘT THÉP", new(110, -560)));
+            h.GhiChu.Add((Mai.KetCau.LaThep ? "CỘT THÉP" : "CỘT BTCT", new(110, -560)));
             h.GhiChu.Add(("VÌ KÈO THÉP", new(1000, Yk(1000) - hKeo * 0.85)));
             h.Cd.Add((new Diem2(0, H), CaoDo(mx.CaoDoMieng) + " (MIỆNG MÁNG)"));
             h.Cd.Add((new Diem2(0, 0), CaoDo(mx.CaoDoMieng - H) + " (ĐÁY MÁNG)"));
@@ -239,7 +239,7 @@ namespace NhaXuong.Drawing.BanVe
 
         private ToBanVe TietDienMang(MangXoiDinhVi mx)
         {
-            var h = new Hinh { Ten = "TIẾT DIỆN MÁNG NƯỚC", S = _c.Quy(5) };
+            var h = new Hinh { Ten = "CHI TIẾT MÁNG NƯỚC – TIẾT DIỆN", S = _c.Quy(5) };
             double W = mx.Rong, H = mx.Sau, kx = W / 330, ky = H / 345;
             var p = DuongMang(W, H);
             Pl(h, LCat, false, p);
@@ -302,7 +302,7 @@ namespace NhaXuong.Drawing.BanVe
             h.GhiChu.Add(("KE GÓC", new(92, 20)));
             h.GhiChu.Add(("TÔN TƯỜNG", new(8, -190)));
             h.GhiChu.Add(("DẦM THÉP", new(395, -100)));
-            h.GhiChu.Add(("CỘT BTCT", new(352, -420)));
+            h.GhiChu.Add((Mai.KetCau.LaThep ? "CỘT THÉP" : "CỘT BTCT", new(352, -420)));
             h.GhiChu.Add(("XÀ GỒ TƯỜNG", new(60, -460)));
             return Dong(h);
         }

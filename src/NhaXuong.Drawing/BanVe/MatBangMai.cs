@@ -27,6 +27,7 @@ namespace NhaXuong.Drawing.BanVe
         /// <summary>Kích thước tính từ mép ngoài tường như bản vẽ mẫu; mái canopy, ghi chú nằm trong vùng chú thích.</summary>
         protected override Hop HopNha => new(-BaoChe, -BaoChe, DaiNha + BaoChe, RongNha + BaoChe);
 
+        protected override IEnumerable<double> TrucCatQuaKichThuoc(bool theoX) => (theoX ? Luoi.TrucNgang : Luoi.TrucDoc).Select(t => t.ToaDo);
         /// <summary>Chữ số của kích thước tổng nằm giữa đường kích thước và đầu trục bên trái: chừa thêm một dòng chữ.</summary>
         private double ThemDauTrucTrai => _c.CoChu.KichThuoc + _c.KichThuoc.KhoangCachChu;
 
@@ -307,6 +308,13 @@ namespace NhaXuong.Drawing.BanVe
                             thu.Add((new Diem(x, y), new Diem(x, yv), new Diem(x + ra * w, yv)));
                         }
                     }
+                if (ngang) // hai đầu đều vướng: ghi phía ngoài canopy, đường dẫn đi từ mép ngoài ra
+                    foreach (var lui in new[] { 0.5, 0.3, 0.7, 0.15, 0.85 })
+                        foreach (int p in new[] { 1, -1 })
+                        {
+                            double x = h.XMin + h.Rong * lui, y = n.Y < 0 ? h.YMin : h.YMax, yv = y + Math.Sign(n.Y) * (n.Y < 0 ? 6 : 2.5) * _s;
+                            thu.Add((new Diem(x, y), new Diem(x, yv), new Diem(x + p * w, yv)));
+                        }
                 foreach (var (dich, gay, vai) in thu)
                 {
                     var hop = new Hop(Math.Min(gay.X, vai.X), gay.Y - 0.3 * _s, Math.Max(gay.X, vai.X), gay.Y + 0.6 * _s + ch * 2);

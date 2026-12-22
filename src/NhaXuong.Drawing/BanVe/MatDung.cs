@@ -100,6 +100,7 @@ namespace NhaXuong.Drawing.BanVe
                 if (!_lo.Any(l => l.Hop.Cat(hc))) _canopy.Add(hc);
             }
             _mepNha = (_u0Nha, _u1Nha);
+            ChuanBiPhuKienBen(_u0Nha, _u1Nha);
             foreach (var (h, _) in _lo.Where(l => l.Cua.Tang == 1 && !(l.Cua.Loai == LoaiCua.Louver && l.Hop.YMin > 3000))) { _mepCua.Add(h.XMin); _mepCua.Add(h.XMax); }
 
             // Cao độ
@@ -504,30 +505,16 @@ namespace NhaXuong.Drawing.BanVe
                 ToVung("KT-CANOPY", DaGiac.TuHop(new Hop(h.XMin, h.YMin + h.Cao * 0.55, h.XMax, h.YMax)), Array.Empty<Hop>(), MauToMau.NetDung, Math.Max(200, 0.6 * _sIn));
                 Duong("KT-CANOPY", P(h.XMin, h.YMin + h.Cao * 0.55), P(h.XMax, h.YMin + h.Cao * 0.55));
             }
-            // Canopy của hai mặt bên nhìn nghiêng: nhô ra ngoài mép nhà.
-            var md = _c.MatDung;
-            foreach (var c in PhuKienMau.Canopy(_m, _c).Where(c => Math.Abs(c.PhapTuyen.Nhan(_r)) > 0.5))
-            {
-                double h = c.PhapTuyen.Nhan(_r) > 0 ? 1 : -1, u = h > 0 ? _u1Nha : _u0Nha;
-                double z0 = c.ZDay, z1 = z0 + md.CanopyCao, v = md.CanopyVuon;
-                DaTuyen("KT-CANOPY", new[] { P(u, z0), P(u + h * v, z0), P(u + h * v, z1 - 250), P(u + h * (v - 200), z1 - 80), P(u, z1) }, false);
-            }
+            // Canopy, thang của hai mặt bên nhìn nghiêng: nhô ra ngoài mép nhà.
+            VePhuKienBen();
             if (PhuKienMau.ThangLenMai(_m, _c) is not { } t) return;
-            double z = t.ZDinh, r = md.ThangRong / 2; const string L = "KT-THANGSAT";
+            double z = t.ZDinh, r = _c.MatDung.ThangRong / 2; const string L = "KT-THANGSAT";
             if (_doc && t.PhiaDau == _phiaDau)
             {
                 double u = UOf(t.X);
                 foreach (var d in new[] { -r, r }) { Duong(L, P(u + d, 0), P(u + d, z)); Duong(L, P(u + d - Math.Sign(d) * 50, 0), P(u + d - Math.Sign(d) * 50, z)); }
                 for (double y = 300; y < z - 1; y += 300) Duong(L, P(u - r + 50, y), P(u + r - 50, y));
                 for (double y = 2500; y < z; y += 750) HinhChuNhat(L, u - r - 130, y, u + r + 130, y + 60);
-            }
-            else if (!_doc)
-            {
-                double h = UOf(1) - UOf(0) > 0 == t.PhiaDau ? -1 : 1, u = h < 0 ? _u0Nha : _u1Nha;
-                foreach (var d in new[] { 350.0, 410.0 }) Duong(L, P(u + h * d, 0), P(u + h * d, z));
-                foreach (var d in new[] { 560.0, 710.0, 860.0, 1100.0 }) Duong(L, P(u + h * d, 2500), P(u + h * d, z));
-                for (double y = 2500; y <= z + 1; y += 750) Duong(L, P(u + h * 350, Math.Min(y, z)), P(u + h * 1100, Math.Min(y, z)));
-                for (double y = 1200; y < z - 1000; y += 2400) HinhChuNhat(L, Math.Min(u, u + h * 350), y, Math.Max(u, u + h * 350), y + 60);
             }
         }
 

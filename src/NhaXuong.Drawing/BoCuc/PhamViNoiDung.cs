@@ -89,8 +89,16 @@ namespace NhaXuong.Drawing.BoCuc
                     foreach (var q in Vong(c.Tam, c.BanKinh)) yield return b.Ap(q);
                     break;
                 case CungTron a:
-                    foreach (var q in Vong(a.Tam, a.BanKinh)) yield return b.Ap(q);
+                {
+                    // Chỉ phần cung có vẽ, không lấy cả vòng tròn (cánh cửa quét 90° sát mép tờ).
+                    double quet = ((a.GocCuoi - a.GocDau) % 360 + 360) % 360;
+                    if (quet < 1e-9) quet = 360;
+                    var goc = new List<double> { a.GocDau, a.GocDau + quet };
+                    for (double g = Math.Ceiling(a.GocDau / 15) * 15; g < a.GocDau + quet; g += 15) goc.Add(g);
+                    foreach (double g in goc)
+                        yield return b.Ap(new TrungGian.Diem(a.Tam.X + a.BanKinh * Math.Cos(g * Math.PI / 180), a.Tam.Y + a.BanKinh * Math.Sin(g * Math.PI / 180)));
                     break;
+                }
                 case Chu c when !string.IsNullOrEmpty(c.NoiDung):
                 {
                     var h = DoDacChu.HopBao(c);

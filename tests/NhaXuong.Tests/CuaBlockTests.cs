@@ -105,6 +105,33 @@ namespace NhaXuong.Tests
         }
 
         [Fact]
+        public void LouverDauHoi_ThuocDungTangChuaNo()
+        {
+            var mo = DungMoHinh.Dung(Doc("mau5_btct_2tang_78x33.json")).MoHinh!;
+            var lv = mo.KienTruc.Cua.Where(c => c.Loai == LoaiCua.Louver).ToList();
+            Assert.NotEmpty(lv);
+            Assert.All(lv, c => { Assert.Equal(2, c.Tang); Assert.InRange(c.CaoDoBau, 0, 7000); });
+        }
+
+        [Fact]
+        public void ChieuNghi_GocNha_KeoSatTuongHoi()
+        {
+            var mo = DungMoHinh.Dung(Doc("mau5_btct_2tang_78x33.json")).MoHinh!;
+            var b = mo.KienTruc.NhieuTang!.Buong.OrderByDescending(x => x.X1).First();
+            var cn = mo.KienTruc.CauThang.First(c => c.Ma == b.Ma).ChieuNghi;
+            Assert.Equal(b.X1, cn.SelectMany(c => c.Bien).Max(p => p.X), 0);
+        }
+
+        [Fact]
+        public void PhamViCungTron_ChiTinhPhanCoVe()
+        {
+            var to = new ToBanVe { TyLe = 1, HeSoGiay = 1 };
+            to.Them(new CungTron("KT-CUA", new Diem(100, 100), 50, 180, 270));
+            var h = NhaXuong.Drawing.BoCuc.PhamViNoiDung.HopGiay(to)!.Value;
+            Assert.Equal(100, h.XMax, 3); Assert.Equal(100, h.YMax, 3); Assert.Equal(50, h.XMin, 3);
+        }
+
+        [Fact]
         public void CuaCuon_MacDinh6x6_ThuChoLotCotVaDam()
         {
             var cc = DungMoHinh.Dung(Doc("mau5_btct_2tang_78x33.json")).MoHinh!.KienTruc.Cua.Where(c => c.Loai == LoaiCua.CuaCuon).ToList();

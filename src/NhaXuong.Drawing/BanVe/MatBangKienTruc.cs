@@ -80,12 +80,12 @@ namespace NhaXuong.Drawing.BanVe
             }
         }
         private double D0(double s) => LaVp ? _c.KichThuoc.KhoangCachDenNha
-            : Math.Max(_c.MatBang.KhoangCachDenNha, Math.Max(Math.Max((KT.Nen.RongViaHe + KT.Nen.RongRanh) / s + 7, NgoaiNhaToiDa / s + 3), TamCapRaNgoai > 0 ? TamCapRaNgoai / s + 7 : 0));
+            : Math.Max(_c.MatBang.KhoangCachDenNha, Math.Max(Math.Max((KT.Nen.RongViaHe + KT.Nen.RongRanh) / s + 7, NgoaiNhaToiDa / s + (NgoaiDocXe > 0 ? 7 : 3)), TamCapRaNgoai > 0 ? TamCapRaNgoai / s + 7 : 0));
         private const double DaiKyHieu = 14;
 
         /// <summary>Phía trên và bên phải không có đầu trục, dim: chỉ chừa chỗ cho đoạn trục vượt, vỉa hè, ram, dốc xe, cánh cửa.</summary>
         private double ChanVuot(Phia phia, double s) => Math.Max(phia == Phia.Phai ? _c.MatBang.TrucVuotPhai : _c.MatBang.TrucVuotTren,
-            Math.Max(Math.Max((KT.Nen.RongViaHe + KT.Nen.RongRanh) / s + 7, NgoaiNhaToiDa / s + 3), TamCapRaNgoai > 0 ? TamCapRaNgoai / s + 7 : 0));
+            Math.Max(Math.Max((KT.Nen.RongViaHe + KT.Nen.RongRanh) / s + 7, NgoaiNhaToiDa / s + (NgoaiDocXe > 0 ? 7 : 3)), TamCapRaNgoai > 0 ? TamCapRaNgoai / s + 7 : 0));
 
         protected override double Chan(Phia phia, double s)
         {
@@ -230,6 +230,7 @@ namespace NhaXuong.Drawing.BanVe
             return hi > lo + 1 ? (lo, hi) : null;
         }
 
+        protected override IEnumerable<double> TrucCatQuaKichThuoc(bool theoX) => (theoX ? Luoi.TrucNgang : Luoi.TrucDoc).Select(t => t.ToaDo);
         private static Diem2 D2(Diem p) => new(p.X, p.Y);
 
         private void VeTuong()

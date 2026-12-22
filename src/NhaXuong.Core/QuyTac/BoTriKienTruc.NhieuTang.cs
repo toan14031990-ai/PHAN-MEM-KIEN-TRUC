@@ -384,7 +384,16 @@ namespace NhaXuong.Core.QuyTac
                     var v = new Diem2(0, phia);
                     var goc = new Diem2(dauNho ? xa - sDau : xb + sDau, yM);
                     string ma = "TN" + (++so);
-                    _thangXuong.Add((ma, mau, goc, u, v));
+                    // Góc nhà: tường hồi khép buồng thang nên chiếu nghỉ kéo tới sát tường hồi, không để hở lỗ sau chiếu nghỉ.
+                    var mauT = mau;
+                    double hoCn = satHoi ? Math.Abs(xHoi - (dauNho ? xb : xa)) : 0;
+                    if (hoCn > 1)
+                    {
+                        mauT = MauThangThoatNan(nt);
+                        mauT.ChieuNghi ??= new ChieuNghiKhaiBao();
+                        mauT.ChieuNghi.Sau = Math.Max(mauT.ChieuNghi.Sau ?? 0, mauT.RongVe!.Value) + hoCn;
+                    }
+                    _thangXuong.Add((ma, mauT, goc, u, v));
                     double bx0 = satHoi && !dauNho ? xHoi : xa - V, bx1 = satHoi && dauNho ? xHoi : xb + V;
                     var bt = new BuongThangDinhVi { Ma = ma, TrucDau = ngang[chon].Ten, X0 = bx0, X1 = bx1, Y0 = Math.Min(yMat, yCuoi + phia * V), Y1 = Math.Max(yMat, yCuoi + phia * V), ViTri = $"trục {m.Truc}, ô {ngang[chon].Ten}–{ngang[chon + soO].Ten}" };
                     kq.Buong.Add(bt);

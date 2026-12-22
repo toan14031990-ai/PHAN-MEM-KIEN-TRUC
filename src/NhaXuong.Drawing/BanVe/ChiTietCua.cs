@@ -31,9 +31,13 @@ namespace NhaXuong.Drawing.BanVe
         private double CoMa => _c.HeSoGiay == 1 ? 3.5 : _c.CoChu.MaCua;
         private double CoNhan => _c.Co(2.2);
 
+        /// <summary>Bậu cao hơn mức này (louver sát mái) vẽ rút ngắn có dấu ngắt, số kích thước vẫn ghi đúng.</summary>
+        private const double BauVeToiDa = 2000, BauRutNgan = 1200;
+        private static double BauVe(NhomCua n) => n.CaoDoBau > BauVeToiDa ? BauRutNgan : Math.Max(0, n.CaoDoBau);
+
         private (double W, double H) KichThuocO(NhomCua n, double s)
         {
-            double w = n.Rong / s, h = (n.Cao + Math.Max(0, n.CaoDoBau)) / s;
+            double w = n.Rong / s, h = (n.Cao + BauVe(n)) / s;
             double wNhan = Nhan(n).Max(d => DoDacChu.ChieuRong(d, CoNhan));
             return (Math.Max(LeTrai + w + 4, wNhan + 2), LeTren + h + LeDuoi);
         }
@@ -99,7 +103,7 @@ namespace NhaXuong.Drawing.BanVe
         private void VeO(ToBanVe to, ToGiay g, NhomCua n, double x, double y, double s)
         {
             var (wO, hO) = KichThuocO(n, s);
-            double w = n.Rong / s, h = n.Cao / s, bau = Math.Max(0, n.CaoDoBau) / s;
+            double w = n.Rong / s, h = n.Cao / s, bau = BauVe(n) / s;
             double x0 = x + LeTrai + Math.Max(0, (wO - LeTrai - 4 - w) / 2), ySan = y + LeDuoi, y0 = ySan + bau;
             // Nền / sàn và tường hai bên (nét mảnh)
             g.Duong("KT-MD-NET", x0 - 4, ySan, x0 + w + 4, ySan);
@@ -116,22 +120,12 @@ namespace NhaXuong.Drawing.BanVe
                     break;
                 }
                 case LoaiCua.Louver:
-                    g.HinhChuNhat(L, x0 + e, y0 + e, w - 2 * e, h - 2 * e);
-                    for (double z = y0 + e + Math.Max(100 / s, 0.6); z < y0 + h - e - 0.3; z += Math.Max(100 / s, 0.6)) g.Duong(L, x0 + e, z, x0 + w - e, z);
-                    break;
                 case LoaiCua.CuaSo:
-                {
-                    g.HinhChuNhat(L, x0 + e, y0 + e, w - 2 * e, h - 2 * e);
-                    int k = Math.Max(1, (int)Math.Round(n.Rong / 900));
-                    for (int i = 1; i < k; i++) { double u = x0 + w * i / k; g.Duong(L, u, y0 + e, u, y0 + h - e); }
-                    // Chiều mở cánh (nét đứt): đỉnh tam giác ở phía bản lề.
-                    for (int i = 0; i < k; i++)
-                    {
-                        double a = x0 + w * i / k + e, b = x0 + w * (i + 1) / k - e;
-                        g.Duong("KT-CUA-KHUAT", a, y0 + e, (a + b) / 2, y0 + h - e); g.Duong("KT-CUA-KHUAT", (a + b) / 2, y0 + h - e, b, y0 + e);
-                    }
+                    // Cùng nét với mặt đứng, mặt cắt (theo mẫu).
+                    HinhDungCoSo.NetCuaDung(new Hop(0, 0, n.Rong, n.Cao), n.Loai, n.HaiCanh, to.TyLeIn,
+                        (lop, a, b) => g.Duong(lop, x0 + a.X / s, y0 + a.Y / s, x0 + b.X / s, y0 + b.Y / s),
+                        (lop, d, kin) => to.Them(new DaTuyen(lop, d.Select(p => to.TuGiay(x0 + p.X / s, y0 + p.Y / s)), kin)));
                     break;
-                }
                 case LoaiCua.CuaTruot:
                 {
                     g.HinhChuNhat(L, x0 + e, y0, w / 2 + e, h - e);
@@ -183,6 +177,12 @@ namespace NhaXuong.Drawing.BanVe
                     Lop = "KT-KICHTHUOC", Goc = 90, KieuKichThuoc = _c.KichThuoc.Ten, Diem1 = M(x0 - 1, a), Diem2 = M(x0 - 1, b),
                     DiemDuongKichThuoc = M(xd, (a + b) / 2), ViTriChu = M(xd - lech, (a + b) / 2),
                 };
+                if (i == 0 && bau > 0.01 && n.CaoDoBau > BauVeToiDa)
+                {
+                    k.NoiDungChu = n.CaoDoBau.ToString("0", CultureInfo.InvariantCulture);
+                    double yn = a + (b - a) * 0.2; // dấu ngắt trên đường kích thước
+                    foreach (var d in new[] { -0.5, 0.5 }) g.Duong("KT-KICHTHUOC", xd - 1.3, yn + d - 0.6, xd + 1.3, yn + d + 0.6);
+                }
                 // Đoạn ngắn (bậu thấp): đưa chữ ra ngoài phía dưới.
                 if ((b - a) < DoDacChu.ChieuRong(k.ChuHienThi, ch) + 1) k.ViTriChu = M(xd - lech, a - DoDacChu.ChieuRong(k.ChuHienThi, ch) / 2 - 1);
                 to.Them(k);

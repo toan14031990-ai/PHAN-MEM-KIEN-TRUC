@@ -26,6 +26,7 @@ namespace NhaXuong.Drawing.BanVe
         protected override double Chan(Phia phia, double s) => phia is Phia.Trai or Phia.Duoi ? ChanNgoai : ChanTrong;
         protected override Hop HopNha => HopNhaCoVp;
 
+        protected override IEnumerable<double> TrucCatQuaKichThuoc(bool theoX) => (theoX ? Luoi.TrucNgang : Luoi.TrucDoc).Select(t => t.ToaDo);
         protected override void VeNoiDung()
         {
             TaoKhoiCot();
