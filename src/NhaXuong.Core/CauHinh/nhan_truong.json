@@ -2205,6 +2205,7 @@
    "nhom": [
     {
      "duongDan": "kienTruc",
+     "hienSan": true,
      "chiGom": [
       "mauCua",
       "tuDongBoTriCua",

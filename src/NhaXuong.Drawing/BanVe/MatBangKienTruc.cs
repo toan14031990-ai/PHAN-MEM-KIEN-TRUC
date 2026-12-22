@@ -106,6 +106,7 @@ namespace NhaXuong.Drawing.BanVe
             if (!LaVp && !LaTangTren) VeKheNhiet();
             VeCot(coMa: false, loc: c => TrongVung(new Diem2(c.X, c.Y), 300));
             VeCua();
+            VeTenSanDo();
             if (Tang == 1) VeTamCap();
             VeThietBiVeSinh();
             // Kích thước trong nhà vẽ TRƯỚC tên phòng: tên phòng tự dời tránh đường kích thước (phòng hẹp 4 m ở văn phòng 24 m sâu).

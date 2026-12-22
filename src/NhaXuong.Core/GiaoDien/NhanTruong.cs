@@ -30,6 +30,8 @@ namespace NhaXuong.Core.GiaoDien
     {
         public string DuongDan { get; set; } = "";
         public List<string>? ChiGom { get; set; }
+        /// <summary>Mở trang là hiện sẵn các ô, không cần đánh dấu "Có khai báo" (đối tượng còn trống được tạo rỗng, kết quả như chưa khai).</summary>
+        public bool HienSan { get; set; }
         public List<string>? BoQua { get; set; }
     }
 

@@ -23,6 +23,8 @@ namespace NhaXuong.AutoCAD
         private readonly Database _db;
         private readonly Transaction _tr;
         private readonly bool _laBanVeDangMo;
+        /// <summary>Model space chưa có gì khi bắt đầu vẽ: bản vẽ mới, được dọn layout mặc định.</summary>
+        private bool _banVeTrong;
         private ChuanBanVe _c = null!;
         private BlockTableRecord _dich = null!;
         private BlockTableRecord? _khoiDang;
@@ -61,6 +63,7 @@ namespace NhaXuong.AutoCAD
             _c = chuan;
             _dich = Mo<BlockTableRecord>(SymbolUtilityServices.GetBlockModelSpaceId(_db), OpenMode.ForWrite);
             bool trong = _dich.Cast<ObjectId>().FirstOrDefault().IsNull;
+            _banVeTrong = trong;
             if (trong)
             {
                 // Bản vẽ trống: đặt đơn vị mm, LTSCALE như bộ ghi DXF. Bản vẽ đã có nội dung thì không đổi biến hệ thống của người dùng.
@@ -315,9 +318,44 @@ namespace NhaXuong.AutoCAD
                 // Kích hoạt một lần để AutoCAD khởi tạo khung nhìn tổng của layout (LAYOUTCREATEVIEWPORT đã tắt nên không sinh viewport thừa).
                 try { lm.CurrentLayout = tenThat; }
                 catch (Autodesk.AutoCAD.Runtime.Exception ex) { NhatKy.Add($"Không kích hoạt được layout {tenThat}: {ex.Message} (mở layout bằng tay nếu viewport chưa hiện)."); }
+                DatKhungNhinTong(lay, rong, cao);
             }
             _dich = Mo<BlockTableRecord>(lay.BlockTableRecordId, OpenMode.ForWrite);
             LayoutDaTao.Add(tenThat);
+        }
+
+        /// <summary>Khung nhìn tổng của layout (viewport số 1, AutoCAD tự sinh theo cỡ cửa sổ) thu về đúng tờ giấy, để phạm vi paper space bằng khổ giấy.</summary>
+        private void DatKhungNhinTong(Layout lay, double rong, double cao)
+        {
+            try
+            {
+                var ds = lay.GetViewports();
+                if (ds == null || ds.Count == 0) return;
+                var vp = Mo<Viewport>(ds[0], OpenMode.ForWrite);
+                vp.CenterPoint = new Point3d(rong / 2, cao / 2, 0);
+                vp.Width = rong; vp.Height = cao;
+                vp.ViewCenter = new Point2d(rong / 2, cao / 2);
+                vp.ViewHeight = cao;
+            }
+            catch (Autodesk.AutoCAD.Runtime.Exception ex) { NhatKy.Add($"Không chỉnh được khung nhìn tổng của layout {lay.LayoutName}: {ex.Message}"); }
+        }
+
+        /// <summary>Bỏ Layout1, Layout2 AutoCAD tạo sẵn. Chỉ làm khi bản vẽ trống lúc bắt đầu, đã có layout của hồ sơ và layout đó không chứa gì ngoài viewport.</summary>
+        private void DonLayoutMacDinh()
+        {
+            if (!_banVeTrong || LayoutDaTao.Count == 0) return;
+            var dict = Mo<DBDictionary>(_db.LayoutDictionaryId);
+            foreach (var ten in new[] { "Layout1", "Layout2" })
+            {
+                if (!dict.Contains(ten) || LayoutDaTao.Contains(ten)) continue;
+                try
+                {
+                    var btr = Mo<BlockTableRecord>(Mo<Layout>(dict.GetAt(ten)).BlockTableRecordId);
+                    if (btr.Cast<ObjectId>().Any(id => Mo<DBObject>(id) is not Viewport)) continue;
+                    LayoutManager.Current.DeleteLayout(ten);
+                }
+                catch (Autodesk.AutoCAD.Runtime.Exception ex) { NhatKy.Add($"Không xoá được layout trống {ten}: {ex.Message}"); }
+            }
         }
 
         /// <summary>Khổ giấy của layout: máy in "DWG To PDF.pc3", khổ ISO full bleed theo kích thước, đơn vị mm, monochrome.ctb.</summary>
@@ -549,6 +587,7 @@ namespace NhaXuong.AutoCAD
             {
                 HostApplicationServices.WorkingDatabase = _db;
                 foreach (var t in _chuCanCanLe) t.AdjustAlignment(_db);
+                DonLayoutMacDinh();
             }
             finally { HostApplicationServices.WorkingDatabase = cu; }
         }

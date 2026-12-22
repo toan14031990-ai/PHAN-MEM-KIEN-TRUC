@@ -167,7 +167,7 @@ namespace NhaXuong.Core.QuyTac
                         if (Vuong(m, a, b)) continue;
                         var w = TuongMat(m, (a + b) / 2); if (w == null) continue;
                         var (fa, fb) = KhoangTrong(w, a, b);
-                        double r = Math.Min(cfg.CuaCuonDauHoi.Rong, LamXuong100(fb - fa));
+                        double r = Math.Min(cfg.CuaCuonDauHoi.Rong, LamXuong100(fb - fa - 200)); // chừa 100 mỗi bên đến mặt cột cho ray cửa
                         if (r < cfg.RongToiThieu) continue;
                         TaoCuaCuon(cfg.CuaCuonDauHoi, r, m, w, Lam50((fa + fb) / 2), nguon);
                         break;
@@ -185,7 +185,7 @@ namespace NhaXuong.Core.QuyTac
                     if (_kq.NhieuTang?.DocXe?.Truc == m.Truc || Vuong(m, a, b)) continue;
                     var w = TuongMat(m, (a + b) / 2); if (w == null) continue;
                     var (fa, fb) = KhoangTrong(w, a, b);
-                    double r = Math.Min(cfg.CuaCuonDauHoi.Rong, LamXuong100(fb - fa));
+                    double r = Math.Min(cfg.CuaCuonDauHoi.Rong, LamXuong100(fb - fa - 200)); // chừa 100 mỗi bên đến mặt cột cho ray cửa
                     if (r >= 3000) TaoCuaCuon(cfg.CuaCuonDauHoi, r, m, w, TamO(a, b, fa, fb, r), nguon);
                 }
             foreach (var m in _mat.Where(x => x.TheoX))
