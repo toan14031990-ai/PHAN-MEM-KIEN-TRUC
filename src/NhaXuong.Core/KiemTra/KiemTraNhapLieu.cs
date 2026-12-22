@@ -10,7 +10,7 @@ namespace NhaXuong.Core.KiemTra
     /// <summary>Kiểm tra dữ liệu nhập. Mỗi thông báo bằng tiếng Việt và chỉ rõ ô sai theo đường dẫn JSON.</summary>
     public static class KiemTraNhapLieu
     {
-        public static DanhSachThongBao KiemTra(CongTrinh ct, QuyTacThietKe qt)
+        public static DanhSachThongBao KiemTra(CongTrinh ct, QuyTacThietKe qt, QuyTacKienTruc? qkt = null)
         {
             var tb = new DanhSachThongBao();
             var gh = qt.GioiHanNhapLieu;
@@ -89,7 +89,7 @@ namespace NhaXuong.Core.KiemTra
 
             if (tb.CoLoi) return tb; // Không dựng được lưới để kiểm tra tham chiếu trục.
 
-            var buoc = coBuoc ? k.BuocCot! : ChiaBuoc.ChiaDeu(k.ChiaBuoc!.ChieuDaiTong, k.ChiaBuoc.BuocMongMuon, ChiaBuoc.LuiTrucBien(k));
+            var buoc = coBuoc ? k.BuocCot! : ChiaBuoc.TuDong(ct, qt, qkt);
             var luoiChinh = LuoiTruc.Dung(buoc, k.Nhip!);
 
             // Trục phụ

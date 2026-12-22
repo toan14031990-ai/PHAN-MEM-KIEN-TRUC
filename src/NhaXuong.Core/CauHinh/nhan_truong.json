@@ -139,7 +139,7 @@
   "khoiNha.chiaBuoc.buocMongMuon": {
    "nhan": "BƯỚC CỘT",
    "donVi": "mm",
-   "goiY": ""
+   "goiY": "Bước mong muốn, phần mềm chia đều theo chiều dài nhà. Xưởng nhiều tầng: bước nhỏ quá thì tự nới cho đủ chỗ đặt thang bộ dọc tường"
   },
   "khoiNha.caoDoDinhCot": {
    "nhan": "NHẬP CHIỀU CAO (cao độ đỉnh cột)",
