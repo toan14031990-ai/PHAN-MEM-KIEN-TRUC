@@ -63,7 +63,7 @@ namespace NhaXuong.Core.QuyTac
             qt ??= QuyTacThietKe.MacDinh();
             qkt ??= QuyTacKienTruc.MacDinh();
             qkc ??= QuyTacKetCau.MacDinh();
-            var tb = KiemTraNhapLieu.KiemTra(ct, qt);
+            var tb = KiemTraNhapLieu.KiemTra(ct, qt, qkt);
             if (tb.CoLoi) return new KetQuaDung { ThongBao = tb };
             qt = ApDungTietDienCot(ct, qt, tb);
 
@@ -77,9 +77,9 @@ namespace NhaXuong.Core.QuyTac
             else
             {
                 double lui = ChiaBuoc.LuiTrucBien(k);
-                buoc = ChiaBuoc.ChiaDeu(k.ChiaBuoc!.ChieuDaiTong, k.ChiaBuoc.BuocMongMuon, lui);
+                buoc = ChiaBuoc.TuDong(ct, qt, qkt, tb);
                 double deu = k.ChiaBuoc.ChieuDaiTong / buoc.Count;
-                tb.ThongTin("khoiNha.chiaBuoc", $"Chia {DinhDang.Met(k.ChiaBuoc.ChieuDaiTong)} thành {buoc.Count} bước × {DinhDang.Met(deu)}{(lui > 0 ? $" (phủ bì tường, trục biên lùi vào {DinhDang.Mm(lui)})" : "")}.");
+                tb.ThongTin("khoiNha.chiaBuoc", $"Chia {DinhDang.Met(k.ChiaBuoc!.ChieuDaiTong)} thành {buoc.Count} bước × {DinhDang.Met(deu)}{(lui > 0 ? $" (phủ bì tường, trục biên lùi vào {DinhDang.Mm(lui)})" : "")}.");
                 if (!ChiaBuoc.LaQuyChuan(deu, qt) || !ChiaBuoc.LaBoiSo(deu, qt.BuocCotBoiSo))
                     ChiaBuoc.KiemTraQuyChuan(new[] { deu }, qt, "khoiNha.chiaBuoc.buocMongMuon", tb, coChiSo: false);
             }

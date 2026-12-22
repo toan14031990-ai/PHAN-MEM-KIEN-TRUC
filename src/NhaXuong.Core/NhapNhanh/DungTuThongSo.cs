@@ -100,6 +100,13 @@ namespace NhaXuong.Core.NhapNhanh
                     KheNhiet = new KheNhietKhaiBao { CheDo = CheDoKheNhiet.Khong },
                 },
             };
+            // Xưởng nhiều tầng: bước cột phải đủ chứa buồng thang, tính trước để văn phòng và khoang giằng theo đúng lưới trục.
+            if (vao.SoTangXuong is int tangX && tangX >= 2)
+            {
+                ct.KhoiNha.NhieuTang = new NhieuTangKhaiBao { SoTang = tangX, ChieuCaoTang = new List<double> { vao.ChieuCaoTangXuong ?? QuyTac.QuyTacNhieuTang.ChieuCaoTang } };
+                dsBuoc = ChiaBuoc.TuDong(ct, QuyTacThietKe.MacDinh(), qkt);
+                soBuoc = dsBuoc.Count;
+            }
             if (vao.Ten == null) md.Add("ten");
             if (vao.VungGio == null) { md.Add("vungGio"); tb.ThongTin("vungGio", "Chưa nhập vùng gió: tạm lấy II-B. Hãy nhập theo địa điểm xây dựng (TCVN 2737:2023 phụ lục F)."); }
             if (vao.DangDiaHinh == null) md.Add("dangDiaHinh");

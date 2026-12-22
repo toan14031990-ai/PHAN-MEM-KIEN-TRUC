@@ -63,6 +63,11 @@ namespace NhaXuong.Core.QuyTac
         public const double RongVeThang = 1500;
         /// <summary>Theo thang bộ của bản vẽ mẫu xưởng: giếng thang 300, chiếu tới sâu 2100, vách gạch 220.</summary>
         public const double GiengThang = 300, SauChieuToi = 2100, DayVachThang = 220;
+        /// <summary>Phần bước cột chừa cho hai nửa cột khi tính bước đủ chứa buồng thang; nhà chỉ có vài bước thì thang phải nằm ở ô đầu nhà,
+        /// cộng thêm phần trục biên và cột góc lùi vào.</summary>
+        public const double ChuaCotOThang = 450, ChuaThemODauNha = 250;
+        /// <summary>Bước cột lớn nhất được tự chọn khi nới bước cho lọt buồng thang.</summary>
+        public const double BuocCotToiDaTuNoi = 12000;
         /// <summary>Cửa sổ buồng thang trên tường bao, cạnh cửa ra ngoài (theo ảnh mẫu buồng thang tầng 1): rộng, cách mép cửa.</summary>
         public const double RongCuaSoThang = 2000, CachCuaSoThang = 900;
         /// <summary>Nhãn giới hạn chịu lửa của cửa từ sàn vào buồng thang (theo ảnh mẫu và yêu cầu của người dùng).</summary>

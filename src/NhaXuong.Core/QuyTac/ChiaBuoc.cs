@@ -30,6 +30,32 @@ namespace NhaXuong.Core.QuyTac
             return ds;
         }
 
+        /// <summary>Số bước nhiều nhất chia đều <paramref name="tong"/> mà mỗi bước vẫn ≥ <paramref name="can"/>; 0 nếu không có cách chia hợp lý.</summary>
+        public static int SoBuocChoThang(double tong, double can)
+        {
+            if (can <= 0) return 0;
+            int n = (int)Math.Floor(tong / can + 1e-9);
+            while (n >= 1 && !DuChoThang(tong, n, can)) n--;
+            return n >= 1 && tong / n <= QuyTacNhieuTang.BuocCotToiDaTuNoi ? n : 0;
+        }
+
+        private static bool DuChoThang(double tong, int n, double can) => tong / n >= can + (n <= 3 ? QuyTacNhieuTang.ChuaThemODauNha : 0) - 0.5;
+
+        /// <summary>Bước cột của nhà khai theo <c>chiaBuoc</c>: chia đều gần bước mong muốn; xưởng nhiều tầng thì nới bước cho đủ chứa buồng thang nằm dọc tường ngoài.</summary>
+        public static List<double> TuDong(CongTrinh ct, QuyTacThietKe qt, QuyTacKienTruc? qkt = null, DanhSachThongBao? tb = null)
+        {
+            var k = ct.KhoiNha; var cb = k.ChiaBuoc!;
+            double lui = LuiTrucBien(k), tong = cb.ChieuDaiTong;
+            var ds = ChiaDeu(tong, cb.BuocMongMuon, lui);
+            double can = BoTriKienTruc.BuocCotChoThang(ct, qt, qkt ?? QuyTacKienTruc.MacDinh()), deu = tong / ds.Count;
+            if (can <= 0 || DuChoThang(tong, ds.Count, can)) return ds;
+            int n = SoBuocChoThang(tong, can);
+            if (n == 0) return ds;   // nhà quá ngắn: giữ bước mong muốn, phần đặt thang sẽ cảnh báo
+            tb?.CanhBao("khoiNha.chiaBuoc.buocMongMuon", $"Bước cột {DinhDang.Met(deu)} không chứa được thang bộ nằm dọc tường (cần ≥ {DinhDang.Met(can)}): tự nới thành {n} bước × {DinhDang.Met(tong / n)}. " +
+                "Dầm sàn, xà gồ sẽ lớn hơn theo bước cột. Muốn giữ bước nhỏ thì nhập danh sách bước cột.");
+            return ChiaDeu(tong, tong / n, lui);
+        }
+
         /// <summary>Cảnh báo những bước lệch các bước quy chuẩn hay dùng (6; 7,5; 9; 12 m) hoặc không chẵn bội số.</summary>
         public static void KiemTraQuyChuan(IReadOnlyList<double> buoc, QuyTacThietKe qt, string duongDan, DanhSachThongBao tb, bool coChiSo = true)
         {

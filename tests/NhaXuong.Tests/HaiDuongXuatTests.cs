@@ -109,8 +109,10 @@ namespace NhaXuong.Tests
         [InlineData(55000, 5000, 45000, 6000)]
         [InlineData(60000, 6000, 45000, 4500)]
         [InlineData(75000, 7500, 36000, 3600)]
+        [InlineData(72000, 6000, 33000, 9000)]   // tầng cao: thang nhiều vế gấp khúc trong cùng buồng
+        [InlineData(30000, 6000, 33000, 6000)]
         [InlineData(80000, 8000, 60000, 7200)]
-        [InlineData(48000, 4000, 33000, 4500)]   // bước cột hẹp: vế thang thu lại cho lọt giữa hai cột
+        [InlineData(48000, 4000, 33000, 4500)]   // bước mong muốn quá hẹp: tự nới
         public void BuongThang_SatTuongNgoai_KinBonPhia_KhongVuongCot(double dai, double buoc, double rong, double cao)
         {
             var ct = Doc("mau5_btct_2tang_78x33.json");
@@ -148,10 +150,33 @@ namespace NhaXuong.Tests
                 Assert.Equal(2, cua.Count);
                 Assert.Single(cua, x => x.Tuong!.Loai == LoaiTuong.BaoChe);
                 Assert.Single(cua, x => x.Tuong!.Loai == LoaiTuong.VachNgan);
-                bool vuong = !cua.Single(x => x.Tuong!.Loai == LoaiTuong.VachNgan).Tuong!.Ngang;
-                if (!vuong) Assert.Equal(cua[0].Tam.X, cua[1].Tam.X, 0);
-                else Assert.All(cua, x => Assert.InRange(Math.Abs(x.Tam.Y - mat), 0, 2400));
+                Assert.Equal(cua[0].Tam.X, cua[1].Tam.X, 0);
+                // Thang nằm dọc tường ngoài, lọt trong một bước cột (ở góc nhà tới tường hồi).
+                Assert.True(b.X1 - b.X0 > b.Y1 - b.Y0, b.Ma + " phải nằm dọc tường ngoài");
+                Assert.DoesNotContain(d.MoHinh!.LuoiTruc.TrucNgangChinh, t => t.ToaDo > b.X0 + 400 && t.ToaDo < b.X1 - 400);
             }
+            var deu = d.MoHinh!.BuocCot.Skip(1).Take(d.MoHinh.BuocCot.Count - 2).ToList();
+            Assert.All(deu, x => Assert.Equal(dai / d.MoHinh.BuocCot.Count, x, 3));
+            Assert.True(deu[0] >= buoc - 1);
+            Assert.Equal(deu[0] > dai / Math.Round(dai / buoc) + 1, d.ThongBao.Any(t => t.MucDo == MucDo.CanhBao && t.NoiDung.Contains("tự nới")));
+        }
+
+        [Fact]
+        public void NhapDanhSachBuocNho_GiuNguyen_CanhBaoVaDeXuatBuoc_ThangVanDocTuong()
+        {
+            var ct = Doc("mau5_btct_2tang_78x33.json");
+            ct.KhoiNha.ChiaBuoc = null; ct.KhoiNha.BuocCot = Enumerable.Repeat(6000.0, 12).ToList();
+            var d = DungMoHinh.Dung(ct);
+            Assert.All(d.MoHinh!.BuocCot, x => Assert.Equal(6000, x));
+            Assert.Equal(2, d.ThongBao.Count(t => t.MucDo == MucDo.CanhBao && t.DuongDan.EndsWith("loiLenCao") && t.NoiDung.Contains("9 bước")));
+            Assert.All(d.MoHinh.KienTruc.NhieuTang!.Buong, b => Assert.True(b.X1 - b.X0 > b.Y1 - b.Y0));
+        }
+
+        [Fact]
+        public void NhaMotTang_KhongNoiBuocCot()
+        {
+            var ct = Doc("mau5_btct_2tang_78x33.json"); ct.KhoiNha.NhieuTang = null; ct.KhoiNha.ChiaBuoc!.BuocMongMuon = 6000;
+            Assert.Equal(13, DungMoHinh.Dung(ct).MoHinh!.BuocCot.Count);
         }
     }
 }
