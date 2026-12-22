@@ -145,6 +145,8 @@ namespace NhaXuong.Core.QuyTac
     /// <summary>Buồng thang thoát nạn / buồng thang máy hàng: hộp mặt bằng chạy suốt các tầng, có vách bao và cửa mỗi tầng.</summary>
     public sealed class BuongThangDinhVi
     {
+        /// <summary>Trục ngang đầu ô có buồng thang.</summary>
+        public string TrucDau { get; set; } = "";
         public string Ma { get; set; } = "";
         public bool LaThangMay { get; set; }
         public double X0 { get; set; }

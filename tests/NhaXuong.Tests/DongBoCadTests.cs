@@ -224,6 +224,64 @@ namespace NhaXuong.Tests
             CuaTai(m, c.Tam.X + 300 + 600, c.Tam.Y);
         }
 
+        /// <summary>Như lệnh STRETCH trên một hình: mọi nét, block sang phải mép kéo đều dời, nét vắt qua mép thì giãn.</summary>
+        private static void KeoGian(BanVeXuat x, string hinh, double mep, double dx)
+        {
+            var c = x.Cho.First(q => q.To.Ten.StartsWith(hinh, StringComparison.Ordinal));
+            double x0 = c.To.GocGiay.X + c.Dich.X, y0 = c.To.GocGiay.Y + c.Dich.Y, x1 = x0 + c.To.RongGiay * c.To.TyLe, y1 = y0 + c.To.CaoGiay * c.To.TyLe;
+            // Khung chọn quanh nhà (kể cả trục, kích thước), không đụng khung tên và bảng ghi chú.
+            var dau = x.Khoi(hinh, MatBangCoSo.KhoiDauTruc).Select(i => i.Position.Y).ToList();
+            y0 = dau.Min() - 2000; y1 = dau.Max() + 2000;
+            bool Trong(double a, double b) => a >= x0 && a <= x1 && b >= y0 && b <= y1;
+            double Xm(double a) => a - c.Dich.X > mep ? a + dx : a;
+            foreach (var i in x.Doc.Entities.Inserts.Where(i => Trong(i.Position.X, i.Position.Y) && i.Position.X - c.Dich.X > mep).ToList()) Dich(i, dx, 0);
+            foreach (var l in x.Doc.Entities.Lines.Where(l => Trong(l.StartPoint.X, l.StartPoint.Y)).ToList()) { l.StartPoint = new Vector3(Xm(l.StartPoint.X), l.StartPoint.Y, 0); l.EndPoint = new Vector3(Xm(l.EndPoint.X), l.EndPoint.Y, 0); }
+            foreach (var l in x.Doc.Entities.Polylines2D.Where(l => Trong(l.Vertexes[0].Position.X, l.Vertexes[0].Position.Y)).ToList()) foreach (var v in l.Vertexes) v.Position = new Vector2(Xm(v.Position.X), v.Position.Y);
+        }
+
+        [Theory]
+        [InlineData("mau5_btct_2tang_78x33", 500)]
+        [InlineData("mau5_btct_2tang_78x33", -400)]
+        [InlineData("mau5_thep_3tang_90x150", 600)]
+        public void NhieuTang_DoiTrucGiuaNha_BuongThangVanKhop(string ten, double dx)
+        {
+            var ct = Mau(ten); var x = Xuat(ct);
+            var tr = x.M.LuoiTruc.TrucNgang; int g = tr.Count / 2; double mep = tr[g].ToaDo - 1000; // sát trước trục, không cắt qua cửa ở giữa ô
+            KeoGian(x, MB, mep, dx);
+            var (p, k) = DongBo(ct, x);
+            var m = MoHinhMoi(k);
+            // Thang giữ nguyên ô, cửa tầng 1 nằm đúng chỗ trên bản vẽ, không báo thừa tường tự bố trí.
+            Assert.Equal(x.M.KienTruc.NhieuTang!.Buong.Select(b => b.ViTri), m.KienTruc.NhieuTang!.Buong.Select(b => b.ViTri));
+            foreach (var c in x.M.KienTruc.Cua.Where(c => c.Loai != LoaiCua.CuaTroi && c.Tang == 1)) CuaTai(m, c.Tam.X + (c.Tam.X > mep ? dx : 0), c.Tam.Y);
+            Assert.Equal(x.M.KienTruc.Cua.Count(c => c.Loai != LoaiCua.CuaTroi && c.Tang == 1), m.KienTruc.Cua.Count(c => c.Loai != LoaiCua.CuaTroi && c.Tang == 1));
+            Assert.DoesNotContain(k.ChuaHieu, t => t.MoTa.Contains("tường"));
+            for (int i = 0; i < tr.Count; i++) Assert.Equal(tr[i].ToaDo + (i >= g ? dx : 0), m.LuoiTruc.TrucNgang[i].ToaDo, 0);
+            Assert.Empty(k.CongTrinh!.KienTruc!.SuaTay?.Cot ?? new());
+        }
+
+        [Fact]
+        public void BuongThang_DoiCuaVaVach()
+        {
+            var ct = Mau("mau5_btct_2tang_78x33"); var x = Xuat(ct);
+            var c = x.M.KienTruc.Cua.First(q => q.Tang == 1 && q.ViTri.Contains("buồng thang TN1") && q.Tuong!.Ma.StartsWith("VT-", StringComparison.Ordinal));
+            Dich(KhoiMb(x, c), 150, 0);
+            var (p, k) = DongBo(ct, x);
+            Assert.Equal("EI60", CuaTai(MoHinhMoi(k), c.Tam.X + 150, c.Tam.Y).ChiuLua);
+            Assert.Single(p.ThayDoi); Assert.Empty(k.ChuaHieu);
+        }
+
+        [Fact]
+        public void BuongThang_DoiVach_BaoRoKhongLangLe()
+        {
+            var ct = Mau("mau5_btct_2tang_78x33"); var x = Xuat(ct); var d = x.Dich(MB);
+            var w = x.M.KienTruc.Tuong.First(q => q.Ma == "VT-TN2-1");
+            var net = x.Doc.Entities.Polylines2D.Where(l => l.Vertexes.All(v => Math.Abs(v.Position.X - d.X - w.Dau.X) <= w.Day / 2 + 1 && v.Position.Y - d.Y >= Math.Min(w.Dau.Y, w.Cuoi.Y) - 1 && v.Position.Y - d.Y <= Math.Max(w.Dau.Y, w.Cuoi.Y) + 1)).ToList();
+            Assert.NotEmpty(net);
+            foreach (var l in net) foreach (var v in l.Vertexes) v.Position = new Vector2(v.Position.X - 500, v.Position.Y);
+            var (_, k) = DongBo(ct, x);
+            Assert.Contains(k.ChuaHieu, t => t.MoTa.Contains("VT-TN2-1"));
+        }
+
         [Fact]
         public void SuaChuCaoDo_TangVaDinhCot()
         {

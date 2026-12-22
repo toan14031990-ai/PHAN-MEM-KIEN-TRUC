@@ -29,6 +29,8 @@ namespace NhaXuong.UngDung.DongBo
         private readonly HashSet<NetCad> _daHieu = new();
         private readonly Dictionary<string, CuaDinhVi> _cuaTheoKhoi = new(StringComparer.OrdinalIgnoreCase);
         private readonly List<NetChuaHieu> _chuaHieuSan = new();
+        /// <summary>Tường tự bố trí khác với tệp; chỉ báo nếu sau khi áp các chỗ sửa (dời trục, cột) tường vẽ lại vẫn chưa đúng chỗ.</summary>
+        private readonly List<(HinhDaKhop H, TuongDinhVi W, NetChuaHieu Net)> _tuongTuDong = new();
 
         /// <summary>Các hình tìm thấy trong tệp, kèm phần trăm nét còn y nguyên.</summary>
         public IReadOnlyList<(string Ten, double DiemKhop)> HinhTimThay => _hinh.Select(h => (h.Ten, h.DiemKhop)).ToList();

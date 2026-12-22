@@ -311,6 +311,9 @@ namespace NhaXuong.Core.QuyTac
                 {
                     double muc = theoMau ? (phia > 0 ? L : 2.5 * L / (ngang.Count - 1)) : soLe ? (phia > 0 ? L / 4 : 3 * L / 4) : L * (2 * j + 1) / (2 * kMat);
                     bool TrungDocXe(double a, double b) => kq.DocXe is DocXeDinhVi dx && dx.Truc == m.Truc && dx.Doan.Any(sd => sd.LaSan && Math.Min(sd.X0, sd.X1) < b && Math.Max(sd.X0, sd.X1) > a);
+                    // Ô đang có trên bản vẽ người dùng nhập lại được xét trước.
+                    string? oGhim = _kt.SuaTay?.OThang is { } og && so < og.Count ? og[so] : null;
+                    int UuTien(int ii) => ngang[ii].Ten == oGhim ? 0 : 1;
                     bool DaDungO(int ii) => daDung.Contains(ii * 2 + (phia > 0 ? 0 : 1));
                     // Cột nằm trong lòng buồng thang (cột hồi ở góc nhà) thì bỏ ô đó.
                     bool VuongCot(double a, double b, double yA, double yB) => _cot.Any(q => q.X + q.KichThuocX / 2 > a + 1 && q.X - q.KichThuocX / 2 < b - 1 && q.Y + q.KichThuocY / 2 > Math.Min(yA, yB) + 1 && q.Y - q.KichThuocY / 2 < Math.Max(yA, yB) - 1);
@@ -319,7 +322,7 @@ namespace NhaXuong.Core.QuyTac
                     int chon = -1, soO = 1; double xa = 0, xb = 0, yM = yMat, lui = 0;
                     // Đầu có chiếu tới và hai cửa: phía hoành độ nhỏ hay lớn. Ở góc nhà, buồng thang kéo tới tường hồi và cửa nằm ở đầu phía trong như bản vẽ mẫu.
                     bool dauNho = phia < 0, satHoi = false; double xHoi = 0;
-                    foreach (int ii in Enumerable.Range(0, ngang.Count - 1).OrderBy(ii => Math.Abs((ngang[ii].ToaDo + ngang[ii + 1].ToaDo) / 2 - muc)))
+                    foreach (int ii in Enumerable.Range(0, ngang.Count - 1).OrderBy(UuTien).ThenBy(ii => Math.Abs((ngang[ii].ToaDo + ngang[ii + 1].ToaDo) / 2 - muc)))
                     {
                         double t0 = ngang[ii].ToaDo, t1 = ngang[ii + 1].ToaDo;
                         if (DaDungO(ii) || TrungDocXe(t0, t1)) continue;
@@ -352,7 +355,7 @@ namespace NhaXuong.Core.QuyTac
                     // Bước cột người dùng nhập hẹp hơn buồng thang: thang vẫn nằm dọc tường ngoài, chiếm nhiều bước cột, lùi vào trong qua mép cột giữa;
                     // vách kéo tới tường ngoài. Kèm cảnh báo và bước cột nên dùng.
                     for (int so1 = 2; chon < 0 && so1 <= 4; so1++)
-                        foreach (int ii in Enumerable.Range(0, Math.Max(0, ngang.Count - so1)).OrderBy(ii => Math.Abs((ngang[ii].ToaDo + ngang[ii + so1].ToaDo) / 2 - muc)))
+                        foreach (int ii in Enumerable.Range(0, Math.Max(0, ngang.Count - so1)).OrderBy(UuTien).ThenBy(ii => Math.Abs((ngang[ii].ToaDo + ngang[ii + so1].ToaDo) / 2 - muc)))
                         {
                             double t0 = ngang[ii].ToaDo, t1 = ngang[ii + so1].ToaDo, xm = (t0 + t1) / 2;
                             if (Enumerable.Range(ii, so1).Any(DaDungO) || TrungDocXe(t0, t1) || t1 - t0 - 2 * 600 < dai + 2 * V) continue;
@@ -383,7 +386,7 @@ namespace NhaXuong.Core.QuyTac
                     string ma = "TN" + (++so);
                     _thangXuong.Add((ma, mau, goc, u, v));
                     double bx0 = satHoi && !dauNho ? xHoi : xa - V, bx1 = satHoi && dauNho ? xHoi : xb + V;
-                    var bt = new BuongThangDinhVi { Ma = ma, X0 = bx0, X1 = bx1, Y0 = Math.Min(yMat, yCuoi + phia * V), Y1 = Math.Max(yMat, yCuoi + phia * V), ViTri = $"trục {m.Truc}, ô {ngang[chon].Ten}–{ngang[chon + soO].Ten}" };
+                    var bt = new BuongThangDinhVi { Ma = ma, TrucDau = ngang[chon].Ten, X0 = bx0, X1 = bx1, Y0 = Math.Min(yMat, yCuoi + phia * V), Y1 = Math.Max(yMat, yCuoi + phia * V), ViTri = $"trục {m.Truc}, ô {ngang[chon].Ten}–{ngang[chon + soO].Ten}" };
                     kq.Buong.Add(bt);
                     foreach (var s in kq.San) s.Lo.Add((bt.X0, Math.Min(bt.Y0, m.ToaDoTruc), bt.X1, Math.Max(bt.Y1, m.ToaDoTruc), "buồng thang " + ma));
 

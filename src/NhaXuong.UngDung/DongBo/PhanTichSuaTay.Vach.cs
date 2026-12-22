@@ -124,7 +124,7 @@ namespace NhaXuong.UngDung.DongBo
                     if (m.Count == 0 && (noiThem.Count == 0 || i == null)) continue;
                     if (i == null)
                     {
-                        _chuaHieuSan.Add(new NetChuaHieu { Hinh = h.Ten, Lop = p.Lop, X = Tron(p.Net[0].Neo.X + h.Doi.X), Y = Tron(p.Net[0].Neo.Y + h.Doi.Y), MoTa = $"{(p.W.Loai == LoaiTuong.BaoChe ? "tường bao" : "tường")} {p.W.Ma} do phần mềm tự bố trí bị dời hoặc xoá; đổi bằng cách dời trục hoặc sửa ô nhập" });
+                        _tuongTuDong.Add((h, p.W, new NetChuaHieu { Hinh = h.Ten, Lop = p.Lop, X = Tron(p.Net[0].Neo.X + h.Doi.X), Y = Tron(p.Net[0].Neo.Y + h.Doi.Y), MoTa = $"{(p.W.Loai == LoaiTuong.BaoChe ? "tường bao" : "tường")} {p.W.Ma} do phần mềm tự bố trí bị dời hoặc xoá; đổi bằng cách dời trục hoặc sửa ô nhập" }));
                         foreach (var x in noiThem) { dungMoi.Add(x); foreach (var n in x.Net) _daHieu.Add(n); }
                         continue;
                     }

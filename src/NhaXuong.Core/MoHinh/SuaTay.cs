@@ -10,6 +10,8 @@ namespace NhaXuong.Core.MoHinh
     {
         public List<SuaCuaKhaiBao> Cua { get; set; } = new();
         public List<SuaCotKhaiBao> Cot { get; set; } = new();
+        /// <summary>Trục ngang đầu ô đặt thang thoát nạn TN1, TN2…: giữ thang ở ô đang có trên bản vẽ khi kéo trục làm phần mềm muốn chuyển ô. Trống = tự chọn.</summary>
+        public List<string> OThang { get; set; } = new();
     }
 
     /// <summary>Có <see cref="Goc"/> và <see cref="Moi"/>: sửa; chỉ có Goc: xoá; chỉ có Moi: thêm.</summary>

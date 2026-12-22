@@ -83,6 +83,11 @@ namespace NhaXuong.Core.QuyTac
                     continue;
                 }
                 var moi = TaoCua(m.Loai, m.Rong, m.Cao, m.Bau, w, DocTuong(w, p), m.Tang, o, false, m.HuongMo, m.BanLe, m.VatLieu ?? c?.VatLieu, w == c?.Tuong ? c!.PhapTuyenTrong : null);
+                if (c != null)
+                {
+                    moi.ChiuLua = c.ChiuLua;
+                    if (w == c.Tuong && c.ViTri.Contains("buồng thang")) moi.ViTri = c.ViTri;
+                }
                 foreach (var tc in _kq.TamCap.Where(t => t.Cua == c))
                 {
                     tc.Cua = moi;

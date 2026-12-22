@@ -99,6 +99,8 @@ vẽ lại từ cùng một mô hình nên mặt bằng, mặt đứng, mặt c�
   dời **trục**; sửa **cao độ** trên mặt đứng, mặt cắt.
 - Hai hình sửa cùng một chỗ mà khác nhau: vị trí trên mặt bằng lấy theo mặt bằng, chiều cao lấy theo mặt đứng, và có dòng báo.
 - Nét phần mềm chưa hiểu (chữ ghi thêm, hình vẽ tự do…) được liệt kê kèm toạ độ. Bản vẽ xuất lại **không có** các nét này.
+- Kéo trục (STRETCH) ở xưởng nhiều tầng: thang thoát nạn giữ nguyên ô, cửa của tầng đã kéo giữ đúng chỗ trên bản vẽ. Vách buồng thang do phần mềm
+  tự bố trí nên dời riêng vách thì chỉ được báo lại, chưa đưa vào mô hình.
 - Nên lưu bản vẽ mới ra tệp khác, giữ lại tệp đã sửa tay.
 - Bản vẽ xuất kèm *Thiết kế tiết diện trước* mà mở lại phần mềm mới nhập thì phải tính lại tiết diện; xưởng nhiều tầng lớn có thể mất vài phút.
 
