@@ -372,6 +372,20 @@ namespace NhaXuong.Tests
         }
 
         [Fact]
+        public void BoHoSoNhieuTang_KhongBaoThuaGhiChuDanTo()
+        {
+            var ct = Mau("mau5_btct_2tang_78x33"); var tep = Path.Combine(Path.GetTempPath(), $"dongbo_{Guid.NewGuid():N}.dxf");
+            try
+            {
+                var kq = LapBoBanVe.Lap(ct, new TuyChonVe { Ngay = "01/01/2026" });
+                new BoGhiHoSoDxf().Ghi(kq.Bo.Single().Bo, kq.Chuan, tep, true);
+                var p = PhanTichSuaTay.Chay(ct, tep);
+                Assert.Empty(p.ThayDoi); Assert.Empty(p.Ap().ChuaHieu);
+            }
+            finally { File.Delete(tep); }
+        }
+
+        [Fact]
         public void BanVeXuatKemThietKe_KhongBaoNhamCotBiDoi()
         {
             var ct = Mau(M1); var tep = Path.Combine(Path.GetTempPath(), $"dongbo_{Guid.NewGuid():N}.dxf");

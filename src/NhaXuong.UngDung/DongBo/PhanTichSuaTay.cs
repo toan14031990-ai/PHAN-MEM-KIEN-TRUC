@@ -96,7 +96,7 @@ namespace NhaXuong.UngDung.DongBo
                 var h = DoHinh.Tim(to, tep, chuan);
                 double s = h.Sum(x => x.DiemKhop);
                 if (s > tot.Diem + 1e-6) tot = (h, c, to, s);
-                if (h.Count > 0 && h.Average(x => x.DiemKhop) > 0.9) break; // đúng cách trình bày đã dùng khi xuất
+                if (h.Count > 0 && h.Average(x => x.DiemKhop) > 0.9995) break; // chắc chắn đúng cách trình bày; thấp hơn thì phải thử hết vì các cách chỉ khác nhau ở ghi chú, bảng
             }
             return tot;
         }
