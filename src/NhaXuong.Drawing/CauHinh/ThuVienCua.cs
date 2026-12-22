@@ -41,6 +41,15 @@ namespace NhaXuong.Drawing.CauHinh
             return tv;
         }
 
+        private Dictionary<LoaiCua, BlockCua> _rieng = new();
+        /// <summary>Thư viện này cộng thêm các block CAD người dùng chọn cho từng loại cửa trong mô hình (kienTruc.mauCua).</summary>
+        public ThuVienCua VoiBlockCua(MoHinhDaDung m)
+        {
+            var r = BlockCua.DocMau(m.CongTrinh.KienTruc?.MauCua);
+            if (r.Count == 0 && _rieng.Count == 0) return this;
+            return new ThuVienCua { GhiChu = GhiChu, ThamSo = ThamSo, Khoi = Khoi, ThuMucGoc = ThuMucGoc, _rieng = r };
+        }
+
         private double TS(string ten, double macDinh) => ThamSo.TryGetValue(ten, out var v) ? v : macDinh;
 
         public static string TenKhoi(string ma)
@@ -56,6 +65,11 @@ namespace NhaXuong.Drawing.CauHinh
             var cfg = Khoi.FirstOrDefault(k => k.Loai == n.Loai) ?? new KhoiCuaCauHinh { Loai = n.Loai, Kieu = KieuMacDinh(n.Loai) };
             double W = n.Rong, T = Math.Max(n.Day, 1);
             var k = new KhoiVe { Ten = TenKhoi(n.Ma), RongX = W, CaoY = T };
+            if (_rieng.TryGetValue(n.Loai, out var br) && n.CaoDoBau < caoMatPhangCat)
+            {
+                k.ThucThe.AddRange(br.Dung(W, T, LopChen(n.Loai), n.Loai is LoaiCua.CuaCuon or LoaiCua.CuaSo));
+                return k;
+            }
             if (!string.IsNullOrWhiteSpace(cfg.TepDxf))
             {
                 var tep = Path.IsPathRooted(cfg.TepDxf!) ? cfg.TepDxf! : Path.Combine(ThuMucGoc, cfg.TepDxf!);
@@ -81,7 +95,7 @@ namespace NhaXuong.Drawing.CauHinh
                 D(LopCua, x + d * 70, h + 100, x + d * 70, h + dai - 100);
                 e.Add(new CungTron(LopCua, new Diem(x + d * 50, h), dai, d > 0 ? 0 : 90, d > 0 ? 90 : 180));
             }
-            switch (cfg.Kieu == "Canh" ? CuaDinhVi.LaHaiCanh(n.Loai, W) ? "Canh2" : "Canh1" : cfg.Kieu)
+            switch (cfg.Kieu == "Canh" ? n.HaiCanh ? "Canh2" : "Canh1" : cfg.Kieu)
             {
                 case "Canh1":
                     Khuon(-W / 2, 1); Khuon(W / 2, -1);

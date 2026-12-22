@@ -20,7 +20,7 @@ namespace NhaXuong.Drawing.BanVe
 
         public BangThongKeCua(MoHinhDaDung m, ChuanBanVe c, TuyChonMatBang? tc = null, ThuVienCua? tv = null)
         {
-            _m = m; _c = c; _tc = tc ?? new TuyChonMatBang(); _tv = tv ?? ThuVienCua.MacDinh();
+            _m = m; _c = c; _tc = tc ?? new TuyChonMatBang(); _tv = (tv ?? ThuVienCua.MacDinh()).VoiBlockCua(m);
         }
 
         public static string TenLoai(LoaiCua l) => l switch
@@ -30,12 +30,17 @@ namespace NhaXuong.Drawing.BanVe
         };
 
         /// <summary>Tên loại kèm số cánh với cửa thoát hiểm.</summary>
-        public static string TenLoai(LoaiCua l, double rong) => TenLoai(l) + (l == LoaiCua.CuaThoatHiem ? CuaDinhVi.LaHaiCanh(l, rong) ? " 2 cánh" : " 1 cánh" : "");
+        public static string TenLoai(NhomCua n) => n.Loai switch
+        {
+            LoaiCua.CuaThoatHiem => TenLoai(n.Loai) + (n.HaiCanh ? " 2 cánh" : " 1 cánh"),
+            LoaiCua.CuaDi1Canh or LoaiCua.CuaDi2Canh => n.HaiCanh ? "Cửa đi 2 cánh" : "Cửa đi 1 cánh",
+            _ => TenLoai(n.Loai),
+        };
 
         /// <summary>Các dòng bảng (dùng cho bản vẽ và kiểm thử): mã, loại, kích thước, bậu, số lượng, vị trí, vật liệu.</summary>
         public static List<string[]> Dong(MoHinhKienTruc kt) => kt.ThongKeCua.Select(n => new[]
         {
-            n.Ma, TenLoai(n.Loai, n.Rong), $"{n.Rong:0} × {n.Cao:0}",
+            n.Ma, TenLoai(n), $"{n.Rong:0} × {n.Cao:0}",
             Math.Abs(n.CaoDoBau) < 0.5 ? "±0.000" : (n.CaoDoBau / 1000).ToString("+0.000;-0.000", CultureInfo.InvariantCulture),
             n.SoLuong.ToString(CultureInfo.InvariantCulture), ViTri(n), n.VatLieu,
         }).ToList();
@@ -84,7 +89,7 @@ namespace NhaXuong.Drawing.BanVe
             var hang = Hang(tu, den, cuoi);
             double w = Cot.Sum(x => x.Rong);
             string ten = tu == 0 ? TenBanVe : TenBanVe + " (TIẾP THEO)";
-            var to = new ToBanVe { Ten = ten, KhoGiay = _tc.KhoGiay, TyLe = 1, RongGiay = w + 10, CaoGiay = 2000, GocGiay = new Diem(0, 0) };
+            var to = new ToBanVe { Ten = ten, KhoGiay = _tc.KhoGiay, TyLe = 1, RongGiay = w + 10, CaoGiay = 2000, HeSoGiay = _c.HeSoGiay, GocGiay = new Diem(0, 0) };
             var g = new ToGiay(to, _c);
             foreach (var n in kt.ThongKeCua.Skip(tu).Take(den - tu)) to.Khoi[ThuVienCua.TenKhoi(n.Ma)] = _tv.TaoKhoi(n, kt.CaoMatPhangCat);
             double x0 = 5, yTieuDe = 1990;
@@ -95,12 +100,12 @@ namespace NhaXuong.Drawing.BanVe
             return to;
         }
 
-        private static void VeTen(ToGiay g, ToBanVe to, string ten, double x, double y)
+        private void VeTen(ToGiay g, ToBanVe to, string ten, double x, double y)
         {
-            double co = 5.0;
+            double co = _c.Co(5.0);
             g.Chu(ten, x, y, co, CanLe.GiuaDuoi, "NX_TIEUDE", VaiTroChu.TieuDe);
-            double wt = BoCuc.DoDacChu.ChieuRong(ten, co, true);
-            g.Duong("KT-CHU", x - wt / 2, y - 1.2, x + wt / 2, y - 1.2);
+            double wt = BoCuc.DoDacChu.ChieuRong(ten, co, true), yg = y - 0.35 * co - 0.4;
+            g.Duong("KT-CHU", x - wt / 2, yg, x + wt / 2, yg);
             to.ViTriTieuDe = new Diem(x, y + co);
         }
 
@@ -112,13 +117,53 @@ namespace NhaXuong.Drawing.BanVe
                 if (c != 0 || r == 0 || r > den - tu) return;
                 var n = nhom[tu + r - 1];
                 // Ký hiệu: chèn block của mã, thu nhỏ vừa ô (chiều dài lớn nhất gồm cánh mở/hộp cuốn).
-                double dai = n.Rong * (n.Loai == LoaiCua.CuaTruot ? 2.1 : 1.3), sau = Math.Max(n.Day, 1) + (n.Loai is LoaiCua.CuaDi1Canh or LoaiCua.CuaDi2Canh or LoaiCua.CuaThoatHiem ? CuaDinhVi.LaHaiCanh(n.Loai, n.Rong) ? n.Rong / 2 : n.Rong : 500);
+                double dai = n.Rong * (n.Loai == LoaiCua.CuaTruot ? 2.1 : 1.3), sau = Math.Max(n.Day, 1) + (n.Loai is LoaiCua.CuaDi1Canh or LoaiCua.CuaDi2Canh or LoaiCua.CuaThoatHiem ? n.HaiCanh ? n.Rong / 2 : n.Rong : 500);
                 double k = Math.Min((wo - 6) / dai, (ho - 4) / sau);
                 double tx = n.Loai == LoaiCua.CuaTruot ? x + wo / 2 - 0.25 * n.Rong * k : x + wo / 2;
                 double ty = y + ho / 2 - (sau / 2 - Math.Max(n.Day, 1) / 2) * k;
                 to.Them(new ChenKhoi { Lop = "KT-CUA", TenKhoi = ThuVienCua.TenKhoi(n.Ma), ViTri = new Diem(tx, ty), TyLe = k });
             };
         }
+
+        /// <summary>Tờ thống kê cửa vẽ riêng. Khổ nhỏ (A3) dài hơn một tờ thì chia dòng sang nhiều tờ.</summary>
+        public List<ToBanVe> TaoNhieuTo()
+        {
+            var c = _c.ChoKho(_tc.KhoGiay);
+            if (c.HeSoGiay == 1 || ReferenceEquals(c, _c)) return new List<ToBanVe> { Tao() };
+            var bang = new BangThongKeCua(_m, c, _tc, _tv);
+            var (rong, cao) = c.LayKhoGiay(_tc.KhoGiay);
+            double yTen = cao - c.Le.Tren - 14, hMax = yTen - 8 - (c.Le.Duoi + c.KhungTen.Cao + 14);
+            var tam = new ToGiay(new ToBanVe { TyLe = 1 }, c);
+            var doan = new List<(int Tu, int Den)>();
+            for (int tu = 0; tu < SoDong;)
+            {
+                int den = tu + 1;
+                while (den < SoDong && tam.DoCaoBang(Cot, bang.Hang(tu, den + 1, den + 1 >= SoDong), HHang) <= hMax) den++;
+                doan.Add((tu, den)); tu = den;
+            }
+            var kq = new List<ToBanVe>();
+            for (int i = 0; i < doan.Count; i++)
+            {
+                var (tu, den) = doan[i]; bool cuoi = den >= SoDong;
+                string ten = doan.Count == 1 ? TenBanVe : $"{TenBanVe} (TỜ {i + 1}/{doan.Count})";
+                var to = new ToBanVe { Ten = ten, KhoGiay = _tc.KhoGiay, TyLe = 1, RongGiay = rong, CaoGiay = cao, HeSoGiay = c.HeSoGiay, KyHieu = KyHieuTo };
+                var g = new ToGiay(to, c);
+                g.VeKhung();
+                foreach (var n in _m.KienTruc.ThongKeCua.Skip(tu).Take(den - tu)) to.Khoi[ThuVienCua.TenKhoi(n.Ma)] = _tv.TaoKhoi(n, _m.KienTruc.CaoMatPhangCat);
+                double x0 = c.Le.Trai + (rong - c.Le.Trai - c.Le.Phai - RongBang) / 2;
+                bang.VeTen(g, to, ten, x0 + RongBang / 2, yTen);
+                double h = g.VeBang("", x0, yTen - 8, Cot, bang.Hang(tu, den, cuoi), true, HHang, bang.VeKyHieu(to, tu, den));
+                if (cuoi) g.Chu(GhiChuBang, x0, yTen - 8 - h, c.Co(2.5), CanLe.TraiTren, vaiTro: VaiTroChu.Bang);
+                var nd = NoiDungKhungTen.TuMoHinh(_m.CongTrinh.ThongTin);
+                nd.TenBanVe = ten; nd.KyHieu = to.KyHieu; nd.Ngay = _tc.Ngay; nd.SoTo = _tc.SoTo; nd.TyLe = "—";
+                g.VeKhungTen(nd);
+                to.VeGiayThat();
+                kq.Add(to);
+            }
+            return kq;
+        }
+
+        private string KyHieuTo => _tc.KyHieu ?? ((string.IsNullOrWhiteSpace(_m.CongTrinh.ThongTin.MaHoSo) ? "" : _m.CongTrinh.ThongTin.MaHoSo + "-") + "KT-TK");
 
         public ToBanVe Tao()
         {
@@ -143,7 +188,7 @@ namespace NhaXuong.Drawing.BanVe
             var to = new ToBanVe
             {
                 Ten = TenBanVe, KhoGiay = kho, TyLe = 1, RongGiay = rong, CaoGiay = caoGiay, GocGiay = new Diem(0, 0),
-                KyHieu = _tc.KyHieu ?? ((string.IsNullOrWhiteSpace(_m.CongTrinh.ThongTin.MaHoSo) ? "" : _m.CongTrinh.ThongTin.MaHoSo + "-") + "KT-TK"),
+                KyHieu = KyHieuTo,
             };
             var g = new ToGiay(to, _c);
             g.VeKhung();

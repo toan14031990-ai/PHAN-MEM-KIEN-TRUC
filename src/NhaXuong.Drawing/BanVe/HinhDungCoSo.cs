@@ -502,7 +502,7 @@ namespace NhaXuong.Drawing.BanVe
                     default:
                     {
                         HinhChuNhat(L, h.XMin + e, h.YMin, h.XMax - e, h.YMax - e);
-                        bool hai = c.Loai == LoaiCua.CuaTruot || CuaDinhVi.LaHaiCanh(c.Loai, c.Rong);
+                        bool hai = c.Loai == LoaiCua.CuaTruot || c.HaiCanh;
                         if (hai) Duong(L, P(h.Tam.X, h.YMin), P(h.Tam.X, h.YMax - e));
                         // Nét khuất chữ V chỉ phía bản lề của từng cánh.
                         double za = h.YMin + 60, zb = h.YMax - e - 60, zg = (za + zb) / 2;

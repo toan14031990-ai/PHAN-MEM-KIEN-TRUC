@@ -106,13 +106,12 @@ namespace NhaXuong.Tests
         }
 
         [Fact]
-        public void KhoA3_TachHinhLon_ChiTietThangNhieuTo()
+        public void KhoA3_MoiMatBangMotTo_ChiTietThangNhieuTo()
         {
-            var (a1, _, _, _) = Tao("mau1_thep_1nhip_24x72.json");
-            var (bo, _, _, _) = Tao("mau1_thep_1nhip_24x72.json", "A3");
-            Assert.True(bo.To.Count > a1.To.Count);
+            var (bo, _, _, _) = Tao("mau2_thep_2nhip_2x30x120.json", "A3");
             Assert.All(bo.To, t => { Assert.Equal(420, t.Giay.RongGiay); Assert.Equal(297, t.Giay.CaoGiay); });
-            Assert.Contains(bo.To, t => t.Ten.Contains("(PHẦN 1/"));
+            // Mặt bằng, mặt đứng, mặt cắt gọn một tờ (bảng xếp dưới hình, cạnh khung tên), không tách phần.
+            Assert.DoesNotContain(bo.To, t => t.Ten.Contains("(PHẦN "));
             var thang = bo.To.Where(t => t.MaHinh.Contains("CT-THANG-T1")).ToList();
             Assert.True(thang.Count > 1);
             Assert.All(thang, t => Assert.Contains("(TỜ ", t.Ten));

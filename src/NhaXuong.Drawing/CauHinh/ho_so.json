@@ -1,6 +1,6 @@
 {
   "ghiChu": "Cấu hình bộ hồ sơ kiến trúc: khổ giấy, đánh số tờ, xếp hình lên tờ, bìa, danh mục, ghi chú chung. Thay bằng tệp công ty qua --ho-so <tep.json>. Kích thước tính bằng mm giấy.",
-  "khoGiay": "A1",
+  "khoGiay": "A3",
   "tienToSoTo": "KT",
   "soBatDau": 1,
   "soChuSo": 2,

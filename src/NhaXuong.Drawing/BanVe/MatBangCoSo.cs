@@ -50,7 +50,17 @@ namespace NhaXuong.Drawing.BanVe
         protected MatBangCoSo(MoHinhDaDung m, ChuanBanVe c, TuyChonMatBang? tc)
         {
             _m = m; _tc = tc ?? new TuyChonMatBang();
-            _c = CoKhoGon && !_tc.KhungNhin ? c.ChoKho(_tc.KhoGiay) : c;
+            _c = CoKhoGon ? c.ChoKho(_tc.KhoGiay) : c;
+            _trongBo = c.HeSoGiay != 1;
+        }
+        /// <summary>Chuẩn đã đổi sang khổ nhỏ từ ngoài (bộ hồ sơ): giữ "mm trình bày", bộ hồ sơ đổi về giấy thật sau khi xếp tờ.</summary>
+        protected readonly bool _trongBo;
+        /// <summary>Tờ vẽ riêng: đổi về mm giấy thật ngay khi vẽ xong.</summary>
+        protected ToBanVe Xong(ToBanVe to)
+        {
+            to.CoChuKichThuoc = _c.HeSoGiay != 1 ? _c.CoChu.KichThuoc * _c.HeSoGiay : null;
+            if (!_trongBo) to.VeGiayThat();
+            return to;
         }
 
         /// <summary>Tờ này có cách trình bày riêng cho khổ nhỏ (<see cref="ChuanBanVe.KhoGon"/>) hay không.</summary>
@@ -117,7 +127,6 @@ namespace NhaXuong.Drawing.BanVe
             var (tyLe, boCucPhai, ghiChu) = ChonTyLe(rong, cao, bangs);
             _s = tyLe;
             _to = new ToBanVe { Ten = TieuDeTo, KhoGiay = _tc.KhoGiay, TyLe = tyLe, RongGiay = rong, CaoGiay = cao, KyHieu = KyHieuTo(), HeSoGiay = _c.HeSoGiay };
-            if (_c.HeSoGiay != 1) _to.CoChuKichThuoc = _c.CoChu.KichThuoc * _c.HeSoGiay;
             if (ghiChu != null) { _to.GhiChuBoCuc.Add(ghiChu); _to.QuaKho = true; }
             _g = new ToGiay(_to, _c);
 
@@ -141,8 +150,7 @@ namespace NhaXuong.Drawing.BanVe
             VeNoiDung();
             VeTieuDe(gx + wNha / 2, gy - Chan(Phia.Duoi, _s) - 3);
             VeBangVaKhungTen(bangs, boCucPhai);
-            _to.VeGiayThat();
-            return _to;
+            return Xong(_to);
         }
 
         /// <summary>Toạ độ mô hình ưu tiên làm đường cắt khi một hình phải tách sang nhiều tờ (trục ngang của mặt bằng, trục trên mặt đứng…).</summary>
@@ -167,20 +175,20 @@ namespace NhaXuong.Drawing.BanVe
             int tyLe; bool canTach = false, bangDuoi = false;
             var vua = _tc.VuaKhungNhin ?? ((_, _) => true);
             bool Vua(int t, bool duoi) { var (w, h) = KichThuocKhungNhin(t, bangs, duoi); return vua(w, h); }
-            if (_tc.TyLe is int co) { tyLe = co; bangDuoi = !Vua(co, false) && Vua(co, true); }
+            if (_tc.TyLe is int coIn) { int co = _c.Quy(coIn); tyLe = co; bangDuoi = !Vua(co, false) && Vua(co, true); }
             else
             {
                 // Bảng bên phải hình (ưu tiên), không vừa thì bảng xếp dưới hình.
-                var thu = TyLeUuTien.Select(t => (t, duoi: !Vua(t, false) && Vua(t, true))).FirstOrDefault(x => Vua(x.t, x.duoi));
+                var thu = TyLeThu.Select(t => (t, duoi: !Vua(t, false) && Vua(t, true))).FirstOrDefault(x => Vua(x.t, x.duoi));
                 if (thu.t > 0) { tyLe = thu.t; bangDuoi = thu.duoi; }
-                else { tyLe = TyLeUuTien.Last(); canTach = true; }
+                else { tyLe = TyLeThu.Last(); canTach = true; }
             }
             _s = tyLe;
             var (W, H) = KichThuocKhungNhin(tyLe, bangs, bangDuoi);
             // Vẽ trên tờ tạm có lề như tờ thật (để các bước tự tránh khung vẫn đúng), sau đó thu về đúng phạm vi nội dung.
             double ox = _c.Le.Trai + 2, oy = _c.Le.Duoi + 2;
-            _to = new ToBanVe { Ten = TieuDeTo, KhoGiay = _tc.KhoGiay, TyLe = tyLe, RongGiay = W + ox + _c.Le.Phai + 2, CaoGiay = H + oy + _c.Le.Tren + 2, KyHieu = KyHieuTo() };
-            if (canTach) _to.GhiChuBoCuc.Add($"{TieuDeTo}: không vừa một tờ {_tc.KhoGiay} ở tỷ lệ {string.Join("/", TyLeUuTien.Select(x => "1:" + x))}; vẽ 1:{tyLe} và tách sang nhiều tờ.");
+            _to = new ToBanVe { Ten = TieuDeTo, KhoGiay = _tc.KhoGiay, TyLe = tyLe, RongGiay = W + ox + _c.Le.Phai + 2, CaoGiay = H + oy + _c.Le.Tren + 2, KyHieu = KyHieuTo(), HeSoGiay = _c.HeSoGiay };
+            if (canTach) _to.GhiChuBoCuc.Add($"{TieuDeTo}: không vừa một tờ {_tc.KhoGiay} ở tỷ lệ {string.Join("/", TyLeThu.Select(x => "1:" + Math.Round(x / _c.HeSoGiay)))}; vẽ 1:{_to.TyLeIn} và tách sang nhiều tờ.");
             _to.CanTach = canTach;
             _g = new ToGiay(_to, _c);
 
@@ -204,7 +212,7 @@ namespace NhaXuong.Drawing.BanVe
             var dc = DuongCatUuTien.Select(v => (v - _to.GocGiay.X) / _s).ToList();
             var dcy = DuongCatUuTienY.Select(v => (v - _to.GocGiay.Y) / _s).ToList();
             PhamViNoiDung.ThuGon(_to, dc, 1.5, dcy);
-            return _to;
+            return Xong(_to);
         }
 
         /// <summary>Vùng giấy dành cho hình vẽ (mm giấy), sau khi trừ bảng và khung tên.</summary>
@@ -449,10 +457,16 @@ namespace NhaXuong.Drawing.BanVe
                 if (giua) thu.Add((m, nDuoi));
                 thu.AddRange(new[]
                 {
-                    i == 0 ? trai : phai, i == 0 ? phai : trai,
+                    // Chuỗi đứng: đoạn hẹp dưới cùng (vd chiều cao tường gạch) đưa chữ lên trên, phía dưới là kích thước trục.
+                    i == 0 && theoX ? trai : phai, i == 0 && theoX ? phai : trai,
                     (m, nDuoi), (b + w / 2 + d, nDuoi), (a - w / 2 - d, nDuoi),
                     (b + w * 1.5 + 2 * d, nTren), (a - w * 1.5 - 2 * d, nTren),
+                    // Nhiều đoạn hẹp liền nhau: ghi so le ở hàng thứ hai, vẫn ngay trên / dưới đoạn của nó.
+                    (m, nDuoi - huongChu * 1.4 * ch), (m, nTren + huongChu * 1.4 * ch),
+                    (b + w / 2 + d, nDuoi - huongChu * 1.4 * ch), (a - w / 2 - d, nDuoi - huongChu * 1.4 * ch),
+                    (b + w / 2 + d, nTren + huongChu * 1.4 * ch), (a - w / 2 - d, nTren + huongChu * 1.4 * ch),
                 });
+                if (i == 0 && !theoX) thu = thu.OrderBy(v => v.T < a ? 1 : 0).ToList();
                 Hop? chon = null;
                 foreach (var (t, n) in thu)
                 {

@@ -63,6 +63,13 @@ namespace NhaXuong.Core.QuyTac
         public const double RongVeThang = 1500;
         /// <summary>Theo thang bộ của bản vẽ mẫu xưởng: giếng thang 300, chiếu tới sâu 2100, vách gạch 220.</summary>
         public const double GiengThang = 300, SauChieuToi = 2100, DayVachThang = 220;
+        /// <summary>Cửa sổ buồng thang trên tường bao, cạnh cửa ra ngoài (theo ảnh mẫu buồng thang tầng 1): rộng, cách mép cửa.</summary>
+        public const double RongCuaSoThang = 2000, CachCuaSoThang = 900;
+        /// <summary>Nhãn giới hạn chịu lửa của cửa từ sàn vào buồng thang (theo ảnh mẫu và yêu cầu của người dùng).</summary>
+        public const string ChiuLuaCuaThang = "EI60";
+        /// <summary>Diện tích kính lấy sáng tối thiểu trên tường ngoài buồng thang, m² mỗi tầng; phần kính trong lỗ cửa sổ tính 80 %.</summary>
+        public const double KinhBuongThangToiThieu = 1.2, TyLeKinhCuaSo = 0.8;
+        public const string NguonKinhThang = "QCVN 06:2022/BXD, buồng thang có chiếu sáng tự nhiên";
         public const string NguonThang = "QCVN 06:2022/BXD: mỗi tầng ≥ 2 lối ra thoát nạn; thang bộ thoát nạn trong buồng thang kín, bề rộng vế ≥ 1,2 m (nhà sản xuất > 200 người/tầng lấy 1,35 m – cấu hình); khoảng cách thoát nạn theo Bảng G.3, số thang theo bề rộng Bảng G.8 và 3.2.8 (ra_soat_tieu_chuan.json)";
         /// <summary>Khoảng cách thoát nạn mặc định khi không tra được bảng (hạng C, bậc chịu lửa II, ≥ 3 tầng), m.</summary>
         public const string GiangCot = "2L75x6";

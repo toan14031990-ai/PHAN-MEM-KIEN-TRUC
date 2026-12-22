@@ -25,11 +25,13 @@ namespace NhaXuong.Drawing.BanVe
         /// <param name="map">Đổi toạ độ mặt bằng (mm thật) sang toạ độ mô hình của tờ.</param>
         /// <param name="s">Mẫu số tỷ lệ của tờ (đổi mm giấy sang đơn vị mô hình cho cỡ chữ).</param>
         /// <param name="daDat">Hộp chữ đã đặt trên tờ, để chữ của thang tránh và được thêm vào.</param>
-        public HinhThang(ToBanVe to, Func<Diem2, Diem> map, double s, List<Hop> daDat)
+        public HinhThang(ToBanVe to, Func<Diem2, Diem> map, double s, List<Hop> daDat, Func<double, double>? co = null)
         {
-            _to = to; _m = map; _s = s; _daDat = daDat;
+            _to = to; _m = map; _s = s; _daDat = daDat; _co = co ?? (mm => mm);
             _giayMoiMm = (map(new Diem2(1000, 0)) - map(new Diem2(0, 0))).DoDai / 1000 / s;
         }
+
+        private readonly Func<double, double> _co;
 
         private static string CaoDo(double mm) => Math.Abs(mm) < 0.5 ? "±0.000" : (mm / 1000).ToString("+0.000;-0.000", CultureInfo.InvariantCulture);
         private void Duong(string lop, Diem2 a, Diem2 b) => _to.Them(new DuongThang(lop, _m(a), _m(b)));
@@ -41,7 +43,7 @@ namespace NhaXuong.Drawing.BanVe
             Chu? dau = null;
             foreach (var p in thu)
             {
-                var c = new Chu { Lop = LopChu, NoiDung = nd, ViTri = _m(p), ChieuCao = caoGiay * _s, CanLe = canLe, Goc = goc, KieuChu = kieu };
+                var c = new Chu { Lop = LopChu, NoiDung = nd, ViTri = _m(p), ChieuCao = _co(caoGiay) * _s, CanLe = canLe, Goc = goc, KieuChu = kieu };
                 dau ??= c;
                 var h = DoDacChu.HopBao(c);
                 if (_daDat.Any(o => o.Cat(h.No(0.4 * _s)))) continue;
@@ -62,7 +64,7 @@ namespace NhaXuong.Drawing.BanVe
             bool daCat = false;
             int dem = 0;
             bool chuSo = soBac && ct.B * _giayMoiMm >= 3.0;
-            double chSo = Math.Min(2.0, Math.Max(1.8, ct.B * _giayMoiMm * 0.45));
+            double chSo = Math.Max(_co(1.8), Math.Min(2.0, ct.B * _giayMoiMm * 0.45));
 
             // Thang gấp khúc nhiều đợt: các vế chồng nhau trên mặt bằng. Tầng chân chỉ vẽ vế thấp nhất ở mỗi chỗ; sàn trên chỉ vẽ vế cao nhất.
             static (double X0, double Y0, double X1, double Y1) HopVe(VeThangDinhVi v) => (v.Bien.Min(p => p.X), v.Bien.Min(p => p.Y), v.Bien.Max(p => p.X), v.Bien.Max(p => p.Y));
@@ -155,7 +157,7 @@ namespace NhaXuong.Drawing.BanVe
                 double kc = 3.2 / _giayMoiMm;
                 string nhan = tangChan ? "LÊN" : "XUỐNG";
                 double goc = GocDoc(u0);
-                DatChu(nhan, new[] { dau - u0 * kc, dau - u0 * kc * 1.6, dau + u0.Xoay90 * kc, dau - u0.Xoay90 * kc, dau + u0 * kc }, 2.2, goc, "NX_TIEUDE", batBuoc: true);
+                DatChu(nhan, new[] { dau - u0 * kc, dau - u0 * kc * 1.6, dau + u0.Xoay90 * kc, dau - u0.Xoay90 * kc, dau + u0 * kc }, 2.2, goc, "NX_TIEUDE", batBuoc: _co(2.0) == 2.0 || _s <= 180); // khổ nhỏ, hình thu quá 1:300: chật thì để ở tờ chi tiết thang
             }
 
             // Mã thang, số bậc, cao độ.

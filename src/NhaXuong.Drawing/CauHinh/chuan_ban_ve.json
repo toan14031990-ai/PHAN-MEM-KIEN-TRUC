@@ -764,6 +764,14 @@
       "moTa": "Ký hiệu chi tiết (vòng tròn số)"
     },
     {
+      "ten": "KT-CHIULUA",
+      "tenXuat": "16.DTC-KYHIEU-DO",
+      "mau": 1,
+      "kieuNet": "Continuous",
+      "netIn": 25,
+      "moTa": "Nhãn giới hạn chịu lửa của cửa (EI60)"
+    },
+    {
       "ten": "KC-COT",
       "tenXuat": "KCS_COLUMN",
       "mau": 4,

@@ -27,7 +27,7 @@
     "nguon": "Bề rộng cửa cuốn lớn nhất theo khả năng chế tạo thông dụng; kiến trúc sư điều chỉnh theo hãng cửa."
   },
   "boTriCuaTuDong": {
-    "cuaCuonDauHoi": { "rong": 4000, "cao": 4500 },
+    "cuaCuonDauHoi": { "rong": 6000, "cao": 6000 },
     "cuaThoatHiem": { "rong": 1200, "cao": 2400, "khoangCachToiDa": 30000 },
     "cuaSoDocNha": { "rong": 3000, "cao": 2000, "caoDoBau": 0 },
     "louverDocNha": { "rong": 3000, "cao": 1000, "caoDoBau": 5000 },

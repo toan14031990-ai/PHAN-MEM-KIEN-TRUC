@@ -77,9 +77,42 @@ namespace NhaXuong.Core.QuyTac
             _kq.Tuong.Where(w => w.Loai == LoaiTuong.BaoChe && w.Truc == m.Truc && w.CoTang(1))
                 .FirstOrDefault(w => { double v = w.ThamSo(m.TheoX ? new Diem2(s, w.Dau.Y) : new Diem2(w.Dau.X, s)); return v >= 0 && v <= w.ChieuDai; });
 
+        /// <summary>Quy tắc cửa tự bố trí sau khi thay bằng kích thước người dùng nhập (kienTruc.mauCua).</summary>
+        private BoTriCuaTuDong CfgCua()
+        {
+            var g = _q.BoTriCuaTuDong; var m = _kt.MauCua;
+            KichThuocCua K(KichThuocCua k, MotMauCua u) => new() { Rong = u.Rong ?? k.Rong, Cao = u.Cao ?? k.Cao, CaoDoBau = k.CaoDoBau, KhoangCachToiDa = k.KhoangCachToiDa, CaoDoBauCachDinhCot = k.CaoDoBauCachDinhCot, RongDai = k.RongDai };
+            return new BoTriCuaTuDong
+            {
+                CuaCuonDauHoi = K(g.CuaCuonDauHoi, m.CuaCuon), CuaThoatHiem = K(g.CuaThoatHiem, m.CuaDi), CuaSoDocNha = K(g.CuaSoDocNha, m.CuaSo),
+                LouverDocNha = g.LouverDocNha, CuaSoTrenDocNha = g.CuaSoTrenDocNha, CaoMauDinhTuong = g.CaoMauDinhTuong, CaoMauTuongXay = g.CaoMauTuongXay,
+                LouverDauHoi = g.LouverDauHoi, CuaTroi = g.CuaTroi, RongToiThieu = g.RongToiThieu,
+            };
+        }
+
+        /// <summary>Chỗ trống lớn nhất cho đỉnh cửa ở tầng <paramref name="tang"/> trên mặt <paramref name="theoX"/> (dọc nhà) hoặc đầu hồi: đáy dầm sàn tầng trên,
+        /// tầng trên cùng thì dưới đỉnh cột 600 (dầm / xà gồ mép mái).</summary>
+        private double DinhCuaToiDa(int tang, bool theoX)
+        {
+            var n = _kq.NhieuTang;
+            if (n != null && tang < n.SoTang)
+                return Math.Floor((_ct.KhoiNha.NhieuTang!.CaoDoSan(tang + 1) - _ct.KhoiNha.NhieuTang.CaoDoSan(tang) - n.DaySan - (theoX ? n.DamPhuH : n.DamChinhH)) / 50 + 1e-9) * 50;
+            return Math.Floor((_ct.KhoiNha.CaoDoDinhCot - (n != null ? _ct.KhoiNha.NhieuTang!.CaoDoSan(tang) : 0) - 600) / 50 + 1e-9) * 50;
+        }
+
+        private readonly List<string> _cuonThu = new();
+        /// <summary>Đặt cửa cuốn theo kích thước mong muốn, thu lại cho lọt giữa hai cột và dưới dầm; ghi lại để báo gộp một dòng.</summary>
+        private void TaoCuaCuon(KichThuocCua mong, double r, Mat m, TuongDinhVi w, double tam, string nguon)
+        {
+            double cao = Math.Min(mong.Cao, DinhCuaToiDa(1, m.TheoX));
+            var c = TaoCua(LoaiCua.CuaCuon, r, cao, 0, w, tam, 1, nguon, true);
+            if (r < mong.Rong - 1 || cao < mong.Cao - 1) _cuonThu.Add($"{c.ViTri.Split(',')[0]} {r:0}×{cao:0}");
+        }
+
         private void TuDongBoTriCua()
         {
-            var cfg = _q.BoTriCuaTuDong;
+            var cfg = CfgCua();
+            _cuonThu.Clear();
             const string nguon = "kienTruc.cua (tự bố trí)";
             var doc = _l.TrucDocChinh.ToList();
             var ngang = _l.TrucNgangChinh.ToList();
@@ -122,7 +155,7 @@ namespace NhaXuong.Core.QuyTac
                         {
                             var ws = TuongMat(m, (a + b) / 2); if (ws == null || Vuong(m, a, b)) continue;
                             var (ga, gb) = KhoangTrong(ws, a, b);
-                            double rs = Math.Min(8000, LamXuong100(gb - ga - 2 * 300));
+                            double rs = Math.Min(_kt.MauCua.CuaSo.Rong ?? 8000, LamXuong100(gb - ga - 2 * 300));
                             if (rs < 1500) continue;
                             TaoCua(LoaiCua.CuaSo, rs, cfg.CuaSoDocNha.Cao, cfg.CuaSoDocNha.CaoDoBau > 0 ? cfg.CuaSoDocNha.CaoDoBau : ws.CaoXay > 0 ? ws.CaoXay : cfg.CaoMauTuongXay, ws, TamO(a, b, ga, gb, rs), 1, nguon, true);
                         }
@@ -136,7 +169,7 @@ namespace NhaXuong.Core.QuyTac
                         var (fa, fb) = KhoangTrong(w, a, b);
                         double r = Math.Min(cfg.CuaCuonDauHoi.Rong, LamXuong100(fb - fa));
                         if (r < cfg.RongToiThieu) continue;
-                        TaoCua(LoaiCua.CuaCuon, r, cfg.CuaCuonDauHoi.Cao, 0, w, Lam50((fa + fb) / 2), 1, nguon, true);
+                        TaoCuaCuon(cfg.CuaCuonDauHoi, r, m, w, Lam50((fa + fb) / 2), nguon);
                         break;
                     }
                 }
@@ -153,7 +186,7 @@ namespace NhaXuong.Core.QuyTac
                     var w = TuongMat(m, (a + b) / 2); if (w == null) continue;
                     var (fa, fb) = KhoangTrong(w, a, b);
                     double r = Math.Min(cfg.CuaCuonDauHoi.Rong, LamXuong100(fb - fa));
-                    if (r >= 3000) TaoCua(LoaiCua.CuaCuon, r, cfg.CuaCuonDauHoi.Cao, 0, w, TamO(a, b, fa, fb, r), 1, nguon, true);
+                    if (r >= 3000) TaoCuaCuon(cfg.CuaCuonDauHoi, r, m, w, TamO(a, b, fa, fb, r), nguon);
                 }
             foreach (var m in _mat.Where(x => x.TheoX))
             {
@@ -224,6 +257,9 @@ namespace NhaXuong.Core.QuyTac
                     if (r < cfg.RongToiThieu) continue;
                     TaoCua(LoaiCua.Louver, r, cfg.LouverDauHoi.Cao, bauLv, w, Lam50((fa + fb) / 2), 1, nguon, true);
                 }
+            if (_cuonThu.Count > 0)
+                // Kích thước người dùng nhập mà phải thu thì cảnh báo; kích thước mặc định tự thu chỉ là thông tin.
+                _tb.Add(new ThongBao(_kt.MauCua.CuaCuon.Rong != null || _kt.MauCua.CuaCuon.Cao != null ? MucDo.CanhBao : MucDo.ThongTin, "kienTruc.mauCua.cuaCuon", $"Cửa cuốn {cfg.CuaCuonDauHoi.Rong:0}×{cfg.CuaCuonDauHoi.Cao:0} không lọt giữa hai cột hoặc dưới dầm sàn, đã thu còn (rộng×cao): {string.Join("; ", _cuonThu.Distinct())}."));
             _tb.ThongTin("kienTruc.cua", $"Tự bố trí {_kq.Cua.Count - truoc} cửa: cửa cuốn đầu hồi theo nhịp, cửa thoát hiểm dọc nhà cách nhau ≤ {DinhDang.Met(cfg.CuaThoatHiem.KhoangCachToiDa)}, cửa sổ dọc nhà và louver đầu hồi theo bước cột.");
         }
 

@@ -17,7 +17,7 @@ namespace NhaXuong.Drawing.BoGhi
         void BatDau(ChuanBanVe chuan, double ltScale);
 
         /// <summary>Kiểu kích thước cho tỷ lệ 1:<paramref name="tyLe"/> (DIMSCALE = mẫu số); trả về tên kiểu (NX_KT, NX_KT_200…).</summary>
-        string KieuKichThuoc(int tyLe);
+        string KieuKichThuoc(int tyLe, double? coChu = null);
 
         /// <summary>Đã có định nghĩa block này chưa (block trùng tên giữ bản đầu tiên, hoặc bản có sẵn trong bản vẽ mẫu công ty).</summary>
         bool CoKhoi(string ten);

@@ -354,20 +354,71 @@ namespace NhaXuong.Core.QuyTac
                     Vach($"VT-{ma}-2", new Diem2(xb + V / 2, yM), new Diem2(xb + V / 2, yCuoi), new Diem2(-1, 0));
                     var vCua = Vach($"VT-{ma}-3", new Diem2(xa - V, yVach), new Diem2(xb + V, yVach), new Diem2(0, -phia));
                     // Cửa chống cháy từ sàn vào chiếu tới ở mọi tầng, mở vào buồng thang; tầng 1 có cửa ra thẳng ngoài nhà ngay đối diện.
-                    double xCua = phia > 0 ? xb - 150 - 600 - 100 : xa + 150 + 600 + 100;
+                    double rCua = Math.Min(_kt.MauCua.CuaDi.Rong ?? 1200, QuyTacNhieuTang.SauChieuToi - 500), hCua = _kt.MauCua.CuaDi.Cao ?? 2200;
+                    double xCua = phia > 0 ? xb - 250 - rCua / 2 : xa + 250 + rCua / 2;
                     for (int t = 1; t <= nt.SoTang; t++)
                     {
-                        var c = TaoCua(LoaiCua.CuaThoatHiem, 1200, 2200, 0, vCua, xCua, t, p + " (cửa buồng thang)", true, HuongMoCua.VaoTrong);
+                        var c = TaoCua(LoaiCua.CuaThoatHiem, rCua, hCua, 0, vCua, xCua, t, p + " (cửa buồng thang)", true, HuongMoCua.VaoTrong);
                         c.VatLieu = "Cửa thép chống cháy EI 60, tự đóng";
+                        c.ChiuLua = QuyTacNhieuTang.ChiuLuaCuaThang;
                         c.ViTri = $"{(t > 1 ? $"tầng {t}, " : "")}buồng thang {ma} ({bt.ViTri})";
                     }
                     var wb = TuongMat(m, xCua);
                     if (wb != null)
                     {
-                        var c = TaoCua(LoaiCua.CuaThoatHiem, 1200, 2200, 0, wb, xCua, 1, p + " (lối ra buồng thang)", true, HuongMoCua.RaNgoai);
+                        var c = TaoCua(LoaiCua.CuaThoatHiem, rCua, hCua, 0, wb, xCua, 1, p + " (lối ra buồng thang)", true, HuongMoCua.RaNgoai);
                         c.VatLieu = "Cửa thép chống cháy EI 60";
+                        // Cửa sổ lấy sáng cạnh cửa ra ngoài, phía vế thang; các tầng trên lặp lại cùng vị trí (LapCuaSoNhieuTang).
+                        CuaSoBuongThang(bt, wb, xCua - phia * (rCua / 2 + QuyTacNhieuTang.CachCuaSoThang), -phia, 1, p);
                     }
                 }
+            }
+        }
+
+        /// <summary>Đặt một cửa sổ lấy sáng buồng thang trên tường bao từ hoành độ <paramref name="x0"/> theo hướng <paramref name="huong"/>, tránh cột và nằm gọn trong tầng.</summary>
+        private void CuaSoBuongThang(BuongThangDinhVi b, TuongDinhVi w, double x0, int huong, int tang, string p)
+        {
+            var cs = CfgCua().CuaSoDocNha;
+            double r = Math.Min(_kt.MauCua.CuaSo.Rong ?? QuyTacNhieuTang.RongCuaSoThang, 3000), x1 = x0 + huong * r;
+            var (ga, gb) = KhoangTrong(w, Math.Max(b.X0 + QuyTacNhieuTang.DayVachThang, Math.Min(x0, x1)), Math.Min(b.X1 - QuyTacNhieuTang.DayVachThang, Math.Max(x0, x1)));
+            r = LamXuong100(gb - ga);
+            double bau = cs.CaoDoBau > 0 ? cs.CaoDoBau : w.CaoXay > 0 ? w.CaoXay : _q.BoTriCuaTuDong.CaoMauTuongXay;
+            double cao = Math.Min(cs.Cao, DinhCuaToiDa(tang, true) - bau);
+            if (cao < 600) { bau = 900; cao = Math.Min(cs.Cao, DinhCuaToiDa(tang, true) - bau); }
+            if (r < 600 || cao < 600) return;
+            TaoCua(LoaiCua.CuaSo, r, cao, bau, w, (ga + gb) / 2, tang, p + " (cửa sổ buồng thang)", true);
+        }
+
+        /// <summary>Chiếu sáng tự nhiên buồng thang: mỗi tầng của mỗi thang phải có ô kính trên tường ngoài đạt diện tích tối thiểu.
+        /// Thiếu thì tự thêm cửa sổ ở chỗ tường còn trống; vẫn thiếu (không giáp tường ngoài, vướng cột) thì cảnh báo.</summary>
+        private void ChieuSangBuongThang()
+        {
+            var kq = _kq.NhieuTang; if (kq == null) return;
+            string p = PathNt + ".loiLenCao";
+            foreach (var b in kq.Buong.Where(b => !b.LaThangMay))
+            {
+                double Dt(int t) => _kq.Cua.Where(c => c.Tang == t && c.Loai == LoaiCua.CuaSo && c.Tuong is { Loai: LoaiTuong.BaoChe, Ngang: true } && c.Tam.X > b.X0 && c.Tam.X < b.X1
+                    && Math.Min(Math.Abs(c.Tam.Y - b.Y0), Math.Abs(c.Tam.Y - b.Y1)) < 1500).Sum(c => c.Rong * c.Cao) / 1e6 * QuyTacNhieuTang.TyLeKinhCuaSo;
+                for (int t = 1; t <= kq.SoTang; t++)
+                {
+                    if (Dt(t) >= QuyTacNhieuTang.KinhBuongThangToiThieu) continue;
+                    var w = _kq.Tuong.FirstOrDefault(x => x.Loai == LoaiTuong.BaoChe && x.Ngang && x.CoTang(t) && Math.Min(Math.Abs(x.Dau.Y - b.Y0), Math.Abs(x.Dau.Y - b.Y1)) < 1500
+                        && Math.Min(x.Dau.X, x.Cuoi.X) < b.X0 && Math.Max(x.Dau.X, x.Cuoi.X) > b.X1);
+                    if (w != null)
+                    {
+                        // Khoảng tường trống dài nhất trong buồng thang ở tầng này.
+                        var ban = _kq.Cua.Where(c => c.Tang == t && c.Tuong == w && c.Tam.X > b.X0 - 1000 && c.Tam.X < b.X1 + 1000).Select(c => (c.Tam.X - c.Rong / 2 - 300, c.Tam.X + c.Rong / 2 + 300)).ToList();
+                        double x0 = b.X0 + QuyTacNhieuTang.DayVachThang + 200, x1 = b.X1 - QuyTacNhieuTang.DayVachThang - 200;
+                        var trong = new List<(double A, double B)>(); double x = x0;
+                        foreach (var (a, e) in ban.OrderBy(q => q.Item1)) { if (a > x) trong.Add((x, Math.Min(a, x1))); x = Math.Max(x, e); }
+                        if (x < x1) trong.Add((x, x1));
+                        if (trong.Count > 0) { var g = trong.OrderByDescending(q => q.B - q.A).First(); if (g.B - g.A >= 600) CuaSoBuongThang(b, w, g.A + Math.Max(0, (g.B - g.A - 2000) / 2), 1, t, p); }
+                    }
+                    if (Dt(t) < QuyTacNhieuTang.KinhBuongThangToiThieu)
+                        _tb.CanhBao(p, $"Buồng thang {b.Ma} ({b.ViTri}) tầng {t}: {(w == null ? "không giáp tường ngoài nên không có chiếu sáng tự nhiên" : $"ô kính chỉ {Dt(t):0.0} m²")}, cần ≥ {QuyTacNhieuTang.KinhBuongThangToiThieu:0.0} m² mỗi tầng ({QuyTacNhieuTang.NguonKinhThang}).");
+                }
+                if (Enumerable.Range(1, kq.SoTang).All(t => Dt(t) >= QuyTacNhieuTang.KinhBuongThangToiThieu))
+                    _tb.ThongTin(p, $"Buồng thang {b.Ma}: có chiếu sáng tự nhiên ở mọi tầng, ô kính nhỏ nhất {Enumerable.Range(1, kq.SoTang).Min(Dt):0.0} m² (cần ≥ {QuyTacNhieuTang.KinhBuongThangToiThieu:0.0} m²).");
             }
         }
 

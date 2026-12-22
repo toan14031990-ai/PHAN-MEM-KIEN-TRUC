@@ -136,7 +136,7 @@ namespace NhaXuong.Drawing.BoGhi
                 var dich = new Diem(x - n.GocGiay.X, -n.GocGiay.Y);
                 daDat[n] = dich;
                 tl.ThemKhoi(n);
-                var dim = tl.KieuKichThuoc(n.TyLe);
+                var dim = tl.KieuKichThuoc(n.TyLe, n.CoChuKichThuoc);
                 foreach (var e in n.ThucThe) tl.ThemThucThe(e, dim, dich, null);
                 x += n.RongGiay * n.TyLe + KhoangCachModel;
             }
@@ -158,7 +158,7 @@ namespace NhaXuong.Drawing.BoGhi
             doc.Layouts.Add(lay);
 
             tl.ThemKhoi(t.Giay);
-            var dimGiay = tl.KieuKichThuoc(1);
+            var dimGiay = tl.KieuKichThuoc(1, t.Giay.CoChuKichThuoc);
             foreach (var e in t.Giay.ThucThe) tl.ThemThucThe(e, dimGiay, new Diem(0, 0), ten);
 
             var lopVp = tl.LayLop(LopKhungNhin);

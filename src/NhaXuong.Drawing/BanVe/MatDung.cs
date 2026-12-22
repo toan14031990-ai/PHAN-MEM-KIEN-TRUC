@@ -388,7 +388,7 @@ namespace NhaXuong.Drawing.BanVe
                 else
                 {
                     HinhChuNhat(Lp, o.XMin + e, o.YMin, o.XMax - e, o.YMax - e);
-                    if (CuaDinhVi.LaHaiCanh(c.Loai, c.Rong)) Duong(Lp, P(o.Tam.X, o.YMin), P(o.Tam.X, o.YMax - e));
+                    if (c.HaiCanh) Duong(Lp, P(o.Tam.X, o.YMin), P(o.Tam.X, o.YMax - e));
                 }
             });
         }

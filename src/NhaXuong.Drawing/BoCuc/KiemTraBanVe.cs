@@ -19,7 +19,8 @@ namespace NhaXuong.Drawing.BoCuc
             var vat = new List<Vat>();
             var duongKt = new List<(Diem A, Diem B, int Nhom)>();
             int nhom = 0;
-            double caoKt = (to.CoChuKichThuoc ?? chuan.CoChu.KichThuoc) * to.TyLe;
+            // Tờ còn ở "mm trình bày" (HeSoGiay khác 1): cỡ chữ kích thước đổi theo cùng hệ số.
+            double caoKt = (to.CoChuKichThuoc / to.HeSoGiay ?? chuan.CoChu.KichThuoc) * to.TyLe;
 
             foreach (var t in to.ThucThe)
             {
@@ -34,7 +35,7 @@ namespace NhaXuong.Drawing.BoCuc
                         vat.Add(new Vat($"đầu trục tại {d.Tam}", new Hop(d.Tam.X - d.BanKinh, d.Tam.Y - d.BanKinh, d.Tam.X + d.BanKinh, d.Tam.Y + d.BanKinh), -1));
                         break;
                     case ChenKhoi { ThuocTinh: not null } dt:
-                        double rt = chuan.DauTruc.BanKinh * dt.TyLe;
+                        double rt = chuan.DauTruc.BanKinh * chuan.HeSoGiay * dt.TyLe;
                         vat.Add(new Vat($"đầu trục tại {dt.ViTri}", new Hop(dt.ViTri.X - rt, dt.ViTri.Y - rt, dt.ViTri.X + rt, dt.ViTri.Y + rt), -1));
                         break;
                     case KichThuocThang k:

@@ -31,7 +31,7 @@ namespace NhaXuong.AutoCAD
         private readonly Dictionary<string, string> _tenGhi = new(StringComparer.OrdinalIgnoreCase);
         private readonly Dictionary<string, ObjectId> _kieuChu = new(StringComparer.OrdinalIgnoreCase);
         private readonly Dictionary<string, ObjectId> _dim = new(StringComparer.OrdinalIgnoreCase);
-        private readonly Dictionary<int, string> _dimTheoTyLe = new();
+        private readonly Dictionary<(int TyLe, double Co), string> _dimTheoTyLe = new();
         private readonly HashSet<string> _khoiDaDinhNghia = new(StringComparer.OrdinalIgnoreCase);
         private readonly Dictionary<string, ObjectId> _khoiNgoai = new(StringComparer.OrdinalIgnoreCase);
         private readonly List<DBText> _chuCanCanLe = new();
@@ -157,14 +157,16 @@ namespace NhaXuong.AutoCAD
         private ObjectId KieuChuId(string ten) =>
             _kieuChu.TryGetValue(ten, out var id) ? id : _kieuChu.Count > 0 ? _kieuChu.Values.First() : _db.Textstyle;
 
-        public string KieuKichThuoc(int tyLe)
+        public string KieuKichThuoc(int tyLe, double? coChu = null)
         {
-            if (_dimTheoTyLe.TryGetValue(tyLe, out var ten)) return ten;
-            var kt = _c.KichThuoc;
+            var kt = _c.KichThuoc; double co = coChu ?? _c.CoChu.KichThuoc;
+            if (_dimTheoTyLe.TryGetValue((tyLe, co), out var ten)) return ten;
             ten = !string.IsNullOrWhiteSpace(kt.MauTenTheoTyLe) ? string.Format(System.Globalization.CultureInfo.InvariantCulture, kt.MauTenTheoTyLe, tyLe)
                 : _dimTheoTyLe.Count == 0 ? kt.Ten : $"{kt.Ten}_{tyLe}";
-            _dimTheoTyLe[tyLe] = ten;
             var dst = Mo<DimStyleTable>(_db.DimStyleTableId);
+            // Cùng tỷ lệ nhưng khác cỡ chữ (khác khổ giấy, hoặc bản vẽ đang mở đã có kiểu cũ): dùng kiểu mang thêm cỡ chữ trong tên.
+            if (coChu != null && dst.Has(ten) && Math.Abs(Mo<DimStyleTableRecord>(dst[ten]).Dimtxt - co) > 1e-6) ten += "-" + co.ToString("0.0#", System.Globalization.CultureInfo.InvariantCulture);
+            _dimTheoTyLe[(tyLe, co)] = ten;
             if (dst.Has(ten))
             {
                 _dim[ten] = dst[ten];
@@ -180,7 +182,7 @@ namespace NhaXuong.AutoCAD
                 ThemMoi(d);
             }
             d.Dimtxsty = KieuChuId("NX_DIM");
-            d.Dimtxt = _c.CoChu.KichThuoc;
+            d.Dimtxt = co;
             d.Dimasz = kt.CoMuiTen;
             var muiTen = MuiTen(kt.MuiTen);
             d.Dimblk = muiTen; d.Dimblk1 = muiTen; d.Dimblk2 = muiTen;

@@ -69,6 +69,7 @@ namespace NhaXuong.Core.QuyTac
             bool tuDong = _kt.TuDongBoTriCua ?? _kt.Cua.Count == 0;
             if (tuDong) TuDongBoTriCua();
             LapCuaSoNhieuTang();
+            ChieuSangBuongThang();
             DungMai();
             DatCuaTroi();
             if (vp != null) DatCuaVanPhong(vp);
@@ -299,12 +300,13 @@ namespace NhaXuong.Core.QuyTac
         {
             var p = w.Ngang ? new Diem2(sTheGioi, w.Dau.Y) : new Diem2(w.Dau.X, sTheGioi);
             double t = w.ThamSo(p);
-            if (loai == LoaiCua.CuaDi2Canh && !CuaDinhVi.LaHaiCanh(loai, rong)) { loai = LoaiCua.CuaDi1Canh; vatLieu = vatLieu?.Replace("2 cánh", "1 cánh"); }
+            int? soCanh = loai is LoaiCua.CuaDi1Canh or LoaiCua.CuaDi2Canh or LoaiCua.CuaThoatHiem ? _kt.MauCua.CuaDi.SoCanhBlock : null;
+            if (loai == LoaiCua.CuaDi2Canh && !(soCanh is int sc0 ? sc0 >= 2 : CuaDinhVi.LaHaiCanh(loai, rong))) { loai = LoaiCua.CuaDi1Canh; vatLieu = vatLieu?.Replace("2 cánh", "1 cánh"); }
             var c = new CuaDinhVi
             {
                 Loai = loai, Rong = rong, Cao = cao, CaoDoBau = bau ?? _q.CaoDoBau(loai), VatLieu = vatLieu ?? _q.VatLieuCua(loai),
                 Tuong = w, T = t, Tam = w.DiemTai(t), Huong = w.Huong, PhapTuyenTrong = phapTuyen ?? w.PhapTuyenTrong, Day = w.Day,
-                HuongMo = huongMo, BanLe = banLe, Tang = tang, Nguon = nguon, TuDong = tuDong,
+                HuongMo = huongMo, BanLe = banLe, Tang = tang, Nguon = nguon, TuDong = tuDong, SoCanhBlock = soCanh,
             };
             c.ViTri = MoTaViTri(c);
             _kq.Cua.Add(c);

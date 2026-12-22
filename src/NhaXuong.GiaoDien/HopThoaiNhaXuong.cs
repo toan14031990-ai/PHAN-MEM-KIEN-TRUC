@@ -375,7 +375,10 @@ namespace NhaXuong.GiaoDien
 
         public void KiemTraVaXemTruoc()
         {
+            var tbCua = new DanhSachThongBao();
+            BlockCua.DienKichThuoc(PhuongAn.CongTrinh, tbCua);
             KetQuaKiemTra = PhuongAn.KiemTra();
+            KetQuaKiemTra.ThongBao.AddRange(tbCua);
             _thongBao.BeginUpdate();
             _thongBao.Items.Clear();
             foreach (var t in KetQuaKiemTra.ThongBao.OrderByDescending(t => t.MucDo))

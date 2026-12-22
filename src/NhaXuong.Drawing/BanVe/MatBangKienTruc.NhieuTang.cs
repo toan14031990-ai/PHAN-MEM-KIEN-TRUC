@@ -59,10 +59,12 @@ namespace NhaXuong.Drawing.BanVe
                 double ym = (yi + yo) / 2;
                 if (d.LaSan)
                 {
-                    string nd = $"SÂN ĐỖ TẦNG {d.TangSan} {(d.Z0 / 1000).ToString("+0.000", CultureInfo.InvariantCulture)}";
+                    string cao = (d.Z0 / 1000).ToString("+0.000", CultureInfo.InvariantCulture);
                     // Sân đỗ thường có cửa mở ra: thử dời tên quanh tâm sân để không đè mã cửa.
-                    var cs = new[] { (0.5, 0.5), (0.5, 0.3), (0.5, 0.7), (0.35, 0.5), (0.65, 0.5), (0.35, 0.3), (0.65, 0.3), (0.35, 0.7), (0.65, 0.7), (0.5, 0.85), (0.5, 0.15) }
-                        .Select(k => new Chu { Lop = "KT-THANG-CHU", NoiDung = nd, ViTri = new Diem(x0 + (x1 - x0) * k.Item1, yi + (yo - yi) * k.Item2), ChieuCao = Math.Min(ch, Math.Abs(yo - yi) * 0.35), CanLe = CanLe.Giua }).ToList();
+                    // Tên đủ không có chỗ thì ghi gọn (bản vẽ đang là của chính tầng đó).
+                    var cs = new[] { $"SÂN ĐỖ TẦNG {d.TangSan} {cao}", $"SÂN ĐỖ {cao}" }.SelectMany(nd => new[] { (0.5, 0.5), (0.5, 0.3), (0.5, 0.7), (0.35, 0.5), (0.65, 0.5), (0.35, 0.3), (0.65, 0.3), (0.35, 0.7), (0.65, 0.7), (0.5, 0.85), (0.5, 0.15) }
+                        .Concat(from kx in new[] { 0.5, 0.42, 0.58, 0.34, 0.66, 0.26, 0.74, 0.2, 0.8 } from ky in new[] { 0.5, 0.4, 0.6, 0.3, 0.7, 0.2, 0.8, 0.9 } select (kx, ky))
+                        .Select(k => new Chu { Lop = "KT-THANG-CHU", NoiDung = nd, ViTri = new Diem(x0 + (x1 - x0) * k.Item1, yi + (yo - yi) * k.Item2), ChieuCao = Math.Min(ch, Math.Abs(yo - yi) * 0.35), CanLe = CanLe.Giua })).ToList();
                     Them(cs.FirstOrDefault(k => ConCho(k, 0.2)) ?? cs[0]);
                 }
                 else

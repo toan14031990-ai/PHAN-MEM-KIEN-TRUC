@@ -119,7 +119,7 @@ namespace NhaXuong.Core.GiaoDien
                     case KieuTruong.DoiTuong:
                         foreach (var p in v.GetType().GetProperties(BindingFlags.Public | BindingFlags.Instance))
                         {
-                            if (!p.CanRead || !p.CanWrite || p.GetIndexParameters().Length > 0 || p.SetMethod?.IsPublic != true) continue;
+                            if (!p.CanRead || !p.CanWrite || p.GetIndexParameters().Length > 0 || p.SetMethod?.IsPublic != true || p.IsDefined(typeof(System.Text.Json.Serialization.JsonIgnoreAttribute), false)) continue;
                             string k = CamelCase(p.Name);
                             string dd = DuongDan == "" ? k : DuongDan + "." + k;
                             string mau = MauDuongDan == "" ? k : MauDuongDan + "." + k;

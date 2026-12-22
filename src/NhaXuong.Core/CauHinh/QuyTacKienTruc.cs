@@ -74,7 +74,7 @@ namespace NhaXuong.Core.CauHinh
 
     public sealed class BoTriCuaTuDong
     {
-        public KichThuocCua CuaCuonDauHoi { get; set; } = new() { Rong = 4000, Cao = 4500 };
+        public KichThuocCua CuaCuonDauHoi { get; set; } = new() { Rong = 6000, Cao = 6000 };
         public KichThuocCua CuaThoatHiem { get; set; } = new() { Rong = 1200, Cao = 2400, KhoangCachToiDa = 30000 };
         /// <summary>Cửa sổ dưới dọc nhà (mẫu A01: 3000 × 2000, bậu = đỉnh tường xây). CaoDoBau = 0: lấy theo đỉnh tường xây.</summary>
         public KichThuocCua CuaSoDocNha { get; set; } = new() { Rong = 3000, Cao = 2000, CaoDoBau = 0 };

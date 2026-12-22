@@ -32,9 +32,9 @@ namespace NhaXuong.Drawing.BoGhi
 
         public void BatDau(ChuanBanVe chuan, double ltScale) => _tl = BoGhiDxf.TaiLieuDxf.KhoiTao(chuan, _phienBan, ltScale);
 
-        public string KieuKichThuoc(int tyLe)
+        public string KieuKichThuoc(int tyLe, double? coChu = null)
         {
-            var d = _tl.KieuKichThuoc(tyLe);
+            var d = _tl.KieuKichThuoc(tyLe, coChu);
             _dim[d.Name] = d;
             return d.Name;
         }

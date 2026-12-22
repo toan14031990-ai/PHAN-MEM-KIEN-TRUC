@@ -140,6 +140,7 @@ KẾT QUẢ LÀ THIẾT KẾ SƠ BỘ DO PHẦN MỀM HỖ TRỢ – kỹ sư c�
             {
                 var chKt = CauHinhHoSo.MacDinh();
                 if (tc.TryGetValue("kho", out var k2)) chKt.KhoGiay = k2;
+                else chKt.KhoGiay = ch.KhoGiay; // cùng khổ với bộ kết cấu trong tệp gộp
                 var boKt = new XepHoSo(m, chuan, chKt, ThuVienCua.MacDinh(), ngay).Tao();
                 new BoGhiHoSoDxf().GhiTatCa(new List<(BoHoSo, string)> { (boKt, "KT"), (bo, "KC") }, chuan, tatCa);
                 Console.WriteLine($"=> Đã xuất DXF gộp kiến trúc + kết cấu {tatCa} ({boKt.To.Count + bo.To.Count} layout).");

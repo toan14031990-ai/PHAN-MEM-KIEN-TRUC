@@ -291,7 +291,7 @@ namespace NhaXuong.Drawing.BanVe
                         double chN = gon ? chMin : Math.Min(chMin, o.Cao * 0.2);
                         Chu(o.Nhan, x + o.Rong / 2, y + o.Cao - (gon ? 1.7 : 1.2) - chN, chN, CanLe.GiuaDuoi, vaiTro: VaiTroChu.KhungTen);
                         double ch = VuaRong(gt, o.Rong - 2, o.CoChu, chMin, o.Dam);
-                        Chu(CatChu(gt, o.Rong - 2, ch, o.Dam), x + o.Rong / 2, y + (o.Cao - chN - 1.2) / 2, ch, CanLe.Giua, kieuGt, VaiTroChu.KhungTen);
+                        Chu(CatChu(gt, o.Rong - 2, ch, o.Dam), x + o.Rong / 2, y + (gon ? (o.Cao - 1.7 - 1.35 * chN) / 2 - 0.15 * ch : (o.Cao - chN - 1.2) / 2), ch, CanLe.Giua, kieuGt, VaiTroChu.KhungTen);
                         break;
                     }
                     case "Giua":
@@ -336,6 +336,9 @@ namespace NhaXuong.Drawing.BanVe
             return w <= rong ? co : Math.Max(nhoNhat, co * rong / w);
         }
 
+        /// <summary>Chiều cao hàng bảng có <paramref name="n"/> dòng chữ, đủ cho dấu tiếng Việt trên và dưới.</summary>
+        private static double CaoHang(int n, double cb) => ((n - 1) * DoDacChu.BuocDongBang + 1.95) * cb + 0.8;
+
         /// <summary>Vẽ bảng có tiêu đề phía trên. (x, yTren) là góc trên trái phần lưới. Trả về chiều cao đã dùng tính cả tiêu đề.</summary>
         public double VeBang(string tieuDe, double x, double yTren, IReadOnlyList<CotBang> cot, IReadOnlyList<string[]> hang,
             bool coHangTieuDe, double hHang = 7, Action<int, int, double, double, double, double>? veO = null)
@@ -347,7 +350,7 @@ namespace NhaXuong.Drawing.BanVe
 
             // Tính số dòng chữ của từng hàng để giãn chiều cao.
             var dongMoiO = hang.Select(h => h.Select((s, i) => NgatDong(s ?? "", cot[i].Rong - 3, cb)).ToList()).ToList();
-            var cao = dongMoiO.Select(r => Math.Max(hHang, r.Max(d => d.Count) * cb * DoDacChu.BuocDongBang + 2.5)).ToList();
+            var cao = dongMoiO.Select(r => Math.Max(hHang, CaoHang(r.Max(d => d.Count), cb))).ToList();
             double tong = cao.Sum();
             HinhChuNhat(L, x, yTren - tong, w, tong);
             double xc = x;
@@ -383,7 +386,7 @@ namespace NhaXuong.Drawing.BanVe
         public double DoCaoBang(IReadOnlyList<CotBang> cot, IReadOnlyList<string[]> hang, double hHang = 7)
         {
             double cb = _c.CoChu.Bang;
-            return hang.Sum(h => Math.Max(hHang, h.Select((s, i) => NgatDong(s ?? "", cot[i].Rong - 3, cb).Count).Max() * cb * DoDacChu.BuocDongBang + 2.5)) + 6;
+            return hang.Sum(h => Math.Max(hHang, h.Select((s, i) => NgatDong(s ?? "", cot[i].Rong - 3, cb).Count).Max() is var n ? CaoHang(n, cb) : 0)) + 6;
         }
 
         public static List<string> NgatDong(string s, double rongToiDa, double cao) => NgatDong(s, rongToiDa, cao, false);
