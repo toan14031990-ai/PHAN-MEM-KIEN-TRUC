@@ -262,6 +262,30 @@ namespace NhaXuong.Core.QuyTac
 
             switch (ct.Loai)
             {
+                case LoaiCauThang.HaiVe when !o && t.ChieuNghi?.CaoDo == null && (int)Math.Ceiling(n / 2.0) > g.SoBacVeMax:
+                {
+                    // Tầng cao: thang gấp khúc nhiều đợt trong cùng buồng (vế chạy đi – chạy về, chiếu nghỉ hai đầu), số vế chẵn tự tính
+                    // để mỗi vế ≤ số bậc tối đa; vế đầu nhận phần dư (ngắn hơn), các vế sau bằng nhau.
+                    int k = Math.Max(2, TinhBacThang.SoVeToiThieu(n, h, g.SoBacVeMax, g.CaoVeMax));
+                    if (k % 2 == 1) k++;
+                    int q = (int)Math.Ceiling(n / (double)k), n1 = n - (k - 1) * q;
+                    while (n1 < 2 && q > 1) { q--; n1 = n - (k - 1) * q; if (q > g.SoBacVeMax) { k += 2; q = (int)Math.Ceiling(n / (double)k); n1 = n - (k - 1) * q; } }
+                    double R = (q - 1) * b, R1 = (n1 - 1) * b, Ln = ct.SauChieuNghi, W = 2 * w + gi;
+                    double z = ct.ZChan;
+                    ct.Ve.Add(Ve(R - R1, 1, 0, w, n1, z)); z += n1 * h;
+                    for (int i = 1; i < k; i++)
+                    {
+                        if (i % 2 == 1) { ct.ChieuNghi.Add(CN(R, R + Ln, 0, W, z)); ct.Ve.Add(Ve(R, -1, w + gi, W, q, z)); }
+                        else { ct.ChieuNghi.Add(CN(-Ln, 0, 0, W, z)); ct.Ve.Add(Ve(0, 1, 0, w, q, z)); }
+                        z += q * h;
+                    }
+                    ct.SDauVao = R - R1;
+                    ct.ChieuNghi.Add(CN(-Lt, 0, w + gi, W, ct.ZDinh, true));
+                    LC(false, (R - R1, w - e), (R + e, w - e), (R + e, w + gi + e), (0, w + gi + e));
+                    LC(false, (R - R1, e), (R + Ln - e, e), (R + Ln - e, W - e), (-Lt, W - e));
+                    _tb.ThongTin(path, $"Thang {ct.Ma}: tầng cao {DinhDang.Mm(ct.ZDinh - ct.ZChan)} → tự chia {k} vế gấp khúc ({n1} + {k - 1} × {q} bậc), {k - 1} chiếu nghỉ, mỗi vế ≤ {g.SoBacVeMax} bậc.");
+                    break;
+                }
                 case LoaiCauThang.HaiVe:
                 {
                     var chia = t.ChieuNghi?.CaoDo is double zcn ? new List<int> { (int)Math.Round((zcn - ct.ZChan) / h), 0 } : TinhBacThang.ChiaVe(n, 2);
@@ -292,6 +316,7 @@ namespace NhaXuong.Core.QuyTac
                 case LoaiCauThang.BaVeChuU:
                 {
                     int nB = Math.Max(3, (int)Math.Round(n * 0.2));
+                    nB = Math.Max(nB, n - 2 * g.SoBacVeMax);   // vế đầu và vế cuối không vượt số bậc tối đa
                     if (o) nB = Math.Max(2, Math.Min(nB, (int)Math.Floor((Wt!.Value - 2 * w) / b) + 1));
                     var ac = TinhBacThang.ChiaVe(n - nB, 2);
                     int nA = ac[0], nC = ac[1];
@@ -467,12 +492,15 @@ namespace NhaXuong.Core.QuyTac
             }
 
             ct.KiemTra.Insert(0, new KiemTraThang("Số bậc", ct.SoBac.ToString(), "", true));
-            _tb.ThongTin(path, $"Thang {ct.Ma}{TenDot(ct)}: {TenLoai(ct.Loai)} {TenVatLieu(ct.VatLieu)}, {ct.SoBac} bậc × h = {S(h, "0.0")} mm, b = {S(b)} mm, " + (g.TongMax > 0 ? $"2h + b = {S(ct.Tong2hb, "0")} mm, " : "") +
+            _tb.ThongTin(path, $"Thang {ct.Ma}{TenDot(ct)}: {TenLoai(ct)} {TenVatLieu(ct.VatLieu)}, {ct.SoBac} bậc × h = {S(h, "0.0")} mm, b = {S(b)} mm, " + (g.TongMax > 0 ? $"2h + b = {S(ct.Tong2hb, "0")} mm, " : "") +
                 $"dốc {S(ct.DoDoc, "0.0")}°, vế rộng {S(ct.RongVe)} mm, thông thuỷ {tt}" + (ct.DatTatCa ? "; đạt mọi mục kiểm tra." : "; có mục chưa đạt (xem cảnh báo)."));
             _kq.CauThang.Add(ct);
         }
 
-        private string TenDot(CauThangDinhVi ct) => ct.TrongVanPhong ? $" (tầng {ct.TangChan} → {ct.TangDinh})" : "";
+        private string TenDot(CauThangDinhVi ct) => ct.TrongVanPhong || NT != null ? $" (tầng {ct.TangChan} → {ct.TangDinh})" : "";
+
+        /// <summary>Tên loại theo thang đã xếp: thang 2 vế tự chia nhiều đợt ghi "thang n vế gấp khúc".</summary>
+        public static string TenLoai(CauThangDinhVi ct) => ct.Loai == LoaiCauThang.HaiVe && ct.Ve.Count > 2 ? $"thang {ct.Ve.Count} vế gấp khúc" : TenLoai(ct.Loai);
 
         public static string TenLoai(LoaiCauThang l) => l switch
         {

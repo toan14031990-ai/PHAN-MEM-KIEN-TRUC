@@ -20,6 +20,14 @@ namespace NhaXuong.Drawing.BoGhi
         public void Ghi(ToBanVe to, ChuanBanVe chuan, string duongDan)
         {
             var doc = TaoTaiLieu(to, chuan);
+            // Mở tệp thấy trọn tờ (khung giấy trong model space theo tỷ lệ), không mở vào một góc phóng to.
+            double w = to.RongGiay * to.TyLe, h = to.CaoGiay * to.TyLe;
+            if (w > 0 && h > 0)
+            {
+                doc.Viewport.ViewCenter = new Vector2(to.GocGiay.X + w / 2, to.GocGiay.Y + h / 2);
+                doc.Viewport.ViewHeight = Math.Max(h, w / 1.6) * 1.05;
+                doc.Viewport.ViewAspectRatio = 1.6;
+            }
             doc.Save(duongDan);
         }
 
@@ -102,7 +110,7 @@ namespace NhaXuong.Drawing.BoGhi
                     : _dim.Count == 0 ? kt.Ten : $"{kt.Ten}_{tyLe}";
                 var ds = new DimensionStyle(ten)
                 {
-                    TextStyle = LayKieuChu("NX_CHU"),
+                    TextStyle = LayKieuChu("NX_DIM"),
                     TextHeight = _c.CoChu.KichThuoc,
                     ArrowSize = kt.CoMuiTen,
                     DimArrow1 = LayMuiTen(kt.MuiTen),
@@ -238,7 +246,7 @@ namespace NhaXuong.Drawing.BoGhi
                 {
                     var dl = new LinearDimension(V(k.Diem1), V(k.Diem2), 0, k.Goc, dim) { Layer = layer };
                     dl.SetDimensionLinePosition(V(k.DiemDuongKichThuoc));
-                    if (k.NoiDungChu != null) dl.UserText = k.NoiDungChu;
+                    if (k.NoiDungChu != null) dl.UserText = k.NoiDungChu.Replace("×", "x");
                     dl.Update();
                     yield return dl;
                     break;

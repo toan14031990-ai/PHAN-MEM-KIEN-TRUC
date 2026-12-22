@@ -4,6 +4,7 @@ using System.Drawing;
 using System.Linq;
 using System.Windows.Forms;
 using NhaXuong.Core.GiaoDien;
+using NhaXuong.Core.MoHinh;
 
 namespace NhaXuong.GiaoDien
 {
@@ -23,8 +24,113 @@ namespace NhaXuong.GiaoDien
         public event Action? CanDungLai;
 
         private const int RongNhan = 230, RongO = 210;
+        private readonly HashSet<string> _noiBat = new();
+        private string? _coKhaiBao;
 
         public TrinhDungO(PhuongAnNhap pa, ToolTip tip, ErrorProvider loi) { _pa = pa; _tip = tip; _loi = loi; }
+
+        // ---------------- Số tầng và chiều cao từng tầng ----------------
+
+        /// <summary>Số tầng nhà xưởng: 1 khi không khai báo nhiều tầng.</summary>
+        internal static int SoTang(KhoiNha k) => k.LaNhieuTang ? k.NhieuTang!.SoTang : 1;
+
+        /// <summary>Chiều cao các tầng 1…n (mm). Tầng trên cùng = cao độ đỉnh cột − cao độ sàn tầng đó.</summary>
+        internal static List<double> CacChieuCaoTang(KhoiNha k)
+        {
+            int n = SoTang(k);
+            var h = new List<double>();
+            for (int i = 1; i < n; i++) h.Add(k.NhieuTang!.CaoTang(i));
+            h.Add(k.CaoDoDinhCot - (n > 1 ? k.NhieuTang!.CaoDoSan(n) : 0));
+            return h;
+        }
+
+        /// <summary>Ghi lại số tầng và chiều cao từng tầng vào mô hình: tầng 1…n−1 vào nhieuTang.chieuCaoTang, tổng vào caoDoDinhCot.</summary>
+        internal static void GhiTang(KhoiNha k, IList<double> h)
+        {
+            int n = h.Count;
+            if (n <= 1) { k.NhieuTang = null; k.CaoDoDinhCot = n == 1 ? h[0] : k.CaoDoDinhCot; return; }
+            k.NhieuTang ??= new NhieuTangKhaiBao();
+            k.NhieuTang.SoTang = n;
+            k.NhieuTang.ChieuCaoTang = h.Take(n - 1).ToList();
+            k.CaoDoDinhCot = h.Sum();
+        }
+
+        /// <summary>Đổi số tầng; tầng thêm mới lấy chiều cao của tầng liền dưới.</summary>
+        internal static void DatSoTang(KhoiNha k, int n)
+        {
+            var h = CacChieuCaoTang(k);
+            while (h.Count > n && h.Count > 1) h.RemoveAt(h.Count - 1);
+            while (h.Count < n) h.Add(h[h.Count - 1] > 0 ? h[h.Count - 1] : 4500);
+            GhiTang(k, h);
+        }
+
+        private int ThemOTang(TableLayoutPanel bang, int h, Color mau)
+        {
+            var k = _pa.CongTrinh.KhoiNha;
+            Label Nhan(string t) => new() { Text = t, AutoSize = false, Width = 250, Height = 34, TextAlign = ContentAlignment.MiddleLeft, Margin = new Padding(3),
+                Font = new Font("Segoe UI", 12f, FontStyle.Bold), ForeColor = mau };
+            Label DonVi(string t) => new() { Text = t, AutoSize = true, Font = new Font("Segoe UI", 11f, FontStyle.Regular), ForeColor = mau, Margin = new Padding(3, 10, 3, 3) };
+
+            var soTang = new NumericUpDown { Minimum = 1, Maximum = 30, Value = Math.Max(1, Math.Min(30, SoTang(k))), Width = 120, Margin = new Padding(3),
+                Font = new Font("Segoe UI", 13f, FontStyle.Bold), ForeColor = mau };
+            _tip.SetToolTip(soTang, "1 = xưởng một tầng. Nhập 3 thì hiện 3 ô chiều cao tầng 1, 2, 3.");
+            soTang.ValueChanged += (_, _) =>
+            {
+                if ((int)soTang.Value == SoTang(k)) return;
+                DatSoTang(k, (int)soTang.Value);
+                _pa.DanhDauDaSua();
+                CanDungLai?.Invoke();
+            };
+            bang.Controls.Add(Nhan("Số tầng"), 0, h); bang.Controls.Add(soTang, 1, h); bang.Controls.Add(DonVi("tầng"), 2, h);
+            OTheoDuongDan["khoiNha.nhieuTang.soTang"] = soTang;
+            h++;
+
+            var cao = CacChieuCaoTang(k);
+            bool thep = k.LoaiKhung == LoaiKhung.ThepTienChe;
+            var caoDo = new Label { AutoSize = true, Margin = new Padding(3, 6, 3, 3), Font = new Font("Segoe UI", 10.5f, FontStyle.Italic), ForeColor = Color.FromArgb(90, 90, 90) };
+            void CapNhatCaoDo() => caoDo.Text = MoTaCaoDo(k);
+            CapNhatCaoDo();
+            for (int i = 0; i < cao.Count; i++)
+            {
+                int tang = i;
+                var o = new TextBox { Text = cao[i].ToString("0.###", System.Globalization.CultureInfo.InvariantCulture), Width = 380, Margin = new Padding(3),
+                    Font = new Font("Segoe UI", 13f, FontStyle.Bold), ForeColor = mau };
+                bool tren = tang == cao.Count - 1;
+                _tip.SetToolTip(o, !tren ? "Từ mặt sàn tầng này đến mặt sàn tầng trên."
+                    : thep ? "Từ mặt sàn (nền) tầng trên cùng đến ĐỈNH CỘT, tức chỗ thấp nhất của mái (mép mái). Nóc mái phần mềm tự tính theo độ dốc."
+                    : "Từ mặt sàn (nền) tầng trên cùng đến đỉnh cột / mặt sàn mái.");
+                o.TextChanged += (_, _) =>
+                {
+                    if (NutTruong.DocSo(o.Text, out var v) && v > 0)
+                    {
+                        _loi.SetError(o, "");
+                        var ds = CacChieuCaoTang(k);
+                        if (tang < ds.Count && ds[tang] != v) { ds[tang] = v; GhiTang(k, ds); _pa.DanhDauDaSua(); CapNhatCaoDo(); }
+                    }
+                    else _loi.SetError(o, "Nhập chiều cao tầng (mm), lớn hơn 0.");
+                };
+                string ten = cao.Count == 1 ? "Chiều cao nhà" : $"Chiều cao tầng {tang + 1}";
+                var nhan = Nhan(ten);
+                if (tren && thep) { nhan.Height = 46; nhan.Text = ten + "\n(tới đỉnh cột – điểm thấp mái)"; nhan.Font = new Font("Segoe UI", 11f, FontStyle.Bold); }
+                bang.Controls.Add(nhan, 0, h); bang.Controls.Add(o, 1, h); bang.Controls.Add(DonVi("mm"), 2, h);
+                h++;
+            }
+            bang.Controls.Add(caoDo, 0, h); bang.SetColumnSpan(caoDo, 3);
+            return h + 1;
+        }
+
+        /// <summary>Dòng xem cao độ: đỉnh cột (= tổng chiều cao tầng) và, với khung thép, nóc mái ước tính theo độ dốc và nhịp lớn nhất.</summary>
+        internal static string MoTaCaoDo(KhoiNha k)
+        {
+            var iv = System.Globalization.CultureInfo.InvariantCulture;
+            string m(double mm) => "+" + (mm / 1000).ToString("0.000", iv);
+            string t = "→ Cao độ đỉnh cột " + m(k.CaoDoDinhCot);
+            if (k.LoaiKhung != LoaiKhung.ThepTienChe) return t;
+            double nhip = k.Nhip.Count > 0 ? k.Nhip.Max()
+                : k.ChieuRong is double r && r > 0 ? r / Math.Max(1, Math.Round(r / (k.NhipMongMuon ?? 24000))) : 0;
+            if (nhip <= 0) return t + "   (nóc mái: nhập chiều rộng để tính)";
+            return t + $"   ·   nóc mái ≈ {m(k.CaoDoDinhCot + nhip / 2 * k.DoDocMai / 100)} (dốc {k.DoDocMai.ToString("0.#", iv)} %, nhịp {(nhip / 1000).ToString("0.#", iv)} m, tự tính)";
+        }
 
         public Control DungTrang(TrangHopThoai trang)
         {
@@ -33,6 +139,56 @@ namespace NhaXuong.GiaoDien
                 Dock = DockStyle.Fill, FlowDirection = FlowDirection.TopDown, WrapContents = false, AutoScroll = true, Padding = new Padding(6),
             };
             var goc = _pa.Goc();
+            _noiBat.Clear();
+            var oChinh = trang.NoiBat.Select(d => goc.Tim(d)).Where(n => n != null && n.LaODon).ToList();
+            // Ô đánh dấu "CÓ …" cho đối tượng tuỳ chọn (vd khối văn phòng): đặt to ở đầu trang.
+            _coKhaiBao = trang.CoKhaiBao;
+            var cha = trang.CoKhaiBao != null ? goc.Tim(trang.CoKhaiBao) : null;
+            if (cha != null && cha.CoTheTrong)
+            {
+                var co = new CheckBox { Text = "CÓ " + cha.Nhan.ToUpperInvariant(), Checked = !cha.DangTrong, AutoSize = true, Margin = new Padding(3, 6, 3, 6),
+                    Font = new Font("Segoe UI", 12f, FontStyle.Bold), ForeColor = Color.FromArgb(0, 70, 160) };
+                co.CheckedChanged += (_, _) =>
+                {
+                    if (co.Checked) cha.TaoMoi(); else cha.BoTrong();
+                    _pa.DanhDauDaSua();
+                    CanDungLai?.Invoke();
+                };
+                luong.Controls.Add(co);
+            }
+            if (trang.NhapTang)
+            {
+                // Số tầng và chiều cao từng tầng do khung ô chính quản lý: không lặp lại ở danh sách bên dưới.
+                _noiBat.Add("khoiNha.caoDoDinhCot");
+                _noiBat.Add("khoiNha.nhieuTang.soTang");
+                _noiBat.Add("khoiNha.nhieuTang.chieuCaoTang");
+            }
+            if (oChinh.Count > 0 || trang.NhapTang)
+            {
+                // Ô chính: đầu trang, gần nhau, chữ và ô to, màu xanh đậm nổi bật.
+                var mau = Color.FromArgb(0, 70, 160);
+                var khung = new GroupBox { Text = "", AutoSize = true, AutoSizeMode = AutoSizeMode.GrowAndShrink, Padding = new Padding(8, 6, 8, 8),
+                    Margin = new Padding(0, 4, 4, 10), Font = new Font("Segoe UI", 11f, FontStyle.Bold), ForeColor = mau, BackColor = Color.FromArgb(232, 241, 255) };
+                var bang = new TableLayoutPanel { ColumnCount = 3, AutoSize = true, AutoSizeMode = AutoSizeMode.GrowAndShrink, Location = new Point(8, 14), Margin = new Padding(0) };
+                int h = 0;
+                foreach (var con in oChinh)
+                {
+                    var nhan = new Label { Text = con!.Nhan, AutoSize = false, Width = 250, Height = 34, TextAlign = ContentAlignment.MiddleLeft, Margin = new Padding(3, 3, 3, 3),
+                        Font = new Font("Segoe UI", 12f, FontStyle.Bold), ForeColor = mau };
+                    var o = DungO(con);
+                    o.Font = new Font("Segoe UI", 13f, FontStyle.Bold); o.ForeColor = mau; o.Width = 380; o.Margin = new Padding(3, 3, 3, 3);
+                    var dv = new Label { Text = con.DonVi, AutoSize = true, Font = new Font("Segoe UI", 11f, FontStyle.Regular), ForeColor = mau, Margin = new Padding(3, 10, 3, 3) };
+                    string tip = (con.GoiY == "" ? "" : con.GoiY + "\n") + "Ô JSON: " + con.DuongDan;
+                    _tip.SetToolTip(nhan, tip); _tip.SetToolTip(o, tip);
+                    bang.Controls.Add(nhan, 0, h); bang.Controls.Add(o, 1, h); bang.Controls.Add(dv, 2, h);
+                    OTheoDuongDan[con.DuongDan] = o;
+                    _noiBat.Add(con.DuongDan);
+                    h++;
+                }
+                if (trang.NhapTang) h = ThemOTang(bang, h, mau);
+                khung.Controls.Add(bang);
+                luong.Controls.Add(khung);
+            }
             foreach (var nhom in trang.Nhom)
             {
                 var nut = goc.Tim(nhom.DuongDan);
@@ -77,7 +233,8 @@ namespace NhaXuong.GiaoDien
             if (!string.IsNullOrEmpty(nut.GoiY)) _tip.SetToolTip(khung, nut.GoiY);
             int hang = 0;
             var nhomCon = new List<Control>();
-            if (nut.CoTheTrong)
+            if (nut.CoTheTrong && nut.DuongDan == _coKhaiBao && nut.DangTrong) return khung; // ô "CÓ …" đã ở đầu trang
+            if (nut.CoTheTrong && nut.DuongDan != _coKhaiBao)
             {
                 var cb = new CheckBox { Text = "Có khai báo" + (nut.GoiY != "" ? $"  ({nut.GoiY})" : ""), Checked = !nut.DangTrong, AutoSize = true, Margin = new Padding(3, 3, 3, 6) };
                 cb.CheckedChanged += (_, _) =>
@@ -93,6 +250,7 @@ namespace NhaXuong.GiaoDien
             {
                 if (chiGom != null && !chiGom.Contains(con.Khoa)) continue;
                 if (boQua != null && boQua.Contains(con.Khoa)) continue;
+                if (con.LaODon && _noiBat.Contains(con.DuongDan)) continue; // đã đặt ở khung kích thước nhà đầu trang
                 if (con.LaODon)
                 {
                     var nhan = new Label { Text = con.Nhan, AutoSize = false, Width = RongNhan - sau * 12, Height = 23, TextAlign = ContentAlignment.MiddleLeft, Margin = new Padding(3, 2, 3, 2) };

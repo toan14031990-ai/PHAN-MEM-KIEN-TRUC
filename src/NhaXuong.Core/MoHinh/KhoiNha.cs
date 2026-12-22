@@ -22,6 +22,11 @@ namespace NhaXuong.Core.MoHinh
         /// <summary>Danh sách nhịp theo phương ngang nhà (giữa các trục dọc A, B, C…), mm.</summary>
         public List<double> Nhip { get; set; } = new();
 
+        /// <summary>Chiều rộng nhà (trục A → trục cuối), mm. Có nhập thì phần mềm tự chia nhịp đều gần <see cref="NhipMongMuon"/>, thay cho danh sách nhịp.</summary>
+        public double? ChieuRong { get; set; }
+        /// <summary>Nhịp mong muốn khi tự chia chiều rộng, mm. Bỏ trống: khung thép 24 m (nhiều tầng 15 m), khung BTCT 18 m.</summary>
+        public double? NhipMongMuon { get; set; }
+
         /// <summary>Danh sách bước cột theo phương dọc nhà (giữa các trục ngang 1, 2, 3…), mm. Bỏ trống nếu dùng <see cref="ChiaBuoc"/>.</summary>
         public List<double>? BuocCot { get; set; }
 
@@ -40,6 +45,9 @@ namespace NhaXuong.Core.MoHinh
         public List<TrucPhu> TrucPhu { get; set; } = new();
         public KheNhietKhaiBao KheNhiet { get; set; } = new();
         public BaoChe BaoChe { get; set; } = new();
+        /// <summary>Xưởng nhiều tầng (schema 1.5): sàn tầng 2…n trên toàn mặt bằng, dốc xe và thang thoát nạn. null = xưởng một tầng.</summary>
+        public NhieuTangKhaiBao? NhieuTang { get; set; }
+        public bool LaNhieuTang => NhieuTang != null && NhieuTang.SoTang >= 2;
     }
 
     public sealed class ChiaBuocTuDong

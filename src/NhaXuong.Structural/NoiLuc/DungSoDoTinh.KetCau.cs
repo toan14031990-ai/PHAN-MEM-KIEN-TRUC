@@ -52,7 +52,9 @@ namespace NhaXuong.Structural.NoiLuc
                 var pt = new PhanTuTinh
                 {
                     Ma = t.Ma, Loai = "CotHoi", MoTa = $"Cột hồi {t.ViTri} trong mặt phẳng khung đầu hồi (mô hình kết cấu)",
-                    Y0 = a.Y / 1000, Z0 = a.Z / 1000, Y1 = b.Y / 1000, Z1 = TrenTimKeo(kq, b.Y / 1000, b.Z / 1000),
+                    Y0 = a.Y / 1000, Z0 = a.Z / 1000, Y1 = b.Y / 1000,
+                    // đoạn dưới của cột hồi bị dầm sàn chia (xưởng nhiều tầng) không nắn lên kèo
+                    Z1 = kk.Thanh.Any(x => x.Loai == LoaiThanhKhung.CotHoi && x.NutDau == t.NutCuoi) ? b.Z / 1000 : TrenTimKeo(kq, b.Y / 1000, b.Z / 1000),
                 };
                 pt.S0Goc = pt.Z0; pt.S1Goc = pt.Z1; pt.ChieuDaiGoc = pt.ChieuDai;
                 pt.TietDien = TuKc(t.TietDienDau, "mô hình kết cấu: cột hồi");
@@ -144,6 +146,15 @@ namespace NhaXuong.Structural.NoiLuc
                 }
                 case "CotHoi":
                     return (p.TietDien, p.Ma);
+                case "DamSanXuong":
+                {
+                    var t = kk.Thanh.Where(x => x.Loai == LoaiThanhKhung.DamSan).FirstOrDefault(x =>
+                    {
+                        var a = kk.TimNut(x.NutDau); var b = kk.TimNut(x.NutCuoi);
+                        return Math.Abs(a.Z - zm) < 5 && ym >= Math.Min(a.Y, b.Y) - 1 && ym <= Math.Max(a.Y, b.Y) + 1;
+                    });
+                    return t == null ? null : (TuKc(t.TietDienDau, $"mô hình kết cấu {t.Ma}: {t.TietDienDau.NguonGoc}"), t.Ma);
+                }
             }
             return null;
         }

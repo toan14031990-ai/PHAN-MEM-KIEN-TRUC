@@ -23,7 +23,7 @@ namespace NhaXuong.Drawing.BanVe
         private double ChanNgoai => _c.KichThuoc.KhoangCachDenNha + 2 * _c.KichThuoc.KhoangCachLop + _c.DauTruc.KhoangCachDenKichThuoc + 2 * _c.DauTruc.BanKinh + 2;
         private double ChanTrong => _c.KichThuoc.KhoangCachDenNha + _c.KichThuoc.KhoangCachLop + _c.DauTruc.KhoangCachDenKichThuoc + 2 * _c.DauTruc.BanKinh + 2;
         protected override double Chan(Phia phia, double s) => phia is Phia.Trai or Phia.Duoi ? ChanNgoai : ChanTrong;
-        protected override Hop HopNha => new(-BaoChe, -BaoChe, DaiNha + BaoChe, RongNha + BaoChe);
+        protected override Hop HopNha => HopNhaCoVp;
 
         protected override void VeNoiDung()
         {
@@ -52,16 +52,17 @@ namespace NhaXuong.Drawing.BanVe
         {
             var vp = _m.CongTrinh.KhoiVanPhong;
             if (vp == null) return;
-            var a = Luoi.Tim(vp.TuTrucNgang)!; var b = Luoi.Tim(vp.DenTrucNgang)!;
-            var c = Luoi.Tim(vp.TuTrucDoc)!; var d = Luoi.Tim(vp.DenTrucDoc)!;
+            var vung = _m.KienTruc.VungVanPhong;
+            if (vung == null) return;
+            double ax = vung.X0, bx = vung.X1, cy = vung.Y0, dy = vung.Y1;
             // Ranh giới văn phòng vẽ thụt vào 1,5 mm (trên giấy) để không trùng nét trục.
             double t = 1.5 * _s;
-            _to.Them(new DaTuyen("KT-VANPHONG", new[] { new Diem(a.ToaDo + t, c.ToaDo + t), new Diem(b.ToaDo - t, c.ToaDo + t), new Diem(b.ToaDo - t, d.ToaDo - t), new Diem(a.ToaDo + t, d.ToaDo - t) }, true));
+            _to.Them(new DaTuyen("KT-VANPHONG", new[] { new Diem(ax + t, cy + t), new Diem(bx - t, cy + t), new Diem(bx - t, dy - t), new Diem(ax + t, dy - t) }, true));
             double ht = vp.ChieuCaoTang.Count == 1 ? vp.ChieuCaoTang[0] : vp.ChieuCaoTang[0];
             string cao = vp.ChieuCaoTang.Count == 1 ? $"tầng cao {DinhDang.Met(ht)}" : "tầng cao " + string.Join("/", vp.ChieuCaoTang.Select(x => (x / 1000).ToString("0.##", CultureInfo.InvariantCulture).Replace('.', ','))) + " m";
             // Đặt chữ ở khoảng trống giữa hai trục (tránh hàng cột trên trục phụ).
-            var ys = Luoi.TrucDoc.Where(t => t.ToaDo >= c.ToaDo - 1 && t.ToaDo <= d.ToaDo + 1).Select(t => t.ToaDo).ToList();
-            var xs = Luoi.TrucNgang.Where(t => t.ToaDo >= a.ToaDo - 1 && t.ToaDo <= b.ToaDo + 1).Select(t => t.ToaDo).ToList();
+            var ys = vung.TrucDoc.Select(t => t.ToaDo).Append(cy).Append(dy).Distinct().OrderBy(v => v).ToList();
+            var xs = vung.TrucNgang.Select(t => t.ToaDo).Append(ax).Append(bx).Distinct().OrderBy(v => v).ToList();
             double yTam = KhoangTrongLonNhat(ys), xTam = KhoangTrongLonNhat(xs);
             // Trục đầu hồi có hàng cột hồi + mã cột (C3…) sát mép trong: ưu tiên khoảng giữa hai trục KHÔNG chạm đầu hồi.
             double xDau = Luoi.TrucNgang.Min(x => x.ToaDo), xCuoi = Luoi.TrucNgang.Max(x => x.ToaDo);
@@ -147,23 +148,25 @@ namespace NhaXuong.Drawing.BanVe
         {
             var kt = _c.KichThuoc;
             double bc = BaoChe;
-            double mepDuoi = -bc, mepTren = RongNha + bc, mepTrai = -bc, mepPhai = DaiNha + bc;
+            var hn = HopNhaCoVp;
+            double mepDuoi = hn.YMin, mepTren = hn.YMax, mepTrai = hn.XMin, mepPhai = hn.XMax;
+            var trucNgang = TrucNgangCoVp; var trucDoc = TrucDocCoVp;
             double d0 = kt.KhoangCachDenNha * _s, dl = kt.KhoangCachLop * _s;
 
             // Điểm chuỗi chi tiết theo X: mép bao che, mọi trục (kể cả phụ), cột đôi khe nhiệt, tâm cột khung đầu hồi lệch trục.
-            var ngangChinh = Luoi.TrucNgangChinh.Select(t => t.ToaDo).ToList();
+            var ngangChinh = trucNgang.Where(t => !t.LaTrucPhu).Select(t => t.ToaDo).ToList();
             var dsX = new List<double> { mepTrai, mepPhai };
-            dsX.AddRange(Luoi.TrucNgang.Select(t => t.ToaDo));
+            dsX.AddRange(trucNgang.Select(t => t.ToaDo));
             foreach (var k in _m.KheNhiet) { dsX.Add(k.X - k.BeRong / 2); dsX.Add(k.X + k.BeRong / 2); dsX.Remove(k.X); }
             double? lui = _m.QuyTac.LayTamCotDauHoiCachTruc(K.LoaiKhung);
             if (lui is double l && l > 0) { dsX.Add(l); dsX.Add(DaiNha - l); }
 
             // Điểm chuỗi chi tiết theo Y: mép bao che, mọi trục dọc, cột hồi.
             var dsY = new List<double> { mepDuoi, mepTren };
-            dsY.AddRange(Luoi.TrucDoc.Select(t => t.ToaDo));
+            dsY.AddRange(trucDoc.Select(t => t.ToaDo));
             dsY.AddRange(_m.Cot.Where(c => c.Loai == LoaiCot.Hoi).Select(c => c.Y));
 
-            var docChinh = Luoi.TrucDocChinh.Select(t => t.ToaDo).ToList();
+            var docChinh = trucDoc.Where(t => !t.LaTrucPhu).Select(t => t.ToaDo).ToList();
 
             // Phía dưới: 3 lớp (chi tiết – trục – tổng)
             ChuoiKichThuoc(Phia.Duoi, dsX, mepDuoi - d0);
@@ -186,14 +189,14 @@ namespace NhaXuong.Drawing.BanVe
             double tamTrai = mepTrai - d0 - 2 * dl - gap - r;
             double tamPhai = mepPhai + d0 + dl + gap + r;
 
-            var tamNgangDuoi = DatDauTruc(Luoi.TrucNgang, tamDuoi, -1, true);
-            var tamNgangTren = DatDauTruc(Luoi.TrucNgang, tamTren, +1, true);
-            var tamDocTrai = DatDauTruc(Luoi.TrucDoc, tamTrai, -1, false);
-            var tamDocPhai = DatDauTruc(Luoi.TrucDoc, tamPhai, +1, false);
+            var tamNgangDuoi = DatDauTruc(trucNgang, tamDuoi, -1, true);
+            var tamNgangTren = DatDauTruc(trucNgang, tamTren, +1, true);
+            var tamDocTrai = DatDauTruc(trucDoc, tamTrai, -1, false);
+            var tamDocPhai = DatDauTruc(trucDoc, tamPhai, +1, false);
 
-            for (int i = 0; i < Luoi.TrucNgang.Count; i++)
+            for (int i = 0; i < trucNgang.Count; i++)
             {
-                var t = Luoi.TrucNgang[i];
+                var t = trucNgang[i];
                 double ya = tamNgangDuoi[i] + r, yb = tamNgangTren[i] - r;
                 if (t.LaTrucPhu)
                 {
@@ -204,9 +207,9 @@ namespace NhaXuong.Drawing.BanVe
                 VeVongTruc(new Diem(t.ToaDo, tamNgangDuoi[i]), t.Ten, r);
                 VeVongTruc(new Diem(t.ToaDo, tamNgangTren[i]), t.Ten, r);
             }
-            for (int i = 0; i < Luoi.TrucDoc.Count; i++)
+            for (int i = 0; i < trucDoc.Count; i++)
             {
-                var t = Luoi.TrucDoc[i];
+                var t = trucDoc[i];
                 _to.Them(new DuongThang("KT-TRUC", new Diem(tamDocTrai[i] + r, t.ToaDo), new Diem(tamDocPhai[i] - r, t.ToaDo)));
                 VeVongTruc(new Diem(tamDocTrai[i], t.ToaDo), t.Ten, r);
                 VeVongTruc(new Diem(tamDocPhai[i], t.ToaDo), t.Ten, r);
@@ -231,11 +234,13 @@ namespace NhaXuong.Drawing.BanVe
                 CoHangTieuDe = true,
                 Cot = new() { new(24, true), new(14, true), new(W - 24 - 14 - 34 - 16), new(34, true), new(16, true) },
             };
-            kyHieu.Hang.Add(new[] { "KÝ HIỆU", "MÃ", "LOẠI CỘT", "KT KÝ HIỆU (mm)", "SL" });
+            kyHieu.Hang.Add(new[] { "KÝ HIỆU", "MÃ", "LOẠI CỘT", "TIẾT DIỆN (mm)", "SL" });
             foreach (var g in loaiCo)
             {
-                var kt = _m.QuyTac.LayKichThuocCot(K.LoaiKhung, g.Key);
-                kyHieu.Hang.Add(new[] { "", MaCot(g.Key), TenLoaiCot(g.Key), $"{kt.B:0}×{kt.H:0}", g.Count().ToString() });
+                var kt = _m.QuyTac.LayKichThuocCot(_m.CongTrinh, g.Key);
+                bool theoKc = NhaXuong.Core.CauHinh.QuyTacThietKe.CotTheoKetCau(_m.CongTrinh, g.Key);
+                string td = theoKc && K.LoaiKhung == LoaiKhung.ThepTienChe ? $"I{kt.H:0}×{kt.B:0}" : $"{kt.B:0}×{kt.H:0}";
+                kyHieu.Hang.Add(new[] { "", MaCot(g.Key), TenLoaiCot(g.Key), td, g.Count().ToString() });
             }
             kyHieu.Hang.Add(new[] { "", "", "Tổng số cột", "", _m.Cot.Count.ToString() });
             kyHieu.VeO = (r, c, x, y, w, h) =>
@@ -244,7 +249,7 @@ namespace NhaXuong.Drawing.BanVe
                 var loai = loaiCo[r - 1].Key;
                 var tamO = _to.TuGiay(x + w / 2, y + h / 2);
                 // Ký hiệu trong bảng phóng to tối đa 1,5 lần nhưng không vượt 70% ô.
-                var ktc = _m.QuyTac.LayKichThuocCot(K.LoaiKhung, loai);
+                var ktc = _m.QuyTac.LayKichThuocCot(_m.CongTrinh, loai);
                 double lon = Math.Max(ktc.B, ktc.H);
                 double tyLe = Math.Min(1.5, 0.7 * Math.Min(w, h) * _s / lon);
                 _to.Them(new ChenKhoi { Lop = "KT-COT", TenKhoi = TenKhoi(K.LoaiKhung, loai), ViTri = tamO, Goc = loai == LoaiCot.Hoi ? 90 : 0, TyLe = tyLe });
@@ -262,7 +267,9 @@ namespace NhaXuong.Drawing.BanVe
             foreach (var c in ct.CauTruc)
                 ts.Hang.Add(new[] { $"Cầu trục nhịp {c.Nhip}", $"{c.SoLuong} × {c.SucNang:0.##} T, Lk = {Met(c.NhipCauTruc)}, đỉnh ray +{(c.CaoDoDinhRay / 1000).ToString("0.000", CultureInfo.InvariantCulture)}" });
             if (ct.KhoiVanPhong is KhoiVanPhong vp)
-                ts.Hang.Add(new[] { "Khối văn phòng", $"{vp.SoTang} tầng, trục {vp.TuTrucNgang}÷{vp.DenTrucNgang} / {vp.TuTrucDoc}÷{vp.DenTrucDoc}" });
+                ts.Hang.Add(new[] { "Khối văn phòng", vp.LaNgoaiXuong() && _m.KienTruc.VungVanPhong is { } vv
+                    ? $"{vp.SoTang} tầng, ngoài xưởng, trục {vv.TrucNgang.First().Ten}÷{vv.TrucNgang.Last().Ten} / {vv.TrucDoc.First().Ten}÷{vv.TrucDoc.Last().Ten}, khe lún {vp.KheLun:0} mm"
+                    : $"{vp.SoTang} tầng, trục {vp.TuTrucNgang}÷{vp.DenTrucNgang} / {vp.TuTrucDoc}÷{vp.DenTrucDoc}" });
             ts.Hang.Add(new[] { "Vùng gió / địa hình", $"{ct.ThongTin.DiaDiem.VungGio} / {ct.ThongTin.DiaDiem.DangDiaHinh}" });
 
             // 3. Ghi chú

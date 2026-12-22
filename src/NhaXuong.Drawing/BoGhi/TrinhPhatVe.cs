@@ -55,6 +55,8 @@ namespace NhaXuong.Drawing.BoGhi
             bo.To.SelectMany(t => t.KhungNhin).Select(k => k.Nguon.CaoGiay * k.Nguon.TyLe).DefaultIfEmpty(0).Max();
 
         public static string TenLayout(ToHoSo t) => t.KyHieu == "" ? "BIA" : t.KyHieu;
+        /// <summary>Tên layout bìa (gộp nhiều bộ vào một bản vẽ: BIA-KT, BIA-KC để không trùng).</summary>
+        public string TenBia { get; set; } = "BIA";
 
         private void PhatToHoSo(ToHoSo t, Dictionary<ToBanVe, Diem> daDat, ref double x)
         {
@@ -71,7 +73,7 @@ namespace NhaXuong.Drawing.BoGhi
             }
 
             if (!_taoLayout) return;
-            string ten = TenLayout(t);
+            string ten = t.KyHieu == "" ? TenBia : t.KyHieu;
             PhatKhoi(t.Giay);
             var dimGiay = _b.KieuKichThuoc(1);
             _b.BatDauLayout(ten, t.Giay.KhoGiay, t.Giay.RongGiay, t.Giay.CaoGiay);
@@ -112,7 +114,7 @@ namespace NhaXuong.Drawing.BoGhi
                 case CungTron a: _b.Cung(lop, V(a.Tam), a.BanKinh, a.GocDau, a.GocCuoi); break;
                 case Chu c: _b.Chu(lop, c.NoiDung, V(c.ViTri), c.ChieuCao, c.Goc, c.CanLe, c.KieuChu); break;
                 case KichThuocThang k:
-                    _b.KichThuoc(lop, V(k.Diem1), V(k.Diem2), V(k.DiemDuongKichThuoc), k.Goc, k.NoiDungChu,
+                    _b.KichThuoc(lop, V(k.Diem1), V(k.Diem2), V(k.DiemDuongKichThuoc), k.Goc, k.NoiDungChu?.Replace("×", "x"),
                         k.ViTriChu is Diem vt ? V(vt) : (Diem?)null, dim);
                     break;
                 case ToMau h: _b.To(lop, h.Bien.Select(V).ToList(), h.Mau, h.TyLeMau); break;

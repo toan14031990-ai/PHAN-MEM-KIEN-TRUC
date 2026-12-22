@@ -19,7 +19,7 @@ namespace NhaXuong.Drawing.BanVe.KetCau
         protected override string KyHieuTo() => _tc.KyHieu ?? "";
         protected static string So(double v, string f = "0.##") => v.ToString(f, CultureInfo.InvariantCulture).Replace('.', ',');
         protected static string CaoDo(double mm) => Math.Abs(mm) < 0.5 ? "±0.000" : (mm / 1000).ToString("+0.000;-0.000", CultureInfo.InvariantCulture);
-        protected virtual Hop HopNoiDung => new(-BaoChe, -BaoChe, DaiNha + BaoChe, RongNha + BaoChe);
+        protected virtual Hop HopNoiDung => HopNhaCoVp;
         protected override Hop HopNha => HopNoiDung;
         protected const double DaiKyHieu = 4;
 
@@ -35,7 +35,7 @@ namespace NhaXuong.Drawing.BanVe.KetCau
             var kt = _c.KichThuoc;
             var hop = HopNha;
             double d0 = kt.KhoangCachDenNha * _s, dl = kt.KhoangCachLop * _s;
-            var ngang = Luoi.TrucNgang; var doc = Luoi.TrucDoc;
+            var ngang = TrucNgangCoVp; var doc = TrucDocCoVp;
             var n2 = ngang.Where(t => !t.LaTrucPhu).Select(t => t.ToaDo).ToList();
             var d2 = doc.Where(t => !t.LaTrucPhu).Select(t => t.ToaDo).ToList();
             var ctX = new List<double> { hop.XMin, hop.XMax }.Concat(ngang.Select(t => t.ToaDo)).Concat(DiemChiTietX).ToList();

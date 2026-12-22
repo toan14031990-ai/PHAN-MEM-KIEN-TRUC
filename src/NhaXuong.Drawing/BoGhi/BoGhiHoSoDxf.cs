@@ -35,7 +35,9 @@ namespace NhaXuong.Drawing.BoGhi
                 foreach (var t in bo.To) ThemTo(tl, t, chuan, daDat, ref x);
                 var thuMuc = Path.GetDirectoryName(Path.GetFullPath(duongDan));
                 if (!string.IsNullOrEmpty(thuMuc)) Directory.CreateDirectory(thuMuc);
+                if (bo.To.Count > 0) MoDungTo(tl, bo.To[0], daDat.Keys);
                 tl.Doc.Save(duongDan);
+                if (bo.To.Count > 0) MoTabLayout(duongDan);
                 kq.Add(duongDan);
                 return kq;
             }
@@ -45,14 +47,80 @@ namespace NhaXuong.Drawing.BoGhi
             {
                 var tl = BoGhiDxf.TaiLieuDxf.KhoiTao(chuan, PhienBan, 1);
                 double x = 0;
-                ThemTo(tl, t, chuan, new Dictionary<ToBanVe, Diem>(), ref x);
+                var daDat = new Dictionary<ToBanVe, Diem>();
+                ThemTo(tl, t, chuan, daDat, ref x);
+                MoDungTo(tl, t, daDat.Keys);
                 string ten = $"{(tenGoc == "" ? "" : tenGoc + "_")}{i:00}_{(t.KyHieu == "" ? "BIA" : t.KyHieu)}.dxf";
                 var p = Path.Combine(duongDan, ten);
                 tl.Doc.Save(p);
+                if (t.KhungNhin.Count > 0 || t.Giay.ThucThe.Count > 0) MoTabLayout(p);
                 kq.Add(p);
                 i++;
             }
             return kq;
+        }
+
+        /// <summary>Tệp mỗi tờ mở ra đúng tờ: layout của tờ là tab hiện hành, khung nhìn model thu về toàn bộ hình
+        /// (không mở ra một góc phóng to của model space).</summary>
+        private void MoDungTo(BoGhiDxf.TaiLieuDxf tl, ToHoSo t, IEnumerable<ToBanVe> nguon)
+        {
+            var ds = nguon.ToList();
+            double w = 0, h = 0;
+            foreach (var n in ds) { w += n.RongGiay * n.TyLe + KhoangCachModel; h = Math.Max(h, n.CaoGiay * n.TyLe); }
+            w = Math.Max(1, w - KhoangCachModel); h = Math.Max(1, h);
+            var vp = tl.Doc.Viewport;
+            vp.ViewCenter = new Vector2(w / 2, h / 2);
+            vp.ViewHeight = Math.Max(h, w / 1.6) * 1.05;
+            vp.ViewAspectRatio = 1.6;
+            if (t.KhungNhin.Count > 0 || t.Giay.ThucThe.Count > 0) tl.Doc.Entities.ActiveLayout = _tenLayout != null && _tenLayout.TryGetValue(t, out var tn) ? tn : TenLayout(t);
+        }
+
+        /// <summary>netDxf không ghi $TILEMODE: chèn $TILEMODE = 0 vào HEADER để AutoCAD mở tệp ở tab layout (tờ giấy) thay vì model.</summary>
+        private static void MoTabLayout(string p)
+        {
+            var nd = File.ReadAllText(p);
+            if (nd.Contains("$TILEMODE")) return;
+            int h = nd.IndexOf("HEADER", StringComparison.Ordinal);
+            if (h < 0) return;
+            int e = nd.IndexOf("ENDSEC", h, StringComparison.Ordinal);
+            if (e < 0) return;
+            int dau = nd.LastIndexOf('\n', e - 1, e - h);   // đầu dòng mã nhóm "  0" trước ENDSEC
+            if (dau < 0) return;
+            int dau0 = nd.LastIndexOf('\n', dau - 1, dau - h);
+            if (dau0 < 0) return;
+            string xd = nd.Contains("\r\n") ? "\r\n" : "\n";
+            nd = nd.Substring(0, dau0 + 1) + "  9" + xd + "$TILEMODE" + xd + " 70" + xd + "     0" + xd + nd.Substring(dau0 + 1);
+            File.WriteAllText(p, nd, new System.Text.UTF8Encoding(false));
+        }
+
+        private Dictionary<ToHoSo, string>? _tenLayout;
+
+        /// <summary>Gộp nhiều bộ hồ sơ (vd kiến trúc + kết cấu) vào MỘT tệp DXF: mỗi tờ một layout theo ký hiệu tờ,
+        /// bìa của từng bộ đặt tên BIA-&lt;tiền tố&gt; để không trùng. Tệp mở ở layout đầu tiên.</summary>
+        public string GhiTatCa(IReadOnlyList<(BoHoSo Bo, string TienTo)> cacBo, ChuanBanVe chuan, string duongDan)
+        {
+            var tl = BoGhiDxf.TaiLieuDxf.KhoiTao(chuan, PhienBan, 1);
+            double x = 0;
+            var daDat = new Dictionary<ToBanVe, Diem>();
+            _tenLayout = new Dictionary<ToHoSo, string>();
+            var daCo = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+            foreach (var (bo, tienTo) in cacBo)
+                foreach (var t in bo.To)
+                {
+                    string ten = t.KyHieu == "" ? "BIA-" + tienTo : t.KyHieu;
+                    string goc = ten; int k = 2;
+                    while (!daCo.Add(ten)) ten = $"{goc}-{k++}";
+                    _tenLayout[t] = ten;
+                    ThemTo(tl, t, chuan, daDat, ref x);
+                }
+            var thuMuc = Path.GetDirectoryName(Path.GetFullPath(duongDan));
+            if (!string.IsNullOrEmpty(thuMuc)) Directory.CreateDirectory(thuMuc);
+            var dau = cacBo.SelectMany(b => b.Bo.To).FirstOrDefault();
+            if (dau != null) MoDungTo(tl, dau, daDat.Keys);
+            tl.Doc.Save(duongDan);
+            if (dau != null) MoTabLayout(duongDan);
+            _tenLayout = null;
+            return duongDan;
         }
 
         private static string TenLayout(ToHoSo t) => t.KyHieu == "" ? "BIA" : t.KyHieu;
@@ -74,7 +142,7 @@ namespace NhaXuong.Drawing.BoGhi
             }
 
             // Layout khổ giấy thật
-            string ten = TenLayout(t);
+            string ten = _tenLayout != null && _tenLayout.TryGetValue(t, out var tl0) ? tl0 : TenLayout(t);
             var lay = new Layout(ten)
             {
                 MinLimit = new Vector2(0, 0), MaxLimit = new Vector2(t.Giay.RongGiay, t.Giay.CaoGiay),

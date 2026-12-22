@@ -8,6 +8,37 @@ Anh Toản đồng ý gộp hết. Cả 24 PR xếp chồng (PR 1 → PR 24) đ�
 - **Test theo từng bước gộp** (chạy lại toàn bộ test có ở mỗi đầu nhánh, .NET 8 trên Linux, thứ tự PR 1 → 24): tất cả đạt, không test nào hỏng. Trạng thái cuối trên `main`: **732/732 đạt** (NhaXuong.Tests 249, NhaXuong.Structural.Tests 120, NhaXuong.DuToan.Tests 253, NhaXuong.DuToan.MoHinh.Tests 43, NhaXuong.Revit.Tests 67).
 - Chưa kiểm được trên Linux: biên dịch bản net48 / net8.0-windows (plugin AutoCAD, add-in Revit, hộp thoại) – chạy `.\build.ps1 -KiemThu` trên Windows.
 
+## Bản vẽ KC thép: tờ chi tiết từng cấu kiện + chấm điểm + dò lỗi (13/12/2026)
+
+- Tờ **CHI TIẾT CẤU KIỆN** (KC-CK-n, `ChiTietCauKienKc`): mỗi cột / đoạn kèo khác nhau một tờ (gộp cấu kiện giống hệt, kể cả đối xứng), như bộ mẫu KC1:
+  mặt đứng cấu kiện có bóng số từng bản thép (cột vẽ cắt ngắn để lên tỷ lệ 1:10–1:15, con số kích thước vẫn là kích thước thật),
+  mặt cánh có lỗ, mặt bích hai đầu kèo, mặt cắt, bản đế, **chi tiết từng bản thép** (PL…x…x…, lỗ / lỗ ô van, vát góc hàn, chiều dày, SL/CK),
+  **chi tiết bu lông** (neo M24/M30 có móc + 2 đai ốc; bu lông liên kết M20 cấp bền 8.8), sơ đồ vị trí, bảng chi tiết (KG) + bảng bu lông.
+- Hình học khung + mô hình gia công dùng chung (`HinhHocKhungKc`): tờ triển khai khung, tờ chi tiết cấu kiện, bảng bu lông luôn khớp nhau.
+- **Bộ chấm điểm** `tools/cham_diem_ban_ve.py` / `nhaxuong chamdiem <thư mục DXF> [--do-loi]`: so với chuẩn KC1 (`tools/chuan_kc1.json`, lập từ 181 tờ):
+  kích thước / tờ, bu lông / tờ, ghi quy cách / tờ, hình có tên / tờ, ghi chú / tờ, độ phủ tờ chi tiết cấu kiện → điểm 0–100.
+- **Bộ dò lỗi** (`--do-loi`): chữ chồng chữ, chữ in < 1,8 mm, đường / vòng trùng, kích thước trùng / bằng 0, chữ ra ngoài khung, tờ chi tiết không có kích thước,
+  cấu kiện trên mặt đứng khung chưa có tờ chi tiết. Đã bắt và sửa: tên phần tử tính toán K-A-B-1 trùng kiểu tên cấu kiện K-A-B.1 (nay ghi [K-A-B-1]),
+  sườn cột giữa bị đếm / vẽ hai lần, vai cột ngắn hơn khoảng cách tới tim ray (nay công xôn ≥ mép cột → tim ray + 200).
+- Gộp nhánh xưởng nhiều tầng: tờ mặt đứng triển khai khung vẽ **dầm sàn tầng** (bao, cánh, sàn BTCT, bản bích đầu dầm + bu lông xuyên cánh cột,
+  sườn bản bích khi liên kết cứng, sườn cột tại cánh dầm, mối nối dầm > 12 m), cao độ sàn, mặt bích B4/B5, bảng cấu kiện + bu lông dầm sàn;
+  mỗi đoạn dầm sàn (DS2-AB.1 …) có tờ chi tiết; tờ chi tiết cột có lỗ liên kết dầm sàn. Tên tờ / hình / bảng rút gọn "mã đầu … mã cuối" khi quá 3 mã.
+  Mẫu 3 tầng 70×180: 19 tờ, điểm tổng 95,0/100, 0 lỗi.
+- Xưởng 70×180 (cầu trục 10T): 22 tờ, **điểm chi tiết 87,8/100, sạch lỗi 100/100, tổng 90,2/100**. Còn thiếu so với KC1: số kích thước / tờ (54 so với 82), ghi chú / tờ.
+
+## Bản vẽ KC thép: mặt đứng triển khai khung + chi tiết bu lông (13/12/2026)
+
+- **Tờ mới `KC-KHUNG-TK-n` "MẶT ĐỨNG TRIỂN KHAI KHUNG"** (`Drawing/BanVe/KetCau/KhungTrienKhaiKc.cs`), khung thép, mỗi nhịp một tờ, tỷ lệ 1:40…1:100 (thường 1:50):
+  cột, kèo vẽ đủ bản cánh và nách vát; kèo chia thành cấu kiện gia công theo mối nối / đỉnh nóc (K-A-B.1, K-A-B.2…, khung tên + tiết diện trên thân);
+  bản bích + **từng bu lông** nhìn cạnh (thân + 2 đai ốc) ở liên kết cột – kèo, đỉnh nóc, mối nối kèo; sườn cột tại cao độ cánh kèo, sườn bụng cuối nách;
+  xà gồ C cắt ngang + bản mã + 2 bu lông M12; chân cột (vữa, bản đế, sườn đế, bu lông neo, cổ móng); vai cột + dầm cầu trục + ray + bu lông;
+  kích thước theo phương dốc (bước xà gồ, chiều dài từng cấu kiện), kích thước ngang (mặt cột, cuối nách, mối nối, trục), cao độ, ký hiệu chi tiết sang tờ chi tiết liên kết;
+  hình **mặt bích nhìn chính diện** (lỗ bu lông, khoảng cách hàng / dãy) cho đầu kèo, đỉnh nóc, mối nối; **bảng cấu kiện** (tiết diện, dài, SL, kg) và **bảng bu lông** theo liên kết (M20x70…, số lượng / khung).
+- Tờ chi tiết liên kết thêm mặt bích chi tiết 2 / 3 / 4 nhìn chính diện.
+- `CauTaoLienKetKc`: hàng bu lông, khoảng cách dãy (≈ b/2), bề rộng bản bích, chiều dài bu lông – dùng chung cho hai tờ để số bu lông luôn khớp.
+- Bộ KC thép tăng thêm số nhịp tờ (mẫu 1: 9 tờ, mẫu 2: 10 tờ). Test: `KhungTrienKhai_MoiNhipMotTo_DuBuLongVaTenCauKien`, `CauTaoLienKet_HangBuLong_…`.
+- Việc còn lại: giằng chống xoắn cánh dưới (fly brace) chưa có trong mô hình nên chưa vẽ; bản vẽ gia công từng cấu kiện (kiểu "CHI TIẾT CỘT SC3-1") là bước sau; liên kết vẫn là cấu tạo, CHƯA tính.
+
 ## Mốc 1 – Nền móng (hoàn thành, chờ kỹ sư soát bản vẽ)
 
 ### Đã làm
@@ -1032,3 +1063,16 @@ Chạy `tools/kiem_thu_toan_quy_trinh.py` trên 5 mẫu (thép không cầu tr�
 nhập bằng chữ): 15 bước mỗi mẫu từ nhập tới kế hoạch Revit + đối chiếu chéo đầu ra. Lần cuối 74/75 bước đạt; 10 lỗi đã sửa
 (nghiêm trọng nhất: tiết diện đã tính làm cầu trục chạm dầm mái mà vẫn báo ĐẠT → nay tự hạ ray / tăng λ và thiết kế lại).
 Lệnh mới `nhaxuong revit`. 712/712 test đạt. Chi tiết, mục còn mở: [mau/ket_qua_kiem_thu/BAO_CAO_KIEM_THU.md](mau/ket_qua_kiem_thu/BAO_CAO_KIEM_THU.md).
+
+## Xưởng nhiều tầng + lối lên cao (hoàn thành, chờ anh duyệt)
+
+### Đã làm
+- Khai báo `khoiNha.nhieuTang` (schema 1.5): số tầng, chiều cao tầng, hoạt tải/tĩnh tải sàn, loại sàn, dầm phụ, liên kết dầm–cột; `loiLenCao`: dốc xe (mặt, đến tầng, làn, độ dốc, sân đỗ, hoạt tải), số thang thoát nạn, vế thang, hạng nguy hiểm cháy, thang máy hàng. Nhập nhanh: "xưởng 3 tầng … cao tầng 6m tải sàn 5 có dốc xe"; mẫu thư viện `T3x24-7.5-19-3T`; tệp mẫu `mau/mau4_thep_3tang_70x180.json`.
+- Kiến trúc: sàn tầng có lỗ buồng thang; dốc xe BTCT ngoài nhà dọc trục biên (QCVN 13:2018: làn ≥ 3,5 m, dốc thiết kế 10 %, tự tăng tới 15 % kèm cảnh báo khi nhà ngắn), sân đỗ + cửa cuốn mỗi tầng; buồng thang bộ kín (QCVN 06:2022) số lượng theo khoảng cách thoát nạn F5, không đặt sau cửa xe.
+- Kết cấu: dầm sàn chính/phụ, tải sàn (HT_SX), khung nhiều tầng chân ngàm, tự chọn tiết diện cột lớn, giằng phân tải theo tầng; khung BTCT đỡ dốc. Mẫu 70 × 180 m: mọi cấu kiện Đạt.
+- Bản vẽ: MB kiến trúc từng tầng (KT-02.t), mặt đứng/mặt cắt có sàn và dốc xe, sơ đồ khung có sàn, KC-MB-SAN (mặt bằng kết cấu sàn tầng), chi tiết thang thoát nạn nhiều tầng (bảng bậc 3 cột).
+- ETABS, IFC (IfcSlab/IfcBeam sàn, bản dốc), Revit, dự toán (thép dầm sàn, bê tông sàn + dốc) khớp khối lượng; rà soát TN-01/TN-06 cho từng tầng trên.
+
+### Hạn chế đã biết
+- Dầm phụ sàn chưa xuất riêng sang ETABS (tải sàn quy về dầm chính).
+- Hoạt tải sàn mặc định 5 kN/m² là giá trị cấu hình; phải thay bằng tải dây chuyền thực.

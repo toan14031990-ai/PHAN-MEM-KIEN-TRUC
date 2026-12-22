@@ -124,8 +124,8 @@ namespace NhaXuong.DuToan.MoHinh.Tests
             Assert.Equal(2, seno.Count);
             Assert.All(seno, d => Assert.Equal(54.84 * 0.9 * 0.22, d.GiaTri, 3));
             Assert.Equal(972 * 0.2, Dong(b, "Bê tông nền").KhoiLuong, 3);     // (54,44 − 0,44) × (18,44 − 0,44)
-            // Ốp WC 4 phòng × (chu vi 16 × 1,8 − cửa 0,75 × 1,8) = 4 × 27,45.
-            Assert.Equal(4 * 27.45, Dong(b, "Ốp gạch").KhoiLuong, 3);
+            // Ốp WC 4 phòng × (chu vi 17 × 1,8 − cửa 0,75 × 1,8) = 4 × 29,25 (WC mặc định 12 m², rộng hơn).
+            Assert.Equal(4 * 29.25, Dong(b, "Ốp gạch").KhoiLuong, 3);
             // Vách văn phòng tự bố trí được bả + sơn (đã bả); phần ốp WC trừ khỏi bả/sơn.
             var ba = Dong(b, "Bả bằng bột bả");
             Assert.Contains(ba.DienGiai, d => d.NoiDung.StartsWith("VP-T1-"));

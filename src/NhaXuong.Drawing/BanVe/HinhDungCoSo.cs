@@ -236,12 +236,22 @@ namespace NhaXuong.Drawing.BanVe
         {
             var l = lo.ToList();
             double zm = (z0 + z1) / 2;
+            // Chừa cả dải mã cửa ghi dưới / cạnh lỗ.
+            bool Trong(double u, double z) => !l.Any(h => u > h.XMin - 100 && u < h.XMax + 900 && z > h.YMin - 900 && z < h.YMax + 100);
             for (int k = 1; k <= 24; k++)
             {
                 double u = u1 - (u1 - u0) * (k - 0.5) / 24;
                 foreach (var z in new[] { zm, z0 + (z1 - z0) * 0.3, z0 + (z1 - z0) * 0.7 })
-                    if (!l.Any(h => u > h.XMin - 100 && u < h.XMax + 100 && z > h.YMin - 100 && z < h.YMax + 100)) yield return P(u, z);
+                    if (Trong(u, z)) yield return P(u, z);
             }
+            // Vùng rộng nhiều hàng cửa (xưởng nhiều tầng): thêm điểm sát mép phải, nhiều cao độ – đường dẫn ngắn, ít cắt mã cửa.
+            double buoc = Math.Min(500, (u1 - u0) / 60);
+            for (int k = 1; k <= 12; k++)
+                for (int j = 1; j <= 9; j++)
+                {
+                    double u = u1 - k * buoc, z = z0 + (z1 - z0) * j / 10;
+                    if (Trong(u, z)) yield return P(u, z);
+                }
         }
 
         // ───────────── ký hiệu chi tiết (vòng tròn số) ─────────────

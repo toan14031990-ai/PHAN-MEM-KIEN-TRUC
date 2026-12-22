@@ -64,8 +64,15 @@ namespace NhaXuong.Drawing.BanVe
             bool chuSo = soBac && ct.B * _giayMoiMm >= 3.0;
             double chSo = Math.Min(2.0, Math.Max(1.8, ct.B * _giayMoiMm * 0.45));
 
+            // Thang gấp khúc nhiều đợt: các vế chồng nhau trên mặt bằng. Tầng chân chỉ vẽ vế thấp nhất ở mỗi chỗ; sàn trên chỉ vẽ vế cao nhất.
+            static (double X0, double Y0, double X1, double Y1) HopVe(VeThangDinhVi v) => (v.Bien.Min(p => p.X), v.Bien.Min(p => p.Y), v.Bien.Max(p => p.X), v.Bien.Max(p => p.Y));
+            bool Chong(VeThangDinhVi a, VeThangDinhVi b2) { var x = HopVe(a); var y = HopVe(b2); return Math.Min(x.X1, y.X1) - Math.Max(x.X0, y.X0) > 50 && Math.Min(x.Y1, y.Y1) - Math.Max(x.Y0, y.Y0) > 50; }
+            var biChe = ct.Ve.Select((v, j) => !v.Xoan && (tangChan ? ct.Ve.Take(j).Any(u => !u.Xoan && Chong(u, v)) : ct.Ve.Skip(j + 1).Any(u => !u.Xoan && Chong(u, v)))).ToList();
+            int jv = -1;
             foreach (var v in ct.Ve)
             {
+                jv++;
+                if (biChe[jv]) { dem += v.SoBac; continue; }
                 // Bậc thấy (dưới mặt phẳng cắt) vẽ nét liền; trên mặt cắt nét đứt (mặt bằng tầng chân).
                 for (int i = 0; i < v.SoBac; i++)
                 {
@@ -168,6 +175,7 @@ namespace NhaXuong.Drawing.BanVe
             if (cnGiua != null) thuMa.Add(new Diem2(cnGiua.Bien.Average(p => p.X), cnGiua.Bien.Average(p => p.Y)));
             double ra = 4.5 / _giayMoiMm;
             thuMa.AddRange(new[] { tamThang, new Diem2(hop.X0 - ra, tamThang.Y), new Diem2(hop.X1 + ra, tamThang.Y), new Diem2(tamThang.X, hop.Y0 - ra), new Diem2(tamThang.X, hop.Y1 + ra) });
+            for (int k = 2; k <= 4; k++) thuMa.AddRange(new[] { new Diem2(tamThang.X, hop.Y1 + k * ra), new Diem2(tamThang.X, hop.Y0 - k * ra) });
             DatChu(ma, thuMa, 2.0, 0, "NX_TIEUDE", batBuoc: true);
             if (ghiCaoDo)
             {

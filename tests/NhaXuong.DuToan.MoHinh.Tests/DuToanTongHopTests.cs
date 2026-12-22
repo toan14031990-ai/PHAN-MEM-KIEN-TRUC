@@ -183,6 +183,7 @@ namespace NhaXuong.DuToan.MoHinh.Tests
         public void Mau3_GanMaBtct_TheoTietDienVaCaoDo()
         {
             var kq = LapToanBo(Mau3);
+            Assert.True(kq.SoThieuMa == 0, string.Join(" | ", kq.Dong.Where(d => d.Ma == null).Select(d => d.KhoiLuong.MoTa)));
             Assert.Equal(0, kq.SoThieuMa);
             Assert.All(kq.Dong.Where(d => d.KhoiLuong.MoTa.StartsWith("Bê tông cột")), d => Assert.StartsWith("AF.322", d.Ma!.MaHieu));
             Assert.All(kq.Dong.Where(d => d.KhoiLuong.MoTa.StartsWith("Bê tông xà dầm")), d => Assert.StartsWith("AF.323", d.Ma!.MaHieu));

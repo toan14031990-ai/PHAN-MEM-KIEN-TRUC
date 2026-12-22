@@ -48,6 +48,25 @@ namespace NhaXuong.Core.CauHinh
             return new KichThuocKyHieu { B = 300, H = 300 };
         }
 
+        /// <summary>
+        /// Kích thước cột dùng cho bản vẽ kiến trúc và định vị: tiết diện kết cấu khai báo/đã tính (ketCau.cotBien, cotGiua, cotHoi:
+        /// b × h) nếu có, ngược lại ký hiệu sơ bộ theo cấu hình. Nhờ vậy khi kết cấu tính xong, mặt bằng kiến trúc tự cập nhật cột.
+        /// </summary>
+        public KichThuocKyHieu LayKichThuocCot(MoHinh.CongTrinh ct, LoaiCot loaiCot)
+        {
+            var kc = ct.KetCau;
+            var td = loaiCot switch { LoaiCot.Bien => kc?.CotBien, LoaiCot.Giua => kc?.CotGiua, LoaiCot.Hoi => kc?.CotHoi, _ => null };
+            var kh = LayKichThuocCot(ct.KhoiNha.LoaiKhung, loaiCot);
+            if (loaiCot == LoaiCot.VanPhong && kc?.VanPhong is { CotH: > 0 } vp)
+                return new KichThuocKyHieu { B = vp.CotB > 0 ? vp.CotB.Value : kh.B, H = vp.CotH.Value };
+            if (td == null || td.H <= 0) return kh;
+            return new KichThuocKyHieu { B = td.B > 0 ? td.B : kh.B, H = td.H };
+        }
+
+        /// <summary>true nếu cột loại này lấy theo tiết diện kết cấu (khai báo hoặc đã tính) thay cho ký hiệu sơ bộ.</summary>
+        public static bool CotTheoKetCau(MoHinh.CongTrinh ct, LoaiCot loaiCot) =>
+            (loaiCot switch { LoaiCot.Bien => ct.KetCau?.CotBien, LoaiCot.Giua => ct.KetCau?.CotGiua, LoaiCot.Hoi => ct.KetCau?.CotHoi, _ => null }) is { H: > 0 };
+
         public GioiHanKheNhiet? TimGioiHanKheNhiet(KhoiNha k) =>
             KheNhiet.GioiHan.FirstOrDefault(g =>
                 g.LoaiKhung == k.LoaiKhung &&

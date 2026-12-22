@@ -78,7 +78,7 @@ namespace NhaXuong.Tests
             Assert.Equal(viTri.OrderBy(x => x), viTri);
             // Mỗi tờ bản vẽ: tỷ lệ in trong bộ 1:50…1:200 (bảng không có tỷ lệ).
             foreach (var t in ds.Where(t => t.Loai == LoaiToHoSo.BanVe))
-                Assert.All(t.CacTyLe, s => Assert.Contains(s, new[] { 10, 20, 25, 50, 100, 150, 200 }));
+                Assert.All(t.CacTyLe, s => Assert.Contains(s, new[] { 5, 10, 20, 25, 50, 100, 150, 200 }));
         }
 
         [Fact]

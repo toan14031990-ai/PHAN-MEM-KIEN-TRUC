@@ -18,7 +18,7 @@ namespace NhaXuong.Core.QuyTac
         private readonly List<KheNhietDinhVi> _khe;
         private readonly QuyTacThietKe _qt;
         private readonly QuyTacKienTruc _q;
-        private readonly DanhSachThongBao _tb;
+        private DanhSachThongBao _tb;
         private readonly KienTruc _kt;
         private readonly MoHinhKienTruc _kq = new();
         private readonly double L, B, bc;
@@ -56,15 +56,19 @@ namespace NhaXuong.Core.QuyTac
             var vp = _ct.KhoiVanPhong;
             if (vp != null)
             {
-                var a = _l.Tim(vp.TuTrucNgang)!; var b = _l.Tim(vp.DenTrucNgang)!; var c = _l.Tim(vp.TuTrucDoc)!; var d = _l.Tim(vp.DenTrucDoc)!;
-                _kq.VanPhong = (a.ToaDo, c.ToaDo, b.ToaDo, d.ToaDo);
+                _kq.VungVanPhong = VungVanPhong.Tinh(_ct, _l, _qt);
+                if (_kq.VungVanPhong == null) vp = null;
+                else _kq.VanPhong = _kq.VungVanPhong.Hop;
             }
             DungTuongBao();
             DungVachNgan();
+            DungKhuVeSinh();
+            DungNhieuTangTruocCua();
             if (vp != null) DungVanPhong(vp);
             DatCuaKhaiBao();
             bool tuDong = _kt.TuDongBoTriCua ?? _kt.Cua.Count == 0;
             if (tuDong) TuDongBoTriCua();
+            LapCuaSoNhieuTang();
             DungMai();
             DatCuaTroi();
             if (vp != null) DatCuaVanPhong(vp);
@@ -74,7 +78,9 @@ namespace NhaXuong.Core.QuyTac
             DungKyHieu();
             DungOpTrangTri();
             TinhDienTichPhong();
+            BoTriThietBiVeSinh();
             DungCauThang();
+            DungThangNhieuTang();
         }
 
         // ───────────────────────────── tường bao ─────────────────────────────
@@ -85,6 +91,13 @@ namespace NhaXuong.Core.QuyTac
         {
             if (!_kq.VanPhong.HasValue) return null;
             var (x0, y0, x1, y1) = _kq.VanPhong.Value;
+            if (_kq.VungVanPhong is { NgoaiXuong: true } v)
+            {
+                // Ngoài xưởng: chỉ mặt ghép có đoạn văn phòng áp vào.
+                if (m.TheoX && ((v.ChungDuoi && Math.Abs(y0 - m.ToaDoTruc) < 1) || (v.ChungTren && Math.Abs(y1 - m.ToaDoTruc) < 1))) return (x0, x1);
+                if (!m.TheoX && ((v.ChungTrai && Math.Abs(x0 - m.ToaDoTruc) < 1) || (v.ChungPhai && Math.Abs(x1 - m.ToaDoTruc) < 1))) return (y0, y1);
+                return null;
+            }
             if (m.TheoX && (Math.Abs(y0 - m.ToaDoTruc) < 1 || Math.Abs(y1 - m.ToaDoTruc) < 1)) return (x0, x1);
             if (!m.TheoX && (Math.Abs(x0 - m.ToaDoTruc) < 1 || Math.Abs(x1 - m.ToaDoTruc) < 1)) return (y0, y1);
             return null;

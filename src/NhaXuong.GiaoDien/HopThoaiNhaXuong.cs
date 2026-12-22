@@ -72,6 +72,7 @@ namespace NhaXuong.GiaoDien
                 // Đặt tỷ lệ chia sau khi form đã có kích thước thật: nhập liệu ~ 55 %, xem trước ~ 45 %.
                 _tach.SplitterDistance = (int)(_tach.Width * 0.55);
                 _tachPhai.SplitterDistance = (int)(_tachPhai.Height * 0.62);
+                if (_trangChinh != null) _tab.SelectedTab = _trangChinh;
                 DungLaiTatCa(); KiemTraVaXemTruoc();
             };
         }
@@ -80,17 +81,8 @@ namespace NhaXuong.GiaoDien
 
         private void DungGiaoDien()
         {
-            // Thanh công cụ
-            var ts = new ToolStrip { GripStyle = ToolStripGripStyle.Hidden, Padding = new Padding(6, 2, 6, 2), ImageScalingSize = new Size(16, 16) };
-            ToolStripButton Nut(string chu, string tip, EventHandler bam) { var b = new ToolStripButton(chu) { ToolTipText = tip }; b.Click += bam; ts.Items.Add(b); return b; }
-            Nut("Mới", "Phương án mới (trống)", (_, _) => { if (HoiLuu()) { PhuongAn.TaoMoi(); DungLaiTatCa(); } });
-            Nut("Mở…", "Mở phương án .json (Ctrl+O)", (_, _) => MoTep());
-            Nut("Lưu", "Lưu phương án (Ctrl+S)", (_, _) => LuuTep(false));
-            Nut("Lưu thành…", "Lưu phương án ra tệp khác", (_, _) => LuuTep(true));
-            ts.Items.Add(new ToolStripSeparator());
-            Nut("Kiểm tra", "Dựng thử mô hình và cập nhật xem trước (F5)", (_, _) => KiemTraVaXemTruoc());
-            ts.Items.Add(new ToolStripSeparator());
-            ts.Items.Add(new ToolStripLabel("Mọi ô nhập theo mm (trừ ghi chú khác). Rê chuột lên ô để xem gợi ý và tên ô trong tệp JSON."));
+            // Không còn thanh công cụ (Mới/Mở/Lưu/Kiểm tra) cho gọn: dữ liệu tự kiểm tra sau mỗi lần sửa,
+            // vẫn mở/lưu được bằng Ctrl+O / Ctrl+S và F5 để kiểm tra lại.
 
             // Trái: các trang nhập; phải: xem trước + kiểm tra
             var tach = _tach = new SplitContainer { Dock = DockStyle.Fill, Orientation = Orientation.Vertical };
@@ -118,24 +110,48 @@ namespace NhaXuong.GiaoDien
             tachPhai.Panel2.Controls.Add(_tomTat);
             tach.Panel2.Controls.Add(tachPhai);
 
-            // Trang mẫu & mô tả + các trang thông số theo cấu hình
-            _tab.TabPages.Add(DungTrangMau());
+            // Trang "Nhập thông số thiết kế" (khối nhà) luôn đứng đầu, chữ đỏ và được mở sẵn; sau đó "Mẫu & mô tả" và các trang còn lại.
+            // Thêm theo đúng thứ tự (không Remove/Insert: TabPages.Insert bị bỏ qua khi TabControl chưa có handle).
+            var cacTrang = new List<TabPage>();
             foreach (var t in PhuongAn.Nhan.Trang)
             {
                 var p = new TabPage(t.Ten) { BackColor = SystemColors.Window };
                 _trang[p] = t;
                 _canDung.Add(p);
-                _tab.TabPages.Add(p);
+                if (_trangChinh == null && t.Nhom.Any(n => n.DuongDan == "khoiNha")) _trangChinh = p;
+                cacTrang.Add(p);
             }
+            if (_trangChinh != null)
+            {
+                _trangChinh.Text = "  " + _trangChinh.Text + "  "; // chừa chỗ cho chữ đậm
+                _tab.TabPages.Add(_trangChinh);
+            }
+            _tab.TabPages.Add(DungTrangMau());
+            foreach (var p in cacTrang) if (p != _trangChinh) _tab.TabPages.Add(p);
+            _tab.SelectedIndex = 0;
+            _tab.DrawMode = TabDrawMode.OwnerDrawFixed;
+            _tab.SizeMode = TabSizeMode.Normal;
+            _tab.DrawItem += VeTieuDeTab;
             _tab.SelectedIndexChanged += (_, _) => { if (_tab.SelectedTab != null && _canDung.Contains(_tab.SelectedTab)) DungTrang(_tab.SelectedTab); };
 
             Controls.Add(tach);
             Controls.Add(DungKhungTuyChon());
-            Controls.Add(ts);
             var ss = new StatusStrip();
             ss.Items.Add(_trangThai);
             Controls.Add(ss);
             CapNhatTrangThai();
+        }
+
+        private TabPage? _trangChinh;
+
+        private void VeTieuDeTab(object? sender, DrawItemEventArgs e)
+        {
+            var p = _tab.TabPages[e.Index];
+            bool chinh = p == _trangChinh, chon = e.Index == _tab.SelectedIndex;
+            using (var nen = new SolidBrush(chon ? SystemColors.Window : SystemColors.Control)) e.Graphics.FillRectangle(nen, e.Bounds);
+            using var f = new Font(_tab.Font, chinh ? FontStyle.Bold : FontStyle.Regular);
+            TextRenderer.DrawText(e.Graphics, p.Text.Replace("&&", "&"), f, e.Bounds, chinh ? Color.FromArgb(200, 0, 0) : SystemColors.ControlText,
+                TextFormatFlags.HorizontalCenter | TextFormatFlags.VerticalCenter | TextFormatFlags.SingleLine | TextFormatFlags.NoPrefix);
         }
 
         private TabPage DungTrangMau()

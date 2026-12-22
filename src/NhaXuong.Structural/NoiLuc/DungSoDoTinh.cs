@@ -143,7 +143,8 @@ namespace NhaXuong.Structural.NoiLuc
                 bool hoiTrongKc = kk != null && kk.Thanh.Any(t => t.Loai == NhaXuong.Core.KetCau.LoaiThanhKhung.CotHoi);
                 var vp = _l.M.KienTruc.VanPhong;
                 bool TrongVp(NhaXuong.Core.QuyTac.CotDinhVi c) => vp != null && c.X >= Math.Min(vp.Value.X0, vp.Value.X1) - 600 && c.X <= Math.Max(vp.Value.X0, vp.Value.X1) + 600 && c.Y > Math.Min(vp.Value.Y0, vp.Value.Y1) && c.Y < Math.Max(vp.Value.Y0, vp.Value.Y1);
-                foreach (var c in _l.M.Cot.Where(c => (c.Loai == LoaiCot.VanPhong || c.Loai == LoaiCot.Hoi && !hoiTrongKc && TrongVp(c)) && Math.Abs(c.X / 1000 - kn.X) <= 0.6).OrderBy(c => c.Y))
+                bool vpNgoai = _l.M.CongTrinh.KhoiVanPhong?.LaNgoaiXuong() == true;
+                foreach (var c in _l.M.Cot.Where(c => !vpNgoai && (c.Loai == LoaiCot.VanPhong || c.Loai == LoaiCot.Hoi && !hoiTrongKc && TrongVp(c)) && Math.Abs(c.X / 1000 - kn.X) <= 0.6).OrderBy(c => c.Y))
                 {
                     bool hoi = c.Loai == LoaiCot.Hoi;
                     double y = c.Y / 1000;
@@ -214,6 +215,12 @@ namespace NhaXuong.Structural.NoiLuc
                     case "DamSan":
                     case "DamSanThaoTac":
                         break; // gán sau khi biết nhịp
+                    case "DamSanXuong":
+                    {
+                        var tdx = _l.M.KetCau.DamChinhSan;
+                        p.TietDien = tdx.A > 0 ? TuKc(tdx, $"mô hình kết cấu: dầm sàn chính ({tdx.NguonGoc})") : TietDienI(1000, 300, "sơ bộ");
+                        break;
+                    }
                     case "CotVanPhong":
                     case "CotHoi":
                         break;
@@ -342,6 +349,21 @@ namespace NhaXuong.Structural.NoiLuc
                     sd.GiaThiet.Add($"Dầm sàn {p.Ma} gác khớp lên cột khung (liên kết '{damSan}'), liên tục qua cột văn phòng; đoạn công xôn ngoài cột khung giữ nguyên để không mất tải.");
                 }
             }
+
+            // Dầm sàn xưởng nhiều tầng gác khớp (khi mô hình kết cấu chọn liên kết khớp): khớp tại mọi nút trùng cột
+            if (!_l.M.KetCau.DamSanCung)
+                foreach (var p in kq.PhanTu.Where(p => p.Loai == "DamSanXuong"))
+                {
+                    var ysCot = kq.PhanTu.Where(c => c.Loai is "Cot" or "CotHoi" && c.Dung).Select(c => c.Y0).ToList();
+                    foreach (var t in p.Thanh)
+                    {
+                        var th = sd.Thanh[t];
+                        if (ysCot.Any(y => Math.Abs(y - sd.Nut[th.NutDau].Y) < 1e-4)) th.KhopDau = true;
+                        if (ysCot.Any(y => Math.Abs(y - sd.Nut[th.NutCuoi].Y) < 1e-4)) th.KhopCuoi = true;
+                    }
+                }
+            if (kq.PhanTu.Any(p => p.Loai == "DamSanXuong"))
+                sd.GiaThiet.Add($"Xưởng nhiều tầng: dầm sàn chính {_l.M.KetCau.DamChinhSan.Ten} tại tim dầm mỗi tầng, {(_l.M.KetCau.DamSanCung ? "liên kết cứng với cột (khung nhiều tầng chịu tải ngang)" : "gác khớp lên cột")}; tải sàn truyền qua dầm phụ quy về phân bố đều trên dầm chính (bề rộng nhận tải = bước khung).");
 
             // 6. Gối tựa và khớp
             double zNen = kk != null ? Math.Max(0, Kc!.ZMatMong / 1000) : 0;

@@ -58,6 +58,10 @@ Cách dùng:
   nhaxuong rasoat <tep.json> --xuat <thu_muc>       RÀ SOÁT THEO TIÊU CHUẨN: thoát nạn, cửa, cầu thang, lan can, PCCC cơ bản
                                                    (QCVN 06:2022), tĩnh không cầu trục; báo cáo PDF/Word/MD/CSV + mặt bằng
                                                    rà soát DXF (xem: nhaxuong rasoat --help)
+  nhaxuong chamdiem <thu_muc_dxf|tep.dxf> [--do-loi] [--json <kq.json>]
+                                                   CHẤM ĐIỂM độ chi tiết bản vẽ KC so với bộ mẫu KC1 (kích thước, bu lông,
+                                                   quy cách, hình, ghi chú, độ phủ tờ chi tiết cấu kiện) + DÒ LỖI (chữ chồng,
+                                                   chữ nhỏ, hình trùng, kích thước trùng/bằng 0, cấu kiện thiếu tờ chi tiết)
   nhaxuong gia nhap|tim|chon …                      Công bố giá vật liệu của tỉnh (xem: nhaxuong gia --help)
   nhaxuong dutoan <tep.json> --toanbo --xuat <ten.xlsx>   DỰ TOÁN TỔNG HỢP kiểu G8 (kết cấu + kiến trúc + mái, bao che):
                                                    tổng hợp kinh phí, chi tiết, phân tích/tổng hợp vật tư, bù giá, tệp nhập G8
@@ -99,6 +103,7 @@ Tuỳ chọn riêng của lệnh xuat:
             if (args[0] == "etabs") return LenhEtabs.Chay(args.Skip(1).ToArray());
             if (args[0] == "hosokc") return LenhHoSoKetCau.Chay(args.Skip(1).ToArray());
             if (args[0] == "rasoat") return LenhRaSoat.Chay(args.Skip(1).ToArray());
+            if (args[0] == "chamdiem") return ChamDiem(args.Skip(1).ToArray());
             try
             {
                 if (args[0] == "mau") return LenhNhapNhanh.ChayMau(args.Skip(1).ToArray());
@@ -191,11 +196,12 @@ Tuỳ chọn riêng của lệnh xuat:
             int soTangVp = m.CongTrinh.KhoiVanPhong?.SoTang ?? 0;
             int soMatDung = m.KienTruc.MatDung.Count, soMatCat = m.KienTruc.MatCat.Count;
             var maThang = m.KienTruc.CauThang.Select(c => c.Ma).Distinct().ToList();
-            int tong = 3 + soTangVp + 1 + soMatDung + soMatCat + maThang.Count;
+            int nTx = Math.Max(0, (m.KienTruc.NhieuTang?.SoTang ?? 1) - 1);  // mặt bằng các tầng trên của xưởng nhiều tầng
+            int tong = 3 + nTx + soTangVp + 1 + soMatDung + soMatCat + maThang.Count;
             string KyHieu(int i) => $"{tienTo}KT-{i:00}";
             TuyChonMatBang TuyChon(int i) => new()
             {
-                KhoGiay = tuyChon.KhoGiay, TyLe = i <= 2 || i > 2 + soTangVp && i < tong - maThang.Count ? tuyChon.TyLe : null, Ngay = tuyChon.Ngay, SoTo = $"{i:00}/{tong:00}", KyHieu = KyHieu(i),
+                KhoGiay = tuyChon.KhoGiay, TyLe = i <= 2 + nTx || i > 2 + nTx + soTangVp && i < tong - maThang.Count ? tuyChon.TyLe : null, Ngay = tuyChon.Ngay, SoTo = $"{i:00}/{tong:00}", KyHieu = KyHieu(i),
             };
             string toTk = KyHieu(tong);
             // Tờ chi tiết cầu thang đánh số ngay trước tờ thống kê cửa.
@@ -205,14 +211,20 @@ Tuỳ chọn riêng của lệnh xuat:
                 ("MB-DINH-VI", () => new MatBangDinhVi(m, chuan, TuyChon(1)).Tao()),
                 ("MB-KIEN-TRUC", () => new MatBangKienTruc(m, chuan, TuyChon(2), tv, null, toTk) { ToChiTietThang = toThang }.Tao()),
             };
-            for (int t = 1; t <= soTangVp; t++) { int tt = t; bo.Add(($"MB-VP-TANG-{tt}", () => new MatBangKienTruc(m, chuan, TuyChon(2 + tt), tv, tt, toTk) { ToChiTietThang = toThang }.Tao())); }
-            int so = 2 + soTangVp;
+            for (int t = 2; t <= nTx + 1; t++) { int tt = t; bo.Add(($"MB-TANG-{tt}", () => new MatBangKienTruc(m, chuan, TuyChon(1 + tt), tv, null, toTk) { ToChiTietThang = toThang, TangXuong = tt }.Tao())); }
+            for (int t = 1; t <= soTangVp; t++) { int tt = t; bo.Add(($"MB-VP-TANG-{tt}", () => new MatBangKienTruc(m, chuan, TuyChon(2 + nTx + tt), tv, tt, toTk) { ToChiTietThang = toThang }.Tao())); }
+            int so = 2 + nTx + soTangVp;
             int soMai = ++so;
             bo.Add(("MB-MAI", () => new MatBangMai(m, chuan, TuyChon(soMai)).Tao()));
             for (int i = 0; i < soMatDung; i++)
             {
                 int ii = i, s2 = ++so;
                 bo.Add(($"MAT-DUNG-{i + 1}", () => new MatDung(m, chuan, TuyChon(s2), ii, toTk).Tao()));
+            }
+            foreach (var (canh, tenMd) in MatDungVanPhong.CacMat(m))
+            {
+                int s2 = ++so;
+                bo.Add(($"MAT-DUNG-VP-{canh + 1}", () => new MatDungVanPhong(m, chuan, TuyChon(s2), canh, tenMd).Tao()));
             }
             for (int i = 0; i < soMatCat; i++)
             {
@@ -225,8 +237,12 @@ Tuỳ chọn riêng của lệnh xuat:
                 var lq = new Dictionary<string, string>();
                 var ds = m.KienTruc.CauThang.Where(c => c.Ma == ma).ToList();
                 if (ds.Any(c => c.TrongVanPhong))
-                    foreach (var t in ds.SelectMany(c => new[] { c.TangChan, c.TangDinh }).Distinct().OrderBy(x => x)) lq[$"MB tầng {t} văn phòng"] = KyHieu(2 + t);
-                else lq["MB kiến trúc"] = KyHieu(2);
+                    foreach (var t in ds.SelectMany(c => new[] { c.TangChan, c.TangDinh }).Distinct().OrderBy(x => x)) lq[$"MB tầng {t} văn phòng"] = KyHieu(2 + nTx + t);
+                else
+                {
+                    lq["MB kiến trúc"] = KyHieu(2);
+                    foreach (var t in ds.SelectMany(c => new[] { c.TangChan, c.TangDinh }).Distinct().Where(t => t >= 2).OrderBy(x => x)) lq[$"MB tầng {t}"] = KyHieu(1 + t);
+                }
                 string kh = toThang[ma]; int so2 = int.Parse(kh.Substring(kh.Length - 2));
                 bo.Add(($"CT-THANG-{ma}", () => new ChiTietCauThang(m, chuan, TuyChon(so2), ma, lq).Tao()));
             }
@@ -365,6 +381,24 @@ Tuỳ chọn riêng của lệnh xuat:
                 Console.WriteLine(p.ExitCode == 0 ? $"[PNG] Đã render {png}" : "[PNG] Render thất bại (cần python3 + ezdxf + matplotlib).");
             }
             catch (Exception ex) { Console.WriteLine("[PNG] Không chạy được python3: " + ex.Message); }
+        }
+
+        /// <summary>Gọi tools/cham_diem_ban_ve.py; mã thoát 3 khi bộ dò lỗi còn LỖI.</summary>
+        private static int ChamDiem(string[] a)
+        {
+            if (a.Length == 0 || a[0] is "-h" or "--help") { Console.WriteLine("nhaxuong chamdiem <thu_muc_dxf|tep.dxf> [--do-loi] [--json <kq.json>] [--chi KC-]"); return a.Length == 0 ? 1 : 0; }
+            var script = TimScript("cham_diem_ban_ve.py");
+            if (script == null) { Console.WriteLine("Không tìm thấy tools/cham_diem_ban_ve.py."); return 1; }
+            try
+            {
+                var psi = new ProcessStartInfo("python3") { UseShellExecute = false };
+                psi.ArgumentList.Add("-I"); psi.ArgumentList.Add(script);
+                foreach (var x in a) psi.ArgumentList.Add(x);
+                var p = Process.Start(psi)!;
+                p.WaitForExit();
+                return p.ExitCode;
+            }
+            catch (Exception ex) { Console.WriteLine("Không chạy được python3 (cần python3 + ezdxf): " + ex.Message); return 1; }
         }
 
         internal static string? TimScript(string ten = "ve_png.py")

@@ -16,7 +16,7 @@ namespace NhaXuong.Drawing.BanVe.KetCau
 
         private static string? TyLeGhi(string duoi) => duoi switch
         {
-            "KC-MB-MONG" or "KC-MB-COT" or "KC-MB-MAI" => null,
+            "KC-MB-MONG" or "KC-MB-COT" or "KC-MB-MAI" or "KC-MB-SAN" => null,
             "KC-THONG-KE" => "—",
             _ => "NHƯ HÌNH",
         };
@@ -35,10 +35,26 @@ namespace NhaXuong.Drawing.BanVe.KetCau
                 ("KC-CT-MONG", ChiTietMongKc.TenBanVe, (tc, _) => new ChiTietMongKc(m, chuan, tc).Tao()),
                 ("KC-MB-COT", MatBangCotKc.TenBanVe, (tc, kh) => new MatBangCotKc(m, chuan, tc, CT(kh)).Tao()),
                 ("KC-KHUNG-NGANG", SoDoKhungNgang.TenBanVe, (tc, kh) => new SoDoKhungNgang(m, chuan, tc, CT(kh)).Tao()),
+            };
+            int soToTk = KhungTrienKhaiKc.SoTo(kc);
+            for (int j = 0; j < soToTk; j++)
+            {
+                int nhip = j;
+                ds.Add(($"KC-KHUNG-TK-{j + 1}", KhungTrienKhaiKc.TenBanVe, (tc, kh) => new KhungTrienKhaiKc(m, chuan, tc, nhip, CT(kh)).Tao()));
+            }
+            int soCk = ChiTietCauKienKc.SoTo(m);
+            for (int j = 0; j < soCk; j++)
+            {
+                int so = j;
+                ds.Add(($"KC-CK-{j + 1}", ChiTietCauKienKc.TenBanVe, (tc, kh) => new ChiTietCauKienKc(m, chuan, tc, so, kh.TryGetValue("KC-KHUNG-TK-1", out var t) ? t : "--").Tao()));
+            }
+            ds.AddRange(new List<(string Duoi, string Ten, Func<TuyChonMatBang, Dictionary<string, string>, ToBanVe> Tao)>
+            {
                 ("KC-MB-MAI", MatBangMaiKc.TenBanVe, (tc, kh) => new MatBangMaiKc(m, chuan, tc, CT(kh)).Tao()),
                 ("KC-GIANG-COT", HeGiangCotKc.TenBanVe, (tc, _) => new HeGiangCotKc(m, chuan, tc).Tao()),
                 ("KC-CT-LIEN-KET", ChiTietLienKetKc.TenBanVe, (tc, _) => new ChiTietLienKetKc(m, chuan, tc).Tao()),
-            };
+            });
+            if (MatBangSanKc.CanLap(kc)) ds.Insert(ds.FindIndex(d => d.Duoi == "KC-MB-MAI"), ("KC-MB-SAN", MatBangSanKc.TenBanVe, (tc, _) => new MatBangSanKc(m, chuan, tc).Tao()));
             if (ThepBtctKc.CanLap(kc)) ds.Add(("KC-THEP-BTCT", ThepBtctKc.TenBanVe, (tc, _) => new ThepBtctKc(m, chuan, tc).Tao()));
             ds.Add(("KC-THONG-KE", ThongKeKc.TenBanVe, (tc, _) => new ThongKeKc(m, chuan, tc).Tao()));
             var kyHieu = new Dictionary<string, string>();
