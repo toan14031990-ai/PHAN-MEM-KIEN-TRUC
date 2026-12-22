@@ -476,7 +476,10 @@ namespace NhaXuong.Drawing.BanVe
                 var c = _cot.Select(q => (A: Math.Min(US(q.SA), US(q.SB)), B: Math.Max(US(q.SA), US(q.SB)))).Where(q => Math.Abs((q.A + q.B) / 2 - u) < 700).ToList();
                 double a = c.Count > 0 ? c.Min(q => q.A) : u - nua, bb = c.Count > 0 ? c.Max(q => q.B) : u + nua, day = -SauMong + 300;
                 var gt = DaGiac.TuHop(new Hop(a, San, bb, 0));
-                DaTuyen("KT-MC-BTCT", gt, true); _to.Them(new ToMau("KT-MC-HATCH", gt, MauToMau.BeTong));
+                DaTuyen("KT-MC-BTCT", gt, true);
+                // Tường gạch xây từ mặt đất cắt ngang giằng: chừa dải tường để hai mẫu hatch không chồng nhau.
+                var quaTuong = _tuongCat.Where(q => q.W.CaoXay > 0).Select(q => new Hop(Math.Min(US(q.SA), US(q.SB)), San - 1, Math.Max(US(q.SA), US(q.SB)), 1)).Where(h => h.XMax > a + 1 && h.XMin < bb - 1).ToList();
+                ToVung("KT-MC-HATCH", gt, quaTuong, MauToMau.BeTong, 1);
                 var mg = DaGiac.TuHop(new Hop(a, day, bb, San));
                 _to.Them(new ToMau("KT-MC-HATCH", mg, MauToMau.GachCheo) { TyLeMau = 0.6 * _sIn });
                 Duong("KT-MC-CAT", P(a, San), P(a, day)); Duong("KT-MC-CAT", P(bb, San), P(bb, day));

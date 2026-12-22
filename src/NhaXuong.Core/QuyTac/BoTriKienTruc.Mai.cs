@@ -148,6 +148,7 @@ namespace NhaXuong.Core.QuyTac
             double nhipMax = k.Nhip.DefaultIfEmpty(B).Max();
             var kc = new KetCauSoBo { LaThep = thep, XaGoCao = _ct.KetCau?.XaGoMai?.H ?? _q.Mai.XaGoCao };
             var keo = _ct.CauKien?.Keo?.FirstOrDefault(x => x.TietDien != null && x.TietDien.H > 0);
+            bool keoTuThietKe = !thep && _ct.KetCau?.DaThietKe is { Btct: true, KeoNguoiDung: false };
             if (_ct.KetCau?.Keo is { H: > 0 } kk)
             {
                 kc.KeoH = kk.H; kc.KeoB = kk.B > 0 ? kk.B : (thep ? t.KeoThepB : t.KeoBtctB);
@@ -169,7 +170,9 @@ namespace NhaXuong.Core.QuyTac
                 kc.KeoH = Math.Max(t.KeoBtctMin, Math.Ceiling(nhipMax / t.KeoBtctTyLe / 50) * 50); kc.KeoB = t.KeoBtctB;
                 kc.NguonKeo = $"sơ bộ h = L/{So(t.KeoBtctTyLe)} = {kc.KeoH:0} mm";
             }
-            kc.KeoThep = thep || t.KeoThepTrenCotBtct && _ct.KetCau?.Keo is not { H: > 0 } && keo == null && _ct.CauTruc.Count == 0;
+            // Cột bê tông: kèo thép theo mẫu xưởng, trừ khi người dùng tự nhập tiết diện kèo / dầm mái. Tiết diện do bước thiết kế kết cấu ghi vào
+            // không tính là người dùng nhập, để bản vẽ kiến trúc giống nhau dù có hay không chọn bộ kết cấu.
+            kc.KeoThep = thep || t.KeoThepTrenCotBtct && (keoTuThietKe || _ct.KetCau?.Keo is not { H: > 0 }) && keo == null;
             if (thep)
             {
                 kc.NachH = _ct.KetCau?.Nach is { H: > 0 } kn ? kn.H : Math.Ceiling(kc.KeoH * t.NachTyLe / 50) * 50;

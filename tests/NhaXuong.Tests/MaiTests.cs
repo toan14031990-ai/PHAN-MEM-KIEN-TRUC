@@ -477,7 +477,7 @@ namespace NhaXuong.Tests
                 foreach (var t in to.ThucThe.OfType<Chu>().Where(t => t.VaiTro != VaiTroChu.DauTruc))
                 {
                     double h = t.ChieuCao / to.TyLe;
-                    Assert.True(Math.Abs(h - 1.5) < 0.01 || t.NoiDung == to.Ten && h > 1.5 && h < 3.51, $"{to.Ten}: \"{t.NoiDung}\" cao {h:0.00} mm");
+                    Assert.True(Math.Abs(h - 1.5) < 0.01 || to.Ten.Contains(t.NoiDung) && Math.Abs(h - 3.5) < 0.01, $"{to.Ten}: \"{t.NoiDung}\" cao {h:0.00} mm");
                 }
                 Assert.Contains(to.ThucThe.OfType<Chu>(), t => t.VaiTro == VaiTroChu.TieuDe && Math.Abs(t.ChieuCao / to.TyLe - 3.5) < 0.01);
                 Assert.Contains(to.ThucThe.OfType<Chu>(), t => t.NoiDung == $"TỶ LỆ 1:{to.TyLe}");

@@ -161,9 +161,11 @@ namespace NhaXuong.Drawing.BanVe
             var hm = DoDacChu.HopBao(ma); var tam = hm.Tam;
             bool dung = Math.Abs(huong.X) < 0.5; double ho = 0.7 * _s;
             var ngoai = dung ? new Diem(tam.X, huong.Y > 0 ? hm.YMax + ho + cao / 2 : hm.YMin - ho - cao / 2) : new Diem(huong.X > 0 ? hm.XMax + ho + rong / 2 : hm.XMin - ho - rong / 2, tam.Y);
-            var tren = new Diem(tam.X, hm.YMax + ho + cao / 2); var duoi = new Diem(tam.X, hm.YMin - ho - cao / 2);
+            // Cửa trên vách đứng: khung EI60 thẳng mép chữ phía vách, không lấn vào vách.
+            double xDoc = dung ? tam.X : huong.X > 0 ? hm.XMin + rong / 2 : hm.XMax - rong / 2;
+            var tren = new Diem(xDoc, hm.YMax + ho + cao / 2); var duoi = new Diem(xDoc, hm.YMin - ho - cao / 2);
             var phai = new Diem(hm.XMax + ho + rong / 2, tam.Y); var trai = new Diem(hm.XMin - ho - rong / 2, tam.Y);
-            var thu = dung ? new[] { ngoai, phai, trai } : new[] { ngoai, tren, duoi };
+            var thu = dung ? new[] { ngoai, phai, trai } : tam.Y > RongNha / 2 ? new[] { duoi, tren, ngoai } : new[] { tren, duoi, ngoai };   // về phía trong nhà, không đè tường bao
             foreach (var p in thu)
             {
                 var h = Hop.TuTamVaKichThuoc(p, rong, cao);

@@ -42,9 +42,9 @@ namespace NhaXuong.Drawing.CauHinh
             }
         }
 
-        /// <summary>Tên các block người dùng đặt trong tệp (bỏ block ẩn danh, block của kích thước).</summary>
+        /// <summary>Tên các block người dùng đặt trong tệp (bỏ block vô danh kể cả loại sinh khi dán "Paste as Block" A$C…, block của kích thước).</summary>
         public static List<string> CacKhoi(string tep) =>
-            Mo(tep).Blocks.Items.Where(b => !b.Name.StartsWith("*", StringComparison.Ordinal) && !b.Name.StartsWith("_", StringComparison.Ordinal) && b.Entities.Count > 0).Select(b => b.Name).OrderBy(x => x, StringComparer.CurrentCultureIgnoreCase).ToList();
+            Mo(tep).Blocks.Items.Where(b => !b.Name.StartsWith("*", StringComparison.Ordinal) && !b.Name.StartsWith("_", StringComparison.Ordinal) && !b.Name.StartsWith("A$C", StringComparison.OrdinalIgnoreCase) && b.Entities.Count > 0).Select(b => b.Name).OrderBy(x => x, StringComparer.CurrentCultureIgnoreCase).ToList();
 
         /// <summary>Hình của một block (hoặc toàn bộ model space), đã nổ mọi block con. Bỏ thực thể ẩn, chữ, kích thước, hatch.</summary>
         public static List<ThucThe> Hinh(string tep, string? tenKhoi)

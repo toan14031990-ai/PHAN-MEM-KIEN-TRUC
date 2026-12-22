@@ -223,15 +223,15 @@ namespace NhaXuong.GiaoDien
             {
                 var nut = goc.Tim(nhom.DuongDan);
                 if (nut == null) continue;
-                luong.Controls.Add(DungNut(nut, nhom.ChiGom, nhom.BoQua, 0));
+                luong.Controls.Add(DungNut(nut, nhom.ChiGom, nhom.BoQua, 0, nhom.HienSan));
             }
             return luong;
         }
 
-        private Control DungNut(NutTruong nut, List<string>? chiGom, List<string>? boQua, int sau)
+        private Control DungNut(NutTruong nut, List<string>? chiGom, List<string>? boQua, int sau, bool hienSan = false)
         {
             if (nut.Kieu == KieuTruong.DanhSach) return DungDanhSach(nut, sau);
-            return DungDoiTuong(nut, chiGom, boQua, sau);
+            return DungDoiTuong(nut, chiGom, boQua, sau, hienSan);
         }
 
         private GroupBox KhungNhom(string tieuDe, int sau) => new()
@@ -254,8 +254,9 @@ namespace NhaXuong.GiaoDien
             Location = new Point(6, 20), Margin = new Padding(0), Font = new Font("Segoe UI", 9f, FontStyle.Regular),
         };
 
-        private Control DungDoiTuong(NutTruong nut, List<string>? chiGom, List<string>? boQua, int sau)
+        private Control DungDoiTuong(NutTruong nut, List<string>? chiGom, List<string>? boQua, int sau, bool hienSan)
         {
+            if (hienSan && nut.CoTheTrong) nut.TaoMoi();
             var khung = KhungNhom(nut.Nhan, sau);
             var cot = Cot();
             khung.Controls.Add(cot);
@@ -264,7 +265,7 @@ namespace NhaXuong.GiaoDien
             int hang = 0;
             var nhomCon = new List<Control>();
             if (nut.CoTheTrong && nut.DuongDan == _coKhaiBao && nut.DangTrong) return khung; // ô "CÓ …" đã ở đầu trang
-            if (nut.CoTheTrong && nut.DuongDan != _coKhaiBao)
+            if (nut.CoTheTrong && nut.DuongDan != _coKhaiBao && !hienSan)
             {
                 var cb = new CheckBox { Text = "Có khai báo" + (nut.GoiY != "" ? $"  ({nut.GoiY})" : ""), Checked = !nut.DangTrong, AutoSize = true, Margin = new Padding(3, 3, 3, 6) };
                 cb.CheckedChanged += (_, _) =>
@@ -415,7 +416,7 @@ namespace NhaXuong.GiaoDien
                 if (lb.SelectedIndex < 0 || lb.SelectedIndex >= ds.Con.Count) return;
                 ChonNho[ds.DuongDan] = lb.SelectedIndex;
                 var mucNut = ds.Con[lb.SelectedIndex];
-                chiTiet.Controls.Add(mucNut.Kieu == KieuTruong.DoiTuong ? DungDoiTuong(mucNut, null, null, sau + 1) : DungO(mucNut));
+                chiTiet.Controls.Add(mucNut.Kieu == KieuTruong.DoiTuong ? DungDoiTuong(mucNut, null, null, sau + 1, false) : DungO(mucNut));
             }
             lb.SelectedIndexChanged += (_, _) => HienChiTiet();
             them.Click += (_, _) => { ds.ThemPhanTu(false); ChonNho[ds.DuongDan] = ds.Con.Count - 1; _pa.DanhDauDaSua(); CanDungLai?.Invoke(); };

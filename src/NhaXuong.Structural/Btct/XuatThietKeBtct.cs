@@ -159,6 +159,9 @@ namespace NhaXuong.Structural.Btct
                 o.Remove("tw"); o.Remove("tf");
                 k[ten] = o;
             }
+            // Dầm mái / kèo do người dùng nhập tay trước khi thiết kế: ghi nhớ để bản vẽ kiến trúc vẽ đúng loại kết cấu mái đã chọn.
+            var dtkCu = k["daThietKe"] as JsonObject;
+            bool keoNguoiDung = dtkCu?["keoNguoiDung"]?.GetValue<bool>() ?? (dtkCu?["btct"]?.GetValue<bool>() != true && k["keo"]?["h"] is JsonNode hk && hk.GetValue<double>() > 0);
             if (kc != null)
             {
                 if (kq.KhungBtct)
@@ -204,6 +207,7 @@ namespace NhaXuong.Structural.Btct
             // Đánh dấu nguồn tính toán: BTCT (khung BTCT hoặc văn phòng) và móng.
             var dtk = k["daThietKe"] as JsonObject ?? new JsonObject();
             if (kq.KhungBtct || kq.CotThep.Count > 0) dtk["btct"] = kq.KhungBtct || kq.CotThep.Count > 0;
+            if (keoNguoiDung) dtk["keoNguoiDung"] = true;
             if (mong.Count > 0) dtk["mong"] = true;
             if (!string.IsNullOrEmpty(ngay)) dtk["ngay"] = ngay;
             if (!string.IsNullOrEmpty(thuyetMinh)) dtk["thuyetMinh"] = thuyetMinh;

@@ -130,6 +130,37 @@ namespace NhaXuong.Tests
         }
 
         [Fact]
+        public void TrenMatBang_TuongMoDungBeRongBlock()
+        {
+            var ct = Doc("mau5_btct_2tang_78x33.json");
+            Mau(ct).CuaDi.TepBlock = _tep; Mau(ct).CuaDi.TenBlock = "DI-1"; Mau(ct).CuaCuon.TepBlock = _tep; Mau(ct).CuaCuon.TenBlock = "CUON";
+            BlockCua.DienKichThuoc(ct, new DanhSachThongBao());
+            var m = DungMoHinh.Dung(ct).MoHinh!;
+            var to = new MatBangKienTruc(m, ChuanBanVe.MacDinh(), new TuyChonMatBang()).Tao();
+            var tuong = to.ThucThe.OfType<ToMau>().Where(h => h.Lop == "KT-TUONG-HATCH").Select(h => NhaXuong.Drawing.BoCuc.Hop.BaoQuanh(h.Bien)).ToList();
+            var cua = m.KienTruc.Cua.Where(c => c.Tang == 1 && c.Tuong is { Loai: LoaiTuong.BaoChe } && c.Loai is LoaiCua.CuaThoatHiem or LoaiCua.CuaCuon).ToList();
+            Assert.NotEmpty(cua);
+            foreach (var c in cua)
+            {
+                bool ngang = c.Tuong!.Ngang; double s = ngang ? c.Tam.X : c.Tam.Y, k = ngang ? c.Tam.Y : c.Tam.X;
+                var cung = tuong.Where(h => (ngang ? h.YMin : h.XMin) <= k + 1 && (ngang ? h.YMax : h.XMax) >= k - 1).Select(h => ngang ? (A: h.XMin, B: h.XMax) : (A: h.YMin, B: h.YMax)).ToList();
+                double trai = cung.Where(h => h.B <= s).Max(h => h.B), phai = cung.Where(h => h.A >= s).Min(h => h.A);
+                Assert.Equal(c.Rong, phai - trai, 0);
+                if (c.Loai != LoaiCua.CuaCuon) Assert.Equal(1000, c.Rong);
+            }
+            Assert.Contains(cua, c => c.Loai == LoaiCua.CuaCuon && c.Rong == 5000);   // ô hẹp hơn thì thu cho lọt giữa hai cột
+        }
+
+        [Fact]
+        public void DanhSachBlock_BoBlockVoDanh()
+        {
+            var d = new DxfDocument();
+            foreach (var t in new[] { "CUA-A", "A$C1B2C3D4", "a$c0099" }) d.Blocks.Add(new Block(t, new EntityObject[] { new Line(new Vector2(0, 0), new Vector2(1000, 0)) }));
+            string tep = _tep.Replace(".dxf", "_2.dxf"); d.Save(tep);
+            try { Assert.Equal(new[] { "CUA-A" }, DocHinhCad.CacKhoi(tep)); } finally { File.Delete(tep); }
+        }
+
+        [Fact]
         public void HopThoai_CoOKichThuocVaBlockChoTungLoai()
         {
             var ct = new CongTrinh(); Mau(ct).CuaDi.SoCanhBlock = 2;
@@ -139,7 +170,7 @@ namespace NhaXuong.Tests
             foreach (var l in new[] { "cuaDi", "cuaSo", "cuaCuon" })
                 foreach (var k in new[] { "rong", "cao", "tepBlock", "tenBlock" }) Assert.Contains($"kienTruc.mauCua.{l}.{k}", o);
             Assert.DoesNotContain(o, x => x.EndsWith("soCanhBlock"));
-            Assert.Contains(nhan.Trang, t => t.Ten == "Cửa" && t.Nhom.Any(g => g.ChiGom.Contains("mauCua")));
+            Assert.Contains(nhan.Trang, t => t.Ten == "Cửa" && t.Nhom.Any(g => g.ChiGom!.Contains("mauCua") && g.HienSan));
         }
     }
 }

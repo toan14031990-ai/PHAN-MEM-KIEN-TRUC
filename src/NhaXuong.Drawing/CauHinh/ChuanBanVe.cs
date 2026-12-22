@@ -60,6 +60,16 @@ namespace NhaXuong.Drawing.CauHinh
                 TrucVuotTren = m.TrucVuotTren / h, TrucVuotPhai = m.TrucVuotPhai / h, CoChuTen = chu, CoChuPhu = chu,
                 VeViaHe = m.VeViaHe, VeKheNen = m.VeKheNen, VungNhanDang = m.VungNhanDang,
             };
+            if (KhungTen.Mau.Count == 0)
+            {
+                // Chữ tiêu đề giữ đúng cỡ in: ô tên bản vẽ cao thêm cho đủ 3 dòng.
+                const double them = 20; var kt = KhungTen;
+                c.KhungTen = new KhungTenChuan
+                {
+                    Rong = kt.Rong, Cao = kt.Cao + them, CongTy = kt.CongTy, NguoiKy = kt.NguoiKy, Mau = BanVe.ToGiay.MauMacDinh(them),
+                    CoChuNhoNhat = kt.CoChuNhoNhat, Kieu = kt.Kieu, RongDung = kt.RongDung, GiaiDoanPhatHanh = kt.GiaiDoanPhatHanh,
+                };
+            }
             c.Le = new LeGiay { Trai = Le.Trai / h, Phai = Le.Phai / h, Tren = Le.Tren / h, Duoi = Le.Duoi / h };
             c.TyLeUuTien = g.TyLe.Select(t => QuyTyLe(t, h)).ToList();
             c.TyLeDuPhong = g.TyLeDuPhong.Select(t => QuyTyLe(t, h)).ToList();
