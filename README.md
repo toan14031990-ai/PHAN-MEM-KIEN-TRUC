@@ -160,6 +160,8 @@ Tuỳ chọn của lệnh `ve`:
 | Tuỳ chọn | Ý nghĩa |
 |---|---|
 | `-o <thu_muc>` | Thư mục ghi tệp DXF |
+| `--gop` | (lệnh `ve`) mọi tờ nằm cạnh nhau trong một tệp `<ten>_BAN-VE.dxf`: hàng mặt bằng, hàng mặt đứng, hàng mặt cắt; tờ đầu giữ gốc toạ độ tại trục 1-A |
+| `--chi <mã,…>` | (lệnh `ve`) chỉ xuất các tờ có mã bắt đầu như vậy, vd `MB-KIEN-TRUC,MB-TANG,MB-MAI,MAT-DUNG,MAT-CAT` |
 | `--ty-le 200` | Cố định tỷ lệ; bỏ trống thì tự chọn 1:100, 1:150 hoặc 1:200 (mặt cắt thử 1:50 trước; tỷ lệ dự phòng 1:250, 1:500 kèm cảnh báo) |
 | `--kho A1` | Khổ giấy (A0…A3 theo cấu hình) |
 | `--chuan-ban-ve <tep.json>` | Thay chuẩn layer, chữ, kích thước, khung tên bằng chuẩn công ty |

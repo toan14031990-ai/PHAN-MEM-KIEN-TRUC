@@ -40,6 +40,54 @@ namespace NhaXuong.Drawing.BoGhi
             return tl.Doc;
         }
 
+        /// <summary>Khoảng hở giữa các tờ khi gộp vào một tệp, mm thật.</summary>
+        public const double KheTo = 10000;
+
+        /// <summary>
+        /// Vị trí các tờ trong tệp gộp: mỗi phần tử của <paramref name="hang"/> là một hàng, các tờ trong hàng nối nhau theo X, hàng sau nằm dưới hàng trước.
+        /// Tờ đầu tiên không dời, nên giao trục 1-A của nó vẫn ở gốc toạ độ.
+        /// </summary>
+        public static List<(ToBanVe To, Diem Dich)> XepGop(IReadOnlyList<IReadOnlyList<ToBanVe>> hang)
+        {
+            var kq = new List<(ToBanVe, Diem)>();
+            var dau = hang.SelectMany(h => h).First();
+            double y = dau.GocGiay.Y + dau.CaoGiay * dau.TyLe;
+            foreach (var h in hang.Where(h => h.Count > 0))
+            {
+                double x = dau.GocGiay.X, cao = h.Max(t => t.CaoGiay * t.TyLe);
+                foreach (var t in h)
+                {
+                    // Canh mép trên các tờ cùng hàng.
+                    kq.Add((t, new Diem(x - t.GocGiay.X, y - t.CaoGiay * t.TyLe - t.GocGiay.Y)));
+                    x += t.RongGiay * t.TyLe + KheTo;
+                }
+                y -= cao + KheTo;
+            }
+            return kq;
+        }
+
+        /// <summary>Ghi nhiều tờ vào một tệp DXF, tất cả ở model space đúng kích thước thật.</summary>
+        public void GhiGop(IReadOnlyList<IReadOnlyList<ToBanVe>> hang, ChuanBanVe chuan, string duongDan) => TaoTaiLieuGop(hang, chuan).Save(duongDan);
+
+        public DxfDocument TaoTaiLieuGop(IReadOnlyList<IReadOnlyList<ToBanVe>> hang, ChuanBanVe chuan)
+        {
+            var ds = XepGop(hang);
+            double lt = ds[0].To.TyLe;
+            var tl = TaiLieuDxf.KhoiTao(chuan, PhienBan, lt);
+            foreach (var (to, dich) in ds)
+            {
+                tl.ThemKhoi(to);
+                var dim = tl.KieuKichThuoc(to.TyLe);
+                foreach (var t in to.ThucThe) tl.ThemThucThe(t, dim, dich, null, to.TyLe / lt);
+            }
+            double x0 = ds.Min(d => d.To.GocGiay.X + d.Dich.X), y0 = ds.Min(d => d.To.GocGiay.Y + d.Dich.Y);
+            double w = ds.Max(d => d.To.GocGiay.X + d.Dich.X + d.To.RongGiay * d.To.TyLe) - x0, h = ds.Max(d => d.To.GocGiay.Y + d.Dich.Y + d.To.CaoGiay * d.To.TyLe) - y0;
+            tl.Doc.Viewport.ViewCenter = new Vector2(x0 + w / 2, y0 + h / 2);
+            tl.Doc.Viewport.ViewHeight = Math.Max(h, w / 1.6) * 1.05;
+            tl.Doc.Viewport.ViewAspectRatio = 1.6;
+            return tl.Doc;
+        }
+
         /// <summary>Tài liệu DXF đang dựng: layer, kiểu nét, kiểu chữ, kiểu kích thước theo tỷ lệ, block. Dùng chung cho tờ đơn và bộ hồ sơ.</summary>
         internal sealed class TaiLieuDxf
         {
@@ -155,11 +203,14 @@ namespace NhaXuong.Drawing.BoGhi
                 }
             }
 
-            /// <summary>Thêm thực thể vào layout đang chọn, dời một đoạn <paramref name="dich"/> (đặt các hình khác nhau ở các vùng khác nhau của model space).</summary>
-            public void ThemThucThe(ThucThe t, DimensionStyle dim, Diem dich, string? layout)
+            /// <summary>Thêm thực thể vào layout đang chọn, dời một đoạn <paramref name="dich"/> (đặt các hình khác nhau ở các vùng khác nhau của model space);
+            /// <paramref name="tyLeNet"/> nhân vào tỷ lệ kiểu nét.</summary>
+            public void ThemThucThe(ThucThe t, DimensionStyle dim, Diem dich, string? layout, double tyLeNet = 1)
             {
                 foreach (var e in Doi(t, this, dim, false, dich))
                 {
+                    // Tờ khác tỷ lệ trong cùng tệp: giữ độ dài nét đứt trên giấy như khi vẽ riêng.
+                    if (tyLeNet != 1) e.LinetypeScale *= tyLeNet;
                     Doc.Entities.ActiveLayout = layout ?? netDxf.Objects.Layout.ModelSpaceName;
                     Doc.Entities.Add(e);
                     if (e is LinearDimension dl && t is KichThuocThang k && k.ViTriChu is Diem vt)

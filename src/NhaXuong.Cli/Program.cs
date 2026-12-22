@@ -30,6 +30,8 @@ Cách dùng:
   nhaxuong ve <tep.json> -o <thu_muc> [tuỳ chọn]   Kiểm tra dữ liệu, dựng mô hình, xuất bộ bản vẽ DXF:
                                                    MB định vị, MB kiến trúc, MB từng tầng văn phòng, mái,
                                                    mặt đứng, mặt cắt, chi tiết cầu thang, thống kê cửa
+                                                   --gop: tất cả vào một tệp <ten>_BAN-VE.dxf
+                                                   --chi MB-KIEN-TRUC,MB-TANG,MB-MAI: chỉ xuất các tờ có mã bắt đầu như vậy
   nhaxuong xuat <tep.json> --pdf <ten.pdf> [tuỳ chọn]
                                                    Xuất BỘ HỒ SƠ KIẾN TRÚC: bìa, danh mục, ghi chú chung, các tờ
                                                    bản vẽ đã xếp khổ (tự chọn tỷ lệ, xếp nhiều hình / tách tờ),
@@ -141,8 +143,8 @@ Tuỳ chọn riêng của lệnh xuat:
             for (int i = 0; i < a.Length; i++)
             {
                 if (a[i] == "--png" && (i + 1 >= a.Length || a[i + 1].StartsWith("-") || a[i + 1].EndsWith(".json"))) d["png"] = null;
-                else if (a[i] == "--dxf-gop") d["dxf-gop"] = null;
-                else if (a[i] is "-o" or "--ra" or "--ty-le" or "--kho" or "--chuan-ban-ve" or "--quy-tac" or "--ngay" or "--quy-tac-kien-truc" or "--thu-vien-cua"
+                else if (a[i] is "--dxf-gop" or "--gop") d[a[i].Substring(2)] = null;
+                else if (a[i] is "-o" or "--ra" or "--chi" or "--ty-le" or "--kho" or "--chuan-ban-ve" or "--quy-tac" or "--ngay" or "--quy-tac-kien-truc" or "--thu-vien-cua"
                          or "--pdf" or "--dxf" or "--ho-so" or "--png" or "--quy-tac-ket-cau")
                 {
                     if (i + 1 >= a.Length) throw new ArgumentException($"Tuỳ chọn {a[i]} cần một giá trị.");
@@ -248,12 +250,20 @@ Tuỳ chọn riêng của lệnh xuat:
             }
             bo.Add(("THONG-KE-CUA", () => new BangThongKeCua(m, chuan, TuyChon(tong), tv).Tao()));
 
+            if (tc.TryGetValue("chi", out var chi) && chi != null)
+            {
+                var ma = chi.Split(',').Select(x => x.Trim()).Where(x => x != "").ToList();
+                bo = bo.Where(b => ma.Any(x => b.Item1.StartsWith(x, StringComparison.OrdinalIgnoreCase))).ToList();
+                if (bo.Count == 0) throw new ArgumentException($"--chi \"{chi}\" không khớp tờ nào.");
+            }
+            bool gop = tc.ContainsKey("gop");
+            var daVe = new List<(string Duoi, ToBanVe To)>();
             int tongLoi = 0;
             foreach (var (duoi, tao) in bo)
             {
                 var to = tao();
-                var duong = Path.Combine(thuMuc, $"{ten}_{duoi}.dxf");
-                new BoGhiDxf().Ghi(to, chuan, duong);
+                var duong = Path.Combine(thuMuc, gop ? $"{ten}_BAN-VE.dxf" : $"{ten}_{duoi}.dxf");
+                if (gop) daVe.Add((duoi, to)); else new BoGhiDxf().Ghi(to, chuan, duong);
                 foreach (var g in to.GhiChuBoCuc) Console.WriteLine("[CẢNH BÁO] " + g);
                 Console.WriteLine($"=> Đã xuất {duong} ({to.KyHieu}: {to.Ten}, khổ {to.KhoGiay}, tỷ lệ {(to.TyLe == 1 ? "—" : "1:" + to.TyLe)}).");
                 var loi = KiemTraBanVe.KiemTra(to, chuan);
@@ -264,7 +274,14 @@ Tuỳ chọn riêng của lệnh xuat:
                     foreach (var l in loi.Take(30)) Console.WriteLine("  - " + l);
                 }
                 else Console.WriteLine("[TỰ KIỂM TRA] Không phát hiện chữ chồng chữ, chữ đè đường kích thước, hatch hỏng hay tràn khung.");
-                if (tc.ContainsKey("png")) VePng(duong, to.KhoGiay);
+                if (tc.ContainsKey("png") && !gop) VePng(duong, to.KhoGiay);
+            }
+            if (gop)
+            {
+                // Mặt bằng một hàng, mặt đứng một hàng, mặt cắt một hàng, chi tiết và thống kê hàng cuối.
+                var hang = daVe.GroupBy(d => d.Duoi.StartsWith("MB-") ? 0 : d.Duoi.StartsWith("MAT-DUNG") ? 1 : d.Duoi.StartsWith("MAT-CAT") ? 2 : 3)
+                    .OrderBy(g => g.Key).Select(g => (IReadOnlyList<ToBanVe>)g.Select(d => d.To).ToList()).ToList();
+                new BoGhiDxf().GhiGop(hang, chuan, Path.Combine(thuMuc, $"{ten}_BAN-VE.dxf"));
             }
             Console.WriteLine($"=> Bộ bản vẽ {bo.Count} tờ; {m.Cot.Count} cột, {m.KienTruc.Cua.Count} cửa ({m.KienTruc.ThongKeCua.Count} mã).");
             return tongLoi > 0 ? 3 : 0;

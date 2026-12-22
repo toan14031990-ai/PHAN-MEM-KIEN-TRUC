@@ -389,5 +389,31 @@ namespace NhaXuong.Tests
             // Thang lên mái nhìn chính diện ở đúng một mặt dọc nhà.
             Assert.Single(ds.Skip(1).Take(4), to => to.ThucThe.OfType<Chu>().Any(x => x.NoiDung == "THANG THÉP LÊN MÁI"));
         }
+
+        /// <summary>Gộp cả bộ vào một tệp: đủ đối tượng của từng tờ, các tờ không đè nhau, block trùng tên có cùng nội dung.</summary>
+        [Fact]
+        public void GhiGop_DuDoiTuong_KhongDeNhau()
+        {
+            var m = DungMau("mau5_btct_2tang_78x33.json");
+            var c = ChuanBanVe.MacDinh();
+            var tc = new TuyChonMatBang { Ngay = "01/01/2027" };
+            var mb = new List<ToBanVe> { new MatBangKienTruc(m, c, tc).Tao(), new MatBangKienTruc(m, c, tc) { TangXuong = 2 }.Tao() };
+            var khac = CacToMoc3(m, c);
+            mb.Add(khac[0]);
+            var hang = new List<IReadOnlyList<ToBanVe>> { mb, khac.Skip(1).Take(4).ToList(), khac.Skip(5).ToList() };
+            var ghi = new NhaXuong.Drawing.BoGhi.BoGhiDxf();
+            int Dem(netDxf.DxfDocument d) => d.Entities.All.Count();
+            Assert.Equal(hang.SelectMany(h => h).Sum(t => Dem(ghi.TaoTaiLieu(t, c))), Dem(ghi.TaoTaiLieuGop(hang, c)));
+
+            var xep = NhaXuong.Drawing.BoGhi.BoGhiDxf.XepGop(hang);
+            Assert.Equal(new Diem(0, 0), xep[0].Dich);
+            var hop = xep.Select(x => { double x0 = x.To.GocGiay.X + x.Dich.X, y0 = x.To.GocGiay.Y + x.Dich.Y; return new Hop(x0, y0, x0 + x.To.RongGiay * x.To.TyLe, y0 + x.To.CaoGiay * x.To.TyLe); }).ToList();
+            for (int i = 0; i < hop.Count; i++)
+                for (int j = i + 1; j < hop.Count; j++) Assert.False(hop[i].Cat(hop[j]), $"tờ {i} đè tờ {j}");
+
+            string Khoi(KhoiVe k) => string.Join("|", k.ThucThe.Select(t => t.Lop + (t is ToMau h ? $"{h.Mau}{h.TyLeMau}" + string.Join(";", h.Bien) : t is DaTuyen d ? string.Join(";", d.Dinh) : t.GetType().Name)));
+            foreach (var g in hang.SelectMany(h => h).SelectMany(t => t.Khoi).GroupBy(k => k.Key))
+                Assert.Single(g.Select(k => Khoi(k.Value)).Distinct());
+        }
     }
 }
