@@ -187,6 +187,8 @@ Tuỳ chọn riêng của lệnh xuat:
             if (kq == null || !kq.ThanhCong) { Console.WriteLine("=> Không xuất bản vẽ vì dữ liệu nhập có lỗi."); return 2; }
             var chuan = tc.TryGetValue("chuan-ban-ve", out var cb) && cb != null ? ChuanBanVe.DocTep(cb) : ChuanBanVe.MacDinh();
             var tuyChon = new TuyChonMatBang { KhoGiay = tc.TryGetValue("kho", out var k) && k != null ? k : "A1" };
+            // Không chọn khổ: mặt bằng, mái, mặt đứng, mặt cắt khổ A3 như bản vẽ mẫu; tờ chi tiết và thống kê vẫn khổ A1.
+            string khoHinh = k ?? (chuan.KhoGon.ContainsKey("A3") ? "A3" : "A1");
             if (tc.TryGetValue("ty-le", out var tl) && tl != null)
                 tuyChon.TyLe = int.TryParse(tl, out var t) && t > 0 ? t : throw new ArgumentException($"Tỷ lệ '{tl}' không hợp lệ, ví dụ: --ty-le 200.");
             if (tc.TryGetValue("ngay", out var ng) && ng != null) tuyChon.Ngay = ng;
@@ -203,7 +205,7 @@ Tuỳ chọn riêng của lệnh xuat:
             string KyHieu(int i) => $"{tienTo}KT-{i:00}";
             TuyChonMatBang TuyChon(int i) => new()
             {
-                KhoGiay = tuyChon.KhoGiay, TyLe = i <= 2 + nTx || i > 2 + nTx + soTangVp && i < tong - maThang.Count ? tuyChon.TyLe : null, Ngay = tuyChon.Ngay, SoTo = $"{i:00}/{tong:00}", KyHieu = KyHieu(i),
+                KhoGiay = i <= tong - maThang.Count - 1 ? khoHinh : tuyChon.KhoGiay, TyLe = i <= 2 + nTx || i > 2 + nTx + soTangVp && i < tong - maThang.Count ? tuyChon.TyLe : null, Ngay = tuyChon.Ngay, SoTo = $"{i:00}/{tong:00}", KyHieu = KyHieu(i),
             };
             string toTk = KyHieu(tong);
             // Tờ chi tiết cầu thang đánh số ngay trước tờ thống kê cửa.
@@ -262,6 +264,12 @@ Tuỳ chọn riêng của lệnh xuat:
             foreach (var (duoi, tao) in bo)
             {
                 var to = tao();
+                if (to.QuaKho && k == null && khoHinh == "A3")
+                {
+                    // Nhà lớn: khổ A3 phải thu quá nhỏ, tự chuyển riêng tờ này sang A1 (muốn giữ A3 thì ghi rõ --kho A3).
+                    khoHinh = "A1"; to = tao(); khoHinh = "A3";
+                    to.GhiChuBoCuc.Add($"{to.Ten}: hình lớn, khổ A3 không đủ ở tỷ lệ 1:300 nên chuyển sang khổ {to.KhoGiay}.");
+                }
                 var duong = Path.Combine(thuMuc, gop ? $"{ten}_BAN-VE.dxf" : $"{ten}_{duoi}.dxf");
                 if (gop) daVe.Add((duoi, to)); else new BoGhiDxf().Ghi(to, chuan, duong);
                 foreach (var g in to.GhiChuBoCuc) Console.WriteLine("[CẢNH BÁO] " + g);

@@ -25,7 +25,7 @@ namespace NhaXuong.Drawing.BanVe
         private void VeNhieuTang()
         {
             if (NT == null || LaVp) return;
-            double ch = 2.0 * _s;
+            double ch = Co(2.0) * _s;
             if (LaTangTren)
             {
                 var san = NT.San.FirstOrDefault(s => s.Tang == Tang);

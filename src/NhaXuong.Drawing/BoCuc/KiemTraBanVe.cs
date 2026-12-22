@@ -19,7 +19,7 @@ namespace NhaXuong.Drawing.BoCuc
             var vat = new List<Vat>();
             var duongKt = new List<(Diem A, Diem B, int Nhom)>();
             int nhom = 0;
-            double caoKt = chuan.CoChu.KichThuoc * to.TyLe;
+            double caoKt = (to.CoChuKichThuoc ?? chuan.CoChu.KichThuoc) * to.TyLe;
 
             foreach (var t in to.ThucThe)
             {

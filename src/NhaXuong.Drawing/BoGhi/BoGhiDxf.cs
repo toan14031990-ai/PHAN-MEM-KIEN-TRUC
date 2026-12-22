@@ -35,7 +35,7 @@ namespace NhaXuong.Drawing.BoGhi
         {
             var tl = TaiLieuDxf.KhoiTao(chuan, PhienBan, to.TyLe);
             tl.ThemKhoi(to);
-            var dim = tl.KieuKichThuoc(to.TyLe);
+            var dim = tl.KieuKichThuoc(to.TyLe, to.CoChuKichThuoc);
             foreach (var t in to.ThucThe) tl.ThemThucThe(t, dim, new Diem(0, 0), null);
             return tl.Doc;
         }
@@ -77,7 +77,7 @@ namespace NhaXuong.Drawing.BoGhi
             foreach (var (to, dich) in ds)
             {
                 tl.ThemKhoi(to);
-                var dim = tl.KieuKichThuoc(to.TyLe);
+                var dim = tl.KieuKichThuoc(to.TyLe, to.CoChuKichThuoc);
                 foreach (var t in to.ThucThe) tl.ThemThucThe(t, dim, dich, null, to.TyLe / lt);
             }
             double x0 = ds.Min(d => d.To.GocGiay.X + d.Dich.X), y0 = ds.Min(d => d.To.GocGiay.Y + d.Dich.Y);
@@ -95,7 +95,7 @@ namespace NhaXuong.Drawing.BoGhi
             private ChuanBanVe _c = null!;
             private readonly Dictionary<string, Layer> _lop = new(StringComparer.OrdinalIgnoreCase);
             private readonly Dictionary<string, TextStyle> _kieuChu = new(StringComparer.OrdinalIgnoreCase);
-            private readonly Dictionary<int, DimensionStyle> _dim = new();
+            private readonly Dictionary<(int, double), DimensionStyle> _dim = new();
             public Dictionary<string, Block> Khoi { get; } = new();
             private readonly Dictionary<string, Block> _ngoai = new(StringComparer.OrdinalIgnoreCase);
 
@@ -150,16 +150,17 @@ namespace NhaXuong.Drawing.BoGhi
             public TextStyle LayKieuChu(string ten) => _kieuChu.TryGetValue(ten, out var t) ? t : _kieuChu.Values.First();
 
             /// <summary>Kiểu kích thước cho tỷ lệ 1:<paramref name="tyLe"/> (DIMSCALE = mẫu số). Bộ hồ sơ có nhiều tỷ lệ nên mỗi tỷ lệ một kiểu: NX_KT, NX_KT_200…</summary>
-            public DimensionStyle KieuKichThuoc(int tyLe)
+            public DimensionStyle KieuKichThuoc(int tyLe, double? coChu = null)
             {
-                if (_dim.TryGetValue(tyLe, out var d)) return d;
-                var kt = _c.KichThuoc;
+                var kt = _c.KichThuoc; double co = coChu ?? _c.CoChu.KichThuoc;
+                if (_dim.TryGetValue((tyLe, co), out var d)) return d;
                 string ten = !string.IsNullOrWhiteSpace(kt.MauTenTheoTyLe) ? string.Format(System.Globalization.CultureInfo.InvariantCulture, kt.MauTenTheoTyLe, tyLe)
                     : _dim.Count == 0 ? kt.Ten : $"{kt.Ten}_{tyLe}";
+                if (Doc.DimensionStyles.Contains(ten)) ten += "-" + co.ToString("0.0#", System.Globalization.CultureInfo.InvariantCulture); // cùng tỷ lệ, khác cỡ chữ (khác khổ giấy)
                 var ds = new DimensionStyle(ten)
                 {
                     TextStyle = LayKieuChu("NX_DIM"),
-                    TextHeight = _c.CoChu.KichThuoc,
+                    TextHeight = co,
                     ArrowSize = kt.CoMuiTen,
                     DimArrow1 = LayMuiTen(kt.MuiTen),
                     DimArrow2 = LayMuiTen(kt.MuiTen),
@@ -178,14 +179,14 @@ namespace NhaXuong.Drawing.BoGhi
                 };
                 if (kt.DuongGongCoDinh > 0) { ds.ExtLineFixed = true; ds.ExtLineFixedLength = kt.DuongGongCoDinh; }
                 d = Doc.DimensionStyles.Add(ds);
-                _dim[tyLe] = d;
+                _dim[(tyLe, co)] = d;
                 return d;
             }
 
             /// <summary>Thêm các block của tờ (block trùng tên đã có thì giữ block đầu tiên).</summary>
             public void ThemKhoi(ToBanVe to)
             {
-                var dim = KieuKichThuoc(to.TyLe);
+                var dim = KieuKichThuoc(to.TyLe, to.CoChuKichThuoc);
                 foreach (var kv in to.Khoi)
                 {
                     if (Khoi.ContainsKey(kv.Key)) continue;

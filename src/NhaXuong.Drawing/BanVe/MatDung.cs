@@ -295,7 +295,7 @@ namespace NhaXuong.Drawing.BanVe
                     "PANEL" => ("KT-MD-PANEL", MauToMau.NetNgang, q.BuocPanel),
                     _ => ("KT-MD-OP", MauToMau.GachCheo, 1.5 * _s),
                 };
-                tl = Math.Max(tl, 0.6 * _s);
+                tl = Math.Max(tl, 0.6 * _sIn);
                 var lo = v.Lo.Concat(_canopy).ToList();
                 if (_vpTruoc && _vpHop is Hop vh) lo.Add(vh);
                 ToVung(lop, v.Bien, lo, mau, tl);
@@ -440,16 +440,16 @@ namespace NhaXuong.Drawing.BanVe
                     loCt.Add(new Hop(a, c.ZChan, b, c.ZDinh));
                     double zLa = c.ZDiem - i * c.Vuon;
                     var la = DaGiac.TuHop(new Hop(a, c.ZChan, b, zLa));
-                    ToVung("KT-MD-OP", la, Array.Empty<Hop>(), MauToMau.NetNgang, Math.Max(150, 0.6 * _s));
+                    ToVung("KT-MD-OP", la, Array.Empty<Hop>(), MauToMau.NetNgang, Math.Max(150, 0.6 * _sIn));
                     DaTuyen("KT-CUATROI", la, true);
                     var mt = DaGiac.TuHop(new Hop(a, zLa, b, c.ZDinh));
-                    ToVung("KT-MD-MAI", mt, Array.Empty<Hop>(), MauToMau.NetDung, Math.Max(500, 0.6 * _s));
+                    ToVung("KT-MD-MAI", mt, Array.Empty<Hop>(), MauToMau.NetDung, Math.Max(500, 0.6 * _sIn));
                     DaTuyen("KT-CUATROI", mt, true);
                 }
                 if (zSil > zDay + 1)
                 {
                     var vm = DaGiac.TuHop(new Hop(uR0, zDay, uR1, zSil));
-                    ToVung("KT-MD-MAI", vm, loCt, MauToMau.NetDung, Math.Max(500, 0.6 * _s));
+                    ToVung("KT-MD-MAI", vm, loCt, MauToMau.NetDung, Math.Max(500, 0.6 * _sIn));
                     DaTuyen("KT-MD-NET", vm, true);
                 }
             }
@@ -471,7 +471,7 @@ namespace NhaXuong.Drawing.BanVe
                     {
                         double ua = UOf(y), ub = UOf(y + mai.DaySeno);
                         var p = DaGiac.TuHop(new Hop(Math.Min(ua, ub), mai.Zt(Math.Max(mai.YMin, Math.Min(mai.YMax, y))), Math.Max(ua, ub), ZSeno));
-                        ToVung("KT-MD-XAY", p, Array.Empty<Hop>(), MauToMau.GachXay, Math.Max(_m.QuyTacKienTruc.MatDung.CaoGachHatch, 0.6 * _s));
+                        ToVung("KT-MD-XAY", p, Array.Empty<Hop>(), MauToMau.GachXay, Math.Max(_m.QuyTacKienTruc.MatDung.CaoGachHatch, 0.6 * _sIn));
                         DaTuyen("KT-MD-NET", p, true);
                     }
                 foreach (var c in mai.CuaTroi)
@@ -483,7 +483,7 @@ namespace NhaXuong.Drawing.BanVe
                     {
                         double yb = yr + s * r;
                         var p = new List<Diem> { P(UOf(yb), c.ZChan), P(UOf(yr), mai.Zs(yr)), P(UOf(yr), SheetZ(yr) - 100), P(UOf(yb), SheetZ(yb) - 100) };
-                        ToVung("KT-MD-TON", p, Array.Empty<Hop>(), MauToMau.NetDung, Math.Max(_m.QuyTacKienTruc.MatDung.BuocSongTon, 0.6 * _s));
+                        ToVung("KT-MD-TON", p, Array.Empty<Hop>(), MauToMau.NetDung, Math.Max(_m.QuyTacKienTruc.MatDung.BuocSongTon, 0.6 * _sIn));
                         DaTuyen("KT-CUATROI", p, true);
                     }
                     double ya = yr - r - c.Vuon, yb2 = yr + r + c.Vuon;
@@ -501,7 +501,7 @@ namespace NhaXuong.Drawing.BanVe
             foreach (var h in _canopy)
             {
                 HinhChuNhat("KT-CANOPY", h.XMin, h.YMin, h.XMax, h.YMax);
-                ToVung("KT-CANOPY", DaGiac.TuHop(new Hop(h.XMin, h.YMin + h.Cao * 0.55, h.XMax, h.YMax)), Array.Empty<Hop>(), MauToMau.NetDung, Math.Max(200, 0.6 * _s));
+                ToVung("KT-CANOPY", DaGiac.TuHop(new Hop(h.XMin, h.YMin + h.Cao * 0.55, h.XMax, h.YMax)), Array.Empty<Hop>(), MauToMau.NetDung, Math.Max(200, 0.6 * _sIn));
                 Duong("KT-CANOPY", P(h.XMin, h.YMin + h.Cao * 0.55), P(h.XMax, h.YMin + h.Cao * 0.55));
             }
             // Canopy của hai mặt bên nhìn nghiêng: nhô ra ngoài mép nhà.

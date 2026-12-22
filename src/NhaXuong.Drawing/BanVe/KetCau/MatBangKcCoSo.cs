@@ -13,6 +13,7 @@ namespace NhaXuong.Drawing.BanVe.KetCau
     /// <summary>Phần chung của các mặt bằng kết cấu: lưới trục + kích thước 3 lớp bốn phía, bảng ghi chú.</summary>
     public abstract class MatBangKcCoSo : MatBangCoSo
     {
+        protected override bool CoKhoGon => false;
         protected MatBangKcCoSo(MoHinhDaDung m, ChuanBanVe c, TuyChonMatBang? tc) : base(m, c, tc) { }
 
         protected MoHinhKetCau KC => _m.KetCau;

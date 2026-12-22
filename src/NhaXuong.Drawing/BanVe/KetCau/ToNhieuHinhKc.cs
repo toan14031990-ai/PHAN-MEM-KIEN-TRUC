@@ -14,6 +14,7 @@ namespace NhaXuong.Drawing.BanVe.KetCau
     /// Hình xếp theo hàng trái → phải, trên → dưới; bảng xếp cột phải phía trên khung tên. Thử lần lượt các mức tỷ lệ cho đến khi vừa khổ giấy.</summary>
     public abstract partial class ToNhieuHinhKc : MatBangCoSo
     {
+        protected override bool CoKhoGon => false;
         protected ToNhieuHinhKc(MoHinhDaDung m, ChuanBanVe c, TuyChonMatBang? tc) : base(m, c, tc) { }
 
         protected MoHinhKetCau KC => _m.KetCau;

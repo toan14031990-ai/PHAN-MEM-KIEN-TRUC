@@ -210,7 +210,8 @@ namespace NhaXuong.Core.QuyTac
                 {
                     bool dauA = yThap <= mai.YMin + 1;
                     double yc = seno ? (dauA ? -bc + mai.DaySeno + mxB.Rong!.Value / 2 : B + bc - mai.DaySeno - mxB.Rong!.Value / 2)
-                                     : (dauA ? yThap + mxB.Rong!.Value / 2 : yThap - mxB.Rong!.Value / 2);
+                                     // Máng treo ngoài tường: thành trong không lấn vào mặt ngoài tường bao, mép tôn nhỏ vào lòng máng.
+                                     : (dauA ? Math.Min(yThap, -bc - mxB.Rong!.Value) + mxB.Rong!.Value / 2 : Math.Max(yThap, B + bc + mxB.Rong!.Value) - mxB.Rong!.Value / 2);
                     tim.Add((yc, false, dauA ? doc[0].Ten : doc[doc.Count - 1].Ten));
                 }
                 else

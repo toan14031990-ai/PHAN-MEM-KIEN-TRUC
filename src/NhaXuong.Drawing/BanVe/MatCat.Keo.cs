@@ -160,6 +160,20 @@ namespace NhaXuong.Drawing.BanVe
                 }
             }
             if (KeoTrenCot) VeDauKeo(cot);
+            else
+            {
+                // Khung thép: đầu kèo bắt vào cánh cột bằng bản bích đứng, bu lông như mối nối đỉnh.
+                foreach (var (a, b) in khoang)
+                    foreach (var (y, trong) in new[] { (a, 1), (b, -1) })
+                    {
+                        int h = Math.Sign(US(y + trong) - US(y));
+                        double zt = Mai.Zt(y), zd = ZDuoiKeo(y);
+                        HinhChuNhat("KT-KETCAU", Math.Min(US(y), US(y) + h * DayBich), zd - 108.7, Math.Max(US(y), US(y) + h * DayBich), zt);
+                        Chen("NX_KEO_COT_TREN", NuaPhai(HinhKeoMau.DinhTren, false), P(US(y), zt), h, 0);
+                        Chen("NX_KEO_COT_DUOI", NuaPhai(HinhKeoMau.DinhDuoi, true), P(US(y), zd), h, 0);
+                    }
+                foreach (var c in cot) VeChanCotThep(US(c.SA), US(c.SB));
+            }
             VeXaGo(TrongKhoang);
         }
 
@@ -173,7 +187,15 @@ namespace NhaXuong.Drawing.BanVe
                 var vua = DaGiac.TuHop(new Hop(u0, z - DayDe - DayVua, u1, z - DayDe));
                 DaTuyen("KT-MC-THAY", vua, true);
                 _to.Them(new ToMau("KT-MC-HATCH", vua, MauToMau.BeTong) { TyLeMau = 0.3 });
+                // Hai hàng bu lông neo, cách mép bản đế 160 (đủ chỗ sườn hai đầu), đai ốc nằm trên bản đế hoặc trên cánh dưới kèo.
+                double mep = Math.Min(160, (u1 - u0) / 4);
+                foreach (var (u, h) in new[] { (u0 + mep, 1), (u1 - mep, -1) })
+                {
+                    double y = US(0) == 0 ? u / US(1) : (u - US(0)) / (US(1) - US(0));
+                    ChenNeo(P(u, Math.Max(z, NamTrongDe(y) ? z : ZDuoiKeo(y) + 10)), h);
+                }
             }
+            bool NamTrongDe(double y) => CacDoc.Any(d => d.TaiBien && Math.Abs(y - d.YThap) <= DaiDe(d) + 1);
             foreach (var d in CacDoc.Where(d => d.TaiBien))
             {
                 double y0 = d.YThap, y1 = y0 + d.Len * DaiDe(d), z = ZDuoiKeo(y0), goc = Math.Atan2(Mai.Zt(d.YCao) - Mai.Zt(y0), d.Dai);
@@ -219,6 +241,55 @@ namespace NhaXuong.Drawing.BanVe
             HinhChuNhat("KT-KETCAU", u - rong / 2, z0, u + rong / 2, z0 + DayCanh);
             foreach (var x in new[] { -DayCanh / 2, DayCanh / 2 }) Duong("KT-KETCAU", P(u + x, z0 + DayCanh), P(u + x, z1 - DayCanh));
         }
+
+        // ───────────── bu lông neo ─────────────
+
+        /// <summary>Bu lông neo M24 chôn sâu 25d theo quy tắc chân cột của phần mềm (bản vẽ mẫu không vẽ bu lông ở đầu cột).</summary>
+        private const double NeoD = 24, NeoL = 600, NeoMoc = 100;
+
+        /// <summary>Chèn bu lông neo đứng, gốc ở mặt trên bản đế; <paramref name="huong"/>: móc bẻ sang phải (+1) hay trái (−1).</summary>
+        private void ChenNeo(Diem o, int huong)
+        {
+            const string ten = "NX_BULONG_NEO_M24";
+            if (!_to.Khoi.ContainsKey(ten)) _to.Khoi[ten] = KhoiNeo(ten);
+            _to.Them(new ChenKhoi { Lop = "KT-KETCAU", TenKhoi = ten, ViTri = o, LatX = huong < 0 });
+        }
+
+        private static KhoiVe KhoiNeo(string ten)
+        {
+            const string L = "KT-KETCAU"; const double r = NeoD / 2;
+            var k = new KhoiVe { Ten = ten, RongX = 2 * NeoMoc, CaoY = 2 * NeoL };
+            void Hcn(double x, double y0, double y1) => k.ThucThe.Add(new DaTuyen(L, new[] { new Diem(-x, y0), new Diem(x, y0), new Diem(x, y1), new Diem(-x, y1) }, true));
+            Hcn(27, 0, 4);                       // long đen
+            foreach (var (y0, y1) in new[] { (4.0, 24.0), (24.0, 44.0) })   // hai đai ốc
+            {
+                Hcn(20.8, y0, y1);
+                foreach (var x in new[] { -10.4, 10.4 }) k.ThucThe.Add(new DuongThang(L, new Diem(x, y0), new Diem(x, y1)));
+            }
+            Hcn(r, 44, 64);                      // đầu ren nhô
+            for (double y = 48; y < 63; y += 4) k.ThucThe.Add(new DuongThang(L, new Diem(-r, y), new Diem(r, y + 2)));
+            // Thân và móc chôn trong bê tông.
+            k.ThucThe.Add(new DaTuyen(L, new[] { new Diem(-r, 0), new Diem(-r, -NeoL - r), new Diem(NeoMoc, -NeoL - r), new Diem(NeoMoc, -NeoL + r), new Diem(r, -NeoL + r), new Diem(r, 0) }, false));
+            k.ThucThe.Add(new DuongThang("KT-MD-TRUC", new Diem(0, 75), new Diem(0, -NeoL)));
+            return k;
+        }
+
+        /// <summary>Chân cột thép: bản đế trên mặt nền và hai hàng bu lông neo trong lòng cột.</summary>
+        private void VeChanCotThep(double a, double b)
+        {
+            double u0 = Math.Min(a, b), u1 = Math.Max(a, b);
+            HinhChuNhat("KT-KETCAU", u0 - 25, 0, u1 + 25, DayDe);
+            double mep = Math.Min(90, (u1 - u0) / 4);
+            ChenNeo(P(u0 + mep, DayDe), 1); ChenNeo(P(u1 - mep, DayDe), -1);
+        }
+
+        /// <summary>Hình mối nối đỉnh bỏ sườn phía cột: chỉ giữ sườn phía kèo; bỏ luôn phần nhô trên cánh kèo khi <paramref name="duoi"/> = false.</summary>
+        private static string[] NuaPhai(string[] hinh, bool duoi) => hinh.Where(d =>
+        {
+            var p = d.Split(' ').Skip(2).Select(t => t.Split(',').Select(v => double.Parse(v, CultureInfo.InvariantCulture)).ToArray()).ToList();
+            if (!duoi && p.Max(q => q[1]) > 0) return false;
+            return !(p.Min(q => q[0]) < -60);
+        }).ToArray();
 
         private void TamXoay(Diem o, double goc, double x0, double y0, double x1, double y1)
         {

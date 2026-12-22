@@ -76,13 +76,19 @@ namespace NhaXuong.Drawing.BanVe
         public override IReadOnlyList<double> DuongCatUuTien { get { DamBaoChuanBi(); return _truc.Select(t => t.U).ToList(); } }
         public override IReadOnlyList<double> DuongCatUuTienY => Array.Empty<double>();
 
-        protected const double CoChuCaoDo = 2.0, CoChuGhiChu = 2.2, RongGhiChuToiDa = 62;
+        protected const double RongGhiChuToiDa = 62;
+        protected double CoChuCaoDo => Co(2.0);
+        protected double CoChuGhiChu => Co(2.2);
         private double RongGhiChu => Phai.SelectMany(g => ToGiay.NgatDong(g.NoiDung, RongGhiChuToiDa, CoChuGhiChu)).Select(d => DoDacChu.ChieuRong(d, CoChuGhiChu)).DefaultIfEmpty(20).Max();
 
         private IEnumerable<GhiChuMuc> Phai => _ghiChu.Where(g => g.ViTri == ViTriGhiChu.Phai);
 
         // Khoảng cách (mm giấy) đo từ bản vẽ mẫu mặt đứng, mặt cắt.
-        private const double DimDung = 10, DimDungTong = 16, CotMoc = 28, VuotTrai = 4, RongMoc = 11, DimNgang = 6, LopDim = 7.5, GanDauTruc = 2.5;
+        private const double DimDung = 10, DimDungTong = 16, VuotTrai = 4, DimNgang = 6, GanDauTruc = 2.5;
+        // Cột mốc cao độ dời ra và giãn theo cỡ chữ thật của khổ giấy (2,0 mm trình bày ở khổ lớn).
+        private double CotMoc => 28 + 8 * (CoChuCaoDo - 2.0);
+        private double LopDim => 7.5 + 2 * (CoChuCaoDo - 2.0);
+        private double RongMoc => 11 + 5 * (CoChuCaoDo - 2.0);
 
         /// <summary>Các mốc chính (đất, nền, sàn, đỉnh cột, đỉnh mái…) có đường cao độ chạy suốt hình và chuỗi kích thước đứng.</summary>
         private List<double> MocChinh => _cotCao.Where(c => LaMocChinh(c.Ten)).Select(c => Math.Round(c.Z)).Distinct().OrderBy(z => z).ToList();
@@ -427,7 +433,7 @@ namespace NhaXuong.Drawing.BanVe
                 switch (c.Loai)
                 {
                     case LoaiCua.CuaCuon:
-                        for (double z = h.YMin + 150; z < h.YMax - 1; z += Math.Max(150, 0.8 * _s)) Duong(L, P(h.XMin, z), P(h.XMax, z));
+                        for (double z = h.YMin + 150; z < h.YMax - 1; z += Math.Max(150, 0.5 * _sIn)) Duong(L, P(h.XMin, z), P(h.XMax, z));
                         break;
                     case LoaiCua.Louver:
                     {
@@ -435,7 +441,7 @@ namespace NhaXuong.Drawing.BanVe
                         HinhChuNhat(L, h.XMin + 50, h.YMin + 50, h.XMax - 50, h.YMax - 50);
                         double ug = h.Tam.X;
                         if (h.Rong >= 1800) { Duong(L, P(ug - 25, h.YMin + 50), P(ug - 25, h.YMax - 50)); Duong(L, P(ug + 25, h.YMin + 50), P(ug + 25, h.YMax - 50)); }
-                        for (double z = h.YMin + 150; z < h.YMax - 99; z += Math.Max(100, 0.6 * _s))
+                        for (double z = h.YMin + 150; z < h.YMax - 99; z += Math.Max(100, 0.33 * _sIn))
                         {
                             if (h.Rong >= 1800) { Duong(L, P(h.XMin + 50, z), P(ug - 25, z)); Duong(L, P(ug + 25, z), P(h.XMax - 50, z)); }
                             else Duong(L, P(h.XMin + 50, z), P(h.XMax - 50, z));

@@ -15,6 +15,7 @@ namespace NhaXuong.Drawing.BanVe
     /// bảng kiểm tra, bảng thống kê bậc. Mỗi hình có tỷ lệ riêng; mọi số liệu đọc từ cùng mô hình cầu thang như mặt bằng các tầng.</summary>
     public sealed class ChiTietCauThang : MatBangCoSo
     {
+        protected override bool CoKhoGon => false;
         public const string TenBanVe = "CHI TIẾT CẦU THANG";
         private readonly List<CauThangDinhVi> _ds;
         private readonly Dictionary<string, string> _toLienQuan;

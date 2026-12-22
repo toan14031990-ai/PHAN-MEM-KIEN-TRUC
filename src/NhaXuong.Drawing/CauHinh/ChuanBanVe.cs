@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.IO;
+using System.Linq;
 using NhaXuong.Core.LuuTru;
 
 namespace NhaXuong.Drawing.CauHinh
@@ -23,6 +24,55 @@ namespace NhaXuong.Drawing.CauHinh
         public List<int> TyLeUuTien { get; set; } = new() { 100, 150, 200 };
         public List<int> TyLeDuPhong { get; set; } = new() { 250, 500 };
         public KhungTenChuan KhungTen { get; set; } = new();
+        /// <summary>Cách trình bày riêng cho khổ giấy nhỏ (vd "A3"): cỡ chữ thống nhất và mọi khoảng cách thu theo hệ số. Áp dụng cho mặt bằng, mái, mặt đứng, mặt cắt.</summary>
+        public Dictionary<string, KhoGonChuan> KhoGon { get; set; } = new();
+        /// <summary>1 mm trong cách trình bày = bao nhiêu mm trên giấy in; khác 1 chỉ khi đã đổi bằng <see cref="ChoKho"/>.</summary>
+        [System.Text.Json.Serialization.JsonIgnore] public double HeSoGiay { get; private set; } = 1;
+
+        /// <summary>
+        /// Chuẩn dùng khi VẼ tờ khổ <paramref name="kho"/>. Khổ có trong <see cref="KhoGon"/>: trả về bản đổi sang "mm trình bày" (mm giấy / hệ số),
+        /// để các khoảng cách viết sẵn trong phần vẽ thu nhỏ đều; vẽ xong tờ được đổi lại về mm giấy thật (<see cref="TrungGian.ToBanVe.VeGiayThat"/>).
+        /// </summary>
+        public ChuanBanVe ChoKho(string kho)
+        {
+            if (HeSoGiay != 1 || !KhoGon.TryGetValue(kho, out var g)) return this;
+            double h = g.HeSo, chu = g.Chu / h, tieuDe = g.TieuDe / h;
+            var c = (ChuanBanVe)MemberwiseClone();
+            c.HeSoGiay = h;
+            c.KhoGiay = new Dictionary<string, double[]>(KhoGiay) { [kho] = new[] { KhoGiay[kho][0] / h, KhoGiay[kho][1] / h } };
+            c.CoChu = new CoChu
+            {
+                TenBanVe = tieuDe, DauTruc = CoChu.DauTruc / h, TyLe = chu, KichThuoc = chu, MaCot = chu, GhiChu = chu, TieuDeBang = chu, Bang = chu,
+                KhungTenLon = chu, KhungTen = chu, MaCua = chu, TenPhong = chu,
+            };
+            var k = KichThuoc;
+            c.KichThuoc = new KieuKichThuocChuan
+            {
+                Ten = k.Ten, MuiTen = k.MuiTen, MauTenTheoTyLe = k.MauTenTheoTyLe, MauDuong = k.MauDuong, MauChu = k.MauChu,
+                CoMuiTen = k.CoMuiTen / h, VuotDuongGong = k.VuotDuongGong / h, DoDaiDuongGong = k.DoDaiDuongGong / h, KhoangCachChu = k.KhoangCachChu / h,
+                KhoangCachLop = k.KhoangCachLop / h, KhoangCachDenNha = k.KhoangCachDenNha / h, DuongGongCoDinh = k.DuongGongCoDinh / h,
+            };
+            c.DauTruc = new DauTrucChuan { BanKinh = DauTruc.BanKinh / h, BanKinhTrong = DauTruc.BanKinhTrong / h, DoanNoi = DauTruc.DoanNoi / h, KhoangCachDenKichThuoc = DauTruc.KhoangCachDenKichThuoc / h };
+            var m = MatBang;
+            c.MatBang = new MatBangChuan
+            {
+                KhoangCachDenNha = m.KhoangCachDenNha / h, KhoangCachLop = m.KhoangCachLop / h, KhoangCachDenDauTruc = m.KhoangCachDenDauTruc / h,
+                TrucVuotTren = m.TrucVuotTren / h, TrucVuotPhai = m.TrucVuotPhai / h, CoChuTen = chu, CoChuPhu = chu,
+                VeViaHe = m.VeViaHe, VeKheNen = m.VeKheNen, VungNhanDang = m.VungNhanDang,
+            };
+            c.Le = new LeGiay { Trai = Le.Trai / h, Phai = Le.Phai / h, Tren = Le.Tren / h, Duoi = Le.Duoi / h };
+            c.TyLeUuTien = g.TyLe.Select(t => QuyTyLe(t, h)).ToList();
+            c.TyLeDuPhong = g.TyLeDuPhong.Select(t => QuyTyLe(t, h)).ToList();
+            return c;
+        }
+
+        /// <summary>Mẫu số tỷ lệ in → mẫu số dùng khi vẽ; phải là số nguyên để tỷ lệ ghi trên tờ đúng tuyệt đối.</summary>
+        public static int QuyTyLe(int tyLe, double heSo)
+        {
+            double t = tyLe * heSo;
+            if (Math.Abs(t - Math.Round(t)) > 1e-6) throw new ArgumentException($"Tỷ lệ 1:{tyLe} không dùng được với khổ giấy này; chọn mẫu số là bội của 5 (100, 125, 150, 200, 250…).");
+            return (int)Math.Round(t);
+        }
 
         public static ChuanBanVe MacDinh()
         {
@@ -37,6 +87,19 @@ namespace NhaXuong.Drawing.CauHinh
 
         public (double Rong, double Cao) LayKhoGiay(string kho) =>
             KhoGiay.TryGetValue(kho, out var v) ? (v[0], v[1]) : throw new ArgumentException($"Không có khổ giấy {kho} trong cấu hình.");
+    }
+
+    /// <summary>Cách trình bày cho một khổ giấy nhỏ.</summary>
+    public sealed class KhoGonChuan
+    {
+        /// <summary>Hệ số thu mọi khoảng cách, bảng, khung tên so với cách trình bày khổ lớn.</summary>
+        public double HeSo { get; set; } = 0.6;
+        /// <summary>Chữ kỹ thuật, ghi chú, kích thước, mm trên giấy in.</summary>
+        public double Chu { get; set; } = 1.5;
+        /// <summary>Chữ tiêu đề (tên bản vẽ), mm trên giấy in.</summary>
+        public double TieuDe { get; set; } = 3.5;
+        public List<int> TyLe { get; set; } = new() { 100, 150, 200, 250, 270, 300 };
+        public List<int> TyLeDuPhong { get; set; } = new() { 400, 500, 750, 1000 };
     }
 
     public sealed class LayerChuan

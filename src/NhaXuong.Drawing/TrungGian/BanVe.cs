@@ -154,6 +154,8 @@ namespace NhaXuong.Drawing.TrungGian
         public List<ThucThe> ThucThe { get; } = new();
         public Dictionary<string, KhoiVe> Khoi { get; } = new();
         public List<string> GhiChuBoCuc { get; } = new();
+        /// <summary>Hình không vừa khổ ở các tỷ lệ ưu tiên, phải dùng tỷ lệ dự phòng nhỏ hơn.</summary>
+        public bool QuaKho { get; set; }
         /// <summary>Khung nhìn quá lớn cho một tờ: bộ xếp tờ cần tách sang nhiều tờ.</summary>
         public bool CanTach { get; set; }
         /// <summary>Khung nhìn: hoành độ giấy (mm, theo gốc tờ) nên chọn làm đường cắt khi tách tờ.</summary>
@@ -166,6 +168,22 @@ namespace NhaXuong.Drawing.TrungGian
         /// <summary>Đổi toạ độ trên giấy (mm, gốc góc dưới trái tờ) sang toạ độ mô hình.</summary>
         public Diem TuGiay(double x, double y) => new(GocGiay.X + x * TyLe, GocGiay.Y + y * TyLe);
         public double Giay(double mm) => mm * TyLe;
+
+        /// <summary>Đang vẽ theo "mm trình bày" của khổ nhỏ: 1 mm trình bày = HeSoGiay mm giấy in. Tờ đã xong luôn là 1.</summary>
+        public double HeSoGiay { get; set; } = 1;
+        /// <summary>Mẫu số tỷ lệ trên giấy in (khác <see cref="TyLe"/> chỉ trong lúc đang vẽ tờ khổ nhỏ).</summary>
+        public int TyLeIn => (int)Math.Round(TyLe / HeSoGiay);
+        /// <summary>Cỡ chữ kích thước trên giấy in của riêng tờ này (null: theo chuẩn trình bày).</summary>
+        public double? CoChuKichThuoc { get; set; }
+
+        /// <summary>Vẽ xong tờ khổ nhỏ: ghi khổ giấy và tỷ lệ theo giấy in thật. Hình trong không gian mô hình không đổi.</summary>
+        public void VeGiayThat()
+        {
+            if (HeSoGiay == 1) return;
+            int in_ = TyLeIn; double h = HeSoGiay;
+            RongGiay *= h; CaoGiay *= h; TyLe = in_; HeSoGiay = 1;
+            if (ViTriTieuDe is Diem v) ViTriTieuDe = new Diem(v.X * h, v.Y * h);
+        }
 
         public void Them(ThucThe t) => ThucThe.Add(t);
     }

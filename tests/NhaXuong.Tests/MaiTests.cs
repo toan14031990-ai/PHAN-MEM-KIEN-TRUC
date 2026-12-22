@@ -275,9 +275,9 @@ namespace NhaXuong.Tests
             new object[] { "mau3_btct_18x54_van_phong.json" },
         };
 
-        private static List<ToBanVe> CacToMoc3(MoHinhDaDung m, ChuanBanVe c)
+        private static List<ToBanVe> CacToMoc3(MoHinhDaDung m, ChuanBanVe c, string kho = "A1")
         {
-            var tc = new TuyChonMatBang { Ngay = "01/01/2027" };
+            var tc = new TuyChonMatBang { Ngay = "01/01/2027", KhoGiay = kho };
             var ds = new List<ToBanVe> { new MatBangMai(m, c, tc).Tao() };
             for (int i = 0; i < m.KienTruc.MatDung.Count; i++) ds.Add(new MatDung(m, c, tc, i).Tao());
             for (int i = 0; i < m.KienTruc.MatCat.Count; i++) ds.Add(new MatCat(m, c, tc, i).Tao());
@@ -391,14 +391,16 @@ namespace NhaXuong.Tests
         }
 
         /// <summary>Gộp cả bộ vào một tệp: đủ đối tượng của từng tờ, các tờ không đè nhau, block trùng tên có cùng nội dung.</summary>
-        [Fact]
-        public void GhiGop_DuDoiTuong_KhongDeNhau()
+        [Theory]
+        [InlineData("A1")]
+        [InlineData("A3")]
+        public void GhiGop_DuDoiTuong_KhongDeNhau(string kho)
         {
             var m = DungMau("mau5_btct_2tang_78x33.json");
             var c = ChuanBanVe.MacDinh();
-            var tc = new TuyChonMatBang { Ngay = "01/01/2027" };
+            var tc = new TuyChonMatBang { Ngay = "01/01/2027", KhoGiay = kho };
             var mb = new List<ToBanVe> { new MatBangKienTruc(m, c, tc).Tao(), new MatBangKienTruc(m, c, tc) { TangXuong = 2 }.Tao() };
-            var khac = CacToMoc3(m, c);
+            var khac = CacToMoc3(m, c, kho);
             mb.Add(khac[0]);
             var hang = new List<IReadOnlyList<ToBanVe>> { mb, khac.Skip(1).Take(4).ToList(), khac.Skip(5).ToList() };
             var ghi = new NhaXuong.Drawing.BoGhi.BoGhiDxf();
@@ -435,6 +437,53 @@ namespace NhaXuong.Tests
             Assert.Contains(to.ThucThe.OfType<ToMau>(), h => h.Mau == MauToMau.BeTong && Hop.BaoQuanh(h.Bien) is var b && Math.Abs(b.YMax - zSan) < 1 && b.Rong > 30000);
             Assert.DoesNotContain(to.ThucThe.OfType<DaTuyen>(), d => d.Lop.StartsWith("KT-MD-CUA"));
             Assert.Contains(to.ThucThe.OfType<ChenKhoi>(), k => k.TenKhoi.StartsWith("NX_CUADUNG_"));
+
+            // Bu lông neo: hai hàng ở mỗi đầu cột, thân nằm trọn trong bề rộng bản đế của cột.
+            var neo = to.ThucThe.OfType<ChenKhoi>().Where(k => k.TenKhoi == "NX_BULONG_NEO_M24").ToList();
+            Assert.Equal(2 * m.LuoiTruc.TrucDocChinh.Count(), neo.Count);
+            int doc = m.KienTruc.MatCat.FindIndex(k => !k.CatNgang);
+            var toDoc = new MatCat(m, c, null, doc).Tao();
+            Assert.Equal(2 * m.LuoiTruc.TrucNgangChinh.Count(), toDoc.ThucThe.OfType<ChenKhoi>().Count(k => k.TenKhoi == "NX_BULONG_NEO_M24"));
+        }
+
+        /// <summary>Khung thép: chân cột có bu lông neo, đầu kèo bắt bích vào cột, máng nước không lấn vào tấm bao che.</summary>
+        [Fact]
+        public void MatCat_KhungThep_CoBuLong_MangNgoaiTuong()
+        {
+            var m = DungMau("mau2_thep_2nhip_2x30x120.json");
+            var to = new MatCat(m, ChuanBanVe.MacDinh(), null, m.KienTruc.MatCat.FindIndex(k => k.CatNgang)).Tao();
+            int Dem(string ten) => to.ThucThe.OfType<ChenKhoi>().Count(k => k.TenKhoi == ten);
+            Assert.Equal(2 * m.LuoiTruc.TrucDocChinh.Count(), Dem("NX_BULONG_NEO_M24"));
+            Assert.Equal(4, Dem("NX_KEO_COT_TREN"));
+            Assert.Equal(4, Dem("NX_KEO_COT_DUOI"));
+            double bc = m.CongTrinh.KhoiNha.BaoChe?.MepNgoaiDenTruc ?? 0;
+            var bien = m.KienTruc.Mai.MangXoi.OrderBy(x => x.Y).First();
+            Assert.True(bien.Y + bien.Rong / 2 <= -bc + 1);
+        }
+
+        /// <summary>Khổ A3 theo bản vẽ mẫu: chữ kỹ thuật và kích thước 1,5 mm, tên bản vẽ 3,5 mm trên giấy in; tỷ lệ tự chọn; hình trong mô hình vẫn 1:1.</summary>
+        [Fact]
+        public void KhoA3_CoChu15_TieuDe35()
+        {
+            var m = DungMau("mau5_btct_2tang_78x33.json");
+            var c = ChuanBanVe.MacDinh();
+            var ds = CacToMoc3(m, c, "A3");
+            ds.Insert(0, new MatBangKienTruc(m, c, new TuyChonMatBang { KhoGiay = "A3" }).Tao());
+            foreach (var to in ds)
+            {
+                Assert.Equal(420, to.RongGiay, 6); Assert.Equal(297, to.CaoGiay, 6);
+                Assert.InRange(to.TyLe, 100, 270);
+                Assert.Equal(1.5, to.CoChuKichThuoc!.Value, 6);
+                foreach (var t in to.ThucThe.OfType<Chu>().Where(t => t.VaiTro != VaiTroChu.DauTruc))
+                {
+                    double h = t.ChieuCao / to.TyLe;
+                    Assert.True(Math.Abs(h - 1.5) < 0.01 || t.NoiDung == to.Ten && h > 1.5 && h < 3.51, $"{to.Ten}: \"{t.NoiDung}\" cao {h:0.00} mm");
+                }
+                Assert.Contains(to.ThucThe.OfType<Chu>(), t => t.VaiTro == VaiTroChu.TieuDe && Math.Abs(t.ChieuCao / to.TyLe - 3.5) < 0.01);
+                Assert.Contains(to.ThucThe.OfType<Chu>(), t => t.NoiDung == $"TỶ LỆ 1:{to.TyLe}");
+                Assert.Empty(NhaXuong.Drawing.BoCuc.KiemTraBanVe.KiemTra(to, c));
+            }
+            Assert.Throws<ArgumentException>(() => new MatDung(m, c, new TuyChonMatBang { KhoGiay = "A3", TyLe = 123 }, 0).Tao());
         }
 
         [Theory]

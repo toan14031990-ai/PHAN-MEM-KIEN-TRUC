@@ -92,7 +92,7 @@ namespace NhaXuong.Drawing.BanVe
             foreach (var t in Mai.TamLaySang)
             {
                 var b = new[] { new Diem(t.X0, t.Y0), new Diem(t.X1, t.Y0), new Diem(t.X1, t.Y1), new Diem(t.X0, t.Y1) };
-                _to.Them(new ToMau("KT-LAYSANG", b, MauToMau.GachCheo) { TyLeMau = 0.8 * _s });
+                _to.Them(new ToMau("KT-LAYSANG", b, MauToMau.GachCheo) { TyLeMau = 0.8 * _sIn });
                 _to.Them(new DaTuyen("KT-LAYSANG", b, true));
             }
         }
@@ -107,7 +107,7 @@ namespace NhaXuong.Drawing.BanVe
                 // Nhãn ở ô có ít vật cản (giữa cửa trời, tránh mặt cắt).
                 double x = DatTrenDoan(c.X0 + 0.15 * (c.X1 - c.X0), c.X1);
                 string ten = c.Loai == LoaiThongGioMai.CuaTroi ? "CỬA TRỜI" : "MÁI THÔNG GIÓ";
-                Them(new Chu { Lop = "KT-CUATROI", NoiDung = $"{ten} {c.Rong:0}x{c.Cao:0}", ViTri = new Diem(x, c.YTim), ChieuCao = 2.0 * _s, CanLe = CanLe.Giua, KieuChu = "NX_TIEUDE" });
+                Them(new Chu { Lop = "KT-CUATROI", NoiDung = $"{ten} {c.Rong:0}x{c.Cao:0}", ViTri = new Diem(x, c.YTim), ChieuCao = Co(2.0) * _s, CanLe = CanLe.Giua, KieuChu = "NX_TIEUDE" });
             }
         }
 
@@ -158,7 +158,7 @@ namespace NhaXuong.Drawing.BanVe
                         {
                             ghi = true;
                             double yc = mx.Y + mx.Rong / 2 + 1.2 * _s;
-                            Them(new Chu { Lop = "KT-ONGNUOC", NoiDung = $"{mx.Ma} i={So(mx.DoDoc)}%", ViTri = new Diem(x0 + h * l / 2, yc), ChieuCao = 2.0 * _s, CanLe = CanLe.GiuaDuoi });
+                            Them(new Chu { Lop = "KT-ONGNUOC", NoiDung = $"{mx.Ma} i={So(mx.DoDoc)}%", ViTri = new Diem(x0 + h * l / 2, yc), ChieuCao = Co(2.0) * _s, CanLe = CanLe.GiuaDuoi });
                         }
                     }
             }
@@ -187,7 +187,7 @@ namespace NhaXuong.Drawing.BanVe
                 {
                     var tu = new Diem2(x, yCao + h * 0.3 * w); var den = new Diem2(x, yThap - h * 0.25 * w);
                     MuiTen("KT-MAI-DOC", tu, den);
-                    Them(new Chu { Lop = "KT-CHU", NoiDung = doc, ViTri = D((tu + den) * 0.5 + new Diem2(-0.9 * _s, 0)), ChieuCao = 3.0 * _s, Goc = 90, CanLe = CanLe.GiuaDuoi });
+                    Them(new Chu { Lop = "KT-CHU", NoiDung = doc, ViTri = D((tu + den) * 0.5 + new Diem2(-0.9 * _s, 0)), ChieuCao = Co(3.0) * _s, Goc = 90, CanLe = CanLe.GiuaDuoi });
                 }
             }
         }

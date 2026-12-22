@@ -46,6 +46,7 @@ namespace NhaXuong.Drawing.BanVe
         /// <summary>Vẽ thêm sau nội dung mặt bằng, toạ độ mô hình (mm thật); dùng ToBanVe.Giay(mm giấy) để đổi cỡ chữ.</summary>
         public Action<ToBanVe>? VeThem { get; set; }
         protected override string KyHieuTo() => _tc.KyHieu ?? (string.IsNullOrWhiteSpace(_m.CongTrinh.ThongTin.MaHoSo) ? "" : _m.CongTrinh.ThongTin.MaHoSo + "-") + (_tangVp is int t ? $"KT-{t + 2:00}" : LaTangTren ? $"KT-02.{Tang}" : "KT-02");
+        protected override int TyLeInLonNhat => LaVp ? 100 : base.TyLeInLonNhat;
         protected override IReadOnlyList<int> TyLeUuTien => LaVp ? new[] { 50, 100 } : _c.TyLeUuTien;
 
         private Hop? _hopVp;
@@ -186,7 +187,7 @@ namespace NhaXuong.Drawing.BanVe
                 var doc = (b - a).DonVi;
                 bool dung = Math.Abs(doc.Y) > 0.5;
                 var vt = giua + ra * (sau + 1.5 * _s);
-                Them(new Chu { Lop = "KT-NEN", NoiDung = $"TAM CẤP {tc.SoBac} BẬC h={tc.CaoBac:0}, b={tc.RongBac:0}", ViTri = D(vt), ChieuCao = 2.0 * _s,
+                Them(new Chu { Lop = "KT-NEN", NoiDung = $"TAM CẤP {tc.SoBac} BẬC h={tc.CaoBac:0}, b={tc.RongBac:0}", ViTri = D(vt), ChieuCao = Co(2.0) * _s,
                     CanLe = CanLe.Giua, Goc = dung ? 90 : 0 });
             }
         }
@@ -205,9 +206,9 @@ namespace NhaXuong.Drawing.BanVe
         private (MauToMau Mau, double KhoangCach, string Lop) KieuTo(VatLieuCat v) => v switch
         {
             VatLieuCat.GachDac => (MauToMau.GachCheo, BuocHatchGach, "KT-TUONG-HATCH"),
-            VatLieuCat.GachRong => (MauToMau.GachCheo, 1.4 * _s, "KT-TUONG-HATCH"),
-            VatLieuCat.Block => (MauToMau.LuoiCheo, 1.2 * _s, "KT-TUONG-HATCH"),
-            VatLieuCat.ThachCao => (MauToMau.GachCheo, 2.5 * _s, "KT-TUONG-HATCH"),
+            VatLieuCat.GachRong => (MauToMau.GachCheo, 1.4 * _sIn, "KT-TUONG-HATCH"),
+            VatLieuCat.Block => (MauToMau.LuoiCheo, 1.2 * _sIn, "KT-TUONG-HATCH"),
+            VatLieuCat.ThachCao => (MauToMau.GachCheo, 2.5 * _sIn, "KT-TUONG-HATCH"),
             _ => (MauToMau.Dac, 1, "KT-TUONG-PANEL"),
         };
 
@@ -272,7 +273,7 @@ namespace NhaXuong.Drawing.BanVe
                 double w = (r.X1 - r.X0) / _s - 2, h = (r.Y1 - r.Y0) / _s - 2;
                 string ten = r.Ten.ToUpperInvariant();
                 string dt = "S = " + r.DienTich.ToString("0.0", CultureInfo.InvariantCulture).Replace('.', ',') + " m²";
-                double c1 = _c.CoChu.TenPhong, c2 = c1 * 0.8;
+                double c1 = _c.CoChu.TenPhong, c2 = Co(c1 * 0.8);
                 double rong = Math.Max(DoDacChu.ChieuRong(ten, c1, true), DoDacChu.ChieuRong(dt, c2));
                 bool xoay = rong > w && h > w;
                 double cho = xoay ? h : w;
@@ -354,15 +355,15 @@ namespace NhaXuong.Drawing.BanVe
                 var hop = new[] { new Diem(t.X0 + e, t.Y0 + e), new Diem(t.X1 - e, t.Y0 + e), new Diem(t.X1 - e, t.Y1 - e), new Diem(t.X0 + e, t.Y1 - e) };
                 _to.Them(new DaTuyen("KT-THANG", hop, true));
                 var tam = new Diem2((t.X0 + t.X1) / 2, (t.Y0 + t.Y1) / 2);
-                double ch = 2.2 * _s;
+                double ch = Co(2.2) * _s;
                 double w = (t.X1 - t.X0 - 2 * e) / _s - 2;
                 string a = "Ô THANG BỘ", b = "XEM CHI TIẾT THANG";
-                double rong = DoDacChu.ChieuRong(b, 2.2);
+                double rong = DoDacChu.ChieuRong(b, Co(2.2));
                 bool xoay = rong > w && (t.Y1 - t.Y0) > (t.X1 - t.X0);
                 if (rong > (xoay ? (t.Y1 - t.Y0 - 2 * e) / _s - 2 : w)) ch *= Math.Max(0.7, (xoay ? (t.Y1 - t.Y0 - 2 * e) / _s - 2 : w) / rong);
                 var u = xoay ? new Diem2(-1, 0) : new Diem2(0, 1);
                 Them(new Chu { Lop = "KT-THANG", NoiDung = a, ViTri = D(tam + u * (0.6 * _s)), ChieuCao = ch, CanLe = CanLe.GiuaDuoi, KieuChu = "NX_TIEUDE", Goc = xoay ? 90 : 0 });
-                Them(new Chu { Lop = "KT-THANG", NoiDung = b, ViTri = D(tam - u * (0.6 * _s)), ChieuCao = ch * 0.85, CanLe = CanLe.GiuaTren, Goc = xoay ? 90 : 0 });
+                Them(new Chu { Lop = "KT-THANG", NoiDung = b, ViTri = D(tam - u * (0.6 * _s)), ChieuCao = Co(2.2 * 0.85) * _s, CanLe = CanLe.GiuaTren, Goc = xoay ? 90 : 0 });
             }
         }
 
@@ -478,7 +479,7 @@ namespace NhaXuong.Drawing.BanVe
                 }
                 double ym = (y0 + y1) / 2 - (KT.Mai.CuaTroi.Count > 0 ? 0.25 * (y1 - y0) : 0);
                 Them(new Chu { Lop = "KT-CHU", NoiDung = $"CẦU TRỤC Q = {sucNang}", ViTri = new Diem(tot, ym + 0.8 * _s), ChieuCao = _c.CoChu.GhiChu * _s, CanLe = CanLe.GiuaDuoi, KieuChu = "NX_TIEUDE" });
-                Them(new Chu { Lop = "KT-CHU", NoiDung = $"Lk = {DinhDang.Met(ct.NhipCauTruc)}, ray +{(ct.CaoDoDinhRay / 1000).ToString("0.000", CultureInfo.InvariantCulture)}", ViTri = new Diem(tot, ym - 0.8 * _s), ChieuCao = 2.0 * _s, CanLe = CanLe.GiuaTren });
+                Them(new Chu { Lop = "KT-CHU", NoiDung = $"Lk = {DinhDang.Met(ct.NhipCauTruc)}, ray +{(ct.CaoDoDinhRay / 1000).ToString("0.000", CultureInfo.InvariantCulture)}", ViTri = new Diem(tot, ym - 0.8 * _s), ChieuCao = Co(2.0) * _s, CanLe = CanLe.GiuaTren });
             }
         }
 
@@ -711,9 +712,9 @@ namespace NhaXuong.Drawing.BanVe
         /// đường gạch chân kéo sang phải, chữ cao độ trên đường gạch chân.</summary>
         private void VeCotCao(Diem2 p, double caoDo, string lop = "KT-COTCAO-MB")
         {
-            double r = 1.2 * _s, ch = 2.0 * _s;
+            double r = 1.2 * _s, ch = Co(2.0) * _s;
             string nd = Math.Abs(caoDo) < 0.5 ? "±0.000" : (caoDo / 1000).ToString("+0.000;-0.000", CultureInfo.InvariantCulture);
-            double w = DoDacChu.ChieuRong(nd, 2.0) * _s;
+            double w = DoDacChu.ChieuRong(nd, Co(2.0)) * _s;
             _to.Them(new DuongTron(lop, new Diem(p.X, p.Y), r));
             foreach (var g0 in new[] { 0.0, 180.0 })
             {
@@ -805,7 +806,7 @@ namespace NhaXuong.Drawing.BanVe
             // Đặt bên phải tên bản vẽ, trong dải tiêu đề.
             double w = DoDacChu.ChieuRong(TieuDeTo, _c.CoChu.TenBanVe, true);
             var hop = KhoiGiay;
-            double xg = (hop.XMin + hop.XMax) / 2 + w / 2 + 22, yg = hop.YMin - 3 - 9;
+            double xg = hop.XMin + Chan(Phia.Trai, _s) + HopNha.Rong / _s / 2 + w / 2 + 22, yg = hop.YMin - 3 - 9;
             var tam = _to.TuGiay(xg, yg);
             double r = 6 * _s;
             _to.Them(new DuongTron("KT-KYHIEU", tam, r));
@@ -814,7 +815,7 @@ namespace NhaXuong.Drawing.BanVe
             var t = D2(tam);
             _to.Them(new ToMau("KT-KYHIEU", new[] { D(t + u * r), D(t - u * (0.6 * r) + n * (0.45 * r)), D(t - u * (0.3 * r)) }, MauToMau.Dac));
             _to.Them(new DaTuyen("KT-KYHIEU", new[] { D(t + u * r), D(t - u * (0.3 * r)), D(t - u * (0.6 * r) - n * (0.45 * r)) }, true));
-            Them(new Chu { Lop = "KT-KYHIEU", NoiDung = "BẮC", ViTri = D(t + u * (r + 2.2 * _s)), ChieuCao = 2.5 * _s, CanLe = CanLe.Giua, KieuChu = "NX_TIEUDE" });
+            Them(new Chu { Lop = "KT-KYHIEU", NoiDung = "BẮC", ViTri = D(t + u * (r + 2.2 * _s)), ChieuCao = Co(2.5) * _s, CanLe = CanLe.Giua, KieuChu = "NX_TIEUDE" });
         }
 
         // ───────────────────────────── bảng ─────────────────────────────
