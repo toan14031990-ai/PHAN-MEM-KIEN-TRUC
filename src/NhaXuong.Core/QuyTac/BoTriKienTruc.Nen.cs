@@ -51,12 +51,14 @@ namespace NhaXuong.Core.QuyTac
             _kq.Nen = nen;
         }
 
-        /// <summary>Ký hiệu mặt cắt 1-1 (ngang nhà), 2-2 (dọc nhà) và bốn mặt đứng — để nối với bản vẽ mặt đứng, mặt cắt ở mốc 3.</summary>
+        /// <summary>Ký hiệu mặt cắt A-A (dọc nhà), B-B (ngang nhà) và bốn mặt đứng — để nối với bản vẽ mặt đứng, mặt cắt ở mốc 3.</summary>
         private void DungKyHieu()
         {
             var ngang = _l.TrucNgangChinh.ToList(); var doc = _l.TrucDocChinh.ToList();
             var buoc = Enumerable.Range(0, ngang.Count - 1).Select(i => (ngang[i].ToaDo + ngang[i + 1].ToaDo) / 2).ToList();
-            double x = buoc.OrderBy(v => Math.Abs(v - 0.3 * L)).First();
+            // Mặt cắt ngang tránh buồng thang, lỗ sàn khi còn khoang khác.
+            var lo = _kq.NhieuTang?.San.SelectMany(s => s.Lo).ToList() ?? new();
+            double x = buoc.OrderBy(v => lo.Any(o => v > o.X0 - 1 && v < o.X1 + 1) ? 1 : 0).ThenBy(v => Math.Abs(v - 0.3 * L)).First();
             double y = Math.Round(0.3 * B / 100) * 100;
             if (_l.TrucDoc.Any(t => Math.Abs(t.ToaDo - y) < 500)) y += 1000;
             // Văn phòng ngoài xưởng: mặt cắt đi qua khối văn phòng (giữa một bước cột trong phạm vi văn phòng).
@@ -74,8 +76,8 @@ namespace NhaXuong.Core.QuyTac
                     if (giua.Count > 0) y = giua.OrderBy(v => Math.Abs(v - (vg.Y0 + vg.Y1) / 2)).First();
                 }
             }
-            _kq.MatCat.Add(new MatCatKyHieu("1-1", true, x, -1));
-            _kq.MatCat.Add(new MatCatKyHieu("2-2", false, y, 1));
+            _kq.MatCat.Add(new MatCatKyHieu("A-A", false, y, 1));
+            _kq.MatCat.Add(new MatCatKyHieu("B-B", true, x, 1));
             string a = doc[0].Ten, z = doc[doc.Count - 1].Ten, d1 = ngang[0].Ten, dn = ngang[ngang.Count - 1].Ten;
             _kq.MatDung.Add(new MatDungKyHieu($"MẶT ĐỨNG TRỤC {d1}-{dn}", a, new Diem2(0, 1)));
             _kq.MatDung.Add(new MatDungKyHieu($"MẶT ĐỨNG TRỤC {dn}-{d1}", z, new Diem2(0, -1)));

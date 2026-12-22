@@ -76,10 +76,12 @@ namespace NhaXuong.Core.QuyTac
             }
             else
             {
-                buoc = ChiaBuoc.ChiaDeu(k.ChiaBuoc!.ChieuDaiTong, k.ChiaBuoc.BuocMongMuon);
-                tb.ThongTin("khoiNha.chiaBuoc", $"Chia {DinhDang.Met(k.ChiaBuoc.ChieuDaiTong)} thành {buoc.Count} bước × {DinhDang.Met(buoc[0])}.");
-                if (!ChiaBuoc.LaQuyChuan(buoc[0], qt) || !ChiaBuoc.LaBoiSo(buoc[0], qt.BuocCotBoiSo))
-                    ChiaBuoc.KiemTraQuyChuan(new[] { buoc[0] }, qt, "khoiNha.chiaBuoc.buocMongMuon", tb, coChiSo: false);
+                double lui = ChiaBuoc.LuiTrucBien(k);
+                buoc = ChiaBuoc.ChiaDeu(k.ChiaBuoc!.ChieuDaiTong, k.ChiaBuoc.BuocMongMuon, lui);
+                double deu = k.ChiaBuoc.ChieuDaiTong / buoc.Count;
+                tb.ThongTin("khoiNha.chiaBuoc", $"Chia {DinhDang.Met(k.ChiaBuoc.ChieuDaiTong)} thành {buoc.Count} bước × {DinhDang.Met(deu)}{(lui > 0 ? $" (phủ bì tường, trục biên lùi vào {DinhDang.Mm(lui)})" : "")}.");
+                if (!ChiaBuoc.LaQuyChuan(deu, qt) || !ChiaBuoc.LaBoiSo(deu, qt.BuocCotBoiSo))
+                    ChiaBuoc.KiemTraQuyChuan(new[] { deu }, qt, "khoiNha.chiaBuoc.buocMongMuon", tb, coChiSo: false);
             }
 
             var luoi = LuoiTruc.Dung(buoc, k.Nhip, k.TrucPhu);

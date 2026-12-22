@@ -31,8 +31,8 @@ namespace NhaXuong.Core.KiemTra
             {
                 double mm = k.NhipMongMuon is double nm && nm > 0 ? nm
                     : k.LoaiKhung == LoaiKhung.ThepTienChe ? (k.LaNhieuTang ? 15000 : 24000) : 18000;
-                k.Nhip = QuyTac.ChiaBuoc.ChiaDeu(w, mm).Select(x => Math.Round(x)).ToList();
-                tb.ThongTin("khoiNha.chieuRong", $"Chia chiều rộng {DinhDang.Met(w)} thành {k.Nhip.Count} nhịp × {DinhDang.Met(k.Nhip[0])} (nhịp mong muốn {DinhDang.Met(mm)}).");
+                k.Nhip = QuyTac.ChiaBuoc.ChiaDeu(w, mm, QuyTac.ChiaBuoc.LuiTrucBien(k)).Select(x => Math.Round(x)).ToList();
+                tb.ThongTin("khoiNha.chieuRong", $"Chia chiều rộng {DinhDang.Met(w)} thành {k.Nhip.Count} nhịp × {DinhDang.Met(Math.Round(w / k.Nhip.Count))} (nhịp mong muốn {DinhDang.Met(mm)}).");
             }
 
             // Nhịp
@@ -48,8 +48,10 @@ namespace NhaXuong.Core.KiemTra
                     else
                     {
                         var md = qt.MoDunNhip.OrderBy(m => m.NhipToiDa).FirstOrDefault(m => n <= m.NhipToiDa);
-                        if (md != null && !ChiaBuoc.LaBoiSo(n, md.BoiSo))
-                            tb.CanhBao(p, $"Nhịp {DinhDang.Met(n)} không là bội số {DinhDang.Met(md.BoiSo)} ({md.Nguon}).");
+                        // Nhịp biên của nhà nhập theo phủ bì: xét mô đun theo nhịp danh nghĩa.
+                        double dn = n + QuyTac.ChiaBuoc.LuiTrucBien(k) * ((i == 0 ? 1 : 0) + (i == k.Nhip.Count - 1 ? 1 : 0));
+                        if (md != null && !ChiaBuoc.LaBoiSo(dn, md.BoiSo))
+                            tb.CanhBao(p, $"Nhịp {DinhDang.Met(dn)} không là bội số {DinhDang.Met(md.BoiSo)} ({md.Nguon}).");
                     }
                 }
 
@@ -87,7 +89,7 @@ namespace NhaXuong.Core.KiemTra
 
             if (tb.CoLoi) return tb; // Không dựng được lưới để kiểm tra tham chiếu trục.
 
-            var buoc = coBuoc ? k.BuocCot! : ChiaBuoc.ChiaDeu(k.ChiaBuoc!.ChieuDaiTong, k.ChiaBuoc.BuocMongMuon);
+            var buoc = coBuoc ? k.BuocCot! : ChiaBuoc.ChiaDeu(k.ChiaBuoc!.ChieuDaiTong, k.ChiaBuoc.BuocMongMuon, ChiaBuoc.LuiTrucBien(k));
             var luoiChinh = LuoiTruc.Dung(buoc, k.Nhip!);
 
             // Trục phụ

@@ -17,6 +17,7 @@ namespace NhaXuong.Drawing.CauHinh
         public DauTrucChuan DauTruc { get; set; } = new();
         /// <summary>Cách ghi trục và kích thước của mặt bằng kiến trúc theo bản vẽ mẫu xưởng (chỉ phía dưới và bên trái).</summary>
         public MatBangChuan MatBang { get; set; } = new();
+        public MatDungChuan MatDung { get; set; } = new();
         public Dictionary<string, double[]> KhoGiay { get; set; } = new();
         public LeGiay Le { get; set; } = new();
         public List<int> TyLeUuTien { get; set; } = new() { 100, 150, 200 };
@@ -97,6 +98,21 @@ namespace NhaXuong.Drawing.CauHinh
         public double BanKinhTrong { get; set; } = 3.012;
         /// <summary>Đoạn nối từ mép vòng ngoài về phía nhà.</summary>
         public double DoanNoi { get; set; } = 1.27; }
+
+    /// <summary>Mặt đứng, mặt cắt, mặt bằng mái theo bản vẽ mẫu: mái canopy trên cửa cuốn và thang thép lên mái, kích thước mm thật.</summary>
+    public sealed class MatDungChuan
+    {
+        public bool Canopy { get; set; } = true;
+        public double CanopyVuon { get; set; } = 2000;
+        public double CanopyCao { get; set; } = 650;
+        /// <summary>Từ đỉnh cửa đến đáy canopy.</summary>
+        public double CanopyCachCua { get; set; } = 500;
+        /// <summary>Canopy dài hơn cửa về mỗi bên.</summary>
+        public double CanopyVuotCua { get; set; } = 1400;
+        public bool ThangLenMai { get; set; } = true;
+        public double ThangRong { get; set; } = 750;
+        public string GhiChuTrat { get; set; } = "";
+    }
 
     /// <summary>Khoảng cách tính bằng mm giấy, đo từ bản vẽ mẫu xưởng 78 × 33 m (tỷ lệ 1:270).</summary>
     public sealed class MatBangChuan

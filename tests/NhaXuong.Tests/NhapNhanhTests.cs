@@ -167,7 +167,8 @@ namespace NhaXuong.Tests
         public void Dung_OTrong_LayMacDinhVaGhiRo()
         {
             var kq = DungTuThongSo.Dung(new ThongSoNhanh { BeRong = 60000, ChieuDai = 90000 });
-            Assert.Equal(new List<double> { 30000, 30000 }, kq.CongTrinh.KhoiNha.Nhip);
+            // Bề rộng 60 m tính phủ bì tường: trục biên lùi vào 200.
+            Assert.Equal(new List<double> { 29800, 29800 }, kq.CongTrinh.KhoiNha.Nhip);
             Assert.Contains("nhip", kq.OMacDinh);
             Assert.Contains("caoDoDinhCot", kq.OMacDinh);
             Assert.Contains("loaiKhung", kq.OMacDinh);
@@ -227,7 +228,7 @@ namespace NhaXuong.Tests
             // Nhập bề rộng khác thì bỏ nhịp của mẫu để chia lại.
             var ts2 = mau.ThongSo.GhepVoi(DocMoTa.Doc("rộng 48m").ThongSo);
             Assert.Null(ts2.Nhip);
-            Assert.Equal(new List<double> { 24000, 24000 }, DungTuThongSo.Dung(ts2).CongTrinh.KhoiNha.Nhip);
+            Assert.Equal(new List<double> { 23800, 23800 }, DungTuThongSo.Dung(ts2).CongTrinh.KhoiNha.Nhip);
         }
 
         [Fact]

@@ -3,10 +3,11 @@
 ## Mặt bằng theo mẫu xưởng 78 × 33 m, layer NT cho PCCC (22/12/2026)
 
 - Mặt bằng tầng chép theo mẫu `mat bang 3.dxf`: lưới trục, block đầu trục có thuộc tính, kiểu kích thước, chữ, cột, cửa, ram, thang bộ.
-- Layer theo bảng lệnh NT của anh Toản; thêm đường bao vùng xưởng và thang bộ. Chưa có tên lớp: cửa sổ, văn phòng, trần, kho, ram dốc, thang máy, WC, nhà bơm, xưởng tôn, khung tầng.
+- Layer theo bảng lệnh NT của anh Toản, cửa sổ `NT-CUA SO`; thêm đường bao vùng xưởng và thang bộ. Chưa có tên lớp: văn phòng, trần, kho, ram dốc, thang máy, WC, nhà bơm, xưởng tôn, khung tầng.
+- Kích thước nhà tính phủ bì tường như mẫu; công trình mới không tự vẽ khe nhiệt, cột đôi (vẫn cảnh báo).
+- Mặt bằng mái, mặt đứng, mặt cắt A-A / B-B trình bày theo mẫu `mat dung.dxf`, thay kích thước theo mặt bằng, số tầng và chiều cao theo cài đặt.
 - Hộp thoại: hai nút chọn cột bê tông / cột thép. Mẫu mới `mau/mau5_btct_2tang_78x33.json`.
-- 764/764 test đạt; plugin AutoCAD và hộp thoại biên dịch được bản net48, chưa chạy thử trên Windows.
-- Việc tiếp: mặt bằng mái, mặt đứng, mặt cắt theo `mat dung.dxf`.
+- 765/765 test đạt; plugin AutoCAD và hộp thoại biên dịch được bản net48, chưa chạy thử trên Windows.
 
 ## Gộp vào nhánh chính `main` (12/12/2026)
 

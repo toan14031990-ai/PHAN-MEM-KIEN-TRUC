@@ -308,45 +308,86 @@ namespace NhaXuong.Tests
             var c = ChuanBanVe.MacDinh();
             var moc = m.KienTruc.Mai.CaoDo.GroupBy(x => x.Ten).ToDictionary(g => g.Key, g => g.Select(x => Math.Round(x.CaoDo)).ToList());
             int dem = 0;
+            double Doc(string so) => double.Parse(so.Replace("±", ""), CultureInfo.InvariantCulture) * 1000;
+            var tatCa = moc.Values.SelectMany(v => v).ToHashSet();
             foreach (var to in CacToMoc3(m, c).Skip(1))
-                foreach (var chu in to.ThucThe.OfType<Chu>().Where(x => x.Lop == "KT-COTCAO"))
+            {
+                // Mốc chính bên trái chỉ ghi số như bản vẽ mẫu; mốc phụ bên phải ghi số kèm tên.
+                var so = to.ThucThe.OfType<Chu>().Where(x => x.Lop == "KT-COTCAO-CHU").ToList();
+                Assert.True(so.Count >= 4, to.Ten);
+                foreach (var chu in so) { Assert.Contains(Math.Round(Doc(chu.NoiDung)), tatCa); dem++; }
+                foreach (var ten in new[] { TenCaoDo.DinhMai, TenCaoDo.DinhCot })
+                    Assert.Contains(so, x => moc[ten].Contains(Math.Round(Doc(x.NoiDung))));
+                foreach (var chu in to.ThucThe.OfType<Chu>().Where(x => x.NoiDung.Length > 7 && x.NoiDung[0] is '+' or '±'))
                 {
                     int sp = chu.NoiDung.IndexOf(' ');
-                    var so = chu.NoiDung.Substring(0, sp).Replace("±", "");
-                    double z = double.Parse(so, CultureInfo.InvariantCulture) * 1000;
+                    if (sp < 0) continue;
                     foreach (var ten in chu.NoiDung.Substring(sp + 1).Split(", "))
-                        if (moc.TryGetValue(ten, out var v)) { Assert.Contains(Math.Round(z), v); dem++; }
+                        if (moc.TryGetValue(ten, out var v)) Assert.Contains(Math.Round(Doc(chu.NoiDung.Substring(0, sp))), v);
                 }
+            }
             Assert.True(dem > 10);
         }
 
+        /// <summary>Mặt cắt trình bày như bản vẽ mẫu: ký hiệu lớp M1, n1, tên xưởng, độ dốc, bảng cấu tạo; cầu trục, giằng vẫn đủ.</summary>
         [Fact]
-        public void MatCat_ViTriKhopKyHieuMatBang_VaCoKyHieuChiTiet()
+        public void MatCat_KhopKyHieuMatBang_VaTheoMau()
         {
             var m = DungMau("mau1_thep_1nhip_24x72.json");
             var c = ChuanBanVe.MacDinh();
-            Assert.Equal(new[] { "1-1", "2-2" }, m.KienTruc.MatCat.Select(x => x.Ten));
+            Assert.Equal(new[] { "A-A", "B-B" }, m.KienTruc.MatCat.Select(x => x.Ten));
             for (int i = 0; i < 2; i++)
             {
                 var to = new MatCat(m, c, new TuyChonMatBang(), i).Tao();
                 Assert.Equal($"MẶT CẮT {m.KienTruc.MatCat[i].Ten}", to.Ten);
-                var chiTiet = to.ThucThe.OfType<Chu>().Where(x => x.Lop == "KT-CHITIET" && x.NoiDung != "--").Select(x => x.NoiDung).ToList();
-                Assert.NotEmpty(chiTiet);
-                Assert.Equal(chiTiet.Count, chiTiet.Distinct().Count());
-                // Ghi chú cấu tạo nền, mái, tường đều có mặt.
-                var ghiChu = string.Join(" ", to.ThucThe.OfType<Chu>().Where(x => x.Lop == "KT-GHICHU").Select(x => x.NoiDung));
-                Assert.Contains("NỀN:", ghiChu);
-                Assert.Contains("MÁI:", ghiChu);
+                var chu = to.ThucThe.OfType<Chu>().ToList();
+                foreach (var ma in new[] { "M1", "n1" })
+                {
+                    Assert.Contains(chu, x => x.Lop == "KT-KYHIEU-LOP" && x.NoiDung == ma);
+                    Assert.Contains(chu, x => x.Lop != "KT-KYHIEU-LOP" && x.NoiDung == ma); // dòng trong bảng cấu tạo
+                }
+                Assert.Contains(chu, x => x.NoiDung == "XƯỞNG SẢN XUẤT");
+                Assert.Contains(chu, x => x.NoiDung == "CẤU TẠO");
+                Assert.DoesNotContain(chu, x => x.Lop == "KT-CHITIET");
             }
-            // Mặt cắt ngang có cầu trục, ray, vai cột.
-            var mc1 = new MatCat(m, c, new TuyChonMatBang(), 0).Tao();
-            Assert.Contains(mc1.ThucThe, t => t.Lop == "KT-CAUTRUC-MC");
-            var cd = mc1.ThucThe.OfType<Chu>().Where(x => x.Lop == "KT-COTCAO").Select(x => x.NoiDung).ToList();
-            Assert.Contains(cd, s => s.Contains(TenCaoDo.DinhRay));
-            Assert.Contains(cd, s => s.Contains(TenCaoDo.VaiCot));
             // Mặt cắt dọc có giằng cột.
-            var mc2 = new MatCat(m, c, new TuyChonMatBang(), 1).Tao();
-            Assert.Contains(mc2.ThucThe, t => t.Lop == "KT-GIANG");
+            Assert.Contains(new MatCat(m, c, new TuyChonMatBang(), 0).Tao().ThucThe, t => t.Lop == "KT-GIANG");
+            // Mặt cắt ngang có cầu trục, ray, vai cột, độ dốc mái.
+            var mc = new MatCat(m, c, new TuyChonMatBang(), 1).Tao();
+            Assert.Contains(mc.ThucThe, t => t.Lop == "KT-CAUTRUC-MC");
+            var nd = mc.ThucThe.OfType<Chu>().Select(x => x.NoiDung).ToList();
+            Assert.Contains(nd, s => s.StartsWith("+") && s.Contains(TenCaoDo.DinhRay));
+            Assert.Contains(nd, s => s.StartsWith("+") && s.Contains(TenCaoDo.VaiCot));
+            Assert.Equal(2, nd.Count(s => s == "SLOPE i=10%"));
+        }
+
+        /// <summary>Mặt bằng mái và mặt đứng theo bản vẽ mẫu: canopy trên mọi cửa xe, thang lên mái, ống thoát nước có đường dẫn; mặt đứng không ghi mã cửa.</summary>
+        [Fact]
+        public void MaiVaMatDung_TheoMau()
+        {
+            var m = DungMau("mau5_btct_2tang_78x33.json");
+            var c = ChuanBanVe.MacDinh();
+            Assert.Empty(m.KheNhiet);
+            Assert.DoesNotContain(m.Cot, x => x.TaiKheNhiet);
+            var ds = CacToMoc3(m, c);
+            Assert.All(ds, to => Assert.Empty(KiemTraBanVe.KiemTra(to, c)));
+            var mai = ds[0];
+            Assert.Equal("MẶT BẰNG KIẾN TRÚC MÁI", mai.Ten);
+            int cuaXe = m.KienTruc.Cua.Count(x => x.LaCuaXe && x.Tang == 1);
+            Assert.Equal(cuaXe, PhuKienMau.Canopy(m, c).Count);
+            Assert.Equal(cuaXe, mai.ThucThe.OfType<DaTuyen>().Count(d => d.Lop == "KT-CANOPY" && d.Kin));
+            Assert.Contains(mai.ThucThe, t => t.Lop == "KT-THANGSAT");
+            Assert.Contains(mai.ThucThe.OfType<Chu>(), x => x.NoiDung.StartsWith("ỐNG THOÁT NƯỚC MÁI"));
+            var maCua = m.KienTruc.Cua.Select(x => x.Ma).ToHashSet();
+            var tieuDe = new[] { "TƯỜNG TÔN", "TƯỜNG XÂY GẠCH, CAO 1500MM" };
+            foreach (var to in ds.Skip(1).Take(4))
+            {
+                var chu = to.ThucThe.OfType<Chu>().Select(x => x.NoiDung).ToList();
+                Assert.All(tieuDe, t => Assert.Contains(chu, x => x.StartsWith(t)));
+                Assert.DoesNotContain(chu, x => maCua.Contains(x));
+            }
+            // Thang lên mái nhìn chính diện ở đúng một mặt dọc nhà.
+            Assert.Single(ds.Skip(1).Take(4), to => to.ThucThe.OfType<Chu>().Any(x => x.NoiDung == "THANG THÉP LÊN MÁI"));
         }
     }
 }

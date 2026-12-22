@@ -38,6 +38,7 @@ namespace NhaXuong.Tests
             Assert.Equal("NT-TRUC", LopXuat(c, "KT-TRUC"));
             Assert.Equal("NT-CUA", LopXuat(c, "KT-CUA"));
             Assert.Equal("NT-CUA CUON", LopXuat(c, "KT-CUA-CUON"));
+            Assert.Equal("NT-CUA SO", LopXuat(c, "KT-CUA-SO"));
             // Lớp NT- chỉ chứa đúng loại đối tượng của nó, không lẫn chữ, kích thước.
             Assert.DoesNotContain(c.Layer, l => l.TenXuat!.StartsWith("NT-") && (l.Ten.Contains("DIM") || l.Ten.Contains("CHU") || l.Ten.Contains("KICHTHUOC")));
         }
@@ -47,7 +48,11 @@ namespace NhaXuong.Tests
         {
             var truc = Dung(LoaiKhung.Btct).LuoiTruc.TrucNgangChinh.Select(t => t.ToaDo).ToList();
             Assert.Equal(9, truc.Count);
-            Assert.All(truc.Zip(truc.Skip(1), (a, b) => b - a), d => Assert.Equal(9750, d, 3));
+            // 78 m phủ bì tường: các bước giữa đều nhau, trục biên lùi vào 220 như bản vẽ mẫu.
+            var buoc = truc.Zip(truc.Skip(1), (a, b) => b - a).ToList();
+            Assert.All(buoc.Skip(1).Take(6), d => Assert.Equal(9750, d, 3));
+            Assert.Equal(9530, buoc[0], 3);
+            Assert.Equal(9530, buoc[7], 3);
         }
 
         [Fact]
@@ -57,8 +62,8 @@ namespace NhaXuong.Tests
             var to = new MatBangKienTruc(m, c, new TuyChonMatBang { Ngay = "01/01/2027" }).Tao();
             var xuong = Assert.Single(to.ThucThe.OfType<DaTuyen>(), d => d.Lop == "KT-VUNG-XUONG");
             Assert.True(xuong.Kin);
-            Assert.Equal(78440, xuong.Dinh.Max(p => p.X) - xuong.Dinh.Min(p => p.X), 3);
-            Assert.Equal(33440, xuong.Dinh.Max(p => p.Y) - xuong.Dinh.Min(p => p.Y), 3);
+            Assert.Equal(78000, xuong.Dinh.Max(p => p.X) - xuong.Dinh.Min(p => p.X), 3);
+            Assert.Equal(33000, xuong.Dinh.Max(p => p.Y) - xuong.Dinh.Min(p => p.Y), 3);
             Assert.Equal(m.KienTruc.NhieuTang!.Buong.Count, to.ThucThe.OfType<DaTuyen>().Count(d => d.Lop == "KT-THANG-BAO"));
             // Bảng ký hiệu vật liệu không được nằm trên lớp tường, kẻo phần mềm PCCC nhận nhầm thành tường.
             Assert.All(to.ThucThe.OfType<DaTuyen>().Where(d => d.Lop is "KT-TUONG" or "KT-TUONG-BAO"),

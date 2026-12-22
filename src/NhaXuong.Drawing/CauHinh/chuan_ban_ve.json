@@ -347,7 +347,7 @@
     },
     {
       "ten": "KT-CUA-SO",
-      "tenXuat": "11.DTC-CUA",
+      "tenXuat": "NT-CUA SO",
       "mau": 25,
       "kieuNet": "Continuous",
       "netIn": 18,
@@ -384,6 +384,86 @@
       "kieuNet": "Continuous",
       "netIn": 25,
       "moTa": "Vách thạch cao, vách khác bị cắt"
+    },
+    {
+      "ten": "KT-MD-TRUC",
+      "tenXuat": "8.DTC-TRUC",
+      "mau": 5,
+      "kieuNet": "NX_TRUC",
+      "netIn": 9,
+      "moTa": "Đường trục và đường cao độ trên mặt đứng, mặt cắt, mặt bằng mái"
+    },
+    {
+      "ten": "KT-COTCAO-CHU",
+      "tenXuat": "17.DTC-TEXT",
+      "mau": 3,
+      "kieuNet": "Continuous",
+      "netIn": 18,
+      "moTa": "Số cao độ trên mặt đứng, mặt cắt"
+    },
+    {
+      "ten": "KT-KYHIEU-LOP",
+      "tenXuat": "16.DTC-KYHIEU",
+      "mau": 7,
+      "kieuNet": "Continuous",
+      "netIn": 13,
+      "moTa": "Ký hiệu lớp cấu tạo M1, S1, n1"
+    },
+    {
+      "ten": "KT-MD-CHAN",
+      "tenXuat": "9.DTC-HATCH-DAC",
+      "mau": 8,
+      "kieuNet": "Continuous",
+      "netIn": 9,
+      "moTa": "Chân tường xây tô đặc trên mặt đứng"
+    },
+    {
+      "ten": "KT-KINH",
+      "tenXuat": "9.DTC-HATCH",
+      "mau": 251,
+      "kieuNet": "Continuous",
+      "netIn": 9,
+      "moTa": "Nét phản quang của kính"
+    },
+    {
+      "ten": "KT-CANOPY",
+      "tenXuat": "4.DTC-MANH",
+      "mau": 9,
+      "kieuNet": "Continuous",
+      "netIn": 13,
+      "moTa": "Mái canopy trên cửa cuốn"
+    },
+    {
+      "ten": "KT-THANGSAT",
+      "tenXuat": "3.DTC-THAY",
+      "mau": 7,
+      "kieuNet": "Continuous",
+      "netIn": 13,
+      "moTa": "Thang thép lên mái"
+    },
+    {
+      "ten": "KT-MC-BTCT",
+      "tenXuat": "2.DTC-BTCT",
+      "mau": 2,
+      "kieuNet": "Continuous",
+      "netIn": 35,
+      "moTa": "Sàn, dầm, cột bê tông trên mặt cắt"
+    },
+    {
+      "ten": "KT-MC-DIA",
+      "tenXuat": "16.DTC-KYHIEU-LOP",
+      "mau": 4,
+      "kieuNet": "Continuous",
+      "netIn": 50,
+      "moTa": "Mũi tên ký hiệu lớp cấu tạo M1, S1, n1"
+    },
+    {
+      "ten": "KT-MAI-VIEN",
+      "tenXuat": "14.DTC-TON-PK",
+      "mau": 4,
+      "kieuNet": "Continuous",
+      "netIn": 25,
+      "moTa": "Úp nóc, diềm, máng xối trên mái"
     },
     {
       "ten": "KT-COTCAO-MB",
@@ -942,6 +1022,16 @@
     "banKinhTrong": 3.012,
     "doanNoi": 1.27,
     "khoangCachDenKichThuoc": 4.0
+  },
+  "matDung": {
+    "canopy": true,
+    "canopyVuon": 2000,
+    "canopyCao": 650,
+    "canopyCachCua": 500,
+    "canopyVuotCua": 1400,
+    "thangLenMai": true,
+    "thangRong": 750,
+    "ghiChuTrat": "LỚP TRÁT TƯỜNG MÁC 75#, DÀY 15MM, SƠN 1 LỚP LÓT, 2 LỚP PHỦ"
   },
   "matBang": {
     "khoangCachDenNha": 19.35,

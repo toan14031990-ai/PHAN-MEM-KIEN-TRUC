@@ -10,6 +10,8 @@ namespace NhaXuong.Core.CauHinh
     {
         public DangMai DangMotNhip { get; set; } = DangMai.HaiMaiDoc;
         public DangMai DangNhieuNhip { get; set; } = DangMai.NhieuNhipMangXoiGiua;
+        /// <summary>Nhà nhiều nhịp rộng tới mức này (mm) thì mặc định dùng một mái hai dốc trùm cả nhà, không có máng xối giữa.</summary>
+        public double RongHaiMaiDocToiDa { get; set; } = 36000;
         public KieuDiemMai DiemMai { get; set; } = KieuDiemMai.VuonMai;
         public double VuonMai { get; set; } = 300;
         public double VuonMaiHoi { get; set; } = 200;

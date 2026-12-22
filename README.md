@@ -10,7 +10,7 @@ nên bản vẽ, tính toán, mô hình ETABS/Revit và khối lượng luôn kh
 **Mốc 2 – mặt bằng kiến trúc:** tường bao, vách, cửa (tự bố trí + kiểm tra), khối văn phòng nhiều tầng, nền và ngoài nhà;
 xuất bộ tờ *MẶT BẰNG KIẾN TRÚC*, *MẶT BẰNG TẦNG n KHỐI VĂN PHÒNG*, *THỐNG KÊ CỬA*.
 **Mốc 3 – mái, mặt đứng, mặt cắt:** mái (dạng, độ dốc, vươn mái/sênô, cửa trời, tấm lấy sáng, vật liệu), máng xối và ống thoát nước
-tự bố trí, cao độ tự tính, kiểm tra khe hở cầu trục; xuất *MẶT BẰNG MÁI*, 4 *MẶT ĐỨNG*, *MẶT CẮT 1-1* (ngang) và *2-2* (dọc).
+tự bố trí, cao độ tự tính, kiểm tra khe hở cầu trục; xuất *MẶT BẰNG KIẾN TRÚC MÁI*, 4 *MẶT ĐỨNG*, *MẶT CẮT A-A* (dọc) và *B-B* (ngang).
 **Mốc 4 – tải trọng và tổ hợp (luồng B):** dự án `NhaXuong.Structural` lập tĩnh tải, hoạt tải, gió, cầu trục lên từng khung ngang
 và tổ hợp tải trọng theo TCVN 2737:2023 (chưa giải khung); lệnh `nhaxuong taitrong` xuất Excel + CSV để kiểm tra tay.
 **Mốc 5 – xuất hồ sơ:** khung tên mẫu công ty tự điền, tự xếp các bản vẽ lên tờ A1/A3 (chọn tỷ lệ 1:100/1:150/1:200, tách hình lớn
@@ -170,7 +170,7 @@ Tuỳ chọn của lệnh `ve`:
 | `--ngay dd/MM/yyyy` | Ngày ghi trong khung tên |
 
 Lệnh `ve` xuất cả bộ tờ: `<ten>_MB-DINH-VI.dxf`, `<ten>_MB-KIEN-TRUC.dxf`, `<ten>_MB-VP-TANG-<n>.dxf` (khi có văn phòng),
-`<ten>_MB-MAI.dxf`, `<ten>_MAT-DUNG-1…4.dxf`, `<ten>_MAT-CAT-1-1.dxf`, `<ten>_MAT-CAT-2-2.dxf`, `<ten>_CT-THANG-<ma>.dxf` (mỗi cầu thang một tờ chi tiết), `<ten>_THONG-KE-CUA.dxf`.
+`<ten>_MB-MAI.dxf`, `<ten>_MAT-DUNG-1…4.dxf`, `<ten>_MAT-CAT-A-A.dxf`, `<ten>_MAT-CAT-B-B.dxf`, `<ten>_CT-THANG-<ma>.dxf` (mỗi cầu thang một tờ chi tiết), `<ten>_THONG-KE-CUA.dxf`.
 Cầu thang vẽ trên mặt bằng kiến trúc / mặt bằng từng tầng văn phòng (bậc, đường cắt, LÊN/XUỐNG, cao độ) và trỏ sang tờ chi tiết.
 Vị trí mặt cắt và hướng nhìn mặt đứng lấy đúng ký hiệu đặt trên mặt bằng kiến trúc; mọi cao độ đọc từ cùng một mô hình mái.
 
@@ -719,10 +719,18 @@ Tên layer theo bộ lệnh NT để phần mềm PCCC mở ra là nhận dạng
 | Cột | `NT-COT` |
 | Vách panel / vách khác | `NT-VACH PANEL` / `NT-VACH KHAC` |
 | Trục | `NT-TRUC` |
-| Cửa đi / cửa cuốn (block) | `NT-CUA` / `NT-CUA CUON` |
+| Cửa đi / cửa cuốn / cửa sổ, lá chớp (block) | `NT-CUA` / `NT-CUA CUON` / `NT-CUA SO` |
 | Vùng xưởng tường gạch / vùng thang bộ (đa tuyến kín) | `NT-XUONG (GACH)` / `NT-THANG` |
 
 Vùng văn phòng, WC, ram dốc, xưởng vách tôn: điền tên lớp vào `matBang.vungNhanDang` trong `chuan_ban_ve.json` là vẽ; để trống thì không vẽ.
+
+**Kích thước phủ bì** (`khoiNha.baoChe.tinhPhuBi`): chiều dài, chiều rộng nhập là mép ngoài tường; các bước chia đều, trục biên lùi vào đúng khoảng
+mép tường đến trục (78 m → 220 · 9530 · 9750 … 9530 · 220). Công trình lập từ mẫu / nhập nhanh bật sẵn; tệp cũ không có khoá này vẫn tính theo tim trục.
+Công trình mới cũng không tự đặt khe nhiệt, cột đôi (`khoiNha.kheNhiet.cheDo` = `Khong`), chỉ cảnh báo khi vượt giới hạn.
+
+**Mặt bằng mái, mặt đứng, mặt cắt** trình bày theo bản vẽ mẫu: cao độ bên trái có đường suốt hình, kích thước cửa / trục / tổng phía dưới, chân tường tô đặc,
+mái canopy trên cửa xe, thang thép lên mái, ký hiệu lớp M1 / S1 / n1 với bảng cấu tạo. Canopy và thang chỉnh ở mục `matDung` của `chuan_ban_ve.json`.
+Nhà nhiều nhịp rộng tới 36 m dùng một mái hai dốc trùm cả nhà (`rongHaiMaiDocToiDa` trong `kien_truc.json`).
 
 ## Thay chuẩn công ty
 

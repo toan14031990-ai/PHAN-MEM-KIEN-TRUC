@@ -15,7 +15,11 @@
     "caoDoDinhCot": 13000,
     "doDocMai": 10,
     "baoChe": {
-      "mepNgoaiDenTruc": 220
+      "mepNgoaiDenTruc": 220,
+      "tinhPhuBi": true
+    },
+    "kheNhiet": {
+      "cheDo": "Khong"
     },
     "nhieuTang": {
       "soTang": 2,

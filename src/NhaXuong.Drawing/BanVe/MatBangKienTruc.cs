@@ -924,7 +924,7 @@ namespace NhaXuong.Drawing.BanVe
                 if (ct.CauTruc.Count > 0) dong.Add("Nét đứt trong nhịp có cầu trục: dầm cầu trục và tim ray; Q là sức nâng, Lk là nhịp cầu trục; khối chữ nhật ở hai đầu ray là chặn cuối ray.");
                 foreach (var (i, d) in _m.KetCau.DoanChay.Where(x => !x.Doan.SuotNha))
                     dong.Add($"Cầu trục nhịp {ct.CauTruc[i].Nhip} chạy {d.MoTa}, dừng trước khối văn phòng (chặn cuối ray cách trục {(d.DungDau ? d.TrucDau : d.TrucCuoi)} {DinhDang.Mm(Math.Abs(d.DungDau ? d.XChanDau - d.X0 : d.X1 - d.XChanCuoi))}).");
-                dong.Add("Ký hiệu mặt cắt 1-1, 2-2 và mặt đứng: xem các tờ mặt đứng, mặt cắt.");
+                dong.Add("Ký hiệu mặt cắt A-A, B-B và mặt đứng: xem các tờ mặt đứng, mặt cắt.");
                 if (NT != null)
                 {
                     dong.Add($"Xưởng {NT.SoTang} tầng: sàn BTCT dày {NT.DaySan:0} mm, cốt sàn " + string.Join("; ", NT.San.Select(x => $"tầng {x.Tang} {CaoDo(x.Z)}")) +

@@ -114,7 +114,7 @@
   "khoiNha.chieuRong": {
    "nhan": "NHẬP CHIỀU RỘNG",
    "donVi": "mm",
-   "goiY": "Tổng chiều rộng nhà, ví dụ 90000 = 90 m. Phần mềm tự chia nhịp đều theo Nhịp mong muốn"
+   "goiY": "Tổng chiều rộng phủ bì tường, ví dụ 90000 = 90 m. Phần mềm tự chia nhịp đều theo Nhịp mong muốn"
   },
   "khoiNha.nhipMongMuon": {
    "nhan": "Nhịp mong muốn",
@@ -134,7 +134,7 @@
   "khoiNha.chiaBuoc.chieuDaiTong": {
    "nhan": "NHẬP CHIỀU DÀI",
    "donVi": "mm",
-   "goiY": "Ví dụ dài 150 m: 150000. Phần mềm tự chia bước cột theo Bước cột mong muốn"
+   "goiY": "Tổng chiều dài phủ bì tường. Ví dụ dài 150 m: 150000. Phần mềm tự chia bước cột theo Bước cột mong muốn"
   },
   "khoiNha.chiaBuoc.buocMongMuon": {
    "nhan": "BƯỚC CỘT",
@@ -210,6 +210,11 @@
    "nhan": "Mép ngoài bao che đến trục",
    "donVi": "mm",
    "goiY": ""
+  },
+  "khoiNha.baoChe.tinhPhuBi": {
+   "nhan": "Chiều dài, chiều rộng tính phủ bì tường",
+   "donVi": "",
+   "goiY": "Bật: kích thước nhập là mép ngoài tường, trục biên lùi vào trong. Tắt: nhập theo tim trục biên"
   },
   "khoiNha.baoChe.vatLieuTuong": {
    "nhan": "Vật liệu tường",

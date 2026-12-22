@@ -80,6 +80,9 @@ namespace NhaXuong.Core.MoHinh
     {
         /// <summary>Khoảng cách từ trục biên đến mặt ngoài bao che, mm.</summary>
         public double MepNgoaiDenTruc { get; set; } = 200;
+        /// <summary>Chiều dài, chiều rộng nhà nhập theo phủ bì tường: các bước chia đều theo kích thước phủ bì,
+        /// trục biên lùi vào trong đúng khoảng mép ngoài bao che đến trục. false = nhập theo tim trục biên.</summary>
+        public bool TinhPhuBi { get; set; }
         public string VatLieuTuong { get; set; } = "";
         public string VatLieuMai { get; set; } = "";
     }
