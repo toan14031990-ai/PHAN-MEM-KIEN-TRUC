@@ -92,6 +92,7 @@ namespace NhaXuong.UngDung.DongBo
         private void RutVach()
         {
             var viec = new List<(ViecVach V, string MoTa, HinhDaKhop H)>();
+            var buong = new List<(string Ma, int Vach, double Tim, double Cu, HinhDaKhop H)>();
             foreach (var h in _hinh.Where(h => LaMatBang(h) && h.NetPm.Any(n => n.Nguon?.DoiTuong is TuongDinhVi)))
             {
                 if (!h.Moi.Any(n => LaLopTuong(n.Lop)) && !h.Mat.Any(n => n.Nguon?.DoiTuong is TuongDinhVi)) continue;
@@ -117,8 +118,26 @@ namespace NhaXuong.UngDung.DongBo
                     Cuoi = m.Ngang ? new ToaDoKhaiBao { X = Tron(m.B), Y = Tron(m.Tim) } : new ToaDoKhaiBao { X = Tron(m.Tim), Y = Tron(m.B) },
                     Day = Tron(m.Day), Tang = h.Hinh.Tang, VatLieu = goc?.VatLieu ?? VatLieuTheoLop(m.Lop) ?? VatLieuVach.GachRong, Cao = goc?.Cao ?? CaoVachMacDinh(h.Hinh.Tang),
                 };
+                // Vách buồng thang thoát nạn: dời vách thì thang bên trong đổi theo.
+                var buongDoi = new HashSet<string>();
                 foreach (var (p, m) in mat)
                 {
+                    if (BuongCua(p.W!) is not { } bt || m.Sum(k => k.B - k.A) < 0.5 * p.Dai) continue;
+                    var nhom = moi.Where(q => !dungMoi.Contains(q) && q.Ngang == p.Ngang && Math.Abs(q.Day - p.Day) <= 3 && Math.Abs(q.Tim - p.Tim) is > 3 and <= 3000 && Math.Min(q.B, p.B + 3000) > Math.Max(q.A, p.A - 3000)
+                            && q.Lop.Equals(p.Lop, StringComparison.OrdinalIgnoreCase))
+                        .GroupBy(q => Math.Round(q.Tim)).Where(g => g.Sum(q => q.Dai) >= 0.5 * p.Dai).OrderBy(g => Math.Abs(g.Key - p.Tim)).FirstOrDefault();
+                    if (nhom == null) continue;
+                    foreach (var x in nhom) { dungMoi.Add(x); foreach (var n in x.Net) _daHieu.Add(n); }
+                    buong.Add((bt.Ma, bt.Vach, Tron(nhom.First().Tim), p.Tim, h)); buongDoi.Add(bt.Ma);
+                }
+                foreach (var (p, m) in mat)
+                {
+                    if (BuongCua(p.W!) is { } bt && buongDoi.Contains(bt.Ma))
+                    {
+                        // Vách kề kéo dài, thu ngắn theo vách vừa dời: phần mềm tự nối.
+                        foreach (var x in moi.Where(x => !dungMoi.Contains(x) && x.CungDuong(p) && x.A < p.B + 3000 && x.B > p.A - 3000).ToList()) { dungMoi.Add(x); foreach (var n in x.Net) _daHieu.Add(n); }
+                        continue;
+                    }
                     int? i = Regex.Match(p.W!.Nguon, @"^kienTruc\.vachNgan\[(\d+)\]$") is { Success: true } k ? int.Parse(k.Groups[1].Value) : null;
                     var noiThem = moi.Where(x => !dungMoi.Contains(x) && x.CungDuong(p) && (Math.Abs(x.A - p.B) <= 3 || Math.Abs(x.B - p.A) <= 3)).ToList();
                     if (m.Count == 0 && (noiThem.Count == 0 || i == null)) continue;
@@ -155,10 +174,22 @@ namespace NhaXuong.UngDung.DongBo
                     viec.Add((new ViecVach { Moi = v }, $"Thêm vách {TenVatLieu(v.VatLieu)} dày {v.Day:0}, dài {Mm(x.Dai)}, cao {Mm(v.Cao)} (tạm lấy), từ ({Mm(v.Dau!.X)}, {Mm(v.Dau.Y)}) đến ({Mm(v.Cuoi!.X)}, {Mm(v.Cuoi.Y)}), tầng {v.Tang}", h));
                 }
             }
+            foreach (var g in buong.GroupBy(x => (x.Ma, x.Vach)))
+            {
+                double cu = g.First().Cu, tim = Chon($"Vách VT-{g.Key.Ma}-{g.Key.Vach}", g.Select(x => (x.Tim, x.H)), true)!.Value, d = tim - cu;
+                ThayDoi.Add(new ThayDoi
+                {
+                    Loai = LoaiThayDoi.Vach, Buong = new ViecBuong { Ma = g.Key.Ma, Vach = g.Key.Vach, Tim = tim }, Hinh = TenHinh(g.Select(x => x.H)),
+                    MoTa = $"Vách {(g.Key.Vach == 3 ? "trong" : "đầu")} buồng thang {g.Key.Ma} dời {MoTaDoi(g.Key.Vach == 3 ? 0 : d, g.Key.Vach == 3 ? d : 0)}, thang và mọi tầng đổi theo",
+                });
+            }
             // Mặt bằng xưởng và mặt bằng văn phòng cùng vẽ một vách: gộp.
             foreach (var g in viec.GroupBy(x => (x.V.ChiSo, x.V.Moi == null, x.V.Moi == null ? "" : $"{x.V.Moi.Tang}|{x.V.Moi.Dau!.X:0}|{x.V.Moi.Dau.Y:0}|{x.V.Moi.Cuoi!.X:0}|{x.V.Moi.Cuoi.Y:0}")))
                 ThayDoi.Add(new ThayDoi { Loai = LoaiThayDoi.Vach, Vach = g.First().V, MoTa = g.First().MoTa, Hinh = TenHinh(g.Select(x => x.H)) });
         }
+
+        private static (string Ma, int Vach)? BuongCua(TuongDinhVi w) =>
+            Regex.Match(w.Ma, @"^VT-(TN\d+)-([123])$") is { Success: true } k ? (k.Groups[1].Value, int.Parse(k.Groups[2].Value)) : null;
 
         private double CaoVachMacDinh(int tang)
         {

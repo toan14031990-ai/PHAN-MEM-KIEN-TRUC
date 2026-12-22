@@ -23,6 +23,7 @@ namespace NhaXuong.UngDung.DongBo
         internal ViecCot? Cot;
         internal ViecVach? Vach;
         internal ViecCua? Cua;
+        internal ViecBuong? Buong;
         public override string ToString() => $"{MoTa} ({Hinh})";
     }
 
@@ -52,6 +53,8 @@ namespace NhaXuong.UngDung.DongBo
     internal sealed class ViecTruc { public Truc T = null!; public double ToaDo; }
     internal sealed class ViecCaoDo { public string Ten = ""; public double ZCu, Z; }
     internal sealed class ViecCot { public CotDinhVi? Goc; public Diem2? Moi; }
+    /// <summary>Dời một vách (1, 2: hai đầu; 3: vách trong) của buồng thang thoát nạn tới tim mới, theo gốc 1-A của bản vẽ cũ.</summary>
+    internal sealed class ViecBuong { public string Ma = ""; public int Vach; public double Tim; }
     internal sealed class ViecVach { public int? ChiSo; public VachNganKhaiBao? Moi; }
 
     /// <summary>Chỗ sửa của một cửa: ô nào null là không sửa. Toạ độ theo gốc 1-A của bản vẽ cũ, Z là cao độ đáy cửa so với ±0.000.</summary>

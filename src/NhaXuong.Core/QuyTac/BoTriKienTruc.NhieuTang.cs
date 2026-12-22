@@ -379,17 +379,20 @@ namespace NhaXuong.Core.QuyTac
                     for (int o = 0; o < soO; o++) daDung.Add((chon + o) * 2 + (phia > 0 ? 0 : 1));
 
                     // Vế thang song song mặt dọc (U theo X), vế lên sát tường bao.
-                    double yCuoi = yM + phia * rong, yVach = yCuoi + phia * V / 2;
+                    string ma = "TN" + (++so);
+                    double xaCua = xa, xbCua = xb;   // cửa đứng yên khi người dùng dời vách đầu buồng thang
+                    var (mauT, rongT, sDauT, hoNghi) = (mau, rong, sDau, 0.0);
+                    if (_kt.SuaTay?.BuongThang.FirstOrDefault(b => b.Ma == ma) is { } sb)
+                        DoiVachBuong(sb, nt, hMax, phia, dauNho, !satHoi || dauNho, !satHoi || !dauNho, dai, ref xa, ref xb, ref mauT, ref rongT, ref sDauT, ref hoNghi);
+                    double yCuoi = yM + phia * rongT, yVach = yCuoi + phia * V / 2;
                     var u = new Diem2(dauNho ? 1 : -1, 0);
                     var v = new Diem2(0, phia);
-                    var goc = new Diem2(dauNho ? xa - sDau : xb + sDau, yM);
-                    string ma = "TN" + (++so);
+                    var goc = new Diem2(dauNho ? xa - sDauT : xb + sDauT, yM);
                     // Góc nhà: tường hồi khép buồng thang nên chiếu nghỉ kéo tới sát tường hồi, không để hở lỗ sau chiếu nghỉ.
-                    var mauT = mau;
-                    double hoCn = satHoi ? Math.Abs(xHoi - (dauNho ? xb : xa)) : 0;
+                    double hoCn = hoNghi + (satHoi ? Math.Abs(xHoi - (dauNho ? xb : xa)) : 0);
                     if (hoCn > 1)
                     {
-                        mauT = MauThangThoatNan(nt);
+                        if (mauT == mau) mauT = MauThangThoatNan(nt);
                         mauT.ChieuNghi ??= new ChieuNghiKhaiBao();
                         mauT.ChieuNghi.Sau = Math.Max(mauT.ChieuNghi.Sau ?? 0, mauT.RongVe!.Value) + hoCn;
                     }
@@ -407,7 +410,7 @@ namespace NhaXuong.Core.QuyTac
                     // Cửa chống cháy từ sàn vào chiếu tới ở mọi tầng, mở vào buồng thang; tầng 1 có cửa ra thẳng ngoài nhà cũng ở chiếu tới.
                     double rCua = Math.Min(_kt.MauCua.CuaDi.Rong ?? 1200, QuyTacNhieuTang.SauChieuToi - 500), hCua = _kt.MauCua.CuaDi.Cao ?? 2200;
                     // Hai cửa thẳng hàng trong bề sâu chiếu tới; vướng cột giữa (thang chiếm nhiều bước cột) thì dời dần về phía vế thang.
-                    double XCua(double cach) => dauNho ? xa + cach + rCua / 2 : xb - cach - rCua / 2;
+                    double XCua(double cach) => Math.Min(Math.Max(dauNho ? xaCua + cach + rCua / 2 : xbCua - cach - rCua / 2, xa + 50 + rCua / 2), xb - 50 - rCua / 2);
                     bool CuaVuongCot(double x) => _cot.Any(q => Math.Abs(q.Y - m.ToaDoTruc) < 1500 && Math.Abs(q.X - x) < q.KichThuocX / 2 + rCua / 2 + 100);
                     double xCua = XCua(250);
                     for (double cach = 250; cach <= QuyTacNhieuTang.SauChieuToi - rCua - 100; cach += 50) if (!CuaVuongCot(XCua(cach))) { xCua = XCua(cach); break; }
@@ -429,6 +432,36 @@ namespace NhaXuong.Core.QuyTac
                     }
                 }
             }
+        }
+
+        /// <summary>Dời các vách buồng thang theo chỗ sửa tay. Thang giữ nguyên chỗ nếu còn lọt, không thì nhích theo vách; chỗ dôi theo chiều dài
+        /// chia cho chiếu tới và chiếu nghỉ, theo chiều sâu thì nới (thu) hai vế, phần vế không nới được nữa thành giếng thang.</summary>
+        private void DoiVachBuong(SuaBuongThangKhaiBao sb, NhieuTangKhaiBao nt, double hMax, int phia, bool dauNho, bool coVach1, bool coVach2, double dai,
+            ref double xa, ref double xb, ref CauThangKhaiBao mau, ref double rong, ref double sDau, ref double hoNghi)
+        {
+            const double veToiThieu = 1200;
+            double n0 = xa + (coVach1 ? sb.Vach1 : 0), n1 = xb + (coVach2 ? sb.Vach2 : 0), sau = phia * sb.Vach3;
+            double noi = sau > 0 ? Math.Min(sau / 2, Math.Max(0, n1 - n0 - dai)) : sau / 2;
+            var m = MauThangThoatNan(nt);
+            double ve = m.RongVe!.Value + noi, gieng = m.GiengThang!.Value + sau - 2 * noi;
+            string o = "kienTruc.suaTay.buongThang";
+            if (ve < veToiThieu - 0.5)
+            {
+                _tb.CanhBao(o, $"Buồng thang {sb.Ma}: vách trong dời làm vế thang chỉ còn rộng {DinhDang.Mm(ve)}, dưới {DinhDang.Mm(veToiThieu)}. Giữ buồng thang như phần mềm bố trí.");
+                return;
+            }
+            m.RongVe = ve; m.GiengThang = gieng;
+            var (d, r, s) = KichThuocThang(m, hMax);
+            if (n1 - n0 < d - 1)
+            {
+                _tb.CanhBao(o, $"Buồng thang {sb.Ma}: lòng buồng thang còn dài {DinhDang.Mm(n1 - n0)}, thang cần {DinhDang.Mm(d)}. Giữ buồng thang như phần mềm bố trí.");
+                return;
+            }
+            double a = Math.Max(n0, Math.Min(xa, n1 - d)), duDau = a - n0, duCuoi = Math.Max(0, n1 - a - d);
+            double duToi = dauNho ? duDau : duCuoi;
+            hoNghi = dauNho ? duCuoi : duDau;
+            m.SauChieuToi += duToi;
+            mau = m; rong = r; sDau = s - duToi; xa = n0; xb = n1;
         }
 
         /// <summary>Đặt một cửa sổ lấy sáng buồng thang trên tường bao từ hoành độ <paramref name="x0"/> theo hướng <paramref name="huong"/>, tránh cột và nằm gọn trong tầng.</summary>

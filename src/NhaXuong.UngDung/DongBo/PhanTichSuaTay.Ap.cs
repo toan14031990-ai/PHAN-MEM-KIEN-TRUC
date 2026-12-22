@@ -31,6 +31,7 @@ namespace NhaXuong.UngDung.DongBo
             ApCaoDo(ct, chon.Where(t => t.CaoDo != null).Select(t => t.CaoDo!).ToList(), kq);
             bool doiKhung = truc.Count > 0 || chon.Any(t => t.CaoDo != null);
             if (truc.Count > 0) GiuOThang(ct);
+            ApBuong(ct, chon.Where(t => t.Buong != null).Select(t => t.Buong!).ToList(), gocMoi);
             if (doiKhung && _ct.KienTruc?.SuaTay != null) ChuyenSuaTayCu(ct, gocMoi);
             ApVach(ct, chon.Where(t => t.Vach != null).Select(t => t.Vach!).ToList(), gocMoi);
 
@@ -40,7 +41,7 @@ namespace NhaXuong.UngDung.DongBo
             // Dựng lại sau khi dời cột: cửa tự bố trí tránh cột nên có thể đã nhích theo.
             if (chon.Any(t => t.Cot != null)) { m1 = Dung(ct, kq); if (m1 == null) return kq; }
             ApCua(m1, st, chon.Where(t => t.Cua != null).Select(t => t.Cua!).ToList(), gocMoi, truc.Count > 0);
-            if (st.Cua.Count == 0 && st.Cot.Count == 0 && st.OThang.Count == 0) ct.KienTruc.SuaTay = null;
+            if (st.Cua.Count == 0 && st.Cot.Count == 0 && st.OThang.Count == 0 && st.BuongThang.Count == 0) ct.KienTruc.SuaTay = null;
 
             var d = DungCt(ct);
             var cu = new HashSet<string>(DungCt(_ct).ThongBao.Select(t => t.NoiDung));
@@ -147,6 +148,23 @@ namespace NhaXuong.UngDung.DongBo
             if (moi != null && !cu.SequenceEqual(moi)) (ct.KienTruc!.SuaTay ??= new SuaTayKhaiBao()).OThang = cu;
         }
 
+        /// <summary>Ghi đoạn dời vách buồng thang so với chỗ phần mềm đặt sau khi đã dời trục; vách đi theo trục thì không còn gì phải ghi.</summary>
+        private void ApBuong(CongTrinh ct, List<ViecBuong> viec, Diem2 goc)
+        {
+            if (viec.Count == 0 || Dung(ct, new KetQuaDongBo()) is not { } m) return;
+            var st = ct.KienTruc!.SuaTay ??= new SuaTayKhaiBao();
+            foreach (var v in viec)
+            {
+                if (m.KienTruc.Tuong.FirstOrDefault(w => w.Ma == $"VT-{v.Ma}-{v.Vach}") is not { } w) continue;
+                double d = v.Vach == 3 ? v.Tim - goc.Y - w.Dau.Y : v.Tim - goc.X - w.Dau.X;
+                if (Math.Abs(d) <= 2) continue;
+                var b = st.BuongThang.FirstOrDefault(q => q.Ma == v.Ma);
+                if (b == null) st.BuongThang.Add(b = new SuaBuongThangKhaiBao { Ma = v.Ma });
+                if (v.Vach == 1) b.Vach1 = Math.Round(b.Vach1 + d, 1); else if (v.Vach == 2) b.Vach2 = Math.Round(b.Vach2 + d, 1); else b.Vach3 = Math.Round(b.Vach3 + d, 1);
+            }
+            st.BuongThang.RemoveAll(b => Math.Abs(b.Vach1) <= 2 && Math.Abs(b.Vach2) <= 2 && Math.Abs(b.Vach3) <= 2);
+        }
+
         /// <summary>Chỗ của một điểm sau khi lưới trục đổi: nằm giữa hai trục nào thì giãn theo hai trục đó.</summary>
         private static Diem2 TheoTruc(MoHinhDaDung a, MoHinhDaDung b, Diem2 p)
         {
@@ -186,8 +204,8 @@ namespace NhaXuong.UngDung.DongBo
         private void ChuyenSuaTayCu(CongTrinh ct, Diem2 goc)
         {
             var st = ct.KienTruc!.SuaTay!;
-            var cu = Chep(_ct); cu.KienTruc!.SuaTay = new SuaTayKhaiBao { OThang = cu.KienTruc.SuaTay!.OThang };
-            var moi = Chep(ct); moi.KienTruc!.SuaTay = new SuaTayKhaiBao { OThang = st.OThang };
+            var cu = Chep(_ct); cu.KienTruc!.SuaTay = new SuaTayKhaiBao { OThang = cu.KienTruc.SuaTay!.OThang, BuongThang = cu.KienTruc.SuaTay.BuongThang };
+            var moi = Chep(ct); moi.KienTruc!.SuaTay = new SuaTayKhaiBao { OThang = st.OThang, BuongThang = st.BuongThang };
             var a = DungCt(cu).MoHinh; var b = DungCt(moi).MoHinh;
             if (a == null || b == null) return;
             foreach (var s in st.Cot)

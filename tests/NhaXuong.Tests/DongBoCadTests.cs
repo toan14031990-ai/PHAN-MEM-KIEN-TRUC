@@ -270,16 +270,54 @@ namespace NhaXuong.Tests
             Assert.Single(p.ThayDoi); Assert.Empty(k.ChuaHieu);
         }
 
-        [Fact]
-        public void BuongThang_DoiVach_BaoRoKhongLangLe()
+        /// <summary>Dời riêng nét của một vách buồng thang trên mặt bằng tầng 1.</summary>
+        private static void DoiVachThang(BanVeXuat x, string ma, double dx, double dy)
         {
-            var ct = Mau("mau5_btct_2tang_78x33"); var x = Xuat(ct); var d = x.Dich(MB);
-            var w = x.M.KienTruc.Tuong.First(q => q.Ma == "VT-TN2-1");
-            var net = x.Doc.Entities.Polylines2D.Where(l => l.Vertexes.All(v => Math.Abs(v.Position.X - d.X - w.Dau.X) <= w.Day / 2 + 1 && v.Position.Y - d.Y >= Math.Min(w.Dau.Y, w.Cuoi.Y) - 1 && v.Position.Y - d.Y <= Math.Max(w.Dau.Y, w.Cuoi.Y) + 1)).ToList();
+            var d = x.Dich(MB); var w = x.M.KienTruc.Tuong.First(q => q.Ma == ma);
+            double t = w.Day / 2 + 1, x0 = Math.Min(w.Dau.X, w.Cuoi.X) - (w.Ngang ? 1 : t), x1 = Math.Max(w.Dau.X, w.Cuoi.X) + (w.Ngang ? 1 : t), y0 = Math.Min(w.Dau.Y, w.Cuoi.Y) - (w.Ngang ? t : 1), y1 = Math.Max(w.Dau.Y, w.Cuoi.Y) + (w.Ngang ? t : 1);
+            var net = x.Doc.Entities.Polylines2D.Where(l => l.Vertexes.All(v => v.Position.X - d.X >= x0 && v.Position.X - d.X <= x1 && v.Position.Y - d.Y >= y0 && v.Position.Y - d.Y <= y1)).ToList();
             Assert.NotEmpty(net);
-            foreach (var l in net) foreach (var v in l.Vertexes) v.Position = new Vector2(v.Position.X - 500, v.Position.Y);
+            foreach (var l in net) foreach (var v in l.Vertexes) v.Position = new Vector2(v.Position.X + dx, v.Position.Y + dy);
+        }
+
+        [Theory]
+        [InlineData(1, -500, 0)] [InlineData(2, 400, 0)] [InlineData(3, 0, -300)] [InlineData(3, 0, 300)]
+        public void BuongThang_DoiVach_ThangVaMoiTangTheo(int so, double dx, double dy)
+        {
+            // Bước cột 12 m để hai bên buồng thang còn chỗ dời vách.
+            var ct = Mau("mau5_btct_2tang_78x33"); ct.KhoiNha.ChiaBuoc = null; ct.KhoiNha.BuocCot = Enumerable.Repeat(12000.0, 6).ToList();
+            var x = Xuat(ct); string ma = $"VT-TN2-{so}";
+            DoiVachThang(x, ma, dx, dy);
+            var (p, k) = DongBo(ct, x);
+            Assert.Single(p.ThayDoi); Assert.Contains("buồng thang TN2", p.ThayDoi[0].MoTa);
+            Assert.DoesNotContain(k.ThongBao, t => t.NoiDung.Contains("Giữ buồng thang"));
+            var m = MoHinhMoi(k);
+            foreach (var w in x.M.KienTruc.Tuong.Where(q => q.Ma.StartsWith("VT-", StringComparison.Ordinal)))
+            {
+                var n = m.KienTruc.Tuong.First(q => q.Ma == w.Ma); bool doi = w.Ma == ma;
+                if (w.Ngang) Assert.Equal(w.Dau.Y + (doi ? dy : 0), n.Dau.Y, 0); else Assert.Equal(w.Dau.X + (doi ? dx : 0), n.Dau.X, 0);
+            }
+            // Thang lọt trong buồng, chiếu nghỉ và chiếu tới kín hai đầu; cửa đi theo vách trong.
+            var b = m.KienTruc.NhieuTang!.Buong.First(q => q.Ma == "TN2"); const double V = QuyTacNhieuTang.DayVachThang;
+            foreach (var th in m.KienTruc.CauThang.Where(q => q.Ma == "TN2"))
+            {
+                var h = th.HopBao;
+                Assert.Equal(b.X0 + V, h.X0, 0); Assert.Equal(b.X1 - V, h.X1, 0); Assert.Equal(b.Y0 + V, h.Y0, 0); Assert.Equal(b.Y1, h.Y1, 0);
+            }
+            foreach (var c in x.M.KienTruc.Cua.Where(q => q.Tuong!.Ma == "VT-TN2-3")) CuaTai(m, c.Tam.X, c.Tam.Y + (so == 3 ? dy : 0), c.Tang);
+            // Nhập lại bản vẽ mới xuất: không còn gì để sửa.
+            var (p2, k2) = DongBo(k.CongTrinh!, Xuat(k.CongTrinh!));
+            Assert.Empty(p2.ThayDoi); Assert.Empty(k2.ChuaHieu);
+        }
+
+        [Fact]
+        public void BuongThang_DoiVachQuaHep_GiuThangVaCanhBao()
+        {
+            var ct = Mau("mau5_btct_2tang_78x33"); var x = Xuat(ct);
+            DoiVachThang(x, "VT-TN2-3", 0, 900);
             var (_, k) = DongBo(ct, x);
-            Assert.Contains(k.ChuaHieu, t => t.MoTa.Contains("VT-TN2-1"));
+            Assert.Contains(k.ThongBao, t => t.NoiDung.Contains("Giữ buồng thang"));
+            Assert.Equal(x.M.KienTruc.Tuong.First(w => w.Ma == "VT-TN2-3").Dau.Y, MoHinhMoi(k).KienTruc.Tuong.First(w => w.Ma == "VT-TN2-3").Dau.Y, 0);
         }
 
         [Fact]
