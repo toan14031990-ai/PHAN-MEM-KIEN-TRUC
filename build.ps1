@@ -53,6 +53,11 @@ if ($AcadDir) {
     $thamSo += "-p:AcadDir=$AcadDir"
 }
 
+# Mã ứng dụng của máy chủ tài khoản không nằm trong kho mã; thiếu thì bản cài không đăng nhập được.
+if (-not $env:NHAXUONG_MA_UNG_DUNG -and -not (Test-Path (Join-Path $goc 'ma_ung_dung.txt'))) {
+    throw "Thiếu mã ứng dụng. Tạo tệp ma_ung_dung.txt ở thư mục gốc, ghi giá trị APP_TOKEN trong may_chu/wrangler.toml của kho andromeda."
+}
+
 if ($KiemThu) {
     Buoc 'Chạy test (NhaXuong.Tests, NhaXuong.Structural.Tests)'
     & dotnet test (Join-Path $goc 'tests/NhaXuong.Tests') -c $CauHinh -nologo
