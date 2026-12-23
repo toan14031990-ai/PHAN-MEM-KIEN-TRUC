@@ -1,0 +1,129 @@
+using System;
+using System.Collections.Generic;
+using System.Drawing;
+using System.Globalization;
+using System.Linq;
+using System.Windows.Forms;
+using NhaXuong.Core.CauHinh;
+using NhaXuong.Core.GiaoDien;
+using NhaXuong.Core.MoHinh;
+using NhaXuong.Core.QuyTac;
+
+namespace NhaXuong.GiaoDien
+{
+    internal sealed partial class TrinhDungO
+    {
+        private Label? _ketQuaChia, _phanKhac, _caoDo;
+        private readonly Dictionary<string, Label> _coCua = new();
+
+        /// <summary>Dựng trang duy nhất của giao diện gọn theo <c>trangGon</c> trong nhan_truong.json.</summary>
+        public Control DungTrangGon(TrangGon trang)
+        {
+            var luong = new FlowLayoutPanel { Dock = DockStyle.Fill, FlowDirection = FlowDirection.TopDown, WrapContents = false, AutoScroll = true, Padding = new Padding(6), BackColor = SystemColors.Window };
+            var mau = Color.FromArgb(0, 70, 160);
+            _rongOChinh = 250;
+            _coKhaiBao = null;
+            _noiBat.Clear();
+            _coCua.Clear();
+            _ketQuaChia = null;
+            // Khối kiến trúc để trống thì tạo rỗng, kết quả như chưa khai (như các trang "hiện sẵn").
+            var ct = _pa.CongTrinh;
+            ct.KienTruc ??= new KienTruc();
+            ct.KienTruc.ChieuCaoTuong.TuongBao ??= QuyTacKienTruc.MacDinh().TuongBaoMacDinh.PhanXay.Cao;
+            var goc = _pa.Goc();
+            foreach (var nhom in trang.Nhom)
+            {
+                bool to = nhom.NhapTang;
+                var khung = new GroupBox { Text = nhom.Ten, AutoSize = true, AutoSizeMode = AutoSizeMode.GrowAndShrink, Padding = new Padding(8, 4, 8, 6), Margin = new Padding(0, 2, 4, 6),
+                    MinimumSize = new Size(570, 0), Font = new Font("Segoe UI", 10f, FontStyle.Bold), ForeColor = mau, BackColor = to ? Color.FromArgb(232, 241, 255) : SystemColors.Window };
+                var bang = new TableLayoutPanel { ColumnCount = 3, AutoSize = true, AutoSizeMode = AutoSizeMode.GrowAndShrink, Location = new Point(8, 22), Margin = new Padding(0) };
+                int h = to ? ThemOLoaiCot(bang, 0, mau) : 0;
+                foreach (var dong in nhom.Dong) h = ThemDongGon(bang, h, dong, goc, to, mau);
+                if (to) h = ThemOTang(bang, h, mau);
+                if (nhom.Dong.Any(d => d.O.Contains(KichThuocCoBan.BuocCot)))
+                {
+                    _ketQuaChia = new Label { AutoSize = true, Margin = new Padding(3, 5, 3, 2), Font = new Font("Segoe UI", 9.5f, FontStyle.Italic), ForeColor = Color.FromArgb(90, 90, 90) };
+                    bang.Controls.Add(_ketQuaChia, 0, h); bang.SetColumnSpan(_ketQuaChia, 3);
+                }
+                khung.Controls.Add(bang);
+                luong.Controls.Add(khung);
+            }
+            _phanKhac = new Label { AutoSize = true, MaximumSize = new Size(560, 0), Margin = new Padding(4, 4, 4, 4), Font = new Font("Segoe UI", 9f), ForeColor = Color.FromArgb(160, 100, 0) };
+            luong.Controls.Add(_phanKhac);
+            return luong;
+        }
+
+        private int ThemDongGon(TableLayoutPanel bang, int h, DongGon dong, NutTruong goc, bool to, Color mau)
+        {
+            var hang = new FlowLayoutPanel { AutoSize = true, WrapContents = false, Margin = new Padding(0) };
+            NutTruong? dau = null;
+            string tenDau = "", donVi = "";
+            foreach (var dd in dong.O)
+            {
+                Control o;
+                string tip;
+                if (KichThuocCoBan.LaKichThuoc(dd))
+                {
+                    o = DungOKichThuoc(dd);
+                    tenDau = tenDau == "" ? _pa.Nhan.Nhan(dd, dd) : tenDau; donVi = _pa.Nhan.DonVi(dd); tip = _pa.Nhan.GoiY(dd);
+                }
+                else
+                {
+                    var n = goc.Tim(dd);
+                    if (n == null || !n.LaODon) continue; // thuộc phần đang tắt (vd chưa có văn phòng)
+                    dau ??= n;
+                    o = DungO(n);
+                    tenDau = tenDau == "" ? n.Nhan : tenDau; donVi = n.DonVi;
+                    tip = n.GoiY + (n.CoTheTrong ? "\nĐể trống = phần mềm tự chọn." : "");
+                }
+                if (hang.Controls.Count > 0) hang.Controls.Add(new Label { Text = "×", AutoSize = true, Margin = new Padding(2, 5, 2, 0), Font = new Font("Segoe UI", 10f) });
+                o.Font = new Font("Segoe UI", to ? 13f : 11f, FontStyle.Bold);
+                o.ForeColor = mau;
+                if (o is TextBox or ComboBox) o.Width = to ? _rongOChinh : dong.O.Count > 1 ? 78 : dau?.Kieu == KieuTruong.Chu ? 340 : 120;
+                o.Margin = new Padding(3);
+                _tip.SetToolTip(o, tip.Trim());
+                OTheoDuongDan[dd] = o;
+                hang.Controls.Add(o);
+            }
+            if (hang.Controls.Count == 0) return h;
+            var nhan = new Label { Text = dong.Nhan != "" ? dong.Nhan : tenDau, AutoSize = false, Width = to ? 250 : 200, Height = to ? 34 : 28, TextAlign = ContentAlignment.MiddleLeft, Margin = new Padding(3, 2, 3, 2),
+                Font = new Font("Segoe UI", to ? 12f : 10f, to ? FontStyle.Bold : FontStyle.Regular), ForeColor = to ? mau : SystemColors.ControlText };
+            var dv = new Label { Text = donVi, AutoSize = true, Margin = new Padding(3, to ? 10 : 8, 3, 0), Font = new Font("Segoe UI", to ? 11f : 9f), ForeColor = to ? mau : Color.DimGray };
+            int cat = dong.O[0].LastIndexOf('.');
+            if (cat > 0 && dong.O[0].StartsWith("kienTruc.mauCua.", StringComparison.Ordinal)) _coCua[dong.O[0].Substring(0, cat)] = dv;
+            bang.Controls.Add(nhan, 0, h); bang.Controls.Add(hang, 1, h); bang.Controls.Add(dv, 2, h);
+            return h + 1;
+        }
+
+        private TextBox DungOKichThuoc(string dd)
+        {
+            var k = _pa.CongTrinh.KhoiNha;
+            string Chu() => KichThuocCoBan.Doc(k, dd)?.ToString("0.###", CultureInfo.InvariantCulture) ?? "";
+            var tb = new TextBox { Text = Chu() };
+            tb.Validating += (_, _) =>
+            {
+                if (tb.Text.Trim() == Chu()) { _loi.SetError(tb, ""); return; }
+                var l = KichThuocCoBan.Ghi(k, dd, tb.Text);
+                _loi.SetError(tb, l ?? "");
+                if (l == null) { tb.Text = Chu(); _pa.DanhDauDaSua(); }
+            };
+            tb.KeyDown += (_, e) => { if (e.KeyCode == Keys.Enter) { e.SuppressKeyPress = true; tb.FindForm()?.SelectNextControl(tb, true, true, true, true); } };
+            return tb;
+        }
+
+        /// <summary>Cập nhật các dòng "phần mềm tự tính" trên trang gọn sau mỗi lần dựng mô hình (null = dữ liệu còn lỗi).</summary>
+        public void CapNhatTrangGon(MoHinhDaDung? m)
+        {
+            if (_ketQuaChia != null) _ketQuaChia.Text = m == null ? "" : "→ " + KichThuocCoBan.KetQuaChia(m);
+            if (_caoDo is { IsDisposed: false }) _caoDo.Text = MoTaCaoDo(_pa.CongTrinh.KhoiNha);
+            foreach (var kv in _coCua)
+            {
+                string? co = m == null ? null : KichThuocCoBan.CuaDangDung(m, kv.Key);
+                kv.Value.Text = m == null ? "mm" : co == null ? "mm (nhà này chưa có)" : $"mm (đang: {co})";
+            }
+            if (_phanKhac == null) return;
+            var khac = KichThuocCoBan.PhanKhongHien(_pa.CongTrinh);
+            _phanKhac.Text = khac.Count == 0 ? "" : "Phương án còn có: " + string.Join(", ", khac) + ". Sửa ở \"Thông số đầy đủ\".";
+        }
+    }
+}

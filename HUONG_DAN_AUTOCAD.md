@@ -67,6 +67,11 @@ Không muốn cài: gõ `NETLOAD` và chọn `dist\NhaXuong.bundle\Contents\NhaX
 
 ### Hộp thoại
 
+![Giao diện gọn](mau/ket_qua_moc13/00_giao_dien_gon.png)
+
+Mở lên là **giao diện gọn**: một trang với các số cơ bản của nhà xưởng (kích thước, số tầng, lưới cột, mái, tường, cửa). Ô cửa, ô nhịp để trống thì
+phần mềm tự chọn và ghi cỡ đang dùng bên cạnh. Nút **Thông số đầy đủ…** mở mọi trang mô tả dưới đây, **Về giao diện gọn** để quay lại; số đã nhập giữ nguyên.
+
 ![Hộp thoại](mau/ket_qua_moc13/01_mau_mo_ta.png)
 
 - **Mẫu & mô tả**: chọn một trong 13 mẫu xưởng (nhấp đúp để nạp), hoặc viết mô tả bằng chữ, ví dụ

@@ -225,7 +225,8 @@ namespace NhaXuong.Core.NhapNhanh
         {
             double lui = ChiaBuoc.LuiTrucBien(k);
             double dai = k.BuocCot is { Count: > 0 } bc ? bc.Sum() + 2 * lui : k.ChiaBuoc?.ChieuDaiTong ?? 0;
-            return TenMacDinh(k.Nhip.Sum() + 2 * lui, dai);
+            // Có nhập chiều rộng thì lấy ngay số đó: danh sách nhịp chỉ được chia lại ở lần dựng mô hình kế tiếp.
+            return TenMacDinh(k.ChieuRong is double w && w > 0 ? w : k.Nhip.Sum() + 2 * lui, dai);
         }
 
         /// <summary>

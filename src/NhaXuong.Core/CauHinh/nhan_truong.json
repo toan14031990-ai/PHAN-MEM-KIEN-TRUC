@@ -2238,6 +2238,41 @@
   "ketCau.cotThep",
   "kienTruc.suaTay"
  ],
+ "trangGon": {
+  "nhom": [
+   {
+    "ten": "Kích thước nhà",
+    "nhapTang": true,
+    "dong": [
+     { "nhan": "Chiều dài", "o": ["khoiNha.chiaBuoc.chieuDaiTong"] },
+     { "nhan": "Chiều rộng", "o": ["khoiNha.chieuRong"] }
+    ]
+   },
+   {
+    "ten": "Lưới cột và mái",
+    "dong": [
+     { "nhan": "Bước cột", "o": ["khoiNha.chiaBuoc.buocMongMuon"] },
+     { "nhan": "Nhịp (để trống = tự chia)", "o": ["khoiNha.nhipMongMuon"] },
+     { "nhan": "Độ dốc mái", "o": ["khoiNha.doDocMai"] }
+    ]
+   },
+   {
+    "ten": "Tường và cửa",
+    "dong": [
+     { "nhan": "Chiều cao tường xây", "o": ["kienTruc.chieuCaoTuong.tuongBao"] },
+     { "nhan": "Cửa cuốn (rộng × cao)", "o": ["kienTruc.mauCua.cuaCuon.rong", "kienTruc.mauCua.cuaCuon.cao"] },
+     { "nhan": "Cửa đi (rộng × cao)", "o": ["kienTruc.mauCua.cuaDi.rong", "kienTruc.mauCua.cuaDi.cao"] },
+     { "nhan": "Cửa sổ (rộng × cao)", "o": ["kienTruc.mauCua.cuaSo.rong", "kienTruc.mauCua.cuaSo.cao"] }
+    ]
+   },
+   {
+    "ten": "Khung tên",
+    "dong": [
+     { "o": ["thongTin.ten"] }
+    ]
+   }
+  ]
+ },
  "trang": [
   {
    "ten": "Công trình",

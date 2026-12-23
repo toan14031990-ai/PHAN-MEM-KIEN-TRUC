@@ -70,11 +70,9 @@ namespace NhaXuong.GiaoDien
             _hen.Tick += (_, _) => { _hen.Stop(); KiemTraVaXemTruoc(); };
             Shown += (_, _) =>
             {
-                // Đặt tỷ lệ chia sau khi form đã có kích thước thật: nhập liệu ~ 55 %, xem trước ~ 45 %.
-                _tach.SplitterDistance = (int)(_tach.Width * 0.55);
-                _tachPhai.SplitterDistance = (int)(_tachPhai.Height * 0.62);
+                // Đặt tỷ lệ chia sau khi form đã có kích thước thật; mở lên luôn là giao diện gọn.
                 if (_trangChinh != null) _tab.SelectedTab = _trangChinh;
-                DungLaiTatCa(); KiemTraVaXemTruoc();
+                DatCheDoGon(true); KiemTraVaXemTruoc();
             };
         }
 
@@ -88,6 +86,7 @@ namespace NhaXuong.GiaoDien
             // Trái: các trang nhập; phải: xem trước + kiểm tra
             var tach = _tach = new SplitContainer { Dock = DockStyle.Fill, Orientation = Orientation.Vertical };
             tach.Panel1.Controls.Add(_tab);
+            tach.Panel1.Controls.Add(_khungGon);
 
             var tachPhai = _tachPhai = new SplitContainer { Dock = DockStyle.Fill, Orientation = Orientation.Horizontal };
             var dauXem = new FlowLayoutPanel { Dock = DockStyle.Top, Height = 32, Padding = new Padding(2) };
@@ -136,7 +135,8 @@ namespace NhaXuong.GiaoDien
             _tab.SelectedIndexChanged += (_, _) => { if (_tab.SelectedTab != null && _canDung.Contains(_tab.SelectedTab)) DungTrang(_tab.SelectedTab); };
 
             Controls.Add(tach);
-            Controls.Add(DungKhungTuyChon());
+            Controls.Add(_khungTuyChon = DungKhungTuyChon());
+            SizeChanged += (_, _) => DatCaoKhungTuyChon();
             var ss = new StatusStrip();
             ss.Items.Add(_trangThai);
             Controls.Add(ss);
@@ -209,7 +209,7 @@ namespace NhaXuong.GiaoDien
         private readonly TextBox _tepChuan = new() { Width = 230 };
         private readonly TextBox _tepCua = new() { Width = 200 };
 
-        private Control DungKhungTuyChon()
+        private FlowLayoutPanel DungKhungTuyChon()
         {
             var k = new FlowLayoutPanel { Dock = DockStyle.Bottom, Height = 76, Padding = new Padding(6, 6, 6, 4), BackColor = Color.FromArgb(240, 244, 248), WrapContents = true };
             CheckBox O(string chu, bool gt, Action<bool> dat, string tip)
@@ -220,27 +220,28 @@ namespace NhaXuong.GiaoDien
                 k.Controls.Add(c);
                 return c;
             }
+            T An<T>(T c) where T : Control { _chiDayDu.Add(c); return c; } // chỉ hiện ở chế độ đầy đủ
             k.Controls.Add(new Label { Text = "Vẽ:", AutoSize = true, Font = new Font("Segoe UI", 9f, FontStyle.Bold), Margin = new Padding(3, 8, 3, 3) });
             O("Bộ kiến trúc", TuyChon.BoKienTruc, v => TuyChon.BoKienTruc = v, "Bìa, danh mục, ghi chú chung, mặt bằng, mặt đứng, mặt cắt, chi tiết thang, thống kê cửa (KT-01…)");
             O("Bộ kết cấu", TuyChon.BoKetCau, v => TuyChon.BoKetCau = v, "MB móng, chi tiết móng, định vị cột, khung ngang, kết cấu mái, giằng, liên kết, thép BTCT (KC-01…)");
-            O("Thiết kế tiết diện trước (TCVN 5575/5574)", TuyChon.ThietKeTietDien, v => TuyChon.ThietKeTietDien = v, "Bộ kết cấu vẽ theo tiết diện đã tính (như lệnh hosokc). Tắt: tiết diện sơ bộ, nhanh hơn.");
-            k.Controls.Add(new Label { Text = "Khổ giấy:", AutoSize = true, Margin = new Padding(8, 8, 3, 3) });
+            An(O("Thiết kế tiết diện trước (TCVN 5575/5574)", TuyChon.ThietKeTietDien, v => TuyChon.ThietKeTietDien = v, "Bộ kết cấu vẽ theo tiết diện đã tính (như lệnh hosokc). Tắt: tiết diện sơ bộ, nhanh hơn."));
+            k.Controls.Add(An(new Label { Text = "Khổ giấy:", AutoSize = true, Margin = new Padding(8, 8, 3, 3) }));
             foreach (var kg in _chuan.KhoGiay.Keys) _kho.Items.Add(kg);
             _kho.SelectedItem = _kho.Items.Contains(TuyChon.KhoGiay) ? TuyChon.KhoGiay : _kho.Items.Count > 0 ? _kho.Items[0] : null;
             _kho.SelectedIndexChanged += (_, _) => TuyChon.KhoGiay = (string)_kho.SelectedItem!;
-            k.Controls.Add(_kho);
-            O("Mỗi tờ một layout", TuyChon.TaoLayout, v => TuyChon.TaoLayout = v, "Mỗi tờ một layout khổ giấy thật, khung tên ở paper space, viewport đúng tỷ lệ. Tắt: chỉ vẽ hình vào model space.");
+            k.Controls.Add(An(_kho));
+            An(O("Mỗi tờ một layout", TuyChon.TaoLayout, v => TuyChon.TaoLayout = v, "Mỗi tờ một layout khổ giấy thật, khung tên ở paper space, viewport đúng tỷ lệ. Tắt: chỉ vẽ hình vào model space."));
             if (CheDoAutoCad)
             {
-                O("Giữ layer / kiểu chữ / kiểu dim / block có sẵn", TuyChon.GiuDinhNghiaCoSan, v => TuyChon.GiuDinhNghiaCoSan = v,
-                    "Bản vẽ đang mở tạo từ mẫu DWT của công ty: định nghĩa trùng tên trong bản vẽ được giữ nguyên, phần mềm chỉ thêm cái còn thiếu.");
-                O("Ghi đè layout trùng tên", TuyChon.GhiDeLayout, v => TuyChon.GhiDeLayout = v, "Tắt: layout mới thêm hậu tố (2) nếu đã có layout cùng tên.");
+                An(O("Giữ layer / kiểu chữ / kiểu dim / block có sẵn", TuyChon.GiuDinhNghiaCoSan, v => TuyChon.GiuDinhNghiaCoSan = v,
+                    "Bản vẽ đang mở tạo từ mẫu DWT của công ty: định nghĩa trùng tên trong bản vẽ được giữ nguyên, phần mềm chỉ thêm cái còn thiếu."));
+                An(O("Ghi đè layout trùng tên", TuyChon.GhiDeLayout, v => TuyChon.GhiDeLayout = v, "Tắt: layout mới thêm hậu tố (2) nếu đã có layout cùng tên."));
             }
             k.SetFlowBreak(k.Controls[k.Controls.Count - 1], true);
-            k.Controls.Add(new Label { Text = "Chuẩn trình bày công ty (.json):", AutoSize = true, Margin = new Padding(3, 8, 3, 3) });
+            k.Controls.Add(An(new Label { Text = "Chuẩn trình bày công ty (.json):", AutoSize = true, Margin = new Padding(3, 8, 3, 3) }));
             _tepChuan.Text = TuyChon.TepChuanBanVe ?? "";
             _tip.SetToolTip(_tepChuan, "Layer, kiểu nét, kiểu chữ, kiểu kích thước, khung tên. Để trống = chuẩn mặc định của phần mềm.");
-            k.Controls.Add(_tepChuan);
+            k.Controls.Add(An(_tepChuan));
             void NutChon(TextBox o)
             {
                 var chon = new Button { Text = "…", Width = 30 };
@@ -249,22 +250,23 @@ namespace NhaXuong.GiaoDien
                     using var d = new OpenFileDialog { Filter = "Tệp cấu hình (*.json)|*.json|Mọi tệp|*.*" };
                     if (d.ShowDialog(this) == DialogResult.OK) o.Text = d.FileName;
                 };
-                k.Controls.Add(chon);
+                k.Controls.Add(An(chon));
             }
             NutChon(_tepChuan);
-            k.Controls.Add(new Label { Text = "Thư viện block cửa (.json):", AutoSize = true, Margin = new Padding(8, 8, 3, 3) });
+            k.Controls.Add(An(new Label { Text = "Thư viện block cửa (.json):", AutoSize = true, Margin = new Padding(8, 8, 3, 3) }));
             _tepCua.Text = TuyChon.TepThuVienCua ?? "";
             _tip.SetToolTip(_tepCua, "Thư viện block cửa của công ty (thu_vien_cua.json trỏ tới tệp DWG / DXF chứa block). Để trống = block mặc định.");
-            k.Controls.Add(_tepCua);
+            k.Controls.Add(An(_tepCua));
             NutChon(_tepCua);
             var dem = new Label { AutoSize = true, Width = 40 };
-            k.Controls.Add(dem);
+            k.Controls.Add(An(dem));
             _nutVe.Click += (_, _) => Ve();
             var dong = new Button { Text = "Đóng", Width = 90, Height = 30 };
             dong.Click += (_, _) => { DialogResult = DialogResult.Cancel; Close(); };
             k.Controls.Add(_nutVe);
             k.Controls.Add(DungNutNhapCad());
             k.Controls.Add(dong);
+            k.Controls.Add(DungNutCheDo());
             CancelButton = dong;
             return k;
         }
@@ -289,6 +291,7 @@ namespace NhaXuong.GiaoDien
         {
             foreach (var p in _trang.Keys) _canDung.Add(p);
             _dung.OTheoDuongDan.Clear();
+            if (_cheDoGon) { DungTrangGon(); CapNhatTrangThai(); return; }
             if (_tab.SelectedTab != null && _canDung.Contains(_tab.SelectedTab)) DungTrang(_tab.SelectedTab);
             CapNhatTrangThai();
         }
@@ -392,6 +395,7 @@ namespace NhaXuong.GiaoDien
             _thongBao.Items.Clear();
             foreach (var t in KetQuaKiemTra.ThongBao.OrderByDescending(t => t.MucDo))
             {
+                if (_cheDoGon && t.MucDo == MucDo.ThongTin) continue; // giao diện gọn chỉ nêu lỗi và cảnh báo
                 var it = new ListViewItem(new[] { t.MucDo switch { MucDo.Loi => "LỖI", MucDo.CanhBao => "Cảnh báo", _ => "Thông tin" }, t.DuongDan, t.NoiDung }) { Tag = t.DuongDan };
                 it.ForeColor = t.MucDo == MucDo.Loi ? Color.FromArgb(200, 0, 0) : t.MucDo == MucDo.CanhBao ? Color.FromArgb(160, 100, 0) : Color.DimGray;
                 _thongBao.Items.Add(it);
@@ -406,7 +410,8 @@ namespace NhaXuong.GiaoDien
                 _chonHinh.Items.Clear();
                 foreach (var h in XemTruoc.CacHinh(KetQuaKiemTra.MoHinh!)) _chonHinh.Items.Add(h);
                 _chonHinh.EndUpdate();
-                _chonHinh.SelectedItem = chon != null && _chonHinh.Items.Contains(chon) ? chon : _chonHinh.Items[0];
+                _chonHinh.SelectedItem = chon != null && _chonHinh.Items.Contains(chon) ? chon
+                    : _cheDoGon && _chonHinh.Items.Contains(XemTruoc.HinhKienTruc) ? XemTruoc.HinhKienTruc : _chonHinh.Items[0];
                 VeXemTruoc();
             }
             else
@@ -418,6 +423,7 @@ namespace NhaXuong.GiaoDien
                 _xem.Hien(null, _chuan);
             }
             _nutVe.Enabled = KetQuaKiemTra.ThanhCong;
+            CapNhatGon();
             ToLoiTrenO();
         }
 
@@ -465,6 +471,9 @@ namespace NhaXuong.GiaoDien
         {
             // khoiNha.nhip[1] → ô khoiNha.nhip; cauTruc[0].caoDoDinhRay → ô của mục đang hiện, hoặc khung danh sách.
             string d = duongDan;
+            // Trang gọn không có ô danh sách nhịp / bước: lỗi của chúng chỉ về ô chiều rộng / bước cột.
+            if (_cheDoGon && d.StartsWith("khoiNha.nhip[", StringComparison.Ordinal)) d = KichThuocCoBan.Rong;
+            else if (_cheDoGon && d.StartsWith("khoiNha.buocCot", StringComparison.Ordinal)) d = KichThuocCoBan.BuocCot;
             while (d.Length > 0)
             {
                 if (_dung.OTheoDuongDan.TryGetValue(d, out var o)) return o;
@@ -478,6 +487,12 @@ namespace NhaXuong.GiaoDien
         private void DenOLoi()
         {
             if (_thongBao.SelectedItems.Count == 0 || _thongBao.SelectedItems[0].Tag is not string duong || duong == "") return;
+            if (_cheDoGon)
+            {
+                if (TimO(duong) is Control og) { og.Focus(); return; }
+                DatCheDoGon(false); // ô cần sửa không có trên trang gọn
+                KiemTraVaXemTruoc();
+            }
             string goc = duong.Split('.', '[')[0];
             // Chọn mục trong danh sách (cauTruc[1] → mục 2) trước khi dựng trang.
             var m = System.Text.RegularExpressions.Regex.Match(duong, @"^(.*?)\[(\d+)\]");

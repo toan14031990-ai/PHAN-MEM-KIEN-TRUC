@@ -151,9 +151,10 @@ namespace NhaXuong.UngDung
     /// <summary>Các hình xem trước trên hộp thoại (vẽ nhanh một tờ, không xếp hồ sơ).</summary>
     public static class XemTruoc
     {
+        public const string HinhKienTruc = "Mặt bằng kiến trúc";
         public static IReadOnlyList<string> CacHinh(MoHinhDaDung m)
         {
-            var ds = new List<string> { "Mặt bằng định vị", "Mặt bằng kiến trúc" };
+            var ds = new List<string> { "Mặt bằng định vị", HinhKienTruc };
             for (int t = 2; t <= (m.KienTruc.NhieuTang?.SoTang ?? 1); t++) ds.Add($"Mặt bằng tầng {t}");
             for (int t = 1; t <= (m.CongTrinh.KhoiVanPhong?.SoTang ?? 0); t++) ds.Add($"Mặt bằng văn phòng tầng {t}");
             ds.Add("Mặt bằng mái");

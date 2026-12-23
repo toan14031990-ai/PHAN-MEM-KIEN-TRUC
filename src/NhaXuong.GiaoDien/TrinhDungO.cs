@@ -15,7 +15,7 @@ namespace NhaXuong.GiaoDien
     /// mỗi ô đơn một dòng (nhãn – hộp nhập – đơn vị), mỗi danh sách một hộp danh sách + nút Thêm / Sao chép / Xoá + chi tiết mục chọn.
     /// Không viết tay từng ô: thêm thuộc tính vào mô hình là hộp thoại có ô mới (nhãn lấy từ nhan_truong.json).
     /// </summary>
-    internal sealed class TrinhDungO
+    internal sealed partial class TrinhDungO
     {
         private readonly PhuongAnNhap _pa;
         private readonly ToolTip _tip;
@@ -26,6 +26,8 @@ namespace NhaXuong.GiaoDien
         public event Action? CanDungLai;
 
         private const int RongNhan = 230, RongO = 210;
+        /// <summary>Bề rộng ô nhập trong khung ô chính (trang gọn dùng ô hẹp hơn).</summary>
+        private int _rongOChinh = 380;
         private readonly HashSet<string> _noiBat = new();
         private string? _coKhaiBao;
 
@@ -77,7 +79,7 @@ namespace NhaXuong.GiaoDien
             {
                 bool chon = k.LoaiKhung == loai;
                 var nut = new RadioButton { Text = ten, Checked = chon, Appearance = Appearance.Button, FlatStyle = FlatStyle.Flat, TextAlign = ContentAlignment.MiddleCenter,
-                    Width = 187, Height = 34, Margin = new Padding(3), Font = new Font("Segoe UI", 12f, FontStyle.Bold),
+                    Width = _rongOChinh / 2 - 3, Height = 34, Margin = new Padding(3), Font = new Font("Segoe UI", 12f, FontStyle.Bold),
                     ForeColor = chon ? Color.White : mau, BackColor = chon ? mau : Color.White };
                 nut.CheckedChanged += (_, _) =>
                 {
@@ -118,12 +120,13 @@ namespace NhaXuong.GiaoDien
             var cao = CacChieuCaoTang(k);
             bool thep = k.LoaiKhung == LoaiKhung.ThepTienChe;
             var caoDo = new Label { AutoSize = true, Margin = new Padding(3, 6, 3, 3), Font = new Font("Segoe UI", 10.5f, FontStyle.Italic), ForeColor = Color.FromArgb(90, 90, 90) };
+            _caoDo = caoDo;
             void CapNhatCaoDo() => caoDo.Text = MoTaCaoDo(k);
             CapNhatCaoDo();
             for (int i = 0; i < cao.Count; i++)
             {
                 int tang = i;
-                var o = new TextBox { Text = cao[i].ToString("0.###", System.Globalization.CultureInfo.InvariantCulture), Width = 380, Margin = new Padding(3),
+                var o = new TextBox { Text = cao[i].ToString("0.###", System.Globalization.CultureInfo.InvariantCulture), Width = _rongOChinh, Margin = new Padding(3),
                     Font = new Font("Segoe UI", 13f, FontStyle.Bold), ForeColor = mau };
                 bool tren = tang == cao.Count - 1;
                 _tip.SetToolTip(o, !tren ? "Từ mặt sàn tầng này đến mặt sàn tầng trên."
@@ -169,6 +172,7 @@ namespace NhaXuong.GiaoDien
                 Dock = DockStyle.Fill, FlowDirection = FlowDirection.TopDown, WrapContents = false, AutoScroll = true, Padding = new Padding(6),
             };
             var goc = _pa.Goc();
+            _rongOChinh = 380;
             _noiBat.Clear();
             var oChinh = trang.NoiBat.Select(d => goc.Tim(d)).Where(n => n != null && n.LaODon).ToList();
             // Ô đánh dấu "CÓ …" cho đối tượng tuỳ chọn (vd khối văn phòng): đặt to ở đầu trang.
@@ -207,7 +211,7 @@ namespace NhaXuong.GiaoDien
                     var nhan = new Label { Text = con!.Nhan, AutoSize = false, Width = 250, Height = 34, TextAlign = ContentAlignment.MiddleLeft, Margin = new Padding(3, 3, 3, 3),
                         Font = new Font("Segoe UI", 12f, FontStyle.Bold), ForeColor = mau };
                     var o = DungO(con);
-                    o.Font = new Font("Segoe UI", 13f, FontStyle.Bold); o.ForeColor = mau; o.Width = 380; o.Margin = new Padding(3, 3, 3, 3);
+                    o.Font = new Font("Segoe UI", 13f, FontStyle.Bold); o.ForeColor = mau; o.Width = _rongOChinh; o.Margin = new Padding(3, 3, 3, 3);
                     var dv = new Label { Text = con.DonVi, AutoSize = true, Font = new Font("Segoe UI", 11f, FontStyle.Regular), ForeColor = mau, Margin = new Padding(3, 10, 3, 3) };
                     string tip = (con.GoiY == "" ? "" : con.GoiY + "\n") + "Ô JSON: " + con.DuongDan;
                     _tip.SetToolTip(nhan, tip); _tip.SetToolTip(o, tip);
