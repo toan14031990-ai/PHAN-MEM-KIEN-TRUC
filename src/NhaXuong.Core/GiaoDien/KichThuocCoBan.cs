@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Globalization;
 using System.Linq;
+using NhaXuong.Core.CauHinh;
 using NhaXuong.Core.MoHinh;
 using NhaXuong.Core.QuyTac;
 
@@ -111,6 +112,65 @@ namespace NhaXuong.Core.GiaoDien
             var can = nhomCua.EndsWith(".cuaCuon", StringComparison.Ordinal) ? mau.CuaCuon : nhomCua.EndsWith(".cuaSo", StringComparison.Ordinal) ? mau.CuaSo : mau.CuaDi;
             var nhom = m.KienTruc.Cua.Where(c => ReferenceEquals(mau.Theo(c.Loai), can)).GroupBy(c => (c.Rong, c.Cao)).OrderByDescending(g => g.Count()).FirstOrDefault();
             return nhom == null ? null : FormattableString.Invariant($"{nhom.Key.Rong:0} × {nhom.Key.Cao:0}");
+        }
+
+        /// <summary>Điền vào ô trống của tường bao đúng số phần mềm đang dùng. Chiều dày lấy theo khoảng trục biên – mép ngoài đang có, nên lưới trục không dịch.</summary>
+        public static void DienTuongBao(CongTrinh ct)
+        {
+            var t = (ct.KienTruc ??= new KienTruc()).ChieuCaoTuong;
+            var md = QuyTacKienTruc.MacDinh().TuongBaoMacDinh;
+            double mep = ct.KhoiNha.BaoChe?.MepNgoaiDenTruc ?? 0;
+            // Cả bốn mặt đã khai riêng: số chung không còn tác dụng, nên hiện số các mặt đang dùng nhiều nhất.
+            var rieng = ct.KienTruc.TuongBao;
+            if (rieng.Where(x => x.TuTruc == null && x.DenTruc == null).Select(x => x.Truc).Distinct().Count() >= 4)
+            {
+                var xay = rieng.Where(CoXay).GroupBy(x => x.PhanXay.Cao).OrderByDescending(g => g.Count()).FirstOrDefault();
+                var tam = rieng.Where(CoTam).GroupBy(x => x.PhanTren.Loai).OrderByDescending(g => g.Count()).FirstOrDefault();
+                if (xay != null) t.TuongBao ??= xay.Key;
+                if (tam != null) t.TamTuongBao ??= tam.Key;
+            }
+            t.TuongBao ??= md.PhanXay.Cao;
+            if (mep is >= 100 and <= 330) t.DayTuongBao ??= mep;
+            t.TamTuongBao ??= md.PhanTren.Loai;
+        }
+
+        private static bool CoXay(TuongBaoKhaiBao t) => t.PhanXay is { Cao: > 0 };
+        private static bool CoTam(TuongBaoKhaiBao t) => t.PhanTren != null && t.PhanTren.Loai != LoaiTamBaoChe.Khong;
+
+        /// <summary>
+        /// Trang gọn chỉ có một ô tường bao cho cả nhà: số vừa đổi được chép sang các mặt đã khai riêng (mặt không xây, mặt không có tấm giữ nguyên).
+        /// <paramref name="cu"/>: số chung trước lần sửa; ô không đổi thì các mặt giữ số riêng.
+        /// </summary>
+        public static void ChepTuongBaoRaCacMat(CongTrinh ct, (double? Cao, double? Day, LoaiTamBaoChe? Tam) cu)
+        {
+            if (ct.KienTruc == null) return;
+            var moi = SoTuongBao(ct);
+            foreach (var t in ct.KienTruc.TuongBao)
+            {
+                if (moi.Cao is double cao && moi.Cao != cu.Cao && t.PhanXay != null && (CoXay(t) || t.PhanXay.Cao == cu.Cao)) t.PhanXay.Cao = cao;
+                if (moi.Day is double day && moi.Day != cu.Day && CoXay(t)) t.PhanXay.Day = day;
+                if (moi.Tam is LoaiTamBaoChe tam && moi.Tam != cu.Tam && CoTam(t))
+                {
+                    t.PhanTren.Loai = tam;
+                    t.PhanTren.Day = TamBaoCheKhaiBao.DayMacDinh(tam);
+                }
+            }
+        }
+
+        /// <summary>Ba số chung của tường bao ngoài: cao, dày phần xây, loại tấm phía trên.</summary>
+        public static (double? Cao, double? Day, LoaiTamBaoChe? Tam) SoTuongBao(CongTrinh ct)
+        {
+            var t = ct.KienTruc?.ChieuCaoTuong;
+            return (t?.TuongBao, t?.DayTuongBao, t?.TamTuongBao);
+        }
+
+        /// <summary>Tấm bao che phía trên tường xây đang dùng nhiều nhất, ví dụ "panel EPS dày 50"; null = không có.</summary>
+        public static string? TamDangDung(MoHinhDaDung m)
+        {
+            var w = m.KienTruc.Tuong.Where(x => x.Loai == LoaiTuong.BaoChe && x.LoaiTam != LoaiTamBaoChe.Khong).GroupBy(x => (x.LoaiTam, x.DayTam)).OrderByDescending(g => g.Count()).FirstOrDefault();
+            if (w == null) return null;
+            string ten = w.Key.LoaiTam switch { LoaiTamBaoChe.Ton1Lop => "tôn 1 lớp", LoaiTamBaoChe.PanelPu => "panel PU", LoaiTamBaoChe.PanelBongKhoang => "panel bông khoáng", _ => "panel EPS" };
+            return $"{ten} dày {w.Key.DayTam.ToString("0.##", CultureInfo.InvariantCulture)}";
         }
 
         private static double? Duong(double? v) => v is double x && x > 0 ? x : (double?)null;

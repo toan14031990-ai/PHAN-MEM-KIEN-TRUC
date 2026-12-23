@@ -72,6 +72,11 @@ Không muốn cài: gõ `NETLOAD` và chọn `dist\NhaXuong.bundle\Contents\NhaX
 Mở lên là **giao diện gọn**: một trang với các số cơ bản của nhà xưởng (kích thước, số tầng, lưới cột, mái, tường, cửa). Ô cửa, ô nhịp để trống thì
 phần mềm tự chọn và ghi cỡ đang dùng bên cạnh. Nút **Thông số đầy đủ…** mở mọi trang mô tả dưới đây, **Về giao diện gọn** để quay lại; số đã nhập giữ nguyên.
 
+Bên phải là **tờ tổng hợp**: mặt bằng, mặt đứng dọc, mặt đứng đầu hồi và mặt cắt ngang trên cùng một tờ. Sửa số ở bên trái là cả bốn hình vẽ lại.
+Nhà nhiều tầng: chọn mặt bằng từng tầng ở ô **Xem trước**; các hình riêng lẻ khác (mặt cắt dọc, mặt bằng mái…) cũng ở đó.
+
+**Tường bao ngoài**: nhập chiều dày × chiều cao phần xây (mặc định 220 × 1500), rồi chọn phía trên là **Tôn** hoặc **Panel**.
+
 ![Hộp thoại](mau/ket_qua_moc13/01_mau_mo_ta.png)
 
 - **Mẫu & mô tả**: chọn một trong 13 mẫu xưởng (nhấp đúp để nạp), hoặc viết mô tả bằng chữ, ví dụ

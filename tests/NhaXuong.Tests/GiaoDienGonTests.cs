@@ -5,6 +5,7 @@ using System.Linq;
 using NhaXuong.Core.GiaoDien;
 using NhaXuong.Core.LuuTru;
 using NhaXuong.Core.MoHinh;
+using NhaXuong.Core.QuyTac;
 using Xunit;
 
 namespace NhaXuong.Tests
@@ -98,6 +99,125 @@ namespace NhaXuong.Tests
             Assert.Equal("2 nhịp × 15 m  ·  12 bước cột × 6 m", KichThuocCoBan.KetQuaChia(kq.MoHinh!));
             Assert.NotNull(KichThuocCoBan.CuaDangDung(kq.MoHinh!, "kienTruc.mauCua.cuaCuon"));
             Assert.Empty(KichThuocCoBan.PhanKhongHien(pa.CongTrinh));
+        }
+
+        // ── Tường bao ngoài: dày × cao, phía trên tôn hoặc panel ──
+
+        private static MoHinhDaDung DungDuoc(PhuongAnNhap pa)
+        {
+            var kq = pa.KiemTra();
+            Assert.True(kq.ThanhCong, string.Join("\n", kq.ThongBao));
+            return kq.MoHinh!;
+        }
+
+        [Fact]
+        public void CongTrinhMoi_TuongBao220Cao1500_CotSatTuong_PhuBiGiuNguyen()
+        {
+            var m = DungDuoc(new PhuongAnNhap());
+            var bao = m.KienTruc.Tuong.Where(w => w.Loai == LoaiTuong.BaoChe).ToList();
+            Assert.All(bao, w => Assert.Equal((220.0, 1500.0, LoaiTamBaoChe.Ton1Lop), (w.Day, w.CaoXay, w.LoaiTam)));
+            // Mặt trong tường trùng trục biên: tim tường cách trục nửa chiều dày.
+            Assert.Equal(-110, bao.Where(w => w.Ngang).Min(w => w.Dau.Y), 3);
+            Assert.Equal(18000, m.LuoiTruc.ChieuRong + 440, 3);
+            Assert.Equal(48000, m.LuoiTruc.ChieuDai + 440, 3);
+        }
+
+        [Fact]
+        public void DoiDayTuong_LuoiTrucLui_PhuBiKhongDoi_GoiLaiKhongDoiThem()
+        {
+            var pa = new PhuongAnNhap();
+            pa.CongTrinh.KienTruc!.ChieuCaoTuong.DayTuongBao = 110;
+            DungDuoc(pa);
+            var m = DungDuoc(pa);
+            Assert.Equal(18000, m.LuoiTruc.ChieuRong + 220, 3);
+            Assert.Equal(48000, m.LuoiTruc.ChieuDai + 220, 3);
+            Assert.All(m.KienTruc.Tuong.Where(w => w.Loai == LoaiTuong.BaoChe), w => Assert.Equal(110, w.Day));
+            pa.CongTrinh.KienTruc.ChieuCaoTuong.DayTuongBao = 5;
+            Assert.Contains(pa.KiemTra().ThongBao, t => t.MucDo == NhaXuong.Core.KiemTra.MucDo.Loi && t.DuongDan == "kienTruc.chieuCaoTuong.dayTuongBao");
+        }
+
+        [Fact]
+        public void ChonPanel_DiVaoMoHinhVaBanVe()
+        {
+            var pa = new PhuongAnNhap();
+            pa.CongTrinh.KienTruc!.ChieuCaoTuong.TamTuongBao = LoaiTamBaoChe.PanelEps;
+            var m = DungDuoc(pa);
+            Assert.All(m.KienTruc.Tuong.Where(w => w.Loai == LoaiTuong.BaoChe), w => Assert.Equal((LoaiTamBaoChe.PanelEps, 50.0), (w.LoaiTam, w.DayTam)));
+            Assert.Equal("panel EPS dày 50", KichThuocCoBan.TamDangDung(m));
+            var ct = new NhaXuong.Drawing.BanVe.ChiTietMai(m, NhaXuong.Drawing.CauHinh.ChuanBanVe.MacDinh()).TaoTatCa().SelectMany(t => t.ThucThe).OfType<NhaXuong.Drawing.TrungGian.Chu>().Select(c => c.NoiDung).ToList();
+            Assert.Contains(ct, c => c.Contains("PANEL EPS DÀY 50"));
+            Assert.DoesNotContain(ct, c => c.Contains("TÔN TƯỜNG"));
+        }
+
+        [Theory]
+        [MemberData(nameof(CacMau))]
+        public void DienTuongBao_KhongDichLuoiTruc(string tep)
+        {
+            var a = DungMoHinh.Dung(Doc(Path.Combine(TroGiup.ThuMucMau, tep))).MoHinh!;
+            var ct = Doc(Path.Combine(TroGiup.ThuMucMau, tep));
+            KichThuocCoBan.DienTuongBao(ct);
+            var b = DungMoHinh.Dung(ct).MoHinh!;
+            Assert.Equal(a.LuoiTruc.TrucDoc.Select(t => t.ToaDo), b.LuoiTruc.TrucDoc.Select(t => t.ToaDo));
+            Assert.Equal(a.LuoiTruc.TrucNgang.Select(t => t.ToaDo), b.LuoiTruc.TrucNgang.Select(t => t.ToaDo));
+        }
+
+        [Fact]
+        public void PhuongAnKhaiRiengTungMat_TrangGonHienDungVaSuaDuocCaNha()
+        {
+            var ct = Doc(Path.Combine(TroGiup.ThuMucMau, "mau2_thep_2nhip_2x30x120.json"));
+            KichThuocCoBan.DienTuongBao(ct);
+            var cu = KichThuocCoBan.SoTuongBao(ct);
+            Assert.Equal(1200, cu.Cao);
+            Assert.Equal(LoaiTamBaoChe.PanelPu, cu.Tam);
+
+            // Không đổi gì: các mặt giữ số riêng (hồi panel EPS 75).
+            KichThuocCoBan.ChepTuongBaoRaCacMat(ct, cu);
+            Assert.Contains(ct.KienTruc!.TuongBao, t => t.PhanTren.Loai == LoaiTamBaoChe.PanelEps && t.PhanTren.Day == 75);
+
+            ct.KienTruc.ChieuCaoTuong.TamTuongBao = LoaiTamBaoChe.Ton1Lop;
+            ct.KienTruc.ChieuCaoTuong.TuongBao = 1500;
+            KichThuocCoBan.ChepTuongBaoRaCacMat(ct, cu);
+            Assert.All(ct.KienTruc.TuongBao, t => { Assert.Equal(LoaiTamBaoChe.Ton1Lop, t.PhanTren.Loai); Assert.Equal(0.45, t.PhanTren.Day); });
+            Assert.Equal(new double[] { 0, 1500 }, ct.KienTruc.TuongBao.Select(t => t.PhanXay.Cao).Distinct().OrderBy(x => x));
+        }
+
+        // ── Tờ tổng hợp của khung xem trước ──
+
+        [Theory]
+        [InlineData("mau1_thep_1nhip_24x72.json", 1)]
+        [InlineData("mau5_btct_2tang_78x33.json", 2)]
+        public void ToTongHop_BonHinhCungTyLe_MoiTangMotMuc(string tep, int soTang)
+        {
+            var m = DungMoHinh.Dung(Doc(Path.Combine(TroGiup.ThuMucMau, tep))).MoHinh!;
+            var c = NhaXuong.Drawing.CauHinh.ChuanBanVe.MacDinh();
+            var muc = NhaXuong.UngDung.XemTruoc.CacTongHop(m);
+            Assert.Equal(soTang, muc.Count);
+            Assert.Equal(muc, NhaXuong.UngDung.XemTruoc.CacHinh(m).Take(soTang));
+            foreach (var ten in muc)
+            {
+                var ds = NhaXuong.UngDung.XemTruoc.TaoTongHop(m, c, ten);
+                Assert.Equal(4, ds.Count);
+                Assert.Single(ds.Select(t => t.TyLe).Distinct());
+                string Chu(int i) => string.Join("|", ds[i].ThucThe.OfType<NhaXuong.Drawing.TrungGian.Chu>().Select(x => x.NoiDung));
+                Assert.Contains("MẶT BẰNG", Chu(0));
+                if (soTang > 1) Assert.Contains("TẦNG " + ten.Last(), Chu(0));
+                Assert.Contains("MẶT ĐỨNG TRỤC", Chu(1));
+                Assert.Contains("MẶT ĐỨNG TRỤC", Chu(2));
+                Assert.Contains("MẶT CẮT B-B", Chu(3));
+            }
+        }
+
+        [Theory]
+        [InlineData(0.6)]
+        [InlineData(1.2)]
+        [InlineData(2.5)]
+        public void XepTongHop_KhongChongHinh(double tyLeKhung)
+        {
+            var h = new List<(double W, double H)> { (90, 50), (88, 22), (42, 24), (40, 21) };
+            var p = NhaXuong.UngDung.XemTruoc.XepTongHop(h, tyLeKhung, 4);
+            for (int i = 0; i < 4; i++)
+                for (int j = i + 1; j < 4; j++)
+                    Assert.True(p[i].X + h[i].W <= p[j].X || p[j].X + h[j].W <= p[i].X || p[i].Y + h[i].H <= p[j].Y || p[j].Y + h[j].H <= p[i].Y, $"Hình {i} chồng hình {j}");
         }
     }
 }

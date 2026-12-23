@@ -96,7 +96,7 @@ namespace NhaXuong.GiaoDien
             vua.Click += (_, _) => _xem.VuaKhung();
             dauXem.Controls.Add(vua);
             dauXem.Controls.Add(new Label { Text = "lăn chuột: phóng · kéo: dời", AutoSize = true, ForeColor = Color.Gray, Margin = new Padding(6, 8, 0, 0) });
-            _chonHinh.SelectedIndexChanged += (_, _) => VeXemTruoc();
+            _chonHinh.SelectedIndexChanged += (_, _) => { if (!_dangNapHinh) VeXemTruoc(); };
             var khungXem = new Panel { Dock = DockStyle.Fill, BorderStyle = BorderStyle.FixedSingle };
             khungXem.Controls.Add(_xem);
             tachPhai.Panel1.Controls.Add(khungXem);
@@ -406,12 +406,14 @@ namespace NhaXuong.GiaoDien
                 _tomTat.Text = "✔ Mô hình dựng được: " + PhuongAnNhap.TomTat(KetQuaKiemTra.MoHinh!);
                 _tomTat.ForeColor = Color.FromArgb(0, 110, 40);
                 string? chon = _chonHinh.SelectedItem as string;
+                _dangNapHinh = true; // đổi danh sách không tự vẽ, vẽ một lần ở cuối
                 _chonHinh.BeginUpdate();
                 _chonHinh.Items.Clear();
                 foreach (var h in XemTruoc.CacHinh(KetQuaKiemTra.MoHinh!)) _chonHinh.Items.Add(h);
                 _chonHinh.EndUpdate();
                 _chonHinh.SelectedItem = chon != null && _chonHinh.Items.Contains(chon) ? chon
-                    : _cheDoGon && _chonHinh.Items.Contains(XemTruoc.HinhKienTruc) ? XemTruoc.HinhKienTruc : _chonHinh.Items[0];
+                    : chon != null && XemTruoc.LaTongHop(chon) || _cheDoGon ? _chonHinh.Items[0] : XemTruoc.HinhKienTruc;
+                _dangNapHinh = false;
                 VeXemTruoc();
             }
             else
@@ -420,7 +422,8 @@ namespace NhaXuong.GiaoDien
                 _tomTat.Text = $"✖ Dữ liệu có {n} lỗi – nhấp đúp vào dòng lỗi bên dưới để tới ô cần sửa.";
                 _tomTat.ForeColor = Color.FromArgb(200, 0, 0);
                 _xem.ThongDiep = "Chưa vẽ được: dữ liệu nhập còn lỗi.";
-                _xem.Hien(null, _chuan);
+                // Trang gọn vẽ theo từng phím gõ: số đang gõ dở thì giữ hình cũ, dòng đỏ bên dưới báo lỗi.
+                if (!_cheDoGon) _xem.Hien(null, _chuan);
             }
             _nutVe.Enabled = KetQuaKiemTra.ThanhCong;
             CapNhatGon();
@@ -433,7 +436,8 @@ namespace NhaXuong.GiaoDien
             try
             {
                 Cursor = Cursors.WaitCursor;
-                _xem.Hien(XemTruoc.Tao(KetQuaKiemTra.MoHinh!, _chuan, ten, TuyChon.KhoGiay), _chuan);
+                if (XemTruoc.LaTongHop(ten)) _xem.HienTongHop(XemTruoc.TaoTongHop(KetQuaKiemTra.MoHinh!, _chuan, ten), _chuan, ten == _hinhDangXem);
+                else _xem.Hien(XemTruoc.Tao(KetQuaKiemTra.MoHinh!, _chuan, ten, TuyChon.KhoGiay), _chuan);
             }
             catch (Exception ex) when (ex is ArgumentException or InvalidOperationException)
             {
@@ -441,7 +445,10 @@ namespace NhaXuong.GiaoDien
                 _xem.Hien(null, _chuan);
             }
             finally { Cursor = Cursors.Default; }
+            _hinhDangXem = ten;
         }
+        private string? _hinhDangXem;
+        private bool _dangNapHinh;
 
         private readonly Dictionary<Control, Color> _mauGoc = new();
 

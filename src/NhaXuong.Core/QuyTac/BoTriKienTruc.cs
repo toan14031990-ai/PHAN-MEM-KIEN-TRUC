@@ -113,6 +113,14 @@ namespace NhaXuong.Core.QuyTac
         private void DungTuongBao()
         {
             var macDinh = new TuongBaoKhaiBao { PhanXay = _q.TuongBaoMacDinh.PhanXay, PhanTren = _q.TuongBaoMacDinh.PhanTren };
+            var chung = CaoTuong;
+            if (chung.DayTuongBao is double dayBao && dayBao > 0)
+                macDinh.PhanXay = new TuongXayKhaiBao { Cao = macDinh.PhanXay.Cao, Day = dayBao, VatLieu = macDinh.PhanXay.VatLieu, MaMau = macDinh.PhanXay.MaMau };
+            if (chung.TamTuongBao != null || chung.DayTamTuongBao != null)
+            {
+                var cu = macDinh.PhanTren; var loai = chung.TamTuongBao ?? cu.Loai;
+                macDinh.PhanTren = new TamBaoCheKhaiBao { Loai = loai, Day = chung.DayTamTuongBao ?? (loai == cu.Loai ? cu.Day : TamBaoCheKhaiBao.DayMacDinh(loai)), MaMau = cu.MaMau };
+            }
             // Chiều dày mặc định không vượt khoảng mép ngoài bao che đến trục, để tường không lấn vào cột.
             if (bc >= 100 && macDinh.PhanXay.Day > bc)
                 macDinh.PhanXay = new TuongXayKhaiBao { Cao = macDinh.PhanXay.Cao, Day = bc, VatLieu = macDinh.PhanXay.VatLieu };

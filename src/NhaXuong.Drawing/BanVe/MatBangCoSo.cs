@@ -28,6 +28,8 @@ namespace NhaXuong.Drawing.BanVe
         public Func<double, double, bool>? VuaKhungNhin { get; set; }
         /// <summary>Chế độ khung nhìn: bề rộng tối đa (mm giấy) cho hình tự xếp nhiều hàng (chi tiết cửa).</summary>
         public double? RongKhungNhinToiDa { get; set; }
+        /// <summary>Chế độ khung nhìn: bỏ các bảng cạnh hình (ghi chú, vật liệu), chỉ giữ hình – dùng cho xem trước.</summary>
+        public bool BoBang { get; set; }
     }
 
 
@@ -175,6 +177,7 @@ namespace NhaXuong.Drawing.BanVe
         private ToBanVe TaoKhungNhin()
         {
             var bangs = ChuanBiBang();
+            if (_tc.BoBang) bangs = new List<BangChuanBi>();
             int tyLe; bool canTach = false, bangDuoi = false;
             var vua = _tc.VuaKhungNhin ?? ((_, _) => true);
             bool Vua(int t, bool duoi) { var (w, h) = KichThuocKhungNhin(t, bangs, duoi); return vua(w, h); }

@@ -167,6 +167,7 @@ namespace NhaXuong.GiaoDien
 
         public Control DungTrang(TrangHopThoai trang)
         {
+            _pa.TruocKhiBao = null; // trang đầy đủ sửa từng mặt riêng, không chép số chung
             var luong = new FlowLayoutPanel
             {
                 Dock = DockStyle.Fill, FlowDirection = FlowDirection.TopDown, WrapContents = false, AutoScroll = true, Padding = new Padding(6),
@@ -262,8 +263,8 @@ namespace NhaXuong.GiaoDien
         private Control DungDoiTuong(NutTruong nut, List<string>? chiGom, List<string>? boQua, int sau, bool hienSan)
         {
             if (hienSan && nut.CoTheTrong) nut.TaoMoi();
-            // Điền sẵn chiều cao xây của tường bao theo cấu hình để người dùng thấy số đang dùng.
-            if (nut.GiaTri is ChieuCaoTuongKhaiBao ct) ct.TuongBao ??= QuyTacKienTruc.MacDinh().TuongBaoMacDinh.PhanXay.Cao;
+            // Điền sẵn chiều cao, chiều dày, loại tấm của tường bao theo cấu hình để người dùng thấy số đang dùng.
+            if (nut.GiaTri is ChieuCaoTuongKhaiBao) KichThuocCoBan.DienTuongBao(_pa.CongTrinh);
             var khung = KhungNhom(nut.Nhan, sau);
             var cot = Cot();
             khung.Controls.Add(cot);

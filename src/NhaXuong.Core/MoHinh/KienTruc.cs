@@ -72,6 +72,8 @@ namespace NhaXuong.Core.MoHinh
         public LoaiTamBaoChe Loai { get; set; } = LoaiTamBaoChe.Ton1Lop;
         /// <summary>Chiều dày tấm, mm (tôn 0,45; panel 50/75/100…).</summary>
         public double Day { get; set; } = 0.45;
+        /// <summary>Chiều dày hay dùng khi chỉ chọn loại tấm: tôn 0,45 mm, panel 50 mm.</summary>
+        public static double DayMacDinh(LoaiTamBaoChe loai) => loai switch { LoaiTamBaoChe.Khong => 0, LoaiTamBaoChe.Ton1Lop => 0.45, _ => 50 };
         /// <summary>Màu tấm, ghi chú trên mặt đứng.</summary>
         public string? MaMau { get; set; }
     }
@@ -95,6 +97,12 @@ namespace NhaXuong.Core.MoHinh
     {
         /// <summary>Phần xây gạch của tường bao ở các mặt không khai báo riêng, tính từ nền; phía trên là tôn lên tới mái. 0 = không xây. Trống: theo cấu hình.</summary>
         public double? TuongBao { get; set; }
+        /// <summary>Chiều dày phần xây của tường bao, mm. Có nhập thì trục biên nằm đúng ở mặt trong tường (cột áp sát tường). Trống: theo cấu hình.</summary>
+        public double? DayTuongBao { get; set; }
+        /// <summary>Tấm bao che phía trên phần xây ở các mặt không khai báo riêng: tôn hoặc panel. Trống: theo cấu hình.</summary>
+        public LoaiTamBaoChe? TamTuongBao { get; set; }
+        /// <summary>Chiều dày tấm bao che phía trên, mm. Trống: tôn 0,45, panel 50.</summary>
+        public double? DayTamTuongBao { get; set; }
         /// <summary>Tường ngăn trong xưởng. Trống: tới đáy sàn tầng trên; phía trên là mái thì 3000.</summary>
         public double? VachNgan { get; set; }
         /// <summary>Tường ngăn các phòng trong khối văn phòng. Trống: tới đáy sàn tầng trên.</summary>

@@ -26,6 +26,13 @@ namespace NhaXuong.Core.KiemTra
             var k = ct.KhoiNha;
             if (k == null) { tb.Loi("khoiNha", "Thiếu khai báo khối nhà."); return tb; }
 
+            // Chiều dày tường bao → vị trí trục biên (trước khi chia nhịp, bước).
+            if (ct.KienTruc?.ChieuCaoTuong?.DayTuongBao is double dayTb)
+            {
+                if (dayTb < 50 || dayTb > 500) tb.Loi("kienTruc.chieuCaoTuong.dayTuongBao", $"Chiều dày tường bao {DinhDang.Mm(dayTb)} ngoài phạm vi 50 – 500 mm.");
+                else ChiaBuoc.ApDayTuongBao(ct);
+            }
+
             // Chiều rộng nhà → tự chia nhịp đều (thay danh sách nhịp).
             if (k.ChieuRong is double w && w > 0)
             {
@@ -79,6 +86,7 @@ namespace NhaXuong.Core.KiemTra
             {
                 const string pc = "kienTruc.chieuCaoTuong.";
                 if (cao.TuongBao is < 0) tb.Loi(pc + "tuongBao", "Chiều cao phần xây tường bao phải từ 0 trở lên (0 = không xây).");
+                if (cao.DayTamTuongBao is <= 0) tb.Loi(pc + "dayTamTuongBao", "Chiều dày tấm bao che phải lớn hơn 0 mm.");
                 foreach (var (o, v) in new (string, double?)[] { ("vachNgan", cao.VachNgan), ("vanPhong", cao.VanPhong), ("buongThang", cao.BuongThang), ("tuongThap", cao.TuongThap), ("lanCan", cao.LanCan), ("thuHoi", cao.ThuHoi) })
                     if (v is <= 0) tb.Loi(pc + o, "Chiều cao tường phải lớn hơn 0 mm.");
                 if (cao.ChanMaiVanPhong < 0) tb.Loi(pc + "chanMaiVanPhong", "Chiều cao tường chắn mái phải từ 0 trở lên.");

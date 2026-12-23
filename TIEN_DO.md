@@ -2,10 +2,12 @@
 
 ## Giao diện gọn: một trang nhập cho kiến trúc nhà xưởng (23/12/2026)
 
-- Hộp thoại mở lên chỉ còn một trang: loại cột, dài, rộng, số tầng, chiều cao tầng, bước cột, nhịp, độ dốc mái, chiều cao tường xây, cỡ cửa cuốn / cửa đi / cửa sổ, tên công trình.
+- Hộp thoại mở lên chỉ còn một trang: loại cột, dài, rộng, số tầng, chiều cao tầng, bước cột, nhịp, độ dốc mái, tường bao ngoài (dày × cao), tôn hoặc panel phía trên, cỡ cửa cuốn / cửa đi / cửa sổ, tên công trình.
 - Không xoá ô nào: nút **Thông số đầy đủ…** mở lại toàn bộ các trang cũ và tuỳ chọn vẽ; hai chế độ dùng chung một phương án. Phần đang có mà trang gọn không hiện (cầu trục, văn phòng…) được nhắc ở cuối trang.
 - Đưa thêm ô ra trang gọn: thêm một dòng đường dẫn vào `trangGon` trong `src/NhaXuong.Core/CauHinh/nhan_truong.json`, không phải sửa mã (áp dụng cho ô đơn; danh sách như cầu trục, vách vẫn ở trang đầy đủ).
 - Ô dài, rộng luôn hiện số dù phương án khai theo danh sách bước / nhịp (trước đây ô rộng để trống); tên mặc định đổi ngay khi sửa chiều rộng.
+- Tường bao ngoài mặc định dày 220, cao 1,5 m; phía trên chọn **Tôn** hoặc **Panel** (EPS 50 mm; loại panel và chiều dày sửa ở trang Tường của "Thông số đầy đủ"). Lựa chọn chạy vào ghi chú, mặt đứng, mặt cắt, chi tiết, khối lượng. Phương án khai tường riêng từng mặt thì sửa ở trang gọn áp cho mọi mặt.
+- Khung xem trước hiện một tờ tổng hợp: mặt bằng, hai mặt đứng, mặt cắt ngang; gõ số là vẽ lại ngay. Nhà nhiều tầng có một mục cho mặt bằng từng tầng.
 
 ## Mặt bằng theo mẫu xưởng 78 × 33 m, layer NT cho PCCC (22/12/2026)
 
