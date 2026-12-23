@@ -14,6 +14,10 @@ namespace NhaXuong.GiaoDien
 
         public bool DangMoBangChon => _bangChon != null;
 
+        private int _lucMo;
+        /// <summary>Vừa mở bảng chọn hoặc vừa vào lúc chờ bấm chỗ: lần bấm thứ hai của một cú bấm đúp rơi vào đây, không tính là đóng bảng hay chọn chỗ.</summary>
+        public bool VuaMo => unchecked(Environment.TickCount - _lucMo) < SystemInformation.DoubleClickTime;
+
         /// <summary>Mở bảng chọn, góc trên trái ở <paramref name="cho"/> (đẩy vào trong nếu tràn khung). Mũi tên và Enter chọn được; Esc hoặc bấm chỗ khác thì đóng.</summary>
         public void MoBangChon(Point cho, IReadOnlyList<(string Chu, Action Lam)> muc)
         {
@@ -32,7 +36,7 @@ namespace NhaXuong.GiaoDien
             for (int i = 0; i < nut.Count; i++) { nut[i].SetBounds(mep, y, rong, co[i].Height); y += co[i].Height + khe; bang.Controls.Add(nut[i]); }
             bang.Size = new Size(rong + 2 * mep, y - khe + mep);
             bang.Location = new Point(Math.Max(0, Math.Min(cho.X, Width - bang.Width)), Math.Max(0, Math.Min(cho.Y, Height - bang.Height)));
-            _bangChon = bang;
+            _bangChon = bang; _lucMo = Environment.TickCount;
             Controls.Add(bang);
             bang.BringToFront();
             nut[0].Focus();

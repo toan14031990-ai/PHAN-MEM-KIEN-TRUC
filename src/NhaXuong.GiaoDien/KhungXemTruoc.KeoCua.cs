@@ -42,7 +42,7 @@ namespace NhaXuong.GiaoDien
         /// <summary>Chờ một lần bấm trên mặt bằng. <paramref name="xem"/> cho bóng tại con trỏ (null: chỗ không đặt được); chuột phải hoặc Esc để thôi.</summary>
         public void BatDauDatMoi(string nhac, Func<PointF, RectangleF?> xem, Action<PointF> dat)
         {
-            _nhacDatMoi = nhac; _xemDatMoi = xem; _datMoi = dat; _choDatMoi = null; _baoNoi = null;
+            _nhacDatMoi = nhac; _xemDatMoi = xem; _datMoi = dat; _choDatMoi = null; _baoNoi = null; _lucMo = Environment.TickCount;
             Focus(); Invalidate(); DoiDatMoi?.Invoke(this, EventArgs.Empty);
         }
 
@@ -58,6 +58,7 @@ namespace NhaXuong.GiaoDien
             if (_xemDatMoi == null) return false;
             if (e.Button == MouseButtons.Right) { ThoiDatMoi(); return true; }
             if (e.Button != MouseButtons.Left) return false;
+            if (VuaMo) return true;
             var p = VeMatBang(e.Location);
             if (_xemDatMoi(p) == null) return true;
             var dat = _datMoi; ThoiDatMoi(); dat?.Invoke(p);
@@ -183,14 +184,35 @@ namespace NhaXuong.GiaoDien
         private void VeBao(Graphics g, string noiDung, Color mau)
         {
             using var f = KieuDang.Phong(9.5f, true);
-            var co = g.MeasureString(noiDung, f, Math.Max(100, Math.Min(430, Width - 32)));
-            var khung = new RectangleF(Width - co.Width - 22, Height - co.Height - 16, co.Width + 14, co.Height + 8);
+            var khung = ChoBao(g, noiDung, f);
             using var nen = new SolidBrush(Color.FromArgb(240, 255, 253, 235));
             using var but = new Pen(mau);
             using var chu = new SolidBrush(mau);
             g.FillRectangle(nen, khung);
             g.DrawRectangle(but, khung.X, khung.Y, khung.Width, khung.Height);
-            g.DrawString(noiDung, f, chu, new RectangleF(khung.X + 7, khung.Y + 4, co.Width + 2, co.Height + 2));
+            g.DrawString(noiDung, f, chu, new RectangleF(khung.X + 7, khung.Y + 4, khung.Width - 12, khung.Height - 6));
+        }
+
+        /// <summary>Chỗ đặt dòng báo: góc dưới phải; trên tờ tổng hợp thì tìm chỗ trống giữa các hình, thu hẹp dòng nếu cần, không còn chỗ nào thì che ít nhất.</summary>
+        private RectangleF ChoBao(Graphics g, string noiDung, Font f)
+        {
+            var hinh = _cacHop.Select(h => { var a = S(new PointF(h.Left, h.Bottom)); return new RectangleF(a.X, a.Y, h.Width * _k, h.Height * _k); }).ToList();
+            RectangleF tot = RectangleF.Empty; float itNhat = float.MaxValue;
+            foreach (int rong in new[] { 430, 320, 230 })
+            {
+                var co = g.MeasureString(noiDung, f, Math.Max(100, Math.Min(rong, Width - 32)));
+                float w = co.Width + 14, h = co.Height + 8;
+                for (float y = Height - h - 8; y >= 8; y -= 16)
+                    for (float x = Width - w - 8; x >= 8; x -= 24)
+                    {
+                        var r = new RectangleF(x, y, w, h);
+                        float che = hinh.Sum(k => { var c = RectangleF.Intersect(k, r); return c.Width * c.Height; });
+                        if (che < itNhat) { itNhat = che; tot = r; }
+                        if (itNhat <= 0) return tot;
+                    }
+                if (tot.IsEmpty) tot = new RectangleF(Width - w - 8, Height - h - 8, w, h);
+            }
+            return tot;
         }
     }
 }

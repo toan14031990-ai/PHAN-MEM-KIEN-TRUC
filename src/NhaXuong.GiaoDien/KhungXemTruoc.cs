@@ -188,7 +188,7 @@ namespace NhaXuong.GiaoDien
         /// <summary>Hiện một tờ: phát tờ qua trình phát vẽ chung vào mặt vẽ GDI+.</summary>
         public void Hien(ToBanVe? to, ChuanBanVe chuan)
         {
-            _cacBe = null; _dichMatBang = PointF.Empty;
+            _cacBe = null; _cacHop.Clear(); _dichMatBang = PointF.Empty;
             if (to == null) { _be = null; Invalidate(); return; }
             var be = new BeMatGdi();
             new TrinhPhatVe(be).PhatTo(to, chuan);
@@ -208,6 +208,8 @@ namespace NhaXuong.GiaoDien
         }
 
         private List<BeMatGdi>? _cacBe;
+        /// <summary>Phạm vi từng hình trên tờ tổng hợp, để dòng báo tránh hình.</summary>
+        private List<RectangleF> _cacHop = new();
         private bool _daPhong;
 
         private void XepLai()
@@ -216,6 +218,7 @@ namespace NhaXuong.GiaoDien
             var hop = _cacBe.Select(b => b.HopBao()).ToList();
             double ho = hop.Max(h => Math.Max(h.Width, h.Height)) * 0.04;
             var cho = UngDung.XemTruoc.XepTongHop(hop.Select(h => ((double)h.Width, (double)h.Height, -(double)h.X)).ToList(), Width / (double)Math.Max(Height, 1), ho);
+            _cacHop = hop.Select((h, i) => new RectangleF((float)cho[i].X, (float)cho[i].Y, h.Width, h.Height)).ToList();
             var tong = new BeMatGdi();
             for (int i = 0; i < _cacBe.Count; i++) tong.Ghep(_cacBe[i], cho[i].X, cho[i].Y);
             _be = tong; _hop = tong.HopBao();
@@ -235,7 +238,7 @@ namespace NhaXuong.GiaoDien
 
         protected override void OnResize(EventArgs e) { base.OnResize(e); if (_cacBe != null) XepLai(); else VuaKhung(); }
         protected override void OnDoubleClick(EventArgs e) { base.OnDoubleClick(e); if (_xemDatMoi == null) VuaKhung(); }
-        protected override void OnMouseDown(MouseEventArgs e) { base.OnMouseDown(e); Focus(); if (_bangChon != null) { DongBangChon(); return; } if (BamDatMoi(e)) return; if (!BatDauKeoCua(e)) _keo = e.Location; }
+        protected override void OnMouseDown(MouseEventArgs e) { base.OnMouseDown(e); Focus(); if (_bangChon != null) { if (!VuaMo) DongBangChon(); return; } if (BamDatMoi(e)) return; if (!BatDauKeoCua(e)) _keo = e.Location; }
         protected override void OnMouseUp(MouseEventArgs e) { base.OnMouseUp(e); _keo = null; ThaCua(e); }
 
         protected override void OnMouseMove(MouseEventArgs e)
