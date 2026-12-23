@@ -34,6 +34,24 @@ namespace NhaXuong.Tests
             return kq.MoHinh!;
         }
 
+        /// <summary>Cửa mở vào phòng không quệt bàn đá lavabo sâu 600.</summary>
+        [Theory]
+        [InlineData(160, 120)]
+        [InlineData(60, 40)]
+        [InlineData(20, 10)]
+        public void CuaPhongKhongVuongBanLavabo(int nam, int nu)
+        {
+            var kt = Dung(Nha(nam, nu)).KienTruc;
+            var phong = kt.Phong.Where(p => p.ThietBiWc != null).ToList();
+            Assert.NotEmpty(phong);
+            foreach (var p in phong)
+            {
+                var cua = kt.Cua.Single(c => c.LaCuaDi && c.Tang == p.Tang && c.Tam.X > p.X0 && c.Tam.X < p.X1 && Math.Min(Math.Abs(c.Tam.Y - p.Y0), Math.Abs(c.Tam.Y - p.Y1)) < 300);
+                foreach (var l in kt.ThietBiVs.Where(x => x.Loai == LoaiThietBiVs.Lavabo && x.Tang == p.Tang && x.Phong == p.Ten && x.Goc.X > p.X0 - 1 && x.Goc.X < p.X1 + 1))
+                    Assert.True(Math.Abs(cua.Tam.X - l.Goc.X) - cua.Rong / 2 >= BoTriKienTruc.SauBanLavabo + 30, $"{p.Ten}: cửa sát bàn lavabo");
+            }
+        }
+
         [Theory]
         [InlineData(60, 40, 3, 3, 2, 5)]
         [InlineData(20, 30, 1, 1, 1, 3)]

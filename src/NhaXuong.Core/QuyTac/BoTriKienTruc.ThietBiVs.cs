@@ -6,10 +6,13 @@ namespace NhaXuong.Core.QuyTac
 {
     public sealed partial class BoTriKienTruc
     {
+        /// <summary>Bàn đá lavabo sâu từ tường ra, mm (theo mẫu WC trong tệp CAD của người dùng).</summary>
+        public const double SauBanLavabo = 600;
+
         /// <summary>
         /// Bố trí thiết bị vệ sinh theo mẫu A01 (WC 01) cho mọi phòng WC (khu vệ sinh xưởng và WC văn phòng):
         /// buồng xí (sâu 1500, rộng ≈ 950–1000, vách compact, cửa buồng 600 mở vào) dãy theo tường đối diện cửa;
-        /// bàn đá lavabo 500 × 950 ở góc gần cửa trên tường bên xa cửa; WC nam thêm tiểu nam cách 770, WC nữ thêm chậu giặt; một phễu thu sàn.
+        /// bàn đá lavabo 600 × 950 ở góc gần cửa trên tường bên xa cửa; WC nam thêm tiểu nam cách 770, WC nữ thêm chậu giặt; một phễu thu sàn.
         /// </summary>
         private void BoTriThietBiVeSinh()
         {
@@ -91,8 +94,8 @@ namespace NhaXuong.Core.QuyTac
                     Lw = D - 900;
                 }
                 // Tường thiết bị: tường bên xa cửa (t = W), mặt trước quay về -t.
-                double d0 = sCua + rCua / 2 + 100 > W - 500 ? rCua + 100 : 0;
-                bool coLavabo = W - 500 >= 800 && d0 + 950 <= Lw - 100;
+                double d0 = sCua + rCua / 2 + 100 > W - SauBanLavabo ? rCua + 100 : 0;
+                bool coLavabo = W - SauBanLavabo >= 800 && d0 + 950 <= Lw - 100;
                 double dTiep = d0;
                 if (coLavabo) { TB(LoaiThietBiVs.Lavabo, P(W, d0 + 475), t * -1, 950); dTiep = d0 + 950; }
                 if (nam && W - 300 >= 800)

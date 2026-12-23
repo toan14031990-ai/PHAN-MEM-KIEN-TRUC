@@ -7,7 +7,7 @@ using NhaXuong.Drawing.TrungGian;
 
 namespace NhaXuong.Drawing.BanVe
 {
-    /// <summary>Thiết bị vệ sinh trên mặt bằng, hình vẽ lấy theo block mẫu A01 (xí bệt có két, tiểu nam treo, lavabo âm bàn đá, chậu giặt, cửa buồng compact).</summary>
+    /// <summary>Thiết bị vệ sinh trên mặt bằng, hình xí bệt, tiểu nam, lavabo lấy từ tệp CAD của người dùng; chậu giặt, phễu thu, cửa buồng compact theo mẫu A01.</summary>
     public sealed partial class MatBangKienTruc
     {
         private IEnumerable<Hop> HopThietBiVs() => HinhThietBiVs.CacHop(KT, Tang);
@@ -20,29 +20,41 @@ namespace NhaXuong.Drawing.BanVe
         public const string LopTb = "KT-THIETBI-VS";
         private static Diem D(Diem2 p) => new(p.X, p.Y);
 
-        // Đường bao (x, y, bulge) trong hệ cục bộ: gốc giữa mép sau áp tường, x dọc tường, y âm về phía trước.
-        private static readonly double[] XiBao =
+        // Hình lấy nguyên từ tệp thư viện của người dùng "huan luyen AI v3.dxf": "XI BET A", "Thiet bi_Tieu nam", "Thiet bi_Lavabo_3".
+        // Hệ cục bộ: gốc giữa mép sau áp tường, x dọc tường, y âm về phía trước. Chậu giặt, phễu thu không có trong tệp: giữ hình theo mẫu A01.
+        // Đoạn thẳng (x1, y1, x2, y2).
+        private static readonly double[] XiThang =
         {
-            0,0,0, 175,0,-0.465, 183,-25,-0.136, 186,-32,0, 217,-368,-0.373, 228,-394,0, 226,-402,0, 230,-408,0, 230,-454,-0.036,
-            221,-469,-0.049, 121,-586,0.187, 113,-604,0.027, 110,-791,0, -110,-791,0.027, -113,-604,0.187, -121,-586,-0.049,
-            -221,-469,-0.036, -230,-454,0, -230,-408,0, -226,-402,0, -228,-394,-0.373, -217,-368,0, -186,-32,-0.136, -183,-25,-0.465, -175,0,0
+            150,0,-150,0, 150,-170,-150,-170, 150,-226,-150,-226,
+            -180,-30,-180,-140, -180,-140,-180,-256, -180,-256,-180,-520.9, -160,-276,-160,-516.6, -140,-276,-140,-514.7,
+            180,-30,180,-140, 180,-140,180,-256, 180,-256,180,-520.9, 160,-276,160,-520.9, 140,-276,140,-520.9
         };
-        private static readonly double[] XiMatBon =
+        // Cung (tâm x, tâm y, bán kính, góc đầu, góc cuối).
+        private static readonly double[] XiCung =
         {
-            0,-281,0, 147,-281,-0.554, 192,-342,0, 121,-679,0, 87,-707,0, -87,-707,0, -121,-679,0, -192,-342,-0.554, -147,-281,0
+            -150,-30,30,90,180, 150,-30,30,0,90, -150,-140,30,180,270, 150,-140,30,270,360, -150,-256,30,90,180, 150,-256,30,0,90,
+            -110,-276,50,90,180, 110,-276,50,0,90, -90,-276,50,90,180, 90,-276,50,0,90, -110,-514.7,30,180,191.4, -130,-516.6,30,180,190.6,
+            -6.6,-491.2,188.9,272,350.9, -6.6,-491.2,168.9,272,350.9, -6.6,-491.2,148.9,272,350.9,
+            6.6,-491.2,188.9,189.1,268, 6.6,-491.2,168.9,190.6,268, 6.6,-491.2,148.9,191.4,268
         };
-        private static readonly double[] XiLongBon =
-        {
-            0,-265,0, 135,-265,0.488, 199,-329,0, 125,-680,0.353, 87,-711,0, -87,-711,0.353, -125,-680,0, -199,-329,0.488, -135,-265,0
-        };
+        // Đa tuyến (x, y, bulge).
         private static readonly double[] TieuBao =
         {
-            0,0,0, 218,0,0.414, 230,-12,0, 230,-217,0.414, 218,-229,0, 197,-229,0, 179,-162,0, 29,-289,0.178, 0,-300,0.178, -29,-289,0,
-            -178,-159,0, -197,-229,0, -218,-229,0.414, -230,-217,0, -230,-12,0.414, -218,0,0
+            28.7,-289,0, 178.5,-162.1,0, 196.8,-229,0, 217.9,-229,0.414, 230,-216.9,0, 230,-12.1,0.414, 217.9,0,0, -217.9,0,0.414, -230,-12.1,0,
+            -230,-216.9,0.414, -217.9,-229,0, -196.8,-229,0, -177.6,-158.8,0, -28.7,-289,0.178, 0,-300,0.178
         };
-        private static readonly double[] TieuLong =
+        private static readonly double[][] TieuNet =
         {
-            161,-117,0, 21,-239,-0.170, 0,-248,-0.170, -21,-239,0, -161,-117,0
+            new[] { 161.4,-117.3,0, 21.1,-239.2,-0.17, 0,-247.6,-0.17, -21.1,-239.2,0, -161.4,-117.3,0 },
+            new[] { 177.6,-158.8,0, 168.1,-127.6,0.248, 155.4,-114,0, -155.4,-114,0.248, -168.1,-127.6,0, -177.6,-158.8,0 },
+            new[] { 168.1,-127.6,0, 194.8,-191.6,0, 196.8,-229,0 }, new[] { -168.1,-127.6,0, -194.8,-191.6,0, -196.8,-229,0 },
+            new[] { 230,-191.6,0, 194.8,-191.6,0 }, new[] { -230,-191.6,0, -194.8,-191.6,0 },
+            new[] { -31.3,-114,0, -31.3,-150.3,0.334, 0,-176,0 }, new[] { 31.3,-114,0, 31.3,-150.3,-0.334, 0,-176,0 }
+        };
+        // Đường tròn (x, y, bán kính): nút xả, lỗ thoát và lưới.
+        private static readonly double[] TieuTron =
+        {
+            0,-66.4,22.6, -0.1,-142.4,12.4, 22.9,-143,5.3, 0.3,-165.2,5.3, 16.5,-127.1,5.3, -15.2,-126.8,5.3, -21.9,-142.6,5.3, 0.7,-120.4,5.3, 16.2,-158.8,5.3, -15.5,-158.5,5.3
         };
 
         /// <summary>Hộp bao thiết bị vệ sinh, vách compact của tầng (để chữ, đường kích thước tránh).</summary>
@@ -51,8 +63,8 @@ namespace NhaXuong.Drawing.BanVe
             .Concat(KT.ThietBiVs.Where(t => t.Tang == Tang && t.Loai != LoaiThietBiVs.PheuThu).Select(t =>
         {
             var h = t.Huong.DonVi; var u = h.Xoay90;
-            double nua = t.Loai == LoaiThietBiVs.Lavabo ? Math.Max(t.Dai, 500) / 2 : 230;
-            double sau = t.Loai switch { LoaiThietBiVs.XiBet => 791, LoaiThietBiVs.TieuNam => 300, _ => 530 };
+            double nua = t.Loai == LoaiThietBiVs.Lavabo ? Math.Max(t.Dai, 660) / 2 : t.Loai == LoaiThietBiVs.XiBet ? 180 : 230;
+            double sau = t.Loai switch { LoaiThietBiVs.XiBet => 680, LoaiThietBiVs.TieuNam => 300, LoaiThietBiVs.Lavabo => BoTriKienTruc.SauBanLavabo, _ => 530 };
             var g = new[] { t.Goc + u * nua, t.Goc - u * nua, t.Goc + u * nua + h * sau, t.Goc - u * nua + h * sau };
             return new Hop(g.Min(p => p.X), g.Min(p => p.Y), g.Max(p => p.X), g.Max(p => p.Y));
         }));
@@ -103,26 +115,26 @@ namespace NhaXuong.Drawing.BanVe
             switch (loai)
             {
                 case LoaiThietBiVs.XiBet:
-                    Pl(XiBao, true);
-                    Ln(-221, -204, 221, -204);
-                    Ln(-183, -25, 183, -25);
-                    Pl(XiMatBon, true);
-                    Pl(XiLongBon, true);
-                    Ln(-180, -383, 180, -383);
-                    foreach (var x in new[] { -121.5, 121.5 }) Pl(new[] { x - 13.5, -244, 0, x + 13.5, -244, 0, x + 13.5, -275, 0, x - 13.5, -275, 0 }, true);
+                    for (int i = 0; i < XiThang.Length; i += 4) Ln(XiThang[i], XiThang[i + 1], XiThang[i + 2], XiThang[i + 3]);
+                    for (int i = 0; i < XiCung.Length; i += 5) k.Add(new CungTron(LopTb, new Diem(XiCung[i], XiCung[i + 1]), XiCung[i + 2], XiCung[i + 3], XiCung[i + 4]));
+                    Tr(0, -87.6, 14.7);
                     break;
                 case LoaiThietBiVs.TieuNam:
                     Pl(TieuBao, true);
-                    Pl(TieuLong, false);
-                    Ln(-155, -114, 155, -114);
-                    Tr(0, -66, 23); Tr(0, -142, 12);
+                    foreach (var d in TieuNet) Pl(d, false);
+                    for (int i = 0; i < TieuTron.Length; i += 3) Tr(TieuTron[i], TieuTron[i + 1], TieuTron[i + 2]);
                     break;
                 case LoaiThietBiVs.Lavabo:
                 {
-                    Pl(new[] { -l / 2, 0, 0, l / 2, 0, 0, l / 2, -500, 0, -l / 2, -500, 0 }, true);
-                    Tr(0, -260, 220.6); Tr(0, -260, 201.4); Tr(0, -260, 20.6);
-                    Ln(-9.5, -39, -9.5, -60); Ln(9.5, -39, 9.5, -60);
-                    Tr(0, -39, 9.5); Tr(-51, -39, 12.7); Tr(51, -39, 12.7);
+                    // Bàn đá theo bề rộng chỗ rửa; chậu bầu dục 660 × 330, vòi và hai tay vặn theo tệp.
+                    Pl(new[] { -l / 2, 0, 0, l / 2, 0, 0, l / 2, -BoTriKienTruc.SauBanLavabo, 0, -l / 2, -BoTriKienTruc.SauBanLavabo, 0 }, true);
+                    k.Add(new DaTuyen(LopTb, Enumerable.Range(0, 48).Select(i => { double a = i * Math.PI / 24; return new Diem(330 * Math.Cos(a), -331 + 165 * Math.Sin(a)); }), true));
+                    Tr(0, -361.2, 36.7); Tr(0, -361.2, 25.5); Tr(0, -267.5, 19.2);
+                    Ln(-50.7, -361.2, 50.7, -361.2); Ln(0, -411.9, 0, -310.5);
+                    Ln(-22, -199, -22, -111); Ln(22, -199, 22, -111);
+                    k.Add(new CungTron(LopTb, new Diem(0, -199), 22, 180, 360)); k.Add(new CungTron(LopTb, new Diem(0, -111), 22, 0, 180));
+                    Ln(-132, -122, 132, -122); Ln(0, -331, 0, 0);
+                    foreach (var x in new[] { -77.0, 77 }) { Tr(x, -122, 27.5); Ln(x, -166, x, -78); }
                     break;
                 }
                 case LoaiThietBiVs.ChauGiat:
