@@ -68,7 +68,7 @@ Không muốn cài: gõ `NETLOAD` và chọn `dist\NhaXuong.bundle\Contents\NhaX
 
 ### Đăng nhập
 
-Lần đầu gõ lệnh, phần mềm hỏi đăng nhập bằng tài khoản Google (mở trình duyệt), sau đó máy nhớ. Máy chủ và danh sách người dùng chung với
+Lần đầu gõ lệnh, phần mềm hỏi đăng nhập bằng tài khoản Google (trang mở bằng Google Chrome; máy chưa có Chrome thì phần mềm hỏi cài hoặc dùng trình duyệt khác), sau đó máy nhớ. Máy chủ và danh sách người dùng chung với
 ANDROMEDA: người mới có 10 ngày dùng thử; gia hạn, khoá từng người ở <https://an-proxy.toan14031990.workers.dev/admin>.
 
 - Khoá có tác dụng trong vòng 1 giờ (AutoCAD đang mở hỏi lại máy chủ mỗi giờ khi gõ lệnh). Mất mạng thì dùng tiếp được tối đa 3 ngày từ lần xác nhận cuối.
