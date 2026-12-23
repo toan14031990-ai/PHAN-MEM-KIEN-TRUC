@@ -1,9 +1,9 @@
 using System;
-using System.Diagnostics;
 using System.Drawing;
 using System.Threading;
 using System.Threading.Tasks;
 using System.Windows.Forms;
+using NhaXuong.UngDung;
 using NhaXuong.UngDung.TaiKhoan;
 
 namespace NhaXuong.GiaoDien
@@ -12,7 +12,7 @@ namespace NhaXuong.GiaoDien
     public static class CongTaiKhoan
     {
         private static KiemSoatTaiKhoan? _kiemSoat;
-        internal static Action<string> MoTrinhDuyet = u => Process.Start(new ProcessStartInfo(u) { UseShellExecute = true });
+        internal static Action<string> MoTrinhDuyet = TrinhDuyet.MoBangChrome;
         internal static KiemSoatTaiKhoan KiemSoat => _kiemSoat ??= new KiemSoatTaiKhoan(
 #if DEBUG
             new MayChuTaiKhoan(Environment.GetEnvironmentVariable("NHAXUONG_MAY_CHU")), // chạy thử với máy chủ giả, bản phát hành không có
@@ -108,11 +108,37 @@ namespace NhaXuong.GiaoDien
             }
         }
 
-        private async void DangNhap()
+        private void DangNhap() => DangNhap(CongTaiKhoan.MoTrinhDuyet);
+
+        private async void DangNhap(Action<string> mo)
         {
+            string? duongDan = null;
             _tieuDe.Text = "Đang chờ đăng nhập";
-            _noiDung.Text = "Chọn tài khoản Google trong trình duyệt vừa mở. Xong thì cửa sổ này tự chạy tiếp.";
-            await Chay(TimeSpan.FromMinutes(5), h => CongTaiKhoan.KiemSoat.DangNhapAsync(CongTaiKhoan.MoTrinhDuyet, h));
+            _noiDung.Text = "Chọn tài khoản Google trong trang vừa mở. Xong thì cửa sổ này tự chạy tiếp.\nKhông thấy trang? Bấm Chép đường dẫn rồi dán vào Google Chrome.";
+            await Chay(TimeSpan.FromMinutes(5), h => CongTaiKhoan.KiemSoat.DangNhapAsync(u => { duongDan = u; mo(u); }, h),
+                ("Chép đường dẫn", false, () => { if (duongDan != null) ChepDuongDan(duongDan); }));
+        }
+
+        private void ChepDuongDan(string u)
+        {
+            try { Clipboard.SetText(u); _noiDung.Text = "Đã chép đường dẫn. Mở Google Chrome trên máy này, dán vào ô địa chỉ rồi chọn tài khoản."; }
+            catch (System.Runtime.InteropServices.ExternalException) { _noiDung.Text = "Chưa chép được đường dẫn. Bấm lại lần nữa."; }
+        }
+
+        /// <summary>Không tự mở trình duyệt khác thay Chrome: người dùng cài Chrome hoặc tự chọn.</summary>
+        private void HienKhongCoChrome()
+        {
+            _tieuDe.Text = "Máy này chưa có Google Chrome";
+            _noiDung.Text = "Cài Google Chrome rồi bấm Thử lại. Không cài được thì đăng nhập bằng trình duyệt có sẵn của máy.";
+            DatNut(("Thử lại", true, DangNhap),
+                ("Tải Chrome", false, () => MoCuaMay(TrinhDuyet.TrangTaiChrome)),
+                ("Trình duyệt khác", false, () => DangNhap(TrinhDuyet.MoBangTrinhDuyetCuaMay)));
+        }
+
+        private void MoCuaMay(string u)
+        {
+            try { TrinhDuyet.MoBangTrinhDuyetCuaMay(u); }
+            catch (System.ComponentModel.Win32Exception e) { _noiDung.Text = "Không mở được trang: " + e.Message; }
         }
 
         private async void KiemTraLai()
@@ -127,13 +153,17 @@ namespace NhaXuong.GiaoDien
             await Chay(TimeSpan.FromSeconds(20), async h => { await CongTaiKhoan.KiemSoat.DangXuatAsync(); return await CongTaiKhoan.KiemSoat.KiemTraAsync(h); });
         }
 
-        private async Task Chay(TimeSpan toiDa, Func<CancellationToken, Task<KetQuaTaiKhoan>> viec)
+        private async Task Chay(TimeSpan toiDa, Func<CancellationToken, Task<KetQuaTaiKhoan>> viec, params (string Chu, bool Chinh, Action Lam)[] nutThem)
         {
             using var huy = new CancellationTokenSource(toiDa);
             _huy = huy;
-            DatNut(("Huỷ", false, () => huy.Cancel()));
+            var nut = new (string, bool, Action)[nutThem.Length + 1];
+            nutThem.CopyTo(nut, 0);
+            nut[nutThem.Length] = ("Huỷ", false, () => huy.Cancel());
+            DatNut(nut);
             KetQuaTaiKhoan kq;
             try { kq = await viec(huy.Token); }
+            catch (KhongCoChromeException) { if (!IsDisposed) HienKhongCoChrome(); return; }
             catch (OperationCanceledException) { kq = new(TrangThaiTaiKhoan.ChuaDangNhap, null, "Chưa đăng nhập xong. Bấm đăng nhập để thử lại."); }
             catch (Exception e) when (e is System.ComponentModel.Win32Exception or System.Net.Sockets.SocketException) { kq = new(TrangThaiTaiKhoan.ChuaDangNhap, null, "Không mở được trình duyệt để đăng nhập: " + e.Message); }
             finally { _huy = null; }
