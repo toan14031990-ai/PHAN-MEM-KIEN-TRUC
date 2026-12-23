@@ -326,11 +326,34 @@ namespace NhaXuong.Drawing.BanVe
                     if (n < tot) { tot = n; c1Chu = a1; c2Chu = a2!; }
                     if (n == 0) break;
                 }
+                if (tot > 0 && r.ThietBiWc != null && TenPhongWc(r, coNho, tbVs) is { } gon) { c1Chu = gon; c2Chu = null!; tot = 0; }
                 // Phòng nhỏ trên hình tổng thể khổ nhỏ: chữ không lọt giữa các mã cửa thì để tên ở mặt bằng riêng của khối văn phòng.
                 if (tot > 0 && KT.VanPhong != null && !LaVp && _c.HeSoGiay != 1) continue;
                 Them(c1Chu);
                 if (c2Chu != null) Them(c2Chu);
             }
+        }
+
+        /// <summary>Tên phòng vệ sinh đặt lọt lối đi giữa các thiết bị; diện tích đã ghi ở tờ chi tiết thiết bị vệ sinh. Không lọt thì ghi ngay trước cửa phòng.</summary>
+        private Chu? TenPhongWc(PhongDinhVi r, double co, List<Hop> thietBi)
+        {
+            var (x0, y0, x1, y1) = BoTriKienTruc.LongThongThuy(r, KT.Tuong);
+            Chu Tao(Diem2 p, bool dung) => new() { Lop = "KT-PHONG", NoiDung = r.Ten.ToUpperInvariant(), ViTri = D(p), ChieuCao = co * _s, CanLe = CanLe.Giua, KieuChu = "NX_TIEUDE", Goc = dung ? 90 : 0 };
+            bool Trong(Hop h) => !_daDat.Any(o => o.Cat(h)) && !thietBi.Any(o => o.Cat(h));
+            var tam = new Diem2((x0 + x1) / 2, (y0 + y1) / 2);
+            foreach (var p in from i in Enumerable.Range(1, 19) from j in Enumerable.Range(1, 19) let q = new Diem2(x0 + (x1 - x0) * i / 20, y0 + (y1 - y0) * j / 20) orderby (q - tam).DoDai select q)
+                foreach (bool dung in new[] { false, true })
+                {
+                    var c = Tao(p, dung); var h = DoDacChu.HopBao(c);
+                    if (h.XMin >= x0 && h.XMax <= x1 && h.YMin >= y0 && h.YMax <= y1 && Trong(h)) return c;
+                }
+            bool cuaTren = tam.Y < _m.LuoiTruc.ChieuRong / 2;
+            for (double k = 2; k < 12; k += 0.5)
+            {
+                var c = Tao(new Diem2(tam.X, cuaTren ? r.Y1 + k * _s : r.Y0 - k * _s), false);
+                if (Trong(DoDacChu.HopBao(c))) return c;
+            }
+            return null;
         }
 
         /// <summary>Cầu thang (mốc 4): vẽ đủ bậc, đường cắt, mũi tên; ô thang chưa có thang vẫn để trống như mốc 2.

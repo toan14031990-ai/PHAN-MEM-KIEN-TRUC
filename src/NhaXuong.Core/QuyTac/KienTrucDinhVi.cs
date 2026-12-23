@@ -149,6 +149,8 @@ namespace NhaXuong.Core.QuyTac
 
     public sealed class PhongDinhVi
     {
+        /// <summary>Phòng vệ sinh tính theo số người: số thiết bị phải đặt; null thì số thiết bị theo cỡ phòng.</summary>
+        public ThietBiPhongWc? ThietBiWc { get; set; }
         public string Ten { get; set; } = "";
         public int Tang { get; set; } = 1;
         public double X0 { get; set; }
@@ -284,8 +286,16 @@ namespace NhaXuong.Core.QuyTac
         public double Rong { get; set; } = 600;
     }
 
+    /// <summary>Số thiết bị phải có trong một phòng vệ sinh; <see cref="XUot"/>: hoành độ vách đặt lavabo (vách chung nam – nữ, đường nước đi một chỗ).</summary>
+    public sealed record ThietBiPhongWc(int Xi, int Tieu, int Voi, double XUot);
+
+    /// <summary>Một khu vệ sinh tính theo số người, giống nhau ở mọi tầng. Hộp lấy theo mặt ngoài vách và trục tường bao.</summary>
+    public sealed record KhuVeSinhDinhVi(int Thu, string Truc, double X0, double Y0, double X1, double Y1);
+
     public sealed class MoHinhKienTruc
     {
+        /// <summary>Các khu vệ sinh tính theo số người (kienTruc.veSinhTheoNguoi).</summary>
+        public List<KhuVeSinhDinhVi> KhuVeSinh { get; set; } = new();
         /// <summary>Thiết bị vệ sinh, vách compact và cửa buồng trong các phòng WC.</summary>
         public List<ThietBiVsDinhVi> ThietBiVs { get; set; } = new();
         public List<VachVsDinhVi> VachVs { get; set; } = new();

@@ -26,7 +26,7 @@ namespace NhaXuong.Core.QuyTac
                 double muc = L * (2 * thu - 1) / (2 * n);
                 foreach (var (a, b) in buoc.OrderBy(x => Math.Abs((x.A + x.B) / 2 - muc)))
                 {
-                    if (Vuong(m, a, b)) continue;
+                    if (LyDoVuong(m, a, b, boWcTheoNguoi: true) != null) continue;
                     var w = TuongMat(m, (a + b) / 2); if (w == null) continue;
                     var (fa, fb) = KhoangTrong(w, a, b);
                     double r = Math.Min(cfg.CuaThoatHiem.Rong, LamXuong100(fb - fa));
@@ -34,6 +34,8 @@ namespace NhaXuong.Core.QuyTac
                     // Bước đủ rộng: cửa đi đặt cạnh cột như bản vẽ mẫu, chừa giữa bước cho cửa sổ.
                     double tam = Lam50((fa + fb) / 2), canh = Lam50(Math.Max(fa + 500, a + 1050) + r / 2);
                     if (canh + r / 2 + 300 <= (a + b) / 2 - cfg.CuaSoDocNha.Rong / 2) tam = canh;
+                    // Khu vệ sinh theo số người chọn chỗ sau khi biết cửa, nên có thể chung gian với cửa: chỉ xét đúng chỗ cửa.
+                    if (Vuong(m, tam - r / 2, tam + r / 2)) continue;
                     TaoCua(LoaiCua.CuaThoatHiem, r, cfg.CuaThoatHiem.Cao, 0, w, tam, 1, nguon, true, HuongMoCua.RaNgoai).SoThuTu = (m.Truc, thu);
                     break;
                 }

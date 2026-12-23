@@ -74,6 +74,8 @@ namespace NhaXuong.Drawing.BanVe
         }
 
         private const double LeKt = 30, DayTen = 22;
+        /// <summary>Khoảng (mm giấy) dưới hình cho ba lớp kích thước và tên hình.</summary>
+        private const double DuoiHinh = 38;
 
         public List<ToBanVe> TaoTatCa()
         {
@@ -89,13 +91,13 @@ namespace NhaXuong.Drawing.BanVe
             var h = cum.Hop;
             int s = _c.Quy(100);
             foreach (var t in new[] { _c.Quy(50), _c.Quy(100) })
-                if (vua(h.Rong / t + 2 * LeKt, h.Cao / t + 2 * LeKt + DayTen + 30)) { s = t; break; }
-            double rong = h.Rong / s + 2 * LeKt, cao = h.Cao / s + 2 * LeKt + DayTen + 30;
+                if (vua(h.Rong / t + 2 * LeKt, h.Cao / t + 2 * LeKt + DayTen + DuoiHinh)) { s = t; break; }
+            double rong = h.Rong / s + 2 * LeKt, cao = h.Cao / s + 2 * LeKt + DayTen + DuoiHinh;
             string ten = TenHinh(cum, stt);
             var to = new ToBanVe
             {
                 Ten = ten, KhoGiay = _tc.KhoGiay, TyLe = s, RongGiay = rong, CaoGiay = cao, HeSoGiay = _c.HeSoGiay,
-                GocGiay = new Diem(h.XMin - LeKt * s, h.YMin - (LeKt + DayTen + 30) * s),
+                GocGiay = new Diem(h.XMin - LeKt * s, h.YMin - (LeKt + DayTen + DuoiHinh) * s),
             };
             var g = new ToGiay(to, _c);
             int tang = cum.Tang[0];
@@ -116,10 +118,11 @@ namespace NhaXuong.Drawing.BanVe
                 "- Vách ngăn buồng vệ sinh compact HPL dày 12 mm, cao 2000 mm, chân inox cách sàn 150 mm.",
                 "- Xí bệt có két, tiểu nam treo tường van xả nhấn, lavabo âm bàn đá dày 20 mm, chậu giặt (lau sàn).",
                 "- Sàn WC thấp hơn sàn chung 50 mm, dốc 1% về phễu thu; chống thấm sàn và chân tường cao 300 mm.",
+                cum.Phong.Any(p => p.ThietBiWc != null) ? $"- Tim lavabo cách nhau {cum.Phong.Where(p => p.ThietBiWc != null).SelectMany(p => KT.ThietBiVs.Where(t => t.Loai == LoaiThietBiVs.Lavabo && t.Phong == p.Ten && t.Tang == p.Tang)).First().Dai:0} mm." : "",
                 "- Ốp gạch tường WC cao 2700 mm; kích thước thiết bị lấy theo catalogue nhà cung cấp được duyệt.",
             };
             double yg = DayTen - 2;
-            foreach (var d in ghiChu) { g.Chu(d, 2, yg, _c.CoChu.GhiChu, CanLe.TraiTren, d.StartsWith("GHI") ? "NX_TIEUDE" : "NX_CHU", VaiTroChu.Thuong, "KT-CHU"); yg -= _c.CoChu.GhiChu * DoDacChu.BuocDongBang; }
+            foreach (var d in ghiChu.Where(d => d != "")) { g.Chu(d, 2, yg, _c.CoChu.GhiChu, CanLe.TraiTren, d.StartsWith("GHI") ? "NX_TIEUDE" : "NX_CHU", VaiTroChu.Thuong, "KT-CHU"); yg -= _c.CoChu.GhiChu * DoDacChu.BuocDongBang; }
             PhamViNoiDung.ThuGon(to);
             return to;
         }
@@ -172,6 +175,7 @@ namespace NhaXuong.Drawing.BanVe
                     // Mã cửa phía ngoài phòng (ngược phía cánh).
                     var phiaCanh = latY ? y * -1 : y;
                     var p = c.Tam - phiaCanh * (c.Day / 2 + 3.5 * s);
+                    if (KT.KhuVeSinh.Any(k => p.X > k.X0 && p.X < k.X1 && p.Y > k.Y0 - 1000 && p.Y < k.Y1 + 1000)) p += c.Huong * (4.75 * s); // tránh đường gióng ở tim thiết bị
                     bool dung = Math.Abs(c.Huong.Y) > 0.5;
                     to.Them(new Chu { Lop = MatBangKienTruc.LopMaCua, NoiDung = c.Ma, ViTri = D(p), ChieuCao = _c.CoChu.MaCua * s, CanLe = CanLe.Giua, KieuChu = "NX_TIEUDE", Goc = dung ? 90 : 0 });
                 }
@@ -209,7 +213,7 @@ namespace NhaXuong.Drawing.BanVe
         private void VeKichThuoc(ToBanVe to, CumWc cum, int tang, double s)
         {
             var h = cum.Hop;
-            var tb = KT.ThietBiVs.Where(t => t.Tang == tang && cum.Phong.Any(p => p.Ten == t.Phong && p.Tang == tang)).ToList();
+            var tb = KT.ThietBiVs.Where(t => t.Tang == tang && cum.Phong.Any(p => p.Ten == t.Phong && p.Tang == tang) && t.Goc.X > h.XMin && t.Goc.X < h.XMax && t.Goc.Y > h.YMin && t.Goc.Y < h.YMax).ToList();
             var vach = KT.VachVs.Where(v => v.Tang == tang && v.Dau.X >= h.XMin && v.Dau.X <= h.XMax && v.Dau.Y >= h.YMin && v.Dau.Y <= h.YMax).ToList();
             var trongX = new List<double>(); var trongY = new List<double>();
             foreach (var r in cum.Phong)
@@ -225,7 +229,7 @@ namespace NhaXuong.Drawing.BanVe
             ngoaiX.Add(ox0); ngoaiX.Add(ox1); ngoaiY.Add(oy0); ngoaiY.Add(oy1);
             double kc = _c.KichThuoc.KhoangCachLop * s, d0 = 10 * s;
             // Chuỗi chi tiết mỗi cạnh: chỉ các phòng sát cạnh đó (thông thuỷ, vách compact, tâm thiết bị áp tường vuông góc).
-            List<double> ChiTiet(bool ngang, Func<(double X0, double Y0, double X1, double Y1), bool> satCanh)
+            List<double> ChiTiet(bool ngang, Func<(double X0, double Y0, double X1, double Y1), bool> satCanh, bool ben = false)
             {
                 var kq = new List<double>();
                 foreach (var r in cum.Phong)
@@ -241,6 +245,8 @@ namespace NhaXuong.Drawing.BanVe
                     }
                     foreach (var t in tb.Where(t => t.Phong == r.Ten && t.Loai != LoaiThietBiVs.PheuThu))
                     {
+                        // Hai vách đối diện có hai loại thiết bị so le: mỗi chuỗi chỉ ghi loại áp vách phía mình.
+                        if (r.ThietBiWc != null && !ngang && Math.Abs(t.Huong.X) > 0.5 && (t.Goc.X > (lt.X0 + lt.X1) / 2) != ben) continue;
                         if (ngang && Math.Abs(t.Huong.Y) > 0.5) kq.Add(t.Goc.X);
                         if (!ngang && Math.Abs(t.Huong.X) > 0.5) kq.Add(t.Goc.Y);
                     }
@@ -250,7 +256,7 @@ namespace NhaXuong.Drawing.BanVe
             var duoi = ChiTiet(true, l => Math.Abs(l.Y0 - yMin) < 300);
             var tren = ChiTiet(true, l => Math.Abs(l.Y1 - yMax) < 300);
             var trai = ChiTiet(false, l => Math.Abs(l.X0 - xMin) < 300);
-            var phai = ChiTiet(false, l => Math.Abs(l.X1 - xMax) < 300);
+            var phai = ChiTiet(false, l => Math.Abs(l.X1 - xMax) < 300, ben: true);
             Chuoi(to, duoi, true, oy0 - d0, oy0, s);
             Chuoi(to, ngoaiX, true, oy0 - d0 - kc, oy0, s);
             Chuoi(to, new List<double> { ox0, ox1 }, true, oy0 - d0 - 2 * kc, oy0, s);

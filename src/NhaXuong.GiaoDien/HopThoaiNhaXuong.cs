@@ -104,7 +104,7 @@ namespace NhaXuong.GiaoDien
             dauXem.Controls.Add(vua);
             dauXem.Controls.Add(DungNutThemMatCat());
             dauXem.Controls.Add(DungNutTraCua());
-            var goiY = new Label { Text = "Kéo cửa, thang, mặt cắt để đổi chỗ", AutoSize = true, ForeColor = KieuDang.ChuPhu, Margin = new Padding(6, 10, 0, 0) };
+            var goiY = new Label { Text = "Kéo cửa, thang, khu vệ sinh, mặt cắt để đổi chỗ", AutoSize = true, ForeColor = KieuDang.ChuPhu, Margin = new Padding(6, 10, 0, 0) };
             dauXem.Controls.Add(goiY);
             // Khung hẹp thì bỏ dòng gợi ý, không để chữ bị cắt giữa chừng (nội dung vẫn có khi rê chuột lên hình).
             void XepGoiY()

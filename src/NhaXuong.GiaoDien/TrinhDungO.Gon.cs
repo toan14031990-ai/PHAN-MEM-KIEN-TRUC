@@ -12,7 +12,7 @@ namespace NhaXuong.GiaoDien
 {
     internal sealed partial class TrinhDungO
     {
-        private Label? _ketQuaChia, _phanKhac, _caoDo, _tamTren;
+        private Label? _ketQuaChia, _soThietBiWc, _phanKhac, _caoDo, _tamTren;
         private readonly Dictionary<string, Label> _coCua = new();
 
         /// <summary>Dựng trang duy nhất của giao diện gọn theo <c>trangGon</c> trong nhan_truong.json.</summary>
@@ -24,7 +24,7 @@ namespace NhaXuong.GiaoDien
             _coKhaiBao = null;
             _noiBat.Clear();
             _coCua.Clear();
-            _ketQuaChia = _tamTren = null;
+            _ketQuaChia = _soThietBiWc = _tamTren = null;
             // Khối kiến trúc để trống thì tạo rỗng, kết quả như chưa khai (như các trang "hiện sẵn").
             var ct = _pa.CongTrinh;
             ct.KienTruc ??= new KienTruc();
@@ -49,6 +49,11 @@ namespace NhaXuong.GiaoDien
                 {
                     _ketQuaChia = new Label { AutoSize = true, Margin = new Padding(3, 3, 3, 0), Font = KieuDang.Phong(9.5f), ForeColor = KieuDang.ChuPhu };
                     bang.Controls.Add(_ketQuaChia, 0, h); bang.SetColumnSpan(_ketQuaChia, 3);
+                }
+                if (nhom.Dong.Any(d => d.O.Contains("kienTruc.veSinhTheoNguoi.soNam")))
+                {
+                    _soThietBiWc = new Label { AutoSize = true, Margin = new Padding(3, 3, 3, 0), Font = KieuDang.Phong(9.5f), ForeColor = KieuDang.ChuPhu };
+                    bang.Controls.Add(_soThietBiWc, 0, h); bang.SetColumnSpan(_soThietBiWc, 3);
                 }
                 // Khung ôm sát bảng: GroupBox tự co giãn chừa thừa một dòng ở đáy, đẩy ô cuối trang ra khỏi màn hình.
                 void OmSat() => khung.Size = new Size(Math.Max(588, bang.Right + 12), bang.Bottom + 8);
@@ -93,7 +98,7 @@ namespace NhaXuong.GiaoDien
                     tip = n.GoiY + (n.CoTheTrong ? "\nĐể trống = phần mềm tự chọn." : "");
                 }
                 if (o is TextBox oChu && goc.Tim(dd) is { } nut && !KichThuocCoBan.LaKichThuoc(dd)) VeKhiGo(oChu, nut);
-                if (hang.Controls.Count > 0) hang.Controls.Add(new Label { Text = "×", AutoSize = true, Margin = new Padding(2, 7, 2, 0), Font = KieuDang.Phong(10f), ForeColor = KieuDang.ChuPhu });
+                if (hang.Controls.Count > 0) hang.Controls.Add(new Label { Text = dong.Ngan, AutoSize = true, Margin = new Padding(2, 7, 2, 0), Font = KieuDang.Phong(10f), ForeColor = KieuDang.ChuPhu });
                 o.Font = KieuDang.Phong(to ? 11f : 10f);
                 o.ForeColor = mau;
                 if (o is TextBox or ComboBox) o.Width = to ? _rongOChinh : dong.O.Count > 1 ? 78 : dau?.Kieu == KieuTruong.Chu ? 340 : 120;
@@ -169,6 +174,7 @@ namespace NhaXuong.GiaoDien
         public void CapNhatTrangGon(MoHinhDaDung? m)
         {
             if (_ketQuaChia != null) _ketQuaChia.Text = m == null ? "" : "→ " + KichThuocCoBan.KetQuaChia(m);
+            if (_soThietBiWc != null) _soThietBiWc.Text = m == null ? "" : KichThuocCoBan.ThietBiVeSinh(m);
             if (_tamTren != null) _tamTren.Text = m == null || KichThuocCoBan.TamDangDung(m) is not string tam ? "" : $"(đang: {tam})";
             if (_caoDo is { IsDisposed: false }) _caoDo.Text = MoTaCaoDo(_pa.CongTrinh.KhoiNha, m);
             foreach (var kv in _coCua)

@@ -17,15 +17,15 @@ namespace NhaXuong.GiaoDien
 
         private Button DungNutTraCua()
         {
-            _tip.SetToolTip(_nutTraCua, "Bỏ mọi chỗ kéo cửa, buồng thang, mặt cắt A-A, B-B trên khung xem, phần mềm bố trí lại như lúc đầu. Mặt cắt đã thêm vẫn giữ.");
+            _tip.SetToolTip(_nutTraCua, "Bỏ mọi chỗ kéo cửa, buồng thang, khu vệ sinh, mặt cắt A-A, B-B trên khung xem, phần mềm bố trí lại như lúc đầu. Mặt cắt đã thêm vẫn giữ.");
             _nutTraCua.Click += (_, _) =>
             {
                 if (PhuongAn.CongTrinh.KienTruc is not { } kt) return;
-                kt.DoiCuaCuon.Clear(); kt.DoiCuaDi.Clear(); kt.DoiBuongThang.Clear();
+                kt.DoiCuaCuon.Clear(); kt.DoiCuaDi.Clear(); kt.DoiBuongThang.Clear(); kt.VeSinhTheoNguoi.Doi.Clear();
                 kt.MatCat.RemoveAll(d => !DoiCuaXuong.LaMatCatThem(d.Ten));
                 PhuongAn.DanhDauDaSua(); _hen.Stop();
                 KiemTraVaXemTruoc();
-                _xem.BaoNoi("Đã trả cửa, buồng thang, mặt cắt A-A, B-B về chỗ phần mềm bố trí lúc đầu.", KieuDang.Tot);
+                _xem.BaoNoi("Đã trả cửa, buồng thang, khu vệ sinh, mặt cắt A-A, B-B về chỗ phần mềm bố trí lúc đầu.", KieuDang.Tot);
             };
             return _nutTraCua;
         }
@@ -34,7 +34,7 @@ namespace NhaXuong.GiaoDien
         private void GanKeoCua(string hinh)
         {
             var m = KetQuaKiemTra!.MoHinh!;
-            _coDoiCho = PhuongAn.CongTrinh.KienTruc is { } k && (k.DoiCuaCuon.Count + k.DoiCuaDi.Count + k.DoiBuongThang.Count > 0 || k.MatCat.Any(d => !DoiCuaXuong.LaMatCatThem(d.Ten)));
+            _coDoiCho = PhuongAn.CongTrinh.KienTruc is { } k && (k.DoiCuaCuon.Count + k.DoiCuaDi.Count + k.DoiBuongThang.Count + k.VeSinhTheoNguoi.Doi.Count > 0 || k.MatCat.Any(d => !DoiCuaXuong.LaMatCatThem(d.Ten)));
             _nutTraCua.Visible = _coDoiCho;
             int tang = XemTruoc.TangMatBang(m, hinh);
             var vat = tang > 0 ? DoiCuaXuong.CacVat(m, tang) : new List<VatKeo>();
@@ -52,6 +52,7 @@ namespace NhaXuong.GiaoDien
                     _xem.BaoNoi(vat[i].Vat switch
                     {
                         BuongThangDinhVi => "Buồng thang phải áp tường ngoài ở hai mặt dọc nhà. Thả sát tường của gian muốn đặt. Thang giữ ở chỗ cũ.",
+                        KhuVeSinhDinhVi => "Khu vệ sinh phải áp tường ngoài ở hai mặt dọc nhà và lọt giữa hai cột. Khu giữ ở chỗ cũ.",
                         MatCatKyHieu => "Đường cắt phải đi qua nhà. Đường cắt giữ ở chỗ cũ.",
                         CauThangDinhVi => "Thang phải nằm trong nhà. Thang giữ ở chỗ cũ.",
                         CuaDinhVi { LaCuaXe: false } => "Chỗ này không đủ khoảng trống cho cửa (vướng cột, cửa đi khác, buồng thang) hoặc ở xa tường. Cửa giữ ở chỗ cũ.",

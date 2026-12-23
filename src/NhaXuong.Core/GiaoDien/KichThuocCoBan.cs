@@ -110,7 +110,7 @@ namespace NhaXuong.Core.GiaoDien
         {
             var mau = new MauCuaKhaiBao();
             var can = nhomCua.EndsWith(".cuaCuon", StringComparison.Ordinal) ? mau.CuaCuon : nhomCua.EndsWith(".cuaSo", StringComparison.Ordinal) ? mau.CuaSo : mau.CuaDi;
-            var nhom = m.KienTruc.Cua.Where(c => ReferenceEquals(mau.Theo(c.Loai), can)).GroupBy(c => (c.Rong, c.Cao)).OrderByDescending(g => g.Count()).FirstOrDefault();
+            var nhom = m.KienTruc.Cua.Where(c => ReferenceEquals(mau.Theo(c.Loai), can) && !m.KienTruc.Phong.Any(p => p.LaWc && c.ViTri.EndsWith(", " + p.Ten, StringComparison.Ordinal))).GroupBy(c => (c.Rong, c.Cao)).OrderByDescending(g => g.Count()).FirstOrDefault();
             return nhom == null ? null : FormattableString.Invariant($"{nhom.Key.Rong:0} × {nhom.Key.Cao:0}");
         }
 
@@ -162,6 +162,17 @@ namespace NhaXuong.Core.GiaoDien
         {
             var t = ct.KienTruc?.ChieuCaoTuong;
             return (t?.TuongBao, t?.DayTuongBao, t?.TamTuongBao);
+        }
+
+        /// <summary>Số thiết bị vệ sinh mỗi tầng phần mềm đã đặt theo số người, ví dụ "→ mỗi tầng: 3 xí nam, …"; trống khi chưa nhập số người.</summary>
+        public static string ThietBiVeSinh(MoHinhDaDung m)
+        {
+            var v = m.CongTrinh.KienTruc?.VeSinhTheoNguoi;
+            int nam = v?.SoNam ?? 0, nu = v?.SoNu ?? 0;
+            if (nam + nu <= 0) return "";
+            int khu = m.KienTruc.KhuVeSinh.Count;
+            return khu == 0 ? "→ chưa tìm được chỗ đặt, xem cảnh báo ở bảng dưới"
+                : $"→ {(m.KienTruc.SoTangXuong > 1 ? "mỗi tầng" : "cả nhà")}: {SoThietBiVeSinh.Tinh(nam, nu).MoTa}{(khu > 1 ? $" ({khu} khu)" : "")}";
         }
 
         /// <summary>Tấm bao che phía trên tường xây đang dùng nhiều nhất, ví dụ "panel EPS dày 50"; null = không có.</summary>
