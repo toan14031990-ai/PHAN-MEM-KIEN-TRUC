@@ -13,6 +13,7 @@ namespace NhaXuong.CaiDat
         private static int Main(string[] args)
         {
             bool go = args.Contains("/go"), im = args.Contains("/im");
+            NhatKy.Ghi($"mở bộ cài {ViecCai.PhienBan}, tham số [{string.Join(" ", args)}], AutoCAD {(ViecCai.AutoCadDangMo ? "đang mở" : "không mở")}");
             if (im)
             {
                 try { if (go) ViecCai.Go(); else ViecCai.Cai(); return 0; }
@@ -20,6 +21,7 @@ namespace NhaXuong.CaiDat
             }
             Application.EnableVisualStyles();
             Application.SetCompatibleTextRenderingDefault(false);
+            Application.AddMessageFilter(new NhatKy.LocThongDiep());
             Application.Run(new CuaSoCai(go));
             return 0;
         }
@@ -53,7 +55,12 @@ namespace NhaXuong.CaiDat
             Controls.AddRange(new Control[] { _tieuDe, _noiDung, _lam, _dong });
             CancelButton = _dong;
             _dong.Click += (_, _) => Close();
-            _lam.Click += async (_, _) => await Lam();
+            Shown += (_, _) => NhatKy.Ghi("hiện màn hình có nút " + _lam.Text);
+            _lam.Click += async (_, e) =>
+            {
+                NhatKy.Ghi($"nút {_lam.Text} được bấm bằng {(e is MouseEventArgs ? "chuột" : "phím hoặc chương trình")}");
+                await Lam();
+            };
 
             if (go)
             {
@@ -83,11 +90,13 @@ namespace NhaXuong.CaiDat
                 await Task.Run(() => { if (_go) ViecCai.Go(); else ViecCai.Cai(); });
                 _tieuDe.Text = _go ? "Đã gỡ xong" : "Đã cài xong";
                 _noiDung.Text = _go ? "" : (ViecCai.AutoCadDangMo ? "Đóng AutoCAD rồi mở lại" : "Mở AutoCAD") + ", gõ NHAXUONG và đăng nhập bằng tài khoản Google.\n\nNếu AutoCAD hỏi về tệp chưa tin cậy, chọn \"Always Load\".";
+                NhatKy.Ghi(_tieuDe.Text);
                 _lam.Visible = false;
                 _dong.Left = _lam.Left;
             }
             catch (Exception e)
             {
+                NhatKy.Ghi("lỗi: " + e);
                 _tieuDe.Text = _go ? "Chưa gỡ được" : "Chưa cài được";
                 _noiDung.Text = e.Message;
                 _lam.Text = "Thử lại";
