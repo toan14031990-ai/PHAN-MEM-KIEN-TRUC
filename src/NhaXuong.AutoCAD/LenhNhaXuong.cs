@@ -45,11 +45,12 @@ namespace NhaXuong.AutoCAD
         {
             // Block cửa của người dùng ở tệp DWG: để chính AutoCAD đọc và đổi sang DXF tạm cho bộ đo block.
             NhaXuong.Drawing.CauHinh.DocHinhCad.DoiDwgSangDxf = DoiDwgSangDxf;
+            CapNhatPlugin.BatDau();
             var ed = AcApp.DocumentManager.MdiActiveDocument?.Editor;
-            ed?.WriteMessage("\nNHÀ XƯỞNG đã nạp. Lệnh: NHAXUONG (hộp thoại + vẽ bộ bản vẽ), NHAXUONG_DWG (xuất DWG riêng), NHAXUONG_CHUAN (nạp layer / kiểu chữ / kiểu dim chuẩn), NHAXUONG_TAIKHOAN (tài khoản, đăng xuất).\n");
+            ed?.WriteMessage($"\nNHÀ XƯỞNG {CapNhatPlugin.PhienBan} đã nạp. Lệnh: NHAXUONG (hộp thoại + vẽ bộ bản vẽ), NHAXUONG_DWG (xuất DWG riêng), NHAXUONG_CHUAN (nạp layer / kiểu chữ / kiểu dim chuẩn), NHAXUONG_TAIKHOAN (tài khoản, đăng xuất), NHAXUONG_CAPNHAT (phiên bản, cập nhật).\n");
         }
 
-        public void Terminate() { }
+        public void Terminate() => CapNhatPlugin.KetThuc();
 
         private static string DoiDwgSangDxf(string tep)
         {
@@ -80,6 +81,7 @@ namespace NhaXuong.AutoCAD
             if (doc == null) return;
             if (!CongTaiKhoan.ChoPhep(f => AcApp.ShowModalDialog(AcApp.MainWindow.Handle, f, false))) return;
             var ed = doc.Editor;
+            CapNhatPlugin.NhacBanMoi(ed);
             _phuongAn ??= new PhuongAnNhap();
             using (var f = new HopThoaiNhaXuong(_phuongAn, cheDoAutoCad: true, tuyChon: _tuyChon))
             {
@@ -184,6 +186,7 @@ namespace NhaXuong.AutoCAD
             if (!CongTaiKhoan.ChoPhep(f => AcApp.ShowModalDialog(AcApp.MainWindow.Handle, f, false))) return;
             var doc = AcApp.DocumentManager.MdiActiveDocument;
             var ed = doc?.Editor;
+            CapNhatPlugin.NhacBanMoi(ed);
             _phuongAn ??= new PhuongAnNhap();
             using (var f = new HopThoaiNhaXuong(_phuongAn, cheDoAutoCad: false, tuyChon: _tuyChon) { ChuNutVe = "Xuất DWG…" })
                 if (AcApp.ShowModalDialog(AcApp.MainWindow.Handle, f, false) != DialogResult.OK) return;
@@ -205,6 +208,10 @@ namespace NhaXuong.AutoCAD
         /// <summary>NHAXUONG_TAIKHOAN: xem tài khoản, hạn dùng, đăng xuất.</summary>
         [CommandMethod("NHAXUONG_TAIKHOAN", CommandFlags.Session)]
         public void TaiKhoan() => CongTaiKhoan.XemTaiKhoan(f => AcApp.ShowModalDialog(AcApp.MainWindow.Handle, f, false));
+
+        /// <summary>NHAXUONG_CAPNHAT: xem phiên bản đang dùng, hỏi bản mới ngay (bình thường phần mềm tự hỏi khi mở AutoCAD).</summary>
+        [CommandMethod("NHAXUONG_CAPNHAT", CommandFlags.Session)]
+        public void CapNhat() => AcApp.ShowAlertDialog(CapNhatPlugin.KiemTraNgay());
 
         /// <summary>NHAXUONG_CHUAN: chỉ nạp layer, kiểu nét, kiểu chữ, kiểu kích thước theo chuẩn trình bày vào bản vẽ đang mở.</summary>
         [CommandMethod("NHAXUONG_CHUAN", CommandFlags.Modal)]

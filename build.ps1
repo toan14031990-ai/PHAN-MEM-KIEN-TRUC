@@ -4,11 +4,11 @@
 
 .DESCRIPTION
   Gói gồm hai bản plugin, AutoCAD tự chọn theo phiên bản (PackageContents.xml):
-    - .NET 8 (mặc định AutoCAD 2025) → Contents\R25 – nạp trên AutoCAD 2025, 2026, 2027 (2027 chạy .NET 10, vẫn nạp plugin .NET 8);
-    - .NET Framework 4.8 (gói AutoCAD.NET 21.0.2) → Contents\R21 – nạp trên AutoCAD 2017–2024 (đã chạy thử trên AutoCAD 2023).
-  Kết quả:
+    - .NET 8 (mặc định AutoCAD 2025) → Contents\<bản>\R25 – nạp trên AutoCAD 2025, 2026, 2027 (2027 chạy .NET 10, vẫn nạp plugin .NET 8);
+    - .NET Framework 4.8 (gói AutoCAD.NET 21.0.2) → Contents\<bản>\R21 – nạp trên AutoCAD 2017–2024 (đã chạy thử trên AutoCAD 2023).
+  Kết quả (<bản> = Version trong Directory.Build.props; mỗi bản một thư mục để cập nhật được khi AutoCAD đang mở):
     dist\NhaXuong.bundle\PackageContents.xml
-    dist\NhaXuong.bundle\Contents\R25\NhaXuong.AutoCAD.dll, Contents\R21\NhaXuong.AutoCAD.dll (+ thư viện phụ thuộc)
+    dist\NhaXuong.bundle\Contents\<bản>\R25\NhaXuong.AutoCAD.dll, Contents\<bản>\R21\NhaXuong.AutoCAD.dll (+ thư viện phụ thuộc)
     dist\NhaXuongHopThoai\NhaXuongHopThoai.exe        (hộp thoại chạy không cần AutoCAD, xuất DXF)
   Cần: .NET SDK 8 (https://dotnet.microsoft.com/download), Windows 10/11 x64. Không cần cài AutoCAD để build
   (tham chiếu gói NuGet AutoCAD.NET của Autodesk); có AutoCAD thì có thể dùng DLL thật bằng -AcadDir.
@@ -68,6 +68,7 @@ if ($KiemThu) {
 
 $plugin = Join-Path $goc 'src/NhaXuong.AutoCAD/NhaXuong.AutoCAD.csproj'
 $bundle = Join-Path $dist 'NhaXuong.bundle'
+$phienBan = ([xml](Get-Content (Join-Path $goc 'Directory.Build.props') -Raw -Encoding UTF8)).SelectSingleNode('//Version').InnerText
 if (Test-Path $bundle) { Remove-Item $bundle -Recurse -Force }
 New-Item -ItemType Directory -Force (Join-Path $bundle 'Contents') | Out-Null
 
@@ -77,9 +78,10 @@ function DongGoi([string] $ten, [string[]] $thamSoBuild, [string] $thuMucCon) {
     if (Test-Path $raPlugin) { Remove-Item $raPlugin -Recurse -Force }
     & dotnet build $plugin @thamSoBuild -o $raPlugin
     if ($LASTEXITCODE -ne 0) { throw "Build plugin $ten thất bại." }
-    $contents = New-Item -ItemType Directory -Force (Join-Path $bundle "Contents\$thuMucCon")
-    Copy-Item (Join-Path $raPlugin 'PackageContents.xml') $bundle -Force
-    Get-ChildItem $raPlugin -File | Where-Object { $_.Name -ne 'PackageContents.xml' } | Copy-Item -Destination $contents
+    $contents = New-Item -ItemType Directory -Force (Join-Path $bundle "Contents\$phienBan\$thuMucCon")
+    $xml = [IO.File]::ReadAllText((Join-Path $raPlugin 'PackageContents.xml')).Replace('{PHIENBAN}', $phienBan)
+    [IO.File]::WriteAllText((Join-Path $bundle 'PackageContents.xml'), $xml)
+    Get-ChildItem $raPlugin -File | Where-Object { $_.Name -ne 'PackageContents.xml' -and $_.Extension -ne '.pdb' } | Copy-Item -Destination $contents
     # Phòng hờ: không bao giờ chép DLL của AutoCAD vào gói.
     Get-ChildItem $contents -File | Where-Object { $_.Name -match '^(acmgd|acdbmgd|accoremgd|AcWindows|AdWindows|AcCui|AcMr|AcDx|AcTcMgd|AcSeamless|AdUIMgd|AdUiPalettes)\.dll$' } | Remove-Item -Force
     Remove-Item $raPlugin -Recurse -Force

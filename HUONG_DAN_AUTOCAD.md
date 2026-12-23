@@ -36,7 +36,7 @@ Kết quả:
 
 ```
 dist\NhaXuong.bundle\PackageContents.xml          gói tự nạp (Autoloader) cho R25.0–R26.0
-dist\NhaXuong.bundle\Contents\NhaXuong.AutoCAD.dll   plugin + thư viện (Core, Drawing, Structural, UngDung, GiaoDien, netDxf, PDFsharp…)
+dist\NhaXuong.bundle\Contents\<bản>\R21 | R25\NhaXuong.AutoCAD.dll   plugin + thư viện (Core, Drawing, Structural, UngDung, GiaoDien, netDxf, PDFsharp…)
 dist\NhaXuongHopThoai\NhaXuongHopThoai.exe        hộp thoại chạy độc lập (không cần AutoCAD), xuất bộ DXF
 ```
 
@@ -55,7 +55,30 @@ Gói **không** chứa DLL của AutoCAD (chỉ tham chiếu khi biên dịch).
 Mở AutoCAD: dòng lệnh in *"NHÀ XƯỞNG đã nạp…"*. Cài cho người dùng hiện tại thì lần đầu AutoCAD có thể hỏi về tệp chưa tin cậy
 (SECURELOAD) – chọn **Always load**. Cài cho mọi người dùng thì thư mục `%ProgramData%\Autodesk\ApplicationPlugins` là thư mục tin cậy sẵn.
 
-Không muốn cài: gõ `NETLOAD` và chọn `dist\NhaXuong.bundle\Contents\NhaXuong.AutoCAD.dll`.
+Không muốn cài: gõ `NETLOAD` và chọn `dist\NhaXuong.bundle\Contents\<bản>\R21\NhaXuong.AutoCAD.dll` (AutoCAD 2025 trở lên: `R25`). Nạp kiểu này thì không tự cập nhật.
+
+### Bộ cài gửi cho người khác và tự cập nhật
+
+Người dùng chỉ cần `NhaXuong_CaiDat.exe` (một tệp, không cần quyền quản trị, không cần .NET SDK): bấm **Cài đặt**, mở AutoCAD, gõ `NHAXUONG`.
+Gỡ trong *Settings → Apps* của Windows.
+
+- Mở AutoCAD là plugin đọc `latest.json` ở <https://github.com/toan14031990-ai/an-update/tree/main/nhaxuong> (sau đó 6 giờ hỏi lại một lần). Có bản mới
+  thì tải ngầm, đối chiếu SHA-256, đặt vào `Contents\<bản mới>` cạnh bản đang chạy. Khi AutoCAD đóng, `PackageContents.xml` được thay để trỏ sang bản
+  mới; lần mở sau chạy bản mới. Tải lỗi hay tệp hỏng thì bản cũ giữ nguyên.
+- Kho `an-update` là kho công khai dùng chung với ANDROMEDA, nên kho mã nguồn để Private vẫn cập nhật được. Ai có đường dẫn cũng tải được bộ cài, nhưng
+  phải đăng nhập mới dùng được.
+- Bộ cài và plugin thêm đúng thư mục `NhaXuong.bundle` vào danh sách tin cậy của AutoCAD (`TRUSTEDPATHS`), để AutoCAD không hỏi lại sau mỗi lần cập nhật.
+- Bộ cài chưa ký số: Windows có thể hiện *Windows protected your PC*, bấm **More info → Run anyway**.
+
+**Phát hành bản mới** (máy có .NET SDK 8, `ma_ung_dung.txt` ở thư mục gốc, và bản clone của `an-update`):
+
+```powershell
+.\phathanh.ps1 -PhienBan 0.15.0 -GhiChu "Có gì mới" -KhoPhatHanh ..\an-update        # chạy test, đóng gói, chưa đẩy lên
+.\phathanh.ps1 -PhienBan 0.15.0 -GhiChu "Có gì mới" -KhoPhatHanh ..\an-update -Day   # phát hành: các máy bắt đầu nhận bản mới
+```
+
+Máy chỉ nhận bản có số lớn hơn. Lỡ phát hành bản lỗi thì phát hành lại mã cũ với số mới lớn hơn. Bản lỗi tới mức AutoCAD không nạp được plugin thì
+máy đó không tự sửa được, phải chạy lại bộ cài; vì vậy cài thử trên một máy trước khi thêm `-Day`.
 
 ## 4. Sử dụng
 
@@ -63,6 +86,7 @@ Không muốn cài: gõ `NETLOAD` và chọn `dist\NhaXuong.bundle\Contents\NhaX
 |---|---|
 | `NHAXUONG` | Hộp thoại → vẽ bộ bản vẽ vào bản vẽ đang mở |
 | `NHAXUONG_TAIKHOAN` | Xem tài khoản đang dùng, hạn dùng, đăng xuất |
+| `NHAXUONG_CAPNHAT` | Xem phiên bản đang dùng, hỏi bản mới ngay |
 | `NHAXUONG_DWG` | Hộp thoại → ghi mỗi bộ ra một tệp DWG riêng (không đụng bản vẽ đang mở) |
 | `NHAXUONG_CHUAN` | Chỉ nạp layer, kiểu nét, kiểu chữ, kiểu kích thước theo chuẩn trình bày vào bản vẽ đang mở |
 

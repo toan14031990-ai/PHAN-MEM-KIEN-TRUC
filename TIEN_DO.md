@@ -1,5 +1,11 @@
 # TIẾN ĐỘ
 
+## Bộ cài một tệp và tự cập nhật (23/12/2026)
+
+- `NhaXuong_CaiDat.exe` (`src/NhaXuong.CaiDat`) cài không cần quyền quản trị. Plugin tự tải bản mới từ kho công khai `an-update/nhaxuong`, thay bản khi AutoCAD đóng (`src/NhaXuong.UngDung/CapNhat`, `src/NhaXuong.AutoCAD/CapNhatPlugin.cs`). Lệnh mới `NHAXUONG_CAPNHAT`.
+- Phát hành bằng `phathanh.ps1`, cách dùng ở mục 3 của [HUONG_DAN_AUTOCAD.md](HUONG_DAN_AUTOCAD.md). Số phiên bản nằm ở `Directory.Build.props`.
+- Chưa thử trong AutoCAD thật: nạp gói theo thư mục phiên bản, thay bản lúc đóng AutoCAD, danh sách tin cậy.
+
 ## Đăng nhập tài khoản Google (23/12/2026)
 
 - Lệnh `NHAXUONG`, `NHAXUONG_DWG`, `NHAXUONG_CHUAN` và hộp thoại chạy độc lập đòi đăng nhập; thêm lệnh `NHAXUONG_TAIKHOAN`. Dùng lại máy chủ tài khoản của ANDROMEDA, không sửa máy chủ.

@@ -51,9 +51,9 @@ if ($acad) { Write-Host "Phiên bản AutoCAD tìm thấy trong registry: $($aca
 if ($acad -and -not ($acad | Where-Object { $_ -match '^R2[1-6]\.' })) {
     Write-Warning 'Không thấy AutoCAD 2017–2027 (R21–R26). Plugin không nạp được trên AutoCAD 2016 trở về trước.'
 }
-$coR21 = Test-Path (Join-Path $Nguon 'Contents\R21\NhaXuong.AutoCAD.dll')
+$coR21 = Test-Path (Join-Path $Nguon 'Contents\*\R21\NhaXuong.AutoCAD.dll')
 if ($acad -and ($acad | Where-Object { $_ -match '^R2[1-4]\.' }) -and -not $coR21) {
-    Write-Warning 'Máy có AutoCAD 2017–2024 nhưng gói chưa có bản .NET Framework 4.8 (Contents\R21): build lại bằng .\build.ps1 (không dùng -KhongNet48).'
+    Write-Warning 'Máy có AutoCAD 2017–2024 nhưng gói chưa có bản .NET Framework 4.8 (Contents\<bản>\R21): build lại bằng .\build.ps1 (không dùng -KhongNet48).'
 }
 
 New-Item -ItemType Directory -Force $goc | Out-Null

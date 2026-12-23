@@ -1,0 +1,97 @@
+using System;
+using System.Drawing;
+using System.Linq;
+using System.Threading.Tasks;
+using System.Windows.Forms;
+
+namespace NhaXuong.CaiDat
+{
+    internal static class Program
+    {
+        /// <summary>NhaXuong_CaiDat.exe [/go] [/im]: /go gỡ, /im làm không hỏi (mã thoát 0 là xong, 1 là lỗi).</summary>
+        [STAThread]
+        private static int Main(string[] args)
+        {
+            bool go = args.Contains("/go"), im = args.Contains("/im");
+            if (im)
+            {
+                try { if (go) ViecCai.Go(); else ViecCai.Cai(); return 0; }
+                catch (Exception e) { Console.Error.WriteLine(e.Message); return 1; }
+            }
+            Application.EnableVisualStyles();
+            Application.SetCompatibleTextRenderingDefault(false);
+            Application.Run(new CuaSoCai(go));
+            return 0;
+        }
+    }
+
+    internal sealed class CuaSoCai : Form
+    {
+        private readonly bool _go;
+        private readonly Label _tieuDe = new() { Font = new Font("Segoe UI", 15f, FontStyle.Bold), ForeColor = Color.FromArgb(22, 45, 61) };
+        private readonly Label _noiDung = new() { Font = new Font("Segoe UI", 10f), ForeColor = Color.FromArgb(91, 107, 120) };
+        private readonly Button _lam = new() { Font = new Font("Segoe UI", 10f, FontStyle.Bold), FlatStyle = FlatStyle.Flat, BackColor = Color.FromArgb(0, 122, 102), ForeColor = Color.White };
+        private readonly Button _dong = new() { Font = new Font("Segoe UI", 10f), FlatStyle = FlatStyle.Flat, Text = "Đóng", BackColor = Color.White };
+
+        public CuaSoCai(bool go)
+        {
+            _go = go;
+            Text = "NHÀ XƯỞNG";
+            BackColor = Color.White;
+            FormBorderStyle = FormBorderStyle.FixedDialog;
+            MaximizeBox = MinimizeBox = false;
+            StartPosition = FormStartPosition.CenterScreen;
+            AutoScaleDimensions = new SizeF(96f, 96f);
+            AutoScaleMode = AutoScaleMode.Dpi;
+            ClientSize = new Size(500, 290);
+            _tieuDe.SetBounds(28, 24, 444, 34);
+            _noiDung.SetBounds(28, 66, 444, 146);
+            _lam.SetBounds(28, 226, 150, 40);
+            _dong.SetBounds(190, 226, 100, 40);
+            _lam.FlatAppearance.BorderSize = 0;
+            _dong.FlatAppearance.BorderColor = Color.FromArgb(196, 206, 214);
+            Controls.AddRange(new Control[] { _tieuDe, _noiDung, _lam, _dong });
+            AcceptButton = _lam;
+            CancelButton = _dong;
+            _dong.Click += (_, _) => Close();
+            _lam.Click += async (_, _) => await Lam();
+
+            if (go)
+            {
+                _tieuDe.Text = "Gỡ phần mềm Nhà xưởng";
+                _noiDung.Text = "Đóng AutoCAD trước khi gỡ. Bản vẽ và phương án anh/chị đã lưu vẫn còn nguyên.";
+                _lam.Text = "Gỡ";
+            }
+            else
+            {
+                _tieuDe.Text = $"Cài phần mềm Nhà xưởng {ViecCai.PhienBan}";
+                _noiDung.Text = (ViecCai.CoAutoCad() ? "" : "Không thấy AutoCAD 2017–2027 trong máy này. Phần mềm cần AutoCAD bản đầy đủ, không chạy với AutoCAD LT.\n\n")
+                    + "Phần mềm chạy trong AutoCAD và tự cập nhật khi có bản mới. Bộ cài thêm thư mục của phần mềm vào danh sách tin cậy của AutoCAD.\n\n"
+                    + "Đây là công cụ hỗ trợ thiết kế: bản vẽ phải có kỹ sư kiểm tra và ký.";
+                _lam.Text = "Cài đặt";
+            }
+        }
+
+        private async Task Lam()
+        {
+            _lam.Enabled = _dong.Enabled = false;
+            _noiDung.Text = _go ? "Đang gỡ…" : "Đang cài…";
+            try
+            {
+                await Task.Run(() => { if (_go) ViecCai.Go(); else ViecCai.Cai(); });
+                _tieuDe.Text = _go ? "Đã gỡ xong" : "Đã cài xong";
+                _noiDung.Text = _go ? "" : (ViecCai.AutoCadDangMo ? "Đóng AutoCAD rồi mở lại" : "Mở AutoCAD") + ", gõ NHAXUONG và đăng nhập bằng tài khoản Google.\n\nNếu AutoCAD hỏi về tệp chưa tin cậy, chọn \"Always Load\".";
+                _lam.Visible = false;
+                _dong.Left = _lam.Left;
+            }
+            catch (Exception e)
+            {
+                _tieuDe.Text = _go ? "Chưa gỡ được" : "Chưa cài được";
+                _noiDung.Text = e.Message;
+                _lam.Text = "Thử lại";
+                _lam.Enabled = true;
+            }
+            _dong.Enabled = true;
+        }
+    }
+}
