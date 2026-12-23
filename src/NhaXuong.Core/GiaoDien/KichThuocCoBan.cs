@@ -172,7 +172,7 @@ namespace NhaXuong.Core.GiaoDien
             if (nam + nu <= 0) return "";
             int khu = m.KienTruc.KhuVeSinh.Count;
             return khu == 0 ? "→ chưa tìm được chỗ đặt, xem cảnh báo ở bảng dưới"
-                : $"→ {(m.KienTruc.SoTangXuong > 1 ? "mỗi tầng" : "cả nhà")}: {SoThietBiVeSinh.Tinh(nam, nu).MoTa}{(khu > 1 ? $" ({khu} khu)" : "")}";
+                : $"→ {(m.KienTruc.SoTangXuong > 1 ? "mỗi tầng" : "cả nhà")}: {SoThietBiVeSinh.Tinh(nam, nu).KhiChia(khu).MoTa}{(khu > 1 ? $" ({khu} khu)" : "")}";
         }
 
         /// <summary>Tấm bao che phía trên tường xây đang dùng nhiều nhất, ví dụ "panel EPS dày 50"; null = không có.</summary>

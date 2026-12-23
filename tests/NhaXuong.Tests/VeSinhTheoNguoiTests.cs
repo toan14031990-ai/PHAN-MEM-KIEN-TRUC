@@ -61,6 +61,11 @@ namespace NhaXuong.Tests
                 // Bản lề ở phía tường bên gần nhất, còn lối vào bên kia vách che ít nhất 900.
                 double xBanLe = cua.Tam.X + (cua.BanLe == BanLeCua.Trai ? -1 : 1) * cua.Huong.X * cua.Rong / 2;
                 Assert.InRange(Math.Min(Math.Abs(xBanLe - x0), Math.Abs(xBanLe - x1)), 50, 150);
+                // Lavabo áp tường có cửa, ngay cạnh cửa, trước vách che; đứng rửa tay vẫn còn lối đi.
+                var lav = kt.ThietBiVs.Where(t => t.Tang == p.Tang && t.Loai == LoaiThietBiVs.Lavabo && Trong(t.Goc)).ToList();
+                Assert.Equal(p.ThietBiWc!.Voi, lav.Count);
+                Assert.All(lav, l => Assert.InRange(Math.Abs(l.Goc.Y - cua.Tam.Y), 50, 150));
+                Assert.True(Math.Abs(che.Dau.Y - lav[0].Goc.Y) - BoTriKienTruc.SauBanLavabo >= 1200);
                 Assert.True(Math.Max(c0 - x0, x1 - c1) >= 900);
             }
         }
@@ -114,16 +119,18 @@ namespace NhaXuong.Tests
             {
                 var cua = kt.Cua.Single(c => c.LaCuaDi && c.Tang == p.Tang && c.Tam.X > p.X0 && c.Tam.X < p.X1 && Math.Min(Math.Abs(c.Tam.Y - p.Y0), Math.Abs(c.Tam.Y - p.Y1)) < 300);
                 foreach (var l in kt.ThietBiVs.Where(x => x.Loai == LoaiThietBiVs.Lavabo && x.Tang == p.Tang && x.Phong == p.Ten && x.Goc.X > p.X0 - 1 && x.Goc.X < p.X1 + 1))
-                    Assert.True(Math.Abs(cua.Tam.X - l.Goc.X) - cua.Rong / 2 >= BoTriKienTruc.SauBanLavabo + 30, $"{p.Ten}: cửa sát bàn lavabo");
+                    Assert.True(Math.Abs(cua.Tam.X - l.Goc.X) - (cua.Rong + l.Dai) / 2 >= 49, $"{p.Ten}: cửa sát bàn lavabo");
             }
         }
 
         [Theory]
-        [InlineData(60, 40, 3, 3, 2, 5)]
-        [InlineData(20, 30, 1, 1, 1, 3)]
-        [InlineData(21, 31, 2, 2, 2, 4)]
-        [InlineData(200, 150, 6, 6, 5, 11)]
+        [InlineData(60, 40, 3, 3, 4, 5)]
+        [InlineData(20, 30, 1, 1, 2, 3)]
+        [InlineData(21, 31, 2, 2, 3, 4)]
+        [InlineData(200, 150, 6, 6, 7, 11)]
         [InlineData(0, 30, 0, 0, 1, 2)]
+        [InlineData(160, 5, 8, 8, 1, 9)] // rất ít nữ: không ép nhiều hơn nam
+        [InlineData(20, 100, 1, 1, 4, 6)]
         public void SoThietBi_TheoThongTu58(int nam, int nu, int xiNam, int tieu, int xiNu, int voi)
         {
             var s = SoThietBiVeSinh.Tinh(nam, nu);
@@ -155,6 +162,7 @@ namespace NhaXuong.Tests
                 int Dem(LoaiThietBiVs l, string? phong = null) => kt.ThietBiVs.Count(x => x.Tang == t && x.Loai == l && (phong == null || x.Phong == phong));
                 Assert.True(Dem(LoaiThietBiVs.XiBet, "WC NAM") >= s.XiNam && Dem(LoaiThietBiVs.XiBet, "WC NỮ") >= s.XiNu);
                 Assert.True(Dem(LoaiThietBiVs.TieuNam) >= s.TieuNam && Dem(LoaiThietBiVs.Lavabo) >= s.VoiNam + s.VoiNu);
+                if (nam > 0 && nu > 0) Assert.True(Dem(LoaiThietBiVs.XiBet, "WC NỮ") > Dem(LoaiThietBiVs.XiBet, "WC NAM"));
                 Assert.Equal((nam > 0 ? 1 : 0) * kt.KhuVeSinh.Count, kt.Phong.Count(p => p.Tang == t && p.Ten == "WC NAM"));
                 Assert.Equal((nu > 0 ? 1 : 0) * kt.KhuVeSinh.Count, kt.Phong.Count(p => p.Tang == t && p.Ten == "WC NỮ"));
             }
@@ -194,7 +202,7 @@ namespace NhaXuong.Tests
             var kt = Dung(Nha(60, 40)).KienTruc;
             var k = Assert.Single(kt.KhuVeSinh);
             double cach = kt.NhieuTang!.Buong.Where(b => Math.Abs(b.Y0 - k.Y0) < 6000).Min(b => Math.Max(b.X0 - k.X1, k.X0 - b.X1));
-            Assert.InRange(cach, -1, 1500); // chỉ còn cột giữa hai khối
+            Assert.InRange(cach, -1, 3500); // ngay gian bên cạnh thang
         }
 
         [Fact]
@@ -217,7 +225,7 @@ namespace NhaXuong.Tests
         public void KeoSangGianKhac_MoiTangCungDoi_LuuDocLaiVanDung()
         {
             var ct = Nha(60, 40); var m = Dung(ct);
-            var (v, cho) = Keo(m, 45000, 48000, 2);
+            var (v, cho) = Keo(m, 35000, 48000, 2);
             var kq = DoiCuaXuong.Doi(ct, m, v, cho!);
             Assert.True(kq.ThanhCong, kq.ThongDiep);
             var lai = NhaXuong.Core.LuuTru.JsonTuyChon.Doc<CongTrinh>(NhaXuong.Core.LuuTru.JsonTuyChon.Ghi(ct));

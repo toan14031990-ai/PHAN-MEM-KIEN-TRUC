@@ -14,13 +14,17 @@ namespace NhaXuong.Core.QuyTac
         public const int MocQuyMo = 300;
 
         /// <summary>Đến 300 người: 20 nam/xí, 20 nam/tiểu, 20 người/vòi; trên 300 người: 35. Xí nữ luôn 30 người/buồng.
-        /// Quy mô xét trên số người của tầng, vì mỗi tầng tự đủ thiết bị.</summary>
+        /// Quy mô xét trên số người của tầng, vì mỗi tầng tự đủ thiết bị. Đó là mức tối thiểu; xí nữ lấy nhiều hơn xí nam (nam còn có tiểu nam),
+        /// dừng ở khoảng một buồng cho 10 nữ (17 nữ khi trên 300 người), bằng mật độ xí và tiểu của nam, để nhà rất ít nữ không thừa buồng.</summary>
         public static SoThietBiVeSinh Tinh(int nam, int nu)
         {
             int muc = nam + nu > MocQuyMo ? 35 : 20;
             static int Chia(int nguoi, int moi) => (nguoi + moi - 1) / moi;
-            return new SoThietBiVeSinh(Chia(nam, muc), Chia(nam, muc), Chia(nam, muc), Chia(nu, 30), Chia(nu, muc));
+            return new SoThietBiVeSinh(Chia(nam, muc), Chia(nam, muc), Chia(nam, muc), nu == 0 ? 0 : Math.Max(XiNuToiThieu(nu), Math.Min(Chia(nam, muc) + 1, 2 * nu / muc + 1)), Chia(nu, muc));
         }
+
+        /// <summary>Số buồng xí nữ ít nhất theo quy định.</summary>
+        public static int XiNuToiThieu(int nu) => (nu + 29) / 30;
 
         public string MoTa => string.Join(", ", new[] { (XiNam, "xí nam"), (TieuNam, "tiểu nam"), (XiNu, "xí nữ"), (VoiNam + VoiNu, "vòi rửa tay") }.Where(x => x.Item1 > 0).Select(x => $"{x.Item1} {x.Item2}"));
 
@@ -28,17 +32,23 @@ namespace NhaXuong.Core.QuyTac
         internal SoThietBiVeSinh Phan(int i, int k)
         {
             int P(int n) => n == 0 ? 0 : Math.Max(1, n / k + (i < n % k ? 1 : 0));
-            return new SoThietBiVeSinh(P(XiNam), P(TieuNam), P(VoiNam), P(XiNu), P(VoiNu));
+            int xiNam = P(XiNam);
+            return new SoThietBiVeSinh(xiNam, P(TieuNam), P(VoiNam), XiNam > 0 && XiNu > XiNam ? Math.Max(P(XiNu), xiNam + 1) : P(XiNu), P(VoiNu));
         }
+
+        /// <summary>Tổng số đặt thật khi chia thành <paramref name="k"/> khu.</summary>
+        public SoThietBiVeSinh KhiChia(int k) => k <= 1 ? this : Enumerable.Range(0, k).Select(i => Phan(i, k))
+            .Aggregate((a, b) => new SoThietBiVeSinh(a.XiNam + b.XiNam, a.TieuNam + b.TieuNam, a.VoiNam + b.VoiNam, a.XiNu + b.XiNu, a.VoiNu + b.VoiNu));
     }
 
     public sealed partial class BoTriKienTruc
     {
-        private const double SauBuongXi = 1500, RongBuongXi = 950, RongBuongXiToiDa = 1100, BuocTieu = 770, BuocLavabo = 750, HoDauDay = 100,
+        private const double SauBuongXi = 1500, RongBuongXi = 900, RongBuongXiToiDa = 1100, BuocTieu = 770, BuocLavabo = 750, HoDauDay = 100,
             LoiTruocBuongXi = 700, RongPhongWcToiThieu = 2200, DayVachWc = 200, CaoVachWc = 3000;
-        /// <summary>Khoảng đệm sau cửa phòng: vách che cách tường cửa <see cref="SauDemWc"/>, dài từ tường đầu hồi ra <see cref="RongVachCheWc"/>. Cửa đặt sát tường đó
-        /// (chừa <see cref="MaCuaWc"/>), cánh mở áp vào tường, nên đứng ngoài không nhìn thấy tiểu nam và cửa không quệt bàn lavabo.</summary>
-        internal const double SauDemWc = 1200, RongVachCheWc = 1200, MaCuaWc = 100, RongCuaWc = 900;
+        /// <summary>Khoang cửa vào: lavabo áp tường có cửa, ngay cạnh cửa; vách che cách tường cửa <see cref="SauDemWc"/> (bàn lavabo 600, chỗ đứng rửa tay 500, lối đi 700),
+        /// dài từ tường đầu hồi ra <see cref="RongVachCheWc"/>. Cửa sát tường đầu hồi (chừa <see cref="MaCuaWc"/>), cánh mở áp vào tường, nên đứng ngoài không nhìn thấy
+        /// tiểu nam và cánh cửa không quệt bàn lavabo.</summary>
+        internal const double SauDemWc = 1800, RongVachCheWc = 1200, MaCuaWc = 100, RongCuaWc = 900, CachCuaLavabo = 50;
         /// <summary>Khu vệ sinh cách mép cửa ít nhất chừng này, mm.</summary>
         internal const double BenCuaWc = 300;
         /// <summary>Lần dựng thử chưa có khu vệ sinh, chỉ để biết chỗ của cửa và thang.</summary>
@@ -47,9 +57,12 @@ namespace NhaXuong.Core.QuyTac
         /// <summary>Kích thước khu theo mặt ngoài vách: dài dọc nhà, sâu tính từ mặt trong tường bao; bề rộng lòng phòng nam, nữ (0: không có phòng đó).</summary>
         private static (double Dai, double Sau, double Nam, double Nu) CoKhuWc(SoThietBiVeSinh s)
         {
-            double Rong(int xi) => xi == 0 ? 0 : Math.Max(RongPhongWcToiThieu, xi * RongBuongXi);
-            double nam = Rong(s.XiNam), nu = Rong(s.XiNu), day = new[] { s.TieuNam * BuocTieu, s.VoiNam * BuocLavabo, s.VoiNu * BuocLavabo }.Max();
-            return (nam + nu + DayVachWc * (nam > 0 && nu > 0 ? 3 : 2), Math.Ceiling((SauBuongXi + LoiTruocBuongXi + day + HoDauDay + SauDemWc) / 50) * 50 + DayVachWc, nam, nu);
+            // Phòng đủ rộng cho dãy buồng xí, và cho cửa cộng dãy lavabo trên cùng một tường.
+            double Rong(int xi, int voi) => xi == 0 ? 0 : new[] { RongPhongWcToiThieu, xi * RongBuongXi, MaCuaWc + RongCuaWc + CachCuaLavabo + voi * BuocLavabo }.Max();
+            double nam = Rong(s.XiNam, s.VoiNam), nu = Rong(s.XiNu, s.VoiNu);
+            // Phần sâu trước dãy buồng xí: khoang cửa vào rồi tới tiểu nam (nam) hoặc chậu giặt (nữ).
+            double day = SauDemWc + Math.Max(nam > 0 ? s.TieuNam * BuocTieu : 0, nu > 0 ? HoDauDay + 530 : 0);
+            return (nam + nu + DayVachWc * (nam > 0 && nu > 0 ? 3 : 2), Math.Ceiling((SauBuongXi + LoiTruocBuongXi + day) / 50) * 50 + DayVachWc, nam, nu);
         }
 
         private const string PathWc = "kienTruc.veSinhTheoNguoi";
@@ -85,8 +98,8 @@ namespace NhaXuong.Core.QuyTac
             }
             foreach (var (p, loi) in baoDoi) _tb.CanhBao(p, loi);
             foreach (var c in chon) DungMotKhuWc(c.Thu, c.So, c.M, c.X0);
-            int soTang = _kq.SoTangXuong;
-            _tb.ThongTin(PathWc, $"Khu vệ sinh cho {nam} nam, {nu} nữ mỗi ca{(soTang > 1 ? ", mỗi tầng" : "")}: {tong.MoTa}{(chon.Count > 1 ? $", chia {chon.Count} khu" : "")}. Căn cứ {SoThietBiVeSinh.CanCu}.");
+            int soTang = _kq.SoTangXuong, min = SoThietBiVeSinh.XiNuToiThieu(nu); var dat = tong.KhiChia(chon.Count);
+            _tb.ThongTin(PathWc, $"Khu vệ sinh cho {nam} nam, {nu} nữ mỗi ca{(soTang > 1 ? ", mỗi tầng" : "")}: {dat.MoTa}{(chon.Count > 1 ? $", chia {chon.Count} khu" : "")}.{(dat.XiNu > min ? $" Xí nữ theo quy định ít nhất {min}, chọn {dat.XiNu} để nữ nhiều hơn nam." : "")} Căn cứ {SoThietBiVeSinh.CanCu}.");
         }
 
         private List<(int, SoThietBiVeSinh, Mat, double)>? XepKhuWc(SoThietBiVeSinh tong, int k, List<(Hinh4 O, string Ten)> vat, MoHinhKienTruc thu, List<(string, string)> bao)
