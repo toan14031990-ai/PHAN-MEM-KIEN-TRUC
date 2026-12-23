@@ -63,14 +63,20 @@ namespace NhaXuong.Core.QuyTac
                 double s0 = m.TheoX ? x0 : y0, s1 = m.TheoX ? x1 : y1;
                 if (sat && s1 > a + 1 && s0 < b - 1) return true;
             }
-            // Buồng thang sát mặt này: không đặt cửa sổ, cửa cuốn sau vế thang.
+            if (VuongBuongThang(m, a, b)) return true;
+            return KhoangVanPhongTrenMat(m) is var vp && vp.HasValue && vp.Value.S1 > a + 1 && vp.Value.S0 < b - 1;
+        }
+
+        /// <summary>Buồng thang sát mặt này: không đặt cửa sổ, cửa cuốn sau vế thang.</summary>
+        private bool VuongBuongThang(Mat m, double a, double b)
+        {
             if (_kq.NhieuTang != null)
                 foreach (var t in _kq.NhieuTang.Buong)
                 {
                     double kc = m.TheoX ? Math.Min(Math.Abs(t.Y0 - m.ToaDoTruc), Math.Abs(t.Y1 - m.ToaDoTruc)) : Math.Min(Math.Abs(t.X0 - m.ToaDoTruc), Math.Abs(t.X1 - m.ToaDoTruc));
                     if (kc < 2000 && (m.TheoX ? t.X1 : t.Y1) > a + 1 && (m.TheoX ? t.X0 : t.Y0) < b - 1) return true;
                 }
-            return KhoangVanPhongTrenMat(m) is var vp && vp.HasValue && vp.Value.S1 > a + 1 && vp.Value.S0 < b - 1;
+            return false;
         }
 
         private TuongDinhVi? TuongMat(Mat m, double s) =>
@@ -109,6 +115,13 @@ namespace NhaXuong.Core.QuyTac
             if (r < mong.Rong - 1 || cao < mong.Cao - 1) _cuonThu.Add($"{c.ViTri.Split(',')[0]} {r:0}×{cao:0}");
         }
 
+        /// <summary>Tâm cửa: đúng giữa hai tim cột nếu cửa nằm lọt giữa hai mép cột, không thì giữa khoảng trống.</summary>
+        private static double TamO(double a, double b, double fa, double fb, double r)
+        {
+            double g = (a + b) / 2;
+            return Lam50(g - r / 2 >= fa - 1 && g + r / 2 <= fb + 1 ? g : (fa + fb) / 2);
+        }
+
         private void TuDongBoTriCua()
         {
             var cfg = CfgCua();
@@ -130,13 +143,6 @@ namespace NhaXuong.Core.QuyTac
                     for (int k = 0; k + 1 < ys.Count; k++) kq.Add((ys[k], ys[k + 1], j));
                 }
                 return kq;
-            }
-
-            // Tâm cửa: đúng giữa hai tim cột nếu cửa nằm lọt giữa hai mép cột, không thì giữa khoảng trống.
-            static double TamO(double a, double b, double fa, double fb, double r)
-            {
-                double g = (a + b) / 2;
-                return Lam50(g - r / 2 >= fa - 1 && g + r / 2 <= fb + 1 ? g : (fa + fb) / 2);
             }
 
             // Nhà từ 3 nhịp trở lên bố trí theo bản vẽ mẫu xưởng 78 × 33 m: cửa cuốn ở nhịp biên đầu hồi, nhịp giữa mở cửa sổ lớn,
@@ -170,6 +176,7 @@ namespace NhaXuong.Core.QuyTac
                         double r = Math.Min(cfg.CuaCuonDauHoi.Rong, LamXuong100(fb - fa - 200)); // chừa 100 mỗi bên đến mặt cột cho ray cửa
                         if (r < cfg.RongToiThieu) continue;
                         TaoCuaCuon(cfg.CuaCuonDauHoi, r, m, w, Lam50((fa + fb) / 2), nguon);
+                        if (theoMau) CuaSoTrenCuaCuon(m, nhom.Select(x => (x.A, x.B)), _kt.MauCua.CuaSo.Rong, nguon);
                         break;
                     }
                 }
@@ -186,7 +193,9 @@ namespace NhaXuong.Core.QuyTac
                     var w = TuongMat(m, (a + b) / 2); if (w == null) continue;
                     var (fa, fb) = KhoangTrong(w, a, b);
                     double r = Math.Min(cfg.CuaCuonDauHoi.Rong, LamXuong100(fb - fa - 200)); // chừa 100 mỗi bên đến mặt cột cho ray cửa
-                    if (r >= 3000) TaoCuaCuon(cfg.CuaCuonDauHoi, r, m, w, TamO(a, b, fa, fb, r), nguon);
+                    if (r < 3000) continue;
+                    TaoCuaCuon(cfg.CuaCuonDauHoi, r, m, w, TamO(a, b, fa, fb, r), nguon);
+                    CuaSoTrenCuaCuon(m, new[] { (a, b) }, cfg.CuaSoDocNha.Rong, nguon);
                 }
             foreach (var m in _mat.Where(x => x.TheoX))
             {

@@ -101,7 +101,7 @@ namespace NhaXuong.Drawing.BanVe
             }
             _mepNha = (_u0Nha, _u1Nha);
             ChuanBiPhuKienBen(_u0Nha, _u1Nha);
-            foreach (var (h, _) in _lo.Where(l => l.Cua.Tang == 1 && !(l.Cua.Loai == LoaiCua.Louver && l.Hop.YMin > 3000))) { _mepCua.Add(h.XMin); _mepCua.Add(h.XMax); }
+            if (!_tc.Gon) foreach (var (h, _) in _lo.Where(l => l.Cua.Tang == 1 && !(l.Cua.Loai == LoaiCua.Louver && l.Hop.YMin > 3000))) { _mepCua.Add(h.XMin); _mepCua.Add(h.XMax); }
 
             // Cao độ
             _cotCao.Add((San, TenCaoDo.San));
@@ -323,7 +323,7 @@ namespace NhaXuong.Drawing.BanVe
             VeCanopyVaThang();
             VeVanPhongNgoai();
             VeDocXe();
-            VeKichThuocDungCua();
+            if (!_tc.Gon) VeKichThuocDungCua();
             foreach (var (h, _) in _ong)
             {
                 Duong("KT-ONGNUOC", P(h.XMin, h.YMin), P(h.XMin, h.YMax));

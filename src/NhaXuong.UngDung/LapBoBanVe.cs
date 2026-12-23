@@ -181,8 +181,8 @@ namespace NhaXuong.UngDung
             int tang = cat > 0 && int.TryParse(ten.Substring(cat + 5), out var t) ? t : 1;
             double dai = Math.Max(m.LuoiTruc.ChieuDai, m.LuoiTruc.ChieuRong);
             // Tỷ lệ nhỏ hơn lúc in để chữ, số kích thước còn đọc được khi cả bốn hình nằm trong khung xem trước.
-            int tyLe = dai <= 40000 ? 200 : dai <= 80000 ? 300 : dai <= 140000 ? 400 : 500;
-            TuyChonMatBang Tc() => new() { KhungNhin = true, BoBang = true, TyLe = tyLe };
+            int tyLe = dai <= 40000 ? 250 : dai <= 60000 ? 350 : dai <= 95000 ? 450 : dai <= 140000 ? 600 : 800;
+            TuyChonMatBang Tc() => new() { KhungNhin = true, BoBang = true, Gon = true, TyLe = tyLe };
             int ngang = m.KienTruc.MatCat.FindIndex(x => x.CatNgang);
             var mb = new MatBangKienTruc(m, c, Tc());
             if (tang > 1) mb.TangXuong = tang;

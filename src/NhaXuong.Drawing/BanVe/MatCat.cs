@@ -515,6 +515,7 @@ namespace NhaXuong.Drawing.BanVe
 
         private void VeKyHieuLopVaChu(double ua, double ub)
         {
+            if (_tc.Gon) return;
             var mai = Mai; double rong = ub - ua;
             var cotU = _truc.Select(t => t.U).ToList();
             // Chỗ đặt: giữa các bước trục, tránh thân cột; mỗi tầng lệch nhau để không thẳng hàng.

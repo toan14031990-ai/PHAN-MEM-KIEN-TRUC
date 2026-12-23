@@ -533,6 +533,25 @@ namespace NhaXuong.Core.QuyTac
                 }
         }
 
+        /// <summary>Ô tường có cửa cuốn ở tầng 1 không có cửa sổ để lặp lên trên: các tầng trên mở cửa sổ như những ô bên cạnh (theo mẫu xưởng 78 × 33 m).
+        /// Đầu hồi: cả các ô còn lại của nhịp có cửa cuốn.</summary>
+        private void CuaSoTrenCuaCuon(Mat m, IEnumerable<(double A, double B)> cacO, double? rongMax, string nguon)
+        {
+            var nt = NT; if (nt == null) return;
+            var cs = CfgCua().CuaSoDocNha;
+            var dx = _kq.NhieuTang?.DocXe;
+            foreach (var (a, b) in cacO)
+            {
+                var w = TuongMat(m, (a + b) / 2);
+                if (w == null || VuongBuongThang(m, a, b) || (dx != null && dx.Truc == m.Truc && b > dx.XDau - 1000 && a < dx.XCuoi + 1000)) continue;
+                var (fa, fb) = KhoangTrong(w, a, b);
+                double r = Math.Min(rongMax ?? 8000, LamXuong100(fb - fa - 2 * 300)), bau = cs.CaoDoBau > 0 ? cs.CaoDoBau : DinhXayChoCuaSo(w, cs.Cao);
+                if (r < CfgCua().RongToiThieu || bau + cs.Cao > nt.CaoTang(1) - 300) continue;
+                for (int t = 2; t <= nt.SoTang; t++)
+                    if (w.CoTang(t)) TaoCua(LoaiCua.CuaSo, r, cs.Cao, bau, w, TamO(a, b, fa, fb, r), t, nguon + " (cửa sổ trên cửa cuốn)", true);
+            }
+        }
+
         /// <summary>Thang thoát nạn mỗi tầng (cùng mã cho một buồng thang) + kiểm tra khoảng cách thoát nạn trên từng sàn.</summary>
         private void DungThangNhieuTang()
         {

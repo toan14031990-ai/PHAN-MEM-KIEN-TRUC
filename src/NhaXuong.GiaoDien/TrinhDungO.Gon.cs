@@ -163,7 +163,7 @@ namespace NhaXuong.GiaoDien
         {
             if (_ketQuaChia != null) _ketQuaChia.Text = m == null ? "" : "→ " + KichThuocCoBan.KetQuaChia(m);
             if (_tamTren != null) _tamTren.Text = m == null || KichThuocCoBan.TamDangDung(m) is not string tam ? "" : $"(đang: {tam})";
-            if (_caoDo is { IsDisposed: false }) _caoDo.Text = MoTaCaoDo(_pa.CongTrinh.KhoiNha);
+            if (_caoDo is { IsDisposed: false }) _caoDo.Text = MoTaCaoDo(_pa.CongTrinh.KhoiNha, m);
             foreach (var kv in _coCua)
             {
                 string? co = m == null ? null : KichThuocCoBan.CuaDangDung(m, kv.Key);

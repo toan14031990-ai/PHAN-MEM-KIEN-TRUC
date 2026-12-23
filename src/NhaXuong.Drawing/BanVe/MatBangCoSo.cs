@@ -30,6 +30,9 @@ namespace NhaXuong.Drawing.BanVe
         public double? RongKhungNhinToiDa { get; set; }
         /// <summary>Chế độ khung nhìn: bỏ các bảng cạnh hình (ghi chú, vật liệu), chỉ giữ hình – dùng cho xem trước.</summary>
         public bool BoBang { get; set; }
+        /// <summary>Hình thu nhỏ trên khung xem trước: bỏ ghi chú có đường dẫn, mã cửa, ký hiệu lớp và kích thước từng cửa (đọc không được ở cỡ nhỏ);
+        /// giữ trục, kích thước trục, kích thước tổng, cao độ.</summary>
+        public bool Gon { get; set; }
     }
 
 
@@ -509,7 +512,7 @@ namespace NhaXuong.Drawing.BanVe
 
         protected void VeTieuDe(double xGiay, double yGiay)
         {
-            _g.TenHinh(TieuDeTo, "TỶ LỆ 1:" + _to.TyLeIn, xGiay, yGiay, _c.CoChu.TenBanVe, _c.CoChu.TyLe, NhomTieuDeHinh);
+            _g.TenHinh(TieuDeTo, _tc.Gon ? "" : "TỶ LỆ 1:" + _to.TyLeIn, xGiay, yGiay, _c.CoChu.TenBanVe, _c.CoChu.TyLe, NhomTieuDeHinh);
             _to.ViTriTieuDe = new Diem(xGiay, yGiay);
         }
 

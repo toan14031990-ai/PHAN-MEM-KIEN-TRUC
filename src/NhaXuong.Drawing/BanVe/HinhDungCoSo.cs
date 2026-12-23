@@ -414,7 +414,7 @@ namespace NhaXuong.Drawing.BanVe
         protected void GhiChu(string noiDung, IEnumerable<Diem> dich, ViTriGhiChu viTri = ViTriGhiChu.Phai)
         {
             var ds = dich.ToList();
-            if (ds.Count == 0 || string.IsNullOrWhiteSpace(noiDung)) return;
+            if (_tc.Gon || ds.Count == 0 || string.IsNullOrWhiteSpace(noiDung)) return;
             var cu = _ghiChu.FirstOrDefault(g => g.NoiDung == noiDung.ToUpperInvariant());
             if (cu != null) return;
             var g = new GhiChuMuc { NoiDung = noiDung.ToUpperInvariant(), Dich = ds, ViTri = viTri };

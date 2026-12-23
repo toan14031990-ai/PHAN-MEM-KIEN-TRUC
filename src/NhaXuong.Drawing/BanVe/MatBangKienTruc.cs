@@ -81,7 +81,7 @@ namespace NhaXuong.Drawing.BanVe
         }
         private double D0(double s) => LaVp ? _c.KichThuoc.KhoangCachDenNha
             : Math.Max(_c.MatBang.KhoangCachDenNha, Math.Max(Math.Max((KT.Nen.RongViaHe + KT.Nen.RongRanh) / s + 7, NgoaiNhaToiDa / s + (NgoaiDocXe > 0 ? 7 : 3)), TamCapRaNgoai > 0 ? TamCapRaNgoai / s + 7 : 0));
-        private const double DaiKyHieu = 14;
+        private double DaiKyHieu => _tc.Gon ? 7 : 14;
 
         /// <summary>Phía trên và bên phải không có đầu trục, dim: chỉ chừa chỗ cho đoạn trục vượt, vỉa hè, ram, dốc xe, cánh cửa.</summary>
         private double ChanVuot(Phia phia, double s) => Math.Max(phia == Phia.Phai ? _c.MatBang.TrucVuotPhai : _c.MatBang.TrucVuotTren,
@@ -119,7 +119,7 @@ namespace NhaXuong.Drawing.BanVe
             VeCauThang();
             if (!LaVp) VeTenTang();
             if (!LaVp) VeKyHieuCatDung();
-            if (!LaVp) VeChuRam();
+            if (!LaVp && !_tc.Gon) VeChuRam();
             VeHuongBac();
             VeThem?.Invoke(_to);
         }
@@ -418,7 +418,7 @@ namespace NhaXuong.Drawing.BanVe
                 // Cửa trên tường bao: luôn ghi phía ngoài (trong nhà vướng dầm cầu trục); cánh mở ra ngoài thì dời sang cạnh cánh.
                 Diem2 huong; double them = 0, doc = 0;
                 bool bao = c.Tuong?.Loai == LoaiTuong.BaoChe;
-                if (ma == null) continue;
+                if (ma == null || _tc.Gon) continue;
                 double w = DoDacChu.ChieuRong(ma, _c.CoChu.MaCua, true) * _s;
                 if (c.LaCuaXe) { huong = c.PhapTuyenTrong; them = 500; }
                 else if (c.Loai is LoaiCua.CuaSo or LoaiCua.Louver) huong = c.PhapTuyenTrong * -1;
@@ -800,6 +800,7 @@ namespace NhaXuong.Drawing.BanVe
                     Them(new Chu { Lop = "KT-KYHIEU", NoiDung = ten, ViTri = D(vt), ChieuCao = chCat, CanLe = CanLe.Giua, KieuChu = "NX_TIEUDE" });
                 }
             }
+            if (_tc.Gon) return;
             foreach (var md in KT.MatDung)
             {
                 // Tam giác đặc chỉ vào mặt nhà + tên mặt đứng.

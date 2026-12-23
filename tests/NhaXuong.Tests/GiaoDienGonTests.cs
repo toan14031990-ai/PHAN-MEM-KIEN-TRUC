@@ -5,6 +5,7 @@ using System.Linq;
 using NhaXuong.Core.GiaoDien;
 using NhaXuong.Core.LuuTru;
 using NhaXuong.Core.MoHinh;
+using NhaXuong.Core.NhapNhanh;
 using NhaXuong.Core.QuyTac;
 using Xunit;
 
@@ -179,6 +180,24 @@ namespace NhaXuong.Tests
             KichThuocCoBan.ChepTuongBaoRaCacMat(ct, cu);
             Assert.All(ct.KienTruc.TuongBao, t => { Assert.Equal(LoaiTamBaoChe.Ton1Lop, t.PhanTren.Loai); Assert.Equal(0.45, t.PhanTren.Day); });
             Assert.Equal(new double[] { 0, 1500 }, ct.KienTruc.TuongBao.Select(t => t.PhanXay.Cao).Distinct().OrderBy(x => x));
+        }
+
+        [Fact]
+        public void NhaNhieuTang_OTrenCuaCuonCoCuaSo()
+        {
+            var ct = DungTuThongSo.Dung(new ThongSoNhanh { ChieuDai = 90000, BeRong = 50000, Nhip = Enumerable.Repeat(10000.0, 5).ToList(), Buoc = 10000, CaoDoDinhCot = 6000 }).CongTrinh;
+            ct.KhoiNha.NhieuTang = new NhieuTangKhaiBao { SoTang = 3, ChieuCaoTang = new List<double> { 6000, 6000 } };
+            ct.KhoiNha.CaoDoDinhCot = 18000;
+            var m = DungMoHinh.Dung(ct).MoHinh!;
+            var cuon = m.KienTruc.Cua.Where(c => c.Loai == LoaiCua.CuaCuon).ToList();
+            Assert.NotEmpty(cuon);
+            foreach (var c in cuon)
+                foreach (int t in new[] { 2, 3 })
+                {
+                    // Cửa cuốn sát buồng thang thì ô phía trên để trống.
+                    if (m.KienTruc.NhieuTang!.Buong.Any(b => c.Tam.X > b.X0 - 5000 && c.Tam.X < b.X1 + 5000 && c.Tam.Y > b.Y0 - 5000 && c.Tam.Y < b.Y1 + 5000)) continue;
+                    Assert.Contains(m.KienTruc.Cua, s => s.Tang == t && s.Loai == LoaiCua.CuaSo && (s.Tam - c.Tam).DoDai < 1000);
+                }
         }
 
         // ── Tờ tổng hợp của khung xem trước ──

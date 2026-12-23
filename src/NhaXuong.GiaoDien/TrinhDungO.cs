@@ -154,11 +154,14 @@ namespace NhaXuong.GiaoDien
         }
 
         /// <summary>Dòng xem cao độ: đỉnh cột (= tổng chiều cao tầng) và, với khung thép, nóc mái ước tính theo độ dốc và nhịp lớn nhất.</summary>
-        internal static string MoTaCaoDo(KhoiNha k)
+        internal static string MoTaCaoDo(KhoiNha k, NhaXuong.Core.QuyTac.MoHinhDaDung? daDung = null)
         {
             var iv = System.Globalization.CultureInfo.InvariantCulture;
             string m(double mm) => "+" + (mm / 1000).ToString("0.000", iv);
             string t = "→ Cao độ đỉnh cột " + m(k.CaoDoDinhCot);
+            // Đã dựng được mô hình: lấy đúng nóc của dạng mái đang dùng (một nóc chung hay mỗi nhịp một nóc).
+            if (daDung?.KienTruc.Mai is { Noc.Count: > 0 } mai)
+                return t + $"   ·   nóc mái ≈ {m(mai.Mat.Max(x => Math.Max(x.Zt0, x.Zt1)))} (dốc {mai.DoDoc.ToString("0.#", iv)} %, {(mai.Noc.Count == 1 ? "một nóc" : mai.Noc.Count + " nóc")})";
             if (k.LoaiKhung != LoaiKhung.ThepTienChe) return t;
             double nhip = k.Nhip.Count > 0 ? k.Nhip.Max()
                 : k.ChieuRong is double r && r > 0 ? r / Math.Max(1, Math.Round(r / (k.NhipMongMuon ?? 24000))) : 0;
