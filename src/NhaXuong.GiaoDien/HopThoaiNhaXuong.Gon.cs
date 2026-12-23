@@ -14,7 +14,7 @@ namespace NhaXuong.GiaoDien
         /// <summary>Các ô tuỳ chọn vẽ chỉ hiện ở chế độ đầy đủ; ở chế độ gọn vẫn giữ giá trị đang có.</summary>
         private readonly List<Control> _chiDayDu = new();
         private FlowLayoutPanel _khungTuyChon = null!;
-        private readonly Button _nutCheDo = new() { Width = 170, Height = 30 };
+        private readonly Button _nutCheDo = new NutBo("");
 
         private Button DungNutCheDo()
         {
@@ -41,7 +41,7 @@ namespace NhaXuong.GiaoDien
             _khungTuyChon.ResumeLayout(true);
             DatCaoKhungTuyChon();
             _khungGon.Visible = gon;
-            _tab.Visible = !gon;
+            _khungDayDu.Visible = !gon;
             _thongBao.Columns[1].Width = gon ? 0 : 170; // cột đường dẫn ô chỉ cần khi sửa chi tiết
             _tach.SplitterDistance = gon ? System.Math.Min(620, _tach.Width / 2) : (int)(_tach.Width * 0.55);
             _tachPhai.SplitterDistance = (int)(_tachPhai.Height * (gon ? 0.8 : 0.62));

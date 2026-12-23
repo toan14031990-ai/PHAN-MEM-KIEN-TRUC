@@ -11,7 +11,9 @@ namespace NhaXuong.GiaoDien
     /// <summary>Kéo cửa, buồng thang trên mặt bằng ở khung xem trước.</summary>
     public sealed partial class HopThoaiNhaXuong
     {
-        private readonly Button _nutTraCua = new() { Text = "Trả về chỗ cũ", AutoSize = true, Visible = false };
+        private readonly Button _nutTraCua = new NutBo("Trả về chỗ cũ") { Visible = false };
+
+        private bool _coDoiCho;
 
         private Button DungNutTraCua()
         {
@@ -22,7 +24,7 @@ namespace NhaXuong.GiaoDien
                 kt.DoiCuaCuon.Clear(); kt.DoiCuaDi.Clear(); kt.DoiBuongThang.Clear();
                 PhuongAn.DanhDauDaSua(); _hen.Stop();
                 KiemTraVaXemTruoc();
-                _xem.BaoNoi("Đã trả cửa, buồng thang về chỗ phần mềm bố trí lúc đầu.", Color.FromArgb(0, 110, 40));
+                _xem.BaoNoi("Đã trả cửa, buồng thang về chỗ phần mềm bố trí lúc đầu.", KieuDang.Tot);
             };
             return _nutTraCua;
         }
@@ -31,7 +33,8 @@ namespace NhaXuong.GiaoDien
         private void GanKeoCua(string hinh)
         {
             var m = KetQuaKiemTra!.MoHinh!;
-            _nutTraCua.Visible = PhuongAn.CongTrinh.KienTruc is { } k && k.DoiCuaCuon.Count + k.DoiCuaDi.Count + k.DoiBuongThang.Count > 0;
+            _coDoiCho = PhuongAn.CongTrinh.KienTruc is { } k && k.DoiCuaCuon.Count + k.DoiCuaDi.Count + k.DoiBuongThang.Count > 0;
+            _nutTraCua.Visible = _coDoiCho;
             int tang = XemTruoc.TangMatBang(m, hinh);
             var vat = tang > 0 ? DoiCuaXuong.CacVat(m, tang) : new List<VatKeo>();
             static RectangleF R(Hinh4 h) => RectangleF.FromLTRB((float)h.X0, (float)h.Y0, (float)h.X1, (float)h.Y1);
@@ -48,7 +51,7 @@ namespace NhaXuong.GiaoDien
                         CauThangDinhVi => "Thang phải nằm trong nhà. Thang giữ ở chỗ cũ.",
                         CuaDinhVi { LaCuaXe: false } => "Chỗ này không đủ khoảng trống cho cửa (vướng cột, cửa đi khác, buồng thang) hoặc ở xa tường. Cửa giữ ở chỗ cũ.",
                         _ => "Thả cửa sát tường bao của gian muốn đặt. Cửa giữ ở chỗ cũ.",
-                    }, Color.FromArgb(180, 90, 0));
+                    }, KieuDang.Nhac);
                     return;
                 }
                 // Ô đang gõ dở phải ghi vào phương án trước, nếu không lần dựng lại sẽ theo số cũ.
@@ -57,7 +60,7 @@ namespace NhaXuong.GiaoDien
                 try { Cursor = Cursors.WaitCursor; kq = DoiCuaXuong.Doi(PhuongAn.CongTrinh, m, vat[i], cho); }
                 finally { Cursor = Cursors.Default; }
                 if (kq.ThanhCong && kq.ThongDiep != "") { PhuongAn.DanhDauDaSua(); _hen.Stop(); KiemTraVaXemTruoc(); }
-                _xem.BaoNoi(kq.ThongDiep, !kq.ThanhCong ? Color.FromArgb(200, 0, 0) : kq.CanChuY ? Color.FromArgb(180, 90, 0) : Color.FromArgb(0, 110, 40));
+                _xem.BaoNoi(kq.ThongDiep, !kq.ThanhCong ? KieuDang.Loi : kq.CanChuY ? KieuDang.Nhac : KieuDang.Tot);
             };
         }
     }

@@ -109,7 +109,7 @@ namespace NhaXuong.GiaoDien
             }
             if (_baoNoi is { } b)
             {
-                using var f = new Font("Segoe UI", 9.5f, FontStyle.Bold);
+                using var f = KieuDang.Phong(9.5f, true);
                 var co = g.MeasureString(b.Chu, f, Math.Max(100, Math.Min(430, Width - 32)));
                 var khung = new RectangleF(Width - co.Width - 22, Height - co.Height - 16, co.Width + 14, co.Height + 8);
                 using var nen = new SolidBrush(Color.FromArgb(240, 255, 253, 235));

@@ -142,6 +142,18 @@ namespace NhaXuong.Tests
         }
 
         [Fact]
+        public void KeoThang_VaoGianCuaCuonDaKeo_KhongDayCuaVeChoCu()
+        {
+            var ct = Nha50x90(); var m = Dung(ct);
+            var xe = m.KienTruc.Cua.First(c => c.LaCuaXe && c.Tuong!.Ngang); var o = GianTrong(m, xe.Tuong!.Truc);
+            Assert.True(Keo(ct, m, xe, xe.Tam, Giua(o)).ThanhCong);
+            m = Dung(ct); string truoc = JsonTuyChon.Ghi(ct);
+            var kq = KeoThang(ct, m, m.KienTruc.NhieuTang!.Buong.First(x => !x.LaThangMay), O(m, o.Truc, o.TuTruc));
+            Assert.False(kq.ThanhCong); Assert.Contains("cửa cuốn", kq.ThongDiep);
+            Assert.Equal(truoc, JsonTuyChon.Ghi(ct));
+        }
+
+        [Fact]
         public void KeoHaiThangSatNhau_CanhBao()
         {
             var ct = Nha50x90(); var m = Dung(ct);

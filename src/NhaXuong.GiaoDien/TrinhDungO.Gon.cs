@@ -18,8 +18,8 @@ namespace NhaXuong.GiaoDien
         /// <summary>Dựng trang duy nhất của giao diện gọn theo <c>trangGon</c> trong nhan_truong.json.</summary>
         public Control DungTrangGon(TrangGon trang)
         {
-            var luong = new FlowLayoutPanel { Dock = DockStyle.Fill, FlowDirection = FlowDirection.TopDown, WrapContents = false, AutoScroll = true, Padding = new Padding(6), BackColor = SystemColors.Window };
-            var mau = Color.FromArgb(0, 70, 160);
+            var luong = new FlowLayoutPanel { Dock = DockStyle.Fill, FlowDirection = FlowDirection.TopDown, WrapContents = false, AutoScroll = true, Padding = new Padding(0), BackColor = KieuDang.Nen };
+            var mau = KieuDang.Chu;
             _rongOChinh = 250;
             _coKhaiBao = null;
             _noiBat.Clear();
@@ -40,26 +40,33 @@ namespace NhaXuong.GiaoDien
             foreach (var nhom in trang.Nhom)
             {
                 bool to = nhom.NhapTang;
-                var khung = new GroupBox { Text = nhom.Ten, Margin = new Padding(0, 2, 4, 4), Font = new Font("Segoe UI", 10f, FontStyle.Bold), ForeColor = mau, BackColor = to ? Color.FromArgb(232, 241, 255) : SystemColors.Window };
-                var bang = new TableLayoutPanel { ColumnCount = 3, AutoSize = true, AutoSizeMode = AutoSizeMode.GrowAndShrink, Location = new Point(8, 22), Margin = new Padding(0) };
+                var khung = new KhungThe(nhom.Ten) { Margin = new Padding(0, 0, 4, 6) };
+                var bang = new TableLayoutPanel { ColumnCount = 3, AutoSize = true, AutoSizeMode = AutoSizeMode.GrowAndShrink, Location = KhungThe.GocNoiDung, Margin = new Padding(0) };
                 int h = to ? ThemOLoaiCot(bang, 0, mau) : 0;
                 foreach (var dong in nhom.Dong) h = ThemDongGon(bang, h, dong, goc, to, mau);
                 if (to) h = ThemOTang(bang, h, mau);
                 if (nhom.Dong.Any(d => d.O.Contains(KichThuocCoBan.BuocCot)))
                 {
-                    _ketQuaChia = new Label { AutoSize = true, Margin = new Padding(3, 5, 3, 2), Font = new Font("Segoe UI", 9.5f, FontStyle.Italic), ForeColor = Color.FromArgb(90, 90, 90) };
+                    _ketQuaChia = new Label { AutoSize = true, Margin = new Padding(3, 3, 3, 0), Font = KieuDang.Phong(9.5f), ForeColor = KieuDang.ChuPhu };
                     bang.Controls.Add(_ketQuaChia, 0, h); bang.SetColumnSpan(_ketQuaChia, 3);
                 }
                 // Khung ôm sát bảng: GroupBox tự co giãn chừa thừa một dòng ở đáy, đẩy ô cuối trang ra khỏi màn hình.
-                void OmSat() => khung.Size = new Size(Math.Max(570, bang.Right + 8), bang.Bottom + 6);
+                void OmSat() => khung.Size = new Size(Math.Max(588, bang.Right + 12), bang.Bottom + 8);
                 bang.SizeChanged += (_, _) => OmSat();
                 khung.Controls.Add(bang);
                 OmSat();
                 luong.Controls.Add(khung);
             }
-            _phanKhac = new Label { AutoSize = true, MaximumSize = new Size(560, 0), Margin = new Padding(4, 4, 4, 4), Font = new Font("Segoe UI", 9f), ForeColor = Color.FromArgb(160, 100, 0) };
+            _phanKhac = new Label { AutoSize = true, MaximumSize = new Size(560, 0), Margin = new Padding(4, 4, 4, 4), Font = KieuDang.Phong(9.5f), ForeColor = KieuDang.Nhac };
             luong.Controls.Add(_phanKhac);
             return luong;
+        }
+
+        /// <summary>Bọc ô nhập trong viền mảnh; biểu tượng báo lỗi nằm trong lòng ô để không bị viền che.</summary>
+        private Control Boc(Control o)
+        {
+            if (o is TextBox) _loi.SetIconPadding(o, -18); else if (o is ComboBox or NumericUpDown) _loi.SetIconPadding(o, -38);
+            return KieuDang.Boc(o);
         }
 
         private int ThemDongGon(TableLayoutPanel bang, int h, DongGon dong, NutTruong goc, bool to, Color mau)
@@ -86,19 +93,19 @@ namespace NhaXuong.GiaoDien
                     tip = n.GoiY + (n.CoTheTrong ? "\nĐể trống = phần mềm tự chọn." : "");
                 }
                 if (o is TextBox oChu && goc.Tim(dd) is { } nut && !KichThuocCoBan.LaKichThuoc(dd)) VeKhiGo(oChu, nut);
-                if (hang.Controls.Count > 0) hang.Controls.Add(new Label { Text = "×", AutoSize = true, Margin = new Padding(2, 5, 2, 0), Font = new Font("Segoe UI", 10f) });
-                o.Font = new Font("Segoe UI", to ? 13f : o is FlowLayoutPanel ? 10f : 11f, FontStyle.Bold);
+                if (hang.Controls.Count > 0) hang.Controls.Add(new Label { Text = "×", AutoSize = true, Margin = new Padding(2, 7, 2, 0), Font = KieuDang.Phong(10f), ForeColor = KieuDang.ChuPhu });
+                o.Font = KieuDang.Phong(to ? 11f : 10f);
                 o.ForeColor = mau;
                 if (o is TextBox or ComboBox) o.Width = to ? _rongOChinh : dong.O.Count > 1 ? 78 : dau?.Kieu == KieuTruong.Chu ? 340 : 120;
-                o.Margin = new Padding(3);
+                o.Margin = new Padding(3, 1, 3, 1);
                 _tip.SetToolTip(o, tip.Trim());
                 OTheoDuongDan[dd] = o;
-                hang.Controls.Add(o);
+                hang.Controls.Add(Boc(o));
             }
             if (hang.Controls.Count == 0) return h;
-            var nhan = new Label { Text = dong.Nhan != "" ? dong.Nhan : tenDau, AutoSize = false, Width = to ? 250 : 200, Height = to ? 34 : 28, TextAlign = ContentAlignment.MiddleLeft, Margin = new Padding(3, 2, 3, 2),
-                Font = new Font("Segoe UI", to ? 12f : 10f, to ? FontStyle.Bold : FontStyle.Regular), ForeColor = to ? mau : SystemColors.ControlText };
-            var dv = new Label { Text = donVi, AutoSize = true, Margin = new Padding(3, to ? 10 : 8, 3, 0), Font = new Font("Segoe UI", to ? 11f : 9f), ForeColor = to ? mau : Color.DimGray };
+            var nhan = new Label { Text = dong.Nhan != "" ? dong.Nhan : tenDau, AutoSize = false, Width = to ? 250 : 200, Height = to ? 30 : 28, TextAlign = ContentAlignment.MiddleLeft, Margin = new Padding(3, 1, 3, 1),
+                Font = KieuDang.Phong(to ? 10.5f : 10f, to), ForeColor = mau };
+            var dv = new Label { Text = donVi, AutoSize = true, Margin = new Padding(3, to ? 9 : 8, 3, 0), Font = KieuDang.Phong(9.5f), ForeColor = KieuDang.ChuPhu };
             if (dau?.KieuDuLieu == typeof(LoaiTamBaoChe)) _tamTren = dv;
             int cat = dong.O[0].LastIndexOf('.');
             if (cat > 0 && dong.O[0].StartsWith("kienTruc.mauCua.", StringComparison.Ordinal)) _coCua[dong.O[0].Substring(0, cat)] = dv;
@@ -122,7 +129,7 @@ namespace NhaXuong.GiaoDien
             bool LaPanel() => n.GiaTri is LoaiTamBaoChe l && l is not (LoaiTamBaoChe.Ton1Lop or LoaiTamBaoChe.Khong);
             void Nut(string ten, bool panel)
             {
-                var r = new RadioButton { Text = ten, AutoSize = true, Margin = new Padding(3, 3, 14, 3), Checked = panel ? LaPanel() : n.GiaTri is LoaiTamBaoChe.Ton1Lop };
+                var r = new OTron { Text = ten, Margin = new Padding(3, 4, 14, 3), Checked = panel ? LaPanel() : n.GiaTri is LoaiTamBaoChe.Ton1Lop };
                 r.CheckedChanged += (_, _) =>
                 {
                     if (!r.Checked || (panel ? LaPanel() : n.GiaTri is LoaiTamBaoChe.Ton1Lop)) return;

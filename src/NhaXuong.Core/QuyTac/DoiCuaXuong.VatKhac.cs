@@ -193,7 +193,8 @@ namespace NhaXuong.Core.QuyTac
                 if (moiBao.Any(t => t.DuongDan.StartsWith("kienTruc.doiBuongThang[", StringComparison.Ordinal))) return Hong("gian không đủ chỗ giữa hai cột, hoặc đang có thang, dốc xe khác");
                 var khac = m.KienTruc.NhieuTang!.Buong.FirstOrDefault(b => b != bt && !m2.KienTruc.NhieuTang!.Buong.Any(n => n.Ma == b.Ma && n.TrucDau == b.TrucDau && Math.Abs(n.Y0 - b.Y0) < 2000));
                 if (khac != null) return Hong($"chỗ này đang có buồng thang {khac.Ma}");
-                if (m2.KienTruc.Cua.Count(c => c.LaCuaXe) < m.KienTruc.Cua.Count(c => c.LaCuaXe)) return Hong("chỗ này đang có cửa cuốn, hãy kéo cửa cuốn sang gian khác trước");
+                if (m2.KienTruc.Cua.Count(c => c.LaCuaXe) < m.KienTruc.Cua.Count(c => c.LaCuaXe)
+                    || moiBao.Any(t => t.DuongDan.StartsWith("kienTruc.doiCuaCuon[", StringComparison.Ordinal))) return Hong("chỗ này đang có cửa cuốn, hãy kéo cửa cuốn sang gian khác trước");
             }
             if (moiBao.FirstOrDefault(t => t.DuongDan.StartsWith("kienTruc.doiCuaDi[", StringComparison.Ordinal)) is { } hong && v.Vat is CuaDinhVi)
                 return Hong(hong.NoiDung.Substring(hong.NoiDung.IndexOf(": ", StringComparison.Ordinal) + 2).Split('.')[0]);
