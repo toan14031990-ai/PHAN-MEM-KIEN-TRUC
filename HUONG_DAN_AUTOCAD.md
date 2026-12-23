@@ -107,6 +107,9 @@ mặt cắt vẽ lại theo. Gian không đặt được thì có dòng báo và
 - **Cửa đi thường**: kéo dọc tường hoặc sang mặt khác. Thả gần giữa gian thì cửa vào đúng giữa hai trục, thả lệch thì cửa đứng ở chỗ thả.
 - **Thang bộ**: kéo cả buồng thang sang gian khác ở hai mặt dọc nhà, trên mặt bằng tầng nào cũng được. Cửa và cửa sổ của thang theo ở mọi tầng.
   Hai thang quá gần nhau hoặc vượt khoảng cách thoát nạn thì phần mềm vẫn dời và nhắc.
+- **Mặt cắt**: A-A (cắt dọc), B-B (cắt ngang) tự đi qua thang bộ, cửa cuốn. Kéo ký hiệu chữ A, B ở mép ngoài mặt bằng để dời đường cắt;
+  đã dời thì đường cắt đứng ở đó, không tự chạy theo thang nữa. Nút **Thêm mặt cắt**: chọn cắt ngang hay cắt dọc nhà, bấm vào chỗ cần cắt
+  trên mặt bằng; C-C, D-D… hiện ngay trên tờ tổng hợp và có tờ riêng khi xuất. Bấm (không kéo) vào ký hiệu để xem riêng, đổi hướng nhìn, xoá.
 - **Cửa sổ** không kéo được, tự bố trí lại theo cửa và thang.
 
 ### Nhập lại bản vẽ đã sửa tay

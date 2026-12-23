@@ -169,6 +169,8 @@ namespace NhaXuong.Drawing.TrungGian
         /// <summary>null: tờ không phải mặt bằng, mặt đứng, mặt cắt (chi tiết, thống kê…).</summary>
         public ThongTinHinh? Hinh { get; set; }
         public List<ThucThe> ThucThe { get; } = new();
+        /// <summary>Vùng của từng ký hiệu mặt cắt trên mặt bằng (toạ độ mô hình), để bấm trúng trên khung xem trước.</summary>
+        public List<(string Ten, double X0, double Y0, double X1, double Y1)> VungKyHieuCat { get; } = new();
         public Dictionary<string, KhoiVe> Khoi { get; } = new();
         public List<string> GhiChuBoCuc { get; } = new();
         /// <summary>Hình không vừa khổ ở các tỷ lệ ưu tiên, phải dùng tỷ lệ dự phòng nhỏ hơn.</summary>

@@ -82,6 +82,7 @@ namespace NhaXuong.Core.QuyTac
             // Cắt dọc qua thang ở mặt sau nhà thì nhìn ngược lại, để thấy cả vế thang kia lẫn lòng nhà.
             _kq.MatCat.Add(new MatCatKyHieu("A-A", false, y, quaThang && y > B / 2 ? -1 : 1));
             _kq.MatCat.Add(new MatCatKyHieu("B-B", true, x, 1));
+            ApMatCatKhaiBao();
             string a = doc[0].Ten, z = doc[doc.Count - 1].Ten, d1 = ngang[0].Ten, dn = ngang[ngang.Count - 1].Ten;
             _kq.MatDung.Add(new MatDungKyHieu($"MẶT ĐỨNG TRỤC {d1}-{dn}", a, new Diem2(0, 1)));
             _kq.MatDung.Add(new MatDungKyHieu($"MẶT ĐỨNG TRỤC {dn}-{d1}", z, new Diem2(0, -1)));

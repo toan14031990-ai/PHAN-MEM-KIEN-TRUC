@@ -14,7 +14,7 @@ namespace NhaXuong.Tests
     public class KeoCuaThangTests
     {
         /// <summary>50 × 90 m, 3 tầng, bước cột 10 m: cửa thoát nằm ở gian 2-3, 5-6 trục A và 1-2, 5-6 trục đối diện.</summary>
-        private static CongTrinh Nha50x90() => DocGhiMoHinh.DocChuoi("""
+        internal static CongTrinh Nha50x90() => DocGhiMoHinh.DocChuoi("""
             {"schemaVersion":"1.6","thongTin":{"ten":"Thử"},"khoiNha":{"nhip":[9780,10000,10000,10000,9780],"chiaBuoc":{"chieuDaiTong":90000,"buocMongMuon":10000},
              "baoChe":{"mepNgoaiDenTruc":220,"tinhPhuBi":true},"caoDoDinhCot":18000,"doDocMai":10,"nhieuTang":{"chieuCaoTang":[6000,6000,6000]}}}
             """).CongTrinh!;

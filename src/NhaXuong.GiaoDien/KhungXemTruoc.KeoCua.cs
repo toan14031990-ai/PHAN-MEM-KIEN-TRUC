@@ -23,8 +23,78 @@ namespace NhaXuong.GiaoDien
         /// <summary>Đã thả vật: chỉ số, điểm bấm, điểm thả trên mặt bằng.</summary>
         public Action<int, PointF, PointF>? DaTha { get; set; }
 
+        /// <summary>Bấm vào vật rồi thả ngay, không kéo: chỉ số vật, chỗ bấm trên khung.</summary>
+        public Action<int, Point>? DaBam { get; set; }
+
+        // ---------------- Đặt vật mới ----------------
+
+        private Func<PointF, RectangleF?>? _xemDatMoi;
+        private Action<PointF>? _datMoi;
+        private PointF? _choDatMoi;
+        private string _nhacDatMoi = "";
+
+        /// <summary>Đang chờ người dùng bấm chọn chỗ trên mặt bằng.</summary>
+        public bool DangDatMoi => _xemDatMoi != null;
+        /// <summary>Vào hoặc ra khỏi lúc chờ bấm chọn chỗ.</summary>
+        public event EventHandler? DoiDatMoi;
+
+        /// <summary>Chờ một lần bấm trên mặt bằng. <paramref name="xem"/> cho bóng tại con trỏ (null: chỗ không đặt được); chuột phải hoặc Esc để thôi.</summary>
+        public void BatDauDatMoi(string nhac, Func<PointF, RectangleF?> xem, Action<PointF> dat)
+        {
+            _nhacDatMoi = nhac; _xemDatMoi = xem; _datMoi = dat; _choDatMoi = null; _baoNoi = null;
+            Focus(); Invalidate(); DoiDatMoi?.Invoke(this, EventArgs.Empty);
+        }
+
+        public void ThoiDatMoi()
+        {
+            if (_xemDatMoi == null) return;
+            _xemDatMoi = null; _datMoi = null; Cursor = Cursors.Default;
+            Invalidate(); DoiDatMoi?.Invoke(this, EventArgs.Empty);
+        }
+
+        private bool BamDatMoi(MouseEventArgs e)
+        {
+            if (_xemDatMoi == null) return false;
+            if (e.Button == MouseButtons.Right) { ThoiDatMoi(); return true; }
+            if (e.Button != MouseButtons.Left) return false;
+            var p = VeMatBang(e.Location);
+            if (_xemDatMoi(p) == null) return true;
+            var dat = _datMoi; ThoiDatMoi(); dat?.Invoke(p);
+            return true;
+        }
+
+        private bool DiDatMoi(MouseEventArgs e)
+        {
+            if (_xemDatMoi == null) return false;
+            _choDatMoi = VeMatBang(e.Location);
+            Cursor = _xemDatMoi(_choDatMoi.Value) != null ? Cursors.Cross : Cursors.No;
+            Invalidate();
+            return true;
+        }
+
+        protected override bool ProcessCmdKey(ref Message msg, Keys phim)
+        {
+            if (phim == Keys.Escape && DangDatMoi) { ThoiDatMoi(); return true; }
+            return base.ProcessCmdKey(ref msg, phim);
+        }
+
+        private void VeDatMoi(Graphics g)
+        {
+            if (_xemDatMoi == null) return;
+            if (_choDatMoi is { } p && _xemDatMoi(p) is { } bong) ToBong(g, bong);
+            VeBao(g, _nhacDatMoi, KieuDang.Xanh);
+        }
+
+        /// <summary>Bóng nằm đúng chỗ vật sẽ về khi thả; vật mảnh như đường cắt thì vẽ thành vạch đậm.</summary>
+        private void ToBong(Graphics g, RectangleF vung)
+        {
+            var bong = RaManHinh(vung); bong.Inflate(1, 1);
+            using var dam = new SolidBrush(Color.FromArgb(150, 0, 90, 220));
+            g.FillRectangle(dam, bong);
+        }
+
         /// <summary>Các vật kéo được trên hình đang hiện, vật được ưu tiên bấm trúng đứng trước; rỗng khi hình không phải mặt bằng xưởng.</summary>
-        public void DatVatKeo(IReadOnlyList<RectangleF> vat) { _vatKeo = vat; _dangKeoVat = -1; }
+        public void DatVatKeo(IReadOnlyList<RectangleF> vat) { _vatKeo = vat; _dangKeoVat = -1; ThoiDatMoi(); }
 
         /// <summary>Dòng báo nổi trên hình, mất đi ở lần bấm chuột sau.</summary>
         public void BaoNoi(string chu, Color mau) { _baoNoi = chu == "" ? null : (chu, mau); Invalidate(); }
@@ -84,7 +154,7 @@ namespace NhaXuong.GiaoDien
             int i = _dangKeoVat; _dangKeoVat = -1;
             Cursor = Cursors.Default;
             Invalidate();
-            if (_daDiChuyen) DaTha?.Invoke(i, _bamMb, VeMatBang(e.Location));
+            if (_daDiChuyen) DaTha?.Invoke(i, _bamMb, VeMatBang(e.Location)); else DaBam?.Invoke(i, e.Location);
         }
 
         private void VeKeoCua(Graphics g)
@@ -101,24 +171,23 @@ namespace NhaXuong.GiaoDien
                         using var nen = new SolidBrush(Color.FromArgb(70, 0, 170, 70));
                         g.FillRectangle(nen, r);
                     }
-                    // Bóng nằm đúng chỗ vật sẽ về khi thả.
-                    var bong = RaManHinh(cho.Bong); bong.Inflate(1, 1);
-                    using var dam = new SolidBrush(Color.FromArgb(150, 0, 90, 220));
-                    g.FillRectangle(dam, bong);
+                    ToBong(g, cho.Bong);
                 }
             }
-            if (_baoNoi is { } b)
-            {
-                using var f = KieuDang.Phong(9.5f, true);
-                var co = g.MeasureString(b.Chu, f, Math.Max(100, Math.Min(430, Width - 32)));
-                var khung = new RectangleF(Width - co.Width - 22, Height - co.Height - 16, co.Width + 14, co.Height + 8);
-                using var nen = new SolidBrush(Color.FromArgb(240, 255, 253, 235));
-                using var but = new Pen(b.Mau);
-                using var chu = new SolidBrush(b.Mau);
-                g.FillRectangle(nen, khung);
-                g.DrawRectangle(but, khung.X, khung.Y, khung.Width, khung.Height);
-                g.DrawString(b.Chu, f, chu, new RectangleF(khung.X + 7, khung.Y + 4, co.Width + 2, co.Height + 2));
-            }
+            if (_baoNoi is { } b) VeBao(g, b.Chu, b.Mau);
+        }
+
+        private void VeBao(Graphics g, string noiDung, Color mau)
+        {
+            using var f = KieuDang.Phong(9.5f, true);
+            var co = g.MeasureString(noiDung, f, Math.Max(100, Math.Min(430, Width - 32)));
+            var khung = new RectangleF(Width - co.Width - 22, Height - co.Height - 16, co.Width + 14, co.Height + 8);
+            using var nen = new SolidBrush(Color.FromArgb(240, 255, 253, 235));
+            using var but = new Pen(mau);
+            using var chu = new SolidBrush(mau);
+            g.FillRectangle(nen, khung);
+            g.DrawRectangle(but, khung.X, khung.Y, khung.Width, khung.Height);
+            g.DrawString(noiDung, f, chu, new RectangleF(khung.X + 7, khung.Y + 4, co.Width + 2, co.Height + 2));
         }
     }
 }

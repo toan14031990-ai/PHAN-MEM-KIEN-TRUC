@@ -146,7 +146,11 @@ namespace NhaXuong.Tests
                     if (DoiCuaXuong.XemCho(m, v, tam, o.Diem((o.A + o.B) / 2)) is { } cho && DoiCuaXuong.Doi(ct, m, v, cho).ThanhCong) { dat++; break; }
             }
             Assert.Equal(2, dat);
-            Assert.Empty(DongBo(ct, Xuat(ct)).P.ThayDoi);
+            var mc = DungMoHinh.Dung(ct).MoHinh!; double xMc = mc.KienTruc.MatCat.Single(c => c.CatNgang).ToaDo;
+            Assert.True(DoiCuaXuong.ThemMatCat(ct, mc, true, new Diem2(xMc < mc.LuoiTruc.ChieuDai / 2 ? xMc + 20000 : xMc - 20000, 5000)).ThanhCong);
+            var (pt, nhap) = DongBo(ct, Xuat(ct));
+            Assert.Empty(pt.ThayDoi);
+            Assert.Contains(MoHinhMoi(nhap).KienTruc.MatCat, c => c.Ten == "C-C");
         }
 
         [Fact]

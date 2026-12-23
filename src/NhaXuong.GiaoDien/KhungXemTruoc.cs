@@ -234,13 +234,14 @@ namespace NhaXuong.GiaoDien
         }
 
         protected override void OnResize(EventArgs e) { base.OnResize(e); if (_cacBe != null) XepLai(); else VuaKhung(); }
-        protected override void OnDoubleClick(EventArgs e) { base.OnDoubleClick(e); VuaKhung(); }
-        protected override void OnMouseDown(MouseEventArgs e) { base.OnMouseDown(e); Focus(); if (!BatDauKeoCua(e)) _keo = e.Location; }
+        protected override void OnDoubleClick(EventArgs e) { base.OnDoubleClick(e); if (_xemDatMoi == null) VuaKhung(); }
+        protected override void OnMouseDown(MouseEventArgs e) { base.OnMouseDown(e); Focus(); if (BamDatMoi(e)) return; if (!BatDauKeoCua(e)) _keo = e.Location; }
         protected override void OnMouseUp(MouseEventArgs e) { base.OnMouseUp(e); _keo = null; ThaCua(e); }
 
         protected override void OnMouseMove(MouseEventArgs e)
         {
             base.OnMouseMove(e);
+            if (_keo == null && DiDatMoi(e)) return;
             if (DangKeoCua(e)) return;
             if (_keo is Point p)
             {
@@ -294,6 +295,7 @@ namespace NhaXuong.GiaoDien
             }
             finally { foreach (var p in bang.Values) p.Dispose(); }
             VeKeoCua(g);
+            VeDatMoi(g);
         }
 
         private void VeChu(Graphics g, HinhGdi h)

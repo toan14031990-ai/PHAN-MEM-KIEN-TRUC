@@ -55,6 +55,7 @@ namespace NhaXuong.Core.QuyTac
             double xa = Math.Max(3000, m.LuoiTruc.ChieuRong / 4); // con trỏ cách tường trong khoảng này thì bắt vào gian gần nhất
             switch (v.Vat)
             {
+                case MatCatKyHieu c: return ChoMatCat(m, c.CatNgang, tha);
                 case CauThangDinhVi:
                 {
                     double L50(double d) => Math.Round(d / 50) * 50;
@@ -126,6 +127,7 @@ namespace NhaXuong.Core.QuyTac
         /// <summary>Dời vật tới chỗ đã xem bằng <see cref="XemCho"/>. Dựng thử để chắc là đặt được; hỏng thì phương án giữ nguyên và kết quả nêu lý do.</summary>
         public static KetQuaDoiCua Doi(CongTrinh ct, MoHinhDaDung m, VatKeo v, ChoTha cho)
         {
+            if (v.Vat is MatCatKyHieu mc) return DoiMatCat(ct, m, mc, cho.S);
             if (v.Vat is CuaDinhVi xe && LaCuaXuong(xe)) return Doi(ct, m, xe, cho.O!);
             var baoCu = new HashSet<string>(DungMoHinh.Dung(ct).ThongBao.Where(t => t.MucDo != MucDo.ThongTin).Select(LoaiBao));
             var ktCu = ct.KienTruc; var kt = ct.KienTruc ??= new KienTruc();

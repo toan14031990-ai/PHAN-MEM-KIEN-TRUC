@@ -293,6 +293,9 @@ namespace NhaXuong.Drawing.BanVe
                 if (_cat < Math.Min(ta, tb) - 1 || _cat > Math.Max(ta, tb) + 1) continue;
                 double ua = Math.Min(US(sTim - w.Day / 2), US(sTim + w.Day / 2)), ub = Math.Max(US(sTim - w.Day / 2), US(sTim + w.Day / 2));
                 double z0 = CotTang(w.TangTu), z1 = Math.Min(z0 + w.CaoXay, Mai.Zt(_ngang ? sTim : _cat));
+                // Vách nằm đúng dưới kèo thì dừng ở đáy kèo (và bản đế, vữa đệm trên đầu cột).
+                if (!_ngang && (KeoThep ? XKhung : Luoi.TrucNgangChinh.Select(t => t.ToaDo).ToList()).Any(x => Math.Abs(x - sTim) < (w.Day + Mai.KetCau.KeoB) / 2))
+                    z1 = Math.Min(z1, ZDuoiKeo(_cat) - (KeoTrenCot ? DayDe + DayVua : 0));
                 if (z1 <= z0 + 1) continue;
                 double tham = w.ThamSo(DiemCat(sTim));
                 var lo = KT.Cua.Where(c => c.Tuong == w && Math.Abs(c.T - tham) < c.Rong / 2)

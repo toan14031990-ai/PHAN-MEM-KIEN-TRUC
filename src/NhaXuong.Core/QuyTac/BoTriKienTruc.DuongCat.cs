@@ -7,6 +7,34 @@ namespace NhaXuong.Core.QuyTac
     /// <summary>Chọn chỗ đặt hai đường cắt tự động: đi qua thang bộ trước, rồi cửa cuốn (kèm ram dốc), tránh cột.</summary>
     public sealed partial class BoTriKienTruc
     {
+        /// <summary>Áp chỗ cắt người dùng đã dời và thêm các mặt cắt C-C, D-D…</summary>
+        private void ApMatCatKhaiBao()
+        {
+            for (int i = 0; i < _kt.MatCat.Count; i++)
+            {
+                var d = _kt.MatCat[i]; string noi = $"kienTruc.matCat[{i}]";
+                int co = _kq.MatCat.FindIndex(c => c.Ten == d.Ten); bool tuCo = co is 0 or 1;
+                if (co > 1 || string.IsNullOrWhiteSpace(d.Ten)) { _tb.CanhBao(noi, $"Mặt cắt thứ {i + 1} trùng tên hoặc chưa có tên nên không vẽ."); continue; }
+                bool ngang = tuCo ? _kq.MatCat[co].CatNgang : d.CatNgang;
+                double? s = null;
+                if (d.TuTruc != "" || !tuCo)
+                {
+                    var truc = (ngang ? _l.TrucNgangChinh : _l.TrucDocChinh).ToList();
+                    int g = truc.FindIndex(t => t.Ten == d.TuTruc);
+                    if (g >= 0 && g < truc.Count - 1)
+                    {
+                        // Gian đã thu hẹp quá chỗ cắt cũ thì cắt giữa gian.
+                        double rong = truc[g + 1].ToaDo - truc[g].ToaDo;
+                        s = truc[g].ToaDo + (d.Cach >= 0 && d.Cach <= rong ? d.Cach : rong / 2);
+                    }
+                    else _tb.CanhBao(noi, $"Mặt cắt {d.Ten}: nhà không còn gian bắt đầu từ trục {d.TuTruc}. " + (tuCo ? "Mặt cắt về chỗ phần mềm tự chọn." : "Mặt cắt này không vẽ."));
+                }
+                int? nhin = d.HuongNhin is { } h ? (h < 0 ? -1 : 1) : null;
+                if (tuCo) _kq.MatCat[co] = _kq.MatCat[co] with { ToaDo = s ?? _kq.MatCat[co].ToaDo, HuongNhin = nhin ?? _kq.MatCat[co].HuongNhin };
+                else if (s != null) _kq.MatCat.Add(new MatCatKyHieu(d.Ten, ngang, s.Value, nhin ?? 1));
+            }
+        }
+
         // Mức ưu tiên: thang bộ hơn khối văn phòng ngoài nhà, văn phòng hơn mọi cửa cuốn cộng lại.
         private const double DiemThang = 1000, DiemVeTrong = 700, DiemVanPhong = 300, DiemCuaCuon = 10;
 

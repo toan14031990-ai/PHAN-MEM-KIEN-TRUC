@@ -19,6 +19,8 @@ namespace NhaXuong.Core.MoHinh
         public List<DoiCuaDiKhaiBao> DoiCuaDi { get; set; } = new();
         /// <summary>Buồng thang thoát nạn của xưởng nhiều tầng mà người dùng kéo sang gian khác; cửa và cửa sổ của thang đi theo ở mọi tầng.</summary>
         public List<DoiBuongThangKhaiBao> DoiBuongThang { get; set; } = new();
+        /// <summary>Mặt cắt người dùng thêm (C-C, D-D…) và chỗ dời riêng của hai mặt cắt tự có A-A, B-B.</summary>
+        public List<MatCatKhaiBao> MatCat { get; set; } = new();
         /// <summary>Kích thước và block CAD riêng cho từng loại cửa (cửa đi, cửa sổ, cửa cuốn) mà phần mềm tự bố trí.</summary>
         public MauCuaKhaiBao MauCua { get; set; } = new();
         public NenNgoaiNhaKhaiBao Nen { get; set; } = new();
@@ -79,6 +81,21 @@ namespace NhaXuong.Core.MoHinh
         public string Ma { get; set; } = "";
         public string SangTruc { get; set; } = "";
         public string SangTuTruc { get; set; } = "";
+    }
+
+    /// <summary>Một đường cắt thẳng, song song trục nhà. Chỗ cắt gọi theo trục đầu gian nên đổi kích thước nhà thì đường cắt vẫn theo gian.</summary>
+    public sealed class MatCatKhaiBao
+    {
+        /// <summary>A-A, B-B: sửa mặt cắt tự có; tên khác: mặt cắt thêm.</summary>
+        public string Ten { get; set; } = "";
+        /// <summary>true: cắt ngang nhà; false: cắt dọc nhà. A-A luôn dọc, B-B luôn ngang.</summary>
+        public bool CatNgang { get; set; }
+        /// <summary>Trục đầu gian. Trống (chỉ với A-A, B-B): phần mềm tự chọn chỗ.</summary>
+        public string TuTruc { get; set; } = "";
+        /// <summary>Cách trục đầu gian, mm.</summary>
+        public double Cach { get; set; }
+        /// <summary>1: nhìn theo chiều tăng của trục; -1: ngược lại. Trống: theo phần mềm.</summary>
+        public int? HuongNhin { get; set; }
     }
 
     /// <summary>Một khu vệ sinh: góc đặt tại giao trục (TuTrucNgang, TuTrucDoc), dài theo chiều dài nhà, rộng theo chiều rộng nhà.</summary>

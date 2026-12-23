@@ -8,6 +8,7 @@ using NhaXuong.Core.GiaoDien;
 using NhaXuong.Core.KiemTra;
 using NhaXuong.Core.QuyTac;
 using NhaXuong.Drawing.CauHinh;
+using NhaXuong.Drawing.TrungGian;
 using NhaXuong.UngDung;
 
 namespace NhaXuong.GiaoDien
@@ -94,15 +95,16 @@ namespace NhaXuong.GiaoDien
 
             var tachPhai = _tachPhai = new SplitContainer { Dock = DockStyle.Fill, Orientation = Orientation.Horizontal, SplitterWidth = 8, BackColor = KieuDang.Nen };
             var dauXem = new FlowLayoutPanel { Dock = DockStyle.Top, Height = 42, Padding = new Padding(0), WrapContents = false };
-            _tip.SetToolTip(_xem, "Lăn chuột: phóng to, thu nhỏ. Kéo chỗ trống: dời hình. Nhấp đúp: vừa khung. Trên mặt bằng, kéo cửa cuốn, cửa đi hoặc thang bộ: đổi chỗ (phóng to cho dễ bấm).");
+            _tip.SetToolTip(_xem, "Lăn chuột: phóng to, thu nhỏ. Kéo chỗ trống: dời hình. Nhấp đúp: vừa khung. Trên mặt bằng, kéo cửa cuốn, cửa đi, thang bộ hoặc ký hiệu mặt cắt: đổi chỗ (phóng to cho dễ bấm). Bấm vào ký hiệu mặt cắt: đổi hướng nhìn, xoá.");
             dauXem.Controls.Add(new Label { Text = "Xem trước:", AutoSize = true, Margin = new Padding(3, 9, 3, 0), Font = KieuDang.Phong(9.5f, true) });
             _chonHinh.Margin = new Padding(3, 5, 5, 3);
             dauXem.Controls.Add(KieuDang.Boc(_chonHinh));
             var vua = new NutBo("Vừa khung");
             vua.Click += (_, _) => _xem.VuaKhung();
             dauXem.Controls.Add(vua);
+            dauXem.Controls.Add(DungNutThemMatCat());
             dauXem.Controls.Add(DungNutTraCua());
-            var goiY = new Label { Text = "Kéo cửa đi, thang để đổi chỗ", AutoSize = true, ForeColor = KieuDang.ChuPhu, Margin = new Padding(6, 10, 0, 0) };
+            var goiY = new Label { Text = "Kéo cửa, thang, mặt cắt để đổi chỗ", AutoSize = true, ForeColor = KieuDang.ChuPhu, Margin = new Padding(6, 10, 0, 0) };
             dauXem.Controls.Add(goiY);
             // Khung hẹp thì bỏ dòng gợi ý, không để chữ bị cắt giữa chừng (nội dung vẫn có khi rê chuột lên hình).
             void XepGoiY()
@@ -486,8 +488,14 @@ namespace NhaXuong.GiaoDien
             try
             {
                 Cursor = Cursors.WaitCursor;
-                if (XemTruoc.LaTongHop(ten)) _xem.HienTongHop(XemTruoc.TaoTongHop(KetQuaKiemTra.MoHinh!, _chuan, ten), _chuan, ten == _hinhDangXem);
-                else _xem.Hien(XemTruoc.Tao(KetQuaKiemTra.MoHinh!, _chuan, ten, TuyChon.KhoGiay), _chuan);
+                _toMatBang = null;
+                if (XemTruoc.LaTongHop(ten))
+                {
+                    var cac = XemTruoc.TaoTongHop(KetQuaKiemTra.MoHinh!, _chuan, ten);
+                    _toMatBang = cac[0];
+                    _xem.HienTongHop(cac, _chuan, ten == _hinhDangXem);
+                }
+                else _xem.Hien(_toMatBang = XemTruoc.Tao(KetQuaKiemTra.MoHinh!, _chuan, ten, TuyChon.KhoGiay), _chuan);
             }
             catch (Exception ex) when (ex is ArgumentException or InvalidOperationException)
             {
@@ -499,6 +507,8 @@ namespace NhaXuong.GiaoDien
             _hinhDangXem = ten;
         }
         private string? _hinhDangXem;
+        /// <summary>Tờ mặt bằng đang hiện, để biết ký hiệu mặt cắt nằm ở đâu.</summary>
+        private ToBanVe? _toMatBang;
         private bool _dangNapHinh;
 
         private readonly Dictionary<Control, Color> _mauGoc = new();
