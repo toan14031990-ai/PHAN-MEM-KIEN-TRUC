@@ -79,8 +79,9 @@ namespace NhaXuong.GiaoDien
             {
                 bool chon = k.LoaiKhung == loai;
                 var nut = new RadioButton { Text = ten, Checked = chon, Appearance = Appearance.Button, FlatStyle = FlatStyle.Flat, TextAlign = ContentAlignment.MiddleCenter,
-                    Width = _rongOChinh / 2 - 3, Height = 34, Margin = new Padding(3), Font = new Font("Segoe UI", 12f, FontStyle.Bold),
+                    Height = 34, Margin = new Padding(3), Font = new Font("Segoe UI", 11f, FontStyle.Bold),
                     ForeColor = chon ? Color.White : mau, BackColor = chon ? mau : Color.White };
+                nut.Width = Math.Max(_rongOChinh / 2 - 3, TextRenderer.MeasureText(ten, nut.Font).Width + 16); // đủ chỗ cho chữ dù font hiển thị rộng hẹp khác nhau
                 nut.CheckedChanged += (_, _) =>
                 {
                     if (!nut.Checked || k.LoaiKhung == loai) return;

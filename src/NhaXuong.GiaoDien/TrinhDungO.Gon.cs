@@ -40,8 +40,7 @@ namespace NhaXuong.GiaoDien
             foreach (var nhom in trang.Nhom)
             {
                 bool to = nhom.NhapTang;
-                var khung = new GroupBox { Text = nhom.Ten, AutoSize = true, AutoSizeMode = AutoSizeMode.GrowAndShrink, Padding = new Padding(8, 4, 8, 6), Margin = new Padding(0, 2, 4, 6),
-                    MinimumSize = new Size(570, 0), Font = new Font("Segoe UI", 10f, FontStyle.Bold), ForeColor = mau, BackColor = to ? Color.FromArgb(232, 241, 255) : SystemColors.Window };
+                var khung = new GroupBox { Text = nhom.Ten, Margin = new Padding(0, 2, 4, 4), Font = new Font("Segoe UI", 10f, FontStyle.Bold), ForeColor = mau, BackColor = to ? Color.FromArgb(232, 241, 255) : SystemColors.Window };
                 var bang = new TableLayoutPanel { ColumnCount = 3, AutoSize = true, AutoSizeMode = AutoSizeMode.GrowAndShrink, Location = new Point(8, 22), Margin = new Padding(0) };
                 int h = to ? ThemOLoaiCot(bang, 0, mau) : 0;
                 foreach (var dong in nhom.Dong) h = ThemDongGon(bang, h, dong, goc, to, mau);
@@ -51,7 +50,11 @@ namespace NhaXuong.GiaoDien
                     _ketQuaChia = new Label { AutoSize = true, Margin = new Padding(3, 5, 3, 2), Font = new Font("Segoe UI", 9.5f, FontStyle.Italic), ForeColor = Color.FromArgb(90, 90, 90) };
                     bang.Controls.Add(_ketQuaChia, 0, h); bang.SetColumnSpan(_ketQuaChia, 3);
                 }
+                // Khung ôm sát bảng: GroupBox tự co giãn chừa thừa một dòng ở đáy, đẩy ô cuối trang ra khỏi màn hình.
+                void OmSat() => khung.Size = new Size(Math.Max(570, bang.Right + 8), bang.Bottom + 6);
+                bang.SizeChanged += (_, _) => OmSat();
                 khung.Controls.Add(bang);
+                OmSat();
                 luong.Controls.Add(khung);
             }
             _phanKhac = new Label { AutoSize = true, MaximumSize = new Size(560, 0), Margin = new Padding(4, 4, 4, 4), Font = new Font("Segoe UI", 9f), ForeColor = Color.FromArgb(160, 100, 0) };
