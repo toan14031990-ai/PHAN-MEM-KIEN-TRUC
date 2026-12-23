@@ -234,7 +234,7 @@ namespace NhaXuong.Tests
         [Theory]
         [InlineData("mau1_thep_1nhip_24x72.json", 1)]
         [InlineData("mau5_btct_2tang_78x33.json", 2)]
-        public void ToTongHop_BonHinhCungTyLe_MoiTangMotMuc(string tep, int soTang)
+        public void ToTongHop_NamHinhCungTyLe_MoiTangMotMuc(string tep, int soTang)
         {
             var m = DungMoHinh.Dung(Doc(Path.Combine(TroGiup.ThuMucMau, tep))).MoHinh!;
             var c = NhaXuong.Drawing.CauHinh.ChuanBanVe.MacDinh();
@@ -244,7 +244,7 @@ namespace NhaXuong.Tests
             foreach (var ten in muc)
             {
                 var ds = NhaXuong.UngDung.XemTruoc.TaoTongHop(m, c, ten);
-                Assert.Equal(4, ds.Count);
+                Assert.Equal(5, ds.Count);
                 Assert.Single(ds.Select(t => t.TyLe).Distinct());
                 string Chu(int i) => string.Join("|", ds[i].ThucThe.OfType<NhaXuong.Drawing.TrungGian.Chu>().Select(x => x.NoiDung));
                 Assert.Contains("MẶT BẰNG", Chu(0));
@@ -252,6 +252,7 @@ namespace NhaXuong.Tests
                 Assert.Contains("MẶT ĐỨNG TRỤC", Chu(1));
                 Assert.Contains("MẶT ĐỨNG TRỤC", Chu(2));
                 Assert.Contains("MẶT CẮT B-B", Chu(3));
+                Assert.Contains("MẶT CẮT A-A", Chu(4));
             }
         }
 
@@ -259,13 +260,16 @@ namespace NhaXuong.Tests
         [InlineData(0.6)]
         [InlineData(1.2)]
         [InlineData(2.5)]
-        public void XepTongHop_KhongChongHinh(double tyLeKhung)
+        public void XepTongHop_KhongChongHinh_HinhDocThangTruc(double tyLeKhung)
         {
-            var h = new List<(double W, double H)> { (90, 50), (88, 22), (42, 24), (40, 21) };
+            var h = new List<(double W, double H, double Neo)> { (90, 50, 6), (88, 22, 9), (42, 24, 9), (40, 21, 9), (92, 23, 11) };
             var p = NhaXuong.UngDung.XemTruoc.XepTongHop(h, tyLeKhung, 4);
-            for (int i = 0; i < 4; i++)
-                for (int j = i + 1; j < 4; j++)
+            for (int i = 0; i < 5; i++)
+                for (int j = i + 1; j < 5; j++)
                     Assert.True(p[i].X + h[i].W <= p[j].X || p[j].X + h[j].W <= p[i].X || p[i].Y + h[i].H <= p[j].Y || p[j].Y + h[j].H <= p[i].Y, $"Hình {i} chồng hình {j}");
+            Assert.Equal(p[0].X + 6, p[1].X + 9, 6);
+            Assert.Equal(p[1].X + 9, p[4].X + 11, 6);
+            Assert.True(p[4].Y + h[4].H <= p[1].Y); // mặt cắt dọc ngay dưới mặt đứng dài
         }
     }
 }

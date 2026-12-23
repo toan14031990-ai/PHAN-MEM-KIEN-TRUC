@@ -165,7 +165,7 @@ namespace NhaXuong.UngDung
             return ds;
         }
 
-        /// <summary>Tờ gộp mặt bằng, hai mặt đứng (mặt dài, đầu hồi) và mặt cắt ngang; nhà nhiều tầng có một mục cho mặt bằng mỗi tầng.</summary>
+        /// <summary>Tờ gộp mặt bằng, hai mặt đứng (mặt dài, đầu hồi) và hai mặt cắt (ngang, dọc); nhà nhiều tầng có một mục cho mặt bằng mỗi tầng.</summary>
         public static IReadOnlyList<string> CacTongHop(MoHinhDaDung m)
         {
             int n = m.KienTruc.NhieuTang?.SoTang ?? 1;
@@ -174,34 +174,41 @@ namespace NhaXuong.UngDung
         public const string TongHop = "Tờ tổng hợp";
         public static bool LaTongHop(string ten) => ten.StartsWith(TongHop, StringComparison.Ordinal);
 
-        /// <summary>Bốn hình của tờ tổng hợp theo thứ tự: mặt bằng, mặt đứng dài, mặt đứng đầu hồi, mặt cắt ngang. Cùng tỷ lệ, không bảng, không khung giấy.</summary>
+        /// <summary>Năm hình của tờ tổng hợp theo thứ tự: mặt bằng, mặt đứng dài, mặt đứng đầu hồi, mặt cắt ngang, mặt cắt dọc. Cùng tỷ lệ, không bảng, không khung giấy.</summary>
         public static List<ToBanVe> TaoTongHop(MoHinhDaDung m, ChuanBanVe c, string ten)
         {
             int cat = ten.LastIndexOf("tầng ", StringComparison.Ordinal);
             int tang = cat > 0 && int.TryParse(ten.Substring(cat + 5), out var t) ? t : 1;
             double dai = Math.Max(m.LuoiTruc.ChieuDai, m.LuoiTruc.ChieuRong);
-            // Tỷ lệ nhỏ hơn lúc in để chữ, số kích thước còn đọc được khi cả bốn hình nằm trong khung xem trước.
+            // Tỷ lệ nhỏ hơn lúc in để chữ, số kích thước còn đọc được khi cả năm hình nằm trong khung xem trước.
             int tyLe = dai <= 40000 ? 250 : dai <= 60000 ? 350 : dai <= 95000 ? 450 : dai <= 140000 ? 600 : 800;
             TuyChonMatBang Tc() => new() { KhungNhin = true, BoBang = true, Gon = true, TyLe = tyLe };
-            int ngang = m.KienTruc.MatCat.FindIndex(x => x.CatNgang);
+            ToBanVe Cat(bool ngang) => new MatCat(m, c, Tc(), m.KienTruc.MatCat.FindIndex(x => x.CatNgang == ngang)).Tao();
             var mb = new MatBangKienTruc(m, c, Tc());
             if (tang > 1) mb.TangXuong = tang;
-            return new List<ToBanVe> { mb.Tao(), new MatDung(m, c, Tc(), 0).Tao(), new MatDung(m, c, Tc(), 2).Tao(), new MatCat(m, c, Tc(), Math.Max(0, ngang)).Tao() };
+            return new List<ToBanVe> { mb.Tao(), new MatDung(m, c, Tc(), 0).Tao(), new MatDung(m, c, Tc(), 2).Tao(), Cat(true), Cat(false) };
         }
 
-        /// <summary>Xếp bốn hình (rộng × cao) vào một tờ sao cho phóng được to nhất trong khung có tỷ số rộng / cao cho trước.
-        /// Trả về góc dưới trái từng hình; mặt đứng dài luôn nằm ngay dưới mặt bằng.</summary>
-        public static List<(double X, double Y)> XepTongHop(IReadOnlyList<(double W, double H)> h, double tyLeKhung, double ho)
+        /// <summary>Xếp năm hình (rộng × cao, Neo = khoảng từ mép trái hình đến trục đầu nhà) vào một tờ sao cho phóng được to nhất trong khung có tỷ số rộng / cao cho trước.
+        /// Trả về góc dưới trái từng hình; mặt bằng, mặt đứng dài, mặt cắt dọc luôn xếp chồng từ trên xuống và thẳng trục với nhau.</summary>
+        public static List<(double X, double Y)> XepTongHop(IReadOnlyList<(double W, double H, double Neo)> h, double tyLeKhung, double ho)
         {
             double Hep(double w, double c) => Math.Min(tyLeKhung / w, 1 / c);
-            var (a, b, d, e) = (h[0], h[1], h[2], h[3]);
-            // A: mặt bằng / mặt đứng dài / (đầu hồi | mặt cắt).
-            double wA = Math.Max(Math.Max(a.W, b.W), d.W + ho + e.W), hDuoi = Math.Max(d.H, e.H), hA = a.H + ho + b.H + ho + hDuoi;
-            var xepA = new List<(double, double)> { (0, hDuoi + ho + b.H + ho), (0, hDuoi + ho), (0, 0), (d.W + ho, 0) };
-            // B: hai cột (mặt bằng / mặt đứng dài) | (đầu hồi / mặt cắt).
-            double w1 = Math.Max(a.W, b.W), hB = Math.Max(a.H + ho + b.H, d.H + ho + e.H), wB = w1 + ho + Math.Max(d.W, e.W);
-            var xepB = new List<(double, double)> { (0, hB - a.H), (0, hB - a.H - ho - b.H), (w1 + ho, hB - d.H), (w1 + ho, hB - d.H - ho - e.H) };
-            return Hep(wA, hA) >= Hep(wB, hB) ? xepA : xepB;
+            var (mb, md, hoi, ngang, doc) = (h[0], h[1], h[2], h[3], h[4]);
+            double neo = Math.Max(Math.Max(mb.Neo, md.Neo), doc.Neo);
+            double X((double W, double H, double Neo) x) => neo - x.Neo;
+            double wCot = Math.Max(Math.Max(X(mb) + mb.W, X(md) + md.W), X(doc) + doc.W), hCot = mb.H + ho + md.H + ho + doc.H;
+            List<(double, double)> Xep(double dinh, (double, double) choHoi, (double, double) choNgang) => new()
+            {
+                (X(mb), dinh - mb.H), (X(md), dinh - mb.H - ho - md.H), choHoi, choNgang, (X(doc), dinh - hCot),
+            };
+            // A: cột mặt bằng / mặt đứng dài / mặt cắt dọc, dưới cùng là (đầu hồi | mặt cắt ngang).
+            double hDuoi = Math.Max(hoi.H, ngang.H), wA = Math.Max(wCot, hoi.W + ho + ngang.W), hA = hCot + ho + hDuoi;
+            // B: hai cột, (đầu hồi / mặt cắt ngang) nằm bên phải.
+            double hB = Math.Max(hCot, hoi.H + ho + ngang.H), wB = wCot + ho + Math.Max(hoi.W, ngang.W), xB = wCot + ho;
+            return Hep(wA, hA) >= Hep(wB, hB)
+                ? Xep(hA, (0, 0), (hoi.W + ho, 0))
+                : Xep(hB, (xB, hB - hoi.H), (xB, hB - hoi.H - ho - ngang.H));
         }
 
         /// <summary>Dựng tờ xem trước theo tên trong <see cref="CacHinh"/>.</summary>

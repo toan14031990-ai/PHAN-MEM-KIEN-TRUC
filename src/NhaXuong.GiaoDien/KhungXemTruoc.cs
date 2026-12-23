@@ -215,7 +215,7 @@ namespace NhaXuong.GiaoDien
             if (_cacBe == null) return;
             var hop = _cacBe.Select(b => b.HopBao()).ToList();
             double ho = hop.Max(h => Math.Max(h.Width, h.Height)) * 0.04;
-            var cho = UngDung.XemTruoc.XepTongHop(hop.Select(h => ((double)h.Width, (double)h.Height)).ToList(), Width / (double)Math.Max(Height, 1), ho);
+            var cho = UngDung.XemTruoc.XepTongHop(hop.Select(h => ((double)h.Width, (double)h.Height, -(double)h.X)).ToList(), Width / (double)Math.Max(Height, 1), ho);
             var tong = new BeMatGdi();
             for (int i = 0; i < _cacBe.Count; i++) tong.Ghep(_cacBe[i], cho[i].X, cho[i].Y);
             _be = tong; _hop = tong.HopBao();
