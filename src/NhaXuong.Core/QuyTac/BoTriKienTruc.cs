@@ -79,12 +79,12 @@ namespace NhaXuong.Core.QuyTac
             KiemTraCua();
             KiemTraCuaVuotTuong();
             DungNen();
-            DungKyHieu();
             DungOpTrangTri();
             TinhDienTichPhong();
             BoTriThietBiVeSinh();
             DungCauThang();
             DungThangNhieuTang();
+            DungKyHieu(); // sau cùng: đường cắt chọn theo chỗ thang, cửa cuốn
         }
 
         // ───────────────────────────── tường bao ─────────────────────────────

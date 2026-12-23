@@ -805,7 +805,11 @@ namespace NhaXuong.Drawing.BanVe
             {
                 // Tam giác đặc chỉ vào mặt nhà + tên mặt đứng.
                 var n = md.HuongNhin; // hướng nhìn vào nhà
-                Diem2 dinh = n.Y > 0.5 ? new Diem2(DaiNha / 2, yD) : n.Y < -0.5 ? new Diem2(DaiNha / 2, yT) : n.X > 0.5 ? new Diem2(xT, RongNha / 2) : new Diem2(xP, RongNha / 2);
+                // Giữa mặt nhà; vướng ký hiệu mặt cắt thì trượt dọc mặt nhà tới chỗ trống gần nhất.
+                bool dung = Math.Abs(n.Y) > 0.5; double canh = dung ? DaiNha : RongNha, nua = DoDacChu.ChieuRong(md.Ten, ch, true) / 2 + 3.5 * _s;
+                double giua = Enumerable.Range(0, 41).Select(k => canh * (0.5 + (k % 2 == 0 ? 1 : -1) * ((k + 1) / 2) * 0.02)).Cast<double?>()
+                    .FirstOrDefault(t => KT.MatCat.All(mc => mc.CatNgang != dung || Math.Abs(mc.ToaDo - t!.Value) > nua)) ?? canh / 2;
+                Diem2 dinh = n.Y > 0.5 ? new Diem2(giua, yD) : n.Y < -0.5 ? new Diem2(giua, yT) : n.X > 0.5 ? new Diem2(xT, giua) : new Diem2(xP, giua);
                 var day = dinh - n * (3.5 * _s); var ngang = n.Xoay90 * (2.2 * _s);
                 _to.Them(new ToMau("KT-KYHIEU", new[] { D(dinh), D(day + ngang), D(day - ngang) }, MauToMau.Dac));
                 var vt = day - n * (0.8 * _s);

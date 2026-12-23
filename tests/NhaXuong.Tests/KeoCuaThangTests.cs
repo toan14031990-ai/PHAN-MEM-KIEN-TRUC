@@ -153,6 +153,41 @@ namespace NhaXuong.Tests
             Assert.Equal(truoc, JsonTuyChon.Ghi(ct));
         }
 
+        private static void CatQuaThang(MoHinhDaDung m)
+        {
+            foreach (var c in m.KienTruc.MatCat)
+            {
+                Assert.Contains(m.KienTruc.CauThang.SelectMany(t => t.Ve), v => v.Bien.Min(p => c.CatNgang ? p.X : p.Y) < c.ToaDo && v.Bien.Max(p => c.CatNgang ? p.X : p.Y) > c.ToaDo);
+                Assert.DoesNotContain(m.Cot, q => Math.Abs((c.CatNgang ? q.X : q.Y) - c.ToaDo) < (c.CatNgang ? q.KichThuocX : q.KichThuocY) / 2);
+            }
+        }
+
+        [Fact]
+        public void HaiMatCat_LuonQuaThangBo_KeoThangThiDuongCatTheo()
+        {
+            var ct = Nha50x90(); var m = Dung(ct);
+            Assert.Equal(new[] { "A-A", "B-B" }, m.KienTruc.MatCat.Select(c => c.Ten));
+            CatQuaThang(m);
+            // Mặt cắt ngang còn đi qua cửa cuốn khi thang và cửa cuốn thẳng nhau.
+            var ngang = m.KienTruc.MatCat.Single(c => c.CatNgang);
+            Assert.Contains(m.KienTruc.Cua, c => c.LaCuaXe && c.Tuong!.Ngang && Math.Abs(c.Tam.X - ngang.ToaDo) < c.Rong / 2);
+            foreach (var b in m.KienTruc.NhieuTang!.Buong.Where(x => !x.LaThangMay).Select(x => x.Ma).ToList())
+            {
+                m = Dung(ct);
+                Assert.True(KeoThang(ct, m, m.KienTruc.NhieuTang!.Buong.Single(x => x.Ma == b), GianTrong(m, "A")).ThanhCong);
+            }
+            m = Dung(ct); CatQuaThang(m);
+            Assert.NotEqual(ngang.ToaDo, m.KienTruc.MatCat.Single(c => c.CatNgang).ToaDo);
+        }
+
+        [Fact]
+        public void NhaMotTang_MatCatNgangQuaCuaCuon()
+        {
+            var ct = Nha50x90(); ct.KhoiNha.NhieuTang = null; ct.KhoiNha.CaoDoDinhCot = 8000;
+            var m = Dung(ct); double x = m.KienTruc.MatCat.Single(c => c.CatNgang).ToaDo;
+            Assert.Contains(m.KienTruc.Cua, c => c.LaCuaXe && c.Tuong!.Ngang && Math.Abs(c.Tam.X - x) < c.Rong / 2);
+        }
+
         [Fact]
         public void KeoHaiThangSatNhau_CanhBao()
         {

@@ -76,7 +76,11 @@ namespace NhaXuong.Core.QuyTac
                     if (giua.Count > 0) y = giua.OrderBy(v => Math.Abs(v - (vg.Y0 + vg.Y1) / 2)).First();
                 }
             }
-            _kq.MatCat.Add(new MatCatKyHieu("A-A", false, y, 1));
+            bool vpNgoai = _kq.VungVanPhong is { NgoaiXuong: true };
+            y = ChonDuongCat(false, y, vpNgoai && _kq.VungVanPhong!.MatGhep is not (MatGhepVanPhong.MatTruoc or MatGhepVanPhong.MatSau), out bool quaThang);
+            x = ChonDuongCat(true, x, vpNgoai && _kq.VungVanPhong!.MatGhep is MatGhepVanPhong.MatTruoc or MatGhepVanPhong.MatSau, out _);
+            // Cắt dọc qua thang ở mặt sau nhà thì nhìn ngược lại, để thấy cả vế thang kia lẫn lòng nhà.
+            _kq.MatCat.Add(new MatCatKyHieu("A-A", false, y, quaThang && y > B / 2 ? -1 : 1));
             _kq.MatCat.Add(new MatCatKyHieu("B-B", true, x, 1));
             string a = doc[0].Ten, z = doc[doc.Count - 1].Ten, d1 = ngang[0].Ten, dn = ngang[ngang.Count - 1].Ten;
             _kq.MatDung.Add(new MatDungKyHieu($"MẶT ĐỨNG TRỤC {d1}-{dn}", a, new Diem2(0, 1)));
