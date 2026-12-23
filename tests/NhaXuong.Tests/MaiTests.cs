@@ -377,7 +377,11 @@ namespace NhaXuong.Tests
             int cuaXe = m.KienTruc.Cua.Count(x => x.LaCuaXe && x.Tang == 1);
             Assert.Equal(cuaXe, PhuKienMau.Canopy(m, c).Count);
             Assert.Equal(cuaXe, mai.ThucThe.OfType<DaTuyen>().Count(d => d.Lop == "KT-CANOPY" && d.Kin));
-            Assert.Contains(mai.ThucThe, t => t.Lop == "KT-THANGSAT");
+            // Thang lên mái là block ở mọi tờ, không có nét rời.
+            Assert.Contains(mai.ThucThe.OfType<ChenKhoi>(), k => k.TenKhoi == "NX_THANGMAI_MB");
+            Assert.Contains(ds, to => to.ThucThe.OfType<ChenKhoi>().Any(k => k.TenKhoi.StartsWith("NX_THANGMAI_DUNG_")));
+            Assert.Contains(ds, to => to.ThucThe.OfType<ChenKhoi>().Any(k => k.TenKhoi.StartsWith("NX_THANGMAI_BEN_")));
+            Assert.All(ds, to => Assert.DoesNotContain(to.ThucThe, t => t.Lop == "KT-THANGSAT" && t is not ChenKhoi));
             Assert.Contains(mai.ThucThe.OfType<Chu>(), x => x.NoiDung.StartsWith("ỐNG THOÁT NƯỚC MÁI"));
             var maCua = m.KienTruc.Cua.Select(x => x.Ma).ToHashSet();
             var tieuDe = new[] { "TƯỜNG TÔN", "TƯỜNG XÂY GẠCH, CAO 1500MM" };

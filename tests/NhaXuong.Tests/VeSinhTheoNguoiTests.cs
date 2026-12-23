@@ -34,6 +34,56 @@ namespace NhaXuong.Tests
             return kq.MoHinh!;
         }
 
+        /// <summary>Đứng ngoài nhìn qua cửa không thấy tiểu nam: mọi tia từ khoảng mở của cửa tới tiểu nam đều bị vách che chặn. Cánh mở áp vào tường bên.</summary>
+        [Theory]
+        [InlineData(160, 120)]
+        [InlineData(60, 40)]
+        [InlineData(30, 0)]
+        [InlineData(0, 25)]
+        public void CuaPhong_KhongNhinThayTieuNam(int nam, int nu)
+        {
+            var kt = Dung(Nha(nam, nu)).KienTruc;
+            foreach (var p in kt.Phong.Where(p => p.ThietBiWc != null))
+            {
+                bool Trong(Diem2 q) => q.X > p.X0 && q.X < p.X1 && q.Y > p.Y0 && q.Y < p.Y1;
+                var (x0, _, x1, _) = BoTriKienTruc.LongThongThuy(p, kt.Tuong);
+                var cua = kt.Cua.Single(c => c.LaCuaDi && c.Tang == p.Tang && c.Tam.X > p.X0 && c.Tam.X < p.X1 && Math.Min(Math.Abs(c.Tam.Y - p.Y0), Math.Abs(c.Tam.Y - p.Y1)) < 300);
+                var che = kt.VachVs.Where(v => v.Tang == p.Tang && !v.ChanTieu && Trong((v.Dau + v.Cuoi) * 0.5) && Math.Abs(v.Dau.Y - v.Cuoi.Y) < 1).OrderBy(v => Math.Abs(v.Dau.Y - cua.Tam.Y)).First();
+                double c0 = Math.Min(che.Dau.X, che.Cuoi.X), c1 = Math.Max(che.Dau.X, che.Cuoi.X);
+                foreach (var t in kt.ThietBiVs.Where(t => t.Tang == p.Tang && t.Loai == LoaiThietBiVs.TieuNam && Trong(t.Goc)))
+                    foreach (double dx in new[] { -cua.Rong / 2, 0, cua.Rong / 2 })
+                        foreach (var q in new[] { t.Goc, t.Goc + t.Huong * 300 })
+                        {
+                            var a = new Diem2(cua.Tam.X + dx, cua.Tam.Y);
+                            double x = a.X + (q.X - a.X) * (che.Dau.Y - a.Y) / (q.Y - a.Y);
+                            Assert.InRange(x, c0 - 1, c1 + 1);
+                        }
+                // Bản lề ở phía tường bên gần nhất, còn lối vào bên kia vách che ít nhất 900.
+                double xBanLe = cua.Tam.X + (cua.BanLe == BanLeCua.Trai ? -1 : 1) * cua.Huong.X * cua.Rong / 2;
+                Assert.InRange(Math.Min(Math.Abs(xBanLe - x0), Math.Abs(xBanLe - x1)), 50, 150);
+                Assert.True(Math.Max(c0 - x0, x1 - c1) >= 900);
+            }
+        }
+
+        /// <summary>Tiểu nam nào cũng có vách chắn hai bên, kể cả hai đầu dãy; cả khu vệ sinh khai báo tay.</summary>
+        [Fact]
+        public void TieuNamCoChanHaiBen()
+        {
+            var tay = TroGiup.XuongThep();
+            tay.KienTruc = new KienTruc { KhuVeSinh = { new KhuVeSinhKhaiBao { TuTrucNgang = "1", TuTrucDoc = "A", Dai = 6000, Rong = 4000 } } };
+            foreach (var kt in new[] { Dung(Nha(160, 120)).KienTruc, Dung(tay).KienTruc })
+            {
+                var tieu = kt.ThietBiVs.Where(t => t.Loai == LoaiThietBiVs.TieuNam).ToList();
+                Assert.NotEmpty(tieu);
+                foreach (var t in tieu)
+                    foreach (int ben in new[] { -1, 1 })
+                    {
+                        var g = t.Goc + t.Huong.DonVi.Xoay90 * (385 * ben);
+                        Assert.Contains(kt.VachVs, v => v.Tang == t.Tang && (v.Dau - g).DoDai < 2 && (v.Cuoi - v.Dau).Nhan(t.Huong.DonVi) >= 449);
+                    }
+            }
+        }
+
         /// <summary>Phễu thu sàn ở rìa phòng, sát tường, không đè lên thiết bị khác.</summary>
         [Theory]
         [InlineData(160, 120)]
@@ -144,7 +194,7 @@ namespace NhaXuong.Tests
             var kt = Dung(Nha(60, 40)).KienTruc;
             var k = Assert.Single(kt.KhuVeSinh);
             double cach = kt.NhieuTang!.Buong.Where(b => Math.Abs(b.Y0 - k.Y0) < 6000).Min(b => Math.Max(b.X0 - k.X1, k.X0 - b.X1));
-            Assert.InRange(cach, -1, 10000);
+            Assert.InRange(cach, -1, 1500); // chỉ còn cột giữa hai khối
         }
 
         [Fact]

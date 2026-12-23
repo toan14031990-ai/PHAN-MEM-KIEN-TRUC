@@ -274,6 +274,8 @@ namespace NhaXuong.Core.QuyTac
         public int Tang { get; set; } = 1;
         public Diem2 Dau { get; set; }
         public Diem2 Cuoi { get; set; }
+        /// <summary>Vách chắn bên tiểu nam (không phải vách buồng xí).</summary>
+        public bool ChanTieu { get; set; }
     }
 
     /// <summary>Cửa buồng vệ sinh trên vách compact: bản lề tại <see cref="BanLe"/>, cánh đóng nằm theo <see cref="Doc"/>, mở vào phía <see cref="MoVao"/>.</summary>

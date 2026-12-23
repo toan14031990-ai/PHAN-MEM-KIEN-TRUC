@@ -36,6 +36,9 @@ namespace NhaXuong.Core.QuyTac
     {
         private const double SauBuongXi = 1500, RongBuongXi = 950, RongBuongXiToiDa = 1100, BuocTieu = 770, BuocLavabo = 750, HoDauDay = 100,
             LoiTruocBuongXi = 700, RongPhongWcToiThieu = 2200, DayVachWc = 200, CaoVachWc = 3000;
+        /// <summary>Khoảng đệm sau cửa phòng: vách che cách tường cửa <see cref="SauDemWc"/>, dài từ tường đầu hồi ra <see cref="RongVachCheWc"/>. Cửa đặt sát tường đó
+        /// (chừa <see cref="MaCuaWc"/>), cánh mở áp vào tường, nên đứng ngoài không nhìn thấy tiểu nam và cửa không quệt bàn lavabo.</summary>
+        internal const double SauDemWc = 1200, RongVachCheWc = 1200, MaCuaWc = 100, RongCuaWc = 900;
         /// <summary>Khu vệ sinh cách mép cửa ít nhất chừng này, mm.</summary>
         internal const double BenCuaWc = 300;
         /// <summary>Lần dựng thử chưa có khu vệ sinh, chỉ để biết chỗ của cửa và thang.</summary>
@@ -46,7 +49,7 @@ namespace NhaXuong.Core.QuyTac
         {
             double Rong(int xi) => xi == 0 ? 0 : Math.Max(RongPhongWcToiThieu, xi * RongBuongXi);
             double nam = Rong(s.XiNam), nu = Rong(s.XiNu), day = new[] { s.TieuNam * BuocTieu, s.VoiNam * BuocLavabo, s.VoiNu * BuocLavabo }.Max();
-            return (nam + nu + DayVachWc * (nam > 0 && nu > 0 ? 3 : 2), Math.Ceiling((SauBuongXi + LoiTruocBuongXi + day + HoDauDay) / 50) * 50 + DayVachWc, nam, nu);
+            return (nam + nu + DayVachWc * (nam > 0 && nu > 0 ? 3 : 2), Math.Ceiling((SauBuongXi + LoiTruocBuongXi + day + HoDauDay + SauDemWc) / 50) * 50 + DayVachWc, nam, nu);
         }
 
         private const string PathWc = "kienTruc.veSinhTheoNguoi";
@@ -111,14 +114,14 @@ namespace NhaXuong.Core.QuyTac
             if (thang.Count == 0) thang.Add(new Hinh4(0, B, 0, B)); // nhà không có thang: góc nhà phía mặt sau
             foreach (int i in conLai)
             {
-                var so = tong.Phan(i, k); var (dai, _, _, _) = CoKhuWc(so); var dich = thang[i % thang.Count];
+                var so = tong.Phan(i, k); var (dai, _, _, _) = CoKhuWc(so); var dich = k == 1 ? thang : new List<Hinh4> { thang[i % thang.Count] }; // một khu: gần thang nào cũng được
                 (Mat M, double X0)? tot = null; double gan = double.MaxValue;
                 foreach (var m in _mat.Where(x => x.TheoX))
                     foreach (var (a, b) in GianWc(m))
                         foreach (double x0 in ChoTrongWc(m, a, b, so, ban).SelectMany(q => new[] { q.A, q.B - dai }))
                         {
                             var h = KhungKhuWc(m, x0, so);
-                            double cach = Math.Max(0, Math.Max(h.X0 - dich.X1, dich.X0 - h.X1)) + Math.Max(0, Math.Max(h.Y0 - dich.Y1, dich.Y0 - h.Y1));
+                            double cach = dich.Min(q => Math.Max(0, Math.Max(h.X0 - q.X1, q.X0 - h.X1)) + Math.Max(0, Math.Max(h.Y0 - q.Y1, q.Y0 - h.Y1)));
                             if (cach < gan - 1) { gan = cach; tot = (m, x0); }
                         }
                 if (tot is not { } c) return null;
@@ -255,7 +258,10 @@ namespace NhaXuong.Core.QuyTac
                 void Phong(string ten, double a, double b, ThietBiPhongWc tb)
                 {
                     _kq.Phong.Add(new PhongDinhVi { Ten = ten, Tang = t, X0 = a, X1 = b, Y0 = Math.Min(m.ToaDoTruc, yVach), Y1 = Math.Max(m.ToaDoTruc, yVach), LaWc = true, ThietBiWc = tb });
-                    var c = TaoCua(LoaiCua.CuaDi1Canh, 900, 2100, 0, truoc, (a + b) / 2, t, PathWc + $" (cửa {ten})", true);
+                    // Vách ướt (lavabo) ở một bên, cửa ở bên kia, bản lề sát tường.
+                    bool cuaBenTrai = tb.XUot > (a + b) / 2;
+                    double cach = v / 2 + MaCuaWc + RongCuaWc / 2;
+                    var c = TaoCua(LoaiCua.CuaDi1Canh, RongCuaWc, 2100, 0, truoc, cuaBenTrai ? a + cach : b - cach, t, PathWc + $" (cửa {ten})", true, banLe: cuaBenTrai ? BanLeCua.Trai : BanLeCua.Phai);
                     c.ViTri = $"{(t > 1 ? $"tầng {t}, " : "")}khu vệ sinh {ma}, {ten}";
                 }
                 if (rNam > 0) Phong("WC NAM", xA, hai ? xG : xB, new ThietBiPhongWc(so.XiNam, so.TieuNam, so.VoiNam, hai ? xG : xB));

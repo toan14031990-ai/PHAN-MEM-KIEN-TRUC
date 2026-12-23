@@ -21,6 +21,7 @@ namespace NhaXuong.GiaoDien
                 if (_xem.VuaMo && (_xem.DangDatMoi || _xem.DangMoBangChon)) return; // lần bấm thứ hai của cú bấm đúp
                 if (_xem.DangDatMoi) _xem.ThoiDatMoi();
                 else if (_xem.DangMoBangChon) _xem.DongBangChon();
+                else if (_xem.VuaDong) { }
                 else if (KetQuaKiemTra?.ThanhCong == true) _xem.MoBangChon(new Point(_xem.PointToClient(_nutThemMatCat.PointToScreen(Point.Empty)).X, 0), new (string, Action)[]
                 {
                     ("Cắt ngang nhà", () => ChoBamMatCat(true)), ("Cắt dọc nhà", () => ChoBamMatCat(false)),
