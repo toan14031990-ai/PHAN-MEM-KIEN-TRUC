@@ -35,7 +35,7 @@ namespace NhaXuong.Core.QuyTac
     public sealed partial class BoTriKienTruc
     {
         private const double SauBuongXi = 1500, RongBuongXi = 950, RongBuongXiToiDa = 1100, BuocTieu = 770, BuocLavabo = 750, HoDauDay = 100,
-            LoiTruocBuongXi = 700, RongPhongWcToiThieu = 2000, DayVachWc = 200, CaoVachWc = 3000;
+            LoiTruocBuongXi = 700, RongPhongWcToiThieu = 2200, DayVachWc = 200, CaoVachWc = 3000;
         /// <summary>Khu vệ sinh cách mép cửa ít nhất chừng này, mm.</summary>
         internal const double BenCuaWc = 300;
         /// <summary>Lần dựng thử chưa có khu vệ sinh, chỉ để biết chỗ của cửa và thang.</summary>
