@@ -66,7 +66,7 @@ namespace NhaXuong.GiaoDien
             StartPosition = FormStartPosition.CenterScreen;
             KeyPreview = true;
             DungGiaoDien();
-            PhuongAn.DaThayDoi += () => { CapNhatTrangThai(); _hen.Stop(); _hen.Start(); };
+            PhuongAn.DaThayDoi += () => { CapNhatOTen(); CapNhatTrangThai(); _hen.Stop(); _hen.Start(); };
             _hen.Tick += (_, _) => { _hen.Stop(); KiemTraVaXemTruoc(); };
             Shown += (_, _) =>
             {
@@ -365,6 +365,13 @@ namespace NhaXuong.GiaoDien
             if (!PhuongAn.DaSua) return true;
             var r = MessageBox.Show(this, "Phương án có thay đổi chưa lưu. Lưu lại?", Text, MessageBoxButtons.YesNoCancel, MessageBoxIcon.Question);
             return r == DialogResult.No || (r == DialogResult.Yes && LuuTep(false));
+        }
+
+        /// <summary>Tên mặc định tự đổi theo kích thước nhà: ghi lại vào ô Tên đang hiện, tránh rời ô thì tên cũ bị ghi ngược.</summary>
+        private void CapNhatOTen()
+        {
+            if (_dung.OTheoDuongDan.TryGetValue("thongTin.ten", out var o) && o is TextBox { IsDisposed: false } tb && tb.Text != PhuongAn.CongTrinh.ThongTin.Ten)
+                tb.Text = PhuongAn.CongTrinh.ThongTin.Ten;
         }
 
         private void CapNhatTrangThai()

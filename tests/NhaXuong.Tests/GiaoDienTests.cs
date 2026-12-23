@@ -202,6 +202,27 @@ namespace NhaXuong.Tests
         }
 
         [Fact]
+        public void TenMacDinh_DoiTheoKichThuoc_TenTuGoGiuNguyen()
+        {
+            var pa = new PhuongAnNhap();
+            pa.NapMau("TK18-6-7");
+            Assert.Equal("Nhà xưởng 18 × 48 m", pa.CongTrinh.ThongTin.Ten);
+            Assert.Equal(pa.CongTrinh.ThongTin.Ten, NhaXuong.Core.NhapNhanh.DungTuThongSo.TenMacDinh(pa.CongTrinh.KhoiNha));
+            Assert.Null(pa.Goc().Tim("khoiNha.chiaBuoc.chieuDaiTong")!.DatChuoi("78000")); pa.DanhDauDaSua();
+            Assert.Equal("Nhà xưởng 18 × 78 m", pa.CongTrinh.ThongTin.Ten);
+            pa.CongTrinh.KhoiNha.Nhip[0] = 32600; pa.DanhDauDaSua();
+            Assert.Equal("Nhà xưởng 33 × 78 m", pa.CongTrinh.ThongTin.Ten);
+
+            // Mô hình sửa tay từ CAD cũng đổi theo.
+            var ct = pa.CongTrinh; ct.KhoiNha.Nhip[0] = 29600; pa.NhanMoHinh(ct);
+            Assert.Equal("Nhà xưởng 30 × 78 m", pa.CongTrinh.ThongTin.Ten);
+
+            pa.CongTrinh.ThongTin.Ten = "Kho lạnh số 2"; pa.DanhDauDaSua();
+            pa.CongTrinh.KhoiNha.Nhip[0] = 23600; pa.DanhDauDaSua();
+            Assert.Equal("Kho lạnh số 2", pa.CongTrinh.ThongTin.Ten);
+        }
+
+        [Fact]
         public void PhuongAn_NapMau_ApMoTa_LuuMo_GiuNguyenMoHinh()
         {
             var pa = new PhuongAnNhap();

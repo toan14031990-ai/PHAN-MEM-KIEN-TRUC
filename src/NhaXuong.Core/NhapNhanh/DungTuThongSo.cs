@@ -83,7 +83,7 @@ namespace NhaXuong.Core.NhapNhanh
             {
                 ThongTin = new ThongTinCongTrinh
                 {
-                    Ten = vao.Ten ?? $"Nhà xưởng {ThongSoNhanh.M(nhipDanhNghia.Sum())} × {ThongSoNhanh.M(dai)} m",
+                    Ten = vao.Ten ?? TenMacDinh(nhipDanhNghia.Sum(), dai),
                     HangMuc = "NHÀ XƯỞNG",
                     DiaDiem = new DiaDiem { Ten = vao.DiaDiem ?? "", VungGio = vao.VungGio ?? "II-B", DangDiaHinh = vao.DangDiaHinh ?? MoHinh.DangDiaHinh.B },
                 },
@@ -216,6 +216,16 @@ namespace NhaXuong.Core.NhapNhanh
                 HoatTaiSan = soTangX >= 2 ? vao.HoatTaiSan : null, DocXe = soTangX >= 2 ? vao.DocXe ?? false : null,
             };
             return new KetQuaDungNhanh { CongTrinh = ct, ThongSo = ra, OMacDinh = md, ThongBao = tb };
+        }
+
+        private static string TenMacDinh(double rong, double dai) => $"Nhà xưởng {ThongSoNhanh.M(rong)} × {ThongSoNhanh.M(dai)} m";
+
+        /// <summary>Tên công trình mặc định theo kích thước nhà đang khai báo (phủ bì tường nếu nhập theo phủ bì), ví dụ "Nhà xưởng 33 × 78 m".</summary>
+        public static string TenMacDinh(KhoiNha k)
+        {
+            double lui = ChiaBuoc.LuiTrucBien(k);
+            double dai = k.BuocCot is { Count: > 0 } bc ? bc.Sum() + 2 * lui : k.ChiaBuoc?.ChieuDaiTong ?? 0;
+            return TenMacDinh(k.Nhip.Sum() + 2 * lui, dai);
         }
 
         /// <summary>
