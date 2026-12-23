@@ -11,10 +11,10 @@ namespace NhaXuong.SketchUp
     /// Kèm tệp .bat mở SketchUp mới nhất trên máy và chạy tệp Ruby đó.</summary>
     public static class GhiRuby
     {
-        public static string Ghi(CanhSketchUp c)
+        public static string Ghi(CanhSketchUp c, string tenGoc = "mo_hinh")
         {
             var sb = new StringBuilder("# encoding: UTF-8\n# Mô hình SketchUp do NhaXuong xuất. Kích thước mm.\nmodule NhaXuongDuLieu\n");
-            sb.Append("TEN = ").Append(Q(c.Ten)).Append("\nVAT_LIEU = [\n");
+            sb.Append("TEN = ").Append(Q(c.Ten)).Append("\nTEN_TEP = ").Append(Q(tenGoc)).Append("\nVAT_LIEU = [\n");
             var vl = c.VatLieu.Values.ToList();
             foreach (var v in vl) sb.Append($"[{Q(v.Ten)},{v.R},{v.G},{v.B},{S(v.Duc)}],\n");
             var chiSo = vl.Select((v, i) => (v.Ten, i)).ToDictionary(p => p.Ten, p => p.i);
@@ -51,7 +51,7 @@ namespace NhaXuong.SketchUp
                 "  if exist \"%%D\\SketchUp.exe\" set \"SU=%%D\\SketchUp.exe\"",
                 "  if exist \"%%D\\SketchUp\\SketchUp.exe\" set \"SU=%%D\\SketchUp\\SketchUp.exe\"", ")",
                 "if not defined SU (", "  echo Khong tim thay SketchUp trong \"%ProgramFiles%\\SketchUp\".", $"  echo Mo SketchUp, chon File ^> Import va mo tep {tenGoc}.dae.", "  pause", "  exit /b 1", ")",
-                $"set \"NHAXUONG_SKP=%~dp0{tenGoc}.skp\"",
+                "set \"NHAXUONG_LUU=1\"",
                 $"start \"\" \"%SU%\" -RubyStartup \"%~dp0{tenGoc}.rb\"", "",
             });
         }

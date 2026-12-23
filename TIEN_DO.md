@@ -5,7 +5,8 @@
 - Lệnh `nhaxuong sketchup`: ra `.bat` + `.rb` (SketchUp tự dựng, component dùng chung, tag, vật liệu) và `.dae` để nhập tay.
 - Cửa, cửa sổ, cửa cuốn, louver theo nét chi tiết của bản vẽ; kính trong; tôn sóng, nẹp góc, máng xối, mái hiên, thang lên mái; tường văn phòng có lớp trát 20 mm phủ dầm, cột.
 - Cầu thang đủ mọi vế, chiếu nghỉ, lan can; vách ngăn và cửa buồng WC.
-- Hạn chế: chưa mở thử trong SketchUp thật; hộp thoại chưa có nút xuất; chưa có thiết bị vệ sinh, ốp mặt đứng, ray cầu trục, bản mã, bu lông.
+- Nút **Xuất SketchUp…** trong hộp thoại: chọn chỗ lưu, phần mềm mở SketchUp mới nhất trên máy, tự dựng rồi lưu `.skp`; máy không có SketchUp thì để lại `.bat`, `.rb`, `.dae`. Vách WC theo mẫu bố trí đang chọn.
+- Hạn chế: chưa mở thử trong SketchUp thật; chưa có thiết bị vệ sinh, ốp mặt đứng, ray cầu trục, bản mã, bu lông.
 
 ## Giao diện gọn: một trang nhập cho kiến trúc nhà xưởng (23/12/2026)
 

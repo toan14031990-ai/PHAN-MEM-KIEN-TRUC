@@ -1,5 +1,7 @@
 module NhaXuongDung
   MM = 1.0 / 25.4
+  # Đường dẫn SketchUp đưa vào là UTF-8 nhưng có thể mang nhãn mã khác.
+  THU_MUC = File.dirname(__FILE__.dup.force_encoding('UTF-8'))
 
   def self.diem(vong)
     kq = []
@@ -101,16 +103,19 @@ module NhaXuongDung
     return UI.start_timer(1, false) { chay } if model.nil?
     loi = dung(model)
     model.active_view.zoom_extents
-    skp = ENV['NHAXUONG_SKP']
-    ENV.delete('NHAXUONG_SKP')
-    da_luu = false
-    if skp && !skp.empty?
-      skp = skp.dup.force_encoding('UTF-8') unless skp.encoding == Encoding::UTF_8
-      da_luu = !File.exist?(skp) && model.save(skp)
-    end
+    # Lưu .skp cạnh tệp .rb này. NHAXUONG_LUU: 1 = lưu nếu chưa có tệp, GHI_DE = người dùng đã đồng ý thay tệp cũ; không có thì không lưu.
+    luu = ENV.delete('NHAXUONG_LUU')
     tin = "Đã dựng xong mô hình #{NhaXuongDuLieu::TEN}."
-    tin += " Đã lưu #{skp}." if da_luu
-    tin += " Tệp #{skp} đã có sẵn nên chưa lưu, hãy chọn File > Save As." if skp && !da_luu
+    if luu
+      skp = File.join(THU_MUC, "#{NhaXuongDuLieu::TEN_TEP}.skp")
+      if File.exist?(skp) && luu != 'GHI_DE'
+        tin += " Tệp #{skp} đã có sẵn nên chưa lưu, hãy chọn File > Save As."
+      elsif model.save(skp)
+        tin += " Đã lưu #{skp}."
+      else
+        tin += " Không lưu được #{skp}, hãy chọn File > Save As."
+      end
+    end
     tin += " Có #{loi} mặt không dựng được." if loi > 0
     UI.messagebox(tin)
   end

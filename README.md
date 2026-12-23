@@ -121,6 +121,8 @@ Trường mô hình do thiết kế ghi (đọc lại được bằng mọi lệ
 nhaxuong sketchup <tep.json> --xuat <ten>      # ra <ten>.bat, <ten>.rb, <ten>.dae
 ```
 
+Trong hộp thoại: nút **Xuất SketchUp…** ghi ba tệp này rồi mở SketchUp dựng luôn.
+
 - **`.bat` + `.rb`** (nên dùng): để hai tệp cùng thư mục, bấm đúp `.bat`. SketchUp mới nhất trên máy mở lên, tự dựng mô hình rồi lưu `<ten>.skp`.
   Cấu kiện giống nhau (cửa, cột, xà gồ, sóng tôn…) là bản sao của cùng một component, có tag theo nhóm và vật liệu đặt tên riêng; kính trong. Tag "Móng" tắt sẵn.
 - **`.dae`** (dự phòng): File > Import trong SketchUp. Có component và vật liệu nhưng không có tag.

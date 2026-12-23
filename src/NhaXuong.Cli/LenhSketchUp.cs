@@ -2,7 +2,6 @@ using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
-using System.Text;
 using NhaXuong.Drawing.CauHinh;
 using NhaXuong.SketchUp;
 
@@ -43,18 +42,13 @@ Tuỳ chọn:
             if (!tc.TryGetValue("xuat", out var xuat) || string.IsNullOrWhiteSpace(xuat)) { Console.Error.WriteLine("Thiếu --xuat <ten>.\n\n" + HuongDan); return 1; }
             var goc = Path.GetFullPath(xuat!);
             foreach (var duoi in new[] { ".dae", ".rb", ".bat", ".skp" }) if (goc.EndsWith(duoi, StringComparison.OrdinalIgnoreCase)) goc = goc.Substring(0, goc.Length - duoi.Length);
-            string ten = Path.GetFileName(goc), bat;
-            try { bat = GhiRuby.GhiBat(ten); } catch (ArgumentException ex) { Console.Error.WriteLine(ex.Message); return 1; }
+            string ten = Path.GetFileName(goc);
+            try { GhiRuby.GhiBat(ten); } catch (ArgumentException ex) { Console.Error.WriteLine(ex.Message); return 1; }
 
             var (kq, _) = Program.DocVaDung(viTri[0], tc);
             if (kq == null || !kq.ThanhCong) { Console.WriteLine("=> Không xuất SketchUp vì dữ liệu nhập có lỗi."); return 2; }
             var chuan = tc.TryGetValue("chuan-ban-ve", out var cb) && cb != null ? ChuanBanVe.DocTep(cb) : ChuanBanVe.MacDinh();
-            var canh = DungCanh.Dung(kq.MoHinh!, chuan);
-            Directory.CreateDirectory(Path.GetDirectoryName(goc)!);
-            var utf8 = new UTF8Encoding(false);
-            File.WriteAllText(goc + ".dae", GhiDae.Ghi(canh), utf8);
-            File.WriteAllText(goc + ".rb", GhiRuby.Ghi(canh), utf8);
-            File.WriteAllText(goc + ".bat", bat, Encoding.ASCII);
+            var canh = XuatSketchUp.Ghi(kq.MoHinh!, chuan, goc);
             Console.WriteLine($"=> Đã xuất {ten}.bat, {ten}.rb ({new FileInfo(goc + ".rb").Length / 1024.0 / 1024:0.0} MB), {ten}.dae ({new FileInfo(goc + ".dae").Length / 1024.0 / 1024:0.0} MB).");
             Console.WriteLine($"   {canh.Khuon.Count} component, {canh.BanSao.Count} bản sao, {canh.VatLieu.Count} vật liệu.");
             foreach (var g in canh.BanSao.GroupBy(b => b.Nhan).OrderBy(g => g.Key)) Console.WriteLine($"   {g.Key,-22} {g.Count(),6} bản sao từ {g.Select(b => b.Khuon).Distinct().Count(),4} component");

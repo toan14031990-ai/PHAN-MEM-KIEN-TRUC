@@ -165,5 +165,43 @@ namespace NhaXuong.Tests
             Assert.All(bat, ch => Assert.True(ch < 128));
             Assert.Contains("nha_mau.rb", bat);
         }
+
+        [Theory]
+        [InlineData(MauVeSinh.TieuVachGiua)]
+        [InlineData(MauVeSinh.RuaTayChung)]
+        [InlineData(MauVeSinh.VachChe)]
+        public void Vach_WC_theo_mau_bo_tri_dang_chon(MauVeSinh mau)
+        {
+            var m = Dung(Mau2Tang, ct => { ThemWc(ct); ct.KienTruc!.VeSinhTheoNguoi.Mau = mau; });
+            Assert.Equal(mau, m.CongTrinh.KienTruc!.VeSinhTheoNguoi.Mau);
+            var c = DungCanh.Dung(m); var kt = m.KienTruc;
+            // Mỗi vách ngăn, cửa buồng trên mặt bằng có đúng một bản sao đặt ở đầu vách, ở bản lề.
+            var goc = c.BanSao.Where(b => b.Nhan == "Vách WC").ToList();
+            Assert.Equal(kt.VachVs.Count(v => (v.Cuoi - v.Dau).DoDai >= 20) + kt.CuaBuong.Count, goc.Count);
+            Assert.All(kt.VachVs.Where(v => (v.Cuoi - v.Dau).DoDai >= 20), v => Assert.Contains(goc, b => Math.Abs(b.Goc.X - v.Dau.X) < 1 && Math.Abs(b.Goc.Y - v.Dau.Y) < 1));
+        }
+
+        [Fact]
+        public void Ten_tep_bo_dau_va_tim_SketchUp_moi_nhat()
+        {
+            Assert.Equal("Nha xuong Dong Nai 78x33", XuatSketchUp.TenTep("Nhà xưởng Đồng Nai 78x33"));
+            Assert.Equal("a_b_c", XuatSketchUp.TenTep("a%b&c"));
+            Assert.Equal("nha_xuong", XuatSketchUp.TenTep("???"));
+            string tam = Path.Combine(Path.GetTempPath(), "nx_su_" + Guid.NewGuid().ToString("N"));
+            try
+            {
+                Assert.Null(XuatSketchUp.TimSketchUp(tam));
+                foreach (var d in new[] { "SketchUp 2023", Path.Combine("SketchUp 2025", "SketchUp") })
+                {
+                    Directory.CreateDirectory(Path.Combine(tam, "SketchUp", d));
+                    File.WriteAllText(Path.Combine(tam, "SketchUp", d, "SketchUp.exe"), "");
+                }
+                Assert.Contains("SketchUp 2025", XuatSketchUp.TimSketchUp(tam));
+                XuatSketchUp.Ghi(Dung(Mau2Tang), NhaXuong.Drawing.CauHinh.ChuanBanVe.MacDinh(), Path.Combine(tam, "thu"));
+                Assert.All(new[] { ".rb", ".bat", ".dae" }, x => Assert.True(File.Exists(Path.Combine(tam, "thu" + x))));
+                Assert.Contains("TEN_TEP = ", File.ReadAllText(Path.Combine(tam, "thu.rb")));
+            }
+            finally { if (Directory.Exists(tam)) Directory.Delete(tam, true); }
+        }
     }
 }
