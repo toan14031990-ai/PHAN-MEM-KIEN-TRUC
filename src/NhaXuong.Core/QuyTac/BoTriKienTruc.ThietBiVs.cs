@@ -8,11 +8,13 @@ namespace NhaXuong.Core.QuyTac
     {
         /// <summary>Bàn đá lavabo sâu từ tường ra, mm (theo mẫu WC trong tệp CAD của người dùng).</summary>
         public const double SauBanLavabo = 600;
+        /// <summary>Tim phễu thu sàn cách mặt tường, mm: nằm ở rìa phòng, không ở lối đi.</summary>
+        private const double PheuCachTuong = 100;
 
         /// <summary>
         /// Bố trí thiết bị vệ sinh theo mẫu A01 (WC 01) cho mọi phòng WC (khu vệ sinh xưởng và WC văn phòng):
         /// buồng xí (sâu 1500, rộng ≈ 950–1000, vách compact, cửa buồng 600 mở vào) dãy theo tường đối diện cửa;
-        /// bàn đá lavabo 600 × 950 ở góc gần cửa trên tường bên xa cửa; WC nam thêm tiểu nam cách 770, WC nữ thêm chậu giặt; một phễu thu sàn.
+        /// bàn đá lavabo 600 × 950 ở góc gần cửa trên tường bên xa cửa; WC nam thêm tiểu nam cách 770, WC nữ thêm chậu giặt; một phễu thu sàn ở góc sát tường, trước dãy buồng xí.
         /// </summary>
         private void BoTriThietBiVeSinh()
         {
@@ -64,7 +66,7 @@ namespace NhaXuong.Core.QuyTac
                     for (int k = 0; k < so.Voi; k++) TB(LoaiThietBiVs.Lavabo, P(W, HoDauDay + BuocLavabo * (k + 0.5)), t * -1, BuocLavabo);
                     for (int k = 0; k < so.Tieu; k++) TB(LoaiThietBiVs.TieuNam, P(0, HoDauDay + BuocTieu * (k + 0.5)), t);
                     if (nu) TB(LoaiThietBiVs.ChauGiat, P(0, HoDauDay + 265), t);
-                    TB(LoaiThietBiVs.PheuThu, P(W / 2, dT - 300), n);
+                    TB(LoaiThietBiVs.PheuThu, P(PheuCachTuong, dT - PheuCachTuong), n);
                     continue;
                 }
 
@@ -103,7 +105,7 @@ namespace NhaXuong.Core.QuyTac
                         TB(LoaiThietBiVs.TieuNam, P(W, dc), t * -1);
                 if (nu && W - 530 >= 800 && dTiep + 85 + 530 <= Lw - 100)
                     TB(LoaiThietBiVs.ChauGiat, P(W, dTiep + 85 + 265), t * -1);
-                if (Lw > 1000) TB(LoaiThietBiVs.PheuThu, P(W >= 2000 ? W - 800 : 300, Lw - 300), n);
+                if (Lw > 1000) TB(LoaiThietBiVs.PheuThu, P(PheuCachTuong, Lw - PheuCachTuong), n);
             }
         }
 

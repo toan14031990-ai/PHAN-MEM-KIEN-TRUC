@@ -34,6 +34,22 @@ namespace NhaXuong.Tests
             return kq.MoHinh!;
         }
 
+        /// <summary>Phễu thu sàn ở rìa phòng, sát tường, không đè lên thiết bị khác.</summary>
+        [Theory]
+        [InlineData(160, 120)]
+        [InlineData(20, 10)]
+        public void PheuThuSatTuong(int nam, int nu)
+        {
+            var kt = Dung(Nha(nam, nu)).KienTruc;
+            foreach (var p in kt.Phong.Where(p => p.ThietBiWc != null))
+            {
+                var tb = kt.ThietBiVs.Where(t => t.Tang == p.Tang && t.Goc.X > p.X0 && t.Goc.X < p.X1 && t.Goc.Y > p.Y0 && t.Goc.Y < p.Y1).ToList();
+                var f = Assert.Single(tb, t => t.Loai == LoaiThietBiVs.PheuThu);
+                Assert.InRange(Math.Min(f.Goc.X - p.X0, p.X1 - f.Goc.X), 100, 250);
+                Assert.All(tb.Where(t => t != f && t.Loai != LoaiThietBiVs.XiBet), t => Assert.True((t.Goc - f.Goc).DoDai > 400));
+            }
+        }
+
         /// <summary>Cửa mở vào phòng không quệt bàn đá lavabo sâu 600.</summary>
         [Theory]
         [InlineData(160, 120)]
