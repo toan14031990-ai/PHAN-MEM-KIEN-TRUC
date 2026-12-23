@@ -119,7 +119,13 @@ namespace NhaXuong.Drawing.BanVe
                 "- Xí bệt có két, tiểu nam treo tường van xả nhấn, lavabo bầu dục 660 × 330 trên bàn đá sâu 600, dày 20 mm, chậu giặt (lau sàn).",
                 KT.VachVs.Any(v => v.Tang == tang && v.ChanTieu && Trong(v.Dau)) ? $"- Mỗi tiểu nam có vách chắn compact hai bên, nhô {BoTriKienTruc.SauChanTieu:0} mm, cao 1200 mm, đáy cách sàn 400 mm." : "",
                 "- Sàn WC thấp hơn sàn chung 50 mm, dốc 1% về phễu thu; chống thấm sàn và chân tường cao 300 mm.",
-                cum.Phong.Any(p => p.ThietBiWc != null) ? "- Lavabo đặt cạnh cửa ra vào. Vách che bằng tấm compact cao 2000 mm, đứng ngoài không nhìn thấy khu tiểu." : "",
+                cum.Phong.Select(p => p.ThietBiWc).FirstOrDefault(w => w != null)?.Mau switch
+                {
+                    MauVeSinh.VachChe => "- Lavabo đặt cạnh cửa ra vào. Vách che bằng tấm compact cao 2000 mm, đứng ngoài không nhìn thấy khu tiểu.",
+                    MauVeSinh.RuaTayChung => $"- Khoang rửa tay dùng chung, lối vào rộng {BoTriKienTruc.RongLoiVaoWc:0} mm không lắp cửa; phòng nam, nữ có cửa riêng.",
+                    MauVeSinh.TieuVachGiua => "- Lavabo đặt cạnh cửa ra vào, tiểu nam áp vách chung với WC nữ.",
+                    _ => "",
+                },
                 cum.Phong.Any(p => p.ThietBiWc != null) ? $"- Tim lavabo cách nhau {cum.Phong.Where(p => p.ThietBiWc != null).SelectMany(p => KT.ThietBiVs.Where(t => t.Loai == LoaiThietBiVs.Lavabo && t.Phong == p.Ten && t.Tang == p.Tang)).First().Dai:0} mm." : "",
                 KT.Cua.FirstOrDefault(c => c.Nguon.EndsWith("(ô thoáng)", StringComparison.Ordinal) && c.Tang == tang && Trong(c.Tam)) is { } ot ? $"- Ô thoáng {ot.Ma} trên tường ngoài: chớp {ot.Rong:0} × {ot.Cao:0} mm, bậu cao {ot.CaoDoBau:0} mm." : "",
                 "- Ốp gạch tường WC cao 2700 mm; kích thước thiết bị lấy theo catalogue nhà cung cấp được duyệt.",
@@ -239,6 +245,8 @@ namespace NhaXuong.Drawing.BanVe
                     var lt = BoTriKienTruc.LongThongThuy(r, KT.Tuong);
                     if (!satCanh(lt)) continue;
                     kq.AddRange(ngang ? new[] { lt.X0, lt.X1 } : new[] { lt.Y0, lt.Y1 });
+                    // Mép lối vào không cửa của khoang rửa tay.
+                    if (ngang && r.ThietBiWc is { LaKhoangRuaTay: true } kr) kq.AddRange(new[] { kr.XUot - BoTriKienTruc.RongLoiVaoWc / 2, kr.XUot + BoTriKienTruc.RongLoiVaoWc / 2 });
                     bool Trong(Diem2 p) => p.X >= lt.X0 - 1 && p.X <= lt.X1 + 1 && p.Y >= lt.Y0 - 1 && p.Y <= lt.Y1 + 1;
                     // Phòng có hai dãy đối diện (lavabo cạnh cửa, buồng xí tường ngoài): chuỗi mỗi cạnh chỉ ghi dãy áp cạnh đó.
                     bool KhacCanh(double y) => r.ThietBiWc != null && ngang && (y > (lt.Y0 + lt.Y1) / 2) != ben;
@@ -250,7 +258,7 @@ namespace NhaXuong.Drawing.BanVe
                     foreach (var t in tb.Where(t => t.Phong == r.Ten && t.Loai != LoaiThietBiVs.PheuThu))
                     {
                         // Hai vách đối diện có hai loại thiết bị so le: mỗi chuỗi chỉ ghi loại áp vách phía mình.
-                        if (r.ThietBiWc != null && !ngang && Math.Abs(t.Huong.X) > 0.5 && (t.Goc.X > (lt.X0 + lt.X1) / 2) != ben) continue;
+                        if (r.ThietBiWc != null && t.Loai != LoaiThietBiVs.TieuNam && !ngang && Math.Abs(t.Huong.X) > 0.5 && (t.Goc.X > (lt.X0 + lt.X1) / 2) != ben) continue;
                         if (KhacCanh(t.Goc.Y)) continue;
                         if (ngang && Math.Abs(t.Huong.Y) > 0.5) kq.Add(t.Goc.X);
                         if (!ngang && Math.Abs(t.Huong.X) > 0.5) kq.Add(t.Goc.Y);
@@ -263,6 +271,8 @@ namespace NhaXuong.Drawing.BanVe
             var trai = ChiTiet(false, l => Math.Abs(l.X0 - xMin) < 300);
             var phai = ChiTiet(false, l => Math.Abs(l.X1 - xMax) < 300, ben: true);
             Chuoi(to, duoi, true, oy0 - d0, oy0, s);
+            // Khoang rửa tay ở phía dưới: vách chung nằm giữa lối vào, bề rộng hai phòng đã có ở chuỗi trên.
+            if (cum.Phong.Any(r => r.ThietBiWc is { LaKhoangRuaTay: true } && Math.Abs(BoTriKienTruc.LongThongThuy(r, KT.Tuong).Y0 - yMin) < 300)) ngoaiX = new List<double> { ox0, xMin, xMax, ox1 };
             Chuoi(to, ngoaiX, true, oy0 - d0 - kc, oy0, s);
             Chuoi(to, new List<double> { ox0, ox1 }, true, oy0 - d0 - 2 * kc, oy0, s);
             Chuoi(to, trai, false, ox0 - d0, ox0, s);

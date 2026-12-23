@@ -288,8 +288,15 @@ namespace NhaXuong.Core.QuyTac
         public double Rong { get; set; } = 600;
     }
 
-    /// <summary>Số thiết bị phải có trong một phòng vệ sinh; <see cref="XUot"/>: hoành độ vách đặt lavabo (vách chung nam – nữ, đường nước đi một chỗ).</summary>
-    public sealed record ThietBiPhongWc(int Xi, int Tieu, int Voi, double XUot);
+    /// <summary>Số thiết bị phải có trong một phòng vệ sinh; <see cref="XUot"/>: hoành độ vách chung nam – nữ (cửa phòng ở phía bên kia).</summary>
+    public sealed record ThietBiPhongWc(int Xi, int Tieu, int Voi, double XUot)
+    {
+        public MauVeSinh Mau { get; init; }
+        /// <summary>Khoang rửa tay chung: số lavabo ở bên trái lối vào (phần còn lại ở bên phải).</summary>
+        public int VoiTrai { get; init; }
+        /// <summary>Khoang rửa tay chung trước hai phòng: chỉ có lavabo.</summary>
+        public bool LaKhoangRuaTay => Xi == 0;
+    }
 
     /// <summary>Một khu vệ sinh tính theo số người, giống nhau ở mọi tầng. Hộp lấy theo mặt ngoài vách và trục tường bao.</summary>
     public sealed record KhuVeSinhDinhVi(int Thu, string Truc, double X0, double Y0, double X1, double Y1);

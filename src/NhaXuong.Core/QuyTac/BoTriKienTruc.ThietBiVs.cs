@@ -54,10 +54,24 @@ namespace NhaXuong.Core.QuyTac
 
                 if (r.ThietBiWc is { } so)
                 {
-                    // Số thiết bị theo số người: xí dãy tường ngoài, lavabo trên tường có cửa, tiểu nam (nam) hoặc chậu giặt (nữ) trên tường bên phía cửa, sau vách che.
+                    if (so.LaKhoangRuaTay)
+                    {
+                        // Cửa hai phòng ở tường trong nên d = D là tường ngoài; lavabo dồn về hai đầu, chừa lối vào ở giữa.
+                        for (int k = 0; k < so.Voi; k++)
+                        {
+                            double x = k < so.VoiTrai ? x0 + BuocLavabo * (k + 0.5) : x1 - BuocLavabo * (k - so.VoiTrai + 0.5);
+                            TB(LoaiThietBiVs.Lavabo, new Diem2(x, P(0, D).Y), n * -1, BuocLavabo);
+                        }
+                        TB(LoaiThietBiVs.PheuThu, new Diem2(so.XUot, P(0, PheuCachTuong).Y), n);
+                        continue;
+                    }
+                    // Số thiết bị theo số người: xí dãy tường ngoài, lavabo trên tường có cửa. Tiểu nam áp vách chung (mẫu vách che: tường bên phía cửa), chậu giặt nữ ở tường bên phía cửa.
                     if ((new Diem2(so.XUot, C.Y) - C).Nhan(t) < W / 2) { C = C + t * W; t = t * -1; }
-                    double b0 = Math.Min(W / so.Xi, RongBuongXiToiDa), dT = D - SauBuongXi, dem = SauDemWc;
-                    Vach(P(0, dem), P(RongVachCheWc, dem)); // vách che sau cửa
+                    double b0 = Math.Min(W / so.Xi, RongBuongXiToiDa), dT = D - SauBuongXi, dem = SauDemWc(so.Mau);
+                    bool che = so.Mau == MauVeSinh.VachChe;
+                    if (che || nu) Vach(P(0, dem), P(che ? RongVachCheWc : RongVachNganWc, dem));
+                    double tTieu = che ? 0 : W; Diem2 hTieu = che ? t : t * -1;
+                    if (so.Tieu > 0 && !che) ChanTieu(P(tTieu, dem), hTieu);
                     for (int k = 0; k < so.Xi; k++)
                     {
                         double a = k * b0;
@@ -71,12 +85,12 @@ namespace NhaXuong.Core.QuyTac
                     for (int k = 0; k < so.Voi; k++) TB(LoaiThietBiVs.Lavabo, P(W - BuocLavabo * (k + 0.5), 0), n, BuocLavabo);
                     for (int k = 0; k < so.Tieu; k++)
                     {
-                        // Tiểu nào cũng có chắn hai bên; bên đầu dãy phía cửa là vách che.
-                        TB(LoaiThietBiVs.TieuNam, P(0, dem + BuocTieu * (k + 0.5)), t);
-                        ChanTieu(P(0, dem + BuocTieu * (k + 1)), t);
+                        // Tiểu nào cũng có chắn hai bên; mẫu vách che thì bên đầu dãy phía cửa là vách che.
+                        TB(LoaiThietBiVs.TieuNam, P(tTieu, dem + BuocTieu * (k + 0.5)), hTieu);
+                        ChanTieu(P(tTieu, dem + BuocTieu * (k + 1)), hTieu);
                     }
                     if (nu) TB(LoaiThietBiVs.ChauGiat, P(0, dem + HoDauDay + 265), t);
-                    TB(LoaiThietBiVs.PheuThu, P(PheuCachTuong, dT - PheuCachTuong), n);
+                    TB(LoaiThietBiVs.PheuThu, P(so.Tieu > 0 && !che ? W - PheuCachTuong : PheuCachTuong, dT - PheuCachTuong), n);
                     continue;
                 }
 
