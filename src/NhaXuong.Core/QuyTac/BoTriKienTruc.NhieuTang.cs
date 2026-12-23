@@ -539,7 +539,7 @@ namespace NhaXuong.Core.QuyTac
         {
             var nt = NT; if (nt == null) return;
             var d = _kq.NhieuTang?.DocXe;
-            var goc = _kq.Cua.Where(c => c.Tang == 1 && c.Loai is LoaiCua.CuaSo or LoaiCua.Louver && c.Tuong?.Loai == LoaiTuong.BaoChe
+            var goc = _kq.Cua.Where(c => c.Tang == 1 && !_cuaSoNep.Contains(c) && c.Loai is LoaiCua.CuaSo or LoaiCua.Louver && c.Tuong?.Loai == LoaiTuong.BaoChe
                 && c.CaoDoBau + c.Cao <= nt.CaoTang(1) - 300).ToList();  // chỉ ô cửa nằm gọn trong tầng 1 mới lặp lên tầng trên
             for (int t = 2; t <= nt.SoTang; t++)
                 foreach (var c in goc)
