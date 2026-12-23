@@ -18,6 +18,7 @@ namespace NhaXuong.GiaoDien
             _tip.SetToolTip(_nutThemMatCat, "Chọn cắt ngang hay cắt dọc nhà, rồi bấm vào chỗ cần cắt trên mặt bằng.");
             _nutThemMatCat.Click += (_, _) =>
             {
+                if (_xem.VuaMo && (_xem.DangDatMoi || _xem.DangMoBangChon)) return; // lần bấm thứ hai của cú bấm đúp
                 if (_xem.DangDatMoi) _xem.ThoiDatMoi();
                 else if (_xem.DangMoBangChon) _xem.DongBangChon();
                 else if (KetQuaKiemTra?.ThanhCong == true) _xem.MoBangChon(new Point(_xem.PointToClient(_nutThemMatCat.PointToScreen(Point.Empty)).X, 0), new (string, Action)[]
