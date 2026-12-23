@@ -82,6 +82,7 @@ namespace NhaXuong.Tests
         {
             var ct = TroGiup.XuongThep(30000, 10, 6000);
             ct.KhoiNha.Nhip = new List<double> { 30000, 30000 };
+            VoiMai(ct, new MaiKhaiBaoKt { Dang = DangMai.NhieuNhipMangXoiGiua });
             var kq = Dung(ct);
             Assert.True(kq.ThanhCong, string.Join("\n", kq.ThongBao));
             var m = kq.MoHinh!.KienTruc.Mai;

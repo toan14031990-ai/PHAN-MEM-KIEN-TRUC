@@ -26,7 +26,7 @@ namespace NhaXuong.Core.QuyTac
             const string p = "kienTruc.mai";
             var mai = new MoHinhMai
             {
-                Dang = km.Dang ?? (doc.Count > 2 && doc[doc.Count - 1].ToaDo - doc[0].ToaDo > q.RongHaiMaiDocToiDa + 1 ? q.DangNhieuNhip : q.DangMotNhip),
+                Dang = km.Dang ?? (doc.Count > 2 ? q.DangNhieuNhip : q.DangMotNhip),
                 DoDoc = km.DoDoc ?? k.DoDocMai,
                 DiemMai = km.DiemMai ?? q.DiemMai,
                 VuonMai = km.VuonMai ?? q.VuonMai,

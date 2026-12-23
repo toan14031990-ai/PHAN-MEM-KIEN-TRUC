@@ -200,6 +200,35 @@ namespace NhaXuong.Tests
                 }
         }
 
+        [Theory]
+        [InlineData(50000, 5)]
+        [InlineData(36000, 2)]
+        [InlineData(90000, 3)]
+        public void MaiMacDinh_MotNocDocHaiBen_VanChonDuocMoiNhipMotNoc(double rong, int soNhip)
+        {
+            var ct = DungTuThongSo.Dung(new ThongSoNhanh { ChieuDai = 60000, BeRong = rong, Nhip = Enumerable.Repeat(rong / soNhip, soNhip).ToList(), Buoc = 6000, CaoDoDinhCot = 8000 }).CongTrinh;
+            var mai = DungMoHinh.Dung(ct).MoHinh!.KienTruc.Mai;
+            Assert.Equal(DangMai.HaiMaiDoc, mai.Dang);
+            Assert.Single(mai.Noc);
+            Assert.DoesNotContain(mai.MangXoi, x => x.Giua);
+
+            ((ct.KienTruc ??= new KienTruc()).Mai ??= new MaiKhaiBaoKt()).Dang = DangMai.NhieuNhipMangXoiGiua;
+            Assert.Equal(soNhip, DungMoHinh.Dung(ct).MoHinh!.KienTruc.Mai.Noc.Count);
+        }
+
+        [Theory]
+        [InlineData("1.5", 5)] // tệp cũ rộng hơn 36 m: giữ mỗi nhịp một nóc
+        [InlineData("1.6", 1)]
+        public void TepCu_GiuDangMai(string phienBan, int soNoc)
+        {
+            string json = $"{{\"schemaVersion\":\"{phienBan}\",\"thongTin\":{{\"ten\":\"Thử\"}},\"khoiNha\":{{\"nhip\":[10000,10000,10000,10000,10000],\"chiaBuoc\":{{\"chieuDaiTong\":60000,\"buocMongMuon\":6000}},\"caoDoDinhCot\":8000,\"doDocMai\":10}}}}";
+            var ct = DocGhiMoHinh.DocChuoi(json).CongTrinh!;
+            Assert.Equal(PhienBanSchema.HienTai, ct.SchemaVersion);
+            var kq = DungMoHinh.Dung(ct);
+            Assert.True(kq.ThanhCong, string.Join("\n", kq.ThongBao.Select(t => t.ToString())));
+            Assert.Equal(soNoc, kq.MoHinh!.KienTruc.Mai.Noc.Count);
+        }
+
         // ── Tờ tổng hợp của khung xem trước ──
 
         [Theory]

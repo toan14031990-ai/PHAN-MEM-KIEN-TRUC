@@ -8,6 +8,7 @@
 - Ô dài, rộng luôn hiện số dù phương án khai theo danh sách bước / nhịp (trước đây ô rộng để trống); tên mặc định đổi ngay khi sửa chiều rộng.
 - Tường bao ngoài mặc định dày 220, cao 1,5 m; phía trên chọn **Tôn** hoặc **Panel** (EPS 50 mm; loại panel và chiều dày sửa ở trang Tường của "Thông số đầy đủ"). Lựa chọn chạy vào ghi chú, mặt đứng, mặt cắt, chi tiết, khối lượng. Phương án khai tường riêng từng mặt thì sửa ở trang gọn áp cho mọi mặt.
 - Khung xem trước hiện một tờ tổng hợp: mặt bằng, hai mặt đứng, mặt cắt ngang; gõ số là vẽ lại ngay. Nhà nhiều tầng có một mục cho mặt bằng từng tầng.
+- Mái mặc định một nóc giữa nhà, dốc về hai bên, cho mọi bề rộng nhịp (anh Toản chốt). Kiểu mỗi nhịp một nóc vẫn chọn được ở "Thông số đầy đủ"; tệp đã lưu trước đó (schema đến 1.5) giữ nguyên kiểu mái cũ. Schema lên `1.6`.
 
 ## Mặt bằng theo mẫu xưởng 78 × 33 m, layer NT cho PCCC (22/12/2026)
 
