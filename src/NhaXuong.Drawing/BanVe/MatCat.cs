@@ -709,9 +709,10 @@ namespace NhaXuong.Drawing.BanVe
                 double zt = mai.Zt(Kep(_cat)), zd = ZDuoiKeo(_cat);
                 foreach (var x in KeoThep ? XKhung : Luoi.TrucNgangChinh.Select(t => t.ToaDo).ToList())
                 {
-                    if (_tuongCat.Any(w => x > w.SA - kc.KeoB && x < w.SB + kc.KeoB)) continue;
+                    // Bỏ kèo chỉ khi cánh kèo lấn vào tường; kèo đầu hồi áp sát tường vẫn vẽ.
+                    if (_tuongCat.Any(w => x > w.SA - kc.KeoB / 2 + 1 && x < w.SB + kc.KeoB / 2 - 1)) continue;
                     var p = DaGiac.TuHop(new Hop(US(x) - kc.KeoB / 2, zd, US(x) + kc.KeoB / 2, zt));
-                    if (KeoThep) { VeKeoChuI(US(x), zd, zt, KeoTrenCot ? 500 * Math.Min(1, CacDoc.Select(d => d.K).DefaultIfEmpty(1).Max()) : kc.KeoB);
+                    if (KeoThep) { VeKeoChuI(US(x), zd, zt, KeoTrenCot ? Math.Min(500 * Math.Min(1, CacDoc.Select(d => d.K).DefaultIfEmpty(1).Max()), 2 * Math.Min(x, Luoi.ChieuDai - x)) : kc.KeoB);
                         if (KeoTrenCot && _cot.Any(c => x > c.SA && x < c.SB))
                         {
                             // Bản đế, vữa đệm, bu lông neo trên đầu cột.
@@ -979,7 +980,7 @@ namespace NhaXuong.Drawing.BanVe
             _to.Them(new ToMau("KT-MC-HATCH", bien, MauToMau.BeTong));
         }
 
-        private List<double> XKhung => _m.Cot.Where(c => c.Loai is LoaiCot.Bien or LoaiCot.Giua).Select(c => Math.Round(c.X)).Distinct().OrderBy(x => x).ToList();
+        private List<double> XKhung => _m.Cot.Where(c => c.Loai is LoaiCot.Bien or LoaiCot.Giua).Select(c => Math.Round(c.XKhung)).Distinct().OrderBy(x => x).ToList();
 
         /// <summary>
         /// Dầm sàn bị cắt dưới bản sàn (đáy sàn zDay). Dầm chính nằm trong khung ngang (trục ngang), dầm phụ dọc nhà:

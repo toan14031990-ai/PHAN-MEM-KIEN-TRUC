@@ -64,9 +64,34 @@ namespace NhaXuong.Tests
             // Cột văn phòng: trục 2, 3 × A', A'' (trục 1 đã có cột hồi).
             var vp = m.Cot.Where(c => c.Loai == LoaiCot.VanPhong).Select(c => c.ViTri).OrderBy(x => x).ToList();
             Assert.Equal(new[] { "2-A'", "2-A''", "3-A'", "3-A''" }, vp);
-            // Cột khung đầu hồi BTCT lùi vào 500 mm.
-            Assert.Equal(500, m.Cot.First(c => c.TrucNgang == "1" && c.TrucDoc == "A").X);
-            Assert.Equal(54000 - 500, m.Cot.First(c => c.TrucNgang == "10" && c.TrucDoc == "A").X);
+            // Cột khung đầu hồi: mép ngoài trùng trục hồi, sát tường.
+            Assert.Equal(200, m.Cot.First(c => c.TrucNgang == "1" && c.TrucDoc == "A").X);
+            Assert.Equal(54000 - 200, m.Cot.First(c => c.TrucNgang == "10" && c.TrucDoc == "A").X);
+        }
+
+        /// <summary>Tường xây ngoài: mọi cột góc, cột biên, cột khung đầu hồi và cột hồi có mép ngoài sát mặt trong tường.</summary>
+        [Theory]
+        [InlineData("mau1_thep_1nhip_24x72.json")]
+        [InlineData("mau2_thep_2nhip_2x30x120.json")]
+        [InlineData("mau3_btct_18x54_van_phong.json")]
+        [InlineData("mau4_thep_3tang_70x180.json")]
+        [InlineData("mau5_btct_2tang_78x33.json")]
+        [InlineData("mau5_btct_2tang_78x33.json", 800.0)]
+        public void CotBien_MepNgoaiSatTuong(string tep, double? rongCotGiua = null)
+        {
+            var ct = NhaXuong.Core.LuuTru.DocGhiMoHinh.DocTep(System.IO.Path.Combine(TroGiup.ThuMucMau, tep)).CongTrinh!;
+            if (rongCotGiua is double bg) (ct.KetCau ??= new KetCauKhaiBao()).CotGiua = new TietDienIKhaiBao { B = bg, H = 800 };
+            var m = DungMoHinh.Dung(ct).MoHinh!;
+            double L = m.LuoiTruc.ChieuDai, B = m.LuoiTruc.ChieuRong;
+            var ngang = m.LuoiTruc.TrucNgangChinh.ToList(); var doc = m.LuoiTruc.TrucDocChinh.ToList();
+            foreach (var c in m.Cot.Where(c => c.Loai != LoaiCot.VanPhong))
+            {
+                if (c.TrucNgang == ngang.First().Ten) Assert.Equal(0, c.X - c.KichThuocX / 2, 3);
+                if (c.TrucNgang == ngang.Last().Ten) Assert.Equal(L, c.X + c.KichThuocX / 2, 3);
+                if (c.TrucDoc == doc.First().Ten) Assert.Equal(0, c.Y - c.KichThuocY / 2, 3);
+                if (c.TrucDoc == doc.Last().Ten) Assert.Equal(B, c.Y + c.KichThuocY / 2, 3);
+            }
+            Assert.Equal(ngang.Count + m.KheNhiet.Count, m.KetCau.KhungNgang.Count); // cột rộng khác nhau vẫn cùng một khung
         }
 
         [Fact]

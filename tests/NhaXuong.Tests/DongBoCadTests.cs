@@ -224,6 +224,19 @@ namespace NhaXuong.Tests
             CuaTai(m, c.Tam.X + 300 + 600, c.Tam.Y);
         }
 
+        [Fact]
+        public void CotSuaTay_GiuMatPhangKhung()
+        {
+            var ct = Mau("mau5_btct_2tang_78x33"); var goc = DungMoHinh.Dung(ct).MoHinh!;
+            var hoi = goc.Cot.First(c => c.Loai == LoaiCot.Bien);
+            (ct.KienTruc ??= new KienTruc()).SuaTay = new SuaTayKhaiBao();
+            ct.KienTruc.SuaTay.Cot.Add(new SuaCotKhaiBao { Goc = new ToaDoKhaiBao { X = hoi.X, Y = hoi.Y }, Moi = new ToaDoKhaiBao { X = hoi.X + 200, Y = hoi.Y } });
+            ct.KienTruc.SuaTay.Cot.Add(new SuaCotKhaiBao { Moi = new ToaDoKhaiBao { X = hoi.X + 2500, Y = hoi.Y } });
+            var m = DungMoHinh.Dung(ct).MoHinh!;
+            Assert.Equal(hoi.XKhung, m.Cot.Single(c => c.X == hoi.X + 200 && c.Y == hoi.Y).XKhung);
+            Assert.Equal(hoi.X + 2500, m.Cot.Single(c => c.X == hoi.X + 2500 && c.Y == hoi.Y).XKhung);
+        }
+
         /// <summary>Như lệnh STRETCH trên một hình: mọi nét, block sang phải mép kéo đều dời, nét vắt qua mép thì giãn.</summary>
         private static void KeoGian(BanVeXuat x, string hinh, double mep, double dx)
         {
