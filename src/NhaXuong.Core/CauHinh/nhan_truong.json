@@ -434,6 +434,7 @@
   "kienTruc.veSinhTheoNguoi": { "nhan": "KHU VỆ SINH THEO SỐ NGƯỜI", "donVi": "", "goiY": "Phần mềm tự tính số thiết bị, cỡ phòng, đặt gần cầu thang, tầng nào cũng có. Để trống cả hai số thì không vẽ" },
   "kienTruc.veSinhTheoNguoi.soNam": { "nhan": "Số nam mỗi ca (một tầng)", "donVi": "người", "goiY": "Số nam đông nhất trong một ca, tính cho một tầng. Số thiết bị theo Thông tư 58/2026/TT-BYT" },
   "kienTruc.veSinhTheoNguoi.soNu": { "nhan": "Số nữ mỗi ca (một tầng)", "donVi": "người", "goiY": "Số nữ đông nhất trong một ca, tính cho một tầng. Số thiết bị theo Thông tư 58/2026/TT-BYT" },
+  "kienTruc.veSinhTheoNguoi.mau": { "nhan": "Mẫu bố trí", "donVi": "", "goiY": "Mẫu nào cũng đủ số thiết bị như nhau.\nMẫu 1: lavabo cạnh cửa, tiểu nam áp vách chung với WC nữ.\nMẫu 2: khoang rửa tay chung ở ngoài, hai phòng ở trong (khu sâu hơn khoảng 2 m).\nMẫu 3: tiểu nam sau vách che dài, đứng ngoài không nhìn thấy" },
   "kienTruc.khuVeSinh": {
    "nhan": "KHU VỆ SINH KHAI TAY",
    "donVi": "",
@@ -2246,6 +2247,9 @@
   "VatLieuXay.GachRong": "Gạch rỗng",
   "LoaiSanXuong.BtctDoTaiCho": "BTCT đổ tại chỗ",
   "LoaiSanXuong.SanLienHopDeck": "Sàn liên hợp tôn sàn (deck)",
+  "MauVeSinh.RuaTayChung": "Mẫu 2: rửa tay chung",
+  "MauVeSinh.TieuVachGiua": "Mẫu 1: tiểu vách giữa",
+  "MauVeSinh.VachChe": "Mẫu 3: vách che kín",
   "MatDocXe.TrucDau": "Trục biên đầu (A)",
   "MatDocXe.TrucCuoi": "Trục biên cuối"
  },
@@ -2292,7 +2296,8 @@
    {
     "ten": "Khu vệ sinh (để trống = không vẽ)",
     "dong": [
-     { "nhan": "Số nam / nữ mỗi ca, một tầng", "ngan": "/", "o": ["kienTruc.veSinhTheoNguoi.soNam", "kienTruc.veSinhTheoNguoi.soNu"] }
+     { "nhan": "Số nam / nữ mỗi ca, một tầng", "ngan": "/", "o": ["kienTruc.veSinhTheoNguoi.soNam", "kienTruc.veSinhTheoNguoi.soNu"] },
+     { "nhan": "Mẫu bố trí", "o": ["kienTruc.veSinhTheoNguoi.mau"] }
     ]
    },
    {

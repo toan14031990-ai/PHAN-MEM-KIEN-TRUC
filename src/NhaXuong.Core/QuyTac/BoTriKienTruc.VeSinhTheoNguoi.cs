@@ -9,6 +9,7 @@ namespace NhaXuong.Core.QuyTac
     /// <summary>Số thiết bị vệ sinh cho một tầng theo số người mỗi ca.</summary>
     public sealed record SoThietBiVeSinh(int XiNam, int TieuNam, int VoiNam, int XiNu, int VoiNu)
     {
+        public MauVeSinh Mau { get; init; }
         public const string CanCu = "Thông tư 58/2026/TT-BYT, Phụ lục I (hiệu lực từ 15/01/2027)";
         /// <summary>Quy mô đổi mức tính, người.</summary>
         public const int MocQuyMo = 300;
@@ -33,22 +34,31 @@ namespace NhaXuong.Core.QuyTac
         {
             int P(int n) => n == 0 ? 0 : Math.Max(1, n / k + (i < n % k ? 1 : 0));
             int xiNam = P(XiNam);
-            return new SoThietBiVeSinh(xiNam, P(TieuNam), P(VoiNam), XiNam > 0 && XiNu > XiNam ? Math.Max(P(XiNu), xiNam + 1) : P(XiNu), P(VoiNu));
+            return new SoThietBiVeSinh(xiNam, P(TieuNam), P(VoiNam), XiNam > 0 && XiNu > XiNam ? Math.Max(P(XiNu), xiNam + 1) : P(XiNu), P(VoiNu)) { Mau = Mau };
         }
 
         /// <summary>Tổng số đặt thật khi chia thành <paramref name="k"/> khu.</summary>
         public SoThietBiVeSinh KhiChia(int k) => k <= 1 ? this : Enumerable.Range(0, k).Select(i => Phan(i, k))
-            .Aggregate((a, b) => new SoThietBiVeSinh(a.XiNam + b.XiNam, a.TieuNam + b.TieuNam, a.VoiNam + b.VoiNam, a.XiNu + b.XiNu, a.VoiNu + b.VoiNu));
+            .Aggregate((a, b) => new SoThietBiVeSinh(a.XiNam + b.XiNam, a.TieuNam + b.TieuNam, a.VoiNam + b.VoiNam, a.XiNu + b.XiNu, a.VoiNu + b.VoiNu) { Mau = Mau });
     }
 
     public sealed partial class BoTriKienTruc
     {
         private const double SauBuongXi = 1500, RongBuongXi = 900, RongBuongXiToiDa = 1100, BuocTieu = 770, BuocLavabo = 750, HoDauDay = 100,
             LoiTruocBuongXi = 700, RongPhongWcToiThieu = 2200, DayVachWc = 200, CaoVachWc = 3000;
-        /// <summary>Khoang cửa vào: lavabo áp tường có cửa, ngay cạnh cửa; vách che cách tường cửa <see cref="SauDemWc"/> (bàn lavabo 600, chỗ đứng rửa tay 500, lối đi 700),
-        /// dài từ tường đầu hồi ra <see cref="RongVachCheWc"/>. Cửa sát tường đầu hồi (chừa <see cref="MaCuaWc"/>), cánh mở áp vào tường, nên đứng ngoài không nhìn thấy
-        /// tiểu nam và cánh cửa không quệt bàn lavabo.</summary>
-        internal const double SauDemWc = 1800, RongVachCheWc = 1200, MaCuaWc = 100, RongCuaWc = 900, CachCuaLavabo = 50;
+        /// <summary>Cửa sát tường đầu hồi (chừa <see cref="MaCuaWc"/>), cánh mở áp vào tường nên không quệt bàn lavabo áp cùng tường với cửa.
+        /// Mẫu vách che: vách dài <see cref="RongVachCheWc"/> từ tường đầu hồi ra che hết tiểu nam; mẫu khác chỉ có vách ngắn <see cref="RongVachNganWc"/> cạnh chậu giặt.</summary>
+        internal const double RongVachCheWc = 1200, RongVachNganWc = 600, MaCuaWc = 100, RongCuaWc = 900, CachCuaLavabo = 50;
+        /// <summary>Khoang rửa tay chung: sâu thông thuỷ (bàn lavabo 600, đứng rửa tay và đi lại 1500), lối vào không cửa ở giữa.</summary>
+        public const double SauRuaTayWc = 2100, RongLoiVaoWc = 1200;
+
+        /// <summary>Khoảng từ tường có cửa tới đầu dãy tiểu nam (nam), chậu giặt (nữ).</summary>
+        internal static double SauDemWc(MauVeSinh mau) => mau switch
+        {
+            MauVeSinh.VachChe => 1800, // bàn lavabo 600, đứng rửa tay 500, lối đi 700
+            MauVeSinh.RuaTayChung => 1100, // cánh cửa 900
+            _ => 1400, // bàn lavabo 600, đứng rửa tay 800
+        };
         /// <summary>Khu vệ sinh cách mép cửa ít nhất chừng này, mm.</summary>
         internal const double BenCuaWc = 300;
         /// <summary>Lần dựng thử chưa có khu vệ sinh, chỉ để biết chỗ của cửa và thang.</summary>
@@ -58,11 +68,13 @@ namespace NhaXuong.Core.QuyTac
         private static (double Dai, double Sau, double Nam, double Nu) CoKhuWc(SoThietBiVeSinh s)
         {
             // Phòng đủ rộng cho dãy buồng xí, và cho cửa cộng dãy lavabo trên cùng một tường.
-            double Rong(int xi, int voi) => xi == 0 ? 0 : new[] { RongPhongWcToiThieu, xi * RongBuongXi, MaCuaWc + RongCuaWc + CachCuaLavabo + voi * BuocLavabo }.Max();
+            // Rửa tay chung: dãy lavabo của mỗi bên nằm giữa tường đầu hồi và lối vào ở giữa khu.
+            bool chung = s.Mau == MauVeSinh.RuaTayChung;
+            double Rong(int xi, int voi) => xi == 0 ? 0 : new[] { RongPhongWcToiThieu, xi * RongBuongXi, voi * BuocLavabo + CachCuaLavabo + (chung ? (RongLoiVaoWc - DayVachWc) / 2 : MaCuaWc + RongCuaWc) }.Max();
             double nam = Rong(s.XiNam, s.VoiNam), nu = Rong(s.XiNu, s.VoiNu);
             // Phần sâu trước dãy buồng xí: khoang cửa vào rồi tới tiểu nam (nam) hoặc chậu giặt (nữ).
-            double day = SauDemWc + Math.Max(nam > 0 ? s.TieuNam * BuocTieu : 0, nu > 0 ? HoDauDay + 530 : 0);
-            return (nam + nu + DayVachWc * (nam > 0 && nu > 0 ? 3 : 2), Math.Ceiling((SauBuongXi + LoiTruocBuongXi + day) / 50) * 50 + DayVachWc, nam, nu);
+            double day = SauDemWc(s.Mau) + Math.Max(nam > 0 ? s.TieuNam * BuocTieu : 0, nu > 0 ? HoDauDay + 530 : 0);
+            return (nam + nu + DayVachWc * (nam > 0 && nu > 0 ? 3 : 2), Math.Ceiling((SauBuongXi + LoiTruocBuongXi + day) / 50) * 50 + DayVachWc + (chung ? SauRuaTayWc + DayVachWc : 0), nam, nu);
         }
 
         private const string PathWc = "kienTruc.veSinhTheoNguoi";
@@ -82,7 +94,13 @@ namespace NhaXuong.Core.QuyTac
             var thu = new BoTriKienTruc(_ct, _l, _cot, _khe, _qt, _q, new DanhSachThongBao()) { _dungThu = true };
             thu.Chay();
             var vat = VatCanWc(thu._kq);
-            var tong = SoThietBiVeSinh.Tinh(nam, nu);
+            var mau = kb.Mau;
+            if (mau == MauVeSinh.RuaTayChung && (nam == 0 || nu == 0))
+            {
+                mau = MauVeSinh.TieuVachGiua;
+                _tb.ThongTin(PathWc + ".mau", "Mẫu rửa tay chung cần có cả nam và nữ. Khu chỉ có một phòng nên vẽ theo mẫu 1.");
+            }
+            var tong = SoThietBiVeSinh.Tinh(nam, nu) with { Mau = mau };
             int soGian = 2 * (_l.TrucNgangChinh.Count() - 1);
             List<(int Thu, SoThietBiVeSinh So, Mat M, double X0)>? chon = null;
             var baoDoi = new List<(string Path, string Loi)>();
@@ -93,7 +111,7 @@ namespace NhaXuong.Core.QuyTac
             }
             if (chon == null)
             {
-                _tb.CanhBao(PathWc, $"Không tìm được chỗ cho khu vệ sinh {nam} nam, {nu} nữ mỗi tầng ({tong.MoTa}): các gian dọc hai mặt dài đều vướng cột, cửa hoặc thang. Bản vẽ chưa có khu vệ sinh này; hãy tăng bước cột, dời bớt cửa hoặc giảm số người.");
+                _tb.CanhBao(PathWc, $"Không tìm được chỗ cho khu vệ sinh {nam} nam, {nu} nữ mỗi tầng ({tong.MoTa}): các gian dọc hai mặt dài đều vướng cột, cửa hoặc thang. Bản vẽ chưa có khu vệ sinh này; hãy tăng bước cột, dời bớt cửa{(mau == MauVeSinh.RuaTayChung ? ", chọn mẫu 1 hoặc mẫu 3 (đỡ sâu hơn)" : "")} hoặc giảm số người.");
                 return;
             }
             foreach (var (p, loi) in baoDoi) _tb.CanhBao(p, loi);
@@ -225,7 +243,7 @@ namespace NhaXuong.Core.QuyTac
         /// <summary>Mỗi phòng vệ sinh theo số người có ô thoáng trên cao ở tường ngoài, mọi tầng. Chạy sau khi cửa sổ đã lặp lên các tầng.</summary>
         private void ThongGioWc()
         {
-            foreach (var r in _kq.Phong.Where(p => p.ThietBiWc != null).ToList())
+            foreach (var r in _kq.Phong.Where(p => p.ThietBiWc is { LaKhoangRuaTay: false }).ToList())
             {
                 var khu = _kq.KhuVeSinh.First(k => r.X0 >= k.X0 && r.X1 <= k.X1 && r.Y0 >= k.Y0 - 1 && r.Y1 <= k.Y1 + 1);
                 var w = TuongMat(_mat.First(m => m.Truc == khu.Truc), (r.X0 + r.X1) / 2);
@@ -255,6 +273,9 @@ namespace NhaXuong.Core.QuyTac
             double yBao = MatTrongBao(m), yVach = yBao + m.N.Y * (sau - v / 2), yHet = yVach - m.N.Y * v / 2, xA = x0 + v / 2, xB = x0 + dai - v / 2;
             bool hai = rNam > 0 && rNu > 0;
             double xG = xA + rNam + v;
+            // Mẫu rửa tay chung: tường ngăn trong tách khoang rửa tay với hai phòng; cửa phòng nằm trên tường này.
+            bool chung = so.Mau == MauVeSinh.RuaTayChung;
+            double yCua = chung ? yVach - m.N.Y * (v + SauRuaTayWc) : yVach;
             var nt = _kq.NhieuTang == null ? null : _ct.KhoiNha.NhieuTang;
             for (int t = 1; t <= _kq.SoTangXuong; t++)
             {
@@ -266,19 +287,28 @@ namespace NhaXuong.Core.QuyTac
                 }
                 Vach("1", new Diem2(xA, yBao), new Diem2(xA, yHet), new Diem2(1, 0));
                 Vach("2", new Diem2(xB, yBao), new Diem2(xB, yHet), new Diem2(-1, 0));
-                if (hai) Vach("3", new Diem2(xG, yBao), new Diem2(xG, yHet), new Diem2(1, 0));
-                var truoc = Vach("4", new Diem2(xA - v / 2, yVach), new Diem2(xB + v / 2, yVach), new Diem2(0, -m.N.Y));
+                if (hai) Vach("3", new Diem2(xG, yBao), new Diem2(xG, yCua - m.N.Y * v / 2), new Diem2(1, 0));
+                TuongDinhVi truoc;
+                if (chung)
+                {
+                    Vach("4", new Diem2(xA - v / 2, yVach), new Diem2(xG - RongLoiVaoWc / 2, yVach), new Diem2(0, -m.N.Y));
+                    Vach("5", new Diem2(xG + RongLoiVaoWc / 2, yVach), new Diem2(xB + v / 2, yVach), new Diem2(0, -m.N.Y));
+                    truoc = Vach("6", new Diem2(xA + v / 2, yCua), new Diem2(xB - v / 2, yCua), new Diem2(0, -m.N.Y));
+                    _kq.Phong.Add(new PhongDinhVi { Ten = "RỬA TAY", Tang = t, X0 = xA, X1 = xB, Y0 = Math.Min(yCua, yVach), Y1 = Math.Max(yCua, yVach), LaWc = true,
+                        ThietBiWc = new ThietBiPhongWc(0, 0, so.VoiNam + so.VoiNu, xG) { Mau = so.Mau, VoiTrai = so.VoiNam } });
+                }
+                else truoc = Vach("4", new Diem2(xA - v / 2, yVach), new Diem2(xB + v / 2, yVach), new Diem2(0, -m.N.Y));
                 void Phong(string ten, double a, double b, ThietBiPhongWc tb)
                 {
-                    _kq.Phong.Add(new PhongDinhVi { Ten = ten, Tang = t, X0 = a, X1 = b, Y0 = Math.Min(m.ToaDoTruc, yVach), Y1 = Math.Max(m.ToaDoTruc, yVach), LaWc = true, ThietBiWc = tb });
-                    // Vách ướt (lavabo) ở một bên, cửa ở bên kia, bản lề sát tường.
+                    _kq.Phong.Add(new PhongDinhVi { Ten = ten, Tang = t, X0 = a, X1 = b, Y0 = Math.Min(m.ToaDoTruc, yCua), Y1 = Math.Max(m.ToaDoTruc, yCua), LaWc = true, ThietBiWc = tb });
+                    // Vách chung ở một bên, cửa ở bên kia, bản lề sát tường.
                     bool cuaBenTrai = tb.XUot > (a + b) / 2;
                     double cach = v / 2 + MaCuaWc + RongCuaWc / 2;
                     var c = TaoCua(LoaiCua.CuaDi1Canh, RongCuaWc, 2100, 0, truoc, cuaBenTrai ? a + cach : b - cach, t, PathWc + $" (cửa {ten})", true, banLe: cuaBenTrai ? BanLeCua.Trai : BanLeCua.Phai);
                     c.ViTri = $"{(t > 1 ? $"tầng {t}, " : "")}khu vệ sinh {ma}, {ten}";
                 }
-                if (rNam > 0) Phong("WC NAM", xA, hai ? xG : xB, new ThietBiPhongWc(so.XiNam, so.TieuNam, so.VoiNam, hai ? xG : xB));
-                if (rNu > 0) Phong("WC NỮ", hai ? xG : xA, xB, new ThietBiPhongWc(so.XiNu, 0, so.VoiNu, hai ? xG : xA));
+                if (rNam > 0) Phong("WC NAM", xA, hai ? xG : xB, new ThietBiPhongWc(so.XiNam, so.TieuNam, chung ? 0 : so.VoiNam, hai ? xG : xB) { Mau = so.Mau });
+                if (rNu > 0) Phong("WC NỮ", hai ? xG : xA, xB, new ThietBiPhongWc(so.XiNu, 0, chung ? 0 : so.VoiNu, hai ? xG : xA) { Mau = so.Mau });
             }
         }
     }

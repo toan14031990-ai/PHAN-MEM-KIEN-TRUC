@@ -106,8 +106,20 @@ namespace NhaXuong.Core.MoHinh
     {
         public int? SoNam { get; set; }
         public int? SoNu { get; set; }
+        public MauVeSinh Mau { get; set; } = MauVeSinh.TieuVachGiua;
         /// <summary>Các khu người dùng đã kéo sang chỗ khác; khu không có ở đây do phần mềm chọn chỗ.</summary>
         public List<DoiVeSinhKhaiBao> Doi { get; set; } = new();
+    }
+
+    /// <summary>Cách bố trí khu vệ sinh theo số người; mẫu nào cũng đủ số thiết bị như nhau.</summary>
+    public enum MauVeSinh
+    {
+        /// <summary>Lavabo cạnh cửa vào, tiểu nam áp vách chung với WC nữ (bên kia cửa).</summary>
+        TieuVachGiua,
+        /// <summary>Khoang rửa tay chung ở ngoài, lối vào không cửa; phòng nam, nữ ở trong. Chỉ dùng khi có cả nam và nữ.</summary>
+        RuaTayChung,
+        /// <summary>Lavabo cạnh cửa vào, tiểu nam cùng bên với cửa, sau một vách che dài.</summary>
+        VachChe,
     }
 
     /// <summary>Dời một khu vệ sinh tính theo số người dọc hai mặt dài của nhà. Gọi theo gian nên đổi kích thước nhà thì khu vẫn theo gian.</summary>
