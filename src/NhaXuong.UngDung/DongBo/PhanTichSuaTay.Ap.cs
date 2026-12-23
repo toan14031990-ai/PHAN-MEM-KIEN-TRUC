@@ -235,7 +235,7 @@ namespace NhaXuong.UngDung.DongBo
             foreach (var v in viec.Where(v => v.Moi != null))
             {
                 var m = v.Moi!;
-                var moi = new VachNganKhaiBao { Dau = new ToaDoKhaiBao { X = m.Dau!.X - goc.X, Y = m.Dau.Y - goc.Y }, Cuoi = new ToaDoKhaiBao { X = m.Cuoi!.X - goc.X, Y = m.Cuoi.Y - goc.Y }, Day = m.Day, Cao = m.Cao, Tang = m.Tang, VatLieu = m.VatLieu };
+                var moi = new VachNganKhaiBao { Dau = new ToaDoKhaiBao { X = m.Dau!.X - goc.X, Y = m.Dau.Y - goc.Y }, Cuoi = new ToaDoKhaiBao { X = m.Cuoi!.X - goc.X, Y = m.Cuoi.Y - goc.Y }, Loai = m.Loai, Day = m.Day, Cao = m.Cao, Tang = m.Tang, VatLieu = m.VatLieu };
                 if (v.ChiSo is int i) ds[i] = moi; else ds.Add(moi);
             }
             foreach (var i in viec.Where(v => v.Moi == null).Select(v => v.ChiSo!.Value).OrderByDescending(i => i)) ds.RemoveAt(i);

@@ -116,7 +116,7 @@ namespace NhaXuong.UngDung.DongBo
                 {
                     Dau = m.Ngang ? new ToaDoKhaiBao { X = Tron(m.A), Y = Tron(m.Tim) } : new ToaDoKhaiBao { X = Tron(m.Tim), Y = Tron(m.A) },
                     Cuoi = m.Ngang ? new ToaDoKhaiBao { X = Tron(m.B), Y = Tron(m.Tim) } : new ToaDoKhaiBao { X = Tron(m.Tim), Y = Tron(m.B) },
-                    Day = Tron(m.Day), Tang = h.Hinh.Tang, VatLieu = goc?.VatLieu ?? VatLieuTheoLop(m.Lop) ?? VatLieuVach.GachRong, Cao = goc?.Cao ?? CaoVachMacDinh(h.Hinh.Tang),
+                    Day = Tron(m.Day), Tang = h.Hinh.Tang, VatLieu = goc?.VatLieu ?? VatLieuTheoLop(m.Lop) ?? VatLieuVach.GachRong, Loai = goc?.Loai ?? LoaiVach.VachNgan, Cao = goc?.Cao,
                 };
                 // Vách buồng thang thoát nạn: dời vách thì thang bên trong đổi theo.
                 var buongDoi = new HashSet<string>();
@@ -171,7 +171,7 @@ namespace NhaXuong.UngDung.DongBo
                     foreach (var n in x.Net) _daHieu.Add(n);
                     if (VatLieuTheoLop(x.Lop) == null) { GhiChuaHieu(h, x.Net[0], "vách kính: phần mềm chưa có loại vách này"); continue; }
                     var v = Vach(x, null);
-                    viec.Add((new ViecVach { Moi = v }, $"Thêm vách {TenVatLieu(v.VatLieu)} dày {v.Day:0}, dài {Mm(x.Dai)}, cao {Mm(v.Cao)} (tạm lấy), từ ({Mm(v.Dau!.X)}, {Mm(v.Dau.Y)}) đến ({Mm(v.Cuoi!.X)}, {Mm(v.Cuoi.Y)}), tầng {v.Tang}", h));
+                    viec.Add((new ViecVach { Moi = v }, $"Thêm vách {TenVatLieu(v.VatLieu)} dày {v.Day:0}, dài {Mm(x.Dai)}, cao {CaoVachMoi(v)}, từ ({Mm(v.Dau!.X)}, {Mm(v.Dau.Y)}) đến ({Mm(v.Cuoi!.X)}, {Mm(v.Cuoi.Y)}), tầng {v.Tang}", h));
                 }
             }
             foreach (var g in buong.GroupBy(x => (x.Ma, x.Vach)))
@@ -191,11 +191,9 @@ namespace NhaXuong.UngDung.DongBo
         private static (string Ma, int Vach)? BuongCua(TuongDinhVi w) =>
             Regex.Match(w.Ma, @"^VT-(TN\d+)-([123])$") is { Success: true } k ? (k.Groups[1].Value, int.Parse(k.Groups[2].Value)) : null;
 
-        private double CaoVachMacDinh(int tang)
-        {
-            var v = _ct.KienTruc?.VachNgan.FirstOrDefault(x => x.Tang == tang) ?? _ct.KienTruc?.VachNgan.FirstOrDefault();
-            return v?.Cao ?? 3000;
-        }
+        /// <summary>Vách vẽ thêm trên mặt bằng không cho biết chiều cao: để trống, lấy theo ô chiều cao tường ngăn của phương án.</summary>
+        private string CaoVachMoi(VachNganKhaiBao v) =>
+            _ct.KienTruc?.ChieuCaoTuong.VachNgan is double h ? $"{Mm(h)} (theo ô Tường ngăn)" : "tự tính theo tầng (nhập ô Cao nếu khác)";
 
         private static string TenVatLieu(VatLieuVach v) => v switch { VatLieuVach.GachDac => "gạch đặc", VatLieuVach.GachRong => "gạch rỗng", VatLieuVach.Block => "ALC / block", VatLieuVach.Panel => "panel", _ => "thạch cao" };
     }

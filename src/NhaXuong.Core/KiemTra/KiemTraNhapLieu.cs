@@ -74,6 +74,16 @@ namespace NhaXuong.Core.KiemTra
                 else KiemTraBuoc(k.ChiaBuoc.BuocMongMuon, "khoiNha.chiaBuoc.buocMongMuon", gh, tb);
             }
 
+            // Chiều cao tường theo loại
+            if (ct.KienTruc?.ChieuCaoTuong is { } cao)
+            {
+                const string pc = "kienTruc.chieuCaoTuong.";
+                if (cao.TuongBao is < 0) tb.Loi(pc + "tuongBao", "Chiều cao phần xây tường bao phải từ 0 trở lên (0 = không xây).");
+                foreach (var (o, v) in new (string, double?)[] { ("vachNgan", cao.VachNgan), ("vanPhong", cao.VanPhong), ("buongThang", cao.BuongThang), ("tuongThap", cao.TuongThap), ("lanCan", cao.LanCan), ("thuHoi", cao.ThuHoi) })
+                    if (v is <= 0) tb.Loi(pc + o, "Chiều cao tường phải lớn hơn 0 mm.");
+                if (cao.ChanMaiVanPhong < 0) tb.Loi(pc + "chanMaiVanPhong", "Chiều cao tường chắn mái phải từ 0 trở lên.");
+            }
+
             // Cao độ, mái
             if (k.CaoDoDinhCot <= 0) tb.Loi("khoiNha.caoDoDinhCot", "Chưa nhập cao độ đỉnh cột (mm, lớn hơn 0).");
             else if (k.CaoDoDinhCot < gh.CaoDoDinhCotMin || k.CaoDoDinhCot > gh.CaoDoDinhCotMax)

@@ -200,12 +200,13 @@ namespace NhaXuong.Drawing.BanVe
             return Mai.Zt(Math.Max(Mai.YMin, Math.Min(Mai.YMax, y)));
         }
 
-        /// <summary>Vùng tường từ zDuoi lên đỉnh zTren (NaN = đến mặt dưới mái), chia theo từng mặt mái với mặt hồi để mỗi mảnh là đa giác lồi.</summary>
+        /// <summary>Vùng tường từ zDuoi lên đỉnh zTren (NaN = đến mặt dưới mái), không vượt mái; chia theo từng mặt mái với mặt hồi để mỗi mảnh là đa giác lồi.</summary>
         private IEnumerable<List<Diem>> VungDinh(double ua, double ub, double zDuoi, double zTren)
         {
-            if (!double.IsNaN(zTren) || _doc)
+            if (_doc || (!double.IsNaN(zTren) && Math.Min(ZTuong(ua), ZTuong(ub)) >= zTren && Mai.Mat.All(m => Math.Min(m.Zt0, m.Zt1) >= zTren)))
             {
-                double zt = double.IsNaN(zTren) ? ZTuong(0) : zTren;
+                double zt = double.IsNaN(zTren) ? ZTuong(0) : Math.Min(zTren, ZTuong(0));
+                if (!_doc) zt = zTren;
                 if (zt > zDuoi + 1) yield return DaGiac.TuHop(new Hop(ua, zDuoi, ub, zt));
                 yield break;
             }
@@ -218,7 +219,21 @@ namespace NhaXuong.Drawing.BanVe
                 if (b - a < 1) continue;
                 double za = ZTuongTrong(a, b, a), zb = ZTuongTrong(a, b, b);
                 if (Math.Max(za, zb) <= zDuoi + 1) continue;
-                yield return new List<Diem> { P(a, zDuoi), P(b, zDuoi), P(b, Math.Max(zb, zDuoi)), P(a, Math.Max(za, zDuoi)) };
+                double Giao(double z) => a + (b - a) * (z - za) / (zb - za);
+                // Mái thấp hơn zDuoi ở một đầu: mảnh bắt đầu từ chỗ mái cắt zDuoi.
+                double a1 = za < zDuoi ? Giao(zDuoi) : a, b1 = zb < zDuoi ? Giao(zDuoi) : b;
+                if (b1 - a1 < 1) continue;
+                double z1 = Math.Max(za, zDuoi), z2 = Math.Max(zb, zDuoi);
+                var ds = new List<Diem> { P(a1, zDuoi), P(b1, zDuoi) };
+                if (double.IsNaN(zTren)) { ds.Add(P(b1, z2)); ds.Add(P(a1, z1)); }
+                else
+                {
+                    ds.Add(P(b1, Math.Min(z2, zTren)));
+                    if ((za - zTren) * (zb - zTren) < 0) ds.Add(P(Giao(zTren), zTren));
+                    ds.Add(P(a1, Math.Min(z1, zTren)));
+                }
+                // Bỏ điểm trùng (mảnh tam giác).
+                yield return ds.Where((p, k) => { var q = ds[(k + 1) % ds.Count]; return Math.Abs(p.X - q.X) + Math.Abs(p.Y - q.Y) > 0.5; }).ToList();
             }
         }
 
@@ -250,7 +265,7 @@ namespace NhaXuong.Drawing.BanVe
                 }
                 double cao = _tuong.Select(w => w.CaoXay).DefaultIfEmpty(0).Max();
                 bool xay = g.First().Loai == "XAY" && g.First().Bien.Max(p => p.Y) <= cao + 1;
-                if (xay) GhiChu($"TƯỜNG XÂY {(g.Key.Contains("block") ? "BLOCK" : "GẠCH")}, CAO {cao:0}MM\n{_c.MatDung.GhiChuTrat}", dich, ViTriGhiChu.Duoi);
+                if (xay) GhiChu($"TƯỜNG XÂY {(g.Key.Contains("block") ? "BLOCK" : "GẠCH")}, {(_tuong.All(w => w.CaoXay <= 0 || w.CaoXay >= ZTuong((U(w.Dau) + U(w.Cuoi)) / 2)) ? "XÂY TỚI MÁI" : $"CAO {cao:0}MM")}\n{_c.MatDung.GhiChuTrat}", dich, ViTriGhiChu.Duoi);
                 else GhiChu(g.First().Loai == "TON" ? $"TƯỜNG {g.Key}" : g.Key, dich, ViTriGhiChu.Tren);
             }
             if (_canopy.Count > 0) GhiChu("MÁI CANOPY", _canopy.Select(h => P(h.XMin + h.Rong * 0.35, h.YMax)), ViTriGhiChu.Tren);
@@ -290,7 +305,7 @@ namespace NhaXuong.Drawing.BanVe
             {
                 var (lop, mau, tl) = v.Loai switch
                 {
-                    "XAY" when v.Bien.Min(d => d.Y) < 1 => ("KT-MD-CHAN", MauToMau.Dac, q.CaoGachHatch),
+                    "XAY" when v.Bien.Min(d => d.Y) < 1 && v.Bien.Max(d => d.Y) <= CaoChanTuong => ("KT-MD-CHAN", MauToMau.Dac, q.CaoGachHatch),
                     "XAY" => ("KT-MD-XAY", MauToMau.GachXay, q.CaoGachHatch),
                     "TON" => ("KT-MD-TON", MauToMau.NetDung, q.BuocSongTon),
                     "PANEL" => ("KT-MD-PANEL", MauToMau.NetNgang, q.BuocPanel),
@@ -321,7 +336,10 @@ namespace NhaXuong.Drawing.BanVe
 
         // ───────────── khối văn phòng ngoài xưởng (gộp vào mặt đứng xưởng) ─────────────
 
-        private const double ChanMaiVp = 900, DaySanVp = 120;
+        private const double DaySanVp = 120;
+        /// <summary>Phần xây cao tới đây vẽ là chân tường tô đặc; cao hơn thì vẽ vân gạch như mảng tường xây.</summary>
+        private const double CaoChanTuong = 4000;
+        private double ChanMaiVp => _m.CongTrinh.KienTruc?.ChieuCaoTuong.ChanMaiVanPhong ?? 900;
         private Hop? _vpHop;
         private bool _vpTruoc;
         private List<(Hop Hop, CuaDinhVi Cua)> _loVp = new();

@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Drawing;
 using System.Linq;
 using System.Windows.Forms;
+using NhaXuong.Core.CauHinh;
 using NhaXuong.Core.GiaoDien;
 using NhaXuong.Core.MoHinh;
 using NhaXuong.Drawing.CauHinh;
@@ -257,6 +258,8 @@ namespace NhaXuong.GiaoDien
         private Control DungDoiTuong(NutTruong nut, List<string>? chiGom, List<string>? boQua, int sau, bool hienSan)
         {
             if (hienSan && nut.CoTheTrong) nut.TaoMoi();
+            // Điền sẵn chiều cao xây của tường bao theo cấu hình để người dùng thấy số đang dùng.
+            if (nut.GiaTri is ChieuCaoTuongKhaiBao ct) ct.TuongBao ??= QuyTacKienTruc.MacDinh().TuongBaoMacDinh.PhanXay.Cao;
             var khung = KhungNhom(nut.Nhan, sau);
             var cot = Cot();
             khung.Controls.Add(cot);

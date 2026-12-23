@@ -157,7 +157,7 @@ namespace NhaXuong.Core.QuyTac
                             var (ga, gb) = KhoangTrong(ws, a, b);
                             double rs = Math.Min(_kt.MauCua.CuaSo.Rong ?? 8000, LamXuong100(gb - ga - 2 * 300));
                             if (rs < 1500) continue;
-                            TaoCua(LoaiCua.CuaSo, rs, cfg.CuaSoDocNha.Cao, cfg.CuaSoDocNha.CaoDoBau > 0 ? cfg.CuaSoDocNha.CaoDoBau : ws.CaoXay > 0 ? ws.CaoXay : cfg.CaoMauTuongXay, ws, TamO(a, b, ga, gb, rs), 1, nguon, true);
+                            TaoCua(LoaiCua.CuaSo, rs, cfg.CuaSoDocNha.Cao, cfg.CuaSoDocNha.CaoDoBau > 0 ? cfg.CuaSoDocNha.CaoDoBau : DinhXayChoCuaSo(ws, cfg.CuaSoDocNha.Cao), ws, TamO(a, b, ga, gb, rs), 1, nguon, true);
                         }
                         continue;
                     }
@@ -222,7 +222,7 @@ namespace NhaXuong.Core.QuyTac
                     if (r < cfg.RongToiThieu) continue;
                     double s0 = TamO(a, b, fa, fb, r);
                     if (Vuong(m, s0 - r / 2 - 300, s0 + r / 2 + 300)) continue;
-                    double zXay = w.CaoXay > 0 ? w.CaoXay : cfg.CaoMauTuongXay;
+                    double zXay = DinhXayChoCuaSo(w, cfg.CuaSoDocNha.Cao);
                     double bauDuoi = cfg.CuaSoDocNha.CaoDoBau > 0 ? cfg.CuaSoDocNha.CaoDoBau : zXay;
                     TaoCua(LoaiCua.CuaSo, r, cfg.CuaSoDocNha.Cao, bauDuoi, w, s0, 1, nguon, true);
                     if (!motTang) continue;

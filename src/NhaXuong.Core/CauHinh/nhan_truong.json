@@ -690,6 +690,56 @@
    "donVi": "mm",
    "goiY": "Ngăn bằng ;. Trống: tự đặt"
   },
+  "kienTruc.chieuCaoTuong": {
+   "nhan": "Chiều cao tường",
+   "donVi": "",
+   "goiY": "Dùng chung cho mặt đứng, mặt cắt, khối lượng và mô hình 3D (IFC). Tường nào khác thì nhập số riêng ở mục Tường bao, Vách ngăn bên dưới"
+  },
+  "kienTruc.chieuCaoTuong.tuongBao": {
+   "nhan": "Tường bao: phần xây gạch",
+   "donVi": "mm · phía trên là tôn tới mái",
+   "goiY": "Tính từ nền. 0 = không xây. Mặt nhà đã khai riêng ở mục Tường bao thì lấy số riêng"
+  },
+  "kienTruc.chieuCaoTuong.vachNgan": {
+   "nhan": "Tường ngăn trong xưởng",
+   "donVi": "mm · trống = tới đáy sàn trên",
+   "goiY": "Tầng có mái phía trên: trống = 3000"
+  },
+  "kienTruc.chieuCaoTuong.vanPhong": {
+   "nhan": "Tường ngăn văn phòng",
+   "donVi": "mm · trống = tới đáy sàn trên",
+   "goiY": ""
+  },
+  "kienTruc.chieuCaoTuong.chanMaiVanPhong": {
+   "nhan": "Tường chắn mái văn phòng",
+   "donVi": "mm · văn phòng ngoài xưởng",
+   "goiY": "Tính từ mặt sàn mái văn phòng"
+  },
+  "kienTruc.chieuCaoTuong.buongThang": {
+   "nhan": "Tường buồng thang thoát nạn",
+   "donVi": "mm · trống = suốt các tầng",
+   "goiY": "Tính từ nền tầng 1"
+  },
+  "kienTruc.chieuCaoTuong.tuongThap": {
+   "nhan": "Tường thấp",
+   "donVi": "mm",
+   "goiY": "Dùng cho tường loại Tường thấp ở mục Vách ngăn"
+  },
+  "kienTruc.chieuCaoTuong.lanCan": {
+   "nhan": "Tường lan can",
+   "donVi": "mm",
+   "goiY": "Dùng cho tường loại Tường lan can ở mục Vách ngăn"
+  },
+  "kienTruc.chieuCaoTuong.thuHoi": {
+   "nhan": "Tường thu hồi",
+   "donVi": "mm · trống = xây tới mái",
+   "goiY": "Đỉnh tường cắt theo dốc mái"
+  },
+  "kienTruc.vachNgan[].loai": {
+   "nhan": "Loại tường",
+   "donVi": "",
+   "goiY": ""
+  },
   "kienTruc.vachNgan": {
    "nhan": "Vách ngăn",
    "donVi": "",
@@ -752,8 +802,8 @@
   },
   "kienTruc.vachNgan[].cao": {
    "nhan": "Chiều cao",
-   "donVi": "mm",
-   "goiY": ""
+   "donVi": "mm · trống = theo loại tường",
+   "goiY": "Tính từ mặt sàn tầng đặt tường"
   },
   "kienTruc.vachNgan[].tang": {
    "nhan": "Tầng đặt vách",
@@ -2109,6 +2159,10 @@
   "HuongThang.YDuong": "Theo +Y",
   "KieuDiemMai.Seno": "Sê nô (tường chắn mái)",
   "KieuDiemMai.VuonMai": "Vươn mái",
+  "LoaiVach.VachNgan": "Vách ngăn",
+  "LoaiVach.TuongThap": "Tường thấp",
+  "LoaiVach.LanCan": "Tường lan can",
+  "LoaiVach.ThuHoi": "Tường thu hồi",
   "KieuLanCan.ThanhDung": "Thanh đứng",
   "KieuLanCan.ThanhNgang": "Thanh ngang",
   "LienKetChanCot.Khop": "Khớp",
@@ -2221,6 +2275,20 @@
    ]
   },
   {
+   "ten": "Tường",
+   "nhom": [
+    {
+     "duongDan": "kienTruc",
+     "hienSan": true,
+     "chiGom": [
+      "chieuCaoTuong",
+      "tuongBao",
+      "vachNgan"
+     ]
+    }
+   ]
+  },
+  {
    "ten": "Cầu trục",
    "nhom": [
     {
@@ -2258,6 +2326,9 @@
       "mauCua",
       "tuDongBoTriCua",
       "cua",
+      "chieuCaoTuong",
+      "tuongBao",
+      "vachNgan",
       "mai",
       "mangXoi",
       "mangXoiGiua",

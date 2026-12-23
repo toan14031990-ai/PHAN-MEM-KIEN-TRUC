@@ -260,7 +260,8 @@ namespace NhaXuong.Drawing.BanVe
                         continue;
                     }
                     var (mau, kc, lop) = KieuTo(w.VatLieu);
-                    _to.Them(new ToMau(lop, bien, mau) { TyLeMau = kc });
+                    // Tường thấp hơn mặt phẳng cắt: chỉ nhìn thấy từ trên, không tô vật liệu.
+                    if (w.Loai != LoaiTuong.VachNgan || w.CaoXay >= KT.CaoMatPhangCat || w.TangDen > w.TangTu) _to.Them(new ToMau(lop, bien, mau) { TyLeMau = kc });
                     _to.Them(new DaTuyen(w.VatLieu switch { VatLieuCat.Panel => "KT-VACH-PANEL", VatLieuCat.ThachCao => "KT-VACH-KHAC", _ => "KT-TUONG" }, bien, true) { DoiTuong = w });
                 }
             }
@@ -953,6 +954,9 @@ namespace NhaXuong.Drawing.BanVe
                         dong.Add($"{NT.Buong.Count} buồng thang bộ thoát nạn kín (tường gạch 220, cửa thép chống cháy EI 60 tự đóng mỗi tầng), khoảng cách thoát nạn ≤ {So(NT.KhoangCachGioiHan, "0")} m ({NT.CanCuKhoangCach}).");
                 }
             }
+            var caoVach = TuongVe.Where(w => w.Loai == LoaiTuong.VachNgan && w.TangDen == w.TangTu).GroupBy(w => (w.TenLoai, w.CaoXay, w.CaoChu)).OrderByDescending(g => g.Key.CaoXay)
+                .Select(g => $"{g.Key.TenLoai.ToLowerInvariant()} dày {string.Join(", ", g.Select(w => w.Day).Distinct().OrderBy(d => d).Select(d => So(d)))} cao {g.Key.CaoChu}").ToList();
+            if (caoVach.Count > 0) dong.Add("Chiều cao tường trong nhà, tính từ mặt sàn tầng (mm): " + string.Join("; ", caoVach) + ".");
             dong.Add("Mã cửa theo bảng THỐNG KÊ CỬA" + (_toThongKe != "" ? $" (tờ {_toThongKe})" : "") + "; cửa tự bố trí theo quy tắc trong tệp cấu hình, kiến trúc sư điều chỉnh khi cần.");
             var maThang = KT.CauThang.Where(c => LaVp ? c.TrongVanPhong : true).Select(c => c.Ma).Distinct().ToList();
             if (maThang.Count > 0)

@@ -215,8 +215,8 @@ namespace NhaXuong.Drawing.HoSo
                 if (!string.IsNullOrWhiteSpace(w.MaMauXay) || !string.IsNullOrWhiteSpace(w.MaMauTren)) mo += $"; màu {string.Join(" / ", new[] { w.MaMauXay, w.MaMauTren }.Where(s => !string.IsNullOrWhiteSpace(s)))}";
                 ds.Add(new[] { "Tường bao " + (truc.Count > 0 && truc.Count <= 4 ? "trục " + string.Join(", ", truc) : ""), mo });
             }
-            foreach (var g in kt.Tuong.Where(w => w.Loai != LoaiTuong.BaoChe).GroupBy(w => (w.Loai, w.VatLieu, w.Day)))
-                ds.Add(new[] { g.Key.Loai == LoaiTuong.VanPhong ? "Tường văn phòng" : "Vách ngăn", $"{MatBangKienTruc.TenVatLieu(g.Key.VatLieu)} dày {g.Key.Day:0} mm" });
+            foreach (var g in kt.Tuong.Where(w => w.Loai != LoaiTuong.BaoChe).GroupBy(w => (w.TenLoai, w.VatLieu, w.Day)))
+                ds.Add(new[] { g.Key.TenLoai, $"{MatBangKienTruc.TenVatLieu(g.Key.VatLieu)} dày {g.Key.Day:0} mm, cao {string.Join(" / ", g.OrderBy(w => w.CaoXay).Select(w => w.CaoChu + (w.ToiMai ? "" : " mm")).Distinct())}" });
             if (mai.LopMai.Count > 0) ds.Add(new[] { $"Mái (dốc {So(mai.DoDoc)}%)", string.Join("; ", mai.LopMai) });
             if (mai.TamLaySang.Count > 0 && mai.VatLieuTamLaySang != "") ds.Add(new[] { "Tấm lấy sáng", $"{mai.VatLieuTamLaySang}, tỷ lệ {So(mai.TyLeLaySangThucTe, "0.#")}% diện tích mái" });
             if (mai.MangXoi.Count > 0)

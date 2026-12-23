@@ -115,7 +115,7 @@ namespace NhaXuong.Drawing.BoCuc
                     var (hj, bj) = hatchMd[j];
                     if (bi.Cat(bj, dsH) && DaGiac.Chong(hi.Bien, hj.Bien, dsH)) loi.Add($"Hatch {hi.Lop} chồng lên hatch {hj.Lop} tại {bi.Tam}");
                 }
-                if (hi.Mau != MauToMau.BeTong) // sàn bị cắt nằm trước cửa nhìn thấy phía sau là đúng
+                if (hi.Mau != MauToMau.BeTong && !hi.TruocCua) // sàn bị cắt nằm trước cửa nhìn thấy phía sau là đúng
                 foreach (var (pc, bc) in loCua)
                     if (bi.Cat(bc, dsH) && DaGiac.Chong(hi.Bien, pc.Dinh, dsH)) loi.Add($"Hatch {hi.Lop} phủ lên lỗ cửa tại {bc.Tam}");
             }

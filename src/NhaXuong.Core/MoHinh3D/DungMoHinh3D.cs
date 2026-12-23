@@ -309,13 +309,18 @@ namespace NhaXuong.Core.MoHinh3D
             double ZSeno = mai.Moc(TenCaoDo.DinhSeno)?.CaoDo ?? double.NaN;
             bool seno = mai.DiemMai == KieuDiemMai.Seno;
             double ZDuoiMai(double y) => mai.Zs(y) - dayMai;
+            bool TrongVanPhong(TuongDinhVi w)
+            {
+                if (kt.VanPhong is not (double x0, double y0, double x1, double y1)) return false;
+                var p = (w.Dau + w.Cuoi) * 0.5;
+                return w.Loai == LoaiTuong.VanPhong || (p.X > x0 && p.X < x1 && p.Y > y0 && p.Y < y1);
+            }
             var phanTuong = new Dictionary<TuongDinhVi, List<Tuong3D>>();
             foreach (var w in kt.Tuong)
             {
                 var ds = new List<Tuong3D>();
                 double len = w.ChieuDai;
                 double z0 = w.Loai == LoaiTuong.BaoChe ? 0 : ZSanTang(w.TangTu);
-                if (w.Loai == LoaiTuong.VachNgan && vp == null) z0 = 0;
                 string vlXay = w.VatLieu switch
                 {
                     VatLieuCat.GachDac => "Gạch đặc", VatLieuCat.GachRong => "Gạch rỗng", VatLieuCat.Block => "Gạch block",
@@ -327,49 +332,40 @@ namespace NhaXuong.Core.MoHinh3D
                     Dau = w.Dau + lech, Cuoi = w.Cuoi + lech, Day = day, ZChan = zc, Dinh = dinh, PhapTuyenTrong = w.PhapTuyenTrong,
                     LoaiTuong = w.Loai, Truc = w.Truc, VatLieu = vl, ChiuLuc = false, BenNgoai = w.Loai == LoaiTuong.BaoChe,
                 };
-                // Đỉnh phần tấm tường bao: theo mặt dưới lớp mái (tường hồi theo dốc mái), tường dọc có sênô lên tới đỉnh sênô.
-                List<(double, double)> DinhBao()
-                {
-                    var dsS = new SortedSet<double> { 0, len };
-                    if (!w.Ngang)
-                        foreach (var y in mai.Mat.SelectMany(x => new[] { x.Y0, x.Y1 }).Concat(mai.Noc))
-                        {
-                            double sy = (y - w.Dau.Y) / (w.Cuoi.Y - w.Dau.Y) * len;
-                            if (sy > 1 && sy < len - 1) dsS.Add(Math.Round(sy, 1));
-                        }
-                    return dsS.Select(sv =>
-                    {
-                        var p = w.DiemTai(sv);
-                        double z = w.Ngang && seno && !double.IsNaN(ZSeno) ? ZSeno : ZDuoiMai(p.Y);
-                        return (sv, Math.Round(z, 1));
-                    }).ToList();
-                }
-                List<(double, double)> Phang(double z) => new() { (0, Math.Round(z, 1)), (len, Math.Round(z, 1)) };
+                // Mặt mái chặn đỉnh tường: mặt dưới lớp mái; tường dọc có sênô lên tới đỉnh sênô.
+                double ZChanTren(double y) => w.Loai == LoaiTuong.BaoChe && w.Ngang && seno && !double.IsNaN(ZSeno) ? ZSeno : ZDuoiMai(y);
                 if (w.Loai == LoaiTuong.BaoChe)
                 {
                     bool coXay = w.CaoXay > 0;
                     if (coXay)
-                        ds.Add(Tao("/XAY", NhomPhanTu.TuongXay, w.Day, new Diem2(0, 0), 0, Phang(w.CaoXay), vlXay, $"Tường bao {vlXay.ToLowerInvariant()} {S(w.Day, "0")} trục {w.Truc} (cao {S(w.CaoXay, "0")})"));
+                        ds.Add(Tao("/XAY", NhomPhanTu.TuongXay, w.Day, new Diem2(0, 0), 0, DinhTuong.Dinh(w, w.CaoXay, mai, ZChanTren), vlXay, $"Tường bao {vlXay.ToLowerInvariant()} {S(w.Day, "0")} trục {w.Truc} (cao {S(w.CaoXay, "0")})"));
                     var tam = coXay ? w.PhanTren : w.LoaiTam;
                     if (tam != LoaiTamBaoChe.Khong)
                     {
                         double day = coXay ? Math.Max(w.DayPhanTren, 0.45) : w.Day;
                         // mép ngoài phần tấm trùng mép ngoài tường xây
                         var lech = coXay ? w.PhapTuyenTrong * (-(w.Day - day) / 2) : new Diem2(0, 0);
-                        var dinh = DinhBao();
-                        if (dinh.All(d => d.Item2 > w.CaoXay + 1))
-                            ds.Add(Tao("/TAM", NhomPhanTu.TuongTam, day, lech, coXay ? w.CaoXay : 0, dinh, $"Tấm bao che {tam}", $"Tấm bao che {tam} trục {w.Truc}"));
+                        // Tường hồi xây cao quá mép mái: tấm chỉ còn ở phần giữa, dưới nóc.
+                        int soTam = 0;
+                        foreach (var p in DinhTuong.PhanTren(w, Math.Max(0, w.CaoXay), mai, ZChanTren))
+                        {
+                            double s0 = p[0].S, s1 = p[p.Count - 1].S;
+                            if (s1 - s0 < 1) continue;
+                            var t = Tao("/TAM" + (++soTam > 1 ? soTam.ToString() : ""), NhomPhanTu.TuongTam, day, lech, coXay ? w.CaoXay : 0, p.Select(q => (q.S - s0, q.Z)).ToList(), $"Tấm bao che {tam}", $"Tấm bao che {tam} trục {w.Truc}");
+                            t.Dau = w.DiemTai(s0) + lech; t.Cuoi = w.DiemTai(s1) + lech;
+                            ds.Add(t);
+                        }
                     }
                 }
                 else
                 {
-                    double h = w.CaoXay;
-                    if (w.Loai == LoaiTuong.VanPhong && vp != null) h = ZSanTang(w.TangDen + 1) - z0;
-                    else if (ntx != null && w.TangDen > w.TangTu) h = ZSanTang(w.TangDen + 1) - z0;  // vách buồng thang xưởng nhiều tầng: suốt các tầng
                     var nhom = w.Loai == LoaiTuong.VachNgan ? NhomPhanTu.VachNgan : NhomPhanTu.TuongXay;
-                    string loai = w.Loai == LoaiTuong.VachNgan ? "Vách ngăn" : "Tường văn phòng";
-                    ds.Add(Tao("", nhom, w.Day, new Diem2(0, 0), z0, Phang(z0 + h), vlXay, $"{loai} {vlXay.ToLowerInvariant()} {S(w.Day, "0")} {w.Ma}"));
+                    // Văn phòng ngoài xưởng có mái riêng, không bị mái xưởng chặn.
+                    bool duoiMai = kt.VungVanPhong is not { NgoaiXuong: true } || !TrongVanPhong(w);
+                    var dinh = duoiMai ? DinhTuong.Dinh(w, z0 + w.CaoXay, mai, ZChanTren) : new() { (0, Math.Round(z0 + w.CaoXay, 1)), (len, Math.Round(z0 + w.CaoXay, 1)) };
+                    ds.Add(Tao("", nhom, w.Day, new Diem2(0, 0), z0, dinh, vlXay, $"{w.TenLoai} {vlXay.ToLowerInvariant()} {S(w.Day, "0")} {w.Ma} (cao {w.CaoChu})"));
                 }
+                foreach (var t in ds) t.ThuocTinh["ChieuCaoTuong"] = w.CaoChu;
                 foreach (var t in ds.Where(t => t.ChieuDai > 1)) { Them(t); }
                 phanTuong[w] = ds.Where(t => t.ChieuDai > 1).ToList();
             }
@@ -384,19 +380,20 @@ namespace NhaXuong.Core.MoHinh3D
                 double zt = zb + c.Cao;
                 var (a, b) = c.KhoangMo;
                 // Tường chủ: phần chứa bậu; các phần khác giao với lỗ chỉ khoét lỗ.
-                var chu = phan.FirstOrDefault(t => zb >= t.ZChan - 1 && zb < t.ZDinh(c.T) - 1) ?? phan.OrderByDescending(t => Math.Min(zt, t.ZDinhMax) - Math.Max(zb, t.ZChan)).First();
+                double Lech(Tuong3D t) => (t.Dau - c.Tuong.Dau).Nhan(c.Tuong.Huong); // phần tấm dưới nóc bắt đầu lệch đầu tường
+                var chu = phan.FirstOrDefault(t => c.T >= Lech(t) && c.T <= Lech(t) + t.ChieuDai && zb >= t.ZChan - 1 && zb < t.ZDinh(c.T - Lech(t)) - 1) ?? phan.OrderByDescending(t => Math.Min(zt, t.ZDinhMax) - Math.Max(zb, t.ZChan)).First();
                 bool di = c.LaCuaDi;
                 var cua = Them(new Cua3D
                 {
                     Ma = $"CUA/{c.Ma}/{++ic}", KyHieu = c.Ma, Ten = $"{(di ? "Cửa đi" : "Cửa sổ")} {c.Ma} {S(c.Rong, "0")}x{S(c.Cao, "0")} ({c.ViTri})",
                     Nhom = di ? NhomPhanTu.CuaDi : NhomPhanTu.CuaSo, LoaiCua = c.Loai, MaTuong = chu.Ma, Tang = MaTang(c.Tang), TangSo = c.Tang,
-                    Tam = chu.Dau + chu.Huong * c.T, HuongTuong = chu.Huong, PhapTuyenTrong = c.PhapTuyenTrong, Rong = c.Rong, Cao = c.Cao, ZBau = zb,
+                    Tam = chu.Dau + chu.Huong * (c.T - Lech(chu)), HuongTuong = chu.Huong, PhapTuyenTrong = c.PhapTuyenTrong, Rong = c.Rong, Cao = c.Cao, ZBau = zb,
                     DayTuong = chu.Day, VatLieu = c.VatLieu, ViTri = c.ViTri, ChiuLuc = false, BenNgoai = c.Tuong.Loai == LoaiTuong.BaoChe,
                 });
                 cua.ThuocTinh["LoaiCua"] = c.Loai.ToString();
                 foreach (var t in phan)
-                    if (zt > t.ZChan + 1 && zb < t.ZDinhMax - 1)
-                        t.Lo.Add(new Lo3D { S0 = a, S1 = b, Z0 = Math.Max(zb, t.ZChan), Z1 = Math.Min(zt, t.ZDinhMax), MaCua = t == chu ? cua.Ma : "" });
+                    if (zt > t.ZChan + 1 && zb < t.ZDinhMax - 1 && b - Lech(t) > 1 && a - Lech(t) < t.ChieuDai - 1)
+                        t.Lo.Add(new Lo3D { S0 = a - Lech(t), S1 = b - Lech(t), Z0 = Math.Max(zb, t.ZChan), Z1 = Math.Min(zt, t.ZDinhMax), MaCua = t == chu ? cua.Ma : "" });
             }
 
             // ─────────── móng, cọc ───────────

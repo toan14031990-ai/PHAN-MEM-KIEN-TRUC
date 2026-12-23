@@ -403,7 +403,7 @@ namespace NhaXuong.Core.QuyTac
                     foreach (var s in kq.San) s.Lo.Add((bt.X0, Math.Min(bt.Y0, m.ToaDoTruc), bt.X1, Math.Max(bt.Y1, m.ToaDoTruc), "buồng thang " + ma));
 
                     // Vách buồng thang xây gạch 220 suốt các tầng, khép kín với tường ngoài: hai vách đầu (ở góc nhà tường hồi thay một vách) và vách trong.
-                    TuongDinhVi Vach(string mv, Diem2 a, Diem2 b, Diem2 nTrong) { var w = new TuongDinhVi { Ma = mv, Loai = LoaiTuong.VachNgan, Dau = a, Cuoi = b, PhapTuyenTrong = nTrong, Day = V, VatLieu = VatLieuCat.GachDac, CaoXay = _ct.KhoiNha.CaoDoDinhCot, TangTu = 1, TangDen = nt.SoTang, Nguon = p + " (buồng thang thoát nạn)" }; _kq.Tuong.Add(w); return w; }
+                    TuongDinhVi Vach(string mv, Diem2 a, Diem2 b, Diem2 nTrong) { var w = new TuongDinhVi { Ma = mv, Loai = LoaiTuong.VachNgan, Dau = a, Cuoi = b, PhapTuyenTrong = nTrong, Day = V, VatLieu = VatLieuCat.GachDac, CaoXay = CaoTuong.BuongThang ?? _ct.KhoiNha.CaoDoDinhCot, TangTu = 1, TangDen = nt.SoTang, Nguon = p + " (buồng thang thoát nạn)" }; _kq.Tuong.Add(w); return w; }
                     if (!satHoi || dauNho) Vach($"VT-{ma}-1", new Diem2(xa - V / 2, yMat), new Diem2(xa - V / 2, yCuoi), new Diem2(1, 0));
                     if (!satHoi || !dauNho) Vach($"VT-{ma}-2", new Diem2(xb + V / 2, yMat), new Diem2(xb + V / 2, yCuoi), new Diem2(-1, 0));
                     var vCua = Vach($"VT-{ma}-3", new Diem2(bx0, yVach), new Diem2(bx1, yVach), new Diem2(0, -phia));
@@ -471,7 +471,7 @@ namespace NhaXuong.Core.QuyTac
             double r = Math.Min(_kt.MauCua.CuaSo.Rong ?? QuyTacNhieuTang.RongCuaSoThang, 3000), x1 = x0 + huong * r;
             var (ga, gb) = KhoangTrong(w, Math.Max(b.X0 + QuyTacNhieuTang.DayVachThang, Math.Min(x0, x1)), Math.Min(b.X1 - QuyTacNhieuTang.DayVachThang, Math.Max(x0, x1)));
             r = LamXuong100(gb - ga);
-            double bau = cs.CaoDoBau > 0 ? cs.CaoDoBau : w.CaoXay > 0 ? w.CaoXay : _q.BoTriCuaTuDong.CaoMauTuongXay;
+            double bau = cs.CaoDoBau > 0 ? cs.CaoDoBau : DinhXayChoCuaSo(w, 600);
             double cao = Math.Min(cs.Cao, DinhCuaToiDa(tang, true) - bau);
             if (cao < 600) { bau = 900; cao = Math.Min(cs.Cao, DinhCuaToiDa(tang, true) - bau); }
             if (r < 600 || cao < 600) return;

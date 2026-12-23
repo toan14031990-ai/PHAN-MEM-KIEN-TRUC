@@ -7,6 +7,8 @@ namespace NhaXuong.Core.MoHinh
     {
         /// <summary>Tự bố trí cửa mặc định. Bỏ trống: chỉ tự bố trí khi danh sách cửa rỗng. true: luôn bổ sung cửa tự động vào ô còn trống.</summary>
         public bool? TuDongBoTriCua { get; set; }
+        /// <summary>Chiều cao chung cho từng loại tường; tường nào nhập số riêng thì lấy số riêng.</summary>
+        public ChieuCaoTuongKhaiBao ChieuCaoTuong { get; set; } = new();
         /// <summary>Tường bao theo từng mặt. Mặt (hoặc đoạn) không khai báo lấy theo cấu hình mặc định.</summary>
         public List<TuongBaoKhaiBao> TuongBao { get; set; } = new();
         public List<VachNganKhaiBao> VachNgan { get; set; } = new();
@@ -88,11 +90,36 @@ namespace NhaXuong.Core.MoHinh
         public List<double>? GiangTuong { get; set; }
     }
 
+    /// <summary>Chiều cao mặc định theo loại tường, mm. Ô trống: phần mềm tự tính (tới đáy sàn, tới mái).</summary>
+    public sealed class ChieuCaoTuongKhaiBao
+    {
+        /// <summary>Phần xây gạch của tường bao ở các mặt không khai báo riêng, tính từ nền; phía trên là tôn lên tới mái. 0 = không xây. Trống: theo cấu hình.</summary>
+        public double? TuongBao { get; set; }
+        /// <summary>Tường ngăn trong xưởng. Trống: tới đáy sàn tầng trên; phía trên là mái thì 3000.</summary>
+        public double? VachNgan { get; set; }
+        /// <summary>Tường ngăn các phòng trong khối văn phòng. Trống: tới đáy sàn tầng trên.</summary>
+        public double? VanPhong { get; set; }
+        /// <summary>Tường chắn mái của khối văn phòng ngoài xưởng, tính từ mặt sàn mái.</summary>
+        public double ChanMaiVanPhong { get; set; } = 900;
+        /// <summary>Vách buồng thang thoát nạn, tính từ nền tầng 1. Trống: suốt các tầng tới đỉnh cột.</summary>
+        public double? BuongThang { get; set; }
+        /// <summary>Tường thấp (vách khai báo loại TuongThap).</summary>
+        public double TuongThap { get; set; } = 1000;
+        /// <summary>Tường lan can (vách khai báo loại LanCan).</summary>
+        public double LanCan { get; set; } = 1100;
+        /// <summary>Tường thu hồi (vách khai báo loại ThuHoi). Trống: xây tới mái, đỉnh theo dốc mái.</summary>
+        public double? ThuHoi { get; set; }
+    }
+
+    /// <summary>Loại tường khai báo trong nhà, quyết định chiều cao mặc định.</summary>
+    public enum LoaiVach { VachNgan, TuongThap, LanCan, ThuHoi }
+
     public enum VatLieuVach { GachDac, GachRong, Block, Panel, ThachCao }
 
     /// <summary>Vách ngăn trong xưởng: theo trục (Truc + TuTruc/DenTruc) hoặc theo toạ độ (Dau/Cuoi, mm, gốc tại giao 1-A).</summary>
     public sealed class VachNganKhaiBao
     {
+        public LoaiVach Loai { get; set; } = LoaiVach.VachNgan;
         public string? Truc { get; set; }
         public string? TuTruc { get; set; }
         public string? DenTruc { get; set; }
@@ -100,7 +127,8 @@ namespace NhaXuong.Core.MoHinh
         public ToaDoKhaiBao? Cuoi { get; set; }
         public VatLieuVach VatLieu { get; set; } = VatLieuVach.GachRong;
         public double Day { get; set; } = 110;
-        public double Cao { get; set; } = 3000;
+        /// <summary>Chiều cao riêng của tường này, tính từ mặt sàn tầng đặt tường, mm. Trống: lấy theo loại ở <see cref="KienTruc.ChieuCaoTuong"/>.</summary>
+        public double? Cao { get; set; }
         /// <summary>Tầng đặt vách (1 = tầng trệt).</summary>
         public int Tang { get; set; } = 1;
     }

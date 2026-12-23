@@ -49,7 +49,7 @@ namespace NhaXuong.Core.QuyTac
             void TuongVp(string truc, Diem2 a, Diem2 b, Diem2 n, string ten) => _kq.Tuong.Add(new TuongDinhVi
             {
                 Ma = "VP-" + ten, Loai = LoaiTuong.VanPhong, Truc = truc, Dau = a, Cuoi = b, PhapTuyenTrong = n, Day = tn.Day,
-                VatLieu = DoiVatLieu(tn.VatLieu), CaoXay = H, TangTu = 1, TangDen = vp.SoTang, Nguon = "khoiVanPhong",
+                VatLieu = DoiVatLieu(tn.VatLieu), CaoXay = H + (vung.NgoaiXuong ? CaoTuong.ChanMaiVanPhong : 0), TangTu = 1, TangDen = vp.SoTang, Nguon = "khoiVanPhong",
                 GiangTuong = Enumerable.Range(1, vp.SoTang).Select(i => Enumerable.Range(1, i).Sum(k => vp.CaoTang(k))).ToList(),
             });
             // Ngoài xưởng: cạnh chung là tường bao xưởng (mép ngoài cách trục bc), tường văn phòng dừng ở mép đó.
@@ -245,7 +245,7 @@ namespace NhaXuong.Core.QuyTac
                         _kq.Tuong.Add(new TuongDinhVi
                         {
                             Ma = $"VP-T{t}-{++dem}", Loai = LoaiTuong.VachNgan, Truc = truc, Dau = d, Cuoi = c, PhapTuyenTrong = (c - d).DonVi.Xoay90,
-                            Day = tt.Day, VatLieu = DoiVatLieu(tt.VatLieu), CaoXay = vp.CaoTang(t), TangTu = t, TangDen = t, Nguon = "khoiVanPhong (tự bố trí)",
+                            Day = tt.Day, VatLieu = DoiVatLieu(tt.VatLieu), CaoXay = CaoTuong.VanPhong ?? CaoToiDaySan(_ct, t, true, _q.CauThang.MacDinh.DaySanVanPhong), TangTu = t, TangDen = t, Nguon = "khoiVanPhong (tự bố trí)",
                         });
                     }
                 }

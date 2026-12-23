@@ -15,7 +15,8 @@ namespace NhaXuong.Drawing.BanVe
     /// </summary>
     public sealed class MatDungVanPhong : HinhDungCoSo
     {
-        private const double ChanMai = 900, DaySan = 120;
+        private const double DaySan = 120;
+        private double ChanMai => _m.CongTrinh.KienTruc?.ChieuCaoTuong.ChanMaiVanPhong ?? 900;
         private readonly int _canh;
         private readonly string _ten;
         private readonly VungVanPhong _v;

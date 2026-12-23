@@ -1085,3 +1085,19 @@ Lệnh mới `nhaxuong revit`. 712/712 test đạt. Chi tiết, mục còn mở:
 ### Hạn chế đã biết
 - Dầm phụ sàn chưa xuất riêng sang ETABS (tải sàn quy về dầm chính).
 - Hoạt tải sàn mặc định 5 kN/m² là giá trị cấu hình; phải thay bằng tải dây chuyền thực.
+
+## Chiều cao tường theo loại (hoàn thành, chờ anh duyệt)
+
+### Đã làm
+- Trang nhập "Tường": một ô chiều cao cho mỗi loại, `kienTruc.chieuCaoTuong`: tường bao (phần xây, trên là tôn tới mái), tường ngăn xưởng, tường ngăn văn phòng, tường chắn mái văn phòng, buồng thang, tường thấp, lan can, tường thu hồi. Trống = tự tính (tới đáy sàn trên, tới mái). Tường nào nhập `cao` riêng thì lấy số riêng.
+- `vachNgan[].loai`: vách ngăn, tường thấp, lan can, thu hồi. Tường vẽ thêm trong CAD lấy chiều cao theo loại.
+- Một số liệu dùng chung cho mặt đứng, mặt cắt, ghi chú mặt bằng, khối lượng xây và tường trong tệp IFC (có thuộc tính `ChieuCaoTuong`). Tường cao hơn mái được cắt theo dốc mái.
+- Tên công trình mặc định ("Nhà xưởng rộng × dài m") tự đổi khi đổi kích thước nhà; tên tự gõ giữ nguyên.
+
+### Thay đổi so với trước
+- Vách ngăn ở tầng trên đặt từ sàn tầng đó (trước đây khi không có khối văn phòng thì mô hình 3D đặt từ nền).
+- Tường ngăn văn phòng cao tới đáy sàn trên (trừ bản 120), không còn xuyên sàn.
+
+### Hạn chế đã biết
+- Chưa mở thử trong AutoCAD và chưa nhập thử tệp IFC vào SketchUp.
+- Phương án đã lưu từ trước với tên lệch kích thước giữ nguyên tên trong tệp, vì không phân biệt được với tên tự gõ.

@@ -103,6 +103,8 @@ namespace NhaXuong.Drawing.TrungGian
         public MauToMau Mau { get; set; } = MauToMau.Dac;
         /// <summary>Với mẫu nét: khoảng cách giữa các nét, đơn vị mô hình.</summary>
         public double TyLeMau { get; set; } = 1;
+        /// <summary>Tường bị cắt đứng trước cửa nhìn thấy phía sau: che lên cửa là đúng, bước tự kiểm tra không báo.</summary>
+        public bool TruocCua { get; set; }
         public ToMau(string lop, IEnumerable<Diem> bien, MauToMau mau) { Lop = lop; Bien.AddRange(bien); Mau = mau; }
     }
 

@@ -71,11 +71,13 @@ namespace NhaXuong.Core.QuyTac
             LapCuaSoNhieuTang();
             ChieuSangBuongThang();
             DungMai();
+            CaoTuongThuHoi();
             DatCuaTroi();
             if (vp != null) DatCuaVanPhong(vp);
             ApSuaTayCua();
             GanMaCua();
             KiemTraCua();
+            KiemTraCuaVuotTuong();
             DungNen();
             DungKyHieu();
             DungOpTrangTri();
@@ -126,6 +128,9 @@ namespace NhaXuong.Core.QuyTac
                 if ((t.PhanXay?.Cao ?? 0) <= 0 && (t.PhanTren == null || t.PhanTren.Loai == LoaiTamBaoChe.Khong))
                     _tb.Loi(p, "Đoạn tường không xây và không có tấm bao che: chọn phanTren.loai hoặc nhập phanXay.cao.");
             }
+
+            if (CaoTuong.TuongBao is double caoBao)
+                macDinh.PhanXay = new TuongXayKhaiBao { Cao = caoBao, Day = macDinh.PhanXay.Day, VatLieu = macDinh.PhanXay.VatLieu, MaMau = macDinh.PhanXay.MaMau };
 
             // Mặt dọc trước (sở hữu góc nhà), sau đó mặt hồi chèn giữa mặt trong của hai mặt dọc.
             foreach (var m in _mat)
@@ -226,7 +231,7 @@ namespace NhaXuong.Core.QuyTac
                 var v = _kt.VachNgan[i];
                 string p = $"kienTruc.vachNgan[{i}]";
                 if (v.Day <= 0) { _tb.Loi(p + ".day", "Chiều dày vách phải lớn hơn 0."); continue; }
-                if (v.Cao <= 0) { _tb.Loi(p + ".cao", "Chiều cao vách phải lớn hơn 0."); continue; }
+                if (v.Cao is <= 0) { _tb.Loi(p + ".cao", "Chiều cao vách phải lớn hơn 0."); continue; }
                 Diem2 a, b; string truc = "";
                 if (!string.IsNullOrEmpty(v.Truc))
                 {
@@ -256,7 +261,7 @@ namespace NhaXuong.Core.QuyTac
                 _kq.Tuong.Add(new TuongDinhVi
                 {
                     Ma = $"VN-{i + 1}", Loai = LoaiTuong.VachNgan, Truc = truc, Dau = a, Cuoi = b, PhapTuyenTrong = (b - a).DonVi.Xoay90,
-                    Day = v.Day, VatLieu = DoiVatLieu(v.VatLieu), CaoXay = v.Cao, Nguon = p, TangTu = Math.Max(1, v.Tang), TangDen = Math.Max(1, v.Tang),
+                    Day = v.Day, VatLieu = DoiVatLieu(v.VatLieu), Kieu = v.Loai, CaoXay = CaoVach(v, (a + b) * 0.5), Nguon = p, TangTu = Math.Max(1, v.Tang), TangDen = Math.Max(1, v.Tang),
                 });
             }
         }

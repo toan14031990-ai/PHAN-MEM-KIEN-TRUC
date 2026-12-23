@@ -164,13 +164,18 @@ namespace NhaXuong.DuToan.MoHinh.BocKhoiLuong
                 if (w.LaXay && w.CaoXay > 0)
                 {
                     double z0 = zBase, z1 = zBase + w.CaoXay;
+                    // Tường vượt mái (tường hồi, thu hồi): đỉnh cắt theo dốc mái, chiều cao lấy trung bình.
+                    var dinh = Kt.VungVanPhong is { NgoaiXuong: true } && vanPhong ? null : DinhTuong.Dinh(w, z1, Mai, Mai.Zt);
+                    bool catMai = dinh != null && dinh.Any(p => p.Z < z1 - 1);
+                    double cao = catMai ? DinhTuong.DienTich(dinh!, z0) * 1e6 / L : w.CaoXay;
+                    string caoChu = catMai ? $"cao TB {So.M(cao)} (đỉnh theo dốc mái)" : So.M(cao);
                     var (lo, tenLo) = LoCua(w, z0, z1);
                     var (dCot, nCot) = CotTrongTuong(w);
-                    double aTong = L * w.CaoXay / 1e6, aCot = dCot * w.CaoXay / 1e6;
+                    double aTong = L * cao / 1e6, aCot = dCot * cao / 1e6;
                     double aNet = aTong - lo - aCot;
-                    string dg = $"{ten}: {So.M(L)} × {So.M(w.CaoXay)}"
+                    string dg = $"{ten}: {So.M(L)} × {caoChu}"
                                 + (lo > 0 ? $" − cửa {So.D(lo)} m² ({string.Join(", ", tenLo.Distinct())})" : "")
-                                + (aCot > 0 ? $" − {nCot} cột {So.M(dCot)} × {So.M(w.CaoXay)}" : "");
+                                + (aCot > 0 ? $" − {nCot} cột {So.M(dCot)} × {So.M(cao)}" : "");
                     ThemXay(w.VatLieu, w.Day, w.CaoXay, dg + $" = {So.D(aNet)} m² × dày {So.M(w.Day)}", aNet * w.Day / 1000, w.Ma);
                     if (w.VatLieu == VatLieuCat.ThachCao) continue;
 

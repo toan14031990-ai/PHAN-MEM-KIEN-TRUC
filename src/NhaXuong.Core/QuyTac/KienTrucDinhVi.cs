@@ -36,8 +36,21 @@ namespace NhaXuong.Core.QuyTac
         public Diem2 PhapTuyenTrong { get; set; }
         public double Day { get; set; }
         public VatLieuCat VatLieu { get; set; }
-        /// <summary>Chiều cao phần xây, mm (0 = không xây, cả mặt là tấm bao che).</summary>
+        /// <summary>Loại tường khai báo trong nhà (chỉ dùng khi <see cref="Loai"/> là vách ngăn).</summary>
+        public LoaiVach Kieu { get; set; }
+        /// <summary>Tên gọi theo loại tường.</summary>
+        public string TenLoai => Loai switch
+        {
+            LoaiTuong.BaoChe => "Tường bao", LoaiTuong.VanPhong => "Tường văn phòng",
+            _ => Kieu switch { LoaiVach.TuongThap => "Tường thấp", LoaiVach.LanCan => "Tường lan can", LoaiVach.ThuHoi => "Tường thu hồi", _ => "Vách ngăn" },
+        };
+        /// <summary>Chiều cao phần xây (tường bao) hoặc cả tường (các loại khác), mm, tính từ mặt sàn tầng <see cref="TangTu"/>.
+        /// Tường bao: 0 = không xây, cả mặt là tấm bao che. Chỗ vượt mái thì cắt theo mái (<see cref="DinhTuong"/>).</summary>
         public double CaoXay { get; set; }
+        /// <summary>Không nhập số: tường xây tới mái, đỉnh theo dốc mái (<see cref="CaoXay"/> là cao độ mặt mái chỗ cao nhất).</summary>
+        public bool ToiMai { get; set; }
+        /// <summary>Chiều cao ghi trên bản vẽ: số mm, hoặc "tới mái".</summary>
+        public string CaoChu => ToiMai ? "tới mái" : CaoXay.ToString("0.#", System.Globalization.CultureInfo.InvariantCulture).Replace('.', ',');
         public LoaiTamBaoChe PhanTren { get; set; }
         public double DayPhanTren { get; set; }
         /// <summary>Loại tấm bao che của tường (cả khi không xây), dùng cho mặt đứng.</summary>
