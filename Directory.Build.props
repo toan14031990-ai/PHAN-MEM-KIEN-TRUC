@@ -5,7 +5,7 @@
     <ImplicitUsings>disable</ImplicitUsings>
     <TreatWarningsAsErrors>false</TreatWarningsAsErrors>
     <Deterministic>true</Deterministic>
-    <Version>0.14.3</Version>
+    <Version>0.15.0</Version>
     <Company>NhaXuong</Company>
   </PropertyGroup>
 </Project>
