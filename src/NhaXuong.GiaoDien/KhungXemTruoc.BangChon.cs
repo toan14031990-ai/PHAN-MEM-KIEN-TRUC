@@ -15,6 +15,9 @@ namespace NhaXuong.GiaoDien
         public bool DangMoBangChon => _bangChon != null;
 
         private int _lucMo;
+        private int? _lucDong;
+        /// <summary>Bảng chọn vừa đóng: cú bấm còn lại (bấm đúp, hoặc chính lần bấm đã làm bảng đóng) không được mở bảng lên lại.</summary>
+        public bool VuaDong => _lucDong is int t && unchecked(Environment.TickCount - t) < SystemInformation.DoubleClickTime;
         /// <summary>Vừa mở bảng chọn hoặc vừa vào lúc chờ bấm chỗ: lần bấm thứ hai của một cú bấm đúp rơi vào đây, không tính là đóng bảng hay chọn chỗ.</summary>
         public bool VuaMo => unchecked(Environment.TickCount - _lucMo) < SystemInformation.DoubleClickTime;
 
@@ -45,7 +48,7 @@ namespace NhaXuong.GiaoDien
         public void DongBangChon()
         {
             if (_bangChon is not { } b) return;
-            _bangChon = null;
+            _bangChon = null; _lucDong = Environment.TickCount;
             if (b.ContainsFocus) Focus();
             Controls.Remove(b);
             // Nút vừa bấm còn đang chạy sự kiện Click của nó: huỷ sau khi xong.

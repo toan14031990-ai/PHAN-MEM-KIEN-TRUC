@@ -117,7 +117,9 @@ namespace NhaXuong.Drawing.BanVe
                 "GHI CHÚ:",
                 "- Vách ngăn buồng vệ sinh compact HPL dày 12 mm, cao 2000 mm, chân inox cách sàn 150 mm.",
                 "- Xí bệt có két, tiểu nam treo tường van xả nhấn, lavabo bầu dục 660 × 330 trên bàn đá sâu 600, dày 20 mm, chậu giặt (lau sàn).",
+                KT.VachVs.Any(v => v.Tang == tang && v.ChanTieu && Trong(v.Dau)) ? $"- Mỗi tiểu nam có vách chắn compact hai bên, nhô {BoTriKienTruc.SauChanTieu:0} mm, cao 1200 mm, đáy cách sàn 400 mm." : "",
                 "- Sàn WC thấp hơn sàn chung 50 mm, dốc 1% về phễu thu; chống thấm sàn và chân tường cao 300 mm.",
+                cum.Phong.Any(p => p.ThietBiWc != null) ? "- Vách che sau cửa phòng bằng tấm compact cao 2000 mm, đứng ngoài không nhìn thấy khu tiểu." : "",
                 cum.Phong.Any(p => p.ThietBiWc != null) ? $"- Tim lavabo cách nhau {cum.Phong.Where(p => p.ThietBiWc != null).SelectMany(p => KT.ThietBiVs.Where(t => t.Loai == LoaiThietBiVs.Lavabo && t.Phong == p.Ten && t.Tang == p.Tang)).First().Dai:0} mm." : "",
                 KT.Cua.FirstOrDefault(c => c.Nguon.EndsWith("(ô thoáng)", StringComparison.Ordinal) && c.Tang == tang && Trong(c.Tam)) is { } ot ? $"- Ô thoáng {ot.Ma} trên tường ngoài: chớp {ot.Rong:0} × {ot.Cao:0} mm, bậu cao {ot.CaoDoBau:0} mm." : "",
                 "- Ốp gạch tường WC cao 2700 mm; kích thước thiết bị lấy theo catalogue nhà cung cấp được duyệt.",
@@ -215,7 +217,7 @@ namespace NhaXuong.Drawing.BanVe
         {
             var h = cum.Hop;
             var tb = KT.ThietBiVs.Where(t => t.Tang == tang && cum.Phong.Any(p => p.Ten == t.Phong && p.Tang == tang) && t.Goc.X > h.XMin && t.Goc.X < h.XMax && t.Goc.Y > h.YMin && t.Goc.Y < h.YMax).ToList();
-            var vach = KT.VachVs.Where(v => v.Tang == tang && v.Dau.X >= h.XMin && v.Dau.X <= h.XMax && v.Dau.Y >= h.YMin && v.Dau.Y <= h.YMax).ToList();
+            var vach = KT.VachVs.Where(v => v.Tang == tang && !v.ChanTieu && v.Dau.X >= h.XMin && v.Dau.X <= h.XMax && v.Dau.Y >= h.YMin && v.Dau.Y <= h.YMax).ToList();
             var trongX = new List<double>(); var trongY = new List<double>();
             foreach (var r in cum.Phong)
             {

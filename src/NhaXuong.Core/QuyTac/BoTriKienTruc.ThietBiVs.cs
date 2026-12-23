@@ -8,6 +8,8 @@ namespace NhaXuong.Core.QuyTac
     {
         /// <summary>Bàn đá lavabo sâu từ tường ra, mm (theo mẫu WC trong tệp CAD của người dùng).</summary>
         public const double SauBanLavabo = 600;
+        /// <summary>Vách chắn tiểu nam nhô khỏi tường, mm.</summary>
+        public const double SauChanTieu = 450;
         /// <summary>Tim phễu thu sàn cách mặt tường, mm: nằm ở rìa phòng, không ở lối đi.</summary>
         private const double PheuCachTuong = 100;
 
@@ -48,11 +50,14 @@ namespace NhaXuong.Core.QuyTac
                 void TB(LoaiThietBiVs l, Diem2 g, Diem2 h, double dai = 0) => _kq.ThietBiVs.Add(new ThietBiVsDinhVi { Loai = l, Tang = tg, Goc = g, Huong = h, Dai = dai, Phong = r.Ten });
                 void Vach(Diem2 a, Diem2 b) { if ((b - a).DoDai > 50) _kq.VachVs.Add(new VachVsDinhVi { Tang = tg, Dau = a, Cuoi = b }); }
 
+                void ChanTieu(Diem2 g, Diem2 h) => _kq.VachVs.Add(new VachVsDinhVi { Tang = tg, Dau = g, Cuoi = g + h * SauChanTieu, ChanTieu = true });
+
                 if (r.ThietBiWc is { } so)
                 {
                     // Số thiết bị theo số người: xí dãy tường ngoài, lavabo trên vách chung, tiểu nam (nam) hoặc chậu giặt (nữ) trên vách đối diện.
                     if ((new Diem2(so.XUot, C.Y) - C).Nhan(t) < W / 2) { C = C + t * W; t = t * -1; }
-                    double b0 = Math.Min(W / so.Xi, RongBuongXiToiDa), dT = D - SauBuongXi;
+                    double b0 = Math.Min(W / so.Xi, RongBuongXiToiDa), dT = D - SauBuongXi, dTb = SauDemWc + HoDauDay;
+                    Vach(P(0, SauDemWc), P(RongVachCheWc, SauDemWc)); // vách che sau cửa
                     for (int k = 0; k < so.Xi; k++)
                     {
                         double a = k * b0;
@@ -63,9 +68,14 @@ namespace NhaXuong.Core.QuyTac
                         _kq.CuaBuong.Add(new CuaBuongDinhVi { Tang = tg, BanLe = P(t0, dT), Doc = t, MoVao = n, Rong = 600 });
                     }
                     if (so.Xi * b0 < W - 1) Vach(P(so.Xi * b0, dT), P(so.Xi * b0, D));
-                    for (int k = 0; k < so.Voi; k++) TB(LoaiThietBiVs.Lavabo, P(W, HoDauDay + BuocLavabo * (k + 0.5)), t * -1, BuocLavabo);
-                    for (int k = 0; k < so.Tieu; k++) TB(LoaiThietBiVs.TieuNam, P(0, HoDauDay + BuocTieu * (k + 0.5)), t);
-                    if (nu) TB(LoaiThietBiVs.ChauGiat, P(0, HoDauDay + 265), t);
+                    for (int k = 0; k < so.Voi; k++) TB(LoaiThietBiVs.Lavabo, P(W, dTb + BuocLavabo * (k + 0.5)), t * -1, BuocLavabo);
+                    for (int k = 0; k < so.Tieu; k++)
+                    {
+                        // Tiểu nào cũng có chắn hai bên; bên đầu dãy phía cửa là vách che.
+                        TB(LoaiThietBiVs.TieuNam, P(0, SauDemWc + BuocTieu * (k + 0.5)), t);
+                        ChanTieu(P(0, SauDemWc + BuocTieu * (k + 1)), t);
+                    }
+                    if (nu) TB(LoaiThietBiVs.ChauGiat, P(0, dTb + 265), t);
                     TB(LoaiThietBiVs.PheuThu, P(PheuCachTuong, dT - PheuCachTuong), n);
                     continue;
                 }
@@ -101,8 +111,12 @@ namespace NhaXuong.Core.QuyTac
                 double dTiep = d0;
                 if (coLavabo) { TB(LoaiThietBiVs.Lavabo, P(W, d0 + 475), t * -1, 950); dTiep = d0 + 950; }
                 if (nam && W - 300 >= 800)
-                    for (double dc = dTiep + 449; dc + 230 <= Lw - 300; dc += 770)
+                    for (double dc = dTiep + 449; dc + 230 <= Lw - 300; dc += BuocTieu)
+                    {
                         TB(LoaiThietBiVs.TieuNam, P(W, dc), t * -1);
+                        if (dc == dTiep + 449) ChanTieu(P(W, dc - BuocTieu / 2), t * -1);
+                        ChanTieu(P(W, dc + BuocTieu / 2), t * -1);
+                    }
                 if (nu && W - 530 >= 800 && dTiep + 85 + 530 <= Lw - 100)
                     TB(LoaiThietBiVs.ChauGiat, P(W, dTiep + 85 + 265), t * -1);
                 if (Lw > 1000) TB(LoaiThietBiVs.PheuThu, P(PheuCachTuong, Lw - PheuCachTuong), n);

@@ -239,12 +239,15 @@ namespace NhaXuong.Drawing.BanVe
         private void VeThangLenMai()
         {
             if (PhuKienMau.ThangLenMai(_m, _c) is not { } t) return;
-            double h = t.PhiaDau ? -1 : 1, y = t.PhiaDau ? -BaoChe : RongNha + BaoChe, r = _c.MatDung.ThangRong / 2; const string L = "KT-THANGSAT";
-            foreach (var d in new[] { -r, r }) _to.Them(new DuongThang(L, new Diem(t.X + d, y - h * 300), new Diem(t.X + d, y + h * 350)));
-            _to.Them(new DuongThang(L, new Diem(t.X - r, y + h * 350), new Diem(t.X + r, y + h * 350)));
-            foreach (var rr in new[] { r + 130, r + 80 })
-                _to.Them(new CungTron(L, new Diem(t.X, y + h * 600), rr, h < 0 ? 180 : 0, h < 0 ? 360 : 180));
-            foreach (var d in new[] { -r - 130, r + 130 }) _to.Them(new DuongThang(L, new Diem(t.X + d, y + h * 350), new Diem(t.X + d, y + h * 600)));
+            double r = _c.MatDung.ThangRong / 2; const string L = PhuKienMau.LopThangMai;
+            // Block: gốc ở mặt ngoài tường trên tim thang, trục Y ra ngoài nhà.
+            PhuKienMau.ChenThangMai(_to, "MB", new Diem(t.X, t.PhiaDau ? -BaoChe : RongNha + BaoChe), k =>
+            {
+                foreach (var d in new[] { -r, r }) k.Add(new DuongThang(L, new Diem(d, -300), new Diem(d, 350)));
+                k.Add(new DuongThang(L, new Diem(-r, 350), new Diem(r, 350)));
+                foreach (var rr in new[] { r + 130, r + 80 }) k.Add(new CungTron(L, new Diem(0, 600), rr, 0, 180));
+                foreach (var d in new[] { -r - 130, r + 130 }) k.Add(new DuongThang(L, new Diem(d, 350), new Diem(d, 600)));
+            }, latY: t.PhiaDau);
         }
 
         /// <summary>Đường dẫn: mũi tên tại đích, gãy khúc ra đường ngang.</summary>

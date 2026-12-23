@@ -526,13 +526,17 @@ namespace NhaXuong.Drawing.BanVe
             // Canopy, thang của hai mặt bên nhìn nghiêng: nhô ra ngoài mép nhà.
             VePhuKienBen();
             if (PhuKienMau.ThangLenMai(_m, _c) is not { } t) return;
-            double z = t.ZDinh, r = _c.MatDung.ThangRong / 2; const string L = "KT-THANGSAT";
+            double z = t.ZDinh, r = _c.MatDung.ThangRong / 2; const string L = PhuKienMau.LopThangMai;
             if (_doc && t.PhiaDau == _phiaDau)
             {
-                double u = UOf(t.X);
-                foreach (var d in new[] { -r, r }) { Duong(L, P(u + d, 0), P(u + d, z)); Duong(L, P(u + d - Math.Sign(d) * 50, 0), P(u + d - Math.Sign(d) * 50, z)); }
-                for (double y = 300; y < z - 1; y += 300) Duong(L, P(u - r + 50, y), P(u + r - 50, y));
-                for (double y = 2500; y < z; y += 750) HinhChuNhat(L, u - r - 130, y, u + r + 130, y + 60);
+                // Block: gốc ở chân thang (±0.000), trên tim thang.
+                PhuKienMau.ChenThangMai(_to, $"DUNG_{z:0}", P(UOf(t.X), 0), k =>
+                {
+                    void Ln(double x0, double y0, double x1, double y1) => k.Add(new DuongThang(L, new Diem(x0, y0), new Diem(x1, y1)));
+                    foreach (var d in new[] { -r, -r + 50, r - 50, r }) Ln(d, 0, d, z);
+                    for (double y = 300; y < z - 1; y += 300) Ln(-r + 50, y, r - 50, y);
+                    for (double y = 2500; y < z; y += 750) k.Add(new DaTuyen(L, new[] { new Diem(-r - 130, y), new Diem(r + 130, y), new Diem(r + 130, y + 60), new Diem(-r - 130, y + 60) }, true));
+                });
             }
         }
 
