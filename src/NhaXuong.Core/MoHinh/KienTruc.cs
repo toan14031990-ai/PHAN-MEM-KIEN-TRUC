@@ -13,6 +13,8 @@ namespace NhaXuong.Core.MoHinh
         public List<TuongBaoKhaiBao> TuongBao { get; set; } = new();
         public List<VachNganKhaiBao> VachNgan { get; set; } = new();
         public List<CuaKhaiBaoKt> Cua { get; set; } = new();
+        /// <summary>Cửa cuốn tự bố trí mà người dùng kéo sang gian khác trên khung xem trước.</summary>
+        public List<DoiCuaCuonKhaiBao> DoiCuaCuon { get; set; } = new();
         /// <summary>Kích thước và block CAD riêng cho từng loại cửa (cửa đi, cửa sổ, cửa cuốn) mà phần mềm tự bố trí.</summary>
         public MauCuaKhaiBao MauCua { get; set; } = new();
         public NenNgoaiNhaKhaiBao Nen { get; set; } = new();
@@ -39,6 +41,20 @@ namespace NhaXuong.Core.MoHinh
 
         /// <summary>Các chỗ sửa tay trên bản vẽ CAD đã nhập ngược lại (cửa, cột). null = chưa có.</summary>
         public SuaTayKhaiBao? SuaTay { get; set; }
+    }
+
+    /// <summary>Dời một cửa cuốn tự bố trí. Gian gọi theo trục của mặt tường và trục đầu gian, nên đổi kích thước nhà thì cửa vẫn theo gian.
+    /// Vị trí trong gian do phần mềm cân giữa hai trục.</summary>
+    public sealed class DoiCuaCuonKhaiBao
+    {
+        /// <summary>Gian phần mềm đặt cửa lúc đầu.</summary>
+        public string Truc { get; set; } = "";
+        public string TuTruc { get; set; } = "";
+        /// <summary>Gian người dùng muốn đặt.</summary>
+        public string SangTruc { get; set; } = "";
+        public string SangTuTruc { get; set; } = "";
+        /// <summary>Gian đầu hồi có cột hồi chia thành nhiều ô: ô thứ mấy (từ 1). Trống: ô gần giữa gian nhất.</summary>
+        public int? O { get; set; }
     }
 
     /// <summary>Một khu vệ sinh: góc đặt tại giao trục (TuTrucNgang, TuTrucDoc), dài theo chiều dài nhà, rộng theo chiều rộng nhà.</summary>

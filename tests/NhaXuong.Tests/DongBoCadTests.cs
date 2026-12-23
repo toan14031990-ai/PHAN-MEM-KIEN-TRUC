@@ -118,6 +118,21 @@ namespace NhaXuong.Tests
         }
 
         [Fact]
+        public void CuaDaKeoTrenKhungXem_XuatRoiNhapLai_KhongLech()
+        {
+            var ct = Mau("mau5_btct_2tang_78x33"); var m = DungMoHinh.Dung(ct).MoHinh!;
+            var c = m.KienTruc.Cua.First(q => q.LaCuaXe && q.Tuong!.Ngang);
+            var o = DoiCuaXuong.CacO(m).Where(q => q.Truc == c.Tuong!.Truc && !(c.Tam.X > q.A && c.Tam.X < q.B)).First(q => DoiCuaXuong.Doi(ct, m, c, q).ThanhCong);
+            var x = Xuat(ct);
+            var n = x.M.KienTruc.Cua.Single(q => q.GianGoc == c.GianGoc);
+            Assert.InRange(n.Tam.X, o.A, o.B);
+            Assert.Empty(DongBo(ct, x).P.ThayDoi);
+            // Dời tiếp trên CAD: cộng với chỗ đã kéo.
+            Dich(KhoiMb(x, n, x.Cho.First(t => t.To.Ten.StartsWith(MB, StringComparison.Ordinal)).To.Ten), 500, 0);
+            Assert.NotNull(CuaTai(MoHinhMoi(DongBo(ct, x).K), n.Tam.X + 500, n.Tam.Y));
+        }
+
+        [Fact]
         public void MatBang_XoaThemPhongToCua()
         {
             var ct = Mau(M1); var x = Xuat(ct);

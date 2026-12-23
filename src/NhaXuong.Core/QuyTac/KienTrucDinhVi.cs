@@ -119,6 +119,8 @@ namespace NhaXuong.Core.QuyTac
         public string Nguon { get; set; } = "";
         /// <summary>Mô tả vị trí đọc được, vd "trục A, ô 3–4".</summary>
         public string ViTri { get; set; } = "";
+        /// <summary>Gian (trục mặt tường, trục đầu gian) phần mềm chọn cho cửa cuốn tự bố trí trước khi người dùng dời; null với các cửa khác.</summary>
+        public (string Truc, string TuTruc)? GianGoc { get; set; }
         /// <summary>Nhãn giới hạn chịu lửa ghi cạnh cửa trên mặt bằng (vd "EI60"), trống thì không ghi.</summary>
         public string ChiuLua { get; set; } = "";
         /// <summary>Số cánh theo block người dùng chọn; trống thì theo bề rộng.</summary>

@@ -170,7 +170,7 @@ namespace NhaXuong.GiaoDien
     }
 
     /// <summary>Khung xem trước một tờ bản vẽ: lăn chuột để phóng to / thu nhỏ, kéo chuột để dời, nhấp đúp để vừa khung.</summary>
-    public sealed class KhungXemTruoc : Control
+    public sealed partial class KhungXemTruoc : Control
     {
         private BeMatGdi? _be;
         private RectangleF _hop;
@@ -188,7 +188,7 @@ namespace NhaXuong.GiaoDien
         /// <summary>Hiện một tờ: phát tờ qua trình phát vẽ chung vào mặt vẽ GDI+.</summary>
         public void Hien(ToBanVe? to, ChuanBanVe chuan)
         {
-            _cacBe = null;
+            _cacBe = null; _dichMatBang = PointF.Empty;
             if (to == null) { _be = null; Invalidate(); return; }
             var be = new BeMatGdi();
             new TrinhPhatVe(be).PhatTo(to, chuan);
@@ -219,6 +219,7 @@ namespace NhaXuong.GiaoDien
             var tong = new BeMatGdi();
             for (int i = 0; i < _cacBe.Count; i++) tong.Ghep(_cacBe[i], cho[i].X, cho[i].Y);
             _be = tong; _hop = tong.HopBao();
+            _dichMatBang = new PointF((float)cho[0].X - hop[0].X, (float)cho[0].Y - hop[0].Y);
             VuaKhung();
         }
 
@@ -234,12 +235,13 @@ namespace NhaXuong.GiaoDien
 
         protected override void OnResize(EventArgs e) { base.OnResize(e); if (_cacBe != null) XepLai(); else VuaKhung(); }
         protected override void OnDoubleClick(EventArgs e) { base.OnDoubleClick(e); VuaKhung(); }
-        protected override void OnMouseDown(MouseEventArgs e) { base.OnMouseDown(e); _keo = e.Location; Focus(); }
-        protected override void OnMouseUp(MouseEventArgs e) { base.OnMouseUp(e); _keo = null; }
+        protected override void OnMouseDown(MouseEventArgs e) { base.OnMouseDown(e); Focus(); if (!BatDauKeoCua(e)) _keo = e.Location; }
+        protected override void OnMouseUp(MouseEventArgs e) { base.OnMouseUp(e); _keo = null; ThaCua(e); }
 
         protected override void OnMouseMove(MouseEventArgs e)
         {
             base.OnMouseMove(e);
+            if (DangKeoCua(e)) return;
             if (_keo is Point p)
             {
                 _x0 -= (e.X - p.X) / _k; _y0 += (e.Y - p.Y) / _k;
@@ -291,6 +293,7 @@ namespace NhaXuong.GiaoDien
                 }
             }
             finally { foreach (var p in bang.Values) p.Dispose(); }
+            VeKeoCua(g);
         }
 
         private void VeChu(Graphics g, HinhGdi h)

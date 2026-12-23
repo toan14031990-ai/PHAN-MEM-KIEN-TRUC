@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using NhaXuong.Core.GiaoDien;
+using NhaXuong.Core.KiemTra;
 using NhaXuong.Core.LuuTru;
 using NhaXuong.Core.MoHinh;
 using NhaXuong.Core.NhapNhanh;
@@ -227,6 +228,114 @@ namespace NhaXuong.Tests
             var kq = DungMoHinh.Dung(ct);
             Assert.True(kq.ThanhCong, string.Join("\n", kq.ThongBao.Select(t => t.ToString())));
             Assert.Equal(soNoc, kq.MoHinh!.KienTruc.Mai.Noc.Count);
+        }
+
+        // ── Kéo cửa xưởng trên khung xem trước ──
+
+        /// <summary>50 × 90 m, 3 tầng, 5 nhịp 10 m, 9 bước 10 m, cột áp sát tường 220.</summary>
+        private static CongTrinh Nha50x90() => DocGhiMoHinh.DocChuoi("""
+            {"schemaVersion":"1.6","thongTin":{"ten":"Thử"},"khoiNha":{"nhip":[9780,10000,10000,10000,9780],"chiaBuoc":{"chieuDaiTong":90000,"buocMongMuon":10000},
+             "baoChe":{"mepNgoaiDenTruc":220,"tinhPhuBi":true},"caoDoDinhCot":18000,"doDocMai":10,"nhieuTang":{"chieuCaoTang":[6000,6000,6000]}}}
+            """).CongTrinh!;
+        private static MoHinhDaDung DungTot(CongTrinh ct)
+        {
+            var kq = DungMoHinh.Dung(ct);
+            Assert.True(kq.ThanhCong, string.Join("\n", kq.ThongBao.Select(t => t.ToString())));
+            return kq.MoHinh!;
+        }
+        private static OTuongBao O(MoHinhDaDung m, string truc, string tu, int? o = null) => DoiCuaXuong.CacO(m).Single(x => x.Truc == truc && x.TuTruc == tu && x.O == o);
+        private static List<CuaDinhVi> CuaTrong(MoHinhDaDung m, OTuongBao o) =>
+            m.KienTruc.Cua.Where(c => c.Tang == 1 && c.Tuong?.Truc == o.Truc && (o.TheoX ? c.Tam.X : c.Tam.Y) is var s && s > o.A && s < o.B).ToList();
+
+        [Fact]
+        public void CuaCuonMatDoc_CanGiuaHaiTruc()
+        {
+            var m = DungTot(Nha50x90());
+            var ds = m.KienTruc.Cua.Where(c => c.LaCuaXe && c.Tuong!.Ngang).ToList();
+            Assert.Equal(2, ds.Count);
+            foreach (var c in ds) { var o = DoiCuaXuong.CacO(m).Single(x => x.TheoX && x.Truc == c.Tuong!.Truc && c.Tam.X > x.A && c.Tam.X < x.B); Assert.Equal((o.A + o.B) / 2, c.Tam.X, 0); }
+        }
+
+        [Fact]
+        public void KeoCua_SangGianKhac_CanGiua_CuaSoTuDoiCho()
+        {
+            var ct = Nha50x90(); var m = DungTot(ct);
+            var (cu, moi) = (O(m, "A", "3"), O(m, "A", "6"));
+            var c = CuaTrong(m, cu).Single(x => x.LaCuaXe);
+            Assert.Contains(CuaTrong(m, moi), x => x.Loai == LoaiCua.CuaSo);
+            var kq = DoiCuaXuong.Doi(ct, m, c, moi);
+            Assert.True(kq.ThanhCong, kq.ThongDiep); Assert.False(kq.CanChuY, kq.ThongDiep);
+
+            var m2 = DungTot(DocGhiMoHinh.DocChuoi(JsonTuyChon.Ghi(ct)).CongTrinh!); // lưu rồi mở lại vẫn còn
+            var c2 = CuaTrong(m2, moi).Single(x => x.LaCuaXe);
+            Assert.Equal((moi.A + moi.B) / 2, c2.Tam.X, 0);
+            Assert.DoesNotContain(CuaTrong(m2, moi), x => x.Loai == LoaiCua.CuaSo);
+            Assert.Contains(CuaTrong(m2, cu), x => x.Loai == LoaiCua.CuaSo);
+            Assert.Equal(m.KienTruc.Cua.Count(x => x.LaCuaXe), m2.KienTruc.Cua.Count(x => x.LaCuaXe));
+            Assert.Contains(m2.KienTruc.Nen.Ram, r => r.Cua == c2);
+
+            // Kéo tiếp rồi kéo về chỗ đầu: không còn chỗ dời nào được ghi.
+            Assert.True(DoiCuaXuong.Doi(ct, m2, c2, O(m2, "A", "5")).ThanhCong);
+            Assert.Single(ct.KienTruc!.DoiCuaCuon);
+            var m3 = DungTot(ct);
+            Assert.True(DoiCuaXuong.Doi(ct, m3, CuaTrong(m3, O(m3, "A", "5")).Single(x => x.LaCuaXe), O(m3, "A", "3")).ThanhCong);
+            Assert.Empty(ct.KienTruc.DoiCuaCuon);
+        }
+
+        [Fact]
+        public void KeoCua_GianVuong_BaoVaGiuCho()
+        {
+            var ct = Nha50x90(); var m = DungTot(ct);
+            var c = CuaTrong(m, O(m, "A", "3")).Single(x => x.LaCuaXe);
+            string truoc = JsonTuyChon.Ghi(ct);
+            var b = m.KienTruc.NhieuTang!.Buong.First();
+            var oThang = DoiCuaXuong.CacO(m).Where(o => o.TheoX && Math.Abs(o.ToaDoTruc - (b.Y0 + b.Y1) / 2) < 8000).First(o => o.A < b.X1 - 1 && o.B > b.X0 + 1);
+            var kq = DoiCuaXuong.Doi(ct, m, c, oThang);
+            Assert.False(kq.ThanhCong); Assert.Contains("buồng thang", kq.ThongDiep);
+            // Gian đang có cửa cuốn khác.
+            var khac = m.KienTruc.Cua.First(x => x.LaCuaXe && x != c && x.Tuong!.Ngang);
+            kq = DoiCuaXuong.Doi(ct, m, c, DoiCuaXuong.TimO(m, khac.Tam, 1000)!);
+            Assert.False(kq.ThanhCong); Assert.Contains("cửa khác", kq.ThongDiep);
+            Assert.Equal(truoc, JsonTuyChon.Ghi(ct));
+            // Gian giằng cột: vẫn dời nhưng nhắc.
+            var g = m.KetCau.GiangCotDs.First(x => x.Mat == "A");
+            var oGiang = DoiCuaXuong.CacO(m).First(o => o.Truc == "A" && Math.Abs((o.A + o.B - g.X0 - g.X1) / 2) < 1000);
+            kq = DoiCuaXuong.Doi(ct, m, c, oGiang);
+            Assert.True(kq.ThanhCong); Assert.True(kq.CanChuY); Assert.Contains("giằng cột", kq.ThongDiep);
+        }
+
+        [Fact]
+        public void KeoCua_DauHoiCoCotHoi_CanTrongO_CoNhac()
+        {
+            var ct = Nha50x90(); var m = DungTot(ct);
+            var c = CuaTrong(m, O(m, "A", "3")).Single(x => x.LaCuaXe);
+            var o = O(m, "1", "C", 2);
+            var kq = DoiCuaXuong.Doi(ct, m, c, o);
+            Assert.True(kq.ThanhCong, kq.ThongDiep); Assert.Contains("cột hồi", kq.ThongDiep);
+            Assert.Single(CuaTrong(DungTot(ct), o), x => x.LaCuaXe);
+        }
+
+        [Fact]
+        public void KeoCua_CuaKhaiBao_DoiTrucMoc()
+        {
+            var ct = Doc(Path.Combine(TroGiup.ThuMucMau, "mau1_thep_1nhip_24x72.json"));
+            ct.KienTruc = new KienTruc { TuDongBoTriCua = true, Cua = { new CuaKhaiBaoKt { Loai = LoaiCua.CuaCuon, Rong = 4000, Cao = 4500, Truc = "A", TuTruc = "3", KhoangCach = 2500 } } };
+            var m = DungTot(ct); var c = m.KienTruc.Cua.Single(x => x.LaCuaXe && x.Tuong!.Ngang);
+            var kq = DoiCuaXuong.Doi(ct, m, c, O(m, "B", "5"));
+            Assert.True(kq.ThanhCong, kq.ThongDiep);
+            Assert.Equal(("B", "5", 3000d), (ct.KienTruc.Cua[0].Truc, ct.KienTruc.Cua[0].TuTruc, ct.KienTruc.Cua[0].KhoangCach!.Value));
+        }
+
+        [Fact]
+        public void DoiKichThuocNha_ChoDoiKhongConThiBaoVaGiuCuaCu()
+        {
+            var ct = Nha50x90(); var m = DungTot(ct);
+            Assert.True(DoiCuaXuong.Doi(ct, m, CuaTrong(m, O(m, "A", "3")).Single(x => x.LaCuaXe), O(m, "A", "7")).ThanhCong);
+            ct.KhoiNha.ChiaBuoc!.ChieuDaiTong = 50000;
+            var kq = DungMoHinh.Dung(ct);
+            Assert.True(kq.ThanhCong);
+            Assert.Contains(kq.ThongBao, t => t.MucDo == MucDo.CanhBao && t.DuongDan == "kienTruc.doiCuaCuon[0]");
+            Assert.Single(CuaTrong(kq.MoHinh!, O(kq.MoHinh!, "A", "3")), x => x.LaCuaXe);
         }
 
         // ── Tờ tổng hợp của khung xem trước ──
