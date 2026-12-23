@@ -51,7 +51,6 @@ namespace NhaXuong.CaiDat
             _lam.FlatAppearance.BorderSize = 0;
             _dong.FlatAppearance.BorderColor = Color.FromArgb(196, 206, 214);
             Controls.AddRange(new Control[] { _tieuDe, _noiDung, _lam, _dong });
-            AcceptButton = _lam;
             CancelButton = _dong;
             _dong.Click += (_, _) => Close();
             _lam.Click += async (_, _) => await Lam();
@@ -71,6 +70,9 @@ namespace NhaXuong.CaiDat
                 _lam.Text = "Cài đặt";
             }
         }
+
+        // Bỏ qua phím Enter: người mở bộ cài bằng Enter mà giữ phím hơi lâu sẽ cài luôn, chưa kịp đọc. Bàn phím vẫn dùng được Tab, phím cách, Esc.
+        protected override bool ProcessDialogKey(Keys phim) => (phim & Keys.KeyCode) == Keys.Enter || base.ProcessDialogKey(phim);
 
         private async Task Lam()
         {
