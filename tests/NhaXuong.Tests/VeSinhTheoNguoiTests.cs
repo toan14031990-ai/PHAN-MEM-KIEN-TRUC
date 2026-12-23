@@ -86,9 +86,22 @@ namespace NhaXuong.Tests
                 bool Cham(double x0, double y0, double x1, double y1) => x1 > k.X0 + 1 && x0 < k.X1 - 1 && y1 > k.Y0 + 1 && y0 < k.Y1 - 1;
                 Assert.DoesNotContain(m.Cot, c => Cham(c.X - c.KichThuocX / 2, c.Y - c.KichThuocY / 2, c.X + c.KichThuocX / 2, c.Y + c.KichThuocY / 2));
                 Assert.DoesNotContain(kt.NhieuTang?.Buong ?? new List<BuongThangDinhVi>(), b => Cham(b.X0, b.Y0, b.X1, b.Y1));
-                Assert.DoesNotContain(kt.Cua.Where(c => c.Tuong!.Loai == LoaiTuong.BaoChe), c => c.Tuong!.Truc == k.Truc && c.CaoDoBau < 3000 && c.Tam.X + c.Rong / 2 > k.X0 + 1 && c.Tam.X - c.Rong / 2 < k.X1 - 1);
+                Assert.DoesNotContain(kt.Cua.Where(c => c.Tuong!.Loai == LoaiTuong.BaoChe), c => c.Tuong!.Truc == k.Truc && c.CaoDoBau < 3000 && !c.Nguon.EndsWith("(ô thoáng)") && c.Tam.X + c.Rong / 2 > k.X0 + 1 && c.Tam.X - c.Rong / 2 < k.X1 - 1);
                 Assert.DoesNotContain(kt.KhuVeSinh.Where(q => q != k), q => Cham(q.X0, q.Y0, q.X1, q.Y1));
             }
+        }
+
+        [Fact]
+        public void MoiPhongCoOThoangTrenCao_MoiTang()
+        {
+            var kt = Dung(Nha(160, 120)).KienTruc;
+            foreach (var p in kt.Phong.Where(p => p.LaWc))
+            {
+                var o = kt.Cua.Where(c => c.Tang == p.Tang && c.Tuong!.Loai == LoaiTuong.BaoChe && c.Tam.X > p.X0 && c.Tam.X < p.X1 && Math.Abs(c.Tam.Y - (p.Y0 + p.Y1) / 2) < 5000).ToList();
+                Assert.NotEmpty(o);
+                Assert.All(o, c => { Assert.Equal(LoaiCua.Louver, c.Loai); Assert.True(c.CaoDoBau >= 2000); Assert.True(c.Tam.X - c.Rong / 2 > p.X0 + 99 && c.Tam.X + c.Rong / 2 < p.X1 - 99); });
+            }
+            Assert.Empty(Dung(Nha(0, 0)).KienTruc.Cua.Where(c => c.Nguon.Contains("ô thoáng")));
         }
 
         [Fact]

@@ -203,6 +203,31 @@ namespace NhaXuong.Core.QuyTac
             return kq;
         }
 
+        /// <summary>Ô thoáng (chớp thông gió) của phòng vệ sinh, mm: bậu trên đầu vách compact để kín đáo; phòng dài thì cứ 3 m một ô.</summary>
+        private const double RongOThoang = 1200, CaoOThoang = 600, BauOThoang = 2200, BauOThoangToiThieu = 2000, BuocOThoang = 3000;
+
+        /// <summary>Mỗi phòng vệ sinh theo số người có ô thoáng trên cao ở tường ngoài, mọi tầng. Chạy sau khi cửa sổ đã lặp lên các tầng.</summary>
+        private void ThongGioWc()
+        {
+            foreach (var r in _kq.Phong.Where(p => p.ThietBiWc != null).ToList())
+            {
+                var khu = _kq.KhuVeSinh.First(k => r.X0 >= k.X0 && r.X1 <= k.X1 && r.Y0 >= k.Y0 - 1 && r.Y1 <= k.Y1 + 1);
+                var w = TuongMat(_mat.First(m => m.Truc == khu.Truc), (r.X0 + r.X1) / 2);
+                if (w == null || !w.CoTang(r.Tang)) continue;
+                double a = r.X0 + DayVachWc / 2, dai = r.X1 - r.X0 - DayVachWc, bau = Math.Min(BauOThoang, DinhCuaToiDa(r.Tang, true) - CaoOThoang);
+                if (bau < BauOThoangToiThieu) { _tb.CanhBao(PathWc, $"Tầng {r.Tang}, {r.Ten}: tường thấp, không đủ chỗ cho ô thoáng trên cao. Cần quạt hút."); continue; }
+                int n = Math.Max(1, (int)Math.Round(dai / BuocOThoang));
+                for (int i = 0; i < n; i++)
+                {
+                    double s = Math.Round(a + dai * (2 * i + 1) / (2 * n));
+                    // Cửa sổ người dùng tự đặt ở đây thì đã có thông gió.
+                    if (_kq.Cua.Any(c => c.Tang == r.Tang && c.Tuong == w && Math.Abs(c.Tam.X - s) < (c.Rong + RongOThoang) / 2 + 100)) continue;
+                    var o = TaoCua(LoaiCua.Louver, RongOThoang, CaoOThoang, bau, w, s, r.Tang, PathWc + " (ô thoáng)", true);
+                    o.ViTri = $"{(r.Tang > 1 ? $"tầng {r.Tang}, " : "")}ô thoáng khu vệ sinh WC{khu.Thu}, {r.Ten}";
+                }
+            }
+        }
+
         private void DungMotKhuWc(int thu, SoThietBiVeSinh so, Mat m, double x0)
         {
             const double v = DayVachWc;

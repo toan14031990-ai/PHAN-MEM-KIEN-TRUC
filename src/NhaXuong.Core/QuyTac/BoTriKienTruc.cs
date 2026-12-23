@@ -70,6 +70,7 @@ namespace NhaXuong.Core.QuyTac
             bool tuDong = _kt.TuDongBoTriCua ?? _kt.Cua.Count == 0;
             if (tuDong) TuDongBoTriCua();
             LapCuaSoNhieuTang();
+            ThongGioWc();
             ChieuSangBuongThang();
             DungMai();
             CaoTuongThuHoi();
