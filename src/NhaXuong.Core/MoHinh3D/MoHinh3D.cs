@@ -219,6 +219,9 @@ namespace NhaXuong.Core.MoHinh3D
         public double ZBau { get; set; }
         public double DayTuong { get; set; }
         public int TangSo { get; set; } = 1;
+        /// <summary>Số cánh và phía bản lề như trên mặt bằng, mặt đứng (phía bản lề kể theo <see cref="HuongTuong"/>).</summary>
+        public bool HaiCanh { get; set; }
+        public BanLeCua BanLe { get; set; }
         public bool LaCuaDi => Nhom == NhomPhanTu.CuaDi;
     }
 

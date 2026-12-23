@@ -1,0 +1,119 @@
+module NhaXuongDung
+  MM = 1.0 / 25.4
+
+  def self.diem(vong)
+    kq = []
+    vong.each_slice(3) { |x, y, z| kq << Geom::Point3d.new(x * MM, y * MM, z * MM) }
+    kq
+  end
+
+  def self.them_mat(ents, vong, vat_lieu)
+    ngoai = diem(vong[0])
+    mat = ents.add_face(ngoai)
+    return 0 if mat.nil?
+    vong[1..-1].each do |lo|
+      f = ents.add_face(diem(lo))
+      f.erase! if f && f.valid? && f != mat
+    end
+    # add_face có thể lật mặt: so với pháp tuyến của vòng ngoài.
+    n = phap_tuyen(ngoai)
+    mat.reverse! if mat.normal.dot(n) < 0
+    mat.material = vat_lieu
+    mat.back_material = vat_lieu
+    1
+  end
+
+  def self.phap_tuyen(d)
+    x = y = z = 0.0
+    d.each_with_index do |a, i|
+      b = d[(i + 1) % d.length]
+      x += (a.y - b.y) * (a.z + b.z)
+      y += (a.z - b.z) * (a.x + b.x)
+      z += (a.x - b.x) * (a.y + b.y)
+    end
+    Geom::Vector3d.new(x, y, z)
+  end
+
+  def self.lam_mem(ents)
+    ents.grep(Sketchup::Edge).each do |e|
+      next unless e.faces.length == 2
+      goc = e.faces[0].normal.angle_between(e.faces[1].normal)
+      if goc < 1.1
+        e.soft = true
+        e.smooth = true
+      end
+    end
+  end
+
+  def self.phep_dat(t)
+    Geom::Transformation.axes(
+      Geom::Point3d.new(t[9] * MM, t[10] * MM, t[11] * MM),
+      Geom::Vector3d.new(t[0], t[1], t[2]), Geom::Vector3d.new(t[3], t[4], t[5]), Geom::Vector3d.new(t[6], t[7], t[8])
+    )
+  end
+
+  def self.dung(model)
+    d = NhaXuongDuLieu
+    loi = 0
+    model.start_operation('Dựng nhà xưởng', true)
+    vat_lieu = d::VAT_LIEU.map do |ten, r, g, b, duc|
+      m = model.materials.add(ten)
+      m.color = Sketchup::Color.new(r, g, b)
+      m.alpha = duc if duc < 1
+      m
+    end
+    # Khuôn con luôn đứng trước khuôn chứa nó.
+    khuon = []
+    d::KHUON.each do |ten, mo_ta, khoi, con|
+      k = model.definitions.add(ten)
+      k.description = mo_ta
+      khoi.each do |ten_khoi, vl, tron, mat|
+        if khoi.length == 1 && con.empty?
+          ents = k.entities
+        else
+          nhom = k.entities.add_group
+          nhom.name = ten_khoi
+          ents = nhom.entities
+        end
+        mat.each { |v| loi += 1 if them_mat(ents, v, vat_lieu[vl]) == 0 }
+        lam_mem(ents) if tron
+      end
+      con.each { |i, ten_con, t| k.entities.add_instance(khuon[i], phep_dat(t)).name = ten_con }
+      khuon << k
+    end
+    tag = {}
+    d::BAN_SAO.each do |i, ten, t, nhan|
+      tag[nhan] ||= model.layers.add(nhan)
+      b = model.active_entities.add_instance(khuon[i], phep_dat(t))
+      b.name = ten
+      b.layer = tag[nhan]
+    end
+    # Móng, cọc nằm dưới sân: tắt sẵn cho gọn, bật lại ở bảng Tags.
+    tag['Móng'].visible = false if tag['Móng']
+    model.commit_operation
+    puts "NhaXuong: #{khuon.length} component, #{d::BAN_SAO.length} bản sao, #{loi} mặt lỗi."
+    loi
+  end
+
+  def self.chay
+    model = Sketchup.active_model
+    # Mở bằng tệp .bat: đợi người dùng chọn mẫu ở màn hình chào rồi mới dựng.
+    return UI.start_timer(1, false) { chay } if model.nil?
+    loi = dung(model)
+    model.active_view.zoom_extents
+    skp = ENV['NHAXUONG_SKP']
+    ENV.delete('NHAXUONG_SKP')
+    da_luu = false
+    if skp && !skp.empty?
+      skp = skp.dup.force_encoding('UTF-8') unless skp.encoding == Encoding::UTF_8
+      da_luu = !File.exist?(skp) && model.save(skp)
+    end
+    tin = "Đã dựng xong mô hình #{NhaXuongDuLieu::TEN}."
+    tin += " Đã lưu #{skp}." if da_luu
+    tin += " Tệp #{skp} đã có sẵn nên chưa lưu, hãy chọn File > Save As." if skp && !da_luu
+    tin += " Có #{loi} mặt không dựng được." if loi > 0
+    UI.messagebox(tin)
+  end
+end
+
+UI.start_timer(1, false) { NhaXuongDung.chay }

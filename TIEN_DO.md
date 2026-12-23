@@ -1,5 +1,12 @@
 # TIẾN ĐỘ
 
+## Mô hình SketchUp có component, cửa, kính, thang, vách WC (23/12/2026)
+
+- Lệnh `nhaxuong sketchup`: ra `.bat` + `.rb` (SketchUp tự dựng, component dùng chung, tag, vật liệu) và `.dae` để nhập tay.
+- Cửa, cửa sổ, cửa cuốn, louver theo nét chi tiết của bản vẽ; kính trong; tôn sóng, nẹp góc, máng xối, mái hiên, thang lên mái; tường văn phòng có lớp trát 20 mm phủ dầm, cột.
+- Cầu thang đủ mọi vế, chiếu nghỉ, lan can; vách ngăn và cửa buồng WC.
+- Hạn chế: chưa mở thử trong SketchUp thật; hộp thoại chưa có nút xuất; chưa có thiết bị vệ sinh, ốp mặt đứng, ray cầu trục, bản mã, bu lông.
+
 ## Giao diện gọn: một trang nhập cho kiến trúc nhà xưởng (23/12/2026)
 
 - Hộp thoại mở lên chỉ còn một trang: loại cột, dài, rộng, số tầng, chiều cao tầng, bước cột, nhịp, độ dốc mái, tường bao ngoài (dày × cao), tôn hoặc panel phía trên, cỡ cửa cuốn / cửa đi / cửa sổ, tên công trình.

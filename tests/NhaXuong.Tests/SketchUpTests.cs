@@ -1,0 +1,169 @@
+using System;
+using System.Collections.Generic;
+using System.IO;
+using System.Linq;
+using System.Xml.Linq;
+using NhaXuong.Core.KetCau;
+using NhaXuong.Core.LuuTru;
+using NhaXuong.Core.MoHinh;
+using NhaXuong.Core.MoHinh3D;
+using NhaXuong.Core.QuyTac;
+using NhaXuong.SketchUp;
+using Xunit;
+
+namespace NhaXuong.Tests
+{
+    /// <summary>Mô hình cho SketchUp: khối kín, component dùng chung, kính trong, có thang và vách WC. Chưa thay được việc mở thử trong SketchUp thật.</summary>
+    public class SketchUpTests
+    {
+        private const string Mau2Tang = "mau5_btct_2tang_78x33.json";
+        private static MoHinhDaDung Dung(string tep, Action<CongTrinh>? sua = null)
+        {
+            var ct = DocGhiMoHinh.DocTep(Path.Combine(TroGiup.ThuMucMau, tep)).CongTrinh!;
+            sua?.Invoke(ct);
+            var kq = DungMoHinh.Dung(ct);
+            Assert.True(kq.ThanhCong);
+            return kq.MoHinh!;
+        }
+        private static void ThemWc(CongTrinh ct) => (ct.KienTruc ??= new()).VeSinhTheoNguoi = new VeSinhTheoNguoiKhaiBao { SoNam = 60, SoNu = 60 };
+        private static CanhSketchUp Canh(string tep) => DungCanh.Dung(Dung(tep));
+        private static CanhSketchUp CanhCoWc() => DungCanh.Dung(Dung(Mau2Tang, ThemWc));
+        private static IEnumerable<BanSaoSk> MoiBanSao(CanhSketchUp c) => c.BanSao.Concat(c.Khuon.SelectMany(k => k.Con));
+
+        [Theory]
+        [InlineData("mau1_thep_1nhip_24x72.json")]
+        [InlineData("mau3_btct_18x54_van_phong.json")]
+        [InlineData("mau4_thep_3tang_70x180.json")]
+        [InlineData("xuong_55x98_van_phong_ngoai.json")]
+        [InlineData(Mau2Tang)]
+        public void Moi_khoi_kin_mat_phang_phap_tuyen_ra_ngoai(string tep)
+        {
+            foreach (var k in Canh(tep).Khuon)
+                foreach (var h in k.Khoi)
+                {
+                    var canh = new Dictionary<((double, double, double), (double, double, double)), int>();
+                    double theTich = 0;
+                    static (double, double, double) M(Diem3 p) => (Math.Round(p.X, 2) + 0.0, Math.Round(p.Y, 2) + 0.0, Math.Round(p.Z, 2) + 0.0);
+                    foreach (var m in h.Mat)
+                    {
+                        var n = m.PhapTuyen; var g = m.Vong[0];
+                        foreach (var vong in new[] { m.Vong }.Concat(m.Lo))
+                            for (int i = 0; i < vong.Count; i++)
+                            {
+                                var a = vong[i]; var b = vong[(i + 1) % vong.Count];
+                                Assert.True(Math.Abs((a - g).Nhan(n)) < 0.05, $"{k.Ten}/{h.Ten}: mặt không phẳng");
+                                canh[(M(a), M(b))] = canh.TryGetValue((M(a), M(b)), out var c) ? c + 1 : 1;
+                                theTich += (a - g).Cheo(b - g).Nhan(n) * g.Nhan(n) / 6;
+                            }
+                    }
+                    // Kín: mỗi cạnh có đúng một mặt đi xuôi và một mặt đi ngược.
+                    Assert.True(canh.All(c => c.Value == 1 && canh.ContainsKey((c.Key.Item2, c.Key.Item1))), $"{k.Ten}/{h.Ten}: khối hở");
+                    Assert.True(theTich > 0, $"{k.Ten}/{h.Ten}: mặt lộn trong ra ngoài");
+                }
+        }
+
+        [Fact]
+        public void Ban_sao_la_he_truc_thuan_khong_bi_soi_guong()
+        {
+            foreach (var b in MoiBanSao(CanhCoWc()))
+            {
+                Assert.True((b.X.Cheo(b.Y) - b.Z).DoDai < 1e-6, b.Ten);
+                Assert.Equal(1, b.X.DoDai, 6); Assert.Equal(1, b.Y.DoDai, 6);
+            }
+        }
+
+        [Fact]
+        public void Cau_kien_giong_nhau_dung_chung_component()
+        {
+            var m = Dung(Mau2Tang); var c = DungCanh.Dung(m);
+            // Cùng ký hiệu, cùng loại tường thì cùng một component; số component cửa không vượt số cửa.
+            var cua = c.BanSao.Where(b => b.Nhan.StartsWith("Cửa", StringComparison.Ordinal)).ToList();
+            Assert.True(cua.Count >= m.KienTruc.Cua.Count);
+            Assert.True(cua.Select(b => b.Khuon).Distinct().Count() < cua.Count / 2);
+            var cot = c.BanSao.Where(b => b.Nhan == "Cột").ToList();
+            Assert.True(cot.Select(b => b.Khuon).Distinct().Count() <= cot.Count / 3);
+            Assert.Equal(c.Khuon.Count, c.Khuon.Select(k => k.Ten).Distinct().Count());
+        }
+
+        [Fact]
+        public void Kinh_trong_va_moi_vat_lieu_duoc_khai_bao()
+        {
+            var c = CanhCoWc();
+            var kinh = c.VatLieu.Values.Where(v => v.Ten.StartsWith("Kính", StringComparison.Ordinal)).ToList();
+            Assert.NotEmpty(kinh);
+            Assert.All(kinh, v => Assert.InRange(v.Duc, 0.1, 0.7));
+            Assert.All(c.Khuon.SelectMany(k => k.Khoi), h => Assert.True(c.VatLieu.ContainsKey(h.VatLieu), h.VatLieu));
+        }
+
+        [Fact]
+        public void Co_cau_thang_vach_ngan_va_cua_buong_WC()
+        {
+            var m = Dung(Mau2Tang, ThemWc);
+            var c = DungCanh.Dung(m);
+            Assert.Equal(m.KienTruc.CauThang.Count, c.BanSao.Count(b => b.Nhan == "Cầu thang"));
+            Assert.NotEmpty(m.KienTruc.CuaBuong);
+            Assert.Equal(m.KienTruc.CuaBuong.Count, c.BanSao.Count(b => b.Ten.StartsWith("Cửa buồng WC", StringComparison.Ordinal)));
+            Assert.Contains(c.BanSao, b => b.Ten.StartsWith("Vách WC", StringComparison.Ordinal));
+            Assert.Contains(c.ChuaXuat, s => s.Contains("Thiết bị vệ sinh"));
+        }
+
+        [Fact]
+        public void Thang_nhieu_dot_ve_nao_cung_co_tay_vin()
+        {
+            var m = Dung(Mau2Tang);
+            var c = DungCanh.Dung(m);
+            var thang = m.KienTruc.CauThang.First(t => t.Ve.Count >= 4);
+            var k = c.BanSao.First(b => b.Nhan == "Cầu thang" && b.Ten.StartsWith(thang.Ma + " ", StringComparison.Ordinal)).Khuon;
+            var tayVin = k.Khoi.Where(h => h.Ten == "Tay vịn").Select(h => (Min: h.Mat.SelectMany(q => q.Vong).Min(p => p.Z), Max: h.Mat.SelectMany(q => q.Vong).Max(p => p.Z))).ToList();
+            foreach (var v in thang.Ve)
+            {
+                // Tay vịn cao đúng CaoLanCan tính từ mũi bậc đầu và mũi bậc cuối của chính vế đó.
+                double dau = v.ZBac[0] - thang.ZChan + thang.CaoLanCan, cuoi = v.Z1 - thang.ZChan + thang.CaoLanCan;
+                Assert.Contains(tayVin, t => Math.Abs(t.Min - dau) < 80 && Math.Abs(t.Max - cuoi) < 80);
+            }
+        }
+
+        [Fact]
+        public void Tep_dae_dung_cu_phap_va_dung_chung_khuon()
+        {
+            var c = CanhCoWc();
+            var x = XDocument.Parse(GhiDae.Ghi(c, new DateTime(2026, 1, 1)));
+            XNamespace ns = "http://www.collada.org/2005/11/COLLADASchema";
+            Assert.Equal("Z_UP", x.Descendants(ns + "up_axis").Single().Value);
+            var ma = new HashSet<string>(x.Descendants().Attributes("id").Select(a => a.Value));
+            Assert.Equal(x.Descendants().Attributes("id").Count(), ma.Count);
+            Assert.All(x.Descendants().Attributes("url").Concat(x.Descendants().Attributes("target")).Where(a => a.Value.StartsWith("#", StringComparison.Ordinal)), a => Assert.Contains(a.Value.Substring(1), ma));
+            Assert.Equal(c.Khuon.Count, x.Descendants(ns + "library_nodes").Single().Elements(ns + "node").Count());
+            foreach (var p in x.Descendants(ns + "polylist"))
+            {
+                int dinh = p.Element(ns + "vcount")!.Value.Split(new[] { ' ' }, StringSplitOptions.RemoveEmptyEntries).Sum(int.Parse);
+                Assert.Equal(dinh, p.Element(ns + "p")!.Value.Split(new[] { ' ' }, StringSplitOptions.RemoveEmptyEntries).Length);
+            }
+        }
+
+        [Fact]
+        public void Mat_co_lo_chia_thanh_manh_loi_du_dien_tich()
+        {
+            var bien = new Diem3[] { new(0, 0, 0), new(6000, 0, 0), new(6000, 0, 3500), new(3000, 0, 4000), new(0, 0, 3500) };
+            var lo = new Diem3[] { new(1000, 0, 900), new(2500, 0, 900), new(2500, 0, 2100), new(1000, 0, 2100) };
+            var k = CanhSketchUp.Keo("Tường", "x", bien, new Diem3(0, 200, 0), new[] { lo });
+            static double S(List<Diem3> v) { double s = 0; for (int i = 1; i + 1 < v.Count; i++) s += (v[i] - v[0]).Cheo(v[i + 1] - v[0]).DoDai / 2; return s; }
+            foreach (var m in k.Mat.Take(2))
+            {
+                var manh = CanhSketchUp.ChiaLoi(m);
+                Assert.Equal(6000 * 3500 + 6000 * 500 / 2 - 1500 * 1200, manh.Sum(S), 0);
+                Assert.All(manh, v => Assert.True(CanhSketchUp.PhapTuyen(v).Nhan(m.PhapTuyen) > 0.999));
+            }
+        }
+
+        [Fact]
+        public void Tep_ruby_va_bat()
+        {
+            string rb = GhiRuby.Ghi(CanhCoWc());
+            Assert.Contains("Cầu thang", rb);
+            string bat = GhiRuby.GhiBat("nha_mau");
+            Assert.All(bat, ch => Assert.True(ch < 128));
+            Assert.Contains("nha_mau.rb", bat);
+        }
+    }
+}
