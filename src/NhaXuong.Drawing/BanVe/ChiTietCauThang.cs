@@ -471,7 +471,7 @@ namespace NhaXuong.Drawing.BanVe
                     };
                     // Chừa chỗ cho mã cửa ghi sát mép ngoài vách, ở mọi tỷ lệ.
                     double vK = Math.Min(hh.V0 + 150, hop.Y0 - 10 * hh.TyLe), uK = Math.Min(hh.U0 + 150, hop.X0 - 10 * hh.TyLe);
-                    double vTong = Math.Min(hh.V0 - 6 * hh.TyLe, vK - 5.5 * hh.TyLe), uTong = Math.Min(hh.U0 - 6 * hh.TyLe, uK - 5.5 * hh.TyLe);
+                    double vTong = Math.Min(hh.V0 - 6 * hh.TyLe, vK - 9 * hh.TyLe), uTong = Math.Min(hh.U0 - 6 * hh.TyLe, uK - 9 * hh.TyLe);
                     KichThuoc(true, nx, vK, NhanVe(true));
                     if (nx.Count > 2) KichThuoc(true, new List<double> { nx.First(), nx.Last() }, vTong);
                     KichThuoc(false, ny, uK, NhanVe(false));
