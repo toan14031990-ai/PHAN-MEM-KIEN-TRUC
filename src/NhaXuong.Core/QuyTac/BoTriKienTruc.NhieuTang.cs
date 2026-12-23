@@ -299,17 +299,36 @@ namespace NhaXuong.Core.QuyTac
 
             var doc0 = _mat.First(m => m.Truc == doc[0].Ten);
             var docN = _mat.First(m => m.Truc == doc[doc.Count - 1].Ten);
-            int so = 0;
+            kq.CachHaiLoiRa = cachToiThieu;
             var daDung = new HashSet<int>();
-            foreach (var (m, phia) in new[] { (doc0, 1), (docN, -1) })
+            // Thang người dùng dời được đặt trước để giữ chỗ; không đặt được thì về chỗ phần mềm tự chọn.
+            var viec = Enumerable.Range(0, k1).Select(j => (M: doc0, Phia: 1, J: j)).Concat(Enumerable.Range(0, k2).Select(j => (M: docN, Phia: -1, J: j))).Select((x, i) => (x.M, x.Phia, x.J, So: i)).ToList();
+            foreach (var x in viec.OrderBy(x => _kt.DoiBuongThang.Any(d => d.Ma == $"TN{x.So + 1}") ? 0 : 1))
+            {
+                double muc = theoMau ? (x.Phia > 0 ? L : 2.5 * L / (ngang.Count - 1)) : soLe ? (x.Phia > 0 ? L / 4 : 3 * L / 4) : L * (2 * x.J + 1) / (2 * (x.Phia > 0 ? k1 : k2));
+                int iDoi = _kt.DoiBuongThang.FindIndex(d => d.Ma == $"TN{x.So + 1}");
+                if (iDoi >= 0)
+                {
+                    var d = _kt.DoiBuongThang[iDoi];
+                    int o = ngang.FindIndex(t => t.Ten == d.SangTuTruc);
+                    if ((d.SangTruc == doc0.Truc || d.SangTruc == docN.Truc) && o >= 0 && o < ngang.Count - 1
+                        && DatThang(d.SangTruc == doc0.Truc ? doc0 : docN, d.SangTruc == doc0.Truc ? 1 : -1, 0, x.So, o)) continue;
+                    _tb.CanhBao($"kienTruc.doiBuongThang[{iDoi}]", $"Không dời được buồng thang {d.Ma} sang trục {d.SangTruc}, gian bắt đầu từ trục {d.SangTuTruc}: gian không đủ chỗ giữa hai cột, vướng thang hoặc dốc xe khác. Thang về chỗ phần mềm bố trí.");
+                }
+                DatThang(x.M, x.Phia, muc, x.So, null);
+            }
+            int SoThu(string ma) => int.Parse(ma.Substring(2));
+            _thangXuong.Sort((a, b) => SoThu(a.Ma).CompareTo(SoThu(b.Ma)));
+            var bo = kq.Buong.Where(b => !b.LaThangMay).OrderBy(b => SoThu(b.Ma)).ToList();
+            kq.Buong.RemoveAll(b => !b.LaThangMay); kq.Buong.AddRange(bo);
+
+            // Đặt một buồng thang vào gian gần hoành độ muc nhất, hoặc đúng gian chiO. Trả về false khi không có chỗ.
+            bool DatThang(Mat m, int phia, double muc, int so, int? chiO)
             {
                 var tuong = _kq.Tuong.FirstOrDefault(w => w.Loai == LoaiTuong.BaoChe && w.Truc == m.Truc);
                 double dayBao = tuong?.Day ?? 200, yMat = m.ToaDoTruc + phia * (-bc + dayBao);  // mặt trong tường bao
                 const double V = QuyTacNhieuTang.DayVachThang;
-                int kMat = phia > 0 ? k1 : k2;
-                for (int j = 0; j < kMat; j++)
                 {
-                    double muc = theoMau ? (phia > 0 ? L : 2.5 * L / (ngang.Count - 1)) : soLe ? (phia > 0 ? L / 4 : 3 * L / 4) : L * (2 * j + 1) / (2 * kMat);
                     bool TrungDocXe(double a, double b) => kq.DocXe is DocXeDinhVi dx && dx.Truc == m.Truc && dx.Doan.Any(sd => sd.LaSan && Math.Min(sd.X0, sd.X1) < b && Math.Max(sd.X0, sd.X1) > a);
                     // Ô đang có trên bản vẽ người dùng nhập lại được xét trước.
                     string? oGhim = _kt.SuaTay?.OThang is { } og && so < og.Count ? og[so] : null;
@@ -325,7 +344,7 @@ namespace NhaXuong.Core.QuyTac
                     foreach (int ii in Enumerable.Range(0, ngang.Count - 1).OrderBy(UuTien).ThenBy(ii => Math.Abs((ngang[ii].ToaDo + ngang[ii + 1].ToaDo) / 2 - muc)))
                     {
                         double t0 = ngang[ii].ToaDo, t1 = ngang[ii + 1].ToaDo;
-                        if (DaDungO(ii) || TrungDocXe(t0, t1)) continue;
+                        if ((chiO != null && ii != chiO) || DaDungO(ii) || TrungDocXe(t0, t1)) continue;
                         double fa = t0, fb = t1;
                         foreach (var q in _cot.Where(q => Math.Abs(q.Y - m.ToaDoTruc) < 1500))
                         {
@@ -358,7 +377,7 @@ namespace NhaXuong.Core.QuyTac
                         foreach (int ii in Enumerable.Range(0, Math.Max(0, ngang.Count - so1)).OrderBy(UuTien).ThenBy(ii => Math.Abs((ngang[ii].ToaDo + ngang[ii + so1].ToaDo) / 2 - muc)))
                         {
                             double t0 = ngang[ii].ToaDo, t1 = ngang[ii + so1].ToaDo, xm = (t0 + t1) / 2;
-                            if (Enumerable.Range(ii, so1).Any(DaDungO) || TrungDocXe(t0, t1) || t1 - t0 - 2 * 600 < dai + 2 * V) continue;
+                            if ((chiO is int co && (co < ii || co >= ii + so1)) || Enumerable.Range(ii, so1).Any(DaDungO) || TrungDocXe(t0, t1) || t1 - t0 - 2 * 600 < dai + 2 * V) continue;
                             lui = 0;
                             foreach (var q in _cot.Where(q => q.X > t0 + 1 && q.X < t1 - 1 && Math.Abs(q.Y - m.ToaDoTruc) < 1500))
                                 lui = Math.Max(lui, (q.Y - yMat) * phia + q.KichThuocY / 2 + 100);
@@ -367,6 +386,7 @@ namespace NhaXuong.Core.QuyTac
                             chon = ii; soO = so1; yM = y; xa = xm - dai / 2; xb = xm + dai / 2;
                             break;
                         }
+                    if (chon < 0 && chiO != null) return false;
                     if (chon < 0 || soO > 1)
                     {
                         double can = BuocCotChoThang(_ct, _qt, _q), buocMax = ngang.Zip(ngang.Skip(1), (a, b) => b.ToaDo - a.ToaDo).Max(), tong = L + 2 * ChiaBuoc.LuiTrucBien(_ct.KhoiNha);
@@ -375,11 +395,11 @@ namespace NhaXuong.Core.QuyTac
                             + (nBuoc > 0 ? $", ví dụ chia {DinhDang.Met(tong)} thành {nBuoc} bước × {DinhDang.Met(tong / nBuoc)}." : "; nhà ngắn hơn một bước cột như vậy.")
                             + (chon >= 0 ? $" Hiện thang chiếm {soO} bước {ngang[chon].Ten}–{ngang[chon + soO].Ten}, lùi vào trong qua mép cột." : ""));
                     }
-                    if (chon < 0) { _tb.CanhBao(p, $"Không tìm được chỗ đủ dài ({DinhDang.Mm(dai + 2 * V)}) để đặt buồng thang ở mặt trục {m.Truc}."); continue; }
+                    if (chon < 0) { _tb.CanhBao(p, $"Không tìm được chỗ đủ dài ({DinhDang.Mm(dai + 2 * V)}) để đặt buồng thang ở mặt trục {m.Truc}."); return false; }
                     for (int o = 0; o < soO; o++) daDung.Add((chon + o) * 2 + (phia > 0 ? 0 : 1));
 
                     // Vế thang song song mặt dọc (U theo X), vế lên sát tường bao.
-                    string ma = "TN" + (++so);
+                    string ma = "TN" + (so + 1);
                     double xaCua = xa, xbCua = xb;   // cửa đứng yên khi người dùng dời vách đầu buồng thang
                     var (mauT, rongT, sDauT, hoNghi) = (mau, rong, sDau, 0.0);
                     if (_kt.SuaTay?.BuongThang.FirstOrDefault(b => b.Ma == ma) is { } sb)
@@ -430,6 +450,7 @@ namespace NhaXuong.Core.QuyTac
                         int hs = dauNho ? 1 : -1;
                         CuaSoBuongThang(bt, wb, xCua + hs * (rCua / 2 + QuyTacNhieuTang.CachCuaSoThang), hs, 1, p);
                     }
+                    return true;
                 }
             }
         }
@@ -584,6 +605,13 @@ namespace NhaXuong.Core.QuyTac
                 kq.KhoangCachThoatNan.Add((tang, max / 1000));
                 if (max / 1000 > kq.KhoangCachGioiHan + 1e-6)
                     _tb.CanhBao(p, $"Tầng {tang}: khoảng cách thoát nạn lớn nhất (theo đường đi trên sàn) {max / 1000:0.#} m > {kq.KhoangCachGioiHan:0} m – thêm thang thoát nạn (soThangThoatNan) hoặc tăng bậc chịu lửa.");
+            }
+            if (_kt.DoiBuongThang.Count > 0)
+            {
+                var cuaThang = _kq.Cua.Where(c => c.Tang == 2 && c.GanBuongThang).Select(c => c.Tam).ToList();
+                double xaNhat = cuaThang.SelectMany(a => cuaThang.Select(b => (a - b).DoDai)).DefaultIfEmpty(0).Max();
+                if (cuaThang.Count > 1 && xaNhat < kq.CachHaiLoiRa)
+                    _tb.CanhBao("kienTruc.doiBuongThang", $"Các buồng thang quá gần nhau: hai cửa thang xa nhất cách nhau {DinhDang.Met(Math.Round(xaNhat / 100) * 100)}, cần ít nhất {DinhDang.Met(Math.Ceiling(kq.CachHaiLoiRa / 100) * 100)} (QCVN 06:2022, 3.2.8).");
             }
             if (kq.KhoangCachThoatNan.Count > 0)
                 _tb.ThongTin(p, "Khoảng cách thoát nạn lớn nhất: " + string.Join("; ", kq.KhoangCachThoatNan.Select(x => $"tầng {x.Tang} {x.DoDuoc:0.#} m")) + $" (giới hạn {(double.IsInfinity(kq.KhoangCachGioiHan) ? "không hạn chế" : kq.KhoangCachGioiHan.ToString("0") + " m")}).");

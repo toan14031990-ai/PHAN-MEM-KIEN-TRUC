@@ -15,6 +15,10 @@ namespace NhaXuong.Core.MoHinh
         public List<CuaKhaiBaoKt> Cua { get; set; } = new();
         /// <summary>Cửa cuốn tự bố trí mà người dùng kéo sang gian khác trên khung xem trước.</summary>
         public List<DoiCuaCuonKhaiBao> DoiCuaCuon { get; set; } = new();
+        /// <summary>Cửa thoát hiểm dọc nhà tự bố trí mà người dùng kéo sang chỗ khác trên khung xem trước; cửa sổ tự bố trí lại theo.</summary>
+        public List<DoiCuaDiKhaiBao> DoiCuaDi { get; set; } = new();
+        /// <summary>Buồng thang thoát nạn của xưởng nhiều tầng mà người dùng kéo sang gian khác; cửa và cửa sổ của thang đi theo ở mọi tầng.</summary>
+        public List<DoiBuongThangKhaiBao> DoiBuongThang { get; set; } = new();
         /// <summary>Kích thước và block CAD riêng cho từng loại cửa (cửa đi, cửa sổ, cửa cuốn) mà phần mềm tự bố trí.</summary>
         public MauCuaKhaiBao MauCua { get; set; } = new();
         public NenNgoaiNhaKhaiBao Nen { get; set; } = new();
@@ -55,6 +59,26 @@ namespace NhaXuong.Core.MoHinh
         public string SangTuTruc { get; set; } = "";
         /// <summary>Gian đầu hồi có cột hồi chia thành nhiều ô: ô thứ mấy (từ 1). Trống: ô gần giữa gian nhất.</summary>
         public int? O { get; set; }
+    }
+
+    /// <summary>Dời một cửa thoát hiểm tự bố trí trên tường bao. Chỗ mới gọi theo gian nên đổi kích thước nhà thì cửa vẫn theo gian.</summary>
+    public sealed class DoiCuaDiKhaiBao
+    {
+        /// <summary>Mặt dọc nhà và số thứ tự cửa trên mặt đó, theo cách phần mềm bố trí lúc đầu.</summary>
+        public string Truc { get; set; } = "";
+        public int Thu { get; set; } = 1;
+        public string SangTruc { get; set; } = "";
+        public string SangTuTruc { get; set; } = "";
+        /// <summary>Tim cửa cách trục đầu gian mới, mm. Trống: chính giữa hai trục.</summary>
+        public double? Cach { get; set; }
+    }
+
+    /// <summary>Dời một buồng thang thoát nạn (TN1, TN2…) sang gian khác trên mặt dọc nhà.</summary>
+    public sealed class DoiBuongThangKhaiBao
+    {
+        public string Ma { get; set; } = "";
+        public string SangTruc { get; set; } = "";
+        public string SangTuTruc { get; set; } = "";
     }
 
     /// <summary>Một khu vệ sinh: góc đặt tại giao trục (TuTrucNgang, TuTrucDoc), dài theo chiều dài nhà, rộng theo chiều rộng nhà.</summary>

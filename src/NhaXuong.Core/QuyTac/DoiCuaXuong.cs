@@ -19,11 +19,11 @@ namespace NhaXuong.Core.QuyTac
     /// <summary>Kết quả kéo một cửa. <see cref="CanChuY"/>: đã dời nhưng có điều người dùng cần biết.</summary>
     public sealed record KetQuaDoiCua(bool ThanhCong, string ThongDiep, bool CanChuY = false);
 
-    /// <summary>Kéo cửa xưởng (cửa cuốn, cửa trượt tầng 1) sang gian khác trên mặt bằng. Phương án chỉ ghi gian mới, vị trí trong gian luôn cân giữa hai trục;
+    /// <summary>Kéo cửa, buồng thang trên mặt bằng. Phần này: cửa xưởng (cửa cuốn, cửa trượt tầng 1) sang gian khác trên mặt bằng. Phương án chỉ ghi gian mới, vị trí trong gian luôn cân giữa hai trục;
     /// cửa sổ, mái hiên, ram dốc, mặt đứng dựng lại từ mô hình.</summary>
-    public static class DoiCuaXuong
+    public static partial class DoiCuaXuong
     {
-        public static bool KeoDuoc(CuaDinhVi c) =>
+        private static bool LaCuaXuong(CuaDinhVi c) =>
             c.Tang == 1 && c.LaCuaXe && c.Tuong?.Loai == LoaiTuong.BaoChe && (c.GianGoc != null || ChiSoKhaiBao(c) != null || ChiSoSuaTay(c) != null);
 
         private static int? ChiSo(CuaDinhVi c, string mau) => Regex.Match(c.Nguon, mau) is { Success: true } k ? int.Parse(k.Groups[1].Value) : null;
@@ -70,7 +70,7 @@ namespace NhaXuong.Core.QuyTac
             return Cach(gan) <= xa ? gan : null;
         }
 
-        /// <summary>Dời cửa sang ô tường, dựng thử để chắc là đặt được. Không đặt được thì phương án giữ nguyên và kết quả nêu lý do.</summary>
+        /// <summary>Dời cửa xưởng sang ô tường, dựng thử để chắc là đặt được. Không đặt được thì phương án giữ nguyên và kết quả nêu lý do.</summary>
         public static KetQuaDoiCua Doi(CongTrinh ct, MoHinhDaDung m, CuaDinhVi c, OTuongBao o)
         {
             double S(CuaDinhVi x) => o.TheoX ? x.Tam.X : x.Tam.Y;

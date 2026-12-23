@@ -121,6 +121,8 @@ namespace NhaXuong.Core.QuyTac
         public string ViTri { get; set; } = "";
         /// <summary>Gian (trục mặt tường, trục đầu gian) phần mềm chọn cho cửa cuốn tự bố trí trước khi người dùng dời; null với các cửa khác.</summary>
         public (string Truc, string TuTruc)? GianGoc { get; set; }
+        /// <summary>Cửa thoát hiểm dọc nhà tự bố trí: mặt nhà và số thứ tự lúc đầu, để người dùng dời được; null với các cửa khác.</summary>
+        public (string Truc, int Thu)? SoThuTu { get; set; }
         /// <summary>Nhãn giới hạn chịu lửa ghi cạnh cửa trên mặt bằng (vd "EI60"), trống thì không ghi.</summary>
         public string ChiuLua { get; set; } = "";
         /// <summary>Số cánh theo block người dùng chọn; trống thì theo bề rộng.</summary>
@@ -130,6 +132,8 @@ namespace NhaXuong.Core.QuyTac
         /// <summary>Cửa có bậu dưới mặt phẳng cắt thì cắt qua tường (tường ngắt, vẽ nét liền); cao hơn thì vẽ nét đứt.</summary>
         public bool CatTuong(double caoMatPhangCat) => Loai != LoaiCua.CuaTroi && CaoDoBau < caoMatPhangCat;
         public bool LaCuaDi => Loai is LoaiCua.CuaCuon or LoaiCua.CuaTruot or LoaiCua.CuaDi1Canh or LoaiCua.CuaDi2Canh or LoaiCua.CuaThoatHiem;
+        /// <summary>Cửa, cửa sổ thuộc buồng thang thoát nạn: dời theo buồng thang, không dời riêng.</summary>
+        public bool GanBuongThang => Nguon.EndsWith("buồng thang)", StringComparison.Ordinal);
         public bool LaCuaXe => Loai is LoaiCua.CuaCuon or LoaiCua.CuaTruot;
         /// <summary>Bề rộng nhỏ nhất của cửa đi mở quay hai cánh; hẹp hơn thì một cánh.</summary>
         public const double RongHaiCanh = 1600;

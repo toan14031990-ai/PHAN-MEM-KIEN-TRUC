@@ -90,14 +90,14 @@ namespace NhaXuong.GiaoDien
 
             var tachPhai = _tachPhai = new SplitContainer { Dock = DockStyle.Fill, Orientation = Orientation.Horizontal };
             var dauXem = new FlowLayoutPanel { Dock = DockStyle.Top, Height = 32, Padding = new Padding(2), WrapContents = false };
-            _tip.SetToolTip(_xem, "Lăn chuột: phóng to, thu nhỏ. Kéo chỗ trống: dời hình. Nhấp đúp: vừa khung. Kéo cửa cuốn trên mặt bằng tầng 1: đổi gian.");
+            _tip.SetToolTip(_xem, "Lăn chuột: phóng to, thu nhỏ. Kéo chỗ trống: dời hình. Nhấp đúp: vừa khung. Trên mặt bằng, kéo cửa cuốn, cửa đi hoặc thang bộ: đổi chỗ (phóng to cho dễ bấm).");
             dauXem.Controls.Add(new Label { Text = "Xem trước:", AutoSize = true, Margin = new Padding(3, 7, 3, 0), Font = new Font("Segoe UI", 9f, FontStyle.Bold) });
             dauXem.Controls.Add(_chonHinh);
             var vua = new Button { Text = "Vừa khung", AutoSize = true };
             vua.Click += (_, _) => _xem.VuaKhung();
             dauXem.Controls.Add(vua);
             dauXem.Controls.Add(DungNutTraCua());
-            dauXem.Controls.Add(new Label { Text = "Kéo cửa cuốn để đổi gian", AutoSize = true, ForeColor = Color.Gray, Margin = new Padding(6, 8, 0, 0) });
+            dauXem.Controls.Add(new Label { Text = "Kéo cửa đi, thang để đổi chỗ", AutoSize = true, ForeColor = Color.Gray, Margin = new Padding(6, 8, 0, 0) });
             _chonHinh.SelectedIndexChanged += (_, _) => { if (!_dangNapHinh) VeXemTruoc(); };
             var khungXem = new Panel { Dock = DockStyle.Fill, BorderStyle = BorderStyle.FixedSingle };
             khungXem.Controls.Add(_xem);

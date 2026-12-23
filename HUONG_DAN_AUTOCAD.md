@@ -99,10 +99,15 @@ Nhấn **Vẽ vào bản vẽ** → chọn điểm đặt (Enter = (0,0) với b
 `KT-01…` (`KC-01…`), in tóm tắt, kết quả tự kiểm tra trình bày, rồi ZOOM E. Bộ kết cấu đặt bên dưới bộ kiến trúc trong model space.
 Phương án và tuỳ chọn được giữ trong phiên AutoCAD: gõ lại NHAXUONG thấy đúng thông số lần trước.
 
-### Dời cửa cuốn ngay trên khung xem
+### Dời cửa đi, thang bộ ngay trên khung xem
 
 Trên mặt bằng tầng 1, bấm giữ cửa cuốn, kéo sang gian khác rồi thả. Cửa tự cân giữa hai trục của gian; cửa sổ, mái hiên, ram dốc, mặt đứng,
-mặt cắt vẽ lại theo. Gian không đặt được thì có dòng báo và cửa giữ chỗ cũ. Nút **Trả cửa về chỗ cũ** bỏ mọi chỗ đã kéo.
+mặt cắt vẽ lại theo. Gian không đặt được thì có dòng báo và cửa giữ chỗ cũ. Nút **Trả về chỗ cũ** bỏ mọi chỗ đã kéo.
+
+- **Cửa đi thường**: kéo dọc tường hoặc sang mặt khác. Thả gần giữa gian thì cửa vào đúng giữa hai trục, thả lệch thì cửa đứng ở chỗ thả.
+- **Thang bộ**: kéo cả buồng thang sang gian khác ở hai mặt dọc nhà, trên mặt bằng tầng nào cũng được. Cửa và cửa sổ của thang theo ở mọi tầng.
+  Hai thang quá gần nhau hoặc vượt khoảng cách thoát nạn thì phần mềm vẫn dời và nhắc.
+- **Cửa sổ** không kéo được, tự bố trí lại theo cửa và thang.
 
 ### Nhập lại bản vẽ đã sửa tay
 

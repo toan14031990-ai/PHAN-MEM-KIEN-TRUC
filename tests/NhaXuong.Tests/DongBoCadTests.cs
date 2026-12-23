@@ -133,6 +133,23 @@ namespace NhaXuong.Tests
         }
 
         [Fact]
+        public void CuaDiVaThangDaKeo_XuatRoiNhapLai_KhongLech()
+        {
+            var ct = Mau("mau5_btct_2tang_78x33");
+            int dat = 0;
+            foreach (bool thang in new[] { true, false })
+            {
+                var m = DungMoHinh.Dung(ct).MoHinh!;
+                var v = DoiCuaXuong.CacVat(m, 1).First(q => thang ? q.Vat is BuongThangDinhVi : q.Vat is CuaDinhVi { SoThuTu: not null });
+                var tam = new Diem2((v.Khung.X0 + v.Khung.X1) / 2, (v.Khung.Y0 + v.Khung.Y1) / 2);
+                foreach (var o in DoiCuaXuong.CacO(m).Where(q => q.TheoX && !(tam.X > q.A && tam.X < q.B)))
+                    if (DoiCuaXuong.XemCho(m, v, tam, o.Diem((o.A + o.B) / 2)) is { } cho && DoiCuaXuong.Doi(ct, m, v, cho).ThanhCong) { dat++; break; }
+            }
+            Assert.Equal(2, dat);
+            Assert.Empty(DongBo(ct, Xuat(ct)).P.ThayDoi);
+        }
+
+        [Fact]
         public void MatBang_XoaThemPhongToCua()
         {
             var ct = Mau(M1); var x = Xuat(ct);

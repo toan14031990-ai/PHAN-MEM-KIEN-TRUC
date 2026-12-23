@@ -2252,7 +2252,9 @@
   "ketCau.daThietKe",
   "ketCau.cotThep",
   "kienTruc.suaTay",
-  "kienTruc.doiCuaCuon"
+  "kienTruc.doiCuaCuon",
+  "kienTruc.doiCuaDi",
+  "kienTruc.doiBuongThang"
  ],
  "trangGon": {
   "nhom": [

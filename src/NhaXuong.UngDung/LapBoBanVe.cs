@@ -174,8 +174,15 @@ namespace NhaXuong.UngDung
         public const string TongHop = "Tờ tổng hợp";
         public static bool LaTongHop(string ten) => ten.StartsWith(TongHop, StringComparison.Ordinal);
 
-        /// <summary>Hình đang xem có mặt bằng kiến trúc tầng 1 ở toạ độ mô hình hay không (hình đứng riêng, hoặc hình đầu của tờ tổng hợp).</summary>
-        public static bool CoMatBangTang1(MoHinhDaDung m, string ten) => ten == HinhKienTruc || ten == CacTongHop(m)[0];
+        /// <summary>Tầng của mặt bằng kiến trúc trong hình đang xem (hình đứng riêng, hoặc hình đầu của tờ tổng hợp); 0 khi hình không có mặt bằng xưởng.</summary>
+        public static int TangMatBang(MoHinhDaDung m, string ten)
+        {
+            if (ten == HinhKienTruc) return 1;
+            int i = CacTongHop(m).ToList().IndexOf(ten);
+            if (i >= 0) return i + 1;
+            const string dau = "Mặt bằng tầng ";
+            return ten.StartsWith(dau, StringComparison.Ordinal) && int.TryParse(ten.Substring(dau.Length), out var t) ? t : 0;
+        }
 
         /// <summary>Năm hình của tờ tổng hợp theo thứ tự: mặt bằng, mặt đứng dài, mặt đứng đầu hồi, mặt cắt ngang, mặt cắt dọc. Cùng tỷ lệ, không bảng, không khung giấy.</summary>
         public static List<ToBanVe> TaoTongHop(MoHinhDaDung m, ChuanBanVe c, string ten)
