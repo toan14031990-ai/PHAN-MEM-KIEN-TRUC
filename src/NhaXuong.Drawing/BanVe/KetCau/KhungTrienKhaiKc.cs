@@ -12,7 +12,7 @@ namespace NhaXuong.Drawing.BanVe.KetCau
 {
     /// <summary>Tờ "MẶT ĐỨNG TRIỂN KHAI KHUNG" (khung thép, mỗi nhịp một tờ, tỷ lệ lớn ~1:50): cột, kèo vẽ đủ bản cánh / nách vát,
     /// kèo chia thành từng cấu kiện gia công theo mối nối, mỗi liên kết có bản bích + từng bu lông, sườn gia cường cột tại cánh kèo,
-    /// sườn bụng kèo, xà gồ C cắt ngang + bản mã + 2 bu lông, chân cột (bản đế, vữa, bu lông neo), vai cột + dầm cầu trục;
+    /// sườn bụng kèo, xà gồ cắt ngang + bản mã + 2 bu lông, chân cột (bản đế, vữa, bu lông neo), vai cột + dầm cầu trục;
     /// ghi tên cấu kiện (C-A, K-A-B.1…) và tiết diện trên từng thanh; bảng cấu kiện và bảng bu lông theo nhịp.
     /// Hình học lấy từ cùng mô hình với sơ đồ khung, chi tiết liên kết dùng chung <see cref="CauTaoLienKetKc"/>.</summary>
     public sealed class KhungTrienKhaiKc : ToNhieuHinhKc
@@ -153,7 +153,7 @@ namespace NhaXuong.Drawing.BanVe.KetCau
             double vTruoc = double.MinValue;
             foreach (var (z, t) in mocs.GroupBy(x => Math.Round(x.Z / 10)).Select(g => g.First()).OrderBy(x => x.Z))
             {
-                if (z - vTruoc < 3.5 * tl) continue;
+                if (z - vTruoc < 4 * tl) continue;
                 MocCaoDo(a.Trai, z, t, uCd);
                 vTruoc = z;
             }

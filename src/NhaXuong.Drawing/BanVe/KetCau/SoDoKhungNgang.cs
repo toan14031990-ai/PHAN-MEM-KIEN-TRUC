@@ -153,7 +153,7 @@ namespace NhaXuong.Drawing.BanVe.KetCau
                     }
                 }
                 if (Thep) foreach (var dam in HHK.DamSans) VeDamSan(dam, hh.TyLe, ghiTen: false, kichThuoc: false);
-                // Xà gồ trên kèo: thép — xà gồ C + bản mã + 2 bu lông M12; BTCT — tiết diện nhỏ
+                // Xà gồ trên kèo: thép — xà gồ + bản mã + 2 bu lông M12; BTCT — tiết diện nhỏ
                 if (Thep) foreach (var x in KC.XaGoMaiDs.GroupBy(x => Math.Round(x.Y)).Select(g => g.First())) VeXaGo(x.Y, x.Z);
                 else foreach (var x in KC.XaGoMaiDs) ChuNhat("KC-XAGO", x.Y - KC.XaGoMai.B / 2, x.Z, x.Y + KC.XaGoMai.B / 2, x.Z + KC.XaGoMai.H);
                 // Vai cột, dầm cầu trục, ray
@@ -191,7 +191,7 @@ namespace NhaXuong.Drawing.BanVe.KetCau
                 double vTruoc = double.MinValue;
                 foreach (var (z, t) in mocs)
                 {
-                    double vv = Math.Max(z, vTruoc + 3.2 * hh.TyLe);
+                    double vv = Math.Max(z, vTruoc + 4 * hh.TyLe);
                     MocCaoDoLech(y0, z, vv, t, uChu);
                     vTruoc = vv;
                 }

@@ -24,7 +24,8 @@ namespace NhaXuong.UngDung
         public bool BoKetCau { get; set; }
         /// <summary>Bộ kết cấu: chạy thiết kế tiết diện (TCVN 5575 / 5574, móng) trước khi vẽ, như lệnh hosokc. Tắt: vẽ theo tiết diện sơ bộ.</summary>
         public bool ThietKeTietDien { get; set; } = true;
-        public string KhoGiay { get; set; } = "A1";
+        /// <summary>Khổ của bộ kiến trúc. Bộ kết cấu chưa có cách trình bày khổ nhỏ nên khi chọn A3 vẫn xuất A1.</summary>
+        public string KhoGiay { get; set; } = "A3";
         /// <summary>Ngày ghi trong khung tên (dd/MM/yyyy); trống = hôm nay.</summary>
         public string? Ngay { get; set; }
         /// <summary>Mỗi tờ một layout khổ giấy thật có viewport (mặc định). Tắt: chỉ vẽ hình vào model space.</summary>
@@ -75,6 +76,7 @@ namespace NhaXuong.UngDung
             void Ghi(string s) { kq.NhatKy.Add(s); log!(s); }
             kq.Chuan.LayKhoGiay(tc.KhoGiay);
 
+            BlockCua.DienKichThuoc(ct, kq.ThongBao);
             var dung = DungMoHinh.Dung(ct);
             kq.ThongBao.AddRange(dung.ThongBao);
             if (!dung.ThanhCong) { Ghi("Dữ liệu nhập có lỗi, không vẽ."); return kq; }
@@ -86,7 +88,8 @@ namespace NhaXuong.UngDung
             {
                 MoHinhDaDung m = dung.MoHinh!;
                 var chKc = CauHinhHoSo.MacDinhKetCau();
-                chKc.KhoGiay = tc.KhoGiay;
+                chKc.KhoGiay = kq.Chuan.KhoGon.ContainsKey(tc.KhoGiay) ? "A1" : tc.KhoGiay;
+                if (chKc.KhoGiay != tc.KhoGiay) Ghi($"Bộ kết cấu xuất khổ {chKc.KhoGiay} (chưa có cách trình bày cho khổ {tc.KhoGiay}).");
                 var bangThem = new List<BangThemHoSo>();
                 if (tc.ThietKeTietDien)
                 {
@@ -156,7 +159,7 @@ namespace NhaXuong.UngDung
         }
 
         /// <summary>Dựng tờ xem trước theo tên trong <see cref="CacHinh"/>.</summary>
-        public static ToBanVe Tao(MoHinhDaDung m, ChuanBanVe c, string ten, string khoGiay = "A1")
+        public static ToBanVe Tao(MoHinhDaDung m, ChuanBanVe c, string ten, string khoGiay = "A3")
         {
             var tc = new TuyChonMatBang { KhoGiay = khoGiay };
             if (ten == "Mặt bằng kiến trúc") return new MatBangKienTruc(m, c, tc).Tao();

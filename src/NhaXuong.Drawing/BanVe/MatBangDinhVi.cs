@@ -25,6 +25,7 @@ namespace NhaXuong.Drawing.BanVe
         protected override double Chan(Phia phia, double s) => phia is Phia.Trai or Phia.Duoi ? ChanNgoai : ChanTrong;
         protected override Hop HopNha => HopNhaCoVp;
 
+        protected override IEnumerable<double> TrucCatQuaKichThuoc(bool theoX) => (theoX ? Luoi.TrucNgang : Luoi.TrucDoc).Select(t => t.ToaDo);
         protected override void VeNoiDung()
         {
             TaoKhoiCot();
@@ -79,7 +80,7 @@ namespace NhaXuong.Drawing.BanVe
                 }
             }
             Them(new Chu { Lop = "KT-CHU", NoiDung = $"KHỐI VĂN PHÒNG {vp.SoTang} TẦNG", ViTri = new Diem(xTam, yTam + 0.8 * _s), ChieuCao = _c.CoChu.GhiChu * _s, CanLe = CanLe.GiuaDuoi, KieuChu = "NX_TIEUDE" });
-            Them(new Chu { Lop = "KT-CHU", NoiDung = $"({cao})", ViTri = new Diem(xTam, yTam - 0.8 * _s), ChieuCao = 2.0 * _s, CanLe = CanLe.GiuaTren });
+            Them(new Chu { Lop = "KT-CHU", NoiDung = $"({cao})", ViTri = new Diem(xTam, yTam - 0.8 * _s), ChieuCao = Co(2.0) * _s, CanLe = CanLe.GiuaTren });
         }
 
         private void VeCauTruc()
@@ -103,13 +104,13 @@ namespace NhaXuong.Drawing.BanVe
                 // Tránh đặt đúng vị trí khe nhiệt hoặc trục: lấy giữa bước gần tâm nhất.
                 var xs = Luoi.TrucNgang.Select(t => t.ToaDo).Where(v => v >= xa - 1 && v <= xb + 1).ToList();
                 // Chữ đặt giữa một bước cột gần 1/3 chiều dài, không chạm nét khe nhiệt.
-                double nuaRong = DoDacChu.ChieuRong($"Lk = {DinhDang.Met(ct.NhipCauTruc)}, ray +0.000, chế độ trung bình", 2.0 * _s) / 2 + 2 * _s;
+                double nuaRong = DoDacChu.ChieuRong($"Lk = {DinhDang.Met(ct.NhipCauTruc)}, ray +0.000, chế độ trung bình", Co(2.0) * _s) / 2 + 2 * _s;
                 double muc = xa + (xb - xa) / 3;
                 double tot = x, kc = double.MaxValue;
                 for (int i = 0; i + 1 < xs.Count; i++) { double m = (xs[i] + xs[i + 1]) / 2; if (Math.Abs(m - muc) < kc && khe.All(k => Math.Abs(k - m) > nuaRong)) { kc = Math.Abs(m - muc); tot = m; } }
                 double ym = (y0 + y1) / 2;
                 Them(new Chu { Lop = "KT-CHU", NoiDung = $"CẦU TRỤC Q = {sucNang}", ViTri = new Diem(tot, ym + 0.8 * _s), ChieuCao = _c.CoChu.GhiChu * _s, CanLe = CanLe.GiuaDuoi, KieuChu = "NX_TIEUDE" });
-                Them(new Chu { Lop = "KT-CHU", NoiDung = $"Lk = {DinhDang.Met(ct.NhipCauTruc)}, ray +{(ct.CaoDoDinhRay / 1000).ToString("0.000", CultureInfo.InvariantCulture)}, chế độ {cd}", ViTri = new Diem(tot, ym - 0.8 * _s), ChieuCao = 2.0 * _s, CanLe = CanLe.GiuaTren });
+                Them(new Chu { Lop = "KT-CHU", NoiDung = $"Lk = {DinhDang.Met(ct.NhipCauTruc)}, ray +{(ct.CaoDoDinhRay / 1000).ToString("0.000", CultureInfo.InvariantCulture)}, chế độ {cd}", ViTri = new Diem(tot, ym - 0.8 * _s), ChieuCao = Co(2.0) * _s, CanLe = CanLe.GiuaTren });
             }
         }
 
@@ -205,14 +206,14 @@ namespace NhaXuong.Drawing.BanVe
                 }
                 else _to.Them(new DuongThang("KT-TRUC", new Diem(t.ToaDo, ya), new Diem(t.ToaDo, yb)));
                 VeVongTruc(new Diem(t.ToaDo, tamNgangDuoi[i]), t.Ten, r);
-                VeVongTruc(new Diem(t.ToaDo, tamNgangTren[i]), t.Ten, r);
+                VeVongTruc(new Diem(t.ToaDo, tamNgangTren[i]), t.Ten, r, 180);
             }
             for (int i = 0; i < trucDoc.Count; i++)
             {
                 var t = trucDoc[i];
                 _to.Them(new DuongThang("KT-TRUC", new Diem(tamDocTrai[i] + r, t.ToaDo), new Diem(tamDocPhai[i] - r, t.ToaDo)));
-                VeVongTruc(new Diem(tamDocTrai[i], t.ToaDo), t.Ten, r);
-                VeVongTruc(new Diem(tamDocPhai[i], t.ToaDo), t.Ten, r);
+                VeVongTruc(new Diem(tamDocTrai[i], t.ToaDo), t.Ten, r, -90);
+                VeVongTruc(new Diem(tamDocPhai[i], t.ToaDo), t.Ten, r, 90);
             }
         }
 

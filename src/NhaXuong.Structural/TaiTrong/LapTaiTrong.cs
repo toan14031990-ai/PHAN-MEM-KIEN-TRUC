@@ -104,7 +104,7 @@ namespace NhaXuong.Structural.TaiTrong
         private void DungKhung()
         {
             var cotKhung = M.Cot.Where(c => c.Loai is LoaiCot.Bien or LoaiCot.Giua).ToList();
-            var nhom = cotKhung.GroupBy(c => Math.Round(c.X)).OrderBy(g => g.Key).ToList();
+            var nhom = cotKhung.GroupBy(c => Math.Round(c.XKhung)).OrderBy(g => g.Key).ToList();
             double xMin = M_(Mai.XMin), xMax = M_(Mai.XMax);
             var xs = nhom.Select(g => M_(g.Key)).ToList();
             for (int i = 0; i < nhom.Count; i++)

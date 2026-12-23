@@ -190,7 +190,7 @@ namespace NhaXuong.Core.KetCau
             // Xà gồ
             var xm = _kb.XaGoMai;
             double hx = xm?.H ?? Mai.KetCau.XaGoCao;
-            _m.XaGoMai = TietDienKc.ThepHinhMong(xm?.Loai == LoaiXaGo.Z ? DangTietDien.Z : DangTietDien.C, hx, xm?.B ?? _q.XaGo.MaiB, xm?.C ?? _q.XaGo.MaiC, xm?.T ?? _q.XaGo.MaiT);
+            _m.XaGoMai = TietDienKc.ThepHinhMong((xm?.Loai ?? _q.XaGo.MaiLoai) == LoaiXaGo.Z ? DangTietDien.Z : DangTietDien.C, hx, xm?.B ?? _q.XaGo.MaiB, xm?.C ?? _q.XaGo.MaiC, xm?.T ?? _q.XaGo.MaiT);
             var xt = _kb.XaGoTuong;
             _m.XaGoTuong = TietDienKc.ThepHinhMong(xt?.Loai == LoaiXaGo.Z ? DangTietDien.Z : DangTietDien.C, xt?.H ?? _q.XaGo.TuongH, xt?.B ?? _q.XaGo.TuongB, xt?.C ?? _q.XaGo.TuongC, xt?.T ?? _q.XaGo.TuongT);
             _m.ThanhChongXaGo = TietDienKc.Tron(_q.XaGo.DuongKinhThanhChong);
@@ -216,7 +216,7 @@ namespace NhaXuong.Core.KetCau
         {
             var doc = TrucDoc;
             var ngang = TrucNgang;
-            var khungCot = _cot.Where(c => c.Loai is LoaiCot.Bien or LoaiCot.Giua).GroupBy(c => Math.Round(c.X)).OrderBy(g => g.Key).ToList();
+            var khungCot = _cot.Where(c => c.Loai is LoaiCot.Bien or LoaiCot.Giua).GroupBy(c => Math.Round(c.XKhung)).OrderBy(g => g.Key).ToList();
             var demTruc = khungCot.GroupBy(g => g.First().TrucNgang).ToDictionary(g => g.Key, g => g.Count());
             var thuTu = new Dictionary<string, int>();
             foreach (var g in khungCot)

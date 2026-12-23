@@ -13,6 +13,7 @@ namespace NhaXuong.Drawing.BanVe.KetCau
     /// <summary>Phần chung của các mặt bằng kết cấu: lưới trục + kích thước 3 lớp bốn phía, bảng ghi chú.</summary>
     public abstract class MatBangKcCoSo : MatBangCoSo
     {
+        protected override bool CoKhoGon => false;
         protected MatBangKcCoSo(MoHinhDaDung m, ChuanBanVe c, TuyChonMatBang? tc) : base(m, c, tc) { }
 
         protected MoHinhKetCau KC => _m.KetCau;
@@ -59,13 +60,13 @@ namespace NhaXuong.Drawing.BanVe.KetCau
             {
                 _to.Them(new DuongThang("KT-TRUC", new Diem(ngang[i].ToaDo, nd[i] + r), new Diem(ngang[i].ToaDo, nt[i] - r)));
                 VeVongTruc(new Diem(ngang[i].ToaDo, nd[i]), ngang[i].Ten, r);
-                VeVongTruc(new Diem(ngang[i].ToaDo, nt[i]), ngang[i].Ten, r);
+                VeVongTruc(new Diem(ngang[i].ToaDo, nt[i]), ngang[i].Ten, r, 180);
             }
             for (int i = 0; i < doc.Count; i++)
             {
                 _to.Them(new DuongThang("KT-TRUC", new Diem(dt[i] + r, doc[i].ToaDo), new Diem(dp[i] - r, doc[i].ToaDo)));
-                VeVongTruc(new Diem(dt[i], doc[i].ToaDo), doc[i].Ten, r);
-                VeVongTruc(new Diem(dp[i], doc[i].ToaDo), doc[i].Ten, r);
+                VeVongTruc(new Diem(dt[i], doc[i].ToaDo), doc[i].Ten, r, -90);
+                VeVongTruc(new Diem(dp[i], doc[i].ToaDo), doc[i].Ten, r, 90);
             }
         }
 

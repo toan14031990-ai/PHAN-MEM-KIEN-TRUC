@@ -1,5 +1,14 @@
 # TIẾN ĐỘ
 
+## Mặt bằng theo mẫu xưởng 78 × 33 m, layer NT cho PCCC (22/12/2026)
+
+- Mặt bằng tầng chép theo mẫu `mat bang 3.dxf`: lưới trục, block đầu trục có thuộc tính, kiểu kích thước, chữ, cột, cửa, ram, thang bộ.
+- Layer theo bảng lệnh NT của anh Toản, cửa sổ `NT-CUA SO`; thêm đường bao vùng xưởng và thang bộ. Chưa có tên lớp: văn phòng, trần, kho, ram dốc, thang máy, WC, nhà bơm, xưởng tôn, khung tầng.
+- Kích thước nhà tính phủ bì tường như mẫu; công trình mới không tự vẽ khe nhiệt, cột đôi (vẫn cảnh báo).
+- Mặt bằng mái, mặt đứng, mặt cắt A-A / B-B trình bày theo mẫu `mat dung.dxf`, thay kích thước theo mặt bằng, số tầng và chiều cao theo cài đặt.
+- Hộp thoại: hai nút chọn cột bê tông / cột thép. Mẫu mới `mau/mau5_btct_2tang_78x33.json`.
+- 765/765 test đạt; plugin AutoCAD và hộp thoại biên dịch được bản net48, chưa chạy thử trên Windows.
+
 ## Gộp vào nhánh chính `main` (12/12/2026)
 
 Anh Toản đồng ý gộp hết. Cả 24 PR xếp chồng (PR 1 → PR 24) đã vào `main`; PR 24 (`claude/project-thread-zemtxz`) chứa toàn bộ 23 nhánh kia, các xung đột giữa luồng A/B đã được giải ở các bước tích hợp trước đó (tích hợp mốc 6 trên PR 13, gộp tạm ở PR 24), nên `main` được đưa lên đúng commit đã kiểm thử, không phát sinh xung đột mới.

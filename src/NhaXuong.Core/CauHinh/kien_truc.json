@@ -27,7 +27,7 @@
     "nguon": "Bề rộng cửa cuốn lớn nhất theo khả năng chế tạo thông dụng; kiến trúc sư điều chỉnh theo hãng cửa."
   },
   "boTriCuaTuDong": {
-    "cuaCuonDauHoi": { "rong": 4000, "cao": 4500 },
+    "cuaCuonDauHoi": { "rong": 6000, "cao": 6000 },
     "cuaThoatHiem": { "rong": 1200, "cao": 2400, "khoangCachToiDa": 30000 },
     "cuaSoDocNha": { "rong": 3000, "cao": 2000, "caoDoBau": 0 },
     "louverDocNha": { "rong": 3000, "cao": 1000, "caoDoBau": 5000 },
@@ -43,7 +43,7 @@
     "tuongTrong": { "cao": 0, "day": 110, "vatLieu": "GachDac" },
     "thang": { "rong": 2700, "dai": 5400, "viTri": "Cuoi" },
     "tuDongThangThuHai": true,
-    "cuaChinh": { "rong": 1400, "cao": 2400 },
+    "cuaChinh": { "rong": 1600, "cao": 2400 },
     "cuaPhong": { "rong": 900, "cao": 2200 },
     "cuaWc": { "rong": 750, "cao": 2200 },
     "cuaSo": { "rong": 1400, "cao": 1500, "caoDoBau": 900 },
@@ -65,7 +65,7 @@
     "rongViaHe": 1000,
     "rongRanh": 300,
     "sauRam": 2000,
-    "moRongRam": 500,
+    "moRongRam": 1500,
     "doDocRam": 10,
     "cotNgoaiNha": -150,
     "kheCoGianX": 6000,
@@ -75,6 +75,7 @@
     "ghiChu": "Mốc 3. Dạng mái mặc định, vươn mái, sênô, tôn, cách nhiệt, cửa trời, tấm lấy sáng. Kích thước mm, độ dốc %.",
     "dangMotNhip": "HaiMaiDoc",
     "dangNhieuNhip": "NhieuNhipMangXoiGiua",
+    "rongHaiMaiDocToiDa": 36000,
     "diemMai": "VuonMai",
     "vuonMai": 300,
     "vuonMaiHoi": 200,
@@ -113,7 +114,7 @@
       "vatLieu": "Tấm lấy sáng polycarbonate sóng cùng biên dạng tôn, dày 1,2 mm"
     },
     "xaGoCao": 200,
-    "xaGoMoTa": "Xà gồ C200x50x20x2,0 mạ kẽm, a = 1200"
+    "xaGoMoTa": "Xà gồ Z200x50x20x2,0 mạ kẽm, a = 1200"
   },
   "mangXoi": {
     "bien": {
@@ -191,6 +192,7 @@
     "keoThepB": 200,
     "nachTyLe": 1.5,
     "nachDaiTyLeNhip": 0.1,
+    "keoThepTrenCotBtct": true,
     "keoBtctTyLe": 20,
     "keoBtctMin": 500,
     "keoBtctB": 300,
@@ -254,8 +256,7 @@
     "moTaGiang": "Giằng cột chữ X (vị trí sơ bộ: khoang thứ {khoang} tính từ hai đầu nhà và hai bên khe nhiệt; tiết diện theo hồ sơ kết cấu)",
     "ghiChuChung": [
       "Cao độ ghi bằng m, lấy cốt ±0.000 là mặt nền hoàn thiện trong xưởng; kích thước ghi bằng mm.",
-      "Khung kết cấu vẽ theo tiết diện người dùng nhập, nếu không có thì theo tiết diện sơ bộ (cấu hình tietDienSoBo); kích thước chính xác theo hồ sơ kết cấu.",
-      "Ký hiệu chi tiết (vòng tròn số) chỉ sang bản vẽ chi tiết cấu tạo sẽ lập ở mốc sau."
+      "Khung kết cấu vẽ theo tiết diện người dùng nhập, nếu không có thì theo tiết diện sơ bộ (cấu hình tietDienSoBo); kích thước chính xác theo hồ sơ kết cấu."
     ]
   },
   "cauThang": {

@@ -216,7 +216,7 @@ namespace NhaXuong.Tests
             var mt = pa.ApMoTa("xưởng 48x96m nhịp 24 bước 8 cao 9m cầu trục 10T văn phòng 2 tầng đầu hồi");
             Assert.Empty(mt.ChuaHieu);
             Assert.Contains(mt.DaHieu, d => d.Khoa == "sucNangCauTruc");
-            Assert.Equal(new List<double> { 24000, 24000 }, pa.CongTrinh.KhoiNha.Nhip);
+            Assert.Equal(new List<double> { 23800, 23800 }, pa.CongTrinh.KhoiNha.Nhip);
             Assert.Equal(2, pa.CongTrinh.KhoiVanPhong!.SoTang);
             var kt = pa.KiemTra();
             Assert.True(kt.ThanhCong);

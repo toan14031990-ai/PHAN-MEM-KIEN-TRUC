@@ -1,0 +1,32 @@
+{
+  "schemaVersion": "1.5",
+  "thongTin": {
+    "ten": "Xưởng mẫu 78 x 33 m",
+    "hangMuc": "NHÀ XƯỞNG"
+  },
+  "khoiNha": {
+    "loaiKhung": "Btct",
+    "chieuRong": 33000,
+    "nhipMongMuon": 11000,
+    "chiaBuoc": {
+      "chieuDaiTong": 78000,
+      "buocMongMuon": 9500
+    },
+    "caoDoDinhCot": 13000,
+    "doDocMai": 10,
+    "baoChe": {
+      "mepNgoaiDenTruc": 220,
+      "tinhPhuBi": true
+    },
+    "kheNhiet": {
+      "cheDo": "Khong"
+    },
+    "nhieuTang": {
+      "soTang": 2,
+      "chieuCaoTang": [
+        6000
+      ]
+    }
+  },
+  "cauTruc": []
+}

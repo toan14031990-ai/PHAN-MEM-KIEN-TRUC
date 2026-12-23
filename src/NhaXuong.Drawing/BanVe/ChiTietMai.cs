@@ -84,14 +84,22 @@ namespace NhaXuong.Drawing.BanVe
             Pl(h, LCat, false, xo - mieng * t, y + l, xo - mieng * t, y + t, xb + mieng * t, y + t, xb + mieng * t, y + hh - t, xo - mieng * t, y + hh - t, xo - mieng * t, y + hh - l);
         }
 
+        /// <summary>Thép Z (xà gồ mái): bụng tại x, cánh dưới quay phải, cánh trên quay trái.</summary>
+        private static void ThepZ(Hinh h, double x, double y, double b, double hh)
+        {
+            const double t = 3, l = 20;
+            Pl(h, LCat, true, x + t, y + t, x + b - t, y + t, x + b - t, y + l, x + b, y + l, x + b, y, x, y,
+                x, y + hh - t, x - b + 2 * t, y + hh - t, x - b + 2 * t, y + hh - l, x - b + t, y + hh - l, x - b + t, y + hh, x + t, y + hh);
+        }
+
         private ToBanVe Dong(Hinh h)
         {
             double s = h.S;
             // Phạm vi hình (mm thật).
             var diem = h.Tt.SelectMany(DiemCua).Concat(h.Kt.SelectMany(k => new[] { k.Diem1, k.Diem2, k.DiemDuongKichThuoc })).ToList();
             double x0 = diem.Min(p => p.X), x1 = diem.Max(p => p.X), y0 = diem.Min(p => p.Y), y1 = diem.Max(p => p.Y);
-            double co = 2.0, dong = co * 1.7;
-            var dongs = h.GhiChu.OrderBy(g => g.Dich.Y).Select(g => (g, L: ToGiay.NgatDong(g.Nd, 55, co))).ToList();
+            double co = _c.Co(2.0), dong = co * DoDacChu.BuocDong;
+            var dongs = h.GhiChu.OrderBy(g => g.Dich.Y).Select(g => (g, L: ToGiay.NgatGon(g.Nd, 25 * co, co))).ToList();
             double rongGc = dongs.Count == 0 ? 0 : dongs.Max(d => d.L.Max(t => DoDacChu.ChieuRong(t, co))) + 2;
             double leTrai = h.Cd.Count > 0 ? 36 : 4;                           // mốc cao độ ghi bên trái hình
             double xCot = leTrai + (x1 - x0) / s + 18;                         // cột ghi chú, mm giấy tính từ mép trái khung
@@ -99,7 +107,7 @@ namespace NhaXuong.Drawing.BanVe
             double rongHinh = (x1 - x0) / s, caoHinh = (y1 - y0) / s;
             double hGc = dongs.Sum(d => d.L.Count * dong + 1.5);
             double rong = xCot + rongGc + cdW + 4, cao = Math.Max(caoHinh, hGc) + leD + leT;
-            var to = new ToBanVe { Ten = h.Ten, KhoGiay = _tc.KhoGiay, TyLe = h.S, RongGiay = rong, CaoGiay = cao, GocGiay = new Diem(x0 - leTrai * s, y0 - leD * s) };
+            var to = new ToBanVe { Ten = h.Ten, KhoGiay = _tc.KhoGiay, TyLe = h.S, RongGiay = rong, CaoGiay = cao, HeSoGiay = _c.HeSoGiay, GocGiay = new Diem(x0 - leTrai * s, y0 - leD * s) };
             foreach (var t in h.Tt) to.Them(t);
             foreach (var k in h.Kt) to.Them(k);
             Diem G(double px, double py) => to.TuGiay(px, py);
@@ -128,7 +136,7 @@ namespace NhaXuong.Drawing.BanVe
                 double yc = tam[i], yDong = yc + (l.Count - 1) * dong / 2 + co * 0.3;
                 for (int k = 0; k < l.Count; k++)
                     to.Them(new Chu { Lop = LGc, NoiDung = l[k], ViTri = G(xCot, yDong - k * dong), ChieuCao = co * s, CanLe = CanLe.TraiDuoi });
-                double yGach = yDong - (l.Count - 1) * dong - 0.6;
+                double yGach = yDong - (l.Count - 1) * dong - 0.35 * co - 0.4;
                 double wChu = l.Max(t => DoDacChu.ChieuRong(t, co));
                 to.Them(new DuongThang(LGc, G(xCot - 4, yGach), G(xCot + wChu, yGach)));
                 to.Them(new DuongThang(LGc, G(xCot - 4, yGach), D(g.Dich)));
@@ -142,15 +150,12 @@ namespace NhaXuong.Drawing.BanVe
                 double a = 1.5 * s;
                 to.Them(new DaTuyen(LManh, new[] { new Diem(xm + a, p.Y), new Diem(xm, p.Y + a), new Diem(xm + 2 * a, p.Y + a) }, true));
                 to.Them(new ToMau(LManh, new[] { new Diem(xm + a, p.Y), new Diem(xm, p.Y + a), new Diem(xm + 2 * a, p.Y + a) }, MauToMau.Dac));
-                to.Them(new Chu { Lop = LCt, NoiDung = nhan, ViTri = new Diem(xm + 2.5 * a, p.Y + 0.4 * s), ChieuCao = 2.0 * s, CanLe = CanLe.TraiDuoi });
+                to.Them(new Chu { Lop = LCt, NoiDung = nhan, ViTri = new Diem(xm + 2.5 * a, p.Y + 0.4 * s), ChieuCao = _c.Co(2.0) * s, CanLe = CanLe.TraiDuoi });
             }
             // Tên hình (đậm, gạch chân) + tỷ lệ.
             var g2 = new ToGiay(to, _c);
             double cot = _c.CoChu.TenBanVe * 0.8, xm2 = leTrai + rongHinh / 2, yt = leD - 4;
-            g2.Chu(h.Ten, xm2, yt - cot, cot, CanLe.GiuaDuoi, "NX_TIEUDE", VaiTroChu.TieuDe).Nhom = MatBangCoSo.NhomTieuDeHinh;
-            double wt = DoDacChu.ChieuRong(h.Ten, cot, true);
-            g2.Duong("KT-CHU", xm2 - wt / 2, yt - cot - 1.2, xm2 + wt / 2, yt - cot - 1.2);
-            g2.Chu("TỶ LỆ 1:" + s, xm2, yt - cot - 2.5, _c.CoChu.TyLe, CanLe.GiuaTren, "NX_CHU", VaiTroChu.TieuDe);
+            g2.TenHinh(h.Ten, "TỶ LỆ 1:" + to.TyLeIn, xm2, yt, cot, _c.CoChu.TyLe, MatBangCoSo.NhomTieuDeHinh);
             to.ViTriTieuDe = new Diem(xm2, yt);
             PhamViNoiDung.ThuGon(to);
             return to;
@@ -176,7 +181,7 @@ namespace NhaXuong.Drawing.BanVe
 
         private ToBanVe MatCatMang(MangXoiDinhVi mx)
         {
-            var h = new Hinh { Ten = "MẶT CẮT MÁNG THOÁT NƯỚC MÁI", S = 10 };
+            var h = new Hinh { Ten = "CHI TIẾT MÁNG NƯỚC – MẶT CẮT", S = _c.Quy(10) };
             double W = mx.Rong, H = mx.Sau, kx = W / 330, ky = H / 345, i = Mai.DoDoc / 100;
             var ong = mx.Ong.FirstOrDefault();
             double dOng = ong?.DuongKinh ?? 110;
@@ -198,7 +203,7 @@ namespace NhaXuong.Drawing.BanVe
             double Yt(double x) => yT0 + i * (x + 84 * kx);
             ThepC(h, 20, yDinhCot + 5, 60, Math.Max(80, Yt(50) - yDinhCot - 5), 1);
             // Xà gồ trong nhà trên kèo.
-            ThepC(h, 900, Yk(900), 60, Yt(900) - Yk(900), 1);
+            ThepZ(h, 900, Yk(900), 60, Yt(900) - Yk(900));
             // Tôn mái: thò vào lòng máng 84, dốc i vào trong.
             double xT0 = -84 * kx;
             Pl(h, LCat, false, xT0, Yt(xT0), xKeo + 150, Yt(xKeo + 150));
@@ -225,7 +230,7 @@ namespace NhaXuong.Drawing.BanVe
             h.GhiChu.Add(("THÉP ĐỠ MÁNG L50×2 @1200; " + vl.ToUpperInvariant() + $", RỘNG {W:0}, SÂU {H:0}, DỐC {So(mx.DoDoc)}% VỀ ỐNG", new(-278 * kx, -6)));
             h.GhiChu.Add(($"ỐNG THOÁT NƯỚC MÁI {(ong?.VatLieu ?? "PVC").ToUpperInvariant()} D{dOng:0}", new(xc + dOng / 2, -400)));
             h.GhiChu.Add(("TÔN TƯỜNG", new(-27, -480)));
-            h.GhiChu.Add(("CỘT THÉP", new(110, -560)));
+            h.GhiChu.Add((Mai.KetCau.LaThep ? "CỘT THÉP" : "CỘT BTCT", new(110, -560)));
             h.GhiChu.Add(("VÌ KÈO THÉP", new(1000, Yk(1000) - hKeo * 0.85)));
             h.Cd.Add((new Diem2(0, H), CaoDo(mx.CaoDoMieng) + " (MIỆNG MÁNG)"));
             h.Cd.Add((new Diem2(0, 0), CaoDo(mx.CaoDoMieng - H) + " (ĐÁY MÁNG)"));
@@ -234,7 +239,7 @@ namespace NhaXuong.Drawing.BanVe
 
         private ToBanVe TietDienMang(MangXoiDinhVi mx)
         {
-            var h = new Hinh { Ten = "TIẾT DIỆN MÁNG NƯỚC", S = 5 };
+            var h = new Hinh { Ten = "CHI TIẾT MÁNG NƯỚC – TIẾT DIỆN", S = _c.Quy(5) };
             double W = mx.Rong, H = mx.Sau, kx = W / 330, ky = H / 345;
             var p = DuongMang(W, H);
             Pl(h, LCat, false, p);
@@ -266,7 +271,7 @@ namespace NhaXuong.Drawing.BanVe
 
         private ToBanVe NepDauHoi()
         {
-            var h = new Hinh { Ten = "CHI TIẾT NẸP ĐẦU HỒI", S = 5 };
+            var h = new Hinh { Ten = "CHI TIẾT NẸP ĐẦU HỒI", S = _c.Quy(5) };
             // Nẹp diềm (mẫu A01): ôm đỉnh tường, 3 bậc trang trí ra ngoài 87, phủ lên tôn mái 45 rồi gập xuống.
             Pl(h, LCat, false, 0, 0, -16, 0, -16, 16, 0, 16, 0, 106, -33, 106, -33, 169, -56, 183, -56, 243, -87, 261, -87, 325, 142, 325, 142, 272, 187, 272, 187, 270, 177, 270);
             // Tôn mái (mặt dưới y = 268, sóng cao 28 bước 102).
@@ -297,7 +302,7 @@ namespace NhaXuong.Drawing.BanVe
             h.GhiChu.Add(("KE GÓC", new(92, 20)));
             h.GhiChu.Add(("TÔN TƯỜNG", new(8, -190)));
             h.GhiChu.Add(("DẦM THÉP", new(395, -100)));
-            h.GhiChu.Add(("CỘT BTCT", new(352, -420)));
+            h.GhiChu.Add((Mai.KetCau.LaThep ? "CỘT THÉP" : "CỘT BTCT", new(352, -420)));
             h.GhiChu.Add(("XÀ GỒ TƯỜNG", new(60, -460)));
             return Dong(h);
         }
@@ -306,7 +311,7 @@ namespace NhaXuong.Drawing.BanVe
 
         private ToBanVe TiepGiapTuongTon(double caoXay)
         {
-            var h = new Hinh { Ten = "CHI TIẾT TIẾP GIÁP TƯỜNG GẠCH VÀ TÔN", S = 5 };
+            var h = new Hinh { Ten = "CHI TIẾT TIẾP GIÁP TƯỜNG GẠCH VÀ TÔN", S = _c.Quy(5) };
             // Tường gạch 220 (đỉnh tường y = 0, mặt ngoài x = 0).
             Pl(h, LCat, false, -220, -450, -220, 0, 0, 0, 0, -450);
             h.Tt.Add(new ToMau("KT-MC-HATCH", new[] { new Diem(-220, -450), new Diem(-220, 0), new Diem(0, 0), new Diem(0, -450) }, MauToMau.GachCheo) { TyLeMau = 1.0 * h.S });

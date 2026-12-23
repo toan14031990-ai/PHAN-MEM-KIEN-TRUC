@@ -21,11 +21,15 @@ namespace NhaXuong.Drawing.BanVe
 
         private double NgoaiDocXe => NT?.DocXe is { } d ? Math.Max(KT.Nen.YMin - d.Y0, d.Y1 - KT.Nen.YMax) : 0;
 
+        /// <summary>Tên các sân đỗ xe: mỗi sân một danh sách chỗ đặt theo thứ tự ưu tiên; ghi sau mã cửa để tự tránh mã cửa.</summary>
+        private readonly List<List<Chu>> _tenSanDo = new();
+        private void VeTenSanDo() { foreach (var cs in _tenSanDo) Them(cs.FirstOrDefault(k => ConCho(k, 0.2)) ?? cs[0]); }
+
         /// <summary>Dốc xe (mọi tầng), lỗ sàn và cốt sàn (tầng trên).</summary>
         private void VeNhieuTang()
         {
             if (NT == null || LaVp) return;
-            double ch = 2.0 * _s;
+            double ch = Co(2.0) * _s;
             if (LaTangTren)
             {
                 var san = NT.San.FirstOrDefault(s => s.Tang == Tang);
@@ -39,10 +43,6 @@ namespace NhaXuong.Drawing.BanVe
                         _to.Them(new DuongThang("KT-THANG-KHUAT", p[0], p[2]));
                         _to.Them(new DuongThang("KT-THANG-KHUAT", p[1], p[3]));
                     }
-                // Cốt sàn tầng: giữa nhịp, giữa bước gần 3/4 chiều dài nhà (giống cốt nền tầng 1).
-                var ngang = Luoi.TrucNgangChinh.ToList(); var doc = Luoi.TrucDocChinh.ToList();
-                double xc = Enumerable.Range(0, ngang.Count - 1).Select(i => (ngang[i].ToaDo + ngang[i + 1].ToaDo) / 2).OrderBy(x => Math.Abs(x - 0.75 * DaiNha)).First();
-                VeCotCao(new Diem2(xc, doc[0].ToaDo + (doc[1].ToaDo - doc[0].ToaDo) * 0.38), NT.ZTang(Tang));
             }
             var dx = NT.DocXe;
             if (dx == null) return;
@@ -63,8 +63,14 @@ namespace NhaXuong.Drawing.BanVe
                 double ym = (yi + yo) / 2;
                 if (d.LaSan)
                 {
-                    string nd = $"SÂN ĐỖ TẦNG {d.TangSan} {(d.Z0 / 1000).ToString("+0.000", CultureInfo.InvariantCulture)}";
-                    Them(new Chu { Lop = "KT-THANG-CHU", NoiDung = nd, ViTri = new Diem((x0 + x1) / 2, ym), ChieuCao = Math.Min(ch, Math.Abs(yo - yi) * 0.35), CanLe = CanLe.Giua });
+                    string cao = (d.Z0 / 1000).ToString("+0.000", CultureInfo.InvariantCulture);
+                    // Sân đỗ thường có cửa mở ra: thử dời tên quanh tâm sân để không đè mã cửa.
+                    // Tên đủ không có chỗ thì ghi gọn (bản vẽ đang là của chính tầng đó).
+                    var cs = new[] { $"SÂN ĐỖ TẦNG {d.TangSan} {cao}", $"SÂN ĐỖ {cao}" }.SelectMany(nd => new[] { (0.5, 0.5), (0.5, 0.3), (0.5, 0.7), (0.35, 0.5), (0.65, 0.5), (0.35, 0.3), (0.65, 0.3), (0.35, 0.7), (0.65, 0.7), (0.5, 0.85), (0.5, 0.15) }
+                        .Concat(from kx in new[] { 0.5, 0.42, 0.58, 0.34, 0.66, 0.26, 0.74, 0.2, 0.8 } from ky in new[] { 0.5, 0.4, 0.6, 0.3, 0.7, 0.2, 0.8, 0.9 } select (kx, ky))
+                        .Concat(new[] { (0.5, 1.12), (0.5, 1.25), (0.3, 1.12), (0.7, 1.12), (0.5, 1.4) })   // hết chỗ trong sân: ghi sát mép ngoài
+                        .Select(k => new Chu { Lop = "KT-THANG-CHU", NoiDung = nd, ViTri = new Diem(x0 + (x1 - x0) * k.Item1, yi + (yo - yi) * k.Item2), ChieuCao = Math.Min(ch, Math.Abs(yo - yi) * 0.35), CanLe = CanLe.Giua })).ToList();
+                    _tenSanDo.Add(cs);
                 }
                 else
                 {

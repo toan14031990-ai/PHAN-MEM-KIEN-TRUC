@@ -114,7 +114,7 @@
   "khoiNha.chieuRong": {
    "nhan": "NHẬP CHIỀU RỘNG",
    "donVi": "mm",
-   "goiY": "Tổng chiều rộng nhà, ví dụ 90000 = 90 m. Phần mềm tự chia nhịp đều theo Nhịp mong muốn"
+   "goiY": "Tổng chiều rộng phủ bì tường, ví dụ 90000 = 90 m. Phần mềm tự chia nhịp đều theo Nhịp mong muốn"
   },
   "khoiNha.nhipMongMuon": {
    "nhan": "Nhịp mong muốn",
@@ -134,12 +134,12 @@
   "khoiNha.chiaBuoc.chieuDaiTong": {
    "nhan": "NHẬP CHIỀU DÀI",
    "donVi": "mm",
-   "goiY": "Ví dụ dài 150 m: 150000. Phần mềm tự chia bước cột theo Bước cột mong muốn"
+   "goiY": "Tổng chiều dài phủ bì tường. Ví dụ dài 150 m: 150000. Phần mềm tự chia bước cột theo Bước cột mong muốn"
   },
   "khoiNha.chiaBuoc.buocMongMuon": {
    "nhan": "BƯỚC CỘT",
    "donVi": "mm",
-   "goiY": ""
+   "goiY": "Bước mong muốn, phần mềm chia đều theo chiều dài nhà. Xưởng nhiều tầng: bước nhỏ quá thì tự nới cho đủ chỗ đặt thang bộ dọc tường"
   },
   "khoiNha.caoDoDinhCot": {
    "nhan": "NHẬP CHIỀU CAO (cao độ đỉnh cột)",
@@ -210,6 +210,11 @@
    "nhan": "Mép ngoài bao che đến trục",
    "donVi": "mm",
    "goiY": ""
+  },
+  "khoiNha.baoChe.tinhPhuBi": {
+   "nhan": "Chiều dài, chiều rộng tính phủ bì tường",
+   "donVi": "",
+   "goiY": "Bật: kích thước nhập là mép ngoài tường, trục biên lùi vào trong. Tắt: nhập theo tim trục biên"
   },
   "khoiNha.baoChe.vatLieuTuong": {
    "nhan": "Vật liệu tường",
@@ -814,6 +819,86 @@
    "nhan": "Vật liệu",
    "donVi": "",
    "goiY": ""
+  },
+  "kienTruc.mauCua": {
+   "nhan": "Kích thước và block cửa",
+   "donVi": "",
+   "goiY": ""
+  },
+  "kienTruc.mauCua.cuaDi": {
+   "nhan": "CỬA ĐI",
+   "donVi": "",
+   "goiY": ""
+  },
+  "kienTruc.mauCua.cuaDi.rong": {
+   "nhan": "Rộng",
+   "donVi": "mm",
+   "goiY": "Trống: theo block, không có block thì 1200"
+  },
+  "kienTruc.mauCua.cuaDi.cao": {
+   "nhan": "Cao",
+   "donVi": "mm",
+   "goiY": "Trống: 2400, cửa buồng thang 2200"
+  },
+  "kienTruc.mauCua.cuaDi.tepBlock": {
+   "nhan": "Tệp CAD chứa block cửa",
+   "donVi": "",
+   "goiY": "Tệp DWG hoặc DXF của anh. Chọn xong phần mềm đo bề rộng lỗ cửa và điền vào ô Rộng, lỗ trên tường mở theo. Trống: block mẫu"
+  },
+  "kienTruc.mauCua.cuaDi.tenBlock": {
+   "nhan": "Tên block trong tệp",
+   "donVi": "",
+   "goiY": "Trống: lấy toàn bộ hình vẽ trong tệp"
+  },
+  "kienTruc.mauCua.cuaSo": {
+   "nhan": "CỬA SỔ",
+   "donVi": "",
+   "goiY": ""
+  },
+  "kienTruc.mauCua.cuaSo.rong": {
+   "nhan": "Rộng",
+   "donVi": "mm",
+   "goiY": "Trống: theo block, không có block thì 3000 (buồng thang 2000)"
+  },
+  "kienTruc.mauCua.cuaSo.cao": {
+   "nhan": "Cao",
+   "donVi": "mm",
+   "goiY": "Trống: 2000"
+  },
+  "kienTruc.mauCua.cuaSo.tepBlock": {
+   "nhan": "Tệp CAD chứa block cửa",
+   "donVi": "",
+   "goiY": "Tệp DWG hoặc DXF của anh. Chọn xong phần mềm đo bề rộng lỗ cửa và điền vào ô Rộng, lỗ trên tường mở theo. Trống: block mẫu"
+  },
+  "kienTruc.mauCua.cuaSo.tenBlock": {
+   "nhan": "Tên block trong tệp",
+   "donVi": "",
+   "goiY": "Trống: lấy toàn bộ hình vẽ trong tệp"
+  },
+  "kienTruc.mauCua.cuaCuon": {
+   "nhan": "CỬA CUỐN",
+   "donVi": "",
+   "goiY": ""
+  },
+  "kienTruc.mauCua.cuaCuon.rong": {
+   "nhan": "Rộng",
+   "donVi": "mm",
+   "goiY": "Trống: theo block, không có block thì 6000. Tự thu khi không lọt giữa hai cột"
+  },
+  "kienTruc.mauCua.cuaCuon.cao": {
+   "nhan": "Cao",
+   "donVi": "mm",
+   "goiY": "Trống: 6000. Tự hạ khi vướng dầm sàn tầng 2"
+  },
+  "kienTruc.mauCua.cuaCuon.tepBlock": {
+   "nhan": "Tệp CAD chứa block cửa",
+   "donVi": "",
+   "goiY": "Tệp DWG hoặc DXF của anh. Chọn xong phần mềm đo bề rộng lỗ cửa và điền vào ô Rộng, lỗ trên tường mở theo. Trống: block mẫu"
+  },
+  "kienTruc.mauCua.cuaCuon.tenBlock": {
+   "nhan": "Tên block trong tệp",
+   "donVi": "",
+   "goiY": "Trống: lấy toàn bộ hình vẽ trong tệp"
   },
   "kienTruc.nen": {
    "nhan": "Nền và ngoài nhà",
@@ -2116,6 +2201,20 @@
    ]
   },
   {
+   "ten": "Cửa",
+   "nhom": [
+    {
+     "duongDan": "kienTruc",
+     "hienSan": true,
+     "chiGom": [
+      "mauCua",
+      "tuDongBoTriCua",
+      "cua"
+     ]
+    }
+   ]
+  },
+  {
    "ten": "Cầu trục",
    "nhom": [
     {
@@ -2150,6 +2249,9 @@
     {
      "duongDan": "kienTruc",
      "boQua": [
+      "mauCua",
+      "tuDongBoTriCua",
+      "cua",
       "mai",
       "mangXoi",
       "mangXoiGiua",

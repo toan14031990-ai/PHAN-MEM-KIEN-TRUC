@@ -17,7 +17,7 @@ namespace NhaXuong.Drawing.BoGhi
         void BatDau(ChuanBanVe chuan, double ltScale);
 
         /// <summary>Kiểu kích thước cho tỷ lệ 1:<paramref name="tyLe"/> (DIMSCALE = mẫu số); trả về tên kiểu (NX_KT, NX_KT_200…).</summary>
-        string KieuKichThuoc(int tyLe);
+        string KieuKichThuoc(int tyLe, double? coChu = null);
 
         /// <summary>Đã có định nghĩa block này chưa (block trùng tên giữ bản đầu tiên, hoặc bản có sẵn trong bản vẽ mẫu công ty).</summary>
         bool CoKhoi(string ten);
@@ -43,6 +43,11 @@ namespace NhaXuong.Drawing.BoGhi
         void KichThuoc(string lop, Diem diem1, Diem diem2, Diem diemDuong, double goc, string? noiDung, Diem? viTriChu, string kieuKichThuoc);
         void To(string lop, IReadOnlyList<Diem> bien, MauToMau mau, double tyLeMau);
         void Chen(string lop, string tenKhoi, Diem viTri, double goc, double tyLeX, double tyLeY);
+
+        /// <summary>Định nghĩa thuộc tính (attribute) trong block đang dựng.</summary>
+        void DinhNghiaThuocTinh(Chu dn);
+        /// <summary>Chèn block có thuộc tính; <paramref name="chu"/> là giá trị và vị trí chữ (toạ độ đã cộng độ dời).</summary>
+        void ChenThuocTinh(string lop, string tenKhoi, Diem viTri, double goc, double tyLeX, double tyLeY, Chu chu);
 
         void KetThuc();
     }

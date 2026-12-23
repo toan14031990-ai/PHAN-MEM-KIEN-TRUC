@@ -308,14 +308,14 @@ namespace NhaXuong.Revit.Tests
         {
             var k = Mau.KeHoach("mau3_btct_18x54_van_phong");
             var t = k.Tuong.Single(x => x.Ma == "TUONG/TB-A-1/TAM");
-            Assert.Equal(8327, t.ZDinhLonNhat, 0);
+            Assert.Equal(8357, t.ZDinhLonNhat, 0); // kể cả tấm mái dày 30 trên lưng xà gồ
         }
 
         [Fact]
         public void Cua_TuongChuChuaBau_LoMoPhanCon()
         {
             var k = Mau.KeHoach("mau1_thep_1nhip_24x72");
-            // Cửa cuốn 4000 × 4500: chủ là phần xây (bậu 0), phần tôn phía trên khoét lỗ từ đỉnh tường xây đến đỉnh cửa.
+            // Cửa cuốn 5600 × 6000 (6 × 6 m thu cho lọt cột hồi): chủ là phần xây (bậu 0), phần tôn phía trên khoét lỗ từ đỉnh tường xây đến đỉnh cửa.
             var cc = k.Cua.Where(c => c.Loai == "Cua:CC1").ToList();
             Assert.NotEmpty(cc);
             foreach (var c in cc)
@@ -323,7 +323,7 @@ namespace NhaXuong.Revit.Tests
                 Assert.EndsWith("/XAY", c.Tuong);
                 var tren = k.Tuong.Single(t => t.Ma == c.Tuong.Replace("/XAY", "/TAM"));
                 var lo = tren.LoMo.Single(l => Math.Abs((l.S0 + l.S1) / 2 - c.S) < 1 && l.Z1 > 4000);
-                Assert.Equal(1500, lo.Z0, 2); Assert.Equal(4500, lo.Z1, 2);
+                Assert.Equal(1500, lo.Z0, 2); Assert.Equal(6000, lo.Z1, 2);
                 Assert.Equal(c.Rong, lo.S1 - lo.S0, 2);
                 // Phần xây (tường chủ) không khoét lỗ riêng: family cửa tự cắt.
                 Assert.DoesNotContain(k.Tuong.Single(t => t.Ma == c.Tuong).LoMo, l => Math.Abs((l.S0 + l.S1) / 2 - c.S) < 1);

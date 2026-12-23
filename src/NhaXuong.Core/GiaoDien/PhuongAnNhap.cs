@@ -172,11 +172,15 @@ namespace NhaXuong.Core.GiaoDien
         public static string TomTat(MoHinhDaDung m)
         {
             var kn = m.CongTrinh.KhoiNha;
-            string nhip = kn.Nhip.Count == 0 ? "?" : kn.Nhip.Distinct().Count() == 1 ? $"{kn.Nhip.Count} nhịp {DinhDang.Met(kn.Nhip[0])}" : string.Join(" + ", kn.Nhip.Select(DinhDang.Met));
-            double dai = m.BuocCot.Sum();
+            // Nhập theo phủ bì tường thì tóm tắt cũng ghi kích thước phủ bì, nhịp danh nghĩa.
+            double lui = QuyTac.ChiaBuoc.LuiTrucBien(kn);
+            var dn = kn.Nhip.ToList();
+            if (dn.Count > 0) { dn[0] += lui; dn[dn.Count - 1] += lui; }
+            string nhip = dn.Count == 0 ? "?" : dn.Distinct().Count() == 1 ? $"{dn.Count} nhịp {DinhDang.Met(dn[0])}" : string.Join(" + ", dn.Select(DinhDang.Met));
+            double dai = m.BuocCot.Sum() + 2 * lui;
             var ct = m.CongTrinh.CauTruc.Count > 0 ? $" · cầu trục {string.Join(", ", m.CongTrinh.CauTruc.Select(c => c.SucNang + " T").Distinct())}" : "";
             var vp = m.CongTrinh.KhoiVanPhong != null ? $" · văn phòng {m.CongTrinh.KhoiVanPhong.SoTang} tầng" : "";
-            return $"RỘNG {DinhDang.Met(kn.Nhip.Sum())} × DÀI {DinhDang.Met(dai)} ({nhip}){ct}{vp} · {m.LuoiTruc.TrucNgang.Count} trục ngang, {m.LuoiTruc.TrucDoc.Count} trục dọc · {m.Cot.Count} cột · {m.KienTruc.Cua.Count} cửa";
+            return $"RỘNG {DinhDang.Met(dn.Sum())} × DÀI {DinhDang.Met(dai)} ({nhip}){ct}{vp} · {m.LuoiTruc.TrucNgang.Count} trục ngang, {m.LuoiTruc.TrucDoc.Count} trục dọc · {m.Cot.Count} cột · {m.KienTruc.Cua.Count} cửa";
         }
     }
 }

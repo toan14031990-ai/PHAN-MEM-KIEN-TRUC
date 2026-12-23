@@ -62,7 +62,7 @@ namespace NhaXuong.GiaoDien
         private void Them(HinhGdi h) { if (!_trongLayout) (_dangKhoi ?? Hinh).Add(h); }
         private static PointF P(Diem d) => new((float)d.X, (float)d.Y);
 
-        public string KieuKichThuoc(int tyLe) => "NX_KT_" + tyLe;
+        public string KieuKichThuoc(int tyLe, double? coChu = null) => "NX_KT_" + tyLe;
         public bool CoKhoi(string ten) => _khoi.ContainsKey(ten);
         public void BatDauKhoi(string ten) { _tenKhoi = ten; _dangKhoi = new List<HinhGdi>(); }
         public void ChenKhoiNgoai(NguonKhoiNgoai nguon) { }
@@ -111,6 +111,13 @@ namespace NhaXuong.GiaoDien
 
         public void To(string lop, IReadOnlyList<Diem> bien, MauToMau mau, double tyLeMau)
             => Them(new HinhGdi { Diem = bien.Select(P).ToArray(), Kin = true, To = true, Mau = Color.FromArgb(mau == MauToMau.Dac ? 140 : 45, Mau(lop)) });
+
+        public void DinhNghiaThuocTinh(Chu dn) { }
+        public void ChenThuocTinh(string lop, string tenKhoi, Diem viTri, double goc, double tyLeX, double tyLeY, Chu chu)
+        {
+            Chen(lop, tenKhoi, viTri, goc, tyLeX, tyLeY);
+            Chu(chu.Lop, chu.NoiDung, chu.ViTri, chu.ChieuCao, chu.Goc, chu.CanLe, chu.KieuChu);
+        }
 
         public void Chen(string lop, string tenKhoi, Diem viTri, double goc, double tyLeX, double tyLeY)
         {

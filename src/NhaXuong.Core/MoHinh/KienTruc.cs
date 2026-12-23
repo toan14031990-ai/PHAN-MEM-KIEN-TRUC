@@ -11,6 +11,8 @@ namespace NhaXuong.Core.MoHinh
         public List<TuongBaoKhaiBao> TuongBao { get; set; } = new();
         public List<VachNganKhaiBao> VachNgan { get; set; } = new();
         public List<CuaKhaiBaoKt> Cua { get; set; } = new();
+        /// <summary>Kích thước và block CAD riêng cho từng loại cửa (cửa đi, cửa sổ, cửa cuốn) mà phần mềm tự bố trí.</summary>
+        public MauCuaKhaiBao MauCua { get; set; } = new();
         public NenNgoaiNhaKhaiBao Nen { get; set; } = new();
         /// <summary>Góc hướng Bắc so với chiều đứng của bản vẽ (trục Y), độ, ngược chiều kim đồng hồ.</summary>
         public double HuongBac { get; set; }
@@ -103,6 +105,34 @@ namespace NhaXuong.Core.MoHinh
     public enum LoaiCua { CuaCuon, CuaTruot, CuaDi1Canh, CuaDi2Canh, CuaThoatHiem, CuaSo, Louver, CuaTroi }
     public enum HuongMoCua { VaoTrong, RaNgoai }
     public enum BanLeCua { Trai, Phai }
+
+    /// <summary>Kích thước, block của ba loại cửa. Kích thước dùng cho cửa tự bố trí ở xưởng và buồng thang; block dùng cho mọi cửa cùng loại.</summary>
+    public sealed class MauCuaKhaiBao
+    {
+        public MotMauCua CuaDi { get; set; } = new();
+        public MotMauCua CuaSo { get; set; } = new();
+        public MotMauCua CuaCuon { get; set; } = new();
+        /// <summary>Mẫu áp cho một loại cửa; louver, cửa trượt, cửa trời không có mẫu riêng.</summary>
+        public MotMauCua? Theo(LoaiCua l) => l switch
+        {
+            LoaiCua.CuaDi1Canh or LoaiCua.CuaDi2Canh or LoaiCua.CuaThoatHiem => CuaDi, LoaiCua.CuaSo => CuaSo, LoaiCua.CuaCuon => CuaCuon, _ => null,
+        };
+    }
+
+    public sealed class MotMauCua
+    {
+        /// <summary>Bề rộng lỗ cửa, mm. Trống: đo từ block (nếu có block), không thì theo cấu hình.</summary>
+        public double? Rong { get; set; }
+        /// <summary>Chiều cao cửa, mm. Block mặt bằng không cho biết chiều cao nên luôn lấy ở ô này hoặc cấu hình.</summary>
+        public double? Cao { get; set; }
+        /// <summary>Tệp CAD (DWG, DXF) chứa block mặt bằng của cửa. Trống: block mẫu của phần mềm.</summary>
+        public string? TepBlock { get; set; }
+        /// <summary>Tên block trong tệp. Trống: lấy toàn bộ hình vẽ trong tệp.</summary>
+        public string? TenBlock { get; set; }
+        /// <summary>Số cánh đếm được trong block cửa đi; trống khi không có block (số cánh theo bề rộng cửa). Không lưu vào tệp phương án.</summary>
+        [System.Text.Json.Serialization.JsonIgnore]
+        public int? SoCanhBlock { get; set; }
+    }
 
     /// <summary>Cửa đặt trên tường/vách theo trục: tim cửa cách trục mốc <see cref="TuTruc"/> một khoảng <see cref="KhoangCach"/>;
     /// bỏ trống khoảng cách thì đặt giữa ô từ trục mốc đến trục kế tiếp.</summary>

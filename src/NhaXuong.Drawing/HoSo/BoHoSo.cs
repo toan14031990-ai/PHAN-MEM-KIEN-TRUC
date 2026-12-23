@@ -12,7 +12,7 @@ namespace NhaXuong.Drawing.HoSo
     public sealed class KhungNhinDat
     {
         public ToBanVe Nguon { get; }
-        public Hop CuaSo { get; }
+        public Hop CuaSo { get; internal set; }
         public Hop ViTri { get; set; }
         public string Ten { get; }
         public int TyLe => Nguon.TyLe;
@@ -54,7 +54,7 @@ namespace NhaXuong.Drawing.HoSo
         public List<(KhoiGiay Khoi, Hop ViTri)> KhoiDat { get; } = new();
 
         /// <summary>Các tỷ lệ của hình trên tờ (bỏ bảng – tỷ lệ 1, không có tỷ lệ).</summary>
-        public IEnumerable<int> CacTyLe => KhungNhin.Select(k => k.TyLe).Where(t => t > 1).Distinct();
+        public IEnumerable<int> CacTyLe => KhungNhin.Where(k => k.TyLe > 1).Select(k => k.Nguon.TyLeIn).Distinct();
     }
 
     public sealed class BoHoSo

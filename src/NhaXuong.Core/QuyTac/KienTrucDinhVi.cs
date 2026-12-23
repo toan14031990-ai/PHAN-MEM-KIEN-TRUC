@@ -106,11 +106,25 @@ namespace NhaXuong.Core.QuyTac
         public string Nguon { get; set; } = "";
         /// <summary>Mô tả vị trí đọc được, vd "trục A, ô 3–4".</summary>
         public string ViTri { get; set; } = "";
+        /// <summary>Nhãn giới hạn chịu lửa ghi cạnh cửa trên mặt bằng (vd "EI60"), trống thì không ghi.</summary>
+        public string ChiuLua { get; set; } = "";
+        /// <summary>Số cánh theo block người dùng chọn; trống thì theo bề rộng.</summary>
+        public int? SoCanhBlock { get; set; }
+        public bool HaiCanh => SoCanhBlock is int s ? s >= 2 : LaHaiCanh(Loai, Rong);
 
         /// <summary>Cửa có bậu dưới mặt phẳng cắt thì cắt qua tường (tường ngắt, vẽ nét liền); cao hơn thì vẽ nét đứt.</summary>
         public bool CatTuong(double caoMatPhangCat) => Loai != LoaiCua.CuaTroi && CaoDoBau < caoMatPhangCat;
         public bool LaCuaDi => Loai is LoaiCua.CuaCuon or LoaiCua.CuaTruot or LoaiCua.CuaDi1Canh or LoaiCua.CuaDi2Canh or LoaiCua.CuaThoatHiem;
         public bool LaCuaXe => Loai is LoaiCua.CuaCuon or LoaiCua.CuaTruot;
+        /// <summary>Bề rộng nhỏ nhất của cửa đi mở quay hai cánh; hẹp hơn thì một cánh.</summary>
+        public const double RongHaiCanh = 1600;
+        /// <summary>Cửa đi mở quay có hai cánh hay không – dùng chung cho mặt bằng, mặt đứng, mặt cắt, thống kê.</summary>
+        public static bool LaHaiCanh(LoaiCua loai, double rong) => loai switch
+        {
+            LoaiCua.CuaDi2Canh or LoaiCua.CuaThoatHiem => rong >= RongHaiCanh,
+            LoaiCua.CuaDi1Canh => rong >= 2400,
+            _ => false,
+        };
         public (double A, double B) KhoangMo => (T - Rong / 2, T + Rong / 2);
     }
 
@@ -203,6 +217,7 @@ namespace NhaXuong.Core.QuyTac
         public double Day { get; set; }
         public string VatLieu { get; set; } = "";
         public List<CuaDinhVi> Cua { get; set; } = new();
+        public bool HaiCanh => Cua.Count > 0 ? Cua[0].HaiCanh : CuaDinhVi.LaHaiCanh(Loai, Rong);
         public int SoLuong => Cua.Count;
     }
 

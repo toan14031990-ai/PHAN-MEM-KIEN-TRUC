@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Globalization;
 using System.Linq;
 using NhaXuong.Core.CauHinh;
+using NhaXuong.Core.KetCau;
 using NhaXuong.Core.KiemTra;
 using NhaXuong.Core.MoHinh;
 
@@ -25,7 +26,7 @@ namespace NhaXuong.Core.QuyTac
             const string p = "kienTruc.mai";
             var mai = new MoHinhMai
             {
-                Dang = km.Dang ?? (doc.Count > 2 ? q.DangNhieuNhip : q.DangMotNhip),
+                Dang = km.Dang ?? (doc.Count > 2 && doc[doc.Count - 1].ToaDo - doc[0].ToaDo > q.RongHaiMaiDocToiDa + 1 ? q.DangNhieuNhip : q.DangMotNhip),
                 DoDoc = km.DoDoc ?? k.DoDocMai,
                 DiemMai = km.DiemMai ?? q.DiemMai,
                 VuonMai = km.VuonMai ?? q.VuonMai,
@@ -61,7 +62,8 @@ namespace NhaXuong.Core.QuyTac
 
             mai.KetCau = TinhKetCau();
             double i = mai.DoDoc / 100, H = k.CaoDoDinhCot;
-            mai.DayMaiDung = (q.XaGoCao + mai.DayTon) / mai.CosAlpha;
+            mai.DaySongTon = q.DaySongTon;
+            mai.DayMaiDung = (q.XaGoCao + mai.DaySongTon) / mai.CosAlpha;
             mai.DaySeno = 220;
 
             // Mép mái theo X: vươn qua mặt ngoài tường hồi.
@@ -146,6 +148,7 @@ namespace NhaXuong.Core.QuyTac
             double nhipMax = k.Nhip.DefaultIfEmpty(B).Max();
             var kc = new KetCauSoBo { LaThep = thep, XaGoCao = _ct.KetCau?.XaGoMai?.H ?? _q.Mai.XaGoCao };
             var keo = _ct.CauKien?.Keo?.FirstOrDefault(x => x.TietDien != null && x.TietDien.H > 0);
+            bool keoTuThietKe = !thep && _ct.KetCau?.DaThietKe is { Btct: true, KeoNguoiDung: false };
             if (_ct.KetCau?.Keo is { H: > 0 } kk)
             {
                 kc.KeoH = kk.H; kc.KeoB = kk.B > 0 ? kk.B : (thep ? t.KeoThepB : t.KeoBtctB);
@@ -167,6 +170,9 @@ namespace NhaXuong.Core.QuyTac
                 kc.KeoH = Math.Max(t.KeoBtctMin, Math.Ceiling(nhipMax / t.KeoBtctTyLe / 50) * 50); kc.KeoB = t.KeoBtctB;
                 kc.NguonKeo = $"sơ bộ h = L/{So(t.KeoBtctTyLe)} = {kc.KeoH:0} mm";
             }
+            // Cột bê tông: kèo thép theo mẫu xưởng, trừ khi người dùng tự nhập tiết diện kèo / dầm mái. Tiết diện do bước thiết kế kết cấu ghi vào
+            // không tính là người dùng nhập, để bản vẽ kiến trúc giống nhau dù có hay không chọn bộ kết cấu.
+            kc.KeoThep = thep || t.KeoThepTrenCotBtct && (keoTuThietKe || _ct.KetCau?.Keo is not { H: > 0 }) && keo == null;
             if (thep)
             {
                 kc.NachH = _ct.KetCau?.Nach is { H: > 0 } kn ? kn.H : Math.Ceiling(kc.KeoH * t.NachTyLe / 50) * 50;
@@ -208,7 +214,8 @@ namespace NhaXuong.Core.QuyTac
                 {
                     bool dauA = yThap <= mai.YMin + 1;
                     double yc = seno ? (dauA ? -bc + mai.DaySeno + mxB.Rong!.Value / 2 : B + bc - mai.DaySeno - mxB.Rong!.Value / 2)
-                                     : (dauA ? yThap + mxB.Rong!.Value / 2 : yThap - mxB.Rong!.Value / 2);
+                                     // Máng treo ngoài tường: thành trong không lấn vào mặt ngoài tường bao, mép tôn nhỏ vào lòng máng.
+                                     : (dauA ? Math.Min(yThap, -bc - mxB.Rong!.Value) + mxB.Rong!.Value / 2 : Math.Max(yThap, B + bc + mxB.Rong!.Value) - mxB.Rong!.Value / 2);
                     tim.Add((yc, false, dauA ? doc[0].Ten : doc[doc.Count - 1].Ten));
                 }
                 else
@@ -422,11 +429,20 @@ namespace NhaXuong.Core.QuyTac
                 mai.LopMai.Add(mau.Replace("{day}", So(mai.CachNhiet.Day)));
             }
             if (mai.Luoi) mai.LopMai.Add(c.Luoi);
-            mai.LopMai.Add(_q.Mai.XaGoMoTa);
+            mai.LopMai.Add(MoTaXaGo());
             var kc = mai.KetCau;
-            mai.LopMai.Add(kc.LaThep ? $"Kèo thép tổ hợp I{kc.KeoH:0}x{kc.KeoB:0} ({kc.NguonKeo})" : $"Dầm mái BTCT {kc.KeoB:0}x{kc.KeoH:0} ({kc.NguonKeo})");
+            mai.LopMai.Add(kc.LaThep ? $"Kèo thép tổ hợp I{kc.KeoH:0}x{kc.KeoB:0} ({kc.NguonKeo})" : kc.KeoThep ? "Vì kèo thép tổ hợp tiết diện thay đổi trên cột BTCT (xem bản vẽ kết cấu)" : $"Dầm mái BTCT {kc.KeoB:0}x{kc.KeoH:0} ({kc.NguonKeo})");
             mai.LopNen = (_kt.CauTaoNen is { Count: > 0 } n ? n : c.Nen).ToList();
             mai.DayNen = c.DayNen;
+        }
+
+        /// <summary>Mô tả xà gồ trong cấu tạo mái: theo tiết diện đã khai hoặc đã thiết kế, chưa có thì theo quy tắc.</summary>
+        private string MoTaXaGo()
+        {
+            if (_ct.KetCau?.XaGoMai is not { H: { } h } x) return _q.Mai.XaGoMoTa;
+            var md = new QuyTacXaGo();
+            var td = TietDienKc.ThepHinhMong((x.Loai ?? md.MaiLoai) == LoaiXaGo.Z ? DangTietDien.Z : DangTietDien.C, h, x.B ?? md.MaiB, x.C ?? md.MaiC, x.T ?? md.MaiT);
+            return $"Xà gồ {td.Ten} mạ kẽm, a = {x.KhoangCach ?? 1200:0}";
         }
 
         private void DungCaoDo(MoHinhMai mai, bool seno)

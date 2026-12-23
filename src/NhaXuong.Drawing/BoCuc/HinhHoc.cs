@@ -190,11 +190,23 @@ namespace NhaXuong.Drawing.BoCuc
             return em / 1000.0 / ChieuCaoChuHoaTheoEm * cao * HeSoRong * DuPhong * (dam ? 1.06 : 1.0);
         }
 
+        /// <summary>Bước dòng của ghi chú nhiều dòng (lần cao chữ): dấu chồng của dòng dưới (Ờ, Ấ…) không chạm dấu nặng của dòng trên.</summary>
+        public const double BuocDong = 2.05;
+
+        /// <summary>Bước dòng trong ô bảng (lần cao chữ).</summary>
+        public const double BuocDongBang = 1.9;
+
+        /// <summary>Đỉnh chữ tính từ chân dòng, lần cao chữ hoa: chữ hoa có dấu thanh, dấu mũ cao hơn thân chữ tới 0,6 lần.</summary>
+        public static double Dinh(string s) => s.Any(ch => char.IsUpper(ch) && ch != 'Đ' && ch != 'Ơ' && ch != 'Ư' && ch > 127 && CoDauTren(ch)) ? 1.6 : 1.3;
+        /// <summary>Phần dưới chân dòng, lần cao chữ (dấu nặng, chân chữ thường).</summary>
+        public static double Chan(string s) => s.Any(ch => ch > 127 && ch.ToString().Normalize(System.Text.NormalizationForm.FormD).IndexOf('\u0323') >= 0) ? 0.35 : 0.25;
+        private static bool CoDauTren(char ch) => ch.ToString().Normalize(System.Text.NormalizationForm.FormD).Any(d => d is '\u0300' or '\u0301' or '\u0302' or '\u0303' or '\u0306' or '\u0309');
+
         /// <summary>Hộp bao của chữ (gồm dấu tiếng Việt phía trên, phần chân phía dưới), chỉ hỗ trợ góc 0 và 90 độ.</summary>
         public static Hop HopBao(Chu c)
         {
             double w = ChieuRong(c.NoiDung, c.ChieuCao, c.KieuChu == "NX_TIEUDE"), h = c.ChieuCao;
-            double y0 = -0.25 * h, y1 = 1.3 * h; // dưới chân chữ, trên dấu thanh
+            double y0 = -Chan(c.NoiDung) * h, y1 = Dinh(c.NoiDung) * h; // dưới chân chữ, trên dấu thanh
             double x0 = c.CanLe switch { CanLe.TraiDuoi or CanLe.TraiGiua or CanLe.TraiTren => 0, CanLe.PhaiDuoi or CanLe.PhaiGiua or CanLe.PhaiTren => -w, _ => -w / 2 };
             double dy = c.CanLe switch { CanLe.TraiGiua or CanLe.Giua or CanLe.PhaiGiua => -h / 2, CanLe.TraiTren or CanLe.GiuaTren or CanLe.PhaiTren => -h, _ => 0 };
             return XoayHop(new Hop(x0, y0 + dy, x0 + w, y1 + dy), c.ViTri, c.Goc);

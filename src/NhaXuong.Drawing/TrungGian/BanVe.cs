@@ -59,6 +59,9 @@ namespace NhaXuong.Drawing.TrungGian
         public CanLe CanLe { get; set; } = CanLe.TraiDuoi;
         public string KieuChu { get; set; } = "NX_CHU";
         public VaiTroChu VaiTro { get; set; } = VaiTroChu.Thuong;
+        /// <summary>Có giá trị: chữ này là thuộc tính (attribute) của một block đã chèn, xem <see cref="ChenKhoi.ThuocTinh"/>.
+        /// Bộ ghi CAD ghi vào block và bỏ qua chữ rời; PDF, tự kiểm tra và xem trước vẫn đọc như chữ thường.</summary>
+        public string? TenThuocTinh { get; set; }
     }
 
     /// <summary>Kích thước thẳng. Góc 0: đo theo X; 90: đo theo Y. <see cref="ViTriChu"/> là tâm chữ do bộ bố cục tính sẵn.</summary>
@@ -77,8 +80,8 @@ namespace NhaXuong.Drawing.TrungGian
     }
 
     /// <summary>Kiểu tô: đặc; gạch chéo 45° (khoảng cách = TyLeMau); lưới chéo 45°/135°; nét đứng (sóng tôn), nét ngang (mối nối panel),
-    /// gạch xây mặt đứng (cao một hàng = TyLeMau, viên dài gấp đôi, so le).</summary>
-    public enum MauToMau { Dac, GachCheo, LuoiCheo, NetDung, NetNgang, GachXay }
+    /// gạch xây mặt đứng (cao một hàng = TyLeMau, viên dài gấp đôi, so le), bê tông (mẫu BT-DA1X2 của bản vẽ mẫu, TyLeMau = 1 là đúng cỡ mẫu).</summary>
+    public enum MauToMau { Dac, GachCheo, LuoiCheo, NetDung, NetNgang, GachXay, BeTong }
 
     /// <summary>Cung tròn, góc tính bằng độ, ngược chiều kim đồng hồ từ GocDau đến GocCuoi.</summary>
     public sealed class CungTron : ThucThe
@@ -109,6 +112,8 @@ namespace NhaXuong.Drawing.TrungGian
         public bool LatX { get; set; }
         /// <summary>Lật theo trục Y cục bộ của block (đổi phía mở trong/ngoài).</summary>
         public bool LatY { get; set; }
+        /// <summary>Chữ thuộc tính của block (tên trục trong block K.H TRUC), toạ độ mô hình; cũng nằm trong danh sách thực thể của tờ.</summary>
+        public Chu? ThuocTinh { get; set; }
     }
 
     /// <summary>Block lấy từ tệp DXF ngoài (thư viện công ty): chèn lồng vào block của mã, phóng theo hai phương.</summary>
@@ -126,6 +131,8 @@ namespace NhaXuong.Drawing.TrungGian
     {
         public string Ten { get; set; } = "";
         public List<ThucThe> ThucThe { get; } = new();
+        /// <summary>Định nghĩa thuộc tính của block, toạ độ cục bộ (<see cref="Chu.TenThuocTinh"/> là tên thuộc tính).</summary>
+        public Chu? DinhNghiaThuocTinh { get; set; }
         /// <summary>Hộp bao cục bộ, dùng cho tự kiểm tra.</summary>
         public double RongX { get; set; }
         public double CaoY { get; set; }
@@ -147,6 +154,8 @@ namespace NhaXuong.Drawing.TrungGian
         public List<ThucThe> ThucThe { get; } = new();
         public Dictionary<string, KhoiVe> Khoi { get; } = new();
         public List<string> GhiChuBoCuc { get; } = new();
+        /// <summary>Hình không vừa khổ ở các tỷ lệ ưu tiên, phải dùng tỷ lệ dự phòng nhỏ hơn.</summary>
+        public bool QuaKho { get; set; }
         /// <summary>Khung nhìn quá lớn cho một tờ: bộ xếp tờ cần tách sang nhiều tờ.</summary>
         public bool CanTach { get; set; }
         /// <summary>Khung nhìn: hoành độ giấy (mm, theo gốc tờ) nên chọn làm đường cắt khi tách tờ.</summary>
@@ -159,6 +168,58 @@ namespace NhaXuong.Drawing.TrungGian
         /// <summary>Đổi toạ độ trên giấy (mm, gốc góc dưới trái tờ) sang toạ độ mô hình.</summary>
         public Diem TuGiay(double x, double y) => new(GocGiay.X + x * TyLe, GocGiay.Y + y * TyLe);
         public double Giay(double mm) => mm * TyLe;
+
+        /// <summary>Đang vẽ theo "mm trình bày" của khổ nhỏ: 1 mm trình bày = HeSoGiay mm giấy in. Tờ đã xong luôn là 1.</summary>
+        public double HeSoGiay { get; set; } = 1;
+        /// <summary>Mẫu số tỷ lệ trên giấy in (khác <see cref="TyLe"/> chỉ trong lúc đang vẽ tờ khổ nhỏ).</summary>
+        public int TyLeIn => (int)Math.Round(TyLe / HeSoGiay);
+        /// <summary>Cỡ chữ kích thước trên giấy in của riêng tờ này (null: theo chuẩn trình bày).</summary>
+        public double? CoChuKichThuoc { get; set; }
+
+        /// <summary>Vẽ xong tờ khổ nhỏ: ghi khổ giấy và tỷ lệ theo giấy in thật. Hình trong không gian mô hình không đổi.</summary>
+        public void VeGiayThat()
+        {
+            if (HeSoGiay == 1) return;
+            int in_ = TyLeIn; double h = HeSoGiay;
+            if (TyLe == 1)
+            {
+                // Bảng, chữ vẽ thẳng bằng mm giấy: thu chính các thực thể.
+                Phong(h); HeSoGiay = 1;
+                RongGiay *= h; CaoGiay *= h;
+                if (ViTriTieuDe is Diem t) ViTriTieuDe = t * h;
+                return;
+            }
+            RongGiay *= h; CaoGiay *= h; TyLe = in_; HeSoGiay = 1;
+            if (ViTriTieuDe is Diem v) ViTriTieuDe = new Diem(v.X * h, v.Y * h);
+        }
+
+        /// <summary>Phóng mọi thực thể quanh gốc toạ độ (block giữ nguyên định nghĩa, đổi tỷ lệ chèn; kích thước giữ số đã ghi).</summary>
+        private void Phong(double k)
+        {
+            GocGiay *= k;
+            var daPhong = new HashSet<ThucThe>();
+            void Doi(ThucThe t)
+            {
+                if (!daPhong.Add(t)) return;
+                switch (t)
+                {
+                    case DuongThang d: d.Dau *= k; d.Cuoi *= k; break;
+                    case DaTuyen p: for (int i = 0; i < p.Dinh.Count; i++) p.Dinh[i] *= k; break;
+                    case DuongTron c: c.Tam *= k; c.BanKinh *= k; break;
+                    case CungTron a: a.Tam *= k; a.BanKinh *= k; break;
+                    case Chu c: c.ViTri *= k; c.ChieuCao *= k; break;
+                    case ToMau m: for (int i = 0; i < m.Bien.Count; i++) m.Bien[i] *= k; m.TyLeMau *= k; break;
+                    case KichThuocThang kt:
+                        kt.NoiDungChu = kt.ChuHienThi;
+                        kt.Diem1 *= k; kt.Diem2 *= k; kt.DiemDuongKichThuoc *= k;
+                        if (kt.ViTriChu is Diem v) kt.ViTriChu = v * k;
+                        break;
+                    case ChenKhoi ck: ck.ViTri *= k; ck.TyLe *= k; if (ck.ThuocTinh != null) Doi(ck.ThuocTinh); break;
+                    default: throw new NotSupportedException(t.GetType().Name);
+                }
+            }
+            foreach (var t in ThucThe) Doi(t);
+        }
 
         public void Them(ThucThe t) => ThucThe.Add(t);
     }

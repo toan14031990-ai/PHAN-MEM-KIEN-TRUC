@@ -3,23 +3,23 @@
   "layer": [
     {
       "ten": "KT-TRUC",
-      "tenXuat": "8.DTC-TRUC",
-      "mau": 5,
-      "kieuNet": "NX_TRUC",
+      "tenXuat": "NT-TRUC",
+      "mau": 54,
+      "kieuNet": "Continuous",
       "netIn": 18,
       "moTa": "Đường trục định vị"
     },
     {
       "ten": "KT-DAUTRUC",
-      "tenXuat": "8.DTC-TRUC-KH",
-      "mau": 7,
+      "tenXuat": "12.DTC-DIM",
+      "mau": 9,
       "kieuNet": "Continuous",
       "netIn": 13,
       "moTa": "Vòng tròn và tên trục"
     },
     {
       "ten": "KT-COT",
-      "tenXuat": "2.DTC-BTCT",
+      "tenXuat": "NT-COT",
       "mau": 2,
       "kieuNet": "Continuous",
       "netIn": 35,
@@ -28,7 +28,7 @@
     {
       "ten": "KT-COT-TEN",
       "tenXuat": "17.DTC-TEXT",
-      "mau": 9,
+      "mau": 3,
       "kieuNet": "Continuous",
       "netIn": 13,
       "moTa": "Mã cột"
@@ -67,16 +67,16 @@
     },
     {
       "ten": "KT-KICHTHUOC",
-      "tenXuat": "12.DTC-DIM",
-      "mau": 252,
+      "tenXuat": "S-DIM",
+      "mau": 7,
       "kieuNet": "Continuous",
       "netIn": 13,
       "moTa": "Đường kích thước"
     },
     {
       "ten": "KT-CHU",
-      "tenXuat": "17.DTC-TEXT",
-      "mau": 9,
+      "tenXuat": "17.DTC-CHU",
+      "mau": 3,
       "kieuNet": "Continuous",
       "netIn": 13,
       "moTa": "Chữ, ghi chú"
@@ -115,7 +115,7 @@
     },
     {
       "ten": "KT-TUONG",
-      "tenXuat": "1.DTC-TUONG",
+      "tenXuat": "NT-TUONG",
       "mau": 1,
       "kieuNet": "Continuous",
       "netIn": 35,
@@ -155,11 +155,11 @@
     },
     {
       "ten": "KT-CUA",
-      "tenXuat": "11.DTC-CUA",
-      "mau": 25,
+      "tenXuat": "NT-CUA",
+      "mau": 3,
       "kieuNet": "Continuous",
       "netIn": 18,
-      "moTa": "Cửa bị cắt"
+      "moTa": "Cửa đi bị cắt (mặt bằng)"
     },
     {
       "ten": "KT-CUA-KHUAT",
@@ -171,24 +171,24 @@
     },
     {
       "ten": "KT-CUA-TEN",
-      "tenXuat": "17.DTC-TEXT",
-      "mau": 9,
+      "tenXuat": "17.DTC-CHU",
+      "mau": 3,
       "kieuNet": "Continuous",
       "netIn": 13,
       "moTa": "Mã cửa"
     },
     {
       "ten": "KT-PHONG",
-      "tenXuat": "17.DTC-TEXT",
-      "mau": 9,
+      "tenXuat": "17.DTC-CHU",
+      "mau": 3,
       "kieuNet": "Continuous",
       "netIn": 13,
       "moTa": "Tên phòng, diện tích"
     },
     {
       "ten": "KT-THANG",
-      "tenXuat": "3.DTC-THAY",
-      "mau": 7,
+      "tenXuat": "PT-THAY",
+      "mau": 254,
       "kieuNet": "Continuous",
       "netIn": 25,
       "moTa": "Cầu thang: vế, cổ bậc, chiếu nghỉ (thấy)"
@@ -203,8 +203,8 @@
     },
     {
       "ten": "KT-THANG-LANCAN",
-      "tenXuat": "3.DTC-THAY",
-      "mau": 7,
+      "tenXuat": "PT-THAY",
+      "mau": 254,
       "kieuNet": "Continuous",
       "netIn": 18,
       "moTa": "Lan can, tay vịn"
@@ -260,7 +260,7 @@
     {
       "ten": "KT-THANG-CHU",
       "tenXuat": "17.DTC-TEXT",
-      "mau": 9,
+      "mau": 3,
       "kieuNet": "Continuous",
       "netIn": 13,
       "moTa": "Số bậc, mã thang, cao độ chiếu nghỉ"
@@ -304,6 +304,222 @@
       "kieuNet": "NX_KHUAT",
       "netIn": 13,
       "moTa": "Dầm cầu trục"
+    },
+    {
+      "ten": "KT-DAUTRUC-TRONG",
+      "tenXuat": "17.DTC-TEXT",
+      "mau": 3,
+      "kieuNet": "Continuous",
+      "netIn": 13,
+      "moTa": "Vòng trong đầu trục (block K.H TRUC)"
+    },
+    {
+      "ten": "KT-DIM-TONG",
+      "tenXuat": "S-DIM",
+      "mau": 7,
+      "kieuNet": "Continuous",
+      "netIn": 13,
+      "moTa": "Kích thước tổng phủ bì (mặt bằng)"
+    },
+    {
+      "ten": "KT-COT-HATCH",
+      "tenXuat": "hach",
+      "mau": 251,
+      "kieuNet": "Continuous",
+      "netIn": 9,
+      "moTa": "Ký hiệu bê tông trong cột (mẫu BTCT)"
+    },
+    {
+      "ten": "KT-TUONG-BAO",
+      "tenXuat": "NT-TUONG",
+      "mau": 1,
+      "kieuNet": "Continuous",
+      "netIn": 35,
+      "moTa": "Tường xây bao quanh xưởng"
+    },
+    {
+      "ten": "KT-TUONG-BAO-TON",
+      "tenXuat": "7.DTC-PANEL&TON",
+      "mau": 21,
+      "kieuNet": "Continuous",
+      "netIn": 18,
+      "moTa": "Tôn/panel bao che trên tường xây"
+    },
+    {
+      "ten": "KT-CUA-SO",
+      "tenXuat": "NT-CUA SO",
+      "mau": 25,
+      "kieuNet": "Continuous",
+      "netIn": 18,
+      "moTa": "Cửa sổ, louver (mặt bằng)"
+    },
+    {
+      "ten": "KT-CUA-CUON",
+      "tenXuat": "NT-CUA CUON",
+      "mau": 30,
+      "kieuNet": "Continuous",
+      "netIn": 18,
+      "moTa": "Cửa cuốn, cửa trượt xe hàng"
+    },
+    {
+      "ten": "KT-VUNG-XUONG",
+      "tenXuat": "NT-XUONG (GACH)",
+      "mau": 40,
+      "kieuNet": "Continuous",
+      "netIn": 13,
+      "moTa": "Đường bao vùng xưởng tường gạch để phần mềm PCCC nhận dạng"
+    },
+    {
+      "ten": "KT-VACH-PANEL",
+      "tenXuat": "NT-VACH PANEL",
+      "mau": 140,
+      "kieuNet": "Continuous",
+      "netIn": 35,
+      "moTa": "Vách panel bị cắt"
+    },
+    {
+      "ten": "KT-VACH-KHAC",
+      "tenXuat": "NT-VACH KHAC",
+      "mau": 32,
+      "kieuNet": "Continuous",
+      "netIn": 25,
+      "moTa": "Vách thạch cao, vách khác bị cắt"
+    },
+    {
+      "ten": "KT-MD-TRUC",
+      "tenXuat": "8.DTC-TRUC",
+      "mau": 5,
+      "kieuNet": "NX_TRUC",
+      "netIn": 9,
+      "moTa": "Đường trục và đường cao độ trên mặt đứng, mặt cắt, mặt bằng mái"
+    },
+    {
+      "ten": "KT-COTCAO-CHU",
+      "tenXuat": "17.DTC-TEXT",
+      "mau": 3,
+      "kieuNet": "Continuous",
+      "netIn": 18,
+      "moTa": "Số cao độ trên mặt đứng, mặt cắt"
+    },
+    {
+      "ten": "KT-KYHIEU-LOP",
+      "tenXuat": "16.DTC-KYHIEU",
+      "mau": 7,
+      "kieuNet": "Continuous",
+      "netIn": 13,
+      "moTa": "Ký hiệu lớp cấu tạo M1, S1, n1"
+    },
+    {
+      "ten": "KT-MD-CHAN",
+      "tenXuat": "9.DTC-HATCH-DAC",
+      "mau": 8,
+      "kieuNet": "Continuous",
+      "netIn": 9,
+      "moTa": "Chân tường xây tô đặc trên mặt đứng"
+    },
+    {
+      "ten": "KT-KINH",
+      "tenXuat": "9.DTC-HATCH",
+      "mau": 251,
+      "kieuNet": "Continuous",
+      "netIn": 9,
+      "moTa": "Nét phản quang của kính"
+    },
+    {
+      "ten": "KT-CANOPY",
+      "tenXuat": "4.DTC-MANH",
+      "mau": 9,
+      "kieuNet": "Continuous",
+      "netIn": 13,
+      "moTa": "Mái canopy trên cửa cuốn"
+    },
+    {
+      "ten": "KT-THANGSAT",
+      "tenXuat": "3.DTC-THAY",
+      "mau": 7,
+      "kieuNet": "Continuous",
+      "netIn": 13,
+      "moTa": "Thang thép lên mái"
+    },
+    {
+      "ten": "KT-MC-BTCT",
+      "tenXuat": "2.DTC-BTCT",
+      "mau": 2,
+      "kieuNet": "Continuous",
+      "netIn": 35,
+      "moTa": "Sàn, dầm, cột bê tông trên mặt cắt"
+    },
+    {
+      "ten": "KT-MC-DIA",
+      "tenXuat": "16.DTC-KYHIEU-LOP",
+      "mau": 4,
+      "kieuNet": "Continuous",
+      "netIn": 50,
+      "moTa": "Mũi tên ký hiệu lớp cấu tạo M1, S1, n1"
+    },
+    {
+      "ten": "KT-XAGO",
+      "tenXuat": "03_TOKENEC. XA GO",
+      "mau": 37,
+      "kieuNet": "Continuous",
+      "netIn": 13,
+      "moTa": "Bu lông bắt xà gồ trên mặt cắt"
+    },
+    {
+      "ten": "KT-MAI-VIEN",
+      "tenXuat": "14.DTC-TON-PK",
+      "mau": 4,
+      "kieuNet": "Continuous",
+      "netIn": 25,
+      "moTa": "Úp nóc, diềm, máng xối trên mái"
+    },
+    {
+      "ten": "KT-COTCAO-MB",
+      "tenXuat": "3.DTC-THAY",
+      "mau": 251,
+      "kieuNet": "Continuous",
+      "netIn": 13,
+      "moTa": "Ký hiệu cốt trên mặt bằng"
+    },
+    {
+      "ten": "KT-LOIXE",
+      "tenXuat": "AA-ELEV-PCN7",
+      "mau": 7,
+      "kieuNet": "Continuous",
+      "netIn": 13,
+      "moTa": "Mũi tên lối xe hàng"
+    },
+    {
+      "ten": "KT-RAM",
+      "tenXuat": "3.DTC-THAY",
+      "mau": 7,
+      "kieuNet": "Continuous",
+      "netIn": 18,
+      "moTa": "Ram dốc"
+    },
+    {
+      "ten": "KT-RAM-KHUAT",
+      "tenXuat": "5.DTC-KHUAT",
+      "mau": 161,
+      "kieuNet": "NX_KHUAT",
+      "netIn": 9,
+      "moTa": "Đường dốc ram"
+    },
+    {
+      "ten": "KT-THANG-BAO",
+      "tenXuat": "NT-THANG",
+      "mau": 6,
+      "kieuNet": "Continuous",
+      "netIn": 18,
+      "moTa": "Đường bao vùng thang bộ để phần mềm PCCC nhận dạng"
+    },
+    {
+      "ten": "KT-THANG-TAYVIN",
+      "tenXuat": "9.DTC-HATCH",
+      "mau": 251,
+      "kieuNet": "Continuous",
+      "netIn": 9,
+      "moTa": "Tay vịn thang bộ (tô đặc)"
     },
     {
       "ten": "KT-MAI",
@@ -548,6 +764,14 @@
       "moTa": "Ký hiệu chi tiết (vòng tròn số)"
     },
     {
+      "ten": "KT-CHIULUA",
+      "tenXuat": "16.DTC-KYHIEU-DO",
+      "mau": 1,
+      "kieuNet": "Continuous",
+      "netIn": 25,
+      "moTa": "Nhãn giới hạn chịu lửa của cửa (EI60)"
+    },
+    {
       "ten": "KC-COT",
       "tenXuat": "KCS_COLUMN",
       "mau": 4,
@@ -764,6 +988,18 @@
       "heSoRong": 0.6
     },
     {
+      "ten": "NX_TRUC_TEN",
+      "tenXuat": "ARIA.GHICHU",
+      "font": "arial.ttf",
+      "heSoRong": 0.85
+    },
+    {
+      "ten": "NX_GHICHU",
+      "tenXuat": "3T GHI CHU",
+      "font": "3t-unicode.shx",
+      "heSoRong": 0.6
+    },
+    {
       "ten": "NX_TIEUDE",
       "tenXuat": "DTC ARIAL.TIEU DE",
       "font": "arialbd.ttf",
@@ -773,8 +1009,8 @@
   "coChu": {
     "tenBanVe": 5.0,
     "tyLe": 3.5,
-    "dauTruc": 4.5,
-    "kichThuoc": 2.0,
+    "dauTruc": 3.0,
+    "kichThuoc": 1.8,
     "maCot": 2.0,
     "ghiChu": 2.5,
     "tieuDeBang": 3.0,
@@ -798,8 +1034,39 @@
     "mauChu": 3
   },
   "dauTruc": {
-    "banKinh": 4.5,
+    "banKinh": 3.658,
+    "banKinhTrong": 3.012,
+    "doanNoi": 1.27,
     "khoangCachDenKichThuoc": 4.0
+  },
+  "matDung": {
+    "canopy": true,
+    "canopyVuon": 2000,
+    "canopyCao": 650,
+    "canopyCachCua": 500,
+    "canopyVuotCua": 1400,
+    "thangLenMai": true,
+    "thangRong": 750,
+    "ghiChuTrat": "LỚP TRÁT TƯỜNG MÁC 75#, DÀY 15MM, SƠN 1 LỚP LÓT, 2 LỚP PHỦ"
+  },
+  "matBang": {
+    "khoangCachDenNha": 19.35,
+    "khoangCachLop": 5.87,
+    "khoangCachDenDauTruc": 2.0,
+    "trucVuotTren": 3.3,
+    "trucVuotPhai": 11.0,
+    "coChuTen": 2.0,
+    "coChuPhu": 1.8,
+    "veViaHe": false,
+    "veKheNen": false,
+    "vungNhanDang": {
+      "xuongGach": "KT-VUNG-XUONG",
+      "xuongTon": "",
+      "thang": "KT-THANG-BAO",
+      "vanPhong": "",
+      "wc": "",
+      "ramDoc": ""
+    }
   },
   "khoGiay": {
     "A0": [
@@ -824,6 +1091,9 @@
     "phai": 5,
     "tren": 5,
     "duoi": 5
+  },
+  "khoGon": {
+    "A3": { "heSo": 0.6, "chu": 1.5, "tieuDe": 3.5, "tyLe": [100, 125, 150, 200, 250, 270, 300], "tyLeDuPhong": [400, 500, 750, 1000] }
   },
   "tyLeUuTien": [
     100,

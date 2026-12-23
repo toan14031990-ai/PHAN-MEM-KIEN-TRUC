@@ -5,6 +5,7 @@ using System.Linq;
 using System.Windows.Forms;
 using NhaXuong.Core.GiaoDien;
 using NhaXuong.Core.MoHinh;
+using NhaXuong.Drawing.CauHinh;
 
 namespace NhaXuong.GiaoDien
 {
@@ -62,6 +63,34 @@ namespace NhaXuong.GiaoDien
             while (h.Count > n && h.Count > 1) h.RemoveAt(h.Count - 1);
             while (h.Count < n) h.Add(h[h.Count - 1] > 0 ? h[h.Count - 1] : 4500);
             GhiTang(k, h);
+        }
+
+        /// <summary>Hai nút to chọn loại cột ở đầu trang; đổi loại thì dựng lại trang vì các ô thép / bê tông khác nhau.</summary>
+        private int ThemOLoaiCot(TableLayoutPanel bang, int h, Color mau)
+        {
+            var k = _pa.CongTrinh.KhoiNha;
+            var nhan = new Label { Text = "Loại cột", AutoSize = false, Width = 250, Height = 34, TextAlign = ContentAlignment.MiddleLeft, Margin = new Padding(3),
+                Font = new Font("Segoe UI", 12f, FontStyle.Bold), ForeColor = mau };
+            var hang = new FlowLayoutPanel { AutoSize = true, WrapContents = false, Margin = new Padding(0) };
+            foreach (var (loai, ten) in new[] { (LoaiKhung.Btct, "CỘT BÊ TÔNG"), (LoaiKhung.ThepTienChe, "CỘT THÉP") })
+            {
+                bool chon = k.LoaiKhung == loai;
+                var nut = new RadioButton { Text = ten, Checked = chon, Appearance = Appearance.Button, FlatStyle = FlatStyle.Flat, TextAlign = ContentAlignment.MiddleCenter,
+                    Width = 187, Height = 34, Margin = new Padding(3), Font = new Font("Segoe UI", 12f, FontStyle.Bold),
+                    ForeColor = chon ? Color.White : mau, BackColor = chon ? mau : Color.White };
+                nut.CheckedChanged += (_, _) =>
+                {
+                    if (!nut.Checked || k.LoaiKhung == loai) return;
+                    k.LoaiKhung = loai;
+                    _pa.DanhDauDaSua();
+                    CanDungLai?.Invoke();
+                };
+                _tip.SetToolTip(nut, loai == LoaiKhung.Btct ? "Khung cột bê tông cốt thép: cột vẽ hình chữ nhật có ký hiệu bê tông." : "Khung thép tiền chế: cột vẽ tiết diện chữ I.");
+                hang.Controls.Add(nut);
+            }
+            bang.Controls.Add(nhan, 0, h); bang.Controls.Add(hang, 1, h);
+            OTheoDuongDan["khoiNha.loaiKhung"] = hang;
+            return h + 1;
         }
 
         private int ThemOTang(TableLayoutPanel bang, int h, Color mau)
@@ -159,6 +188,7 @@ namespace NhaXuong.GiaoDien
             if (trang.NhapTang)
             {
                 // Số tầng và chiều cao từng tầng do khung ô chính quản lý: không lặp lại ở danh sách bên dưới.
+                _noiBat.Add("khoiNha.loaiKhung");
                 _noiBat.Add("khoiNha.caoDoDinhCot");
                 _noiBat.Add("khoiNha.nhieuTang.soTang");
                 _noiBat.Add("khoiNha.nhieuTang.chieuCaoTang");
@@ -170,7 +200,7 @@ namespace NhaXuong.GiaoDien
                 var khung = new GroupBox { Text = "", AutoSize = true, AutoSizeMode = AutoSizeMode.GrowAndShrink, Padding = new Padding(8, 6, 8, 8),
                     Margin = new Padding(0, 4, 4, 10), Font = new Font("Segoe UI", 11f, FontStyle.Bold), ForeColor = mau, BackColor = Color.FromArgb(232, 241, 255) };
                 var bang = new TableLayoutPanel { ColumnCount = 3, AutoSize = true, AutoSizeMode = AutoSizeMode.GrowAndShrink, Location = new Point(8, 14), Margin = new Padding(0) };
-                int h = 0;
+                int h = trang.NhapTang ? ThemOLoaiCot(bang, 0, mau) : 0;
                 foreach (var con in oChinh)
                 {
                     var nhan = new Label { Text = con!.Nhan, AutoSize = false, Width = 250, Height = 34, TextAlign = ContentAlignment.MiddleLeft, Margin = new Padding(3, 3, 3, 3),
@@ -193,15 +223,15 @@ namespace NhaXuong.GiaoDien
             {
                 var nut = goc.Tim(nhom.DuongDan);
                 if (nut == null) continue;
-                luong.Controls.Add(DungNut(nut, nhom.ChiGom, nhom.BoQua, 0));
+                luong.Controls.Add(DungNut(nut, nhom.ChiGom, nhom.BoQua, 0, nhom.HienSan));
             }
             return luong;
         }
 
-        private Control DungNut(NutTruong nut, List<string>? chiGom, List<string>? boQua, int sau)
+        private Control DungNut(NutTruong nut, List<string>? chiGom, List<string>? boQua, int sau, bool hienSan = false)
         {
             if (nut.Kieu == KieuTruong.DanhSach) return DungDanhSach(nut, sau);
-            return DungDoiTuong(nut, chiGom, boQua, sau);
+            return DungDoiTuong(nut, chiGom, boQua, sau, hienSan);
         }
 
         private GroupBox KhungNhom(string tieuDe, int sau) => new()
@@ -224,8 +254,9 @@ namespace NhaXuong.GiaoDien
             Location = new Point(6, 20), Margin = new Padding(0), Font = new Font("Segoe UI", 9f, FontStyle.Regular),
         };
 
-        private Control DungDoiTuong(NutTruong nut, List<string>? chiGom, List<string>? boQua, int sau)
+        private Control DungDoiTuong(NutTruong nut, List<string>? chiGom, List<string>? boQua, int sau, bool hienSan)
         {
+            if (hienSan && nut.CoTheTrong) nut.TaoMoi();
             var khung = KhungNhom(nut.Nhan, sau);
             var cot = Cot();
             khung.Controls.Add(cot);
@@ -234,7 +265,7 @@ namespace NhaXuong.GiaoDien
             int hang = 0;
             var nhomCon = new List<Control>();
             if (nut.CoTheTrong && nut.DuongDan == _coKhaiBao && nut.DangTrong) return khung; // ô "CÓ …" đã ở đầu trang
-            if (nut.CoTheTrong && nut.DuongDan != _coKhaiBao)
+            if (nut.CoTheTrong && nut.DuongDan != _coKhaiBao && !hienSan)
             {
                 var cb = new CheckBox { Text = "Có khai báo" + (nut.GoiY != "" ? $"  ({nut.GoiY})" : ""), Checked = !nut.DangTrong, AutoSize = true, Margin = new Padding(3, 3, 3, 6) };
                 cb.CheckedChanged += (_, _) =>
@@ -274,8 +305,59 @@ namespace NhaXuong.GiaoDien
             return khung;
         }
 
+        /// <summary>Chọn tệp CAD của block cửa: đọc danh sách block, hỏi block cần lấy, đo bề rộng lỗ cửa rồi điền các ô tệp, tên block, rộng.</summary>
+        private void ChonBlockCua(NutTruong o, Control cha)
+        {
+            using var d = new OpenFileDialog { Title = "Chọn tệp CAD chứa block cửa", Filter = "Tệp CAD (*.dwg;*.dxf)|*.dwg;*.dxf|Mọi tệp|*.*" };
+            if (d.ShowDialog(cha.FindForm()) != DialogResult.OK) return;
+            try
+            {
+                var ten = DocHinhCad.CacKhoi(d.FileName);
+                string? chon = ten.Count == 0 ? null : HoiTenBlock(ten, cha.FindForm());
+                if (chon == "") return;
+                string l = ApBlockCua(_pa.CongTrinh, o.DuongDan, d.FileName, chon == ToanBoTep ? null : chon);
+                _pa.DanhDauDaSua();
+                CanDungLai?.Invoke();
+                MessageBox.Show(cha.FindForm(), l, "Block cửa", MessageBoxButtons.OK, MessageBoxIcon.Information);
+            }
+            catch (InvalidOperationException ex) { MessageBox.Show(cha.FindForm(), ex.Message, "Block cửa", MessageBoxButtons.OK, MessageBoxIcon.Warning); }
+        }
+
+        internal const string ToanBoTep = "(toàn bộ hình vẽ trong tệp)";
+
+        /// <summary>Ghi tệp, tên block và bề rộng đo được vào loại cửa của ô <paramref name="duongDan"/> (kienTruc.mauCua.cuaDi.tepBlock…). Trả về câu báo cho người dùng.</summary>
+        internal static string ApBlockCua(CongTrinh ct, string duongDan, string tep, string? tenBlock)
+        {
+            var m = (ct.KienTruc ??= new KienTruc()).MauCua;
+            var (mau, loai, ten) = duongDan.Contains(".cuaDi.") ? (m.CuaDi, LoaiCua.CuaDi1Canh, "Cửa đi") : duongDan.Contains(".cuaSo.") ? (m.CuaSo, LoaiCua.CuaSo, "Cửa sổ") : (m.CuaCuon, LoaiCua.CuaCuon, "Cửa cuốn");
+            var b = BlockCua.Doc(tep, tenBlock, loai);
+            mau.TepBlock = tep; mau.TenBlock = tenBlock; mau.Rong = Math.Round(b.Rong);
+            return $"{ten}: đo được lỗ cửa rộng {mau.Rong:0} mm" + (b.CoCanh ? $", {b.SoCanh} cánh" : "") + ", đã điền vào ô Rộng. Lỗ trên tường mở theo kích thước này.\nSửa ô Rộng thì block co giãn theo. Chiều cao nhập ở ô Cao vì block mặt bằng không có chiều cao.";
+        }
+
+        private static string HoiTenBlock(List<string> ten, IWin32Window? cha)
+        {
+            using var f = new Form { Text = "Chọn block cửa trong tệp", Width = 420, Height = 460, StartPosition = FormStartPosition.CenterParent, MinimizeBox = false, MaximizeBox = false, Font = new Font("Segoe UI", 9.5f) };
+            var ds = new ListBox { Dock = DockStyle.Fill, IntegralHeight = false };
+            ds.Items.AddRange(ten.Cast<object>().ToArray()); ds.Items.Add(ToanBoTep); ds.SelectedIndex = 0;
+            var ok = new Button { Text = "Lấy block này", Dock = DockStyle.Bottom, Height = 34, DialogResult = DialogResult.OK };
+            ds.DoubleClick += (_, _) => { f.DialogResult = DialogResult.OK; f.Close(); };
+            f.Controls.Add(ds); f.Controls.Add(ok); f.AcceptButton = ok;
+            return f.ShowDialog(cha) == DialogResult.OK && ds.SelectedItem is string s ? s : "";
+        }
+
         private Control DungO(NutTruong o)
         {
+            if (o.Khoa == "tepBlock")
+            {
+                var hang = new FlowLayoutPanel { AutoSize = true, WrapContents = false, Margin = new Padding(0) };
+                var tb0 = new TextBox { Text = o.Chuoi, Width = RongO + 90, Margin = new Padding(3, 2, 3, 2) };
+                tb0.Validating += (_, _) => { if (tb0.Text != o.Chuoi && o.DatChuoi(tb0.Text.Trim()) == null) _pa.DanhDauDaSua(); };
+                var nut = new Button { Text = "Chọn tệp CAD…", AutoSize = true, Margin = new Padding(3, 0, 3, 0) };
+                nut.Click += (_, _) => ChonBlockCua(o, nut);
+                hang.Controls.Add(tb0); hang.Controls.Add(nut);
+                return hang;
+            }
             if (o.Kieu == KieuTruong.LuaChon || (o.Kieu == KieuTruong.CoKhong && o.CoTheTrong))
             {
                 var cb = new ComboBox { DropDownStyle = ComboBoxStyle.DropDownList, Width = RongO, Margin = new Padding(3, 2, 3, 2) };
@@ -334,7 +416,7 @@ namespace NhaXuong.GiaoDien
                 if (lb.SelectedIndex < 0 || lb.SelectedIndex >= ds.Con.Count) return;
                 ChonNho[ds.DuongDan] = lb.SelectedIndex;
                 var mucNut = ds.Con[lb.SelectedIndex];
-                chiTiet.Controls.Add(mucNut.Kieu == KieuTruong.DoiTuong ? DungDoiTuong(mucNut, null, null, sau + 1) : DungO(mucNut));
+                chiTiet.Controls.Add(mucNut.Kieu == KieuTruong.DoiTuong ? DungDoiTuong(mucNut, null, null, sau + 1, false) : DungO(mucNut));
             }
             lb.SelectedIndexChanged += (_, _) => HienChiTiet();
             them.Click += (_, _) => { ds.ThemPhanTu(false); ChonNho[ds.DuongDan] = ds.Con.Count - 1; _pa.DanhDauDaSua(); CanDungLai?.Invoke(); };

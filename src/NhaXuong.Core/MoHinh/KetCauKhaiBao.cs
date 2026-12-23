@@ -86,6 +86,8 @@ namespace NhaXuong.Core.MoHinh
         public bool Thep { get; set; }
         /// <summary>Tiết diện + cốt thép BTCT (cột, dầm, sàn) đã chọn theo TCVN 5574.</summary>
         public bool Btct { get; set; }
+        /// <summary>Tiết diện <c>ketCau.keo</c> do người dùng nhập tay trước khi thiết kế (khung BTCT: vẽ dầm mái bê tông thay cho kèo thép theo mẫu).</summary>
+        public bool KeoNguoiDung { get; set; }
         /// <summary>Móng đã thiết kế theo TCVN 9362 / 10304.</summary>
         public bool Mong { get; set; }
         public string Ngay { get; set; } = "";
@@ -152,7 +154,8 @@ namespace NhaXuong.Core.MoHinh
 
     public sealed class XaGoKhaiBao
     {
-        public LoaiXaGo Loai { get; set; } = LoaiXaGo.C;
+        /// <summary>Bỏ trống: xà gồ mái theo quy tắc kết cấu (Z), xà gồ tường C.</summary>
+        public LoaiXaGo? Loai { get; set; }
         public double? H { get; set; }
         public double? B { get; set; }
         public double? C { get; set; }

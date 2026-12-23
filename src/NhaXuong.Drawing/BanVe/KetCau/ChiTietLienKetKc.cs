@@ -414,11 +414,10 @@ namespace NhaXuong.Drawing.BanVe.KetCau
                     // Bản mã (cleat) đứng
                     double um = u - g * 0;
                     ChuNhat("KC-BANMA", um - g * tm, 0, um, hm);
-                    // Xà gồ C: bụng sát bản mã, cánh hướng ra ngoài
+                    // Xà gồ: bụng sát bản mã, cánh dưới hướng ra ngoài
                     double w = u + g * 0;
                     double t = Math.Max(x.Tw, 2);
-                    Da("KC-XAGO", new[] { (w + g * (bx), 20.0 + 0), (w + g * bx, 0.0), (w, 0.0), (w, hx), (w + g * bx, hx), (w + g * bx, hx - 20) }, false);
-                    Da("KC-XAGO", new[] { (w + g * (bx - t), 20.0), (w + g * (bx - t), t), (w + g * t, t), (w + g * t, hx - t), (w + g * (bx - t), hx - t), (w + g * (bx - t), hx - 20) }, false);
+                    Da("KC-XAGO", TietDienXaGo(x.Dang == DangTietDien.Z, hx, bx, t, 20, g).Select(q => (w + q.A, q.B)), true);
                     foreach (var v in new[] { hm * 0.3, hm * 0.75 }) BuLongCanh(um - g * tm - (g > 0 ? 0 : 0) - (g > 0 ? 18 : -18) * 0, um + g * 18, v, 12);
                 }
                 Duong("KC-CHITIET", -350, hx + 3, 350, hx + 3);
