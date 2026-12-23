@@ -66,54 +66,74 @@ namespace NhaXuong.Drawing.BanVe
             }
             foreach (var c in KT.CuaBuong.Where(c => c.Tang == Tang && TrongVung(c.BanLe)))
             {
-                var mo = c.BanLe + c.MoVao * c.Rong;
-                _to.Them(new DaTuyen(LopTb, new[] { c.BanLe, mo, mo + c.Doc * 20, c.BanLe + c.Doc * 20 }.Select(D), true));
-                var cung = Enumerable.Range(0, 13).Select(i => { double a = i * Math.PI / 24; return c.BanLe + (c.Doc * Math.Cos(a) + c.MoVao * Math.Sin(a)) * c.Rong; });
-                _to.Them(new DaTuyen(LopTb, cung.Select(D), false));
+                Chen($"CUABUONG_{c.Rong:0}", c.BanLe, c.Doc, c.MoVao.Nhan(c.Doc.Xoay90) < 0, k =>
+                {
+                    k.Add(new DaTuyen(LopTb, new[] { new Diem(0, 0), new Diem(0, c.Rong), new Diem(20, c.Rong), new Diem(20, 0) }, true));
+                    k.Add(new DaTuyen(LopTb, Enumerable.Range(0, 13).Select(i => { double a = i * Math.PI / 24; return new Diem(Math.Cos(a) * c.Rong, Math.Sin(a) * c.Rong); }), false));
+                });
             }
             foreach (var tb in KT.ThietBiVs.Where(t => t.Tang == Tang && TrongVung(t.Goc)))
             {
-                var h = tb.Huong.DonVi; var u = h.Xoay90;
-                Diem2 G(double x, double y) => tb.Goc + u * x - h * y;
-                void Pl(double[] d, bool kin) => _to.Them(new DaTuyen(LopTb, TrienKhai(d, kin).Select(p => D(G(p.X, p.Y))), kin));
-                void Ln(double xa, double ya, double xb, double yb) => _to.Them(new DuongThang(LopTb, D(G(xa, ya)), D(G(xb, yb))));
-                void Tr(double x, double y, double r) => _to.Them(new DuongTron(LopTb, D(G(x, y)), r));
-                switch (tb.Loai)
+                double daiBan = tb.Dai > 0 ? tb.Dai : 950;
+                Chen(tb.Loai switch
                 {
-                    case LoaiThietBiVs.XiBet:
-                        Pl(XiBao, true);
-                        Ln(-221, -204, 221, -204);
-                        Ln(-183, -25, 183, -25);
-                        Pl(XiMatBon, true);
-                        Pl(XiLongBon, true);
-                        Ln(-180, -383, 180, -383);
-                        foreach (var x in new[] { -121.5, 121.5 }) Pl(new[] { x - 13.5, -244, 0, x + 13.5, -244, 0, x + 13.5, -275, 0, x - 13.5, -275, 0 }, true);
-                        break;
-                    case LoaiThietBiVs.TieuNam:
-                        Pl(TieuBao, true);
-                        Pl(TieuLong, false);
-                        Ln(-155, -114, 155, -114);
-                        Tr(0, -66, 23); Tr(0, -142, 12);
-                        break;
-                    case LoaiThietBiVs.Lavabo:
-                    {
-                        double l = tb.Dai > 0 ? tb.Dai : 950;
-                        Pl(new[] { -l / 2, 0, 0, l / 2, 0, 0, l / 2, -500, 0, -l / 2, -500, 0 }, true);
-                        Tr(0, -260, 220.6); Tr(0, -260, 201.4); Tr(0, -260, 20.6);
-                        Ln(-9.5, -39, -9.5, -60); Ln(9.5, -39, 9.5, -60);
-                        Tr(0, -39, 9.5); Tr(-51, -39, 12.7); Tr(51, -39, 12.7);
-                        break;
-                    }
-                    case LoaiThietBiVs.ChauGiat:
-                        Pl(new double[] { -221, 0, 0, 221, 0, 0, 221, -530, 0, -221, -530, 0 }, true);
-                        Pl(new double[] { -180, -60, 0, 180, -60, 0, 180, -490, 0, -180, -490, 0 }, true);
-                        Tr(0, -300, 25); Tr(0, -30, 10);
-                        break;
-                    case LoaiThietBiVs.PheuThu:
-                        Pl(new double[] { -50, -50, 0, 50, -50, 0, 50, 50, 0, -50, 50, 0 }, true);
-                        Ln(-50, -50, 50, 50); Ln(-50, 50, 50, -50);
-                        break;
+                    LoaiThietBiVs.XiBet => "XIBET", LoaiThietBiVs.TieuNam => "TIEUNAM", LoaiThietBiVs.ChauGiat => "CHAUGIAT", LoaiThietBiVs.PheuThu => "PHEUTHU",
+                    _ => $"LAVABO_{daiBan:0}",
+                }, tb.Goc, tb.Huong.DonVi.Xoay90, false, k => VeMot(k, tb.Loai, daiBan));
+            }
+
+            // Mỗi loại thiết bị một block, gốc chèn ở giữa mép sau áp tường, trục X dọc tường: trong CAD đếm được và thay được bằng block khác cùng tên.
+            void Chen(string ten, Diem2 p, Diem2 doc, bool lat, Action<List<ThucThe>> ve)
+            {
+                ten = TienToKhoi + ten;
+                if (!_to.Khoi.ContainsKey(ten)) { var k = new KhoiVe { Ten = ten }; ve(k.ThucThe); _to.Khoi[ten] = k; }
+                _to.Them(new ChenKhoi { Lop = LopTb, TenKhoi = ten, ViTri = D(p), Goc = Math.Atan2(doc.Y, doc.X) * 180 / Math.PI, LatY = lat });
+            }
+        }
+
+        /// <summary>Đầu tên các block thiết bị vệ sinh: NX_VS_XIBET, NX_VS_TIEUNAM, NX_VS_LAVABO_750…</summary>
+        public const string TienToKhoi = "NX_VS_";
+
+        /// <summary>Nét của một thiết bị theo toạ độ cục bộ của block.</summary>
+        private static void VeMot(List<ThucThe> k, LoaiThietBiVs loai, double l)
+        {
+            void Pl(double[] d, bool kin) => k.Add(new DaTuyen(LopTb, TrienKhai(d, kin).Select(D), kin));
+            void Ln(double xa, double ya, double xb, double yb) => k.Add(new DuongThang(LopTb, new Diem(xa, ya), new Diem(xb, yb)));
+            void Tr(double x, double y, double r) => k.Add(new DuongTron(LopTb, new Diem(x, y), r));
+            switch (loai)
+            {
+                case LoaiThietBiVs.XiBet:
+                    Pl(XiBao, true);
+                    Ln(-221, -204, 221, -204);
+                    Ln(-183, -25, 183, -25);
+                    Pl(XiMatBon, true);
+                    Pl(XiLongBon, true);
+                    Ln(-180, -383, 180, -383);
+                    foreach (var x in new[] { -121.5, 121.5 }) Pl(new[] { x - 13.5, -244, 0, x + 13.5, -244, 0, x + 13.5, -275, 0, x - 13.5, -275, 0 }, true);
+                    break;
+                case LoaiThietBiVs.TieuNam:
+                    Pl(TieuBao, true);
+                    Pl(TieuLong, false);
+                    Ln(-155, -114, 155, -114);
+                    Tr(0, -66, 23); Tr(0, -142, 12);
+                    break;
+                case LoaiThietBiVs.Lavabo:
+                {
+                    Pl(new[] { -l / 2, 0, 0, l / 2, 0, 0, l / 2, -500, 0, -l / 2, -500, 0 }, true);
+                    Tr(0, -260, 220.6); Tr(0, -260, 201.4); Tr(0, -260, 20.6);
+                    Ln(-9.5, -39, -9.5, -60); Ln(9.5, -39, 9.5, -60);
+                    Tr(0, -39, 9.5); Tr(-51, -39, 12.7); Tr(51, -39, 12.7);
+                    break;
                 }
+                case LoaiThietBiVs.ChauGiat:
+                    Pl(new double[] { -221, 0, 0, 221, 0, 0, 221, -530, 0, -221, -530, 0 }, true);
+                    Pl(new double[] { -180, -60, 0, 180, -60, 0, 180, -490, 0, -180, -490, 0 }, true);
+                    Tr(0, -300, 25); Tr(0, -30, 10);
+                    break;
+                case LoaiThietBiVs.PheuThu:
+                    Pl(new double[] { -50, -50, 0, 50, -50, 0, 50, 50, 0, -50, 50, 0 }, true);
+                    Ln(-50, -50, 50, 50); Ln(-50, 50, 50, -50);
+                    break;
             }
         }
 

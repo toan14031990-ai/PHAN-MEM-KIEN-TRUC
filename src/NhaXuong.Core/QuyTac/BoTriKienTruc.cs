@@ -64,6 +64,7 @@ namespace NhaXuong.Core.QuyTac
             DungVachNgan();
             DungKhuVeSinh();
             DungNhieuTangTruocCua();
+            if (!_dungThu) DungVeSinhTheoNguoi();
             if (vp != null) DungVanPhong(vp);
             DatCuaKhaiBao();
             bool tuDong = _kt.TuDongBoTriCua ?? _kt.Cua.Count == 0;

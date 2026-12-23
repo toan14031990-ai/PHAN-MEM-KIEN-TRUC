@@ -1,0 +1,241 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using NhaXuong.Core.KiemTra;
+using NhaXuong.Core.MoHinh;
+
+namespace NhaXuong.Core.QuyTac
+{
+    /// <summary>Số thiết bị vệ sinh cho một tầng theo số người mỗi ca.</summary>
+    public sealed record SoThietBiVeSinh(int XiNam, int TieuNam, int VoiNam, int XiNu, int VoiNu)
+    {
+        public const string CanCu = "Thông tư 58/2026/TT-BYT, Phụ lục I (hiệu lực từ 15/01/2027)";
+        /// <summary>Quy mô đổi mức tính, người.</summary>
+        public const int MocQuyMo = 300;
+
+        /// <summary>Đến 300 người: 20 nam/xí, 20 nam/tiểu, 20 người/vòi; trên 300 người: 35. Xí nữ luôn 30 người/buồng.
+        /// Quy mô xét trên số người của tầng, vì mỗi tầng tự đủ thiết bị.</summary>
+        public static SoThietBiVeSinh Tinh(int nam, int nu)
+        {
+            int muc = nam + nu > MocQuyMo ? 35 : 20;
+            static int Chia(int nguoi, int moi) => (nguoi + moi - 1) / moi;
+            return new SoThietBiVeSinh(Chia(nam, muc), Chia(nam, muc), Chia(nam, muc), Chia(nu, 30), Chia(nu, muc));
+        }
+
+        public string MoTa => string.Join(", ", new[] { (XiNam, "xí nam"), (TieuNam, "tiểu nam"), (XiNu, "xí nữ"), (VoiNam + VoiNu, "vòi rửa tay") }.Where(x => x.Item1 > 0).Select(x => $"{x.Item1} {x.Item2}"));
+
+        /// <summary>Phần của khu thứ <paramref name="i"/> (từ 0) khi chia đều cho <paramref name="k"/> khu; khu nào cũng đủ loại thiết bị.</summary>
+        internal SoThietBiVeSinh Phan(int i, int k)
+        {
+            int P(int n) => n == 0 ? 0 : Math.Max(1, n / k + (i < n % k ? 1 : 0));
+            return new SoThietBiVeSinh(P(XiNam), P(TieuNam), P(VoiNam), P(XiNu), P(VoiNu));
+        }
+    }
+
+    public sealed partial class BoTriKienTruc
+    {
+        private const double SauBuongXi = 1500, RongBuongXi = 950, RongBuongXiToiDa = 1100, BuocTieu = 770, BuocLavabo = 750, HoDauDay = 100,
+            LoiTruocBuongXi = 700, RongPhongWcToiThieu = 2000, DayVachWc = 200, CaoVachWc = 3000;
+        /// <summary>Khu vệ sinh cách mép cửa ít nhất chừng này, mm.</summary>
+        internal const double BenCuaWc = 300;
+        /// <summary>Lần dựng thử chưa có khu vệ sinh, chỉ để biết chỗ của cửa và thang.</summary>
+        private bool _dungThu;
+
+        /// <summary>Kích thước khu theo mặt ngoài vách: dài dọc nhà, sâu tính từ mặt trong tường bao; bề rộng lòng phòng nam, nữ (0: không có phòng đó).</summary>
+        private static (double Dai, double Sau, double Nam, double Nu) CoKhuWc(SoThietBiVeSinh s)
+        {
+            double Rong(int xi) => xi == 0 ? 0 : Math.Max(RongPhongWcToiThieu, xi * RongBuongXi);
+            double nam = Rong(s.XiNam), nu = Rong(s.XiNu), day = new[] { s.TieuNam * BuocTieu, s.VoiNam * BuocLavabo, s.VoiNu * BuocLavabo }.Max();
+            return (nam + nu + DayVachWc * (nam > 0 && nu > 0 ? 3 : 2), Math.Ceiling((SauBuongXi + LoiTruocBuongXi + day + HoDauDay) / 50) * 50 + DayVachWc, nam, nu);
+        }
+
+        private const string PathWc = "kienTruc.veSinhTheoNguoi";
+
+        /// <summary>
+        /// Khu vệ sinh theo số người (kienTruc.veSinhTheoNguoi): mọi tầng cùng một chỗ để đường ống đi thẳng, áp mặt dọc nhà, lọt giữa hai cột, gần cầu thang nhất,
+        /// tránh thang, cửa xe, cửa đi, cột, vách, phòng đã có. Một gian không đủ thì chia thành nhiều khu, mỗi khu gần một thang.
+        /// </summary>
+        private void DungVeSinhTheoNguoi()
+        {
+            var kb = _kt.VeSinhTheoNguoi;
+            int nam = kb.SoNam ?? 0, nu = kb.SoNu ?? 0;
+            if (nam < 0 || nam > 5000) { _tb.Loi(PathWc + ".soNam", "Số nam mỗi ca phải từ 0 đến 5000."); return; }
+            if (nu < 0 || nu > 5000) { _tb.Loi(PathWc + ".soNu", "Số nữ mỗi ca phải từ 0 đến 5000."); return; }
+            if (nam + nu == 0) return;
+
+            var thu = new BoTriKienTruc(_ct, _l, _cot, _khe, _qt, _q, new DanhSachThongBao()) { _dungThu = true };
+            thu.Chay();
+            var vat = VatCanWc(thu._kq);
+            var tong = SoThietBiVeSinh.Tinh(nam, nu);
+            int soGian = 2 * (_l.TrucNgangChinh.Count() - 1);
+            List<(int Thu, SoThietBiVeSinh So, Mat M, double X0)>? chon = null;
+            var baoDoi = new List<(string Path, string Loi)>();
+            for (int k = 1; k <= soGian && chon == null; k++)
+            {
+                baoDoi.Clear();
+                chon = XepKhuWc(tong, k, vat, thu._kq, baoDoi);
+            }
+            if (chon == null)
+            {
+                _tb.CanhBao(PathWc, $"Không tìm được chỗ cho khu vệ sinh {nam} nam, {nu} nữ mỗi tầng ({tong.MoTa}): các gian dọc hai mặt dài đều vướng cột, cửa hoặc thang. Bản vẽ chưa có khu vệ sinh này; hãy tăng bước cột, dời bớt cửa hoặc giảm số người.");
+                return;
+            }
+            foreach (var (p, loi) in baoDoi) _tb.CanhBao(p, loi);
+            foreach (var c in chon) DungMotKhuWc(c.Thu, c.So, c.M, c.X0);
+            int soTang = _kq.SoTangXuong;
+            _tb.ThongTin(PathWc, $"Khu vệ sinh cho {nam} nam, {nu} nữ mỗi ca{(soTang > 1 ? ", mỗi tầng" : "")}: {tong.MoTa}{(chon.Count > 1 ? $", chia {chon.Count} khu" : "")}. Căn cứ {SoThietBiVeSinh.CanCu}.");
+        }
+
+        private List<(int, SoThietBiVeSinh, Mat, double)>? XepKhuWc(SoThietBiVeSinh tong, int k, List<(Hinh4 O, string Ten)> vat, MoHinhKienTruc thu, List<(string, string)> bao)
+        {
+            var kq = new List<(int Thu, SoThietBiVeSinh So, Mat M, double X0)>();
+            var ban = new List<(Hinh4 O, string Ten)>(vat);
+            void Nhan(int i, SoThietBiVeSinh so, Mat m, double x0) { kq.Add((i + 1, so, m, x0)); ban.Add((KhungKhuWc(m, x0, so), $"khu vệ sinh WC{i + 1}")); }
+            // Khu người dùng đã kéo được giữ chỗ trước.
+            var conLai = new List<int>();
+            for (int i = 0; i < k; i++)
+            {
+                var so = tong.Phan(i, k);
+                int j = _kt.VeSinhTheoNguoi.Doi.FindIndex(d => d.Thu == i + 1);
+                if (j < 0) { conLai.Add(i); continue; }
+                var d = _kt.VeSinhTheoNguoi.Doi[j];
+                var m = _mat.FirstOrDefault(x => x.TheoX && x.Truc == d.SangTruc);
+                var t = _l.TrucNgangChinh.ToList(); int g = t.FindIndex(x => x.Ten == d.SangTuTruc);
+                string? lyDo = m == null || g < 0 || g >= t.Count - 1 ? "không còn gian này" : LyDoVuongWc(m, t[g].ToaDo, t[g + 1].ToaDo, t[g].ToaDo + d.Cach, so, ban);
+                if (lyDo == null) { Nhan(i, so, m!, t[g].ToaDo + d.Cach); continue; }
+                bao.Add(($"{PathWc}.doi[{j}]", $"Khu vệ sinh WC{i + 1} đã dời sang trục {d.SangTruc}, gian {d.SangTuTruc}: {lyDo}. Khu về chỗ phần mềm chọn."));
+                conLai.Add(i);
+            }
+            var thang = (thu.NhieuTang?.Buong ?? new List<BuongThangDinhVi>()).Where(b => !b.LaThangMay).Select(b => new Hinh4(b.X0, b.Y0, b.X1, b.Y1)).ToList();
+            if (thang.Count == 0) thang = thu.CauThang.Where(t => !t.TrongVanPhong).Select(t => { var h = t.HopBao; return new Hinh4(h.X0, h.Y0, h.X1, h.Y1); }).ToList();
+            if (thang.Count == 0) thang.Add(new Hinh4(0, B, 0, B)); // nhà không có thang: góc nhà phía mặt sau
+            foreach (int i in conLai)
+            {
+                var so = tong.Phan(i, k); var (dai, _, _, _) = CoKhuWc(so); var dich = thang[i % thang.Count];
+                (Mat M, double X0)? tot = null; double gan = double.MaxValue;
+                foreach (var m in _mat.Where(x => x.TheoX))
+                    foreach (var (a, b) in GianWc(m))
+                        foreach (double x0 in ChoTrongWc(m, a, b, so, ban).SelectMany(q => new[] { q.A, q.B - dai }))
+                        {
+                            var h = KhungKhuWc(m, x0, so);
+                            double cach = Math.Max(0, Math.Max(h.X0 - dich.X1, dich.X0 - h.X1)) + Math.Max(0, Math.Max(h.Y0 - dich.Y1, dich.Y0 - h.Y1));
+                            if (cach < gan - 1) { gan = cach; tot = (m, x0); }
+                        }
+                if (tot is not { } c) return null;
+                Nhan(i, so, c.M, c.X0);
+            }
+            return kq.OrderBy(x => x.Thu).ToList();
+        }
+
+        private IEnumerable<(double A, double B)> GianWc(Mat m) { var t = _l.TrucNgangChinh.ToList(); return t.Zip(t.Skip(1), (a, b) => (a.ToaDo, b.ToaDo)); }
+
+        /// <summary>Hộp khu vệ sinh từ trục tường bao vào trong; <paramref name="x0"/> là mặt ngoài vách đầu.</summary>
+        private Hinh4 KhungKhuWc(Mat m, double x0, SoThietBiVeSinh so)
+        {
+            var (dai, sau, _, _) = CoKhuWc(so);
+            double yTrong = MatTrongBao(m) + m.N.Y * sau;
+            return new Hinh4(x0, Math.Min(m.ToaDoTruc, yTrong), x0 + dai, Math.Max(m.ToaDoTruc, yTrong));
+        }
+
+        /// <summary>Mặt trong tường bao xây của một mặt dọc nhà.</summary>
+        private double MatTrongBao(Mat m) =>
+            m.ToaDoTruc + m.N.Y * (-bc + _kq.Tuong.Where(w => w.Loai == LoaiTuong.BaoChe && w.Truc == m.Truc).Select(w => w.Day).DefaultIfEmpty(200).Max());
+
+        /// <summary>Khoảng lọt giữa hai cột của gian [a, b] ở mặt dọc nhà; gian đầu nhà tính cả mặt trong tường hồi.</summary>
+        internal static (double A, double B) LongGian(IEnumerable<CotDinhVi> cot, double yTruc, double a, double b)
+        {
+            double fa = a, fb = b, g = (a + b) / 2;
+            foreach (var q in cot.Where(q => Math.Abs(q.Y - yTruc) < 1500))
+            {
+                if (q.X < g) fa = Math.Max(fa, q.X + q.KichThuocX / 2); else fb = Math.Min(fb, q.X - q.KichThuocX / 2);
+            }
+            return (Math.Ceiling(fa), Math.Floor(fb));
+        }
+
+        /// <summary>Các khoảng còn đặt được khu vệ sinh trong gian [a, b].</summary>
+        private List<(double A, double B)> ChoTrongWc(Mat m, double a, double b, SoThietBiVeSinh so, List<(Hinh4 O, string Ten)> vat)
+        {
+            var (fa, fb) = LongGian(_cot, m.ToaDoTruc, a, b);
+            double dai = CoKhuWc(so).Dai; var h = KhungKhuWc(m, fa, so);
+            if (fb - fa < dai) return new List<(double, double)>();
+            var chan = vat.Where(v => v.O.Y1 > h.Y0 + 1 && v.O.Y0 < h.Y1 - 1 && v.O.X1 > fa + 1 && v.O.X0 < fb - 1).Select(v => (v.O.X0 - fa, v.O.X1 - fa));
+            return TuongDinhVi.CacDoanDac(fb - fa, chan).Select(d => (A: Math.Ceiling(d.A + fa), B: Math.Floor(d.B + fa))).Where(d => d.B - d.A >= dai).ToList();
+        }
+
+        private string? LyDoVuongWc(Mat m, double a, double b, double x0, SoThietBiVeSinh so, List<(Hinh4 O, string Ten)> vat)
+        {
+            var (fa, fb) = LongGian(_cot, m.ToaDoTruc, a, b); var h = KhungKhuWc(m, x0, so);
+            if (fb - fa < h.X1 - h.X0) return $"gian chỉ còn {DinhDang.Met(fb - fa)} giữa hai cột, khu vệ sinh dài {DinhDang.Met(h.X1 - h.X0)}";
+            if (x0 < fa - 1 || h.X1 > fb + 1) return "vướng cột";
+            foreach (var (o, ten) in vat) if (o.X1 > h.X0 + 1 && o.X0 < h.X1 - 1 && o.Y1 > h.Y0 + 1 && o.Y0 < h.Y1 - 1) return "vướng " + ten;
+            return null;
+        }
+
+        /// <summary>Những chỗ khu vệ sinh phải tránh, gộp mọi tầng: thang và lối vào thang, cửa xe và khoảng xe ra vào, cửa đi, cột trong nhà, vách, phòng đã có.</summary>
+        private List<(Hinh4 O, string Ten)> VatCanWc(MoHinhKienTruc k)
+        {
+            const double loiThang = 1500, loiCuaDi = 1500, loiXe = 4000, ben = BenCuaWc;
+            var kq = new List<(Hinh4, string)>();
+            var buong = k.NhieuTang?.Buong ?? new List<BuongThangDinhVi>();
+            foreach (var b in buong)
+            {
+                bool dau = (b.Y0 + b.Y1) / 2 < B / 2;
+                kq.Add((new Hinh4(b.X0, b.Y0 - (dau ? 0 : loiThang), b.X1, b.Y1 + (dau ? loiThang : 0)), b.LaThangMay ? "thang máy" : $"buồng thang {b.Ma}"));
+            }
+            foreach (var t in k.CauThang.Where(t => !t.TrongVanPhong))
+            {
+                var h = t.HopBao; var tam = new Diem2((h.X0 + h.X1) / 2, (h.Y0 + h.Y1) / 2);
+                if (buong.Any(b => new Hinh4(b.X0, b.Y0, b.X1, b.Y1).Chua(tam))) continue;
+                kq.Add((new Hinh4(h.X0 - 1000, h.Y0 - 1000, h.X1 + 1000, h.Y1 + 1000), $"cầu thang {t.Ma}"));
+            }
+            foreach (var c in k.Cua.Where(c => c.LaCuaDi && c.Tuong != null && !c.GanBuongThang))
+            {
+                var o = Hinh4.QuanhTuong(c.Tuong!.Ngang, c.Tam, c.Rong + 2 * ben, c.LaCuaXe ? loiXe : loiCuaDi);
+                // Gian có cửa xe ở mặt dọc nhà để trống cả gian cho xe ra vào.
+                if (c.LaCuaXe && c.Tuong.Ngang && GianWc(_mat[0]).FirstOrDefault(g => c.Tam.X > g.A && c.Tam.X < g.B) is { } gian && gian.B > gian.A) o = o with { X0 = gian.A, X1 = gian.B };
+                kq.Add((o, c.LaCuaXe ? $"cửa xe {c.Ma}" : $"cửa đi {c.Ma}"));
+            }
+            foreach (var w in k.Tuong.Where(w => w.Loai != LoaiTuong.BaoChe && !w.Ma.StartsWith("VT-", StringComparison.Ordinal)))
+                kq.Add((new Hinh4(Math.Min(w.Dau.X, w.Cuoi.X) - w.Day / 2, Math.Min(w.Dau.Y, w.Cuoi.Y) - w.Day / 2, Math.Max(w.Dau.X, w.Cuoi.X) + w.Day / 2, Math.Max(w.Dau.Y, w.Cuoi.Y) + w.Day / 2), "vách " + w.Ma));
+            foreach (var p in k.Phong) kq.Add((new Hinh4(p.X0, p.Y0, p.X1, p.Y1), "phòng " + p.Ten));
+            if (k.VanPhong is { } v) kq.Add((new Hinh4(v.X0, v.Y0, v.X1, v.Y1), "khối văn phòng"));
+            foreach (var q in _cot) kq.Add((new Hinh4(q.X - q.KichThuocX / 2, q.Y - q.KichThuocY / 2, q.X + q.KichThuocX / 2, q.Y + q.KichThuocY / 2), "cột"));
+            return kq;
+        }
+
+        private void DungMotKhuWc(int thu, SoThietBiVeSinh so, Mat m, double x0)
+        {
+            const double v = DayVachWc;
+            var (dai, sau, rNam, rNu) = CoKhuWc(so);
+            var khung = KhungKhuWc(m, x0, so);
+            string ma = $"WC{thu}";
+            _khuWc.Add((khung.X0, khung.Y0, khung.X1, khung.Y1));
+            _kq.KhuVeSinh.Add(new KhuVeSinhDinhVi(thu, m.Truc, khung.X0, khung.Y0, khung.X1, khung.Y1));
+            double yBao = MatTrongBao(m), yVach = yBao + m.N.Y * (sau - v / 2), yHet = yVach - m.N.Y * v / 2, xA = x0 + v / 2, xB = x0 + dai - v / 2;
+            bool hai = rNam > 0 && rNu > 0;
+            double xG = xA + rNam + v;
+            var nt = _kq.NhieuTang == null ? null : _ct.KhoiNha.NhieuTang;
+            for (int t = 1; t <= _kq.SoTangXuong; t++)
+            {
+                double cao = nt == null ? CaoVachWc : Math.Min(CaoVachWc, (t < nt.SoTang ? nt.CaoTang(t) : _ct.KhoiNha.CaoDoDinhCot - nt.CaoDoSan(t)) - _kq.NhieuTang!.DaySan);
+                TuongDinhVi Vach(string so1, Diem2 a, Diem2 b, Diem2 n)
+                {
+                    var w = new TuongDinhVi { Ma = $"{ma}-T{t}-{so1}", Loai = LoaiTuong.VachNgan, Dau = a, Cuoi = b, PhapTuyenTrong = n, Day = v, VatLieu = VatLieuCat.Block, CaoXay = cao, TangTu = t, TangDen = t, Nguon = PathWc };
+                    _kq.Tuong.Add(w); return w;
+                }
+                Vach("1", new Diem2(xA, yBao), new Diem2(xA, yHet), new Diem2(1, 0));
+                Vach("2", new Diem2(xB, yBao), new Diem2(xB, yHet), new Diem2(-1, 0));
+                if (hai) Vach("3", new Diem2(xG, yBao), new Diem2(xG, yHet), new Diem2(1, 0));
+                var truoc = Vach("4", new Diem2(xA - v / 2, yVach), new Diem2(xB + v / 2, yVach), new Diem2(0, -m.N.Y));
+                void Phong(string ten, double a, double b, ThietBiPhongWc tb)
+                {
+                    _kq.Phong.Add(new PhongDinhVi { Ten = ten, Tang = t, X0 = a, X1 = b, Y0 = Math.Min(m.ToaDoTruc, yVach), Y1 = Math.Max(m.ToaDoTruc, yVach), LaWc = true, ThietBiWc = tb });
+                    var c = TaoCua(LoaiCua.CuaDi1Canh, 900, 2100, 0, truoc, (a + b) / 2, t, PathWc + $" (cửa {ten})", true);
+                    c.ViTri = $"{(t > 1 ? $"tầng {t}, " : "")}khu vệ sinh {ma}, {ten}";
+                }
+                if (rNam > 0) Phong("WC NAM", xA, hai ? xG : xB, new ThietBiPhongWc(so.XiNam, so.TieuNam, so.VoiNam, hai ? xG : xB));
+                if (rNu > 0) Phong("WC NỮ", hai ? xG : xA, xB, new ThietBiPhongWc(so.XiNu, 0, so.VoiNu, hai ? xG : xA));
+            }
+        }
+    }
+}

@@ -1,0 +1,167 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using NhaXuong.Core.GiaoDien;
+using NhaXuong.Core.KiemTra;
+using NhaXuong.Core.MoHinh;
+using NhaXuong.Core.QuyTac;
+using NhaXuong.Drawing.BanVe;
+using NhaXuong.Drawing.CauHinh;
+using NhaXuong.Drawing.TrungGian;
+using Xunit;
+
+namespace NhaXuong.Tests
+{
+    /// <summary>Khu vệ sinh tính theo số người: số thiết bị, chỗ đặt, lặp mọi tầng, kéo trên mặt bằng, bản vẽ.</summary>
+    public class VeSinhTheoNguoiTests
+    {
+        private static CongTrinh Nha(int nam, int nu, int tang = 3, double dai = 90000, double rong = 50000, double buoc = 10000, double nhip = 10000)
+        {
+            var ct = TroGiup.XuongThep();
+            var k = ct.KhoiNha;
+            k.BuocCot = null; k.ChiaBuoc = new ChiaBuocTuDong { ChieuDaiTong = dai, BuocMongMuon = buoc };
+            k.Nhip = new List<double>(); k.ChieuRong = rong; k.NhipMongMuon = nhip;
+            ct.CauTruc.Clear(); ct.KhoiVanPhong = null;
+            if (tang > 1) { k.NhieuTang = new NhieuTangKhaiBao { SoTang = tang, ChieuCaoTang = Enumerable.Repeat(6000.0, tang - 1).ToList() }; k.CaoDoDinhCot = 6000 * tang; }
+            ct.KienTruc = new KienTruc { VeSinhTheoNguoi = new VeSinhTheoNguoiKhaiBao { SoNam = nam, SoNu = nu } };
+            return ct;
+        }
+
+        private static MoHinhDaDung Dung(CongTrinh ct)
+        {
+            var kq = DungMoHinh.Dung(ct);
+            Assert.True(kq.ThanhCong, string.Join("; ", kq.ThongBao.Where(t => t.MucDo == MucDo.Loi).Select(t => t.NoiDung)));
+            return kq.MoHinh!;
+        }
+
+        [Theory]
+        [InlineData(60, 40, 3, 3, 2, 5)]
+        [InlineData(20, 30, 1, 1, 1, 3)]
+        [InlineData(21, 31, 2, 2, 2, 4)]
+        [InlineData(200, 150, 6, 6, 5, 11)]
+        [InlineData(0, 30, 0, 0, 1, 2)]
+        public void SoThietBi_TheoThongTu58(int nam, int nu, int xiNam, int tieu, int xiNu, int voi)
+        {
+            var s = SoThietBiVeSinh.Tinh(nam, nu);
+            Assert.Equal((xiNam, tieu, xiNu, voi), (s.XiNam, s.TieuNam, s.XiNu, s.VoiNam + s.VoiNu));
+        }
+
+        [Fact]
+        public void DeTrong_KhongVe()
+        {
+            var ct = Nha(0, 0); ct.KienTruc!.VeSinhTheoNguoi = new VeSinhTheoNguoiKhaiBao();
+            var m = Dung(ct);
+            Assert.Empty(m.KienTruc.KhuVeSinh); Assert.Empty(m.KienTruc.ThietBiVs);
+        }
+
+        [Theory]
+        [InlineData(60, 40, 3, 90000, 50000, 10000, 10000)]
+        [InlineData(160, 120, 3, 90000, 50000, 10000, 10000)]
+        [InlineData(30, 0, 2, 60000, 30000, 10000, 15000)]
+        [InlineData(0, 25, 2, 60000, 30000, 10000, 15000)]
+        [InlineData(60, 40, 1, 72000, 30000, 6000, 15000)]
+        [InlineData(400, 300, 2, 120000, 60000, 10000, 20000)]
+        public void MoiTangDuThietBi_KhongVuongGi(int nam, int nu, int tang, double dai, double rong, double buoc, double nhip)
+        {
+            var m = Dung(Nha(nam, nu, tang, dai, rong, buoc, nhip)); var kt = m.KienTruc;
+            var s = SoThietBiVeSinh.Tinh(nam, nu);
+            Assert.NotEmpty(kt.KhuVeSinh);
+            for (int t = 1; t <= tang; t++)
+            {
+                int Dem(LoaiThietBiVs l, string? phong = null) => kt.ThietBiVs.Count(x => x.Tang == t && x.Loai == l && (phong == null || x.Phong == phong));
+                Assert.True(Dem(LoaiThietBiVs.XiBet, "WC NAM") >= s.XiNam && Dem(LoaiThietBiVs.XiBet, "WC NỮ") >= s.XiNu);
+                Assert.True(Dem(LoaiThietBiVs.TieuNam) >= s.TieuNam && Dem(LoaiThietBiVs.Lavabo) >= s.VoiNam + s.VoiNu);
+                Assert.Equal((nam > 0 ? 1 : 0) * kt.KhuVeSinh.Count, kt.Phong.Count(p => p.Tang == t && p.Ten == "WC NAM"));
+                Assert.Equal((nu > 0 ? 1 : 0) * kt.KhuVeSinh.Count, kt.Phong.Count(p => p.Tang == t && p.Ten == "WC NỮ"));
+            }
+            // Mỗi thiết bị nằm trong lòng một phòng, các thiết bị trong phòng không chồng nhau.
+            foreach (var t in kt.ThietBiVs)
+                Assert.Contains(kt.Phong.Where(p => p.Tang == t.Tang && p.Ten == t.Phong), p => { var l = BoTriKienTruc.LongThongThuy(p, kt.Tuong); return t.Goc.X > l.X0 - 1 && t.Goc.X < l.X1 + 1 && t.Goc.Y > l.Y0 - 1 && t.Goc.Y < l.Y1 + 1; });
+            // Hộp cuối là thiết bị, hộp đầu là vách compact.
+            int soVach = kt.VachVs.Count(v => v.Tang == 1);
+            var hop = HinhThietBiVs.CacHop(kt, 1).Skip(soVach).ToList();
+            for (int i = 0; i < hop.Count; i++) for (int j = i + 1; j < hop.Count; j++) Assert.False(hop[i].No(-5).Cat(hop[j].No(-5)), $"thiết bị {i} chồng {j}");
+            foreach (var k in kt.KhuVeSinh)
+            {
+                bool Cham(double x0, double y0, double x1, double y1) => x1 > k.X0 + 1 && x0 < k.X1 - 1 && y1 > k.Y0 + 1 && y0 < k.Y1 - 1;
+                Assert.DoesNotContain(m.Cot, c => Cham(c.X - c.KichThuocX / 2, c.Y - c.KichThuocY / 2, c.X + c.KichThuocX / 2, c.Y + c.KichThuocY / 2));
+                Assert.DoesNotContain(kt.NhieuTang?.Buong ?? new List<BuongThangDinhVi>(), b => Cham(b.X0, b.Y0, b.X1, b.Y1));
+                Assert.DoesNotContain(kt.Cua.Where(c => c.Tuong!.Loai == LoaiTuong.BaoChe), c => c.Tuong!.Truc == k.Truc && c.CaoDoBau < 3000 && c.Tam.X + c.Rong / 2 > k.X0 + 1 && c.Tam.X - c.Rong / 2 < k.X1 - 1);
+                Assert.DoesNotContain(kt.KhuVeSinh.Where(q => q != k), q => Cham(q.X0, q.Y0, q.X1, q.Y1));
+            }
+        }
+
+        [Fact]
+        public void KhuDauTien_NamCanhThang()
+        {
+            var kt = Dung(Nha(60, 40)).KienTruc;
+            var k = Assert.Single(kt.KhuVeSinh);
+            double cach = kt.NhieuTang!.Buong.Where(b => Math.Abs(b.Y0 - k.Y0) < 6000).Min(b => Math.Max(b.X0 - k.X1, k.X0 - b.X1));
+            Assert.InRange(cach, -1, 10000);
+        }
+
+        [Fact]
+        public void GiuNguyenCuaDangCo_KhiThemKhuVeSinh()
+        {
+            var ct = Nha(60, 40); var co = Dung(ct).KienTruc;
+            ct.KienTruc!.VeSinhTheoNguoi = new VeSinhTheoNguoiKhaiBao(); var khong = Dung(ct).KienTruc;
+            static List<string> Cua(MoHinhKienTruc k) => k.Cua.Where(c => c.LaCuaXe || c.LaCuaDi && c.Tuong!.Loai == LoaiTuong.BaoChe).Select(c => $"{c.Tang} {c.Tuong!.Truc} {c.Tam.X:0} {c.Tam.Y:0} {c.Rong}").OrderBy(x => x).ToList();
+            Assert.Equal(Cua(khong), Cua(co));
+        }
+
+        private static (VatKeo V, ChoTha? Cho) Keo(MoHinhDaDung m, double x, double y, int tang = 1)
+        {
+            var v = DoiCuaXuong.CacVat(m, tang).First(q => q.Vat is KhuVeSinhDinhVi);
+            var tam = new Diem2((v.Khung.X0 + v.Khung.X1) / 2, (v.Khung.Y0 + v.Khung.Y1) / 2);
+            return (v, DoiCuaXuong.XemCho(m, v, tam, new Diem2(x, y)));
+        }
+
+        [Fact]
+        public void KeoSangGianKhac_MoiTangCungDoi_LuuDocLaiVanDung()
+        {
+            var ct = Nha(60, 40); var m = Dung(ct);
+            var (v, cho) = Keo(m, 45000, 48000, 2);
+            var kq = DoiCuaXuong.Doi(ct, m, v, cho!);
+            Assert.True(kq.ThanhCong, kq.ThongDiep);
+            var lai = NhaXuong.Core.LuuTru.JsonTuyChon.Doc<CongTrinh>(NhaXuong.Core.LuuTru.JsonTuyChon.Ghi(ct));
+            var kt = Dung(lai).KienTruc; var k = Assert.Single(kt.KhuVeSinh);
+            Assert.Equal(cho!.Bong.X0, k.X0, 0); Assert.Equal(m.LuoiTruc.TrucDocChinh.Last().Ten, k.Truc);
+            for (int t = 1; t <= 3; t++) Assert.Equal(2, kt.Phong.Count(p => p.LaWc && p.Tang == t && p.X0 >= k.X0 && p.X1 <= k.X1));
+        }
+
+        [Fact]
+        public void ThaVaoChoThang_BaoVaGiuNguyen()
+        {
+            var ct = Nha(60, 40); var m = Dung(ct);
+            var thang = m.KienTruc.NhieuTang!.Buong.OrderBy(b => Math.Abs(b.Y0 - m.KienTruc.KhuVeSinh[0].Y0)).Last();
+            var (v, cho) = Keo(m, (thang.X0 + thang.X1) / 2, (thang.Y0 + thang.Y1) / 2);
+            var kq = DoiCuaXuong.Doi(ct, m, v, cho!);
+            Assert.False(kq.ThanhCong); Assert.Contains("buồng thang", kq.ThongDiep);
+            Assert.Empty(ct.KienTruc!.VeSinhTheoNguoi.Doi);
+            Assert.Null(Keo(m, 45000, 25000).Cho); // giữa nhà: không áp tường
+        }
+
+        [Fact]
+        public void KhongDuCho_BaoChuKhongLoi()
+        {
+            var ct = Nha(60, 40, 1, 24000, 12000, 4000, 12000);
+            var kq = DungMoHinh.Dung(ct);
+            Assert.True(kq.ThanhCong);
+            Assert.Empty(kq.MoHinh!.KienTruc.KhuVeSinh);
+            Assert.Contains(kq.ThongBao, t => t.MucDo == MucDo.CanhBao && t.DuongDan == "kienTruc.veSinhTheoNguoi");
+        }
+
+        [Fact]
+        public void BanVe_ThietBiLaBlock_ChiTietDuKhu()
+        {
+            var m = Dung(Nha(160, 120)); var c = ChuanBanVe.MacDinh();
+            var to = new MatBangKienTruc(m, c).Tao();
+            int xi = to.ThucThe.OfType<ChenKhoi>().Count(k => k.TenKhoi == "NX_VS_XIBET");
+            Assert.Equal(m.KienTruc.ThietBiVs.Count(t => t.Tang == 1 && t.Loai == LoaiThietBiVs.XiBet), xi);
+            Assert.All(to.ThucThe.OfType<ChenKhoi>(), k => Assert.True(to.Khoi.ContainsKey(k.TenKhoi)));
+            Assert.Equal(m.KienTruc.KhuVeSinh.Count, new ChiTietWc(m, c).TaoTatCa().Count); // ba tầng giống nhau chỉ vẽ một lần
+            Assert.Equal("MẶT BẰNG BỐ TRÍ THIẾT BỊ VỆ SINH", NhaXuong.Drawing.HoSo.XepHoSo.TenTo(new ChiTietWc(m, c).TaoTatCa().Select(t => t.Ten).ToList()));
+            Assert.StartsWith("→ mỗi tầng: 8 xí nam", KichThuocCoBan.ThietBiVeSinh(m));
+        }
+    }
+}

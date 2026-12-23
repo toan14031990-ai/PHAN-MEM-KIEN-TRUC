@@ -57,6 +57,8 @@ namespace NhaXuong.Core.GiaoDien
     {
         /// <summary>Bỏ trống: lấy nhãn của ô đầu tiên.</summary>
         public string Nhan { get; set; } = "";
+        /// <summary>Dấu giữa hai ô cạnh nhau.</summary>
+        public string Ngan { get; set; } = "×";
         public List<string> O { get; set; } = new();
     }
 

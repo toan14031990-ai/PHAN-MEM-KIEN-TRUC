@@ -56,11 +56,12 @@ namespace NhaXuong.Core.QuyTac
         private bool Vuong(Mat m, double a, double b, bool boCuaDoi = false) => LyDoVuong(m, a, b, boCuaDoi) != null;
 
         /// <summary>Thứ đang chiếm đoạn tường [a, b] tầng 1 của mặt này; null là còn trống. <paramref name="boCuaDoi"/>: không tính cửa đi người dùng đã kéo tới.</summary>
-        private string? LyDoVuong(Mat m, double a, double b, bool boCuaDoi = false)
+        private string? LyDoVuong(Mat m, double a, double b, bool boCuaDoi = false, bool boWcTheoNguoi = false)
         {
             // Khu vệ sinh sát mặt này: không đặt cửa xưởng sau khu vệ sinh.
             foreach (var (x0, y0, x1, y1) in _khuWc)
             {
+                if (boWcTheoNguoi && _kq.KhuVeSinh.Any(k => (k.X0, k.Y0, k.X1, k.Y1) == (x0, y0, x1, y1))) continue;
                 bool sat = m.TheoX ? Math.Abs(y0 - m.ToaDoTruc) < 1 || Math.Abs(y1 - m.ToaDoTruc) < 1 : Math.Abs(x0 - m.ToaDoTruc) < 1 || Math.Abs(x1 - m.ToaDoTruc) < 1;
                 double s0 = m.TheoX ? x0 : y0, s1 = m.TheoX ? x1 : y1;
                 if (sat && s1 > a + 1 && s0 < b - 1) return "khu vệ sinh";

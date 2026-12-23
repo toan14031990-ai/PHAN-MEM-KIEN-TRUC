@@ -43,6 +43,28 @@ namespace NhaXuong.Core.QuyTac
                 void TB(LoaiThietBiVs l, Diem2 g, Diem2 h, double dai = 0) => _kq.ThietBiVs.Add(new ThietBiVsDinhVi { Loai = l, Tang = tg, Goc = g, Huong = h, Dai = dai, Phong = r.Ten });
                 void Vach(Diem2 a, Diem2 b) { if ((b - a).DoDai > 50) _kq.VachVs.Add(new VachVsDinhVi { Tang = tg, Dau = a, Cuoi = b }); }
 
+                if (r.ThietBiWc is { } so)
+                {
+                    // Số thiết bị theo số người: xí dãy tường ngoài, lavabo trên vách chung, tiểu nam (nam) hoặc chậu giặt (nữ) trên vách đối diện.
+                    if ((new Diem2(so.XUot, C.Y) - C).Nhan(t) < W / 2) { C = C + t * W; t = t * -1; }
+                    double b0 = Math.Min(W / so.Xi, RongBuongXiToiDa), dT = D - SauBuongXi;
+                    for (int k = 0; k < so.Xi; k++)
+                    {
+                        double a = k * b0;
+                        TB(LoaiThietBiVs.XiBet, P(a + b0 / 2, D), n * -1);
+                        if (k > 0) Vach(P(a, dT), P(a, D));
+                        double t0 = a + (b0 - 600) / 2;
+                        Vach(P(a, dT), P(t0, dT)); Vach(P(t0 + 600, dT), P(a + b0, dT));
+                        _kq.CuaBuong.Add(new CuaBuongDinhVi { Tang = tg, BanLe = P(t0, dT), Doc = t, MoVao = n, Rong = 600 });
+                    }
+                    if (so.Xi * b0 < W - 1) Vach(P(so.Xi * b0, dT), P(so.Xi * b0, D));
+                    for (int k = 0; k < so.Voi; k++) TB(LoaiThietBiVs.Lavabo, P(W, HoDauDay + BuocLavabo * (k + 0.5)), t * -1, BuocLavabo);
+                    for (int k = 0; k < so.Tieu; k++) TB(LoaiThietBiVs.TieuNam, P(0, HoDauDay + BuocTieu * (k + 0.5)), t);
+                    if (nu) TB(LoaiThietBiVs.ChauGiat, P(0, HoDauDay + 265), t);
+                    TB(LoaiThietBiVs.PheuThu, P(W / 2, dT - 300), n);
+                    continue;
+                }
+
                 // Buồng xí dọc tường đối diện cửa.
                 double sauBuong = 1500, Lw;
                 int soBuong = 0;

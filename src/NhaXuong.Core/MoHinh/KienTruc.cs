@@ -42,7 +42,10 @@ namespace NhaXuong.Core.MoHinh
         /// <summary>Cầu thang. Bỏ trống: khối văn phòng nhiều tầng tự có thang 2 vế BTCT trong ô thang.</summary>
         public List<CauThangKhaiBao> CauThang { get; set; } = new();
 
-        /// <summary>Khu vệ sinh trong xưởng: mỗi khu tự chia hai phòng WC NAM / WC NỮ, có vách và cửa (chưa bố trí thiết bị).</summary>
+        /// <summary>Khu vệ sinh tính theo số người: phần mềm tự ra số thiết bị, cỡ phòng, chỗ đặt gần cầu thang, tầng nào cũng có.</summary>
+        public VeSinhTheoNguoiKhaiBao VeSinhTheoNguoi { get; set; } = new();
+
+        /// <summary>Khu vệ sinh khai tay (đặt theo trục, tự nhập cỡ): mỗi khu tự chia hai phòng WC NAM / WC NỮ, có vách, cửa và thiết bị theo cỡ phòng.</summary>
         public List<KhuVeSinhKhaiBao> KhuVeSinh { get; set; } = new();
 
         /// <summary>Các chỗ sửa tay trên bản vẽ CAD đã nhập ngược lại (cửa, cột). null = chưa có.</summary>
@@ -96,6 +99,26 @@ namespace NhaXuong.Core.MoHinh
         public double Cach { get; set; }
         /// <summary>1: nhìn theo chiều tăng của trục; -1: ngược lại. Trống: theo phần mềm.</summary>
         public int? HuongNhin { get; set; }
+    }
+
+    /// <summary>Khu vệ sinh theo số người làm việc mỗi ca trên một tầng. Cả hai số để trống (hoặc 0) thì không có khu vệ sinh loại này.</summary>
+    public sealed class VeSinhTheoNguoiKhaiBao
+    {
+        public int? SoNam { get; set; }
+        public int? SoNu { get; set; }
+        /// <summary>Các khu người dùng đã kéo sang chỗ khác; khu không có ở đây do phần mềm chọn chỗ.</summary>
+        public List<DoiVeSinhKhaiBao> Doi { get; set; } = new();
+    }
+
+    /// <summary>Dời một khu vệ sinh tính theo số người dọc hai mặt dài của nhà. Gọi theo gian nên đổi kích thước nhà thì khu vẫn theo gian.</summary>
+    public sealed class DoiVeSinhKhaiBao
+    {
+        /// <summary>Số thứ tự khu, từ 1.</summary>
+        public int Thu { get; set; } = 1;
+        public string SangTruc { get; set; } = "";
+        public string SangTuTruc { get; set; } = "";
+        /// <summary>Mép ngoài phía đầu gian cách trục đầu gian, mm.</summary>
+        public double Cach { get; set; }
     }
 
     /// <summary>Một khu vệ sinh: góc đặt tại giao trục (TuTrucNgang, TuTrucDoc), dài theo chiều dài nhà, rộng theo chiều rộng nhà.</summary>

@@ -431,8 +431,11 @@
    "donVi": "",
    "goiY": ""
   },
+  "kienTruc.veSinhTheoNguoi": { "nhan": "KHU VỆ SINH THEO SỐ NGƯỜI", "donVi": "", "goiY": "Phần mềm tự tính số thiết bị, cỡ phòng, đặt gần cầu thang, tầng nào cũng có. Để trống cả hai số thì không vẽ" },
+  "kienTruc.veSinhTheoNguoi.soNam": { "nhan": "Số nam mỗi ca (một tầng)", "donVi": "người", "goiY": "Số nam đông nhất trong một ca, tính cho một tầng. Số thiết bị theo Thông tư 58/2026/TT-BYT" },
+  "kienTruc.veSinhTheoNguoi.soNu": { "nhan": "Số nữ mỗi ca (một tầng)", "donVi": "người", "goiY": "Số nữ đông nhất trong một ca, tính cho một tầng. Số thiết bị theo Thông tư 58/2026/TT-BYT" },
   "kienTruc.khuVeSinh": {
-   "nhan": "KHU VỆ SINH",
+   "nhan": "KHU VỆ SINH KHAI TAY",
    "donVi": "",
    "goiY": "Mỗi khu tự chia WC NAM / WC NỮ, có vách và cửa. Bấm Thêm mục để thêm khu"
   },
@@ -2255,6 +2258,7 @@
   "kienTruc.doiCuaCuon",
   "kienTruc.doiCuaDi",
   "kienTruc.doiBuongThang",
+  "kienTruc.veSinhTheoNguoi.doi",
   "kienTruc.matCat"
  ],
  "trangGon": {
@@ -2283,6 +2287,12 @@
      { "nhan": "Cửa cuốn (rộng × cao)", "o": ["kienTruc.mauCua.cuaCuon.rong", "kienTruc.mauCua.cuaCuon.cao"] },
      { "nhan": "Cửa đi (rộng × cao)", "o": ["kienTruc.mauCua.cuaDi.rong", "kienTruc.mauCua.cuaDi.cao"] },
      { "nhan": "Cửa sổ (rộng × cao)", "o": ["kienTruc.mauCua.cuaSo.rong", "kienTruc.mauCua.cuaSo.cao"] }
+    ]
+   },
+   {
+    "ten": "Khu vệ sinh (để trống = không vẽ)",
+    "dong": [
+     { "nhan": "Số nam / nữ mỗi ca, một tầng", "ngan": "/", "o": ["kienTruc.veSinhTheoNguoi.soNam", "kienTruc.veSinhTheoNguoi.soNu"] }
     ]
    },
    {
@@ -2367,6 +2377,7 @@
     {
      "duongDan": "kienTruc",
      "chiGom": [
+      "veSinhTheoNguoi",
       "khuVeSinh"
      ]
     }
@@ -2390,7 +2401,8 @@
       "ongThoatNuoc",
       "opTrangTri",
       "cauThang",
-       "khuVeSinh"
+      "veSinhTheoNguoi",
+      "khuVeSinh"
      ]
     }
    ]
