@@ -54,10 +54,10 @@ namespace NhaXuong.Core.QuyTac
 
                 if (r.ThietBiWc is { } so)
                 {
-                    // Số thiết bị theo số người: xí dãy tường ngoài, lavabo trên vách chung, tiểu nam (nam) hoặc chậu giặt (nữ) trên vách đối diện.
+                    // Số thiết bị theo số người: xí dãy tường ngoài, lavabo trên tường có cửa, tiểu nam (nam) hoặc chậu giặt (nữ) trên tường bên phía cửa, sau vách che.
                     if ((new Diem2(so.XUot, C.Y) - C).Nhan(t) < W / 2) { C = C + t * W; t = t * -1; }
-                    double b0 = Math.Min(W / so.Xi, RongBuongXiToiDa), dT = D - SauBuongXi, dTb = SauDemWc + HoDauDay;
-                    Vach(P(0, SauDemWc), P(RongVachCheWc, SauDemWc)); // vách che sau cửa
+                    double b0 = Math.Min(W / so.Xi, RongBuongXiToiDa), dT = D - SauBuongXi, dem = SauDemWc;
+                    Vach(P(0, dem), P(RongVachCheWc, dem)); // vách che sau cửa
                     for (int k = 0; k < so.Xi; k++)
                     {
                         double a = k * b0;
@@ -68,14 +68,14 @@ namespace NhaXuong.Core.QuyTac
                         _kq.CuaBuong.Add(new CuaBuongDinhVi { Tang = tg, BanLe = P(t0, dT), Doc = t, MoVao = n, Rong = 600 });
                     }
                     if (so.Xi * b0 < W - 1) Vach(P(so.Xi * b0, dT), P(so.Xi * b0, D));
-                    for (int k = 0; k < so.Voi; k++) TB(LoaiThietBiVs.Lavabo, P(W, dTb + BuocLavabo * (k + 0.5)), t * -1, BuocLavabo);
+                    for (int k = 0; k < so.Voi; k++) TB(LoaiThietBiVs.Lavabo, P(W - BuocLavabo * (k + 0.5), 0), n, BuocLavabo);
                     for (int k = 0; k < so.Tieu; k++)
                     {
                         // Tiểu nào cũng có chắn hai bên; bên đầu dãy phía cửa là vách che.
-                        TB(LoaiThietBiVs.TieuNam, P(0, SauDemWc + BuocTieu * (k + 0.5)), t);
-                        ChanTieu(P(0, SauDemWc + BuocTieu * (k + 1)), t);
+                        TB(LoaiThietBiVs.TieuNam, P(0, dem + BuocTieu * (k + 0.5)), t);
+                        ChanTieu(P(0, dem + BuocTieu * (k + 1)), t);
                     }
-                    if (nu) TB(LoaiThietBiVs.ChauGiat, P(0, dTb + 265), t);
+                    if (nu) TB(LoaiThietBiVs.ChauGiat, P(0, dem + HoDauDay + 265), t);
                     TB(LoaiThietBiVs.PheuThu, P(PheuCachTuong, dT - PheuCachTuong), n);
                     continue;
                 }

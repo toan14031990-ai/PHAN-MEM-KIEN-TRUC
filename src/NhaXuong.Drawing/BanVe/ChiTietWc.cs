@@ -119,7 +119,7 @@ namespace NhaXuong.Drawing.BanVe
                 "- Xí bệt có két, tiểu nam treo tường van xả nhấn, lavabo bầu dục 660 × 330 trên bàn đá sâu 600, dày 20 mm, chậu giặt (lau sàn).",
                 KT.VachVs.Any(v => v.Tang == tang && v.ChanTieu && Trong(v.Dau)) ? $"- Mỗi tiểu nam có vách chắn compact hai bên, nhô {BoTriKienTruc.SauChanTieu:0} mm, cao 1200 mm, đáy cách sàn 400 mm." : "",
                 "- Sàn WC thấp hơn sàn chung 50 mm, dốc 1% về phễu thu; chống thấm sàn và chân tường cao 300 mm.",
-                cum.Phong.Any(p => p.ThietBiWc != null) ? "- Vách che sau cửa phòng bằng tấm compact cao 2000 mm, đứng ngoài không nhìn thấy khu tiểu." : "",
+                cum.Phong.Any(p => p.ThietBiWc != null) ? "- Lavabo đặt cạnh cửa ra vào. Vách che bằng tấm compact cao 2000 mm, đứng ngoài không nhìn thấy khu tiểu." : "",
                 cum.Phong.Any(p => p.ThietBiWc != null) ? $"- Tim lavabo cách nhau {cum.Phong.Where(p => p.ThietBiWc != null).SelectMany(p => KT.ThietBiVs.Where(t => t.Loai == LoaiThietBiVs.Lavabo && t.Phong == p.Ten && t.Tang == p.Tang)).First().Dai:0} mm." : "",
                 KT.Cua.FirstOrDefault(c => c.Nguon.EndsWith("(ô thoáng)", StringComparison.Ordinal) && c.Tang == tang && Trong(c.Tam)) is { } ot ? $"- Ô thoáng {ot.Ma} trên tường ngoài: chớp {ot.Rong:0} × {ot.Cao:0} mm, bậu cao {ot.CaoDoBau:0} mm." : "",
                 "- Ốp gạch tường WC cao 2700 mm; kích thước thiết bị lấy theo catalogue nhà cung cấp được duyệt.",
@@ -178,7 +178,6 @@ namespace NhaXuong.Drawing.BanVe
                     // Mã cửa phía ngoài phòng (ngược phía cánh).
                     var phiaCanh = latY ? y * -1 : y;
                     var p = c.Tam - phiaCanh * (c.Day / 2 + 3.5 * s);
-                    if (KT.KhuVeSinh.Any(k => p.X > k.X0 && p.X < k.X1 && p.Y > k.Y0 - 1000 && p.Y < k.Y1 + 1000)) p += c.Huong * (4.75 * s); // tránh đường gióng ở tim thiết bị
                     bool dung = Math.Abs(c.Huong.Y) > 0.5;
                     to.Them(new Chu { Lop = MatBangKienTruc.LopMaCua, NoiDung = c.Ma, ViTri = D(p), ChieuCao = _c.CoChu.MaCua * s, CanLe = CanLe.Giua, KieuChu = "NX_TIEUDE", Goc = dung ? 90 : 0 });
                 }
@@ -241,7 +240,9 @@ namespace NhaXuong.Drawing.BanVe
                     if (!satCanh(lt)) continue;
                     kq.AddRange(ngang ? new[] { lt.X0, lt.X1 } : new[] { lt.Y0, lt.Y1 });
                     bool Trong(Diem2 p) => p.X >= lt.X0 - 1 && p.X <= lt.X1 + 1 && p.Y >= lt.Y0 - 1 && p.Y <= lt.Y1 + 1;
-                    foreach (var v in vach.Where(v => Trong((v.Dau + v.Cuoi) * 0.5)))
+                    // Phòng có hai dãy đối diện (lavabo cạnh cửa, buồng xí tường ngoài): chuỗi mỗi cạnh chỉ ghi dãy áp cạnh đó.
+                    bool KhacCanh(double y) => r.ThietBiWc != null && ngang && (y > (lt.Y0 + lt.Y1) / 2) != ben;
+                    foreach (var v in vach.Where(v => Trong((v.Dau + v.Cuoi) * 0.5) && !KhacCanh((v.Dau.Y + v.Cuoi.Y) / 2)))
                     {
                         if (ngang && Math.Abs(v.Dau.X - v.Cuoi.X) < 1) kq.Add(v.Dau.X);
                         if (!ngang && Math.Abs(v.Dau.Y - v.Cuoi.Y) < 1) kq.Add(v.Dau.Y);
@@ -250,6 +251,7 @@ namespace NhaXuong.Drawing.BanVe
                     {
                         // Hai vách đối diện có hai loại thiết bị so le: mỗi chuỗi chỉ ghi loại áp vách phía mình.
                         if (r.ThietBiWc != null && !ngang && Math.Abs(t.Huong.X) > 0.5 && (t.Goc.X > (lt.X0 + lt.X1) / 2) != ben) continue;
+                        if (KhacCanh(t.Goc.Y)) continue;
                         if (ngang && Math.Abs(t.Huong.Y) > 0.5) kq.Add(t.Goc.X);
                         if (!ngang && Math.Abs(t.Huong.X) > 0.5) kq.Add(t.Goc.Y);
                     }
@@ -257,7 +259,7 @@ namespace NhaXuong.Drawing.BanVe
                 return kq;
             }
             var duoi = ChiTiet(true, l => Math.Abs(l.Y0 - yMin) < 300);
-            var tren = ChiTiet(true, l => Math.Abs(l.Y1 - yMax) < 300);
+            var tren = ChiTiet(true, l => Math.Abs(l.Y1 - yMax) < 300, ben: true);
             var trai = ChiTiet(false, l => Math.Abs(l.X0 - xMin) < 300);
             var phai = ChiTiet(false, l => Math.Abs(l.X1 - xMax) < 300, ben: true);
             Chuoi(to, duoi, true, oy0 - d0, oy0, s);
