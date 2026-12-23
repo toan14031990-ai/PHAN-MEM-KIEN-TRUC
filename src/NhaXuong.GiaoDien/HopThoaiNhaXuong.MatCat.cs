@@ -1,3 +1,5 @@
+using System;
+using System.Collections.Generic;
 using System.Drawing;
 using System.Windows.Forms;
 using NhaXuong.Core.QuyTac;
@@ -14,17 +16,17 @@ namespace NhaXuong.GiaoDien
         private Button DungNutThemMatCat()
         {
             _tip.SetToolTip(_nutThemMatCat, "Chọn cắt ngang hay cắt dọc nhà, rồi bấm vào chỗ cần cắt trên mặt bằng.");
-            var chon = new ContextMenuStrip { Font = KieuDang.Phong(9.5f, false), ShowImageMargin = false };
-            chon.Items.Add("Cắt ngang nhà", null, (_, _) => ChoBamMatCat(true));
-            chon.Items.Add("Cắt dọc nhà", null, (_, _) => ChoBamMatCat(false));
             _nutThemMatCat.Click += (_, _) =>
             {
                 if (_xem.DangDatMoi) _xem.ThoiDatMoi();
-                else if (KetQuaKiemTra?.ThanhCong == true) chon.Show(_nutThemMatCat, new Point(0, _nutThemMatCat.Height));
+                else if (_xem.DangMoBangChon) _xem.DongBangChon();
+                else if (KetQuaKiemTra?.ThanhCong == true) _xem.MoBangChon(new Point(_xem.PointToClient(_nutThemMatCat.PointToScreen(Point.Empty)).X, 0), new (string, Action)[]
+                {
+                    ("Cắt ngang nhà", () => ChoBamMatCat(true)), ("Cắt dọc nhà", () => ChoBamMatCat(false)),
+                });
                 else _xem.BaoNoi("Dữ liệu nhà còn lỗi, sửa lỗi ở bảng dưới rồi thêm mặt cắt.", KieuDang.Nhac);
             };
             _xem.DoiDatMoi += (_, _) => { _nutThemMatCat.Text = _xem.DangDatMoi ? "Thôi" : ChuThemMatCat; _nutThemMatCat.DangChon = _xem.DangDatMoi; };
-            Disposed += (_, _) => chon.Dispose();
             return _nutThemMatCat;
         }
 
@@ -42,18 +44,17 @@ namespace NhaXuong.GiaoDien
                 p => BaoKetQua(DoiCuaXuong.ThemMatCat(PhuongAn.CongTrinh, m, ngang, D(p))));
         }
 
-        private ContextMenuStrip? _menuMatCat;
-
         /// <summary>Bấm vào ký hiệu mặt cắt: xem riêng, đổi hướng nhìn, xoá hoặc trả về chỗ tự chọn.</summary>
         private void MenuMatCat(MatCatKyHieu c, Point p)
         {
-            _menuMatCat?.Dispose();
-            var menu = _menuMatCat = new ContextMenuStrip { Font = KieuDang.Phong(9.5f, false), ShowImageMargin = false };
-            menu.Items.Add($"Xem riêng mặt cắt {c.Ten}", null, (_, _) => ChonHinhXemTruoc($"Mặt cắt {c.Ten}"));
-            menu.Items.Add("Đổi hướng nhìn", null, (_, _) => BaoKetQua(DoiCuaXuong.DoiHuongNhin(PhuongAn.CongTrinh, c)));
-            if (DoiCuaXuong.LaMatCatThem(c.Ten)) menu.Items.Add($"Xoá mặt cắt {c.Ten}", null, (_, _) => BaoKetQua(DoiCuaXuong.BoMatCat(PhuongAn.CongTrinh, c.Ten)));
-            else if (DoiCuaXuong.DaDatMatCat(PhuongAn.CongTrinh, c.Ten)) menu.Items.Add("Để phần mềm tự chọn chỗ", null, (_, _) => BaoKetQua(DoiCuaXuong.BoMatCat(PhuongAn.CongTrinh, c.Ten)));
-            menu.Show(_xem, p);
+            var menu = new List<(string, Action)>
+            {
+                ($"Xem riêng mặt cắt {c.Ten}", () => ChonHinhXemTruoc($"Mặt cắt {c.Ten}")),
+                ("Đổi hướng nhìn", () => BaoKetQua(DoiCuaXuong.DoiHuongNhin(PhuongAn.CongTrinh, c))),
+            };
+            if (DoiCuaXuong.LaMatCatThem(c.Ten)) menu.Add(($"Xoá mặt cắt {c.Ten}", () => BaoKetQua(DoiCuaXuong.BoMatCat(PhuongAn.CongTrinh, c.Ten))));
+            else if (DoiCuaXuong.DaDatMatCat(PhuongAn.CongTrinh, c.Ten)) menu.Add(("Để phần mềm tự chọn chỗ", () => BaoKetQua(DoiCuaXuong.BoMatCat(PhuongAn.CongTrinh, c.Ten))));
+            _xem.MoBangChon(p, menu);
         }
     }
 }

@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Drawing;
 using System.Drawing.Drawing2D;
+using System.Linq;
 using System.Windows.Forms;
 
 namespace NhaXuong.GiaoDien
@@ -74,6 +75,8 @@ namespace NhaXuong.GiaoDien
 
         protected override bool ProcessCmdKey(ref Message msg, Keys phim)
         {
+            if (phim == Keys.Escape && DangMoBangChon) { DongBangChon(); return true; }
+            if (phim is Keys.Up or Keys.Down && _bangChon is { } bang) { bang.SelectNextControl(bang.Controls.Cast<Control>().FirstOrDefault(c => c.Focused), phim == Keys.Down, true, false, true); return true; }
             if (phim == Keys.Escape && DangDatMoi) { ThoiDatMoi(); return true; }
             return base.ProcessCmdKey(ref msg, phim);
         }
@@ -94,7 +97,7 @@ namespace NhaXuong.GiaoDien
         }
 
         /// <summary>Các vật kéo được trên hình đang hiện, vật được ưu tiên bấm trúng đứng trước; rỗng khi hình không phải mặt bằng xưởng.</summary>
-        public void DatVatKeo(IReadOnlyList<RectangleF> vat) { _vatKeo = vat; _dangKeoVat = -1; ThoiDatMoi(); }
+        public void DatVatKeo(IReadOnlyList<RectangleF> vat) { _vatKeo = vat; _dangKeoVat = -1; ThoiDatMoi(); DongBangChon(); }
 
         /// <summary>Dòng báo nổi trên hình, mất đi ở lần bấm chuột sau.</summary>
         public void BaoNoi(string chu, Color mau) { _baoNoi = chu == "" ? null : (chu, mau); Invalidate(); }

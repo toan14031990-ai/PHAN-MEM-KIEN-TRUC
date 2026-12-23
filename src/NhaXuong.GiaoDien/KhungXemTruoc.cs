@@ -235,7 +235,7 @@ namespace NhaXuong.GiaoDien
 
         protected override void OnResize(EventArgs e) { base.OnResize(e); if (_cacBe != null) XepLai(); else VuaKhung(); }
         protected override void OnDoubleClick(EventArgs e) { base.OnDoubleClick(e); if (_xemDatMoi == null) VuaKhung(); }
-        protected override void OnMouseDown(MouseEventArgs e) { base.OnMouseDown(e); Focus(); if (BamDatMoi(e)) return; if (!BatDauKeoCua(e)) _keo = e.Location; }
+        protected override void OnMouseDown(MouseEventArgs e) { base.OnMouseDown(e); Focus(); if (_bangChon != null) { DongBangChon(); return; } if (BamDatMoi(e)) return; if (!BatDauKeoCua(e)) _keo = e.Location; }
         protected override void OnMouseUp(MouseEventArgs e) { base.OnMouseUp(e); _keo = null; ThaCua(e); }
 
         protected override void OnMouseMove(MouseEventArgs e)

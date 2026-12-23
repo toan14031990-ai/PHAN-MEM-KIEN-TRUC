@@ -57,6 +57,31 @@ namespace NhaXuong.Core.QuyTac
             return null;
         }
 
+        private bool LaCuaDiDoi(CuaDinhVi c) => c.SoThuTu is { } so && _kt.DoiCuaDi.Any(d => (d.Truc, d.Thu) == so);
+
+        /// <summary>Cửa sổ thu lại để nằm cạnh cửa đi kéo tới không hẹp hơn chừng này, mm.</summary>
+        private const double RongCuaSoNepToiThieu = 1200;
+
+        /// <summary>Cửa sổ tầng 1 đã nép sang bên vì cửa đi kéo tới: không lặp lên các tầng trên, tầng trên vẫn mở cửa sổ giữa ô.</summary>
+        private readonly HashSet<CuaDinhVi> _cuaSoNep = new();
+        private void TaoCuaSoTranhCua((double S, double R, bool Nep) cho, CuaDinhVi c) { if (cho.Nep) _cuaSoNep.Add(c); }
+
+        /// <summary>Chỗ cho cửa sổ rộng <paramref name="r"/> tim <paramref name="s0"/> trong khoảng tường trống [fa, fb]. Vướng cửa đi người dùng kéo tới thì nép sang bên
+        /// còn rộng nhất, hẹp quá thì thu lại nhưng không dưới <paramref name="rMin"/>; null khi không còn chỗ.</summary>
+        private (double S, double R, bool Nep)? ChoCuaSo(Mat m, double fa, double fb, double s0, double r, double rMin)
+        {
+            const double ho = 300;
+            if (!Vuong(m, s0 - r / 2 - ho, s0 + r / 2 + ho)) return (s0, r, false);
+            var cua = DaDung(m).Where(d => d.B > fa && d.A < fb).OrderBy(d => d.A).ToList();
+            var trong = new List<(double A, double B)>(); double dau = fa;
+            foreach (var d in cua) { trong.Add((dau + ho, d.A - ho)); dau = Math.Max(dau, d.B); }
+            trong.Add((dau + ho, fb - ho));
+            var ung = trong.Select(k => (k.A, k.B, R: Math.Min(r, LamXuong100(k.B - k.A)))).Where(k => k.R >= rMin)
+                .Select(k => (S: Math.Round(Math.Max(k.A + k.R / 2, Math.Min(k.B - k.R / 2, s0))), k.R)).Where(k => !Vuong(m, k.S - k.R / 2, k.S + k.R / 2))
+                .OrderByDescending(k => k.R).ThenBy(k => Math.Abs(k.S - s0)).ToList();
+            return ung.Count == 0 ? null : (ung[0].S, ung[0].R, true);
+        }
+
         /// <summary>Cửa đi người dùng dời chiếm chỗ cửa sổ tầng 1 thì ô tường đó không còn cửa sổ để lặp lên trên: các tầng trên vẫn mở cửa sổ như ô bên cạnh.</summary>
         private void CuaSoTrenCuaDiDoi(BoTriCuaTuDong cfg, string nguon)
         {
@@ -67,7 +92,7 @@ namespace NhaXuong.Core.QuyTac
                 if (m == null) continue;
                 double s = DocTuong(c!.Tuong!, c.Tam);
                 var o = Enumerable.Range(0, TrucGian(m).Count - 1).SelectMany(g => OTrongGian(m, g)).FirstOrDefault(x => s > x.A && s < x.B);
-                if (o.B <= o.A || _kq.Cua.Any(x => x.Loai is LoaiCua.CuaSo or LoaiCua.Louver && x.Tang <= 2 && x.Tuong == c.Tuong && DocTuong(x.Tuong!, x.Tam) is var q && q > o.A && q < o.B)) continue;
+                if (o.B <= o.A || _kq.Cua.Any(x => !_cuaSoNep.Contains(x) && x.Loai is LoaiCua.CuaSo or LoaiCua.Louver && x.Tang <= 2 && x.Tuong == c.Tuong && DocTuong(x.Tuong!, x.Tam) is var q && q > o.A && q < o.B)) continue;
                 CuaSoTrenCuaCuon(m, new[] { o }, m.TheoX ? cfg.CuaSoDocNha.Rong : _kt.MauCua.CuaSo.Rong, nguon);
             }
         }

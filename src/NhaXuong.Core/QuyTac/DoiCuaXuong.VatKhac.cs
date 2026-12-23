@@ -201,6 +201,8 @@ namespace NhaXuong.Core.QuyTac
             if (moiBao.FirstOrDefault(t => t.DuongDan.StartsWith("kienTruc.doiCuaDi[", StringComparison.Ordinal)) is { } hong && v.Vat is CuaDinhVi)
                 return Hong(hong.NoiDung.Substring(hong.NoiDung.IndexOf(": ", StringComparison.Ordinal) + 2).Split('.')[0]);
             var chuY = moiBao.Select(t => t.NoiDung.TrimEnd('.')).Distinct().ToList();
+            int CuaSo(MoHinhDaDung x) => x.KienTruc.Cua.Count(c => c.Loai is LoaiCua.CuaSo or LoaiCua.Louver);
+            if (v.Vat is CuaDinhVi && CuaSo(m) - CuaSo(m2) is var bot and > 0) chuY.Insert(0, $"chỗ này không còn đủ rộng cho cửa sổ nên bớt {bot} cửa sổ");
             string viTri = v.Vat is CuaDinhVi && cho.O is { } g
                 ? Math.Abs(cho.S - Math.Round((g.A + g.B) / 2)) < 1 ? ", chính giữa hai trục" : $", tim cách trục {g.TuTruc} {cho.S - g.A:0} mm" : "";
             string theo = v.Vat is BuongThangDinhVi ? ", cửa và cửa sổ của thang theo ở mọi tầng" : "";
