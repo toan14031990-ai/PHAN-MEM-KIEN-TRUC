@@ -120,12 +120,12 @@ namespace NhaXuong.Drawing.BanVe.KetCau
             h.Ve = hh =>
             {
                 double c0 = cy0 - coB / 2, c1 = cy0 + coB / 2, zb = zd + C;
-                ToChuNhat("KC-HATCH", -b - 100, zd - lot, b + 100, zd, MauToMau.LuoiCheo, 1.2); ChuNhat("KC-BETONG", -b - 100, zd - lot, b + 100, zd);
+                LotCat(-b - 100, zd - lot, b + 100, zd);
                 // Cọc ngàm vào đài 100
                 foreach (var y in t.Coc.Select(p => p.Y).Distinct())
                 {
                     double r = t.CanhCoc / 2, d0 = zd - lot - coc;
-                    To("KC-HATCH", new[] { (y - r, d0), (y + r, d0), (y + r, zd + 100), (y - r, zd + 100) }, MauToMau.GachCheo, 1.6);
+                    BeTongCat(new[] { (y - r, d0), (y + r, d0), (y + r, zd + 100), (y - r, zd + 100) });
                     Da("KC-COC", new[] { (y - r, d0), (y - r, zd + 100), (y + r, zd + 100), (y + r, d0) }, false); NetCat(y - r, y + r, d0);
                 }
                 // Đế và cổ móng đổ liền khối cùng ký hiệu bê tông
@@ -163,7 +163,7 @@ namespace NhaXuong.Drawing.BanVe.KetCau
                         BuLongNeo(cy0 + u, day, v2, cc.DuongKinh);
                         Duong("KC-BULONG", cy0 + u, day, cy0 + u + (u < 0 ? -4 : 4) * cc.DuongKinh, day);
                     }
-                    ToChuNhat("KC-HATCH", cy0 - cc.BanDeY / 2, coTop, cy0 + cc.BanDeY / 2, coTop + 50, MauToMau.LuoiCheo, 1.0); ChuNhat("KC-BANMA", cy0 - cc.BanDeY / 2, coTop, cy0 + cc.BanDeY / 2, coTop + 50);
+                    VuaCat(cy0 - cc.BanDeY / 2, coTop, cy0 + cc.BanDeY / 2, coTop + 50); ChuNhat("KC-BANMA", cy0 - cc.BanDeY / 2, coTop, cy0 + cc.BanDeY / 2, coTop + 50);
                     ThepCat("KC-COT", cy0 - cc.BanDeY / 2, coTop + 50, cy0 + cc.BanDeY / 2, v2);
                     ThepCat("KC-COT", cy0 - hc, v2, cy0 - hc + tf, zTop); ThepCat("KC-COT", cy0 + hc - tf, v2, cy0 + hc, zTop); NetCat(cy0 - hc, cy0 + hc, zTop);
                     if (td != null) GhiChu($"Cột {td.Ten}", cy0 + hc, zTop - 100);
@@ -173,7 +173,7 @@ namespace NhaXuong.Drawing.BanVe.KetCau
                 else
                 {
                     double r = t.CotBy / 2; var cot = new[] { (cy0 - r, coTop), (cy0 + r, coTop), (cy0 + r, zTop), (cy0 - r, zTop) };
-                    To("KC-HATCH", cot, MauToMau.GachCheo, 1.6); Da("KC-COT", new[] { (cy0 - r, zTop), (cy0 - r, coTop), (cy0 + r, coTop), (cy0 + r, zTop) }, false); NetCat(cy0 - r, cy0 + r, zTop);
+                    BeTongCat(cot); Da("KC-COT", new[] { (cy0 - r, zTop), (cy0 - r, coTop), (cy0 + r, coTop), (cy0 + r, zTop) }, false); NetCat(cy0 - r, cy0 + r, zTop);
                     GhiChu($"Cột {t.CotBx:0}x{t.CotBy:0}", cy0 + r, zTop - 150);
                 }
                 GhiChu($"Bê tông lót B7,5 dày {lot:0}", b + 100, zd - lot / 2);
@@ -194,9 +194,9 @@ namespace NhaXuong.Drawing.BanVe.KetCau
             var h = OHinh("MẶT CẮT GIẰNG MÓNG DGM", tl, -r - 100, zd - Lot, r + 100, Math.Max(z, 0) + 2 * tl, 1, 1, 17);
             h.Ve = hh =>
             {
-                ToChuNhat("KC-HATCH", -r - 100, zd - Lot, r + 100, zd, MauToMau.LuoiCheo, 1.2); ChuNhat("KC-BETONG", -r - 100, zd - Lot, r + 100, zd);
+                LotCat(-r - 100, zd - Lot, r + 100, zd);
                 var bt = new[] { (-r, zd), (r, zd), (r, z), (-r, z) }; BeTongCat(bt); Da("KC-MONG", bt);
-                if (z < -1) MatDat(-r - 100, r + 100, 0); else { MatDat(-r - 100 - 2 * tl, -r, 0); MatDat(r, r + 100 + 2 * tl, 0); }
+                if (z < -1) MatDat(-r - 100, r + 100, 0, -z); else { MatDat(-r - 100 - 2 * tl, -r, 0); MatDat(r, r + 100 + 2 * tl, 0); }
                 if (KC.ThepTietDien.TryGetValue("DGM", out var t))
                 {
                     double c = 30, d = t.PhiDai;

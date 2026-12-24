@@ -329,7 +329,6 @@ namespace NhaXuong.Drawing.BanVe
         {
             if (VpNgoai is null || VanPhongCat is not (double s0, double s1)) return;
             double a = Math.Min(US(s0), US(s1)), b = Math.Max(US(s0), US(s1));
-            Duong("KT-DAT", P(a - 300, San), P(b + 300, San));
             foreach (var (ua, ub, z0, z1, lo) in _tuongVpCat)
             {
                 var vung = DaGiac.TuHop(new Hop(ua, z0, ub, z1));
@@ -543,7 +542,7 @@ namespace NhaXuong.Drawing.BanVe
             for (int i = 0; i < san.Count; i++)
             {
                 double tren = i + 1 < san.Count ? san[i + 1] : mai.CaoDoDinhCot;
-                foreach (var (f, k) in new[] { (0.45, 0.55), (0.55, 0.55), (0.35, 0.55), (0.45, 0.7), (0.55, 0.7), (0.65, 0.55), (0.2, 0.55), (0.85, 0.55) })
+                foreach (var (f, k) in new[] { (0.45, 0.55), (0.55, 0.55), (0.35, 0.55), (0.45, 0.7), (0.55, 0.7), (0.65, 0.55), (0.2, 0.55), (0.85, 0.55), (0.45, 0.3), (0.55, 0.3), (0.35, 0.3), (0.65, 0.3), (0.45, 0.2), (0.55, 0.2), (0.35, 0.2), (0.65, 0.2), (0.5, 0.8), (0.4, 0.8), (0.6, 0.8) })
                 {
                     var c = new Chu { Lop = "KT-CHU", NoiDung = "XƯỞNG SẢN XUẤT", ViTri = P(Cho(f, 9).DefaultIfEmpty(ua + rong * f).First(), san[i] + (tren - san[i]) * k), ChieuCao = Co(2.2) * _s, CanLe = CanLe.Giua, KieuChu = "NX_GHICHU" };
                     var h = DoDacChu.HopBao(c).No(1.5 * _s);
@@ -580,31 +579,7 @@ namespace NhaXuong.Drawing.BanVe
             double uTrongTrai = tuong.Count > 1 ? Math.Max(US(tuong[0].SA), US(tuong[0].SB)) : uNgoaiTrai;
             double uTrongPhai = tuong.Count > 1 ? Math.Min(US(tuong[tuong.Count - 1].SA), US(tuong[tuong.Count - 1].SB)) : uNgoaiPhai;
 
-            // Đất, sân ngoài nhà
-            foreach (var (a, b) in new[] { (U0 - ext, uNgoaiTrai - 1), (uNgoaiPhai + 1, U1 + ext) })
-            {
-                if (b - a < 1) continue;
-                Duong("KT-DAT", P(a, San), P(b, San));
-            }
-            // Nền trong nhà: mặt nền và mặt đất nét mảnh, chân cột có giằng bê tông và cổ móng ngắt nét như mẫu.
-            Duong("KT-MC-BTCT", P(uTrongTrai, 0), P(uTrongPhai, 0));
-            Duong("KT-MC-THAY", P(uNgoaiTrai, San), P(uNgoaiPhai, San));
-            foreach (var t in _ngang ? Luoi.TrucDocChinh : Luoi.TrucNgangChinh)
-            {
-                double u = US(t.ToaDo), nua = 250;
-                var c = _cot.Select(q => (A: Math.Min(US(q.SA), US(q.SB)), B: Math.Max(US(q.SA), US(q.SB)))).Where(q => Math.Abs((q.A + q.B) / 2 - u) < 700).ToList();
-                double a = c.Count > 0 ? c.Min(q => q.A) : u - nua, bb = c.Count > 0 ? c.Max(q => q.B) : u + nua, day = -SauMong + 300;
-                var gt = DaGiac.TuHop(new Hop(a, San, bb, 0));
-                DaTuyen("KT-MC-BTCT", gt, true);
-                // Tường gạch xây từ mặt đất cắt ngang giằng: chừa dải tường để hai mẫu hatch không chồng nhau.
-                var quaTuong = _tuongCat.Where(q => q.W.CaoXay > 0).Select(q => new Hop(Math.Min(US(q.SA), US(q.SB)), San - 1, Math.Max(US(q.SA), US(q.SB)), 1)).Where(h => h.XMax > a + 1 && h.XMin < bb - 1).ToList();
-                ToVung("KT-MC-HATCH", gt, quaTuong, MauToMau.BeTong, 1);
-                var mg = DaGiac.TuHop(new Hop(a, day, bb, San));
-                _to.Them(new ToMau("KT-MC-HATCH", mg, MauToMau.GachCheo) { TyLeMau = 0.6 * _sIn });
-                Duong("KT-MC-CAT", P(a, San), P(a, day)); Duong("KT-MC-CAT", P(bb, San), P(bb, day));
-                double g = (a + bb) / 2;
-                DaTuyen("KT-MC-THAY", new[] { P(a - 150, day), P(g - 60, day), P(g - 20, day + 110), P(g + 20, day - 110), P(g + 60, day), P(bb + 150, day) }, false);
-            }
+            VeNen(uNgoaiTrai, uNgoaiPhai, ext);
 
             VeTuongCat();
             VeTuongThay();
@@ -632,7 +607,7 @@ namespace NhaXuong.Drawing.BanVe
                 double zXay = Math.Min(w.W.CaoXay, w.ZTren);
                 if (zXay > 0)
                 {
-                    var vung = DaGiac.TuHop(new Hop(ua, San, ub, zXay));
+                    var vung = DaGiac.TuHop(new Hop(ua, 0, ub, zXay));
                     ToVung("KT-MC-HATCH", vung, w.Lo, MauToMau.GachCheo, BuocHatchGach);
                     foreach (var m in DaGiac.TruLo(vung, w.Lo)) DaTuyen("KT-MC-CAT", m, true);
                 }
@@ -737,13 +712,13 @@ namespace NhaXuong.Drawing.BanVe
                             HinhChuNhat("KT-KETCAU", a, zd - DayDe, bb, zd);
                             var vua = DaGiac.TuHop(new Hop(a, zd - DayDe - DayVua, bb, zd - DayDe));
                             DaTuyen("KT-MC-THAY", vua, true);
-                            _to.Them(new ToMau("KT-MC-HATCH", vua, MauToMau.BeTong) { TyLeMau = 0.3 });
+                            _to.Them(new ToMau("KT-MC-HATCH", vua, MauToMau.BeTongLot) { TyLeMau = MauVatLieu.Vua(_sIn) });
                             foreach (var h in new[] { -1, 1 }) ChenNeo(P(US(x) + h * Math.Min(130, (bb - a) / 3), zd + DayCanh), -h);
                         }
                         continue;
                     }
                     DaTuyen("KT-MC-CAT", p, true);
-                    _to.Them(new ToMau("KT-MC-HATCH", p, MauToMau.BeTong));
+                    _to.Them(new ToMau("KT-MC-HATCH", p, MauToMau.BeTong) { TyLeMau = MauVatLieu.TongThe(_sIn) });
                     // Phần kèo phía sau (giữa mặt cắt và hàng cột nhìn thấy) – đường thấy
                     if (!double.IsNaN(_tKhung))
                     {
@@ -795,18 +770,11 @@ namespace NhaXuong.Drawing.BanVe
                         var dam = DaGiac.TuHop(new Hop(Math.Min(US(r - bDam / 2), US(r + bDam / 2)), c.ZVai, Math.Max(US(r - bDam / 2), US(r + bDam / 2)), c.ZVai + hDam));
                         DaTuyen("KT-MC-CAT", dam, true);
                         _to.Them(new ToMau("KT-MC-HATCH", dam, MauToMau.GachCheo) { TyLeMau = 0.4 * _sIn });
-                        HinhChuNhat("KT-MC-CAT", US(r) - 35, ray - qc.ChieuCaoRay, US(r) + 35, ray);
+                        foreach (var t in HinhCauTruc.Ray("KT-MC-CAT", P(US(r), ray), qc.ChieuCaoRay)) _to.Them(t);
                     }
-                    // Cầu trục (đường bao gabarit): dầm chính, đầu dầm, xe con, móc
-                    string L = "KT-CAUTRUC-MC";
-                    double ua = Math.Min(US(c.R1 - c.B1), US(c.R2 + c.B1)), ub = Math.Max(US(c.R1 - c.B1), US(c.R2 + c.B1));
-                    double z1 = ray + 0.35 * c.Hk, z2 = ray + 0.7 * c.Hk, z3 = ray + c.Hk;
-                    foreach (var r in new[] { c.R1, c.R2 }) HinhChuNhat(L, US(r) - c.B1, ray, US(r) + c.B1, z1);
-                    HinhChuNhat(L, ua, z1, ub, z2);
-                    double um = (US(c.R1) + US(c.R2)) / 2, wx = Math.Min(2500, Math.Abs(c.R2 - c.R1) / 5);
-                    HinhChuNhat(L, um - wx / 2, z2, um + wx / 2, z3);
-                    Duong(L, P(um, z1), P(um, ray - 1500));
-                    _to.Them(new DuongTron(L, P(um, ray - 1500 - 150), 150));
+                    // Cầu trục nhìn thẳng theo bản mẫu, kích thước theo Lk, Hk, B1
+                    double z3 = ray + c.Hk, um = (US(c.R1) + US(c.R2)) / 2;
+                    ChenCauTruc(HinhCauTruc.NhinThang(c.C.SucNang, Math.Abs(US(c.R2) - US(c.R1)), c.Hk, c.B1, ray - SanDuoi(ray)), P(Math.Min(US(c.R1), US(c.R2)), ray));
                     // Khe hở đứng: đỉnh cầu trục đến đáy kèo nhỏ nhất trên bề rộng cầu trục
                     double hoMin = double.MaxValue, yMin = c.R1;
                     for (double y = c.R1 - c.B1; y <= c.R2 + c.B1; y += 100)
@@ -849,12 +817,28 @@ namespace NhaXuong.Drawing.BanVe
                     HinhChuNhat(L, Math.Min(a, b), zr, Math.Max(a, b), zr + cc.H);
                 }
                 // Cầu trục nhìn đầu (giữa chiều dài nhà)
-                double um = (ua + ub) / 2, w = 4000;
-                HinhChuNhat(L, um - w / 2, ray, um + w / 2, ray + 0.35 * c.Hk);
-                HinhChuNhat(L, um - w / 2 + 400, ray + 0.35 * c.Hk, um + w / 2 - 400, ray + c.Hk);
-                foreach (var s in new[] { -1, 1 }) _to.Them(new DuongTron(L, P(um + s * (w / 2 - 500), ray + 250), 250));
+                ChenCauTruc(HinhCauTruc.NhinDau(c.C.SucNang, Math.Abs(c.R2 - c.R1), c.Hk, ray - SanDuoi(ray)), P(GiuaKhoang((ua + ub) / 2), ray));
             }
         }
+
+        /// <summary>Mỗi cỡ cầu trục là một khối, trong CAD sửa một lần là đổi ở mọi chỗ có nó.</summary>
+        private void ChenCauTruc(KhoiVe khoi, Diem viTri)
+        {
+            if (!_to.Khoi.ContainsKey(khoi.Ten)) _to.Khoi[khoi.Ten] = khoi;
+            _to.Them(new ChenKhoi { Lop = HinhCauTruc.Lop, TenKhoi = khoi.Ten, ViTri = viTri });
+            // Chữ và ký hiệu tránh dầm cầu trục và cụm xe con, móc, tay bấm.
+            foreach (var h in HinhCauTruc.VungTranh(khoi)) _daDat.Add(new Hop(viTri.X + h.XMin, viTri.Y + h.YMin, viTri.X + h.XMax, viTri.Y + h.YMax));
+        }
+
+        /// <summary>Giữa khoang cột gần <paramref name="u"/> nhất, để cầu trục không vẽ chồng lên cột.</summary>
+        private double GiuaKhoang(double u)
+        {
+            var t = Luoi.TrucNgangChinh.Select(x => US(x.ToaDo)).OrderBy(x => x).ToList();
+            return t.Zip(t.Skip(1), (a, b) => (a + b) / 2).OrderBy(x => Math.Abs(x - u - 1)).DefaultIfEmpty(u).First();
+        }
+
+        /// <summary>Mặt sàn ngay dưới cao độ ray: nền xưởng hoặc sàn tầng.</summary>
+        private double SanDuoi(double ray) => KT.NhieuTang is { } nt ? nt.San.Select(x => x.Z).Where(z => z < ray).DefaultIfEmpty(0).Max() : 0;
 
         /// <summary>Theo bản mẫu, xà gồ mái chính chạy liền dưới nóc gió, chỉ tôn mái bị khoét.</summary>
         private bool NocGioGiuXaGo => Mai.CuaTroi.All(c => c.Loai == LoaiThongGioMai.NocGio);
@@ -1031,7 +1015,7 @@ namespace NhaXuong.Drawing.BanVe
         private void BeTongCat(IReadOnlyList<Diem> bien)
         {
             DaTuyen("KT-MC-BTCT", bien, true);
-            _to.Them(new ToMau("KT-MC-HATCH", bien, MauToMau.BeTong));
+            _to.Them(new ToMau("KT-MC-HATCH", bien, MauToMau.BeTong) { TyLeMau = MauVatLieu.TongThe(_sIn) });
         }
 
         private List<double> XKhung => _m.Cot.Where(c => c.Loai is LoaiCot.Bien or LoaiCot.Giua).Select(c => Math.Round(c.XKhung)).Distinct().OrderBy(x => x).ToList();

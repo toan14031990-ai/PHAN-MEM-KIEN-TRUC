@@ -1,5 +1,11 @@
 # TIẾN ĐỘ
 
+## Lan can cầu thang theo bản vẽ mẫu (24/12/2026)
+
+- Thang thép và mọi thang trong xưởng dùng lan can thanh ngang chép từ mặt cắt 2-2 của bản vẽ mẫu TSL.NX2: trụ và tay vịn ống D50, 4 thanh D16 cách 206, cao 1100; trụ đầu lệch 40, trụ giữa ở giữa mặt bậc. Kích thước theo thang của phương án (`LanCanThanhNgang.cs`). Thang văn phòng giữ thanh đứng, tay vịn gỗ.
+- Dùng chung cho tờ chi tiết thang, mặt cắt nhà và SketchUp. Bỏ tấm chắn chân vì mẫu không có.
+- Bản đế trụ 120×120×6, 4 bu lông M8 là của phần mềm: tệp mẫu không kèm tờ A-X2-26, A-X2-30A.
+
 ## Bộ cài một tệp và tự cập nhật (23/12/2026)
 
 - `NhaXuong_CaiDat.exe` (`src/NhaXuong.CaiDat`) cài không cần quyền quản trị. Plugin tự tải bản mới từ kho công khai `an-update/nhaxuong`, thay bản khi AutoCAD đóng (`src/NhaXuong.UngDung/CapNhat`, `src/NhaXuong.AutoCAD/CapNhatPlugin.cs`). Lệnh mới `NHAXUONG_CAPNHAT`.
@@ -44,7 +50,7 @@
 - **Khu vệ sinh theo số người**: nhập số nam, số nữ mỗi ca của một tầng ở trang gọn; để trống thì không vẽ. Số thiết bị theo Phụ lục I Thông tư 58/2026/TT-BYT (hiệu lực 15/01/2027): đến 300 người thì 20 nam/xí, 20 nam/tiểu, 20 người/vòi; trên 300 người thì 35; xí nữ 30 người/buồng. Quy mô xét theo số người của tầng. Cỡ phòng tự ra; tầng nào cũng có, thẳng nhau, áp mặt dọc nhà, lọt giữa hai cột, gần thang nhất, tránh thang, cửa xe, cửa đi, vách, phòng khác; một gian không đủ thì chia nhiều khu. Kéo được trên khung xem, lưu ở `kienTruc.veSinhTheoNguoi.doi`; vướng thì báo và giữ chỗ cũ. Chưa có phòng tắm, thay đồ, WC người khuyết tật. Mỗi phòng có ô thoáng (chớp) 1200 × 600, bậu 2,2 m ở tường ngoài, phòng dài thì cứ 3 m một ô. Khu khai tay (`kienTruc.khuVeSinh`) giữ nguyên.
 - Thiết bị vệ sinh, cửa buồng trên bản vẽ là block `NX_VS_…` (trước là nét rời), gốc chèn giữa mép sau áp tường. Xí bệt, tiểu nam, lavabo lấy từ tệp CAD của anh Toản (`XI BET A`, `Thiet bi_Tieu nam`, `Thiet bi_Lavabo_3`), bàn đá sâu 600; chậu giặt, phễu thu, cửa buồng tệp không có nên giữ hình cũ. Phòng WC theo số người rộng tối thiểu 2,2 m để cửa không quệt bàn đá.
 - Phòng WC theo số người: cửa sát tường bên, cánh áp vào tường; lavabo áp tường có cửa, ngay cạnh cửa; vách che dài 1,2 m cách tường cửa 1,8 m, tiểu nam và chậu giặt nằm sau vách che. Phòng rộng đủ cho cửa và cả dãy lavabo (tim 750), buồng xí rộng 0,9–1,1 m. Mỗi tiểu nam có vách chắn compact hai bên (nhô 450). Một khu thì đứng cạnh thang gần nhất trong mọi thang; khe còn lại giữa WC và thang là chỗ cột trên trục.
-- Ba mẫu bố trí chọn ở trang gọn (`kienTruc.veSinhTheoNguoi.mau`), cùng số thiết bị: `TieuVachGiua` (mặc định: tiểu nam áp vách chung, ngăn đầu ngắn 450; đứng chéo ngoài cửa vẫn có thể thấy tiểu nam khi cửa mở), `RuaTayChung` (khoang rửa tay sâu 2,1 m, lối vào 1,2 m không cửa; cần có cả nam và nữ), `VachChe` (mẫu tả ở dòng trên: vách che 1,2 m).
+- Bốn mẫu bố trí chọn ở trang gọn (`kienTruc.veSinhTheoNguoi.mau`), cùng số thiết bị: `TieuVachGiua` (mặc định: tiểu nam áp vách chung, ngăn đầu ngắn 450; đứng chéo ngoài cửa vẫn có thể thấy tiểu nam khi cửa mở), `RuaTayChung` (khoang rửa tay sâu 2,1 m, lối vào 1,2 m không cửa; cần có cả nam và nữ), `VachChe` (mẫu tả ở dòng trên: vách che 1,2 m), `MotDay` (theo bản vẽ WC nhà máy anh Toản gửi 24/12, tờ A-X2-20: xí và tiểu một dãy áp tường ngoài, cửa sát vách chung, hộp kỹ thuật 270, cửa sổ 2000 × 1000 bậu 2000; không có chậu giặt; mở cửa là nhìn thấy tiểu nam; khu dài nên hay phải chia thêm khu).
 - Xí nữ: mức Thông tư 58 (30 nữ/buồng) là tối thiểu; lấy nhiều hơn xí nam một buồng, dừng ở khoảng 10 nữ/buồng (17 khi tầng trên 300 người). Chia nhiều khu thì khu nào nữ cũng nhiều hơn.
 - Thang lên mái là block `NX_THANGMAI_MB`, `NX_THANGMAI_DUNG_<cao>`, `NX_THANGMAI_BEN_<cao>` ở mặt bằng mái, mặt đứng, mặt cắt.
 - Bấm lại "Thêm mặt cắt" khi bảng chọn đang mở thì bảng đóng và không bật lên lại (trên Windows chưa thử).
@@ -1168,3 +1174,10 @@ Lệnh mới `nhaxuong revit`. 712/712 test đạt. Chi tiết, mục còn mở:
 - Tờ `KC-CT-NOC-GIO`: khung nóc gió, chi tiết 9 (chân trụ), 10 (đỉnh kèo nóc), 11 (xà gồ đỡ tôn), 12 (góc trụ – kèo nóc), 13 (giằng dọc), bảng thép một khung. Nguồn số liệu: `NocGioKc.cs`.
 - Thép nóc gió (thanh, bản, xà gồ, bu lông) vào bảng thống kê KC và dự toán; bu lông không tách dòng riêng trong dự toán.
 - IFC và kế hoạch Revit có khung, xà gồ, tôn nóc gió (mã `NOCGIO/…`); mặt mái chính khoét họng. Kế hoạch Revit mới tự kiểm tra trên máy, chưa dựng thử trong Revit.
+
+## Cầu trục theo bản mẫu (24/12/2026)
+
+- Mặt cắt ngang vẽ cầu trục theo khối "DAM CAU TRUC" của tệp mẫu 241206_TSL.NX2.dxf: dầm chính, hai đầu dầm, xe con, pa lăng, cáp, móc, tay bấm, ray. Số liệu nét ở `HinhCauTruc.Mau.cs`, co giãn ở `HinhCauTruc.cs`.
+- Kích thước lấy từ mô hình: cả cụm theo Hk, dầm kéo theo Lk, mép ngoài đúng B1. Móc cách sàn ít nhất 2,0 m, tay bấm 1,0 m (mặc định của phần mềm).
+- Mặt cắt dọc vẽ cầu trục nhìn đầu theo mẫu (hai dầm, xe con, móc), đặt giữa khoang; bánh xe là phần thêm, mẫu không có.
+- Mỗi cỡ cầu trục là một khối `NX_CAUTRUC_…`, sửa một lần trong CAD là đổi mọi chỗ.

@@ -349,7 +349,7 @@ hệ số tổ hợp đã gồm γf × ψ. Đối chiếu với tính tay và v�
         "caoDoChan": 0, "caoDoDinh": 3000,
         "rongVe": 900,                         // bỏ trống: soBac, chieuCaoBac, rongMatBac tự tính theo 2h + b (cấu hình cauThang)
         "chieuNghi": { "sau": 1200 },
-        "lanCan": { "kieu": "ThanhNgang", "cao": 1100, "khoangCach": 500, "tayVin": "Ống thép D42×2,5" } }
+        "lanCan": { "kieu": "ThanhNgang", "cao": 1100, "khoangCach": 206, "tayVin": "Ống thép D50" } }   // bỏ trống: thang trong xưởng lấy lan can thanh ngang theo mẫu, thang văn phòng lấy thanh đứng
       // { "trongOThangVanPhong": true, "tuTang": 1, "denTang": 2, "loai": "HaiVe", "vatLieu": "Btct" }
     ]
   }

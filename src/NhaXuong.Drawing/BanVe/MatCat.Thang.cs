@@ -76,12 +76,18 @@ namespace NhaXuong.Drawing.BanVe
             {
                 foreach (var c in ct.ChieuNghi.Where(c => c.Bien.Count > 2 && c.Bien.All(p => PhiaSau(T(p) + _h))))
                     NetThay(HopChieu(ct, c), true, dac);
-                foreach (var v in ct.Ve.Where(v => v.CoBac.Count > 1))
+                // Vế bị cắt trước để biết lan can của nó che phần nào của lan can vế phía sau.
+                var sauLanCan = new List<IReadOnlyList<Diem>>(dac);
+                foreach (var v in ct.Ve.Where(v => v.CoBac.Count > 1).OrderBy(v => SongSongMatCat(v) && TrongKhoang(new[] { T(v.CoBac[0].A), T(v.CoBac[0].B) }) ? 0 : 1).ToList())
                 {
                     if (SongSongMatCat(v))
                     {
-                        if (TrongKhoang(new[] { T(v.CoBac[0].A), T(v.CoBac[0].B) })) LanCanVe(ct, v, dac);
-                        else if (PhiaSau(T(Giua(v, 0)))) NetThay(VeCatDoc(ct, v), true, dac);
+                        if (TrongKhoang(new[] { T(v.CoBac[0].A), T(v.CoBac[0].B) })) { LanCanVe(ct, v, dac); sauLanCan.Add(MangLanCan(ct, v)); }
+                        else if (PhiaSau(T(Giua(v, 0))))
+                        {
+                            NetThay(VeCatDoc(ct, v), true, dac);
+                            if (ct.KieuLanCan == KieuLanCan.ThanhNgang) LanCanVe(ct, v, sauLanCan);
+                        }
                     }
                     else VeNgangPhiaSau(v, dac);
                 }
@@ -147,9 +153,40 @@ namespace NhaXuong.Drawing.BanVe
         private void LanCanVe(CauThangDinhVi ct, VeThangDinhVi v, List<IReadOnlyList<Diem>> dac)
         {
             int n = v.CoBac.Count; double h = ct.CaoLanCan > 0 ? ct.CaoLanCan : 900;
+            if (ct.KieuLanCan == KieuLanCan.ThanhNgang && n > 1) { LanCanNgangVe(ct, v, dac); return; }
             Diem Mui(int i, double them) => P(US(S(Giua(v, i))), v.ZBac[i] + them);
             foreach (var d in new[] { h, h - 50 }) NetThay(new List<Diem> { Mui(0, d), Mui(n - 1, d) }, false, dac);
             for (int i = 0; i < n; i += 3) NetThay(new List<Diem> { Mui(i, 0), Mui(i, h - 50) }, false, dac);
+        }
+
+        /// <summary>Mảng lan can của một vế: từ đường mũi bậc lên mép trên tay vịn, tới mặt ngoài hai trụ đầu.</summary>
+        private List<Diem> MangLanCan(CauThangDinhVi ct, VeThangDinhVi v)
+        {
+            int n = v.CoBac.Count - 1; double le = LanCanThanhNgang.LechTruDau + LanCanThanhNgang.CoTru / 2, dz = le * ct.H / ct.B;
+            double ua = US(S(Giua(v, 0))), ub = US(S(Giua(v, n))), c = Math.Sign(ub - ua), za = v.ZBac[0], zb = v.ZBac[n], h = ct.CaoLanCan;
+            return new List<Diem> { P(ua - c * le, za - 2 * dz), P(ub + c * le, zb), P(ub + c * le, zb + dz + h), P(ua - c * le, za - dz + h) };
+        }
+
+        /// <summary>Lan can thanh ngang theo bản vẽ mẫu: tay vịn, trụ và các thanh ngang vẽ hai nét, thanh ngắt tại trụ.</summary>
+        private void LanCanNgangVe(CauThangDinhVi ct, VeThangDinhVi v, List<IReadOnlyList<Diem>> dac)
+        {
+            int soMat = v.CoBac.Count - 1;
+            double u0 = US(S(Giua(v, 0))), chieu = Math.Sign(US(S(Giua(v, soMat))) - u0), doc = ct.H / ct.B, H = ct.CaoLanCan, r = LanCanThanhNgang.CoTru / 2, z0 = v.ZBac[0];
+            double tv = LanCanThanhNgang.CaoDung(LanCanThanhNgang.CoTayVin, ct.H, ct.B), day = LanCanThanhNgang.CaoDung(ct.CoThanh, ct.H, ct.B) / 2;
+            double Mui(double s) => z0 + s * doc;
+            void Net(double s1, double z1, double s2, double z2) => NetThay(new List<Diem> { P(u0 + chieu * s1, z1), P(u0 + chieu * s2, z2) }, false, dac);
+            var tru = LanCanThanhNgang.ViTriTru(soMat, ct.B); var cao = LanCanThanhNgang.CaoThanh(H, ct.KhoangCachThanh, tv);
+            double sa = tru[0] - r, sb = tru[tru.Count - 1] + r;
+            foreach (var d in new[] { H, H - tv }) Net(sa, Mui(sa) + d, sb, Mui(sb) + d);
+            foreach (var s in new[] { sa, sb }) Net(s, Mui(s) + H - tv, s, Mui(s) + H);
+            for (int i = 0; i < tru.Count; i++)
+            {
+                double s = tru[i], chan = i == 0 ? v.Z0 : i == tru.Count - 1 ? v.ZBac[soMat] : v.ZBac[(int)Math.Floor(s / ct.B)] - (ct.VatLieu == VatLieuCauThang.Btct ? 0 : LanCanThanhNgang.TruXuongCon);
+                foreach (int d in new[] { -1, 1 }) Net(s + d * r, chan, s + d * r, Mui(s + d * r) + H - tv);
+                if (i + 1 == tru.Count) continue;
+                double a = s + r, b = tru[i + 1] - r;
+                foreach (var z in cao) foreach (int d in new[] { -1, 1 }) Net(a, Mui(a) + z + d * day, b, Mui(b) + z + d * day);
+            }
         }
 
         /// <summary>Vẽ nét thấy, bỏ phần nằm trong các mảng bê tông bị cắt.</summary>

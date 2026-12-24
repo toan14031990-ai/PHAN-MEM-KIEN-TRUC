@@ -108,7 +108,7 @@
     {
       "ten": "KT-HATCH",
       "tenXuat": "9.DTC-HATCH",
-      "mau": 251,
+      "mau": 9,
       "kieuNet": "Continuous",
       "netIn": 9,
       "moTa": "Tô vật liệu"
@@ -124,7 +124,7 @@
     {
       "ten": "KT-TUONG-HATCH",
       "tenXuat": "9.DTC-HATCH",
-      "mau": 251,
+      "mau": 9,
       "kieuNet": "Continuous",
       "netIn": 9,
       "moTa": "Tô vật liệu tường (theo gạch đặc/rỗng/block)"
@@ -252,7 +252,7 @@
     {
       "ten": "KT-THANG-HATCH",
       "tenXuat": "9.DTC-HATCH",
-      "mau": 251,
+      "mau": 9,
       "kieuNet": "Continuous",
       "netIn": 9,
       "moTa": "Tô bậc xây, tấm bậc thép (chi tiết thang)"
@@ -324,7 +324,7 @@
     {
       "ten": "KT-COT-HATCH",
       "tenXuat": "hach",
-      "mau": 251,
+      "mau": 9,
       "kieuNet": "Continuous",
       "netIn": 9,
       "moTa": "Ký hiệu bê tông trong cột (mẫu BTCT)"
@@ -660,7 +660,7 @@
     {
       "ten": "KT-MC-HATCH",
       "tenXuat": "9.DTC-HATCH",
-      "mau": 251,
+      "mau": 9,
       "kieuNet": "Continuous",
       "netIn": 9,
       "moTa": "Hatch vật liệu bị cắt (nền, tường, mái)"
@@ -910,7 +910,7 @@
     {
       "ten": "KC-HATCH",
       "tenXuat": "KCS_HATCH",
-      "mau": 147,
+      "mau": 9,
       "kieuNet": "Continuous",
       "netIn": 9,
       "moTa": "KC: tô vật liệu (bê tông, thép cắt, đất)"

@@ -132,7 +132,7 @@ namespace NhaXuong.Drawing.BanVe.KetCau
                 Da("KC-MONG", new[] { (-co, -sau), (-co, 0.0), (co, 0.0), (co, -sau) }, false);
                 NetCat(-co, co, -sau);
                 // Vữa, bản đế
-                ToChuNhat("KC-HATCH", -cc.BanDeY / 2, 0, cc.BanDeY / 2, v1, MauToMau.LuoiCheo, 0.5);
+                VuaCat(-cc.BanDeY / 2, 0, cc.BanDeY / 2, v1);
                 foreach (var n in HinhChanCot.Ve(cc, c, false, false))
                     Da(n.Phan switch { HinhChanCot.Phan.BuLong => "KC-BULONG", HinhChanCot.Phan.Khuat => "KC-MONG-KHUAT", HinhChanCot.Phan.Tim => "KT-TRUC", _ => "KC-BANMA" }, n.Diem, n.Kin);
                 // Cột

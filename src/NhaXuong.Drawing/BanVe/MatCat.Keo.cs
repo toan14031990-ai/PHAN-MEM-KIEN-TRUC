@@ -186,7 +186,7 @@ namespace NhaXuong.Drawing.BanVe
                 HinhChuNhat("KT-KETCAU", u0, z - DayDe, u1, z);
                 var vua = DaGiac.TuHop(new Hop(u0, z - DayDe - DayVua, u1, z - DayDe));
                 DaTuyen("KT-MC-THAY", vua, true);
-                _to.Them(new ToMau("KT-MC-HATCH", vua, MauToMau.BeTong) { TyLeMau = 0.3 });
+                _to.Them(new ToMau("KT-MC-HATCH", vua, MauToMau.BeTongLot) { TyLeMau = MauVatLieu.Vua(_sIn) });
                 // Hai hàng bu lông neo, cách mép bản đế 160 (đủ chỗ sườn hai đầu), đai ốc nằm trên bản đế hoặc trên cánh dưới kèo.
                 double mep = Math.Min(160, (u1 - u0) / 4);
                 foreach (var (u, h) in new[] { (u0 + mep, 1), (u1 - mep, -1) })
@@ -279,7 +279,10 @@ namespace NhaXuong.Drawing.BanVe
         {
             double tim = (a + b) / 2, z = _m.KetCau.ZMatMong, zd = z + HinhChanCot.CaoBanDe(cc);
             foreach (var u in new[] { a, b }) Duong("KT-KETCAU", P(u, zd), P(u, 0));
-            foreach (var n in HinhChanCot.Ve(cc, td, theoB, false))
+            var hinh = HinhChanCot.Ve(cc, td, theoB, false).ToList();
+            foreach (var n in hinh.Where(n => n.Phan == HinhChanCot.Phan.Vua && n.Diem.Count() > 2))
+                ToVung("KT-MC-HATCH", n.Diem.Select(p => P(tim + p.U, z + p.V)).ToList(), Array.Empty<Hop>(), MauToMau.BeTongLot, MauVatLieu.Vua(_sIn));
+            foreach (var n in hinh)
                 DaTuyen(n.Phan switch { HinhChanCot.Phan.Tim => "KT-MD-TRUC", HinhChanCot.Phan.Vua => "KT-MC-THAY", _ => "KT-KETCAU" }, n.Diem.Select(p => P(tim + p.U, z + p.V)).ToList(), n.Kin);
         }
 
