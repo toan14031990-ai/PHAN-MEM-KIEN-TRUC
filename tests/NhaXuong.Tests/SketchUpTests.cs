@@ -254,6 +254,8 @@ namespace NhaXuong.Tests
             Assert.All(c.GocNhin.SelectMany(g => g.AnNhan), n => Assert.Contains(n, nhan));
             // Hình cắt chỉ bật ở góc nhìn chân cột; móng không bị tắt sẵn; tệp .dae không có hình cắt vì trùng chỗ với nền thật.
             Assert.DoesNotContain("Móng", c.NhanTatSan);
+            // Bu lông neo không bao giờ hiện mà thiếu móng.
+            if (nhan.Contains("Chân cột, bu lông neo")) Assert.All(c.GocNhin, g => Assert.Equal(g.AnNhan.Contains("Móng"), g.AnNhan.Contains("Chân cột, bu lông neo")));
             Assert.All(c.GocNhin.SelectMany(g => g.HienNhan), n => Assert.Contains(n, c.NhanTatSan));
             Assert.DoesNotContain("name=\"Nền cắt tại chân cột\"><matrix>", GhiDae.Ghi(c));
             Assert.Contains(c.BanSao, b => b.Ten == "Logo");

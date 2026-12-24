@@ -68,14 +68,16 @@ namespace NhaXuong.SketchUp
             double H = Math.Max(_m.KienTruc.Mai.DinhMai, 5000), L = Math.Max(W, D);
             Diem3 P(double x, double y, double z) => goc + ux * x + uy * y + Diem3.TrucZ * z;
             var nhan = new HashSet<string>(_c.BanSao.Select(b => b.Nhan));
+            // Móng và chân cột luôn bật tắt cùng nhau, để không có cảnh bu lông neo lơ lửng. Góc nhìn ngoài nhà và trong nhà tắt cả hai cho cọc không lộ dưới sân.
+            string[] ngam = { "Móng", NhanChanCot };
             void Them(string ten, Diem3 mat, Diem3 dich, double fov, params string[] an) => _c.GocNhin.Add(new GocNhinSk(ten, mat, dich, fov, an.Where(nhan.Contains).ToArray(), Array.Empty<string>()));
             // Khoảng lùi để thấy trọn mặt tiền rộng W với góc mở ngang chừng 1,6 lần góc mở đứng.
             double lui = Math.Max(26000, W * 0.95);
-            Them("1 Mặt tiền", P(W * 0.5, -lui, H * 0.75), P(W * 0.5, 0, H * 0.4), 40);
-            Them("2 Phối cảnh góc", P(W + Math.Min(L * 0.35, 32000) + 4000, -Math.Max(26000, L * 0.42), H * 1.1 + 1500), P(W * 0.62, D * 0.18, H * 0.35), 42);
-            Them("3 Toàn cảnh từ trên", P(W + L * 0.55, -L * 0.75 - 12000, L * 0.62 + 10000), P(W * 0.5, D * 0.38, 0), 40);
-            Them("4 Ngang tầm mắt", P(W * 0.5 + 2500, -Math.Max(25500, W * 0.6), 1650), P(W * 0.44, 0, H * 0.36), 52);
-            Them("5 Góc sau", P(-Math.Min(L * 0.3, 26000), D + Math.Min(L * 0.38, 30000), H * 1.5), P(W * 0.4, D * 0.7, H * 0.3), 42);
+            Them("1 Mặt tiền", P(W * 0.5, -lui, H * 0.75), P(W * 0.5, 0, H * 0.4), 40, ngam);
+            Them("2 Phối cảnh góc", P(W + Math.Min(L * 0.35, 32000) + 4000, -Math.Max(26000, L * 0.42), H * 1.1 + 1500), P(W * 0.62, D * 0.18, H * 0.35), 42, ngam);
+            Them("3 Toàn cảnh từ trên", P(W + L * 0.55, -L * 0.75 - 12000, L * 0.62 + 10000), P(W * 0.5, D * 0.38, 0), 40, ngam);
+            Them("4 Ngang tầm mắt", P(W * 0.5 + 2500, -Math.Max(25500, W * 0.6), 1650), P(W * 0.44, 0, H * 0.36), 52, ngam);
+            Them("5 Góc sau", P(-Math.Min(L * 0.3, 26000), D + Math.Min(L * 0.38, 30000), H * 1.5), P(W * 0.4, D * 0.7, H * 0.3), 42, ngam);
             double xT = (n.XMin + n.XMax) / 2, yT = (n.YMin + n.YMax) / 2;
             var tamNha = new Diem3(xT, yT, 0); var gocTrong = tamNha - uy * (Math.Abs(uy.X) * (n.XMax - n.XMin) + Math.Abs(uy.Y) * (n.YMax - n.YMin)) * 0.44 + ux * (Math.Abs(ux.X) * (n.XMax - n.XMin) + Math.Abs(ux.Y) * (n.YMax - n.YMin)) * 0.08;
             // Khung: bỏ hết lớp bao che để thấy cột, dầm, kèo, xà gồ, giằng.
@@ -84,8 +86,8 @@ namespace NhaXuong.SketchUp
             // Bên trong: tầng trên cùng nhìn chếch lên thấy kèo, xà gồ; nhà nhiều tầng thêm tầng 1.
             int tangCao = 1; while (_m3.TimCaoDo("T" + (tangCao + 1)) != null) tangCao++;
             double zCao = ZTang(tangCao); int so = 7;
-            if (tangCao > 1) Them($"{so++} Bên trong tầng 1", gocTrong + Diem3.TrucZ * 1700, tamNha + uy * D * 0.3 + Diem3.TrucZ * 2300, 60);
-            Them(tangCao > 1 ? $"{so++} Bên trong tầng {tangCao}" : $"{so++} Bên trong", gocTrong + Diem3.TrucZ * (zCao + 1700), tamNha + Diem3.TrucZ * (zCao + (H - zCao) * 0.55), 65);
+            if (tangCao > 1) Them($"{so++} Bên trong tầng 1", gocTrong + Diem3.TrucZ * 1700, tamNha + uy * D * 0.3 + Diem3.TrucZ * 2300, 60, ngam);
+            Them(tangCao > 1 ? $"{so++} Bên trong tầng {tangCao}" : $"{so++} Bên trong", gocTrong + Diem3.TrucZ * (zCao + 1700), tamNha + Diem3.TrucZ * (zCao + (H - zCao) * 0.55), 65, ngam);
             Them($"{so} Bỏ tôn mái nhìn xuống", P(W + L * 0.35, -L * 0.45, L * 0.75 + H), P(W * 0.5, D * 0.42, 0), 40, "Tôn mái", "Cửa trời");
 
             // Chân cột nằm dưới mặt nền: thay nền bằng nền cắt sau lưng cột, móng trong để thấy bản đế ngồi trên cổ móng và bu lông neo chôn trong bê tông.
