@@ -125,7 +125,7 @@ nhaxuong sketchup <tep.json> --xuat <ten> --phoi-mau <mau.json>   # đổi màu;
 Trong hộp thoại: nút **Xuất SketchUp…** ghi ba tệp này rồi mở SketchUp dựng luôn.
 
 - **`.bat` + `.rb`** (nên dùng): để hai tệp cùng thư mục, bấm đúp `.bat`. SketchUp mới nhất trên máy mở lên, tự dựng mô hình rồi lưu `<ten>.skp`. Nếu SketchUp hiện bảng báo có bản mới hay bảng chào thì đóng bảng, chọn mẫu, máy mới dựng tiếp.
-  Cấu kiện giống nhau (cửa, cột, xà gồ, sóng tôn…) là bản sao của cùng một component, có tag theo nhóm và vật liệu đặt tên riêng; kính trong. Tag "Móng" tắt sẵn.
+  Cấu kiện giống nhau (cửa, cột, xà gồ, sóng tôn…) là bản sao của cùng một component, có tag theo nhóm và vật liệu đặt tên riêng; kính trong. Móng và chân cột nằm dưới nền: góc nhìn ngoài nhà, trong nhà tắt cả hai tag; góc "Chân cột, bu lông neo" bật cả hai, bê tông móng để trong, nền cắt sau lưng cột tại ±0.000.
 - **`.dae`** (dự phòng): File > Import trong SketchUp. Có component và vật liệu nhưng không có tag.
 - Không dùng IFC cho việc này: SketchUp nhập IFC thì mỗi phần tử thành một component riêng, sửa một cửa không đổi các cửa còn lại.
 - Có cầu thang kèm lan can, vách ngăn và cửa buồng WC. Chưa có: thiết bị vệ sinh, ray và vai cầu trục, bản mã và bu lông liên kết khung, cốt thép (lệnh in danh sách phần chưa xuất).

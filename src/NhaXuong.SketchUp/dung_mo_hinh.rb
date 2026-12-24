@@ -91,8 +91,8 @@ module NhaXuongDung
       b.name = ten
       b.layer = tag[nhan]
     end
-    # Móng, cọc nằm dưới sân: tắt sẵn cho gọn, bật lại ở bảng Tags.
-    tag['Móng'].visible = false if tag['Móng']
+    # Hình cắt minh hoạ trùng chỗ với vật thật: chỉ bật ở góc nhìn cần tới.
+    d::TAG_TAT_SAN.each { |t| tag[t].visible = false if tag[t] }
     dat_nang(model)
     dat_goc_nhin(model, tag)
     model.commit_operation
@@ -123,17 +123,20 @@ module NhaXuongDung
 
   def self.dat_goc_nhin(model, tag)
     vi = model.active_view
-    NhaXuongDuLieu::GOC_NHIN.each do |ten, m, goc_mo, an|
+    NhaXuongDuLieu::GOC_NHIN.each do |ten, m, goc_mo, an, hien|
       mat, dich = diem(m)
       thu do
         tat = an.map { |t| tag[t] }.compact.select(&:visible?)
         tat.each { |t| t.visible = false }
+        bat = hien.map { |t| tag[t] }.compact
+        bat.each { |t| t.visible = true }
         cam = Sketchup::Camera.new(mat, dich, Geom::Vector3d.new(0, 0, 1))
         cam.perspective = true
         cam.fov = goc_mo
         vi.camera = cam
         model.pages.add(ten)
         tat.each { |t| t.visible = true }
+        bat.each { |t| t.visible = false }
       end
     end
     dau = model.pages[0]
