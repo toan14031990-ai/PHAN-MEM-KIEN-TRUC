@@ -104,7 +104,7 @@ namespace NhaXuong.Drawing.BanVe
 
         /// <summary>Các mốc chính (đất, nền, sàn, đỉnh cột, đỉnh mái…) có đường cao độ chạy suốt hình và chuỗi kích thước đứng.</summary>
         private List<double> MocChinh => _cotCao.Where(c => LaMocChinh(c.Ten)).Select(c => Math.Round(c.Z)).Distinct().OrderBy(z => z).ToList();
-        private static readonly HashSet<string> _tenChinh = new() { TenCaoDo.San, TenCaoDo.Nen, TenCaoDo.DinhCot, TenCaoDo.DinhMai, TenCaoDo.DinhSeno, TenCaoDo.DinhCuaTroi, "NỀN TẦNG 1", "SÀN MÁI", "ĐỈNH TƯỜNG CHẮN MÁI" };
+        private static readonly HashSet<string> _tenChinh = new() { TenCaoDo.San, TenCaoDo.Nen, TenCaoDo.DinhCot, TenCaoDo.DinhMai, TenCaoDo.DinhSeno, TenCaoDo.DinhCuaTroi, TenCaoDo.DinhNocGio, "NỀN TẦNG 1", "SÀN MÁI", "ĐỈNH TƯỜNG CHẮN MÁI" };
         private static bool LaMocChinh(string ten) => _tenChinh.Contains(ten) || (ten.StartsWith("SÀN TẦNG", StringComparison.Ordinal) && !ten.Contains("VĂN PHÒNG"));
 
         /// <summary>Cột đặt từng mốc: hai mốc gần nhau (chữ chồng nhau) thì mốc sau dời sang cột kế bên trái.</summary>

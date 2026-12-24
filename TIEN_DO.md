@@ -1139,3 +1139,13 @@ Lệnh mới `nhaxuong revit`. 712/712 test đạt. Chi tiết, mục còn mở:
 ### Hạn chế đã biết
 - Chưa mở thử trong AutoCAD và chưa nhập thử tệp IFC vào SketchUp.
 - Phương án đã lưu từ trước với tên lệch kích thước giữ nguyên tên trong tệp, vì không phân biệt được với tên tự gõ.
+
+## Nóc gió theo bản mẫu (24/12/2026)
+
+- Loại mới `NocGio` (mặc định của `kienTruc.mai.cuaTroi.loai`) theo bản vẽ mẫu "KC NHA XUONG, mặt cắt khung K3": trụ và kèo nóc I160 vuông góc / song song mái chính,
+  mặt trên kèo nóc cao hơn mặt trên kèo chính 1330, họng 2400, mái nóc rộng 3900, đoạn treo 600, xà gồ C180 đỡ tôn diềm và tôn chân so le.
+- Hình lấy ở một chỗ (`Core/QuyTac/HinhNocGio.cs`), dùng cho mặt cắt, mặt đứng, tờ sơ đồ khung KC và SketchUp.
+- Trang gọn có ô "Nóc gió trên đỉnh mái: Có / Không". Mẫu trong thư viện và nhà dựng nhanh mặc định có; tệp cũ giữ nguyên lựa chọn đã lưu.
+  Tệp cũ chỉ ghi `khoiNha.cuaTroi: true` (không ghi loại) nay ra nóc gió; muốn lá chớp như trước thì chọn loại `CuaTroi`.
+- Tải trọng và sơ đồ tính dùng đúng vị trí trụ; dự toán tính tôn mái nóc, diềm, tôn chân.
+- Giả định: bề rộng cánh I160 lấy sơ bộ 100 (bản mẫu không ghi). Chưa có: nóc gió trong IFC / Revit, tờ chi tiết liên kết và khối lượng thép của khung nóc gió.

@@ -52,7 +52,7 @@ namespace NhaXuong.SketchUp
             var kt = _m.KienTruc;
             NepGoc();
             foreach (var n in kt.Mai.Noc) UpNoc(n);
-            foreach (var c in kt.Mai.CuaTroi) CuaTroi(c);
+            foreach (var c in kt.Mai.CuaTroi) if (c.Loai == LoaiThongGioMai.NocGio) NocGio(c); else CuaTroi(c);
             foreach (var mx in kt.Mai.MangXoi) Mang(mx);
             foreach (var c in PhuKienMau.Canopy(_m, _chuan)) Canopy(c);
             if (PhuKienMau.ThangLenMai(_m, _chuan) is { } tm) ThangMai(tm);
@@ -405,7 +405,15 @@ namespace NhaXuong.SketchUp
             Diem3[] V(double a, double b, double c, double d) => new Diem3[] { new(a, c, -day), new(b, c, -day), new(b, d, -day), new(a, d, -day) };
             var k = new KhuonSk { Ten = "Mặt mái", MoTa = mm.VatLieu };
             var trong = sang.Where(q => q.S0 > 1 && q.S1 < L - 1 && q.Z0 > 1 && q.Z1 < S - 1).ToList();
-            k.Khoi.Add(CanhSketchUp.Keo("Tôn mái", vl, V(0, L, 0, S), new Diem3(0, 0, day), trong.Select(q => (IEnumerable<Diem3>)V(q.S0, q.S1, q.Z0, q.Z1))));
+            // Họng nóc gió nằm sát nóc: khoét mép tấm (lỗ chạm biên) thay vì đục lỗ giữa tấm.
+            var hong = _m.KienTruc.Mai.CuaTroi.Where(c => c.Loai == LoaiThongGioMai.NocGio && c.YTim > mm.Y0 - 1 && c.YTim < mm.Y1 + 1)
+                .Select(c => (S0: Math.Max(1, c.X0 - mm.X0), S1: Math.Min(L - 1, c.X1 - mm.X0), Z0: c.YTim < mm.Y0 + 1 ? 0 : S - c.Rong / 2 * he, Z1: c.YTim < mm.Y0 + 1 ? c.Rong / 2 * he : S)).ToList();
+            var vong = new List<Diem3> { new(0, 0, -day) };
+            foreach (var q in hong.Where(q => q.Z0 < 1)) vong.AddRange(new Diem3[] { new(q.S0, 0, -day), new(q.S0, q.Z1, -day), new(q.S1, q.Z1, -day), new(q.S1, 0, -day) });
+            vong.AddRange(new Diem3[] { new(L, 0, -day), new(L, S, -day) });
+            foreach (var q in hong.Where(q => q.Z0 >= 1)) vong.AddRange(new Diem3[] { new(q.S1, S, -day), new(q.S1, q.Z0, -day), new(q.S0, q.Z0, -day), new(q.S0, S, -day) });
+            vong.Add(new(0, S, -day));
+            k.Khoi.Add(CanhSketchUp.Keo("Tôn mái", vl, vong, new Diem3(0, 0, day), trong.Select(q => (IEnumerable<Diem3>)V(q.S0, q.S1, q.Z0, q.Z1))));
             _c.Dat(_c.Gop(k), "Tôn mái", mm.Ten, goc, x, u, n);
             foreach (var q in trong)
             {
@@ -414,15 +422,78 @@ namespace NhaXuong.SketchUp
                 _c.Dat(ks, "Tôn mái", "Tấm lấy sáng", goc + x * q.S0 + u * q.Z0, x, u, n);
             }
             Diem3 P(double s, double t) => goc + x * s + u * t;
-            RaiSong(L, _ => S, trong, true, 25, vl, "Tôn mái", P, -x, n, u, "Tôn mái");
+            RaiSong(L, _ => S, trong.Concat(hong).ToList(), true, 25, vl, "Tôn mái", P, -x, n, u, "Tôn mái");
         }
 
         private void UpNoc(double y)
         {
-            var mai = _m.KienTruc.Mai; double z = mai.Zs(y) + 27, doc = mai.DoDoc / 100, r = 300, L = mai.XMax - mai.XMin;
-            var k = new KhuonSk { Ten = "Tấm úp nóc" };
-            k.Khoi.Add(CanhSketchUp.Keo("Úp nóc", VlMai, new Diem3[] { new(0, -r, -r * doc), new(0, 0, 0), new(0, r, -r * doc), new(0, r, -r * doc + 4), new(0, 0, 4), new(0, -r, -r * doc + 4) }, new Diem3(L, 0, 0)));
-            _c.Dat(_c.Gop(k), "Tôn mái", "Úp nóc", new Diem3(mai.XMin, y, z));
+            var mai = _m.KienTruc.Mai; double z = mai.Zs(y) + 27, doc = mai.DoDoc / 100, r = 300;
+            // Chỗ có nóc gió thì mái chính hở ở nóc, tấm úp nóc nằm trên mái nóc gió.
+            var ng = mai.CuaTroi.Where(c => c.Loai == LoaiThongGioMai.NocGio && Math.Abs(c.YTim - y) < 1).ToList();
+            foreach (var c in ng) Tam(c.X0, c.X1, c.ZDinh);
+            foreach (var (a, b) in TuongDinhVi.CacDoanDac(mai.XMax - mai.XMin, ng.Select(c => (c.X0 - mai.XMin, c.X1 - mai.XMin)))) if (b - a > 1) Tam(mai.XMin + a, mai.XMin + b, z - 27);
+            void Tam(double x0, double x1, double zNoc)
+            {
+                double L = x1 - x0;
+                var k = new KhuonSk { Ten = "Tấm úp nóc" };
+                k.Khoi.Add(CanhSketchUp.Keo("Úp nóc", VlMai, new Diem3[] { new(0, -r, -r * doc), new(0, 0, 0), new(0, r, -r * doc), new(0, r, -r * doc + 4), new(0, 0, 4), new(0, -r, -r * doc + 4) }, new Diem3(L, 0, 0)));
+                _c.Dat(_c.Gop(k), "Tôn mái", "Úp nóc", new Diem3(x0, y, zNoc + 27));
+            }
+        }
+
+        /// <summary>Nóc gió theo bản mẫu: khung I160 ở từng khung ngang, xà gồ và tôn chạy dọc nhà. Hình lấy ở <see cref="HinhNocGio"/> như mặt cắt.</summary>
+        private void NocGio(CuaTroiDinhVi c)
+        {
+            var mai = _m.KienTruc.Mai; double L = c.X1 - c.X0, i = mai.DoDoc / 100;
+            if (L < 1) return;
+            var hinh = HinhNocGio.Dung(c, mai);
+            Diem3 D((double Y, double Z) p, double x) => new(x, p.Y - c.YTim, p.Z - c.ZChan);
+            var goc = new Diem3(c.X0, c.YTim, c.ZChan);
+            string thep = Vl("Thép kết cấu sơn", 74, 98, 128), kem = Vl("Thép mạ kẽm", 188, 193, 197), ton = VlMai;
+
+            // Khung nóc gió: một khuôn dùng chung cho mọi khung ngang.
+            const double rong = HinhNocGio.RongCanh, tf = HinhNocGio.DayCanh, tw = HinhNocGio.DayBung;
+            var kh = new KhuonSk { Ten = "Khung nóc gió I160" };
+            foreach (var g in hinh.Where(g => g.TheoKhung))
+            {
+                var b = g.Bien;
+                if (g.Phan == PhanNocGio.BanDe) { kh.Khoi.Add(CanhSketchUp.Keo("Bản đế", thep, b.Select(p => D(p, -rong / 2 - 20)), new Diem3(rong + 40, 0, 0))); continue; }
+                (double Y, double Z) Lui((double Y, double Z) p, (double Y, double Z) q) { double dy = q.Y - p.Y, dz = q.Z - p.Z, l = Math.Sqrt(dy * dy + dz * dz); return (p.Y + dy / l * tf, p.Z + dz / l * tf); }
+                var a0 = Lui(b[0], b[3]); var a1 = Lui(b[1], b[2]); var a2 = Lui(b[2], b[1]); var a3 = Lui(b[3], b[0]);
+                kh.Khoi.Add(CanhSketchUp.Keo("Cánh", thep, new[] { b[0], b[1], a1, a0 }.Select(p => D(p, -rong / 2)), new Diem3(rong, 0, 0)));
+                kh.Khoi.Add(CanhSketchUp.Keo("Cánh", thep, new[] { b[2], b[3], a3, a2 }.Select(p => D(p, -rong / 2)), new Diem3(rong, 0, 0)));
+                kh.Khoi.Add(CanhSketchUp.Keo("Bụng", thep, new[] { a0, a1, a2, a3 }.Select(p => D(p, -tw / 2)), new Diem3(tw, 0, 0)));
+            }
+            var khuon = _c.Gop(kh);
+            foreach (var x in _m.KetCau.KhungNgang.Select(k => k.X).Where(x => x > c.X0 - 1000 && x < c.X1 + 1000).GroupBy(Math.Round).Select(g => g.First()))
+                _c.Dat(khuon, "Kèo, dầm mái", "Khung nóc gió", new Diem3(x, c.YTim, c.ZChan));
+
+            var xg = new KhuonSk { Ten = $"Xà gồ nóc gió dài {L:0}" };
+            foreach (var g in hinh.Where(g => g.Phan is PhanNocGio.XaGoDo or PhanNocGio.XaGoMai)) xg.Khoi.Add(CanhSketchUp.Keo("Xà gồ", kem, g.Bien.Select(p => D(p, 0)), new Diem3(L, 0, 0)));
+            _c.Dat(_c.Gop(xg), "Xà gồ", "Xà gồ nóc gió", goc);
+
+            // Tôn: tấm phẳng dày bằng lưng tôn, sóng rải ở mặt ngoài.
+            var t = new KhuonSk { Ten = $"Tôn nóc gió dài {L:0}" };
+            foreach (var g in hinh.Where(g => g.Phan is PhanNocGio.TonMai or PhanNocGio.TonDiem or PhanNocGio.TonChan)) t.Khoi.Add(CanhSketchUp.Keo("Tôn", ton, g.Bien.Select(p => D(p, 0)), new Diem3(L, 0, 0)));
+            foreach (var x in new[] { -5, L })
+                foreach (var o in HinhNocGio.BitDau(c, mai)) t.Khoi.Add(CanhSketchUp.Keo("Bịt đầu", ton, o.Select(p => D(p, x)), new Diem3(5, 0, 0)));
+            _c.Dat(_c.Gop(t), "Nóc gió", "Tôn nóc gió", goc);
+            var khong = new List<(double S0, double S1, double Z0, double Z1)>();
+            foreach (var g in hinh)
+            {
+                double y0 = g.Bien.Min(p => p.Y), y1 = g.Bien.Max(p => p.Y), z0 = g.Bien.Min(p => p.Z), z1 = g.Bien.Max(p => p.Z);
+                if (g.Phan == PhanNocGio.TonMai)
+                {
+                    double za = c.ZDinh - i * Math.Abs(y0 - c.YTim), zb = c.ZDinh - i * Math.Abs(y1 - c.YTim);
+                    var o = new Diem3(c.X0, y0, za); var d = new Diem3(0, y1 - y0, zb - za); var u = d.DonVi; var n = Diem3.TrucX.Cheo(u);
+                    RaiSong(L, _ => d.DoDai, khong, true, 25, ton, "Tôn mái", (s, v) => o + Diem3.TrucX * s + u * v, -Diem3.TrucX, n, u, "Nóc gió");
+                }
+                else if (g.Phan is PhanNocGio.TonDiem or PhanNocGio.TonChan)
+                {
+                    var o = new Diem3(c.X0, g.Ben > 0 ? y1 : y0, z0);
+                    RaiSong(L, _ => z1 - z0, khong, true, 25, ton, "Tôn tường", (s, v) => o + Diem3.TrucX * s + Diem3.TrucZ * v, Diem3.TrucX * g.Ben, Diem3.TrucY * g.Ben, Diem3.TrucZ, "Nóc gió");
+                }
+            }
         }
 
         private void CuaTroi(CuaTroiDinhVi c)

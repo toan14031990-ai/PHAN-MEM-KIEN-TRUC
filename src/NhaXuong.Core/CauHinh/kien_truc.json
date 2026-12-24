@@ -101,6 +101,11 @@
       "rong": 3000,
       "cao": 1000
     },
+    "nocGio": {
+      "rong": 2400,
+      "cao": 1330
+    },
+    "nocGioVuon": 750,
     "thongGioNoc": {
       "rong": 800,
       "cao": 300

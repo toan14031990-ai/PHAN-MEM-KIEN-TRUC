@@ -12,7 +12,8 @@ namespace NhaXuong.Core.MoHinh
 
     public enum LoaiCachNhiet { Khong, BongThuyTinh, PU, Eps }
 
-    public enum LoaiThongGioMai { CuaTroi, ThongGioNoc }
+    /// <summary>NocGio: nóc gió diềm tôn so le theo bản mẫu công ty (mặc định); CuaTroi: hai dãy lá chớp đứng; ThongGioNoc: mái thông gió nhỏ.</summary>
+    public enum LoaiThongGioMai { NocGio, CuaTroi, ThongGioNoc }
 
     /// <summary>Mái (schema 1.2). Ô bỏ trống lấy theo <c>khoiNha</c> (độ dốc, cửa trời) và cấu hình kiến trúc.</summary>
     public sealed class MaiKhaiBaoKt
@@ -34,7 +35,7 @@ namespace NhaXuong.Core.MoHinh
         public CachNhietKhaiBao? CachNhiet { get; set; }
         /// <summary>Lưới thép đỡ lớp cách nhiệt.</summary>
         public bool? Luoi { get; set; }
-        /// <summary>Cửa trời / mái thông gió chạy dọc nóc. Có mục này (hoặc khoiNha.cuaTroi = true) là có cửa trời.</summary>
+        /// <summary>Nóc gió / cửa trời / mái thông gió chạy dọc nóc. Có mục này (hoặc khoiNha.cuaTroi = true) là có cửa trời.</summary>
         public CuaTroiKhaiBao? CuaTroi { get; set; }
         public TamLaySangKhaiBao? TamLaySang { get; set; }
     }
@@ -57,10 +58,10 @@ namespace NhaXuong.Core.MoHinh
 
     public sealed class CuaTroiKhaiBao
     {
-        public LoaiThongGioMai Loai { get; set; } = LoaiThongGioMai.CuaTroi;
-        /// <summary>Chiều cao phần thông gió (lá chớp), mm.</summary>
+        public LoaiThongGioMai Loai { get; set; } = LoaiThongGioMai.NocGio;
+        /// <summary>Chiều cao phần thông gió (nóc gió: từ mái chính lên mái nóc), mm.</summary>
         public double? Cao { get; set; }
-        /// <summary>Bề rộng cửa trời (vuông góc nóc), mm.</summary>
+        /// <summary>Bề rộng họng gió / cửa trời (vuông góc nóc), mm.</summary>
         public double? Rong { get; set; }
         /// <summary>Phạm vi chạy dọc nhà theo trục ngang. Bỏ trống = cả chiều dài.</summary>
         public string? TuTruc { get; set; }

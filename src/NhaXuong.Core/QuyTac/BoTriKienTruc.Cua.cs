@@ -228,7 +228,8 @@ namespace NhaXuong.Core.QuyTac
         private void DatCuaTroi()
         {
             var ngang = _l.TrucNgangChinh.ToList();
-            foreach (var ct in _kq.Mai.CuaTroi)
+            // Nóc gió che bằng tôn diềm, không có lá chớp nên không vào thống kê cửa.
+            foreach (var ct in _kq.Mai.CuaTroi.Where(c => c.Loai != LoaiThongGioMai.NocGio))
             {
                 var truc = _l.TrucDocChinh.OrderBy(t => Math.Abs(t.ToaDo - ct.YTim)).ToList();
                 var doc = _l.TrucDocChinh.ToList();

@@ -140,7 +140,7 @@ namespace NhaXuong.Structural.TaiTrong
                 {
                     double cao = M_(ct.ZDiem - ct.ZChan);
                     foreach (var p in new[] { $"CTD{so}-T", $"CTD{so}-P" })
-                        k.PhanBo(MaTinhTai("NhaMay"), p, HuongTai.Dung, M_(ct.ZChan), M_(ct.ZDiem), lopCt.G * w, $"Lá chớp tôn cửa trời {So(lopCt.G)} × {So(w)} m (cao {So(cao)} m)");
+                        k.PhanBo(MaTinhTai("NhaMay"), p, HuongTai.Dung, k.K.Tim(p)!.Z0, k.K.Tim(p)!.Z1, lopCt.G * w, $"{(ct.Loai == LoaiThongGioMai.NocGio ? "Diềm tôn nóc gió" : "Lá chớp tôn cửa trời")} {So(lopCt.G)} × {So(w)} m (cao {So(cao)} m)");
                     var ptT = k.K.Tim($"CTM{so}-T")!;
                     double cosCt = Math.Abs(ptT.Y1 - ptT.Y0) / Math.Sqrt(Math.Pow(ptT.Y1 - ptT.Y0, 2) + Math.Pow(ptT.Z1 - ptT.Z0, 2));
                     foreach (var g in lopMai.GroupBy(x => x.Nhom))
