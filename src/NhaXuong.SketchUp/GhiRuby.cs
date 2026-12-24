@@ -19,20 +19,20 @@ namespace NhaXuong.SketchUp
             foreach (var v in vl) sb.Append($"[{Q(v.Ten)},{v.R},{v.G},{v.B},{S(v.Duc)}],\n");
             var chiSo = vl.Select((v, i) => (v.Ten, i)).ToDictionary(p => p.Ten, p => p.i);
             var khuon = c.Khuon.Select((k, i) => (k, i)).ToDictionary(p => p.k, p => p.i);
-            // Khuôn: [tên, mô tả, [[tên khối, vật liệu, tròn, [[vòng ngoài, lỗ…]…]]…], [[khuôn con, tên, 12 số]…]]
+            // Khuôn: [tên, mô tả, [[tên khối, vật liệu, nét (1 làm mềm cạnh tròn, 2 ẩn hết), [[vòng ngoài, lỗ…]…]]…], [[khuôn con, tên, 12 số]…]]
             sb.Append("]\nKHUON = [\n");
             foreach (var k in c.Khuon)
             {
                 sb.Append('[').Append(Q(k.Ten)).Append(',').Append(Q(k.MoTa)).Append(",[");
                 foreach (var h in k.Khoi)
                 {
-                    sb.Append('[').Append(Q(h.Ten)).Append(',').Append(chiSo[h.VatLieu]).Append(',').Append(h.Tron ? "true" : "false").Append(",[");
+                    sb.Append('[').Append(Q(h.Ten)).Append(',').Append(chiSo[h.VatLieu]).Append(',').Append(h.AnNet ? 2 : h.Tron ? 1 : 0).Append(",[");
                     foreach (var m in h.Mat) { sb.Append('['); foreach (var v in new[] { m.Vong }.Concat(m.Lo)) Vong(sb, v); sb.Append("],"); }
                     sb.Append("]],");
                 }
                 sb.Append("],[");
                 foreach (var b in k.Con) BanSao(sb, b, khuon[b.Khuon], null);
-                sb.Append(k.QuayTheoMat ? "],true],\n" : "]],\n");
+                sb.Append("]],\n");
             }
             sb.Append("]\nBAN_SAO = [\n");
             foreach (var b in c.BanSao) { BanSao(sb, b, khuon[b.Khuon], b.Nhan); sb.Append('\n'); }

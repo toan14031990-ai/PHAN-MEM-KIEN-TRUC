@@ -3,8 +3,9 @@
 ## Mô hình SketchUp: phối màu, cảnh xung quanh, góc nhìn sẵn (24/12/2026)
 
 - Phối màu mặt ngoài: mái, diềm, mảng nhấn mặt tiền, dải nối cửa sổ, chỗ đặt logo; đổi bằng `--phoi-mau`. Màu khai trong phương án được ưu tiên. Vùng ốp trang trí khai trong phương án đã được dựng.
-- Cảnh minh hoạ: đường, vỉa hè, cỏ, cây, xe, người, hàng rào, cổng; bỏ bằng `--khong-canh-quan`.
-- 7 góc nhìn có sẵn, nắng và bóng đổ theo hướng bắc.
+- 8–9 góc nhìn có sẵn, có góc khung kết cấu (bỏ tôn, tường, cửa) và góc bên trong thấy kèo, xà gồ; hướng nắng theo hướng bắc, bóng đổ tắt sẵn. Không dựng cây, xe, người, hàng rào: chỉ tập trung vào xưởng.
+- Cốt sân mặc định đổi từ -0.150 thành **-0.200** (`kien_truc.json`), áp dụng cho cả bản vẽ CAD, IFC, dự toán và SketchUp; ram dốc 2000 dài, dốc đúng 10%.
+- Đã dựng thử trong SketchUp 2025: 0 mặt lỗi. Sửa mái, tường tôn đen khi nhìn xa bằng cách ẩn nét của từng sóng tôn, nan cửa cuốn, lá chớp.
 
 ## Mô hình SketchUp có component, cửa, kính, thang, vách WC (23/12/2026)
 
@@ -12,7 +13,7 @@
 - Cửa, cửa sổ, cửa cuốn, louver theo nét chi tiết của bản vẽ; kính trong; tôn sóng, nẹp góc, máng xối, mái hiên, thang lên mái; tường văn phòng có lớp trát 20 mm phủ dầm, cột.
 - Cầu thang đủ mọi vế, chiếu nghỉ, lan can; vách ngăn và cửa buồng WC.
 - Nút **Xuất SketchUp…** trong hộp thoại: chọn chỗ lưu, phần mềm mở SketchUp mới nhất trên máy, tự dựng rồi lưu `.skp`; máy không có SketchUp thì để lại `.bat`, `.rb`, `.dae`. Vách WC theo mẫu bố trí đang chọn.
-- Hạn chế: chưa mở thử trong SketchUp thật; chưa có thiết bị vệ sinh, ray cầu trục, bản mã, bu lông.
+- Hạn chế: chưa có thiết bị vệ sinh, ray cầu trục, bản mã, bu lông.
 
 ## Giao diện gọn: một trang nhập cho kiến trúc nhà xưởng (23/12/2026)
 

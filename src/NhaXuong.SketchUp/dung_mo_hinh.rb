@@ -66,11 +66,10 @@ module NhaXuongDung
     end
     # Khuôn con luôn đứng trước khuôn chứa nó.
     khuon = []
-    d::KHUON.each do |ten, mo_ta, khoi, con, quay_theo_mat|
+    d::KHUON.each do |ten, mo_ta, khoi, con|
       k = model.definitions.add(ten)
       k.description = mo_ta
-      k.behavior.always_face_camera = true if quay_theo_mat
-      khoi.each do |ten_khoi, vl, tron, mat|
+      khoi.each do |ten_khoi, vl, net, mat|
         if khoi.length == 1 && con.empty?
           ents = k.entities
         else
@@ -79,7 +78,8 @@ module NhaXuongDung
           ents = nhom.entities
         end
         mat.each { |v| loi += 1 if them_mat(ents, v, vat_lieu[vl]) == 0 }
-        lam_mem(ents) if tron
+        lam_mem(ents) if net == 1
+        ents.grep(Sketchup::Edge).each { |e| e.hidden = true } if net == 2
       end
       con.each { |i, ten_con, t| k.entities.add_instance(khuon[i], phep_dat(t)).name = ten_con }
       khuon << k
@@ -100,17 +100,17 @@ module NhaXuongDung
     loi
   end
 
-  # Nắng và bóng đổ, trời, đất; nét viền mảnh.
+  # Hướng nắng để mặt có sáng tối, không đổ bóng (bật ở View > Shadows); trời, đất; nét viền mảnh màu ghi.
   def self.dat_nang(model)
     thang, gio, phut, bac = NhaXuongDuLieu::NANG
     si = model.shadow_info
     # Toạ độ giữa miền Nam, múi giờ 7. SketchUp hiểu giờ UTC của ShadowTime là giờ tại chỗ.
     { 'Latitude' => 10.8, 'Longitude' => 106.7, 'TZOffset' => 7.0, 'NorthAngle' => bac,
       'ShadowTime' => Time.utc(2026, thang, 21, gio, phut), 'Light' => 80, 'Dark' => 45,
-      'UseSunForAllShading' => true, 'DisplayShadows' => true }.each { |k, v| thu { si[k] = v } }
+      'UseSunForAllShading' => true, 'DisplayShadows' => false }.each { |k, v| thu { si[k] = v } }
     ro = model.rendering_options
     { 'DrawHorizon' => true, 'SkyColor' => Sketchup::Color.new(150, 190, 225), 'BackgroundColor' => Sketchup::Color.new(240, 244, 247),
-      'DrawGround' => true, 'GroundColor' => Sketchup::Color.new(176, 184, 160), 'DrawSilhouettes' => false, 'DrawDepthQue' => false,
+      'DrawGround' => true, 'GroundColor' => Sketchup::Color.new(176, 184, 160), 'DrawSilhouettes' => false, 'EdgeColorMode' => 1, 'ForegroundColor' => Sketchup::Color.new(88, 94, 100), 'DrawDepthQue' => false,
       'ExtendLines' => false, 'JitterEdges' => false }.each { |k, v| thu { ro[k] = v } }
   end
 

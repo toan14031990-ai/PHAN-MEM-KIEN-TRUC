@@ -21,18 +21,16 @@ namespace NhaXuong.SketchUp
         private readonly Dictionary<string, TuongDinhVi> _tuong;
 
         private readonly PhoiMau _mau;
-        private readonly bool _canhQuan;
 
-        private DungCanh(MoHinhDaDung m, ChuanBanVe chuan, PhoiMau mau, bool canhQuan)
+        private DungCanh(MoHinhDaDung m, ChuanBanVe chuan, PhoiMau mau)
         {
-            _m = m; _chuan = chuan; _mau = mau; _canhQuan = canhQuan;
+            _m = m; _chuan = chuan; _mau = mau;
             _m3 = DungMoHinh3D.Dung(m);
             _tuong = m.KienTruc.Tuong.GroupBy(w => w.Ma).ToDictionary(g => g.Key, g => g.First());
         }
 
-        /// <summary><paramref name="canhQuan"/>: thêm sân đường, cây, xe, người, hàng rào minh hoạ quanh nhà.</summary>
-        public static CanhSketchUp Dung(MoHinhDaDung m, ChuanBanVe? chuan = null, PhoiMau? mau = null, bool canhQuan = true) =>
-            new DungCanh(m, chuan ?? ChuanBanVe.MacDinh(), mau ?? PhoiMau.MacDinh(), canhQuan).Dung();
+        public static CanhSketchUp Dung(MoHinhDaDung m, ChuanBanVe? chuan = null, PhoiMau? mau = null) =>
+            new DungCanh(m, chuan ?? ChuanBanVe.MacDinh(), mau ?? PhoiMau.MacDinh()).Dung();
 
         private CanhSketchUp Dung()
         {
@@ -65,7 +63,6 @@ namespace NhaXuong.SketchUp
             }
             VachWc();
             San_NgoaiNha();
-            if (_canhQuan) CanhQuan();
             DatGocNhin();
             if (kt.ThietBiVs.Count > 0) _c.ChuaXuat.Add("Thiết bị vệ sinh (xí, tiểu, lavabo).");
             if (_m.KetCau.DamCauTrucDs.Count > 0) _c.ChuaXuat.Add("Ray, vai cột và cầu trục (đã có dầm cầu trục).");
@@ -354,6 +351,7 @@ namespace NhaXuong.SketchUp
                         {
                             double c = (j - (so - 1) / 2.0) * BuocSong;
                             g.Khoi.Add(CanhSketchUp.Keo("Sóng", vl, new Diem3[] { new(c - RongSong / 2, 0, 0), new(c + RongSong / 2, 0, 0), new(c + DinhSong / 2, cao, 0), new(c - DinhSong / 2, cao, 0) }, new Diem3(0, 0, l)));
+                            g.Khoi[g.Khoi.Count - 1].AnNet = true;
                         }
                         return g;
                     });

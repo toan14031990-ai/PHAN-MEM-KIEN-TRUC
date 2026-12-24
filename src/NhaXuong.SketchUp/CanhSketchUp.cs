@@ -33,6 +33,8 @@ namespace NhaXuong.SketchUp
         public string VatLieu { get; set; } = "";
         /// <summary>Khối tròn xoay: làm mềm các cạnh dọc.</summary>
         public bool Tron { get; set; }
+        /// <summary>Ẩn nét viền: sóng tôn, nan cửa dày nét sẽ thành mảng đen khi nhìn xa.</summary>
+        public bool AnNet { get; set; }
         public List<MatSk> Mat { get; set; } = new();
     }
 
@@ -41,8 +43,6 @@ namespace NhaXuong.SketchUp
     {
         public string Ten { get; set; } = "";
         public string MoTa { get; set; } = "";
-        /// <summary>Hình phẳng luôn quay mặt về người xem (người minh hoạ).</summary>
-        public bool QuayTheoMat { get; set; }
         public List<KhoiSk> Khoi { get; } = new();
         public List<BanSaoSk> Con { get; } = new();
     }
@@ -188,29 +188,6 @@ namespace NhaXuong.SketchUp
         {
             var d = (b - a).DonVi; var u = DungMoHinh3D.LenVuongGoc(d); var n = u.Cheo(d).DonVi;
             return Keo(ten, vatLieu, new[] { a - n * (rong / 2) - u * (cao / 2), a + n * (rong / 2) - u * (cao / 2), a + n * (rong / 2) + u * (cao / 2), a - n * (rong / 2) + u * (cao / 2) }, b - a);
-        }
-
-        /// <summary>Khối tròn kiểu tán cây: khối hai mươi mặt chia nhỏ một lần, đỉnh xê dịch ngẫu nhiên cố định theo <paramref name="hat"/>.</summary>
-        public static KhoiSk Cau(string ten, string vatLieu, Diem3 tam, double rx, double ry, double rz, double xoXech = 0, int hat = 1)
-        {
-            double t = (1 + Math.Sqrt(5)) / 2;
-            var d = new List<Diem3> { new(-1, t, 0), new(1, t, 0), new(-1, -t, 0), new(1, -t, 0), new(0, -1, t), new(0, 1, t), new(0, -1, -t), new(0, 1, -t), new(t, 0, -1), new(t, 0, 1), new(-t, 0, -1), new(-t, 0, 1) };
-            int[] mat = { 0, 11, 5, 0, 5, 1, 0, 1, 7, 0, 7, 10, 0, 10, 11, 1, 5, 9, 5, 11, 4, 11, 10, 2, 10, 7, 6, 7, 1, 8, 3, 9, 4, 3, 4, 2, 3, 2, 6, 3, 6, 8, 3, 8, 9, 4, 9, 5, 2, 4, 11, 6, 2, 10, 8, 6, 7, 9, 8, 1 };
-            var giua = new Dictionary<(int, int), int>();
-            int Giua(int a, int b) { var k = a < b ? (a, b) : (b, a); if (!giua.TryGetValue(k, out int i)) { giua[k] = i = d.Count; d.Add((d[a] + d[b]) * 0.5); } return i; }
-            var tg = new List<int[]>();
-            for (int i = 0; i < mat.Length; i += 3)
-            {
-                int a = mat[i], b = mat[i + 1], c = mat[i + 2], x = Giua(a, b), y = Giua(b, c), z = Giua(c, a);
-                tg.Add(new[] { a, x, z }); tg.Add(new[] { b, y, x }); tg.Add(new[] { c, z, y }); tg.Add(new[] { x, y, z });
-            }
-            // Bộ sinh số tự viết để mọi phiên bản .NET ra cùng một hình.
-            uint so = (uint)hat * 2654435761u;
-            double Ngau() { so = so * 1664525u + 1013904223u; return (so >> 8) / 16777216.0 * 2 - 1; }
-            var p = d.Select(v => { var n = v.DonVi * (1 + xoXech * Ngau()); return tam + new Diem3(n.X * rx, n.Y * ry, n.Z * rz); }).ToList();
-            var k2 = new KhoiSk { Ten = ten, VatLieu = vatLieu, Tron = true };
-            foreach (var m in tg) k2.Mat.Add(new MatSk { Vong = m.Select(i => p[i]).ToList() });
-            return k2;
         }
 
         public static KhoiSk Ong(string ten, string vatLieu, Diem3 a, Diem3 b, double d, int canh = 12)

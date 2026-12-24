@@ -234,23 +234,40 @@ namespace NhaXuong.Tests
         }
 
         [Fact]
-        public void Co_goc_nhin_san_canh_quan_va_tat_duoc()
+        public void Chi_co_xuong_co_goc_nhin_san_va_khong_do_bong()
         {
-            var m = Dung(Mau2Tang); var c = DungCanh.Dung(m);
-            Assert.InRange(c.GocNhin.Count, 5, 8);
+            var c = DungCanh.Dung(Dung(Mau2Tang));
+            Assert.Equal(9, c.GocNhin.Count);
+            // Không góc nào giấu kèo, dầm, xà gồ; có góc bỏ lớp bao che để thấy khung.
+            Assert.All(c.GocNhin, g => Assert.DoesNotContain(g.AnNhan, n => n is "Kèo, dầm mái" or "Dầm sàn" or "Xà gồ" or "Cột" or "Giằng"));
+            Assert.Contains(c.GocNhin, g => g.AnNhan.Contains("Tôn mái") && g.AnNhan.Contains("Tôn tường"));
+            foreach (var n in new[] { "Kèo, dầm mái", "Dầm sàn", "Xà gồ" }) Assert.Contains(c.BanSao, b => b.Nhan == n);
             Assert.Equal(c.GocNhin.Count, c.GocNhin.Select(g => g.Ten).Distinct().Count());
             // Góc nhìn tắt tag nào thì tag đó phải có thật.
             var nhan = c.BanSao.Select(b => b.Nhan).ToHashSet();
             Assert.All(c.GocNhin.SelectMany(g => g.AnNhan), n => Assert.Contains(n, nhan));
-            Assert.Contains(c.BanSao, b => b.Nhan == "Cảnh – cây");
-            Assert.All(c.BanSao.Where(b => b.Nhan == "Cảnh – người"), b => Assert.True(b.Khuon.QuayTheoMat));
             Assert.Contains(c.BanSao, b => b.Ten == "Logo");
-            string rb = GhiRuby.Ghi(c);
-            Assert.Contains("GOC_NHIN", rb); Assert.Contains("always_face_camera", rb);
+            Assert.DoesNotContain(nhan, n => n.StartsWith("Cảnh", StringComparison.Ordinal));
+            Assert.Contains("'DisplayShadows' => false", GhiRuby.Ghi(c));
+            // Sóng tôn, nan cửa cuốn dày nét: ẩn nét để nhìn xa không đen.
+            Assert.All(c.Khuon.SelectMany(k => k.Khoi).Where(h => h.Ten is "Sóng" or "Nan" or "Lá chớp"), h => Assert.True(h.AnNet));
+        }
 
-            var tron = DungCanh.Dung(m, null, null, false);
-            Assert.DoesNotContain(tron.BanSao, b => b.Nhan.StartsWith("Cảnh – ", StringComparison.Ordinal));
-            Assert.NotEmpty(tron.GocNhin);
+        [Fact]
+        public void San_thap_hon_nen_200_va_ram_doc_len_dung_mat_nen()
+        {
+            var m = Dung(Mau2Tang); var c = DungCanh.Dung(m); var nen = m.KienTruc.Nen;
+            Assert.Equal(-200, nen.CotNgoaiNha);
+            Assert.NotEmpty(nen.Ram);
+            var san = c.BanSao.Single(b => b.Ten == "Sân");
+            Assert.Equal(-200, san.Khuon.Khoi.SelectMany(h => h.Mat).SelectMany(f => f.Vong).Max(p => san.Ra(p).Z), 3);
+            var ram = c.BanSao.Where(b => b.Ten == "Ram dốc").ToList();
+            Assert.Equal(nen.Ram.Count, ram.Count);
+            foreach (var r in ram)
+            {
+                var z = r.Khuon.Khoi.SelectMany(h => h.Mat).SelectMany(f => f.Vong).Select(p => r.Ra(p).Z).ToList();
+                Assert.Equal(-200, z.Min(), 3); Assert.Equal(0, z.Max(), 3);
+            }
         }
 
         [Fact]

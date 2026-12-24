@@ -61,6 +61,7 @@ namespace NhaXuong.SketchUp
                 var n = new KhuonSk { Ten = $"Nan cửa cuốn dài {b:0}" };
                 double a = -60, l = b + 120;
                 n.Khoi.Add(CanhSketchUp.Keo("Nan", VlCuaCuon, new Diem3[] { new(a, 10, 0), new(a, -4, 0), new(a, -14, 25), new(a, -14, 125), new(a, -4, 150), new(a, 10, 150) }, new Diem3(l, 0, 0)));
+                n.Khoi[0].AnNet = true;
                 return n;
             });
             int so = (int)Math.Ceiling(h / 150 - 1e-6);
@@ -85,6 +86,7 @@ namespace NhaXuong.SketchUp
                 {
                     var n = new KhuonSk { Ten = $"Lá chớp dài {l:0}" };
                     n.Khoi.Add(CanhSketchUp.Keo("Lá chớp", VlNhom, new Diem3[] { new(0, -40, 0), new(0, -40, 3), new(0, 40, 73), new(0, 40, 70) }, new Diem3(l, 0, 0)));
+                n.Khoi[0].AnNet = true;
                     return n;
                 });
                 int i = 0;
