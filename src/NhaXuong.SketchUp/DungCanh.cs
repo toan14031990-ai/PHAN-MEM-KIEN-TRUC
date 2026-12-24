@@ -444,7 +444,7 @@ namespace NhaXuong.SketchUp
             }
         }
 
-        /// <summary>Nóc gió theo bản mẫu: khung I160 ở từng khung ngang, xà gồ và tôn chạy dọc nhà. Hình lấy ở <see cref="HinhNocGio"/> như mặt cắt.</summary>
+        /// <summary>Nóc gió theo bản mẫu: khung thép hình ở từng khung ngang, xà gồ và tôn chạy dọc nhà. Hình lấy ở <see cref="HinhNocGio"/> như mặt cắt.</summary>
         private void NocGio(CuaTroiDinhVi c)
         {
             var mai = _m.KienTruc.Mai; double L = c.X1 - c.X0, i = mai.DoDoc / 100;
@@ -455,8 +455,8 @@ namespace NhaXuong.SketchUp
             string thep = Vl("Thép kết cấu sơn", 74, 98, 128), kem = Vl("Thép mạ kẽm", 188, 193, 197), ton = VlMai;
 
             // Khung nóc gió: một khuôn dùng chung cho mọi khung ngang.
-            const double rong = HinhNocGio.RongCanh, tf = HinhNocGio.DayCanh, tw = HinhNocGio.DayBung;
-            var kh = new KhuonSk { Ten = "Khung nóc gió I160" };
+            double rong = c.Thep.B, tf = c.Thep.Tf, tw = c.Thep.Tw;
+            var kh = new KhuonSk { Ten = $"Khung nóc gió {c.Thep.Ten}" };
             foreach (var g in hinh.Where(g => g.TheoKhung))
             {
                 var b = g.Bien;

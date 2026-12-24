@@ -277,7 +277,7 @@ namespace NhaXuong.Structural.HoSo
                 t.Muc(2, "Các điểm kỹ sư cần xem xét");
                 foreach (var c in kq.Btct.CanhBao.Distinct()) t.Doan("– " + c);
                 if (kq.Thep != null) foreach (var c in kq.Thep.ThongBao) t.Doan("– " + c);
-                t.Doan("– Liên kết (bu lông, đường hàn, bản mã, chân cột) vẽ theo cấu tạo, CHƯA tính; kỹ sư tính kiểm tra trước khi phát hành.");
+                t.Doan("– Liên kết (bu lông, đường hàn, bản mã, chân cột) vẽ theo cấu tạo, CHƯA tính (trừ nóc gió); kỹ sư tính kiểm tra trước khi phát hành.");
             }
 
             int so = 0;
@@ -290,7 +290,7 @@ namespace NhaXuong.Structural.HoSo
             t.Doan(kq.Dat
                 ? "Với tải trọng, sơ đồ tính và giả thiết đã nêu, mọi cấu kiện đã tính (khung, cấu kiện phụ, BTCT, móng) thoả các điều kiện bền, ổn định, biến dạng theo tiêu chuẩn áp dụng; hệ số sử dụng ghi trong bảng tổng hợp."
                 : "CÒN cấu kiện KHÔNG ĐẠT (tô đỏ trong bảng tổng hợp) – kỹ sư điều chỉnh tiết diện / giải pháp trước khi dùng.");
-            t.Doan("Phạm vi CHƯA tính trong tập này: liên kết (bu lông, hàn, bản mã, chân cột), mỏi dầm cầu trục, động đất, P-Δ, móng băng văn phòng, vai cột BTCT (xem hạn chế từng phần).");
+            t.Doan("Phạm vi CHƯA tính trong tập này: liên kết khung chính (bu lông, hàn, bản mã, chân cột), mỏi dầm cầu trục, động đất, P-Δ, móng băng văn phòng, vai cột BTCT (xem hạn chế từng phần).");
             t.CanhBao("THIẾT KẾ SƠ BỘ DO PHẦN MỀM HỖ TRỢ. " + TaiLieu.CanhBaoMacDinh);
             return t;
         }

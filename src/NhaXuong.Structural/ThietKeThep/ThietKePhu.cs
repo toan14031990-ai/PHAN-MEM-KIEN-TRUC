@@ -33,7 +33,9 @@ namespace NhaXuong.Structural.ThietKeThep
         public List<(int CauTruc, KetQuaCauKienPhu Kq)> DamCauTruc { get; } = new();
         public KetQuaCauKienPhu? GiangMai { get; set; }
         public KetQuaCauKienPhu? GiangCot { get; set; }
-        public IEnumerable<KetQuaCauKienPhu> TatCa => new[] { XaGo, GiangMai, GiangCot }.Concat(DamCauTruc.Select(d => d.Kq)).Where(x => x != null)!;
+        /// <summary>Nóc gió: khung, liên kết, xà gồ, ổn định dọc nhà (rỗng khi không có nóc gió).</summary>
+        public List<KetQuaCauKienPhu> NocGio { get; } = new();
+        public IEnumerable<KetQuaCauKienPhu> TatCa => new[] { XaGo, GiangMai, GiangCot }.Concat(DamCauTruc.Select(d => d.Kq)).Concat(NocGio).Where(x => x != null)!;
 
         /// <summary>Ghi tiết diện đã chọn vào mục ketCau (và chiều cao dầm cầu trục vào cauTruc[i].damCauTruc để vai cột khớp).</summary>
         public void GhiVaoMoHinh(CongTrinh ct)
@@ -68,6 +70,7 @@ namespace NhaXuong.Structural.ThietKeThep
             kq.XaGo = XaGo(m, tai, l, tuChon);
             for (int i = 0; i < tai.CauTruc.Count; i++) kq.DamCauTruc.Add((i, DamCauTruc(m, tai.CauTruc[i], tuChon)));
             (kq.GiangMai, kq.GiangCot) = Giang(m, tai, tuChon);
+            kq.NocGio.AddRange(new ThietKeNocGio(_c).ThietKe(m, tai, l));
             return kq;
         }
 
@@ -94,7 +97,7 @@ namespace NhaXuong.Structural.ThietKeThep
             return (ix, ix / (h / 2), iy, wy, a);
         }
 
-        private KetQuaCauKienPhu XaGo(MoHinhDaDung m, KetQuaTaiTrong tai, LapTaiTrong l, bool tuChon)
+        internal KetQuaCauKienPhu XaGo(MoHinhDaDung m, KetQuaTaiTrong tai, LapTaiTrong l, bool tuChon)
         {
             var kc = m.KetCau; var mai = l.Mai;
             var kq = new KetQuaCauKienPhu { Ten = "Xà gồ mái", SoBo = kc.XaGoMai.Ten };

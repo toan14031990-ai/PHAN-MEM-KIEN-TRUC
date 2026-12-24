@@ -1154,13 +1154,17 @@ Lệnh mới `nhaxuong revit`. 712/712 test đạt. Chi tiết, mục còn mở:
 
 ## Nóc gió theo bản mẫu (24/12/2026)
 
-- Loại mới `NocGio` (mặc định của `kienTruc.mai.cuaTroi.loai`) theo bản vẽ mẫu "KC NHA XUONG, mặt cắt khung K3": trụ và kèo nóc I160 vuông góc / song song mái chính,
+- Loại mới `NocGio` (mặc định của `kienTruc.mai.cuaTroi.loai`) theo bản vẽ mẫu "KC NHA XUONG, mặt cắt khung K3": trụ và kèo nóc chữ I vuông góc / song song mái chính,
   mặt trên kèo nóc cao hơn mặt trên kèo chính 1330, họng 2400, mái nóc rộng 3900, đoạn treo 600, xà gồ C180 đỡ tôn diềm và tôn chân so le.
 - Hình lấy ở một chỗ (`Core/QuyTac/HinhNocGio.cs`), dùng cho mặt cắt, mặt đứng, tờ sơ đồ khung KC và SketchUp.
 - Trang gọn có ô "Nóc gió trên đỉnh mái: Có / Không". Mẫu trong thư viện và nhà dựng nhanh mặc định có; tệp cũ giữ nguyên lựa chọn đã lưu.
   Tệp cũ chỉ ghi `khoiNha.cuaTroi: true` (không ghi loại) nay ra nóc gió; muốn lá chớp như trước thì chọn loại `CuaTroi`.
 - Tải trọng và sơ đồ tính dùng đúng vị trí trụ; dự toán tính tôn mái nóc, diềm, tôn chân.
-- Giả định: bề rộng cánh I160 lấy sơ bộ 100 (bản mẫu không ghi). Bu lông, bản thép, đường hàn của khung nóc gió là cấu tạo sơ bộ (bản mẫu không ghi), chưa kiểm tra bền; chưa có giằng dọc giữa các khung nóc gió.
-- Tờ `KC-CT-NOC-GIO`: khung nóc gió, chi tiết 9 (chân trụ), 10 (đỉnh kèo nóc), 11 (xà gồ đỡ tôn), bảng thép một khung. Nguồn số liệu: `NocGioKc.cs`.
+- Thép: bản mẫu vẽ I160 nhưng cỡ này ít bán sẵn, dùng I150x75x5x7; gió mạnh hoặc bước khung lớn tự lên H148x100x6x9 (`ThepNocGio.Chon`). Xà gồ C180 đỡ tôn: cánh 50 / 65 / 75, dày 2 / 2,5 / 3 theo gió và nhịp. Nhà khung BTCT có nóc gió: xà gồ mái cũng được chọn theo tải như nhà khung thép.
+- Kiểm tra bền theo tải công trình (`ThietKeNocGio.cs`): trụ, kèo nóc, đoạn treo, bu lông, bản thép, đường hàn, góc trụ, xà gồ, giằng dọc; ghi vào thuyết minh thép hoặc BTCT, không đủ thì báo KHÔNG ĐẠT.
+- Giằng dọc: giằng chéo Φ16 ở cả hai hàng trụ, khoang đầu, khoang cuối, cách nhau không quá 48 m.
+- Giả thiết: chân trụ khớp; hệ số gió của nóc gió lấy trong `tai_trong.json` (tiêu chuẩn không có dạng này); bản thép chịu uốn tính theo EN 1993-1-8; bu lông 4.6 theo TCVN 5575:2012; bê tông quanh bu lông hoá chất chỉ ước lượng.
+- Hạn chế: gió mạnh kèm bước khung lớn (ví dụ vùng III, bước 9 m) thì xà gồ mái và xà gồ nóc gió không đạt, phần mềm báo rõ.
+- Tờ `KC-CT-NOC-GIO`: khung nóc gió, chi tiết 9 (chân trụ), 10 (đỉnh kèo nóc), 11 (xà gồ đỡ tôn), 12 (góc trụ – kèo nóc), 13 (giằng dọc), bảng thép một khung. Nguồn số liệu: `NocGioKc.cs`.
 - Thép nóc gió (thanh, bản, xà gồ, bu lông) vào bảng thống kê KC và dự toán; bu lông không tách dòng riêng trong dự toán.
 - IFC và kế hoạch Revit có khung, xà gồ, tôn nóc gió (mã `NOCGIO/…`); mặt mái chính khoét họng. Kế hoạch Revit mới tự kiểm tra trên máy, chưa dựng thử trong Revit.

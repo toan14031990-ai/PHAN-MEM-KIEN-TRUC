@@ -117,7 +117,29 @@ namespace NhaXuong.Structural.Btct
             ChonTietDien(true);
             ApDung(Kq.TietDien, Kq.SanDay);
             ThietKeMong();
+            KiemTraNocGio();
             return Kq;
+        }
+
+        /// <summary>Nóc gió bằng thép đặt trên khung BTCT: ghép kết quả của <see cref="ThietKeThep.ThietKeNocGio"/> (nhà khung thép đã có trong thuyết minh thép).</summary>
+        private void KiemTraNocGio()
+        {
+            if (!LaBtct || M.KetCau.NocGio.Count == 0) return;
+            var c = CauHinh.CauHinhThietKeThep.MacDinh();
+            // Mái nóc dùng cùng loại xà gồ với mái chính: chọn xà gồ mái theo tải trước, như nhà khung thép
+            var phu = new ThietKeThep.KetQuaPhu { XaGo = new ThietKeThep.ThietKePhu(c).XaGo(M, KqTai, Lap, true) };
+            phu.GhiVaoMoHinh(_ct);
+            M.KetCau.XaGoMai = phu.XaGo.Td!;
+            foreach (var n in M.KetCau.NocGio) n.XaGoMai = phu.XaGo.Td!;
+            foreach (var p in new[] { phu.XaGo }.Concat(new ThietKeThep.ThietKeNocGio(c).ThietKe(M, KqTai, Lap)))
+            {
+                var tm = new ThuyetMinhCk { Ma = p.Ten, Ten = p.Ten, Nhom = p == phu.XaGo ? "Xà gồ mái" : "Nóc gió", CotThep = "–", TietDien = p.TietDien, ViTri = p == phu.XaGo ? "mái" : "nóc mái" };
+                foreach (var s in p.SoLieu) tm.Viet(s);
+                foreach (var k in p.Muc) tm.Kiem(k.Ten, k.CongThuc + (k.ToHop == "" ? "" : $" ({k.ToHop})"), k.GiaTri, k.GioiHan, k.DonVi, "TCVN 5575:2024");
+                if (p.GhiChu != "") tm.CB(p.GhiChu);
+                var lon = p.Muc.OrderByDescending(k => k.HeSo).First(); tm.NoiLucChiPhoi = lon.Ten;
+                Kq.CauKien.Add(tm);
+            }
         }
 
         /// <summary>Dựng mô hình, tải, sơ đồ tính và giải mọi khung ngang với tiết diện đang có trong mô hình.</summary>

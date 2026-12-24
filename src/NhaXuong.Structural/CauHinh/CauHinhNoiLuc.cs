@@ -67,7 +67,7 @@ namespace NhaXuong.Structural.CauHinh
     {
         public KichThuocSoBo DoCuaTroi { get; set; } = new() { H = 200, B = 100 };
         /// <summary>Trụ, kèo nóc của nóc gió theo bản mẫu (I160).</summary>
-        public KichThuocSoBo TruNocGio { get; set; } = new() { H = 160, B = 100 };
+        public KichThuocSoBo TruNocGio { get; set; } = new() { H = 150, B = 75 };
         public DamSanSoBo DamSanBtct { get; set; } = new();
         public bool DungNach { get; set; } = true;
         public string NguonNach { get; set; } = "";

@@ -338,6 +338,7 @@ namespace NhaXuong.Core.QuyTac
                     ZChan = zChan, ZDiem = zChan + cao, Vuon = nocGio ? Math.Max(HinhNocGio.VuonMin, _q.Mai.NocGioVuon) : ct.Loai == LoaiThongGioMai.ThongGioNoc ? 150 : 300,
                 };
                 c.ZDinh = c.ZDiem + i * rong / 2;
+                if (nocGio) (c.Thep, c.DayXaGo, c.CanhXaGo) = ThepNocGio.Chon(_ct.ThongTin?.DiaDiem, ngang.Zip(ngang.Skip(1), (a, b) => b.ToaDo - a.ToaDo).DefaultIfEmpty(6000).Max(), c.ZDinh, cao);
                 mai.CuaTroi.Add(c);
             }
         }

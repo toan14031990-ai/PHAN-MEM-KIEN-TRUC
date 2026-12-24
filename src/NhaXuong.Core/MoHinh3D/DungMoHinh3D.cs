@@ -237,7 +237,7 @@ namespace NhaXuong.Core.MoHinh3D
                 }
             }
 
-            // ─────────── nóc gió: khung I160, xà gồ, tôn ───────────
+            // ─────────── nóc gió: khung thép hình, xà gồ, giằng dọc, tôn ───────────
             int ing = 0;
             foreach (var ng in kc.NocGio)
             {
@@ -258,6 +258,8 @@ namespace NhaXuong.Core.MoHinh3D
                         });
                     }
                 }
+                int igg = 0;
+                foreach (var g in ng.Giang) Thanh(g, NhomPhanTu.GiangMai, Mai, $"Giằng dọc nóc gió {g.TietDien.Ten}", $"NOCGIO/{ing}/GIANG{++igg}");
                 int ixg = 0;
                 foreach (var t in ng.Thanh.Where(t => t.Phan is PhanNocGio.XaGoDo or PhanNocGio.XaGoMai))
                 {
