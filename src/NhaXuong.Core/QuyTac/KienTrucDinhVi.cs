@@ -29,6 +29,8 @@ namespace NhaXuong.Core.QuyTac
     {
         public string Ma { get; set; } = "";
         public LoaiTuong Loai { get; set; }
+        /// <summary>Vách bao hộp kỹ thuật nằm trong lòng một phòng, không phải biên phòng.</summary>
+        public bool LaHopKyThuat { get; set; }
         /// <summary>Trục gắn với tường (mặt nhà, trục vách); rỗng nếu tường theo toạ độ.</summary>
         public string Truc { get; set; } = "";
         public Diem2 Dau { get; set; }
@@ -296,6 +298,8 @@ namespace NhaXuong.Core.QuyTac
         public int VoiTrai { get; init; }
         /// <summary>Khoang rửa tay chung trước hai phòng: chỉ có lavabo.</summary>
         public bool LaKhoangRuaTay => Xi == 0;
+        /// <summary>Hộp kỹ thuật (cấp thoát nước) xây trong phòng, kể cả vách bao, m²; diện tích phòng không tính phần này.</summary>
+        public double DienTichHopKt { get; init; }
     }
 
     /// <summary>Một khu vệ sinh tính theo số người, giống nhau ở mọi tầng. Hộp lấy theo mặt ngoài vách và trục tường bao.</summary>
