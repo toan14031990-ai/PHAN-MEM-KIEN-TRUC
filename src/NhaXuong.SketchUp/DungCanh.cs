@@ -95,6 +95,9 @@ namespace NhaXuong.SketchUp
         private string VlCuaThep => Vl("Cửa thép sơn", 118, 128, 136);
         private string VlThepSon => Vl("Thép sơn ghi", 105, 110, 116);
         private string VlInox => Vl("Inox", 200, 203, 206);
+        private string VlNen => Vl("Nền bê tông mài", 190, 191, 188);
+        /// <summary>Bê tông móng để trong cho thấy bu lông neo chôn bên trong.</summary>
+        private string VlMong => Vl("Bê tông móng", 176, 175, 170, 0.45);
         private string VlBeTong => Vl("Bê tông", 176, 175, 170);
         private string VlLanCan => Vl("Lan can thép sơn", 60, 64, 68);
         private string VlTayVin => _m.KienTruc.CauThang.Any(t => t.TayVin.IndexOf("gỗ", StringComparison.OrdinalIgnoreCase) >= 0) ? Vl("Gỗ tự nhiên", 140, 90, 52) : VlLanCan;
@@ -223,16 +226,16 @@ namespace NhaXuong.SketchUp
         {
             var goc = new Diem3(g.X, g.Y, g.ZDay);
             var k = new KhuonSk { Ten = $"Móng {g.KyHieu} {g.Bx:0}x{g.By:0}x{g.H:0}", MoTa = g.VatLieu };
-            k.Khoi.Add(Hop("Đế móng", VlBeTong, -g.Bx / 2, -g.By / 2, 0, g.Bx / 2, g.By / 2, g.H));
-            if (g.SuonB > 0 && g.SuonH > 0) k.Khoi.Add(Hop("Sườn móng", VlBeTong, -g.Bx / 2, -g.SuonB / 2, g.H, g.Bx / 2, g.SuonB / 2, g.H + g.SuonH));
-            foreach (var c in g.CoMong) k.Khoi.Add(Hop("Cổ móng", VlBeTong, c.X - g.X - c.Bx / 2, c.Y - g.Y - c.By / 2, c.ZDuoi - g.ZDay, c.X - g.X + c.Bx / 2, c.Y - g.Y + c.By / 2, c.ZTren - g.ZDay));
+            k.Khoi.Add(Hop("Đế móng", VlMong, -g.Bx / 2, -g.By / 2, 0, g.Bx / 2, g.By / 2, g.H));
+            if (g.SuonB > 0 && g.SuonH > 0) k.Khoi.Add(Hop("Sườn móng", VlMong, -g.Bx / 2, -g.SuonB / 2, g.H, g.Bx / 2, g.SuonB / 2, g.H + g.SuonH));
+            foreach (var c in g.CoMong) k.Khoi.Add(Hop("Cổ móng", VlMong, c.X - g.X - c.Bx / 2, c.Y - g.Y - c.By / 2, c.ZDuoi - g.ZDay, c.X - g.X + c.Bx / 2, c.Y - g.Y + c.By / 2, c.ZTren - g.ZDay));
             _c.Dat(_c.Gop(k), "Móng", g.Ten, goc);
         }
 
         private void Coc(Coc3D c)
         {
             double l = c.ZDinh - c.ZMui;
-            var k = _c.Lay($"COC|{c.Canh:0}|{l:0}", () => { var n = new KhuonSk { Ten = $"Cọc {c.Canh:0}x{c.Canh:0} dài {l:0}" }; n.Khoi.Add(Hop("Cọc", VlBeTong, -c.Canh / 2, -c.Canh / 2, 0, c.Canh / 2, c.Canh / 2, l)); return n; });
+            var k = _c.Lay($"COC|{c.Canh:0}|{l:0}", () => { var n = new KhuonSk { Ten = $"Cọc {c.Canh:0}x{c.Canh:0} dài {l:0}" }; n.Khoi.Add(Hop("Cọc", VlMong, -c.Canh / 2, -c.Canh / 2, 0, c.Canh / 2, c.Canh / 2, l)); return n; });
             _c.Dat(k, "Móng", c.Ten, new Diem3(c.X, c.Y, c.ZMui));
         }
 
@@ -242,7 +245,7 @@ namespace NhaXuong.SketchUp
             bool nen = s.Nhom == NhomPhanTu.NenXuong;
             var k = new KhuonSk { Ten = nen ? $"Nền xưởng dày {s.Day:0}" : $"Sàn {s.KyHieu} dày {s.Day:0}", MoTa = s.VatLieu };
             IEnumerable<Diem3> V(List<Diem2> d) => d.Select(p => new Diem3(p.X, p.Y, g.Z) - g);
-            k.Khoi.Add(CanhSketchUp.Keo("Sàn", nen ? Vl("Nền bê tông mài", 190, 191, 188) : VlBeTong, V(s.Bien), new Diem3(0, 0, s.Day), s.Lo.Select(V)));
+            k.Khoi.Add(CanhSketchUp.Keo("Sàn", nen ? VlNen : VlBeTong, V(s.Bien), new Diem3(0, 0, s.Day), s.Lo.Select(V)));
             _c.Dat(_c.Gop(k), nen ? "Nền" : "Sàn", s.Ten, g);
         }
 

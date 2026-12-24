@@ -4,6 +4,7 @@ using System.Linq;
 using NhaXuong.Core.MoHinh;
 using NhaXuong.Core.MoHinh3D;
 using NhaXuong.Core.CauHinh;
+using NhaXuong.Core.KetCau;
 
 namespace NhaXuong.SketchUp
 {
@@ -38,6 +39,25 @@ namespace NhaXuong.SketchUp
             return (tam - x * (rong / 2) - y * (sau / 2), x, y, rong, sau);
         }
 
+        private const string NhanNenCat = "Nền cắt tại chân cột";
+
+        /// <summary>Phần nền xưởng phía sau cổ móng của một cột, cắt theo mặt sau cổ móng để thấy mặt nền ±0.000 so với bản đế.</summary>
+        private bool NenCat(CotKc cot, Diem3 vao)
+        {
+            var nen = _m3.Loai<San3D>().FirstOrDefault(s => s.Nhom == NhomPhanTu.NenXuong);
+            var co = _m3.Loai<Mong3D>().SelectMany(g => g.CoMong).FirstOrDefault(c => Math.Abs(c.X - cot.Cot.X) < 1 && Math.Abs(c.Y - cot.Cot.Y) < 1);
+            if (nen == null || co == null) return false;
+            double x0 = nen.Bien.Min(p => p.X), x1 = nen.Bien.Max(p => p.X), y0 = nen.Bien.Min(p => p.Y), y1 = nen.Bien.Max(p => p.Y);
+            if (vao.X > 0.5) x0 = co.X + co.Bx / 2; else if (vao.X < -0.5) x1 = co.X - co.Bx / 2;
+            if (vao.Y > 0.5) y0 = co.Y + co.By / 2; else if (vao.Y < -0.5) y1 = co.Y - co.By / 2;
+            if (x1 - x0 < 500 || y1 - y0 < 500) return false;
+            var k = new KhuonSk { Ten = "Nền cắt tại chân cột", MoTa = "Hình cắt minh hoạ, chỉ bật ở góc nhìn chân cột." };
+            k.Khoi.Add(Hop("Nền", VlNen, 0, 0, 0, x1 - x0, y1 - y0, nen.Day));
+            _c.NhanTatSan.Add(NhanNenCat);
+            _c.Dat(_c.Gop(k), NhanNenCat, k.Ten, new Diem3(x0, y0, nen.ZMat - nen.Day));
+            return true;
+        }
+
         // ───────────────────────── góc nhìn, nắng ─────────────────────────
 
         private void DatGocNhin()
@@ -48,7 +68,7 @@ namespace NhaXuong.SketchUp
             double H = Math.Max(_m.KienTruc.Mai.DinhMai, 5000), L = Math.Max(W, D);
             Diem3 P(double x, double y, double z) => goc + ux * x + uy * y + Diem3.TrucZ * z;
             var nhan = new HashSet<string>(_c.BanSao.Select(b => b.Nhan));
-            void Them(string ten, Diem3 mat, Diem3 dich, double fov, params string[] an) => _c.GocNhin.Add(new GocNhinSk(ten, mat, dich, fov, an.Where(nhan.Contains).ToArray()));
+            void Them(string ten, Diem3 mat, Diem3 dich, double fov, params string[] an) => _c.GocNhin.Add(new GocNhinSk(ten, mat, dich, fov, an.Where(nhan.Contains).ToArray(), Array.Empty<string>()));
             // Khoảng lùi để thấy trọn mặt tiền rộng W với góc mở ngang chừng 1,6 lần góc mở đứng.
             double lui = Math.Max(26000, W * 0.95);
             Them("1 Mặt tiền", P(W * 0.5, -lui, H * 0.75), P(W * 0.5, 0, H * 0.4), 40);
@@ -68,12 +88,13 @@ namespace NhaXuong.SketchUp
             Them(tangCao > 1 ? $"{so++} Bên trong tầng {tangCao}" : $"{so++} Bên trong", gocTrong + Diem3.TrucZ * (zCao + 1700), tamNha + Diem3.TrucZ * (zCao + (H - zCao) * 0.55), 65);
             Them($"{so} Bỏ tôn mái nhìn xuống", P(W + L * 0.35, -L * 0.45, L * 0.75 + H), P(W * 0.5, D * 0.42, 0), 40, "Tôn mái", "Cửa trời");
 
-            // Chân cột nằm dưới mặt nền: tắt nền, sân mới thấy bản đế và bu lông neo.
+            // Chân cột nằm dưới mặt nền: thay nền bằng nền cắt sau lưng cột, móng trong để thấy bản đế ngồi trên cổ móng và bu lông neo chôn trong bê tông.
             var gan = ChanCot.Values.Where(c => c.Cot.Cot.Loai == LoaiCot.Bien).OrderBy(c => (new Diem3(c.Cot.Cot.X, c.Cot.Cot.Y, goc.Z) - P(W, D * 0.3, 0)).DoDai).Select(c => c.Cot).FirstOrDefault();
             if (gan != null)
             {
                 var chan = new Diem3(gan.Cot.X, gan.Cot.Y, gan.ZChan);
                 Them($"{so + 1} Chân cột, bu lông neo", chan + ux * 1900 - uy * 1580 + Diem3.TrucZ * 900, chan - Diem3.TrucZ * 230, 45, bao.Concat(new[] { "Nền", "Sân", "Ram dốc, tam cấp" }).ToArray());
+                if (NenCat(gan, uy)) _c.GocNhin[_c.GocNhin.Count - 1] = _c.GocNhin[_c.GocNhin.Count - 1] with { HienNhan = new[] { NhanNenCat } };
             }
 
             // Nắng chiếu vào mặt tiền theo hướng thật: phương vị mặt tiền so với hướng bắc của phương án.

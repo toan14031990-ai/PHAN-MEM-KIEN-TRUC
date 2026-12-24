@@ -49,7 +49,7 @@ namespace NhaXuong.SketchUp
             }
             sb.Append($"</library_nodes>\n<library_visual_scenes><visual_scene id=\"SCENE\" name=\"{X(c.Ten)}\">\n");
             int n = 0;
-            foreach (var b in c.BanSao) BanSao(sb, $"B{n++}", b, khuon[b.Khuon]);
+            foreach (var b in c.BanSao.Where(b => !c.NhanTatSan.Contains(b.Nhan))) BanSao(sb, $"B{n++}", b, khuon[b.Khuon]);
             sb.Append("</visual_scene></library_visual_scenes>\n<scene><instance_visual_scene url=\"#SCENE\"/></scene>\n</COLLADA>\n");
             return sb.ToString();
         }

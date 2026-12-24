@@ -36,14 +36,15 @@ namespace NhaXuong.SketchUp
             }
             sb.Append("]\nBAN_SAO = [\n");
             foreach (var b in c.BanSao) { BanSao(sb, b, khuon[b.Khuon], b.Nhan); sb.Append('\n'); }
-            // Góc nhìn: [tên, mắt, đích, góc mở, tag tắt]; nắng: [tháng, giờ, phút, hướng bắc]
+            // Góc nhìn: [tên, mắt, đích, góc mở, tag tắt, tag bật]; nắng: [tháng, giờ, phút, hướng bắc]
             sb.Append("]\nGOC_NHIN = [\n");
             foreach (var g in c.GocNhin)
             {
                 sb.Append('[').Append(Q(g.Ten)).Append(',');
                 Vong(sb, new List<Diem3> { g.Mat, g.Dich });
-                sb.Append(S(g.GocMo)).Append(",[").Append(string.Join(",", g.AnNhan.Select(Q))).Append("]],\n");
+                sb.Append(S(g.GocMo)).Append(",[").Append(string.Join(",", g.AnNhan.Select(Q))).Append("],[").Append(string.Join(",", g.HienNhan.Select(Q))).Append("]],\n");
             }
+            sb.Append("]\nTAG_TAT_SAN = [").Append(string.Join(",", c.NhanTatSan.Select(Q)));
             int phut = (int)Math.Round(c.Nang.Gio * 60);
             sb.Append($"]\nNANG = [{c.Nang.Thang},{phut / 60},{phut % 60},{S(c.Nang.Bac)}]\nend\n\n").Append(Ma());
             return sb.ToString();

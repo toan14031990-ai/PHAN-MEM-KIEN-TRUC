@@ -61,8 +61,8 @@ namespace NhaXuong.SketchUp
         public Diem3 Ra(Diem3 p) => Goc + X * p.X + Y * p.Y + Z * p.Z;
     }
 
-    /// <summary>Góc nhìn đặt sẵn (scene): mắt, đích, góc mở đứng (độ), các tag tắt trong góc này.</summary>
-    public sealed record GocNhinSk(string Ten, Diem3 Mat, Diem3 Dich, double GocMo, string[] AnNhan);
+    /// <summary>Góc nhìn đặt sẵn (scene): mắt, đích, góc mở đứng (độ), các tag tắt và các tag tắt sẵn được bật trong góc này.</summary>
+    public sealed record GocNhinSk(string Ten, Diem3 Mat, Diem3 Dich, double GocMo, string[] AnNhan, string[] HienNhan);
 
     /// <summary>Cảnh SketchUp: vật liệu, khuôn component, bản sao. Hai bộ ghi (.dae, .rb) đọc cùng một cảnh nên ra cùng một mô hình.</summary>
     public sealed class CanhSketchUp
@@ -71,6 +71,8 @@ namespace NhaXuong.SketchUp
         public Dictionary<string, VatLieuSk> VatLieu { get; } = new();
         public List<KhuonSk> Khuon { get; } = new();
         public List<BanSaoSk> BanSao { get; } = new();
+        /// <summary>Tag tắt sẵn, chỉ bật ở góc nhìn cần tới (hình cắt minh hoạ, trùng chỗ với vật thật). Tệp .dae không có tag nên bỏ hẳn.</summary>
+        public HashSet<string> NhanTatSan { get; } = new();
         /// <summary>Phần của công trình chưa có trong mô hình, để báo cho người dùng.</summary>
         public List<string> ChuaXuat { get; } = new();
 
