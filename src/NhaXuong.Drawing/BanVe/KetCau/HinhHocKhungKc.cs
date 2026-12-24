@@ -121,6 +121,10 @@ namespace NhaXuong.Drawing.BanVe.KetCau
         public ChanCotKc ChanCot => KC.LoaiMong.Where(t => t.ChanCot != null).OrderByDescending(t => t.NTinhToan).Select(t => t.ChanCot!).FirstOrDefault()
             ?? new ChanCotKc { LienKet = KC.ChanCot, BanDeX = KC.CotBien.B + 150, BanDeY = KC.CotBien.H + 200, BanDeDay = 20, SoBuLong = 4, DuongKinh = 24, ChieuDaiNeo = 600, BuLong = new() { (-60, -(KC.CotBien.H / 2 + 50)), (60, -(KC.CotBien.H / 2 + 50)), (-60, KC.CotBien.H / 2 + 50), (60, KC.CotBien.H / 2 + 50) } };
 
+        /// <summary>Chân cột (bản đế, bu lông neo) của đúng tiết diện cột: cột biên và cột giữa có thể khác bản đế.</summary>
+        public ChanCotKc ChanCotCua(TietDienKc td) => KC.LoaiMong.Where(t => t.ChanCot != null && Math.Abs(t.CotBy - td.H) < 1 && Math.Abs(t.CotBx - td.B) < 1).OrderByDescending(t => t.NTinhToan).Select(t => t.ChanCot!).FirstOrDefault() ?? ChanCot;
+        public double ZChanCotCua(TietDienKc td) => KC.ZMatMong + Vua + ChanCotCua(td).BanDeDay;
+
         public const double Vua = 50; // vữa không co ngót dưới bản đế
         public double ZChanCot => KC.ZMatMong + Vua + ChanCot.BanDeDay;
 
@@ -298,12 +302,12 @@ namespace NhaXuong.Drawing.BanVe.KetCau
                 if (cu != null) { cu.Ma.Add(ma); return; }
                 ck.Ma.Add(ma); ds.Add(ck);
             }
-            var cc = ChanCot;
             string blLK(double kep) => CauTaoLienKetKc.TenBuLong(D, CauTaoLienKetKc.ChieuDaiBuLong(kep, D));
             for (int i = 0; i < Cots.Count; i++)
             {
                 var c = Cots[i]; var td = c.Td;
-                double z0 = ZChanCot;
+                var cc = ChanCotCua(td);
+                double z0 = ZChanCotCua(td);
                 double lMax = Math.Max(Mai.Zt(c.Trai), Math.Max(Mai.Zt(c.Phai), Mai.Zt(c.Y))) - z0 - 12;
                 var ck = new CauKienGC { Loai = "CỘT", Cot = c, TietDien = td.Ten, Dai = Mai.Zt(c.Y) - z0 };
                 int loTrai = i > 0 ? 2 * LienKetCotKeo(c, -1).Hang.Count : 0, loPhai = i < Cots.Count - 1 ? 2 * LienKetCotKeo(c, 1).Hang.Count : 0;
@@ -326,7 +330,7 @@ namespace NhaXuong.Drawing.BanVe.KetCau
                     ck.Tam.Add(new TamGC("9", "Cánh trên vai", 12, td.B, v.ConSon, 1, 4, 22, "lỗ ô van 22x40") { Lo = loVai, OVan = 40 });
                     ck.Tam.Add(new TamGC("10", "Sườn đầu vai", 12, Math.Round((td.B - 12) / 2 - 5), Math.Round(v.ChieuCao * 0.5 - 24), 2) { Vat = 20 });
                 }
-                ck.BuLong.Add(new BuLongGC("Chân cột – móng", $"M{cc.DuongKinh:0} L={cc.ChieuDaiNeo:0}", cc.SoBuLong, QC.MacBuLong));
+                ck.BuLong.Add(new BuLongGC("Chân cột – móng", $"M{cc.DuongKinh:0} L={cc.DaiThanhNeo:0}", cc.SoBuLong, QC.MacBuLong));
                 ck.ChuKy = $"C|{td.Ten}|{Math.Round(ck.Dai / 5)}|{Math.Min(loTrai, loPhai)}|{Math.Max(loTrai, loPhai)}|{nSuon}|{Khung.Vai.Count(v => Math.Abs(v.YCot - c.Y) < 1)}|{string.Join(",", damTrai.Concat(damPhai).Select(d => Math.Round(d.ZTren)).Distinct().OrderBy(z => z))}";
                 Them(ck, $"C-{c.Truc}");
             }
@@ -490,12 +494,12 @@ namespace NhaXuong.Drawing.BanVe.KetCau
                 {
                     var c = t.ChanCot!;
                     int sl = t.SoLuong * t.CotTren.Count;
-                    ds.Add(new($"Bu lông neo chân cột ({t.Ma})", $"M{c.DuongKinh:0} L={c.ChieuDaiNeo + 150:0}", sl * c.SoBuLong, QC.MacBuLong, $"{sl} chân cột × {c.SoBuLong}"));
+                    ds.Add(new($"Bu lông neo chân cột ({t.Ma})", $"M{c.DuongKinh:0} L={c.DaiThanhNeo:0}", sl * c.SoBuLong, QC.MacBuLong, $"{sl} chân cột × {c.SoBuLong}"));
                 }
             else
             {
                 var cc = ChanCot;
-                ds.Add(new("Bu lông neo chân cột", $"M{cc.DuongKinh:0} L={cc.ChieuDaiNeo + 150:0}", KC.Cot.Count * cc.SoBuLong, QC.MacBuLong, $"{KC.Cot.Count} cột × {cc.SoBuLong}"));
+                ds.Add(new("Bu lông neo chân cột", $"M{cc.DuongKinh:0} L={cc.DaiThanhNeo:0}", KC.Cot.Count * cc.SoBuLong, QC.MacBuLong, $"{KC.Cot.Count} cột × {cc.SoBuLong}"));
             }
             return ds;
         }

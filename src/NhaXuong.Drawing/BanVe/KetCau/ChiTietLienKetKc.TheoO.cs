@@ -26,7 +26,7 @@ namespace NhaXuong.Drawing.BanVe.KetCau
 
         protected override List<Func<int, Hinh>>? HinhTheoO()
         {
-            if (!Thep) return null;
+            if (!Thep) return HinhTheoOBtct();
             var ds = new List<Func<int, Hinh>> { m => ODinhCot(TlTo[m]), m => OMatBich("MẶT BÍCH CHI TIẾT 2 (NHÌN TỪ NHỊP)", TlTo[m], KC.Nach, KC.Nach.H / Cos, CauTaoLienKetKc.KeoDaiDuoi) };
             ds.Insert(0, m => OBanDe(TlTo[m])); ds.Insert(0, m => OChanCot(TlTo[m]));
             if (Mai.Noc.Count > 0)
@@ -45,12 +45,6 @@ namespace NhaXuong.Drawing.BanVe.KetCau
             if (KC.DamSanPhu.Count > 0) ds.Add(m => ODamPhu(TlTo[m]));
             return ds;
         }
-
-        private Hinh OHinh(string ten, int tl, double u0, double v0, double u1, double v1, int ktTrai = 1, int ktDuoi = 1, double them = 0) => new()
-        {
-            Ten = ten, TyLe = tl, U0 = u0, V0 = v0, U1 = u1, V1 = v1,
-            LeTrai = them + (ktTrai == 0 ? 4 : 5 + 6.5 * ktTrai), LePhai = LeGhiChu, LeDuoi = ktDuoi == 0 ? 3 : 3 + 6.5 * ktDuoi, LeTren = 4,
-        };
 
         /// <summary>Hai cánh cột chữ I nhìn cạnh (cánh có gạch vật liệu), bụng để trắng.</summary>
         private void CotNhinCanh(TietDienKc c, double u0, double v0, double v1)
@@ -194,27 +188,8 @@ namespace NhaXuong.Drawing.BanVe.KetCau
         }
 
         // Mặt bích nhìn chính diện, tiết diện kèo bị cắt
-        private Hinh OMatBich(string ten, int tl, TietDienKc td, double hv, double duoi)
-        {
-            double w = CauTaoLienKetKc.RongBanBich(td.B), g = CauTaoLienKetKc.KhoangCachDay(td.B), vB = -hv - duoi;
-            var hang = HangBuLong(0, -hv, td.Tf, false).Where(v => v > vB + 20).ToList();
-            var h = OHinh(ten, tl, -w / 2, vB, w / 2, 0, 2, 2);
-            h.LePhai = LeGhiChu - 8;
-            h.Ve = hh =>
-            {
-                ChuNhat("KC-KEO", -w / 2, vB, w / 2, 0);
-                ChuICat("KC-KEO", td, 0, 0, hv);
-                foreach (var v in hang) foreach (int s in new[] { -1, 1 }) BuLongMatDep(s * g / 2, v, D);
-                Duong(LopTim, 0, vB - tl, 0, 3 * tl);
-                GhiChu($"Cánh PL{td.B:0}x{td.Tf:0}, bụng PL{td.Tw:0}", td.B / 2, -td.Tf / 2);
-                GhiChu($"{2 * hang.Count}M{D:0} ({QC.MacBuLongLienKet}), lỗ Φ{D + 2:0}", g / 2 + D, hang[Math.Min(1, hang.Count - 1)]);
-                GhiChu($"Bản bích PL{TBich:0}x{w:0}x{-vB:0}", w / 2, vB + 15);
-                VeGhiChu(hh.U1 + 10 * tl, hh.V0, hh.V1, RongGhiChu - 6);
-                KtTrai(hang.Concat(new[] { 0, vB })); KtTrai(new[] { 0, vB }, 1);
-                KtDuoi(new[] { -w / 2, -g / 2, g / 2, w / 2 }); KtDuoi(new[] { -w / 2, w / 2 }, 1);
-            };
-            return h;
-        }
+        private Hinh OMatBich(string ten, int tl, TietDienKc td, double hv, double duoi) =>
+            HinhMatBich(ten, tl, td, hv, 0, duoi, HangBuLong(0, -hv, td.Tf, false).Where(v => v > -hv - duoi + 20).ToList(), D, TBich, QC.MacBuLongLienKet);
 
         /// <summary>Xà gồ cắt ngang trên mặt cánh kèo tại (u, v), cánh dưới quay về phía g, kèm bản mã và 2 bu lông.</summary>
         private void XaGoCat(double u, double v, int g, double tm, double hm)

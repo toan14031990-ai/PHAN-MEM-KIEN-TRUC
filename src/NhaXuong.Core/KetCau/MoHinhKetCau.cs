@@ -165,6 +165,8 @@ namespace NhaXuong.Core.KetCau
         public int SoBuLong { get; set; }
         public double DuongKinh { get; set; }
         public double ChieuDaiNeo { get; set; }
+        /// <summary>Chiều dài cả thanh bu lông neo để đặt hàng: đoạn chôn, lớp vữa 50, bản đế, long đen và đoạn ren (làm tròn 10 mm).</summary>
+        public double DaiThanhNeo => System.Math.Round((ChieuDaiNeo + 50 + BanDeDay + 60 + 4 * DuongKinh) / 10) * 10;
         /// <summary>Toạ độ bu lông so với tâm cột (X dọc nhà, Y ngang nhà), mm.</summary>
         public List<(double X, double Y)> BuLong { get; set; } = new();
         public bool CoSuonDe { get; set; }

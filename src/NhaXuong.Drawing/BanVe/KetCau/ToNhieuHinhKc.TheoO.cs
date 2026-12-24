@@ -11,10 +11,17 @@ namespace NhaXuong.Drawing.BanVe.KetCau
     /// thép và bê tông bị cắt có ký hiệu vật liệu, bu lông vẽ đủ đầu, long đen, đai ốc, ren.</summary>
     public abstract partial class ToNhieuHinhKc
     {
-        /// <summary>Hàm dựng từng hình theo mức tỷ lệ, dùng cho tờ trình bày theo ô. Mặc định không có: tờ xếp hàng như cũ.</summary>
-        protected virtual List<Func<int, Hinh>>? HinhTheoO() => null;
+        /// <summary>Hàm dựng từng hình theo mức tỷ lệ, dùng cho tờ trình bày theo ô. Mặc định lấy các hình của <see cref="TaoHinh"/>,
+        /// mỗi hình tự chọn mức; null (tờ toàn bảng, số hình đổi theo mức) thì tờ xếp hàng.</summary>
+        protected virtual List<Func<int, Hinh>>? HinhTheoO()
+        {
+            var theo = Enumerable.Range(0, SoMuc).Select(TaoHinh).ToList();
+            int n = theo[0].Count;
+            if (n == 0 || theo.Any(d => d.Count != n || d.Any(h => h.LaBang))) return null;
+            return Enumerable.Range(0, n).Select(i => (Func<int, Hinh>)(m => theo[m][i])).ToList();
+        }
         /// <summary>Số mức tỷ lệ của <see cref="HinhTheoO"/> (0 = phóng to nhất).</summary>
-        protected virtual int SoMucO => 5;
+        protected virtual int SoMucO => SoMuc;
         /// <summary>Tờ đang trình bày theo ô.</summary>
         protected bool _theoO;
 
@@ -79,7 +86,34 @@ namespace NhaXuong.Drawing.BanVe.KetCau
         protected void KtDuoi(IEnumerable<double> diem, int hang = 0) => KichThuoc(true, diem.ToList(), _h.V0 - (6 + 6.5 * hang) * _h.TyLe);
         protected void KtTrai(IEnumerable<double> diem, int hang = 0) => KichThuoc(false, diem.ToList(), _h.U0 - (6 + 6.5 * hang) * _h.TyLe);
 
+        /// <summary>Hình có kích thước sát mép hình và cột ghi chú bên phải; ktTrai, ktDuoi: số chuỗi kích thước mỗi phía.</summary>
+        protected static Hinh OHinh(string ten, int tl, double u0, double v0, double u1, double v1, int ktTrai = 1, int ktDuoi = 1, double them = 0) => new()
+        {
+            Ten = ten, TyLe = tl, U0 = u0, V0 = v0, U1 = u1, V1 = v1,
+            LeTrai = them + (ktTrai == 0 ? 4 : 5 + 6.5 * ktTrai), LePhai = LeGhiChu, LeDuoi = ktDuoi == 0 ? 3 : 3 + 6.5 * ktDuoi, LeTren = 4,
+        };
+
+        /// <summary>Nét cắt ngang (cấu kiện còn kéo dài qua mép hình).</summary>
+        protected void NetCat(double u0, double u1, double v)
+        {
+            double m = (u0 + u1) / 2, a = _theoO ? 2 * _h.TyLe : Math.Max(15, (u1 - u0) * 0.06), q = _theoO ? 2 * _h.TyLe : 20;
+            Da("KC-CHITIET", new[] { (u0 - q, v), (m - a, v), (m - a / 2, v + a), (m + a / 2, v - a), (m + a, v), (u1 + q, v) }, false);
+        }
+        protected void NetCatDung(double v0, double v1, double u)
+        {
+            double m = (v0 + v1) / 2, a = _theoO ? 2 * _h.TyLe : Math.Max(15, (v1 - v0) * 0.06), q = _theoO ? 2 * _h.TyLe : 20;
+            Da("KC-CHITIET", new[] { (u, v0 - q), (u, m - a), (u + a, m - a / 2), (u - a, m + a / 2), (u, m + a), (u, v1 + q) }, false);
+        }
+
         // ───────────── vật liệu ─────────────
+
+        /// <summary>Mặt đất: nét đậm, gạch xiên ngắn phía dưới.</summary>
+        protected void MatDat(double u0, double u1, double v)
+        {
+            Duong("KT-DAT", u0, v, u1, v);
+            double b = 2.5 * _h.TyLe, l = 1.6 * _h.TyLe;
+            for (double u = u0 + b; u <= u1; u += b) Duong("KC-CHITIET", u, v, u - l, v - l);
+        }
 
         protected void BeTongCat(IEnumerable<(double U, double V)> d)
         {

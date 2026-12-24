@@ -21,7 +21,7 @@ namespace NhaXuong.Drawing.BoCuc
         }
 
         /// <summary>Số hình tối đa thử mọi cách chia (2^(n−1) cách).</summary>
-        private const int ToiDa = 12;
+        private const int ToiDa = 15;
 
         /// <param name="kichThuoc">Bề rộng, chiều cao (mm giấy, kể cả chú thích và tên hình) của từng hình ở từng mức tỷ lệ.</param>
         /// <param name="nhom">Các hình cùng số nhóm luôn cùng mức tỷ lệ (vd mọi mặt bằng của một thang).</param>
