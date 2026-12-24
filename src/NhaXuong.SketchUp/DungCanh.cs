@@ -20,18 +20,26 @@ namespace NhaXuong.SketchUp
         private readonly CanhSketchUp _c = new();
         private readonly Dictionary<string, TuongDinhVi> _tuong;
 
-        private DungCanh(MoHinhDaDung m, ChuanBanVe chuan)
+        private readonly PhoiMau _mau;
+        private readonly bool _canhQuan;
+
+        private DungCanh(MoHinhDaDung m, ChuanBanVe chuan, PhoiMau mau, bool canhQuan)
         {
-            _m = m; _chuan = chuan;
+            _m = m; _chuan = chuan; _mau = mau; _canhQuan = canhQuan;
             _m3 = DungMoHinh3D.Dung(m);
             _tuong = m.KienTruc.Tuong.GroupBy(w => w.Ma).ToDictionary(g => g.Key, g => g.First());
         }
 
-        public static CanhSketchUp Dung(MoHinhDaDung m, ChuanBanVe? chuan = null) => new DungCanh(m, chuan ?? ChuanBanVe.MacDinh()).Dung();
+        /// <summary><paramref name="canhQuan"/>: thêm sân đường, cây, xe, người, hàng rào minh hoạ quanh nhà.</summary>
+        public static CanhSketchUp Dung(MoHinhDaDung m, ChuanBanVe? chuan = null, PhoiMau? mau = null, bool canhQuan = true) =>
+            new DungCanh(m, chuan ?? ChuanBanVe.MacDinh(), mau ?? PhoiMau.MacDinh(), canhQuan).Dung();
 
         private CanhSketchUp Dung()
         {
             _c.Ten = _m3.TenCongTrinh;
+            // Tấm ốp dựng trước để sóng tôn chừa chỗ, không lấp ló qua mặt ốp.
+            ChonMatTien();
+            MatNgoai();
             foreach (var p in _m3.PhanTu)
                 switch (p)
                 {
@@ -57,8 +65,9 @@ namespace NhaXuong.SketchUp
             }
             VachWc();
             San_NgoaiNha();
+            if (_canhQuan) CanhQuan();
+            DatGocNhin();
             if (kt.ThietBiVs.Count > 0) _c.ChuaXuat.Add("Thiết bị vệ sinh (xí, tiểu, lavabo).");
-            if (kt.OpTrangTri.Count > 0) _c.ChuaXuat.Add("Vùng ốp trang trí trên mặt đứng.");
             if (_m.KetCau.DamCauTrucDs.Count > 0) _c.ChuaXuat.Add("Ray, vai cột và cầu trục (đã có dầm cầu trục).");
             _c.ChuaXuat.Add("Bản mã, bu lông, cốt thép.");
             return _c;
@@ -74,10 +83,17 @@ namespace NhaXuong.SketchUp
             return ten;
         }
 
-        private string VlKinh => Vl("Kính trong", 150, 200, 220, 0.35);
-        private string VlNhom => Vl("Nhôm sơn tĩnh điện – khung", 72, 78, 84);
-        private string VlNhomCanh => Vl("Nhôm sơn tĩnh điện – cánh", 96, 102, 108);
-        private string VlCuaCuon => Vl("Cửa cuốn thép sơn", 150, 160, 168);
+        /// <summary>Vật liệu lấy màu từ bộ phối màu.</summary>
+        private string VlBo(string ten, string khoa, double duc = 1) { var (r, g, b) = _mau[khoa]; return Vl(ten, r, g, b, duc); }
+
+        private string VlDiem => VlBo("Diềm, nẹp viền tôn", "diem");
+        private string VlNhan => VlBo("Tấm ốp mảng nhấn", "mangNhan");
+        private string VlDai => VlBo("Tấm ốp dải cửa sổ", "daiCuaSo");
+        private string VlLogo => VlBo("Chữ logo", "logo");
+        private string VlKinh => VlBo("Kính trong", "kinh", 0.38);
+        private string VlNhom => VlBo("Nhôm sơn tĩnh điện – khung", "khungCua");
+        private string VlNhomCanh => VlBo("Nhôm sơn tĩnh điện – cánh", "canhCua");
+        private string VlCuaCuon => VlBo("Cửa cuốn thép sơn", "cuaCuon");
         private string VlCuaThep => Vl("Cửa thép sơn", 118, 128, 136);
         private string VlThepSon => Vl("Thép sơn ghi", 105, 110, 116);
         private string VlInox => Vl("Inox", 200, 203, 206);
@@ -102,11 +118,11 @@ namespace NhaXuong.SketchUp
             return null;
         }
 
-        private string VlMau(string loai, string? mau, string macDinh)
+        /// <summary>Màu người dùng khai thì theo tên màu đó, không khai thì theo bộ phối màu.</summary>
+        private string VlMau(string loai, string? mau, string khoaBo)
         {
-            string ten = string.IsNullOrWhiteSpace(mau) ? macDinh : mau!.Trim();
-            var (r, g, b) = MauTheoTen(ten) ?? MauTheoTen(macDinh) ?? (220, 220, 216);
-            return Vl($"{loai} – {ten}", r, g, b);
+            if (string.IsNullOrWhiteSpace(mau) || MauTheoTen(mau) is not { } m) return VlBo(loai, khoaBo);
+            return Vl($"{loai} – {mau!.Trim()}", m.R, m.G, m.B);
         }
 
         private string VlTuong(Tuong3D w)
@@ -115,10 +131,10 @@ namespace NhaXuong.SketchUp
             if (w.Nhom == NhomPhanTu.TuongTam)
             {
                 string tam = g?.LoaiTam switch { LoaiTamBaoChe.PanelEps => "Panel EPS", LoaiTamBaoChe.PanelPu => "Panel PU", LoaiTamBaoChe.PanelBongKhoang => "Panel bông khoáng", _ => "Tôn tường" };
-                return VlMau(tam, g?.MaMauTren, "trắng sữa");
+                return VlMau(tam, g?.MaMauTren, "tonTuong");
             }
             string xay = w.VatLieu.StartsWith("Vách", StringComparison.Ordinal) || w.VatLieu.StartsWith("Tấm", StringComparison.Ordinal) || w.VatLieu == "Tôn" ? w.VatLieu : $"Tường {w.VatLieu.ToLowerInvariant()} trát sơn";
-            return w.BenNgoai ? VlMau(xay, g?.MaMauXay, "ghi sáng") : VlMau(xay, g?.MaMauXay, "trắng");
+            return w.BenNgoai ? VlMau(CoTam(w) ? xay + " – chân tường" : xay, g?.MaMauXay, CoTam(w) ? "chanTuong" : "tuongVanPhong") : VlMau(xay, g?.MaMauXay, "tuongVanPhong");
         }
 
         // ───────────────────────── kết cấu ─────────────────────────
@@ -242,9 +258,12 @@ namespace NhaXuong.SketchUp
         /// </summary>
         private const double DayTrat = 20;
 
+        /// <summary>Tường xây có phần tôn hoặc panel phía trên.</summary>
+        private bool CoTam(Tuong3D w) => _m3.Loai<Tuong3D>().Any(q => q.MaGoc == w.MaGoc && q.Nhom == NhomPhanTu.TuongTam);
+
         private Tuong3D CoTrat(Tuong3D w)
         {
-            if (w.Nhom == NhomPhanTu.TuongTam || w.LoaiTuong == LoaiTuong.VachNgan || _m3.Loai<Tuong3D>().Any(q => q.MaGoc == w.MaGoc && q.Nhom == NhomPhanTu.TuongTam)) return w;
+            if (w.Nhom == NhomPhanTu.TuongTam || w.LoaiTuong == LoaiTuong.VachNgan || CoTam(w)) return w;
             double l = w.ChieuDai; var h = w.Huong;
             return new Tuong3D
             {
@@ -252,7 +271,7 @@ namespace NhaXuong.SketchUp
                 PhapTuyenTrong = w.PhapTuyenTrong, LoaiTuong = w.LoaiTuong, Truc = w.Truc, MaGoc = w.MaGoc,
                 Dau = w.Dau - h * DayTrat, Cuoi = w.Cuoi + h * DayTrat, Day = w.Day + 2 * DayTrat,
                 Dinh = w.Dinh.Select(d => (d.S <= 1 ? 0 : d.S >= l - 1 ? l + 2 * DayTrat : d.S + DayTrat, d.Z)).ToList(),
-                Lo = w.Lo.Select(q => new Lo3D { S0 = q.S0 + DayTrat, S1 = q.S1 + DayTrat, Z0 = q.Z0, Z1 = q.Z1 }).ToList(),
+                Lo = w.Lo.Select(q => new Lo3D { S0 = q.S0 + DayTrat, S1 = q.S1 + DayTrat, Z0 = q.Z0, Z1 = q.Z1, MaCua = q.MaCua }).ToList(),
             };
         }
 
@@ -275,6 +294,7 @@ namespace NhaXuong.SketchUp
             var ra = new Diem3(-w.PhapTuyenTrong.X, -w.PhapTuyenTrong.Y, 0).DonVi;
             var xs = ra.Cheo(Diem3.TrucZ);
             double cao = _tuong.TryGetValue(w.MaGoc, out var tg) && tg.LoaiTam is not LoaiTamBaoChe.Ton1Lop ? 6 : 25;
+            if (_daOp.TryGetValue(w.Ma, out var op)) lo = lo.Concat(op.Select(q => (q.S0, q.S1, q.Z0 - w.ZChan, q.Z1 - w.ZChan))).ToList();
             RaiSong(l, s => w.ZDinh(s) - w.ZChan, lo, w.Phang, cao, vl, "Tôn tường", (s, z) => goc + x * s + ra * (day / 2) + Diem3.TrucZ * z, xs, ra, Diem3.TrucZ, "Tôn tường");
         }
 
@@ -361,7 +381,7 @@ namespace NhaXuong.SketchUp
                     if (z1 - z0 < 100 || dat.Any(p => (p - goc).DoDai < 300)) continue;
                     dat.Add(goc);
                     // x theo mặt tường dọc nhà, y theo mặt tường hồi, cả hai chỉ vào trong; mặt ngoài nẹp trùm qua sóng tôn.
-                    double canh = 350, n = 28, h = z1 - z0; string vl = VlTuong(a);
+                    double canh = 350, n = 28, h = z1 - z0; string vl = VlDiem;
                     double sx = -rb.X, sy = -ra.Y;
                     Diem3 P(double x, double y) => new(sx * x, sy * y, 0);
                     var k = new KhuonSk { Ten = $"Nẹp góc tôn cao {h:0}" };
@@ -372,7 +392,8 @@ namespace NhaXuong.SketchUp
 
         // ───────────────────────── mái ─────────────────────────
 
-        private string VlMai => VlMau("Tôn mái", _m.KienTruc.Mai.MauTon, "trắng sữa");
+        /// <summary>Màu tôn mặc định của cấu hình không tính là người dùng khai.</summary>
+        private string VlMai => VlMau("Tôn mái", _m.CongTrinh.KienTruc?.Mai?.Ton is { } t && (!string.IsNullOrWhiteSpace(t.MauSac) || !string.IsNullOrWhiteSpace(t.MaMau)) ? _m.KienTruc.Mai.MauTon : null, "tonMai");
 
         private void Mai(MatMai3D mm)
         {
@@ -428,7 +449,7 @@ namespace NhaXuong.SketchUp
         {
             double r = mx.Rong / 2, s = mx.Sau, t = 3, L = mx.X1 - mx.X0;
             bool inox = mx.VatLieu.IndexOf("inox", StringComparison.OrdinalIgnoreCase) >= 0;
-            string vl = inox ? VlInox : Vl("Máng nước tôn", 214, 216, 214);
+            string vl = inox ? VlInox : VlDiem;
             var k = new KhuonSk { Ten = $"Máng xối {mx.Rong:0}x{mx.Sau:0} dài {L:0}", MoTa = mx.VatLieu };
             k.Khoi.Add(CanhSketchUp.Keo("Máng", vl, new Diem3[] { new(0, -r, 0), new(0, -r, -s), new(0, r, -s), new(0, r, 0), new(0, r - t, 0), new(0, r - t, -s + t), new(0, -r + t, -s + t), new(0, -r + t, 0) }, new Diem3(L, 0, 0)));
             foreach (var x in new[] { 0, L - t }) k.Khoi.Add(Hop("Bịt đầu máng", vl, x, -r + t, -s + t, x + t, r - t, 0));
@@ -461,7 +482,7 @@ namespace NhaXuong.SketchUp
             var k = _c.Lay($"CANOPY|{l:0}", () =>
             {
                 var g = new KhuonSk { Ten = $"Mái hiên {l:0}x{v:0}" };
-                g.Khoi.Add(CanhSketchUp.Keo("Mái hiên", VlMai, new Diem3[] { new(-l / 2, 0, 0), new(-l / 2, v, 0), new(-l / 2, v, h - 250), new(-l / 2, v - 200, h - 80), new(-l / 2, 0, h) }, new Diem3(l, 0, 0)));
+                g.Khoi.Add(CanhSketchUp.Keo("Mái hiên", VlDiem, new Diem3[] { new(-l / 2, 0, 0), new(-l / 2, v, 0), new(-l / 2, v, h - 250), new(-l / 2, v - 200, h - 80), new(-l / 2, 0, h) }, new Diem3(l, 0, 0)));
                 return g;
             });
             var y = new Diem3(c.PhapTuyen.X, c.PhapTuyen.Y, 0).DonVi;
@@ -506,13 +527,10 @@ namespace NhaXuong.SketchUp
             // Sân phủ dưới chân nhà, khoét đúng phần nền nhà nên móng không lộ ra.
             var hop = new List<(double X0, double Y0, double X1, double Y1)> { (n.XMin, n.YMin, n.XMax, n.YMax) };
             if (kt.VungVanPhong is { NgoaiXuong: true } v) hop.Add((v.X0 - 110, v.Y0 - 110, v.X1 + 110, v.Y1 + 110));
-            var bien = hop.Concat(n.Ram.Select(r => (r.Bien.Min(p => p.X), r.Bien.Min(p => p.Y), r.Bien.Max(p => p.X), r.Bien.Max(p => p.Y)))).ToList();
-            if (kt.NhieuTang?.DocXe is { } dx) foreach (var d in dx.Doan) bien.Add((Math.Min(d.X0, d.X1), Math.Min(dx.YNgoai, dx.YTrong), Math.Max(d.X0, d.X1), Math.Max(dx.YNgoai, dx.YTrong)));
-            const double rong = 6000;
-            double x0 = bien.Min(h => h.Item1) - rong, y0 = bien.Min(h => h.Item2) - rong, x1 = bien.Max(h => h.Item3) + rong, y1 = bien.Max(h => h.Item4) + rong;
+            var (x0, y0, x1, y1) = VungSan();
             Diem3[] V((double X0, double Y0, double X1, double Y1) h, double zz) => new Diem3[] { new(h.X0, h.Y0, zz), new(h.X1, h.Y0, zz), new(h.X1, h.Y1, zz), new(h.X0, h.Y1, zz) };
             var ks = new KhuonSk { Ten = "Sân" };
-            ks.Khoi.Add(CanhSketchUp.Keo("Sân", Vl("Sân bê tông", 158, 160, 156), V((x0, y0, x1, y1), z - 100), new Diem3(0, 0, 100), new[] { (IEnumerable<Diem3>)V(hop[0], z - 100) }));
+            ks.Khoi.Add(CanhSketchUp.Keo("Sân", VlBo("Sân, đường nội bộ", "sanDuong"), V((x0, y0, x1, y1), z - 100), new Diem3(0, 0, 100), new[] { (IEnumerable<Diem3>)V(hop[0], z - 100) }));
             _c.Dat(_c.Gop(ks), "Sân", "Sân", new Diem3(0, 0, 0));
             if (hop.Count > 1 && !_m3.Loai<San3D>().Any(s => Math.Abs(s.ZMat) < 700 && s.Nhom != NhomPhanTu.NenXuong))
             {

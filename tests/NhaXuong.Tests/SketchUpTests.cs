@@ -182,6 +182,78 @@ namespace NhaXuong.Tests
         }
 
         [Fact]
+        public void Phoi_mau_doi_rieng_tung_mau_va_mau_trong_phuong_an_duoc_uu_tien()
+        {
+            string tep = Path.Combine(Path.GetTempPath(), "nx_mau_" + Guid.NewGuid().ToString("N") + ".json");
+            try
+            {
+                File.WriteAllText(tep, "{ \"mangNhan\": \"#102030\", \"tonMai\": \"#405060\" }");
+                var mau = PhoiMau.DocTep(tep);
+                Assert.Equal((0x10, 0x20, 0x30), mau["mangNhan"]);
+                Assert.Equal(PhoiMau.MacDinh()["tonTuong"], mau["tonTuong"]);
+                bool Co(CanhSketchUp c, (int, int, int) m) => c.VatLieu.Values.Any(v => (v.R, v.G, v.B) == m);
+                var m2 = Dung(Mau2Tang);
+                Assert.True(Co(DungCanh.Dung(m2, null, mau), (0x10, 0x20, 0x30)));
+                Assert.False(Co(DungCanh.Dung(m2), (0x10, 0x20, 0x30)));
+                // mau3 khai mái đỏ: bộ phối màu không được đè lên.
+                Assert.False(Co(DungCanh.Dung(Dung("mau3_btct_18x54_van_phong.json"), null, mau), (0x40, 0x50, 0x60)));
+                File.WriteAllText(tep, "{ \"mauLa\": \"#102030\" }");
+                Assert.Contains("mauLa", Assert.Throws<InvalidDataException>(() => PhoiMau.DocTep(tep)).Message);
+                File.WriteAllText(tep, "{ \"diem\": \"xanh\" }");
+                Assert.Contains("#RRGGBB", Assert.Throws<InvalidDataException>(() => PhoiMau.DocTep(tep)).Message);
+            }
+            finally { File.Delete(tep); }
+        }
+
+        [Theory]
+        [InlineData("mau1_thep_1nhip_24x72.json")]
+        [InlineData("mau4_thep_3tang_70x180.json")]
+        [InlineData("xuong_55x98_van_phong_ngoai.json")]
+        [InlineData(Mau2Tang)]
+        public void Tam_op_mat_ngoai_khong_che_cua(string tep)
+        {
+            var m = Dung(tep); var c = DungCanh.Dung(m);
+            var op = c.BanSao.Where(b => b.Nhan == "Ốp mặt ngoài" && b.Ten != "Logo").ToList();
+            Assert.NotEmpty(op);
+            foreach (var cua in DungMoHinh3D.Dung(m).PhanTu.OfType<Cua3D>().Where(x => x.BenNgoai))
+                foreach (double t in new[] { -0.45, 0, 0.45 })
+                {
+                    var p = new Diem3(cua.Tam.X + cua.HuongTuong.X * cua.Rong * t, cua.Tam.Y + cua.HuongTuong.Y * cua.Rong * t, cua.ZBau + cua.Cao / 2);
+                    foreach (var b in op)
+                    {
+                        // Cùng mặt tường với tấm ốp mới xét.
+                        if (Math.Abs(b.Y.X * cua.PhapTuyenTrong.X + b.Y.Y * cua.PhapTuyenTrong.Y) < 0.9 || Math.Abs((p - b.Goc).Nhan(b.Y)) > 600) continue;
+                        double x = (p - b.Goc).Nhan(b.X), z = (p - b.Goc).Nhan(b.Z);
+                        foreach (var k in b.Khuon.Khoi)
+                        {
+                            var d = k.Mat.SelectMany(q => q.Vong).ToList();
+                            Assert.False(x > d.Min(q => q.X) + 1 && x < d.Max(q => q.X) - 1 && z > d.Min(q => q.Z) + 1 && z < d.Max(q => q.Z) - 1, $"{b.Ten} che cửa {cua.Ma}");
+                        }
+                    }
+                }
+        }
+
+        [Fact]
+        public void Co_goc_nhin_san_canh_quan_va_tat_duoc()
+        {
+            var m = Dung(Mau2Tang); var c = DungCanh.Dung(m);
+            Assert.InRange(c.GocNhin.Count, 5, 8);
+            Assert.Equal(c.GocNhin.Count, c.GocNhin.Select(g => g.Ten).Distinct().Count());
+            // Góc nhìn tắt tag nào thì tag đó phải có thật.
+            var nhan = c.BanSao.Select(b => b.Nhan).ToHashSet();
+            Assert.All(c.GocNhin.SelectMany(g => g.AnNhan), n => Assert.Contains(n, nhan));
+            Assert.Contains(c.BanSao, b => b.Nhan == "Cảnh – cây");
+            Assert.All(c.BanSao.Where(b => b.Nhan == "Cảnh – người"), b => Assert.True(b.Khuon.QuayTheoMat));
+            Assert.Contains(c.BanSao, b => b.Ten == "Logo");
+            string rb = GhiRuby.Ghi(c);
+            Assert.Contains("GOC_NHIN", rb); Assert.Contains("always_face_camera", rb);
+
+            var tron = DungCanh.Dung(m, null, null, false);
+            Assert.DoesNotContain(tron.BanSao, b => b.Nhan.StartsWith("Cảnh – ", StringComparison.Ordinal));
+            Assert.NotEmpty(tron.GocNhin);
+        }
+
+        [Fact]
         public void Ten_tep_bo_dau_va_tim_SketchUp_moi_nhat()
         {
             Assert.Equal("Nha xuong Dong Nai 78x33", XuatSketchUp.TenTep("Nhà xưởng Đồng Nai 78x33"));

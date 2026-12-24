@@ -66,9 +66,10 @@ module NhaXuongDung
     end
     # Khuôn con luôn đứng trước khuôn chứa nó.
     khuon = []
-    d::KHUON.each do |ten, mo_ta, khoi, con|
+    d::KHUON.each do |ten, mo_ta, khoi, con, quay_theo_mat|
       k = model.definitions.add(ten)
       k.description = mo_ta
+      k.behavior.always_face_camera = true if quay_theo_mat
       khoi.each do |ten_khoi, vl, tron, mat|
         if khoi.length == 1 && con.empty?
           ents = k.entities
@@ -92,9 +93,51 @@ module NhaXuongDung
     end
     # Móng, cọc nằm dưới sân: tắt sẵn cho gọn, bật lại ở bảng Tags.
     tag['Móng'].visible = false if tag['Móng']
+    dat_nang(model)
+    dat_goc_nhin(model, tag)
     model.commit_operation
     puts "NhaXuong: #{khuon.length} component, #{d::BAN_SAO.length} bản sao, #{loi} mặt lỗi."
     loi
+  end
+
+  # Nắng và bóng đổ, trời, đất; nét viền mảnh.
+  def self.dat_nang(model)
+    thang, gio, phut, bac = NhaXuongDuLieu::NANG
+    si = model.shadow_info
+    # Toạ độ giữa miền Nam, múi giờ 7. SketchUp hiểu giờ UTC của ShadowTime là giờ tại chỗ.
+    { 'Latitude' => 10.8, 'Longitude' => 106.7, 'TZOffset' => 7.0, 'NorthAngle' => bac,
+      'ShadowTime' => Time.utc(2026, thang, 21, gio, phut), 'Light' => 80, 'Dark' => 45,
+      'UseSunForAllShading' => true, 'DisplayShadows' => true }.each { |k, v| thu { si[k] = v } }
+    ro = model.rendering_options
+    { 'DrawHorizon' => true, 'SkyColor' => Sketchup::Color.new(150, 190, 225), 'BackgroundColor' => Sketchup::Color.new(240, 244, 247),
+      'DrawGround' => true, 'GroundColor' => Sketchup::Color.new(176, 184, 160), 'DrawSilhouettes' => false, 'DrawDepthQue' => false,
+      'ExtendLines' => false, 'JitterEdges' => false }.each { |k, v| thu { ro[k] = v } }
+  end
+
+  # Tên tuỳ chọn khác nhau giữa các đời SketchUp: thiếu cái nào bỏ qua cái đó, không dừng việc dựng.
+  def self.thu
+    yield
+  rescue StandardError => e
+    puts "NhaXuong: bỏ qua #{e.message}"
+  end
+
+  def self.dat_goc_nhin(model, tag)
+    vi = model.active_view
+    NhaXuongDuLieu::GOC_NHIN.each do |ten, m, goc_mo, an|
+      mat, dich = diem(m)
+      thu do
+        tat = an.map { |t| tag[t] }.compact.select(&:visible?)
+        tat.each { |t| t.visible = false }
+        cam = Sketchup::Camera.new(mat, dich, Geom::Vector3d.new(0, 0, 1))
+        cam.perspective = true
+        cam.fov = goc_mo
+        vi.camera = cam
+        model.pages.add(ten)
+        tat.each { |t| t.visible = true }
+      end
+    end
+    dau = model.pages[0]
+    model.pages.selected_page = dau if dau
   end
 
   def self.chay
@@ -102,7 +145,7 @@ module NhaXuongDung
     # Mở bằng tệp .bat: đợi người dùng chọn mẫu ở màn hình chào rồi mới dựng.
     return UI.start_timer(1, false) { chay } if model.nil?
     loi = dung(model)
-    model.active_view.zoom_extents
+    model.active_view.zoom_extents if NhaXuongDuLieu::GOC_NHIN.empty?
     # Lưu .skp cạnh tệp .rb này. NHAXUONG_LUU: 1 = lưu nếu chưa có tệp, GHI_DE = người dùng đã đồng ý thay tệp cũ; không có thì không lưu.
     luu = ENV.delete('NHAXUONG_LUU')
     tin = "Đã dựng xong mô hình #{NhaXuongDuLieu::TEN}."

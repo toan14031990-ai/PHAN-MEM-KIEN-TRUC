@@ -32,11 +32,20 @@ namespace NhaXuong.SketchUp
                 }
                 sb.Append("],[");
                 foreach (var b in k.Con) BanSao(sb, b, khuon[b.Khuon], null);
-                sb.Append("]],\n");
+                sb.Append(k.QuayTheoMat ? "],true],\n" : "]],\n");
             }
             sb.Append("]\nBAN_SAO = [\n");
             foreach (var b in c.BanSao) { BanSao(sb, b, khuon[b.Khuon], b.Nhan); sb.Append('\n'); }
-            sb.Append("]\nend\n\n").Append(Ma());
+            // Góc nhìn: [tên, mắt, đích, góc mở, tag tắt]; nắng: [tháng, giờ, phút, hướng bắc]
+            sb.Append("]\nGOC_NHIN = [\n");
+            foreach (var g in c.GocNhin)
+            {
+                sb.Append('[').Append(Q(g.Ten)).Append(',');
+                Vong(sb, new List<Diem3> { g.Mat, g.Dich });
+                sb.Append(S(g.GocMo)).Append(",[").Append(string.Join(",", g.AnNhan.Select(Q))).Append("]],\n");
+            }
+            int phut = (int)Math.Round(c.Nang.Gio * 60);
+            sb.Append($"]\nNANG = [{c.Nang.Thang},{phut / 60},{phut % 60},{S(c.Nang.Bac)}]\nend\n\n").Append(Ma());
             return sb.ToString();
         }
 

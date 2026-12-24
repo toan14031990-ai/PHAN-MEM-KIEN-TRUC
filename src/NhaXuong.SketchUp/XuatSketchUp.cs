@@ -13,10 +13,10 @@ namespace NhaXuong.SketchUp
     public static class XuatSketchUp
     {
         /// <summary>Ghi <paramref name="goc"/>.dae, .rb, .bat; tên tệp phải là chữ không dấu (xem <see cref="TenTep"/>).</summary>
-        public static CanhSketchUp Ghi(MoHinhDaDung m, ChuanBanVe chuan, string goc)
+        public static CanhSketchUp Ghi(MoHinhDaDung m, ChuanBanVe chuan, string goc, PhoiMau? mau = null, bool canhQuan = true)
         {
             string ten = Path.GetFileName(goc), bat = GhiRuby.GhiBat(ten);
-            var canh = DungCanh.Dung(m, chuan);
+            var canh = DungCanh.Dung(m, chuan, mau, canhQuan);
             Directory.CreateDirectory(Path.GetDirectoryName(Path.GetFullPath(goc))!);
             var utf8 = new UTF8Encoding(false);
             File.WriteAllText(goc + ".dae", GhiDae.Ghi(canh), utf8);

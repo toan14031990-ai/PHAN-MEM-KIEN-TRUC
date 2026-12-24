@@ -119,6 +119,8 @@ Trường mô hình do thiết kế ghi (đọc lại được bằng mọi lệ
 
 ```bash
 nhaxuong sketchup <tep.json> --xuat <ten>      # ra <ten>.bat, <ten>.rb, <ten>.dae
+nhaxuong sketchup <tep.json> --xuat <ten> --phoi-mau <mau.json>   # đổi màu; chỉ cần ghi các màu muốn đổi
+nhaxuong sketchup <tep.json> --xuat <ten> --khong-canh-quan       # chỉ có nhà, không cây, xe, người, hàng rào
 ```
 
 Trong hộp thoại: nút **Xuất SketchUp…** ghi ba tệp này rồi mở SketchUp dựng luôn.
@@ -127,7 +129,11 @@ Trong hộp thoại: nút **Xuất SketchUp…** ghi ba tệp này rồi mở Sk
   Cấu kiện giống nhau (cửa, cột, xà gồ, sóng tôn…) là bản sao của cùng một component, có tag theo nhóm và vật liệu đặt tên riêng; kính trong. Tag "Móng" tắt sẵn.
 - **`.dae`** (dự phòng): File > Import trong SketchUp. Có component và vật liệu nhưng không có tag.
 - Không dùng IFC cho việc này: SketchUp nhập IFC thì mỗi phần tử thành một component riêng, sửa một cửa không đổi các cửa còn lại.
-- Có cầu thang kèm lan can, vách ngăn và cửa buồng WC. Chưa có: thiết bị vệ sinh, ốp trang trí mặt đứng, ray và vai cầu trục, bản mã, bu lông, cốt thép (lệnh in danh sách phần chưa xuất).
+- Có cầu thang kèm lan can, vách ngăn và cửa buồng WC. Chưa có: thiết bị vệ sinh, ray và vai cầu trục, bản mã, bu lông, cốt thép (lệnh in danh sách phần chưa xuất).
+- **Màu**: bộ mặc định ở `src/NhaXuong.SketchUp/phoi_mau.json` (trắng, ghi, xanh đậm). Màu khai trong phương án (tôn mái, tường, vùng ốp) luôn được dùng trước. Vào SketchUp vẫn đổi được ở bảng Materials, đổi một chỗ là đổi hết.
+- **Mặt ngoài** (tag "Ốp mặt ngoài"): mảng nhấn giữa mặt tiền, dải nối các cửa sổ cùng hàng, diềm đỉnh tường, nẹp đầu mái, chữ LOGO để thay bằng logo thật. Mặt tiền là phía có nhiều cửa cuốn nhất. Đây là phối cảnh tự thêm, không có trên bản vẽ CAD.
+- **Cảnh xung quanh** (các tag "Cảnh – …", tắt từng tag được): đường, vỉa hè, cỏ, cây, xe, người, hàng rào, cổng, nhà bảo vệ. Chỉ để minh hoạ, không lấy theo ranh đất thật.
+- **Góc nhìn**: 7 scene có sẵn (mặt tiền, phối cảnh góc, toàn cảnh, ngang tầm mắt, góc sau, bên trong, bỏ mái nhìn xuống), nắng và bóng đổ theo hướng bắc của phương án. Bấm scene rồi File > Export > 2D Graphic là ra ảnh.
 - Mã ở `src/NhaXuong.SketchUp`: `DungCanh` dựng cảnh từ mô hình 3D trung lập, `GhiRuby` và `GhiDae` ghi cùng một cảnh ra hai định dạng.
 
 ### Xuất mô hình IFC4 cho Revit / BIM (mốc 9)
