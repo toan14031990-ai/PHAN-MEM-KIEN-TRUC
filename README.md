@@ -128,11 +128,12 @@ Trong hộp thoại: nút **Xuất SketchUp…** ghi ba tệp này rồi mở Sk
   Cấu kiện giống nhau (cửa, cột, xà gồ, sóng tôn…) là bản sao của cùng một component, có tag theo nhóm và vật liệu đặt tên riêng; kính trong. Tag "Móng" tắt sẵn.
 - **`.dae`** (dự phòng): File > Import trong SketchUp. Có component và vật liệu nhưng không có tag.
 - Không dùng IFC cho việc này: SketchUp nhập IFC thì mỗi phần tử thành một component riêng, sửa một cửa không đổi các cửa còn lại.
-- Có cầu thang kèm lan can, vách ngăn và cửa buồng WC. Chưa có: thiết bị vệ sinh, ray và vai cầu trục, bản mã, bu lông, cốt thép (lệnh in danh sách phần chưa xuất).
+- Có cầu thang kèm lan can, vách ngăn và cửa buồng WC. Chưa có: thiết bị vệ sinh, ray và vai cầu trục, bản mã và bu lông liên kết khung, cốt thép (lệnh in danh sách phần chưa xuất).
 - **Màu**: bộ mặc định ở `src/NhaXuong.SketchUp/phoi_mau.json` (trắng, ghi, xanh đậm). Màu khai trong phương án (tôn mái, tường, vùng ốp) luôn được dùng trước. Vào SketchUp vẫn đổi được ở bảng Materials, đổi một chỗ là đổi hết.
 - **Mặt ngoài** (tag "Ốp mặt ngoài"): mảng nhấn giữa mặt tiền, dải nối các cửa sổ cùng hàng, diềm đỉnh tường, nẹp đầu mái, chữ LOGO để thay bằng logo thật. Mặt tiền là phía có nhiều cửa cuốn nhất. Đây là phối cảnh tự thêm, không có trên bản vẽ CAD.
 - **Sân, ram dốc**: nền xưởng ±0.000, sân theo cốt sân ngoài nhà của phương án (mặc định -0.200), ram dốc ở mỗi cửa xe; cùng số liệu với bản vẽ CAD. Không dựng cây, xe, người, hàng rào.
-- **Góc nhìn**: 8–9 scene có sẵn (mặt tiền, phối cảnh góc, toàn cảnh, ngang tầm mắt, góc sau, khung kết cấu, bên trong từng tầng, bỏ tôn mái nhìn xuống), hướng nắng theo hướng bắc của phương án, bóng đổ tắt sẵn (bật ở View > Shadows). Bấm scene rồi File > Export > 2D Graphic là ra ảnh.
+- **Chân cột** (tag "Chân cột, bu lông neo"): vữa, bản đế, sườn đế, bu lông neo, long đen, hai đai ốc; cùng số liệu với tờ chi tiết CAD. Bản đế nằm dưới mặt nền, xem ở góc nhìn "Chân cột, bu lông neo" hoặc tắt tag "Nền", "Sân".
+- **Góc nhìn**: 8–10 scene có sẵn (mặt tiền, phối cảnh góc, toàn cảnh, ngang tầm mắt, góc sau, khung kết cấu, bên trong từng tầng, bỏ tôn mái nhìn xuống), hướng nắng theo hướng bắc của phương án, bóng đổ tắt sẵn (bật ở View > Shadows). Bấm scene rồi File > Export > 2D Graphic là ra ảnh.
 - Mã ở `src/NhaXuong.SketchUp`: `DungCanh` dựng cảnh từ mô hình 3D trung lập, `GhiRuby` và `GhiDae` ghi cùng một cảnh ra hai định dạng.
 
 ### Xuất mô hình IFC4 cho Revit / BIM (mốc 9)

@@ -43,7 +43,7 @@ namespace NhaXuong.SketchUp
             foreach (var p in _m3.PhanTu)
                 switch (p)
                 {
-                    case Thanh3D t: foreach (var q in CatTaiCua(t)) Thanh(q); break;
+                    case Thanh3D t: foreach (var q in CatTaiCua(CatTaiBanDe(t))) Thanh(q); break;
                     case Tuong3D w: Tuong(w); break;
                     case San3D s: San(s); break;
                     case MatMai3D mm: Mai(mm); break;
@@ -51,6 +51,7 @@ namespace NhaXuong.SketchUp
                     case Coc3D c: Coc(c); break;
                     case Cua3D c: Cua(c); break;
                 }
+            ChanCotThep();
             var kt = _m.KienTruc;
             NepGoc();
             foreach (var n in kt.Mai.Noc) UpNoc(n);
@@ -68,7 +69,7 @@ namespace NhaXuong.SketchUp
             DatGocNhin();
             if (kt.ThietBiVs.Count > 0) _c.ChuaXuat.Add("Thiết bị vệ sinh (xí, tiểu, lavabo).");
             if (_m.KetCau.DamCauTrucDs.Count > 0) _c.ChuaXuat.Add("Ray, vai cột và cầu trục (đã có dầm cầu trục).");
-            _c.ChuaXuat.Add("Bản mã, bu lông, cốt thép.");
+            _c.ChuaXuat.Add("Bản mã, bu lông liên kết khung (đã có bản đế, bu lông neo chân cột), cốt thép.");
             return _c;
         }
 

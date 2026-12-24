@@ -170,6 +170,16 @@ namespace NhaXuong.Core.KetCau
         /// <summary>Toạ độ bu lông so với tâm cột (X dọc nhà, Y ngang nhà), mm.</summary>
         public List<(double X, double Y)> BuLong { get; set; } = new();
         public bool CoSuonDe { get; set; }
+        /// <summary>Vị trí các sườn đế theo phương bề rộng cánh so với tim cột, mỗi phía cánh như nhau. Sườn nằm giữa hai bu lông:
+        /// số bu lông mỗi phía chẵn thì một sườn ở tim, lẻ thì hai sườn hai bên bu lông giữa, để không đè lên bu lông.</summary>
+        public List<double> ViTriSuonDe(bool cotHoi)
+        {
+            if (!CoSuonDe) return new();
+            var u = BuLong.Select(p => System.Math.Round(cotHoi ? p.Y : p.X, 1)).Distinct().OrderBy(v => v).ToList();
+            int n = u.Count;
+            if (n < 3 || n % 2 == 0) return new() { 0 };
+            return new() { (u[n / 2 - 1] + u[n / 2]) / 2, (u[n / 2] + u[n / 2 + 1]) / 2 };
+        }
         public string MoTa => LienKet == LienKetGoi.Ngam ? $"ngàm, {SoBuLong}M{DuongKinh:0}" : $"khớp, {SoBuLong}M{DuongKinh:0}";
     }
 
