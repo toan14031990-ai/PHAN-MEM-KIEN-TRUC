@@ -9,6 +9,10 @@ namespace NhaXuong.Core.QuyTac
     /// <summary>Bố trí cửa thoát hiểm dọc nhà, kể cả cửa người dùng kéo sang chỗ khác. Cửa sổ bố trí sau nên tự tránh.</summary>
     public sealed partial class BoTriKienTruc
     {
+        /// <summary>Cửa thoát hiểm nhường gian cho khu vệ sinh thì khoảng cách giữa hai cửa được quá giới hạn cấu hình chừng này lần.
+        /// Giới hạn đó để chia đều cửa; khoảng cách thoát nạn theo quy chuẩn kiểm tra riêng.</summary>
+        private const double NoiKhoangCua = 1.1;
+
         private void DatCuaThoat(BoTriCuaTuDong cfg, List<(double A, double B)> buoc, string nguon)
         {
             int n = Math.Max(1, (int)Math.Ceiling(L / cfg.CuaThoatHiem.KhoangCachToiDa - 1e-9));
@@ -23,7 +27,18 @@ namespace NhaXuong.Core.QuyTac
 
             void TuDat(Mat m, int thu)
             {
-                double muc = L * (2 * thu - 1) / (2 * n);
+                // Có khu vệ sinh chiếm gian của cửa thì ưu tiên chỗ mới vẫn cách cửa hai bên (hoặc đầu nhà) không quá giới hạn, không có mới lấy gian gần nhất.
+                if (_kq.KhuVeSinh.Any(k => k.Truc == m.Truc) && Thu(m, thu, true)) return;
+                Thu(m, thu, false);
+            }
+
+            double Muc(int thu) => L * (2 * thu - 1) / (2 * n);
+
+            bool Thu(Mat m, int thu, bool giuKhoang)
+            {
+                double muc = Muc(thu), gh = cfg.CuaThoatHiem.KhoangCachToiDa * NoiKhoangCua, nuaGian = buoc.Max(x => x.B - x.A) / 2;
+                // Cửa kế bên chưa đặt thì coi như lệch được nửa gian so với vị trí chia đều.
+                double Xa(double s, int k) => k < 1 ? s : k > n ? L - s : _kq.Cua.FirstOrDefault(c => c.SoThuTu == (m.Truc, k)) is { } c ? Math.Abs(c.Tam.X - s) : Math.Abs(Muc(k) - s) - nuaGian;
                 foreach (var (a, b) in buoc.OrderBy(x => Math.Abs((x.A + x.B) / 2 - muc)))
                 {
                     if (LyDoVuong(m, a, b, boWcTheoNguoi: true) != null) continue;
@@ -34,11 +49,18 @@ namespace NhaXuong.Core.QuyTac
                     // Bước đủ rộng: cửa đi đặt cạnh cột như bản vẽ mẫu, chừa giữa bước cho cửa sổ.
                     double tam = Lam50((fa + fb) / 2), canh = Lam50(Math.Max(fa + 500, a + 1050) + r / 2);
                     if (canh + r / 2 + 300 <= (a + b) / 2 - cfg.CuaSoDocNha.Rong / 2) tam = canh;
-                    // Khu vệ sinh theo số người chọn chỗ sau khi biết cửa, nên có thể chung gian với cửa: chỉ xét đúng chỗ cửa.
-                    if (Vuong(m, tam - r / 2, tam + r / 2)) continue;
-                    TaoCua(LoaiCua.CuaThoatHiem, r, cfg.CuaThoatHiem.Cao, 0, w, tam, 1, nguon, true, HuongMoCua.RaNgoai).SoThuTu = (m.Truc, thu);
-                    break;
+                    // Khu vệ sinh theo số người có thể chung gian với cửa: chỉ xét đúng chỗ cửa, vướng thì nép cửa về cột phía bên kia khu.
+                    var ung = new List<double> { tam };
+                    if (_kq.KhuVeSinh.Any(k => k.Truc == m.Truc && k.X1 > a && k.X0 < b)) { double ho = _q.GioiHanCua.KhoangHoMepCot + r / 2; ung.Add(Math.Ceiling(fa + ho)); ung.Add(Math.Floor(fb - ho)); }
+                    foreach (double s in ung)
+                    {
+                        if (Vuong(m, s - r / 2, s + r / 2) || _kq.KhuVeSinh.Any(k => k.Truc == m.Truc && k.X1 > s - r / 2 - BenCuaWc + 1 && k.X0 < s + r / 2 + BenCuaWc - 1)) continue;
+                        if (giuKhoang && (Xa(s, thu - 1) > gh || Xa(s, thu + 1) > gh)) continue;
+                        TaoCua(LoaiCua.CuaThoatHiem, r, cfg.CuaThoatHiem.Cao, 0, w, s, 1, nguon, true, HuongMoCua.RaNgoai).SoThuTu = (m.Truc, thu);
+                        return true;
+                    }
                 }
+                return false;
             }
         }
 
