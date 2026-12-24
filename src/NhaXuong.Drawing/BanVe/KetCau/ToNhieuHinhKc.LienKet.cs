@@ -188,7 +188,7 @@ namespace NhaXuong.Drawing.BanVe.KetCau
         {
             var td = dam.Td; double zt = dam.ZTren, zb = zt - td.H;
             // bản sàn BTCT (cắt)
-            ToChuNhat("KC-HATCH", dam.Y0, zt, dam.Y1, zt + KC.SanXuongDay, MauToMau.LuoiCheo, 0.5);
+            BeTongCat(new[] { (dam.Y0, zt), (dam.Y1, zt), (dam.Y1, zt + KC.SanXuongDay), (dam.Y0, zt + KC.SanXuongDay) });
             ChuNhat("KC-MONG", dam.Y0, zt, dam.Y1, zt + KC.SanXuongDay);
             var lk = HHK.LienKetDamSan(dam);
             double kepC(HinhHocKhungKc.CotVe? c) => HHK.TBich + (c?.Td.Tf ?? 12);

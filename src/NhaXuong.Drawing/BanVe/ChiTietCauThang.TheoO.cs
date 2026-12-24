@@ -138,7 +138,7 @@ namespace NhaXuong.Drawing.BanVe
 
         private const string LopVien = "KT-MC-CAT", LopManh = "KT-MC-MANH";
         /// <summary>Bê tông bị cắt: chấm đá, cùng cỡ mẫu trên giấy ở mọi hình.</summary>
-        private void BeTong(string lop, IEnumerable<(double U, double V)> d, double co = 0.022) => To(lop, d, MauToMau.BeTong, co);
+        private void BeTong(string lop, IEnumerable<(double U, double V)> d, double? co = null) => To(lop, d, MauToMau.BeTong, co ?? MauVatLieu.ChiTiet(1));
 
         /// <summary>Nét cắt lượn giữa hai điểm, thò ra mỗi đầu 1,5 mm giấy.</summary>
         private void NetCat(double u0, double v0, double u1, double v1)

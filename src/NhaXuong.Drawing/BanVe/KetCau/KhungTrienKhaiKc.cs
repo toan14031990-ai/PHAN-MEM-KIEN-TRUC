@@ -229,7 +229,7 @@ namespace NhaXuong.Drawing.BanVe.KetCau
             // Chân cột: vữa, bản đế, sườn đế, bu lông neo, cổ móng
             var cc = HH.ChanCotCua(td);
             double w = cc.BanDeH / 2;
-            ToChuNhat("KC-HATCH", c.Y - w, KC.ZMatMong, c.Y + w, KC.ZMatMong + Vua, MauToMau.LuoiCheo, 0.5);
+            VuaCat(c.Y - w, KC.ZMatMong, c.Y + w, KC.ZMatMong + Vua);
             VeChanCot(c.Y, cc, td, false, false);
             var mong = KC.LoaiMong.FirstOrDefault(m => m.ChanCot == cc) ?? KC.LoaiMong.FirstOrDefault();
             double sau = cc.ChieuDaiNeo + 150, co = Math.Max(w + 100, (mong?.CoBy ?? 0) / 2);

@@ -12,10 +12,10 @@ namespace NhaXuong.Drawing.BanVe
 {
     /// <summary>
     /// Chi tiết bao che mái theo tờ mẫu A01 "CHI TIẾT": mặt cắt máng thoát nước mái (máng tôn, thanh đỡ, thép đỡ, cổ ống, ống thoát),
-    /// tiết diện máng (có kích thước), nẹp đầu hồi, tiếp giáp tường gạch – tôn (tôn ngắt nước). Kích thước máng, ống, độ dốc, cao độ lấy theo mô hình.
+    /// tiết diện máng (có kích thước), nẹp đầu hồi, tiếp giáp tường gạch – tôn (tôn ngắt nước), cấu tạo nền tại chân tường. Kích thước máng, ống, độ dốc, cao độ lấy theo mô hình.
     /// Mỗi chi tiết một khung nhìn, hệ toạ độ cục bộ (mm thật), ghi chú dẫn ra một cột bên phải.
     /// </summary>
-    public sealed class ChiTietMai
+    public sealed partial class ChiTietMai
     {
         private readonly MoHinhDaDung _m;
         private readonly ChuanBanVe _c;
@@ -43,6 +43,7 @@ namespace NhaXuong.Drawing.BanVe
             ds.Add(m => NepDauHoi(S(m)));
             var tuong = _m.KienTruc.Tuong.Where(w => w.Loai == LoaiTuong.BaoChe && w.CaoXay > 0).OrderBy(w => w.CaoXay).FirstOrDefault();
             if (tuong != null) ds.Add(m => TiepGiapTuongTon(tuong, S(m)));
+            if (tuong != null && Mai.LopNen.Count > 0) ds.Add(m => NenChanTuong(tuong, S(m)));
             return ds;
         }
 
@@ -56,7 +57,7 @@ namespace NhaXuong.Drawing.BanVe
         {
             var ds = new List<Diem>();
             for (int i = 0; i + 1 < xy.Length; i += 2) ds.Add(new Diem(xy[i], xy[i + 1]));
-            h.Tt.Add(new ToMau("KT-MC-HATCH", ds, MauToMau.BeTong) { TyLeMau = 0.03 * h.S });
+            h.Tt.Add(new ToMau("KT-MC-HATCH", ds, MauToMau.BeTong) { TyLeMau = MauVatLieu.ChiTiet(h.S) });
         }
 
         /// <summary>Tấm bao che phía trên tường bao: tên ghi trên chi tiết và chiều dày vẽ (tôn vẽ theo chiều cao sóng).</summary>

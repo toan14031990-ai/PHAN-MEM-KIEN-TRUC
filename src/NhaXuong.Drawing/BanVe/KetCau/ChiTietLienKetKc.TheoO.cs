@@ -70,7 +70,7 @@ namespace NhaXuong.Drawing.BanVe.KetCau
             {
                 BeTongCat(new[] { (-co, duoi), (co, duoi), (co, 0.0), (-co, 0.0) });
                 Da("KC-MONG", new[] { (-co, duoi), (-co, 0.0), (co, 0.0), (co, duoi) }, false); NetCat(-co, co, duoi);
-                ToChuNhat("KC-HATCH", -cc.BanDeY / 2, 0, cc.BanDeY / 2, 50, MauToMau.LuoiCheo, 1.0); ChuNhat("KC-BANMA", -cc.BanDeY / 2, 0, cc.BanDeY / 2, 50);
+                VuaCat(-cc.BanDeY / 2, 0, cc.BanDeY / 2, 50); ChuNhat("KC-BANMA", -cc.BanDeY / 2, 0, cc.BanDeY / 2, 50);
                 ThepCat("KC-COT", -cc.BanDeY / 2, 50, cc.BanDeY / 2, v2);
                 CotNhinCanh(c, -c.H / 2, v2, dinh); NetCat(-c.H / 2, c.H / 2, dinh);
                 foreach (int s in new[] { -1, 1 })

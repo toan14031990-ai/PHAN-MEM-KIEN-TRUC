@@ -380,7 +380,7 @@ namespace NhaXuong.Drawing.BanVe
                     double a = c.KichThuocX / 2, b = c.KichThuocY / 2;
                     var d = new List<(double, double)> { (c.X - a, c.Y - b), (c.X + a, c.Y - b), (c.X + a, c.Y + b), (c.X - a, c.Y + b) };
                     Da("KT-COT", d);
-                    _to.Them(new ToMau("KT-MC-HATCH", d.Select(q => M(q.Item1, q.Item2)).ToList(), MauToMau.BeTong) { TyLeMau = 0.022 * _s });
+                    _to.Them(new ToMau("KT-MC-HATCH", d.Select(q => M(q.Item1, q.Item2)).ToList(), MauToMau.BeTong) { TyLeMau = MauVatLieu.ChiTiet(_s) });
                 }
             }
             foreach (var v in ds)
@@ -1037,7 +1037,7 @@ namespace NhaXuong.Drawing.BanVe
             {
                 double cos = Math.Cos(goc), tan = Math.Tan(goc);
                 // (4) Chân thang: limông tựa bản đế trên sàn BTCT, bulông nở.
-                To("KT-MC-HATCH", new[] { (-200.0, -300.0), (L, -300.0), (L, 0.0), (-200.0, 0.0) }, MauToMau.BeTong, 0.022);
+                To("KT-MC-HATCH", new[] { (-200.0, -300.0), (L, -300.0), (L, 0.0), (-200.0, 0.0) }, MauToMau.BeTong, MauVatLieu.ChiTiet(1));
                 Da("KT-MC-CAT", new[] { (-200.0, -300.0), (L, -300.0), (L, 0.0), (-200.0, 0.0) });
                 ChuNhat("KT-KETCAU", -20, 0, 260, 12);
                 var a0 = (0.0, 12.0); var a1 = (L - 100, 12 + (L - 100) * tan);

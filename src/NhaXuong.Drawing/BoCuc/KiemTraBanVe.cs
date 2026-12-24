@@ -80,7 +80,7 @@ namespace NhaXuong.Drawing.BoCuc
                 var hb = Hop.BaoQuanh(b);
                 if (hb.XMin < khung.XMin || hb.YMin < khung.YMin || hb.XMax > khung.XMax || hb.YMax > khung.YMax)
                     loi.Add($"Hatch lớp {h.Lop} tràn khung tại {b[0]}");
-                if (h.Mau is not (MauToMau.Dac or MauToMau.BeTong) && h.TyLeMau < 0.3 * to.TyLe)
+                if (h.Mau != MauToMau.Dac && !MauVatLieu.Co(h.Mau) && h.TyLeMau < 0.3 * to.TyLe)
                     loi.Add($"Hatch lớp {h.Lop} nét quá dày đặc ({h.TyLeMau / to.TyLe:0.00} mm trên giấy) tại {b[0]}");
             }
 
@@ -115,7 +115,7 @@ namespace NhaXuong.Drawing.BoCuc
                     var (hj, bj) = hatchMd[j];
                     if (bi.Cat(bj, dsH) && DaGiac.Chong(hi.Bien, hj.Bien, dsH)) loi.Add($"Hatch {hi.Lop} chồng lên hatch {hj.Lop} tại {bi.Tam}");
                 }
-                if (hi.Mau != MauToMau.BeTong && !hi.TruocCua) // sàn bị cắt nằm trước cửa nhìn thấy phía sau là đúng
+                if (!MauVatLieu.Co(hi.Mau) && !hi.TruocCua) // sàn bị cắt nằm trước cửa nhìn thấy phía sau là đúng
                 foreach (var (pc, bc) in loCua)
                     if (bi.Cat(bc, dsH) && DaGiac.Chong(hi.Bien, pc.Dinh, dsH)) loi.Add($"Hatch {hi.Lop} phủ lên lỗ cửa tại {bc.Tam}");
             }
