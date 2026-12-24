@@ -170,6 +170,40 @@ namespace NhaXuong.Core.KetCau
         /// <summary>Toạ độ bu lông so với tâm cột (X dọc nhà, Y ngang nhà), mm.</summary>
         public List<(double X, double Y)> BuLong { get; set; } = new();
         public bool CoSuonDe { get; set; }
+        /// <summary>Sườn đế ngoài cánh cột: dày, cao; đặt giữa các bu lông mỗi phía (<see cref="SuonNgang"/>).</summary>
+        public double SuonDay { get; set; } = 12;
+        public double SuonCao { get; set; } = 250;
+        /// <summary>Số sườn ngang mỗi bên bụng cột (giữa hai cánh), cùng chiều dày, chiều cao với sườn đế.</summary>
+        public int SoSuonBung { get; set; }
+        /// <summary>Đường hàn cánh cột – bản đế (0: hàn ngấu hoàn toàn) và sườn – bản đế, mm.</summary>
+        public double HanCanh { get; set; } = 8;
+        public double HanSuon { get; set; } = 6;
+        /// <summary>Chốt chịu cắt hàn dưới bản đế (rộng × cao × dày), 0 nếu không cần.</summary>
+        public double ChotRong { get; set; }
+        public double ChotCao { get; set; }
+        public double ChotDay { get; set; }
+        public bool CoChot => ChotDay > 0 && ChotCao > 0;
+        /// <summary>Đã tính theo phản lực chân cột (TCVN 5575 / 5574); false là lấy theo cấu tạo.</summary>
+        public bool DaTinh { get; set; }
+        public double HeSoSuDung { get; set; }
+        /// <summary>true: h của cột nằm theo phương X (cột hồi đặt xoay); BanDeX và BuLong đã xoay sẵn theo mặt bằng.</summary>
+        public bool Xoay { get; set; }
+        /// <summary>Kích thước bản đế và bu lông theo trục cột: B theo bề rộng cánh, H theo chiều cao tiết diện.</summary>
+        public double BanDeB => Xoay ? BanDeY : BanDeX;
+        public double BanDeH => Xoay ? BanDeX : BanDeY;
+        public List<(double B, double H)> BuLongCot => BuLong.Select(p => Xoay ? (p.Y, p.X) : (p.X, p.Y)).ToList();
+        /// <summary>Vị trí các sườn đế theo phương b (so với tim cột): giữa hai bu lông kề nhau.</summary>
+        public List<double> SuonNgang
+        {
+            get
+            {
+                if (!CoSuonDe) return new List<double>();
+                var u = BuLongCot.Select(p => System.Math.Round(p.B, 1)).Distinct().OrderBy(x => x).ToList();
+                return u.Count < 2 ? new List<double> { 0 } : u.Skip(1).Select((x, i) => (x + u[i]) / 2).ToList();
+            }
+        }
+        /// <summary>Vị trí sườn bụng theo phương h (so với tim cột) khi chiều cao lòng cột là <paramref name="hw"/>.</summary>
+        public List<double> SuonBungTai(double hw) => Enumerable.Range(1, SoSuonBung).Select(i => -hw / 2 + hw * i / (SoSuonBung + 1)).ToList();
         public string MoTa => LienKet == LienKetGoi.Ngam ? $"ngàm, {SoBuLong}M{DuongKinh:0}" : $"khớp, {SoBuLong}M{DuongKinh:0}";
     }
 
@@ -225,6 +259,9 @@ namespace NhaXuong.Core.KetCau
         public double ZChan { get; set; }
         public double ZDinh { get; set; }
         public LienKetGoi Chan { get; set; }
+        /// <summary>Bản đế, bu lông neo của chính cột này, toạ độ theo mặt bằng (X dọc nhà, Y ngang nhà); null với cột BTCT.
+        /// Mọi bản vẽ và mô hình 3D lấy từ đây.</summary>
+        public ChanCotKc? ChanCot { get; set; }
         public double ChieuDai => ZDinh - ZChan;
     }
 

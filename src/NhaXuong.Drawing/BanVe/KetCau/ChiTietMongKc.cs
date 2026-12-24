@@ -150,6 +150,13 @@ namespace NhaXuong.Drawing.BanVe.KetCau
                 if (cc != null)
                 {
                     double l = cc.ChieuDaiNeo, v2 = coTop + 50 + cc.BanDeDay; var td = CotCua(t); double hc = t.CotBy / 2, tf = td?.Tf ?? 12;
+                    if (cc.CoSuonDe && td != null)
+                    {
+                        double hs = Math.Min(cc.SuonCao, zTop - v2 - 20);
+                        foreach (int s in new[] { -1, 1 }) Da("KC-BANMA", new[] { (cy0 + s * hc, v2 + hs), (cy0 + s * (hc + 20), v2 + hs), (cy0 + s * cc.BanDeY / 2, v2 + Math.Min(60, hs)), (cy0 + s * cc.BanDeY / 2, v2) }, false);
+                        foreach (var u in cc.SuonBungTai(td.H - 2 * td.Tf)) ChuNhat("KC-BANMA", cy0 + u - cc.SuonDay / 2, v2, cy0 + u + cc.SuonDay / 2, v2 + hs);
+                    }
+                    if (cc.CoChot) ThepCat("KC-BANMA", cy0 - (cc.Xoay ? cc.ChotRong : cc.ChotDay) / 2, coTop + 50 - cc.ChotCao, cy0 + (cc.Xoay ? cc.ChotRong : cc.ChotDay) / 2, coTop + 50);
                     foreach (var u in cc.BuLong.Select(p => p.Y).Distinct().OrderBy(y => y))
                     {
                         double day = Math.Max(coTop - l, zb + 60);
@@ -230,7 +237,7 @@ namespace NhaXuong.Drawing.BanVe.KetCau
                 "Thép đáy hai phương (1)(2) đặt lưới (mặt bằng chỉ vẽ một góc), đầu thanh bẻ móc 10Φ; thép cổ (3) chân bẻ 20Φ tựa lên lưới đáy; đai cổ (4) a150.",
                 Thep ? $"Bu lông neo đặt bằng khung định vị (dưỡng) trước khi đổ bê tông cổ móng; sai số tim ≤ 3 mm, cao độ đầu bu lông ±5 mm." : "Cột BTCT: thép chờ cột neo vào cổ móng ≥ 30Φ, nối chồng với thép cột.",
                 KC.MongDaTinh
-                    ? "Hố móng đào đến cao độ đáy lót; gặp nền khác mô tả địa chất thì báo thiết kế. Kích thước, thép đáy theo thuyết minh tính toán móng; thép cổ móng, bu lông neo theo cấu tạo."
+                    ? "Hố móng đào đến cao độ đáy lót; gặp nền khác mô tả địa chất thì báo thiết kế. Kích thước, thép đáy theo thuyết minh tính toán móng; thép cổ móng theo cấu tạo" + (KC.LoaiMong.Any(t => t.ChanCot?.DaTinh == true) ? "; bản đế, bu lông neo theo thuyết minh tính toán chân cột." : "; bu lông neo theo cấu tạo.")
                     : "Hố móng đào đến cao độ đáy lót; gặp nền khác mô tả địa chất thì báo thiết kế. Kích thước là SƠ BỘ, kiểm tra lại với nội lực chân cột của bộ giải.",
             }));
             return ds;

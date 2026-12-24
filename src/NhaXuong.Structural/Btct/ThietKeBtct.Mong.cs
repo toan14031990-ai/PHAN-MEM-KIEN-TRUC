@@ -4,7 +4,9 @@ using System.Linq;
 using NhaXuong.Core.CauHinh;
 using NhaXuong.Core.KetCau;
 using NhaXuong.Core.MoHinh;
+using NhaXuong.Structural.CauHinh;
 using NhaXuong.Structural.NoiLuc;
+using NhaXuong.Structural.ThietKeThep;
 
 namespace NhaXuong.Structural.Btct
 {
@@ -23,6 +25,70 @@ namespace NhaXuong.Structural.Btct
 
         private static string TenLoaiCot(LoaiCot l) => l switch { LoaiCot.Bien => "cột biên", LoaiCot.Giua => "cột giữa", LoaiCot.Hoi => "cột hồi", _ => "cột văn phòng" };
 
+        /// <summary>Chân cột thép (bản đế, bu lông neo) theo loại cột – ghi vào ketCau.chanCotThep.</summary>
+        public Dictionary<LoaiCot, KetQuaChanCot> ChanCotTheoLoaiCot { get; } = new();
+
+        /// <summary>Tính bản đế, bu lông neo cho mỗi loại cột thép theo phản lực mọi tổ hợp tính toán của mọi khung.</summary>
+        private void ThietKeChanCot()
+        {
+            var kc = M.KetCau;
+            var ch = CauHinhThietKeThep.MacDinh();
+            var tai = new Dictionary<LoaiCot, List<TaiChanCot>>(); var viTri = new Dictionary<LoaiCot, HashSet<string>>();
+            foreach (var (ten, k, g, _) in Khung)
+            {
+                var sd = k.SoDo; var maCase = g.KetQua.Select(x => x.Ma).ToList();
+                foreach (var nut in sd.Nut.Where(n => n.Goi != LoaiGoi.Khong))
+                {
+                    var pt = k.PhanTu.FirstOrDefault(p => p.Thanh.Count > 0 && sd.Thanh[p.Thanh[0]].NutDau == nut.So);
+                    if (pt == null || LoaiCotCua(k, pt) is not LoaiCot lc || lc == LoaiCot.VanPhong) continue;
+                    if (!tai.TryGetValue(lc, out var ds)) { tai[lc] = ds = new(); viTri[lc] = new(); }
+                    viTri[lc].Add($"{ten}/{pt.Ma}");
+                    // Cột hồi: lực cắt do gió lên tường hồi (ngoài mặt phẳng khung), hai đầu khớp nên V = qH/2, kể vào mọi tổ hợp
+                    double vGio = 0;
+                    if (lc == LoaiCot.Hoi && KqTai.Gio is { } gio)
+                    {
+                        var ys = k.PhanTu.Where(x => x.Loai is "Cot" or "CotHoi" && Math.Abs(x.Z0 - pt.Z0) < 1e-3).Select(x => x.Y0).OrderBy(y => y).ToList(); int i0 = ys.IndexOf(pt.Y0);
+                        double bRong = ((i0 + 1 < ys.Count ? ys[i0 + 1] : pt.Y0) - (i0 > 0 ? ys[i0 - 1] : pt.Y0)) / 2;
+                        vGio = gio.WDonVi * gio.GammaF * (Math.Abs(gio.CeD90) + Math.Max(Math.Abs(gio.CiAm), Math.Abs(gio.CiDuong))) * bRong * (pt.Z1 - pt.Z0) / 2;
+                    }
+                    foreach (var th in sd.ToHop.Where(t => t.TinhToan))
+                    {
+                        double ry = 0, rz = 0, rm = 0;
+                        foreach (var kv in th.HeSo)
+                        {
+                            int c = maCase.IndexOf(kv.Key);
+                            if (c < 0 || !g.KetQua[c].PhanLuc.TryGetValue(nut.So, out var r)) continue;
+                            ry += kv.Value * r[0]; rz += kv.Value * r[1]; rm += kv.Value * r[2];
+                        }
+                        ds.Add(new TaiChanCot($"{ten}/{pt.Ma}/{th.Ma}", rz, -rm, Math.Sqrt(ry * ry + vGio * vGio)));
+                    }
+                }
+            }
+            double sau = kc.ZMatMong - kc.ZDayMong - 100;
+            foreach (var lc in tai.Keys.OrderBy(x => x))
+            {
+                var td = lc switch { LoaiCot.Bien => kc.CotBien, LoaiCot.Giua => kc.CotGiua, _ => kc.CotHoi };
+                bool ngam = lc != LoaiCot.Hoi && kc.ChanCot == LienKetGoi.Ngam;
+                var kq = new TinhChanCot(td, ngam, _ct.CauTruc.Count > 0, Kq.BtMong, sau, tai[lc], ch)
+                    .ThietKe(lc == LoaiCot.Hoi ? ch.ChanCot.DuongKinhNhoNhatCotHoi : ch.ChanCot.DuongKinhNhoNhat, ch.ChanCot.DayNhoNhat);
+                if (kq == null)
+                {
+                    Kq.CanhBao.Add($"Chân cột {TenLoaiCot(lc)} {td.Ten}: không có phương án bản đế, bu lông neo nào trong thư viện đạt với bê tông móng {Kq.BtMong.Cap} và chiều sâu móng hiện tại; giữ theo cấu tạo, CHƯA ĐẠT. Kỹ sư tăng cấp bê tông, chiều sâu móng hoặc đổi giải pháp chân cột.");
+                    Kq.Bang.Add(new DongTongHop("Chân cột", TenLoaiCot(lc), string.Join(", ", viTri[lc].Select(x => x.Split('/')[1]).Distinct()), "theo cấu tạo", "–", 99, "không có phương án", "KHÔNG ĐẠT"));
+                    Kq.ChanCotKhongDat = true;
+                    continue;
+                }
+                var tm = kq.Tm;
+                tm.Ma = $"CC-{lc}"; tm.Ten = $"Chân {TenLoaiCot(lc)} {td.Ten}";
+                tm.ViTri = $"{viTri[lc].Count} vị trí ({string.Join(", ", viTri[lc].Select(x => x.Split('/')[1]).Distinct())}) trên {viTri[lc].Select(x => x.Split('/')[0]).Distinct().Count()} khung";
+                ChanCotTheoLoaiCot[lc] = kq;
+                Kq.ChanCot.Add(tm);
+                Kq.Bang.Add(new DongTongHop("Chân cột", tm.Ten, tm.ViTri, tm.TietDien, tm.CotThep, TinhChanCot.KhaiBao(lc, kq).HeSoSuDung ?? 0, tm.NoiLucChiPhoi, tm.KetLuan));
+            }
+        }
+
+        public List<ChanCotKhaiBao> KhaiBaoChanCot() => ChanCotTheoLoaiCot.Select(kv => TinhChanCot.KhaiBao(kv.Key, kv.Value)).ToList();
+
         /// <summary>Thiết kế móng theo phản lực chân cột của mọi khung ngang (bao các tổ hợp), một loại móng cho mỗi loại cột.</summary>
         private void ThietKeMong()
         {
@@ -34,6 +100,7 @@ namespace NhaXuong.Structural.Btct
             string ccDat = dc?.ModunBienDang != null ? "người dùng nhập (thietKeBtct.diaChat)" : "GIẢ ĐỊNH theo cấu hình – cần số liệu khảo sát";
             if (dc?.ModunBienDang == null) Kq.CanhBao.Add($"Móng: chưa nhập mô đun biến dạng nền (thietKeBtct.diaChat.modunBienDang); lún tính với E0 = {Dd.S(e0, "0")} kPa giả định.");
             var nhom = new Dictionary<LoaiCot, (DauVaoMong V, List<string> ViTri)>();
+            if (!LaBtct) ThietKeChanCot();
             foreach (var (ten, k, g, _) in Khung)
             {
                 var sd = k.SoDo;
@@ -48,6 +115,13 @@ namespace NhaXuong.Structural.Btct
                     {
                         var mong = kc.Mong.Where(m => m.LoaiCot == lc).Select(m => kc.TimLoaiMong(m.Ma)).FirstOrDefault(m => m != null);
                         double coL = mong != null && mong.CoBy > 0 ? mong.CoBy / 1000 : 0.6, coB = mong != null && mong.CoBx > 0 ? mong.CoBx / 1000 : 0.6;
+                        if (ChanCotTheoLoaiCot.TryGetValue(lc.Value, out var chan))
+                        {
+                            // Cổ móng theo bản đế vừa tính; cột hồi đặt xoay nên h nằm theo phương X.
+                            double Co(double canh) => Math.Ceiling((canh + 2 * _qkc.Mong.CoMongThemThep) / 50 - 1e-9) * 0.05;
+                            bool xoay = lc == LoaiCot.Hoi; var pa = chan.PhuongAn;
+                            coL = Co(xoay ? pa.B : pa.H); coB = Co(xoay ? pa.H : pa.B);
+                        }
                         var dv = new DauVaoMong
                         {
                             Ma = "M-" + lc, CoL = coL, CoB = coB, D = -zDay, R = R, CanCuR = kc.CanCuSucChiuTai, E0 = e0, GammaDat = gam, CanCuDat = ccDat,

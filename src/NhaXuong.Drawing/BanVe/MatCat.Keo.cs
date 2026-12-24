@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Globalization;
 using System.Linq;
+using NhaXuong.Core.KetCau;
 using NhaXuong.Core.QuyTac;
 using NhaXuong.Drawing.BoCuc;
 using NhaXuong.Drawing.TrungGian;
@@ -172,13 +173,12 @@ namespace NhaXuong.Drawing.BanVe
                         Chen("NX_KEO_COT_TREN", NuaPhai(HinhKeoMau.DinhTren, false), P(US(y), zt), h, 0);
                         Chen("NX_KEO_COT_DUOI", NuaPhai(HinhKeoMau.DinhDuoi, true), P(US(y), zd), h, 0);
                     }
-                foreach (var c in cot) VeChanCotThep(US(c.SA), US(c.SB));
             }
             VeXaGo(TrongKhoang);
         }
 
         /// <summary>Đầu kèo trên cột biên: bản đế, vữa đệm, bản bịt đầu, sườn xiên như mẫu; cột giữa: bản đế trên đầu cột.</summary>
-        private void VeDauKeo(List<(double SA, double SB, double Z0, double Z1, string Ma)> cot)
+        private void VeDauKeo(List<(double SA, double SB, double Z0, double Z1, string Ma, ChanCotKc? De, TietDienKc? Td, bool TheoB)> cot)
         {
             void De(double ya, double yb, double z)
             {
@@ -274,13 +274,13 @@ namespace NhaXuong.Drawing.BanVe
             return k;
         }
 
-        /// <summary>Chân cột thép: bản đế trên mặt nền và hai hàng bu lông neo trong lòng cột.</summary>
-        private void VeChanCotThep(double a, double b)
+        /// <summary>Chân cột thép theo mô hình kết cấu: thân cột xuống tới bản đế dưới nền, sườn, bu lông neo chôn trong cổ móng.</summary>
+        private void VeChanCotThep(double a, double b, ChanCotKc cc, TietDienKc td, bool theoB)
         {
-            double u0 = Math.Min(a, b), u1 = Math.Max(a, b);
-            HinhChuNhat("KT-KETCAU", u0 - 25, 0, u1 + 25, DayDe);
-            double mep = Math.Min(90, (u1 - u0) / 4);
-            ChenNeo(P(u0 + mep, DayDe), 1); ChenNeo(P(u1 - mep, DayDe), -1);
+            double tim = (a + b) / 2, z = _m.KetCau.ZMatMong, zd = z + HinhChanCot.CaoBanDe(cc);
+            foreach (var u in new[] { a, b }) Duong("KT-KETCAU", P(u, zd), P(u, 0));
+            foreach (var n in HinhChanCot.Ve(cc, td, theoB, false))
+                DaTuyen(n.Phan switch { HinhChanCot.Phan.Tim => "KT-MD-TRUC", HinhChanCot.Phan.Vua => "KT-MC-THAY", _ => "KT-KETCAU" }, n.Diem.Select(p => P(tim + p.U, z + p.V)).ToList(), n.Kin);
         }
 
         /// <summary>Hình mối nối đỉnh bỏ sườn phía cột: chỉ giữ sườn phía kèo; bỏ luôn phần nhô trên cánh kèo khi <paramref name="duoi"/> = false.</summary>
