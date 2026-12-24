@@ -40,7 +40,7 @@
     }
   },
   "tietDien": {
-    "truNocGio": { "h": 160, "b": 100, "nguon": "sơ bộ I160×100 cho trụ, kèo nóc của nóc gió: chiều cao 160 theo bản vẽ mẫu khung K3, bề rộng cánh giả định" },
+    "truNocGio": { "h": 150, "b": 75, "nguon": "thép hình I150x75x5x7 cho trụ, kèo nóc của nóc gió" },
     "doCuaTroi": { "h": 200, "b": 100, "nguon": "sơ bộ I200×100 tổ hợp cho đố và kèo cửa trời (nhịp 2–4 m)" },
     "damSanBtct": { "b": 220, "tyLeNhip": 12, "hMin": 300, "boiSo": 50, "nguon": "sơ bộ dầm sàn BTCT h = L/12 (≥ 300, làm tròn 50 mm), b = 220" },
     "dungNach": true,

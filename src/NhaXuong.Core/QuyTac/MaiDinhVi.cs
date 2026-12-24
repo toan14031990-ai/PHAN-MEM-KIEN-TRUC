@@ -80,6 +80,11 @@ namespace NhaXuong.Core.QuyTac
         public double ZDinh { get; set; }
         /// <summary>Mái cửa trời vươn ra ngoài lá chớp mỗi bên, mm.</summary>
         public double Vuon { get; set; } = 300;
+        /// <summary>Thép hình khung nóc gió (chỉ dùng khi là nóc gió).</summary>
+        public ThepNocGio Thep { get; set; } = ThepNocGio.Nhe;
+        /// <summary>Bề dày, bề rộng cánh xà gồ C180 đỡ tôn nóc gió, mm.</summary>
+        public double DayXaGo { get; set; } = 2;
+        public double CanhXaGo { get; set; } = 50;
     }
 
     public sealed class TamLaySangDinhVi

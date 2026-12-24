@@ -446,7 +446,7 @@ namespace NhaXuong.Drawing.BanVe
             if (mai.CuaTroi.Count > 0)
             {
                 var c = mai.CuaTroi[0];
-                GhiChu(c.Loai == LoaiThongGioMai.NocGio ? $"Nóc gió: trụ, kèo nóc I{HinhNocGio.CaoThep:0}; mái và diềm tôn so le; họng rộng {c.Rong:0}, cao hơn mái chính {c.Cao:0}" : $"{c.Ten}: {_m.QuyTacKienTruc.VatLieuCua(LoaiCua.CuaTroi).ToLowerInvariant()}, cao {c.Cao:0}, rộng {c.Rong:0}",
+                GhiChu(c.Loai == LoaiThongGioMai.NocGio ? $"Nóc gió: trụ, kèo nóc {c.Thep.Ten}; mái và diềm tôn so le; họng rộng {c.Rong:0}, cao hơn mái chính {c.Cao:0}" : $"{c.Ten}: {_m.QuyTacKienTruc.VatLieuCua(LoaiCua.CuaTroi).ToLowerInvariant()}, cao {c.Cao:0}, rộng {c.Rong:0}",
                     _ngang ? mai.CuaTroi.OrderByDescending(x => US(x.YTim)).Select(x => P(US(x.YTim) + Math.Abs(x.Rong) / 2, (x.ZChan + x.ZDiem) / 2)).Distinct() : Enumerable.Range(1, 6).Select(k => P(US(Math.Max(c.X0, c.X1) - Math.Abs(c.X1 - c.X0) * k / 12), (c.ZChan + c.ZDinh) / 2)));
             }
             if (VanPhongCat is (double v0, double v1) && _m.CongTrinh.KhoiVanPhong is KhoiVanPhong kvp && kvp.SoTang > 1)
@@ -943,11 +943,11 @@ namespace NhaXuong.Drawing.BanVe
                     {
                         // Mái nóc bị cắt, nhìn thấy trụ từng khung, đỉnh tôn chân và chân diềm treo phía sau.
                         var g = HinhNocGio.Dung(c, mai);
-                        double zt = c.ZDinh - mai.DoDoc / 100 * Math.Abs(_cat - c.YTim), hKeo = HinhNocGio.CaoThep / mai.CosAlpha, zk = zt - mai.DayMaiDung;
+                        double zt = c.ZDinh - mai.DoDoc / 100 * Math.Abs(_cat - c.YTim), hKeo = c.Thep.H / mai.CosAlpha, zk = zt - mai.DayMaiDung;
                         HinhChuNhat("KT-MAI-VIEN", a, zt - tonDay, b, zt);
                         foreach (var x in _m.KetCau.KhungNgang.Select(k => k.X).Where(x => x > c.X0 - 1000 && x < c.X1 + 1000).GroupBy(Math.Round).Select(q => q.First()))
                         {
-                            double u = US(x), rc = HinhNocGio.RongCanh / 2;
+                            double u = US(x), rc = c.Thep.B / 2;
                             HinhChuNhat("KT-KETCAU", u - rc, zk - hKeo, u + rc, zk);
                             if (Math.Abs(_cat - c.YTim) < HinhNocGio.TimTru(c)) HinhChuNhat("KT-MC-THAY", u - rc, mai.Zt(c.YTim + HinhNocGio.TimTru(c)), u + rc, zk - hKeo);
                         }
