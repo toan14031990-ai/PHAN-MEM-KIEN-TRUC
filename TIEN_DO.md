@@ -1148,4 +1148,7 @@ Lệnh mới `nhaxuong revit`. 712/712 test đạt. Chi tiết, mục còn mở:
 - Trang gọn có ô "Nóc gió trên đỉnh mái: Có / Không". Mẫu trong thư viện và nhà dựng nhanh mặc định có; tệp cũ giữ nguyên lựa chọn đã lưu.
   Tệp cũ chỉ ghi `khoiNha.cuaTroi: true` (không ghi loại) nay ra nóc gió; muốn lá chớp như trước thì chọn loại `CuaTroi`.
 - Tải trọng và sơ đồ tính dùng đúng vị trí trụ; dự toán tính tôn mái nóc, diềm, tôn chân.
-- Giả định: bề rộng cánh I160 lấy sơ bộ 100 (bản mẫu không ghi). Chưa có: nóc gió trong IFC / Revit, tờ chi tiết liên kết và khối lượng thép của khung nóc gió.
+- Giả định: bề rộng cánh I160 lấy sơ bộ 100 (bản mẫu không ghi). Bu lông, bản thép, đường hàn của khung nóc gió là cấu tạo sơ bộ (bản mẫu không ghi), chưa kiểm tra bền; chưa có giằng dọc giữa các khung nóc gió.
+- Tờ `KC-CT-NOC-GIO`: khung nóc gió, chi tiết 9 (chân trụ), 10 (đỉnh kèo nóc), 11 (xà gồ đỡ tôn), bảng thép một khung. Nguồn số liệu: `NocGioKc.cs`.
+- Thép nóc gió (thanh, bản, xà gồ, bu lông) vào bảng thống kê KC và dự toán; bu lông không tách dòng riêng trong dự toán.
+- IFC và kế hoạch Revit có khung, xà gồ, tôn nóc gió (mã `NOCGIO/…`); mặt mái chính khoét họng. Kế hoạch Revit mới tự kiểm tra trên máy, chưa dựng thử trong Revit.

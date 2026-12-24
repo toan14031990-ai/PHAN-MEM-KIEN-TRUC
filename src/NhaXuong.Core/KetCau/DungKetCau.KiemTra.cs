@@ -231,6 +231,9 @@ namespace NhaXuong.Core.KetCau
             if (_m.GiangMaiDs.Count > 0) ds.Add(new DongThepHinh("Mái", "Giằng mái", _m.GiangMai.Ten, _m.GiangMaiDs.Count, Math.Round(_m.GiangMaiDs.Average(x => x.ChieuDai)), _m.GiangMai.KgM));
             foreach (var g in _m.ThanhChongDs.GroupBy(x => x.Loai))
                 ds.Add(new DongThepHinh("Mái", Viet(g.Key.ToLowerInvariant()), _m.ThanhChong.Ten, g.Count(), Math.Round(g.Average(x => x.ChieuDai)), _m.ThanhChong.KgM));
+            // Các nóc gió giống nhau (nhà nhiều nóc) gộp một dòng.
+            foreach (var g in _m.NocGio.SelectMany(n => n.ThongKe()).GroupBy(d => (d.CauKien, d.TietDien, L: d.SoLuong == 1 ? 0 : d.DaiMotCk)))
+                ds.Add(g.Key.L == 0 ? g.First() with { DaiMotCk = g.Sum(d => d.DaiMotCk) } : g.First() with { SoLuong = g.Sum(d => d.SoLuong) });
             ds.Add(new DongThepHinh("Tường", "Xà gồ tường (ΣL)", _m.XaGoTuong.Ten, 1, _m.XaGoTuongDs.Sum(x => x.S1 - x.S0), _m.XaGoTuong.KgM));
             foreach (var g in _m.GiangCotDs.GroupBy(x => x.TietDien.Ten))
                 ds.Add(new DongThepHinh("Tường", "Giằng cột", g.Key, g.Count(), Math.Round(g.Average(x => x.ChieuDai)), g.First().TietDien.KgM));

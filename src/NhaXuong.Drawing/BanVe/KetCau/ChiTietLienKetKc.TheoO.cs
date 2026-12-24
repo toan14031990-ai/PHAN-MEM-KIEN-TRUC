@@ -12,7 +12,7 @@ namespace NhaXuong.Drawing.BanVe.KetCau
     public sealed partial class ChiTietLienKetKc
     {
         /// <summary>Khổ lớn: chữ số kích thước 2,2 mm cho cân với chữ ghi chú 2,5 mm.</summary>
-        private static ChuanBanVe ChuLon(ChuanBanVe c, TuyChonMatBang? tc)
+        internal static ChuanBanVe ChuLon(ChuanBanVe c, TuyChonMatBang? tc)
         {
             if ((tc?.KhoGiay ?? "A1") is not ("A0" or "A1" or "A2") || c.CoChu.KichThuoc >= 2.2) return c;
             var r = c.SaoChep(); r.CoChu.KichThuoc = 2.2;

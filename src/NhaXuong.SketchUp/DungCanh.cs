@@ -26,6 +26,8 @@ namespace NhaXuong.SketchUp
         {
             _m = m; _chuan = chuan; _mau = mau;
             _m3 = DungMoHinh3D.Dung(m);
+            // Nóc gió dựng riêng ở NocGio(): có cánh, bụng, sóng tôn.
+            _m3.PhanTu.RemoveAll(p => p.Nhom is NhomPhanTu.KhungNocGio or NhomPhanTu.XaGoNocGio or NhomPhanTu.TonNocGio);
             _tuong = m.KienTruc.Tuong.GroupBy(w => w.Ma).ToDictionary(g => g.Key, g => g.First());
         }
 
@@ -465,7 +467,7 @@ namespace NhaXuong.SketchUp
                 kh.Khoi.Add(CanhSketchUp.Keo("Bụng", thep, new[] { a0, a1, a2, a3 }.Select(p => D(p, -tw / 2)), new Diem3(tw, 0, 0)));
             }
             var khuon = _c.Gop(kh);
-            foreach (var x in _m.KetCau.KhungNgang.Select(k => k.X).Where(x => x > c.X0 - 1000 && x < c.X1 + 1000).GroupBy(Math.Round).Select(g => g.First()))
+            foreach (var x in NocGioKc.KhungDo(c, _m.KetCau.KhungNgang))
                 _c.Dat(khuon, "Kèo, dầm mái", "Khung nóc gió", new Diem3(x, c.YTim, c.ZChan));
 
             var xg = new KhuonSk { Ten = $"Xà gồ nóc gió dài {L:0}" };

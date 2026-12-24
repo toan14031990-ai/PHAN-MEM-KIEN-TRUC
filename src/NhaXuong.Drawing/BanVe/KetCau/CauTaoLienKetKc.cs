@@ -34,7 +34,7 @@ namespace NhaXuong.Drawing.BanVe.KetCau
         public const double KeoDaiDuoi = 80;
 
         /// <summary>Chiều dài bu lông: tập bản kẹp + 2 long đen + đai ốc 0,8d + 3 bước ren, làm tròn lên 10.</summary>
-        public static double ChieuDaiBuLong(double kep, double d) => Math.Ceiling((kep + 2 * 4 + 0.8 * d + 3 * 2.5) / 10) * 10;
+        public static double ChieuDaiBuLong(double kep, double d) => Core.KetCau.BuLongKc.ChieuDai(kep, d);
 
         /// <summary>Tên bu lông kiểu bản vẽ: M20x80.</summary>
         public static string TenBuLong(double d, double l) => $"M{d:0}x{l:0}";

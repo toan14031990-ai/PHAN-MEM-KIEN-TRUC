@@ -37,6 +37,7 @@ namespace NhaXuong.Core.KetCau
             d.CotVaDamCauTruc();
             d.XaGo();
             d.Giang();
+            d.NocGio();
             d.VanPhong();
             d.NhieuTang();
             d.Mong();
@@ -44,6 +45,12 @@ namespace NhaXuong.Core.KetCau
             d.ThongKe();
             d.KiemTra();
             return d._m;
+        }
+
+        private void NocGio()
+        {
+            foreach (var c in Mai.CuaTroi.Where(c => c.Loai == LoaiThongGioMai.NocGio))
+                _m.NocGio.Add(NocGioKc.Dung(c, Mai, _m, _q.ChanCot.MacBuLongLienKet));
         }
 
         private MoHinhMai Mai => _kt.Mai;

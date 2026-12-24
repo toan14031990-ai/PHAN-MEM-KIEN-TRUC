@@ -30,8 +30,8 @@ namespace NhaXuong.Drawing.BanVe.KetCau
     public sealed class SoDoKhungNgang : ToNhieuHinhKc
     {
         public const string TenBanVe = "SƠ ĐỒ KHUNG NGANG";
-        private readonly string _toChiTiet;
-        public SoDoKhungNgang(MoHinhDaDung m, ChuanBanVe c, TuyChonMatBang? tc, string toChiTiet) : base(m, c, tc) { _toChiTiet = toChiTiet; }
+        private readonly string _toChiTiet, _toNocGio;
+        public SoDoKhungNgang(MoHinhDaDung m, ChuanBanVe c, TuyChonMatBang? tc, string toChiTiet, string toNocGio = "") : base(m, c, tc) { _toChiTiet = toChiTiet; _toNocGio = toNocGio; }
         protected override string TieuDeTo => TenBanVe;
         private MoHinhMai Mai => _m.KienTruc.Mai;
         private bool Thep => KC.VatLieuKhung == VatLieuKc.Thep;
@@ -236,7 +236,7 @@ namespace NhaXuong.Drawing.BanVe.KetCau
                     GhiChu($"Dầm sàn chính {KC.DamChinhSan.Ten} ({(KC.DamSanCung ? "liên kết cứng" : "liên kết khớp")} với cột); sàn BTCT dày {KC.SanXuongDay:0} trên dầm phụ {KC.DamPhuSan.Ten}", yg, sn0.Z - KC.SanXuongDay - KC.DamChinhSan.H / 2);
                 }
                 if (NocGio(k).FirstOrDefault() is { } ng)
-                    GhiChu($"Nóc gió: trụ, kèo nóc I{HinhNocGio.CaoThep:0} (sơ bộ), xà gồ C{HinhNocGio.CaoXaGoDo:0} đỡ tôn diềm", ng.YTim + HinhNocGio.TimTru(ng), Mai.Zt(ng.YTim) + ng.Cao * 0.7);
+                    GhiChu($"Nóc gió: trụ, kèo nóc I{HinhNocGio.CaoThep:0} (sơ bộ), xà gồ C{HinhNocGio.CaoXaGoDo:0} đỡ tôn diềm{(_toNocGio.Contains("KC-") ? $"; chi tiết tờ {_toNocGio.Substring(_toNocGio.LastIndexOf("KC-", StringComparison.Ordinal))}" : "")}", ng.YTim + HinhNocGio.TimTru(ng), Mai.Zt(ng.YTim) + ng.Cao * 0.7);
                 GhiChu($"Xà gồ {KC.XaGoMai.Ten}, a ≤ {KC.KhoangCachXaGoMai:0}", KC.XaGoMaiDs.OrderBy(x => Math.Abs(x.Y - B * 0.8)).First().Y, KC.XaGoMaiDs.OrderBy(x => Math.Abs(x.Y - B * 0.8)).First().Z + KC.XaGoMai.H);
                 if (k.Vai.Count > 0)
                 {

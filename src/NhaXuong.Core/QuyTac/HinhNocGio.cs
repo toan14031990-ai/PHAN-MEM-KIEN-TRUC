@@ -16,6 +16,13 @@ namespace NhaXuong.Core.QuyTac
         public bool TheoKhung => Phan is PhanNocGio.Tru or PhanNocGio.KeoNoc or PhanNocGio.DiemTreo or PhanNocGio.BanDe;
     }
 
+    /// <summary>Tim một thanh của nóc gió. Thanh theo khung: Dau → Cuoi trên đường trọng tâm. Xà gồ chạy dọc nhà: Dau = Cuoi = tâm hộp bao tiết diện.
+    /// HuongCao: véc tơ đơn vị (Y, Z) theo chiều cao tiết diện.</summary>
+    public sealed record ThanhNocGio(PhanNocGio Phan, int Ben, (double Y, double Z) Dau, (double Y, double Z) Cuoi, (double Y, double Z) HuongCao)
+    {
+        public double Dai => Math.Sqrt((Cuoi.Y - Dau.Y) * (Cuoi.Y - Dau.Y) + (Cuoi.Z - Dau.Z) * (Cuoi.Z - Dau.Z));
+    }
+
     /// <summary>
     /// Hình nóc gió theo bản vẽ mẫu "KC NHA XUONG – mặt cắt khung K3": hai trụ I160 vuông góc với kèo, kèo nóc I160 song song
     /// mái chính và cao hơn 1330 (đo đứng, mặt trên kèo đến mặt trên kèo), hai đoạn I160 treo ở đầu kèo nóc dài 600. Tôn diềm treo phía ngoài
@@ -94,6 +101,38 @@ namespace NhaXuong.Core.QuyTac
             void Dung(PhanNocGio phan, double d, double z0a, double z1a) { double s = mai.DaySongTon; Them(phan, (d, z0a), (d + s, z0a), (d + s, z1a), (d, z1a)); }
             Dung(PhanNocGio.TonDiem, xgDiem.D, xgDiem.Z - CanhXaGoDo - 20, ZNoc(xgDiem.D + mai.DaySongTon) + day - song);
             Dung(PhanNocGio.TonChan, xgChan.D, ZKeo(xgChan.D) + day, xgChan.Z + 20);
+        }
+
+        /// <summary>Tim các thanh thép suy từ chính hình ở <see cref="Dung"/>, cho thống kê, IFC và Revit.</summary>
+        public static List<ThanhNocGio> TrucThanh(CuaTroiDinhVi c, MoHinhMai mai)
+        {
+            (double Y, double Z) Giua((double Y, double Z) a, (double Y, double Z) b) => ((a.Y + b.Y) / 2, (a.Z + b.Z) / 2);
+            (double Y, double Z) Huong((double Y, double Z) a, (double Y, double Z) b) { double y = b.Y - a.Y, z = b.Z - a.Z, l = Math.Sqrt(y * y + z * z); return (y / l, z / l); }
+            var kq = new List<ThanhNocGio>();
+            foreach (var g in Dung(c, mai))
+            {
+                var b = g.Bien;
+                switch (g.Phan)
+                {
+                    case PhanNocGio.Tru or PhanNocGio.KeoNoc or PhanNocGio.DiemTreo:
+                        // Cạnh 0→1 và 2→3 là hai mặt cánh: cạnh 1→2 vuông góc trục thanh ở cả ba loại.
+                        kq.Add(new ThanhNocGio(g.Phan, g.Ben, Giua(b[0], b[3]), Giua(b[1], b[2]), Huong(b[2], b[1])));
+                        break;
+                    case PhanNocGio.XaGoDo:
+                        // 0→1 là bụng (nằm trên), 1→2 là cánh quay xuống.
+                        var td = Giua(b[0], b[2]);
+                        kq.Add(new ThanhNocGio(g.Phan, g.Ben, td, td, Huong(b[0], b[1])));
+                        break;
+                    case PhanNocGio.XaGoMai:
+                        // 6→5 là mặt bụng (chân lên đỉnh), 1 là chân bụng trên mặt kèo.
+                        var n = Huong(b[6], b[5]);
+                        double cao = (b[5].Y - b[1].Y) * n.Y + (b[5].Z - b[1].Z) * n.Z;
+                        var tm = (b[5].Y - n.Y * cao / 2, b[5].Z - n.Z * cao / 2);
+                        kq.Add(new ThanhNocGio(g.Phan, g.Ben, tm, tm, n));
+                        break;
+                }
+            }
+            return kq;
         }
 
         /// <summary>Tôn bịt đầu nóc gió, một nửa mỗi bên: ô giữa (nóc → tôn chân) và ô ngoài (tôn chân → diềm treo), đều là đa giác lồi.</summary>

@@ -392,6 +392,7 @@ namespace NhaXuong.DuToan.MoHinh.BocKhoiLuong
             void T(TietDienKc? t) { if (t != null && t.Ten.Length > 0 && !d.ContainsKey(t.Ten)) d[t.Ten] = t; }
             foreach (var t in new[] { Kc.CotBien, Kc.CotGiua, Kc.CotHoi, Kc.Keo, Kc.Nach, Kc.DamCauTruc, Kc.XaGoMai, Kc.XaGoTuong, Kc.GiangMai, Kc.GiangCot, Kc.GiangCotDuoi, Kc.ThanhChong, Kc.ThanhChongXaGo }) T(t);
             foreach (var c in Kc.Cot) T(c.TietDien);
+            foreach (var n in Kc.NocGio) { T(n.Khung); T(n.XaGoDo); }
             foreach (var x in Kc.GiangCotDs.Concat(Kc.GiangMaiDs).Concat(Kc.ThanhChongDs).Concat(Kc.ThanhChongXaGoDs)) T(x.TietDien);
             return d;
         }
@@ -442,7 +443,9 @@ namespace NhaXuong.DuToan.MoHinh.BocKhoiLuong
             var ray = ds.Where(d => d.Nhom == "Cầu trục" && d.CauKien.StartsWith("Ray")).ToList();
             var xaGo = ds.Where(d => d.CauKien.StartsWith("Xà gồ")).ToList();
             var damSan = ds.Where(d => d.Nhom == "Sàn tầng").ToList();
-            var giang = ds.Except(damSan).Except(cot).Except(vai).Except(keo).Except(banDe).Except(buLong).Except(damCt).Except(ray).Except(xaGo).ToList();
+            var khungNg = ds.Where(d => d.Nhom == "Nóc gió" && !d.CauKien.StartsWith("Xà gồ") && !d.CauKien.StartsWith("Bu lông")).ToList();
+            var buLongNg = ds.Where(d => d.Nhom == "Nóc gió" && d.CauKien.StartsWith("Bu lông")).ToList();
+            var giang = ds.Except(khungNg).Except(buLongNg).Except(damSan).Except(cot).Except(vai).Except(keo).Except(banDe).Except(buLong).Except(damCt).Except(ray).Except(xaGo).ToList();
 
             // Cột (gồm vai, bản đế, bản mã ước tính).
             if (cot.Count + vai.Count > 0)
@@ -491,6 +494,14 @@ namespace NhaXuong.DuToan.MoHinh.BocKhoiLuong
                 _b.Them(HangMucKc.ThepMai, "Lắp dựng xà, dầm, giằng thép (giằng mái, giằng cột, thanh chống)", "tấn", ChiTiet(d), d.TongKg / 1000, d.CauKien);
                 SonDong(d, Tim(d.TietDien), d.TongKg);
             }
+            // Nóc gió: bản đế, sườn, bản bích, bản mã đã kê từng tấm nên không cộng tỷ lệ bản mã ước tính.
+            foreach (var d in khungNg)
+            {
+                _b.Them(HangMucKc.ThepMai, $"Sản xuất xà, dầm, giằng thép (khung nóc gió), thép {macThep}", "tấn", ChiTiet(d), d.TongKg / 1000, d.CauKien);
+                _b.Them(HangMucKc.ThepMai, "Lắp dựng xà, dầm, giằng thép (khung nóc gió)", "tấn", ChiTiet(d), d.TongKg / 1000, d.CauKien);
+                SonDong(d, Tim(d.TietDien), d.TongKg);
+            }
+            if (buLongNg.Count > 0) _b.ThongBao.Add($"Nóc gió: {buLongNg.Sum(d => d.SoLuong)} bộ bu lông có trong bảng thống kê bản vẽ KC; dự toán không tách dòng riêng, như bu lông liên kết của khung chính.");
             foreach (var d in damSan)
             {
                 _b.Them(HangMucKc.ThepKhung, $"Sản xuất dầm thép tổ hợp (dầm sàn tầng), thép {macThep}", "tấn", ChiTiet(d), d.TongKg / 1000, d.CauKien);
