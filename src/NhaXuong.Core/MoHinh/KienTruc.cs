@@ -120,6 +120,9 @@ namespace NhaXuong.Core.MoHinh
         RuaTayChung,
         /// <summary>Lavabo cạnh cửa vào, tiểu nam cùng bên với cửa, sau một vách che dài.</summary>
         VachChe,
+        /// <summary>Theo bản vẽ WC nhà máy của người dùng (A-X2-20): hai cửa sát vách chung, lavabo cạnh cửa, xí và tiểu nam cùng một dãy áp tường ngoài,
+        /// hộp kỹ thuật cạnh vách chung. Khu nông (lòng 3,41 m) nhưng dài hơn các mẫu khác.</summary>
+        MotDay,
     }
 
     /// <summary>Dời một khu vệ sinh tính theo số người dọc hai mặt dài của nhà. Gọi theo gian nên đổi kích thước nhà thì khu vẫn theo gian.</summary>
