@@ -59,7 +59,7 @@ namespace NhaXuong.Drawing.HoSo
                 // Tờ KC dựng sẵn tự chừa lề phải bằng cột khung tên.
                 _cSinh = _c.SaoChep();
                 _cSinh.Le.Phai += rd;
-                _cSinh.KhungTen.Kieu = "Ngang";
+                _cSinh.KhungTen.Kieu = "Ngang"; _cSinh.KhungTen.NgoaiVungVe = true;
                 _vungA = new Hop(_vung.XMin, _vung.YMin, _vung.XMax, _vung.YMax);
                 _vungB = _vungA;
                 return;

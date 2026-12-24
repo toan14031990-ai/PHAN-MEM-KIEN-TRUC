@@ -37,6 +37,8 @@ namespace NhaXuong.Drawing.BanVe.KetCau
             /// <summary>Hình là bảng (không ghi tỷ lệ, không tính vào tỷ lệ chung của tờ).</summary>
             public bool LaBang;
             public double X, Y;
+            /// <summary>Tâm và đỉnh tên hình (mm giấy) khi hình xếp trong ô; bỏ trống thì tên nằm ngay dưới hình.</summary>
+            public (double X, double Y)? ViTriTen;
             public double RongHinh => (U1 - U0) / TyLe + LeTrai + LePhai;
             public double Rong => LaBang ? RongHinh : Math.Max(RongHinh, DoDacChu.ChieuRong(Ten, 3.5, dam: true) + 4);
             public double Cao => (V1 - V0) / TyLe + LeDuoi + LeTren + (LaBang ? 0 : ChoTen);
@@ -56,6 +58,7 @@ namespace NhaXuong.Drawing.BanVe.KetCau
         {
             var (rong, cao) = _c.LayKhoGiay(_tc.KhoGiay);
             var bangs = ChuanBiBang();
+            if (TaoTheoO(rong, cao, bangs) is ToBanVe dep) return dep;
             var le = _c.Le;
             double wBang = bangs.Count == 0 ? 0 : Math.Max(_c.KhungTen.Rong, bangs.Max(b => b.Rong));
             double x0 = le.Trai + KhoangHo, y0 = le.Duoi + KhoangHo, x1 = rong - le.Phai - 2 * KhoangHo - Math.Max(_c.KhungTen.Rong, wBang), y1 = cao - le.Tren - KhoangHo;
@@ -116,7 +119,7 @@ namespace NhaXuong.Drawing.BanVe.KetCau
         private void VeTenHinh(Hinh h)
         {
             if (h.LaBang) return;
-            double xm = h.X - h.LeTrai + h.RongHinh / 2, yb = h.Y - h.LeDuoi - 2;
+            double xm = h.ViTriTen?.X ?? h.X - h.LeTrai + h.RongHinh / 2, yb = h.ViTriTen?.Y ?? h.Y - h.LeDuoi - 2;
             double co = 3.5;
             double w = DoDacChu.ChieuRong(h.Ten, co, dam: true);
             _g.TenHinh(h.Ten, "TỶ LỆ 1:" + h.TyLe, xm, yb, co, 2.5, lop: "KC-CHU");
@@ -178,7 +181,7 @@ namespace NhaXuong.Drawing.BanVe.KetCau
         protected void VeGhiChu(double uCot, double vMin, double vMax, double rongChu = 48)
         {
             if (_gc.Count == 0) return;
-            double co = 2.0, dong = co * DoDacChu.BuocDong * _s;
+            double co = _theoO ? 2.5 : 2.0, dong = co * DoDacChu.BuocDong * _s;
             var ds = _gc.OrderBy(g => g.V).ToList();
             var dongs = ds.Select(g => ToGiay.NgatGon(g.Nd, rongChu, co)).ToList();
             var cao = dongs.Select(d => d.Count * dong + 1.4 * _s).ToList();
@@ -209,7 +212,8 @@ namespace NhaXuong.Drawing.BanVe.KetCau
                 _to.Them(new DuongThang("KC-GHICHU", new Diem(xChu - 0.8 * _s, yTren), new Diem(xKhuyu, yTren)) { Nhom = nhom });
                 _to.Them(new DuongThang("KC-GHICHU", new Diem(xKhuyu, yTren), dich) { Nhom = nhom });
                 _dan.Add((new Diem(xKhuyu, yTren), dich)); _dan.Add((new Diem(xChu, yTren), new Diem(xKhuyu, yTren)));
-                _to.Them(new DuongTron("KC-GHICHU", dich, 0.35 * _s) { Nhom = nhom });
+                if (_theoO) _to.Them(new ToMau("KC-GHICHU", Enumerable.Range(0, 10).Select(k => new Diem(dich.X + 0.45 * _s * Math.Cos(k * Math.PI / 5), dich.Y + 0.45 * _s * Math.Sin(k * Math.PI / 5))).ToList(), MauToMau.Dac) { Nhom = nhom });
+                else _to.Them(new DuongTron("KC-GHICHU", dich, 0.35 * _s) { Nhom = nhom });
             }
             _gc.Clear();
         }
