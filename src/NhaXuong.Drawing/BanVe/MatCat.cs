@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Linq;
 using NhaXuong.Core.CauHinh;
 using NhaXuong.Core.MoHinh;
+using NhaXuong.Core.KetCau;
 using NhaXuong.Core.QuyTac;
 using NhaXuong.Drawing.BoCuc;
 using NhaXuong.Drawing.CauHinh;
@@ -66,7 +67,7 @@ namespace NhaXuong.Drawing.BanVe
         private readonly List<TuongCat> _tuongCat = new();
         private readonly List<(Hop Hop, CuaDinhVi Cua)> _cuaThay = new();
         private readonly List<(double SA, double SB, double Z)> _xayThay = new();
-        private readonly List<(double SA, double SB, double Z0, double Z1, string Ma)> _cot = new();
+        private readonly List<(double SA, double SB, double Z0, double Z1, string Ma, ChanCotKc? De, TietDienKc? Td, bool TheoB)> _cot = new();
         private readonly List<(CauTruc C, double Y0, double Y1, double R1, double R2, double Hk, double B1, double ZVai)> _cauTruc = new();
         private double _tKhung = double.NaN;
 
@@ -141,7 +142,8 @@ namespace NhaXuong.Drawing.BanVe
                     double sa = sc - k / 2, sb = sc + k / 2;
                     if (_tuongCat.Any(w => sb > w.SA + 1 && sa < w.SB - 1)) continue; // cột nằm trong tường bị cắt
                     double ztop = KeoTrenCot ? _ngang ? ZDinhCotDuoiKeo(sa, sb) : Math.Min(ZDuoiKeo(_tKhung), ZDuoiKeo(_cat)) - DayDe - DayVua : _ngang ? Mai.Zt(Math.Max(Mai.YMin, Math.Min(Mai.YMax, sc))) : ZDuoiKeoTai(_tKhung, sc);
-                    _cot.Add((sa, sb, 0, ztop, BoTriCot.MaCot(c.Loai)));
+                    var kc = _m.KetCau.Cot.FirstOrDefault(q => q.ChanCot != null && Math.Abs(q.Cot.X - c.X) < 1 && Math.Abs(q.Cot.Y - c.Y) < 1);
+                    _cot.Add((sa, sb, 0, ztop, BoTriCot.MaCot(c.Loai), kc?.ChanCot, kc?.TietDien, _ngang == (kc?.ChanCot?.Xoay ?? false)));
                 }
             }
 
@@ -679,6 +681,7 @@ namespace NhaXuong.Drawing.BanVe
             {
                 double a = US(c.SA), b = US(c.SB);
                 if (KT.NhieuTang != null && BuongCheSau.Any(h => (a + b) / 2 > h.XMin && (a + b) / 2 < h.XMax)) continue; // khuất sau vách buồng thang
+                if (c.De != null) VeChanCotThep(a, b, c.De, c.Td!, c.TheoB);
                 if (KeoTrenCot && _ngang) VeCotBeTong(a, b, c.Z1, CacDoc.FirstOrDefault(d => d.TaiBien && c.SA <= d.YThap + 1 && c.SB >= d.YThap - 1));
                 else if (KT.NhieuTang != null) VeCotBeTong(a, b, _ngang ? mai.Zt(Kep((c.SA + c.SB) / 2)) : c.Z1, null);
                 else if (_ngang)

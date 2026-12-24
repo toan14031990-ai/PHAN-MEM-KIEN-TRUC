@@ -12,8 +12,8 @@ namespace NhaXuong.SketchUp
     public sealed partial class DungCanh
     {
         private const string NhanChanCot = "Chân cột, bu lông neo";
-        /// <summary>Vữa không co ngót dưới bản đế; bề dày sườn đế; long đen: như tờ chi tiết liên kết.</summary>
-        private const double DayVua = 50, DaySuonDe = 12, DayLongDen = 5;
+        /// <summary>Vữa không co ngót dưới bản đế; long đen: như tờ chi tiết liên kết.</summary>
+        private const double DayVua = 50, DayLongDen = 5;
 
         private Dictionary<string, (CotKc Cot, ChanCotKc Chan)>? _chanCot;
 
@@ -56,7 +56,7 @@ namespace NhaXuong.SketchUp
                 var td = cot.TietDien; bool hoi = cot.Cot.Loai == LoaiCot.Hoi; // cột hồi: h theo X
                 double x = ch.BanDeX / 2, y = ch.BanDeY / 2, z1 = DayVua, z2 = DayVua + ch.BanDeDay;
                 string bl = string.Join(";", ch.BuLong.Select(p => $"{p.X:0.#},{p.Y:0.#}"));
-                var k = _c.Lay($"CHANCOT|{td.H:0.#}|{hoi}|{ch.BanDeX:0}|{ch.BanDeY:0}|{ch.BanDeDay:0}|{ch.DuongKinh:0}|{ch.ChieuDaiNeo:0}|{ch.CoSuonDe}|{bl}", () =>
+                var k = _c.Lay($"CHANCOT|{td.H:0.#}|{hoi}|{ch.BanDeX:0}|{ch.BanDeY:0}|{ch.BanDeDay:0}|{ch.DuongKinh:0}|{ch.ChieuDaiNeo:0}|{ch.CoSuonDe}|{ch.SuonDay:0}|{ch.SuonCao:0}|{bl}", () =>
                 {
                     string thep = Vl("Thép kết cấu sơn", 74, 98, 128);
                     var g = new KhuonSk
@@ -67,13 +67,13 @@ namespace NhaXuong.SketchUp
                     g.Khoi.Add(Hop("Vữa không co ngót", VlBeTong, -x, -y, 0, x, y, z1));
                     Diem3[] Lo((double X, double Y) p) => Enumerable.Range(0, 16).Select(i => 2 * Math.PI * i / 16).Select(a => new Diem3(p.X + (ch.DuongKinh / 2 + 3) * Math.Cos(a), p.Y + (ch.DuongKinh / 2 + 3) * Math.Sin(a), z1)).ToArray();
                     g.Khoi.Add(CanhSketchUp.Keo("Bản đế", thep, new Diem3[] { new(-x, -y, z1), new(x, -y, z1), new(x, y, z1), new(-x, y, z1) }, new Diem3(0, 0, ch.BanDeDay), ch.BuLong.Select(p => (IEnumerable<Diem3>)Lo(p))));
-                    foreach (double tim in ch.ViTriSuonDe(hoi))
+                    foreach (double tim in ch.SuonNgang)
                         foreach (int s in new[] { -1, 1 })
                         {
                             double a = td.H / 2, b = (hoi ? x : y) - 10;
-                            var hinh = new (double U, double Z)[] { (a, 25), (a + 25, 0), (b, 0), (b, 60), (a + 20, 260), (a, 260) };
+                            var hinh = new (double U, double Z)[] { (a, 25), (a + 25, 0), (b, 0), (b, 60), (a + 20, ch.SuonCao), (a, ch.SuonCao) };
                             Diem3 D(double u, double v, double z) => hoi ? new(s * u, v, z2 + z) : new(v, s * u, z2 + z);
-                            g.Khoi.Add(CanhSketchUp.Keo("Sườn đế", thep, hinh.Select(p => D(p.U, tim - DaySuonDe / 2, p.Z)), D(0, DaySuonDe, 0) - D(0, 0, 0)));
+                            g.Khoi.Add(CanhSketchUp.Keo("Sườn đế", thep, hinh.Select(p => D(p.U, tim - ch.SuonDay / 2, p.Z)), D(0, ch.SuonDay, 0) - D(0, 0, 0)));
                         }
                     int i = 0;
                     foreach (var p in ch.BuLong)

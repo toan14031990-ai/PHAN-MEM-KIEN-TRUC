@@ -26,6 +26,9 @@ namespace NhaXuong.Structural.Btct
         public CotThep ThMong { get; set; } = null!;
         public List<ThuyetMinhCk> CauKien { get; } = new();
         public List<KetQuaMong> Mong { get; } = new();
+        /// <summary>Thuyết minh chân cột thép (bản đế, bu lông neo).</summary>
+        public List<ThuyetMinhCk> ChanCot { get; } = new();
+        internal bool ChanCotKhongDat { get; set; }
         public List<DongTongHop> Bang { get; } = new();
         public List<string> NhatKy { get; } = new();
         public List<string> CanhBao { get; } = new();
@@ -41,7 +44,7 @@ namespace NhaXuong.Structural.Btct
         public static string KhoaNhom(string nhom) => char.ToLowerInvariant(nhom[0]) + nhom.Substring(1);
         public int SoVongLap { get; set; }
         public bool HoiTu { get; set; }
-        public bool Dat => CauKien.All(c => c.Dat) && Mong.All(m => m.Tm.Dat);
+        public bool Dat => CauKien.All(c => c.Dat) && Mong.All(m => m.Tm.Dat) && !ChanCotKhongDat && ChanCot.All(c => c.Dat);
     }
 
     /// <summary>Cặp nội lực tính toán tại một tiết diện cột: N (kN, nén dương), M (kNm), phần dài hạn NL, ML; nguồn (khung, phần tử, vị trí, tổ hợp).</summary>
