@@ -1168,3 +1168,10 @@ Lệnh mới `nhaxuong revit`. 712/712 test đạt. Chi tiết, mục còn mở:
 - Tờ `KC-CT-NOC-GIO`: khung nóc gió, chi tiết 9 (chân trụ), 10 (đỉnh kèo nóc), 11 (xà gồ đỡ tôn), 12 (góc trụ – kèo nóc), 13 (giằng dọc), bảng thép một khung. Nguồn số liệu: `NocGioKc.cs`.
 - Thép nóc gió (thanh, bản, xà gồ, bu lông) vào bảng thống kê KC và dự toán; bu lông không tách dòng riêng trong dự toán.
 - IFC và kế hoạch Revit có khung, xà gồ, tôn nóc gió (mã `NOCGIO/…`); mặt mái chính khoét họng. Kế hoạch Revit mới tự kiểm tra trên máy, chưa dựng thử trong Revit.
+
+## Cầu trục theo bản mẫu (24/12/2026)
+
+- Mặt cắt ngang vẽ cầu trục theo khối "DAM CAU TRUC" của tệp mẫu 241206_TSL.NX2.dxf: dầm chính, hai đầu dầm, xe con, pa lăng, cáp, móc, tay bấm, ray. Số liệu nét ở `HinhCauTruc.Mau.cs`, co giãn ở `HinhCauTruc.cs`.
+- Kích thước lấy từ mô hình: cả cụm theo Hk, dầm kéo theo Lk, mép ngoài đúng B1. Móc cách sàn ít nhất 2,0 m, tay bấm 1,0 m (mặc định của phần mềm).
+- Mặt cắt dọc vẽ cầu trục nhìn đầu theo mẫu (hai dầm, xe con, móc), đặt giữa khoang; bánh xe là phần thêm, mẫu không có.
+- Mỗi cỡ cầu trục là một khối `NX_CAUTRUC_…`, sửa một lần trong CAD là đổi mọi chỗ.
