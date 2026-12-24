@@ -1,5 +1,14 @@
 # TIẾN ĐỘ
 
+## Tường chắn mái tùy chọn (24/12/2026)
+
+- Trang gọn có dòng "Tường chắn mái" với ô tích Có / Không và ô chiều cao. Phương án mới mặc định có; tệp cũ không khai thì giữ mái như trước.
+- Theo mặt cắt mẫu: tấm bao che bốn mặt chạy cao hơn mái, tôn úp đỉnh 28/145/175, máng xối rộng 640 nằm trong tường, hộp thu 260x620, ống đứng D140 ngoài nhà.
+- Để trống chiều cao thì tường vừa che kín tôn ở nóc (từ đỉnh cột, tối thiểu 1000, tối đa 3500). Số mặc định ở mục `mai.chanMai` của `kien_truc.json`. Thành máng phía mái thấp hơn 230 khi xà gồ mái thấp.
+- Mã: `QuyTac/TuongChanMai.cs` (hình, chọn cỡ thép), `KetCau/ChanMaiKc.cs` (trụ, xà gồ, bản thép, bu lông); bản vẽ, thống kê, dự toán, 3D, IFC, SketchUp cùng lấy số ở đó. Bản tính: `ThietKeChanMai.cs`; gió và trọng lượng tường đặt vào đỉnh cột khung chính.
+- Giả thiết: hệ số gió hai mặt cx = 1,4, kỹ sư đối chiếu phụ lục F TCVN 2737:2023; trụ ngàm trên đầu kèo; sườn kèo dưới trụ. Trụ hồi đứng trên kèo hồi, lực gió dọc của trụ hồi chưa đưa vào kèo hồi.
+- Dự toán: hộp thu nước và tôn úp đỉnh chưa có mã định mức riêng, kỹ sư chọn mã. Chưa thử trong AutoCAD thật.
+
 ## Lan can cầu thang theo bản vẽ mẫu (24/12/2026)
 
 - Thang thép và mọi thang trong xưởng dùng lan can thanh ngang chép từ mặt cắt 2-2 của bản vẽ mẫu TSL.NX2: trụ và tay vịn ống D50, 4 thanh D16 cách 206, cao 1100; trụ đầu lệch 40, trụ giữa ở giữa mặt bậc. Kích thước theo thang của phương án (`LanCanThanhNgang.cs`). Thang văn phòng giữ thanh đứng, tay vịn gỗ.
