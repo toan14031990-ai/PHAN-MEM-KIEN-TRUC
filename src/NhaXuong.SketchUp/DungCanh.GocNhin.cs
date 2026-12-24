@@ -3,7 +3,7 @@ using System.Collections.Generic;
 using System.Linq;
 using NhaXuong.Core.MoHinh;
 using NhaXuong.Core.MoHinh3D;
-using NhaXuong.Core.QuyTac;
+using NhaXuong.Core.CauHinh;
 
 namespace NhaXuong.SketchUp
 {
@@ -67,6 +67,14 @@ namespace NhaXuong.SketchUp
             if (tangCao > 1) Them($"{so++} Bên trong tầng 1", gocTrong + Diem3.TrucZ * 1700, tamNha + uy * D * 0.3 + Diem3.TrucZ * 2300, 60);
             Them(tangCao > 1 ? $"{so++} Bên trong tầng {tangCao}" : $"{so++} Bên trong", gocTrong + Diem3.TrucZ * (zCao + 1700), tamNha + Diem3.TrucZ * (zCao + (H - zCao) * 0.55), 65);
             Them($"{so} Bỏ tôn mái nhìn xuống", P(W + L * 0.35, -L * 0.45, L * 0.75 + H), P(W * 0.5, D * 0.42, 0), 40, "Tôn mái", "Cửa trời", "Nóc gió");
+
+            // Chân cột nằm dưới mặt nền: tắt nền, sân mới thấy bản đế và bu lông neo.
+            var gan = ChanCot.Values.Where(c => c.Cot.Cot.Loai == LoaiCot.Bien).OrderBy(c => (new Diem3(c.Cot.Cot.X, c.Cot.Cot.Y, goc.Z) - P(W, D * 0.3, 0)).DoDai).Select(c => c.Cot).FirstOrDefault();
+            if (gan != null)
+            {
+                var chan = new Diem3(gan.Cot.X, gan.Cot.Y, gan.ZChan);
+                Them($"{so + 1} Chân cột, bu lông neo", chan + ux * 1500 - uy * 1250 + Diem3.TrucZ * 800, chan + Diem3.TrucZ * 20, 45, bao.Concat(new[] { "Nền", "Sân", "Ram dốc, tam cấp" }).ToArray());
+            }
 
             // Nắng chiếu vào mặt tiền theo hướng thật: phương vị mặt tiền so với hướng bắc của phương án.
             double lech = _m.KienTruc.HuongBac, bac = (360 - lech % 360) % 360;
