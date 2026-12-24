@@ -5,7 +5,7 @@
 - Phối màu mặt ngoài: mái, diềm, mảng nhấn mặt tiền, dải nối cửa sổ, chỗ đặt logo; đổi bằng `--phoi-mau`. Màu khai trong phương án được ưu tiên. Vùng ốp trang trí khai trong phương án đã được dựng.
 - 8–9 góc nhìn có sẵn, có góc khung kết cấu (bỏ tôn, tường, cửa) và góc bên trong thấy kèo, xà gồ; hướng nắng theo hướng bắc, bóng đổ tắt sẵn. Không dựng cây, xe, người, hàng rào: chỉ tập trung vào xưởng.
 - Cốt sân mặc định đổi từ -0.150 thành **-0.200** (`kien_truc.json`), áp dụng cho cả bản vẽ CAD, IFC, dự toán và SketchUp; ram dốc 2000 dài, dốc đúng 10%.
-- Đã dựng thử trong SketchUp 2025: 0 mặt lỗi. Sửa mái, tường tôn đen khi nhìn xa bằng cách ẩn nét của từng sóng tôn, nan cửa cuốn, lá chớp.
+- Bản đầu đã dựng trong SketchUp 2025: 0 mặt lỗi, nhưng tệp `.skp` tự lưu ra rỗng dù SketchUp báo lưu được (chưa rõ nguyên nhân); nay kiểm dung lượng sau khi lưu, hỏng thì báo người dùng Save As. Bản sửa chưa mở lại trong SketchUp. Sửa mái, tường tôn đen khi nhìn xa bằng cách ẩn nét của từng sóng tôn, nan cửa cuốn, lá chớp.
 
 ## Mô hình SketchUp có component, cửa, kính, thang, vách WC (23/12/2026)
 

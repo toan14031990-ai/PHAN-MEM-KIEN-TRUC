@@ -140,6 +140,15 @@ module NhaXuongDung
     model.pages.selected_page = dau if dau
   end
 
+  # SketchUp 2025 có lúc báo lưu được mà tệp trên đĩa rỗng: chỉ tin khi tệp có nội dung, và không để lại tệp rỗng.
+  def self.luu_tep(model, skp)
+    2.times { return true if model.save(skp) && File.size?(skp) }
+    File.delete(skp) if File.zero?(skp)
+    false
+  rescue SystemCallError
+    false
+  end
+
   def self.chay
     model = Sketchup.active_model
     # Mở bằng tệp .bat: đợi người dùng chọn mẫu ở màn hình chào rồi mới dựng.
@@ -151,12 +160,12 @@ module NhaXuongDung
     tin = "Đã dựng xong mô hình #{NhaXuongDuLieu::TEN}."
     if luu
       skp = File.join(THU_MUC, "#{NhaXuongDuLieu::TEN_TEP}.skp")
-      if File.exist?(skp) && luu != 'GHI_DE'
+      if File.size?(skp) && luu != 'GHI_DE'
         tin += " Tệp #{skp} đã có sẵn nên chưa lưu, hãy chọn File > Save As."
-      elsif model.save(skp)
+      elsif luu_tep(model, skp)
         tin += " Đã lưu #{skp}."
       else
-        tin += " Không lưu được #{skp}, hãy chọn File > Save As."
+        tin += " SketchUp chưa lưu được tệp .skp, hãy chọn File > Save As để giữ mô hình."
       end
     end
     tin += " Có #{loi} mặt không dựng được." if loi > 0
