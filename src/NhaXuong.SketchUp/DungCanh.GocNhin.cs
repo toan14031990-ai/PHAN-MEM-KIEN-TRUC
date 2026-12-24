@@ -73,7 +73,7 @@ namespace NhaXuong.SketchUp
             if (gan != null)
             {
                 var chan = new Diem3(gan.Cot.X, gan.Cot.Y, gan.ZChan);
-                Them($"{so + 1} Chân cột, bu lông neo", chan + ux * 1500 - uy * 1250 + Diem3.TrucZ * 800, chan + Diem3.TrucZ * 20, 45, bao.Concat(new[] { "Nền", "Sân", "Ram dốc, tam cấp" }).ToArray());
+                Them($"{so + 1} Chân cột, bu lông neo", chan + ux * 1900 - uy * 1580 + Diem3.TrucZ * 900, chan - Diem3.TrucZ * 230, 45, bao.Concat(new[] { "Nền", "Sân", "Ram dốc, tam cấp" }).ToArray());
             }
 
             // Nắng chiếu vào mặt tiền theo hướng thật: phương vị mặt tiền so với hướng bắc của phương án.
