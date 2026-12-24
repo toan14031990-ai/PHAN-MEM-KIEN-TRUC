@@ -380,7 +380,7 @@ namespace NhaXuong.Core.KetCau
             {
                 t.CanhCoc = coc.Canh; t.DaiCoc = coc.ChieuDai;
                 var (bx, by, dsCoc) = BoTriCoc(m.SoCoc.Value, coc.Canh, t.CotTren);
-                t.Coc = dsCoc;
+                t.Coc = LuoiCocTheoDai(m.SoCoc.Value, m.Bx ?? 0, m.By ?? 0, coc.Canh) ?? dsCoc;
                 if (!(m.Bx > 0)) t.Bx = Math.Max(t.Bx, bx);
                 if (!(m.By > 0)) t.By = Math.Max(t.By, by);
             }
@@ -428,6 +428,17 @@ namespace NhaXuong.Core.KetCau
             var (bx, by, _) = BoTriCoc(y.SoCoc, coc.Canh, new List<(double, double)> { (0, 0) });
             y.Loai = LoaiMongDinhVi.Coc; y.Bx = bx; y.By = by; y.H = qm.DaiCocCao;
             y.CanCu += $"; cọc {coc.Canh:0}x{coc.Canh:0} dài {So(coc.ChieuDai / 1000, "0.#")} m, [P] = {So(coc.SucChiuTai, "0")} kN: n = 1,2N/[P]{(y.M > 0 ? " + M/(s·[P])" : "")} = {n} → {y.SoCoc} cọc";
+        }
+
+        /// <summary>Lưới cọc đúng như bộ tính móng đã chọn: suy số hàng, số cột từ kích thước đài đã thiết kế; null nếu không khớp số cọc.</summary>
+        private List<(double X, double Y)>? LuoiCocTheoDai(int n, double bx, double by, double d)
+        {
+            double s = _q.Mong.HeSoKhoangCachCoc * d, e = _q.Mong.HeSoMepDai * d;
+            int nx = (int)Math.Round((bx - 2 * e) / s) + 1, ny = (int)Math.Round((by - 2 * e) / s) + 1;
+            if (nx < 1 || ny < 1 || nx * ny != n) return null;
+            var ds = new List<(double, double)>();
+            for (int i = 0; i < nx; i++) for (int j = 0; j < ny; j++) ds.Add(((i - (nx - 1) / 2.0) * s, (j - (ny - 1) / 2.0) * s));
+            return ds;
         }
 
         /// <summary>Sơ đồ cọc trong đài: 2 (theo Y), 3–4 (2×2), 5–6 (2×3), 7–9 (3×3), lớn hơn (3×4 …); đài ghép nhiều cột: lặp sơ đồ theo X.</summary>

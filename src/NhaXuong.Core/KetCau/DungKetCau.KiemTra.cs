@@ -239,7 +239,7 @@ namespace NhaXuong.Core.KetCau
                 var c = t.ChanCot!;
                 int sl = t.SoLuong * t.CotTren.Count;
                 ds.Add(new DongThepHinh("Chân cột", $"Bản đế ({t.Ma})", $"PL{c.BanDeDay:0}x{c.BanDeX:0}x{c.BanDeY:0}", sl, 1000, c.BanDeX * c.BanDeY * c.BanDeDay * 7.85e-6));
-                ds.Add(new DongThepHinh("Chân cột", $"Bu lông neo ({t.Ma})", $"M{c.DuongKinh:0} L={c.ChieuDaiNeo + 150:0}", sl * c.SoBuLong, c.ChieuDaiNeo + 150, 0.00617 * c.DuongKinh * c.DuongKinh));
+                ds.Add(new DongThepHinh("Chân cột", $"Bu lông neo ({t.Ma})", $"M{c.DuongKinh:0} L={c.DaiThanhNeo:0}", sl * c.SoBuLong, c.DaiThanhNeo, 0.00617 * c.DuongKinh * c.DuongKinh));
             }
         }
 

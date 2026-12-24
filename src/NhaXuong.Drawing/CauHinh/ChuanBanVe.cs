@@ -86,6 +86,7 @@ namespace NhaXuong.Drawing.CauHinh
         {
             var c = JsonTuyChon.Doc<ChuanBanVe>(JsonTuyChon.Ghi(this));
             c.HeSoGiay = HeSoGiay;
+            c.KhungTen.NgoaiVungVe = KhungTen.NgoaiVungVe;
             return c;
         }
 
@@ -238,6 +239,8 @@ namespace NhaXuong.Drawing.CauHinh
         public Dictionary<string, double> RongDung { get; set; } = new() { ["*"] = 70 };
         /// <summary>Danh mục giai đoạn phát hành ghi trong khung tên đứng (ô đánh dấu theo giai đoạn của hồ sơ).</summary>
         public List<string> GiaiDoanPhatHanh { get; set; } = new() { "THIẾT KẾ CƠ SỞ", "THIẾT KẾ KỸ THUẬT", "THIẾT KẾ BẢN VẼ THI CÔNG" };
+        /// <summary>Khung tên đứng nằm hẳn trong lề phải của tờ (bộ hồ sơ tự vẽ): vùng vẽ dùng được hết chiều cao, không phải tránh ô góc dưới phải.</summary>
+        [System.Text.Json.Serialization.JsonIgnore] public bool NgoaiVungVe { get; set; }
         public bool LaDung => string.Equals(Kieu, "Dung", StringComparison.OrdinalIgnoreCase);
         public double LayRongDung(string kho) => RongDung.TryGetValue(kho, out var r) ? r : RongDung.TryGetValue("*", out var m) ? m : 70;
     }
