@@ -28,6 +28,7 @@ namespace NhaXuong.GiaoDien
             // Khối kiến trúc để trống thì tạo rỗng, kết quả như chưa khai (như các trang "hiện sẵn").
             var ct = _pa.CongTrinh;
             ct.KienTruc ??= new KienTruc();
+            ct.KienTruc.Mai ??= new MaiKhaiBaoKt(); // để hiện được ô tường chắn mái
             KichThuocCoBan.DienTuongBao(ct);
             var cu = KichThuocCoBan.SoTuongBao(ct);
             _pa.TruocKhiBao = () =>
@@ -93,7 +94,7 @@ namespace NhaXuong.GiaoDien
                     var n = goc.Tim(dd);
                     if (n == null || !n.LaODon) continue; // thuộc phần đang tắt (vd chưa có văn phòng)
                     dau ??= n;
-                    o = dd == KichThuocCoBan.NocGio ? DungONocGio() : n.KieuDuLieu == typeof(LoaiTamBaoChe) ? DungOTonPanel(n) : DungO(n);
+                    o = dd == KichThuocCoBan.NocGio ? DungONocGio() : dd == KichThuocCoBan.ChanMai ? DungOChanMai() : n.KieuDuLieu == typeof(LoaiTamBaoChe) ? DungOTonPanel(n) : DungO(n);
                     tenDau = tenDau == "" ? n.Nhan : tenDau; donVi = n.DonVi;
                     tip = n.GoiY + (n.CoTheTrong ? "\nĐể trống = phần mềm tự chọn." : "");
                 }
@@ -164,6 +165,19 @@ namespace NhaXuong.GiaoDien
                 hang.Controls.Add(r);
             }
             return hang;
+        }
+
+        /// <summary>Ô tích có / không tường chắn mái.</summary>
+        private CheckBox DungOChanMai()
+        {
+            var o = new CheckBox { Text = "Có", AutoSize = true, Checked = KichThuocCoBan.CoChanMai(_pa.CongTrinh) };
+            o.CheckedChanged += (_, _) =>
+            {
+                if (KichThuocCoBan.CoChanMai(_pa.CongTrinh) == o.Checked) return;
+                KichThuocCoBan.DatChanMai(_pa.CongTrinh, o.Checked);
+                _pa.DanhDauDaSua();
+            };
+            return o;
         }
 
         private TextBox DungOKichThuoc(string dd)

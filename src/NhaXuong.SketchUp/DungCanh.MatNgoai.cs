@@ -63,7 +63,8 @@ namespace NhaXuong.SketchUp
                     Op(CoTrat(w), Math.Min(a, b), Math.Max(a, b), _ => o.Z0, _ => o.Z1, NhoNhan, Vl("Ốp " + o.VatLieu, r, gr, bl), "Ốp trang trí");
                 }
             MangNhan(tuong);
-            // Nẹp đầu mái: che cạnh tôn ở hai đầu hồi.
+            // Nẹp đầu mái: che cạnh tôn ở hai đầu hồi (có tường chắn mái thì cạnh tôn nằm khuất sau tường).
+            if (_m.KienTruc.Mai.ChanMai != null) return;
             var mai = _m3.Loai<MatMai3D>().ToList();
             if (mai.Count == 0) return;
             double x0 = mai.Min(m => m.X0), x1 = mai.Max(m => m.X1);

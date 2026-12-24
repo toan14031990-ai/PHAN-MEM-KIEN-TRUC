@@ -209,6 +209,13 @@ namespace NhaXuong.Structural.TaiTrong
                 if (w <= 0) continue;
                 if (tam != null) k.PhanBo(MaTinhTai(tam.Nhom), ck.Ma, HuongTai.Dung, z0, z1, tam.G * w, $"Tường {tam.Ten} {So(tam.G)} × {So(w)} m, từ đỉnh tường xây +{So(z0)}");
                 k.PhanBo(MaTinhTai("Thep"), ck.Ma, HuongTai.Dung, z0, z1, l.Ch.TinhTai.XaGoTuong.GiaTri * w, $"Xà gồ tường {So(l.Ch.TinhTai.XaGoTuong.GiaTri)} × {So(w)} m");
+                if (l.Mai.ChanMai is { } cm)
+                {
+                    // Phần tường cao hơn đỉnh cột đứng trên đầu kèo sát cột biên: lực tập trung ở đỉnh cột.
+                    double h = M_(cm.ZDinh) - z1, thep = (l.M.KetCau.ChanMai?.KgMotMet ?? 0) * 9.81e-3;
+                    if (tam != null) k.TapTrung(MaTinhTai(tam.Nhom), ck.Ma, HuongTai.Dung, z1, tam.G * w * h, $"Tường chắn mái {tam.Ten} {So(tam.G)} × {So(w)} × {So(h)} m");
+                    k.TapTrung(MaTinhTai("Thep"), ck.Ma, HuongTai.Dung, z1, thep * w, $"Trụ, xà gồ tường chắn mái {So(thep)} kN/m × {So(w)} m");
+                }
             }
         }
 

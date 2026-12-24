@@ -15,6 +15,7 @@ namespace NhaXuong.Core.CauHinh
         public double VuonMai { get; set; } = 300;
         public double VuonMaiHoi { get; set; } = 200;
         public double CaoSeno { get; set; } = 900;
+        public QuyTacChanMai ChanMai { get; set; } = new();
         public TonMaiMacDinh Ton { get; set; } = new();
         public CachNhietKhaiBao CachNhiet { get; set; } = new();
         public bool Luoi { get; set; } = true;
@@ -34,6 +35,23 @@ namespace NhaXuong.Core.CauHinh
         public string XaGoMoTa { get; set; } = "Xà gồ Z200x50x20x2,0 mạ kẽm, a = 1200";
 
         public double DoDocMin(LoaiTonMai l) => DoDocToiThieu.TryGetValue(l.ToString(), out var v) ? v : 0;
+    }
+
+    /// <summary>Tường chắn mái và máng xối phía trong, theo bản mẫu "Nhà xưởng 2" (đỉnh tường che mái, máng rộng 640, ống D140).</summary>
+    public sealed class QuyTacChanMai
+    {
+        /// <summary>Giới hạn chiều cao tự tính (từ đỉnh cột), mm.</summary>
+        public double CaoToiThieu { get; set; } = 1000;
+        public double CaoToiDa { get; set; } = 3500;
+        /// <summary>Tấm dùng khi tường bao không có phần tấm (xây tới mái).</summary>
+        public LoaiTamBaoChe Tam { get; set; } = LoaiTamBaoChe.PanelBongKhoang;
+        public double DayTam { get; set; } = 50;
+        public double MangRong { get; set; } = 640;
+        /// <summary>Thành máng phía mái (mẫu 230; thấp hơn khi vướng mặt dưới tôn) và phần thành phía tường cao hơn thành phía mái.</summary>
+        public double MangThanhMai { get; set; } = 230;
+        public double MangThemThanhTuong { get; set; } = 330;
+        public string MangVatLieu { get; set; } = "Máng xối tôn dày 1,2 mm";
+        public double OngDuongKinh { get; set; } = 140;
     }
 
     public sealed class TonMaiMacDinh

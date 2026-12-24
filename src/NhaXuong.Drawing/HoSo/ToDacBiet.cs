@@ -221,8 +221,9 @@ namespace NhaXuong.Drawing.HoSo
             if (mai.TamLaySang.Count > 0 && mai.VatLieuTamLaySang != "") ds.Add(new[] { "Tấm lấy sáng", $"{mai.VatLieuTamLaySang}, tỷ lệ {So(mai.TyLeLaySangThucTe, "0.#")}% diện tích mái" });
             if (mai.MangXoi.Count > 0)
             {
-                foreach (var g in mai.MangXoi.GroupBy(x => (x.Rong, x.Sau, x.VatLieu)))
-                    ds.Add(new[] { "Máng xối " + string.Join(", ", g.Select(x => x.Ma).Distinct()), $"{g.Key.VatLieu} {g.Key.Rong:0} × {g.Key.Sau:0} mm" });
+                foreach (var g in mai.MangXoi.GroupBy(x => (x.Rong, x.Sau, x.SauTuong, x.VatLieu)))
+                    ds.Add(new[] { "Máng xối " + string.Join(", ", g.Select(x => x.Ma).Distinct()), $"{g.Key.VatLieu} {g.Key.Rong:0} × {g.Key.Sau:0} mm" + (g.Key.SauTuong > 0 ? $", thành phía tường chắn {g.Key.SauTuong:0} mm" : "") });
+                if (mai.ChanMai is { } cm) ds.Add(new[] { "Tường chắn mái", $"{MatBangKienTruc.TenTam(cm.LoaiTam)} dày {So(cm.DayTam)} mm, đỉnh cao hơn đỉnh cột {cm.Cao:0} mm, trụ thép {cm.Tru.Ten}, đỉnh úp tôn" });
                 var ong = mai.Ong;
                 if (ong.Count > 0) ds.Add(new[] { "Ống thoát nước mưa", string.Join("; ", ong.GroupBy(o => o.DuongKinh).Select(gr => $"{gr.Count()} ống D{gr.Key:0}")) });
             }

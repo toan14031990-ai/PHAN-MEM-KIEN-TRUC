@@ -471,6 +471,9 @@ namespace NhaXuong.Drawing.BanVe.KetCau
             if (nXg > 0) ds.Add(new("Xà gồ mái – bản mã", "M12x35", 2 * nXg * nk, "cấp bền 4.6", $"2 × {nXg} hàng {kh}"));
             foreach (var g in KC.NocGio.Where(n => n.X.Count > 0).SelectMany(n => n.BuLong.Select(b => (N: n, B: b))).GroupBy(x => (x.B.Ten, x.B.QuyCach)))
                 ds.Add(new($"Nóc gió: {char.ToLowerInvariant(g.Key.Ten[0])}{g.Key.Ten.Substring(1)}", g.Key.QuyCach, g.Sum(x => x.B.SoMotKhung * x.N.X.Count), g.First().B.CapBen, $"{g.First().B.DienGiai} × {g.Sum(x => x.N.X.Count)} khung"));
+            if (KC.ChanMai is { TruDs.Count: > 0 } cm)
+                foreach (var b in cm.BuLong.Where(b => b.SoMotKhung > 0))
+                    ds.Add(new($"Tường chắn mái: {char.ToLowerInvariant(b.Ten[0])}{b.Ten.Substring(1)}", b.QuyCach, b.SoMotKhung * cm.TruDs.Count, b.CapBen, $"{b.SoMotKhung} × {cm.TruDs.Count} trụ"));
             int nXgt = 0;
             foreach (var x in KC.XaGoTuongDs)
                 nXgt += KC.Cot.Select(c => x.DocNha ? (c.Cot.TrucDoc == x.Mat && c.Cot.Loai != Core.CauHinh.LoaiCot.Hoi ? c.Cot.X : double.NaN) : (c.Cot.TrucNgang == x.Mat ? c.Cot.Y : double.NaN))

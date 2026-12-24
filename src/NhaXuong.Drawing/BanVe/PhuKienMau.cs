@@ -57,7 +57,7 @@ namespace NhaXuong.Drawing.BanVe
                     if (kt.Cua.Any(q => q.Tuong?.Loai == LoaiTuong.BaoChe && Math.Abs(q.Tam.Y - y) < 1000 && Math.Abs(q.Tam.X - x) < q.Rong / 2 + r)) continue;
                     if (canopy.Any(q => Math.Abs(q.Tam.Y - y) < 1000 && Math.Abs(q.Tam.X - x) < q.Dai / 2 + r)) continue;
                     if (kt.VanPhong is var (x0, y0, x1, y1) && x > x0 - r && x < x1 + r && y > y0 - 2000 && y < y1 + 2000) continue;
-                    return new ThangMaiDinhVi(x, dau, kt.Mai.Zs(dau ? 0 : b) + 1100);
+                    return new ThangMaiDinhVi(x, dau, (kt.Mai.ChanMai?.ZDinh ?? kt.Mai.Zs(dau ? 0 : b)) + 1100);
                 }
             }
             return null;

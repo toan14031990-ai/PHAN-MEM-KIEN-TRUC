@@ -55,6 +55,7 @@ namespace NhaXuong.SketchUp
             var kt = _m.KienTruc;
             NepGoc();
             foreach (var n in kt.Mai.Noc) UpNoc(n);
+            if (kt.Mai.ChanMai is { } cm) UpChanMai(cm);
             foreach (var c in kt.Mai.CuaTroi) if (c.Loai == LoaiThongGioMai.NocGio) NocGio(c); else CuaTroi(c);
             foreach (var mx in kt.Mai.MangXoi) Mang(mx);
             foreach (var c in PhuKienMau.Canopy(_m, _chuan)) Canopy(c);
@@ -428,6 +429,23 @@ namespace NhaXuong.SketchUp
             RaiSong(L, _ => S, trong.Concat(hong).ToList(), true, 25, vl, "Tôn mái", P, -x, n, u, "Tôn mái");
         }
 
+        /// <summary>Tôn úp đỉnh tường chắn mái chạy bốn mặt nhà, hình cắt như mặt cắt kiến trúc.</summary>
+        private void UpChanMai(TuongChanMaiDinhVi c)
+        {
+            const double t = 3;
+            var n = _m.KienTruc.Nen; double nho = TuongChanMaiDinhVi.UpNho, X = n.XMax - n.XMin + 2 * nho, Y = n.YMax - n.YMin + 2 * nho;
+            void Doan(Diem3 goc, Diem3 doc, Diem3 vao, double L)
+            {
+                var g = c.UpDinh; var p = g.Concat(new[] { (g[3].D - t, g[3].Z), (g[2].D - t, g[2].Z - t), (g[1].D + t, g[1].Z - t), (g[0].D + t, g[0].Z) });
+                var k = new KhuonSk { Ten = $"Úp đỉnh tường chắn mái dài {L:0}" };
+                k.Khoi.Add(CanhSketchUp.Keo("Úp đỉnh", VlDiem, p.Select(q => vao * (q.Item1 + nho) + Diem3.TrucZ * (q.Item2 - c.ZDinh)), doc * L));
+                _c.Dat(_c.Gop(k), "Tôn mái", "Úp đỉnh tường chắn mái", goc);
+            }
+            double x0 = n.XMin - nho, y0 = n.YMin - nho, z = c.ZDinh;
+            Doan(new Diem3(x0, y0, z), Diem3.TrucX, Diem3.TrucY, X); Doan(new Diem3(x0, y0 + Y, z), Diem3.TrucX, -Diem3.TrucY, X);
+            Doan(new Diem3(x0, y0, z), Diem3.TrucY, Diem3.TrucX, Y); Doan(new Diem3(x0 + X, y0, z), Diem3.TrucY, -Diem3.TrucX, Y);
+        }
+
         private void UpNoc(double y)
         {
             var mai = _m.KienTruc.Mai; double z = mai.Zs(y) + 27, doc = mai.DoDoc / 100, r = 300;
@@ -520,18 +538,20 @@ namespace NhaXuong.SketchUp
         private void Mang(MangXoiDinhVi mx)
         {
             double r = mx.Rong / 2, s = mx.Sau, t = 3, L = mx.X1 - mx.X0;
+            // Máng sau tường chắn mái: thành phía tường cao hơn thành phía mái.
+            double them = mx.SauTuong > 0 ? mx.SauTuong - mx.Sau : 0, sA = mx.Y < _m.LuoiTruc.ChieuRong / 2 ? them : 0, sB = them - sA;
             bool inox = mx.VatLieu.IndexOf("inox", StringComparison.OrdinalIgnoreCase) >= 0;
             string vl = inox ? VlInox : VlDiem;
-            var k = new KhuonSk { Ten = $"Máng xối {mx.Rong:0}x{mx.Sau:0} dài {L:0}", MoTa = mx.VatLieu };
-            k.Khoi.Add(CanhSketchUp.Keo("Máng", vl, new Diem3[] { new(0, -r, 0), new(0, -r, -s), new(0, r, -s), new(0, r, 0), new(0, r - t, 0), new(0, r - t, -s + t), new(0, -r + t, -s + t), new(0, -r + t, 0) }, new Diem3(L, 0, 0)));
+            var k = new KhuonSk { Ten = $"Máng xối {mx.KichThuoc} dài {L:0}", MoTa = mx.VatLieu };
+            k.Khoi.Add(CanhSketchUp.Keo("Máng", vl, new Diem3[] { new(0, -r, sA), new(0, -r, -s), new(0, r, -s), new(0, r, sB), new(0, r - t, sB), new(0, r - t, -s + t), new(0, -r + t, -s + t), new(0, -r + t, sA) }, new Diem3(L, 0, 0)));
             foreach (var x in new[] { 0, L - t }) k.Khoi.Add(Hop("Bịt đầu máng", vl, x, -r + t, -s + t, x + t, r - t, 0));
             _c.Dat(_c.Gop(k), "Thoát nước mái", $"Máng {mx.Ma}", new Diem3(mx.X0, mx.Y, mx.CaoDoMieng));
             foreach (var o in mx.Ong)
             {
-                double d = o.DuongKinh > 0 ? o.DuongKinh : 110, z0 = o.TrongNha ? 0 : _m.KienTruc.Nen.CotNgoaiNha + 100, l = mx.CaoDoMieng - s - z0;
+                double d = o.DuongKinh > 0 ? o.DuongKinh : 110, z0 = o.TrongNha ? 0 : _m.KienTruc.Nen.CotNgoaiNha + 100, l = o.ZDauOng - z0;
                 // Ống đứng ở (X, Y) khác tim máng thì có đoạn ngang nối từ đáy máng.
                 double lech = mx.Y - o.Y;
-                bool ngang = Math.Abs(lech) > r;
+                bool ngang = Math.Abs(lech) > r && o.HopThu == null;
                 if (ngang) l -= 150;
                 if (l < 100) continue;
                 var kd = _c.Lay($"ONG|{d:0}|{l:0}|{(ngang ? lech : 0):0}", () =>
@@ -542,6 +562,19 @@ namespace NhaXuong.SketchUp
                     return g;
                 });
                 _c.Dat(kd, "Thoát nước mái", $"Ống {o.Ma}", new Diem3(o.X, o.Y, z0));
+                if (o.HopThu is (double h0, double h1))
+                {
+                    // Hộp thu nước ngoài tường và cổ thoát xuyên tường nối vào máng.
+                    double b = TuongChanMaiDinhVi.HopRong / 2, y1 = lech - Math.Sign(lech) * r, zc = mx.CaoDoDay + TuongChanMaiDinhVi.CoThoatDay - h0;
+                    var kh = _c.Lay($"HOPTHU|{h1 - h0:0}|{y1:0}|{zc:0}", () =>
+                    {
+                        var g = new KhuonSk { Ten = $"Hộp thu nước {2 * b:0}x{2 * b:0}x{h1 - h0:0}" };
+                        g.Khoi.Add(Hop("Hộp thu", vl, -b, -b, 0, b, b, h1 - h0));
+                        g.Khoi.Add(Hop("Cổ thoát", vl, -75, Math.Min(Math.Sign(y1) * b, y1), zc, 75, Math.Max(Math.Sign(y1) * b, y1), zc + TuongChanMaiDinhVi.CoThoatCao));
+                        return g;
+                    });
+                    _c.Dat(kh, "Thoát nước mái", $"Hộp thu {o.Ma}", new Diem3(o.X, o.Y, h0));
+                }
             }
         }
 

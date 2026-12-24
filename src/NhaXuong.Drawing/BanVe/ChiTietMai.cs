@@ -15,7 +15,7 @@ namespace NhaXuong.Drawing.BanVe
     /// tiết diện máng (có kích thước), nẹp đầu hồi, tiếp giáp tường gạch – tôn (tôn ngắt nước). Kích thước máng, ống, độ dốc, cao độ lấy theo mô hình.
     /// Mỗi chi tiết một khung nhìn, hệ toạ độ cục bộ (mm thật), ghi chú dẫn ra một cột bên phải.
     /// </summary>
-    public sealed class ChiTietMai
+    public sealed partial class ChiTietMai
     {
         private readonly MoHinhDaDung _m;
         private readonly ChuanBanVe _c;
@@ -39,8 +39,13 @@ namespace NhaXuong.Drawing.BanVe
             var ds = new List<Func<int, ToBanVe>>();
             int S(int muc) => _c.Quy(TyLeThu[muc]);
             var mx = Mai.MangXoi.Where(m => !m.Giua).OrderBy(m => m.Y).FirstOrDefault();
-            if (mx != null) { ds.Add(m => MatCatMang(mx, S(m))); ds.Add(m => TietDienMang(mx, S(m))); }
-            ds.Add(m => NepDauHoi(S(m)));
+            if (Mai.ChanMai is { } cm)
+            {
+                // Hình tường chắn cao 1–3 m: không phóng to hơn 1:15 (cao trên 1,8 m: 1:25).
+                if (mx != null && _m.KetCau.ChanMai != null) { ds.Add(m => TuongChanMaiMangXoi(cm, mx, S(Math.Max(m, cm.Cao > 1800 ? 4 : 2)))); ds.Add(m => TietDienMangTrong(mx, S(m))); ds.Add(m => MaiGiapTuongHoi(cm, S(m))); }
+            }
+            else if (mx != null) { ds.Add(m => MatCatMang(mx, S(m))); ds.Add(m => TietDienMang(mx, S(m))); }
+            if (Mai.ChanMai == null) ds.Add(m => NepDauHoi(S(m)));
             var tuong = _m.KienTruc.Tuong.Where(w => w.Loai == LoaiTuong.BaoChe && w.CaoXay > 0).OrderBy(w => w.CaoXay).FirstOrDefault();
             if (tuong != null) ds.Add(m => TiepGiapTuongTon(tuong, S(m)));
             return ds;

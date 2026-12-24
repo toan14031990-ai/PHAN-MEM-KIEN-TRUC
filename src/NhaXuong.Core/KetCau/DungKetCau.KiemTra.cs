@@ -234,6 +234,7 @@ namespace NhaXuong.Core.KetCau
             // Các nóc gió giống nhau (nhà nhiều nóc) gộp một dòng.
             foreach (var g in _m.NocGio.SelectMany(n => n.ThongKe()).GroupBy(d => (d.CauKien, d.TietDien, L: d.SoLuong == 1 ? 0 : d.DaiMotCk)))
                 ds.Add(g.Key.L == 0 ? g.First() with { DaiMotCk = g.Sum(d => d.DaiMotCk) } : g.First() with { SoLuong = g.Sum(d => d.SoLuong) });
+            if (_m.ChanMai != null) ds.AddRange(_m.ChanMai.ThongKe());
             ds.Add(new DongThepHinh("Tường", "Xà gồ tường (ΣL)", _m.XaGoTuong.Ten, 1, _m.XaGoTuongDs.Sum(x => x.S1 - x.S0), _m.XaGoTuong.KgM));
             foreach (var g in _m.GiangCotDs.GroupBy(x => x.TietDien.Ten))
                 ds.Add(new DongThepHinh("Tường", "Giằng cột", g.Key, g.Count(), Math.Round(g.Average(x => x.ChieuDai)), g.First().TietDien.KgM));

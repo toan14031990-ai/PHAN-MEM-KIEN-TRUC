@@ -1054,6 +1054,16 @@
    "donVi": "mm",
    "goiY": ""
   },
+  "kienTruc.mai.tuongChanMai": {
+   "nhan": "Có tường chắn mái",
+   "donVi": "",
+   "goiY": "Tấm tường bao chạy cao vượt mái ở bốn mặt nhà, máng xối nằm phía trong, ống thoát nước ngoài nhà. Bỏ tích thì mái vươn ra ngoài tường như cũ."
+  },
+  "kienTruc.mai.caoTuongChanMai": {
+   "nhan": "Chiều cao tường chắn mái",
+   "donVi": "mm",
+   "goiY": "Tính từ đỉnh cột. Trống: vừa che kín mái (từ 1000 đến 3500)"
+  },
   "kienTruc.mai.ton": {
    "nhan": "Tôn mái",
    "donVi": "",
@@ -2397,7 +2407,8 @@
      { "nhan": "Bước cột", "o": ["khoiNha.chiaBuoc.buocMongMuon"] },
      { "nhan": "Nhịp (để trống = tự chia)", "o": ["khoiNha.nhipMongMuon"] },
      { "nhan": "Độ dốc mái", "o": ["khoiNha.doDocMai"] },
-     { "nhan": "Nóc gió trên đỉnh mái", "o": ["khoiNha.cuaTroi"] }
+     { "nhan": "Nóc gió trên đỉnh mái", "o": ["khoiNha.cuaTroi"] },
+     { "nhan": "Tường chắn mái", "ngan": "cao", "o": ["kienTruc.mai.tuongChanMai", "kienTruc.mai.caoTuongChanMai"] }
     ]
    },
    {

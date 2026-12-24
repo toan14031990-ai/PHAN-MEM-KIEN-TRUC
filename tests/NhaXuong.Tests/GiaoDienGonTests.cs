@@ -22,7 +22,7 @@ namespace NhaXuong.Tests
         public void MoiOTrangGon_CoThatTrongMoHinh_VaVanConTrongTrangDayDu()
         {
             var nhan = NhanTruong.MacDinh();
-            var ct = new CongTrinh { KienTruc = new KienTruc() };
+            var ct = new CongTrinh { KienTruc = new KienTruc { Mai = new MaiKhaiBaoKt() } }; // trang gọn tự tạo hai khối này
             ct.KhoiNha.ChiaBuoc = new ChiaBuocTuDong();
             var goc = NutTruong.Goc(ct, nhan);
             var o = nhan.TrangGon.Nhom.SelectMany(n => n.Dong).SelectMany(d => d.O).ToList();

@@ -31,6 +31,10 @@ namespace NhaXuong.Core.MoHinh
         public double? VuonMaiHoi { get; set; }
         /// <summary>Chiều cao tường sênô tính từ mặt mái tại mép, mm (khi diemMai = Seno).</summary>
         public double? CaoSeno { get; set; }
+        /// <summary>Tường chắn mái: tấm bao che bốn mặt nhà cao vượt mái, máng xối nằm phía trong. Bỏ trống = không có (tệp cũ giữ nguyên); nhà dựng mới mặc định có.</summary>
+        public bool? TuongChanMai { get; set; }
+        /// <summary>Chiều cao tường chắn tính từ đỉnh cột, mm. Bỏ trống: vừa che kín tôn ở nóc, trong khoảng cấu hình.</summary>
+        public double? CaoTuongChanMai { get; set; }
         public TonMaiKhaiBao? Ton { get; set; }
         public CachNhietKhaiBao? CachNhiet { get; set; }
         /// <summary>Lưới thép đỡ lớp cách nhiệt.</summary>

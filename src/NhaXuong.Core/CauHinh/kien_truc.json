@@ -79,6 +79,18 @@
     "vuonMai": 300,
     "vuonMaiHoi": 200,
     "caoSeno": 900,
+    "chanMai": {
+      "ghiChu": "Tường chắn mái theo bản mẫu Nhà xưởng 2: cao vừa che kín tôn ở nóc, máng xối rộng 640 phía trong, ống đứng D140 ngoài nhà.",
+      "caoToiThieu": 1000,
+      "caoToiDa": 3500,
+      "tam": "PanelBongKhoang",
+      "dayTam": 50,
+      "mangRong": 640,
+      "mangThanhMai": 230,
+      "mangThemThanhTuong": 330,
+      "mangVatLieu": "Máng xối tôn dày 1,2 mm",
+      "ongDuongKinh": 140
+    },
     "ton": {
       "loai": "SongVuong",
       "day": 0.47,

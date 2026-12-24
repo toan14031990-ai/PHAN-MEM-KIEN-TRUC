@@ -60,7 +60,7 @@ namespace NhaXuong.Drawing.BanVe.KetCau
         /// <summary>Nóc gió khung này đỡ (nóc gió có thể chỉ chạy một đoạn nhà).</summary>
         private List<CuaTroiDinhVi> NocGio(KhungNgangKc k) => Mai.CuaTroi.Where(c => c.Loai == LoaiThongGioMai.NocGio && k.X >= c.X0 - 1000 && k.X <= c.X1 + 1000).ToList();
 
-        private double DinhCaoNhat(KhungNgangKc k) => Math.Max(Mai.DinhMai, NocGio(k).Select(c => c.ZDinh).DefaultIfEmpty(0).Max());
+        private double DinhCaoNhat(KhungNgangKc k) => Math.Max(Mai.DinhMai, Math.Max(Mai.ChanMai?.ZDinh ?? 0, NocGio(k).Select(c => c.ZDinh).DefaultIfEmpty(0).Max()));
 
         private double ZDuoi(double y) => Mai.ZDuoiKeo(y, BoTriKienTruc.MatCotNhip(Mai, Luoi, 0));
 
@@ -171,6 +171,19 @@ namespace NhaXuong.Drawing.BanVe.KetCau
                     foreach (var g in HinhNocGio.Dung(c, Mai).Where(g => g.Phan is not (PhanNocGio.TonMai or PhanNocGio.TonDiem or PhanNocGio.TonChan)))
                         Da(g.Phan is PhanNocGio.XaGoDo or PhanNocGio.XaGoMai ? "KC-XAGO" : g.Phan == PhanNocGio.BanDe ? "KC-BANMA" : "KC-KEO", g.Bien.Select(q => (q.Y, q.Z)));
                 }
+                // Tường chắn mái: trụ trên đầu kèo, bản đế, xà gồ
+                if (KC.ChanMai is { } cmk)
+                    foreach (var t in cmk.TruDs.Where(t => !ChanMaiKc.TruHoi(t) && Math.Abs(t.X0 - k.X) < 1))
+                    {
+                        double r = cmk.Tru.H / 2, de = ChanMaiKc.BanDeDai(cmk.ViTri.Tru) / 2, tf = cmk.Tru.Tf, vao = t.Y0 < Luoi.ChieuRong / 2 ? 1 : -1, lung = t.Y0 - vao * r;
+                        ChuNhat("KC-KEO", t.Y0 - r, t.Z0, t.Y0 + r, t.Z1);
+                        foreach (var y in new[] { t.Y0 - r + tf, t.Y0 + r - tf }) Duong("KC-KEO", y, t.Z0, y, t.Z1);
+                        ChuNhat("KC-BANMA", t.Y0 - de, t.Z0 - cmk.ViTri.Tru.DayBanDe, t.Y0 + de, t.Z0);
+                        foreach (var x in cmk.XaGoDs.Where(x => x.Mat == "DOC" && Math.Abs(x.Y0 - t.Y0) < 1500))
+                            ChuNhat("KC-XAGO", Math.Min(x.Y0 - cmk.XaGo.H / 2, x.Y0 + cmk.XaGo.H / 2), x.Z0 - cmk.XaGo.B / 2, x.Y0 + cmk.XaGo.H / 2, x.Z0 + cmk.XaGo.B / 2);
+                        var d0 = M(Math.Min(lung, t.Y0 - de), t.Z0); var d1 = M(Math.Max(lung, t.Y0 + de), t.Z1);
+                        _daDat.Add(new Hop(d0.X, d0.Y, d1.X, d1.Y));
+                    }
                 // Vai cột, dầm cầu trục, ray
                 foreach (var v in k.Vai)
                 {
@@ -237,6 +250,8 @@ namespace NhaXuong.Drawing.BanVe.KetCau
                 }
                 if (NocGio(k).FirstOrDefault() is { } ng)
                     GhiChu($"Nóc gió: trụ, kèo nóc {ng.Thep.Ten}, xà gồ C{HinhNocGio.CaoXaGoDo:0} đỡ tôn diềm{(_toNocGio.Contains("KC-") ? $"; chi tiết tờ {_toNocGio.Substring(_toNocGio.LastIndexOf("KC-", StringComparison.Ordinal))}" : "")}", ng.YTim + HinhNocGio.TimTru(ng), Mai.Zt(ng.YTim) + ng.Cao * 0.7);
+                if (KC.ChanMai is { } cmg && cmg.TruDs.Where(t => !ChanMaiKc.TruHoi(t) && Math.Abs(t.X0 - k.X) < 1).OrderByDescending(t => t.Y0).FirstOrDefault() is { } tcm)
+                    GhiChu($"Tường chắn mái: trụ {cmg.Tru.Ten} cao {tcm.ChieuDai:0}, bản đế {cmg.BanThep[0].QuyCach}, {ChanMaiKc.BuLongMoiTru} bu lông {cmg.BuLong[0].QuyCach}; xà gồ {cmg.XaGo.Ten} a ≤ {TuongChanMaiDinhVi.BuocXaGo:0}", tcm.Y0 + cmg.Tru.H / 2, tcm.Z0 + tcm.ChieuDai * 0.6);
                 GhiChu($"Xà gồ {KC.XaGoMai.Ten}, a ≤ {KC.KhoangCachXaGoMai:0}", KC.XaGoMaiDs.OrderBy(x => Math.Abs(x.Y - B * 0.8)).First().Y, KC.XaGoMaiDs.OrderBy(x => Math.Abs(x.Y - B * 0.8)).First().Z + KC.XaGoMai.H);
                 if (k.Vai.Count > 0)
                 {

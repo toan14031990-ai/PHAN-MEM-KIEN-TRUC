@@ -224,13 +224,13 @@ namespace NhaXuong.Drawing.BanVe
             {
                 double goc = Math.Atan2(Mai.Zt(d.YCao) - Mai.Zt(d.YThap), d.Dai), buoc = 1200 * Math.Cos(goc);
                 int h = Math.Sign(US(d.YCao) - US(d.YThap));
-                for (double s = 817; s <= d.Dai - 250; s += buoc)
+                for (double s = d.TaiBien && Mai.ChanMai != null ? Math.Max(400, (d.Len > 0 ? Mai.MepTon0 - d.YThap : d.YThap - Mai.MepTon1) + TuongChanMaiDinhVi.TonThoMang + 150) : 817; s <= d.Dai - 250; s += buoc)
                 {
                     double y = d.YThap + d.Len * s;
                     if (!NocGioGiuXaGo && hong.Any(x => y > x.A - 100 && y < x.B + 100)) continue;
                     Chen("NX_XAGO_Z", HinhKeoMau.XaGo, P(US(y), Mai.Zt(y)), h, goc, k);
                 }
-                if (d.TaiBien) Chen("NX_XAGO_BIEN", HinhKeoMau.XaGoBien, P(US(d.YThap), Mai.Zt(d.YThap)), h, 0, k);
+                if (d.TaiBien && Mai.ChanMai == null) Chen("NX_XAGO_BIEN", HinhKeoMau.XaGoBien, P(US(d.YThap), Mai.Zt(d.YThap)), h, 0, k);
             }
         }
 

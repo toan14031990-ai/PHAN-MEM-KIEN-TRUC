@@ -406,6 +406,8 @@ namespace NhaXuong.Core.KetCau
         public List<DongThepHinh> ThongKeThepHinh { get; set; } = new();
         /// <summary>Khung thép, xà gồ, bản thép, bu lông của nóc gió (mỗi nóc mái một nóc gió).</summary>
         public List<NocGioKc> NocGio { get; set; } = new();
+        /// <summary>Trụ, xà gồ tường chắn mái; null = không có.</summary>
+        public ChanMaiKc? ChanMai { get; set; }
         /// <summary>Kết quả kiểm tra hình học / liên kết / giằng / móng (đạt hoặc vấn đề), để in lên bản vẽ và thuyết minh.</summary>
         public List<(bool Dat, string NoiDung)> KiemTra { get; set; } = new();
         public string TenTietDienVanPhong => DamVanPhong.Count > 0 ? DamVanPhong[0].TietDien.Ten : "";
