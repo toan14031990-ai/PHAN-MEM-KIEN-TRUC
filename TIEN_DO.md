@@ -4,6 +4,7 @@
 
 - Phối màu mặt ngoài: mái, diềm, mảng nhấn mặt tiền, dải nối cửa sổ, chỗ đặt logo; đổi bằng `--phoi-mau`. Màu khai trong phương án được ưu tiên. Vùng ốp trang trí khai trong phương án đã được dựng.
 - 8–9 góc nhìn có sẵn, có góc khung kết cấu (bỏ tôn, tường, cửa) và góc bên trong thấy kèo, xà gồ; hướng nắng theo hướng bắc, bóng đổ tắt sẵn. Không dựng cây, xe, người, hàng rào: chỉ tập trung vào xưởng.
+- Chân cột thép: vữa, bản đế, sườn đế, bu lông neo, long đen, đai ốc, đóng component; số liệu chung với CAD (gộp PR 40). Khi mỗi phía có số bu lông lẻ, sườn đế tách thành hai sườn hai bên bu lông giữa (`ChanCotKc.ViTriSuonDe`), vì một sườn ở tim đè lên bu lông.
 - Cốt sân mặc định đổi từ -0.150 thành **-0.200** (`kien_truc.json`), áp dụng cho cả bản vẽ CAD, IFC, dự toán và SketchUp; ram dốc 2000 dài, dốc đúng 10%.
 - Bản đầu đã dựng trong SketchUp 2025: 0 mặt lỗi, nhưng tệp `.skp` tự lưu ra rỗng dù SketchUp báo lưu được (chưa rõ nguyên nhân); nay kiểm dung lượng sau khi lưu, hỏng thì báo người dùng Save As. Bản sửa chưa mở lại trong SketchUp. Sửa mái, tường tôn đen khi nhìn xa bằng cách ẩn nét của từng sóng tôn, nan cửa cuốn, lá chớp.
 
@@ -13,7 +14,7 @@
 - Cửa, cửa sổ, cửa cuốn, louver theo nét chi tiết của bản vẽ; kính trong; tôn sóng, nẹp góc, máng xối, mái hiên, thang lên mái; tường văn phòng có lớp trát 20 mm phủ dầm, cột.
 - Cầu thang đủ mọi vế, chiếu nghỉ, lan can; vách ngăn và cửa buồng WC.
 - Nút **Xuất SketchUp…** trong hộp thoại: chọn chỗ lưu, phần mềm mở SketchUp mới nhất trên máy, tự dựng rồi lưu `.skp`; máy không có SketchUp thì để lại `.bat`, `.rb`, `.dae`. Vách WC theo mẫu bố trí đang chọn.
-- Hạn chế: chưa có thiết bị vệ sinh, ray cầu trục, bản mã, bu lông.
+- Hạn chế: chưa có thiết bị vệ sinh, ray cầu trục, bản mã, bu lông liên kết khung.
 
 ## Giao diện gọn: một trang nhập cho kiến trúc nhà xưởng (23/12/2026)
 

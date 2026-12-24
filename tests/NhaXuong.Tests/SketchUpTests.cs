@@ -237,7 +237,7 @@ namespace NhaXuong.Tests
         public void Chi_co_xuong_co_goc_nhin_san_va_khong_do_bong()
         {
             var c = DungCanh.Dung(Dung(Mau2Tang));
-            Assert.Equal(9, c.GocNhin.Count);
+            Assert.Equal(9 + (c.BanSao.Any(b => b.Nhan == "Chân cột, bu lông neo") ? 1 : 0), c.GocNhin.Count);
             // Không góc nào giấu kèo, dầm, xà gồ; có góc bỏ lớp bao che để thấy khung.
             Assert.All(c.GocNhin, g => Assert.DoesNotContain(g.AnNhan, n => n is "Kèo, dầm mái" or "Dầm sàn" or "Xà gồ" or "Cột" or "Giằng"));
             Assert.Contains(c.GocNhin, g => g.AnNhan.Contains("Tôn mái") && g.AnNhan.Contains("Tôn tường"));
@@ -251,6 +251,41 @@ namespace NhaXuong.Tests
             Assert.Contains("'DisplayShadows' => false", GhiRuby.Ghi(c));
             // Sóng tôn, nan cửa cuốn dày nét: ẩn nét để nhìn xa không đen.
             Assert.All(c.Khuon.SelectMany(k => k.Khoi).Where(h => h.Ten is "Sóng" or "Nan" or "Lá chớp"), h => Assert.True(h.AnNet));
+        }
+
+        [Theory]
+        [InlineData("mau1_thep_1nhip_24x72.json")]
+        [InlineData("mau2_thep_2nhip_2x30x120.json")]
+        [InlineData("mau4_thep_3tang_70x180.json")]
+        public void Chan_cot_thep_du_bu_long_dung_so_lieu_ban_ve(string tep)
+        {
+            var m = Dung(tep); var c = DungCanh.Dung(m); var kc = m.KetCau;
+            var cot = kc.Cot.Where(k => k.TietDien.VatLieu == VatLieuKc.Thep && k.Cot.Loai != NhaXuong.Core.CauHinh.LoaiCot.VanPhong).ToList();
+            var chan = c.BanSao.Where(b => b.Nhan == "Chân cột, bu lông neo").ToList();
+            Assert.Equal(cot.Count, chan.Count);
+            Assert.True(chan.Select(b => b.Khuon).Distinct().Count() <= 6);
+            foreach (var k in cot)
+            {
+                var b = chan.Single(q => Math.Abs(q.Goc.X - k.Cot.X) < 1 && Math.Abs(q.Goc.Y - k.Cot.Y) < 1);
+                bool hoi = k.Cot.Loai == NhaXuong.Core.CauHinh.LoaiCot.Hoi;
+                var de = b.Khuon.Khoi.Single(h => h.Ten == "Bản đế").Mat.SelectMany(f => f.Vong).ToList();
+                // Bản đế phủ hết tiết diện cột, đỉnh bản đế đúng chân cột.
+                Assert.True(de.Max(p => p.X) >= (hoi ? k.TietDien.H : k.TietDien.B) / 2 && de.Max(p => p.Y) >= (hoi ? k.TietDien.B : k.TietDien.H) / 2, $"{k.Ma}: bản đế nhỏ hơn cột");
+                var than = c.BanSao.Single(q => q.Nhan == "Cột" && Math.Abs(q.Goc.X - k.Cot.X) < 1 && Math.Abs(q.Goc.Y - k.Cot.Y) < 1 && q.Goc.Z < 0);
+                Assert.Equal(b.Goc.Z + de.Max(p => p.Z), than.Goc.Z, 3);
+                // Long đen nằm trọn trên bản đế, không đè sườn đế hay cánh cột.
+                Assert.True(b.Khuon.Con.Count >= 4);
+                foreach (var bl in b.Khuon.Con)
+                {
+                    double r = bl.Khuon.Khoi.Single(h => h.Ten == "Long đen").Mat.SelectMany(f => f.Vong).Max(p => p.X);
+                    Assert.True(Math.Abs(bl.Goc.X) + r <= de.Max(p => p.X) + 0.1 && Math.Abs(bl.Goc.Y) + r <= de.Max(p => p.Y) + 0.1, $"{k.Ma}: bu lông ra ngoài bản đế");
+                    foreach (var s in b.Khuon.Khoi.Where(h => h.Ten == "Sườn đế"))
+                    {
+                        var v = s.Mat.SelectMany(f => f.Vong).ToList();
+                        Assert.False(bl.Goc.X + r > v.Min(p => p.X) && bl.Goc.X - r < v.Max(p => p.X) && bl.Goc.Y + r > v.Min(p => p.Y) && bl.Goc.Y - r < v.Max(p => p.Y), $"{k.Ma}: bu lông đè sườn đế");
+                    }
+                }
+            }
         }
 
         [Fact]
