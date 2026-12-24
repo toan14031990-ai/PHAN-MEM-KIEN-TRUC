@@ -320,7 +320,9 @@ namespace NhaXuong.Drawing.BanVe.KetCau
                 ck.Tam.Add(new TamGC("5", "Bản đầu cột", 12, td.B, Math.Round(td.H / CosOf(Doc(c.Y, 1)) + 10), 1));
                 int nSuon = SuonCotZ(c).Count;
                 if (nSuon > 0) ck.Tam.Add(new TamGC("6", "Sườn cột (2 phía bụng)", 12, Math.Round((td.B - td.Tw) / 2 - 5), td.H - 2 * td.Tf, 2 * nSuon) { Vat = 20 });
-                if (cc.CoSuonDe) ck.Tam.Add(new TamGC("7", "Sườn đế", 12, Math.Round((cc.BanDeY - td.H) / 2), 250, 2) { Vat = 20 });
+                if (cc.CoSuonDe) ck.Tam.Add(new TamGC("7", "Sườn đế", cc.SuonDay, Math.Round((cc.BanDeH - td.H) / 2), cc.SuonCao, 2 * cc.SuonNgang.Count) { Vat = 20 });
+                if (cc.SoSuonBung > 0) ck.Tam.Add(new TamGC("7a", "Sườn bụng chân cột", cc.SuonDay, Math.Round((cc.BanDeB - td.Tw) / 2), cc.SuonCao, 2 * cc.SoSuonBung) { Vat = 20 });
+                if (cc.CoChot) ck.Tam.Add(new TamGC("7b", "Chốt chịu cắt dưới bản đế", cc.ChotDay, cc.ChotRong, cc.ChotCao, 1));
                 foreach (var v in Khung.Vai.Where(v => Math.Abs(v.YCot - c.Y) < 1))
                 {
                     double bd = KC.DamCauTruc?.B ?? 300, yr = Math.Abs(v.YRay - v.YCot) - td.H / 2;

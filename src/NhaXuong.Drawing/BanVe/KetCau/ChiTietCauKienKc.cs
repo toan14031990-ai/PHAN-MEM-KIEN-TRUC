@@ -135,7 +135,7 @@ namespace NhaXuong.Drawing.BanVe.KetCau
             double vMax = Math.Max(wDe, td.H / 2 + vai.Select(v => v.ConSon).DefaultIfEmpty(0).Max());
             var sz = HH.SuonCotZ(c);
             // Cắt ngắn (nét cắt lượn) đoạn thân cột không có chi tiết để vẽ được tỷ lệ lớn (như tờ gia công KC1).
-            var moc = new List<double> { 0, cc.CoSuonDe ? 250 : 0, L };
+            var moc = new List<double> { 0, cc.CoSuonDe ? cc.SuonCao : 0, L };
             moc.AddRange(sz.Select(z => z - z0));
             foreach (var v in vai) { moc.Add(v.ZVai - z0 - v.ChieuCao); moc.Add(v.ZVai - z0); }
             foreach (int phia in new[] { -1, 1 })
@@ -212,7 +212,10 @@ namespace NhaXuong.Drawing.BanVe.KetCau
                 Bong("5", xt(c.Phai) - 6, td.H / 2 - 30);
                 if (cc.CoSuonDe)
                     foreach (int g in new[] { -1, 1 })
-                        Da("KC-BANMA", new[] { (0.0, g * td.H / 2), (0.0, g * wDe), (60.0, g * wDe), (250.0, g * td.H / 2) }, false);
+                        Da("KC-BANMA", new[] { (0.0, g * td.H / 2), (0.0, g * wDe), (60.0, g * wDe), (cc.SuonCao, g * (td.H / 2 + 20)), (cc.SuonCao, g * td.H / 2) }, false);
+                foreach (var u in cc.SuonBungTai(td.H - 2 * td.Tf)) ChuNhat("KC-BANMA", 0, u - cc.SuonDay / 2, cc.SuonCao, u + cc.SuonDay / 2);
+                if (cc.SoSuonBung > 0) Bong("7a", cc.SuonCao * 0.5, cc.SuonBungTai(td.H - 2 * td.Tf)[0]);
+                if (cc.CoChot) { ChuNhat("KC-BANMA", -cc.BanDeDay - cc.ChotCao, -cc.ChotDay / 2, -cc.BanDeDay, cc.ChotDay / 2); Bong("7b", -cc.BanDeDay - cc.ChotCao / 2, 0); }
                 if (cc.CoSuonDe) Bong("7", 120, wDe - 30);
                 // Sườn cột
                 foreach (var z in sz) ThepCat("KC-BANMA", X(z - z0) - 6, -td.H / 2 + td.Tf, X(z - z0) + 6, td.H / 2 - td.Tf);
@@ -255,7 +258,7 @@ namespace NhaXuong.Drawing.BanVe.KetCau
                 VeBong(vMax + 14 * tlv, tlv);
                 // Kích thước (con số là kích thước thật, kể cả qua đoạn cắt ngắn)
                 var ctX = new List<double> { -cc.BanDeDay, 0, xt(c.Trai), xt(c.Phai) };
-                if (cc.CoSuonDe) ctX.Add(250);
+                if (cc.CoSuonDe) ctX.Add(cc.SuonCao);
                 ctX.AddRange(sz.Select(z => X(z - z0)));
                 KichThuoc(true, ctX.Select(x => Math.Round(x, 1)).Distinct().OrderBy(x => x).ToList(), -vMax - 6 * tlv, Nhan);
                 KichThuoc(true, new List<double> { -cc.BanDeDay, X(L) }, -vMax - 13 * tlv, Nhan);
@@ -323,10 +326,15 @@ namespace NhaXuong.Drawing.BanVe.KetCau
             {
                 ChuNhat("KC-COT", -a, -b, a, b);
                 Da("KC-MONG-KHUAT", new[] { (-k, -m), (-f, -m), (-f, -w), (f, -w), (f, -m), (k, -m), (k, m), (f, m), (f, w), (-f, w), (-f, m), (-k, m) });
+                foreach (int s in new[] { -1, 1 })
+                {
+                    foreach (var u in cc.SuonNgang) ChuNhat("KC-MONG-KHUAT", s * k, u - cc.SuonDay / 2, s * a, u + cc.SuonDay / 2);
+                    foreach (var u in cc.SuonBungTai(2 * f)) ChuNhat("KC-MONG-KHUAT", u - cc.SuonDay / 2, s * w, u + cc.SuonDay / 2, s * b);
+                }
                 foreach (var (x, y) in cc.BuLong) Lo(y, x, cc.DuongKinh + 4);
                 Duong(LopTim, -a - 3 * tl, 0, a + 3 * tl, 0); Duong(LopTim, 0, -b - 2 * tl, 0, b + 3 * tl);
                 GhiChu($"{cc.SoBuLong} lỗ Φ{cc.DuongKinh + 6:0} (bu lông neo M{cc.DuongKinh:0})", cc.BuLong.Select(p => p.Y).DefaultIfEmpty(0).Max() + cc.DuongKinh / 2 + 3, cc.BuLong.Select(p => p.X).DefaultIfEmpty(0).Max());
-                GhiChu($"Cột {td.Ten}, hàn bao quanh hf = {HH.QC.ChieuCaoDuongHan + 2:0}", k, -m * 0.5);
+                GhiChu($"Cột {td.Ten}, {(cc.HanCanh > 0 ? $"hàn bao quanh hf = {cc.HanCanh:0}" : "cánh vát mép, hàn ngấu")}", k, -m * 0.5);
                 GhiChuPhai();
                 KtDuoi(new[] { -a, a }.Concat(cc.BuLong.Select(p => p.Y))); KtDuoi(new[] { -a, a }, 1);
                 KtTrai(new[] { -b, b }.Concat(cc.BuLong.Select(p => p.X))); KtTrai(new[] { -b, b }, 1);

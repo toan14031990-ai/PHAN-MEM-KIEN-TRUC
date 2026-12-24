@@ -274,12 +274,12 @@ namespace NhaXuong.Tests
                 var than = c.BanSao.Single(q => q.Nhan == "Cột" && Math.Abs(q.Goc.X - k.Cot.X) < 1 && Math.Abs(q.Goc.Y - k.Cot.Y) < 1 && q.Goc.Z < 0);
                 Assert.Equal(b.Goc.Z + de.Max(p => p.Z), than.Goc.Z, 3);
                 // Long đen nằm trọn trên bản đế, không đè sườn đế hay cánh cột.
-                Assert.True(b.Khuon.Con.Count >= 4);
+                Assert.Equal(k.ChanCot!.SoBuLong, b.Khuon.Con.Count);
                 foreach (var bl in b.Khuon.Con)
                 {
                     double r = bl.Khuon.Khoi.Single(h => h.Ten == "Long đen").Mat.SelectMany(f => f.Vong).Max(p => p.X);
                     Assert.True(Math.Abs(bl.Goc.X) + r <= de.Max(p => p.X) + 0.1 && Math.Abs(bl.Goc.Y) + r <= de.Max(p => p.Y) + 0.1, $"{k.Ma}: bu lông ra ngoài bản đế");
-                    foreach (var s in b.Khuon.Khoi.Where(h => h.Ten == "Sườn đế"))
+                    foreach (var s in b.Khuon.Khoi.Where(h => h.Ten is "Sườn đế" or "Sườn bụng"))
                     {
                         var v = s.Mat.SelectMany(f => f.Vong).ToList();
                         Assert.False(bl.Goc.X + r > v.Min(p => p.X) && bl.Goc.X - r < v.Max(p => p.X) && bl.Goc.Y + r > v.Min(p => p.Y) && bl.Goc.Y - r < v.Max(p => p.Y), $"{k.Ma}: bu lông đè sườn đế");

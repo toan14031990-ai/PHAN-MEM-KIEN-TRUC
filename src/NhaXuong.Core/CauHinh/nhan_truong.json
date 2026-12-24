@@ -1979,6 +1979,121 @@
    "donVi": "mm",
    "goiY": ""
   },
+  "ketCau.chanCotThep": {
+   "nhan": "Chân cột thép đã tính / khai báo",
+   "donVi": "",
+   "goiY": "Để trống: lấy theo cấu tạo; nút thiết kế tự ghi bản đế và bu lông đã tính"
+  },
+  "ketCau.chanCotThep[].loaiCot": {
+   "nhan": "Loại cột",
+   "donVi": "",
+   "goiY": ""
+  },
+  "ketCau.chanCotThep[].banDeB": {
+   "nhan": "Bản đế – rộng (theo bề rộng cánh)",
+   "donVi": "mm",
+   "goiY": ""
+  },
+  "ketCau.chanCotThep[].banDeH": {
+   "nhan": "Bản đế – dài (theo chiều cao tiết diện)",
+   "donVi": "mm",
+   "goiY": ""
+  },
+  "ketCau.chanCotThep[].banDeDay": {
+   "nhan": "Bản đế – dày",
+   "donVi": "mm",
+   "goiY": ""
+  },
+  "ketCau.chanCotThep[].soBuLong": {
+   "nhan": "Tổng số bu lông neo",
+   "donVi": "cái",
+   "goiY": "Số chẵn, chia đều hai phía"
+  },
+  "ketCau.chanCotThep[].duongKinh": {
+   "nhan": "Đường kính bu lông neo",
+   "donVi": "mm",
+   "goiY": ""
+  },
+  "ketCau.chanCotThep[].chieuDaiNeo": {
+   "nhan": "Chiều sâu chôn bu lông",
+   "donVi": "mm",
+   "goiY": ""
+  },
+  "ketCau.chanCotThep[].buLongCachTim": {
+   "nhan": "Hàng bu lông cách tim cột",
+   "donVi": "mm",
+   "goiY": ""
+  },
+  "ketCau.chanCotThep[].buLongCachMep": {
+   "nhan": "Bu lông ngoài cách mép bản đế",
+   "donVi": "mm",
+   "goiY": ""
+  },
+  "ketCau.chanCotThep[].suonDay": {
+   "nhan": "Sườn đế – dày",
+   "donVi": "mm",
+   "goiY": ""
+  },
+  "ketCau.chanCotThep[].suonCao": {
+   "nhan": "Sườn đế – cao",
+   "donVi": "mm",
+   "goiY": ""
+  },
+  "ketCau.chanCotThep[].soSuonBung": {
+   "nhan": "Số sườn mỗi bên bụng cột",
+   "donVi": "cái",
+   "goiY": ""
+  },
+  "ketCau.chanCotThep[].hanCanh": {
+   "nhan": "Đường hàn cánh cột vào bản đế",
+   "donVi": "mm",
+   "goiY": "0 là hàn ngấu hoàn toàn"
+  },
+  "ketCau.chanCotThep[].hanSuon": {
+   "nhan": "Đường hàn sườn",
+   "donVi": "mm",
+   "goiY": ""
+  },
+  "ketCau.chanCotThep[].chotRong": {
+   "nhan": "Chốt chịu cắt – rộng",
+   "donVi": "mm",
+   "goiY": ""
+  },
+  "ketCau.chanCotThep[].chotCao": {
+   "nhan": "Chốt chịu cắt – cao",
+   "donVi": "mm",
+   "goiY": ""
+  },
+  "ketCau.chanCotThep[].chotDay": {
+   "nhan": "Chốt chịu cắt – dày",
+   "donVi": "mm",
+   "goiY": ""
+  },
+  "ketCau.chanCotThep[].nTinhToan": {
+   "nhan": "Lực nén tính toán lớn nhất",
+   "donVi": "kN",
+   "goiY": ""
+  },
+  "ketCau.chanCotThep[].nhoTinhToan": {
+   "nhan": "Lực nhổ tính toán lớn nhất",
+   "donVi": "kN",
+   "goiY": ""
+  },
+  "ketCau.chanCotThep[].mTinhToan": {
+   "nhan": "Mô men tính toán lớn nhất",
+   "donVi": "kNm",
+   "goiY": ""
+  },
+  "ketCau.chanCotThep[].qTinhToan": {
+   "nhan": "Lực cắt tính toán lớn nhất",
+   "donVi": "kN",
+   "goiY": ""
+  },
+  "ketCau.chanCotThep[].heSoSuDung": {
+   "nhan": "Hệ số sử dụng",
+   "donVi": "",
+   "goiY": ""
+  },
   "ketCau.mong": {
    "nhan": "Móng khai báo / đã thiết kế",
    "donVi": "",

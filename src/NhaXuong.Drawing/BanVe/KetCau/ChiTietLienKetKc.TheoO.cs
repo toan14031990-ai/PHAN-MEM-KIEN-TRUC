@@ -64,7 +64,7 @@ namespace NhaXuong.Drawing.BanVe.KetCau
         private Hinh OChanCot(int tl)
         {
             var c = KC.CotBien; var cc = ChanCot; var t = MongBien;
-            double neo = Math.Min(cc.ChieuDaiNeo, 700), co = t.CoBy / 2, rong = Math.Max(cc.BanDeY / 2, co), v2 = 50 + cc.BanDeDay, duoi = -neo - 90, dinh = v2 + 480;
+            double neo = cc.ChieuDaiNeo, co = t.CoBy / 2, rong = Math.Max(cc.BanDeY / 2, co), v2 = 50 + cc.BanDeDay, duoi = -neo - 90, dinh = v2 + Math.Max(480, (cc.CoSuonDe ? cc.SuonCao : 0) + 200);
             var h = OHinh(TenCT(1), tl, -rong, duoi, rong, dinh, 1, 2, 16);
             h.Ve = hh =>
             {
@@ -79,21 +79,24 @@ namespace NhaXuong.Drawing.BanVe.KetCau
                     {
                         // Sườn đế vát góc trong để tránh đường hàn bụng – cánh
                         double a = s * c.H / 2, b = s * (cc.BanDeY / 2 - 10);
-                        Da("KC-BANMA", new[] { (a, v2 + 25), (a + s * 25, v2), (b, v2), (b, v2 + 60), (a + s * 20, v2 + 260), (a, v2 + 260) });
+                        Da("KC-BANMA", new[] { (a, v2 + 25), (a + s * 25, v2), (b, v2), (b, v2 + 60), (a + s * 20, v2 + cc.SuonCao), (a, v2 + cc.SuonCao) });
                     }
                     else Han(s * c.H / 2, v2, s, 1, Hf + 2);
                     Han(s * (c.H / 2 - c.Tf), v2, -s, 1, Hf + 2);
                 }
+                foreach (var u in cc.SuonBungTai(c.H - 2 * c.Tf)) ChuNhat("KC-BANMA", u - cc.SuonDay / 2, v2, u + cc.SuonDay / 2, v2 + cc.SuonCao);
+                if (cc.CoChot) ThepCat("KC-BANMA", -cc.ChotDay / 2, 50 - cc.ChotCao, cc.ChotDay / 2, 50);
                 var ys = cc.BuLong.Select(p => p.Y).Distinct().OrderBy(y => y).ToList();
-                foreach (var y in ys) BuLongNeo(y, -neo, v2, cc.DuongKinh);
+                foreach (var y in ys) { BuLongNeo(y, -neo, v2, cc.DuongKinh); Duong("KC-BULONG", y, -neo, y + (y < 0 ? -4 : 4) * cc.DuongKinh, -neo); }
                 Duong(LopTim, 0, duoi, 0, dinh);
                 double yp = ys.Count > 0 ? ys[ys.Count - 1] : cc.BanDeY / 2;
                 GhiChu($"Cột {c.Ten}", c.H / 2, dinh - 90);
-                if (cc.CoSuonDe) GhiChu("Sườn đế PL12, vát góc 25", c.H / 2 + 25, v2 + 170);
-                GhiChu($"Hàn bao quanh chân cột hf = {Hf + 2:0}", c.H / 2, v2 + 8);
+                if (cc.CoSuonDe) GhiChu(TenSuonDe(cc), c.H / 2 + 25, v2 + cc.SuonCao * 0.65);
+                GhiChu(HanChanCot(cc), c.H / 2, v2 + 8);
                 GhiChu($"Bản đế PL{cc.BanDeDay:0}x{cc.BanDeX:0}x{cc.BanDeY:0}", cc.BanDeY / 2, 50 + cc.BanDeDay / 2);
                 GhiChu("Vữa không co ngót dày 50", cc.BanDeY / 2, 25);
                 GhiChu($"{cc.SoBuLong}M{cc.DuongKinh:0} neo L ≥ {cc.ChieuDaiNeo:0}, 2 đai ốc + long đen ({QC.MacBuLong})", yp + cc.DuongKinh / 2, -neo * 0.45);
+                if (cc.CoChot) GhiChu(TenChot(cc) + ", chừa hốc chèn vữa", cc.ChotDay / 2, 50 - cc.ChotCao * 0.8);
                 GhiChu($"Cổ móng {t.CoBx:0}x{t.CoBy:0}", co, -neo * 0.85);
                 GhiChuPhai();
                 KtDuoi(new[] { -cc.BanDeY / 2, cc.BanDeY / 2 }.Concat(ys)); KtDuoi(new[] { -co, co }, 1);
@@ -114,7 +117,8 @@ namespace NhaXuong.Drawing.BanVe.KetCau
                 foreach (int s in new[] { -1, 1 })
                 {
                     ThepCat("KC-COT", s > 0 ? c.H / 2 - c.Tf : -c.H / 2, -c.B / 2, s > 0 ? c.H / 2 : -c.H / 2 + c.Tf, c.B / 2, false);
-                    if (cc.CoSuonDe) ThepCat("KC-BANMA", s > 0 ? c.H / 2 : -cc.BanDeY / 2 + 10, -6, s > 0 ? cc.BanDeY / 2 - 10 : -c.H / 2, 6);
+                    foreach (var u in cc.SuonNgang) ThepCat("KC-BANMA", s > 0 ? c.H / 2 : -cc.BanDeY / 2 + 10, u - cc.SuonDay / 2, s > 0 ? cc.BanDeY / 2 - 10 : -c.H / 2, u + cc.SuonDay / 2);
+                    foreach (var u in cc.SuonBungTai(c.H - 2 * c.Tf)) ThepCat("KC-BANMA", u - cc.SuonDay / 2, s > 0 ? c.Tw / 2 : -b + 10, u + cc.SuonDay / 2, s > 0 ? b - 10 : -c.Tw / 2);
                     foreach (int g in new[] { -1, 1 }) Han(s * (c.H / 2 - c.Tf), g * c.Tw / 2, -s, g, Hf);
                 }
                 ThepCat("KC-COT", -c.H / 2 + c.Tf, -c.Tw / 2, c.H / 2 - c.Tf, c.Tw / 2, false);
@@ -126,7 +130,7 @@ namespace NhaXuong.Drawing.BanVe.KetCau
                 GhiChu($"{cc.SoBuLong}M{cc.DuongKinh:0}, lỗ Φ{cc.DuongKinh + 6:0}", yp + cc.DuongKinh, xp);
                 GhiChu($"Bản đế PL{cc.BanDeDay:0}x{cc.BanDeX:0}x{cc.BanDeY:0}", cc.BanDeY / 2, -b + 20);
                 GhiChu($"Cột {c.Ten}", k, -m * 0.6);
-                if (cc.CoSuonDe) GhiChu("Sườn đế PL12", cc.BanDeY / 2 - 30, 0);
+                if (cc.CoSuonDe) GhiChu($"Sườn đế PL{cc.SuonDay:0}", cc.BanDeY / 2 - 30, cc.SuonNgang.Last());
                 GhiChuPhai();
                 KtDuoi(new[] { -cc.BanDeY / 2, cc.BanDeY / 2 }.Concat(cc.BuLong.Select(p => p.Y))); KtDuoi(new[] { -cc.BanDeY / 2, cc.BanDeY / 2 }, 1);
                 KtTrai(new[] { -b, b }.Concat(cc.BuLong.Select(p => p.X))); KtTrai(new[] { -b, b }, 1);

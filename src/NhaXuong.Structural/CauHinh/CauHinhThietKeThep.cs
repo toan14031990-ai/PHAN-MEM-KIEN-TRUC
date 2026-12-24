@@ -91,6 +91,37 @@ namespace NhaXuong.Structural.CauHinh
 
     public sealed class GiangThep { public string Nguon { get; set; } = ""; }
 
+    /// <summary>Tính chân cột: bu lông neo, bản đế, sườn, đường hàn, truyền lực cắt.</summary>
+    public sealed class ChanCotThep
+    {
+        public string CapBen { get; set; } = "5.6";
+        public double FyBuLong { get; set; } = 300;
+        /// <summary>fba = HeSoFba·fy.</summary>
+        public double HeSoFba { get; set; } = 0.8;
+        /// <summary>Hệ số k0 tính diện tích bu lông neo: tải tĩnh / tải động (cầu trục).</summary>
+        public double K0Tinh { get; set; } = 1.05;
+        public double K0Dong { get; set; } = 1.35;
+        public List<double> DuongKinh { get; set; } = new() { 20, 24, 27, 30, 36, 42, 48 };
+        /// <summary>Chiều sâu chôn bu lông móc = HeSoNeo·d với thép có fba = RbaGoc trong bê tông có Rbt = RbtGoc.</summary>
+        public double HeSoNeo { get; set; } = 25;
+        public double RbaGoc { get; set; } = 145;
+        public double RbtGoc { get; set; } = 0.66;
+        public double HeSoMaSat { get; set; } = 0.25;
+        /// <summary>Hệ số ψ khi ứng suất ép phân bố không đều.</summary>
+        public double PsiKhongDeu { get; set; } = 0.75;
+        /// <summary>γc của bản đế chịu tải tĩnh, dày đến 40 mm và 40–60 mm; có cầu trục lấy 1.</summary>
+        public double GammaBanDe40 { get; set; } = 1.2;
+        public double GammaBanDe60 { get; set; } = 1.15;
+        public double Fwf { get; set; } = 180;
+        public double BetaF { get; set; } = 0.7;
+        public double BetaS { get; set; } = 1.0;
+        /// <summary>Bản đế và bu lông nhỏ nhất theo cấu tạo: cột khung, cột hồi.</summary>
+        public double DayNhoNhat { get; set; } = 20;
+        public double DuongKinhNhoNhat { get; set; } = 24;
+        public double DuongKinhNhoNhatCotHoi { get; set; } = 20;
+        public string Nguon { get; set; } = "";
+    }
+
     /// <summary>Cấu hình thiết kế thép (mốc 7 luồng A), tệp nhúng <c>thiet_ke_thep.json</c>.</summary>
     public sealed class CauHinhThietKeThep
     {
@@ -105,6 +136,7 @@ namespace NhaXuong.Structural.CauHinh
         public ThuVienThep ThuVien { get; set; } = new();
         public DamCauTrucThep DamCauTruc { get; set; } = new();
         public GiangThep Giang { get; set; } = new();
+        public ChanCotThep ChanCot { get; set; } = new();
 
         public static CauHinhThietKeThep MacDinh()
         {
