@@ -21,6 +21,10 @@ namespace NhaXuong.Core.CauHinh
         public Dictionary<string, List<string>> CauTao { get; set; } = new();
 
         public static string NhomGioiHan(CauThangKhaiBao t) => t.Loai == LoaiCauThang.ThepDocDung ? "DocDung" : t.VatLieu == VatLieuCauThang.Btct ? "VanPhong" : "CongNghiep";
+        /// <summary>Khe hở lớn nhất giữa hai thanh lan can. Thang trong xưởng dùng lan can thanh ngang thì theo giới hạn lan can công nghiệp;
+        /// thang văn phòng giữ giới hạn của nhóm.</summary>
+        public double KheHoMax(string nhom, KieuLanCan kieu, bool trongVanPhong) =>
+            kieu == KieuLanCan.ThanhNgang && !trongVanPhong ? System.Math.Max(LayGioiHan(nhom).KheHoMax, LayGioiHan("CongNghiep").KheHoMax) : LayGioiHan(nhom).KheHoMax;
         public GioiHanThang LayGioiHan(string nhom) => GioiHan.TryGetValue(nhom, out var g) ? g : new GioiHanThang();
     }
 
@@ -67,7 +71,8 @@ namespace NhaXuong.Core.CauHinh
         /// <summary>Đường đi trên thang xoắn cách mép trong, tỷ lệ bề rộng vế.</summary>
         public double TyLeDuongDiXoan { get; set; } = 0.5;
         public LanCanMacDinh LanCanVanPhong { get; set; } = new();
-        public LanCanMacDinh LanCanThep { get; set; } = new() { Kieu = KieuLanCan.ThanhNgang, Cao = 1100, KhoangCach = 500, CoThanh = 27, VatLieu = "Thép ống mạ kẽm, sơn vàng an toàn", TayVin = "Ống thép D42×2,5" };
+        /// <summary>Lan can thanh ngang theo bản vẽ mẫu (xem LanCanThanhNgang): thang thép và thang thoát nạn trong xưởng.</summary>
+        public LanCanMacDinh LanCanThep { get; set; } = new() { Kieu = KieuLanCan.ThanhNgang, Cao = 1100, KhoangCach = 206, CoThanh = 16, VatLieu = "Trụ ống thép D50, thanh ngang thép tròn D16, sơn 1 lớp chống gỉ + 2 lớp màu", TayVin = "Ống thép D50" };
     }
 
     public sealed class LanCanMacDinh

@@ -304,7 +304,7 @@
       "daySanVanPhong": 120, "daySanThep": 200,
       "banKinhTrongXoan": 150, "banKinhNgoaiXoan": 1100, "tyLeDuongDiXoan": 0.5,
       "lanCanVanPhong": { "kieu": "ThanhDung", "cao": 900, "khoangCach": 110, "coThanh": 14, "vatLieu": "Thanh đứng thép hộp 14×14 @110, sơn tĩnh điện", "tayVin": "Gỗ tự nhiên 60×80" },
-      "lanCanThep": { "kieu": "ThanhNgang", "cao": 1100, "khoangCach": 500, "coThanh": 27, "vatLieu": "Trụ ống D42×2,5 @≤1500, thanh giữa ống D27×2, tấm chắn chân 100×3, mạ kẽm, sơn vàng an toàn", "tayVin": "Ống thép D42×2,5" }
+      "lanCanThep": { "kieu": "ThanhNgang", "cao": 1100, "khoangCach": 206, "coThanh": 16, "vatLieu": "Trụ ống thép D50, thanh ngang thép tròn D16, sơn 1 lớp chống gỉ + 2 lớp màu", "tayVin": "Ống thép D50" }
     },
     "tietDien": {
       "heSoBanThang": 30, "dayBanThangMin": 100,
@@ -323,6 +323,9 @@
         "Bậc xây gạch đặc vữa xi măng M75 trên bản thang; mặt bậc, cổ bậc ốp đá granite dày 20, mũi bậc xẻ rãnh chống trượt.",
         "Trát mặt dưới bản thang vữa xi măng M75 dày 15, sơn nước hoàn thiện.",
         "Lan can thanh đứng thép hộp 14×14, khe hở thông thuỷ ≤ 100; tay vịn gỗ 60×80 bắt vít vào thép dẹt 40×4; chân trụ bắt bản mã 100×100×6 + 4 bulông nở M8 vào bậc."
+      ],
+      "LanCanThanhNgang": [
+        "Lan can thép CT3 hoặc tương đương: trụ và tay vịn ống D50, thanh ngang thép tròn D16 song song dốc thang, ngắt và hàn tại trụ; làm sạch gỉ, sơn 1 lớp chống gỉ + 2 lớp màu, ngoài trời mạ kẽm nhúng nóng."
       ],
       "ThepBan": [
         "Limông thép hình (tiết diện ghi trên mặt cắt), thép CT3/SS400; liên kết hàn đường hàn h = 6 mm, bulông cấp 8.8.",
