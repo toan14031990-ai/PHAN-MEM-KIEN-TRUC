@@ -124,7 +124,7 @@ namespace NhaXuong.Drawing.BanVe
                 if (mai.Moc(TenCaoDo.DinhCotCao) is CaoDoMoc cc) _cotCao.Add((cc.CaoDo, cc.Ten));
             }
             if (ZSilhouette > Mai.Zs(_doc ? MepMai : 0) + 1 || !_doc) _cotCao.Add((Math.Round(mai.DinhMai), TenCaoDo.DinhMai));
-            if (mai.CuaTroi.Count > 0) _cotCao.Add((Math.Round(mai.CuaTroi.Max(c => c.ZDinh)), TenCaoDo.DinhCuaTroi));
+            if (mai.CuaTroi.Count > 0) _cotCao.Add((Math.Round(mai.CuaTroi.Max(c => c.ZDinh)), TenCaoDo.DinhThongGio(mai)));
             if (_doc && mai.Moc(TenCaoDo.DinhSeno) is CaoDoMoc sn) _cotCao.Add((sn.CaoDo, TenCaoDo.DinhSeno));
 
             // Trục
@@ -280,11 +280,10 @@ namespace NhaXuong.Drawing.BanVe
             if (mai.CuaTroi.Count > 0)
             {
                 var c = mai.CuaTroi[0];
-                string ten = c.Loai == LoaiThongGioMai.CuaTroi ? "Cửa trời" : "Mái thông gió";
                 var dich = _doc
                     ? Enumerable.Range(1, 11).Select(k => P(Math.Min(UOf(c.X0), UOf(c.X1)) + Math.Abs(c.X1 - c.X0) * k / 12, (c.ZChan + c.ZDiem) / 2))
                     : mai.CuaTroi.Select(x => P(UOf(x.YTim), (x.ZChan + x.ZDinh) / 2));
-                GhiChu($"{ten}: {_m.QuyTacKienTruc.VatLieuCua(LoaiCua.CuaTroi).ToLowerInvariant()}, cao {c.Cao:0}", dich, ViTriGhiChu.Tren);
+                GhiChu(c.Loai == LoaiThongGioMai.NocGio ? "Nóc gió: mái và diềm tôn so le" : $"{c.Ten}: {_m.QuyTacKienTruc.VatLieuCua(LoaiCua.CuaTroi).ToLowerInvariant()}, cao {c.Cao:0}", dich, ViTriGhiChu.Tren);
             }
         }
 
@@ -456,10 +455,14 @@ namespace NhaXuong.Drawing.BanVe
                 {
                     double a = Math.Min(UOf(c.X0), UOf(c.X1)), b = Math.Max(UOf(c.X0), UOf(c.X1));
                     if (!daVe.Add($"{a:0}|{b:0}|{c.ZChan:0}")) continue; // cửa trời phía sau bị che
-                    loCt.Add(new Hop(a, c.ZChan, b, c.ZDinh));
+                    // Nóc gió: diềm treo che tôn chân, dưới chân diềm là khe gió rồi tới mái chính.
+                    bool nocGio = c.Loai == LoaiThongGioMai.NocGio;
                     double zLa = c.ZDiem - i * c.Vuon;
-                    var la = DaGiac.TuHop(new Hop(a, c.ZChan, b, zLa));
-                    ToVung("KT-MD-OP", la, Array.Empty<Hop>(), MauToMau.NetNgang, Math.Max(150, 0.6 * _sIn));
+                    double zDuoi = nocGio ? HinhNocGio.Dung(c, mai).Where(x => x.Phan == PhanNocGio.TonDiem).Min(x => x.Bien.Min(q => q.Z)) : c.ZChan;
+                    loCt.Add(new Hop(a, zDuoi, b, c.ZDinh));
+                    var la = DaGiac.TuHop(new Hop(a, zDuoi, b, zLa));
+                    if (nocGio) ToVung("KT-MD-TON", la, Array.Empty<Hop>(), MauToMau.NetDung, Math.Max(_m.QuyTacKienTruc.MatDung.BuocSongTon, 0.6 * _sIn));
+                    else ToVung("KT-MD-OP", la, Array.Empty<Hop>(), MauToMau.NetNgang, Math.Max(150, 0.6 * _sIn));
                     DaTuyen("KT-CUATROI", la, true);
                     var mt = DaGiac.TuHop(new Hop(a, zLa, b, c.ZDinh));
                     ToVung("KT-MD-MAI", mt, Array.Empty<Hop>(), MauToMau.NetDung, Math.Max(500, 0.6 * _sIn));
@@ -495,6 +498,18 @@ namespace NhaXuong.Drawing.BanVe
                     }
                 foreach (var c in mai.CuaTroi)
                 {
+                    if (c.Loai == LoaiThongGioMai.NocGio)
+                    {
+                        // Nhìn đầu nóc gió: tôn bịt đầu trùm hết diềm, mái nóc phía trên.
+                        foreach (var o in HinhNocGio.BitDau(c, mai))
+                        {
+                            var p = o.Select(q => P(UOf(q.Y), q.Z)).ToList();
+                            ToVung("KT-MD-TON", p, Array.Empty<Hop>(), MauToMau.NetDung, Math.Max(_m.QuyTacKienTruc.MatDung.BuocSongTon, 0.6 * _sIn));
+                            DaTuyen("KT-CUATROI", p, true);
+                        }
+                        foreach (var x in HinhNocGio.Dung(c, mai).Where(x => x.Phan == PhanNocGio.TonMai)) DaTuyen("KT-CUATROI", x.Bien.Select(q => P(UOf(q.Y), q.Z)).ToArray(), true);
+                        continue;
+                    }
                     double r = c.Rong / 2, yr = c.YTim;
                     double SheetZ(double y) => c.ZDiem + i * (r - Math.Abs(y - yr));
                     // Tường đầu cửa trời (tôn) hai nửa, mỗi nửa là đa giác lồi.

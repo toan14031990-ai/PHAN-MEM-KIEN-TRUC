@@ -11,6 +11,21 @@
 - Lệnh `NHAXUONG`, `NHAXUONG_DWG`, `NHAXUONG_CHUAN` và hộp thoại chạy độc lập đòi đăng nhập; thêm lệnh `NHAXUONG_TAIKHOAN`. Dùng lại máy chủ tài khoản của ANDROMEDA, không sửa máy chủ.
 - Mã: `src/NhaXuong.UngDung/TaiKhoan`, `src/NhaXuong.GiaoDien/HopThoaiTaiKhoan.cs`. Dòng lệnh `nhaxuong` và add-in Revit chưa đòi đăng nhập.
 
+## Mô hình SketchUp: phối màu, cảnh xung quanh, góc nhìn sẵn (24/12/2026)
+
+- Phối màu mặt ngoài: mái, diềm, mảng nhấn mặt tiền, dải nối cửa sổ, chỗ đặt logo; đổi bằng `--phoi-mau`. Màu khai trong phương án được ưu tiên. Vùng ốp trang trí khai trong phương án đã được dựng.
+- 8–9 góc nhìn có sẵn, có góc khung kết cấu (bỏ tôn, tường, cửa) và góc bên trong thấy kèo, xà gồ; hướng nắng theo hướng bắc, bóng đổ tắt sẵn. Không dựng cây, xe, người, hàng rào: chỉ tập trung vào xưởng.
+- Cốt sân mặc định đổi từ -0.150 thành **-0.200** (`kien_truc.json`), áp dụng cho cả bản vẽ CAD, IFC, dự toán và SketchUp; ram dốc 2000 dài, dốc đúng 10%.
+- Bản đầu đã dựng trong SketchUp 2025: 0 mặt lỗi, nhưng tệp `.skp` tự lưu ra rỗng dù SketchUp báo lưu được (chưa rõ nguyên nhân); nay kiểm dung lượng sau khi lưu, hỏng thì báo người dùng Save As. Bản sửa chưa mở lại trong SketchUp. Sửa mái, tường tôn đen khi nhìn xa bằng cách ẩn nét của từng sóng tôn, nan cửa cuốn, lá chớp.
+
+## Mô hình SketchUp có component, cửa, kính, thang, vách WC (23/12/2026)
+
+- Lệnh `nhaxuong sketchup`: ra `.bat` + `.rb` (SketchUp tự dựng, component dùng chung, tag, vật liệu) và `.dae` để nhập tay.
+- Cửa, cửa sổ, cửa cuốn, louver theo nét chi tiết của bản vẽ; kính trong; tôn sóng, nẹp góc, máng xối, mái hiên, thang lên mái; tường văn phòng có lớp trát 20 mm phủ dầm, cột.
+- Cầu thang đủ mọi vế, chiếu nghỉ, lan can; vách ngăn và cửa buồng WC.
+- Nút **Xuất SketchUp…** trong hộp thoại: chọn chỗ lưu, phần mềm mở SketchUp mới nhất trên máy, tự dựng rồi lưu `.skp`; máy không có SketchUp thì để lại `.bat`, `.rb`, `.dae`. Vách WC theo mẫu bố trí đang chọn.
+- Hạn chế: chưa có thiết bị vệ sinh, ray cầu trục, bản mã, bu lông.
+
 ## Giao diện gọn: một trang nhập cho kiến trúc nhà xưởng (23/12/2026)
 
 - Hộp thoại mở lên chỉ còn một trang: loại cột, dài, rộng, số tầng, chiều cao tầng, bước cột, nhịp, độ dốc mái, tường bao ngoài (dày × cao), tôn hoặc panel phía trên, cỡ cửa cuốn / cửa đi / cửa sổ, tên công trình.
@@ -1135,3 +1150,16 @@ Lệnh mới `nhaxuong revit`. 712/712 test đạt. Chi tiết, mục còn mở:
 ### Hạn chế đã biết
 - Chưa mở thử trong AutoCAD và chưa nhập thử tệp IFC vào SketchUp.
 - Phương án đã lưu từ trước với tên lệch kích thước giữ nguyên tên trong tệp, vì không phân biệt được với tên tự gõ.
+
+## Nóc gió theo bản mẫu (24/12/2026)
+
+- Loại mới `NocGio` (mặc định của `kienTruc.mai.cuaTroi.loai`) theo bản vẽ mẫu "KC NHA XUONG, mặt cắt khung K3": trụ và kèo nóc I160 vuông góc / song song mái chính,
+  mặt trên kèo nóc cao hơn mặt trên kèo chính 1330, họng 2400, mái nóc rộng 3900, đoạn treo 600, xà gồ C180 đỡ tôn diềm và tôn chân so le.
+- Hình lấy ở một chỗ (`Core/QuyTac/HinhNocGio.cs`), dùng cho mặt cắt, mặt đứng, tờ sơ đồ khung KC và SketchUp.
+- Trang gọn có ô "Nóc gió trên đỉnh mái: Có / Không". Mẫu trong thư viện và nhà dựng nhanh mặc định có; tệp cũ giữ nguyên lựa chọn đã lưu.
+  Tệp cũ chỉ ghi `khoiNha.cuaTroi: true` (không ghi loại) nay ra nóc gió; muốn lá chớp như trước thì chọn loại `CuaTroi`.
+- Tải trọng và sơ đồ tính dùng đúng vị trí trụ; dự toán tính tôn mái nóc, diềm, tôn chân.
+- Giả định: bề rộng cánh I160 lấy sơ bộ 100 (bản mẫu không ghi). Bu lông, bản thép, đường hàn của khung nóc gió là cấu tạo sơ bộ (bản mẫu không ghi), chưa kiểm tra bền; chưa có giằng dọc giữa các khung nóc gió.
+- Tờ `KC-CT-NOC-GIO`: khung nóc gió, chi tiết 9 (chân trụ), 10 (đỉnh kèo nóc), 11 (xà gồ đỡ tôn), bảng thép một khung. Nguồn số liệu: `NocGioKc.cs`.
+- Thép nóc gió (thanh, bản, xà gồ, bu lông) vào bảng thống kê KC và dự toán; bu lông không tách dòng riêng trong dự toán.
+- IFC và kế hoạch Revit có khung, xà gồ, tôn nóc gió (mã `NOCGIO/…`); mặt mái chính khoét họng. Kế hoạch Revit mới tự kiểm tra trên máy, chưa dựng thử trong Revit.

@@ -22,6 +22,9 @@ namespace NhaXuong.Core.CauHinh
         public Dictionary<string, double> DoDocToiThieu { get; set; } = new() { ["SongVuong"] = 5, ["SongTron"] = 8.7, ["KlipLok"] = 1.7, ["SeamLock"] = 1.7 };
         public string NguonDoDocToiThieu { get; set; } = "";
         public KichThuocCua CuaTroi { get; set; } = new() { Rong = 3000, Cao = 1000 };
+        /// <summary>Nóc gió theo bản mẫu: họng 2400, mái nóc cao hơn mái chính 1330.</summary>
+        public KichThuocCua NocGio { get; set; } = new() { Rong = 2400, Cao = 1330 };
+        public double NocGioVuon { get; set; } = 750;
         public KichThuocCua ThongGioNoc { get; set; } = new() { Rong = 800, Cao = 300 };
         public QuyTacTamLaySang TamLaySang { get; set; } = new();
         /// <summary>Chiều cao xà gồ mái, mm (cộng vào chiều dày kết cấu mái để tính mặt mái).</summary>

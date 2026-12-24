@@ -310,14 +310,18 @@ namespace NhaXuong.Core.QuyTac
             if (!_ct.KhoiNha.CuaTroi && km.CuaTroi == null) return;
             const string p = "kienTruc.mai.cuaTroi";
             var ct = km.CuaTroi ?? new CuaTroiKhaiBao();
-            var md = ct.Loai == LoaiThongGioMai.ThongGioNoc ? _q.Mai.ThongGioNoc : _q.Mai.CuaTroi;
-            double rong = ct.Rong ?? (km.CuaTroi == null && ct.Loai == LoaiThongGioMai.CuaTroi ? _q.BoTriCuaTuDong.CuaTroi.RongDai : md.Rong);
-            double cao = ct.Cao ?? (km.CuaTroi == null && ct.Loai == LoaiThongGioMai.CuaTroi ? _q.BoTriCuaTuDong.CuaTroi.Cao : md.Cao);
+            bool nocGio = ct.Loai == LoaiThongGioMai.NocGio;
+            string ten = CuaTroiDinhVi.TenLoai(ct.Loai);
+            var md = nocGio ? _q.Mai.NocGio : ct.Loai == LoaiThongGioMai.ThongGioNoc ? _q.Mai.ThongGioNoc : _q.Mai.CuaTroi;
+            double rong = ct.Rong ?? md.Rong;
+            double cao = ct.Cao ?? md.Cao;
             if (rong <= 0) { _tb.Loi(p + ".rong", "Bề rộng cửa trời phải lớn hơn 0."); return; }
             if (cao <= 0) { _tb.Loi(p + ".cao", "Chiều cao cửa trời phải lớn hơn 0."); return; }
+            if (nocGio && rong < HinhNocGio.RongMin) { _tb.Loi(p + ".rong", $"Họng nóc gió rộng {DinhDang.Mm(rong)} quá hẹp: tối thiểu {DinhDang.Mm(HinhNocGio.RongMin)}."); return; }
+            if (nocGio && cao < HinhNocGio.CaoMin) { _tb.Loi(p + ".cao", $"Nóc gió cao {DinhDang.Mm(cao)} quá thấp: tối thiểu {DinhDang.Mm(HinhNocGio.CaoMin)} để hai lớp diềm so le còn khe thoát gió."); return; }
             if (mai.Noc.Count == 0)
             {
-                _tb.CanhBao(km.CuaTroi != null ? p : "khoiNha.cuaTroi", $"Mái {(mai.Dang == DangMai.MotMaiDoc ? "một dốc" : "răng cưa")} không có nóc để đặt cửa trời: bỏ qua cửa trời (mái răng cưa đã lấy sáng, thông gió qua mặt đứng của răng).");
+                _tb.CanhBao(km.CuaTroi != null ? p : "khoiNha.cuaTroi", $"Mái {(mai.Dang == DangMai.MotMaiDoc ? "một dốc" : "răng cưa")} không có nóc để đặt {ten.ToLowerInvariant()}: bỏ qua (mái răng cưa đã lấy sáng, thông gió qua mặt đứng của răng).");
                 return;
             }
             var doan = DoanTrucNgang(ct.TuTruc, ct.DenTruc, p);
@@ -326,12 +330,12 @@ namespace NhaXuong.Core.QuyTac
             foreach (var yr in mai.Noc)
             {
                 var mt = mai.Mat.Where(m => m.Chua(yr)).Min(m => m.Rong);
-                if (rong > 0.6 * mt) { _tb.Loi(p + ".rong", $"Cửa trời rộng {DinhDang.Mm(rong)} quá lớn so với mặt mái ({DinhDang.Met(mt)})."); return; }
+                if (rong > 0.6 * mt) { _tb.Loi(p + ".rong", $"{ten} rộng {DinhDang.Mm(rong)} quá lớn so với mặt mái ({DinhDang.Met(mt)})."); return; }
                 double zChan = mai.Zs(yr - rong / 2);
                 var c = new CuaTroiDinhVi
                 {
                     Loai = ct.Loai, YTim = yr, Rong = rong, Cao = cao, X0 = doan.Value.X0, X1 = doan.Value.X1,
-                    ZChan = zChan, ZDiem = zChan + cao, Vuon = ct.Loai == LoaiThongGioMai.ThongGioNoc ? 150 : 300,
+                    ZChan = zChan, ZDiem = zChan + cao, Vuon = nocGio ? Math.Max(HinhNocGio.VuonMin, _q.Mai.NocGioVuon) : ct.Loai == LoaiThongGioMai.ThongGioNoc ? 150 : 300,
                 };
                 c.ZDinh = c.ZDiem + i * rong / 2;
                 mai.CuaTroi.Add(c);
@@ -468,7 +472,7 @@ namespace NhaXuong.Core.QuyTac
                 ds.Add(new CaoDoMoc(TenCaoDo.DinhCotCao, Math.Round(cotCao)));
             }
             ds.Add(new CaoDoMoc(TenCaoDo.DinhMai, Math.Round(mai.DinhMai)));
-            if (mai.CuaTroi.Count > 0) ds.Add(new CaoDoMoc(TenCaoDo.DinhCuaTroi, Math.Round(mai.CuaTroi.Max(c => c.ZDinh))));
+            if (mai.CuaTroi.Count > 0) ds.Add(new CaoDoMoc(TenCaoDo.DinhThongGio(mai), Math.Round(mai.CuaTroi.Max(c => c.ZDinh))));
             if (seno) ds.Add(new CaoDoMoc(TenCaoDo.DinhSeno, Math.Round(mai.Zs(mai.YMin) + mai.CaoSeno)));
             _tb.ThongTin("kienTruc.mai", $"Mái {TenDang(mai.Dang)}, i = {So(mai.DoDoc)}%: " + string.Join("; ", ds.Select(d => $"{d.Ten.ToLowerInvariant()} {Cot3(d.CaoDo)}")) + ".");
         }

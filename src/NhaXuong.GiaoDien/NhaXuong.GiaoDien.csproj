@@ -16,5 +16,6 @@
   </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="..\NhaXuong.UngDung\NhaXuong.UngDung.csproj" />
+    <ProjectReference Include="..\NhaXuong.SketchUp\NhaXuong.SketchUp.csproj" />
   </ItemGroup>
 </Project>

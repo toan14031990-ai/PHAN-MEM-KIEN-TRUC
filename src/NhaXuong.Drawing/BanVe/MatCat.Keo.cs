@@ -227,7 +227,7 @@ namespace NhaXuong.Drawing.BanVe
                 for (double s = 817; s <= d.Dai - 250; s += buoc)
                 {
                     double y = d.YThap + d.Len * s;
-                    if (hong.Any(x => y > x.A - 100 && y < x.B + 100)) continue;
+                    if (!NocGioGiuXaGo && hong.Any(x => y > x.A - 100 && y < x.B + 100)) continue;
                     Chen("NX_XAGO_Z", HinhKeoMau.XaGo, P(US(y), Mai.Zt(y)), h, goc, k);
                 }
                 if (d.TaiBien) Chen("NX_XAGO_BIEN", HinhKeoMau.XaGoBien, P(US(d.YThap), Mai.Zt(d.YThap)), h, 0, k);

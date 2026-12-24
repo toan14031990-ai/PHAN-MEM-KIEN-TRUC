@@ -1,0 +1,15 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFrameworks>net48;net8.0</TargetFrameworks>
+    <RootNamespace>NhaXuong.SketchUp</RootNamespace>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="Microsoft.NETFramework.ReferenceAssemblies" Version="1.0.3" PrivateAssets="all" Condition="'$(TargetFramework)' == 'net48'" />
+    <EmbeddedResource Include="phoi_mau.json" LogicalName="NhaXuong.SketchUp.phoi_mau.json" />
+    <EmbeddedResource Include="dung_mo_hinh.rb" LogicalName="NhaXuong.SketchUp.dung_mo_hinh.rb" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\NhaXuong.Core\NhaXuong.Core.csproj" />
+    <ProjectReference Include="..\NhaXuong.Drawing\NhaXuong.Drawing.csproj" />
+  </ItemGroup>
+</Project>

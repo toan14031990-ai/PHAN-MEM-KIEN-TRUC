@@ -438,7 +438,7 @@ namespace NhaXuong.DuToan.MoHinh.BocKhoiLuong
             _b.Lay(HangMucKt.Mai, mt, "m2").DienGiai[0].NoiDung += $" / cosα {So.D(cos, 4)} = {So.D(aMat / cos)}";
             if (aLs > 0) _b.Them(HangMucKt.Mai, mt, "m2", $"Trừ tấm lấy sáng: {So.D(aLs)} / {So.D(cos, 4)}", -aLs / cos, "tấm lấy sáng");
             if (Mai.CuaTroi.Count > 0)
-                _b.Them(HangMucKt.Mai, mt, "m2", $"Cửa trời: mái cửa trời {So.D(aCtMai)} − lỗ mở trên mái chính {So.D(aCtMo)}, chia cosα", (aCtMai - aCtMo) / cos, "cửa trời");
+                _b.Them(HangMucKt.Mai, mt, "m2", $"{Mai.CuaTroi[0].Ten}: mái {Mai.CuaTroi[0].Ten.ToLowerInvariant()} {So.D(aCtMai)} − lỗ mở trên mái chính {So.D(aCtMo)}, chia cosα", (aCtMai - aCtMo) / cos, "cửa trời");
 
             if (!pu && Mai.CachNhiet.Loai != LoaiCachNhiet.Khong)
             {
@@ -455,14 +455,20 @@ namespace NhaXuong.DuToan.MoHinh.BocKhoiLuong
                 foreach (var y in Mai.Noc)
                     _b.Them(HangMucKt.Mai, "Sản xuất, lắp dựng tôn úp nóc mái", "m", $"Nóc tại y = {So.M(y)}: dài {So.M(dai)}", dai / 1000, "nóc");
                 foreach (var c in Mai.CuaTroi)
-                    _b.Them(HangMucKt.Mai, "Sản xuất, lắp dựng tôn úp nóc mái", "m", $"Nóc cửa trời: dài {So.M(c.X1 - c.X0)}", (c.X1 - c.X0) / 1000, "cửa trời");
+                    _b.Them(HangMucKt.Mai, "Sản xuất, lắp dựng tôn úp nóc mái", "m", $"Đỉnh {c.Ten.ToLowerInvariant()}: dài {So.M(c.X1 - c.X0)}", (c.X1 - c.X0) / 1000, "cửa trời");
             }
             if (_ch.Mai.TinhDiemHoi)
             {
                 double doc = Mai.Mat.Sum(m => m.Rong) / cos;
                 _b.Them(HangMucKt.Mai, "Sản xuất, lắp dựng tôn diềm mái, diềm hồi", "m", $"2 đầu hồi × {So.M(doc)} (mép mái dốc)", 2 * doc / 1000, "diềm hồi");
             }
-            foreach (var c in Mai.CuaTroi)
+            foreach (var c in Mai.CuaTroi.Where(c => c.Loai == LoaiThongGioMai.NocGio))
+            {
+                double hd = HinhNocGio.CaoTon(c, Mai, PhanNocGio.TonDiem), hc = HinhNocGio.CaoTon(c, Mai, PhanNocGio.TonChan), l = c.X1 - c.X0;
+                double a = 2 * (hd + hc) * l / 1e6;
+                _b.Them(HangMucKt.Mai, mt, "m2", $"Nóc gió trục y = {So.M(c.YTim)}: diềm treo cao {So.M(hd)} + tôn chân cao {So.M(hc)}, 2 bên × {So.M(l)} = {So.D(a)}", a, "nóc gió", ttTon);
+            }
+            foreach (var c in Mai.CuaTroi.Where(c => c.Loai != LoaiThongGioMai.NocGio))
             {
                 double a = 2 * c.Cao * (c.X1 - c.X0) / 1e6;
                 _b.Them(HangMucKt.Mai, "Cung cấp, lắp dựng lá chớp thông gió mái (louver tôn)", "m2",

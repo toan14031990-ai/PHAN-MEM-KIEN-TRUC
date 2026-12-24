@@ -95,7 +95,7 @@ dotnet run --project src/NhaXuong.Cli -- ketcau mau/mau1_thep_1nhip_24x72.json -
 Dựng mô hình kết cấu từ cùng lưới trục / cột / mái của kiến trúc (khung ngang, vai cột, dầm cầu trục, xà gồ, giằng, văn phòng BTCT, móng),
 in tóm tắt và các mục kiểm tra (cao độ khớp kiến trúc, cầu trục, liên kết, giằng theo khối nhiệt độ, xà gồ, móng), rồi xuất mỗi tờ một DXF
 `<ten>_KC-MB-MONG.dxf`, `_KC-CT-MONG`, `_KC-MB-COT`, `_KC-KHUNG-NGANG`, `_KC-MB-MAI`, `_KC-GIANG-COT`, `_KC-CT-LIEN-KET`,
-`_KC-THEP-BTCT` (khi có cấu kiện BTCT), `_KC-THONG-KE`; `--png` render ảnh cạnh DXF. Tiết diện là **sơ bộ** (nhập hoặc theo cấu hình
+`_KC-CT-NOC-GIO` (khi có nóc gió), `_KC-THEP-BTCT` (khi có cấu kiện BTCT), `_KC-THONG-KE`; `--png` render ảnh cạnh DXF. Tiết diện là **sơ bộ** (nhập hoặc theo cấu hình
 `src/NhaXuong.Core/CauHinh/ket_cau.json`); lệnh `kiemtra` cũng in phần tóm tắt kết cấu.
 
 ### Bộ hồ sơ kết cấu hoàn chỉnh theo tiết diện đã tính (mốc 8)
@@ -114,6 +114,26 @@ Mã thoát 3 nếu còn cấu kiện không đạt hoặc tự kiểm tra còn v
 Trường mô hình do thiết kế ghi (đọc lại được bằng mọi lệnh): `ketCau.daThietKe {thep, btct, mong, ngay, thuyetMinh}`,
 `ketCau.cotThep.{cotBien|cotGiua|cotHoi|cotVanPhong|keo|damVanPhong}` (số thanh, Φ, đai, μ/η), `ketCau.mong[].nTinhToan/mTinhToan/apLucTb/apLucMax/pCocMax/heSoSuDung`,
 `vanPhong.thepSanDuoi/thepSanTren`.
+
+### Xuất mô hình cho SketchUp
+
+```bash
+nhaxuong sketchup <tep.json> --xuat <ten>      # ra <ten>.bat, <ten>.rb, <ten>.dae
+nhaxuong sketchup <tep.json> --xuat <ten> --phoi-mau <mau.json>   # đổi màu; chỉ cần ghi các màu muốn đổi
+```
+
+Trong hộp thoại: nút **Xuất SketchUp…** ghi ba tệp này rồi mở SketchUp dựng luôn.
+
+- **`.bat` + `.rb`** (nên dùng): để hai tệp cùng thư mục, bấm đúp `.bat`. SketchUp mới nhất trên máy mở lên, tự dựng mô hình rồi lưu `<ten>.skp`. Nếu SketchUp hiện bảng báo có bản mới hay bảng chào thì đóng bảng, chọn mẫu, máy mới dựng tiếp.
+  Cấu kiện giống nhau (cửa, cột, xà gồ, sóng tôn…) là bản sao của cùng một component, có tag theo nhóm và vật liệu đặt tên riêng; kính trong. Tag "Móng" tắt sẵn.
+- **`.dae`** (dự phòng): File > Import trong SketchUp. Có component và vật liệu nhưng không có tag.
+- Không dùng IFC cho việc này: SketchUp nhập IFC thì mỗi phần tử thành một component riêng, sửa một cửa không đổi các cửa còn lại.
+- Có cầu thang kèm lan can, vách ngăn và cửa buồng WC. Chưa có: thiết bị vệ sinh, ray và vai cầu trục, bản mã, bu lông, cốt thép (lệnh in danh sách phần chưa xuất).
+- **Màu**: bộ mặc định ở `src/NhaXuong.SketchUp/phoi_mau.json` (trắng, ghi, xanh đậm). Màu khai trong phương án (tôn mái, tường, vùng ốp) luôn được dùng trước. Vào SketchUp vẫn đổi được ở bảng Materials, đổi một chỗ là đổi hết.
+- **Mặt ngoài** (tag "Ốp mặt ngoài"): mảng nhấn giữa mặt tiền, dải nối các cửa sổ cùng hàng, diềm đỉnh tường, nẹp đầu mái, chữ LOGO để thay bằng logo thật. Mặt tiền là phía có nhiều cửa cuốn nhất. Đây là phối cảnh tự thêm, không có trên bản vẽ CAD.
+- **Sân, ram dốc**: nền xưởng ±0.000, sân theo cốt sân ngoài nhà của phương án (mặc định -0.200), ram dốc ở mỗi cửa xe; cùng số liệu với bản vẽ CAD. Không dựng cây, xe, người, hàng rào.
+- **Góc nhìn**: 8–9 scene có sẵn (mặt tiền, phối cảnh góc, toàn cảnh, ngang tầm mắt, góc sau, khung kết cấu, bên trong từng tầng, bỏ tôn mái nhìn xuống), hướng nắng theo hướng bắc của phương án, bóng đổ tắt sẵn (bật ở View > Shadows). Bấm scene rồi File > Export > 2D Graphic là ra ảnh.
+- Mã ở `src/NhaXuong.SketchUp`: `DungCanh` dựng cảnh từ mô hình 3D trung lập, `GhiRuby` và `GhiDae` ghi cùng một cảnh ra hai định dạng.
 
 ### Xuất mô hình IFC4 cho Revit / BIM (mốc 9)
 
@@ -207,7 +227,7 @@ Bộ đọc hiểu các cách viết sau (không phân biệt hoa thường, có
 | Bước, cao | `bước 8`, `bước cột 7,5m`, `cao 9m`, `cao độ đỉnh cột +9.000`, `cao đỉnh mái 12m` (tự suy ra đỉnh cột) |
 | Cầu trục | `cầu trục 10T`, `2 cầu trục 5 tấn`, `cầu trục 10/3,2T`, `… mỗi nhịp`, `… ở nhịp 2`, `chế độ nặng`, `không cầu trục` |
 | Văn phòng | `văn phòng 2 tầng`, `văn phòng 12m 2 tầng`, `đầu hồi` / `đầu hồi phải`, `tầng cao 3,3m`, `không văn phòng` |
-| Khác | `khung BTCT` / `thép tiền chế`, `dốc mái 8%`, `có cửa trời`, `vùng gió II-B`, `địa hình C`, `tại KCN Quế Võ, Bắc Ninh`, tên đầu câu (`Xưởng cơ khí …`) |
+| Khác | `khung BTCT` / `thép tiền chế`, `dốc mái 8%`, `có nóc gió`, `không có nóc gió` (mặc định có), `vùng gió II-B`, `địa hình C`, `tại KCN Quế Võ, Bắc Ninh`, tên đầu câu (`Xưởng cơ khí …`) |
 
 Đơn vị: có `mm` là mm, có `m` là mét; số trần ≤ 200 hiểu là mét, lớn hơn là mm. Từ nào không khớp mẫu câu nào được báo "Chưa hiểu"
 để người dùng kiểm tra, phần mềm không đoán.

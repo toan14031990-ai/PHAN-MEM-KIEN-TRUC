@@ -165,6 +165,8 @@ namespace NhaXuong.Core.KetCau
         public int SoBuLong { get; set; }
         public double DuongKinh { get; set; }
         public double ChieuDaiNeo { get; set; }
+        /// <summary>Chiều dài cả thanh bu lông neo để đặt hàng: đoạn chôn, lớp vữa 50, bản đế, long đen và đoạn ren (làm tròn 10 mm).</summary>
+        public double DaiThanhNeo => System.Math.Round((ChieuDaiNeo + 50 + BanDeDay + 60 + 4 * DuongKinh) / 10) * 10;
         /// <summary>Toạ độ bu lông so với tâm cột (X dọc nhà, Y ngang nhà), mm.</summary>
         public List<(double X, double Y)> BuLong { get; set; } = new();
         public bool CoSuonDe { get; set; }
@@ -365,6 +367,8 @@ namespace NhaXuong.Core.KetCau
             : "Tiết diện là SƠ BỘ (người dùng nhập hoặc kinh nghiệm); chạy thiết kế (nhaxuong hosokc) để thay bằng tiết diện tính toán.";
         public List<ThanhThep> ThongKeCotThep { get; set; } = new();
         public List<DongThepHinh> ThongKeThepHinh { get; set; } = new();
+        /// <summary>Khung thép, xà gồ, bản thép, bu lông của nóc gió (mỗi nóc mái một nóc gió).</summary>
+        public List<NocGioKc> NocGio { get; set; } = new();
         /// <summary>Kết quả kiểm tra hình học / liên kết / giằng / móng (đạt hoặc vấn đề), để in lên bản vẽ và thuyết minh.</summary>
         public List<(bool Dat, string NoiDung)> KiemTra { get; set; } = new();
         public string TenTietDienVanPhong => DamVanPhong.Count > 0 ? DamVanPhong[0].TietDien.Ten : "";

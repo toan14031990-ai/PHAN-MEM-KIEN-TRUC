@@ -152,9 +152,9 @@
    "goiY": ""
   },
   "khoiNha.cuaTroi": {
-   "nhan": "Có cửa trời",
+   "nhan": "Có nóc gió",
    "donVi": "",
-   "goiY": ""
+   "goiY": "Nóc gió chạy dọc đỉnh mái, diềm tôn so le chắn mưa (theo bản mẫu)"
   },
   "khoiNha.buocCotHoiToiDa": {
    "nhan": "Bước cột hồi tối đa",
@@ -1100,7 +1100,7 @@
    "goiY": ""
   },
   "kienTruc.mai.cuaTroi": {
-   "nhan": "Cửa trời / thông gió",
+   "nhan": "Nóc gió / cửa trời",
    "donVi": "",
    "goiY": ""
   },
@@ -2219,7 +2219,8 @@
   "LoaiTamBaoChe.PanelEps": "Panel EPS",
   "LoaiTamBaoChe.PanelPu": "Panel PU",
   "LoaiTamBaoChe.Ton1Lop": "Tôn 1 lớp",
-  "LoaiThongGioMai.CuaTroi": "Cửa trời",
+  "LoaiThongGioMai.NocGio": "Nóc gió (diềm tôn so le)",
+  "LoaiThongGioMai.CuaTroi": "Cửa trời lá chớp",
   "LoaiThongGioMai.ThongGioNoc": "Thông gió nóc",
   "LoaiTonMai.KlipLok": "Klip-Lok",
   "LoaiTonMai.SeamLock": "Seam-Lock",
@@ -2280,7 +2281,8 @@
     "dong": [
      { "nhan": "Bước cột", "o": ["khoiNha.chiaBuoc.buocMongMuon"] },
      { "nhan": "Nhịp (để trống = tự chia)", "o": ["khoiNha.nhipMongMuon"] },
-     { "nhan": "Độ dốc mái", "o": ["khoiNha.doDocMai"] }
+     { "nhan": "Độ dốc mái", "o": ["khoiNha.doDocMai"] },
+     { "nhan": "Nóc gió trên đỉnh mái", "o": ["khoiNha.cuaTroi"] }
     ]
    },
    {

@@ -52,6 +52,22 @@ namespace NhaXuong.Revit.Tests
     {
         public static IEnumerable<object[]> TatCa() => Mau.TatCa();
 
+        /// <summary>Có nóc gió: tự kiểm tra vẫn đạt, mái chính chừa họng, mọi thanh nóc gió có trong kế hoạch.</summary>
+        [Theory]
+        [InlineData("mau1_thep_1nhip_24x72")]
+        [InlineData("mau3_btct_18x54_van_phong")]
+        public void NocGio_CoTrongKeHoach(string ten)
+        {
+            var ct = DocGhiMoHinh.DocTep(Mau.Tep(ten, false)).CongTrinh!;
+            ct.KhoiNha.CuaTroi = true;
+            var m = DungMoHinh.Dung(ct).MoHinh!;
+            var k = LapKeHoach.Lap(m);
+            Assert.True(k.KiemTra.All(x => x.Dat), string.Join("\n", k.KiemTra.Where(x => !x.Dat)));
+            Assert.Contains(k.KiemTra, x => x.NoiDung.Contains("họng nóc gió"));
+            Assert.Equal(6 * m.KetCau.NocGio.Sum(n => n.X.Count), k.Thanh.Count(t => t.Nhom == "KC-NOC-GIO"));
+            Assert.Equal(2, k.Mai.Count(x => x.Nhom == "KT-NOC-GIO"));
+        }
+
         [Theory]
         [MemberData(nameof(TatCa))]
         public void TuKiemTra_DatHet(string ten, bool daThietKe)

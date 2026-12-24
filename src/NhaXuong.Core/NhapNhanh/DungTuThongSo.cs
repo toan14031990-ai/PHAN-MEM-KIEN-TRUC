@@ -77,7 +77,7 @@ namespace NhaXuong.Core.NhapNhanh
             double hMacDinh = !coCt ? (thep ? 7000 : 7200) : sucNang <= 5 ? 8000 : sucNang <= 10 ? 9000 : sucNang <= 20 ? 10500 : 12000;
             double h = Lay(vao.CaoDoDinhCot, "caoDoDinhCot", hMacDinh);
             double doc = Lay(vao.DoDocMai, "doDocMai", thep ? 10.0 : 15.0);
-            bool cuaTroi = Lay(vao.CuaTroi, "cuaTroi", false);
+            bool cuaTroi = Lay(vao.CuaTroi, "cuaTroi", true);
 
             var ct = new CongTrinh
             {

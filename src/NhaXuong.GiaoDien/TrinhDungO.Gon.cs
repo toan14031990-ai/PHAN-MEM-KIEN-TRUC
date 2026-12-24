@@ -93,7 +93,7 @@ namespace NhaXuong.GiaoDien
                     var n = goc.Tim(dd);
                     if (n == null || !n.LaODon) continue; // thuộc phần đang tắt (vd chưa có văn phòng)
                     dau ??= n;
-                    o = n.KieuDuLieu == typeof(LoaiTamBaoChe) ? DungOTonPanel(n) : DungO(n);
+                    o = dd == KichThuocCoBan.NocGio ? DungONocGio() : n.KieuDuLieu == typeof(LoaiTamBaoChe) ? DungOTonPanel(n) : DungO(n);
                     tenDau = tenDau == "" ? n.Nhan : tenDau; donVi = n.DonVi;
                     tip = n.GoiY + (n.CoTheTrong ? "\nĐể trống = phần mềm tự chọn." : "");
                 }
@@ -145,6 +145,24 @@ namespace NhaXuong.GiaoDien
                 hang.Controls.Add(r);
             }
             Nut("Tôn", false); Nut("Panel", true);
+            return hang;
+        }
+
+        /// <summary>Chọn một trong hai: có hoặc không có nóc gió.</summary>
+        private FlowLayoutPanel DungONocGio()
+        {
+            var hang = new FlowLayoutPanel { AutoSize = true, WrapContents = false };
+            foreach (var (ten, co) in new[] { ("Có", true), ("Không", false) })
+            {
+                var r = new OTron { Text = ten, Margin = new Padding(3, 4, 14, 3), Checked = KichThuocCoBan.CoNocGio(_pa.CongTrinh) == co };
+                r.CheckedChanged += (_, _) =>
+                {
+                    if (!r.Checked || KichThuocCoBan.CoNocGio(_pa.CongTrinh) == co) return;
+                    KichThuocCoBan.DatNocGio(_pa.CongTrinh, co);
+                    _pa.DanhDauDaSua();
+                };
+                hang.Controls.Add(r);
+            }
             return hang;
         }
 

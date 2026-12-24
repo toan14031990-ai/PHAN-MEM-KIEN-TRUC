@@ -67,7 +67,7 @@
     "sauRam": 2000,
     "moRongRam": 1500,
     "doDocRam": 10,
-    "cotNgoaiNha": -150,
+    "cotNgoaiNha": -200,
     "kheCoGianX": 6000,
     "kheCoGianY": 6000
   },
@@ -101,6 +101,11 @@
       "rong": 3000,
       "cao": 1000
     },
+    "nocGio": {
+      "rong": 2400,
+      "cao": 1330
+    },
+    "nocGioVuon": 750,
     "thongGioNoc": {
       "rong": 800,
       "cao": 300

@@ -63,6 +63,9 @@ namespace NhaXuong.Core.QuyTac
     public sealed class CuaTroiDinhVi
     {
         public LoaiThongGioMai Loai { get; set; }
+        /// <summary>Tên trên bản vẽ theo loại.</summary>
+        public string Ten => TenLoai(Loai);
+        public static string TenLoai(LoaiThongGioMai l) => l switch { LoaiThongGioMai.NocGio => "Nóc gió", LoaiThongGioMai.CuaTroi => "Cửa trời", _ => "Mái thông gió" };
         /// <summary>Tim cửa trời (nóc mái) theo Y.</summary>
         public double YTim { get; set; }
         public double Rong { get; set; }
@@ -146,7 +149,9 @@ namespace NhaXuong.Core.QuyTac
         public const string DinhCot = "ĐỈNH CỘT";
         public const string DinhCotCao = "ĐỈNH CỘT PHÍA CAO";
         public const string DinhMai = "ĐỈNH MÁI";
-        public const string DinhCuaTroi = "ĐỈNH CỬA TRỜI";
+        public const string DinhCuaTroi = "ĐỈNH CỬA TRỜI", DinhNocGio = "ĐỈNH NÓC GIÓ";
+        /// <summary>Tên mốc đỉnh theo loại cửa trời của mái.</summary>
+        public static string DinhThongGio(MoHinhMai m) => m.CuaTroi.Any(c => c.Loai == LoaiThongGioMai.NocGio) ? DinhNocGio : DinhCuaTroi;
         public const string DinhSeno = "ĐỈNH SÊNÔ";
         public const string MiengMang = "MIỆNG MÁNG";
     }

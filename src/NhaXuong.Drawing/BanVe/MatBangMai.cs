@@ -108,7 +108,7 @@ namespace NhaXuong.Drawing.BanVe
                 foreach (var y in new[] { c.YTim - r, c.YTim + r }) _to.Them(new DuongThang("KT-CUA-KHUAT", new Diem(c.X0, y), new Diem(c.X1, y)));
                 // Nhãn ở ô có ít vật cản (giữa cửa trời, tránh mặt cắt).
                 double x = DatTrenDoan(c.X0 + 0.15 * (c.X1 - c.X0), c.X1);
-                string ten = c.Loai == LoaiThongGioMai.CuaTroi ? "CỬA TRỜI" : "MÁI THÔNG GIÓ";
+                string ten = c.Ten.ToUpperInvariant();
                 Them(new Chu { Lop = "KT-CUATROI", NoiDung = $"{ten} {c.Rong:0}x{c.Cao:0}", ViTri = new Diem(x, c.YTim), ChieuCao = Co(2.0) * _s, CanLe = CanLe.Giua, KieuChu = "NX_TIEUDE" });
             }
         }
@@ -400,7 +400,7 @@ namespace NhaXuong.Drawing.BanVe
                 $"Máng xối: {string.Join("; ", mai.MangXoi.Select(m => m.VatLieu).Distinct())}; đáy máng dốc {So(mai.MangXoi.Select(m => m.DoDoc).DefaultIfEmpty(0.5).First())}% về ống.{(mai.MangXoi.Any(m => m.Giua) ? " Mũi tên chỉ hướng nước chảy trong máng." : "")}",
                 $"Ống thoát nước mưa: {mai.Ong.Count} ống {mai.Ong.Select(o => $"{o.VatLieu} D{o.DuongKinh:0}").FirstOrDefault()}, bám theo cột tại các trục ghi trên mặt bằng. {_m.QuyTacKienTruc.MangXoi.Nguon}",
             };
-            if (mai.CuaTroi.Count > 0) dong.Add($"Cửa trời rộng {mai.CuaTroi[0].Rong:0}, cao lá chớp {mai.CuaTroi[0].Cao:0}, đỉnh {CaoDo(mai.CuaTroi.Max(c => c.ZDinh))}.");
+            if (mai.CuaTroi.Count > 0) dong.Add($"{(mai.CuaTroi[0].Loai == LoaiThongGioMai.NocGio ? $"Nóc gió họng rộng {mai.CuaTroi[0].Rong:0}, mái nóc rộng {mai.CuaTroi[0].Rong + 2 * mai.CuaTroi[0].Vuon:0}, cao hơn mái chính {mai.CuaTroi[0].Cao:0}" : $"Cửa trời rộng {mai.CuaTroi[0].Rong:0}, cao lá chớp {mai.CuaTroi[0].Cao:0}")}, đỉnh {CaoDo(mai.CuaTroi.Max(c => c.ZDinh))}.");
             if (mai.TamLaySang.Count > 0) dong.Add($"Tấm lấy sáng (ô gạch chéo): {mai.VatLieuTamLaySang}; {mai.TamLaySang.Count} tấm, {So(mai.TyLeLaySangThucTe, "0.0")}% diện tích mái.");
             dong.Add("Cao độ: " + string.Join("; ", mai.CaoDo.Where(c => c.Ten != TenCaoDo.San).Select(c => $"{c.Ten.ToLowerInvariant()} {CaoDo(c.CaoDo)}")) + ".");
             int i = 0;

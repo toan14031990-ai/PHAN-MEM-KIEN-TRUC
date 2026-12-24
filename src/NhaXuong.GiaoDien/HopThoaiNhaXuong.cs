@@ -316,6 +316,7 @@ namespace NhaXuong.GiaoDien
             var dong = new NutBo("Đóng");
             dong.Click += (_, _) => { DialogResult = DialogResult.Cancel; Close(); };
             k.Controls.Add(_nutVe);
+            k.Controls.Add(DungNutSketchUp());
             k.Controls.Add(DungNutNhapCad());
             k.Controls.Add(dong);
             k.Controls.Add(DungNutCheDo());
