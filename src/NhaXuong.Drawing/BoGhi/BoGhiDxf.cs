@@ -106,7 +106,7 @@ namespace NhaXuong.Drawing.BoGhi
                 tl.Doc = doc;
                 doc.DrawingVariables.InsUnits = netDxf.Units.DrawingUnits.Millimeters;
                 doc.DrawingVariables.LtScale = ltScale;
-                doc.DrawingVariables.LwDisplay = true;
+                doc.DrawingVariables.LwDisplay = false;
                 var kieuNet = new Dictionary<string, Linetype>(StringComparer.OrdinalIgnoreCase) { ["Continuous"] = Linetype.Continuous };
                 foreach (var kn in chuan.KieuNet)
                 {

@@ -183,35 +183,17 @@ namespace NhaXuong.Drawing.BanVe.KetCau
         {
             if (_gc.Count == 0) return;
             double co = _theoO ? 2.5 : 2.0, dong = co * DoDacChu.BuocDong * _s;
-            var ds = _gc.OrderBy(g => g.V).ToList();
-            var dongs = ds.Select(g => ToGiay.NgatGon(g.Nd, rongChu, co)).ToList();
-            var cao = dongs.Select(d => d.Count * dong + 1.4 * _s).ToList();
-            var pCot = M(uCot, 0);
-            double xKhuyu = pCot.X - 4 * _s, xChu = pCot.X;
-            var tam = new List<double>();
-            double day = M(0, vMin).Y;
-            for (int i = 0; i < ds.Count; i++)
-            {
-                double muon = M(ds[i].U, ds[i].V).Y;
-                double t = i == 0 ? Math.Max(muon, day + cao[0] / 2) : Math.Max(muon, tam[i - 1] + cao[i - 1] / 2 + cao[i] / 2);
-                tam.Add(t);
-            }
-            double dinh = M(0, vMax).Y + 6 * _s;
-            // Tràn quá đỉnh hình thì dồn xuống vừa đủ, bắt đầu từ ghi chú trên cùng; ghi chú dưới còn chỗ thì giữ nguyên.
-            for (int i = tam.Count - 1; i >= 0; i--)
-                tam[i] = Math.Min(tam[i], i == tam.Count - 1 ? dinh - cao[i] / 2 : tam[i + 1] - (cao[i + 1] + cao[i]) / 2);
-            for (int i = 0; i < ds.Count; i++)
+            var dongs = _gc.Select(g => ToGiay.NgatGon(g.Nd, rongChu, co)).ToList();
+            double xChu = M(uCot, 0).X;
+            var xep = DuongDanGhiChu.Xep(_gc.Select((g, i) => new DuongDanGhiChu.Muc { Dich = new[] { M(g.U, g.V) }, SoDong = dongs[i].Count }).ToList(),
+                xChu, M(0, vMin).Y, M(0, vMax).Y + 6 * _s, dong, _s, _daDat);
+            for (int i = 0; i < _gc.Count; i++)
             {
                 string nhom = $"GC-{_h.Ten}-{_h.X:0}-{i}";
-                double yTren = tam[i] + (dongs[i].Count - 1) * dong / 2;
                 for (int k = 0; k < dongs[i].Count; k++)
-                    Them(new Chu { Lop = "KC-GHICHU", NoiDung = dongs[i][k], ViTri = new Diem(xChu, yTren - k * dong), ChieuCao = G(co), CanLe = CanLe.TraiGiua, Nhom = nhom });
-                var dich = M(ds[i].U, ds[i].V);
-                _to.Them(new DuongThang("KC-GHICHU", new Diem(xChu - 0.8 * _s, yTren), new Diem(xKhuyu, yTren)) { Nhom = nhom });
-                _to.Them(new DuongThang("KC-GHICHU", new Diem(xKhuyu, yTren), dich) { Nhom = nhom });
-                _dan.Add((new Diem(xKhuyu, yTren), dich)); _dan.Add((new Diem(xChu, yTren), new Diem(xKhuyu, yTren)));
-                if (_theoO) _to.Them(new ToMau("KC-GHICHU", Enumerable.Range(0, 10).Select(k => new Diem(dich.X + 0.45 * _s * Math.Cos(k * Math.PI / 5), dich.Y + 0.45 * _s * Math.Sin(k * Math.PI / 5))).ToList(), MauToMau.Dac) { Nhom = nhom });
-                else _to.Them(new DuongTron("KC-GHICHU", dich, 0.35 * _s) { Nhom = nhom });
+                    Them(new Chu { Lop = "KC-GHICHU", NoiDung = dongs[i][k], ViTri = new Diem(xChu, xep[i].YTren - k * dong), ChieuCao = G(co), CanLe = CanLe.TraiGiua, Nhom = nhom });
+                DuongDanGhiChu.Ve(_to, "KC-GHICHU", xep[i].Duong, _s, nhom);
+                _dan.AddRange(DuongDanGhiChu.Doan(xep[i].Duong));
             }
             _gc.Clear();
         }

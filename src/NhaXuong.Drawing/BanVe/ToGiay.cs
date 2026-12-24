@@ -312,7 +312,9 @@ namespace NhaXuong.Drawing.BanVe
                             if (((dong.Count - 1) * DoDacChu.BuocDongBang + 1.95) * ch <= hCon || ch <= chMin) break;
                             ch = Math.Max(chMin, ch - 0.2);
                         }
-                        double buoc = ch * DoDacChu.BuocDongBang, tam = y + 0.5 + hCon / 2 - 0.12 * ch;
+                        // Tên dài nhiều dòng: chụm dòng lại vừa đủ để không chạm mép ô.
+                        double heSo = dong.Count < 2 ? DoDacChu.BuocDongBang : Math.Min(DoDacChu.BuocDongBang, Math.Max(1.5, (hCon / ch - 1.95) / (dong.Count - 1)));
+                        double buoc = ch * heSo, tam = y + 0.5 + hCon / 2 - 0.12 * ch;
                         for (int i = 0; i < dong.Count; i++)
                             Chu(CatChu(dong[i], o.Rong - 2, ch, o.Dam), x + o.Rong / 2, tam + ((dong.Count - 1) / 2.0 - i) * buoc, ch, CanLe.Giua, kieuGt, VaiTroChu.KhungTen);
                         break;

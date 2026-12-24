@@ -103,10 +103,10 @@ namespace NhaXuong.Drawing.BanVe
             int tang = cum.Tang[0];
             bool Trong(Diem2 p) => p.X >= h.XMin - 1 && p.X <= h.XMax + 1 && p.Y >= h.YMin - 1 && p.Y <= h.YMax + 1;
 
-            VeTuongCua(to, h, tang);
+            var maCua = VeTuongCua(to, h, tang);
             HinhThietBiVs.Ve(to, KT, tang, Trong);
             VeOngKyThuat(to, KT.TuongTang(tang).Where(w => w.LaHopKyThuat && w.Ngang && Trong(w.Dau)), h);
-            VeTenPhong(to, cum, s);
+            VeTenPhong(to, cum, s, maCua);
             VeKichThuoc(to, cum, tang, s);
 
             // Tên hình + ghi chú
@@ -151,9 +151,15 @@ namespace NhaXuong.Drawing.BanVe
 
         private static Diem D(Diem2 p) => new(p.X, p.Y);
 
-        private void VeTuongCua(ToBanVe to, Hop h, int tang)
+        /// <summary>Hộp thiết bị vệ sinh và phễu thu của tầng, để chữ tránh ra.</summary>
+        private List<Hop> HopTranh(int tang) => HinhThietBiVs.CacHop(KT, tang)
+            .Concat(KT.ThietBiVs.Where(t => t.Tang == tang && t.Loai == LoaiThietBiVs.PheuThu).Select(t => new Hop(t.Goc.X - 150, t.Goc.Y - 150, t.Goc.X + 150, t.Goc.Y + 150))).ToList();
+
+        /// <summary>Vẽ tường, cửa kèm mã cửa; trả về hộp các mã cửa đã ghi.</summary>
+        private List<Hop> VeTuongCua(ToBanVe to, Hop h, int tang)
         {
             double s = to.TyLe;
+            var tranh = HopTranh(tang); var daGhi = new List<Hop>();
             foreach (var w in KT.TuongTang(tang))
             {
                 // Đoạn tường nằm trong hộp cụm (cắt ở mép hộp).
@@ -162,6 +168,8 @@ namespace NhaXuong.Drawing.BanVe
                 double s0 = w.Ngang ? h.XMin : h.YMin, s1 = w.Ngang ? h.XMax : h.YMax;
                 double a1 = w.ThamSo(w.Ngang ? new Diem2(s0, tam.Y) : new Diem2(tam.X, s0)), b1 = w.ThamSo(w.Ngang ? new Diem2(s1, tam.Y) : new Diem2(tam.X, s1));
                 double ta = Math.Max(0, Math.Min(a1, b1)), tb = Math.Min(w.ChieuDai, Math.Max(a1, b1));
+                var (dauVao, cuoiRa) = MatBangKienTruc.GiaoTuong(w, KT.TuongTang(tang));
+                ta = Math.Max(ta, dauVao); tb = Math.Min(tb, cuoiRa);
                 if (tb <= ta + 1) continue;
                 var cua = KT.Cua.Where(c => c.Tuong == w && c.Tang == tang && c.CatTuong(KT.CaoMatPhangCat)).ToList();
                 var n = w.PhapTuyenTrong;
@@ -185,13 +193,19 @@ namespace NhaXuong.Drawing.BanVe
                     bool latY = y.Nhan(c.PhapTuyenTrong) < 0;
                     if (c.HuongMo == HuongMoCua.RaNgoai) latY = !latY;
                     to.Them(new ChenKhoi { Lop = "KT-CUA", TenKhoi = tk, ViTri = D(c.Tam), Goc = Math.Atan2(c.Huong.Y, c.Huong.X) * 180 / Math.PI, LatX = c.BanLe == BanLeCua.Phai, LatY = latY });
-                    // Mã cửa phía ngoài phòng (ngược phía cánh).
+                    // Mã cửa ghi trong phòng, qua khỏi cánh mở: phía ngoài là các chuỗi kích thước. Vướng thiết bị thì lùi dần, sau cùng mới ghi phía ngoài.
                     var phiaCanh = latY ? y * -1 : y;
-                    var p = c.Tam - phiaCanh * (c.Day / 2 + 3.5 * s);
+                    double xa = c.Loai is LoaiCua.CuaSo or LoaiCua.Louver ? c.Day / 2 + 3.5 * s : c.Day / 2 + c.Rong + 3 * s;
+                    double nuaW = DoDacChu.ChieuRong(c.Ma, _c.CoChu.MaCua, true) * s / 2, nuaH = _c.CoChu.MaCua * s * 0.8;
+                    Hop HopMa(Diem2 q) => Math.Abs(c.Huong.Y) > 0.5 ? new Hop(q.X - nuaH, q.Y - nuaW, q.X + nuaH, q.Y + nuaW) : new Hop(q.X - nuaW, q.Y - nuaH, q.X + nuaW, q.Y + nuaH);
+                    var thu = new[] { 0.0, 0.25, -0.25, 0.5, -0.5 }.Select(k => c.Tam + phiaCanh * xa + c.Huong * (k * c.Rong)).Append(c.Tam - phiaCanh * (c.Day / 2 + 3.5 * s));
+                    var p = thu.Where(q => !tranh.Any(o => o.Cat(HopMa(q).No(0.5 * s)))).DefaultIfEmpty(c.Tam - phiaCanh * (c.Day / 2 + 3.5 * s)).First();
+                    daGhi.Add(HopMa(p).No(0.8 * s));
                     bool dung = Math.Abs(c.Huong.Y) > 0.5;
                     to.Them(new Chu { Lop = MatBangKienTruc.LopMaCua, NoiDung = c.Ma, ViTri = D(p), ChieuCao = _c.CoChu.MaCua * s, CanLe = CanLe.Giua, KieuChu = "NX_TIEUDE", Goc = dung ? 90 : 0 });
                 }
             }
+            return daGhi;
         }
 
         /// <summary>Ống đứng trong hộp kỹ thuật (thoát xí, thoát sàn, cấp nước), vị trí như bản vẽ mẫu.</summary>
@@ -204,10 +218,9 @@ namespace NhaXuong.Drawing.BanVe
             }
         }
 
-        private void VeTenPhong(ToBanVe to, CumWc cum, double s)
+        private void VeTenPhong(ToBanVe to, CumWc cum, double s, List<Hop> maCua)
         {
-            var tranh = HinhThietBiVs.CacHop(KT, cum.Tang[0])
-                .Concat(KT.ThietBiVs.Where(t => t.Tang == cum.Tang[0] && t.Loai == LoaiThietBiVs.PheuThu).Select(t => new Hop(t.Goc.X - 150, t.Goc.Y - 150, t.Goc.X + 150, t.Goc.Y + 150))).ToList();
+            var tranh = HopTranh(cum.Tang[0]).Concat(maCua).ToList();
             foreach (var r in cum.Phong)
             {
                 var (x0, y0, x1, y1) = BoTriKienTruc.LongThongThuy(r, KT.Tuong);

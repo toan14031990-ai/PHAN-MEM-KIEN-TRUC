@@ -142,33 +142,15 @@ namespace NhaXuong.Drawing.BanVe
             Diem G(double px, double py) => to.TuGiay(px, py);
             // Ghi chú: xếp từ dưới lên theo cao độ đích, đường dẫn gãy một lần rồi kéo ngang dưới chữ.
             double yDuoi = leD, yTren = leD + Math.Max(caoHinh, hGc);
-            var tam = new List<double>();
+            double xChu = G(xCot, 0).X;
+            var xep = DuongDanGhiChu.Xep(dongs.Select(d => new DuongDanGhiChu.Muc { Dich = new[] { D(d.g.Dich) }, SoDong = d.L.Count }).ToList(),
+                xChu, G(0, yDuoi).Y, G(0, yTren).Y, dong * s, s);
             for (int i = 0; i < dongs.Count; i++)
             {
-                double c = dongs[i].L.Count * dong + 1.5;
-                double muon = (dongs[i].g.Dich.Y - to.GocGiay.Y) / s;
-                double t = i == 0 ? Math.Max(muon, yDuoi + c / 2) : Math.Max(muon, tam[i - 1] + (dongs[i - 1].L.Count * dong + 1.5) / 2 + c / 2);
-                tam.Add(t);
-            }
-            if (tam.Count > 0)
-            {
-                double tran = tam[tam.Count - 1] + (dongs[dongs.Count - 1].L.Count * dong + 1.5) / 2 - yTren;
-                if (tran > 0) for (int i = tam.Count - 1; i >= 0; i--)
-                {
-                    tam[i] -= tran;
-                    if (i > 0) { double can = (dongs[i].L.Count * dong + 1.5) / 2 + (dongs[i - 1].L.Count * dong + 1.5) / 2; tran = Math.Max(0, tam[i - 1] - (tam[i] - can)); if (tran <= 0) break; }
-                }
-            }
-            for (int i = 0; i < dongs.Count; i++)
-            {
-                var (g, l) = dongs[i];
-                double yc = tam[i], yDong = yc + (l.Count - 1) * dong / 2 + co * 0.3;
+                var l = dongs[i].L;
                 for (int k = 0; k < l.Count; k++)
-                    to.Them(new Chu { Lop = LGc, NoiDung = l[k], ViTri = G(xCot, yDong - k * dong), ChieuCao = co * s, CanLe = CanLe.TraiDuoi });
-                double yVai = yDong + co * 0.45;
-                to.Them(new DuongThang(LGc, G(xCot - 5, yVai), G(xCot - 1, yVai)));
-                to.Them(new DuongThang(LGc, G(xCot - 5, yVai), D(g.Dich)));
-                to.Them(new ToMau(LGc, Enumerable.Range(0, 10).Select(k => new Diem(g.Dich.X + 0.5 * s * Math.Cos(k * Math.PI / 5), g.Dich.Y + 0.5 * s * Math.Sin(k * Math.PI / 5))).ToList(), MauToMau.Dac));
+                    to.Them(new Chu { Lop = LGc, NoiDung = l[k], ViTri = new Diem(xChu, xep[i].YTren - k * dong * s), ChieuCao = co * s, CanLe = CanLe.TraiGiua, Nhom = "GC-" + i });
+                DuongDanGhiChu.Ve(to, LGc, xep[i].Duong, s, "GC-" + i);
             }
             // Mốc cao độ: tam giác + chữ phía bên trái hình.
             foreach (var (p, nhan) in h.Cd)
