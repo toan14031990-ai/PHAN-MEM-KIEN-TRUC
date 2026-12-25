@@ -25,6 +25,12 @@ namespace NhaXuong.Tests
             Assert.True(kq.ThanhCong);
             return kq.MoHinh!;
         }
+        private static (double X0, double X1, double Y0, double Y1, double Z0, double Z1) Hop(BanSaoSk b, KhoiSk h)
+        {
+            var v = h.Mat.SelectMany(f => f.Vong).Select(b.Ra).ToList();
+            return (v.Min(p => p.X), v.Max(p => p.X), v.Min(p => p.Y), v.Max(p => p.Y), v.Min(p => p.Z), v.Max(p => p.Z));
+        }
+        private static bool PhuTim(BanSaoSk b, KhoiSk h, Diem3 p) { var v = Hop(b, h); return p.X > v.X0 && p.X < v.X1 && p.Y > v.Y0 && p.Y < v.Y1; }
         private static void ThemWc(CongTrinh ct) => (ct.KienTruc ??= new()).VeSinhTheoNguoi = new VeSinhTheoNguoiKhaiBao { SoNam = 60, SoNu = 60 };
         private static CanhSketchUp Canh(string tep) => DungCanh.Dung(Dung(tep));
         private static CanhSketchUp CanhCoWc() => DungCanh.Dung(Dung(Mau2Tang, ThemWc));
@@ -213,7 +219,7 @@ namespace NhaXuong.Tests
         public void Tam_op_mat_ngoai_khong_che_cua(string tep)
         {
             var m = Dung(tep); var c = DungCanh.Dung(m);
-            var op = c.BanSao.Where(b => b.Nhan == "Ốp mặt ngoài" && b.Ten != "Logo").ToList();
+            var op = c.BanSao.Where(b => b.Nhan == "Ốp mặt ngoài" && b.Ten is not ("Logo" or "Khung cổng")).ToList(); // khung cổng rỗng giữa, chân khung kiểm ở MatTienTests
             Assert.NotEmpty(op);
             foreach (var cua in DungMoHinh3D.Dung(m).PhanTu.OfType<Cua3D>().Where(x => x.BenNgoai))
                 foreach (double t in new[] { -0.45, 0, 0.45 })
@@ -246,6 +252,12 @@ namespace NhaXuong.Tests
             // Góc nhìn tắt tag nào thì tag đó phải có thật.
             var nhan = c.BanSao.Select(b => b.Nhan).ToHashSet();
             Assert.All(c.GocNhin.SelectMany(g => g.AnNhan), n => Assert.Contains(n, nhan));
+            // Hình cắt chỉ bật ở góc nhìn chân cột; móng không bị tắt sẵn; tệp .dae không có hình cắt vì trùng chỗ với nền thật.
+            Assert.DoesNotContain("Móng", c.NhanTatSan);
+            // Bu lông neo không bao giờ hiện mà thiếu móng.
+            if (nhan.Contains("Chân cột, bu lông neo")) Assert.All(c.GocNhin, g => Assert.Equal(g.AnNhan.Contains("Móng"), g.AnNhan.Contains("Chân cột, bu lông neo")));
+            Assert.All(c.GocNhin.SelectMany(g => g.HienNhan), n => Assert.Contains(n, c.NhanTatSan));
+            Assert.DoesNotContain("name=\"Nền cắt tại chân cột\"><matrix>", GhiDae.Ghi(c));
             Assert.Contains(c.BanSao, b => b.Ten == "Logo");
             Assert.DoesNotContain(nhan, n => n.StartsWith("Cảnh", StringComparison.Ordinal));
             Assert.Contains("'DisplayShadows' => false", GhiRuby.Ghi(c));
@@ -273,19 +285,53 @@ namespace NhaXuong.Tests
                 Assert.True(de.Max(p => p.X) >= (hoi ? k.TietDien.H : k.TietDien.B) / 2 && de.Max(p => p.Y) >= (hoi ? k.TietDien.B : k.TietDien.H) / 2, $"{k.Ma}: bản đế nhỏ hơn cột");
                 var than = c.BanSao.Single(q => q.Nhan == "Cột" && Math.Abs(q.Goc.X - k.Cot.X) < 1 && Math.Abs(q.Goc.Y - k.Cot.Y) < 1 && q.Goc.Z < 0);
                 Assert.Equal(b.Goc.Z + de.Max(p => p.Z), than.Goc.Z, 3);
+                // Bản đế nằm trọn trên mặt cổ móng, bu lông neo (kể cả móc) nằm trọn trong bê tông móng, đỉnh bu lông dưới mặt nền.
+                var mg = c.BanSao.Single(q => q.Nhan == "Móng" && q.Khuon.Khoi.Any(h => h.Ten == "Cổ móng" && PhuTim(q, h, b.Goc)));
+                var bt = mg.Khuon.Khoi.Select(h => Hop(mg, h)).ToList();
+                var co = Hop(mg, mg.Khuon.Khoi.Single(h => h.Ten == "Cổ móng" && PhuTim(mg, h, b.Goc)));
+                Assert.Equal(co.Z1, b.Goc.Z, 3);
+                Assert.True(b.Goc.X - de.Max(p => p.X) >= co.X0 && b.Goc.X + de.Max(p => p.X) <= co.X1 && b.Goc.Y - de.Max(p => p.Y) >= co.Y0 && b.Goc.Y + de.Max(p => p.Y) <= co.Y1, $"{k.Ma}: bản đế ra ngoài cổ móng");
+                foreach (var bl in b.Khuon.Con)
+                    foreach (var p in bl.Khuon.Khoi.SelectMany(h => h.Mat).SelectMany(f => f.Vong).Select(p => b.Ra(bl.Ra(p))))
+                    {
+                        if (p.Z < co.Z1 - 0.1) Assert.True(bt.Any(h => p.X >= h.X0 && p.X <= h.X1 && p.Y >= h.Y0 && p.Y <= h.Y1 && p.Z >= h.Z0 && p.Z <= h.Z1), $"{k.Ma}: bu lông neo lòi ra ngoài móng");
+                        Assert.True(p.Z < 0, $"{k.Ma}: bu lông nhô khỏi mặt nền");
+                    }
                 // Long đen nằm trọn trên bản đế, không đè sườn đế hay cánh cột.
-                Assert.True(b.Khuon.Con.Count >= 4);
+                Assert.Equal(k.ChanCot!.SoBuLong, b.Khuon.Con.Count);
                 foreach (var bl in b.Khuon.Con)
                 {
                     double r = bl.Khuon.Khoi.Single(h => h.Ten == "Long đen").Mat.SelectMany(f => f.Vong).Max(p => p.X);
                     Assert.True(Math.Abs(bl.Goc.X) + r <= de.Max(p => p.X) + 0.1 && Math.Abs(bl.Goc.Y) + r <= de.Max(p => p.Y) + 0.1, $"{k.Ma}: bu lông ra ngoài bản đế");
-                    foreach (var s in b.Khuon.Khoi.Where(h => h.Ten == "Sườn đế"))
+                    foreach (var s in b.Khuon.Khoi.Where(h => h.Ten is "Sườn đế" or "Sườn bụng"))
                     {
                         var v = s.Mat.SelectMany(f => f.Vong).ToList();
                         Assert.False(bl.Goc.X + r > v.Min(p => p.X) && bl.Goc.X - r < v.Max(p => p.X) && bl.Goc.Y + r > v.Min(p => p.Y) && bl.Goc.Y - r < v.Max(p => p.Y), $"{k.Ma}: bu lông đè sườn đế");
                     }
                 }
             }
+        }
+
+        [Fact]
+        public void Chan_cot_da_tinh_dung_suon_bung_va_chot_chiu_cat()
+        {
+            var tinh = new ChanCotKhaiBao { LoaiCot = NhaXuong.Core.CauHinh.LoaiCot.Bien, BanDeB = 450, BanDeH = 900, BanDeDay = 45, SoBuLong = 6, DuongKinh = 36, ChieuDaiNeo = 1100, BuLongCachTim = 380, BuLongCachMep = 70, SuonDay = 18, SuonCao = 300, SoSuonBung = 2, ChotRong = 210, ChotCao = 110, ChotDay = 32 };
+            var m = Dung("mau1_thep_1nhip_24x72.json", ct => (ct.KetCau ??= new()).ChanCotThep = new() { tinh });
+            var c = DungCanh.Dung(m);
+            var k = m.KetCau.Cot.First(q => q.Cot.Loai == NhaXuong.Core.CauHinh.LoaiCot.Bien);
+            var khoi = c.BanSao.Single(b => b.Nhan == "Chân cột, bu lông neo" && Math.Abs(b.Goc.X - k.Cot.X) < 1 && Math.Abs(b.Goc.Y - k.Cot.Y) < 1).Khuon.Khoi;
+            (double X, double Y, double Z, double DaY) Bao(KhoiSk h) { var v = h.Mat.SelectMany(f => f.Vong).ToList(); return (v.Max(p => p.X) - v.Min(p => p.X), v.Max(p => p.Y) - v.Min(p => p.Y), v.Max(p => p.Z) - v.Min(p => p.Z), v.Min(p => p.Z)); }
+            var de = Bao(khoi.Single(h => h.Ten == "Bản đế"));
+            Assert.Equal(450, de.X, 3); Assert.Equal(900, de.Y, 3); Assert.Equal(45, de.Z, 3);
+            Assert.Equal(2 * k.ChanCot!.SuonNgang.Count, khoi.Count(h => h.Ten == "Sườn đế"));
+            Assert.All(khoi.Where(h => h.Ten == "Sườn đế"), h => { Assert.Equal(18, Bao(h).X, 3); Assert.Equal(300, Bao(h).Z, 3); });
+            // Hai sườn mỗi bên bụng, từ mặt bụng ra mép cánh.
+            var bung = khoi.Where(h => h.Ten == "Sườn bụng").ToList();
+            Assert.Equal(4, bung.Count);
+            Assert.All(bung, h => { Assert.Equal((k.TietDien.B - k.TietDien.Tw) / 2, Bao(h).X, 3); Assert.Equal(18, Bao(h).Y, 3); });
+            // Chiều cao chốt tính từ mặt dưới bản đế, xuyên qua lớp vữa.
+            var chot = Bao(khoi.Single(h => h.Ten == "Chốt chịu cắt"));
+            Assert.Equal(210, chot.X, 3); Assert.Equal(32, chot.Y, 3); Assert.Equal(110, chot.Z, 3); Assert.Equal(de.DaY - 110, chot.DaY, 3);
         }
 
         [Fact]

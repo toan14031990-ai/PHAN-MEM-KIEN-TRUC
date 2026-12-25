@@ -282,8 +282,8 @@ namespace NhaXuong.Drawing.BoGhi
                     case MauToMau.LuoiCheo: Nghieng(45); Nghieng(135); break;
                     case MauToMau.NetDung: Nghieng(90); break;
                     case MauToMau.NetNgang: Nghieng(0); break;
-                    case MauToMau.BeTong:
-                        foreach (var (a, b) in MauBtDa1x2.Doan(hop, h.TyLeMau)) _g.DrawLine(but, P(bd.Ap(a)), P(bd.Ap(b)));
+                    case MauToMau.BeTong or MauToMau.BeTongLot or MauToMau.Cat or MauToMau.Dat:
+                        foreach (var (a, b) in MauVatLieu.Doan(h.Mau, hop, h.TyLeMau)) _g.DrawLine(but, P(bd.Ap(a)), P(bd.Ap(b)));
                         break;
                     case MauToMau.GachXay:
                         Nghieng(0);

@@ -221,7 +221,9 @@ namespace NhaXuong.Core.QuyTac
             if (_cuonThu.Count > 0)
                 // Kích thước người dùng nhập mà phải thu thì cảnh báo; kích thước mặc định tự thu chỉ là thông tin.
                 _tb.Add(new ThongBao(_kt.MauCua.CuaCuon.Rong != null || _kt.MauCua.CuaCuon.Cao != null ? MucDo.CanhBao : MucDo.ThongTin, "kienTruc.mauCua.cuaCuon", $"Cửa cuốn {cfg.CuaCuonDauHoi.Rong:0}×{cfg.CuaCuonDauHoi.Cao:0} không lọt giữa hai cột hoặc dưới dầm sàn, đã thu còn (rộng×cao): {string.Join("; ", _cuonThu.Distinct())}."));
-            _tb.ThongTin("kienTruc.cua", $"Tự bố trí {_kq.Cua.Count - truoc} cửa: cửa cuốn đầu hồi theo nhịp, cửa thoát hiểm dọc nhà cách nhau ≤ {DinhDang.Met(cfg.CuaThoatHiem.KhoangCachToiDa)}, cửa sổ dọc nhà và louver đầu hồi theo bước cột.");
+            double xaCua = _kq.Cua.Where(c => c.SoThuTu != null && c.Loai == LoaiCua.CuaThoatHiem && c.Tuong is { Ngang: true }).GroupBy(c => c.Tuong!.Truc)
+                .Select(g => { var x = g.Select(c => c.Tam.X).OrderBy(v => v).ToList(); return x.Zip(x.Skip(1), (a, b) => b - a).DefaultIfEmpty(0).Max(); }).DefaultIfEmpty(0).Max();
+            _tb.ThongTin("kienTruc.cua", $"Tự bố trí {_kq.Cua.Count - truoc} cửa: cửa cuốn đầu hồi theo nhịp, cửa thoát hiểm dọc nhà cách nhau ≤ {DinhDang.Met(Math.Max(cfg.CuaThoatHiem.KhoangCachToiDa, xaCua))}, cửa sổ dọc nhà và louver đầu hồi theo bước cột.");
         }
 
         /// <summary>Cửa trời: hai dãy lá chớp dọc theo mỗi cửa trời của mái (mốc 3), mỗi bước cột một cửa; chân cửa ở mặt mái.</summary>

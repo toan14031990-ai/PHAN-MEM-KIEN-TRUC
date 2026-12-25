@@ -399,6 +399,7 @@ namespace NhaXuong.DuToan.MoHinh.BocKhoiLuong
             foreach (var t in new[] { Kc.CotBien, Kc.CotGiua, Kc.CotHoi, Kc.Keo, Kc.Nach, Kc.DamCauTruc, Kc.XaGoMai, Kc.XaGoTuong, Kc.GiangMai, Kc.GiangCot, Kc.GiangCotDuoi, Kc.ThanhChong, Kc.ThanhChongXaGo }) T(t);
             foreach (var c in Kc.Cot) T(c.TietDien);
             foreach (var n in Kc.NocGio) { T(n.Khung); T(n.XaGoDo); foreach (var g in n.Giang) T(g.TietDien); }
+            if (Kc.ChanMai is { } cm) { T(cm.Tru); T(cm.XaGo); }
             foreach (var x in Kc.GiangCotDs.Concat(Kc.GiangMaiDs).Concat(Kc.ThanhChongDs).Concat(Kc.ThanhChongXaGoDs)) T(x.TietDien);
             return d;
         }
@@ -442,7 +443,7 @@ namespace NhaXuong.DuToan.MoHinh.BocKhoiLuong
             var cot = ds.Where(d => d.Nhom == "Khung" && d.CauKien.StartsWith("Cột")).ToList();
             var vai = ds.Where(d => d.Nhom == "Khung" && d.CauKien.StartsWith("Vai")).ToList();
             var keo = ds.Where(d => d.Nhom == "Khung" && d.CauKien.StartsWith("Kèo")).ToList();
-            var banDe = ds.Where(d => d.Nhom == "Chân cột" && d.CauKien.StartsWith("Bản đế")).ToList();
+            var banDe = ds.Where(d => d.Nhom == "Chân cột" && !d.CauKien.StartsWith("Bu lông")).ToList();
             var buLong = ds.Where(d => d.Nhom == "Chân cột" && d.CauKien.StartsWith("Bu lông")).ToList();
             // Dầm cầu trục và chặn cuối ray (khối thép tổ hợp hàn trên dầm) cùng công tác sản xuất, lắp dựng kết cấu đường cầu trục.
             var damCt = ds.Where(d => d.Nhom == "Cầu trục" && (d.CauKien.StartsWith("Dầm") || d.CauKien.StartsWith("Chặn"))).ToList();
@@ -453,7 +454,7 @@ namespace NhaXuong.DuToan.MoHinh.BocKhoiLuong
             var buLongNg = ds.Where(d => d.Nhom == "Nóc gió" && d.CauKien.StartsWith("Bu lông")).ToList();
             var giang = ds.Except(khungNg).Except(buLongNg).Except(damSan).Except(cot).Except(vai).Except(keo).Except(banDe).Except(buLong).Except(damCt).Except(ray).Except(xaGo).ToList();
 
-            // Cột (gồm vai, bản đế, bản mã ước tính).
+            // Cột (gồm vai, bản đế, sườn đế, chốt chịu cắt, bản mã ước tính).
             if (cot.Count + vai.Count > 0)
             {
                 var dg = new List<(string, double, string)>();

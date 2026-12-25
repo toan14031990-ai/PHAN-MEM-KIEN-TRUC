@@ -51,6 +51,8 @@ namespace NhaXuong.Drawing.BanVe.KetCau
         private List<(double Y0, double Y1)> MatDocNhip(HinhHocKhungKc.CotVe a, HinhHocKhungKc.CotVe b) => HH.MatDocNhip(a, b);
         private ChanCotKc ChanCot => HH.ChanCot;
         private const double Vua = HinhHocKhungKc.Vua;
+        /// <summary>Đường kích thước trục nằm dưới đoạn cổ móng vẽ kèm bu lông neo dài nhất.</summary>
+        private double VTruc => KC.ZMatMong - Math.Max(1050, HH.Cots.Max(c => HH.ChanCotCua(c.Td).ChieuDaiNeo) + 750);
         private double ZChanCot => HH.ZChanCot;
 
         // ───────────────────────────── vẽ ─────────────────────────────
@@ -60,7 +62,7 @@ namespace NhaXuong.Drawing.BanVe.KetCau
             var a = Cots[_nhip]; var b = Cots[_nhip + 1];
             double u0 = a.Trai - 2600, u1 = b.Phai + 1200;
             double v1 = Math.Max(Mai.Zt(a.Y), Mai.Noc.Where(n => n > a.Y && n < b.Y).Select(n => Mai.Zt(n)).DefaultIfEmpty(Mai.Zt(b.Y)).Max()) + 900;
-            var h = new Hinh { Ten = $"MẶT ĐỨNG TRIỂN KHAI KHUNG {Khung.Ten} – NHỊP {TenNhip}", TyLe = tl, U0 = u0, U1 = u1, V0 = KC.ZMatMong - 1400, V1 = v1, LeTrai = 8, LePhai = 8, LeDuoi = 30, LeTren = 4 };
+            var h = new Hinh { Ten = $"MẶT ĐỨNG TRIỂN KHAI KHUNG {Khung.Ten} – NHỊP {TenNhip}", TyLe = tl, U0 = u0, U1 = u1, V0 = VTruc - 350, V1 = v1, LeTrai = 8, LePhai = 8, LeDuoi = 30, LeTren = 4 };
             h.Ve = hh => VeNhip(hh, a, b);
             var ds = new List<Hinh> { h };
             int tb = muc <= 1 ? 10 : 15;
@@ -137,7 +139,7 @@ namespace NhaXuong.Drawing.BanVe.KetCau
             // Mặt đất
             Duong("KT-DAT", a.Trai - 2200, 0, b.Phai + 1000, 0);
             // Trục, kích thước
-            double vTruc = KC.ZMatMong - 1050;
+            double vTruc = VTruc;
             foreach (var c in new[] { a, b }) DauTruc(c.Y + (c.Loai == Core.CauHinh.LoaiCot.Bien ? (c == Cots[0] ? -c.Td.H / 2 : c.Td.H / 2) : 0), vTruc - 2.2 * _c.DauTruc.BanKinh * tl, c.Truc, Mai.Zt(c.Y) + 400);
             var ctNgang = new List<double> { a.Trai, a.Phai, b.Trai, b.Phai };
             ctNgang.AddRange(MoiNoiNhip(a, b).Select(m => m.Y));
@@ -226,31 +228,13 @@ namespace NhaXuong.Drawing.BanVe.KetCau
             NhanDung($"C-{c.Truc}", td.Ten, c.Y, zm, tl);
             // Chân cột: vữa, bản đế, sườn đế, bu lông neo, cổ móng
             var cc = HH.ChanCotCua(td);
-            double w = Math.Max(cc.BanDeY, td.H + 100) / 2;
-            ToChuNhat("KC-HATCH", c.Y - w, KC.ZMatMong, c.Y + w, KC.ZMatMong + Vua, MauToMau.LuoiCheo, 0.5);
-            ChuNhat("KC-BANMA", c.Y - w, KC.ZMatMong, c.Y + w, KC.ZMatMong + Vua);
-            ChuNhat("KC-BANMA", c.Y - w, KC.ZMatMong + Vua, c.Y + w, z0);
-            if (cc.CoSuonDe)
-                foreach (var s in new[] { -1, 1 })
-                {
-                    double ua = c.Y + s * td.H / 2, ub = c.Y + s * w;
-                    Da("KC-BANMA", new[] { (ua, z0), (ub, z0), (ub, z0 + 60), (ua, z0 + 250) }, false);
-                }
+            double w = cc.BanDeH / 2;
+            VuaCat(c.Y - w, KC.ZMatMong, c.Y + w, KC.ZMatMong + Vua);
+            VeChanCot(c.Y, cc, td, false, false);
             var mong = KC.LoaiMong.FirstOrDefault(m => m.ChanCot == cc) ?? KC.LoaiMong.FirstOrDefault();
-            double co = Math.Max(w + 100, (mong?.CoBy ?? 0) / 2);
-            Da("KC-MONG", new[] { (c.Y - co, KC.ZMatMong - 700), (c.Y - co, KC.ZMatMong), (c.Y + co, KC.ZMatMong), (c.Y + co, KC.ZMatMong - 700) }, false);
-            NetCatNgang(c.Y - co, c.Y + co, KC.ZMatMong - 700);
-            foreach (var y in cc.BuLong.Select(p => p.Y).Distinct())
-            {
-                double u = c.Y + y, dd = cc.DuongKinh;
-                Duong("KC-BULONG", u - dd / 2, KC.ZMatMong - 600, u - dd / 2, z0 + 2.2 * dd);
-                Duong("KC-BULONG", u + dd / 2, KC.ZMatMong - 600, u + dd / 2, z0 + 2.2 * dd);
-                Duong("KC-BULONG", u - dd / 2, z0 + 2.2 * dd, u + dd / 2, z0 + 2.2 * dd);
-                ChuNhat("KC-BULONG", u - 1.3 * dd, z0, u + 1.3 * dd, z0 + 5);
-                ChuNhat("KC-BULONG", u - 0.95 * dd, z0 + 5, u + 0.95 * dd, z0 + 5 + 0.8 * dd);
-                ChuNhat("KC-BULONG", u - 0.95 * dd, z0 + 5 + 0.8 * dd, u + 0.95 * dd, z0 + 5 + 1.6 * dd);
-                Duong("KT-TRUC", u, KC.ZMatMong - 650, u, z0 + 2.2 * dd + 60);
-            }
+            double sau = cc.ChieuDaiNeo + 150, co = Math.Max(w + 100, (mong?.CoBy ?? 0) / 2);
+            Da("KC-MONG", new[] { (c.Y - co, KC.ZMatMong - sau), (c.Y - co, KC.ZMatMong), (c.Y + co, KC.ZMatMong), (c.Y + co, KC.ZMatMong - sau) }, false);
+            NetCatNgang(c.Y - co, c.Y + co, KC.ZMatMong - sau);
             // Sườn cột tại cao độ cánh trên / dưới kèo (hai phía nếu có kèo hai bên)
             foreach (int phia in new[] { -1, 1 })
             {

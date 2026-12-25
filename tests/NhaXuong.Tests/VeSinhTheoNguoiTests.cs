@@ -138,6 +138,29 @@ namespace NhaXuong.Tests
             Assert.Contains(kq.ThongBao, t => t.DuongDan.EndsWith("veSinhTheoNguoi.mau"));
         }
 
+        /// <summary>Mẫu một dãy với 2 xí nam, 2 tiểu, 3 xí nữ, 4 vòi phải ra đúng kích thước lòng của bản vẽ gốc A-X2-20: sâu 3410, phòng nam 3500, buồng 1000, tim tiểu 850.</summary>
+        [Fact]
+        public void MauMotDay_DungKichThuocBanVeGoc()
+        {
+            var kt = Dung(Nha(40, 30, mau: MauVeSinh.MotDay)).KienTruc;
+            Assert.Single(kt.KhuVeSinh);
+            var nam = kt.Phong.Single(p => p.Tang == 1 && p.Ten == "WC NAM"); var nu = kt.Phong.Single(p => p.Tang == 1 && p.Ten == "WC NỮ");
+            var a = BoTriKienTruc.LongThongThuy(nam, kt.Tuong); var b = BoTriKienTruc.LongThongThuy(nu, kt.Tuong);
+            Assert.Equal(3410, a.Y1 - a.Y0, 0); Assert.Equal(3500, a.X1 - a.X0, 0); Assert.Equal(3000 + 270 + 110, b.X1 - b.X0, 0);
+            Assert.Equal(3.38 * 3.41 - 0.38 * 1.5, nu.DienTich, 2);
+            var tb = kt.ThietBiVs.Where(t => t.Tang == 1).ToList();
+            var tieu = tb.Where(t => t.Loai == LoaiThietBiVs.TieuNam).OrderByDescending(t => t.Goc.X).ToList();
+            Assert.Equal(new[] { 325.0, 1175 }, tieu.Select(t => Math.Round(a.X1 - t.Goc.X)));
+            Assert.Single(kt.VachVs, v => v.Tang == 1 && v.ChanTieu);
+            Assert.Equal(5, tb.Count(t => t.Loai == LoaiThietBiVs.XiBet)); Assert.Equal(4, tb.Count(t => t.Loai == LoaiThietBiVs.Lavabo));
+            // Xí và tiểu cùng áp tường ngoài; hai cửa ở hai bên vách chung; buồng xí nữ không chạm hộp kỹ thuật.
+            Assert.Single(tb.Where(t => t.Loai is LoaiThietBiVs.XiBet or LoaiThietBiVs.TieuNam).Select(t => Math.Round(t.Goc.Y)).Distinct());
+            var cua = kt.Cua.Where(c => c.Tang == 1 && c.LaCuaDi && c.ViTri.Contains("khu vệ sinh WC")).ToList();
+            Assert.Equal(2, cua.Count); Assert.All(cua, c => Assert.InRange(Math.Abs(c.Tam.X - nam.X1), 100 + 550 - 1, 100 + 550 + 1));
+            Assert.Equal(6, kt.Tuong.Count(w => w.LaHopKyThuat)); // hai vách mỗi tầng
+            Assert.All(tb.Where(t => t.Phong == "WC NỮ" && t.Loai == LoaiThietBiVs.XiBet), t => Assert.True(t.Goc.X - b.X0 >= 380 + 450));
+        }
+
         /// <summary>Tiểu nam nào cũng có vách chắn hai bên, kể cả hai đầu dãy; cả khu vệ sinh khai báo tay.</summary>
         [Fact]
         public void TieuNamCoChanHaiBen()
@@ -165,6 +188,8 @@ namespace NhaXuong.Tests
         [InlineData(20, 10, MauVeSinh.RuaTayChung)]
         [InlineData(160, 120, MauVeSinh.VachChe)]
         [InlineData(20, 10, MauVeSinh.VachChe)]
+        [InlineData(160, 120, MauVeSinh.MotDay)]
+        [InlineData(20, 10, MauVeSinh.MotDay)]
         public void PheuThuSatTuong(int nam, int nu, MauVeSinh mau)
         {
             var kt = Dung(Nha(nam, nu, mau: mau)).KienTruc;
@@ -183,6 +208,9 @@ namespace NhaXuong.Tests
         [InlineData(60, 40, MauVeSinh.TieuVachGiua)]
         [InlineData(20, 10, MauVeSinh.TieuVachGiua)]
         [InlineData(60, 40, MauVeSinh.VachChe)]
+        [InlineData(160, 120, MauVeSinh.MotDay)]
+        [InlineData(20, 10, MauVeSinh.MotDay)]
+        [InlineData(0, 25, MauVeSinh.MotDay)]
         public void CuaPhongKhongVuongBanLavabo(int nam, int nu, MauVeSinh mau)
         {
             var kt = Dung(Nha(nam, nu, mau: mau)).KienTruc;
@@ -222,19 +250,25 @@ namespace NhaXuong.Tests
         [InlineData(60, 40, 3, 90000, 50000, 10000, 10000, MauVeSinh.TieuVachGiua)]
         [InlineData(60, 40, 3, 90000, 50000, 10000, 10000, MauVeSinh.RuaTayChung)]
         [InlineData(60, 40, 3, 90000, 50000, 10000, 10000, MauVeSinh.VachChe)]
+        [InlineData(60, 40, 3, 90000, 50000, 10000, 10000, MauVeSinh.MotDay)]
         [InlineData(160, 120, 3, 90000, 50000, 10000, 10000, MauVeSinh.TieuVachGiua)]
         [InlineData(160, 120, 3, 90000, 50000, 10000, 10000, MauVeSinh.RuaTayChung)]
         [InlineData(160, 120, 3, 90000, 50000, 10000, 10000, MauVeSinh.VachChe)]
+        [InlineData(160, 120, 3, 90000, 50000, 10000, 10000, MauVeSinh.MotDay)]
         [InlineData(30, 0, 2, 60000, 30000, 10000, 15000, MauVeSinh.TieuVachGiua)]
         [InlineData(30, 0, 2, 60000, 30000, 10000, 15000, MauVeSinh.VachChe)]
+        [InlineData(30, 0, 2, 60000, 30000, 10000, 15000, MauVeSinh.MotDay)]
         [InlineData(0, 25, 2, 60000, 30000, 10000, 15000, MauVeSinh.TieuVachGiua)]
         [InlineData(0, 25, 2, 60000, 30000, 10000, 15000, MauVeSinh.VachChe)]
+        [InlineData(0, 25, 2, 60000, 30000, 10000, 15000, MauVeSinh.MotDay)]
         [InlineData(60, 40, 1, 72000, 30000, 6000, 15000, MauVeSinh.TieuVachGiua)]
         [InlineData(60, 40, 1, 72000, 30000, 6000, 15000, MauVeSinh.RuaTayChung)]
         [InlineData(60, 40, 1, 72000, 30000, 6000, 15000, MauVeSinh.VachChe)]
+        [InlineData(60, 40, 1, 72000, 30000, 6000, 15000, MauVeSinh.MotDay)]
         [InlineData(400, 300, 2, 120000, 60000, 10000, 20000, MauVeSinh.TieuVachGiua)]
         [InlineData(400, 300, 2, 120000, 60000, 10000, 20000, MauVeSinh.RuaTayChung)]
         [InlineData(400, 300, 2, 120000, 60000, 10000, 20000, MauVeSinh.VachChe)]
+        [InlineData(400, 300, 2, 120000, 60000, 10000, 20000, MauVeSinh.MotDay)]
         public void MoiTangDuThietBi_KhongVuongGi(int nam, int nu, int tang, double dai, double rong, double buoc, double nhip, MauVeSinh mau)
         {
             var m = Dung(Nha(nam, nu, tang, dai, rong, buoc, nhip, mau)); var kt = m.KienTruc;
@@ -288,13 +322,67 @@ namespace NhaXuong.Tests
             Assert.InRange(cach, -1, 3500); // ngay gian bên cạnh thang
         }
 
-        [Fact]
-        public void GiuNguyenCuaDangCo_KhiThemKhuVeSinh()
+        /// <summary>Khu vệ sinh đứng ngay cạnh buồng thang, kể cả khi chia nhiều khu và khi gian cạnh thang vốn có cửa đi tự bố trí (nhà 24 × 72 m, 2 tầng 4,5 m: lỗi gặp ở bản 0.17.0).</summary>
+        [Theory]
+        [InlineData(72000, 24000, 9000, 9000, 2)]
+        [InlineData(78000, 33000, 6000, 0, 2)]
+        [InlineData(90000, 50000, 10000, 10000, 3)]
+        [InlineData(60000, 30000, 10000, 15000, 2)]
+        [InlineData(120000, 48000, 8000, 12000, 2)]
+        [InlineData(54000, 24000, 9000, 12000, 3)]
+        public void KhuVeSinhSatThang_MoiMau(double dai, double rong, double buoc, double nhip, int tang)
         {
-            var ct = Nha(60, 40); var co = Dung(ct).KienTruc;
+            foreach (var mau in new[] { MauVeSinh.TieuVachGiua, MauVeSinh.RuaTayChung, MauVeSinh.VachChe, MauVeSinh.MotDay })
+            {
+                var ct = Nha(60, 40, tang, dai, rong, buoc, nhip, mau);
+                if (nhip == 0) ct.KhoiNha.NhipMongMuon = null;
+                if (tang == 2) { ct.KhoiNha.NhieuTang!.ChieuCaoTang = new List<double> { 4500 }; ct.KhoiNha.CaoDoDinhCot = 9000; }
+                var kt = Dung(ct).KienTruc;
+                Assert.NotEmpty(kt.KhuVeSinh);
+                foreach (var k in kt.KhuVeSinh)
+                {
+                    double Cach(BuongThangDinhVi b) => Math.Max(b.X0 - k.X1, k.X0 - b.X1);
+                    var thang = kt.NhieuTang!.Buong.Where(b => Math.Abs((b.Y0 + b.Y1) - (k.Y0 + k.Y1)) / 2 < rong / 2).OrderBy(Cach).First();
+                    double cach = Cach(thang);
+                    // Thang ở gian góc nhà áp tường hồi: phần thừa của gian góc nằm giữa thang và cột, khu vệ sinh ngay bên kia cột.
+                    double thua = thang.X0 < 1000 || thang.X1 > dai - 1000 ? buoc - (thang.X1 - thang.X0) : 0;
+                    Assert.True(cach > -1 && cach <= Math.Max(1500, thua + 500), $"{dai / 1000}×{rong / 1000}, {mau}: WC{k.Thu} cách thang {cach:0}");
+                }
+            }
+        }
+
+        /// <summary>Cửa đi tự bố trí có thể nhường gian cạnh thang cho khu vệ sinh, nhưng không mất cửa nào và không cách nhau quá 33 m (giới hạn 30 m nới 10%); cửa xe và cửa người dùng đã kéo đứng yên.</summary>
+        [Theory]
+        [InlineData(60, 40, 90000, 50000, 10000, 10000, MauVeSinh.TieuVachGiua)]
+        [InlineData(160, 120, 90000, 50000, 10000, 10000, MauVeSinh.MotDay)]
+        [InlineData(60, 40, 72000, 24000, 9000, 9000, MauVeSinh.MotDay)]
+        [InlineData(60, 40, 72000, 24000, 9000, 9000, MauVeSinh.TieuVachGiua)]
+        public void CuaDiNhuongCho_VanDuVaKhongQuaXa(int nam, int nu, double dai, double rong, double buoc, double nhip, MauVeSinh mau)
+        {
+            var ct = Nha(nam, nu, 3, dai, rong, buoc, nhip, mau); var co = Dung(ct).KienTruc;
             ct.KienTruc!.VeSinhTheoNguoi = new VeSinhTheoNguoiKhaiBao(); var khong = Dung(ct).KienTruc;
-            static List<string> Cua(MoHinhKienTruc k) => k.Cua.Where(c => c.LaCuaXe || c.LaCuaDi && c.Tuong!.Loai == LoaiTuong.BaoChe).Select(c => $"{c.Tang} {c.Tuong!.Truc} {c.Tam.X:0} {c.Tam.Y:0} {c.Rong}").OrderBy(x => x).ToList();
-            Assert.Equal(Cua(khong), Cua(co));
+            static List<string> Xe(MoHinhKienTruc k) => k.Cua.Where(c => c.LaCuaXe).Select(c => $"{c.Tuong!.Truc} {c.Tam.X:0} {c.Tam.Y:0} {c.Rong}").OrderBy(x => x).ToList();
+            static List<CuaDinhVi> Thoat(MoHinhKienTruc k) => k.Cua.Where(c => c.SoThuTu != null && c.Loai == LoaiCua.CuaThoatHiem).OrderBy(c => c.Tam.X).ToList();
+            Assert.Equal(Xe(khong), Xe(co)); Assert.Equal(Thoat(khong).Count, Thoat(co).Count);
+            foreach (var g in Thoat(co).GroupBy(c => c.Tuong!.Truc))
+            {
+                var x = g.Select(c => c.Tam.X).ToList(); var cu = Thoat(khong).Where(c => c.Tuong!.Truc == g.Key).Select(c => c.Tam.X).ToList();
+                double Xa(List<double> d) => d.Zip(d.Skip(1), (a, b) => b - a).DefaultIfEmpty(0).Max();
+                Assert.True(Xa(x) <= Math.Max(33000, Xa(cu)) + 1);
+                Assert.All(g, c => Assert.DoesNotContain(co.KhuVeSinh.Where(k => k.Truc == g.Key), k => k.X1 > c.Tam.X - c.Rong / 2 - 299 && k.X0 < c.Tam.X + c.Rong / 2 + 299));
+            }
+        }
+
+        [Fact]
+        public void CuaDiNguoiDungDaKeo_KhuVeSinhKhongDay()
+        {
+            var ct = Nha(60, 40, 2, 72000, 24000, 9000, 9000, MauVeSinh.MotDay);
+            var truoc = Dung(ct); var trucA = truoc.LuoiTruc.TrucDocChinh.First().Ten;
+            ct.KienTruc!.DoiCuaDi.Add(new DoiCuaDiKhaiBao { Truc = trucA, Thu = 3, SangTruc = trucA, SangTuTruc = "7" });
+            var kt = Dung(ct).KienTruc;
+            var c = kt.Cua.Single(x => x.SoThuTu == (trucA, 3));
+            Assert.InRange(c.Tam.X, 54000, 63000);
+            Assert.DoesNotContain(kt.KhuVeSinh.Where(k => k.Truc == trucA), k => k.X1 > c.Tam.X - 600 && k.X0 < c.Tam.X + 600);
         }
 
         private static (VatKeo V, ChoTha? Cho) Keo(MoHinhDaDung m, double x, double y, int tang = 1)
@@ -308,9 +396,10 @@ namespace NhaXuong.Tests
         [InlineData(MauVeSinh.TieuVachGiua)]
         [InlineData(MauVeSinh.RuaTayChung)]
         [InlineData(MauVeSinh.VachChe)]
+        [InlineData(MauVeSinh.MotDay)]
         public void KeoSangGianKhac_MoiTangCungDoi_LuuDocLaiVanDung(MauVeSinh mau)
         {
-            var ct = Nha(60, 40, mau: mau); var m = Dung(ct);
+            var ct = Nha(40, 30, mau: mau); var m = Dung(ct);
             var (v, cho) = Keo(m, 35000, 48000, 2);
             var kq = DoiCuaXuong.Doi(ct, m, v, cho!);
             Assert.True(kq.ThanhCong, kq.ThongDiep);

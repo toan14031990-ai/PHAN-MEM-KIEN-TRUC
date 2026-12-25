@@ -320,7 +320,9 @@ namespace NhaXuong.Drawing.BanVe.KetCau
                 ck.Tam.Add(new TamGC("5", "Bản đầu cột", 12, td.B, Math.Round(td.H / CosOf(Doc(c.Y, 1)) + 10), 1));
                 int nSuon = SuonCotZ(c).Count;
                 if (nSuon > 0) ck.Tam.Add(new TamGC("6", "Sườn cột (2 phía bụng)", 12, Math.Round((td.B - td.Tw) / 2 - 5), td.H - 2 * td.Tf, 2 * nSuon) { Vat = 20 });
-                if (cc.CoSuonDe) ck.Tam.Add(new TamGC("7", "Sườn đế", 12, Math.Round((cc.BanDeY - td.H) / 2), 250, 2) { Vat = 20 });
+                if (cc.CoSuonDe) ck.Tam.Add(new TamGC("7", "Sườn đế", cc.SuonDay, Math.Round((cc.BanDeH - td.H) / 2), cc.SuonCao, 2 * cc.SuonNgang.Count) { Vat = 20 });
+                if (cc.SoSuonBung > 0) ck.Tam.Add(new TamGC("7a", "Sườn bụng chân cột", cc.SuonDay, Math.Round((cc.BanDeB - td.Tw) / 2), cc.SuonCao, 2 * cc.SoSuonBung) { Vat = 20 });
+                if (cc.CoChot) ck.Tam.Add(new TamGC("7b", "Chốt chịu cắt dưới bản đế", cc.ChotDay, cc.ChotRong, cc.ChotCao, 1));
                 foreach (var v in Khung.Vai.Where(v => Math.Abs(v.YCot - c.Y) < 1))
                 {
                     double bd = KC.DamCauTruc?.B ?? 300, yr = Math.Abs(v.YRay - v.YCot) - td.H / 2;
@@ -469,6 +471,9 @@ namespace NhaXuong.Drawing.BanVe.KetCau
             if (nXg > 0) ds.Add(new("Xà gồ mái – bản mã", "M12x35", 2 * nXg * nk, "cấp bền 4.6", $"2 × {nXg} hàng {kh}"));
             foreach (var g in KC.NocGio.Where(n => n.X.Count > 0).SelectMany(n => n.BuLong.Select(b => (N: n, B: b))).GroupBy(x => (x.B.Ten, x.B.QuyCach)))
                 ds.Add(new($"Nóc gió: {char.ToLowerInvariant(g.Key.Ten[0])}{g.Key.Ten.Substring(1)}", g.Key.QuyCach, g.Sum(x => x.B.SoMotKhung * x.N.X.Count), g.First().B.CapBen, $"{g.First().B.DienGiai} × {g.Sum(x => x.N.X.Count)} khung"));
+            if (KC.ChanMai is { TruDs.Count: > 0 } cm)
+                foreach (var b in cm.BuLong.Where(b => b.SoMotKhung > 0))
+                    ds.Add(new($"Tường chắn mái: {char.ToLowerInvariant(b.Ten[0])}{b.Ten.Substring(1)}", b.QuyCach, b.SoMotKhung * cm.TruDs.Count, b.CapBen, $"{b.SoMotKhung} × {cm.TruDs.Count} trụ"));
             int nXgt = 0;
             foreach (var x in KC.XaGoTuongDs)
                 nXgt += KC.Cot.Select(c => x.DocNha ? (c.Cot.TrucDoc == x.Mat && c.Cot.Loai != Core.CauHinh.LoaiCot.Hoi ? c.Cot.X : double.NaN) : (c.Cot.TrucNgang == x.Mat ? c.Cot.Y : double.NaN))

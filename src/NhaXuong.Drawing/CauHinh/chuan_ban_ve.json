@@ -4,8 +4,8 @@
     {
       "ten": "KT-TRUC",
       "tenXuat": "NT-TRUC",
-      "mau": 54,
-      "kieuNet": "Continuous",
+      "mau": 16,
+      "kieuNet": "NX_TRUC",
       "netIn": 18,
       "moTa": "Đường trục định vị"
     },
@@ -28,7 +28,7 @@
     {
       "ten": "KT-COT-TEN",
       "tenXuat": "17.DTC-TEXT",
-      "mau": 3,
+      "mau": 4,
       "kieuNet": "Continuous",
       "netIn": 13,
       "moTa": "Mã cột"
@@ -76,7 +76,7 @@
     {
       "ten": "KT-CHU",
       "tenXuat": "17.DTC-CHU",
-      "mau": 3,
+      "mau": 4,
       "kieuNet": "Continuous",
       "netIn": 13,
       "moTa": "Chữ, ghi chú"
@@ -92,7 +92,7 @@
     {
       "ten": "KT-KHUNG",
       "tenXuat": "20.DTC-KHUNG",
-      "mau": 6,
+      "mau": 7,
       "kieuNet": "Continuous",
       "netIn": 50,
       "moTa": "Khung bản vẽ"
@@ -100,7 +100,7 @@
     {
       "ten": "KT-KHUNGTEN",
       "tenXuat": "21.DTC-KHUNGTEN",
-      "mau": 6,
+      "mau": 7,
       "kieuNet": "Continuous",
       "netIn": 25,
       "moTa": "Khung tên"
@@ -108,7 +108,7 @@
     {
       "ten": "KT-HATCH",
       "tenXuat": "9.DTC-HATCH",
-      "mau": 251,
+      "mau": 9,
       "kieuNet": "Continuous",
       "netIn": 9,
       "moTa": "Tô vật liệu"
@@ -116,7 +116,7 @@
     {
       "ten": "KT-TUONG",
       "tenXuat": "NT-TUONG",
-      "mau": 1,
+      "mau": 3,
       "kieuNet": "Continuous",
       "netIn": 35,
       "moTa": "Đường bao phần tường xây bị cắt"
@@ -124,7 +124,7 @@
     {
       "ten": "KT-TUONG-HATCH",
       "tenXuat": "9.DTC-HATCH",
-      "mau": 251,
+      "mau": 9,
       "kieuNet": "Continuous",
       "netIn": 9,
       "moTa": "Tô vật liệu tường (theo gạch đặc/rỗng/block)"
@@ -156,7 +156,7 @@
     {
       "ten": "KT-CUA",
       "tenXuat": "NT-CUA",
-      "mau": 3,
+      "mau": 34,
       "kieuNet": "Continuous",
       "netIn": 18,
       "moTa": "Cửa đi bị cắt (mặt bằng)"
@@ -172,7 +172,7 @@
     {
       "ten": "KT-CUA-TEN",
       "tenXuat": "17.DTC-CHU",
-      "mau": 3,
+      "mau": 4,
       "kieuNet": "Continuous",
       "netIn": 13,
       "moTa": "Mã cửa"
@@ -180,7 +180,7 @@
     {
       "ten": "KT-PHONG",
       "tenXuat": "17.DTC-CHU",
-      "mau": 3,
+      "mau": 4,
       "kieuNet": "Continuous",
       "netIn": 13,
       "moTa": "Tên phòng, diện tích"
@@ -252,7 +252,7 @@
     {
       "ten": "KT-THANG-HATCH",
       "tenXuat": "9.DTC-HATCH",
-      "mau": 251,
+      "mau": 9,
       "kieuNet": "Continuous",
       "netIn": 9,
       "moTa": "Tô bậc xây, tấm bậc thép (chi tiết thang)"
@@ -260,7 +260,7 @@
     {
       "ten": "KT-THANG-CHU",
       "tenXuat": "17.DTC-TEXT",
-      "mau": 3,
+      "mau": 4,
       "kieuNet": "Continuous",
       "netIn": 13,
       "moTa": "Số bậc, mã thang, cao độ chiếu nghỉ"
@@ -308,7 +308,7 @@
     {
       "ten": "KT-DAUTRUC-TRONG",
       "tenXuat": "17.DTC-TEXT",
-      "mau": 3,
+      "mau": 4,
       "kieuNet": "Continuous",
       "netIn": 13,
       "moTa": "Vòng trong đầu trục (block K.H TRUC)"
@@ -324,7 +324,7 @@
     {
       "ten": "KT-COT-HATCH",
       "tenXuat": "hach",
-      "mau": 251,
+      "mau": 9,
       "kieuNet": "Continuous",
       "netIn": 9,
       "moTa": "Ký hiệu bê tông trong cột (mẫu BTCT)"
@@ -332,7 +332,7 @@
     {
       "ten": "KT-TUONG-BAO",
       "tenXuat": "NT-TUONG",
-      "mau": 1,
+      "mau": 3,
       "kieuNet": "Continuous",
       "netIn": 35,
       "moTa": "Tường xây bao quanh xưởng"
@@ -388,7 +388,7 @@
     {
       "ten": "KT-MD-TRUC",
       "tenXuat": "8.DTC-TRUC",
-      "mau": 5,
+      "mau": 16,
       "kieuNet": "NX_TRUC",
       "netIn": 9,
       "moTa": "Đường trục và đường cao độ trên mặt đứng, mặt cắt, mặt bằng mái"
@@ -396,7 +396,7 @@
     {
       "ten": "KT-COTCAO-CHU",
       "tenXuat": "17.DTC-TEXT",
-      "mau": 3,
+      "mau": 4,
       "kieuNet": "Continuous",
       "netIn": 18,
       "moTa": "Số cao độ trên mặt đứng, mặt cắt"
@@ -424,6 +424,30 @@
       "kieuNet": "Continuous",
       "netIn": 9,
       "moTa": "Nét phản quang của kính"
+    },
+    {
+      "ten": "KT-MD-KHUNG",
+      "tenXuat": "3.DTC-THAY",
+      "mau": 7,
+      "kieuNet": "Continuous",
+      "netIn": 25,
+      "moTa": "Khung cổng ốp alu, logo ở mặt tiền"
+    },
+    {
+      "ten": "KT-MD-LAM",
+      "tenXuat": "4.DTC-MANH",
+      "mau": 9,
+      "kieuNet": "Continuous",
+      "netIn": 9,
+      "moTa": "Lam nhôm, mạch chia tấm ốp ở mặt tiền"
+    },
+    {
+      "ten": "KT-MD-DAI",
+      "tenXuat": "9.DTC-HATCH-DAC",
+      "mau": 8,
+      "kieuNet": "Continuous",
+      "netIn": 9,
+      "moTa": "Dải ốp nối các ô cửa ở mặt tiền"
     },
     {
       "ten": "KT-CANOPY",
@@ -652,7 +676,7 @@
     {
       "ten": "KT-MC-CAT",
       "tenXuat": "1.DTC-TUONG-CAT",
-      "mau": 1,
+      "mau": 3,
       "kieuNet": "Continuous",
       "netIn": 50,
       "moTa": "Đường bao bộ phận bị cắt (mặt cắt)"
@@ -660,7 +684,7 @@
     {
       "ten": "KT-MC-HATCH",
       "tenXuat": "9.DTC-HATCH",
-      "mau": 251,
+      "mau": 9,
       "kieuNet": "Continuous",
       "netIn": 9,
       "moTa": "Hatch vật liệu bị cắt (nền, tường, mái)"
@@ -676,7 +700,7 @@
     {
       "ten": "KT-KETCAU",
       "tenXuat": "6.DTC-THEP 1",
-      "mau": 3,
+      "mau": 6,
       "kieuNet": "Continuous",
       "netIn": 35,
       "moTa": "Khung kết cấu (tiết diện sơ bộ)"
@@ -910,7 +934,7 @@
     {
       "ten": "KC-HATCH",
       "tenXuat": "KCS_HATCH",
-      "mau": 147,
+      "mau": 9,
       "kieuNet": "Continuous",
       "netIn": 9,
       "moTa": "KC: tô vật liệu (bê tông, thép cắt, đất)"
@@ -959,10 +983,12 @@
   "kieuNet": [
     {
       "ten": "NX_TRUC",
-      "moTa": "Trục định vị nét đứt ____ ____",
+      "moTa": "Trục định vị nét chấm gạch ____ _ ____",
       "doan": [
-        6,
-        -2
+        12,
+        -1.5,
+        1.5,
+        -1.5
       ]
     },
     {
@@ -983,9 +1009,9 @@
     },
     {
       "ten": "NX_DIM",
-      "tenXuat": "ROMANS",
-      "font": "romans.shx",
-      "heSoRong": 0.6
+      "tenXuat": "DTC_DIM",
+      "font": "arial.ttf",
+      "heSoRong": 0.8
     },
     {
       "ten": "NX_TRUC_TEN",
@@ -995,9 +1021,9 @@
     },
     {
       "ten": "NX_GHICHU",
-      "tenXuat": "3T GHI CHU",
-      "font": "3t-unicode.shx",
-      "heSoRong": 0.6
+      "tenXuat": "DTC_GHI_CHU",
+      "font": "arial.ttf",
+      "heSoRong": 0.8
     },
     {
       "ten": "NX_TIEUDE",
@@ -1031,7 +1057,7 @@
     "khoangCachDenNha": 12.0,
     "mauTenTheoTyLe": "DTC-1-{0}",
     "mauDuong": 8,
-    "mauChu": 3
+    "mauChu": 4
   },
   "dauTruc": {
     "banKinh": 3.658,

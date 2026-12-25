@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using NhaXuong.Core.CauHinh;
 using NhaXuong.Core.KetCau;
 using NhaXuong.Drawing.TrungGian;
 using NhaXuong.Drawing.BoCuc;
@@ -49,6 +50,23 @@ namespace NhaXuong.Drawing.BanVe.KetCau
             }
             for (int i = 0; i < md; i++) { var (a, b) = Q(t0 + i * 70, 0); BuLongMat(a, b, HinhHocKhungKc.DBuLongGiang); }
             return md;
+        }
+
+        /// <summary>Bản đế, bu lông neo của cột tại vị trí (x, y); null với cột BTCT.</summary>
+        protected ChanCotKc? ChanCotTai(double x, double y, bool hoi = false) =>
+            KC.Cot.Where(c => c.ChanCot != null && (c.Cot.Loai == LoaiCot.Hoi) == hoi).OrderBy(c => Math.Abs(c.Cot.Y - y)).ThenBy(c => Math.Abs(c.Cot.X - x)).FirstOrDefault(c => Math.Abs(c.Cot.Y - y) < 50)?.ChanCot;
+
+        /// <summary>Cao độ chân thân cột: mặt trên bản đế (cột thép) hoặc mặt cổ móng.</summary>
+        protected double ZThanCot(ChanCotKc? cc) => KC.ZMatMong + (cc == null ? 0 : HinhChanCot.CaoBanDe(cc));
+
+        /// <summary>Chân cột thép nhìn đứng tại tim cột u trên mặt cổ móng; hình từ 1:75 trở xuống vẽ gọn.</summary>
+        protected void VeChanCot(double u, ChanCotKc cc, TietDienKc td, bool theoB, bool? gon = null)
+        {
+            foreach (var n in HinhChanCot.Ve(cc, td, theoB, gon ?? _h.TyLe >= 75))
+            {
+                string lop = n.Phan switch { HinhChanCot.Phan.BuLong => "KC-BULONG", HinhChanCot.Phan.Khuat => "KC-MONG-KHUAT", HinhChanCot.Phan.Tim => "KT-TRUC", _ => "KC-BANMA" };
+                Da(lop, n.Diem.Select(p => (u + p.U, KC.ZMatMong + p.V)), n.Kin);
+            }
         }
 
         protected void SuonCot(HinhHocKhungKc.CotVe c, double v)
@@ -170,7 +188,7 @@ namespace NhaXuong.Drawing.BanVe.KetCau
         {
             var td = dam.Td; double zt = dam.ZTren, zb = zt - td.H;
             // bản sàn BTCT (cắt)
-            ToChuNhat("KC-HATCH", dam.Y0, zt, dam.Y1, zt + KC.SanXuongDay, MauToMau.LuoiCheo, 0.5);
+            BeTongCat(new[] { (dam.Y0, zt), (dam.Y1, zt), (dam.Y1, zt + KC.SanXuongDay), (dam.Y0, zt + KC.SanXuongDay) });
             ChuNhat("KC-MONG", dam.Y0, zt, dam.Y1, zt + KC.SanXuongDay);
             var lk = HHK.LienKetDamSan(dam);
             double kepC(HinhHocKhungKc.CotVe? c) => HHK.TBich + (c?.Td.Tf ?? 12);

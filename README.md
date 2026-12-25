@@ -125,12 +125,12 @@ nhaxuong sketchup <tep.json> --xuat <ten> --phoi-mau <mau.json>   # đổi màu;
 Trong hộp thoại: nút **Xuất SketchUp…** ghi ba tệp này rồi mở SketchUp dựng luôn.
 
 - **`.bat` + `.rb`** (nên dùng): để hai tệp cùng thư mục, bấm đúp `.bat`. SketchUp mới nhất trên máy mở lên, tự dựng mô hình rồi lưu `<ten>.skp`. Nếu SketchUp hiện bảng báo có bản mới hay bảng chào thì đóng bảng, chọn mẫu, máy mới dựng tiếp.
-  Cấu kiện giống nhau (cửa, cột, xà gồ, sóng tôn…) là bản sao của cùng một component, có tag theo nhóm và vật liệu đặt tên riêng; kính trong. Tag "Móng" tắt sẵn.
+  Cấu kiện giống nhau (cửa, cột, xà gồ, sóng tôn…) là bản sao của cùng một component, có tag theo nhóm và vật liệu đặt tên riêng; kính trong. Móng và chân cột nằm dưới nền: góc nhìn ngoài nhà, trong nhà tắt cả hai tag; góc "Chân cột, bu lông neo" bật cả hai, bê tông móng để trong, nền cắt sau lưng cột tại ±0.000.
 - **`.dae`** (dự phòng): File > Import trong SketchUp. Có component và vật liệu nhưng không có tag.
 - Không dùng IFC cho việc này: SketchUp nhập IFC thì mỗi phần tử thành một component riêng, sửa một cửa không đổi các cửa còn lại.
 - Có cầu thang kèm lan can, vách ngăn và cửa buồng WC. Chưa có: thiết bị vệ sinh, ray và vai cầu trục, bản mã và bu lông liên kết khung, cốt thép (lệnh in danh sách phần chưa xuất).
 - **Màu**: bộ mặc định ở `src/NhaXuong.SketchUp/phoi_mau.json` (trắng, ghi, xanh đậm). Màu khai trong phương án (tôn mái, tường, vùng ốp) luôn được dùng trước. Vào SketchUp vẫn đổi được ở bảng Materials, đổi một chỗ là đổi hết.
-- **Mặt ngoài** (tag "Ốp mặt ngoài"): mảng nhấn giữa mặt tiền, dải nối các cửa sổ cùng hàng, diềm đỉnh tường, nẹp đầu mái, chữ LOGO để thay bằng logo thật. Mặt tiền là phía có nhiều cửa cuốn nhất. Đây là phối cảnh tự thêm, không có trên bản vẽ CAD.
+- **Mặt ngoài** (tag "Ốp mặt ngoài"): trang trí mặt tiền (khung cổng ốp alu, lam nhôm, dải ốp nối các ô cửa, logo để thay bằng logo thật), diềm đỉnh tường, nẹp đầu mái. Mặt tiền là phía có nhiều cửa cuốn nhất. Phần trang trí mặt tiền cùng hình với mặt đứng CAD, tắt ở ô "Trang trí mặt tiền" của trang gọn hoặc `kienTruc.trangTriMatTien: false`.
 - **Sân, ram dốc**: nền xưởng ±0.000, sân theo cốt sân ngoài nhà của phương án (mặc định -0.200), ram dốc ở mỗi cửa xe; cùng số liệu với bản vẽ CAD. Không dựng cây, xe, người, hàng rào.
 - **Chân cột** (tag "Chân cột, bu lông neo"): vữa, bản đế, sườn đế, bu lông neo, long đen, hai đai ốc; cùng số liệu với tờ chi tiết CAD. Bản đế nằm dưới mặt nền, xem ở góc nhìn "Chân cột, bu lông neo" hoặc tắt tag "Nền", "Sân".
 - **Góc nhìn**: 8–10 scene có sẵn (mặt tiền, phối cảnh góc, toàn cảnh, ngang tầm mắt, góc sau, khung kết cấu, bên trong từng tầng, bỏ tôn mái nhìn xuống), hướng nắng theo hướng bắc của phương án, bóng đổ tắt sẵn (bật ở View > Shadows). Bấm scene rồi File > Export > 2D Graphic là ra ảnh.
@@ -228,7 +228,7 @@ Bộ đọc hiểu các cách viết sau (không phân biệt hoa thường, có
 | Bước, cao | `bước 8`, `bước cột 7,5m`, `cao 9m`, `cao độ đỉnh cột +9.000`, `cao đỉnh mái 12m` (tự suy ra đỉnh cột) |
 | Cầu trục | `cầu trục 10T`, `2 cầu trục 5 tấn`, `cầu trục 10/3,2T`, `… mỗi nhịp`, `… ở nhịp 2`, `chế độ nặng`, `không cầu trục` |
 | Văn phòng | `văn phòng 2 tầng`, `văn phòng 12m 2 tầng`, `đầu hồi` / `đầu hồi phải`, `tầng cao 3,3m`, `không văn phòng` |
-| Khác | `khung BTCT` / `thép tiền chế`, `dốc mái 8%`, `có nóc gió`, `không có nóc gió` (mặc định có), `vùng gió II-B`, `địa hình C`, `tại KCN Quế Võ, Bắc Ninh`, tên đầu câu (`Xưởng cơ khí …`) |
+| Khác | `khung BTCT` / `thép tiền chế`, `dốc mái 8%`, `có nóc gió`, `không có nóc gió` (mặc định có), `không có tường chắn mái` (mặc định có), `vùng gió II-B`, `địa hình C`, `tại KCN Quế Võ, Bắc Ninh`, tên đầu câu (`Xưởng cơ khí …`) |
 
 Đơn vị: có `mm` là mm, có `m` là mét; số trần ≤ 200 hiểu là mét, lớn hơn là mm. Từ nào không khớp mẫu câu nào được báo "Chưa hiểu"
 để người dùng kiểm tra, phần mềm không đoán.
@@ -349,7 +349,7 @@ hệ số tổ hợp đã gồm γf × ψ. Đối chiếu với tính tay và v�
         "caoDoChan": 0, "caoDoDinh": 3000,
         "rongVe": 900,                         // bỏ trống: soBac, chieuCaoBac, rongMatBac tự tính theo 2h + b (cấu hình cauThang)
         "chieuNghi": { "sau": 1200 },
-        "lanCan": { "kieu": "ThanhNgang", "cao": 1100, "khoangCach": 500, "tayVin": "Ống thép D42×2,5" } }
+        "lanCan": { "kieu": "ThanhNgang", "cao": 1100, "khoangCach": 206, "tayVin": "Ống thép D50" } }   // bỏ trống: thang trong xưởng lấy lan can thanh ngang theo mẫu, thang văn phòng lấy thanh đứng
       // { "trongOThangVanPhong": true, "tuTang": 1, "denTang": 2, "loai": "HaiVe", "vatLieu": "Btct" }
     ]
   }

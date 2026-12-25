@@ -46,9 +46,13 @@ namespace NhaXuong.Drawing.BanVe
         {
             var mai = Mai;
             double bc = BaoChe, L = DaiNha, B = RongNha;
-            // Mép mái và đường bao tường phía dưới (nét đứt).
-            _to.Them(new DaTuyen("KT-MAI-VIEN", new[] { new Diem(mai.XMin, mai.YMin), new Diem(mai.XMax, mai.YMin), new Diem(mai.XMax, mai.YMax), new Diem(mai.XMin, mai.YMax) }, true));
-            _to.Them(new DaTuyen("KT-TUONG-TREN", new[] { new Diem(-bc, -bc), new Diem(L + bc, -bc), new Diem(L + bc, B + bc), new Diem(-bc, B + bc) }, true));
+            if (mai.ChanMai is { } cm) VeChanMai(cm);
+            else
+            {
+                // Mép mái và đường bao tường phía dưới (nét đứt).
+                _to.Them(new DaTuyen("KT-MAI-VIEN", new[] { new Diem(mai.XMin, mai.YMin), new Diem(mai.XMax, mai.YMin), new Diem(mai.XMax, mai.YMax), new Diem(mai.XMin, mai.YMax) }, true));
+                _to.Them(new DaTuyen("KT-TUONG-TREN", new[] { new Diem(-bc, -bc), new Diem(L + bc, -bc), new Diem(L + bc, B + bc), new Diem(-bc, B + bc) }, true));
+            }
             // Nóc, chỗ gãy, bậc răng cưa.
             var gay = mai.Mat.SelectMany(m => new[] { m.Y0, m.Y1 }).Where(y => y > mai.YMin + 1 && y < mai.YMax - 1).Distinct().ToList();
             foreach (var y in gay) foreach (var d in new[] { -200.0, 0, 200 }) _to.Them(new DuongThang("KT-MAI-VIEN", new Diem(mai.XMin, y + d), new Diem(mai.XMax, y + d)));
@@ -70,6 +74,24 @@ namespace NhaXuong.Drawing.BanVe
             VeKheNhiet();
         }
 
+        /// <summary>Tường chắn mái bốn mặt: mép tôn úp ngoài và trong, mặt tường; mép tôn mái thò vào lòng máng (nét đứt); chữ ghi đỉnh tường dọc hai bên.</summary>
+        private void VeChanMai(TuongChanMaiDinhVi cm)
+        {
+            double bc = BaoChe, L = DaiNha, B = RongNha;
+            void Khung(string lop, double d) => _to.Them(new DaTuyen(lop, new[] { new Diem(-bc + d, -bc + d), new Diem(L + bc - d, -bc + d), new Diem(L + bc - d, B + bc - d), new Diem(-bc + d, B + bc - d) }, true));
+            Khung("KT-MAI-VIEN", -TuongChanMaiDinhVi.UpNho);
+            Khung("KT-MAI-VIEN", cm.TrongTuong);
+            Khung("KT-TUONG-TREN", 0);
+            foreach (var y in new[] { Mai.MepTon0, Mai.MepTon1 }) _to.Them(new DuongThang("KT-MAI-VIEN", new Diem(Mai.XMin, y), new Diem(Mai.XMax, y)));
+            string nd = ChuChanMai.Dinh(cm);
+            double ch = Co(2.0) * _s, w = DoDacChu.ChieuRong(nd, Co(2.0), false) * _s, x = DatTrenDoan(w / 2, L - w / 2);
+            foreach (bool duoi in new[] { true, false })
+            {
+                double y = duoi ? Mai.MepTon0 + 1.2 * _s : Mai.MepTon1 - 1.2 * _s;
+                Them(new Chu { Lop = "KT-CHU", NoiDung = nd, ViTri = new Diem(Math.Max(w / 2, Math.Min(L - w / 2, x)), y), ChieuCao = ch, CanLe = duoi ? CanLe.GiuaDuoi : CanLe.GiuaTren, KieuChu = "NX_GHICHU" });
+            }
+        }
+
         /// <summary>Sóng tôn: nét mảnh song song theo chiều dốc trên từng mặt mái (trừ tấm lấy sáng, cửa trời).</summary>
         private void VeSongTon()
         {
@@ -79,7 +101,8 @@ namespace NhaXuong.Drawing.BanVe
             double buoc = Math.Max(1000, 4.0 * _s);
             foreach (var m in mai.Mat)
             {
-                var vung = new List<Diem> { new(mai.XMin, m.Y0), new(mai.XMax, m.Y0), new(mai.XMax, m.Y1), new(mai.XMin, m.Y1) };
+                var (y0, y1) = mai.DoanTon(m);
+                var vung = new List<Diem> { new(mai.XMin, y0), new(mai.XMax, y0), new(mai.XMax, y1), new(mai.XMin, y1) };
                 foreach (var manh in DaGiac.TruLo(vung, lo))
                 {
                     var h = Hop.BaoQuanh(manh);
@@ -141,6 +164,11 @@ namespace NhaXuong.Drawing.BanVe
                     _to.Them(new DuongThang(mx.Giua ? "KT-MANGXOI" : "KT-MAI-VIEN", new Diem(mx.X0, y), new Diem(mx.X1, y)));
                 foreach (var o in mx.Ong)
                 {
+                    if (o.HopThu != null)
+                    {
+                        double hr = TuongChanMaiDinhVi.HopRong / 2;
+                        _to.Them(new DaTuyen("KT-ONGNUOC", new[] { new Diem(o.X - hr, o.Y - hr), new Diem(o.X + hr, o.Y - hr), new Diem(o.X + hr, o.Y + hr), new Diem(o.X - hr, o.Y + hr) }, true));
+                    }
                     double r = Math.Max(o.DuongKinh / 2, 0.9 * _s);
                     _to.Them(new DuongTron("KT-ONGNUOC", new Diem(o.X, o.Y), r));
                     _to.Them(new DuongTron("KT-ONGNUOC", new Diem(o.X, o.Y), r * 0.45));
@@ -217,6 +245,13 @@ namespace NhaXuong.Drawing.BanVe
                     : new Hop(n.X < 0 ? -BaoChe - md.CanopyVuon : DaiNha + BaoChe, Math.Max(-BaoChe, y - d), n.X < 0 ? -BaoChe : DaiNha + BaoChe + md.CanopyVuon, Math.Min(RongNha + BaoChe, y + d));
                 return (h, n);
             }).ToList();
+            if (MatTien.Dung(_m, _c) is { } mt)
+            {
+                // Khung cổng nhìn từ trên: xà ngang che hai chân.
+                double a = mt.Khung.S0, b = mt.Khung.S1, v = MatTien.VienNho;
+                _to.Them(new DaTuyen("KT-MD-KHUNG", DaGiac.TuHop(mt.Ra.Y != 0 ? new Hop(a, mt.Ra.Y < 0 ? -BaoChe - v : RongNha + BaoChe, b, mt.Ra.Y < 0 ? -BaoChe : RongNha + BaoChe + v)
+                    : new Hop(mt.Ra.X < 0 ? -BaoChe - v : DaiNha + BaoChe, a, mt.Ra.X < 0 ? -BaoChe : DaiNha + BaoChe + v, b)), true));
+            }
             foreach (var (h, n) in _canopy)
             {
                 _to.Them(new DaTuyen("KT-CANOPY", DaGiac.TuHop(h), true));
@@ -389,13 +424,13 @@ namespace NhaXuong.Drawing.BanVe
             var mx = new BangChuanBi { TieuDe = "MÁNG XỐI VÀ ỐNG THOÁT NƯỚC MƯA", CoHangTieuDe = true, Cot = new() { new(12, true), new(16, true), new(20, true), new(15, true), new(10, true), new(W - 73) } };
             mx.Hang.Add(new[] { "MÁNG", "TRỤC", "R x S (mm)", "THU (m²)", "ỐNG", "CĂN CỨ SỐ ỐNG" });
             foreach (var m in mai.MangXoi)
-                mx.Hang.Add(new[] { m.Ma, (m.Giua ? "giữa " : "biên ") + m.Truc, $"{m.Rong:0}x{m.Sau:0}", So(m.DienTichThu, "0"), m.Ong.Count.ToString(), m.CanCu });
+                mx.Hang.Add(new[] { m.Ma, (m.Giua ? "giữa " : "biên ") + m.Truc, m.KichThuoc, So(m.DienTichThu, "0"), m.Ong.Count.ToString(), m.CanCu });
             ds.Add(mx);
 
             var gc = new BangChuanBi { TieuDe = "GHI CHÚ", Cot = new() { new(8, true), new(W - 8) } };
             var dong = new List<string>
             {
-                $"Mái {BoTriKienTruc.TenDang(mai.Dang)}, độ dốc i = {So(mai.DoDoc)}%; mái vươn {mai.VuonMai:0} mm (dọc nhà), {mai.VuonMaiHoi:0} mm (đầu hồi)" + (mai.DiemMai == KieuDiemMai.Seno ? $"; tường sênô cao {mai.CaoSeno:0} mm." : "."),
+                $"Mái {BoTriKienTruc.TenDang(mai.Dang)}, độ dốc i = {So(mai.DoDoc)}%; " + (mai.ChanMai is { } cm ? $"{ChuChanMai.Dinh(cm)} chạy bốn mặt nhà, máng xối nằm phía trong tường" : $"mái vươn {mai.VuonMai:0} mm (dọc nhà), {mai.VuonMaiHoi:0} mm (đầu hồi)") + (mai.DiemMai == KieuDiemMai.Seno ? $"; tường sênô cao {mai.CaoSeno:0} mm." : "."),
                 "Cấu tạo mái từ trên xuống: " + string.Join("; ", mai.LopMai) + ".",
                 $"Máng xối: {string.Join("; ", mai.MangXoi.Select(m => m.VatLieu).Distinct())}; đáy máng dốc {So(mai.MangXoi.Select(m => m.DoDoc).DefaultIfEmpty(0.5).First())}% về ống.{(mai.MangXoi.Any(m => m.Giua) ? " Mũi tên chỉ hướng nước chảy trong máng." : "")}",
                 $"Ống thoát nước mưa: {mai.Ong.Count} ống {mai.Ong.Select(o => $"{o.VatLieu} D{o.DuongKinh:0}").FirstOrDefault()}, bám theo cột tại các trục ghi trên mặt bằng. {_m.QuyTacKienTruc.MangXoi.Nguon}",

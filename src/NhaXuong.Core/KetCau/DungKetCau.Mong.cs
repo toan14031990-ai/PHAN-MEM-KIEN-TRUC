@@ -192,7 +192,32 @@ namespace NhaXuong.Core.KetCau
             }
             k.BanDeX = xoay ? dh : db; k.BanDeY = xoay ? db : dh;
             k.BuLong = bl.Select(p => xoay ? (p.V, p.U) : (p.U, p.V)).ToList();
+            k.Xoay = xoay;
+            var kb = _kb.ChanCotThep?.FirstOrDefault(x => x.LoaiCot == c.Loai);
+            if (kb != null) ApDungChanCot(k, kb, td);
             return k;
+        }
+
+        /// <summary>Chân cột đã tính (hoặc người dùng nhập) trong <c>ketCau.chanCotThep</c> thay giá trị cấu tạo.</summary>
+        private static void ApDungChanCot(ChanCotKc k, ChanCotKhaiBao kb, TietDienKc td)
+        {
+            double b = kb.BanDeB ?? k.BanDeB, h = kb.BanDeH ?? k.BanDeH;
+            k.BanDeX = k.Xoay ? h : b; k.BanDeY = k.Xoay ? b : h;
+            k.BanDeDay = kb.BanDeDay ?? k.BanDeDay;
+            k.DuongKinh = kb.DuongKinh ?? k.DuongKinh;
+            k.ChieuDaiNeo = kb.ChieuDaiNeo ?? k.ChieuDaiNeo;
+            int moiPhia = Math.Max(2, (kb.SoBuLong ?? k.SoBuLong) / 2);
+            k.SoBuLong = 2 * moiPhia;
+            double v = kb.BuLongCachTim ?? (k.CoSuonDe ? td.H / 2 + (h - td.H) / 4 : Math.Max(60, td.H / 2 - td.Tf - 50));
+            double u0 = b / 2 - (kb.BuLongCachMep ?? 45);
+            var bl = new List<(double U, double V)>();
+            for (int i = 0; i < moiPhia; i++)
+                foreach (int s in new[] { 1, -1 }) bl.Add((-u0 + 2 * u0 * i / (moiPhia - 1), s * v));
+            k.BuLong = bl.Select(p => k.Xoay ? (p.V, p.U) : (p.U, p.V)).ToList();
+            k.SuonDay = kb.SuonDay ?? k.SuonDay; k.SuonCao = kb.SuonCao ?? k.SuonCao; k.SoSuonBung = kb.SoSuonBung ?? 0;
+            k.HanCanh = kb.HanCanh ?? k.HanCanh; k.HanSuon = kb.HanSuon ?? k.HanSuon;
+            k.ChotRong = kb.ChotRong ?? 0; k.ChotCao = kb.ChotCao ?? 0; k.ChotDay = kb.ChotDay ?? 0;
+            k.HeSoSuDung = kb.HeSoSuDung ?? 0; k.DaTinh = kb.HeSoSuDung > 0;
         }
 
         private void Mong()
@@ -207,7 +232,11 @@ namespace NhaXuong.Core.KetCau
             {
                 var (n, m) = TaiChanCot(c, out var dg);
                 var y = new YeuCauMong { Cot = { c }, X = c.X, Y = c.Y, N = n, M = m, CanCu = dg };
-                if (Thep && c.Loai != LoaiCot.VanPhong) y.Chan = ChanCotThep(c);
+                if (Thep && c.Loai != LoaiCot.VanPhong)
+                {
+                    y.Chan = ChanCotThep(c);
+                    foreach (var ck in _m.Cot.Where(k => k.Cot == c)) ck.ChanCot = y.Chan;
+                }
                 double cx, cy;
                 if (y.Chan != null) { cx = y.Chan.BanDeX + 2 * qm.CoMongThemThep; cy = y.Chan.BanDeY + 2 * qm.CoMongThemThep; }
                 else { cx = c.KichThuocX + 2 * qm.CoMongThemBtct; cy = c.KichThuocY + 2 * qm.CoMongThemBtct; }
@@ -223,6 +252,11 @@ namespace NhaXuong.Core.KetCau
                 }
                 ds.Add(y);
             }
+
+            // Bản đế hai cột sát nhau (cột đôi khe nhiệt) không được chồng lên nhau
+            var de = ds.Where(y => y.Chan != null).ToList();
+            var cham = de.SelectMany((a, i) => de.Skip(i + 1).Where(b => Math.Abs(a.X - b.X) < (a.Chan!.BanDeX + b.Chan!.BanDeX) / 2 + 20 && Math.Abs(a.Y - b.Y) < (a.Chan.BanDeY + b.Chan.BanDeY) / 2 + 20).Select(b => (A: a.Cot[0], B: b.Cot[0]))).ToList();
+            if (cham.Count > 0) _tb.CanhBao("ketCau.chanCotThep", $"Bản đế của {cham.Count} cặp cột cạnh nhau chạm hoặc chồng lên nhau (ví dụ cột trục {cham[0].A.TrucNgang}/{cham[0].A.TrucDoc}); tăng khoảng cách hai cột ở khe nhiệt hoặc làm chung một bản đế.");
 
             // Móng băng: các cột chọn băng nằm trên cùng một hàng Y (≥ 2 cột) gộp thành một dải
             var bang = ds.Where(y => y.Bang).GroupBy(y => Math.Round(y.Y)).Where(g => g.Count() >= 2).ToList();

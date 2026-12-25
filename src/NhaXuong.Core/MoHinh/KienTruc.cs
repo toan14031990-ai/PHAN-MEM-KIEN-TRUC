@@ -35,6 +35,8 @@ namespace NhaXuong.Core.MoHinh
         public MangXoiKhaiBao? MangXoiGiua { get; set; }
         public OngThoatNuocKhaiBao? OngThoatNuoc { get; set; }
         public List<OpTrangTriKhaiBao> OpTrangTri { get; set; } = new();
+        /// <summary>Khung cổng, lam nhôm, dải ốp, logo ở mặt tiền. Bỏ trống = có.</summary>
+        public bool? TrangTriMatTien { get; set; }
         /// <summary>Cấu tạo nền từ trên xuống, mỗi dòng một lớp. Bỏ trống thì lấy cấu hình.</summary>
         public List<string>? CauTaoNen { get; set; }
 
@@ -120,6 +122,9 @@ namespace NhaXuong.Core.MoHinh
         RuaTayChung,
         /// <summary>Lavabo cạnh cửa vào, tiểu nam cùng bên với cửa, sau một vách che dài.</summary>
         VachChe,
+        /// <summary>Theo bản vẽ WC nhà máy của người dùng (A-X2-20): hai cửa sát vách chung, lavabo cạnh cửa, xí và tiểu nam cùng một dãy áp tường ngoài,
+        /// hộp kỹ thuật cạnh vách chung. Khu nông (lòng 3,41 m) nhưng dài hơn các mẫu khác.</summary>
+        MotDay,
     }
 
     /// <summary>Dời một khu vệ sinh tính theo số người dọc hai mặt dài của nhà. Gọi theo gian nên đổi kích thước nhà thì khu vẫn theo gian.</summary>

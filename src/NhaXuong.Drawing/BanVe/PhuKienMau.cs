@@ -33,8 +33,26 @@ namespace NhaXuong.Drawing.BanVe
         {
             var md = c.MatDung; var kq = new List<CanopyDinhVi>();
             if (!md.Canopy) return kq;
+            var mt = MatTien.Dung(m, c);
             foreach (var cua in m.KienTruc.Cua.Where(x => x.LaCuaXe && x.Tang == 1 && x.Tuong?.Loai == LoaiTuong.BaoChe))
-                kq.Add(new CanopyDinhVi(cua.Tam, cua.Rong + 2 * md.CanopyVuotCua, cua.PhapTuyenTrong * -1, cua.CaoDoBau + cua.Cao + md.CanopyCachCua));
+            {
+                double z = cua.CaoDoBau + cua.Cao + md.CanopyCachCua, nua = cua.Rong / 2 + md.CanopyVuotCua, toiThieu = cua.Rong / 2 + 300;
+                var ra = cua.PhapTuyenTrong * -1;
+                var nen = m.KienTruc.Nen;
+                if (nen.XMax > nen.XMin) nua = Math.Min(nua, ra.X != 0 ? Math.Min(cua.Tam.Y - nen.YMin, nen.YMax - cua.Tam.Y) : Math.Min(cua.Tam.X - nen.XMin, nen.XMax - cua.Tam.X)); // không thò quá góc nhà
+                double S(Diem2 p) => (p - cua.Tam).Nhan(cua.Huong);
+                if (mt != null && ra.Nhan(mt.Ra) > 0.9)
+                {
+                    // Cửa trong khung cổng: mái hiên chạy hết lòng khung; cửa ngoài khung: dừng trước chân khung.
+                    double a = S(mt.Ra.X != 0 ? new Diem2(cua.Tam.X, mt.Khung.S0) : new Diem2(mt.Khung.S0, cua.Tam.Y)), b = S(mt.Ra.X != 0 ? new Diem2(cua.Tam.X, mt.Khung.S1) : new Diem2(mt.Khung.S1, cua.Tam.Y));
+                    if (a > b) (a, b) = (b, a);
+                    nua = a < 0 && b > 0 ? Math.Min(-a, b) - MatTien.VienRong : Math.Min(nua, a >= 0 ? a - 200 : -b - 200);
+                }
+                // Không phủ lên ô chớp, cửa sổ cùng cao độ ở hai bên.
+                foreach (var q in m.KienTruc.Cua.Where(q => q != cua && q.Tuong == cua.Tuong && q.Tang == 1 && q.CaoDoBau < z + md.CanopyCao && q.CaoDoBau + q.Cao > z))
+                    nua = Math.Min(nua, Math.Abs(S(q.Tam)) - q.Rong / 2 - 150);
+                kq.Add(new CanopyDinhVi(cua.Tam, 2 * Math.Max(nua, toiThieu), ra, z));
+            }
             return kq;
         }
 
@@ -57,7 +75,7 @@ namespace NhaXuong.Drawing.BanVe
                     if (kt.Cua.Any(q => q.Tuong?.Loai == LoaiTuong.BaoChe && Math.Abs(q.Tam.Y - y) < 1000 && Math.Abs(q.Tam.X - x) < q.Rong / 2 + r)) continue;
                     if (canopy.Any(q => Math.Abs(q.Tam.Y - y) < 1000 && Math.Abs(q.Tam.X - x) < q.Dai / 2 + r)) continue;
                     if (kt.VanPhong is var (x0, y0, x1, y1) && x > x0 - r && x < x1 + r && y > y0 - 2000 && y < y1 + 2000) continue;
-                    return new ThangMaiDinhVi(x, dau, kt.Mai.Zs(dau ? 0 : b) + 1100);
+                    return new ThangMaiDinhVi(x, dau, (kt.Mai.ChanMai?.ZDinh ?? kt.Mai.Zs(dau ? 0 : b)) + 1100);
                 }
             }
             return null;

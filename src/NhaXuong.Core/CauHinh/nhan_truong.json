@@ -434,7 +434,7 @@
   "kienTruc.veSinhTheoNguoi": { "nhan": "KHU VỆ SINH THEO SỐ NGƯỜI", "donVi": "", "goiY": "Phần mềm tự tính số thiết bị, cỡ phòng, đặt gần cầu thang, tầng nào cũng có. Để trống cả hai số thì không vẽ" },
   "kienTruc.veSinhTheoNguoi.soNam": { "nhan": "Số nam mỗi ca (một tầng)", "donVi": "người", "goiY": "Số nam đông nhất trong một ca, tính cho một tầng. Số thiết bị theo Thông tư 58/2026/TT-BYT" },
   "kienTruc.veSinhTheoNguoi.soNu": { "nhan": "Số nữ mỗi ca (một tầng)", "donVi": "người", "goiY": "Số nữ đông nhất trong một ca, tính cho một tầng. Số thiết bị theo Thông tư 58/2026/TT-BYT" },
-  "kienTruc.veSinhTheoNguoi.mau": { "nhan": "Mẫu bố trí", "donVi": "", "goiY": "Mẫu nào cũng đủ số thiết bị như nhau.\nMẫu 1: lavabo cạnh cửa, tiểu nam áp vách chung với WC nữ.\nMẫu 2: khoang rửa tay chung ở ngoài, hai phòng ở trong (khu sâu hơn khoảng 2 m).\nMẫu 3: tiểu nam sau vách che dài, đứng ngoài không nhìn thấy" },
+  "kienTruc.veSinhTheoNguoi.mau": { "nhan": "Mẫu bố trí", "donVi": "", "goiY": "Mẫu nào cũng đủ số thiết bị như nhau.\nMẫu 1: lavabo cạnh cửa, tiểu nam áp vách chung với WC nữ.\nMẫu 2: khoang rửa tay chung ở ngoài, hai phòng ở trong (khu sâu hơn khoảng 2 m).\nMẫu 3: tiểu nam sau vách che dài, đứng ngoài không nhìn thấy.\nMẫu 4: xí và tiểu nam một dãy áp tường ngoài, có hộp kỹ thuật; khu nông nhưng dài" },
   "kienTruc.khuVeSinh": {
    "nhan": "KHU VỆ SINH KHAI TAY",
    "donVi": "",
@@ -1053,6 +1053,21 @@
    "nhan": "Chiều cao sê nô",
    "donVi": "mm",
    "goiY": ""
+  },
+  "kienTruc.mai.tuongChanMai": {
+   "nhan": "Có tường chắn mái",
+   "donVi": "",
+   "goiY": "Tấm tường bao chạy cao vượt mái ở bốn mặt nhà, máng xối nằm phía trong, ống thoát nước ngoài nhà. Bỏ tích thì mái vươn ra ngoài tường như cũ."
+  },
+  "kienTruc.mai.caoTuongChanMai": {
+   "nhan": "Chiều cao tường chắn mái",
+   "donVi": "mm",
+   "goiY": "Tính từ đỉnh cột. Trống: vừa che kín mái (từ 1000 đến 3500)"
+  },
+  "kienTruc.trangTriMatTien": {
+   "nhan": "Trang trí mặt tiền",
+   "donVi": "",
+   "goiY": "Khung cổng ốp alu quanh cửa chính, lam nhôm đứng, dải ốp nối các ô cửa, chỗ đặt logo. Vẽ ở mặt đứng CAD và mô hình SketchUp. Bỏ tích thì mặt tiền để tường trơn."
   },
   "kienTruc.mai.ton": {
    "nhan": "Tôn mái",
@@ -1979,6 +1994,121 @@
    "donVi": "mm",
    "goiY": ""
   },
+  "ketCau.chanCotThep": {
+   "nhan": "Chân cột thép đã tính / khai báo",
+   "donVi": "",
+   "goiY": "Để trống: lấy theo cấu tạo; nút thiết kế tự ghi bản đế và bu lông đã tính"
+  },
+  "ketCau.chanCotThep[].loaiCot": {
+   "nhan": "Loại cột",
+   "donVi": "",
+   "goiY": ""
+  },
+  "ketCau.chanCotThep[].banDeB": {
+   "nhan": "Bản đế – rộng (theo bề rộng cánh)",
+   "donVi": "mm",
+   "goiY": ""
+  },
+  "ketCau.chanCotThep[].banDeH": {
+   "nhan": "Bản đế – dài (theo chiều cao tiết diện)",
+   "donVi": "mm",
+   "goiY": ""
+  },
+  "ketCau.chanCotThep[].banDeDay": {
+   "nhan": "Bản đế – dày",
+   "donVi": "mm",
+   "goiY": ""
+  },
+  "ketCau.chanCotThep[].soBuLong": {
+   "nhan": "Tổng số bu lông neo",
+   "donVi": "cái",
+   "goiY": "Số chẵn, chia đều hai phía"
+  },
+  "ketCau.chanCotThep[].duongKinh": {
+   "nhan": "Đường kính bu lông neo",
+   "donVi": "mm",
+   "goiY": ""
+  },
+  "ketCau.chanCotThep[].chieuDaiNeo": {
+   "nhan": "Chiều sâu chôn bu lông",
+   "donVi": "mm",
+   "goiY": ""
+  },
+  "ketCau.chanCotThep[].buLongCachTim": {
+   "nhan": "Hàng bu lông cách tim cột",
+   "donVi": "mm",
+   "goiY": ""
+  },
+  "ketCau.chanCotThep[].buLongCachMep": {
+   "nhan": "Bu lông ngoài cách mép bản đế",
+   "donVi": "mm",
+   "goiY": ""
+  },
+  "ketCau.chanCotThep[].suonDay": {
+   "nhan": "Sườn đế – dày",
+   "donVi": "mm",
+   "goiY": ""
+  },
+  "ketCau.chanCotThep[].suonCao": {
+   "nhan": "Sườn đế – cao",
+   "donVi": "mm",
+   "goiY": ""
+  },
+  "ketCau.chanCotThep[].soSuonBung": {
+   "nhan": "Số sườn mỗi bên bụng cột",
+   "donVi": "cái",
+   "goiY": ""
+  },
+  "ketCau.chanCotThep[].hanCanh": {
+   "nhan": "Đường hàn cánh cột vào bản đế",
+   "donVi": "mm",
+   "goiY": "0 là hàn ngấu hoàn toàn"
+  },
+  "ketCau.chanCotThep[].hanSuon": {
+   "nhan": "Đường hàn sườn",
+   "donVi": "mm",
+   "goiY": ""
+  },
+  "ketCau.chanCotThep[].chotRong": {
+   "nhan": "Chốt chịu cắt – rộng",
+   "donVi": "mm",
+   "goiY": ""
+  },
+  "ketCau.chanCotThep[].chotCao": {
+   "nhan": "Chốt chịu cắt – cao",
+   "donVi": "mm",
+   "goiY": ""
+  },
+  "ketCau.chanCotThep[].chotDay": {
+   "nhan": "Chốt chịu cắt – dày",
+   "donVi": "mm",
+   "goiY": ""
+  },
+  "ketCau.chanCotThep[].nTinhToan": {
+   "nhan": "Lực nén tính toán lớn nhất",
+   "donVi": "kN",
+   "goiY": ""
+  },
+  "ketCau.chanCotThep[].nhoTinhToan": {
+   "nhan": "Lực nhổ tính toán lớn nhất",
+   "donVi": "kN",
+   "goiY": ""
+  },
+  "ketCau.chanCotThep[].mTinhToan": {
+   "nhan": "Mô men tính toán lớn nhất",
+   "donVi": "kNm",
+   "goiY": ""
+  },
+  "ketCau.chanCotThep[].qTinhToan": {
+   "nhan": "Lực cắt tính toán lớn nhất",
+   "donVi": "kN",
+   "goiY": ""
+  },
+  "ketCau.chanCotThep[].heSoSuDung": {
+   "nhan": "Hệ số sử dụng",
+   "donVi": "",
+   "goiY": ""
+  },
   "ketCau.mong": {
    "nhan": "Móng khai báo / đã thiết kế",
    "donVi": "",
@@ -2248,6 +2378,7 @@
   "VatLieuXay.GachRong": "Gạch rỗng",
   "LoaiSanXuong.BtctDoTaiCho": "BTCT đổ tại chỗ",
   "LoaiSanXuong.SanLienHopDeck": "Sàn liên hợp tôn sàn (deck)",
+  "MauVeSinh.MotDay": "Mẫu 4: xí, tiểu một dãy",
   "MauVeSinh.RuaTayChung": "Mẫu 2: rửa tay chung",
   "MauVeSinh.TieuVachGiua": "Mẫu 1: tiểu vách giữa",
   "MauVeSinh.VachChe": "Mẫu 3: vách che kín",
@@ -2282,7 +2413,9 @@
      { "nhan": "Bước cột", "o": ["khoiNha.chiaBuoc.buocMongMuon"] },
      { "nhan": "Nhịp (để trống = tự chia)", "o": ["khoiNha.nhipMongMuon"] },
      { "nhan": "Độ dốc mái", "o": ["khoiNha.doDocMai"] },
-     { "nhan": "Nóc gió trên đỉnh mái", "o": ["khoiNha.cuaTroi"] }
+     { "nhan": "Nóc gió trên đỉnh mái", "o": ["khoiNha.cuaTroi"] },
+     { "nhan": "Tường chắn mái", "ngan": "cao", "o": ["kienTruc.mai.tuongChanMai", "kienTruc.mai.caoTuongChanMai"] },
+     { "nhan": "Trang trí mặt tiền (khung cổng, lam, logo)", "o": ["kienTruc.trangTriMatTien"] }
     ]
    },
    {

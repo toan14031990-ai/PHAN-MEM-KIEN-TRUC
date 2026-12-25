@@ -143,12 +143,12 @@ namespace NhaXuong.SketchUp
             if (t.Loai == LoaiCauThang.Xoan) { _c.ChuaXuat.Add($"Lan can thang xoắn {t.Ma}."); return; }
             double cao = t.CaoLanCan > 0 ? t.CaoLanCan : 900, buoc = t.KhoangCachThanh > 20 ? t.KhoangCachThanh : 110, co = t.CoThanh > 0 ? t.CoThanh : 16;
             bool dung = t.KieuLanCan == KieuLanCan.ThanhDung;
-            double caoTru = cao - 38, caoThanh = cao - 40 - 60;
-            var tru = _c.Lay($"TRULC|{caoTru:0.#}", () =>
+            double caoTru = cao - 38, caoThanh = cao - 40 - 60, coTru = dung ? 38 : LanCanThanhNgang.CoTru;
+            KhuonSk Tru(double caoTru) => _c.Lay($"TRULC|{coTru:0}|{caoTru:0.#}", () =>
             {
-                var n = new KhuonSk { Ten = $"Trụ lan can D38 cao {caoTru:0}" };
+                var n = new KhuonSk { Ten = $"Trụ lan can D{coTru:0} cao {caoTru:0}" };
                 n.Khoi.Add(Hop("Bản đế", VlLanCan, -52, -52, 0, 52, 52, 5));
-                n.Khoi.Add(CanhSketchUp.Ong("Trụ", VlLanCan, new Diem3(0, 0, 5), new Diem3(0, 0, caoTru), 38));
+                n.Khoi.Add(CanhSketchUp.Ong("Trụ", VlLanCan, new Diem3(0, 0, 5), new Diem3(0, 0, caoTru), coTru));
                 return n;
             });
             KhuonSk Thanh() => _c.Lay($"THANHLC|{co:0.#}|{caoThanh:0.#}", () =>
@@ -162,17 +162,30 @@ namespace NhaXuong.SketchUp
             {
                 double dai = (x.B - x.A).DoDai;
                 Diem3 P(double s, double dz) => L(x.A + (x.B - x.A) * (s / dai), x.Za + (x.Zb - x.Za) * (s / dai) + dz);
-                k.Khoi.Add(dung ? CanhSketchUp.ThanhHop("Tay vịn", VlTayVin, P(0, cao - 20), P(dai, cao - 20), 60, 40) : CanhSketchUp.Ong("Tay vịn", VlLanCan, P(0, cao - 21), P(dai, cao - 21), 42));
+                k.Khoi.Add(dung ? CanhSketchUp.ThanhHop("Tay vịn", VlTayVin, P(0, cao - 20), P(dai, cao - 20), 60, 40) : CanhSketchUp.Ong("Tay vịn", VlLanCan, P(0, cao - 25), P(dai, cao - 25), LanCanThanhNgang.CoTayVin));
                 if (dai < 60) continue;
                 var viTri = new List<double> { 0 };
-                double cach = x.TheoVe ? x.B3 : dai / Math.Ceiling(dai / 1200);
-                for (double s = cach; s < dai - cach / 2; s += cach) viTri.Add(s);
+                double bac = x.B3 / 3; int soMat = x.TheoVe ? (int)Math.Round(dai / bac) : 0;
+                bool ngangTheoVe = !dung && x.TheoVe;
+                if (ngangTheoVe)
+                {
+                    // Trụ giữa ở giữa mặt bậc, như bản vẽ mẫu.
+                    var ds = LanCanThanhNgang.ViTriTru(soMat, bac);
+                    viTri.AddRange(ds.GetRange(1, ds.Count - 2));
+                }
+                else
+                {
+                    double cach = x.TheoVe ? x.B3 : dai / Math.Ceiling(dai / (dung ? 1200 : LanCanThanhNgang.BuocTruMax));
+                    for (double s = cach; s < dai - cach / 2; s += cach) viTri.Add(s);
+                }
                 viTri.Add(dai);
                 foreach (var s in viTri)
                 {
-                    var p = P(s, 0);
+                    // Đường mũi bậc ở giữa mặt bậc cao hơn mặt bậc nửa chiều cao bậc: hạ chân trụ xuống đúng mặt bậc.
+                    double ha = ngangTheoVe && s > 0 && s < dai ? (x.Zb - x.Za) / soMat / 2 : 0;
+                    var p = P(s, -ha);
                     if (daTru.Any(q => (q - p).DoDai < 80)) continue;
-                    daTru.Add(p); k.Con.Add(new BanSaoSk { Khuon = tru, Goc = p, Ten = "Trụ lan can" });
+                    daTru.Add(p); k.Con.Add(new BanSaoSk { Khuon = Tru(caoTru + ha), Goc = p, Ten = "Trụ lan can" });
                 }
                 if (dung)
                 {
@@ -182,7 +195,7 @@ namespace NhaXuong.SketchUp
                         if (i * buoc < dai - 30 && !viTri.Any(s => Math.Abs(s - i * buoc) < 40)) k.Con.Add(new BanSaoSk { Khuon = Thanh(), Goc = P(i * buoc, 0), Ten = "Thanh lan can" });
                 }
                 else
-                    for (int i = 0; i < 4; i++) { double h = 180 + i * (cao - 420) / 3.0; k.Khoi.Add(CanhSketchUp.Ong("Thanh ngang", VlLanCan, P(0, h), P(dai, h), 25, 8)); }
+                    foreach (var h in LanCanThanhNgang.CaoThanh(cao, buoc)) k.Khoi.Add(CanhSketchUp.Ong("Thanh ngang", VlLanCan, P(0, h), P(dai, h), co, 8));
             }
         }
 

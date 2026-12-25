@@ -107,18 +107,27 @@ namespace NhaXuong.Drawing.BanVe.KetCau
 
         // ───────────── vật liệu ─────────────
 
-        /// <summary>Mặt đất: nét đậm, gạch xiên ngắn phía dưới.</summary>
-        protected void MatDat(double u0, double u1, double v)
+        /// <summary>Mặt đất: nét đậm, dải hatch đất phía dưới (sâu nhất <paramref name="sau"/> mm thật).</summary>
+        protected void MatDat(double u0, double u1, double v, double sau = double.MaxValue)
         {
             Duong("KT-DAT", u0, v, u1, v);
-            double b = 2.5 * _h.TyLe, l = 1.6 * _h.TyLe;
-            for (double u = u0 + b; u <= u1; u += b) Duong("KC-CHITIET", u, v, u - l, v - l);
+            ToChuNhat("KC-HATCH", u0, v - Math.Min(sau, 5 * _h.TyLe), u1, v, MauToMau.Dat, MauVatLieu.TongThe(1.4));
         }
+
+        /// <summary>Bê tông lót: đường bao và cốt liệu thưa.</summary>
+        protected void LotCat(double u0, double v0, double u1, double v1)
+        {
+            ToChuNhat("KC-HATCH", u0, v0, u1, v1, MauToMau.BeTongLot, MauVatLieu.ChiTiet(0.8)); ChuNhat("KC-BETONG", u0, v0, u1, v1);
+        }
+
+        /// <summary>Vữa chèn dưới bản đế.</summary>
+        protected void VuaCat(double u0, double v0, double u1, double v1) =>
+            ToChuNhat("KC-HATCH", u0, v0, u1, v1, MauToMau.BeTongLot, MauVatLieu.Vua(_h.TyLe) / _h.TyLe);
 
         protected void BeTongCat(IEnumerable<(double U, double V)> d)
         {
             var bien = d.Select(p => M(p.U, p.V)).ToList();
-            _to.Them(new ToMau("KC-HATCH", bien, MauToMau.BeTong) { TyLeMau = 0.022 * _s });
+            _to.Them(new ToMau("KC-HATCH", bien, MauToMau.BeTong) { TyLeMau = MauVatLieu.ChiTiet(_s) });
         }
 
         /// <summary>Thép bị cắt hoặc bản thép nhìn cạnh: viền đậm, gạch chéo; quá mỏng trên giấy thì tô đặc.</summary>

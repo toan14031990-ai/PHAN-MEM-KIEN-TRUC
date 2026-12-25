@@ -81,6 +81,15 @@ namespace NhaXuong.Core.GiaoDien
             if (!co && ct.KienTruc?.Mai != null) ct.KienTruc.Mai.CuaTroi = null;
         }
 
+        public const string ChanMai = "kienTruc.mai.tuongChanMai";
+        public static bool CoChanMai(CongTrinh ct) => ct.KienTruc?.Mai?.TuongChanMai == true;
+        public static void DatChanMai(CongTrinh ct, bool co) => ((ct.KienTruc ??= new KienTruc()).Mai ??= new MaiKhaiBaoKt()).TuongChanMai = co;
+
+        public const string MatTien = "kienTruc.trangTriMatTien";
+        /// <summary>Không khai = có trang trí mặt tiền.</summary>
+        public static bool CoMatTien(CongTrinh ct) => ct.KienTruc?.TrangTriMatTien != false;
+        public static void DatMatTien(CongTrinh ct, bool co) => (ct.KienTruc ??= new KienTruc()).TrangTriMatTien = co;
+
         /// <summary>Kết quả chia thật của mô hình đã dựng, ví dụ "2 nhịp × 15 m · 8 bước cột × 6 m" (kích thước danh nghĩa, kể cả phần lùi trục biên).</summary>
         public static string KetQuaChia(MoHinhDaDung m)
         {

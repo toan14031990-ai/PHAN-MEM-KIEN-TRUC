@@ -69,6 +69,8 @@ namespace NhaXuong.Core.NhapNhanh
             Khop(@"\bkhong\s+(?:co\s+)?van phong\b", m => { ts.SoTangVanPhong = 0; Ghi("soTangVanPhong", "không", m); return true; });
             Khop(@"\bkhong\s+(?:co\s+)?(?:noc gio|cua troi|mai thong gio)\b", m => { ts.CuaTroi = false; Ghi("cuaTroi", "không", m); return true; });
 
+            Khop(@"\bkhong\s+(?:co\s+)?(?:tuong\s+)?chan mai\b", m => { ts.TuongChanMai = false; Ghi("tuongChanMai", "không", m); return true; });
+
             // ── cầu trục ──
             Khop(@"\b(?:" + SO + @"\s+)?(?:cau truc|cau chay|cau lan)(?:\s+(?:dam don|dam doi|1 dam|2 dam))?\s*(?:suc nang\s*)?(?:q\s*=?\s*)?" + N + @"(?:\s*/\s*\d+(?:[.,]\d+)?)?\s*(?:t|tan)\b" +
                  @"(?:\s*(moi nhip|ca hai nhip|ca 2 nhip|tat ca cac nhip|cac nhip))?(?:\s*(?:o|tai|cho|trong)?\s*nhip\s*(\d)(?!\d)((?:\s*(?:va|,|\+)\s*\d(?!\d))*))?", m =>
@@ -192,6 +194,8 @@ namespace NhaXuong.Core.NhapNhanh
             });
             Khop(@"\b(?:(?:do\s+)?doc(?:\s+mai)?|mai\s+doc|i)\s*(?:la\s*|=\s*)?" + N + @"\s*%", m => { ts.DoDocMai = So(m.Groups[1].Value); Ghi("doDocMai", ThongSoNhanh.So(ts.DoDocMai)!, m); return true; });
             Khop(@"\b(?:co\s+)?(?:noc gio|cua troi|mai thong gio)\b", m => { ts.CuaTroi = true; Ghi("cuaTroi", "có", m); return true; });
+
+            Khop(@"\b(?:co\s+)?tuong\s+chan\s+mai\b", m => { ts.TuongChanMai = true; Ghi("tuongChanMai", "có", m); return true; });
 
             // ── khung ──
             Khop(@"\b(?:khung\s+)?(?:btct|be tong cot thep|be tong)\b", m => { ts.LoaiKhung = LoaiKhung.Btct; Ghi("loaiKhung", "BTCT", m); return true; });

@@ -104,7 +104,8 @@ namespace NhaXuong.Drawing.BanVe
                 _g.VeKhung();
                 if (trang[k].Kq is { } xo)
                     foreach (var (a, b) in xo.Vach.Append((new Diem(vung.XMax, vung.YMin), new Diem(vung.XMax, vung.YMax)))) _to.Them(new DuongThang("KT-BANG", _to.TuGiay(a.X, a.Y), _to.TuGiay(b.X, b.Y)));
-                foreach (var h in trang[k].Hinh) { _h = h; _vatCan.Clear(); _mucCao.Clear(); h.Ve(h); VeTenHinh(h); }
+                // Tên hình đặt trước để ký hiệu chi tiết, ghi chú né nó.
+                foreach (var h in trang[k].Hinh) { _h = h; _vatCan.Clear(); _mucCao.Clear(); VeTenHinh(h); h.Ve(h); }
                 int ib = k - (trang.Count - nhomBang.Count);
                 VeBangVaKhungTen(ib >= 0 && ib < nhomBang.Count ? nhomBang[ib] : new List<BangChuanBi>(), true);
                 kq.Add(Xong(_to));
@@ -138,7 +139,7 @@ namespace NhaXuong.Drawing.BanVe
 
         private const string LopVien = "KT-MC-CAT", LopManh = "KT-MC-MANH";
         /// <summary>Bê tông bị cắt: chấm đá, cùng cỡ mẫu trên giấy ở mọi hình.</summary>
-        private void BeTong(string lop, IEnumerable<(double U, double V)> d, double co = 0.022) => To(lop, d, MauToMau.BeTong, co);
+        private void BeTong(string lop, IEnumerable<(double U, double V)> d, double? co = null) => To(lop, d, MauToMau.BeTong, co ?? MauVatLieu.ChiTiet(1));
 
         /// <summary>Nét cắt lượn giữa hai điểm, thò ra mỗi đầu 1,5 mm giấy.</summary>
         private void NetCat(double u0, double v0, double u1, double v1)
@@ -282,11 +283,15 @@ namespace NhaXuong.Drawing.BanVe
 
         // ───────────────────────────── B. tay vịn ─────────────────────────────
 
+        /// <summary>Tên tay vịn viết thường chữ đầu, để ghép sau "Tay vịn ".</summary>
+        private string TayVinThuong => T.TayVin.Length > 0 ? char.ToLowerInvariant(T.TayVin[0]) + T.TayVin.Substring(1) : "";
+
         /// <summary>Bề rộng × cao tay vịn gỗ, hoặc (D, D) với tay vịn ống; null khi mô tả không có kích thước.</summary>
-        private (double B, double H, bool Ong)? KichThuocTayVin()
+        private (double B, double H, bool Ong)? KichThuocTayVin() => KichThuocTayVin(T);
+        private static (double B, double H, bool Ong)? KichThuocTayVin(CauThangDinhVi ct)
         {
-            var g = Regex.Match(T.TayVin, @"(\d+)\s*[×x]\s*(\d+)");
-            var d = Regex.Match(T.TayVin, @"D(\d+)");
+            var g = Regex.Match(ct.TayVin, @"(\d+)\s*[×x]\s*(\d+)");
+            var d = Regex.Match(ct.TayVin, @"D(\d+)");
             if (d.Success) return (double.Parse(d.Groups[1].Value), double.Parse(d.Groups[1].Value), true);
             return g.Success ? (double.Parse(g.Groups[1].Value), double.Parse(g.Groups[2].Value), false) : null;
         }
@@ -301,7 +306,7 @@ namespace NhaXuong.Drawing.BanVe
                 if (ong)
                 {
                     foreach (var r in new[] { B / 2, B / 2 - 2.5 }) Tron(LopVien, 0, B / 2, r);
-                    GhiChu("Tay vịn " + T.TayVin, B / 2 - 1.2, B / 2);
+                    GhiChu("Tay vịn " + TayVinThuong, B / 2 - 1.2, B / 2);
                 }
                 else
                 {
@@ -318,7 +323,7 @@ namespace NhaXuong.Drawing.BanVe
                         double q = k * 0.21;
                         Da("KT-MC-THAY", Enumerable.Range(0, 33).Select(i => (B / 2 * q * Math.Cos(i * Math.PI / 16), 8 + (H - 8) / 2 + (H - 16) / 2 * q * Math.Sin(i * Math.PI / 16))));
                     }
-                    GhiChu("Tay vịn " + T.TayVin + ", bo cạnh R12", B * 0.3, H * 0.75);
+                    GhiChu("Tay vịn " + TayVinThuong + ", bo cạnh R12", B * 0.3, H * 0.75);
                     var det = new[] { (-20.0, 0.0), (20.0, 0.0), (20.0, 4.0), (-20.0, 4.0) };
                     To("KT-MC-HATCH", det, MauToMau.GachCheo, 0.6); Da("KT-KETCAU", det);
                     // Vít bắt từ dưới lên.
@@ -328,6 +333,18 @@ namespace NhaXuong.Drawing.BanVe
                     Da("KT-KETCAU", new[] { (xv - 2, 26.0), (xv, 30.0), (xv + 2, 26.0) }, false);
                     for (double z = 7; z < 26; z += 3) Duong("KT-KETCAU", xv - 2, z, xv + 2, z + 1.5);
                     GhiChu("Thép dẹt 40×4 chạy suốt, vít gỗ D4×30 bắt từ dưới", 18, 2);
+                }
+                if (T.KieuLanCan == KieuLanCan.ThanhNgang)
+                {
+                    // Trụ ống cắt miệng ôm tay vịn, hàn quanh.
+                    double r = LanCanThanhNgang.CoTru / 2, zGap = B / 2 - Math.Sqrt(Math.Max(0, B * B / 4 - Math.Min(r, B / 2) * Math.Min(r, B / 2)));
+                    foreach (int s in new[] { -1, 1 }) { Duong("KT-KETCAU", s * r, -dung, s * r, zGap); Duong(LopManh, s * (r - 2.5), -dung, s * (r - 2.5), zGap - 8); }
+                    NetCat(-r, -dung, r, -dung);
+                    GhiChu($"Trụ ống thép D{So(LanCanThanhNgang.CoTru)}, đầu trụ cắt ôm tay vịn", r, -dung * 0.55);
+                    GhiChu("Hàn góc 3 mm quanh trụ, mài nhẵn", r, Math.Min(zGap, B * 0.3));
+                    KichThuoc(true, new List<double> { -B / 2, B / 2 }, H + 6 * tl);
+                    VeGhiChu(hh.U1 + 10 * tl, hh.V0, hh.V1);
+                    return;
                 }
                 // Thanh đứng lan can, hàn vào thép dẹt.
                 double c = thanh / 2;
@@ -347,7 +364,9 @@ namespace NhaXuong.Drawing.BanVe
 
         private Hinh HinhChanTru(double tl)
         {
-            const double nua = 120, sau = 110, truCao = 95, bm = 50, dayBm = 6, xBu = 35;
+            const double nua = 120, sau = 110, truCao = 95, dayBm = 6;
+            bool ngang = T.KieuLanCan == KieuLanCan.ThanhNgang;
+            double r = ngang ? LanCanThanhNgang.CoTru / 2 : 20, bm = ngang ? 60 : 50, xBu = ngang ? 45 : 35;
             var h = new Hinh { TyLe = tl, U0 = -nua, V0 = -sau, U1 = nua, V1 = truCao, LeTrai = 18, LePhai = 62, LeDuoi = 16, LeTren = 4, Ten = "CHI TIẾT C – CHÂN TRỤ LAN CAN" };
             h.Ve = hh =>
             {
@@ -359,13 +378,13 @@ namespace NhaXuong.Drawing.BanVe
                 Duong(LopVien, -nua, mv, nua, mv);
                 To("KT-THANG-HATCH", new[] { (-nua, -sau), (nua, -sau), (nua, mv), (-nua, mv) }, MauToMau.GachCheo, 2.2);
                 NetCat(-nua, -sau, -nua, 0); NetCat(nua, -sau, nua, 0); NetCat(-nua, -sau, nua, -sau);
-                // Bản mã, trụ hộp 40×40 cắt ngang tim, đường hàn.
+                // Bản mã, trụ (hộp 40×40 hoặc ống D50) cắt ngang tim, đường hàn.
                 var ban = new[] { (-bm, 0.0), (bm, 0.0), (bm, dayBm), (-bm, dayBm) };
                 To("KT-MC-HATCH", ban, MauToMau.GachCheo, 0.6); Da(LopVien, ban);
                 foreach (int s in new[] { -1, 1 })
                 {
-                    Duong(LopVien, s * 20, dayBm, s * 20, truCao); Duong(LopManh, s * 18, dayBm, s * 18, truCao);
-                    To(LopVien, new[] { (s * 20.0, dayBm), (s * 26.0, dayBm), (s * 20.0, dayBm + 6) }, MauToMau.Dac);
+                    Duong(LopVien, s * r, dayBm, s * r, truCao); Duong(LopManh, s * (r - 2), dayBm, s * (r - 2), truCao);
+                    To(LopVien, new[] { (s * r, dayBm), (s * (r + 6), dayBm), (s * r, dayBm + 6) }, MauToMau.Dac);
                     // Bu lông nở M8×80: áo nở, thân, long đen, đai ốc.
                     double x = s * xBu;
                     ChuNhat("KT-KETCAU", x - 9, dayBm, x + 9, dayBm + 1.6);
@@ -376,12 +395,12 @@ namespace NhaXuong.Drawing.BanVe
                     ChuNhat("KT-KETCAU", x - 5.5, -62, x + 5.5, -30);
                     Duong("KT-MD-TRUC", x, -74, x, dayBm + 18);
                 }
-                NetCat(-20, truCao, 20, truCao);
+                NetCat(-r, truCao, r, truCao);
                 Duong("KT-MD-TRUC", 0, -sau * 0.35, 0, truCao - 3 * tl);
                 KichThuoc(true, new List<double> { -bm, -xBu, xBu, bm }, -sau - 7 * tl);
-                GhiChu("Trụ thép hộp 40×40×2, sơn tĩnh điện", 20, truCao * 0.72);
-                GhiChu("Hàn góc 3 mm quanh chân trụ", 23, dayBm + 2.5);
-                GhiChu("Bản mã 100×100×6", bm - 3, dayBm / 2);
+                GhiChu(ngang ? $"Trụ ống thép D{So(LanCanThanhNgang.CoTru)}" : "Trụ thép hộp 40×40×2, sơn tĩnh điện", r, truCao * 0.72);
+                GhiChu("Hàn góc 3 mm quanh chân trụ", r + 3, dayBm + 2.5);
+                GhiChu(ngang ? "Bản mã 120×120×6" : "Bản mã 100×100×6", bm - 3, dayBm / 2);
                 GhiChu("4 bu lông nở M8×80", xBu + 5, -45);
                 GhiChu("Đá granite 20 trên vữa lót 20", nua - 18, -DayDa / 2);
                 VeGhiChu(hh.U1 + 10 * tl, hh.V0, hh.V1);

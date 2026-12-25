@@ -23,6 +23,7 @@ namespace NhaXuong.Drawing.BanVe.KetCau
         protected virtual Hop HopNoiDung => HopNhaCoVp;
         protected override Hop HopNha => HopNoiDung;
         protected const double DaiKyHieu = 4;
+        protected override IEnumerable<double> TrucCatQuaKichThuoc(bool theoX) => (theoX ? TrucNgangCoVp : TrucDocCoVp).Select(t => t.ToaDo);
 
         protected override double Chan(Phia phia, double s) =>
             _c.KichThuoc.KhoangCachDenNha + 2 * _c.KichThuoc.KhoangCachLop + _c.DauTruc.KhoangCachDenKichThuoc + 2 * _c.DauTruc.BanKinh + 2 + DaiKyHieu;
