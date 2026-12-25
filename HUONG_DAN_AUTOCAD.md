@@ -62,8 +62,18 @@ Không muốn cài: gõ `NETLOAD` và chọn `dist\NhaXuong.bundle\Contents\NhaX
 | Lệnh | Việc |
 |---|---|
 | `NHAXUONG` | Hộp thoại → vẽ bộ bản vẽ vào bản vẽ đang mở |
+| `NHAXUONG_TAIKHOAN` | Xem tài khoản đang dùng, hạn dùng, đăng xuất |
 | `NHAXUONG_DWG` | Hộp thoại → ghi mỗi bộ ra một tệp DWG riêng (không đụng bản vẽ đang mở) |
 | `NHAXUONG_CHUAN` | Chỉ nạp layer, kiểu nét, kiểu chữ, kiểu kích thước theo chuẩn trình bày vào bản vẽ đang mở |
+
+### Đăng nhập
+
+Lần đầu gõ lệnh, phần mềm hỏi đăng nhập bằng tài khoản Google (trang mở bằng Google Chrome; máy chưa có Chrome thì phần mềm hỏi cài hoặc dùng trình duyệt khác), sau đó máy nhớ. Máy chủ và danh sách người dùng chung với
+ANDROMEDA: người mới có 10 ngày dùng thử; gia hạn, khoá từng người ở <https://an-proxy.toan14031990.workers.dev/admin>.
+
+- Khoá có tác dụng trong vòng 1 giờ (AutoCAD đang mở hỏi lại máy chủ mỗi giờ khi gõ lệnh). Mất mạng thì dùng tiếp được tối đa 3 ngày từ lần xác nhận cuối.
+- Phiên lưu ở `%APPDATA%\NhaXuong\tai_khoan.dat`, mã hoá theo tài khoản Windows.
+- Trước khi build phải có `ma_ung_dung.txt` ở thư mục gốc (giá trị `APP_TOKEN` trong `may_chu/wrangler.toml` của kho andromeda). Tệp này không đưa lên kho.
 
 ### Hộp thoại
 
