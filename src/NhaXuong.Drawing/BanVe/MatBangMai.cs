@@ -248,7 +248,7 @@ namespace NhaXuong.Drawing.BanVe
             if (MatTien.Dung(_m, _c) is { } mt)
             {
                 // Khung cổng nhìn từ trên: xà ngang che hai chân.
-                double a = mt.Khung.S0, b = mt.Khung.S1, v = MatTien.VienNho;
+                double a = mt.Khung.S0, b = mt.Khung.S1, v = mt.Nho;
                 _to.Them(new DaTuyen("KT-MD-KHUNG", DaGiac.TuHop(mt.Ra.Y != 0 ? new Hop(a, mt.Ra.Y < 0 ? -BaoChe - v : RongNha + BaoChe, b, mt.Ra.Y < 0 ? -BaoChe : RongNha + BaoChe + v)
                     : new Hop(mt.Ra.X < 0 ? -BaoChe - v : DaiNha + BaoChe, a, mt.Ra.X < 0 ? -BaoChe : DaiNha + BaoChe + v, b)), true));
             }

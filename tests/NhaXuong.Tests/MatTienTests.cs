@@ -28,19 +28,25 @@ namespace NhaXuong.Tests
         [Fact]
         public void Moi_mau_khong_che_cua_va_ban_ve_khong_loi()
         {
-            int co = 0; var moiLoi = new List<string>();
+            int co = 0; var moiLoi = new List<string>(); var daDung = new Dictionary<MauMatTien, int>();
             foreach (var mau in ThuVienMau.MacDinh().Mau)
+            foreach (MauMatTien kieu in Enum.GetValues(typeof(MauMatTien)))
             {
-                var m = Dung(DungTuThongSo.Dung(mau.ThongSo).CongTrinh);
+                var ct = DungTuThongSo.Dung(mau.ThongSo).CongTrinh; (ct.KienTruc ??= new KienTruc()).MauMatTien = kieu;
+                var m = Dung(ct);
                 if (MatTien.Dung(m, Chuan) is not { } mt) continue;
-                co++;
+                co++; daDung[mt.Mau] = daDung.TryGetValue(mt.Mau, out int dem) ? dem + 1 : 1;
+                Assert.Contains(m.KienTruc.Cua, c => c.Loai == LoaiCua.CuaSo && c.Tuong?.Truc == mt.Truc);
                 var k = mt.Khung; bool theoX = mt.Ra.Y != 0;
                 var cua = m.KienTruc.Cua.Where(c => c.Tuong is { Loai: LoaiTuong.BaoChe } w && w.Truc == mt.Truc).ToList();
                 foreach (var c in cua)
                 {
                     double s = theoX ? c.Tam.X : c.Tam.Y;
-                    foreach (var chan in new[] { k.S0, k.S1 - MatTien.VienRong })
-                        Assert.False(s - c.Rong / 2 < chan + MatTien.VienRong && s + c.Rong / 2 > chan, $"{mau.Ma}: chân khung che cửa {c.Ma}");
+                    double z0 = (c.Tang > 1 ? m.KienTruc.NhieuTang?.ZTang(c.Tang) ?? 0 : 0) + c.CaoDoBau;
+                    foreach (var z in new[] { z0, z0 + c.Cao })
+                    foreach (var (c0, c1) in new[] { mt.Chan(-1, z), mt.Chan(1, z) })
+                        Assert.False(s - c.Rong / 2 < c1 - 1 && s + c.Rong / 2 > c0 + 1 && c1 - c0 > 1, $"{mau.Ma} {kieu}: chân khung che cửa {c.Ma}");
+                    if (mt.Tru is { } tru && c.Tang == 1) Assert.False(tru.Cat(new MatTien.O(s - c.Rong / 2, s + c.Rong / 2, z0, z0 + c.Cao)), $"{mau.Ma}: trụ che cửa {c.Ma}");
                     if (mt.Logo is { } g && c.Tang == 1)
                         Assert.False(g.Cat(new MatTien.O(s - c.Rong / 2, s + c.Rong / 2, c.CaoDoBau, c.CaoDoBau + c.Cao)), $"{mau.Ma}: logo che cửa {c.Ma}");
                 }
@@ -50,10 +56,11 @@ namespace NhaXuong.Tests
                 // Chỉ tính lỗi do trang trí gây ra: tờ cùng nhà khi bỏ tích là mốc so.
                 var ctTat = DungTuThongSo.Dung(mau.ThongSo).CongTrinh; KichThuocCoBan.DatMatTien(ctTat, false);
                 loi = loi.Except(KiemTraBanVe.KiemTra(MatDungTien(Dung(ctTat), mt), Chuan)).ToList();
-                moiLoi.AddRange(loi.Select(l => mau.Ma + ": " + l));
+                moiLoi.AddRange(loi.Select(l => $"{mau.Ma} {kieu}: {l}"));
             }
             Assert.True(moiLoi.Count == 0, string.Join("\n", moiLoi));
-            Assert.True(co >= 8, $"chỉ {co} mẫu có trang trí mặt tiền");
+            Assert.True(co >= 24, $"chỉ {co} lượt có trang trí mặt tiền");
+            Assert.True(daDung[MauMatTien.VachKinh] >= 6 && daDung[MauMatTien.MangCheo] >= 6, string.Join(", ", daDung));
         }
 
         [Fact]
@@ -76,12 +83,53 @@ namespace NhaXuong.Tests
         [Fact]
         public void SketchUp_va_CAD_cung_vi_tri()
         {
-            var m = Dung(Nha(h: 11000)); var mt = MatTien.Dung(m, Chuan)!; var c = DungCanh.Dung(m);
+            var ct = Nha(h: 11000); (ct.KienTruc ??= new KienTruc()).MauMatTien = MauMatTien.KhungCong;
+            var m = Dung(ct); var mt = MatTien.Dung(m, Chuan)!; var c = DungCanh.Dung(m);
             Assert.Equal(mt.Lam.Count, c.BanSao.Count(b => b.Ten == "Lam nhôm"));
             var kh = Assert.Single(c.BanSao, b => b.Ten == "Khung cổng");
             var d = kh.Khuon.Khoi.SelectMany(h => h.Mat).SelectMany(f => f.Vong).Select(kh.Ra).Select(p => mt.Ra.Y != 0 ? p.X : p.Y).ToList();
             Assert.Equal(mt.Khung.S0, d.Min(), 1); Assert.Equal(mt.Khung.S1, d.Max(), 1);
             Assert.True(mt.LogoTrongKhung);
+        }
+
+        [Theory]
+        [InlineData(MauMatTien.VachKinh)]
+        [InlineData(MauMatTien.MangCheo)]
+        public void Hai_mau_moi_cung_hinh_o_CAD_SketchUp_va_khoi_luong(MauMatTien kieu)
+        {
+            var ct = Nha(); ct.KienTruc ??= new KienTruc(); ct.KienTruc.MauMatTien = kieu; ct.KienTruc.MauVienMatTien = "đỏ";
+            ct = DocGhiMoHinh.DocChuoi(JsonTuyChon.Ghi(ct)).CongTrinh!;
+            var m = Dung(ct); var mt = MatTien.Dung(m, Chuan)!; Assert.Equal(kieu, mt.Mau);
+            var c = DungCanh.Dung(m); var kh = Assert.Single(c.BanSao, b => b.Ten == "Khung cổng");
+            var d = kh.Khuon.Khoi.SelectMany(h => h.Mat).SelectMany(f => f.Vong).Select(kh.Ra).ToList(); var s = d.Select(p => mt.Ra.Y != 0 ? p.X : p.Y).ToList();
+            Assert.Equal(mt.Khung.S0, s.Min(), 1); Assert.Equal(mt.Khung.S1, s.Max(), 1); Assert.Equal(mt.Khung.Z1, d.Max(p => p.Z), 1);
+            Assert.Equal(mt.Do.Count, c.BanSao.Count(b => b.Ten == "Nắp đố")); Assert.Equal(mt.LamCheo.Count, c.BanSao.Count(b => b.Ten == "Lam chéo"));
+            Assert.Equal((176, 52, 46), c.VatLieu[kh.Khuon.Khoi[0].VatLieu] is var v ? (v.R, v.G, v.B) : default);
+            Assert.All(mt.KhoiLuong(), q => Assert.True(q.GiaTri > 0, q.MoTa));
+            Assert.True(kieu == MauMatTien.VachKinh ? mt.Do.Count > 10 : mt.LamCheo.Count > 2 && mt.Nga > 1200);
+        }
+
+        [Fact]
+        public void Tuong_doc_nha_xen_ke_theo_buoc_cot_va_ton_trong_mau_da_chon()
+        {
+            var ct = Nha(); var m = Dung(ct); var mang = TuongXenKe.Mang(m, "A");
+            Assert.Equal(m.LuoiTruc.TrucNgangChinh.Count() - 1, mang.Count);
+            Assert.All(mang.Skip(1).Zip(mang, (a, b) => (a, b)), q => Assert.True(q.a.Dam != q.b.Dam && Math.Abs(q.a.X0 - q.b.X1) < 1));
+            Assert.Contains(DungCanh.Dung(m).VatLieu.Keys, k => k.Contains("mảng đậm"));
+            foreach (var w in m.KienTruc.Tuong) w.MaMauTren = "xanh ngọc";
+            Assert.Empty(TuongXenKe.Mang(m, "A"));
+            KichThuocCoBan.DatXenKe(ct, false);
+            Assert.Empty(TuongXenKe.Mang(Dung(ct), "A"));
+        }
+
+        [Fact]
+        public void Canh_quan_chi_co_khi_bat()
+        {
+            var ct = Nha();
+            Assert.DoesNotContain(DungCanh.Dung(Dung(ct)).BanSao, b => b.Nhan == "Cảnh quan");
+            (ct.KienTruc ??= new KienTruc()).CanhQuan = true;
+            var c = DungCanh.Dung(Dung(ct));
+            foreach (var ten in new[] { "Cây bóng mát", "Tường rào", "Xe tải", "Người", "Đường" }) Assert.Contains(c.BanSao, b => b.Nhan == "Cảnh quan" && b.Ten == ten);
         }
 
         [Fact]

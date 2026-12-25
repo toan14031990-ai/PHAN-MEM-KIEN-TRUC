@@ -263,7 +263,7 @@ namespace NhaXuong.Drawing.BanVe
         private void ChuanBiGhiChu()
         {
             var mai = Mai;
-            foreach (var g in CacVung().GroupBy(v => v.GhiChu))
+            foreach (var g in CacVung().SelectMany(ChuaChanCheo).GroupBy(v => v.GhiChu))
             {
                 var dich = new List<Diem>();
                 foreach (var v in g)
@@ -279,9 +279,17 @@ namespace NhaXuong.Drawing.BanVe
                         if (!lo.Any(o => o.No(200).CatDoan(p, p)) && DaGiac.Chong(v.Bien, DaGiac.TuHop(Hop.TuTamVaKichThuoc(p, 2, 2)), 0)) dich.Add(p);
                     }
                 }
+                // Vách kính mặt tiền che chân tường: chỉ vào phần kính ốp ngay trước tường xây.
+                string sau = "";
+                if (dich.Count == 0 && _mt?.Mau == MauMatTien.VachKinh && g.First().Loai == "XAY")
+                {
+                    var n = H(_mt.Nen); double z = g.First().Bien.Max(p => p.Y) * 0.5;
+                    dich.AddRange(Enumerable.Range(1, 199).Select(k => P(n.XMin + n.Rong * k / 200, z)).Where(p => !_lo.Any(l => l.Hop.No(150).CatDoan(p, p)) && !_canopy.Any(c => c.CatDoan(p, p)) && !(_mt.Tru is { } tr && H(tr).No(100).CatDoan(p, p))));
+                    sau = "\n(SAU KÍNH ỐP)";
+                }
                 double cao = _tuong.Select(w => w.CaoXay).DefaultIfEmpty(0).Max();
                 bool xay = g.First().Loai == "XAY" && g.First().Bien.Max(p => p.Y) <= cao + 1;
-                if (xay) GhiChu($"TƯỜNG XÂY {(g.Key.Contains("block") ? "BLOCK" : "GẠCH")}, {(_tuong.All(w => w.CaoXay <= 0 || w.CaoXay >= ZTuong((U(w.Dau) + U(w.Cuoi)) / 2)) ? "XÂY TỚI MÁI" : $"CAO {cao:0}MM")}\n{_c.MatDung.GhiChuTrat}", dich, ViTriGhiChu.Duoi);
+                if (xay) GhiChu($"TƯỜNG XÂY {(g.Key.Contains("block") ? "BLOCK" : "GẠCH")}, {(_tuong.All(w => w.CaoXay <= 0 || w.CaoXay >= ZTuong((U(w.Dau) + U(w.Cuoi)) / 2)) ? "XÂY TỚI MÁI" : $"CAO {cao:0}MM")}\n{_c.MatDung.GhiChuTrat}{sau}", dich, ViTriGhiChu.Duoi);
                 else GhiChu(g.First().Loai is "TON" or "PANEL" ? $"TƯỜNG {g.Key}" : g.Key, dich, ViTriGhiChu.Tren);
             }
             if (mai.ChanMai is { } c0)
@@ -291,6 +299,7 @@ namespace NhaXuong.Drawing.BanVe
                 GhiChu(ChuChanMai.Dinh(c0), new[] { 0.08, 0.92, 0.12, 0.88, 0.2, 0.8 }.Select(k => P(Cho(k), c0.ZDinh - 40)).OrderByDescending(p => GhiBenPhai == ViTriGhiChu.Phai ? p.X : 0), GhiBenPhai);
             }
             GhiChuMatTien();
+            if (_doc) GhiChuXenKe();
             if (_canopy.Count > 0) GhiChu("MÁI CANOPY", _canopy.SelectMany(h => _mt == null ? new[] { P(h.XMin + h.Rong * 0.35, h.YMax) } : new[] { P(h.XMin + 150, h.YMax), P(h.XMax - 150, h.YMax) }), GhiBenPhai);
             if (_doc && PhuKienMau.ThangLenMai(_m, _c) is { } t && t.PhiaDau == _phiaDau)
                 GhiChu("THANG THÉP LÊN MÁI", new[] { P(UOf(t.X) + _c.MatDung.ThangRong / 2, t.ZDinh * 0.9) }, ViTriGhiChu.Tren);
@@ -325,7 +334,7 @@ namespace NhaXuong.Drawing.BanVe
             Duong("KT-DAT", P(U0 - ext, San), P(U1 + ext, San));
 
             // Vùng vật liệu
-            foreach (var v in CacVung())
+            foreach (var v in CacVung().SelectMany(ChuaChanCheo))
             {
                 var (lop, mau, tl) = v.Loai switch
                 {
@@ -342,6 +351,7 @@ namespace NhaXuong.Drawing.BanVe
                 DaTuyen("KT-MD-NET", v.Bien, true);
             }
 
+            if (_doc) VeXenKe();
             VeMai();
             VeUpDinh();
             VeMatTien();

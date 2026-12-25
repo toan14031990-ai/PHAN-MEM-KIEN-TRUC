@@ -1,11 +1,19 @@
 {
   "ghiChu": "Màu mặc định của mô hình SketchUp. Màu khai trong phương án (tôn mái, tường, vùng ốp) được dùng trước; ở đây chỉ là màu khi phương án không nói. Dùng bộ khác: nhaxuong sketchup ... --phoi-mau <tep.json>, chỉ cần ghi các màu muốn đổi.",
   "tenBo": "Trắng, ghi, xanh đậm",
-  "tonTuong": "#E9EAE6",
+  "tonTuong": "#E6E8E6",
+  "tuongDam": "#8D9398",
+  "tuongMatTien": "#A3A8AC",
+  "vienKinh": "#4DB848",
+  "kinhOp": "#223542",
+  "kinhTien": "#2B4454",
+  "napDo": "#5F6E79",
+  "maiHien": "#F4F5F3",
+  "daTru": "#B7B1A6",
   "chanTuong": "#8D9499",
   "tuongVanPhong": "#F1F0EB",
-  "tonMai": "#5B6F82",
-  "diem": "#1D3C63",
+  "tonMai": "#D3D8DB",
+  "diem": "#4B555E",
   "mangNhan": "#2B333C",
   "khungTien": "#1F5E9E",
   "lam": "#A9B2BA",
@@ -16,5 +24,9 @@
   "canhCua": "#4A5056",
   "cuaCuon": "#A9B4BC",
   "kinh": "#8FBACB",
-  "sanDuong": "#6D7074"
+  "sanDuong": "#8E9194",
+  "duongNhua": "#4A4D50",
+  "co": "#7E9A57",
+  "tanLa": "#5C7F42",
+  "xeTai": "#2C6CA8"
 }

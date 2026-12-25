@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Linq;
 using NhaXuong.Core.MoHinh;
 using NhaXuong.Core.MoHinh3D;
+using NhaXuong.Drawing.BanVe;
 
 namespace NhaXuong.SketchUp
 {
@@ -35,6 +36,7 @@ namespace NhaXuong.SketchUp
             {
                 case LoaiCua.CuaCuon: CuaCuon(k, b, h, day); break;
                 case LoaiCua.Louver: CuaChop(k, b, h); break;
+                case LoaiCua.CuaSo when c.VatLieu.StartsWith("Vách kính mặt tiền", StringComparison.Ordinal): VachKinh(k, b, h); break;
                 case LoaiCua.CuaSo: CuaSo(k, b, h); break;
                 case LoaiCua.CuaTruot: CuaTruot(k, b, h); break;
                 default: CuaDi(k, c, leTrai); break;
@@ -92,6 +94,16 @@ namespace NhaXuong.SketchUp
                 int i = 0;
                 for (double z = 60; z + 75 < h - d; z += 100) k.Con.Add(new BanSaoSk { Khuon = la, Goc = new Diem3(x0, 0, z), Ten = $"Lá {++i}" });
             }
+        }
+
+        /// <summary>Vách kính mặt tiền, chia ô như mặt đứng.</summary>
+        private void VachKinh(KhuonSk k, double b, double h)
+        {
+            var (n, zd) = HinhDungCoSo.ChiaVachKinh(b, h);
+            var hang = zd > 0 ? new[] { (50.0, zd - 25), (zd + 25, h - 50) } : new[] { (50.0, h - 50) };
+            var o = Enumerable.Range(0, n).SelectMany(i => hang.Select(q => (i == 0 ? 50 : b * i / n + 25, q.Item1, i == n - 1 ? b - 50 : b * (i + 1) / n - 25, q.Item2))).ToArray();
+            k.Khoi.Add(Khung("Khung bao", VlNhom, 0, 0, b, h, -60, 60, o));
+            foreach (var (x0, z0, x1, z1) in o) k.Khoi.Add(Hop("Kính", VlKinhTien, x0 - 10, -DayKinh / 2, z0 - 10, x1 + 10, DayKinh / 2, z1 + 10));
         }
 
         private void CuaSo(KhuonSk k, double b, double h)

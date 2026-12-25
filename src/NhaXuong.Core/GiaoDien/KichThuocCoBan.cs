@@ -90,6 +90,11 @@ namespace NhaXuong.Core.GiaoDien
         public static bool CoMatTien(CongTrinh ct) => ct.KienTruc?.TrangTriMatTien != false;
         public static void DatMatTien(CongTrinh ct, bool co) => (ct.KienTruc ??= new KienTruc()).TrangTriMatTien = co;
 
+        public const string TuongXenKe = "kienTruc.tuongXenKe";
+        /// <summary>Không khai = tường dọc nhà phối hai màu xen kẽ theo bước cột.</summary>
+        public static bool CoXenKe(CongTrinh ct) => ct.KienTruc?.TuongXenKe != false;
+        public static void DatXenKe(CongTrinh ct, bool co) => (ct.KienTruc ??= new KienTruc()).TuongXenKe = co;
+
         /// <summary>Kết quả chia thật của mô hình đã dựng, ví dụ "2 nhịp × 15 m · 8 bước cột × 6 m" (kích thước danh nghĩa, kể cả phần lùi trục biên).</summary>
         public static string KetQuaChia(MoHinhDaDung m)
         {

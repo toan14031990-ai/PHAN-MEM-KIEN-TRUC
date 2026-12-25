@@ -769,7 +769,7 @@ namespace NhaXuong.Drawing.BanVe
                         // Dầm cầu trục, ray: bị cắt
                         var dam = DaGiac.TuHop(new Hop(Math.Min(US(r - bDam / 2), US(r + bDam / 2)), c.ZVai, Math.Max(US(r - bDam / 2), US(r + bDam / 2)), c.ZVai + hDam));
                         DaTuyen("KT-MC-CAT", dam, true);
-                        _to.Them(new ToMau("KT-MC-HATCH", dam, MauToMau.GachCheo) { TyLeMau = 0.4 * _sIn });
+                        _to.Them(new ToMau("KT-MC-HATCH", dam, MauToMau.GachCheo) { TyLeMau = 0.4 * _sIn, TruocCua = true });
                         foreach (var t in HinhCauTruc.Ray("KT-MC-CAT", P(US(r), ray), qc.ChieuCaoRay)) _to.Them(t);
                     }
                     // Cầu trục nhìn thẳng theo bản mẫu, kích thước theo Lk, Hk, B1
