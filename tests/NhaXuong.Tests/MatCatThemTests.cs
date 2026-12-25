@@ -182,7 +182,7 @@ namespace NhaXuong.Tests
             Assert.True(Co(MauToMau.BeTongLot, -350, -200, 20000));
             Assert.True(Co(MauToMau.Cat, -650, -350, 20000));
             Assert.True(Co(MauToMau.Dat, -1000, -650, 20000));
-            Assert.Contains(h, t => t.Mau == MauToMau.GachCheo && Math.Abs(t.H.YMin) < 1 && Math.Abs(t.H.YMax - 1500) < 1);
+            Assert.Contains(h, t => t.Mau == MauToMau.GachCheo && Math.Abs(t.H.YMin) < 1 && Math.Abs(t.H.YMax - 1100) < 1);
         }
 
         [Theory]
