@@ -625,7 +625,11 @@ Cùng một hàm với lệnh `nhaxuong dutoan --toanbo` (`XuatDuToanMoHinh`).
 * Excel có sheet **Dien giai khoi luong**: mỗi công việc là tổng các dòng diễn giải (cấu kiện × kích thước), sửa số ở đây thì
   sheet dự toán chi tiết (lấy khối lượng từ sheet này) và tổng hợp tự tính lại. Kèm tệp `_nhap_G8.xlsx`, `_can_chon.csv`, `_bao_cao.txt`.
 * Bảng giá: ô **Bảng giá (.csv)** ở chế độ đầy đủ; để trống thì tìm `du_lieu\gia\bang_gia_chung.csv` cạnh tệp phương án hoặc cạnh chương trình.
-  Không có bảng giá: đơn giá vật liệu để trống (THIẾU GIÁ), khối lượng vẫn đủ.
+  Không có bảng giá (hoặc bảng giá thiếu mã): vật liệu lấy **GIÁ MẪU** nhúng sẵn (`gia_vat_lieu_mau.csv`, 104 vật tư: bê tông thương phẩm
+  M150–M400, thép tròn D6–D32, ván ép phủ phim, gỗ ván khuôn, dây buộc, que hàn…). Giá mẫu là mức **ước định**, không phải công bố giá:
+  sheet Tong hop vat tu tô vàng ô đơn giá, cột Nguồn ghi "GIÁ MẪU", sheet Thong so liệt kê mã dùng giá mẫu. Sửa ô đơn giá thì dự toán tự tính lại;
+  hoặc chọn công bố giá thật (ưu tiên hơn giá mẫu); hoặc `nhaxuong dutoan --xuat-cau-hinh <thư mục>` lấy tệp giá mẫu ra sửa rồi dùng
+  lại với `--gia-bo-sung`. Không muốn lấp: `--khong-gia-mau` (vật tư thiếu giá để trống, tô đỏ).
 * Cốt thép cấu kiện chưa có bảng thống kê thép (sàn xưởng tầng, dốc xe, cầu thang) tính SƠ BỘ theo hàm lượng kg/m³
   (`ketCau.hamLuongThepSan/Dam/Cot/CauThang` trong cấu hình); vách compact cao `hoanThien.caoVachVs`.
 * Mẫu: `mau/ket_qua/xuat_khoi_luong/` (mẫu 1, mẫu 4 nhiều tầng, xưởng 55×98 có văn phòng; giá **giả lập**).

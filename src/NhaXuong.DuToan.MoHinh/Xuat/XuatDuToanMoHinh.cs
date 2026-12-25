@@ -23,6 +23,8 @@ namespace NhaXuong.DuToan.MoHinh.Xuat
         public string? KyGoc { get; set; }
         public string? TepBangGiaGoc { get; set; }
         public string? TepGiaBoSung { get; set; }
+        /// <summary>Lấp vật tư còn thiếu giá bằng giá mẫu nhúng sẵn (ghi rõ GIÁ MẪU, sửa được). Tắt thì vật tư thiếu giá để trống.</summary>
+        public bool DungGiaMau { get; set; } = true;
         public string? TepDonGiaNcMay { get; set; }
         public string? TepCauHinh { get; set; }
         /// <summary>Thư mục dữ liệu định mức (từ điển lựa chọn mã); bảng tra đã sửa nằm ở &lt;thư mục&gt;/bang_tra nếu có.</summary>
@@ -65,9 +67,8 @@ namespace NhaXuong.DuToan.MoHinh.Xuat
             else
             {
                 gia = BangGiaVatTu.Rong();
-                kqx.CanhBao.Add(string.IsNullOrWhiteSpace(tc.TepBangGia)
-                    ? "Chưa chọn bảng giá: đơn giá vật liệu để trống (THIẾU GIÁ), khối lượng vẫn đủ."
-                    : $"Không thấy bảng giá {tc.TepBangGia}: đơn giá vật liệu để trống (THIẾU GIÁ), khối lượng vẫn đủ.");
+                var sau = tc.DungGiaMau ? "đơn giá vật liệu lấy GIÁ MẪU nhúng sẵn (không phải công bố giá, sửa được ở sheet Tong hop vat tu)." : "đơn giá vật liệu để trống (THIẾU GIÁ), khối lượng vẫn đủ.";
+                kqx.CanhBao.Add(string.IsNullOrWhiteSpace(tc.TepBangGia) ? "Chưa chọn bảng giá: " + sau : $"Không thấy bảng giá {tc.TepBangGia}: " + sau);
             }
             BangGiaVatTu? giaHienHanh = null;
             if (!string.IsNullOrWhiteSpace(tc.KyGoc))
@@ -85,6 +86,14 @@ namespace NhaXuong.DuToan.MoHinh.Xuat
                 if (!File.Exists(tc.TepGiaBoSung)) throw new ArgumentException($"Không tìm thấy báo giá bổ sung '{tc.TepGiaBoSung}'.");
                 boSung = BaoGiaBoSung.Gop(gia, tc.TepGiaBoSung!);
                 if (giaHienHanh != null) BaoGiaBoSung.Gop(giaHienHanh, tc.TepGiaBoSung!);
+            }
+            var giaMau = new List<string>();
+            if (tc.DungGiaMau)
+            {
+                bool chuaCoBangGia = gia.Gia.Count == 0;
+                giaMau = BaoGiaBoSung.GopGiaMau(gia);
+                if (chuaCoBangGia && giaMau.Count > 0) gia.Nguon = $"GIÁ MẪU nhúng sẵn ({CauHinhDuToanKt.TenTepGiaMau}, ước định, không phải công bố giá)";
+                if (giaHienHanh != null) BaoGiaBoSung.GopGiaMau(giaHienHanh);
             }
             var ncMay = tc.TepDonGiaNcMay != null ? DonGiaNcMay.DocTep(tc.TepDonGiaNcMay) : DonGiaNcMay.MacDinh();
             var ch = tc.TepCauHinh != null ? CauHinhDuToanKt.DocTep(tc.TepCauHinh) : CauHinhDuToanKt.MacDinh();
@@ -112,6 +121,10 @@ namespace NhaXuong.DuToan.MoHinh.Xuat
             var tt = m.CongTrinh.ThongTin;
             kq.TenCongTrinh = tt.Ten; kq.HangMuc = tt.HangMuc; kq.ChuDauTu = tt.ChuDauTu; kq.DiaDiem = tt.DiaDiem.Ten;
             kq.BoSungGia.AddRange(boSung);
+            var maDung = new HashSet<string>(kq.Dong.SelectMany(d => d.HaoPhi).Where(h => h.DonGia != null).Select(h => h.HaoPhi.Ma), StringComparer.OrdinalIgnoreCase);
+            kq.GiaMau.AddRange(giaMau.Where(maDung.Contains));
+            if (kq.GiaMau.Count > 0 && !kq.NguonGia.StartsWith(BaoGiaBoSung.NhanGiaMau, StringComparison.Ordinal))
+                kqx.CanhBao.Add($"{kq.GiaMau.Count} vật tư không có trong bảng giá đã chọn: lấy GIÁ MẪU nhúng sẵn ({string.Join(", ", kq.GiaMau)}). Kiểm tra lại trước khi dùng.");
             kqx.DuToan = kq;
 
             // Ghi tệp.

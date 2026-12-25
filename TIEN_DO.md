@@ -1317,3 +1317,16 @@ Yêu cầu: chuyển sang Revit mà giữ nguyên thuộc tính, không đi qua 
 - Áp dụng cho nhà mới, mẫu thư viện, mô tả bằng chữ và mặt tường thêm riêng. Phương án đã lưu có ghi số tường thì giữ số đó; tệp cũ để trống ô tường bao thì theo mặc định mới.
 - Cửa sổ dọc nhà tự bố trí hạ theo đỉnh tường xây (bậu 1100); nhà cao 8 m nay đủ chỗ cho thêm hàng louver giữa hai hàng cửa sổ, giống bản mẫu.
 - SketchUp: tường panel nằm ở tag "Panel tường" (tường tôn vẫn là "Tôn tường"). Đã soát 14 mẫu thư viện: bản vẽ, SketchUp, dự toán đều ghi panel; tôn chỉ còn ở mái, nóc gió, diềm, úp nóc và máng.
+
+## Dự toán nhà 3 tầng khung bê tông: giá mẫu vật liệu, sửa mã dầm sàn (25/12/2026)
+
+- Nguyên nhân thiếu giá vật liệu ở `B3T_du_toan.xlsx`: tệp xuất khi máy chưa có bảng giá nào (`du_lieu/gia/bang_gia_chung.csv`),
+  phần mềm để trống mọi đơn giá vật liệu; nhân công, máy có bảng giả lập nhúng sẵn nên vẫn có tiền.
+- Thêm `gia_vat_lieu_mau.csv` nhúng sẵn (DuToan.MoHinh/CauHinh): lấp vật tư còn thiếu giá, ghi rõ GIÁ MẪU ở cột Nguồn, ô tô vàng,
+  sheet Thong so; bảng giá thật luôn được ưu tiên. `--khong-gia-mau` để tắt; `--xuat-cau-hinh` xuất kèm tệp giá mẫu để sửa.
+- Diễn giải bê tông: dầm sàn BTCT trước bị gán mã bê tông sàn (AF.324xx), nay đúng mã xà dầm (AF.323xx). Ván khuôn dầm mái cao hơn 16 m
+  trước gộp chung với ván khuôn dầm sàn, kéo cả dòng sang mã gỗ; nay tách dòng "cao >16m", dầm sàn dùng AF.83311.
+- Còn lại: ván khuôn dầm mái cao >16 m chưa có mã ván công nghiệp trong bảng tra (đang tạm tính mã gỗ AF.81141, CẦN CHỌN);
+  hai dòng THIẾU MÃ (trụ mặt tiền ốp đá, hộp thu nước mái).
+- Mẫu: `/mnt/project-files/mat-tien/nha-3-tang-be-tong/B3T_mau1_du_toan.xlsx`, `B3T_mau2_du_toan.xlsx`: 0 dòng thiếu giá,
+  LibreOffice tính lại 2687 công thức không lỗi, Gxd khớp C# (lệch 526 đồng do làm tròn).

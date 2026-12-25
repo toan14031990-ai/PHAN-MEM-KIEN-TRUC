@@ -5,6 +5,7 @@ using System.Linq;
 using ClosedXML.Excel;
 using NhaXuong.DuToan.DinhMuc;
 using NhaXuong.DuToan.MoHinh.BocKhoiLuong;
+using NhaXuong.DuToan.MoHinh.CauHinh;
 using NhaXuong.DuToan.MoHinh.LapDuToan;
 
 namespace NhaXuong.DuToan.MoHinh.Xuat
@@ -34,6 +35,7 @@ namespace NhaXuong.DuToan.MoHinh.Xuat
         private static readonly XLColor MauNhap = XLColor.FromArgb(0, 0, 255);
         private static readonly XLColor NenCanChon = XLColor.FromArgb(255, 242, 204);
         private static readonly XLColor NenThieu = XLColor.FromArgb(255, 199, 206);
+        private static readonly XLColor NenGiaMau = XLColor.FromArgb(255, 242, 204);
         private static readonly XLColor NenTieuDe = XLColor.FromArgb(217, 225, 242);
 
         private sealed class KhoaVatTu : IEquatable<KhoaVatTu>
@@ -123,7 +125,7 @@ namespace NhaXuong.DuToan.MoHinh.Xuat
         private static Dictionary<KhoaVatTu, string> TongHopVatTu(IXLWorksheet ws, KetQuaDuToan kq)
         {
             TieuDe(ws, kq, "BẢNG TỔNG HỢP VẬT TƯ, NHÂN CÔNG, MÁY THI CÔNG", 9);
-            ws.Cell(5, 1).Value = "Ô đơn giá chữ xanh là số nhập: sửa giá ở đây thì đơn giá chi tiết và dự toán tự tính lại. Ô tô đỏ: THIẾU GIÁ, cần điền.";
+            ws.Cell(5, 1).Value = "Ô đơn giá chữ xanh là số nhập: sửa giá ở đây thì đơn giá chi tiết và dự toán tự tính lại. Ô tô đỏ: THIẾU GIÁ, cần điền. Ô tô vàng: GIÁ MẪU nhúng sẵn (không phải công bố giá), thay bằng giá thật.";
             ws.Cell(5, 1).Style.Font.SetItalic();
             DauCot(ws, 6, "STT", "Mã vật tư", "Tên vật tư / nhân công / máy", "Đơn vị", "Đơn giá (đồng)", "Khối lượng", "Thành tiền (đồng)", "Nguồn giá", "Ghi chú");
             var map = new Dictionary<KhoaVatTu, string>();
@@ -148,6 +150,11 @@ namespace NhaXuong.DuToan.MoHinh.Xuat
                     ws.Cell(r, 5).Style.Font.SetFontColor(MauNhap);
                     ws.Cell(r, 7).FormulaA1 = $"ROUND(E{r}*F{r},0)";
                     ws.Cell(r, 8).Value = f.NguonGia;
+                    if (f.NguonGia.StartsWith(BaoGiaBoSung.NhanGiaMau, StringComparison.Ordinal))
+                    {
+                        ws.Cell(r, 5).Style.Fill.SetBackgroundColor(NenGiaMau);
+                        ws.Cell(r, 9).Value = "GIÁ MẪU: thay bằng công bố giá của tỉnh hoặc báo giá thật (sửa ô đơn giá)";
+                    }
                     map[g.Key] = $"{Q(SheetVatTu)}!$E${r}";
                     r++;
                 }
@@ -521,7 +528,8 @@ namespace NhaXuong.DuToan.MoHinh.Xuat
             {
                 $"Đã gán mã: {kq.SoDaGan}/{kq.Dong.Count} dòng; CẦN CHỌN (đang tạm tính): {kq.SoCanChon}; THIẾU MÃ: {kq.SoThieuMa}; dòng THIẾU GIÁ: {kq.SoThieuGia}. Xem sheet '{SheetBoSung}'.",
                 "Căn cứ tỷ lệ: " + kq.CauHinh.ChiPhi.Nguon,
-                "Bảng giá: " + kq.NguonGia + (kq.BoSungGia.Count > 0 ? $"; báo giá bổ sung cho {kq.BoSungGia.Count} vật tư" : "") + ". Đơn giá nhân công, ca máy: " + kq.NguonNcMay + "."
+                "Bảng giá: " + kq.NguonGia + (kq.BoSungGia.Count > 0 ? $"; báo giá bổ sung cho {kq.BoSungGia.Count} vật tư" : "")
+                    + (kq.GiaMau.Count > 0 && !kq.NguonGia.StartsWith(BaoGiaBoSung.NhanGiaMau, StringComparison.Ordinal) ? $"; GIÁ MẪU nhúng sẵn cho {kq.GiaMau.Count} vật tư (ước định, không phải công bố giá; ô tô vàng ở sheet '{SheetVatTu}', sửa được)" : "") + ". Đơn giá nhân công, ca máy: " + kq.NguonNcMay + "."
                     + (coBu ? $" Bù giá vật liệu theo {kq.NguonGiaHienHanh}." : ""),
             };
             if (kq.ToanBo) ghi.Add($"Chi phí theo từng phần (kết cấu, kiến trúc, mái và bao che): sheet '{SheetTheoPhan}'. Phần cơ điện chưa lập (mô hình chưa có dữ liệu cơ điện).");
@@ -678,6 +686,9 @@ namespace NhaXuong.DuToan.MoHinh.Xuat
             {
                 ("Bảng giá vật liệu", kq.NguonGia),
                 ("Báo giá bổ sung", kq.BoSungGia.Count > 0 ? string.Join(", ", kq.BoSungGia) : "(không dùng)"),
+                ("Giá mẫu", kq.GiaMau.Count > 0
+                    ? $"{CauHinhDuToanKt.TenTepGiaMau} nhúng sẵn, cho {kq.GiaMau.Count} vật tư: {string.Join(", ", kq.GiaMau)}. GIÁ MẪU ước định theo mặt bằng thị trường miền Bắc cuối 2026, trước thuế, đến chân công trình; KHÔNG phải công bố giá. Thay bằng công bố giá của Liên Sở Xây dựng – Tài chính tỉnh nơi xây dựng (chọn ở ô Bảng giá / --bang-gia) hoặc sửa ô tô vàng ở sheet '{SheetVatTu}'."
+                    : "(không dùng)"),
                 ("Đơn giá nhân công, ca máy", kq.NguonNcMay),
                 ("Trát", $"dày {ch.HoanThien.TratDayMm} mm, vữa XM mác {ch.HoanThien.MacVuaTrat}"),
                 ("Xây", $"vữa XM mác {ch.HoanThien.MacVuaXay}"),

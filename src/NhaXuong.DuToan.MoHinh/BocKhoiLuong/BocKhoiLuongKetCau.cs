@@ -251,7 +251,8 @@ namespace NhaXuong.DuToan.MoHinh.BocKhoiLuong
             return Math.Sqrt((b.Y - a.Y) * (b.Y - a.Y) + (b.Z - a.Z) * (b.Z - a.Z));
         }
 
-        private string MoTaVkKhung(string cauKien) => $"Ván khuôn {cauKien}, ván khuôn {(_c.VanKhuonKhung == "go" ? "gỗ" : _c.VanKhuonKhung == "kim_loai" ? "kim loại" : "công nghiệp")}, cao ≤16m";
+        /// <param name="cao">Cao độ cấu kiện (m): ghi "cao ≤16m" hoặc "cao >16m" để dòng cao hơn 16 m tách riêng, không kéo cả nhóm sang mã khác.</param>
+        private string MoTaVkKhung(string cauKien, double cao) => $"Ván khuôn {cauKien}, ván khuôn {(_c.VanKhuonKhung == "go" ? "gỗ" : _c.VanKhuonKhung == "kim_loai" ? "kim loại" : "công nghiệp")}, cao {(cao <= 16 ? "≤16m" : ">16m")}";
 
         /// <summary>Bề rộng cột trung bình theo phương ngang nhà, trừ vào chiều dài tim dầm chính.</summary>
         private double CanhCot(bool ngangNha) => Kc.Cot.Where(c => c.TietDien.VatLieu == VatLieuKc.Btct).Select(c => (c.Cot.Loai == Core.CauHinh.LoaiCot.Hoi) == ngangNha ? c.TietDien.B : c.TietDien.H).DefaultIfEmpty(0).Average();
@@ -273,7 +274,7 @@ namespace NhaXuong.DuToan.MoHinh.BocKhoiLuong
                         double caoT = d.Z1 / 1000;
                         _b.Them(HangMucKc.Btct, $"Bê tông cột, tiết diện {(a <= 0.1 ? "≤0,1m2" : ">0,1m2")}, cao {(caoT <= 6 ? "≤6m" : "≤28m")}, {MoTaMac}{MoTaTc}", "m3",
                             $"Cột {g.Key.Ma} {td.Ten} tầng {d.Tang}: {Sl(n)}{M3(td.B, td.H, d.Dai)} (từ {So.M(d.Z0)} đến {So.M(d.Z1)})", n * V(td.B, td.H, d.Dai), "COT-" + g.Key.Ma, tt => { BeTong(tt); tt.DatSo("td", a); tt.DatSo("cao", caoT); });
-                        _b.Them(HangMucKc.Btct, MoTaVkKhung("cột vuông, chữ nhật"), "m2", $"Cột {g.Key.Ma} tầng {d.Tang}: {Sl(n)}2 × ({So.M(td.B)} + {So.M(td.H)}) × {So.M(d.Dai)}",
+                        _b.Them(HangMucKc.Btct, MoTaVkKhung("cột vuông, chữ nhật", caoT), "m2", $"Cột {g.Key.Ma} tầng {d.Tang}: {Sl(n)}2 × ({So.M(td.B)} + {So.M(td.H)}) × {So.M(d.Dai)}",
                             n * 2 * (td.B + td.H) * d.Dai / 1e6, "COT-" + g.Key.Ma, tt => { tt.DatChu("vk", _c.VanKhuonKhung); tt.DatSo("cao", caoT); });
                     }
                     continue;
@@ -281,7 +282,7 @@ namespace NhaXuong.DuToan.MoHinh.BocKhoiLuong
                 string mt = $"Bê tông cột, tiết diện {(a <= 0.1 ? "≤0,1m2" : ">0,1m2")}, cao {(cao <= 6 ? "≤6m" : "≤28m")}, {MoTaMac}{MoTaTc}";
                 _b.Them(HangMucKc.Btct, mt, "m3", $"Cột {g.Key.Ma} {td.Ten}: {Sl(n)}{M3(td.B, td.H, l)} (từ mặt móng {So.M(g.First().ZChan)} đến {So.M(g.First().ZDinh)})",
                     n * V(td.B, td.H, l), "COT-" + g.Key.Ma, tt => { BeTong(tt); tt.DatSo("td", a); tt.DatSo("cao", cao); });
-                _b.Them(HangMucKc.Btct, MoTaVkKhung("cột vuông, chữ nhật"), "m2", $"Cột {g.Key.Ma}: {Sl(n)}2 × ({So.M(td.B)} + {So.M(td.H)}) × {So.M(l)}",
+                _b.Them(HangMucKc.Btct, MoTaVkKhung("cột vuông, chữ nhật", cao), "m2", $"Cột {g.Key.Ma}: {Sl(n)}2 × ({So.M(td.B)} + {So.M(td.H)}) × {So.M(l)}",
                     n * 2 * (td.B + td.H) * l / 1e6, "COT-" + g.Key.Ma, tt => { tt.DatChu("vk", _c.VanKhuonKhung); tt.DatSo("cao", cao); });
             }
             // Dầm mái BTCT (khung BTCT).
@@ -296,7 +297,7 @@ namespace NhaXuong.DuToan.MoHinh.BocKhoiLuong
                 string mt = $"Bê tông xà dầm, giằng – dầm khung, cao {(cao <= 6 ? "≤6m" : "≤28m")}, {MoTaMac}{MoTaTc}";
                 _b.Them(HangMucKc.Btct, mt, "m3", $"Dầm mái {td.Ten}: {Kc.KhungNgang.Count} khung, ΣL theo tim {So.M(tong)} × {So.M(td.B)} × {So.M(td.H)}",
                     V(td.B, td.H, tong), "KEO", tt => { BeTong(tt); tt.DatSo("cao", cao); });
-                _b.Them(HangMucKc.Btct, MoTaVkKhung("xà dầm, giằng"), "m2", $"Dầm mái: ΣL {So.M(tong)} × (2 × {So.M(td.H)} + {So.M(td.B)})",
+                _b.Them(HangMucKc.Btct, MoTaVkKhung("xà dầm, giằng", cao), "m2", $"Dầm mái: ΣL {So.M(tong)} × (2 × {So.M(td.H)} + {So.M(td.B)})",
                     tong * (2 * td.H + td.B) / 1e6, "KEO", tt => { tt.DatChu("vk", _c.VanKhuonKhung); tt.DatSo("cao", cao); });
                 _b.ThongBao.Add("Dầm mái BTCT tính như đổ tại chỗ theo tiết diện chữ nhật của mô hình; nếu dùng dầm/kèo đúc sẵn ƯLT thì thay bằng dòng mua + lắp dựng cấu kiện.");
             }
@@ -310,7 +311,7 @@ namespace NhaXuong.DuToan.MoHinh.BocKhoiLuong
                     _b.Them(HangMucKc.Btct, $"Bê tông sàn mái, sàn xưởng, cao {(cao <= 6 ? "≤6m" : "≤28m")}, {MoTaMac}{MoTaTc}", "m3",
                         $"Sàn tầng {g.Key.Tang} ({So.M(g.Key.Z)}): {So.D(dt, 1)} m² (đã trừ lỗ buồng thang) × {So.M(hs)}", dt * hs / 1000, "SANX", tt => { BeTong(tt); tt.DatSo("cao", cao); });
                     if (Kc.VatLieuKhung != VatLieuKc.Btct) GhiHamLuong(NhomThep.San, $"Sàn tầng {g.Key.Tang}", dt * hs / 1000, cao); // khung BTCT: có bảng thống kê thép sàn
-                    _b.Them(HangMucKc.Btct, MoTaVkKhung("sàn mái, sàn"), "m2", $"Sàn tầng {g.Key.Tang}: {So.D(dt, 1)} m²",
+                    _b.Them(HangMucKc.Btct, MoTaVkKhung("sàn mái, sàn", cao), "m2", $"Sàn tầng {g.Key.Tang}: {So.D(dt, 1)} m²",
                         dt, "SANX", tt => { tt.DatChu("vk", _c.VanKhuonKhung); tt.DatSo("cao", cao); });
                 }
                 // Khung BTCT: dầm sàn đổ cùng sàn, tính phần dưới bản, bề dài trừ bề rộng cột (dầm chính) và dầm chính (dầm phụ).
@@ -325,7 +326,7 @@ namespace NhaXuong.DuToan.MoHinh.BocKhoiLuong
                             _b.Them(HangMucKc.Btct, $"Bê tông xà dầm, giằng – dầm sàn xưởng, cao {(cao <= 6 ? "≤6m" : "≤28m")}, {MoTaMac}{MoTaTc}", "m3",
                                 $"{dg} × {So.M(td.B)} × ({So.M(td.H)} − sàn {So.M(hs)})", V(td.B, hd, l), chinh ? "DCS" : "DPS", tt => { BeTong(tt); tt.DatSo("cao", cao); });
                             // Đáy dầm đã nằm trong diện tích ván khuôn sàn (đo theo mặt bằng), chỉ cộng hai thành.
-                            _b.Them(HangMucKc.Btct, MoTaVkKhung("xà dầm, giằng"), "m2", $"{dg} × 2 thành × {So.M(hd)} (đáy dầm tính trong ván khuôn sàn)",
+                            _b.Them(HangMucKc.Btct, MoTaVkKhung("xà dầm, giằng", cao), "m2", $"{dg} × 2 thành × {So.M(hd)} (đáy dầm tính trong ván khuôn sàn)",
                                 l * 2 * hd / 1e6, chinh ? "DCS" : "DPS", tt => { tt.DatChu("vk", _c.VanKhuonKhung); tt.DatSo("cao", cao); });
                         }
                 if (Kc.CotDocXe.Count > 0)
@@ -334,13 +335,13 @@ namespace NhaXuong.DuToan.MoHinh.BocKhoiLuong
                     _b.Them(HangMucKc.Btct, $"Bê tông cột, tiết diện {(tc.B * tc.H / 1e6 <= 0.1 ? "≤0,1m2" : ">0,1m2")}, cao {(caoC <= 6 ? "≤6m" : "≤28m")}, {MoTaMac}{MoTaTc}", "m3",
                         $"Cột dốc xe {tc.Ten}: {Kc.CotDocXe.Count} cột, ΣL {So.M(lc)}", V(tc.B, tc.H, lc), "DOCXE", tt => { BeTong(tt); tt.DatSo("td", tc.B * tc.H / 1e6); tt.DatSo("cao", caoC); });
                     GhiHamLuong(NhomThep.Cot, $"Cột dốc xe {tc.Ten}", V(tc.B, tc.H, lc), caoC);
-                    _b.Them(HangMucKc.Btct, MoTaVkKhung("cột vuông, chữ nhật"), "m2", $"Cột dốc xe: ΣL {So.M(lc)} × 2 × ({So.M(tc.B)} + {So.M(tc.H)})",
+                    _b.Them(HangMucKc.Btct, MoTaVkKhung("cột vuông, chữ nhật", caoC), "m2", $"Cột dốc xe: ΣL {So.M(lc)} × 2 × ({So.M(tc.B)} + {So.M(tc.H)})",
                         lc * 2 * (tc.B + tc.H) / 1e6, "DOCXE", tt => { tt.DatChu("vk", _c.VanKhuonKhung); tt.DatSo("cao", caoC); });
                     var td = Kc.TdDamDoc; double ld = Kc.DamDocXe.Sum(d => d.ChieuDai), hd = Math.Max(0, td.H - Kc.DayBanDoc), caoD = Kc.DamDocXe.Max(d => Math.Max(d.Z0, d.Z1)) / 1000;
                     _b.Them(HangMucKc.Btct, $"Bê tông xà dầm, giằng – dầm dốc xe, cao {(caoD <= 6 ? "≤6m" : "≤28m")}, {MoTaMac}{MoTaTc}", "m3",
                         $"Dầm dốc xe {td.Ten}: {Kc.DamDocXe.Count} đoạn, ΣL {So.M(ld)} × {So.M(td.B)} × ({So.M(td.H)} − bản {So.M(Kc.DayBanDoc)})", V(td.B, hd, ld), "DOCXE", tt => { BeTong(tt); tt.DatSo("cao", caoD); });
                     GhiHamLuong(NhomThep.Dam, $"Dầm dốc xe {td.Ten}", V(td.B, hd, ld), caoD);
-                    _b.Them(HangMucKc.Btct, MoTaVkKhung("xà dầm, giằng"), "m2", $"Dầm dốc xe: ΣL {So.M(ld)} × (2 × {So.M(hd)} + {So.M(td.B)})",
+                    _b.Them(HangMucKc.Btct, MoTaVkKhung("xà dầm, giằng", caoD), "m2", $"Dầm dốc xe: ΣL {So.M(ld)} × (2 × {So.M(hd)} + {So.M(td.B)})",
                         ld * (2 * hd + td.B) / 1e6, "DOCXE", tt => { tt.DatChu("vk", _c.VanKhuonKhung); tt.DatSo("cao", caoD); });
                     var dx = _m.KienTruc.NhieuTang?.DocXe;
                     if (dx != null)
@@ -349,7 +350,7 @@ namespace NhaXuong.DuToan.MoHinh.BocKhoiLuong
                         _b.Them(HangMucKc.Btct, $"Bê tông sàn mái, sàn xưởng, cao {(caoD <= 6 ? "≤6m" : "≤28m")}, {MoTaMac}{MoTaTc}", "m3",
                             $"Bản dốc xe + sân đỗ: ΣL theo mặt dốc {So.M(lb)} × rộng {So.M(rong)} × {So.M(Kc.DayBanDoc)}", lb * rong * Kc.DayBanDoc / 1e9, "DOCXE", tt => { BeTong(tt); tt.DatSo("cao", caoD); });
                         GhiHamLuong(NhomThep.San, "Bản dốc xe + sân đỗ", lb * rong * Kc.DayBanDoc / 1e9, caoD);
-                        _b.Them(HangMucKc.Btct, MoTaVkKhung("sàn mái, sàn"), "m2", $"Bản dốc xe: {So.M(lb)} × {So.M(rong)}", lb * rong / 1e6, "DOCXE", tt => { tt.DatChu("vk", _c.VanKhuonKhung); tt.DatSo("cao", caoD); });
+                        _b.Them(HangMucKc.Btct, MoTaVkKhung("sàn mái, sàn", caoD), "m2", $"Bản dốc xe: {So.M(lb)} × {So.M(rong)}", lb * rong / 1e6, "DOCXE", tt => { tt.DatChu("vk", _c.VanKhuonKhung); tt.DatSo("cao", caoD); });
                     }
                 }
                 _b.ThongBao.Add(Kc.VatLieuKhung == VatLieuKc.Btct
@@ -367,7 +368,7 @@ namespace NhaXuong.DuToan.MoHinh.BocKhoiLuong
                     string mt = $"Bê tông xà dầm, giằng – dầm văn phòng, cao {(cao <= 6 ? "≤6m" : "≤28m")}, {MoTaMac}{MoTaTc}";
                     _b.Them(HangMucKc.Btct, mt, "m3", $"Dầm sàn tầng {g.Key} ({So.M(g.First().ZTren)}) {td.Ten}: {g.Count()} đoạn, ΣL {So.M(l)} × {So.M(td.B)} × ({So.M(td.H)} − sàn {So.M(hs)})",
                         V(td.B, hd, l), "DVP", tt => { BeTong(tt); tt.DatSo("cao", cao); });
-                    _b.Them(HangMucKc.Btct, MoTaVkKhung("xà dầm, giằng"), "m2", $"Dầm sàn tầng {g.Key}: ΣL {So.M(l)} × (2 × {So.M(hd)} + {So.M(td.B)})",
+                    _b.Them(HangMucKc.Btct, MoTaVkKhung("xà dầm, giằng", cao), "m2", $"Dầm sàn tầng {g.Key}: ΣL {So.M(l)} × (2 × {So.M(hd)} + {So.M(td.B)})",
                         l * (2 * hd + td.B) / 1e6, "DVP", tt => { tt.DatChu("vk", _c.VanKhuonKhung); tt.DatSo("cao", cao); });
                 }
                 if (Kc.PhamViVanPhong is (double x0, double y0, double x1, double y1) && hs > 0)
@@ -376,7 +377,7 @@ namespace NhaXuong.DuToan.MoHinh.BocKhoiLuong
                         double cao = z / 1000;
                         _b.Them(HangMucKc.Btct, $"Bê tông sàn mái, sàn văn phòng, cao {(cao <= 6 ? "≤6m" : "≤28m")}, {MoTaMac}{MoTaTc}", "m3",
                             $"Sàn tầng {tang} ({So.M(z)}): {M3(x1 - x0, y1 - y0, hs)}", V(x1 - x0, y1 - y0, hs), "SAN", tt => { BeTong(tt); tt.DatSo("cao", cao); });
-                        _b.Them(HangMucKc.Btct, MoTaVkKhung("sàn mái, sàn"), "m2", $"Sàn tầng {tang}: {So.M(x1 - x0)} × {So.M(y1 - y0)}",
+                        _b.Them(HangMucKc.Btct, MoTaVkKhung("sàn mái, sàn", cao), "m2", $"Sàn tầng {tang}: {So.M(x1 - x0)} × {So.M(y1 - y0)}",
                             (x1 - x0) * (y1 - y0) / 1e6, "SAN", tt => { tt.DatChu("vk", _c.VanKhuonKhung); tt.DatSo("cao", cao); });
                     }
                 _b.ThongBao.Add("Văn phòng: sàn tính kín phạm vi khối văn phòng (chưa trừ lỗ cầu thang); dầm tính theo chiều dài tim lưới, trừ phần sàn; chưa tính cầu thang BTCT, lanh tô, giằng tường.");

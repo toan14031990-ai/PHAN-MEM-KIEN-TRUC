@@ -46,23 +46,33 @@ namespace NhaXuong.DuToan.MoHinh.LapDuToan
     /// <summary>Báo giá bổ sung (ma, ten, don_vi, gia, nguon) lấp vật tư công bố giá không có.</summary>
     public static class BaoGiaBoSung
     {
+        /// <summary>Nhãn nguồn của giá mẫu nhúng sẵn (cột "Nguồn giá" của Excel bắt đầu bằng chữ này).</summary>
+        public const string NhanGiaMau = "GIÁ MẪU";
+
         /// <summary>Thêm vào bảng giá các vật tư chưa có; trả về danh sách mã đã thêm.</summary>
-        public static List<string> Gop(BangGiaVatTu gia, string duongDan)
+        public static List<string> Gop(BangGiaVatTu gia, string duongDan) =>
+            GopNoiDung(gia, File.ReadAllText(duongDan, Encoding.UTF8), duongDan, "báo giá bổ sung", Path.GetFileName(duongDan));
+
+        /// <summary>Lấp các vật tư còn thiếu giá bằng giá mẫu nhúng sẵn (gia_vat_lieu_mau.csv); trả về danh sách mã đã lấp.</summary>
+        public static List<string> GopGiaMau(BangGiaVatTu gia) =>
+            GopNoiDung(gia, CauHinhDuToanKt.DocTaiNguyen(CauHinhDuToanKt.TenTepGiaMau), CauHinhDuToanKt.TenTepGiaMau, NhanGiaMau, "(nhúng sẵn, sửa được)");
+
+        private static List<string> GopNoiDung(BangGiaVatTu gia, string noiDungTep, string ten, string tinh, string ky)
         {
             var them = new List<string>();
-            var noiDung = string.Join("\n", File.ReadAllText(duongDan, Encoding.UTF8).Split('\n').Where(l => !l.TrimStart('﻿').StartsWith("#")));
+            var noiDung = string.Join("\n", noiDungTep.Split('\n').Where(l => !l.TrimStart('\uFEFF').StartsWith("#")));
             var dong = DocBang.DocDongCsv(noiDung);
             if (dong.Count == 0) return them;
-            var td = dong[0].Select(x => x.Trim().TrimStart('﻿')).ToList();
+            var td = dong[0].Select(x => x.Trim().TrimStart('\uFEFF')).ToList();
             int iMa = td.IndexOf("ma"), iDv = td.IndexOf("don_vi"), iGia = td.IndexOf("gia");
-            if (iMa < 0 || iGia < 0 || iDv < 0) throw new FormatException($"'{duongDan}': báo giá bổ sung cần cột ma, don_vi, gia.");
+            if (iMa < 0 || iGia < 0 || iDv < 0) throw new FormatException($"'{ten}': báo giá bổ sung cần cột ma, don_vi, gia.");
             string o(string[] d, int i) => i >= 0 && i < d.Length ? d[i].Trim() : "";
             foreach (var d in dong.Skip(1))
             {
                 var ma = o(d, iMa);
                 var g = VanBan.DocSo(o(d, iGia));
                 if (ma.Length == 0 || g == null || gia.Gia.ContainsKey(ma)) continue;
-                gia.Gia[ma] = new GiaVatTu { Ma = ma, DonVi = VanBan.ChuanHoaDonVi(o(d, iDv)), Gia = g.Value, GiaThap = g.Value, GiaCao = g.Value, SoDong = 1, Tinh = "báo giá bổ sung", Ky = Path.GetFileName(duongDan) };
+                gia.Gia[ma] = new GiaVatTu { Ma = ma, DonVi = VanBan.ChuanHoaDonVi(o(d, iDv)), Gia = g.Value, GiaThap = g.Value, GiaCao = g.Value, SoDong = 1, Tinh = tinh, Ky = ky };
                 them.Add(ma);
             }
             return them;
@@ -184,6 +194,8 @@ namespace NhaXuong.DuToan.MoHinh.LapDuToan
         public string NguonGia { get; set; } = "";
         public string NguonNcMay { get; set; } = "";
         public List<string> BoSungGia { get; } = new();
+        /// <summary>Mã vật tư lấy giá mẫu nhúng sẵn (không phải công bố giá).</summary>
+        public List<string> GiaMau { get; } = new();
         public List<DongDuToan> Dong { get; } = new();
         public TongHopChiPhi TongHop { get; set; } = new();
         public CauHinhDuToanKt CauHinh { get; set; } = new();
@@ -309,7 +321,8 @@ namespace NhaXuong.DuToan.MoHinh.LapDuToan
             var iv = CultureInfo.InvariantCulture;
             string t(double v) => v.ToString("#,##0", iv).Replace(",", ".");
             sb.AppendLine($"DỰ TOÁN SƠ BỘ {kq.TenPhan} – {kq.TenCongTrinh} – {kq.HangMuc}");
-            sb.AppendLine($"Bảng giá: {kq.NguonGia}" + (kq.BoSungGia.Count > 0 ? $" + báo giá bổ sung ({kq.BoSungGia.Count} vật tư)" : ""));
+            sb.AppendLine($"Bảng giá: {kq.NguonGia}" + (kq.BoSungGia.Count > 0 ? $" + báo giá bổ sung ({kq.BoSungGia.Count} vật tư)" : "")
+                + (kq.GiaMau.Count > 0 && !kq.NguonGia.StartsWith(BaoGiaBoSung.NhanGiaMau, StringComparison.Ordinal) ? $" + GIÁ MẪU nhúng sẵn ({kq.GiaMau.Count} vật tư, không phải công bố giá, sửa được)" : ""));
             sb.AppendLine($"Đơn giá nhân công/ca máy: {kq.NguonNcMay}");
             sb.AppendLine($"Công việc: {kq.Dong.Count} | đã gán mã: {kq.SoDaGan} | CẦN CHỌN (đang tạm tính): {kq.SoCanChon} | THIẾU MÃ: {kq.SoThieuMa} | dòng THIẾU GIÁ: {kq.SoThieuGia}");
             var th = kq.TongHop;

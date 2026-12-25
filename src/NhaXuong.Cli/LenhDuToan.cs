@@ -34,7 +34,7 @@ namespace NhaXuong.Cli
         <tên>_nhap_G8.xlsx   Bảng khối lượng (mã hiệu, đơn vị, khối lượng) để nhập vào G8
         <tên>_can_chon.csv   Dòng CẦN CHỌN / THIẾU MÃ: điền cột chon_ma rồi chạy 'nhaxuong dinhmuc chon'
         <tên>_bao_cao.txt    Tóm tắt, dòng thiếu mã/giá, giả định
-  nhaxuong dutoan --xuat-cau-hinh <thư mục>   Xuất du_toan_kien_truc.json và don_gia_nhan_cong_may.csv để sửa
+  nhaxuong dutoan --xuat-cau-hinh <thư mục>   Xuất du_toan_kien_truc.json, don_gia_nhan_cong_may.csv và gia_vat_lieu_mau.csv để sửa
 
 Tuỳ chọn:
   --bang-gia <tệp.csv>       Bảng giá chung (mặc định du_lieu/gia/bang_gia_chung.csv)
@@ -42,6 +42,7 @@ Tuỳ chọn:
   --ky-goc <kỳ>              Lập đơn giá theo giá kỳ gốc (ví dụ 2026-07) và bù chênh lệch vật liệu đến kỳ mới nhất (sheet Bu gia)
   --bang-gia-goc <tệp.csv>   Bảng giá chứa kỳ gốc (mặc định: cùng --bang-gia)
   --gia-bo-sung <tệp.csv>    Báo giá bổ sung (ma, ten, don_vi, gia, nguon) cho vật tư công bố giá không có
+  --khong-gia-mau            Không lấp vật tư thiếu giá bằng GIÁ MẪU nhúng sẵn (mặc định có lấp, ghi rõ GIÁ MẪU, ô tô vàng)
   --don-gia-nc-may <tệp.csv> Đơn giá nhân công / ca máy (mặc định bảng GIẢ LẬP nhúng sẵn)
   --cau-hinh <tệp.json>      Cấu hình bóc khối lượng và tỷ lệ chi phí (mặc định du_toan_kien_truc.json nhúng sẵn)
   --bang-tra <thư mục>  --du-lieu <thư mục>   Như lệnh dinhmuc (bảng tra đã sửa, từ điển lựa chọn mã)
@@ -56,6 +57,7 @@ Tuỳ chọn:
             {
                 var a = args[i];
                 if (a is "--toanbo" or "--toan-bo") { tc["phan"] = "toanbo"; continue; }
+                if (a is "--khong-gia-mau") { tc["khong-gia-mau"] = "1"; continue; }
                 if (a is "--phan" or "--ky-goc" or "--bang-gia-goc" or "--xuat" or "--bang-gia" or "--tinh" or "--khu-vuc" or "--gia-bo-sung" or "--don-gia-nc-may" or "--cau-hinh"
                     or "--bang-tra" or "--du-lieu" or "--quy-tac" or "--quy-tac-kien-truc" or "--xuat-cau-hinh" or "--danh-muc")
                 {
@@ -70,7 +72,8 @@ Tuỳ chọn:
                 Directory.CreateDirectory(xch);
                 File.WriteAllText(Path.Combine(xch, CauHinhDuToanKt.TenTep), CauHinhDuToanKt.DocTaiNguyen(CauHinhDuToanKt.TenTep), new UTF8Encoding(false));
                 File.WriteAllText(Path.Combine(xch, CauHinhDuToanKt.TenTepNcMay), CauHinhDuToanKt.DocTaiNguyen(CauHinhDuToanKt.TenTepNcMay), new UTF8Encoding(true));
-                Console.WriteLine($"=> Đã xuất {CauHinhDuToanKt.TenTep}, {CauHinhDuToanKt.TenTepNcMay} vào {xch}.");
+                File.WriteAllText(Path.Combine(xch, CauHinhDuToanKt.TenTepGiaMau), CauHinhDuToanKt.DocTaiNguyen(CauHinhDuToanKt.TenTepGiaMau), new UTF8Encoding(true));
+                Console.WriteLine($"=> Đã xuất {CauHinhDuToanKt.TenTep}, {CauHinhDuToanKt.TenTepNcMay}, {CauHinhDuToanKt.TenTepGiaMau} vào {xch} (giá mẫu sửa xong dùng lại với --gia-bo-sung).");
                 return 0;
             }
             if (viTri.Count != 1) throw new ArgumentException("Cách dùng: nhaxuong dutoan <tệp.json> --toanbo --xuat <tên.xlsx>  (hoặc --phan kientruc|ketcau)");
@@ -95,13 +98,17 @@ Tuỳ chọn:
             // 2. Bóc khối lượng, lập dự toán, xuất (dùng chung với nút "Xuất khối lượng" của hộp thoại).
             var bg = tc.TryGetValue("bang-gia", out var g) && g != null ? g : Path.Combine("du_lieu", "gia", KhoGia.TenBangChung);
             if (tc.ContainsKey("bang-gia") && !File.Exists(bg)) throw new ArgumentException($"Không tìm thấy bảng giá '{bg}'.");
-            if (!File.Exists(bg)) Console.WriteLine($"[CẢNH BÁO] Chưa có bảng giá {bg}: mọi vật tư sẽ THIẾU GIÁ. Nhập công bố giá bằng 'nhaxuong gia nhap' hoặc dùng --bang-gia.");
+            bool giaMau = !tc.ContainsKey("khong-gia-mau");
+            if (!File.Exists(bg)) Console.WriteLine($"[CẢNH BÁO] Chưa có bảng giá {bg}: " + (giaMau
+                ? "vật liệu lấy GIÁ MẪU nhúng sẵn (không phải công bố giá). Nhập công bố giá bằng 'nhaxuong gia nhap' hoặc dùng --bang-gia."
+                : "mọi vật tư sẽ THIẾU GIÁ. Nhập công bố giá bằng 'nhaxuong gia nhap' hoặc dùng --bang-gia."));
             string? Lay(string k) => tc.TryGetValue(k, out var v) ? v : null;
             var tcx = new TuyChonXuatDuToan
             {
                 Phan = phan, TepBangGia = File.Exists(bg) ? bg : null, Tinh = Lay("tinh"), KhuVuc = Lay("khu-vuc"),
                 KyGoc = Lay("ky-goc"), TepBangGiaGoc = Lay("bang-gia-goc"), TepGiaBoSung = Lay("gia-bo-sung"),
                 TepDonGiaNcMay = Lay("don-gia-nc-may"), TepCauHinh = Lay("cau-hinh"), ThuMucDuLieu = Lay("du-lieu"), ThuMucBangTra = Lay("bang-tra"),
+                DungGiaMau = giaMau,
             };
             // Trang trí mặt tiền (khung cổng, lam, dải ốp, logo) dựng ở lớp vẽ: lấy cùng hình với bản vẽ.
             if (NhaXuong.Drawing.BanVe.MatTien.Dung(m, NhaXuong.Drawing.CauHinh.ChuanBanVe.MacDinh()) is { } mtien) tcx.MatTien.AddRange(mtien.KhoiLuong());

@@ -133,6 +133,8 @@ namespace NhaXuong.DuToan.MoHinh.CauHinh
 
         public const string TenTep = "du_toan_kien_truc.json";
         public const string TenTepNcMay = "don_gia_nhan_cong_may.csv";
+        /// <summary>Giá mẫu vật liệu nhúng sẵn: lấp mã chưa có giá khi chưa chọn bảng giá (ghi rõ GIÁ MẪU, sửa được).</summary>
+        public const string TenTepGiaMau = "gia_vat_lieu_mau.csv";
 
         public static string DocTaiNguyen(string ten)
         {

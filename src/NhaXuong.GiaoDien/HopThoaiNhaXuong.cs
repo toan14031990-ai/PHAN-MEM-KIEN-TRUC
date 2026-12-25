@@ -313,7 +313,7 @@ namespace NhaXuong.GiaoDien
             NutChon(_tepCua);
             k.Controls.Add(An(new Label { Text = "Bảng giá (.csv):", AutoSize = true, Margin = new Padding(8, 10, 3, 3) }));
             _tepBangGia.Text = TuyChon.TepBangGia ?? "";
-            _tip.SetToolTip(_tepBangGia, "Bảng giá vật liệu cho nút Xuất khối lượng (bang_gia_chung.csv của lệnh 'nhaxuong gia'). Để trống = tìm du_lieu\\gia\\bang_gia_chung.csv; không có thì đơn giá để trống, khối lượng vẫn đủ.");
+            _tip.SetToolTip(_tepBangGia, "Bảng giá vật liệu cho nút Xuất khối lượng (bang_gia_chung.csv của lệnh 'nhaxuong gia'). Để trống = tìm du_lieu\\gia\\bang_gia_chung.csv; không có thì vật liệu lấy GIÁ MẪU nhúng sẵn (ô tô vàng trong Excel, không phải công bố giá, sửa được).");
             _tepBangGia.TextChanged += (_, _) => TuyChon.TepBangGia = string.IsNullOrWhiteSpace(_tepBangGia.Text) ? null : _tepBangGia.Text.Trim();
             k.Controls.Add(An(KieuDang.Boc(_tepBangGia)));
             var chonGia = new NutBo("…");

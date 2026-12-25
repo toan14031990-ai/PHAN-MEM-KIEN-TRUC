@@ -105,5 +105,60 @@ namespace NhaXuong.DuToan.MoHinh.Tests
                 .Where(x => x.NoiDung.StartsWith("Sàn tầng")).Sum(x => x.GiaTri);
             Assert.Equal(btSan * ch.KetCau.HamLuongThepSan / 1000, thepSan, 2);
         }
+
+        private static MoHinhDaDung B3T() =>
+            DungMoHinh.Dung(NhaXuong.Core.NhapNhanh.DungTuThongSo.Dung(NhaXuong.Core.NhapNhanh.ThuVienMau.MacDinh().Tim("B3T-60x90")!.ThongSo).CongTrinh).MoHinh!;
+
+        [Fact]
+        public void KhongBangGia_VatLieuLayGiaMau_KhongConThieuGia_GhiRoNguon()
+        {
+            var goc = Path.Combine(Path.GetTempPath(), "xkl_" + Guid.NewGuid().ToString("N"), "b3t.xlsx");
+            var kq = XuatDuToanMoHinh.Xuat(B3T(), goc);
+            var dt = kq.DuToan;
+            Assert.Equal(0, dt.SoThieuGia);
+            Assert.StartsWith("GIÁ MẪU", dt.NguonGia);
+            foreach (var ma in new[] { "BT.M250", "VAN.CONGNGHIEP", "DAYTHEP" }) Assert.Contains(ma, dt.GiaMau);
+            Assert.Contains(dt.GiaMau, m => m.StartsWith("THEP.D"));
+            // Chỉ liệt kê vật tư có dùng.
+            Assert.DoesNotContain("LOGO.KHONGCO", dt.GiaMau);
+            Assert.All(dt.GiaMau, ma => Assert.Contains(dt.Dong.SelectMany(d => d.HaoPhi), h => h.HaoPhi.Ma == ma));
+            using (var wb = new XLWorkbook(kq.Tep[0]))
+            {
+                var vt = wb.Worksheet("Tong hop vat tu");
+                var bt = vt.RowsUsed().Single(r => r.Cell(2).GetString() == "BT.M250");
+                Assert.Equal(1150000, bt.Cell(5).GetDouble());
+                Assert.StartsWith("GIÁ MẪU", bt.Cell(8).GetString());
+                Assert.Contains("GIÁ MẪU", bt.Cell(9).GetString());
+                var ts = wb.Worksheet("Thong so");
+                Assert.Contains(ts.RowsUsed(), r => r.Cell(1).GetString() == "Giá mẫu" && r.Cell(2).GetString().Contains("không phải công bố giá", StringComparison.OrdinalIgnoreCase));
+            }
+            Directory.Delete(Path.GetDirectoryName(goc)!, true);
+        }
+
+        [Fact]
+        public void TatGiaMau_VatLieuThieuGia()
+        {
+            var goc = Path.Combine(Path.GetTempPath(), "xkl_" + Guid.NewGuid().ToString("N"), "b3t.xlsx");
+            var kq = XuatDuToanMoHinh.Xuat(B3T(), goc, new TuyChonXuatDuToan { DungGiaMau = false });
+            Assert.True(kq.DuToan.SoThieuGia > 0);
+            Assert.Empty(kq.DuToan.GiaMau);
+            Directory.Delete(Path.GetDirectoryName(goc)!, true);
+        }
+
+        [Fact]
+        public void KhungBtct3Tang_DamSanMaXaDam_VanKhuonDamMaiCaoTachRieng()
+        {
+            var goc = Path.Combine(Path.GetTempPath(), "xkl_" + Guid.NewGuid().ToString("N"), "b3t.xlsx");
+            var dong = XuatDuToanMoHinh.Xuat(B3T(), goc).DuToan.Dong;
+            var damSan = dong.Where(d => d.KhoiLuong.MoTa.StartsWith("Bê tông xà dầm, giằng – dầm sàn")).ToList();
+            Assert.NotEmpty(damSan);
+            Assert.All(damSan, d => Assert.StartsWith("AF.323", d.Ma!.MaHieu));
+            // Ván khuôn dầm sàn (≤16 m) không bị dầm mái cao hơn 16 m kéo sang mã khác.
+            var vkDam = dong.Where(d => d.KhoiLuong.MoTa.StartsWith("Ván khuôn xà dầm, giằng") && d.KhoiLuong.MoTa.EndsWith("≤16m")).ToList();
+            Assert.NotEmpty(vkDam);
+            Assert.All(vkDam, d => Assert.Equal("AF.83311", d.Ma!.MaHieu));
+            Assert.All(dong.Where(d => d.KhoiLuong.MoTa.StartsWith("Bê tông sàn")), d => Assert.StartsWith("AF.324", d.Ma!.MaHieu));
+            Directory.Delete(Path.GetDirectoryName(goc)!, true);
+        }
     }
 }
