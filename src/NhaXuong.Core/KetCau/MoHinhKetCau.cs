@@ -378,6 +378,8 @@ namespace NhaXuong.Core.KetCau
         public TietDienKc DamPhuSan { get; set; } = new();
         public double SanXuongDay { get; set; }
         public bool DamSanCung { get; set; }
+        /// <summary>Khung BTCT: thép dưới (phương ngắn) và thép gối của sàn tầng; DaTinh = lấy từ ketCau.sanXuong.thepSanDuoi/Tren. Khung thép: để trống (chưa bố trí).</summary>
+        public (double PhiDuoi, double BuocDuoi, double PhiTren, double BuocTren, bool DaTinh) ThepSanXuong { get; set; }
         /// <summary>Ô sàn (mặt bằng, mm) mỗi tầng sau khi trừ lỗ buồng thang: dùng cho tải, khối lượng, IFC.</summary>
         public List<(int Tang, double Z, double X0, double Y0, double X1, double Y1)> OSanXuong { get; set; } = new();
         public List<ThanhKhongGian> CotDocXe { get; set; } = new();
@@ -386,6 +388,12 @@ namespace NhaXuong.Core.KetCau
         public TietDienKc TdDamDoc { get; set; } = new();
         public double DayBanDoc { get; set; }
         public bool NhieuTang => SanXuong.Count > 0;
+        /// <summary>Đoạn cột theo tầng (mm): tầng 1 từ chân cột đến mặt sàn tầng 2, …, tầng trên cùng đến đỉnh cột.</summary>
+        public List<(int Tang, double Z0, double Z1, double Dai)> DoanCotTheoTang(CotKc c)
+        {
+            var z = new List<double> { c.ZChan }; z.AddRange(SanXuong.OrderBy(s => s.Tang).Select(s => s.Z).Where(v => v > c.ZChan + 1 && v < c.ZDinh - 1)); z.Add(c.ZDinh);
+            return z.Zip(z.Skip(1), (a, b) => (a, b)).Select((d, i) => (i + 1, d.a, d.b, d.b - d.a)).ToList();
+        }
         /// <summary>Thể tích bê tông (m³): sàn tầng, bản dốc + dầm + cột dốc.</summary>
         public double BeTongSanXuong { get; set; }
         public double BeTongDocXe { get; set; }

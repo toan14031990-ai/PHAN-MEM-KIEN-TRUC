@@ -73,6 +73,24 @@ namespace NhaXuong.DuToan.MoHinh.Tests
         }
 
         [Fact]
+        public void KhungBtct3Tang_BocDuDamSanVaCotTungTang()
+        {
+            var ct = NhaXuong.Core.NhapNhanh.DungTuThongSo.Dung(NhaXuong.Core.NhapNhanh.ThuVienMau.MacDinh().Tim("B3T-60x90")!.ThongSo).CongTrinh;
+            var ten = BocKhoiLuongKetCau.Boc(NhaXuong.Core.QuyTac.DungMoHinh.Dung(ct).MoHinh!, CauHinhDuToanKt.MacDinh()).SapXep().Where(d => d.KhoiLuong > 0)
+                .SelectMany(d => d.DienGiai.Select(g => g.NoiDung).Append(d.MoTa)).ToList();
+            for (int tang = 2; tang <= 3; tang++)
+                foreach (var dam in new[] { "dầm chính", "dầm phụ" }) Assert.Contains(ten, t => t.StartsWith($"Dầm sàn tầng {tang} – {dam}"));
+            for (int tang = 1; tang <= 3; tang++) Assert.Contains(ten, t => t.Contains("Cột") && t.Contains($"tầng {tang}"));
+            // Dầm sàn phải ra mã xà dầm (không phải mã sàn); ván khuôn dầm sàn không bị dầm mái cao trên 16 m kéo khỏi mã AF.83311.
+            var goc = Path.Combine(Path.GetTempPath(), "b3t_" + Guid.NewGuid().ToString("N"), "b.xlsx");
+            var dong = XuatDuToanMoHinh.Xuat(NhaXuong.Core.QuyTac.DungMoHinh.Dung(ct).MoHinh!, goc).DuToan.Dong;
+            Directory.Delete(Path.GetDirectoryName(goc)!, true);
+            string[] Ma(string dau) => dong.Where(d => d.KhoiLuong.MoTa.StartsWith(dau) && d.KhoiLuong.DienGiai.Any(g => g.NoiDung.StartsWith("Dầm sàn tầng"))).Select(d => d.Ma?.MaHieu ?? "").ToArray();
+            Assert.Equal(new[] { "AF.32311", "AF.32312" }, Ma("Bê tông").OrderBy(x => x));
+            Assert.Equal(new[] { "AF.83311" }, Ma("Ván khuôn"));
+        }
+
+        [Fact]
         public void Mau1_SanXuatVaLapDungCungKhoiLuong_BanMaUocTinh8PhanTram()
         {
             var m = DungDaThietKe(Mau1);

@@ -2004,6 +2004,36 @@
    "donVi": "mm",
    "goiY": ""
   },
+  "ketCau.sanXuong.thepSanDuoi": {
+   "nhan": "Thép sàn dưới",
+   "donVi": "",
+   "goiY": ""
+  },
+  "ketCau.sanXuong.thepSanDuoi.phi": {
+   "nhan": "Đường kính Φ",
+   "donVi": "mm",
+   "goiY": ""
+  },
+  "ketCau.sanXuong.thepSanDuoi.buoc": {
+   "nhan": "Bước",
+   "donVi": "mm",
+   "goiY": ""
+  },
+  "ketCau.sanXuong.thepSanTren": {
+   "nhan": "Thép sàn trên (gối)",
+   "donVi": "",
+   "goiY": ""
+  },
+  "ketCau.sanXuong.thepSanTren.phi": {
+   "nhan": "Đường kính Φ",
+   "donVi": "mm",
+   "goiY": ""
+  },
+  "ketCau.sanXuong.thepSanTren.buoc": {
+   "nhan": "Bước",
+   "donVi": "mm",
+   "goiY": ""
+  },
   "ketCau.sanXuong.cotDoc": {
    "nhan": "Cột khung dốc xe",
    "donVi": "",

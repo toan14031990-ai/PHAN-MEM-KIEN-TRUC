@@ -54,6 +54,7 @@ namespace NhaXuong.Structural.Btct
                 foreach (var ch in chuoi) kq.Add(TaoDuongDam(ten, k, p, ch));
             }
             if (nhom == "DamVanPhong") kq.AddRange(DuongDamPhu);
+            if (nhom == "DamPhuSan") kq.AddRange(_duongDamPhuXuong);
             return kq;
         }
 
@@ -245,8 +246,9 @@ namespace NhaXuong.Structural.Btct
             {
                 var dc = _ch.Dam;
                 (double B, double H, double Gia, bool HopLy)? tot = null;
-                foreach (var b in dc.B)
-                    for (double h = Math.Max(dc.HMin, Math.Ceiling(dc.TyLeHbMin * b / dc.BuocH) * dc.BuocH); h <= Math.Min(dc.HMax, dc.TyLeHbMax * b) + 1e-9; h += dc.BuocH)
+                var (bMin, hMax) = GioiHanDam(nhom);
+                foreach (var b in dc.B.Where(x => x >= bMin))
+                    for (double h = Math.Max(dc.HMin, Math.Ceiling(dc.TyLeHbMin * b / dc.BuocH) * dc.BuocH); h <= Math.Min(Math.Min(dc.HMax, hMax), dc.TyLeHbMax * b) + 1e-9; h += dc.BuocH)
                     {
                         var t = ThepDam(ds, b, h, false);
                         if (t == null) continue;
@@ -328,7 +330,10 @@ namespace NhaXuong.Structural.Btct
             tm.TieuDe("Kết luận");
             tm.Viet($"{TenNhom(nhom)}: {B:0} × {H:0} mm; thép dưới {kq.Duoi}, thép trên {kq.Tren}, đai {kq.Dai} (đoạn gần gối, giữa nhịp có thể giãn ≤ min(0,75h0; 500)). Hệ số sử dụng lớn nhất {Dd.S(tm.HeSoMax, "0.00")} – {tm.KetLuan}.");
             tm.CotThep = $"dưới {kq.Duoi}; trên {kq.Tren}; đai {kq.Dai}";
-            Kq.CotThep[KetQuaThietKeBtct.KhoaNhom(nhom)] = new NhaXuong.Core.MoHinh.BoTriThepKhaiBao { SoThanhDuoi = kq.Duoi.N, PhiDuoi = kq.Duoi.D, SoThanhTren = kq.Tren.N, PhiTren = kq.Tren.D, PhiDai = kq.Dai.D, BuocDai = kq.Dai.S, BuocDaiGiua = kq.Dai.S, SoNhanhDai = kq.Dai.Nhanh, HeSoSuDung = Math.Round(tm.HeSoMax, 3) };
+            // Dầm sàn nhiều tầng: lực cắt ở 1/3 giữa nhịp (sau dầm phụ gần gối nhất) nhỏ hơn 1/2 lực cắt tại gối nên đai giãn gấp đôi, không quá 300 mm và 0,75h0.
+            bool damSan = nhom == "DamChinhSan" || nhom == "DamPhuSan";
+            double buocGiua = damSan ? Math.Max(kq.Dai.S, Math.Floor(Math.Min(2 * kq.Dai.S, Math.Min(300, 0.75 * Math.Min(kq.H0Duoi, kq.H0Tren))) / 10) * 10) : kq.Dai.S;
+            Kq.CotThep[KetQuaThietKeBtct.KhoaNhom(nhom)] = new NhaXuong.Core.MoHinh.BoTriThepKhaiBao { SoThanhDuoi = kq.Duoi.N, PhiDuoi = kq.Duoi.D, SoThanhTren = kq.Tren.N, PhiTren = kq.Tren.D, PhiDai = kq.Dai.D, BuocDai = kq.Dai.S, BuocDaiGiua = buocGiua, SoNhanhDai = kq.Dai.Nhanh, HeSoSuDung = Math.Round(tm.HeSoMax, 3) };
             tm.NoiLucChiPhoi = $"M+ = {Dd.S(kq.MDuong / 1e6, "0")} kNm, M− = {Dd.S(kq.MAm / 1e6, "0")} kNm, Q = {Dd.S(kq.VMax / 1e3, "0")} kN";
             Kq.Bang.Add(new DongTongHop("Dầm", TenNhom(nhom), tm.ViTri, tm.TietDien, tm.CotThep, tm.HeSoMax, tm.NoiLucChiPhoi, tm.KetLuan));
             return (B, H);

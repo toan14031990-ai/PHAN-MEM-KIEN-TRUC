@@ -68,6 +68,14 @@ namespace NhaXuong.Tests
         }
 
         [Fact]
+        public void NhaMau3TangBeTong_BacII_DatKhoangChayKhongCanSprinkler()
+        {
+            var ct = NhaXuong.Core.NhapNhanh.DungTuThongSo.Dung(NhaXuong.Core.NhapNhanh.ThuVienMau.MacDinh().Tim("B3T-60x90")!.ThongSo).CongTrinh;
+            Assert.DoesNotContain(RaSoat(ct).Kq.Muc, m => m.KetLuan == KetLuan.KhongDat);
+            Assert.Contains("bậc chịu lửa II", GhiChuPhongChay.Dong(ct));
+        }
+
+        [Fact]
         public void MaQuyTacDungTrongMa_DeuCoTrongBangQuyTac()
         {
             var ma = QuyTacRaSoat.MacDinh().QuyTac.Select(x => x.Ma).ToHashSet();

@@ -102,7 +102,8 @@ namespace NhaXuong.Structural.Btct
             {
                 var cc = _ch.Cot;
                 (double B, double H, double Gia, bool HopLy)? tot = null;
-                foreach (var b in cc.B)
+                double bMin = BCotMin(nhom);
+                foreach (var b in cc.B.Where(x => x >= bMin))
                     for (double h = b; h <= cc.HMax + 1e-9; h += cc.BuocH)
                     {
                         var t = ThepCot(loc, b, h, l, l0T, l0N, false);

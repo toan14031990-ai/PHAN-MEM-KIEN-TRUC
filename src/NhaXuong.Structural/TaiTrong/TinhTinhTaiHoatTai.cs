@@ -553,7 +553,7 @@ namespace NhaXuong.Structural.TaiTrong
             var nt = l.M.KienTruc.NhieuTang!;
             double p = nt.HoatTaiSan;
             var cn = l.Ch.HoatTai.Tim(l.Ch.HoatTai.MacDinh);
-            double gf = p < 2 ? 1.3 : 1.2;
+            double gf = GammaSanXuong(p);
             _bang.Them("Sàn xưởng các tầng", "Sản xuất (theo dây chuyền)", p, gf, new CongThuc("=C{r}*D{r}", R(p * gf)), nt.NguonHoatTaiSan + "; γf theo TCVN 2737:2023 (p < 2 kN/m²: 1,3; p ≥ 2: 1,2)");
             foreach (var k in l.Khung)
             {
@@ -563,6 +563,9 @@ namespace NhaXuong.Structural.TaiTrong
             l.ThemTruongHop("HTSX", "Hoạt tải sàn xưởng (mọi tầng)", LoaiTacDong.TamThoiNganHan, "HT_SX", gf, nt.NguonHoatTaiSan);
             l.Kq.TacDong.Add(new TacDong { Ma = "HT_SX", Ten = "Hoạt tải sàn xưởng", Loai = LoaiTacDong.TamThoiNganHan, BienThe = { new BienThe { Ten = "HTSX", ThanhPhan = { ("HTSX", 1.0) } } } });
         }
+
+        /// <summary>γf hoạt tải sàn xưởng theo TCVN 2737:2023: p &lt; 2 kN/m² lấy 1,3; p ≥ 2 lấy 1,2.</summary>
+        internal static double GammaSanXuong(double p) => p < 2 ? 1.3 : 1.2;
 
         private void SanThaoTac()
         {

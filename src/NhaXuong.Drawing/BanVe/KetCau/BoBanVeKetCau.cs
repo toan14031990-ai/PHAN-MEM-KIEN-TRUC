@@ -63,7 +63,8 @@ namespace NhaXuong.Drawing.BanVe.KetCau
             if (ChiTietNocGioKc.CanLap(kc)) ds.Add(("KC-CT-NOC-GIO", ChiTietNocGioKc.TenBanVe, (tc, kh) => new ChiTietNocGioKc(m, chuan, tc, CT(kh)).Tao()));
             if (MatBangSanKc.CanLap(kc)) ds.Insert(ds.FindIndex(d => d.Duoi == "KC-MB-MAI"), ("KC-MB-SAN", MatBangSanKc.TenBanVe, (tc, _) => new MatBangSanKc(m, chuan, tc).Tao()));
             if (ThepBtctKc.CanLap(kc)) ds.Add(("KC-THEP-BTCT", ThepBtctKc.TenBanVe, (tc, _) => new ThepBtctKc(m, chuan, tc).Tao()));
-            ds.Add(("KC-THONG-KE", ThongKeKc.TenBanVe, (tc, _) => new ThongKeKc(m, chuan, tc).Tao()));
+            foreach (int phan in ThongKeKc.CacPhan(kc))
+                ds.Add((phan <= 1 ? "KC-THONG-KE" : $"KC-THONG-KE-{phan}", phan == 0 ? ThongKeKc.TenBanVe : phan == 1 ? ThongKeKc.TenThepHinh : ThongKeKc.TenCotThep, (tc, _) => new ThongKeKc(m, chuan, tc, phan).Tao()));
             var kyHieu = new Dictionary<string, string>();
             for (int i = 0; i < ds.Count; i++) kyHieu[ds[i].Duoi] = kyHieuTo?.Invoke(ds[i].Duoi) ?? $"{tienTo}KC-{i + 1:00}";
             return ds.Select((d, i) => new MucTo(d.Duoi, d.Ten, () => d.Tao(new TuyChonMatBang

@@ -116,14 +116,14 @@ namespace NhaXuong.Drawing.BanVe.KetCau
                     ThepCat("KC-KEO", Math.Min(s * h2, s * (h2 - tf)), bd, Math.Max(s * h2, s * (h2 - tf)), dinh);
                     Han(s * h2, bd, s, 1, LK.DuongHanDe);
                     if (Thep) BuLongDep(s * e, -KC.Keo.Tf, 0, 1, LK.KepChanTru(KC.Keo), D);
-                    else BuLongNeo(s * e, -125, bd, D);
+                    else BuLongNeo(s * e, _n.BuLongXuyenDam ? duoi : -LK.SauNeo, bd, D);
                 }
                 NetCat(-h2, h2, dinh);
                 Duong(LopTim, 0, duoi, 0, dinh + 3 * tl);
                 GhiChu($"Trụ {_n.Khung.Ten}", h2, dinh - 50);
                 GhiChu($"Hàn góc quanh chân trụ hf = {LK.DuongHanDe:0}", h2 + 3, bd + 3);
                 GhiChu($"Bản đế {_n.BanThep[0].QuyCach}", HinhNocGio.DaiBanDe / 2, bd / 2);
-                GhiChu(Thep ? $"{LK.BuLongChanTru}{Bl(0).QuyCach} ({CapBen}), lỗ Φ{D + 2:0}" : $"{LK.BuLongChanTru} bu lông hoá chất M{D:0} cắm sâu 125", e + D * 0.8, -KC.Keo.Tf * (Thep ? 1 : 0) - 6);
+                GhiChu(Thep ? $"{LK.BuLongChanTru}{Bl(0).QuyCach} ({CapBen}), lỗ Φ{D + 2:0}" : _n.BuLongXuyenDam ? $"{LK.BuLongChanTru} bu lông M{D:0} xuyên suốt dầm, ống chờ đặt sẵn, đáy dầm đệm PL{LK.DayDemDayDam:0}" : $"{LK.BuLongChanTru} bu lông hoá chất M{D:0} cắm sâu {LK.SauNeo:0}", e + D * 0.8, -KC.Keo.Tf * (Thep ? 1 : 0) - 6);
                 if (Thep)
                 {
                     GhiChu($"Cánh trên kèo chính {KC.Keo.Ten}", B - 40, -KC.Keo.Tf / 2);

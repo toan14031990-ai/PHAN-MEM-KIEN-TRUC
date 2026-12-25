@@ -324,7 +324,7 @@ namespace NhaXuong.Drawing.BanVe
                 string dt = "S = " + r.DienTich.ToString("0.0", CultureInfo.InvariantCulture).Replace('.', ',') + " m²";
                 double c1 = _c.CoChu.TenPhong, c2 = Co(c1 * 0.8);
                 double rong = Math.Max(DoDacChu.ChieuRong(ten, c1, true), DoDacChu.ChieuRong(dt, c2));
-                bool xoay = rong > w && h > w;
+                bool xoay = rong > w && h > 1.1 * w; // phòng gần vuông: xoay chữ không rộng hơn bao nhiêu mà dễ chạm chữ phòng bên
                 // Khổ nhỏ không thu chữ dưới cỡ ghi chú của khổ đó.
                 double coNho = _c.HeSoGiay == 1 ? _c.KhungTen.CoChuNhoNhat : _c.CoChu.GhiChu;
                 double cho = xoay ? h : w;
@@ -358,24 +358,30 @@ namespace NhaXuong.Drawing.BanVe
                 // Thử lưới vị trí quanh tâm phòng: trước hết không đè chữ, đường kích thước, thiết bị; sau đó không để đường trục chạy qua chữ; rồi gần tâm nhất.
                 // Phòng nông vẫn vướng thì chỉ ghi tên (diện tích có trong bảng phòng).
                 var trucX = TrucNgangVe.Select(t => t.ToaDo).ToList(); var trucY = TrucDocVe.Select(t => t.ToaDo).ToList();
-                var bienThe = from nd in motDong ? new[] { ten, r.Ten.ToUpperInvariant() } : new[] { ten } from j in Enumerable.Range(0, 13) from i in Enumerable.Range(0, 17) select (nd, i, j);
-                foreach (var (nd, i, j) in bienThe)
+                // Hết chỗ cho hai dòng (mã cụm cửa lối vào nằm giữa sảnh nông): thử lại chỉ với tên phòng, như phòng nông.
+                void ThuViTri(bool motDong, double ngangHan)
                 {
-                    double k = (i % 2 == 0 ? 1 : -1) * ((i + 1) / 2) * 0.05 * dai, v = (j % 2 == 0 ? 1 : -1) * ((j + 1) / 2) / 6.0 * ngangHan;
-                    if (Math.Abs(k) > gioiHan + 1e-6 || j > 0 && ngangHan < 0.5 * _s) continue;
-                    var p = tam + doc * k + u * v;
-                    var a1 = motDong
-                        ? new Chu { Lop = "KT-PHONG", NoiDung = nd, ViTri = D(p), ChieuCao = c1 * _s, CanLe = CanLe.Giua, KieuChu = "NX_TIEUDE", Goc = xoay ? 90 : 0 }
-                        : new Chu { Lop = "KT-PHONG", NoiDung = ten, ViTri = D(p + u * (g * _s)), ChieuCao = c1 * _s, CanLe = CanLe.GiuaDuoi, KieuChu = "NX_TIEUDE", Goc = xoay ? 90 : 0 };
-                    var a2 = motDong ? null : new Chu { Lop = "KT-PHONG", NoiDung = dt, ViTri = D(p - u * (g * _s)), ChieuCao = c2 * _s, CanLe = CanLe.GiuaTren, Goc = xoay ? 90 : 0 };
-                    var h1 = DoDacChu.HopBao(a1).No(0.5 * _s); var h2 = a2 == null ? (Hop?)null : DoDacChu.HopBao(a2).No(0.5 * _s);
-                    bool Cham(Hop o) => o.Cat(h1) || (h2 is Hop hh && o.Cat(hh));
-                    int n = _daDat.Count(Cham) + tbVs.Count(Cham);
-                    var bao = h2 is Hop hb ? h1.Gop(hb) : h1;
-                    int truc = trucX.Count(x => x > bao.XMin && x < bao.XMax) + trucY.Count(y => y > bao.YMin && y < bao.YMax);
-                    double d = 1e6 * n + 1e3 * truc + (Math.Abs(k) + Math.Abs(v)) / _s + (nd == ten ? 0 : 1e5);
-                    if (d < diem) { diem = d; tot = n; c1Chu = a1; c2Chu = a2!; }
+                    var bienThe = from nd in motDong ? new[] { ten, r.Ten.ToUpperInvariant() } : new[] { ten } from j in Enumerable.Range(0, 13) from i in Enumerable.Range(0, 17) select (nd, i, j);
+                    foreach (var (nd, i, j) in bienThe)
+                    {
+                        double k = (i % 2 == 0 ? 1 : -1) * ((i + 1) / 2) * 0.05 * dai, v = (j % 2 == 0 ? 1 : -1) * ((j + 1) / 2) / 6.0 * ngangHan;
+                        if (Math.Abs(k) > gioiHan + 1e-6 || j > 0 && ngangHan < 0.5 * _s) continue;
+                        var p = tam + doc * k + u * v;
+                        var a1 = motDong
+                            ? new Chu { Lop = "KT-PHONG", NoiDung = nd, ViTri = D(p), ChieuCao = c1 * _s, CanLe = CanLe.Giua, KieuChu = "NX_TIEUDE", Goc = xoay ? 90 : 0 }
+                            : new Chu { Lop = "KT-PHONG", NoiDung = ten, ViTri = D(p + u * (g * _s)), ChieuCao = c1 * _s, CanLe = CanLe.GiuaDuoi, KieuChu = "NX_TIEUDE", Goc = xoay ? 90 : 0 };
+                        var a2 = motDong ? null : new Chu { Lop = "KT-PHONG", NoiDung = dt, ViTri = D(p - u * (g * _s)), ChieuCao = c2 * _s, CanLe = CanLe.GiuaTren, Goc = xoay ? 90 : 0 };
+                        var h1 = DoDacChu.HopBao(a1).No(0.5 * _s); var h2 = a2 == null ? (Hop?)null : DoDacChu.HopBao(a2).No(0.5 * _s);
+                        bool Cham(Hop o) => o.Cat(h1) || (h2 is Hop hh && o.Cat(hh));
+                        int n = _daDat.Count(Cham) + tbVs.Count(Cham);
+                        var bao = h2 is Hop hb ? h1.Gop(hb) : h1;
+                        int truc = trucX.Count(x => x > bao.XMin && x < bao.XMax) + trucY.Count(y => y > bao.YMin && y < bao.YMax);
+                        double d = 1e6 * n + 1e3 * truc + (Math.Abs(k) + Math.Abs(v)) / _s + (nd == ten ? 0 : 1e5);
+                        if (d < diem) { diem = d; tot = n; c1Chu = a1; c2Chu = a2!; }
+                    }
                 }
+                ThuViTri(motDong, ngangHan);
+                if (tot > 0 && !motDong && r.ThietBiWc == null) ThuViTri(true, Math.Max(0, (sau - c1) / 2 - 0.5) * _s);
                 if (tot > 0 && r.ThietBiWc != null && TenPhongWc(r, coNho, tbVs) is { } gon) { c1Chu = gon; c2Chu = null!; tot = 0; }
                 // Phòng nhỏ trên hình tổng thể khổ nhỏ: chữ không lọt giữa các mã cửa thì để tên ở mặt bằng riêng của khối văn phòng.
                 if (tot > 0 && KT.VanPhong != null && !LaVp && _c.HeSoGiay != 1) continue;

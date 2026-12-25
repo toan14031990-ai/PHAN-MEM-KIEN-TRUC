@@ -345,10 +345,26 @@ namespace NhaXuong.Core.KetCau
                     t.Bx = Math.Max(Math.Max(t.Bx, bx), Tron(t.CoBx + 200, 50)); t.By = Math.Max(Math.Max(t.By, by), Tron(t.CoBy + 200, 50)); t.Coc = ds2; t.H = Math.Max(t.H, qm.DaiCocCao);
                 }
                 if (t.Loai == LoaiMongDinhVi.Bang) { t.SuonB = Math.Max(qm.BangSuonB, t.CoBy); t.SuonH = qm.BangSuonH; }
+                var loaiSoBo = t.Loai;
                 ApDungMongKhaiBao(t, l.SelectMany(y => y.Cot).ToList(), coc);
+                if (t.Loai != loaiSoBo)
+                {
+                    // Thiết kế đổi loại móng (vd sơ bộ đài cọc → móng đơn): đổi mã theo loại mới, bỏ cọc của phương án sơ bộ.
+                    t.Ma = t.Loai switch { LoaiMongDinhVi.Coc => $"ĐC{++dCoc}", LoaiMongDinhVi.Bang => $"MB{++dBang}", _ => $"M{++dDon}" };
+                    if (t.Loai != LoaiMongDinhVi.Coc) t.Coc = new List<(double X, double Y)>();
+                }
                 if (t.ZDay + t.H > t.ZMat - 100)
                     _tb.CanhBao("ketCau.diaChat.chieuSauChonMong", $"Móng {t.Ma} cao {t.H:0} mm, đáy {CaoDo(t.ZDay)}: mặt móng chạm cổ móng {CaoDo(t.ZMat)}; tăng chiều sâu chôn móng.");
-                _m.LoaiMong.Add(t);
+                // Hai nhóm sơ bộ khác nhau nhưng thiết kế ra cùng một móng: gộp thành một loại.
+                var trung = !t.DaThietKe ? null : _m.LoaiMong.FirstOrDefault(k => k.DaThietKe && k.Loai == t.Loai && (k.Bx, k.By, k.H, k.CoBx, k.CoBy, k.CotBx, k.CotBy) == (t.Bx, t.By, t.H, t.CoBx, t.CoBy, t.CotBx, t.CotBy)
+                    && k.CanCu == t.CanCu && k.CotTren.SequenceEqual(t.CotTren) && k.Coc.Count == t.Coc.Count);
+                if (trung != null)
+                {
+                    trung.SoLuong += t.SoLuong;
+                    if (t.Loai == LoaiMongDinhVi.Coc) dCoc--; else if (t.Loai == LoaiMongDinhVi.Bang) dBang--; else dDon--;
+                    t = trung;
+                }
+                else _m.LoaiMong.Add(t);
                 foreach (var y in l)
                     _m.Mong.Add(new MongDinhVi
                     {

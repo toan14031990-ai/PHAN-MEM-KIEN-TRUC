@@ -220,6 +220,9 @@ namespace NhaXuong.Core.MoHinh
         public TietDienIKhaiBao? DamChinh { get; set; }
         public TietDienIKhaiBao? DamPhu { get; set; }
         public double? DaySan { get; set; }
+        /// <summary>Khung BTCT: thép dưới (phương ngắn), thép gối trên dầm phụ của sàn đã tính; null thì theo cấu hình sơ bộ.</summary>
+        public ThepLuoiKhaiBao? ThepSanDuoi { get; set; }
+        public ThepLuoiKhaiBao? ThepSanTren { get; set; }
         /// <summary>Cột và dầm khung đỡ dốc xe (BTCT b × h), chiều dày bản dốc.</summary>
         public TietDienIKhaiBao? CotDoc { get; set; }
         public TietDienIKhaiBao? DamDoc { get; set; }

@@ -179,6 +179,19 @@ namespace NhaXuong.Structural.Btct
                     if (kq.TietDien.ContainsKey("CotHoi")) TietDien("cotHoi", kc.CotHoi);
                     if (kq.TietDien.ContainsKey("Keo")) TietDien("keo", kc.Keo);
                 }
+                // Xà gồ mái (thép) chọn theo tải gió, hoạt tải cùng lúc với khung.
+                if (kq.KhungBtct && kq.CauKien.Any(c => c.Nhom == "Xà gồ mái") && kc.XaGoMai != null) k["xaGoMai"] = Nut(kc.XaGoMai);
+                if (kq.SanXuongDay > 0 && kc.SanXuong != null)
+                {
+                    // Giữ các ô khác (dốc xe…) người dùng đã khai báo.
+                    var o = k["sanXuong"] as JsonObject ?? new JsonObject();
+                    foreach (var (ten, td) in new[] { ("damChinh", kc.SanXuong.DamChinh), ("damPhu", kc.SanXuong.DamPhu) })
+                        if (td != null) o[ten] = new JsonObject { ["b"] = td.B, ["h"] = td.H };
+                    o["daySan"] = kq.SanXuongDay;
+                    if (kq.ThepSanXuongDuoi != null) o["thepSanDuoi"] = Nut(kq.ThepSanXuongDuoi);
+                    if (kq.ThepSanXuongTren != null) o["thepSanTren"] = Nut(kq.ThepSanXuongTren);
+                    k["sanXuong"] = o;
+                }
                 if (kc.VanPhong != null && (kq.TietDien.ContainsKey("CotVanPhong") || kq.TietDien.ContainsKey("DamVanPhong") || kq.SanDay > 0))
                 {
                     var o = k["vanPhong"] as JsonObject ?? new JsonObject();

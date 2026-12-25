@@ -177,11 +177,15 @@ namespace NhaXuong.Tests
         [InlineData(MauMatTien.VachKinh, "T3T-60x90", 5, 3)]
         [InlineData(MauMatTien.MangCheo, "T3T-60x90", 5, 3)]
         [InlineData(MauMatTien.KhungCong, "T3T-30x54", 3, 2)]
+        [InlineData(MauMatTien.VachKinh, "B3T-60x90", 7, 3)]
+        [InlineData(MauMatTien.MangCheo, "B3T-60x90", 7, 3)]
         public void Nha_mau_3_tang_cua_kinh_mat_tien_du_van_phong_WC_thang(MauMatTien kieu, string ma, int soPhong, int soThang)
         {
             var ct = DungTuThongSo.Dung(ThuVienMau.MacDinh().Tim(ma)!.ThongSo).CongTrinh; ct.KienTruc!.MauMatTien = kieu;
             var kq = DungMoHinh.Dung(ct); var m = kq.MoHinh!; var kt = m.KienTruc;
-            Assert.DoesNotContain(kq.ThongBao, t => t.MucDo != NhaXuong.Core.KiemTra.MucDo.ThongTin);
+            // Khung BTCT toàn khối dài 90 m không có khe nhiệt: phần mềm phải cảnh báo, ngoài ra không cảnh báo gì khác.
+            var canhBao = kq.ThongBao.Where(t => t.MucDo != NhaXuong.Core.KiemTra.MucDo.ThongTin).Select(t => t.DuongDan).ToList();
+            Assert.Equal(ma.StartsWith("B") ? new[] { "khoiNha.kheNhiet", "khoiNha.nhip" } : new string[0], canhBao);
             var mt = MatTien.Dung(m, Chuan)!; Assert.Equal(kieu, mt.Mau); Assert.Equal("1", mt.Truc);
             // Mặt tiền: cửa kính mở ra ngoài, không còn cửa cuốn; cửa cuốn ở hông và phía sau.
             var loiVao = Assert.Single(kt.Cua, c => c.LaLoiVao && c.LaCuaDi);
