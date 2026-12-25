@@ -56,6 +56,11 @@ namespace NhaXuong.SketchUp
             }
             sb.Append("]\nTAG_TAT_SAN = [").Append(string.Join(",", c.NhanTatSan.Select(Q)));
             int phut = (int)Math.Round(c.Nang.Gio * 60);
+            // Quay video: [tâm x, y, z, bán trục a, b, cao độ mắt, góc đầu (rad), chiều, góc mở]; bước dựng: [tên, tag bật, tag tắt]
+            sb.Append("]\nQUAY = [");
+            if (c.QuayVideo is { } q) sb.Append(string.Join(",", new[] { q.Tam.X, q.Tam.Y, q.Tam.Z, q.A, q.B, q.Cao, q.Goc, q.Chieu, q.GocMo }.Select(S)));
+            sb.Append("]\nBUOC_DUNG = [\n");
+            foreach (var b in c.BuocDung) sb.Append('[').Append(Q(b.Ten)).Append(",[").Append(string.Join(",", b.Them.Select(Q))).Append("],[").Append(string.Join(",", b.Bot.Select(Q))).Append("]],\n");
             sb.Append($"]\nNANG = [{c.Nang.Thang},{phut / 60},{phut % 60},{S(c.Nang.Bac)}]\nend\n\n").Append(Ma());
             return sb.ToString();
         }
@@ -76,12 +81,13 @@ namespace NhaXuong.SketchUp
             });
         }
 
-        private static string Ma()
+        /// <summary>Mã Ruby đi kèm. Tệp dựng mô hình đứng sau vì dòng cuối của nó chạy luôn.</summary>
+        private static string Ma() => string.Concat(new[] { "quay_video.rb", "dung_mo_hinh.rb" }.Select(ten =>
         {
-            using var s = typeof(GhiRuby).Assembly.GetManifestResourceStream("NhaXuong.SketchUp.dung_mo_hinh.rb") ?? throw new InvalidOperationException("Thiếu dung_mo_hinh.rb.");
+            using var s = typeof(GhiRuby).Assembly.GetManifestResourceStream("NhaXuong.SketchUp." + ten) ?? throw new InvalidOperationException($"Thiếu {ten}.");
             using var r = new StreamReader(s, Encoding.UTF8);
             return r.ReadToEnd().Replace("\r\n", "\n");
-        }
+        }));
 
         private static void Vong(StringBuilder sb, List<Diem3> v)
         {

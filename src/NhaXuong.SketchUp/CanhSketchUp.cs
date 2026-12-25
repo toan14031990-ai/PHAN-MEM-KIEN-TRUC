@@ -64,6 +64,16 @@ namespace NhaXuong.SketchUp
     /// <summary>Góc nhìn đặt sẵn (scene): mắt, đích, góc mở đứng (độ), các tag tắt và các tag tắt sẵn được bật trong góc này.</summary>
     public sealed record GocNhinSk(string Ten, Diem3 Mat, Diem3 Dich, double GocMo, string[] AnNhan, string[] HienNhan);
 
+    /// <summary>Một bước dựng dần: các tag bật thêm và các tag tắt đi từ bước này.</summary>
+    public sealed record BuocDungSk(string Ten, string[] Them, string[] Bot);
+
+    /// <summary>Đường máy quay quanh nhà: bầu dục tâm Tam (cũng là điểm nhìn), bán trục A theo X, B theo Y, cao độ mắt Cao; Goc: góc bắt đầu (rad); Chieu: +1 ngược chiều kim đồng hồ.</summary>
+    public sealed record QuayVideoSk(Diem3 Tam, double A, double B, double Cao, double Goc, int Chieu, double GocMo)
+    {
+        /// <summary>Vị trí mắt ở phần k (0..1) của vòng.</summary>
+        public Diem3 Mat(double k) { double g = Goc + Chieu * 2 * Math.PI * k; return new Diem3(Tam.X + A * Math.Cos(g), Tam.Y + B * Math.Sin(g), Cao); }
+    }
+
     /// <summary>Cảnh SketchUp: vật liệu, khuôn component, bản sao. Hai bộ ghi (.dae, .rb) đọc cùng một cảnh nên ra cùng một mô hình.</summary>
     public sealed class CanhSketchUp
     {
@@ -77,6 +87,8 @@ namespace NhaXuong.SketchUp
         public List<string> ChuaXuat { get; } = new();
 
         public List<GocNhinSk> GocNhin { get; } = new();
+        public List<BuocDungSk> BuocDung { get; } = new();
+        public QuayVideoSk? QuayVideo { get; set; }
         /// <summary>Giờ đặt nắng (giờ địa phương) và tháng, chọn để mặt tiền có nắng; hướng bắc (độ, thuận chiều kim đồng hồ từ trục Y).</summary>
         public (int Thang, double Gio, double Bac) Nang { get; set; } = (12, 9, 0);
 

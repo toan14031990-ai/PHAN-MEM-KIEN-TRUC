@@ -336,6 +336,31 @@ namespace NhaXuong.Tests
             Assert.Equal(210, chot.X, 3); Assert.Equal(32, chot.Y, 3); Assert.Equal(110, chot.Z, 3); Assert.Equal(de.DaY - 110, chot.DaY, 3);
         }
 
+        [Theory]
+        [InlineData("mau1_thep_1nhip_24x72.json", false)]
+        [InlineData("mau3_btct_18x54_van_phong.json", false)]
+        [InlineData("mau4_thep_3tang_70x180.json", true)]
+        [InlineData(Mau2Tang, true)]
+        public void Quay_video_ca_vong_thay_tron_nha_va_dung_dan_du_tag(string tep, bool canhQuan)
+        {
+            var c = DungCanh.Dung(Dung(tep, ct => (ct.KienTruc ??= new()).CanhQuan = canhQuan));
+            var q = c.QuayVideo!;
+            var nha = c.BanSao.Where(b => b.Nhan is "Tôn mái" or "Tôn tường" or "Tường bao" or "Cột").SelectMany(b => b.Khuon.Khoi.SelectMany(h => h.Mat).SelectMany(f => f.Vong).Select(b.Ra)).Where(p => p.Z >= -200).ToList();
+            for (int i = 0; i < 36; i++) Assert.True(DungCanh.ThayTron(q, i / 36.0, nha), $"góc {i * 10}: nhà ra ngoài khung hình");
+            Assert.True((q.Mat(0) - q.Mat(1)).DoDai < 1);
+            // Mỗi tag hiện ở đúng một bước; hết các bước thì chỉ còn phần chìm và hình cắt là tắt.
+            var tag = c.BanSao.Select(b => b.Nhan).Distinct().Where(t => t != "Cọc" && !c.NhanTatSan.Contains(t)).ToList();
+            var them = c.BuocDung.SelectMany(b => b.Them).ToList();
+            Assert.Equal(tag.OrderBy(t => t, StringComparer.Ordinal), them.OrderBy(t => t, StringComparer.Ordinal));
+            Assert.All(c.BuocDung.SelectMany(b => b.Bot), t => Assert.True(t is "Móng" or "Chân cột, bu lông neo" or "Cọc"));
+            // Cọc không bao giờ hiện khi quay và ở các góc nhìn sẵn.
+            if (c.BanSao.Any(b => b.Nhan == "Cọc")) { Assert.Contains("Cọc", c.BuocDung[0].Bot); Assert.All(c.GocNhin, g => Assert.Contains("Cọc", g.AnNhan)); }
+            Assert.Equal("Móng", c.BuocDung[0].Ten);
+            Assert.Contains("Tôn mái", c.BuocDung[c.BuocDung.Count - (canhQuan ? 2 : 1)].Them);
+            string rb = GhiRuby.Ghi(c);
+            Assert.True(rb.IndexOf("QuayVideo", StringComparison.Ordinal) < rb.LastIndexOf("UI.start_timer(1, false)", StringComparison.Ordinal));
+        }
+
         [Fact]
         public void San_thap_hon_nen_200_va_ram_doc_len_dung_mat_nen()
         {

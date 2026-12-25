@@ -204,6 +204,8 @@ module NhaXuongDung
       end
     end
     tin += " Có #{loi} mặt không dựng được." if loi > 0
+    QuayVideo.them_thuc_don
+    tin += "\n\nQuay video xoay quanh nhà: thực đơn Extensions > NT quay video." unless NhaXuongDuLieu::QUAY.empty?
     UI.messagebox(tin)
   end
 end
