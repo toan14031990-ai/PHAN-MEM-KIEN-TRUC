@@ -282,7 +282,7 @@ namespace NhaXuong.Drawing.BanVe
                 double cao = _tuong.Select(w => w.CaoXay).DefaultIfEmpty(0).Max();
                 bool xay = g.First().Loai == "XAY" && g.First().Bien.Max(p => p.Y) <= cao + 1;
                 if (xay) GhiChu($"TƯỜNG XÂY {(g.Key.Contains("block") ? "BLOCK" : "GẠCH")}, {(_tuong.All(w => w.CaoXay <= 0 || w.CaoXay >= ZTuong((U(w.Dau) + U(w.Cuoi)) / 2)) ? "XÂY TỚI MÁI" : $"CAO {cao:0}MM")}\n{_c.MatDung.GhiChuTrat}", dich, ViTriGhiChu.Duoi);
-                else GhiChu(g.First().Loai == "TON" ? $"TƯỜNG {g.Key}" : g.Key, dich, ViTriGhiChu.Tren);
+                else GhiChu(g.First().Loai is "TON" or "PANEL" ? $"TƯỜNG {g.Key}" : g.Key, dich, ViTriGhiChu.Tren);
             }
             if (mai.ChanMai is { } c0)
             {

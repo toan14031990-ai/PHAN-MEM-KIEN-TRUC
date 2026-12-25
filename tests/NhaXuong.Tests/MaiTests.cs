@@ -384,7 +384,7 @@ namespace NhaXuong.Tests
             Assert.All(ds, to => Assert.DoesNotContain(to.ThucThe, t => t.Lop == "KT-THANGSAT" && t is not ChenKhoi));
             Assert.Contains(mai.ThucThe.OfType<Chu>(), x => x.NoiDung.StartsWith("ỐNG THOÁT NƯỚC MÁI"));
             var maCua = m.KienTruc.Cua.Select(x => x.Ma).ToHashSet();
-            var tieuDe = new[] { "TƯỜNG TÔN", "TƯỜNG XÂY GẠCH, CAO 1500MM" };
+            var tieuDe = new[] { "TƯỜNG PANEL EPS", "TƯỜNG XÂY GẠCH, CAO 1100MM" };
             foreach (var to in ds.Skip(1).Take(4))
             {
                 var chu = to.ThucThe.OfType<Chu>().Select(x => x.NoiDung).ToList();

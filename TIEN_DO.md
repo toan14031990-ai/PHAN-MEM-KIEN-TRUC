@@ -1219,3 +1219,9 @@ Gốc: nhánh PR 46 (`claude/project-thread-7a69is`, gồm bản 0.17.2 và tran
 - Test: DuToan.MoHinh 48 (thêm 5: xuất không bảng giá, sheet diễn giải, thiết bị vệ sinh, cầu thang tính tay, hàm lượng sàn tầng),
   DuToan 253, Core/Drawing 551: đều đạt. Excel 3 mẫu tính lại bằng LibreOffice: 1.682 / 2.308 / 2.454 công thức, 0 lỗi.
 - Chưa: chưa chạy thử nút trên AutoCAD thật (ClosedXML/OpenXml lần đầu vào gói plugin); phần cơ điện; dầm chiếu nghỉ, limông BTCT tách riêng.
+
+## Tường bao mặc định: xây 1100 + panel (25/12/2026)
+
+- Mặc định mới (`tuongBaoMacDinh` trong `kien_truc.json`): phần xây cao 1100, phía trên là panel EPS dày 50 tới mái. Trước đây xây 1500, phía trên tôn 0,45.
+- Áp dụng cho nhà mới, mẫu thư viện, mô tả bằng chữ và mặt tường thêm riêng. Phương án đã lưu có ghi số tường thì giữ số đó; tệp cũ để trống ô tường bao thì theo mặc định mới.
+- Cửa sổ dọc nhà tự bố trí hạ theo đỉnh tường xây (bậu 1100); nhà cao 8 m nay đủ chỗ cho thêm hàng louver giữa hai hàng cửa sổ, giống bản mẫu.

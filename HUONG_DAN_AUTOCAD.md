@@ -109,7 +109,7 @@ phần mềm tự chọn và ghi cỡ đang dùng bên cạnh. Nút **Thông s�
 Bên phải là **tờ tổng hợp**: mặt bằng, mặt đứng dọc, mặt đứng đầu hồi và mặt cắt ngang trên cùng một tờ. Sửa số ở bên trái là cả bốn hình vẽ lại.
 Nhà nhiều tầng: chọn mặt bằng từng tầng ở ô **Xem trước**; các hình riêng lẻ khác (mặt cắt dọc, mặt bằng mái…) cũng ở đó.
 
-**Tường bao ngoài**: nhập chiều dày × chiều cao phần xây (mặc định 220 × 1500), rồi chọn phía trên là **Tôn** hoặc **Panel**.
+**Tường bao ngoài**: nhập chiều dày × chiều cao phần xây (mặc định 220 × 1100), rồi chọn phía trên là **Tôn** hoặc **Panel** (mặc định panel EPS dày 50).
 
 ![Hộp thoại](mau/ket_qua_moc13/01_mau_mo_ta.png)
 
