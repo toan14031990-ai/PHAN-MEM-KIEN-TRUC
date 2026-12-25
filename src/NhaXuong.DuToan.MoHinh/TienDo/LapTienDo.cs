@@ -288,7 +288,7 @@ namespace NhaXuong.DuToan.MoHinh.TienDo
                     if (!du(t.ChiKhi)) continue;
                     var tc = ch.CongViec.First(x => x.Ma == t.Ma);
                     var p = Tim(tc, tang, t.Tang);
-                    if (p == null) { if (t.Tang is not ("truoc" or "sau") && daQua.Add(tc.Ma)) Noi(tc, tang, true); continue; }
+                    if (p == null) { if (t.Tang == null && daQua.Add(tc.Ma)) Noi(tc, tang, true); continue; }
                     // Việc chung cả nhà đứng sau việc chia tầng: bắt đầu theo tầng trên cùng, nhưng chỉ xong khi mọi tầng đã xong.
                     if (tang == null && t.Tang == null && p.Tang != null && t.Ss == null)
                         foreach (var q in viec.Values.Where(q => q.Ma == tc.Ma && q != p).OrderBy(q => q.Tang))
