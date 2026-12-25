@@ -231,6 +231,10 @@ namespace NhaXuong.Core.KetCau
             if (_m.GiangMaiDs.Count > 0) ds.Add(new DongThepHinh("Mái", "Giằng mái", _m.GiangMai.Ten, _m.GiangMaiDs.Count, Math.Round(_m.GiangMaiDs.Average(x => x.ChieuDai)), _m.GiangMai.KgM));
             foreach (var g in _m.ThanhChongDs.GroupBy(x => x.Loai))
                 ds.Add(new DongThepHinh("Mái", Viet(g.Key.ToLowerInvariant()), _m.ThanhChong.Ten, g.Count(), Math.Round(g.Average(x => x.ChieuDai)), _m.ThanhChong.KgM));
+            // Các nóc gió giống nhau (nhà nhiều nóc) gộp một dòng.
+            foreach (var g in _m.NocGio.SelectMany(n => n.ThongKe()).GroupBy(d => (d.CauKien, d.TietDien, L: d.SoLuong == 1 ? 0 : d.DaiMotCk)))
+                ds.Add(g.Key.L == 0 ? g.First() with { DaiMotCk = g.Sum(d => d.DaiMotCk) } : g.First() with { SoLuong = g.Sum(d => d.SoLuong) });
+            if (_m.ChanMai != null) ds.AddRange(_m.ChanMai.ThongKe());
             ds.Add(new DongThepHinh("Tường", "Xà gồ tường (ΣL)", _m.XaGoTuong.Ten, 1, _m.XaGoTuongDs.Sum(x => x.S1 - x.S0), _m.XaGoTuong.KgM));
             foreach (var g in _m.GiangCotDs.GroupBy(x => x.TietDien.Ten))
                 ds.Add(new DongThepHinh("Tường", "Giằng cột", g.Key, g.Count(), Math.Round(g.Average(x => x.ChieuDai)), g.First().TietDien.KgM));
@@ -239,7 +243,11 @@ namespace NhaXuong.Core.KetCau
                 var c = t.ChanCot!;
                 int sl = t.SoLuong * t.CotTren.Count;
                 ds.Add(new DongThepHinh("Chân cột", $"Bản đế ({t.Ma})", $"PL{c.BanDeDay:0}x{c.BanDeX:0}x{c.BanDeY:0}", sl, 1000, c.BanDeX * c.BanDeY * c.BanDeDay * 7.85e-6));
-                ds.Add(new DongThepHinh("Chân cột", $"Bu lông neo ({t.Ma})", $"M{c.DuongKinh:0} L={c.ChieuDaiNeo + 150:0}", sl * c.SoBuLong, c.ChieuDaiNeo + 150, 0.00617 * c.DuongKinh * c.DuongKinh));
+                double vuon = Math.Max(0, (c.BanDeH - (c.Xoay ? t.CotBx : t.CotBy)) / 2);
+                if (c.SuonNgang.Count > 0 && vuon > 0) ds.Add(new DongThepHinh("Chân cột", $"Sườn đế ({t.Ma})", $"PL{c.SuonDay:0}x{vuon:0}x{c.SuonCao:0}", sl * 2 * c.SuonNgang.Count, 1000, vuon * c.SuonCao * c.SuonDay * 7.85e-6));
+                if (c.SoSuonBung > 0) ds.Add(new DongThepHinh("Chân cột", $"Sườn bụng chân cột ({t.Ma})", $"PL{c.SuonDay:0}x{c.BanDeB / 2:0}x{c.SuonCao:0}", sl * 2 * c.SoSuonBung, 1000, c.BanDeB / 2 * c.SuonCao * c.SuonDay * 7.85e-6));
+                if (c.CoChot) ds.Add(new DongThepHinh("Chân cột", $"Chốt chịu cắt ({t.Ma})", $"PL{c.ChotDay:0}x{c.ChotRong:0}x{c.ChotCao:0}", sl, 1000, c.ChotRong * c.ChotCao * c.ChotDay * 7.85e-6));
+                ds.Add(new DongThepHinh("Chân cột", $"Bu lông neo ({t.Ma})", $"M{c.DuongKinh:0} L={c.DaiThanhNeo:0}", sl * c.SoBuLong, c.DaiThanhNeo, 0.00617 * c.DuongKinh * c.DuongKinh));
             }
         }
 

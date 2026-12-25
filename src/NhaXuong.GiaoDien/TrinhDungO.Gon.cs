@@ -28,6 +28,7 @@ namespace NhaXuong.GiaoDien
             // Khối kiến trúc để trống thì tạo rỗng, kết quả như chưa khai (như các trang "hiện sẵn").
             var ct = _pa.CongTrinh;
             ct.KienTruc ??= new KienTruc();
+            ct.KienTruc.Mai ??= new MaiKhaiBaoKt(); // để hiện được ô tường chắn mái
             KichThuocCoBan.DienTuongBao(ct);
             var cu = KichThuocCoBan.SoTuongBao(ct);
             _pa.TruocKhiBao = () =>
@@ -93,7 +94,7 @@ namespace NhaXuong.GiaoDien
                     var n = goc.Tim(dd);
                     if (n == null || !n.LaODon) continue; // thuộc phần đang tắt (vd chưa có văn phòng)
                     dau ??= n;
-                    o = n.KieuDuLieu == typeof(LoaiTamBaoChe) ? DungOTonPanel(n) : DungO(n);
+                    o = dd == KichThuocCoBan.NocGio ? DungONocGio() : dd == KichThuocCoBan.ChanMai ? DungOChanMai() : dd == KichThuocCoBan.MatTien ? DungOMatTien() : dd == KichThuocCoBan.TuongXenKe ? DungOXenKe() : n.KieuDuLieu == typeof(LoaiTamBaoChe) ? DungOTonPanel(n) : DungO(n);
                     tenDau = tenDau == "" ? n.Nhan : tenDau; donVi = n.DonVi;
                     tip = n.GoiY + (n.CoTheTrong ? "\nĐể trống = phần mềm tự chọn." : "");
                 }
@@ -146,6 +147,67 @@ namespace NhaXuong.GiaoDien
             }
             Nut("Tôn", false); Nut("Panel", true);
             return hang;
+        }
+
+        /// <summary>Chọn một trong hai: có hoặc không có nóc gió.</summary>
+        private FlowLayoutPanel DungONocGio()
+        {
+            var hang = new FlowLayoutPanel { AutoSize = true, WrapContents = false };
+            foreach (var (ten, co) in new[] { ("Có", true), ("Không", false) })
+            {
+                var r = new OTron { Text = ten, Margin = new Padding(3, 4, 14, 3), Checked = KichThuocCoBan.CoNocGio(_pa.CongTrinh) == co };
+                r.CheckedChanged += (_, _) =>
+                {
+                    if (!r.Checked || KichThuocCoBan.CoNocGio(_pa.CongTrinh) == co) return;
+                    KichThuocCoBan.DatNocGio(_pa.CongTrinh, co);
+                    _pa.DanhDauDaSua();
+                };
+                hang.Controls.Add(r);
+            }
+            return hang;
+        }
+
+        /// <summary>Ô tích có / không tường chắn mái.</summary>
+        private CheckBox DungOChanMai()
+        {
+            var o = new CheckBox { Text = "Có", AutoSize = true, Checked = KichThuocCoBan.CoChanMai(_pa.CongTrinh) };
+            o.CheckedChanged += (_, _) =>
+            {
+                if (KichThuocCoBan.CoChanMai(_pa.CongTrinh) == o.Checked) return;
+                KichThuocCoBan.DatChanMai(_pa.CongTrinh, o.Checked);
+                _pa.DanhDauDaSua();
+            };
+            return o;
+        }
+
+        /// <summary>Chọn mẫu mặt tiền hoặc để tường trơn.</summary>
+        private ComboBox DungOMatTien()
+        {
+            var o = new ComboBox { DropDownStyle = ComboBoxStyle.DropDownList };
+            o.Items.AddRange(new object[] { "Mẫu 1: vách kính viền màu", "Mẫu 2: mảng chéo", "Mẫu 3: khung cổng", "Không trang trí" });
+            int DangChon() => !KichThuocCoBan.CoMatTien(_pa.CongTrinh) ? 3 : (int)(_pa.CongTrinh.KienTruc?.MauMatTien ?? MauMatTien.VachKinh);
+            o.SelectedIndex = DangChon();
+            o.SelectedIndexChanged += (_, _) =>
+            {
+                if (o.SelectedIndex < 0 || o.SelectedIndex == DangChon()) return;
+                KichThuocCoBan.DatMatTien(_pa.CongTrinh, o.SelectedIndex != 3);
+                if (o.SelectedIndex != 3) _pa.CongTrinh.KienTruc!.MauMatTien = (MauMatTien)o.SelectedIndex;
+                _pa.DanhDauDaSua();
+            };
+            return o;
+        }
+
+        /// <summary>Ô tích có / không phối tường dọc nhà hai màu xen kẽ.</summary>
+        private CheckBox DungOXenKe()
+        {
+            var o = new CheckBox { Text = "Có", AutoSize = true, Checked = KichThuocCoBan.CoXenKe(_pa.CongTrinh) };
+            o.CheckedChanged += (_, _) =>
+            {
+                if (KichThuocCoBan.CoXenKe(_pa.CongTrinh) == o.Checked) return;
+                KichThuocCoBan.DatXenKe(_pa.CongTrinh, o.Checked);
+                _pa.DanhDauDaSua();
+            };
+            return o;
         }
 
         private TextBox DungOKichThuoc(string dd)

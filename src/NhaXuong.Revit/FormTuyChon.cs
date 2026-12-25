@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Drawing;
 using System.Windows.Forms;
 using NhaXuong.Revit.KeHoach;
+using NhaXuong.Core;
 
 namespace NhaXuong.Revit
 {
@@ -16,7 +17,7 @@ namespace NhaXuong.Revit
 
         public FormTuyChon(string tenTep, bool laKeHoach)
         {
-            Text = "NhaXuong – dựng mô hình Revit";
+            Text = TenPhanMem.Ten + " – dựng mô hình Revit – " + TenPhanMem.LienHe;
             FormBorderStyle = FormBorderStyle.FixedDialog;
             StartPosition = FormStartPosition.CenterScreen;
             MaximizeBox = MinimizeBox = false;

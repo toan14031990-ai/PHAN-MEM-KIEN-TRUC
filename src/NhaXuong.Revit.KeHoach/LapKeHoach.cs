@@ -37,12 +37,12 @@ namespace NhaXuong.Revit.KeHoach
         public static bool CoDung(TuyChonKeHoach tc, NhomPhanTu n) => n switch
         {
             NhomPhanTu.Cot or NhomPhanTu.CotHoi or NhomPhanTu.CotVanPhong => tc.Cot,
-            NhomPhanTu.Keo => tc.Keo,
+            NhomPhanTu.Keo or NhomPhanTu.KhungNocGio => tc.Keo,
             NhomPhanTu.DamCauTruc or NhomPhanTu.ChanCuoiRay => tc.DamCauTruc,
             NhomPhanTu.DamVanPhong => tc.DamVanPhong,
             NhomPhanTu.DamSanXuong => tc.DamVanPhong,
             NhomPhanTu.GiangMong => tc.GiangMong,
-            NhomPhanTu.XaGoMai => tc.XaGoMai,
+            NhomPhanTu.XaGoMai or NhomPhanTu.XaGoNocGio => tc.XaGoMai,
             NhomPhanTu.XaGoTuong => tc.XaGoTuong,
             NhomPhanTu.ThanhChongXaGo => tc.ThanhChongXaGo,
             NhomPhanTu.GiangMai => tc.GiangMai,
@@ -52,7 +52,7 @@ namespace NhaXuong.Revit.KeHoach
             NhomPhanTu.NenXuong or NhomPhanTu.SanVanPhong or NhomPhanTu.SanXuong => tc.San,
             NhomPhanTu.BanDocXe or NhomPhanTu.DamDocXe => tc.San,
             NhomPhanTu.CotDocXe => tc.Cot,
-            NhomPhanTu.MaiTon => tc.Mai,
+            NhomPhanTu.MaiTon or NhomPhanTu.TonNocGio => tc.Mai,
             NhomPhanTu.Mong => tc.Mong || tc.CoMong,
             NhomPhanTu.Coc => tc.Coc,
             NhomPhanTu.CuaDi or NhomPhanTu.CuaSo => tc.Cua && tc.Tuong,
@@ -84,6 +84,9 @@ namespace NhaXuong.Revit.KeHoach
             NhomPhanTu.NenXuong => "KT-NEN",
             NhomPhanTu.SanVanPhong => "KC-SAN-VP",
             NhomPhanTu.MaiTon => "KT-MAI",
+            NhomPhanTu.KhungNocGio => "KC-NOC-GIO",
+            NhomPhanTu.XaGoNocGio => "KC-XA-GO-NOC-GIO",
+            NhomPhanTu.TonNocGio => "KT-NOC-GIO",
             NhomPhanTu.Mong => "KC-MONG",
             NhomPhanTu.Coc => "KC-COC",
             _ => "KT-CUA",
@@ -411,12 +414,18 @@ namespace NhaXuong.Revit.KeHoach
 
         private void ThemMai(MatMai3D m)
         {
-            _k.Mai.Add(new MaiRevit
+            // Mái có họng nóc gió dựng thành nhiều mái chữ nhật (mỗi mái một cạnh định dốc), phần đầu giữ mã của phần tử IFC.
+            int i = 0;
+            foreach (var q in m.PhanDac())
             {
-                Ma = m.Ma, LoaiMai = $"NX Mái {m.VatLieu} {S(m.Day)}", VatLieu = "NX Tôn", Day = m.Day,
-                X0 = R(m.X0), X1 = R(m.X1), Y0 = R(m.Y0), Y1 = R(m.Y1), ThapOY0 = m.Z0 <= m.Z1, DoDoc = Math.Round(m.DoDoc / 100, 6),
-                ZMatThap = R(Math.Min(m.Z0, m.Z1)), ZMatCao = R(Math.Max(m.Z0, m.Z1)), Muc = Muc(m, Math.Min(m.Z0, m.Z1) - m.Day),
-            });
+                double za = m.ZTai(q.Y0), zb = m.ZTai(q.Y1);
+                _k.Mai.Add(new MaiRevit
+                {
+                    Ma = i++ == 0 ? m.Ma : $"{m.Ma}/P{i}", LoaiMai = $"NX Mái {m.VatLieu} {S(m.Day)}", VatLieu = "NX Tôn", Day = m.Day, Nhom = TenNhom(m.Nhom),
+                    X0 = R(q.X0), X1 = R(q.X1), Y0 = R(q.Y0), Y1 = R(q.Y1), ThapOY0 = m.Z0 <= m.Z1, DoDoc = Math.Round(m.DoDoc / 100, 6),
+                    ZMatThap = R(Math.Min(za, zb)), ZMatCao = R(Math.Max(za, zb)), Muc = Muc(m, Math.Min(za, zb) - m.Day),
+                });
+            }
         }
 
         private void GhiChuChung()

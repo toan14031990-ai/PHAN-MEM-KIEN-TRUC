@@ -31,6 +31,8 @@ namespace NhaXuong.Core.NhapNhanh
         public double? CaoDoDinhCot { get; set; }
         public double? DoDocMai { get; set; }
         public bool? CuaTroi { get; set; }
+        /// <summary>Tường chắn mái bốn mặt nhà. Trống = có.</summary>
+        public bool? TuongChanMai { get; set; }
 
         /// <summary>Sức nâng cầu trục, tấn. 0 = không có cầu trục.</summary>
         public double? SucNangCauTruc { get; set; }
@@ -72,6 +74,7 @@ namespace NhaXuong.Core.NhapNhanh
             CaoDoDinhCot = tren.CaoDoDinhCot ?? CaoDoDinhCot,
             DoDocMai = tren.DoDocMai ?? DoDocMai,
             CuaTroi = tren.CuaTroi ?? CuaTroi,
+            TuongChanMai = tren.TuongChanMai ?? TuongChanMai,
             SucNangCauTruc = tren.SucNangCauTruc ?? SucNangCauTruc,
             SoCauTrucMoiNhip = tren.SoCauTrucMoiNhip ?? SoCauTrucMoiNhip,
             NhipCoCauTruc = tren.NhipCoCauTruc ?? NhipCoCauTruc,
@@ -100,7 +103,8 @@ namespace NhaXuong.Core.NhapNhanh
             ("buoc", "Bước cột (m)", M(Buoc)),
             ("caoDoDinhCot", "Cao độ đỉnh cột (m)", M(CaoDoDinhCot)),
             ("doDocMai", "Độ dốc mái (%)", So(DoDocMai)),
-            ("cuaTroi", "Cửa trời", CuaTroi == null ? null : CuaTroi.Value ? "có" : "không"),
+            ("cuaTroi", "Nóc gió", CuaTroi == null ? null : CuaTroi.Value ? "có" : "không"),
+            ("tuongChanMai", "Tường chắn mái", TuongChanMai == null ? null : TuongChanMai.Value ? "có" : "không"),
             ("sucNangCauTruc", "Cầu trục (T)", SucNangCauTruc == null ? null : SucNangCauTruc.Value <= 0 ? "không" : So(SucNangCauTruc)),
             ("soCauTrucMoiNhip", "Số cầu trục mỗi nhịp", SoCauTrucMoiNhip?.ToString()),
             ("nhipCoCauTruc", "Nhịp có cầu trục", NhipCoCauTruc == null ? null : string.Join(", ", NhipCoCauTruc)),

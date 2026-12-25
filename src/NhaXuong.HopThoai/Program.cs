@@ -8,6 +8,7 @@ using NhaXuong.Core.GiaoDien;
 using NhaXuong.Drawing.BoGhi;
 using NhaXuong.GiaoDien;
 using NhaXuong.UngDung;
+using NhaXuong.Core;
 
 namespace NhaXuong.HopThoai
 {
@@ -58,11 +59,13 @@ namespace NhaXuong.HopThoai
                 return 0;
             }
 
+            if (args.Contains("--tai-khoan")) { CongTaiKhoan.XemTaiKhoan(h => h.ShowDialog()); return 0; }
+            if (!CongTaiKhoan.ChoPhep(h => h.ShowDialog())) return 0;
             if (f.ShowDialog() != DialogResult.OK) return 0;
             using var d = new SaveFileDialog { Filter = "Bản vẽ DXF (*.dxf)|*.dxf", FileName = (pa.CongTrinh.ThongTin.MaHoSo is { Length: > 0 } m ? m : "nha_xuong") + ".dxf" };
             if (d.ShowDialog() != DialogResult.OK) return 0;
             var kq = LapBoBanVe.Lap(pa.CongTrinh, f.TuyChon);
-            if (!kq.ThanhCong) { MessageBox.Show(string.Join("\n", kq.ThongBao.Select(x => x.ToString())), "NHÀ XƯỞNG", MessageBoxButtons.OK, MessageBoxIcon.Error); return 2; }
+            if (!kq.ThanhCong) { MessageBox.Show(string.Join("\n", kq.ThongBao.Select(x => x.ToString())), TenPhanMem.Ten, MessageBoxButtons.OK, MessageBoxIcon.Error); return 2; }
             // Mỗi bộ một tệp DXF đầy đủ, mỗi tờ một layout: <tên>_KIEN-TRUC.dxf (BIA, KT-01…) và <tên>_KET-CAU.dxf (BIA, KC-01…).
             var ds = new System.Collections.Generic.List<string>();
             foreach (var bo in kq.Bo)
@@ -72,7 +75,7 @@ namespace NhaXuong.HopThoai
                 new BoGhiHoSoDxf().Ghi(bo.Bo, kq.Chuan, p, true);
                 ds.Add($"{p}  ({bo.Bo.To.Count} layout{(bo.LoiTuKiemTra.Count > 0 ? $", tự kiểm tra: {bo.LoiTuKiemTra.Count} vấn đề" : "")})");
             }
-            MessageBox.Show("Đã xuất:\n" + string.Join("\n", ds) + "\n\nMở bằng AutoCAD, lưu thành DWG nếu cần.", "NHÀ XƯỞNG", MessageBoxButtons.OK, MessageBoxIcon.Information);
+            MessageBox.Show("Đã xuất:\n" + string.Join("\n", ds) + "\n\nMở bằng AutoCAD, lưu thành DWG nếu cần.", TenPhanMem.Ten, MessageBoxButtons.OK, MessageBoxIcon.Information);
             return 0;
         }
     }

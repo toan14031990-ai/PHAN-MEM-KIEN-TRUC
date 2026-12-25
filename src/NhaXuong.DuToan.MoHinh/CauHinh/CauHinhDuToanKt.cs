@@ -45,6 +45,11 @@ namespace NhaXuong.DuToan.MoHinh.CauHinh
             public bool SonXaGo { get; set; }
             /// <summary>Đoạn đập đầu cọc để ngàm vào đài, mm.</summary>
             public double DoanPhaDauCocMm { get; set; } = 500;
+            /// <summary>Hàm lượng cốt thép ước tính (kg/m³ bê tông) cho cấu kiện chưa có bảng thống kê thép: sàn xưởng tầng, dốc xe, cầu thang.</summary>
+            public double HamLuongThepSan { get; set; } = 100;
+            public double HamLuongThepDam { get; set; } = 160;
+            public double HamLuongThepCot { get; set; } = 180;
+            public double HamLuongThepCauThang { get; set; } = 110;
             public string Nguon { get; set; } = "";
         }
 
@@ -61,6 +66,10 @@ namespace NhaXuong.DuToan.MoHinh.CauHinh
             public string GachOpWc { get; set; } = "Ốp gạch men tường WC 300x600, vữa XM mác 75";
             /// <summary>Chỉ trừ lỗ cửa có diện tích lớn hơn ngưỡng này (m²) khi tính trát, sơn, xây.</summary>
             public double TruLoCuaToiThieuM2 { get; set; }
+            /// <summary>Lát mặt bậc, cổ bậc, chiếu nghỉ cầu thang và tam cấp.</summary>
+            public string LatBacThang { get; set; } = "Lát đá granite mặt bậc, cổ bậc, chiếu nghỉ, vữa XM mác 75";
+            /// <summary>Chiều cao vách ngăn compact buồng vệ sinh (kể cả chân), mm.</summary>
+            public double CaoVachVs { get; set; } = 2000;
             public string Nguon { get; set; } = "";
         }
 

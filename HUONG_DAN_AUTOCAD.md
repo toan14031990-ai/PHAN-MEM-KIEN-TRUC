@@ -1,4 +1,4 @@
-# Plugin AutoCAD NHÀ XƯỞNG – hướng dẫn build, cài đặt, sử dụng (mốc 13)
+# Plugin AutoCAD ARCHITECTURAL DESIGN - NT – hướng dẫn build, cài đặt, sử dụng (mốc 13)
 
 Lệnh **NHAXUONG** trong AutoCAD mở hộp thoại nhập liệu tiếng Việt, rồi vẽ thẳng **bộ hồ sơ kiến trúc** (và tuỳ chọn **bộ kết cấu**)
 vào bản vẽ đang mở: hình ở model space đúng kích thước thật, mỗi tờ một layout khổ giấy thật có khung tên và viewport đúng tỷ lệ.
@@ -36,7 +36,7 @@ Kết quả:
 
 ```
 dist\NhaXuong.bundle\PackageContents.xml          gói tự nạp (Autoloader) cho R25.0–R26.0
-dist\NhaXuong.bundle\Contents\NhaXuong.AutoCAD.dll   plugin + thư viện (Core, Drawing, Structural, UngDung, GiaoDien, netDxf, PDFsharp…)
+dist\NhaXuong.bundle\Contents\<bản>\R21 | R25\NhaXuong.AutoCAD.dll   plugin + thư viện (Core, Drawing, Structural, UngDung, GiaoDien, netDxf, PDFsharp…)
 dist\NhaXuongHopThoai\NhaXuongHopThoai.exe        hộp thoại chạy độc lập (không cần AutoCAD), xuất bộ DXF
 ```
 
@@ -52,18 +52,52 @@ Gói **không** chứa DLL của AutoCAD (chỉ tham chiếu khi biên dịch).
 .\caidat.ps1 -GoBo              # gỡ
 ```
 
-Mở AutoCAD: dòng lệnh in *"NHÀ XƯỞNG đã nạp…"*. Cài cho người dùng hiện tại thì lần đầu AutoCAD có thể hỏi về tệp chưa tin cậy
+Mở AutoCAD: dòng lệnh in *"ARCHITECTURAL DESIGN - NT … đã nạp…"*. Cài cho người dùng hiện tại thì lần đầu AutoCAD có thể hỏi về tệp chưa tin cậy
 (SECURELOAD) – chọn **Always load**. Cài cho mọi người dùng thì thư mục `%ProgramData%\Autodesk\ApplicationPlugins` là thư mục tin cậy sẵn.
 
-Không muốn cài: gõ `NETLOAD` và chọn `dist\NhaXuong.bundle\Contents\NhaXuong.AutoCAD.dll`.
+Không muốn cài: gõ `NETLOAD` và chọn `dist\NhaXuong.bundle\Contents\<bản>\R21\NhaXuong.AutoCAD.dll` (AutoCAD 2025 trở lên: `R25`). Nạp kiểu này thì không tự cập nhật.
+
+### Bộ cài gửi cho người khác và tự cập nhật
+
+Người dùng chỉ cần `NhaXuong_CaiDat.exe` (một tệp, không cần quyền quản trị, không cần .NET SDK): bấm **Cài đặt**, mở AutoCAD, gõ `NHAXUONG`.
+Gỡ trong *Settings → Apps* của Windows.
+
+- Mở AutoCAD là plugin đọc `latest.json` ở <https://github.com/toan14031990-ai/an-update/tree/main/nhaxuong> (sau đó 6 giờ hỏi lại một lần). Có bản mới
+  thì tải ngầm, đối chiếu SHA-256, đặt vào `Contents\<bản mới>` cạnh bản đang chạy. Khi AutoCAD đóng, `PackageContents.xml` được thay để trỏ sang bản
+  mới; lần mở sau chạy bản mới. Tải lỗi hay tệp hỏng thì bản cũ giữ nguyên.
+- Kho `an-update` là kho công khai dùng chung với ANDROMEDA, nên kho mã nguồn để Private vẫn cập nhật được. Ai có đường dẫn cũng tải được bộ cài, nhưng
+  phải đăng nhập mới dùng được.
+- Bộ cài và plugin thêm đúng thư mục `NhaXuong.bundle` vào danh sách tin cậy của AutoCAD (`TRUSTEDPATHS`), để AutoCAD không hỏi lại sau mỗi lần cập nhật.
+- Bộ cài chưa ký số: Windows có thể hiện *Windows protected your PC*, bấm **More info → Run anyway**.
+
+**Phát hành bản mới** (máy có .NET SDK 8, `ma_ung_dung.txt` ở thư mục gốc, và bản clone của `an-update`):
+
+```powershell
+.\phathanh.ps1 -PhienBan 0.15.0 -GhiChu "Có gì mới" -KhoPhatHanh ..\an-update        # chạy test, đóng gói, chưa đẩy lên
+.\phathanh.ps1 -PhienBan 0.15.0 -GhiChu "Có gì mới" -KhoPhatHanh ..\an-update -Day   # phát hành: các máy bắt đầu nhận bản mới
+```
+
+Máy chỉ nhận bản có số lớn hơn. Lỡ phát hành bản lỗi thì phát hành lại mã cũ với số mới lớn hơn. Bản lỗi tới mức AutoCAD không nạp được plugin thì
+máy đó không tự sửa được, phải chạy lại bộ cài; vì vậy cài thử trên một máy trước khi thêm `-Day`.
 
 ## 4. Sử dụng
 
 | Lệnh | Việc |
 |---|---|
 | `NHAXUONG` | Hộp thoại → vẽ bộ bản vẽ vào bản vẽ đang mở |
+| `NHAXUONG_TAIKHOAN` | Xem tài khoản đang dùng, hạn dùng, đăng xuất |
+| `NHAXUONG_CAPNHAT` | Xem phiên bản đang dùng, hỏi bản mới ngay |
 | `NHAXUONG_DWG` | Hộp thoại → ghi mỗi bộ ra một tệp DWG riêng (không đụng bản vẽ đang mở) |
 | `NHAXUONG_CHUAN` | Chỉ nạp layer, kiểu nét, kiểu chữ, kiểu kích thước theo chuẩn trình bày vào bản vẽ đang mở |
+
+### Đăng nhập
+
+Lần đầu gõ lệnh, phần mềm hỏi đăng nhập bằng tài khoản Google (trang mở bằng Google Chrome; máy chưa có Chrome thì phần mềm hỏi cài hoặc dùng trình duyệt khác), sau đó máy nhớ. Máy chủ và danh sách người dùng chung với
+ANDROMEDA: người mới có 10 ngày dùng thử; gia hạn, khoá từng người ở <https://an-proxy.toan14031990.workers.dev/admin>.
+
+- Khoá có tác dụng trong vòng 1 giờ (AutoCAD đang mở hỏi lại máy chủ mỗi giờ khi gõ lệnh). Mất mạng thì dùng tiếp được tối đa 3 ngày từ lần xác nhận cuối.
+- Phiên lưu ở `%APPDATA%\NhaXuong\tai_khoan.dat`, mã hoá theo tài khoản Windows.
+- Trước khi build phải có `ma_ung_dung.txt` ở thư mục gốc (giá trị `APP_TOKEN` trong `may_chu/wrangler.toml` của kho andromeda). Tệp này không đưa lên kho.
 
 ### Hộp thoại
 
@@ -75,7 +109,7 @@ phần mềm tự chọn và ghi cỡ đang dùng bên cạnh. Nút **Thông s�
 Bên phải là **tờ tổng hợp**: mặt bằng, mặt đứng dọc, mặt đứng đầu hồi và mặt cắt ngang trên cùng một tờ. Sửa số ở bên trái là cả bốn hình vẽ lại.
 Nhà nhiều tầng: chọn mặt bằng từng tầng ở ô **Xem trước**; các hình riêng lẻ khác (mặt cắt dọc, mặt bằng mái…) cũng ở đó.
 
-**Tường bao ngoài**: nhập chiều dày × chiều cao phần xây (mặc định 220 × 1500), rồi chọn phía trên là **Tôn** hoặc **Panel**.
+**Tường bao ngoài**: nhập chiều dày × chiều cao phần xây (mặc định 220 × 1100), rồi chọn phía trên là **Tôn** hoặc **Panel** (mặc định panel EPS dày 50).
 
 ![Hộp thoại](mau/ket_qua_moc13/01_mau_mo_ta.png)
 

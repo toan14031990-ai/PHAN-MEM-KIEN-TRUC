@@ -1,13 +1,14 @@
 using System;
 using System.Reflection;
 using Autodesk.Revit.UI;
+using NhaXuong.Core;
 
 namespace NhaXuong.Revit
 {
-    /// <summary>Điểm vào add-in: tạo tab "Nhà xưởng" trên ribbon với các nút dựng / xoá mô hình.</summary>
+    /// <summary>Điểm vào add-in: tạo tab mang tên phần mềm trên ribbon với các nút dựng / xoá mô hình.</summary>
     public sealed class UngDung : IExternalApplication
     {
-        public const string Tab = "Nhà xưởng";
+        public const string Tab = TenPhanMem.Ten;
 
         public Result OnStartup(UIControlledApplication app)
         {
@@ -21,7 +22,7 @@ namespace NhaXuong.Revit
             };
             var xoa = new PushButtonData("NX_XoaMoHinh", "Xoá\nphần tử NX", dll, typeof(LenhXoaMoHinh).FullName)
             {
-                ToolTip = "Xoá mọi phần tử do add-in NhaXuong tạo (Comments bắt đầu bằng \"NX:\"); giữ Level và trục.",
+                ToolTip = "Xoá mọi phần tử do phần mềm tạo (Comments bắt đầu bằng \"NX:\"); giữ Level và trục.",
             };
             panel.AddItem(dung);
             panel.AddItem(xoa);

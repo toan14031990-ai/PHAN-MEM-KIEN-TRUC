@@ -35,6 +35,19 @@ namespace NhaXuong.Core.MoHinh
         public MangXoiKhaiBao? MangXoiGiua { get; set; }
         public OngThoatNuocKhaiBao? OngThoatNuoc { get; set; }
         public List<OpTrangTriKhaiBao> OpTrangTri { get; set; } = new();
+        /// <summary>Khung cổng, lam nhôm, dải ốp, logo ở mặt tiền. Bỏ trống = có.</summary>
+        public bool? TrangTriMatTien { get; set; }
+        /// <summary>Kiểu trang trí mặt tiền.</summary>
+        public MauMatTien MauMatTien { get; set; }
+        /// <summary>Tên màu viền, khung mặt tiền (xanh lá, xanh dương, đỏ, cam…). Bỏ trống thì theo bộ phối màu.</summary>
+        public string? MauVienMatTien { get; set; }
+        /// <summary>Mô hình SketchUp có thêm đường, cây, tường rào, xe, người quanh nhà để quay hình. Mặc định không, chỉ có xưởng.</summary>
+        public bool CanhQuan { get; set; }
+        /// <summary>Tấm tường dọc nhà phối hai màu xen kẽ theo bước cột. Bỏ trống = có.</summary>
+        public bool? TuongXenKe { get; set; }
+        /// <summary>Tên hai màu của tường xen kẽ (ghi sáng, ghi đậm, xanh dương…). Bỏ trống thì theo bộ phối màu.</summary>
+        public string? MauTuongSang { get; set; }
+        public string? MauTuongDam { get; set; }
         /// <summary>Cấu tạo nền từ trên xuống, mỗi dòng một lớp. Bỏ trống thì lấy cấu hình.</summary>
         public List<string>? CauTaoNen { get; set; }
 
@@ -190,7 +203,7 @@ namespace NhaXuong.Core.MoHinh
     /// <summary>Chiều cao mặc định theo loại tường, mm. Ô trống: phần mềm tự tính (tới đáy sàn, tới mái).</summary>
     public sealed class ChieuCaoTuongKhaiBao
     {
-        /// <summary>Phần xây gạch của tường bao ở các mặt không khai báo riêng, tính từ nền; phía trên là tôn lên tới mái. 0 = không xây. Trống: theo cấu hình.</summary>
+        /// <summary>Phần xây gạch của tường bao ở các mặt không khai báo riêng, tính từ nền; phía trên là tôn hoặc panel lên tới mái. 0 = không xây. Trống: theo cấu hình.</summary>
         public double? TuongBao { get; set; }
         /// <summary>Chiều dày phần xây của tường bao, mm. Có nhập thì trục biên nằm đúng ở mặt trong tường (cột áp sát tường). Trống: theo cấu hình.</summary>
         public double? DayTuongBao { get; set; }
@@ -237,6 +250,9 @@ namespace NhaXuong.Core.MoHinh
     }
 
     public sealed class ToaDoKhaiBao { public double X { get; set; } public double Y { get; set; } }
+
+    /// <summary>Kiểu mặt tiền: vách kính lớn viền màu chữ L ngược; khung có một chân là mảng chéo; khung cổng hai chân thẳng quanh cửa chính.</summary>
+    public enum MauMatTien { VachKinh, MangCheo, KhungCong }
 
     public enum LoaiCua { CuaCuon, CuaTruot, CuaDi1Canh, CuaDi2Canh, CuaThoatHiem, CuaSo, Louver, CuaTroi }
     public enum HuongMoCua { VaoTrong, RaNgoai }

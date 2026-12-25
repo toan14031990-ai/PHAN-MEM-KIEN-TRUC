@@ -77,7 +77,8 @@ namespace NhaXuong.Core.NhapNhanh
             double hMacDinh = !coCt ? (thep ? 7000 : 7200) : sucNang <= 5 ? 8000 : sucNang <= 10 ? 9000 : sucNang <= 20 ? 10500 : 12000;
             double h = Lay(vao.CaoDoDinhCot, "caoDoDinhCot", hMacDinh);
             double doc = Lay(vao.DoDocMai, "doDocMai", thep ? 10.0 : 15.0);
-            bool cuaTroi = Lay(vao.CuaTroi, "cuaTroi", false);
+            bool cuaTroi = Lay(vao.CuaTroi, "cuaTroi", true);
+            bool chanMai = Lay(vao.TuongChanMai, "tuongChanMai", true);
 
             var ct = new CongTrinh
             {
@@ -100,10 +101,10 @@ namespace NhaXuong.Core.NhapNhanh
                     KheNhiet = new KheNhietKhaiBao { CheDo = CheDoKheNhiet.Khong },
                 },
             };
-            ct.KienTruc = new KienTruc();
-            ct.KienTruc.ChieuCaoTuong.TuongBao = 1500;
+            ct.KienTruc = new KienTruc { Mai = new MaiKhaiBaoKt { TuongChanMai = chanMai } };
+            ct.KienTruc.ChieuCaoTuong.TuongBao = qkt.TuongBaoMacDinh.PhanXay.Cao;
             ct.KienTruc.ChieuCaoTuong.DayTuongBao = lui;
-            ct.KienTruc.ChieuCaoTuong.TamTuongBao = LoaiTamBaoChe.Ton1Lop;
+            ct.KienTruc.ChieuCaoTuong.TamTuongBao = qkt.TuongBaoMacDinh.PhanTren.Loai;
             // Xưởng nhiều tầng: bước cột phải đủ chứa buồng thang, tính trước để văn phòng và khoang giằng theo đúng lưới trục.
             if (vao.SoTangXuong is int tangX && tangX >= 2)
             {
@@ -211,7 +212,7 @@ namespace NhaXuong.Core.NhapNhanh
             var ra = new ThongSoNhanh
             {
                 Ten = ct.ThongTin.Ten, DiaDiem = vao.DiaDiem, VungGio = ct.ThongTin.DiaDiem.VungGio, DangDiaHinh = ct.ThongTin.DiaDiem.DangDiaHinh,
-                LoaiKhung = loai, BeRong = nhip.Sum(), Nhip = nhip, ChieuDai = dai, Buoc = buoc, CaoDoDinhCot = h, DoDocMai = doc, CuaTroi = cuaTroi,
+                LoaiKhung = loai, BeRong = nhip.Sum(), Nhip = nhip, ChieuDai = dai, Buoc = buoc, CaoDoDinhCot = h, DoDocMai = doc, CuaTroi = cuaTroi, TuongChanMai = chanMai,
                 SucNangCauTruc = sucNang, SoCauTrucMoiNhip = coCt ? soCt : null, NhipCoCauTruc = coCt ? nhipCt : null, CheDoCauTruc = coCt ? cheDo : null,
                 SoTangVanPhong = soTang, ViTriVanPhong = soTang > 0 ? vao.ViTriVanPhong ?? NhapNhanh.ViTriVanPhong.DauHoiDau : null,
                 ChieuDaiVanPhong = soTang > 0 ? vao.ChieuDaiVanPhong ?? ChieuDaiVanPhongMacDinh : null,

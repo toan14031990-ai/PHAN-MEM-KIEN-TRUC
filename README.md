@@ -1,4 +1,6 @@
-# PHẦN MỀM THIẾT KẾ KIẾN TRÚC – NHÀ XƯỞNG
+# ARCHITECTURAL DESIGN - NT
+
+Phần mềm thiết kế kiến trúc nhà xưởng.
 
 Phần mềm hỗ trợ thiết kế nhà xưởng công nghiệp (khung thép tiền chế, khung BTCT, có cầu trục, có thể kèm khối văn phòng).
 Người dùng mô tả công trình bằng một tệp JSON; phần mềm dựng **một mô hình công trình trung tâm** rồi sinh mọi đầu ra từ đó,
@@ -95,7 +97,7 @@ dotnet run --project src/NhaXuong.Cli -- ketcau mau/mau1_thep_1nhip_24x72.json -
 Dựng mô hình kết cấu từ cùng lưới trục / cột / mái của kiến trúc (khung ngang, vai cột, dầm cầu trục, xà gồ, giằng, văn phòng BTCT, móng),
 in tóm tắt và các mục kiểm tra (cao độ khớp kiến trúc, cầu trục, liên kết, giằng theo khối nhiệt độ, xà gồ, móng), rồi xuất mỗi tờ một DXF
 `<ten>_KC-MB-MONG.dxf`, `_KC-CT-MONG`, `_KC-MB-COT`, `_KC-KHUNG-NGANG`, `_KC-MB-MAI`, `_KC-GIANG-COT`, `_KC-CT-LIEN-KET`,
-`_KC-THEP-BTCT` (khi có cấu kiện BTCT), `_KC-THONG-KE`; `--png` render ảnh cạnh DXF. Tiết diện là **sơ bộ** (nhập hoặc theo cấu hình
+`_KC-CT-NOC-GIO` (khi có nóc gió), `_KC-THEP-BTCT` (khi có cấu kiện BTCT), `_KC-THONG-KE`; `--png` render ảnh cạnh DXF. Tiết diện là **sơ bộ** (nhập hoặc theo cấu hình
 `src/NhaXuong.Core/CauHinh/ket_cau.json`); lệnh `kiemtra` cũng in phần tóm tắt kết cấu.
 
 ### Bộ hồ sơ kết cấu hoàn chỉnh theo tiết diện đã tính (mốc 8)
@@ -114,6 +116,29 @@ Mã thoát 3 nếu còn cấu kiện không đạt hoặc tự kiểm tra còn v
 Trường mô hình do thiết kế ghi (đọc lại được bằng mọi lệnh): `ketCau.daThietKe {thep, btct, mong, ngay, thuyetMinh}`,
 `ketCau.cotThep.{cotBien|cotGiua|cotHoi|cotVanPhong|keo|damVanPhong}` (số thanh, Φ, đai, μ/η), `ketCau.mong[].nTinhToan/mTinhToan/apLucTb/apLucMax/pCocMax/heSoSuDung`,
 `vanPhong.thepSanDuoi/thepSanTren`.
+
+### Xuất mô hình cho SketchUp
+
+```bash
+nhaxuong sketchup <tep.json> --xuat <ten>      # ra <ten>.bat, <ten>.rb, <ten>.dae
+nhaxuong sketchup <tep.json> --xuat <ten> --phoi-mau <mau.json>   # đổi màu; chỉ cần ghi các màu muốn đổi
+```
+
+Trong hộp thoại: nút **Xuất SketchUp…** ghi ba tệp này rồi mở SketchUp dựng luôn.
+
+- **`.bat` + `.rb`** (nên dùng): để hai tệp cùng thư mục, bấm đúp `.bat`. SketchUp mới nhất trên máy mở lên, tự dựng mô hình rồi lưu `<ten>.skp`. Nếu SketchUp hiện bảng báo có bản mới hay bảng chào thì đóng bảng, chọn mẫu, máy mới dựng tiếp.
+  Cấu kiện giống nhau (cửa, cột, xà gồ, sóng tôn…) là bản sao của cùng một component, có tag theo nhóm và vật liệu đặt tên riêng; kính trong. Móng và chân cột nằm dưới nền: góc nhìn ngoài nhà, trong nhà tắt cả hai tag; góc "Chân cột, bu lông neo" bật cả hai, bê tông móng để trong, nền cắt sau lưng cột tại ±0.000.
+- **`.dae`** (dự phòng): File > Import trong SketchUp. Có component và vật liệu nhưng không có tag.
+- Không dùng IFC cho việc này: SketchUp nhập IFC thì mỗi phần tử thành một component riêng, sửa một cửa không đổi các cửa còn lại.
+- Có cầu thang kèm lan can, vách ngăn và cửa buồng WC. Chưa có: thiết bị vệ sinh, ray và vai cầu trục, bản mã và bu lông liên kết khung, cốt thép (lệnh in danh sách phần chưa xuất).
+- **Màu**: bộ mặc định ở `src/NhaXuong.SketchUp/phoi_mau.json` (trắng, ghi, xanh đậm). Màu khai trong phương án (tôn mái, tường, vùng ốp) luôn được dùng trước. Vào SketchUp vẫn đổi được ở bảng Materials, đổi một chỗ là đổi hết.
+- **Mặt ngoài** (tag "Ốp mặt ngoài"): trang trí mặt tiền (khung cổng ốp alu, lam nhôm, dải ốp nối các ô cửa, logo để thay bằng logo thật), diềm đỉnh tường, nẹp đầu mái. Mặt tiền là phía có nhiều cửa cuốn nhất. Phần trang trí mặt tiền cùng hình với mặt đứng CAD, chọn ở ô "Mặt tiền" của trang gọn hoặc `kienTruc.mauMatTien`: `VachKinh` (vách kính lớn, viền màu chữ L ngược, trụ ốp đá, mái hiên trắng; mặc định), `MangCheo` (khung có một chân là mảng chéo, lam chéo), `KhungCong` (khung cổng thẳng). Đổi màu viền bằng `kienTruc.mauVienMatTien`, tắt bằng `kienTruc.trangTriMatTien: false`. Vách kính đầu hồi là cửa thật của mô hình nên có trong thống kê cửa, khối lượng, IFC, Revit.
+- **Tường dọc nhà**: tấm hai màu xen kẽ theo bước cột (`kienTruc.tuongXenKe`, `mauTuongSang`, `mauTuongDam`); tường đã chọn màu riêng thì giữ màu đó.
+- **Sân, ram dốc**: nền xưởng ±0.000, sân theo cốt sân ngoài nhà của phương án (mặc định -0.200), ram dốc ở mỗi cửa xe; cùng số liệu với bản vẽ CAD. Mặc định không dựng cây, xe, người, hàng rào; cần quay hình thì tích ô "Cảnh quan quanh nhà trong SketchUp" (`kienTruc.canhQuan: true`), mọi thứ nằm ở tag "Cảnh quan".
+- **Chân cột** (tag "Chân cột, bu lông neo"): vữa, bản đế, sườn đế, bu lông neo, long đen, hai đai ốc; cùng số liệu với tờ chi tiết CAD. Bản đế nằm dưới mặt nền, xem ở góc nhìn "Chân cột, bu lông neo" hoặc tắt tag "Nền", "Sân".
+- **Góc nhìn**: 8–10 scene có sẵn (mặt tiền, phối cảnh góc, toàn cảnh, ngang tầm mắt, góc sau, khung kết cấu, bên trong từng tầng, bỏ tôn mái nhìn xuống), hướng nắng theo hướng bắc của phương án, bóng đổ tắt sẵn (bật ở View > Shadows). Bấm scene rồi File > Export > 2D Graphic là ra ảnh.
+- **Quay video**: dựng xong, thực đơn **Extensions > NT quay video** có *Xoay một vòng (20 giây)*, *Xoay chậm một vòng (40 giây)*, *Vừa xoay vừa dựng dần từ móng tới mái (60 giây)*. Bật phần mềm quay màn hình rồi chọn; Esc để dừng, xong thì góc nhìn và tag về như cũ. Muốn SketchUp tự ghi MP4: chọn *Thêm cảnh … để xuất MP4* rồi File > Export > Animation. Thực đơn chỉ có trong phiên SketchUp vừa dựng mô hình; các cảnh thêm vào thì lưu theo tệp .skp. Đường quay và thứ tự dựng ở `DungCanh.QuayVideo.cs`, lệnh ở `quay_video.rb`.
+- Mã ở `src/NhaXuong.SketchUp`: `DungCanh` dựng cảnh từ mô hình 3D trung lập, `GhiRuby` và `GhiDae` ghi cùng một cảnh ra hai định dạng.
 
 ### Xuất mô hình IFC4 cho Revit / BIM (mốc 9)
 
@@ -152,7 +177,7 @@ Muốn đối tượng Revit "thật" (family hệ thống, sửa được tham 
 Add-in `NhaXuong.Revit` (.NET 8) đọc tệp JSON mô hình (hoặc `_DA-THIET-KE.json`) và dựng bằng phần tử Revit thật: Level, lưới trục, cột, dầm /
 kèo / xà gồ / giằng, móng, tường, cửa, sàn, mái – ưu tiên family công ty, thiếu thì family thư viện Revit, cuối cùng DirectShape.
 Phần tử trùng mã với IFC. Build trên Windows: `dotnet build src/NhaXuong.Revit -c Release` (tự chép vào
-`%APPDATA%\Autodesk\Revit\Addins\2026`), mở Revit → tab **Nhà xưởng** → *Dựng mô hình*.
+`%APPDATA%\Autodesk\Revit\Addins\2026`), mở Revit → tab **ARCHITECTURAL DESIGN - NT** → *Dựng mô hình*.
 Chi tiết build, cài, cấu hình family, danh sách thử: [src/NhaXuong.Revit/HUONG_DAN.md](src/NhaXuong.Revit/HUONG_DAN.md). Kế hoạch dựng 3 mẫu: `mau/ket_qua_moc9/revit/`.
 
 Tuỳ chọn của lệnh `ve`:
@@ -207,7 +232,7 @@ Bộ đọc hiểu các cách viết sau (không phân biệt hoa thường, có
 | Bước, cao | `bước 8`, `bước cột 7,5m`, `cao 9m`, `cao độ đỉnh cột +9.000`, `cao đỉnh mái 12m` (tự suy ra đỉnh cột) |
 | Cầu trục | `cầu trục 10T`, `2 cầu trục 5 tấn`, `cầu trục 10/3,2T`, `… mỗi nhịp`, `… ở nhịp 2`, `chế độ nặng`, `không cầu trục` |
 | Văn phòng | `văn phòng 2 tầng`, `văn phòng 12m 2 tầng`, `đầu hồi` / `đầu hồi phải`, `tầng cao 3,3m`, `không văn phòng` |
-| Khác | `khung BTCT` / `thép tiền chế`, `dốc mái 8%`, `có cửa trời`, `vùng gió II-B`, `địa hình C`, `tại KCN Quế Võ, Bắc Ninh`, tên đầu câu (`Xưởng cơ khí …`) |
+| Khác | `khung BTCT` / `thép tiền chế`, `dốc mái 8%`, `có nóc gió`, `không có nóc gió` (mặc định có), `không có tường chắn mái` (mặc định có), `vùng gió II-B`, `địa hình C`, `tại KCN Quế Võ, Bắc Ninh`, tên đầu câu (`Xưởng cơ khí …`) |
 
 Đơn vị: có `mm` là mm, có `m` là mét; số trần ≤ 200 hiểu là mét, lớn hơn là mm. Từ nào không khớp mẫu câu nào được báo "Chưa hiểu"
 để người dùng kiểm tra, phần mềm không đoán.
@@ -328,7 +353,7 @@ hệ số tổ hợp đã gồm γf × ψ. Đối chiếu với tính tay và v�
         "caoDoChan": 0, "caoDoDinh": 3000,
         "rongVe": 900,                         // bỏ trống: soBac, chieuCaoBac, rongMatBac tự tính theo 2h + b (cấu hình cauThang)
         "chieuNghi": { "sau": 1200 },
-        "lanCan": { "kieu": "ThanhNgang", "cao": 1100, "khoangCach": 500, "tayVin": "Ống thép D42×2,5" } }
+        "lanCan": { "kieu": "ThanhNgang", "cao": 1100, "khoangCach": 206, "tayVin": "Ống thép D50" } }   // bỏ trống: thang trong xưởng lấy lan can thanh ngang theo mẫu, thang văn phòng lấy thanh đứng
       // { "trongOThangVanPhong": true, "tuTang": 1, "denTang": 2, "loai": "HaiVe", "vatLieu": "Btct" }
     ]
   }
@@ -585,6 +610,21 @@ nhaxuong dutoan mau/ket_qua_moc8/mau1_thep_1nhip_24x72_KC_A1_DA-THIET-KE.json --
 * Excel thêm sheet **Tong hop theo phan** và **Bu gia**; tệp nhập G8 có dòng phần I/II/III.
 * Giả định bóc kết cấu (cấp đất, mở rộng hố đào, tỷ lệ đào thủ công, ván khuôn, tỷ lệ bản mã 8 %, sơn…) ở mục `ketCau` của cấu hình (`--xuat-cau-hinh`).
 * Mẫu đã chạy và báo cáo đối chiếu (suất vốn QĐ 425/QĐ-BXD, kiểm tay): `mau/ket_qua/du_toan_tong_hop/` (`DOI_CHIEU.md`). Giá là **giả lập**.
+
+### Nút "Xuất khối lượng…" trên hộp thoại
+
+Hộp thoại NHAXUONG (AutoCAD và chương trình độc lập) có nút **Xuất khối lượng…**: chọn tên tệp, phần mềm ghi bộ Excel dự toán kiểu G8 của
+phương án đang nhập, gồm **kiến trúc** (tường, hoàn thiện, nền, cửa, cầu thang, lan can, tam cấp, thiết bị vệ sinh, vách compact,
+trang trí mặt tiền: khung cổng alu, lam nhôm, dải ốp, logo), **mái và bao che**, và **kết cấu sơ bộ** (theo tiết diện sơ bộ khi chưa thiết kế).
+Cùng một hàm với lệnh `nhaxuong dutoan --toanbo` (`XuatDuToanMoHinh`).
+
+* Excel có sheet **Dien giai khoi luong**: mỗi công việc là tổng các dòng diễn giải (cấu kiện × kích thước), sửa số ở đây thì
+  sheet dự toán chi tiết (lấy khối lượng từ sheet này) và tổng hợp tự tính lại. Kèm tệp `_nhap_G8.xlsx`, `_can_chon.csv`, `_bao_cao.txt`.
+* Bảng giá: ô **Bảng giá (.csv)** ở chế độ đầy đủ; để trống thì tìm `du_lieu\gia\bang_gia_chung.csv` cạnh tệp phương án hoặc cạnh chương trình.
+  Không có bảng giá: đơn giá vật liệu để trống (THIẾU GIÁ), khối lượng vẫn đủ.
+* Cốt thép cấu kiện chưa có bảng thống kê thép (sàn xưởng tầng, dốc xe, cầu thang) tính SƠ BỘ theo hàm lượng kg/m³
+  (`ketCau.hamLuongThepSan/Dam/Cot/CauThang` trong cấu hình); vách compact cao `hoanThien.caoVachVs`.
+* Mẫu: `mau/ket_qua/xuat_khoi_luong/` (mẫu 1, mẫu 4 nhiều tầng, xưởng 55×98 có văn phòng; giá **giả lập**).
 ## Xuất ETABS (.e2k) – mốc 8 luồng B
 
 ```bash

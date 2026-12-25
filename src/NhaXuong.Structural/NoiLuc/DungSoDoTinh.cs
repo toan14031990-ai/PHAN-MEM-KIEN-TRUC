@@ -209,7 +209,9 @@ namespace NhaXuong.Structural.NoiLuc
                         break;
                     case "CuaTroiDung":
                     case "MaiCuaTroi":
-                        var dt = _ch.TietDien.DoCuaTroi;
+                        var ng = _l.M.KetCau.NocGio.FirstOrDefault();
+                        if (ng != null) { p.TietDien = TietDienI(ng.Khung.H, ng.Khung.B, ng.Khung.NguonGoc); break; }
+                        var dt = _l.Mai.CuaTroi.Any(c => c.Loai == LoaiThongGioMai.NocGio) ? _ch.TietDien.TruNocGio : _ch.TietDien.DoCuaTroi;
                         p.TietDien = TietDienI(dt.H, dt.B, dt.Nguon);
                         break;
                     case "DamSan":

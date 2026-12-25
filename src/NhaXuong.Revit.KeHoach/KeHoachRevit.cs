@@ -233,6 +233,8 @@ namespace NhaXuong.Revit.KeHoach
     {
         public string Ma { get; set; } = "";
         public string LoaiMai { get; set; } = "";
+        /// <summary>KT-MAI (mái chính) hoặc KT-NOC-GIO (mái trên nóc gió).</summary>
+        public string Nhom { get; set; } = "";
         public string VatLieu { get; set; } = "";
         public double Day { get; set; }
         public double X0 { get; set; }

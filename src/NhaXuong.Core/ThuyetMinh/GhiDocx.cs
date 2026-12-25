@@ -207,7 +207,7 @@ namespace NhaXuong.Core.ThuyetMinh
                 "<Relationship Id=\"rIdFooter\" Type=\"http://schemas.openxmlformats.org/officeDocument/2006/relationships/footer\" Target=\"footer1.xml\"/></Relationships>");
             Them("docProps/core.xml",
                 "<?xml version=\"1.0\" encoding=\"UTF-8\" standalone=\"yes\"?><cp:coreProperties xmlns:cp=\"http://schemas.openxmlformats.org/package/2006/metadata/core-properties\" xmlns:dc=\"http://purl.org/dc/elements/1.1/\">" +
-                $"<dc:title>{X(t.TieuDe)}</dc:title><dc:creator>NhaXuong</dc:creator></cp:coreProperties>");
+                $"<dc:title>{X(t.TieuDe)}</dc:title><dc:creator>{TenPhanMem.Ten}</dc:creator></cp:coreProperties>");
             Them("word/styles.xml", Styles());
             Them("word/footer1.xml", Footer(t));
             Them("word/settings.xml", "<?xml version=\"1.0\" encoding=\"UTF-8\" standalone=\"yes\"?><w:settings xmlns:w=\"http://schemas.openxmlformats.org/wordprocessingml/2006/main\">" +

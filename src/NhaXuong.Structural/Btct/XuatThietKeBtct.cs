@@ -65,6 +65,14 @@ namespace NhaXuong.Structural.Btct
                 foreach (var c in kq.CauKien) { if (i > 0) t.NgatTrang(); CauKien(t, c, $"{so}.{++i}"); }
                 so++;
             }
+            if (kq.ChanCot.Count > 0)
+            {
+                t.NgatTrang();
+                t.Muc(1, $"{so}. TÍNH TOÁN CHÂN CỘT THÉP – BẢN ĐẾ, BU LÔNG NEO");
+                int i = 0;
+                foreach (var c in kq.ChanCot) { if (i > 0) t.NgatTrang(); CauKien(t, c, $"{so}.{++i}"); }
+                so++;
+            }
             if (kq.Mong.Count > 0)
             {
                 t.NgatTrang();
@@ -125,7 +133,7 @@ namespace NhaXuong.Structural.Btct
             ds.Add(b1);
 
             var b2 = new BangTinh { Ten = "Kiểm tra", TieuDe = "CÁC ĐIỀU KIỆN KIỂM TRA TỪNG CẤU KIỆN", Cot = { "Cấu kiện", "Điều kiện", "Biểu thức", "Tác dụng", "Khả năng / giới hạn", "Đơn vị", "Hệ số", "Kết luận", "Căn cứ" }, DoRong = { 28, 36, 30, 12, 14, 8, 8, 12, 40 } };
-            foreach (var c in kq.CauKien.Concat(kq.Mong.Select(m => m.Tm)))
+            foreach (var c in kq.CauKien.Concat(kq.ChanCot).Concat(kq.Mong.Select(m => m.Tm)))
                 foreach (var k in c.KiemTra)
                     b2.Them(c.Ma, k.Ten, k.BieuThuc, Math.Round(k.TacDung, 4), Math.Round(k.KhaNang, 4), k.DonVi, k.NguocChieu ? null : Math.Round(k.HeSo, 3), k.Dat ? "Đạt" : "KHÔNG ĐẠT", k.CanCu);
             ds.Add(b2);
@@ -145,7 +153,7 @@ namespace NhaXuong.Structural.Btct
 
         /// <summary>Ghi tiết diện đã chọn (ketCau.cotBien/cotGiua/cotHoi/keo, ketCau.vanPhong) và móng (ketCau.mong) vào văn bản JSON của mô hình,
         /// giữ nguyên mọi mục khác. Khung thép: không đụng tiết diện cột/kèo (luồng thiết kế thép ghi), chỉ ghi vanPhong (nếu có) và mong.</summary>
-        public static string CapNhatJson(string json, KetQuaThietKeBtct kq, KetCauKhaiBao? kc, List<MongKhaiBao> mong, string? ngay = null, string? thuyetMinh = null)
+        public static string CapNhatJson(string json, KetQuaThietKeBtct kq, KetCauKhaiBao? kc, List<MongKhaiBao> mong, string? ngay = null, string? thuyetMinh = null, List<ChanCotKhaiBao>? chanCot = null)
         {
             var goc = JsonNode.Parse(json, documentOptions: new JsonDocumentOptions { CommentHandling = JsonCommentHandling.Skip, AllowTrailingCommas = true })!.AsObject();
             var k = goc["ketCau"] as JsonObject;
@@ -191,6 +199,15 @@ namespace NhaXuong.Structural.Btct
                     else arr.Add(n);
                 foreach (var m in mong) arr.Add(Nut(m));
                 k["mong"] = arr;
+            }
+            if (chanCot is { Count: > 0 })
+            {
+                var moi = new HashSet<string>(chanCot.Select(c => c.LoaiCot!.Value.ToString()));
+                var arr = new JsonArray();
+                foreach (var n in (k["chanCotThep"] as JsonArray)?.Select(n => n?.DeepClone()).ToList() ?? new List<JsonNode?>())
+                    if (n?["loaiCot"]?.GetValue<string>() is string lc && !moi.Contains(lc)) arr.Add(n);
+                foreach (var c in chanCot) arr.Add(Nut(c));
+                k["chanCotThep"] = arr;
             }
             // Cốt thép đã tính (bản vẽ BTCT dùng thay cốt thép sơ bộ) và thép sàn.
             if (kq.CotThep.Count > 0)

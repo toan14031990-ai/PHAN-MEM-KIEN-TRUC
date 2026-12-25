@@ -106,10 +106,10 @@ namespace NhaXuong.Revit.KeHoach
                         foreach (var p in t.Bien.Skip(2))
                         {
                             double x = t.X0 + (t.X1 - t.X0) * p.S / t.ChieuDai, y = t.Y0 + (t.Y1 - t.Y0) * p.S / t.ChieuDai;
-                            double gh = Math.Max(mai.Zs(y), seno ?? double.MinValue);
+                            double gh = Math.Max(mai.ZDinhTuong(mai.Zs(y)), seno ?? double.MinValue);
                             if (p.Z > gh + 1) vuot++;
                         }
-                    Them(k, vuot == 0, $"Đỉnh tường bao không vượt mặt mái (hoặc đỉnh sênô): {vuot} điểm vượt.");
+                    Them(k, vuot == 0, $"Đỉnh tường bao không vượt mặt mái (hoặc đỉnh sênô, tường chắn mái): {vuot} điểm vượt.");
                 }
             }
             if (tc.Tuong && tc.Cua)
@@ -128,22 +128,34 @@ namespace NhaXuong.Revit.KeHoach
             if (tc.Mai && m.KienTruc.Mai.Mat.Count > 0)
             {
                 var mai = m.KienTruc.Mai;
-                double y0 = k.Mai.Min(x => x.Y0), y1 = k.Mai.Max(x => x.Y1);
+                // Mái chính: dải chạy suốt chiều dài của mỗi mặt; phần cạnh họng nóc gió kiểm riêng theo diện tích.
+                var goc = m3.Loai<MatMai3D>().Where(x => x.Nhom == NhomPhanTu.MaiTon).ToList();
+                var chinh = k.Mai.Where(x => x.Nhom == "KT-MAI").ToList();
+                var suot = chinh.Where(x => goc.Any(g => g.Ma == x.Ma)).ToList();
+                double y0 = chinh.Min(x => x.Y0), y1 = chinh.Max(x => x.Y1);
                 var n = m.KienTruc.Nen;
                 bool seno = mai.Moc(TenCaoDo.DinhSeno) != null;
-                bool phu = seno
+                double mang = mai.ChanMai?.MangDen ?? 0;
+                bool phu = mang > 0
+                    // Tường chắn mái: tôn dừng ở lòng máng xối phía trong tường, đầu hồi dừng sát mặt trong tấm tường.
+                    ? y0 >= n.YMin - 1 && y1 <= n.YMax + 1 && y0 - n.YMin <= mang && n.YMax - y1 <= mang && suot.All(x => x.X0 <= n.XMin + mai.ChanMai!.LungTam + 1 && x.X1 >= n.XMax - mai.ChanMai!.LungTam - 1)
+                    : seno
                     // Mái có sênô: mái nằm trong tường chắn mái, khe đến mép ngoài tường không quá bề rộng sênô (≤ 600 mm).
                     ? y0 >= n.YMin - 1 && y1 <= n.YMax + 1 && y0 - n.YMin <= 600 && n.YMax - y1 <= 600
-                    : y0 <= n.YMin + 1 && y1 >= n.YMax - 1 && k.Mai.All(x => x.X0 <= n.XMin + 1 && x.X1 >= n.XMax - 1);
-                Them(k, phu, $"Mái phủ kín mặt bằng nhà{(seno ? " trong tường chắn sênô" : "")} (Y {y0:0}…{y1:0}, nền {n.YMin:0}…{n.YMax:0}).");
+                    : y0 <= n.YMin + 1 && y1 >= n.YMax - 1 && suot.All(x => x.X0 <= n.XMin + 1 && x.X1 >= n.XMax - 1);
+                Them(k, phu, $"Mái phủ kín mặt bằng nhà{(mang > 0 ? " trong tường chắn mái" : seno ? " trong tường chắn sênô" : "")} (Y {y0:0}…{y1:0}, nền {n.YMin:0}…{n.YMax:0}).");
                 bool doc = k.Mai.All(x => Math.Abs(x.DoDoc * 100 - mai.DoDoc) < 0.05 || Math.Abs(x.DoDoc) < 1e-9);
                 Them(k, doc, $"Độ dốc mái {mai.DoDoc:0.##} % khớp mọi mặt mái.");
+                double dt = chinh.Sum(x => (x.X1 - x.X0) * (x.Y1 - x.Y0)) / 1e6, dtHong = goc.Sum(g => g.Hong.Sum(h => (h.X1 - h.X0) * (h.Y1 - h.Y0))) / 1e6, dtMai = goc.Sum(g => (g.X1 - g.X0) * (g.Y1 - g.Y0)) / 1e6;
+                if (dtHong > 0) Them(k, Math.Abs(dt + dtHong - dtMai) < 0.01 * dtMai + 0.1, $"Mái chính {dt:0.#} m² + họng nóc gió {dtHong:0.#} m² = {dtMai:0.#} m² mặt bằng mái.");
                 bool lien = true;
-                var ds = k.Mai.OrderBy(x => x.Y0).ToList();
+                // Chỗ có họng thì hai dải không giáp nhau ở nóc: đối chiếu mép họng với mặt mái gốc.
+                var ds = suot.OrderBy(x => x.Y0).ToList();
                 for (int i = 0; i + 1 < ds.Count; i++)
                 {
                     double za = ds[i].ThapOY0 ? ds[i].ZMatCao : ds[i].ZMatThap, zb = ds[i + 1].ThapOY0 ? ds[i + 1].ZMatThap : ds[i + 1].ZMatCao;
-                    if (Math.Abs(ds[i].Y1 - ds[i + 1].Y0) > 1 || Math.Abs(za - zb) > 1) lien = false;
+                    bool hong = goc.Any(g => g.Hong.Any(h => Math.Abs(h.Y0 - ds[i].Y1) < 1 || Math.Abs(h.Y1 - ds[i + 1].Y0) < 1));
+                    if (!hong && Math.Abs(ds[i].Y1 - ds[i + 1].Y0) > 1 || Math.Abs(za - zb) > 1) lien = false;
                 }
                 Them(k, lien, "Các mặt mái liền nhau tại nóc / máng (cùng cao độ ở mép chung).");
             }

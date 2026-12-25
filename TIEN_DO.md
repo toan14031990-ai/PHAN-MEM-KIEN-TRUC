@@ -1,5 +1,68 @@
 # TIẾN ĐỘ
 
+## Quay video trong SketchUp (25/12/2026)
+
+- Thực đơn Extensions > NT quay video: xoay một vòng quanh nhà 20 hoặc 40 giây, vừa xoay vừa dựng dần từ móng tới mái 60 giây (hiện dần trong 60 % đầu vòng, giống nút xoay của Revit), thêm cảnh để xuất MP4.
+- Đường quay hình bầu dục theo nhà, cả vòng luôn thấy trọn nhà trong khung 16:9. Tag mới chưa xếp bước nào thì hiện ở bước cuối.
+- Chưa chạy trong SketchUp thật, mới chạy thử mã Ruby với lớp giả lập.
+
+## Trang trí mặt tiền (25/12/2026)
+
+- Khung cổng ốp alu 500x700 quanh cửa chính (nhiều cửa xe thì đứng giữa nhà), nền tấm ốp tối, lam nhôm 60x150 bước 300, dải ốp nối các ô chớp / cửa sổ, vạch màu, logo giữ chỗ. Hình tính một chỗ ở `Drawing/BanVe/MatTien.cs`, dùng cho mặt đứng, mặt bên, mặt bằng, mặt bằng mái và SketchUp.
+- Chân khung tự tránh cửa; mái hiên trong khung chạy hết lòng khung, mái hiên khác không phủ lên ô chớp và không thò quá góc nhà.
+- Mặc định có, kể cả tệp cũ. Không vẽ khi: bỏ tích ở trang gọn, mặt tiền là văn phòng ngoài xưởng, người dùng đã khai `opTrangTri` ở mặt đó, hoặc mái hiên đã sát đỉnh tường.
+- Chưa có: khung thép đỡ khung cổng, khối lượng trong dự toán, IFC, Revit, mặt cắt chi tiết liên kết. Chưa mở trong AutoCAD và SketchUp thật.
+
+## Tường chắn mái tùy chọn (24/12/2026)
+
+- Trang gọn có dòng "Tường chắn mái" với ô tích Có / Không và ô chiều cao. Phương án mới mặc định có; tệp cũ không khai thì giữ mái như trước.
+- Theo mặt cắt mẫu: tấm bao che bốn mặt chạy cao hơn mái, tôn úp đỉnh 28/145/175, máng xối rộng 640 nằm trong tường, hộp thu 260x620, ống đứng D140 ngoài nhà.
+- Để trống chiều cao thì tường vừa che kín tôn ở nóc (từ đỉnh cột, tối thiểu 1000, tối đa 3500). Số mặc định ở mục `mai.chanMai` của `kien_truc.json`. Thành máng phía mái thấp hơn 230 khi xà gồ mái thấp.
+- Mã: `QuyTac/TuongChanMai.cs` (hình, chọn cỡ thép), `KetCau/ChanMaiKc.cs` (trụ, xà gồ, bản thép, bu lông); bản vẽ, thống kê, dự toán, 3D, IFC, SketchUp cùng lấy số ở đó. Bản tính: `ThietKeChanMai.cs`; gió và trọng lượng tường đặt vào đỉnh cột khung chính.
+- Giả thiết: hệ số gió hai mặt cx = 1,4, kỹ sư đối chiếu phụ lục F TCVN 2737:2023; trụ ngàm trên đầu kèo; sườn kèo dưới trụ. Trụ hồi đứng trên kèo hồi, lực gió dọc của trụ hồi chưa đưa vào kèo hồi.
+- Dự toán: hộp thu nước và tôn úp đỉnh chưa có mã định mức riêng, kỹ sư chọn mã. Chưa thử trong AutoCAD thật.
+
+## Lan can cầu thang theo bản vẽ mẫu (24/12/2026)
+
+- Thang thép và mọi thang trong xưởng dùng lan can thanh ngang chép từ mặt cắt 2-2 của bản vẽ mẫu TSL.NX2: trụ và tay vịn ống D50, 4 thanh D16 cách 206, cao 1100; trụ đầu lệch 40, trụ giữa ở giữa mặt bậc. Kích thước theo thang của phương án (`LanCanThanhNgang.cs`). Thang văn phòng giữ thanh đứng, tay vịn gỗ.
+- Dùng chung cho tờ chi tiết thang, mặt cắt nhà và SketchUp. Bỏ tấm chắn chân vì mẫu không có.
+- Bản đế trụ 120×120×6, 4 bu lông M8 là của phần mềm: tệp mẫu không kèm tờ A-X2-26, A-X2-30A.
+
+## Hai mẫu mặt tiền, tường hai màu, mái sáng (25/12/2026)
+
+- Mặt tiền có ba kiểu, chọn ở trang gọn: vách kính viền màu chữ L ngược (mặc định), mảng chéo, khung cổng. Hình tính ở `MatTien.cs`, `MatTien.Mau.cs`, dùng chung cho CAD, SketchUp, khối lượng. Không đủ chỗ cho kiểu đã chọn thì về khung cổng.
+- Đầu hồi mặt tiền có vách kính thật ở từng ô giữa hai cột (`BoTriKienTruc.MatTien.cs`), vào thống kê cửa, khối lượng, IFC, Revit. Nhà tự khai danh sách cửa thì giữ nguyên cửa đã khai.
+- Tấm tường dọc nhà hai màu xen kẽ theo bước cột; mái tôn sáng, nẹp chia theo bước cột, diềm mảnh.
+- SketchUp có thêm cảnh quan để quay hình, mặc định tắt.
+- Chưa có: khung, viền, trụ và màu xen kẽ trong Revit, IFC; thép đỡ khung mặt tiền; chưa mở trong AutoCAD, SketchUp thật.
+
+## Bộ cài một tệp và tự cập nhật (23/12/2026)
+
+- `NhaXuong_CaiDat.exe` (`src/NhaXuong.CaiDat`) cài không cần quyền quản trị. Plugin tự tải bản mới từ kho công khai `an-update/nhaxuong`, thay bản khi AutoCAD đóng (`src/NhaXuong.UngDung/CapNhat`, `src/NhaXuong.AutoCAD/CapNhatPlugin.cs`). Lệnh mới `NHAXUONG_CAPNHAT`.
+- Phát hành bằng `phathanh.ps1`, cách dùng ở mục 3 của [HUONG_DAN_AUTOCAD.md](HUONG_DAN_AUTOCAD.md). Số phiên bản nằm ở `Directory.Build.props`.
+- Chưa thử trong AutoCAD thật: nạp gói theo thư mục phiên bản, thay bản lúc đóng AutoCAD, danh sách tin cậy.
+
+## Đăng nhập tài khoản Google (23/12/2026)
+
+- Lệnh `NHAXUONG`, `NHAXUONG_DWG`, `NHAXUONG_CHUAN` và hộp thoại chạy độc lập đòi đăng nhập; thêm lệnh `NHAXUONG_TAIKHOAN`. Dùng lại máy chủ tài khoản của ANDROMEDA, không sửa máy chủ.
+- Mã: `src/NhaXuong.UngDung/TaiKhoan`, `src/NhaXuong.GiaoDien/HopThoaiTaiKhoan.cs`. Dòng lệnh `nhaxuong` và add-in Revit chưa đòi đăng nhập.
+
+## Mô hình SketchUp: phối màu, cảnh xung quanh, góc nhìn sẵn (24/12/2026)
+
+- Phối màu mặt ngoài: mái, diềm, mảng nhấn mặt tiền, dải nối cửa sổ, chỗ đặt logo; đổi bằng `--phoi-mau`. Màu khai trong phương án được ưu tiên. Vùng ốp trang trí khai trong phương án đã được dựng.
+- 8–9 góc nhìn có sẵn, có góc khung kết cấu (bỏ tôn, tường, cửa) và góc bên trong thấy kèo, xà gồ; hướng nắng theo hướng bắc, bóng đổ tắt sẵn. Không dựng cây, xe, người, hàng rào: chỉ tập trung vào xưởng.
+- Chân cột thép: vữa, bản đế, sườn đế, bu lông neo, long đen, đai ốc, đóng component; số liệu chung với CAD (gộp PR 40). Lấy theo `CotKc.ChanCot` của từng cột: đã chạy thiết kế thì là số liệu tính theo phản lực (kèm sườn trong lòng cột, chốt chịu cắt), chưa thì là cấu tạo. Góc nhìn "Chân cột, bu lông neo" hiện cả móng (bê tông trong) và nền cắt tại ±0.000; các góc khác tắt cả móng lẫn chân cột. Còn lại: SketchUp đang tắt thì khi mở vẫn phải qua thông báo cập nhật và màn hình chọn mẫu.
+- Cốt sân mặc định đổi từ -0.150 thành **-0.200** (`kien_truc.json`), áp dụng cho cả bản vẽ CAD, IFC, dự toán và SketchUp; ram dốc 2000 dài, dốc đúng 10%.
+- Bản đầu đã dựng trong SketchUp 2025: 0 mặt lỗi, nhưng tệp `.skp` tự lưu ra rỗng dù SketchUp báo lưu được (chưa rõ nguyên nhân); nay kiểm dung lượng sau khi lưu, hỏng thì báo người dùng Save As. Bản sửa chưa mở lại trong SketchUp. Sửa mái, tường tôn đen khi nhìn xa bằng cách ẩn nét của từng sóng tôn, nan cửa cuốn, lá chớp.
+
+## Mô hình SketchUp có component, cửa, kính, thang, vách WC (23/12/2026)
+
+- Lệnh `nhaxuong sketchup`: ra `.bat` + `.rb` (SketchUp tự dựng, component dùng chung, tag, vật liệu) và `.dae` để nhập tay.
+- Cửa, cửa sổ, cửa cuốn, louver theo nét chi tiết của bản vẽ; kính trong; tôn sóng, nẹp góc, máng xối, mái hiên, thang lên mái; tường văn phòng có lớp trát 20 mm phủ dầm, cột.
+- Cầu thang đủ mọi vế, chiếu nghỉ, lan can; vách ngăn và cửa buồng WC.
+- Nút **Xuất SketchUp…** trong hộp thoại: chọn chỗ lưu, phần mềm mở SketchUp mới nhất trên máy, tự dựng rồi lưu `.skp`; máy không có SketchUp thì để lại `.bat`, `.rb`, `.dae`. Vách WC theo mẫu bố trí đang chọn.
+- Hạn chế: chưa có thiết bị vệ sinh, ray cầu trục, bản mã, bu lông liên kết khung.
+
 ## Giao diện gọn: một trang nhập cho kiến trúc nhà xưởng (23/12/2026)
 
 - Hộp thoại mở lên chỉ còn một trang: loại cột, dài, rộng, số tầng, chiều cao tầng, bước cột, nhịp, độ dốc mái, tường bao ngoài (dày × cao), tôn hoặc panel phía trên, cỡ cửa cuốn / cửa đi / cửa sổ, tên công trình.
@@ -1125,3 +1188,54 @@ Lệnh mới `nhaxuong revit`. 712/712 test đạt. Chi tiết, mục còn mở:
 ### Hạn chế đã biết
 - Chưa mở thử trong AutoCAD và chưa nhập thử tệp IFC vào SketchUp.
 - Phương án đã lưu từ trước với tên lệch kích thước giữ nguyên tên trong tệp, vì không phân biệt được với tên tự gõ.
+
+## Nóc gió theo bản mẫu (24/12/2026)
+
+- Loại mới `NocGio` (mặc định của `kienTruc.mai.cuaTroi.loai`) theo bản vẽ mẫu "KC NHA XUONG, mặt cắt khung K3": trụ và kèo nóc chữ I vuông góc / song song mái chính,
+  mặt trên kèo nóc cao hơn mặt trên kèo chính 1330, họng 2400, mái nóc rộng 3900, đoạn treo 600, xà gồ C180 đỡ tôn diềm và tôn chân so le.
+- Hình lấy ở một chỗ (`Core/QuyTac/HinhNocGio.cs`), dùng cho mặt cắt, mặt đứng, tờ sơ đồ khung KC và SketchUp.
+- Trang gọn có ô "Nóc gió trên đỉnh mái: Có / Không". Mẫu trong thư viện và nhà dựng nhanh mặc định có; tệp cũ giữ nguyên lựa chọn đã lưu.
+  Tệp cũ chỉ ghi `khoiNha.cuaTroi: true` (không ghi loại) nay ra nóc gió; muốn lá chớp như trước thì chọn loại `CuaTroi`.
+- Tải trọng và sơ đồ tính dùng đúng vị trí trụ; dự toán tính tôn mái nóc, diềm, tôn chân.
+- Thép: bản mẫu vẽ I160 nhưng cỡ này ít bán sẵn, dùng I150x75x5x7; gió mạnh hoặc bước khung lớn tự lên H148x100x6x9 (`ThepNocGio.Chon`). Xà gồ C180 đỡ tôn: cánh 50 / 65 / 75, dày 2 / 2,5 / 3 theo gió và nhịp. Nhà khung BTCT có nóc gió: xà gồ mái cũng được chọn theo tải như nhà khung thép.
+- Kiểm tra bền theo tải công trình (`ThietKeNocGio.cs`): trụ, kèo nóc, đoạn treo, bu lông, bản thép, đường hàn, góc trụ, xà gồ, giằng dọc; ghi vào thuyết minh thép hoặc BTCT, không đủ thì báo KHÔNG ĐẠT.
+- Giằng dọc: giằng chéo Φ16 ở cả hai hàng trụ, khoang đầu, khoang cuối, cách nhau không quá 48 m.
+- Giả thiết: chân trụ khớp; hệ số gió của nóc gió lấy trong `tai_trong.json` (tiêu chuẩn không có dạng này); bản thép chịu uốn tính theo EN 1993-1-8; bu lông 4.6 theo TCVN 5575:2012; bê tông quanh bu lông hoá chất chỉ ước lượng.
+- Hạn chế: gió mạnh kèm bước khung lớn (ví dụ vùng III, bước 9 m) thì xà gồ mái và xà gồ nóc gió không đạt, phần mềm báo rõ.
+- Tờ `KC-CT-NOC-GIO`: khung nóc gió, chi tiết 9 (chân trụ), 10 (đỉnh kèo nóc), 11 (xà gồ đỡ tôn), 12 (góc trụ – kèo nóc), 13 (giằng dọc), bảng thép một khung. Nguồn số liệu: `NocGioKc.cs`.
+- Thép nóc gió (thanh, bản, xà gồ, bu lông) vào bảng thống kê KC và dự toán; bu lông không tách dòng riêng trong dự toán.
+- IFC và kế hoạch Revit có khung, xà gồ, tôn nóc gió (mã `NOCGIO/…`); mặt mái chính khoét họng. Kế hoạch Revit mới tự kiểm tra trên máy, chưa dựng thử trong Revit.
+
+## Cầu trục theo bản mẫu (24/12/2026)
+
+- Mặt cắt ngang vẽ cầu trục theo khối "DAM CAU TRUC" của tệp mẫu 241206_TSL.NX2.dxf: dầm chính, hai đầu dầm, xe con, pa lăng, cáp, móc, tay bấm, ray. Số liệu nét ở `HinhCauTruc.Mau.cs`, co giãn ở `HinhCauTruc.cs`.
+- Kích thước lấy từ mô hình: cả cụm theo Hk, dầm kéo theo Lk, mép ngoài đúng B1. Móc cách sàn ít nhất 2,0 m, tay bấm 1,0 m (mặc định của phần mềm).
+- Mặt cắt dọc vẽ cầu trục nhìn đầu theo mẫu (hai dầm, xe con, móc), đặt giữa khoang; bánh xe là phần thêm, mẫu không có.
+- Mỗi cỡ cầu trục là một khối `NX_CAUTRUC_…`, sửa một lần trong CAD là đổi mọi chỗ.
+
+## Nút "Xuất khối lượng" – khối lượng + dự toán G8 (25/12/2026, chờ anh duyệt)
+
+Gốc: nhánh PR 46 (`claude/project-thread-7a69is`, gồm bản 0.17.2 và trang trí mặt tiền). Làm trên `claude/project-thread-nhyh2m`.
+
+- **Nút "Xuất khối lượng…"** trên hộp thoại (cạnh "Xuất SketchUp…"), ô **Bảng giá (.csv)** ở chế độ đầy đủ. Ghi Excel dự toán G8 +
+  tệp nhập G8 + danh sách cần chọn mã + báo cáo; lệnh `dutoan` và nút dùng chung `XuatDuToanMoHinh`.
+- **Sheet "Dien giai khoi luong"** trong Excel: dòng công việc = tổng diễn giải (công thức), hệ số đổi đơn vị định mức; sheet dự toán
+  chi tiết lấy khối lượng từ đây (không lặp dòng diễn giải nữa).
+- **Kết cấu sơ bộ**: mô hình chưa thiết kế vẫn bóc đủ (đào đắp, móng, giằng, cột, kèo, xà gồ, giằng, sàn tầng, dốc xe, sơn), có cảnh báo.
+  Cốt thép sàn xưởng tầng, dốc xe, cầu thang theo hàm lượng (100 / 160 / 180 / 110 kg/m³, cấu hình được).
+- **Bóc thêm (kiến trúc)**: cầu thang BTCT (bê tông bản theo mặt dốc + bậc + chiếu nghỉ, ván khuôn, cốt thép – phần kết cấu; lát đá bậc,
+  trát mặt dưới, lan can theo đường lan can của mô hình, đoạn trên vế nhân hệ số dốc), cầu thang thép (limông + bậc thép tấm, sơ bộ),
+  tam cấp (xây bậc, lát đá), thiết bị vệ sinh (xí, tiểu, lavabo, chậu, phễu thu sàn – đếm theo mặt bằng), bàn đá lavabo, vách compact
+  (vách + cửa buồng), **trang trí mặt tiền PR 46** (khung cổng alu mặt viền + mặt nhô, nền tối lòng khung, dải ốp, vạch màu, lam nhôm, logo –
+  lấy từ chính hình `MatTien` của bản vẽ). Tường chắn mái đã có từ trước.
+- Bảng tra thêm 11 mã **tạm tính** (TT.LAT.BAC, TT.LANCAN, TT.XAY.BAC, TT.TBVS.XI/TIEU/LAVABO/CHAU, TT.BANDA, TT.VACH.COMPACT, TT.LAM.NHOM,
+  TT.LOGO) và vật tư tương ứng; hao phí ước tính, giá mẫu trong `mau/du_toan_moc10/bao_gia_bo_sung_gia_lap.csv` là **giả lập**.
+- Test: DuToan.MoHinh 48 (thêm 5: xuất không bảng giá, sheet diễn giải, thiết bị vệ sinh, cầu thang tính tay, hàm lượng sàn tầng),
+  DuToan 253, Core/Drawing 551: đều đạt. Excel 3 mẫu tính lại bằng LibreOffice: 1.682 / 2.308 / 2.454 công thức, 0 lỗi.
+- Chưa: chưa chạy thử nút trên AutoCAD thật (ClosedXML/OpenXml lần đầu vào gói plugin); phần cơ điện; dầm chiếu nghỉ, limông BTCT tách riêng.
+
+## Tường bao mặc định: xây 1100 + panel (25/12/2026)
+
+- Mặc định mới (`tuongBaoMacDinh` trong `kien_truc.json`): phần xây cao 1100, phía trên là panel EPS dày 50 tới mái. Trước đây xây 1500, phía trên tôn 0,45.
+- Áp dụng cho nhà mới, mẫu thư viện, mô tả bằng chữ và mặt tường thêm riêng. Phương án đã lưu có ghi số tường thì giữ số đó; tệp cũ để trống ô tường bao thì theo mặc định mới.
+- Cửa sổ dọc nhà tự bố trí hạ theo đỉnh tường xây (bậu 1100); nhà cao 8 m nay đủ chỗ cho thêm hàng louver giữa hai hàng cửa sổ, giống bản mẫu.

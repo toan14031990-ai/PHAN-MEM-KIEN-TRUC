@@ -152,9 +152,9 @@
    "goiY": ""
   },
   "khoiNha.cuaTroi": {
-   "nhan": "Có cửa trời",
+   "nhan": "Có nóc gió",
    "donVi": "",
-   "goiY": ""
+   "goiY": "Nóc gió chạy dọc đỉnh mái, diềm tôn so le chắn mưa (theo bản mẫu)"
   },
   "khoiNha.buocCotHoiToiDa": {
    "nhan": "Bước cột hồi tối đa",
@@ -1054,6 +1054,51 @@
    "donVi": "mm",
    "goiY": ""
   },
+  "kienTruc.mai.tuongChanMai": {
+   "nhan": "Có tường chắn mái",
+   "donVi": "",
+   "goiY": "Tấm tường bao chạy cao vượt mái ở bốn mặt nhà, máng xối nằm phía trong, ống thoát nước ngoài nhà. Bỏ tích thì mái vươn ra ngoài tường như cũ."
+  },
+  "kienTruc.mai.caoTuongChanMai": {
+   "nhan": "Chiều cao tường chắn mái",
+   "donVi": "mm",
+   "goiY": "Tính từ đỉnh cột. Trống: vừa che kín mái (từ 1000 đến 3500)"
+  },
+  "kienTruc.trangTriMatTien": {
+   "nhan": "Trang trí mặt tiền",
+   "donVi": "",
+   "goiY": "Khung cổng ốp alu quanh cửa chính, lam nhôm đứng, dải ốp nối các ô cửa, chỗ đặt logo, vách kính lớn ở đầu hồi. Có ở bản vẽ CAD và mô hình SketchUp. Bỏ tích thì mặt tiền để tường trơn."
+  },
+  "kienTruc.mauMatTien": {
+   "nhan": "Mẫu mặt tiền",
+   "donVi": "",
+   "goiY": "Mẫu 1: vách kính lớn, viền màu chạy ngang phía trên rồi xuống ở góc. Mẫu 2: khung có một chân là mảng chéo. Mẫu 3: khung cổng quanh cửa chính. Mẫu nào cũng có cửa sổ kính."
+  },
+  "kienTruc.mauVienMatTien": {
+   "nhan": "Màu viền mặt tiền",
+   "donVi": "",
+   "goiY": "Ghi tên màu: xanh lá, xanh dương, đỏ, cam… Trống: mẫu 1 xanh lá, mẫu 2 và 3 xanh dương."
+  },
+  "kienTruc.canhQuan": {
+   "nhan": "Cảnh quan quanh nhà trong SketchUp",
+   "donVi": "",
+   "goiY": "Đường, cây, tường rào, xe, người để quay hình. Không vào bản vẽ và khối lượng. Bỏ tích thì chỉ có xưởng."
+  },
+  "kienTruc.tuongXenKe": {
+   "nhan": "Tường dọc nhà hai màu xen kẽ",
+   "donVi": "",
+   "goiY": "Mỗi bước cột một mảng màu, sáng đậm xen kẽ. Tường đã chọn màu riêng thì giữ màu đó."
+  },
+  "kienTruc.mauTuongSang": {
+   "nhan": "Màu mảng sáng",
+   "donVi": "",
+   "goiY": "Ghi tên màu: ghi sáng, trắng sữa, kem… Trống: ghi sáng."
+  },
+  "kienTruc.mauTuongDam": {
+   "nhan": "Màu mảng đậm",
+   "donVi": "",
+   "goiY": "Ghi tên màu: ghi đậm, xanh dương, xanh rêu… Trống: ghi đậm."
+  },
   "kienTruc.mai.ton": {
    "nhan": "Tôn mái",
    "donVi": "",
@@ -1100,7 +1145,7 @@
    "goiY": ""
   },
   "kienTruc.mai.cuaTroi": {
-   "nhan": "Cửa trời / thông gió",
+   "nhan": "Nóc gió / cửa trời",
    "donVi": "",
    "goiY": ""
   },
@@ -1979,6 +2024,121 @@
    "donVi": "mm",
    "goiY": ""
   },
+  "ketCau.chanCotThep": {
+   "nhan": "Chân cột thép đã tính / khai báo",
+   "donVi": "",
+   "goiY": "Để trống: lấy theo cấu tạo; nút thiết kế tự ghi bản đế và bu lông đã tính"
+  },
+  "ketCau.chanCotThep[].loaiCot": {
+   "nhan": "Loại cột",
+   "donVi": "",
+   "goiY": ""
+  },
+  "ketCau.chanCotThep[].banDeB": {
+   "nhan": "Bản đế – rộng (theo bề rộng cánh)",
+   "donVi": "mm",
+   "goiY": ""
+  },
+  "ketCau.chanCotThep[].banDeH": {
+   "nhan": "Bản đế – dài (theo chiều cao tiết diện)",
+   "donVi": "mm",
+   "goiY": ""
+  },
+  "ketCau.chanCotThep[].banDeDay": {
+   "nhan": "Bản đế – dày",
+   "donVi": "mm",
+   "goiY": ""
+  },
+  "ketCau.chanCotThep[].soBuLong": {
+   "nhan": "Tổng số bu lông neo",
+   "donVi": "cái",
+   "goiY": "Số chẵn, chia đều hai phía"
+  },
+  "ketCau.chanCotThep[].duongKinh": {
+   "nhan": "Đường kính bu lông neo",
+   "donVi": "mm",
+   "goiY": ""
+  },
+  "ketCau.chanCotThep[].chieuDaiNeo": {
+   "nhan": "Chiều sâu chôn bu lông",
+   "donVi": "mm",
+   "goiY": ""
+  },
+  "ketCau.chanCotThep[].buLongCachTim": {
+   "nhan": "Hàng bu lông cách tim cột",
+   "donVi": "mm",
+   "goiY": ""
+  },
+  "ketCau.chanCotThep[].buLongCachMep": {
+   "nhan": "Bu lông ngoài cách mép bản đế",
+   "donVi": "mm",
+   "goiY": ""
+  },
+  "ketCau.chanCotThep[].suonDay": {
+   "nhan": "Sườn đế – dày",
+   "donVi": "mm",
+   "goiY": ""
+  },
+  "ketCau.chanCotThep[].suonCao": {
+   "nhan": "Sườn đế – cao",
+   "donVi": "mm",
+   "goiY": ""
+  },
+  "ketCau.chanCotThep[].soSuonBung": {
+   "nhan": "Số sườn mỗi bên bụng cột",
+   "donVi": "cái",
+   "goiY": ""
+  },
+  "ketCau.chanCotThep[].hanCanh": {
+   "nhan": "Đường hàn cánh cột vào bản đế",
+   "donVi": "mm",
+   "goiY": "0 là hàn ngấu hoàn toàn"
+  },
+  "ketCau.chanCotThep[].hanSuon": {
+   "nhan": "Đường hàn sườn",
+   "donVi": "mm",
+   "goiY": ""
+  },
+  "ketCau.chanCotThep[].chotRong": {
+   "nhan": "Chốt chịu cắt – rộng",
+   "donVi": "mm",
+   "goiY": ""
+  },
+  "ketCau.chanCotThep[].chotCao": {
+   "nhan": "Chốt chịu cắt – cao",
+   "donVi": "mm",
+   "goiY": ""
+  },
+  "ketCau.chanCotThep[].chotDay": {
+   "nhan": "Chốt chịu cắt – dày",
+   "donVi": "mm",
+   "goiY": ""
+  },
+  "ketCau.chanCotThep[].nTinhToan": {
+   "nhan": "Lực nén tính toán lớn nhất",
+   "donVi": "kN",
+   "goiY": ""
+  },
+  "ketCau.chanCotThep[].nhoTinhToan": {
+   "nhan": "Lực nhổ tính toán lớn nhất",
+   "donVi": "kN",
+   "goiY": ""
+  },
+  "ketCau.chanCotThep[].mTinhToan": {
+   "nhan": "Mô men tính toán lớn nhất",
+   "donVi": "kNm",
+   "goiY": ""
+  },
+  "ketCau.chanCotThep[].qTinhToan": {
+   "nhan": "Lực cắt tính toán lớn nhất",
+   "donVi": "kN",
+   "goiY": ""
+  },
+  "ketCau.chanCotThep[].heSoSuDung": {
+   "nhan": "Hệ số sử dụng",
+   "donVi": "",
+   "goiY": ""
+  },
   "ketCau.mong": {
    "nhan": "Móng khai báo / đã thiết kế",
    "donVi": "",
@@ -2178,6 +2338,9 @@
   "HuongThang.YDuong": "Theo +Y",
   "KieuDiemMai.Seno": "Sê nô (tường chắn mái)",
   "KieuDiemMai.VuonMai": "Vươn mái",
+  "MauMatTien.VachKinh": "Mẫu 1: vách kính viền màu",
+  "MauMatTien.MangCheo": "Mẫu 2: mảng chéo",
+  "MauMatTien.KhungCong": "Mẫu 3: khung cổng",
   "LoaiVach.VachNgan": "Vách ngăn",
   "LoaiVach.TuongThap": "Tường thấp",
   "LoaiVach.LanCan": "Tường lan can",
@@ -2219,7 +2382,8 @@
   "LoaiTamBaoChe.PanelEps": "Panel EPS",
   "LoaiTamBaoChe.PanelPu": "Panel PU",
   "LoaiTamBaoChe.Ton1Lop": "Tôn 1 lớp",
-  "LoaiThongGioMai.CuaTroi": "Cửa trời",
+  "LoaiThongGioMai.NocGio": "Nóc gió (diềm tôn so le)",
+  "LoaiThongGioMai.CuaTroi": "Cửa trời lá chớp",
   "LoaiThongGioMai.ThongGioNoc": "Thông gió nóc",
   "LoaiTonMai.KlipLok": "Klip-Lok",
   "LoaiTonMai.SeamLock": "Seam-Lock",
@@ -2281,7 +2445,14 @@
     "dong": [
      { "nhan": "Bước cột", "o": ["khoiNha.chiaBuoc.buocMongMuon"] },
      { "nhan": "Nhịp (để trống = tự chia)", "o": ["khoiNha.nhipMongMuon"] },
-     { "nhan": "Độ dốc mái", "o": ["khoiNha.doDocMai"] }
+     { "nhan": "Độ dốc mái", "o": ["khoiNha.doDocMai"] },
+     { "nhan": "Nóc gió trên đỉnh mái", "o": ["khoiNha.cuaTroi"] },
+     { "nhan": "Tường chắn mái", "ngan": "cao", "o": ["kienTruc.mai.tuongChanMai", "kienTruc.mai.caoTuongChanMai"] },
+     { "nhan": "Mặt tiền", "o": ["kienTruc.trangTriMatTien"] },
+     { "nhan": "Màu viền mặt tiền", "o": ["kienTruc.mauVienMatTien"] },
+     { "nhan": "Tường dọc nhà hai màu xen kẽ", "o": ["kienTruc.tuongXenKe"] },
+     { "nhan": "Màu mảng sáng / mảng đậm", "ngan": "/", "o": ["kienTruc.mauTuongSang", "kienTruc.mauTuongDam"] },
+     { "nhan": "Cảnh quan quanh nhà trong SketchUp", "o": ["kienTruc.canhQuan"] }
     ]
    },
    {

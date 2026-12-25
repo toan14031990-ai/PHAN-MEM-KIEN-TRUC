@@ -2,8 +2,8 @@
   "ghiChu": "Quy tắc kiến trúc mặc định cho mặt bằng xưởng (mốc 2). Kích thước mm. Thay tệp này bằng quy tắc công ty khi cần (--quy-tac-kien-truc).",
   "caoMatPhangCat": 1000,
   "tuongBaoMacDinh": {
-    "phanXay": { "cao": 1500, "day": 200, "vatLieu": "GachRong" },
-    "phanTren": { "loai": "Ton1Lop", "day": 0.45 }
+    "phanXay": { "cao": 1100, "day": 200, "vatLieu": "GachRong" },
+    "phanTren": { "loai": "PanelEps", "day": 50 }
   },
   "khoangCachGiangTuongToiDa": 3000,
   "tienToMaCua": {
@@ -67,7 +67,7 @@
     "sauRam": 2000,
     "moRongRam": 1500,
     "doDocRam": 10,
-    "cotNgoaiNha": -150,
+    "cotNgoaiNha": -200,
     "kheCoGianX": 6000,
     "kheCoGianY": 6000
   },
@@ -79,6 +79,18 @@
     "vuonMai": 300,
     "vuonMaiHoi": 200,
     "caoSeno": 900,
+    "chanMai": {
+      "ghiChu": "Tường chắn mái theo bản mẫu Nhà xưởng 2: cao vừa che kín tôn ở nóc, máng xối rộng 640 phía trong, ống đứng D140 ngoài nhà.",
+      "caoToiThieu": 1000,
+      "caoToiDa": 3500,
+      "tam": "PanelBongKhoang",
+      "dayTam": 50,
+      "mangRong": 640,
+      "mangThanhMai": 230,
+      "mangThemThanhTuong": 330,
+      "mangVatLieu": "Máng xối tôn dày 1,2 mm",
+      "ongDuongKinh": 140
+    },
     "ton": {
       "loai": "SongVuong",
       "day": 0.47,
@@ -101,6 +113,11 @@
       "rong": 3000,
       "cao": 1000
     },
+    "nocGio": {
+      "rong": 2400,
+      "cao": 1330
+    },
+    "nocGioVuon": 750,
     "thongGioNoc": {
       "rong": 800,
       "cao": 300
@@ -299,7 +316,7 @@
       "daySanVanPhong": 120, "daySanThep": 200,
       "banKinhTrongXoan": 150, "banKinhNgoaiXoan": 1100, "tyLeDuongDiXoan": 0.5,
       "lanCanVanPhong": { "kieu": "ThanhDung", "cao": 900, "khoangCach": 110, "coThanh": 14, "vatLieu": "Thanh đứng thép hộp 14×14 @110, sơn tĩnh điện", "tayVin": "Gỗ tự nhiên 60×80" },
-      "lanCanThep": { "kieu": "ThanhNgang", "cao": 1100, "khoangCach": 500, "coThanh": 27, "vatLieu": "Trụ ống D42×2,5 @≤1500, thanh giữa ống D27×2, tấm chắn chân 100×3, mạ kẽm, sơn vàng an toàn", "tayVin": "Ống thép D42×2,5" }
+      "lanCanThep": { "kieu": "ThanhNgang", "cao": 1100, "khoangCach": 206, "coThanh": 16, "vatLieu": "Trụ ống thép D50, thanh ngang thép tròn D16, sơn 1 lớp chống gỉ + 2 lớp màu", "tayVin": "Ống thép D50" }
     },
     "tietDien": {
       "heSoBanThang": 30, "dayBanThangMin": 100,
@@ -318,6 +335,9 @@
         "Bậc xây gạch đặc vữa xi măng M75 trên bản thang; mặt bậc, cổ bậc ốp đá granite dày 20, mũi bậc xẻ rãnh chống trượt.",
         "Trát mặt dưới bản thang vữa xi măng M75 dày 15, sơn nước hoàn thiện.",
         "Lan can thanh đứng thép hộp 14×14, khe hở thông thuỷ ≤ 100; tay vịn gỗ 60×80 bắt vít vào thép dẹt 40×4; chân trụ bắt bản mã 100×100×6 + 4 bulông nở M8 vào bậc."
+      ],
+      "LanCanThanhNgang": [
+        "Lan can thép CT3 hoặc tương đương: trụ và tay vịn ống D50, thanh ngang thép tròn D16 song song dốc thang, ngắt và hàn tại trụ; làm sạch gỉ, sơn 1 lớp chống gỉ + 2 lớp màu, ngoài trời mạ kẽm nhúng nóng."
       ],
       "ThepBan": [
         "Limông thép hình (tiết diện ghi trên mặt cắt), thép CT3/SS400; liên kết hàn đường hàn h = 6 mm, bulông cấp 8.8.",

@@ -4,11 +4,25 @@
   <PropertyGroup>
     <TargetFrameworks>net48;net8.0</TargetFrameworks>
     <RootNamespace>NhaXuong.UngDung</RootNamespace>
+    <!-- Mã ứng dụng gửi máy chủ tài khoản: không đưa vào kho mã. Lấy từ biến môi trường NHAXUONG_MA_UNG_DUNG hoặc tệp ma_ung_dung.txt ở gốc kho. -->
+    <MaUngDung>$(NHAXUONG_MA_UNG_DUNG)</MaUngDung>
+    <TepMaUngDung>$(MSBuildThisFileDirectory)..\..\ma_ung_dung.txt</TepMaUngDung>
+    <MaUngDung Condition="'$(MaUngDung)' == '' and Exists('$(TepMaUngDung)')">$([System.IO.File]::ReadAllText('$(TepMaUngDung)').Trim())</MaUngDung>
   </PropertyGroup>
+  <ItemGroup>
+    <AssemblyMetadata Include="MaUngDung" Value="$(MaUngDung)" />
+  </ItemGroup>
+  <ItemGroup Condition="'$(TargetFramework)' == 'net48'">
+    <Reference Include="System.Net.Http" />
+    <Reference Include="System.IO.Compression" />
+    <Reference Include="System.IO.Compression.FileSystem" />
+    <Reference Include="System.Xml.Linq" />
+  </ItemGroup>
   <ItemGroup>
     <PackageReference Include="Microsoft.NETFramework.ReferenceAssemblies" Version="1.0.3" PrivateAssets="all" Condition="'$(TargetFramework)' == 'net48'" />
   </ItemGroup>
   <ItemGroup>
+    <PackageReference Include="System.Security.Cryptography.ProtectedData" Version="8.0.0" />
     <PackageReference Include="ACadSharp" Version="3.8.67" />
     <ProjectReference Include="..\NhaXuong.Core\NhaXuong.Core.csproj" />
     <ProjectReference Include="..\NhaXuong.Drawing\NhaXuong.Drawing.csproj" />

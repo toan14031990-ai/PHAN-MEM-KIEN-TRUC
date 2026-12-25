@@ -59,9 +59,9 @@
     },
     {
       "ma": "T2x30-6-10.5-10T",
-      "ten": "Xưởng thép 2 nhịp 30 m, cầu trục 10 T, cửa trời",
+      "ten": "Xưởng thép 2 nhịp 30 m, cầu trục 10 T, nóc gió",
       "nhom": "Thép nhiều nhịp",
-      "moTa": "60 × 120 m (2 × 30), bước 6 m, đỉnh cột +10,5 m, cầu trục 10 T mỗi nhịp, có cửa trời (giống mẫu 2, không khai báo khe nhiệt).",
+      "moTa": "60 × 120 m (2 × 30), bước 6 m, đỉnh cột +10,5 m, cầu trục 10 T mỗi nhịp, có nóc gió (giống mẫu 2, không khai báo khe nhiệt).",
       "thongSo": { "loaiKhung": "ThepTienChe", "nhip": [30000, 30000], "chieuDai": 120000, "buoc": 6000, "caoDoDinhCot": 10500, "doDocMai": 10, "cuaTroi": true, "sucNangCauTruc": 10, "soTangVanPhong": 0 }
     },
     {

@@ -124,7 +124,7 @@ namespace NhaXuong.Drawing.BanVe
                     // Cùng nét với mặt đứng, mặt cắt (theo mẫu).
                     HinhDungCoSo.NetCuaDung(new Hop(0, 0, n.Rong, n.Cao), n.Loai, n.HaiCanh, to.TyLeIn,
                         (lop, a, b) => g.Duong(lop, x0 + a.X / s, y0 + a.Y / s, x0 + b.X / s, y0 + b.Y / s),
-                        (lop, d, kin) => to.Them(new DaTuyen(lop, d.Select(p => to.TuGiay(x0 + p.X / s, y0 + p.Y / s)), kin)));
+                        (lop, d, kin) => to.Them(new DaTuyen(lop, d.Select(p => to.TuGiay(x0 + p.X / s, y0 + p.Y / s)), kin)), HinhDungCoSo.LaVachKinh(n.VatLieu));
                     break;
                 case LoaiCua.CuaTruot:
                 {

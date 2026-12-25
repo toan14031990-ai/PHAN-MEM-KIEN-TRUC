@@ -71,7 +71,7 @@ namespace NhaXuong.AutoCAD
                 _db.Ltscale = ltScale;
             }
             _db.Psltscale = true;
-            _db.LineWeightDisplay = true;
+            _db.LineWeightDisplay = false; // như bản vẽ mẫu: màn hình nét mảnh, độ đậm chỉ hiện khi in
 
             var ltt = Mo<LinetypeTable>(_db.LinetypeTableId);
             foreach (var kn in chuan.KieuNet)
@@ -482,12 +482,15 @@ namespace NhaXuong.AutoCAD
 
         public void To(string lop, IReadOnlyList<Diem> bien, MauToMau mau, double tyLeMau)
         {
-            if (mau == MauToMau.BeTong)
+            // Vật liệu bị cắt: ghép từ mẫu có sẵn của AutoCAD đúng tỷ lệ bản vẽ mẫu, máy không có tệp .pat riêng vẫn vẽ được.
+            switch (mau)
             {
-                // Mẫu BT-DA1X2 = cốt liệu AR-CONC + nét chéo 45°; máy không có tệp .pat của mẫu vẫn vẽ được.
-                To(lop, bien, MauToMau.GachCheo, 95.25 * tyLeMau);
-                ToMauCoSan(lop, bien, "AR-CONC", tyLeMau);
-                return;
+                case MauToMau.BeTong:
+                    To(lop, bien, MauToMau.GachCheo, MauVatLieu.BuocCheo * tyLeMau);
+                    ToMauCoSan(lop, bien, "AR-CONC", MauVatLieu.CoAcBeTong * tyLeMau); return;
+                case MauToMau.BeTongLot: ToMauCoSan(lop, bien, "AR-CONC", MauVatLieu.CoAcLot * tyLeMau); return;
+                case MauToMau.Cat: ToMauCoSan(lop, bien, "AR-SAND", MauVatLieu.CoAcCat * tyLeMau); return;
+                case MauToMau.Dat: ToMauCoSan(lop, bien, "HOUND", MauVatLieu.CoAcDat * tyLeMau, 45); return;
             }
             var h = new Hatch { Layer = Lop(lop) };
             Them(h);
@@ -506,21 +509,38 @@ namespace NhaXuong.AutoCAD
                     // Gạch xây mặt đứng: mẫu AR-B816 (hàng cao 8" = 203,2 đơn vị) phóng để một hàng cao đúng tyLeMau.
                     // Gán mẫu trước rồi mới gán tỷ lệ, gán lại mẫu để AutoCAD dựng lại nét theo tỷ lệ (thử trên AutoCAD 2023).
                     h.SetHatchPattern(HatchPatternType.PreDefined, "AR-B816");
-                    h.PatternScale = tyLeMau / 203.2;
+                    h.PatternScale = HeSoDonVi(h, "AR-B816") * tyLeMau / 203.2;
                     h.SetHatchPattern(HatchPatternType.PreDefined, "AR-B816"); break;
             }
             DongBien(h, bien);
         }
 
-        private void ToMauCoSan(string lop, IReadOnlyList<Diem> bien, string ten, double tyLe)
+        private void ToMauCoSan(string lop, IReadOnlyList<Diem> bien, string ten, double tyLe, double goc = 0)
         {
             var h = new Hatch { Layer = Lop(lop) };
             Them(h);
             h.Associative = false;
             h.SetHatchPattern(HatchPatternType.PreDefined, ten);
-            h.PatternScale = tyLe;
+            h.PatternScale = HeSoDonVi(h, ten) * tyLe;
+            h.PatternAngle = Rad(goc);
             h.SetHatchPattern(HatchPatternType.PreDefined, ten);
             DongBien(h, bien);
+        }
+
+        /// <summary>Khoảng cách hai nét liền nhau của họ nét đầu tiên trong acadiso.pat.</summary>
+        private static readonly Dictionary<string, double> _buocGoc = new() { ["AR-CONC"] = 182.88, ["AR-SAND"] = 48.968, ["HOUND"] = 6.5454, ["AR-B816"] = 203.2 };
+
+        /// <summary>Bản vẽ có MEASUREMENT = 0 nạp mẫu từ acad.pat, nét nhỏ hơn acadiso.pat 25,4 lần: trả về 25,4 để nét ra đúng cỡ, không đặc thành mảng.
+        /// Đọc thẳng mẫu vừa nạp nên đúng cả khi máy có tệp .pat riêng; không đọc được thì dựa vào MEASUREMENT.</summary>
+        private double HeSoDonVi(Hatch h, string ten)
+        {
+            if (h.NumberOfPatternDefinitions > 0)
+            {
+                var d = h.GetPatternDefinitionAt(0);
+                double buoc = Math.Sqrt(d.OffsetX * d.OffsetX + d.OffsetY * d.OffsetY);
+                if (buoc > 1e-9) return _buocGoc[ten] / buoc > 5 ? 25.4 : 1;
+            }
+            return _db.Measurement == MeasurementValue.English ? 25.4 : 1;
         }
 
         private static void DongBien(Hatch h, IReadOnlyList<Diem> bien)

@@ -1,4 +1,4 @@
-# Add-in Revit NhaXuong – hướng dẫn build, cài, dùng
+# Add-in Revit ARCHITECTURAL DESIGN - NT – hướng dẫn build, cài, dùng
 
 Add-in dựng mô hình nhà xưởng trực tiếp trong **Revit 2026** (.NET 8) bằng family thật: Level, lưới trục, cột, kèo, dầm cầu trục,
 xà gồ, giằng, thanh chống, móng + cổ móng + cọc, giằng móng, dầm văn phòng, tường (phần xây + tấm bao che, tường hồi theo dốc mái),
@@ -46,7 +46,7 @@ dotnet build src\NhaXuong.Revit -c Release -p:CaiVaoRevit=true
    └─ (các tệp .deps.json, .pdb đi kèm)
 ```
 
-Mở Revit 2026: lần đầu Revit hỏi có nạp add-in chưa ký số không → **Always Load**. Ribbon có tab **Nhà xưởng** với 2 nút
+Mở Revit 2026: lần đầu Revit hỏi có nạp add-in chưa ký số không → **Always Load**. Ribbon có tab **ARCHITECTURAL DESIGN - NT** với 2 nút
 **Dựng mô hình** và **Xoá phần tử NX**.
 
 `NhaXuong.addin` bật nạp trong ngữ cảnh riêng của Revit 2026 (`<ManifestSettings><UseRevitContext>False</UseRevitContext>`) để thư viện
@@ -55,7 +55,7 @@ kèm theo không xung đột với add-in khác. Nếu Revit báo lỗi đọc m
 ## 3. Dùng
 
 1. Mở (hoặc tạo) một dự án Revit từ template công ty (template quyết định loại tường / sàn / mái gốc và family đã nạp).
-2. **Nhà xưởng → Dựng mô hình**, chọn:
+2. **ARCHITECTURAL DESIGN - NT → Dựng mô hình**, chọn:
    - tệp mô hình nhà xưởng `.json` (ví dụ `mau\ket_qua_moc8\mau1_thep_1nhip_24x72_KC_A1_DA-THIET-KE.json` – mô hình đã tính tiết diện), hoặc
    - tệp kế hoạch đã lập sẵn `*_KE-HOACH-REVIT.json` (ví dụ `mau\ket_qua_moc9\revit\`), dựng đúng như kế hoạch đã soát.
 3. Hộp thoại chọn nhóm phần tử (mặc định tất cả trừ thanh chống xà gồ) và **Xoá phần tử NX cũ** (dựng lại từ đầu, giữ Level, trục).
@@ -141,7 +141,7 @@ src/NhaXuong.Revit.KeHoach   netstandard2.0, KHÔNG cần Revit – kiểm thử
   LuuKeHoach.cs              đọc / ghi kế hoạch JSON
   CauHinh/nhaxuong_revit.json  cấu hình family mặc định (nhúng)
 src/NhaXuong.Revit           net8.0-windows, Revit 2026 API
-  UngDung.cs                 ribbon tab "Nhà xưởng"
+  UngDung.cs                 ribbon tab "ARCHITECTURAL DESIGN - NT"
   LenhDungMoHinh.cs          lệnh Dựng mô hình / Xoá phần tử NX
   DungTrongRevit.cs          gọi Revit API: Level, Grid, FamilyInstance, Wall, Opening, Floor, FootPrintRoof, DirectShape
   KhoFamily.cs               tìm / nạp family, nhân bản loại, đặt tham số

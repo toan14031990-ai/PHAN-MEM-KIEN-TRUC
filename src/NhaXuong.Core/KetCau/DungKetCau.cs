@@ -37,6 +37,8 @@ namespace NhaXuong.Core.KetCau
             d.CotVaDamCauTruc();
             d.XaGo();
             d.Giang();
+            d.NocGio();
+            d.ChanMai();
             d.VanPhong();
             d.NhieuTang();
             d.Mong();
@@ -44,6 +46,17 @@ namespace NhaXuong.Core.KetCau
             d.ThongKe();
             d.KiemTra();
             return d._m;
+        }
+
+        private void NocGio()
+        {
+            foreach (var c in Mai.CuaTroi.Where(c => c.Loai == LoaiThongGioMai.NocGio))
+                _m.NocGio.Add(NocGioKc.Dung(c, Mai, _m, _q.ChanCot.MacBuLongLienKet));
+        }
+
+        private void ChanMai()
+        {
+            if (Mai.ChanMai is { } c) _m.ChanMai = ChanMaiKc.Dung(c, _l, _cot, Mai, _m, BaoChe, _q.ChanCot.MacBuLongLienKet);
         }
 
         private MoHinhMai Mai => _kt.Mai;
@@ -389,13 +402,15 @@ namespace NhaXuong.Core.KetCau
             double amax = _kb.XaGoMai?.KhoangCach ?? (_q.XaGo.KhoangCachMaiTheoTon.TryGetValue(ton, out var a) ? a : 1200);
             _m.KhoangCachXaGoMai = amax;
             double cos = mai.CosAlpha;
-            double B = _l.ChieuRong, x0 = _l.TrucNgang.Min(t => t.ToaDo) - BaoChe, x1 = _l.TrucNgang.Max(t => t.ToaDo) + BaoChe;
+            double B = _l.ChieuRong, x0 = Math.Max(_l.TrucNgang.Min(t => t.ToaDo) - BaoChe, mai.XMin), x1 = Math.Min(_l.TrucNgang.Max(t => t.ToaDo) + BaoChe, mai.XMax);
             var doc = TrucDoc;
             for (int im = 0; im < mai.Mat.Count; im++)
             {
                 var m = mai.Mat[im];
                 // Phần mặt mái nằm trên kết cấu (giữa hai trục biên); mép mặt là mép ngoài cột biên, tim máng giữa hoặc nóc.
                 double ya = Math.Max(m.Y0, 0), yb = Math.Min(m.Y1, B);
+                // Có tường chắn mái: xà gồ đầu tiên nằm ngay sau thành máng xối.
+                if (mai.ChanMai != null) { ya = Math.Max(ya, mai.MepTon0 + TuongChanMaiDinhVi.TonThoMang); yb = Math.Min(yb, mai.MepTon1 - TuongChanMaiDinhVi.TonThoMang); }
                 if (yb - ya < 500) continue;
                 bool dauLaNoc = mai.Noc.Any(n => Math.Abs(n - ya) < 1), cuoiLaNoc = mai.Noc.Any(n => Math.Abs(n - yb) < 1);
                 double sa = ya + (dauLaNoc ? _q.XaGo.CachNoc : _q.XaGo.CachMepMai) * cos;
