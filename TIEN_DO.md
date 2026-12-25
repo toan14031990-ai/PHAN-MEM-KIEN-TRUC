@@ -1,5 +1,12 @@
 # TIẾN ĐỘ
 
+## Trang trí mặt tiền (25/12/2026)
+
+- Khung cổng ốp alu 500x700 quanh cửa chính (nhiều cửa xe thì đứng giữa nhà), nền tấm ốp tối, lam nhôm 60x150 bước 300, dải ốp nối các ô chớp / cửa sổ, vạch màu, logo giữ chỗ. Hình tính một chỗ ở `Drawing/BanVe/MatTien.cs`, dùng cho mặt đứng, mặt bên, mặt bằng, mặt bằng mái và SketchUp.
+- Chân khung tự tránh cửa; mái hiên trong khung chạy hết lòng khung, mái hiên khác không phủ lên ô chớp và không thò quá góc nhà.
+- Mặc định có, kể cả tệp cũ. Không vẽ khi: bỏ tích ở trang gọn, mặt tiền là văn phòng ngoài xưởng, người dùng đã khai `opTrangTri` ở mặt đó, hoặc mái hiên đã sát đỉnh tường.
+- Chưa có: khung thép đỡ khung cổng, khối lượng trong dự toán, IFC, Revit, mặt cắt chi tiết liên kết. Chưa mở trong AutoCAD và SketchUp thật.
+
 ## Tường chắn mái tùy chọn (24/12/2026)
 
 - Trang gọn có dòng "Tường chắn mái" với ô tích Có / Không và ô chiều cao. Phương án mới mặc định có; tệp cũ không khai thì giữ mái như trước.

@@ -1064,6 +1064,11 @@
    "donVi": "mm",
    "goiY": "Tính từ đỉnh cột. Trống: vừa che kín mái (từ 1000 đến 3500)"
   },
+  "kienTruc.trangTriMatTien": {
+   "nhan": "Trang trí mặt tiền",
+   "donVi": "",
+   "goiY": "Khung cổng ốp alu quanh cửa chính, lam nhôm đứng, dải ốp nối các ô cửa, chỗ đặt logo. Vẽ ở mặt đứng CAD và mô hình SketchUp. Bỏ tích thì mặt tiền để tường trơn."
+  },
   "kienTruc.mai.ton": {
    "nhan": "Tôn mái",
    "donVi": "",
@@ -2409,7 +2414,8 @@
      { "nhan": "Nhịp (để trống = tự chia)", "o": ["khoiNha.nhipMongMuon"] },
      { "nhan": "Độ dốc mái", "o": ["khoiNha.doDocMai"] },
      { "nhan": "Nóc gió trên đỉnh mái", "o": ["khoiNha.cuaTroi"] },
-     { "nhan": "Tường chắn mái", "ngan": "cao", "o": ["kienTruc.mai.tuongChanMai", "kienTruc.mai.caoTuongChanMai"] }
+     { "nhan": "Tường chắn mái", "ngan": "cao", "o": ["kienTruc.mai.tuongChanMai", "kienTruc.mai.caoTuongChanMai"] },
+     { "nhan": "Trang trí mặt tiền (khung cổng, lam, logo)", "o": ["kienTruc.trangTriMatTien"] }
     ]
    },
    {

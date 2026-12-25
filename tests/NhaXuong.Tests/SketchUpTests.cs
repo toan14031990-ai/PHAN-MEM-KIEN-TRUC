@@ -219,7 +219,7 @@ namespace NhaXuong.Tests
         public void Tam_op_mat_ngoai_khong_che_cua(string tep)
         {
             var m = Dung(tep); var c = DungCanh.Dung(m);
-            var op = c.BanSao.Where(b => b.Nhan == "Ốp mặt ngoài" && b.Ten != "Logo").ToList();
+            var op = c.BanSao.Where(b => b.Nhan == "Ốp mặt ngoài" && b.Ten is not ("Logo" or "Khung cổng")).ToList(); // khung cổng rỗng giữa, chân khung kiểm ở MatTienTests
             Assert.NotEmpty(op);
             foreach (var cua in DungMoHinh3D.Dung(m).PhanTu.OfType<Cua3D>().Where(x => x.BenNgoai))
                 foreach (double t in new[] { -0.45, 0, 0.45 })

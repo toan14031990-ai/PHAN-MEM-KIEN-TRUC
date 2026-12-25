@@ -35,6 +35,8 @@ namespace NhaXuong.Core.MoHinh
         public MangXoiKhaiBao? MangXoiGiua { get; set; }
         public OngThoatNuocKhaiBao? OngThoatNuoc { get; set; }
         public List<OpTrangTriKhaiBao> OpTrangTri { get; set; } = new();
+        /// <summary>Khung cổng, lam nhôm, dải ốp, logo ở mặt tiền. Bỏ trống = có.</summary>
+        public bool? TrangTriMatTien { get; set; }
         /// <summary>Cấu tạo nền từ trên xuống, mỗi dòng một lớp. Bỏ trống thì lấy cấu hình.</summary>
         public List<string>? CauTaoNen { get; set; }
 
