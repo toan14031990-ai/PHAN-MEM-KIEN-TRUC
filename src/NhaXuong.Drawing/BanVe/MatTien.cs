@@ -41,6 +41,35 @@ namespace NhaXuong.Drawing.BanVe
         public O? Logo { get; private set; }
         public bool LogoTrongKhung { get; private set; }
 
+        /// <summary>Khối lượng trang trí mặt tiền cho dự toán (mô tả kiểu dự toán, đơn vị, diễn giải, giá trị). Cùng hình với bản vẽ và SketchUp.</summary>
+        public List<(string MoTa, string DonVi, string DienGiai, double GiaTri)> KhoiLuong()
+        {
+            static string M(double mm) => (mm / 1000).ToString("0.00", new System.Globalization.CultureInfo("vi-VN"));
+            var kq = new List<(string, string, string, double)>();
+            const string alu = "Cung cấp, lắp dựng ốp tấm nhôm composite (alu)";
+            var k = Khung;
+            if (k.Rong > 0 && k.Cao > 0)
+            {
+                double ngang = k.Rong - 2 * VienRong, caoTrong = k.Cao - VienRong;
+                kq.Add(($"{alu} khung cổng mặt tiền, kể cả khung xương", "m2",
+                    $"Mặt trục {Truc} – mặt viền: 2 chân {M(VienRong)} × {M(k.Cao)} + đầu {M(ngang)} × {M(VienRong)}", (2 * VienRong * k.Cao + ngang * VienRong) / 1e6));
+                kq.Add(($"{alu} khung cổng mặt tiền, kể cả khung xương", "m2",
+                    $"Mặt trục {Truc} – mặt bên nhô {M(VienNho)}: ngoài 2 × {M(k.Cao)} + đỉnh {M(k.Rong)}; trong 2 × {M(caoTrong)} + đáy đầu {M(ngang)}",
+                    (2 * k.Cao + k.Rong + 2 * caoTrong + ngang) * VienNho / 1e6));
+            }
+            if (Nen.Rong > 0 && Nen.Cao > 0)
+                kq.Add(($"{alu} màu tối nền lòng khung cổng", "m2", $"Mặt trục {Truc}: {M(Nen.Rong)} × {M(Nen.Cao)}", Nen.Rong * Nen.Cao / 1e6));
+            foreach (var d in DaiOp)
+                kq.Add(($"{alu} dải ốp nối các ô cửa mặt tiền", "m2", $"Mặt trục {Truc}: {M(d.Rong)} × {M(d.Cao)}", d.Rong * d.Cao / 1e6));
+            if (Vach.Count > 0)
+                kq.Add(($"{alu} vạch màu nhấn mặt tiền", "m2", $"Mặt trục {Truc}: {Vach.Count} đoạn, ΣL {M(Vach.Sum(v => v.Rong))} × {M(VachCao)}", Vach.Sum(v => v.Rong * v.Cao) / 1e6));
+            if (Lam.Count > 0)
+                kq.Add(($"Cung cấp, lắp dựng lam nhôm hộp đứng {LamRong:0}x{LamSau:0} mặt tiền", "m", $"Mặt trục {Truc}: {Lam.Count} thanh, ΣL {M(Lam.Sum(o => o.Cao))}", Lam.Sum(o => o.Cao) / 1000));
+            if (Logo != null)
+                kq.Add(("Gia công, lắp đặt chữ logo nổi mặt tiền", "bộ", $"Mặt trục {Truc}: khung chữ {M(Logo.Value.Rong)} × {M(Logo.Value.Cao)}", 1));
+            return kq;
+        }
+
         /// <summary>Hướng từ mặt tiền ra đường: phía có văn phòng ngoài xưởng; không có thì mặt có nhiều cửa cuốn, ưu tiên đầu hồi, tránh mặt có dốc xe.</summary>
         public static Diem2 HuongRa(MoHinhDaDung m)
         {

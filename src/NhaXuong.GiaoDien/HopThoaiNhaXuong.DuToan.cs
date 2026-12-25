@@ -3,6 +3,8 @@ using System.Diagnostics;
 using System.IO;
 using System.Linq;
 using System.Windows.Forms;
+using NhaXuong.Drawing.BanVe;
+using NhaXuong.Drawing.CauHinh;
 using NhaXuong.DuToan.MoHinh.Xuat;
 
 namespace NhaXuong.GiaoDien
@@ -64,7 +66,14 @@ namespace NhaXuong.GiaoDien
         }
 
         /// <summary>Ghi khối lượng + dự toán G8 của phương án đang nhập (đã kiểm tra không lỗi): kiến trúc + kết cấu sơ bộ.</summary>
-        public KetQuaXuatDuToan XuatDuToanRa(string tepXlsx, string? bangGia = null) =>
-            XuatDuToanMoHinh.Xuat(KetQuaKiemTra!.MoHinh!, tepXlsx, new TuyChonXuatDuToan { Phan = "toanbo", TepBangGia = bangGia });
+        public KetQuaXuatDuToan XuatDuToanRa(string tepXlsx, string? bangGia = null)
+        {
+            var m = KetQuaKiemTra!.MoHinh!;
+            var tc = new TuyChonXuatDuToan { Phan = "toanbo", TepBangGia = bangGia };
+            string chuan = _tepChuan.Text.Trim();
+            // Trang trí mặt tiền lấy cùng hình với mặt đứng CAD và SketchUp.
+            if (MatTien.Dung(m, chuan == "" ? ChuanBanVe.MacDinh() : ChuanBanVe.DocTep(chuan)) is { } mt) tc.MatTien.AddRange(mt.KhoiLuong());
+            return XuatDuToanMoHinh.Xuat(m, tepXlsx, tc);
+        }
     }
 }

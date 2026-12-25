@@ -103,6 +103,8 @@ Tuỳ chọn:
                 KyGoc = Lay("ky-goc"), TepBangGiaGoc = Lay("bang-gia-goc"), TepGiaBoSung = Lay("gia-bo-sung"),
                 TepDonGiaNcMay = Lay("don-gia-nc-may"), TepCauHinh = Lay("cau-hinh"), ThuMucDuLieu = Lay("du-lieu"), ThuMucBangTra = Lay("bang-tra"),
             };
+            // Trang trí mặt tiền (khung cổng, lam, dải ốp, logo) dựng ở lớp vẽ: lấy cùng hình với bản vẽ.
+            if (NhaXuong.Drawing.BanVe.MatTien.Dung(m, NhaXuong.Drawing.CauHinh.ChuanBanVe.MacDinh()) is { } mtien) tcx.MatTien.AddRange(mtien.KhoiLuong());
             var kqx = XuatDuToanMoHinh.Xuat(m, xuat, tcx);
             foreach (var cb in kqx.CanhBao.Where(c => !c.StartsWith("Chưa chọn bảng giá"))) Console.WriteLine("[CẢNH BÁO] " + cb);
             Console.Write(kqx.BaoCao);

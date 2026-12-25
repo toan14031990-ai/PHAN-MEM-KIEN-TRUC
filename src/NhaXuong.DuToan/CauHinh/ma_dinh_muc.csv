@@ -214,3 +214,5 @@ TT.TBVS.LAVABO,"Cung cấp, lắp đặt chậu rửa lavabo trọn bộ (tạm 
 TT.TBVS.CHAU,"Cung cấp, lắp đặt chậu rửa, chậu giặt đặt sàn (tạm tính)",bộ,Thiết bị vệ sinh,chau giat|chau rua & dat san,,,tam_tinh,Tạm tính (mốc 10b),Thiết bị theo báo giá; nhân công lắp đặt ước tính
 TT.BANDA,"Cung cấp, lắp đặt bàn đá granite đặt lavabo (tạm tính)",m,Thiết bị vệ sinh,ban da,,,tam_tinh,Tạm tính (mốc 10b),Theo báo giá trọn gói
 TT.VACH.COMPACT,"Cung cấp, lắp dựng vách ngăn vệ sinh compact HPL (tạm tính)",m2,Thiết bị vệ sinh,compact|vach ngan ve sinh,,,tam_tinh,Tạm tính (mốc 10b),Theo báo giá trọn gói (tấm + chân + phụ kiện inox + lắp dựng)
+TT.LAM.NHOM,"Cung cấp, lắp dựng lam nhôm trang trí (tạm tính theo báo giá)",m,Ốp,lam nhom|lam trang tri,,,tam_tinh,Tạm tính (mốc 10b),Theo báo giá trọn gói (thanh lam + bát liên kết + lắp dựng)
+TT.LOGO,"Gia công, lắp đặt chữ, logo mặt tiền (tạm tính theo báo giá)",bộ,Ốp,logo|chu noi,,,tam_tinh,Tạm tính (mốc 10b),Theo báo giá trọn gói

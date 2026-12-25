@@ -28,6 +28,10 @@ namespace NhaXuong.DuToan.MoHinh.Xuat
         /// <summary>Thư mục dữ liệu định mức (từ điển lựa chọn mã); bảng tra đã sửa nằm ở &lt;thư mục&gt;/bang_tra nếu có.</summary>
         public string? ThuMucDuLieu { get; set; }
         public string? ThuMucBangTra { get; set; }
+        /// <summary>Khối lượng tính ở lớp vẽ (trang trí mặt tiền: khung cổng, lam, dải ốp, logo), thêm vào phần kiến trúc.</summary>
+        public List<(string MoTa, string DonVi, string DienGiai, double GiaTri)> MatTien { get; } = new();
+        /// <summary>Ghi chú phạm vi (ví dụ trang trí mặt tiền chưa tính) đưa vào báo cáo và sheet Thong so.</summary>
+        public List<string> GhiChu { get; } = new();
     }
 
     public sealed class KetQuaXuatDuToan
@@ -98,8 +102,11 @@ namespace NhaXuong.DuToan.MoHinh.Xuat
                 }
                 kl = BocKhoiLuongKetCau.Boc(m, ch);
                 if (toanBo) { kl.Gop(BocKhoiLuongKienTruc.Boc(m, ch)); kl.ThuTu = PhanDuToan.ThuTuHangMuc; }
-                kl.GanPhan();
             }
+            if (phan != "ketcau")
+                foreach (var (mt, dv, dg, v) in tc.MatTien) kl.Them(HangMucKt.MatTien, mt, dv, dg, v, "matTien");
+            kl.ThongBao.AddRange(tc.GhiChu);
+            if (phan != "kientruc") kl.GanPhan();
             var kq = LapDuToanKienTruc.Lap(kl, gan, gia, ncMay, ch, giaHienHanh, tc.KyGoc ?? "", toanBo || phan == "ketcau");
             if (phan == "ketcau") { kq.TenPhan = PhanDuToan.KetCau; kq.ThongBao.Add("Chỉ lập phần kết cấu."); }
             var tt = m.CongTrinh.ThongTin;

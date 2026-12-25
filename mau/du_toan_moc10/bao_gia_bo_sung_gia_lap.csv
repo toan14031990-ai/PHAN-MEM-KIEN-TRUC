@@ -1,4 +1,4 @@
-# BÁO GIÁ BỔ SUNG – GIẢ LẬP để chạy thử dự toán tổng hợp mốc 10 (mốc 5 + vật tư kết cấu). KHÔNG phải báo giá thật.
+﻿# BÁO GIÁ BỔ SUNG – GIẢ LẬP để chạy thử dự toán tổng hợp mốc 10 (mốc 5 + vật tư kết cấu). KHÔNG phải báo giá thật.
 # Dùng cho vật tư công bố giá thường không có (cửa, panel, phụ kiện tôn, máng xối…). Giá trước thuế GTGT, đến chân công trình.
 # Phần mềm ưu tiên công bố giá (bang_gia_chung.csv); bảng này chỉ lấp chỗ trống. Cột ma = mã vật tư trong vat_tu_dinh_muc.csv.
 ma,ten,don_vi,gia,nguon
@@ -46,3 +46,6 @@ TBVS.LAVABO,Chậu rửa lavabo kèm vòi,bộ,1650000,báo giá giả lập
 TBVS.CHAU,Chậu rửa đặt sàn kèm vòi,bộ,1400000,báo giá giả lập
 BANDA,Bàn đá granite đặt lavabo,m,1600000,báo giá giả lập
 VACH.COMPACT,Vách ngăn compact HPL 12mm,m2,1350000,báo giá giả lập
+LAM.NHOM,Lam nhôm hộp 60x150,m,420000,báo giá giả lập
+LOGO,Chữ logo nổi inox mặt tiền,bộ,25000000,báo giá giả lập
+TAM.ALU,Tấm alu 4 mm kèm khung xương,m2,650000,báo giá giả lập
