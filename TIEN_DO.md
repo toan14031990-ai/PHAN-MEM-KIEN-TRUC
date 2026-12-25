@@ -1,5 +1,14 @@
 # TIẾN ĐỘ
 
+## Lập tiến độ thi công (25/12/2026)
+
+- Nút **Tiến độ thi công…** và lệnh `nhaxuong tiendo`: từ khối lượng dự toán ra Excel (biểu đồ ngang, nhân lực, máy, sửa là tự tính lại) và tệp `.xml` của Microsoft Project.
+- Mã: `src/NhaXuong.DuToan.MoHinh/TienDo`; trình tự, tổ đội, máy, ngày nghỉ ở `CauHinh/tien_do.json`, đều là giả thiết. Số ngày lấy từ công và ca máy của định mức.
+- Khung bê tông nhiều tầng tách từng tầng: cốt thép cột, ván khuôn và đổ cột, cây chống ván khuôn dầm sàn, cốt thép, đổ bê tông, tháo ván khuôn (chờ 20 ngày làm việc và xong sàn tầng trên).
+- Giá trị ô công thức ghi sẵn bằng OpenXml, không gọi bộ tính của ClosedXML: nó tràn ngăn xếp với chuỗi công thức dài.
+- Đã kiểm: LibreOffice tính lại công thức và bộ lập lịch của MPXJ tính lại tệp Project đều ra cùng ngày, cùng việc găng. Chưa mở trong Excel và Microsoft Project thật.
+- Chưa có: cân bằng nhân lực, dòng tiền theo tiến độ, theo dõi thực tế so với kế hoạch.
+
 ## Quay video trong SketchUp (25/12/2026)
 
 - Thực đơn Extensions > NT quay video: xoay một vòng quanh nhà 20 hoặc 40 giây, vừa xoay vừa dựng dần từ móng tới mái 60 giây (hiện dần trong 60 % đầu vòng, giống nút xoay của Revit), thêm cảnh để xuất MP4.

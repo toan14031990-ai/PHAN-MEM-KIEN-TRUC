@@ -629,6 +629,23 @@ Cùng một hàm với lệnh `nhaxuong dutoan --toanbo` (`XuatDuToanMoHinh`).
 * Cốt thép cấu kiện chưa có bảng thống kê thép (sàn xưởng tầng, dốc xe, cầu thang) tính SƠ BỘ theo hàm lượng kg/m³
   (`ketCau.hamLuongThepSan/Dam/Cot/CauThang` trong cấu hình); vách compact cao `hoanThien.caoVachVs`.
 * Mẫu: `mau/ket_qua/xuat_khoi_luong/` (mẫu 1, mẫu 4 nhiều tầng, xưởng 55×98 có văn phòng; giá **giả lập**).
+
+### Tiến độ thi công (Excel + Microsoft Project)
+
+```bash
+dotnet run --project src/NhaXuong.Cli -- tiendo mau/mau2_thep_2nhip_2x30x120.json --xuat ket_qua/mau2_TIEN-DO.xlsx --khoi-cong 01/03/2027
+```
+
+Nút **Tiến độ thi công…** trên hộp thoại dùng cùng hàm (`XuatTienDo`). Phần mềm gom dòng khối lượng của dự toán vào công việc theo trình tự thi công,
+số ngày = công (hoặc ca máy) theo định mức chia cho tổ đội (số máy), rồi tính đường găng. Ghi hai tệp cùng tên:
+
+* `.xlsx`: sheet **Tien do** (biểu đồ ngang, nhân lực mỗi ngày), **To doi, nang suat** (sửa số tổ, số máy, hệ số năng suất, ấn định ngày), **May moc**, **Khoi luong**
+  (dòng dự toán nào nằm ở công việc nào), **Ngay nghi**. Mọi ngày là công thức nên sửa ô chữ xanh thì cả bảng tự tính lại.
+* `.xml`: tệp trao đổi của Microsoft Project, mở bằng *File > Open* rồi *Save As* ra `.mpp`. Có lịch nghỉ, liên kết trước sau, nhân công và máy.
+
+Trình tự, gối đầu, tổ đội, máy đi kèm, ngày nghỉ nằm ở `tien_do.json` (mục `congViec`, có phần riêng cho khung bê tông nhiều tầng; `nhaxuong tiendo --xuat-cau-hinh <thư mục>` để lấy ra sửa, `--cau-hinh` để dùng). Các số này là
+**giả thiết**. Cơ điện, PCCC, sân đường, giàn giáo chưa có khối lượng trong mô hình nên tính công theo diện tích.
+
 ## Xuất ETABS (.e2k) – mốc 8 luồng B
 
 ```bash
