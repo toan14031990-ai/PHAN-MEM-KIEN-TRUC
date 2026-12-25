@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.IO;
 using NhaXuong.Core.LuuTru;
@@ -18,6 +18,8 @@ namespace NhaXuong.Structural.Etabs.Api
         public bool DongKhiXong { get; set; }
         /// <summary>true: tăng diện tích chịu cắt × 1000 để ETABS bỏ biến dạng trượt như bộ giải phần mềm (đối chiếu đúng số liệu).</summary>
         public bool BoBienDangTruot { get; set; } = true;
+        /// <summary>false (mặc định): tắt đoạn cứng đầu thanh ETABS tự đặt, để nội lực đầu thanh lấy tại tim nút như phần mềm.</summary>
+        public bool DoanCungTuDong { get; set; }
         public List<string> TieuChuanThep { get; set; } = new();
         public List<string> TieuChuanBtct { get; set; } = new();
         public VatLieuThepE VatLieuCotThep { get; set; } = new();

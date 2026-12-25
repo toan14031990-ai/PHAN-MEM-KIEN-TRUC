@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Globalization;
 using System.IO;
@@ -281,7 +281,18 @@ namespace NhaXuong.Structural.Etabs.Api
                 B("RespCombo", "SetCaseList", ("Name", ten), ("CNameType", laTh ? 1 : 0), ("CName", t), ("SF", hs));
         }
 
-        public void Luu(string duongDan) => B("File", "Save", ("FileName", Path.GetFullPath(duongDan)));
+        private bool _daTatDoanCung;
+        public void Luu(string duongDan)
+        {
+            // ETABS mặc định tự đặt đoạn cứng đầu thanh (End Length Offset) theo tiết diện thanh giao: nội lực đầu thanh báo tại mép cột/dầm,
+            // lệch với phần mềm (báo tại tim nút) 5–14 % ở góc khung (chạy thử 14/12/2026). Tắt cho mọi thanh trước lần lưu đầu.
+            if (!_ch.DoanCungTuDong && !_daTatDoanCung)
+            {
+                _daTatDoanCung = true;
+                T("FrameObj", "SetEndLengthOffset", ("Name", "All"), ("AutoOffset", false), ("Length1", 0.0), ("Length2", 0.0), ("RZ", 0.0), ("ItemType", NHOM));
+            }
+            B("File", "Save", ("FileName", Path.GetFullPath(duongDan)));
+        }
 
         public void ChayPhanTich()
         {
