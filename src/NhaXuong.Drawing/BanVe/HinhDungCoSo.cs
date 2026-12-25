@@ -147,6 +147,8 @@ namespace NhaXuong.Drawing.BanVe
 
         private readonly List<(double U, int H, double Z)> _canopyBen = new();
         private readonly List<(double U, int H, double Z)> _thangBen = new();
+        /// <summary>Khung cổng mặt tiền nhìn nghiêng.</summary>
+        private (double U, int H, double Z0, double Z1)? _khungBen;
         private const double ThangNho = 1100;
 
         /// <summary>Mái canopy, thang lên mái ở hai mặt bên nhìn thấy (<paramref name="thay"/> lọc theo vị trí trên mặt bằng), nhô ra ngoài mép tường.
@@ -158,6 +160,12 @@ namespace NhaXuong.Drawing.BanVe
                 int h = c.PhapTuyen.Nhan(_r) > 0 ? 1 : -1;
                 if (!_canopyBen.Any(k => k.H == h && Math.Abs(k.Z - c.ZDay) < 1)) _canopyBen.Add((h > 0 ? uPhai : uTrai, h, c.ZDay));
             }
+            if (MatTien.Dung(_m, _c) is { } mt && Math.Abs(mt.Ra.Nhan(_r)) > 0.5)
+            {
+                bool doc = mt.Ra.Y != 0; double g = (mt.Khung.S0 + mt.Khung.S1) / 2;
+                var tam = doc ? new Diem2(g, mt.Ra.Y < 0 ? 0 : RongNha) : new Diem2(mt.Ra.X < 0 ? 0 : DaiNha, g);
+                if (thay == null || thay(tam)) { int h = mt.Ra.Nhan(_r) > 0 ? 1 : -1; _khungBen = (h > 0 ? uPhai : uTrai, h, mt.Khung.Z0, mt.Khung.Z1); }
+            }
             if (PhuKienMau.ThangLenMai(_m, _c) is { } t)
             {
                 double n = new Diem2(0, t.PhiaDau ? -1 : 1).Nhan(_r);
@@ -166,15 +174,23 @@ namespace NhaXuong.Drawing.BanVe
         }
 
         /// <summary>Phần phụ kiện nhô ra ngoài phạm vi hình ở một bên, mm giấy.</summary>
-        private double Nho(int h, double s) => _canopyBen.Where(c => c.H == h).Select(c => h * c.U + _c.MatDung.CanopyVuon).Concat(_thangBen.Where(c => c.H == h).Select(c => h * c.U + ThangNho))
+        private double Nho(int h, double s) => _canopyBen.Where(c => c.H == h).Select(c => h * c.U + _c.MatDung.CanopyVuon).Concat(_thangBen.Where(c => c.H == h).Select(c => h * c.U + ThangNho)).Concat(_khungBen is { } k && k.H == h ? new[] { h * k.U + MatTien.VienNho } : new double[0])
             .Select(x => (x - (h > 0 ? U1 : -U0)) / s).DefaultIfEmpty(0).Max();
         private double DayTrai(double s) => Nho(-1, s) is var n && n > 0 ? Math.Max(0, n + 4 - DimDung) : 0;
 
         protected void VePhuKienBen()
         {
             var md = _c.MatDung;
+            if (_khungBen is { } kb) HinhChuNhat("KT-MD-KHUNG", kb.U, kb.Z0, kb.U + kb.H * MatTien.VienNho, kb.Z1);
             foreach (var (u, h, z0) in _canopyBen)
             {
+                if (_khungBen is { } k && k.H == h)
+                {
+                    // Chân khung cổng che phần trong của mái hiên.
+                    const double n = MatTien.VienNho; double zt = z0 + md.CanopyCao, vv = md.CanopyVuon;
+                    DaTuyen("KT-CANOPY", new[] { P(u + h * n, z0), P(u + h * vv, z0), P(u + h * vv, zt - 250), P(u + h * (vv - 200), zt - 80), P(u + h * n, zt - 80 * n / (vv - 200)) }, false);
+                    continue;
+                }
                 double z1 = z0 + md.CanopyCao, v = md.CanopyVuon;
                 DaTuyen("KT-CANOPY", new[] { P(u, z0), P(u + h * v, z0), P(u + h * v, z1 - 250), P(u + h * (v - 200), z1 - 80), P(u, z1) }, false);
             }

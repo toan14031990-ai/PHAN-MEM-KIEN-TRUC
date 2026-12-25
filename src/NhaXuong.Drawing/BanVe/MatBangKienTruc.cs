@@ -118,6 +118,7 @@ namespace NhaXuong.Drawing.BanVe
             VeCot(coMa: false, loc: c => TrongVung(new Diem2(c.X, c.Y), 300));
             VeCua();
             VeTenSanDo();
+            VeChanKhungCong();
             if (Tang == 1) VeTamCap();
             VeThietBiVeSinh();
             // Kích thước trong nhà vẽ TRƯỚC tên phòng: tên phòng tự dời tránh đường kích thước (phòng hẹp 4 m ở văn phòng 24 m sâu).
@@ -181,6 +182,19 @@ namespace NhaXuong.Drawing.BanVe
         }
 
         /// <summary>Tam cấp trước cửa chính văn phòng: đường bao, mép các bậc, mũi tên "LÊN", ghi số bậc.</summary>
+        /// <summary>Hai chân khung cổng mặt tiền bị mặt phẳng cắt đi qua.</summary>
+        private void VeChanKhungCong()
+        {
+            if (Tang != 1 || LaVp || MatTien.Dung(_m, _c) is not { } mt) return;
+            var w = KT.Tuong.First(t => t.Loai == LoaiTuong.BaoChe && t.Truc == mt.Truc && t.PhapTuyenTrong.Nhan(mt.Ra) < -0.9);
+            var g = w.MatNgoaiTai(0); double v = MatTien.VienNho;
+            foreach (var s in new[] { mt.Khung.S0, mt.Khung.S1 - MatTien.VienRong })
+            {
+                var a = mt.Ra.Y != 0 ? new Diem2(s, g.Y) : new Diem2(g.X, s); var d = mt.Ra.Y != 0 ? new Diem2(MatTien.VienRong, 0) : new Diem2(0, MatTien.VienRong);
+                _to.Them(new DaTuyen("KT-MD-KHUNG", new[] { a, a + d, a + d + mt.Ra * v, a + mt.Ra * v }.Select(D), true));
+            }
+        }
+
         private void VeTamCap()
         {
             foreach (var tc in KT.TamCap)

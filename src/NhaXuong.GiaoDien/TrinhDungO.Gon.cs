@@ -94,7 +94,7 @@ namespace NhaXuong.GiaoDien
                     var n = goc.Tim(dd);
                     if (n == null || !n.LaODon) continue; // thuộc phần đang tắt (vd chưa có văn phòng)
                     dau ??= n;
-                    o = dd == KichThuocCoBan.NocGio ? DungONocGio() : dd == KichThuocCoBan.ChanMai ? DungOChanMai() : n.KieuDuLieu == typeof(LoaiTamBaoChe) ? DungOTonPanel(n) : DungO(n);
+                    o = dd == KichThuocCoBan.NocGio ? DungONocGio() : dd == KichThuocCoBan.ChanMai ? DungOChanMai() : dd == KichThuocCoBan.MatTien ? DungOMatTien() : n.KieuDuLieu == typeof(LoaiTamBaoChe) ? DungOTonPanel(n) : DungO(n);
                     tenDau = tenDau == "" ? n.Nhan : tenDau; donVi = n.DonVi;
                     tip = n.GoiY + (n.CoTheTrong ? "\nĐể trống = phần mềm tự chọn." : "");
                 }
@@ -175,6 +175,19 @@ namespace NhaXuong.GiaoDien
             {
                 if (KichThuocCoBan.CoChanMai(_pa.CongTrinh) == o.Checked) return;
                 KichThuocCoBan.DatChanMai(_pa.CongTrinh, o.Checked);
+                _pa.DanhDauDaSua();
+            };
+            return o;
+        }
+
+        /// <summary>Ô tích có / không trang trí mặt tiền.</summary>
+        private CheckBox DungOMatTien()
+        {
+            var o = new CheckBox { Text = "Có", AutoSize = true, Checked = KichThuocCoBan.CoMatTien(_pa.CongTrinh) };
+            o.CheckedChanged += (_, _) =>
+            {
+                if (KichThuocCoBan.CoMatTien(_pa.CongTrinh) == o.Checked) return;
+                KichThuocCoBan.DatMatTien(_pa.CongTrinh, o.Checked);
                 _pa.DanhDauDaSua();
             };
             return o;

@@ -245,6 +245,13 @@ namespace NhaXuong.Drawing.BanVe
                     : new Hop(n.X < 0 ? -BaoChe - md.CanopyVuon : DaiNha + BaoChe, Math.Max(-BaoChe, y - d), n.X < 0 ? -BaoChe : DaiNha + BaoChe + md.CanopyVuon, Math.Min(RongNha + BaoChe, y + d));
                 return (h, n);
             }).ToList();
+            if (MatTien.Dung(_m, _c) is { } mt)
+            {
+                // Khung cổng nhìn từ trên: xà ngang che hai chân.
+                double a = mt.Khung.S0, b = mt.Khung.S1, v = MatTien.VienNho;
+                _to.Them(new DaTuyen("KT-MD-KHUNG", DaGiac.TuHop(mt.Ra.Y != 0 ? new Hop(a, mt.Ra.Y < 0 ? -BaoChe - v : RongNha + BaoChe, b, mt.Ra.Y < 0 ? -BaoChe : RongNha + BaoChe + v)
+                    : new Hop(mt.Ra.X < 0 ? -BaoChe - v : DaiNha + BaoChe, a, mt.Ra.X < 0 ? -BaoChe : DaiNha + BaoChe + v, b)), true));
+            }
             foreach (var (h, n) in _canopy)
             {
                 _to.Them(new DaTuyen("KT-CANOPY", DaGiac.TuHop(h), true));

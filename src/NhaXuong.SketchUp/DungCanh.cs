@@ -89,6 +89,9 @@ namespace NhaXuong.SketchUp
 
         private string VlDiem => VlBo("Diềm, nẹp viền tôn", "diem");
         private string VlNhan => VlBo("Tấm ốp mảng nhấn", "mangNhan");
+        private string VlKhungTien => VlBo("Khung cổng ốp alu", "khungTien");
+        private string VlLam => VlBo("Lam nhôm", "lam");
+        private string VlVach => VlBo("Vạch màu mặt tiền", "vachNhan");
         private string VlDai => VlBo("Tấm ốp dải cửa sổ", "daiCuaSo");
         private string VlLogo => VlBo("Chữ logo", "logo");
         private string VlKinh => VlBo("Kính trong", "kinh", 0.38);
