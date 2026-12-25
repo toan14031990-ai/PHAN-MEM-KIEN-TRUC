@@ -81,6 +81,27 @@ namespace NhaXuong.Tests
                 Assert.All(t.CacTyLe, s => Assert.Contains(s, new[] { 5, 10, 20, 25, 50, 100, 150, 200 }));
         }
 
+        /// <summary>Mặc định: logo NT kèm số điện thoại của anh Toản. Tệp chuẩn có tên đơn vị riêng thì chỉ ghi tên đó.</summary>
+        [Theory]
+        [InlineData("Dung", "", true)]
+        [InlineData("Ngang", "", true)]
+        [InlineData("Dung", "CÔNG TY ABC", false)]
+        public void KhungTen_LogoNtVaSoDienThoai(string kieu, string tenCongTy, bool coLogo)
+        {
+            var ct = DocGhiMoHinh.DocTep(Path.Combine(TroGiup.ThuMucMau, "mau1_thep_1nhip_24x72.json")).CongTrinh!;
+            var c = ChuanBanVe.MacDinh();
+            c.KhungTen.Kieu = kieu;
+            c.KhungTen.CongTy.Ten = tenCongTy;
+            var bo = new XepHoSo(DungMoHinh.Dung(ct).MoHinh!, c, CauHinhHoSo.MacDinh(), null, "01/01/2027").Tao();
+            foreach (var t in bo.ToDanhSo)
+            {
+                var chu = ChuKhungTen(t).ToList();
+                Assert.Equal(coLogo, chu.Contains("SĐT: 0968 914 390"));
+                Assert.Equal(coLogo ? 2 : 0, t.Giay.ThucThe.OfType<ToMau>().Count(m => m.ThuocKhungTen && m.Bien.Count > 4));
+                if (!coLogo) Assert.Contains(tenCongTy, chu);
+            }
+        }
+
         [Fact]
         public void KhungTen_TuDienThongTinDuAn()
         {

@@ -50,6 +50,7 @@ namespace NhaXuong.CaiDat
             k.SetValue("DisplayName", TenPhanMem.Ten + " (plugin AutoCAD)");
             k.SetValue("Publisher", "TOẢN");
             k.SetValue("UninstallString", $"\"{BanGo}\" /go");
+            k.SetValue("HelpTelephone", TenPhanMem.DienThoai);
             k.SetValue("NoModify", 1);
             k.SetValue("NoRepair", 1);
         }
