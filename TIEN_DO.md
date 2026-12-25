@@ -1198,3 +1198,24 @@ Lệnh mới `nhaxuong revit`. 712/712 test đạt. Chi tiết, mục còn mở:
 - Kích thước lấy từ mô hình: cả cụm theo Hk, dầm kéo theo Lk, mép ngoài đúng B1. Móc cách sàn ít nhất 2,0 m, tay bấm 1,0 m (mặc định của phần mềm).
 - Mặt cắt dọc vẽ cầu trục nhìn đầu theo mẫu (hai dầm, xe con, móc), đặt giữa khoang; bánh xe là phần thêm, mẫu không có.
 - Mỗi cỡ cầu trục là một khối `NX_CAUTRUC_…`, sửa một lần trong CAD là đổi mọi chỗ.
+
+## Nút "Xuất khối lượng" – khối lượng + dự toán G8 (25/12/2026, chờ anh duyệt)
+
+Gốc: nhánh PR 46 (`claude/project-thread-7a69is`, gồm bản 0.17.2 và trang trí mặt tiền). Làm trên `claude/project-thread-nhyh2m`.
+
+- **Nút "Xuất khối lượng…"** trên hộp thoại (cạnh "Xuất SketchUp…"), ô **Bảng giá (.csv)** ở chế độ đầy đủ. Ghi Excel dự toán G8 +
+  tệp nhập G8 + danh sách cần chọn mã + báo cáo; lệnh `dutoan` và nút dùng chung `XuatDuToanMoHinh`.
+- **Sheet "Dien giai khoi luong"** trong Excel: dòng công việc = tổng diễn giải (công thức), hệ số đổi đơn vị định mức; sheet dự toán
+  chi tiết lấy khối lượng từ đây (không lặp dòng diễn giải nữa).
+- **Kết cấu sơ bộ**: mô hình chưa thiết kế vẫn bóc đủ (đào đắp, móng, giằng, cột, kèo, xà gồ, giằng, sàn tầng, dốc xe, sơn), có cảnh báo.
+  Cốt thép sàn xưởng tầng, dốc xe, cầu thang theo hàm lượng (100 / 160 / 180 / 110 kg/m³, cấu hình được).
+- **Bóc thêm (kiến trúc)**: cầu thang BTCT (bê tông bản theo mặt dốc + bậc + chiếu nghỉ, ván khuôn, cốt thép – phần kết cấu; lát đá bậc,
+  trát mặt dưới, lan can theo đường lan can của mô hình, đoạn trên vế nhân hệ số dốc), cầu thang thép (limông + bậc thép tấm, sơ bộ),
+  tam cấp (xây bậc, lát đá), thiết bị vệ sinh (xí, tiểu, lavabo, chậu, phễu thu sàn – đếm theo mặt bằng), bàn đá lavabo, vách compact
+  (vách + cửa buồng), **trang trí mặt tiền PR 46** (khung cổng alu mặt viền + mặt nhô, nền tối lòng khung, dải ốp, vạch màu, lam nhôm, logo –
+  lấy từ chính hình `MatTien` của bản vẽ). Tường chắn mái đã có từ trước.
+- Bảng tra thêm 11 mã **tạm tính** (TT.LAT.BAC, TT.LANCAN, TT.XAY.BAC, TT.TBVS.XI/TIEU/LAVABO/CHAU, TT.BANDA, TT.VACH.COMPACT, TT.LAM.NHOM,
+  TT.LOGO) và vật tư tương ứng; hao phí ước tính, giá mẫu trong `mau/du_toan_moc10/bao_gia_bo_sung_gia_lap.csv` là **giả lập**.
+- Test: DuToan.MoHinh 48 (thêm 5: xuất không bảng giá, sheet diễn giải, thiết bị vệ sinh, cầu thang tính tay, hàm lượng sàn tầng),
+  DuToan 253, Core/Drawing 551: đều đạt. Excel 3 mẫu tính lại bằng LibreOffice: 1.682 / 2.308 / 2.454 công thức, 0 lỗi.
+- Chưa: chưa chạy thử nút trên AutoCAD thật (ClosedXML/OpenXml lần đầu vào gói plugin); phần cơ điện; dầm chiếu nghỉ, limông BTCT tách riêng.

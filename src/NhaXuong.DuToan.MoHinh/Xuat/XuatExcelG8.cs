@@ -25,6 +25,7 @@ namespace NhaXuong.DuToan.MoHinh.Xuat
         public const string SheetThongSo = "Thong so";
         public const string SheetTheoPhan = "Tong hop theo phan";
         public const string SheetBuGia = "Bu gia";
+        public const string SheetDienGiai = "Dien giai khoi luong";
 
         private const string Font = "Times New Roman";
         private const string FmTien = "#,##0;-#,##0;\"-\"";
@@ -54,6 +55,7 @@ namespace NhaXuong.DuToan.MoHinh.Xuat
             var wsTh = wb.AddWorksheet(SheetTongHop);
             var wsTp = kq.ToanBo ? wb.AddWorksheet(SheetTheoPhan) : null;
             var wsCt = wb.AddWorksheet(SheetChiTiet);
+            var wsKl = wb.AddWorksheet(SheetDienGiai);
             var wsDg = wb.AddWorksheet(SheetDonGia);
             var wsPt = wb.AddWorksheet(SheetPhanTich);
             var wsVt = wb.AddWorksheet(SheetVatTu);
@@ -66,7 +68,8 @@ namespace NhaXuong.DuToan.MoHinh.Xuat
             // 2. Đơn giá chi tiết → ô cộng VL/NC/M của từng dòng.
             var oDonGia = DonGiaChiTiet(wsDg, kq, oGia);
             // 3. Dự toán chi tiết → ô tổng VL/NC/M, ô khối lượng của từng dòng.
-            var (tongVL, tongNC, tongM, oKl, oPhan) = ChiTiet(wsCt, kq, oDonGia);
+            var oKlDg = DienGiaiKhoiLuong(wsKl, kq);
+            var (tongVL, tongNC, tongM, oKl, oPhan) = ChiTiet(wsCt, kq, oDonGia, oKlDg);
             // 4. Phân tích vật tư (khối lượng hao phí = KL × định mức) và công thức tổng khối lượng vật tư.
             PhanTichVatTu(wsPt, kq, oKl, wsVt, oGia);
             // 5. Bù giá vật liệu, tổng hợp kinh phí (chung và theo phần).
@@ -84,6 +87,7 @@ namespace NhaXuong.DuToan.MoHinh.Xuat
             }
             wsTh.PageSetup.PageOrientation = XLPageOrientation.Portrait;
             wsCt.PageSetup.PageOrientation = XLPageOrientation.Landscape;
+            wsKl.PageSetup.PageOrientation = XLPageOrientation.Landscape;
             if (wsTp != null) wsTp.PageSetup.PageOrientation = XLPageOrientation.Landscape;
             wb.SaveAs(duongDan);
         }
@@ -242,11 +246,78 @@ namespace NhaXuong.DuToan.MoHinh.Xuat
 
         // ───────────────────────────── Dự toán chi tiết ─────────────────────────────
 
+        // ───────────────────────────── Diễn giải khối lượng ─────────────────────────────
+
+        /// <summary>Sheet bảng tính khối lượng kiểu G8: mỗi công việc một dòng, bên dưới là các dòng diễn giải (cấu kiện × kích thước).
+        /// Khối lượng công việc = tổng diễn giải (công thức), đổi sang đơn vị định mức bằng hệ số; sheet dự toán chi tiết lấy khối lượng ở đây.</summary>
+        private static Dictionary<int, string> DienGiaiKhoiLuong(IXLWorksheet ws, KetQuaDuToan kq)
+        {
+            TieuDe(ws, kq, $"BẢNG DIỄN GIẢI KHỐI LƯỢNG – {kq.TenPhan}", 8);
+            ws.Cell(5, 1).Value = "Khối lượng bóc tự động từ mô hình. Dòng đậm: công việc (khối lượng = tổng các dòng diễn giải bên dưới); dòng nghiêng: diễn giải, sửa số ở cột E thì dự toán tự tính lại.";
+            ws.Cell(5, 1).Style.Font.SetItalic();
+            DauCot(ws, 6, "STT", "Mã hiệu", "Nội dung công việc / diễn giải", "Đơn vị", "Khối lượng", "Hệ số đổi đơn vị", "Khối lượng theo đơn vị định mức", "Đơn vị định mức");
+            var o = new Dictionary<int, string>();
+            bool coPhan = kq.Dong.Any(d => d.KhoiLuong.Phan.Length > 0);
+            string[] La = { "I", "II", "III", "IV", "V", "VI", "VII", "VIII" };
+            int r = 7, sttPhan = 0;
+            foreach (var gp in kq.Dong.GroupBy(d => d.KhoiLuong.Phan))
+            {
+                int hm = 0;
+                if (coPhan)
+                {
+                    ws.Cell(r, 1).Value = La[Math.Min(sttPhan++, La.Length - 1)];
+                    ws.Cell(r, 3).Value = gp.Key;
+                    ws.Range(r, 1, r, 8).Style.Font.SetBold().Font.SetFontSize(12).Fill.SetBackgroundColor(NenTieuDe);
+                    r++;
+                }
+                foreach (var g in gp.GroupBy(d => d.KhoiLuong.HangMuc))
+                {
+                    ws.Cell(r, 1).Value = ((char)('A' + hm++)).ToString();
+                    ws.Cell(r, 3).Value = g.Key;
+                    ws.Range(r, 1, r, 8).Style.Font.SetBold();
+                    r++;
+                    foreach (var d in g)
+                    {
+                        int h = r++;
+                        ws.Cell(h, 1).Value = d.Stt;
+                        ws.Cell(h, 2).Value = d.Ma?.MaHieu ?? "";
+                        ws.Cell(h, 3).Value = d.KhoiLuong.MoTa;
+                        ws.Cell(h, 4).Value = d.KhoiLuong.DonVi;
+                        ws.Cell(h, 6).Value = d.HeSoDonVi;
+                        ws.Cell(h, 8).Value = d.DonVi;
+                        ws.Range(h, 1, h, 8).Style.Font.SetBold();
+                        if (d.TrangThai == TrangThaiDong.ThieuMa) ws.Cell(h, 2).Style.Fill.SetBackgroundColor(NenThieu);
+                        else if (d.TrangThai == TrangThaiDong.CanChonTamDung) ws.Cell(h, 2).Style.Fill.SetBackgroundColor(NenCanChon);
+                        foreach (var dg in d.KhoiLuong.DienGiai)
+                        {
+                            ws.Cell(r, 3).Value = "  " + dg.NoiDung;
+                            ws.Cell(r, 4).Value = d.KhoiLuong.DonVi;
+                            ws.Cell(r, 5).Value = dg.GiaTri;
+                            ws.Range(r, 3, r, 5).Style.Font.SetItalic().Font.SetFontColor(XLColor.FromArgb(89, 89, 89));
+                            r++;
+                        }
+                        ws.Cell(h, 5).FormulaA1 = r - 1 > h ? $"ROUND(SUM(E{h + 1}:E{r - 1}),4)" : "0";
+                        ws.Cell(h, 7).FormulaA1 = $"ROUND(E{h}*F{h},4)";
+                        o[d.Stt] = $"{Q(SheetDienGiai)}!$G${h}";
+                    }
+                }
+            }
+            KeBang(ws, 7, r - 1, 8);
+            ws.Column(5).Style.NumberFormat.Format = FmKl;
+            ws.Column(6).Style.NumberFormat.Format = "0.####";
+            ws.Column(7).Style.NumberFormat.Format = "#,##0.0000";
+            Rong(ws, 6, 12, 90, 8, 13, 9, 14, 10);
+            ws.Column(3).Style.Alignment.SetWrapText();
+            ws.Range(6, 1, 6, 8).Style.Alignment.SetWrapText();
+            ws.SheetView.FreezeRows(6);
+            return o;
+        }
+
         private static (string VL, string NC, string M, Dictionary<int, string> OKl, List<(string Phan, string VL, string NC, string M)> OPhan) ChiTiet(
-            IXLWorksheet ws, KetQuaDuToan kq, Dictionary<int, (string VL, string NC, string M)> oDg)
+            IXLWorksheet ws, KetQuaDuToan kq, Dictionary<int, (string VL, string NC, string M)> oDg, Dictionary<int, string> oKlDg)
         {
             TieuDe(ws, kq, $"BẢNG DỰ TOÁN CHI TIẾT – {kq.TenPhan}", 12);
-            ws.Cell(5, 1).Value = "Khối lượng bóc tự động từ mô hình, dòng nghiêng là diễn giải. Ô tô vàng: CẦN CHỌN MÃ (đang tạm tính); ô tô đỏ: THIẾU MÃ hoặc THIẾU GIÁ.";
+            ws.Cell(5, 1).Value = $"Khối lượng bóc tự động từ mô hình, lấy từ sheet '{SheetDienGiai}' (diễn giải từng phần). Ô tô vàng: CẦN CHỌN MÃ (đang tạm tính); ô tô đỏ: THIẾU MÃ hoặc THIẾU GIÁ.";
             ws.Cell(5, 1).Style.Font.SetItalic();
             DauCot(ws, 6, "STT", "Mã hiệu", "Nội dung công việc", "Đơn vị", "Khối lượng", "Đơn giá VL", "Đơn giá NC", "Đơn giá M", "Thành tiền VL", "Thành tiền NC", "Thành tiền M", "Ghi chú / cần bổ sung");
             ws.Range(6, 1, 6, 12).Style.Alignment.SetWrapText();
@@ -280,7 +351,8 @@ namespace NhaXuong.DuToan.MoHinh.Xuat
                         ws.Cell(r, 2).Value = d.Ma?.MaHieu ?? "";
                         ws.Cell(r, 3).Value = d.KhoiLuong.MoTa;
                         ws.Cell(r, 4).Value = d.DonVi;
-                        ws.Cell(r, 5).Value = Math.Round(d.KhoiLuongDm, 4);
+                        if (oKlDg.TryGetValue(d.Stt, out var oK)) ws.Cell(r, 5).FormulaA1 = oK;
+                        else ws.Cell(r, 5).Value = Math.Round(d.KhoiLuongDm, 4);
                         if (Math.Abs(d.HeSoDonVi - 1) > 1e-9)
                             ws.Cell(r, 5).GetComment().AddText($"= {So.D(d.KhoiLuong.KhoiLuong, 3)} {d.KhoiLuong.DonVi} × {So.Gon(d.HeSoDonVi)} (đổi sang đơn vị định mức {d.DonVi})");
                         if (oDg.TryGetValue(d.Stt, out var o))
@@ -304,14 +376,6 @@ namespace NhaXuong.DuToan.MoHinh.Xuat
                         else if (d.TrangThai == TrangThaiDong.CanChonTamDung) ws.Cell(r, 2).Style.Fill.SetBackgroundColor(NenCanChon);
                         oKl[d.Stt] = $"{Q(SheetChiTiet)}!$E${r}";
                         r++;
-                        foreach (var dg in d.KhoiLuong.DienGiai)
-                        {
-                            ws.Cell(r, 3).Value = "  " + dg.NoiDung;
-                            ws.Cell(r, 4).Value = d.KhoiLuong.DonVi;
-                            ws.Cell(r, 5).Value = dg.GiaTri;
-                            ws.Range(r, 3, r, 5).Style.Font.SetItalic().Font.SetFontColor(XLColor.FromArgb(89, 89, 89));
-                            r++;
-                        }
                     }
                     ws.Cell(r, 3).Value = $"Cộng {g.Key.ToLowerInvariant()}";
                     // Cộng chỉ các dòng công việc (cột A là số), bỏ dòng diễn giải.

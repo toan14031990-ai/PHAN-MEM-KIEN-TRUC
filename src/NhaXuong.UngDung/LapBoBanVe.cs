@@ -34,6 +34,8 @@ namespace NhaXuong.UngDung
         public string? TepChuanBanVe { get; set; }
         public string? TepThuVienCua { get; set; }
         public string? TepCauHinhHoSo { get; set; }
+        /// <summary>Bảng giá vật liệu (.csv) cho nút "Xuất khối lượng". Trống = tìm du_lieu/gia/bang_gia_chung.csv.</summary>
+        public string? TepBangGia { get; set; }
         /// <summary>Layer / kiểu chữ / kiểu dim / block đã có trong bản vẽ đang mở (bản vẽ tạo từ mẫu DWT công ty) thì giữ nguyên định nghĩa đó.</summary>
         public bool GiuDinhNghiaCoSan { get; set; } = true;
         /// <summary>Layout trùng tên đã có trong bản vẽ: true = xoá layout cũ rồi tạo lại; false = tạo layout mới thêm hậu tố "(2)".</summary>

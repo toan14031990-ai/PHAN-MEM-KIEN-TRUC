@@ -608,6 +608,21 @@ nhaxuong dutoan mau/ket_qua_moc8/mau1_thep_1nhip_24x72_KC_A1_DA-THIET-KE.json --
 * Excel thêm sheet **Tong hop theo phan** và **Bu gia**; tệp nhập G8 có dòng phần I/II/III.
 * Giả định bóc kết cấu (cấp đất, mở rộng hố đào, tỷ lệ đào thủ công, ván khuôn, tỷ lệ bản mã 8 %, sơn…) ở mục `ketCau` của cấu hình (`--xuat-cau-hinh`).
 * Mẫu đã chạy và báo cáo đối chiếu (suất vốn QĐ 425/QĐ-BXD, kiểm tay): `mau/ket_qua/du_toan_tong_hop/` (`DOI_CHIEU.md`). Giá là **giả lập**.
+
+### Nút "Xuất khối lượng…" trên hộp thoại
+
+Hộp thoại NHAXUONG (AutoCAD và chương trình độc lập) có nút **Xuất khối lượng…**: chọn tên tệp, phần mềm ghi bộ Excel dự toán kiểu G8 của
+phương án đang nhập, gồm **kiến trúc** (tường, hoàn thiện, nền, cửa, cầu thang, lan can, tam cấp, thiết bị vệ sinh, vách compact,
+trang trí mặt tiền: khung cổng alu, lam nhôm, dải ốp, logo), **mái và bao che**, và **kết cấu sơ bộ** (theo tiết diện sơ bộ khi chưa thiết kế).
+Cùng một hàm với lệnh `nhaxuong dutoan --toanbo` (`XuatDuToanMoHinh`).
+
+* Excel có sheet **Dien giai khoi luong**: mỗi công việc là tổng các dòng diễn giải (cấu kiện × kích thước), sửa số ở đây thì
+  sheet dự toán chi tiết (lấy khối lượng từ sheet này) và tổng hợp tự tính lại. Kèm tệp `_nhap_G8.xlsx`, `_can_chon.csv`, `_bao_cao.txt`.
+* Bảng giá: ô **Bảng giá (.csv)** ở chế độ đầy đủ; để trống thì tìm `du_lieu\gia\bang_gia_chung.csv` cạnh tệp phương án hoặc cạnh chương trình.
+  Không có bảng giá: đơn giá vật liệu để trống (THIẾU GIÁ), khối lượng vẫn đủ.
+* Cốt thép cấu kiện chưa có bảng thống kê thép (sàn xưởng tầng, dốc xe, cầu thang) tính SƠ BỘ theo hàm lượng kg/m³
+  (`ketCau.hamLuongThepSan/Dam/Cot/CauThang` trong cấu hình); vách compact cao `hoanThien.caoVachVs`.
+* Mẫu: `mau/ket_qua/xuat_khoi_luong/` (mẫu 1, mẫu 4 nhiều tầng, xưởng 55×98 có văn phòng; giá **giả lập**).
 ## Xuất ETABS (.e2k) – mốc 8 luồng B
 
 ```bash

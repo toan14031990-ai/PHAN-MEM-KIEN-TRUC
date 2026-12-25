@@ -311,6 +311,18 @@ namespace NhaXuong.GiaoDien
             _tip.SetToolTip(_tepCua, "Thư viện block cửa của công ty (thu_vien_cua.json trỏ tới tệp DWG / DXF chứa block). Để trống = block mặc định.");
             k.Controls.Add(An(KieuDang.Boc(_tepCua)));
             NutChon(_tepCua);
+            k.Controls.Add(An(new Label { Text = "Bảng giá (.csv):", AutoSize = true, Margin = new Padding(8, 10, 3, 3) }));
+            _tepBangGia.Text = TuyChon.TepBangGia ?? "";
+            _tip.SetToolTip(_tepBangGia, "Bảng giá vật liệu cho nút Xuất khối lượng (bang_gia_chung.csv của lệnh 'nhaxuong gia'). Để trống = tìm du_lieu\\gia\\bang_gia_chung.csv; không có thì đơn giá để trống, khối lượng vẫn đủ.");
+            _tepBangGia.TextChanged += (_, _) => TuyChon.TepBangGia = string.IsNullOrWhiteSpace(_tepBangGia.Text) ? null : _tepBangGia.Text.Trim();
+            k.Controls.Add(An(KieuDang.Boc(_tepBangGia)));
+            var chonGia = new NutBo("…");
+            chonGia.Click += (_, _) =>
+            {
+                using var d = new OpenFileDialog { Filter = "Bảng giá (*.csv)|*.csv|Mọi tệp|*.*" };
+                if (d.ShowDialog(this) == DialogResult.OK) _tepBangGia.Text = d.FileName;
+            };
+            k.Controls.Add(An(chonGia));
             var dem = new Label { AutoSize = true, Width = 40 };
             k.Controls.Add(An(dem));
             _nutVe.Click += (_, _) => Ve();
@@ -318,6 +330,7 @@ namespace NhaXuong.GiaoDien
             dong.Click += (_, _) => { DialogResult = DialogResult.Cancel; Close(); };
             k.Controls.Add(_nutVe);
             k.Controls.Add(DungNutSketchUp());
+            k.Controls.Add(DungNutDuToan());
             k.Controls.Add(DungNutNhapCad());
             k.Controls.Add(dong);
             k.Controls.Add(DungNutCheDo());
