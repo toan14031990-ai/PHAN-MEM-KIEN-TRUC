@@ -1134,9 +1134,11 @@
     "rong": 185,
     "cao": 60,
     "congTy": {
-      "ten": "CÔNG TY TƯ VẤN THIẾT KẾ (TÊN CÔNG TY)",
-      "diaChi": "Địa chỉ công ty",
-      "chungChi": "Số chứng chỉ năng lực: ..."
+      "ten": "",
+      "diaChi": "",
+      "chungChi": "",
+      "logo": "NT",
+      "dienThoai": "0968 914 390"
     },
     "nguoiKy": {
       "chuNhiem": "",

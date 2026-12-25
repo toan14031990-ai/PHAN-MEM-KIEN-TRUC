@@ -46,14 +46,15 @@ namespace NhaXuong.CaiDat
             StartPosition = FormStartPosition.CenterScreen;
             AutoScaleDimensions = new SizeF(96f, 96f);
             AutoScaleMode = AutoScaleMode.Dpi;
-            ClientSize = new Size(500, 290);
+            ClientSize = new Size(500, 318);
             _tieuDe.SetBounds(28, 24, 444, 34);
             _noiDung.SetBounds(28, 66, 444, 146);
             _lam.SetBounds(28, 226, 150, 40);
             _dong.SetBounds(190, 226, 100, 40);
             _lam.FlatAppearance.BorderSize = 0;
             _dong.FlatAppearance.BorderColor = Color.FromArgb(196, 206, 214);
-            Controls.AddRange(new Control[] { _tieuDe, _noiDung, _lam, _dong });
+            var lienHe = new Label { Text = TenPhanMem.LienHe, Font = _noiDung.Font, ForeColor = _noiDung.ForeColor, Bounds = new Rectangle(28, 280, 444, 24) };
+            Controls.AddRange(new Control[] { _tieuDe, _noiDung, _lam, _dong, lienHe });
             CancelButton = _dong;
             _dong.Click += (_, _) => Close();
             Shown += (_, _) => NhatKy.Ghi("hiện màn hình có nút " + _lam.Text);
