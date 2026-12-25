@@ -1,5 +1,17 @@
 # TIẾN ĐỘ
 
+## Nhà mẫu 3 tầng khung bê tông 60 × 90 m, xà gồ nhịp lớn (25/12/2026)
+
+- Mẫu mới `B3T-60x90`: khung BTCT toàn khối, nhịp 9+9+9+6+9+9+9 m, bước 9 m, 3 tầng × 4,8 m, mặt tiền kính như mẫu thép, bậc chịu lửa II.
+- `thietke-btct` / `hosokc` tính thêm dầm sàn chính, dầm sàn phụ, bản sàn từng tầng (hoạt tải đặt lệch nhịp); cột kiểm tra theo đoạn dài nhất giữa hai sàn; đai dầm sàn dày ở 1/3 nhịp mỗi đầu.
+  Có tờ chi tiết thép dầm sàn, thống kê thép và khối lượng ghi "Dầm sàn tầng N – dầm chính/phụ", "tầng N" cho cột.
+- Xà gồ mái: khi tiết diện lớn nhất trong thư viện vẫn không đạt (bước khung 9 m) thì tự giảm khoảng cách 100 mm một lần, không dưới 800. Trước đây lặng lẽ giữ Z200x50x20x2
+  nên hai mẫu thép 3 tầng vượt sức 3,4 lần; nay Z300x80x22x3 cách 1100, hệ số 0,92. Xà gồ nóc gió đi theo.
+- Nóc gió trên dầm mái BTCT, bước khung trên 7,5 m: chân trụ dùng bu lông xuyên dầm có bản đệm thay bu lông hoá chất (lực nhổ vượt sức bê tông quanh bu lông).
+- Móng thiết kế đổi từ đài cọc sang móng đơn: bỏ cọc sơ bộ, đổi mã M, gộp móng giống nhau. Bảng thống kê thép dài thì tách tờ. Tấm sàn 3D không lòi ra mặt panel.
+- Còn thiếu: chỉ tính khung ngang (chưa tính khung dọc nhà); hoạt tải sàn chưa xét tầng có tầng không; cột hồi BTCT, dầm và vách quanh ô thang, tải tập trung chưa thiết kế;
+  cột cùng tiết diện suốt chiều cao; chưa tự chia khe nhiệt (nhà 90 × 60 m vượt 30 m, phần mềm chỉ cảnh báo).
+
 ## Quay video trong SketchUp (25/12/2026)
 
 - Thực đơn Extensions > NT quay video: xoay một vòng quanh nhà 20 hoặc 40 giây, vừa xoay vừa dựng dần từ móng tới mái 60 giây (hiện dần trong 60 % đầu vòng, giống nút xoay của Revit), thêm cảnh để xuất MP4.

@@ -37,6 +37,10 @@ namespace NhaXuong.Core.KetCau
         public const double DGiang = 16, GiangCachMep = 80, GiangLech = 30, DayDemGiang = 8, CanhDemGiang = 80, NhipGiangToiDa = 48000;
         /// <summary>Bu lông hoá chất chân trụ trên dầm mái BTCT: chiều sâu cắm.</summary>
         public const double SauNeo = 125;
+        /// <summary>Bước khung lớn hơn trị số này thì lực nhổ chân trụ vượt sức chịu của bê tông quanh bu lông hoá chất:
+        /// dùng bu lông xuyên suốt chiều cao dầm mái BTCT, đặt ống chờ trước khi đổ, bản đệm dưới đáy dầm.</summary>
+        public const double BuocKhungBuLongXuyen = 7500;
+        public const double DayDemDayDam = 12;
         public const int BuLongChanTru = 4, BuLongDinh = 4, BuLongMoiXaGo = 2;
         public static double CaoBanMaXaGo(TietDienKc xaGo) => xaGo.H - 30;
         /// <summary>Chiều cao bản bích đỉnh nóc: hết chiều cao đứng của kèo nóc, tròn 5.</summary>
@@ -73,6 +77,8 @@ namespace NhaXuong.Core.KetCau
         /// <summary>Số khoang có giằng chéo (mỗi khoang 2 thanh mỗi hàng trụ).</summary>
         public int SoKhoangGiang => Giang.Count / 4;
         public double Dai => ViTri.X1 - ViTri.X0;
+        /// <summary>Khung BTCT: bu lông chân trụ xuyên suốt dầm mái (thay bu lông hoá chất).</summary>
+        public bool BuLongXuyenDam { get; set; }
 
         /// <summary>Hoành độ các khung ngang nằm trong đoạn có nóc gió.</summary>
         public static List<double> KhungDo(CuaTroiDinhVi c, IEnumerable<KhungNgangKc> khung) =>
@@ -95,6 +101,9 @@ namespace NhaXuong.Core.KetCau
             int soXgMai = n.Thanh.Count(t => t.Phan == PhanNocGio.XaGoMai), soXgDo = n.Thanh.Count(t => t.Phan == PhanNocGio.XaGoDo);
             bool thep = kc.VatLieuKhung == VatLieuKc.Thep;
             n.BanThep.Add(new("Bản đế trụ", HinhNocGio.DayBanDe, LienKetNocGio.RongBanDe, HinhNocGio.DaiBanDe, 2));
+            n.BuLongXuyenDam = !thep && n.X.Zip(n.X.Skip(1), (a, b) => b - a).DefaultIfEmpty(0).Max() > LienKetNocGio.BuocKhungBuLongXuyen;
+            if (n.BuLongXuyenDam)
+                n.BanThep.Add(new("Bản đệm đáy dầm mái", LienKetNocGio.DayDemDayDam, LienKetNocGio.RongBanDe, HinhNocGio.DaiBanDe, 2));
             if (thep)
                 n.BanThep.Add(new("Sườn kèo dưới trụ", LienKetNocGio.DaySuonKeo, Math.Floor((kc.Keo.B - kc.Keo.Tw) / 2 / 5) * 5, Math.Floor(kc.Keo.H - 2 * kc.Keo.Tf), 4));
             n.BanThep.Add(new("Sườn kèo nóc tại trụ", LienKetNocGio.DaySuonKeoNoc, (khung.B - khung.Tw) / 2, khung.H - 2 * khung.Tf - 1, 8));
@@ -107,6 +116,8 @@ namespace NhaXuong.Core.KetCau
             double dx = LienKetNocGio.DBuLongXaGo(c.Thep);
             n.BuLong.Add(thep
                 ? new("Chân trụ – kèo", d, BuLongKc.ChieuDai(LienKetNocGio.KepChanTru(kc.Keo), d), capBenLienKet, 2 * LienKetNocGio.BuLongChanTru, $"2 trụ × {LienKetNocGio.BuLongChanTru}")
+                : n.BuLongXuyenDam
+                ? new("Chân trụ – dầm mái BTCT (bu lông xuyên dầm)", d, Math.Ceiling((kc.Keo.H + HinhNocGio.DayBanDe + LienKetNocGio.DayDemDayDam + 60) / 10) * 10, capBenLienKet, 2 * LienKetNocGio.BuLongChanTru, $"2 trụ × {LienKetNocGio.BuLongChanTru}, ống chờ đặt sẵn, bản đệm đáy dầm")
                 : new("Chân trụ – dầm mái BTCT (bu lông hoá chất)", d, 190, capBenLienKet, 2 * LienKetNocGio.BuLongChanTru, $"2 trụ × {LienKetNocGio.BuLongChanTru}, cắm sâu 125"));
             n.BuLong.Add(new("Đỉnh kèo nóc", d, BuLongKc.ChieuDai(2 * LienKetNocGio.DayBich, d), capBenLienKet, LienKetNocGio.BuLongDinh, $"{LienKetNocGio.BuLongDinh}/khung"));
             n.BuLong.Add(new("Xà gồ nóc gió", dx, dx > 12 || c.CanhXaGo > 50 ? 40 : 35, BuLongKc.CapBenXaGo, LienKetNocGio.BuLongMoiXaGo * (soXgDo + soXgMai), $"{soXgDo + soXgMai} xà gồ × {LienKetNocGio.BuLongMoiXaGo}"));

@@ -41,6 +41,10 @@ namespace NhaXuong.Structural.Btct
         /// <summary>Thép sàn văn phòng: lớp dưới (ô bất lợi), thép gối lớp trên (lớn nhất).</summary>
         public ThepLuoiKhaiBao? ThepSanDuoi { get; set; }
         public ThepLuoiKhaiBao? ThepSanTren { get; set; }
+        /// <summary>Xưởng nhiều tầng: chiều dày, thép dưới, thép gối của sàn các tầng.</summary>
+        public double SanXuongDay { get; set; }
+        public ThepLuoiKhaiBao? ThepSanXuongDuoi { get; set; }
+        public ThepLuoiKhaiBao? ThepSanXuongTren { get; set; }
         public static string KhoaNhom(string nhom) => char.ToLowerInvariant(nhom[0]) + nhom.Substring(1);
         public int SoVongLap { get; set; }
         public bool HoiTu { get; set; }
@@ -102,23 +106,27 @@ namespace NhaXuong.Structural.Btct
             Kq.GiaThiet.Add($"Vật liệu: khung, dầm, sàn bê tông {Kq.Bt.Cap}; móng {Kq.BtMong.Cap}; thép dọc {Kq.ThDoc.Mac}, đai {Kq.ThDai.Mac}, sàn {Kq.ThSan.Mac}, móng {Kq.ThMong.Mac}. γb1 = {Dd.S(_ch.GammaB1)} ({_ch.NguonGammaB1}).");
 
             int nMax = _kb.SoVongLap ?? 5;
-            var truoc = new Dictionary<string, (double, double)>(); double sanTruoc = 0;
+            var truoc = new Dictionary<string, (double, double)>(); double sanTruoc = 0, sanXuongTruoc = 0;
             for (int vong = 1; vong <= nMax; vong++)
             {
                 PhanTich();
                 Kq.SoVongLap = vong;
                 if (!LaBtct && M.KetCau.SanVanPhong.Count == 0) { Kq.HoiTu = true; break; }
                 var moi = ChonTietDien(false);
-                string mt = string.Join("; ", moi.TD.Select(kv => $"{kv.Key} {kv.Value.B:0}×{kv.Value.H:0}")) + (moi.San > 0 ? $"; sàn {moi.San:0}" : "");
-                bool giong = moi.TD.Count == truoc.Count && moi.TD.All(kv => truoc.TryGetValue(kv.Key, out var t) && t == kv.Value) && Math.Abs(moi.San - sanTruoc) < 1e-6;
+                string mt = string.Join("; ", moi.TD.Select(kv => $"{kv.Key} {kv.Value.B:0}×{kv.Value.H:0}")) + (moi.San > 0 ? $"; sàn {moi.San:0}" : "") + (moi.SanXuong > 0 ? $"; sàn tầng {moi.SanXuong:0}" : "");
+                // Khung nhiều tầng siêu tĩnh bậc cao: độ cứng đổi thì mô men dồn qua lại giữa cột và dầm, tiết diện có thể đảo qua lại; từ vòng 3 chỉ cho tăng.
+                if (CoSanXuong && vong >= 3)
+                    foreach (var nhom in moi.TD.Keys.ToList())
+                        if (truoc.TryGetValue(nhom, out var cu) && cu.Item1 * cu.Item2 > moi.TD[nhom].B * moi.TD[nhom].H) moi.TD[nhom] = cu;
+                bool giong = moi.TD.Count == truoc.Count && moi.TD.All(kv => truoc.TryGetValue(kv.Key, out var t) && t == kv.Value) && Math.Abs(moi.San - sanTruoc) < 1e-6 && Math.Abs(moi.SanXuong - sanXuongTruoc) < 1e-6;
                 Kq.NhatKy.Add($"Vòng {vong}: giải {Khung.Count} khung với tiết diện hiện tại → chọn: {mt}{(giong ? " (không đổi – hội tụ)" : "")}");
                 if (giong) { Kq.HoiTu = true; break; }
-                ApDung(moi.TD, moi.San);
-                truoc = moi.TD; sanTruoc = moi.San;
+                ApDung(moi.TD, moi.San, moi.SanXuong);
+                truoc = moi.TD; sanTruoc = moi.San; sanXuongTruoc = moi.SanXuong;
                 if (vong == nMax) { PhanTich(); Kq.CanhBao.Add($"Chưa hội tụ sau {nMax} vòng: thiết kế cuối dùng nội lực giải lại với tiết diện vòng {nMax}, kỹ sư kiểm tra."); }
             }
             ChonTietDien(true);
-            ApDung(Kq.TietDien, Kq.SanDay);
+            ApDung(Kq.TietDien, Kq.SanDay, Kq.SanXuongDay);
             ThietKeMong();
             KiemTraNocGio();
             KiemTraChanMai();
@@ -133,6 +141,7 @@ namespace NhaXuong.Structural.Btct
             // Mái nóc dùng cùng loại xà gồ với mái chính: chọn xà gồ mái theo tải trước, như nhà khung thép
             var phu = new ThietKeThep.KetQuaPhu { XaGo = new ThietKeThep.ThietKePhu(c).XaGo(M, KqTai, Lap, true) };
             phu.GhiVaoMoHinh(_ct);
+            if (phu.XaGo.KhoangCach is double kcXg) M.KetCau.KhoangCachXaGoMai = kcXg;
             M.KetCau.XaGoMai = phu.XaGo.Td!;
             foreach (var n in M.KetCau.NocGio) n.XaGoMai = phu.XaGo.Td!;
             foreach (var p in new[] { phu.XaGo }.Concat(new ThietKeThep.ThietKeNocGio(c).ThietKe(M, KqTai, Lap)))
@@ -192,6 +201,7 @@ namespace NhaXuong.Structural.Btct
             TietDienKc t = nhom switch
             {
                 "CotBien" => kc.CotBien, "CotGiua" => kc.CotGiua, "CotHoi" => kc.CotHoi, "Keo" => kc.Keo, "CotVanPhong" => kc.CotVanPhong,
+                "DamChinhSan" => kc.DamChinhSan, "DamPhuSan" => kc.DamPhuSan,
                 "DamVanPhong" => kc.DamVanPhong.FirstOrDefault()?.TietDien ?? new TietDienKc { B = 220, H = 400 },
                 _ => throw new ArgumentException(nhom),
             };
@@ -199,7 +209,7 @@ namespace NhaXuong.Structural.Btct
         }
 
         /// <summary>Ghi tiết diện đã chọn vào mô hình (ketCau.cotBien/cotGiua/cotHoi/keo, ketCau.vanPhong) – Core dựng lại kết cấu từ đó.</summary>
-        internal void ApDung(Dictionary<string, (double B, double H)> td, double sanDay)
+        internal void ApDung(Dictionary<string, (double B, double H)> td, double sanDay, double sanXuongDay)
         {
             var kb = _ct.KetCau ??= new KetCauKhaiBao();
             foreach (var kv in td)
@@ -211,21 +221,25 @@ namespace NhaXuong.Structural.Btct
                     case "CotGiua": kb.CotGiua = t; break;
                     case "CotHoi": kb.CotHoi = t; break;
                     case "Keo": kb.Keo = t; break;
+                    case "DamChinhSan": (kb.SanXuong ??= new SanXuongKetCauKhaiBao()).DamChinh = t; break;
+                    case "DamPhuSan": (kb.SanXuong ??= new SanXuongKetCauKhaiBao()).DamPhu = t; break;
                     case "CotVanPhong": kb.VanPhong ??= new VanPhongKetCauKhaiBao(); kb.VanPhong.CotB = kv.Value.B; kb.VanPhong.CotH = kv.Value.H; break;
                     case "DamVanPhong": kb.VanPhong ??= new VanPhongKetCauKhaiBao(); kb.VanPhong.DamB = kv.Value.B; kb.VanPhong.DamH = kv.Value.H; break;
                 }
             }
+            if (sanXuongDay > 0) (kb.SanXuong ??= new SanXuongKetCauKhaiBao()).DaySan = sanXuongDay;
             if (sanDay > 0) { kb.VanPhong ??= new VanPhongKetCauKhaiBao(); kb.VanPhong.SanDay = sanDay; }
         }
 
         internal static string TenNhom(string nhom) => nhom switch
         {
             "CotBien" => "Cột biên khung", "CotGiua" => "Cột giữa khung", "CotHoi" => "Cột hồi", "Keo" => "Dầm mái (kèo BTCT)",
-            "CotVanPhong" => "Cột khối văn phòng", "DamVanPhong" => "Dầm sàn khối văn phòng", _ => nhom,
+            "CotVanPhong" => "Cột khối văn phòng", "DamVanPhong" => "Dầm sàn khối văn phòng",
+            "DamChinhSan" => "Dầm sàn chính (khung ngang)", "DamPhuSan" => "Dầm sàn phụ (dọc nhà)", _ => nhom,
         };
 
         /// <summary>Chọn tiết diện mọi nhóm cấu kiện BTCT (và ghi thuyết minh khi ghi = true).</summary>
-        private (Dictionary<string, (double B, double H)> TD, double San) ChonTietDien(bool ghi)
+        private (Dictionary<string, (double B, double H)> TD, double San, double SanXuong) ChonTietDien(bool ghi)
         {
             var td = new Dictionary<string, (double, double)>();
             if (LaBtct)
@@ -238,6 +252,17 @@ namespace NhaXuong.Structural.Btct
                 var k = ThietKeNhomDam("Keo", ghi);
                 if (k != null) td["Keo"] = k.Value;
             }
+            double sanXuong = 0;
+            if (CoSanXuong)
+            {
+                sanXuong = ThietKeSanXuong(ghi);
+                DungDamPhuXuong(ghi);
+                foreach (var nhom in new[] { "DamChinhSan", "DamPhuSan" })
+                {
+                    var r = ThietKeNhomDam(nhom, ghi);
+                    if (r != null) td[nhom] = r.Value;
+                }
+            }
             double san = 0;
             if (M.KetCau.SanVanPhong.Count > 0 && Khung.Any(x => x.P != null && x.K.PhanTu.Any(p => p.Loai == "CotVanPhong")))
             {
@@ -247,8 +272,8 @@ namespace NhaXuong.Structural.Btct
                 var d = ThietKeNhomDam("DamVanPhong", ghi);
                 if (d != null) td["DamVanPhong"] = d.Value;
             }
-            if (ghi) { foreach (var kv in td) Kq.TietDien[kv.Key] = kv.Value; Kq.SanDay = san; }
-            return (td, san);
+            if (ghi) { foreach (var kv in td) Kq.TietDien[kv.Key] = kv.Value; Kq.SanDay = san; Kq.SanXuongDay = sanXuong; }
+            return (td, san, sanXuong);
         }
 
         // ───────────────────────────── dữ liệu nội lực ─────────────────────────────
@@ -266,6 +291,7 @@ namespace NhaXuong.Structural.Btct
                 case "CotHoi": return p.Loai == "CotHoi";
                 case "CotVanPhong": return p.Loai == "CotVanPhong";
                 case "Keo": return p.Loai == "Keo";
+                case "DamChinhSan": return p.Loai == "DamSanXuong";
                 case "DamVanPhong": return p.Loai == "DamSan";
             }
             return false;
@@ -295,7 +321,7 @@ namespace NhaXuong.Structural.Btct
                 foreach (var pt in k.PhanTu.Where(x => ThuocNhom(nhom, k, x)))
                 {
                     ds.Add((ten, pt));
-                    lMax = Math.Max(lMax, pt.ChieuDai);
+                    lMax = Math.Max(lMax, ChieuDaiCot(k, pt));
                     for (int i = 0; i < p.Diem.Count; i++)
                     {
                         if (p.Diem[i].PhanTu != pt.Ma) continue;
@@ -314,6 +340,15 @@ namespace NhaXuong.Structural.Btct
                 }
             }
             return kq;
+        }
+
+        /// <summary>Chiều dài tự do của cột: xưởng nhiều tầng có dầm sàn cứng giữ cột tại mỗi tầng nên lấy đoạn dài nhất giữa hai sàn, còn lại là cả cột.</summary>
+        private double ChieuDaiCot(SoDoKhung k, PhanTuTinh cot)
+        {
+            if (!CoSanXuong || !M.KetCau.DamSanCung || cot.Loai is not ("Cot" or "CotHoi")) return cot.ChieuDai;
+            double z0 = Math.Min(cot.Z0, cot.Z1), z1 = Math.Max(cot.Z0, cot.Z1);
+            var z = k.PhanTu.Where(p => p.Loai == "DamSanXuong" && cot.Y0 >= Math.Min(p.Y0, p.Y1) - 0.01 && cot.Y0 <= Math.Max(p.Y0, p.Y1) + 0.01).Select(p => p.Z0).Where(v => v > z0 + 0.01 && v < z1 - 0.01).Concat(new[] { z0, z1 }).Distinct().OrderBy(v => v).ToList();
+            return z.Zip(z.Skip(1), (a, b) => b - a).Max();
         }
 
         private double HeSoL0(string nhom, bool trongMatPhang)

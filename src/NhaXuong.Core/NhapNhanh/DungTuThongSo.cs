@@ -91,6 +91,7 @@ namespace NhaXuong.Core.NhapNhanh
                 KhoiNha = new KhoiNha
                 {
                     LoaiKhung = loai,
+                    PhuongPhapThiCong = thep ? PhuongPhapThiCong.LapGhep : vao.PhuongPhapThiCong ?? PhuongPhapThiCong.LapGhep,
                     Nhip = nhip,
                     ChiaBuoc = new ChiaBuocTuDong { ChieuDaiTong = dai, BuocMongMuon = buoc },
                     CaoDoDinhCot = h,
@@ -117,6 +118,7 @@ namespace NhaXuong.Core.NhapNhanh
                 soBuoc = dsBuoc.Count;
             }
             if (vao.Ten == null) md.Add("ten");
+            if (vao.PhuongPhapThiCong == null) md.Add("phuongPhapThiCong");
             if (vao.VungGio == null) { md.Add("vungGio"); tb.ThongTin("vungGio", "Chưa nhập vùng gió: tạm lấy II-B. Hãy nhập theo địa điểm xây dựng (TCVN 2737:2023 phụ lục F)."); }
             if (vao.DangDiaHinh == null) md.Add("dangDiaHinh");
 
@@ -223,7 +225,7 @@ namespace NhaXuong.Core.NhapNhanh
             var ra = new ThongSoNhanh
             {
                 Ten = ct.ThongTin.Ten, DiaDiem = vao.DiaDiem, VungGio = ct.ThongTin.DiaDiem.VungGio, DangDiaHinh = ct.ThongTin.DiaDiem.DangDiaHinh,
-                LoaiKhung = loai, BeRong = nhip.Sum(), Nhip = nhip, ChieuDai = dai, Buoc = buoc, CaoDoDinhCot = h, DoDocMai = doc, CuaTroi = cuaTroi, TuongChanMai = chanMai,
+                LoaiKhung = loai, PhuongPhapThiCong = thep ? null : ct.KhoiNha.PhuongPhapThiCong, BeRong = nhip.Sum(), Nhip = nhip, ChieuDai = dai, Buoc = buoc, CaoDoDinhCot = h, DoDocMai = doc, CuaTroi = cuaTroi, TuongChanMai = chanMai,
                 SucNangCauTruc = sucNang, SoCauTrucMoiNhip = coCt ? soCt : null, NhipCoCauTruc = coCt ? nhipCt : null, CheDoCauTruc = coCt ? cheDo : null,
                 SoTangVanPhong = soTang, ViTriVanPhong = soTang > 0 ? vao.ViTriVanPhong ?? NhapNhanh.ViTriVanPhong.DauHoiDau : null,
                 ChieuDaiVanPhong = soTang > 0 ? vao.ChieuDaiVanPhong ?? ChieuDaiVanPhongMacDinh : null,

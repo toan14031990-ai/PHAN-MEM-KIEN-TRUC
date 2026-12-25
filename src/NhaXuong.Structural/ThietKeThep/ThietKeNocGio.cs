@@ -270,6 +270,8 @@ namespace NhaXuong.Structural.ThietKeThep
             }
 
             // ───────────── liên kết ─────────────
+            /// <summary>Cường độ chịu nén tính toán của bê tông B20 (TCVN 5574:2018 Bảng 7), mức thấp nhất dùng cho dầm mái.</summary>
+            private const double RbB20 = 11.5;
             private double RHan => Math.Min(BetaF * Fwf, BetaS * 0.45 * _c.VatLieu.Fu);
             private double Fcb => 1.35 * _c.VatLieu.Fu / 1.05;
 
@@ -331,6 +333,13 @@ namespace NhaXuong.Structural.ThietKeThep
                     kq.Muc.Add(Muc(NhomKiemTra.Ben, "Kèo chính: ép cục bộ bụng dưới cánh trụ", s, _c.VatLieu.FTheoDay(kc.Keo.Tw), "MPa", $"σc = F/(tw·lz), lz = {S(lz)} mm → {S(s, "0.#")} MPa", x.ToHop));
                     kq.Muc.Add(BanUon("Kèo chính: cánh trên chịu uốn tại bu lông", chan, LK.BuLongDoc, LK.BuLongNgang, my, kc.Keo.Tf, kc.Keo.B, kc.Keo.Tw, 5));
                 }
+                else if (_n.BuLongXuyenDam)
+                {
+                    // Bu lông xuyên suốt dầm: lực nhổ truyền qua bản đệm ép lên đáy dầm, không còn phá hoại nón bê tông
+                    var (x, nk) = Max(chan, v => Math.Max(0, v.N) + 2 * v.M * 1000 / (2 * LK.BuLongDoc));
+                    double rong = Math.Min(LK.RongBanDe, kc.Keo.B), sb = nk * 1e3 / (rong * HinhNocGio.DaiBanDe);
+                    kq.Muc.Add(Muc(NhomKiemTra.Ben, "Chân trụ: ép bê tông đáy dầm dưới bản đệm", sb, RbB20, "MPa", $"σ = N/(b·l) = {S(nk, "0.#")}·10³/({S(rong)}·{S(HinhNocGio.DaiBanDe)}) = {S(sb, "0.##")} MPa ≤ Rb = {S(RbB20)} MPa (lấy theo B20)", x.ToHop));
+                }
                 else
                 {
                     // Phá hoại nón bê tông của nhóm neo (bê tông có vết nứt), chỉ để ước lượng khi chưa có số liệu nhà sản xuất
@@ -364,6 +373,7 @@ namespace NhaXuong.Structural.ThietKeThep
                 NhomBuLong(kq, "Đỉnh kèo nóc", noc, LK.HangBich, LK.DayBuLongBich, LK.DayBich, LK.DayBich, LK.RongBich, 0, 0);
                 kq.Muc.Add(Han("Đỉnh kèo nóc: đường hàn bản bích", noc, LK.DuongHan));
                 kq.GhiChu = Thep ? ""
+                    : _n.BuLongXuyenDam ? "Bu lông chân trụ xuyên suốt dầm mái: đặt ống chờ trước khi đổ bê tông, tránh cốt thép dọc; thêm đai hai bên bu lông."
                     : "Bu lông hoá chất trên dầm mái BTCT: phải lấy sức chịu tải, cự ly mép theo tài liệu nhà sản xuất keo và bê tông thật.";
                 return kq;
             }

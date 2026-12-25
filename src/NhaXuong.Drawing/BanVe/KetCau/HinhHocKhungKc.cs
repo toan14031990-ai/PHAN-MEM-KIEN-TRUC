@@ -492,7 +492,9 @@ namespace NhaXuong.Drawing.BanVe.KetCau
             Giang("Giằng cột", KC.GiangCotDs);
             Giang("Giằng mái", KC.GiangMaiDs);
             if (KC.ThanhChongDs.Count > 0) ds.Add(new("Thanh chống đỉnh cột / nóc", "M16x45", KC.ThanhChongDs.Count * 2 * BuLongThanhChongMoiDau, lk, $"{KC.ThanhChongDs.Count} thanh × 2 đầu × {BuLongThanhChongMoiDau}"));
-            if (KC.DamSanPhu.Count > 0) ds.Add(new("Dầm phụ sàn – dầm chính", "M16x45", KC.DamSanPhu.Count * 2 * BuLongDamPhu, lk, $"{KC.DamSanPhu.Count} dầm × 2 đầu × {BuLongDamPhu}"));
+            // Khung BTCT: dầm sàn đổ liền khối, cột nối thép chờ của cổ móng, không có bu lông.
+            bool khungThep = KC.VatLieuKhung == VatLieuKc.Thep;
+            if (khungThep && KC.DamSanPhu.Count > 0) ds.Add(new("Dầm phụ sàn – dầm chính", "M16x45", KC.DamSanPhu.Count * 2 * BuLongDamPhu, lk, $"{KC.DamSanPhu.Count} dầm × 2 đầu × {BuLongDamPhu}"));
             if (KC.DamCauTrucDs.Count > 0) ds.Add(new("Dầm cầu trục – vai cột", "M20x60", KC.DamCauTrucDs.Count * 4, lk, $"{KC.DamCauTrucDs.Count} dầm × 2 đầu × 2 (lỗ ô van)"));
             // Bu lông neo: theo từng loại móng (khớp bảng thép hình), chiều dài toàn bộ = neo + 150 phần ren trên bản đế
             var lm = KC.LoaiMong.Where(t => t.ChanCot != null).ToList();
@@ -503,7 +505,7 @@ namespace NhaXuong.Drawing.BanVe.KetCau
                     int sl = t.SoLuong * t.CotTren.Count;
                     ds.Add(new($"Bu lông neo chân cột ({t.Ma})", $"M{c.DuongKinh:0} L={c.DaiThanhNeo:0}", sl * c.SoBuLong, QC.MacBuLong, $"{sl} chân cột × {c.SoBuLong}"));
                 }
-            else
+            else if (khungThep)
             {
                 var cc = ChanCot;
                 ds.Add(new("Bu lông neo chân cột", $"M{cc.DuongKinh:0} L={cc.DaiThanhNeo:0}", KC.Cot.Count * cc.SoBuLong, QC.MacBuLong, $"{KC.Cot.Count} cột × {cc.SoBuLong}"));

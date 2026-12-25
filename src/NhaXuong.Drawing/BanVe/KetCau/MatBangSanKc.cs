@@ -86,11 +86,11 @@ namespace NhaXuong.Drawing.BanVe.KetCau
             if (KC.CotDocXe.Count > 0) Them("CD", "Cột dốc xe BTCT", KC.TdCotDoc, KC.CotDocXe.Count, KC.CotDocXe.Sum(c => c.ChieuDai));
             if (KC.DamDocXe.Count > 0) Them("DD", "Dầm dốc xe BTCT", KC.TdDamDoc, KC.DamDocXe.Count, KC.DamDocXe.Sum(c => c.ChieuDai));
             var ds = new List<BangChuanBi> { TaoBang("THỐNG KÊ CẤU KIỆN SÀN TẦNG", new double[] { 20, 46, 40, 12, 22, 45 }, new[] { true, false, true, true, true, true }, hang) };
-            var nt = _m.KienTruc.NhieuTang;
+            var nt = _m.KienTruc.NhieuTang; bool btct = KC.VatLieuKhung == VatLieuKc.Btct;
             ds.Add(GhiChu(new[]
             {
-                $"Sàn tầng " + string.Join("; ", KC.SanXuong.Select(s => $"{s.Tang} cốt {CaoDo(s.Z)}")) + $": bản BTCT dày {KC.SanXuongDay:0} đổ trên tôn sàn / ván khuôn, gối lên dầm phụ; bê tông sàn ≈ {So(KC.BeTongSanXuong, "0.#")} m³.",
-                $"Dầm chính {KC.DamChinhSan.Ten} theo khung ngang, {(KC.DamSanCung ? "liên kết cứng với cột (khung chịu tải ngang)" : "liên kết khớp")}; dầm phụ {KC.DamPhuSan.Ten} dọc nhà, gối đơn giản lên dầm chính, cách ≤ {So((nt?.San.Count > 0 ? QuyTacNhieuTang.BuocDamPhu : QuyTacNhieuTang.BuocDamPhu) / 1000, "0.#")} m.",
+                $"Sàn tầng " + string.Join("; ", KC.SanXuong.Select(s => $"{s.Tang} cốt {CaoDo(s.Z)}")) + $": bản BTCT dày {KC.SanXuongDay:0} {(btct ? "đổ toàn khối với dầm" : "đổ trên tôn sàn / ván khuôn, gối lên dầm phụ")}{(KC.ThepSanXuong.DaTinh ? $", thép dưới Φ{KC.ThepSanXuong.PhiDuoi:0}a{KC.ThepSanXuong.BuocDuoi:0}, thép gối Φ{KC.ThepSanXuong.PhiTren:0}a{KC.ThepSanXuong.BuocTren:0}" : "")}; bê tông sàn ≈ {So(KC.BeTongSanXuong, "0.#")} m³.",
+                $"Dầm chính {KC.DamChinhSan.Ten} theo khung ngang, {(KC.DamSanCung ? "liên kết cứng với cột (khung chịu tải ngang)" : "liên kết khớp")}; dầm phụ {KC.DamPhuSan.Ten} dọc nhà, {(btct ? "liên tục, đổ liền dầm chính" : "gối đơn giản lên dầm chính")}, cách ≤ {So((nt?.San.Count > 0 ? QuyTacNhieuTang.BuocDamPhu : QuyTacNhieuTang.BuocDamPhu) / 1000, "0.#")} m.",
                 $"Hoạt tải sàn {So(nt?.HoatTaiSan ?? 0, "0.#")} kN/m²; lỗ sàn gạch chéo là buồng thang thoát nạn (vách BTCT/block, xem kiến trúc).",
                 KC.CotDocXe.Count > 0 ? $"Dốc xe BTCT độc lập, khe với nhà; bản {KC.DayBanDoc:0}, bê tông ≈ {So(KC.BeTongDocXe, "0.#")} m³. Tiết diện dốc xe là sơ bộ – kỹ sư kiểm tra." : "",
                 KC.GhiChuNguonTietDien,

@@ -73,6 +73,17 @@ namespace NhaXuong.DuToan.MoHinh.Tests
         }
 
         [Fact]
+        public void KhungBtct3Tang_BocDuDamSanVaCotTungTang()
+        {
+            var ct = NhaXuong.Core.NhapNhanh.DungTuThongSo.Dung(NhaXuong.Core.NhapNhanh.ThuVienMau.MacDinh().Tim("B3T-60x90")!.ThongSo).CongTrinh;
+            var ten = BocKhoiLuongKetCau.Boc(NhaXuong.Core.QuyTac.DungMoHinh.Dung(ct).MoHinh!, CauHinhDuToanKt.MacDinh()).SapXep().Where(d => d.KhoiLuong > 0)
+                .SelectMany(d => d.DienGiai.Select(g => g.NoiDung).Append(d.MoTa)).ToList();
+            for (int tang = 2; tang <= 3; tang++)
+                foreach (var dam in new[] { "dầm chính", "dầm phụ" }) Assert.Contains(ten, t => t.StartsWith($"Dầm sàn tầng {tang} – {dam}"));
+            for (int tang = 1; tang <= 3; tang++) Assert.Contains(ten, t => t.Contains("Cột") && t.Contains($"tầng {tang}"));
+        }
+
+        [Fact]
         public void Mau1_SanXuatVaLapDungCungKhoiLuong_BanMaUocTinh8PhanTram()
         {
             var m = DungDaThietKe(Mau1);

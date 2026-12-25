@@ -357,13 +357,15 @@ namespace NhaXuong.Core.MoHinh3D
                 }
             }
 
+            // Sàn dừng ở mặt trong tấm bao che: mép sàn trùng mặt ngoài tường sẽ lộ vệt bê tông trên tường khi xem 3D.
+            double tamBao = kt.Tuong.Where(w => w.Loai == LoaiTuong.BaoChe && w.LoaiTam != LoaiTamBaoChe.Khong).Select(w => w.DayTam).DefaultIfEmpty(0).Max();
             if (ntx != null && kc.NhieuTang)
                 foreach (var sn in ntx.San)
                 {
                     var s = Them(new San3D
                     {
                         Ma = $"SANX/T{sn.Tang}", KyHieu = $"SX{sn.Tang}", Ten = $"Sàn xưởng tầng {sn.Tang} BTCT dày {S(kc.SanXuongDay, "0")}", Nhom = NhomPhanTu.SanXuong, Tang = MaTang(sn.Tang),
-                        Bien = HopCN(sn.X0, sn.Y0, sn.X1, sn.Y1), ZMat = sn.Z, Day = kc.SanXuongDay, VatLieu = beTong,
+                        Bien = HopCN(sn.X0 + tamBao, sn.Y0 + tamBao, sn.X1 - tamBao, sn.Y1 - tamBao), ZMat = sn.Z, Day = kc.SanXuongDay, VatLieu = beTong,
                     });
                     foreach (var lo in sn.Lo) s.Lo.Add(HopCN(lo.X0, lo.Y0, lo.X1, lo.Y1));
                     s.ThuocTinh["HoatTai"] = $"{S(ntx.HoatTaiSan, "0.#")} kN/m²";

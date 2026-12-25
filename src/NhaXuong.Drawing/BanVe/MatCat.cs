@@ -300,12 +300,23 @@ namespace NhaXuong.Drawing.BanVe
                 // Vách nằm đúng dưới kèo thì dừng ở đáy kèo (và bản đế, vữa đệm trên đầu cột).
                 if (!_ngang && (KeoThep ? XKhung : Luoi.TrucNgangChinh.Select(t => t.ToaDo).ToList()).Any(x => Math.Abs(x - sTim) < (w.Day + Mai.KetCau.KeoB) / 2))
                     z1 = Math.Min(z1, ZDuoiKeo(_cat) - (KeoTrenCot ? DayDe + DayVua : 0));
+                z1 = Math.Min(z1, ZDayDamSanTren(w, sTim));
                 if (z1 <= z0 + 1) continue;
                 double tham = w.ThamSo(DiemCat(sTim));
                 var lo = KT.Cua.Where(c => c.Tuong == w && Math.Abs(c.T - tham) < c.Rong / 2)
                     .Select(c => new Hop(ua - 1, CotTang(c.Tang) + c.CaoDoBau, ub + 1, CotTang(c.Tang) + c.CaoDoBau + c.Cao)).ToList();
                 _vachCat.Add((ua, ub, z0, z1, lo, w));
             }
+        }
+
+        /// <summary>Khung BTCT nhiều tầng: vách nằm dưới dầm sàn đổ liền thì xây tới đáy dầm (không có dầm: vô cùng).</summary>
+        private double ZDayDamSanTren(TuongDinhVi w, double sTim)
+        {
+            var nt = KT.NhieuTang;
+            if (nt == null || Mai.KetCau.LaThep || nt.San.All(s => s.Tang != w.TangTu + 1)) return double.PositiveInfinity;
+            bool duoiDam = _ngang ? nt.YDamPhu.Any(y => Math.Abs(y - sTim) < (w.Day + nt.DamPhuB) / 2)
+                : Luoi.TrucNgangChinh.Any(t => Math.Abs(t.ToaDo - sTim) < (w.Day + nt.DamChinhB) / 2);
+            return duoiDam ? CotTang(w.TangTu + 1) - nt.DaySan - (_ngang ? nt.DamPhuH : nt.DamChinhH) : double.PositiveInfinity;
         }
 
         private void VeVachCat()
