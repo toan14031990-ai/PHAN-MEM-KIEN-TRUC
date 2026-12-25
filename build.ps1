@@ -9,6 +9,7 @@
   Kết quả (<bản> = Version trong Directory.Build.props; mỗi bản một thư mục để cập nhật được khi AutoCAD đang mở):
     dist\NhaXuong.bundle\PackageContents.xml
     dist\NhaXuong.bundle\Contents\<bản>\R25\NhaXuong.AutoCAD.dll, Contents\<bản>\R21\NhaXuong.AutoCAD.dll (+ thư viện phụ thuộc)
+    dist\NhaXuong.bundle\Contents\<bản>\Revit2026\NhaXuong.Revit.dll   (add-in Revit 2026, bộ cài trỏ Revit vào đây)
     dist\NhaXuongHopThoai\NhaXuongHopThoai.exe        (hộp thoại chạy không cần AutoCAD, xuất DXF)
   Cần: .NET SDK 8 (https://dotnet.microsoft.com/download), Windows 10/11 x64. Không cần cài AutoCAD để build
   (tham chiếu gói NuGet AutoCAD.NET của Autodesk); có AutoCAD thì có thể dùng DLL thật bằng -AcadDir.
@@ -59,11 +60,11 @@ if (-not $env:NHAXUONG_MA_UNG_DUNG -and -not (Test-Path (Join-Path $goc 'ma_ung_
 }
 
 if ($KiemThu) {
-    Buoc 'Chạy test (NhaXuong.Tests, NhaXuong.Structural.Tests)'
-    & dotnet test (Join-Path $goc 'tests/NhaXuong.Tests') -c $CauHinh -nologo
-    if ($LASTEXITCODE -ne 0) { throw 'Có test không đạt – dừng đóng gói.' }
-    & dotnet test (Join-Path $goc 'tests/NhaXuong.Structural.Tests') -c $CauHinh -nologo
-    if ($LASTEXITCODE -ne 0) { throw 'Có test không đạt – dừng đóng gói.' }
+    Buoc 'Chạy test'
+    foreach ($t in 'NhaXuong.Revit.Tests', 'NhaXuong.DuToan.Tests', 'NhaXuong.DuToan.MoHinh.Tests', 'NhaXuong.Tests', 'NhaXuong.Structural.Tests') {
+        & dotnet test (Join-Path $goc "tests/$t") -c $CauHinh -nologo
+        if ($LASTEXITCODE -ne 0) { throw "Có test không đạt ($t) – dừng đóng gói." }
+    }
 }
 
 $plugin = Join-Path $goc 'src/NhaXuong.AutoCAD/NhaXuong.AutoCAD.csproj'
@@ -91,6 +92,13 @@ DongGoi "AutoCAD $AutoCAD (.NET)" $thamSo 'R25'
 if (-not $KhongNet48 -and -not $AcadDir) {
     DongGoi 'AutoCAD 2017–2024 (.NET Framework 4.8)' @("-c", $CauHinh, "-nologo", "-v", "minimal", '-p:AcadTfm=net48', '-p:AcadNuGet=21.0.2') 'R21'
 }
+
+Buoc 'Build add-in Revit 2026'
+$raRevit = Join-Path $bundle "Contents/$phienBan/Revit2026"
+& dotnet build (Join-Path $goc 'src/NhaXuong.Revit/NhaXuong.Revit.csproj') -c $CauHinh -nologo -v minimal -o $raRevit
+if ($LASTEXITCODE -ne 0) { throw 'Build add-in Revit thất bại.' }
+# Phòng hờ: không bao giờ chép DLL của Revit vào gói.
+Get-ChildItem $raRevit -File -Recurse | Where-Object { $_.Extension -eq '.pdb' -or $_.Name -match '^(RevitAPI|RevitAPIUI|AdWindows|UIFramework)\.dll$' } | Remove-Item -Force
 
 Buoc 'Build chương trình hộp thoại độc lập (NhaXuongHopThoai.exe)'
 $hop = Join-Path $goc 'src/NhaXuong.HopThoai/NhaXuong.HopThoai.csproj'

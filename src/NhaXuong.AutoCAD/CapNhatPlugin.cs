@@ -67,7 +67,8 @@ namespace NhaXuong.AutoCAD
 
         private static void ThayBan()
         {
-            try { _goi?.ApDung(); }
+            if (_goi == null) return;
+            try { _goi.ApDung(); AddinRevit.DongBo(_goi); }
             catch (Exception e) when (e is IOException or UnauthorizedAccessException or System.Xml.XmlException) { /* bản cũ còn nguyên, lần sau thử lại */ }
         }
 

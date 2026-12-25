@@ -40,6 +40,9 @@ if ($TatCaNguoiDung) {
 }
 
 if ($GoBo) {
+    # Add-in Revit trỏ vào gói này thì gỡ theo; bản tự build nằm chỗ khác thì để yên.
+    $addin = Join-Path $env:APPDATA 'Autodesk\Revit\Addins\2026\NhaXuong.addin'
+    if ((Test-Path $addin) -and ([xml](Get-Content $addin -Raw -Encoding UTF8)).RevitAddIns.AddIn.Assembly.StartsWith("$dich\")) { Remove-Item $addin -Force }
     if (Test-Path $dich) { Remove-Item $dich -Recurse -Force; Write-Host "Đã gỡ $dich" -ForegroundColor Green }
     else { Write-Host "Chưa cài ở $dich." }
     exit 0

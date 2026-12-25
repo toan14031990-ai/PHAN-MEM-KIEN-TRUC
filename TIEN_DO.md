@@ -6,6 +6,13 @@
 - Mỗi hướng máy lùi vừa đủ và đặt nhà giữa khung hình 16:9, cửa sổ hẹp hơn thì lùi thêm; nhìn cao lúc dựng khung, hạ thấp khi về mặt tiền. Lúc dựng dần có hố móng bằng đất (tag "Hố móng", tắt sẵn) và cảnh quan từ bước đầu nên không còn mảng sân lơ lửng. Tag mới chưa xếp bước nào thì hiện ở bước cuối.
 - Đã chạy thử trong SketchUp thật: xoay mượt, dựng dần đủ bước. Cọc tách tag "Cọc", tắt khi quay vì trồi sâu dưới nền. Chưa thử xuất MP4 và chưa chạy lại bản tắt cọc, hố móng, đường quay mới trong SketchUp.
 
+## Revit khớp SketchUp, xoay quay video (25/12/2026)
+
+- Add-in Revit có trang trí mặt tiền như SketchUp / CAD (khung viền, kính ốp hoặc nền tối, dải ốp, vạch màu, nắp đố, trụ đá, lam, logo) bằng DirectShape mang vật liệu màu.
+- Tường tấm dọc nhà dựng mỗi bước cột một tường, hai màu xen kẽ; mái sáng, tôn tường, mặt tiền, chân tường theo bộ phối màu SketchUp (màu phương án dùng trước).
+- Nút mới **Xoay quay video**: xoay khung nhìn 3D một vòng 20 / 40 giây, hoặc vừa xoay vừa dựng dần móng → mái trong 60 giây; Esc dừng, xong trả khung nhìn như cũ.
+- Lớp kế hoạch Revit chuyển sang net8.0 để dùng chung hình mặt tiền và phối màu với CAD / SketchUp. 142 test Revit đạt; chưa thử trên Revit thật.
+
 ## Trang trí mặt tiền (25/12/2026)
 
 - Khung cổng ốp alu 500x700 quanh cửa chính (nhiều cửa xe thì đứng giữa nhà), nền tấm ốp tối, lam nhôm 60x150 bước 300, dải ốp nối các ô chớp / cửa sổ, vạch màu, logo giữ chỗ. Hình tính một chỗ ở `Drawing/BanVe/MatTien.cs`, dùng cho mặt đứng, mặt bên, mặt bằng, mặt bằng mái và SketchUp.
@@ -1237,6 +1244,59 @@ Gốc: nhánh PR 46 (`claude/project-thread-7a69is`, gồm bản 0.17.2 và tran
 - Test: DuToan.MoHinh 48 (thêm 5: xuất không bảng giá, sheet diễn giải, thiết bị vệ sinh, cầu thang tính tay, hàm lượng sàn tầng),
   DuToan 253, Core/Drawing 551: đều đạt. Excel 3 mẫu tính lại bằng LibreOffice: 1.682 / 2.308 / 2.454 công thức, 0 lỗi.
 - Chưa: chưa chạy thử nút trên AutoCAD thật (ClosedXML/OpenXml lần đầu vào gói plugin); phần cơ điện; dầm chiếu nghỉ, limông BTCT tách riêng.
+## Add-in Revit: giữ nguyên thuộc tính, thêm thang, lan can, WC, phòng (trên bản 0.17.2)
+
+Yêu cầu: chuyển sang Revit mà giữ nguyên thuộc tính, không đi qua IFC.
+
+### Đã làm
+- **Thuộc tính `NX_…`**: kế hoạch có bảng thuộc tính cho từng phần tử (`KeHoachRevit.ThuocTinh`, mã → tham số → giá trị): mã, mã gốc, nhóm, loại,
+  tên, ký hiệu, tầng, vị trí, vật liệu, chịu lực, bên ngoài, tiết diện, chiều dài, nguồn tiết diện và **mọi thuộc tính của mô hình 3D**
+  (liên kết chân, liên kết kèo, cao độ mặt ray, chiều cao tường theo loại, kích thước móng, cốt thép sàn, các lớp mái / nền, hoạt tải…), cửa có
+  mã cửa, kích thước, cao độ bậu, số cánh, bản lề, tường chủ. Add-in (`ThamSoChiaSe.cs`) tạo tham số chia sẻ nhóm "NhaXuong" (GUID cố định theo tên,
+  trả lại tệp tham số chia sẻ của người dùng), gắn vào 13 category, ghi giá trị lên đúng phần tử; Project Information nhận tên công trình,
+  địa điểm, chủ đầu tư, mã hồ sơ, hạng mục.
+- **Cầu thang**: `Stairs` thật (StairsEditScope + StairsRun thẳng theo tim vế, đúng số bậc / h / b / bề rộng vế, chiếu nghỉ tự động, loại thang riêng);
+  thang xoắn hoặc khi Revit từ chối thì DirectShape category Stairs. **Lan can**: dọc vế gắn vào thang, mép lỗ sàn là lan can phẳng theo đường mặt bằng.
+- **Vệ sinh**: xí, tiểu, lavabo là family Plumbing Fixtures (nhóm cấu hình mới `XiBet`, `TieuNam`, `Lavabo`), thiếu / gắn tường thì hình khối đúng cỡ;
+  phễu thu, chậu giặt, cửa buồng compact là hình khối; vách compact là tường hệ thống `NX Compact 12` (cao 1900, hở chân 150).
+- **Phòng**: Room tại tâm mỗi phòng, tên + số phòng; diện tích thiết kế ở `NX_DienTichThietKe`.
+- Nóc gió (khung, xà gồ, mái nóc, mái chính chừa họng), tường chắn mái, chiều cao tường theo loại đã theo mô hình 3D chung với IFC từ các bản trước.
+- Hộp thoại thêm ô: cầu thang, lan can, vệ sinh, phòng, ghi thuộc tính. Tự kiểm tra thêm: vế thang khớp số bậc / chiều dài / cao độ, đủ thiết bị và vách WC,
+  mọi phần tử có bảng thuộc tính; kiểm tra đỉnh tường bao chỉ so với mái xưởng trong phạm vi nền xưởng (văn phòng ngoài xưởng có mái riêng).
+- Test: 108 (thêm 39), chạy trên 7 mẫu kể cả xưởng nhiều tầng và văn phòng ngoài; add-in build 0 lỗi với Revit 2026 API.
+
+### Kết quả 3 mẫu đã thiết kế (`mau/ket_qua_moc9/revit/BAO_CAO_KE_HOACH_REVIT.md`, có bảng thuộc tính mẫu của một cột, một cửa, một tường)
+| Mẫu | Cầu thang (vế / lan can) | Thiết bị WC | Vách WC | Phòng | Phần tử có thuộc tính | Số tham số NX_ |
+|---|---|---:|---:|---:|---:|---:|
+| 1. Thép 1 nhịp 24×72 | 1 (2 / 3) | 0 | 0 | 0 | 391 | 39 |
+| 2. Thép 2 nhịp 2×30×120 | 2 (3 / 4) | 0 | 0 | 0 | 1562 | 41 |
+| 3. BTCT 18×54 + văn phòng | 2 (4 / 4) | 34 | 30 | 14 | 426 | 42 |
+
+### Hạn chế
+- Chưa chạy trong Revit thật: cần thử theo mục 6 của `src/NhaXuong.Revit/HUONG_DAN.md` (thang, lan can, WC, tham số NX_ là phần mới).
+- Lan can dọc vế do Revit tự đặt hai bên vế (không theo từng đường lan can của bản vẽ); tên tệp family thiết bị vệ sinh thư viện Revit là dự đoán,
+  khai báo family công ty trong `nhaxuong_revit.json` nếu không thấy family.
+- Tham số `NX_…` là dạng chữ (giữ nguyên cách ghi của mô hình, kèm đơn vị); số đo dạng số vẫn nằm ở tham số kích thước của family.
+
+### Sửa sau lần thử Revit 2026 thật (mẫu 3, template Metric Multi-discipline)
+- Nền, sàn văn phòng lỗi "wrong EndCap condition": loại sàn / mái / tường NX giờ sửa lớp trên bản sao kết cấu của loại gốc (giữ EndCap), loại NX lỗi
+  của lần trước được sửa lại chiều dày.
+- Mái "Value cannot be null": mái theo đường bao kiểm tra từng bước; lỗi thì mái đùn (Extrusion Roof), rồi hình khối Roofs. Nhật ký ghi loại lỗi và hàm lỗi.
+- Cầu thang: Revit tạo được thang nhưng tự sinh lan can, bước tạo lan can lỗi làm thang mất đánh dấu và sinh thêm hình khối. Giờ dùng lại lan can tự sinh
+  (đổi sang loại NX), đánh dấu thang và lan can ở hai transaction riêng, không dựng hình khối khi thang đã có.
+- Tấm tôn tường hồi theo biên "Failed to create the wall": làm sạch biên, thử đảo chiều biên / pháp tuyến, cuối cùng hình khối Walls.
+- Cửa cuốn: đặt rộng / cao vào tham số instance nếu family không có tham số loại. Xà gồ C dùng `M_C-Channel` (h→d, b→bf, t→tw, tf).
+  Thanh tròn không còn lấy nhầm thép chữ C. Cửa 2 cánh, cửa thoát hiểm, louver, tiểu nam, thanh tròn tìm thêm theo cụm tên trong thư viện (`timTheo`).
+- Khung nhìn **NX 3D**: nhà giữa khung, hộp cắt ôm nhà, mở sẵn sau khi dựng; 9 bộ lọc theo bước dựng + 9 khung nhìn dựng dần (móng → … → thiết bị) để ẩn hiện
+  và quay video. Nút ribbon có biểu tượng.
+- Test 117 (thêm 9). Việc "tab Nhà xưởng phải bấm đúp" là chế độ ribbon thu gọn của Revit, không do add-in.
+
+### Sửa sau lần thử 2 (f8bb623: dựng trọn mẫu 3 và nhà 24 × 72 m 2 tầng, không lỗi)
+- Khung nhìn NX 3D: hộp cắt ôm sát nhà (nới 300 mm), ẩn scope box của template, level, lưới trục, mặt phẳng tham chiếu để Zoom to Fit đặt nhà giữa khung.
+- Mái theo đường bao lỗi ArgumentNullException ở mọi mái: mảng ánh xạ cạnh (ModelCurveArray) phải khởi tạo trước khi truyền vào NewFootPrintRoof. Mái đùn còn làm dự phòng.
+- Tấm tôn tường hồi Revit từ chối dựng theo biên: dựng tường chữ nhật tới mép mái rồi gắn đỉnh tường vào mái (Attach Top), ra tường thật thay hình khối.
+- Cửa cuốn: tìm tham số rộng / cao theo tên gần đúng (Door Width, Opening Height…) trên loại rồi trên instance; nhật ký liệt kê tham số của family nếu vẫn thiếu.
+- Family tìm theo cụm ưu tiên thư viện metric, tệp English-Imperial xếp sau. Test 119.
 
 ## Tường bao mặc định: xây 1100 + panel (25/12/2026)
 

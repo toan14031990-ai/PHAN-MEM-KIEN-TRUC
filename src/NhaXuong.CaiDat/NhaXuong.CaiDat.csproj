@@ -22,6 +22,7 @@
   </ItemGroup>
   <ItemGroup>
     <Compile Include="..\NhaXuong.UngDung\CapNhat\GoiCai.cs" Link="GoiCai.cs" />
+    <Compile Include="..\NhaXuong.UngDung\CapNhat\AddinRevit.cs" Link="AddinRevit.cs" />
     <Compile Include="..\NhaXuong.Core\TenPhanMem.cs" Link="TenPhanMem.cs" />
   </ItemGroup>
   <ItemGroup Condition="'$(GoiZip)' != ''">
