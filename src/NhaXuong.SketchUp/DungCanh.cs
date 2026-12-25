@@ -141,6 +141,11 @@ namespace NhaXuong.SketchUp
             return Vl($"{loai} – {mau!.Trim()}", m.R, m.G, m.B);
         }
 
+        private bool LaPanel(Tuong3D w) => _tuong.TryGetValue(w.MaGoc, out var g) && g.LoaiTam is not (LoaiTamBaoChe.Ton1Lop or LoaiTamBaoChe.Khong);
+
+        /// <summary>Tag của tấm bao che trên tường, đúng loại tấm đang dùng.</summary>
+        private string NhanTam(Tuong3D w) => LaPanel(w) ? "Panel tường" : "Tôn tường";
+
         private string VlTuong(Tuong3D w)
         {
             _tuong.TryGetValue(w.MaGoc, out var g);
@@ -329,13 +334,13 @@ namespace NhaXuong.SketchUp
             var k = new KhuonSk { Ten = $"{(tam ? "Tấm bao che" : w.Nhom == NhomPhanTu.VachNgan ? "Tường ngăn" : "Tường xây")} {(string.IsNullOrEmpty(w.Truc) ? w.MaGoc : "trục " + w.Truc)}", MoTa = w.VatLieu };
             // Lỗ chạm mép tường (cửa sát nền, cửa cao qua cả phần xây và phần tôn) phải là vết khoét của đường bao, không phải lỗ trong.
             foreach (var khoi in KhoetLo(bien, lo, l, w)) k.Khoi.Add(CanhSketchUp.Keo(tam ? "Tấm" : "Tường", vl, khoi.Vong, new Diem3(0, day, 0), khoi.Lo));
-            _c.Dat(_c.Gop(k), tam ? "Tôn tường" : w.BenNgoai ? "Tường bao" : "Tường ngăn", w.Ten, goc, x, y);
+            _c.Dat(_c.Gop(k), tam ? NhanTam(w) : w.BenNgoai ? "Tường bao" : "Tường ngăn", w.Ten, goc, x, y);
             if (!tam) return;
             var ra = new Diem3(-w.PhapTuyenTrong.X, -w.PhapTuyenTrong.Y, 0).DonVi;
             var xs = ra.Cheo(Diem3.TrucZ);
-            double cao = _tuong.TryGetValue(w.MaGoc, out var tg) && tg.LoaiTam is not LoaiTamBaoChe.Ton1Lop ? 6 : 25;
+            double cao = LaPanel(w) ? 6 : 25;
             if (_daOp.TryGetValue(w.Ma, out var op)) lo = lo.Concat(op.Select(q => (q.S0 - lech, q.S1 - lech, q.Z0 - w.ZChan, q.Z1 - w.ZChan))).ToList();
-            RaiSong(l, s => w.ZDinh(s) - w.ZChan, lo, w.Phang, cao, vl, "Tôn tường", (s, z) => goc + x * s + ra * (day / 2) + Diem3.TrucZ * z, xs, ra, Diem3.TrucZ, "Tôn tường");
+            RaiSong(l, s => w.ZDinh(s) - w.ZChan, lo, w.Phang, cao, vl, NhanTam(w), (s, z) => goc + x * s + ra * (day / 2) + Diem3.TrucZ * z, xs, ra, Diem3.TrucZ, NhanTam(w));
         }
 
         /// <summary>Đường bao tường đã khoét các lỗ chạm chân tường hoặc đỉnh tường; lỗ nằm lọt bên trong trả về riêng.</summary>
@@ -427,7 +432,7 @@ namespace NhaXuong.SketchUp
                     Diem3 P(double x, double y) => new(sx * x, sy * y, 0);
                     var k = new KhuonSk { Ten = $"Nẹp góc tôn cao {h:0}" };
                     k.Khoi.Add(CanhSketchUp.Keo("Nẹp góc", vl, new[] { P(-n, -n), P(canh, -n), P(canh, -n + 3), P(-n + 3, -n + 3), P(-n + 3, canh), P(-n, canh) }, new Diem3(0, 0, h)));
-                    _c.Dat(_c.Gop(k), "Tôn tường", "Nẹp góc", goc);
+                    _c.Dat(_c.Gop(k), NhanTam(a), "Nẹp góc", goc);
                 }
         }
 
@@ -558,7 +563,7 @@ namespace NhaXuong.SketchUp
                 else if (g.Phan is PhanNocGio.TonDiem or PhanNocGio.TonChan)
                 {
                     var o = new Diem3(c.X0, g.Ben > 0 ? y1 : y0, z0);
-                    RaiSong(L, _ => z1 - z0, khong, true, 25, ton, "Tôn tường", (s, v) => o + Diem3.TrucX * s + Diem3.TrucZ * v, Diem3.TrucX * g.Ben, Diem3.TrucY * g.Ben, Diem3.TrucZ, "Nóc gió");
+                    RaiSong(L, _ => z1 - z0, khong, true, 25, ton, "Tôn nóc gió", (s, v) => o + Diem3.TrucX * s + Diem3.TrucZ * v, Diem3.TrucX * g.Ben, Diem3.TrucY * g.Ben, Diem3.TrucZ, "Nóc gió");
                 }
             }
         }

@@ -207,7 +207,7 @@ namespace NhaXuong.Core.MoHinh
     /// <summary>Chiều cao mặc định theo loại tường, mm. Ô trống: phần mềm tự tính (tới đáy sàn, tới mái).</summary>
     public sealed class ChieuCaoTuongKhaiBao
     {
-        /// <summary>Phần xây gạch của tường bao ở các mặt không khai báo riêng, tính từ nền; phía trên là tôn lên tới mái. 0 = không xây. Trống: theo cấu hình.</summary>
+        /// <summary>Phần xây gạch của tường bao ở các mặt không khai báo riêng, tính từ nền; phía trên là tôn hoặc panel lên tới mái. 0 = không xây. Trống: theo cấu hình.</summary>
         public double? TuongBao { get; set; }
         /// <summary>Chiều dày phần xây của tường bao, mm. Có nhập thì trục biên nằm đúng ở mặt trong tường (cột áp sát tường). Trống: theo cấu hình.</summary>
         public double? DayTuongBao { get; set; }

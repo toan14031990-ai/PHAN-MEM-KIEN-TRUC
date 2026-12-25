@@ -2,8 +2,8 @@
   "ghiChu": "Quy tắc kiến trúc mặc định cho mặt bằng xưởng (mốc 2). Kích thước mm. Thay tệp này bằng quy tắc công ty khi cần (--quy-tac-kien-truc).",
   "caoMatPhangCat": 1000,
   "tuongBaoMacDinh": {
-    "phanXay": { "cao": 1500, "day": 200, "vatLieu": "GachRong" },
-    "phanTren": { "loai": "Ton1Lop", "day": 0.45 }
+    "phanXay": { "cao": 1100, "day": 200, "vatLieu": "GachRong" },
+    "phanTren": { "loai": "PanelEps", "day": 50 }
   },
   "khoangCachGiangTuongToiDa": 3000,
   "tienToMaCua": {
