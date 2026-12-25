@@ -48,7 +48,7 @@ namespace NhaXuong.AutoCAD
             NhaXuong.Drawing.CauHinh.DocHinhCad.DoiDwgSangDxf = DoiDwgSangDxf;
             CapNhatPlugin.BatDau();
             var ed = AcApp.DocumentManager.MdiActiveDocument?.Editor;
-            ed?.WriteMessage($"\n{TenPhanMem.Ten} {CapNhatPlugin.PhienBan} đã nạp. Lệnh: NHAXUONG (hộp thoại + vẽ bộ bản vẽ), NHAXUONG_DWG (xuất DWG riêng), NHAXUONG_CHUAN (nạp layer / kiểu chữ / kiểu dim chuẩn), NHAXUONG_TAIKHOAN (tài khoản, đăng xuất), NHAXUONG_CAPNHAT (phiên bản, cập nhật).\n");
+            ed?.WriteMessage($"\n{TenPhanMem.Ten} {CapNhatPlugin.PhienBan} đã nạp. Lệnh: NHAXUONG (hộp thoại + vẽ bộ bản vẽ), NHAXUONG_DWG (xuất DWG riêng), NHAXUONG_CHUAN (nạp layer / kiểu chữ / kiểu dim chuẩn), NHAXUONG_TAIKHOAN (tài khoản, đăng xuất), NHAXUONG_CAPNHAT (phiên bản, cập nhật). {TenPhanMem.LienHe}.\n");
         }
 
         public void Terminate() => CapNhatPlugin.KetThuc();

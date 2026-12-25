@@ -236,6 +236,12 @@ namespace NhaXuong.Drawing.BanVe
             return new Hop(o.XMin + 2, o.YMin + yGc + 2, o.XMax - 2, o.YMax - 7);
         }
 
+        /// <summary>Logo NT tô đặc, cao <paramref name="cao"/> mm giấy, gốc ở góc dưới trái.</summary>
+        public void VeLogoNt(string lop, double x, double y, double cao)
+        {
+            foreach (var m in LogoNt.Manh) _to.Them(new ToMau(lop, m.Select(d => P(x + d.X * cao, y + d.Y * cao)), MauToMau.Dac));
+        }
+
         private string _giaiDoan = "";
 
         private void VeO(OKhungTen o, double x0, double y0, NoiDungKhungTen nd)
@@ -259,6 +265,27 @@ namespace NhaXuong.Drawing.BanVe
                 string kieuGt = o.Dam ? "NX_TIEUDE" : "NX_CHU";
                 switch (o.Kieu)
                 {
+                    case "CongTy" when kt.CongTy.VeLogoNt:
+                    {
+                        // Ô cao: logo trên, số điện thoại dưới. Ô dẹt (khung tên ngang): logo bên trái số điện thoại.
+                        string sdt = kt.CongTy.DongDienThoai;
+                        double tren = y + o.Cao - 1.5;
+                        if (!string.IsNullOrEmpty(o.Nhan)) { Chu(o.Nhan, x + 2, y + o.Cao - 1.2 - chMin, chMin, vaiTro: VaiTroChu.KhungTen); tren -= chMin + 1.2; }
+                        double ch = VuaRong(sdt, o.Rong - 4, o.CoChu, chMin, true), giua = x + o.Rong / 2;
+                        if (o.Rong > 6 * o.Cao)
+                        {
+                            double hl = tren - y - 1.5, wl = hl * LogoNt.TyLe, wc = DoDacChu.ChieuRong(sdt, ch, true), trai = giua - (wl + 5 + wc) / 2;
+                            VeLogoNt(L, trai, y + 1.5, hl);
+                            Chu(sdt, trai + wl + 5, y + 1.5 + hl / 2, ch, CanLe.TraiGiua, "NX_TIEUDE", VaiTroChu.KhungTen);
+                        }
+                        else
+                        {
+                            double day = y + 2 + ch * 1.9, hl = Math.Min(tren - day, (o.Rong - 8) / LogoNt.TyLe);
+                            VeLogoNt(L, giua - hl * LogoNt.TyLe / 2, day, hl);
+                            Chu(sdt, giua, y + 2, ch, CanLe.GiuaDuoi, "NX_TIEUDE", VaiTroChu.KhungTen);
+                        }
+                        break;
+                    }
                     case "CongTy":
                         if (!string.IsNullOrEmpty(o.Nhan))
                         {
