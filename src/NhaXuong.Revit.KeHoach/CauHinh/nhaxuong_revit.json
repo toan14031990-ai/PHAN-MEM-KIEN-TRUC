@@ -79,6 +79,22 @@
     "Louver": [
       { "tep": "M_Louver.rfa", "nguon": "thư viện Revit" },
       { "tep": "M_Fixed.rfa", "nguon": "thư viện Revit" }
+    ],
+    // Thiết bị vệ sinh (Plumbing Fixtures): family đặt tự do (không gắn tường). Family gắn tường / gắn mặt không đặt được
+    // bằng điểm nên add-in dựng hình khối thay thế. "xoayThem" bù nếu family không quay mặt trước về −Y.
+    "XiBet": [
+      { "family": "NX_Xi_Bet", "tep": "NX_Xi_Bet.rfa", "nguon": "công ty (ví dụ)" },
+      { "tep": "M_Toilet-Domestic-3D.rfa", "nguon": "thư viện Revit" },
+      { "tep": "M_Water Closet-Flush Tank.rfa", "nguon": "thư viện Revit" }
+    ],
+    "TieuNam": [
+      { "family": "NX_Tieu_Nam", "tep": "NX_Tieu_Nam.rfa", "nguon": "công ty (ví dụ)" },
+      { "tep": "M_Urinal-3D.rfa", "nguon": "thư viện Revit" }
+    ],
+    "Lavabo": [
+      { "family": "NX_Lavabo", "tep": "NX_Lavabo.rfa", "nguon": "công ty (ví dụ)" },
+      { "tep": "M_Counter Top-w Sinks.rfa", "nguon": "thư viện Revit" },
+      { "tep": "M_Sink Vanity-Round.rfa", "nguon": "thư viện Revit" }
     ]
   },
   "thamSoMacDinh": {

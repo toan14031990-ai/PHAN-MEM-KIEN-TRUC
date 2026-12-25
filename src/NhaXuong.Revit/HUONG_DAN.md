@@ -104,6 +104,54 @@ và vật liệu (`NX Gạch rỗng`, `NX Tôn`, `NX Panel PU`… màu theo `mau
 - Tên tệp thư viện Revit 2026 trong cấu hình là **gợi ý**; Revit 2026 tải nội dung theo nhu cầu nên nhiều máy không có sẵn — khi đó add-in
   dùng family đã nạp trong template hoặc hình khối dự phòng, nhật ký ghi rõ.
 
+### Thuộc tính đi theo phần tử (không qua IFC)
+
+Add-in dựng thẳng phần tử Revit thật nên giữ được thuộc tính ở dạng Revit dùng được:
+
+| Thuộc tính | Nằm ở đâu trong Revit |
+|---|---|
+| Loại cấu kiện | đúng category: Structural Columns / Framing / Foundations, Walls, Floors, Roofs, Doors, Windows, Stairs, Railings, Plumbing Fixtures, Rooms |
+| Tiết diện, kích thước | tên loại `NX I400x250x6x12`, `NX 600x500`, `NX M1 2400x3600x400`, `NX CT1 4000x4000` + tham số kích thước của family (h, b, tw, tf, Width…) |
+| Vật liệu | Structural Material của loại cột / dầm / móng; lớp vật liệu của loại tường, sàn, mái (`NX Thép …`, `NX Bê tông …`, `NX Gạch …`, `NX Tôn`) |
+| Cao độ | Level theo tầng của mô hình + offset chân / đỉnh đúng cao độ; Base / Top Offset của cầu thang, lan can |
+| Mã phần tử, mã cửa | **Mark** = mã (`COT/1-A`, `CUA/CT1/1`…), **Comments** = `NX:<mã>`; tên loại cửa theo ký hiệu cửa |
+| Thông tin công trình | Project Information: tên công trình, địa điểm, chủ đầu tư, mã hồ sơ, hạng mục |
+| **Các thuộc tính khác của mô hình** | **tham số chia sẻ `NX_…`** (Identity Data) trên từng phần tử, xem dưới |
+
+**Tham số chia sẻ `NX_…`.** Lần dựng đầu, add-in tạo tệp `%APPDATA%\NhaXuong\NhaXuong_ThamSoChiaSe.txt` (nhóm `NhaXuong`), gắn các tham số
+vào dự án (instance, mọi category ở bảng trên) rồi ghi giá trị. Tệp tham số chia sẻ đang dùng của anh được trả lại ngay sau đó. Mỗi tên
+tham số có GUID cố định, nên mọi dự án và mọi lần dựng lại dùng chung một bộ: lập **Schedule**, **Filter**, **Tag** theo `NX_…` được.
+Tham số thường gặp:
+
+| Tham số | Ví dụ |
+|---|---|
+| `NX_Ma`, `NX_MaGoc` | `COT/1-A`; cổ móng `MONG/1-A/CO/0` → mã gốc `MONG/1-A` |
+| `NX_Nhom`, `NX_Loai` | `KC-COT`, `KC-KEO`, `KT-TUONG-XAY`, `KT-VACH-WC`, `KT-CAU-THANG`…; `I400x250x6x12` |
+| `NX_Ten`, `NX_KyHieu`, `NX_ViTri`, `NX_Tang` | `Cột biên C1 1-A`, `C1`, `1-A`, `TẦNG 1 – NỀN ±0.000` |
+| `NX_VatLieu`, `NX_TietDien`, `NX_NguonTietDien` | `Thép CCT38 (Q235B)`, `I400x250x6x12`, nguồn tính toán (khi mô hình đã thiết kế) |
+| `NX_ChiuLuc`, `NX_BenNgoai`, `NX_ChieuDai`, `NX_ChieuDay`, `NX_DoDoc` | `có`, `có`, `8270 mm`, `200 mm`, `10 %` |
+| `NX_LienKetChan`, `NX_LienKet`, `NX_CaoDoMatTren` | `ngàm` / `khớp`, kèo `khớp với cột`, dầm cầu trục |
+| `NX_ChieuCaoTuong`, `NX_LoaiTuong`, `NX_Truc` | chiều cao tường theo loại (bản 0.17) |
+| `NX_MaCua`, `NX_KichThuoc`, `NX_CaoDoBau`, `NX_SoCanh`, `NX_BanLe`, `NX_TuongChu` | `CT1`, `4000x4000`, … |
+| `NX_KichThuoc`, `NX_NguonKichThuoc`, `NX_CotThep`, `NX_HoatTai`, `NX_CacLop` | móng, sàn, nền, mái |
+| `NX_SoBac`, `NX_CaoBac`, `NX_RongBac`, `NX_RongVe` | cầu thang |
+
+Tắt được bằng ô **Ghi thuộc tính mô hình thành tham số NX_…** trong hộp thoại.
+
+### Cầu thang, lan can, vệ sinh, phòng, nóc gió, tường chắn mái
+
+- **Cầu thang**: `Stairs` thật (StairsEditScope): mỗi vế một `StairsRun` thẳng theo tim vế, đúng số bậc, chiều cao cổ bậc, bề rộng mặt bậc, bề rộng vế;
+  chiếu nghỉ tự động giữa hai vế; loại thang riêng `NX Thang … h×b`. Thang xoắn hoặc khi Revit từ chối thì dựng hình khối (DirectShape category Stairs).
+  Cầu thang dựng ngoài bước Undo chung (Revit bắt buộc phiên sửa thang riêng).
+- **Lan can**: dọc vế gắn vào cầu thang (Revit tự chạy theo bậc, hai bên vế); mép lỗ sàn ở tầng trên là lan can phẳng theo đúng đường mặt bằng.
+  Loại `NX Lan can 900` (nhân bản loại lan can có sẵn, đặt chiều cao tay vịn).
+- **Vệ sinh**: xí bệt, tiểu nam, lavabo là family Plumbing Fixtures (danh sách `XiBet`, `TieuNam`, `Lavabo` trong cấu hình; family đặt tự do,
+  quay mặt trước về −Y). Family gắn tường / gắn mặt, phễu thu, chậu giặt, cửa buồng compact: hình khối đúng chỗ, đúng cỡ. Vách compact là
+  tường hệ thống `NX Compact 12` cao 1900, hở chân 150 (vách chắn tiểu 400 → 1300).
+- **Phòng**: Room tại tâm mỗi phòng văn phòng, tên + số phòng `tầng.số`; diện tích thiết kế ghi ở `NX_DienTichThietKe` để so với diện tích Revit tính.
+- **Nóc gió, tường chắn mái, chiều cao tường**: đi theo mô hình 3D chung với IFC: khung nóc gió (kèo, xà gồ, trụ), mái nóc gió, mái chính chừa họng;
+  tường bao chạy tới đỉnh tường chắn mái; chiều cao tường theo loại.
+
 ## 5. Quy ước hình học
 
 - Gốc toạ độ: giao trục 1-A trùng gốc nội bộ (internal origin) của Revit; X dọc nhà, Y ngang nhà; Z = cao độ so với ±0.000; đơn vị mô hình mm.
@@ -119,7 +167,7 @@ và vật liệu (`NX Gạch rỗng`, `NX Tôn`, `NX Panel PU`… màu theo `mau
 
 ## 6. Thử trên máy (việc kỹ sư làm khi nhận bàn giao)
 
-Các luồng đám mây không có Revit nên chỉ biên dịch với Revit 2026 API và kiểm thử logic (`tests/NhaXuong.Revit.Tests`, 67 test).
+Các luồng đám mây không có Revit nên chỉ biên dịch với Revit 2026 API và kiểm thử logic (`tests/NhaXuong.Revit.Tests`, 108 test, 7 mẫu).
 Khi thử lần đầu xin kiểm:
 
 1. Dựng 3 mẫu `mau\ket_qua_moc8\*_DA-THIET-KE.json` vào template kết cấu metric mặc định; đối chiếu số phần tử với
@@ -129,12 +177,17 @@ Khi thử lần đầu xin kiểm:
 3. Móng family `M_Footing-Rectangular`: mặt trên đế đúng cao độ (gốc family ở mặt trên).
 4. Cửa: chiều mở / mặt ngoài (Flip) theo mặt bằng kiến trúc.
 5. Nạp IFC cùng mẫu (luồng A, `nhaxuong ifc`) vào cùng dự án: phần tử trùng chỗ nhau.
+6. Thuộc tính: chọn một cột, một cửa, một tường → Properties, nhóm Identity Data có các `NX_…`; thử lập Schedule cột theo `NX_TietDien`, `NX_LienKetChan`.
+7. Cầu thang mẫu 3 (văn phòng 2 tầng) và mẫu 4 (xưởng 3 tầng): đủ bậc, chân / đỉnh đúng sàn, chiếu nghỉ đúng chỗ, lan can hai bên vế.
+   Nếu nhật ký ghi "không dựng được Stairs", gửi em dòng lỗi.
+8. Khu WC mẫu 3: xí, tiểu, lavabo đúng chỗ và quay mặt ra phòng (family không quay về −Y thì đặt `xoayThem`), vách compact, cửa buồng; Room có tên.
 
 ## 7. Cấu trúc mã
 
 ```
 src/NhaXuong.Revit.KeHoach   netstandard2.0, KHÔNG cần Revit – kiểm thử được
   LapKeHoach.cs              MoHinh3D (dùng chung IFC) → KeHoachRevit: level, trục, loại, cột, thanh, móng, tường, cửa, sàn, mái
+  LapKeHoach.BoSung.cs       cầu thang + lan can, thiết bị vệ sinh + vách compact, phòng (từ mô hình kiến trúc); bảng thuộc tính NX_…
   KiemTraKeHoach.cs          tự kiểm tra: khớp mô hình 3D (mã), cột – kèo – móng, tường – mái, cửa – tường, mái liền
   CauHinhFamily.cs           cấu hình + logic chọn family thuần (khoá bắt buộc, ánh xạ tham số, tìm tệp)
   HinhDangTietDien.cs        đường bao tiết diện I, chữ nhật, C, Z, L, tròn, ống cho hình khối dự phòng
@@ -144,7 +197,9 @@ src/NhaXuong.Revit           net8.0-windows, Revit 2026 API
   UngDung.cs                 ribbon tab "Nhà xưởng"
   LenhDungMoHinh.cs          lệnh Dựng mô hình / Xoá phần tử NX
   DungTrongRevit.cs          gọi Revit API: Level, Grid, FamilyInstance, Wall, Opening, Floor, FootPrintRoof, DirectShape
+  DungTrongRevit.BoSung.cs   Project Information, Stairs + Railing, thiết bị vệ sinh, Room
+  ThamSoChiaSe.cs            tham số chia sẻ NX_… (GUID cố định), gắn category, ghi giá trị
   KhoFamily.cs               tìm / nạp family, nhân bản loại, đặt tham số
   FormTuyChon.cs, NhatKy.cs, BoQuaCanhBao.cs, DonVi.cs
-tests/NhaXuong.Revit.Tests   xUnit: kế hoạch 3 mẫu (sơ bộ + đã thiết kế), chọn family, hình dạng tiết diện
+tests/NhaXuong.Revit.Tests   xUnit: kế hoạch 7 mẫu (sơ bộ + đã thiết kế), thuộc tính, cầu thang, vệ sinh, chọn family, hình dạng tiết diện
 ```

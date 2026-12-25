@@ -174,6 +174,9 @@ Add-in `NhaXuong.Revit` (.NET 8) đọc tệp JSON mô hình (hoặc `_DA-THIET-
 kèo / xà gồ / giằng, móng, tường, cửa, sàn, mái – ưu tiên family công ty, thiếu thì family thư viện Revit, cuối cùng DirectShape.
 Phần tử trùng mã với IFC. Build trên Windows: `dotnet build src/NhaXuong.Revit -c Release` (tự chép vào
 `%APPDATA%\Autodesk\Revit\Addins\2026`), mở Revit → tab **Nhà xưởng** → *Dựng mô hình*.
+Thuộc tính đi theo phần tử, không qua IFC: đúng category và loại (tiết diện, kích thước, vật liệu), cao độ theo Level, Mark = mã phần tử,
+mọi thuộc tính khác của mô hình (ký hiệu, tầng, vị trí, liên kết, mã cửa, chiều cao tường, nguồn tiết diện…) thành tham số chia sẻ `NX_…`
+lập bảng thống kê được. Có thêm cầu thang (Stairs + lan can), thiết bị vệ sinh, vách compact, phòng (Room), nóc gió, tường chắn mái.
 Chi tiết build, cài, cấu hình family, danh sách thử: [src/NhaXuong.Revit/HUONG_DAN.md](src/NhaXuong.Revit/HUONG_DAN.md). Kế hoạch dựng 3 mẫu: `mau/ket_qua_moc9/revit/`.
 
 Tuỳ chọn của lệnh `ve`:

@@ -12,7 +12,7 @@ namespace NhaXuong.Revit.KeHoach
     /// <summary>Lập kế hoạch dựng Revit từ MÔ HÌNH 3D TRUNG LẬP (<see cref="MoHinh3D"/>, dùng chung với bộ ghi IFC): mỗi phần tử Revit
     /// mang đúng mã (<see cref="PhanTu3D.Ma"/>) của phần tử IFC tương ứng, cùng hình học, nên Revit, IFC và bản vẽ khớp nhau.
     /// Không gọi Revit API: kết quả là danh sách phần tử + loại, kiểm thử được trên máy không có Revit.</summary>
-    public sealed class LapKeHoach
+    public sealed partial class LapKeHoach
     {
         private static readonly CultureInfo VN = CultureInfo.InvariantCulture;
         private readonly MoHinhDaDung _m;
@@ -96,6 +96,9 @@ namespace NhaXuong.Revit.KeHoach
         {
             _k.TenCongTrinh = _m3.TenCongTrinh;
             _k.DiaDiem = _m3.DiaDiem;
+            _k.HangMuc = _m3.HangMuc;
+            _k.ChuDauTu = _m3.ChuDauTu;
+            _k.MaHoSo = _m3.MaHoSo;
             _k.NguonMoHinh = nguon;
             _k.GhiChuTietDien = _m3.NguonTietDien;
 
@@ -129,7 +132,11 @@ namespace NhaXuong.Revit.KeHoach
             }
             foreach (var c in _m3.Loai<Cua3D>().Where(c => CoDung(_tc, c.Nhom)))
                 if (tuong.TryGetValue(c.MaTuong, out var chu)) ThemCua(c, chu);
+            if (_tc.CauThang) foreach (var t in _m.KienTruc.CauThang) ThemCauThang(t);
+            if (_tc.VeSinh) ThemVeSinh();
+            if (_tc.Phong) ThemPhong();
             GhiChuChung();
+            if (_tc.ThuocTinh) GhiThuocTinh();
             _k.Loai = _loai.Values.OrderBy(l => l.Nhom).ThenBy(l => l.TenLoai, StringComparer.Ordinal).ToList();
             KiemTraKeHoach.KiemTra(_k, _m, _m3, _tc);
             return _k;
@@ -430,7 +437,12 @@ namespace NhaXuong.Revit.KeHoach
 
         private void GhiChuChung()
         {
-            foreach (var g in _m3.ChuaXuat) _k.GhiChu.Add("Chưa dựng (như IFC): " + g);
+            foreach (var g in _m3.ChuaXuat)
+            {
+                // Cầu thang Revit dựng riêng từ mô hình kiến trúc (IFC chỉ có lỗ sàn).
+                if (_k.CauThang.Count > 0 && g.StartsWith("Cầu thang", StringComparison.Ordinal)) continue;
+                _k.GhiChu.Add("Chưa dựng (như IFC): " + g);
+            }
             if (_k.Thanh.Any(t => t.LoaiCuoi != null)) _k.GhiChu.Add("Đoạn nách khung vát dựng bằng tiết diện đầu lớn, mặt trên phẳng với kèo (Revit không có family vát mặc định); tiết diện hai đầu ghi trong Comments.");
             int tcxg = _m3.TheoNhom(NhomPhanTu.ThanhChongXaGo).Count();
             if (!_tc.ThanhChongXaGo && tcxg > 0) _k.GhiChu.Add($"Thanh chống xà gồ ({tcxg} thanh) không dựng theo tuỳ chọn mặc định.");

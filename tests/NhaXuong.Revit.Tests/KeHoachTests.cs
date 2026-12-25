@@ -417,7 +417,8 @@ namespace NhaXuong.Revit.Tests
             var k = Mau.KeHoach(ten, daThietKe, new TuyChonKeHoach { ThanhChongXaGo = true });
             var m3 = Mau.M3(ten, daThietKe);
             var maRevit = k.Cot.Where(c => c.Nhom != "KC-CO-MONG").Select(x => x.Ma).Concat(k.Thanh.Select(x => x.Ma)).Concat(k.Mong.Select(x => x.Ma))
-                .Concat(k.Tuong.Select(x => x.Ma)).Concat(k.Cua.Select(x => x.Ma)).Concat(k.San.Select(x => x.Ma)).Concat(k.Mai.Select(x => x.Ma)).OrderBy(x => x, StringComparer.Ordinal);
+                .Concat(k.Tuong.Where(x => x.Nhom != "KT-VACH-WC").Select(x => x.Ma)).Concat(k.Cua.Select(x => x.Ma)).Concat(k.San.Select(x => x.Ma))
+                .Concat(k.Mai.Where(x => !x.Ma.Contains("/P")).Select(x => x.Ma)).OrderBy(x => x, StringComparer.Ordinal);
             Assert.Equal(m3.PhanTu.Select(p => p.Ma).OrderBy(x => x, StringComparer.Ordinal), maRevit);
         }
 
@@ -465,8 +466,19 @@ namespace NhaXuong.Revit.Tests
                 LuuKeHoach.GhiTep(k, Path.Combine(thuMuc, ten + "_KE-HOACH-REVIT.json"));
                 bc.AppendLine($"## {ten}");
                 bc.AppendLine();
-                bc.AppendLine($"Level {k.CaoDo.Count}, trục {k.Truc.Count}, loại {k.Loai.Count}, cột {k.Cot.Count}, thanh {k.Thanh.Count}, móng {k.Mong.Count}, tường {k.Tuong.Count}, cửa {k.Cua.Count}, lỗ mở {k.Tuong.Sum(t => t.LoMo.Count)}, sàn {k.San.Count}, mái {k.Mai.Count}.");
+                bc.AppendLine($"Level {k.CaoDo.Count}, trục {k.Truc.Count}, loại {k.Loai.Count}, cột {k.Cot.Count}, thanh {k.Thanh.Count}, móng {k.Mong.Count}, tường {k.Tuong.Count}, cửa {k.Cua.Count}, lỗ mở {k.Tuong.Sum(t => t.LoMo.Count)}, sàn {k.San.Count}, mái {k.Mai.Count}, " +
+                    $"cầu thang {k.CauThang.Count} ({k.CauThang.Sum(t => t.Ve.Count)} vế, {k.CauThang.Sum(t => t.LanCan.Count)} lan can), thiết bị vệ sinh {k.ThietBi.Count}, " +
+                    $"vách WC {k.Tuong.Count(t => t.Nhom == "KT-VACH-WC")}, phòng {k.Phong.Count}; thuộc tính NX_…: {k.ThuocTinh.Count} phần tử, {k.ThuocTinh.Values.SelectMany(d => d.Keys).Distinct().Count()} tham số.");
                 bc.AppendLine();
+                foreach (var ma in new[] { k.Cot.FirstOrDefault(c => c.Nhom == "KC-COT")?.Ma, k.Cua.FirstOrDefault()?.Ma, k.Tuong.FirstOrDefault(t => t.Nhom.StartsWith("KT-TUONG"))?.Ma }.Where(x => x != null))
+                {
+                    bc.AppendLine($"Thuộc tính ghi lên phần tử `{ma}`:");
+                    bc.AppendLine();
+                    bc.AppendLine("| Tham số | Giá trị |");
+                    bc.AppendLine("|---|---|");
+                    foreach (var kv in k.ThuocTinh[ma!]) bc.AppendLine($"| {kv.Key} | {kv.Value.Replace("|", "/")} |");
+                    bc.AppendLine();
+                }
                 bc.AppendLine("| Nhóm | Số phần tử |");
                 bc.AppendLine("|---|---|");
                 foreach (var g in k.Cot.GroupBy(c => c.Nhom).Concat(k.Thanh.GroupBy(t => t.Nhom).Select(g => (IGrouping<string, object>)new Nhom(g.Key, g.Count()))))

@@ -40,10 +40,12 @@ namespace NhaXuong.Revit
             DanhMucRevit.MongKetCau => BuiltInCategory.OST_StructuralFoundation,
             DanhMucRevit.Cua => BuiltInCategory.OST_Doors,
             DanhMucRevit.CuaSo => BuiltInCategory.OST_Windows,
+            DanhMucRevit.ThietBiVeSinh => BuiltInCategory.OST_PlumbingFixtures,
             _ => BuiltInCategory.OST_StructuralFraming,
         };
 
         private static bool LaCua(NhomFamily n) => ChonFamily.DanhMuc(n) is DanhMucRevit.Cua or DanhMucRevit.CuaSo;
+        private static bool LaThietBi(NhomFamily n) => ChonFamily.DanhMuc(n) == DanhMucRevit.ThietBiVeSinh;
 
         /// <summary>Tệp .rfa trong thư mục công ty trước, thư viện Revit sau (giữ thứ tự để family công ty thắng khi trùng tên).</summary>
         private List<string> TepDaQuet()
@@ -101,7 +103,7 @@ namespace NhaXuong.Revit
             c = ChonMoi(n);
             _cache[n] = c;
             _nk.Ghi(c == null
-                ? $"[{n}] không có family phù hợp → " + (LaCua(n) ? "khoét lỗ tường" : _ch.HinhKhoiDuPhong ? "hình khối DirectShape đúng tiết diện" : "bỏ qua")
+                ? $"[{n}] không có family phù hợp → " + (LaCua(n) ? "khoét lỗ tường" : LaThietBi(n) ? "hình khối DirectShape (Plumbing Fixtures)" : _ch.HinhKhoiDuPhong ? "hình khối DirectShape đúng tiết diện" : "bỏ qua")
                 : $"[{n}] dùng family '{c.Family.Name}' ({c.Nguon}); tham số: {string.Join(", ", c.ThamSo.Select(k => k.Key + "→" + k.Value))}");
             return c;
         }
@@ -128,7 +130,8 @@ namespace NhaXuong.Revit
                 if (ts == null) _nk.Ghi($"[{n}] '{f.Name}' thiếu tham số {string.Join(", ", thieu)}: cửa giữ kích thước mặc định của family, kiểm tra lại.");
                 return new FamilyDaChon { Family = f, ThamSo = ts ?? ChonFamily.AnhXaMotPhan(_ch, uv, n, ThamSoLoai(_doc, f)), UngVien = uv, Nguon = nguon };
             }
-            if (_ch.DungFamilyDaNapCungLoai)
+            // Thiết bị vệ sinh không lấy family đã nạp bất kỳ (dễ lấy nhầm chậu rửa thay xí bệt): chỉ theo danh sách cấu hình.
+            if (_ch.DungFamilyDaNapCungLoai && !LaThietBi(n))
                 foreach (var f in FamilyDaNap().Where(f => DungDanhMuc(f, n) && DungVatLieu(f, n)).OrderBy(f => f.Name))
                 {
                     var ts = ChonFamily.AnhXaThamSo(_ch, null, n, ThamSoLoai(_doc, f));

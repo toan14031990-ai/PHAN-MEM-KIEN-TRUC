@@ -19,7 +19,7 @@ namespace NhaXuong.Revit
 
     /// <summary>Dựng kế hoạch trong tài liệu Revit đang mở. Mỗi nhóm phần tử một transaction (lỗi một nhóm không làm mất các nhóm khác),
     /// gói trong một TransactionGroup để Undo một lần. Phần tử được ghi Comments = "NX:&lt;mã&gt;" và Mark = mã.</summary>
-    public sealed class DungTrongRevit
+    public sealed partial class DungTrongRevit
     {
         public const string TienToDanhDau = "NX:";
         public const string UngDungId = "NhaXuong";
@@ -33,6 +33,8 @@ namespace NhaXuong.Revit
         private readonly Dictionary<string, Wall> _tuong = new();
         private readonly Dictionary<string, TuongRevit> _tuongKh = new();
         private readonly Dictionary<string, ElementId> _vatLieu = new();
+        private KeHoachRevit _kh = new();
+        private ThamSoChiaSe? _ts;
 
         public DungTrongRevit(Document doc, CauHinhFamily ch, NhatKy nk, IEnumerable<string>? thuMucThuVien = null)
         {
@@ -46,9 +48,18 @@ namespace NhaXuong.Revit
             _nk.Ghi($"Nguồn: {k.NguonMoHinh}");
             _nk.Ghi(k.GhiChuTietDien);
             foreach (var kt in k.KiemTra.Where(x => !x.Dat)) _nk.Ghi("Kế hoạch: " + kt);
+            _kh = k;
             using var tg = new TransactionGroup(_doc, "NhaXuong – dựng mô hình");
             tg.Start();
             if (xoaCu) Chay("Xoá phần tử NX cũ", () => _nk.Dem("Đã xoá phần tử NX cũ", XoaPhanTuNx(_doc)));
+            Chay("Thông tin dự án", () => ThongTinDuAn(k));
+            if (k.ThuocTinh.Count > 0)
+                Chay("Tham số NX", () =>
+                {
+                    var ts = new ThamSoChiaSe(_doc, _nk);
+                    ts.ChuanBi(k.ThuocTinh.Values.SelectMany(d => d.Keys));
+                    _ts = ts;
+                });
             Chay("Level", () => DungLevel(k));
             Chay("Trục", () => DungTruc(k));
             Chay("Loại family, vật liệu", () => ChuanBiLoai(k));
@@ -63,7 +74,11 @@ namespace NhaXuong.Revit
             });
             Chay("Sàn", () => { foreach (var s in k.San) MotPhanTu("Sàn " + s.Nhom, s.Ma, () => DungSan(s)); });
             Chay("Mái", () => { foreach (var m in k.Mai) MotPhanTu("Mái", m.Ma, () => DungMai(m)); });
+            Chay("Thiết bị vệ sinh", () => { foreach (var t in k.ThietBi) MotPhanTu("Thiết bị " + t.Loai, t.Ma, () => DungThietBi(t)); });
+            Chay("Phòng", () => { foreach (var p in k.Phong) MotPhanTu("Phòng", p.Ma, () => DungPhong(p)); });
             tg.Assimilate();
+            // Cầu thang dựng bằng StairsEditScope (phiên sửa riêng, không lồng trong transaction) nên đứng ngoài nhóm Undo chung.
+            foreach (var t in k.CauThang) MotPhanTu("Cầu thang", t.Ma, () => DungCauThang(t));
             foreach (var g in k.GhiChu) _nk.Ghi("Ghi chú: " + g);
         }
 
@@ -93,11 +108,12 @@ namespace NhaXuong.Revit
 
         // ───────────────────────── Đánh dấu, xoá ─────────────────────────
 
-        private static void DanhDau(Element e, string ma, string? them = null)
+        private void DanhDau(Element e, string ma, string? them = null)
         {
             e.get_Parameter(BuiltInParameter.ALL_MODEL_INSTANCE_COMMENTS)?.Set(TienToDanhDau + ma + (them == null ? "" : " | " + them));
             var mark = e.get_Parameter(BuiltInParameter.ALL_MODEL_MARK);
             if (mark != null && !mark.IsReadOnly) mark.Set(ma);
+            if (_ts != null && _kh.ThuocTinh.TryGetValue(ma, out var tt)) _nk.Dem("Giá trị tham số NX đã ghi", _ts.Ghi(e, tt));
         }
 
         public static bool LaPhanTuNx(Element e)
@@ -260,7 +276,7 @@ namespace NhaXuong.Revit
             var cl = new CurveLoop();
             for (int i = 0; i < 4; i++) cl.Append(Line.CreateBound(pts[i], pts[(i + 1) % 4]));
             var khoi = GeometryCreationUtilities.CreateExtrusionGeometry(new[] { cl }, XYZ.BasisZ, Ft(z1 - z0));
-            var ds = DirectShape.CreateElement(_doc, new ElementId(dm));
+            var ds = DirectShape.CreateElement(_doc, DanhMucDs(dm));
             ds.ApplicationId = UngDungId;
             ds.ApplicationDataId = ma;
             ds.SetShape(new GeometryObject[] { khoi });

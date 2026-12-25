@@ -1191,3 +1191,37 @@ Lệnh mới `nhaxuong revit`. 712/712 test đạt. Chi tiết, mục còn mở:
 - Kích thước lấy từ mô hình: cả cụm theo Hk, dầm kéo theo Lk, mép ngoài đúng B1. Móc cách sàn ít nhất 2,0 m, tay bấm 1,0 m (mặc định của phần mềm).
 - Mặt cắt dọc vẽ cầu trục nhìn đầu theo mẫu (hai dầm, xe con, móc), đặt giữa khoang; bánh xe là phần thêm, mẫu không có.
 - Mỗi cỡ cầu trục là một khối `NX_CAUTRUC_…`, sửa một lần trong CAD là đổi mọi chỗ.
+
+## Add-in Revit: giữ nguyên thuộc tính, thêm thang, lan can, WC, phòng (trên bản 0.17.2)
+
+Yêu cầu: chuyển sang Revit mà giữ nguyên thuộc tính, không đi qua IFC.
+
+### Đã làm
+- **Thuộc tính `NX_…`**: kế hoạch có bảng thuộc tính cho từng phần tử (`KeHoachRevit.ThuocTinh`, mã → tham số → giá trị): mã, mã gốc, nhóm, loại,
+  tên, ký hiệu, tầng, vị trí, vật liệu, chịu lực, bên ngoài, tiết diện, chiều dài, nguồn tiết diện và **mọi thuộc tính của mô hình 3D**
+  (liên kết chân, liên kết kèo, cao độ mặt ray, chiều cao tường theo loại, kích thước móng, cốt thép sàn, các lớp mái / nền, hoạt tải…), cửa có
+  mã cửa, kích thước, cao độ bậu, số cánh, bản lề, tường chủ. Add-in (`ThamSoChiaSe.cs`) tạo tham số chia sẻ nhóm "NhaXuong" (GUID cố định theo tên,
+  trả lại tệp tham số chia sẻ của người dùng), gắn vào 13 category, ghi giá trị lên đúng phần tử; Project Information nhận tên công trình,
+  địa điểm, chủ đầu tư, mã hồ sơ, hạng mục.
+- **Cầu thang**: `Stairs` thật (StairsEditScope + StairsRun thẳng theo tim vế, đúng số bậc / h / b / bề rộng vế, chiếu nghỉ tự động, loại thang riêng);
+  thang xoắn hoặc khi Revit từ chối thì DirectShape category Stairs. **Lan can**: dọc vế gắn vào thang, mép lỗ sàn là lan can phẳng theo đường mặt bằng.
+- **Vệ sinh**: xí, tiểu, lavabo là family Plumbing Fixtures (nhóm cấu hình mới `XiBet`, `TieuNam`, `Lavabo`), thiếu / gắn tường thì hình khối đúng cỡ;
+  phễu thu, chậu giặt, cửa buồng compact là hình khối; vách compact là tường hệ thống `NX Compact 12` (cao 1900, hở chân 150).
+- **Phòng**: Room tại tâm mỗi phòng, tên + số phòng; diện tích thiết kế ở `NX_DienTichThietKe`.
+- Nóc gió (khung, xà gồ, mái nóc, mái chính chừa họng), tường chắn mái, chiều cao tường theo loại đã theo mô hình 3D chung với IFC từ các bản trước.
+- Hộp thoại thêm ô: cầu thang, lan can, vệ sinh, phòng, ghi thuộc tính. Tự kiểm tra thêm: vế thang khớp số bậc / chiều dài / cao độ, đủ thiết bị và vách WC,
+  mọi phần tử có bảng thuộc tính; kiểm tra đỉnh tường bao chỉ so với mái xưởng trong phạm vi nền xưởng (văn phòng ngoài xưởng có mái riêng).
+- Test: 108 (thêm 39), chạy trên 7 mẫu kể cả xưởng nhiều tầng và văn phòng ngoài; add-in build 0 lỗi với Revit 2026 API.
+
+### Kết quả 3 mẫu đã thiết kế (`mau/ket_qua_moc9/revit/BAO_CAO_KE_HOACH_REVIT.md`, có bảng thuộc tính mẫu của một cột, một cửa, một tường)
+| Mẫu | Cầu thang (vế / lan can) | Thiết bị WC | Vách WC | Phòng | Phần tử có thuộc tính | Số tham số NX_ |
+|---|---|---:|---:|---:|---:|---:|
+| 1. Thép 1 nhịp 24×72 | 1 (2 / 3) | 0 | 0 | 0 | 391 | 39 |
+| 2. Thép 2 nhịp 2×30×120 | 2 (3 / 4) | 0 | 0 | 0 | 1562 | 41 |
+| 3. BTCT 18×54 + văn phòng | 2 (4 / 4) | 34 | 30 | 14 | 426 | 42 |
+
+### Hạn chế
+- Chưa chạy trong Revit thật: cần thử theo mục 6 của `src/NhaXuong.Revit/HUONG_DAN.md` (thang, lan can, WC, tham số NX_ là phần mới).
+- Lan can dọc vế do Revit tự đặt hai bên vế (không theo từng đường lan can của bản vẽ); tên tệp family thiết bị vệ sinh thư viện Revit là dự đoán,
+  khai báo family công ty trong `nhaxuong_revit.json` nếu không thấy family.
+- Tham số `NX_…` là dạng chữ (giữ nguyên cách ghi của mô hình, kèm đơn vị); số đo dạng số vẫn nằm ở tham số kích thước của family.

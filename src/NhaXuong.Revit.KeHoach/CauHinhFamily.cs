@@ -72,7 +72,7 @@ namespace NhaXuong.Revit.KeHoach
     }
 
     /// <summary>Danh mục (category) Revit tương ứng nhóm family.</summary>
-    public enum DanhMucRevit { CotKetCau, KhungKetCau, MongKetCau, Cua, CuaSo }
+    public enum DanhMucRevit { CotKetCau, KhungKetCau, MongKetCau, Cua, CuaSo, ThietBiVeSinh }
 
     /// <summary>Logic chọn family thuần (không gọi Revit API) để kiểm thử: khoá bắt buộc theo nhóm, ánh xạ tên tham số, thứ tự ứng viên.</summary>
     public static class ChonFamily
@@ -81,6 +81,7 @@ namespace NhaXuong.Revit.KeHoach
         {
             NhomFamily.CotThepI or NhomFamily.CotBtct => DanhMucRevit.CotKetCau,
             NhomFamily.MongDon => DanhMucRevit.MongKetCau,
+            NhomFamily.XiBet or NhomFamily.TieuNam or NhomFamily.Lavabo => DanhMucRevit.ThietBiVeSinh,
             NhomFamily.CuaSo or NhomFamily.Louver => DanhMucRevit.CuaSo,
             NhomFamily.CuaCuon or NhomFamily.CuaTruot or NhomFamily.CuaDi1Canh or NhomFamily.CuaDi2Canh or NhomFamily.CuaThoatHiem => DanhMucRevit.Cua,
             _ => DanhMucRevit.KhungKetCau,
@@ -96,6 +97,8 @@ namespace NhaXuong.Revit.KeHoach
             NhomFamily.Ong => new[] { "d", "t" },
             NhomFamily.ThepGoc => new[] { "h", "b", "t" },
             NhomFamily.MongDon => new[] { "rong", "dai", "day" },
+            // Thiết bị vệ sinh: family thư viện không có kích thước tham số, dùng nguyên kích thước family.
+            NhomFamily.XiBet or NhomFamily.TieuNam or NhomFamily.Lavabo => Array.Empty<string>(),
             _ => new[] { "rong", "cao" },
         };
 
