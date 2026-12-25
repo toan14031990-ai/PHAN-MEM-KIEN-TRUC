@@ -70,6 +70,7 @@ namespace NhaXuong.SketchUp
             var kt0 = _m.CongTrinh.KienTruc;
             DatGocNhin();
             if (kt0?.CanhQuan == true) CanhQuan();
+            DatQuayVideo();
             if (kt.ThietBiVs.Count > 0) _c.ChuaXuat.Add("Thiết bị vệ sinh (xí, tiểu, lavabo).");
             if (_m.KetCau.DamCauTrucDs.Count > 0) _c.ChuaXuat.Add("Ray, vai cột và cầu trục (đã có dầm cầu trục).");
             _c.ChuaXuat.Add("Bản mã, bu lông liên kết khung (đã có bản đế, bu lông neo chân cột), cốt thép.");

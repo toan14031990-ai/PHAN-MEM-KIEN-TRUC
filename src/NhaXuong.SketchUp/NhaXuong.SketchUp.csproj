@@ -6,6 +6,7 @@
   <ItemGroup>
     <PackageReference Include="Microsoft.NETFramework.ReferenceAssemblies" Version="1.0.3" PrivateAssets="all" Condition="'$(TargetFramework)' == 'net48'" />
     <EmbeddedResource Include="phoi_mau.json" LogicalName="NhaXuong.SketchUp.phoi_mau.json" />
+    <EmbeddedResource Include="quay_video.rb" LogicalName="NhaXuong.SketchUp.quay_video.rb" />
     <EmbeddedResource Include="dung_mo_hinh.rb" LogicalName="NhaXuong.SketchUp.dung_mo_hinh.rb" />
   </ItemGroup>
   <ItemGroup>
