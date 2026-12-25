@@ -153,7 +153,9 @@ namespace NhaXuong.Tests
             Assert.DoesNotContain(DungCanh.Dung(Dung(ct)).BanSao, b => b.Nhan == "Cảnh quan");
             (ct.KienTruc ??= new KienTruc()).CanhQuan = true;
             var c = DungCanh.Dung(Dung(ct));
-            foreach (var ten in new[] { "Cây bóng mát", "Xe tải", "Người", "Đường" }) Assert.Contains(c.BanSao, b => b.Nhan == "Cảnh quan" && b.Ten == ten);
+            // Anh Toản bỏ hết cây: không cây cao, cây hoa, bụi.
+            Assert.DoesNotContain(c.BanSao, b => b.Ten.StartsWith("Cây") || b.Ten.StartsWith("Bụi"));
+            foreach (var ten in new[] { "Xe tải", "Người", "Đường" }) Assert.Contains(c.BanSao, b => b.Nhan == "Cảnh quan" && b.Ten == ten);
             // Hàng rào, nhà bảo vệ, cổng theo mô hình mẫu, ở tag riêng.
             var rao = c.BanSao.Where(b => b.Nhan == "Hàng rào, nhà bảo vệ").ToList();
             foreach (var ten in new[] { "Trụ rào", "Hoa sắt hàng rào", "Nhà bảo vệ", "Cổng xếp", "Logo biển cổng" }) Assert.Contains(rao, b => b.Ten == ten);
@@ -170,12 +172,14 @@ namespace NhaXuong.Tests
         }
 
         [Theory]
-        [InlineData(MauMatTien.VachKinh)]
-        [InlineData(MauMatTien.MangCheo)]
-        [InlineData(MauMatTien.KhungCong)]
-        public void Nha_mau_3_tang_cua_kinh_mat_tien_du_van_phong_WC_thang(MauMatTien kieu)
+        [InlineData(MauMatTien.VachKinh, "T3T-30x54", 3, 2)]
+        [InlineData(MauMatTien.MangCheo, "T3T-30x54", 3, 2)]
+        [InlineData(MauMatTien.VachKinh, "T3T-60x90", 5, 3)]
+        [InlineData(MauMatTien.MangCheo, "T3T-60x90", 5, 3)]
+        [InlineData(MauMatTien.KhungCong, "T3T-30x54", 3, 2)]
+        public void Nha_mau_3_tang_cua_kinh_mat_tien_du_van_phong_WC_thang(MauMatTien kieu, string ma, int soPhong, int soThang)
         {
-            var ct = DungTuThongSo.Dung(ThuVienMau.MacDinh().Tim("T3T-30x54")!.ThongSo).CongTrinh; ct.KienTruc!.MauMatTien = kieu;
+            var ct = DungTuThongSo.Dung(ThuVienMau.MacDinh().Tim(ma)!.ThongSo).CongTrinh; ct.KienTruc!.MauMatTien = kieu;
             var kq = DungMoHinh.Dung(ct); var m = kq.MoHinh!; var kt = m.KienTruc;
             Assert.DoesNotContain(kq.ThongBao, t => t.MucDo != NhaXuong.Core.KiemTra.MucDo.ThongTin);
             var mt = MatTien.Dung(m, Chuan)!; Assert.Equal(kieu, mt.Mau); Assert.Equal("1", mt.Truc);
@@ -187,9 +191,9 @@ namespace NhaXuong.Tests
             Assert.Contains(PhuKienMau.Canopy(m, Chuan), c => (c.Tam - loiVao.Tam).DoDai < 1);
             for (int t = 1; t <= 3; t++)
             {
-                Assert.Equal(3, kt.Phong.Count(p => p.Tang == t && !p.LaWc && p.DienTich > 40));
+                Assert.Equal(soPhong, kt.Phong.Count(p => p.Tang == t && !p.LaWc && p.DienTich > 40));
                 Assert.Contains(kt.Phong, p => p.Tang == t && p.Ten == "WC NAM"); Assert.Contains(kt.Phong, p => p.Tang == t && p.Ten == "WC NỮ");
-                Assert.Equal(2, kt.Cua.Count(c => c.Tang == t && c.ChiuLua != "" && c.GanBuongThang));
+                Assert.Equal(soThang, kt.Cua.Count(c => c.Tang == t && c.ChiuLua != "" && c.GanBuongThang));
             }
             // Lối vào không lặp lên tầng trên; mặt đứng CAD và SketchUp đều có cửa.
             Assert.All(kt.Cua.Where(c => c.LaLoiVao), c => Assert.Equal(1, c.Tang));

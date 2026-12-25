@@ -213,9 +213,11 @@ namespace NhaXuong.Drawing.BanVe
                 MuiTen("KT-NEN", giua + ra * (sau - 100), giua + ra * (tc.SauChieuNghi * 0.4));
                 var doc = (b - a).DonVi;
                 bool dung = Math.Abs(doc.Y) > 0.5;
-                var vt = giua + ra * (sau + 2.6 * _s);
-                Them(new Chu { Lop = "KT-NEN", NoiDung = $"TAM CẤP {tc.SoBac} BẬC h={tc.CaoBac:0}, b={tc.RongBac:0}", ViTri = D(vt), ChieuCao = Co(2.0) * _s,
-                    CanLe = CanLe.Giua, Goc = dung ? 90 : 0 });
+                // Tỷ lệ nhỏ: dòng chữ dài hơn bậc, dời ra ngoài cho khỏi mã cửa hai bên.
+                Chu Ghi(double cach) => new() { Lop = "KT-NEN", NoiDung = $"TAM CẤP {tc.SoBac} BẬC h={tc.CaoBac:0}, b={tc.RongBac:0}", ViTri = D(giua + ra * (sau + cach * _s)),
+                    ChieuCao = Co(2.0) * _s, CanLe = CanLe.Giua, Goc = dung ? 90 : 0 };
+                double c = 2.6; while (c < 9 && _daDat.Any(h => h.Cat(DoDacChu.HopBao(Ghi(c))))) c += 0.4;
+                Them(Ghi(c < 9 ? c : 2.6));
             }
         }
 
