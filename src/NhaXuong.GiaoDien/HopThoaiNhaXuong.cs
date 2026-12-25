@@ -10,6 +10,7 @@ using NhaXuong.Core.QuyTac;
 using NhaXuong.Drawing.CauHinh;
 using NhaXuong.Drawing.TrungGian;
 using NhaXuong.UngDung;
+using NhaXuong.Core;
 
 namespace NhaXuong.GiaoDien
 {
@@ -60,7 +61,7 @@ namespace NhaXuong.GiaoDien
             PhuongAn = pa ?? new PhuongAnNhap();
             _dung = new TrinhDungO(PhuongAn, _tip, _loi);
             _dung.CanDungLai += () => BeginInvoke(new Action(DungLaiTatCa));
-            Text = "NHÀ XƯỞNG – Thông số công trình";
+            Text = TenPhanMem.Ten + " – Thông số công trình";
             Font = KieuDang.Phong(9.5f);
             BackColor = KieuDang.Nen;
             ForeColor = KieuDang.Chu;

@@ -1,4 +1,6 @@
-# PHẦN MỀM THIẾT KẾ KIẾN TRÚC – NHÀ XƯỞNG
+# ARCHITECTURAL DESIGN - NT
+
+Phần mềm thiết kế kiến trúc nhà xưởng.
 
 Phần mềm hỗ trợ thiết kế nhà xưởng công nghiệp (khung thép tiền chế, khung BTCT, có cầu trục, có thể kèm khối văn phòng).
 Người dùng mô tả công trình bằng một tệp JSON; phần mềm dựng **một mô hình công trình trung tâm** rồi sinh mọi đầu ra từ đó,
@@ -173,7 +175,7 @@ Muốn đối tượng Revit "thật" (family hệ thống, sửa được tham 
 Add-in `NhaXuong.Revit` (.NET 8) đọc tệp JSON mô hình (hoặc `_DA-THIET-KE.json`) và dựng bằng phần tử Revit thật: Level, lưới trục, cột, dầm /
 kèo / xà gồ / giằng, móng, tường, cửa, sàn, mái – ưu tiên family công ty, thiếu thì family thư viện Revit, cuối cùng DirectShape.
 Phần tử trùng mã với IFC. Build trên Windows: `dotnet build src/NhaXuong.Revit -c Release` (tự chép vào
-`%APPDATA%\Autodesk\Revit\Addins\2026`), mở Revit → tab **Nhà xưởng** → *Dựng mô hình*.
+`%APPDATA%\Autodesk\Revit\Addins\2026`), mở Revit → tab **ARCHITECTURAL DESIGN - NT** → *Dựng mô hình*.
 Chi tiết build, cài, cấu hình family, danh sách thử: [src/NhaXuong.Revit/HUONG_DAN.md](src/NhaXuong.Revit/HUONG_DAN.md). Kế hoạch dựng 3 mẫu: `mau/ket_qua_moc9/revit/`.
 
 Tuỳ chọn của lệnh `ve`:

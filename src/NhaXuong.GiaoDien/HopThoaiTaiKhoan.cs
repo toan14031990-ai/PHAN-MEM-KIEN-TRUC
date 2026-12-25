@@ -5,6 +5,7 @@ using System.Threading.Tasks;
 using System.Windows.Forms;
 using NhaXuong.UngDung;
 using NhaXuong.UngDung.TaiKhoan;
+using NhaXuong.Core;
 
 namespace NhaXuong.GiaoDien
 {
@@ -53,7 +54,7 @@ namespace NhaXuong.GiaoDien
         public HopThoaiTaiKhoan(KetQuaTaiKhoan kq, bool chiXem)
         {
             _chiXem = chiXem;
-            Text = "NHÀ XƯỞNG – Tài khoản";
+            Text = TenPhanMem.Ten + " – Tài khoản";
             Font = KieuDang.Phong(9.5f);
             BackColor = KieuDang.Nen;
             FormBorderStyle = FormBorderStyle.FixedDialog;

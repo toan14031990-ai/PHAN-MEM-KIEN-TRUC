@@ -5,6 +5,7 @@ using System.Linq;
 using System.Security;
 using System.Text;
 using NhaXuong.Core.MoHinh3D;
+using NhaXuong.Core;
 
 namespace NhaXuong.SketchUp
 {
@@ -16,7 +17,7 @@ namespace NhaXuong.SketchUp
             var sb = new StringBuilder();
             string tg = (thoiGian ?? DateTime.Now).ToString("yyyy-MM-ddTHH:mm:ss", CultureInfo.InvariantCulture);
             sb.Append("<?xml version=\"1.0\" encoding=\"utf-8\"?>\n<COLLADA xmlns=\"http://www.collada.org/2005/11/COLLADASchema\" version=\"1.4.1\">\n");
-            sb.Append($"<asset><contributor><authoring_tool>NhaXuong</authoring_tool></contributor><created>{tg}</created><modified>{tg}</modified><unit meter=\"0.001\" name=\"millimeter\"/><up_axis>Z_UP</up_axis></asset>\n");
+            sb.Append($"<asset><contributor><authoring_tool>{TenPhanMem.Ten}</authoring_tool></contributor><created>{tg}</created><modified>{tg}</modified><unit meter=\"0.001\" name=\"millimeter\"/><up_axis>Z_UP</up_axis></asset>\n");
             var vl = c.VatLieu.Values.ToList();
             var chiSo = vl.Select((v, i) => (v.Ten, i)).ToDictionary(p => p.Ten, p => p.i);
             sb.Append("<library_effects>\n");

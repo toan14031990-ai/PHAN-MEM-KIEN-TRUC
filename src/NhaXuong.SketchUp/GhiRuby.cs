@@ -4,6 +4,7 @@ using System.IO;
 using System.Linq;
 using System.Text;
 using NhaXuong.Core.MoHinh3D;
+using NhaXuong.Core;
 
 namespace NhaXuong.SketchUp
 {
@@ -13,7 +14,7 @@ namespace NhaXuong.SketchUp
     {
         public static string Ghi(CanhSketchUp c, string tenGoc = "mo_hinh")
         {
-            var sb = new StringBuilder("# encoding: UTF-8\n# Mô hình SketchUp do NhaXuong xuất. Kích thước mm.\nmodule NhaXuongDuLieu\n");
+            var sb = new StringBuilder("# encoding: UTF-8\n# Mô hình SketchUp do " + TenPhanMem.Ten + " xuất. Kích thước mm.\nmodule NhaXuongDuLieu\n");
             sb.Append("TEN = ").Append(Q(c.Ten)).Append("\nTEN_TEP = ").Append(Q(tenGoc)).Append("\nVAT_LIEU = [\n");
             var vl = c.VatLieu.Values.ToList();
             foreach (var v in vl) sb.Append($"[{Q(v.Ten)},{v.R},{v.G},{v.B},{S(v.Duc)}],\n");

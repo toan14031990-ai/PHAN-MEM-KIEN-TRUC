@@ -3,6 +3,7 @@ using System.Drawing;
 using System.Linq;
 using System.Threading.Tasks;
 using System.Windows.Forms;
+using NhaXuong.Core;
 
 namespace NhaXuong.CaiDat
 {
@@ -38,7 +39,7 @@ namespace NhaXuong.CaiDat
         public CuaSoCai(bool go)
         {
             _go = go;
-            Text = "NHÀ XƯỞNG";
+            Text = TenPhanMem.Ten;
             BackColor = Color.White;
             FormBorderStyle = FormBorderStyle.FixedDialog;
             MaximizeBox = MinimizeBox = false;
@@ -64,13 +65,13 @@ namespace NhaXuong.CaiDat
 
             if (go)
             {
-                _tieuDe.Text = "Gỡ phần mềm Nhà xưởng";
+                _tieuDe.Text = "Gỡ " + TenPhanMem.Ten;
                 _noiDung.Text = "Đóng AutoCAD trước khi gỡ. Bản vẽ và phương án anh/chị đã lưu vẫn còn nguyên.";
                 _lam.Text = "Gỡ";
             }
             else
             {
-                _tieuDe.Text = $"Cài phần mềm Nhà xưởng {ViecCai.PhienBan}";
+                _tieuDe.Text = $"Cài {TenPhanMem.Ten} {ViecCai.PhienBan}";
                 _noiDung.Text = (ViecCai.CoAutoCad() ? "" : "Không thấy AutoCAD 2017–2027 trong máy này. Phần mềm cần AutoCAD bản đầy đủ, không chạy với AutoCAD LT.\n\n")
                     + "Phần mềm chạy trong AutoCAD và tự cập nhật khi có bản mới. Bộ cài thêm thư mục của phần mềm vào danh sách tin cậy của AutoCAD.\n\n"
                     + "Đây là công cụ hỗ trợ thiết kế: bản vẽ phải có kỹ sư kiểm tra và ký.";

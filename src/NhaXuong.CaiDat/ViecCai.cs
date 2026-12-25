@@ -5,6 +5,7 @@ using System.Linq;
 using System.Reflection;
 using Microsoft.Win32;
 using NhaXuong.UngDung.CapNhat;
+using NhaXuong.Core;
 
 namespace NhaXuong.CaiDat
 {
@@ -46,7 +47,7 @@ namespace NhaXuong.CaiDat
             var toi = Assembly.GetExecutingAssembly().Location;
             if (!string.Equals(toi, BanGo, StringComparison.OrdinalIgnoreCase)) File.Copy(toi, BanGo, true);
             using var k = Registry.CurrentUser.CreateSubKey(KhoaGo);
-            k.SetValue("DisplayName", "Nhà xưởng – plugin AutoCAD");
+            k.SetValue("DisplayName", TenPhanMem.Ten + " (plugin AutoCAD)");
             k.SetValue("Publisher", "TOẢN");
             k.SetValue("UninstallString", $"\"{BanGo}\" /go");
             k.SetValue("NoModify", 1);

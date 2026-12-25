@@ -7,5 +7,6 @@
     <Deterministic>true</Deterministic>
     <Version>0.17.2</Version>
     <Company>NhaXuong</Company>
+    <Product>ARCHITECTURAL DESIGN - NT</Product>
   </PropertyGroup>
 </Project>

@@ -5,6 +5,7 @@ using System.Threading;
 using System.Threading.Tasks;
 using Autodesk.AutoCAD.EditorInput;
 using NhaXuong.UngDung.CapNhat;
+using NhaXuong.Core;
 using AcApp = Autodesk.AutoCAD.ApplicationServices.Application;
 
 namespace NhaXuong.AutoCAD
@@ -51,7 +52,7 @@ namespace NhaXuong.AutoCAD
         {
             if (_tuCapNhat?.KetQua is not { BanMoi: { } moi } || moi == _daBao) return;
             _daBao = moi;
-            ed?.WriteMessage($"\nNHÀ XƯỞNG đã tải bản {moi}. Đóng rồi mở lại AutoCAD là dùng bản mới.\n");
+            ed?.WriteMessage($"\n{TenPhanMem.Ten} đã tải bản {moi}. Đóng rồi mở lại AutoCAD là dùng bản mới.\n");
         }
 
         public static string KiemTraNgay()
