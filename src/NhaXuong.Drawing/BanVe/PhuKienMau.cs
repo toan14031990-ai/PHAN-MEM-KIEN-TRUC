@@ -34,7 +34,8 @@ namespace NhaXuong.Drawing.BanVe
             var md = c.MatDung; var kq = new List<CanopyDinhVi>();
             if (!md.Canopy) return kq;
             var mt = MatTien.Dung(m, c);
-            foreach (var cua in m.KienTruc.Cua.Where(x => x.LaCuaXe && x.Tang == 1 && x.Tuong?.Loai == LoaiTuong.BaoChe))
+            var loiVao = m.KienTruc.GopLoiVao();
+            foreach (var cua in m.KienTruc.Cua.Where(x => x.LaCuaXe && x.Tang == 1 && x.Tuong?.Loai == LoaiTuong.BaoChe).Concat(loiVao != null ? new[] { loiVao } : Array.Empty<CuaDinhVi>()))
             {
                 double z = cua.CaoDoBau + cua.Cao + md.CanopyCachCua, nua = cua.Rong / 2 + md.CanopyVuotCua, toiThieu = cua.Rong / 2 + 300;
                 var ra = cua.PhapTuyenTrong * -1;
@@ -53,7 +54,7 @@ namespace NhaXuong.Drawing.BanVe
                     nua = a < 0 && b > 0 ? (mt.Mau == MauMatTien.VachKinh ? Math.Min(nua, long_) : long_ + 20) : Math.Min(nua, a >= 0 ? a - 200 : -b - 200);
                 }
                 // Không phủ lên ô chớp, cửa sổ cùng cao độ ở hai bên.
-                foreach (var q in m.KienTruc.Cua.Where(q => q != cua && q.Tuong == cua.Tuong && q.Tang == 1 && q.CaoDoBau < z + md.CanopyCao && q.CaoDoBau + q.Cao > z))
+                foreach (var q in m.KienTruc.Cua.Where(q => q != cua && !(cua.LaLoiVao && q.LaLoiVao) && q.Tuong == cua.Tuong && q.Tang == 1 && q.CaoDoBau < z + md.CanopyCao && q.CaoDoBau + q.Cao > z))
                     nua = Math.Min(nua, Math.Abs(S(q.Tam)) - q.Rong / 2 - 150);
                 kq.Add(new CanopyDinhVi(cua.Tam, 2 * Math.Max(nua, toiThieu), ra, z));
             }

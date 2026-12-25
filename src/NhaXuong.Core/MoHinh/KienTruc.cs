@@ -39,6 +39,10 @@ namespace NhaXuong.Core.MoHinh
         public bool? TrangTriMatTien { get; set; }
         /// <summary>Kiểu trang trí mặt tiền.</summary>
         public MauMatTien MauMatTien { get; set; }
+        /// <summary>Cửa ở mặt tiền: cửa cuốn, hoặc cửa kính lối vào (cửa cuốn dời sang hông, phía sau).</summary>
+        public CuaMatTien CuaMatTien { get; set; }
+        /// <summary>Dải phòng văn phòng sau mặt tiền ở các tầng của xưởng nhiều tầng; null = không có.</summary>
+        public VanPhongTangKhaiBao? VanPhongTang { get; set; }
         /// <summary>Tên màu viền, khung mặt tiền (xanh lá, xanh dương, đỏ, cam…). Bỏ trống thì theo bộ phối màu.</summary>
         public string? MauVienMatTien { get; set; }
         /// <summary>Tên trên mặt tiền. Bỏ trống = logo NT; "-" = không có.</summary>
@@ -257,6 +261,19 @@ namespace NhaXuong.Core.MoHinh
 
     /// <summary>Kiểu mặt tiền: vách kính lớn viền màu chữ L ngược; khung có một chân là mảng chéo; khung cổng hai chân thẳng quanh cửa chính.</summary>
     public enum MauMatTien { VachKinh, MangCheo, KhungCong }
+
+    public enum CuaMatTien { CuaCuon, CuaKinh }
+
+    /// <summary>Văn phòng trên sàn xưởng nhiều tầng: dải phòng ở các bước cột đầu tiên (sau mặt tiền trục 1), mỗi nhịp một phòng.</summary>
+    public sealed class VanPhongTangKhaiBao
+    {
+        /// <summary>Số tầng có văn phòng, tính từ tầng 1.</summary>
+        public int SoTang { get; set; } = 1;
+        /// <summary>Chiều sâu dải phòng, số bước cột.</summary>
+        public int SoBuoc { get; set; } = 1;
+        /// <summary>Tên phòng lần lượt theo tầng rồi theo nhịp; thiếu thì lấy tên mặc định.</summary>
+        public List<string> TenPhong { get; set; } = new();
+    }
 
     public enum LoaiCua { CuaCuon, CuaTruot, CuaDi1Canh, CuaDi2Canh, CuaThoatHiem, CuaSo, Louver, CuaTroi }
     public enum HuongMoCua { VaoTrong, RaNgoai }

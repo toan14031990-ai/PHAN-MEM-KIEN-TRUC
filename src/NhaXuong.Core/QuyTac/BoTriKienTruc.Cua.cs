@@ -144,6 +144,7 @@ namespace NhaXuong.Core.QuyTac
 
             // 1. Cửa cuốn.
             var trong = DatCuaCuon(cfg, theoMau, nguon);
+            CuaKinhLoiVao(cfg, theoMau, nguon);
             // 2. Cửa thoát hiểm dọc nhà: khoảng cách giữa các cửa không quá giá trị cấu hình.
             var buoc = new List<(double A, double B)>();
             for (int i = 0; i + 1 < ngang.Count; i++) buoc.Add((ngang[i].ToaDo, ngang[i + 1].ToaDo));
@@ -219,6 +220,9 @@ namespace NhaXuong.Core.QuyTac
                     // Xưởng nhiều tầng: louver nằm trong tầng nào thì thuộc mặt bằng tầng đó, cao độ bậu tính từ sàn tầng.
                     int tLv = 1;
                     if (NT is { } nt) while (tLv < nt.SoTang && w.CoTang(tLv + 1) && nt.CaoDoSan(tLv + 1) <= bauLv) tLv++;
+                    double sLv = Lam50((fa + fb) / 2), zLv = tLv > 1 ? bauLv - NT!.CaoDoSan(tLv) : bauLv;
+                    // Tầng trên đã có cửa sổ ở ô này thì thôi chớp.
+                    if (tLv > 1 && _kq.Cua.Any(c => c.Tang == tLv && c.Tuong == w && Math.Abs(DocTuong(w, c.Tam) - sLv) < (c.Rong + r) / 2 && c.CaoDoBau < zLv + cfg.LouverDauHoi.Cao && c.CaoDoBau + c.Cao > zLv)) continue;
                     TaoCua(LoaiCua.Louver, r, cfg.LouverDauHoi.Cao, tLv > 1 ? bauLv - NT!.CaoDoSan(tLv) : bauLv, w, Lam50((fa + fb) / 2), tLv, nguon, true);
                 }
             if (_cuonThu.Count > 0)

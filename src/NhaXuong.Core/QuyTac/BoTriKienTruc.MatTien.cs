@@ -17,6 +17,7 @@ namespace NhaXuong.Core.QuyTac
             {
                 double d = kt.Cua.Count(c => c.Tuong?.Loai == LoaiTuong.BaoChe && c.Loai == LoaiCua.CuaCuon && c.PhapTuyenTrong.Nhan(h) < -0.9) + (h.X != 0 ? 1.5 : 0);
                 if (vp != null && Math.Max(Math.Max((vp.X1 - xMax) * h.X, (xMin - vp.X0) * -h.X), Math.Max((vp.Y1 - yMax) * h.Y, (yMin - vp.Y0) * -h.Y)) > 1000) d += 100;
+                if (kt.Cua.Any(c => c.LaLoiVao && c.PhapTuyenTrong.Nhan(h) < -0.9)) d += 200;
                 if (kt.NhieuTang?.DocXe is { } dx && Math.Sign((dx.YNgoai + dx.YTrong) / 2 - (yMin + yMax) / 2) == Math.Sign(h.Y) && h.Y != 0) d -= 50;
                 return d;
             }
@@ -45,7 +46,7 @@ namespace NhaXuong.Core.QuyTac
             var o = Enumerable.Range(0, TrucGian(m).Count - 1).SelectMany(g => OTrongGian(m, g)).ToList();
             nguon += " (vách kính mặt tiền)";
 
-            List<CuaDinhVi> Xe(double a, double b) => _kq.Cua.Where(c => c.LaCuaXe && c.Tang == 1 && c.Tuong is { Loai: LoaiTuong.BaoChe } w && w.Truc == m.Truc && DocTuong(w, c.Tam) > a && DocTuong(w, c.Tam) < b).ToList();
+            List<CuaDinhVi> Xe(double a, double b) => _kq.Cua.Where(c => (c.LaCuaXe || c.LaLoiVao) && c.Tang == 1 && c.Tuong is { Loai: LoaiTuong.BaoChe } w && w.Truc == m.Truc && DocTuong(w, c.Tam) > a && DocTuong(w, c.Tam) < b).ToList();
             var coXe = o.Select(q => Xe(q.A, q.B).Count > 0).ToList();
             if (_kt.MauMatTien == MauMatTien.MangCheo && coXe.Contains(true))
             {
@@ -58,7 +59,7 @@ namespace NhaXuong.Core.QuyTac
             }
 
             bool nhieuTang = NT != null; int soTang = NT?.SoTang ?? 1;
-            double dinhXe = _kq.Cua.Where(c => c.LaCuaXe && c.Tang == 1 && c.Tuong?.Truc == m.Truc).Select(c => c.CaoDoBau + c.Cao).DefaultIfEmpty(4000).Max();
+            double dinhXe = _kq.Cua.Where(c => (c.LaCuaXe || c.LaLoiVao) && c.Tang == 1 && c.Tuong?.Truc == m.Truc).Select(c => c.CaoDoBau + c.Cao).DefaultIfEmpty(4000).Max();
             double Xuong50(double v) => Math.Floor(v / 50 + 1e-9) * 50;
             for (int i = 0; i < o.Count; i++)
             {

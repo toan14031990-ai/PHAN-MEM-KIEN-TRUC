@@ -204,7 +204,7 @@ namespace NhaXuong.Tests
                 // Đỉnh ray đã tự chọn đạt khe hở cầu trục; văn phòng không cao quá đỉnh cột; giằng đủ.
                 Assert.DoesNotContain(dung.ThongBao, t => t.MucDo == MucDo.CanhBao && (t.DuongDan.StartsWith("cauTruc[") || t.DuongDan.StartsWith("khoiVanPhong") || t.DuongDan == "ketCau.khoangGiang"));
                 Assert.Equal(m.ThongSo.SucNangCauTruc > 0, kq.CongTrinh.CauTruc.Count > 0);
-                Assert.Equal(m.ThongSo.SoTangVanPhong > 0, kq.CongTrinh.KhoiVanPhong != null);
+                Assert.Equal(m.ThongSo.SoTangVanPhong > 0, kq.CongTrinh.KhoiVanPhong != null || kq.CongTrinh.KienTruc!.VanPhongTang != null);
             }
         }
 

@@ -11,7 +11,7 @@ namespace NhaXuong.Drawing.BanVe
     public sealed partial class MatTien
     {
         /// <summary>Mảng tường mặt tiền từ A đến B: các lỗ cửa, cửa xe, cửa chính, các ô vách kính và chỗ vướng ống nước.</summary>
-        private sealed record Mang(double A, double B, double ZSan, double ZXay, bool TheoX, List<O> Lo, List<O> Xe, O? Chinh, MatDungChuan Md, Func<double, double, double> DinhThap, List<O> Kinh, List<ChuLogo> Chu)
+        private sealed record Mang(double A, double B, double ZSan, double ZXay, bool TheoX, List<O> Lo, List<O> Xe, O? Chinh, MatDungChuan Md, Func<double, double, double> DinhThap, List<O> Kinh, List<ChuLogo> Chu, List<double> San)
         {
             public double DinhMaiHien(O xe) => Md.Canopy ? xe.Z1 + Md.CanopyCachCua + Md.CanopyCao : xe.Z1;
         }
@@ -53,9 +53,19 @@ namespace NhaXuong.Drawing.BanVe
                     mt.Tru = tr; break;
                 }
 
+            // Nhà nhiều tầng: vạch màu chạy ngang ở mỗi sàn tầng, ngắt ở mái hiên và trụ.
+            foreach (double z in g.San)
+            {
+                var v = new O(mt.Nen.S0, mt.Nen.S1, z - VachSanCao, z);
+                if (v.Z0 < mt.Nen.Z0 + 300 || v.Z1 > mt.Nen.Z1 - 300 || g.Lo.Any(q => q.Cat(v, 20))) continue;
+                var ngat = g.Xe.Where(q => g.DinhMaiHien(q) > v.Z0 && q.Z0 < v.Z1).Select(q => (q.S0 - g.Md.CanopyVuotCua, q.S1 + g.Md.CanopyVuotCua)).ToList();
+                if (mt.Tru is { } t1 && t1.Cat(v)) ngat.Add((t1.S0, t1.S1));
+                foreach (var (s0, s1) in Bu(v.S0, v.S1, ngat)) if (s1 - s0 > 300) mt.Vach.Add(v with { S0 = s0, S1 = s1 });
+            }
+
             // Nắp đố: nối tiếp đố của các ô kính, chạy kín phần kính ốp.
             const double nua = 25;
-            var che = g.Lo.Concat(mt.Tru is { } t ? new[] { t } : Array.Empty<O>()).ToList();
+            var che = g.Lo.Concat(mt.Tru is { } t ? new[] { t } : Array.Empty<O>()).Concat(mt.Vach).ToList();
             void Dung(double s) { if (s > mt.Nen.S0 + 60 && s < mt.Nen.S1 - 60) foreach (var (z0, z1) in Bu(mt.Nen.Z0, mt.Nen.Z1, che.Where(q => q.S0 < s + nua && q.S1 > s - nua).Select(q => (q.Z0, q.Z1)).ToList())) if (z1 - z0 > 150) mt.Do.Add(new O(s - nua, s + nua, z0, z1)); }
             void Ngang(double z) { if (z > mt.Nen.Z0 + 60 && z < mt.Nen.Z1 - 60) foreach (var (s0, s1) in Bu(mt.Nen.S0, mt.Nen.S1, che.Where(q => q.Z0 < z + nua && q.Z1 > z - nua).Select(q => (q.S0, q.S1)).ToList())) if (s1 - s0 > 150) mt.Do.Add(new O(s0, s1, z - nua, z + nua)); }
             foreach (var cot in g.Kinh.GroupBy(q => (Math.Round(q.S0), Math.Round(q.S1))).Select(q => q.First()))

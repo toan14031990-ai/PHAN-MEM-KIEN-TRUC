@@ -29,7 +29,7 @@ namespace NhaXuong.SketchUp
             const double bien = 6000, ranh = 15000, sanTruoc = 30000, leDuong = 34000, duongNgoai = 46000, yRao = -sanTruoc + 500;
 
             // Lối xe từ cửa cuốn mặt tiền ra đường.
-            var cuaXe = _m.KienTruc.Cua.Where(c => c.LaCuaXe && c.Tang == 1 && c.PhapTuyenTrong.Nhan(_raTien) < -0.9).Select(c => (new Diem3(c.Tam.X, c.Tam.Y, goc.Z) - goc).Nhan(ux)).OrderBy(x => x).ToList();
+            var cuaXe = _m.KienTruc.Cua.Where(c => (c.LaCuaXe || c.LaLoiVao && c.LaCuaDi) && c.Tang == 1 && c.PhapTuyenTrong.Nhan(_raTien) < -0.9).Select(c => (new Diem3(c.Tam.X, c.Tam.Y, goc.Z) - goc).Nhan(ux)).OrderBy(x => x).ToList();
             if (cuaXe.Count == 0) cuaXe.Add(W / 2);
             // Cổng thẳng cửa xe gần giữa nhà; đất rộng thêm khi cổng và nhà bảo vệ cần chỗ.
             double vao = cuaXe.OrderBy(x => Math.Abs(x - W / 2)).First();

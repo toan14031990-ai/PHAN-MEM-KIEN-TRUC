@@ -17,7 +17,7 @@ namespace NhaXuong.Drawing.BanVe
         public const double VienRong = 500, VienNho = 700;
         /// <summary>Lam nhôm hộp: rộng, sâu, bước.</summary>
         public const double LamRong = 60, LamSau = 150, LamBuoc = 300;
-        public const double VachCao = 150;
+        public const double VachCao = 150, VachSanCao = 300;
         /// <summary>Mẫu vách kính: viền ngang cao, độ nhô; trụ ốp đá cạnh cửa.</summary>
         public const double VienKinhCao = 550, VienKinhNho = 400, TruRong = 700, TruNho = 900;
         /// <summary>Mẫu mảng chéo: bề rộng chân chéo đo ngang, bước và bề rộng lam chéo.</summary>
@@ -108,7 +108,7 @@ namespace NhaXuong.Drawing.BanVe
             foreach (var d in DaiOp)
                 kq.Add(($"{alu} dải ốp nối các ô cửa mặt tiền", "m2", $"Mặt trục {Truc}: {M(d.Rong)} × {M(d.Cao)}", d.Rong * d.Cao / 1e6));
             if (Vach.Count > 0)
-                kq.Add(($"{alu} vạch màu nhấn mặt tiền", "m2", $"Mặt trục {Truc}: {Vach.Count} đoạn, ΣL {M(Vach.Sum(v => v.Rong))} × {M(VachCao)}", Vach.Sum(v => v.Rong * v.Cao) / 1e6));
+                kq.Add(($"{alu} vạch màu nhấn mặt tiền", "m2", $"Mặt trục {Truc}: {Vach.Count} đoạn, ΣL {M(Vach.Sum(v => v.Rong))} × {M(Vach[0].Cao)}", Vach.Sum(v => v.Rong * v.Cao) / 1e6));
             if (Lam.Count > 0)
                 kq.Add(($"Cung cấp, lắp dựng lam nhôm hộp đứng {LamRong:0}x{LamSau:0} mặt tiền", "m", $"Mặt trục {Truc}: {Lam.Count} thanh, ΣL {M(Lam.Sum(o => o.Cao))}", Lam.Sum(o => o.Cao) / 1000));
             if (Logo != null)
@@ -149,16 +149,20 @@ namespace NhaXuong.Drawing.BanVe
             O HinhCua(CuaDinhVi q) { double s = Sa(q.Tam), z = Tang(q.Tang) + q.CaoDoBau; return new O(s - q.Rong / 2, s + q.Rong / 2, z, z + q.Cao); }
             var lo = cua.Select(q => q.O).ToList();
             var md = c.MatDung;
-            double DinhCanopy(CuaDinhVi q, O o) => md.Canopy && q.LaCuaXe && q.Tang == 1 ? o.Z1 + md.CanopyCachCua + md.CanopyCao : o.Z1;
+            // Cụm cửa kính lối vào tính như một cửa lớn; các lỗ (lo) vẫn để riêng từng ô.
+            var kinhTien = cua.Where(q => q.Cua.VatLieu == BoTriKienTruc.VatLieuKinhMatTien).Select(q => q.O).ToList();
+            if (kt.GopLoiVao() is { } lv && cua.Any(q => q.Cua.LaLoiVao)) { cua.RemoveAll(q => q.Cua.LaLoiVao); cua.Add((lv, HinhCua(lv))); }
+            double DinhCanopy(CuaDinhVi q, O o) => md.Canopy && (q.LaCuaXe || q.LaLoiVao) && q.Tang == 1 ? o.Z1 + md.CanopyCachCua + md.CanopyCao : o.Z1;
 
             // Cửa chính: cửa xe gần giữa nhất. Nhiều cửa xe mà khoảng giữa rộng thì khung đứng ở giữa nhà.
-            var xe = cua.Where(q => q.Cua.LaCuaXe && q.Cua.Tang == 1).OrderBy(q => Math.Abs(q.O.S0 + q.O.S1 - 2 * giua)).ToList();
+            var xe = cua.Where(q => (q.Cua.LaCuaXe || q.Cua.LaLoiVao) && q.Cua.Tang == 1).OrderBy(q => q.Cua.LaLoiVao ? 0 : 1).ThenBy(q => Math.Abs(q.O.S0 + q.O.S1 - 2 * giua)).ToList();
             O? chinh = xe.Count > 0 ? xe[0].O : null;
             double trai = xe.Where(q => q.O.S1 <= giua).Select(q => q.O.S1).DefaultIfEmpty(a).Max(), phai = xe.Where(q => q.O.S0 >= giua).Select(q => q.O.S0).DefaultIfEmpty(b).Min();
-            if (xe.Count > 1 && !xe.Any(q => q.O.S0 < giua && q.O.S1 > giua) && phai - trai >= Math.Max(9000, l * 0.28)) chinh = null;
+            if (xe.Count > 1 && !xe[0].Cua.LaLoiVao && !xe.Any(q => q.O.S0 < giua && q.O.S1 > giua) && phai - trai >= Math.Max(9000, l * 0.28)) chinh = null;
 
             // Mẫu người dùng chọn; không đủ chỗ thì dùng khung cổng ở dưới.
-            var tuongO = new Mang(a, b, zSan, zXay, theoX, lo, xe.Select(q => q.O).ToList(), chinh ?? (xe.Count > 0 ? xe[0].O : null), md, DinhThap, cua.Where(q => q.Cua.VatLieu == BoTriKienTruc.VatLieuKinhMatTien).Select(q => q.O).ToList(), ChuLogo.CachXep(m.CongTrinh.KienTruc));
+            var tuongO = new Mang(a, b, zSan, zXay, theoX, lo, xe.Select(q => q.O).ToList(), chinh ?? (xe.Count > 0 ? xe[0].O : null), md, DinhThap, kinhTien, ChuLogo.CachXep(m.CongTrinh.KienTruc),
+                kt.NhieuTang is { } nhieu ? Enumerable.Range(2, nhieu.SoTang - 1).Select(Tang).ToList() : new List<double>());
             var mauChon = m.CongTrinh.KienTruc?.MauMatTien ?? MauMatTien.VachKinh;
             if (mauChon == MauMatTien.VachKinh && VachKinh(tuongO, truc, ra) is { } vk) return vk;
             if (mauChon == MauMatTien.MangCheo && MangCheo(tuongO, truc, ra) is { } mc) { mc.ThemDaiOp(a, b, zXay, cua, lo, md, DinhThap, DinhCanopy); mc.DatLogo(tuongO); return mc; }
@@ -243,7 +247,7 @@ namespace NhaXuong.Drawing.BanVe
         {
             // Dải ốp ngang: mỗi hàng cửa sổ, chớp nối thành một băng từ khung cổng ra tới góc nhà.
             var mep = new[] { (A: a + 200, B: Khung.S0), (A: Khung.S1, B: b - 200) };
-            var caoChe = cua.Where(q => q.Cua.LaCuaXe).Select(q => new O(q.O.S0 - md.CanopyVuotCua, q.O.S1 + md.CanopyVuotCua, q.O.Z0, DinhCanopy(q.Cua, q.O))).ToList();
+            var caoChe = cua.Where(q => q.Cua.LaCuaXe || q.Cua.LaLoiVao).Select(q => new O(q.O.S0 - md.CanopyVuotCua, q.O.S1 + md.CanopyVuotCua, q.O.Z0, DinhCanopy(q.Cua, q.O))).ToList();
             foreach (var hang in cua.Where(q => q.Cua.Loai is LoaiCua.CuaSo or LoaiCua.Louver && q.O.Z0 > zXay + 1).GroupBy(q => (Math.Round(q.O.Z0), Math.Round(q.O.Z1))).OrderBy(g => g.Key))
                 foreach (var (ma, mb) in mep)
                 {

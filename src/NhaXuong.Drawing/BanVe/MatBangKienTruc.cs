@@ -471,13 +471,13 @@ namespace NhaXuong.Drawing.BanVe
         private void VeCua()
         {
             double ch = _c.CoChu.MaCua * _s;
-            // Cột cửa chồng nhau (cửa dưới, louver, cửa trên cùng vị trí): ghi một nhãn gộp "CS6/LV1/CS7".
+            // Cột cửa chồng nhau (cửa dưới, louver, cửa trên cùng vị trí): ghi một nhãn gộp "CS6/LV1/CS7". Cụm cửa kính lối vào cũng một nhãn ở cửa đi.
             var nhomCho = KT.CuaTang(Tang).Where(c => c.Loai != LoaiCua.CuaTroi && TrongVung(c.Tam, c.Day))
-                .GroupBy(c => (Math.Round(c.Tam.X / 10), Math.Round(c.Tam.Y / 10))).ToList();
+                .GroupBy(c => c.LaLoiVao ? (double.MaxValue, 0) : (Math.Round(c.Tam.X / 10), Math.Round(c.Tam.Y / 10))).ToList();
             var nhanGop = new Dictionary<CuaDinhVi, string?>();
             foreach (var g in nhomCho)
             {
-                var ds = g.OrderBy(c => c.CaoDoBau).ToList();
+                var ds = g.OrderBy(c => c.CaoDoBau).ThenBy(c => c.LaCuaDi ? 0 : 1).ToList();
                 nhanGop[ds[0]] = string.Join("/", ds.Select(c => c.Ma).Distinct());
                 foreach (var c in ds.Skip(1)) nhanGop[c] = null;
             }
@@ -501,7 +501,8 @@ namespace NhaXuong.Drawing.BanVe
                 bool bao = c.Tuong?.Loai == LoaiTuong.BaoChe;
                 if (ma == null || _tc.Gon) continue;
                 double w = DoDacChu.ChieuRong(ma, _c.CoChu.MaCua, true) * _s;
-                if (c.LaCuaXe) { huong = c.PhapTuyenTrong; them = 500; }
+                if (c.LaLoiVao) huong = c.PhapTuyenTrong; // phía ngoài có cánh mở và tam cấp
+                else if (c.LaCuaXe) { huong = c.PhapTuyenTrong; them = 500; }
                 else if (c.Loai is LoaiCua.CuaSo or LoaiCua.Louver) huong = c.PhapTuyenTrong * -1;
                 else if (bao)
                 {

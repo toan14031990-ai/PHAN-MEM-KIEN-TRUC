@@ -64,6 +64,7 @@ namespace NhaXuong.Core.QuyTac
             DungVachNgan();
             DungKhuVeSinh();
             DungNhieuTangTruocCua();
+            DungVanPhongTang();
             if (!_dungThu) DungVeSinhTheoNguoi();
             else foreach (var k in _khuThu) { _kq.KhuVeSinh.Add(k); _khuWc.Add((k.X0, k.Y0, k.X1, k.Y1)); }
             if (vp != null) DungVanPhong(vp);
