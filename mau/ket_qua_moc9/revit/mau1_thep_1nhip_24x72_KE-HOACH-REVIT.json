@@ -284,7 +284,8 @@
           "h": 150,
           "b": 50,
           "c": 20,
-          "t": 1.8
+          "t": 1.8,
+          "tf": 1.8
         },
         "vatLieu": "NX Thép CCT38 (Q235B)"
       },
@@ -297,7 +298,8 @@
           "h": 200,
           "b": 65,
           "c": 20,
-          "t": 2.5
+          "t": 2.5,
+          "tf": 2.5
         },
         "vatLieu": "NX Thép CCT38 (Q235B)"
       },
@@ -428,7 +430,51 @@
       {
         "ma": "Cua:CS1",
         "nhom": "CuaSo",
-        "tenLoai": "NX CS1 3000x2000",
+        "tenLoai": "NX CS1 4800x3000",
+        "dang": "ChuNhat",
+        "kichThuoc": {
+          "rong": 4800,
+          "cao": 3000
+        },
+        "vatLieu": "Vách kính mặt tiền khung nhôm, kính an toàn 8,38 mm, có ô lật"
+      },
+      {
+        "ma": "Cua:CS2",
+        "nhom": "CuaSo",
+        "tenLoai": "NX CS2 4800x1550",
+        "dang": "ChuNhat",
+        "kichThuoc": {
+          "rong": 4800,
+          "cao": 1550
+        },
+        "vatLieu": "Vách kính mặt tiền khung nhôm, kính an toàn 8,38 mm, có ô lật"
+      },
+      {
+        "ma": "Cua:CS3",
+        "nhom": "CuaSo",
+        "tenLoai": "NX CS3 4500x3000",
+        "dang": "ChuNhat",
+        "kichThuoc": {
+          "rong": 4500,
+          "cao": 3000
+        },
+        "vatLieu": "Vách kính mặt tiền khung nhôm, kính an toàn 8,38 mm, có ô lật"
+      },
+      {
+        "ma": "Cua:CS4",
+        "nhom": "CuaSo",
+        "tenLoai": "NX CS4 4500x1550",
+        "dang": "ChuNhat",
+        "kichThuoc": {
+          "rong": 4500,
+          "cao": 1550
+        },
+        "vatLieu": "Vách kính mặt tiền khung nhôm, kính an toàn 8,38 mm, có ô lật"
+      },
+      {
+        "ma": "Cua:CS5",
+        "nhom": "CuaSo",
+        "tenLoai": "NX CS5 3000x2000",
         "dang": "ChuNhat",
         "kichThuoc": {
           "rong": 3000,
@@ -437,9 +483,9 @@
         "vatLieu": "Cửa sổ nhôm kính"
       },
       {
-        "ma": "Cua:CS2",
+        "ma": "Cua:CS6",
         "nhom": "CuaSo",
-        "tenLoai": "NX CS2 3000x1000",
+        "tenLoai": "NX CS6 3000x1000",
         "dang": "ChuNhat",
         "kichThuoc": {
           "rong": 3000,
@@ -6253,7 +6299,7 @@
       {
         "ma": "TUONG/TB-A-1/XAY",
         "loaiTuong": "NX Gạch rỗng 200",
-        "vatLieu": "NX Gạch rỗng",
+        "vatLieu": "NX Tường gạch rỗng trát sơn – chân tường",
         "day": 200,
         "x0": -200,
         "y0": -100,
@@ -6289,12 +6335,12 @@
       },
       {
         "ma": "TUONG/TB-A-1/TAM",
-        "loaiTuong": "NX Tấm bao che Ton1Lop 0.45",
-        "vatLieu": "NX Tấm bao che Ton1Lop",
+        "loaiTuong": "NX Tấm bao che Ton1Lop 0.45 – mảng đậm",
+        "vatLieu": "NX Tôn tường – mảng đậm",
         "day": 1,
         "x0": -200,
         "y0": -199.5,
-        "x1": 72200,
+        "x1": 6000,
         "y1": -199.5,
         "zChan": 1500,
         "zDinhLonNhat": 8171.1,
@@ -6306,11 +6352,48 @@
             "z": 1500
           },
           {
-            "s": 72400,
+            "s": 6200,
             "z": 1500
           },
           {
-            "s": 72400,
+            "s": 6200,
+            "z": 8171.1
+          },
+          {
+            "s": 0,
+            "z": 8171.1
+          }
+        ],
+        "chuNhat": true,
+        "muc": "TẦNG 1 – NỀN ±0.000",
+        "nhom": "KT-TUONG-TAM",
+        "loMo": [],
+        "chieuDai": 6200
+      },
+      {
+        "ma": "TUONG/TB-A-1/TAM/M2",
+        "loaiTuong": "NX Tấm bao che Ton1Lop 0.45",
+        "vatLieu": "NX Tôn tường",
+        "day": 1,
+        "x0": 6000,
+        "y0": -199.5,
+        "x1": 12000,
+        "y1": -199.5,
+        "zChan": 1500,
+        "zDinhLonNhat": 8171.1,
+        "nx": -0,
+        "ny": -1,
+        "bien": [
+          {
+            "s": 0,
+            "z": 1500
+          },
+          {
+            "s": 6000,
+            "z": 1500
+          },
+          {
+            "s": 6000,
             "z": 8171.1
           },
           {
@@ -6324,39 +6407,412 @@
         "loMo": [
           {
             "cua": "",
-            "s0": 31200,
-            "s1": 35200,
-            "z0": 1500,
-            "z1": 4000
-          },
-          {
-            "cua": "",
-            "s0": 8600,
-            "s1": 9800,
-            "z0": 1500,
-            "z1": 2400
-          },
-          {
-            "cua": "",
-            "s0": 38600,
-            "s1": 39800,
-            "z0": 1500,
-            "z1": 2400
-          },
-          {
-            "cua": "",
-            "s0": 56600,
-            "s1": 57800,
+            "s0": 2400,
+            "s1": 3600,
             "z0": 1500,
             "z1": 2400
           }
         ],
-        "chieuDai": 72400
+        "chieuDai": 6000
+      },
+      {
+        "ma": "TUONG/TB-A-1/TAM/M3",
+        "loaiTuong": "NX Tấm bao che Ton1Lop 0.45 – mảng đậm",
+        "vatLieu": "NX Tôn tường – mảng đậm",
+        "day": 1,
+        "x0": 12000,
+        "y0": -199.5,
+        "x1": 18000,
+        "y1": -199.5,
+        "zChan": 1500,
+        "zDinhLonNhat": 8171.1,
+        "nx": -0,
+        "ny": -1,
+        "bien": [
+          {
+            "s": 0,
+            "z": 1500
+          },
+          {
+            "s": 6000,
+            "z": 1500
+          },
+          {
+            "s": 6000,
+            "z": 8171.1
+          },
+          {
+            "s": 0,
+            "z": 8171.1
+          }
+        ],
+        "chuNhat": true,
+        "muc": "TẦNG 1 – NỀN ±0.000",
+        "nhom": "KT-TUONG-TAM",
+        "loMo": [],
+        "chieuDai": 6000
+      },
+      {
+        "ma": "TUONG/TB-A-1/TAM/M4",
+        "loaiTuong": "NX Tấm bao che Ton1Lop 0.45",
+        "vatLieu": "NX Tôn tường",
+        "day": 1,
+        "x0": 18000,
+        "y0": -199.5,
+        "x1": 24000,
+        "y1": -199.5,
+        "zChan": 1500,
+        "zDinhLonNhat": 8171.1,
+        "nx": -0,
+        "ny": -1,
+        "bien": [
+          {
+            "s": 0,
+            "z": 1500
+          },
+          {
+            "s": 6000,
+            "z": 1500
+          },
+          {
+            "s": 6000,
+            "z": 8171.1
+          },
+          {
+            "s": 0,
+            "z": 8171.1
+          }
+        ],
+        "chuNhat": true,
+        "muc": "TẦNG 1 – NỀN ±0.000",
+        "nhom": "KT-TUONG-TAM",
+        "loMo": [],
+        "chieuDai": 6000
+      },
+      {
+        "ma": "TUONG/TB-A-1/TAM/M5",
+        "loaiTuong": "NX Tấm bao che Ton1Lop 0.45 – mảng đậm",
+        "vatLieu": "NX Tôn tường – mảng đậm",
+        "day": 1,
+        "x0": 24000,
+        "y0": -199.5,
+        "x1": 30000,
+        "y1": -199.5,
+        "zChan": 1500,
+        "zDinhLonNhat": 8171.1,
+        "nx": -0,
+        "ny": -1,
+        "bien": [
+          {
+            "s": 0,
+            "z": 1500
+          },
+          {
+            "s": 6000,
+            "z": 1500
+          },
+          {
+            "s": 6000,
+            "z": 8171.1
+          },
+          {
+            "s": 0,
+            "z": 8171.1
+          }
+        ],
+        "chuNhat": true,
+        "muc": "TẦNG 1 – NỀN ±0.000",
+        "nhom": "KT-TUONG-TAM",
+        "loMo": [],
+        "chieuDai": 6000
+      },
+      {
+        "ma": "TUONG/TB-A-1/TAM/M6",
+        "loaiTuong": "NX Tấm bao che Ton1Lop 0.45",
+        "vatLieu": "NX Tôn tường",
+        "day": 1,
+        "x0": 30000,
+        "y0": -199.5,
+        "x1": 36000,
+        "y1": -199.5,
+        "zChan": 1500,
+        "zDinhLonNhat": 8171.1,
+        "nx": -0,
+        "ny": -1,
+        "bien": [
+          {
+            "s": 0,
+            "z": 1500
+          },
+          {
+            "s": 6000,
+            "z": 1500
+          },
+          {
+            "s": 6000,
+            "z": 8171.1
+          },
+          {
+            "s": 0,
+            "z": 8171.1
+          }
+        ],
+        "chuNhat": true,
+        "muc": "TẦNG 1 – NỀN ±0.000",
+        "nhom": "KT-TUONG-TAM",
+        "loMo": [
+          {
+            "cua": "",
+            "s0": 1000,
+            "s1": 5000,
+            "z0": 1500,
+            "z1": 4000
+          }
+        ],
+        "chieuDai": 6000
+      },
+      {
+        "ma": "TUONG/TB-A-1/TAM/M7",
+        "loaiTuong": "NX Tấm bao che Ton1Lop 0.45 – mảng đậm",
+        "vatLieu": "NX Tôn tường – mảng đậm",
+        "day": 1,
+        "x0": 36000,
+        "y0": -199.5,
+        "x1": 42000,
+        "y1": -199.5,
+        "zChan": 1500,
+        "zDinhLonNhat": 8171.1,
+        "nx": -0,
+        "ny": -1,
+        "bien": [
+          {
+            "s": 0,
+            "z": 1500
+          },
+          {
+            "s": 6000,
+            "z": 1500
+          },
+          {
+            "s": 6000,
+            "z": 8171.1
+          },
+          {
+            "s": 0,
+            "z": 8171.1
+          }
+        ],
+        "chuNhat": true,
+        "muc": "TẦNG 1 – NỀN ±0.000",
+        "nhom": "KT-TUONG-TAM",
+        "loMo": [
+          {
+            "cua": "",
+            "s0": 2400,
+            "s1": 3600,
+            "z0": 1500,
+            "z1": 2400
+          }
+        ],
+        "chieuDai": 6000
+      },
+      {
+        "ma": "TUONG/TB-A-1/TAM/M8",
+        "loaiTuong": "NX Tấm bao che Ton1Lop 0.45",
+        "vatLieu": "NX Tôn tường",
+        "day": 1,
+        "x0": 42000,
+        "y0": -199.5,
+        "x1": 48000,
+        "y1": -199.5,
+        "zChan": 1500,
+        "zDinhLonNhat": 8171.1,
+        "nx": -0,
+        "ny": -1,
+        "bien": [
+          {
+            "s": 0,
+            "z": 1500
+          },
+          {
+            "s": 6000,
+            "z": 1500
+          },
+          {
+            "s": 6000,
+            "z": 8171.1
+          },
+          {
+            "s": 0,
+            "z": 8171.1
+          }
+        ],
+        "chuNhat": true,
+        "muc": "TẦNG 1 – NỀN ±0.000",
+        "nhom": "KT-TUONG-TAM",
+        "loMo": [],
+        "chieuDai": 6000
+      },
+      {
+        "ma": "TUONG/TB-A-1/TAM/M9",
+        "loaiTuong": "NX Tấm bao che Ton1Lop 0.45 – mảng đậm",
+        "vatLieu": "NX Tôn tường – mảng đậm",
+        "day": 1,
+        "x0": 48000,
+        "y0": -199.5,
+        "x1": 54000,
+        "y1": -199.5,
+        "zChan": 1500,
+        "zDinhLonNhat": 8171.1,
+        "nx": -0,
+        "ny": -1,
+        "bien": [
+          {
+            "s": 0,
+            "z": 1500
+          },
+          {
+            "s": 6000,
+            "z": 1500
+          },
+          {
+            "s": 6000,
+            "z": 8171.1
+          },
+          {
+            "s": 0,
+            "z": 8171.1
+          }
+        ],
+        "chuNhat": true,
+        "muc": "TẦNG 1 – NỀN ±0.000",
+        "nhom": "KT-TUONG-TAM",
+        "loMo": [],
+        "chieuDai": 6000
+      },
+      {
+        "ma": "TUONG/TB-A-1/TAM/M10",
+        "loaiTuong": "NX Tấm bao che Ton1Lop 0.45",
+        "vatLieu": "NX Tôn tường",
+        "day": 1,
+        "x0": 54000,
+        "y0": -199.5,
+        "x1": 60000,
+        "y1": -199.5,
+        "zChan": 1500,
+        "zDinhLonNhat": 8171.1,
+        "nx": -0,
+        "ny": -1,
+        "bien": [
+          {
+            "s": 0,
+            "z": 1500
+          },
+          {
+            "s": 6000,
+            "z": 1500
+          },
+          {
+            "s": 6000,
+            "z": 8171.1
+          },
+          {
+            "s": 0,
+            "z": 8171.1
+          }
+        ],
+        "chuNhat": true,
+        "muc": "TẦNG 1 – NỀN ±0.000",
+        "nhom": "KT-TUONG-TAM",
+        "loMo": [
+          {
+            "cua": "",
+            "s0": 2400,
+            "s1": 3600,
+            "z0": 1500,
+            "z1": 2400
+          }
+        ],
+        "chieuDai": 6000
+      },
+      {
+        "ma": "TUONG/TB-A-1/TAM/M11",
+        "loaiTuong": "NX Tấm bao che Ton1Lop 0.45 – mảng đậm",
+        "vatLieu": "NX Tôn tường – mảng đậm",
+        "day": 1,
+        "x0": 60000,
+        "y0": -199.5,
+        "x1": 66000,
+        "y1": -199.5,
+        "zChan": 1500,
+        "zDinhLonNhat": 8171.1,
+        "nx": -0,
+        "ny": -1,
+        "bien": [
+          {
+            "s": 0,
+            "z": 1500
+          },
+          {
+            "s": 6000,
+            "z": 1500
+          },
+          {
+            "s": 6000,
+            "z": 8171.1
+          },
+          {
+            "s": 0,
+            "z": 8171.1
+          }
+        ],
+        "chuNhat": true,
+        "muc": "TẦNG 1 – NỀN ±0.000",
+        "nhom": "KT-TUONG-TAM",
+        "loMo": [],
+        "chieuDai": 6000
+      },
+      {
+        "ma": "TUONG/TB-A-1/TAM/M12",
+        "loaiTuong": "NX Tấm bao che Ton1Lop 0.45",
+        "vatLieu": "NX Tôn tường",
+        "day": 1,
+        "x0": 66000,
+        "y0": -199.5,
+        "x1": 72200,
+        "y1": -199.5,
+        "zChan": 1500,
+        "zDinhLonNhat": 8171.1,
+        "nx": -0,
+        "ny": -1,
+        "bien": [
+          {
+            "s": 0,
+            "z": 1500
+          },
+          {
+            "s": 6200,
+            "z": 1500
+          },
+          {
+            "s": 6200,
+            "z": 8171.1
+          },
+          {
+            "s": 0,
+            "z": 8171.1
+          }
+        ],
+        "chuNhat": true,
+        "muc": "TẦNG 1 – NỀN ±0.000",
+        "nhom": "KT-TUONG-TAM",
+        "loMo": [],
+        "chieuDai": 6200
       },
       {
         "ma": "TUONG/TB-B-1/XAY",
         "loaiTuong": "NX Gạch rỗng 200",
-        "vatLieu": "NX Gạch rỗng",
+        "vatLieu": "NX Tường gạch rỗng trát sơn – chân tường",
         "day": 200,
         "x0": -200,
         "y0": 24100,
@@ -6392,12 +6848,12 @@
       },
       {
         "ma": "TUONG/TB-B-1/TAM",
-        "loaiTuong": "NX Tấm bao che Ton1Lop 0.45",
-        "vatLieu": "NX Tấm bao che Ton1Lop",
+        "loaiTuong": "NX Tấm bao che Ton1Lop 0.45 – mảng đậm",
+        "vatLieu": "NX Tôn tường – mảng đậm",
         "day": 1,
         "x0": -200,
         "y0": 24199.5,
-        "x1": 72200,
+        "x1": 6000,
         "y1": 24199.5,
         "zChan": 1500,
         "zDinhLonNhat": 8171.1,
@@ -6409,11 +6865,48 @@
             "z": 1500
           },
           {
-            "s": 72400,
+            "s": 6200,
             "z": 1500
           },
           {
-            "s": 72400,
+            "s": 6200,
+            "z": 8171.1
+          },
+          {
+            "s": 0,
+            "z": 8171.1
+          }
+        ],
+        "chuNhat": true,
+        "muc": "TẦNG 1 – NỀN ±0.000",
+        "nhom": "KT-TUONG-TAM",
+        "loMo": [],
+        "chieuDai": 6200
+      },
+      {
+        "ma": "TUONG/TB-B-1/TAM/M2",
+        "loaiTuong": "NX Tấm bao che Ton1Lop 0.45",
+        "vatLieu": "NX Tôn tường",
+        "day": 1,
+        "x0": 6000,
+        "y0": 24199.5,
+        "x1": 12000,
+        "y1": 24199.5,
+        "zChan": 1500,
+        "zDinhLonNhat": 8171.1,
+        "nx": -0,
+        "ny": 1,
+        "bien": [
+          {
+            "s": 0,
+            "z": 1500
+          },
+          {
+            "s": 6000,
+            "z": 1500
+          },
+          {
+            "s": 6000,
             "z": 8171.1
           },
           {
@@ -6427,39 +6920,412 @@
         "loMo": [
           {
             "cua": "",
-            "s0": 49200,
-            "s1": 53200,
-            "z0": 1500,
-            "z1": 4500
-          },
-          {
-            "cua": "",
-            "s0": 8600,
-            "s1": 9800,
-            "z0": 1500,
-            "z1": 2400
-          },
-          {
-            "cua": "",
-            "s0": 32600,
-            "s1": 33800,
-            "z0": 1500,
-            "z1": 2400
-          },
-          {
-            "cua": "",
-            "s0": 56600,
-            "s1": 57800,
+            "s0": 2400,
+            "s1": 3600,
             "z0": 1500,
             "z1": 2400
           }
         ],
-        "chieuDai": 72400
+        "chieuDai": 6000
+      },
+      {
+        "ma": "TUONG/TB-B-1/TAM/M3",
+        "loaiTuong": "NX Tấm bao che Ton1Lop 0.45 – mảng đậm",
+        "vatLieu": "NX Tôn tường – mảng đậm",
+        "day": 1,
+        "x0": 12000,
+        "y0": 24199.5,
+        "x1": 18000,
+        "y1": 24199.5,
+        "zChan": 1500,
+        "zDinhLonNhat": 8171.1,
+        "nx": -0,
+        "ny": 1,
+        "bien": [
+          {
+            "s": 0,
+            "z": 1500
+          },
+          {
+            "s": 6000,
+            "z": 1500
+          },
+          {
+            "s": 6000,
+            "z": 8171.1
+          },
+          {
+            "s": 0,
+            "z": 8171.1
+          }
+        ],
+        "chuNhat": true,
+        "muc": "TẦNG 1 – NỀN ±0.000",
+        "nhom": "KT-TUONG-TAM",
+        "loMo": [],
+        "chieuDai": 6000
+      },
+      {
+        "ma": "TUONG/TB-B-1/TAM/M4",
+        "loaiTuong": "NX Tấm bao che Ton1Lop 0.45",
+        "vatLieu": "NX Tôn tường",
+        "day": 1,
+        "x0": 18000,
+        "y0": 24199.5,
+        "x1": 24000,
+        "y1": 24199.5,
+        "zChan": 1500,
+        "zDinhLonNhat": 8171.1,
+        "nx": -0,
+        "ny": 1,
+        "bien": [
+          {
+            "s": 0,
+            "z": 1500
+          },
+          {
+            "s": 6000,
+            "z": 1500
+          },
+          {
+            "s": 6000,
+            "z": 8171.1
+          },
+          {
+            "s": 0,
+            "z": 8171.1
+          }
+        ],
+        "chuNhat": true,
+        "muc": "TẦNG 1 – NỀN ±0.000",
+        "nhom": "KT-TUONG-TAM",
+        "loMo": [],
+        "chieuDai": 6000
+      },
+      {
+        "ma": "TUONG/TB-B-1/TAM/M5",
+        "loaiTuong": "NX Tấm bao che Ton1Lop 0.45 – mảng đậm",
+        "vatLieu": "NX Tôn tường – mảng đậm",
+        "day": 1,
+        "x0": 24000,
+        "y0": 24199.5,
+        "x1": 30000,
+        "y1": 24199.5,
+        "zChan": 1500,
+        "zDinhLonNhat": 8171.1,
+        "nx": -0,
+        "ny": 1,
+        "bien": [
+          {
+            "s": 0,
+            "z": 1500
+          },
+          {
+            "s": 6000,
+            "z": 1500
+          },
+          {
+            "s": 6000,
+            "z": 8171.1
+          },
+          {
+            "s": 0,
+            "z": 8171.1
+          }
+        ],
+        "chuNhat": true,
+        "muc": "TẦNG 1 – NỀN ±0.000",
+        "nhom": "KT-TUONG-TAM",
+        "loMo": [],
+        "chieuDai": 6000
+      },
+      {
+        "ma": "TUONG/TB-B-1/TAM/M6",
+        "loaiTuong": "NX Tấm bao che Ton1Lop 0.45",
+        "vatLieu": "NX Tôn tường",
+        "day": 1,
+        "x0": 30000,
+        "y0": 24199.5,
+        "x1": 36000,
+        "y1": 24199.5,
+        "zChan": 1500,
+        "zDinhLonNhat": 8171.1,
+        "nx": -0,
+        "ny": 1,
+        "bien": [
+          {
+            "s": 0,
+            "z": 1500
+          },
+          {
+            "s": 6000,
+            "z": 1500
+          },
+          {
+            "s": 6000,
+            "z": 8171.1
+          },
+          {
+            "s": 0,
+            "z": 8171.1
+          }
+        ],
+        "chuNhat": true,
+        "muc": "TẦNG 1 – NỀN ±0.000",
+        "nhom": "KT-TUONG-TAM",
+        "loMo": [
+          {
+            "cua": "",
+            "s0": 2400,
+            "s1": 3600,
+            "z0": 1500,
+            "z1": 2400
+          }
+        ],
+        "chieuDai": 6000
+      },
+      {
+        "ma": "TUONG/TB-B-1/TAM/M7",
+        "loaiTuong": "NX Tấm bao che Ton1Lop 0.45 – mảng đậm",
+        "vatLieu": "NX Tôn tường – mảng đậm",
+        "day": 1,
+        "x0": 36000,
+        "y0": 24199.5,
+        "x1": 42000,
+        "y1": 24199.5,
+        "zChan": 1500,
+        "zDinhLonNhat": 8171.1,
+        "nx": -0,
+        "ny": 1,
+        "bien": [
+          {
+            "s": 0,
+            "z": 1500
+          },
+          {
+            "s": 6000,
+            "z": 1500
+          },
+          {
+            "s": 6000,
+            "z": 8171.1
+          },
+          {
+            "s": 0,
+            "z": 8171.1
+          }
+        ],
+        "chuNhat": true,
+        "muc": "TẦNG 1 – NỀN ±0.000",
+        "nhom": "KT-TUONG-TAM",
+        "loMo": [],
+        "chieuDai": 6000
+      },
+      {
+        "ma": "TUONG/TB-B-1/TAM/M8",
+        "loaiTuong": "NX Tấm bao che Ton1Lop 0.45",
+        "vatLieu": "NX Tôn tường",
+        "day": 1,
+        "x0": 42000,
+        "y0": 24199.5,
+        "x1": 48000,
+        "y1": 24199.5,
+        "zChan": 1500,
+        "zDinhLonNhat": 8171.1,
+        "nx": -0,
+        "ny": 1,
+        "bien": [
+          {
+            "s": 0,
+            "z": 1500
+          },
+          {
+            "s": 6000,
+            "z": 1500
+          },
+          {
+            "s": 6000,
+            "z": 8171.1
+          },
+          {
+            "s": 0,
+            "z": 8171.1
+          }
+        ],
+        "chuNhat": true,
+        "muc": "TẦNG 1 – NỀN ±0.000",
+        "nhom": "KT-TUONG-TAM",
+        "loMo": [],
+        "chieuDai": 6000
+      },
+      {
+        "ma": "TUONG/TB-B-1/TAM/M9",
+        "loaiTuong": "NX Tấm bao che Ton1Lop 0.45 – mảng đậm",
+        "vatLieu": "NX Tôn tường – mảng đậm",
+        "day": 1,
+        "x0": 48000,
+        "y0": 24199.5,
+        "x1": 54000,
+        "y1": 24199.5,
+        "zChan": 1500,
+        "zDinhLonNhat": 8171.1,
+        "nx": -0,
+        "ny": 1,
+        "bien": [
+          {
+            "s": 0,
+            "z": 1500
+          },
+          {
+            "s": 6000,
+            "z": 1500
+          },
+          {
+            "s": 6000,
+            "z": 8171.1
+          },
+          {
+            "s": 0,
+            "z": 8171.1
+          }
+        ],
+        "chuNhat": true,
+        "muc": "TẦNG 1 – NỀN ±0.000",
+        "nhom": "KT-TUONG-TAM",
+        "loMo": [
+          {
+            "cua": "",
+            "s0": 1000,
+            "s1": 5000,
+            "z0": 1500,
+            "z1": 4500
+          }
+        ],
+        "chieuDai": 6000
+      },
+      {
+        "ma": "TUONG/TB-B-1/TAM/M10",
+        "loaiTuong": "NX Tấm bao che Ton1Lop 0.45",
+        "vatLieu": "NX Tôn tường",
+        "day": 1,
+        "x0": 54000,
+        "y0": 24199.5,
+        "x1": 60000,
+        "y1": 24199.5,
+        "zChan": 1500,
+        "zDinhLonNhat": 8171.1,
+        "nx": -0,
+        "ny": 1,
+        "bien": [
+          {
+            "s": 0,
+            "z": 1500
+          },
+          {
+            "s": 6000,
+            "z": 1500
+          },
+          {
+            "s": 6000,
+            "z": 8171.1
+          },
+          {
+            "s": 0,
+            "z": 8171.1
+          }
+        ],
+        "chuNhat": true,
+        "muc": "TẦNG 1 – NỀN ±0.000",
+        "nhom": "KT-TUONG-TAM",
+        "loMo": [
+          {
+            "cua": "",
+            "s0": 2400,
+            "s1": 3600,
+            "z0": 1500,
+            "z1": 2400
+          }
+        ],
+        "chieuDai": 6000
+      },
+      {
+        "ma": "TUONG/TB-B-1/TAM/M11",
+        "loaiTuong": "NX Tấm bao che Ton1Lop 0.45 – mảng đậm",
+        "vatLieu": "NX Tôn tường – mảng đậm",
+        "day": 1,
+        "x0": 60000,
+        "y0": 24199.5,
+        "x1": 66000,
+        "y1": 24199.5,
+        "zChan": 1500,
+        "zDinhLonNhat": 8171.1,
+        "nx": -0,
+        "ny": 1,
+        "bien": [
+          {
+            "s": 0,
+            "z": 1500
+          },
+          {
+            "s": 6000,
+            "z": 1500
+          },
+          {
+            "s": 6000,
+            "z": 8171.1
+          },
+          {
+            "s": 0,
+            "z": 8171.1
+          }
+        ],
+        "chuNhat": true,
+        "muc": "TẦNG 1 – NỀN ±0.000",
+        "nhom": "KT-TUONG-TAM",
+        "loMo": [],
+        "chieuDai": 6000
+      },
+      {
+        "ma": "TUONG/TB-B-1/TAM/M12",
+        "loaiTuong": "NX Tấm bao che Ton1Lop 0.45",
+        "vatLieu": "NX Tôn tường",
+        "day": 1,
+        "x0": 66000,
+        "y0": 24199.5,
+        "x1": 72200,
+        "y1": 24199.5,
+        "zChan": 1500,
+        "zDinhLonNhat": 8171.1,
+        "nx": -0,
+        "ny": 1,
+        "bien": [
+          {
+            "s": 0,
+            "z": 1500
+          },
+          {
+            "s": 6200,
+            "z": 1500
+          },
+          {
+            "s": 6200,
+            "z": 8171.1
+          },
+          {
+            "s": 0,
+            "z": 8171.1
+          }
+        ],
+        "chuNhat": true,
+        "muc": "TẦNG 1 – NỀN ±0.000",
+        "nhom": "KT-TUONG-TAM",
+        "loMo": [],
+        "chieuDai": 6200
       },
       {
         "ma": "TUONG/TB-1-1/XAY",
         "loaiTuong": "NX Gạch rỗng 200",
-        "vatLieu": "NX Gạch rỗng",
+        "vatLieu": "NX Tường gạch rỗng trát sơn – chân tường",
         "day": 200,
         "x0": -100,
         "y0": 0,
@@ -6495,8 +7361,8 @@
       },
       {
         "ma": "TUONG/TB-1-1/TAM",
-        "loaiTuong": "NX Tấm bao che Ton1Lop 0.45",
-        "vatLieu": "NX Tấm bao che Ton1Lop",
+        "loaiTuong": "NX Tấm bao che Ton1Lop 0.45 – mặt tiền",
+        "vatLieu": "NX Tôn tường – mặt tiền",
         "day": 1,
         "x0": -199.5,
         "y0": 0,
@@ -6545,7 +7411,7 @@
       {
         "ma": "TUONG/TB-13-1/XAY",
         "loaiTuong": "NX Gạch rỗng 200",
-        "vatLieu": "NX Gạch rỗng",
+        "vatLieu": "NX Tường gạch rỗng trát sơn – chân tường",
         "day": 200,
         "x0": 72100,
         "y0": 0,
@@ -6582,7 +7448,7 @@
       {
         "ma": "TUONG/TB-13-1/TAM",
         "loaiTuong": "NX Tấm bao che Ton1Lop 0.45",
-        "vatLieu": "NX Tấm bao che Ton1Lop",
+        "vatLieu": "NX Tôn tường",
         "day": 1,
         "x0": 72199.5,
         "y0": 0,
@@ -6631,7 +7497,7 @@
       {
         "ma": "TUONG/VN-1",
         "loaiTuong": "NX Gạch rỗng 200",
-        "vatLieu": "NX Gạch rỗng",
+        "vatLieu": "NX Tường gạch rỗng trát sơn",
         "day": 200,
         "x0": 60000,
         "y0": 0,
@@ -6822,497 +7688,539 @@
         "viTri": "Cửa đi CTH1 1200x2400 (trục B, ô 10–11, tim cách trục 10 3000 mm)"
       },
       {
-        "ma": "CUA/CS1/12",
-        "loai": "Cua:CS1",
-        "tuong": "TUONG/TB-A-1/TAM",
-        "x": 3000,
-        "y": -199.5,
-        "s": 3200,
-        "rong": 3000,
-        "cao": 2000,
+        "ma": "CUA/CS3/12",
+        "loai": "Cua:CS3",
+        "tuong": "TUONG/TB-1-1/TAM",
+        "x": -199.5,
+        "y": 3000,
+        "s": 3000,
+        "rong": 4500,
+        "cao": 3000,
         "zBau": 1500,
         "tang": 1,
         "muc": "TẦNG 1 – NỀN ±0.000",
-        "viTri": "Cửa sổ CS1 3000x2000 (trục A, ô 1–2, tim cách trục 1 3000 mm)"
+        "viTri": "Cửa sổ CS3 4500x3000 (trục 1, ô A–B, tim cách trục A 3000 mm)"
       },
       {
-        "ma": "CUA/CS2/13",
-        "loai": "Cua:CS2",
-        "tuong": "TUONG/TB-A-1/TAM",
-        "x": 3000,
-        "y": -199.5,
-        "s": 3200,
-        "rong": 3000,
-        "cao": 1000,
-        "zBau": 5350,
+        "ma": "CUA/CS4/13",
+        "loai": "Cua:CS4",
+        "tuong": "TUONG/TB-1-1/TAM",
+        "x": -199.5,
+        "y": 3000,
+        "s": 3000,
+        "rong": 4500,
+        "cao": 1550,
+        "zBau": 5100,
         "tang": 1,
         "muc": "TẦNG 1 – NỀN ±0.000",
-        "viTri": "Cửa sổ CS2 3000x1000 (trục A, ô 1–2, tim cách trục 1 3000 mm)"
+        "viTri": "Cửa sổ CS4 4500x1550 (trục 1, ô A–B, tim cách trục A 3000 mm)"
       },
       {
         "ma": "CUA/CS1/14",
         "loai": "Cua:CS1",
-        "tuong": "TUONG/TB-A-1/TAM",
-        "x": 15000,
-        "y": -199.5,
-        "s": 15200,
-        "rong": 3000,
-        "cao": 2000,
-        "zBau": 1500,
-        "tang": 1,
-        "muc": "TẦNG 1 – NỀN ±0.000",
-        "viTri": "Cửa sổ CS1 3000x2000 (trục A, ô 3–4, tim cách trục 3 3000 mm)"
-      },
-      {
-        "ma": "CUA/CS2/15",
-        "loai": "Cua:CS2",
-        "tuong": "TUONG/TB-A-1/TAM",
-        "x": 15000,
-        "y": -199.5,
-        "s": 15200,
-        "rong": 3000,
-        "cao": 1000,
-        "zBau": 5350,
-        "tang": 1,
-        "muc": "TẦNG 1 – NỀN ±0.000",
-        "viTri": "Cửa sổ CS2 3000x1000 (trục A, ô 3–4, tim cách trục 3 3000 mm)"
-      },
-      {
-        "ma": "CUA/CS1/16",
-        "loai": "Cua:CS1",
-        "tuong": "TUONG/TB-A-1/TAM",
-        "x": 21000,
-        "y": -199.5,
-        "s": 21200,
-        "rong": 3000,
-        "cao": 2000,
-        "zBau": 1500,
-        "tang": 1,
-        "muc": "TẦNG 1 – NỀN ±0.000",
-        "viTri": "Cửa sổ CS1 3000x2000 (trục A, ô 4–5, tim cách trục 4 3000 mm)"
-      },
-      {
-        "ma": "CUA/CS2/17",
-        "loai": "Cua:CS2",
-        "tuong": "TUONG/TB-A-1/TAM",
-        "x": 21000,
-        "y": -199.5,
-        "s": 21200,
-        "rong": 3000,
-        "cao": 1000,
-        "zBau": 5350,
-        "tang": 1,
-        "muc": "TẦNG 1 – NỀN ±0.000",
-        "viTri": "Cửa sổ CS2 3000x1000 (trục A, ô 4–5, tim cách trục 4 3000 mm)"
-      },
-      {
-        "ma": "CUA/CS1/18",
-        "loai": "Cua:CS1",
-        "tuong": "TUONG/TB-A-1/TAM",
-        "x": 27000,
-        "y": -199.5,
-        "s": 27200,
-        "rong": 3000,
-        "cao": 2000,
-        "zBau": 1500,
-        "tang": 1,
-        "muc": "TẦNG 1 – NỀN ±0.000",
-        "viTri": "Cửa sổ CS1 3000x2000 (trục A, ô 5–6, tim cách trục 5 3000 mm)"
-      },
-      {
-        "ma": "CUA/CS2/19",
-        "loai": "Cua:CS2",
-        "tuong": "TUONG/TB-A-1/TAM",
-        "x": 27000,
-        "y": -199.5,
-        "s": 27200,
-        "rong": 3000,
-        "cao": 1000,
-        "zBau": 5350,
-        "tang": 1,
-        "muc": "TẦNG 1 – NỀN ±0.000",
-        "viTri": "Cửa sổ CS2 3000x1000 (trục A, ô 5–6, tim cách trục 5 3000 mm)"
-      },
-      {
-        "ma": "CUA/CS1/20",
-        "loai": "Cua:CS1",
-        "tuong": "TUONG/TB-A-1/TAM",
-        "x": 45000,
-        "y": -199.5,
-        "s": 45200,
-        "rong": 3000,
-        "cao": 2000,
-        "zBau": 1500,
-        "tang": 1,
-        "muc": "TẦNG 1 – NỀN ±0.000",
-        "viTri": "Cửa sổ CS1 3000x2000 (trục A, ô 8–9, tim cách trục 8 3000 mm)"
-      },
-      {
-        "ma": "CUA/CS2/21",
-        "loai": "Cua:CS2",
-        "tuong": "TUONG/TB-A-1/TAM",
-        "x": 45000,
-        "y": -199.5,
-        "s": 45200,
-        "rong": 3000,
-        "cao": 1000,
-        "zBau": 5350,
-        "tang": 1,
-        "muc": "TẦNG 1 – NỀN ±0.000",
-        "viTri": "Cửa sổ CS2 3000x1000 (trục A, ô 8–9, tim cách trục 8 3000 mm)"
-      },
-      {
-        "ma": "CUA/CS1/22",
-        "loai": "Cua:CS1",
-        "tuong": "TUONG/TB-A-1/TAM",
-        "x": 51000,
-        "y": -199.5,
-        "s": 51200,
-        "rong": 3000,
-        "cao": 2000,
-        "zBau": 1500,
-        "tang": 1,
-        "muc": "TẦNG 1 – NỀN ±0.000",
-        "viTri": "Cửa sổ CS1 3000x2000 (trục A, ô 9–10, tim cách trục 9 3000 mm)"
-      },
-      {
-        "ma": "CUA/CS2/23",
-        "loai": "Cua:CS2",
-        "tuong": "TUONG/TB-A-1/TAM",
-        "x": 51000,
-        "y": -199.5,
-        "s": 51200,
-        "rong": 3000,
-        "cao": 1000,
-        "zBau": 5350,
-        "tang": 1,
-        "muc": "TẦNG 1 – NỀN ±0.000",
-        "viTri": "Cửa sổ CS2 3000x1000 (trục A, ô 9–10, tim cách trục 9 3000 mm)"
-      },
-      {
-        "ma": "CUA/CS1/24",
-        "loai": "Cua:CS1",
-        "tuong": "TUONG/TB-A-1/TAM",
-        "x": 63000,
-        "y": -199.5,
-        "s": 63200,
-        "rong": 3000,
-        "cao": 2000,
-        "zBau": 1500,
-        "tang": 1,
-        "muc": "TẦNG 1 – NỀN ±0.000",
-        "viTri": "Cửa sổ CS1 3000x2000 (trục A, ô 11–12, tim cách trục 11 3000 mm)"
-      },
-      {
-        "ma": "CUA/CS2/25",
-        "loai": "Cua:CS2",
-        "tuong": "TUONG/TB-A-1/TAM",
-        "x": 63000,
-        "y": -199.5,
-        "s": 63200,
-        "rong": 3000,
-        "cao": 1000,
-        "zBau": 5350,
-        "tang": 1,
-        "muc": "TẦNG 1 – NỀN ±0.000",
-        "viTri": "Cửa sổ CS2 3000x1000 (trục A, ô 11–12, tim cách trục 11 3000 mm)"
-      },
-      {
-        "ma": "CUA/CS1/26",
-        "loai": "Cua:CS1",
-        "tuong": "TUONG/TB-A-1/TAM",
-        "x": 69000,
-        "y": -199.5,
-        "s": 69200,
-        "rong": 3000,
-        "cao": 2000,
-        "zBau": 1500,
-        "tang": 1,
-        "muc": "TẦNG 1 – NỀN ±0.000",
-        "viTri": "Cửa sổ CS1 3000x2000 (trục A, ô 12–13, tim cách trục 12 3000 mm)"
-      },
-      {
-        "ma": "CUA/CS2/27",
-        "loai": "Cua:CS2",
-        "tuong": "TUONG/TB-A-1/TAM",
-        "x": 69000,
-        "y": -199.5,
-        "s": 69200,
-        "rong": 3000,
-        "cao": 1000,
-        "zBau": 5350,
-        "tang": 1,
-        "muc": "TẦNG 1 – NỀN ±0.000",
-        "viTri": "Cửa sổ CS2 3000x1000 (trục A, ô 12–13, tim cách trục 12 3000 mm)"
-      },
-      {
-        "ma": "CUA/CS1/28",
-        "loai": "Cua:CS1",
-        "tuong": "TUONG/TB-B-1/TAM",
-        "x": 3000,
-        "y": 24199.5,
-        "s": 3200,
-        "rong": 3000,
-        "cao": 2000,
-        "zBau": 1500,
-        "tang": 1,
-        "muc": "TẦNG 1 – NỀN ±0.000",
-        "viTri": "Cửa sổ CS1 3000x2000 (trục B, ô 1–2, tim cách trục 1 3000 mm)"
-      },
-      {
-        "ma": "CUA/CS2/29",
-        "loai": "Cua:CS2",
-        "tuong": "TUONG/TB-B-1/TAM",
-        "x": 3000,
-        "y": 24199.5,
-        "s": 3200,
-        "rong": 3000,
-        "cao": 1000,
-        "zBau": 5350,
-        "tang": 1,
-        "muc": "TẦNG 1 – NỀN ±0.000",
-        "viTri": "Cửa sổ CS2 3000x1000 (trục B, ô 1–2, tim cách trục 1 3000 mm)"
-      },
-      {
-        "ma": "CUA/CS1/30",
-        "loai": "Cua:CS1",
-        "tuong": "TUONG/TB-B-1/TAM",
-        "x": 15000,
-        "y": 24199.5,
-        "s": 15200,
-        "rong": 3000,
-        "cao": 2000,
-        "zBau": 1500,
-        "tang": 1,
-        "muc": "TẦNG 1 – NỀN ±0.000",
-        "viTri": "Cửa sổ CS1 3000x2000 (trục B, ô 3–4, tim cách trục 3 3000 mm)"
-      },
-      {
-        "ma": "CUA/CS2/31",
-        "loai": "Cua:CS2",
-        "tuong": "TUONG/TB-B-1/TAM",
-        "x": 15000,
-        "y": 24199.5,
-        "s": 15200,
-        "rong": 3000,
-        "cao": 1000,
-        "zBau": 5350,
-        "tang": 1,
-        "muc": "TẦNG 1 – NỀN ±0.000",
-        "viTri": "Cửa sổ CS2 3000x1000 (trục B, ô 3–4, tim cách trục 3 3000 mm)"
-      },
-      {
-        "ma": "CUA/CS1/32",
-        "loai": "Cua:CS1",
-        "tuong": "TUONG/TB-B-1/TAM",
-        "x": 21000,
-        "y": 24199.5,
-        "s": 21200,
-        "rong": 3000,
-        "cao": 2000,
-        "zBau": 1500,
-        "tang": 1,
-        "muc": "TẦNG 1 – NỀN ±0.000",
-        "viTri": "Cửa sổ CS1 3000x2000 (trục B, ô 4–5, tim cách trục 4 3000 mm)"
-      },
-      {
-        "ma": "CUA/CS2/33",
-        "loai": "Cua:CS2",
-        "tuong": "TUONG/TB-B-1/TAM",
-        "x": 21000,
-        "y": 24199.5,
-        "s": 21200,
-        "rong": 3000,
-        "cao": 1000,
-        "zBau": 5350,
-        "tang": 1,
-        "muc": "TẦNG 1 – NỀN ±0.000",
-        "viTri": "Cửa sổ CS2 3000x1000 (trục B, ô 4–5, tim cách trục 4 3000 mm)"
-      },
-      {
-        "ma": "CUA/CS1/34",
-        "loai": "Cua:CS1",
-        "tuong": "TUONG/TB-B-1/TAM",
-        "x": 27000,
-        "y": 24199.5,
-        "s": 27200,
-        "rong": 3000,
-        "cao": 2000,
-        "zBau": 1500,
-        "tang": 1,
-        "muc": "TẦNG 1 – NỀN ±0.000",
-        "viTri": "Cửa sổ CS1 3000x2000 (trục B, ô 5–6, tim cách trục 5 3000 mm)"
-      },
-      {
-        "ma": "CUA/CS2/35",
-        "loai": "Cua:CS2",
-        "tuong": "TUONG/TB-B-1/TAM",
-        "x": 27000,
-        "y": 24199.5,
-        "s": 27200,
-        "rong": 3000,
-        "cao": 1000,
-        "zBau": 5350,
-        "tang": 1,
-        "muc": "TẦNG 1 – NỀN ±0.000",
-        "viTri": "Cửa sổ CS2 3000x1000 (trục B, ô 5–6, tim cách trục 5 3000 mm)"
-      },
-      {
-        "ma": "CUA/CS1/36",
-        "loai": "Cua:CS1",
-        "tuong": "TUONG/TB-B-1/TAM",
-        "x": 39000,
-        "y": 24199.5,
-        "s": 39200,
-        "rong": 3000,
-        "cao": 2000,
-        "zBau": 1500,
-        "tang": 1,
-        "muc": "TẦNG 1 – NỀN ±0.000",
-        "viTri": "Cửa sổ CS1 3000x2000 (trục B, ô 7–8, tim cách trục 7 3000 mm)"
-      },
-      {
-        "ma": "CUA/CS2/37",
-        "loai": "Cua:CS2",
-        "tuong": "TUONG/TB-B-1/TAM",
-        "x": 39000,
-        "y": 24199.5,
-        "s": 39200,
-        "rong": 3000,
-        "cao": 1000,
-        "zBau": 5350,
-        "tang": 1,
-        "muc": "TẦNG 1 – NỀN ±0.000",
-        "viTri": "Cửa sổ CS2 3000x1000 (trục B, ô 7–8, tim cách trục 7 3000 mm)"
-      },
-      {
-        "ma": "CUA/CS1/38",
-        "loai": "Cua:CS1",
-        "tuong": "TUONG/TB-B-1/TAM",
-        "x": 45000,
-        "y": 24199.5,
-        "s": 45200,
-        "rong": 3000,
-        "cao": 2000,
-        "zBau": 1500,
-        "tang": 1,
-        "muc": "TẦNG 1 – NỀN ±0.000",
-        "viTri": "Cửa sổ CS1 3000x2000 (trục B, ô 8–9, tim cách trục 8 3000 mm)"
-      },
-      {
-        "ma": "CUA/CS2/39",
-        "loai": "Cua:CS2",
-        "tuong": "TUONG/TB-B-1/TAM",
-        "x": 45000,
-        "y": 24199.5,
-        "s": 45200,
-        "rong": 3000,
-        "cao": 1000,
-        "zBau": 5350,
-        "tang": 1,
-        "muc": "TẦNG 1 – NỀN ±0.000",
-        "viTri": "Cửa sổ CS2 3000x1000 (trục B, ô 8–9, tim cách trục 8 3000 mm)"
-      },
-      {
-        "ma": "CUA/CS1/40",
-        "loai": "Cua:CS1",
-        "tuong": "TUONG/TB-B-1/TAM",
-        "x": 63000,
-        "y": 24199.5,
-        "s": 63200,
-        "rong": 3000,
-        "cao": 2000,
-        "zBau": 1500,
-        "tang": 1,
-        "muc": "TẦNG 1 – NỀN ±0.000",
-        "viTri": "Cửa sổ CS1 3000x2000 (trục B, ô 11–12, tim cách trục 11 3000 mm)"
-      },
-      {
-        "ma": "CUA/CS2/41",
-        "loai": "Cua:CS2",
-        "tuong": "TUONG/TB-B-1/TAM",
-        "x": 63000,
-        "y": 24199.5,
-        "s": 63200,
-        "rong": 3000,
-        "cao": 1000,
-        "zBau": 5350,
-        "tang": 1,
-        "muc": "TẦNG 1 – NỀN ±0.000",
-        "viTri": "Cửa sổ CS2 3000x1000 (trục B, ô 11–12, tim cách trục 11 3000 mm)"
-      },
-      {
-        "ma": "CUA/CS1/42",
-        "loai": "Cua:CS1",
-        "tuong": "TUONG/TB-B-1/TAM",
-        "x": 69000,
-        "y": 24199.5,
-        "s": 69200,
-        "rong": 3000,
-        "cao": 2000,
-        "zBau": 1500,
-        "tang": 1,
-        "muc": "TẦNG 1 – NỀN ±0.000",
-        "viTri": "Cửa sổ CS1 3000x2000 (trục B, ô 12–13, tim cách trục 12 3000 mm)"
-      },
-      {
-        "ma": "CUA/CS2/43",
-        "loai": "Cua:CS2",
-        "tuong": "TUONG/TB-B-1/TAM",
-        "x": 69000,
-        "y": 24199.5,
-        "s": 69200,
-        "rong": 3000,
-        "cao": 1000,
-        "zBau": 5350,
-        "tang": 1,
-        "muc": "TẦNG 1 – NỀN ±0.000",
-        "viTri": "Cửa sổ CS2 3000x1000 (trục B, ô 12–13, tim cách trục 12 3000 mm)"
-      },
-      {
-        "ma": "CUA/LV1/44",
-        "loai": "Cua:LV1",
-        "tuong": "TUONG/TB-1-1/TAM",
-        "x": -199.5,
-        "y": 3150,
-        "s": 3150,
-        "rong": 2400,
-        "cao": 800,
-        "zBau": 6200,
-        "tang": 1,
-        "muc": "TẦNG 1 – NỀN ±0.000",
-        "viTri": "Cửa sổ LV1 2400x800 (trục 1, ô A–B, tim cách trục A 3150 mm)"
-      },
-      {
-        "ma": "CUA/LV1/45",
-        "loai": "Cua:LV1",
         "tuong": "TUONG/TB-1-1/TAM",
         "x": -199.5,
         "y": 15000,
         "s": 15000,
-        "rong": 2400,
-        "cao": 800,
-        "zBau": 6200,
+        "rong": 4800,
+        "cao": 3000,
+        "zBau": 1500,
         "tang": 1,
         "muc": "TẦNG 1 – NỀN ±0.000",
-        "viTri": "Cửa sổ LV1 2400x800 (trục 1, ô A–B, tim cách trục A 15000 mm)"
+        "viTri": "Cửa sổ CS1 4800x3000 (trục 1, ô A–B, tim cách trục A 15000 mm)"
       },
       {
-        "ma": "CUA/LV1/46",
-        "loai": "Cua:LV1",
+        "ma": "CUA/CS2/15",
+        "loai": "Cua:CS2",
         "tuong": "TUONG/TB-1-1/TAM",
         "x": -199.5,
-        "y": 20850,
-        "s": 20850,
-        "rong": 2400,
-        "cao": 800,
-        "zBau": 6200,
+        "y": 15000,
+        "s": 15000,
+        "rong": 4800,
+        "cao": 1550,
+        "zBau": 5100,
         "tang": 1,
         "muc": "TẦNG 1 – NỀN ±0.000",
-        "viTri": "Cửa sổ LV1 2400x800 (trục 1, ô A–B, tim cách trục A 20850 mm)"
+        "viTri": "Cửa sổ CS2 4800x1550 (trục 1, ô A–B, tim cách trục A 15000 mm)"
       },
       {
-        "ma": "CUA/LV1/47",
+        "ma": "CUA/CS3/16",
+        "loai": "Cua:CS3",
+        "tuong": "TUONG/TB-1-1/TAM",
+        "x": -199.5,
+        "y": 21000,
+        "s": 21000,
+        "rong": 4500,
+        "cao": 3000,
+        "zBau": 1500,
+        "tang": 1,
+        "muc": "TẦNG 1 – NỀN ±0.000",
+        "viTri": "Cửa sổ CS3 4500x3000 (trục 1, ô A–B, tim cách trục A 21000 mm)"
+      },
+      {
+        "ma": "CUA/CS4/17",
+        "loai": "Cua:CS4",
+        "tuong": "TUONG/TB-1-1/TAM",
+        "x": -199.5,
+        "y": 21000,
+        "s": 21000,
+        "rong": 4500,
+        "cao": 1550,
+        "zBau": 5100,
+        "tang": 1,
+        "muc": "TẦNG 1 – NỀN ±0.000",
+        "viTri": "Cửa sổ CS4 4500x1550 (trục 1, ô A–B, tim cách trục A 21000 mm)"
+      },
+      {
+        "ma": "CUA/CS5/18",
+        "loai": "Cua:CS5",
+        "tuong": "TUONG/TB-A-1/TAM",
+        "x": 3000,
+        "y": -199.5,
+        "s": 3200,
+        "rong": 3000,
+        "cao": 2000,
+        "zBau": 1500,
+        "tang": 1,
+        "muc": "TẦNG 1 – NỀN ±0.000",
+        "viTri": "Cửa sổ CS5 3000x2000 (trục A, ô 1–2, tim cách trục 1 3000 mm)"
+      },
+      {
+        "ma": "CUA/CS6/19",
+        "loai": "Cua:CS6",
+        "tuong": "TUONG/TB-A-1/TAM",
+        "x": 3000,
+        "y": -199.5,
+        "s": 3200,
+        "rong": 3000,
+        "cao": 1000,
+        "zBau": 5350,
+        "tang": 1,
+        "muc": "TẦNG 1 – NỀN ±0.000",
+        "viTri": "Cửa sổ CS6 3000x1000 (trục A, ô 1–2, tim cách trục 1 3000 mm)"
+      },
+      {
+        "ma": "CUA/CS5/20",
+        "loai": "Cua:CS5",
+        "tuong": "TUONG/TB-A-1/TAM/M3",
+        "x": 15000,
+        "y": -199.5,
+        "s": 3000,
+        "rong": 3000,
+        "cao": 2000,
+        "zBau": 1500,
+        "tang": 1,
+        "muc": "TẦNG 1 – NỀN ±0.000",
+        "viTri": "Cửa sổ CS5 3000x2000 (trục A, ô 3–4, tim cách trục 3 3000 mm)"
+      },
+      {
+        "ma": "CUA/CS6/21",
+        "loai": "Cua:CS6",
+        "tuong": "TUONG/TB-A-1/TAM/M3",
+        "x": 15000,
+        "y": -199.5,
+        "s": 3000,
+        "rong": 3000,
+        "cao": 1000,
+        "zBau": 5350,
+        "tang": 1,
+        "muc": "TẦNG 1 – NỀN ±0.000",
+        "viTri": "Cửa sổ CS6 3000x1000 (trục A, ô 3–4, tim cách trục 3 3000 mm)"
+      },
+      {
+        "ma": "CUA/CS5/22",
+        "loai": "Cua:CS5",
+        "tuong": "TUONG/TB-A-1/TAM/M4",
+        "x": 21000,
+        "y": -199.5,
+        "s": 3000,
+        "rong": 3000,
+        "cao": 2000,
+        "zBau": 1500,
+        "tang": 1,
+        "muc": "TẦNG 1 – NỀN ±0.000",
+        "viTri": "Cửa sổ CS5 3000x2000 (trục A, ô 4–5, tim cách trục 4 3000 mm)"
+      },
+      {
+        "ma": "CUA/CS6/23",
+        "loai": "Cua:CS6",
+        "tuong": "TUONG/TB-A-1/TAM/M4",
+        "x": 21000,
+        "y": -199.5,
+        "s": 3000,
+        "rong": 3000,
+        "cao": 1000,
+        "zBau": 5350,
+        "tang": 1,
+        "muc": "TẦNG 1 – NỀN ±0.000",
+        "viTri": "Cửa sổ CS6 3000x1000 (trục A, ô 4–5, tim cách trục 4 3000 mm)"
+      },
+      {
+        "ma": "CUA/CS5/24",
+        "loai": "Cua:CS5",
+        "tuong": "TUONG/TB-A-1/TAM/M5",
+        "x": 27000,
+        "y": -199.5,
+        "s": 3000,
+        "rong": 3000,
+        "cao": 2000,
+        "zBau": 1500,
+        "tang": 1,
+        "muc": "TẦNG 1 – NỀN ±0.000",
+        "viTri": "Cửa sổ CS5 3000x2000 (trục A, ô 5–6, tim cách trục 5 3000 mm)"
+      },
+      {
+        "ma": "CUA/CS6/25",
+        "loai": "Cua:CS6",
+        "tuong": "TUONG/TB-A-1/TAM/M5",
+        "x": 27000,
+        "y": -199.5,
+        "s": 3000,
+        "rong": 3000,
+        "cao": 1000,
+        "zBau": 5350,
+        "tang": 1,
+        "muc": "TẦNG 1 – NỀN ±0.000",
+        "viTri": "Cửa sổ CS6 3000x1000 (trục A, ô 5–6, tim cách trục 5 3000 mm)"
+      },
+      {
+        "ma": "CUA/CS5/26",
+        "loai": "Cua:CS5",
+        "tuong": "TUONG/TB-A-1/TAM/M8",
+        "x": 45000,
+        "y": -199.5,
+        "s": 3000,
+        "rong": 3000,
+        "cao": 2000,
+        "zBau": 1500,
+        "tang": 1,
+        "muc": "TẦNG 1 – NỀN ±0.000",
+        "viTri": "Cửa sổ CS5 3000x2000 (trục A, ô 8–9, tim cách trục 8 3000 mm)"
+      },
+      {
+        "ma": "CUA/CS6/27",
+        "loai": "Cua:CS6",
+        "tuong": "TUONG/TB-A-1/TAM/M8",
+        "x": 45000,
+        "y": -199.5,
+        "s": 3000,
+        "rong": 3000,
+        "cao": 1000,
+        "zBau": 5350,
+        "tang": 1,
+        "muc": "TẦNG 1 – NỀN ±0.000",
+        "viTri": "Cửa sổ CS6 3000x1000 (trục A, ô 8–9, tim cách trục 8 3000 mm)"
+      },
+      {
+        "ma": "CUA/CS5/28",
+        "loai": "Cua:CS5",
+        "tuong": "TUONG/TB-A-1/TAM/M9",
+        "x": 51000,
+        "y": -199.5,
+        "s": 3000,
+        "rong": 3000,
+        "cao": 2000,
+        "zBau": 1500,
+        "tang": 1,
+        "muc": "TẦNG 1 – NỀN ±0.000",
+        "viTri": "Cửa sổ CS5 3000x2000 (trục A, ô 9–10, tim cách trục 9 3000 mm)"
+      },
+      {
+        "ma": "CUA/CS6/29",
+        "loai": "Cua:CS6",
+        "tuong": "TUONG/TB-A-1/TAM/M9",
+        "x": 51000,
+        "y": -199.5,
+        "s": 3000,
+        "rong": 3000,
+        "cao": 1000,
+        "zBau": 5350,
+        "tang": 1,
+        "muc": "TẦNG 1 – NỀN ±0.000",
+        "viTri": "Cửa sổ CS6 3000x1000 (trục A, ô 9–10, tim cách trục 9 3000 mm)"
+      },
+      {
+        "ma": "CUA/CS5/30",
+        "loai": "Cua:CS5",
+        "tuong": "TUONG/TB-A-1/TAM/M11",
+        "x": 63000,
+        "y": -199.5,
+        "s": 3000,
+        "rong": 3000,
+        "cao": 2000,
+        "zBau": 1500,
+        "tang": 1,
+        "muc": "TẦNG 1 – NỀN ±0.000",
+        "viTri": "Cửa sổ CS5 3000x2000 (trục A, ô 11–12, tim cách trục 11 3000 mm)"
+      },
+      {
+        "ma": "CUA/CS6/31",
+        "loai": "Cua:CS6",
+        "tuong": "TUONG/TB-A-1/TAM/M11",
+        "x": 63000,
+        "y": -199.5,
+        "s": 3000,
+        "rong": 3000,
+        "cao": 1000,
+        "zBau": 5350,
+        "tang": 1,
+        "muc": "TẦNG 1 – NỀN ±0.000",
+        "viTri": "Cửa sổ CS6 3000x1000 (trục A, ô 11–12, tim cách trục 11 3000 mm)"
+      },
+      {
+        "ma": "CUA/CS5/32",
+        "loai": "Cua:CS5",
+        "tuong": "TUONG/TB-A-1/TAM/M12",
+        "x": 69000,
+        "y": -199.5,
+        "s": 3000,
+        "rong": 3000,
+        "cao": 2000,
+        "zBau": 1500,
+        "tang": 1,
+        "muc": "TẦNG 1 – NỀN ±0.000",
+        "viTri": "Cửa sổ CS5 3000x2000 (trục A, ô 12–13, tim cách trục 12 3000 mm)"
+      },
+      {
+        "ma": "CUA/CS6/33",
+        "loai": "Cua:CS6",
+        "tuong": "TUONG/TB-A-1/TAM/M12",
+        "x": 69000,
+        "y": -199.5,
+        "s": 3000,
+        "rong": 3000,
+        "cao": 1000,
+        "zBau": 5350,
+        "tang": 1,
+        "muc": "TẦNG 1 – NỀN ±0.000",
+        "viTri": "Cửa sổ CS6 3000x1000 (trục A, ô 12–13, tim cách trục 12 3000 mm)"
+      },
+      {
+        "ma": "CUA/CS5/34",
+        "loai": "Cua:CS5",
+        "tuong": "TUONG/TB-B-1/TAM",
+        "x": 3000,
+        "y": 24199.5,
+        "s": 3200,
+        "rong": 3000,
+        "cao": 2000,
+        "zBau": 1500,
+        "tang": 1,
+        "muc": "TẦNG 1 – NỀN ±0.000",
+        "viTri": "Cửa sổ CS5 3000x2000 (trục B, ô 1–2, tim cách trục 1 3000 mm)"
+      },
+      {
+        "ma": "CUA/CS6/35",
+        "loai": "Cua:CS6",
+        "tuong": "TUONG/TB-B-1/TAM",
+        "x": 3000,
+        "y": 24199.5,
+        "s": 3200,
+        "rong": 3000,
+        "cao": 1000,
+        "zBau": 5350,
+        "tang": 1,
+        "muc": "TẦNG 1 – NỀN ±0.000",
+        "viTri": "Cửa sổ CS6 3000x1000 (trục B, ô 1–2, tim cách trục 1 3000 mm)"
+      },
+      {
+        "ma": "CUA/CS5/36",
+        "loai": "Cua:CS5",
+        "tuong": "TUONG/TB-B-1/TAM/M3",
+        "x": 15000,
+        "y": 24199.5,
+        "s": 3000,
+        "rong": 3000,
+        "cao": 2000,
+        "zBau": 1500,
+        "tang": 1,
+        "muc": "TẦNG 1 – NỀN ±0.000",
+        "viTri": "Cửa sổ CS5 3000x2000 (trục B, ô 3–4, tim cách trục 3 3000 mm)"
+      },
+      {
+        "ma": "CUA/CS6/37",
+        "loai": "Cua:CS6",
+        "tuong": "TUONG/TB-B-1/TAM/M3",
+        "x": 15000,
+        "y": 24199.5,
+        "s": 3000,
+        "rong": 3000,
+        "cao": 1000,
+        "zBau": 5350,
+        "tang": 1,
+        "muc": "TẦNG 1 – NỀN ±0.000",
+        "viTri": "Cửa sổ CS6 3000x1000 (trục B, ô 3–4, tim cách trục 3 3000 mm)"
+      },
+      {
+        "ma": "CUA/CS5/38",
+        "loai": "Cua:CS5",
+        "tuong": "TUONG/TB-B-1/TAM/M4",
+        "x": 21000,
+        "y": 24199.5,
+        "s": 3000,
+        "rong": 3000,
+        "cao": 2000,
+        "zBau": 1500,
+        "tang": 1,
+        "muc": "TẦNG 1 – NỀN ±0.000",
+        "viTri": "Cửa sổ CS5 3000x2000 (trục B, ô 4–5, tim cách trục 4 3000 mm)"
+      },
+      {
+        "ma": "CUA/CS6/39",
+        "loai": "Cua:CS6",
+        "tuong": "TUONG/TB-B-1/TAM/M4",
+        "x": 21000,
+        "y": 24199.5,
+        "s": 3000,
+        "rong": 3000,
+        "cao": 1000,
+        "zBau": 5350,
+        "tang": 1,
+        "muc": "TẦNG 1 – NỀN ±0.000",
+        "viTri": "Cửa sổ CS6 3000x1000 (trục B, ô 4–5, tim cách trục 4 3000 mm)"
+      },
+      {
+        "ma": "CUA/CS5/40",
+        "loai": "Cua:CS5",
+        "tuong": "TUONG/TB-B-1/TAM/M5",
+        "x": 27000,
+        "y": 24199.5,
+        "s": 3000,
+        "rong": 3000,
+        "cao": 2000,
+        "zBau": 1500,
+        "tang": 1,
+        "muc": "TẦNG 1 – NỀN ±0.000",
+        "viTri": "Cửa sổ CS5 3000x2000 (trục B, ô 5–6, tim cách trục 5 3000 mm)"
+      },
+      {
+        "ma": "CUA/CS6/41",
+        "loai": "Cua:CS6",
+        "tuong": "TUONG/TB-B-1/TAM/M5",
+        "x": 27000,
+        "y": 24199.5,
+        "s": 3000,
+        "rong": 3000,
+        "cao": 1000,
+        "zBau": 5350,
+        "tang": 1,
+        "muc": "TẦNG 1 – NỀN ±0.000",
+        "viTri": "Cửa sổ CS6 3000x1000 (trục B, ô 5–6, tim cách trục 5 3000 mm)"
+      },
+      {
+        "ma": "CUA/CS5/42",
+        "loai": "Cua:CS5",
+        "tuong": "TUONG/TB-B-1/TAM/M7",
+        "x": 39000,
+        "y": 24199.5,
+        "s": 3000,
+        "rong": 3000,
+        "cao": 2000,
+        "zBau": 1500,
+        "tang": 1,
+        "muc": "TẦNG 1 – NỀN ±0.000",
+        "viTri": "Cửa sổ CS5 3000x2000 (trục B, ô 7–8, tim cách trục 7 3000 mm)"
+      },
+      {
+        "ma": "CUA/CS6/43",
+        "loai": "Cua:CS6",
+        "tuong": "TUONG/TB-B-1/TAM/M7",
+        "x": 39000,
+        "y": 24199.5,
+        "s": 3000,
+        "rong": 3000,
+        "cao": 1000,
+        "zBau": 5350,
+        "tang": 1,
+        "muc": "TẦNG 1 – NỀN ±0.000",
+        "viTri": "Cửa sổ CS6 3000x1000 (trục B, ô 7–8, tim cách trục 7 3000 mm)"
+      },
+      {
+        "ma": "CUA/CS5/44",
+        "loai": "Cua:CS5",
+        "tuong": "TUONG/TB-B-1/TAM/M8",
+        "x": 45000,
+        "y": 24199.5,
+        "s": 3000,
+        "rong": 3000,
+        "cao": 2000,
+        "zBau": 1500,
+        "tang": 1,
+        "muc": "TẦNG 1 – NỀN ±0.000",
+        "viTri": "Cửa sổ CS5 3000x2000 (trục B, ô 8–9, tim cách trục 8 3000 mm)"
+      },
+      {
+        "ma": "CUA/CS6/45",
+        "loai": "Cua:CS6",
+        "tuong": "TUONG/TB-B-1/TAM/M8",
+        "x": 45000,
+        "y": 24199.5,
+        "s": 3000,
+        "rong": 3000,
+        "cao": 1000,
+        "zBau": 5350,
+        "tang": 1,
+        "muc": "TẦNG 1 – NỀN ±0.000",
+        "viTri": "Cửa sổ CS6 3000x1000 (trục B, ô 8–9, tim cách trục 8 3000 mm)"
+      },
+      {
+        "ma": "CUA/CS5/46",
+        "loai": "Cua:CS5",
+        "tuong": "TUONG/TB-B-1/TAM/M11",
+        "x": 63000,
+        "y": 24199.5,
+        "s": 3000,
+        "rong": 3000,
+        "cao": 2000,
+        "zBau": 1500,
+        "tang": 1,
+        "muc": "TẦNG 1 – NỀN ±0.000",
+        "viTri": "Cửa sổ CS5 3000x2000 (trục B, ô 11–12, tim cách trục 11 3000 mm)"
+      },
+      {
+        "ma": "CUA/CS6/47",
+        "loai": "Cua:CS6",
+        "tuong": "TUONG/TB-B-1/TAM/M11",
+        "x": 63000,
+        "y": 24199.5,
+        "s": 3000,
+        "rong": 3000,
+        "cao": 1000,
+        "zBau": 5350,
+        "tang": 1,
+        "muc": "TẦNG 1 – NỀN ±0.000",
+        "viTri": "Cửa sổ CS6 3000x1000 (trục B, ô 11–12, tim cách trục 11 3000 mm)"
+      },
+      {
+        "ma": "CUA/CS5/48",
+        "loai": "Cua:CS5",
+        "tuong": "TUONG/TB-B-1/TAM/M12",
+        "x": 69000,
+        "y": 24199.5,
+        "s": 3000,
+        "rong": 3000,
+        "cao": 2000,
+        "zBau": 1500,
+        "tang": 1,
+        "muc": "TẦNG 1 – NỀN ±0.000",
+        "viTri": "Cửa sổ CS5 3000x2000 (trục B, ô 12–13, tim cách trục 12 3000 mm)"
+      },
+      {
+        "ma": "CUA/CS6/49",
+        "loai": "Cua:CS6",
+        "tuong": "TUONG/TB-B-1/TAM/M12",
+        "x": 69000,
+        "y": 24199.5,
+        "s": 3000,
+        "rong": 3000,
+        "cao": 1000,
+        "zBau": 5350,
+        "tang": 1,
+        "muc": "TẦNG 1 – NỀN ±0.000",
+        "viTri": "Cửa sổ CS6 3000x1000 (trục B, ô 12–13, tim cách trục 12 3000 mm)"
+      },
+      {
+        "ma": "CUA/LV1/50",
         "loai": "Cua:LV1",
         "tuong": "TUONG/TB-13-1/TAM",
         "x": 72199.5,
@@ -7326,7 +8234,7 @@
         "viTri": "Cửa sổ LV1 2400x800 (trục 13, ô A–B, tim cách trục A 3150 mm)"
       },
       {
-        "ma": "CUA/LV1/48",
+        "ma": "CUA/LV1/51",
         "loai": "Cua:LV1",
         "tuong": "TUONG/TB-13-1/TAM",
         "x": 72199.5,
@@ -7340,7 +8248,7 @@
         "viTri": "Cửa sổ LV1 2400x800 (trục 13, ô A–B, tim cách trục A 15000 mm)"
       },
       {
-        "ma": "CUA/LV1/49",
+        "ma": "CUA/LV1/52",
         "loai": "Cua:LV1",
         "tuong": "TUONG/TB-13-1/TAM",
         "x": 72199.5,
@@ -7389,7 +8297,7 @@
         "ma": "MAI/1",
         "loaiMai": "NX Mái Tôn SongVuong 0.47 mm 50",
         "nhom": "KT-MAI",
-        "vatLieu": "NX Tôn",
+        "vatLieu": "NX Tôn mái – xanh ngọc (mã BS-XN01)",
         "day": 50,
         "x0": -400,
         "y0": -500,
@@ -7405,7 +8313,7 @@
         "ma": "MAI/2",
         "loaiMai": "NX Mái Tôn SongVuong 0.47 mm 50",
         "nhom": "KT-MAI",
-        "vatLieu": "NX Tôn",
+        "vatLieu": "NX Tôn mái – xanh ngọc (mã BS-XN01)",
         "day": 50,
         "x0": -400,
         "y0": 12000,
@@ -7612,6 +8520,3303 @@
     ],
     "thietBi": [],
     "phong": [],
+    "trangTri": [
+      {
+        "ma": "MATTIEN/KINH-OP",
+        "ten": "Kính ốp mặt tiền",
+        "nhom": "KT-MAT-TIEN",
+        "vatLieu": "NX Ốp kính màu tối",
+        "muc": "MÓNG (ĐÁY -1.500)",
+        "khoi": [
+          {
+            "vien": [
+              {
+                "x": -200,
+                "y": 670,
+                "z": 0
+              },
+              {
+                "x": -200,
+                "y": 6300,
+                "z": 0
+              },
+              {
+                "x": -200,
+                "y": 6300,
+                "z": 1500
+              },
+              {
+                "x": -200,
+                "y": 670,
+                "z": 1500
+              }
+            ],
+            "lo": [],
+            "dx": -60,
+            "dy": -0,
+            "dz": 0
+          },
+          {
+            "vien": [
+              {
+                "x": -200,
+                "y": 11700,
+                "z": 0
+              },
+              {
+                "x": -200,
+                "y": 23500,
+                "z": 0
+              },
+              {
+                "x": -200,
+                "y": 23500,
+                "z": 1500
+              },
+              {
+                "x": -200,
+                "y": 11700,
+                "z": 1500
+              }
+            ],
+            "lo": [],
+            "dx": -60,
+            "dy": -0,
+            "dz": 0
+          },
+          {
+            "vien": [
+              {
+                "x": -200,
+                "y": 670,
+                "z": 1500
+              },
+              {
+                "x": -200,
+                "y": 750,
+                "z": 1500
+              },
+              {
+                "x": -200,
+                "y": 750,
+                "z": 7250
+              },
+              {
+                "x": -200,
+                "y": 670,
+                "z": 7250
+              }
+            ],
+            "lo": [],
+            "dx": -60,
+            "dy": -0,
+            "dz": 0
+          },
+          {
+            "vien": [
+              {
+                "x": -200,
+                "y": 750,
+                "z": 4500
+              },
+              {
+                "x": -200,
+                "y": 5250,
+                "z": 4500
+              },
+              {
+                "x": -200,
+                "y": 5250,
+                "z": 5100
+              },
+              {
+                "x": -200,
+                "y": 750,
+                "z": 5100
+              }
+            ],
+            "lo": [],
+            "dx": -60,
+            "dy": -0,
+            "dz": 0
+          },
+          {
+            "vien": [
+              {
+                "x": -200,
+                "y": 750,
+                "z": 6650
+              },
+              {
+                "x": -200,
+                "y": 5250,
+                "z": 6650
+              },
+              {
+                "x": -200,
+                "y": 5250,
+                "z": 7250
+              },
+              {
+                "x": -200,
+                "y": 750,
+                "z": 7250
+              }
+            ],
+            "lo": [],
+            "dx": -60,
+            "dy": -0,
+            "dz": 0
+          },
+          {
+            "vien": [
+              {
+                "x": -200,
+                "y": 5250,
+                "z": 1500
+              },
+              {
+                "x": -200,
+                "y": 6300,
+                "z": 1500
+              },
+              {
+                "x": -200,
+                "y": 6300,
+                "z": 7250
+              },
+              {
+                "x": -200,
+                "y": 5250,
+                "z": 7250
+              }
+            ],
+            "lo": [],
+            "dx": -60,
+            "dy": -0,
+            "dz": 0
+          },
+          {
+            "vien": [
+              {
+                "x": -200,
+                "y": 6300,
+                "z": 6000
+              },
+              {
+                "x": -200,
+                "y": 11700,
+                "z": 6000
+              },
+              {
+                "x": -200,
+                "y": 11700,
+                "z": 7250
+              },
+              {
+                "x": -200,
+                "y": 6300,
+                "z": 7250
+              }
+            ],
+            "lo": [],
+            "dx": -60,
+            "dy": -0,
+            "dz": 0
+          },
+          {
+            "vien": [
+              {
+                "x": -200,
+                "y": 11700,
+                "z": 1500
+              },
+              {
+                "x": -200,
+                "y": 12000,
+                "z": 1500
+              },
+              {
+                "x": -200,
+                "y": 12000,
+                "z": 7250
+              },
+              {
+                "x": -200,
+                "y": 11700,
+                "z": 7250
+              }
+            ],
+            "lo": [],
+            "dx": -60,
+            "dy": -0,
+            "dz": 0
+          },
+          {
+            "vien": [
+              {
+                "x": -200,
+                "y": 12000,
+                "z": 1500
+              },
+              {
+                "x": -200,
+                "y": 12600,
+                "z": 1500
+              },
+              {
+                "x": -200,
+                "y": 12600,
+                "z": 7250
+              },
+              {
+                "x": -200,
+                "y": 12000,
+                "z": 7250
+              }
+            ],
+            "lo": [],
+            "dx": -60,
+            "dy": -0,
+            "dz": 0
+          },
+          {
+            "vien": [
+              {
+                "x": -200,
+                "y": 12600,
+                "z": 4500
+              },
+              {
+                "x": -200,
+                "y": 17400,
+                "z": 4500
+              },
+              {
+                "x": -200,
+                "y": 17400,
+                "z": 5100
+              },
+              {
+                "x": -200,
+                "y": 12600,
+                "z": 5100
+              }
+            ],
+            "lo": [],
+            "dx": -60,
+            "dy": -0,
+            "dz": 0
+          },
+          {
+            "vien": [
+              {
+                "x": -200,
+                "y": 12600,
+                "z": 6650
+              },
+              {
+                "x": -200,
+                "y": 17400,
+                "z": 6650
+              },
+              {
+                "x": -200,
+                "y": 17400,
+                "z": 7250
+              },
+              {
+                "x": -200,
+                "y": 12600,
+                "z": 7250
+              }
+            ],
+            "lo": [],
+            "dx": -60,
+            "dy": -0,
+            "dz": 0
+          },
+          {
+            "vien": [
+              {
+                "x": -200,
+                "y": 17400,
+                "z": 1500
+              },
+              {
+                "x": -200,
+                "y": 18750,
+                "z": 1500
+              },
+              {
+                "x": -200,
+                "y": 18750,
+                "z": 7250
+              },
+              {
+                "x": -200,
+                "y": 17400,
+                "z": 7250
+              }
+            ],
+            "lo": [],
+            "dx": -60,
+            "dy": -0,
+            "dz": 0
+          },
+          {
+            "vien": [
+              {
+                "x": -200,
+                "y": 18750,
+                "z": 4500
+              },
+              {
+                "x": -200,
+                "y": 23250,
+                "z": 4500
+              },
+              {
+                "x": -200,
+                "y": 23250,
+                "z": 5100
+              },
+              {
+                "x": -200,
+                "y": 18750,
+                "z": 5100
+              }
+            ],
+            "lo": [],
+            "dx": -60,
+            "dy": -0,
+            "dz": 0
+          },
+          {
+            "vien": [
+              {
+                "x": -200,
+                "y": 18750,
+                "z": 6650
+              },
+              {
+                "x": -200,
+                "y": 23250,
+                "z": 6650
+              },
+              {
+                "x": -200,
+                "y": 23250,
+                "z": 7250
+              },
+              {
+                "x": -200,
+                "y": 18750,
+                "z": 7250
+              }
+            ],
+            "lo": [],
+            "dx": -60,
+            "dy": -0,
+            "dz": 0
+          },
+          {
+            "vien": [
+              {
+                "x": -200,
+                "y": 23250,
+                "z": 1500
+              },
+              {
+                "x": -200,
+                "y": 23500,
+                "z": 1500
+              },
+              {
+                "x": -200,
+                "y": 23500,
+                "z": 7250
+              },
+              {
+                "x": -200,
+                "y": 23250,
+                "z": 7250
+              }
+            ],
+            "lo": [],
+            "dx": -60,
+            "dy": -0,
+            "dz": 0
+          }
+        ]
+      },
+      {
+        "ma": "MATTIEN/KHUNG",
+        "ten": "Viền mặt tiền",
+        "nhom": "KT-MAT-TIEN",
+        "vatLieu": "NX Viền mặt tiền ốp alu",
+        "muc": "MÓNG (ĐÁY -1.500)",
+        "khoi": [
+          {
+            "vien": [
+              {
+                "x": -200,
+                "y": 0,
+                "z": -200
+              },
+              {
+                "x": -200,
+                "y": 670,
+                "z": -200
+              },
+              {
+                "x": -200,
+                "y": 670,
+                "z": 7250
+              },
+              {
+                "x": -200,
+                "y": 23500,
+                "z": 7250
+              },
+              {
+                "x": -200,
+                "y": 23500,
+                "z": 7800
+              },
+              {
+                "x": -200,
+                "y": 0,
+                "z": 7800
+              }
+            ],
+            "lo": [],
+            "dx": -400,
+            "dy": 0,
+            "dz": 0
+          }
+        ]
+      },
+      {
+        "ma": "MATTIEN/NAP-DO",
+        "ten": "Nắp đố vách kính",
+        "nhom": "KT-MAT-TIEN",
+        "vatLieu": "NX Nắp đố vách kính",
+        "muc": "MÓNG (ĐÁY -1.500)",
+        "khoi": [
+          {
+            "vien": [
+              {
+                "x": -260,
+                "y": 725,
+                "z": 0
+              },
+              {
+                "x": -260,
+                "y": 775,
+                "z": 0
+              },
+              {
+                "x": -260,
+                "y": 775,
+                "z": 1500
+              },
+              {
+                "x": -260,
+                "y": 725,
+                "z": 1500
+              }
+            ],
+            "lo": [],
+            "dx": -40,
+            "dy": 0,
+            "dz": 0
+          },
+          {
+            "vien": [
+              {
+                "x": -260,
+                "y": 725,
+                "z": 4500
+              },
+              {
+                "x": -260,
+                "y": 775,
+                "z": 4500
+              },
+              {
+                "x": -260,
+                "y": 775,
+                "z": 5100
+              },
+              {
+                "x": -260,
+                "y": 725,
+                "z": 5100
+              }
+            ],
+            "lo": [],
+            "dx": -40,
+            "dy": 0,
+            "dz": 0
+          },
+          {
+            "vien": [
+              {
+                "x": -260,
+                "y": 725,
+                "z": 6650
+              },
+              {
+                "x": -260,
+                "y": 775,
+                "z": 6650
+              },
+              {
+                "x": -260,
+                "y": 775,
+                "z": 7250
+              },
+              {
+                "x": -260,
+                "y": 725,
+                "z": 7250
+              }
+            ],
+            "lo": [],
+            "dx": -40,
+            "dy": 0,
+            "dz": 0
+          },
+          {
+            "vien": [
+              {
+                "x": -260,
+                "y": 1850,
+                "z": 0
+              },
+              {
+                "x": -260,
+                "y": 1900,
+                "z": 0
+              },
+              {
+                "x": -260,
+                "y": 1900,
+                "z": 1500
+              },
+              {
+                "x": -260,
+                "y": 1850,
+                "z": 1500
+              }
+            ],
+            "lo": [],
+            "dx": -40,
+            "dy": 0,
+            "dz": 0
+          },
+          {
+            "vien": [
+              {
+                "x": -260,
+                "y": 1850,
+                "z": 4500
+              },
+              {
+                "x": -260,
+                "y": 1900,
+                "z": 4500
+              },
+              {
+                "x": -260,
+                "y": 1900,
+                "z": 5100
+              },
+              {
+                "x": -260,
+                "y": 1850,
+                "z": 5100
+              }
+            ],
+            "lo": [],
+            "dx": -40,
+            "dy": 0,
+            "dz": 0
+          },
+          {
+            "vien": [
+              {
+                "x": -260,
+                "y": 1850,
+                "z": 6650
+              },
+              {
+                "x": -260,
+                "y": 1900,
+                "z": 6650
+              },
+              {
+                "x": -260,
+                "y": 1900,
+                "z": 7250
+              },
+              {
+                "x": -260,
+                "y": 1850,
+                "z": 7250
+              }
+            ],
+            "lo": [],
+            "dx": -40,
+            "dy": 0,
+            "dz": 0
+          },
+          {
+            "vien": [
+              {
+                "x": -260,
+                "y": 2975,
+                "z": 0
+              },
+              {
+                "x": -260,
+                "y": 3025,
+                "z": 0
+              },
+              {
+                "x": -260,
+                "y": 3025,
+                "z": 1500
+              },
+              {
+                "x": -260,
+                "y": 2975,
+                "z": 1500
+              }
+            ],
+            "lo": [],
+            "dx": -40,
+            "dy": 0,
+            "dz": 0
+          },
+          {
+            "vien": [
+              {
+                "x": -260,
+                "y": 2975,
+                "z": 4500
+              },
+              {
+                "x": -260,
+                "y": 3025,
+                "z": 4500
+              },
+              {
+                "x": -260,
+                "y": 3025,
+                "z": 5100
+              },
+              {
+                "x": -260,
+                "y": 2975,
+                "z": 5100
+              }
+            ],
+            "lo": [],
+            "dx": -40,
+            "dy": 0,
+            "dz": 0
+          },
+          {
+            "vien": [
+              {
+                "x": -260,
+                "y": 2975,
+                "z": 6650
+              },
+              {
+                "x": -260,
+                "y": 3025,
+                "z": 6650
+              },
+              {
+                "x": -260,
+                "y": 3025,
+                "z": 7250
+              },
+              {
+                "x": -260,
+                "y": 2975,
+                "z": 7250
+              }
+            ],
+            "lo": [],
+            "dx": -40,
+            "dy": 0,
+            "dz": 0
+          },
+          {
+            "vien": [
+              {
+                "x": -260,
+                "y": 4100,
+                "z": 0
+              },
+              {
+                "x": -260,
+                "y": 4150,
+                "z": 0
+              },
+              {
+                "x": -260,
+                "y": 4150,
+                "z": 1500
+              },
+              {
+                "x": -260,
+                "y": 4100,
+                "z": 1500
+              }
+            ],
+            "lo": [],
+            "dx": -40,
+            "dy": 0,
+            "dz": 0
+          },
+          {
+            "vien": [
+              {
+                "x": -260,
+                "y": 4100,
+                "z": 4500
+              },
+              {
+                "x": -260,
+                "y": 4150,
+                "z": 4500
+              },
+              {
+                "x": -260,
+                "y": 4150,
+                "z": 5100
+              },
+              {
+                "x": -260,
+                "y": 4100,
+                "z": 5100
+              }
+            ],
+            "lo": [],
+            "dx": -40,
+            "dy": 0,
+            "dz": 0
+          },
+          {
+            "vien": [
+              {
+                "x": -260,
+                "y": 4100,
+                "z": 6650
+              },
+              {
+                "x": -260,
+                "y": 4150,
+                "z": 6650
+              },
+              {
+                "x": -260,
+                "y": 4150,
+                "z": 7250
+              },
+              {
+                "x": -260,
+                "y": 4100,
+                "z": 7250
+              }
+            ],
+            "lo": [],
+            "dx": -40,
+            "dy": 0,
+            "dz": 0
+          },
+          {
+            "vien": [
+              {
+                "x": -260,
+                "y": 5225,
+                "z": 0
+              },
+              {
+                "x": -260,
+                "y": 5275,
+                "z": 0
+              },
+              {
+                "x": -260,
+                "y": 5275,
+                "z": 1500
+              },
+              {
+                "x": -260,
+                "y": 5225,
+                "z": 1500
+              }
+            ],
+            "lo": [],
+            "dx": -40,
+            "dy": 0,
+            "dz": 0
+          },
+          {
+            "vien": [
+              {
+                "x": -260,
+                "y": 5225,
+                "z": 4500
+              },
+              {
+                "x": -260,
+                "y": 5275,
+                "z": 4500
+              },
+              {
+                "x": -260,
+                "y": 5275,
+                "z": 5100
+              },
+              {
+                "x": -260,
+                "y": 5225,
+                "z": 5100
+              }
+            ],
+            "lo": [],
+            "dx": -40,
+            "dy": 0,
+            "dz": 0
+          },
+          {
+            "vien": [
+              {
+                "x": -260,
+                "y": 5225,
+                "z": 6650
+              },
+              {
+                "x": -260,
+                "y": 5275,
+                "z": 6650
+              },
+              {
+                "x": -260,
+                "y": 5275,
+                "z": 7250
+              },
+              {
+                "x": -260,
+                "y": 5225,
+                "z": 7250
+              }
+            ],
+            "lo": [],
+            "dx": -40,
+            "dy": 0,
+            "dz": 0
+          },
+          {
+            "vien": [
+              {
+                "x": -260,
+                "y": 12575,
+                "z": 0
+              },
+              {
+                "x": -260,
+                "y": 12625,
+                "z": 0
+              },
+              {
+                "x": -260,
+                "y": 12625,
+                "z": 1500
+              },
+              {
+                "x": -260,
+                "y": 12575,
+                "z": 1500
+              }
+            ],
+            "lo": [],
+            "dx": -40,
+            "dy": 0,
+            "dz": 0
+          },
+          {
+            "vien": [
+              {
+                "x": -260,
+                "y": 12575,
+                "z": 4500
+              },
+              {
+                "x": -260,
+                "y": 12625,
+                "z": 4500
+              },
+              {
+                "x": -260,
+                "y": 12625,
+                "z": 5100
+              },
+              {
+                "x": -260,
+                "y": 12575,
+                "z": 5100
+              }
+            ],
+            "lo": [],
+            "dx": -40,
+            "dy": 0,
+            "dz": 0
+          },
+          {
+            "vien": [
+              {
+                "x": -260,
+                "y": 12575,
+                "z": 6650
+              },
+              {
+                "x": -260,
+                "y": 12625,
+                "z": 6650
+              },
+              {
+                "x": -260,
+                "y": 12625,
+                "z": 7250
+              },
+              {
+                "x": -260,
+                "y": 12575,
+                "z": 7250
+              }
+            ],
+            "lo": [],
+            "dx": -40,
+            "dy": 0,
+            "dz": 0
+          },
+          {
+            "vien": [
+              {
+                "x": -260,
+                "y": 13775,
+                "z": 0
+              },
+              {
+                "x": -260,
+                "y": 13825,
+                "z": 0
+              },
+              {
+                "x": -260,
+                "y": 13825,
+                "z": 1500
+              },
+              {
+                "x": -260,
+                "y": 13775,
+                "z": 1500
+              }
+            ],
+            "lo": [],
+            "dx": -40,
+            "dy": 0,
+            "dz": 0
+          },
+          {
+            "vien": [
+              {
+                "x": -260,
+                "y": 13775,
+                "z": 4500
+              },
+              {
+                "x": -260,
+                "y": 13825,
+                "z": 4500
+              },
+              {
+                "x": -260,
+                "y": 13825,
+                "z": 5100
+              },
+              {
+                "x": -260,
+                "y": 13775,
+                "z": 5100
+              }
+            ],
+            "lo": [],
+            "dx": -40,
+            "dy": 0,
+            "dz": 0
+          },
+          {
+            "vien": [
+              {
+                "x": -260,
+                "y": 13775,
+                "z": 6650
+              },
+              {
+                "x": -260,
+                "y": 13825,
+                "z": 6650
+              },
+              {
+                "x": -260,
+                "y": 13825,
+                "z": 7250
+              },
+              {
+                "x": -260,
+                "y": 13775,
+                "z": 7250
+              }
+            ],
+            "lo": [],
+            "dx": -40,
+            "dy": 0,
+            "dz": 0
+          },
+          {
+            "vien": [
+              {
+                "x": -260,
+                "y": 14975,
+                "z": 0
+              },
+              {
+                "x": -260,
+                "y": 15025,
+                "z": 0
+              },
+              {
+                "x": -260,
+                "y": 15025,
+                "z": 1500
+              },
+              {
+                "x": -260,
+                "y": 14975,
+                "z": 1500
+              }
+            ],
+            "lo": [],
+            "dx": -40,
+            "dy": 0,
+            "dz": 0
+          },
+          {
+            "vien": [
+              {
+                "x": -260,
+                "y": 14975,
+                "z": 4500
+              },
+              {
+                "x": -260,
+                "y": 15025,
+                "z": 4500
+              },
+              {
+                "x": -260,
+                "y": 15025,
+                "z": 5100
+              },
+              {
+                "x": -260,
+                "y": 14975,
+                "z": 5100
+              }
+            ],
+            "lo": [],
+            "dx": -40,
+            "dy": 0,
+            "dz": 0
+          },
+          {
+            "vien": [
+              {
+                "x": -260,
+                "y": 14975,
+                "z": 6650
+              },
+              {
+                "x": -260,
+                "y": 15025,
+                "z": 6650
+              },
+              {
+                "x": -260,
+                "y": 15025,
+                "z": 7250
+              },
+              {
+                "x": -260,
+                "y": 14975,
+                "z": 7250
+              }
+            ],
+            "lo": [],
+            "dx": -40,
+            "dy": 0,
+            "dz": 0
+          },
+          {
+            "vien": [
+              {
+                "x": -260,
+                "y": 16175,
+                "z": 0
+              },
+              {
+                "x": -260,
+                "y": 16225,
+                "z": 0
+              },
+              {
+                "x": -260,
+                "y": 16225,
+                "z": 1500
+              },
+              {
+                "x": -260,
+                "y": 16175,
+                "z": 1500
+              }
+            ],
+            "lo": [],
+            "dx": -40,
+            "dy": 0,
+            "dz": 0
+          },
+          {
+            "vien": [
+              {
+                "x": -260,
+                "y": 16175,
+                "z": 4500
+              },
+              {
+                "x": -260,
+                "y": 16225,
+                "z": 4500
+              },
+              {
+                "x": -260,
+                "y": 16225,
+                "z": 5100
+              },
+              {
+                "x": -260,
+                "y": 16175,
+                "z": 5100
+              }
+            ],
+            "lo": [],
+            "dx": -40,
+            "dy": 0,
+            "dz": 0
+          },
+          {
+            "vien": [
+              {
+                "x": -260,
+                "y": 16175,
+                "z": 6650
+              },
+              {
+                "x": -260,
+                "y": 16225,
+                "z": 6650
+              },
+              {
+                "x": -260,
+                "y": 16225,
+                "z": 7250
+              },
+              {
+                "x": -260,
+                "y": 16175,
+                "z": 7250
+              }
+            ],
+            "lo": [],
+            "dx": -40,
+            "dy": 0,
+            "dz": 0
+          },
+          {
+            "vien": [
+              {
+                "x": -260,
+                "y": 17375,
+                "z": 0
+              },
+              {
+                "x": -260,
+                "y": 17425,
+                "z": 0
+              },
+              {
+                "x": -260,
+                "y": 17425,
+                "z": 1500
+              },
+              {
+                "x": -260,
+                "y": 17375,
+                "z": 1500
+              }
+            ],
+            "lo": [],
+            "dx": -40,
+            "dy": 0,
+            "dz": 0
+          },
+          {
+            "vien": [
+              {
+                "x": -260,
+                "y": 17375,
+                "z": 4500
+              },
+              {
+                "x": -260,
+                "y": 17425,
+                "z": 4500
+              },
+              {
+                "x": -260,
+                "y": 17425,
+                "z": 5100
+              },
+              {
+                "x": -260,
+                "y": 17375,
+                "z": 5100
+              }
+            ],
+            "lo": [],
+            "dx": -40,
+            "dy": 0,
+            "dz": 0
+          },
+          {
+            "vien": [
+              {
+                "x": -260,
+                "y": 17375,
+                "z": 6650
+              },
+              {
+                "x": -260,
+                "y": 17425,
+                "z": 6650
+              },
+              {
+                "x": -260,
+                "y": 17425,
+                "z": 7250
+              },
+              {
+                "x": -260,
+                "y": 17375,
+                "z": 7250
+              }
+            ],
+            "lo": [],
+            "dx": -40,
+            "dy": 0,
+            "dz": 0
+          },
+          {
+            "vien": [
+              {
+                "x": -260,
+                "y": 18725,
+                "z": 0
+              },
+              {
+                "x": -260,
+                "y": 18775,
+                "z": 0
+              },
+              {
+                "x": -260,
+                "y": 18775,
+                "z": 1500
+              },
+              {
+                "x": -260,
+                "y": 18725,
+                "z": 1500
+              }
+            ],
+            "lo": [],
+            "dx": -40,
+            "dy": 0,
+            "dz": 0
+          },
+          {
+            "vien": [
+              {
+                "x": -260,
+                "y": 18725,
+                "z": 4500
+              },
+              {
+                "x": -260,
+                "y": 18775,
+                "z": 4500
+              },
+              {
+                "x": -260,
+                "y": 18775,
+                "z": 5100
+              },
+              {
+                "x": -260,
+                "y": 18725,
+                "z": 5100
+              }
+            ],
+            "lo": [],
+            "dx": -40,
+            "dy": 0,
+            "dz": 0
+          },
+          {
+            "vien": [
+              {
+                "x": -260,
+                "y": 18725,
+                "z": 6650
+              },
+              {
+                "x": -260,
+                "y": 18775,
+                "z": 6650
+              },
+              {
+                "x": -260,
+                "y": 18775,
+                "z": 7250
+              },
+              {
+                "x": -260,
+                "y": 18725,
+                "z": 7250
+              }
+            ],
+            "lo": [],
+            "dx": -40,
+            "dy": 0,
+            "dz": 0
+          },
+          {
+            "vien": [
+              {
+                "x": -260,
+                "y": 19850,
+                "z": 0
+              },
+              {
+                "x": -260,
+                "y": 19900,
+                "z": 0
+              },
+              {
+                "x": -260,
+                "y": 19900,
+                "z": 1500
+              },
+              {
+                "x": -260,
+                "y": 19850,
+                "z": 1500
+              }
+            ],
+            "lo": [],
+            "dx": -40,
+            "dy": 0,
+            "dz": 0
+          },
+          {
+            "vien": [
+              {
+                "x": -260,
+                "y": 19850,
+                "z": 4500
+              },
+              {
+                "x": -260,
+                "y": 19900,
+                "z": 4500
+              },
+              {
+                "x": -260,
+                "y": 19900,
+                "z": 5100
+              },
+              {
+                "x": -260,
+                "y": 19850,
+                "z": 5100
+              }
+            ],
+            "lo": [],
+            "dx": -40,
+            "dy": 0,
+            "dz": 0
+          },
+          {
+            "vien": [
+              {
+                "x": -260,
+                "y": 19850,
+                "z": 6650
+              },
+              {
+                "x": -260,
+                "y": 19900,
+                "z": 6650
+              },
+              {
+                "x": -260,
+                "y": 19900,
+                "z": 7250
+              },
+              {
+                "x": -260,
+                "y": 19850,
+                "z": 7250
+              }
+            ],
+            "lo": [],
+            "dx": -40,
+            "dy": 0,
+            "dz": 0
+          },
+          {
+            "vien": [
+              {
+                "x": -260,
+                "y": 20975,
+                "z": 0
+              },
+              {
+                "x": -260,
+                "y": 21025,
+                "z": 0
+              },
+              {
+                "x": -260,
+                "y": 21025,
+                "z": 1500
+              },
+              {
+                "x": -260,
+                "y": 20975,
+                "z": 1500
+              }
+            ],
+            "lo": [],
+            "dx": -40,
+            "dy": 0,
+            "dz": 0
+          },
+          {
+            "vien": [
+              {
+                "x": -260,
+                "y": 20975,
+                "z": 4500
+              },
+              {
+                "x": -260,
+                "y": 21025,
+                "z": 4500
+              },
+              {
+                "x": -260,
+                "y": 21025,
+                "z": 5100
+              },
+              {
+                "x": -260,
+                "y": 20975,
+                "z": 5100
+              }
+            ],
+            "lo": [],
+            "dx": -40,
+            "dy": 0,
+            "dz": 0
+          },
+          {
+            "vien": [
+              {
+                "x": -260,
+                "y": 20975,
+                "z": 6650
+              },
+              {
+                "x": -260,
+                "y": 21025,
+                "z": 6650
+              },
+              {
+                "x": -260,
+                "y": 21025,
+                "z": 7250
+              },
+              {
+                "x": -260,
+                "y": 20975,
+                "z": 7250
+              }
+            ],
+            "lo": [],
+            "dx": -40,
+            "dy": 0,
+            "dz": 0
+          },
+          {
+            "vien": [
+              {
+                "x": -260,
+                "y": 22100,
+                "z": 0
+              },
+              {
+                "x": -260,
+                "y": 22150,
+                "z": 0
+              },
+              {
+                "x": -260,
+                "y": 22150,
+                "z": 1500
+              },
+              {
+                "x": -260,
+                "y": 22100,
+                "z": 1500
+              }
+            ],
+            "lo": [],
+            "dx": -40,
+            "dy": 0,
+            "dz": 0
+          },
+          {
+            "vien": [
+              {
+                "x": -260,
+                "y": 22100,
+                "z": 4500
+              },
+              {
+                "x": -260,
+                "y": 22150,
+                "z": 4500
+              },
+              {
+                "x": -260,
+                "y": 22150,
+                "z": 5100
+              },
+              {
+                "x": -260,
+                "y": 22100,
+                "z": 5100
+              }
+            ],
+            "lo": [],
+            "dx": -40,
+            "dy": 0,
+            "dz": 0
+          },
+          {
+            "vien": [
+              {
+                "x": -260,
+                "y": 22100,
+                "z": 6650
+              },
+              {
+                "x": -260,
+                "y": 22150,
+                "z": 6650
+              },
+              {
+                "x": -260,
+                "y": 22150,
+                "z": 7250
+              },
+              {
+                "x": -260,
+                "y": 22100,
+                "z": 7250
+              }
+            ],
+            "lo": [],
+            "dx": -40,
+            "dy": 0,
+            "dz": 0
+          },
+          {
+            "vien": [
+              {
+                "x": -260,
+                "y": 23225,
+                "z": 0
+              },
+              {
+                "x": -260,
+                "y": 23275,
+                "z": 0
+              },
+              {
+                "x": -260,
+                "y": 23275,
+                "z": 1500
+              },
+              {
+                "x": -260,
+                "y": 23225,
+                "z": 1500
+              }
+            ],
+            "lo": [],
+            "dx": -40,
+            "dy": 0,
+            "dz": 0
+          },
+          {
+            "vien": [
+              {
+                "x": -260,
+                "y": 23225,
+                "z": 4500
+              },
+              {
+                "x": -260,
+                "y": 23275,
+                "z": 4500
+              },
+              {
+                "x": -260,
+                "y": 23275,
+                "z": 5100
+              },
+              {
+                "x": -260,
+                "y": 23225,
+                "z": 5100
+              }
+            ],
+            "lo": [],
+            "dx": -40,
+            "dy": 0,
+            "dz": 0
+          },
+          {
+            "vien": [
+              {
+                "x": -260,
+                "y": 23225,
+                "z": 6650
+              },
+              {
+                "x": -260,
+                "y": 23275,
+                "z": 6650
+              },
+              {
+                "x": -260,
+                "y": 23275,
+                "z": 7250
+              },
+              {
+                "x": -260,
+                "y": 23225,
+                "z": 7250
+              }
+            ],
+            "lo": [],
+            "dx": -40,
+            "dy": 0,
+            "dz": 0
+          },
+          {
+            "vien": [
+              {
+                "x": -260,
+                "y": 5250,
+                "z": 1475
+              },
+              {
+                "x": -260,
+                "y": 6300,
+                "z": 1475
+              },
+              {
+                "x": -260,
+                "y": 6300,
+                "z": 1525
+              },
+              {
+                "x": -260,
+                "y": 5250,
+                "z": 1525
+              }
+            ],
+            "lo": [],
+            "dx": -40,
+            "dy": 0,
+            "dz": 0
+          },
+          {
+            "vien": [
+              {
+                "x": -260,
+                "y": 17400,
+                "z": 1475
+              },
+              {
+                "x": -260,
+                "y": 18750,
+                "z": 1475
+              },
+              {
+                "x": -260,
+                "y": 18750,
+                "z": 1525
+              },
+              {
+                "x": -260,
+                "y": 17400,
+                "z": 1525
+              }
+            ],
+            "lo": [],
+            "dx": -40,
+            "dy": 0,
+            "dz": 0
+          },
+          {
+            "vien": [
+              {
+                "x": -260,
+                "y": 23250,
+                "z": 1475
+              },
+              {
+                "x": -260,
+                "y": 23500,
+                "z": 1475
+              },
+              {
+                "x": -260,
+                "y": 23500,
+                "z": 1525
+              },
+              {
+                "x": -260,
+                "y": 23250,
+                "z": 1525
+              }
+            ],
+            "lo": [],
+            "dx": -40,
+            "dy": 0,
+            "dz": 0
+          },
+          {
+            "vien": [
+              {
+                "x": -260,
+                "y": 5250,
+                "z": 3575
+              },
+              {
+                "x": -260,
+                "y": 6300,
+                "z": 3575
+              },
+              {
+                "x": -260,
+                "y": 6300,
+                "z": 3625
+              },
+              {
+                "x": -260,
+                "y": 5250,
+                "z": 3625
+              }
+            ],
+            "lo": [],
+            "dx": -40,
+            "dy": 0,
+            "dz": 0
+          },
+          {
+            "vien": [
+              {
+                "x": -260,
+                "y": 17400,
+                "z": 3575
+              },
+              {
+                "x": -260,
+                "y": 18750,
+                "z": 3575
+              },
+              {
+                "x": -260,
+                "y": 18750,
+                "z": 3625
+              },
+              {
+                "x": -260,
+                "y": 17400,
+                "z": 3625
+              }
+            ],
+            "lo": [],
+            "dx": -40,
+            "dy": 0,
+            "dz": 0
+          },
+          {
+            "vien": [
+              {
+                "x": -260,
+                "y": 23250,
+                "z": 3575
+              },
+              {
+                "x": -260,
+                "y": 23500,
+                "z": 3575
+              },
+              {
+                "x": -260,
+                "y": 23500,
+                "z": 3625
+              },
+              {
+                "x": -260,
+                "y": 23250,
+                "z": 3625
+              }
+            ],
+            "lo": [],
+            "dx": -40,
+            "dy": 0,
+            "dz": 0
+          },
+          {
+            "vien": [
+              {
+                "x": -260,
+                "y": 5250,
+                "z": 4475
+              },
+              {
+                "x": -260,
+                "y": 6300,
+                "z": 4475
+              },
+              {
+                "x": -260,
+                "y": 6300,
+                "z": 4525
+              },
+              {
+                "x": -260,
+                "y": 5250,
+                "z": 4525
+              }
+            ],
+            "lo": [],
+            "dx": -40,
+            "dy": 0,
+            "dz": 0
+          },
+          {
+            "vien": [
+              {
+                "x": -260,
+                "y": 17400,
+                "z": 4475
+              },
+              {
+                "x": -260,
+                "y": 18750,
+                "z": 4475
+              },
+              {
+                "x": -260,
+                "y": 18750,
+                "z": 4525
+              },
+              {
+                "x": -260,
+                "y": 17400,
+                "z": 4525
+              }
+            ],
+            "lo": [],
+            "dx": -40,
+            "dy": 0,
+            "dz": 0
+          },
+          {
+            "vien": [
+              {
+                "x": -260,
+                "y": 23250,
+                "z": 4475
+              },
+              {
+                "x": -260,
+                "y": 23500,
+                "z": 4475
+              },
+              {
+                "x": -260,
+                "y": 23500,
+                "z": 4525
+              },
+              {
+                "x": -260,
+                "y": 23250,
+                "z": 4525
+              }
+            ],
+            "lo": [],
+            "dx": -40,
+            "dy": 0,
+            "dz": 0
+          },
+          {
+            "vien": [
+              {
+                "x": -260,
+                "y": 5250,
+                "z": 5075
+              },
+              {
+                "x": -260,
+                "y": 6300,
+                "z": 5075
+              },
+              {
+                "x": -260,
+                "y": 6300,
+                "z": 5125
+              },
+              {
+                "x": -260,
+                "y": 5250,
+                "z": 5125
+              }
+            ],
+            "lo": [],
+            "dx": -40,
+            "dy": 0,
+            "dz": 0
+          },
+          {
+            "vien": [
+              {
+                "x": -260,
+                "y": 17400,
+                "z": 5075
+              },
+              {
+                "x": -260,
+                "y": 18750,
+                "z": 5075
+              },
+              {
+                "x": -260,
+                "y": 18750,
+                "z": 5125
+              },
+              {
+                "x": -260,
+                "y": 17400,
+                "z": 5125
+              }
+            ],
+            "lo": [],
+            "dx": -40,
+            "dy": 0,
+            "dz": 0
+          },
+          {
+            "vien": [
+              {
+                "x": -260,
+                "y": 23250,
+                "z": 5075
+              },
+              {
+                "x": -260,
+                "y": 23500,
+                "z": 5075
+              },
+              {
+                "x": -260,
+                "y": 23500,
+                "z": 5125
+              },
+              {
+                "x": -260,
+                "y": 23250,
+                "z": 5125
+              }
+            ],
+            "lo": [],
+            "dx": -40,
+            "dy": 0,
+            "dz": 0
+          },
+          {
+            "vien": [
+              {
+                "x": -260,
+                "y": 5250,
+                "z": 6625
+              },
+              {
+                "x": -260,
+                "y": 11800,
+                "z": 6625
+              },
+              {
+                "x": -260,
+                "y": 11800,
+                "z": 6675
+              },
+              {
+                "x": -260,
+                "y": 5250,
+                "z": 6675
+              }
+            ],
+            "lo": [],
+            "dx": -40,
+            "dy": 0,
+            "dz": 0
+          },
+          {
+            "vien": [
+              {
+                "x": -260,
+                "y": 17400,
+                "z": 6625
+              },
+              {
+                "x": -260,
+                "y": 18750,
+                "z": 6625
+              },
+              {
+                "x": -260,
+                "y": 18750,
+                "z": 6675
+              },
+              {
+                "x": -260,
+                "y": 17400,
+                "z": 6675
+              }
+            ],
+            "lo": [],
+            "dx": -40,
+            "dy": 0,
+            "dz": 0
+          },
+          {
+            "vien": [
+              {
+                "x": -260,
+                "y": 23250,
+                "z": 6625
+              },
+              {
+                "x": -260,
+                "y": 23500,
+                "z": 6625
+              },
+              {
+                "x": -260,
+                "y": 23500,
+                "z": 6675
+              },
+              {
+                "x": -260,
+                "y": 23250,
+                "z": 6675
+              }
+            ],
+            "lo": [],
+            "dx": -40,
+            "dy": 0,
+            "dz": 0
+          }
+        ]
+      },
+      {
+        "ma": "MATTIEN/TRU",
+        "ten": "Trụ ốp đá",
+        "nhom": "KT-MAT-TIEN",
+        "vatLieu": "NX Đá ốp trụ",
+        "muc": "MÓNG (ĐÁY -1.500)",
+        "khoi": [
+          {
+            "vien": [
+              {
+                "x": -200,
+                "y": 11800,
+                "z": -200
+              },
+              {
+                "x": -200,
+                "y": 12500,
+                "z": -200
+              },
+              {
+                "x": -200,
+                "y": 12500,
+                "z": 7190
+              },
+              {
+                "x": -200,
+                "y": 11800,
+                "z": 7190
+              }
+            ],
+            "lo": [],
+            "dx": -900,
+            "dy": 0,
+            "dz": 0
+          }
+        ]
+      },
+      {
+        "ma": "MATTIEN/LOGO",
+        "ten": "Logo mặt tiền (thay bằng logo công ty)",
+        "nhom": "KT-MAT-TIEN",
+        "vatLieu": "NX Diềm, nẹp viền tôn",
+        "muc": "MÓNG (ĐÁY -1.500)",
+        "khoi": [
+          {
+            "vien": [
+              {
+                "x": -225,
+                "y": 12749.91,
+                "z": 8602.78
+              },
+              {
+                "x": -225,
+                "y": 13096.32,
+                "z": 8802.78
+              },
+              {
+                "x": -225,
+                "y": 13442.73,
+                "z": 8602.78
+              },
+              {
+                "x": -225,
+                "y": 13442.73,
+                "z": 8202.78
+              },
+              {
+                "x": -225,
+                "y": 13096.32,
+                "z": 8002.78
+              },
+              {
+                "x": -225,
+                "y": 12749.91,
+                "z": 8202.78
+              }
+            ],
+            "lo": [
+              [
+                {
+                  "x": -225,
+                  "y": 12846.9,
+                  "z": 8546.78
+                },
+                {
+                  "x": -225,
+                  "y": 13096.32,
+                  "z": 8690.78
+                },
+                {
+                  "x": -225,
+                  "y": 13345.74,
+                  "z": 8546.78
+                },
+                {
+                  "x": -225,
+                  "y": 13345.74,
+                  "z": 8258.78
+                },
+                {
+                  "x": -225,
+                  "y": 13096.32,
+                  "z": 8114.78
+                },
+                {
+                  "x": -225,
+                  "y": 12846.9,
+                  "z": 8258.78
+                }
+              ]
+            ],
+            "dx": -80,
+            "dy": 0,
+            "dz": 0
+          },
+          {
+            "vien": [
+              {
+                "x": -225,
+                "y": 12957.76,
+                "z": 8482.78
+              },
+              {
+                "x": -225,
+                "y": 13096.32,
+                "z": 8562.78
+              },
+              {
+                "x": -225,
+                "y": 13234.88,
+                "z": 8482.78
+              },
+              {
+                "x": -225,
+                "y": 13234.88,
+                "z": 8322.78
+              },
+              {
+                "x": -225,
+                "y": 13096.32,
+                "z": 8242.78
+              },
+              {
+                "x": -225,
+                "y": 12957.76,
+                "z": 8322.78
+              }
+            ],
+            "lo": [],
+            "dx": -80,
+            "dy": 0,
+            "dz": 0
+          },
+          {
+            "vien": [
+              {
+                "x": -225,
+                "y": 12508.32,
+                "z": 8114.78
+              },
+              {
+                "x": -225,
+                "y": 12093.6,
+                "z": 8114.78
+              },
+              {
+                "x": -225,
+                "y": 12093.6,
+                "z": 8212.7
+              },
+              {
+                "x": -225,
+                "y": 12410.4,
+                "z": 8212.7
+              },
+              {
+                "x": -225,
+                "y": 12410.4,
+                "z": 8690.78
+              },
+              {
+                "x": -225,
+                "y": 12508.32,
+                "z": 8690.78
+              }
+            ],
+            "lo": [],
+            "dx": -80,
+            "dy": 0,
+            "dz": 0
+          },
+          {
+            "vien": [
+              {
+                "x": -225,
+                "y": 11580.96,
+                "z": 8494.94
+              },
+              {
+                "x": -225,
+                "y": 11587.63,
+                "z": 8545.63
+              },
+              {
+                "x": -225,
+                "y": 11607.2,
+                "z": 8592.86
+              },
+              {
+                "x": -225,
+                "y": 11638.32,
+                "z": 8633.42
+              },
+              {
+                "x": -225,
+                "y": 11678.88,
+                "z": 8664.55
+              },
+              {
+                "x": -225,
+                "y": 11726.11,
+                "z": 8684.11
+              },
+              {
+                "x": -225,
+                "y": 11776.8,
+                "z": 8690.78
+              },
+              {
+                "x": -225,
+                "y": 11799.84,
+                "z": 8690.78
+              },
+              {
+                "x": -225,
+                "y": 11850.53,
+                "z": 8684.11
+              },
+              {
+                "x": -225,
+                "y": 11897.76,
+                "z": 8664.55
+              },
+              {
+                "x": -225,
+                "y": 11938.32,
+                "z": 8633.42
+              },
+              {
+                "x": -225,
+                "y": 11969.44,
+                "z": 8592.86
+              },
+              {
+                "x": -225,
+                "y": 11989.01,
+                "z": 8545.63
+              },
+              {
+                "x": -225,
+                "y": 11995.68,
+                "z": 8494.94
+              },
+              {
+                "x": -225,
+                "y": 11995.68,
+                "z": 8310.62
+              },
+              {
+                "x": -225,
+                "y": 11989.01,
+                "z": 8259.94
+              },
+              {
+                "x": -225,
+                "y": 11969.44,
+                "z": 8212.7
+              },
+              {
+                "x": -225,
+                "y": 11938.32,
+                "z": 8172.14
+              },
+              {
+                "x": -225,
+                "y": 11897.76,
+                "z": 8141.02
+              },
+              {
+                "x": -225,
+                "y": 11850.53,
+                "z": 8121.46
+              },
+              {
+                "x": -225,
+                "y": 11799.84,
+                "z": 8114.78
+              },
+              {
+                "x": -225,
+                "y": 11776.8,
+                "z": 8114.78
+              },
+              {
+                "x": -225,
+                "y": 11726.11,
+                "z": 8121.46
+              },
+              {
+                "x": -225,
+                "y": 11678.88,
+                "z": 8141.02
+              },
+              {
+                "x": -225,
+                "y": 11638.32,
+                "z": 8172.14
+              },
+              {
+                "x": -225,
+                "y": 11607.2,
+                "z": 8212.7
+              },
+              {
+                "x": -225,
+                "y": 11587.63,
+                "z": 8259.94
+              },
+              {
+                "x": -225,
+                "y": 11580.96,
+                "z": 8310.62
+              }
+            ],
+            "lo": [
+              [
+                {
+                  "x": -225,
+                  "y": 11678.88,
+                  "z": 8489.18
+                },
+                {
+                  "x": -225,
+                  "y": 11682.41,
+                  "z": 8516.02
+                },
+                {
+                  "x": -225,
+                  "y": 11692.77,
+                  "z": 8541.02
+                },
+                {
+                  "x": -225,
+                  "y": 11709.25,
+                  "z": 8562.5
+                },
+                {
+                  "x": -225,
+                  "y": 11730.72,
+                  "z": 8578.97
+                },
+                {
+                  "x": -225,
+                  "y": 11755.73,
+                  "z": 8589.33
+                },
+                {
+                  "x": -225,
+                  "y": 11782.56,
+                  "z": 8592.86
+                },
+                {
+                  "x": -225,
+                  "y": 11794.08,
+                  "z": 8592.86
+                },
+                {
+                  "x": -225,
+                  "y": 11820.91,
+                  "z": 8589.33
+                },
+                {
+                  "x": -225,
+                  "y": 11845.92,
+                  "z": 8578.97
+                },
+                {
+                  "x": -225,
+                  "y": 11867.39,
+                  "z": 8562.5
+                },
+                {
+                  "x": -225,
+                  "y": 11883.87,
+                  "z": 8541.02
+                },
+                {
+                  "x": -225,
+                  "y": 11894.23,
+                  "z": 8516.02
+                },
+                {
+                  "x": -225,
+                  "y": 11897.76,
+                  "z": 8489.18
+                },
+                {
+                  "x": -225,
+                  "y": 11897.76,
+                  "z": 8316.38
+                },
+                {
+                  "x": -225,
+                  "y": 11894.23,
+                  "z": 8289.55
+                },
+                {
+                  "x": -225,
+                  "y": 11883.87,
+                  "z": 8264.54
+                },
+                {
+                  "x": -225,
+                  "y": 11867.39,
+                  "z": 8243.07
+                },
+                {
+                  "x": -225,
+                  "y": 11845.92,
+                  "z": 8226.59
+                },
+                {
+                  "x": -225,
+                  "y": 11820.91,
+                  "z": 8216.24
+                },
+                {
+                  "x": -225,
+                  "y": 11794.08,
+                  "z": 8212.7
+                },
+                {
+                  "x": -225,
+                  "y": 11782.56,
+                  "z": 8212.7
+                },
+                {
+                  "x": -225,
+                  "y": 11755.73,
+                  "z": 8216.24
+                },
+                {
+                  "x": -225,
+                  "y": 11730.72,
+                  "z": 8226.59
+                },
+                {
+                  "x": -225,
+                  "y": 11709.25,
+                  "z": 8243.07
+                },
+                {
+                  "x": -225,
+                  "y": 11692.77,
+                  "z": 8264.54
+                },
+                {
+                  "x": -225,
+                  "y": 11682.41,
+                  "z": 8289.55
+                },
+                {
+                  "x": -225,
+                  "y": 11678.88,
+                  "z": 8316.38
+                }
+              ]
+            ],
+            "dx": -80,
+            "dy": 0,
+            "dz": 0
+          },
+          {
+            "vien": [
+              {
+                "x": -225,
+                "y": 11076.98,
+                "z": 8552.54
+              },
+              {
+                "x": -225,
+                "y": 11093.3,
+                "z": 8590.65
+              },
+              {
+                "x": -225,
+                "y": 11117.27,
+                "z": 8624.46
+              },
+              {
+                "x": -225,
+                "y": 11147.81,
+                "z": 8652.48
+              },
+              {
+                "x": -225,
+                "y": 11183.57,
+                "z": 8673.44
+              },
+              {
+                "x": -225,
+                "y": 11222.94,
+                "z": 8686.4
+              },
+              {
+                "x": -225,
+                "y": 11264.16,
+                "z": 8690.78
+              },
+              {
+                "x": -225,
+                "y": 11287.2,
+                "z": 8690.78
+              },
+              {
+                "x": -225,
+                "y": 11337.89,
+                "z": 8684.11
+              },
+              {
+                "x": -225,
+                "y": 11385.12,
+                "z": 8664.55
+              },
+              {
+                "x": -225,
+                "y": 11425.68,
+                "z": 8633.42
+              },
+              {
+                "x": -225,
+                "y": 11456.8,
+                "z": 8592.86
+              },
+              {
+                "x": -225,
+                "y": 11476.37,
+                "z": 8545.63
+              },
+              {
+                "x": -225,
+                "y": 11483.04,
+                "z": 8494.94
+              },
+              {
+                "x": -225,
+                "y": 11483.04,
+                "z": 8310.62
+              },
+              {
+                "x": -225,
+                "y": 11476.37,
+                "z": 8259.94
+              },
+              {
+                "x": -225,
+                "y": 11456.8,
+                "z": 8212.7
+              },
+              {
+                "x": -225,
+                "y": 11425.68,
+                "z": 8172.14
+              },
+              {
+                "x": -225,
+                "y": 11385.12,
+                "z": 8141.02
+              },
+              {
+                "x": -225,
+                "y": 11337.89,
+                "z": 8121.46
+              },
+              {
+                "x": -225,
+                "y": 11287.2,
+                "z": 8114.78
+              },
+              {
+                "x": -225,
+                "y": 11264.16,
+                "z": 8114.78
+              },
+              {
+                "x": -225,
+                "y": 11213.47,
+                "z": 8121.46
+              },
+              {
+                "x": -225,
+                "y": 11166.24,
+                "z": 8141.02
+              },
+              {
+                "x": -225,
+                "y": 11125.68,
+                "z": 8172.14
+              },
+              {
+                "x": -225,
+                "y": 11094.56,
+                "z": 8212.7
+              },
+              {
+                "x": -225,
+                "y": 11074.99,
+                "z": 8259.94
+              },
+              {
+                "x": -225,
+                "y": 11068.32,
+                "z": 8310.62
+              },
+              {
+                "x": -225,
+                "y": 11068.32,
+                "z": 8425.82
+              },
+              {
+                "x": -225,
+                "y": 11275.68,
+                "z": 8425.82
+              },
+              {
+                "x": -225,
+                "y": 11275.68,
+                "z": 8337.7
+              },
+              {
+                "x": -225,
+                "y": 11166.24,
+                "z": 8337.7
+              },
+              {
+                "x": -225,
+                "y": 11166.24,
+                "z": 8316.38
+              },
+              {
+                "x": -225,
+                "y": 11169.77,
+                "z": 8289.55
+              },
+              {
+                "x": -225,
+                "y": 11180.13,
+                "z": 8264.54
+              },
+              {
+                "x": -225,
+                "y": 11196.61,
+                "z": 8243.07
+              },
+              {
+                "x": -225,
+                "y": 11218.08,
+                "z": 8226.59
+              },
+              {
+                "x": -225,
+                "y": 11243.09,
+                "z": 8216.24
+              },
+              {
+                "x": -225,
+                "y": 11269.92,
+                "z": 8212.7
+              },
+              {
+                "x": -225,
+                "y": 11281.44,
+                "z": 8212.7
+              },
+              {
+                "x": -225,
+                "y": 11308.27,
+                "z": 8216.24
+              },
+              {
+                "x": -225,
+                "y": 11333.28,
+                "z": 8226.59
+              },
+              {
+                "x": -225,
+                "y": 11354.75,
+                "z": 8243.07
+              },
+              {
+                "x": -225,
+                "y": 11371.23,
+                "z": 8264.54
+              },
+              {
+                "x": -225,
+                "y": 11381.59,
+                "z": 8289.55
+              },
+              {
+                "x": -225,
+                "y": 11385.12,
+                "z": 8316.38
+              },
+              {
+                "x": -225,
+                "y": 11385.12,
+                "z": 8489.18
+              },
+              {
+                "x": -225,
+                "y": 11381.59,
+                "z": 8516.02
+              },
+              {
+                "x": -225,
+                "y": 11371.23,
+                "z": 8541.02
+              },
+              {
+                "x": -225,
+                "y": 11354.75,
+                "z": 8562.5
+              },
+              {
+                "x": -225,
+                "y": 11333.28,
+                "z": 8578.97
+              },
+              {
+                "x": -225,
+                "y": 11308.27,
+                "z": 8589.33
+              },
+              {
+                "x": -225,
+                "y": 11281.44,
+                "z": 8592.86
+              },
+              {
+                "x": -225,
+                "y": 11269.92,
+                "z": 8592.86
+              },
+              {
+                "x": -225,
+                "y": 11243.09,
+                "z": 8589.33
+              },
+              {
+                "x": -225,
+                "y": 11218.08,
+                "z": 8578.97
+              },
+              {
+                "x": -225,
+                "y": 11196.61,
+                "z": 8562.5
+              },
+              {
+                "x": -225,
+                "y": 11166.24,
+                "z": 8552.54
+              }
+            ],
+            "lo": [],
+            "dx": -80,
+            "dy": 0,
+            "dz": 0
+          },
+          {
+            "vien": [
+              {
+                "x": -225,
+                "y": 10555.68,
+                "z": 8494.94
+              },
+              {
+                "x": -225,
+                "y": 10562.35,
+                "z": 8545.63
+              },
+              {
+                "x": -225,
+                "y": 10581.92,
+                "z": 8592.86
+              },
+              {
+                "x": -225,
+                "y": 10613.04,
+                "z": 8633.42
+              },
+              {
+                "x": -225,
+                "y": 10653.6,
+                "z": 8664.55
+              },
+              {
+                "x": -225,
+                "y": 10700.83,
+                "z": 8684.11
+              },
+              {
+                "x": -225,
+                "y": 10751.52,
+                "z": 8690.78
+              },
+              {
+                "x": -225,
+                "y": 10774.56,
+                "z": 8690.78
+              },
+              {
+                "x": -225,
+                "y": 10825.25,
+                "z": 8684.11
+              },
+              {
+                "x": -225,
+                "y": 10872.48,
+                "z": 8664.55
+              },
+              {
+                "x": -225,
+                "y": 10913.04,
+                "z": 8633.42
+              },
+              {
+                "x": -225,
+                "y": 10944.16,
+                "z": 8592.86
+              },
+              {
+                "x": -225,
+                "y": 10963.73,
+                "z": 8545.63
+              },
+              {
+                "x": -225,
+                "y": 10970.4,
+                "z": 8494.94
+              },
+              {
+                "x": -225,
+                "y": 10970.4,
+                "z": 8310.62
+              },
+              {
+                "x": -225,
+                "y": 10963.73,
+                "z": 8259.94
+              },
+              {
+                "x": -225,
+                "y": 10944.16,
+                "z": 8212.7
+              },
+              {
+                "x": -225,
+                "y": 10913.04,
+                "z": 8172.14
+              },
+              {
+                "x": -225,
+                "y": 10872.48,
+                "z": 8141.02
+              },
+              {
+                "x": -225,
+                "y": 10825.25,
+                "z": 8121.46
+              },
+              {
+                "x": -225,
+                "y": 10774.56,
+                "z": 8114.78
+              },
+              {
+                "x": -225,
+                "y": 10751.52,
+                "z": 8114.78
+              },
+              {
+                "x": -225,
+                "y": 10700.83,
+                "z": 8121.46
+              },
+              {
+                "x": -225,
+                "y": 10653.6,
+                "z": 8141.02
+              },
+              {
+                "x": -225,
+                "y": 10613.04,
+                "z": 8172.14
+              },
+              {
+                "x": -225,
+                "y": 10581.92,
+                "z": 8212.7
+              },
+              {
+                "x": -225,
+                "y": 10562.35,
+                "z": 8259.94
+              },
+              {
+                "x": -225,
+                "y": 10555.68,
+                "z": 8310.62
+              }
+            ],
+            "lo": [
+              [
+                {
+                  "x": -225,
+                  "y": 10653.6,
+                  "z": 8489.18
+                },
+                {
+                  "x": -225,
+                  "y": 10657.13,
+                  "z": 8516.02
+                },
+                {
+                  "x": -225,
+                  "y": 10667.49,
+                  "z": 8541.02
+                },
+                {
+                  "x": -225,
+                  "y": 10683.97,
+                  "z": 8562.5
+                },
+                {
+                  "x": -225,
+                  "y": 10705.44,
+                  "z": 8578.97
+                },
+                {
+                  "x": -225,
+                  "y": 10730.45,
+                  "z": 8589.33
+                },
+                {
+                  "x": -225,
+                  "y": 10757.28,
+                  "z": 8592.86
+                },
+                {
+                  "x": -225,
+                  "y": 10768.8,
+                  "z": 8592.86
+                },
+                {
+                  "x": -225,
+                  "y": 10795.63,
+                  "z": 8589.33
+                },
+                {
+                  "x": -225,
+                  "y": 10820.64,
+                  "z": 8578.97
+                },
+                {
+                  "x": -225,
+                  "y": 10842.11,
+                  "z": 8562.5
+                },
+                {
+                  "x": -225,
+                  "y": 10858.59,
+                  "z": 8541.02
+                },
+                {
+                  "x": -225,
+                  "y": 10868.95,
+                  "z": 8516.02
+                },
+                {
+                  "x": -225,
+                  "y": 10872.48,
+                  "z": 8489.18
+                },
+                {
+                  "x": -225,
+                  "y": 10872.48,
+                  "z": 8316.38
+                },
+                {
+                  "x": -225,
+                  "y": 10868.95,
+                  "z": 8289.55
+                },
+                {
+                  "x": -225,
+                  "y": 10858.59,
+                  "z": 8264.54
+                },
+                {
+                  "x": -225,
+                  "y": 10842.11,
+                  "z": 8243.07
+                },
+                {
+                  "x": -225,
+                  "y": 10820.64,
+                  "z": 8226.59
+                },
+                {
+                  "x": -225,
+                  "y": 10795.63,
+                  "z": 8216.24
+                },
+                {
+                  "x": -225,
+                  "y": 10768.8,
+                  "z": 8212.7
+                },
+                {
+                  "x": -225,
+                  "y": 10757.28,
+                  "z": 8212.7
+                },
+                {
+                  "x": -225,
+                  "y": 10730.45,
+                  "z": 8216.24
+                },
+                {
+                  "x": -225,
+                  "y": 10705.44,
+                  "z": 8226.59
+                },
+                {
+                  "x": -225,
+                  "y": 10683.97,
+                  "z": 8243.07
+                },
+                {
+                  "x": -225,
+                  "y": 10667.49,
+                  "z": 8264.54
+                },
+                {
+                  "x": -225,
+                  "y": 10657.13,
+                  "z": 8289.55
+                },
+                {
+                  "x": -225,
+                  "y": 10653.6,
+                  "z": 8316.38
+                }
+              ]
+            ],
+            "dx": -80,
+            "dy": 0,
+            "dz": 0
+          }
+        ]
+      }
+    ],
+    "mauVatLieu": {
+      "NX Tôn mái – xanh ngọc (mã BS-XN01)": [
+        88,
+        160,
+        156
+      ],
+      "NX Tường gạch rỗng trát sơn – chân tường": [
+        141,
+        148,
+        153
+      ],
+      "NX Tôn tường – mảng đậm": [
+        141,
+        147,
+        152
+      ],
+      "NX Tôn tường": [
+        230,
+        232,
+        230
+      ],
+      "NX Tôn tường – mặt tiền": [
+        163,
+        168,
+        172
+      ],
+      "NX Tường gạch rỗng trát sơn": [
+        241,
+        240,
+        235
+      ],
+      "NX Viền mặt tiền ốp alu": [
+        77,
+        184,
+        72
+      ],
+      "NX Ốp kính màu tối": [
+        34,
+        53,
+        66
+      ],
+      "NX Nắp đố vách kính": [
+        95,
+        110,
+        121
+      ],
+      "NX Đá ốp trụ": [
+        183,
+        177,
+        166
+      ],
+      "NX Diềm, nẹp viền tôn": [
+        75,
+        85,
+        94
+      ]
+    },
     "thuocTinh": {
       "COT/1-A": {
         "NX_Ma": "COT/1-A",
@@ -12704,12 +16909,13 @@
         "NX_ChieuDay": "200 mm",
         "NX_LoaiTuong": "BaoChe",
         "NX_Truc": "A",
-        "NX_ChieuCaoTuong": "1500"
+        "NX_ChieuCaoTuong": "1500",
+        "NX_HoanThien": "Tường gạch rỗng trát sơn – chân tường"
       },
       "TUONG/TB-A-1/TAM": {
         "NX_Ma": "TUONG/TB-A-1/TAM",
         "NX_Nhom": "KT-TUONG-TAM",
-        "NX_Loai": "Tấm bao che Ton1Lop 0.45",
+        "NX_Loai": "Tấm bao che Ton1Lop 0.45 – mảng đậm",
         "NX_Ten": "Tấm bao che Ton1Lop trục A",
         "NX_KyHieu": "TB-A-1",
         "NX_Tang": "TẦNG 1 – NỀN ±0.000",
@@ -12719,7 +16925,195 @@
         "NX_ChieuDay": "0.45 mm",
         "NX_LoaiTuong": "BaoChe",
         "NX_Truc": "A",
-        "NX_ChieuCaoTuong": "1500"
+        "NX_ChieuCaoTuong": "1500",
+        "NX_HoanThien": "Tôn tường – mảng đậm"
+      },
+      "TUONG/TB-A-1/TAM/M2": {
+        "NX_Ma": "TUONG/TB-A-1/TAM/M2",
+        "NX_Nhom": "KT-TUONG-TAM",
+        "NX_Loai": "Tấm bao che Ton1Lop 0.45",
+        "NX_MaGoc": "TUONG/TB-A-1/TAM",
+        "NX_Ten": "Tấm bao che Ton1Lop trục A",
+        "NX_KyHieu": "TB-A-1",
+        "NX_Tang": "TẦNG 1 – NỀN ±0.000",
+        "NX_VatLieu": "Tấm bao che Ton1Lop",
+        "NX_ChiuLuc": "không",
+        "NX_BenNgoai": "có",
+        "NX_ChieuDay": "0.45 mm",
+        "NX_LoaiTuong": "BaoChe",
+        "NX_Truc": "A",
+        "NX_ChieuCaoTuong": "1500",
+        "NX_HoanThien": "Tôn tường"
+      },
+      "TUONG/TB-A-1/TAM/M3": {
+        "NX_Ma": "TUONG/TB-A-1/TAM/M3",
+        "NX_Nhom": "KT-TUONG-TAM",
+        "NX_Loai": "Tấm bao che Ton1Lop 0.45 – mảng đậm",
+        "NX_MaGoc": "TUONG/TB-A-1/TAM",
+        "NX_Ten": "Tấm bao che Ton1Lop trục A",
+        "NX_KyHieu": "TB-A-1",
+        "NX_Tang": "TẦNG 1 – NỀN ±0.000",
+        "NX_VatLieu": "Tấm bao che Ton1Lop",
+        "NX_ChiuLuc": "không",
+        "NX_BenNgoai": "có",
+        "NX_ChieuDay": "0.45 mm",
+        "NX_LoaiTuong": "BaoChe",
+        "NX_Truc": "A",
+        "NX_ChieuCaoTuong": "1500",
+        "NX_HoanThien": "Tôn tường – mảng đậm"
+      },
+      "TUONG/TB-A-1/TAM/M4": {
+        "NX_Ma": "TUONG/TB-A-1/TAM/M4",
+        "NX_Nhom": "KT-TUONG-TAM",
+        "NX_Loai": "Tấm bao che Ton1Lop 0.45",
+        "NX_MaGoc": "TUONG/TB-A-1/TAM",
+        "NX_Ten": "Tấm bao che Ton1Lop trục A",
+        "NX_KyHieu": "TB-A-1",
+        "NX_Tang": "TẦNG 1 – NỀN ±0.000",
+        "NX_VatLieu": "Tấm bao che Ton1Lop",
+        "NX_ChiuLuc": "không",
+        "NX_BenNgoai": "có",
+        "NX_ChieuDay": "0.45 mm",
+        "NX_LoaiTuong": "BaoChe",
+        "NX_Truc": "A",
+        "NX_ChieuCaoTuong": "1500",
+        "NX_HoanThien": "Tôn tường"
+      },
+      "TUONG/TB-A-1/TAM/M5": {
+        "NX_Ma": "TUONG/TB-A-1/TAM/M5",
+        "NX_Nhom": "KT-TUONG-TAM",
+        "NX_Loai": "Tấm bao che Ton1Lop 0.45 – mảng đậm",
+        "NX_MaGoc": "TUONG/TB-A-1/TAM",
+        "NX_Ten": "Tấm bao che Ton1Lop trục A",
+        "NX_KyHieu": "TB-A-1",
+        "NX_Tang": "TẦNG 1 – NỀN ±0.000",
+        "NX_VatLieu": "Tấm bao che Ton1Lop",
+        "NX_ChiuLuc": "không",
+        "NX_BenNgoai": "có",
+        "NX_ChieuDay": "0.45 mm",
+        "NX_LoaiTuong": "BaoChe",
+        "NX_Truc": "A",
+        "NX_ChieuCaoTuong": "1500",
+        "NX_HoanThien": "Tôn tường – mảng đậm"
+      },
+      "TUONG/TB-A-1/TAM/M6": {
+        "NX_Ma": "TUONG/TB-A-1/TAM/M6",
+        "NX_Nhom": "KT-TUONG-TAM",
+        "NX_Loai": "Tấm bao che Ton1Lop 0.45",
+        "NX_MaGoc": "TUONG/TB-A-1/TAM",
+        "NX_Ten": "Tấm bao che Ton1Lop trục A",
+        "NX_KyHieu": "TB-A-1",
+        "NX_Tang": "TẦNG 1 – NỀN ±0.000",
+        "NX_VatLieu": "Tấm bao che Ton1Lop",
+        "NX_ChiuLuc": "không",
+        "NX_BenNgoai": "có",
+        "NX_ChieuDay": "0.45 mm",
+        "NX_LoaiTuong": "BaoChe",
+        "NX_Truc": "A",
+        "NX_ChieuCaoTuong": "1500",
+        "NX_HoanThien": "Tôn tường"
+      },
+      "TUONG/TB-A-1/TAM/M7": {
+        "NX_Ma": "TUONG/TB-A-1/TAM/M7",
+        "NX_Nhom": "KT-TUONG-TAM",
+        "NX_Loai": "Tấm bao che Ton1Lop 0.45 – mảng đậm",
+        "NX_MaGoc": "TUONG/TB-A-1/TAM",
+        "NX_Ten": "Tấm bao che Ton1Lop trục A",
+        "NX_KyHieu": "TB-A-1",
+        "NX_Tang": "TẦNG 1 – NỀN ±0.000",
+        "NX_VatLieu": "Tấm bao che Ton1Lop",
+        "NX_ChiuLuc": "không",
+        "NX_BenNgoai": "có",
+        "NX_ChieuDay": "0.45 mm",
+        "NX_LoaiTuong": "BaoChe",
+        "NX_Truc": "A",
+        "NX_ChieuCaoTuong": "1500",
+        "NX_HoanThien": "Tôn tường – mảng đậm"
+      },
+      "TUONG/TB-A-1/TAM/M8": {
+        "NX_Ma": "TUONG/TB-A-1/TAM/M8",
+        "NX_Nhom": "KT-TUONG-TAM",
+        "NX_Loai": "Tấm bao che Ton1Lop 0.45",
+        "NX_MaGoc": "TUONG/TB-A-1/TAM",
+        "NX_Ten": "Tấm bao che Ton1Lop trục A",
+        "NX_KyHieu": "TB-A-1",
+        "NX_Tang": "TẦNG 1 – NỀN ±0.000",
+        "NX_VatLieu": "Tấm bao che Ton1Lop",
+        "NX_ChiuLuc": "không",
+        "NX_BenNgoai": "có",
+        "NX_ChieuDay": "0.45 mm",
+        "NX_LoaiTuong": "BaoChe",
+        "NX_Truc": "A",
+        "NX_ChieuCaoTuong": "1500",
+        "NX_HoanThien": "Tôn tường"
+      },
+      "TUONG/TB-A-1/TAM/M9": {
+        "NX_Ma": "TUONG/TB-A-1/TAM/M9",
+        "NX_Nhom": "KT-TUONG-TAM",
+        "NX_Loai": "Tấm bao che Ton1Lop 0.45 – mảng đậm",
+        "NX_MaGoc": "TUONG/TB-A-1/TAM",
+        "NX_Ten": "Tấm bao che Ton1Lop trục A",
+        "NX_KyHieu": "TB-A-1",
+        "NX_Tang": "TẦNG 1 – NỀN ±0.000",
+        "NX_VatLieu": "Tấm bao che Ton1Lop",
+        "NX_ChiuLuc": "không",
+        "NX_BenNgoai": "có",
+        "NX_ChieuDay": "0.45 mm",
+        "NX_LoaiTuong": "BaoChe",
+        "NX_Truc": "A",
+        "NX_ChieuCaoTuong": "1500",
+        "NX_HoanThien": "Tôn tường – mảng đậm"
+      },
+      "TUONG/TB-A-1/TAM/M10": {
+        "NX_Ma": "TUONG/TB-A-1/TAM/M10",
+        "NX_Nhom": "KT-TUONG-TAM",
+        "NX_Loai": "Tấm bao che Ton1Lop 0.45",
+        "NX_MaGoc": "TUONG/TB-A-1/TAM",
+        "NX_Ten": "Tấm bao che Ton1Lop trục A",
+        "NX_KyHieu": "TB-A-1",
+        "NX_Tang": "TẦNG 1 – NỀN ±0.000",
+        "NX_VatLieu": "Tấm bao che Ton1Lop",
+        "NX_ChiuLuc": "không",
+        "NX_BenNgoai": "có",
+        "NX_ChieuDay": "0.45 mm",
+        "NX_LoaiTuong": "BaoChe",
+        "NX_Truc": "A",
+        "NX_ChieuCaoTuong": "1500",
+        "NX_HoanThien": "Tôn tường"
+      },
+      "TUONG/TB-A-1/TAM/M11": {
+        "NX_Ma": "TUONG/TB-A-1/TAM/M11",
+        "NX_Nhom": "KT-TUONG-TAM",
+        "NX_Loai": "Tấm bao che Ton1Lop 0.45 – mảng đậm",
+        "NX_MaGoc": "TUONG/TB-A-1/TAM",
+        "NX_Ten": "Tấm bao che Ton1Lop trục A",
+        "NX_KyHieu": "TB-A-1",
+        "NX_Tang": "TẦNG 1 – NỀN ±0.000",
+        "NX_VatLieu": "Tấm bao che Ton1Lop",
+        "NX_ChiuLuc": "không",
+        "NX_BenNgoai": "có",
+        "NX_ChieuDay": "0.45 mm",
+        "NX_LoaiTuong": "BaoChe",
+        "NX_Truc": "A",
+        "NX_ChieuCaoTuong": "1500",
+        "NX_HoanThien": "Tôn tường – mảng đậm"
+      },
+      "TUONG/TB-A-1/TAM/M12": {
+        "NX_Ma": "TUONG/TB-A-1/TAM/M12",
+        "NX_Nhom": "KT-TUONG-TAM",
+        "NX_Loai": "Tấm bao che Ton1Lop 0.45",
+        "NX_MaGoc": "TUONG/TB-A-1/TAM",
+        "NX_Ten": "Tấm bao che Ton1Lop trục A",
+        "NX_KyHieu": "TB-A-1",
+        "NX_Tang": "TẦNG 1 – NỀN ±0.000",
+        "NX_VatLieu": "Tấm bao che Ton1Lop",
+        "NX_ChiuLuc": "không",
+        "NX_BenNgoai": "có",
+        "NX_ChieuDay": "0.45 mm",
+        "NX_LoaiTuong": "BaoChe",
+        "NX_Truc": "A",
+        "NX_ChieuCaoTuong": "1500",
+        "NX_HoanThien": "Tôn tường"
       },
       "TUONG/TB-B-1/XAY": {
         "NX_Ma": "TUONG/TB-B-1/XAY",
@@ -12734,12 +17128,13 @@
         "NX_ChieuDay": "200 mm",
         "NX_LoaiTuong": "BaoChe",
         "NX_Truc": "B",
-        "NX_ChieuCaoTuong": "1500"
+        "NX_ChieuCaoTuong": "1500",
+        "NX_HoanThien": "Tường gạch rỗng trát sơn – chân tường"
       },
       "TUONG/TB-B-1/TAM": {
         "NX_Ma": "TUONG/TB-B-1/TAM",
         "NX_Nhom": "KT-TUONG-TAM",
-        "NX_Loai": "Tấm bao che Ton1Lop 0.45",
+        "NX_Loai": "Tấm bao che Ton1Lop 0.45 – mảng đậm",
         "NX_Ten": "Tấm bao che Ton1Lop trục B",
         "NX_KyHieu": "TB-B-1",
         "NX_Tang": "TẦNG 1 – NỀN ±0.000",
@@ -12749,7 +17144,195 @@
         "NX_ChieuDay": "0.45 mm",
         "NX_LoaiTuong": "BaoChe",
         "NX_Truc": "B",
-        "NX_ChieuCaoTuong": "1500"
+        "NX_ChieuCaoTuong": "1500",
+        "NX_HoanThien": "Tôn tường – mảng đậm"
+      },
+      "TUONG/TB-B-1/TAM/M2": {
+        "NX_Ma": "TUONG/TB-B-1/TAM/M2",
+        "NX_Nhom": "KT-TUONG-TAM",
+        "NX_Loai": "Tấm bao che Ton1Lop 0.45",
+        "NX_MaGoc": "TUONG/TB-B-1/TAM",
+        "NX_Ten": "Tấm bao che Ton1Lop trục B",
+        "NX_KyHieu": "TB-B-1",
+        "NX_Tang": "TẦNG 1 – NỀN ±0.000",
+        "NX_VatLieu": "Tấm bao che Ton1Lop",
+        "NX_ChiuLuc": "không",
+        "NX_BenNgoai": "có",
+        "NX_ChieuDay": "0.45 mm",
+        "NX_LoaiTuong": "BaoChe",
+        "NX_Truc": "B",
+        "NX_ChieuCaoTuong": "1500",
+        "NX_HoanThien": "Tôn tường"
+      },
+      "TUONG/TB-B-1/TAM/M3": {
+        "NX_Ma": "TUONG/TB-B-1/TAM/M3",
+        "NX_Nhom": "KT-TUONG-TAM",
+        "NX_Loai": "Tấm bao che Ton1Lop 0.45 – mảng đậm",
+        "NX_MaGoc": "TUONG/TB-B-1/TAM",
+        "NX_Ten": "Tấm bao che Ton1Lop trục B",
+        "NX_KyHieu": "TB-B-1",
+        "NX_Tang": "TẦNG 1 – NỀN ±0.000",
+        "NX_VatLieu": "Tấm bao che Ton1Lop",
+        "NX_ChiuLuc": "không",
+        "NX_BenNgoai": "có",
+        "NX_ChieuDay": "0.45 mm",
+        "NX_LoaiTuong": "BaoChe",
+        "NX_Truc": "B",
+        "NX_ChieuCaoTuong": "1500",
+        "NX_HoanThien": "Tôn tường – mảng đậm"
+      },
+      "TUONG/TB-B-1/TAM/M4": {
+        "NX_Ma": "TUONG/TB-B-1/TAM/M4",
+        "NX_Nhom": "KT-TUONG-TAM",
+        "NX_Loai": "Tấm bao che Ton1Lop 0.45",
+        "NX_MaGoc": "TUONG/TB-B-1/TAM",
+        "NX_Ten": "Tấm bao che Ton1Lop trục B",
+        "NX_KyHieu": "TB-B-1",
+        "NX_Tang": "TẦNG 1 – NỀN ±0.000",
+        "NX_VatLieu": "Tấm bao che Ton1Lop",
+        "NX_ChiuLuc": "không",
+        "NX_BenNgoai": "có",
+        "NX_ChieuDay": "0.45 mm",
+        "NX_LoaiTuong": "BaoChe",
+        "NX_Truc": "B",
+        "NX_ChieuCaoTuong": "1500",
+        "NX_HoanThien": "Tôn tường"
+      },
+      "TUONG/TB-B-1/TAM/M5": {
+        "NX_Ma": "TUONG/TB-B-1/TAM/M5",
+        "NX_Nhom": "KT-TUONG-TAM",
+        "NX_Loai": "Tấm bao che Ton1Lop 0.45 – mảng đậm",
+        "NX_MaGoc": "TUONG/TB-B-1/TAM",
+        "NX_Ten": "Tấm bao che Ton1Lop trục B",
+        "NX_KyHieu": "TB-B-1",
+        "NX_Tang": "TẦNG 1 – NỀN ±0.000",
+        "NX_VatLieu": "Tấm bao che Ton1Lop",
+        "NX_ChiuLuc": "không",
+        "NX_BenNgoai": "có",
+        "NX_ChieuDay": "0.45 mm",
+        "NX_LoaiTuong": "BaoChe",
+        "NX_Truc": "B",
+        "NX_ChieuCaoTuong": "1500",
+        "NX_HoanThien": "Tôn tường – mảng đậm"
+      },
+      "TUONG/TB-B-1/TAM/M6": {
+        "NX_Ma": "TUONG/TB-B-1/TAM/M6",
+        "NX_Nhom": "KT-TUONG-TAM",
+        "NX_Loai": "Tấm bao che Ton1Lop 0.45",
+        "NX_MaGoc": "TUONG/TB-B-1/TAM",
+        "NX_Ten": "Tấm bao che Ton1Lop trục B",
+        "NX_KyHieu": "TB-B-1",
+        "NX_Tang": "TẦNG 1 – NỀN ±0.000",
+        "NX_VatLieu": "Tấm bao che Ton1Lop",
+        "NX_ChiuLuc": "không",
+        "NX_BenNgoai": "có",
+        "NX_ChieuDay": "0.45 mm",
+        "NX_LoaiTuong": "BaoChe",
+        "NX_Truc": "B",
+        "NX_ChieuCaoTuong": "1500",
+        "NX_HoanThien": "Tôn tường"
+      },
+      "TUONG/TB-B-1/TAM/M7": {
+        "NX_Ma": "TUONG/TB-B-1/TAM/M7",
+        "NX_Nhom": "KT-TUONG-TAM",
+        "NX_Loai": "Tấm bao che Ton1Lop 0.45 – mảng đậm",
+        "NX_MaGoc": "TUONG/TB-B-1/TAM",
+        "NX_Ten": "Tấm bao che Ton1Lop trục B",
+        "NX_KyHieu": "TB-B-1",
+        "NX_Tang": "TẦNG 1 – NỀN ±0.000",
+        "NX_VatLieu": "Tấm bao che Ton1Lop",
+        "NX_ChiuLuc": "không",
+        "NX_BenNgoai": "có",
+        "NX_ChieuDay": "0.45 mm",
+        "NX_LoaiTuong": "BaoChe",
+        "NX_Truc": "B",
+        "NX_ChieuCaoTuong": "1500",
+        "NX_HoanThien": "Tôn tường – mảng đậm"
+      },
+      "TUONG/TB-B-1/TAM/M8": {
+        "NX_Ma": "TUONG/TB-B-1/TAM/M8",
+        "NX_Nhom": "KT-TUONG-TAM",
+        "NX_Loai": "Tấm bao che Ton1Lop 0.45",
+        "NX_MaGoc": "TUONG/TB-B-1/TAM",
+        "NX_Ten": "Tấm bao che Ton1Lop trục B",
+        "NX_KyHieu": "TB-B-1",
+        "NX_Tang": "TẦNG 1 – NỀN ±0.000",
+        "NX_VatLieu": "Tấm bao che Ton1Lop",
+        "NX_ChiuLuc": "không",
+        "NX_BenNgoai": "có",
+        "NX_ChieuDay": "0.45 mm",
+        "NX_LoaiTuong": "BaoChe",
+        "NX_Truc": "B",
+        "NX_ChieuCaoTuong": "1500",
+        "NX_HoanThien": "Tôn tường"
+      },
+      "TUONG/TB-B-1/TAM/M9": {
+        "NX_Ma": "TUONG/TB-B-1/TAM/M9",
+        "NX_Nhom": "KT-TUONG-TAM",
+        "NX_Loai": "Tấm bao che Ton1Lop 0.45 – mảng đậm",
+        "NX_MaGoc": "TUONG/TB-B-1/TAM",
+        "NX_Ten": "Tấm bao che Ton1Lop trục B",
+        "NX_KyHieu": "TB-B-1",
+        "NX_Tang": "TẦNG 1 – NỀN ±0.000",
+        "NX_VatLieu": "Tấm bao che Ton1Lop",
+        "NX_ChiuLuc": "không",
+        "NX_BenNgoai": "có",
+        "NX_ChieuDay": "0.45 mm",
+        "NX_LoaiTuong": "BaoChe",
+        "NX_Truc": "B",
+        "NX_ChieuCaoTuong": "1500",
+        "NX_HoanThien": "Tôn tường – mảng đậm"
+      },
+      "TUONG/TB-B-1/TAM/M10": {
+        "NX_Ma": "TUONG/TB-B-1/TAM/M10",
+        "NX_Nhom": "KT-TUONG-TAM",
+        "NX_Loai": "Tấm bao che Ton1Lop 0.45",
+        "NX_MaGoc": "TUONG/TB-B-1/TAM",
+        "NX_Ten": "Tấm bao che Ton1Lop trục B",
+        "NX_KyHieu": "TB-B-1",
+        "NX_Tang": "TẦNG 1 – NỀN ±0.000",
+        "NX_VatLieu": "Tấm bao che Ton1Lop",
+        "NX_ChiuLuc": "không",
+        "NX_BenNgoai": "có",
+        "NX_ChieuDay": "0.45 mm",
+        "NX_LoaiTuong": "BaoChe",
+        "NX_Truc": "B",
+        "NX_ChieuCaoTuong": "1500",
+        "NX_HoanThien": "Tôn tường"
+      },
+      "TUONG/TB-B-1/TAM/M11": {
+        "NX_Ma": "TUONG/TB-B-1/TAM/M11",
+        "NX_Nhom": "KT-TUONG-TAM",
+        "NX_Loai": "Tấm bao che Ton1Lop 0.45 – mảng đậm",
+        "NX_MaGoc": "TUONG/TB-B-1/TAM",
+        "NX_Ten": "Tấm bao che Ton1Lop trục B",
+        "NX_KyHieu": "TB-B-1",
+        "NX_Tang": "TẦNG 1 – NỀN ±0.000",
+        "NX_VatLieu": "Tấm bao che Ton1Lop",
+        "NX_ChiuLuc": "không",
+        "NX_BenNgoai": "có",
+        "NX_ChieuDay": "0.45 mm",
+        "NX_LoaiTuong": "BaoChe",
+        "NX_Truc": "B",
+        "NX_ChieuCaoTuong": "1500",
+        "NX_HoanThien": "Tôn tường – mảng đậm"
+      },
+      "TUONG/TB-B-1/TAM/M12": {
+        "NX_Ma": "TUONG/TB-B-1/TAM/M12",
+        "NX_Nhom": "KT-TUONG-TAM",
+        "NX_Loai": "Tấm bao che Ton1Lop 0.45",
+        "NX_MaGoc": "TUONG/TB-B-1/TAM",
+        "NX_Ten": "Tấm bao che Ton1Lop trục B",
+        "NX_KyHieu": "TB-B-1",
+        "NX_Tang": "TẦNG 1 – NỀN ±0.000",
+        "NX_VatLieu": "Tấm bao che Ton1Lop",
+        "NX_ChiuLuc": "không",
+        "NX_BenNgoai": "có",
+        "NX_ChieuDay": "0.45 mm",
+        "NX_LoaiTuong": "BaoChe",
+        "NX_Truc": "B",
+        "NX_ChieuCaoTuong": "1500",
+        "NX_HoanThien": "Tôn tường"
       },
       "TUONG/TB-1-1/XAY": {
         "NX_Ma": "TUONG/TB-1-1/XAY",
@@ -12764,12 +17347,13 @@
         "NX_ChieuDay": "200 mm",
         "NX_LoaiTuong": "BaoChe",
         "NX_Truc": "1",
-        "NX_ChieuCaoTuong": "1500"
+        "NX_ChieuCaoTuong": "1500",
+        "NX_HoanThien": "Tường gạch rỗng trát sơn – chân tường"
       },
       "TUONG/TB-1-1/TAM": {
         "NX_Ma": "TUONG/TB-1-1/TAM",
         "NX_Nhom": "KT-TUONG-TAM",
-        "NX_Loai": "Tấm bao che Ton1Lop 0.45",
+        "NX_Loai": "Tấm bao che Ton1Lop 0.45 – mặt tiền",
         "NX_Ten": "Tấm bao che Ton1Lop trục 1",
         "NX_KyHieu": "TB-1-1",
         "NX_Tang": "TẦNG 1 – NỀN ±0.000",
@@ -12779,7 +17363,8 @@
         "NX_ChieuDay": "0.45 mm",
         "NX_LoaiTuong": "BaoChe",
         "NX_Truc": "1",
-        "NX_ChieuCaoTuong": "1500"
+        "NX_ChieuCaoTuong": "1500",
+        "NX_HoanThien": "Tôn tường – mặt tiền"
       },
       "TUONG/TB-13-1/XAY": {
         "NX_Ma": "TUONG/TB-13-1/XAY",
@@ -12794,7 +17379,8 @@
         "NX_ChieuDay": "200 mm",
         "NX_LoaiTuong": "BaoChe",
         "NX_Truc": "13",
-        "NX_ChieuCaoTuong": "1500"
+        "NX_ChieuCaoTuong": "1500",
+        "NX_HoanThien": "Tường gạch rỗng trát sơn – chân tường"
       },
       "TUONG/TB-13-1/TAM": {
         "NX_Ma": "TUONG/TB-13-1/TAM",
@@ -12809,7 +17395,8 @@
         "NX_ChieuDay": "0.45 mm",
         "NX_LoaiTuong": "BaoChe",
         "NX_Truc": "13",
-        "NX_ChieuCaoTuong": "1500"
+        "NX_ChieuCaoTuong": "1500",
+        "NX_HoanThien": "Tôn tường"
       },
       "TUONG/VN-1": {
         "NX_Ma": "TUONG/VN-1",
@@ -12824,7 +17411,8 @@
         "NX_ChieuDay": "200 mm",
         "NX_LoaiTuong": "VachNgan",
         "NX_Truc": "11",
-        "NX_ChieuCaoTuong": "3000"
+        "NX_ChieuCaoTuong": "3000",
+        "NX_HoanThien": "Tường gạch rỗng trát sơn"
       },
       "CUA/CT1/1": {
         "NX_Ma": "CUA/CT1/1",
@@ -13035,75 +17623,189 @@
         "NX_TuongChu": "TUONG/TB-B-1/XAY",
         "NX_LoaiCua": "CuaThoatHiem"
       },
-      "CUA/CS1/12": {
-        "NX_Ma": "CUA/CS1/12",
+      "CUA/CS3/12": {
+        "NX_Ma": "CUA/CS3/12",
         "NX_Nhom": "KT-CUA",
-        "NX_Loai": "CS1 3000x2000",
-        "NX_Ten": "Cửa sổ CS1 3000x2000 (trục A, ô 1–2, tim cách trục 1 3000 mm)",
-        "NX_KyHieu": "CS1",
+        "NX_Loai": "CS3 4500x3000",
+        "NX_Ten": "Cửa sổ CS3 4500x3000 (trục 1, ô A–B, tim cách trục A 3000 mm)",
+        "NX_KyHieu": "CS3",
         "NX_Tang": "TẦNG 1 – NỀN ±0.000",
-        "NX_ViTri": "trục A, ô 1–2, tim cách trục 1 3000 mm",
-        "NX_VatLieu": "Cửa sổ nhôm kính",
+        "NX_ViTri": "trục 1, ô A–B, tim cách trục A 3000 mm",
+        "NX_VatLieu": "Vách kính mặt tiền khung nhôm, kính an toàn 8,38 mm, có ô lật",
         "NX_ChiuLuc": "không",
         "NX_BenNgoai": "có",
-        "NX_MaCua": "CS1",
-        "NX_KichThuoc": "3000x2000",
+        "NX_MaCua": "CS3",
+        "NX_KichThuoc": "4500x3000",
         "NX_CaoDoBau": "1500 mm",
         "NX_SoCanh": "1",
         "NX_BanLe": "Trai",
-        "NX_TuongChu": "TUONG/TB-A-1/TAM",
+        "NX_TuongChu": "TUONG/TB-1-1/TAM",
         "NX_LoaiCua": "CuaSo"
       },
-      "CUA/CS2/13": {
-        "NX_Ma": "CUA/CS2/13",
+      "CUA/CS4/13": {
+        "NX_Ma": "CUA/CS4/13",
         "NX_Nhom": "KT-CUA",
-        "NX_Loai": "CS2 3000x1000",
-        "NX_Ten": "Cửa sổ CS2 3000x1000 (trục A, ô 1–2, tim cách trục 1 3000 mm)",
-        "NX_KyHieu": "CS2",
+        "NX_Loai": "CS4 4500x1550",
+        "NX_Ten": "Cửa sổ CS4 4500x1550 (trục 1, ô A–B, tim cách trục A 3000 mm)",
+        "NX_KyHieu": "CS4",
         "NX_Tang": "TẦNG 1 – NỀN ±0.000",
-        "NX_ViTri": "trục A, ô 1–2, tim cách trục 1 3000 mm",
-        "NX_VatLieu": "Cửa sổ nhôm kính, ô giữa cánh lật",
+        "NX_ViTri": "trục 1, ô A–B, tim cách trục A 3000 mm",
+        "NX_VatLieu": "Vách kính mặt tiền khung nhôm, kính an toàn 8,38 mm, có ô lật",
         "NX_ChiuLuc": "không",
         "NX_BenNgoai": "có",
-        "NX_MaCua": "CS2",
-        "NX_KichThuoc": "3000x1000",
-        "NX_CaoDoBau": "5350 mm",
+        "NX_MaCua": "CS4",
+        "NX_KichThuoc": "4500x1550",
+        "NX_CaoDoBau": "5100 mm",
         "NX_SoCanh": "1",
         "NX_BanLe": "Trai",
-        "NX_TuongChu": "TUONG/TB-A-1/TAM",
+        "NX_TuongChu": "TUONG/TB-1-1/TAM",
         "NX_LoaiCua": "CuaSo"
       },
       "CUA/CS1/14": {
         "NX_Ma": "CUA/CS1/14",
         "NX_Nhom": "KT-CUA",
-        "NX_Loai": "CS1 3000x2000",
-        "NX_Ten": "Cửa sổ CS1 3000x2000 (trục A, ô 3–4, tim cách trục 3 3000 mm)",
+        "NX_Loai": "CS1 4800x3000",
+        "NX_Ten": "Cửa sổ CS1 4800x3000 (trục 1, ô A–B, tim cách trục A 15000 mm)",
         "NX_KyHieu": "CS1",
         "NX_Tang": "TẦNG 1 – NỀN ±0.000",
-        "NX_ViTri": "trục A, ô 3–4, tim cách trục 3 3000 mm",
-        "NX_VatLieu": "Cửa sổ nhôm kính",
+        "NX_ViTri": "trục 1, ô A–B, tim cách trục A 15000 mm",
+        "NX_VatLieu": "Vách kính mặt tiền khung nhôm, kính an toàn 8,38 mm, có ô lật",
         "NX_ChiuLuc": "không",
         "NX_BenNgoai": "có",
         "NX_MaCua": "CS1",
-        "NX_KichThuoc": "3000x2000",
+        "NX_KichThuoc": "4800x3000",
         "NX_CaoDoBau": "1500 mm",
         "NX_SoCanh": "1",
         "NX_BanLe": "Trai",
-        "NX_TuongChu": "TUONG/TB-A-1/TAM",
+        "NX_TuongChu": "TUONG/TB-1-1/TAM",
         "NX_LoaiCua": "CuaSo"
       },
       "CUA/CS2/15": {
         "NX_Ma": "CUA/CS2/15",
         "NX_Nhom": "KT-CUA",
-        "NX_Loai": "CS2 3000x1000",
-        "NX_Ten": "Cửa sổ CS2 3000x1000 (trục A, ô 3–4, tim cách trục 3 3000 mm)",
+        "NX_Loai": "CS2 4800x1550",
+        "NX_Ten": "Cửa sổ CS2 4800x1550 (trục 1, ô A–B, tim cách trục A 15000 mm)",
         "NX_KyHieu": "CS2",
+        "NX_Tang": "TẦNG 1 – NỀN ±0.000",
+        "NX_ViTri": "trục 1, ô A–B, tim cách trục A 15000 mm",
+        "NX_VatLieu": "Vách kính mặt tiền khung nhôm, kính an toàn 8,38 mm, có ô lật",
+        "NX_ChiuLuc": "không",
+        "NX_BenNgoai": "có",
+        "NX_MaCua": "CS2",
+        "NX_KichThuoc": "4800x1550",
+        "NX_CaoDoBau": "5100 mm",
+        "NX_SoCanh": "1",
+        "NX_BanLe": "Trai",
+        "NX_TuongChu": "TUONG/TB-1-1/TAM",
+        "NX_LoaiCua": "CuaSo"
+      },
+      "CUA/CS3/16": {
+        "NX_Ma": "CUA/CS3/16",
+        "NX_Nhom": "KT-CUA",
+        "NX_Loai": "CS3 4500x3000",
+        "NX_Ten": "Cửa sổ CS3 4500x3000 (trục 1, ô A–B, tim cách trục A 21000 mm)",
+        "NX_KyHieu": "CS3",
+        "NX_Tang": "TẦNG 1 – NỀN ±0.000",
+        "NX_ViTri": "trục 1, ô A–B, tim cách trục A 21000 mm",
+        "NX_VatLieu": "Vách kính mặt tiền khung nhôm, kính an toàn 8,38 mm, có ô lật",
+        "NX_ChiuLuc": "không",
+        "NX_BenNgoai": "có",
+        "NX_MaCua": "CS3",
+        "NX_KichThuoc": "4500x3000",
+        "NX_CaoDoBau": "1500 mm",
+        "NX_SoCanh": "1",
+        "NX_BanLe": "Trai",
+        "NX_TuongChu": "TUONG/TB-1-1/TAM",
+        "NX_LoaiCua": "CuaSo"
+      },
+      "CUA/CS4/17": {
+        "NX_Ma": "CUA/CS4/17",
+        "NX_Nhom": "KT-CUA",
+        "NX_Loai": "CS4 4500x1550",
+        "NX_Ten": "Cửa sổ CS4 4500x1550 (trục 1, ô A–B, tim cách trục A 21000 mm)",
+        "NX_KyHieu": "CS4",
+        "NX_Tang": "TẦNG 1 – NỀN ±0.000",
+        "NX_ViTri": "trục 1, ô A–B, tim cách trục A 21000 mm",
+        "NX_VatLieu": "Vách kính mặt tiền khung nhôm, kính an toàn 8,38 mm, có ô lật",
+        "NX_ChiuLuc": "không",
+        "NX_BenNgoai": "có",
+        "NX_MaCua": "CS4",
+        "NX_KichThuoc": "4500x1550",
+        "NX_CaoDoBau": "5100 mm",
+        "NX_SoCanh": "1",
+        "NX_BanLe": "Trai",
+        "NX_TuongChu": "TUONG/TB-1-1/TAM",
+        "NX_LoaiCua": "CuaSo"
+      },
+      "CUA/CS5/18": {
+        "NX_Ma": "CUA/CS5/18",
+        "NX_Nhom": "KT-CUA",
+        "NX_Loai": "CS5 3000x2000",
+        "NX_Ten": "Cửa sổ CS5 3000x2000 (trục A, ô 1–2, tim cách trục 1 3000 mm)",
+        "NX_KyHieu": "CS5",
+        "NX_Tang": "TẦNG 1 – NỀN ±0.000",
+        "NX_ViTri": "trục A, ô 1–2, tim cách trục 1 3000 mm",
+        "NX_VatLieu": "Cửa sổ nhôm kính",
+        "NX_ChiuLuc": "không",
+        "NX_BenNgoai": "có",
+        "NX_MaCua": "CS5",
+        "NX_KichThuoc": "3000x2000",
+        "NX_CaoDoBau": "1500 mm",
+        "NX_SoCanh": "1",
+        "NX_BanLe": "Trai",
+        "NX_TuongChu": "TUONG/TB-A-1/TAM",
+        "NX_LoaiCua": "CuaSo"
+      },
+      "CUA/CS6/19": {
+        "NX_Ma": "CUA/CS6/19",
+        "NX_Nhom": "KT-CUA",
+        "NX_Loai": "CS6 3000x1000",
+        "NX_Ten": "Cửa sổ CS6 3000x1000 (trục A, ô 1–2, tim cách trục 1 3000 mm)",
+        "NX_KyHieu": "CS6",
+        "NX_Tang": "TẦNG 1 – NỀN ±0.000",
+        "NX_ViTri": "trục A, ô 1–2, tim cách trục 1 3000 mm",
+        "NX_VatLieu": "Cửa sổ nhôm kính, ô giữa cánh lật",
+        "NX_ChiuLuc": "không",
+        "NX_BenNgoai": "có",
+        "NX_MaCua": "CS6",
+        "NX_KichThuoc": "3000x1000",
+        "NX_CaoDoBau": "5350 mm",
+        "NX_SoCanh": "1",
+        "NX_BanLe": "Trai",
+        "NX_TuongChu": "TUONG/TB-A-1/TAM",
+        "NX_LoaiCua": "CuaSo"
+      },
+      "CUA/CS5/20": {
+        "NX_Ma": "CUA/CS5/20",
+        "NX_Nhom": "KT-CUA",
+        "NX_Loai": "CS5 3000x2000",
+        "NX_Ten": "Cửa sổ CS5 3000x2000 (trục A, ô 3–4, tim cách trục 3 3000 mm)",
+        "NX_KyHieu": "CS5",
+        "NX_Tang": "TẦNG 1 – NỀN ±0.000",
+        "NX_ViTri": "trục A, ô 3–4, tim cách trục 3 3000 mm",
+        "NX_VatLieu": "Cửa sổ nhôm kính",
+        "NX_ChiuLuc": "không",
+        "NX_BenNgoai": "có",
+        "NX_MaCua": "CS5",
+        "NX_KichThuoc": "3000x2000",
+        "NX_CaoDoBau": "1500 mm",
+        "NX_SoCanh": "1",
+        "NX_BanLe": "Trai",
+        "NX_TuongChu": "TUONG/TB-A-1/TAM",
+        "NX_LoaiCua": "CuaSo"
+      },
+      "CUA/CS6/21": {
+        "NX_Ma": "CUA/CS6/21",
+        "NX_Nhom": "KT-CUA",
+        "NX_Loai": "CS6 3000x1000",
+        "NX_Ten": "Cửa sổ CS6 3000x1000 (trục A, ô 3–4, tim cách trục 3 3000 mm)",
+        "NX_KyHieu": "CS6",
         "NX_Tang": "TẦNG 1 – NỀN ±0.000",
         "NX_ViTri": "trục A, ô 3–4, tim cách trục 3 3000 mm",
         "NX_VatLieu": "Cửa sổ nhôm kính, ô giữa cánh lật",
         "NX_ChiuLuc": "không",
         "NX_BenNgoai": "có",
-        "NX_MaCua": "CS2",
+        "NX_MaCua": "CS6",
         "NX_KichThuoc": "3000x1000",
         "NX_CaoDoBau": "5350 mm",
         "NX_SoCanh": "1",
@@ -13111,18 +17813,18 @@
         "NX_TuongChu": "TUONG/TB-A-1/TAM",
         "NX_LoaiCua": "CuaSo"
       },
-      "CUA/CS1/16": {
-        "NX_Ma": "CUA/CS1/16",
+      "CUA/CS5/22": {
+        "NX_Ma": "CUA/CS5/22",
         "NX_Nhom": "KT-CUA",
-        "NX_Loai": "CS1 3000x2000",
-        "NX_Ten": "Cửa sổ CS1 3000x2000 (trục A, ô 4–5, tim cách trục 4 3000 mm)",
-        "NX_KyHieu": "CS1",
+        "NX_Loai": "CS5 3000x2000",
+        "NX_Ten": "Cửa sổ CS5 3000x2000 (trục A, ô 4–5, tim cách trục 4 3000 mm)",
+        "NX_KyHieu": "CS5",
         "NX_Tang": "TẦNG 1 – NỀN ±0.000",
         "NX_ViTri": "trục A, ô 4–5, tim cách trục 4 3000 mm",
         "NX_VatLieu": "Cửa sổ nhôm kính",
         "NX_ChiuLuc": "không",
         "NX_BenNgoai": "có",
-        "NX_MaCua": "CS1",
+        "NX_MaCua": "CS5",
         "NX_KichThuoc": "3000x2000",
         "NX_CaoDoBau": "1500 mm",
         "NX_SoCanh": "1",
@@ -13130,18 +17832,18 @@
         "NX_TuongChu": "TUONG/TB-A-1/TAM",
         "NX_LoaiCua": "CuaSo"
       },
-      "CUA/CS2/17": {
-        "NX_Ma": "CUA/CS2/17",
+      "CUA/CS6/23": {
+        "NX_Ma": "CUA/CS6/23",
         "NX_Nhom": "KT-CUA",
-        "NX_Loai": "CS2 3000x1000",
-        "NX_Ten": "Cửa sổ CS2 3000x1000 (trục A, ô 4–5, tim cách trục 4 3000 mm)",
-        "NX_KyHieu": "CS2",
+        "NX_Loai": "CS6 3000x1000",
+        "NX_Ten": "Cửa sổ CS6 3000x1000 (trục A, ô 4–5, tim cách trục 4 3000 mm)",
+        "NX_KyHieu": "CS6",
         "NX_Tang": "TẦNG 1 – NỀN ±0.000",
         "NX_ViTri": "trục A, ô 4–5, tim cách trục 4 3000 mm",
         "NX_VatLieu": "Cửa sổ nhôm kính, ô giữa cánh lật",
         "NX_ChiuLuc": "không",
         "NX_BenNgoai": "có",
-        "NX_MaCua": "CS2",
+        "NX_MaCua": "CS6",
         "NX_KichThuoc": "3000x1000",
         "NX_CaoDoBau": "5350 mm",
         "NX_SoCanh": "1",
@@ -13149,18 +17851,18 @@
         "NX_TuongChu": "TUONG/TB-A-1/TAM",
         "NX_LoaiCua": "CuaSo"
       },
-      "CUA/CS1/18": {
-        "NX_Ma": "CUA/CS1/18",
+      "CUA/CS5/24": {
+        "NX_Ma": "CUA/CS5/24",
         "NX_Nhom": "KT-CUA",
-        "NX_Loai": "CS1 3000x2000",
-        "NX_Ten": "Cửa sổ CS1 3000x2000 (trục A, ô 5–6, tim cách trục 5 3000 mm)",
-        "NX_KyHieu": "CS1",
+        "NX_Loai": "CS5 3000x2000",
+        "NX_Ten": "Cửa sổ CS5 3000x2000 (trục A, ô 5–6, tim cách trục 5 3000 mm)",
+        "NX_KyHieu": "CS5",
         "NX_Tang": "TẦNG 1 – NỀN ±0.000",
         "NX_ViTri": "trục A, ô 5–6, tim cách trục 5 3000 mm",
         "NX_VatLieu": "Cửa sổ nhôm kính",
         "NX_ChiuLuc": "không",
         "NX_BenNgoai": "có",
-        "NX_MaCua": "CS1",
+        "NX_MaCua": "CS5",
         "NX_KichThuoc": "3000x2000",
         "NX_CaoDoBau": "1500 mm",
         "NX_SoCanh": "1",
@@ -13168,18 +17870,18 @@
         "NX_TuongChu": "TUONG/TB-A-1/TAM",
         "NX_LoaiCua": "CuaSo"
       },
-      "CUA/CS2/19": {
-        "NX_Ma": "CUA/CS2/19",
+      "CUA/CS6/25": {
+        "NX_Ma": "CUA/CS6/25",
         "NX_Nhom": "KT-CUA",
-        "NX_Loai": "CS2 3000x1000",
-        "NX_Ten": "Cửa sổ CS2 3000x1000 (trục A, ô 5–6, tim cách trục 5 3000 mm)",
-        "NX_KyHieu": "CS2",
+        "NX_Loai": "CS6 3000x1000",
+        "NX_Ten": "Cửa sổ CS6 3000x1000 (trục A, ô 5–6, tim cách trục 5 3000 mm)",
+        "NX_KyHieu": "CS6",
         "NX_Tang": "TẦNG 1 – NỀN ±0.000",
         "NX_ViTri": "trục A, ô 5–6, tim cách trục 5 3000 mm",
         "NX_VatLieu": "Cửa sổ nhôm kính, ô giữa cánh lật",
         "NX_ChiuLuc": "không",
         "NX_BenNgoai": "có",
-        "NX_MaCua": "CS2",
+        "NX_MaCua": "CS6",
         "NX_KichThuoc": "3000x1000",
         "NX_CaoDoBau": "5350 mm",
         "NX_SoCanh": "1",
@@ -13187,18 +17889,18 @@
         "NX_TuongChu": "TUONG/TB-A-1/TAM",
         "NX_LoaiCua": "CuaSo"
       },
-      "CUA/CS1/20": {
-        "NX_Ma": "CUA/CS1/20",
+      "CUA/CS5/26": {
+        "NX_Ma": "CUA/CS5/26",
         "NX_Nhom": "KT-CUA",
-        "NX_Loai": "CS1 3000x2000",
-        "NX_Ten": "Cửa sổ CS1 3000x2000 (trục A, ô 8–9, tim cách trục 8 3000 mm)",
-        "NX_KyHieu": "CS1",
+        "NX_Loai": "CS5 3000x2000",
+        "NX_Ten": "Cửa sổ CS5 3000x2000 (trục A, ô 8–9, tim cách trục 8 3000 mm)",
+        "NX_KyHieu": "CS5",
         "NX_Tang": "TẦNG 1 – NỀN ±0.000",
         "NX_ViTri": "trục A, ô 8–9, tim cách trục 8 3000 mm",
         "NX_VatLieu": "Cửa sổ nhôm kính",
         "NX_ChiuLuc": "không",
         "NX_BenNgoai": "có",
-        "NX_MaCua": "CS1",
+        "NX_MaCua": "CS5",
         "NX_KichThuoc": "3000x2000",
         "NX_CaoDoBau": "1500 mm",
         "NX_SoCanh": "1",
@@ -13206,18 +17908,18 @@
         "NX_TuongChu": "TUONG/TB-A-1/TAM",
         "NX_LoaiCua": "CuaSo"
       },
-      "CUA/CS2/21": {
-        "NX_Ma": "CUA/CS2/21",
+      "CUA/CS6/27": {
+        "NX_Ma": "CUA/CS6/27",
         "NX_Nhom": "KT-CUA",
-        "NX_Loai": "CS2 3000x1000",
-        "NX_Ten": "Cửa sổ CS2 3000x1000 (trục A, ô 8–9, tim cách trục 8 3000 mm)",
-        "NX_KyHieu": "CS2",
+        "NX_Loai": "CS6 3000x1000",
+        "NX_Ten": "Cửa sổ CS6 3000x1000 (trục A, ô 8–9, tim cách trục 8 3000 mm)",
+        "NX_KyHieu": "CS6",
         "NX_Tang": "TẦNG 1 – NỀN ±0.000",
         "NX_ViTri": "trục A, ô 8–9, tim cách trục 8 3000 mm",
         "NX_VatLieu": "Cửa sổ nhôm kính, ô giữa cánh lật",
         "NX_ChiuLuc": "không",
         "NX_BenNgoai": "có",
-        "NX_MaCua": "CS2",
+        "NX_MaCua": "CS6",
         "NX_KichThuoc": "3000x1000",
         "NX_CaoDoBau": "5350 mm",
         "NX_SoCanh": "1",
@@ -13225,18 +17927,18 @@
         "NX_TuongChu": "TUONG/TB-A-1/TAM",
         "NX_LoaiCua": "CuaSo"
       },
-      "CUA/CS1/22": {
-        "NX_Ma": "CUA/CS1/22",
+      "CUA/CS5/28": {
+        "NX_Ma": "CUA/CS5/28",
         "NX_Nhom": "KT-CUA",
-        "NX_Loai": "CS1 3000x2000",
-        "NX_Ten": "Cửa sổ CS1 3000x2000 (trục A, ô 9–10, tim cách trục 9 3000 mm)",
-        "NX_KyHieu": "CS1",
+        "NX_Loai": "CS5 3000x2000",
+        "NX_Ten": "Cửa sổ CS5 3000x2000 (trục A, ô 9–10, tim cách trục 9 3000 mm)",
+        "NX_KyHieu": "CS5",
         "NX_Tang": "TẦNG 1 – NỀN ±0.000",
         "NX_ViTri": "trục A, ô 9–10, tim cách trục 9 3000 mm",
         "NX_VatLieu": "Cửa sổ nhôm kính",
         "NX_ChiuLuc": "không",
         "NX_BenNgoai": "có",
-        "NX_MaCua": "CS1",
+        "NX_MaCua": "CS5",
         "NX_KichThuoc": "3000x2000",
         "NX_CaoDoBau": "1500 mm",
         "NX_SoCanh": "1",
@@ -13244,18 +17946,18 @@
         "NX_TuongChu": "TUONG/TB-A-1/TAM",
         "NX_LoaiCua": "CuaSo"
       },
-      "CUA/CS2/23": {
-        "NX_Ma": "CUA/CS2/23",
+      "CUA/CS6/29": {
+        "NX_Ma": "CUA/CS6/29",
         "NX_Nhom": "KT-CUA",
-        "NX_Loai": "CS2 3000x1000",
-        "NX_Ten": "Cửa sổ CS2 3000x1000 (trục A, ô 9–10, tim cách trục 9 3000 mm)",
-        "NX_KyHieu": "CS2",
+        "NX_Loai": "CS6 3000x1000",
+        "NX_Ten": "Cửa sổ CS6 3000x1000 (trục A, ô 9–10, tim cách trục 9 3000 mm)",
+        "NX_KyHieu": "CS6",
         "NX_Tang": "TẦNG 1 – NỀN ±0.000",
         "NX_ViTri": "trục A, ô 9–10, tim cách trục 9 3000 mm",
         "NX_VatLieu": "Cửa sổ nhôm kính, ô giữa cánh lật",
         "NX_ChiuLuc": "không",
         "NX_BenNgoai": "có",
-        "NX_MaCua": "CS2",
+        "NX_MaCua": "CS6",
         "NX_KichThuoc": "3000x1000",
         "NX_CaoDoBau": "5350 mm",
         "NX_SoCanh": "1",
@@ -13263,18 +17965,18 @@
         "NX_TuongChu": "TUONG/TB-A-1/TAM",
         "NX_LoaiCua": "CuaSo"
       },
-      "CUA/CS1/24": {
-        "NX_Ma": "CUA/CS1/24",
+      "CUA/CS5/30": {
+        "NX_Ma": "CUA/CS5/30",
         "NX_Nhom": "KT-CUA",
-        "NX_Loai": "CS1 3000x2000",
-        "NX_Ten": "Cửa sổ CS1 3000x2000 (trục A, ô 11–12, tim cách trục 11 3000 mm)",
-        "NX_KyHieu": "CS1",
+        "NX_Loai": "CS5 3000x2000",
+        "NX_Ten": "Cửa sổ CS5 3000x2000 (trục A, ô 11–12, tim cách trục 11 3000 mm)",
+        "NX_KyHieu": "CS5",
         "NX_Tang": "TẦNG 1 – NỀN ±0.000",
         "NX_ViTri": "trục A, ô 11–12, tim cách trục 11 3000 mm",
         "NX_VatLieu": "Cửa sổ nhôm kính",
         "NX_ChiuLuc": "không",
         "NX_BenNgoai": "có",
-        "NX_MaCua": "CS1",
+        "NX_MaCua": "CS5",
         "NX_KichThuoc": "3000x2000",
         "NX_CaoDoBau": "1500 mm",
         "NX_SoCanh": "1",
@@ -13282,18 +17984,18 @@
         "NX_TuongChu": "TUONG/TB-A-1/TAM",
         "NX_LoaiCua": "CuaSo"
       },
-      "CUA/CS2/25": {
-        "NX_Ma": "CUA/CS2/25",
+      "CUA/CS6/31": {
+        "NX_Ma": "CUA/CS6/31",
         "NX_Nhom": "KT-CUA",
-        "NX_Loai": "CS2 3000x1000",
-        "NX_Ten": "Cửa sổ CS2 3000x1000 (trục A, ô 11–12, tim cách trục 11 3000 mm)",
-        "NX_KyHieu": "CS2",
+        "NX_Loai": "CS6 3000x1000",
+        "NX_Ten": "Cửa sổ CS6 3000x1000 (trục A, ô 11–12, tim cách trục 11 3000 mm)",
+        "NX_KyHieu": "CS6",
         "NX_Tang": "TẦNG 1 – NỀN ±0.000",
         "NX_ViTri": "trục A, ô 11–12, tim cách trục 11 3000 mm",
         "NX_VatLieu": "Cửa sổ nhôm kính, ô giữa cánh lật",
         "NX_ChiuLuc": "không",
         "NX_BenNgoai": "có",
-        "NX_MaCua": "CS2",
+        "NX_MaCua": "CS6",
         "NX_KichThuoc": "3000x1000",
         "NX_CaoDoBau": "5350 mm",
         "NX_SoCanh": "1",
@@ -13301,18 +18003,18 @@
         "NX_TuongChu": "TUONG/TB-A-1/TAM",
         "NX_LoaiCua": "CuaSo"
       },
-      "CUA/CS1/26": {
-        "NX_Ma": "CUA/CS1/26",
+      "CUA/CS5/32": {
+        "NX_Ma": "CUA/CS5/32",
         "NX_Nhom": "KT-CUA",
-        "NX_Loai": "CS1 3000x2000",
-        "NX_Ten": "Cửa sổ CS1 3000x2000 (trục A, ô 12–13, tim cách trục 12 3000 mm)",
-        "NX_KyHieu": "CS1",
+        "NX_Loai": "CS5 3000x2000",
+        "NX_Ten": "Cửa sổ CS5 3000x2000 (trục A, ô 12–13, tim cách trục 12 3000 mm)",
+        "NX_KyHieu": "CS5",
         "NX_Tang": "TẦNG 1 – NỀN ±0.000",
         "NX_ViTri": "trục A, ô 12–13, tim cách trục 12 3000 mm",
         "NX_VatLieu": "Cửa sổ nhôm kính",
         "NX_ChiuLuc": "không",
         "NX_BenNgoai": "có",
-        "NX_MaCua": "CS1",
+        "NX_MaCua": "CS5",
         "NX_KichThuoc": "3000x2000",
         "NX_CaoDoBau": "1500 mm",
         "NX_SoCanh": "1",
@@ -13320,18 +18022,18 @@
         "NX_TuongChu": "TUONG/TB-A-1/TAM",
         "NX_LoaiCua": "CuaSo"
       },
-      "CUA/CS2/27": {
-        "NX_Ma": "CUA/CS2/27",
+      "CUA/CS6/33": {
+        "NX_Ma": "CUA/CS6/33",
         "NX_Nhom": "KT-CUA",
-        "NX_Loai": "CS2 3000x1000",
-        "NX_Ten": "Cửa sổ CS2 3000x1000 (trục A, ô 12–13, tim cách trục 12 3000 mm)",
-        "NX_KyHieu": "CS2",
+        "NX_Loai": "CS6 3000x1000",
+        "NX_Ten": "Cửa sổ CS6 3000x1000 (trục A, ô 12–13, tim cách trục 12 3000 mm)",
+        "NX_KyHieu": "CS6",
         "NX_Tang": "TẦNG 1 – NỀN ±0.000",
         "NX_ViTri": "trục A, ô 12–13, tim cách trục 12 3000 mm",
         "NX_VatLieu": "Cửa sổ nhôm kính, ô giữa cánh lật",
         "NX_ChiuLuc": "không",
         "NX_BenNgoai": "có",
-        "NX_MaCua": "CS2",
+        "NX_MaCua": "CS6",
         "NX_KichThuoc": "3000x1000",
         "NX_CaoDoBau": "5350 mm",
         "NX_SoCanh": "1",
@@ -13339,18 +18041,18 @@
         "NX_TuongChu": "TUONG/TB-A-1/TAM",
         "NX_LoaiCua": "CuaSo"
       },
-      "CUA/CS1/28": {
-        "NX_Ma": "CUA/CS1/28",
+      "CUA/CS5/34": {
+        "NX_Ma": "CUA/CS5/34",
         "NX_Nhom": "KT-CUA",
-        "NX_Loai": "CS1 3000x2000",
-        "NX_Ten": "Cửa sổ CS1 3000x2000 (trục B, ô 1–2, tim cách trục 1 3000 mm)",
-        "NX_KyHieu": "CS1",
+        "NX_Loai": "CS5 3000x2000",
+        "NX_Ten": "Cửa sổ CS5 3000x2000 (trục B, ô 1–2, tim cách trục 1 3000 mm)",
+        "NX_KyHieu": "CS5",
         "NX_Tang": "TẦNG 1 – NỀN ±0.000",
         "NX_ViTri": "trục B, ô 1–2, tim cách trục 1 3000 mm",
         "NX_VatLieu": "Cửa sổ nhôm kính",
         "NX_ChiuLuc": "không",
         "NX_BenNgoai": "có",
-        "NX_MaCua": "CS1",
+        "NX_MaCua": "CS5",
         "NX_KichThuoc": "3000x2000",
         "NX_CaoDoBau": "1500 mm",
         "NX_SoCanh": "1",
@@ -13358,18 +18060,18 @@
         "NX_TuongChu": "TUONG/TB-B-1/TAM",
         "NX_LoaiCua": "CuaSo"
       },
-      "CUA/CS2/29": {
-        "NX_Ma": "CUA/CS2/29",
+      "CUA/CS6/35": {
+        "NX_Ma": "CUA/CS6/35",
         "NX_Nhom": "KT-CUA",
-        "NX_Loai": "CS2 3000x1000",
-        "NX_Ten": "Cửa sổ CS2 3000x1000 (trục B, ô 1–2, tim cách trục 1 3000 mm)",
-        "NX_KyHieu": "CS2",
+        "NX_Loai": "CS6 3000x1000",
+        "NX_Ten": "Cửa sổ CS6 3000x1000 (trục B, ô 1–2, tim cách trục 1 3000 mm)",
+        "NX_KyHieu": "CS6",
         "NX_Tang": "TẦNG 1 – NỀN ±0.000",
         "NX_ViTri": "trục B, ô 1–2, tim cách trục 1 3000 mm",
         "NX_VatLieu": "Cửa sổ nhôm kính, ô giữa cánh lật",
         "NX_ChiuLuc": "không",
         "NX_BenNgoai": "có",
-        "NX_MaCua": "CS2",
+        "NX_MaCua": "CS6",
         "NX_KichThuoc": "3000x1000",
         "NX_CaoDoBau": "5350 mm",
         "NX_SoCanh": "1",
@@ -13377,18 +18079,18 @@
         "NX_TuongChu": "TUONG/TB-B-1/TAM",
         "NX_LoaiCua": "CuaSo"
       },
-      "CUA/CS1/30": {
-        "NX_Ma": "CUA/CS1/30",
+      "CUA/CS5/36": {
+        "NX_Ma": "CUA/CS5/36",
         "NX_Nhom": "KT-CUA",
-        "NX_Loai": "CS1 3000x2000",
-        "NX_Ten": "Cửa sổ CS1 3000x2000 (trục B, ô 3–4, tim cách trục 3 3000 mm)",
-        "NX_KyHieu": "CS1",
+        "NX_Loai": "CS5 3000x2000",
+        "NX_Ten": "Cửa sổ CS5 3000x2000 (trục B, ô 3–4, tim cách trục 3 3000 mm)",
+        "NX_KyHieu": "CS5",
         "NX_Tang": "TẦNG 1 – NỀN ±0.000",
         "NX_ViTri": "trục B, ô 3–4, tim cách trục 3 3000 mm",
         "NX_VatLieu": "Cửa sổ nhôm kính",
         "NX_ChiuLuc": "không",
         "NX_BenNgoai": "có",
-        "NX_MaCua": "CS1",
+        "NX_MaCua": "CS5",
         "NX_KichThuoc": "3000x2000",
         "NX_CaoDoBau": "1500 mm",
         "NX_SoCanh": "1",
@@ -13396,18 +18098,18 @@
         "NX_TuongChu": "TUONG/TB-B-1/TAM",
         "NX_LoaiCua": "CuaSo"
       },
-      "CUA/CS2/31": {
-        "NX_Ma": "CUA/CS2/31",
+      "CUA/CS6/37": {
+        "NX_Ma": "CUA/CS6/37",
         "NX_Nhom": "KT-CUA",
-        "NX_Loai": "CS2 3000x1000",
-        "NX_Ten": "Cửa sổ CS2 3000x1000 (trục B, ô 3–4, tim cách trục 3 3000 mm)",
-        "NX_KyHieu": "CS2",
+        "NX_Loai": "CS6 3000x1000",
+        "NX_Ten": "Cửa sổ CS6 3000x1000 (trục B, ô 3–4, tim cách trục 3 3000 mm)",
+        "NX_KyHieu": "CS6",
         "NX_Tang": "TẦNG 1 – NỀN ±0.000",
         "NX_ViTri": "trục B, ô 3–4, tim cách trục 3 3000 mm",
         "NX_VatLieu": "Cửa sổ nhôm kính, ô giữa cánh lật",
         "NX_ChiuLuc": "không",
         "NX_BenNgoai": "có",
-        "NX_MaCua": "CS2",
+        "NX_MaCua": "CS6",
         "NX_KichThuoc": "3000x1000",
         "NX_CaoDoBau": "5350 mm",
         "NX_SoCanh": "1",
@@ -13415,18 +18117,18 @@
         "NX_TuongChu": "TUONG/TB-B-1/TAM",
         "NX_LoaiCua": "CuaSo"
       },
-      "CUA/CS1/32": {
-        "NX_Ma": "CUA/CS1/32",
+      "CUA/CS5/38": {
+        "NX_Ma": "CUA/CS5/38",
         "NX_Nhom": "KT-CUA",
-        "NX_Loai": "CS1 3000x2000",
-        "NX_Ten": "Cửa sổ CS1 3000x2000 (trục B, ô 4–5, tim cách trục 4 3000 mm)",
-        "NX_KyHieu": "CS1",
+        "NX_Loai": "CS5 3000x2000",
+        "NX_Ten": "Cửa sổ CS5 3000x2000 (trục B, ô 4–5, tim cách trục 4 3000 mm)",
+        "NX_KyHieu": "CS5",
         "NX_Tang": "TẦNG 1 – NỀN ±0.000",
         "NX_ViTri": "trục B, ô 4–5, tim cách trục 4 3000 mm",
         "NX_VatLieu": "Cửa sổ nhôm kính",
         "NX_ChiuLuc": "không",
         "NX_BenNgoai": "có",
-        "NX_MaCua": "CS1",
+        "NX_MaCua": "CS5",
         "NX_KichThuoc": "3000x2000",
         "NX_CaoDoBau": "1500 mm",
         "NX_SoCanh": "1",
@@ -13434,18 +18136,18 @@
         "NX_TuongChu": "TUONG/TB-B-1/TAM",
         "NX_LoaiCua": "CuaSo"
       },
-      "CUA/CS2/33": {
-        "NX_Ma": "CUA/CS2/33",
+      "CUA/CS6/39": {
+        "NX_Ma": "CUA/CS6/39",
         "NX_Nhom": "KT-CUA",
-        "NX_Loai": "CS2 3000x1000",
-        "NX_Ten": "Cửa sổ CS2 3000x1000 (trục B, ô 4–5, tim cách trục 4 3000 mm)",
-        "NX_KyHieu": "CS2",
+        "NX_Loai": "CS6 3000x1000",
+        "NX_Ten": "Cửa sổ CS6 3000x1000 (trục B, ô 4–5, tim cách trục 4 3000 mm)",
+        "NX_KyHieu": "CS6",
         "NX_Tang": "TẦNG 1 – NỀN ±0.000",
         "NX_ViTri": "trục B, ô 4–5, tim cách trục 4 3000 mm",
         "NX_VatLieu": "Cửa sổ nhôm kính, ô giữa cánh lật",
         "NX_ChiuLuc": "không",
         "NX_BenNgoai": "có",
-        "NX_MaCua": "CS2",
+        "NX_MaCua": "CS6",
         "NX_KichThuoc": "3000x1000",
         "NX_CaoDoBau": "5350 mm",
         "NX_SoCanh": "1",
@@ -13453,18 +18155,18 @@
         "NX_TuongChu": "TUONG/TB-B-1/TAM",
         "NX_LoaiCua": "CuaSo"
       },
-      "CUA/CS1/34": {
-        "NX_Ma": "CUA/CS1/34",
+      "CUA/CS5/40": {
+        "NX_Ma": "CUA/CS5/40",
         "NX_Nhom": "KT-CUA",
-        "NX_Loai": "CS1 3000x2000",
-        "NX_Ten": "Cửa sổ CS1 3000x2000 (trục B, ô 5–6, tim cách trục 5 3000 mm)",
-        "NX_KyHieu": "CS1",
+        "NX_Loai": "CS5 3000x2000",
+        "NX_Ten": "Cửa sổ CS5 3000x2000 (trục B, ô 5–6, tim cách trục 5 3000 mm)",
+        "NX_KyHieu": "CS5",
         "NX_Tang": "TẦNG 1 – NỀN ±0.000",
         "NX_ViTri": "trục B, ô 5–6, tim cách trục 5 3000 mm",
         "NX_VatLieu": "Cửa sổ nhôm kính",
         "NX_ChiuLuc": "không",
         "NX_BenNgoai": "có",
-        "NX_MaCua": "CS1",
+        "NX_MaCua": "CS5",
         "NX_KichThuoc": "3000x2000",
         "NX_CaoDoBau": "1500 mm",
         "NX_SoCanh": "1",
@@ -13472,18 +18174,18 @@
         "NX_TuongChu": "TUONG/TB-B-1/TAM",
         "NX_LoaiCua": "CuaSo"
       },
-      "CUA/CS2/35": {
-        "NX_Ma": "CUA/CS2/35",
+      "CUA/CS6/41": {
+        "NX_Ma": "CUA/CS6/41",
         "NX_Nhom": "KT-CUA",
-        "NX_Loai": "CS2 3000x1000",
-        "NX_Ten": "Cửa sổ CS2 3000x1000 (trục B, ô 5–6, tim cách trục 5 3000 mm)",
-        "NX_KyHieu": "CS2",
+        "NX_Loai": "CS6 3000x1000",
+        "NX_Ten": "Cửa sổ CS6 3000x1000 (trục B, ô 5–6, tim cách trục 5 3000 mm)",
+        "NX_KyHieu": "CS6",
         "NX_Tang": "TẦNG 1 – NỀN ±0.000",
         "NX_ViTri": "trục B, ô 5–6, tim cách trục 5 3000 mm",
         "NX_VatLieu": "Cửa sổ nhôm kính, ô giữa cánh lật",
         "NX_ChiuLuc": "không",
         "NX_BenNgoai": "có",
-        "NX_MaCua": "CS2",
+        "NX_MaCua": "CS6",
         "NX_KichThuoc": "3000x1000",
         "NX_CaoDoBau": "5350 mm",
         "NX_SoCanh": "1",
@@ -13491,18 +18193,18 @@
         "NX_TuongChu": "TUONG/TB-B-1/TAM",
         "NX_LoaiCua": "CuaSo"
       },
-      "CUA/CS1/36": {
-        "NX_Ma": "CUA/CS1/36",
+      "CUA/CS5/42": {
+        "NX_Ma": "CUA/CS5/42",
         "NX_Nhom": "KT-CUA",
-        "NX_Loai": "CS1 3000x2000",
-        "NX_Ten": "Cửa sổ CS1 3000x2000 (trục B, ô 7–8, tim cách trục 7 3000 mm)",
-        "NX_KyHieu": "CS1",
+        "NX_Loai": "CS5 3000x2000",
+        "NX_Ten": "Cửa sổ CS5 3000x2000 (trục B, ô 7–8, tim cách trục 7 3000 mm)",
+        "NX_KyHieu": "CS5",
         "NX_Tang": "TẦNG 1 – NỀN ±0.000",
         "NX_ViTri": "trục B, ô 7–8, tim cách trục 7 3000 mm",
         "NX_VatLieu": "Cửa sổ nhôm kính",
         "NX_ChiuLuc": "không",
         "NX_BenNgoai": "có",
-        "NX_MaCua": "CS1",
+        "NX_MaCua": "CS5",
         "NX_KichThuoc": "3000x2000",
         "NX_CaoDoBau": "1500 mm",
         "NX_SoCanh": "1",
@@ -13510,18 +18212,18 @@
         "NX_TuongChu": "TUONG/TB-B-1/TAM",
         "NX_LoaiCua": "CuaSo"
       },
-      "CUA/CS2/37": {
-        "NX_Ma": "CUA/CS2/37",
+      "CUA/CS6/43": {
+        "NX_Ma": "CUA/CS6/43",
         "NX_Nhom": "KT-CUA",
-        "NX_Loai": "CS2 3000x1000",
-        "NX_Ten": "Cửa sổ CS2 3000x1000 (trục B, ô 7–8, tim cách trục 7 3000 mm)",
-        "NX_KyHieu": "CS2",
+        "NX_Loai": "CS6 3000x1000",
+        "NX_Ten": "Cửa sổ CS6 3000x1000 (trục B, ô 7–8, tim cách trục 7 3000 mm)",
+        "NX_KyHieu": "CS6",
         "NX_Tang": "TẦNG 1 – NỀN ±0.000",
         "NX_ViTri": "trục B, ô 7–8, tim cách trục 7 3000 mm",
         "NX_VatLieu": "Cửa sổ nhôm kính, ô giữa cánh lật",
         "NX_ChiuLuc": "không",
         "NX_BenNgoai": "có",
-        "NX_MaCua": "CS2",
+        "NX_MaCua": "CS6",
         "NX_KichThuoc": "3000x1000",
         "NX_CaoDoBau": "5350 mm",
         "NX_SoCanh": "1",
@@ -13529,18 +18231,18 @@
         "NX_TuongChu": "TUONG/TB-B-1/TAM",
         "NX_LoaiCua": "CuaSo"
       },
-      "CUA/CS1/38": {
-        "NX_Ma": "CUA/CS1/38",
+      "CUA/CS5/44": {
+        "NX_Ma": "CUA/CS5/44",
         "NX_Nhom": "KT-CUA",
-        "NX_Loai": "CS1 3000x2000",
-        "NX_Ten": "Cửa sổ CS1 3000x2000 (trục B, ô 8–9, tim cách trục 8 3000 mm)",
-        "NX_KyHieu": "CS1",
+        "NX_Loai": "CS5 3000x2000",
+        "NX_Ten": "Cửa sổ CS5 3000x2000 (trục B, ô 8–9, tim cách trục 8 3000 mm)",
+        "NX_KyHieu": "CS5",
         "NX_Tang": "TẦNG 1 – NỀN ±0.000",
         "NX_ViTri": "trục B, ô 8–9, tim cách trục 8 3000 mm",
         "NX_VatLieu": "Cửa sổ nhôm kính",
         "NX_ChiuLuc": "không",
         "NX_BenNgoai": "có",
-        "NX_MaCua": "CS1",
+        "NX_MaCua": "CS5",
         "NX_KichThuoc": "3000x2000",
         "NX_CaoDoBau": "1500 mm",
         "NX_SoCanh": "1",
@@ -13548,18 +18250,18 @@
         "NX_TuongChu": "TUONG/TB-B-1/TAM",
         "NX_LoaiCua": "CuaSo"
       },
-      "CUA/CS2/39": {
-        "NX_Ma": "CUA/CS2/39",
+      "CUA/CS6/45": {
+        "NX_Ma": "CUA/CS6/45",
         "NX_Nhom": "KT-CUA",
-        "NX_Loai": "CS2 3000x1000",
-        "NX_Ten": "Cửa sổ CS2 3000x1000 (trục B, ô 8–9, tim cách trục 8 3000 mm)",
-        "NX_KyHieu": "CS2",
+        "NX_Loai": "CS6 3000x1000",
+        "NX_Ten": "Cửa sổ CS6 3000x1000 (trục B, ô 8–9, tim cách trục 8 3000 mm)",
+        "NX_KyHieu": "CS6",
         "NX_Tang": "TẦNG 1 – NỀN ±0.000",
         "NX_ViTri": "trục B, ô 8–9, tim cách trục 8 3000 mm",
         "NX_VatLieu": "Cửa sổ nhôm kính, ô giữa cánh lật",
         "NX_ChiuLuc": "không",
         "NX_BenNgoai": "có",
-        "NX_MaCua": "CS2",
+        "NX_MaCua": "CS6",
         "NX_KichThuoc": "3000x1000",
         "NX_CaoDoBau": "5350 mm",
         "NX_SoCanh": "1",
@@ -13567,18 +18269,18 @@
         "NX_TuongChu": "TUONG/TB-B-1/TAM",
         "NX_LoaiCua": "CuaSo"
       },
-      "CUA/CS1/40": {
-        "NX_Ma": "CUA/CS1/40",
+      "CUA/CS5/46": {
+        "NX_Ma": "CUA/CS5/46",
         "NX_Nhom": "KT-CUA",
-        "NX_Loai": "CS1 3000x2000",
-        "NX_Ten": "Cửa sổ CS1 3000x2000 (trục B, ô 11–12, tim cách trục 11 3000 mm)",
-        "NX_KyHieu": "CS1",
+        "NX_Loai": "CS5 3000x2000",
+        "NX_Ten": "Cửa sổ CS5 3000x2000 (trục B, ô 11–12, tim cách trục 11 3000 mm)",
+        "NX_KyHieu": "CS5",
         "NX_Tang": "TẦNG 1 – NỀN ±0.000",
         "NX_ViTri": "trục B, ô 11–12, tim cách trục 11 3000 mm",
         "NX_VatLieu": "Cửa sổ nhôm kính",
         "NX_ChiuLuc": "không",
         "NX_BenNgoai": "có",
-        "NX_MaCua": "CS1",
+        "NX_MaCua": "CS5",
         "NX_KichThuoc": "3000x2000",
         "NX_CaoDoBau": "1500 mm",
         "NX_SoCanh": "1",
@@ -13586,18 +18288,18 @@
         "NX_TuongChu": "TUONG/TB-B-1/TAM",
         "NX_LoaiCua": "CuaSo"
       },
-      "CUA/CS2/41": {
-        "NX_Ma": "CUA/CS2/41",
+      "CUA/CS6/47": {
+        "NX_Ma": "CUA/CS6/47",
         "NX_Nhom": "KT-CUA",
-        "NX_Loai": "CS2 3000x1000",
-        "NX_Ten": "Cửa sổ CS2 3000x1000 (trục B, ô 11–12, tim cách trục 11 3000 mm)",
-        "NX_KyHieu": "CS2",
+        "NX_Loai": "CS6 3000x1000",
+        "NX_Ten": "Cửa sổ CS6 3000x1000 (trục B, ô 11–12, tim cách trục 11 3000 mm)",
+        "NX_KyHieu": "CS6",
         "NX_Tang": "TẦNG 1 – NỀN ±0.000",
         "NX_ViTri": "trục B, ô 11–12, tim cách trục 11 3000 mm",
         "NX_VatLieu": "Cửa sổ nhôm kính, ô giữa cánh lật",
         "NX_ChiuLuc": "không",
         "NX_BenNgoai": "có",
-        "NX_MaCua": "CS2",
+        "NX_MaCua": "CS6",
         "NX_KichThuoc": "3000x1000",
         "NX_CaoDoBau": "5350 mm",
         "NX_SoCanh": "1",
@@ -13605,18 +18307,18 @@
         "NX_TuongChu": "TUONG/TB-B-1/TAM",
         "NX_LoaiCua": "CuaSo"
       },
-      "CUA/CS1/42": {
-        "NX_Ma": "CUA/CS1/42",
+      "CUA/CS5/48": {
+        "NX_Ma": "CUA/CS5/48",
         "NX_Nhom": "KT-CUA",
-        "NX_Loai": "CS1 3000x2000",
-        "NX_Ten": "Cửa sổ CS1 3000x2000 (trục B, ô 12–13, tim cách trục 12 3000 mm)",
-        "NX_KyHieu": "CS1",
+        "NX_Loai": "CS5 3000x2000",
+        "NX_Ten": "Cửa sổ CS5 3000x2000 (trục B, ô 12–13, tim cách trục 12 3000 mm)",
+        "NX_KyHieu": "CS5",
         "NX_Tang": "TẦNG 1 – NỀN ±0.000",
         "NX_ViTri": "trục B, ô 12–13, tim cách trục 12 3000 mm",
         "NX_VatLieu": "Cửa sổ nhôm kính",
         "NX_ChiuLuc": "không",
         "NX_BenNgoai": "có",
-        "NX_MaCua": "CS1",
+        "NX_MaCua": "CS5",
         "NX_KichThuoc": "3000x2000",
         "NX_CaoDoBau": "1500 mm",
         "NX_SoCanh": "1",
@@ -13624,18 +18326,18 @@
         "NX_TuongChu": "TUONG/TB-B-1/TAM",
         "NX_LoaiCua": "CuaSo"
       },
-      "CUA/CS2/43": {
-        "NX_Ma": "CUA/CS2/43",
+      "CUA/CS6/49": {
+        "NX_Ma": "CUA/CS6/49",
         "NX_Nhom": "KT-CUA",
-        "NX_Loai": "CS2 3000x1000",
-        "NX_Ten": "Cửa sổ CS2 3000x1000 (trục B, ô 12–13, tim cách trục 12 3000 mm)",
-        "NX_KyHieu": "CS2",
+        "NX_Loai": "CS6 3000x1000",
+        "NX_Ten": "Cửa sổ CS6 3000x1000 (trục B, ô 12–13, tim cách trục 12 3000 mm)",
+        "NX_KyHieu": "CS6",
         "NX_Tang": "TẦNG 1 – NỀN ±0.000",
         "NX_ViTri": "trục B, ô 12–13, tim cách trục 12 3000 mm",
         "NX_VatLieu": "Cửa sổ nhôm kính, ô giữa cánh lật",
         "NX_ChiuLuc": "không",
         "NX_BenNgoai": "có",
-        "NX_MaCua": "CS2",
+        "NX_MaCua": "CS6",
         "NX_KichThuoc": "3000x1000",
         "NX_CaoDoBau": "5350 mm",
         "NX_SoCanh": "1",
@@ -13643,65 +18345,8 @@
         "NX_TuongChu": "TUONG/TB-B-1/TAM",
         "NX_LoaiCua": "CuaSo"
       },
-      "CUA/LV1/44": {
-        "NX_Ma": "CUA/LV1/44",
-        "NX_Nhom": "KT-CUA",
-        "NX_Loai": "LV1 2400x800",
-        "NX_Ten": "Cửa sổ LV1 2400x800 (trục 1, ô A–B, tim cách trục A 3150 mm)",
-        "NX_KyHieu": "LV1",
-        "NX_Tang": "TẦNG 1 – NỀN ±0.000",
-        "NX_ViTri": "trục 1, ô A–B, tim cách trục A 3150 mm",
-        "NX_VatLieu": "Louver nhôm chắn mưa",
-        "NX_ChiuLuc": "không",
-        "NX_BenNgoai": "có",
-        "NX_MaCua": "LV1",
-        "NX_KichThuoc": "2400x800",
-        "NX_CaoDoBau": "6200 mm",
-        "NX_SoCanh": "1",
-        "NX_BanLe": "Trai",
-        "NX_TuongChu": "TUONG/TB-1-1/TAM",
-        "NX_LoaiCua": "Louver"
-      },
-      "CUA/LV1/45": {
-        "NX_Ma": "CUA/LV1/45",
-        "NX_Nhom": "KT-CUA",
-        "NX_Loai": "LV1 2400x800",
-        "NX_Ten": "Cửa sổ LV1 2400x800 (trục 1, ô A–B, tim cách trục A 15000 mm)",
-        "NX_KyHieu": "LV1",
-        "NX_Tang": "TẦNG 1 – NỀN ±0.000",
-        "NX_ViTri": "trục 1, ô A–B, tim cách trục A 15000 mm",
-        "NX_VatLieu": "Louver nhôm chắn mưa",
-        "NX_ChiuLuc": "không",
-        "NX_BenNgoai": "có",
-        "NX_MaCua": "LV1",
-        "NX_KichThuoc": "2400x800",
-        "NX_CaoDoBau": "6200 mm",
-        "NX_SoCanh": "1",
-        "NX_BanLe": "Trai",
-        "NX_TuongChu": "TUONG/TB-1-1/TAM",
-        "NX_LoaiCua": "Louver"
-      },
-      "CUA/LV1/46": {
-        "NX_Ma": "CUA/LV1/46",
-        "NX_Nhom": "KT-CUA",
-        "NX_Loai": "LV1 2400x800",
-        "NX_Ten": "Cửa sổ LV1 2400x800 (trục 1, ô A–B, tim cách trục A 20850 mm)",
-        "NX_KyHieu": "LV1",
-        "NX_Tang": "TẦNG 1 – NỀN ±0.000",
-        "NX_ViTri": "trục 1, ô A–B, tim cách trục A 20850 mm",
-        "NX_VatLieu": "Louver nhôm chắn mưa",
-        "NX_ChiuLuc": "không",
-        "NX_BenNgoai": "có",
-        "NX_MaCua": "LV1",
-        "NX_KichThuoc": "2400x800",
-        "NX_CaoDoBau": "6200 mm",
-        "NX_SoCanh": "1",
-        "NX_BanLe": "Trai",
-        "NX_TuongChu": "TUONG/TB-1-1/TAM",
-        "NX_LoaiCua": "Louver"
-      },
-      "CUA/LV1/47": {
-        "NX_Ma": "CUA/LV1/47",
+      "CUA/LV1/50": {
+        "NX_Ma": "CUA/LV1/50",
         "NX_Nhom": "KT-CUA",
         "NX_Loai": "LV1 2400x800",
         "NX_Ten": "Cửa sổ LV1 2400x800 (trục 13, ô A–B, tim cách trục A 3150 mm)",
@@ -13719,8 +18364,8 @@
         "NX_TuongChu": "TUONG/TB-13-1/TAM",
         "NX_LoaiCua": "Louver"
       },
-      "CUA/LV1/48": {
-        "NX_Ma": "CUA/LV1/48",
+      "CUA/LV1/51": {
+        "NX_Ma": "CUA/LV1/51",
         "NX_Nhom": "KT-CUA",
         "NX_Loai": "LV1 2400x800",
         "NX_Ten": "Cửa sổ LV1 2400x800 (trục 13, ô A–B, tim cách trục A 15000 mm)",
@@ -13738,8 +18383,8 @@
         "NX_TuongChu": "TUONG/TB-13-1/TAM",
         "NX_LoaiCua": "Louver"
       },
-      "CUA/LV1/49": {
-        "NX_Ma": "CUA/LV1/49",
+      "CUA/LV1/52": {
+        "NX_Ma": "CUA/LV1/52",
         "NX_Nhom": "KT-CUA",
         "NX_Loai": "LV1 2400x800",
         "NX_Ten": "Cửa sổ LV1 2400x800 (trục 13, ô A–B, tim cách trục A 20850 mm)",
@@ -13783,7 +18428,8 @@
         "NX_BenNgoai": "có",
         "NX_ChieuDay": "50 mm",
         "NX_DoDoc": "10 %",
-        "NX_CacLop": "Tôn sóng vuông mạ màu dày 0,47 mm, màu xanh ngọc (mã BS-XN01); Bông thuỷ tinh tỷ trọng 12 kg/m³ dày 50 mm, một mặt bạc; Lưới thép mạ kẽm ô 50x50 đỡ lớp cách nhiệt; Xà gồ C200x65x20x2,5 mạ kẽm, a = 1200; Kèo thép tổ hợp I550x150 (tiết diện đã tính (h = 550, thuyết minh kết cấu))"
+        "NX_CacLop": "Tôn sóng vuông mạ màu dày 0,47 mm, màu xanh ngọc (mã BS-XN01); Bông thuỷ tinh tỷ trọng 12 kg/m³ dày 50 mm, một mặt bạc; Lưới thép mạ kẽm ô 50x50 đỡ lớp cách nhiệt; Xà gồ C200x65x20x2,5 mạ kẽm, a = 1200; Kèo thép tổ hợp I550x150 (tiết diện đã tính (h = 550, thuyết minh kết cấu))",
+        "NX_HoanThien": "Tôn mái – xanh ngọc (mã BS-XN01)"
       },
       "MAI/2": {
         "NX_Ma": "MAI/2",
@@ -13797,7 +18443,8 @@
         "NX_BenNgoai": "có",
         "NX_ChieuDay": "50 mm",
         "NX_DoDoc": "10 %",
-        "NX_CacLop": "Tôn sóng vuông mạ màu dày 0,47 mm, màu xanh ngọc (mã BS-XN01); Bông thuỷ tinh tỷ trọng 12 kg/m³ dày 50 mm, một mặt bạc; Lưới thép mạ kẽm ô 50x50 đỡ lớp cách nhiệt; Xà gồ C200x65x20x2,5 mạ kẽm, a = 1200; Kèo thép tổ hợp I550x150 (tiết diện đã tính (h = 550, thuyết minh kết cấu))"
+        "NX_CacLop": "Tôn sóng vuông mạ màu dày 0,47 mm, màu xanh ngọc (mã BS-XN01); Bông thuỷ tinh tỷ trọng 12 kg/m³ dày 50 mm, một mặt bạc; Lưới thép mạ kẽm ô 50x50 đỡ lớp cách nhiệt; Xà gồ C200x65x20x2,5 mạ kẽm, a = 1200; Kèo thép tổ hợp I550x150 (tiết diện đã tính (h = 550, thuyết minh kết cấu))",
+        "NX_HoanThien": "Tôn mái – xanh ngọc (mã BS-XN01)"
       },
       "THANG/T1/T1": {
         "NX_Ma": "THANG/T1/T1",
@@ -13827,9 +18474,45 @@
         "NX_Nhom": "KT-LAN-CAN",
         "NX_MaGoc": "THANG/T1/T1",
         "NX_ChieuCao": "1100 mm"
+      },
+      "MATTIEN/KINH-OP": {
+        "NX_Ma": "MATTIEN/KINH-OP",
+        "NX_Nhom": "KT-MAT-TIEN",
+        "NX_Ten": "Kính ốp mặt tiền",
+        "NX_VatLieu": "Ốp kính màu tối",
+        "NX_ViTri": "Mặt tiền"
+      },
+      "MATTIEN/KHUNG": {
+        "NX_Ma": "MATTIEN/KHUNG",
+        "NX_Nhom": "KT-MAT-TIEN",
+        "NX_Ten": "Viền mặt tiền",
+        "NX_VatLieu": "Viền mặt tiền ốp alu",
+        "NX_ViTri": "Mặt tiền"
+      },
+      "MATTIEN/NAP-DO": {
+        "NX_Ma": "MATTIEN/NAP-DO",
+        "NX_Nhom": "KT-MAT-TIEN",
+        "NX_Ten": "Nắp đố vách kính",
+        "NX_VatLieu": "Nắp đố vách kính",
+        "NX_ViTri": "Mặt tiền"
+      },
+      "MATTIEN/TRU": {
+        "NX_Ma": "MATTIEN/TRU",
+        "NX_Nhom": "KT-MAT-TIEN",
+        "NX_Ten": "Trụ ốp đá",
+        "NX_VatLieu": "Đá ốp trụ",
+        "NX_ViTri": "Mặt tiền"
+      },
+      "MATTIEN/LOGO": {
+        "NX_Ma": "MATTIEN/LOGO",
+        "NX_Nhom": "KT-MAT-TIEN",
+        "NX_Ten": "Logo mặt tiền (thay bằng logo công ty)",
+        "NX_VatLieu": "Diềm, nẹp viền tôn",
+        "NX_ViTri": "Mặt tiền"
       }
     },
     "ghiChu": [
+      "Trang trí mặt tiền mẫu VachKinh (trục 1) dựng bằng DirectShape Generic Model cùng hình mặt đứng CAD và SketchUp; logo là chữ giữ chỗ, thay bằng logo công ty.",
       "Chưa dựng (như IFC): Máng xối, sênô, ống thoát nước mái.",
       "Chưa dựng (như IFC): Ray cầu trục, vai cột (bản mã đỡ dầm cầu trục), giảm chấn cao su của chặn cuối ray, cầu trục.",
       "Chưa dựng (như IFC): Bản mã, bu lông liên kết, bản đế chân cột, cốt thép (chỉ ghi thuộc tính).",
@@ -13849,7 +18532,7 @@
       },
       {
         "dat": true,
-        "noiDung": "Loại: 25 loại, mọi phần tử đều có loại."
+        "noiDung": "Loại: 29 loại, mọi phần tử đều có loại."
       },
       {
         "dat": true,
@@ -13861,7 +18544,7 @@
       },
       {
         "dat": true,
-        "noiDung": "Khớp mô hình 3D (IFC): 355/355 phần tử có trong kế hoạch Revit, cùng mã."
+        "noiDung": "Khớp mô hình 3D (IFC): 358/358 phần tử có trong kế hoạch Revit, cùng mã."
       },
       {
         "dat": true,
@@ -13885,7 +18568,7 @@
       },
       {
         "dat": true,
-        "noiDung": "Tường: 9 phần tường, 0 phần hỏng (biên < 4 điểm, cao ≤ 0, dày ≤ 0)."
+        "noiDung": "Tường: 31 phần tường, 0 phần hỏng (biên < 4 điểm, cao ≤ 0, dày ≤ 0)."
       },
       {
         "dat": true,
@@ -13893,7 +18576,7 @@
       },
       {
         "dat": true,
-        "noiDung": "Cửa: 49/49 cửa trên tường, 0 cửa nằm ngoài tường chủ."
+        "noiDung": "Cửa: 52/52 cửa trên tường, 0 cửa nằm ngoài tường chủ."
       },
       {
         "dat": true,
@@ -13901,7 +18584,7 @@
       },
       {
         "dat": true,
-        "noiDung": "Thuộc tính NX_…: 388/388 phần tử có bảng thuộc tính, 39 tham số."
+        "noiDung": "Thuộc tính NX_…: 413/413 phần tử có bảng thuộc tính, 40 tham số."
       },
       {
         "dat": true,

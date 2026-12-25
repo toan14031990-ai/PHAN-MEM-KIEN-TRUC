@@ -39,6 +39,7 @@ namespace NhaXuong.Revit
                 Them(kt, "Lan can thang, lan can mép sàn", t.LanCan, v => t.LanCan = v);
                 Them(kt, "Thiết bị vệ sinh, vách compact, cửa buồng WC", t.VeSinh, v => t.VeSinh = v);
                 Them(kt, "Phòng (Room: tên, số phòng)", t.Phong, v => t.Phong = v);
+                Them(kt, "Mặt tiền và màu như SketchUp (khung viền, lam, logo, tường hai màu, mái sáng)", t.MatTien, v => t.MatTien = v);
                 var kc = Nhom(bang, "Kết cấu");
                 Them(kc, "Cột", t.Cot, v => t.Cot = v);
                 Them(kc, "Kèo / dầm mái, khung nóc gió", t.Keo, v => t.Keo = v);

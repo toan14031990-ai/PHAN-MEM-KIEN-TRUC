@@ -114,7 +114,7 @@ namespace NhaXuong.Revit.KeHoach
                 _k.Truc.Add(new TrucRevit { Ten = t.Ten, Ngang = t.Ngang, X0 = R(a.X), Y0 = R(a.Y), X1 = R(b.X), Y1 = R(b.Y), LaTrucPhu = t.LaTrucPhu });
             }
 
-            var tuong = new Dictionary<string, TuongRevit>();
+            var tuong = new Dictionary<string, List<TuongRevit>>();
             var cuaDung = new HashSet<string>(_m3.Loai<Cua3D>().Where(c => CoDung(_tc, c.Nhom)).Select(c => c.Ma));
             foreach (var p in _m3.PhanTu)
             {
@@ -125,16 +125,17 @@ namespace NhaXuong.Revit.KeHoach
                     case Thanh3D t: ThemThanh(t); break;
                     case Mong3D mg: ThemMong(mg); break;
                     case Coc3D c: ThemCoc(c); break;
-                    case Tuong3D w: tuong[w.Ma] = ThemTuong(w, cuaDung); break;
+                    case Tuong3D w: tuong[w.Ma] = ThemTuongMang(w, cuaDung); break;
                     case San3D s: ThemSan(s); break;
                     case MatMai3D mm: ThemMai(mm); break;
                 }
             }
             foreach (var c in _m3.Loai<Cua3D>().Where(c => CoDung(_tc, c.Nhom)))
-                if (tuong.TryGetValue(c.MaTuong, out var chu)) ThemCua(c, chu);
+                if (tuong.TryGetValue(c.MaTuong, out var manh)) ThemCua(c, ChonManh(c, manh));
             if (_tc.CauThang) foreach (var t in _m.KienTruc.CauThang) ThemCauThang(t);
             if (_tc.VeSinh) ThemVeSinh();
             if (_tc.Phong) ThemPhong();
+            ThemMatTien();
             GhiChuChung();
             if (_tc.ThuocTinh) GhiThuocTinh();
             _k.Loai = _loai.Values.OrderBy(l => l.Nhom).ThenBy(l => l.TenLoai, StringComparer.Ordinal).ToList();
@@ -335,7 +336,27 @@ namespace NhaXuong.Revit.KeHoach
 
         // ───────────────────────── Tường, cửa ─────────────────────────
 
-        private TuongRevit ThemTuong(Tuong3D w, HashSet<string> cuaDung)
+        /// <summary>Tường tấm dọc nhà phối hai màu thì dựng mỗi bước cột một tường (mã phần đầu giữ mã IFC, phần sau "/M2", "/M3"…).</summary>
+        private List<TuongRevit> ThemTuongMang(Tuong3D w, HashSet<string> cuaDung)
+        {
+            var mang = MangXenKe(w, cuaDung);
+            if (mang.Count == 0) return new() { ThemTuong(w, cuaDung, w.Ma, null) };
+            return mang.Select((q, i) => ThemTuong(CatTuong(w, q.A, q.B), cuaDung, i == 0 ? w.Ma : $"{w.Ma}/M{i + 1}", q.Dam)).ToList();
+        }
+
+        /// <summary>Phần tường chứa tâm cửa.</summary>
+        private static TuongRevit ChonManh(Cua3D c, List<TuongRevit> manh)
+        {
+            if (manh.Count == 1) return manh[0];
+            double Lech(TuongRevit t)
+            {
+                double L = t.ChieuDai, s = ((c.Tam.X - t.X0) * (t.X1 - t.X0) + (c.Tam.Y - t.Y0) * (t.Y1 - t.Y0)) / L;
+                return s < 0 ? -s : s > L ? s - L : 0;
+            }
+            return manh.OrderBy(Lech).First();
+        }
+
+        private TuongRevit ThemTuong(Tuong3D w, HashSet<string> cuaDung, string ma, bool? dam)
         {
             // Lớp tôn 0,45 mm: Revit cần lớp dày tối thiểu; giữ mặt ngoài, tăng dày vào phía trong.
             double day = Math.Max(w.Day, _tc.DayLopToiThieu);
@@ -346,9 +367,17 @@ namespace NhaXuong.Revit.KeHoach
             var bien = new List<DiemSZ> { new(0, R(w.ZChan)), new(R(L), R(w.ZChan)) };
             bien.AddRange(w.Dinh.OrderByDescending(d => d.S).Select(d => new DiemSZ(R(d.S), R(d.Z))));
             string vl = string.IsNullOrWhiteSpace(w.VatLieu) ? "Tường" : w.VatLieu;
+            string loai = $"NX {vl} {S(w.Day)}", vatLieu = "NX " + vl;
+            if (_tc.MatTien)
+            {
+                // Cùng màu SketchUp: vật liệu hoàn thiện theo bộ phối màu; khác màu thì khác loại tường.
+                var (v, hau) = VatLieuTuong(w, dam);
+                vatLieu = v;
+                if (hau != "") loai += " – " + hau;
+            }
             var t = new TuongRevit
             {
-                Ma = w.Ma, LoaiTuong = $"NX {vl} {S(w.Day)}", VatLieu = "NX " + vl, Day = day,
+                Ma = ma, LoaiTuong = loai, VatLieu = vatLieu, Day = day,
                 X0 = R(dau.X), Y0 = R(dau.Y), X1 = R(cuoi.X), Y1 = R(cuoi.Y), ZChan = R(w.ZChan), ZDinhLonNhat = R(w.ZDinhMax),
                 Nx = Math.Round(-pt.X, 6), Ny = Math.Round(-pt.Y, 6),
                 Bien = bien, ChuNhat = w.Phang, Muc = Muc(w, w.ZChan), Nhom = TenNhom(w.Nhom),
@@ -428,7 +457,7 @@ namespace NhaXuong.Revit.KeHoach
                 double za = m.ZTai(q.Y0), zb = m.ZTai(q.Y1);
                 _k.Mai.Add(new MaiRevit
                 {
-                    Ma = i++ == 0 ? m.Ma : $"{m.Ma}/P{i}", LoaiMai = $"NX Mái {m.VatLieu} {S(m.Day)}", VatLieu = "NX Tôn", Day = m.Day, Nhom = TenNhom(m.Nhom),
+                    Ma = i++ == 0 ? m.Ma : $"{m.Ma}/P{i}", LoaiMai = $"NX Mái {m.VatLieu} {S(m.Day)}", VatLieu = VatLieuMai(), Day = m.Day, Nhom = TenNhom(m.Nhom),
                     X0 = R(q.X0), X1 = R(q.X1), Y0 = R(q.Y0), Y1 = R(q.Y1), ThapOY0 = m.Z0 <= m.Z1, DoDoc = Math.Round(m.DoDoc / 100, 6),
                     ZMatThap = R(Math.Min(za, zb)), ZMatCao = R(Math.Max(za, zb)), Muc = Muc(m, Math.Min(za, zb) - m.Day),
                 });

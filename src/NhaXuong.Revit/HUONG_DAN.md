@@ -156,11 +156,29 @@ Tắt được bằng ô **Ghi thuộc tính mô hình thành tham số NX_…**
 
 Dựng xong, add-in mở khung nhìn **NX 3D – 0 Toàn bộ**: nhà nằm giữa khung, hộp cắt ôm sát nhà (nới 300 mm), ẩn trục, level, scope box, nhìn chéo từ góc trục 1-A,
 tô bóng có cạnh, mức chi tiết Fine. Kèm 9 khung nhìn **NX 3D – 1 Móng**, **2 Cột**, **3 Kèo, dầm**, **4 Xà gồ, giằng**, **5 Nền, sàn, cầu thang**,
-**6 Tường**, **7 Cửa**, **8 Mái**, **9 Thiết bị, phòng**: mỗi khung nhìn hiện các bước tới bước đó, nên chuyển lần lượt là thấy nhà dựng dần.
+**6 Tường**, **7 Cửa, mặt tiền**, **8 Mái**, **9 Thiết bị, phòng**: mỗi khung nhìn hiện các bước tới bước đó, nên chuyển lần lượt là thấy nhà dựng dần.
 
 Mỗi bước là một bộ lọc **NX – <số> <bước>** (theo tham số `NX_Nhom`). Trong một khung nhìn bất kỳ: *Visibility/Graphics → Filters*, bỏ / đánh dấu
 cột *Visibility* để ẩn hiện cả nhóm; đổi màu, độ trong suốt cũng ở đây. Dựng lại không tạo trùng khung nhìn, bộ lọc (cập nhật theo tên).
 Cần bật ô "Ghi thuộc tính mô hình thành tham số NX_…" (mặc định bật) thì mới có bộ lọc.
+
+### Mặt tiền và màu như SketchUp
+
+Ô "Mặt tiền và màu như SketchUp" (mặc định bật) cho Revit cùng hình, cùng màu với mô hình SketchUp và mặt đứng CAD:
+- **Trang trí mặt tiền** (mẫu vách kính viền màu, mẫu mảng chéo, khung cổng): khung viền / khung cổng ốp alu, kính ốp hoặc nền tối, dải ốp, vạch màu,
+  nắp đố, trụ ốp đá, lam nhôm, logo giữ chỗ. Cùng hình `MatTien` mà CAD và SketchUp dùng; mỗi nhóm một DirectShape Generic Model
+  (`MATTIEN/KHUNG`, `MATTIEN/KINH-OP`, `MATTIEN/LOGO`…, `NX_Nhom = KT-MAT-TIEN`, bước dựng 7). Vách kính mặt tiền là cửa sổ thật như trước.
+- **Tường dọc nhà hai màu xen kẽ**: mỗi bước cột một tường riêng (mã phần đầu giữ mã IFC, phần sau `…/M2`, `…/M3`), loại `NX Tôn … – mảng đậm` cho mảng đậm.
+  Ranh giới rơi vào cửa thì dời ra ngoài mép cửa 100 mm (cửa Revit phải nằm gọn trong một tường).
+- **Màu**: tôn mái sáng, tôn tường, mặt tiền, chân tường, tường văn phòng theo bộ phối màu SketchUp (màu khai trong phương án được dùng trước).
+  Vật liệu `NX …` được gán lại màu mỗi lần dựng; tham số `NX_HoanThien` ghi tên lớp hoàn thiện.
+
+### Xoay quay video
+
+Nút **Xoay quay video** (panel *Video*): đứng ở khung nhìn 3D (không thì lệnh mở `NX 3D – 0 Toàn bộ`), bật phần mềm quay màn hình rồi chọn
+*Xoay một vòng 20 giây*, *Xoay chậm 40 giây* hoặc *Vừa xoay vừa dựng dần 60 giây* (móng → cột → … → mái → thiết bị hiện dần trong 60 % đầu vòng).
+Tâm xoay là giữa hộp cắt, giữ nguyên góc nhìn từ trên xuống nên nhà luôn ở giữa. Nhấn giữ Esc để dừng; xong khung nhìn về lại như cũ (không lưu gì vào dự án).
+Mẹo: phóng to cửa sổ Revit, ẩn Properties / Project Browser, đặt *Graphic Display Options* bóng đổ và nền trời cho đẹp trước khi quay.
 
 ### Khi Revit từ chối một phần tử
 
@@ -183,7 +201,7 @@ và hàm của add-in nơi lỗi xảy ra để sửa tiếp.
 
 ## 6. Thử trên máy (việc kỹ sư làm khi nhận bàn giao)
 
-Các luồng đám mây không có Revit nên chỉ biên dịch với Revit 2026 API và kiểm thử logic (`tests/NhaXuong.Revit.Tests`, 119 test, 7 mẫu).
+Các luồng đám mây không có Revit nên chỉ biên dịch với Revit 2026 API và kiểm thử logic (`tests/NhaXuong.Revit.Tests`, 142 test, 7 mẫu).
 Khi thử lần đầu xin kiểm:
 
 1. Dựng 3 mẫu `mau\ket_qua_moc8\*_DA-THIET-KE.json` vào template kết cấu metric mặc định; đối chiếu số phần tử với
@@ -198,12 +216,15 @@ Khi thử lần đầu xin kiểm:
    Nếu nhật ký ghi "không dựng được Stairs", gửi em dòng lỗi. Dự án đã dựng bằng bản trước (commit 26cf636) có thể còn cầu thang Revit
    không đánh dấu NX (bản đó tạo được thang nhưng lỗi ở bước lan can): xoá tay hai cầu thang đó hoặc dựng vào dự án mới.
 8. Khu WC mẫu 3: xí, tiểu, lavabo đúng chỗ và quay mặt ra phòng (family không quay về −Y thì đặt `xoayThem`), vách compact, cửa buồng; Room có tên.
+9. Mặt tiền: khung viền, kính ốp, logo nằm sát ngoài mặt tường mặt tiền như SketchUp; chữ logo đọc xuôi khi đứng ngoài nhìn vào. Tường dọc nhà
+   xen kẽ hai màu theo bước cột, mái màu sáng (khung nhìn Shaded). Nút *Xoay quay video* xoay mượt, Esc dừng được.
 
 ## 7. Cấu trúc mã
 
 ```
-src/NhaXuong.Revit.KeHoach   netstandard2.0, KHÔNG cần Revit – kiểm thử được
+src/NhaXuong.Revit.KeHoach   net8.0, KHÔNG cần Revit – kiểm thử được
   LapKeHoach.cs              MoHinh3D (dùng chung IFC) → KeHoachRevit: level, trục, loại, cột, thanh, móng, tường, cửa, sàn, mái
+  LapKeHoach.MatTien.cs      trang trí mặt tiền, tường hai màu xen kẽ, màu theo bộ phối màu SketchUp (dùng chung MatTien / TuongXenKe / PhoiMau)
   LapKeHoach.BoSung.cs       cầu thang + lan can, thiết bị vệ sinh + vách compact, phòng (từ mô hình kiến trúc); bảng thuộc tính NX_…
   KiemTraKeHoach.cs          tự kiểm tra: khớp mô hình 3D (mã), cột – kèo – móng, tường – mái, cửa – tường, mái liền
   CauHinhFamily.cs           cấu hình + logic chọn family thuần (khoá bắt buộc, ánh xạ tham số, tìm tệp)
@@ -213,6 +234,8 @@ src/NhaXuong.Revit.KeHoach   netstandard2.0, KHÔNG cần Revit – kiểm thử
 src/NhaXuong.Revit           net8.0-windows, Revit 2026 API
   UngDung.cs                 ribbon tab "ARCHITECTURAL DESIGN - NT"
   LenhDungMoHinh.cs          lệnh Dựng mô hình / Xoá phần tử NX
+  LenhXoayVideo.cs           lệnh Xoay quay video (xoay khung nhìn 3D một vòng, kèm dựng dần theo bộ lọc bước)
+  DungTrongRevit.MatTien.cs  trang trí mặt tiền bằng DirectShape mang vật liệu màu
   DungTrongRevit.cs          gọi Revit API: Level, Grid, FamilyInstance, Wall, Opening, Floor, FootPrintRoof, DirectShape
   DungTrongRevit.BoSung.cs   Project Information, Stairs + Railing, thiết bị vệ sinh, Room
   DungTrongRevit.KhungNhin.cs  khung nhìn NX 3D (nhà giữa khung, hộp cắt), bộ lọc theo bước dựng, khung nhìn dựng dần

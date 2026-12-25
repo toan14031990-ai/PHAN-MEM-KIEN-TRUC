@@ -24,10 +24,17 @@ namespace NhaXuong.Revit
             {
                 ToolTip = "Xoá mọi phần tử do phần mềm tạo (Comments bắt đầu bằng \"NX:\"); giữ Level và trục.",
             };
+            var xoay = new PushButtonData("NX_XoayVideo", "Xoay\nquay video", dll, typeof(LenhXoayVideo).FullName)
+            {
+                ToolTip = "Xoay khung nhìn 3D một vòng quanh nhà để quay màn hình làm video (20 / 40 giây, hoặc vừa xoay vừa dựng dần móng → mái). Esc để dừng.",
+                LongDescription = "Đứng ở khung nhìn 3D bất kỳ (hoặc lệnh tự mở 'NX 3D – 0 Toàn bộ'); tâm xoay là giữa hộp cắt. Xong khung nhìn về lại như cũ.",
+            };
+            xoay.LargeImage = Anh("xoay_32.png"); xoay.Image = Anh("xoay_16.png");
             dung.LargeImage = Anh("dung_32.png"); dung.Image = Anh("dung_16.png");
             xoa.LargeImage = Anh("xoa_32.png"); xoa.Image = Anh("xoa_16.png");
             panel.AddItem(dung);
             panel.AddItem(xoa);
+            app.CreateRibbonPanel(Tab, "Video").AddItem(xoay);
             return Result.Succeeded;
         }
 

@@ -49,6 +49,11 @@ namespace NhaXuong.Revit.KeHoach
         public List<ThietBiRevit> ThietBi { get; set; } = new();
         /// <summary>Phòng (tên, tầng, diện tích) – Revit: Room đặt tại tâm phòng.</summary>
         public List<PhongRevit> Phong { get; set; } = new();
+        /// <summary>Trang trí mặt tiền (khung viền, kính ốp, dải ốp, vạch màu, lam nhôm, trụ đá, logo) – Revit: DirectShape Generic Model
+        /// mang vật liệu màu, cùng hình với mặt đứng CAD và SketchUp.</summary>
+        public List<TrangTriRevit> TrangTri { get; set; } = new();
+        /// <summary>Màu (R, G, B) của vật liệu NX theo bộ phối màu SketchUp: add-in gán cho vật liệu mỗi lần dựng để Revit cùng màu SketchUp.</summary>
+        public Dictionary<string, int[]> MauVatLieu { get; set; } = new();
         /// <summary>Thuộc tính của từng phần tử theo mã: tên tham số Revit (NX_…) → giá trị. Add-in ghi thành tham số chia sẻ
         /// (Shared Parameter, nhóm "NhaXuong") trên đúng phần tử, lọc và lập bảng thống kê được trong Revit.</summary>
         public Dictionary<string, Dictionary<string, string>> ThuocTinh { get; set; } = new();
@@ -216,6 +221,36 @@ namespace NhaXuong.Revit.KeHoach
         public int Tang { get; set; } = 1;
         public string Muc { get; set; } = "";
         public string ViTri { get; set; } = "";
+    }
+
+    public sealed class Diem3R
+    {
+        public double X { get; set; }
+        public double Y { get; set; }
+        public double Z { get; set; }
+        public Diem3R() { }
+        public Diem3R(double x, double y, double z) { X = x; Y = y; Z = z; }
+    }
+
+    /// <summary>Lăng trụ: đa giác phẳng (toạ độ thật, mm), các lỗ bên trong, kéo theo véc tơ (Dx, Dy, Dz) mm.</summary>
+    public sealed class LangTruRevit
+    {
+        public List<Diem3R> Vien { get; set; } = new();
+        public List<List<Diem3R>> Lo { get; set; } = new();
+        public double Dx { get; set; }
+        public double Dy { get; set; }
+        public double Dz { get; set; }
+    }
+
+    /// <summary>Một nhóm trang trí mặt tiền cùng vật liệu (một DirectShape).</summary>
+    public sealed class TrangTriRevit
+    {
+        public string Ma { get; set; } = "";
+        public string Ten { get; set; } = "";
+        public string Nhom { get; set; } = "KT-MAT-TIEN";
+        public string VatLieu { get; set; } = "";
+        public string Muc { get; set; } = "";
+        public List<LangTruRevit> Khoi { get; set; } = new();
     }
 
     public sealed class Diem2R

@@ -272,6 +272,14 @@ namespace NhaXuong.Revit.KeHoach
                         [TienToThamSo + "ChieuCao"] = S(t.CaoLanCan) + " mm",
                     };
             }
+            foreach (var t in _k.TrangTri)
+                _k.ThuocTinh[t.Ma] = new Dictionary<string, string>
+                {
+                    [TienToThamSo + "Ma"] = t.Ma, [TienToThamSo + "Nhom"] = t.Nhom, [TienToThamSo + "Ten"] = t.Ten,
+                    [TienToThamSo + "VatLieu"] = t.VatLieu.Replace("NX ", ""), [TienToThamSo + "ViTri"] = "Mặt tiền",
+                };
+            foreach (var w in _k.Tuong.Where(w => _k.MauVatLieu.ContainsKey(w.VatLieu))) _k.ThuocTinh[w.Ma][TienToThamSo + "HoanThien"] = w.VatLieu.Replace("NX ", "");
+            foreach (var m in _k.Mai.Where(m => _k.MauVatLieu.ContainsKey(m.VatLieu))) _k.ThuocTinh[m.Ma][TienToThamSo + "HoanThien"] = m.VatLieu.Replace("NX ", "");
             foreach (var tb in _k.ThietBi)
             {
                 var d = Bang(tb.Ma, "KT-VE-SINH", tb.Ten);

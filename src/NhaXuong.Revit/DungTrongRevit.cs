@@ -81,6 +81,7 @@ namespace NhaXuong.Revit
             if (_ganMai.Count > 0) Chay("Gắn tường hồi vào mái", () => { foreach (var (t, w) in _ganMai) MotPhanTu("Tường hồi gắn mái", t.Ma, () => GanMai(t, w)); });
             Chay("Thiết bị vệ sinh", () => { foreach (var t in k.ThietBi) MotPhanTu("Thiết bị " + t.Loai, t.Ma, () => DungThietBi(t)); });
             Chay("Phòng", () => { foreach (var p in k.Phong) MotPhanTu("Phòng", p.Ma, () => DungPhong(p)); });
+            if (k.TrangTri.Count > 0) Chay("Trang trí mặt tiền", () => { foreach (var t in k.TrangTri) MotPhanTu("Mặt tiền", t.Ma, () => DungTrangTri(t)); });
             tg.Assimilate();
             // Cầu thang dựng bằng StairsEditScope (phiên sửa riêng, không lồng trong transaction) nên đứng ngoài nhóm Undo chung.
             foreach (var t in k.CauThang) MotPhanTu("Cầu thang", t.Ma, () => DungCauThang(t));
@@ -197,16 +198,20 @@ namespace NhaXuong.Revit
             if (string.IsNullOrWhiteSpace(ten)) return ElementId.InvalidElementId;
             if (_vatLieu.TryGetValue(ten, out var id)) return id;
             var m = new FilteredElementCollector(_doc).OfClass(typeof(Material)).Cast<Material>().FirstOrDefault(x => x.Name == ten);
-            if (m == null)
-            {
-                m = (Material)_doc.GetElement(Material.Create(_doc, ten));
-                if (_ch.MauVatLieu.TryGetValue(ten, out var rgb) && rgb.Length == 3)
-                {
-                    m.Color = new Color((byte)rgb[0], (byte)rgb[1], (byte)rgb[2]);
-                    m.SurfaceForegroundPatternColor = m.Color;
-                }
-            }
+            bool moi = m == null;
+            m ??= (Material)_doc.GetElement(Material.Create(_doc, ten));
+            // Màu theo bộ phối màu SketchUp (kế hoạch) gán lại mỗi lần dựng để Revit cùng màu SketchUp; không có thì màu cấu hình khi tạo mới.
+            if (_kh.MauVatLieu.TryGetValue(ten, out var rgb) && rgb.Length == 3) DatMau(m, rgb);
+            else if (moi && _ch.MauVatLieu.TryGetValue(ten, out rgb) && rgb.Length == 3) DatMau(m, rgb);
             return _vatLieu[ten] = m.Id;
+        }
+
+        private static void DatMau(Material m, int[] rgb)
+        {
+            var c = new Color((byte)Math.Clamp(rgb[0], 0, 255), (byte)Math.Clamp(rgb[1], 0, 255), (byte)Math.Clamp(rgb[2], 0, 255));
+            m.Color = c;
+            m.SurfaceForegroundPatternColor = c;
+            m.UseRenderAppearanceForShading = false;
         }
 
         private void ChuanBiLoai(KeHoachRevit k)
@@ -244,7 +249,7 @@ namespace NhaXuong.Revit
             {
                 // Loại NX của lần dựng trước: sửa lại nếu chiều dày lệch (lần trước gán kết cấu lỗi chỉ để lại bản sao loại gốc).
                 var cs0 = co.GetCompoundStructure();
-                if (cs0 == null || cs0.LayerCount != 1 || Math.Abs(Mm(cs0.GetWidth()) - day) > 0.5)
+                if (cs0 == null || cs0.LayerCount != 1 || Math.Abs(Mm(cs0.GetWidth()) - day) > 0.5 || cs0.GetMaterialId(0) != VatLieu(vatLieu))
                     co.SetCompoundStructure(MotLop(cs0, day, vatLieu));
                 return co;
             }

@@ -276,8 +276,9 @@ namespace NhaXuong.Revit.Tests
             Assert.Equal(0, xay.ZChan); Assert.Equal(1200, xay.ZDinhLonNhat, 2);
             Assert.Equal(1200, tam.ZChan, 2);
             Assert.Contains("block", xay.LoaiTuong, StringComparison.OrdinalIgnoreCase);
-            Assert.EndsWith(" 200", xay.LoaiTuong);
-            Assert.EndsWith(" 50", tam.LoaiTuong);
+            // Hậu tố màu (" – mảng đậm", " – mặt tiền"…) khi phối màu như SketchUp.
+            Assert.Matches(@" 200( – .+)?$", xay.LoaiTuong);
+            Assert.Matches(@" 50( – .+)?$", tam.LoaiTuong);
             // Mặt ngoài (về phía -Y) trùng nhau: tim − dày/2.
             Assert.Equal(xay.Y0 - xay.Day / 2, tam.Y0 - tam.Day / 2, 2);
             Assert.Equal(0, xay.Nx, 6); Assert.Equal(-1, xay.Ny, 6);
@@ -417,7 +418,7 @@ namespace NhaXuong.Revit.Tests
             var k = Mau.KeHoach(ten, daThietKe, new TuyChonKeHoach { ThanhChongXaGo = true });
             var m3 = Mau.M3(ten, daThietKe);
             var maRevit = k.Cot.Where(c => c.Nhom != "KC-CO-MONG").Select(x => x.Ma).Concat(k.Thanh.Select(x => x.Ma)).Concat(k.Mong.Select(x => x.Ma))
-                .Concat(k.Tuong.Where(x => x.Nhom != "KT-VACH-WC").Select(x => x.Ma)).Concat(k.Cua.Select(x => x.Ma)).Concat(k.San.Select(x => x.Ma))
+                .Concat(k.Tuong.Where(x => x.Nhom != "KT-VACH-WC" && !x.Ma.Contains("/M")).Select(x => x.Ma)).Concat(k.Cua.Select(x => x.Ma)).Concat(k.San.Select(x => x.Ma))
                 .Concat(k.Mai.Where(x => !x.Ma.Contains("/P")).Select(x => x.Ma)).OrderBy(x => x, StringComparer.Ordinal);
             Assert.Equal(m3.PhanTu.Select(p => p.Ma).OrderBy(x => x, StringComparer.Ordinal), maRevit);
         }

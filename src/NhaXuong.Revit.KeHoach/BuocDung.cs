@@ -21,7 +21,7 @@ namespace NhaXuong.Revit.KeHoach
             new BuocDung(4, "Xà gồ, giằng", "KC-XA-GO", "KC-GIANG-MAI", "KC-GIANG-COT", "KC-THANH-CHONG"),
             new BuocDung(5, "Nền, sàn, cầu thang", "KT-NEN", "KC-SAN", "KC-DOC-XE", "KT-CAU-THANG", "KT-LAN-CAN"),
             new BuocDung(6, "Tường", "KT-TUONG", "KT-VACH"),
-            new BuocDung(7, "Cửa", "KT-CUA"),
+            new BuocDung(7, "Cửa, mặt tiền", "KT-CUA", "KT-MAT-TIEN"),
             new BuocDung(8, "Mái", "KT-MAI", "KT-NOC-GIO"),
             new BuocDung(9, "Thiết bị, phòng", "KT-VE-SINH", "KT-PHONG"),
         };

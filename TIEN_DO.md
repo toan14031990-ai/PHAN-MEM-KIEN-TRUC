@@ -1,5 +1,12 @@
 # TIẾN ĐỘ
 
+## Revit khớp SketchUp, xoay quay video (25/12/2026)
+
+- Add-in Revit có trang trí mặt tiền như SketchUp / CAD (khung viền, kính ốp hoặc nền tối, dải ốp, vạch màu, nắp đố, trụ đá, lam, logo) bằng DirectShape mang vật liệu màu.
+- Tường tấm dọc nhà dựng mỗi bước cột một tường, hai màu xen kẽ; mái sáng, tôn tường, mặt tiền, chân tường theo bộ phối màu SketchUp (màu phương án dùng trước).
+- Nút mới **Xoay quay video**: xoay khung nhìn 3D một vòng 20 / 40 giây, hoặc vừa xoay vừa dựng dần móng → mái trong 60 giây; Esc dừng, xong trả khung nhìn như cũ.
+- Lớp kế hoạch Revit chuyển sang net8.0 để dùng chung hình mặt tiền và phối màu với CAD / SketchUp. 142 test Revit đạt; chưa thử trên Revit thật.
+
 ## Trang trí mặt tiền (25/12/2026)
 
 - Khung cổng ốp alu 500x700 quanh cửa chính (nhiều cửa xe thì đứng giữa nhà), nền tấm ốp tối, lam nhôm 60x150 bước 300, dải ốp nối các ô chớp / cửa sổ, vạch màu, logo giữ chỗ. Hình tính một chỗ ở `Drawing/BanVe/MatTien.cs`, dùng cho mặt đứng, mặt bên, mặt bằng, mặt bằng mái và SketchUp.
