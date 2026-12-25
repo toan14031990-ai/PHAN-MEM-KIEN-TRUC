@@ -128,7 +128,7 @@ Trong hộp thoại: nút **Xuất SketchUp…** ghi ba tệp này rồi mở Sk
 
 - **`.bat` + `.rb`** (nên dùng): để hai tệp cùng thư mục, bấm đúp `.bat`. SketchUp mới nhất trên máy mở lên, tự dựng mô hình rồi lưu `<ten>.skp`. Nếu SketchUp hiện bảng báo có bản mới hay bảng chào thì đóng bảng, chọn mẫu, máy mới dựng tiếp.
   Cấu kiện giống nhau (cửa, cột, xà gồ, sóng tôn…) là bản sao của cùng một component, có tag theo nhóm và vật liệu đặt tên riêng; kính trong. Móng và chân cột nằm dưới nền: góc nhìn ngoài nhà, trong nhà tắt cả hai tag; góc "Chân cột, bu lông neo" bật cả hai, bê tông móng để trong, nền cắt sau lưng cột tại ±0.000.
-- **`.dae`** (dự phòng): File > Import trong SketchUp. Có component và vật liệu nhưng không có tag.
+- **`.dae`** (dự phòng): File > Import trong SketchUp. Có component và vật liệu nhưng không có tag, không có cọc. Độ bóng ghi theo độ nhám từng vật liệu và kính sáng, trong hơn so với SketchUp để đưa sang phần mềm render (D5).
 - Không dùng IFC cho việc này: SketchUp nhập IFC thì mỗi phần tử thành một component riêng, sửa một cửa không đổi các cửa còn lại.
 - Có cầu thang kèm lan can, vách ngăn và cửa buồng WC. Chưa có: thiết bị vệ sinh, ray và vai cầu trục, bản mã và bu lông liên kết khung, cốt thép (lệnh in danh sách phần chưa xuất).
 - **Màu**: bộ mặc định ở `src/NhaXuong.SketchUp/phoi_mau.json` (trắng, ghi, xanh đậm). Màu khai trong phương án (tôn mái, tường, vùng ốp) luôn được dùng trước. Vào SketchUp vẫn đổi được ở bảng Materials, đổi một chỗ là đổi hết.

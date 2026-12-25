@@ -23,10 +23,12 @@ namespace NhaXuong.SketchUp
             sb.Append("<library_effects>\n");
             for (int i = 0; i < vl.Count; i++)
             {
-                var v = vl[i];
-                sb.Append($"<effect id=\"E{i}\"><profile_COMMON><technique sid=\"COMMON\"><lambert><diffuse><color>{S(v.R / 255.0)} {S(v.G / 255.0)} {S(v.B / 255.0)} 1</color></diffuse>");
+                var v = ChoRender(vl[i]); var t = TinhChatVatLieu.Tra(v.Ten);
+                // Thiếu độ bóng thì D5 lấy mặc định rất bóng, sân và đường loá trắng: mặt càng nhám phản chiếu càng yếu.
+                double bong = 0.5 * (1 - t.Nham) * (1 + t.KimLoai), mu = Math.Min(200, Math.Max(1, 2 / Math.Pow(t.Nham, 4) - 2));
+                sb.Append($"<effect id=\"E{i}\"><profile_COMMON><technique sid=\"COMMON\"><phong><diffuse><color>{S(v.R / 255.0)} {S(v.G / 255.0)} {S(v.B / 255.0)} 1</color></diffuse><specular><color>{S(bong)} {S(bong)} {S(bong)} 1</color></specular><shininess><float>{S(mu)}</float></shininess>");
                 if (v.Duc < 1) sb.Append($"<transparent opaque=\"A_ONE\"><color>1 1 1 1</color></transparent><transparency><float>{S(v.Duc)}</float></transparency>");
-                sb.Append("</lambert></technique></profile_COMMON></effect>\n");
+                sb.Append("</phong></technique></profile_COMMON></effect>\n");
             }
             sb.Append("</library_effects>\n<library_materials>\n");
             for (int i = 0; i < vl.Count; i++) sb.Append($"<material id=\"M{i}\" name=\"{X(vl[i].Ten)}\"><instance_effect url=\"#E{i}\"/></material>\n");
@@ -53,6 +55,14 @@ namespace NhaXuong.SketchUp
             foreach (var b in c.BanSao.Where(b => !c.NhanTatSan.Contains(b.Nhan))) BanSao(sb, $"B{n++}", b, khuon[b.Khuon]);
             sb.Append("</visual_scene></library_visual_scenes>\n<scene><instance_visual_scene url=\"#SCENE\"/></scene>\n</COLLADA>\n");
             return sb.ToString();
+        }
+
+        /// <summary>Kính sẫm lên gần đen khi render: trong tệp .dae kính sáng và trong hơn, thấy được đèn bên trong xưởng. Màu trong SketchUp giữ nguyên.</summary>
+        private static VatLieuSk ChoRender(VatLieuSk v)
+        {
+            if (v.Duc >= 1 || v.Ten.IndexOf("kính", StringComparison.OrdinalIgnoreCase) < 0) return v;
+            static int Sang(int m, int dich) => (int)Math.Round(m * 0.6 + dich * 0.4);
+            return v with { R = Sang(v.R, 190), G = Sang(v.G, 215), B = Sang(v.B, 230), Duc = Math.Min(v.Duc, 0.45) };
         }
 
         private static void BanSao(StringBuilder sb, string id, BanSaoSk b, int khuon) =>
