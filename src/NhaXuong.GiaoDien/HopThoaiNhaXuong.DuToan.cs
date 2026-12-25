@@ -1,11 +1,11 @@
 using System;
-using System.Diagnostics;
 using System.IO;
 using System.Linq;
 using System.Windows.Forms;
 using NhaXuong.Drawing.BanVe;
 using NhaXuong.Drawing.CauHinh;
 using NhaXuong.DuToan.MoHinh.Xuat;
+using NhaXuong.UngDung;
 
 namespace NhaXuong.GiaoDien
 {
@@ -56,7 +56,7 @@ namespace NhaXuong.GiaoDien
                 if (kq.CanhBao.Count > 0) tb += "\n\n" + string.Join("\n", kq.CanhBao.Select(c => "• " + c));
                 tb += "\n\nMở tệp Excel?";
                 if (MessageBox.Show(this, tb, Text, MessageBoxButtons.YesNo, MessageBoxIcon.Information) == DialogResult.Yes)
-                    try { Process.Start(new ProcessStartInfo(kq.Tep[0]) { UseShellExecute = true }); } catch (Exception) { /* máy không có Excel */ }
+                    try { TrinhDuyet.MoTepExcel(kq.Tep[0]); } catch (Exception) { /* máy không có Excel */ }
             }
             catch (Exception ex) when (ex is IOException or InvalidDataException or UnauthorizedAccessException or ArgumentException or FormatException)
             {

@@ -34,6 +34,15 @@ namespace NhaXuong.UngDung
             Process.Start(new ProcessStartInfo(diaChi) { UseShellExecute = true })?.Dispose();
         }
 
+        /// <summary>Mở tệp Excel vừa ghi bằng chương trình bảng tính của máy. Chỉ nhận tệp .xlsx có trên đĩa, nên không mở được trang web qua đường này.</summary>
+        public static void MoTepExcel(string tep)
+        {
+            var p = Path.GetFullPath(tep);
+            if (!string.Equals(Path.GetExtension(p), ".xlsx", StringComparison.OrdinalIgnoreCase) || !File.Exists(p))
+                throw new ArgumentException("Không phải tệp Excel có trên máy.", nameof(tep));
+            Process.Start(new ProcessStartInfo(p) { UseShellExecute = true })?.Dispose();
+        }
+
         internal static string ThamSo(string diaChi)
         {
             KiemDiaChi(diaChi);
