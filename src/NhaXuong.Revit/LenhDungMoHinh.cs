@@ -54,7 +54,18 @@ namespace NhaXuong.Revit
             nk.Ghi($"Cấu hình family: {nguonCh}");
             var thuVien = new List<string>();
             try { thuVien.AddRange(uiapp.Application.GetLibraryPaths().Values); } catch { /* bỏ qua */ }
-            new DungTrongRevit(doc, ch, nk, thuVien).Dung(kh, form.XoaCu);
+            var dung = new DungTrongRevit(doc, ch, nk, thuVien);
+            dung.Dung(kh, form.XoaCu);
+            // Mở khung nhìn NX 3D, thu phóng vừa nhà.
+            if (dung.KhungNhin3D is { } v3 && uiapp.ActiveUIDocument is { } uidoc)
+            {
+                try
+                {
+                    uidoc.ActiveView = v3;
+                    uidoc.GetOpenUIViews().FirstOrDefault(x => x.ViewId == v3.Id)?.ZoomToFit();
+                }
+                catch (Exception ex) { nk.Ghi("Không mở được khung nhìn NX 3D: " + ex.Message); }
+            }
 
             string tepNk = Path.Combine(Path.GetDirectoryName(tep)!, Path.GetFileNameWithoutExtension(tep) + "_REVIT_NHAT_KY.txt");
             TryGhi(tepNk, nk.ToanBo());

@@ -121,7 +121,7 @@ namespace NhaXuong.SketchUp
         private string VlCuaBuong => Vl("Tấm compact HPL xanh", 92, 128, 150);
 
         /// <summary>Màu theo tên tiếng Việt người dùng ghi (xanh ngọc, trắng sữa, ghi sáng…); không nhận ra thì trả về null.</summary>
-        internal static (int R, int G, int B)? MauTheoTen(string? ten)
+        public static (int R, int G, int B)? MauTheoTen(string? ten)
         {
             if (string.IsNullOrWhiteSpace(ten)) return null;
             string t = ten!.ToLowerInvariant();

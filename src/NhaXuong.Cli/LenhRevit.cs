@@ -57,7 +57,8 @@ KẾT QUẢ LÀ THIẾT KẾ SƠ BỘ DO PHẦN MỀM HỖ TRỢ – kỹ sư c�
             File.WriteAllText(duong, LuuKeHoach.Ghi(k), new UTF8Encoding(false));
 
             Console.WriteLine($"=> Đã ghi kế hoạch Revit {xuat}: level {k.CaoDo.Count}, trục {k.Truc.Count}, loại {k.Loai.Count}, cột {k.Cot.Count}, thanh {k.Thanh.Count}, "
-                + $"móng {k.Mong.Count}, tường {k.Tuong.Count}, cửa {k.Cua.Count}, sàn {k.San.Count}, mái {k.Mai.Count}.");
+                + $"móng {k.Mong.Count}, tường {k.Tuong.Count}, cửa {k.Cua.Count}, sàn {k.San.Count}, mái {k.Mai.Count}, cầu thang {k.CauThang.Count}, "
+                + $"thiết bị vệ sinh {k.ThietBi.Count}, phòng {k.Phong.Count}, trang trí mặt tiền {k.TrangTri.Count} nhóm; thuộc tính NX_… {k.ThuocTinh.Count} phần tử.");
             Console.WriteLine($"   Tiết diện: {k.GhiChuTietDien}");
             foreach (var g in k.GhiChu) Console.WriteLine("   [GHI CHÚ] " + g);
             int khongDat = 0;
