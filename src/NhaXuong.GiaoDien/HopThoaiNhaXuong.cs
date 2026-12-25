@@ -61,7 +61,7 @@ namespace NhaXuong.GiaoDien
             PhuongAn = pa ?? new PhuongAnNhap();
             _dung = new TrinhDungO(PhuongAn, _tip, _loi);
             _dung.CanDungLai += () => BeginInvoke(new Action(DungLaiTatCa));
-            Text = TenPhanMem.Ten + " – Thông số công trình";
+            Text = TenPhanMem.Ten + " – Thông số công trình – " + TenPhanMem.LienHe;
             Font = KieuDang.Phong(9.5f);
             BackColor = KieuDang.Nen;
             ForeColor = KieuDang.Chu;

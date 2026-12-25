@@ -46,7 +46,16 @@ namespace NhaXuong.Drawing.HoSo
             double C(double mm) => Math.Max(2.5, mm * k);
             string donVi = string.IsNullOrWhiteSpace(_ch.Bia.DonViTuVan) ? _c.KhungTen.CongTy.Ten : _ch.Bia.DonViTuVan;
             double y = H - le.Tren - 30 * k;
-            g.Chu(donVi.ToUpperInvariant(), xm, y, C(7), CanLe.GiuaDuoi, "NX_TIEUDE", VaiTroChu.TieuDe);
+            bool logoNt = _c.KhungTen.CongTy.VeLogoNt && string.IsNullOrWhiteSpace(_ch.Bia.DonViTuVan);
+            if (logoNt)
+            {
+                double hl = 24 * k;
+                g.VeLogoNt("KT-KHUNGTEN", xm - hl * LogoNt.TyLe / 2, y - hl + C(7), hl);
+                y -= hl - C(7) + 5 * k;
+                g.Chu(_c.KhungTen.CongTy.DongDienThoai, xm, y, C(5), CanLe.GiuaTren, "NX_TIEUDE", VaiTroChu.TieuDe);
+                y -= C(5) + 4 * k;
+            }
+            else g.Chu(donVi.ToUpperInvariant(), xm, y, C(7), CanLe.GiuaDuoi, "NX_TIEUDE", VaiTroChu.TieuDe);
             y -= C(7) + 4 * k;
             string dc = string.Join(" – ", new[] { _c.KhungTen.CongTy.DiaChi, _c.KhungTen.CongTy.ChungChi }.Where(s => !string.IsNullOrWhiteSpace(s)));
             if (dc.Length > 0) g.Chu(dc, xm, y, C(3.5), CanLe.GiuaTren, vaiTro: VaiTroChu.TieuDe);

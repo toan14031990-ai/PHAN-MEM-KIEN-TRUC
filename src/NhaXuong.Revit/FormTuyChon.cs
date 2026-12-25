@@ -17,7 +17,7 @@ namespace NhaXuong.Revit
 
         public FormTuyChon(string tenTep, bool laKeHoach)
         {
-            Text = TenPhanMem.Ten + " – dựng mô hình Revit";
+            Text = TenPhanMem.Ten + " – dựng mô hình Revit – " + TenPhanMem.LienHe;
             FormBorderStyle = FormBorderStyle.FixedDialog;
             StartPosition = FormStartPosition.CenterScreen;
             MaximizeBox = MinimizeBox = false;
