@@ -40,9 +40,9 @@ namespace NhaXuong.SketchUp
                 bool xay = w0.Nhom == NhomPhanTu.TuongXay && w0.BenNgoai && !CoTam(w0);
                 if (!tam && !vp && !xay) continue;
                 var w = CoTrat(w0);
-                if (_mt == null || w.LoaiTuong != LoaiTuong.BaoChe || w.PhapTuyenTrong.Nhan(_raTien) > -0.9) DaiCuaSo(w, cuaNgoai);
+                if (TuongXenKe.Mang(_m, w.Truc).Count < 2 && (_mt == null || w.LoaiTuong != LoaiTuong.BaoChe || w.PhapTuyenTrong.Nhan(_raTien) > -0.9)) DaiCuaSo(w, cuaNgoai);
                 // Diềm chạy theo đỉnh tường, đầu hồi thì theo dốc mái.
-                double cao = Math.Min(vp ? 350 : 500, (w.ZDinhMin - w.ZChan) / 6);
+                double cao = Math.Min(vp ? 300 : 280, (w.ZDinhMin - w.ZChan) / 6);
                 if (cao > 100) Op(w, 0, w.ChieuDai, s => w.ZDinh(s) - cao, w.ZDinh, NhoDiem, VlDiem, "Diềm tường");
             }
             foreach (var w in tuong.Where(w => (w.Nhom == NhomPhanTu.TuongTam || w.Nhom == NhomPhanTu.TuongXay) && w.LoaiTuong != LoaiTuong.VachNgan))
@@ -194,7 +194,17 @@ namespace NhaXuong.SketchUp
                     Op(w, Math.Min(a, b), Math.Max(a, b), _ => o.Z0, _ => o.Z1, nho, vl, ten);
                 }
             }
-            OpO(mt.Nen, NhoNhan, VlNhan, "Nền tối trong khung cổng");
+            bool kinh = mt.Mau == MauMatTien.VachKinh;
+            OpO(mt.Nen, NhoNhan, kinh ? VlKinhOp : VlNhan, kinh ? "Kính ốp mặt tiền" : "Nền tối trong khung cổng");
+            if (mt.MepNenCheo is var (duoi, tren))
+                foreach (var w in mat)
+                {
+                    // Tam giác nền giữa mép nghiêng của chân chéo và phần nền chữ nhật.
+                    double g = theoX ? w.Dau.X : w.Dau.Y, h = theoX ? w.Huong.X : w.Huong.Y, sa = (tren.S - g) * h, sb = (duoi.S - g) * h;
+                    double Z(double s) => duoi.Z + (tren.Z - duoi.Z) * (s - sb) / (sa - sb);
+                    double le = 12 * (sb > sa ? 1 : -1); // chừa vài mm ở đỉnh nhọn để mảnh còn đủ bốn cạnh
+                    Op(w, Math.Min(sa + le, sb), Math.Max(sa + le, sb), Z, _ => tren.Z, NhoNhan, VlNhan, "Nền tối trong khung cổng");
+                }
             foreach (var d in mt.DaiOp) OpO(d, NhoDai, VlDai, "Dải ốp ô cửa");
             foreach (var v in mt.Vach) OpO(v, NhoDai, VlVach, "Vạch màu");
             // Khoảng ra ngoài của mặt tường (tôn, phần xây) theo hướng ra đường.
@@ -204,9 +214,28 @@ namespace NhaXuong.SketchUp
             Diem3 P(double s, double m, double z) => theoX ? new Diem3(s, m * ra.Y, z) : new Diem3(m * ra.X, s, z);
             double Doc(double s, double goc) => (s - goc) * (theoX ? phai.X : phai.Y);
             var k = mt.Khung; double giua = (k.S0 + k.S1) / 2;
-            var kk = new KhuonSk { Ten = $"Khung cổng mặt tiền {k.Rong:0}x{k.Cao:0}", MoTa = "Khung thép hộp ốp alu, gắn ngoài mặt tường." };
-            kk.Khoi.Add(CanhSketchUp.Keo("Khung cổng", VlKhungTien, mt.VienKhung().Select(p => new Diem3(Doc(p.S, giua), 0, p.Z - k.Z0)).ToArray(), new Diem3(0, -(m1 - m0 + MatTien.VienNho), 0)));
+            var kk = new KhuonSk { Ten = $"{(kinh ? "Viền" : "Khung")} mặt tiền {k.Rong:0}x{k.Cao:0}", MoTa = "Khung thép hộp ốp alu, gắn ngoài mặt tường." };
+            kk.Khoi.Add(CanhSketchUp.Keo("Khung cổng", VlVien, mt.VienKhung().Select(p => new Diem3(Doc(p.S, giua), 0, p.Z - k.Z0)).ToArray(), new Diem3(0, -(m1 - m0 + mt.Nho), 0)));
             _c.Dat(_c.Gop(kk), NhanOp, "Khung cổng", P(giua, m0, k.Z0), phai, -ra);
+            foreach (var d in mt.Do)
+            {
+                var kd = _c.Lay($"NAPDO|{d.Rong:0.#}|{d.Cao:0.#}", () => { var g = new KhuonSk { Ten = $"Nắp đố {Math.Max(d.Rong, d.Cao):0}" }; g.Khoi.Add(Hop("Nắp đố", VlNapDo, -d.Rong / 2, -40, 0, d.Rong / 2, 0, d.Cao)); return g; });
+                _c.Dat(kd, NhanOp, "Nắp đố", P((d.S0 + d.S1) / 2, mTam + NhoNhan, d.Z0), phai, -ra);
+            }
+            if (mt.Tru is { } tr)
+            {
+                var kt = new KhuonSk { Ten = $"Trụ ốp đá cao {tr.Cao:0}" };
+                kt.Khoi.Add(Hop("Trụ", VlDaTru, -tr.Rong / 2, -(m1 - m0 + MatTien.TruNho), 0, tr.Rong / 2, 0, tr.Cao));
+                for (double z = 400; z < tr.Cao - 100; z += 400) kt.Khoi.Add(Hop("Mạch đá", Vl("Mạch đá", 120, 116, 108), -tr.Rong / 2 - 4, -(m1 - m0 + MatTien.TruNho) - 4, z, tr.Rong / 2 + 4, 0, z + 12));
+                _c.Dat(_c.Gop(kt), NhanOp, "Trụ ốp đá", P((tr.S0 + tr.S1) / 2, m0, tr.Z0), phai, -ra);
+            }
+            foreach (var l in mt.LamCheo)
+            {
+                double r2 = MatTien.LamCheoRong / 2, d = Doc(l.S1, l.S0), c = l.Z1 - l.Z0;
+                var kl = new KhuonSk { Ten = $"Lam chéo cao {c:0}" };
+                kl.Khoi.Add(CanhSketchUp.Keo("Lam", VlLam, new Diem3[] { new(-r2, 0, 0), new(r2, 0, 0), new(d + r2, 0, c), new(d - r2, 0, c) }, new Diem3(0, -MatTien.LamSau, 0)));
+                _c.Dat(_c.Gop(kl), NhanOp, "Lam chéo", P(l.S0, mTam + NhoNhan, l.Z0), phai, -ra);
+            }
             foreach (var l in mt.Lam)
             {
                 var kl = _c.Lay($"LAMTIEN|{l.Cao:0.#}", () => { var g = new KhuonSk { Ten = $"Lam nhôm {MatTien.LamRong:0}x{MatTien.LamSau:0} dài {l.Cao:0}" }; g.Khoi.Add(Hop("Lam", VlLam, -MatTien.LamRong / 2, -MatTien.LamSau, 0, MatTien.LamRong / 2, 0, l.Cao)); return g; });

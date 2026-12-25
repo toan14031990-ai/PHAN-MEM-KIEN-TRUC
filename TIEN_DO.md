@@ -22,6 +22,14 @@
 - Dùng chung cho tờ chi tiết thang, mặt cắt nhà và SketchUp. Bỏ tấm chắn chân vì mẫu không có.
 - Bản đế trụ 120×120×6, 4 bu lông M8 là của phần mềm: tệp mẫu không kèm tờ A-X2-26, A-X2-30A.
 
+## Hai mẫu mặt tiền, tường hai màu, mái sáng (25/12/2026)
+
+- Mặt tiền có ba kiểu, chọn ở trang gọn: vách kính viền màu chữ L ngược (mặc định), mảng chéo, khung cổng. Hình tính ở `MatTien.cs`, `MatTien.Mau.cs`, dùng chung cho CAD, SketchUp, khối lượng. Không đủ chỗ cho kiểu đã chọn thì về khung cổng.
+- Đầu hồi mặt tiền có vách kính thật ở từng ô giữa hai cột (`BoTriKienTruc.MatTien.cs`), vào thống kê cửa, khối lượng, IFC, Revit. Nhà tự khai danh sách cửa thì giữ nguyên cửa đã khai.
+- Tấm tường dọc nhà hai màu xen kẽ theo bước cột; mái tôn sáng, nẹp chia theo bước cột, diềm mảnh.
+- SketchUp có thêm cảnh quan để quay hình, mặc định tắt.
+- Chưa có: khung, viền, trụ và màu xen kẽ trong Revit, IFC; thép đỡ khung mặt tiền; chưa mở trong AutoCAD, SketchUp thật.
+
 ## Bộ cài một tệp và tự cập nhật (23/12/2026)
 
 - `NhaXuong_CaiDat.exe` (`src/NhaXuong.CaiDat`) cài không cần quyền quản trị. Plugin tự tải bản mới từ kho công khai `an-update/nhaxuong`, thay bản khi AutoCAD đóng (`src/NhaXuong.UngDung/CapNhat`, `src/NhaXuong.AutoCAD/CapNhatPlugin.cs`). Lệnh mới `NHAXUONG_CAPNHAT`.

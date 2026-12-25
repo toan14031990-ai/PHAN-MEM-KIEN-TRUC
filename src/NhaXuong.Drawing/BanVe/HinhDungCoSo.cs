@@ -148,7 +148,7 @@ namespace NhaXuong.Drawing.BanVe
         private readonly List<(double U, int H, double Z)> _canopyBen = new();
         private readonly List<(double U, int H, double Z)> _thangBen = new();
         /// <summary>Khung cổng mặt tiền nhìn nghiêng.</summary>
-        private (double U, int H, double Z0, double Z1)? _khungBen;
+        private (double U, int H, double Z0, double Z1, double Nho)? _khungBen;
         private const double ThangNho = 1100;
 
         /// <summary>Mái canopy, thang lên mái ở hai mặt bên nhìn thấy (<paramref name="thay"/> lọc theo vị trí trên mặt bằng), nhô ra ngoài mép tường.
@@ -164,7 +164,7 @@ namespace NhaXuong.Drawing.BanVe
             {
                 bool doc = mt.Ra.Y != 0; double g = (mt.Khung.S0 + mt.Khung.S1) / 2;
                 var tam = doc ? new Diem2(g, mt.Ra.Y < 0 ? 0 : RongNha) : new Diem2(mt.Ra.X < 0 ? 0 : DaiNha, g);
-                if (thay == null || thay(tam)) { int h = mt.Ra.Nhan(_r) > 0 ? 1 : -1; _khungBen = (h > 0 ? uPhai : uTrai, h, mt.Khung.Z0, mt.Khung.Z1); }
+                if (thay == null || thay(tam)) { int h = mt.Ra.Nhan(_r) > 0 ? 1 : -1; _khungBen = (h > 0 ? uPhai : uTrai, h, mt.Khung.Z0, mt.Khung.Z1, mt.Nho); }
             }
             if (PhuKienMau.ThangLenMai(_m, _c) is { } t)
             {
@@ -174,20 +174,20 @@ namespace NhaXuong.Drawing.BanVe
         }
 
         /// <summary>Phần phụ kiện nhô ra ngoài phạm vi hình ở một bên, mm giấy.</summary>
-        private double Nho(int h, double s) => _canopyBen.Where(c => c.H == h).Select(c => h * c.U + _c.MatDung.CanopyVuon).Concat(_thangBen.Where(c => c.H == h).Select(c => h * c.U + ThangNho)).Concat(_khungBen is { } k && k.H == h ? new[] { h * k.U + MatTien.VienNho } : new double[0])
+        private double Nho(int h, double s) => _canopyBen.Where(c => c.H == h).Select(c => h * c.U + _c.MatDung.CanopyVuon).Concat(_thangBen.Where(c => c.H == h).Select(c => h * c.U + ThangNho)).Concat(_khungBen is { } k && k.H == h ? new[] { h * k.U + k.Nho } : new double[0])
             .Select(x => (x - (h > 0 ? U1 : -U0)) / s).DefaultIfEmpty(0).Max();
         private double DayTrai(double s) => Nho(-1, s) is var n && n > 0 ? Math.Max(0, n + 4 - DimDung) : 0;
 
         protected void VePhuKienBen()
         {
             var md = _c.MatDung;
-            if (_khungBen is { } kb) HinhChuNhat("KT-MD-KHUNG", kb.U, kb.Z0, kb.U + kb.H * MatTien.VienNho, kb.Z1);
+            if (_khungBen is { } kb) HinhChuNhat("KT-MD-KHUNG", kb.U, kb.Z0, kb.U + kb.H * kb.Nho, kb.Z1);
             foreach (var (u, h, z0) in _canopyBen)
             {
                 if (_khungBen is { } k && k.H == h)
                 {
                     // Chân khung cổng che phần trong của mái hiên.
-                    const double n = MatTien.VienNho; double zt = z0 + md.CanopyCao, vv = md.CanopyVuon;
+                    double n = _khungBen?.Nho ?? 0; double zt = z0 + md.CanopyCao, vv = md.CanopyVuon;
                     DaTuyen("KT-CANOPY", new[] { P(u + h * n, z0), P(u + h * vv, z0), P(u + h * vv, zt - 250), P(u + h * (vv - 200), zt - 80), P(u + h * n, zt - 80 * n / (vv - 200)) }, false);
                     continue;
                 }
@@ -468,11 +468,14 @@ namespace NhaXuong.Drawing.BanVe
 
         public const string KhoiCuaDung = "NX_CUADUNG_";
 
-        private void VeNetCuaDung(Hop h, CuaDinhVi c) => NetCuaDung(h, c.Loai, c.HaiCanh, _sIn, Duong2, DaTuyen);
+        private void VeNetCuaDung(Hop h, CuaDinhVi c) => NetCuaDung(h, c.Loai, c.HaiCanh, _sIn, Duong2, DaTuyen, LaVachKinh(c.VatLieu));
+        internal static bool LaVachKinh(string vatLieu) => vatLieu.StartsWith("Vách kính mặt tiền", StringComparison.Ordinal);
+        /// <summary>Chia ô vách kính: số ô theo bề ngang và cao độ đố ngang (0 = không có), dùng chung cho CAD và SketchUp.</summary>
+        public static (int SoO, double ZDo) ChiaVachKinh(double rong, double cao) => (Math.Max(1, (int)Math.Round(rong / 1200)), cao >= 1900 ? Math.Round(cao * 0.7 / 50) * 50 : 0);
         private void Duong2(string lop, Diem a, Diem b) => Duong(lop, a, b);
 
         /// <summary>Nét cửa nhìn chính diện, dùng chung cho mặt đứng, mặt cắt và tờ chi tiết cửa để ba chỗ vẽ giống nhau.</summary>
-        internal static void NetCuaDung(Hop h, LoaiCua loai, bool haiCanh, double sIn, Action<string, Diem, Diem> Duong, Action<string, IEnumerable<Diem>, bool> DaTuyen)
+        internal static void NetCuaDung(Hop h, LoaiCua loai, bool haiCanh, double sIn, Action<string, Diem, Diem> Duong, Action<string, IEnumerable<Diem>, bool> DaTuyen, bool vachKinh = false)
         {
             void HinhChuNhat(string lop, double u0, double z0, double u1, double z1) => DaTuyen(lop, new[] { P(u0, z0), P(u1, z0), P(u1, z1), P(u0, z1) }, true);
             // Ba nét phản quang chéo trong ô kính.
@@ -506,6 +509,16 @@ namespace NhaXuong.Drawing.BanVe
                             if (h.Rong >= 1800) { Duong(L, P(h.XMin + 50, z), P(ug - 25, z)); Duong(L, P(ug + 25, z), P(h.XMax - 50, z)); }
                             else Duong(L, P(h.XMin + 50, z), P(h.XMax - 50, z));
                         }
+                        break;
+                    }
+                    case LoaiCua.CuaSo when vachKinh:
+                    {
+                        // Vách kính mặt tiền: đố đứng chia đều, đố ngang tách hàng ô lật phía trên.
+                        var (n, zd) = ChiaVachKinh(h.Rong, h.Cao);
+                        HinhChuNhat(L, h.XMin + 50, h.YMin + 50, h.XMax - 50, h.YMax - 50);
+                        for (int k = 1; k < n; k++) foreach (var d in new[] { -25, 25 }) { double u = h.XMin + h.Rong * k / n + d; Duong(L, P(u, h.YMin + 50), P(u, h.YMax - 50)); }
+                        if (zd > 0) foreach (var d in new[] { -25, 25 }) Duong(L, P(h.XMin + 50, h.YMin + zd + d), P(h.XMax - 50, h.YMin + zd + d));
+                        for (int k = 0; k < n; k += 2) Kinh(h.XMin + h.Rong * k / n + 50, h.YMin + 50, h.XMin + h.Rong * (k + 1) / n - 50, h.YMin + (zd > 0 ? zd : h.Cao) - 50);
                         break;
                     }
                     case LoaiCua.CuaSo when h.Rong >= 1800 && h.Cao >= 1600:

@@ -193,9 +193,9 @@ namespace NhaXuong.Tests
             string tep = Path.Combine(Path.GetTempPath(), "nx_mau_" + Guid.NewGuid().ToString("N") + ".json");
             try
             {
-                File.WriteAllText(tep, "{ \"mangNhan\": \"#102030\", \"tonMai\": \"#405060\" }");
+                File.WriteAllText(tep, "{ \"kinhOp\": \"#102030\", \"tonMai\": \"#405060\" }");
                 var mau = PhoiMau.DocTep(tep);
-                Assert.Equal((0x10, 0x20, 0x30), mau["mangNhan"]);
+                Assert.Equal((0x10, 0x20, 0x30), mau["kinhOp"]);
                 Assert.Equal(PhoiMau.MacDinh()["tonTuong"], mau["tonTuong"]);
                 bool Co(CanhSketchUp c, (int, int, int) m) => c.VatLieu.Values.Any(v => (v.R, v.G, v.B) == m);
                 var m2 = Dung(Mau2Tang);

@@ -149,13 +149,16 @@ namespace NhaXuong.Core.QuyTac
             for (int i = 0; i + 1 < ngang.Count; i++) buoc.Add((ngang[i].ToaDo, ngang[i + 1].ToaDo));
             DatCuaThoat(cfg, buoc, nguon);
 
+            // Vách kính mặt tiền đặt trước, các ô còn trống mới theo quy tắc chung bên dưới.
+            KinhMatTien(cfg, nguon);
+
             // Cửa sổ lớn ở các nhịp đầu hồi không có cửa cuốn.
             var oCuaSoHoi = new HashSet<(Mat, double)>();
             if (theoMau)
                 foreach (var m in _mat.Where(x => !x.TheoX))
                     foreach (var (a, b, nhip) in OHoi(m))
                     {
-                        if (trong.Contains((m, nhip)) || _gianCuon.Contains((m, nhip))) continue;
+                        if (trong.Contains((m, nhip)) || _gianCuon.Contains((m, nhip)) || _oTienXong.Contains((m, a))) continue;
                         var ws = TuongMat(m, (a + b) / 2); if (ws == null || Vuong(m, a, b, boCuaDoi: true)) continue;
                         var (ga, gb) = KhoangTrong(ws, a, b);
                         double rs = Math.Min(_kt.MauCua.CuaSo.Rong ?? 8000, LamXuong100(gb - ga - 2 * 300));
@@ -208,7 +211,7 @@ namespace NhaXuong.Core.QuyTac
             foreach (var m in _mat.Where(x => !x.TheoX))
                 foreach (var (a, b, _) in OHoi(m))
                 {
-                    if (oCuaSoHoi.Contains((m, a)) || Vuong(m, a, b, boCuaDoi: bauLv >= cfg.CuaThoatHiem.Cao + 300)) continue;
+                    if (oCuaSoHoi.Contains((m, a)) || _oTienXong.Contains((m, a)) || Vuong(m, a, b, boCuaDoi: bauLv >= cfg.CuaThoatHiem.Cao + 300)) continue;
                     var w = TuongMat(m, (a + b) / 2); if (w == null) continue;
                     var (fa, fb) = KhoangTrong(w, a, b);
                     double r = Math.Min(cfg.LouverDauHoi.Rong, LamXuong100(fb - fa - 2 * 300));

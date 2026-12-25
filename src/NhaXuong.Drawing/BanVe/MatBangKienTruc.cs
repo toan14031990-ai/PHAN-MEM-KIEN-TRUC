@@ -187,10 +187,11 @@ namespace NhaXuong.Drawing.BanVe
         {
             if (Tang != 1 || LaVp || MatTien.Dung(_m, _c) is not { } mt) return;
             var w = KT.Tuong.First(t => t.Loai == LoaiTuong.BaoChe && t.Truc == mt.Truc && t.PhapTuyenTrong.Nhan(mt.Ra) < -0.9);
-            var g = w.MatNgoaiTai(0); double v = MatTien.VienNho;
-            foreach (var s in new[] { mt.Khung.S0, mt.Khung.S1 - MatTien.VienRong })
+            var g = w.MatNgoaiTai(0); double v = mt.Nho;
+            var chan = mt.ChanDat().ToList(); if (mt.Tru is { } tr) chan.Add((tr.S0, tr.S1));
+            foreach (var (s, s1) in chan)
             {
-                var a = mt.Ra.Y != 0 ? new Diem2(s, g.Y) : new Diem2(g.X, s); var d = mt.Ra.Y != 0 ? new Diem2(MatTien.VienRong, 0) : new Diem2(0, MatTien.VienRong);
+                var a = mt.Ra.Y != 0 ? new Diem2(s, g.Y) : new Diem2(g.X, s); var d = mt.Ra.Y != 0 ? new Diem2(s1 - s, 0) : new Diem2(0, s1 - s); if (mt.Tru is { } t && s == t.S0) v = MatTien.TruNho;
                 _to.Them(new DaTuyen("KT-MD-KHUNG", new[] { a, a + d, a + d + mt.Ra * v, a + mt.Ra * v }.Select(D), true));
             }
         }
