@@ -71,6 +71,8 @@ Cách dùng:
   nhaxuong dutoan <tep.json> --toanbo --xuat <ten.xlsx>   DỰ TOÁN TỔNG HỢP kiểu G8 (kết cấu + kiến trúc + mái, bao che):
                                                    tổng hợp kinh phí, chi tiết, phân tích/tổng hợp vật tư, bù giá, tệp nhập G8
                                                    (--phan kientruc: chỉ kiến trúc như mốc 5; xem: nhaxuong dutoan --help)
+  nhaxuong tiendo <tep.json> --xuat <ten.xlsx>      TIẾN ĐỘ THI CÔNG từ khối lượng: Excel (sửa là tự tính lại) + .xml cho Microsoft Project
+                                                   [--khoi-cong dd/MM/yyyy] [--lam-chu-nhat] (xem: nhaxuong tiendo --help)
   nhaxuong ifc <tep.json> --xuat <ten.ifc>          Xuất mô hình kiến trúc + kết cấu ra IFC4 (lưới trục, cao độ, cột, dầm,
                                                    kèo, xà gồ, giằng, tường, cửa, sàn, mái, móng, cọc) để mở bằng Revit,
                                                    Tekla, BIM viewer (xem: nhaxuong ifc --help)
@@ -128,6 +130,7 @@ Tuỳ chọn riêng của lệnh xuat:
                 if (lenh == "gia") return LenhGia.Chay(args.Skip(1).ToArray());
                 if (lenh == "dinhmuc") return LenhDinhMuc.Chay(args.Skip(1).ToArray());
                 if (lenh == "dutoan") return LenhDuToan.Chay(args.Skip(1).ToArray());
+                if (lenh == "tiendo") return LenhTienDo.Chay(args.Skip(1).ToArray());
                 var tuyChon = DocTuyChon(args.Skip(1).ToArray(), out var viTri);
                 if (viTri.Count != 1) { Console.Error.WriteLine("Thiếu đường dẫn tệp mô hình .json.\n\n" + HuongDan); return 1; }
                 return lenh switch

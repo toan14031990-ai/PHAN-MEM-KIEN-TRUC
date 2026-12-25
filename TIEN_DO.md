@@ -1,5 +1,14 @@
 # TIẾN ĐỘ
 
+## Lập tiến độ thi công (25/12/2026)
+
+- Nút **Tiến độ thi công…** và lệnh `nhaxuong tiendo`: từ khối lượng dự toán ra Excel (biểu đồ ngang, nhân lực, máy, sửa là tự tính lại) và tệp `.xml` của Microsoft Project.
+- Mã: `src/NhaXuong.DuToan.MoHinh/TienDo`; trình tự, tổ đội, máy, ngày nghỉ ở `CauHinh/tien_do.json`, đều là giả thiết. Số ngày lấy từ công và ca máy của định mức.
+- Khung bê tông nhiều tầng tách từng tầng: cốt thép cột, ván khuôn và đổ cột, cây chống ván khuôn dầm sàn, cốt thép, đổ bê tông, tháo ván khuôn (chờ 20 ngày làm việc và xong sàn tầng trên).
+- Giá trị ô công thức ghi sẵn bằng OpenXml, không gọi bộ tính của ClosedXML: nó tràn ngăn xếp với chuỗi công thức dài.
+- Đã kiểm: LibreOffice tính lại công thức và bộ lập lịch của MPXJ tính lại tệp Project đều ra cùng ngày, cùng việc găng. Chưa mở trong Excel và Microsoft Project thật.
+- Chưa có: cân bằng nhân lực, dòng tiền theo tiến độ, theo dõi thực tế so với kế hoạch.
+
 ## Nhà mẫu 3 tầng khung bê tông 60 × 90 m, xà gồ nhịp lớn (25/12/2026)
 
 - Mẫu mới `B3T-60x90`: khung BTCT toàn khối, nhịp 9+9+9+6+9+9+9 m, bước 9 m, 3 tầng × 4,8 m, mặt tiền kính như mẫu thép, bậc chịu lửa II.
@@ -1324,8 +1333,8 @@ Yêu cầu: chuyển sang Revit mà giữ nguyên thuộc tính, không đi qua 
   phần mềm để trống mọi đơn giá vật liệu; nhân công, máy có bảng giả lập nhúng sẵn nên vẫn có tiền.
 - Thêm `gia_vat_lieu_mau.csv` nhúng sẵn (DuToan.MoHinh/CauHinh): lấp vật tư còn thiếu giá, ghi rõ GIÁ MẪU ở cột Nguồn, ô tô vàng,
   sheet Thong so; bảng giá thật luôn được ưu tiên. `--khong-gia-mau` để tắt; `--xuat-cau-hinh` xuất kèm tệp giá mẫu để sửa.
-- Diễn giải bê tông: dầm sàn BTCT trước bị gán mã bê tông sàn (AF.324xx), nay đúng mã xà dầm (AF.323xx). Ván khuôn dầm mái cao hơn 16 m
-  trước gộp chung với ván khuôn dầm sàn, kéo cả dòng sang mã gỗ; nay tách dòng "cao >16m", dầm sàn dùng AF.83311.
+- Diễn giải bê tông đã kiểm: móng, giằng, cột theo tầng, dầm khung, dầm các tầng (trừ cột, trừ dầm chính, trừ bản sàn), sàn đã trừ lỗ thang,
+  cầu thang, cốt thép theo bảng thống kê, đủ dòng diễn giải. Mã dầm sàn (AF.323xx) và tách ván khuôn trên 16 m đã sửa ở PR 61; thêm test khoá lại.
 - Còn lại: ván khuôn dầm mái cao >16 m chưa có mã ván công nghiệp trong bảng tra (đang tạm tính mã gỗ AF.81141, CẦN CHỌN);
   hai dòng THIẾU MÃ (trụ mặt tiền ốp đá, hộp thu nước mái).
 - Mẫu: `/mnt/project-files/mat-tien/nha-3-tang-be-tong/B3T_mau1_du_toan.xlsx`, `B3T_mau2_du_toan.xlsx`: 0 dòng thiếu giá,

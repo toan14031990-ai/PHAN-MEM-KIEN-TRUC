@@ -43,6 +43,17 @@ namespace NhaXuong.UngDung
             Process.Start(new ProcessStartInfo(p) { UseShellExecute = true })?.Dispose();
         }
 
+        /// <summary>Mở tệp tiến độ .xml bằng Microsoft Project. Không mở theo loại tệp, vì .xml thường gắn với trình duyệt.</summary>
+        /// <returns>false khi máy không có Microsoft Project.</returns>
+        public static bool MoBangProject(string tep)
+        {
+            var p = Path.GetFullPath(tep);
+            if (!string.Equals(Path.GetExtension(p), ".xml", StringComparison.OrdinalIgnoreCase) || !File.Exists(p))
+                throw new ArgumentException("Không phải tệp tiến độ có trên máy.", nameof(tep));
+            try { Process.Start(new ProcessStartInfo("winproj.exe", "\"" + p + "\"") { UseShellExecute = true })?.Dispose(); return true; }
+            catch (System.ComponentModel.Win32Exception) { return false; }
+        }
+
         internal static string ThamSo(string diaChi)
         {
             KiemDiaChi(diaChi);

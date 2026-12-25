@@ -331,6 +331,7 @@ namespace NhaXuong.GiaoDien
             k.Controls.Add(_nutVe);
             k.Controls.Add(DungNutSketchUp());
             k.Controls.Add(DungNutDuToan());
+            k.Controls.Add(DungNutTienDo());
             k.Controls.Add(DungNutNhapCad());
             k.Controls.Add(dong);
             k.Controls.Add(DungNutCheDo());

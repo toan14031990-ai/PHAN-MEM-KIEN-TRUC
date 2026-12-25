@@ -1,0 +1,205 @@
+{
+  "ghiChu": "Số người, số tổ, số máy, hệ số năng suất, công theo m² và các khoảng gối đầu là GIẢ THIẾT ban đầu, nhà thầu sửa theo thực tế. Hao phí nhân công và ca máy lấy từ bảng định mức của phần dự toán.",
+  "gioMoiNgay": 8,
+  "lamChuNhat": false,
+  "soMayToiDaTheoM2": 5000,
+  "nghiCoDinh": [
+    {
+      "ngay": "01-01",
+      "ten": "Tết Dương lịch"
+    },
+    {
+      "ngay": "04-30",
+      "ten": "Giải phóng miền Nam"
+    },
+    {
+      "ngay": "05-01",
+      "ten": "Quốc tế Lao động"
+    },
+    {
+      "ngay": "09-01",
+      "ten": "Quốc khánh"
+    },
+    {
+      "ngay": "09-02",
+      "ten": "Quốc khánh"
+    },
+    {
+      "ngay": "11-24",
+      "ten": "Ngày Văn hóa Việt Nam"
+    }
+  ],
+  "mungMotTet": [
+    "2026-02-17",
+    "2027-02-06",
+    "2028-01-26",
+    "2029-02-13",
+    "2030-02-02",
+    "2031-01-23",
+    "2032-02-11",
+    "2033-01-31",
+    "2034-02-19",
+    "2035-02-08",
+    "2036-01-28"
+  ],
+  "nghiTetTruoc": 7,
+  "nghiTetSau": 7,
+  "gioTo": [
+    "2026-04-26",
+    "2027-04-16",
+    "2028-04-04",
+    "2029-04-23",
+    "2030-04-12",
+    "2031-04-01",
+    "2032-04-19",
+    "2033-04-09",
+    "2034-04-28",
+    "2035-04-17",
+    "2036-04-06"
+  ],
+  "congThieuDinhMuc": [
+    {
+      "mau": "^Vận chuyển đất",
+      "cong": 0
+    },
+    {
+      "mau": "cửa cuốn",
+      "cong": 0.4
+    },
+    {
+      "mau": "cửa thép",
+      "cong": 0.6
+    },
+    {
+      "mau": "nhôm|kính",
+      "cong": 0.5
+    },
+    {
+      "mau": "louver|chớp",
+      "cong": 0.3
+    },
+    {
+      "mau": "lan can",
+      "cong": 0.8
+    },
+    {
+      "mau": "compact",
+      "cong": 0.4
+    },
+    {
+      "mau": "bàn đá",
+      "cong": 0.6
+    },
+    {
+      "mau": "ốp đá",
+      "cong": 1.0
+    },
+    {
+      "mau": "logo",
+      "cong": 10
+    },
+    {
+      "mau": "hộp thu",
+      "cong": 0.5
+    },
+    {
+      "mau": ".",
+      "cong": 0.3
+    }
+  ],
+  "giaiDoan": [
+    {
+      "ma": "CB",
+      "ten": "CHUẨN BỊ"
+    },
+    {
+      "ma": "MONG",
+      "ten": "CỌC, MÓNG"
+    },
+    {
+      "ma": "GC",
+      "ten": "GIA CÔNG THÉP TẠI NHÀ MÁY"
+    },
+    {
+      "ma": "KHUNG",
+      "ten": "LẮP DỰNG KHUNG"
+    },
+    {
+      "ma": "SAN",
+      "ten": "SÀN TẦNG, CẦU THANG"
+    },
+    {
+      "ma": "BAOCHE",
+      "ten": "MÁI VÀ BAO CHE"
+    },
+    {
+      "ma": "NEN",
+      "ten": "NỀN NHÀ XƯỞNG"
+    },
+    {
+      "ma": "HT",
+      "ten": "HOÀN THIỆN"
+    },
+    {
+      "ma": "CD",
+      "ten": "CƠ ĐIỆN, PCCC"
+    },
+    {
+      "ma": "BG",
+      "ten": "NGOÀI NHÀ, BÀN GIAO"
+    }
+  ],
+  "congViec": [
+    {"ma": "CB_MB", "giaiDoan": "CB", "ten": "Nhận mặt bằng, hàng rào tạm, lán trại, điện nước thi công", "toDoi": "Tổ phổ thông", "nguoiMoiTo": 10, "soToToiDa": 1, "mucTieuNgay": 10, "mayKem": [{"ten": "Máy ủi 110CV", "soLuong": 1}], "truoc": [], "ngay": 6},
+    {"ma": "CB_DV", "giaiDoan": "CB", "ten": "Định vị tim trục, dẫn cao độ chuẩn", "toDoi": "Tổ trắc đạc", "nguoiMoiTo": 4, "soToToiDa": 1, "mucTieuNgay": 10, "mayKem": [{"ten": "Máy toàn đạc", "soLuong": 1}], "truoc": [{"ma": "CB_MB", "goiDau": 0.7}], "ngay": 3},
+    {"ma": "CB_BV", "giaiDoan": "CB", "ten": "Bản vẽ gia công, đặt vật tư, đặt thép", "toDoi": "Kỹ sư, kế hoạch", "nguoiMoiTo": 3, "soToToiDa": 1, "mucTieuNgay": 10, "truoc": [{"ma": "CB_MB", "ss": 0}], "ngay": 12, "taiXuong": true},
+    {"ma": "COC_EP", "giaiDoan": "MONG", "ten": "Ép cọc bê tông cốt thép", "toDoi": "Tổ ép cọc", "nguoiMoiTo": 6, "soToToiDa": 4, "mucTieuNgay": 25, "heSoNangSuat": 3, "chon": [{"mau": "^Ép trước cọc|^Đóng cọc|^Khoan cọc"}], "mayChinh": {"ten": "Máy ép cọc 150T", "ma": "M.EPCOC.150", "toiDa": 3}, "mayKem": [{"ten": "Cẩu bánh hơi 25T", "soLuong": 1}], "truoc": [{"ma": "CB_DV", "tre": 0}]},
+    {"ma": "DAO", "giaiDoan": "MONG", "ten": "Đào đất hố móng, giằng móng, chở đất thừa", "toDoi": "Tổ phổ thông", "nguoiMoiTo": 8, "soToToiDa": 4, "mucTieuNgay": 8, "chon": [{"mau": "^Đào |^Vận chuyển đất"}], "klChinh": "^Đào móng bằng máy", "mayChinh": {"ten": "Máy đào 0,8 m³", "ma": "M.MAYDAO.0.8", "toiDa": 2}, "mayKem": [{"ten": "Ô tô tự đổ 10T", "soLuong": 3}], "truoc": [{"ma": "CB_DV", "tre": 0}, {"ma": "COC_EP", "goiDau": 0.7}]},
+    {"ma": "DAUCOC", "giaiDoan": "MONG", "ten": "Đập đầu cọc, vệ sinh hố móng", "toDoi": "Tổ phổ thông", "nguoiMoiTo": 6, "soToToiDa": 4, "mucTieuNgay": 6, "chon": [{"mau": "đầu cọc"}], "mayChinh": {"ten": "Búa căn khí nén", "ma": "M.BUACAN.3", "toiDa": 4}, "truoc": [{"ma": "DAO", "goiDau": 0.4}]},
+    {"ma": "LOT", "giaiDoan": "MONG", "ten": "Bê tông lót móng", "toDoi": "Tổ bê tông", "nguoiMoiTo": 10, "soToToiDa": 3, "mucTieuNgay": 6, "chon": [{"mau": "^Bê tông lót"}], "mayKem": [{"ten": "Máy trộn bê tông 250 lít", "soLuong": 2}], "truoc": [{"ma": "DAO", "goiDau": 0.5}, {"ma": "DAUCOC", "goiDau": 0.4}]},
+    {"ma": "GIANG", "giaiDoan": "MONG", "ten": "Cốt thép, ván khuôn, bê tông giằng móng", "toDoi": "Tổ cốt pha, cốt thép", "nguoiMoiTo": 12, "soToToiDa": 4, "mucTieuNgay": 10, "chon": [{"mau": "giằng móng"}, {"mau": "cốt thép móng", "dienGiai": "^Giằng móng"}], "klChinh": "^Bê tông giằng móng", "mayKem": [{"ten": "Bơm bê tông 50 m³/h", "soLuong": 1}], "truoc": [{"ma": "MONG", "goiDau": 0.6}]},
+    {"ma": "MONG", "giaiDoan": "MONG", "ten": "Cốt thép, ván khuôn, bu lông neo, bê tông móng", "toDoi": "Tổ cốt pha, cốt thép", "nguoiMoiTo": 12, "soToToiDa": 5, "mucTieuNgay": 14, "chon": [{"hangMuc": "^BÊ TÔNG CỐT THÉP MÓNG"}, {"mau": "bu lông neo"}], "klChinh": "^Bê tông móng", "mayKem": [{"ten": "Bơm bê tông 50 m³/h", "soLuong": 1}, {"ten": "Xe bồn bê tông", "soLuong": 3}], "truoc": [{"ma": "LOT", "goiDau": 0.4}]},
+    {"ma": "LAP", "giaiDoan": "MONG", "ten": "Lấp đất hố móng, đầm chặt K95", "toDoi": "Tổ phổ thông", "nguoiMoiTo": 8, "soToToiDa": 4, "mucTieuNgay": 8, "chon": [{"mau": "^Đắp đất"}], "mayChinh": {"ten": "Máy đầm cóc", "ma": "M.DAMCOC", "toiDa": 6}, "truoc": [{"ma": "MONG", "goiDau": 0.6}, {"ma": "GIANG", "goiDau": 0.6}]},
+    {"ma": "GC_COT", "giaiDoan": "GC", "ten": "Gia công cột thép tại nhà máy", "toDoi": "Xưởng cơ khí", "nguoiMoiTo": 25, "soToToiDa": 3, "mucTieuNgay": 18, "heSoNangSuat": 1.5, "chon": [{"hangMuc": "^KẾT CẤU THÉP", "mau": "^Sản xuất cột"}], "truoc": [{"ma": "CB_BV", "tre": 0}], "taiXuong": true},
+    {"ma": "GC_DAM", "giaiDoan": "GC", "ten": "Gia công dầm sàn thép tại nhà máy", "toDoi": "Xưởng cơ khí", "nguoiMoiTo": 25, "soToToiDa": 4, "mucTieuNgay": 28, "heSoNangSuat": 1.5, "chon": [{"hangMuc": "^KẾT CẤU THÉP", "mau": "^Sản xuất dầm.*(sàn|văn phòng)"}], "truoc": [{"ma": "CB_BV", "tre": 0}, {"ma": "GC_COT", "goiDau": 0.4}], "taiXuong": true},
+    {"ma": "GC_KEO", "giaiDoan": "GC", "ten": "Gia công kèo, giằng, dầm cầu trục tại nhà máy", "toDoi": "Xưởng cơ khí", "nguoiMoiTo": 25, "soToToiDa": 3, "mucTieuNgay": 18, "heSoNangSuat": 1.5, "chon": [{"hangMuc": "^KẾT CẤU THÉP", "mau": "^Sản xuất(?!.*cầu thang)"}], "truoc": [{"ma": "CB_BV", "tre": 0}, {"ma": "GC_COT", "goiDau": 0.5}, {"ma": "GC_DAM", "goiDau": 0.6}], "taiXuong": true},
+    {"ma": "SON_KC", "giaiDoan": "GC", "ten": "Phun bi, sơn kết cấu thép tại nhà máy", "toDoi": "Xưởng sơn", "nguoiMoiTo": 15, "soToToiDa": 4, "mucTieuNgay": 25, "heSoNangSuat": 1.5, "chon": [{"hangMuc": "^SƠN KẾT CẤU"}], "truoc": [{"ma": "GC_COT", "goiDau": 0.4}, {"ma": "GC_DAM", "goiDau": 0.4}, {"ma": "GC_KEO", "goiDau": 0.4}], "taiXuong": true},
+    {"ma": "COT_CT", "giaiDoan": "KHUNG", "chiKhi": "btctNhieuTang", "ten": "Cốt thép cột tầng {tang}", "toDoi": "Tổ cốt thép", "nguoiMoiTo": 12, "soToToiDa": 4, "mucTieuNgay": 6, "chon": [{"hangMuc": "^BÊ TÔNG CỐT THÉP KHUNG", "mau": "cốt thép cột"}], "mayKem": [{"ten": "Máy cắt uốn thép", "soLuong": 2}], "truoc": [{"ma": "LAP", "goiDau": 0.5}, {"ma": "MONG", "tre": 2}, {"ma": "SAN", "tang": "cung", "tre": 1}], "theoTang": true},
+    {"ma": "DS_VK", "giaiDoan": "SAN", "chiKhi": "btctNhieuTang", "ten": "Giàn giáo cây chống, ván khuôn dầm sàn tầng {tang}", "toDoi": "Tổ cốt pha", "nguoiMoiTo": 20, "soToToiDa": 5, "mucTieuNgay": 10, "heSoNangSuat": 1.3, "chon": [{"hangMuc": "^BÊ TÔNG CỐT THÉP KHUNG", "mau": "^Ván khuôn.*dầm", "dienGiai": "^Dầm mái", "mai": true}, {"hangMuc": "^BÊ TÔNG CỐT THÉP KHUNG", "mau": "^Ván khuôn.*dầm"}, {"hangMuc": "^BÊ TÔNG CỐT THÉP KHUNG", "mau": "^Ván khuôn sàn(?!.*thang)"}], "klChinh": "^Ván khuôn", "mayKem": [{"ten": "Cẩu bánh hơi 25T", "soLuong": 1}, {"ten": "Giàn giáo, cây chống (bộ)", "soLuong": 600}], "truoc": [{"ma": "COT_BT", "tang": "truoc", "goiDau": 0.7}], "theoTang": true, "tuTang": 2},
+    {"ma": "DS_CT", "giaiDoan": "SAN", "chiKhi": "btctNhieuTang", "ten": "Cốt thép dầm sàn tầng {tang}", "toDoi": "Tổ cốt thép", "nguoiMoiTo": 20, "soToToiDa": 5, "mucTieuNgay": 10, "heSoNangSuat": 1.3, "chon": [{"hangMuc": "^BÊ TÔNG CỐT THÉP KHUNG", "mau": "cốt thép.*dầm", "dienGiai": "^Dầm mái", "mai": true}, {"hangMuc": "^BÊ TÔNG CỐT THÉP KHUNG", "mau": "cốt thép.*dầm"}, {"hangMuc": "^BÊ TÔNG CỐT THÉP KHUNG", "mau": "cốt thép sàn"}], "klChinh": "cốt thép", "mayKem": [{"ten": "Cẩu bánh hơi 25T", "soLuong": 1}, {"ten": "Máy cắt uốn thép", "soLuong": 2}], "truoc": [{"ma": "DS_VK", "goiDau": 0.5}], "theoTang": true, "tuTang": 2},
+    {"ma": "COT_BT", "btctNhieuTang": {"ten": "Ván khuôn, đổ bê tông cột tầng {tang}", "mucTieuNgay": 7}, "giaiDoan": "KHUNG", "ten": "Cốt thép, ván khuôn, bê tông cột tầng {tang}", "toDoi": "Tổ cốt pha, cốt thép", "nguoiMoiTo": 15, "soToToiDa": 4, "mucTieuNgay": 12, "chon": [{"hangMuc": "^BÊ TÔNG CỐT THÉP KHUNG", "mau": "cột"}], "klChinh": "^Bê tông cột", "mayKem": [{"ten": "Bơm bê tông 50 m³/h", "soLuong": 1}, {"ten": "Giàn giáo khung (bộ)", "soLuong": 60}], "truoc": [{"ma": "LAP", "goiDau": 0.5}, {"ma": "MONG", "tre": 2}, {"ma": "SAN", "tang": "cung", "tre": 2}, {"ma": "COT_CT", "chiKhi": "btctNhieuTang", "goiDau": 0.4}], "theoTang": true},
+    {"ma": "DAM_BT", "chiKhi": "khongBtctNhieuTang", "giaiDoan": "KHUNG", "ten": "Cốt thép, ván khuôn, bê tông dầm tầng {tang}", "toDoi": "Tổ cốt pha, cốt thép", "nguoiMoiTo": 15, "soToToiDa": 4, "mucTieuNgay": 14, "chon": [{"hangMuc": "^BÊ TÔNG CỐT THÉP KHUNG", "mau": "dầm", "dienGiai": "^Dầm mái", "mai": true}, {"hangMuc": "^BÊ TÔNG CỐT THÉP KHUNG", "mau": "dầm"}], "klChinh": "^Bê tông.*dầm", "mayKem": [{"ten": "Bơm bê tông 50 m³/h", "soLuong": 1}, {"ten": "Giàn giáo, cây chống (bộ)", "soLuong": 120}], "truoc": [{"ma": "COT_BT", "tang": "truoc", "goiDau": 0.6}], "theoTang": true, "tuTang": 2},
+    {"ma": "LD_COT", "giaiDoan": "KHUNG", "ten": "Lắp dựng cột thép", "toDoi": "Tổ lắp dựng thép", "nguoiMoiTo": 12, "soToToiDa": 4, "mucTieuNgay": 12, "heSoNangSuat": 1.5, "chon": [{"hangMuc": "^KẾT CẤU THÉP", "mau": "^Lắp dựng cột"}], "mayChinh": {"ten": "Cẩu bánh hơi 25T", "ma": "M.CAU.25", "toiDa": 3}, "mayKem": [{"ten": "Xe nâng người", "soLuong": 2}, {"ten": "Máy hàn", "soLuong": 4}], "truoc": [{"ma": "MONG", "tre": 6}, {"ma": "LAP", "goiDau": 0.6}, {"ma": "GC_COT", "goiDau": 0.8}, {"ma": "SON_KC", "ss": 6}]},
+    {"ma": "LD_DAM", "giaiDoan": "KHUNG", "ten": "Lắp dựng dầm sàn thép tầng {tang}", "toDoi": "Tổ lắp dựng thép", "nguoiMoiTo": 12, "soToToiDa": 5, "mucTieuNgay": 16, "heSoNangSuat": 1.5, "chon": [{"hangMuc": "^KẾT CẤU THÉP", "mau": "^Lắp dựng dầm.*(sàn|văn phòng)"}], "mayChinh": {"ten": "Cẩu bánh hơi 25T", "ma": "M.CAU.25", "toiDa": 3}, "mayKem": [{"ten": "Xe nâng người", "soLuong": 2}, {"ten": "Máy hàn", "soLuong": 4}], "truoc": [{"ma": "LD_COT", "goiDau": 0.5}, {"ma": "GC_DAM", "goiDau": 0.5}, {"ma": "LD_DAM", "tang": "truoc", "goiDau": 0.8}], "theoTang": true, "tuTang": 2},
+    {"ma": "LD_KEO", "giaiDoan": "KHUNG", "ten": "Lắp dựng vì kèo thép", "toDoi": "Tổ lắp dựng thép", "nguoiMoiTo": 12, "soToToiDa": 4, "mucTieuNgay": 12, "heSoNangSuat": 1.5, "chon": [{"hangMuc": "^KẾT CẤU THÉP", "mau": "vì kèo"}], "mayChinh": {"ten": "Cẩu bánh hơi 25T", "ma": "M.CAU.25", "toiDa": 3}, "mayKem": [{"ten": "Xe nâng người", "soLuong": 2}, {"ten": "Máy hàn", "soLuong": 4}], "truoc": [{"ma": "LD_COT", "goiDau": 0.5}, {"ma": "LD_DAM", "goiDau": 0.6}, {"ma": "GC_KEO", "goiDau": 0.7}, {"ma": "DAM_BT", "chiKhi": "khungBtct", "tre": 10}, {"ma": "SAN", "chiKhi": "btctNhieuTang", "tang": "cuoi", "tre": 10}]},
+    {"ma": "LD_DCT", "giaiDoan": "KHUNG", "ten": "Lắp dầm cầu trục, ray, căn chỉnh", "toDoi": "Tổ lắp dựng thép", "nguoiMoiTo": 12, "soToToiDa": 3, "mucTieuNgay": 12, "heSoNangSuat": 1.5, "chon": [{"hangMuc": "^KẾT CẤU THÉP", "mau": "cầu trục"}], "klChinh": "^Lắp dựng dầm cầu trục", "mayChinh": {"ten": "Cẩu bánh hơi 25T", "ma": "M.CAU.25", "toiDa": 2}, "mayKem": [{"ten": "Xe nâng người", "soLuong": 1}], "truoc": [{"ma": "LD_COT", "goiDau": 0.8}, {"ma": "LD_KEO", "goiDau": 0.5}, {"ma": "DAM_BT", "chiKhi": "khungBtct", "tre": 10}, {"ma": "SAN", "chiKhi": "btctNhieuTang", "tang": "cuoi", "tre": 10}]},
+    {"ma": "LD_GIANG", "giaiDoan": "KHUNG", "ten": "Lắp giằng mái, giằng cột, khung nóc gió, tường chắn mái", "toDoi": "Tổ lắp dựng thép", "nguoiMoiTo": 12, "soToToiDa": 3, "mucTieuNgay": 10, "heSoNangSuat": 1.5, "chon": [{"hangMuc": "^KẾT CẤU THÉP", "mau": "^Lắp dựng (?!xà gồ)(?!.*cầu thang)"}], "mayChinh": {"ten": "Cẩu bánh hơi 25T", "ma": "M.CAU.25", "toiDa": 2}, "mayKem": [{"ten": "Xe nâng người", "soLuong": 2}], "truoc": [{"ma": "LD_KEO", "goiDau": 0.4}, {"ma": "LD_COT", "goiDau": 0.8}, {"ma": "SAN", "chiKhi": "btctNhieuTang", "tang": "cuoi", "tre": 7}]},
+    {"ma": "LD_XG", "giaiDoan": "KHUNG", "ten": "Lắp xà gồ mái, xà gồ tường, ty giằng", "toDoi": "Tổ lắp dựng thép", "nguoiMoiTo": 12, "soToToiDa": 3, "mucTieuNgay": 10, "heSoNangSuat": 1.5, "chon": [{"hangMuc": "^KẾT CẤU THÉP", "mau": "xà gồ"}], "mayChinh": {"ten": "Cẩu bánh hơi 25T", "ma": "M.CAU.25", "toiDa": 2}, "mayKem": [{"ten": "Xe nâng người", "soLuong": 2}], "truoc": [{"ma": "LD_GIANG", "goiDau": 0.4}, {"ma": "LD_KEO", "goiDau": 0.6}, {"ma": "DAM_BT", "chiKhi": "khungBtct", "tre": 10}, {"ma": "SAN", "chiKhi": "btctNhieuTang", "tang": "cuoi", "tre": 10}]},
+    {"ma": "DS_THAO", "giaiDoan": "SAN", "chiKhi": "btctNhieuTang", "ten": "Tháo ván khuôn, cây chống dầm sàn tầng {tang}", "toDoi": "Tổ cốt pha", "nguoiMoiTo": 15, "soToToiDa": 1, "ngay": 4, "theoViec": "SAN", "truoc": [{"ma": "SAN", "tre": 20}, {"ma": "SAN", "tang": "sau", "tre": 1}], "theoTang": true, "tuTang": 2},
+    {"ma": "THANG", "giaiDoan": "SAN", "ten": "Thi công cầu thang bê tông, cầu thang thép", "toDoi": "Tổ cốt pha, cốt thép", "nguoiMoiTo": 10, "soToToiDa": 3, "mucTieuNgay": 10, "chon": [{"hangMuc": "^BÊ TÔNG CỐT THÉP KHUNG", "mau": "thang"}, {"hangMuc": "^KẾT CẤU THÉP", "mau": "cầu thang"}], "klChinh": "^Bê tông bản thang", "mayKem": [{"ten": "Bơm bê tông 50 m³/h", "soLuong": 1}], "truoc": [{"ma": "SAN", "goiDau": 0.4}]},
+    {"ma": "SAN", "btctNhieuTang": {"ten": "Đổ bê tông dầm sàn tầng {tang}, bảo dưỡng", "mucTieuNgay": 4}, "giaiDoan": "SAN", "ten": "Ván khuôn, cốt thép, bê tông sàn tầng {tang}", "toDoi": "Tổ cốt pha, cốt thép", "nguoiMoiTo": 20, "soToToiDa": 5, "mucTieuNgay": 20, "heSoNangSuat": 1.3, "chon": [{"hangMuc": "^BÊ TÔNG CỐT THÉP KHUNG", "mau": "dầm", "dienGiai": "^Dầm mái", "mai": true}, {"hangMuc": "^BÊ TÔNG CỐT THÉP KHUNG"}], "klChinh": "^Bê tông (sàn|xà dầm)", "mayKem": [{"ten": "Bơm bê tông 50 m³/h", "soLuong": 1}, {"ten": "Xe bồn bê tông", "soLuong": 4}, {"ten": "Giàn giáo, cây chống (bộ)", "soLuong": 400}], "truoc": [{"ma": "DS_CT", "chiKhi": "btctNhieuTang", "tre": 0}, {"ma": "LD_DAM", "goiDau": 0.8}, {"ma": "DAM_BT", "chiKhi": "khungBtctHoacXuong1Tang", "goiDau": 0.6}, {"ma": "SAN", "tang": "truoc", "goiDau": 0.7}], "theoTang": true, "tuTang": 2},
+    {"ma": "MAI", "giaiDoan": "BAOCHE", "ten": "Lợp mái, cách nhiệt, úp nóc, diềm, chớp nóc gió", "toDoi": "Tổ lợp tôn", "nguoiMoiTo": 12, "soToToiDa": 4, "mucTieuNgay": 14, "chon": [{"hangMuc": "^MÁI VÀ PHỤ KIỆN"}, {"mau": "chớp thông gió mái"}], "klChinh": "^Lợp mái", "mayKem": [{"ten": "Cẩu bánh hơi 25T", "soLuong": 1}], "truoc": [{"ma": "LD_XG", "goiDau": 0.5}, {"ma": "DAM_BT", "chiKhi": "khungBtct", "tre": 10}, {"ma": "SAN", "chiKhi": "btctNhieuTang", "tang": "cuoi", "tre": 10}]},
+    {"ma": "TNUOC", "giaiDoan": "BAOCHE", "ten": "Máng xối, hộp thu, ống thoát nước mái", "toDoi": "Tổ lợp tôn", "nguoiMoiTo": 8, "soToToiDa": 2, "mucTieuNgay": 8, "chon": [{"hangMuc": "^THOÁT NƯỚC MÁI"}], "klChinh": "máng xối", "mayKem": [{"ten": "Xe nâng người", "soLuong": 1}], "truoc": [{"ma": "MAI", "goiDau": 0.4}]},
+    {"ma": "TBAO", "giaiDoan": "BAOCHE", "ten": "Xây, trát tường bao chân nhà", "toDoi": "Tổ xây trát", "nguoiMoiTo": 12, "soToToiDa": 3, "mucTieuNgay": 10, "chon": [{"mau": "^Xây tường|^Trát tường", "dienGiai": "^TB-|^Tường sênô"}], "klChinh": "^Xây", "mayKem": [{"ten": "Máy trộn vữa 150 lít", "soLuong": 1}], "truoc": [{"ma": "LAP", "tre": 0}, {"ma": "LD_COT", "tre": 0}, {"ma": "COT_BT", "tre": 3}]},
+    {"ma": "GIAO_LAP", "giaiDoan": "BAOCHE", "ten": "Lắp giàn giáo bao che ngoài nhà", "toDoi": "Tổ giàn giáo", "nguoiMoiTo": 10, "soToToiDa": 2, "mucTieuNgay": 6, "mayKem": [{"ten": "Giàn giáo khung (bộ)", "soLuong": 150}], "truoc": [{"ma": "LD_XG", "goiDau": 0.6}, {"ma": "MAI", "goiDau": 0.3}, {"ma": "TBAO", "goiDau": 0.5}], "congTheoM2Vach": 0.03},
+    {"ma": "VACH", "giaiDoan": "BAOCHE", "ten": "Lắp vách tấm bao che, nẹp góc, phụ kiện", "toDoi": "Tổ lợp tôn", "nguoiMoiTo": 12, "soToToiDa": 4, "mucTieuNgay": 16, "chon": [{"hangMuc": "^VÁCH BAO CHE"}], "klChinh": "vách", "mayKem": [{"ten": "Xe nâng người", "soLuong": 2}, {"ten": "Giàn giáo khung (bộ)", "soLuong": 150}], "truoc": [{"ma": "GIAO_LAP", "goiDau": 0.5}, {"ma": "MAI", "goiDau": 0.5}, {"ma": "LD_XG", "tre": 0}, {"ma": "TBAO", "goiDau": 0.7}]},
+    {"ma": "NEN_CAT", "giaiDoan": "NEN", "ten": "Tôn nền cát, cấp phối đá dăm, lu lèn", "toDoi": "Tổ phổ thông", "nguoiMoiTo": 15, "soToToiDa": 4, "mucTieuNgay": 14, "chon": [{"mau": "^Đắp cát|cấp phối đá dăm"}], "klChinh": "^Đắp cát", "mayKem": [{"ten": "Xe lu 10T", "soLuong": 1}, {"ten": "Máy ủi 110CV", "soLuong": 1}], "truoc": [{"ma": "DS_THAO", "chiKhi": "btctNhieuTang", "tang": "dau", "tre": 0}, {"ma": "LAP", "tre": 0}, {"ma": "MAI", "goiDau": 0.6}, {"ma": "SAN", "tang": "dau", "tre": 12}, {"ma": "LD_XG", "tre": 0}]},
+    {"ma": "NEN_BT", "giaiDoan": "NEN", "ten": "Cốt thép, bê tông nền, xoa tăng cứng, cắt khe", "toDoi": "Tổ bê tông", "nguoiMoiTo": 20, "soToToiDa": 3, "mucTieuNgay": 14, "chon": [{"mau": "nền nhà xưởng|cốt thép nền|mặt nền bê tông|lót nền|^Bê tông nền"}], "klChinh": "^Bê tông nền", "mayKem": [{"ten": "Bơm bê tông 50 m³/h", "soLuong": 1}, {"ten": "Xe bồn bê tông", "soLuong": 4}, {"ten": "Máy xoa nền", "soLuong": 3}], "truoc": [{"ma": "NEN_CAT", "goiDau": 0.6}, {"ma": "MAI", "tre": 0}]},
+    {"ma": "XAY", "giaiDoan": "HT", "ten": "Xây, trát tường ngăn tầng {tang}", "toDoi": "Tổ xây trát", "nguoiMoiTo": 15, "soToToiDa": 4, "mucTieuNgay": 14, "chon": [{"mau": "^Xây tường|^Trát tường"}], "klChinh": "^Xây", "mayKem": [{"ten": "Máy trộn vữa 150 lít", "soLuong": 2}, {"ten": "Vận thăng 0,8T", "soLuong": 1}, {"ten": "Giàn giáo khung (bộ)", "soLuong": 60}], "truoc": [{"ma": "DS_THAO", "chiKhi": "btctNhieuTang", "tang": "sau", "tre": 0}, {"ma": "NEN_BT", "chiTang1": true, "tre": 3}, {"ma": "SAN", "tang": "cung", "tre": 10}, {"ma": "SAN", "tang": "sau", "tre": 10}, {"ma": "MAI", "goiDau": 0.5}], "theoTang": true},
+    {"ma": "OPLAT", "giaiDoan": "HT", "ten": "Lát nền, ốp tường vệ sinh tầng {tang}", "toDoi": "Tổ ốp lát", "nguoiMoiTo": 8, "soToToiDa": 3, "mucTieuNgay": 10, "chon": [{"mau": "^Lát nền|^Ốp "}], "klChinh": "^Lát", "truoc": [{"ma": "XAY", "goiDau": 0.8}], "theoTang": true},
+    {"ma": "BAC", "giaiDoan": "HT", "ten": "Lát bậc thang, lan can, tam cấp", "toDoi": "Tổ ốp lát", "nguoiMoiTo": 6, "soToToiDa": 3, "mucTieuNgay": 10, "chon": [{"hangMuc": "^CẦU THANG"}], "klChinh": "^Lát đá", "truoc": [{"ma": "THANG", "tre": 5}, {"ma": "XAY", "goiDau": 0.6}]},
+    {"ma": "MATTIEN", "giaiDoan": "HT", "ten": "Vách kính, ốp mặt tiền, chữ logo", "toDoi": "Tổ nhôm kính", "nguoiMoiTo": 10, "soToToiDa": 4, "mucTieuNgay": 16, "chon": [{"hangMuc": "^TRANG TRÍ"}, {"hangMuc": "^CỬA", "mau": "mặt tiền|mặt dựng"}, {"mau": "ốp alu|biển hiệu"}], "klChinh": "kính", "mayKem": [{"ten": "Xe nâng người", "soLuong": 2}, {"ten": "Giàn giáo khung (bộ)", "soLuong": 60}], "truoc": [{"ma": "VACH", "goiDau": 0.5}, {"ma": "GIAO_LAP", "tre": 0}]},
+    {"ma": "CUA", "giaiDoan": "HT", "ten": "Lắp cửa đi, cửa sổ, cửa cuốn, cửa chống cháy", "toDoi": "Tổ nhôm kính", "nguoiMoiTo": 8, "soToToiDa": 4, "mucTieuNgay": 12, "chon": [{"hangMuc": "^CỬA"}], "truoc": [{"ma": "VACH", "goiDau": 0.5}, {"ma": "XAY", "goiDau": 0.6}, {"ma": "TBAO", "tre": 0}]},
+    {"ma": "SON", "giaiDoan": "HT", "ten": "Bả, sơn tường trong và ngoài", "toDoi": "Tổ sơn", "nguoiMoiTo": 10, "soToToiDa": 3, "mucTieuNgay": 12, "chon": [{"mau": "^Sơn tường|bột bả|^Bả "}], "klChinh": "^Sơn", "truoc": [{"ma": "XAY", "goiDau": 0.7}, {"ma": "TBAO", "tre": 5}, {"ma": "CUA", "goiDau": 0.4}]},
+    {"ma": "WC", "giaiDoan": "HT", "ten": "Lắp thiết bị vệ sinh, vách ngăn", "toDoi": "Tổ điện nước", "nguoiMoiTo": 6, "soToToiDa": 3, "mucTieuNgay": 8, "chon": [{"hangMuc": "^THIẾT BỊ VỆ SINH"}], "klChinh": "xí bệt", "truoc": [{"ma": "OPLAT", "tre": 0}]},
+    {"ma": "GIAO_THAO", "giaiDoan": "HT", "ten": "Tháo giàn giáo ngoài nhà", "toDoi": "Tổ giàn giáo", "nguoiMoiTo": 10, "soToToiDa": 2, "mucTieuNgay": 4, "truoc": [{"ma": "VACH", "tre": 0}, {"ma": "MATTIEN", "tre": 0}, {"ma": "TNUOC", "tre": 0}], "congTheoM2Vach": 0.02},
+    {"ma": "KHAC", "giaiDoan": "HT", "ten": "Công việc khác", "toDoi": "Tổ phổ thông", "nguoiMoiTo": 8, "soToToiDa": 3, "mucTieuNgay": 10, "chon": [{"mau": "."}], "truoc": [{"ma": "XAY", "goiDau": 0.5}]},
+    {"ma": "CD_AM", "giaiDoan": "CD", "ten": "Điện, nước đi ống, máng cáp", "toDoi": "Tổ điện nước", "nguoiMoiTo": 10, "soToToiDa": 4, "mucTieuNgay": 24, "mayKem": [{"ten": "Xe nâng người", "soLuong": 1}], "truoc": [{"ma": "DS_THAO", "chiKhi": "btctNhieuTang", "tang": "dau", "tre": 0}, {"ma": "SAN", "tang": "dau", "tre": 5}, {"ma": "XAY", "goiDau": 0.4}, {"ma": "MAI", "goiDau": 0.5}], "congTheoM2San": 0.035},
+    {"ma": "PCCC", "giaiDoan": "CD", "ten": "Hệ chữa cháy, báo cháy", "toDoi": "Tổ PCCC", "nguoiMoiTo": 10, "soToToiDa": 3, "mucTieuNgay": 24, "mayKem": [{"ten": "Xe nâng người", "soLuong": 2}], "truoc": [{"ma": "CD_AM", "goiDau": 0.3}], "congTheoM2San": 0.03},
+    {"ma": "CD_TB", "giaiDoan": "CD", "ten": "Lắp tủ điện, đèn, thiết bị điện", "toDoi": "Tổ điện nước", "nguoiMoiTo": 10, "soToToiDa": 3, "mucTieuNgay": 12, "mayKem": [{"ten": "Xe nâng người", "soLuong": 1}], "truoc": [{"ma": "CD_AM", "goiDau": 0.8}, {"ma": "SON", "goiDau": 0.5}], "congTheoM2San": 0.02},
+    {"ma": "NGOAI", "giaiDoan": "BG", "ten": "Sân đường, thoát nước ngoài nhà, cảnh quan", "toDoi": "Tổ hạ tầng", "nguoiMoiTo": 15, "soToToiDa": 3, "mucTieuNgay": 18, "mayKem": [{"ten": "Xe lu 10T", "soLuong": 1}, {"ten": "Máy đào 0,8 m³", "soLuong": 1}], "truoc": [{"ma": "GIAO_THAO", "tre": 0}, {"ma": "TNUOC", "tre": 0}], "congTheoM2Nen": 0.1},
+    {"ma": "VESINH", "giaiDoan": "BG", "ten": "Vệ sinh công nghiệp, sửa hoàn thiện", "toDoi": "Tổ phổ thông", "nguoiMoiTo": 10, "soToToiDa": 3, "mucTieuNgay": 6, "truoc": [{"ma": "SON", "tre": 0}, {"ma": "WC", "tre": 0}, {"ma": "CD_TB", "goiDau": 0.7}, {"ma": "CUA", "tre": 0}, {"ma": "BAC", "tre": 0}, {"ma": "OPLAT", "tre": 0}, {"ma": "NEN_BT", "tre": 0}, {"ma": "MATTIEN", "tre": 0}, {"ma": "LD_DCT", "tre": 0}, {"ma": "NGOAI", "goiDau": 0.7}, {"ma": "KHAC", "tre": 0}, {"ma": "DS_THAO", "chiKhi": "btctNhieuTang", "tre": 0}], "congTheoM2San": 0.008},
+    {"ma": "CHAYTHU", "giaiDoan": "BG", "ten": "Chạy thử, nghiệm thu PCCC", "toDoi": "Kỹ sư nghiệm thu", "nguoiMoiTo": 5, "soToToiDa": 1, "mucTieuNgay": 10, "truoc": [{"ma": "PCCC", "tre": 0}, {"ma": "CD_TB", "tre": 0}, {"ma": "VESINH", "goiDau": 0.5}], "ngay": 6},
+    {"ma": "BANGIAO", "giaiDoan": "BG", "ten": "Nghiệm thu hoàn thành, bàn giao", "toDoi": "Kỹ sư nghiệm thu", "nguoiMoiTo": 5, "soToToiDa": 1, "mucTieuNgay": 10, "truoc": [{"ma": "CHAYTHU", "tre": 0}, {"ma": "VESINH", "tre": 0}, {"ma": "NGOAI", "tre": 0}], "ngay": 2}
+  ]
+}

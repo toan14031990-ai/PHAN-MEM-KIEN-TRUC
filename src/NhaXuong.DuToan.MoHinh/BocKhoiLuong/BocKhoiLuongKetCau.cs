@@ -251,8 +251,8 @@ namespace NhaXuong.DuToan.MoHinh.BocKhoiLuong
             return Math.Sqrt((b.Y - a.Y) * (b.Y - a.Y) + (b.Z - a.Z) * (b.Z - a.Z));
         }
 
-        /// <param name="cao">Cao độ cấu kiện (m): ghi "cao ≤16m" hoặc "cao >16m" để dòng cao hơn 16 m tách riêng, không kéo cả nhóm sang mã khác.</param>
-        private string MoTaVkKhung(string cauKien, double cao) => $"Ván khuôn {cauKien}, ván khuôn {(_c.VanKhuonKhung == "go" ? "gỗ" : _c.VanKhuonKhung == "kim_loai" ? "kim loại" : "công nghiệp")}, cao {(cao <= 16 ? "≤16m" : ">16m")}";
+        /// <summary>Mô tả ván khuôn khung; cao (m) tách dòng riêng khi vượt lớp định mức ≤16 m, để cấu kiện dưới 16 m không bị kéo theo.</summary>
+        private string MoTaVkKhung(string cauKien, double cao) => $"Ván khuôn {cauKien}, ván khuôn {(_c.VanKhuonKhung == "go" ? "gỗ" : _c.VanKhuonKhung == "kim_loai" ? "kim loại" : "công nghiệp")}, cao {(cao <= 16 ? "≤16m" : "≤28m")}";
 
         /// <summary>Bề rộng cột trung bình theo phương ngang nhà, trừ vào chiều dài tim dầm chính.</summary>
         private double CanhCot(bool ngangNha) => Kc.Cot.Where(c => c.TietDien.VatLieu == VatLieuKc.Btct).Select(c => (c.Cot.Loai == Core.CauHinh.LoaiCot.Hoi) == ngangNha ? c.TietDien.B : c.TietDien.H).DefaultIfEmpty(0).Average();
@@ -323,7 +323,7 @@ namespace NhaXuong.DuToan.MoHinh.BocKhoiLuong
                             double truMoi = chinh ? CanhCot(true) : Kc.DamChinhSan.B, tim = g.Sum(d => d.ChieuDai), l = g.Sum(d => Math.Max(0, d.ChieuDai - truMoi));
                             double cao = g.Max(d => d.ZTren) / 1000, hd = Math.Max(0, td.H - hs);
                             string dg = $"Dầm sàn tầng {g.Key} – {ten} {td.Ten}: {g.Count()} đoạn, ΣL tim {So.M(tim)} − {(chinh ? "cột" : "dầm chính")} {So.M(tim - l)} = {So.M(l)}";
-                            _b.Them(HangMucKc.Btct, $"Bê tông xà dầm, giằng – dầm sàn xưởng, cao {(cao <= 6 ? "≤6m" : "≤28m")}, {MoTaMac}{MoTaTc}", "m3",
+                            _b.Them(HangMucKc.Btct, $"Bê tông xà dầm, giằng – dầm các tầng xưởng, cao {(cao <= 6 ? "≤6m" : "≤28m")}, {MoTaMac}{MoTaTc}", "m3",
                                 $"{dg} × {So.M(td.B)} × ({So.M(td.H)} − sàn {So.M(hs)})", V(td.B, hd, l), chinh ? "DCS" : "DPS", tt => { BeTong(tt); tt.DatSo("cao", cao); });
                             // Đáy dầm đã nằm trong diện tích ván khuôn sàn (đo theo mặt bằng), chỉ cộng hai thành.
                             _b.Them(HangMucKc.Btct, MoTaVkKhung("xà dầm, giằng", cao), "m2", $"{dg} × 2 thành × {So.M(hd)} (đáy dầm tính trong ván khuôn sàn)",

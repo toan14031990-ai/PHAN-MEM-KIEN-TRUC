@@ -150,7 +150,7 @@ namespace NhaXuong.DuToan.MoHinh.Tests
         {
             var goc = Path.Combine(Path.GetTempPath(), "xkl_" + Guid.NewGuid().ToString("N"), "b3t.xlsx");
             var dong = XuatDuToanMoHinh.Xuat(B3T(), goc).DuToan.Dong;
-            var damSan = dong.Where(d => d.KhoiLuong.MoTa.StartsWith("Bê tông xà dầm, giằng – dầm sàn")).ToList();
+            var damSan = dong.Where(d => d.KhoiLuong.MoTa.StartsWith("Bê tông xà dầm, giằng – dầm các tầng")).ToList();
             Assert.NotEmpty(damSan);
             Assert.All(damSan, d => Assert.StartsWith("AF.323", d.Ma!.MaHieu));
             // Ván khuôn dầm sàn (≤16 m) không bị dầm mái cao hơn 16 m kéo sang mã khác.
