@@ -8,6 +8,7 @@ using NhaXuong.Drawing.TrungGian;
 using PdfSharp.Drawing;
 using PdfSharp.Fonts;
 using PdfSharp.Pdf;
+using NhaXuong.Core;
 
 namespace NhaXuong.Drawing.BoGhi
 {
@@ -26,7 +27,7 @@ namespace NhaXuong.Drawing.BoGhi
             FontNhaXuong.DangKy(chuan);
             using var doc = new PdfDocument();
             doc.Info.Title = tieuDe;
-            doc.Info.Creator = "NhaXuong – phần mềm hỗ trợ thiết kế nhà xưởng";
+            doc.Info.Creator = TenPhanMem.Ten;
             doc.Info.Author = chuan.KhungTen.CongTy.Ten;
             foreach (var to in bo.To)
             {

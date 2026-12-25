@@ -9,7 +9,7 @@
     <AssemblyName>NhaXuong_CaiDat</AssemblyName>
     <RootNamespace>NhaXuong.CaiDat</RootNamespace>
     <ApplicationManifest>app.manifest</ApplicationManifest>
-    <AssemblyTitle>Bộ cài phần mềm Nhà xưởng</AssemblyTitle>
+    <AssemblyTitle>Bộ cài ARCHITECTURAL DESIGN - NT</AssemblyTitle>
     <DebugType>none</DebugType>
   </PropertyGroup>
   <ItemGroup>
@@ -22,6 +22,7 @@
   </ItemGroup>
   <ItemGroup>
     <Compile Include="..\NhaXuong.UngDung\CapNhat\GoiCai.cs" Link="GoiCai.cs" />
+    <Compile Include="..\NhaXuong.Core\TenPhanMem.cs" Link="TenPhanMem.cs" />
   </ItemGroup>
   <ItemGroup Condition="'$(GoiZip)' != ''">
     <EmbeddedResource Include="$(GoiZip)" LogicalName="goi.zip" />

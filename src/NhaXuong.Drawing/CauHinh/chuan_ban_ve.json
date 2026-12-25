@@ -426,6 +426,30 @@
       "moTa": "Nét phản quang của kính"
     },
     {
+      "ten": "KT-MD-KHUNG",
+      "tenXuat": "3.DTC-THAY",
+      "mau": 7,
+      "kieuNet": "Continuous",
+      "netIn": 25,
+      "moTa": "Khung cổng ốp alu, logo ở mặt tiền"
+    },
+    {
+      "ten": "KT-MD-LAM",
+      "tenXuat": "4.DTC-MANH",
+      "mau": 9,
+      "kieuNet": "Continuous",
+      "netIn": 9,
+      "moTa": "Lam nhôm, mạch chia tấm ốp ở mặt tiền"
+    },
+    {
+      "ten": "KT-MD-DAI",
+      "tenXuat": "9.DTC-HATCH-DAC",
+      "mau": 8,
+      "kieuNet": "Continuous",
+      "netIn": 9,
+      "moTa": "Dải ốp nối các ô cửa ở mặt tiền"
+    },
+    {
       "ten": "KT-CANOPY",
       "tenXuat": "4.DTC-MANH",
       "mau": 9,

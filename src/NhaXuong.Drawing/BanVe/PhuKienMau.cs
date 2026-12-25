@@ -33,8 +33,30 @@ namespace NhaXuong.Drawing.BanVe
         {
             var md = c.MatDung; var kq = new List<CanopyDinhVi>();
             if (!md.Canopy) return kq;
+            var mt = MatTien.Dung(m, c);
             foreach (var cua in m.KienTruc.Cua.Where(x => x.LaCuaXe && x.Tang == 1 && x.Tuong?.Loai == LoaiTuong.BaoChe))
-                kq.Add(new CanopyDinhVi(cua.Tam, cua.Rong + 2 * md.CanopyVuotCua, cua.PhapTuyenTrong * -1, cua.CaoDoBau + cua.Cao + md.CanopyCachCua));
+            {
+                double z = cua.CaoDoBau + cua.Cao + md.CanopyCachCua, nua = cua.Rong / 2 + md.CanopyVuotCua, toiThieu = cua.Rong / 2 + 300;
+                var ra = cua.PhapTuyenTrong * -1;
+                var nen = m.KienTruc.Nen;
+                if (nen.XMax > nen.XMin) nua = Math.Min(nua, ra.X != 0 ? Math.Min(cua.Tam.Y - nen.YMin, nen.YMax - cua.Tam.Y) : Math.Min(cua.Tam.X - nen.XMin, nen.XMax - cua.Tam.X)); // không thò quá góc nhà
+                double S(Diem2 p) => (p - cua.Tam).Nhan(cua.Huong);
+                if (mt != null && ra.Nhan(mt.Ra) > 0.9)
+                {
+                    // Cửa trong khung cổng: mái hiên chạy hết lòng khung; cửa ngoài khung: dừng trước chân khung.
+                    double Sm(double s) => S(mt.Ra.X != 0 ? new Diem2(cua.Tam.X, s) : new Diem2(s, cua.Tam.Y));
+                    // Chân chéo: xét cả hai cao độ đáy và đỉnh mái hiên.
+                    var t0 = new[] { mt.Chan(-1, z), mt.Chan(-1, z + md.CanopyCao) }; var p0 = new[] { mt.Chan(1, z), mt.Chan(1, z + md.CanopyCao) };
+                    double a = Sm(t0.Min(q => q.S0)), b = Sm(p0.Max(q => q.S1)), at = Sm(t0.Max(q => q.S1)), bt = Sm(p0.Min(q => q.S0));
+                    if (a > b) (a, b, at, bt) = (b, a, bt, at);
+                    double long_ = Math.Min(-at, bt) - 20;
+                    nua = a < 0 && b > 0 ? (mt.Mau == MauMatTien.VachKinh ? Math.Min(nua, long_) : long_ + 20) : Math.Min(nua, a >= 0 ? a - 200 : -b - 200);
+                }
+                // Không phủ lên ô chớp, cửa sổ cùng cao độ ở hai bên.
+                foreach (var q in m.KienTruc.Cua.Where(q => q != cua && q.Tuong == cua.Tuong && q.Tang == 1 && q.CaoDoBau < z + md.CanopyCao && q.CaoDoBau + q.Cao > z))
+                    nua = Math.Min(nua, Math.Abs(S(q.Tam)) - q.Rong / 2 - 150);
+                kq.Add(new CanopyDinhVi(cua.Tam, 2 * Math.Max(nua, toiThieu), ra, z));
+            }
             return kq;
         }
 

@@ -193,9 +193,9 @@ namespace NhaXuong.Tests
             string tep = Path.Combine(Path.GetTempPath(), "nx_mau_" + Guid.NewGuid().ToString("N") + ".json");
             try
             {
-                File.WriteAllText(tep, "{ \"mangNhan\": \"#102030\", \"tonMai\": \"#405060\" }");
+                File.WriteAllText(tep, "{ \"kinhOp\": \"#102030\", \"tonMai\": \"#405060\" }");
                 var mau = PhoiMau.DocTep(tep);
-                Assert.Equal((0x10, 0x20, 0x30), mau["mangNhan"]);
+                Assert.Equal((0x10, 0x20, 0x30), mau["kinhOp"]);
                 Assert.Equal(PhoiMau.MacDinh()["tonTuong"], mau["tonTuong"]);
                 bool Co(CanhSketchUp c, (int, int, int) m) => c.VatLieu.Values.Any(v => (v.R, v.G, v.B) == m);
                 var m2 = Dung(Mau2Tang);
@@ -219,7 +219,7 @@ namespace NhaXuong.Tests
         public void Tam_op_mat_ngoai_khong_che_cua(string tep)
         {
             var m = Dung(tep); var c = DungCanh.Dung(m);
-            var op = c.BanSao.Where(b => b.Nhan == "Ốp mặt ngoài" && b.Ten != "Logo").ToList();
+            var op = c.BanSao.Where(b => b.Nhan == "Ốp mặt ngoài" && b.Ten is not ("Logo" or "Khung cổng")).ToList(); // khung cổng rỗng giữa, chân khung kiểm ở MatTienTests
             Assert.NotEmpty(op);
             foreach (var cua in DungMoHinh3D.Dung(m).PhanTu.OfType<Cua3D>().Where(x => x.BenNgoai))
                 foreach (double t in new[] { -0.45, 0, 0.45 })

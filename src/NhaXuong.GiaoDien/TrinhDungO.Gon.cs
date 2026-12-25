@@ -94,7 +94,7 @@ namespace NhaXuong.GiaoDien
                     var n = goc.Tim(dd);
                     if (n == null || !n.LaODon) continue; // thuộc phần đang tắt (vd chưa có văn phòng)
                     dau ??= n;
-                    o = dd == KichThuocCoBan.NocGio ? DungONocGio() : dd == KichThuocCoBan.ChanMai ? DungOChanMai() : n.KieuDuLieu == typeof(LoaiTamBaoChe) ? DungOTonPanel(n) : DungO(n);
+                    o = dd == KichThuocCoBan.NocGio ? DungONocGio() : dd == KichThuocCoBan.ChanMai ? DungOChanMai() : dd == KichThuocCoBan.MatTien ? DungOMatTien() : dd == KichThuocCoBan.TuongXenKe ? DungOXenKe() : n.KieuDuLieu == typeof(LoaiTamBaoChe) ? DungOTonPanel(n) : DungO(n);
                     tenDau = tenDau == "" ? n.Nhan : tenDau; donVi = n.DonVi;
                     tip = n.GoiY + (n.CoTheTrong ? "\nĐể trống = phần mềm tự chọn." : "");
                 }
@@ -175,6 +175,36 @@ namespace NhaXuong.GiaoDien
             {
                 if (KichThuocCoBan.CoChanMai(_pa.CongTrinh) == o.Checked) return;
                 KichThuocCoBan.DatChanMai(_pa.CongTrinh, o.Checked);
+                _pa.DanhDauDaSua();
+            };
+            return o;
+        }
+
+        /// <summary>Chọn mẫu mặt tiền hoặc để tường trơn.</summary>
+        private ComboBox DungOMatTien()
+        {
+            var o = new ComboBox { DropDownStyle = ComboBoxStyle.DropDownList };
+            o.Items.AddRange(new object[] { "Mẫu 1: vách kính viền màu", "Mẫu 2: mảng chéo", "Mẫu 3: khung cổng", "Không trang trí" });
+            int DangChon() => !KichThuocCoBan.CoMatTien(_pa.CongTrinh) ? 3 : (int)(_pa.CongTrinh.KienTruc?.MauMatTien ?? MauMatTien.VachKinh);
+            o.SelectedIndex = DangChon();
+            o.SelectedIndexChanged += (_, _) =>
+            {
+                if (o.SelectedIndex < 0 || o.SelectedIndex == DangChon()) return;
+                KichThuocCoBan.DatMatTien(_pa.CongTrinh, o.SelectedIndex != 3);
+                if (o.SelectedIndex != 3) _pa.CongTrinh.KienTruc!.MauMatTien = (MauMatTien)o.SelectedIndex;
+                _pa.DanhDauDaSua();
+            };
+            return o;
+        }
+
+        /// <summary>Ô tích có / không phối tường dọc nhà hai màu xen kẽ.</summary>
+        private CheckBox DungOXenKe()
+        {
+            var o = new CheckBox { Text = "Có", AutoSize = true, Checked = KichThuocCoBan.CoXenKe(_pa.CongTrinh) };
+            o.CheckedChanged += (_, _) =>
+            {
+                if (KichThuocCoBan.CoXenKe(_pa.CongTrinh) == o.Checked) return;
+                KichThuocCoBan.DatXenKe(_pa.CongTrinh, o.Checked);
                 _pa.DanhDauDaSua();
             };
             return o;

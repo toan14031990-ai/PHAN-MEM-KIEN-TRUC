@@ -1,4 +1,6 @@
-# PHẦN MỀM THIẾT KẾ KIẾN TRÚC – NHÀ XƯỞNG
+# ARCHITECTURAL DESIGN - NT
+
+Phần mềm thiết kế kiến trúc nhà xưởng.
 
 Phần mềm hỗ trợ thiết kế nhà xưởng công nghiệp (khung thép tiền chế, khung BTCT, có cầu trục, có thể kèm khối văn phòng).
 Người dùng mô tả công trình bằng một tệp JSON; phần mềm dựng **một mô hình công trình trung tâm** rồi sinh mọi đầu ra từ đó,
@@ -130,8 +132,9 @@ Trong hộp thoại: nút **Xuất SketchUp…** ghi ba tệp này rồi mở Sk
 - Không dùng IFC cho việc này: SketchUp nhập IFC thì mỗi phần tử thành một component riêng, sửa một cửa không đổi các cửa còn lại.
 - Có cầu thang kèm lan can, vách ngăn và cửa buồng WC. Chưa có: thiết bị vệ sinh, ray và vai cầu trục, bản mã và bu lông liên kết khung, cốt thép (lệnh in danh sách phần chưa xuất).
 - **Màu**: bộ mặc định ở `src/NhaXuong.SketchUp/phoi_mau.json` (trắng, ghi, xanh đậm). Màu khai trong phương án (tôn mái, tường, vùng ốp) luôn được dùng trước. Vào SketchUp vẫn đổi được ở bảng Materials, đổi một chỗ là đổi hết.
-- **Mặt ngoài** (tag "Ốp mặt ngoài"): mảng nhấn giữa mặt tiền, dải nối các cửa sổ cùng hàng, diềm đỉnh tường, nẹp đầu mái, chữ LOGO để thay bằng logo thật. Mặt tiền là phía có nhiều cửa cuốn nhất. Đây là phối cảnh tự thêm, không có trên bản vẽ CAD.
-- **Sân, ram dốc**: nền xưởng ±0.000, sân theo cốt sân ngoài nhà của phương án (mặc định -0.200), ram dốc ở mỗi cửa xe; cùng số liệu với bản vẽ CAD. Không dựng cây, xe, người, hàng rào.
+- **Mặt ngoài** (tag "Ốp mặt ngoài"): trang trí mặt tiền (khung cổng ốp alu, lam nhôm, dải ốp nối các ô cửa, logo để thay bằng logo thật), diềm đỉnh tường, nẹp đầu mái. Mặt tiền là phía có nhiều cửa cuốn nhất. Phần trang trí mặt tiền cùng hình với mặt đứng CAD, chọn ở ô "Mặt tiền" của trang gọn hoặc `kienTruc.mauMatTien`: `VachKinh` (vách kính lớn, viền màu chữ L ngược, trụ ốp đá, mái hiên trắng; mặc định), `MangCheo` (khung có một chân là mảng chéo, lam chéo), `KhungCong` (khung cổng thẳng). Đổi màu viền bằng `kienTruc.mauVienMatTien`, tắt bằng `kienTruc.trangTriMatTien: false`. Vách kính đầu hồi là cửa thật của mô hình nên có trong thống kê cửa, khối lượng, IFC, Revit.
+- **Tường dọc nhà**: tấm hai màu xen kẽ theo bước cột (`kienTruc.tuongXenKe`, `mauTuongSang`, `mauTuongDam`); tường đã chọn màu riêng thì giữ màu đó.
+- **Sân, ram dốc**: nền xưởng ±0.000, sân theo cốt sân ngoài nhà của phương án (mặc định -0.200), ram dốc ở mỗi cửa xe; cùng số liệu với bản vẽ CAD. Mặc định không dựng cây, xe, người, hàng rào; cần quay hình thì tích ô "Cảnh quan quanh nhà trong SketchUp" (`kienTruc.canhQuan: true`), mọi thứ nằm ở tag "Cảnh quan".
 - **Chân cột** (tag "Chân cột, bu lông neo"): vữa, bản đế, sườn đế, bu lông neo, long đen, hai đai ốc; cùng số liệu với tờ chi tiết CAD. Bản đế nằm dưới mặt nền, xem ở góc nhìn "Chân cột, bu lông neo" hoặc tắt tag "Nền", "Sân".
 - **Góc nhìn**: 8–10 scene có sẵn (mặt tiền, phối cảnh góc, toàn cảnh, ngang tầm mắt, góc sau, khung kết cấu, bên trong từng tầng, bỏ tôn mái nhìn xuống), hướng nắng theo hướng bắc của phương án, bóng đổ tắt sẵn (bật ở View > Shadows). Bấm scene rồi File > Export > 2D Graphic là ra ảnh.
 - Mã ở `src/NhaXuong.SketchUp`: `DungCanh` dựng cảnh từ mô hình 3D trung lập, `GhiRuby` và `GhiDae` ghi cùng một cảnh ra hai định dạng.
@@ -173,7 +176,7 @@ Muốn đối tượng Revit "thật" (family hệ thống, sửa được tham 
 Add-in `NhaXuong.Revit` (.NET 8) đọc tệp JSON mô hình (hoặc `_DA-THIET-KE.json`) và dựng bằng phần tử Revit thật: Level, lưới trục, cột, dầm /
 kèo / xà gồ / giằng, móng, tường, cửa, sàn, mái – ưu tiên family công ty, thiếu thì family thư viện Revit, cuối cùng DirectShape.
 Phần tử trùng mã với IFC. Build trên Windows: `dotnet build src/NhaXuong.Revit -c Release` (tự chép vào
-`%APPDATA%\Autodesk\Revit\Addins\2026`), mở Revit → tab **Nhà xưởng** → *Dựng mô hình*.
+`%APPDATA%\Autodesk\Revit\Addins\2026`), mở Revit → tab **ARCHITECTURAL DESIGN - NT** → *Dựng mô hình*.
 Thuộc tính đi theo phần tử, không qua IFC: đúng category và loại (tiết diện, kích thước, vật liệu), cao độ theo Level, Mark = mã phần tử,
 mọi thuộc tính khác của mô hình (ký hiệu, tầng, vị trí, liên kết, mã cửa, chiều cao tường, nguồn tiết diện…) thành tham số chia sẻ `NX_…`
 lập bảng thống kê được. Có thêm cầu thang (Stairs + lan can), thiết bị vệ sinh, vách compact, phòng (Room), nóc gió, tường chắn mái.
@@ -609,6 +612,21 @@ nhaxuong dutoan mau/ket_qua_moc8/mau1_thep_1nhip_24x72_KC_A1_DA-THIET-KE.json --
 * Excel thêm sheet **Tong hop theo phan** và **Bu gia**; tệp nhập G8 có dòng phần I/II/III.
 * Giả định bóc kết cấu (cấp đất, mở rộng hố đào, tỷ lệ đào thủ công, ván khuôn, tỷ lệ bản mã 8 %, sơn…) ở mục `ketCau` của cấu hình (`--xuat-cau-hinh`).
 * Mẫu đã chạy và báo cáo đối chiếu (suất vốn QĐ 425/QĐ-BXD, kiểm tay): `mau/ket_qua/du_toan_tong_hop/` (`DOI_CHIEU.md`). Giá là **giả lập**.
+
+### Nút "Xuất khối lượng…" trên hộp thoại
+
+Hộp thoại NHAXUONG (AutoCAD và chương trình độc lập) có nút **Xuất khối lượng…**: chọn tên tệp, phần mềm ghi bộ Excel dự toán kiểu G8 của
+phương án đang nhập, gồm **kiến trúc** (tường, hoàn thiện, nền, cửa, cầu thang, lan can, tam cấp, thiết bị vệ sinh, vách compact,
+trang trí mặt tiền: khung cổng alu, lam nhôm, dải ốp, logo), **mái và bao che**, và **kết cấu sơ bộ** (theo tiết diện sơ bộ khi chưa thiết kế).
+Cùng một hàm với lệnh `nhaxuong dutoan --toanbo` (`XuatDuToanMoHinh`).
+
+* Excel có sheet **Dien giai khoi luong**: mỗi công việc là tổng các dòng diễn giải (cấu kiện × kích thước), sửa số ở đây thì
+  sheet dự toán chi tiết (lấy khối lượng từ sheet này) và tổng hợp tự tính lại. Kèm tệp `_nhap_G8.xlsx`, `_can_chon.csv`, `_bao_cao.txt`.
+* Bảng giá: ô **Bảng giá (.csv)** ở chế độ đầy đủ; để trống thì tìm `du_lieu\gia\bang_gia_chung.csv` cạnh tệp phương án hoặc cạnh chương trình.
+  Không có bảng giá: đơn giá vật liệu để trống (THIẾU GIÁ), khối lượng vẫn đủ.
+* Cốt thép cấu kiện chưa có bảng thống kê thép (sàn xưởng tầng, dốc xe, cầu thang) tính SƠ BỘ theo hàm lượng kg/m³
+  (`ketCau.hamLuongThepSan/Dam/Cot/CauThang` trong cấu hình); vách compact cao `hoanThien.caoVachVs`.
+* Mẫu: `mau/ket_qua/xuat_khoi_luong/` (mẫu 1, mẫu 4 nhiều tầng, xưởng 55×98 có văn phòng; giá **giả lập**).
 ## Xuất ETABS (.e2k) – mốc 8 luồng B
 
 ```bash

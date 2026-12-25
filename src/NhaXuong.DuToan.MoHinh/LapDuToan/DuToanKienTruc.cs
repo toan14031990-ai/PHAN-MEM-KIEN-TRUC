@@ -336,8 +336,8 @@ namespace NhaXuong.DuToan.MoHinh.LapDuToan
                     var dt = ten.StartsWith("Cốt thép") ? kq.Dong.Where(d => d.KhoiLuong.MoTa.Contains("cốt thép") && d.KhoiLuong.HangMuc != HangMucKt.Nen)
                         : kq.Dong.Where(d => d.KhoiLuong.MoTa.StartsWith("Sản xuất") && d.KhoiLuong.HangMuc is HangMucKc.ThepKhung or HangMucKc.ThepMai
                                              || d.KhoiLuong.MoTa.StartsWith("Lắp dựng xà gồ") || d.KhoiLuong.MoTa.StartsWith("Cung cấp, lắp đặt ray"));
-                    double dtv = dt.Sum(d => d.KhoiLuong.DienGiai.Where(x => x.Nguon != "lien-ket").Sum(x => x.GiaTri));
-                    sb.AppendLine($"  {ten}: bản vẽ {v.ToString("0.000", iv)} | dự toán {dtv.ToString("0.000", iv)} (không kể bản mã ước tính) | lệch {(v > 0 ? (dtv - v) / v * 100 : 0).ToString("0.00", iv)} %");
+                    double dtv = dt.Sum(d => d.KhoiLuong.DienGiai.Where(x => x.Nguon is not ("lien-ket" or "HAMLUONG" or "CAUTHANG")).Sum(x => x.GiaTri));
+                    sb.AppendLine($"  {ten}: bản vẽ {v.ToString("0.000", iv)} | dự toán {dtv.ToString("0.000", iv)} (không kể bản mã, cầu thang, phần ước theo hàm lượng) | lệch {(v > 0 ? (dtv - v) / v * 100 : 0).ToString("0.00", iv)} %");
                 }
             }
             if (kq.ThongBao.Count > 0)

@@ -1,5 +1,12 @@
 # TIẾN ĐỘ
 
+## Trang trí mặt tiền (25/12/2026)
+
+- Khung cổng ốp alu 500x700 quanh cửa chính (nhiều cửa xe thì đứng giữa nhà), nền tấm ốp tối, lam nhôm 60x150 bước 300, dải ốp nối các ô chớp / cửa sổ, vạch màu, logo giữ chỗ. Hình tính một chỗ ở `Drawing/BanVe/MatTien.cs`, dùng cho mặt đứng, mặt bên, mặt bằng, mặt bằng mái và SketchUp.
+- Chân khung tự tránh cửa; mái hiên trong khung chạy hết lòng khung, mái hiên khác không phủ lên ô chớp và không thò quá góc nhà.
+- Mặc định có, kể cả tệp cũ. Không vẽ khi: bỏ tích ở trang gọn, mặt tiền là văn phòng ngoài xưởng, người dùng đã khai `opTrangTri` ở mặt đó, hoặc mái hiên đã sát đỉnh tường.
+- Chưa có: khung thép đỡ khung cổng, khối lượng trong dự toán, IFC, Revit, mặt cắt chi tiết liên kết. Chưa mở trong AutoCAD và SketchUp thật.
+
 ## Tường chắn mái tùy chọn (24/12/2026)
 
 - Trang gọn có dòng "Tường chắn mái" với ô tích Có / Không và ô chiều cao. Phương án mới mặc định có; tệp cũ không khai thì giữ mái như trước.
@@ -14,6 +21,14 @@
 - Thang thép và mọi thang trong xưởng dùng lan can thanh ngang chép từ mặt cắt 2-2 của bản vẽ mẫu TSL.NX2: trụ và tay vịn ống D50, 4 thanh D16 cách 206, cao 1100; trụ đầu lệch 40, trụ giữa ở giữa mặt bậc. Kích thước theo thang của phương án (`LanCanThanhNgang.cs`). Thang văn phòng giữ thanh đứng, tay vịn gỗ.
 - Dùng chung cho tờ chi tiết thang, mặt cắt nhà và SketchUp. Bỏ tấm chắn chân vì mẫu không có.
 - Bản đế trụ 120×120×6, 4 bu lông M8 là của phần mềm: tệp mẫu không kèm tờ A-X2-26, A-X2-30A.
+
+## Hai mẫu mặt tiền, tường hai màu, mái sáng (25/12/2026)
+
+- Mặt tiền có ba kiểu, chọn ở trang gọn: vách kính viền màu chữ L ngược (mặc định), mảng chéo, khung cổng. Hình tính ở `MatTien.cs`, `MatTien.Mau.cs`, dùng chung cho CAD, SketchUp, khối lượng. Không đủ chỗ cho kiểu đã chọn thì về khung cổng.
+- Đầu hồi mặt tiền có vách kính thật ở từng ô giữa hai cột (`BoTriKienTruc.MatTien.cs`), vào thống kê cửa, khối lượng, IFC, Revit. Nhà tự khai danh sách cửa thì giữ nguyên cửa đã khai.
+- Tấm tường dọc nhà hai màu xen kẽ theo bước cột; mái tôn sáng, nẹp chia theo bước cột, diềm mảnh.
+- SketchUp có thêm cảnh quan để quay hình, mặc định tắt.
+- Chưa có: khung, viền, trụ và màu xen kẽ trong Revit, IFC; thép đỡ khung mặt tiền; chưa mở trong AutoCAD, SketchUp thật.
 
 ## Bộ cài một tệp và tự cập nhật (23/12/2026)
 
@@ -1192,6 +1207,26 @@ Lệnh mới `nhaxuong revit`. 712/712 test đạt. Chi tiết, mục còn mở:
 - Mặt cắt dọc vẽ cầu trục nhìn đầu theo mẫu (hai dầm, xe con, móc), đặt giữa khoang; bánh xe là phần thêm, mẫu không có.
 - Mỗi cỡ cầu trục là một khối `NX_CAUTRUC_…`, sửa một lần trong CAD là đổi mọi chỗ.
 
+## Nút "Xuất khối lượng" – khối lượng + dự toán G8 (25/12/2026, chờ anh duyệt)
+
+Gốc: nhánh PR 46 (`claude/project-thread-7a69is`, gồm bản 0.17.2 và trang trí mặt tiền). Làm trên `claude/project-thread-nhyh2m`.
+
+- **Nút "Xuất khối lượng…"** trên hộp thoại (cạnh "Xuất SketchUp…"), ô **Bảng giá (.csv)** ở chế độ đầy đủ. Ghi Excel dự toán G8 +
+  tệp nhập G8 + danh sách cần chọn mã + báo cáo; lệnh `dutoan` và nút dùng chung `XuatDuToanMoHinh`.
+- **Sheet "Dien giai khoi luong"** trong Excel: dòng công việc = tổng diễn giải (công thức), hệ số đổi đơn vị định mức; sheet dự toán
+  chi tiết lấy khối lượng từ đây (không lặp dòng diễn giải nữa).
+- **Kết cấu sơ bộ**: mô hình chưa thiết kế vẫn bóc đủ (đào đắp, móng, giằng, cột, kèo, xà gồ, giằng, sàn tầng, dốc xe, sơn), có cảnh báo.
+  Cốt thép sàn xưởng tầng, dốc xe, cầu thang theo hàm lượng (100 / 160 / 180 / 110 kg/m³, cấu hình được).
+- **Bóc thêm (kiến trúc)**: cầu thang BTCT (bê tông bản theo mặt dốc + bậc + chiếu nghỉ, ván khuôn, cốt thép – phần kết cấu; lát đá bậc,
+  trát mặt dưới, lan can theo đường lan can của mô hình, đoạn trên vế nhân hệ số dốc), cầu thang thép (limông + bậc thép tấm, sơ bộ),
+  tam cấp (xây bậc, lát đá), thiết bị vệ sinh (xí, tiểu, lavabo, chậu, phễu thu sàn – đếm theo mặt bằng), bàn đá lavabo, vách compact
+  (vách + cửa buồng), **trang trí mặt tiền PR 46** (khung cổng alu mặt viền + mặt nhô, nền tối lòng khung, dải ốp, vạch màu, lam nhôm, logo –
+  lấy từ chính hình `MatTien` của bản vẽ). Tường chắn mái đã có từ trước.
+- Bảng tra thêm 11 mã **tạm tính** (TT.LAT.BAC, TT.LANCAN, TT.XAY.BAC, TT.TBVS.XI/TIEU/LAVABO/CHAU, TT.BANDA, TT.VACH.COMPACT, TT.LAM.NHOM,
+  TT.LOGO) và vật tư tương ứng; hao phí ước tính, giá mẫu trong `mau/du_toan_moc10/bao_gia_bo_sung_gia_lap.csv` là **giả lập**.
+- Test: DuToan.MoHinh 48 (thêm 5: xuất không bảng giá, sheet diễn giải, thiết bị vệ sinh, cầu thang tính tay, hàm lượng sàn tầng),
+  DuToan 253, Core/Drawing 551: đều đạt. Excel 3 mẫu tính lại bằng LibreOffice: 1.682 / 2.308 / 2.454 công thức, 0 lỗi.
+- Chưa: chưa chạy thử nút trên AutoCAD thật (ClosedXML/OpenXml lần đầu vào gói plugin); phần cơ điện; dầm chiếu nghỉ, limông BTCT tách riêng.
 ## Add-in Revit: giữ nguyên thuộc tính, thêm thang, lan can, WC, phòng (trên bản 0.17.2)
 
 Yêu cầu: chuyển sang Revit mà giữ nguyên thuộc tính, không đi qua IFC.

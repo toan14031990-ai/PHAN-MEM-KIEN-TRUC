@@ -6,13 +6,14 @@ using NhaXuong.Core.KetCau;
 using NhaXuong.Core.MoHinh;
 using NhaXuong.Core.MoHinh3D;
 using NhaXuong.Core.QuyTac;
+using NhaXuong.Core;
 
 namespace NhaXuong.Ifc
 {
     public sealed class TuyChonIfc
     {
         public string TacGia { get; set; } = "";
-        public string ToChuc { get; set; } = "NhaXuong";
+        public string ToChuc { get; set; } = TenPhanMem.Ten;
         /// <summary>Thời điểm ghi vào tệp (mặc định: bây giờ). Cố định để tệp xuất lại giống hệt.</summary>
         public DateTime? ThoiGian { get; set; }
         public bool GhiKhoiLuong { get; set; } = true;
@@ -140,8 +141,8 @@ namespace NhaXuong.Ifc
                 var nguoi = _w.Them("IFCPERSON", "NhaXuong", string.IsNullOrWhiteSpace(_tc.TacGia) ? null : _tc.TacGia, null, null, null, null, null, null);
                 var tochuc = _w.Them("IFCORGANIZATION", null, _tc.ToChuc, null, null, null);
                 var pao = _w.Them("IFCPERSONANDORGANIZATION", nguoi, tochuc, null);
-                var dev = _w.Them("IFCORGANIZATION", null, "NhaXuong", "Phần mềm thiết kế nhà xưởng công nghiệp", null, null);
-                var app = _w.Them("IFCAPPLICATION", dev, _tc.PhienBan, "NhaXuong – thiết kế nhà xưởng (xuất IFC4)", "NhaXuong");
+                var dev = _w.Them("IFCORGANIZATION", null, TenPhanMem.Ten, "Phần mềm thiết kế nhà xưởng công nghiệp", null, null);
+                var app = _w.Them("IFCAPPLICATION", dev, _tc.PhienBan, TenPhanMem.Ten + " (xuất IFC4)", "NhaXuong");
                 _oh = _w.Them("IFCOWNERHISTORY", pao, app, null, new E("ADDED"), unix, pao, app, unix);
 
                 var dv = new List<R>
@@ -214,7 +215,7 @@ namespace NhaXuong.Ifc
                 }
                 _kq.SoThucThe = _w.SoThucThe;
                 _kq.NoiDung = _w.TaoTep(tenTep, tg.ToString("yyyy-MM-ddTHH:mm:ss", CultureInfo.InvariantCulture), _tc.TacGia, _tc.ToChuc,
-                    "NhaXuong " + _tc.PhienBan, "ViewDefinition [ReferenceView_V1.2]");
+                    TenPhanMem.Ten + " " + _tc.PhienBan, "ViewDefinition [ReferenceView_V1.2]");
                 return _kq;
             }
 

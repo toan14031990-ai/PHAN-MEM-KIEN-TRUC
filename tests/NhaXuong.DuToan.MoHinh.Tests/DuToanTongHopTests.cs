@@ -62,12 +62,12 @@ namespace NhaXuong.DuToan.MoHinh.Tests
         {
             var m = DungDaThietKe(ten);
             var kl = BocKhoiLuongKetCau.Boc(m, CauHinhDuToanKt.MacDinh());
-            double cotThep = kl.SapXep().Where(d => d.MoTa.Contains("cốt thép")).Sum(d => d.KhoiLuong);
+            double cotThep = kl.SapXep().Where(d => d.MoTa.Contains("cốt thép")).Sum(d => d.DienGiai.Where(x => x.Nguon != "HAMLUONG").Sum(x => x.GiaTri));
             Assert.InRange(cotThep - m.KetCau.ThongKeCotThep.Sum(t => t.TongKg) / 1000, -0.002, 0.002);   // làm tròn 0,1 kg mỗi dòng diễn giải
             // Thép hình: dòng sản xuất (cột, kèo, dầm cầu trục, giằng) + lắp xà gồ + ray, không kể bản mã ước tính.
             double thep = kl.SapXep().Where(d => d.HangMuc is HangMucKc.ThepKhung or HangMucKc.ThepMai && d.DonVi == "tấn"
                                                  && (d.MoTa.StartsWith("Sản xuất") || d.MoTa.StartsWith("Lắp dựng xà gồ") || d.MoTa.StartsWith("Cung cấp, lắp đặt ray")))
-                .Sum(d => d.DienGiai.Where(x => x.Nguon != "lien-ket").Sum(x => x.GiaTri));
+                .Sum(d => d.DienGiai.Where(x => x.Nguon is not ("lien-ket" or "CAUTHANG")).Sum(x => x.GiaTri));
             Assert.InRange(thep - m.KetCau.ThongKeThepHinh.Where(d => !d.CauKien.StartsWith("Bu lông")).Sum(d => d.TongKg) / 1000, -0.002, 0.002);
             Assert.True(m.KetCau.TietDienDaTinh);
         }
