@@ -6,15 +6,22 @@ module NhaXuongDung
     SO_CANH = 36
     DAU_TEN_CANH = 'Video '
 
-    # Vị trí máy quay ở phần k (0..1) của vòng.
-    def self.may(k)
-      x, y, z, a, b, cao, goc, chieu, mo = NhaXuongDuLieu::QUAY
-      g = goc + chieu * 2 * Math::PI * k
-      d = NhaXuongDung.diem([x + a * Math.cos(g), y + b * Math.sin(g), cao, x, y, z])
+    # Vị trí máy quay ở phần k (0..1) của vòng. Đường quay tính cho khung 16:9; khung hẹp hơn thì lùi thêm lui lần để nhà không bị cắt hai bên.
+    def self.may(k, lui = 1.0)
+      mo, *mau = NhaXuongDuLieu::QUAY
+      v = k * (mau.length - 1)
+      i = [v.floor, mau.length - 2].min
+      v -= i
+      x, y, z, a, b, c = mau[i].zip(mau[i + 1]).map { |p, q| p + (q - p) * v }
+      d = NhaXuongDung.diem([a + (x - a) * lui, b + (y - b) * lui, c + (z - c) * lui, a, b, c])
       cam = Sketchup::Camera.new(d[0], d[1], Geom::Vector3d.new(0, 0, 1))
       cam.perspective = true
       cam.fov = mo
       cam
+    end
+
+    def self.lui(view)
+      [16.0 / 9 * view.vpheight / view.vpwidth, 1.0].max
     end
 
     # Số bước dựng đã hiện ở phần k của vòng.
@@ -72,7 +79,7 @@ module NhaXuongDung
           QuayVideo.mot_lenh(@model, 'Quay video') { QuayVideo.hien_buoc(@model, n) }
           @buoc = n
         end
-        view.camera = QuayVideo.may(k)
+        view.camera = QuayVideo.may(k, QuayVideo.lui(view))
         view.show_frame
         return true if k < 1
         # Không đổi view.animation ngay trong nextFrame: để SketchUp kết thúc khung này đã.

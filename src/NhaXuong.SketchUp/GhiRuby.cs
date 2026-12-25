@@ -56,9 +56,13 @@ namespace NhaXuong.SketchUp
             }
             sb.Append("]\nTAG_TAT_SAN = [").Append(string.Join(",", c.NhanTatSan.Select(Q)));
             int phut = (int)Math.Round(c.Nang.Gio * 60);
-            // Quay video: [tâm x, y, z, bán trục a, b, cao độ mắt, góc đầu (rad), chiều, góc mở]; bước dựng: [tên, tag bật, tag tắt]
+            // Quay video: [góc mở, [mắt x, y, z, điểm nhìn x, y, z] cách đều cả vòng…]; bước dựng: [tên, tag bật, tag tắt]
             sb.Append("]\nQUAY = [");
-            if (c.QuayVideo is { } q) sb.Append(string.Join(",", new[] { q.Tam.X, q.Tam.Y, q.Tam.Z, q.A, q.B, q.Cao, q.Goc, q.Chieu, q.GocMo }.Select(S)));
+            if (c.QuayVideo is { } q)
+            {
+                sb.Append(S(q.GocMo));
+                foreach (var (m, d) in q.Mau) sb.Append(",\n[").Append(string.Join(",", new[] { m.X, m.Y, m.Z, d.X, d.Y, d.Z }.Select(v => S(Math.Round(v))))).Append(']');
+            }
             sb.Append("]\nBUOC_DUNG = [\n");
             foreach (var b in c.BuocDung) sb.Append('[').Append(Q(b.Ten)).Append(",[").Append(string.Join(",", b.Them.Select(Q))).Append("],[").Append(string.Join(",", b.Bot.Select(Q))).Append("]],\n");
             sb.Append($"]\nNANG = [{c.Nang.Thang},{phut / 60},{phut % 60},{S(c.Nang.Bac)}]\nend\n\n").Append(Ma());

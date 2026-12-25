@@ -347,14 +347,30 @@ namespace NhaXuong.Tests
             var q = c.QuayVideo!;
             var nha = c.BanSao.Where(b => b.Nhan is "Tôn mái" or "Tôn tường" or "Tường bao" or "Cột").SelectMany(b => b.Khuon.Khoi.SelectMany(h => h.Mat).SelectMany(f => f.Vong).Select(b.Ra)).Where(p => p.Z >= -200).ToList();
             for (int i = 0; i < 36; i++) Assert.True(DungCanh.ThayTron(q, i / 36.0, nha), $"góc {i * 10}: nhà ra ngoài khung hình");
-            Assert.True((q.Mat(0) - q.Mat(1)).DoDai < 1);
+            Assert.True((q.May(0).Mat - q.May(1).Mat).DoDai < 1);
+            // Máy đi đều, không giật: hai đoạn liền nhau lệch nhau không quá 15 %.
+            var buoc = q.Mau.Zip(q.Mau.Skip(1), (a, b) => (b.Mat - a.Mat).DoDai).ToList();
+            for (int i = 1; i < buoc.Count; i++) Assert.InRange(buoc[i] / buoc[i - 1], 0.85, 1.15);
+            // Hố móng rộng và sâu hơn mọi móng, tắt sẵn, hiện từ bước đầu tới lúc có nền.
+            var ho = c.BanSao.Single(b => b.Nhan == "Hố móng");
+            Assert.Contains("Hố móng", c.NhanTatSan);
+            var lo = ho.Khuon.Khoi.Single(h => h.Ten == "Bờ đất").Mat.First(m => m.Lo.Count > 0).Lo[0];
+            var mong = c.BanSao.Where(b => b.Nhan == "Móng").SelectMany(b => b.Khuon.Khoi.SelectMany(h => h.Mat).SelectMany(f => f.Vong).Select(b.Ra)).ToList();
+            Assert.All(mong, p => Assert.True(p.X > lo.Min(l => l.X) && p.X < lo.Max(l => l.X) && p.Y > lo.Min(l => l.Y) && p.Y < lo.Max(l => l.Y)));
+            Assert.Contains("Hố móng", c.BuocDung[0].Them);
+            Assert.Contains("Hố móng", c.BuocDung.Single(b => b.Them.Contains("Nền")).Bot);
             // Mỗi tag hiện ở đúng một bước; hết các bước thì chỉ còn phần chìm và hình cắt là tắt.
-            var tag = c.BanSao.Select(b => b.Nhan).Distinct().Where(t => t != "Cọc" && !c.NhanTatSan.Contains(t)).ToList();
+            var tag = c.BanSao.Select(b => b.Nhan).Distinct().Where(t => t != "Cọc" && (t == "Hố móng" || !c.NhanTatSan.Contains(t))).ToList();
             var them = c.BuocDung.SelectMany(b => b.Them).ToList();
             Assert.Equal(tag.OrderBy(t => t, StringComparer.Ordinal), them.OrderBy(t => t, StringComparer.Ordinal));
-            Assert.All(c.BuocDung.SelectMany(b => b.Bot), t => Assert.True(t is "Móng" or "Chân cột, bu lông neo" or "Cọc"));
+            Assert.All(c.BuocDung.SelectMany(b => b.Bot), t => Assert.True(t is "Móng" or "Chân cột, bu lông neo" or "Cọc" or "Hố móng"));
             // Cọc không bao giờ hiện khi quay và ở các góc nhìn sẵn.
             if (c.BanSao.Any(b => b.Nhan == "Cọc")) { Assert.Contains("Cọc", c.BuocDung[0].Bot); Assert.All(c.GocNhin, g => Assert.Contains("Cọc", g.AnNhan)); }
+            // Tệp .dae (đưa sang D5) không có tag để tắt nên không được chứa cọc và hố móng.
+            var dae = XDocument.Parse(GhiDae.Ghi(c));
+            var canh = dae.Descendants().Single(e => e.Name.LocalName == "visual_scene").Elements().Select(e => (string)e.Attribute("name")!).ToList();
+            Assert.Equal(c.BanSao.Count(b => !c.NhanTatSan.Contains(b.Nhan)), canh.Count);
+            Assert.All(c.BanSao.Where(b => b.Nhan is "Cọc" or "Hố móng"), b => Assert.DoesNotContain(b.Ten, canh));
             Assert.Equal("Móng", c.BuocDung[0].Ten);
             Assert.Contains("Tôn mái", c.BuocDung[c.BuocDung.Count - (canhQuan ? 2 : 1)].Them);
             string rb = GhiRuby.Ghi(c);

@@ -67,11 +67,15 @@ namespace NhaXuong.SketchUp
     /// <summary>Một bước dựng dần: các tag bật thêm và các tag tắt đi từ bước này.</summary>
     public sealed record BuocDungSk(string Ten, string[] Them, string[] Bot);
 
-    /// <summary>Đường máy quay quanh nhà: bầu dục tâm Tam (cũng là điểm nhìn), bán trục A theo X, B theo Y, cao độ mắt Cao; Goc: góc bắt đầu (rad); Chieu: +1 ngược chiều kim đồng hồ.</summary>
-    public sealed record QuayVideoSk(Diem3 Tam, double A, double B, double Cao, double Goc, int Chieu, double GocMo)
+    /// <summary>Đường máy quay một vòng quanh nhà: các vị trí mắt, điểm nhìn cách đều theo góc, mẫu cuối trùng mẫu đầu; GocMo: góc mở đứng (độ).</summary>
+    public sealed record QuayVideoSk(IReadOnlyList<(Diem3 Mat, Diem3 Dich)> Mau, double GocMo)
     {
-        /// <summary>Vị trí mắt ở phần k (0..1) của vòng.</summary>
-        public Diem3 Mat(double k) { double g = Goc + Chieu * 2 * Math.PI * k; return new Diem3(Tam.X + A * Math.Cos(g), Tam.Y + B * Math.Sin(g), Cao); }
+        /// <summary>Mắt và điểm nhìn ở phần k (0..1) của vòng.</summary>
+        public (Diem3 Mat, Diem3 Dich) May(double k)
+        {
+            double v = k * (Mau.Count - 1); int i = Math.Min((int)v, Mau.Count - 2); v -= i;
+            return (Mau[i].Mat * (1 - v) + Mau[i + 1].Mat * v, Mau[i].Dich * (1 - v) + Mau[i + 1].Dich * v);
+        }
     }
 
     /// <summary>Cảnh SketchUp: vật liệu, khuôn component, bản sao. Hai bộ ghi (.dae, .rb) đọc cùng một cảnh nên ra cùng một mô hình.</summary>
@@ -81,7 +85,7 @@ namespace NhaXuong.SketchUp
         public Dictionary<string, VatLieuSk> VatLieu { get; } = new();
         public List<KhuonSk> Khuon { get; } = new();
         public List<BanSaoSk> BanSao { get; } = new();
-        /// <summary>Tag tắt sẵn, chỉ bật ở góc nhìn cần tới (hình cắt minh hoạ, trùng chỗ với vật thật). Tệp .dae không có tag nên bỏ hẳn.</summary>
+        /// <summary>Tag tắt sẵn, chỉ bật ở góc nhìn cần tới (hình cắt minh hoạ, trùng chỗ với vật thật) hoặc khi người dùng tự bật (cọc). Tệp .dae không có tag nên bỏ hẳn.</summary>
         public HashSet<string> NhanTatSan { get; } = new();
         /// <summary>Phần của công trình chưa có trong mô hình, để báo cho người dùng.</summary>
         public List<string> ChuaXuat { get; } = new();
