@@ -34,6 +34,7 @@
 - Đầu hồi mặt tiền có vách kính thật ở từng ô giữa hai cột (`BoTriKienTruc.MatTien.cs`), vào thống kê cửa, khối lượng, IFC, Revit. Nhà tự khai danh sách cửa thì giữ nguyên cửa đã khai.
 - Tấm tường dọc nhà hai màu xen kẽ theo bước cột; mái tôn sáng, nẹp chia theo bước cột, diềm mảnh.
 - SketchUp có thêm cảnh quan để quay hình, mặc định tắt.
+- Logo NT và số điện thoại nổi trên mặt tiền (`ChuLogo.cs`, hình NT dùng chung với khung tên ở `LogoNt.cs`), đổi hoặc bỏ bằng `kienTruc.chuMatTien`, `kienTruc.sdtMatTien`. Nét chữ ở `chu_noi.json`, chỉ có chữ hoa tiếng Việt, số và dấu câu.
 - Chưa có: khung, viền, trụ và màu xen kẽ trong Revit, IFC; thép đỡ khung mặt tiền; chưa mở trong AutoCAD, SketchUp thật.
 
 ## Bộ cài một tệp và tự cập nhật (23/12/2026)
@@ -1239,3 +1240,4 @@ Gốc: nhánh PR 46 (`claude/project-thread-7a69is`, gồm bản 0.17.2 và tran
 - Mặc định mới (`tuongBaoMacDinh` trong `kien_truc.json`): phần xây cao 1100, phía trên là panel EPS dày 50 tới mái. Trước đây xây 1500, phía trên tôn 0,45.
 - Áp dụng cho nhà mới, mẫu thư viện, mô tả bằng chữ và mặt tường thêm riêng. Phương án đã lưu có ghi số tường thì giữ số đó; tệp cũ để trống ô tường bao thì theo mặc định mới.
 - Cửa sổ dọc nhà tự bố trí hạ theo đỉnh tường xây (bậu 1100); nhà cao 8 m nay đủ chỗ cho thêm hàng louver giữa hai hàng cửa sổ, giống bản mẫu.
+- SketchUp: tường panel nằm ở tag "Panel tường" (tường tôn vẫn là "Tôn tường"). Đã soát 14 mẫu thư viện: bản vẽ, SketchUp, dự toán đều ghi panel; tôn chỉ còn ở mái, nóc gió, diềm, úp nóc và máng.

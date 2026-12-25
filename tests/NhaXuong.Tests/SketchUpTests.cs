@@ -246,7 +246,9 @@ namespace NhaXuong.Tests
             Assert.Equal(9 + (c.BanSao.Any(b => b.Nhan == "Chân cột, bu lông neo") ? 1 : 0), c.GocNhin.Count);
             // Không góc nào giấu kèo, dầm, xà gồ; có góc bỏ lớp bao che để thấy khung.
             Assert.All(c.GocNhin, g => Assert.DoesNotContain(g.AnNhan, n => n is "Kèo, dầm mái" or "Dầm sàn" or "Xà gồ" or "Cột" or "Giằng"));
-            Assert.Contains(c.GocNhin, g => g.AnNhan.Contains("Tôn mái") && g.AnNhan.Contains("Tôn tường"));
+            Assert.Contains(c.GocNhin, g => g.AnNhan.Contains("Tôn mái") && g.AnNhan.Contains("Panel tường"));
+            // Tường mặc định là panel: không còn tag hay vật liệu nào ghi tôn tường.
+            Assert.DoesNotContain(c.BanSao, b => b.Nhan == "Tôn tường");
             foreach (var n in new[] { "Kèo, dầm mái", "Dầm sàn", "Xà gồ" }) Assert.Contains(c.BanSao, b => b.Nhan == n);
             Assert.Equal(c.GocNhin.Count, c.GocNhin.Select(g => g.Ten).Distinct().Count());
             // Góc nhìn tắt tag nào thì tag đó phải có thật.

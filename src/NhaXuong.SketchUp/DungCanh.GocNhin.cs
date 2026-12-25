@@ -81,7 +81,7 @@ namespace NhaXuong.SketchUp
             double xT = (n.XMin + n.XMax) / 2, yT = (n.YMin + n.YMax) / 2;
             var tamNha = new Diem3(xT, yT, 0); var gocTrong = tamNha - uy * (Math.Abs(uy.X) * (n.XMax - n.XMin) + Math.Abs(uy.Y) * (n.YMax - n.YMin)) * 0.44 + ux * (Math.Abs(ux.X) * (n.XMax - n.XMin) + Math.Abs(ux.Y) * (n.YMax - n.YMin)) * 0.08;
             // Khung: bỏ hết lớp bao che để thấy cột, dầm, kèo, xà gồ, giằng.
-            string[] bao = { "Tôn mái", "Tôn tường", "Tường bao", "Ốp mặt ngoài", "Cửa", "Cửa trời", "Nóc gió", "Thoát nước mái", "Mái hiên", "Thang lên mái" };
+            string[] bao = { "Tôn mái", "Tôn tường", "Panel tường", "Tường bao", "Ốp mặt ngoài", "Cửa", "Cửa trời", "Nóc gió", "Thoát nước mái", "Mái hiên", "Thang lên mái" };
             Them("6 Khung kết cấu", P(W + Math.Min(L * 0.35, 32000), -Math.Max(22000, L * 0.36), H * 1.9), P(W * 0.55, D * 0.25, H * 0.35), 42, bao);
             // Bên trong: tầng trên cùng nhìn chếch lên thấy kèo, xà gồ; nhà nhiều tầng thêm tầng 1.
             int tangCao = 1; while (_m3.TimCaoDo("T" + (tangCao + 1)) != null) tangCao++;

@@ -326,6 +326,25 @@ namespace NhaXuong.Drawing.BanVe
 
         // ───────────── vẽ ─────────────
 
+        /// <summary>Đường bao của mảnh, bỏ cạnh đứng chung với mảnh cùng loại bên cạnh: tường hồi chia mảnh theo từng mặt mái nhưng ngoài thật là một mặt liền.</summary>
+        private void VienChung(string lop, IReadOnlyList<Diem> bien, IEnumerable<IReadOnlyList<Diem>> khac)
+        {
+            static bool Trung(Diem a, Diem b) => Math.Abs(a.X - b.X) < 1 && Math.Abs(a.Y - b.Y) < 1;
+            var ds = khac.ToList(); int n = bien.Count;
+            bool Chung(int i)
+            {
+                Diem a = bien[i], b = bien[(i + 1) % n];
+                return Math.Abs(a.X - b.X) < 1 && ds.Any(k => Enumerable.Range(0, k.Count).Any(j => { var c = k[j]; var d = k[(j + 1) % k.Count]; return (Trung(a, d) && Trung(b, c)) || (Trung(a, c) && Trung(b, d)); }));
+            }
+            var bo = Enumerable.Range(0, n).Where(Chung).ToList();
+            if (bo.Count == 0) { DaTuyen(lop, bien, true); return; }
+            for (int k = 0; k < bo.Count; k++)
+            {
+                int dau = bo[k] + 1, so = ((bo[(k + 1) % bo.Count] - bo[k] - 1 + n) % n) + 1;
+                if (so > 1) DaTuyen(lop, Enumerable.Range(dau, so).Select(i => bien[i % n]).ToList(), false);
+            }
+        }
+
         protected override void VeHinh()
         {
             var q = _m.QuyTacKienTruc.MatDung;
@@ -334,7 +353,8 @@ namespace NhaXuong.Drawing.BanVe
             Duong("KT-DAT", P(U0 - ext, San), P(U1 + ext, San));
 
             // Vùng vật liệu
-            foreach (var v in CacVung().SelectMany(ChuaChanCheo))
+            var cacVung = CacVung().SelectMany(ChuaChanCheo).ToList();
+            foreach (var v in cacVung)
             {
                 var (lop, mau, tl) = v.Loai switch
                 {
@@ -348,7 +368,7 @@ namespace NhaXuong.Drawing.BanVe
                 var lo = v.Lo.Concat(_canopy).ToList();
                 if (_vpTruoc && _vpHop is Hop vh) lo.Add(vh);
                 ToVung(lop, v.Bien, lo, mau, tl);
-                DaTuyen("KT-MD-NET", v.Bien, true);
+                VienChung("KT-MD-NET", v.Bien, cacVung.Where(x => x != v && x.Loai == v.Loai).Select(x => x.Bien));
             }
 
             if (_doc) VeXenKe();
@@ -587,12 +607,11 @@ namespace NhaXuong.Drawing.BanVe
                     if (c.Loai == LoaiThongGioMai.NocGio)
                     {
                         // Nhìn đầu nóc gió: tôn bịt đầu trùm hết diềm, mái nóc phía trên.
-                        foreach (var o in HinhNocGio.BitDau(c, mai))
+                        var bit = HinhNocGio.BitDau(c, mai).Select(o => TrenCaoDo(o.Select(q => P(UOf(q.Y), q.Z)).ToList(), mai.ChanMai?.ZDinh ?? double.MinValue)).Where(o => o.Count > 0).ToList();
+                        foreach (var p in bit)
                         {
-                            var p = TrenCaoDo(o.Select(q => P(UOf(q.Y), q.Z)).ToList(), mai.ChanMai?.ZDinh ?? double.MinValue);
-                            if (p.Count == 0) continue;
                             ToVung("KT-MD-TON", p, Array.Empty<Hop>(), MauToMau.NetDung, Math.Max(_m.QuyTacKienTruc.MatDung.BuocSongTon, 0.6 * _sIn));
-                            DaTuyen("KT-CUATROI", p, true);
+                            VienChung("KT-CUATROI", p, bit.Where(o => o != p));
                         }
                         foreach (var x in HinhNocGio.Dung(c, mai).Where(x => x.Phan == PhanNocGio.TonMai))
                             if (TrenCaoDo(x.Bien.Select(q => P(UOf(q.Y), q.Z)).ToList(), mai.ChanMai?.ZDinh ?? double.MinValue) is { Count: > 0 } tm) DaTuyen("KT-CUATROI", tm, true);

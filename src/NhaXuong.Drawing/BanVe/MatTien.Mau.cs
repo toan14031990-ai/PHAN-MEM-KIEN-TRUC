@@ -11,7 +11,7 @@ namespace NhaXuong.Drawing.BanVe
     public sealed partial class MatTien
     {
         /// <summary>Mảng tường mặt tiền từ A đến B: các lỗ cửa, cửa xe, cửa chính, các ô vách kính và chỗ vướng ống nước.</summary>
-        private sealed record Mang(double A, double B, double ZSan, double ZXay, bool TheoX, List<O> Lo, List<O> Xe, O? Chinh, MatDungChuan Md, Func<double, double, double> DinhThap, List<O> Kinh)
+        private sealed record Mang(double A, double B, double ZSan, double ZXay, bool TheoX, List<O> Lo, List<O> Xe, O? Chinh, MatDungChuan Md, Func<double, double, double> DinhThap, List<O> Kinh, List<ChuLogo> Chu)
         {
             public double DinhMaiHien(O xe) => Md.Canopy ? xe.Z1 + Md.CanopyCachCua + Md.CanopyCao : xe.Z1;
         }
@@ -70,23 +70,26 @@ namespace NhaXuong.Drawing.BanVe
             }
 
             // Logo trên dải tường phẳng phía trên viền, giữa nhà.
-            mt.Logo = ChoLogo((g.A + g.B) / 2, zDinh + 200, (s0, s1) => g.DinhThap(s0, s1) - 250, (c1 - c0) * 0.6, g.Lo, 200, giuaCao: true);
+            mt.ChoLogo(g.Chu, (g.A + g.B) / 2, zDinh + 200, (s0, s1) => g.DinhThap(s0, s1) - 250, (c1 - c0) * 0.6, g.Lo, 200, giuaCao: true);
             return mt;
         }
 
-        private static O? ChoLogo(double s, double z0, Func<double, double, double> dinh, double rongToiDa, IReadOnlyCollection<O> tranh, double ho, bool giuaCao = false)
+        /// <summary>Đặt logo quanh tim s, từ z0 đến đỉnh; false = không đủ chỗ hoặc người dùng bỏ logo.</summary>
+        private bool ChoLogo(List<ChuLogo> chu, double s, double z0, Func<double, double, double> dinh, double rongToiDa, IReadOnlyCollection<O> tranh, double ho, bool giuaCao = false, double caoMin = 0)
         {
-            foreach (double h in new[] { 1600.0, 1400, 1200, 1000, 800, 650, 500 })
+            var q = ChuLogo.Chon(chu, CaoLogo.Where(h => h >= caoMin), (h, w) =>
             {
-                double w = h * ChuLogo.TyLe, z1 = dinh(s - w / 2, s + w / 2);
-                if (w > rongToiDa) continue;
+                if (w > rongToiDa) return null;
+                double z1 = dinh(s - w / 2, s + w / 2);
                 for (double z = giuaCao ? (z0 + z1 - h) / 2 : z1 - h; z >= z0; z -= 100)
                 {
                     var o = new O(s - w / 2, s + w / 2, z, z + h);
-                    if (!tranh.Any(q => q.Cat(o, ho))) return o;
+                    if (!tranh.Any(t => t.Cat(o, ho))) return o;
                 }
-            }
-            return null;
+                return null;
+            });
+            if (q is not { } k) return false;
+            (Logo, HinhLogo) = (k.O, k.Hinh); return true;
         }
 
         private static MatTien? MangCheo(Mang g, string truc, Diem2 ra)
@@ -139,12 +142,14 @@ namespace NhaXuong.Drawing.BanVe
         {
             var o = g.Lo.Where(q => q.S1 > Nen.S0 && q.S0 < Nen.S1).ToList();
             double z0 = Math.Max(o.Select(q => q.Z1).DefaultIfEmpty(0).Max(), g.Chinh is { } ch ? g.DinhMaiHien(ch) : 0) + 200;
-            if (ChoLogo((Nen.S0 + Nen.S1) / 2, z0, (_, _) => Khung.Z1 - VienRong - 200, Nen.Rong - 300, g.Lo, 100, true) is { } lg) { Logo = lg; LogoTrongKhung = true; }
-            else
+            // Trong khung mà quá thấp thì mái hiên che mất chữ khi nhìn từ dưới đất: ưu tiên tường bên cạnh.
+            bool TrongKhung(double caoMin) => LogoTrongKhung = ChoLogo(g.Chu, (Nen.S0 + Nen.S1) / 2, z0, (_, _) => Khung.Z1 - VienRong - 200, Nen.Rong - 300, g.Lo, 100, true, caoMin);
+            if (!TrongKhung(800))
             {
                 var tranh = g.Lo.Concat(DaiOp).Concat(Vach).ToList();
                 foreach (var (a, b) in new[] { (g.A + 350, Khung.S0), (Khung.S1, g.B - 350) }.OrderByDescending(q => q.Item2 - q.Item1))
-                    if (Logo == null && b - a > 3500) Logo = ChoLogo((a + b) / 2, Math.Max(g.ZXay, 0) + 1200, (s0, s1) => g.DinhThap(s0, s1) - 700, (b - a) * 0.75, tranh, 200);
+                    if (Logo == null && b - a > 3500) ChoLogo(g.Chu, (a + b) / 2, Math.Max(g.ZXay, 0) + 1200, (s0, s1) => g.DinhThap(s0, s1) - 450, (b - a) * 0.85, tranh, 150);
+                if (Logo == null) TrongKhung(0);
             }
             // Lam không chạy qua chữ.
             if (LogoTrongKhung && Logo is { } l) LamCheo.RemoveAll(q => Enumerable.Range(0, 11).Any(i => { double s = q.S0 + (q.S1 - q.S0) * i / 10, z = q.Z0 + (q.Z1 - q.Z0) * i / 10; return s > l.S0 - 200 && s < l.S1 + 200 && z > l.Z0 - 100 && z < l.Z1 + 100; }));
