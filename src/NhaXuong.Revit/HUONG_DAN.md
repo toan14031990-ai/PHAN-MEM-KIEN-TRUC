@@ -28,7 +28,10 @@ Build cho Revit 2025 (cũng .NET 8): `dotnet build NhaXuong.Revit.sln -c Release
 
 ## 2. Cài
 
-**Cách nhanh (tự chép sau khi build):**
+**Người dùng:** chạy `NhaXuong_CaiDat.exe`. Máy có Revit 2026 thì bộ cài thêm add-in và add-in tự cập nhật cùng plugin AutoCAD. Cấu hình family
+riêng của công ty đặt ở `%APPDATA%\NhaXuong\nhaxuong_revit.json` (đặt cạnh dll thì mất sau mỗi lần cập nhật).
+
+**Bản tự build (tự chép sau khi build):** bản cài bằng bộ cài sẽ ghi đè tệp `NhaXuong.addin` của bản này.
 
 ```bat
 dotnet build src\NhaXuong.Revit -c Release -p:CaiVaoRevit=true

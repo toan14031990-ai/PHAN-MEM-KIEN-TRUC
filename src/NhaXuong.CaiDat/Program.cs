@@ -4,6 +4,7 @@ using System.Linq;
 using System.Threading.Tasks;
 using System.Windows.Forms;
 using NhaXuong.Core;
+using NhaXuong.UngDung.CapNhat;
 
 namespace NhaXuong.CaiDat
 {
@@ -14,7 +15,7 @@ namespace NhaXuong.CaiDat
         private static int Main(string[] args)
         {
             bool go = args.Contains("/go"), im = args.Contains("/im");
-            NhatKy.Ghi($"mở bộ cài {ViecCai.PhienBan}, tham số [{string.Join(" ", args)}], AutoCAD {(ViecCai.AutoCadDangMo ? "đang mở" : "không mở")}");
+            NhatKy.Ghi($"mở bộ cài {ViecCai.PhienBan}, tham số [{string.Join(" ", args)}], AutoCAD {(ViecCai.AutoCadDangMo ? "đang mở" : "không mở")}, Revit 2026 {(AddinRevit.CoRevit() ? "có" : "không")}");
             if (im)
             {
                 try { if (go) ViecCai.Go(); else ViecCai.Cai(); return 0; }
@@ -67,14 +68,14 @@ namespace NhaXuong.CaiDat
             if (go)
             {
                 _tieuDe.Text = "Gỡ " + TenPhanMem.Ten;
-                _noiDung.Text = "Đóng AutoCAD trước khi gỡ. Bản vẽ và phương án anh/chị đã lưu vẫn còn nguyên.";
+                _noiDung.Text = "Đóng AutoCAD và Revit trước khi gỡ. Bản vẽ và phương án anh/chị đã lưu vẫn còn nguyên.";
                 _lam.Text = "Gỡ";
             }
             else
             {
                 _tieuDe.Text = $"Cài {TenPhanMem.Ten} {ViecCai.PhienBan}";
-                _noiDung.Text = (ViecCai.CoAutoCad() ? "" : "Không thấy AutoCAD 2017–2027 trong máy này. Phần mềm cần AutoCAD bản đầy đủ, không chạy với AutoCAD LT.\n\n")
-                    + "Phần mềm chạy trong AutoCAD và tự cập nhật khi có bản mới. Bộ cài thêm thư mục của phần mềm vào danh sách tin cậy của AutoCAD.\n\n"
+                _noiDung.Text = (ViecCai.CoAutoCad() ? "" : "Không thấy AutoCAD 2017–2027 trong máy này. Phần vẽ cần AutoCAD bản đầy đủ, không chạy với AutoCAD LT.\n\n")
+                    + $"Phần mềm chạy trong AutoCAD{(AddinRevit.CoRevit() ? ", kèm add-in cho Revit 2026," : "")} và tự cập nhật khi có bản mới. Bộ cài thêm thư mục của phần mềm vào danh sách tin cậy của AutoCAD.\n\n"
                     + "Đây là công cụ hỗ trợ thiết kế: bản vẽ phải có kỹ sư kiểm tra và ký.";
                 _lam.Text = "Cài đặt";
             }
@@ -91,7 +92,9 @@ namespace NhaXuong.CaiDat
             {
                 await Task.Run(() => { if (_go) ViecCai.Go(); else ViecCai.Cai(); });
                 _tieuDe.Text = _go ? "Đã gỡ xong" : "Đã cài xong";
-                _noiDung.Text = _go ? "" : (ViecCai.AutoCadDangMo ? "Đóng AutoCAD rồi mở lại" : "Mở AutoCAD") + ", gõ NHAXUONG và đăng nhập bằng tài khoản Google.\n\nNếu AutoCAD hỏi về tệp chưa tin cậy, chọn \"Always Load\".";
+                _noiDung.Text = _go ? "" : (ViecCai.AutoCadDangMo ? "Đóng AutoCAD rồi mở lại" : "Mở AutoCAD") + ", gõ NHAXUONG và đăng nhập bằng tài khoản Google."
+                    + (AddinRevit.CoRevit() ? $"\n\nTrong Revit 2026: đóng mở lại Revit, dùng tab {TenPhanMem.Ten}." : "")
+                    + "\n\nNếu máy hỏi về tệp chưa tin cậy, chọn \"Always Load\".";
                 NhatKy.Ghi(_tieuDe.Text);
                 _lam.Visible = false;
                 _dong.Left = _lam.Left;

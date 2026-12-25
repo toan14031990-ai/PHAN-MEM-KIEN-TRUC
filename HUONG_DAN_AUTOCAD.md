@@ -68,6 +68,7 @@ Gỡ trong *Settings → Apps* của Windows.
 - Kho `an-update` là kho công khai dùng chung với ANDROMEDA, nên kho mã nguồn để Private vẫn cập nhật được. Ai có đường dẫn cũng tải được bộ cài, nhưng
   phải đăng nhập mới dùng được.
 - Bộ cài và plugin thêm đúng thư mục `NhaXuong.bundle` vào danh sách tin cậy của AutoCAD (`TRUSTEDPATHS`), để AutoCAD không hỏi lại sau mỗi lần cập nhật.
+- Máy có Revit 2026 thì add-in Revit được cài và cập nhật theo cùng gói (`Contents\<bản>\Revit2026`); máy không có Revit thì bỏ qua. Revit hỏi add-in chưa ký số thì chọn **Always Load**.
 - Bộ cài chưa ký số: Windows có thể hiện *Windows protected your PC*, bấm **More info → Run anyway**.
 
 **Phát hành bản mới** (máy có .NET SDK 8, `ma_ung_dung.txt` ở thư mục gốc, và bản clone của `an-update`):

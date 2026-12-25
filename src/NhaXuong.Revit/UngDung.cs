@@ -35,6 +35,7 @@ namespace NhaXuong.Revit
             panel.AddItem(dung);
             panel.AddItem(xoa);
             app.CreateRibbonPanel(Tab, "Video").AddItem(xoay);
+            CapNhatRevit.BatDau();
             return Result.Succeeded;
         }
 
@@ -56,6 +57,10 @@ namespace NhaXuong.Revit
             catch { return null; }
         }
 
-        public Result OnShutdown(UIControlledApplication app) => Result.Succeeded;
+        public Result OnShutdown(UIControlledApplication app)
+        {
+            CapNhatRevit.KetThuc();
+            return Result.Succeeded;
+        }
     }
 }

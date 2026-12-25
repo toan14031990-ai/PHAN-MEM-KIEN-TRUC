@@ -24,6 +24,8 @@ namespace NhaXuong.CaiDat
 
         public static bool AutoCadDangMo => Process.GetProcessesByName("acad").Length > 0;
 
+        public static bool RevitDangMo => Process.GetProcessesByName("Revit").Length > 0;
+
         /// <summary>Có AutoCAD 2017–2027 bản đầy đủ (R21–R26) trong máy không. AutoCAD LT không nạp được plugin .NET.</summary>
         public static bool CoAutoCad()
         {
@@ -32,7 +34,7 @@ namespace NhaXuong.CaiDat
             return k != null && k.GetSubKeyNames().Any(t => t.StartsWith("R", StringComparison.Ordinal) && Version.TryParse(t.Substring(1), out var v) && v.Major is >= 21 and <= 26);
         }
 
-        /// <summary>Cài được cả khi AutoCAD đang mở; bản mới chạy từ lần mở AutoCAD sau.</summary>
+        /// <summary>Cài được cả khi AutoCAD, Revit đang mở; bản mới chạy từ lần mở sau. Máy không có Revit 2026 thì bỏ qua phần Revit.</summary>
         public static void Cai()
         {
             using var zip = Assembly.GetExecutingAssembly().GetManifestResourceStream("goi.zip") ?? throw new InvalidDataException("Bộ cài này không chứa phần mềm. Tải lại bộ cài.");
@@ -40,6 +42,7 @@ namespace NhaXuong.CaiDat
             if (goi.DangDung is { } co && co > PhienBan) throw new InvalidOperationException($"Máy đã có bản {co}, mới hơn bộ cài này ({PhienBan}). Không cần cài lại.");
             goi.DatCho(zip, PhienBan);
             goi.ApDung();
+            AddinRevit.DongBo(goi);
             goi.DonDep();
             SuaTinCay(them: true);
 
@@ -47,7 +50,7 @@ namespace NhaXuong.CaiDat
             var toi = Assembly.GetExecutingAssembly().Location;
             if (!string.Equals(toi, BanGo, StringComparison.OrdinalIgnoreCase)) File.Copy(toi, BanGo, true);
             using var k = Registry.CurrentUser.CreateSubKey(KhoaGo);
-            k.SetValue("DisplayName", TenPhanMem.Ten + " (plugin AutoCAD)");
+            k.SetValue("DisplayName", TenPhanMem.Ten + " (AutoCAD, Revit)");
             k.SetValue("Publisher", "TOẢN");
             k.SetValue("UninstallString", $"\"{BanGo}\" /go");
             k.SetValue("HelpTelephone", TenPhanMem.DienThoai);
@@ -59,6 +62,8 @@ namespace NhaXuong.CaiDat
         public static void Go()
         {
             if (AutoCadDangMo) throw new InvalidOperationException("AutoCAD đang mở. Đóng AutoCAD rồi gỡ lại.");
+            if (RevitDangMo) throw new InvalidOperationException("Revit đang mở. Đóng Revit rồi gỡ lại.");
+            AddinRevit.GoBo(new GoiCai(ThuMucGoi));
             if (Directory.Exists(ThuMucGoi)) Directory.Delete(ThuMucGoi, true);
             SuaTinCay(them: false);
             Registry.CurrentUser.DeleteSubKeyTree(KhoaGo, false);

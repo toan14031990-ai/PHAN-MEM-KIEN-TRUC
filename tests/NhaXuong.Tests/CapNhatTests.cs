@@ -61,6 +61,8 @@ public sealed class CapNhatTests : IDisposable
         {
             void Them(string ten, string nd) { using var w = new StreamWriter(z.CreateEntry(ten).Open()); w.Write(nd); }
             Them("PackageContents.xml", Xml(v));
+            Them($"Contents/{v}/Revit2026/NhaXuong.Revit.dll", "revit " + v);
+            Them($"Contents/{v}/Revit2026/NhaXuong.addin", "<RevitAddIns><AddIn Type=\"Application\"><Assembly>NhaXuong\\NhaXuong.Revit.dll</Assembly><AddInId>X</AddInId></AddIn></RevitAddIns>");
             Them($"Contents/{v}/R21/{(thieuDll ? "B.dll" : "A.dll")}", "dll " + v);
         }
         return ms.ToArray();
@@ -180,6 +182,60 @@ public sealed class CapNhatTests : IDisposable
             Assert.Null((await Moi().KiemTraAsync()).BanMoi);
         Assert.DoesNotContain("goi.zip", _daHoi);
         Assert.Equal(V2, (await Moi().KiemTraAsync()).BanMoi);
+    }
+
+    private string Addins => Path.Combine(_goc, "Addins", "2026");
+    private string TepAddin => Path.Combine(Addins, AddinRevit.TenTep);
+    private string DllRevit(Version v) => Path.Combine(_goi.ThuMuc, "Contents", v.ToString(), "Revit2026", "NhaXuong.Revit.dll");
+    private string DangTro => System.Xml.Linq.XDocument.Load(TepAddin).Root!.Element("AddIn")!.Element("Assembly")!.Value;
+
+    [Fact]
+    public void Revit_tro_theo_ban_dang_dung_va_go_sach()
+    {
+        Assert.True(AddinRevit.DongBo(_goi, Addins));
+        Assert.Equal(DllRevit(V1), DangTro);
+
+        _goi.DatCho(new MemoryStream(Zip(V2)));
+        AddinRevit.DongBo(_goi, Addins);
+        Assert.Equal(DllRevit(V1), DangTro); // bản mới còn đang chờ
+        _goi.ApDung();
+        AddinRevit.DongBo(_goi, Addins);
+        _goi.DonDep();
+        Assert.Equal(DllRevit(V2), DangTro);
+        Assert.True(File.Exists(DangTro));
+        Assert.Equal(new[] { TepAddin }, Directory.GetFiles(Addins)); // không để lại tệp tạm
+
+        AddinRevit.GoBo(_goi, Addins);
+        Assert.False(File.Exists(TepAddin));
+    }
+
+    [Fact]
+    public void Bo_cai_thay_ban_revit_tu_build_nhung_go_thi_de_yen_tep_cua_nguoi_dung()
+    {
+        Directory.CreateDirectory(Addins);
+        const string rieng = "<RevitAddIns><AddIn><Assembly>NhaXuong\\NhaXuong.Revit.dll</Assembly></AddIn></RevitAddIns>";
+        File.WriteAllText(TepAddin, rieng);
+        AddinRevit.GoBo(_goi, Addins);
+        Assert.Equal(rieng, File.ReadAllText(TepAddin));
+        AddinRevit.DongBo(_goi, Addins);
+        Assert.Equal(DllRevit(V1), DangTro);
+    }
+
+    [Fact]
+    public void Tep_addin_hong_thi_viet_lai()
+    {
+        Directory.CreateDirectory(Addins);
+        File.WriteAllText(TepAddin, "<RevitAddIns><Add");
+        Assert.True(AddinRevit.DongBo(_goi, Addins));
+        Assert.Equal(DllRevit(V1), DangTro);
+    }
+
+    [Fact]
+    public void Goi_cu_khong_kem_revit_thi_khong_dung_tep_addin()
+    {
+        Directory.Delete(Path.GetDirectoryName(DllRevit(V1))!, true);
+        Assert.False(AddinRevit.DongBo(_goi, Addins));
+        Assert.False(Directory.Exists(Addins));
     }
 
     [Fact]

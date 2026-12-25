@@ -48,6 +48,7 @@ $bundle = Join-Path $dist 'NhaXuong.bundle'
 foreach ($r in 'R21', 'R25') {
     if (-not (Test-Path (Join-Path $bundle "Contents/$PhienBan/$r/NhaXuong.AutoCAD.dll"))) { throw "Gói thiếu bản $r." }
 }
+if (-not (Test-Path (Join-Path $bundle "Contents/$PhienBan/Revit2026/NhaXuong.Revit.dll"))) { throw 'Gói thiếu add-in Revit.' }
 $tenZip = "NhaXuong_$PhienBan.zip"
 $zip = Join-Path $dist $tenZip
 if (Test-Path $zip) { Remove-Item $zip }
