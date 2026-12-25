@@ -85,7 +85,7 @@ namespace NhaXuong.SketchUp
         public Dictionary<string, VatLieuSk> VatLieu { get; } = new();
         public List<KhuonSk> Khuon { get; } = new();
         public List<BanSaoSk> BanSao { get; } = new();
-        /// <summary>Tag tắt sẵn, chỉ bật ở góc nhìn cần tới (hình cắt minh hoạ, trùng chỗ với vật thật). Tệp .dae không có tag nên bỏ hẳn.</summary>
+        /// <summary>Tag tắt sẵn, chỉ bật ở góc nhìn cần tới (hình cắt minh hoạ, trùng chỗ với vật thật) hoặc khi người dùng tự bật (cọc). Tệp .dae không có tag nên bỏ hẳn.</summary>
         public HashSet<string> NhanTatSan { get; } = new();
         /// <summary>Phần của công trình chưa có trong mô hình, để báo cho người dùng.</summary>
         public List<string> ChuaXuat { get; } = new();

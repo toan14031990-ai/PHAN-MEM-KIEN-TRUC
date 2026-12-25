@@ -11,7 +11,7 @@ namespace NhaXuong.SketchUp
         private const double GocMoQuay = 35, TyLeKhung = 16.0 / 9, LeKhung = 0.88;
         private const int SoMau = 120;
 
-        /// <summary>Cọc dài hàng chục mét, nhìn từ xa trồi sâu dưới nền: tắt ở mọi góc nhìn và khi quay video, cần xem thì bật tag.</summary>
+        /// <summary>Cọc dài hàng chục mét, nhìn từ xa trồi sâu dưới nền: tắt sẵn, tắt cả khi quay video và không vào tệp .dae; cần xem thì bật tag trong SketchUp.</summary>
         private const string NhanCoc = "Cọc";
 
         /// <summary>Đất đào quanh móng, chỉ hiện khi quay dựng dần, tới lúc đổ nền thì nhường chỗ cho sân.</summary>
@@ -37,7 +37,7 @@ namespace NhaXuong.SketchUp
             var n = _m.KienTruc.Nen;
             if (n.XMax <= n.XMin) return;
             HoMong();
-            var co = new HashSet<string>(_c.BanSao.Select(b => b.Nhan).Where(t => t == NhanHoMong || !_c.NhanTatSan.Contains(t)));
+            var co = new HashSet<string>(_c.BanSao.Select(b => b.Nhan).Where(t => t is NhanHoMong or NhanCoc || !_c.NhanTatSan.Contains(t)));
             foreach (var (ten, them, bot) in ThuTuDung)
                 if (them.Where(co.Contains).ToArray() is { Length: > 0 } t) _c.BuocDung.Add(new BuocDungSk(ten, t, bot.Where(co.Contains).ToArray()));
             var sot = co.Except(ThuTuDung.SelectMany(b => b.Them.Concat(b.Bot))).OrderBy(t => t, StringComparer.Ordinal).ToArray();

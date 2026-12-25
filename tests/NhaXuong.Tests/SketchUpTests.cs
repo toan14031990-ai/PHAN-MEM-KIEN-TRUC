@@ -366,6 +366,11 @@ namespace NhaXuong.Tests
             Assert.All(c.BuocDung.SelectMany(b => b.Bot), t => Assert.True(t is "Móng" or "Chân cột, bu lông neo" or "Cọc" or "Hố móng"));
             // Cọc không bao giờ hiện khi quay và ở các góc nhìn sẵn.
             if (c.BanSao.Any(b => b.Nhan == "Cọc")) { Assert.Contains("Cọc", c.BuocDung[0].Bot); Assert.All(c.GocNhin, g => Assert.Contains("Cọc", g.AnNhan)); }
+            // Tệp .dae (đưa sang D5) không có tag để tắt nên không được chứa cọc và hố móng.
+            var dae = XDocument.Parse(GhiDae.Ghi(c));
+            var canh = dae.Descendants().Single(e => e.Name.LocalName == "visual_scene").Elements().Select(e => (string)e.Attribute("name")!).ToList();
+            Assert.Equal(c.BanSao.Count(b => !c.NhanTatSan.Contains(b.Nhan)), canh.Count);
+            Assert.All(c.BanSao.Where(b => b.Nhan is "Cọc" or "Hố móng"), b => Assert.DoesNotContain(b.Ten, canh));
             Assert.Equal("Móng", c.BuocDung[0].Ten);
             Assert.Contains("Tôn mái", c.BuocDung[c.BuocDung.Count - (canhQuan ? 2 : 1)].Them);
             string rb = GhiRuby.Ghi(c);
