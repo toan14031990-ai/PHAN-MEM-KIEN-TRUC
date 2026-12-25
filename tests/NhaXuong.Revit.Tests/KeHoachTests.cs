@@ -288,8 +288,11 @@ namespace NhaXuong.Revit.Tests
         [Fact]
         public void Tuong_TonMong_DayToiThieu_GiuMatNgoai()
         {
-            var k = Mau.KeHoach("mau1_thep_1nhip_24x72");
-            var m3 = Mau.M3("mau1_thep_1nhip_24x72");
+            var ct = DocGhiMoHinh.DocTep(Mau.Tep("mau1_thep_1nhip_24x72", true)).CongTrinh!;
+            (ct.KienTruc ??= new KienTruc()).ChieuCaoTuong.TamTuongBao = LoaiTamBaoChe.Ton1Lop;
+            var m = DungMoHinh.Dung(ct).MoHinh!;
+            var k = LapKeHoach.Lap(m, null, "mau1.json");
+            var m3 = DungMoHinh3D.Dung(m);
             var w3 = m3.Loai<Tuong3D>().Single(t => t.Ma == "TUONG/TB-A-1/TAM");
             var r = k.Tuong.Single(t => t.Ma == w3.Ma);
             Assert.True(w3.Day < 1);
@@ -332,7 +335,7 @@ namespace NhaXuong.Revit.Tests
         public void Cua_TuongChuChuaBau_LoMoPhanCon()
         {
             var k = Mau.KeHoach("mau1_thep_1nhip_24x72");
-            // Cửa cuốn 5600 × 6000 (6 × 6 m thu cho lọt cột hồi): chủ là phần xây (bậu 0), phần tôn phía trên khoét lỗ từ đỉnh tường xây đến đỉnh cửa.
+            // Cửa cuốn 5600 × 6000 (6 × 6 m thu cho lọt cột hồi): chủ là phần xây (bậu 0), phần tấm phía trên khoét lỗ từ đỉnh tường xây đến đỉnh cửa.
             var cc = k.Cua.Where(c => c.Loai == "Cua:CC1").ToList();
             Assert.NotEmpty(cc);
             foreach (var c in cc)
@@ -340,14 +343,17 @@ namespace NhaXuong.Revit.Tests
                 Assert.EndsWith("/XAY", c.Tuong);
                 var tren = k.Tuong.Single(t => t.Ma == c.Tuong.Replace("/XAY", "/TAM"));
                 var lo = tren.LoMo.Single(l => Math.Abs((l.S0 + l.S1) / 2 - c.S) < 1 && l.Z1 > 4000);
-                Assert.Equal(1500, lo.Z0, 2); Assert.Equal(6000, lo.Z1, 2);
+                Assert.Equal(1100, lo.Z0, 2); Assert.Equal(6000, lo.Z1, 2);
                 Assert.Equal(c.Rong, lo.S1 - lo.S0, 2);
                 // Phần xây (tường chủ) không khoét lỗ riêng: family cửa tự cắt.
                 Assert.DoesNotContain(k.Tuong.Single(t => t.Ma == c.Tuong).LoMo, l => Math.Abs((l.S0 + l.S1) / 2 - c.S) < 1);
             }
-            // Cửa sổ bậu 1500 = đỉnh tường xây: chủ là phần tôn phía trên.
+            // Cửa sổ bậu từ đỉnh tường xây trở lên: chủ là phần tấm phía trên.
             Assert.All(k.Cua.Where(c => c.Loai == "Cua:CS1"), c => Assert.EndsWith("/TAM", c.Tuong));
-            Assert.All(k.Cua.Where(c => c.Loai == "Cua:LV1"), c => Assert.Equal(6200, c.ZBau, 2));
+            // Louver đầu hồi: bậu cách đỉnh cột 1800.
+            var lvHoi = k.Cua.Where(c => c.Loai.StartsWith("Cua:LV") && (c.Tuong.StartsWith("TUONG/TB-1-") || c.Tuong.StartsWith("TUONG/TB-13-"))).ToList();
+            Assert.NotEmpty(lvHoi);
+            Assert.All(lvHoi, c => Assert.Equal(6200, c.ZBau, 2));
         }
 
         [Fact]

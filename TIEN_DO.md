@@ -1287,3 +1287,9 @@ Yêu cầu: chuyển sang Revit mà giữ nguyên thuộc tính, không đi qua 
 - Tấm tôn tường hồi Revit từ chối dựng theo biên: dựng tường chữ nhật tới mép mái rồi gắn đỉnh tường vào mái (Attach Top), ra tường thật thay hình khối.
 - Cửa cuốn: tìm tham số rộng / cao theo tên gần đúng (Door Width, Opening Height…) trên loại rồi trên instance; nhật ký liệt kê tham số của family nếu vẫn thiếu.
 - Family tìm theo cụm ưu tiên thư viện metric, tệp English-Imperial xếp sau. Test 119.
+
+## Tường bao mặc định: xây 1100 + panel (25/12/2026)
+
+- Mặc định mới (`tuongBaoMacDinh` trong `kien_truc.json`): phần xây cao 1100, phía trên là panel EPS dày 50 tới mái. Trước đây xây 1500, phía trên tôn 0,45.
+- Áp dụng cho nhà mới, mẫu thư viện, mô tả bằng chữ và mặt tường thêm riêng. Phương án đã lưu có ghi số tường thì giữ số đó; tệp cũ để trống ô tường bao thì theo mặc định mới.
+- Cửa sổ dọc nhà tự bố trí hạ theo đỉnh tường xây (bậu 1100); nhà cao 8 m nay đủ chỗ cho thêm hàng louver giữa hai hàng cửa sổ, giống bản mẫu.

@@ -4,6 +4,7 @@ using System.Collections.Generic;
 using System.Globalization;
 using System.Linq;
 using System.Reflection;
+using NhaXuong.Core.MoHinh;
 
 namespace NhaXuong.Core.GiaoDien
 {
@@ -288,10 +289,18 @@ namespace NhaXuong.Core.GiaoDien
             if (GiaTri == null) TaoMoi();
             var ds = (IList)GiaTri!;
             var et = KieuPhanTu(KieuDuLieu);
-            object moi = saoChepCuoi && ds.Count > 0 ? SaoChep(ds[ds.Count - 1]!, et) : Activator.CreateInstance(et)!;
+            object moi = saoChepCuoi && ds.Count > 0 ? SaoChep(ds[ds.Count - 1]!, et) : TaoPhanTu(et);
             ds.Add(moi);
             _con = null;
             return Con[Con.Count - 1];
+        }
+
+        /// <summary>Phần tử mới của danh sách. Mặt tường bao khai riêng bắt đầu từ mặc định của phần mềm, giống các mặt chưa khai.</summary>
+        private static object TaoPhanTu(Type t)
+        {
+            if (t != typeof(TuongBaoKhaiBao)) return Activator.CreateInstance(t)!;
+            var md = CauHinh.QuyTacKienTruc.MacDinh().TuongBaoMacDinh;
+            return SaoChep(new TuongBaoKhaiBao { PhanXay = md.PhanXay, PhanTren = md.PhanTren }, t);
         }
 
         public void XoaPhanTu(int i)

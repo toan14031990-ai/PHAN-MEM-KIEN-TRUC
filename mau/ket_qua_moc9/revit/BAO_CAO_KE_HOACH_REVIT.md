@@ -2,7 +2,7 @@
 
 ## mau1_thep_1nhip_24x72
 
-Level 4, trục 15, loại 29, cột 64, thanh 230, móng 32, tường 31, cửa 52, lỗ mở 10, sàn 1, mái 2, cầu thang 1 (2 vế, 3 lan can), thiết bị vệ sinh 0, vách WC 0, phòng 0; thuộc tính NX_…: 421 phần tử, 40 tham số.
+Level 4, trục 15, loại 30, cột 64, thanh 230, móng 32, tường 31, cửa 68, lỗ mở 10, sàn 1, mái 2, cầu thang 1 (2 vế, 3 lan can), thiết bị vệ sinh 0, vách WC 0, phòng 0; thuộc tính NX_…: 437 phần tử, 40 tham số.
 
 Thuộc tính ghi lên phần tử `COT/1-A`:
 
@@ -52,7 +52,7 @@ Thuộc tính ghi lên phần tử `TUONG/TB-A-1/XAY`:
 | NX_Ma | TUONG/TB-A-1/XAY |
 | NX_Nhom | KT-TUONG-XAY |
 | NX_Loai | Gạch rỗng 200 |
-| NX_Ten | Tường bao gạch rỗng 200 trục A (cao 1500) |
+| NX_Ten | Tường bao gạch rỗng 200 trục A (cao 1100) |
 | NX_KyHieu | TB-A-1 |
 | NX_Tang | TẦNG 1 – NỀN ±0.000 |
 | NX_VatLieu | Gạch rỗng |
@@ -61,7 +61,7 @@ Thuộc tính ghi lên phần tử `TUONG/TB-A-1/XAY`:
 | NX_ChieuDay | 200 mm |
 | NX_LoaiTuong | BaoChe |
 | NX_Truc | A |
-| NX_ChieuCaoTuong | 1500 |
+| NX_ChieuCaoTuong | 1100 |
 | NX_HoanThien | Tường gạch rỗng trát sơn – chân tường |
 
 | Nhóm | Số phần tử |
@@ -81,15 +81,15 @@ Thuộc tính ghi lên phần tử `TUONG/TB-A-1/XAY`:
 
 Level: MÓNG (ĐÁY -1.500), TẦNG 1 – NỀN ±0.000, VAI CỘT +5.000, ĐỈNH CỘT +8.000
 
-Loại: NX I300x150x6x8 (CotThepI), NX I400x250x6x12 (CotThepI), NX 600x500 (CotBtct), NX 600x900 (CotBtct), NX I250x250x9x14 (DamThepI), NX I350x200x8x12 (DamThepI), NX I550x150x5x8 (DamThepI), NX I800x150x5x8 (DamThepI), NX 220x400 (DamBtct), NX C150x50x20x1,8 (XaGoC), NX C200x65x20x2,5 (XaGoC), NX Φ28 (ThanhTron), NX Ống D114x4 (Ong), NX 2L63x5 (ThepGoc), NX 2L75x6 (ThepGoc), NX M1 2400x3600x400 (MongDon), NX M2 800x800x400 (MongDon), NX CC1 5400x6000 (CuaCuon), NX CC2 4000x4500 (CuaCuon), NX CT1 4000x4000 (CuaTruot), NX CT2 3000x2800 (CuaTruot), NX CTH1 1200x2400 (CuaThoatHiem), NX CS1 4800x3000 (CuaSo), NX CS2 4800x1550 (CuaSo), NX CS3 4500x3000 (CuaSo), NX CS4 4500x1550 (CuaSo), NX CS5 3000x2000 (CuaSo), NX CS6 3000x1000 (CuaSo), NX LV1 2400x800 (Louver)
+Loại: NX I300x150x6x8 (CotThepI), NX I400x250x6x12 (CotThepI), NX 600x500 (CotBtct), NX 600x900 (CotBtct), NX I250x250x9x14 (DamThepI), NX I350x200x8x12 (DamThepI), NX I550x150x5x8 (DamThepI), NX I800x150x5x8 (DamThepI), NX 220x400 (DamBtct), NX C150x50x20x1,8 (XaGoC), NX C200x65x20x2,5 (XaGoC), NX Φ28 (ThanhTron), NX Ống D114x4 (Ong), NX 2L63x5 (ThepGoc), NX 2L75x6 (ThepGoc), NX M1 2400x3600x400 (MongDon), NX M2 800x800x400 (MongDon), NX CC1 5400x6000 (CuaCuon), NX CC2 4000x4500 (CuaCuon), NX CT1 4000x4000 (CuaTruot), NX CT2 3000x2800 (CuaTruot), NX CTH1 1200x2400 (CuaThoatHiem), NX CS1 4800x3000 (CuaSo), NX CS2 4800x1800 (CuaSo), NX CS3 4500x3000 (CuaSo), NX CS4 4500x1800 (CuaSo), NX CS5 3000x2000 (CuaSo), NX CS6 3000x1000 (CuaSo), NX LV1 3000x1000 (Louver), NX LV2 2400x800 (Louver)
 
 Tự kiểm tra:
 - [ĐẠT] Trục: 15/15 trục, tên không trùng.
 - [ĐẠT] Level: 4 mức, tên không trùng.
-- [ĐẠT] Loại: 29 loại, mọi phần tử đều có loại.
+- [ĐẠT] Loại: 30 loại, mọi phần tử đều có loại.
 - [ĐẠT] Mã phần tử không trùng.
 - [ĐẠT] Mọi phần tử gắn với level có trong danh sách.
-- [ĐẠT] Khớp mô hình 3D (IFC): 358/358 phần tử có trong kế hoạch Revit, cùng mã.
+- [ĐẠT] Khớp mô hình 3D (IFC): 374/374 phần tử có trong kế hoạch Revit, cùng mã.
 - [ĐẠT] Cột: 32 cột Revit / 32 cột mô hình 3D (IFC) / 32 cột kết cấu.
 - [ĐẠT] Mọi cột có đỉnh cao hơn chân.
 - [ĐẠT] Đầu kèo tựa lên cột biên: 26/26 đầu kèo nằm trên tiết diện cột.
@@ -97,9 +97,9 @@ Tự kiểm tra:
 - [ĐẠT] Cột có móng bên dưới: 32/32.
 - [ĐẠT] Tường: 31 phần tường, 0 phần hỏng (biên < 4 điểm, cao ≤ 0, dày ≤ 0).
 - [ĐẠT] Đỉnh tường bao không vượt mặt mái (hoặc đỉnh sênô, tường chắn mái): 0 điểm vượt.
-- [ĐẠT] Cửa: 52/52 cửa trên tường, 0 cửa nằm ngoài tường chủ.
+- [ĐẠT] Cửa: 68/68 cửa trên tường, 0 cửa nằm ngoài tường chủ.
 - [ĐẠT] Cầu thang: 1/1 đợt thang, 2 vế; 0 vế lệch số bậc / chiều dài / cao độ.
-- [ĐẠT] Thuộc tính NX_…: 413/413 phần tử có bảng thuộc tính, 40 tham số.
+- [ĐẠT] Thuộc tính NX_…: 429/429 phần tử có bảng thuộc tính, 40 tham số.
 - [ĐẠT] Mái phủ kín mặt bằng nhà (Y -500…24500, nền -200…24200).
 - [ĐẠT] Độ dốc mái 10 % khớp mọi mặt mái.
 - [ĐẠT] Các mặt mái liền nhau tại nóc / máng (cùng cao độ ở mép chung).
@@ -111,7 +111,6 @@ Ghi chú:
 - Chưa dựng (như IFC): Bản mã, bu lông liên kết, bản đế chân cột, cốt thép (chỉ ghi thuộc tính).
 - Đoạn nách khung vát dựng bằng tiết diện đầu lớn, mặt trên phẳng với kèo (Revit không có family vát mặc định); tiết diện hai đầu ghi trong Comments.
 - Thanh chống xà gồ (24 thanh) không dựng theo tuỳ chọn mặc định.
-- Tôn bao che thể hiện bằng lớp dày 1 mm (Revit cần chiều dày lớp tối thiểu), mặt ngoài giữ đúng vị trí.
 - Chiều mở cửa và mặt ngoài cửa cần soát lại trong Revit (Flip) theo mặt bằng kiến trúc.
 
 ## mau2_thep_2nhip_2x30x120

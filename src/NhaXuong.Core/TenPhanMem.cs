@@ -9,5 +9,9 @@ namespace NhaXuong.Core
     public static class TenPhanMem
     {
         public const string Ten = "ARCHITECTURAL DESIGN - NT";
+
+        /// <summary>Số liên hệ của anh Toản, hiện ở các cửa sổ và bộ cài. Số in trong khung tên bản vẽ khai ở chuan_ban_ve.json (khungTen.congTy.dienThoai).</summary>
+        public const string LienHe = "Liên hệ: " + DienThoai;
+        public const string DienThoai = "0968 914 390";
     }
 }

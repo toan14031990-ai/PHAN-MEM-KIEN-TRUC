@@ -267,6 +267,17 @@ namespace NhaXuong.Drawing.CauHinh
         public bool KhongKe { get; set; }
     }
 
-    public sealed class ThongTinCongTy { public string Ten { get; set; } = ""; public string DiaChi { get; set; } = ""; public string ChungChi { get; set; } = ""; }
+    /// <summary>Đơn vị thiết kế trong khung tên và bìa. Mặc định là logo NT và số điện thoại; tệp chuẩn của công ty có <see cref="Ten"/> thì ghi tên đó, không vẽ logo NT.</summary>
+    public sealed class ThongTinCongTy
+    {
+        public string Ten { get; set; } = "";
+        public string DiaChi { get; set; } = "";
+        public string ChungChi { get; set; } = "";
+        /// <summary>"NT" = vẽ logo NT khi không khai tên đơn vị; trống = không vẽ.</summary>
+        public string Logo { get; set; } = "";
+        public string DienThoai { get; set; } = "";
+        [System.Text.Json.Serialization.JsonIgnore] public bool VeLogoNt => Logo == "NT" && string.IsNullOrWhiteSpace(Ten);
+        [System.Text.Json.Serialization.JsonIgnore] public string DongDienThoai => string.IsNullOrWhiteSpace(DienThoai) ? "" : "SĐT: " + DienThoai;
+    }
     public sealed class NguoiKy { public string ChuNhiem { get; set; } = ""; public string ChuTri { get; set; } = ""; public string ThietKe { get; set; } = ""; public string Ve { get; set; } = ""; public string KiemTra { get; set; } = ""; }
 }

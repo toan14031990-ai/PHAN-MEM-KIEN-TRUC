@@ -28,7 +28,7 @@ namespace NhaXuong.Drawing.BoGhi
             using var doc = new PdfDocument();
             doc.Info.Title = tieuDe;
             doc.Info.Creator = TenPhanMem.Ten;
-            doc.Info.Author = chuan.KhungTen.CongTy.Ten;
+            doc.Info.Author = chuan.KhungTen.CongTy is { VeLogoNt: true } ? "NT" : chuan.KhungTen.CongTy.Ten;
             foreach (var to in bo.To)
             {
                 var trang = doc.AddPage();
