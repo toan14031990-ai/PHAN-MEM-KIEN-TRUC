@@ -273,19 +273,19 @@ namespace NhaXuong.Revit.KeHoach
                 foreach (var l in mt.LamCheo)
                     d.Add(LangTru(new[] { P(l.S0 - r2, m, l.Z0), P(l.S0 + r2, m, l.Z0), P(l.S1 + r2, m, l.Z1), P(l.S1 - r2, m, l.Z1) }, ra * MatTien.LamSau));
             }
-            if (mt.Logo is { } lg)
+            if (mt is { Logo: { } lg, HinhLogo: { } chu })
             {
-                var d = Nhom("LOGO", "Logo mặt tiền (thay bằng logo công ty)", mt.LogoTrongKhung ? VatLieuBo("Chữ logo", "logo") : VatLieuBo("Diềm, nẹp viền tôn", "diem"));
-                double h = lg.Cao, giua = (lg.S0 + lg.S1) / 2, x0 = -h * ChuLogo.TyLe / 2, m = mTam + (mt.LogoTrongKhung ? NhoNhan : 25);
+                var d = Nhom("LOGO", "Logo và số điện thoại mặt tiền", mt.LogoTrongKhung ? VatLieuBo("Chữ logo", "logo") : VatLieuBo("Diềm, nẹp viền tôn", "diem"));
+                double h = lg.Cao, giua = (lg.S0 + lg.S1) / 2, x0 = -h * chu.TyLe / 2, m = mTam + (mt.LogoTrongKhung ? NhoNhan : 25);
                 // x của logo sang phải khi đứng ngoài nhìn vào: hướng phai; s tăng theo trục S của mặt.
                 double ps = theoX ? phai.X : phai.Y;
                 IEnumerable<Diem3> V(List<(double X, double Y)> q) => q.Select(p => P(giua + (x0 + p.X * h) * ps, m, lg.Z0 + p.Y * h));
-                foreach (var (vien, lo) in ChuLogo.Manh())
-                    d.Add(LangTru(V(vien), ra * 80, lo == null ? null : new[] { V(lo) }));
+                foreach (var (vien, lo) in chu.CacManh)
+                    d.Add(LangTru(V(vien), ra * 80, lo.Count == 0 ? null : lo.Select(V).ToArray()));
             }
             foreach (var t in nhom.Values.Where(t => t.Khoi.Count > 0)) _k.TrangTri.Add(t);
             if (_k.TrangTri.Count > 0)
-                _k.GhiChu.Add($"Trang trí mặt tiền mẫu {mt.Mau} (trục {mt.Truc}) dựng bằng DirectShape Generic Model cùng hình mặt đứng CAD và SketchUp; logo là chữ giữ chỗ, thay bằng logo công ty.");
+                _k.GhiChu.Add($"Trang trí mặt tiền mẫu {mt.Mau} (trục {mt.Truc}) dựng bằng DirectShape Generic Model cùng hình mặt đứng CAD và SketchUp; đổi hoặc bỏ logo, số điện thoại ở trang gọn của phần mềm.");
         }
     }
 }
