@@ -1059,6 +1059,7 @@ namespace NhaXuong.Drawing.BanVe
                         dong.Add($"{NT.Buong.Count} buồng thang bộ thoát nạn kín (tường gạch 220, cửa thép chống cháy EI 60 tự đóng mỗi tầng), khoảng cách thoát nạn ≤ {So(NT.KhoangCachGioiHan, "0")} m ({NT.CanCuKhoangCach}).");
                 }
             }
+            if (!LaVp && Core.RaSoat.GhiChuPhongChay.Dong(ct) is { } pccc) dong.Add(pccc);
             var caoVach = TuongVe.Where(w => w.Loai == LoaiTuong.VachNgan && w.TangDen == w.TangTu).GroupBy(w => (w.TenLoai, w.CaoXay, w.CaoChu)).OrderByDescending(g => g.Key.CaoXay)
                 .Select(g => $"{g.Key.TenLoai.ToLowerInvariant()} dày {string.Join(", ", g.Select(w => w.Day).Distinct().OrderBy(d => d).Select(d => So(d)))} cao {g.Key.CaoChu}").ToList();
             if (caoVach.Count > 0) dong.Add("Chiều cao tường trong nhà, tính từ mặt sàn tầng (mm): " + string.Join("; ", caoVach) + ".");

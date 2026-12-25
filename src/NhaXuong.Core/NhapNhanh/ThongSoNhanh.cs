@@ -62,6 +62,10 @@ namespace NhaXuong.Core.NhapNhanh
         /// <summary>Số nam, nữ mỗi ca trên một tầng để tính khu vệ sinh.</summary>
         public int? SoNam { get; set; }
         public int? SoNu { get; set; }
+        /// <summary>Bậc chịu lửa của nhà (I…V). Trống = theo cấu hình rà soát.</summary>
+        public string? BacChiuLua { get; set; }
+        /// <summary>Có chữa cháy tự động toàn nhà.</summary>
+        public bool? ChuaChayTuDong { get; set; }
 
         /// <summary>Ghép: ô nào của <paramref name="tren"/> có giá trị thì đè lên ô tương ứng của bản này.</summary>
         public ThongSoNhanh GhepVoi(ThongSoNhanh tren) => new()
@@ -95,6 +99,8 @@ namespace NhaXuong.Core.NhapNhanh
             CuaMatTien = tren.CuaMatTien ?? CuaMatTien,
             SoNam = tren.SoNam ?? SoNam,
             SoNu = tren.SoNu ?? SoNu,
+            BacChiuLua = tren.BacChiuLua ?? BacChiuLua,
+            ChuaChayTuDong = tren.ChuaChayTuDong ?? ChuaChayTuDong,
         };
 
         /// <summary>Danh sách ô để hiển thị trên form / dòng lệnh: (khoá, nhãn, giá trị đã định dạng hoặc null nếu trống).</summary>
@@ -128,6 +134,8 @@ namespace NhaXuong.Core.NhapNhanh
             ("cuaMatTien", "Cửa mặt tiền", CuaMatTien switch { MoHinh.CuaMatTien.CuaKinh => "cửa kính lối vào", MoHinh.CuaMatTien.CuaCuon => "cửa cuốn", _ => null }),
             ("soNam", "Số nam mỗi ca (tính vệ sinh)", SoNam?.ToString()),
             ("soNu", "Số nữ mỗi ca (tính vệ sinh)", SoNu?.ToString()),
+            ("bacChiuLua", "Bậc chịu lửa", BacChiuLua),
+            ("chuaChayTuDong", "Chữa cháy tự động toàn nhà", ChuaChayTuDong == null ? null : ChuaChayTuDong.Value ? "có" : "không"),
         };
 
         internal static string? M(double? mm) => mm == null ? null : So(mm.Value / 1000.0);

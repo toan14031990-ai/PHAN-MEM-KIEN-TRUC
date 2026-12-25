@@ -107,6 +107,7 @@ namespace NhaXuong.Core.NhapNhanh
             ct.KienTruc.ChieuCaoTuong.TamTuongBao = qkt.TuongBaoMacDinh.PhanTren.Loai;
             ct.KienTruc.CuaMatTien = Lay(vao.CuaMatTien, "cuaMatTien", CuaMatTien.CuaCuon);
             ct.KienTruc.VeSinhTheoNguoi.SoNam = vao.SoNam; ct.KienTruc.VeSinhTheoNguoi.SoNu = vao.SoNu;
+            if (vao.BacChiuLua != null || vao.ChuaChayTuDong != null) ct.RaSoat = new RaSoatKhaiBao { BacChiuLua = vao.BacChiuLua, CoSprinkler = vao.ChuaChayTuDong };
             if (vao.SoNam == null) md.Add("soNam"); if (vao.SoNu == null) md.Add("soNu");
             // Xưởng nhiều tầng: bước cột phải đủ chứa buồng thang, tính trước để văn phòng và khoang giằng theo đúng lưới trục.
             if (vao.SoTangXuong is int tangX && tangX >= 2)
@@ -229,7 +230,7 @@ namespace NhaXuong.Core.NhapNhanh
                 ChieuCaoTangVanPhong = soTang > 0 ? vao.ChieuCaoTangVanPhong ?? 3600 : null,
                 SoTangXuong = soTangX, ChieuCaoTangXuong = soTangX >= 2 ? vao.ChieuCaoTangXuong ?? QuyTac.QuyTacNhieuTang.ChieuCaoTang : null,
                 HoatTaiSan = soTangX >= 2 ? vao.HoatTaiSan : null, DocXe = soTangX >= 2 ? vao.DocXe ?? false : null,
-                CuaMatTien = ct.KienTruc.CuaMatTien, SoNam = vao.SoNam, SoNu = vao.SoNu,
+                CuaMatTien = ct.KienTruc.CuaMatTien, SoNam = vao.SoNam, SoNu = vao.SoNu, BacChiuLua = vao.BacChiuLua, ChuaChayTuDong = vao.ChuaChayTuDong,
             };
             return new KetQuaDungNhanh { CongTrinh = ct, ThongSo = ra, OMacDinh = md, ThongBao = tb };
         }

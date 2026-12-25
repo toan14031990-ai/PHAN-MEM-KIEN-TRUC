@@ -42,6 +42,7 @@
 - Tấm tường dọc nhà hai màu xen kẽ theo bước cột; mái tôn sáng, nẹp chia theo bước cột, diềm mảnh.
 - SketchUp có thêm cảnh quan để quay hình, mặc định tắt.
 - Nhà mẫu 3 tầng `T3T-30x54` và `T3T-60x90`: mặt tiền kính, cửa kính lối vào thay cửa cuốn, văn phòng, WC, thang ở mọi tầng. Chưa có thang hàng.
+- Hai nhà mẫu 3 tầng khai báo bậc chịu lửa III, chữa cháy tự động toàn nhà; bản vẽ ghi rõ giả thiết. Rà soát có thêm mục PC-01: diện tích khoang cháy và chiều cao nhà theo QCVN 06:2022 Bảng H.9. Mẫu `T3x24-7.5-19-3T` (12.500 m² mỗi tầng) chưa đạt mục này.
 - Cảnh quan SketchUp không còn cây, chỉ còn đường, cỏ, hàng rào, nhà bảo vệ, xe, người.
 - Hàng rào, cổng xếp, nhà bảo vệ của cảnh quan lấy theo tệp SketchUp mẫu của anh Toản; biển cổng ghi logo NT. Vật liệu SketchUp có vân, độ nhám, độ kim loại để đưa sang D5. Chưa mở thử trong SketchUp, D5 thật.
 - Logo NT và số điện thoại nổi trên mặt tiền (`ChuLogo.cs`, hình NT dùng chung với khung tên ở `LogoNt.cs`), đổi hoặc bỏ bằng `kienTruc.chuMatTien`, `kienTruc.sdtMatTien`. Nét chữ ở `chu_noi.json`, chỉ có chữ hoa tiếng Việt, số và dấu câu.
