@@ -1074,6 +1074,31 @@
    "donVi": "",
    "goiY": "Mẫu 1: vách kính lớn, viền màu chạy ngang phía trên rồi xuống ở góc. Mẫu 2: khung có một chân là mảng chéo. Mẫu 3: khung cổng quanh cửa chính. Mẫu nào cũng có cửa sổ kính."
   },
+  "kienTruc.cuaMatTien": {
+   "nhan": "Cửa ở mặt tiền",
+   "donVi": "",
+   "goiY": "Cửa kính lối vào: cửa kính hai cánh, vách kính hai bên và phía trên; cửa cuốn dời sang hông, phía sau. Nhà có khối văn phòng riêng thì giữ cửa cuốn."
+  },
+  "kienTruc.vanPhongTang": {
+   "nhan": "Văn phòng ở các tầng",
+   "donVi": "",
+   "goiY": "Chỉ cho xưởng nhiều tầng: dải phòng sau mặt tiền trục 1, mỗi nhịp một phòng."
+  },
+  "kienTruc.vanPhongTang.soTang": {
+   "nhan": "Số tầng có văn phòng",
+   "donVi": "",
+   "goiY": "Tính từ tầng 1."
+  },
+  "kienTruc.vanPhongTang.soBuoc": {
+   "nhan": "Chiều sâu dải văn phòng",
+   "donVi": "bước cột",
+   "goiY": "Số bước cột tính từ trục 1."
+  },
+  "kienTruc.vanPhongTang.tenPhong": {
+   "nhan": "Tên phòng",
+   "donVi": "",
+   "goiY": "Lần lượt theo tầng rồi theo nhịp. Trống: tên mặc định."
+  },
   "kienTruc.mauVienMatTien": {
    "nhan": "Màu viền mặt tiền",
    "donVi": "",
@@ -1092,7 +1117,7 @@
   "kienTruc.canhQuan": {
    "nhan": "Cảnh quan quanh nhà trong SketchUp",
    "donVi": "",
-   "goiY": "Đường, cây, tường rào, xe, người để quay hình. Không vào bản vẽ và khối lượng. Bỏ tích thì chỉ có xưởng."
+   "goiY": "Đường, hàng rào, cổng, nhà bảo vệ, xe, người để quay hình. Không vào bản vẽ và khối lượng. Bỏ tích thì chỉ có xưởng."
   },
   "kienTruc.tuongXenKe": {
    "nhan": "Tường dọc nhà hai màu xen kẽ",
@@ -2351,6 +2376,8 @@
   "MauMatTien.VachKinh": "Mẫu 1: vách kính viền màu",
   "MauMatTien.MangCheo": "Mẫu 2: mảng chéo",
   "MauMatTien.KhungCong": "Mẫu 3: khung cổng",
+  "CuaMatTien.CuaCuon": "Cửa cuốn",
+  "CuaMatTien.CuaKinh": "Cửa kính lối vào",
   "LoaiVach.VachNgan": "Vách ngăn",
   "LoaiVach.TuongThap": "Tường thấp",
   "LoaiVach.LanCan": "Tường lan can",
@@ -2459,6 +2486,7 @@
      { "nhan": "Nóc gió trên đỉnh mái", "o": ["khoiNha.cuaTroi"] },
      { "nhan": "Tường chắn mái", "ngan": "cao", "o": ["kienTruc.mai.tuongChanMai", "kienTruc.mai.caoTuongChanMai"] },
      { "nhan": "Mặt tiền", "o": ["kienTruc.trangTriMatTien"] },
+     { "nhan": "Cửa ở mặt tiền", "o": ["kienTruc.cuaMatTien"] },
      { "nhan": "Màu viền mặt tiền", "o": ["kienTruc.mauVienMatTien"] },
      { "nhan": "Logo / số điện thoại mặt tiền", "ngan": "/", "o": ["kienTruc.chuMatTien", "kienTruc.sdtMatTien"] },
      { "nhan": "Tường dọc nhà hai màu xen kẽ", "o": ["kienTruc.tuongXenKe"] },

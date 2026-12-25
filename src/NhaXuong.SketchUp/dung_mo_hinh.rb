@@ -54,14 +54,46 @@ module NhaXuongDung
     )
   end
 
+  # Ảnh vân nằm sẵn trong tệp này; ghi ra thư mục tạm để SketchUp nạp vào mô hình.
+  def self.ghi_van(ds)
+    ds.map do |ten, ma|
+      begin
+        tep = File.join(Sketchup.temp_dir, "nhaxuong_#{ten}.jpg")
+        File.binwrite(tep, ma.unpack1('m'))
+        tep
+      rescue StandardError => e
+        puts "NhaXuong: không ghi được vân #{ten}: #{e.message}"
+        nil
+      end
+    end
+  end
+
   def self.dung(model)
     d = NhaXuongDuLieu
     loi = 0
     model.start_operation('Dựng nhà xưởng', true)
-    vat_lieu = d::VAT_LIEU.map do |ten, r, g, b, duc|
+    van = ghi_van(d::VAN)
+    vat_lieu = d::VAT_LIEU.map do |ten, r, g, b, duc, nham, kim_loai, so_van, co_van, nhuom|
       m = model.materials.add(ten)
       m.color = Sketchup::Color.new(r, g, b)
+      if so_van >= 0 && van[so_van]
+        thu do
+          m.texture = [van[so_van], co_van * MM, co_van * MM]
+          m.color = Sketchup::Color.new(r, g, b) if nhuom
+        end
+      end
       m.alpha = duc if duc < 1
+      # Độ nhám, kim loại có từ SketchUp 2025; D5 Render đọc tiếp các số này.
+      if m.respond_to?(:roughness_enabled=)
+        thu do
+          m.roughness_enabled = true
+          m.roughness_factor = nham
+          if kim_loai > 0
+            m.metalness_enabled = true
+            m.metallic_factor = kim_loai
+          end
+        end
+      end
       m
     end
     # Khuôn con luôn đứng trước khuôn chứa nó.

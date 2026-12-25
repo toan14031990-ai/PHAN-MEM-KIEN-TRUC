@@ -105,6 +105,9 @@ namespace NhaXuong.Core.NhapNhanh
             ct.KienTruc.ChieuCaoTuong.TuongBao = qkt.TuongBaoMacDinh.PhanXay.Cao;
             ct.KienTruc.ChieuCaoTuong.DayTuongBao = lui;
             ct.KienTruc.ChieuCaoTuong.TamTuongBao = qkt.TuongBaoMacDinh.PhanTren.Loai;
+            ct.KienTruc.CuaMatTien = Lay(vao.CuaMatTien, "cuaMatTien", CuaMatTien.CuaCuon);
+            ct.KienTruc.VeSinhTheoNguoi.SoNam = vao.SoNam; ct.KienTruc.VeSinhTheoNguoi.SoNu = vao.SoNu;
+            if (vao.SoNam == null) md.Add("soNam"); if (vao.SoNu == null) md.Add("soNu");
             // Xưởng nhiều tầng: bước cột phải đủ chứa buồng thang, tính trước để văn phòng và khoang giằng theo đúng lưới trục.
             if (vao.SoTangXuong is int tangX && tangX >= 2)
             {
@@ -149,7 +152,14 @@ namespace NhaXuong.Core.NhapNhanh
             // ── văn phòng ──
             int soTang = Lay(vao.SoTangVanPhong, "soTangVanPhong", 0);
             Action? kiemTraVp = null;
-            if (soTang > 0)
+            if (soTang > 0 && vao.SoTangXuong >= 2)
+            {
+                // Nhà nhiều tầng: văn phòng là dải phòng trên chính sàn xưởng, không dựng khối riêng chồng lên.
+                double daiVp = Lay(vao.ChieuDaiVanPhong, "chieuDaiVanPhong", dai / soBuoc);
+                md.Add("viTriVanPhong"); md.Add("chieuCaoTangVanPhong");
+                ct.KienTruc.VanPhongTang = new VanPhongTangKhaiBao { SoTang = Math.Min(soTang, vao.SoTangXuong!.Value), SoBuoc = Math.Max(1, (int)Math.Ceiling(daiVp / (dai / soBuoc) - 0.05)) };
+            }
+            else if (soTang > 0)
             {
                 var viTri = Lay(vao.ViTriVanPhong, "viTriVanPhong", NhapNhanh.ViTriVanPhong.DauHoiDau);
                 double daiVp = Lay(vao.ChieuDaiVanPhong, "chieuDaiVanPhong", ChieuDaiVanPhongMacDinh);
@@ -219,6 +229,7 @@ namespace NhaXuong.Core.NhapNhanh
                 ChieuCaoTangVanPhong = soTang > 0 ? vao.ChieuCaoTangVanPhong ?? 3600 : null,
                 SoTangXuong = soTangX, ChieuCaoTangXuong = soTangX >= 2 ? vao.ChieuCaoTangXuong ?? QuyTac.QuyTacNhieuTang.ChieuCaoTang : null,
                 HoatTaiSan = soTangX >= 2 ? vao.HoatTaiSan : null, DocXe = soTangX >= 2 ? vao.DocXe ?? false : null,
+                CuaMatTien = ct.KienTruc.CuaMatTien, SoNam = vao.SoNam, SoNu = vao.SoNu,
             };
             return new KetQuaDungNhanh { CongTrinh = ct, ThongSo = ra, OMacDinh = md, ThongBao = tb };
         }

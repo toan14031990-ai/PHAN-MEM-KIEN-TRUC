@@ -17,10 +17,19 @@ namespace NhaXuong.SketchUp
             var sb = new StringBuilder("# encoding: UTF-8\n# Mô hình SketchUp do " + TenPhanMem.Ten + " xuất. Kích thước mm.\nmodule NhaXuongDuLieu\n");
             sb.Append("TEN = ").Append(Q(c.Ten)).Append("\nTEN_TEP = ").Append(Q(tenGoc)).Append("\nVAT_LIEU = [\n");
             var vl = c.VatLieu.Values.ToList();
-            foreach (var v in vl) sb.Append($"[{Q(v.Ten)},{v.R},{v.G},{v.B},{S(v.Duc)}],\n");
+            var macDinh = PhoiMau.MacDinh(); var van = new List<string>();
+            // Vật liệu: [tên, đỏ, lục, lam, độ đục, độ nhám, độ kim loại, ảnh vân (-1 không có), cỡ vân, nhuộm lại màu ảnh]
+            foreach (var v in vl)
+            {
+                var t = TinhChatVatLieu.Tra(v.Ten); int i = -1;
+                if (t.Van.Length > 0) { i = van.IndexOf(t.Van); if (i < 0) { i = van.Count; van.Add(t.Van); } }
+                sb.Append($"[{Q(v.Ten)},{v.R},{v.G},{v.B},{S(v.Duc)},{S(t.Nham)},{S(t.KimLoai)},{i},{S(t.CoVan)},{(i >= 0 && !TinhChatVatLieu.DungMau(t.Van, macDinh, v) ? "true" : "false")}],\n");
+            }
             var chiSo = vl.Select((v, i) => (v.Ten, i)).ToDictionary(p => p.Ten, p => p.i);
             var khuon = c.Khuon.Select((k, i) => (k, i)).ToDictionary(p => p.k, p => p.i);
             // Khuôn: [tên, mô tả, [[tên khối, vật liệu, nét (1 làm mềm cạnh tròn, 2 ẩn hết), [[vòng ngoài, lỗ…]…]]…], [[khuôn con, tên, 12 số]…]]
+            sb.Append("]\nVAN = [\n");
+            foreach (var t in van) sb.Append('[').Append(Q(t)).Append(",'").Append(Convert.ToBase64String(TinhChatVatLieu.Anh(t))).Append("'],\n");
             sb.Append("]\nKHUON = [\n");
             foreach (var k in c.Khuon)
             {

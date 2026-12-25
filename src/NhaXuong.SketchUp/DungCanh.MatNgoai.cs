@@ -166,13 +166,13 @@ namespace NhaXuong.SketchUp
         }
 
         /// <summary>Logo và số điện thoại, cả cụm cao <paramref name="h"/>, căn giữa; x sang phải khi nhìn từ ngoài, chữ nổi về phía −y.</summary>
-        private static void VeLogo(KhuonSk k, string vl, double h, ChuLogo chu)
+        private static void VeLogo(KhuonSk k, string vl, double h, ChuLogo chu, double nho = 80)
         {
             double x0 = -h * chu.TyLe / 2;
             foreach (var (vien, lo) in chu.CacManh)
             {
                 Diem3[] V(List<(double X, double Y)> d) => d.Select(q => new Diem3(x0 + q.X * h, 0, q.Y * h)).ToArray();
-                k.Khoi.Add(CanhSketchUp.Keo("Logo", vl, V(vien), new Diem3(0, -80, 0), lo.Select(v => (IEnumerable<Diem3>)V(v))));
+                k.Khoi.Add(CanhSketchUp.Keo("Logo", vl, V(vien), new Diem3(0, -nho, 0), lo.Select(v => (IEnumerable<Diem3>)V(v))));
             }
         }
 
@@ -204,7 +204,8 @@ namespace NhaXuong.SketchUp
                     Op(w, Math.Min(sa + le, sb), Math.Max(sa + le, sb), Z, _ => tren.Z, NhoNhan, VlNhan, "Nền tối trong khung cổng");
                 }
             foreach (var d in mt.DaiOp) OpO(d, NhoDai, VlDai, "Dải ốp ô cửa");
-            foreach (var v in mt.Vach) OpO(v, NhoDai, VlVach, "Vạch màu");
+            // Vạch sàn tầng của mẫu vách kính phủ ngoài kính ốp và nắp đố.
+            foreach (var v in mt.Vach) OpO(v, kinh ? NhoNhan + 60 : NhoDai, kinh ? VlBo("Vạch sàn tầng ốp alu trắng", "maiHien") : VlVach, kinh ? "Vạch sàn tầng" : "Vạch màu");
             // Khoảng ra ngoài của mặt tường (tôn, phần xây) theo hướng ra đường.
             double Mat(Tuong3D w) => w.Dau.X * ra.X + w.Dau.Y * ra.Y + w.Day / 2;
             var tam = mat.Where(w => w.Nhom == NhomPhanTu.TuongTam).DefaultIfEmpty(mat[0]).First();

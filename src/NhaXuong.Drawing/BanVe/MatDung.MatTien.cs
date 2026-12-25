@@ -80,7 +80,7 @@ namespace NhaXuong.Drawing.BanVe
             }
             if (_mt.Mau == MauMatTien.VachKinh)
             {
-                ToVung("KT-MD-DAI", DaGiac.TuHop(H(_mt.Nen)), _mt.Tru is { } t0 ? lo.Append(H(t0)) : lo, MauToMau.Dac, 1);
+                ToVung("KT-MD-DAI", DaGiac.TuHop(H(_mt.Nen)), (_mt.Tru is { } t0 ? lo.Append(H(t0)) : lo).Concat(_mt.Vach.Select(H)), MauToMau.Dac, 1);
                 foreach (var o in _mt.Do.Select(H)) foreach (var m in DaGiac.TruLo(DaGiac.TuHop(o), _canopy)) DaTuyen("KT-MD-CUA-CT", m, true);
                 if (_mt.Tru is { } tr)
                     foreach (var m in DaGiac.TruLo(DaGiac.TuHop(H(tr)), _canopy))
