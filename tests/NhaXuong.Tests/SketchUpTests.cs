@@ -148,6 +148,22 @@ namespace NhaXuong.Tests
         }
 
         [Fact]
+        public void Tep_dae_san_duong_co_it_bong_va_kinh_sang_de_render()
+        {
+            var c = DungCanh.Dung(Dung(Mau2Tang, ct => (ct.KienTruc ??= new()).CanhQuan = true));
+            var x = XDocument.Parse(GhiDae.Ghi(c)); XNamespace ns = "http://www.collada.org/2005/11/COLLADASchema";
+            double[] So(string vl, string muc)
+            {
+                string e = x.Descendants(ns + "material").Single(m => (string)m.Attribute("name")! == vl).Element(ns + "instance_effect")!.Attribute("url")!.Value.Substring(1);
+                return x.Descendants(ns + "effect").Single(f => (string)f.Attribute("id")! == e).Descendants(ns + muc).Single().Value.Split(' ').Select(s => double.Parse(s, System.Globalization.CultureInfo.InvariantCulture)).ToArray();
+            }
+            foreach (var t in new[] { "Sân, đường nội bộ", "Đường nhựa", "Cỏ" }) { Assert.InRange(So(t, "specular")[0], 0, 0.1); Assert.InRange(So(t, "shininess")[0], 0, 10); }
+            var kinh = c.VatLieu.Values.Where(v => v.Duc < 1 && v.Ten.StartsWith("Kính", StringComparison.Ordinal)).ToList();
+            Assert.NotEmpty(kinh);
+            Assert.All(kinh, v => { Assert.True(So(v.Ten, "diffuse")[0] * 255 > v.R + 5); Assert.True(So(v.Ten, "transparency")[0] <= 0.45); Assert.True(So(v.Ten, "specular")[0] > 0.4); });
+        }
+
+        [Fact]
         public void Mat_co_lo_chia_thanh_manh_loi_du_dien_tich()
         {
             var bien = new Diem3[] { new(0, 0, 0), new(6000, 0, 0), new(6000, 0, 3500), new(3000, 0, 4000), new(0, 0, 3500) };
