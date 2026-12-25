@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Linq;
 
@@ -184,6 +184,8 @@ namespace ETABSv1
         {
             if (!_nutTen.TryGetValue(Point1, out var i) || !_nutTen.TryGetValue(Point2, out var j) || i == j) return 1;
             if (!_td.ContainsKey(PropName) && !_auto.ContainsKey(PropName)) return 1;
+            // như ETABS 22 (chạy thử 14/12/2026): không nhận thanh thứ hai chung cả hai nút với thanh đã có
+            if (_thanh.Exists(x => (x.I == i && x.J == j) || (x.I == j && x.J == i))) return 1;
             var a = _nut[i]; var b = _nut[j];
             // như ETABS: cột (thanh đứng) luôn vẽ từ dưới lên – đầu I ở dưới
             if (Math.Abs(a.X - b.X) < 1e-9 && Math.Abs(a.Y - b.Y) < 1e-9 && a.Z > b.Z) (i, j) = (j, i);
@@ -206,6 +208,8 @@ namespace ETABSv1
             if (!_thanhTen.TryGetValue(Name, out var k) || (!_td.ContainsKey(PropName) && !_auto.ContainsKey(PropName)) || _khoa) return 1;
             DatTd(_thanh[k], PropName); return 0;
         }
+        // Bộ giải giả lập lấy nội lực tại tim nút (không có đoạn cứng) – chỉ nhận lệnh.
+        public int SetEndLengthOffset(string Name, bool AutoOffset, double Length1, double Length2, double RZ, eItemType ItemType = eItemType.Objects) => 0;
         public int SetReleases(string Name, ref bool[] II, ref bool[] JJ, ref double[] StartValue, ref double[] EndValue, eItemType ItemType = eItemType.Objects)
         {
             if (!_thanhTen.TryGetValue(Name, out var k) || II?.Length != 6 || JJ?.Length != 6) return 1;
