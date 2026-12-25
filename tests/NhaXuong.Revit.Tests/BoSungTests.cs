@@ -194,4 +194,24 @@ public class SuaSauThuRevit
         Assert.True(ChonFamily.ChoPhepFamilyDaNap(NhomFamily.CotBtct));
         Assert.Contains(ChonFamily.UngVien(ch, NhomFamily.CuaDi2Canh), u => u.TimTheo.Count > 0);
     }
+
+    [Fact]
+    public void ThamSoGanDung_CuaCuon()
+    {
+        var ts = new[] { "Frame Width", "Sill Height", "Door Width", "Door Height", "Head Height", "Trim Width" };
+        Assert.Equal("Door Width", ChonFamily.ThamSoGanDung(ts, "rong"));
+        Assert.Equal("Door Height", ChonFamily.ThamSoGanDung(ts, "cao"));
+        Assert.Null(ChonFamily.ThamSoGanDung(new[] { "Frame Width", "Sill Height" }, "rong"));
+    }
+
+    [Fact]
+    public void TimTep_UuTienMetric()
+    {
+        var tep = new[]
+        {
+            @"C:\Lib\English-Imperial\US\Doors\Door-Double-Flush_Panel.rfa",
+            @"C:\Lib\English\US\Doors\M_Door-Double-Flush_Panel.rfa",
+        };
+        Assert.Equal(tep[1], ChonFamily.TimTep(new UngVienFamily { TimTheo = { "Double", "Panel" } }, tep));
+    }
 }

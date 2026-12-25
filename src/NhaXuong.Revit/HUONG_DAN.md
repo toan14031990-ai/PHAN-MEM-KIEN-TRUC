@@ -154,7 +154,7 @@ Tắt được bằng ô **Ghi thuộc tính mô hình thành tham số NX_…**
 
 ### Khung nhìn 3D, ẩn hiện từng nhóm (làm video nhà dựng dần)
 
-Dựng xong, add-in mở khung nhìn **NX 3D – 0 Toàn bộ**: nhà nằm giữa khung, hộp cắt ôm vừa nhà (nới 2 m), nhìn chéo từ góc trục 1-A,
+Dựng xong, add-in mở khung nhìn **NX 3D – 0 Toàn bộ**: nhà nằm giữa khung, hộp cắt ôm sát nhà (nới 300 mm), ẩn trục, level, scope box, nhìn chéo từ góc trục 1-A,
 tô bóng có cạnh, mức chi tiết Fine. Kèm 9 khung nhìn **NX 3D – 1 Móng**, **2 Cột**, **3 Kèo, dầm**, **4 Xà gồ, giằng**, **5 Nền, sàn, cầu thang**,
 **6 Tường**, **7 Cửa**, **8 Mái**, **9 Thiết bị, phòng**: mỗi khung nhìn hiện các bước tới bước đó, nên chuyển lần lượt là thấy nhà dựng dần.
 
@@ -164,7 +164,7 @@ Cần bật ô "Ghi thuộc tính mô hình thành tham số NX_…" (mặc đ�
 
 ### Khi Revit từ chối một phần tử
 
-Add-in không bỏ phần tử: tường theo biên thử lại với biên đã làm sạch / đảo chiều, mái theo đường bao lỗi thì chuyển sang mái đùn (Extrusion Roof),
+Add-in không bỏ phần tử: tường theo biên thử lại với biên đã làm sạch / đảo chiều, vẫn lỗi thì dựng tường chữ nhật tới mép mái rồi gắn đỉnh vào mái (Attach Top), mái theo đường bao lỗi thì chuyển sang mái đùn (Extrusion Roof),
 sàn / mái / tường vẫn lỗi thì dựng hình khối đúng chỗ với category Floors / Roofs / Walls (vẫn có mã và tham số `NX_…`). Nhật ký ghi rõ loại lỗi
 và hàm của add-in nơi lỗi xảy ra để sửa tiếp.
 
@@ -183,7 +183,7 @@ và hàm của add-in nơi lỗi xảy ra để sửa tiếp.
 
 ## 6. Thử trên máy (việc kỹ sư làm khi nhận bàn giao)
 
-Các luồng đám mây không có Revit nên chỉ biên dịch với Revit 2026 API và kiểm thử logic (`tests/NhaXuong.Revit.Tests`, 117 test, 7 mẫu).
+Các luồng đám mây không có Revit nên chỉ biên dịch với Revit 2026 API và kiểm thử logic (`tests/NhaXuong.Revit.Tests`, 119 test, 7 mẫu).
 Khi thử lần đầu xin kiểm:
 
 1. Dựng 3 mẫu `mau\ket_qua_moc8\*_DA-THIET-KE.json` vào template kết cấu metric mặc định; đối chiếu số phần tử với

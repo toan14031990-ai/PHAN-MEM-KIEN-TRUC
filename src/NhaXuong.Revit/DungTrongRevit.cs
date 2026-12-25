@@ -34,6 +34,10 @@ namespace NhaXuong.Revit
         private readonly Dictionary<string, TuongRevit> _tuongKh = new();
         private readonly Dictionary<string, ElementId> _vatLieu = new();
         private KeHoachRevit _kh = new();
+        /// <summary>Mái đã dựng (để gắn đỉnh tường hồi vào mái).</summary>
+        private readonly List<(MaiRevit Kh, ElementId Id)> _mai = new();
+        /// <summary>Tường hồi Revit không dựng được theo biên: dựng chữ nhật tới mép mái, đỉnh gắn vào mái sau khi có mái.</summary>
+        private readonly List<(TuongRevit Kh, Wall W)> _ganMai = new();
         private ThamSoChiaSe? _ts;
 
         public DungTrongRevit(Document doc, CauHinhFamily ch, NhatKy nk, IEnumerable<string>? thuMucThuVien = null)
@@ -74,6 +78,7 @@ namespace NhaXuong.Revit
             });
             Chay("Sàn", () => { foreach (var s in k.San) MotPhanTu("Sàn " + s.Nhom, s.Ma, () => DungSan(s)); });
             Chay("Mái", () => { foreach (var m in k.Mai) MotPhanTu("Mái", m.Ma, () => DungMai(m)); });
+            if (_ganMai.Count > 0) Chay("Gắn tường hồi vào mái", () => { foreach (var (t, w) in _ganMai) MotPhanTu("Tường hồi gắn mái", t.Ma, () => GanMai(t, w)); });
             Chay("Thiết bị vệ sinh", () => { foreach (var t in k.ThietBi) MotPhanTu("Thiết bị " + t.Loai, t.Ma, () => DungThietBi(t)); });
             Chay("Phòng", () => { foreach (var p in k.Phong) MotPhanTu("Phòng", p.Ma, () => DungPhong(p)); });
             tg.Assimilate();
@@ -422,7 +427,14 @@ namespace NhaXuong.Revit
             else
             {
                 var w0 = TuongBien(t, wt, lv, ngoai);
-                if (w0 == null) return TuongHinhKhoi(t, ngoai);
+                if (w0 == null)
+                {
+                    // Tường chữ nhật tới điểm thấp nhất của đỉnh (mép mái), phần đầu hồi có sau khi gắn đỉnh tường vào mái.
+                    double zMep = t.Bien.Where(b => b.Z > t.ZChan + 1).Select(b => b.Z).DefaultIfEmpty(t.ZDinhLonNhat).Min();
+                    var duong = Line.CreateBound(P(t.X0, t.Y0, Mm(lv.ProjectElevation)), P(t.X1, t.Y1, Mm(lv.ProjectElevation)));
+                    w0 = Wall.Create(_doc, duong, wt.Id, lv.Id, Ft(zMep - t.ZChan), Ft(t.ZChan) - lv.ProjectElevation, false, false);
+                    _ganMai.Add((t, w0));
+                }
                 w = w0;
             }
             w.get_Parameter(BuiltInParameter.WALL_KEY_REF_PARAM)?.Set((int)WallLocationLine.WallCenterline);
@@ -472,8 +484,25 @@ namespace NhaXuong.Revit
                 }
                 catch (Exception ex) { loi = ex; }
             }
-            _nk.Ghi($"{t.Ma}: Revit không dựng được tường theo biên ({loi?.Message}; {pts.Count} điểm, dày {t.Day} mm) → hình khối Walls.");
+            _nk.Ghi($"{t.Ma}: Revit không dựng được tường theo biên ({loi?.Message}; {pts.Count} điểm, dày {t.Day} mm) → tường chữ nhật tới mép mái, đỉnh gắn vào mái.");
             return null;
+        }
+
+        /// <summary>Gắn đỉnh tường hồi vào các mái nằm trên nó (Attach Top): Revit kéo đỉnh tường theo dốc mái thành hình đầu hồi.</summary>
+        private string GanMai(TuongRevit t, Wall w)
+        {
+            double e = 300, x0 = Math.Min(t.X0, t.X1) - e, x1 = Math.Max(t.X0, t.X1) + e, y0 = Math.Min(t.Y0, t.Y1) - e, y1 = Math.Max(t.Y0, t.Y1) + e;
+            int n = 0;
+            foreach (var (m, id) in _mai)
+            {
+                // Mái phủ lên đoạn tường (hộp mặt bằng giao nhau, tính cả chiều dày tường).
+                if (m.X1 < x0 - t.Day || m.X0 > x1 + t.Day || m.Y1 < y0 - t.Day || m.Y0 > y1 + t.Day) continue;
+                if (!Wall.IsValidTargetAttachment(_doc, id)) continue;
+                w.AddAttachment(id, AttachmentLocation.Top);
+                n++;
+            }
+            if (n == 0) { _nk.Ghi($"{t.Ma}: không có mái để gắn đỉnh tường, tường dừng ở mép mái."); return "tường chữ nhật (chưa gắn mái)"; }
+            return $"gắn đỉnh vào {n} mái";
         }
 
         /// <summary>Tường dự phòng: khối đùn biên mặt đứng theo pháp tuyến, category Walls, vẫn mang mã và thuộc tính.</summary>
@@ -529,8 +558,16 @@ namespace NhaXuong.Revit
                     var p = fi.LookupParameter(tn);
                     if (p != null && !p.IsReadOnly && p.StorageType == StorageType.Double) { p.Set(Ft(mm)); dat = true; break; }
                 }
+                if (!dat)
+                {
+                    // Tên gần đúng trên tham số instance (cửa cuốn thư viện: kích thước là tham số instance).
+                    var ds = fi.Parameters.Cast<Parameter>().Where(p => !p.IsReadOnly && p.StorageType == StorageType.Double).ToList();
+                    var g = ChonFamily.ThamSoGanDung(ds.Select(p => p.Definition.Name), khoa);
+                    var pg = g == null ? null : ds.First(p => p.Definition.Name == g);
+                    if (pg != null) { pg.Set(Ft(mm)); dat = true; _nk.Dem($"Cửa {lp.Loai.TenLoai}: '{khoa}' đặt vào tham số instance '{g}'"); }
+                }
                 if (!dat && (lp.Family == null || !lp.Family.ThamSo.ContainsKey(khoa)))
-                    _nk.Dem($"Cửa {lp.Loai.TenLoai}: không đặt được '{khoa}' (family không có tham số rộng / cao sửa được)");
+                    _nk.Dem($"Cửa {lp.Loai.TenLoai}: không đặt được '{khoa}' (tham số instance có: {string.Join(", ", fi.Parameters.Cast<Parameter>().Where(p => p.StorageType == StorageType.Double).Select(p => p.Definition.Name + (p.IsReadOnly ? "*" : "")))})");
             }
             DanhDau(fi, c.Ma, c.ViTri);
             return "family";
@@ -621,7 +658,9 @@ namespace NhaXuong.Revit
             var a = P(m.X0, m.Y0, z); var b = P(m.X1, m.Y0, z); var c = P(m.X1, m.Y1, z); var d = P(m.X0, m.Y1, z);
             var bao = new CurveArray();
             foreach (var (p, q) in new[] { (a, b), (b, c), (c, d), (d, a) }) bao.Append(Line.CreateBound(p, q));
-            var mai = _doc.Create.NewFootPrintRoof(bao, lv, rt, out ModelCurveArray anhXa)
+            // Mảng ánh xạ phải khởi tạo trước khi truyền vào (Revit đọc tham số này; để null thì báo ArgumentNullException).
+            var anhXa = new ModelCurveArray();
+            var mai = _doc.Create.NewFootPrintRoof(bao, lv, rt, out anhXa)
                       ?? throw new InvalidOperationException("Revit không tạo được mái theo đường bao");
             if (anhXa == null || anhXa.Size == 0) throw new InvalidOperationException("mái không trả về cạnh đường bao");
             double yThap = Ft(m.ThapOY0 ? m.Y0 : m.Y1);
@@ -637,6 +676,7 @@ namespace NhaXuong.Revit
             double zDay = m.ZMatThap - m.Day / cos;
             mai.get_Parameter(BuiltInParameter.ROOF_LEVEL_OFFSET_PARAM)?.Set(Ft(zDay) - lv.ProjectElevation);
             DanhDau(mai, m.Ma);
+            _mai.Add((m, mai.Id));
             return "mái hệ thống";
         }
 
@@ -654,6 +694,7 @@ namespace NhaXuong.Revit
             var mai = _doc.Create.NewExtrusionRoof(profile, mp, lv, rt, 0, huong * Ft(m.X1 - m.X0))
                       ?? throw new InvalidOperationException("Revit không tạo được mái đùn");
             DanhDau(mai, m.Ma, "mái đùn");
+            _mai.Add((m, mai.Id));
             return "mái đùn";
         }
     }

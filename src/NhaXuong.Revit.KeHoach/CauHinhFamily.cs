@@ -137,6 +137,16 @@ namespace NhaXuong.Revit.KeHoach
             return kq;
         }
 
+        /// <summary>Tên tham số gần đúng cho rộng / cao cửa khi family đặt tên khác danh sách (vd "Door Width", "Opening Height"):
+        /// tên chứa width / rộng (height / cao), bỏ các tham số khung, bậu, đầu cửa.</summary>
+        public static string? ThamSoGanDung(IEnumerable<string> thamSo, string khoa)
+        {
+            string[] co = khoa == "rong" ? new[] { "width", "rộng" } : khoa == "cao" ? new[] { "height", "cao" } : Array.Empty<string>();
+            string[] bo = { "frame", "trim", "jamb", "sill", "head", "casing", "khung", "bậu", "offset", "thickness", "depth", "panel", "glass", "kính" };
+            return thamSo.Where(t => co.Any(c => t.IndexOf(c, StringComparison.OrdinalIgnoreCase) >= 0) && !bo.Any(b => t.IndexOf(b, StringComparison.OrdinalIgnoreCase) >= 0))
+                .OrderBy(t => t.Length).FirstOrDefault();
+        }
+
         /// <summary>Ứng viên theo thứ tự cấu hình (family công ty đứng trước trong tệp cấu hình).</summary>
         public static IReadOnlyList<UngVienFamily> UngVien(CauHinhFamily ch, NhomFamily n) =>
             ch.Family.TryGetValue(n, out var ds) ? ds : (IReadOnlyList<UngVienFamily>)Array.Empty<UngVienFamily>();
@@ -161,8 +171,9 @@ namespace NhaXuong.Revit.KeHoach
             if (uv.TimTheo.Count == 0) return null;
             string Chuan(string x) => x.Replace('/', '\\');
             var cum = uv.TimTheo.Select(Chuan).ToList();
+            // Ưu tiên thư viện metric (English\US), tệp hệ Anh (English-Imperial) xếp sau.
             return tepDaQuet.Where(x => cum.All(c => Chuan(x).IndexOf(c, StringComparison.OrdinalIgnoreCase) >= 0))
-                .OrderBy(x => TenTep(x).Length).ThenBy(x => x, StringComparer.OrdinalIgnoreCase).FirstOrDefault();
+                .OrderBy(x => x.IndexOf("Imperial", StringComparison.OrdinalIgnoreCase) >= 0 ? 1 : 0).ThenBy(x => TenTep(x).Length).ThenBy(x => x, StringComparer.OrdinalIgnoreCase).FirstOrDefault();
         }
 
         /// <summary>Nhóm được phép lấy "family đã nạp bất kỳ cùng category": chỉ cột / dầm I, chữ nhật và móng (tránh thanh tròn lấy nhầm thép chữ C có tham số d).</summary>

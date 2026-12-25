@@ -30,10 +30,10 @@ namespace NhaXuong.Revit
                 var v = KhungNhin($"{TienToKhungNhin} – {b.So} {b.Ten}", bb);
                 foreach (var kv in loc) DatLoc(v, kv.Value, kv.Key <= b.So);
             }
-            _nk.Ghi($"Khung nhìn: '{tong.Name}' (nhà giữa khung, hộp cắt ôm nhà) + {BuocDung.DanhSach.Count} khung nhìn dựng dần; bộ lọc 'NX – <bước>' bật / tắt trong Visibility/Graphics → Filters.");
+            _nk.Ghi($"Khung nhìn: '{tong.Name}' (nhà giữa khung, hộp cắt ôm sát nhà, ẩn trục / level / scope box) + {BuocDung.DanhSach.Count} khung nhìn dựng dần; bộ lọc 'NX – <bước>' bật / tắt trong Visibility/Graphics → Filters.");
         }
 
-        /// <summary>Hộp bao mọi phần tử NX, nới 2 m mỗi phía (mặt đất nới 1 m dưới đáy móng).</summary>
+        /// <summary>Hộp bao mọi phần tử NX (không tính trục, level, phòng), nới 300 mm mỗi phía.</summary>
         private BoundingBoxXYZ? HopBaoNx()
         {
             XYZ? a = null, b = null;
@@ -46,8 +46,8 @@ namespace NhaXuong.Revit
                 b = b == null ? h.Max : new XYZ(Math.Max(b.X, h.Max.X), Math.Max(b.Y, h.Max.Y), Math.Max(b.Z, h.Max.Z));
             }
             if (a == null || b == null) return null;
-            double n = Ft(2000);
-            return new BoundingBoxXYZ { Min = new XYZ(a.X - n, a.Y - n, a.Z - Ft(1000)), Max = new XYZ(b.X + n, b.Y + n, b.Z + n) };
+            double n = Ft(300);
+            return new BoundingBoxXYZ { Min = new XYZ(a.X - n, a.Y - n, a.Z - n), Max = new XYZ(b.X + n, b.Y + n, b.Z + n) };
         }
 
         private View3D KhungNhin(string ten, BoundingBoxXYZ bb)
@@ -70,9 +70,14 @@ namespace NhaXuong.Revit
             v.SetOrientation(new ViewOrientation3D(tam - huong.Multiply((bb.Max - bb.Min).GetLength()), len, huong));
             v.DisplayStyle = DisplayStyle.ShadingWithEdges;
             v.DetailLevel = ViewDetailLevel.Fine;
-            // Ẩn hộp cắt cho ảnh / video sạch (vẫn cắt).
-            var cat = Category.GetCategory(_doc, BuiltInCategory.OST_SectionBox);
-            if (cat != null && v.CanCategoryBeHidden(cat.Id)) v.SetCategoryHidden(cat.Id, true);
+            // Khung nhìn sạch cho ảnh / video: ẩn hộp cắt (vẫn cắt), scope box của template, level, lưới trục, mặt phẳng tham chiếu
+            // (đầu trục, level, scope box làm Zoom to Fit lệch nhà khỏi giữa). Bật lại trong Visibility/Graphics nếu cần.
+            foreach (var bic in new[] { BuiltInCategory.OST_SectionBox, BuiltInCategory.OST_VolumeOfInterest, BuiltInCategory.OST_Levels,
+                                        BuiltInCategory.OST_Grids, BuiltInCategory.OST_CLines })
+            {
+                var cat = Category.GetCategory(_doc, bic);
+                if (cat != null && v.CanCategoryBeHidden(cat.Id)) v.SetCategoryHidden(cat.Id, true);
+            }
             _nk.Dem("Khung nhìn 3D NX");
             return v;
         }

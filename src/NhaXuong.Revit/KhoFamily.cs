@@ -127,8 +127,17 @@ namespace NhaXuong.Revit
                 var thieu = new List<string>();
                 var ts = ChonFamily.AnhXaThamSo(_ch, uv, n, ThamSoLoai(_doc, f), thieu);
                 if (ts == null && batBuoc) { _nk.Ghi($"[{n}] bỏ '{f.Name}': thiếu tham số {string.Join(", ", thieu)} (khai báo 'thamSo' trong nhaxuong_revit.json)."); continue; }
-                if (ts == null) _nk.Ghi($"[{n}] '{f.Name}' thiếu tham số {string.Join(", ", thieu)}: cửa giữ kích thước mặc định của family, kiểm tra lại.");
-                return new FamilyDaChon { Family = f, ThamSo = ts ?? ChonFamily.AnhXaMotPhan(_ch, uv, n, ThamSoLoai(_doc, f)), UngVien = uv, Nguon = nguon };
+                var tsCua = ts ?? ChonFamily.AnhXaMotPhan(_ch, uv, n, ThamSoLoai(_doc, f));
+                if (ts == null)
+                {
+                    // Cửa: thử tên gần đúng (Door Width, Opening Height…); còn thiếu thì add-in thử tham số instance khi đặt cửa.
+                    foreach (var k in thieu.ToList())
+                        if (ChonFamily.ThamSoGanDung(ThamSoLoai(_doc, f), k) is { } g) { tsCua[k] = g; thieu.Remove(k); }
+                    _nk.Ghi(thieu.Count == 0
+                        ? $"[{n}] '{f.Name}': rộng / cao theo tên gần đúng ({string.Join(", ", tsCua.Select(x => x.Key + "→" + x.Value))})."
+                        : $"[{n}] '{f.Name}' không có tham số loại {string.Join(", ", thieu)}; sẽ thử tham số instance khi đặt cửa. Tham số loại có: {string.Join(", ", ThamSoLoai(_doc, f))}.");
+                }
+                return new FamilyDaChon { Family = f, ThamSo = tsCua, UngVien = uv, Nguon = nguon };
             }
             // Thiết bị vệ sinh không lấy family đã nạp bất kỳ (dễ lấy nhầm chậu rửa thay xí bệt): chỉ theo danh sách cấu hình.
             if (_ch.DungFamilyDaNapCungLoai && ChonFamily.ChoPhepFamilyDaNap(n))

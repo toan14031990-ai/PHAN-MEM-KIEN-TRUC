@@ -1238,3 +1238,10 @@ Yêu cầu: chuyển sang Revit mà giữ nguyên thuộc tính, không đi qua 
 - Khung nhìn **NX 3D**: nhà giữa khung, hộp cắt ôm nhà, mở sẵn sau khi dựng; 9 bộ lọc theo bước dựng + 9 khung nhìn dựng dần (móng → … → thiết bị) để ẩn hiện
   và quay video. Nút ribbon có biểu tượng.
 - Test 117 (thêm 9). Việc "tab Nhà xưởng phải bấm đúp" là chế độ ribbon thu gọn của Revit, không do add-in.
+
+### Sửa sau lần thử 2 (f8bb623: dựng trọn mẫu 3 và nhà 24 × 72 m 2 tầng, không lỗi)
+- Khung nhìn NX 3D: hộp cắt ôm sát nhà (nới 300 mm), ẩn scope box của template, level, lưới trục, mặt phẳng tham chiếu để Zoom to Fit đặt nhà giữa khung.
+- Mái theo đường bao lỗi ArgumentNullException ở mọi mái: mảng ánh xạ cạnh (ModelCurveArray) phải khởi tạo trước khi truyền vào NewFootPrintRoof. Mái đùn còn làm dự phòng.
+- Tấm tôn tường hồi Revit từ chối dựng theo biên: dựng tường chữ nhật tới mép mái rồi gắn đỉnh tường vào mái (Attach Top), ra tường thật thay hình khối.
+- Cửa cuốn: tìm tham số rộng / cao theo tên gần đúng (Door Width, Opening Height…) trên loại rồi trên instance; nhật ký liệt kê tham số của family nếu vẫn thiếu.
+- Family tìm theo cụm ưu tiên thư viện metric, tệp English-Imperial xếp sau. Test 119.
