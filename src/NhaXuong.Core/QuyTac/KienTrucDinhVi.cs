@@ -137,6 +137,8 @@ namespace NhaXuong.Core.QuyTac
         /// <summary>Cửa, cửa sổ thuộc buồng thang thoát nạn: dời theo buồng thang, không dời riêng.</summary>
         public bool GanBuongThang => Nguon.EndsWith("buồng thang)", StringComparison.Ordinal);
         public bool LaCuaXe => Loai is LoaiCua.CuaCuon or LoaiCua.CuaTruot;
+        /// <summary>Cửa đi hoặc ô kính thuộc cụm cửa kính lối vào ở mặt tiền.</summary>
+        public bool LaLoiVao { get; set; }
         /// <summary>Bề rộng nhỏ nhất của cửa đi mở quay hai cánh; hẹp hơn thì một cánh.</summary>
         public const double RongHaiCanh = 1600;
         /// <summary>Cửa đi mở quay có hai cánh hay không – dùng chung cho mặt bằng, mặt đứng, mặt cắt, thống kê.</summary>
@@ -320,6 +322,18 @@ namespace NhaXuong.Core.QuyTac
         public List<ThangDinhVi> OThang { get; set; } = new();
         /// <summary>Tam cấp trước cửa chính văn phòng.</summary>
         public List<TamCapDinhVi> TamCap { get; set; } = new();
+        /// <summary>Cả cụm cửa kính lối vào coi như một ô cửa lớn (cửa đi, ô kính hai bên, ô kính trên); null = không có.</summary>
+        public CuaDinhVi? GopLoiVao()
+        {
+            var ds = Cua.Where(c => c.LaLoiVao).ToList();
+            if (ds.FirstOrDefault(c => c.LaCuaDi) is not { } ch) return null;
+            double nua = ds.Max(c => Math.Abs((c.Tam - ch.Tam).Nhan(ch.Huong)) + c.Rong / 2);
+            return new CuaDinhVi
+            {
+                Ma = ch.Ma, Loai = ch.Loai, Rong = 2 * nua, Cao = ds.Max(c => c.CaoDoBau + c.Cao), VatLieu = ch.VatLieu, Tuong = ch.Tuong, T = ch.T, Tam = ch.Tam, Huong = ch.Huong,
+                PhapTuyenTrong = ch.PhapTuyenTrong, Day = ch.Day, Tang = ch.Tang, TuDong = ch.TuDong, Nguon = ch.Nguon, ViTri = ch.ViTri, LaLoiVao = true,
+            };
+        }
         /// <summary>Ô thang thứ nhất (giữ cho mã cũ).</summary>
         public ThangDinhVi? Thang => OThang.Count > 0 ? OThang[0] : null;
         /// <summary>Cầu thang đã chia bậc và kiểm tra (mốc 4); thang văn phòng nhiều tầng có một mục cho mỗi đợt tầng, cùng mã.</summary>

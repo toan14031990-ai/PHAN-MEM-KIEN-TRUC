@@ -57,6 +57,11 @@ namespace NhaXuong.Core.NhapNhanh
         public double? HoatTaiSan { get; set; }
         /// <summary>Có dốc xe (cầu dẫn) lên các tầng.</summary>
         public bool? DocXe { get; set; }
+        /// <summary>Cửa ở mặt tiền: cửa cuốn (mặc định) hoặc cửa kính lối vào.</summary>
+        public CuaMatTien? CuaMatTien { get; set; }
+        /// <summary>Số nam, nữ mỗi ca trên một tầng để tính khu vệ sinh.</summary>
+        public int? SoNam { get; set; }
+        public int? SoNu { get; set; }
 
         /// <summary>Ghép: ô nào của <paramref name="tren"/> có giá trị thì đè lên ô tương ứng của bản này.</summary>
         public ThongSoNhanh GhepVoi(ThongSoNhanh tren) => new()
@@ -87,6 +92,9 @@ namespace NhaXuong.Core.NhapNhanh
             ChieuCaoTangXuong = tren.ChieuCaoTangXuong ?? ChieuCaoTangXuong,
             HoatTaiSan = tren.HoatTaiSan ?? HoatTaiSan,
             DocXe = tren.DocXe ?? DocXe,
+            CuaMatTien = tren.CuaMatTien ?? CuaMatTien,
+            SoNam = tren.SoNam ?? SoNam,
+            SoNu = tren.SoNu ?? SoNu,
         };
 
         /// <summary>Danh sách ô để hiển thị trên form / dòng lệnh: (khoá, nhãn, giá trị đã định dạng hoặc null nếu trống).</summary>
@@ -117,6 +125,9 @@ namespace NhaXuong.Core.NhapNhanh
             ("chieuCaoTangXuong", "Chiều cao tầng xưởng (m)", M(ChieuCaoTangXuong)),
             ("hoatTaiSan", "Hoạt tải sàn tầng (kN/m²)", So(HoatTaiSan)),
             ("docXe", "Dốc xe lên tầng", DocXe == null ? null : DocXe.Value ? "có" : "không"),
+            ("cuaMatTien", "Cửa mặt tiền", CuaMatTien switch { MoHinh.CuaMatTien.CuaKinh => "cửa kính lối vào", MoHinh.CuaMatTien.CuaCuon => "cửa cuốn", _ => null }),
+            ("soNam", "Số nam mỗi ca (tính vệ sinh)", SoNam?.ToString()),
+            ("soNu", "Số nữ mỗi ca (tính vệ sinh)", SoNu?.ToString()),
         };
 
         internal static string? M(double? mm) => mm == null ? null : So(mm.Value / 1000.0);
