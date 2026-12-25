@@ -10,10 +10,13 @@ namespace NhaXuong.SketchUp
     {
         private const double GocMoQuay = 35, TyLeKhung = 16.0 / 9, LeKhung = 0.88;
 
+        /// <summary>Cọc dài hàng chục mét, nhìn từ xa trồi sâu dưới nền: tắt ở mọi góc nhìn và khi quay video, cần xem thì bật tag.</summary>
+        private const string NhanCoc = "Cọc";
+
         // Phần chìm (móng, chân cột) tắt khi có nền: nhìn từ ngoài, cọc sẽ thò ra dưới mép sân.
         private static readonly (string Ten, string[] Them, string[] Bot)[] ThuTuDung =
         {
-            ("Móng", new[] { "Móng" }, new string[0]),
+            ("Móng", new[] { "Móng" }, new[] { NhanCoc }),
             ("Cột, bu lông neo", new[] { NhanChanCot, "Cột" }, new string[0]),
             ("Kèo, dầm", new[] { "Kèo, dầm mái", "Dầm cầu trục", "Dầm sàn" }, new string[0]),
             ("Xà gồ, giằng", new[] { "Xà gồ", "Giằng", "Kết cấu khác" }, new string[0]),
@@ -32,7 +35,7 @@ namespace NhaXuong.SketchUp
             var co = new HashSet<string>(_c.BanSao.Select(b => b.Nhan).Where(t => !_c.NhanTatSan.Contains(t)));
             foreach (var (ten, them, bot) in ThuTuDung)
                 if (them.Where(co.Contains).ToArray() is { Length: > 0 } t) _c.BuocDung.Add(new BuocDungSk(ten, t, bot.Where(co.Contains).ToArray()));
-            var sot = co.Except(ThuTuDung.SelectMany(b => b.Them)).OrderBy(t => t, StringComparer.Ordinal).ToArray();
+            var sot = co.Except(ThuTuDung.SelectMany(b => b.Them.Concat(b.Bot))).OrderBy(t => t, StringComparer.Ordinal).ToArray();
             if (sot.Length > 0) _c.BuocDung.Add(new BuocDungSk("Hoàn thiện", sot, Array.Empty<string>()));
 
             var (x0, y0, x1, y1) = VungNha();

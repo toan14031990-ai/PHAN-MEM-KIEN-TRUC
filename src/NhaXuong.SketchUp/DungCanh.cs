@@ -259,7 +259,7 @@ namespace NhaXuong.SketchUp
         {
             double l = c.ZDinh - c.ZMui;
             var k = _c.Lay($"COC|{c.Canh:0}|{l:0}", () => { var n = new KhuonSk { Ten = $"Cọc {c.Canh:0}x{c.Canh:0} dài {l:0}" }; n.Khoi.Add(Hop("Cọc", VlMong, -c.Canh / 2, -c.Canh / 2, 0, c.Canh / 2, c.Canh / 2, l)); return n; });
-            _c.Dat(k, "Móng", c.Ten, new Diem3(c.X, c.Y, c.ZMui));
+            _c.Dat(k, NhanCoc, c.Ten, new Diem3(c.X, c.Y, c.ZMui));
         }
 
         private void San(San3D s)

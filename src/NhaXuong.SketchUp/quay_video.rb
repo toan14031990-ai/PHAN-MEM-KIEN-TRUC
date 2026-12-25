@@ -27,7 +27,7 @@ module NhaXuongDung
     def self.hien_buoc(model, n)
       hien = []
       NhaXuongDuLieu::BUOC_DUNG.first(n).each { |_, them, bot| hien = (hien | them) - bot }
-      NhaXuongDuLieu::BUOC_DUNG.flat_map { |b| b[1] }.uniq.each { |t| dat_tag(model, t, hien.include?(t)) }
+      NhaXuongDuLieu::BUOC_DUNG.flat_map { |b| b[1] | b[2] }.uniq.each { |t| dat_tag(model, t, hien.include?(t)) }
     end
 
     def self.dat_tag(model, ten, hien)

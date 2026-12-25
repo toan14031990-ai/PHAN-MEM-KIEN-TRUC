@@ -70,7 +70,7 @@ namespace NhaXuong.SketchUp
             var nhan = new HashSet<string>(_c.BanSao.Select(b => b.Nhan));
             // Móng và chân cột luôn bật tắt cùng nhau, để không có cảnh bu lông neo lơ lửng. Góc nhìn ngoài nhà và trong nhà tắt cả hai cho cọc không lộ dưới sân.
             string[] ngam = { "Móng", NhanChanCot };
-            void Them(string ten, Diem3 mat, Diem3 dich, double fov, params string[] an) => _c.GocNhin.Add(new GocNhinSk(ten, mat, dich, fov, an.Where(nhan.Contains).ToArray(), Array.Empty<string>()));
+            void Them(string ten, Diem3 mat, Diem3 dich, double fov, params string[] an) => _c.GocNhin.Add(new GocNhinSk(ten, mat, dich, fov, an.Append(NhanCoc).Where(nhan.Contains).ToArray(), Array.Empty<string>()));
             // Khoảng lùi để thấy trọn mặt tiền rộng W với góc mở ngang chừng 1,6 lần góc mở đứng.
             double lui = Math.Max(26000, W * 0.95);
             Them("1 Mặt tiền", P(W * 0.5, -lui, H * 0.75), P(W * 0.5, 0, H * 0.4), 40, ngam);

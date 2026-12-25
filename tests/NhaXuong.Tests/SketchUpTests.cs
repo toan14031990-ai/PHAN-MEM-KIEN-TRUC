@@ -349,10 +349,12 @@ namespace NhaXuong.Tests
             for (int i = 0; i < 36; i++) Assert.True(DungCanh.ThayTron(q, i / 36.0, nha), $"góc {i * 10}: nhà ra ngoài khung hình");
             Assert.True((q.Mat(0) - q.Mat(1)).DoDai < 1);
             // Mỗi tag hiện ở đúng một bước; hết các bước thì chỉ còn phần chìm và hình cắt là tắt.
-            var tag = c.BanSao.Select(b => b.Nhan).Distinct().Where(t => !c.NhanTatSan.Contains(t)).ToList();
+            var tag = c.BanSao.Select(b => b.Nhan).Distinct().Where(t => t != "Cọc" && !c.NhanTatSan.Contains(t)).ToList();
             var them = c.BuocDung.SelectMany(b => b.Them).ToList();
             Assert.Equal(tag.OrderBy(t => t, StringComparer.Ordinal), them.OrderBy(t => t, StringComparer.Ordinal));
-            Assert.All(c.BuocDung.SelectMany(b => b.Bot), t => Assert.True(t is "Móng" or "Chân cột, bu lông neo"));
+            Assert.All(c.BuocDung.SelectMany(b => b.Bot), t => Assert.True(t is "Móng" or "Chân cột, bu lông neo" or "Cọc"));
+            // Cọc không bao giờ hiện khi quay và ở các góc nhìn sẵn.
+            if (c.BanSao.Any(b => b.Nhan == "Cọc")) { Assert.Contains("Cọc", c.BuocDung[0].Bot); Assert.All(c.GocNhin, g => Assert.Contains("Cọc", g.AnNhan)); }
             Assert.Equal("Móng", c.BuocDung[0].Ten);
             Assert.Contains("Tôn mái", c.BuocDung[c.BuocDung.Count - (canhQuan ? 2 : 1)].Them);
             string rb = GhiRuby.Ghi(c);

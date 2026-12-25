@@ -4,7 +4,7 @@
 
 - Thực đơn Extensions > NT quay video: xoay một vòng quanh nhà 20 hoặc 40 giây, vừa xoay vừa dựng dần từ móng tới mái 60 giây (hiện dần trong 60 % đầu vòng, giống nút xoay của Revit), thêm cảnh để xuất MP4.
 - Đường quay hình bầu dục theo nhà, cả vòng luôn thấy trọn nhà trong khung 16:9. Tag mới chưa xếp bước nào thì hiện ở bước cuối.
-- Chưa chạy trong SketchUp thật, mới chạy thử mã Ruby với lớp giả lập.
+- Đã chạy thử trong SketchUp thật: xoay mượt, dựng dần đủ bước. Cọc tách tag "Cọc", tắt khi quay vì trồi sâu dưới nền. Chưa thử xuất MP4 và chưa chạy lại bản tắt cọc trong SketchUp.
 
 ## Trang trí mặt tiền (25/12/2026)
 
