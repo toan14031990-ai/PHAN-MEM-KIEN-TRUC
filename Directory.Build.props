@@ -5,7 +5,7 @@
     <ImplicitUsings>disable</ImplicitUsings>
     <TreatWarningsAsErrors>false</TreatWarningsAsErrors>
     <Deterministic>true</Deterministic>
-    <Version>0.20.1</Version>
+    <Version>0.21.0</Version>
     <Company>NhaXuong</Company>
     <Product>ARCHITECTURAL DESIGN - NT</Product>
   </PropertyGroup>
