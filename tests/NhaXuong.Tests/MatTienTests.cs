@@ -80,6 +80,30 @@ namespace NhaXuong.Tests
             Assert.DoesNotContain(DungCanh.Dung(tat).BanSao, b => b.Ten is "Khung cổng" or "Lam nhôm" or "Logo");
         }
 
+        /// <summary>Mặc định có logo NT và số điện thoại; đổi được tên, số hoặc bỏ. CAD, SketchUp, khối lượng cùng nội dung.</summary>
+        [Theory]
+        [InlineData(MauMatTien.VachKinh)]
+        [InlineData(MauMatTien.MangCheo)]
+        [InlineData(MauMatTien.KhungCong)]
+        public void Logo_NT_va_so_dien_thoai(MauMatTien kieu)
+        {
+            (MatTien Mt, CanhSketchUp C) Chay(string? ten, string? so)
+            {
+                var ct = Nha(h: 11000); ct.KienTruc ??= new KienTruc(); ct.KienTruc.MauMatTien = kieu; ct.KienTruc.ChuMatTien = ten; ct.KienTruc.SdtMatTien = so;
+                var m = Dung(DocGhiMoHinh.DocChuoi(JsonTuyChon.Ghi(ct)).CongTrinh!); return (MatTien.Dung(m, Chuan)!, DungCanh.Dung(m));
+            }
+            string? Kl(MatTien t) => t.KhoiLuong().Where(q => q.MoTa.Contains("logo")).Select(q => q.DienGiai).SingleOrDefault();
+            var (mt, c) = Chay(null, null);
+            Assert.Contains("logo NT, SĐT: 0968 914 390", Kl(mt));
+            var b = Assert.Single(c.BanSao, q => q.Ten == "Logo"); Assert.Equal(mt.HinhLogo!.CacManh.Count, b.Khuon.Khoi.Count);
+            var d = b.Khuon.Khoi.SelectMany(h => h.Mat).SelectMany(f => f.Vong).Select(b.Ra).ToList();
+            var o = mt.Logo!.Value; Assert.InRange(d.Min(p => p.Z), o.Z0 - 1, o.Z0 + o.Cao * 0.1); Assert.InRange(d.Max(p => p.Z), o.Z1 - o.Cao * 0.1, o.Z1 + 1);
+            Assert.All(mt.HinhLogo.CacManh.SelectMany(q => q.Vien), p => { Assert.InRange(p.X, -1e-6, mt.HinhLogo.TyLe + 1e-6); Assert.InRange(p.Y, -1e-6, 1 + 1e-6); });
+            Assert.Contains("chữ Cơ khí Việt Đức, khung", Kl(Chay("Cơ khí Việt Đức", null).Mt)); // tên khác thì không tự ghi số của NT
+            Assert.Contains("logo NT, khung", Kl(Chay("", "-").Mt));
+            var trong = Chay("-", "-"); Assert.Null(trong.Mt.Logo); Assert.Null(Kl(trong.Mt)); Assert.DoesNotContain(trong.C.BanSao, q => q.Ten == "Logo");
+        }
+
         [Fact]
         public void SketchUp_va_CAD_cung_vi_tri()
         {

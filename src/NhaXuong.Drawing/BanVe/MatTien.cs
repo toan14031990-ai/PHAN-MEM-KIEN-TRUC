@@ -57,6 +57,9 @@ namespace NhaXuong.Drawing.BanVe
         public List<O> Vach { get; } = new();
         /// <summary>Khung chữ logo; null = không đủ chỗ. TrongKhung: chữ sáng trên nền tối, ngược lại chữ đậm trên tường.</summary>
         public O? Logo { get; private set; }
+        /// <summary>Hình logo và số điện thoại nằm vừa khít khung <see cref="Logo"/>.</summary>
+        public ChuLogo? HinhLogo { get; private set; }
+        private static readonly double[] CaoLogo = { 2000, 1800, 1600, 1400, 1200, 1000, 900, 800, 700, 600, 500, 400 };
         public bool LogoTrongKhung { get; private set; }
 
         /// <summary>Khối lượng trang trí mặt tiền cho dự toán (mô tả kiểu dự toán, đơn vị, diễn giải, giá trị). Cùng hình với bản vẽ và SketchUp.</summary>
@@ -109,7 +112,7 @@ namespace NhaXuong.Drawing.BanVe
             if (Lam.Count > 0)
                 kq.Add(($"Cung cấp, lắp dựng lam nhôm hộp đứng {LamRong:0}x{LamSau:0} mặt tiền", "m", $"Mặt trục {Truc}: {Lam.Count} thanh, ΣL {M(Lam.Sum(o => o.Cao))}", Lam.Sum(o => o.Cao) / 1000));
             if (Logo != null)
-                kq.Add(("Gia công, lắp đặt chữ logo nổi mặt tiền", "bộ", $"Mặt trục {Truc}: khung chữ {M(Logo.Value.Rong)} × {M(Logo.Value.Cao)}", 1));
+                kq.Add(("Gia công, lắp đặt chữ logo nổi mặt tiền", "bộ", $"Mặt trục {Truc}: {HinhLogo!.NoiDung}, khung {M(Logo.Value.Rong)} × {M(Logo.Value.Cao)}", 1));
             return kq;
         }
 
@@ -155,7 +158,7 @@ namespace NhaXuong.Drawing.BanVe
             if (xe.Count > 1 && !xe.Any(q => q.O.S0 < giua && q.O.S1 > giua) && phai - trai >= Math.Max(9000, l * 0.28)) chinh = null;
 
             // Mẫu người dùng chọn; không đủ chỗ thì dùng khung cổng ở dưới.
-            var tuongO = new Mang(a, b, zSan, zXay, theoX, lo, xe.Select(q => q.O).ToList(), chinh ?? (xe.Count > 0 ? xe[0].O : null), md, DinhThap, cua.Where(q => q.Cua.VatLieu == BoTriKienTruc.VatLieuKinhMatTien).Select(q => q.O).ToList());
+            var tuongO = new Mang(a, b, zSan, zXay, theoX, lo, xe.Select(q => q.O).ToList(), chinh ?? (xe.Count > 0 ? xe[0].O : null), md, DinhThap, cua.Where(q => q.Cua.VatLieu == BoTriKienTruc.VatLieuKinhMatTien).Select(q => q.O).ToList(), ChuLogo.CachXep(m.CongTrinh.KienTruc));
             var mauChon = m.CongTrinh.KienTruc?.MauMatTien ?? MauMatTien.VachKinh;
             if (mauChon == MauMatTien.VachKinh && VachKinh(tuongO, truc, ra) is { } vk) return vk;
             if (mauChon == MauMatTien.MangCheo && MangCheo(tuongO, truc, ra) is { } mc) { mc.ThemDaiOp(a, b, zXay, cua, lo, md, DinhThap, DinhCanopy); mc.DatLogo(tuongO); return mc; }
@@ -197,26 +200,28 @@ namespace NhaXuong.Drawing.BanVe
 
             // Logo: trong khung nếu đủ cao, không thì trên mảng tường trống rộng nhất bên cạnh.
             var trong = new O(i0, i1, zCao + 300, zDinh - VienRong - 250);
-            O? Cho(double s, double z0, double z1, double rongToiDa, IReadOnlyCollection<O> tranh, double ho)
+            var cachXep = ChuLogo.CachXep(m.CongTrinh.KienTruc);
+            bool Cho(double s, double z0, double z1, double rongToiDa, IReadOnlyCollection<O> tranh, double ho, double caoMin)
             {
-                foreach (double h in new[] { 1600.0, 1400, 1200, 1000, 800, 650 })
+                var q = ChuLogo.Chon(cachXep, CaoLogo.Where(h => h >= caoMin), (h, w) =>
                 {
-                    double w = h * ChuLogo.TyLe;
-                    if (w > rongToiDa) continue;
+                    if (w > rongToiDa) return null;
                     for (double z = z1 - h; z >= z0; z -= 100)
                     {
                         var o = new O(s - w / 2, s + w / 2, z, z + h);
-                        if (!tranh.Any(q => q.Cat(o, ho))) return o;
+                        if (!tranh.Any(t => t.Cat(o, ho))) return o;
                     }
-                }
-                return null;
+                    return null;
+                });
+                if (q is not { } k) return false;
+                (mt.Logo, mt.HinhLogo) = (k.O, k.Hinh); return true;
             }
-            if (trong.Cao > 1200 && Cho((i0 + i1) / 2, trong.Z0, trong.Z1, trong.Rong - 1000, lo, 200) is { Cao: >= 800 } lg) { mt.Logo = lg; mt.LogoTrongKhung = true; }
+            if (trong.Cao > 1200 && Cho((i0 + i1) / 2, trong.Z0, trong.Z1, trong.Rong - 1000, lo, 200, 700)) mt.LogoTrongKhung = true;
             else
             {
                 var tranh = lo.Concat(mt.DaiOp).Concat(mt.Vach).Concat(caoChe).ToList();
-                mt.Logo = mep.OrderByDescending(q => q.B - q.A).Where(q => q.B - q.A > 3500)
-                    .Select(q => Cho((q.A + q.B) / 2, zXay + 1200, DinhThap(q.A, q.B) - 800, (q.B - q.A) * 0.7, tranh, 500)).FirstOrDefault(o => o != null);
+                foreach (var q in mep.OrderByDescending(q => q.B - q.A).Where(q => q.B - q.A > 3500))
+                    if (Cho((q.A + q.B) / 2, zXay + 1200, DinhThap(q.A, q.B) - 800, (q.B - q.A) * 0.7, tranh, 500, 0)) break;
             }
 
             // Lam đứng phủ phần nền còn lại của lòng khung, chừa logo và cửa sổ (chớp thông gió nằm sau lam vẫn thoáng).
@@ -288,45 +293,5 @@ namespace NhaXuong.Drawing.BanVe
 
         /// <summary>Các chân khung chạm đất.</summary>
         public IEnumerable<(double S0, double S1)> ChanDat() => new[] { -1, 1 }.Select(b => Chan(b, Khung.Z0)).Where(q => q.S1 - q.S0 > 1);
-    }
-
-    /// <summary>Hình logo giữ chỗ: biểu tượng lục giác và chữ LOGO nét tròn. Gốc ở góc dưới trái, cao 1, x sang phải khi nhìn từ ngoài.</summary>
-    public static class ChuLogo
-    {
-        private const double Net = 0.17, Rong = 0.72, Khe = 0.17, RongHinh = 0.87, KheHinh = 0.3, CaoChu = 0.72;
-        /// <summary>Bề rộng / chiều cao.</summary>
-        public const double TyLe = RongHinh + KheHinh + CaoChu * (4 * Rong + 3 * Khe) / 1.0;
-
-        /// <summary>Các mảnh đặc; Lo là lỗ trong (nếu có).</summary>
-        public static List<(List<(double X, double Y)> Vien, List<(double X, double Y)>? Lo)> Manh()
-        {
-            var kq = new List<(List<(double, double)>, List<(double, double)>?)>();
-            List<(double X, double Y)> LucGiac(double r) => Enumerable.Range(0, 6).Select(i => (RongHinh / 2 + r * Math.Cos(Math.PI * (i / 3.0 + 1 / 6.0)), 0.5 + r * Math.Sin(Math.PI * (i / 3.0 + 1 / 6.0)))).ToList();
-            kq.Add((LucGiac(0.5), LucGiac(0.36)));
-            kq.Add((LucGiac(0.2), null));
-            double x = RongHinh + KheHinh, y0 = (1 - CaoChu) / 2;
-            List<(double X, double Y)> Dat(IEnumerable<(double X, double Y)> p) { var x1 = x; return p.Select(q => (x1 + q.X * CaoChu, y0 + q.Y * CaoChu)).ToList(); }
-            void Sang() => x += (Rong + Khe) * CaoChu;
-            void ChuO() { kq.Add((Dat(BoGoc(0, 0, Rong, 1, 0.34)), Dat(BoGoc(Net, Net, Rong - Net, 1 - Net, 0.18)))); Sang(); }
-            kq.Add((Dat(new[] { (0.0, 0.0), (Rong, 0.0), (Rong, Net), (Net, Net), (Net, 1.0), (0.0, 1.0) }), null)); Sang();
-            ChuO();
-            // G: nửa ngoài như chữ O, hở bên phải, có thanh ngang giữa.
-            const double R = 0.34, r2 = 0.18, zm = 0.54;
-            var g = new List<(double, double)> { (Rong, 0.76) };
-            g.AddRange(Cung(Rong - R, 1 - R, R, Math.Asin((0.76 - (1 - R)) / R) * 180 / Math.PI, 90)); g.AddRange(Cung(R, 1 - R, R, 90, 180)); g.AddRange(Cung(R, R, R, 180, 270)); g.AddRange(Cung(Rong - R, R, R, 270, 360));
-            g.AddRange(new[] { (Rong, zm), (Rong * 0.5, zm), (Rong * 0.5, zm - Net * 0.9), (Rong - Net, zm - Net * 0.9) });
-            g.AddRange(Cung(Rong - Net - r2, Net + r2, r2, 0, -90)); g.AddRange(Cung(Net + r2, Net + r2, r2, 270, 180)); g.AddRange(Cung(Net + r2, 1 - Net - r2, r2, 180, 90)); g.AddRange(Cung(Rong - Net - r2, 1 - Net - r2, r2, 90, 0).Where(p => p.Y >= 0.76));
-            g.Add((Rong - Net, 0.76));
-            g.RemoveAt(0);
-            kq.Add((Dat(GonDiem(g)), null)); Sang();
-            ChuO();
-            return kq;
-        }
-
-        private static List<(double X, double Y)> GonDiem(List<(double X, double Y)> p) =>
-            p.Where((q, i) => { var n = p[(i + 1) % p.Count]; return Math.Abs(q.X - n.X) + Math.Abs(q.Y - n.Y) > 1e-3; }).ToList();
-        private static IEnumerable<(double X, double Y)> Cung(double x, double y, double r, double a, double b) => Enumerable.Range(0, 7).Select(i => { double g = (a + (b - a) * i / 6) * Math.PI / 180; return (x + r * Math.Cos(g), y + r * Math.Sin(g)); });
-        private static List<(double X, double Y)> BoGoc(double x0, double y0, double x1, double y1, double r) =>
-            GonDiem(Cung(x1 - r, y1 - r, r, 0, 90).Concat(Cung(x0 + r, y1 - r, r, 90, 180)).Concat(Cung(x0 + r, y0 + r, r, 180, 270)).Concat(Cung(x1 - r, y0 + r, r, 270, 360)).ToList());
     }
 }

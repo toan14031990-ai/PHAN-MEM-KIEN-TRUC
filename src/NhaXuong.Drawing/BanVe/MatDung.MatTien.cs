@@ -102,12 +102,12 @@ namespace NhaXuong.Drawing.BanVe
 
         private void VeLogo()
         {
-            if (_mt?.Logo is not { } g) return;
+            if (_mt is not { Logo: { } g, HinhLogo: { } chu }) return;
             var h = H(g);
-            foreach (var (vien, trong) in ChuLogo.Manh())
+            foreach (var (vien, lo) in chu.CacManh)
             {
                 DaTuyen("KT-MD-KHUNG", vien.Select(p => P(h.XMin + p.X * h.Cao, h.YMin + p.Y * h.Cao)), true);
-                if (trong != null) DaTuyen("KT-MD-KHUNG", trong.Select(p => P(h.XMin + p.X * h.Cao, h.YMin + p.Y * h.Cao)), true);
+                foreach (var trong in lo) DaTuyen("KT-MD-KHUNG", trong.Select(p => P(h.XMin + p.X * h.Cao, h.YMin + p.Y * h.Cao)), true);
             }
         }
 

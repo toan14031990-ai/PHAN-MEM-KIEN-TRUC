@@ -1079,6 +1079,16 @@
    "donVi": "",
    "goiY": "Ghi tên màu: xanh lá, xanh dương, đỏ, cam… Trống: mẫu 1 xanh lá, mẫu 2 và 3 xanh dương."
   },
+  "kienTruc.chuMatTien": {
+   "nhan": "Logo, tên trên mặt tiền",
+   "donVi": "",
+   "goiY": "Trống: logo NT. Ghi tên công ty thì thay logo NT. Ghi dấu - để bỏ."
+  },
+  "kienTruc.sdtMatTien": {
+   "nhan": "Số điện thoại trên mặt tiền",
+   "donVi": "",
+   "goiY": "Trống: 0968 914 390 khi dùng logo NT, không ghi khi đã đổi tên khác. Ghi dấu - để bỏ."
+  },
   "kienTruc.canhQuan": {
    "nhan": "Cảnh quan quanh nhà trong SketchUp",
    "donVi": "",
@@ -2450,6 +2460,7 @@
      { "nhan": "Tường chắn mái", "ngan": "cao", "o": ["kienTruc.mai.tuongChanMai", "kienTruc.mai.caoTuongChanMai"] },
      { "nhan": "Mặt tiền", "o": ["kienTruc.trangTriMatTien"] },
      { "nhan": "Màu viền mặt tiền", "o": ["kienTruc.mauVienMatTien"] },
+     { "nhan": "Logo / số điện thoại mặt tiền", "ngan": "/", "o": ["kienTruc.chuMatTien", "kienTruc.sdtMatTien"] },
      { "nhan": "Tường dọc nhà hai màu xen kẽ", "o": ["kienTruc.tuongXenKe"] },
      { "nhan": "Màu mảng sáng / mảng đậm", "ngan": "/", "o": ["kienTruc.mauTuongSang", "kienTruc.mauTuongDam"] },
      { "nhan": "Cảnh quan quanh nhà trong SketchUp", "o": ["kienTruc.canhQuan"] }

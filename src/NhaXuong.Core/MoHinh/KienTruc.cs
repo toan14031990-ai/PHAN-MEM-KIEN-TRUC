@@ -41,6 +41,10 @@ namespace NhaXuong.Core.MoHinh
         public MauMatTien MauMatTien { get; set; }
         /// <summary>Tên màu viền, khung mặt tiền (xanh lá, xanh dương, đỏ, cam…). Bỏ trống thì theo bộ phối màu.</summary>
         public string? MauVienMatTien { get; set; }
+        /// <summary>Tên trên mặt tiền. Bỏ trống = logo NT; "-" = không có.</summary>
+        public string? ChuMatTien { get; set; }
+        /// <summary>Số điện thoại trên mặt tiền. Bỏ trống = số của NT khi dùng logo NT; "-" = không có.</summary>
+        public string? SdtMatTien { get; set; }
         /// <summary>Mô hình SketchUp có thêm đường, cây, tường rào, xe, người quanh nhà để quay hình. Mặc định không, chỉ có xưởng.</summary>
         public bool CanhQuan { get; set; }
         /// <summary>Tấm tường dọc nhà phối hai màu xen kẽ theo bước cột. Bỏ trống = có.</summary>

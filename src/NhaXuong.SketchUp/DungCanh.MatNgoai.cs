@@ -14,7 +14,6 @@ namespace NhaXuong.SketchUp
     public sealed partial class DungCanh
     {
         /// <summary>Nửa bề rộng logo so với chiều cao.</summary>
-        private const double NuaLogo = ChuLogo.TyLe / 2 + 0.05;
         private const string NhanOp = "Ốp mặt ngoài";
         /// <summary>Độ nhô khỏi mặt tôn: phủ kín sóng cao 25; ba lớp khác nhau để chỗ chồng nhau không trùng mặt.</summary>
         private const double NhoDai = 40, NhoNhan = 60, NhoDiem = 85;
@@ -151,34 +150,33 @@ namespace NhaXuong.SketchUp
                 if (Math.Abs(dx * _raTien.X + dy * _raTien.Y) < 1000) can.Add((s - c.Dai / 2, s + c.Dai / 2, c.ZDay + _chuan.MatDung.CanopyCao));
             }
             double Trong(double nua) => w.ZDinh(giua - nua) - 600 - can.Where(q => q.S1 > giua - nua && q.S0 < giua + nua).Select(q => q.Z1).DefaultIfEmpty(w.ZChan).Max();
-            double cao = 0;
-            foreach (double h in new[] { 1800.0, 1500, 1200, 900, 700, 500 })
-                if (h * NuaLogo + 200 < l / 2 && Trong(h * NuaLogo) > h * 1.25) { cao = h; break; }
+            var chon = ChuLogo.Chon(ChuLogo.CachXep(_m.CongTrinh.KienTruc), new[] { 1800.0, 1500, 1200, 900, 700, 500 }, (h, b) => b / 2 + 0.05 * h + 200 < l / 2 && Trong(b / 2 + 0.05 * h) > h * 1.25 ? new MatTien.O(0, b, 0, h) : null);
+            double cao = chon?.O.Cao ?? 0, nua = chon is { } cn ? cn.O.Rong / 2 + 0.05 * cao : 0;
             bool lon = w.Nhom == NhomPhanTu.TuongTam;
-            double s0 = giua - Math.Max(l * 0.17, cao * NuaLogo + 700), s1 = l - s0;
+            double s0 = giua - Math.Max(l * 0.17, nua + 700), s1 = l - s0;
             for (int i = 0; i < 4; i++)
                 foreach (var q in w.Lo) { if (q.S0 < s0 + 300 && q.S1 > s0 - 300) s0 = q.S0 - 400; if (q.S0 < s1 + 300 && q.S1 > s1 - 300) s1 = q.S1 + 400; }
             if (lon && s0 > 0 && s1 < l) Op(w, s0, s1, _ => w.ZChan, w.ZDinh, NhoNhan, VlNhan, "Mảng nhấn mặt tiền");
-            if (cao <= 0) return;
-            double day = w.ZDinh(giua - cao * NuaLogo) - 600 - Trong(cao * NuaLogo), z = day + (Trong(cao * NuaLogo) - cao) / 2;
+            if (chon is not { } lg) return;
+            double day = w.ZDinh(giua - nua) - 600 - Trong(nua), z = day + (Trong(nua) - cao) / 2;
             var ra = new Diem3(-w.PhapTuyenTrong.X, -w.PhapTuyenTrong.Y, 0).DonVi; var p = w.Dau + w.Huong * giua;
             var k = new KhuonSk { Ten = TenLogo, MoTa = MoTaLogo };
-            VeLogo(k, lon ? VlLogo : VlDiem, cao);
+            VeLogo(k, lon ? VlLogo : VlDiem, cao, lg.Hinh);
             _c.Dat(_c.Gop(k), NhanOp, "Logo", new Diem3(p.X, p.Y, z) + ra * (w.Day / 2 + (lon ? NhoNhan : 0)), Diem3.TrucZ.Cheo(ra), -ra);
         }
 
-        /// <summary>Logo giữ chỗ cao <paramref name="h"/>, căn giữa; x sang phải khi nhìn từ ngoài, chữ nổi về phía −y.</summary>
-        private static void VeLogo(KhuonSk k, string vl, double h)
+        /// <summary>Logo và số điện thoại, cả cụm cao <paramref name="h"/>, căn giữa; x sang phải khi nhìn từ ngoài, chữ nổi về phía −y.</summary>
+        private static void VeLogo(KhuonSk k, string vl, double h, ChuLogo chu)
         {
-            double x0 = -h * ChuLogo.TyLe / 2;
-            foreach (var (vien, lo) in ChuLogo.Manh())
+            double x0 = -h * chu.TyLe / 2;
+            foreach (var (vien, lo) in chu.CacManh)
             {
                 Diem3[] V(List<(double X, double Y)> d) => d.Select(q => new Diem3(x0 + q.X * h, 0, q.Y * h)).ToArray();
-                k.Khoi.Add(CanhSketchUp.Keo("Logo", vl, V(vien), new Diem3(0, -80, 0), lo == null ? null : new[] { (IEnumerable<Diem3>)V(lo) }));
+                k.Khoi.Add(CanhSketchUp.Keo("Logo", vl, V(vien), new Diem3(0, -80, 0), lo.Select(v => (IEnumerable<Diem3>)V(v))));
             }
         }
 
-        private const string TenLogo = "Logo mặt tiền (thay bằng logo công ty)", MoTaLogo = "Mở component này, xoá chữ và chèn logo thật; gốc ở giữa chân chữ, trên mặt tấm ốp.";
+        private const string TenLogo = "Logo và số điện thoại mặt tiền", MoTaLogo = "Đổi hoặc bỏ ở trang gọn của phần mềm, hoặc sửa thẳng trong component này; gốc ở giữa chân chữ, trên mặt tường.";
 
         /// <summary>Khung cổng, lam nhôm, dải ốp, vạch màu, logo theo <see cref="MatTien"/>.</summary>
         private void VeMatTien(MatTien mt, List<Tuong3D> tuong)
@@ -241,9 +239,9 @@ namespace NhaXuong.SketchUp
                 var kl = _c.Lay($"LAMTIEN|{l.Cao:0.#}", () => { var g = new KhuonSk { Ten = $"Lam nhôm {MatTien.LamRong:0}x{MatTien.LamSau:0} dài {l.Cao:0}" }; g.Khoi.Add(Hop("Lam", VlLam, -MatTien.LamRong / 2, -MatTien.LamSau, 0, MatTien.LamRong / 2, 0, l.Cao)); return g; });
                 _c.Dat(kl, NhanOp, "Lam nhôm", P((l.S0 + l.S1) / 2, mTam + NhoNhan, l.Z0), phai, -ra);
             }
-            if (mt.Logo is not { } lg) return;
+            if (mt is not { Logo: { } lg, HinhLogo: { } chu }) return;
             var klg = new KhuonSk { Ten = TenLogo, MoTa = MoTaLogo };
-            VeLogo(klg, mt.LogoTrongKhung ? VlLogo : VlDiem, lg.Cao);
+            VeLogo(klg, mt.LogoTrongKhung ? VlLogo : VlDiem, lg.Cao, chu);
             _c.Dat(_c.Gop(klg), NhanOp, "Logo", P((lg.S0 + lg.S1) / 2, mTam + (mt.LogoTrongKhung ? NhoNhan : 25), lg.Z0), phai, -ra);
         }
     }
