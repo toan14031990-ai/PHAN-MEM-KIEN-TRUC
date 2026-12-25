@@ -81,6 +81,7 @@ namespace NhaXuong.Drawing.BanVe
                 U0 = Math.Min(U0, Math.Min(US(dx.Y0), US(dx.Y1)));
                 U1 = Math.Max(U1, Math.Max(US(dx.Y0), US(dx.Y1)));
             }
+            foreach (var r in RamCat) { U0 = Math.Min(U0, US(S(r.Bien[2]))); U1 = Math.Max(U1, US(S(r.Bien[2]))); }
             Z0 = -SauMong;
             _mepNha = (Math.Min(US(S0), US(S1)), Math.Max(US(S0), US(S1)));
             Z1 = new[] { mai.DinhMai, mai.CuaTroi.Select(c => c.ZDinh).DefaultIfEmpty(0).Max(), mai.Moc(TenCaoDo.DinhSeno)?.CaoDo ?? 0 }.Max();
@@ -123,8 +124,9 @@ namespace NhaXuong.Drawing.BanVe
                 }
             }
             ChuanBiBuongThang();
+            ChuanBiThangCat();
             ChuanBiVachCat();
-            ChuanBiPhuKienBen(_mepNha!.Value.A, _mepNha.Value.B, p => PhiaSau(T(p)));
+            ChuanBiPhuKienBen(_mepNha!.Value.A, _mepNha.Value.B, p => PhiaSau(T(p)) || KT.Cua.Any(c => c.LaCuaXe && (c.Tam - p).DoDai < 3000 && Math.Abs(T(c.Tam) - _cat) < c.Rong / 2));
             // Chỉ giữ tường nhìn thấy gần nhất (tường bao phía sau).
             Hop TuongHop(TuongCat tc) => new(Math.Min(US(tc.SA), US(tc.SB)), San, Math.Max(US(tc.SA), US(tc.SB)), tc.ZTren);
 
@@ -282,7 +284,7 @@ namespace NhaXuong.Drawing.BanVe
         private void ChuanBiVachCat()
         {
             var vpNgoai = VpNgoai is null ? null : VanPhongCat;
-            foreach (var w in KT.Tuong.Where(w => w.Loai is LoaiTuong.VanPhong or LoaiTuong.VachNgan && !w.Ma.StartsWith("VT-", StringComparison.Ordinal)))
+            foreach (var w in KT.Tuong.Where(w => w.Loai is LoaiTuong.VanPhong or LoaiTuong.VachNgan && (!w.Ma.StartsWith("VT-", StringComparison.Ordinal) || LaVachBuongCat(w))))
             {
                 if (_ngang ? !w.Ngang : w.Ngang) continue;
                 double sTim = _ngang ? w.Dau.Y : w.Dau.X;
@@ -291,6 +293,9 @@ namespace NhaXuong.Drawing.BanVe
                 if (_cat < Math.Min(ta, tb) - 1 || _cat > Math.Max(ta, tb) + 1) continue;
                 double ua = Math.Min(US(sTim - w.Day / 2), US(sTim + w.Day / 2)), ub = Math.Max(US(sTim - w.Day / 2), US(sTim + w.Day / 2));
                 double z0 = CotTang(w.TangTu), z1 = Math.Min(z0 + w.CaoXay, Mai.Zt(_ngang ? sTim : _cat));
+                // Vách nằm đúng dưới kèo thì dừng ở đáy kèo (và bản đế, vữa đệm trên đầu cột).
+                if (!_ngang && (KeoThep ? XKhung : Luoi.TrucNgangChinh.Select(t => t.ToaDo).ToList()).Any(x => Math.Abs(x - sTim) < (w.Day + Mai.KetCau.KeoB) / 2))
+                    z1 = Math.Min(z1, ZDuoiKeo(_cat) - (KeoTrenCot ? DayDe + DayVua : 0));
                 if (z1 <= z0 + 1) continue;
                 double tham = w.ThamSo(DiemCat(sTim));
                 var lo = KT.Cua.Where(c => c.Tuong == w && Math.Abs(c.T - tham) < c.Rong / 2)
@@ -306,7 +311,7 @@ namespace NhaXuong.Drawing.BanVe
                 var vung = DaGiac.TuHop(new Hop(ua, z0, ub, z1));
                 // Sàn văn phòng đi qua tường đã tô bê tông: khoét để không chồng hatch.
                 var loSan = new List<Hop>(lo);
-                if (w.TangDen > w.TangTu)
+                if (w.TangDen > w.TangTu && !w.Ma.StartsWith("VT-", StringComparison.Ordinal)) // lỗ sàn buồng thang đã trừ hết bề dày vách
                     for (int t = w.TangTu + 1; t <= w.TangDen + 1; t++) loSan.Add(new Hop(ua - 1, CotTang(t) - 120, ub + 1, CotTang(t)));
                 int dau = _to.ThucThe.Count;
                 if (w.LaXay) ToVung("KT-MC-HATCH", vung, loSan, MauToMau.GachCheo, BuocHatchGach);
@@ -500,7 +505,7 @@ namespace NhaXuong.Drawing.BanVe
             {
                 var t = P(d.X, d.Y + cao);
                 var hop = new Hop(t.X - r, t.Y - r, t.X + r + 1.3 * _s, t.Y + r);
-                if (_daDat.Any(h => h.Cat(hop.No(0.5 * _s))) || _cuaThay.Any(c => c.Hop.Cat(hop.No(0.8 * _s))) || _buongThay.Any(b => b.Cat(hop))) continue;
+                if (_daDat.Any(h => h.Cat(hop.No(0.5 * _s))) || _cuaThay.Any(c => c.Hop.Cat(hop.No(0.8 * _s))) || _buongThay.Concat(LongBuongCat).Any(b => b.Cat(hop))) continue;
                 DaTuyen("KT-KYHIEU-LOP", new[] { P(t.X, t.Y + r), P(t.X + r, t.Y), P(t.X, t.Y - r), P(t.X - r, t.Y) }, true);
                 double w = 0.35 * _s, a = 0.55 * r, m = t.X + r + 0.9 * _s;
                 _to.Them(new ToMau("KT-MC-DIA", new[] { P(m + w, t.Y), P(m - a + w, t.Y + a), P(m - a - w, t.Y + a), P(m - w, t.Y) }, MauToMau.Dac));
@@ -515,6 +520,7 @@ namespace NhaXuong.Drawing.BanVe
 
         private void VeKyHieuLopVaChu(double ua, double ub)
         {
+            if (_tc.Gon) return;
             var mai = Mai; double rong = ub - ua;
             var cotU = _truc.Select(t => t.U).ToList();
             // Chỗ đặt: giữa các bước trục, tránh thân cột; mỗi tầng lệch nhau để không thẳng hàng.
@@ -536,7 +542,7 @@ namespace NhaXuong.Drawing.BanVe
                 {
                     var c = new Chu { Lop = "KT-CHU", NoiDung = "XƯỞNG SẢN XUẤT", ViTri = P(Cho(f, 9).DefaultIfEmpty(ua + rong * f).First(), san[i] + (tren - san[i]) * k), ChieuCao = Co(2.2) * _s, CanLe = CanLe.Giua, KieuChu = "NX_GHICHU" };
                     var h = DoDacChu.HopBao(c).No(1.5 * _s);
-                    if (_daDat.Any(o => o.Cat(h)) || _cuaThay.Any(o => o.Hop.Cat(h)) || _buongThay.Any(o => o.Cat(h))) continue;
+                    if (_daDat.Any(o => o.Cat(h)) || _cuaThay.Any(o => o.Hop.Cat(h)) || _buongThay.Concat(LongBuongCat).Any(o => o.Cat(h))) continue;
                     Them(c); break;
                 }
             }
@@ -606,6 +612,8 @@ namespace NhaXuong.Drawing.BanVe
             VeVanPhong();
             VeTuongVpCat();
             VeVachCat();
+            VeRamCat();
+            VeThangCat();
             VeSanXuong(uTrongTrai, uTrongPhai);
             VeKyHieuLopVaChu(uTrongTrai, uTrongPhai);
         }
@@ -653,7 +661,7 @@ namespace NhaXuong.Drawing.BanVe
                 double a = Math.Min(US(sa), US(sb)), b = Math.Max(US(sa), US(sb));
                 a = Math.Max(a, _tuongCat.Count > 0 ? _tuongCat.Min(w => Math.Max(US(w.SA), US(w.SB))) : a);
                 b = Math.Min(b, _tuongCat.Count > 1 ? _tuongCat.Max(w => Math.Min(US(w.SA), US(w.SB))) : b);
-                var lo = _cuaThay.Select(c => c.Hop).Concat(_buongThay).Where(h => h.YMin < z && h.YMax > z).OrderBy(h => h.XMin).ToList();
+                var lo = _cuaThay.Select(c => c.Hop).Concat(_buongThay).Concat(BuongCheSau).Where(h => h.YMin < z && h.YMax > z).OrderBy(h => h.XMin).ToList();
                 double u = a;
                 foreach (var h in lo) { if (h.XMin > u) Duong("KT-MC-THAY", P(u, z), P(h.XMin, z)); u = Math.Max(u, h.XMax); }
                 if (b > u) Duong("KT-MC-THAY", P(u, z), P(b, z));
@@ -671,6 +679,7 @@ namespace NhaXuong.Drawing.BanVe
             foreach (var c in _cot)
             {
                 double a = US(c.SA), b = US(c.SB);
+                if (KT.NhieuTang != null && BuongCheSau.Any(h => (a + b) / 2 > h.XMin && (a + b) / 2 < h.XMax)) continue; // khuất sau vách buồng thang
                 if (KeoTrenCot && _ngang) VeCotBeTong(a, b, c.Z1, CacDoc.FirstOrDefault(d => d.TaiBien && c.SA <= d.YThap + 1 && c.SB >= d.YThap - 1));
                 else if (KT.NhieuTang != null) VeCotBeTong(a, b, _ngang ? mai.Zt(Kep((c.SA + c.SB) / 2)) : c.Z1, null);
                 else if (_ngang)
@@ -709,9 +718,10 @@ namespace NhaXuong.Drawing.BanVe
                 double zt = mai.Zt(Kep(_cat)), zd = ZDuoiKeo(_cat);
                 foreach (var x in KeoThep ? XKhung : Luoi.TrucNgangChinh.Select(t => t.ToaDo).ToList())
                 {
-                    if (_tuongCat.Any(w => x > w.SA - kc.KeoB && x < w.SB + kc.KeoB)) continue;
+                    // Bỏ kèo chỉ khi cánh kèo lấn vào tường; kèo đầu hồi áp sát tường vẫn vẽ.
+                    if (_tuongCat.Any(w => x > w.SA - kc.KeoB / 2 + 1 && x < w.SB + kc.KeoB / 2 - 1)) continue;
                     var p = DaGiac.TuHop(new Hop(US(x) - kc.KeoB / 2, zd, US(x) + kc.KeoB / 2, zt));
-                    if (KeoThep) { VeKeoChuI(US(x), zd, zt, KeoTrenCot ? 500 * Math.Min(1, CacDoc.Select(d => d.K).DefaultIfEmpty(1).Max()) : kc.KeoB);
+                    if (KeoThep) { VeKeoChuI(US(x), zd, zt, KeoTrenCot ? Math.Min(500 * Math.Min(1, CacDoc.Select(d => d.K).DefaultIfEmpty(1).Max()), 2 * Math.Min(x, Luoi.ChieuDai - x)) : kc.KeoB);
                         if (KeoTrenCot && _cot.Any(c => x > c.SA && x < c.SB))
                         {
                             // Bản đế, vữa đệm, bu lông neo trên đầu cột.
@@ -739,6 +749,7 @@ namespace NhaXuong.Drawing.BanVe
                 double zTren = ct?.ZVai ?? (_cot.Count > 0 ? _cot.Min(c => c.Z1) : mai.CaoDoDinhCot);
                 foreach (var (a, b) in KhoangGiang())
                 {
+                    if (BuongCheSau.Any(h => Math.Min(h.XMax, Math.Max(US(a), US(b))) - Math.Max(h.XMin, Math.Min(US(a), US(b))) > 0.5 * Math.Abs(b - a))) continue; // vách buồng thang che gần hết khoang
                     var ca = _cot.Where(c => Math.Abs((c.SA + c.SB) / 2 - a) < 1).Select(c => c.SB).DefaultIfEmpty(a).First();
                     var cb = _cot.Where(c => Math.Abs((c.SA + c.SB) / 2 - b) < 1).Select(c => c.SA).DefaultIfEmpty(b).First();
                     double z0 = 300, z1 = zTren - 200;
@@ -979,7 +990,7 @@ namespace NhaXuong.Drawing.BanVe
             _to.Them(new ToMau("KT-MC-HATCH", bien, MauToMau.BeTong));
         }
 
-        private List<double> XKhung => _m.Cot.Where(c => c.Loai is LoaiCot.Bien or LoaiCot.Giua).Select(c => Math.Round(c.X)).Distinct().OrderBy(x => x).ToList();
+        private List<double> XKhung => _m.Cot.Where(c => c.Loai is LoaiCot.Bien or LoaiCot.Giua).Select(c => Math.Round(c.XKhung)).Distinct().OrderBy(x => x).ToList();
 
         /// <summary>
         /// Dầm sàn bị cắt dưới bản sàn (đáy sàn zDay). Dầm chính nằm trong khung ngang (trục ngang), dầm phụ dọc nhà:

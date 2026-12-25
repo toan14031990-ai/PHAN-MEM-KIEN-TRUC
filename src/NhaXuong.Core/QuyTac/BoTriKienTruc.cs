@@ -64,11 +64,14 @@ namespace NhaXuong.Core.QuyTac
             DungVachNgan();
             DungKhuVeSinh();
             DungNhieuTangTruocCua();
+            if (!_dungThu) DungVeSinhTheoNguoi();
+            else foreach (var k in _khuThu) { _kq.KhuVeSinh.Add(k); _khuWc.Add((k.X0, k.Y0, k.X1, k.Y1)); }
             if (vp != null) DungVanPhong(vp);
             DatCuaKhaiBao();
             bool tuDong = _kt.TuDongBoTriCua ?? _kt.Cua.Count == 0;
             if (tuDong) TuDongBoTriCua();
             LapCuaSoNhieuTang();
+            ThongGioWc();
             ChieuSangBuongThang();
             DungMai();
             CaoTuongThuHoi();
@@ -79,12 +82,12 @@ namespace NhaXuong.Core.QuyTac
             KiemTraCua();
             KiemTraCuaVuotTuong();
             DungNen();
-            DungKyHieu();
             DungOpTrangTri();
             TinhDienTichPhong();
             BoTriThietBiVeSinh();
             DungCauThang();
             DungThangNhieuTang();
+            DungKyHieu(); // sau cùng: đường cắt chọn theo chỗ thang, cửa cuốn
         }
 
         // ───────────────────────────── tường bao ─────────────────────────────
@@ -113,6 +116,14 @@ namespace NhaXuong.Core.QuyTac
         private void DungTuongBao()
         {
             var macDinh = new TuongBaoKhaiBao { PhanXay = _q.TuongBaoMacDinh.PhanXay, PhanTren = _q.TuongBaoMacDinh.PhanTren };
+            var chung = CaoTuong;
+            if (chung.DayTuongBao is double dayBao && dayBao > 0)
+                macDinh.PhanXay = new TuongXayKhaiBao { Cao = macDinh.PhanXay.Cao, Day = dayBao, VatLieu = macDinh.PhanXay.VatLieu, MaMau = macDinh.PhanXay.MaMau };
+            if (chung.TamTuongBao != null || chung.DayTamTuongBao != null)
+            {
+                var cu = macDinh.PhanTren; var loai = chung.TamTuongBao ?? cu.Loai;
+                macDinh.PhanTren = new TamBaoCheKhaiBao { Loai = loai, Day = chung.DayTamTuongBao ?? (loai == cu.Loai ? cu.Day : TamBaoCheKhaiBao.DayMacDinh(loai)), MaMau = cu.MaMau };
+            }
             // Chiều dày mặc định không vượt khoảng mép ngoài bao che đến trục, để tường không lấn vào cột.
             if (bc >= 100 && macDinh.PhanXay.Day > bc)
                 macDinh.PhanXay = new TuongXayKhaiBao { Cao = macDinh.PhanXay.Cao, Day = bc, VatLieu = macDinh.PhanXay.VatLieu };

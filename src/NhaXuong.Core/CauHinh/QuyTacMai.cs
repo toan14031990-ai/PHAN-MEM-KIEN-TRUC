@@ -9,9 +9,8 @@ namespace NhaXuong.Core.CauHinh
     public sealed class QuyTacMai
     {
         public DangMai DangMotNhip { get; set; } = DangMai.HaiMaiDoc;
-        public DangMai DangNhieuNhip { get; set; } = DangMai.NhieuNhipMangXoiGiua;
-        /// <summary>Nhà nhiều nhịp rộng tới mức này (mm) thì mặc định dùng một mái hai dốc trùm cả nhà, không có máng xối giữa.</summary>
-        public double RongHaiMaiDocToiDa { get; set; } = 36000;
+        /// <summary>Nhà nhiều nhịp mặc định cũng một nóc giữa nhà, dốc về hai bên. Muốn mỗi nhịp một nóc thì chọn ở <c>kienTruc.mai.dang</c>.</summary>
+        public DangMai DangNhieuNhip { get; set; } = DangMai.HaiMaiDoc;
         public KieuDiemMai DiemMai { get; set; } = KieuDiemMai.VuonMai;
         public double VuonMai { get; set; } = 300;
         public double VuonMaiHoi { get; set; } = 200;

@@ -363,7 +363,7 @@ namespace NhaXuong.Core.KetCau
                     t.CanhCoc = coc.Canh; t.DaiCoc = coc.ChieuDai; t.Coc = dsCoc2;
                     t.Bx = Math.Max(t.Bx, bx2); t.By = Math.Max(t.By, by2);
                     if (m.H > 0) t.H = Math.Max(t.H, m.H.Value);
-                    t.CanCu = $"đài ghép {t.CotTren.Count} cột: {m.SoCoc} cọc/cột theo thiết kế (ketCau.mong[{i}]) × {t.CotTren.Count} = {nGhep} cọc – kỹ sư kiểm tra đài ghép";
+                    t.CanCu = $"đài ghép {t.CotTren.Count} cột: {m.SoCoc} cọc/cột theo thiết kế (ketCau.mong[{i}]) × {t.CotTren.Count} = {nGhep} cọc{(dsCoc2.Count != nGhep ? $", xếp hàng đều thành {dsCoc2.Count} cọc" : "")} – kỹ sư kiểm tra đài ghép";
                     t.DaThietKe = true;
                 }
                 else t.CanCu += $"; móng ghép {t.CotTren.Count} cột giữ kích thước sơ bộ (thiết kế ketCau.mong[{i}] cho một cột)";

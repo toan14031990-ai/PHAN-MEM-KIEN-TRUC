@@ -82,6 +82,7 @@ namespace NhaXuong.Tests
         {
             var ct = TroGiup.XuongThep(30000, 10, 6000);
             ct.KhoiNha.Nhip = new List<double> { 30000, 30000 };
+            VoiMai(ct, new MaiKhaiBaoKt { Dang = DangMai.NhieuNhipMangXoiGiua });
             var kq = Dung(ct);
             Assert.True(kq.ThanhCong, string.Join("\n", kq.ThongBao));
             var m = kq.MoHinh!.KienTruc.Mai;
@@ -376,7 +377,11 @@ namespace NhaXuong.Tests
             int cuaXe = m.KienTruc.Cua.Count(x => x.LaCuaXe && x.Tang == 1);
             Assert.Equal(cuaXe, PhuKienMau.Canopy(m, c).Count);
             Assert.Equal(cuaXe, mai.ThucThe.OfType<DaTuyen>().Count(d => d.Lop == "KT-CANOPY" && d.Kin));
-            Assert.Contains(mai.ThucThe, t => t.Lop == "KT-THANGSAT");
+            // Thang lên mái là block ở mọi tờ, không có nét rời.
+            Assert.Contains(mai.ThucThe.OfType<ChenKhoi>(), k => k.TenKhoi == "NX_THANGMAI_MB");
+            Assert.Contains(ds, to => to.ThucThe.OfType<ChenKhoi>().Any(k => k.TenKhoi.StartsWith("NX_THANGMAI_DUNG_")));
+            Assert.Contains(ds, to => to.ThucThe.OfType<ChenKhoi>().Any(k => k.TenKhoi.StartsWith("NX_THANGMAI_BEN_")));
+            Assert.All(ds, to => Assert.DoesNotContain(to.ThucThe, t => t.Lop == "KT-THANGSAT" && t is not ChenKhoi));
             Assert.Contains(mai.ThucThe.OfType<Chu>(), x => x.NoiDung.StartsWith("ỐNG THOÁT NƯỚC MÁI"));
             var maCua = m.KienTruc.Cua.Select(x => x.Ma).ToHashSet();
             var tieuDe = new[] { "TƯỜNG TÔN", "TƯỜNG XÂY GẠCH, CAO 1500MM" };
@@ -434,7 +439,10 @@ namespace NhaXuong.Tests
             Assert.Equal(2, Dem("NX_XAGO_BIEN"));
             Assert.InRange(Dem("NX_XAGO_Z"), 24, 28);
             double zSan = m.KienTruc.NhieuTang!.San[0].Z;
-            Assert.Contains(to.ThucThe.OfType<ToMau>(), h => h.Mau == MauToMau.BeTong && Hop.BaoQuanh(h.Bien) is var b && Math.Abs(b.YMax - zSan) < 1 && b.Rong > 30000);
+            Assert.Contains(to.ThucThe.OfType<ToMau>(), h => h.Mau == MauToMau.BeTong && Hop.BaoQuanh(h.Bien) is var b && Math.Abs(b.YMax - zSan) < 1 && b.Rong > 25000);
+            // Mặt cắt đi qua buồng thang: có vế, chiếu nghỉ tô bê tông nằm giữa các sàn, trong phạm vi buồng.
+            var buong = m.KienTruc.NhieuTang.Buong.Single(b => !b.LaThangMay && m.KienTruc.MatCat[i].ToaDo > b.X0 && m.KienTruc.MatCat[i].ToaDo < b.X1);
+            Assert.True(to.ThucThe.OfType<ToMau>().Count(h => h.Mau == MauToMau.BeTong && Hop.BaoQuanh(h.Bien) is var b && b.YMin > -1 && b.YMax < zSan - 1 && b.Rong < buong.Y1 - buong.Y0) >= 2);
             Assert.DoesNotContain(to.ThucThe.OfType<DaTuyen>(), d => d.Lop.StartsWith("KT-MD-CUA"));
             Assert.Contains(to.ThucThe.OfType<ChenKhoi>(), k => k.TenKhoi.StartsWith("NX_CUADUNG_"));
 

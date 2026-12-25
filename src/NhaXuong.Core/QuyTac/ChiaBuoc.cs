@@ -22,6 +22,21 @@ namespace NhaXuong.Core.QuyTac
         /// <summary>Kích thước đang nhập theo phủ bì tường thì trục biên lùi vào mỗi đầu một khoảng này, ngược lại bằng 0.</summary>
         public static double LuiTrucBien(KhoiNha k) => k.BaoChe is { TinhPhuBi: true } bc ? Math.Max(0, bc.MepNgoaiDenTruc) : 0;
 
+        /// <summary>Có nhập chiều dày tường bao thì mép ngoài bao che cách trục biên đúng một chiều dày tường: tường áp sát cột.
+        /// Nhà nhập theo phủ bì giữ nguyên kích thước phủ bì, nhịp và bước biên khai theo danh sách được bù phần lệch. Gọi lại nhiều lần không đổi thêm.</summary>
+        public static void ApDayTuongBao(CongTrinh ct)
+        {
+            if (ct.KienTruc?.ChieuCaoTuong?.DayTuongBao is not double day || day <= 0) return;
+            var k = ct.KhoiNha;
+            k.BaoChe ??= new BaoChe();
+            double lech = day - k.BaoChe.MepNgoaiDenTruc;
+            if (Math.Abs(lech) < 0.01) return;
+            k.BaoChe.MepNgoaiDenTruc = day;
+            if (!k.BaoChe.TinhPhuBi) return;
+            foreach (var ds in new[] { k.Nhip, k.BuocCot })
+                if (ds is { Count: > 0 }) { ds[0] -= lech; ds[ds.Count - 1] -= lech; }
+        }
+
         /// <summary>Chia đều kích thước rồi thu hai bước biên lại để trục biên nằm trong mép ngoài tường.</summary>
         public static List<double> ChiaDeu(double tong, double buocMongMuon, double lui)
         {

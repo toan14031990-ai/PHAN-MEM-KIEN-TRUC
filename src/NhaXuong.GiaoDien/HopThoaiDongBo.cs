@@ -15,14 +15,15 @@ namespace NhaXuong.GiaoDien
         private readonly PhanTichSuaTay _p;
         private readonly ListView _sua = new() { Dock = DockStyle.Fill, View = View.Details, CheckBoxes = true, FullRowSelect = true, ShowItemToolTips = true };
         private readonly ListView _chua = new() { Dock = DockStyle.Fill, View = View.Details, FullRowSelect = true, ShowItemToolTips = true };
-        private readonly GroupBox _nhomChua = new() { Dock = DockStyle.Fill, Padding = new Padding(8) };
-        private readonly Button _ap = new() { Text = "Áp dụng, vẽ lại các hình", Width = 200, Height = 30, Font = new Font("Segoe UI", 9.5f, FontStyle.Bold) };
+        private readonly GroupBox _nhomChua = new KhungThe("") { Dock = DockStyle.Fill };
+        private readonly Button _ap = new NutBo("Áp dụng, vẽ lại các hình", chinh: true);
 
         public HopThoaiDongBo(PhanTichSuaTay p, KetQuaDongBo thu, string tenTep)
         {
             _p = p;
             Text = "Nhập CAD đã sửa tay: " + tenTep;
-            Font = new Font("Segoe UI", 9f);
+            Font = KieuDang.Phong(9.5f);
+            BackColor = KieuDang.Nen; ForeColor = KieuDang.Chu;
             Size = new Size(1080, 700);
             MinimumSize = new Size(760, 480);
             StartPosition = FormStartPosition.CenterParent;
@@ -35,7 +36,10 @@ namespace NhaXuong.GiaoDien
             foreach (var t in p.ThayDoi) _sua.Items.Add(new ListViewItem(new[] { t.MoTa, t.Hinh }) { Checked = t.Chon, Tag = t, ToolTipText = t.MoTa });
             foreach (var c in p.CanhBao.Concat(thu.GhiChu).Concat(thu.ThongBao.Select(t => t.NoiDung)))
                 _canhBao.Items.Add(c);
-            var nhomSua = new GroupBox { Text = p.ThayDoi.Count == 0 ? "Không thấy chỗ sửa nào về cửa, cột, vách, trục, cao độ" : $"{p.ThayDoi.Count} chỗ sửa phần mềm hiểu (bỏ dấu chọn chỗ không muốn nhận)", Dock = DockStyle.Fill, Padding = new Padding(8) };
+            KieuDang.Bang(_sua); KieuDang.Bang(_chua);
+            _sua.Font = _chua.Font = _canhBao.Font = KieuDang.Phong(9.5f); // không lấy theo chữ đậm của tiêu đề khung
+            _canhBao.BorderStyle = BorderStyle.None;
+            var nhomSua = new KhungThe(p.ThayDoi.Count == 0 ? "Không thấy chỗ sửa nào về cửa, cột, vách, trục, cao độ" : $"{p.ThayDoi.Count} chỗ sửa phần mềm hiểu (bỏ dấu chọn chỗ không muốn nhận)") { Dock = DockStyle.Fill };
             nhomSua.Controls.Add(_sua);
 
             _chua.Columns.Add("Hình", 230); _chua.Columns.Add("Nét chưa đưa được vào mô hình", 500); _chua.Columns.Add("Layer", 130); _chua.Columns.Add("Toạ độ trong tệp", 150);
@@ -44,14 +48,14 @@ namespace NhaXuong.GiaoDien
 
             var luoi = new TableLayoutPanel { Dock = DockStyle.Fill, ColumnCount = 1, RowCount = 3, Padding = new Padding(6) };
             luoi.RowStyles.Add(new RowStyle(SizeType.Percent, 48));
-            luoi.RowStyles.Add(_canhBao.Items.Count > 0 ? new RowStyle(SizeType.Absolute, 96) : new RowStyle(SizeType.Absolute, 0));
+            luoi.RowStyles.Add(_canhBao.Items.Count > 0 ? new RowStyle(SizeType.Absolute, 110) : new RowStyle(SizeType.Absolute, 0));
             luoi.RowStyles.Add(new RowStyle(SizeType.Percent, 52));
-            var nhomCb = new GroupBox { Text = "Cần xem lại", Dock = DockStyle.Fill, Padding = new Padding(8), Visible = _canhBao.Items.Count > 0 };
+            var nhomCb = new KhungThe("Cần xem lại") { Dock = DockStyle.Fill, Visible = _canhBao.Items.Count > 0 };
             nhomCb.Controls.Add(_canhBao);
             luoi.Controls.Add(nhomSua, 0, 0); luoi.Controls.Add(nhomCb, 0, 1); luoi.Controls.Add(_nhomChua, 0, 2);
 
-            var duoi = new FlowLayoutPanel { Dock = DockStyle.Bottom, Height = 46, FlowDirection = FlowDirection.RightToLeft, Padding = new Padding(8, 6, 8, 6) };
-            var dong = new Button { Text = "Bỏ qua", Width = 90, Height = 30, DialogResult = DialogResult.Cancel };
+            var duoi = new FlowLayoutPanel { Dock = DockStyle.Bottom, Height = 50, FlowDirection = FlowDirection.RightToLeft, Padding = new Padding(8, 6, 8, 6) };
+            var dong = new NutBo("Bỏ qua") { DialogResult = DialogResult.Cancel };
             _ap.Enabled = p.ThayDoi.Count > 0;
             _ap.Click += (_, _) => ApDung();
             duoi.Controls.Add(dong); duoi.Controls.Add(_ap);
@@ -59,7 +63,7 @@ namespace NhaXuong.GiaoDien
             CancelButton = dong; AcceptButton = _ap;
         }
 
-        private readonly ListBox _canhBao = new() { Dock = DockStyle.Fill, HorizontalScrollbar = true, IntegralHeight = false, ForeColor = Color.FromArgb(160, 100, 0) };
+        private readonly ListBox _canhBao = new() { Dock = DockStyle.Fill, HorizontalScrollbar = true, IntegralHeight = false, ForeColor = KieuDang.Nhac };
 
         private void HienChuaHieu(KetQuaDongBo k)
         {

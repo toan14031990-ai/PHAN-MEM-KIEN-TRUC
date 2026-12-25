@@ -431,8 +431,12 @@
    "donVi": "",
    "goiY": ""
   },
+  "kienTruc.veSinhTheoNguoi": { "nhan": "KHU VỆ SINH THEO SỐ NGƯỜI", "donVi": "", "goiY": "Phần mềm tự tính số thiết bị, cỡ phòng, đặt gần cầu thang, tầng nào cũng có. Để trống cả hai số thì không vẽ" },
+  "kienTruc.veSinhTheoNguoi.soNam": { "nhan": "Số nam mỗi ca (một tầng)", "donVi": "người", "goiY": "Số nam đông nhất trong một ca, tính cho một tầng. Số thiết bị theo Thông tư 58/2026/TT-BYT" },
+  "kienTruc.veSinhTheoNguoi.soNu": { "nhan": "Số nữ mỗi ca (một tầng)", "donVi": "người", "goiY": "Số nữ đông nhất trong một ca, tính cho một tầng. Số thiết bị theo Thông tư 58/2026/TT-BYT" },
+  "kienTruc.veSinhTheoNguoi.mau": { "nhan": "Mẫu bố trí", "donVi": "", "goiY": "Mẫu nào cũng đủ số thiết bị như nhau.\nMẫu 1: lavabo cạnh cửa, tiểu nam áp vách chung với WC nữ.\nMẫu 2: khoang rửa tay chung ở ngoài, hai phòng ở trong (khu sâu hơn khoảng 2 m).\nMẫu 3: tiểu nam sau vách che dài, đứng ngoài không nhìn thấy.\nMẫu 4: xí và tiểu nam một dãy áp tường ngoài, có hộp kỹ thuật; khu nông nhưng dài" },
   "kienTruc.khuVeSinh": {
-   "nhan": "KHU VỆ SINH",
+   "nhan": "KHU VỆ SINH KHAI TAY",
    "donVi": "",
    "goiY": "Mỗi khu tự chia WC NAM / WC NỮ, có vách và cửa. Bấm Thêm mục để thêm khu"
   },
@@ -697,8 +701,23 @@
   },
   "kienTruc.chieuCaoTuong.tuongBao": {
    "nhan": "Tường bao: phần xây gạch",
-   "donVi": "mm · phía trên là tôn tới mái",
+   "donVi": "mm",
    "goiY": "Tính từ nền. 0 = không xây. Mặt nhà đã khai riêng ở mục Tường bao thì lấy số riêng"
+  },
+  "kienTruc.chieuCaoTuong.dayTuongBao": {
+   "nhan": "Tường bao: chiều dày phần xây",
+   "donVi": "mm",
+   "goiY": "Trục biên nằm ở mặt trong tường, cột áp sát tường. Kích thước phủ bì của nhà giữ nguyên"
+  },
+  "kienTruc.chieuCaoTuong.tamTuongBao": {
+   "nhan": "Tường bao: phía trên phần xây",
+   "donVi": "",
+   "goiY": "Tôn hoặc panel lên tới mái. Mặt nhà đã khai riêng ở mục Tường bao thì lấy loại riêng"
+  },
+  "kienTruc.chieuCaoTuong.dayTamTuongBao": {
+   "nhan": "Tường bao: chiều dày tấm phía trên",
+   "donVi": "mm",
+   "goiY": "Trống: tôn 0,45, panel 50"
   },
   "kienTruc.chieuCaoTuong.vachNgan": {
    "nhan": "Tường ngăn trong xưởng",
@@ -2228,6 +2247,10 @@
   "VatLieuXay.GachRong": "Gạch rỗng",
   "LoaiSanXuong.BtctDoTaiCho": "BTCT đổ tại chỗ",
   "LoaiSanXuong.SanLienHopDeck": "Sàn liên hợp tôn sàn (deck)",
+  "MauVeSinh.MotDay": "Mẫu 4: xí, tiểu một dãy",
+  "MauVeSinh.RuaTayChung": "Mẫu 2: rửa tay chung",
+  "MauVeSinh.TieuVachGiua": "Mẫu 1: tiểu vách giữa",
+  "MauVeSinh.VachChe": "Mẫu 3: vách che kín",
   "MatDocXe.TrucDau": "Trục biên đầu (A)",
   "MatDocXe.TrucCuoi": "Trục biên cuối"
  },
@@ -2236,8 +2259,56 @@
   "cauKien",
   "ketCau.daThietKe",
   "ketCau.cotThep",
-  "kienTruc.suaTay"
+  "kienTruc.suaTay",
+  "kienTruc.doiCuaCuon",
+  "kienTruc.doiCuaDi",
+  "kienTruc.doiBuongThang",
+  "kienTruc.veSinhTheoNguoi.doi",
+  "kienTruc.matCat"
  ],
+ "trangGon": {
+  "nhom": [
+   {
+    "ten": "Kích thước nhà",
+    "nhapTang": true,
+    "dong": [
+     { "nhan": "Chiều dài", "o": ["khoiNha.chiaBuoc.chieuDaiTong"] },
+     { "nhan": "Chiều rộng", "o": ["khoiNha.chieuRong"] }
+    ]
+   },
+   {
+    "ten": "Lưới cột và mái",
+    "dong": [
+     { "nhan": "Bước cột", "o": ["khoiNha.chiaBuoc.buocMongMuon"] },
+     { "nhan": "Nhịp (để trống = tự chia)", "o": ["khoiNha.nhipMongMuon"] },
+     { "nhan": "Độ dốc mái", "o": ["khoiNha.doDocMai"] }
+    ]
+   },
+   {
+    "ten": "Tường và cửa",
+    "dong": [
+     { "nhan": "Tường bao ngoài (dày × cao)", "o": ["kienTruc.chieuCaoTuong.dayTuongBao", "kienTruc.chieuCaoTuong.tuongBao"] },
+     { "nhan": "Phía trên tường bao", "o": ["kienTruc.chieuCaoTuong.tamTuongBao"] },
+     { "nhan": "Cửa cuốn (rộng × cao)", "o": ["kienTruc.mauCua.cuaCuon.rong", "kienTruc.mauCua.cuaCuon.cao"] },
+     { "nhan": "Cửa đi (rộng × cao)", "o": ["kienTruc.mauCua.cuaDi.rong", "kienTruc.mauCua.cuaDi.cao"] },
+     { "nhan": "Cửa sổ (rộng × cao)", "o": ["kienTruc.mauCua.cuaSo.rong", "kienTruc.mauCua.cuaSo.cao"] }
+    ]
+   },
+   {
+    "ten": "Khu vệ sinh (để trống = không vẽ)",
+    "dong": [
+     { "nhan": "Số nam / nữ mỗi ca, một tầng", "ngan": "/", "o": ["kienTruc.veSinhTheoNguoi.soNam", "kienTruc.veSinhTheoNguoi.soNu"] },
+     { "nhan": "Mẫu bố trí", "o": ["kienTruc.veSinhTheoNguoi.mau"] }
+    ]
+   },
+   {
+    "ten": "Khung tên",
+    "dong": [
+     { "o": ["thongTin.ten"] }
+    ]
+   }
+  ]
+ },
  "trang": [
   {
    "ten": "Công trình",
@@ -2312,6 +2383,7 @@
     {
      "duongDan": "kienTruc",
      "chiGom": [
+      "veSinhTheoNguoi",
       "khuVeSinh"
      ]
     }
@@ -2335,7 +2407,8 @@
       "ongThoatNuoc",
       "opTrangTri",
       "cauThang",
-       "khuVeSinh"
+      "veSinhTheoNguoi",
+      "khuVeSinh"
      ]
     }
    ]

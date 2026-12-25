@@ -118,6 +118,42 @@ namespace NhaXuong.Tests
         }
 
         [Fact]
+        public void CuaDaKeoTrenKhungXem_XuatRoiNhapLai_KhongLech()
+        {
+            var ct = Mau("mau5_btct_2tang_78x33"); var m = DungMoHinh.Dung(ct).MoHinh!;
+            var c = m.KienTruc.Cua.First(q => q.LaCuaXe && q.Tuong!.Ngang);
+            var o = DoiCuaXuong.CacO(m).Where(q => q.Truc == c.Tuong!.Truc && !(c.Tam.X > q.A && c.Tam.X < q.B)).First(q => DoiCuaXuong.Doi(ct, m, c, q).ThanhCong);
+            var x = Xuat(ct);
+            var n = x.M.KienTruc.Cua.Single(q => q.GianGoc == c.GianGoc);
+            Assert.InRange(n.Tam.X, o.A, o.B);
+            Assert.Empty(DongBo(ct, x).P.ThayDoi);
+            // Dời tiếp trên CAD: cộng với chỗ đã kéo.
+            Dich(KhoiMb(x, n, x.Cho.First(t => t.To.Ten.StartsWith(MB, StringComparison.Ordinal)).To.Ten), 500, 0);
+            Assert.NotNull(CuaTai(MoHinhMoi(DongBo(ct, x).K), n.Tam.X + 500, n.Tam.Y));
+        }
+
+        [Fact]
+        public void CuaDiVaThangDaKeo_XuatRoiNhapLai_KhongLech()
+        {
+            var ct = Mau("mau5_btct_2tang_78x33");
+            int dat = 0;
+            foreach (bool thang in new[] { true, false })
+            {
+                var m = DungMoHinh.Dung(ct).MoHinh!;
+                var v = DoiCuaXuong.CacVat(m, 1).First(q => thang ? q.Vat is BuongThangDinhVi : q.Vat is CuaDinhVi { SoThuTu: not null });
+                var tam = new Diem2((v.Khung.X0 + v.Khung.X1) / 2, (v.Khung.Y0 + v.Khung.Y1) / 2);
+                foreach (var o in DoiCuaXuong.CacO(m).Where(q => q.TheoX && !(tam.X > q.A && tam.X < q.B)))
+                    if (DoiCuaXuong.XemCho(m, v, tam, o.Diem((o.A + o.B) / 2)) is { } cho && DoiCuaXuong.Doi(ct, m, v, cho).ThanhCong) { dat++; break; }
+            }
+            Assert.Equal(2, dat);
+            var mc = DungMoHinh.Dung(ct).MoHinh!; double xMc = mc.KienTruc.MatCat.Single(c => c.CatNgang).ToaDo;
+            Assert.True(DoiCuaXuong.ThemMatCat(ct, mc, true, new Diem2(xMc < mc.LuoiTruc.ChieuDai / 2 ? xMc + 20000 : xMc - 20000, 5000)).ThanhCong);
+            var (pt, nhap) = DongBo(ct, Xuat(ct));
+            Assert.Empty(pt.ThayDoi);
+            Assert.Contains(MoHinhMoi(nhap).KienTruc.MatCat, c => c.Ten == "C-C");
+        }
+
+        [Fact]
         public void MatBang_XoaThemPhongToCua()
         {
             var ct = Mau(M1); var x = Xuat(ct);
@@ -222,6 +258,19 @@ namespace NhaXuong.Tests
             var m = MoHinhMoi(k);
             Assert.Equal(x.M.LuoiTruc.Tim("2")!.ToaDo + 600, m.LuoiTruc.Tim("2")!.ToaDo, 0);
             CuaTai(m, c.Tam.X + 300 + 600, c.Tam.Y);
+        }
+
+        [Fact]
+        public void CotSuaTay_GiuMatPhangKhung()
+        {
+            var ct = Mau("mau5_btct_2tang_78x33"); var goc = DungMoHinh.Dung(ct).MoHinh!;
+            var hoi = goc.Cot.First(c => c.Loai == LoaiCot.Bien);
+            (ct.KienTruc ??= new KienTruc()).SuaTay = new SuaTayKhaiBao();
+            ct.KienTruc.SuaTay.Cot.Add(new SuaCotKhaiBao { Goc = new ToaDoKhaiBao { X = hoi.X, Y = hoi.Y }, Moi = new ToaDoKhaiBao { X = hoi.X + 200, Y = hoi.Y } });
+            ct.KienTruc.SuaTay.Cot.Add(new SuaCotKhaiBao { Moi = new ToaDoKhaiBao { X = hoi.X + 2500, Y = hoi.Y } });
+            var m = DungMoHinh.Dung(ct).MoHinh!;
+            Assert.Equal(hoi.XKhung, m.Cot.Single(c => c.X == hoi.X + 200 && c.Y == hoi.Y).XKhung);
+            Assert.Equal(hoi.X + 2500, m.Cot.Single(c => c.X == hoi.X + 2500 && c.Y == hoi.Y).XKhung);
         }
 
         /// <summary>Như lệnh STRETCH trên một hình: mọi nét, block sang phải mép kéo đều dời, nét vắt qua mép thì giãn.</summary>

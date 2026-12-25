@@ -17,7 +17,7 @@ namespace NhaXuong.Core.MoHinh
     /// <summary>Mái (schema 1.2). Ô bỏ trống lấy theo <c>khoiNha</c> (độ dốc, cửa trời) và cấu hình kiến trúc.</summary>
     public sealed class MaiKhaiBaoKt
     {
-        /// <summary>Bỏ trống: 1 nhịp → hai mái dốc; nhiều nhịp → mỗi nhịp hai mái, máng xối giữa.</summary>
+        /// <summary>Bỏ trống: một nóc giữa nhà, dốc về hai bên (mọi số nhịp, mọi bề rộng nhịp).</summary>
         public DangMai? Dang { get; set; }
         /// <summary>Độ dốc mái, %. Bỏ trống thì lấy <c>khoiNha.doDocMai</c>.</summary>
         public double? DoDoc { get; set; }

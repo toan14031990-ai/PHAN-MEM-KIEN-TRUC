@@ -48,6 +48,7 @@ namespace NhaXuong.Core.LuuTru
             {
                 var ct = JsonSerializer.Deserialize<CongTrinh>(json, JsonTuyChon.MacDinh);
                 if (ct == null) { tb.Loi("$", "Tệp mô hình rỗng."); return new KetQuaDoc { ThongBao = tb }; }
+                NangPhienBan(ct);
                 return new KetQuaDoc { CongTrinh = ct, ThongBao = tb };
             }
             catch (JsonException ex)
@@ -56,6 +57,20 @@ namespace NhaXuong.Core.LuuTru
                 tb.Loi(duong, MoTaKieuMongDoi(ex.Path) + (ex.LineNumber is long d ? $" (dòng {d + 1})" : ""));
                 return new KetQuaDoc { ThongBao = tb };
             }
+        }
+
+        /// <summary>Đến 1.5, ô dạng mái để trống nghĩa là mỗi nhịp một nóc khi nhà nhiều nhịp rộng hơn 36 m; từ 1.6 để trống là một nóc giữa nhà.
+        /// Ghi rõ dạng mái cũ vào mô hình để tệp đã lưu (có thể đã tính kết cấu theo mái đó) không đổi hình khi mở lại.</summary>
+        private static void NangPhienBan(CongTrinh ct)
+        {
+            if (ct.SchemaVersion == PhienBanSchema.HienTai) return;
+            ct.SchemaVersion = PhienBanSchema.HienTai;
+            var k = ct.KhoiNha;
+            if (k == null || ct.KienTruc?.Mai?.Dang != null) return;
+            double rong = k.Nhip is { Count: > 0 } ? k.Nhip.Sum() : (k.ChieuRong ?? 0) - (k.BaoChe?.TinhPhuBi == true ? 2 * k.BaoChe.MepNgoaiDenTruc : 0);
+            // Nhà một nhịp thì "mỗi nhịp một nóc" cũng chính là một nóc.
+            if (rong <= 36001 || k.Nhip is { Count: 1 }) return;
+            ((ct.KienTruc ??= new KienTruc()).Mai ??= new MaiKhaiBaoKt()).Dang = DangMai.NhieuNhipMangXoiGiua;
         }
 
         public static void GhiTep(CongTrinh ct, string duongDan) => File.WriteAllText(duongDan, JsonTuyChon.Ghi(ct));

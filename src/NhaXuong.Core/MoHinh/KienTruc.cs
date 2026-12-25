@@ -13,6 +13,14 @@ namespace NhaXuong.Core.MoHinh
         public List<TuongBaoKhaiBao> TuongBao { get; set; } = new();
         public List<VachNganKhaiBao> VachNgan { get; set; } = new();
         public List<CuaKhaiBaoKt> Cua { get; set; } = new();
+        /// <summary>Cửa cuốn tự bố trí mà người dùng kéo sang gian khác trên khung xem trước.</summary>
+        public List<DoiCuaCuonKhaiBao> DoiCuaCuon { get; set; } = new();
+        /// <summary>Cửa thoát hiểm dọc nhà tự bố trí mà người dùng kéo sang chỗ khác trên khung xem trước; cửa sổ tự bố trí lại theo.</summary>
+        public List<DoiCuaDiKhaiBao> DoiCuaDi { get; set; } = new();
+        /// <summary>Buồng thang thoát nạn của xưởng nhiều tầng mà người dùng kéo sang gian khác; cửa và cửa sổ của thang đi theo ở mọi tầng.</summary>
+        public List<DoiBuongThangKhaiBao> DoiBuongThang { get; set; } = new();
+        /// <summary>Mặt cắt người dùng thêm (C-C, D-D…) và chỗ dời riêng của hai mặt cắt tự có A-A, B-B.</summary>
+        public List<MatCatKhaiBao> MatCat { get; set; } = new();
         /// <summary>Kích thước và block CAD riêng cho từng loại cửa (cửa đi, cửa sổ, cửa cuốn) mà phần mềm tự bố trí.</summary>
         public MauCuaKhaiBao MauCua { get; set; } = new();
         public NenNgoaiNhaKhaiBao Nen { get; set; } = new();
@@ -34,11 +42,98 @@ namespace NhaXuong.Core.MoHinh
         /// <summary>Cầu thang. Bỏ trống: khối văn phòng nhiều tầng tự có thang 2 vế BTCT trong ô thang.</summary>
         public List<CauThangKhaiBao> CauThang { get; set; } = new();
 
-        /// <summary>Khu vệ sinh trong xưởng: mỗi khu tự chia hai phòng WC NAM / WC NỮ, có vách và cửa (chưa bố trí thiết bị).</summary>
+        /// <summary>Khu vệ sinh tính theo số người: phần mềm tự ra số thiết bị, cỡ phòng, chỗ đặt gần cầu thang, tầng nào cũng có.</summary>
+        public VeSinhTheoNguoiKhaiBao VeSinhTheoNguoi { get; set; } = new();
+
+        /// <summary>Khu vệ sinh khai tay (đặt theo trục, tự nhập cỡ): mỗi khu tự chia hai phòng WC NAM / WC NỮ, có vách, cửa và thiết bị theo cỡ phòng.</summary>
         public List<KhuVeSinhKhaiBao> KhuVeSinh { get; set; } = new();
 
         /// <summary>Các chỗ sửa tay trên bản vẽ CAD đã nhập ngược lại (cửa, cột). null = chưa có.</summary>
         public SuaTayKhaiBao? SuaTay { get; set; }
+    }
+
+    /// <summary>Dời một cửa cuốn tự bố trí. Gian gọi theo trục của mặt tường và trục đầu gian, nên đổi kích thước nhà thì cửa vẫn theo gian.
+    /// Vị trí trong gian do phần mềm cân giữa hai trục.</summary>
+    public sealed class DoiCuaCuonKhaiBao
+    {
+        /// <summary>Gian phần mềm đặt cửa lúc đầu.</summary>
+        public string Truc { get; set; } = "";
+        public string TuTruc { get; set; } = "";
+        /// <summary>Gian người dùng muốn đặt.</summary>
+        public string SangTruc { get; set; } = "";
+        public string SangTuTruc { get; set; } = "";
+        /// <summary>Gian đầu hồi có cột hồi chia thành nhiều ô: ô thứ mấy (từ 1). Trống: ô gần giữa gian nhất.</summary>
+        public int? O { get; set; }
+    }
+
+    /// <summary>Dời một cửa thoát hiểm tự bố trí trên tường bao. Chỗ mới gọi theo gian nên đổi kích thước nhà thì cửa vẫn theo gian.</summary>
+    public sealed class DoiCuaDiKhaiBao
+    {
+        /// <summary>Mặt dọc nhà và số thứ tự cửa trên mặt đó, theo cách phần mềm bố trí lúc đầu.</summary>
+        public string Truc { get; set; } = "";
+        public int Thu { get; set; } = 1;
+        public string SangTruc { get; set; } = "";
+        public string SangTuTruc { get; set; } = "";
+        /// <summary>Tim cửa cách trục đầu gian mới, mm. Trống: chính giữa hai trục.</summary>
+        public double? Cach { get; set; }
+    }
+
+    /// <summary>Dời một buồng thang thoát nạn (TN1, TN2…) sang gian khác trên mặt dọc nhà.</summary>
+    public sealed class DoiBuongThangKhaiBao
+    {
+        public string Ma { get; set; } = "";
+        public string SangTruc { get; set; } = "";
+        public string SangTuTruc { get; set; } = "";
+    }
+
+    /// <summary>Một đường cắt thẳng, song song trục nhà. Chỗ cắt gọi theo trục đầu gian nên đổi kích thước nhà thì đường cắt vẫn theo gian.</summary>
+    public sealed class MatCatKhaiBao
+    {
+        /// <summary>A-A, B-B: sửa mặt cắt tự có; tên khác: mặt cắt thêm.</summary>
+        public string Ten { get; set; } = "";
+        /// <summary>true: cắt ngang nhà; false: cắt dọc nhà. A-A luôn dọc, B-B luôn ngang.</summary>
+        public bool CatNgang { get; set; }
+        /// <summary>Trục đầu gian. Trống (chỉ với A-A, B-B): phần mềm tự chọn chỗ.</summary>
+        public string TuTruc { get; set; } = "";
+        /// <summary>Cách trục đầu gian, mm.</summary>
+        public double Cach { get; set; }
+        /// <summary>1: nhìn theo chiều tăng của trục; -1: ngược lại. Trống: theo phần mềm.</summary>
+        public int? HuongNhin { get; set; }
+    }
+
+    /// <summary>Khu vệ sinh theo số người làm việc mỗi ca trên một tầng. Cả hai số để trống (hoặc 0) thì không có khu vệ sinh loại này.</summary>
+    public sealed class VeSinhTheoNguoiKhaiBao
+    {
+        public int? SoNam { get; set; }
+        public int? SoNu { get; set; }
+        public MauVeSinh Mau { get; set; } = MauVeSinh.TieuVachGiua;
+        /// <summary>Các khu người dùng đã kéo sang chỗ khác; khu không có ở đây do phần mềm chọn chỗ.</summary>
+        public List<DoiVeSinhKhaiBao> Doi { get; set; } = new();
+    }
+
+    /// <summary>Cách bố trí khu vệ sinh theo số người; mẫu nào cũng đủ số thiết bị như nhau.</summary>
+    public enum MauVeSinh
+    {
+        /// <summary>Lavabo cạnh cửa vào, tiểu nam áp vách chung với WC nữ (bên kia cửa).</summary>
+        TieuVachGiua,
+        /// <summary>Khoang rửa tay chung ở ngoài, lối vào không cửa; phòng nam, nữ ở trong. Chỉ dùng khi có cả nam và nữ.</summary>
+        RuaTayChung,
+        /// <summary>Lavabo cạnh cửa vào, tiểu nam cùng bên với cửa, sau một vách che dài.</summary>
+        VachChe,
+        /// <summary>Theo bản vẽ WC nhà máy của người dùng (A-X2-20): hai cửa sát vách chung, lavabo cạnh cửa, xí và tiểu nam cùng một dãy áp tường ngoài,
+        /// hộp kỹ thuật cạnh vách chung. Khu nông (lòng 3,41 m) nhưng dài hơn các mẫu khác.</summary>
+        MotDay,
+    }
+
+    /// <summary>Dời một khu vệ sinh tính theo số người dọc hai mặt dài của nhà. Gọi theo gian nên đổi kích thước nhà thì khu vẫn theo gian.</summary>
+    public sealed class DoiVeSinhKhaiBao
+    {
+        /// <summary>Số thứ tự khu, từ 1.</summary>
+        public int Thu { get; set; } = 1;
+        public string SangTruc { get; set; } = "";
+        public string SangTuTruc { get; set; } = "";
+        /// <summary>Mép ngoài phía đầu gian cách trục đầu gian, mm.</summary>
+        public double Cach { get; set; }
     }
 
     /// <summary>Một khu vệ sinh: góc đặt tại giao trục (TuTrucNgang, TuTrucDoc), dài theo chiều dài nhà, rộng theo chiều rộng nhà.</summary>
@@ -72,6 +167,8 @@ namespace NhaXuong.Core.MoHinh
         public LoaiTamBaoChe Loai { get; set; } = LoaiTamBaoChe.Ton1Lop;
         /// <summary>Chiều dày tấm, mm (tôn 0,45; panel 50/75/100…).</summary>
         public double Day { get; set; } = 0.45;
+        /// <summary>Chiều dày hay dùng khi chỉ chọn loại tấm: tôn 0,45 mm, panel 50 mm.</summary>
+        public static double DayMacDinh(LoaiTamBaoChe loai) => loai switch { LoaiTamBaoChe.Khong => 0, LoaiTamBaoChe.Ton1Lop => 0.45, _ => 50 };
         /// <summary>Màu tấm, ghi chú trên mặt đứng.</summary>
         public string? MaMau { get; set; }
     }
@@ -95,6 +192,12 @@ namespace NhaXuong.Core.MoHinh
     {
         /// <summary>Phần xây gạch của tường bao ở các mặt không khai báo riêng, tính từ nền; phía trên là tôn lên tới mái. 0 = không xây. Trống: theo cấu hình.</summary>
         public double? TuongBao { get; set; }
+        /// <summary>Chiều dày phần xây của tường bao, mm. Có nhập thì trục biên nằm đúng ở mặt trong tường (cột áp sát tường). Trống: theo cấu hình.</summary>
+        public double? DayTuongBao { get; set; }
+        /// <summary>Tấm bao che phía trên phần xây ở các mặt không khai báo riêng: tôn hoặc panel. Trống: theo cấu hình.</summary>
+        public LoaiTamBaoChe? TamTuongBao { get; set; }
+        /// <summary>Chiều dày tấm bao che phía trên, mm. Trống: tôn 0,45, panel 50.</summary>
+        public double? DayTamTuongBao { get; set; }
         /// <summary>Tường ngăn trong xưởng. Trống: tới đáy sàn tầng trên; phía trên là mái thì 3000.</summary>
         public double? VachNgan { get; set; }
         /// <summary>Tường ngăn các phòng trong khối văn phòng. Trống: tới đáy sàn tầng trên.</summary>
