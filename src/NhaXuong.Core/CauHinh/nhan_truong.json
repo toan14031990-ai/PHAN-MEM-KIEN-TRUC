@@ -1092,7 +1092,7 @@
   "kienTruc.canhQuan": {
    "nhan": "Cảnh quan quanh nhà trong SketchUp",
    "donVi": "",
-   "goiY": "Đường, cây, tường rào, xe, người để quay hình. Không vào bản vẽ và khối lượng. Bỏ tích thì chỉ có xưởng."
+   "goiY": "Đường, cây, hàng rào, cổng, nhà bảo vệ, xe, người để quay hình. Không vào bản vẽ và khối lượng. Bỏ tích thì chỉ có xưởng."
   },
   "kienTruc.tuongXenKe": {
    "nhan": "Tường dọc nhà hai màu xen kẽ",

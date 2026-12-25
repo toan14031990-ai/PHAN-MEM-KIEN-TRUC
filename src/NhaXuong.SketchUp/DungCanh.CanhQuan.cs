@@ -6,8 +6,8 @@ using NhaXuong.Core.MoHinh3D;
 
 namespace NhaXuong.SketchUp
 {
-    /// <summary>Cảnh quan quanh nhà cho góc quay: đường, vạch kẻ, bãi cỏ, bồn cây, tường rào, xe, người. Chỉ để trình bày, không vào bản vẽ và khối lượng;
-    /// nằm riêng ở tag "Cảnh quan" nên tắt một lần là hết.</summary>
+    /// <summary>Cảnh quan quanh nhà cho góc quay: đường, vạch kẻ, bãi cỏ, bồn cây, xe, người; hàng rào, cổng, nhà bảo vệ ở tag riêng. Chỉ để trình bày, không vào bản vẽ và khối lượng;
+    /// nằm riêng ở tag "Cảnh quan" nên tắt là hết.</summary>
     public sealed partial class DungCanh
     {
         private const string NhanCanhQuan = "Cảnh quan";
@@ -26,17 +26,19 @@ namespace NhaXuong.SketchUp
                 var k = new KhuonSk { Ten = ten }; k.Khoi.Add(Hop(ten, vl, 0, 0, 0, x1 - x0, y1 - y0, z1 - z0)); Dat(_c.Gop(k), ten, x0, y0, z0);
             }
             string co = VlBo("Cỏ", "co"), via = Vl("Bó vỉa bê tông", 205, 206, 202), duong = VlBo("Đường nhựa", "duongNhua"), vach = Vl("Vạch sơn đường", 240, 240, 236), san = VlBo("Sân, đường nội bộ", "sanDuong");
-            const double bien = 6000, ranh = 15000, sanTruoc = 22000, leDuong = 26000, duongNgoai = 38000;
-            double x0 = -ranh, x1 = W + ranh;
+            const double bien = 6000, ranh = 15000, sanTruoc = 30000, leDuong = 34000, duongNgoai = 46000, yRao = -sanTruoc + 500;
 
             // Lối xe từ cửa cuốn mặt tiền ra đường.
             var cuaXe = _m.KienTruc.Cua.Where(c => c.LaCuaXe && c.Tang == 1 && c.PhapTuyenTrong.Nhan(_raTien) < -0.9).Select(c => (new Diem3(c.Tam.X, c.Tam.Y, goc.Z) - goc).Nhan(ux)).OrderBy(x => x).ToList();
             if (cuaXe.Count == 0) cuaXe.Add(W / 2);
+            // Cổng thẳng cửa xe gần giữa nhà; đất rộng thêm khi cổng và nhà bảo vệ cần chỗ.
+            double vao = cuaXe.OrderBy(x => Math.Abs(x - W / 2)).First();
+            double x0 = Math.Min(-ranh, vao - RongCong / 2 - DaiBienCong - DaiNhaBaoVe - BuocTru - 450), x1 = Math.Max(W + ranh, vao + RongCong / 2 + BuocTru + 450);
             var loi = cuaXe.Select(x => (A: x - 4500, B: x + 4500)).ToList();
 
             Tam("Sân trước", san, -bien, -sanTruoc, W + bien, -bien, -100, 0);
             Tam("Bãi cỏ", co, x0, -sanTruoc, -bien, D + ranh, -100, 40); Tam("Bãi cỏ", co, W + bien, -sanTruoc, x1, D + ranh, -100, 40); Tam("Bãi cỏ", co, -bien, D + bien, W + bien, D + ranh, -100, 40);
-            double xl0 = x0 - 40000, xl1 = x1 + 40000, vao = cuaXe.OrderBy(x => Math.Abs(x - W / 2)).First();
+            double xl0 = x0 - 40000, xl1 = x1 + 40000;
             Tam("Đường", duong, xl0, -duongNgoai, xl1, -leDuong, -160, -60);
             Tam("Lối vào", san, vao - 6000, -leDuong, vao + 6000, -sanTruoc, -160, -20);
             Tam("Dải cỏ ven đường", co, xl0, -leDuong, vao - 6000, -sanTruoc, -160, 40); Tam("Dải cỏ ven đường", co, vao + 6000, -leDuong, xl1, -sanTruoc, -160, 40);
@@ -72,22 +74,11 @@ namespace NhaXuong.SketchUp
                 return false;
             }
             void DatCay(double x, double y) { if (!Che(x, y)) Dat(cay, "Cây bóng mát", x, y, 40); }
-            for (double x = x0 - 32000; x <= x1 + 32000; x += 8000) { if (Math.Abs(x - vao) > 8500) DatCay(x, -24000); DatCay(x, -duongNgoai - 2500); }
-            for (double y = -18000; y <= D + ranh - 4000; y += 9000) { DatCay(-bien - 5500, y); DatCay(W + bien + 5500, y); }
+            for (double x = x0 - 32000; x <= x1 + 32000; x += 8000) { if (Math.Abs(x - vao) > 17500) DatCay(x, -leDuong + 1800); DatCay(x, -duongNgoai - 2500); }
+            for (double y = -sanTruoc + 6000; y <= D + ranh - 4000; y += 9000) { DatCay(-bien - 5500, y); DatCay(W + bien + 5500, y); }
             for (double x = 0; x <= W; x += 9000) DatCay(x, D + ranh - 4000);
 
-            // Tường rào hai bên và phía sau; phía trước để thoáng.
-            const double bRao = 3000;
-            var rao = _c.Lay("RAO", () =>
-            {
-                var g = new KhuonSk { Ten = "Tường rào khoang 3000" }; string tr = Vl("Trụ rào sơn trắng", 232, 233, 230), th = Vl("Song rào sơn ghi", 96, 104, 110);
-                g.Khoi.Add(Hop("Trụ", tr, -150, -150, 0, 150, 150, 2200)); g.Khoi.Add(Hop("Chân rào", tr, 150, -60, 0, bRao - 150, 60, 600));
-                foreach (double z in new[] { 750.0, 1850 }) g.Khoi.Add(Hop("Thanh ngang", th, 150, -20, z, bRao - 150, 20, z + 50));
-                for (double x = 300; x < bRao - 200; x += 200) g.Khoi.Add(Hop("Song", th, x - 12, -12, 600, x + 12, 12, 2000));
-                return g;
-            });
-            for (double y = -sanTruoc; y + bRao <= D + ranh; y += bRao) { Dat(rao, "Tường rào", x0 + 300, y, 40, ngang: true); Dat(rao, "Tường rào", x1 - 300, y, 40, ngang: true); }
-            for (double x = x0 + 300; x + bRao <= x1; x += bRao) Dat(rao, "Tường rào", x, D + ranh - 300, 40);
+            HangRao(P, ux, uy, x0 + 300, x1 - 300, yRao, D + ranh - 300, vao - RongCong / 2);
 
             // Xe, người: đứng ngoài lối nhìn thẳng vào mặt tiền.
             Dat(XeTai(), "Xe tải", -bien + 2700, -20500, 0, ngang: true);

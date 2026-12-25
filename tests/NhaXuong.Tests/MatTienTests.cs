@@ -153,7 +153,20 @@ namespace NhaXuong.Tests
             Assert.DoesNotContain(DungCanh.Dung(Dung(ct)).BanSao, b => b.Nhan == "Cảnh quan");
             (ct.KienTruc ??= new KienTruc()).CanhQuan = true;
             var c = DungCanh.Dung(Dung(ct));
-            foreach (var ten in new[] { "Cây bóng mát", "Tường rào", "Xe tải", "Người", "Đường" }) Assert.Contains(c.BanSao, b => b.Nhan == "Cảnh quan" && b.Ten == ten);
+            foreach (var ten in new[] { "Cây bóng mát", "Xe tải", "Người", "Đường" }) Assert.Contains(c.BanSao, b => b.Nhan == "Cảnh quan" && b.Ten == ten);
+            // Hàng rào, nhà bảo vệ, cổng theo mô hình mẫu, ở tag riêng.
+            var rao = c.BanSao.Where(b => b.Nhan == "Hàng rào, nhà bảo vệ").ToList();
+            foreach (var ten in new[] { "Trụ rào", "Hoa sắt hàng rào", "Nhà bảo vệ", "Cổng xếp", "Logo biển cổng" }) Assert.Contains(rao, b => b.Ten == ten);
+            var tru = rao.Where(b => b.Ten == "Trụ rào").Select(b => b.Goc).ToList();
+            Assert.Equal(tru.Count, tru.Select(p => (Math.Round(p.X / 100), Math.Round(p.Y / 100))).Distinct().Count());
+            // Rào, nhà bảo vệ, cổng không chạm nhà xưởng.
+            var n = Dung(ct).KienTruc.Nen; const double ho = 5000;
+            Assert.All(rao.SelectMany(b => b.Khuon.Khoi.SelectMany(k => k.Mat).SelectMany(f => f.Vong).Select(b.Ra)), p => Assert.False(p.X > n.XMin - ho && p.X < n.XMax + ho && p.Y > n.YMin - ho && p.Y < n.YMax + ho));
+            // Mỗi loại bề mặt một vật liệu riêng để chỉnh trong D5; có vân, độ nhám trong tệp Ruby.
+            var rb = GhiRuby.Ghi(c);
+            foreach (var vl in new[] { "Đường nhựa", "Cỏ", "Hàng rào – hoa sắt thép sơn đen", "Nhà bảo vệ – tường sơn trắng" }) Assert.Contains(vl, c.VatLieu.Keys);
+            Assert.Contains("['nhua_duong','/9j/", rb); Assert.Contains("roughness_factor", rb);
+            Assert.True(TinhChatVatLieu.Tra("Kính trong").Nham < 0.1 && TinhChatVatLieu.Tra("Nắp đố vách kính").Nham > 0.2);
         }
 
         [Fact]

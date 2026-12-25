@@ -166,13 +166,13 @@ namespace NhaXuong.SketchUp
         }
 
         /// <summary>Logo và số điện thoại, cả cụm cao <paramref name="h"/>, căn giữa; x sang phải khi nhìn từ ngoài, chữ nổi về phía −y.</summary>
-        private static void VeLogo(KhuonSk k, string vl, double h, ChuLogo chu)
+        private static void VeLogo(KhuonSk k, string vl, double h, ChuLogo chu, double nho = 80)
         {
             double x0 = -h * chu.TyLe / 2;
             foreach (var (vien, lo) in chu.CacManh)
             {
                 Diem3[] V(List<(double X, double Y)> d) => d.Select(q => new Diem3(x0 + q.X * h, 0, q.Y * h)).ToArray();
-                k.Khoi.Add(CanhSketchUp.Keo("Logo", vl, V(vien), new Diem3(0, -80, 0), lo.Select(v => (IEnumerable<Diem3>)V(v))));
+                k.Khoi.Add(CanhSketchUp.Keo("Logo", vl, V(vien), new Diem3(0, -nho, 0), lo.Select(v => (IEnumerable<Diem3>)V(v))));
             }
         }
 
