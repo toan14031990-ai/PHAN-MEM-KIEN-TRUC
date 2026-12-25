@@ -23,9 +23,29 @@ namespace NhaXuong.Revit
             {
                 ToolTip = "Xoá mọi phần tử do add-in NhaXuong tạo (Comments bắt đầu bằng \"NX:\"); giữ Level và trục.",
             };
+            dung.LargeImage = Anh("dung_32.png"); dung.Image = Anh("dung_16.png");
+            xoa.LargeImage = Anh("xoa_32.png"); xoa.Image = Anh("xoa_16.png");
             panel.AddItem(dung);
             panel.AddItem(xoa);
             return Result.Succeeded;
+        }
+
+        /// <summary>Ảnh nút nhúng trong dll (BieuTuong/*.png); lỗi thì để nút không ảnh.</summary>
+        private static System.Windows.Media.ImageSource? Anh(string ten)
+        {
+            try
+            {
+                using var s = Assembly.GetExecutingAssembly().GetManifestResourceStream("NhaXuong.Revit.BieuTuong." + ten);
+                if (s == null) return null;
+                var bm = new System.Windows.Media.Imaging.BitmapImage();
+                bm.BeginInit();
+                bm.CacheOption = System.Windows.Media.Imaging.BitmapCacheOption.OnLoad;
+                bm.StreamSource = s;
+                bm.EndInit();
+                bm.Freeze();
+                return bm;
+            }
+            catch { return null; }
         }
 
         public Result OnShutdown(UIControlledApplication app) => Result.Succeeded;

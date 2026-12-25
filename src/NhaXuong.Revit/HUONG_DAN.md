@@ -152,6 +152,22 @@ Tắt được bằng ô **Ghi thuộc tính mô hình thành tham số NX_…**
 - **Nóc gió, tường chắn mái, chiều cao tường**: đi theo mô hình 3D chung với IFC: khung nóc gió (kèo, xà gồ, trụ), mái nóc gió, mái chính chừa họng;
   tường bao chạy tới đỉnh tường chắn mái; chiều cao tường theo loại.
 
+### Khung nhìn 3D, ẩn hiện từng nhóm (làm video nhà dựng dần)
+
+Dựng xong, add-in mở khung nhìn **NX 3D – 0 Toàn bộ**: nhà nằm giữa khung, hộp cắt ôm vừa nhà (nới 2 m), nhìn chéo từ góc trục 1-A,
+tô bóng có cạnh, mức chi tiết Fine. Kèm 9 khung nhìn **NX 3D – 1 Móng**, **2 Cột**, **3 Kèo, dầm**, **4 Xà gồ, giằng**, **5 Nền, sàn, cầu thang**,
+**6 Tường**, **7 Cửa**, **8 Mái**, **9 Thiết bị, phòng**: mỗi khung nhìn hiện các bước tới bước đó, nên chuyển lần lượt là thấy nhà dựng dần.
+
+Mỗi bước là một bộ lọc **NX – <số> <bước>** (theo tham số `NX_Nhom`). Trong một khung nhìn bất kỳ: *Visibility/Graphics → Filters*, bỏ / đánh dấu
+cột *Visibility* để ẩn hiện cả nhóm; đổi màu, độ trong suốt cũng ở đây. Dựng lại không tạo trùng khung nhìn, bộ lọc (cập nhật theo tên).
+Cần bật ô "Ghi thuộc tính mô hình thành tham số NX_…" (mặc định bật) thì mới có bộ lọc.
+
+### Khi Revit từ chối một phần tử
+
+Add-in không bỏ phần tử: tường theo biên thử lại với biên đã làm sạch / đảo chiều, mái theo đường bao lỗi thì chuyển sang mái đùn (Extrusion Roof),
+sàn / mái / tường vẫn lỗi thì dựng hình khối đúng chỗ với category Floors / Roofs / Walls (vẫn có mã và tham số `NX_…`). Nhật ký ghi rõ loại lỗi
+và hàm của add-in nơi lỗi xảy ra để sửa tiếp.
+
 ## 5. Quy ước hình học
 
 - Gốc toạ độ: giao trục 1-A trùng gốc nội bộ (internal origin) của Revit; X dọc nhà, Y ngang nhà; Z = cao độ so với ±0.000; đơn vị mô hình mm.
@@ -167,7 +183,7 @@ Tắt được bằng ô **Ghi thuộc tính mô hình thành tham số NX_…**
 
 ## 6. Thử trên máy (việc kỹ sư làm khi nhận bàn giao)
 
-Các luồng đám mây không có Revit nên chỉ biên dịch với Revit 2026 API và kiểm thử logic (`tests/NhaXuong.Revit.Tests`, 108 test, 7 mẫu).
+Các luồng đám mây không có Revit nên chỉ biên dịch với Revit 2026 API và kiểm thử logic (`tests/NhaXuong.Revit.Tests`, 117 test, 7 mẫu).
 Khi thử lần đầu xin kiểm:
 
 1. Dựng 3 mẫu `mau\ket_qua_moc8\*_DA-THIET-KE.json` vào template kết cấu metric mặc định; đối chiếu số phần tử với
@@ -179,7 +195,8 @@ Khi thử lần đầu xin kiểm:
 5. Nạp IFC cùng mẫu (luồng A, `nhaxuong ifc`) vào cùng dự án: phần tử trùng chỗ nhau.
 6. Thuộc tính: chọn một cột, một cửa, một tường → Properties, nhóm Identity Data có các `NX_…`; thử lập Schedule cột theo `NX_TietDien`, `NX_LienKetChan`.
 7. Cầu thang mẫu 3 (văn phòng 2 tầng) và mẫu 4 (xưởng 3 tầng): đủ bậc, chân / đỉnh đúng sàn, chiếu nghỉ đúng chỗ, lan can hai bên vế.
-   Nếu nhật ký ghi "không dựng được Stairs", gửi em dòng lỗi.
+   Nếu nhật ký ghi "không dựng được Stairs", gửi em dòng lỗi. Dự án đã dựng bằng bản trước (commit 26cf636) có thể còn cầu thang Revit
+   không đánh dấu NX (bản đó tạo được thang nhưng lỗi ở bước lan can): xoá tay hai cầu thang đó hoặc dựng vào dự án mới.
 8. Khu WC mẫu 3: xí, tiểu, lavabo đúng chỗ và quay mặt ra phòng (family không quay về −Y thì đặt `xoayThem`), vách compact, cửa buồng; Room có tên.
 
 ## 7. Cấu trúc mã
@@ -198,6 +215,7 @@ src/NhaXuong.Revit           net8.0-windows, Revit 2026 API
   LenhDungMoHinh.cs          lệnh Dựng mô hình / Xoá phần tử NX
   DungTrongRevit.cs          gọi Revit API: Level, Grid, FamilyInstance, Wall, Opening, Floor, FootPrintRoof, DirectShape
   DungTrongRevit.BoSung.cs   Project Information, Stairs + Railing, thiết bị vệ sinh, Room
+  DungTrongRevit.KhungNhin.cs  khung nhìn NX 3D (nhà giữa khung, hộp cắt), bộ lọc theo bước dựng, khung nhìn dựng dần
   ThamSoChiaSe.cs            tham số chia sẻ NX_… (GUID cố định), gắn category, ghi giá trị
   KhoFamily.cs               tìm / nạp family, nhân bản loại, đặt tham số
   FormTuyChon.cs, NhatKy.cs, BoQuaCanhBao.cs, DonVi.cs

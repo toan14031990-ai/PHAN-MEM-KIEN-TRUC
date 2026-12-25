@@ -152,3 +152,46 @@ public class BoSungKiemTra
         Assert.Equal(LuuKeHoach.Ghi(k), LuuKeHoach.Ghi(k2));
     }
 }
+
+public class SuaSauThuRevit
+{
+    [Theory]
+    [MemberData(nameof(BoSungTests.TatCa), MemberType = typeof(BoSungTests))]
+    public void BuocDung_MoiNhomThuocDungMotBuoc(string ten)
+    {
+        var k = Mau.KeHoach(ten, false, new TuyChonKeHoach { ThanhChongXaGo = true });
+        foreach (var nhom in k.ThuocTinh.Values.Select(d => d["NX_Nhom"]).Distinct())
+            Assert.True(BuocDung.Cua(nhom).Count() == 1, $"{nhom}: {string.Join(", ", BuocDung.Cua(nhom).Select(b => b.Ten))}");
+    }
+
+    [Fact]
+    public void TimTep_TheoCum_DuongDanWindows()
+    {
+        var tep = new[]
+        {
+            @"C:\ProgramData\Autodesk\RVT 2026\Libraries\English\US\Doors\M_Door-Double-Sliding.rfa",
+            @"C:\ProgramData\Autodesk\RVT 2026\Libraries\English\US\Doors\M_Door-Double-Flush Panel.rfa",
+            @"C:\ProgramData\Autodesk\RVT 2026\Libraries\English\US\Doors\M_Door-Double-Glass Panel With Sidelights.rfa",
+            @"C:\ProgramData\Autodesk\RVT 2026\Libraries\English\US\Plumbing\Architectural\Fixtures\Urinals\M_Urinal-Wall-3D.rfa",
+        };
+        Assert.Equal(tep[1], ChonFamily.TimTep(new UngVienFamily { TimTheo = { @"\Doors\", "Double", "Panel" } }, tep));
+        Assert.Equal(tep[3], ChonFamily.TimTep(new UngVienFamily { TimTheo = { @"\Plumbing\", "Urinal" } }, tep));
+        Assert.Null(ChonFamily.TimTep(new UngVienFamily { TimTheo = { "Louver" } }, tep));
+        // Tên tệp không có thì vẫn thử tìm theo cụm.
+        Assert.Equal(tep[3], ChonFamily.TimTep(new UngVienFamily { Tep = "M_Urinal-3D.rfa", TimTheo = { "Urinal" } }, tep));
+    }
+
+    [Fact]
+    public void CauHinh_XaGoC_KhopThepChuCThuVien_ThanhTronKhongLayFamilyBatKy()
+    {
+        var ch = CauHinhFamily.MacDinh();
+        var uv = ChonFamily.UngVien(ch, NhomFamily.XaGoC).First(u => u.Tep == "M_C-Channel.rfa");
+        var ts = ChonFamily.AnhXaThamSo(ch, uv, NhomFamily.XaGoC, new[] { "d", "bf", "tw", "tf", "k" });
+        Assert.NotNull(ts);
+        Assert.Equal("d", ts!["h"]); Assert.Equal("bf", ts["b"]); Assert.Equal("tw", ts["t"]); Assert.Equal("tf", ts["tf"]);
+        Assert.False(ChonFamily.ChoPhepFamilyDaNap(NhomFamily.ThanhTron));
+        Assert.False(ChonFamily.ChoPhepFamilyDaNap(NhomFamily.XiBet));
+        Assert.True(ChonFamily.ChoPhepFamilyDaNap(NhomFamily.CotBtct));
+        Assert.Contains(ChonFamily.UngVien(ch, NhomFamily.CuaDi2Canh), u => u.TimTheo.Count > 0);
+    }
+}

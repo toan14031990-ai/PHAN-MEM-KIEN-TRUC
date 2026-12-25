@@ -1225,3 +1225,16 @@ Yêu cầu: chuyển sang Revit mà giữ nguyên thuộc tính, không đi qua 
 - Lan can dọc vế do Revit tự đặt hai bên vế (không theo từng đường lan can của bản vẽ); tên tệp family thiết bị vệ sinh thư viện Revit là dự đoán,
   khai báo family công ty trong `nhaxuong_revit.json` nếu không thấy family.
 - Tham số `NX_…` là dạng chữ (giữ nguyên cách ghi của mô hình, kèm đơn vị); số đo dạng số vẫn nằm ở tham số kích thước của family.
+
+### Sửa sau lần thử Revit 2026 thật (mẫu 3, template Metric Multi-discipline)
+- Nền, sàn văn phòng lỗi "wrong EndCap condition": loại sàn / mái / tường NX giờ sửa lớp trên bản sao kết cấu của loại gốc (giữ EndCap), loại NX lỗi
+  của lần trước được sửa lại chiều dày.
+- Mái "Value cannot be null": mái theo đường bao kiểm tra từng bước; lỗi thì mái đùn (Extrusion Roof), rồi hình khối Roofs. Nhật ký ghi loại lỗi và hàm lỗi.
+- Cầu thang: Revit tạo được thang nhưng tự sinh lan can, bước tạo lan can lỗi làm thang mất đánh dấu và sinh thêm hình khối. Giờ dùng lại lan can tự sinh
+  (đổi sang loại NX), đánh dấu thang và lan can ở hai transaction riêng, không dựng hình khối khi thang đã có.
+- Tấm tôn tường hồi theo biên "Failed to create the wall": làm sạch biên, thử đảo chiều biên / pháp tuyến, cuối cùng hình khối Walls.
+- Cửa cuốn: đặt rộng / cao vào tham số instance nếu family không có tham số loại. Xà gồ C dùng `M_C-Channel` (h→d, b→bf, t→tw, tf).
+  Thanh tròn không còn lấy nhầm thép chữ C. Cửa 2 cánh, cửa thoát hiểm, louver, tiểu nam, thanh tròn tìm thêm theo cụm tên trong thư viện (`timTheo`).
+- Khung nhìn **NX 3D**: nhà giữa khung, hộp cắt ôm nhà, mở sẵn sau khi dựng; 9 bộ lọc theo bước dựng + 9 khung nhìn dựng dần (móng → … → thiết bị) để ẩn hiện
+  và quay video. Nút ribbon có biểu tượng.
+- Test 117 (thêm 9). Việc "tab Nhà xưởng phải bấm đúp" là chế độ ribbon thu gọn của Revit, không do add-in.

@@ -16,7 +16,7 @@ namespace NhaXuong.Revit
         public const string TenNhom = "NhaXuong";
 
         /// <summary>Category gắn tham số (instance).</summary>
-        private static readonly BuiltInCategory[] DanhMuc =
+        public static readonly BuiltInCategory[] DanhMucGan =
         {
             BuiltInCategory.OST_StructuralColumns, BuiltInCategory.OST_StructuralFraming, BuiltInCategory.OST_StructuralFoundation,
             BuiltInCategory.OST_Walls, BuiltInCategory.OST_Floors, BuiltInCategory.OST_Roofs, BuiltInCategory.OST_Doors, BuiltInCategory.OST_Windows,
@@ -53,7 +53,7 @@ namespace NhaXuong.Revit
                 var file = app.OpenSharedParameterFile() ?? throw new InvalidOperationException("không mở được tệp tham số chia sẻ " + tep);
                 var nhom = file.Groups.get_Item(TenNhom) ?? file.Groups.Create(TenNhom);
                 var cats = app.Create.NewCategorySet();
-                foreach (var bic in DanhMuc)
+                foreach (var bic in DanhMucGan)
                 {
                     var c = Category.GetCategory(_doc, bic);
                     if (c != null && c.AllowsBoundParameters) cats.Insert(c);

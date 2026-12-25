@@ -131,7 +131,7 @@ namespace NhaXuong.Revit
                 return new FamilyDaChon { Family = f, ThamSo = ts ?? ChonFamily.AnhXaMotPhan(_ch, uv, n, ThamSoLoai(_doc, f)), UngVien = uv, Nguon = nguon };
             }
             // Thiết bị vệ sinh không lấy family đã nạp bất kỳ (dễ lấy nhầm chậu rửa thay xí bệt): chỉ theo danh sách cấu hình.
-            if (_ch.DungFamilyDaNapCungLoai && !LaThietBi(n))
+            if (_ch.DungFamilyDaNapCungLoai && ChonFamily.ChoPhepFamilyDaNap(n))
                 foreach (var f in FamilyDaNap().Where(f => DungDanhMuc(f, n) && DungVatLieu(f, n)).OrderBy(f => f.Name))
                 {
                     var ts = ChonFamily.AnhXaThamSo(_ch, null, n, ThamSoLoai(_doc, f));

@@ -181,7 +181,7 @@ namespace NhaXuong.Revit.KeHoach
                 case DangTietDien.C:
                 case DangTietDien.Z:
                     nhom = td.Dang == DangTietDien.C ? NhomFamily.XaGoC : NhomFamily.XaGoZ; dang = td.Dang == DangTietDien.C ? DangTietDienRevit.C : DangTietDienRevit.Z;
-                    kt["h"] = td.H; kt["b"] = td.B; kt["c"] = td.Tf; kt["t"] = td.Tw; break;
+                    kt["h"] = td.H; kt["b"] = td.B; kt["c"] = td.Tf; kt["t"] = td.Tw; kt["tf"] = td.Tw; break;
                 case DangTietDien.Tron:
                     nhom = NhomFamily.ThanhTron; dang = DangTietDienRevit.Tron; kt["d"] = td.H; break;
                 case DangTietDien.Ong:

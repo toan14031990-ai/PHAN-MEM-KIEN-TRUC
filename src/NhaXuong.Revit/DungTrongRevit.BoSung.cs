@@ -79,18 +79,27 @@ namespace NhaXuong.Revit
         {
             if (!t.Xoan && t.Ve.Count > 0)
             {
-                try
+                ElementId? id = null;
+                try { id = CauThangThat(t); }
+                catch (Exception ex) { _nk.Ghi($"{t.Ma}: không dựng được Stairs ({ex.GetType().Name}: {ex.Message}{ChoLoi(ex)}) → hình khối."); }
+                if (id != null)
                 {
-                    var id = CauThangThat(t);
-                    using var tr = BoQuaCanhBao.Tao(_doc, "NhaXuong – lan can " + t.Ma, out _);
-                    tr.Start();
-                    var st = _doc.GetElement(id);
-                    DanhDau(st, t.Ma, $"{t.SoBac} bậc {t.H:0.#}x{t.B:0}");
-                    LanCanThat(t, id);
-                    tr.Commit();
+                    // Thang đã có: đánh dấu và lan can mỗi việc một transaction, lỗi lan can không làm mất thang.
+                    using (var tr = BoQuaCanhBao.Tao(_doc, "NhaXuong – đánh dấu thang " + t.Ma, out _))
+                    {
+                        tr.Start();
+                        DanhDau(_doc.GetElement(id), t.Ma, $"{t.SoBac} bậc {t.H:0.#}x{t.B:0}");
+                        tr.Commit();
+                    }
+                    if (t.LanCan.Count > 0)
+                    {
+                        using var tr = BoQuaCanhBao.Tao(_doc, "NhaXuong – lan can " + t.Ma, out _);
+                        tr.Start();
+                        try { LanCanThat(t, id); tr.Commit(); }
+                        catch (Exception ex) { tr.RollBack(); _nk.Loi("Lan can", $"{t.Ma}: {ex.Message} [{ex.GetType().Name}{ChoLoi(ex)}]"); }
+                    }
                     return "cầu thang Revit (Stairs)";
                 }
-                catch (Exception ex) { _nk.Ghi($"{t.Ma}: không dựng được Stairs ({ex.Message}) → hình khối."); }
             }
             using (var tr = BoQuaCanhBao.Tao(_doc, "NhaXuong – cầu thang " + t.Ma, out _))
             {
@@ -164,9 +173,16 @@ namespace NhaXuong.Revit
             var theoThang = t.LanCan.Where(l => l.TheoThang).ToList();
             if (theoThang.Count > 0)
             {
-                var ids = Railing.Create(_doc, stairsId, loai.Id, RailingPlacementPosition.Treads).ToList();
+                // Revit thường tự sinh lan can khi tạo thang (theo thiết lập lan can của công cụ thang): dùng lại, đổi sang loại NX.
+                var st = (Stairs)_doc.GetElement(stairsId);
+                var ids = st.GetAssociatedRailings().ToList();
+                if (ids.Count == 0) ids = Railing.Create(_doc, stairsId, loai.Id, RailingPlacementPosition.Treads).ToList();
                 for (int i = 0; i < ids.Count; i++)
-                    DanhDau(_doc.GetElement(ids[i]), i < theoThang.Count ? theoThang[i].Ma : $"{theoThang[0].Ma}/{i + 1}");
+                {
+                    var r = _doc.GetElement(ids[i]);
+                    if (r.GetTypeId() != loai.Id) try { r.ChangeTypeId(loai.Id); } catch { /* giữ loại tự sinh */ }
+                    DanhDau(r, i < theoThang.Count ? theoThang[i].Ma : $"{theoThang[0].Ma}/{i + 1}");
+                }
                 _nk.Dem("Lan can theo thang", ids.Count);
             }
             foreach (var l in t.LanCan.Where(l => !l.TheoThang))
