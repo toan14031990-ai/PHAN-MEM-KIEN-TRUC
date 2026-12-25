@@ -98,7 +98,9 @@ namespace NhaXuong.Drawing.BanVe
         // Khoảng cách (mm giấy) đo từ bản vẽ mẫu mặt đứng, mặt cắt.
         private const double DimDung = 10, DimDungTong = 16, VuotTrai = 4, DimNgang = 6, GanDauTruc = 2.5;
         // Cột mốc cao độ dời ra và giãn theo cỡ chữ thật của khổ giấy (2,0 mm trình bày ở khổ lớn).
-        private double CotMoc => 28 + 8 * (CoChuCaoDo - 2.0);
+        private double CotMoc => Math.Max(28 + 8 * (CoChuCaoDo - 2.0),
+            // Chữ cao độ không chạm số kích thước tổng nằm bên trái đường DimDungTong.
+            DimDungTong + _c.KichThuoc.KhoangCachChu + 1.1 * _c.CoChu.KichThuoc + 1.3 + MocChinh.Select(z => DoDacChu.ChieuRong(CaoDo(z), CoChuCaoDo)).DefaultIfEmpty(0).Max());
         private double LopDim => 7.5 + 2 * (CoChuCaoDo - 2.0);
         private double RongMoc => 11 + 5 * (CoChuCaoDo - 2.0);
 
@@ -259,8 +261,11 @@ namespace NhaXuong.Drawing.BanVe
             var us = _truc.Select(t => t.U).ToList();
             var mep = _mepNha is var (ma, mb) ? new List<double> { ma, mb } : new List<double>();
             double y = ZDuoiHinh - DimNgang * _s;
-            if (_mepCua.Count > 0) { ChuoiKichThuoc(Phia.Duoi, GopGan(us.Concat(mep).Concat(_mepCua)), y); y -= LopDim * _s; }
+            double yCua = y;
+            if (_mepCua.Count > 0) y -= LopDim * _s;
             ChuoiKichThuoc(Phia.Duoi, GopGan(us.Concat(mep)), y);
+            // Chuỗi mép cửa đặt sau để số của đoạn hẹp tránh số của chuỗi trục ngay dưới.
+            if (_mepCua.Count > 0) ChuoiKichThuoc(Phia.Duoi, GopGan(us.Concat(mep).Concat(_mepCua)), yCua);
             if (_truc.Count > 2 || mep.Count > 0) { y -= LopDim * _s; ChuoiKichThuoc(Phia.Duoi, new List<double> { us.Concat(mep).Min(), us.Concat(mep).Max() }, y); }
             double r = _c.DauTruc.BanKinh * _s;
             double zTam = y - GanDauTruc * _s - r;
@@ -316,14 +321,17 @@ namespace NhaXuong.Drawing.BanVe
             int hang = SoHangTren(_s);
             // Rải đều các ghi chú theo chiều ngang, mỗi ghi chú chọn điểm đích gần chỗ của mình nhất.
             ds = ds.OrderBy(g => g.Dich.Average(p => p.X)).ToList();
-            var cuoi = Enumerable.Repeat(U0, hang).ToArray();
+            var dich = ds.Select((g, i) => g.Dich.OrderBy(p => Math.Abs(p.X - (U0 + (U1 - U0) * (i + 0.35) / ds.Count))).First()).ToList();
+            var rong = ds.Select(g => RongGc(g, _s)).ToList(); var xs = new double[ds.Count];
+            var cuoi = Enumerable.Repeat(U0, hang).ToArray(); var mepPhai = Enumerable.Repeat(U1 + 6 * _s, hang).ToArray();
+            for (int i = 0; i < ds.Count; i++) { xs[i] = Math.Max(dich[i].X, cuoi[i % hang] + 4 * _s); cuoi[i % hang] = xs[i] + rong[i]; }
+            // Hết chỗ bên phải thì đẩy cả các ghi chú trước nó trong hàng sang trái, không để chữ chồng nhau.
+            for (int i = ds.Count - 1; i >= 0; i--) { xs[i] = Math.Min(xs[i], mepPhai[i % hang] - rong[i]); mepPhai[i % hang] = xs[i] - 4 * _s; }
             for (int i = 0; i < ds.Count; i++)
             {
-                var g = ds[i]; double w = RongGc(g, _s), muc = U0 + (U1 - U0) * (i + 0.35) / ds.Count;
-                var d = g.Dich.OrderBy(p => Math.Abs(p.X - muc)).First();
-                int h = i % hang;
-                double x = Math.Min(Math.Max(d.X, cuoi[h] + 4 * _s), U1 + 6 * _s - w);
-                cuoi[h] = x + w;
+                var g = ds[i]; int h = i % hang; double w = rong[i], x = xs[i];
+                // Ghi chú đã bị đẩy khỏi điểm đích ban đầu: chọn lại điểm đích gần chữ nhất để các đường dẫn không bắt chéo.
+                var d = dich[i].X >= x && dich[i].X <= x + w ? dich[i] : g.Dich.OrderBy(p => Math.Max(0, Math.Max(x - p.X, p.X - x - w))).First();
                 double y = Z1 + (9 + CaoHangTren * h) * _s;
                 string nhom = "GT-" + i;
                 var dong = Dong(g);

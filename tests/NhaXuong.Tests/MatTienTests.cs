@@ -201,6 +201,14 @@ namespace NhaXuong.Tests
         }
 
         [Fact]
+        public void Mat_dung_nha_dai_180m_khong_chu_chong_nhau()
+        {
+            var m = Dung(DungTuThongSo.Dung(ThuVienMau.MacDinh().Tim("T3x24-7.5-19-3T")!.ThongSo).CongTrinh);
+            for (int i = 0; i < m.KienTruc.MatDung.Count; i++)
+                Assert.Empty(NhaXuong.Drawing.BoCuc.KiemTraBanVe.KiemTra(new MatDung(m, Chuan, new TuyChonMatBang { Ngay = "01/01/2027", KhoGiay = "A1" }, i).Tao(), Chuan));
+        }
+
+        [Fact]
         public void Nha_mot_tang_doi_cua_cuon_mat_tien_sang_hong()
         {
             var ct = Nha(); var cu = Dung(ct).KienTruc; ct.KienTruc!.CuaMatTien = CuaMatTien.CuaKinh;
