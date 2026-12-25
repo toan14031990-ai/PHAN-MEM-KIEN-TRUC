@@ -13,7 +13,7 @@ namespace NhaXuong.DuToan.MoHinh.BocKhoiLuong
     /// Bóc khối lượng phần kiến trúc từ mô hình đã dựng (<see cref="MoHinhDaDung"/>): đọc đúng các đối tượng mà bản vẽ đọc
     /// (tường, cửa, phòng, nền, mái, máng xối, ống) nên khối lượng luôn khớp bản vẽ. Không tính lại hình học của Core.
     /// </summary>
-    public sealed class BocKhoiLuongKienTruc
+    public sealed partial class BocKhoiLuongKienTruc
     {
         private readonly MoHinhDaDung _m;
         private readonly CauHinhDuToanKt _ch;
@@ -35,6 +35,9 @@ namespace NhaXuong.DuToan.MoHinh.BocKhoiLuong
             x.LatVanPhong();
             x.MaiTon();
             x.Cua();
+            x.CauThang();
+            x.TamCap();
+            x.VeSinh();
             x.ThoatNuoc();
             return x._b;
         }
