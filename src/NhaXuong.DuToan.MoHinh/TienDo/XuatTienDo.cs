@@ -16,6 +16,8 @@ namespace NhaXuong.DuToan.MoHinh.TienDo
         public CauHinhTienDo? CauHinh { get; set; }
         /// <summary>Khối lượng trang trí mặt tiền tính ở lớp vẽ, như khi xuất dự toán.</summary>
         public List<(string MoTa, string DonVi, string DienGiai, double GiaTri)> MatTien { get; } = new();
+        /// <summary>Sân đường, hàng rào, cây xanh trong khu đất, cùng cách ghi như <see cref="MatTien"/>.</summary>
+        public List<(string MoTa, string DonVi, string DienGiai, double GiaTri)> SanDuong { get; } = new();
     }
 
     public sealed class KetQuaXuatTienDo
@@ -40,6 +42,7 @@ namespace NhaXuong.DuToan.MoHinh.TienDo
             var kl = BocKhoiLuongKetCau.Boc(m, ch);
             kl.Gop(BocKhoiLuongKienTruc.Boc(m, ch));
             foreach (var (mt, dv, dg, v) in tc.MatTien) kl.Them(HangMucKt.MatTien, mt, dv, dg, v, "matTien");
+            foreach (var (mt, dv, dg, v) in tc.SanDuong) kl.Them(HangMucKt.SanDuong, mt, dv, dg, v, "sanDuong");
             kl.ThuTu = PhanDuToan.ThuTuHangMuc;
             kl.GanPhan();
             var dt = LapDuToanKienTruc.Lap(kl, new GanMaDinhMuc(BangTraDinhMuc.MacDinh()), BangGiaVatTu.Rong(), DonGiaNcMay.MacDinh(), ch, toanBo: true);

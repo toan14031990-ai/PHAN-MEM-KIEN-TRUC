@@ -193,6 +193,13 @@ namespace NhaXuong.Drawing.HoSo
             var toThang = maThang.ToDictionary(ma => ma, ma => Tc(tc, "CT-THANG-" + ma));
             void Them(string ma, string nhom, ToBanVe to, bool rieng = false, bool nhieu = false) => ds.Add(new Hinh { Ma = ma, Nhom = nhom, To = to, ToRieng = rieng || _nguyenTo.Remove(to), NhieuTyLe = nhieu });
 
+            if (MatBangTongThe.CanLap(m))
+            {
+                // Trình bày nguyên tờ: bảng diện tích nằm trên khung tên, hình khu đất dùng hết chiều cao tờ.
+                var to = new MatBangTongThe(m, _cSinh, new TuyChonMatBang { KhoGiay = _ch.KhoGiay, Ngay = _ngay, KyHieu = KyHieu(0), SoTo = "" }).Tao();
+                to.ThucThe.RemoveAll(e => e.ThuocKhungTen);
+                Them("MB-TONG-THE", "TongThe", to, rieng: true);
+            }
             Them("MB-DINH-VI", "DinhVi", Chon((c0, tc0) => new MatBangDinhVi(m, c0, tc0).Tao()));
             Them("MB-KIEN-TRUC", "MatBang", Chon((c0, tc0) => new MatBangKienTruc(m, c0, tc0, _tv, null, toTk) { ToChiTietThang = toThang }.Tao()));
             for (int t = 2; t <= (m.KienTruc.NhieuTang?.SoTang ?? 1); t++)
@@ -230,6 +237,18 @@ namespace NhaXuong.Drawing.HoSo
             foreach (var wc in new ChiTietWc(m, _c, TuyChonKhungNhin(), _tv).TaoTatCa())
                 Them("CT-WC", "Wc", wc);
 
+            // Mặt bằng trần và bố trí đèn, bảng độ rọi từng phòng.
+            foreach (var tr in new MatBangTran(m, _c, TuyChonKhungNhin(), _tv).TaoTatCa())
+                Them("MB-TRAN", "Tran", tr);
+            var tkTran = new BangThongKeTran(m, _c, new TuyChonMatBang { KhoGiay = _ch.KhoGiay, Ngay = _ngay });
+            for (int tu = 0; tu < tkTran.SoDong;)
+            {
+                int den = tu + 1;
+                while (den < tkTran.SoDong && tkTran.CaoKhungNhin(tu, den + 1) <= CaoToiDa(tkTran.RongBang + 12) - 2) den++;
+                Them("THONG-KE-TRAN", "Tran", tkTran.TaoKhungNhin(tu, den));
+                tu = den;
+            }
+
             // Chi tiết bao che mái: máng thoát nước, nẹp đầu hồi, chân tường tôn.
             ds.Add(new Hinh { Ma = "CT-MAI", Nhom = "ChiTietMai", TenO = "CHI TIẾT BAO CHE MÁI", CacO = new ChiTietMai(m, _c, TuyChonKhungNhin()).CacHinh(), SoMucO = ChiTietMai.TyLeThu.Length });
 
@@ -247,8 +266,9 @@ namespace NhaXuong.Drawing.HoSo
                     tu = den;
                 }
             }
-            var ctc = new ChiTietCua(m, _c, TuyChonKhungNhin(), _tv, toTk).Tao();
-            if (ctc != null) Them("CHI-TIET-CUA", "Cua", ctc);
+            var chiTiet = new ChiTietCua(m, _c, TuyChonKhungNhin(), _tv, toTk);
+            if (chiTiet.Tao() is { } ctc) Them("CHI-TIET-CUA", "Cua", ctc);
+            if (chiTiet.TaoBienLoiVao() is { } bien) Them("CHI-TIET-CUA", "Cua", bien);
             return ds;
         }
 
@@ -359,6 +379,9 @@ namespace NhaXuong.Drawing.HoSo
             if (ds.All(t => t.StartsWith(ChiTietWc.TenBanVe + " ", StringComparison.Ordinal)))
                 return ds.Count > 1 ? ChiTietWc.TenBanVe : ds[0].Substring(0, ChiTietWc.TenBanVe.Length + 3);
             if (ds.Count == 1) return ds[0];
+            // Nhiều hình trần trên một tờ: chỉ ghi các tầng, khu đã có ở tên từng hình.
+            if (ds.All(t => t.StartsWith(MatBangTran.TenBanVe + " TẦNG ", StringComparison.Ordinal)))
+                return MatBangTran.TenBanVe + " TẦNG " + string.Join(", ", ds.SelectMany(t => t.Substring(MatBangTran.TenBanVe.Length + 6).Split('–')[0].Split(',')).Select(t => t.Trim()).Distinct().OrderBy(t => t.Length).ThenBy(t => t, StringComparer.Ordinal));
             var tu = ds.Select(t => t.Split(' ')).ToList();
             int n = 0;
             while (tu.All(t => t.Length > n + 1) && tu.All(t => t[n] == tu[0][n])) n++;

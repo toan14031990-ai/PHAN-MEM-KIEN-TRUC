@@ -167,19 +167,29 @@ namespace NhaXuong.UngDung
             return doan.Select(d => (float)(Math.Abs(d) * tyLe * k * phong)).ToArray();
         }
 
-        public const string HinhKienTruc = "Mặt bằng kiến trúc";
+        public const string HinhKienTruc = "Mặt bằng kiến trúc", HinhTongThe = "Mặt bằng tổng thể";
         public static IReadOnlyList<string> CacHinh(MoHinhDaDung m)
         {
             var ds = new List<string> { "Mặt bằng định vị", HinhKienTruc };
             ds.InsertRange(0, CacTongHop(m));
+            if (MatBangTongThe.CanLap(m)) ds.Add(HinhTongThe);
             for (int t = 2; t <= (m.KienTruc.NhieuTang?.SoTang ?? 1); t++) ds.Add($"Mặt bằng tầng {t}");
             for (int t = 1; t <= (m.CongTrinh.KhoiVanPhong?.SoTang ?? 0); t++) ds.Add($"Mặt bằng văn phòng tầng {t}");
             ds.Add("Mặt bằng mái");
             for (int i = 0; i < m.KienTruc.MatDung.Count; i++) ds.Add($"Mặt đứng {i + 1}");
             foreach (var (_, tenMd) in MatDungVanPhong.CacMat(m)) ds.Add(tenMd[0] + tenMd.Substring(1).ToLowerInvariant());
             foreach (var mc in m.KienTruc.MatCat) ds.Add($"Mặt cắt {mc.Ten}");
+            ds.AddRange(CacHinhTran(m));
             return ds;
         }
+
+        /// <summary>Mặt bằng trần, đèn: mỗi cụm phòng một hình; tầng giống nhau chung một hình.</summary>
+        private static List<string> CacHinhTran(MoHinhDaDung m)
+        {
+            int n = m.KienTruc.Tran.Count == 0 ? 0 : new MatBangTran(m, ChuanBanVe.MacDinh()).CacCum().Count;
+            return Enumerable.Range(1, n).Select(i => n == 1 ? HinhTran : $"{HinhTran} {i}").ToList();
+        }
+        public const string HinhTran = "Mặt bằng trần, đèn";
 
         /// <summary>Tờ gộp mặt bằng, hai mặt đứng (mặt dài, đầu hồi) và hai mặt cắt (ngang, dọc); nhà nhiều tầng có một mục cho mặt bằng mỗi tầng.</summary>
         public static IReadOnlyList<string> CacTongHop(MoHinhDaDung m)
@@ -282,6 +292,12 @@ namespace NhaXuong.UngDung
                 var i = m.KienTruc.MatCat.FindIndex(x => x.Ten == ten.Substring("Mặt cắt ".Length));
                 if (i >= 0) return new MatCat(m, c, tc, i).Tao();
             }
+            if (ten.StartsWith(HinhTran, StringComparison.Ordinal))
+            {
+                int i = CacHinhTran(m).IndexOf(ten);
+                if (i >= 0) return new MatBangTran(m, c, new TuyChonMatBang { KhoGiay = khoGiay, KhungNhin = true }).TaoTatCa()[i];
+            }
+            if (ten == HinhTongThe && MatBangTongThe.CanLap(m)) return new MatBangTongThe(m, c, tc).Tao();
             return new MatBangDinhVi(m, c, tc).Tao();
         }
     }

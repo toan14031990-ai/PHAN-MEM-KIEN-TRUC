@@ -5,22 +5,14 @@ using NhaXuong.Core.MoHinh;
 using NhaXuong.Core.MoHinh3D;
 using NhaXuong.Core.CauHinh;
 using NhaXuong.Core.KetCau;
+using NhaXuong.Drawing.BanVe;
 
 namespace NhaXuong.SketchUp
 {
     /// <summary>Phạm vi sân, các góc nhìn có sẵn và hướng nắng.</summary>
     public sealed partial class DungCanh
     {
-        /// <summary>Hình chữ nhật phủ nhà, văn phòng, ram, dốc xe.</summary>
-        private (double X0, double Y0, double X1, double Y1) VungNha()
-        {
-            var kt = _m.KienTruc; var n = kt.Nen;
-            var bien = new List<(double, double, double, double)> { (n.XMin, n.YMin, n.XMax, n.YMax) };
-            if (kt.VungVanPhong is { NgoaiXuong: true } v) bien.Add((v.X0 - 110, v.Y0 - 110, v.X1 + 110, v.Y1 + 110));
-            bien.AddRange(n.Ram.Select(r => (r.Bien.Min(p => p.X), r.Bien.Min(p => p.Y), r.Bien.Max(p => p.X), r.Bien.Max(p => p.Y))));
-            if (kt.NhieuTang?.DocXe is { } dx) foreach (var d in dx.Doan) bien.Add((Math.Min(d.X0, d.X1), Math.Min(dx.YNgoai, dx.YTrong), Math.Max(d.X0, d.X1), Math.Max(dx.YNgoai, dx.YTrong)));
-            return (bien.Min(h => h.Item1), bien.Min(h => h.Item2), bien.Max(h => h.Item3), bien.Max(h => h.Item4));
-        }
+        private (double X0, double Y0, double X1, double Y1) VungNha() => SanDuongDinhVi.VungNha(_m);
 
         private (double X0, double Y0, double X1, double Y1) VungSan()
         {
@@ -28,16 +20,7 @@ namespace NhaXuong.SketchUp
             return (x0 - 6000, y0 - 6000, x1 + 6000, y1 + 6000);
         }
 
-        /// <summary>Hệ mặt tiền: đứng ngoài đường nhìn vào, x sang phải, y vào phía nhà, gốc ở góc trước bên trái vùng nhà, cao độ sân.
-        /// Rong, Sau: kích thước vùng nhà theo hai phương đó.</summary>
-        private (Diem3 Goc, Diem3 X, Diem3 Y, double Rong, double Sau) HeTien()
-        {
-            var (x0, y0, x1, y1) = VungNha();
-            var y = new Diem3(-_raTien.X, -_raTien.Y, 0); var x = y.Cheo(Diem3.TrucZ);
-            var tam = new Diem3((x0 + x1) / 2, (y0 + y1) / 2, _m.KienTruc.Nen.CotNgoaiNha);
-            double rong = Math.Abs(x.X) * (x1 - x0) + Math.Abs(x.Y) * (y1 - y0), sau = Math.Abs(y.X) * (x1 - x0) + Math.Abs(y.Y) * (y1 - y0);
-            return (tam - x * (rong / 2) - y * (sau / 2), x, y, rong, sau);
-        }
+        private (Diem3 Goc, Diem3 X, Diem3 Y, double Rong, double Sau) HeTien() => SanDuongDinhVi.HeTien(_m, _raTien);
 
         private const string NhanNenCat = "Nền cắt tại chân cột";
 
@@ -81,14 +64,14 @@ namespace NhaXuong.SketchUp
             double xT = (n.XMin + n.XMax) / 2, yT = (n.YMin + n.YMax) / 2;
             var tamNha = new Diem3(xT, yT, 0); var gocTrong = tamNha - uy * (Math.Abs(uy.X) * (n.XMax - n.XMin) + Math.Abs(uy.Y) * (n.YMax - n.YMin)) * 0.44 + ux * (Math.Abs(ux.X) * (n.XMax - n.XMin) + Math.Abs(ux.Y) * (n.YMax - n.YMin)) * 0.08;
             // Khung: bỏ hết lớp bao che để thấy cột, dầm, kèo, xà gồ, giằng.
-            string[] bao = { "Tôn mái", "Tôn tường", "Panel tường", "Tường bao", "Ốp mặt ngoài", "Cửa", "Cửa trời", "Nóc gió", "Thoát nước mái", "Mái hiên", "Thang lên mái" };
+            string[] bao = { "Tôn mái", "Tôn tường", "Panel tường", "Tường bao", "Ốp mặt ngoài", "Cửa", "Cửa trời", "Nóc gió", "Thoát nước mái", "Mái hiên", "Thang lên mái", NhanTran, NhanDen };
             Them("6 Khung kết cấu", P(W + Math.Min(L * 0.35, 32000), -Math.Max(22000, L * 0.36), H * 1.9), P(W * 0.55, D * 0.25, H * 0.35), 42, bao);
             // Bên trong: tầng trên cùng nhìn chếch lên thấy kèo, xà gồ; nhà nhiều tầng thêm tầng 1.
             int tangCao = 1; while (_m3.TimCaoDo("T" + (tangCao + 1)) != null) tangCao++;
             double zCao = ZTang(tangCao); int so = 7;
             if (tangCao > 1) Them($"{so++} Bên trong tầng 1", gocTrong + Diem3.TrucZ * 1700, tamNha + uy * D * 0.3 + Diem3.TrucZ * 2300, 60, ngam);
             Them(tangCao > 1 ? $"{so++} Bên trong tầng {tangCao}" : $"{so++} Bên trong", gocTrong + Diem3.TrucZ * (zCao + 1700), tamNha + Diem3.TrucZ * (zCao + (H - zCao) * 0.55), 65, ngam);
-            Them($"{so} Bỏ tôn mái nhìn xuống", P(W + L * 0.35, -L * 0.45, L * 0.75 + H), P(W * 0.5, D * 0.42, 0), 40, "Tôn mái", "Cửa trời", "Nóc gió");
+            Them($"{so} Bỏ tôn mái nhìn xuống", P(W + L * 0.35, -L * 0.45, L * 0.75 + H), P(W * 0.5, D * 0.42, 0), 40, "Tôn mái", "Cửa trời", "Nóc gió", NhanTran, NhanDen);
 
             // Chân cột nằm dưới mặt nền: thay nền bằng nền cắt sau lưng cột, móng trong để thấy bản đế ngồi trên cổ móng và bu lông neo chôn trong bê tông.
             var gan = ChanCot.Values.Where(c => c.Cot.Cot.Loai == LoaiCot.Bien).OrderBy(c => (new Diem3(c.Cot.Cot.X, c.Cot.Cot.Y, goc.Z) - P(W, D * 0.3, 0)).DoDai).Select(c => c.Cot).FirstOrDefault();

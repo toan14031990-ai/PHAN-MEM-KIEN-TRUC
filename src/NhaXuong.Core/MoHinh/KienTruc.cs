@@ -71,6 +71,9 @@ namespace NhaXuong.Core.MoHinh
         /// <summary>Khu vệ sinh khai tay (đặt theo trục, tự nhập cỡ): mỗi khu tự chia hai phòng WC NAM / WC NỮ, có vách, cửa và thiết bị theo cỡ phòng.</summary>
         public List<KhuVeSinhKhaiBao> KhuVeSinh { get; set; } = new();
 
+        /// <summary>Trần treo và đèn chiếu sáng của các phòng. Tệp cũ không có mục này thì không vẽ trần.</summary>
+        public TranKhaiBao Tran { get; set; } = new();
+
         /// <summary>Các chỗ sửa tay trên bản vẽ CAD đã nhập ngược lại (cửa, cột). null = chưa có.</summary>
         public SuaTayKhaiBao? SuaTay { get; set; }
     }

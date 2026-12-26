@@ -46,8 +46,8 @@ namespace NhaXuong.Drawing.BanVe
         public int Ben { get; private set; } = -1;
         /// <summary>Độ ngả của chân chéo từ cốt sân đến đỉnh khung, mm theo phương ngang; đỉnh ngả ra ngoài.</summary>
         public double Nga { get; private set; }
-        /// <summary>Trụ ốp đá cạnh cửa chính, mẫu vách kính.</summary>
-        public O? Tru { get; private set; }
+        /// <summary>Trụ ốp đá hai bên cửa chính, mẫu vách kính.</summary>
+        public List<O> Tru { get; } = new();
         /// <summary>Nắp đố trên phần kính ốp, mẫu vách kính.</summary>
         public List<O> Do { get; } = new();
         /// <summary>Lam chéo song song chân chéo: điểm dưới, điểm trên, tim lam.</summary>
@@ -59,7 +59,7 @@ namespace NhaXuong.Drawing.BanVe
         public O? Logo { get; private set; }
         /// <summary>Hình logo và số điện thoại nằm vừa khít khung <see cref="Logo"/>.</summary>
         public ChuLogo? HinhLogo { get; private set; }
-        private static readonly double[] CaoLogo = { 2000, 1800, 1600, 1400, 1200, 1000, 900, 800, 700, 600, 500, 400 };
+        private static readonly double[] CaoLogo = { 2400, 2200, 2000, 1800, 1600, 1400, 1200, 1000, 900, 800, 700, 600, 500, 400 };
         public bool LogoTrongKhung { get; private set; }
 
         /// <summary>Khối lượng trang trí mặt tiền cho dự toán (mô tả kiểu dự toán, đơn vị, diễn giải, giá trị). Cùng hình với bản vẽ và SketchUp.</summary>
@@ -85,7 +85,7 @@ namespace NhaXuong.Drawing.BanVe
                 if (Mau == MauMatTien.VachKinh)
                 {
                     if (DienTichNen > 0) kq.Add(("Cung cấp, lắp dựng kính ốp màu tối nối các ô vách kính, kể cả nắp đố", "m2", $"Mặt trục {Truc}: {M(Nen.Rong)} × {M(Nen.Cao)} trừ cửa", DienTichNen / 1e6));
-                    if (Tru is { } tr) kq.Add(("Trụ mặt tiền ốp đá", "m2", $"Mặt trục {Truc}: ({M(TruRong)} + 2 × {M(TruNho)}) × {M(tr.Cao)}", (TruRong + 2 * TruNho) * tr.Cao / 1e6));
+                    foreach (var tr in Tru) kq.Add(("Trụ mặt tiền ốp đá", "m2", $"Mặt trục {Truc}: ({M(TruRong)} + 2 × {M(TruNho)}) × {M(tr.Cao)}", (TruRong + 2 * TruNho) * tr.Cao / 1e6));
                 }
                 else
                 {
@@ -161,7 +161,7 @@ namespace NhaXuong.Drawing.BanVe
             if (xe.Count > 1 && !xe[0].Cua.LaLoiVao && !xe.Any(q => q.O.S0 < giua && q.O.S1 > giua) && phai - trai >= Math.Max(9000, l * 0.28)) chinh = null;
 
             // Mẫu người dùng chọn; không đủ chỗ thì dùng khung cổng ở dưới.
-            var tuongO = new Mang(a, b, zSan, zXay, theoX, lo, xe.Select(q => q.O).ToList(), chinh ?? (xe.Count > 0 ? xe[0].O : null), md, DinhThap, kinhTien, ChuLogo.CachXep(m.CongTrinh.KienTruc),
+            var tuongO = new Mang(a, b, zSan, zXay, theoX, lo, xe.Select(q => q.O).ToList(), chinh ?? (xe.Count > 0 ? xe[0].O : null), md, DinhThap, xe.Count > 0 && xe[0].Cua.LaLoiVao, kinhTien, ChuLogo.CachXep(m.CongTrinh.KienTruc),
                 kt.NhieuTang is { } nhieu ? Enumerable.Range(2, nhieu.SoTang - 1).Select(Tang).ToList() : new List<double>());
             var mauChon = m.CongTrinh.KienTruc?.MauMatTien ?? MauMatTien.VachKinh;
             if (mauChon == MauMatTien.VachKinh && VachKinh(tuongO, truc, ra) is { } vk) return vk;
@@ -247,7 +247,7 @@ namespace NhaXuong.Drawing.BanVe
         {
             // Dải ốp ngang: mỗi hàng cửa sổ, chớp nối thành một băng từ khung cổng ra tới góc nhà.
             var mep = new[] { (A: a + 200, B: Khung.S0), (A: Khung.S1, B: b - 200) };
-            var caoChe = cua.Where(q => q.Cua.LaCuaXe || q.Cua.LaLoiVao).Select(q => new O(q.O.S0 - md.CanopyVuotCua, q.O.S1 + md.CanopyVuotCua, q.O.Z0, DinhCanopy(q.Cua, q.O))).ToList();
+            var caoChe = cua.Where(q => q.Cua.LaCuaXe || q.Cua.LaLoiVao).Select(q => new O(q.O.S0 - md.VuotCua(q.Cua.LaLoiVao), q.O.S1 + md.VuotCua(q.Cua.LaLoiVao), q.O.Z0, DinhCanopy(q.Cua, q.O))).ToList();
             foreach (var hang in cua.Where(q => q.Cua.Loai is LoaiCua.CuaSo or LoaiCua.Louver && q.O.Z0 > zXay + 1).GroupBy(q => (Math.Round(q.O.Z0), Math.Round(q.O.Z1))).OrderBy(g => g.Key))
                 foreach (var (ma, mb) in mep)
                 {

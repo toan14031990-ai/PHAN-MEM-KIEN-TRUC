@@ -32,6 +32,8 @@ namespace NhaXuong.DuToan.MoHinh.Xuat
         public string? ThuMucBangTra { get; set; }
         /// <summary>Khối lượng tính ở lớp vẽ (trang trí mặt tiền: khung cổng, lam, dải ốp, logo), thêm vào phần kiến trúc.</summary>
         public List<(string MoTa, string DonVi, string DienGiai, double GiaTri)> MatTien { get; } = new();
+        /// <summary>Sân đường, hàng rào, cây xanh trong khu đất, cùng cách ghi như <see cref="MatTien"/>.</summary>
+        public List<(string MoTa, string DonVi, string DienGiai, double GiaTri)> SanDuong { get; } = new();
         /// <summary>Ghi chú phạm vi (ví dụ trang trí mặt tiền chưa tính) đưa vào báo cáo và sheet Thong so.</summary>
         public List<string> GhiChu { get; } = new();
     }
@@ -113,7 +115,10 @@ namespace NhaXuong.DuToan.MoHinh.Xuat
                 if (toanBo) { kl.Gop(BocKhoiLuongKienTruc.Boc(m, ch)); kl.ThuTu = PhanDuToan.ThuTuHangMuc; }
             }
             if (phan != "ketcau")
+            {
                 foreach (var (mt, dv, dg, v) in tc.MatTien) kl.Them(HangMucKt.MatTien, mt, dv, dg, v, "matTien");
+                foreach (var (mt, dv, dg, v) in tc.SanDuong) kl.Them(HangMucKt.SanDuong, mt, dv, dg, v, "sanDuong");
+            }
             kl.ThongBao.AddRange(tc.GhiChu);
             if (phan != "kientruc") kl.GanPhan();
             var kq = LapDuToanKienTruc.Lap(kl, gan, gia, ncMay, ch, giaHienHanh, tc.KyGoc ?? "", toanBo || phan == "ketcau");

@@ -35,6 +35,10 @@ namespace NhaXuong.SketchUp
         public bool Tron { get; set; }
         /// <summary>Ẩn nét viền: sóng tôn, nan cửa dày nét sẽ thành mảng đen khi nhìn xa.</summary>
         public bool AnNet { get; set; }
+        /// <summary>Lưới tam giác của vật cong (xe, thân cây): làm mềm, ẩn hết nét.</summary>
+        public bool Muot { get; set; }
+        /// <summary>Mỗi mặt bốn đỉnh mang trọn một ảnh vân (lá cây): đỉnh theo thứ tự góc ảnh trên trái, dưới trái, dưới phải, trên phải.</summary>
+        public bool AnhTungMat { get; set; }
         public List<MatSk> Mat { get; set; } = new();
     }
 

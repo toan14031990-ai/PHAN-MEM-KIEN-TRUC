@@ -29,6 +29,11 @@
   - Chưa có: chi tiết lấp lòng đầu cọc trên bản vẽ, mũi cọc, lực ngang theo phương dọc nhà và gió đầu hồi lên cột hồi, tăng khoảng cách cọc để bớt số cọc.
 - Hồ sơ kết cấu ghi "Tính theo địa chất và thông số đã nhập" thay cho "thiết kế sơ bộ" (`MoHinhKetCau.CanCuTinh`): dùng địa chất tham khảo thì nêu tên khu vực, chưa nhập địa chất hoặc chưa chạy tính toán thì ghi đúng như vậy.
 
+## Mặt tiền và sân đường nhà mẫu (26/12/2026)
+
+- Logo và SĐT sát góc phải mặt tiền; cửa kính lối vào hai bộ 1600×3000; mái đón vươn 3,5 m có thanh treo (`canopyLoiVaoVuon`, `canopyLoiVaoVuot`); trụ đá hai bên cửa và lam đứng chạy suốt chiều cao vách kính. Mặt đứng, mặt bằng, mặt bằng mái, SketchUp, Revit, khối lượng cùng lấy từ `MatTien`, `PhuKienMau.Canopy`. Mái đón và thanh treo chưa có trong bảng khối lượng, Revit.
+- Sân đường trong rào (`DungCanh.SanDuong`): đường 7 m quanh nhà, bó vỉa bo góc, vỉa hè, thảm cỏ, vạch kẻ, ô đỗ xe con, cột cờ, nhà để xe, đèn. Chỉ có trong mô hình SketchUp và video, chưa có mặt bằng tổng thể CAD, chưa bóc khối lượng.
+- Bãi đỗ xe chữa cháy rộng 6 m, dài theo Bảng 16 QCVN 06:2022/BXD (hợp nhất 92/2026/VBHN-TT-BXD), giả thiết nhóm F5 không sprinkler, khối tích tính đến đỉnh mái; mép cách tường 2–5 m; biển báo cách nhau dưới 30 m. Chỉ để trình bày, hồ sơ PCCC phải kiểm tra lại.
 
 ## Nhà văn phòng đứng riêng (26/12/2026)
 
@@ -38,6 +43,7 @@
 - Kết cấu tính thêm tường xây trên dầm, dầm mép lỗ thang; khối lượng, dự toán, tiến độ đổi chữ theo loại nhà.
 - Nhà xưởng không đổi: so 4 công trình trước và sau khi sửa, bản vẽ kiến trúc và kết cấu giống nhau.
 - Chưa có: mái bằng, thang máy, tự chia khe nhiệt cho nhà dài quá 30 m (chỉ cảnh báo), cầu thang trong IFC.
+
 ## Lưới trục nét đứt, bản in có màu (26/12/2026)
 
 - Lưới trục và nét khuất đứt rõ ở tab Model, trên layout và trong khung xem trước: mỗi đối tượng mang tỷ lệ nét của hình chứa nó, không phụ thuộc LTSCALE (`IBeMatVe.TyLeNet`); layout đặt PSLTSCALE = 0. Bản vẽ cũ có layer lưới trục nét liền thì giữ layer, gán kiểu nét cho đối tượng.
@@ -120,7 +126,7 @@
 - SketchUp có thêm cảnh quan để quay hình, mặc định tắt.
 - Nhà mẫu 3 tầng `T3T-30x54` và `T3T-60x90`: mặt tiền kính, cửa kính lối vào thay cửa cuốn, văn phòng, WC, thang ở mọi tầng. Chưa có thang hàng.
 - Hai nhà mẫu 3 tầng khai báo bậc chịu lửa III, chữa cháy tự động toàn nhà; bản vẽ ghi rõ giả thiết. Rà soát có thêm mục PC-01: diện tích khoang cháy và chiều cao nhà theo QCVN 06:2022 Bảng H.9. Mẫu `T3x24-7.5-19-3T` (12.500 m² mỗi tầng) chưa đạt mục này.
-- Cảnh quan SketchUp không còn cây, chỉ còn đường, cỏ, hàng rào, nhà bảo vệ, xe, người.
+- Cảnh quan SketchUp: đường, cỏ, hàng rào, nhà bảo vệ, xe, người (cây có lại từ 26/12, xem mục cuối).
 - Hàng rào, cổng xếp, nhà bảo vệ của cảnh quan lấy theo tệp SketchUp mẫu của anh Toản; biển cổng ghi logo NT. Vật liệu SketchUp có vân, độ nhám, độ kim loại để đưa sang D5. Chưa mở thử trong SketchUp, D5 thật.
 - Logo NT và số điện thoại nổi trên mặt tiền (`ChuLogo.cs`, hình NT dùng chung với khung tên ở `LogoNt.cs`), đổi hoặc bỏ bằng `kienTruc.chuMatTien`, `kienTruc.sdtMatTien`. Nét chữ ở `chu_noi.json`, chỉ có chữ hoa tiếng Việt, số và dấu câu.
 - Chưa có: khung, viền, trụ và màu xen kẽ trong Revit, IFC; thép đỡ khung mặt tiền; chưa mở trong AutoCAD, SketchUp thật.
@@ -1004,7 +1010,7 @@ Kiểm thử: 236 + 93 test đạt (sửa 1 test đổi tên lớp `KT-TRUC` →
 ### Hạn chế / việc còn lại
 - **Cần 1 dự toán G8 thật** của nhà xưởng tương tự để đối chiếu khối lượng và mã (`dinhmuc doichieu --hoc`), và thử nhập `_nhap_G8.xlsx` vào G8.
 - **Cần công bố giá, đơn giá nhân công, giá ca máy thật của tỉnh**; hiện mọi số tiền chỉ để kiểm tra phần mềm.
-- Chưa tính: giằng tường BTCT, lanh tô, trần, cầu thang (hoàn thiện, lan can), vỉa hè, rãnh, ram dốc, điện nước, chống sét; má cửa; trát cột/dầm BTCT lộ ra; sàn tầng 2 văn phòng (kết cấu).
+- Chưa tính: giằng tường BTCT, lanh tô, cầu thang (hoàn thiện, lan can), vỉa hè, rãnh, ram dốc, điện nước, chống sét; má cửa; trát cột/dầm BTCT lộ ra; sàn tầng 2 văn phòng (kết cấu).
 - Ống thoát nước giả định chạy thẳng từ miệng máng xuống cốt sân + 0,5 m; chưa tính ống ngang, cút theo tuyến thực.
 - Cát đắp nền: cấu tạo chỉ ghi "từng lớp 200" nên lấy 300 mm (cấu hình được qua cấu tạo nền `dày …`); kỹ sư sửa theo cao độ san nền.
 - `NhaXuong.Drawing` (luồng A, từ mốc 3) build đích net48 báo lỗi `System.Index` ở `BanVe/MatCat.cs` dòng 348 (`tuong[^1]` không có trong .NET Framework 4.8), nên `dotnet build` cả solution lỗi; đích net8.0 và mọi test chạy bình thường. Luồng A sửa (thay bằng `tuong[tuong.Count - 1]`).
@@ -1409,3 +1415,33 @@ Yêu cầu: chuyển sang Revit mà giữ nguyên thuộc tính, không đi qua 
   mảng rộng pha nhạt để chữ đè lên vẫn đọc được. Bảng màu ở `CauHinh/MauMatNgoai.cs`.
 - Nền màu nằm ở lớp riêng `KT-MD-MAU` (tệp CAD: `9.DTC-MAU-VAT-LIEU`), tắt lớp là về nét trơn. Mặt bằng tô nhạt nền phòng theo loại (làm việc, sảnh, họp, vệ sinh, thang, ram…) ở lớp `KT-MB-MAU`
   (tệp CAD: `9.DTC-MAU-PHONG`); nền xưởng để trống vì mảng quá rộng, chói trên nền đen của AutoCAD. Chọn in đen trắng thì không vẽ nền màu. Nhập CAD đã sửa bỏ qua hai lớp này.
+
+## Khu vệ sinh theo số người: bỏ chậu giặt đứng giữa tường WC nữ (26/12/2026)
+
+- Chậu lau sàn (kích thước 365 trên tờ chi tiết WC) và vách ngắn cạnh nó bỏ khỏi mô hình: cạnh dãy lavabo và dãy buồng xí đều kín chỗ, để giữa tường thì chắn lối đi.
+  Mặt bằng, chi tiết, 3D, Revit, khối lượng đọc chung mô hình nên cùng hết. Khu vệ sinh khai tay và WC văn phòng vẫn có chậu liền dãy lavabo.
+
+## Xe, cây thật và lối vào từ trên cao cho chữa cháy (26/12/2026)
+
+- Cảnh quan SketchUp có lại cây, xe con dựng từ mẫu 3D có ảnh (`src/NhaXuong.SketchUp/mau`, nguồn và giấy phép ở `NGUON.md`); bỏ xe tải trước cổng. Đăng công khai phải ghi nguồn mẫu xe theo CC BY 4.0.
+- Nhà nhiều tầng có lối vào từ trên cao theo QCVN 06:2022/BXD, 6.3 (`BoTriKienTruc.LoiVaoTrenCao.cs`): tầng 2 trở lên, dọc bãi đỗ xe chữa cháy, tim cách nhau không quá 20 m, mép dưới cách sàn 1050, ô giữa mở quay.
+  Tránh buồng thang, khu vệ sinh, văn phòng, dốc xe, giằng cột. Không đạt 20 m thì cảnh báo nêu trục, tầng, khoảng cách.
+- Khu vệ sinh theo số người nằm liền buồng thang làm khoảng cách quá 20 m thì tự dời ra một gian.
+- Tam giác đỏ 300 và biển 470×170 có ở 3D, mặt bằng, mặt đứng, chi tiết cửa, hình "Biển lối vào từ trên cao". Chiều dài bãi đỗ lấy cột không sprinkler của Bảng 16.
+- Mặt bằng tổng thể, khối lượng, dự toán sân đường, mái đón: xem mục dưới.
+
+## Mặt bằng tổng thể, khối lượng và dự toán sân đường, mái đón (26/12/2026)
+
+- Hình học sân đường nằm ở `Drawing/BanVe/SanDuongDinhVi.cs`, dùng chung cho SketchUp, bản vẽ, khối lượng. 3D của 5 mẫu nhà giống hệt trước khi gom.
+- Tờ "Mặt bằng tổng thể" (`MB-TONG-THE`) đứng đầu bộ kiến trúc, chỉ có khi tích ô "Sân đường, cảnh quan quanh nhà": ranh đất, hàng rào, đường, bãi đỗ xe chữa cháy, cây, kích thước, bảng diện tích sử dụng đất. Ranh đất, đường ngoài là giả định.
+- Khối lượng ở `SanDuongDinhVi.DienTich.cs` và `KhoiLuongNgoaiThat.cs`; hạng mục "SÂN ĐƯỜNG, HÀNG RÀO, CÂY XANH", phần "HẠ TẦNG NGOÀI NHÀ". Kết cấu áo đường tạm tính 25+15 cm cấp phối, 7+5 cm bê tông nhựa. Mái đón, thanh treo vào "TRANG TRÍ MẶT TIỀN".
+- Mã TT.SD.* và hao phí là ước tính. Giá mẫu chỉ có cho vật liệu phổ thông; mười mục trọn gói (cột cờ, ba loại cây, nhà để xe, nhà bảo vệ, hàng rào, cổng xếp, biển cổng, cổng phụ) để THIẾU GIÁ chờ báo giá.
+- Tiến độ lấy khối lượng thật cho việc "Sân đường, thoát nước ngoài nhà, cảnh quan" (mẫu 60×90: 30 ngày). Tiến độ trong video vẫn ước theo diện tích nền, không đổi.
+- Chưa có: cấp thoát nước, điện, san nền ngoài nhà; dải sân sát tường và dốc xe chưa có khối lượng; chữ và mũi tên sơn trên đường; sân đường trong Revit.
+
+## Trần từng phòng, bố trí đèn theo độ rọi (26/12/2026)
+
+- Ba loại trần: thạch cao thả 600×600, thạch cao khung chìm, panel; phòng vệ sinh mặc định trần chống ẩm. Chọn chung hoặc riêng từng phòng, dùng cho nhà văn phòng và khu văn phòng trong xưởng.
+- Đèn tự đặt theo độ rọi từng loại phòng (TCVN 7114-1:2008, QCVN 22:2016/BYT, lấy số cao hơn), thẳng ô tấm, tránh cột.
+- Hồ sơ thêm tờ "MẶT BẰNG TRẦN, ĐÈN" và "THỐNG KÊ TRẦN, ĐÈN"; mặt cắt có đường trần và đèn; SketchUp có tag "Trần", "Đèn"; dự toán có hạng mục TRẦN, ĐÈN CHIẾU SÁNG; tiến độ có hai việc tương ứng.
+- Mã, hao phí, giá trần và đèn trong dự toán là tạm tính, giá mẫu. Còn lại: trần, đèn trong IFC và Revit; đèn khu sản xuất, buồng thang.

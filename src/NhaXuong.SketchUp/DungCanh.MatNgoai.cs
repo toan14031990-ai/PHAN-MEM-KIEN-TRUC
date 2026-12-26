@@ -221,7 +221,7 @@ namespace NhaXuong.SketchUp
                 var kd = _c.Lay($"NAPDO|{d.Rong:0.#}|{d.Cao:0.#}", () => { var g = new KhuonSk { Ten = $"Nắp đố {Math.Max(d.Rong, d.Cao):0}" }; g.Khoi.Add(Hop("Nắp đố", VlNapDo, -d.Rong / 2, -40, 0, d.Rong / 2, 0, d.Cao)); return g; });
                 _c.Dat(kd, NhanOp, "Nắp đố", P((d.S0 + d.S1) / 2, mTam + NhoNhan, d.Z0), phai, -ra);
             }
-            if (mt.Tru is { } tr)
+            foreach (var tr in mt.Tru)
             {
                 var kt = new KhuonSk { Ten = $"Trụ ốp đá cao {tr.Cao:0}" };
                 kt.Khoi.Add(Hop("Trụ", VlDaTru, -tr.Rong / 2, -(m1 - m0 + MatTien.TruNho), 0, tr.Rong / 2, 0, tr.Cao));
@@ -242,7 +242,7 @@ namespace NhaXuong.SketchUp
             }
             if (mt is not { Logo: { } lg, HinhLogo: { } chu }) return;
             var klg = new KhuonSk { Ten = TenLogo, MoTa = MoTaLogo };
-            VeLogo(klg, mt.LogoTrongKhung ? VlLogo : VlDiem, lg.Cao, chu);
+            VeLogo(klg, mt.LogoTrongKhung ? VlLogo : VlVien, lg.Cao, chu);
             _c.Dat(_c.Gop(klg), NhanOp, "Logo", P((lg.S0 + lg.S1) / 2, mTam + (mt.LogoTrongKhung ? NhoNhan : 25), lg.Z0), phai, -ra);
         }
     }

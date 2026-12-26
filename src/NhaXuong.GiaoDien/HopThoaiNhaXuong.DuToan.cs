@@ -71,8 +71,9 @@ namespace NhaXuong.GiaoDien
             var m = KetQuaKiemTra!.MoHinh!;
             var tc = new TuyChonXuatDuToan { Phan = "toanbo", TepBangGia = bangGia };
             string chuan = _tepChuan.Text.Trim();
-            // Trang trí mặt tiền lấy cùng hình với mặt đứng CAD và SketchUp.
-            if (MatTien.Dung(m, chuan == "" ? ChuanBanVe.MacDinh() : ChuanBanVe.DocTep(chuan)) is { } mt) tc.MatTien.AddRange(mt.KhoiLuong());
+            // Trang trí mặt tiền, mái đón, sân đường lấy cùng hình với mặt đứng CAD và SketchUp.
+            tc.MatTien.AddRange(KhoiLuongNgoaiThat.MatTienMaiDon(m, chuan == "" ? ChuanBanVe.MacDinh() : ChuanBanVe.DocTep(chuan)));
+            tc.SanDuong.AddRange(KhoiLuongNgoaiThat.SanDuong(m));
             return XuatDuToanMoHinh.Xuat(m, tepXlsx, tc);
         }
     }
