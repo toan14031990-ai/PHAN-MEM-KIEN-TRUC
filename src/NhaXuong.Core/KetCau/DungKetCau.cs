@@ -255,6 +255,7 @@ namespace NhaXuong.Core.KetCau
             _m.GiangCot = TenTd(_kb.GiangCot, _ct.KhoiNha.LaNhieuTang ? QuyTacNhieuTang.GiangCot : coCauTruc ? _q.Giang.GiangCotTrenCauTruc : _q.Giang.GiangCot, "ketCau.giangCot");
             if (coCauTruc) _m.GiangCotDuoi = TenTd(null, _q.Giang.GiangCotDuoiCauTruc, "");
             _m.ThanhChong = TenTd(_kb.ThanhChong, _q.Giang.ThanhChong, "ketCau.thanhChong");
+            _m.ThanhChongCot = TenTd(_kb.ThanhChongCot, _kb.ThanhChong ?? _q.Giang.ThanhChong, "ketCau.thanhChongCot");
             _m.GiangMongTd = Btct(_q.Mong.GiangMongB, _q.Mong.GiangMongH, "cấu hình mong.giangMong");
         }
 
@@ -620,6 +621,37 @@ namespace NhaXuong.Core.KetCau
                 }
             }
 
+            // Nhà thép một tầng cao: thanh chống giữa cột, chia đoạn cột dài không có điểm giữ ngoài mặt phẳng khung.
+            var chongCot = new Dictionary<string, List<double>>();
+            if (Thep && !_ct.KhoiNha.LaNhieuTang && _m.KhoangGiang.Count > 0)
+                foreach (var t in doc)
+                {
+                    var cotHang = _cot.Where(c => c.TrucDoc == t.Ten && c.Loai is LoaiCot.Bien or LoaiCot.Giua).ToList();
+                    if (cotHang.Count == 0) continue;
+                    double y = YHang(t.Ten);
+                    var moc = new List<double> { _m.ZMatMong, Mai.Zt(y) };
+                    moc.AddRange(_ct.CauTruc.Where(c => c.Nhip >= 1 && c.Nhip < doc.Count && (doc[c.Nhip - 1].Ten == t.Ten || doc[c.Nhip].Ten == t.Ten)).Select(c => ZVai(c, _qkt)));
+                    moc.Sort();
+                    var zs = new List<double>();
+                    for (int i = 0; i + 1 < moc.Count; i++)
+                    {
+                        double l = moc[i + 1] - moc[i];
+                        if (l <= _q.Giang.DoanCotCanChong) continue;
+                        int n = (int)Math.Ceiling(l / _q.Giang.DoanCotToiDa - 1e-9);
+                        for (int j = 1; j < n; j++) zs.Add(Math.Round((moc[i] + l * j / n) / 50) * 50);
+                    }
+                    if (zs.Count == 0) continue;
+                    chongCot[t.Ten] = zs;
+                    var ck = CotKetCau(cotHang[0]);
+                    foreach (var z in zs)
+                        for (int i = 0; i + 1 < xk.Count; i++)
+                        {
+                            if (xk[i + 1] - xk[i] < 1500) continue;
+                            double yz = y + ck.YTai(z) - ck.Cot.Y;
+                            _m.ThanhChongDs.Add(new ThanhKhongGian { Ma = MoHinhKetCau.MaChongCot, Loai = "THANH CHỐNG GIỮA CỘT", X0 = xk[i], Y0 = yz, Z0 = z, X1 = xk[i + 1], Y1 = yz, Z1 = z, TietDien = _m.ThanhChongCot, Mat = t.Ten });
+                        }
+                }
+
             // Giằng cột: mỗi hàng cột dọc, trong khoang giằng (bỏ khoang thuộc khối văn phòng)
             var vp = _kt.VungVanPhong?.NgoaiXuong == true ? null : _kt.VanPhong;
             foreach (var t in doc)
@@ -637,11 +669,14 @@ namespace NhaXuong.Core.KetCau
                     foreach (var (za, zb, td) in doan)
                     {
                         if (zb - za < 800) continue;
-                        // Khoang cao (cao/rộng > 1,6): chia hai chữ X chồng nhau
-                        int tang = (zb - za) / (b - a) > 1.6 ? 2 : 1;
-                        for (int k = 0; k < tang; k++)
+                        // Khoang cao (cao/rộng > 1,6): chia hai chữ X chồng nhau. Có thanh chống giữa cột thì nút chữ X nằm đúng cao độ thanh chống.
+                        var nut = new List<double> { za, zb };
+                        if (chongCot.TryGetValue(t.Ten, out var zc)) nut.AddRange(zc.Where(z => z > za + 1000 && z < zb - 1000));
+                        if (nut.Count == 2 && (zb - za) / (b - a) > 1.6) nut.Add((za + zb) / 2);
+                        nut.Sort();
+                        for (int k = 0; k + 1 < nut.Count; k++)
                         {
-                            double p = za + (zb - za) * k / tang, q = za + (zb - za) * (k + 1) / tang;
+                            double p = nut[k], q = nut[k + 1];
                             // Cột vát: đầu giằng nằm trên tim bụng cột tại cao độ đó.
                             var ckG = CotKetCau(cotHang[0]); double yp = y + ckG.YTai(p) - ckG.Cot.Y, yq = y + ckG.YTai(q) - ckG.Cot.Y;
                             _m.GiangCotDs.Add(new ThanhKhongGian { Ma = "GC", Loai = "GIẰNG CỘT", X0 = a, Y0 = yp, Z0 = p, X1 = b, Y1 = yq, Z1 = q, TietDien = td, Mat = t.Ten });

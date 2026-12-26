@@ -520,7 +520,9 @@ namespace NhaXuong.Drawing.BanVe.KetCau
             }
             Giang("Giằng cột", KC.GiangCotDs);
             Giang("Giằng mái", KC.GiangMaiDs);
-            if (KC.ThanhChongDs.Count > 0) ds.Add(new("Thanh chống đỉnh cột / nóc", "M16x45", KC.ThanhChongDs.Count * 2 * BuLongThanhChongMoiDau, lk, $"{KC.ThanhChongDs.Count} thanh × 2 đầu × {BuLongThanhChongMoiDau}"));
+            int nCc = KC.ThanhChongCotDs.Count(), nCd = KC.ThanhChongDs.Count - nCc;
+            if (nCd > 0) ds.Add(new("Thanh chống đỉnh cột / nóc", "M16x45", nCd * 2 * BuLongThanhChongMoiDau, lk, $"{nCd} thanh × 2 đầu × {BuLongThanhChongMoiDau}"));
+            if (nCc > 0) ds.Add(new("Thanh chống giữa cột", "M16x45", nCc * 2 * BuLongThanhChongMoiDau, lk, $"{nCc} thanh × 2 đầu × {BuLongThanhChongMoiDau}"));
             // Khung BTCT: dầm sàn đổ liền khối, cột nối thép chờ của cổ móng, không có bu lông.
             bool khungThep = KC.VatLieuKhung == VatLieuKc.Thep;
             if (khungThep && KC.DamSanPhu.Count > 0) ds.Add(new("Dầm phụ sàn – dầm chính", "M16x45", KC.DamSanPhu.Count * 2 * BuLongDamPhu, lk, $"{KC.DamSanPhu.Count} dầm × 2 đầu × {BuLongDamPhu}"));

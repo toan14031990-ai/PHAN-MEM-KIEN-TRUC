@@ -55,6 +55,8 @@ namespace NhaXuong.Core.MoHinh
         public string? GiangCot { get; set; }
         /// <summary>Thanh chống dọc nhà (đỉnh cột, trong khoang giằng), vd "D114x4".</summary>
         public string? ThanhChong { get; set; }
+        /// <summary>Thanh chống dọc nhà ở giữa chiều cao cột (nhà cao); trống = như thanh chống đỉnh cột.</summary>
+        public string? ThanhChongCot { get; set; }
         /// <summary>Thứ tự các khoang (bước cột, đếm từ 1) đặt giằng; bỏ trống thì theo cấu hình (khoang thứ 2 từ hai đầu và cạnh khe nhiệt).</summary>
         public List<int>? KhoangGiang { get; set; }
 

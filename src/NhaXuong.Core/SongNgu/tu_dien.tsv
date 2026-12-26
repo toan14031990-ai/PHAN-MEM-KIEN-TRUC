@@ -2900,3 +2900,7 @@ Thép hình cán nóng #	热轧型钢 #	Hot-rolled section #	열간압연 형강
 góc lượn #	圆角 #	fillet radius #	필렛 #
 xem #	见 #	see #	# 참조
 đoạn trục #	#轴段	grid segment #	#열 구간
+thanh chống giữa cột	柱中系杆	Mid-height column strut	기둥 중간 스트럿
+thanh chống giữa cột ống # liên tục dọc nhà, nối vào nút giằng cột cùng cao độ	柱中钢管系杆 # 沿房屋纵向连续，与同标高柱间支撑节点连接	Pipe mid-height strut # continuous along building, connected to column bracing node at the same level	기둥 중간 강관 스트럿 # 종방향 연속, 동일 레벨 기둥 가새 절점에 연결
+bản mã hàn vào bụng cột, có sườn hai bên để giữ cả hai cánh cột	节点板焊于柱腹板，两侧设加劲肋以约束柱两翼缘	Gusset welded to column web, with stiffeners both sides to restrain both column flanges	거싯 플레이트는 기둥 웨브에 용접, 양측 보강재로 기둥 양 플랜지 구속
+giằng cột #, chữ X chia theo cao độ thanh chống giữa cột	柱间支撑 #，X 形按柱中系杆标高分段	Column bracing #, X-panels split at mid-height strut levels	기둥 가새 #, X형은 기둥 중간 스트럿 레벨에서 분할

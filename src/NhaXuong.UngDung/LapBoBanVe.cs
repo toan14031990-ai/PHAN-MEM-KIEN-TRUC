@@ -115,6 +115,8 @@ namespace NhaXuong.UngDung
                         Ghi("Đang thiết kế tiết diện (TCVN 5575 / 5574, móng)…");
                         var tk = ThietKeTongHop.Chay(tam, tc.NgayKy, "THUYET-MINH.pdf", Ghi);
                         Ghi(tk.Dat ? "Thiết kế xong: mọi cấu kiện ĐẠT." : "Thiết kế xong: CÒN CẤU KIỆN KHÔNG ĐẠT (xem bảng cảnh báo trên bản vẽ).");
+                        foreach (var d in tk.KhongDat) kq.ThongBao.CanhBao("ketCau", "Không đạt: " + d + ".");
+                        if (tk.Thep != null) foreach (var d in tk.Thep.ThongBao.Where(x => x.MucDo == MucDo.CanhBao).GroupBy(x => x.NoiDung).Select(g => g.First())) kq.ThongBao.CanhBao(d.DuongDan == "" ? "ketCau" : d.DuongDan, d.NoiDung);
                         foreach (var d in tk.DieuChinh) kq.ThongBao.ThongTin("cauTruc", d);
                         foreach (var d in tk.CanhBaoKheHo) kq.ThongBao.CanhBao("cauTruc", "Khe hở cầu trục với tiết diện đã tính: " + d);
                         ThietKeGanNhat = (JsonTuyChon.Ghi(ct), tk.JsonDaThietKe, tk.Dat);

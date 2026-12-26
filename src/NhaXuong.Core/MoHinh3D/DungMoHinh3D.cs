@@ -242,7 +242,7 @@ namespace NhaXuong.Core.MoHinh3D
             foreach (var g in kc.ThanhChongXaGoDs) Thanh(g, NhomPhanTu.ThanhChongXaGo, Mai, $"Thanh chống xà gồ {g.TietDien.Ten}", $"TCXG/{++n1}");
             foreach (var g in kc.GiangMaiDs) Thanh(g, NhomPhanTu.GiangMai, Mai, $"Giằng mái {g.TietDien.Ten}", $"GMAI/{++n2}");
             foreach (var g in kc.GiangCotDs) Thanh(g, NhomPhanTu.GiangCot, Tang1, $"Giằng cột {g.TietDien.Ten} trục {g.Mat}", $"GCOT/{++n3}");
-            foreach (var g in kc.ThanhChongDs) Thanh(g, NhomPhanTu.ThanhChong, Mai, $"{(g.Ma == "CN" ? "Thanh chống nóc" : "Thanh chống đỉnh cột")} {g.TietDien.Ten}", $"TC/{++n4}");
+            foreach (var g in kc.ThanhChongDs) Thanh(g, NhomPhanTu.ThanhChong, g.Ma == MoHinhKetCau.MaChongCot ? Tang1 : Mai, $"{(g.Ma == "CN" ? "Thanh chống nóc" : g.Ma == MoHinhKetCau.MaChongCot ? "Thanh chống giữa cột" : "Thanh chống đỉnh cột")} {g.TietDien.Ten}", $"TC/{++n4}");
 
             // ─────────── mái ───────────
             double dayMai = DayMai(mai);

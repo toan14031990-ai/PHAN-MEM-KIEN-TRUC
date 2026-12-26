@@ -15,7 +15,7 @@
     "nguon": "Khoảng cách xà gồ theo khả năng vượt nhịp tôn của nhà sản xuất (tôn sóng vuông 0,45–0,47 ≤ 1,2 m); thanh chống xà gồ theo kinh nghiệm thiết kế"
   },
   "giang": {
-    "giangMai": "Φ20", "giangCot": "Φ22", "giangCotTrenCauTruc": "L75x6", "giangCotDuoiCauTruc": "2L75x6", "thanhChong": "D114x4",
+    "giangMai": "Φ20", "giangCot": "Φ22", "giangCotTrenCauTruc": "L75x6", "giangCotDuoiCauTruc": "2L75x6", "thanhChong": "D114x4", "doanCotCanChong": 12000, "doanCotToiDa": 8000,
     "rongOGiangMai": 7500, "khoangCachKhoangGiangToiDa": 60000,
     "nguon": "Bố trí giằng theo TCVN 5575:2012 mục 15 (khoang giằng ở đầu khối nhiệt độ hoặc khoang thứ 2, khoảng cách giữa các khoang giằng); tiết diện theo kinh nghiệm"
   },

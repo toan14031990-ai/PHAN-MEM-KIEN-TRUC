@@ -93,7 +93,7 @@ namespace NhaXuong.Structural.Btct
             int khong = kq.Bang.Count(b => b.KetLuan != "ĐẠT");
             t.Doan(khong == 0
                 ? $"Tất cả {kq.Bang.Count} nhóm cấu kiện và móng ĐẠT các điều kiện kiểm tra theo TCVN 5574:2018 / TCVN 9362:2026 / TCVN 10304:2025 với nội lực từ bộ giải khung; hệ số sử dụng lớn nhất {Dd.S(kq.Bang.Select(b => b.HeSo).DefaultIfEmpty(0).Max(), "0.00")}."
-                : $"{khong} / {kq.Bang.Count} nhóm KHÔNG ĐẠT (xem bảng tổng hợp và mục tính toán tương ứng): kỹ sư điều chỉnh tiết diện, vật liệu hoặc sơ đồ kết cấu.");
+                : $"{khong} / {kq.Bang.Count} nhóm KHÔNG ĐẠT: {string.Join("; ", kq.KhongDat)} (xem bảng tổng hợp và mục tính toán tương ứng): kỹ sư điều chỉnh tiết diện, vật liệu hoặc sơ đồ kết cấu.");
             t.Doan("Tiết diện cột, dầm, sàn và kích thước, lưới thép móng đã được ghi vào mục ketCau của tệp mô hình (tệp *_CAP-NHAT.json) để bản vẽ kết cấu dùng.");
             t.CanhBao(TaiLieu.CanhBaoMacDinh);
             t.Bang(new[] { "Người tính", "Người kiểm tra", "Chủ trì kết cấu (chứng chỉ hành nghề)" }, new List<string[]> { new[] { "\n\n\n", "\n\n\n", "\n\n\n" } });
