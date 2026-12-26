@@ -32,7 +32,7 @@ namespace NhaXuong.Drawing.BoGhi
             var kq = new List<string>();
             if (gop)
             {
-                var tl = BoGhiDxf.TaiLieuDxf.KhoiTao(chuan, PhienBan, 1);
+                var tl = BoGhiDxf.TaiLieuDxf.KhoiTao(chuan, PhienBan, 1); tl.InDenTrang = InDenTrang;
                 double x = 0;
                 var daDat = new Dictionary<ToBanVe, Diem>();
                 foreach (var t in bo.To) ThemTo(tl, t, chuan, daDat, ref x);
@@ -48,7 +48,7 @@ namespace NhaXuong.Drawing.BoGhi
             int i = 0;
             foreach (var t in bo.To)
             {
-                var tl = BoGhiDxf.TaiLieuDxf.KhoiTao(chuan, PhienBan, 1);
+                var tl = BoGhiDxf.TaiLieuDxf.KhoiTao(chuan, PhienBan, 1); tl.InDenTrang = InDenTrang;
                 double x = 0;
                 var daDat = new Dictionary<ToBanVe, Diem>();
                 ThemTo(tl, t, chuan, daDat, ref x);
@@ -106,7 +106,7 @@ namespace NhaXuong.Drawing.BoGhi
         /// bìa của từng bộ đặt tên BIA-&lt;tiền tố&gt; để không trùng. Tệp mở ở layout đầu tiên.</summary>
         public string GhiTatCa(IReadOnlyList<(BoHoSo Bo, string TienTo)> cacBo, ChuanBanVe chuan, string duongDan)
         {
-            var tl = BoGhiDxf.TaiLieuDxf.KhoiTao(chuan, PhienBan, 1);
+            var tl = BoGhiDxf.TaiLieuDxf.KhoiTao(chuan, PhienBan, 1); tl.InDenTrang = InDenTrang;
             double x = 0;
             var daDat = new Dictionary<ToBanVe, Diem>();
             _tenLayout = new Dictionary<ToHoSo, string>();

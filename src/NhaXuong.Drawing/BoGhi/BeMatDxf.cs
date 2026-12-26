@@ -126,6 +126,12 @@ namespace NhaXuong.Drawing.BoGhi
         public void To(string lop, IReadOnlyList<Diem> bien, MauToMau mau, double tyLeMau)
             => Them(BoGhiDxf.TaoHatch(new ToMau(lop, bien, mau) { TyLeMau = tyLeMau }, Lop(lop), V));
 
+        public void ToMauRieng(string lop, IReadOnlyList<Diem> bien, (byte R, byte G, byte B) mau)
+        {
+            if (!InDenTrang) Them(BoGhiDxf.TaoHatch(new ToMau(lop, bien, MauToMau.Dac) { MauRieng = mau }, Lop(lop), V));
+            else if (lop != MauMatNgoai.Lop) To(lop, bien, MauToMau.Dac, 1);
+        }
+
         public void Chen(string lop, string tenKhoi, Diem viTri, double goc, double tyLeX, double tyLeY)
         {
             if (_tl.Khoi.TryGetValue(tenKhoi, out var b))

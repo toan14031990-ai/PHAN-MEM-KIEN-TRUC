@@ -558,6 +558,16 @@ namespace NhaXuong.AutoCAD
             DongBien(h, bien);
         }
 
+        public void ToMauRieng(string lop, IReadOnlyList<Diem> bien, (byte R, byte G, byte B) mau)
+        {
+            if (InDenTrang) { if (lop != MauMatNgoai.Lop) To(lop, bien, MauToMau.Dac, 1); return; }
+            var h = new Hatch { Layer = Lop(lop), Color = Autodesk.AutoCAD.Colors.Color.FromRgb(mau.R, mau.G, mau.B) };
+            Them(h);
+            h.Associative = false;
+            h.SetHatchPattern(HatchPatternType.PreDefined, "SOLID");
+            DongBien(h, bien);
+        }
+
         private void ToMauCoSan(string lop, IReadOnlyList<Diem> bien, string ten, double tyLe, double goc = 0)
         {
             var h = new Hatch { Layer = Lop(lop) };

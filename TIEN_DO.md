@@ -1359,3 +1359,10 @@ Yêu cầu: chuyển sang Revit mà giữ nguyên thuộc tính, không đi qua 
   hai dòng THIẾU MÃ (trụ mặt tiền ốp đá, hộp thu nước mái).
 - Mẫu: `/mnt/project-files/mat-tien/nha-3-tang-be-tong/B3T_mau1_du_toan.xlsx`, `B3T_mau2_du_toan.xlsx`: 0 dòng thiếu giá,
   LibreOffice tính lại 2687 công thức không lỗi, Gxd khớp C# (lệch 526 đồng do làm tròn).
+
+## Mặt cắt đủ cột sau buồng thang, mặt đứng tô màu vật liệu (26/12/2026)
+
+- Mặt cắt ngang qua buồng thang trước bỏ cột nằm sau vách thang nên đầu kèo treo lơ lửng; nay vẽ đủ cột, bản đế, ngắt sau vế thang và chiếu nghỉ.
+- Mặt đứng (và cửa nhìn thấy trên mặt cắt) có nền màu vật liệu: tấm tường hai màu, kính, ốp, viền, chân tường, mái, cửa cuốn, biển tên. Màu người dùng ghi được ưu tiên,
+  mảng rộng pha nhạt để chữ đè lên vẫn đọc được. Bảng màu ở `CauHinh/MauMatNgoai.cs`.
+- Nền màu nằm ở lớp riêng `KT-MD-MAU` (tệp CAD: `9.DTC-MAU-VAT-LIEU`), tắt lớp là về nét trơn. Chọn in đen trắng thì không vẽ nền màu. Nhập CAD đã sửa bỏ qua lớp này.

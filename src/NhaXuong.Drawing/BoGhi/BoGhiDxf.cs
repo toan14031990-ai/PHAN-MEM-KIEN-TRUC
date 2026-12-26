@@ -99,6 +99,9 @@ namespace NhaXuong.Drawing.BoGhi
             public Dictionary<string, Block> Khoi { get; } = new();
             private readonly Dictionary<string, Block> _ngoai = new(StringComparer.OrdinalIgnoreCase);
 
+            /// <summary>In đen trắng: bỏ nền màu vật liệu.</summary>
+            public bool InDenTrang { get; set; }
+
             public static TaiLieuDxf KhoiTao(ChuanBanVe chuan, DxfVersion phienBan, double ltScale)
             {
                 var tl = new TaiLieuDxf { _c = chuan };
@@ -307,6 +310,9 @@ namespace NhaXuong.Drawing.BoGhi
                     yield return dl;
                     break;
                 }
+                case ToMau { MauRieng: not null } h when tl.InDenTrang:
+                    if (h.Lop != MauMatNgoai.Lop) yield return TaoHatch(new ToMau(h.Lop, h.Bien, h.Mau) { TyLeMau = h.TyLeMau }, layer, V);
+                    break;
                 case ToMau h:
                     yield return TaoHatch(h, layer, V);
                     break;
@@ -351,7 +357,9 @@ namespace NhaXuong.Drawing.BoGhi
             };
             if (h.Mau is MauToMau.GachCheo or MauToMau.LuoiCheo) mau.Angle = 45;
             if (h.Mau != MauToMau.Dac) mau.Scale = h.TyLeMau;
-            return new Hatch(mau, new[] { new HatchBoundaryPath(new EntityObject[] { bien }) }, false) { Layer = layer };
+            var kq = new Hatch(mau, new[] { new HatchBoundaryPath(new EntityObject[] { bien }) }, false) { Layer = layer };
+            if (h.MauRieng is { } m) kq.Color = new AciColor(m.R, m.G, m.B);
+            return kq;
         }
 
         /// <summary>Mẫu nét song song khoảng cách 1 đơn vị (nhân Scale); lưới thì thêm họ nét vuông góc.</summary>

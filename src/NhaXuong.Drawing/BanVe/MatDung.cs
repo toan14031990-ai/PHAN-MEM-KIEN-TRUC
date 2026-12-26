@@ -155,7 +155,7 @@ namespace NhaXuong.Drawing.BanVe
 
         // ───────────── vùng vật liệu ─────────────
 
-        private sealed record Vung(List<Diem> Bien, string Loai, string GhiChu, List<Hop> Lo);
+        private sealed record Vung(List<Diem> Bien, string Loai, string GhiChu, List<Hop> Lo, (byte R, byte G, byte B) Mau);
 
         private string HoanThien(string khoa, double day, string? maMau)
         {
@@ -182,22 +182,27 @@ namespace NhaXuong.Drawing.BanVe
                 if (zXay > 0)
                 {
                     string k = w.VatLieu switch { VatLieuCat.GachDac => "GachDac", VatLieuCat.GachRong => "GachRong", _ => "Block" };
-                    foreach (var p in VungDinh(ua, ub, San, zXay)) ds.Add(new Vung(p, "XAY", HoanThien(k, w.Day, w.MaMauXay), loTuong));
+                    foreach (var p in VungDinh(ua, ub, San, zXay)) ds.Add(new Vung(p, "XAY", HoanThien(k, w.Day, w.MaMauXay), loTuong, MauMatNgoai.Mang(w.MaMauXay, zXay <= CaoChanTuong ? MauMatNgoai.ChanTuong : MauMatNgoai.TuongSon)));
                 }
                 var tam = w.LoaiTam == LoaiTamBaoChe.Khong ? LoaiTamBaoChe.Ton1Lop : w.LoaiTam;
                 double zDuoi = Math.Max(San, zXay);
                 foreach (var p in VungDinh(ua, ub, zDuoi, double.NaN))
-                    ds.Add(new Vung(p, tam == LoaiTamBaoChe.Ton1Lop ? "TON" : "PANEL", HoanThien(tam.ToString(), tam == LoaiTamBaoChe.Ton1Lop ? Math.Max(w.DayTam, 0.45) : w.DayTam, w.MaMauTren), loTuong));
+                    ds.Add(new Vung(p, tam == LoaiTamBaoChe.Ton1Lop ? "TON" : "PANEL", HoanThien(tam.ToString(), tam == LoaiTamBaoChe.Ton1Lop ? Math.Max(w.DayTam, 0.45) : w.DayTam, w.MaMauTren), loTuong, MauTam(w)));
             }
             // Tường sênô phía mặt dọc.
             if (_doc && Seno)
             {
                 double zT = Mai.Zt(_phiaDau ? 0 : Bn);
-                ds.Add(new Vung(DaGiac.TuHop(new Hop(_u0Nha, ZTuong(0), _u1Nha, ZSeno)), "XAY", HoanThien("Seno", 0, null), loTuong));
+                ds.Add(new Vung(DaGiac.TuHop(new Hop(_u0Nha, ZTuong(0), _u1Nha, ZSeno)), "XAY", HoanThien("Seno", 0, null), loTuong, MauMatNgoai.TuongSon));
             }
-            foreach (var (h, o) in _op) ds.Add(new Vung(DaGiac.TuHop(h), "OP", o.VatLieu, loCua));
+            foreach (var (h, o) in _op) ds.Add(new Vung(DaGiac.TuHop(h), "OP", o.VatLieu, loCua, MauMatNgoai.Mang(o.VatLieu, MauMatNgoai.DaiOp)));
             return ds;
         }
+
+        /// <summary>Màu tấm tường: màu người dùng ghi, mặt tiền vách kính một màu ghi, còn lại là mảng sáng.</summary>
+        private (byte R, byte G, byte B) MauTam(TuongDinhVi w) => string.IsNullOrWhiteSpace(w.MaMauTren) && _mt?.Mau == MauMatTien.VachKinh ? MauMatNgoai.TamMatTien
+            : MauMatNgoai.Mang(string.IsNullOrWhiteSpace(w.MaMauTren) && _doc && TuongXenKe.Mang(_m, _kh.Truc).Count > 1 ? _m.CongTrinh.KienTruc?.MauTuongSang : w.MaMauTren, MauMatNgoai.TamSang);
+        private (byte R, byte G, byte B) MauMai => MauMatNgoai.Mang(Mai.MauTon, MauMatNgoai.TonMai);
 
         /// <summary>Cao độ đỉnh tường bao tại vị trí u (dưới mặt kèo/xà gồ).</summary>
         private double ZTuong(double u)
@@ -354,6 +359,8 @@ namespace NhaXuong.Drawing.BanVe
 
             // Vùng vật liệu
             var cacVung = CacVung().SelectMany(ChuaChanCheo).ToList();
+            foreach (var v in cacVung) ToNen(v.Bien, v.Mau);
+            if (_doc) ToMauXenKe();
             foreach (var v in cacVung)
             {
                 var (lop, mau, tl) = v.Loai switch
@@ -367,7 +374,8 @@ namespace NhaXuong.Drawing.BanVe
                 tl = Math.Max(tl, 0.6 * _sIn);
                 var lo = v.Lo.Concat(_canopy).ToList();
                 if (_vpTruoc && _vpHop is Hop vh) lo.Add(vh);
-                ToVung(lop, v.Bien, lo, mau, tl);
+                if (mau == MauToMau.Dac) ToVungMau(lop, v.Bien, lo, v.Mau);
+                else ToVung(lop, v.Bien, lo, mau, tl);
                 VienChung("KT-MD-NET", v.Bien, cacVung.Where(x => x != v && x.Loai == v.Loai).Select(x => x.Bien));
             }
 
@@ -382,12 +390,14 @@ namespace NhaXuong.Drawing.BanVe
             if (!_tc.Gon) VeKichThuocDungCua();
             foreach (var (h, _) in _ong)
             {
+                ToNen(DaGiac.TuHop(h), MauMatNgoai.OngNuoc);
                 Duong("KT-ONGNUOC", P(h.XMin, h.YMin), P(h.XMin, h.YMax));
                 Duong("KT-ONGNUOC", P(h.XMax, h.YMin), P(h.XMax, h.YMax));
                 Duong("KT-ONGNUOC", P(h.XMin, h.YMin), P(h.XMax, h.YMin));
                 Duong("KT-ONGNUOC", P(h.XMin, h.YMax), P(h.XMax, h.YMax));
                 for (double z = h.YMin + 1500; z < h.YMax; z += 1500) HinhChuNhat("KT-ONGNUOC", h.XMin - 45, z, h.XMax + 45, z + 40);
             }
+            foreach (var h in _hopThu) ToNen(DaGiac.TuHop(h), MauMatNgoai.OngNuoc);
             foreach (var h in _hopThu) HinhChuNhat("KT-ONGNUOC", h.XMin, h.YMin, h.XMax, h.YMax);
         }
 
@@ -441,6 +451,7 @@ namespace NhaXuong.Drawing.BanVe
         private void VeVanPhongNgoai()
         {
             if (_vpHop is not Hop h || _m.CongTrinh.KhoiVanPhong is not { } kvp) return;
+            ToNen(DaGiac.TuHop(h), MauMatNgoai.TuongSon);
             DaTuyen("KT-MD-NET", new[] { P(h.XMin, h.YMin), P(h.XMax, h.YMin), P(h.XMax, h.YMax), P(h.XMin, h.YMax) }, true);
             Duong("KT-MD-NET", P(h.XMin, h.YMax - 100), P(h.XMax, h.YMax - 100));
             for (int t = 2; t <= kvp.SoTang + 1; t++)
@@ -450,6 +461,7 @@ namespace NhaXuong.Drawing.BanVe
             }
             foreach (var (o, c) in _loVp) DongKhoiCua(o, c, "_VP", () =>
             {
+                ToNenCua(o, c);
                 DaTuyen("KT-MD-CUA", DaGiac.TuHop(o), true);
                 const string Lp = "KT-MD-CUA-CT";
                 double e = Math.Min(50, o.Rong / 10);
@@ -478,6 +490,7 @@ namespace NhaXuong.Drawing.BanVe
             var tren = xs.Select(x => P(UOf(x), dx.ZTai(x))).ToList();
             var duoi = xs.Select(x => P(UOf(x), Math.Max(San, dx.ZTai(x) - dayBan - hDam))).Reverse().ToList();
             var ban = tren.Concat(duoi).ToList();
+            ToNen(ban, MauMatNgoai.BeTong);
             DaTuyen("KT-MD-NET", ban, true);
             // Lan can / tường chắn
             DaTuyen("KT-MD-NET", xs.Select(x => P(UOf(x), dx.ZTai(x) + lanCan)), false);
@@ -489,6 +502,7 @@ namespace NhaXuong.Drawing.BanVe
             {
                 double zt = dx.ZTai(x) - dayBan - hDam;
                 if (zt <= San + 100) continue;
+                ToNen(DaGiac.TuHop(new Hop(UOf(x) - c / 2, San, UOf(x) + c / 2, zt)), MauMatNgoai.BeTong);
                 DaTuyen("KT-MD-NET", new[] { P(UOf(x) - c / 2, San), P(UOf(x) + c / 2, San), P(UOf(x) + c / 2, zt), P(UOf(x) - c / 2, zt) }, true);
             }
         }
@@ -502,6 +516,7 @@ namespace NhaXuong.Drawing.BanVe
             for (int k = 0; k + 1 < moc.Count; k++)
             {
                 if (moc[k + 1] - moc[k] < 1 || (!_doc && !ChanMaiKin && ZTuong((moc[k] + moc[k + 1]) / 2) > c.ZDinh + 1)) continue;
+                ToNen(DaGiac.TuHop(new Hop(moc[k], z0, moc[k + 1], z1)), MauMatNgoai.Diem);
                 HinhChuNhat("KT-MAI-VIEN", moc[k] - (k == 0 ? nho : 0), z0, moc[k + 1] + (k + 2 == moc.Count ? nho : 0), z1);
             }
         }
@@ -553,17 +568,20 @@ namespace NhaXuong.Drawing.BanVe
                     if (zLa > zDuoi + 1)
                     {
                         var la = DaGiac.TuHop(new Hop(a, zDuoi, b, zLa));
+                        ToNen(la, nocGio ? MauMatNgoai.TamSang : MauMatNgoai.Lam);
                         if (nocGio) ToVung("KT-MD-TON", la, Array.Empty<Hop>(), MauToMau.NetDung, Math.Max(_m.QuyTacKienTruc.MatDung.BuocSongTon, 0.6 * _sIn));
                         else ToVung("KT-MD-OP", la, Array.Empty<Hop>(), MauToMau.NetNgang, Math.Max(150, 0.6 * _sIn));
                         DaTuyen("KT-CUATROI", la, true);
                     }
                     var mt = DaGiac.TuHop(new Hop(a, zLa, b, c.ZDinh));
+                    ToNen(mt, MauMai);
                     ToVung("KT-MD-MAI", mt, Array.Empty<Hop>(), MauToMau.NetDung, Math.Max(500, 0.6 * _sIn));
                     DaTuyen("KT-CUATROI", mt, true);
                 }
                 if (zSil > zDay + 1)
                 {
                     var vm = DaGiac.TuHop(new Hop(uR0, zDay, uR1, zSil));
+                    ToNen(vm, loCt, MauMai);
                     ToVung("KT-MD-MAI", vm, loCt, MauToMau.NetDung, Math.Max(500, 0.6 * _sIn));
                     DaTuyen("KT-MD-NET", vm, true);
                 }
@@ -584,9 +602,10 @@ namespace NhaXuong.Drawing.BanVe
                         foreach (var (p0, p1) in TuongDinhVi.CacDoanDac(yc - yd, che))
                             _to.Them(new DuongThang("KT-CUA-KHUAT", P(UOf(yd + p0), m.Zt(yd + p0) + mai.DayMaiDung), P(UOf(yd + p1), m.Zt(yd + p1) + mai.DayMaiDung)));
                         var hien = TrenCaoDo(new[] { P(ua, m.Zt0), P(ub, m.Zt1), P(ub, m.Zt1 + mai.DayMaiDung), P(ua, m.Zt0 + mai.DayMaiDung) }, cm.ZDinh);
-                        if (hien.Count > 0) DaTuyen("KT-MD-NET", hien, true);
+                        if (hien.Count > 0) { ToNen(hien, MauMatNgoai.Diem); DaTuyen("KT-MD-NET", hien, true); }
                         continue;
                     }
+                    ToNen(new[] { P(ua, m.Zt0), P(ub, m.Zt1), P(ub, m.Zt1 + mai.DayMaiDung), P(ua, m.Zt0 + mai.DayMaiDung) }, MauMatNgoai.Diem);
                     DaTuyen("KT-MD-NET", new[] { P(ua, m.Zt0), P(ub, m.Zt1), P(ub, m.Zt1 + mai.DayMaiDung), P(ua, m.Zt0 + mai.DayMaiDung) }, true);
                 }
                 foreach (var mx in mai.MangXoi.Where(x => mai.ChanMai == null))
@@ -599,6 +618,7 @@ namespace NhaXuong.Drawing.BanVe
                     {
                         double ua = UOf(y), ub = UOf(y + mai.DaySeno);
                         var p = DaGiac.TuHop(new Hop(Math.Min(ua, ub), mai.Zt(Math.Max(mai.YMin, Math.Min(mai.YMax, y))), Math.Max(ua, ub), ZSeno));
+                        ToNen(p, MauMatNgoai.TuongSon);
                         ToVung("KT-MD-XAY", p, Array.Empty<Hop>(), MauToMau.GachXay, Math.Max(_m.QuyTacKienTruc.MatDung.CaoGachHatch, 0.6 * _sIn));
                         DaTuyen("KT-MD-NET", p, true);
                     }
@@ -610,6 +630,7 @@ namespace NhaXuong.Drawing.BanVe
                         var bit = HinhNocGio.BitDau(c, mai).Select(o => TrenCaoDo(o.Select(q => P(UOf(q.Y), q.Z)).ToList(), mai.ChanMai?.ZDinh ?? double.MinValue)).Where(o => o.Count > 0).ToList();
                         foreach (var p in bit)
                         {
+                            ToNen(p, MauMatNgoai.TamSang);
                             ToVung("KT-MD-TON", p, Array.Empty<Hop>(), MauToMau.NetDung, Math.Max(_m.QuyTacKienTruc.MatDung.BuocSongTon, 0.6 * _sIn));
                             VienChung("KT-CUATROI", p, bit.Where(o => o != p));
                         }
@@ -626,6 +647,7 @@ namespace NhaXuong.Drawing.BanVe
                         var p = new List<Diem> { P(UOf(yb), c.ZChan), P(UOf(yr), mai.Zs(yr)), P(UOf(yr), SheetZ(yr) - 100), P(UOf(yb), SheetZ(yb) - 100) };
                         p = TrenCaoDo(p, mai.ChanMai?.ZDinh ?? double.MinValue);
                         if (p.Count == 0) continue;
+                        ToNen(p, MauMatNgoai.TamSang);
                         ToVung("KT-MD-TON", p, Array.Empty<Hop>(), MauToMau.NetDung, Math.Max(_m.QuyTacKienTruc.MatDung.BuocSongTon, 0.6 * _sIn));
                         DaTuyen("KT-CUATROI", p, true);
                     }
@@ -643,6 +665,7 @@ namespace NhaXuong.Drawing.BanVe
         {
             foreach (var h in _canopy)
             {
+                ToNen(DaGiac.TuHop(h), MauMatNgoai.MaiHien);
                 HinhChuNhat("KT-CANOPY", h.XMin, h.YMin, h.XMax, h.YMax);
                 ToVung("KT-CANOPY", DaGiac.TuHop(new Hop(h.XMin, h.YMin + h.Cao * 0.55, h.XMax, h.YMax)), Array.Empty<Hop>(), MauToMau.NetDung, Math.Max(200, 0.6 * _sIn));
                 Duong("KT-CANOPY", P(h.XMin, h.YMin + h.Cao * 0.55), P(h.XMax, h.YMin + h.Cao * 0.55));
