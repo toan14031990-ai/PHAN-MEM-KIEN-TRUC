@@ -134,7 +134,7 @@ namespace NhaXuong.Tests
         /// <summary>Hình của bộ kết cấu cũng trích được: nút khung thép có bản bích, bu lông; vai cột có ray; hình có tỷ lệ riêng trên tờ vẫn khoanh đúng chỗ.</summary>
         [Theory]
         [InlineData("KHUNG NGANG", 0, 9800, 1200, "LIÊN KẾT KÈO VỚI CỘT", "Bản bích")]
-        [InlineData("KHUNG NGANG", 200, 7200, 900, "VAI CỘT ĐỠ DẦM CẦU TRỤC", "Ray cầu trục")]
+        [InlineData("KHUNG NGANG", 600, 6500, 1000, "VAI CỘT ĐỠ DẦM CẦU TRỤC", "Ray cầu trục")]
         [InlineData("MẶT BẰNG MÓNG", 0, 0, 1500, "", "móng")]
         public void HinhKetCau_TrichDuoc(string hinh, double x, double y, double nua, string ten, string ghiChu)
         {
@@ -165,7 +165,7 @@ namespace NhaXuong.Tests
             var m = Nha(nha);
             var ten = NhaXuong.Drawing.BanVe.KetCau.BoBanVeKetCau.Lap(m, Chuan, new NhaXuong.Drawing.BanVe.TuyChonMatBang { KhoGiay = "A1" }).SelectMany(t => SoTrich.CacHinh(t.Tao())).Select(h => h.Ten)
                 .Concat(XemTruoc.CacHinh(m).Where(h => !XemTruoc.LaTongHop(h)).SelectMany(h => SoTrich.CacHinh(XemTruoc.Tao(m, Chuan, h))).Select(h => h.Ten)).ToList();
-            foreach (string dau in new[] { "MẶT BẰNG MÓNG", "KHUNG NGANG", "MẶT ĐỨNG", "MẶT CẮT", "MẶT BẰNG MÁI" }) Assert.Contains(ten, t => t.StartsWith(dau));
+            foreach (string dau in new[] { "MẶT BẰNG MÓNG", "KHUNG NGANG", "MẶT ĐỨNG", "MẶT CẮT", "MẶT BẰNG KIẾN TRÚC MÁI", "MẶT BẰNG KẾT CẤU MÁI" }) Assert.True(ten.Any(t => t.StartsWith(dau, StringComparison.OrdinalIgnoreCase)), dau + " không có trong: " + string.Join("; ", ten));
             Assert.DoesNotContain(ten, t => t.Contains("SƠ ĐỒ TÍNH") || t.StartsWith("BẢNG") || t.Contains("THỐNG KÊ"));
         }
 
