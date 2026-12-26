@@ -31,6 +31,8 @@ namespace NhaXuong.Structural.Btct
         /// <summary>Thuyết minh chân cột thép (bản đế, bu lông neo).</summary>
         public List<ThuyetMinhCk> ChanCot { get; } = new();
         internal bool ChanCotKhongDat { get; set; }
+        /// <summary>Chiều sâu đáy móng tự hạ để đủ chỗ chôn bu lông neo, mm; null khi không phải hạ.</summary>
+        public double? ChieuSauMongTuDong { get; set; }
         public List<DongTongHop> Bang { get; } = new();
         public List<string> NhatKy { get; } = new();
         public List<string> CanhBao { get; } = new();
@@ -93,8 +95,24 @@ namespace NhaXuong.Structural.Btct
 
         // ───────────────────────────── chạy ─────────────────────────────
 
+        /// <summary>Thiết kế. Khi móng quá nông để chôn bu lông neo chân cột thép mà người dùng không ấn định chiều sâu, tự hạ đáy móng rồi thiết kế lại.</summary>
         public KetQuaThietKeBtct Chay()
         {
+            if (_ct.KetCau?.TuChon is { } cuTuChon) { cuTuChon.ChieuSauMong = null; if (LaBtct) cuTuChon.NocGio = null; if (LaBtct) cuTuChon.ChanMai = null; }
+            var kq = ChayMotLan();
+            if (_sauMongCan is not double sau || _ct.KetCau?.DiaChat?.ChieuSauChonMong != null) return kq;
+            double cu = -M.KetCau.ZDayMong;
+            ((_ct.KetCau ??= new KetCauKhaiBao()).TuChon ??= new TuChonKhaiBao()).ChieuSauMong = sau;
+            kq = ChayMotLan();
+            kq.ChieuSauMongTuDong = sau;
+            kq.NhatKy.Add($"Đáy móng sâu {Dd.S(cu / 1000)} m không đủ chỗ chôn bu lông neo chân cột: tự hạ xuống {Dd.S(sau / 1000)} m và thiết kế lại chân cột, móng.");
+            kq.CanhBao.Add($"Đáy móng tự hạ từ {Dd.S(cu / 1000)} m xuống {Dd.S(sau / 1000)} m để đủ chiều sâu chôn bu lông neo chân cột. Kỹ sư đối chiếu với địa chất, mực nước ngầm; muốn giữ chiều sâu khác thì nhập ở mục địa chất.");
+            return kq;
+        }
+
+        private KetQuaThietKeBtct ChayMotLan()
+        {
+            _sauMongCan = null;
             Kq = new KetQuaThietKeBtct { KhungBtct = LaBtct, TenCongTrinh = _ct.ThongTin?.Ten ?? "" };
             string capKhung = _kb.CapBeTong ?? (string.IsNullOrEmpty(_ch.VatLieu.CapBeTongKhung) ? _qkc.Thep.CapBeTong : _ch.VatLieu.CapBeTongKhung);
             Kq.Bt = _ch.LayBeTong(capKhung);
@@ -112,6 +130,7 @@ namespace NhaXuong.Structural.Btct
             for (int vong = 1; vong <= nMax; vong++)
             {
                 PhanTich();
+                if (vong == 1 && LaBtct && TangCoThepTrenMai()) PhanTich();
                 Kq.SoVongLap = vong;
                 if (!LaBtct && M.KetCau.SanVanPhong.Count == 0) { Kq.HoiTu = true; break; }
                 var moi = ChonTietDien(false);
@@ -140,14 +159,34 @@ namespace NhaXuong.Structural.Btct
         {
             if (!LaBtct || M.KetCau.NocGio.Count == 0) return;
             var c = CauHinh.CauHinhThietKeThep.MacDinh();
-            // Mái nóc dùng cùng loại xà gồ với mái chính: chọn xà gồ mái theo tải trước, như nhà khung thép
-            var phu = new ThietKeThep.KetQuaPhu { XaGo = new ThietKeThep.ThietKePhu(c).XaGo(M, KqTai, Lap, true) };
+            var phu = ChonXaGoMai(c);
             phu.GhiVaoMoHinh(_ct);
-            if (phu.XaGo.KhoangCach is double kcXg) M.KetCau.KhoangCachXaGoMai = kcXg;
+            if (phu.XaGo!.KhoangCach is double kcXg) M.KetCau.KhoangCachXaGoMai = kcXg;
+            // Dầm mái vừa chọn có thể hẹp hơn lúc tăng cỡ ở vòng đầu (bê tông quanh bu lông): xét lại lần cuối
+            var (ds, tang) = new ThietKeThep.ThietKeNocGio(c).TuChon(M, KqTai, Lap);
+            phu.NocGioTang = tang; phu.GhiTuChon(_ct);
+            foreach (var p in new[] { phu.XaGo }.Concat(ds))
+                ThemCauKienThep(p, p == phu.XaGo ? "Xà gồ mái" : "Nóc gió", p == phu.XaGo ? "mái" : "nóc mái");
+        }
+
+        /// <summary>Mái nóc dùng cùng loại xà gồ với mái chính: chọn xà gồ mái theo tải trước, như nhà khung thép.</summary>
+        private ThietKeThep.KetQuaPhu ChonXaGoMai(CauHinhThietKeThep c)
+        {
+            var phu = new ThietKeThep.KetQuaPhu { XaGo = new ThietKeThep.ThietKePhu(c).XaGo(M, KqTai, Lap, true) };
             M.KetCau.XaGoMai = phu.XaGo.Td!;
             foreach (var n in M.KetCau.NocGio) n.XaGoMai = phu.XaGo.Td!;
-            foreach (var p in new[] { phu.XaGo }.Concat(new ThietKeThep.ThietKeNocGio(c).ThietKe(M, KqTai, Lap)))
-                ThemCauKienThep(p, p == phu.XaGo ? "Xà gồ mái" : "Nóc gió", p == phu.XaGo ? "mái" : "nóc mái");
+            return phu;
+        }
+
+        /// <summary>Khung BTCT: tăng cỡ nóc gió, trụ tường chắn mái theo tải trước khi thiết kế khung; trả về true khi mô hình đổi.</summary>
+        private bool TangCoThepTrenMai()
+        {
+            if (M.KetCau.NocGio.Count == 0 && M.KetCau.ChanMai == null) return false;
+            var c = CauHinhThietKeThep.MacDinh(); var hien = M.KetCau.XaGoMai;
+            var phu = M.KetCau.NocGio.Count > 0 ? ChonXaGoMai(c) : new ThietKeThep.KetQuaPhu();
+            new ThietKeThep.ThietKePhu(c).NocGioVaChanMai(phu, M, KqTai, Lap, true);
+            M.KetCau.XaGoMai = hien; foreach (var n in M.KetCau.NocGio) n.XaGoMai = hien;
+            return phu.GhiTuChon(_ct);
         }
 
         /// <summary>Trụ, chân trụ và xà gồ thép của tường chắn mái đặt trên khung BTCT.</summary>

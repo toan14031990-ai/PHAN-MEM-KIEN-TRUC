@@ -96,7 +96,7 @@ namespace NhaXuong.Drawing.BanVe.KetCau
             ds.Add(GhiChu(new[]
             {
                 $"Xà gồ {KC.XaGoMai.Ten} khoảng cách a ≤ {KC.KhoangCachXaGoMai:0} theo loại tôn (tôn {_m.KienTruc.Mai.LoaiTon}); xà gồ đầu tiên cách mép mái, xà gồ cạnh nóc cách đỉnh nóc theo ket_cau.json.",
-                $"Khoang giằng mái và giằng cột: {string.Join(", ", kg)}; giằng mái chữ thập {KC.GiangMai.Ten} căng bằng tăng đơ; thanh chống {KC.ThanhChong.Ten} truyền lực dọc nhà về khoang giằng.",
+                $"Khoang giằng mái và giằng cột: {string.Join(", ", kg)}; giằng mái chữ thập {KC.GiangMai.Ten}{(KC.GiangMai.Dang == DangTietDien.Tron ? " căng bằng tăng đơ" : "")}; thanh chống {KC.ThanhChong.Ten} truyền lực dọc nhà về khoang giằng.",
                 $"Thanh chống xà gồ {KC.ThanhChongXaGo.Ten} giữ ổn định cánh dưới xà gồ khi gió hút; bố trí 1 hàng khi bước cột ≤ 6 m, 2 hàng khi lớn hơn.",
                 $"Liên kết xà gồ – kèo: chi tiết 5; mối nối kèo: chi tiết 4; đỉnh nóc: chi tiết 3, tờ {_toChiTiet}.",
                 KC.GhiChuNguonTietDien,

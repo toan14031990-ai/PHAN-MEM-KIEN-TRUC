@@ -25,7 +25,7 @@ namespace NhaXuong.Core.KetCau
         public const double DayBich = 10, RongBich = 140, HangBich = 80, DayBuLongBich = 60;
         // Xà gồ C đỡ tôn: bản đỡ hàn vào cánh trụ / đoạn treo, nằm trên bụng xà gồ.
         public const double RongBanDo = 100, DaiBanDo = 160, BuLongDo1 = 50, BuLongDo2 = 120;
-        public static double DayBanDo(CuaTroiDinhVi c) => c.CanhXaGo > 50 ? 8 : 6;
+        public static double DayBanDo(CuaTroiDinhVi c) => c.CaoXaGo > 200 ? 10 : c.CanhXaGo > 50 ? 8 : 6;
         public static double DBuLongXaGo(ThepNocGio t) => t.LaNang ? 16 : 12;
         // Bản mã xà gồ mái: như xà gồ mái chính.
         public const double DayBanMaXaGo = 6, RongBanMaXaGo = 120;
@@ -110,14 +110,14 @@ namespace NhaXuong.Core.KetCau
         public static NocGioKc Dung(CuaTroiDinhVi c, MoHinhMai mai, MoHinhKetCau kc, string capBenLienKet)
         {
             var khung = ThepKhung(c.Thep);
-            var xg = TietDienKc.ThepHinhMong(DangTietDien.C, HinhNocGio.CaoXaGoDo, c.CanhXaGo, 20, c.DayXaGo);
-            xg.NguonGoc = "theo bản vẽ mẫu";
+            var xg = TietDienKc.ThepHinhMong(DangTietDien.C, c.CaoXaGo, c.CanhXaGo, 20, c.DayXaGo);
+            xg.NguonGoc = c.CaoXaGo == HinhNocGio.CaoXaGoDo ? "theo bản vẽ mẫu" : "chọn theo bản tính";
             var n = new NocGioKc { ViTri = c, X = KhungDo(c, kc.KhungNgang), Khung = khung, XaGoDo = xg, XaGoMai = kc.XaGoMai, Thanh = HinhNocGio.TrucThanh(c, mai) };
             n.DungKhungDau(kc);
             int soXgMai = n.Thanh.Count(t => t.Phan == PhanNocGio.XaGoMai), soXgDo = n.Thanh.Count(t => t.Phan == PhanNocGio.XaGoDo);
             bool thep = kc.VatLieuKhung == VatLieuKc.Thep;
             n.BanThep.Add(new("Bản đế trụ", HinhNocGio.DayBanDe, LienKetNocGio.RongBanDe, HinhNocGio.DaiBanDe, 2));
-            n.BuLongXuyenDam = !thep && n.X.Zip(n.X.Skip(1), (a, b) => b - a).DefaultIfEmpty(0).Max() > LienKetNocGio.BuocKhungBuLongXuyen;
+            n.BuLongXuyenDam = !thep && (c.BuLongXuyenDam || n.X.Zip(n.X.Skip(1), (a, b) => b - a).DefaultIfEmpty(0).Max() > LienKetNocGio.BuocKhungBuLongXuyen);
             if (n.BuLongXuyenDam)
                 n.BanThep.Add(new("Bản đệm đáy dầm mái", LienKetNocGio.DayDemDayDam, LienKetNocGio.RongBanDe, HinhNocGio.DaiBanDe, 2, KhungNocGio.TrenKeo));
             if (thep)
@@ -157,7 +157,7 @@ namespace NhaXuong.Core.KetCau
         private void DungKhungDau(MoHinhKetCau kc)
         {
             var keo = kc.KhungNgang.Select(k => k.X).GroupBy(Math.Round).Select(g => g.First()).OrderBy(x => x).ToList();
-            var td = ViTri.Thep.LaNang || keo.Zip(keo.Skip(1), (p, q) => q - p).DefaultIfEmpty().Max() > 7500 ? DamPhuNang() : DamPhuNhe();
+            var td = CoDamPhu.FirstOrDefault(t => t.Ten == ViTri.DamPhu) ?? CoDamPhu[ViTri.Thep.LaNang || keo.Zip(keo.Skip(1), (p, q) => q - p).DefaultIfEmpty().Max() > 7500 ? 1 : 0];
             foreach (int dau in new[] { 1, -1 })
             {
                 double mep = dau > 0 ? ViTri.X0 : ViTri.X1;
@@ -176,8 +176,12 @@ namespace NhaXuong.Core.KetCau
             X = X.Concat(XDau).OrderBy(x => x).ToList(); XDau.Sort();
         }
 
-        private static TietDienKc DamPhuNhe() => CanNong("H150x150x7x10", 150, 150, 7, 10, 3965, 1.62e7, 5.63e6);
-        private static TietDienKc DamPhuNang() => CanNong("H200x200x8x12", 200, 200, 8, 12, 6353, 4.72e7, 1.6e7);
+        /// <summary>Thép hình cán nóng làm dầm phụ đỡ khung đầu, từ nhỏ đến lớn: hai cỡ đầu chọn sẵn theo bước khung, các cỡ sau dùng khi bản tính đòi hỏi.</summary>
+        public static IReadOnlyList<TietDienKc> CoDamPhu => new[]
+        {
+            CanNong("H150x150x7x10", 150, 150, 7, 10, 3965, 1.62e7, 5.63e6), CanNong("H200x200x8x12", 200, 200, 8, 12, 6353, 4.72e7, 1.6e7),
+            CanNong("H250x250x9x14", 250, 250, 9, 14, 9143, 1.07e8, 3.65e7), CanNong("H300x300x10x15", 300, 300, 10, 15, 11840, 2.02e8, 6.75e7),
+        };
         private static TietDienKc CanNong(string ten, double h, double b, double tw, double tf, double a, double ix, double iy)
         {
             var t = TietDienKc.ChuI(h, b, tw, tf);

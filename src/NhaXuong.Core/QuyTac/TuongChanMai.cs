@@ -99,6 +99,8 @@ namespace NhaXuong.Core.QuyTac
         public const double HopRong = 260, HopCao = 620, HopDuoiMang = 246, CoThoatDay = 24, CoThoatCao = 150, HopCachTuong = 20;
         /// <summary>Xà gồ trong tường chắn cách nhau tối đa (mẫu 950).</summary>
         public const double BuocXaGo = 1000;
+        /// <summary>Khoảng cách lớn nhất giữa hai hàng xà gồ của tường này; bước khung lớn thì bản tính giảm xuống.</summary>
+        public double BuocHangXaGo { get; set; } = BuocXaGo;
         /// <summary>Mép tôn mái thò vào lòng máng.</summary>
         public const double TonThoMang = 50;
 
@@ -121,6 +123,8 @@ namespace NhaXuong.Core.QuyTac
         public double MangDen { get; set; }
         public double MepTon => MangDen - TonThoMang;
 
+        public TuongChanMaiDinhVi VoiTru(ThepTruChanMai t) { var c = (TuongChanMaiDinhVi)MemberwiseClone(); c.Tru = t; return c; }
+
         /// <summary>Hình cắt tôn úp đỉnh: (từ mặt ngoài tường, cao độ).</summary>
         public (double D, double Z)[] UpDinh => new[] { (-UpNho, ZDinh - UpCanhNgoai), (-UpNho, ZDinh + 5), (TrongTuong, ZDinh + 5), (TrongTuong, ZDinh - UpCanhTrong) };
         /// <summary>Mặt trong của tường chắn (sau xà gồ).</summary>
@@ -131,7 +135,7 @@ namespace NhaXuong.Core.QuyTac
         {
             double z1 = ZDinh - 100, h = z1 - zChan;
             if (h < 150) return new();
-            int n = Math.Max(1, (int)Math.Ceiling(h / BuocXaGo - 1e-6));
+            int n = Math.Max(1, (int)Math.Ceiling(h / BuocHangXaGo - 1e-6));
             return Enumerable.Range(1, n).Select(i => Math.Round(zChan + h * i / n)).ToList();
         }
     }

@@ -159,6 +159,11 @@ namespace NhaXuong.Core.QuyTac
             double buoc = ngang.Zip(ngang.Skip(1), (a, b) => b.ToaDo - a.ToaDo).DefaultIfEmpty(6000).Max();
             var cm = new TuongChanMaiDinhVi { Cao = cao, ZDinh = H + cao, LoaiTam = tam.Item1, DayTam = tam.Item2, Tru = ThepTruChanMai.Chon(_ct.ThongTin?.DiaDiem, buoc / 1000, (H + cao) / 1000, cao / 1000) };
             cm.XaGoThep = ThepTruChanMai.ChonXaGo(_ct.ThongTin?.DiaDiem, buoc / 1000, cm.ZDinh / 1000);
+            if (_ct.KetCau?.TuChon?.ChanMai is { } tcm)
+            {
+                cm.Tru = ThepTruChanMai.Bang.FirstOrDefault(t => t.Ten == tcm.Tru) ?? cm.Tru;
+                cm.BuocHangXaGo = tcm.BuocXaGo ?? cm.BuocHangXaGo;
+            }
             // Bản đế nằm trọn trên đầu kèo (mặt ngoài cột biên), xà gồ nằm giữa tấm tường và trụ.
             cm.TruTu = Math.Max(bc + TuongChanMaiDinhVi.NhoBanDe, cm.LungTam + cm.XaGoThep.H + 5);
             cm.MangTu = Math.Ceiling(cm.TruDen + 15);
@@ -414,6 +419,7 @@ namespace NhaXuong.Core.QuyTac
                 };
                 c.ZDinh = c.ZDiem + i * rong / 2;
                 if (nocGio) (c.Thep, c.DayXaGo, c.CanhXaGo) = ThepNocGio.Chon(_ct.ThongTin?.DiaDiem, ngang.Zip(ngang.Skip(1), (a, b) => b.ToaDo - a.ToaDo).DefaultIfEmpty(6000).Max(), c.ZDinh, cao);
+                if (nocGio) c = c.VoiCo(_ct.KetCau?.TuChon?.NocGio);
                 mai.CuaTroi.Add(c);
             }
         }

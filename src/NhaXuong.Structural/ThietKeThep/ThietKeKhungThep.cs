@@ -463,6 +463,7 @@ namespace NhaXuong.Structural.ThietKeThep
             if (ctGoc.KhoiNha.LoaiKhung != LoaiKhung.ThepTienChe) throw new ArgumentException("Thiết kế thép chỉ áp dụng cho khung thép tiền chế (khoiNha.loaiKhung = ThepTienChe); khung BTCT do phần thiết kế BTCT xử lý.");
             var ct = JsonTuyChon.Doc<CongTrinh>(JsonTuyChon.Ghi(ctGoc));
             var kq = new KetQuaThietKeThep { CauHinh = _c };
+            if (TuChon && ct.KetCau != null) ct.KetCau.TuChon = null; // cỡ tự tăng của lần trước: tính lại từ cỡ lấy sẵn
             var lp = PhanTich(ct);
             var soBoPhu = new Dictionary<string, string>();
             if (TuChon)

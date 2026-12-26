@@ -79,6 +79,54 @@ namespace NhaXuong.Tests
             CoLoiTai(KT(ct), "khoiNha.buocCot[3]");
         }
 
+        [Theory]
+        [InlineData(72)]
+        [InlineData(2000)]
+        [InlineData(5000000)]
+        public void ChieuDaiNhaVoLy_Loi(double dai)
+        {
+            var ct = TroGiup.XuongThep(); ct.KhoiNha.BuocCot = null; ct.KhoiNha.ChiaBuoc = new ChiaBuocTuDong { ChieuDaiTong = dai, BuocMongMuon = 6000 };
+            CoLoiTai(KT(ct), "khoiNha.chiaBuoc.chieuDaiTong", "đơn vị");
+        }
+
+        [Theory]
+        [InlineData(-24000)]
+        [InlineData(24)]
+        [InlineData(1000000)]
+        public void ChieuRongNhaVoLy_Loi(double rong)
+        {
+            var ct = TroGiup.XuongThep(); ct.KhoiNha.ChieuRong = rong;
+            CoLoiTai(KT(ct), "khoiNha.chieuRong");
+        }
+
+        [Theory]
+        [InlineData(3, -5.0, "hoatTaiSan")]
+        [InlineData(3, 0.0, "hoatTaiSan")]
+        [InlineData(3, 500.0, "hoatTaiSan")]
+        [InlineData(-2, 5.0, "soTang")]
+        public void NhieuTang_SoTangHoatTaiVoLy_Loi(int soTang, double hoatTai, string o)
+        {
+            var ct = TroGiup.XuongThep(); ct.KhoiNha.NhieuTang = new NhieuTangKhaiBao { SoTang = soTang, HoatTaiSan = hoatTai };
+            CoLoiTai(KT(ct), "khoiNha.nhieuTang." + o);
+        }
+
+        [Fact]
+        public void CauTrucQuaLon_QuaNhieu_CanhBao()
+        {
+            var ct = TroGiup.XuongThep();
+            ct.CauTruc.Add(new CauTruc { Nhip = 1, SucNang = 500, SoLuong = 10, NhipCauTruc = 22500, CaoDoDinhRay = 6000 });
+            var tb = KT(ct);
+            foreach (var o in new[] { "sucNang", "soLuong" }) Assert.Contains(tb, t => t.MucDo == MucDo.CanhBao && t.DuongDan == "cauTruc[0]." + o);
+        }
+
+        [Fact]
+        public void NenDatAm_Loi()
+        {
+            var ct = TroGiup.XuongThep(); ct.KetCau = new KetCauKhaiBao { DiaChat = new DiaChatKhaiBao { SucChiuTai = -50, ChieuSauChonMong = 0 } };
+            var tb = KT(ct);
+            CoLoiTai(tb, "ketCau.diaChat.sucChiuTai"); CoLoiTai(tb, "ketCau.diaChat.chieuSauChonMong");
+        }
+
         [Fact]
         public void DoDocMaiNgoaiPhamVi()
         {

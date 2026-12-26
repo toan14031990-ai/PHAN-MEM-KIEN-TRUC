@@ -189,6 +189,7 @@ namespace NhaXuong.Structural.Btct
                 o.Remove("tw"); o.Remove("tf");
                 k[ten] = o;
             }
+            if (kc?.TuChon is { } tuChon && (tuChon.ChieuSauMong != null || tuChon.NocGio != null || tuChon.ChanMai != null)) k["tuChon"] = Nut(tuChon); else k.Remove("tuChon");
             // Dầm mái / kèo do người dùng nhập tay trước khi thiết kế: ghi nhớ để bản vẽ kiến trúc vẽ đúng loại kết cấu mái đã chọn.
             var dtkCu = k["daThietKe"] as JsonObject;
             bool keoNguoiDung = dtkCu?["keoNguoiDung"]?.GetValue<bool>() ?? (dtkCu?["btct"]?.GetValue<bool>() != true && k["keo"]?["h"] is JsonNode hk && hk.GetValue<double>() > 0);

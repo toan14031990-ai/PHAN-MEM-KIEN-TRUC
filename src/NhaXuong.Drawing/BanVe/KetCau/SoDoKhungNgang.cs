@@ -250,7 +250,7 @@ namespace NhaXuong.Drawing.BanVe.KetCau
                     GhiChu($"Dầm sàn chính {KC.DamChinhSan.Ten} ({(KC.DamSanCung ? "liên kết cứng" : "liên kết khớp")} với cột); sàn BTCT dày {KC.SanXuongDay:0} trên dầm phụ {KC.DamPhuSan.Ten}", yg, sn0.Z - KC.SanXuongDay - KC.DamChinhSan.H / 2);
                 }
                 if (NocGio(k).FirstOrDefault() is { } ng)
-                    GhiChu($"Nóc gió: trụ, kèo nóc {ng.Thep.Ten}, xà gồ C{HinhNocGio.CaoXaGoDo:0} đỡ tôn diềm{(_toNocGio.Contains("KC-") ? $"; chi tiết tờ {_toNocGio.Substring(_toNocGio.LastIndexOf("KC-", StringComparison.Ordinal))}" : "")}", ng.YTim + HinhNocGio.TimTru(ng), Mai.Zt(ng.YTim) + ng.Cao * 0.7);
+                    GhiChu($"Nóc gió: trụ, kèo nóc {ng.Thep.Ten}, xà gồ C{ng.CaoXaGo:0} đỡ tôn diềm{(_toNocGio.Contains("KC-") ? $"; chi tiết tờ {_toNocGio.Substring(_toNocGio.LastIndexOf("KC-", StringComparison.Ordinal))}" : "")}", ng.YTim + HinhNocGio.TimTru(ng), Mai.Zt(ng.YTim) + ng.Cao * 0.7);
                 if (KC.ChanMai is { } cmg && cmg.TruDs.Where(t => !ChanMaiKc.TruHoi(t) && Math.Abs(t.X0 - k.X) < 1).OrderByDescending(t => t.Y0).FirstOrDefault() is { } tcm)
                     GhiChu($"Tường chắn mái: trụ {cmg.Tru.Ten} cao {tcm.ChieuDai:0}, bản đế {cmg.BanThep[0].QuyCach}, {ChanMaiKc.BuLongMoiTru} bu lông {cmg.BuLong[0].QuyCach}; xà gồ {cmg.XaGo.Ten} a ≤ {TuongChanMaiDinhVi.BuocXaGo:0}", tcm.Y0 + cmg.Tru.H / 2, tcm.Z0 + tcm.ChieuDai * 0.6);
                 GhiChu($"Xà gồ {KC.XaGoMai.Ten}, a ≤ {KC.KhoangCachXaGoMai:0}", KC.XaGoMaiDs.OrderBy(x => Math.Abs(x.Y - B * 0.8)).First().Y, KC.XaGoMaiDs.OrderBy(x => Math.Abs(x.Y - B * 0.8)).First().Z + KC.XaGoMai.H);

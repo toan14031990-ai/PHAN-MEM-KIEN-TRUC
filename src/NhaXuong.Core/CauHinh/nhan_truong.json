@@ -2635,6 +2635,7 @@
   "schemaVersion",
   "cauKien",
   "ketCau.daThietKe",
+  "ketCau.tuChon",
   "ketCau.cotThep", "ketCau.diaChat.lop", "ketCau.diaChat.nguon", "ketCau.diaChat.laMau", "ketCau.diaChat.mucNuocNgam", "ketCau.diaChat.caoDoMiengHo", "ketCau.coc.canCu",
   "kienTruc.suaTay",
   "kienTruc.doiCuaCuon",

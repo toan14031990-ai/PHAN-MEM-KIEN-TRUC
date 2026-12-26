@@ -1514,3 +1514,13 @@ Yêu cầu: chuyển sang Revit mà giữ nguyên thuộc tính, không đi qua 
 - Hồ sơ thêm tờ "MẶT BẰNG ĐÈN KHU SẢN XUẤT" có kích thước hàng đèn. IFC: `IfcCovering`, `IfcLightFixture`. Revit: Ceiling và khối Lighting Fixtures, tắt được bằng ô "Trần, đèn".
 - Kiểm bằng IfcOpenShell trên mẫu 3, mẫu 5: trần, đèn khớp vị trí. Mục hộp bao của xà gồ mái lệch 28 mm đã có từ trước, không do phần này. Add-in Revit đã biên dịch, chưa chạy trong Revit thật.
 - Còn lại: đèn sự cố và thoát nạn, đèn ngoài nhà, dây và tủ điện.
+
+## Nhà cỡ khác nhau: lỗi dừng giữa chừng, tự tăng cỡ thép (26/12/2026)
+
+Thử 148 phương án cỡ nhà rồi sửa. Không đổi điều kiện kiểm tra của tiêu chuẩn: chỗ không đạt thì tăng vật liệu, hết cỡ vẫn báo KHÔNG ĐẠT.
+
+- Nhà cao 12,5–13,5 m có nóc gió làm phần mềm dừng: điểm đặt tải rơi cách nút vài mm sinh thanh cực ngắn. Nay điểm tải trong 20 mm nhập vào nút có sẵn, giữ tổng tải (`DungSoDoTinh.GopDiemTai`). `SoDoBienHinhException` nay là `InvalidOperationException` nên lệnh vẽ báo lỗi thay vì văng.
+- Chân cột nhà có cầu trục: móng nông không đủ chỗ chôn bu lông neo thì tự hạ đáy móng, tối đa 3 m, có cảnh báo. Người dùng đã nhập chiều sâu thì giữ và nói cần sâu bao nhiêu.
+- Nóc gió, trụ và xà gồ tường chắn mái, giằng mái, giằng cột tự lên cỡ kế tiếp khi không đạt. Cỡ đã tăng nằm ở `ketCau.tuChon` (ẩn trong hộp thoại), mỗi lần thiết kế tính lại từ đầu.
+- Xà gồ mái chính được xếp dày tới 0,6 m (trước 0,8 m) khi bước khung lớn.
+- Số nhập vô lý bị chặn: cạnh nhà ngoài 3–600 m, hoạt tải sàn ≤ 0 hoặc trên 50 kN/m², số tầng dưới 1, chiều rộng âm, R âm. Cầu trục trên 50 tấn hoặc quá 4 cái một nhịp thì cảnh báo.
