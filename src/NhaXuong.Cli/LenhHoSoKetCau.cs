@@ -45,6 +45,7 @@ Thiết kế kết cấu từ mô hình rồi xuất BỘ HỒ SƠ KẾT CẤU t
 Tuỳ chọn:
   --kho <A1|A0|…>            Khổ giấy bộ bản vẽ (mặc định A1)
   --dxf <thu_muc|tep.dxf>    Nơi ghi DXF;  --dxf-gop: một tệp DXF nhiều layout
+  --den-trang                PDF và layout in đen trắng để nộp hồ sơ (mặc định: in màu theo layer)
   --dxf-tat-ca <tep.dxf>     Thêm MỘT tệp DXF gộp cả bộ kiến trúc + kết cấu (mỗi tờ một layout KT-xx, KC-xx)
   --ho-so <tep.json>         Cấu hình bộ hồ sơ KC (mặc định ho_so_ket_cau.json: bìa, ghi chú chung, cảnh báo)
   --chuan-ban-ve <tep.json>  Chuẩn trình bày (layer, chữ, khung tên)
@@ -68,7 +69,7 @@ KẾT QUẢ LÀ THIẾT KẾ SƠ BỘ DO PHẦN MỀM HỖ TRỢ – kỹ sư c�
                     if (i + 1 >= a.Length) { Console.Error.WriteLine($"Tuỳ chọn {a[i]} cần một giá trị."); return 1; }
                     tc[a[i].TrimStart('-')] = a[++i];
                 }
-                else if (a[i] is "--dxf-gop" or "--khong-docx") tc[a[i].TrimStart('-')] = "";
+                else if (a[i] is "--dxf-gop" or "--khong-docx" or "--den-trang") tc[a[i].TrimStart('-')] = "";
                 else if (a[i] == "--dxf-tat-ca" && i + 1 < a.Length) tc["dxf-tat-ca"] = a[++i];
                 else if (a[i].StartsWith("-")) { Console.Error.WriteLine($"Không hiểu tuỳ chọn '{a[i]}'.\n\n{HuongDan}"); return 1; }
                 else viTri.Add(a[i]);
@@ -128,12 +129,13 @@ KẾT QUẢ LÀ THIẾT KẾ SƠ BỘ DO PHẦN MỀM HỖ TRỢ – kỹ sư c�
             Console.WriteLine($"=> Bộ hồ sơ kết cấu {bo.To.Count} trang (bìa + {bo.ToDanhSo.Count()} tờ), khổ {bo.KhoGiay}:");
             foreach (var t in bo.To)
                 Console.WriteLine($"   {(t.KyHieu == "" ? "(bìa)" : t.KyHieu),-12} {t.SoTo,-6} {t.TyLe,-9} {t.Ten}");
-            var boPdf = new BoGhiPdf();
+            bool denTrang = tc.ContainsKey("den-trang");
+            var boPdf = new BoGhiPdf { InDenTrang = denTrang };
             boPdf.Ghi(bo, chuan, pdf, $"{m.CongTrinh.ThongTin.Ten} – {ch.Phan}");
             foreach (var g in boPdf.CanhBao) Console.WriteLine("[CẢNH BÁO] " + g);
             Console.WriteLine($"=> Đã xuất PDF {pdf} ({bo.To.Count} trang).");
             string dxf = tc.TryGetValue("dxf", out var dx) ? dx : (ch.Dxf.Gop ? goc + ".dxf" : goc + "_DXF");
-            var tepDxf = new BoGhiHoSoDxf().Ghi(bo, chuan, dxf, ch.Dxf.Gop, ch.Dxf.Gop ? "" : Path.GetFileNameWithoutExtension(tep));
+            var tepDxf = new BoGhiHoSoDxf { InDenTrang = denTrang }.Ghi(bo, chuan, dxf, ch.Dxf.Gop, ch.Dxf.Gop ? "" : Path.GetFileNameWithoutExtension(tep));
             Console.WriteLine(ch.Dxf.Gop ? $"=> Đã xuất DXF {dxf} ({bo.To.Count} layout)." : $"=> Đã xuất {tepDxf.Count} tệp DXF vào {dxf}.");
 
             if (tc.TryGetValue("dxf-tat-ca", out var tatCa) && !string.IsNullOrWhiteSpace(tatCa))
@@ -142,7 +144,7 @@ KẾT QUẢ LÀ THIẾT KẾ SƠ BỘ DO PHẦN MỀM HỖ TRỢ – kỹ sư c�
                 if (tc.TryGetValue("kho", out var k2)) chKt.KhoGiay = k2;
                 else chKt.KhoGiay = ch.KhoGiay; // cùng khổ với bộ kết cấu trong tệp gộp
                 var boKt = new XepHoSo(m, chuan, chKt, ThuVienCua.MacDinh(), ngay).Tao();
-                new BoGhiHoSoDxf().GhiTatCa(new List<(BoHoSo, string)> { (boKt, "KT"), (bo, "KC") }, chuan, tatCa);
+                new BoGhiHoSoDxf { InDenTrang = denTrang }.GhiTatCa(new List<(BoHoSo, string)> { (boKt, "KT"), (bo, "KC") }, chuan, tatCa);
                 Console.WriteLine($"=> Đã xuất DXF gộp kiến trúc + kết cấu {tatCa} ({boKt.To.Count + bo.To.Count} layout).");
             }
             var loi = KiemTraHoSo.KiemTra(bo, chuan, xep.VungDung, xep.OKhungTen);

@@ -1,5 +1,12 @@
 # TIẾN ĐỘ
 
+## Lưới trục nét đứt, bản in có màu (26/12/2026)
+
+- Lưới trục và nét khuất đứt rõ ở tab Model, trên layout và trong khung xem trước: mỗi đối tượng mang tỷ lệ nét của hình chứa nó, không phụ thuộc LTSCALE (`IBeMatVe.TyLeNet`); layout đặt PSLTSCALE = 0. Bản vẽ cũ có layer lưới trục nét liền thì giữ layer, gán kiểu nét cho đối tượng.
+- PDF và layout in màu theo layer, màu nhạt đậm lại cho rõ trên giấy trắng. Một bảng màu `MauNenTrang` dùng cho PDF, khung xem trước và bảng nét in `NX-MAU.ctb` (plugin tự chép vào thư mục Plot Styles).
+- Đen trắng để nộp hồ sơ: ô "In đen trắng" trên hộp thoại, `--den-trang` trên dòng lệnh.
+- Chưa thử trên AutoCAD thật: PSLTSCALE từng layout, chép `NX-MAU.ctb`, in ra PDF. Tệp NHAXUONG_DWG: layout đúng, tab Model lấy theo tỷ lệ chú thích 1:100.
+
 ## Tự quay video thi công (26/12/2026)
 
 - Nút **Video thi công…** và lệnh `nhaxuong video`: từ phương án đang nhập và tiến độ, tự dựng cảnh thi công có máy móc, cẩu, dàn giáo, thợ, quay trong Chrome rồi lưu MP4.

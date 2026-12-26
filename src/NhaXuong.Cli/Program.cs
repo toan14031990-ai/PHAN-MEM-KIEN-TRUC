@@ -98,6 +98,7 @@ Tuỳ chọn riêng của lệnh xuat:
   --kho <A1|A3|…>            Khổ giấy của cả bộ (mặc định theo cấu hình hồ sơ, A1)
   --pdf <ten.pdf>            Tệp PDF đầu ra (bắt buộc)
   --dxf <thu_muc|tep.dxf>    Nơi ghi DXF (mặc định: thư mục <ten>_DXF cạnh tệp PDF)
+  --den-trang                PDF và layout in đen trắng để nộp hồ sơ (mặc định: in màu theo layer)
   --dxf-gop                  Gộp mọi tờ vào một tệp DXF nhiều layout (mặc định: mỗi tờ một tệp)
   --ho-so <tep.json>         Cấu hình bộ hồ sơ (bìa, ghi chú chung, đánh số, nhóm xếp tờ) thay cho mặc định
   --png <thu_muc>            Render PNG từng trang PDF để soát bố cục (cần python3 + pymupdf)";
@@ -160,7 +161,7 @@ Tuỳ chọn riêng của lệnh xuat:
             for (int i = 0; i < a.Length; i++)
             {
                 if (a[i] == "--png" && (i + 1 >= a.Length || a[i + 1].StartsWith("-") || a[i + 1].EndsWith(".json"))) d["png"] = null;
-                else if (a[i] is "--dxf-gop" or "--gop") d[a[i].Substring(2)] = null;
+                else if (a[i] is "--dxf-gop" or "--gop" or "--den-trang") d[a[i].Substring(2)] = null;
                 else if (a[i] is "-o" or "--ra" or "--chi" or "--ty-le" or "--kho" or "--chuan-ban-ve" or "--quy-tac" or "--ngay" or "--quy-tac-kien-truc" or "--thu-vien-cua"
                          or "--pdf" or "--dxf" or "--ho-so" or "--png" or "--quy-tac-ket-cau")
                 {
@@ -382,14 +383,15 @@ Tuỳ chọn riêng của lệnh xuat:
             foreach (var t in bo.To)
                 Console.WriteLine($"   {(t.KyHieu == "" ? "(bìa)" : t.KyHieu),-12} {t.SoTo,-6} {t.TyLe,-9} {t.Ten}" + (t.KhungNhin.Count > 1 ? $"  [{t.KhungNhin.Count} hình]" : ""));
 
-            var boPdf = new BoGhiPdf();
+            bool denTrang = tc.ContainsKey("den-trang");
+            var boPdf = new BoGhiPdf { InDenTrang = denTrang };
             boPdf.Ghi(bo, chuan, pdf, $"{m.CongTrinh.ThongTin.Ten} – {ch.Phan}");
             foreach (var g in boPdf.CanhBao) Console.WriteLine("[CẢNH BÁO] " + g);
             Console.WriteLine($"=> Đã xuất PDF {pdf} ({bo.To.Count} trang, font {Path.GetFileName(FontNhaXuong.TepThuong)} / {Path.GetFileName(FontNhaXuong.TepDam)}).");
 
             string goc = Path.Combine(Path.GetDirectoryName(Path.GetFullPath(pdf)) ?? ".", Path.GetFileNameWithoutExtension(pdf));
             string dxf = tc.TryGetValue("dxf", out var dx) && dx != null ? dx : (ch.Dxf.Gop ? goc + ".dxf" : goc + "_DXF");
-            var tepDxf = new BoGhiHoSoDxf().Ghi(bo, chuan, dxf, ch.Dxf.Gop, ch.Dxf.Gop ? "" : ten);
+            var tepDxf = new BoGhiHoSoDxf { InDenTrang = denTrang }.Ghi(bo, chuan, dxf, ch.Dxf.Gop, ch.Dxf.Gop ? "" : ten);
             Console.WriteLine(ch.Dxf.Gop ? $"=> Đã xuất DXF {dxf} ({bo.To.Count} layout)." : $"=> Đã xuất {tepDxf.Count} tệp DXF (mỗi tờ một layout) vào {dxf}.");
 
             var loi = KiemTraHoSo.KiemTra(bo, chuan, xep.VungDung, xep.OKhungTen);

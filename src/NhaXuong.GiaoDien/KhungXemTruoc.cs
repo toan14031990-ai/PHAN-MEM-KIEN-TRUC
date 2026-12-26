@@ -17,10 +17,20 @@ namespace NhaXuong.GiaoDien
         public bool Kin;
         public bool To;
         public Color Mau;
+        /// <summary>Kiểu nét của layer; null = nét liền.</summary>
+        public NetGdi? Net;
         public string? Chu;
         public float CaoChu;
         public float Goc;
         public CanLe CanLe;
+    }
+
+    /// <summary>Kiểu nét đứt (mm giấy) kèm mẫu số tỷ lệ của hình.</summary>
+    internal sealed class NetGdi
+    {
+        public NetGdi(IReadOnlyList<double> doan, double tyLe) { Doan = doan; TyLe = tyLe; }
+        public IReadOnlyList<double> Doan { get; }
+        public double TyLe { get; }
     }
 
     /// <summary>
@@ -38,25 +48,32 @@ namespace NhaXuong.GiaoDien
 
         public void BatDau(ChuanBanVe chuan, double ltScale)
         {
-            foreach (var l in chuan.Layer) _mauLop[l.Ten] = MauAci(l.Mau);
+            var kieu = chuan.KieuNet.GroupBy(n => n.Ten, StringComparer.OrdinalIgnoreCase).ToDictionary(n => n.Key, n => n.First().Doan, StringComparer.OrdinalIgnoreCase);
+            foreach (var l in chuan.Layer)
+            {
+                _mauLop[l.Ten] = MauAci(l.Mau);
+                if (kieu.TryGetValue(l.KieuNet, out var d) && d.Count > 1) _doanLop[l.Ten] = d;
+            }
             _coChuKt = chuan.CoChu.KichThuoc;
         }
         private double _coChuKt = 2.5;
+        private readonly Dictionary<string, IReadOnlyList<double>> _doanLop = new(StringComparer.OrdinalIgnoreCase);
+        private readonly Dictionary<string, NetGdi> _netLop = new(StringComparer.OrdinalIgnoreCase);
+        private double _tyLeNet = 1;
 
-        /// <summary>Màu ACI cơ bản trên nền trắng (7 = đen; vàng đổi sang vàng đậm cho dễ nhìn).</summary>
-        public static Color MauAci(short aci) => aci switch
+        public void TyLeNet(double tyLe) { _tyLeNet = tyLe; _netLop.Clear(); }
+        private NetGdi? Net(string lop)
         {
-            1 => Color.FromArgb(220, 0, 0),
-            2 => Color.FromArgb(190, 150, 0),
-            3 => Color.FromArgb(0, 150, 0),
-            4 => Color.FromArgb(0, 150, 170),
-            5 => Color.FromArgb(0, 60, 220),
-            6 => Color.FromArgb(190, 0, 190),
-            8 => Color.FromArgb(120, 120, 120),
-            9 => Color.FromArgb(170, 170, 170),
-            30 => Color.FromArgb(220, 110, 0),
-            _ => Color.FromArgb(25, 25, 25),
-        };
+            if (_netLop.TryGetValue(lop, out var n)) return n;
+            return _doanLop.TryGetValue(lop, out var d) ? _netLop[lop] = new NetGdi(d, _tyLeNet) : null;
+        }
+
+        /// <summary>Màu ACI trên nền trắng, cùng bảng với bản in PDF (<see cref="MauNenTrang"/>); 7 là đen nhạt cho dịu mắt.</summary>
+        public static Color MauAci(short aci)
+        {
+            var (r, g, b) = MauNenTrang.Lay(aci);
+            return r + g + b == 0 ? Color.FromArgb(25, 25, 25) : Color.FromArgb(r, g, b);
+        }
 
         private Color Mau(string lop) => _mauLop.TryGetValue(lop, out var m) ? m : Color.FromArgb(25, 25, 25);
         private void Them(HinhGdi h) { if (!_trongLayout) (_dangKhoi ?? Hinh).Add(h); }
@@ -72,8 +89,8 @@ namespace NhaXuong.GiaoDien
         public void KhungNhin(Diem tamGiay, double rongGiay, double caoGiay, Diem tamModel, double caoModel, string lop) { }
         public void VeModel() => _trongLayout = false;
 
-        public void Duong(string lop, Diem dau, Diem cuoi) => Them(new HinhGdi { Diem = new[] { P(dau), P(cuoi) }, Mau = Mau(lop) });
-        public void DaTuyen(string lop, IReadOnlyList<Diem> dinh, bool kin) => Them(new HinhGdi { Diem = dinh.Select(P).ToArray(), Kin = kin, Mau = Mau(lop) });
+        public void Duong(string lop, Diem dau, Diem cuoi) => Them(new HinhGdi { Diem = new[] { P(dau), P(cuoi) }, Mau = Mau(lop), Net = Net(lop) });
+        public void DaTuyen(string lop, IReadOnlyList<Diem> dinh, bool kin) => Them(new HinhGdi { Diem = dinh.Select(P).ToArray(), Kin = kin, Mau = Mau(lop), Net = Net(lop) });
         public void Tron(string lop, Diem tam, double banKinh) => Cung(lop, tam, banKinh, 0, 360);
 
         public void Cung(string lop, Diem tam, double banKinh, double gocDau, double gocCuoi)
@@ -87,7 +104,7 @@ namespace NhaXuong.GiaoDien
                 double a = (a0 + (a1 - a0) * i / n) * Math.PI / 180;
                 pts[i] = new PointF((float)(tam.X + banKinh * Math.Cos(a)), (float)(tam.Y + banKinh * Math.Sin(a)));
             }
-            Them(new HinhGdi { Diem = pts, Mau = Mau(lop) });
+            Them(new HinhGdi { Diem = pts, Mau = Mau(lop), Net = Net(lop) });
         }
 
         public void Chu(string lop, string noiDung, Diem viTri, double chieuCao, double goc, CanLe canLe, string kieuChu)
@@ -133,7 +150,7 @@ namespace NhaXuong.GiaoDien
                 Them(new HinhGdi
                 {
                     Diem = h.Diem.Select(T).ToArray(), Kin = h.Kin, To = h.To, Chu = h.Chu, CaoChu = (float)(h.CaoChu * Math.Abs(tyLeY)),
-                    Goc = (float)(h.Goc + goc), CanLe = h.CanLe, Mau = h.Mau.ToArgb() == Color.FromArgb(25, 25, 25).ToArgb() ? mauChen : h.Mau,
+                    Goc = (float)(h.Goc + goc), CanLe = h.CanLe, Mau = h.Mau.ToArgb() == Color.FromArgb(25, 25, 25).ToArgb() ? mauChen : h.Mau, Net = h.Net,
                 });
         }
 
@@ -277,7 +294,7 @@ namespace NhaXuong.GiaoDien
                 return;
             }
             g.SmoothingMode = SmoothingMode.AntiAlias;
-            var bang = new Dictionary<int, Pen>();
+            var bang = new Dictionary<(int Mau, NetGdi? Net), Pen>();
             try
             {
                 foreach (var h in _be.Hinh)
@@ -291,8 +308,12 @@ namespace NhaXuong.GiaoDien
                         if (pts.Length >= 3) g.FillPolygon(br, pts);
                         continue;
                     }
-                    int key = h.Mau.ToArgb();
-                    if (!bang.TryGetValue(key, out var pen)) bang[key] = pen = new Pen(h.Mau, 1f);
+                    var key = (h.Mau.ToArgb(), h.Net);
+                    if (!bang.TryGetValue(key, out var pen))
+                    {
+                        bang[key] = pen = new Pen(h.Mau, 1f);
+                        if (h.Net != null && UngDung.XemTruoc.NetTrenManHinh(h.Net.Doan, h.Net.TyLe, _k) is { } net) pen.DashPattern = net;
+                    }
                     if (h.Kin && pts.Length >= 3) g.DrawPolygon(pen, pts); else g.DrawLines(pen, pts);
                 }
             }
