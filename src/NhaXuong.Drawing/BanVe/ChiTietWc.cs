@@ -68,7 +68,7 @@ namespace NhaXuong.Drawing.BanVe
 
         public string TenHinh(CumWc c, int stt)
         {
-            string noi = c.TrongVanPhong ? "KHỐI VĂN PHÒNG" : "KHU VỆ SINH XƯỞNG";
+            string noi = c.TrongVanPhong ? "KHỐI VĂN PHÒNG" : _m.CongTrinh.ChuTheoNha("KHU VỆ SINH XƯỞNG");
             string tang = c.Tang.Count == 1 ? $"TẦNG {c.Tang[0]}" : "TẦNG " + string.Join(", ", c.Tang);
             return $"{TenBanVe} {stt:00} – {noi}, {tang}";
         }

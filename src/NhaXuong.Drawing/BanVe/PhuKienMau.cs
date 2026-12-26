@@ -69,7 +69,8 @@ namespace NhaXuong.Drawing.BanVe
             var canopy = Canopy(m, c);
             double r = c.MatDung.ThangRong / 2 + 200;
             const double canhOng = 900; // trục có ống thoát nước: thang dời sang cạnh ống, không vẽ chồng lên nhau
-            foreach (bool dau in new[] { true, false })
+            // Nhà văn phòng: thang ở mặt sau, không treo trên mặt tiền có sảnh.
+            foreach (bool dau in m.CongTrinh.LaNhaVanPhong ? new[] { false, true } : new[] { true, false })
             {
                 double y = dau ? 0 : b;
                 if (kt.NhieuTang?.DocXe is { } dx && dx.Truc == (dau ? m.LuoiTruc.TrucDocChinh.First().Ten : m.LuoiTruc.TrucDocChinh.Last().Ten)) continue;

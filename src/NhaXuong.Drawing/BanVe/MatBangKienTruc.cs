@@ -216,6 +216,13 @@ namespace NhaXuong.Drawing.BanVe
                 // Tỷ lệ nhỏ: dòng chữ dài hơn bậc, dời ra ngoài cho khỏi mã cửa hai bên.
                 Chu Ghi(double cach) => new() { Lop = "KT-NEN", NoiDung = $"TAM CẤP {tc.SoBac} BẬC h={tc.CaoBac:0}, b={tc.RongBac:0}", ViTri = D(giua + ra * (sau + cach * _s)),
                     ChieuCao = Co(2.0) * _s, CanLe = CanLe.Giua, Goc = dung ? 90 : 0 };
+                // Nhà văn phòng: hàng kích thước sát tam cấp, ghi tên ở bên phải bậc.
+                if (_m.CongTrinh.LaNhaVanPhong && !dung)
+                {
+                    var g0 = Ghi(0); double nua = (b - a).DoDai / 2 + (DoDacChu.ChieuRong(g0.NoiDung, Co(2.0)) / 2 + 6) * _s; // qua khỏi đường trục cạnh bậc
+                    g0.ViTri = D(giua + new Diem2(1, 0) * nua + ra * (sau - 1.5 * _s));
+                    if (!_daDat.Any(h => h.Cat(DoDacChu.HopBao(g0)))) { Them(g0); continue; }
+                }
                 double c = 2.6; while (c < 9 && _daDat.Any(h => h.Cat(DoDacChu.HopBao(Ghi(c))))) c += 0.4;
                 Them(Ghi(c < 9 ? c : 2.6));
             }
@@ -1047,7 +1054,7 @@ namespace NhaXuong.Drawing.BanVe
             var ct = _m.CongTrinh;
             var dong = new List<string>
             {
-                "Kích thước ghi bằng mm, cao độ ghi bằng m. Cốt ±0.000 là cốt nền hoàn thiện trong xưởng" + (ct.ThongTin.CotNen != 0 ? $" (cốt nền {CaoDo(ct.ThongTin.CotNen)} so với cốt chuẩn)." : "."),
+                ct.ChuTheoNha("Kích thước ghi bằng mm, cao độ ghi bằng m. Cốt ±0.000 là cốt nền hoàn thiện trong xưởng") + (ct.ThongTin.CotNen != 0 ? $" (cốt nền {CaoDo(ct.ThongTin.CotNen)} so với cốt chuẩn)." : "."),
                 $"Mặt phẳng cắt tại cao độ {CaoDo(KT.CaoMatPhangCat)}: tường xây bị cắt tô theo vật liệu; tôn/panel phía trên và cửa cao hơn mặt cắt vẽ nét đứt.",
             };
             if (!LaVp)
@@ -1061,7 +1068,7 @@ namespace NhaXuong.Drawing.BanVe
                 dong.Add($"Ký hiệu mặt cắt {string.Join(", ", KT.MatCat.Select(x => x.Ten))} và mặt đứng: xem các tờ mặt đứng, mặt cắt.");
                 if (NT != null)
                 {
-                    dong.Add($"Xưởng {NT.SoTang} tầng: sàn BTCT dày {NT.DaySan:0} mm, cốt sàn " + string.Join("; ", NT.San.Select(x => $"tầng {x.Tang} {CaoDo(x.Z)}")) +
+                    dong.Add($"{(ct.LaNhaVanPhong ? "Nhà văn phòng" : "Xưởng")} {NT.SoTang} tầng: sàn BTCT dày {NT.DaySan:0} mm, cốt sàn " + string.Join("; ", NT.San.Select(x => $"tầng {x.Tang} {CaoDo(x.Z)}")) +
                         $"; hoạt tải sàn {So(NT.HoatTaiSan, "0.#")} kN/m². Lỗ sàn (ngoài buồng thang) gạch chéo nét đứt.");
                     if (NT.DocXe is { } dx)
                         dong.Add($"Dốc xe lên cao dọc trục {dx.Truc}: làn {dx.RongLanXe:0} mm + gờ chắn {dx.GoChan:0} mm hai bên, i ≤ {So(dx.DoDoc, "0.#")}%, sân đỗ trước cửa cuốn mỗi tầng; phần dốc cao hơn mặt phẳng cắt vẽ nét đứt; khung đỡ BTCT độc lập, khe với nhà (xem kết cấu).");

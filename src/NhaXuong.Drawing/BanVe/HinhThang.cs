@@ -69,6 +69,8 @@ namespace NhaXuong.Drawing.BanVe
             bool daCat = false;
             int dem = 0;
             bool chuSo = soBac && ct.B * _giayMoiMm >= 3.0;
+            // Bậc trên giấy hẹp hơn chữ: ghi cách bậc, luôn có số của bậc đầu.
+            int cachSo = Math.Max(1, (int)Math.Ceiling((Math.Max(_co(1.8), Math.Min(2.0, ct.B * _giayMoiMm * 0.45)) + 1.0) / Math.Max(0.1, ct.B * _giayMoiMm)));
             double chSo = Math.Max(_co(1.8), Math.Min(2.0, ct.B * _giayMoiMm * 0.45));
 
             // Thang gấp khúc nhiều đợt: các vế chồng nhau trên mặt bằng. Tầng chân chỉ vẽ vế thấp nhất ở mỗi chỗ; sàn trên chỉ vẽ vế cao nhất.
@@ -95,7 +97,7 @@ namespace NhaXuong.Drawing.BanVe
                         var (pa, pb) = v.CoBac[i - 1];
                         VeDuongCat(pa, pb, a, b);
                     }
-                    if (chuSo && i < v.SoBac - 1)
+                    if (chuSo && i < v.SoBac - 1 && (cachSo == 1 || (dem - 1) % cachSo == 0))
                     {
                         var (c, d) = v.CoBac[i + 1];
                         var tam = (a * 0.2 + b * 0.8 + c * 0.2 + d * 0.8) * 0.5;
@@ -178,7 +180,7 @@ namespace NhaXuong.Drawing.BanVe
                     double xa = (DoDacChu.ChieuRong(nhan, _co(2.2), dam: true) / 2 + 1.8) / _giayMoiMm, ngangV = 3.0 / _giayMoiMm;
                     if (DatChu(nhan, new[] { dau - u0 * xa, dau - u0 * xa + u0.Xoay90 * ngangV, dau - u0 * xa - u0.Xoay90 * ngangV, dau - u0 * xa + u0.Xoay90 * ngangV * 2, dau - u0 * xa - u0.Xoay90 * ngangV * 2, dau - u0 * xa + u0.Xoay90 * ngangV * 3.7, dau - u0 * xa - u0.Xoay90 * ngangV * 3.7 }, 2.2, goc, "NX_TIEUDE")) nhan = "";
                 }
-                if (nhan.Length > 0) DatChu(nhan, new[] { dau - u0 * kc, dau - u0 * kc * 1.6, dau + u0.Xoay90 * kc, dau - u0.Xoay90 * kc, dau + u0 * kc, dau - u0 * kc * 1.8 + u0.Xoay90 * kc, dau - u0 * kc * 1.8 - u0.Xoay90 * kc }, 2.2, goc, "NX_TIEUDE", batBuoc: _co(2.0) == 2.0 || _s <= 180); // khổ nhỏ, hình thu quá 1:300: chật thì để ở tờ chi tiết thang
+                if (nhan.Length > 0) DatChu(nhan, new[] { dau - u0 * kc, dau - u0 * kc * 1.6, dau + u0.Xoay90 * kc, dau - u0.Xoay90 * kc, dau + u0 * kc, dau - u0 * kc * 1.8 + u0.Xoay90 * kc, dau - u0 * kc * 1.8 - u0.Xoay90 * kc, dau - u0 * kc * 1.2 + u0.Xoay90 * kc * 1.8, dau - u0 * kc * 1.2 - u0.Xoay90 * kc * 1.8, dau + u0 * kc + u0.Xoay90 * kc * 1.2 }, 2.2, goc, "NX_TIEUDE", batBuoc: _co(2.0) == 2.0 || _s <= 180); // khổ nhỏ, hình thu quá 1:300: chật thì để ở tờ chi tiết thang
             }
 
             if (rongRai) foreach (var v in ct.Ve) foreach (var (a, b) in v.CoBac) _netTranh.Add((_m(a), _m(b)));

@@ -479,8 +479,10 @@ namespace NhaXuong.Drawing.BanVe
                         var mt = q + vn * (3.5 * hh.TyLe);
                         _to.Them(new DuongThang("KT-KYHIEU", M(q), M(mt)));
                         _to.Them(new ToMau("KT-KYHIEU", new[] { M(mt + vn * (1.6 * hh.TyLe)), M(mt + ct.U * (0.7 * hh.TyLe)), M(mt - ct.U * (0.7 * hh.TyLe)) }, MauToMau.Dac));
-                        var vt = q - u * (1.2 * hh.TyLe) + vn * (6.0 * hh.TyLe);
-                        Them(new Chu { Lop = "KT-KYHIEU", NoiDung = "A", ViTri = M(vt), ChieuCao = _c.CoChu.TyLe * _s, CanLe = CanLe.Giua, KieuChu = "NX_TIEUDE" });
+                        Chu ChuA(double cach) => new() { Lop = "KT-KYHIEU", NoiDung = "A", ViTri = M(q - u * (1.2 * hh.TyLe) + vn * (cach * hh.TyLe)), ChieuCao = _c.CoChu.TyLe * _s, CanLe = CanLe.Giua, KieuChu = "NX_TIEUDE" };
+                        // Mã cửa buồng thang đã ghi ở đó thì dời chữ A ra khỏi mã, vẫn cùng phía mũi tên.
+                        double cachA = 6; while (cachA < 20 && _daDat.Any(o => o.Cat(DoDacChu.HopBao(ChuA(cachA))))) cachA += 1;
+                        Them(ChuA(cachA < 20 ? cachA : 6));
                     }
                     if (!_theoO) _to.Them(new DuongThang("KT-MC-THAY", M(a), M(b)));
                 }
@@ -584,7 +586,7 @@ namespace NhaXuong.Drawing.BanVe
                 Duong(LopManh, U(sMin), zN - 200, U(sMax), zN - 200);
                 VatCan(U(sMin), zN - 16 * hh.TyLe, U(sMax), zN); // nền và chuỗi kích thước dưới nền
                 VeTuongMatCat(tc, U, zMax - 100);
-                GhiChu(_ds[0].TrongVanPhong ? $"Sàn tầng {_ds[0].TangChan} (nền)" : "Nền xưởng BTCT (xem cấu tạo nền)", Math.Max(U(sMin), U(sMax)) - 200, zN - 100);
+                GhiChu(_ds[0].TrongVanPhong ? $"Sàn tầng {_ds[0].TangChan} (nền)" : _m.CongTrinh.ChuTheoNha("Nền xưởng BTCT (xem cấu tạo nền)"), Math.Max(U(sMin), U(sMax)) - 200, zN - 100);
 
                 foreach (var ct in _ds)
                 {

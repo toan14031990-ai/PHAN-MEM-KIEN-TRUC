@@ -217,7 +217,7 @@ namespace NhaXuong.GiaoDien
             luoi.RowStyles.Add(new RowStyle(SizeType.AutoSize));
             luoi.RowStyles.Add(new RowStyle(SizeType.Percent, 58));
 
-            var nhomMau = new KhungThe("1. Chọn mẫu xưởng (nhấp đúp để nạp)") { Dock = DockStyle.Fill };
+            var nhomMau = new KhungThe("1. Chọn mẫu nhà (nhấp đúp để nạp)") { Dock = DockStyle.Fill };
             _dsMau.Font = KieuDang.Phong(9.5f);
             _dsMau.Columns.Add("Mã", 150); _dsMau.Columns.Add("Tên", 300); _dsMau.Columns.Add("Mô tả", 600);
             foreach (var g in PhuongAn.ThuVien.Mau.GroupBy(m => m.Nhom))
@@ -238,7 +238,7 @@ namespace NhaXuong.GiaoDien
 
             var nhanMoTa = new Label
             {
-                Text = "2. Hoặc viết mô tả bằng chữ (có dấu hay không dấu), ví dụ: xưởng 48x96m nhịp 24 bước 8 cao 9m cầu trục 10T văn phòng 2 tầng đầu hồi",
+                Text = "2. Hoặc viết mô tả bằng chữ (có dấu hay không dấu), ví dụ: xưởng 48x96m nhịp 24 bước 8 cao 9m cầu trục 10T văn phòng 2 tầng đầu hồi; hoặc: nhà văn phòng 4 tầng 16x42m",
                 Dock = DockStyle.Fill, Font = KieuDang.Phong(9.5f, true), Margin = new Padding(3, 10, 3, 3),
             };
             nhanMoTa.Height = nhanMoTa.Font.Height * 2 + 6;

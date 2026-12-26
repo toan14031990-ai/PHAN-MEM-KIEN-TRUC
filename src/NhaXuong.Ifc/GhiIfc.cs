@@ -165,7 +165,7 @@ namespace NhaXuong.Ifc
                 var datSite = Dat(null, Truc3(new Diem3(0, 0, 0)));
                 var site = _w.Them("IFCSITE", Gid("SITE"), _oh, string.IsNullOrWhiteSpace(_m.DiaDiem) ? "Khu đất" : _m.DiaDiem, null, null, datSite, null, null, new E("ELEMENT"), null, null, _m.CotNen * 1000, null, null);
                 var datNha = Dat(datSite, Truc3(new Diem3(0, 0, 0)));
-                var nha = _w.Them("IFCBUILDING", Gid("BUILDING"), _oh, string.IsNullOrWhiteSpace(_m.HangMuc) ? "NHÀ XƯỞNG" : _m.HangMuc, "Gốc toạ độ: giao trục 1-A, ±0.000 = nền xưởng", null, datNha, null, _m.TenCongTrinh, new E("ELEMENT"), _m.CotNen * 1000, null, null);
+                var nha = _w.Them("IFCBUILDING", Gid("BUILDING"), _oh, string.IsNullOrWhiteSpace(_m.HangMuc) ? (_m.LaNhaVanPhong ? "NHÀ VĂN PHÒNG" : "NHÀ XƯỞNG") : _m.HangMuc, "Gốc toạ độ: giao trục 1-A, ±0.000 = nền " + (_m.LaNhaVanPhong ? "nhà" : "xưởng"), null, datNha, null, _m.TenCongTrinh, new E("ELEMENT"), _m.CotNen * 1000, null, null);
                 _w.Them("IFCRELAGGREGATES", Gid("AGG|PROJECT"), _oh, null, null, project, new[] { site });
                 _w.Them("IFCRELAGGREGATES", Gid("AGG|SITE"), _oh, null, null, site, new[] { nha });
                 var dsTang = new List<R>();

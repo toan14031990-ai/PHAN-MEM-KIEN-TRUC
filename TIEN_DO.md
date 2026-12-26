@@ -1,5 +1,13 @@
 # TIẾN ĐỘ
 
+## Nhà văn phòng đứng riêng (26/12/2026)
+
+- Loại nhà mới, chọn bằng nút **NHÀ VĂN PHÒNG**, hai mẫu `VP3T-16x30`, `VP4T-16x42` hoặc câu mô tả "nhà văn phòng 4 tầng 16x42m". Khung BTCT toàn khối, 2 tầng trở lên.
+- Tự chia: hành lang giữa (nhà hẹp thì hành lang bên), phòng hai bên theo tầng, hai buồng thang kín ở hai đầu, WC nam nữ, cửa. Mã: `BoTriKienTruc.NhaVanPhong.cs`, khai báo ở `NhaVanPhong.cs`.
+- Sảnh lễ tân tầng 1 mặc định 2 gian, có bàn lễ tân (mặt bằng, khối lượng, SketchUp); ô `nhaVanPhong.soGianSanh` để tăng giảm. Bàn chưa có mã trong bảng giá, chưa đưa sang Revit và IFC.
+- Kết cấu tính thêm tường xây trên dầm, dầm mép lỗ thang; khối lượng, dự toán, tiến độ đổi chữ theo loại nhà.
+- Nhà xưởng không đổi: so 4 công trình trước và sau khi sửa, bản vẽ kiến trúc và kết cấu giống nhau.
+- Chưa có: mái bằng, thang máy, tự chia khe nhiệt cho nhà dài quá 30 m (chỉ cảnh báo), cầu thang trong IFC.
 ## Lưới trục nét đứt, bản in có màu (26/12/2026)
 
 - Lưới trục và nét khuất đứt rõ ở tab Model, trên layout và trong khung xem trước: mỗi đối tượng mang tỷ lệ nét của hình chứa nó, không phụ thuộc LTSCALE (`IBeMatVe.TyLeNet`); layout đặt PSLTSCALE = 0. Bản vẽ cũ có layer lưới trục nét liền thì giữ layer, gán kiểu nét cho đối tượng.
