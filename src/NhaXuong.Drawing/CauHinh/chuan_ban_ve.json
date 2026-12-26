@@ -1071,6 +1071,8 @@
     "canopyCao": 650,
     "canopyCachCua": 500,
     "canopyVuotCua": 1400,
+    "canopyLoiVaoVuon": 3500,
+    "canopyLoiVaoVuot": 2600,
     "thangLenMai": true,
     "thangRong": 750,
     "ghiChuTrat": "LỚP TRÁT TƯỜNG MÁC 75#, DÀY 15MM, SƠN 1 LỚP LÓT, 2 LỚP PHỦ"

@@ -61,6 +61,7 @@ namespace NhaXuong.Drawing.BanVe
         private readonly List<Hop> _hopThu = new();
         private double _u0Nha, _u1Nha;
         private readonly List<Hop> _canopy = new();
+        private readonly List<(Diem Tren, Diem Duoi)> _treo = new();
         /// <summary>Trang trí mặt tiền, chỉ có ở mặt đứng của mặt tiền.</summary>
         private MatTien? _mt;
 
@@ -101,7 +102,10 @@ namespace NhaXuong.Drawing.BanVe
             {
                 double uc = U(c.Tam), z = c.ZDay;
                 var hc = new Hop(Math.Max(_u0Nha, uc - c.Dai / 2), z, Math.Min(_u1Nha, uc + c.Dai / 2), z + _c.MatDung.CanopyCao);
-                if (!_lo.Any(l => l.Hop.Cat(hc))) _canopy.Add(hc);
+                if (_lo.Any(l => l.Hop.Cat(hc))) continue;
+                _canopy.Add(hc);
+                double dau = UOf(1) > UOf(0) == (c.Huong.X + c.Huong.Y > 0) ? 1 : -1;
+                _treo.AddRange(c.Treo.Select(t => (P(uc + dau * t.Tren.Doc, t.Tren.Z), P(uc + dau * t.Duoi.Doc, t.Duoi.Z))));
             }
             _mepNha = (_u0Nha, _u1Nha);
             ChuanBiPhuKienBen(_u0Nha, _u1Nha);
@@ -284,7 +288,7 @@ namespace NhaXuong.Drawing.BanVe
                 if (dich.Count == 0 && _mt?.Mau == MauMatTien.VachKinh && g.First().Loai == "XAY")
                 {
                     var n = H(_mt.Nen); double z = g.First().Bien.Max(p => p.Y) * 0.5;
-                    dich.AddRange(Enumerable.Range(1, 199).Select(k => P(n.XMin + n.Rong * k / 200, z)).Where(p => !_lo.Any(l => l.Hop.No(150).CatDoan(p, p)) && !_canopy.Any(c => c.CatDoan(p, p)) && !(_mt.Tru is { } tr && H(tr).No(100).CatDoan(p, p))));
+                    dich.AddRange(Enumerable.Range(1, 199).Select(k => P(n.XMin + n.Rong * k / 200, z)).Where(p => !_lo.Any(l => l.Hop.No(150).CatDoan(p, p)) && !_canopy.Any(c => c.CatDoan(p, p)) && !_mt.Tru.Any(t => H(t).No(100).CatDoan(p, p))));
                     sau = "\n(SAU KÍNH ỐP)";
                 }
                 double cao = _tuong.Select(w => w.CaoXay).DefaultIfEmpty(0).Max();
@@ -647,6 +651,7 @@ namespace NhaXuong.Drawing.BanVe
                 ToVung("KT-CANOPY", DaGiac.TuHop(new Hop(h.XMin, h.YMin + h.Cao * 0.55, h.XMax, h.YMax)), Array.Empty<Hop>(), MauToMau.NetDung, Math.Max(200, 0.6 * _sIn));
                 Duong("KT-CANOPY", P(h.XMin, h.YMin + h.Cao * 0.55), P(h.XMax, h.YMin + h.Cao * 0.55));
             }
+            foreach (var (a, b) in _treo) Duong("KT-CANOPY", a, b);
             // Canopy, thang của hai mặt bên nhìn nghiêng: nhô ra ngoài mép nhà.
             VePhuKienBen();
             if (PhuKienMau.ThangLenMai(_m, _c) is not { } t) return;
