@@ -164,7 +164,7 @@ namespace NhaXuong.Tests
                 Assert.Empty(NenDat.KiemTra(m.DiaChat));
                 var k = NenDat.Tinh(m.DiaChat)!;
                 Assert.True(k.NenDungCoc && k.Coc != null, m.Ma);
-                Assert.Contains(k.CanhBao, c => c.Contains("sơ bộ"));
+                Assert.Contains(k.CanhBao, c => c.Contains("địa chất tham khảo"));
             }
         }
 

@@ -448,7 +448,7 @@ namespace NhaXuong.Structural.ThietKeThep
             var loaiCo = lp.CauKien.Select(c => c.Loai).Distinct().OrderBy(l => l).ToList();
             var soBo = loaiCo.ToDictionary(l => l, l => (Td: HienCo(lp.M.KetCau, l), Nach: l == LoaiCauKien.Keo && lp.M.KetCau.Nach.H > lp.M.KetCau.Keo.H + 0.5 ? lp.M.KetCau.Nach : null));
             var heSoSoBo = loaiCo.ToDictionary(l => l, l => KiemTraNhom(lp, l, soBo[l].Td, soBo[l].Nach, true, double.PositiveInfinity).U);
-            kq.NhatKy.Add($"Tiết diện sơ bộ: " + string.Join("; ", loaiCo.Select(l => $"{TenNhom(l)} {soBo[l].Td.Ten}{(soBo[l].Nach != null ? " / nách " + soBo[l].Nach!.Ten : "")} (hệ số {S(heSoSoBo[l], "0.##")})")));
+            kq.NhatKy.Add($"Tiết diện ban đầu: " + string.Join("; ", loaiCo.Select(l => $"{TenNhom(l)} {soBo[l].Td.Ten}{(soBo[l].Nach != null ? " / nách " + soBo[l].Nach!.Ten : "")} (hệ số {S(heSoSoBo[l], "0.##")})")));
             var daChon = new Dictionary<LoaiCauKien, (TietDienKc Td, TietDienKc? Nach, int N)>();
             var aMin = loaiCo.ToDictionary(l => l, l => 0.0);
             bool hoiTu = !TuChon;

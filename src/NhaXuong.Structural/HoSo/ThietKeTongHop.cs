@@ -195,8 +195,8 @@ namespace NhaXuong.Structural.HoSo
                 log("[4/4] Gộp thuyết minh tính toán (tải trọng + thép + BTCT + móng) có mục lục…");
                 kq.ThuyetMinhThep = kq.Thep != null ? ThuyetMinhThep.Tao(kq.Thep, ngay) : null;
                 kq.ThuyetMinhBtct = XuatThietKeBtct.TaoThuyetMinh(kb, chB.CanhBao, ngay);
-                kq.ThuyetMinh = GopThuyetMinh(kq, doc2.CongTrinh!, dung.MoHinh!, ngay);
                 LapBangGhiChu(kq, doc2.CongTrinh!);
+                kq.ThuyetMinh = GopThuyetMinh(kq, doc2.CongTrinh!, dung.MoHinh!, ngay);
                 return kq;
             }
             finally
@@ -227,10 +227,10 @@ namespace NhaXuong.Structural.HoSo
             bool thep = kq.Thep != null;
             var t = new TaiLieu
             {
-                TieuDe = "THUYẾT MINH TÍNH TOÁN KẾT CẤU",
+                TieuDe = "THUYẾT MINH KẾT CẤU",
                 PhuDe = $"{tt.Ten} – {tt.HangMuc}",
-                ChanTrang = $"{tt.Ten} – Thuyết minh kết cấu – THIẾT KẾ SƠ BỘ, kỹ sư có chứng chỉ kiểm tra và ký",
-                CanhBaoDau = "THIẾT KẾ SƠ BỘ DO PHẦN MỀM HỖ TRỢ. " + TaiLieu.CanhBaoMacDinh,
+                ChanTrang = $"{tt.Ten} – Thuyết minh kết cấu – kỹ sư có chứng chỉ kiểm tra và ký",
+                CanhBaoDau = TmChung.NguonTinh(m) + ". " + TaiLieu.CanhBaoMacDinh,
                 Bia = new List<(string, string)>
                 {
                     ("CÔNG TRÌNH:", tt.Ten), ("HẠNG MỤC:", tt.HangMuc), ("ĐỊA ĐIỂM:", tt.DiaDiem.Ten), ("CHỦ ĐẦU TƯ:", tt.ChuDauTu),
@@ -248,7 +248,7 @@ namespace NhaXuong.Structural.HoSo
             t.Doan($"Công trình {tt.Ten}: {ct.ChuTheoNha("nhà xưởng")} {(thep ? "khung thép tiền chế" : "khung BTCT")} nhịp {nhip}, dài {S(m.BuocCot.Sum() / 1000)} m, {m.KetCau.KhungNgang.Count} khung ngang" +
                    (ct.CauTruc.Count > 0 ? $", {ct.CauTruc.Count} cầu trục ({string.Join(", ", ct.CauTruc.Select(c => S(c.SucNang, "0.#") + " T"))})" : "") +
                    (ct.KhoiVanPhong != null ? $", khối văn phòng {ct.KhoiVanPhong.SoTang} tầng" : "") + ".");
-            t.Doan("Tập thuyết minh gồm: PHẦN 1 – tải trọng và tác động (TCVN 2737:2023); " + (thep ? "PHẦN 2 – kết cấu thép (TCVN 5575:2024); PHẦN 3 – " : "PHẦN 2 – ") +
+            t.Doan("Tập thuyết minh gồm: căn cứ và giải pháp kết cấu; PHẦN 1 – tải trọng và tác động (TCVN 2737:2023); " + (thep ? "PHẦN 2 – kết cấu thép (TCVN 5575:2024); PHẦN 3 – " : "PHẦN 2 – ") +
                    "kết cấu bê tông cốt thép và móng (TCVN 5574:2018, TCVN 9362:2026, TCVN 10304:2025). Nội lực lấy từ bộ giải khung phẳng của phần mềm; mọi phần dùng chung một mô hình công trình, nên tiết diện trong thuyết minh trùng với bản vẽ kết cấu và bảng thống kê.");
             t.Doan("Trình tự: chọn tiết diện thép (giải lại khung tới khi tiết diện ổn định) → ghi vào mô hình → thiết kế cột/dầm/sàn BTCT và móng với phản lực của khung đã chọn → ghi vào mô hình → lập lại tải trọng, xuất bản vẽ từ mô hình cuối.");
             if (kq.DieuChinh.Count > 0 || kq.CanhBaoKheHo.Count > 0)
@@ -280,6 +280,8 @@ namespace NhaXuong.Structural.HoSo
                 t.Doan("– Liên kết kèo, cột, giằng (bu lông, đường hàn, bản mã) vẽ theo cấu tạo, CHƯA tính (trừ nóc gió); kỹ sư tính kiểm tra trước khi phát hành.");
             }
 
+            GiaiPhapKetCau.Them(t, kq, m);
+
             int so = 0;
             t.ThemPhan(++so, "TẢI TRỌNG VÀ TÁC ĐỘNG", ThuyetMinhTaiTrong.Tao(kq.Tai, ngay));
             if (kq.ThuyetMinhThep != null) t.ThemPhan(++so, "KẾT CẤU THÉP", kq.ThuyetMinhThep);
@@ -291,7 +293,7 @@ namespace NhaXuong.Structural.HoSo
                 ? "Với tải trọng, sơ đồ tính và giả thiết đã nêu, mọi cấu kiện đã tính (khung, cấu kiện phụ, BTCT, móng) thoả các điều kiện bền, ổn định, biến dạng theo tiêu chuẩn áp dụng; hệ số sử dụng ghi trong bảng tổng hợp."
                 : "CÒN cấu kiện KHÔNG ĐẠT (tô đỏ trong bảng tổng hợp) – kỹ sư điều chỉnh tiết diện / giải pháp trước khi dùng.");
             t.Doan("Phạm vi CHƯA tính trong tập này: liên kết khung chính gồm kèo, cột, giằng (bu lông, hàn, bản mã), mỏi dầm cầu trục, động đất, P-Δ, móng băng văn phòng, vai cột BTCT (xem hạn chế từng phần).");
-            t.CanhBao("THIẾT KẾ SƠ BỘ DO PHẦN MỀM HỖ TRỢ. " + TaiLieu.CanhBaoMacDinh);
+            t.CanhBao(TmChung.NguonTinh(m) + ". " + TaiLieu.CanhBaoMacDinh);
             return t;
         }
 
@@ -301,7 +303,7 @@ namespace NhaXuong.Structural.HoSo
             string moTa = string.IsNullOrWhiteSpace(dc?.MoTa) ? "" : "; " + dc!.MoTa;
             if (dc?.SucChiuTai is double r) return $"R = {S(r, "0")} kPa tại đáy móng (người dùng nhập){moTa}";
             if (b.Nen is not { } n) return "R GIẢ ĐỊNH theo cấu hình – cần báo cáo khảo sát địa chất";
-            string nguon = $"theo {n.Nguon}{(n.LaMau ? " (NỀN ĐẤT MẪU, chỉ thiết kế sơ bộ)" : "")}{moTa}";
+            string nguon = $"theo {n.Nguon}{(n.LaMau ? " (địa chất tham khảo của khu vực, thay bằng khảo sát tại công trình)" : "")}{moTa}";
             if (n.NenDungCoc) return $"Nền yếu, dùng móng cọc: {n.LyDo}; {nguon}";
             return n.R is double rn ? $"R = {S(rn, "0")} kPa tại đáy móng sâu {S(n.SauDayMong)} m; {nguon}" : "R GIẢ ĐỊNH theo cấu hình: số liệu lớp đất chưa đủ để tính; " + nguon;
         }

@@ -15,7 +15,7 @@ namespace NhaXuong.HopThoai
     /// <summary>
     /// NhaXuongHopThoai.exe [phuong_an.json]: mở hộp thoại NHAXUONG không cần AutoCAD; nút "Xuất bộ DXF…" ghi mỗi bộ hồ sơ
     /// một tệp DXF nhiều layout (mở bằng AutoCAD rồi lưu DWG). Tuỳ chọn chụp ảnh demo:
-    /// --anh &lt;tep.png&gt; [--trang &lt;số tab, mở chế độ đầy đủ&gt;] [--mau &lt;MA&gt;] [--mota "&lt;mô tả&gt;"] [--tu-mau] [--hinh "&lt;tên hình xem trước&gt;"] [--diachat &lt;báo cáo | mã nền mẫu&gt;] [--cho &lt;ms&gt;]
+    /// --anh &lt;tep.png&gt; [--trang &lt;số tab, mở chế độ đầy đủ&gt;] [--mau &lt;MA&gt;] [--mota "&lt;mô tả&gt;"] [--tu-mau] [--hinh "&lt;tên hình xem trước&gt;"] [--diachat &lt;báo cáo | mã nền mẫu&gt;] [--thuyet-minh] [--cho &lt;ms&gt;]
     /// </summary>
     internal static class Program
     {
@@ -37,6 +37,7 @@ namespace NhaXuong.HopThoai
                 f.StartPosition = FormStartPosition.Manual;
                 f.Location = new Point(0, 0);
                 HopThoaiDiaChat? dia = null;
+                HopThoaiThuyetMinh? tm = null;
                 var hen = new Timer { Interval = int.TryParse(Lay("--cho"), out var c) ? c : 2500 };
                 f.Shown += (_, _) =>
                 {
@@ -53,16 +54,22 @@ namespace NhaXuong.HopThoai
                         if (File.Exists(dc)) dia.NapTep(dc);
                         else if (Core.QuyTac.NenDatMau.DanhSach().FirstOrDefault(m => m.Ma == dc) is { } nm) dia.NapMau(nm);
                     }
+                    if (args.Contains("--thuyet-minh"))
+                    {
+                        tm = new HopThoaiThuyetMinh { StartPosition = FormStartPosition.Manual, Location = new Point(0, 0) };
+                        tm.Show(f);
+                    }
                     hen.Start();
                 };
                 hen.Tick += (_, _) =>
                 {
                     hen.Stop();
-                    Form chup = (Form?)dia ?? f;
+                    Form chup = (Form?)dia ?? (Form?)tm ?? f;
                     using var bmp = new Bitmap(chup.Width, chup.Height);
                     using (var g = Graphics.FromImage(bmp)) g.CopyFromScreen(chup.Location, Point.Empty, chup.Size);
                     bmp.Save(anh, ImageFormat.Png);
                     dia?.Close();
+                    tm?.Close();
                     f.DialogResult = DialogResult.Cancel;
                     pa.Luu(Path.Combine(Path.GetTempPath(), "nx_demo_tam.json")); // bỏ cờ "chưa lưu" để đóng không hỏi
                     f.Close();

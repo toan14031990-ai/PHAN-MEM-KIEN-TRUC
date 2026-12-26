@@ -185,10 +185,10 @@ namespace NhaXuong.Structural.TaiTrong
             // Lực dọc nhà lên tường hồi (giằng)
             double aHoi = _g.Bn * (M_(_l.Mai.CaoDoDinhCot) + (_g.H - M_(_l.Mai.CaoDoDinhCot)) / 2);
             g.LucDocNha = (g.CeD90 - g.CeE90) * g.WDonVi * aHoi;
-            b.Them("Lực gió dọc nhà lên hai tường hồi (tiêu chuẩn)", "Fdọc", R(g.LucDocNha), "kN", $"(D − E) × Wk/c × A hồi, A ≈ {So(aHoi, "0.0")} m² – dùng tính hệ giằng dọc, cột hồi (mốc 8)");
+            b.Them("Lực gió dọc nhà lên hai tường hồi (tiêu chuẩn)", "Fdọc", R(g.LucDocNha), "kN", $"(D − E) × Wk/c × A hồi, A ≈ {So(aHoi, "0.0")} m² – dùng tính hệ giằng dọc, cột hồi");
             b.GhiChu.Add("Quy ước: ce dương = áp lực ép vào mặt; ci dương = áp lực trong đẩy ra ngoài; tải lên kết cấu dùng c = ce − ci.");
             b.GhiChu.Add("Khung nhận gió trên dải bề rộng của nó; khi dải nằm qua nhiều vùng (A/B/C, F/G/H/I) hệ số được lấy trung bình theo chiều dài dải (tích phân chính xác theo ranh giới vùng).");
-            b.GhiChu.Add("Bỏ qua lực ma sát gió (cf) trên mái dài; mốc 8 bổ sung nếu cần cho hệ giằng.");
+            b.GhiChu.Add("Bỏ qua lực ma sát gió (cf) trên mái dài; kỹ sư bổ sung nếu cần cho hệ giằng.");
         }
 
         private string VungMai0(string v) => v switch

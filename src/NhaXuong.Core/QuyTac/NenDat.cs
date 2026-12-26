@@ -193,7 +193,7 @@ namespace NhaXuong.Core.QuyTac
             kq.Coc = coc;
             if (coc == null && (kq.NenDungCoc || loaiMong == LoaiMong.Coc)) kq.CanhBao.Add("Chưa tính được sức chịu tải cọc: " + viSao + " Cần nhập tay chiều dài và sức chịu tải cọc.");
             if (loaiMong is LoaiMong.Don or LoaiMong.Bang && kq.NenDungCoc) kq.CanhBao.Add($"Đang chọn móng nông nhưng {kq.LyDo}; nên dùng cọc hoặc xử lý nền.");
-            if (kq.LaMau) kq.CanhBao.Add("Đây là nền đất mẫu của khu vực, chỉ dùng thiết kế sơ bộ. Trước khi thiết kế thi công phải thay bằng báo cáo khảo sát tại công trình.");
+            if (kq.LaMau) kq.CanhBao.Add("Đây là địa chất tham khảo của khu vực, không phải khảo sát tại công trình. Trước khi thiết kế thi công phải thay bằng báo cáo khảo sát tại công trình.");
             return kq;
         }
 

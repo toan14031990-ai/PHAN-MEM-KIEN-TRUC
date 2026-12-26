@@ -135,13 +135,23 @@ namespace NhaXuong.Drawing.ThuyetMinh
                 b.Y += 6;
                 if (!string.IsNullOrEmpty(t.CanhBaoDau)) KhungCanhBao(b, t.CanhBaoDau);
             }
-            foreach (var k in t.Khoi)
+            for (int i = 0; i < t.Khoi.Count; i++)
             {
+                var k = t.Khoi[i];
                 switch (k.Loai)
                 {
                     case LoaiKhoi.Muc:
                         double pt = k.CapDo <= 1 ? 12.5 : k.CapDo == 2 ? 11.5 : 10.5;
-                        b.Can(pt * 4);
+                        // Mục đứng ngay trên bảng hoặc mục con: giữ cùng trang với phần đầu của khối đó, không để tiêu đề nằm trơ cuối trang.
+                        double can = pt * 4;
+                        for (int j = i + 1; j < t.Khoi.Count; j++)
+                        {
+                            var s = t.Khoi[j];
+                            if (s.Loai == LoaiKhoi.Muc) { can += 40; continue; }
+                            if (s.Loai == LoaiKhoi.Bang || s.Loai == LoaiKhoi.Doan && s.CapDo == 9) can += 115;
+                            break;
+                        }
+                        b.Can(can);
                         b.Y += k.CapDo <= 1 ? 8 : 5;
                         if (mucMl.Contains(k)) ghiNhan.Add(b.Trang.Count);
                         b.Chu(k.CapDo <= 1 ? k.Chu.ToUpperInvariant() : k.Chu, b.F(pt, true, k.CapDo >= 3), Trai, b.Rong);
