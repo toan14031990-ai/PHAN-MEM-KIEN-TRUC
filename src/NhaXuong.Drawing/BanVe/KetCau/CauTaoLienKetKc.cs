@@ -30,8 +30,12 @@ namespace NhaXuong.Drawing.BanVe.KetCau
         /// <summary>Bề rộng bản bích: rộng hơn cánh 40 mm.</summary>
         public static double RongBanBich(double b) => b + 40;
 
-        /// <summary>Đoạn bản bích kéo dài xuống dưới cánh dưới kèo (để đặt hàng bu lông ngoài cánh dưới).</summary>
-        public const double KeoDaiDuoi = 80;
+        /// <summary>Đoạn bản bích kéo dài xuống dưới cánh dưới kèo (để đặt hàng bu lông ngoài cánh dưới): hàng bu lông cách cánh 2,5d = 50,
+        /// cách mép bản 50 ≥ 1,5 d₀ (TCVN 5575).</summary>
+        public const double KeoDaiDuoi = 100;
+
+        /// <summary>Sườn tam giác đỡ phần bản bích kéo dài (sườn bản bích PL10), cao bằng đoạn kéo dài trừ 15, dài 1,5 lần chiều cao.</summary>
+        public const double SuonBanBichDay = 10;
 
         /// <summary>Chiều dài bu lông: tập bản kẹp + 2 long đen + đai ốc 0,8d + 3 bước ren, làm tròn lên 10.</summary>
         public static double ChieuDaiBuLong(double kep, double d) => Core.KetCau.BuLongKc.ChieuDai(kep, d);
