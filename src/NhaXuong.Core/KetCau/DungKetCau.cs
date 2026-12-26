@@ -37,6 +37,8 @@ namespace NhaXuong.Core.KetCau
             d.CotVaDamCauTruc();
             d.XaGo();
             d.Giang();
+            d.NocGio();
+            d.ChanMai();
             d.VanPhong();
             d.NhieuTang();
             d.Mong();
@@ -44,6 +46,17 @@ namespace NhaXuong.Core.KetCau
             d.ThongKe();
             d.KiemTra();
             return d._m;
+        }
+
+        private void NocGio()
+        {
+            foreach (var c in Mai.CuaTroi.Where(c => c.Loai == LoaiThongGioMai.NocGio))
+                _m.NocGio.Add(NocGioKc.Dung(c, Mai, _m, _q.ChanCot.MacBuLongLienKet));
+        }
+
+        private void ChanMai()
+        {
+            if (Mai.ChanMai is { } c) _m.ChanMai = ChanMaiKc.Dung(c, _l, _cot, Mai, _m, BaoChe, _q.ChanCot.MacBuLongLienKet);
         }
 
         private MoHinhMai Mai => _kt.Mai;
@@ -216,7 +229,7 @@ namespace NhaXuong.Core.KetCau
         {
             var doc = TrucDoc;
             var ngang = TrucNgang;
-            var khungCot = _cot.Where(c => c.Loai is LoaiCot.Bien or LoaiCot.Giua).GroupBy(c => Math.Round(c.XKhung)).OrderBy(g => g.Key).ToList();
+            var khungCot = BoTriCot.NhomKhung(_cot);
             var demTruc = khungCot.GroupBy(g => g.First().TrucNgang).ToDictionary(g => g.Key, g => g.Count());
             var thuTu = new Dictionary<string, int>();
             foreach (var g in khungCot)
@@ -389,13 +402,15 @@ namespace NhaXuong.Core.KetCau
             double amax = _kb.XaGoMai?.KhoangCach ?? (_q.XaGo.KhoangCachMaiTheoTon.TryGetValue(ton, out var a) ? a : 1200);
             _m.KhoangCachXaGoMai = amax;
             double cos = mai.CosAlpha;
-            double B = _l.ChieuRong, x0 = _l.TrucNgang.Min(t => t.ToaDo) - BaoChe, x1 = _l.TrucNgang.Max(t => t.ToaDo) + BaoChe;
+            double B = _l.ChieuRong, x0 = Math.Max(_l.TrucNgang.Min(t => t.ToaDo) - BaoChe, mai.XMin), x1 = Math.Min(_l.TrucNgang.Max(t => t.ToaDo) + BaoChe, mai.XMax);
             var doc = TrucDoc;
             for (int im = 0; im < mai.Mat.Count; im++)
             {
                 var m = mai.Mat[im];
                 // Phần mặt mái nằm trên kết cấu (giữa hai trục biên); mép mặt là mép ngoài cột biên, tim máng giữa hoặc nóc.
                 double ya = Math.Max(m.Y0, 0), yb = Math.Min(m.Y1, B);
+                // Có tường chắn mái: xà gồ đầu tiên nằm ngay sau thành máng xối.
+                if (mai.ChanMai != null) { ya = Math.Max(ya, mai.MepTon0 + TuongChanMaiDinhVi.TonThoMang); yb = Math.Min(yb, mai.MepTon1 - TuongChanMaiDinhVi.TonThoMang); }
                 if (yb - ya < 500) continue;
                 bool dauLaNoc = mai.Noc.Any(n => Math.Abs(n - ya) < 1), cuoiLaNoc = mai.Noc.Any(n => Math.Abs(n - yb) < 1);
                 double sa = ya + (dauLaNoc ? _q.XaGo.CachNoc : _q.XaGo.CachMepMai) * cos;
@@ -466,6 +481,10 @@ namespace NhaXuong.Core.KetCau
 
         // ───────────────────────────── giằng ─────────────────────────────
 
+        /// <summary>Tim hàng cột của một trục dọc: chỗ có nhiều cột nhất, để một cột sửa tay không kéo lệch cả hàng.</summary>
+        private double YHang(string trucDoc) => _cot.Where(c => c.TrucDoc == trucDoc && (c.Loai is LoaiCot.Bien or LoaiCot.Giua))
+            .GroupBy(c => Math.Round(c.Y)).OrderByDescending(g => g.Count()).First().First().Y;
+
         private void Giang()
         {
             var xs = TrucNgang.Select(t => t.ToaDo).ToList();
@@ -519,7 +538,8 @@ namespace NhaXuong.Core.KetCau
             // Thanh chống dọc nhà: đỉnh mỗi hàng cột khung và nóc, suốt chiều dài (mỗi bước một thanh)
             var doc = TrucDoc;
             var xk = _m.KhungNgang.Select(k => k.X).Distinct().OrderBy(x => x).ToList();
-            var yChong = _cot.Where(c => c.Loai is LoaiCot.Bien or LoaiCot.Giua).Select(c => Math.Round(c.Y)).Distinct().ToList();
+            // Mỗi hàng cột một dãy thanh chống; cột dời, thêm bằng tay lệch khỏi hàng không sinh thêm một dãy suốt nhà.
+            var yChong = _cot.Where(c => c.Loai is LoaiCot.Bien or LoaiCot.Giua).Select(c => YHang(c.TrucDoc)).Distinct().ToList();
             foreach (var noc in mai.Noc) yChong.Add(Math.Round(noc));
             foreach (var y in yChong.Distinct().OrderBy(y => y))
             {
@@ -538,7 +558,7 @@ namespace NhaXuong.Core.KetCau
             {
                 var cotHang = _cot.Where(c => c.TrucDoc == t.Ten && c.Loai is LoaiCot.Bien or LoaiCot.Giua).ToList();
                 if (cotHang.Count == 0) continue;
-                double y = cotHang[0].Y;
+                double y = YHang(t.Ten);
                 double zDinh = Mai.Zt(y) - _m.Keo.H / mai.CosAlpha - 150;
                 var vai = _ct.CauTruc.Where(c => c.Nhip >= 1 && c.Nhip < doc.Count && (doc[c.Nhip - 1].Ten == t.Ten || doc[c.Nhip].Ten == t.Ten)).Select(c => ZVai(c, _qkt)).DefaultIfEmpty(double.NaN).Min();
                 foreach (var (a, b) in _m.KhoangGiang)

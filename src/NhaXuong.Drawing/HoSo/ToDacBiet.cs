@@ -46,7 +46,16 @@ namespace NhaXuong.Drawing.HoSo
             double C(double mm) => Math.Max(2.5, mm * k);
             string donVi = string.IsNullOrWhiteSpace(_ch.Bia.DonViTuVan) ? _c.KhungTen.CongTy.Ten : _ch.Bia.DonViTuVan;
             double y = H - le.Tren - 30 * k;
-            g.Chu(donVi.ToUpperInvariant(), xm, y, C(7), CanLe.GiuaDuoi, "NX_TIEUDE", VaiTroChu.TieuDe);
+            bool logoNt = _c.KhungTen.CongTy.VeLogoNt && string.IsNullOrWhiteSpace(_ch.Bia.DonViTuVan);
+            if (logoNt)
+            {
+                double hl = 24 * k;
+                g.VeLogoNt("KT-KHUNGTEN", xm - hl * LogoNt.TyLe / 2, y - hl + C(7), hl);
+                y -= hl - C(7) + 5 * k;
+                g.Chu(_c.KhungTen.CongTy.DongDienThoai, xm, y, C(5), CanLe.GiuaTren, "NX_TIEUDE", VaiTroChu.TieuDe);
+                y -= C(5) + 4 * k;
+            }
+            else g.Chu(donVi.ToUpperInvariant(), xm, y, C(7), CanLe.GiuaDuoi, "NX_TIEUDE", VaiTroChu.TieuDe);
             y -= C(7) + 4 * k;
             string dc = string.Join(" – ", new[] { _c.KhungTen.CongTy.DiaChi, _c.KhungTen.CongTy.ChungChi }.Where(s => !string.IsNullOrWhiteSpace(s)));
             if (dc.Length > 0) g.Chu(dc, xm, y, C(3.5), CanLe.GiuaTren, vaiTro: VaiTroChu.TieuDe);
@@ -157,7 +166,9 @@ namespace NhaXuong.Drawing.HoSo
             // 1. Ghi chú chung: các đoạn đánh số.
             double wGc = Math.Min(230, rongToiDa);
             var cotGc = new[] { new CotBang(10, true), new CotBang(wGc - 10) };
-            var hangGc = _ch.GhiChuChung.NoiDung.Select((s, i) => new[] { (i + 1).ToString(CultureInfo.InvariantCulture), s }).ToList();
+            var noiDung = _ch.GhiChuChung.NoiDung.ToList();
+            if (noiDung.Count > 0 && Core.RaSoat.GhiChuPhongChay.Dong(_m.CongTrinh) is { } pccc) noiDung.Insert(noiDung.Count - 1, pccc);
+            var hangGc = noiDung.Select((s, i) => new[] { (i + 1).ToString(CultureInfo.InvariantCulture), s }).ToList();
             if (hangGc.Count > 0)
                 kq.Add(new KhoiGiay { Rong = wGc, Cao = tam.DoCaoBang(cotGc, hangGc, 7), Ve = (g, to, x, y) => g.VeBang("GHI CHÚ CHUNG", x, y - 6, cotGc, hangGc, false, 7) });
 
@@ -215,14 +226,15 @@ namespace NhaXuong.Drawing.HoSo
                 if (!string.IsNullOrWhiteSpace(w.MaMauXay) || !string.IsNullOrWhiteSpace(w.MaMauTren)) mo += $"; màu {string.Join(" / ", new[] { w.MaMauXay, w.MaMauTren }.Where(s => !string.IsNullOrWhiteSpace(s)))}";
                 ds.Add(new[] { "Tường bao " + (truc.Count > 0 && truc.Count <= 4 ? "trục " + string.Join(", ", truc) : ""), mo });
             }
-            foreach (var g in kt.Tuong.Where(w => w.Loai != LoaiTuong.BaoChe).GroupBy(w => (w.Loai, w.VatLieu, w.Day)))
-                ds.Add(new[] { g.Key.Loai == LoaiTuong.VanPhong ? "Tường văn phòng" : "Vách ngăn", $"{MatBangKienTruc.TenVatLieu(g.Key.VatLieu)} dày {g.Key.Day:0} mm" });
+            foreach (var g in kt.Tuong.Where(w => w.Loai != LoaiTuong.BaoChe).GroupBy(w => (w.TenLoai, w.VatLieu, w.Day)))
+                ds.Add(new[] { g.Key.TenLoai, $"{MatBangKienTruc.TenVatLieu(g.Key.VatLieu)} dày {g.Key.Day:0} mm, cao {string.Join(" / ", g.OrderBy(w => w.CaoXay).Select(w => w.CaoChu + (w.ToiMai ? "" : " mm")).Distinct())}" });
             if (mai.LopMai.Count > 0) ds.Add(new[] { $"Mái (dốc {So(mai.DoDoc)}%)", string.Join("; ", mai.LopMai) });
             if (mai.TamLaySang.Count > 0 && mai.VatLieuTamLaySang != "") ds.Add(new[] { "Tấm lấy sáng", $"{mai.VatLieuTamLaySang}, tỷ lệ {So(mai.TyLeLaySangThucTe, "0.#")}% diện tích mái" });
             if (mai.MangXoi.Count > 0)
             {
-                foreach (var g in mai.MangXoi.GroupBy(x => (x.Rong, x.Sau, x.VatLieu)))
-                    ds.Add(new[] { "Máng xối " + string.Join(", ", g.Select(x => x.Ma).Distinct()), $"{g.Key.VatLieu} {g.Key.Rong:0} × {g.Key.Sau:0} mm" });
+                foreach (var g in mai.MangXoi.GroupBy(x => (x.Rong, x.Sau, x.SauTuong, x.VatLieu)))
+                    ds.Add(new[] { "Máng xối " + string.Join(", ", g.Select(x => x.Ma).Distinct()), $"{g.Key.VatLieu} {g.Key.Rong:0} × {g.Key.Sau:0} mm" + (g.Key.SauTuong > 0 ? $", thành phía tường chắn {g.Key.SauTuong:0} mm" : "") });
+                if (mai.ChanMai is { } cm) ds.Add(new[] { "Tường chắn mái", $"{MatBangKienTruc.TenTam(cm.LoaiTam)} dày {So(cm.DayTam)} mm, đỉnh cao hơn đỉnh cột {cm.Cao:0} mm, trụ thép {cm.Tru.Ten}, đỉnh úp tôn" });
                 var ong = mai.Ong;
                 if (ong.Count > 0) ds.Add(new[] { "Ống thoát nước mưa", string.Join("; ", ong.GroupBy(o => o.DuongKinh).Select(gr => $"{gr.Count()} ống D{gr.Key:0}")) });
             }

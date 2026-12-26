@@ -19,6 +19,9 @@ namespace NhaXuong.Revit.KeHoach
         public Dictionary<string, List<string>> ThamSo { get; set; } = new();
         /// <summary>Ghi chú nguồn (công ty / thư viện Revit).</summary>
         public string Nguon { get; set; } = "";
+        /// <summary>Tìm tệp theo đường dẫn chứa đủ các cụm này (không phân biệt hoa thường), vd ["\Doors\", "Double"]:
+        /// dùng khi tên tệp thư viện đổi theo phiên bản Revit. Chọn tệp tên ngắn nhất trong số khớp.</summary>
+        public List<string> TimTheo { get; set; } = new();
         /// <summary>Góc xoay thêm (độ) khi family đặt chiều cao tiết diện khác quy ước NX (cột: h theo Y ở góc 0; dầm: bụng đứng).</summary>
         public double XoayThem { get; set; }
         public string TenHienThi => !string.IsNullOrWhiteSpace(Family) ? Family : Path.GetFileNameWithoutExtension(Tep);
@@ -72,7 +75,7 @@ namespace NhaXuong.Revit.KeHoach
     }
 
     /// <summary>Danh mục (category) Revit tương ứng nhóm family.</summary>
-    public enum DanhMucRevit { CotKetCau, KhungKetCau, MongKetCau, Cua, CuaSo }
+    public enum DanhMucRevit { CotKetCau, KhungKetCau, MongKetCau, Cua, CuaSo, ThietBiVeSinh }
 
     /// <summary>Logic chọn family thuần (không gọi Revit API) để kiểm thử: khoá bắt buộc theo nhóm, ánh xạ tên tham số, thứ tự ứng viên.</summary>
     public static class ChonFamily
@@ -81,6 +84,7 @@ namespace NhaXuong.Revit.KeHoach
         {
             NhomFamily.CotThepI or NhomFamily.CotBtct => DanhMucRevit.CotKetCau,
             NhomFamily.MongDon => DanhMucRevit.MongKetCau,
+            NhomFamily.XiBet or NhomFamily.TieuNam or NhomFamily.Lavabo => DanhMucRevit.ThietBiVeSinh,
             NhomFamily.CuaSo or NhomFamily.Louver => DanhMucRevit.CuaSo,
             NhomFamily.CuaCuon or NhomFamily.CuaTruot or NhomFamily.CuaDi1Canh or NhomFamily.CuaDi2Canh or NhomFamily.CuaThoatHiem => DanhMucRevit.Cua,
             _ => DanhMucRevit.KhungKetCau,
@@ -96,11 +100,13 @@ namespace NhaXuong.Revit.KeHoach
             NhomFamily.Ong => new[] { "d", "t" },
             NhomFamily.ThepGoc => new[] { "h", "b", "t" },
             NhomFamily.MongDon => new[] { "rong", "dai", "day" },
+            // Thiết bị vệ sinh: family thư viện không có kích thước tham số, dùng nguyên kích thước family.
+            NhomFamily.XiBet or NhomFamily.TieuNam or NhomFamily.Lavabo => Array.Empty<string>(),
             _ => new[] { "rong", "cao" },
         };
 
         /// <summary>Khoá tuỳ chọn: đặt nếu family có (mép gấp xà gồ C/Z).</summary>
-        public static IReadOnlyList<string> KhoaTuyChon(NhomFamily n) => n is NhomFamily.XaGoC or NhomFamily.XaGoZ ? new[] { "c" } : Array.Empty<string>();
+        public static IReadOnlyList<string> KhoaTuyChon(NhomFamily n) => n is NhomFamily.XaGoC or NhomFamily.XaGoZ ? new[] { "c", "tf" } : Array.Empty<string>();
 
         /// <summary>Ánh xạ khoá → tên tham số có trong family (so khớp không phân biệt hoa thường). Trả null nếu thiếu khoá bắt buộc.</summary>
         public static Dictionary<string, string>? AnhXaThamSo(CauHinhFamily ch, UngVienFamily? uv, NhomFamily nhom, IEnumerable<string> thamSoFamily, List<string>? thieu = null)
@@ -131,6 +137,16 @@ namespace NhaXuong.Revit.KeHoach
             return kq;
         }
 
+        /// <summary>Tên tham số gần đúng cho rộng / cao cửa khi family đặt tên khác danh sách (vd "Door Width", "Opening Height"):
+        /// tên chứa width / rộng (height / cao), bỏ các tham số khung, bậu, đầu cửa.</summary>
+        public static string? ThamSoGanDung(IEnumerable<string> thamSo, string khoa)
+        {
+            string[] co = khoa == "rong" ? new[] { "width", "rộng" } : khoa == "cao" ? new[] { "height", "cao" } : Array.Empty<string>();
+            string[] bo = { "frame", "trim", "jamb", "sill", "head", "casing", "khung", "bậu", "offset", "thickness", "depth", "panel", "glass", "kính" };
+            return thamSo.Where(t => co.Any(c => t.IndexOf(c, StringComparison.OrdinalIgnoreCase) >= 0) && !bo.Any(b => t.IndexOf(b, StringComparison.OrdinalIgnoreCase) >= 0))
+                .OrderBy(t => t.Length).FirstOrDefault();
+        }
+
         /// <summary>Ứng viên theo thứ tự cấu hình (family công ty đứng trước trong tệp cấu hình).</summary>
         public static IReadOnlyList<UngVienFamily> UngVien(CauHinhFamily ch, NhomFamily n) =>
             ch.Family.TryGetValue(n, out var ds) ? ds : (IReadOnlyList<UngVienFamily>)Array.Empty<UngVienFamily>();
@@ -145,11 +161,24 @@ namespace NhaXuong.Revit.KeHoach
         /// <summary>Tìm tệp .rfa của ứng viên trong danh sách tệp đã quét (theo tên tệp, không phân biệt hoa thường); đường dẫn tuyệt đối thì dùng thẳng.</summary>
         public static string? TimTep(UngVienFamily uv, IEnumerable<string> tepDaQuet)
         {
-            if (string.IsNullOrWhiteSpace(uv.Tep)) return null;
-            if (Path.IsPathRooted(uv.Tep)) return uv.Tep;
-            string ten = uv.Tep.EndsWith(".rfa", StringComparison.OrdinalIgnoreCase) ? uv.Tep : uv.Tep + ".rfa";
-            return tepDaQuet.FirstOrDefault(f => string.Equals(TenTep(f), ten, StringComparison.OrdinalIgnoreCase));
+            if (!string.IsNullOrWhiteSpace(uv.Tep))
+            {
+                if (Path.IsPathRooted(uv.Tep)) return uv.Tep;
+                string ten = uv.Tep.EndsWith(".rfa", StringComparison.OrdinalIgnoreCase) ? uv.Tep : uv.Tep + ".rfa";
+                var f = tepDaQuet.FirstOrDefault(x => string.Equals(TenTep(x), ten, StringComparison.OrdinalIgnoreCase));
+                if (f != null) return f;
+            }
+            if (uv.TimTheo.Count == 0) return null;
+            string Chuan(string x) => x.Replace('/', '\\');
+            var cum = uv.TimTheo.Select(Chuan).ToList();
+            // Ưu tiên thư viện metric (English\US), tệp hệ Anh (English-Imperial) xếp sau.
+            return tepDaQuet.Where(x => cum.All(c => Chuan(x).IndexOf(c, StringComparison.OrdinalIgnoreCase) >= 0))
+                .OrderBy(x => x.IndexOf("Imperial", StringComparison.OrdinalIgnoreCase) >= 0 ? 1 : 0).ThenBy(x => TenTep(x).Length).ThenBy(x => x, StringComparer.OrdinalIgnoreCase).FirstOrDefault();
         }
+
+        /// <summary>Nhóm được phép lấy "family đã nạp bất kỳ cùng category": chỉ cột / dầm I, chữ nhật và móng (tránh thanh tròn lấy nhầm thép chữ C có tham số d).</summary>
+        public static bool ChoPhepFamilyDaNap(NhomFamily n) =>
+            n is NhomFamily.CotThepI or NhomFamily.DamThepI or NhomFamily.CotBtct or NhomFamily.DamBtct or NhomFamily.MongDon;
 
         /// <summary>Tên tệp sau dấu phân cách cuối ('\' hoặc '/'), không phụ thuộc hệ điều hành chạy kiểm thử.</summary>
         public static string TenTep(string duong)

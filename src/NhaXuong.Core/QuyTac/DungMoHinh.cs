@@ -89,7 +89,7 @@ namespace NhaXuong.Core.QuyTac
             if (tb.CoLoi) return new KetQuaDung { ThongBao = tb };
             DoanChayCauTruc.TuDong(ct, luoi, qkt, tb);
             var khe = BoTriCot.XacDinhKheNhiet(k, luoi, qt, tb);
-            var cot = BoTriCot.BoTri(ct, luoi, khe, qt);
+            var cot = ApSuaTay.Cot(ct, BoTriCot.BoTri(ct, luoi, khe, qt), tb);
             var kt = BoTriKienTruc.Dung(ct, luoi, cot, khe, qt, qkt, tb);
             var kc = tb.CoLoi ? new KetCau.MoHinhKetCau() : KetCau.DungKetCau.Dung(ct, luoi, cot, khe, kt, qkt, qkc, tb);
             return new KetQuaDung

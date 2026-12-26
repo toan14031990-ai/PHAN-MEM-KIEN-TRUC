@@ -6,13 +6,14 @@ using NhaXuong.Core.KetCau;
 using NhaXuong.Core.MoHinh;
 using NhaXuong.Core.MoHinh3D;
 using NhaXuong.Core.QuyTac;
+using NhaXuong.Core;
 
 namespace NhaXuong.Ifc
 {
     public sealed class TuyChonIfc
     {
         public string TacGia { get; set; } = "";
-        public string ToChuc { get; set; } = "NhaXuong";
+        public string ToChuc { get; set; } = TenPhanMem.Ten;
         /// <summary>Thời điểm ghi vào tệp (mặc định: bây giờ). Cố định để tệp xuất lại giống hệt.</summary>
         public DateTime? ThoiGian { get; set; }
         public bool GhiKhoiLuong { get; set; } = true;
@@ -42,8 +43,8 @@ namespace NhaXuong.Ifc
         {
             NhomPhanTu.Cot or NhomPhanTu.CotHoi or NhomPhanTu.CotVanPhong or NhomPhanTu.CotDocXe => "IfcColumn",
             NhomPhanTu.Keo or NhomPhanTu.DamCauTruc or NhomPhanTu.DamVanPhong or NhomPhanTu.GiangMong or NhomPhanTu.DamSanXuong or NhomPhanTu.DamDocXe => "IfcBeam",
-            NhomPhanTu.XaGoMai or NhomPhanTu.XaGoTuong or NhomPhanTu.ThanhChongXaGo or NhomPhanTu.GiangMai or NhomPhanTu.GiangCot or NhomPhanTu.ThanhChong or NhomPhanTu.ChanCuoiRay => "IfcMember",
-            NhomPhanTu.TuongXay or NhomPhanTu.TuongTam or NhomPhanTu.VachNgan => "IfcWall",
+            NhomPhanTu.XaGoMai or NhomPhanTu.XaGoTuong or NhomPhanTu.ThanhChongXaGo or NhomPhanTu.GiangMai or NhomPhanTu.GiangCot or NhomPhanTu.ThanhChong or NhomPhanTu.ChanCuoiRay or NhomPhanTu.KhungNocGio or NhomPhanTu.XaGoNocGio => "IfcMember",
+            NhomPhanTu.TuongXay or NhomPhanTu.TuongTam or NhomPhanTu.VachNgan or NhomPhanTu.TonNocGio => "IfcWall",
             NhomPhanTu.NenXuong or NhomPhanTu.SanVanPhong or NhomPhanTu.MaiTon or NhomPhanTu.SanXuong or NhomPhanTu.BanDocXe => "IfcSlab",
             NhomPhanTu.Mong => "IfcFooting",
             NhomPhanTu.Coc => "IfcPile",
@@ -56,15 +57,15 @@ namespace NhaXuong.Ifc
         {
             Thanh3D t => t.Nhom switch
             {
-                NhomPhanTu.XaGoMai => "PURLIN",
+                NhomPhanTu.XaGoMai or NhomPhanTu.XaGoNocGio => "PURLIN",
                 NhomPhanTu.GiangMai or NhomPhanTu.GiangCot => "BRACE",
                 NhomPhanTu.ThanhChong => "STRUT",
-                NhomPhanTu.XaGoTuong or NhomPhanTu.ThanhChongXaGo or NhomPhanTu.ChanCuoiRay => "MEMBER",
+                NhomPhanTu.XaGoTuong or NhomPhanTu.ThanhChongXaGo or NhomPhanTu.ChanCuoiRay or NhomPhanTu.KhungNocGio => "MEMBER",
                 NhomPhanTu.Cot or NhomPhanTu.CotHoi or NhomPhanTu.CotVanPhong or NhomPhanTu.CotDocXe => "COLUMN",
                 NhomPhanTu.BanDocXe => "FLOOR",
                 _ => "BEAM",
             },
-            Tuong3D w => w.Nhom switch { NhomPhanTu.VachNgan => "PARTITIONING", NhomPhanTu.TuongTam => "ELEMENTEDWALL", _ => "SOLIDWALL" },
+            Tuong3D w => w.Nhom switch { NhomPhanTu.VachNgan => "PARTITIONING", NhomPhanTu.TuongTam or NhomPhanTu.TonNocGio => "ELEMENTEDWALL", _ => "SOLIDWALL" },
             San3D s => s.Nhom == NhomPhanTu.NenXuong ? "BASESLAB" : "FLOOR",
             MatMai3D => "ROOF",
             Mong3D m => m.Loai switch { LoaiMongDinhVi.Coc => "PILE_CAP", LoaiMongDinhVi.Bang => "STRIP_FOOTING", _ => "PAD_FOOTING" },
@@ -140,8 +141,8 @@ namespace NhaXuong.Ifc
                 var nguoi = _w.Them("IFCPERSON", "NhaXuong", string.IsNullOrWhiteSpace(_tc.TacGia) ? null : _tc.TacGia, null, null, null, null, null, null);
                 var tochuc = _w.Them("IFCORGANIZATION", null, _tc.ToChuc, null, null, null);
                 var pao = _w.Them("IFCPERSONANDORGANIZATION", nguoi, tochuc, null);
-                var dev = _w.Them("IFCORGANIZATION", null, "NhaXuong", "Phần mềm thiết kế nhà xưởng công nghiệp", null, null);
-                var app = _w.Them("IFCAPPLICATION", dev, _tc.PhienBan, "NhaXuong – thiết kế nhà xưởng (xuất IFC4)", "NhaXuong");
+                var dev = _w.Them("IFCORGANIZATION", null, TenPhanMem.Ten, "Phần mềm thiết kế nhà xưởng công nghiệp", null, null);
+                var app = _w.Them("IFCAPPLICATION", dev, _tc.PhienBan, TenPhanMem.Ten + " (xuất IFC4)", "NhaXuong");
                 _oh = _w.Them("IFCOWNERHISTORY", pao, app, null, new E("ADDED"), unix, pao, app, unix);
 
                 var dv = new List<R>
@@ -198,7 +199,7 @@ namespace NhaXuong.Ifc
                 {
                     var (tm, dm, _) = TangCua(DungMoHinh3D.Mai);
                     var roof = _w.Them("IFCROOF", Gid("ROOF"), _oh, "Mái", "Mái tôn", null, Dat(dm, Truc3(new Diem3(0, 0, 0))), null, "MAI",
-                        new E(mai.Count == 1 ? "SHED_ROOF" : mai.Count == 2 ? "GABLE_ROOF" : "FREEFORM"));
+                        new E(_m.TheoNhom(NhomPhanTu.MaiTon).Count() switch { 1 => "SHED_ROOF", 2 => "GABLE_ROOF", _ => "FREEFORM" }));
                     Chua(DungMoHinh3D.Mai, roof);
                     _w.Them("IFCRELAGGREGATES", Gid("AGG|ROOF"), _oh, null, null, roof, mai);
                     Dem("IfcRoof");
@@ -214,7 +215,7 @@ namespace NhaXuong.Ifc
                 }
                 _kq.SoThucThe = _w.SoThucThe;
                 _kq.NoiDung = _w.TaoTep(tenTep, tg.ToString("yyyy-MM-ddTHH:mm:ss", CultureInfo.InvariantCulture), _tc.TacGia, _tc.ToChuc,
-                    "NhaXuong " + _tc.PhienBan, "ViewDefinition [ReferenceView_V1.2]");
+                    TenPhanMem.Ten + " " + _tc.PhienBan, "ViewDefinition [ReferenceView_V1.2]");
                 return _kq;
             }
 
@@ -317,12 +318,12 @@ namespace NhaXuong.Ifc
             {
                 NhomPhanTu.TuongXay or NhomPhanTu.VachNgan => KieuMau("Tường xây", 0.80, 0.55, 0.45),
                 NhomPhanTu.TuongTam => KieuMau("Tấm bao che", 0.85, 0.88, 0.90),
-                NhomPhanTu.MaiTon => KieuMau("Mái tôn", 0.55, 0.70, 0.85, 0.3),
+                NhomPhanTu.MaiTon or NhomPhanTu.TonNocGio => KieuMau("Mái tôn", 0.55, 0.70, 0.85, 0.3),
                 NhomPhanTu.NenXuong or NhomPhanTu.SanVanPhong or NhomPhanTu.SanXuong or NhomPhanTu.BanDocXe or NhomPhanTu.DamDocXe or NhomPhanTu.CotDocXe or NhomPhanTu.Mong or NhomPhanTu.Coc or NhomPhanTu.GiangMong => KieuMau("Bê tông", 0.70, 0.70, 0.68),
                 NhomPhanTu.CuaDi => KieuMau("Cửa đi", 0.55, 0.40, 0.25),
                 NhomPhanTu.CuaSo => KieuMau("Cửa sổ", 0.60, 0.80, 0.90, 0.5),
                 _ => p.VatLieu.StartsWith("Bê tông") ? KieuMau("Bê tông", 0.70, 0.70, 0.68) :
-                     p.Nhom is NhomPhanTu.XaGoMai or NhomPhanTu.XaGoTuong or NhomPhanTu.ThanhChongXaGo ? KieuMau("Thép mạ", 0.75, 0.78, 0.80) :
+                     p.Nhom is NhomPhanTu.XaGoMai or NhomPhanTu.XaGoTuong or NhomPhanTu.ThanhChongXaGo or NhomPhanTu.XaGoNocGio ? KieuMau("Thép mạ", 0.75, 0.78, 0.80) :
                      p.Nhom is NhomPhanTu.GiangMai or NhomPhanTu.GiangCot or NhomPhanTu.ThanhChong ? KieuMau("Thép giằng", 0.85, 0.55, 0.20) :
                      KieuMau("Thép kết cấu", 0.25, 0.40, 0.65),
             };
@@ -545,8 +546,8 @@ namespace NhaXuong.Ifc
                 {
                     string op = c.LoaiCua switch
                     {
-                        LoaiCua.CuaCuon => "ROLLINGUP", LoaiCua.CuaTruot => "SLIDING_TO_LEFT", LoaiCua.CuaDi2Canh => "DOUBLE_DOOR_SINGLE_SWING",
-                        LoaiCua.CuaThoatHiem => "DOUBLE_DOOR_SINGLE_SWING", _ => "SINGLE_SWING_LEFT",
+                        LoaiCua.CuaCuon => "ROLLINGUP", LoaiCua.CuaTruot => "SLIDING_TO_LEFT", _ when c.HaiCanh => "DOUBLE_DOOR_SINGLE_SWING",
+                        _ => c.BanLeBenTrai == (c.HuongMo == HuongMoCua.VaoTrong) ? "SINGLE_SWING_LEFT" : "SINGLE_SWING_RIGHT",
                     };
                     e = PhanTu(c, datCua, hinh, c.Cao, c.Rong, new E(KieuIfc(c)), new E(op), null);
                 }
@@ -578,16 +579,22 @@ namespace NhaXuong.Ifc
             {
                 var (_, dat0, z0) = TangCua(mm.Tang);
                 var dat = Dat(dat0, Truc3(new Diem3(mm.X0, 0, 0)));
-                var bien = new List<Diem2> { new(mm.Y0, mm.Z0 - z0), new(mm.Y1, mm.Z1 - z0), new(mm.Y1, mm.Z1 - mm.Day - z0), new(mm.Y0, mm.Z0 - mm.Day - z0) };
-                var khoi = Ep(ProfileDaGiac(bien), Truc3(new Diem3(0, 0, 0), Diem3.TrucX, Diem3.TrucY), Diem3.TrucZ, mm.X1 - mm.X0);
+                // Mái có họng nóc gió: mỗi phần chữ nhật còn lại một khối, cùng thuộc một phần tử.
+                var phan = mm.PhanDac();
+                var khoi = phan.Select(q =>
+                {
+                    double za = mm.ZTai(q.Y0) - z0, zb = mm.ZTai(q.Y1) - z0;
+                    var bien = new List<Diem2> { new(q.Y0, za), new(q.Y1, zb), new(q.Y1, zb - mm.Day), new(q.Y0, za - mm.Day) };
+                    return Ep(ProfileDaGiac(bien), Truc3(new Diem3(q.X0 - mm.X0, 0, 0), Diem3.TrucX, Diem3.TrucY), Diem3.TrucZ, q.X1 - q.X0);
+                }).ToList();
                 string gid = Gid("EL|" + mm.Ma);
-                var e = _w.Them("IFCSLAB", gid, _oh, mm.Ten, null, mm.KyHieu, dat, HinhDang(mm, new[] { khoi }, "SweptSolid"), mm.Ma, new E("ROOF"));
+                var e = _w.Them("IFCSLAB", gid, _oh, mm.Ten, null, mm.KyHieu, dat, HinhDang(mm, khoi, "SweptSolid"), mm.Ma, new E("ROOF"));
                 _kq.GlobalId[mm.Ma] = gid; _kq.Lop[mm.Ma] = "IfcSlab"; Dem("IfcSlab");
                 if (!_vatLieu.TryGetValue(mm.VatLieu, out var ds)) _vatLieu[mm.VatLieu] = ds = new List<R>();
                 ds.Add(e);
                 ThuocTinh(e, mm, mm.VatLieu, null);
                 double dai = Math.Sqrt(Math.Pow(mm.Y1 - mm.Y0, 2) + Math.Pow(mm.Z1 - mm.Z0, 2));
-                KhoiLuong(e, mm, dai: Math.Round(mm.X1 - mm.X0, 1), rong: Math.Round(dai, 1), theTich: dai * (mm.X1 - mm.X0) * mm.Day / 1e9);
+                KhoiLuong(e, mm, dai: Math.Round(mm.X1 - mm.X0, 1), rong: Math.Round(dai, 1), theTich: phan.Sum(q => (q.X1 - q.X0) * (q.Y1 - q.Y0)) * mm.Day / 1e9);
                 return e;
             }
 

@@ -17,10 +17,20 @@ namespace NhaXuong.GiaoDien
         public bool Kin;
         public bool To;
         public Color Mau;
+        /// <summary>Kiểu nét của layer; null = nét liền.</summary>
+        public NetGdi? Net;
         public string? Chu;
         public float CaoChu;
         public float Goc;
         public CanLe CanLe;
+    }
+
+    /// <summary>Kiểu nét đứt (mm giấy) kèm mẫu số tỷ lệ của hình.</summary>
+    internal sealed class NetGdi
+    {
+        public NetGdi(IReadOnlyList<double> doan, double tyLe) { Doan = doan; TyLe = tyLe; }
+        public IReadOnlyList<double> Doan { get; }
+        public double TyLe { get; }
     }
 
     /// <summary>
@@ -38,25 +48,32 @@ namespace NhaXuong.GiaoDien
 
         public void BatDau(ChuanBanVe chuan, double ltScale)
         {
-            foreach (var l in chuan.Layer) _mauLop[l.Ten] = MauAci(l.Mau);
+            var kieu = chuan.KieuNet.GroupBy(n => n.Ten, StringComparer.OrdinalIgnoreCase).ToDictionary(n => n.Key, n => n.First().Doan, StringComparer.OrdinalIgnoreCase);
+            foreach (var l in chuan.Layer)
+            {
+                _mauLop[l.Ten] = MauAci(l.Mau);
+                if (kieu.TryGetValue(l.KieuNet, out var d) && d.Count > 1) _doanLop[l.Ten] = d;
+            }
             _coChuKt = chuan.CoChu.KichThuoc;
         }
         private double _coChuKt = 2.5;
+        private readonly Dictionary<string, IReadOnlyList<double>> _doanLop = new(StringComparer.OrdinalIgnoreCase);
+        private readonly Dictionary<string, NetGdi> _netLop = new(StringComparer.OrdinalIgnoreCase);
+        private double _tyLeNet = 1;
 
-        /// <summary>Màu ACI cơ bản trên nền trắng (7 = đen; vàng đổi sang vàng đậm cho dễ nhìn).</summary>
-        public static Color MauAci(short aci) => aci switch
+        public void TyLeNet(double tyLe) { _tyLeNet = tyLe; _netLop.Clear(); }
+        private NetGdi? Net(string lop)
         {
-            1 => Color.FromArgb(220, 0, 0),
-            2 => Color.FromArgb(190, 150, 0),
-            3 => Color.FromArgb(0, 150, 0),
-            4 => Color.FromArgb(0, 150, 170),
-            5 => Color.FromArgb(0, 60, 220),
-            6 => Color.FromArgb(190, 0, 190),
-            8 => Color.FromArgb(120, 120, 120),
-            9 => Color.FromArgb(170, 170, 170),
-            30 => Color.FromArgb(220, 110, 0),
-            _ => Color.FromArgb(25, 25, 25),
-        };
+            if (_netLop.TryGetValue(lop, out var n)) return n;
+            return _doanLop.TryGetValue(lop, out var d) ? _netLop[lop] = new NetGdi(d, _tyLeNet) : null;
+        }
+
+        /// <summary>Màu ACI trên nền trắng, cùng bảng với bản in PDF (<see cref="MauNenTrang"/>); 7 là đen nhạt cho dịu mắt.</summary>
+        public static Color MauAci(short aci)
+        {
+            var (r, g, b) = MauNenTrang.Lay(aci);
+            return r + g + b == 0 ? Color.FromArgb(25, 25, 25) : Color.FromArgb(r, g, b);
+        }
 
         private Color Mau(string lop) => _mauLop.TryGetValue(lop, out var m) ? m : Color.FromArgb(25, 25, 25);
         private void Them(HinhGdi h) { if (!_trongLayout) (_dangKhoi ?? Hinh).Add(h); }
@@ -72,8 +89,8 @@ namespace NhaXuong.GiaoDien
         public void KhungNhin(Diem tamGiay, double rongGiay, double caoGiay, Diem tamModel, double caoModel, string lop) { }
         public void VeModel() => _trongLayout = false;
 
-        public void Duong(string lop, Diem dau, Diem cuoi) => Them(new HinhGdi { Diem = new[] { P(dau), P(cuoi) }, Mau = Mau(lop) });
-        public void DaTuyen(string lop, IReadOnlyList<Diem> dinh, bool kin) => Them(new HinhGdi { Diem = dinh.Select(P).ToArray(), Kin = kin, Mau = Mau(lop) });
+        public void Duong(string lop, Diem dau, Diem cuoi) => Them(new HinhGdi { Diem = new[] { P(dau), P(cuoi) }, Mau = Mau(lop), Net = Net(lop) });
+        public void DaTuyen(string lop, IReadOnlyList<Diem> dinh, bool kin) => Them(new HinhGdi { Diem = dinh.Select(P).ToArray(), Kin = kin, Mau = Mau(lop), Net = Net(lop) });
         public void Tron(string lop, Diem tam, double banKinh) => Cung(lop, tam, banKinh, 0, 360);
 
         public void Cung(string lop, Diem tam, double banKinh, double gocDau, double gocCuoi)
@@ -87,7 +104,7 @@ namespace NhaXuong.GiaoDien
                 double a = (a0 + (a1 - a0) * i / n) * Math.PI / 180;
                 pts[i] = new PointF((float)(tam.X + banKinh * Math.Cos(a)), (float)(tam.Y + banKinh * Math.Sin(a)));
             }
-            Them(new HinhGdi { Diem = pts, Mau = Mau(lop) });
+            Them(new HinhGdi { Diem = pts, Mau = Mau(lop), Net = Net(lop) });
         }
 
         public void Chu(string lop, string noiDung, Diem viTri, double chieuCao, double goc, CanLe canLe, string kieuChu)
@@ -133,23 +150,44 @@ namespace NhaXuong.GiaoDien
                 Them(new HinhGdi
                 {
                     Diem = h.Diem.Select(T).ToArray(), Kin = h.Kin, To = h.To, Chu = h.Chu, CaoChu = (float)(h.CaoChu * Math.Abs(tyLeY)),
-                    Goc = (float)(h.Goc + goc), CanLe = h.CanLe, Mau = h.Mau.ToArgb() == Color.FromArgb(25, 25, 25).ToArgb() ? mauChen : h.Mau,
+                    Goc = (float)(h.Goc + goc), CanLe = h.CanLe, Mau = h.Mau.ToArgb() == Color.FromArgb(25, 25, 25).ToArgb() ? mauChen : h.Mau, Net = h.Net,
                 });
         }
 
         public void KetThuc() { }
 
+        /// <summary>Lấy hình của một mặt vẽ khác, dời góc dưới trái hộp bao của nó về (x, y).</summary>
+        internal void Ghep(BeMatGdi be, double x, double y)
+        {
+            var hop = be.HopBao();
+            float dx = (float)x - hop.X, dy = (float)y - hop.Y;
+            foreach (var h in be.Hinh)
+            {
+                for (int i = 0; i < h.Diem.Length; i++) h.Diem[i] = new PointF(h.Diem[i].X + dx, h.Diem[i].Y + dy);
+                Hinh.Add(h);
+            }
+        }
+
         public RectangleF HopBao()
         {
             float x0 = float.MaxValue, y0 = float.MaxValue, x1 = float.MinValue, y1 = float.MinValue;
+            void Diem(float x, float y) { x0 = Math.Min(x0, x); y0 = Math.Min(y0, y); x1 = Math.Max(x1, x); y1 = Math.Max(y1, y); }
             foreach (var h in Hinh)
-                foreach (var p in h.Diem) { x0 = Math.Min(x0, p.X); y0 = Math.Min(y0, p.Y); x1 = Math.Max(x1, p.X); y1 = Math.Max(y1, p.Y); }
+            {
+                foreach (var p in h.Diem) Diem(p.X, p.Y);
+                if (string.IsNullOrEmpty(h.Chu)) continue;
+                // Đầu xa của dòng chữ (bề rộng ước theo số ký tự), để chữ ở mép hình không bị cắt.
+                float dai = h.Chu!.Split('\n').Max(d => d.Length) * h.CaoChu * 0.8f, c = (float)Math.Cos(h.Goc * Math.PI / 180), s = (float)Math.Sin(h.Goc * Math.PI / 180);
+                float dau = h.CanLe is CanLe.GiuaDuoi or CanLe.Giua or CanLe.GiuaTren ? -dai / 2 : h.CanLe is CanLe.PhaiDuoi or CanLe.PhaiGiua or CanLe.PhaiTren ? -dai : 0;
+                Diem(h.Diem[0].X + dau * c, h.Diem[0].Y + dau * s);
+                Diem(h.Diem[0].X + (dau + dai) * c, h.Diem[0].Y + (dau + dai) * s);
+            }
             return x0 > x1 ? new RectangleF(0, 0, 1000, 1000) : RectangleF.FromLTRB(x0, y0, x1, y1);
         }
     }
 
     /// <summary>Khung xem trước một tờ bản vẽ: lăn chuột để phóng to / thu nhỏ, kéo chuột để dời, nhấp đúp để vừa khung.</summary>
-    public sealed class KhungXemTruoc : Control
+    public sealed partial class KhungXemTruoc : Control
     {
         private BeMatGdi? _be;
         private RectangleF _hop;
@@ -167,6 +205,7 @@ namespace NhaXuong.GiaoDien
         /// <summary>Hiện một tờ: phát tờ qua trình phát vẽ chung vào mặt vẽ GDI+.</summary>
         public void Hien(ToBanVe? to, ChuanBanVe chuan)
         {
+            _cacBe = null; _cacHop.Clear(); _dichMatBang = PointF.Empty;
             if (to == null) { _be = null; Invalidate(); return; }
             var be = new BeMatGdi();
             new TrinhPhatVe(be).PhatTo(to, chuan);
@@ -175,8 +214,38 @@ namespace NhaXuong.GiaoDien
             VuaKhung();
         }
 
+        /// <summary>Hiện nhiều hình trên cùng một tờ, cùng tỷ lệ, tự xếp cho vừa khung. <paramref name="giuKhung"/>: đang phóng to thì giữ nguyên chỗ đang xem.</summary>
+        public void HienTongHop(IReadOnlyList<ToBanVe> cac, ChuanBanVe chuan, bool giuKhung)
+        {
+            _cacBe = cac.Select(to => { var be = new BeMatGdi(); new TrinhPhatVe(be).PhatTo(to, chuan); return be; }).ToList();
+            bool giu = giuKhung && _daPhong && _be != null;
+            var (k, x0, y0) = (_k, _x0, _y0);
+            XepLai();
+            if (giu) { (_k, _x0, _y0) = (k, x0, y0); _daPhong = true; Invalidate(); }
+        }
+
+        private List<BeMatGdi>? _cacBe;
+        /// <summary>Phạm vi từng hình trên tờ tổng hợp, để dòng báo tránh hình.</summary>
+        private List<RectangleF> _cacHop = new();
+        private bool _daPhong;
+
+        private void XepLai()
+        {
+            if (_cacBe == null) return;
+            var hop = _cacBe.Select(b => b.HopBao()).ToList();
+            double ho = hop.Max(h => Math.Max(h.Width, h.Height)) * 0.04;
+            var cho = UngDung.XemTruoc.XepTongHop(hop.Select(h => ((double)h.Width, (double)h.Height, -(double)h.X)).ToList(), Width / (double)Math.Max(Height, 1), ho);
+            _cacHop = hop.Select((h, i) => new RectangleF((float)cho[i].X, (float)cho[i].Y, h.Width, h.Height)).ToList();
+            var tong = new BeMatGdi();
+            for (int i = 0; i < _cacBe.Count; i++) tong.Ghep(_cacBe[i], cho[i].X, cho[i].Y);
+            _be = tong; _hop = tong.HopBao();
+            _dichMatBang = new PointF((float)cho[0].X - hop[0].X, (float)cho[0].Y - hop[0].Y);
+            VuaKhung();
+        }
+
         public void VuaKhung()
         {
+            _daPhong = false;
             if (_be == null || Width < 10 || Height < 10) { Invalidate(); return; }
             _k = Math.Min((Width - 20) / Math.Max(_hop.Width, 1), (Height - 20) / Math.Max(_hop.Height, 1));
             _x0 = _hop.X - (Width / _k - _hop.Width) / 2;
@@ -184,17 +253,20 @@ namespace NhaXuong.GiaoDien
             Invalidate();
         }
 
-        protected override void OnResize(EventArgs e) { base.OnResize(e); VuaKhung(); }
-        protected override void OnDoubleClick(EventArgs e) { base.OnDoubleClick(e); VuaKhung(); }
-        protected override void OnMouseDown(MouseEventArgs e) { base.OnMouseDown(e); _keo = e.Location; Focus(); }
-        protected override void OnMouseUp(MouseEventArgs e) { base.OnMouseUp(e); _keo = null; }
+        protected override void OnResize(EventArgs e) { base.OnResize(e); if (_cacBe != null) XepLai(); else VuaKhung(); }
+        protected override void OnDoubleClick(EventArgs e) { base.OnDoubleClick(e); if (_xemDatMoi == null) VuaKhung(); }
+        protected override void OnMouseDown(MouseEventArgs e) { base.OnMouseDown(e); Focus(); if (_bangChon != null) { if (!VuaMo) DongBangChon(); return; } if (BamDatMoi(e)) return; if (!BatDauKeoCua(e)) _keo = e.Location; }
+        protected override void OnMouseUp(MouseEventArgs e) { base.OnMouseUp(e); _keo = null; ThaCua(e); }
 
         protected override void OnMouseMove(MouseEventArgs e)
         {
             base.OnMouseMove(e);
+            if (_keo == null && DiDatMoi(e)) return;
+            if (DangKeoCua(e)) return;
             if (_keo is Point p)
             {
                 _x0 -= (e.X - p.X) / _k; _y0 += (e.Y - p.Y) / _k;
+                _daPhong = true;
                 _keo = e.Location; Invalidate();
             }
         }
@@ -203,6 +275,7 @@ namespace NhaXuong.GiaoDien
         {
             base.OnMouseWheel(e);
             float wx = _x0 + e.X / _k, wy = _y0 + (Height - e.Y) / _k;
+            _daPhong = true;
             _k *= e.Delta > 0 ? 1.25f : 0.8f;
             _x0 = wx - e.X / _k; _y0 = wy - (Height - e.Y) / _k;
             Invalidate();
@@ -221,7 +294,7 @@ namespace NhaXuong.GiaoDien
                 return;
             }
             g.SmoothingMode = SmoothingMode.AntiAlias;
-            var bang = new Dictionary<int, Pen>();
+            var bang = new Dictionary<(int Mau, NetGdi? Net), Pen>();
             try
             {
                 foreach (var h in _be.Hinh)
@@ -235,12 +308,18 @@ namespace NhaXuong.GiaoDien
                         if (pts.Length >= 3) g.FillPolygon(br, pts);
                         continue;
                     }
-                    int key = h.Mau.ToArgb();
-                    if (!bang.TryGetValue(key, out var pen)) bang[key] = pen = new Pen(h.Mau, 1f);
+                    var key = (h.Mau.ToArgb(), h.Net);
+                    if (!bang.TryGetValue(key, out var pen))
+                    {
+                        bang[key] = pen = new Pen(h.Mau, 1f);
+                        if (h.Net != null && UngDung.XemTruoc.NetTrenManHinh(h.Net.Doan, h.Net.TyLe, _k) is { } net) pen.DashPattern = net;
+                    }
                     if (h.Kin && pts.Length >= 3) g.DrawPolygon(pen, pts); else g.DrawLines(pen, pts);
                 }
             }
             finally { foreach (var p in bang.Values) p.Dispose(); }
+            VeKeoCua(g);
+            VeDatMoi(g);
         }
 
         private void VeChu(Graphics g, HinhGdi h)

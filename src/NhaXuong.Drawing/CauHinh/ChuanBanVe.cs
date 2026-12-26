@@ -86,6 +86,7 @@ namespace NhaXuong.Drawing.CauHinh
         {
             var c = JsonTuyChon.Doc<ChuanBanVe>(JsonTuyChon.Ghi(this));
             c.HeSoGiay = HeSoGiay;
+            c.KhungTen.NgoaiVungVe = KhungTen.NgoaiVungVe;
             return c;
         }
 
@@ -238,6 +239,8 @@ namespace NhaXuong.Drawing.CauHinh
         public Dictionary<string, double> RongDung { get; set; } = new() { ["*"] = 70 };
         /// <summary>Danh mục giai đoạn phát hành ghi trong khung tên đứng (ô đánh dấu theo giai đoạn của hồ sơ).</summary>
         public List<string> GiaiDoanPhatHanh { get; set; } = new() { "THIẾT KẾ CƠ SỞ", "THIẾT KẾ KỸ THUẬT", "THIẾT KẾ BẢN VẼ THI CÔNG" };
+        /// <summary>Khung tên đứng nằm hẳn trong lề phải của tờ (bộ hồ sơ tự vẽ): vùng vẽ dùng được hết chiều cao, không phải tránh ô góc dưới phải.</summary>
+        [System.Text.Json.Serialization.JsonIgnore] public bool NgoaiVungVe { get; set; }
         public bool LaDung => string.Equals(Kieu, "Dung", StringComparison.OrdinalIgnoreCase);
         public double LayRongDung(string kho) => RongDung.TryGetValue(kho, out var r) ? r : RongDung.TryGetValue("*", out var m) ? m : 70;
     }
@@ -264,6 +267,17 @@ namespace NhaXuong.Drawing.CauHinh
         public bool KhongKe { get; set; }
     }
 
-    public sealed class ThongTinCongTy { public string Ten { get; set; } = ""; public string DiaChi { get; set; } = ""; public string ChungChi { get; set; } = ""; }
+    /// <summary>Đơn vị thiết kế trong khung tên và bìa. Mặc định là logo NT và số điện thoại; tệp chuẩn của công ty có <see cref="Ten"/> thì ghi tên đó, không vẽ logo NT.</summary>
+    public sealed class ThongTinCongTy
+    {
+        public string Ten { get; set; } = "";
+        public string DiaChi { get; set; } = "";
+        public string ChungChi { get; set; } = "";
+        /// <summary>"NT" = vẽ logo NT khi không khai tên đơn vị; trống = không vẽ.</summary>
+        public string Logo { get; set; } = "";
+        public string DienThoai { get; set; } = "";
+        [System.Text.Json.Serialization.JsonIgnore] public bool VeLogoNt => Logo == "NT" && string.IsNullOrWhiteSpace(Ten);
+        [System.Text.Json.Serialization.JsonIgnore] public string DongDienThoai => string.IsNullOrWhiteSpace(DienThoai) ? "" : "SĐT: " + DienThoai;
+    }
     public sealed class NguoiKy { public string ChuNhiem { get; set; } = ""; public string ChuTri { get; set; } = ""; public string ThietKe { get; set; } = ""; public string Ve { get; set; } = ""; public string KiemTra { get; set; } = ""; }
 }

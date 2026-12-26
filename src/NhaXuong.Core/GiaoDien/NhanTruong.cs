@@ -36,6 +36,33 @@ namespace NhaXuong.Core.GiaoDien
     }
 
     /// <summary>
+    /// Giao diện gọn: một trang duy nhất chỉ có các ô cơ bản, mở lên là thấy. Các ô khác vẫn nằm ở <see cref="NhanTruong.Trang"/>
+    /// (nút "Thông số đầy đủ"). Muốn đưa thêm ô ra trang gọn: thêm một dòng đường dẫn vào <c>trangGon</c> của nhan_truong.json, không sửa mã.
+    /// </summary>
+    public sealed class TrangGon
+    {
+        public List<NhomGon> Nhom { get; set; } = new();
+    }
+
+    public sealed class NhomGon
+    {
+        public string Ten { get; set; } = "";
+        /// <summary>Khung to đầu trang: thêm loại cột, số tầng và chiều cao từng tầng.</summary>
+        public bool NhapTang { get; set; }
+        public List<DongGon> Dong { get; set; } = new();
+    }
+
+    /// <summary>Một dòng của trang gọn: nhãn và một hoặc nhiều ô đơn đặt cạnh nhau (rộng × cao).</summary>
+    public sealed class DongGon
+    {
+        /// <summary>Bỏ trống: lấy nhãn của ô đầu tiên.</summary>
+        public string Nhan { get; set; } = "";
+        /// <summary>Dấu giữa hai ô cạnh nhau.</summary>
+        public string Ngan { get; set; } = "×";
+        public List<string> O { get; set; } = new();
+    }
+
+    /// <summary>
     /// Bảng nhãn tiếng Việt cho mọi ô của mô hình (<c>CauHinh/nhan_truong.json</c>): khoá là đường dẫn bỏ chỉ số
     /// (<c>cauTruc[].sucNang</c>), nhãn của giá trị lựa chọn (<c>LoaiKhung.ThepTienChe</c> → "Thép tiền chế"), ô ẩn, và cách chia trang
     /// của hộp thoại. Công ty có thể chép tệp này để đổi nhãn / thứ tự trang. Có test bảo đảm mọi ô và mọi lựa chọn đều có nhãn.
@@ -47,6 +74,7 @@ namespace NhaXuong.Core.GiaoDien
         public Dictionary<string, string> LuaChon { get; set; } = new();
         public List<string> An { get; set; } = new();
         public List<TrangHopThoai> Trang { get; set; } = new();
+        public TrangGon TrangGon { get; set; } = new();
 
         private HashSet<string>? _an;
 

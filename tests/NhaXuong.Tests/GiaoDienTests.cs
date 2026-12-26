@@ -28,7 +28,7 @@ namespace NhaXuong.Tests
             void Them(string k) => kq[k] = kq.TryGetValue(k, out var n) ? n + 1 : 1;
             // Model space, paper space từng layout và các block đặt tên (bỏ block kích thước vô danh *D…).
             foreach (var b in d.Blocks.Where(b => !b.Name.StartsWith("*D", StringComparison.OrdinalIgnoreCase)))
-                foreach (var e in b.Entities) Them($"{b.Name}|{e.Type}|{e.Layer.Name}");
+                foreach (var e in b.Entities) Them($"{b.Name}|{e.Type}|{e.Layer.Name}|{e.LinetypeScale:0.###}");
             return kq;
         }
 
@@ -76,6 +76,19 @@ namespace NhaXuong.Tests
                 Assert.Equal(cu.Layouts.Count, moi.Layouts.Count);
             }
             finally { File.Delete(tam); }
+        }
+
+        /// <summary>Khung xem trước: nét trục đứt đúng tỷ lệ khi phóng to, thu nhỏ hết cỡ vẫn nhìn ra nét đứt.</summary>
+        [Fact]
+        public void XemTruoc_NetDutTrenManHinh()
+        {
+            var truc = ChuanBanVe.MacDinh().KieuNet.Single(n => n.Ten == "NX_TRUC").Doan;
+            var gan = XemTruoc.NetTrenManHinh(truc, 100, 0.1)!;
+            Assert.Equal(truc.Select(d => (float)Math.Abs(d) * 10), gan);
+            var xa = XemTruoc.NetTrenManHinh(truc, 100, 0.0001)!;
+            Assert.Equal(2, xa.Min(), 3);
+            Assert.Equal(gan[0] / gan[1], xa[0] / xa[1], 3);
+            Assert.Null(XemTruoc.NetTrenManHinh(null, 100, 0.1));
         }
 
         [Fact]
@@ -202,6 +215,27 @@ namespace NhaXuong.Tests
         }
 
         [Fact]
+        public void TenMacDinh_DoiTheoKichThuoc_TenTuGoGiuNguyen()
+        {
+            var pa = new PhuongAnNhap();
+            pa.NapMau("TK18-6-7");
+            Assert.Equal("Nhà xưởng 18 × 48 m", pa.CongTrinh.ThongTin.Ten);
+            Assert.Equal(pa.CongTrinh.ThongTin.Ten, NhaXuong.Core.NhapNhanh.DungTuThongSo.TenMacDinh(pa.CongTrinh.KhoiNha));
+            Assert.Null(pa.Goc().Tim("khoiNha.chiaBuoc.chieuDaiTong")!.DatChuoi("78000")); pa.DanhDauDaSua();
+            Assert.Equal("Nhà xưởng 18 × 78 m", pa.CongTrinh.ThongTin.Ten);
+            pa.CongTrinh.KhoiNha.Nhip[0] = 32560; pa.DanhDauDaSua();
+            Assert.Equal("Nhà xưởng 33 × 78 m", pa.CongTrinh.ThongTin.Ten);
+
+            // Mô hình sửa tay từ CAD cũng đổi theo.
+            var ct = pa.CongTrinh; ct.KhoiNha.Nhip[0] = 29560; pa.NhanMoHinh(ct);
+            Assert.Equal("Nhà xưởng 30 × 78 m", pa.CongTrinh.ThongTin.Ten);
+
+            pa.CongTrinh.ThongTin.Ten = "Kho lạnh số 2"; pa.DanhDauDaSua();
+            pa.CongTrinh.KhoiNha.Nhip[0] = 23560; pa.DanhDauDaSua();
+            Assert.Equal("Kho lạnh số 2", pa.CongTrinh.ThongTin.Ten);
+        }
+
+        [Fact]
         public void PhuongAn_NapMau_ApMoTa_LuuMo_GiuNguyenMoHinh()
         {
             var pa = new PhuongAnNhap();
@@ -216,7 +250,7 @@ namespace NhaXuong.Tests
             var mt = pa.ApMoTa("xưởng 48x96m nhịp 24 bước 8 cao 9m cầu trục 10T văn phòng 2 tầng đầu hồi");
             Assert.Empty(mt.ChuaHieu);
             Assert.Contains(mt.DaHieu, d => d.Khoa == "sucNangCauTruc");
-            Assert.Equal(new List<double> { 23800, 23800 }, pa.CongTrinh.KhoiNha.Nhip);
+            Assert.Equal(new List<double> { 23780, 23780 }, pa.CongTrinh.KhoiNha.Nhip);
             Assert.Equal(2, pa.CongTrinh.KhoiVanPhong!.SoTang);
             var kt = pa.KiemTra();
             Assert.True(kt.ThanhCong);

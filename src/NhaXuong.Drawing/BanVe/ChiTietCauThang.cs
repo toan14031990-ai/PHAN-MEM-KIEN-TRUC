@@ -13,7 +13,7 @@ namespace NhaXuong.Drawing.BanVe
     /// <summary>Tờ "CHI TIẾT CẦU THANG": mặt bằng thang phóng to (tầng chân, sàn trên), mặt cắt dọc thang A-A, chi tiết bậc điển hình,
     /// chi tiết lan can – tay vịn – liên kết; thang thép thêm chi tiết liên kết cốn thang và bậc thép chống trượt; bảng thông số,
     /// bảng kiểm tra, bảng thống kê bậc. Mỗi hình có tỷ lệ riêng; mọi số liệu đọc từ cùng mô hình cầu thang như mặt bằng các tầng.</summary>
-    public sealed class ChiTietCauThang : MatBangCoSo
+    public sealed partial class ChiTietCauThang : MatBangCoSo
     {
         public const string TenBanVe = "CHI TIẾT CẦU THANG";
         private readonly List<CauThangDinhVi> _ds;
@@ -48,13 +48,15 @@ namespace NhaXuong.Drawing.BanVe
         private sealed class Hinh
         {
             public string Ten = "";
-            public int TyLe;
+            public double TyLe;
             public double U0, V0, U1, V1;
             public double LeTrai = 12, LePhai = 12, LeDuoi = 14, LeTren = 6;
             public double CoTen = 3.5;
             public Action<Hinh> Ve = _ => { };
             /// <summary>Gốc giấy (mm) của điểm cục bộ (U0, V0) sau khi xếp.</summary>
             public double X, Y;
+            /// <summary>Tim và mép trên tên hình (mm giấy) khi trình bày theo ô; null: ngay dưới hình.</summary>
+            public (double X, double Y)? ViTriTen;
             public double RongHinh => (U1 - U0) / TyLe + LeTrai + LePhai;
             /// <summary>Bề rộng chiếm chỗ: không nhỏ hơn tên hình để tên hai hình cạnh nhau không chồng.</summary>
             public double Rong => Math.Max(RongHinh, DoDacChu.ChieuRong(Ten, CoTen, dam: true) + 4);
@@ -78,6 +80,8 @@ namespace NhaXuong.Drawing.BanVe
 
         public override ToBanVe Tao()
         {
+            if (TaoTheoO(true) is { } dep) return dep[0];
+            _theoO = false;
             var (rong, cao) = _c.LayKhoGiay(_tc.KhoGiay);
             var bangs = ChuanBiBang();
             var le = _c.Le;
@@ -118,19 +122,13 @@ namespace NhaXuong.Drawing.BanVe
         /// (mỗi hình giữ nguyên, không cắt); các bảng thông số đặt ở tờ cuối.</summary>
         public List<ToBanVe> TaoNhieuTo()
         {
+            if (TaoTheoO(false) is { } dep) return dep;
+            _theoO = false;
             var (rong, cao) = _c.LayKhoGiay(_tc.KhoGiay);
             var le = _c.Le;
             double x0 = le.Trai + KhoangHo, y0 = le.Duoi + KhoangHo, x1 = rong - le.Phai - 2 * KhoangHo - _c.KhungTen.Rong, y1 = cao - le.Tren - KhoangHo;
             var bangs = ChuanBiBang();
-            // Cột bảng bên phải, phía trên khung tên.
-            double hCot = (cao - le.Tren - KhoangHo) - (le.Duoi + _c.KhungTen.Cao + KhoangHo);
-            var nhomBang = new List<List<BangChuanBi>>();
-            foreach (var bg in bangs)
-            {
-                double dung = nhomBang.Count == 0 ? double.MaxValue : nhomBang[nhomBang.Count - 1].Sum(x => x.Cao + KhoangHo);
-                if (nhomBang.Count == 0 || dung + bg.Cao > hCot + 1e-6) nhomBang.Add(new List<BangChuanBi>());
-                nhomBang[nhomBang.Count - 1].Add(bg);
-            }
+            var nhomBang = ChiaCotBang(bangs, cao);
             var bo = BoTyLe;
             if (nhomBang.Count <= 1)
                 for (int i0 = 0; i0 < 6; i0++)
@@ -197,7 +195,7 @@ namespace NhaXuong.Drawing.BanVe
 
         private void VeTenHinh(Hinh h)
         {
-            double xm = h.X - h.LeTrai + h.RongHinh / 2, yb = h.Y - h.LeDuoi - 2;
+            var (xm, yb) = h.ViTriTen ?? (h.X - h.LeTrai + h.RongHinh / 2, h.Y - h.LeDuoi - 2);
             double co = h.CoTen;
             double w = DoDacChu.ChieuRong(h.Ten, co, dam: true);
             _g.TenHinh(h.Ten, "TỶ LỆ 1:" + Math.Round(h.TyLe / _c.HeSoGiay), xm, yb, co, 2.5);
@@ -253,43 +251,21 @@ namespace NhaXuong.Drawing.BanVe
         private readonly List<(string Nd, double U, double V)> _gc = new();
         private readonly List<(Diem A, Diem B)> _dan = new();
         private void GhiChu(string nd, double u, double v) => _gc.Add((nd, u, v));
-        private void VeGhiChu(double uCot, double vMin, double vMax)
+        private void VeGhiChu(double uCot, double vMin, double vMax, double? rong = null)
         {
             if (_gc.Count == 0) return;
             double co = _c.Co(2.0), dong = co * DoDacChu.BuocDong * _s;
-            var ds = _gc.OrderBy(g => g.V).ToList();
-            var dongs = ds.Select(g => ToGiay.NgatGon(g.Nd, 24 * co, co)).ToList();
-            var cao = dongs.Select(d => d.Count * dong + 1.4 * _s).ToList();
-            var pCot = M(uCot, 0);
-            double xKhuyu = pCot.X - 4 * _s, xChu = pCot.X;
-            // Xếp từ dưới lên, giữ thứ tự để đường dẫn không cắt nhau.
-            var tam = new List<double>();
-            double day = M(0, vMin).Y;
-            for (int i = 0; i < ds.Count; i++)
-            {
-                double muon = M(ds[i].U, ds[i].V).Y;
-                double t = i == 0 ? Math.Max(muon, day + cao[0] / 2) : Math.Max(muon, tam[i - 1] + cao[i - 1] / 2 + cao[i] / 2);
-                tam.Add(t);
-            }
-            // Dồn xuống nếu tràn quá đỉnh hình.
-            double dinh = M(0, vMax).Y + 6 * _s;
-            if (tam.Count > 0 && tam[tam.Count - 1] + cao[cao.Count - 1] / 2 > dinh)
-            {
-                double d = tam[tam.Count - 1] + cao[cao.Count - 1] / 2 - dinh;
-                for (int i = 0; i < tam.Count; i++) tam[i] -= d;
-                for (int i = 1; i < tam.Count; i++) if (tam[i] - tam[i - 1] < (cao[i] + cao[i - 1]) / 2) tam[i] = tam[i - 1] + (cao[i] + cao[i - 1]) / 2;
-            }
-            for (int i = 0; i < ds.Count; i++)
+            var dongs = _gc.Select(g => ToGiay.NgatGon(g.Nd, rong ?? 24 * co, co)).ToList();
+            double xChu = M(uCot, 0).X;
+            var xep = DuongDanGhiChu.Xep(_gc.Select((g, i) => new DuongDanGhiChu.Muc { Dich = new[] { M(g.U, g.V) }, SoDong = dongs[i].Count }).ToList(),
+                xChu, M(0, vMin).Y, M(0, vMax).Y + 6 * _s, dong, _s, _daDat);
+            for (int i = 0; i < _gc.Count; i++)
             {
                 string nhom = $"GC-{_h.Ten}-{i}";
-                double yTren = tam[i] + (dongs[i].Count - 1) * dong / 2;
                 for (int k = 0; k < dongs[i].Count; k++)
-                    Them(new Chu { Lop = "KT-GHICHU", NoiDung = dongs[i][k], ViTri = new Diem(xChu, yTren - k * dong), ChieuCao = GChu(co), CanLe = CanLe.TraiGiua, Nhom = nhom });
-                var dich = M(ds[i].U, ds[i].V);
-                _to.Them(new DuongThang("KT-GHICHU", new Diem(xChu - 0.8 * _s, yTren), new Diem(xKhuyu, yTren)) { Nhom = nhom });
-                _to.Them(new DuongThang("KT-GHICHU", new Diem(xKhuyu, yTren), dich) { Nhom = nhom });
-                _dan.Add((new Diem(xKhuyu, yTren), dich)); _dan.Add((new Diem(xChu, yTren), new Diem(xKhuyu, yTren)));
-                _to.Them(new DuongTron("KT-GHICHU", dich, 0.35 * _s) { Nhom = nhom });
+                    Them(new Chu { Lop = "KT-GHICHU", NoiDung = dongs[i][k], ViTri = new Diem(xChu, xep[i].YTren - k * dong), ChieuCao = GChu(co), CanLe = CanLe.TraiGiua, Nhom = nhom });
+                DuongDanGhiChu.Ve(_to, "KT-GHICHU", xep[i].Duong, _s, nhom);
+                _dan.AddRange(DuongDanGhiChu.Doan(xep[i].Duong));
             }
             _gc.Clear();
         }
@@ -382,7 +358,7 @@ namespace NhaXuong.Drawing.BanVe
                     double a = c.KichThuocX / 2, b = c.KichThuocY / 2;
                     var d = new List<(double, double)> { (c.X - a, c.Y - b), (c.X + a, c.Y - b), (c.X + a, c.Y + b), (c.X - a, c.Y + b) };
                     Da("KT-COT", d);
-                    _to.Them(new ToMau("KT-MC-HATCH", d.Select(q => M(q.Item1, q.Item2)).ToList(), MauToMau.BeTong) { TyLeMau = 0.5 });
+                    _to.Them(new ToMau("KT-MC-HATCH", d.Select(q => M(q.Item1, q.Item2)).ToList(), MauToMau.BeTong) { TyLeMau = MauVatLieu.ChiTiet(_s) });
                 }
             }
             foreach (var v in ds)
@@ -424,7 +400,7 @@ namespace NhaXuong.Drawing.BanVe
             }
         }
 
-        private Hinh HinhMatBang(CauThangDinhVi ct, bool tangChan, int tl)
+        private Hinh HinhMatBang(CauThangDinhVi ct, bool tangChan, double tl)
         {
             var hop = ct.HopBao;
             double du = 600;
@@ -437,9 +413,11 @@ namespace NhaXuong.Drawing.BanVe
                 var xs = vach.SelectMany(v => v.Bao).ToList();
                 hop = (Math.Min(hop.X0, xs.Min(p => p.X)), Math.Min(hop.Y0, xs.Min(p => p.Y)), Math.Max(hop.X1, xs.Max(p => p.X)), Math.Max(hop.Y1, xs.Max(p => p.Y)));
             }
+            // Thang không có buồng: ký hiệu cắt A nằm giữa thang và chuỗi kích thước, đầu chân thang chừa thêm chỗ cho chữ LÊN.
+            double doiA = _theoO && vach.Count == 0 ? 9 : 0, choTrai = ct.U.X > 0.5 ? doiA : ct.U.X < -0.5 ? doiA / 4 : 0, choDuoi = ct.U.Y > 0.5 ? doiA : ct.U.Y < -0.5 ? doiA / 4 : 0;
             var h = new Hinh
             {
-                TyLe = tl, U0 = hop.X0 - du, V0 = hop.Y0 - du, U1 = hop.X1 + (buong != null ? 200 : du), V1 = hop.Y1 + (buong != null ? 100 : du), LeTrai = 18, LePhai = 18, LeDuoi = 18, LeTren = 10,
+                TyLe = tl, U0 = hop.X0 - du, V0 = hop.Y0 - du, U1 = hop.X1 + (buong != null ? 200 : du), V1 = hop.Y1 + (buong != null ? 100 : du), LeTrai = 18 + choTrai, LePhai = _theoO ? 12 : 18, LeDuoi = 18 + choDuoi, LeTren = _theoO ? 5 : 10,
                 Ten = (ct.TrongVanPhong ? $"MẶT BẰNG THANG {ct.Ma} – TẦNG {(tangChan ? ct.TangChan : ct.TangDinh)}" : tangChan ? (ct.ZChan > 1 ? $"MẶT BẰNG THANG {ct.Ma} – SÀN {CaoDo(ct.ZChan)}" : $"MẶT BẰNG THANG {ct.Ma} – CHÂN THANG") : $"MẶT BẰNG THANG {ct.Ma} – SÀN ĐẾN {CaoDo(ct.ZDinh)}"),
             };
             h.Ve = hh =>
@@ -470,7 +448,7 @@ namespace NhaXuong.Drawing.BanVe
                         return null;
                     };
                     // Chừa chỗ cho mã cửa ghi sát mép ngoài vách, ở mọi tỷ lệ.
-                    double vK = Math.Min(hh.V0 + 150, hop.Y0 - 10 * hh.TyLe), uK = Math.Min(hh.U0 + 150, hop.X0 - 10 * hh.TyLe);
+                    double vK = Math.Min(hh.V0 + 150, hop.Y0 - (10 + choDuoi) * hh.TyLe), uK = Math.Min(hh.U0 + 150, hop.X0 - (10 + choTrai) * hh.TyLe);
                     double vTong = Math.Min(hh.V0 - 6 * hh.TyLe, vK - 9 * hh.TyLe), uTong = Math.Min(hh.U0 - 6 * hh.TyLe, uK - 9 * hh.TyLe);
                     KichThuoc(true, nx, vK, NhanVe(true));
                     if (nx.Count > 2) KichThuoc(true, new List<double> { nx.First(), nx.Last() }, vTong);
@@ -483,6 +461,7 @@ namespace NhaXuong.Drawing.BanVe
                     double tc = ct.Ve[0].Xoan ? 0 : (ct.Ve[0].T0 + ct.Ve[0].T1) / 2;
                     double sMin = ct.ChieuNghi.SelectMany(c => c.Bien).Concat(ct.Ve.SelectMany(v => v.Bien)).Min(p => (p - ct.Goc).Nhan(ct.U)) - 150;
                     double sMax = ct.ChieuNghi.SelectMany(c => c.Bien).Concat(ct.Ve.SelectMany(v => v.Bien)).Max(p => (p - ct.Goc).Nhan(ct.U)) + 150;
+                    if (_theoO && vach.Count == 0 && !ct.Ve[0].Xoan) sMin = Math.Min(sMin, ((ct.Ve[0].CoBac[0].A + ct.Ve[0].CoBac[0].B) * 0.5 - ct.Goc).Nhan(ct.U) - 150 - 7 * hh.TyLe); // chừa chỗ cho chữ LÊN trước bậc đầu
                     if (vach.Count > 0) // ký hiệu cắt đặt ngoài vách buồng thang
                     {
                         var sv = vach.SelectMany(v => v.Bao).Select(p => (p - ct.Goc).Nhan(ct.U)).ToList();
@@ -503,7 +482,7 @@ namespace NhaXuong.Drawing.BanVe
                         var vt = q - u * (1.2 * hh.TyLe) + vn * (6.0 * hh.TyLe);
                         Them(new Chu { Lop = "KT-KYHIEU", NoiDung = "A", ViTri = M(vt), ChieuCao = _c.CoChu.TyLe * _s, CanLe = CanLe.Giua, KieuChu = "NX_TIEUDE" });
                     }
-                    _to.Them(new DuongThang("KT-MC-THAY", M(a), M(b)));
+                    if (!_theoO) _to.Them(new DuongThang("KT-MC-THAY", M(a), M(b)));
                 }
                 ht.MatBang(ct, tangChan, _m.KienTruc.CaoMatPhangCat, soBac: true);
             };
@@ -554,7 +533,7 @@ namespace NhaXuong.Drawing.BanVe
         }
 
         /// <summary>Phần tử mặt cắt: vế/chiếu nghỉ theo hệ (s, z). Thang xoắn vẽ khai triển theo đường đi.</summary>
-        private Hinh HinhMatCat(int tl)
+        private Hinh HinhMatCat(double tl)
         {
             // Hướng nhìn về phía vế còn lại (vế thấy nằm sau mặt cắt); trục ngang hình = s·dấu (để hình không bị lật).
             int hn = HuongNhin(T);
@@ -585,14 +564,14 @@ namespace NhaXuong.Drawing.BanVe
                 }
                 foreach (var c in ct.ChieuNghi) cn.Add((ct, c.S0, c.S1, c.Z, c.T0, c.T1, c.LaChieuToi));
             }
-            double sMin = Math.Min(veCat.Min(v => Math.Min(v.S0, v.S1)), cn.Min(c => c.S0)) - 600;
+            double sMin = Math.Min(veCat.Min(v => Math.Min(v.S0, v.S1)), cn.Min(c => c.S0)) - (_theoO ? 400 : 600);
             double sMax = Math.Max(veCat.Max(v => Math.Max(v.S0, v.S1)), cn.Max(c => c.S1)) + 300;
-            double zMin = _ds[0].ZChan - 450, zMax = _ds[_ds.Count - 1].ZDinh + Math.Max(T.CaoLanCan, 300) + 200;
+            double zMin = _ds[0].ZChan - 250, zMax = _ds[_ds.Count - 1].ZDinh + Math.Max(T.CaoLanCan, 300) + 200;
             double U(double s) => s * dau;
             var h = new Hinh
             {
                 TyLe = tl, U0 = Math.Min(U(sMin), U(sMax)), U1 = Math.Max(U(sMin), U(sMax)), V0 = zMin, V1 = zMax,
-                LeTrai = 45, LePhai = 62, LeDuoi = 22, LeTren = 6,
+                LeTrai = 52, LePhai = _theoO ? 52 : 62, LeDuoi = 14, LeTren = 4,
                 Ten = xoan ? $"MẶT CẮT KHAI TRIỂN THANG {T.Ma}" : $"MẶT CẮT A-A THANG {T.Ma}",
             };
             h.Ve = hh =>
@@ -601,8 +580,11 @@ namespace NhaXuong.Drawing.BanVe
                 // Sàn dưới (nền / sàn tầng chân).
                 double zN = _ds[0].ZChan;
                 Duong("KT-DAT", U(sMin), zN, U(sMax), zN);
-                To("KT-MC-HATCH", new[] { (U(sMin), zN - 300), (U(sMax), zN - 300), (U(sMax), zN), (U(sMin), zN) }, MauToMau.GachCheo, 1.5);
-                GhiChu(_ds[0].TrongVanPhong ? $"Sàn tầng {_ds[0].TangChan} (nền)" : "Nền xưởng BTCT (xem cấu tạo nền)", U(sMin + 300), zN - 150);
+                BeTong("KT-MC-HATCH", new[] { (U(sMin), zN - 200), (U(sMax), zN - 200), (U(sMax), zN), (U(sMin), zN) });
+                Duong(LopManh, U(sMin), zN - 200, U(sMax), zN - 200);
+                VatCan(U(sMin), zN - 16 * hh.TyLe, U(sMax), zN); // nền và chuỗi kích thước dưới nền
+                VeTuongMatCat(tc, U, zMax - 100);
+                GhiChu(_ds[0].TrongVanPhong ? $"Sàn tầng {_ds[0].TangChan} (nền)" : "Nền xưởng BTCT (xem cấu tạo nền)", Math.Max(U(sMin), U(sMax)) - 200, zN - 100);
 
                 foreach (var ct in _ds)
                 {
@@ -626,6 +608,7 @@ namespace NhaXuong.Drawing.BanVe
                         {
                             double s = v.S0 + v.Dir * i * ct.B, z0 = v.Z0 + i * ct.H;
                             pr.Add((U(s), z0)); pr.Add((U(s), z0 + ct.H));
+                            if (i < v.N - 1) VatCan(U(s), z0 - ct.DayBanThang, U(s + v.Dir * ct.B), z0 + ct.H + ct.CaoLanCan);
                             if (i < v.N - 1) pr.Add((U(s + v.Dir * ct.B), z0 + ct.H));
                         }
                         Da(lop, pr, false);
@@ -640,12 +623,12 @@ namespace NhaXuong.Drawing.BanVe
                             var ban = Math.Abs(v.Z0 - ct.ZChan) < 1 ? new[] { a, b, (b.Item1, b.Item2 - dz), aDuoi } : new[] { a, b, (b.Item1, b.Item2 - dz), aDuoi };
                             if (cat)
                             {
-                                To("KT-MC-HATCH", ban, MauToMau.GachCheo, 1.0);
+                                BeTong("KT-MC-HATCH", ban);
                                 Da("KT-MC-CAT", ban);
                                 for (int i = 0; i < v.N - 1; i++)
                                 {
                                     double s = v.S0 + v.Dir * i * ct.B, z0 = v.Z0 + i * ct.H;
-                                    To("KT-THANG-HATCH", new[] { (U(s), z0), (U(s), z0 + ct.H), (U(s + v.Dir * ct.B), z0 + ct.H) }, MauToMau.LuoiCheo, 0.8);
+                                    To("KT-THANG-HATCH", new[] { (U(s), z0), (U(s), z0 + ct.H), (U(s + v.Dir * ct.B), z0 + ct.H) }, MauToMau.GachCheo, 0.8);
                                 }
                             }
                             else Duong("KT-MC-MANH", a.Item1, a.Item2 - dz, b.Item1, b.Item2 - dz);
@@ -666,8 +649,9 @@ namespace NhaXuong.Drawing.BanVe
                         bool cat = tc >= c.T0 - 1 && tc <= c.T1 + 1;
                         double day = c.Toi ? ct.DaySan : ct.VatLieu == VatLieuCauThang.Btct ? ct.DayBanThang : 60;
                         double s0 = c.Toi && ct.TrongVanPhong ? sMin : c.S0;
+                        VatCan(U(s0), c.Z - day, U(c.S1), c.Z);
                         var bien = new[] { (U(s0), c.Z - day), (U(c.S1), c.Z - day), (U(c.S1), c.Z), (U(s0), c.Z) };
-                        if (cat) { To("KT-MC-HATCH", bien, MauToMau.GachCheo, 1.0); Da("KT-MC-CAT", bien); }
+                        if (cat) { BeTong("KT-MC-HATCH", bien); Da("KT-MC-CAT", bien); }
                         else Da("KT-MC-THAY", bien);
                         // Dầm ở mép chiếu nghỉ phía vế (BTCT: dầm chiếu nghỉ / chiếu tới; thép: dầm C).
                         double bd = Math.Max(ct.DamChieuNghi.B, 60), hd = Math.Max(ct.DamChieuNghi.H, 150);
@@ -678,9 +662,9 @@ namespace NhaXuong.Drawing.BanVe
                         {
                             // Vế đi theo -s: mép chiếu nghỉ phía vế là S0 với vế đầu (đi +s).
                             var dam = new[] { (U(sd0), c.Z - hd), (U(sd1), c.Z - hd), (U(sd1), c.Z - day), (U(sd0), c.Z - day) };
-                            if (cat || c.Toi) { To("KT-MC-HATCH", dam, ct.VatLieu == VatLieuCauThang.Btct ? MauToMau.GachCheo : MauToMau.Dac, 1.0); Da("KT-MC-CAT", dam); }
+                            if (cat || c.Toi) { if (ct.VatLieu == VatLieuCauThang.Btct) BeTong("KT-MC-HATCH", dam); else To("KT-MC-HATCH", dam, MauToMau.Dac); Da("KT-MC-CAT", dam); }
                             else Da("KT-KETCAU", dam);
-                            if (ct == _ds[0] && !c.Toi) GhiChu((ct.VatLieu == VatLieuCauThang.Btct ? "Dầm chiếu nghỉ BTCT " : "Dầm chiếu nghỉ ") + ct.DamChieuNghi.Ten, U((sd0 + sd1) / 2), c.Z - hd / 2);
+                            if (ct == _ds[0] && !c.Toi && (!_theoO || c.Z == ct.ChieuNghi.Where(q => !q.LaChieuToi).Min(q => q.Z))) GhiChu((ct.VatLieu == VatLieuCauThang.Btct ? "Dầm chiếu nghỉ BTCT " : "Dầm chiếu nghỉ ") + ct.DamChieuNghi.Ten, U((sd0 + sd1) / 2), c.Z - hd / 2);
                         }
                         // Cột chống thang thép tự do dưới chiếu nghỉ / sàn đến (góc xa).
                         if (Thep && !ct.TrongVanPhong && !c.Toi)
@@ -696,14 +680,13 @@ namespace NhaXuong.Drawing.BanVe
                             GhiChu(ct.MoTa.Length > 0 ? "Sàn đến: " + ct.MoTa.Replace("Thang thép ", "").Replace("lên ", "") : "Sàn đến (sàn thao tác)", U((c.S0 + c.S1) / 2), c.Z - day / 2);
                         }
                     }
-                    // Lan can: tay vịn song song mũi bậc, trụ hai đầu vế; thanh đứng hoặc thanh giữa.
+                    // Lan can: tay vịn song song mũi bậc, trụ hai đầu vế; thanh đứng hoặc thanh ngang.
                     // Lan can vế bị cắt nằm trước vế thấy: phần lan can vế thấy khuất sau nó được bỏ (không vẽ chồng chéo).
                     var lcVe = veCat.Where(x => x.Ct == ct && x.TheoS)
                         .Select(v => (v, cat: tc >= v.T0 - 1 && tc <= v.T1 + 1))
                         .Where(x => x.cat || (hn > 0 ? x.v.T0 > tc : x.v.T1 < tc))
                         .OrderByDescending(x => x.cat).ToList();
                     var che = new List<(double, double)[]>();
-                    bool daGhiCaoLc = false;
                     foreach (var (v, catLc) in lcVe)
                     {
                         double sDau = v.S0, sCuoi = v.S0 + v.Dir * (v.N - 1) * ct.B;
@@ -721,6 +704,18 @@ namespace NhaXuong.Drawing.BanVe
                         }
                         double doc = v.Dir * ct.H / ct.B;
                         double Mui(double s) => zDau + (s - sDau) * doc; // đường mũi bậc
+                        if (ct.KieuLanCan == KieuLanCan.ThanhNgang)
+                        {
+                            LanCanNgang(ct, v.N - 1, sg => U(sDau + v.Dir * sg), zDau, LC, LCm, null);
+                            if (catLc)
+                            {
+                                double le = LanCanThanhNgang.LechTruDau + LanCanThanhNgang.CoTru / 2, dl = le * ct.H / ct.B;
+                                double ban = ct.VatLieu == VatLieuCauThang.Btct ? ct.H + ct.DayBanThang / cos(ct) : 0; // vế BTCT bị cắt che luôn phần sau bậc và bản thang
+                                double ua = U(sDau - v.Dir * le), ub = U(sCuoi + v.Dir * le);
+                                che.Add(new[] { (ua, zDau - 2 * dl - ban), (ub, zCuoi - ban), (ub, zCuoi + dl + H), (ua, zDau - dl + H) });
+                            }
+                            continue;
+                        }
                         // Tay vịn: hai nét song song (dày ~40), như mẫu.
                         LC(U(sDau), zDau + H, U(sCuoi), zCuoi + H);
                         LC(U(sDau), zDau + H - 40, U(sCuoi), zCuoi + H - 40);
@@ -736,33 +731,15 @@ namespace NhaXuong.Drawing.BanVe
                             LC(U(st) - 52, zb, U(st) + 52, zb);
                             LC(U(st) - 52, zb + 5, U(st) + 52, zb + 5);
                         }
-                        // Phần giữa (nét mảnh, nhạt): thanh ngang 4 cặp song song dốc, hoặc thanh đứng.
-                        if (ct.KieuLanCan == KieuLanCan.ThanhNgang)
+                        // Thanh đứng (nét mảnh, nhạt).
+                        int n = (int)Math.Floor(Math.Abs(sCuoi - sDau) / ct.KhoangCachThanh);
+                        for (int i = 1; i < n; i++)
                         {
-                            for (int k = 0; k < 4; k++)
-                            {
-                                double dz = 180 + k * (H - 40 - 180 - 200) / 3.0;
-                                LCm(U(sDau), zDau + dz, U(sCuoi), zCuoi + dz);
-                                LCm(U(sDau), zDau + dz + 25, U(sCuoi), zCuoi + dz + 25);
-                            }
+                            double s = sDau + v.Dir * i * ct.KhoangCachThanh;
+                            if (dsTru.Any(t => Math.Abs(t - s) < 40)) continue;
+                            LCm(U(s), Mui(s) + 60, U(s), Mui(s) + H - 40);
                         }
-                        else
-                        {
-                            int n = (int)Math.Floor(Math.Abs(sCuoi - sDau) / ct.KhoangCachThanh);
-                            for (int i = 1; i < n; i++)
-                            {
-                                double s = sDau + v.Dir * i * ct.KhoangCachThanh;
-                                if (dsTru.Any(t => Math.Abs(t - s) < 40)) continue;
-                                LCm(U(s), Mui(s) + 60, U(s), Mui(s) + H - 40);
-                            }
-                            LCm(U(sDau), zDau + 100, U(sCuoi), zCuoi + 100);
-                        }
-                        // Kích thước chiều cao lan can trên vế bị cắt đầu tiên.
-                        if (catLc && !daGhiCaoLc)
-                        {
-                            daGhiCaoLc = true;
-                            KichThuocDoc(U(sDau - v.Dir * 250), zDau, zDau + H);
-                        }
+                        LCm(U(sDau), zDau + 100, U(sCuoi), zCuoi + 100);
                         if (catLc) che.Add(new[] { (U(sDau), zDau), (U(sCuoi), zCuoi), (U(sCuoi), zCuoi + H), (U(sDau), zDau + H) });
                     }
                 }
@@ -779,14 +756,14 @@ namespace NhaXuong.Drawing.BanVe
                     GhiChu((T.VatLieu == VatLieuCauThang.ThepXuongCa ? "Dầm xương cá " : "Limông ") + T.Limong.Ten, U(sm), zm2 + (T.VatLieu == VatLieuCauThang.ThepXuongCa ? -100 - T.Limong.H / 2 : T.H + 40 - T.Limong.H / 2));
                     GhiChu($"Bậc thép tấm chống trượt dày {So(T.DayBacThep)}", U(sm - vc.Dir * T.B / 2), zm2 + T.H);
                 }
-                GhiChu($"Tay vịn {T.TayVin}, lan can cao {So(T.CaoLanCan)}", U(sm + vc.Dir * T.B * 2), zm2 + T.H * 3 + T.CaoLanCan);
+                GhiChu($"Tay vịn {TayVinThuong}, lan can cao {So(T.CaoLanCan)}", U(sm + vc.Dir * T.B * 2), zm2 + T.H * 3 + T.CaoLanCan);
 
                 // Kích thước ngang: các vế và chiếu nghỉ của đợt đầu (vế bị cắt + vế thấy).
                 var ds = new List<double>();
                 foreach (var v in veCat.Where(x => x.Ct == T && x.TheoS)) { ds.Add(U(v.S0)); ds.Add(U(v.S0 + v.Dir * (v.N - 1) * T.B)); }
                 foreach (var c in cn.Where(x => x.Ct == T && !(x.Toi && T.TrongVanPhong))) { ds.Add(U(c.S0)); ds.Add(U(c.S1)); }
                 ds = ds.Select(x => Math.Round(x)).Distinct().OrderBy(x => x).ToList();
-                KichThuoc(true, ds, zMin - 1.5 * hh.TyLe, (i, a, b) =>
+                KichThuoc(true, ds, zMin - 7 * hh.TyLe, (i, a, b) =>
                 {
                     foreach (var v in veCat.Where(x => x.Ct == T && x.TheoS))
                     {
@@ -800,14 +777,15 @@ namespace NhaXuong.Drawing.BanVe
                 foreach (var ct in _ds) { foreach (var c in ct.ChieuNghi.Where(c => !c.LaChieuToi)) zs.Add(c.Z); zs.Add(ct.ZDinh); }
                 zs = zs.Distinct().OrderBy(z => z).ToList();
                 // Đặt bên trái, giữa mốc cao độ và thang: đường dẫn ghi chú bên phải không cắt qua số.
-                double uK = h.U0 - 1.5 * hh.TyLe, uCao = uK - 12 * hh.TyLe;
+                double uK = h.U0 - 6 * hh.TyLe, uCao = uK - 13 * hh.TyLe;
+                _mucCao.AddRange(zs.Select(z => M(0, z).Y));
                 KichThuoc(false, zs, uK, (i, a, b) =>
                 {
                     double H = b - a; double hb = T.H;
                     int n = (int)Math.Round(H / hb);
                     return $"{n}×{So(hb, "0.0")}={So(H, "0")}";
                 });
-                if (zs.Count > 2) KichThuoc(false, new List<double> { zs.First(), zs.Last() }, uK - 6 * hh.TyLe);
+                if (zs.Count > 2) KichThuoc(false, new List<double> { zs.First(), zs.Last() }, uK - 6.5 * hh.TyLe);
                 // Cao độ.
                 foreach (var ct in _ds)
                 {
@@ -816,23 +794,23 @@ namespace NhaXuong.Drawing.BanVe
                     MocCaoDo(U(ct.ChieuNghi.Where(c => c.LaChieuToi).Select(c => (c.S0 + c.S1) / 2).DefaultIfEmpty(0).First()), ct.ZDinh,
                         CaoDo(ct.ZDinh) + (ct.TrongVanPhong ? $" SÀN TẦNG {ct.TangDinh}" : " SÀN ĐẾN"), uCao);
                 }
-                VeGhiChu(h.U1 + 10 * hh.TyLe, zMin, zMax);
+                VeGhiChu(h.U1 + 9 * hh.TyLe, zMin, zMax, _theoO ? 41 : null);
                 // Ký hiệu chi tiết: 1 bậc, 2 lan can, (thép) 3 liên kết đầu trên, 4 bậc thép.
-                double sB = vc.S0 + vc.Dir * 2 * T.B, zB = vc.Z0 + 2 * T.H;
-                KyHieuCT(1, U(sB + vc.Dir * T.B / 2), zB + T.H);
+                if (T.VatLieu == VatLieuCauThang.Btct) KyHieuCT("1", U(vc.S0 + vc.Dir * T.B), vc.Z0 + 1.5 * T.H);
+                else KyHieuCT("1", U(vc.S0 + vc.Dir * 2.5 * T.B), vc.Z0 + 3 * T.H);
                 double sL = vc.S0 + vc.Dir * (vc.N - 3) * T.B;
-                KyHieuCT(2, U(sL), vc.Z0 + (vc.N - 2) * T.H + T.CaoLanCan);
+                KyHieuCT("2", U(sL), vc.Z0 + (vc.N - 2) * T.H + T.CaoLanCan);
                 if (Thep)
                 {
-                    KyHieuCT(3, U(vc.S0 + vc.Dir * (vc.N - 1) * T.B), vc.Z0 + vc.N * T.H - 100);
-                    KyHieuCT(4, U(vc.S0), vc.Z0 + 60);
+                    KyHieuCT("3", U(vc.S0 + vc.Dir * (vc.N - 1) * T.B), vc.Z0 + vc.N * T.H - 100);
+                    KyHieuCT("4", U(vc.S0), vc.Z0 + 60);
                 }
                 // Ký hiệu cấu tạo (lục giác) theo BẢNG CẤU TẠO: N nền, ST1 bậc thang, ST2 chiếu nghỉ, S sàn tầng.
                 if (!Thep)
                 {
                     var ct0 = _ds[0];
-                    KyHieuCauTao(ct0.TrongVanPhong && ct0.TangChan > 1 ? "S1" : "N1", U(veCat[0].S0) - vc.Dir * 0, ct0.ZChan);
-                    foreach (var v in veCat.Take(2)) KyHieuCauTao("ST1", U(v.S0 + v.Dir * v.N / 2 * T.B), v.Z0 + v.N / 2 * T.H);
+                    KyHieuCauTao(ct0.TrongVanPhong && ct0.TangChan > 1 ? "S1" : "N1", U(veCat[0].S0 - vc.Dir * (_theoO ? Math.Min(1500, 0.7 * (vc.Dir > 0 ? vc.S0 - sMin : sMax - vc.S0)) : 0)), ct0.ZChan);
+                    foreach (var v in veCat.Take(_theoO ? 1 : 2)) { int i = _theoO ? v.N - 3 : v.N / 2; KyHieuCauTao("ST1", U(v.S0 + v.Dir * (i + 0.5) * T.B), v.Z0 + i * T.H - T.DayBanThang / 2); }
                     foreach (var c in cn.Where(c => !c.Toi).Take(1)) KyHieuCauTao("ST2", U((c.S0 + c.S1) / 2), c.Z);
                     foreach (var c in cn.Where(c => c.Toi).Take(1)) KyHieuCauTao("S2", U((c.S0 + c.S1) / 2), c.Z);
                 }
@@ -848,7 +826,8 @@ namespace NhaXuong.Drawing.BanVe
             var dich = M(u, v);
             double r = (_c.HeSoGiay == 1 ? 3.6 : 4.4) * _s;
             string nhom = "KHCTAO-" + ma + "-" + (++_demCauTao);
-            foreach (var kc in new[] { 10.0, 13.0, 16.0, 20.0, 24.0 })
+            foreach (bool tranh in new[] { true, false })
+            foreach (var kc in new[] { 9.0, 10.0, 11.5, 13.0, 16.0, 20.0, 24.0, 30.0 })
                 foreach (var dy in new[] { 1.0, -1.0 })
                     foreach (var dx in new[] { 0.0, 4.0, -4.0 })
                     {
@@ -858,6 +837,7 @@ namespace NhaXuong.Drawing.BanVe
                         var mep = new Diem(tam.X, tam.Y - dy * r);
                         if (_daDat.Any(o => o.Cat(hop.No(0.5 * _s)) || o.No(0.3 * _s).CatDoan(dau, mep))) continue;
                         if (_dan.Any(d => hop.No(0.5 * _s).CatDoan(d.A, d.B))) continue;
+                        if (tranh && _vatCan.Any(o => o.Cat(hop.No(0.5 * _s)))) continue;
                         var dinh = new List<Diem> { new(tam.X, tam.Y + r), new(tam.X + r, tam.Y), new(tam.X, tam.Y - r), new(tam.X - r, tam.Y) };
                         _to.Them(new DaTuyen("KT-CHITIET", dinh, true) { Nhom = nhom });
                         _to.Them(new DuongThang("KT-CHITIET", new Diem(tam.X + r / 2, tam.Y + r / 2), new Diem(tam.X + r, tam.Y)) { Nhom = nhom });
@@ -872,13 +852,14 @@ namespace NhaXuong.Drawing.BanVe
         }
 
         /// <summary>Vòng tròn số chi tiết cạnh điểm đích, thử các hướng để không đè chữ.</summary>
-        private void KyHieuCT(int so, double u, double v)
+        private void KyHieuCT(string so, double u, double v)
         {
             var dich = M(u, v);
             double r = (_c.HeSoGiay == 1 ? 3.2 : 4.5) * _s, dc = 0.46 * r;
             string nhom = $"KHCT-{so}";
-            foreach (var kc in new[] { 8.0, 11.0, 14.0, 18.0 })
-                foreach (var (dx, dy) in new[] { (-1.0, 1.0), (1.0, 1.0), (-1.0, -1.0), (1.0, -1.0), (0.0, 1.0), (0.0, -1.0) })
+            foreach (bool tranh in new[] { true, false })
+            foreach (var kc in new[] { 8.0, 11.0, 14.0, 18.0, 23.0, 29.0 })
+                foreach (var (dx, dy) in new[] { (-1.0, 1.0), (1.0, 1.0), (-1.0, -1.0), (1.0, -1.0), (0.0, 1.0), (0.0, -1.0), (1.0, 0.0), (-1.0, 0.0) })
                 {
                     double l = Math.Sqrt(dx * dx + dy * dy);
                     var tam = new Diem(dich.X + dx / l * kc * _s, dich.Y + dy / l * kc * _s);
@@ -886,11 +867,12 @@ namespace NhaXuong.Drawing.BanVe
                     var mep = new Diem(tam.X - dx / l * r, tam.Y - dy / l * r);
                     if (_daDat.Any(o => o.Cat(hop.No(0.5 * _s)) || o.No(0.3 * _s).CatDoan(dich, mep))) continue;
                     if (_dan.Any(d => hop.No(0.5 * _s).CatDoan(d.A, d.B))) continue;
+                    if (tranh && _vatCan.Any(o => o.Cat(hop.No(0.5 * _s)))) continue;
                     _to.Them(new DuongTron("KT-CHITIET", tam, r) { Nhom = nhom });
                     _to.Them(new DuongThang("KT-CHITIET", new Diem(tam.X - r, tam.Y), new Diem(tam.X + r, tam.Y)) { Nhom = nhom });
                     _to.Them(new DuongThang("KT-CHITIET", dich, mep) { Nhom = nhom });
                     _to.Them(new DuongTron("KT-CHITIET", dich, 0.4 * _s) { Nhom = nhom });
-                    _to.Them(new Chu { Lop = "KT-CHITIET", NoiDung = so.ToString(), ViTri = new Diem(tam.X, tam.Y + dc), ChieuCao = GChu(2.2), CanLe = CanLe.Giua, KieuChu = "NX_TIEUDE", Nhom = nhom });
+                    _to.Them(new Chu { Lop = "KT-CHITIET", NoiDung = so, ViTri = new Diem(tam.X, tam.Y + dc), ChieuCao = GChu(2.2), CanLe = CanLe.Giua, KieuChu = "NX_TIEUDE", Nhom = nhom });
                     _to.Them(new Chu { Lop = "KT-CHITIET", NoiDung = "--", ViTri = new Diem(tam.X, tam.Y - dc), ChieuCao = GChu(1.8), CanLe = CanLe.Giua, Nhom = nhom });
                     _daDat.Add(hop);
                     return;
@@ -899,11 +881,14 @@ namespace NhaXuong.Drawing.BanVe
 
         // ───────────────────────────── 3. chi tiết bậc điển hình ─────────────────────────────
 
-        private Hinh HinhBac(int tl)
+        private Hinh HinhBac(double tl)
         {
+            if (!Thep) return HinhBacOpDa(tl);
             double b = T.B, hb = T.H;
             int n = 3;
-            var h = new Hinh { TyLe = tl, U0 = -150, V0 = -Math.Max(T.DayBanThang, T.Limong.H) - 250, U1 = (n + 1) * b + 20, V1 = (n + 1) * hb + 80, LeTrai = 16, LePhai = 16 + 52, LeDuoi = 16, Ten = "CHI TIẾT 1 – BẬC ĐIỂN HÌNH" };
+            // Dải limông / dầm xương cá cắt bằng hai đường đứng: thang dốc thì nhô cao hơn bậc trên cùng.
+            double hl = Math.Max(T.Limong.H, 100), lechD = T.VatLieu == VatLieuCauThang.ThepXuongCa ? -(80 + hl) : 40 - hl, hd = hl / Math.Cos(Math.Atan2(hb, b));
+            var h = new Hinh { TyLe = tl, U0 = -150, V0 = Math.Min(0, 0.5 * hb + lechD), U1 = (n + 1) * b + 20, V1 = Math.Max((n + 1) * hb + 80, (n + 1.6) * hb + lechD + hd), LeTrai = 16, LePhai = 16 + 52, LeDuoi = 6, LeTren = 10, Ten = "CHI TIẾT 1 – BẬC ĐIỂN HÌNH" };
             h.Ve = hh =>
             {
                 double cos = Math.Cos(Math.Atan2(hb, b));
@@ -911,52 +896,26 @@ namespace NhaXuong.Drawing.BanVe
                 var pr = new List<(double, double)>();
                 for (int i = 0; i <= n; i++) { pr.Add((i * b, i * hb)); pr.Add((i * b, (i + 1) * hb)); }
                 pr.Add(((n + 0.6) * b, (n + 1) * hb));
-                if (!Thep)
+                double H = Math.Max(T.Limong.H, 100);
+                bool xc = T.VatLieu == VatLieuCauThang.ThepXuongCa;
+                double lech = xc ? -(80 + H) : 40 - H;
+                var dai = new[] { (-0.5 * b, -0.5 * hb + hb + lech + H / cos), ((n + 0.6) * b, (n + 0.6) * hb + hb + lech + H / cos), ((n + 0.6) * b, (n + 0.6) * hb + hb + lech), (-0.5 * b, -0.5 * hb + hb + lech) };
+                Da("KT-KETCAU", dai);
+                Duong("KT-MC-THAY", -0.5 * b, -0.5 * hb + hb + lech + H / cos - 12, (n + 0.6) * b, (n + 0.6) * hb + hb + lech + H / cos - 12);
+                double t = Math.Max(T.DayBacThep, 0.35 * hh.TyLe);
+                for (int i = 0; i <= n; i++)
                 {
-                    double d = T.DayBanThang, dz = d / cos;
-                    // Bản thang.
-                    var ban = new[] { (-0.5 * b, -0.5 * hb), ((n + 0.6) * b, (n + 0.6) * hb), ((n + 0.6) * b, (n + 0.6) * hb - dz), (-0.5 * b, -0.5 * hb - dz) };
-                    To("KT-MC-HATCH", ban, MauToMau.GachCheo, 1.2); Da("KT-MC-CAT", ban);
-                    // Trát dưới 15.
-                    Duong("KT-MC-THAY", -0.5 * b, -0.5 * hb - dz - 15 / cos, (n + 0.6) * b, (n + 0.6) * hb - dz - 15 / cos);
-                    for (int i = 0; i <= n; i++)
-                    {
-                        // Bậc xây (tam giác) + lớp đá 20 trên mặt bậc và cổ bậc.
-                        To("KT-THANG-HATCH", new[] { (i * b, i * hb), (i * b, (i + 1) * hb - 20), ((i + 1) * b - 20, (i + 1) * hb - 20) }, MauToMau.LuoiCheo, 0.8);
-                        ChuNhat("KT-MC-CAT", i * b - 20, (i + 1) * hb - 20, (i + 1) * b, (i + 1) * hb);
-                        ChuNhat("KT-MC-CAT", i * b - 20, i * hb, i * b, (i + 1) * hb - 20);
-                        // Rãnh chống trượt mũi bậc.
-                        Duong("KT-MC-THAY", i * b - 20 + 30, (i + 1) * hb, i * b - 20 + 30, (i + 1) * hb - 5);
-                        Duong("KT-MC-THAY", i * b - 20 + 50, (i + 1) * hb, i * b - 20 + 50, (i + 1) * hb - 5);
-                    }
-                    GhiChu("Đá granite dày 20, mũi bậc xẻ 2 rãnh chống trượt", 2 * b + b / 2, 3 * hb - 10);
-                    GhiChu("Bậc xây gạch đặc vữa xi măng M75", 2 * b + 30, 2 * hb + hb / 3);
-                    GhiChu($"Bản thang BTCT dày {So(d)}", 1.5 * b, 1.5 * hb - dz / 2);
-                    GhiChu("Trát vữa xi măng M75 dày 15, sơn nước", 0.5 * b, 0.5 * hb - dz - 8 / cos);
+                    double z = (i + 1) * hb;
+                    // Tấm bậc gấp mép: mặt bậc + mép trước gập xuống 40.
+                    Da("KT-MC-CAT", new[] { (i * b - 30, z), ((i + 1) * b, z), ((i + 1) * b, z - t), (i * b - 30 + t, z - t), (i * b - 30 + t, z - 40), (i * b - 30, z - 40) });
+                    // Bản mã đỡ bậc (L50 / L63 công-xôn).
+                    double uL = i * b + b / 2;
+                    Da("KT-KETCAU", new[] { (uL - 25, z - t), (uL + 25, z - t), (uL + 25, z - t - 5), (uL - 20, z - t - 5), (uL - 20, z - t - 50), (uL - 25, z - t - 50) });
+                    Tron("KT-KETCAU", uL, z - t - 28, 7);
                 }
-                else
-                {
-                    double H = Math.Max(T.Limong.H, 100);
-                    bool xc = T.VatLieu == VatLieuCauThang.ThepXuongCa;
-                    double lech = xc ? -(80 + H) : 40 - H;
-                    var dai = new[] { (-0.5 * b, -0.5 * hb + hb + lech + H / cos), ((n + 0.6) * b, (n + 0.6) * hb + hb + lech + H / cos), ((n + 0.6) * b, (n + 0.6) * hb + hb + lech), (-0.5 * b, -0.5 * hb + hb + lech) };
-                    Da("KT-KETCAU", dai);
-                    Duong("KT-MC-THAY", -0.5 * b, -0.5 * hb + hb + lech + H / cos - 12, (n + 0.6) * b, (n + 0.6) * hb + hb + lech + H / cos - 12);
-                    double t = Math.Max(T.DayBacThep, 0.35 * hh.TyLe);
-                    for (int i = 0; i <= n; i++)
-                    {
-                        double z = (i + 1) * hb;
-                        // Tấm bậc gấp mép: mặt bậc + mép trước gập xuống 40.
-                        Da("KT-MC-CAT", new[] { (i * b - 30, z), ((i + 1) * b, z), ((i + 1) * b, z - t), (i * b - 30 + t, z - t), (i * b - 30 + t, z - 40), (i * b - 30, z - 40) });
-                        // Bản mã đỡ bậc (L50 / L63 công-xôn).
-                        double uL = i * b + b / 2;
-                        Da("KT-KETCAU", new[] { (uL - 25, z - t), (uL + 25, z - t), (uL + 25, z - t - 5), (uL - 20, z - t - 5), (uL - 20, z - t - 50), (uL - 25, z - t - 50) });
-                        Tron("KT-KETCAU", uL, z - t - 28, 7);
-                    }
-                    GhiChu($"Bậc thép tấm chống trượt dày {So(T.DayBacThep)}, gấp mép 40", 2 * b + b / 2, 3 * hb);
-                    GhiChu(xc ? "Công-xôn L63×6 hàn vào dầm xương cá, bulông M10" : "Bản mã L50×50×5 hàn limông, bulông M12", 2 * b + b / 2, 3 * hb - t - 28);
-                    GhiChu((xc ? "Dầm xương cá " : "Limông ") + T.Limong.Ten, 1.2 * b, 1.2 * hb + hb + lech + H / 2);
-                }
+                GhiChu($"Bậc thép tấm chống trượt dày {So(T.DayBacThep)}, gấp mép 40", 2 * b + b / 2, 3 * hb);
+                GhiChu(xc ? "Công-xôn L63×6 hàn vào dầm xương cá, bulông M10" : "Bản mã L50×50×5 hàn limông, bulông M12", 2 * b + b / 2, 3 * hb - t - 28);
+                GhiChu((xc ? "Dầm xương cá " : "Limông ") + T.Limong.Ten, 1.2 * b, 1.2 * hb + hb + lech + H / 2);
                 // Kích thước h, b.
                 KichThuoc(true, new List<double> { 1 * b, 2 * b }, (n + 1) * hb + 40);
                 KichThuoc(false, new List<double> { 1 * hb, 2 * hb, 3 * hb }, -120);
@@ -967,71 +926,172 @@ namespace NhaXuong.Drawing.BanVe
 
         // ───────────────────────────── 4. lan can – tay vịn ─────────────────────────────
 
-        private Hinh HinhLanCan(int tl)
+        /// <summary>Vẽ lan can thanh ngang của một vế theo bản vẽ mẫu (<see cref="LanCanThanhNgang"/>): tay vịn hai nét, trụ hai nét, thanh ngang hai nét ngắt
+        /// tại trụ, chấm tròn tại chỗ thanh gặp trụ.</summary>
+        /// <param name="x">Đổi khoảng cách dọc vế (từ cổ bậc đầu, hướng đi lên) ra hoành độ hình.</param>
+        /// <param name="zDau">Cao độ mũi bậc đầu.</param>
+        /// <param name="sCat">Vế vẽ tới đây rồi cắt (hình chi tiết); null: vẽ hết vế.</param>
+        private void LanCanNgang(CauThangDinhVi ct, int soMat, Func<double, double> x, double zDau, Action<double, double, double, double> net, Action<double, double, double, double> manh, double? sCat)
         {
-            int tlLc = Math.Max(tl, 20);
+            double doc = ct.H / ct.B, H = ct.CaoLanCan, r = LanCanThanhNgang.CoTru / 2;
+            double tv = LanCanThanhNgang.CaoDung(KichThuocTayVin(ct)?.H ?? LanCanThanhNgang.CoTayVin, ct.H, ct.B), day = LanCanThanhNgang.CaoDung(ct.CoThanh, ct.H, ct.B) / 2;
+            double Mui(double s) => zDau + s * doc;
+            var tatCa = LanCanThanhNgang.ViTriTru(soMat, ct.B);
+            double sMax = tatCa[tatCa.Count - 1] + r;
+            var tru = sCat is double c ? tatCa.Where(s => s + r < c).ToList() : tatCa;
+            double s0 = tru[0] - r, s1 = sCat ?? sMax;
+            net(x(s0), Mui(s0) + H, x(s1), Mui(s1) + H);
+            net(x(s0), Mui(s0) + H - tv, x(s1), Mui(s1) + H - tv);
+            foreach (var s in new[] { s0, s1 }) if (sCat == null || s == s0) net(x(s), Mui(s) + H - tv, x(s), Mui(s) + H);
+            var cao = LanCanThanhNgang.CaoThanh(H, ct.KhoangCachThanh, tv);
+            for (int i = 0; i < tru.Count; i++)
+            {
+                double s = tru[i];
+                bool dau = i == 0, cuoi = s > soMat * ct.B;
+                // Trụ đầu, trụ cuối đứng trên sàn; trụ giữa đứng trên mặt bậc (BTCT) hoặc kéo xuống bắt vào má cốn thang (thép).
+                double chan = dau ? zDau - ct.H : cuoi ? zDau + soMat * ct.H : zDau + Math.Floor(s / ct.B) * ct.H - (ct.VatLieu == VatLieuCauThang.Btct ? 0 : LanCanThanhNgang.TruXuongCon);
+                foreach (int d in new[] { -1, 1 }) net(x(s + d * r), chan, x(s + d * r), Mui(s + d * r) + H - tv);
+                double sau = i + 1 < tru.Count ? tru[i + 1] - r : s1;
+                foreach (var z in cao)
+                {
+                    if (sau > s + r + 1) foreach (int d in new[] { -1, 1 }) manh(x(s + r), Mui(s + r) + z + d * day, x(sau), Mui(sau) + z + d * day);
+                    if (sCat != null) Tron("KT-THANG-LANCAN", x(s), Mui(s) + z, ct.CoThanh / 2 + 1);
+                }
+            }
+        }
+
+        /// <summary>Chi tiết 2 với lan can thanh ngang: chân vế với trụ đầu trên sàn, trụ giữa mặt bậc, bốn thanh ngang, đủ kích thước như bản vẽ mẫu.</summary>
+        private Hinh HinhLanCanNgang(double tl)
+        {
+            double tlLc = _theoO ? tl : Math.Max(tl, 20);
+            double b = T.B, hb = T.H, H = T.CaoLanCan;
+            int soMat = T.Ve.Where(v => !v.Xoan).Select(v => v.SoBac - 1).DefaultIfEmpty(11).First();
+            var tru = LanCanThanhNgang.ViTriTru(soMat, b);
+            bool coTruGiua = tru.Count > 2;
+            // Đủ thấy trụ đầu và trụ giữa đầu tiên; vế ngắn không có trụ giữa thì vẽ hết vế.
+            double sCat = coTruGiua ? tru[1] + 0.95 * b : soMat * b;
+            int n = (int)Math.Ceiling(sCat / b - 1e-6);
+            double dz = Thep ? 0 : T.DayBanThang / Math.Cos(Math.Atan2(hb, b));
+            double Mui(double u) => hb + u * hb / b;
+            const double trai = 420;
+            var h = new Hinh { TyLe = tlLc, U0 = -trai, V0 = -160, U1 = sCat + 60, V1 = Mui(sCat) + H + 20, LeTrai = 18, LePhai = 16 + 52, LeDuoi = 14, LeTren = 6, Ten = "CHI TIẾT 2 – LAN CAN, TAY VỊN" };
+            h.Ve = hh =>
+            {
+                double tv = LanCanThanhNgang.CaoDung(KichThuocTayVin()?.H ?? LanCanThanhNgang.CoTayVin, hb, b), uTru = tru[0];
+                // Bậc thang cắt tại sCat, sàn chân thang.
+                var pr = new List<(double, double)>();
+                for (int i = 0; i < n; i++) { pr.Add((i * b, i * hb)); pr.Add((i * b, (i + 1) * hb)); }
+                pr.Add((sCat, n * hb));
+                Da(Thep ? "KT-MC-THAY" : LopVien, pr, false);
+                var san = new[] { (-trai, -100.0), (0.0, -100.0), (0.0, 0.0), (-trai, 0.0) };
+                BeTong("KT-MC-HATCH", san); Duong(LopVien, -trai, 0, 0, 0); Duong(LopManh, -trai, -100, 0, -100); NetCat(-trai, -100, -trai, 0);
+                if (Thep)
+                {
+                    double hl = Math.Max(T.Limong.H, 100), lech = T.VatLieu == VatLieuCauThang.ThepXuongCa ? -(80 + hl) : 40 - hl, hd = hl / Math.Cos(Math.Atan2(hb, b));
+                    double uD = Math.Max(0, -(hb + lech) * b / hb); // mép dưới cốn thang gặp mặt sàn
+                    Da("KT-KETCAU", new[] { (0.0, Math.Max(0, Mui(0) + lech)), (0.0, Mui(0) + lech + hd), (sCat, Mui(sCat) + lech + hd), (sCat, Mui(sCat) + lech), (uD, Math.Max(0, Mui(uD) + lech)) });
+                }
+                else
+                {
+                    double uD = Math.Min(sCat, dz * b / hb);
+                    BeTong("KT-MC-HATCH", new[] { (0.0, 0.0), (sCat, sCat * hb / b), (sCat, sCat * hb / b - dz), (uD, 0.0) });
+                    Duong(LopVien, uD, 0, sCat, sCat * hb / b - dz); Duong(LopManh, 0, 0, sCat, sCat * hb / b);
+                    NetCat(sCat, sCat * hb / b - dz, sCat, n * hb);
+                }
+                void Net(double u1, double v1, double u2, double v2) => Duong("KT-THANG-LANCAN", u1, v1, u2, v2);
+                LanCanNgang(T, soMat, u => u, hb, Net, Net, sCat);
+                NetCat(sCat, Mui(sCat) + 60, sCat, Mui(sCat) + H + 20);
+                if (!Thep) foreach (var u in tru.Where(u => u < sCat - 30)) { double z = u < 0 ? 0 : (Math.Floor(u / b) + 1) * hb; ChuNhat("KT-KETCAU", u - 60, z, u + 60, z + 6); }
+
+                // Khoảng cách các thanh tại tim trụ đầu, chiều cao lan can tính từ mũi bậc, khoảng cách trụ.
+                var z0 = LanCanThanhNgang.CaoThanh(H, T.KhoangCachThanh, tv).Select(z => Mui(uTru) + z).ToList();
+                KichThuoc(false, new List<double> { 0 }.Concat(z0).Concat(new[] { Mui(uTru) + H - tv, Mui(uTru) + H }).ToList(), -trai + 130, (i, p, q) => So(q - p, "0"));
+                double uc = sCat + 60 + 5 * hh.TyLe;
+                KichThuoc(false, new List<double> { Mui(sCat), Mui(sCat) + H }, uc, (i, p, q) => So(H, "0"));
+                Duong("KT-COTCAO-DAN", 0, Mui(0), uc, Mui(uc)); // đường mũi bậc
+                if (coTruGiua) KichThuoc(true, new List<double> { tru[0], 0, tru[1] }, -100 - 6 * hh.TyLe, (i, p, q) => So(q - p, "0"));
+                double g0 = coTruGiua ? (tru[0] + tru[1]) / 2 : sCat / 2, g1 = coTruGiua ? tru[1] : tru[0];
+                int soThanh = z0.Count;
+                GhiChu("Tay vịn " + TayVinThuong, sCat - 0.35 * b, Mui(sCat - 0.35 * b) + H - tv / 2);
+                if (soThanh > 0) GhiChu($"{soThanh} thanh ngang thép tròn D{So(T.CoThanh)}, song song dốc thang, hàn vào trụ", sCat - 0.2 * b, Mui(sCat - 0.2 * b) + z0[soThanh - 1] - Mui(uTru));
+                GhiChu($"Trụ ống thép D{So(LanCanThanhNgang.CoTru)}, cách nhau ≤ {So(LanCanThanhNgang.BuocTruMax)}", g1 + LanCanThanhNgang.CoTru / 2, Mui(g1) + 0.3 * H);
+                GhiChu(Thep ? $"Trụ giữa kéo xuống dưới mặt bậc {So(LanCanThanhNgang.TruXuongCon)}, hàn vào má cốn thang" : "Bản mã chân trụ 120×120×6 + 4 bulông nở M8 vào bậc", g1 + (Thep ? 10 : 50), (g1 < 0 ? 0 : (Math.Floor(g1 / b) + 1) * hb) - (Thep ? 90 : -3));
+                VeGhiChu(uc + 6 * hh.TyLe, h.V0, h.V1);
+                if (!Thep)
+                {
+                    if (KichThuocTayVin() != null) KyHieuCT("B", g0, Mui(g0) + H);
+                    KyHieuCT("C", uTru - 45, 3);
+                }
+            };
+            return h;
+        }
+
+        private Hinh HinhLanCan(double tl)
+        {
+            if (T.KieuLanCan == KieuLanCan.ThanhNgang) return HinhLanCanNgang(tl);
+            double tlLc = _theoO ? tl : Math.Max(tl, 20);
             double b = T.B, hb = T.H, H = T.CaoLanCan;
             int n = 4;
-            var h = new Hinh { TyLe = tlLc, U0 = -200, V0 = -200, U1 = n * b + 250, V1 = n * hb + H + 150, LeTrai = 16, LePhai = 16 + 52, LeDuoi = 16, Ten = "CHI TIẾT 2 – LAN CAN, TAY VỊN" };
+            var h = new Hinh { TyLe = tlLc, U0 = -200, V0 = -200, U1 = n * b + 250, V1 = Math.Max(n * hb + H + 40, hb + (n * b - 0.5 * b + 100) * hb / b + H), LeTrai = 16, LePhai = 16 + 52, LeDuoi = 6, LeTren = 10, Ten = "CHI TIẾT 2 – LAN CAN, TAY VỊN" };
             h.Ve = hh =>
             {
                 var pr = new List<(double, double)>();
                 for (int i = 0; i < n; i++) { pr.Add((i * b, i * hb)); pr.Add((i * b, (i + 1) * hb)); }
                 pr.Add((n * b, n * hb));
-                Da("KT-MC-THAY", pr, false);
+                Da(Thep ? "KT-MC-THAY" : LopVien, pr, false);
+                if (!Thep)
+                {
+                    // Bản thang bên dưới bậc, chặn bằng nét cắt.
+                    double dz = T.DayBanThang / Math.Cos(Math.Atan2(hb, b));
+                    BeTong("KT-MC-HATCH", new[] { (0.0, -40.0), (n * b, n * hb - 40.0), (n * b, n * hb - 40 - dz), (0.0, -40 - dz) });
+                    Duong(LopVien, 0, -40 - dz, n * b, n * hb - 40 - dz); Duong(LopManh, 0, -40, n * b, n * hb - 40);
+                    NetCat(0, -40 - dz, 0, 0); NetCat(n * b, n * hb - 40 - dz, n * b, n * hb);
+                }
                 double Mui(double u) => hb + u * hb / b; // đường mũi bậc
                 double u0 = 0.5 * b, u1 = n * b - 0.5 * b;
+                double tvTru = KichThuocTayVin()?.H ?? 40;
                 // Trụ hai đầu (40×40) và tay vịn.
                 foreach (var u in new[] { u0, u1 })
                 {
                     double zb = Math.Floor(u / b) * hb + hb;
-                    ChuNhat("KT-THANG-LANCAN", u - 20, zb, u + 20, Mui(u) + H - 40);
+                    ChuNhat("KT-THANG-LANCAN", u - 20, zb, u + 20, Mui(u) + H - tvTru);
                     ChuNhat("KT-KETCAU", u - 50, zb, u + 50, zb + 6);
                 }
-                double tv = T.KieuLanCan == KieuLanCan.ThanhDung ? 60 : 42;
+                double tv = KichThuocTayVin()?.H ?? 60;
                 Da("KT-THANG-LANCAN", new[] { (u0 - 100, Mui(u0 - 100) + H - tv), (u1 + 100, Mui(u1 + 100) + H - tv), (u1 + 100, Mui(u1 + 100) + H), (u0 - 100, Mui(u0 - 100) + H) });
-                double gap;
-                if (T.KieuLanCan == KieuLanCan.ThanhDung)
+                // Thanh đứng theo khoảng cách cấu hình, đáy cách mũi bậc 60.
+                double c = T.CoThanh;
+                var dsU = new List<double>();
+                for (double u = u0 + T.KhoangCachThanh; u < u1 - T.KhoangCachThanh / 2; u += T.KhoangCachThanh) dsU.Add(u);
+                foreach (var u in dsU) ChuNhat("KT-THANG-LANCAN", u - c / 2, Mui(u) + 80, u + c / 2, Mui(u) + H - tv);
+                // Thanh dưới chạy song song mũi bậc, thanh đứng hàn lên trên.
+                Da("KT-THANG-LANCAN", new[] { (u0 + 20, Mui(u0 + 20) + 60), (u1 - 20, Mui(u1 - 20) + 60), (u1 - 20, Mui(u1 - 20) + 80), (u0 + 20, Mui(u0 + 20) + 80) });
+                double gap = T.KheHoLanCan;
+                if (dsU.Count >= 2)
                 {
-                    // Thanh đứng theo khoảng cách cấu hình, đáy cách mũi bậc 60.
-                    double c = T.CoThanh;
-                    var dsU = new List<double>();
-                    for (double u = u0 + T.KhoangCachThanh; u < u1 - T.KhoangCachThanh / 2; u += T.KhoangCachThanh) dsU.Add(u);
-                    foreach (var u in dsU) ChuNhat("KT-THANG-LANCAN", u - c / 2, Mui(u) - 60 + 60 * 0, u + c / 2, Mui(u) + H - tv);
-                    Duong("KT-THANG-LANCAN", u0, Mui(u0) + 40, u1, Mui(u1) + 40);
-                    gap = T.KheHoLanCan;
-                    if (dsU.Count >= 2)
-                    {
-                        double ua = dsU[0] + c / 2, ub = dsU[1] - c / 2;
-                        KichThuoc(true, new List<double> { ua, ub }, Mui(ub) + H + 120, (i, a, bb) => $"{So(gap)} (≤ {So(_m.QuyTacKienTruc.CauThang.LayGioiHan(T.NhomGioiHan).KheHoMax)})");
-                    }
-                    GhiChu(T.VatLieuLanCan, dsU.Count > 1 ? dsU[dsU.Count / 2] : (u0 + u1) / 2, Mui((u0 + u1) / 2) + H / 2);
+                    double ua = dsU[0] + c / 2, ub = dsU[1] - c / 2;
+                    KichThuoc(true, new List<double> { ua, ub }, Mui(ub) + H + 120, (i, a, bb) => $"{So(gap)} (≤ {So(_m.QuyTacKienTruc.CauThang.KheHoMax(T.NhomGioiHan, T.KieuLanCan, T.TrongVanPhong))})");
                 }
-                else
-                {
-                    // Thanh giữa ở giữa chiều cao, tấm chắn chân 100.
-                    Duong("KT-THANG-LANCAN", u0, Mui(u0) + H / 2, u1, Mui(u1) + H / 2);
-                    Da("KT-THANG-LANCAN", new[] { (u0, Mui(u0) - hb + 10), (u1, Mui(u1) - hb + 10), (u1, Mui(u1) - hb + 110), (u0, Mui(u0) - hb + 110) });
-                    gap = T.KheHoLanCan;
-                    double uk = u1 - b * 0.4;
-                    KichThuoc(false, new List<double> { Mui(u0) + H / 2 + 13, Mui(u0) + H - tv }, u0 - 150, (i, a, bb) => So(bb - a, "0"));
-                    GhiChu("Thanh giữa ống D27×2", (u0 + u1) / 2, Mui((u0 + u1) / 2) + H / 2);
-                    GhiChu("Tấm chắn chân thép dẹt 100×3", (u0 + u1) / 2 + b / 2, Mui((u0 + u1) / 2 + b / 2) - hb + 60);
-                }
+                GhiChu(T.VatLieuLanCan, dsU.Count > 1 ? dsU[dsU.Count / 2] : (u0 + u1) / 2, Mui((u0 + u1) / 2) + H / 2);
                 // Cao lan can tính từ mũi bậc.
                 double uc = u1 + 160;
                 KichThuoc(false, new List<double> { Mui(u1), Mui(u1) + H }, uc + 60, (i, a, bb) => So(H, "0"));
                 Duong("KT-COTCAO-DAN", u1, Mui(u1), uc + 60, Mui(u1));
-                GhiChu("Tay vịn " + T.TayVin, u0 + b, Mui(u0 + b) + H - tv / 2);
+                GhiChu("Tay vịn " + TayVinThuong, u0 + b, Mui(u0 + b) + H - tv / 2);
                 GhiChu(T.VatLieu == VatLieuCauThang.Btct ? "Bản mã chân trụ 100×100×6 + 4 bulông nở M8 vào bậc" : "Chân trụ hàn bản mã 100×100×6 bắt 4 bulông M10 vào limông", u1, Math.Floor(u1 / b) * hb + hb + 3);
                 VeGhiChu(h.U1 + 6 * hh.TyLe, h.V0, h.V1);
+                if (!Thep)
+                {
+                    if (KichThuocTayVin() != null) KyHieuCT("B", u0 + 1.6 * b, Mui(u0 + 1.6 * b) + H);
+                    KyHieuCT("C", u0 - 45, hb + 3);
+                }
             };
             return h;
         }
 
         // ───────────────────────────── 5. thép: liên kết cốn thang ─────────────────────────────
 
-        private Hinh HinhLienKet(int tl)
+        private Hinh HinhLienKet(double tl)
         {
             double H = Math.Max(T.Limong.H, 100), Hd = Math.Max(T.DamChieuNghi.H, 150), Bd = Math.Max(T.DamChieuNghi.B, 60);
             double goc = Math.Atan2(T.H, T.B);
@@ -1041,7 +1101,7 @@ namespace NhaXuong.Drawing.BanVe
             {
                 double cos = Math.Cos(goc), tan = Math.Tan(goc);
                 // (4) Chân thang: limông tựa bản đế trên sàn BTCT, bulông nở.
-                To("KT-MC-HATCH", new[] { (-200.0, -300.0), (L, -300.0), (L, 0.0), (-200.0, 0.0) }, MauToMau.GachCheo, 1.2);
+                To("KT-MC-HATCH", new[] { (-200.0, -300.0), (L, -300.0), (L, 0.0), (-200.0, 0.0) }, MauToMau.BeTong, MauVatLieu.ChiTiet(1));
                 Da("KT-MC-CAT", new[] { (-200.0, -300.0), (L, -300.0), (L, 0.0), (-200.0, 0.0) });
                 ChuNhat("KT-KETCAU", -20, 0, 260, 12);
                 var a0 = (0.0, 12.0); var a1 = (L - 100, 12 + (L - 100) * tan);
@@ -1069,7 +1129,7 @@ namespace NhaXuong.Drawing.BanVe
 
         // ───────────────────────────── 6. thép: bậc thép chống trượt ─────────────────────────────
 
-        private Hinh HinhBacThep(int tl)
+        private Hinh HinhBacThep(double tl)
         {
             double b = T.B, w = T.RongVe;
             var h = new Hinh { TyLe = tl, U0 = -200, V0 = -b - 330, U1 = w + 120, V1 = b + 250, LeTrai = 14, LePhai = 14 + 52, LeDuoi = 16, Ten = "CHI TIẾT 5 – BẬC THÉP CHỐNG TRƯỢT" };
@@ -1190,16 +1250,19 @@ namespace NhaXuong.Drawing.BanVe
                 bct.Hang.Add(new[] { "ST2", $"Chiếu nghỉ: đá granite dày 20; vữa lót VXM M75 dày 20; bản chiếu nghỉ BTCT dày {So(T.DayBanThang)}; dầm chiếu nghỉ {T.DamChieuNghi.Ten}; trát trần VXM M75 dày 15, sơn nước" });
                 bct.Hang.Add(new[] { "S2", "Sàn tầng: gạch ceramic 600×600; vữa lót VXM M75 dày 20; sàn BTCT; trát trần / trần thạch cao khung xương nổi" });
                 bct.Hang.Add(new[] { "N1", "Nền tầng 1: gạch ceramic 600×600; vữa lót VXM M75 dày 20; bê tông lót đá 4×6 M150 dày 100; cát tôn nền tưới nước đầm kỹ; đất tự nhiên đầm chặt" });
-                bct.Hang.Add(new[] { "Lan can", $"{(T.KieuLanCan == KieuLanCan.ThanhDung ? "Thanh đứng" : "Thanh ngang")} cao {So(T.CaoLanCan)}, @{So(T.KhoangCachThanh)}; tay vịn {T.TayVin}" });
+                bct.Hang.Add(new[] { "Lan can", $"{(T.KieuLanCan == KieuLanCan.ThanhDung ? "Thanh đứng" : "Thanh ngang")} cao {So(T.CaoLanCan)}, @{So(T.KhoangCachThanh)}; tay vịn {TayVinThuong}" });
                 ds.Add(bct);
             }
 
             var gc = new BangChuanBi { TieuDe = "GHI CHÚ", Cot = new() { new(8, true), new(W - 8) } };
             var dong = new List<string> { "Kích thước ghi bằng mm, cao độ ghi bằng m. Chiều cao bậc chia đều theo chiều cao tầng; số bậc × h = chiều cao tầng." };
-            dong.AddRange(_m.QuyTacKienTruc.CauThang.CauTao.TryGetValue(T.VatLieu.ToString(), out var ctao) ? ctao : new List<string>());
+            var cauTao = _m.QuyTacKienTruc.CauThang.CauTao;
+            bool ngang = T.KieuLanCan == KieuLanCan.ThanhNgang;
+            if (cauTao.TryGetValue(T.VatLieu.ToString(), out var ctao)) dong.AddRange(ctao.Where(d => !ngang || !d.StartsWith("Lan can thanh đứng", StringComparison.Ordinal)));
+            if (ngang && cauTao.TryGetValue("LanCanThanhNgang", out var ctLc)) dong.AddRange(ctLc);
             dong.Add("Giới hạn kiểm tra: " + g.Nguon);
             var lq = _toLienQuan.Select(kv => $"{kv.Key} (tờ {kv.Value})").ToList();
-            if (lq.Count > 0) dong.Add("Vị trí thang trên mặt bằng: " + string.Join(", ", lq) + ". Ký hiệu chi tiết (vòng tròn số 1–5) trên mặt cắt A-A chỉ các chi tiết trên tờ này.");
+            if (lq.Count > 0) dong.Add("Vị trí thang trên mặt bằng: " + string.Join(", ", lq) + ". Ký hiệu chi tiết (vòng tròn) trên mặt cắt A-A và trên các chi tiết chỉ các hình của tờ chi tiết thang này.");
             dong.Add("Bản vẽ sinh tự động từ mô hình công trình. Kỹ sư có chứng chỉ phải kiểm tra và ký trước khi phát hành.");
             for (int i = 0; i < dong.Count; i++) gc.Hang.Add(new[] { (i + 1) + ".", dong[i] });
             ds.Add(gc);

@@ -46,5 +46,11 @@
     "giangGoc": [ "L50x5", "L63x5", "L63x6", "L70x6", "L75x6", "L80x7", "L90x7", "2L63x5", "2L75x6", "2L90x7" ]
   },
   "damCauTruc": { "gammaF1": 1.1, "psiHaiCauTruc": 0.85, "heSoDong": 1.1, "lefHeSo": 3.25, "nguon": "TCVN 2737:2023 tải cầu trục: γf = 1,1; tổ hợp 2 cầu trục ψ = 0,85 (chế độ nhẹ, trung bình); hệ số động 1,1 cho dầm cầu trục; ứng suất cục bộ dưới bánh xe lef = 3,25·∛(If/tw) (TCVN 5575)" },
-  "giang": { "nguon": "Giằng mái và giằng cột tính gần đúng (không giải hệ không gian): tường hồi đón gió nhận phần D của lực gió dọc nhà (bảng gió mốc 4), nửa trên truyền qua đầu cột hồi vào dàn giằng gió mái ở khoang đầu hồi (mỗi nhịp một dàn gối lên hàng cột dọc); hàng cột truyền xuống móng qua các khoang giằng cột của khối nhiệt độ, cộng lực hãm dọc cầu trục. Giằng chữ thập: chỉ thanh chịu kéo làm việc" }
+  "giang": { "nguon": "Giằng mái và giằng cột tính gần đúng (không giải hệ không gian): tường hồi đón gió nhận phần D của lực gió dọc nhà (bảng gió mốc 4), nửa trên truyền qua đầu cột hồi vào dàn giằng gió mái ở khoang đầu hồi (mỗi nhịp một dàn gối lên hàng cột dọc); hàng cột truyền xuống móng qua các khoang giằng cột của khối nhiệt độ, cộng lực hãm dọc cầu trục. Giằng chữ thập: chỉ thanh chịu kéo làm việc" },
+  "chanCot": {
+    "capBen": "5.6", "fyBuLong": 300, "heSoFba": 0.8, "k0Tinh": 1.05, "k0Dong": 1.35, "duongKinh": [ 20, 24, 27, 30, 36, 42, 48 ],
+    "heSoNeo": 25, "rbaGoc": 145, "rbtGoc": 0.66, "heSoMaSat": 0.25, "psiKhongDeu": 0.75, "gammaBanDe40": 1.2, "gammaBanDe60": 1.15,
+    "fwf": 180, "betaF": 0.7, "betaS": 1.0, "dayNhoNhat": 20, "duongKinhNhoNhat": 24, "duongKinhNhoNhatCotHoi": 20,
+    "nguon": "TCVN 5575:2024 mục 6.5 (fba = 0,8fy), Bảng 1 (γc bản đế), mục 8.6 (bản đế); TCVN 5574:2018 mục 8.1.6 (ép cục bộ, ψ = 0,75 khi không đều). k0, chiều sâu chôn 25d, hệ số ma sát 0,25 theo chỉ dẫn thiết kế bu lông neo kèm SNiP 2.09.03 (TCVN không cho trị số riêng). Que hàn N42: fwf = 180 MPa, hàn tay βf = 0,7 – KỸ SƯ ĐỐI CHIẾU"
+  }
 }

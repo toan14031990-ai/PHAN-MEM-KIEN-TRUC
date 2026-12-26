@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Globalization;
 using System.IO;
@@ -28,10 +28,20 @@ namespace NhaXuong.Structural.Etabs.Api
         /// <summary>Số lời gọi OAPI đã thực hiện (để in thống kê).</summary>
         public int SoLoiGoi { get; private set; }
 
-        private OApiPhanChieu(CauHinhEtabs ch, DoiTuongOApi oapi, bool tuMo)
+        private readonly CanhGacEtabs _canh;
+
+        private OApiPhanChieu(CauHinhEtabs ch, DoiTuongOApi oapi, bool tuMo, int? pid, Action<string>? ghi)
         {
             _ch = ch; _oapi = oapi; _tuMo = tuMo;
             _sap = PhanChieu.Con(oapi, "SapModel");
+            _canh = new CanhGacEtabs(pid, tuMo, ghi);
+        }
+
+        /// <summary>Bước chạy lâu: canh cửa sổ thu nhỏ + giới hạn thời gian (xem <see cref="CanhGacEtabs"/>).</summary>
+        private KetQuaGoi Canh(string viec, double phut, string doiTuong, string ham)
+        {
+            try { return _canh.Chay(viec, phut, () => B(doiTuong, ham)); }
+            finally { lock (_canh.CanhBao) { CanhBao.AddRange(_canh.CanhBao); _canh.CanhBao.Clear(); } }
         }
 
         /// <summary>Kết nối ETABS theo cấu hình. <paramref name="dll"/> thay đường dẫn trong cấu hình (ví dụ trỏ tới bộ giả lập ETABSv1.dll).</summary>
@@ -48,6 +58,7 @@ namespace NhaXuong.Structural.Etabs.Api
             var tOapi = asm.GetType("ETABSv1.cOAPI") ?? throw new EtabsException($"'{duong}' không có giao diện ETABSv1.cOAPI.");
             var helper = new DoiTuongOApi(Activator.CreateInstance(tHelper)!, tCHelper);
             object? o;
+            var truoc = CanhGacEtabs.TienTrinhEtabs();
             bool tuMo = !ch.GanVaoPhienDangMo;
             try
             {
@@ -76,7 +87,11 @@ namespace NhaXuong.Structural.Etabs.Api
                 if (r.Ma != 0) throw new EtabsException($"cOAPI.ApplicationStart trả về {r.Ma}.");
                 if (!ch.HienCuaSo) { try { PhanChieu.Goi(oapi, "Hide"); } catch (EtabsException) { } }
             }
-            var d = new OApiPhanChieu(ch, oapi, tuMo);
+            // Tiến trình ETABS của phiên này: tự mở → tiến trình mới xuất hiện; gắn vào phiên đang mở → chỉ biết khi máy có đúng 1 ETABS.
+            var sau = CanhGacEtabs.TienTrinhEtabs();
+            var moi = sau.Except(truoc).ToList();
+            int? pid = tuMo ? (moi.Count == 1 ? moi[0] : (int?)null) : (sau.Count == 1 ? sau.First() : (int?)null);
+            var d = new OApiPhanChieu(ch, oapi, tuMo, pid, ghi);
             try
             {
                 var v = PhanChieu.Goi(d._sap, "GetVersion", ("Version", ""), ("MyVersionNumber", 0.0));
@@ -281,13 +296,24 @@ namespace NhaXuong.Structural.Etabs.Api
                 B("RespCombo", "SetCaseList", ("Name", ten), ("CNameType", laTh ? 1 : 0), ("CName", t), ("SF", hs));
         }
 
-        public void Luu(string duongDan) => B("File", "Save", ("FileName", Path.GetFullPath(duongDan)));
+        private bool _daTatDoanCung;
+        public void Luu(string duongDan)
+        {
+            // ETABS mặc định tự đặt đoạn cứng đầu thanh (End Length Offset) theo tiết diện thanh giao: nội lực đầu thanh báo tại mép cột/dầm,
+            // lệch với phần mềm (báo tại tim nút) 5–14 % ở góc khung (chạy thử 14/12/2026). Tắt cho mọi thanh trước lần lưu đầu.
+            if (!_ch.DoanCungTuDong && !_daTatDoanCung)
+            {
+                _daTatDoanCung = true;
+                T("FrameObj", "SetEndLengthOffset", ("Name", "All"), ("AutoOffset", false), ("Length1", 0.0), ("Length2", 0.0), ("RZ", 0.0), ("ItemType", NHOM));
+            }
+            B("File", "Save", ("FileName", Path.GetFullPath(duongDan)));
+        }
 
         public void ChayPhanTich()
         {
             // Không mở khoá trước khi chạy lại: ETABS tự chạy lại và lấy tiết diện thiết kế lần trước làm tiết diện phân tích cho thanh tự chọn.
             T("Analyze", "SetRunCaseFlag", ("Name", "Modal"), ("Run", false), ("All", false));
-            B("Analyze", "RunAnalysis");
+            Canh("Phân tích ETABS", _ch.GioiHanPhanTichPhut, "Analyze", "RunAnalysis");
         }
 
         // ───────────────────────── kết quả ─────────────────────────
@@ -350,7 +376,7 @@ namespace NhaXuong.Structural.Etabs.Api
 
         public IReadOnlyList<KetQuaThepE> ThietKeThep()
         {
-            B("DesignSteel", "StartDesign");
+            Canh("Thiết kế thép ETABS", _ch.GioiHanThietKePhut, "DesignSteel", "StartDesign");
             var r = B("DesignSteel", "GetSummaryResults", ("Name", "All"), ("ItemType", NHOM));
             int n = r.Lay<int>("NumberItems");
             var ten = r.Mang<string>("FrameName"); var ts = r.Mang<double>("Ratio"); var vt = r.Mang<double>("Location");
@@ -378,7 +404,7 @@ namespace NhaXuong.Structural.Etabs.Api
 
         public IReadOnlyList<KetQuaBtctE> ThietKeBtct()
         {
-            B("DesignConcrete", "StartDesign");
+            Canh("Thiết kế BTCT ETABS", _ch.GioiHanThietKePhut, "DesignConcrete", "StartDesign");
             var ds = new List<KetQuaBtctE>();
             try
             {

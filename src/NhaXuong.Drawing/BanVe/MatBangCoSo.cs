@@ -28,14 +28,19 @@ namespace NhaXuong.Drawing.BanVe
         public Func<double, double, bool>? VuaKhungNhin { get; set; }
         /// <summary>Chế độ khung nhìn: bề rộng tối đa (mm giấy) cho hình tự xếp nhiều hàng (chi tiết cửa).</summary>
         public double? RongKhungNhinToiDa { get; set; }
+        /// <summary>Chế độ khung nhìn: bỏ các bảng cạnh hình (ghi chú, vật liệu), chỉ giữ hình – dùng cho xem trước.</summary>
+        public bool BoBang { get; set; }
+        /// <summary>Hình thu nhỏ trên khung xem trước: bỏ ghi chú có đường dẫn, mã cửa, ký hiệu lớp và kích thước từng cửa (đọc không được ở cỡ nhỏ);
+        /// giữ trục, kích thước trục, kích thước tổng, cao độ.</summary>
+        public bool Gon { get; set; }
     }
 
 
     /// <summary>Phần dùng chung của các tờ mặt bằng: chọn tỷ lệ và bố cục, khung, đầu trục, chuỗi kích thước tự tránh chữ, bảng, khung tên.</summary>
     public abstract class MatBangCoSo
     {
-        /// <summary>Bước nét tô tường gạch như mẫu xưởng (ANSI31 tỷ lệ 500 = 62,5 mm thật); tỷ lệ nhỏ thì thưa ra để in không bít.</summary>
-        protected double BuocHatchGach => Math.Max(62.5, 0.35 * _sIn);
+        /// <summary>Bước nét tô tường gạch như bản vẽ mẫu xưởng (ANSI31 tỷ lệ 400 = 50 mm thật, một họ nét 45°); tỷ lệ nhỏ thì thưa ra để in không bít.</summary>
+        protected double BuocHatchGach => Math.Max(50, 0.5 * _sIn);
 
         protected readonly MoHinhDaDung _m;
         protected readonly ChuanBanVe _c;
@@ -109,6 +114,8 @@ namespace NhaXuong.Drawing.BanVe
 
         /// <summary>Tên in dưới hình vẽ.</summary>
         protected abstract string TieuDeTo { get; }
+        /// <summary>Loại hình và cách đổi toạ độ, ghi vào tờ cho bước nhập lại bản vẽ sửa tay.</summary>
+        protected virtual ThongTinHinh? HinhCuaTo => null;
         protected virtual string TenToKhungTen => TieuDeTo;
         protected abstract string KyHieuTo();
         /// <summary>Hộp mô hình của phần nhà cần căn giữa (không gồm chú thích).</summary>
@@ -127,6 +134,7 @@ namespace NhaXuong.Drawing.BanVe
             var (tyLe, boCucPhai, ghiChu) = ChonTyLe(rong, cao, bangs);
             _s = tyLe;
             _to = new ToBanVe { Ten = TieuDeTo, KhoGiay = _tc.KhoGiay, TyLe = tyLe, RongGiay = rong, CaoGiay = cao, KyHieu = KyHieuTo(), HeSoGiay = _c.HeSoGiay };
+            _to.Hinh = HinhCuaTo;
             if (ghiChu != null) { _to.GhiChuBoCuc.Add(ghiChu); _to.QuaKho = true; }
             _g = new ToGiay(_to, _c);
 
@@ -172,6 +180,7 @@ namespace NhaXuong.Drawing.BanVe
         private ToBanVe TaoKhungNhin()
         {
             var bangs = ChuanBiBang();
+            if (_tc.BoBang) bangs = new List<BangChuanBi>();
             int tyLe; bool canTach = false, bangDuoi = false;
             var vua = _tc.VuaKhungNhin ?? ((_, _) => true);
             bool Vua(int t, bool duoi) { var (w, h) = KichThuocKhungNhin(t, bangs, duoi); return vua(w, h); }
@@ -190,6 +199,7 @@ namespace NhaXuong.Drawing.BanVe
             _to = new ToBanVe { Ten = TieuDeTo, KhoGiay = _tc.KhoGiay, TyLe = tyLe, RongGiay = W + ox + _c.Le.Phai + 2, CaoGiay = H + oy + _c.Le.Tren + 2, KyHieu = KyHieuTo(), HeSoGiay = _c.HeSoGiay };
             if (canTach) _to.GhiChuBoCuc.Add($"{TieuDeTo}: không vừa một tờ {_tc.KhoGiay} ở tỷ lệ {string.Join("/", TyLeThu.Select(x => "1:" + Math.Round(x / _c.HeSoGiay)))}; vẽ 1:{_to.TyLeIn} và tách sang nhiều tờ.");
             _to.CanTach = canTach;
+            _to.Hinh = HinhCuaTo;
             _g = new ToGiay(_to, _c);
 
             var hop = HopNha;
@@ -324,7 +334,7 @@ namespace NhaXuong.Drawing.BanVe
             foreach (var c in _m.Cot.Where(c => loc == null || loc(c)))
             {
                 double goc = c.Loai == LoaiCot.Hoi ? 90 : 0;
-                _to.Them(new ChenKhoi { Lop = "KT-COT", TenKhoi = TenKhoi(K.LoaiKhung, c.Loai), ViTri = new Diem(c.X, c.Y), Goc = goc });
+                _to.Them(new ChenKhoi { Lop = "KT-COT", TenKhoi = TenKhoi(K.LoaiKhung, c.Loai), ViTri = new Diem(c.X, c.Y), Goc = goc, DoiTuong = c });
                 if (!coMa) continue;
 
                 // Mã cột đặt về phía trong nhà để không lấn vùng kích thước.
@@ -502,7 +512,7 @@ namespace NhaXuong.Drawing.BanVe
 
         protected void VeTieuDe(double xGiay, double yGiay)
         {
-            _g.TenHinh(TieuDeTo, "TỶ LỆ 1:" + _to.TyLeIn, xGiay, yGiay, _c.CoChu.TenBanVe, _c.CoChu.TyLe, NhomTieuDeHinh);
+            _g.TenHinh(TieuDeTo, _tc.Gon ? "" : "TỶ LỆ 1:" + _to.TyLeIn, xGiay, yGiay, _c.CoChu.TenBanVe, _c.CoChu.TyLe, NhomTieuDeHinh);
             _to.ViTriTieuDe = new Diem(xGiay, yGiay);
         }
 

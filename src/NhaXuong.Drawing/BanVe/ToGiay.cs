@@ -236,6 +236,12 @@ namespace NhaXuong.Drawing.BanVe
             return new Hop(o.XMin + 2, o.YMin + yGc + 2, o.XMax - 2, o.YMax - 7);
         }
 
+        /// <summary>Logo NT tô đặc, cao <paramref name="cao"/> mm giấy, gốc ở góc dưới trái.</summary>
+        public void VeLogoNt(string lop, double x, double y, double cao)
+        {
+            foreach (var m in LogoNt.Manh) _to.Them(new ToMau(lop, m.Select(d => P(x + d.X * cao, y + d.Y * cao)), MauToMau.Dac));
+        }
+
         private string _giaiDoan = "";
 
         private void VeO(OKhungTen o, double x0, double y0, NoiDungKhungTen nd)
@@ -259,6 +265,27 @@ namespace NhaXuong.Drawing.BanVe
                 string kieuGt = o.Dam ? "NX_TIEUDE" : "NX_CHU";
                 switch (o.Kieu)
                 {
+                    case "CongTy" when kt.CongTy.VeLogoNt:
+                    {
+                        // Ô cao: logo trên, số điện thoại dưới. Ô dẹt (khung tên ngang): logo bên trái số điện thoại.
+                        string sdt = kt.CongTy.DongDienThoai;
+                        double tren = y + o.Cao - 1.5;
+                        if (!string.IsNullOrEmpty(o.Nhan)) { Chu(o.Nhan, x + 2, y + o.Cao - 1.2 - chMin, chMin, vaiTro: VaiTroChu.KhungTen); tren -= chMin + 1.2; }
+                        double ch = VuaRong(sdt, o.Rong - 4, o.CoChu, chMin, true), giua = x + o.Rong / 2;
+                        if (o.Rong > 6 * o.Cao)
+                        {
+                            double hl = tren - y - 1.5, wl = hl * LogoNt.TyLe, wc = DoDacChu.ChieuRong(sdt, ch, true), trai = giua - (wl + 5 + wc) / 2;
+                            VeLogoNt(L, trai, y + 1.5, hl);
+                            Chu(sdt, trai + wl + 5, y + 1.5 + hl / 2, ch, CanLe.TraiGiua, "NX_TIEUDE", VaiTroChu.KhungTen);
+                        }
+                        else
+                        {
+                            double day = y + 2 + ch * 1.9, hl = Math.Min(tren - day, (o.Rong - 8) / LogoNt.TyLe);
+                            VeLogoNt(L, giua - hl * LogoNt.TyLe / 2, day, hl);
+                            Chu(sdt, giua, y + 2, ch, CanLe.GiuaDuoi, "NX_TIEUDE", VaiTroChu.KhungTen);
+                        }
+                        break;
+                    }
                     case "CongTy":
                         if (!string.IsNullOrEmpty(o.Nhan))
                         {
@@ -312,7 +339,9 @@ namespace NhaXuong.Drawing.BanVe
                             if (((dong.Count - 1) * DoDacChu.BuocDongBang + 1.95) * ch <= hCon || ch <= chMin) break;
                             ch = Math.Max(chMin, ch - 0.2);
                         }
-                        double buoc = ch * DoDacChu.BuocDongBang, tam = y + 0.5 + hCon / 2 - 0.12 * ch;
+                        // Tên dài nhiều dòng: chụm dòng lại vừa đủ để không chạm mép ô.
+                        double heSo = dong.Count < 2 ? DoDacChu.BuocDongBang : Math.Min(DoDacChu.BuocDongBang, Math.Max(1.5, (hCon / ch - 1.95) / (dong.Count - 1)));
+                        double buoc = ch * heSo, tam = y + 0.5 + hCon / 2 - 0.12 * ch;
                         for (int i = 0; i < dong.Count; i++)
                             Chu(CatChu(dong[i], o.Rong - 2, ch, o.Dam), x + o.Rong / 2, tam + ((dong.Count - 1) / 2.0 - i) * buoc, ch, CanLe.Giua, kieuGt, VaiTroChu.KhungTen);
                         break;
@@ -351,6 +380,7 @@ namespace NhaXuong.Drawing.BanVe
         {
             const string L = "KT-BANG";
             double cb = _c.CoChu.Bang;
+            int n0 = _to.ThucThe.Count;
             double w = cot.Sum(c => c.Rong);
             Chu(tieuDe, x + w / 2, yTren + 2.2, _c.CoChu.TieuDeBang, CanLe.GiuaDuoi, "NX_TIEUDE", VaiTroChu.Bang);
 
@@ -385,6 +415,7 @@ namespace NhaXuong.Drawing.BanVe
                 }
                 y = yb;
             }
+            for (int i = n0; i < _to.ThucThe.Count; i++) _to.ThucThe[i].ThuocBang = true;
             return tong + 6;
         }
 

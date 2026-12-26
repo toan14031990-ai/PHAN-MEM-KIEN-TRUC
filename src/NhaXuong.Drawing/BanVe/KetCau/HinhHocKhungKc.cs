@@ -121,6 +121,10 @@ namespace NhaXuong.Drawing.BanVe.KetCau
         public ChanCotKc ChanCot => KC.LoaiMong.Where(t => t.ChanCot != null).OrderByDescending(t => t.NTinhToan).Select(t => t.ChanCot!).FirstOrDefault()
             ?? new ChanCotKc { LienKet = KC.ChanCot, BanDeX = KC.CotBien.B + 150, BanDeY = KC.CotBien.H + 200, BanDeDay = 20, SoBuLong = 4, DuongKinh = 24, ChieuDaiNeo = 600, BuLong = new() { (-60, -(KC.CotBien.H / 2 + 50)), (60, -(KC.CotBien.H / 2 + 50)), (-60, KC.CotBien.H / 2 + 50), (60, KC.CotBien.H / 2 + 50) } };
 
+        /// <summary>Chân cột (bản đế, bu lông neo) của đúng tiết diện cột: cột biên và cột giữa có thể khác bản đế.</summary>
+        public ChanCotKc ChanCotCua(TietDienKc td) => KC.LoaiMong.Where(t => t.ChanCot != null && Math.Abs(t.CotBy - td.H) < 1 && Math.Abs(t.CotBx - td.B) < 1).OrderByDescending(t => t.NTinhToan).Select(t => t.ChanCot!).FirstOrDefault() ?? ChanCot;
+        public double ZChanCotCua(TietDienKc td) => KC.ZMatMong + Vua + ChanCotCua(td).BanDeDay;
+
         public const double Vua = 50; // vữa không co ngót dưới bản đế
         public double ZChanCot => KC.ZMatMong + Vua + ChanCot.BanDeDay;
 
@@ -298,12 +302,12 @@ namespace NhaXuong.Drawing.BanVe.KetCau
                 if (cu != null) { cu.Ma.Add(ma); return; }
                 ck.Ma.Add(ma); ds.Add(ck);
             }
-            var cc = ChanCot;
             string blLK(double kep) => CauTaoLienKetKc.TenBuLong(D, CauTaoLienKetKc.ChieuDaiBuLong(kep, D));
             for (int i = 0; i < Cots.Count; i++)
             {
                 var c = Cots[i]; var td = c.Td;
-                double z0 = ZChanCot;
+                var cc = ChanCotCua(td);
+                double z0 = ZChanCotCua(td);
                 double lMax = Math.Max(Mai.Zt(c.Trai), Math.Max(Mai.Zt(c.Phai), Mai.Zt(c.Y))) - z0 - 12;
                 var ck = new CauKienGC { Loai = "CỘT", Cot = c, TietDien = td.Ten, Dai = Mai.Zt(c.Y) - z0 };
                 int loTrai = i > 0 ? 2 * LienKetCotKeo(c, -1).Hang.Count : 0, loPhai = i < Cots.Count - 1 ? 2 * LienKetCotKeo(c, 1).Hang.Count : 0;
@@ -316,7 +320,9 @@ namespace NhaXuong.Drawing.BanVe.KetCau
                 ck.Tam.Add(new TamGC("5", "Bản đầu cột", 12, td.B, Math.Round(td.H / CosOf(Doc(c.Y, 1)) + 10), 1));
                 int nSuon = SuonCotZ(c).Count;
                 if (nSuon > 0) ck.Tam.Add(new TamGC("6", "Sườn cột (2 phía bụng)", 12, Math.Round((td.B - td.Tw) / 2 - 5), td.H - 2 * td.Tf, 2 * nSuon) { Vat = 20 });
-                if (cc.CoSuonDe) ck.Tam.Add(new TamGC("7", "Sườn đế", 12, Math.Round((cc.BanDeY - td.H) / 2), 250, 2) { Vat = 20 });
+                if (cc.CoSuonDe) ck.Tam.Add(new TamGC("7", "Sườn đế", cc.SuonDay, Math.Round((cc.BanDeH - td.H) / 2), cc.SuonCao, 2 * cc.SuonNgang.Count) { Vat = 20 });
+                if (cc.SoSuonBung > 0) ck.Tam.Add(new TamGC("7a", "Sườn bụng chân cột", cc.SuonDay, Math.Round((cc.BanDeB - td.Tw) / 2), cc.SuonCao, 2 * cc.SoSuonBung) { Vat = 20 });
+                if (cc.CoChot) ck.Tam.Add(new TamGC("7b", "Chốt chịu cắt dưới bản đế", cc.ChotDay, cc.ChotRong, cc.ChotCao, 1));
                 foreach (var v in Khung.Vai.Where(v => Math.Abs(v.YCot - c.Y) < 1))
                 {
                     double bd = KC.DamCauTruc?.B ?? 300, yr = Math.Abs(v.YRay - v.YCot) - td.H / 2;
@@ -326,7 +332,7 @@ namespace NhaXuong.Drawing.BanVe.KetCau
                     ck.Tam.Add(new TamGC("9", "Cánh trên vai", 12, td.B, v.ConSon, 1, 4, 22, "lỗ ô van 22x40") { Lo = loVai, OVan = 40 });
                     ck.Tam.Add(new TamGC("10", "Sườn đầu vai", 12, Math.Round((td.B - 12) / 2 - 5), Math.Round(v.ChieuCao * 0.5 - 24), 2) { Vat = 20 });
                 }
-                ck.BuLong.Add(new BuLongGC("Chân cột – móng", $"M{cc.DuongKinh:0} L={cc.ChieuDaiNeo:0}", cc.SoBuLong, QC.MacBuLong));
+                ck.BuLong.Add(new BuLongGC("Chân cột – móng", $"M{cc.DuongKinh:0} L={cc.DaiThanhNeo:0}", cc.SoBuLong, QC.MacBuLong));
                 ck.ChuKy = $"C|{td.Ten}|{Math.Round(ck.Dai / 5)}|{Math.Min(loTrai, loPhai)}|{Math.Max(loTrai, loPhai)}|{nSuon}|{Khung.Vai.Count(v => Math.Abs(v.YCot - c.Y) < 1)}|{string.Join(",", damTrai.Concat(damPhai).Select(d => Math.Round(d.ZTren)).Distinct().OrderBy(z => z))}";
                 Them(ck, $"C-{c.Truc}");
             }
@@ -363,6 +369,13 @@ namespace NhaXuong.Drawing.BanVe.KetCau
                             ck.Tam.Add(new TamGC((so++).ToString(), $"Bản bích đầu {ten} ({(loai == LoaiDau.Noc ? "đỉnh nóc" : "nối kèo")})", TBich, wB, Math.Round(hp), 1, n, D + 2) { Lo = LoBich(yLo, Math.Round(hp)) });
                             if (ten == "phải") ck.BuLong.Add(new BuLongGC($"Đầu phải – {(loai == LoaiDau.Noc ? "đỉnh nóc" : "nối kèo")}", blLK(2 * TBich), n, QC.MacBuLongLienKet));
                         }
+                    }
+                    // Sườn bản bích: tam giác dưới cánh dưới, hai phía bụng, mỗi bản bích kéo dài
+                    int nBich = new[] { d.DauTrai, d.DauPhai }.Count(x => x is LoaiDau.Cot or LoaiDau.Noc or LoaiDau.Noi);
+                    if (nBich > 0)
+                    {
+                        double hS = CauTaoLienKetKc.KeoDaiDuoi - 15;
+                        ck.Tam.Add(new TamGC((so++).ToString(), "Sườn bản bích (tam giác)", CauTaoLienKetKc.SuonBanBichDay, Math.Round(hS), Math.Round(1.5 * hS), 2 * nBich) { Vat = 15 });
                     }
                     int nSb = Cots.SelectMany(c => new[] { c.Trai - KC.NachDai, c.Phai + KC.NachDai }).Count(y => KC.NachDai > 0 && KC.Nach.H > KC.Keo.H + 0.5 && y > d.Y0 + 1 && y < d.Y1 - 1);
                     if (nSb > 0) ck.Tam.Add(new TamGC((so++).ToString(), "Sườn bụng cuối nách", 10, Math.Round((k.B - k.Tw) / 2 - 5), Math.Round(k.H - 2 * k.Tf), 2 * nSb) { Vat = 20 });
@@ -463,6 +476,11 @@ namespace NhaXuong.Drawing.BanVe.KetCau
                 if (nHoi > 0) ds.Add(new("Đầu cột hồi – kèo hồi", "M16x50", 2 * nHoi, lk, $"2 × {nHoi} cột hồi (lỗ ô van)"));
             }
             if (nXg > 0) ds.Add(new("Xà gồ mái – bản mã", "M12x35", 2 * nXg * nk, "cấp bền 4.6", $"2 × {nXg} hàng {kh}"));
+            foreach (var g in KC.NocGio.Where(n => n.X.Count > 0).SelectMany(n => n.BuLong.Select(b => (N: n, B: b))).GroupBy(x => (x.B.Ten, x.B.QuyCach)))
+                ds.Add(new($"Nóc gió: {char.ToLowerInvariant(g.Key.Ten[0])}{g.Key.Ten.Substring(1)}", g.Key.QuyCach, g.Sum(x => x.B.SoMotKhung * x.N.X.Count), g.First().B.CapBen, $"{g.First().B.DienGiai} × {g.Sum(x => x.N.X.Count)} khung"));
+            if (KC.ChanMai is { TruDs.Count: > 0 } cm)
+                foreach (var b in cm.BuLong.Where(b => b.SoMotKhung > 0))
+                    ds.Add(new($"Tường chắn mái: {char.ToLowerInvariant(b.Ten[0])}{b.Ten.Substring(1)}", b.QuyCach, b.SoMotKhung * cm.TruDs.Count, b.CapBen, $"{b.SoMotKhung} × {cm.TruDs.Count} trụ"));
             int nXgt = 0;
             foreach (var x in KC.XaGoTuongDs)
                 nXgt += KC.Cot.Select(c => x.DocNha ? (c.Cot.TrucDoc == x.Mat && c.Cot.Loai != Core.CauHinh.LoaiCot.Hoi ? c.Cot.X : double.NaN) : (c.Cot.TrucNgang == x.Mat ? c.Cot.Y : double.NaN))
@@ -481,7 +499,9 @@ namespace NhaXuong.Drawing.BanVe.KetCau
             Giang("Giằng cột", KC.GiangCotDs);
             Giang("Giằng mái", KC.GiangMaiDs);
             if (KC.ThanhChongDs.Count > 0) ds.Add(new("Thanh chống đỉnh cột / nóc", "M16x45", KC.ThanhChongDs.Count * 2 * BuLongThanhChongMoiDau, lk, $"{KC.ThanhChongDs.Count} thanh × 2 đầu × {BuLongThanhChongMoiDau}"));
-            if (KC.DamSanPhu.Count > 0) ds.Add(new("Dầm phụ sàn – dầm chính", "M16x45", KC.DamSanPhu.Count * 2 * BuLongDamPhu, lk, $"{KC.DamSanPhu.Count} dầm × 2 đầu × {BuLongDamPhu}"));
+            // Khung BTCT: dầm sàn đổ liền khối, cột nối thép chờ của cổ móng, không có bu lông.
+            bool khungThep = KC.VatLieuKhung == VatLieuKc.Thep;
+            if (khungThep && KC.DamSanPhu.Count > 0) ds.Add(new("Dầm phụ sàn – dầm chính", "M16x45", KC.DamSanPhu.Count * 2 * BuLongDamPhu, lk, $"{KC.DamSanPhu.Count} dầm × 2 đầu × {BuLongDamPhu}"));
             if (KC.DamCauTrucDs.Count > 0) ds.Add(new("Dầm cầu trục – vai cột", "M20x60", KC.DamCauTrucDs.Count * 4, lk, $"{KC.DamCauTrucDs.Count} dầm × 2 đầu × 2 (lỗ ô van)"));
             // Bu lông neo: theo từng loại móng (khớp bảng thép hình), chiều dài toàn bộ = neo + 150 phần ren trên bản đế
             var lm = KC.LoaiMong.Where(t => t.ChanCot != null).ToList();
@@ -490,12 +510,12 @@ namespace NhaXuong.Drawing.BanVe.KetCau
                 {
                     var c = t.ChanCot!;
                     int sl = t.SoLuong * t.CotTren.Count;
-                    ds.Add(new($"Bu lông neo chân cột ({t.Ma})", $"M{c.DuongKinh:0} L={c.ChieuDaiNeo + 150:0}", sl * c.SoBuLong, QC.MacBuLong, $"{sl} chân cột × {c.SoBuLong}"));
+                    ds.Add(new($"Bu lông neo chân cột ({t.Ma})", $"M{c.DuongKinh:0} L={c.DaiThanhNeo:0}", sl * c.SoBuLong, QC.MacBuLong, $"{sl} chân cột × {c.SoBuLong}"));
                 }
-            else
+            else if (khungThep)
             {
                 var cc = ChanCot;
-                ds.Add(new("Bu lông neo chân cột", $"M{cc.DuongKinh:0} L={cc.ChieuDaiNeo + 150:0}", KC.Cot.Count * cc.SoBuLong, QC.MacBuLong, $"{KC.Cot.Count} cột × {cc.SoBuLong}"));
+                ds.Add(new("Bu lông neo chân cột", $"M{cc.DuongKinh:0} L={cc.DaiThanhNeo:0}", KC.Cot.Count * cc.SoBuLong, QC.MacBuLong, $"{KC.Cot.Count} cột × {cc.SoBuLong}"));
             }
             return ds;
         }

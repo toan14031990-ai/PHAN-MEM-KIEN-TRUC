@@ -106,7 +106,8 @@ namespace NhaXuong.Tests
         public void RaSoat_TangTren_CoTn01VaTn06()
         {
             var kq = RaSoatTieuChuan.Chay(M);
-            Assert.Empty(kq.Loi);
+            // Nhà bậc IV, 3 tầng, sàn lớn hơn 1400 m²: chỉ vượt diện tích khoang cháy (Bảng H.9), thoát nạn đạt.
+            Assert.All(kq.Loi, x => Assert.Equal("PC-01", x.Ma)); Assert.NotEmpty(kq.Loi);
             foreach (var t in new[] { "Tầng 2", "Tầng 3" })
             {
                 Assert.Contains(kq.Muc, x => x.Ma == "TN-01" && x.Tang == t && x.KetLuan == KetLuan.Dat);
@@ -209,10 +210,14 @@ namespace NhaXuong.Tests
         }
             /// <summary>Xưởng 3 tầng 90 × 150 m, cột cao 19 m, 6 nhịp: hồ sơ KC (khổ hồ sơ có dải khung tên) không hình nào tràn sang bảng,
         /// tờ chi tiết cột vẫn vừa (mặt đứng cột cắt ngắn từng đoạn giữa các tầng).</summary>
-        [Fact]
-        public void HoSoKetCau_90x150_TuKiemTraSach()
+        [Theory]
+        [InlineData(DangMai.NhieuNhipMangXoiGiua)]
+        [InlineData(DangMai.HaiMaiDoc)] // một nóc: mỗi hàng cột cao một khác, tờ hệ giằng cột tách làm hai
+        public void HoSoKetCau_90x150_TuKiemTraSach(DangMai dang)
         {
-            var m = Dung(DocGhiMoHinh.DocTep(Path.Combine(TroGiup.ThuMucMau, "mau5_thep_3tang_90x150.json")).CongTrinh!);
+            var ct = DocGhiMoHinh.DocTep(Path.Combine(TroGiup.ThuMucMau, "mau5_thep_3tang_90x150.json")).CongTrinh!;
+            ((ct.KienTruc ??= new KienTruc()).Mai ??= new MaiKhaiBaoKt()).Dang = dang;
+            var m = Dung(ct);
             var c = ChuanBanVe.MacDinh();
             var xep = new NhaXuong.Drawing.HoSo.XepHoSo(m, c, NhaXuong.Drawing.CauHinh.CauHinhHoSo.MacDinhKetCau(), null, "01/01/2027", ketCau: true);
             var bo = xep.Tao();

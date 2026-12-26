@@ -168,7 +168,7 @@ namespace NhaXuong.Tests
         {
             var kq = DungTuThongSo.Dung(new ThongSoNhanh { BeRong = 60000, ChieuDai = 90000 });
             // Bề rộng 60 m tính phủ bì tường: trục biên lùi vào 200.
-            Assert.Equal(new List<double> { 29800, 29800 }, kq.CongTrinh.KhoiNha.Nhip);
+            Assert.Equal(new List<double> { 29780, 29780 }, kq.CongTrinh.KhoiNha.Nhip);
             Assert.Contains("nhip", kq.OMacDinh);
             Assert.Contains("caoDoDinhCot", kq.OMacDinh);
             Assert.Contains("loaiKhung", kq.OMacDinh);
@@ -204,7 +204,7 @@ namespace NhaXuong.Tests
                 // Đỉnh ray đã tự chọn đạt khe hở cầu trục; văn phòng không cao quá đỉnh cột; giằng đủ.
                 Assert.DoesNotContain(dung.ThongBao, t => t.MucDo == MucDo.CanhBao && (t.DuongDan.StartsWith("cauTruc[") || t.DuongDan.StartsWith("khoiVanPhong") || t.DuongDan == "ketCau.khoangGiang"));
                 Assert.Equal(m.ThongSo.SucNangCauTruc > 0, kq.CongTrinh.CauTruc.Count > 0);
-                Assert.Equal(m.ThongSo.SoTangVanPhong > 0, kq.CongTrinh.KhoiVanPhong != null);
+                Assert.Equal(m.ThongSo.SoTangVanPhong > 0, kq.CongTrinh.KhoiVanPhong != null || kq.CongTrinh.KienTruc!.VanPhongTang != null);
             }
         }
 
@@ -228,7 +228,7 @@ namespace NhaXuong.Tests
             // Nhập bề rộng khác thì bỏ nhịp của mẫu để chia lại.
             var ts2 = mau.ThongSo.GhepVoi(DocMoTa.Doc("rộng 48m").ThongSo);
             Assert.Null(ts2.Nhip);
-            Assert.Equal(new List<double> { 23800, 23800 }, DungTuThongSo.Dung(ts2).CongTrinh.KhoiNha.Nhip);
+            Assert.Equal(new List<double> { 23780, 23780 }, DungTuThongSo.Dung(ts2).CongTrinh.KhoiNha.Nhip);
         }
 
         [Fact]

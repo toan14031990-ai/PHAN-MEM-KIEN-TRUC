@@ -91,6 +91,17 @@ namespace NhaXuong.Core.KetCau
                 var td = g.First().TietDien; var t = ThepTinh("COT-" + g.Key, KhoaCot(g.First().Cot.Loai), ThepCot(td.B, td.H, q));
                 if (t.DaTinh) t.HamLuong = (2 * t.SoThanhCanhB + 2 * t.SoThanhCanhH - 4) * DienTich(t.PhiCot) / (td.B * td.H);
                 _m.ThepTietDien["COT-" + g.Key] = t;
+                if (_m.NhieuTang && !Thep && g.First().Cot.Loai != LoaiCot.VanPhong)
+                {
+                    // Khung nhiều tầng đổ toàn khối: thép cột cắt theo từng tầng, nối chồng 30Φ trên mặt sàn.
+                    foreach (var d in _m.DoanCotTheoTang(g.First()))
+                    {
+                        double lt = d.Dai + 30 * t.PhiCot + (d.Tang == 1 ? 500 : 0);
+                        Them($"Cột {g.Key} {td.Ten} tầng {d.Tang}", "1", t.PhiCot, lt, 2 * t.SoThanhCanhB + 2 * t.SoThanhCanhH - 4, g.Count(), d.Tang == 1 ? "chờ từ móng, nối chồng 30Φ" : "nối chồng 30Φ");
+                        Them($"Cột {g.Key} {td.Ten} tầng {d.Tang}", "2", t.PhiDai, ChieuDaiDai(td.B, td.H, t.LopBaoVe, t.PhiDai), SoDai(d.Dai, t), g.Count(), "đai kín móc 135°");
+                    }
+                    continue;
+                }
                 double l = g.Max(c => c.ChieuDai) + 30 * t.PhiCot + 500;
                 Them($"Cột {g.Key} {td.Ten}", "1", t.PhiCot, l, 2 * t.SoThanhCanhB + 2 * t.SoThanhCanhH - 4, g.Count(), "thẳng, neo vào móng 30Φ");
                 Them($"Cột {g.Key} {td.Ten}", "2", t.PhiDai, ChieuDaiDai(td.B, td.H, t.LopBaoVe, t.PhiDai), SoDai(l, t), g.Count(), "đai kín móc 135°");
@@ -106,6 +117,7 @@ namespace NhaXuong.Core.KetCau
                 Them($"Dầm mái {_m.Keo.Ten}", "2", t.PhiTren, l + 60 * t.PhiTren, t.SoThanhTren, _m.KhungNgang.Count, "thớ trên");
                 Them($"Dầm mái {_m.Keo.Ten}", "3", t.PhiDai, ChieuDaiDai(_m.Keo.B, _m.Keo.H, t.LopBaoVe, t.PhiDai), SoDai(l, t), _m.KhungNgang.Count, "đai kín");
             }
+            if (_m.NhieuTang && !Thep) CotThepSanXuong(q, Them, ChieuDaiDai);
             // Dầm văn phòng
             if (_m.DamVanPhong.Count > 0)
             {
@@ -177,6 +189,45 @@ namespace NhaXuong.Core.KetCau
             }
         }
 
+        /// <summary>Khung BTCT nhiều tầng: thép dầm sàn chính, dầm sàn phụ và bản sàn từng tầng. Hai thanh góc lớp trên chạy suốt,
+        /// các thanh gối còn lại cắt ở 1/3 nhịp mỗi bên; lưới dưới chạy suốt, thép gối của sàn vươn 1/4 nhịp hai bên dầm phụ.</summary>
+        private void CotThepSanXuong(QuyTacCotThep q, Action<string, string, double, double, int, int, string> them, Func<double, double, double, double, double> daiDai)
+        {
+            foreach (var (ds, td, khoa, khoaKb, ten) in new[] { (_m.DamSanChinh, _m.DamChinhSan, "DCS", "damChinhSan", "dầm chính"), (_m.DamSanPhu, _m.DamPhuSan, "DPS", "damPhuSan", "dầm phụ") })
+            {
+                if (ds.Count == 0 || td.H <= 0) continue;
+                var t = ThepTinh(khoa, khoaKb, ThepDam(td.B, td.H, q));
+                _m.ThepTietDien[khoa] = t;
+                foreach (var g in ds.GroupBy(d => (d.Tang, L: Math.Round(d.ChieuDai / 100) * 100)).OrderBy(g => g.Key.Tang).ThenByDescending(g => g.Key.L))
+                {
+                    double l = g.Key.L; string ck = $"Dầm sàn tầng {g.Key.Tang} – {ten} {td.Ten} L={l / 1000:0.#}m";
+                    them(ck, "1", t.PhiDuoi, l + 30 * t.PhiDuoi, t.SoThanhDuoi, g.Count(), "thớ dưới, nối tại gối 30Φ");
+                    them(ck, "2", t.PhiTren, l + 30 * t.PhiTren, Math.Min(2, t.SoThanhTren), g.Count(), "thớ trên chạy suốt, nối giữa nhịp 30Φ");
+                    them(ck, "3", t.PhiTren, 2 * l / 3, t.SoThanhTren - 2, g.Count(), "thép gối, cắt 1/3 nhịp mỗi bên");
+                    them(ck, "4", t.PhiDai, daiDai(td.B, td.H, t.LopBaoVe, t.PhiDai) * Math.Max(2, t.SoNhanhDai) / 2, 2 * (int)Math.Ceiling(l / 3 / t.BuocDaiDau) + (int)Math.Ceiling(l / 3 / t.BuocDaiGiua) + 1, g.Count(), "đai kín, dày ở 1/3 nhịp mỗi đầu");
+                }
+            }
+            var sd = _kb.SanXuong?.ThepSanDuoi; var st = _kb.SanXuong?.ThepSanTren;
+            bool daTinh = sd is { Phi: > 0, Buoc: > 0 } && st is { Phi: > 0, Buoc: > 0 };
+            _m.ThepSanXuong = daTinh ? (sd!.Phi, sd.Buoc, st!.Phi, st.Buoc, true) : (q.SanPhi, q.SanBuoc, q.SanPhi, q.SanBuoc, false);
+            var s = _m.ThepSanXuong;
+            foreach (var g in _m.OSanXuong.GroupBy(o => o.Tang).OrderBy(g => g.Key))
+            {
+                // Quy về mét dài thanh trên 1 m² sàn: thép chịu lực theo phương ngang nhà (bản gác lên dầm phụ), thép phân bố dọc nhà theo cấu hình.
+                double dt = g.Sum(o => (o.X1 - o.X0) * (o.Y1 - o.Y0)) / 1e6;
+                string ck = $"Sàn tầng {g.Key} dày {_m.SanXuongDay:0}{(daTinh ? " (đã tính)" : "")}";
+                void Luoi(string so, double phi, double buoc, double tyLe, string mt)
+                {
+                    double tong = dt * 1000 / buoc * tyLe * 1.05; // m, kể nối chồng 5 %
+                    them(ck, so, phi, 11700, (int)Math.Ceiling(tong / 11.7), 1, mt + ", thanh 11,7 m cắt theo ô");
+                }
+                Luoi("1", s.PhiDuoi, s.BuocDuoi, 1, $"lớp dưới Φ{s.PhiDuoi:0}a{s.BuocDuoi:0} ngang nhà");
+                Luoi("2", q.SanPhi, q.SanBuoc, 1, $"phân bố lớp dưới Φ{q.SanPhi:0}a{q.SanBuoc:0} dọc nhà");
+                Luoi("3", s.PhiTren, s.BuocTren, 0.5, $"thép gối Φ{s.PhiTren:0}a{s.BuocTren:0}, vươn 1/4 nhịp hai bên dầm phụ");
+                Luoi("4", q.SanPhi, q.SanBuoc, 0.5, $"phân bố giữ thép gối Φ{q.SanPhi:0}a{q.SanBuoc:0}");
+            }
+        }
+
         private static double DoDai(KhungNgangKc k, ThanhKhung t)
         {
             var a = k.TimNut(t.NutDau); var b = k.TimNut(t.NutCuoi);
@@ -231,6 +282,10 @@ namespace NhaXuong.Core.KetCau
             if (_m.GiangMaiDs.Count > 0) ds.Add(new DongThepHinh("Mái", "Giằng mái", _m.GiangMai.Ten, _m.GiangMaiDs.Count, Math.Round(_m.GiangMaiDs.Average(x => x.ChieuDai)), _m.GiangMai.KgM));
             foreach (var g in _m.ThanhChongDs.GroupBy(x => x.Loai))
                 ds.Add(new DongThepHinh("Mái", Viet(g.Key.ToLowerInvariant()), _m.ThanhChong.Ten, g.Count(), Math.Round(g.Average(x => x.ChieuDai)), _m.ThanhChong.KgM));
+            // Các nóc gió giống nhau (nhà nhiều nóc) gộp một dòng.
+            foreach (var g in _m.NocGio.SelectMany(n => n.ThongKe()).GroupBy(d => (d.CauKien, d.TietDien, L: d.SoLuong == 1 ? 0 : d.DaiMotCk)))
+                ds.Add(g.Key.L == 0 ? g.First() with { DaiMotCk = g.Sum(d => d.DaiMotCk) } : g.First() with { SoLuong = g.Sum(d => d.SoLuong) });
+            if (_m.ChanMai != null) ds.AddRange(_m.ChanMai.ThongKe());
             ds.Add(new DongThepHinh("Tường", "Xà gồ tường (ΣL)", _m.XaGoTuong.Ten, 1, _m.XaGoTuongDs.Sum(x => x.S1 - x.S0), _m.XaGoTuong.KgM));
             foreach (var g in _m.GiangCotDs.GroupBy(x => x.TietDien.Ten))
                 ds.Add(new DongThepHinh("Tường", "Giằng cột", g.Key, g.Count(), Math.Round(g.Average(x => x.ChieuDai)), g.First().TietDien.KgM));
@@ -239,7 +294,11 @@ namespace NhaXuong.Core.KetCau
                 var c = t.ChanCot!;
                 int sl = t.SoLuong * t.CotTren.Count;
                 ds.Add(new DongThepHinh("Chân cột", $"Bản đế ({t.Ma})", $"PL{c.BanDeDay:0}x{c.BanDeX:0}x{c.BanDeY:0}", sl, 1000, c.BanDeX * c.BanDeY * c.BanDeDay * 7.85e-6));
-                ds.Add(new DongThepHinh("Chân cột", $"Bu lông neo ({t.Ma})", $"M{c.DuongKinh:0} L={c.ChieuDaiNeo + 150:0}", sl * c.SoBuLong, c.ChieuDaiNeo + 150, 0.00617 * c.DuongKinh * c.DuongKinh));
+                double vuon = Math.Max(0, (c.BanDeH - (c.Xoay ? t.CotBx : t.CotBy)) / 2);
+                if (c.SuonNgang.Count > 0 && vuon > 0) ds.Add(new DongThepHinh("Chân cột", $"Sườn đế ({t.Ma})", $"PL{c.SuonDay:0}x{vuon:0}x{c.SuonCao:0}", sl * 2 * c.SuonNgang.Count, 1000, vuon * c.SuonCao * c.SuonDay * 7.85e-6));
+                if (c.SoSuonBung > 0) ds.Add(new DongThepHinh("Chân cột", $"Sườn bụng chân cột ({t.Ma})", $"PL{c.SuonDay:0}x{c.BanDeB / 2:0}x{c.SuonCao:0}", sl * 2 * c.SoSuonBung, 1000, c.BanDeB / 2 * c.SuonCao * c.SuonDay * 7.85e-6));
+                if (c.CoChot) ds.Add(new DongThepHinh("Chân cột", $"Chốt chịu cắt ({t.Ma})", $"PL{c.ChotDay:0}x{c.ChotRong:0}x{c.ChotCao:0}", sl, 1000, c.ChotRong * c.ChotCao * c.ChotDay * 7.85e-6));
+                ds.Add(new DongThepHinh("Chân cột", $"Bu lông neo ({t.Ma})", $"M{c.DuongKinh:0} L={c.DaiThanhNeo:0}", sl * c.SoBuLong, c.DaiThanhNeo, 0.00617 * c.DuongKinh * c.DuongKinh));
             }
         }
 

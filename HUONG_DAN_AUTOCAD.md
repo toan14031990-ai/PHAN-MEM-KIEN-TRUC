@@ -1,4 +1,4 @@
-# Plugin AutoCAD NHÀ XƯỞNG – hướng dẫn build, cài đặt, sử dụng (mốc 13)
+# Plugin AutoCAD ARCHITECTURAL DESIGN - NT – hướng dẫn build, cài đặt, sử dụng (mốc 13)
 
 Lệnh **NHAXUONG** trong AutoCAD mở hộp thoại nhập liệu tiếng Việt, rồi vẽ thẳng **bộ hồ sơ kiến trúc** (và tuỳ chọn **bộ kết cấu**)
 vào bản vẽ đang mở: hình ở model space đúng kích thước thật, mỗi tờ một layout khổ giấy thật có khung tên và viewport đúng tỷ lệ.
@@ -36,7 +36,7 @@ Kết quả:
 
 ```
 dist\NhaXuong.bundle\PackageContents.xml          gói tự nạp (Autoloader) cho R25.0–R26.0
-dist\NhaXuong.bundle\Contents\NhaXuong.AutoCAD.dll   plugin + thư viện (Core, Drawing, Structural, UngDung, GiaoDien, netDxf, PDFsharp…)
+dist\NhaXuong.bundle\Contents\<bản>\R21 | R25\NhaXuong.AutoCAD.dll   plugin + thư viện (Core, Drawing, Structural, UngDung, GiaoDien, netDxf, PDFsharp…)
 dist\NhaXuongHopThoai\NhaXuongHopThoai.exe        hộp thoại chạy độc lập (không cần AutoCAD), xuất bộ DXF
 ```
 
@@ -52,20 +52,65 @@ Gói **không** chứa DLL của AutoCAD (chỉ tham chiếu khi biên dịch).
 .\caidat.ps1 -GoBo              # gỡ
 ```
 
-Mở AutoCAD: dòng lệnh in *"NHÀ XƯỞNG đã nạp…"*. Cài cho người dùng hiện tại thì lần đầu AutoCAD có thể hỏi về tệp chưa tin cậy
+Mở AutoCAD: dòng lệnh in *"ARCHITECTURAL DESIGN - NT … đã nạp…"*. Cài cho người dùng hiện tại thì lần đầu AutoCAD có thể hỏi về tệp chưa tin cậy
 (SECURELOAD) – chọn **Always load**. Cài cho mọi người dùng thì thư mục `%ProgramData%\Autodesk\ApplicationPlugins` là thư mục tin cậy sẵn.
 
-Không muốn cài: gõ `NETLOAD` và chọn `dist\NhaXuong.bundle\Contents\NhaXuong.AutoCAD.dll`.
+Không muốn cài: gõ `NETLOAD` và chọn `dist\NhaXuong.bundle\Contents\<bản>\R21\NhaXuong.AutoCAD.dll` (AutoCAD 2025 trở lên: `R25`). Nạp kiểu này thì không tự cập nhật.
+
+### Bộ cài gửi cho người khác và tự cập nhật
+
+Người dùng chỉ cần `NhaXuong_CaiDat.exe` (một tệp, không cần quyền quản trị, không cần .NET SDK): bấm **Cài đặt**, mở AutoCAD, gõ `NHAXUONG`.
+Gỡ trong *Settings → Apps* của Windows.
+
+- Mở AutoCAD là plugin đọc `latest.json` ở <https://github.com/toan14031990-ai/an-update/tree/main/nhaxuong> (sau đó 6 giờ hỏi lại một lần). Có bản mới
+  thì tải ngầm, đối chiếu SHA-256, đặt vào `Contents\<bản mới>` cạnh bản đang chạy. Khi AutoCAD đóng, `PackageContents.xml` được thay để trỏ sang bản
+  mới; lần mở sau chạy bản mới. Tải lỗi hay tệp hỏng thì bản cũ giữ nguyên.
+- Kho `an-update` là kho công khai dùng chung với ANDROMEDA, nên kho mã nguồn để Private vẫn cập nhật được. Ai có đường dẫn cũng tải được bộ cài, nhưng
+  phải đăng nhập mới dùng được.
+- Bộ cài và plugin thêm đúng thư mục `NhaXuong.bundle` vào danh sách tin cậy của AutoCAD (`TRUSTEDPATHS`), để AutoCAD không hỏi lại sau mỗi lần cập nhật.
+- Máy có Revit 2026 thì add-in Revit được cài và cập nhật theo cùng gói (`Contents\<bản>\Revit2026`); máy không có Revit thì bỏ qua. Revit hỏi add-in chưa ký số thì chọn **Always Load**.
+- Bộ cài chưa ký số: Windows có thể hiện *Windows protected your PC*, bấm **More info → Run anyway**.
+
+**Phát hành bản mới** (máy có .NET SDK 8, `ma_ung_dung.txt` ở thư mục gốc, và bản clone của `an-update`):
+
+```powershell
+.\phathanh.ps1 -PhienBan 0.15.0 -GhiChu "Có gì mới" -KhoPhatHanh ..\an-update        # chạy test, đóng gói, chưa đẩy lên
+.\phathanh.ps1 -PhienBan 0.15.0 -GhiChu "Có gì mới" -KhoPhatHanh ..\an-update -Day   # phát hành: các máy bắt đầu nhận bản mới
+```
+
+Máy chỉ nhận bản có số lớn hơn. Lỡ phát hành bản lỗi thì phát hành lại mã cũ với số mới lớn hơn. Bản lỗi tới mức AutoCAD không nạp được plugin thì
+máy đó không tự sửa được, phải chạy lại bộ cài; vì vậy cài thử trên một máy trước khi thêm `-Day`.
 
 ## 4. Sử dụng
 
 | Lệnh | Việc |
 |---|---|
 | `NHAXUONG` | Hộp thoại → vẽ bộ bản vẽ vào bản vẽ đang mở |
+| `NHAXUONG_TAIKHOAN` | Xem tài khoản đang dùng, hạn dùng, đăng xuất |
+| `NHAXUONG_CAPNHAT` | Xem phiên bản đang dùng, hỏi bản mới ngay |
 | `NHAXUONG_DWG` | Hộp thoại → ghi mỗi bộ ra một tệp DWG riêng (không đụng bản vẽ đang mở) |
 | `NHAXUONG_CHUAN` | Chỉ nạp layer, kiểu nét, kiểu chữ, kiểu kích thước theo chuẩn trình bày vào bản vẽ đang mở |
 
+### Đăng nhập
+
+Lần đầu gõ lệnh, phần mềm hỏi đăng nhập bằng tài khoản Google (trang mở bằng Google Chrome; máy chưa có Chrome thì phần mềm hỏi cài hoặc dùng trình duyệt khác), sau đó máy nhớ. Máy chủ và danh sách người dùng chung với
+ANDROMEDA: người mới có 10 ngày dùng thử; gia hạn, khoá từng người ở <https://an-proxy.toan14031990.workers.dev/admin>.
+
+- Khoá có tác dụng trong vòng 1 giờ (AutoCAD đang mở hỏi lại máy chủ mỗi giờ khi gõ lệnh). Mất mạng thì dùng tiếp được tối đa 3 ngày từ lần xác nhận cuối.
+- Phiên lưu ở `%APPDATA%\NhaXuong\tai_khoan.dat`, mã hoá theo tài khoản Windows.
+- Trước khi build phải có `ma_ung_dung.txt` ở thư mục gốc (giá trị `APP_TOKEN` trong `may_chu/wrangler.toml` của kho andromeda). Tệp này không đưa lên kho.
+
 ### Hộp thoại
+
+![Giao diện gọn](mau/ket_qua_moc13/00_giao_dien_gon.png)
+
+Mở lên là **giao diện gọn**: một trang với các số cơ bản của nhà xưởng (kích thước, số tầng, lưới cột, mái, tường, cửa). Ô cửa, ô nhịp để trống thì
+phần mềm tự chọn và ghi cỡ đang dùng bên cạnh. Nút **Thông số đầy đủ…** mở mọi trang mô tả dưới đây, **Về giao diện gọn** để quay lại; số đã nhập giữ nguyên.
+
+Bên phải là **tờ tổng hợp**: mặt bằng, mặt đứng dọc, mặt đứng đầu hồi và mặt cắt ngang trên cùng một tờ. Sửa số ở bên trái là cả bốn hình vẽ lại.
+Nhà nhiều tầng: chọn mặt bằng từng tầng ở ô **Xem trước**; các hình riêng lẻ khác (mặt cắt dọc, mặt bằng mái…) cũng ở đó.
+
+**Tường bao ngoài**: nhập chiều dày × chiều cao phần xây (mặc định 220 × 1100), rồi chọn phía trên là **Tôn** hoặc **Panel** (mặc định panel EPS dày 50).
 
 ![Hộp thoại](mau/ket_qua_moc13/01_mau_mo_ta.png)
 
@@ -88,6 +133,41 @@ Không muốn cài: gõ `NETLOAD` và chọn `dist\NhaXuong.bundle\Contents\NhaX
 Nhấn **Vẽ vào bản vẽ** → chọn điểm đặt (Enter = (0,0) với bản vẽ trống, hoặc bên phải phần đã vẽ) → AutoCAD vẽ, tạo layout
 `KT-01…` (`KC-01…`), in tóm tắt, kết quả tự kiểm tra trình bày, rồi ZOOM E. Bộ kết cấu đặt bên dưới bộ kiến trúc trong model space.
 Phương án và tuỳ chọn được giữ trong phiên AutoCAD: gõ lại NHAXUONG thấy đúng thông số lần trước.
+
+### Dời cửa đi, thang bộ ngay trên khung xem
+
+Trên mặt bằng tầng 1, bấm giữ cửa cuốn, kéo sang gian khác rồi thả. Cửa tự cân giữa hai trục của gian; cửa sổ, mái hiên, ram dốc, mặt đứng,
+mặt cắt vẽ lại theo. Gian không đặt được thì có dòng báo và cửa giữ chỗ cũ. Nút **Trả về chỗ cũ** bỏ mọi chỗ đã kéo.
+
+- **Cửa đi thường**: kéo dọc tường hoặc sang mặt khác. Thả gần giữa gian thì cửa vào đúng giữa hai trục, thả lệch thì cửa đứng ở chỗ thả.
+- **Thang bộ**: kéo cả buồng thang sang gian khác ở hai mặt dọc nhà, trên mặt bằng tầng nào cũng được. Cửa và cửa sổ của thang theo ở mọi tầng.
+  Hai thang quá gần nhau hoặc vượt khoảng cách thoát nạn thì phần mềm vẫn dời và nhắc.
+- **Mặt cắt**: A-A (cắt dọc), B-B (cắt ngang) tự đi qua thang bộ, cửa cuốn. Kéo ký hiệu chữ A, B ở mép ngoài mặt bằng để dời đường cắt;
+  đã dời thì đường cắt đứng ở đó, không tự chạy theo thang nữa. Nút **Thêm mặt cắt**: chọn cắt ngang hay cắt dọc nhà, bấm vào chỗ cần cắt
+  trên mặt bằng; C-C, D-D… hiện ngay trên tờ tổng hợp và có tờ riêng khi xuất. Bấm (không kéo) vào ký hiệu để xem riêng, đổi hướng nhìn, xoá.
+- **Cửa sổ** không kéo được, tự bố trí lại theo cửa và thang.
+
+### Nhập lại bản vẽ đã sửa tay
+
+Sửa mặt bằng, mặt đứng hoặc mặt cắt trong AutoCAD, lưu tệp, mở lại đúng phương án đã dùng để xuất rồi nhấn **Nhập CAD đã sửa tay…**
+và chọn tệp **DWG hoặc DXF**. Phần mềm liệt kê các chỗ sửa đọc được; bỏ dấu chọn chỗ không muốn nhận, nhấn **Áp dụng**. Mọi hình
+vẽ lại từ cùng một mô hình nên mặt bằng, mặt đứng, mặt cắt khớp nhau. **Khối lượng, dự toán, tiến độ, kết cấu cũng tính lại theo bản vẽ đã sửa**
+ở lần xuất sau đó.
+
+- Nhận được: dời, thêm, xoá, đổi kích thước **cửa** (mặt bằng và mặt đứng); dời, thêm, xoá **cột**; **vách ngăn** kẻ thêm, dời, xoá;
+  dời **trục**; sửa **cao độ** trên mặt đứng, mặt cắt.
+- Hai hình sửa cùng một chỗ mà khác nhau: vị trí trên mặt bằng lấy theo mặt bằng, chiều cao lấy theo mặt đứng, và có dòng báo.
+- Nét phần mềm chưa hiểu (chữ ghi thêm, hình vẽ tự do…) được liệt kê kèm toạ độ. Bản vẽ xuất lại **không có** các nét này.
+- Kéo trục (STRETCH) ở xưởng nhiều tầng: thang thoát nạn giữ nguyên ô, cửa của tầng đã kéo giữ đúng chỗ trên bản vẽ. Dời vách buồng thang
+  trên một tầng thì thang bên trong và mọi tầng đổi theo; vách dời hẹp quá (vế thang dưới 1200 hoặc thang không còn lọt) thì giữ như cũ và có cảnh báo.
+- Nên lưu bản vẽ mới ra tệp khác, giữ lại tệp đã sửa tay.
+- Kéo **nhịp**: cột đầu hồi giữ đúng chỗ, đúng số lượng trên bản vẽ; nhịp cầu trục đổi theo. Vách, cửa khai theo trục đi theo trục.
+- Phương án đã thiết kế tiết diện mà sửa trục, cao độ, cột hoặc vách buồng thang: phần mềm tự tính lại tiết diện, móng khi nhấn **Áp dụng** và báo
+  nếu còn cấu kiện không đạt.
+- Không nhận: cỡ cột, tường bao dời riêng, vách kính, số kích thước gõ đè, sửa trên bản vẽ kết cấu.
+- Bản vẽ xuất kèm *Thiết kế tiết diện trước* mà mở lại phần mềm mới nhập thì phải tính lại tiết diện; xưởng nhiều tầng lớn có thể mất vài phút.
+
+Dòng lệnh: `nhaxuong dongbo <phuong_an.json> --cad <tep.dwg|dxf> -o <moi.json> [--ve <thu_muc>] [--chi-xem] [--bo 1,3]`.
 
 ### Chuẩn công ty (layer, kiểu chữ, kiểu dim, block)
 

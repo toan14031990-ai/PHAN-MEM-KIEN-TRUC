@@ -6,10 +6,17 @@ namespace NhaXuong.Core.QuyTac
 {
     public sealed partial class BoTriKienTruc
     {
+        /// <summary>Bàn đá lavabo sâu từ tường ra, mm (theo mẫu WC trong tệp CAD của người dùng).</summary>
+        public const double SauBanLavabo = 600;
+        /// <summary>Vách chắn tiểu nam nhô khỏi tường, mm.</summary>
+        public const double SauChanTieu = 450;
+        /// <summary>Tim phễu thu sàn cách mặt tường, mm: nằm ở rìa phòng, không ở lối đi.</summary>
+        private const double PheuCachTuong = 100;
+
         /// <summary>
         /// Bố trí thiết bị vệ sinh theo mẫu A01 (WC 01) cho mọi phòng WC (khu vệ sinh xưởng và WC văn phòng):
         /// buồng xí (sâu 1500, rộng ≈ 950–1000, vách compact, cửa buồng 600 mở vào) dãy theo tường đối diện cửa;
-        /// bàn đá lavabo 500 × 950 ở góc gần cửa trên tường bên xa cửa; WC nam thêm tiểu nam cách 770, WC nữ thêm chậu giặt; một phễu thu sàn.
+        /// bàn đá lavabo 600 × 950 ở góc gần cửa trên tường bên xa cửa; WC nam thêm tiểu nam cách 770, WC nữ thêm chậu giặt; một phễu thu sàn ở góc sát tường, trước dãy buồng xí.
         /// </summary>
         private void BoTriThietBiVeSinh()
         {
@@ -43,6 +50,73 @@ namespace NhaXuong.Core.QuyTac
                 void TB(LoaiThietBiVs l, Diem2 g, Diem2 h, double dai = 0) => _kq.ThietBiVs.Add(new ThietBiVsDinhVi { Loai = l, Tang = tg, Goc = g, Huong = h, Dai = dai, Phong = r.Ten });
                 void Vach(Diem2 a, Diem2 b) { if ((b - a).DoDai > 50) _kq.VachVs.Add(new VachVsDinhVi { Tang = tg, Dau = a, Cuoi = b }); }
 
+                void ChanTieu(Diem2 g, Diem2 h) => _kq.VachVs.Add(new VachVsDinhVi { Tang = tg, Dau = g, Cuoi = g + h * SauChanTieu, ChanTieu = true });
+
+                if (r.ThietBiWc is { } so)
+                {
+                    if (so.LaKhoangRuaTay)
+                    {
+                        // Cửa hai phòng ở tường trong nên d = D là tường ngoài; lavabo dồn về hai đầu, chừa lối vào ở giữa.
+                        for (int k = 0; k < so.Voi; k++)
+                        {
+                            double x = k < so.VoiTrai ? x0 + BuocLavabo * (k + 0.5) : x1 - BuocLavabo * (k - so.VoiTrai + 0.5);
+                            TB(LoaiThietBiVs.Lavabo, new Diem2(x, P(0, D).Y), n * -1, BuocLavabo);
+                        }
+                        TB(LoaiThietBiVs.PheuThu, new Diem2(so.XUot, P(0, PheuCachTuong).Y), n);
+                        continue;
+                    }
+                    // Số thiết bị theo số người: xí dãy tường ngoài, lavabo trên tường có cửa. Tiểu nam áp vách chung (mẫu vách che: tường bên phía cửa), chậu giặt nữ ở tường bên phía cửa.
+                    if ((new Diem2(so.XUot, C.Y) - C).Nhan(t) < W / 2) { C = C + t * W; t = t * -1; }
+                    bool motDay = so.Mau == MauVeSinh.MotDay;
+                    double rongXi = W - (!motDay ? 0 : nu ? RongChiemHopKt : RongDayTieu(so.Tieu));
+                    double b0 = Math.Min(rongXi / so.Xi, RongBuongXiToiDa), dT = D - SauBuongXi, dem = SauDemWc(so.Mau);
+                    void BuongXi()
+                    {
+                        for (int k = 0; k < so.Xi; k++)
+                        {
+                            double a = k * b0;
+                            TB(LoaiThietBiVs.XiBet, P(a + b0 / 2, D), n * -1);
+                            if (k > 0) Vach(P(a, dT), P(a, D));
+                            double t0 = a + (b0 - 600) / 2;
+                            Vach(P(a, dT), P(t0, dT)); Vach(P(t0 + 600, dT), P(a + b0, dT));
+                            _kq.CuaBuong.Add(new CuaBuongDinhVi { Tang = tg, BanLe = P(t0, dT), Doc = t, MoVao = n, Rong = 600 });
+                        }
+                        // Hết dãy mà chưa tới tường hoặc hộp kỹ thuật thì có vách khép.
+                        if (so.Xi * b0 < (motDay && nu ? rongXi : W) - 1) Vach(P(so.Xi * b0, dT), P(so.Xi * b0, D));
+                    }
+                    if (motDay)
+                    {
+                        // t = W là vách chung, cửa ở phía đó. Từ vách chung ra: tiểu nam (nam) hoặc hộp kỹ thuật (nữ), rồi buồng xí; lavabo từ tường bên kia tới cửa.
+                        BuongXi();
+                        double buoc = Math.Min(BuocLavaboMotDay, (W - MaCuaWc - RongCuaWc - CachCuaLavabo) / Math.Max(1, so.Voi));
+                        for (int k = 0; k < so.Voi; k++) TB(LoaiThietBiVs.Lavabo, P(buoc * (k + 0.5), 0), n, buoc);
+                        for (int k = 0; k < so.Tieu; k++)
+                        {
+                            double tt = W - DauDayTieuMotDay - BuocTieuMotDay * k;
+                            TB(LoaiThietBiVs.TieuNam, P(tt, D), n * -1);
+                            if (k + 1 < so.Tieu) ChanTieu(P(tt - BuocTieuMotDay / 2, D), n * -1);
+                        }
+                        // Phễu thu: nam ở góc buồng xí cạnh dãy tiểu như bản vẽ gốc, nữ ở góc trước hộp kỹ thuật.
+                        TB(LoaiThietBiVs.PheuThu, nu ? P(W - PheuCachTuong, dT - PheuCachTuong) : P(so.Xi * b0 - PheuCachTuong, D - PheuCachTuong), n);
+                        continue;
+                    }
+                    bool che = so.Mau == MauVeSinh.VachChe;
+                    if (che || nu) Vach(P(0, dem), P(che ? RongVachCheWc : RongVachNganWc, dem));
+                    double tTieu = che ? 0 : W; Diem2 hTieu = che ? t : t * -1;
+                    if (so.Tieu > 0 && !che) ChanTieu(P(tTieu, dem), hTieu);
+                    BuongXi();
+                    for (int k = 0; k < so.Voi; k++) TB(LoaiThietBiVs.Lavabo, P(W - BuocLavabo * (k + 0.5), 0), n, BuocLavabo);
+                    for (int k = 0; k < so.Tieu; k++)
+                    {
+                        // Tiểu nào cũng có chắn hai bên; mẫu vách che thì bên đầu dãy phía cửa là vách che.
+                        TB(LoaiThietBiVs.TieuNam, P(tTieu, dem + BuocTieu * (k + 0.5)), hTieu);
+                        ChanTieu(P(tTieu, dem + BuocTieu * (k + 1)), hTieu);
+                    }
+                    if (nu) TB(LoaiThietBiVs.ChauGiat, P(0, dem + HoDauDay + 265), t);
+                    TB(LoaiThietBiVs.PheuThu, P(so.Tieu > 0 && !che ? W - PheuCachTuong : PheuCachTuong, dT - PheuCachTuong), n);
+                    continue;
+                }
+
                 // Buồng xí dọc tường đối diện cửa.
                 double sauBuong = 1500, Lw;
                 int soBuong = 0;
@@ -69,16 +143,20 @@ namespace NhaXuong.Core.QuyTac
                     Lw = D - 900;
                 }
                 // Tường thiết bị: tường bên xa cửa (t = W), mặt trước quay về -t.
-                double d0 = sCua + rCua / 2 + 100 > W - 500 ? rCua + 100 : 0;
-                bool coLavabo = W - 500 >= 800 && d0 + 950 <= Lw - 100;
+                double d0 = sCua + rCua / 2 + 100 > W - SauBanLavabo ? rCua + 100 : 0;
+                bool coLavabo = W - SauBanLavabo >= 800 && d0 + 950 <= Lw - 100;
                 double dTiep = d0;
                 if (coLavabo) { TB(LoaiThietBiVs.Lavabo, P(W, d0 + 475), t * -1, 950); dTiep = d0 + 950; }
                 if (nam && W - 300 >= 800)
-                    for (double dc = dTiep + 449; dc + 230 <= Lw - 300; dc += 770)
+                    for (double dc = dTiep + 449; dc + 230 <= Lw - 300; dc += BuocTieu)
+                    {
                         TB(LoaiThietBiVs.TieuNam, P(W, dc), t * -1);
+                        if (dc == dTiep + 449) ChanTieu(P(W, dc - BuocTieu / 2), t * -1);
+                        ChanTieu(P(W, dc + BuocTieu / 2), t * -1);
+                    }
                 if (nu && W - 530 >= 800 && dTiep + 85 + 530 <= Lw - 100)
                     TB(LoaiThietBiVs.ChauGiat, P(W, dTiep + 85 + 265), t * -1);
-                if (Lw > 1000) TB(LoaiThietBiVs.PheuThu, P(W >= 2000 ? W - 800 : 300, Lw - 300), n);
+                if (Lw > 1000) TB(LoaiThietBiVs.PheuThu, P(PheuCachTuong, Lw - PheuCachTuong), n);
             }
         }
 

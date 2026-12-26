@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
@@ -55,6 +55,50 @@ namespace NhaXuong.Structural.Tests
         }
 
         // ───────────────────────── lớp giao tiếp ─────────────────────────
+
+        [Fact]
+        public void CanhGac_TuMo_QuaGio_DongEtabs_BaoLoiRo()
+        {
+            var dong = new System.Threading.ManualResetEventSlim();
+            var ghi = new List<string>();
+            int lanMo = 0;
+            var c = new CanhGacEtabs(1234, duocDong: true, s => { lock (ghi) ghi.Add(s); })
+            {
+                ChuKy = TimeSpan.FromMilliseconds(20),
+                MoLaiCuaSo = () => System.Threading.Interlocked.Increment(ref lanMo) == 1 ? 1 : 0,
+                DongTienTrinh = () => dong.Set(),
+            };
+            // Giả lời gọi StartDesign treo tới khi tiến trình ETABS bị đóng (khi đó COM trả lỗi).
+            var ex = Assert.Throws<EtabsException>(() => c.Chay("Thiết kế thép ETABS", 0.002, () =>
+            {
+                Assert.True(dong.Wait(TimeSpan.FromSeconds(10)), "không đóng ETABS khi quá giờ");
+                throw new InvalidOperationException("RPC server unavailable");
+            }));
+            Assert.Contains("không xong sau", ex.Message);
+            Assert.Contains("thu nhỏ", ex.Message);
+            lock (ghi) Assert.Contains(ghi, s => s.Contains("đã mở lại"));
+        }
+
+        [Fact]
+        public void CanhGac_GanPhienDangMo_QuaGio_KhongDong_ChiCanhBao()
+        {
+            bool daDong = false;
+            var c = new CanhGacEtabs(1234, duocDong: false)
+            {
+                ChuKy = TimeSpan.FromMilliseconds(20),
+                MoLaiCuaSo = () => 0,
+                DongTienTrinh = () => daDong = true,
+            };
+            int kq = c.Chay("Thiết kế thép ETABS", 0.001, () => { System.Threading.Thread.Sleep(300); return 7; });
+            Assert.Equal(7, kq);
+            Assert.False(daDong);
+            Assert.Single(c.CanhBao);
+            // Không quá giờ: chạy bình thường, không cảnh báo.
+            var c2 = new CanhGacEtabs(null, duocDong: true) { MoLaiCuaSo = () => 0, DongTienTrinh = () => daDong = true };
+            Assert.Equal(3, c2.Chay("Phân tích ETABS", 30, () => 3));
+            Assert.False(daDong);
+            Assert.Empty(c2.CanhBao);
+        }
 
         [Fact]
         public void CauHinhMacDinh_DocDuoc_CoNguong()

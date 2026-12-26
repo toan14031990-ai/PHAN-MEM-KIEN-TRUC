@@ -216,13 +216,13 @@ namespace NhaXuong.Structural.ThietKeThep
             if (kq.Phu != null && kq.Phu.TatCa.Any())
             {
                 t.NgatTrang();
-                t.Muc(1, $"{so}. Xà gồ, dầm cầu trục, hệ giằng");
+                t.Muc(1, $"{so}. Xà gồ, dầm cầu trục, hệ giằng, nóc gió");
                 int k = 0;
                 foreach (var p in kq.Phu.TatCa)
                 {
                     k++;
                     t.Muc(2, $"{so}.{k}. {p.Ten}: {p.TietDien}");
-                    t.Doan($"Tiết diện sơ bộ (mô hình): {p.SoBo}; tiết diện đã chọn: {p.TietDien}.");
+                    t.Doan(p.SoBo == "" || p.SoBo == p.TietDien ? $"Tiết diện: {p.TietDien}." : $"Tiết diện sơ bộ (mô hình): {p.SoBo}; tiết diện đã chọn: {p.TietDien}.");
                     foreach (var sl in p.SoLieu) t.Doan(sl);
                     KiemTraBang(t, p.Muc);
                     if (p.GhiChu != "") t.CanhBao(p.GhiChu);
@@ -235,7 +235,7 @@ namespace NhaXuong.Structural.ThietKeThep
             t.Muc(1, $"{so}. Kết luận và giới hạn phạm vi");
             t.Doan(TatCaDat(kq) ? "Các cấu kiện thép đã kiểm tra đạt yêu cầu với tiết diện đã chọn (Bảng 2). Tiết diện đã được cập nhật vào mô hình (ketCau.cotBien, cotGiua, cotHoi, keo, nach, xaGoMai, giangMai, giangCot, damCauTruc)."
                 : "Còn cấu kiện không đạt – xem Bảng 2 và các mục chi tiết.");
-            t.Doan("Chưa tính trong thuyết minh này: liên kết (bulông, mối hàn, bản mã đầu kèo, chân cột – thuộc mốc sau), mỏi dầm cầu trục, tiết diện hữu hiệu của xà gồ thành mỏng, phân tích bậc hai P-Δ, " +
+            t.Doan("Chưa tính trong thuyết minh này: liên kết (bulông, mối hàn, bản mã đầu kèo, chân cột – thuộc mốc sau; riêng liên kết của nóc gió đã tính), mỏi dầm cầu trục, tiết diện hữu hiệu của xà gồ thành mỏng, phân tích bậc hai P-Δ, " +
                    "giằng tính theo sơ đồ gần đúng (không giải hệ không gian), động đất. Kỹ sư bổ sung theo yêu cầu dự án.");
             t.CanhBao(TaiLieu.CanhBaoMacDinh);
             return t;

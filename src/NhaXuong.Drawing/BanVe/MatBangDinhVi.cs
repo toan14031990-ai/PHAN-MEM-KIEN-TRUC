@@ -19,6 +19,7 @@ namespace NhaXuong.Drawing.BanVe
 
         public MatBangDinhVi(MoHinhDaDung m, ChuanBanVe c, TuyChonMatBang? tc = null) : base(m, c, tc) { }
 
+        protected override ThongTinHinh? HinhCuaTo => new(LoaiHinhVe.MatBang, 1, default);
         protected override string TieuDeTo => TenBanVe;
         private double ChanNgoai => _c.KichThuoc.KhoangCachDenNha + 2 * _c.KichThuoc.KhoangCachLop + _c.DauTruc.KhoangCachDenKichThuoc + 2 * _c.DauTruc.BanKinh + 2;
         private double ChanTrong => _c.KichThuoc.KhoangCachDenNha + _c.KichThuoc.KhoangCachLop + _c.DauTruc.KhoangCachDenKichThuoc + 2 * _c.DauTruc.BanKinh + 2;

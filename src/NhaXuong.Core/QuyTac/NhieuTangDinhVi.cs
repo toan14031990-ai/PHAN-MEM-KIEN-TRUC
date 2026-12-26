@@ -145,6 +145,8 @@ namespace NhaXuong.Core.QuyTac
     /// <summary>Buồng thang thoát nạn / buồng thang máy hàng: hộp mặt bằng chạy suốt các tầng, có vách bao và cửa mỗi tầng.</summary>
     public sealed class BuongThangDinhVi
     {
+        /// <summary>Trục ngang đầu ô có buồng thang.</summary>
+        public string TrucDau { get; set; } = "";
         public string Ma { get; set; } = "";
         public bool LaThangMay { get; set; }
         public double X0 { get; set; }
@@ -172,6 +174,8 @@ namespace NhaXuong.Core.QuyTac
         public string NguonDam { get; set; } = "";
         /// <summary>Toạ độ Y các dầm phụ dọc nhà (mọi trục dọc + chia đều trong nhịp).</summary>
         public List<double> YDamPhu { get; set; } = new();
+        /// <summary>Khoảng cách tối thiểu giữa hai lối ra xa nhau nhất của một tầng (QCVN 06:2022, 3.2.8), mm.</summary>
+        public double CachHaiLoiRa { get; set; }
         /// <summary>Khoảng cách thoát nạn giới hạn (m) và lớn nhất đo được mỗi tầng.</summary>
         public double KhoangCachGioiHan { get; set; }
         public string CanCuKhoangCach { get; set; } = "";

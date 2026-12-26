@@ -49,7 +49,7 @@ namespace NhaXuong.Core.QuyTac
             void TuongVp(string truc, Diem2 a, Diem2 b, Diem2 n, string ten) => _kq.Tuong.Add(new TuongDinhVi
             {
                 Ma = "VP-" + ten, Loai = LoaiTuong.VanPhong, Truc = truc, Dau = a, Cuoi = b, PhapTuyenTrong = n, Day = tn.Day,
-                VatLieu = DoiVatLieu(tn.VatLieu), CaoXay = H, TangTu = 1, TangDen = vp.SoTang, Nguon = "khoiVanPhong",
+                VatLieu = DoiVatLieu(tn.VatLieu), CaoXay = H + (vung.NgoaiXuong ? CaoTuong.ChanMaiVanPhong : 0), TangTu = 1, TangDen = vp.SoTang, Nguon = "khoiVanPhong",
                 GiangTuong = Enumerable.Range(1, vp.SoTang).Select(i => Enumerable.Range(1, i).Sum(k => vp.CaoTang(k))).ToList(),
             });
             // Ngoài xưởng: cạnh chung là tường bao xưởng (mép ngoài cách trục bc), tường văn phòng dừng ở mép đó.
@@ -245,7 +245,7 @@ namespace NhaXuong.Core.QuyTac
                         _kq.Tuong.Add(new TuongDinhVi
                         {
                             Ma = $"VP-T{t}-{++dem}", Loai = LoaiTuong.VachNgan, Truc = truc, Dau = d, Cuoi = c, PhapTuyenTrong = (c - d).DonVi.Xoay90,
-                            Day = tt.Day, VatLieu = DoiVatLieu(tt.VatLieu), CaoXay = vp.CaoTang(t), TangTu = t, TangDen = t, Nguon = "khoiVanPhong (tự bố trí)",
+                            Day = tt.Day, VatLieu = DoiVatLieu(tt.VatLieu), CaoXay = CaoTuong.VanPhong ?? CaoToiDaySan(_ct, t, true, _q.CauThang.MacDinh.DaySanVanPhong), TangTu = t, TangDen = t, Nguon = "khoiVanPhong (tự bố trí)",
                         });
                     }
                 }
@@ -312,7 +312,7 @@ namespace NhaXuong.Core.QuyTac
                         if (r >= 1200)
                         {
                             double sc = Lam50((fa + fb) / 2);
-                            var c = TaoCua(LoaiCua.CuaDi2Canh, r, q.CuaChinh.Cao, 0, w, sc, 1, nguon + " (cửa chính mặt tiền)", true, HuongMoCua.RaNgoai,
+                            var c = TaoCua(LoaiCua.CuaDi2Canh, r, q.CuaChinh.Cao, 0, w, sc, 1, nguon + NguonCuaChinhVp, true, HuongMoCua.RaNgoai,
                                 vatLieu: "Cửa đi kính 2 cánh khung nhôm, kính cường lực 10 mm");
                             danhRieng.Add((w, sc - r / 2 - 250, sc + r / 2 + 250));
                             var nRa = w.PhapTuyenTrong * -1;
@@ -434,7 +434,7 @@ namespace NhaXuong.Core.QuyTac
         /// <summary>Hình chữ nhật thông thuỷ của phòng (mặt trong các tường bao quanh).</summary>
         public static (double X0, double Y0, double X1, double Y1) LongThongThuy(PhongDinhVi r, IEnumerable<TuongDinhVi> tuong)
         {
-            var ds = tuong.Where(w => w.CoTang(r.Tang)).ToList();
+            var ds = tuong.Where(w => w.CoTang(r.Tang) && !w.LaHopKyThuat).ToList();
             double Lan(bool doc, double c, double a, double b, int huong)
             {
                 double max = 0;
@@ -459,7 +459,7 @@ namespace NhaXuong.Core.QuyTac
         public static double DienTichThongThuy(PhongDinhVi r, IEnumerable<TuongDinhVi> tuong)
         {
             var (x0, y0, x1, y1) = LongThongThuy(r, tuong);
-            return Math.Max(0, (x1 - x0) * (y1 - y0)) / 1e6;
+            return Math.Max(0, (x1 - x0) * (y1 - y0) / 1e6 - (r.ThietBiWc?.DienTichHopKt ?? 0));
         }
 
         private void TinhDienTichPhong()

@@ -56,6 +56,9 @@ namespace NhaXuong.Core.GiaoDien
 
         public event Action? DaThayDoi;
 
+        /// <summary>Việc phải làm ngay sau khi một ô đổi, trước khi báo hộp thoại (trang gọn chép số tường bao ra các mặt khai riêng).</summary>
+        public Action? TruocKhiBao { get; set; }
+
         public PhuongAnNhap(NhanTruong? nhan = null, ThuVienMau? thuVien = null)
         {
             Nhan = nhan ?? NhanTruong.MacDinh();
@@ -63,19 +66,35 @@ namespace NhaXuong.Core.GiaoDien
             var mau = ThuVien.Mau.FirstOrDefault();
             CongTrinh = mau != null ? DungTuThongSo.Dung(mau.ThongSo).CongTrinh : new CongTrinh();
             MauDangChon = mau;
+            _tenTheoKichThuoc = DungTuThongSo.TenMacDinh(CongTrinh.KhoiNha);
         }
 
         public NutTruong Goc() => NutTruong.Goc(CongTrinh, Nhan);
 
         /// <summary>Báo hộp thoại một ô đã được sửa (đánh dấu chưa lưu, cập nhật xem trước).</summary>
-        public void DanhDauDaSua() { DaSua = true; DaThayDoi?.Invoke(); }
+        public void DanhDauDaSua() { TruocKhiBao?.Invoke(); CapNhatTen(CongTrinh); DaSua = true; DaThayDoi?.Invoke(); }
+
+        /// <summary>Tên mặc định ứng với kích thước nhà trước lần sửa đang xét.</summary>
+        private string _tenTheoKichThuoc;
+
+        /// <summary>Tên còn đúng là tên mặc định của kích thước cũ thì đổi theo kích thước mới; tên người dùng tự gõ giữ nguyên.</summary>
+        private void CapNhatTen(CongTrinh ct)
+        {
+            string moi = DungTuThongSo.TenMacDinh(ct.KhoiNha);
+            if (moi != _tenTheoKichThuoc && ct.ThongTin.Ten == _tenTheoKichThuoc) ct.ThongTin.Ten = moi;
+            _tenTheoKichThuoc = moi;
+        }
 
         private void Thay(CongTrinh ct, bool daSua)
         {
             CongTrinh = ct;
+            _tenTheoKichThuoc = DungTuThongSo.TenMacDinh(ct.KhoiNha);
             DaSua = daSua;
             DaThayDoi?.Invoke();
         }
+
+        /// <summary>Nhận mô hình đã sửa từ bên ngoài (nhập bản vẽ CAD sửa tay); vẫn là phương án và tệp đang mở, chưa lưu.</summary>
+        public void NhanMoHinh(CongTrinh ct) { CapNhatTen(ct); Thay(ct, true); }
 
         public void TaoMoi()
         {
