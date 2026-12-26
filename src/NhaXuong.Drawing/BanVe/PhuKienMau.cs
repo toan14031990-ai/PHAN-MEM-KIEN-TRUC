@@ -51,6 +51,14 @@ namespace NhaXuong.Drawing.BanVe
                 var ra = cua.PhapTuyenTrong * -1;
                 var nen = m.KienTruc.Nen;
                 if (nen.XMax > nen.XMin) nua = Math.Min(nua, ra.X != 0 ? Math.Min(cua.Tam.Y - nen.YMin, nen.YMax - cua.Tam.Y) : Math.Min(cua.Tam.X - nen.XMin, nen.XMax - cua.Tam.X)); // không thò quá góc nhà
+                // Full kính: hạ mái đón cho vừa dải kính ốp trước sàn, không che ngang ô kính tầng trên.
+                if (mt?.Mau == MauMatTien.FullKinh && ra.Nhan(mt.Ra) > 0.9)
+                {
+                    double ZDay(CuaDinhVi q) => (q.Tang > 1 ? m.KienTruc.NhieuTang?.ZTang(q.Tang) ?? 0 : 0) + q.CaoDoBau;
+                    double dinhCua = cua.CaoDoBau + cua.Cao;
+                    double tren = m.KienTruc.Cua.Where(q => q.Tuong == cua.Tuong && !q.LaLoiVao && ZDay(q) > dinhCua && Math.Abs((q.Tam - cua.Tam).Nhan(cua.Huong)) < nua + q.Rong / 2).Select(ZDay).DefaultIfEmpty(double.MaxValue).Min();
+                    z = Math.Max(dinhCua + 50, Math.Min(z, tren - md.CanopyCao - 30));
+                }
                 List<double> neo = new(); double neoRa = 0, neoZ = z + md.CanopyCao + CaoTreo;
                 double S(Diem2 p) => (p - cua.Tam).Nhan(cua.Huong);
                 if (mt != null && ra.Nhan(mt.Ra) > 0.9)
@@ -63,12 +71,13 @@ namespace NhaXuong.Drawing.BanVe
                     if (a > b) (a, b, at, bt) = (b, a, bt, at);
                     double long_ = Math.Min(-at, bt) - 20;
                     if (a >= 0 || b <= 0) nua = Math.Min(nua, a >= 0 ? a - 200 : -b - 200);
-                    else if (mt.Mau == MauMatTien.VachKinh) nua = Math.Min(nua, long_);
+                    else if (mt.LaKinh) nua = Math.Min(nua, long_);
                     // Mái đón lối vào vươn quá khung nên chạy qua trước hai chân khung.
                     else nua = cua.LaLoiVao ? Math.Max(-a, b) + VuotChanKhung : long_ + 20;
                     if (cua.LaLoiVao && a < 0 && b > 0 && neoZ < mt.Khung.Z1 - 600)
                     {
                         if (mt.Mau == MauMatTien.VachKinh) (neo, neoRa) = (mt.Tru.Where(t => t.Z1 > neoZ + 300).Select(t => Sm((t.S0 + t.S1) / 2)).ToList(), MatTien.TruNho);
+                        else if (mt.Mau == MauMatTien.FullKinh) (neo, neoRa) = (mt.NeoTreo.Select(Sm).ToList(), 60 + MatTien.LamSau);
                         else (neo, neoRa) = (new[] { -1, 1 }.Select(i => mt.Chan(i, neoZ)).Select(q => Sm((q.S0 + q.S1) / 2)).ToList(), mt.Nho);
                     }
                 }

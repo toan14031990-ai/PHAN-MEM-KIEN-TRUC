@@ -32,7 +32,7 @@ namespace NhaXuong.Core.QuyTac
             {
                 var w = TuongMat(m, (a + b) / 2); if (w == null || !Trong(a, b)) continue;
                 var (fa, fb) = KhoangTrong(w, a, b);
-                double r = Math.Min(7000, LamXuong100(fb - fa - 2 * HoKinhTien)), dinh = Math.Min(CaoLoiVao, DinhCuaToiDa(1, false));
+                double r = Math.Min(7000, LamXuong100(fb - fa - (FullKinh ? 0 : 2 * HoKinhTien))), dinh = Math.Min(CaoLoiVao, DinhCuaToiDa(1, false));
                 if (r < 1800 || dinh < 2200) continue;
                 double s = TamO(a, b, fa, fb, r), rc = Math.Min(RongCuaLoiVao, r), ben;
                 // Đủ rộng thì hai bộ cửa hai cánh cạnh nhau, mỗi cánh vẫn nhẹ như cửa thường.

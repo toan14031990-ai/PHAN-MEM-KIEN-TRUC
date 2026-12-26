@@ -327,6 +327,12 @@ namespace NhaXuong.Core.QuyTac
                     else if (seno) oy = yc;
                     else oy = yc < B / 2 ? -bc - D / 2 - 30 : B + bc + D / 2 + 30;
                     bool hop = !giua && mai.ChanMai != null;
+                    // Mặt tiền full kính: ống đi trong nhà, cạnh cột và phía trong dầm biên, không chạy trước vách kính.
+                    if (hop && FullKinh && _kq.VungVanPhong is not { NgoaiXuong: true } && HuongMatTien.Ra(_kq, 0, 0, L, B).Y * (yc < B / 2 ? -1 : 1) > 0.5)
+                    {
+                        hop = false; trong = true; double lech = Math.Max(nuaCot, 200) + D / 2 + 30;
+                        ox = x + (x >= L - 1 ? -1 : 1) * (nuaCot + D / 2 + 30); oy = yc < B / 2 ? lech : B - lech;
+                    }
                     if (hop) oy = yc < B / 2 ? -bc - TuongChanMaiDinhVi.HopCachTuong - TuongChanMaiDinhVi.HopRong / 2 : B + bc + TuongChanMaiDinhVi.HopCachTuong + TuongChanMaiDinhVi.HopRong / 2;
                     mx.Ong.Add(new OngThoatNuocDinhVi { Ma = $"OT{++soOng}", X = ox, Y = oy, DuongKinh = D, VatLieu = vlOng, TrucNgang = tr, TrongNha = trong, Mang = mx,
                         HopThu = hop ? (mx.CaoDoDay - TuongChanMaiDinhVi.HopDuoiMang, Math.Min(mx.CaoDoDay - TuongChanMaiDinhVi.HopDuoiMang + TuongChanMaiDinhVi.HopCao, mai.ChanMai!.ZDinh - 200)) : null });

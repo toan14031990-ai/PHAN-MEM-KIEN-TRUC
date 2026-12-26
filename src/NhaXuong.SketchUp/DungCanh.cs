@@ -96,9 +96,9 @@ namespace NhaXuong.SketchUp
 
         private string VlDiem => VlBo("Diềm, nẹp viền tôn", "diem");
         /// <summary>Màu viền, khung mặt tiền: theo tên màu người dùng ghi; không ghi thì theo bộ phối màu của từng mẫu.</summary>
-        private string VlVien => VlMau("Viền mặt tiền ốp alu", _m.CongTrinh.KienTruc?.MauVienMatTien, _mt?.Mau == MauMatTien.VachKinh ? "vienKinh" : "khungTien");
-        private string VlKinhOp => VlBo("Ốp kính màu tối", "kinhOp");
-        private string VlKinhTien => VlBo("Kính phản quang mặt tiền", "kinhTien", 0.7);
+        private string VlVien => VlMau("Viền mặt tiền ốp alu", _m.CongTrinh.KienTruc?.MauVienMatTien, _mt?.Mau switch { MauMatTien.VachKinh => "vienKinh", MauMatTien.FullKinh => "khungCua", _ => "khungTien" });
+        private string VlKinhOp => VlBo("Ốp kính màu tối", _mt?.Mau == MauMatTien.FullKinh ? "kinhOpFull" : "kinhOp");
+        private string VlKinhTien => _mt?.Mau == MauMatTien.FullKinh ? VlBo("Kính phản quang mặt tiền", "kinhTienFull", 0.82) : VlBo("Kính phản quang mặt tiền", "kinhTien", 0.7);
         private string VlNapDo => VlBo("Nắp đố vách kính", "napDo");
         private string VlMaiHien => VlBo("Mái hiên ốp alu", "maiHien");
         private string VlTreo => Vl("Thanh treo inox", 196, 200, 204);
@@ -149,7 +149,7 @@ namespace NhaXuong.SketchUp
             {
                 string tam = g?.LoaiTam switch { LoaiTamBaoChe.PanelEps => "Panel EPS", LoaiTamBaoChe.PanelPu => "Panel PU", LoaiTamBaoChe.PanelBongKhoang => "Panel bông khoáng", _ => "Tôn tường" };
                 // Mẫu vách kính: cả mặt tiền một màu ghi phẳng.
-                if (_mt is { Mau: MauMatTien.VachKinh } mt && w.Truc == mt.Truc && string.IsNullOrWhiteSpace(g?.MaMauTren)) return VlBo(tam + " – mặt tiền", "tuongMatTien");
+                if (_mt is { LaKinh: true } mt && w.Truc == mt.Truc && string.IsNullOrWhiteSpace(g?.MaMauTren)) return VlBo(tam + " – mặt tiền", "tuongMatTien");
                 return VlMau(tam, g?.MaMauTren, "tonTuong");
             }
             string xay = w.VatLieu.StartsWith("Vách", StringComparison.Ordinal) || w.VatLieu.StartsWith("Tấm", StringComparison.Ordinal) || w.VatLieu == "Tôn" ? w.VatLieu : $"Tường {w.VatLieu.ToLowerInvariant()} trát sơn";

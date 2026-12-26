@@ -40,8 +40,10 @@ namespace NhaXuong.Drawing.BanVe
         public O Nen { get; private set; }
         /// <summary>Mẫu đã dựng; mẫu chọn mà không đủ chỗ thì là khung cổng.</summary>
         public MauMatTien Mau { get; private set; } = MauMatTien.KhungCong;
+        /// <summary>Mẫu có kính ốp phủ tường nối các ô vách kính: viền chữ L và full kính.</summary>
+        public bool LaKinh => Mau is MauMatTien.VachKinh or MauMatTien.FullKinh;
         /// <summary>Độ nhô của viền, khung khỏi mặt tường.</summary>
-        public double Nho => Mau == MauMatTien.VachKinh ? VienKinhNho : VienNho;
+        public double Nho => Mau switch { MauMatTien.VachKinh => VienKinhNho, MauMatTien.FullKinh => VienFullNho, _ => VienNho };
         /// <summary>Phía có chân chéo (mẫu mảng chéo) hoặc chân viền (mẫu vách kính): −1 là phía S nhỏ, +1 phía S lớn.</summary>
         public int Ben { get; private set; } = -1;
         /// <summary>Độ ngả của chân chéo từ cốt sân đến đỉnh khung, mm theo phương ngang; đỉnh ngả ra ngoài.</summary>
@@ -79,10 +81,10 @@ namespace NhaXuong.Drawing.BanVe
                     if (p.Z > k.Z0 + 1 || q.Z > k.Z0 + 1) cv += Math.Sqrt((p.S - q.S) * (p.S - q.S) + (p.Z - q.Z) * (p.Z - q.Z));
                 }
                 dt = Math.Abs(dt) / 2;
-                string ten = Mau == MauMatTien.VachKinh ? "viền màu mặt tiền" : "khung và mảng chéo mặt tiền";
+                string ten = LaKinh ? "viền màu mặt tiền" : "khung và mảng chéo mặt tiền";
                 kq.Add(($"{alu} {ten}, kể cả khung xương", "m2", $"Mặt trục {Truc} – mặt trước, đo theo hình", dt / 1e6));
                 kq.Add(($"{alu} {ten}, kể cả khung xương", "m2", $"Mặt trục {Truc} – mặt bên: ΣL {M(cv)} × nhô {M(Nho)}", cv * Nho / 1e6));
-                if (Mau == MauMatTien.VachKinh)
+                if (LaKinh)
                 {
                     if (DienTichNen > 0) kq.Add(("Cung cấp, lắp dựng kính ốp màu tối nối các ô vách kính, kể cả nắp đố", "m2", $"Mặt trục {Truc}: {M(Nen.Rong)} × {M(Nen.Cao)} trừ cửa", DienTichNen / 1e6));
                     foreach (var tr in Tru) kq.Add(("Trụ mặt tiền ốp đá", "m2", $"Mặt trục {Truc}: ({M(TruRong)} + 2 × {M(TruNho)}) × {M(tr.Cao)}", (TruRong + 2 * TruNho) * tr.Cao / 1e6));
@@ -164,6 +166,7 @@ namespace NhaXuong.Drawing.BanVe
             var tuongO = new Mang(a, b, zSan, zXay, theoX, lo, xe.Select(q => q.O).ToList(), chinh ?? (xe.Count > 0 ? xe[0].O : null), md, DinhThap, xe.Count > 0 && xe[0].Cua.LaLoiVao, kinhTien, ChuLogo.CachXep(m.CongTrinh.KienTruc),
                 kt.NhieuTang is { } nhieu ? Enumerable.Range(2, nhieu.SoTang - 1).Select(Tang).ToList() : new List<double>());
             var mauChon = m.CongTrinh.KienTruc?.MauMatTien ?? MauMatTien.VachKinh;
+            if (mauChon == MauMatTien.FullKinh && FullKinh(tuongO, truc, ra, mai.ChanMai == null ? 50 : 0, Math.Max(0, a - (theoX ? kt.Nen.XMin : kt.Nen.YMin)), Math.Max(0, (theoX ? kt.Nen.XMax : kt.Nen.YMax) - b)) is { } fk) return fk;
             if (mauChon == MauMatTien.VachKinh && VachKinh(tuongO, truc, ra) is { } vk) return vk;
             if (mauChon == MauMatTien.MangCheo && MangCheo(tuongO, truc, ra) is { } mc) { mc.ThemDaiOp(a, b, zXay, cua, lo, md, DinhThap, DinhCanopy); mc.DatLogo(tuongO); return mc; }
 
@@ -280,7 +283,7 @@ namespace NhaXuong.Drawing.BanVe
                 return Ben > 0 ? new[] { (k.S0, z), (k.S1 - RongChan, z), (k.S1 - RongChan, k.Z0), (k.S1, k.Z0), (k.S1, k.Z1), (k.S0, k.Z1) }
                     : new[] { (k.S0, k.Z0), (k.S0 + RongChan, k.Z0), (k.S0 + RongChan, z), (k.S1, z), (k.S1, k.Z1), (k.S0, k.Z1) };
             }
-            double t = k.Z1 - VienRong; var (a0, b0) = Chan(-1, k.Z0); var (_, bt) = Chan(-1, t); var (a1, _) = Chan(-1, k.Z1);
+            double t = k.Z1 - (Mau == MauMatTien.FullKinh ? VienFullCao : VienRong); var (a0, b0) = Chan(-1, k.Z0); var (_, bt) = Chan(-1, t); var (a1, _) = Chan(-1, k.Z1);
             var (c0, d0) = Chan(1, k.Z0); var (ct, _) = Chan(1, t); var (_, d1) = Chan(1, k.Z1);
             return new[] { (a0, k.Z0), (b0, k.Z0), (bt, t), (ct, t), (c0, k.Z0), (d0, k.Z0), (d1, k.Z1), (a1, k.Z1) };
         }
@@ -290,6 +293,7 @@ namespace NhaXuong.Drawing.BanVe
         {
             var k = Khung;
             if (Mau == MauMatTien.VachKinh) return ben < 0 ? (k.S0, ben == Ben ? k.S0 + RongChan : k.S0) : (ben == Ben ? k.S1 - RongChan : k.S1, k.S1);
+            if (Mau == MauMatTien.FullKinh) return ben < 0 ? (k.S0, k.S0 + RongChan) : (k.S1 - RongChan, k.S1);
             if (Mau != MauMatTien.MangCheo || ben != Ben) return ben < 0 ? (k.S0, k.S0 + VienRong) : (k.S1 - VienRong, k.S1);
             double x = Nga * (k.Z1 - z) / k.Cao;
             return ben < 0 ? (k.S0 + x, k.S0 + x + ChanCheoRong) : (k.S1 - x - ChanCheoRong, k.S1 - x);

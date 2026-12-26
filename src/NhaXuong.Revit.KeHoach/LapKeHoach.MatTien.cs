@@ -70,7 +70,7 @@ namespace NhaXuong.Revit.KeHoach
                 string tam = g?.LoaiTam switch { LoaiTamBaoChe.PanelEps => "Panel EPS", LoaiTamBaoChe.PanelPu => "Panel PU", LoaiTamBaoChe.PanelBongKhoang => "Panel bông khoáng", _ => "Tôn tường" };
                 if (dam == true) return VatLieuTheoMau(tam, kt?.MauTuongDam, "tuongDam", "mảng đậm");
                 if (dam == false) return VatLieuTheoMau(tam, kt?.MauTuongSang, "tonTuong");
-                if (MatTienNha is { Mau: MauMatTien.VachKinh } mt && w.Truc == mt.Truc && string.IsNullOrWhiteSpace(g?.MaMauTren)) return (VatLieuBo(tam + " – mặt tiền", "tuongMatTien"), "mặt tiền");
+                if (MatTienNha is { LaKinh: true } mt && w.Truc == mt.Truc && string.IsNullOrWhiteSpace(g?.MaMauTren)) return (VatLieuBo(tam + " – mặt tiền", "tuongMatTien"), "mặt tiền");
                 return VatLieuTheoMau(tam, g?.MaMauTren, "tonTuong");
             }
             string xay = w.VatLieu.StartsWith("Vách", StringComparison.Ordinal) || w.VatLieu.StartsWith("Tấm", StringComparison.Ordinal) || w.VatLieu == "Tôn" ? w.VatLieu : $"Tường {w.VatLieu.ToLowerInvariant()} trát sơn";
@@ -217,7 +217,7 @@ namespace NhaXuong.Revit.KeHoach
             var mat = _m3.Loai<Tuong3D>().Where(t => t.LoaiTuong == LoaiTuong.BaoChe && t.PhapTuyenTrong.Nhan(mt.Ra) < -0.9).Select(CoTrat).ToList();
             if (mat.Count == 0) return;
             var kt = _m.CongTrinh.KienTruc;
-            bool theoX = mt.Ra.Y != 0, kinh = mt.Mau == MauMatTien.VachKinh;
+            bool theoX = mt.Ra.Y != 0, kinh = mt.LaKinh;
             var ra = new Diem3(mt.Ra.X, mt.Ra.Y, 0); var phai = new Diem3(-ra.Y, ra.X, 0); // phai = Z × ra
             string muc = _k.CaoDo.OrderBy(c => c.Z).FirstOrDefault()?.Ten ?? "";
             var nhom = new Dictionary<string, TrangTriRevit>();
@@ -234,8 +234,8 @@ namespace NhaXuong.Revit.KeHoach
                     Op(w, Math.Min(a, b), Math.Max(a, b), _ => o.Z0, _ => o.Z1, nho, dich);
                 }
             }
-            string vlVien = VatLieuTheoMau("Viền mặt tiền ốp alu", kt?.MauVienMatTien, kinh ? "vienKinh" : "khungTien").VatLieu;
-            var nen = kinh ? Nhom("KINH-OP", "Kính ốp mặt tiền", VatLieuBo("Ốp kính màu tối", "kinhOp")) : Nhom("NEN", "Nền tối trong khung cổng", VatLieuBo("Tấm ốp mảng nhấn", "mangNhan"));
+            string vlVien = VatLieuTheoMau("Viền mặt tiền ốp alu", kt?.MauVienMatTien, mt.Mau switch { MauMatTien.VachKinh => "vienKinh", MauMatTien.FullKinh => "khungCua", _ => "khungTien" }).VatLieu;
+            var nen = kinh ? Nhom("KINH-OP", "Kính ốp mặt tiền", VatLieuBo("Ốp kính màu tối", mt.Mau == MauMatTien.FullKinh ? "kinhOpFull" : "kinhOp")) : Nhom("NEN", "Nền tối trong khung cổng", VatLieuBo("Tấm ốp mảng nhấn", "mangNhan"));
             OpO(mt.Nen, NhoNhan, nen);
             if (mt.MepNenCheo is var (duoi, tren))
             {

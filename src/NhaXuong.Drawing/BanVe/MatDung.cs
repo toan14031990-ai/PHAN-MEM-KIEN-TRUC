@@ -204,7 +204,7 @@ namespace NhaXuong.Drawing.BanVe
         }
 
         /// <summary>Màu tấm tường: màu người dùng ghi, mặt tiền vách kính một màu ghi, còn lại là mảng sáng.</summary>
-        private (byte R, byte G, byte B) MauTam(TuongDinhVi w) => string.IsNullOrWhiteSpace(w.MaMauTren) && _mt?.Mau == MauMatTien.VachKinh ? MauMatNgoai.TamMatTien
+        private (byte R, byte G, byte B) MauTam(TuongDinhVi w) => string.IsNullOrWhiteSpace(w.MaMauTren) && _mt is { LaKinh: true } ? MauMatNgoai.TamMatTien
             : MauMatNgoai.Mang(string.IsNullOrWhiteSpace(w.MaMauTren) && _doc && TuongXenKe.Mang(_m, _kh.Truc).Count > 1 ? _m.CongTrinh.KienTruc?.MauTuongSang : w.MaMauTren, MauMatNgoai.TamSang);
         private (byte R, byte G, byte B) MauMai => MauMatNgoai.Mang(Mai.MauTon, MauMatNgoai.TonMai);
 
@@ -290,7 +290,7 @@ namespace NhaXuong.Drawing.BanVe
                 }
                 // Vách kính mặt tiền che chân tường: chỉ vào phần kính ốp ngay trước tường xây.
                 string sau = "";
-                if (dich.Count == 0 && _mt?.Mau == MauMatTien.VachKinh && g.First().Loai == "XAY")
+                if (dich.Count == 0 && _mt is { LaKinh: true } && g.First().Loai == "XAY")
                 {
                     var n = H(_mt.Nen); double z = g.First().Bien.Max(p => p.Y) * 0.5;
                     dich.AddRange(Enumerable.Range(1, 199).Select(k => P(n.XMin + n.Rong * k / 200, z)).Where(p => !_lo.Any(l => l.Hop.No(150).CatDoan(p, p)) && !_canopy.Any(c => c.CatDoan(p, p)) && !_mt.Tru.Any(t => H(t).No(100).CatDoan(p, p))));

@@ -325,9 +325,10 @@ namespace NhaXuong.Core.QuyTac
                 if (r < 600 || cao < 500) return;
                 TaoCua(LoaiCua.CuaSo, r, cao, bau, w, TamO(a, b, fa, fb, r), t, nguon, true);
             }
+            var truocKinh = FullKinh ? _phongVp.Where(r => r.MoRaHanhLang).Select(r => _dai.First(x => x.Y0 == r.Y0).Mat).FirstOrDefault() : null;
             foreach (var r in _phongVp)
             {
-                var d = _dai.First(x => x.Y0 == r.Y0);
+                var d = _dai.First(x => x.Y0 == r.Y0); bool kin = truocKinh != null && d.Mat == truocKinh;
                 for (int i = 0; i + 1 < truc.Count; i++)
                 {
                     double a = Math.Max(truc[i], r.X0), b = Math.Min(truc[i + 1], r.X1);
@@ -336,13 +337,15 @@ namespace NhaXuong.Core.QuyTac
                     {
                         var w = TuongMat(d.Mat, (a + b) / 2); if (w == null) continue;
                         var (fa, fb) = KhoangTrong(w, a, b);
-                        double dinh = Math.Min(CaoLoiVao, DinhCuaToiDa(1, true)), rk = LamXuong100(fb - fa - 2 * HoKinhTien), rc = Math.Min(RongCuaLoiVao, rk), ben = (rk - rc) / 2 - KheLoiVao;
+                        double dinh = Math.Min(CaoLoiVao, DinhCuaToiDa(1, true)), rk = kin ? OKinhKin(w, a, b).Rong : LamXuong100(fb - fa - 2 * HoKinhTien), rc = Math.Min(RongCuaLoiVao, rk), ben = (rk - rc) / 2 - KheLoiVao;
                         bool coTren = dinh - CaoCuaLoiVao - KheLoiVao >= 500;
                         if (ben < 500) { ben = 0; rk = rc; }
                         CumCuaKinh(w, TamO(a, b, fa, fb, rk), rk, rc, ben, coTren ? CaoCuaLoiVao : Math.Min(dinh, 3000), dinh, coTren, PathVp + " (cửa kính lối vào)");
                         continue;
                     }
-                    if (r.LaWc) CuaSo(d.Mat, r.Tang, a, b, QuyTacNhaVanPhong.BauCuaSoWc, 600, 1500, 300, ng + " WC");
+                    if (kin && !r.LaWc && TuongMat(d.Mat, (a + b) / 2) is { } wk && OKinhKin(wk, a, b) is { Rong: >= 600 } k)
+                        TaoCua(LoaiCua.CuaSo, k.Rong, DinhCuaToiDa(r.Tang, d.Mat.TheoX) - ChanKinhKin, ChanKinhKin, wk, k.Tam, r.Tang, ng + " (vách kính mặt tiền)", true, vatLieu: VatLieuKinhMatTien);
+                    else if (r.LaWc) CuaSo(d.Mat, r.Tang, a, b, QuyTacNhaVanPhong.BauCuaSoWc, 600, 1500, 300, ng + " WC");
                     else CuaSo(d.Mat, r.Tang, a, b, QuyTacNhaVanPhong.BauCuaSo, _kt.MauCua.CuaSo.Cao ?? QuyTacNhaVanPhong.CaoCuaSo, 6000, 600, ng);
                 }
             }
