@@ -123,6 +123,13 @@ namespace NhaXuong.Drawing.BanVe
             return kq;
         }
 
+        /// <summary>Hai trục gần nhau (hành lang nhà văn phòng ở tỷ lệ nhỏ) thì đầu trục so le hai hàng: chừa thêm chỗ để hàng dưới không đè tên hình.</summary>
+        private double HangDauTrucPhu(double s)
+        {
+            double r = _c.DauTruc.BanKinh; var u = _truc.Select(t => t.U).OrderBy(x => x).ToList();
+            return Enumerable.Range(1, Math.Max(0, u.Count - 1)).Any(i => (u[i] - u[i - 1]) / s < 2 * r + 0.8) ? 2 * r + 1.5 : 0;
+        }
+
         private bool CoGhiChuDuoi => _ghiChu.Any(g => g.ViTri == ViTriGhiChu.Duoi);
         /// <summary>Từ mép phải hình đến cột ghi chú (mm giấy): ra khỏi thang lên mái, mái canopy nhìn nghiêng.</summary>
         private double CotGhiChu(double s) => Math.Max(12, Nho(1, s) + 4);
@@ -141,7 +148,7 @@ namespace NhaXuong.Drawing.BanVe
                 Phia.Trai => DayTrai(s) + CotMoc + VuotTrai + 1 + (MocChinh.Count == 0 ? 0 : CotCuaMoc(MocChinh, s).Max()) * RongMoc,
                 Phia.Phai => Math.Max(Math.Max(10, Nho(1, s) + 2), Phai.Any() ? CotGhiChu(s) + RongGhiChu + 2 : 0),
                 Phia.Tren => 7 + (SoHangTren(s) > 0 ? 4 + CaoHangTren * SoHangTren(s) : 0),
-                _ => DimNgang + (SoChuoiNgang - 1) * LopDim + GanDauTruc + 2 * _c.DauTruc.BanKinh + 2 + (CoGhiChuDuoi ? 6 + CaoGhiChuDuoi : 0),
+                _ => DimNgang + (SoChuoiNgang - 1) * LopDim + GanDauTruc + 2 * _c.DauTruc.BanKinh + HangDauTrucPhu(s) + 2 + (CoGhiChuDuoi ? 6 + CaoGhiChuDuoi : 0),
             };
         }
 
