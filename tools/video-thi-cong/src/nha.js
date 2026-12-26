@@ -3,6 +3,7 @@ import * as T from 'three';
 import { dungCanh } from './canh.js';
 import { dungLanCan } from './lan-can.js';
 import { lapLich } from './lich.js';
+import { dungMau, maMau, taiMau } from './mau-that.js';
 import { kep, lp } from './chung.js';
 
 const NHIEU = `float h21(vec2 p){p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32);return fract(p.x*p.y);}
@@ -71,6 +72,17 @@ export async function dungNha(r, C) {
     }
     return q;
   };
+  // Vật có mẫu 3D thật: lấy chỗ đặt, còn hình đọc từ tệp mẫu.
+  const mau = await taiMau(C.banSao.map((b) => maMau(b[2])).filter(Boolean)),
+    datMau = [];
+  C.banSao = C.banSao.filter((b) => {
+    const ma = maMau(b[2]);
+    if (!mau.has(ma)) return true;
+    const [g, x, y, z] = [0, 1, 2, 3].map((i) => new T.Vector3(...doi(b.slice(3 + i * 3, 6 + i * 3)))),
+      k = (v) => v.multiplyScalar(1000);
+    datMau.push({ ma, ten: b[2], M: new T.Matrix4().makeBasis(k(x), k(z), k(y).negate()).setPosition(g) });
+    return false;
+  });
   // Xe tải đỗ ngoài đường nằm ngay trước máy quay ở cảnh cuối, che cổng: không quay.
   const vat = C.banSao
     .filter((b) => !/^Xe tải/.test(b[2]))
@@ -202,6 +214,15 @@ export async function dungNha(r, C) {
       });
     for (const [i, p] of v.hinh) nhom[i].push([p, [...D, bd], [lau, kieu, k2]]);
   }
+
+  for (const v of datMau) {
+    const xe = /^(Xe|Người)/.test(v.ten),
+      [a, b] = L.hien[xe ? 'xe' : 'Cảnh quan'],
+      e = v.M.elements,
+      u = Math.min(1, Math.hypot(Math.max(Math.abs(e[12] - tam.x) - kt.x / 2, 0), Math.max(Math.abs(e[14] - tam.z) - kt.z / 2, 0)) / 45);
+    Object.assign(v, { cay: !xe, tu: lp(a, b - 0.9, u), den: lp(a, b - 0.9, u) + 0.9 });
+  }
+  const veMau = dungMau(s, mau, datMau);
 
   // ── trời, nắng
   const nang0 = new T.Vector3(-0.95, 1.02, 0.85).normalize();
@@ -414,6 +435,7 @@ export async function dungNha(r, C) {
   /** Đặt cảnh ở giờ phim o, giây thật r. */
   const dat = (o, r_) => {
     may(o, r_);
+    veMau(o, r_);
     U.uT.value = o;
     const w = L.troi(o);
     cauTroi.material.uniforms.may.value = w.may;
