@@ -340,6 +340,7 @@ namespace NhaXuong.GiaoDien
             k.Controls.Add(DungNutTienDo());
             k.Controls.Add(DungNutVideo());
             k.Controls.Add(DungNutNhapCad());
+            k.Controls.Add(DungNutDiaChat());
             k.Controls.Add(dong);
             k.Controls.Add(DungNutCheDo());
             CancelButton = dong;

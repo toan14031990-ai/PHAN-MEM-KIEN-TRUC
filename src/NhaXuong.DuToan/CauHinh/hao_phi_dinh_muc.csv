@@ -677,6 +677,31 @@ AC.26221,VL,VLKHAC,Vật liệu khác,%,1,ước tính – cần đối chiếu 
 AC.26221,NC,NC.3.7/7,"Nhân công bậc 3,7/7 – nhóm 1",công,9.8,ước tính – cần đối chiếu (mốc 10)
 AC.26221,M,M.EPCOC.150,Máy ép cọc 150T,ca,2.2,ước tính – cần đối chiếu (mốc 10)
 AC.26221,M,M.CAU.25,Cần cẩu bánh hơi 25T,ca,1.1,ước tính – cần đối chiếu (mốc 10)
+AC.26321,VL,COC.LT.D{canh_coc:300},Cọc bê tông ly tâm PHC loại A,m,101,"ước tính theo AC.26412 (cọc vuông 40x40, TT 38/2026) – cần đối chiếu"
+AC.26321,VL,VLKHAC,Vật liệu khác,%,0.5,"ước tính theo AC.26412 (cọc vuông 40x40, TT 38/2026) – cần đối chiếu"
+AC.26321,NC,NC.3.5/7,"Nhân công bậc 3,5/7 – nhóm 2",công,5.13,"ước tính theo AC.26412 (cọc vuông 40x40, TT 38/2026) – cần đối chiếu"
+AC.26321,M,M.EPCOC.ROBOT,Máy ép cọc robot thủy lực tự hành 860T,ca,0.998,"ước tính theo AC.26412 (cọc vuông 40x40, TT 38/2026) – cần đối chiếu"
+AC.26321,M,M.CAU.50,Cần cẩu 50T,ca,0.250,"ước tính theo AC.26412 (cọc vuông 40x40, TT 38/2026) – cần đối chiếu"
+AC.26322,VL,COC.LT.D{canh_coc:300},Cọc bê tông ly tâm PHC loại A,m,101,"ước tính theo AC.26412 (cọc vuông 40x40, TT 38/2026) – cần đối chiếu"
+AC.26322,VL,VLKHAC,Vật liệu khác,%,0.5,"ước tính theo AC.26412 (cọc vuông 40x40, TT 38/2026) – cần đối chiếu"
+AC.26322,NC,NC.3.5/7,"Nhân công bậc 3,5/7 – nhóm 2",công,6.18,"ước tính theo AC.26412 (cọc vuông 40x40, TT 38/2026) – cần đối chiếu"
+AC.26322,M,M.EPCOC.ROBOT,Máy ép cọc robot thủy lực tự hành 860T,ca,1.202,"ước tính theo AC.26412 (cọc vuông 40x40, TT 38/2026) – cần đối chiếu"
+AC.26322,M,M.CAU.50,Cần cẩu 50T,ca,0.301,"ước tính theo AC.26412 (cọc vuông 40x40, TT 38/2026) – cần đối chiếu"
+AC.26311,VL,COC.LT.D{canh_coc:300},Cọc bê tông ly tâm PHC loại A,m,101,"ước tính theo AC.26412 (cọc vuông 40x40, TT 38/2026) – cần đối chiếu"
+AC.26311,VL,VLKHAC,Vật liệu khác,%,0.5,"ước tính theo AC.26412 (cọc vuông 40x40, TT 38/2026) – cần đối chiếu"
+AC.26311,NC,NC.3.5/7,"Nhân công bậc 3,5/7 – nhóm 2",công,4.98,"ước tính theo AC.26412 (cọc vuông 40x40, TT 38/2026) – cần đối chiếu"
+AC.26311,M,M.EPCOC.ROBOT,Máy ép cọc robot thủy lực tự hành 860T,ca,0.969,"ước tính theo AC.26412 (cọc vuông 40x40, TT 38/2026) – cần đối chiếu"
+AC.26311,M,M.CAU.50,Cần cẩu 50T,ca,0.243,"ước tính theo AC.26412 (cọc vuông 40x40, TT 38/2026) – cần đối chiếu"
+AC.26312,VL,COC.LT.D{canh_coc:300},Cọc bê tông ly tâm PHC loại A,m,101,"ước tính theo AC.26412 (cọc vuông 40x40, TT 38/2026) – cần đối chiếu"
+AC.26312,VL,VLKHAC,Vật liệu khác,%,0.5,"ước tính theo AC.26412 (cọc vuông 40x40, TT 38/2026) – cần đối chiếu"
+AC.26312,NC,NC.3.5/7,"Nhân công bậc 3,5/7 – nhóm 2",công,5.98,"ước tính theo AC.26412 (cọc vuông 40x40, TT 38/2026) – cần đối chiếu"
+AC.26312,M,M.EPCOC.ROBOT,Máy ép cọc robot thủy lực tự hành 860T,ca,1.163,"ước tính theo AC.26412 (cọc vuông 40x40, TT 38/2026) – cần đối chiếu"
+AC.26312,M,M.CAU.50,Cần cẩu 50T,ca,0.292,"ước tính theo AC.26412 (cọc vuông 40x40, TT 38/2026) – cần đối chiếu"
+TT.NOICOC,VL,QUEHAN,Que hàn,kg,1.2,ước tính – cần đối chiếu
+TT.NOICOC,NC,NC.4.0/7,"Nhân công bậc 4,0/7 – nhóm 1",công,0.35,ước tính – cần đối chiếu
+TT.NOICOC,M,M.HAN.23,Máy hàn điện 23kW,ca,0.2,ước tính – cần đối chiếu
+TT.LONGCOC,VL,BT.M{mac:300},Bê tông thương phẩm,m3,1.025,ước tính – cần đối chiếu
+TT.LONGCOC,NC,NC.3.5/7,"Nhân công bậc 3,5/7 – nhóm 1",công,2.5,ước tính – cần đối chiếu
 TT.PHADAUCOC,NC,NC.3.5/7,"Nhân công bậc 3,5/7 – nhóm 1",công,2.8,ước tính – cần đối chiếu (mốc 10)
 TT.PHADAUCOC,M,M.BUACAN.3,Búa căn khí nén 3m3/ph,ca,0.9,ước tính – cần đối chiếu (mốc 10)
 TT.RAY,VL,RAY.CAUTRUC,Ray cầu trục kèm kẹp ray,kg,1020,ước tính – cần đối chiếu (mốc 10)

@@ -53,6 +53,13 @@ namespace NhaXuong.Drawing.BanVe.KetCau
                         _to.Them(new DuongThang("KC-MONG-KHUAT", new Diem(m.X - t.Bx / 2, m.Y + s * t.SuonB / 2), new Diem(m.X + t.Bx / 2, m.Y + s * t.SuonB / 2)));
                 foreach (var (cx, cy) in t.Coc)
                 {
+                    if (t.CocTron)
+                    {
+                        double r = t.CanhCoc / 2, x = m.X + cx, y = m.Y + cy;
+                        _to.Them(new DuongTron("KC-COC", new Diem(x, y), r)); _to.Them(new DuongTron("KC-COC", new Diem(x, y), r - CocLyTam.Chon(t.CanhCoc).Day));
+                        _to.Them(new DuongThang("KC-COC", new Diem(x - r, y), new Diem(x + r, y))); _to.Them(new DuongThang("KC-COC", new Diem(x, y - r), new Diem(x, y + r)));
+                        continue;
+                    }
                     var q = ChuNhat(m.X + cx, m.Y + cy, t.CanhCoc, t.CanhCoc);
                     _to.Them(new DaTuyen("KC-COC", q, true));
                     _to.Them(new DuongThang("KC-COC", q[0], q[2])); _to.Them(new DuongThang("KC-COC", q[1], q[3]));
@@ -119,14 +126,14 @@ namespace NhaXuong.Drawing.BanVe.KetCau
             var coc = KC.LoaiMong.FirstOrDefault(t => t.Loai == LoaiMongDinhVi.Coc);
             var dong = new List<string>
             {
-                $"Nền: R = {So(KC.SucChiuTai, "0")} kPa ({KC.CanCuSucChiuTai}); đáy móng {CaoDo(KC.ZDayMong)}, mặt cổ móng {CaoDo(KC.ZMatMong)}{(_m.CongTrinh.KetCau?.DiaChat?.MoTa is string mt && mt != "" ? "; " + mt : "")}.",
+                $"Nền: {KC.GhiChuNen}; đáy móng {CaoDo(KC.ZDayMong)}, mặt cổ móng {CaoDo(KC.ZMatMong)}{(_m.CongTrinh.KetCau?.DiaChat?.MoTa is string mt && mt != "" ? "; " + mt : "")}.",
                 $"Bê tông móng, cổ móng, giằng móng {q.Thep.CapBeTong}; lót móng bê tông B7,5 dày {q.Mong.LopLot:0}; thép chủ {q.CotThep.MacThepChu}, thép đai {q.CotThep.MacThepDai}; lớp bảo vệ đáy móng {q.CotThep.LopBaoVeMong:0}.",
                 "Nét đứt: đế móng / đài cọc dưới mặt đất; ô gạch chéo: cổ móng; tâm móng trùng tâm cột (cột biên mép ngoài trùng trục, tâm lệch vào trong h/2).",
                 $"Giằng móng {KC.GiangMongTd.B:0}×{KC.GiangMongTd.H:0}, mặt trên {CaoDo(q.Mong.CaoDoDinhGiangMong)}, đỡ tường bao và giữ ổn định cổ móng.",
             };
-            if (coc != null) dong.Add($"Cọc BTCT {coc.CanhCoc:0}×{coc.CanhCoc:0}, dài {So(coc.DaiCoc / 1000, "0.#")} m, sức chịu tải cho phép một cọc theo khai báo; khoảng cách cọc {q.Mong.HeSoKhoangCachCoc:0}d; ép thử cọc trước khi thi công đại trà.");
+            if (coc != null) dong.Add($"{coc.TenCoc}{(coc.CocTron ? " loại A" : "")}, dài {So(coc.DaiCoc / 1000, "0.#")} m, sức chịu tải cho phép một cọc theo ghi chú 1; khoảng cách cọc {q.Mong.HeSoKhoangCachCoc:0}d; ép thử cọc trước khi thi công đại trà.");
             dong.Add(KC.MongDaTinh
-                ? "Kích thước, cốt thép móng theo kết quả tính toán (TCVN 9362:2012 / TCVN 10304:2014) với phản lực chân cột của bộ giải khung – xem thuyết minh tính toán. Thiết kế sơ bộ do phần mềm hỗ trợ: kỹ sư có chứng chỉ kiểm tra và ký."
+                ? $"Kích thước, cốt thép móng theo kết quả tính toán (TCVN 9362:2026 / TCVN 10304:2025) với phản lực chân cột của bộ giải khung – xem thuyết minh tính toán. {KC.CanCuTinh}; kỹ sư có chứng chỉ kiểm tra và ký."
                 : "Kích thước móng là SƠ BỘ theo tải ước lượng (ket_cau.json → taiSoBo); chạy thiết kế (nhaxuong hosokc) để thay bằng móng tính toán.");
             dong.Add("Chi tiết từng loại móng, bu lông neo: xem tờ CHI TIẾT MÓNG.");
             ds.Add(GhiChu(dong));

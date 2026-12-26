@@ -62,7 +62,7 @@ namespace NhaXuong.DuToan.MoHinh.Tests
         {
             var m = DungDaThietKe(ten);
             var kl = BocKhoiLuongKetCau.Boc(m, CauHinhDuToanKt.MacDinh());
-            double cotThep = kl.SapXep().Where(d => d.MoTa.Contains("cốt thép")).Sum(d => d.DienGiai.Where(x => x.Nguon != "HAMLUONG").Sum(x => x.GiaTri));
+            double cotThep = kl.SapXep().Where(d => d.MoTa.Contains("cốt thép")).Sum(d => d.DienGiai.Where(x => x.Nguon != "HAMLUONG" && !x.NoiDung.Contains("lồng thép đầu cọc")).Sum(x => x.GiaTri));
             Assert.InRange(cotThep - m.KetCau.ThongKeCotThep.Sum(t => t.TongKg) / 1000, -0.002, 0.002);   // làm tròn 0,1 kg mỗi dòng diễn giải
             // Thép hình: dòng sản xuất (cột, kèo, dầm cầu trục, giằng) + lắp xà gồ + ray, không kể bản mã ước tính.
             double thep = kl.SapXep().Where(d => d.HangMuc is HangMucKc.ThepKhung or HangMucKc.ThepMai && d.DonVi == "tấn"
@@ -167,7 +167,7 @@ namespace NhaXuong.DuToan.MoHinh.Tests
             Assert.Equal(mCoc, Kl(kl, d => d.MoTa.StartsWith("Ép trước cọc")), 3);
             var kq = LapToanBo(Mau2);
             var ep = kq.Dong.First(d => d.KhoiLuong.MoTa.StartsWith("Ép trước cọc"));
-            Assert.Equal("AC.26222", ep.Ma!.MaHieu);
+            Assert.Equal("AC.26321", ep.Ma!.MaHieu);
             Assert.Equal("100m", ep.DonVi);
         }
 

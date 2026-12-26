@@ -54,6 +54,9 @@
       { "family": "NX_Mong_Don", "tep": "NX_Mong_Don.rfa", "nguon": "công ty (ví dụ)" },
       { "tep": "M_Footing-Rectangular.rfa", "thamSo": { "rong": ["Width"], "dai": ["Length"], "day": ["Foundation Thickness"] }, "nguon": "thư viện Revit" }
     ],
+    "CocTron": [
+      { "family": "NX_Coc_Ly_Tam", "tep": "NX_Coc_Ly_Tam.rfa", "nguon": "công ty (ví dụ)" }
+    ],
     "CuaCuon": [
       { "tep": "M_Door-Overhead-Rolling.rfa", "nguon": "thư viện Revit" },
       { "tep": "M_Overhead-Sectional.rfa", "nguon": "thư viện Revit" }

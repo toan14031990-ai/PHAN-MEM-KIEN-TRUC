@@ -151,7 +151,9 @@ namespace NhaXuong.Core.CauHinh
         public double CaoDoDinhGiangMong { get; set; } = -300;
         public double CocCanh { get; set; } = 300;
         public double CocDai { get; set; } = 18000;
+        /// <summary>Sức chịu tải giả định khi chưa có địa chất: cọc vuông, cọc ly tâm, kN.</summary>
         public double CocSucChiuTai { get; set; } = 450;
+        public double CocTronSucChiuTai { get; set; } = 350;
         /// <summary>Khoảng cách tim cọc = HeSoKhoangCachCoc × cạnh cọc; mép đài cách tim cọc ngoài = HeSoMepDai × cạnh.</summary>
         public double HeSoKhoangCachCoc { get; set; } = 3;
         public double HeSoMepDai { get; set; } = 1;

@@ -532,8 +532,8 @@ namespace NhaXuong.Core.MoHinh3D
                 {
                     var coc = Them(new Coc3D
                     {
-                        Ma = $"COC/{md.Ma}/{im}/{++ik}", KyHieu = "CỌC", Ten = $"Cọc {S(lm.CanhCoc, "0")}x{S(lm.CanhCoc, "0")} L = {S(lm.DaiCoc / 1000, "0.#")} m ({md.Ma} {md.ViTri})",
-                        Nhom = NhomPhanTu.Coc, Tang = Mong, X = md.X + (md.Xoay ? dy : dx), Y = md.Y + (md.Xoay ? dx : dy), Canh = lm.CanhCoc,
+                        Ma = $"COC/{md.Ma}/{im}/{++ik}", KyHieu = "CỌC", Ten = $"Cọc {lm.CoCoc} L = {S(lm.DaiCoc / 1000, "0.#")} m ({md.Ma} {md.ViTri})",
+                        Nhom = NhomPhanTu.Coc, Tang = Mong, X = md.X + (md.Xoay ? dy : dx), Y = md.Y + (md.Xoay ? dx : dy), Canh = lm.CanhCoc, Tron = lm.CocTron,
                         ZDinh = lm.ZDay, ZMui = lm.ZDay - lm.DaiCoc, MaDai = mg.Ma, VatLieu = beTong, ViTri = md.ViTri,
                     });
                     mg.MaCoc.Add(coc.Ma);
