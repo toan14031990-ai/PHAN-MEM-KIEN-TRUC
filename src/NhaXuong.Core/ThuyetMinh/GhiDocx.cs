@@ -83,6 +83,17 @@ namespace NhaXuong.Core.ThuyetMinh
             return sb.ToString();
         }
 
+        /// <summary>Hình thứ <paramref name="so"/> của tài liệu, tệp word/media/hinh{so}.emf.</summary>
+        private static string Hinh(int so, KhoiTaiLieu k)
+        {
+            long cx = (long)(k.Hinh!.Rong * 36000), cy = (long)(k.Hinh.Cao * 36000);
+            const string a = "http://schemas.openxmlformats.org/drawingml/2006/main", pic = "http://schemas.openxmlformats.org/drawingml/2006/picture";
+            return $"<w:r><w:drawing><wp:inline distT=\"0\" distB=\"0\" distL=\"0\" distR=\"0\" xmlns:wp=\"http://schemas.openxmlformats.org/drawingml/2006/wordprocessingDrawing\"><wp:extent cx=\"{cx}\" cy=\"{cy}\"/>" +
+                   $"<wp:docPr id=\"{so}\" name=\"Hinh {so}\" descr=\"{X(k.Chu)}\"/><a:graphic xmlns:a=\"{a}\"><a:graphicData uri=\"{pic}\"><pic:pic xmlns:pic=\"{pic}\">" +
+                   $"<pic:nvPicPr><pic:cNvPr id=\"{so}\" name=\"hinh{so}.emf\"/><pic:cNvPicPr/></pic:nvPicPr><pic:blipFill><a:blip r:embed=\"rIdHinh{so}\"/><a:stretch><a:fillRect/></a:stretch></pic:blipFill>" +
+                   $"<pic:spPr><a:xfrm><a:off x=\"0\" y=\"0\"/><a:ext cx=\"{cx}\" cy=\"{cy}\"/></a:xfrm><a:prstGeom prst=\"rect\"><a:avLst/></a:prstGeom></pic:spPr></pic:pic></a:graphicData></a:graphic></wp:inline></w:drawing></w:r>";
+        }
+
         private const string NgatTrangXml = "<w:p><w:r><w:br w:type=\"page\"/></w:r></w:p>";
 
         public static string TaoDocument(TaiLieu t, IReadOnlyList<int>? trangMucLuc = null)
@@ -114,6 +125,7 @@ namespace NhaXuong.Core.ThuyetMinh
                 if (!string.IsNullOrEmpty(t.CanhBaoDau)) b.Append(Para(Run(t.CanhBaoDau, true, false, 22, "C00000"), canh: "center", truoc: 120, sau: 240, nen: "FFF2CC", vien: true));
             }
             var mucMl = t.MucTrongMucLuc();
+            int soHinh = 0;
             for (int j = 0; j < t.Khoi.Count; j++)
             {
                 var k = t.Khoi[j];
@@ -154,6 +166,10 @@ namespace NhaXuong.Core.ThuyetMinh
                         break;
                     case LoaiKhoi.Bang:
                         b.Append(Bang(k));
+                        break;
+                    case LoaiKhoi.Hinh:
+                        b.Append(Para(Hinh(++soHinh, k), canh: "center", truoc: 80, sau: 20, giuSau: true));
+                        b.Append(Para(Run(k.Chu, false, true, 20), canh: "center", truoc: 0, sau: 140));
                         break;
                 }
             }
@@ -197,9 +213,16 @@ namespace NhaXuong.Core.ThuyetMinh
                 using var s = new StreamWriter(e.Open(), new UTF8Encoding(false));
                 s.Write(noiDung);
             }
+            var hinh = t.Khoi.Where(k => k.Loai == LoaiKhoi.Hinh).ToList();
+            for (int i = 0; i < hinh.Count; i++)
+            {
+                using var s = zip.CreateEntry($"word/media/hinh{i + 1}.emf", CompressionLevel.Optimal).Open();
+                var emf = GhiEmf.Ghi(hinh[i].Hinh!);
+                s.Write(emf, 0, emf.Length);
+            }
             Them("[Content_Types].xml",
                 "<?xml version=\"1.0\" encoding=\"UTF-8\" standalone=\"yes\"?><Types xmlns=\"http://schemas.openxmlformats.org/package/2006/content-types\">" +
-                "<Default Extension=\"rels\" ContentType=\"application/vnd.openxmlformats-package.relationships+xml\"/><Default Extension=\"xml\" ContentType=\"application/xml\"/>" +
+                "<Default Extension=\"rels\" ContentType=\"application/vnd.openxmlformats-package.relationships+xml\"/><Default Extension=\"xml\" ContentType=\"application/xml\"/><Default Extension=\"emf\" ContentType=\"image/x-emf\"/>" +
                 "<Override PartName=\"/word/document.xml\" ContentType=\"application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml\"/>" +
                 "<Override PartName=\"/word/styles.xml\" ContentType=\"application/vnd.openxmlformats-officedocument.wordprocessingml.styles+xml\"/>" +
                 "<Override PartName=\"/word/settings.xml\" ContentType=\"application/vnd.openxmlformats-officedocument.wordprocessingml.settings+xml\"/>" +
@@ -213,7 +236,8 @@ namespace NhaXuong.Core.ThuyetMinh
                 "<?xml version=\"1.0\" encoding=\"UTF-8\" standalone=\"yes\"?><Relationships xmlns=\"http://schemas.openxmlformats.org/package/2006/relationships\">" +
                 "<Relationship Id=\"rIdStyles\" Type=\"http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles\" Target=\"styles.xml\"/>" +
                 "<Relationship Id=\"rIdSettings\" Type=\"http://schemas.openxmlformats.org/officeDocument/2006/relationships/settings\" Target=\"settings.xml\"/>" +
-                "<Relationship Id=\"rIdFooter\" Type=\"http://schemas.openxmlformats.org/officeDocument/2006/relationships/footer\" Target=\"footer1.xml\"/></Relationships>");
+                "<Relationship Id=\"rIdFooter\" Type=\"http://schemas.openxmlformats.org/officeDocument/2006/relationships/footer\" Target=\"footer1.xml\"/>" +
+                string.Concat(hinh.Select((_, i) => $"<Relationship Id=\"rIdHinh{i + 1}\" Type=\"http://schemas.openxmlformats.org/officeDocument/2006/relationships/image\" Target=\"media/hinh{i + 1}.emf\"/>")) + "</Relationships>");
             Them("docProps/core.xml",
                 "<?xml version=\"1.0\" encoding=\"UTF-8\" standalone=\"yes\"?><cp:coreProperties xmlns:cp=\"http://schemas.openxmlformats.org/package/2006/metadata/core-properties\" xmlns:dc=\"http://purl.org/dc/elements/1.1/\">" +
                 $"<dc:title>{X(t.TieuDe)}</dc:title><dc:creator>{TenPhanMem.Ten}</dc:creator></cp:coreProperties>");

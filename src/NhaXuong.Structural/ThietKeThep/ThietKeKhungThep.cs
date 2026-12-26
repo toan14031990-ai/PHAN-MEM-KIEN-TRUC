@@ -158,6 +158,8 @@ namespace NhaXuong.Structural.ThietKeThep
                 d.NoiLuc = th.Select(h => { var v = pt.TheoToHop(pt.ToHopTinhToan[h], i); return new NoiLucDiem(v.N, v.M, v.V); }).ToArray();
                 ck.Diem.Add(d);
             }
+            var giua = pt.Diem[ds[ds.Count / 2].I];
+            (ck.YGiua, ck.ZGiua) = (giua.Y, giua.Z);
         }
 
         private void TrichCauKien(LuotPhanTich lp, SoDoKhung sk, PhanTichNoiLuc pt)

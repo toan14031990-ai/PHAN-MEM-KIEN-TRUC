@@ -149,6 +149,7 @@ namespace NhaXuong.Drawing.ThuyetMinh
                             var s = t.Khoi[j];
                             if (s.Loai == LoaiKhoi.Muc) { can += 40; continue; }
                             if (s.Loai == LoaiKhoi.Bang || s.Loai == LoaiKhoi.Doan && s.CapDo == 9) can += 115;
+                            if (s.Loai == LoaiKhoi.Hinh) can += s.Hinh!.Cao * Mm + 20;
                             break;
                         }
                         b.Can(can);
@@ -176,6 +177,9 @@ namespace NhaXuong.Drawing.ThuyetMinh
                         break;
                     case LoaiKhoi.Bang:
                         Bang(b, k);
+                        break;
+                    case LoaiKhoi.Hinh:
+                        Hinh(b, k);
                         break;
                 }
             }
@@ -263,6 +267,36 @@ namespace NhaXuong.Drawing.ThuyetMinh
                 y += f.Size * 1.25;
             }
             b.Y += h + 5;
+        }
+
+        /// <summary>Hình và tên hình luôn nằm cùng một trang.</summary>
+        private static void Hinh(BoVe b, KhoiTaiLieu k)
+        {
+            var h = k.Hinh!;
+            var fTen = b.F(9, false, true);
+            b.Can(h.Cao * Mm + b.Dong(k.Chu, fTen, b.Rong).Count * fTen.Size * 1.25 + 6);
+            double x0 = Trai + (b.Rong - h.Rong * Mm) / 2, y0 = b.Y + 2;
+            XPoint P((double X, double Y) q) => new(x0 + q.X * Mm, y0 + q.Y * Mm);
+            XColor Mau(int m) => XColor.FromArgb((m >> 16) & 255, (m >> 8) & 255, m & 255);
+            foreach (var p in h.PhanTu)
+            {
+                if (p.Chu is { } chu)
+                {
+                    var f = b.F(p.CoChu, p.Dam);
+                    var q = P(p.Diem[0]);
+                    double w = p.Canh == CanhChu.Trai ? 0 : b.G.MeasureString(chu, f).Width;
+                    b.G.DrawString(chu, f, new XSolidBrush(Mau(p.MauNet ?? 0)), new XPoint(q.X - (p.Canh == CanhChu.Giua ? w / 2 : w), q.Y + 0.36 * p.CoChu));
+                    continue;
+                }
+                var but = p.MauNet is { } mn ? new XPen(Mau(mn), p.DayNet * Mm) { LineJoin = XLineJoin.Round } : null;
+                var d = p.Diem.Select(P).ToArray();
+                if (!p.Kin) { if (but != null) b.G.DrawLines(but, d); }
+                else if (p.MauTo is { } mt) { if (but != null) b.G.DrawPolygon(but, new XSolidBrush(Mau(mt)), d, XFillMode.Winding); else b.G.DrawPolygon(new XSolidBrush(Mau(mt)), d, XFillMode.Winding); }
+                else if (but != null) b.G.DrawPolygon(but, d);
+            }
+            b.Y = y0 + h.Cao * Mm + 2;
+            b.Chu(k.Chu, fTen, Trai, b.Rong, giua: true);
+            b.Y += 5;
         }
 
         private static void Bang(BoVe b, KhoiTaiLieu k)

@@ -11,6 +11,8 @@ using NhaXuong.Drawing.CauHinh;
 using NhaXuong.Drawing.ThuyetMinh;
 using NhaXuong.DuToan.MoHinh.ThuyetMinh;
 using NhaXuong.DuToan.MoHinh.TienDo;
+using NhaXuong.Structural.Etabs;
+using NhaXuong.Structural.Etabs.Api;
 using NhaXuong.Structural.HoSo;
 
 namespace NhaXuong.UngDung
@@ -46,7 +48,12 @@ namespace NhaXuong.UngDung
     {
         /// <summary>Các tệp sẽ ghi với tên gốc và tuỳ chọn này, để hỏi trước khi ghi đè.</summary>
         public static IEnumerable<string> TenTep(string goc, TuyChonThuyetMinh tc) => tc.Phan.Distinct().SelectMany(p =>
-            new[] { tc.Word ? ".docx" : null, tc.Pdf ? ".pdf" : null }.Where(d => d != null).Select(d => goc + TmChung.DuoiTep(p) + d));
+            new[] { tc.Word ? ".docx" : null, tc.Pdf ? ".pdf" : null }.Where(d => d != null).Select(d => goc + TmChung.DuoiTep(p) + d))
+            .Concat(tc.Phan.Contains(PhanThuyetMinh.KetCau) ? new[] { goc + DuoiMoHinh + ".e2k", goc + DuoiMoHinh + ".json" } : Array.Empty<string>());
+
+        /// <summary>Mô hình tính đi kèm tập kết cấu: .e2k mở bằng ETABS, .json là phương án đã thiết kế để chạy lệnh etabs-run.
+        /// Chạy xong, lần xuất thuyết minh sau cùng tên gốc tự đọc kết quả trong thư mục etabs_run bên cạnh.</summary>
+        public const string DuoiMoHinh = "_MO-HINH-ETABS";
 
         /// <summary>Bỏ đuôi .docx, .pdf nếu người dùng gõ kèm; giữ nguyên tên có dấu chấm khác, vd "Nha 60.90".</summary>
         public static string BoDuoi(string ten) => Path.GetExtension(ten).ToLowerInvariant() is ".docx" or ".doc" or ".pdf" ? ten.Substring(0, ten.LastIndexOf('.')) : ten;
@@ -63,6 +70,7 @@ namespace NhaXuong.UngDung
             var matTien = MatTien.Dung(m, chuan)?.KhoiLuong();
 
             var mCuoi = m;
+            KetQuaThietKeTongHop? tkc = null;
             if (tc.Phan.Contains(PhanThuyetMinh.KetCau))
             {
                 log("Đang tính kết cấu…");
@@ -70,7 +78,9 @@ namespace NhaXuong.UngDung
                 try
                 {
                     DocGhiMoHinh.GhiTep(ct, tam);
-                    var tk = ThietKeTongHop.Chay(tam, tc.Ngay, Path.GetFileName(goc) + TmChung.DuoiTep(PhanThuyetMinh.KetCau) + ".pdf", log);
+                    var tk = ThietKeTongHop.Chay(tam, tc.Ngay, Path.GetFileName(goc) + TmChung.DuoiTep(PhanThuyetMinh.KetCau) + ".pdf", log,
+                        new TepEtabsKem(Path.GetFileName(goc) + DuoiMoHinh + ".e2k", DocKetQuaEtabs.DuongDanMacDinh(goc + DuoiMoHinh + ".json")));
+                    tkc = tk;
                     kq.TaiLieu[PhanThuyetMinh.KetCau] = tk.ThuyetMinh;
                     kq.KetCauDat = tk.Dat;
                     if (!tk.Dat) kq.CanhBao.Add("Còn cấu kiện không đạt, xem bảng tổng hợp trong thuyết minh kết cấu.");
@@ -98,6 +108,13 @@ namespace NhaXuong.UngDung
             }
 
             Directory.CreateDirectory(Path.GetDirectoryName(Path.GetFullPath(goc))!);
+            if (tkc != null)
+            {
+                string mh = goc + DuoiMoHinh;
+                GhiE2k.Ghi(tkc.MoHinhTinh.KhongGian, mh + ".e2k", tc.Ngay);
+                File.WriteAllText(mh + ".json", tkc.JsonDaThietKe);
+                kq.Tep.Add(mh + ".e2k"); kq.Tep.Add(mh + ".json");
+            }
             foreach (var p in tc.Phan.Distinct())
             {
                 var t = kq.TaiLieu[p];
