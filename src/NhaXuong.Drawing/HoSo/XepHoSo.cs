@@ -212,6 +212,13 @@ namespace NhaXuong.Drawing.HoSo
             var toThang = maThang.ToDictionary(ma => ma, ma => Tc(tc, "CT-THANG-" + ma));
             void Them(string ma, string nhom, ToBanVe to, bool rieng = false, bool nhieu = false) => ds.Add(new Hinh { Ma = ma, Nhom = nhom, To = to, ToRieng = rieng || _nguyenTo.Remove(to), NhieuTyLe = nhieu });
 
+            if (MatBangTongThe.CanLap(m))
+            {
+                // Trình bày nguyên tờ: bảng diện tích nằm trên khung tên, hình khu đất dùng hết chiều cao tờ.
+                var to = new MatBangTongThe(m, _cSinh, new TuyChonMatBang { KhoGiay = _ch.KhoGiay, Ngay = _ngay, KyHieu = KyHieu(0), SoTo = "" }).Tao();
+                to.ThucThe.RemoveAll(e => e.ThuocKhungTen);
+                Them("MB-TONG-THE", "TongThe", to, rieng: true);
+            }
             Them("MB-DINH-VI", "DinhVi", Chon((c0, tc0) => new MatBangDinhVi(m, c0, tc0).Tao()));
             Them("MB-KIEN-TRUC", "MatBang", Chon((c0, tc0) => new MatBangKienTruc(m, c0, tc0, _tv, null, toTk) { ToChiTietThang = toThang }.Tao()));
             for (int t = 2; t <= (m.KienTruc.NhieuTang?.SoTang ?? 1); t++)
@@ -266,8 +273,9 @@ namespace NhaXuong.Drawing.HoSo
                     tu = den;
                 }
             }
-            var ctc = new ChiTietCua(m, _c, TuyChonKhungNhin(), _tv, toTk).Tao();
-            if (ctc != null) Them("CHI-TIET-CUA", "Cua", ctc);
+            var chiTiet = new ChiTietCua(m, _c, TuyChonKhungNhin(), _tv, toTk);
+            if (chiTiet.Tao() is { } ctc) Them("CHI-TIET-CUA", "Cua", ctc);
+            if (chiTiet.TaoBienLoiVao() is { } bien) Them("CHI-TIET-CUA", "Cua", bien);
             ThemRieng();
             return ds;
         }

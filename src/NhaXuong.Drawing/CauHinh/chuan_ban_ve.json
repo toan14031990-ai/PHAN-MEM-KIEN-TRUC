@@ -812,6 +812,14 @@
       "moTa": "Nhãn giới hạn chịu lửa của cửa (EI60)"
     },
     {
+      "ten": "KT-RANHDAT",
+      "tenXuat": "16.DTC-RANH-DAT",
+      "mau": 6,
+      "kieuNet": "NX_TRUC",
+      "netIn": 50,
+      "moTa": "Ranh khu đất (mặt bằng tổng thể)"
+    },
+    {
       "ten": "KC-COT",
       "tenXuat": "KCS_COLUMN",
       "mau": 4,
@@ -1087,6 +1095,8 @@
     "canopyCao": 650,
     "canopyCachCua": 500,
     "canopyVuotCua": 1400,
+    "canopyLoiVaoVuon": 3500,
+    "canopyLoiVaoVuot": 2600,
     "thangLenMai": true,
     "thangRong": 750,
     "ghiChuTrat": "LỚP TRÁT TƯỜNG MÁC 75#, DÀY 15MM, SƠN 1 LỚP LÓT, 2 LỚP PHỦ"

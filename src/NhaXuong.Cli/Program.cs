@@ -239,6 +239,8 @@ Tuỳ chọn riêng của lệnh xuat:
                 ("MB-DINH-VI", () => new MatBangDinhVi(m, chuan, TuyChon(1)).Tao().MotTo()),
                 ("MB-KIEN-TRUC", () => new MatBangKienTruc(m, chuan, TuyChon(2), tv, null, toTk) { ToChiTietThang = toThang }.Tao().MotTo()),
             };
+            // Tờ tổng thể đánh số 00 để số các tờ khác không đổi khi bật, tắt phần cảnh quan.
+            if (MatBangTongThe.CanLap(m)) bo.Insert(0, ("MB-TONG-THE", () => { var tcTt = TuyChon(0); tcTt.TyLe = null; return new MatBangTongThe(m, chuan, tcTt).Tao().MotTo(); }));
             for (int t = 2; t <= nTx + 1; t++) { int tt = t; bo.Add(($"MB-TANG-{tt}", () => new MatBangKienTruc(m, chuan, TuyChon(1 + tt), tv, null, toTk) { ToChiTietThang = toThang, TangXuong = tt }.Tao().MotTo())); }
             for (int t = 1; t <= soTangVp; t++) { int tt = t; bo.Add(($"MB-VP-TANG-{tt}", () => new MatBangKienTruc(m, chuan, TuyChon(2 + nTx + tt), tv, tt, toTk) { ToChiTietThang = toThang }.Tao().MotTo())); }
             int so = 2 + nTx + soTangVp;

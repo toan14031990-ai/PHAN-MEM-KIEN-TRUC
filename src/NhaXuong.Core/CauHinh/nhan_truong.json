@@ -1185,9 +1185,9 @@
    "goiY": "Trống: 0968 914 390 khi dùng logo NT, không ghi khi đã đổi tên khác. Ghi dấu - để bỏ."
   },
   "kienTruc.canhQuan": {
-   "nhan": "Cảnh quan quanh nhà trong SketchUp",
+   "nhan": "Sân đường, cảnh quan quanh nhà",
    "donVi": "",
-   "goiY": "Đường, hàng rào, cổng, nhà bảo vệ, xe, người để quay hình. Không vào bản vẽ và khối lượng. Bỏ tích thì chỉ có xưởng."
+   "goiY": "Đường, hàng rào, cổng, nhà bảo vệ, cây, xe. Có tờ mặt bằng tổng thể, khối lượng và dự toán sân đường. Bỏ tích thì chỉ có xưởng."
   },
   "kienTruc.tuongXenKe": {
    "nhan": "Tường dọc nhà hai màu xen kẽ",
@@ -2606,7 +2606,7 @@
      { "chiXuong": true, "nhan": "Logo / số điện thoại mặt tiền", "ngan": "/", "o": ["kienTruc.chuMatTien", "kienTruc.sdtMatTien"] },
      { "chiXuong": true, "nhan": "Tường dọc nhà hai màu xen kẽ", "o": ["kienTruc.tuongXenKe"] },
      { "chiXuong": true, "nhan": "Màu mảng sáng / mảng đậm", "ngan": "/", "o": ["kienTruc.mauTuongSang", "kienTruc.mauTuongDam"] },
-     { "nhan": "Cảnh quan quanh nhà trong SketchUp", "o": ["kienTruc.canhQuan"] }
+     { "nhan": "Sân đường, cảnh quan quanh nhà", "o": ["kienTruc.canhQuan"] }
     ]
    },
    {

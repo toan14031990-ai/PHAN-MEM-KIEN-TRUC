@@ -132,8 +132,10 @@ namespace NhaXuong.GiaoDien
             }
             dauXem.SizeChanged += (_, _) => XepGoiY();
             _nutTraCua.VisibleChanged += (_, _) => XepGoiY();
-            _nutChonCua.SizeChanged += (_, _) => XepGoiY();
-            _nutTrich.SizeChanged += (_, _) => XepGoiY();
+            // Nút đổi chữ thì đổi rộng ngay giữa lúc đang xếp chỗ, xếp lại lúc đó không có tác dụng: đợi xếp xong.
+            void XepSau(object? _, EventArgs __) { if (IsHandleCreated) BeginInvoke((Action)XepGoiY); else XepGoiY(); }
+            _nutChonCua.SizeChanged += XepSau;
+            _nutTrich.SizeChanged += XepSau;
             _chonHinh.SelectedIndexChanged += (_, _) => { if (!_dangNapHinh) VeXemTruoc(); };
             var khungXem = new TamTrang { Dock = DockStyle.Fill };
             khungXem.Controls.Add(_xem);

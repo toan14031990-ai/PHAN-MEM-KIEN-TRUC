@@ -9,7 +9,7 @@ module NhaXuongDung
     kq
   end
 
-  def self.them_mat(ents, vong, vat_lieu)
+  def self.them_mat(ents, vong, vat_lieu, tron_anh = false)
     ngoai = diem(vong[0])
     mat = ents.add_face(ngoai)
     return 0 if mat.nil?
@@ -22,7 +22,18 @@ module NhaXuongDung
     mat.reverse! if mat.normal.dot(n) < 0
     mat.material = vat_lieu
     mat.back_material = vat_lieu
+    if tron_anh && vat_lieu.texture
+      goc = [[0, 1], [0, 0], [1, 0], [1, 1]].map { |u, v| Geom::Point3d.new(u, v, 1) }
+      [true, false].each { |truoc| thu { mat.position_material(vat_lieu, ngoai.zip(goc).flatten(1), truoc) } }
+    end
     1
+  end
+
+  # Lưới nhiều tam giác (xe, thân cây): đưa vào một lần, nhanh hơn thêm từng mặt nhiều lần.
+  def self.them_luoi(ents, mat, vat_lieu)
+    luoi = Geom::PolygonMesh.new(mat.length * 2, mat.length)
+    mat.each { |v| luoi.add_polygon(diem(v[0])) }
+    ents.fill_from_mesh(luoi, true, 0, vat_lieu, vat_lieu)
   end
 
   def self.phap_tuyen(d)
@@ -58,7 +69,7 @@ module NhaXuongDung
   def self.ghi_van(ds)
     ds.map do |ten, ma|
       begin
-        tep = File.join(Sketchup.temp_dir, "nhaxuong_#{ten}.jpg")
+        tep = File.join(Sketchup.temp_dir, "nhaxuong_#{ten}.#{ma.start_with?('iVBOR') ? 'png' : 'jpg'}")
         File.binwrite(tep, ma.unpack1('m'))
         tep
       rescue StandardError => e
@@ -109,9 +120,13 @@ module NhaXuongDung
           nhom.name = ten_khoi
           ents = nhom.entities
         end
-        mat.each { |v| loi += 1 if them_mat(ents, v, vat_lieu[vl]) == 0 }
-        lam_mem(ents) if net == 1
-        ents.grep(Sketchup::Edge).each { |e| e.hidden = true } if net == 2
+        if net == 3
+          them_luoi(ents, mat, vat_lieu[vl])
+        else
+          mat.each { |v| loi += 1 if them_mat(ents, v, vat_lieu[vl], net == 4) == 0 }
+        end
+        lam_mem(ents) if net == 1 || net == 3
+        ents.grep(Sketchup::Edge).each { |e| e.hidden = true } if net >= 2
       end
       con.each { |i, ten_con, t| k.entities.add_instance(khuon[i], phep_dat(t)).name = ten_con }
       khuon << k

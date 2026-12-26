@@ -60,7 +60,7 @@ namespace NhaXuong.VideoThiCong
                 var t = TinhChatVatLieu.Tra(v.Ten);
                 w.WriteStartObject();
                 w.WriteString("ten", v.Ten); Mang(w, "mau", v.R, v.G, v.B); w.WriteNumber("duc", v.Duc); w.WriteNumber("nham", t.Nham); w.WriteNumber("kim", t.KimLoai);
-                if (t.Van != "") { w.WriteString("van", t.Van); w.WriteNumber("coVan", t.CoVan); }
+                if (t.Van != "" && !MauXeCay.LaVanMau(t.Van)) { w.WriteString("van", t.Van); w.WriteNumber("coVan", t.CoVan); }
                 w.WriteEndObject();
             }
             w.WriteEndArray();
