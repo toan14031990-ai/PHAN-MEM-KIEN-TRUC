@@ -8,6 +8,8 @@ namespace NhaXuong.Revit.KeHoach
         public bool Cua { get; set; } = true;
         public bool San { get; set; } = true;
         public bool Mai { get; set; } = true;
+        /// <summary>Trần treo, bộ đèn.</summary>
+        public bool Tran { get; set; } = true;
         public bool CauThang { get; set; } = true;
         public bool LanCan { get; set; } = true;
         /// <summary>Thiết bị vệ sinh, vách compact, cửa buồng WC.</summary>
@@ -44,6 +46,6 @@ namespace NhaXuong.Revit.KeHoach
             ThanhChong = false, Mong = false, CoMong = false, Coc = false, GiangMong = false, DamVanPhong = false,
         };
 
-        public static TuyChonKeHoach ChiKetCau() => new() { Tuong = false, Cua = false, San = false, Mai = false, CauThang = false, LanCan = false, VeSinh = false, Phong = false, MatTien = false };
+        public static TuyChonKeHoach ChiKetCau() => new() { Tuong = false, Cua = false, San = false, Mai = false, CauThang = false, LanCan = false, VeSinh = false, Phong = false, MatTien = false, Tran = false };
     }
 }

@@ -6,7 +6,7 @@ using NhaXuong.Core.QuyTac;
 
 namespace NhaXuong.SketchUp
 {
-    /// <summary>Trần và đèn từng phòng, đúng vị trí trên mặt bằng trần. Trần, đèn ở hai nhãn riêng để tắt khi nhìn từ trên xuống.</summary>
+    /// <summary>Trần từng phòng, mọi bộ đèn (phòng, khu sản xuất, buồng thang), đúng vị trí trên mặt bằng. Trần, đèn ở hai nhãn riêng để tắt khi nhìn từ trên xuống.</summary>
     public sealed partial class DungCanh
     {
         private const string NhanTran = "Trần", NhanDen = "Đèn";
@@ -20,6 +20,7 @@ namespace NhaXuong.SketchUp
 
         private void Tran()
         {
+            const double TyTreo = 250; // tới xà gồ, đáy sàn
             foreach (var t in _m.KienTruc.Tran)
             {
                 double w = t.X1 - t.X0, d = t.Y1 - t.Y0, day = t.Loai == LoaiTran.Panel ? 50 : 12;
@@ -31,19 +32,32 @@ namespace NhaXuong.SketchUp
                 foreach (var x in t.NetX) k.Khoi.Add(Hop("Xương trần", xuong, Math.Max(0, x - t.X0 - n), 0, -H, Math.Min(w, x - t.X0 + n), d, 0));
                 foreach (var y in t.NetY) k.Khoi.Add(Hop("Xương trần", xuong, 0, Math.Max(0, y - t.Y0 - n), -H, w, Math.Min(d, y - t.Y0 + n), 0));
                 _c.Dat(_c.Gop(k), NhanTran, k.Ten, new Diem3(t.X0, t.Y0, t.Z));
-                if (t.MauDen is not { } m) continue;
-                foreach (var q in t.Den)
+            }
+            foreach (var d in _m.KienTruc.CacDen())
+            {
+                var m = d.Mau;
+                bool treo = m.Ten.Contains("highbay");
+                var kd = _c.Lay($"DEN|{m.Ma}|{d.RongX:0}x{d.RongY:0}", () =>
                 {
-                    var kd = _c.Lay($"DEN|{m.Ma}|{q.RongX:0}x{q.RongY:0}", () =>
+                    var x = new KhuonSk { Ten = $"{m.Ma} {m.Ten}" };
+                    double cao = m.Cao, a = d.RongX / 2, b = d.RongY / 2, v = m.Tron ? 12 : 15;
+                    KhoiSk Than(string ten, string vl, double z0, double z1, double lui = 0, double tyLe = 1) => m.Tron
+                        ? CanhSketchUp.Ong(ten, vl, new Diem3(0, 0, z0), new Diem3(0, 0, z1), 2 * (a * tyLe - lui))
+                        : Hop(ten, vl, -a * tyLe + lui, -b * tyLe + lui, z0, a * tyLe - lui, b * tyLe - lui, z1);
+                    string vo = Vl("Đèn – vỏ trắng", 250, 250, 250);
+                    if (treo)
                     {
-                        var x = new KhuonSk { Ten = $"{m.Ma} {m.Ten}" };
-                        double cao = m.OpNoi ? 40 : 8, a = q.RongX / 2, b = q.RongY / 2, v = m.Tron ? 12 : 15;
-                        x.Khoi.Add(Hop("Vỏ đèn", Vl("Đèn – vỏ trắng", 250, 250, 250), -a, -b, -cao, a, b, 0));
-                        x.Khoi.Add(Hop("Mặt sáng", Vl("Đèn – mặt sáng", 255, 250, 225), -a + v, -b + v, -cao - 2, a - v, b - v, -cao));
-                        return x;
-                    });
-                    _c.Dat(kd, NhanDen, $"Đèn {m.Ma}", new Diem3(q.X, q.Y, t.Z - H));
-                }
+                        // Đèn nhà xưởng: thân tản nhiệt nhỏ phía trên, chao rộng phía dưới, ty treo.
+                        string than = Vl("Đèn – thân nhôm", 90, 94, 98);
+                        x.Khoi.Add(Hop("Ty treo", than, -5, -5, 0, 5, 5, TyTreo));
+                        x.Khoi.Add(Than("Thân đèn", than, -cao * 0.6, 0, tyLe: 0.5));
+                        x.Khoi.Add(Than("Chao đèn", vo, -cao, -cao * 0.6));
+                    }
+                    else x.Khoi.Add(Than("Vỏ đèn", vo, -cao, 0));
+                    x.Khoi.Add(Than("Mặt sáng", Vl("Đèn – mặt sáng", 255, 250, 225), -cao - 2, -cao, v));
+                    return x;
+                });
+                _c.Dat(kd, NhanDen, $"Đèn {m.Ma}", new Diem3(d.X, d.Y, d.Z));
             }
         }
     }

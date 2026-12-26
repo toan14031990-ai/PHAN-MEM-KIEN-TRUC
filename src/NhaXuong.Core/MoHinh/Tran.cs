@@ -18,7 +18,19 @@ namespace NhaXuong.Core.MoHinh
         ChongAmChim,
     }
 
-    /// <summary>Trần và đèn của các phòng có tên (văn phòng, sảnh, hành lang, vệ sinh). Khu sản xuất không có phòng nên không làm trần.</summary>
+    /// <summary>Công việc ở khu sản xuất, để tra độ rọi tiêu chuẩn.</summary>
+    public enum CongViecXuong
+    {
+        /// <summary>Không bố trí đèn khu sản xuất.</summary>
+        Khong,
+        Kho,
+        LapRapTho,
+        LapRapTrungBinh,
+        LapRapNho,
+        LapRapChinhXac,
+    }
+
+    /// <summary>Trần và đèn của các phòng có tên (văn phòng, sảnh, hành lang, vệ sinh); đèn khu sản xuất và buồng thang. Khu sản xuất không làm trần.</summary>
     public sealed class TranKhaiBao
     {
         /// <summary>Loại trần chung. Không trần: cả phòng vệ sinh cũng không làm, trừ phòng ghi riêng ở <see cref="Phong"/>.</summary>
@@ -30,6 +42,12 @@ namespace NhaXuong.Core.MoHinh
         public double? CaoWc { get; set; }
         /// <summary>Tự bố trí đèn theo độ rọi tiêu chuẩn của từng phòng.</summary>
         public bool BoTriDen { get; set; } = true;
+        /// <summary>Công việc ở khu sản xuất: chọn thì treo đèn nhà xưởng theo độ rọi của công việc đó.</summary>
+        public CongViecXuong Xuong { get; set; } = CongViecXuong.Khong;
+        /// <summary>Độ rọi khu sản xuất, lux. Trống: theo công việc đã chọn.</summary>
+        public double? DoRoiXuong { get; set; }
+        /// <summary>Bố trí đèn ở chiếu nghỉ, chiếu tới các buồng thang bộ.</summary>
+        public bool DenThang { get; set; }
         /// <summary>Phòng chọn khác loại chung.</summary>
         public List<TranPhongKhaiBao> Phong { get; set; } = new();
     }

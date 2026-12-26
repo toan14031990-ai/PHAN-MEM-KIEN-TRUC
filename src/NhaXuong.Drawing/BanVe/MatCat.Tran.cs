@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using NhaXuong.Core.MoHinh;
+using NhaXuong.Core.QuyTac;
 using NhaXuong.Drawing.BoCuc;
 using NhaXuong.Drawing.TrungGian;
 
@@ -32,6 +33,23 @@ namespace NhaXuong.Drawing.BanVe
                 {
                     double u = US(_ngang ? d.Y : d.X), r = (_ngang ? d.RongY : d.RongX) / 2, h = 0.9 * _s;
                     DaTuyen("KT-DEN", new[] { P(u - r, t.Z - h), P(u + r, t.Z - h), P(u + r, t.Z), P(u - r, t.Z) }, true);
+                }
+            }
+        }
+
+        /// <summary>Đèn khu sản xuất ở hàng gần mặt cắt nhất; đèn buồng thang khi mặt cắt đi qua buồng thang.</summary>
+        private void VeDenTreo()
+        {
+            foreach (var k in KT.KhuDen.Where(k => k.MauDen != null && k.Den.Count > 0))
+            {
+                if (_cat < (_ngang ? k.X0 : k.Y0) || _cat > (_ngang ? k.X1 : k.Y1)) continue;
+                double Cach(DenTreoDinhVi d) => Math.Abs((_ngang ? d.X : d.Y) - _cat);
+                double gan = k.LaThang ? double.MaxValue : k.Den.Min(Cach) + 1, r = k.MauDen!.Rong / 2, h = Math.Max(k.MauDen.Cao, 0.9 * _s);
+                foreach (var d in k.Den.Where(d => Cach(d) < gan).GroupBy(d => (_ngang ? d.Y : d.X, d.Z)).Select(g => g.First()))
+                {
+                    double u = US(_ngang ? d.Y : d.X);
+                    DaTuyen("KT-DEN", k.LaThang ? new[] { P(u - r, d.Z - h), P(u + r, d.Z - h), P(u + r, d.Z), P(u - r, d.Z) }
+                        : new[] { P(u - r, d.Z - h), P(u + r, d.Z - h), P(u + r * 0.4, d.Z), P(u - r * 0.4, d.Z) }, true);
                 }
             }
         }

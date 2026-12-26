@@ -21,6 +21,7 @@
   - Bản vẽ móng, thuyết minh, SketchUp, IFC, Revit, khối lượng, dự toán, tiến độ theo loại cọc. Lấp lòng cọc 1,5 m, lồng 6Ø16 là giả định; định mức ép cọc ống ước theo mã AC.26, giá cọc và máy ép robot là giá mẫu.
   - Chưa có: chi tiết lấp lòng đầu cọc trên bản vẽ, mũi cọc; mô men Mx của đài một hàng cọc giao cho giằng móng dọc nhà, chưa kiểm tra thép giằng; móng đơn chưa kể lực dọc nhà.
   - Lực dọc nhà (`Btct/ThietKeBtct.LucDoc.cs`), chỉ cho móng cọc: gió lên tường hồi xuống chân cột hồi (qh/2), gió dọc nhà qua giằng cột (kèm nhổ, nén ±N), hãm dọc cầu trục; xưởng BTCT nhiều tầng chia đều cho các cột của hàng. Cọc kiểm theo hợp lực hai phương. Mẫu 24×72 m thêm 12 cọc (đài cột hồi 2 → 4 cọc); hai nhà 3 tầng không đổi.
+  - Nhà mới nhập địa chất điền sẵn cọc D400 (`cocTronDuongKinhMoi`, ghi vào `ketCau.canhCoc`); tệp cũ không ghi cỡ cọc vẫn tính D300. Đất, cọc, đài theo giá mẫu, D300 → D400 (triệu đồng, chưa gồm chi phí chung, thuế): 24×72 Thuận Thành 2.039 → 1.870, Yên Phong 1.818 → 1.190, Đình Vũ 2.960 → 2.738; 60×90 thép 3 tầng 7.770 → 7.845, bê tông 3 tầng 6.405 → 6.181. Giá ép mỗi mét là giá giả lập, lấy như nhau cho D300 và D400.
   - Tùy chọn giãn cọc (`ketCau.gianCoc`, mặc định tắt): thử khoảng cách 3d đến 6d theo phương mô men, lấy phương án ít cọc nhất rồi ít bê tông đài nhất; khoảng cách đã chọn ghi ở `ketCau.mong[].khoangCachCoc`. Mẫu 24×72 m ở Yên Phong 258 → 180 cọc, bê tông đài 81,6 → 88,6 m³; Thuận Thành, Đình Vũ và hai nhà 3 tầng không đổi vì uốn do lực ngang quyết định.
 - Hồ sơ kết cấu ghi "Tính theo địa chất và thông số đã nhập" thay cho "thiết kế sơ bộ" (`MoHinhKetCau.CanCuTinh`): dùng địa chất tham khảo thì nêu tên khu vực, chưa nhập địa chất hoặc chưa chạy tính toán thì ghi đúng như vậy.
 
@@ -1449,4 +1450,12 @@ Yêu cầu: chuyển sang Revit mà giữ nguyên thuộc tính, không đi qua 
 - Ba loại trần: thạch cao thả 600×600, thạch cao khung chìm, panel; phòng vệ sinh mặc định trần chống ẩm. Chọn chung hoặc riêng từng phòng, dùng cho nhà văn phòng và khu văn phòng trong xưởng.
 - Đèn tự đặt theo độ rọi từng loại phòng (TCVN 7114-1:2008, QCVN 22:2016/BYT, lấy số cao hơn), thẳng ô tấm, tránh cột.
 - Hồ sơ thêm tờ "MẶT BẰNG TRẦN, ĐÈN" và "THỐNG KÊ TRẦN, ĐÈN"; mặt cắt có đường trần và đèn; SketchUp có tag "Trần", "Đèn"; dự toán có hạng mục TRẦN, ĐÈN CHIẾU SÁNG; tiến độ có hai việc tương ứng.
-- Mã, hao phí, giá trần và đèn trong dự toán là tạm tính, giá mẫu. Còn lại: trần, đèn trong IFC và Revit; đèn khu sản xuất, buồng thang.
+- Mã, hao phí, giá trần và đèn trong dự toán là tạm tính, giá mẫu. Trần, đèn trong IFC và Revit, đèn khu sản xuất, buồng thang: xem mục dưới.
+
+## Đèn khu sản xuất, buồng thang; trần, đèn trong IFC và Revit (26/12/2026)
+
+- Khu sản xuất chọn theo công việc hoặc nhập lux; mặc định thiết kế mới là lắp ráp, gia công trung bình 300 lux. Buồng thang 150 lux.
+- Nhà vệ sinh, hành lang, kho nâng lên 300 lux theo yêu cầu; bảng thống kê thêm cột mức tối thiểu của tiêu chuẩn.
+- Hồ sơ thêm tờ "MẶT BẰNG ĐÈN KHU SẢN XUẤT" có kích thước hàng đèn. IFC: `IfcCovering`, `IfcLightFixture`. Revit: Ceiling và khối Lighting Fixtures, tắt được bằng ô "Trần, đèn".
+- Kiểm bằng IfcOpenShell trên mẫu 3, mẫu 5: trần, đèn khớp vị trí. Mục hộp bao của xà gồ mái lệch 28 mm đã có từ trước, không do phần này. Add-in Revit đã biên dịch, chưa chạy trong Revit thật.
+- Còn lại: đèn sự cố và thoát nạn, đèn ngoài nhà, dây và tủ điện.

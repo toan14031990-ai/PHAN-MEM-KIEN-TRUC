@@ -540,10 +540,41 @@ namespace NhaXuong.Core.MoHinh3D
                 }
             }
 
+            // ─────────── trần, đèn ───────────
+            foreach (var g in kt.Tran.GroupBy(t => t.Tang))
+            {
+                int i = 0;
+                foreach (var t in g)
+                {
+                    double day = t.Loai == LoaiTran.Panel ? 50 : 12;
+                    var s = Them(new San3D
+                    {
+                        Ma = $"TRAN/T{t.Tang}/{++i}", KyHieu = TranDinhVi.KyHieu(t.Loai), Ten = $"Trần {TranDinhVi.TenLoai(t.Loai).ToLowerInvariant()} – {t.Phong.Ten} tầng {t.Tang}", Nhom = NhomPhanTu.Tran,
+                        Tang = MaTang(t.Tang), Bien = HopCN(t.X0, t.Y0, t.X1, t.Y1), ZMat = t.Z + day, Day = day, ChiuLuc = false, ViTri = t.Phong.Ten,
+                        VatLieu = t.Loai == LoaiTran.Panel ? "Panel tôn hai mặt" : t.LaChongAm ? "Thạch cao chống ẩm" : "Thạch cao",
+                    });
+                    s.ThuocTinh["LoaiTran"] = TranDinhVi.TenLoai(t.Loai);
+                    s.ThuocTinh["CaoTran"] = $"{S(t.Cao, "0")} mm";
+                    if (t.MauDen == null || t.Den.Count == 0) continue;
+                    s.ThuocTinh["Den"] = $"{t.Den.Count} {t.MauDen.Ma}";
+                    s.ThuocTinh["DoRoi"] = $"{S(t.LuxDat, "0")} lux (thiết kế {S(t.LuxYeuCau, "0")}, tiêu chuẩn tối thiểu {S(t.LuxTieuChuan, "0")})";
+                }
+            }
+            foreach (var d in kt.CacDen())
+            {
+                var p = Them(new Den3D
+                {
+                    Ma = d.Ma, KyHieu = d.Mau.Ma, Ten = $"{d.Mau.Ten} – {d.Cho} tầng {d.Tang}", Nhom = NhomPhanTu.Den, Tang = MaTang(d.Tang), ViTri = d.Cho, ChiuLuc = false,
+                    X = d.X, Y = d.Y, ZTren = d.Z, Cao = Math.Max(d.Mau.Cao, 5), RongX = d.RongX, RongY = d.RongY, Tron = d.Mau.Tron,
+                });
+                p.ThuocTinh["LoaiDen"] = d.Mau.Ten;
+                p.ThuocTinh["CongSuat"] = $"{S(d.Mau.CongSuat, "0.#")} W";
+                p.ThuocTinh["QuangThong"] = $"{S(d.Mau.QuangThong, "0")} lm";
+            }
+
             // ─────────── phần chưa xuất ───────────
             if (mai.CuaTroi.Any(c => c.Loai != LoaiThongGioMai.NocGio)) kq.ChuaXuat.Add("Cửa trời / mái thông gió trên nóc (có trên bản vẽ và mô hình SketchUp).");
             if (mai.MangXoi.Count > 0) kq.ChuaXuat.Add("Máng xối, sênô, ống thoát nước mái.");
-            if (kt.Tran.Count > 0) kq.ChuaXuat.Add("Trần, đèn các phòng (có trên mặt bằng trần, mặt cắt và tệp SketchUp).");
             if (kt.CauThang.Count > 0) kq.ChuaXuat.Add("Cầu thang (có tờ chi tiết; mô hình 3D chỉ để lỗ sàn).");
             if (kc.DamCauTrucDs.Count > 0) kq.ChuaXuat.Add("Ray cầu trục, vai cột (bản mã đỡ dầm cầu trục), giảm chấn cao su của chặn cuối ray, cầu trục.");
             kq.ChuaXuat.Add("Bản mã, bu lông liên kết, bản đế chân cột, cốt thép (chỉ ghi thuộc tính).");

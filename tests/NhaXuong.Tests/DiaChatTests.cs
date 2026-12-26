@@ -239,6 +239,21 @@ namespace NhaXuong.Tests
             Assert.Equal(new[] { -450.0, 450 }, coc.Select(c => Math.Round(c.X, 3)).Distinct().OrderBy(x => x));
         }
 
+        /// <summary>Nhà mới điền sẵn D400; tệp cũ có địa chất mà không ghi cỡ cọc vẫn tính D300.</summary>
+        [Fact]
+        public void CoCoc_NhaMoiD400_TepCuGiuNguyen()
+        {
+            var q = QuyTacKetCau.MacDinh().Mong;
+            Assert.Equal(400, KetCauKhaiBao.CoCocDienSan(null, q, LoaiCoc.LyTam));
+            Assert.Equal(400, KetCauKhaiBao.CoCocDienSan(new KetCauKhaiBao(), q, LoaiCoc.LyTam));
+            Assert.Equal(300, KetCauKhaiBao.CoCocDienSan(new KetCauKhaiBao(), q, LoaiCoc.Vuong));
+            Assert.Equal(350, KetCauKhaiBao.CoCocDienSan(new KetCauKhaiBao { CanhCoc = 350 }, q, LoaiCoc.LyTam));
+            var cu = Xuong(NenDatMau.DanhSach()[0].DiaChat);
+            Assert.Null(cu.KetCau!.CanhCoc);
+            Assert.Equal(300, KetCauKhaiBao.CoCocDienSan(cu.KetCau, q, LoaiCoc.LyTam));
+            Assert.Equal(300, DungMoHinh.Dung(cu).MoHinh!.KetCau!.CocDung.Canh);
+        }
+
         [Fact]
         public void NenTot_MongNong_LuuMoGiuNguyen()
         {

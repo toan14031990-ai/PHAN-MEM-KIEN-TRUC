@@ -28,7 +28,7 @@ namespace NhaXuong.Core.QuyTac
                     _tb.CanhBao($"{PathTran}.phong[{i}].ten", $"Không có phòng \"{kb.Phong[i].Ten}\"{(kb.Phong[i].Tang is int t ? $" ở tầng {t}" : "")}: trần ghi riêng cho phòng này không dùng tới.");
             if (_kq.Phong.Count == 0) { _tb.ThongTin(PathTran, "Nhà không có phòng nào (văn phòng, vệ sinh) nên không có trần."); return; }
 
-            var thieuCho = new List<string>(); var thapHonCua = new List<string>(); var thapHonSo = new List<string>();
+            var thieuCho = new List<string>(); var thapHonCua = new List<string>(); var thapHonSo = new List<string>(); var duoiChuan = new List<string>();
             foreach (var r in _kq.Phong)
             {
                 var rieng = kb.Phong.LastOrDefault(p => LaPhong(p, r));
@@ -52,13 +52,16 @@ namespace NhaXuong.Core.QuyTac
                     Phong = r, Loai = loai, Tang = r.Tang, X0 = x0, Y0 = y0, X1 = x1, Y1 = y1, Cao = cao, Z = CotSan(r) + cao,
                     DienTich = r.DienTich > 0 ? r.DienTich : (x1 - x0) * (y1 - y0) / 1e6,
                 };
-                var (lux, loaiPhong, matSan) = DoRoiYeuCau(r);
+                var (lux, tieuChuan, loaiPhong, matSan) = DoRoiYeuCau(r);
                 tran.LuxYeuCau = rieng?.DoRoi is double e && e > 0 ? e : lux;
+                tran.LuxTieuChuan = tieuChuan;
+                if (tran.LuxYeuCau < tieuChuan) duoiChuan.Add($"{ten} ({tran.LuxYeuCau:0} lux, tiêu chuẩn {tieuChuan:0})");
                 tran.LoaiPhong = loaiPhong;
                 DatTamVaDen(tran, kb.BoTriDen, matSan);
                 _kq.Tran.Add(tran);
             }
             if (thapHonSo.Count > 0) _tb.CanhBao(PathTran + ".cao", $"Cao trần nhập vượt chỗ trống dưới dầm, đã hạ xuống ở: {string.Join(", ", thapHonSo)}.");
+            if (duoiChuan.Count > 0 && kb.BoTriDen) _tb.CanhBao(PathTran + ".phong", $"Độ rọi nhập thấp hơn tiêu chuẩn: {string.Join(", ", duoiChuan)}.");
             if (thieuCho.Count > 0) _tb.CanhBao(PathTran, $"Trần thấp hơn {DinhDang.Mm(_q.Tran.CaoToiThieu)} vì chỗ trống dưới dầm ít hoặc do số nhập: {string.Join(", ", thieuCho)}.");
             if (thapHonCua.Count > 0) _tb.ThongTin(PathTran + ".cao", $"Trần thấp hơn đỉnh cửa hoặc cửa sổ, làm giật cấp (hộp rèm) sát cửa: {string.Join(", ", thapHonCua)}.");
             if (_kq.Tran.Count == 0) return;
@@ -112,14 +115,14 @@ namespace NhaXuong.Core.QuyTac
         private IEnumerable<double> DinhCuaPhong(PhongDinhVi r) =>
             _kq.Cua.Where(c => c.Tang == r.Tang && c.Loai != LoaiCua.CuaTroi && SatPhong(r, c.Tam)).Select(c => c.CaoDoBau + c.Cao);
 
-        private (double Lux, string Ten, bool San) DoRoiYeuCau(PhongDinhVi r)
+        private (double Lux, double TieuChuan, string Ten, bool San) DoRoiYeuCau(PhongDinhVi r)
         {
             var q = _q.Tran;
             string ten = DocMoTa.BoDau(r.Ten);
-            if (r.LaWc) return (q.LuxWc, "phòng vệ sinh", false);
+            if (r.LaWc) return (q.LuxWc, q.LuxWcTieuChuan, "phòng vệ sinh", false);
             var d = q.DoRoi.FirstOrDefault(x => x.TuKhoa.Any(k => Regex.IsMatch(ten, $@"(?<![a-z]){Regex.Escape(k)}(?![a-z])")));
-            if (d != null) return (d.Lux, d.Ten, d.San);
-            return r.LaHanhLang ? (q.LuxHanhLang, "hành lang", true) : (q.LuxMacDinh, q.TenMacDinh, false);
+            if (d != null) return (d.Lux, d.LuxTieuChuan ?? d.Lux, d.Ten, d.San);
+            return r.LaHanhLang ? (q.LuxHanhLang, q.LuxHanhLangTieuChuan, "hành lang", true) : (q.LuxMacDinh, q.LuxMacDinh, q.TenMacDinh, false);
         }
 
         // ───────────────────────────── lưới tấm, đèn ─────────────────────────────

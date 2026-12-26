@@ -97,7 +97,7 @@ namespace NhaXuong.TrichChiTiet
                 case "Móng": return khuon.StartsWith("Giằng", StringComparison.Ordinal) ? khuon + " bê tông" : k.Ten.StartsWith("Đế", StringComparison.Ordinal) ? $"Đế móng bê tông {So(h.X)}x{So(h.Y)} dày {So(h.Z)}" : $"{k.Ten} bê tông {So(h.X)}x{So(h.Y)}";
                 case "Ram dốc, tam cấp": return khuon.StartsWith("Ram", StringComparison.Ordinal) ? "Ram dốc bê tông" : "Tam cấp ốp đá";
                 case "Trần": return k.Ten == "Tấm trần" ? $"{k.VatLieu} dày {So(h.Z)}" : null;
-                case "Đèn": return k.Ten == "Vỏ đèn" ? khuon : null;
+                case "Đèn": return k.Ten is "Vỏ đèn" or "Chao đèn" ? khuon : null;
                 case "Sân": return "Sân, đường nội bộ";
                 case "Giằng": return Regex.Replace(khuon, "^Giằng Ống", "Ống giằng");
                 case "Tôn mái" when khuon == "Mặt mái": return "Tấm mái";
