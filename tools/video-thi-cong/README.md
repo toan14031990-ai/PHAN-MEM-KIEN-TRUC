@@ -13,6 +13,7 @@ npm run build
 | `src/lich.js` | Lúc nào làm việc gì, theo loại khung và số tầng; ngày lấy từ tiến độ |
 | `src/nha.js` | Nhà, đất, vật liệu, nắng |
 | `src/canh.js` | Máy, cốp pha, dàn giáo, thợ: đứng đâu, chạy lúc nào |
+| `src/coc.js` | Ép cọc: xe chở, cẩu bốc, máy ép, hàn nối, đập đầu cọc; chỉ có khi nhà dùng móng cọc |
 | `src/lan-can.js` | Công trình lân cận tượng trưng, bóng của chúng, kiểm tra không che nhà chính |
 | `src/may.js` | Hình dáng máy móc |
 | `src/hinh.js` | Đường máy quay, bóng khe, tông màu |

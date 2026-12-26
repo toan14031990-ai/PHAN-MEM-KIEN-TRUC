@@ -20,3 +20,39 @@ export function cong(t, K) {
   const m1 = i === n - 2 ? (c[1] - b[1]) / h : (d[1] - b[1]) / (d[0] - b[0]);
   return (2 * u3 - 3 * u2 + 1) * b[1] + (u3 - 2 * u2 + u) * h * m0 + (-2 * u3 + 3 * u2) * c[1] + (u3 - u2) * h * m1;
 }
+
+/** Đường đi qua các điểm [x, z], bo tròn góc; trả về [x, z, góc quay] theo phần đường đã đi. */
+export function duong(P) {
+  const L = [0];
+  for (let i = 1; i < P.length; i++) L.push(L[i - 1] + Math.hypot(P[i][0] - P[i - 1][0], P[i][1] - P[i - 1][1]));
+  const D = L[L.length - 1];
+  const at = (s) => {
+    let i = 1;
+    while (i < P.length - 1 && s > L[i]) i++;
+    const u = L[i] > L[i - 1] ? (s - L[i - 1]) / (L[i] - L[i - 1]) : 0;
+    return [lp(P[i - 1][0], P[i][0], u), lp(P[i - 1][1], P[i][1], u)];
+  };
+  return (u) => {
+    const s = u * D,
+      q = Math.min(6, Math.max(0.01, s), Math.max(0.01, D - s));
+    let x = 0,
+      z = 0;
+    for (const k of [-1, -0.5, 0, 0.5, 1]) {
+      const p = at(s + k * q);
+      x += p[0] / 5;
+      z += p[1] / 5;
+    }
+    const a = at(s - q),
+      b = at(s + q);
+    return [x, z, Math.atan2(-(b[1] - a[1]), b[0] - a[0])];
+  };
+}
+
+/** Tới nơi thì chậm dần; rời đi thì nhanh dần. */
+export const vao = (o, a, b) => 1 - Math.pow(1 - sg(o, a, b), 1.55);
+export const ra = (o, a, b) => Math.pow(sg(o, a, b), 1.55);
+export const dat = (o, p) => {
+  o.g.position.x = p[0];
+  o.g.position.z = p[1];
+  o.g.rotation.y = p[2];
+};
