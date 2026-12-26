@@ -118,6 +118,21 @@ Trường mô hình do thiết kế ghi (đọc lại được bằng mọi lệ
 `ketCau.cotThep.{cotBien|cotGiua|cotHoi|cotVanPhong|keo|damVanPhong}` (số thanh, Φ, đai, μ/η), `ketCau.mong[].nTinhToan/mTinhToan/apLucTb/apLucMax/pCocMax/heSoSuDung`,
 `vanPhong.thepSanDuoi/thepSanTren`.
 
+### Trần và đèn từng phòng
+Khai ở `kienTruc.tran` (hộp thoại: nhóm "Trần và đèn", chi tiết ở trang "Trần, đèn"):
+
+| Khoá | Ý nghĩa |
+|---|---|
+| `loai` | `Khong`, `ThachCaoTha` (thả 600×600), `ThachCaoChim` (khung chìm), `Panel`, `ChongAmTha`, `ChongAmChim`. Thiết kế mới lấy `ThachCaoTha`; tệp cũ không khai thì không có trần |
+| `wc` | Trần phòng vệ sinh, mặc định `ChongAmTha` |
+| `cao`, `caoWc` | Cao trần từ mặt sàn; để trống lấy theo `kien_truc.json`, tự hạ xuống dưới dầm |
+| `boTriDen` | Tự đặt đèn theo độ rọi |
+| `phong[]` | Phòng chọn riêng: `ten`, `tang`, `loai`, `cao`, `doRoi` |
+
+Số đèn N = E·S/(Φ·U·M). Độ rọi yêu cầu lấy số cao hơn giữa TCVN 7114-1:2008 và QCVN 22:2016/BYT theo tên phòng: văn phòng, họp 500; lễ tân, tiếp khách 300;
+vệ sinh, lưu trữ 200; hành lang, kho 100 lux. Bảng độ rọi, mẫu đèn, hệ số sử dụng nằm ở mục `tran` của `kien_truc.json`; quang thông và hệ số là số sơ bộ, thay theo đèn được duyệt.
+Dữ liệu dùng chung cho mặt bằng trần, bảng thống kê, mặt cắt, SketchUp, khối lượng, dự toán, tiến độ. Chưa có trong IFC, Revit; chưa tính đèn khu sản xuất và buồng thang.
+
 ### Xuất mô hình cho SketchUp
 
 ```bash

@@ -974,7 +974,7 @@ Kiểm thử: 236 + 93 test đạt (sửa 1 test đổi tên lớp `KT-TRUC` →
 ### Hạn chế / việc còn lại
 - **Cần 1 dự toán G8 thật** của nhà xưởng tương tự để đối chiếu khối lượng và mã (`dinhmuc doichieu --hoc`), và thử nhập `_nhap_G8.xlsx` vào G8.
 - **Cần công bố giá, đơn giá nhân công, giá ca máy thật của tỉnh**; hiện mọi số tiền chỉ để kiểm tra phần mềm.
-- Chưa tính: giằng tường BTCT, lanh tô, trần, cầu thang (hoàn thiện, lan can), vỉa hè, rãnh, ram dốc, điện nước, chống sét; má cửa; trát cột/dầm BTCT lộ ra; sàn tầng 2 văn phòng (kết cấu).
+- Chưa tính: giằng tường BTCT, lanh tô, cầu thang (hoàn thiện, lan can), vỉa hè, rãnh, ram dốc, điện nước, chống sét; má cửa; trát cột/dầm BTCT lộ ra; sàn tầng 2 văn phòng (kết cấu).
 - Ống thoát nước giả định chạy thẳng từ miệng máng xuống cốt sân + 0,5 m; chưa tính ống ngang, cút theo tuyến thực.
 - Cát đắp nền: cấu tạo chỉ ghi "từng lớp 200" nên lấy 300 mm (cấu hình được qua cấu tạo nền `dày …`); kỹ sư sửa theo cao độ san nền.
 - `NhaXuong.Drawing` (luồng A, từ mốc 3) build đích net48 báo lỗi `System.Index` ở `BanVe/MatCat.cs` dòng 348 (`tuong[^1]` không có trong .NET Framework 4.8), nên `dotnet build` cả solution lỗi; đích net8.0 và mọi test chạy bình thường. Luồng A sửa (thay bằng `tuong[tuong.Count - 1]`).
@@ -1379,3 +1379,10 @@ Yêu cầu: chuyển sang Revit mà giữ nguyên thuộc tính, không đi qua 
   mảng rộng pha nhạt để chữ đè lên vẫn đọc được. Bảng màu ở `CauHinh/MauMatNgoai.cs`.
 - Nền màu nằm ở lớp riêng `KT-MD-MAU` (tệp CAD: `9.DTC-MAU-VAT-LIEU`), tắt lớp là về nét trơn. Mặt bằng tô nhạt nền phòng theo loại (làm việc, sảnh, họp, vệ sinh, thang, ram…) ở lớp `KT-MB-MAU`
   (tệp CAD: `9.DTC-MAU-PHONG`); nền xưởng để trống vì mảng quá rộng, chói trên nền đen của AutoCAD. Chọn in đen trắng thì không vẽ nền màu. Nhập CAD đã sửa bỏ qua hai lớp này.
+
+## Trần từng phòng, bố trí đèn theo độ rọi (26/12/2026)
+
+- Ba loại trần: thạch cao thả 600×600, thạch cao khung chìm, panel; phòng vệ sinh mặc định trần chống ẩm. Chọn chung hoặc riêng từng phòng, dùng cho nhà văn phòng và khu văn phòng trong xưởng.
+- Đèn tự đặt theo độ rọi từng loại phòng (TCVN 7114-1:2008, QCVN 22:2016/BYT, lấy số cao hơn), thẳng ô tấm, tránh cột.
+- Hồ sơ thêm tờ "MẶT BẰNG TRẦN, ĐÈN" và "THỐNG KÊ TRẦN, ĐÈN"; mặt cắt có đường trần và đèn; SketchUp có tag "Trần", "Đèn"; dự toán có hạng mục TRẦN, ĐÈN CHIẾU SÁNG; tiến độ có hai việc tương ứng.
+- Mã, hao phí, giá trần và đèn trong dự toán là tạm tính, giá mẫu. Còn lại: trần, đèn trong IFC và Revit; đèn khu sản xuất, buồng thang.
