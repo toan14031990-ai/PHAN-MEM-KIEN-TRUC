@@ -13,10 +13,34 @@ namespace NhaXuong.Structural.TaiTrong
         private static string O(object? v) => v switch
         {
             null => "",
-            double d => d.ToString(Math.Abs(d) >= 100 ? "0.#" : "0.###", CultureInfo.InvariantCulture).Replace('.', ','),
+            double d => (Math.Abs(d) < 0.0005 ? 0 : d).ToString(Math.Abs(d) >= 100 ? "0.#" : "0.###", CultureInfo.InvariantCulture).Replace('.', ','),
+            CongThuc c => O(c.GiaTri), // ô có công thức trong Excel: bản in ghi con số
             float f => ((double)f).ToString("0.###", CultureInfo.InvariantCulture).Replace('.', ','),
-            _ => v.ToString() ?? "",
+            _ => DoiMa(v.ToString() ?? ""),
         };
+
+        /// <summary>Tên mã trong tệp cấu hình đổi sang tiếng Việt khi in; bảng Excel vẫn giữ mã để tra ngược cấu hình.</summary>
+        private static readonly Dictionary<string, string> TenMa = new()
+        {
+            ["SongVuong"] = "sóng vuông", ["BongThuyTinh"] = "bông thuỷ tinh", ["BongKhoang"] = "bông khoáng", ["PanelEps"] = "panel EPS", ["PanelPu"] = "panel PU", ["PanelBongKhoang"] = "panel bông khoáng",
+            ["GachDac"] = "gạch đặc", ["GachRong"] = "gạch rỗng", ["ThachCao"] = "thạch cao", ["VuaTrat"] = "vữa trát", ["NhaMay"] = "lớp làm tại nhà máy", ["CongTruong"] = "lớp làm tại công trường",
+            ["Thep"] = "thép", ["Btct"] = "BTCT", ["Xay"] = "khối xây",
+        };
+        private static string DoiMa(string s) => System.Text.RegularExpressions.Regex.Replace(
+            s.Replace("khoiNha.nhieuTang.hoatTaiSan", "hoạt tải sàn đã nhập").Replace("khoiNha → thongTin.diaDiem", "theo địa điểm đã nhập"), @"\b[A-Z][A-Za-z]+\b", m => TenMa.TryGetValue(m.Value, out var ten) ? ten : m.Value);
+
+        /// <summary>
+        /// Độ rộng cột cho trang A4 (phần chữ rộng 165 mm). Độ rộng trong bảng đặt cho Excel nên cột số bị hẹp, số gãy giữa chừng:
+        /// mỗi cột trước hết đủ chỗ cho từ dài nhất, phần còn lại chia theo độ rộng đã đặt.
+        /// </summary>
+        private static double[] RongA4(IReadOnlyList<string> cot, IReadOnlyList<string[]> hang, IReadOnlyList<double> dr)
+        {
+            const double trang = 165, moiChu = 1.75, le = 3;
+            var min = cot.Select((c, i) => Math.Min(40, le + hang.Select(h => h[i]).Append(c).SelectMany(o => o.Split(' ')).Max(x => x.Sum(ch => char.IsUpper(ch) ? 1.4 * moiChu : moiChu)))).ToArray();
+            double du = trang - min.Sum(), thieu = dr.Select((d, i) => Math.Max(0, d / dr.Sum() * trang - min[i])).Sum();
+            if (du <= 0 || thieu <= 0) return min;
+            return min.Select((x, i) => x + du * Math.Max(0, dr[i] / dr.Sum() * trang - x) / thieu).ToArray();
+        }
 
         private static BangTinh? Tim(KetQuaTaiTrong kq, string ten) => kq.Bang.FirstOrDefault(b => b.Ten == ten);
 
@@ -26,9 +50,9 @@ namespace NhaXuong.Structural.TaiTrong
             bool cat = toiDa != null && hang.Count > toiDa;
             int tong = hang.Count;
             if (cat) hang = hang.Take(toiDa!.Value).ToList();
-            double[]? dr = b.DoRong.Count == b.Cot.Count ? b.DoRong.ToArray() : null;
+            double[]? dr = b.DoRong.Count == b.Cot.Count ? RongA4(b.Cot, hang, b.DoRong) : null;
             t.Bang(b.Cot.ToArray(), hang, tieuDe ?? b.TieuDe, dr);
-            if (cat) t.Doan($"(trích {toiDa} / {tong} dòng – bảng đầy đủ: trang {b.Ten} của tệp Excel tải trọng đi kèm.)");
+            if (cat) t.Doan($"(trích {toiDa} / {tong} dòng – bảng đầy đủ: trang {b.Ten} của tệp Excel tải trọng, xuất riêng.)");
             foreach (var g in b.GhiChu) t.Doan(g);
         }
 
@@ -90,7 +114,14 @@ namespace NhaXuong.Structural.TaiTrong
                 var dem = to.Hang.GroupBy(h => O(h.Length > 1 ? h[1] : "")).Select(g => new[] { g.Key, g.Count().ToString(CultureInfo.InvariantCulture) }).ToList();
                 dem.Add(new[] { "Tổng", to.Hang.Count.ToString(CultureInfo.InvariantCulture) });
                 t.Bang(new[] { "Loại tổ hợp", "Số tổ hợp" }, dem, "SỐ LƯỢNG TỔ HỢP", new double[] { 60, 20 });
-                BangTu(t, to, null, 40);
+                // Trong Excel mỗi trường hợp tải là một cột; trên trang A4 ghép các hệ số khác 0 vào một ô cho đọc được.
+                var gon = new BangTinh { Ten = to.Ten, TieuDe = to.TieuDe };
+                gon.Cot.AddRange(to.Cot.Take(3).Append("Hệ số × trường hợp tải"));
+                gon.DoRong.AddRange(new double[] { 10, 16, 32, 42 });
+                foreach (var h in to.Hang)
+                    gon.Hang.Add(new object?[] { h[0], h[1], h[2], string.Join(" + ", Enumerable.Range(3, h.Length - 3).Where(i => h[i] != null).Select(i => $"{O(h[i])}×{to.Cot[i]}")).Replace("+ -", "− ") });
+                gon.GhiChu.AddRange(to.GhiChu.Select(g => g.Replace("trang TruongHopTai", "bảng danh sách trường hợp tải")));
+                BangTu(t, gon, null, 40);
             }
             t.CanhBao("Tải trọng lập tự động theo khai báo mô hình và cấu hình tai_trong.json (mọi hệ số ghi căn cứ). Kỹ sư kiểm tra vùng gió, địa hình, công năng sàn, thông số cầu trục theo catalogue nhà sản xuất trước khi dùng.");
             return t;

@@ -352,7 +352,7 @@ namespace NhaXuong.Structural.TaiTrong
             string nhomDam = l.LaThep ? "Thep" : "Btct";
             var mang = TuongTrenDam.CacMang(l); var xKhung = l.Khung.Select(k => k.X).ToList();
             foreach (var g in mang.GroupBy(m => (m.Ten, m.Q))) Dong("Tường xây (dầm sàn, dầm móng)", new LopTai(g.Key.Ten, g.Key.Q, "Xay", $"tầng {string.Join(", ", g.Select(m => m.Tang).Distinct())}; không trừ lỗ cửa"), "kN/m");
-            _bang.Them("Dầm sàn chính", $"Bản thân {kc.DamChinhSan.Ten}", l.LaThep ? $"{So(kc.DamChinhSan.KgM, "0.0")} kg/m × 9,81·10⁻³" : "phần dưới bản × 25", R(gDam), "kN/m", nhomDam, Gamma(nhomDam), new CongThuc("=D{r}*G{r}", R(gDam * Gamma(nhomDam))));
+            _bang.Them("Dầm sàn chính", $"Bản thân {kc.DamChinhSan.Ten}", l.LaThep ? $"{So(kc.DamChinhSan.KgM, "0.0")} kg/m × 0,00981" : "phần dưới bản × 25", R(gDam), "kN/m", nhomDam, Gamma(nhomDam), new CongThuc("=D{r}*G{r}", R(gDam * Gamma(nhomDam))));
             foreach (var k in l.Khung)
             {
                 double y0 = k.Cot.First().Y, y1 = k.Cot.Last().Y;

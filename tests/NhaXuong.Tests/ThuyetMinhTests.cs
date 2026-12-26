@@ -51,6 +51,8 @@ namespace NhaXuong.Tests
                 Assert.DoesNotContain("sơ bộ", chu, StringComparison.OrdinalIgnoreCase);
                 Assert.DoesNotMatch(@"mốc \d", chu); // tên mốc phát triển nội bộ
                 Assert.DoesNotContain("raSoat", chu);
+                Assert.DoesNotContain("BieuThuc", chu); // ô công thức của Excel in nguyên đối tượng
+                Assert.DoesNotMatch(@"\b(NhaMay|CongTruong|SongVuong|BongThuyTinh|GachRong|PanelEps)\b", chu); // mã trong cấu hình
             }
             Assert.Contains("thông số đã nhập", ChuWord(kq.Tep.Single(t => t.EndsWith("_THUYET-MINH-KET-CAU.docx"))));
         }
