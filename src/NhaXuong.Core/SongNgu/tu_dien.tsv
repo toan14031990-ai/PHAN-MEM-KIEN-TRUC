@@ -2884,3 +2884,18 @@ Kiểm tra bền trong thuyết minh tính toán	强度验算见计算书	streng
 Long đen vát	斜垫圈	bevelled washer	경사 와셔
 Mặt trên ngang mặt kèo	顶面与斜梁顶面平	top flush with rafter	상면을 지붕보 상면과 일치
 Bản vẽ gia công, đặt vật tư, đặt thép	加工图、订购材料、订购钢材	Shop drawings, ordering of materials and steel	제작도, 자재 및 강재 발주
+Cột biên vát	变截面边柱	Tapered edge column	변단면 외측기둥
+mặt bằng vẽ tiết diện chân cột (tim chân cột lệch vào trong nửa chiều cao tiết diện chân)	平面图按柱脚截面绘制（柱脚中心内移柱脚截面高度的一半）	plan shows the column base section (base centreline offset inward by half the base section depth)	평면도에는 주각 단면을 표시(주각 중심은 주각 단면 높이의 1/2만큼 안쪽으로 편심)
+hết đoạn vát cột #	柱 # 变截面段终点	end of taper, column #	기둥 # 변단면 구간 끝
+Mặt cắt chân cột	柱脚截面	Column base section	주각부 단면
+Mặt cắt đầu cột	柱顶截面	Column top section	기둥 상부 단면
+Bụng cột vát #	变截面柱腹板 #	Tapered column web #	변단면 기둥 웨브 #
+Cột dùng thép hình H cán nóng	柱采用热轧H型钢	Columns are hot-rolled H-sections	기둥은 열간압연 H형강 사용
+không hàn bụng – cánh	腹板与翼缘无需焊接	no web-to-flange welding	웨브·플랜지 용접 없음
+không hàn cánh – bụng	翼缘与腹板无需焊接	no flange-to-web welding	플랜지·웨브 용접 없음
+Kèo, dầm chữ I	斜梁、工字形梁	Rafters, I-beams	지붕보, I형 보
+Thân cột thép hình H	H型钢柱身	H-section column shaft	H형강 기둥 몸체
+Thân cột bằng thép hình cán nóng #	柱身采用热轧型钢 #	Column shaft: hot-rolled section #	기둥 몸체는 열간압연 형강 # 사용
+Thép hình cán nóng #	热轧型钢 #	Hot-rolled section #	열간압연 형강 #
+góc lượn #	圆角 #	fillet radius #	필렛 #
+xem #	见 #	see #	# 참조

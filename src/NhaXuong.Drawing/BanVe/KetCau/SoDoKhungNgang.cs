@@ -350,7 +350,7 @@ namespace NhaXuong.Drawing.BanVe.KetCau
             var k = KC.KhungDienHinh;
             var hang = new List<string[]> { new[] { "PHẦN TỬ TÍNH", "NÚT", "TIẾT DIỆN ĐẦU → CUỐI", "L (mm)", "LIÊN KẾT" } };
             // Song ngữ, bảng dài: ghi tắt liên kết để mỗi thanh chỉ chiếm một dòng, chú giải nằm ở phần ghi chú.
-            bool tat = k.Thanh.Count > 24 && Core.SongNgu.NgonNgu.DangDung != Core.SongNgu.NgonNguDich.Khong;
+            bool tat = k.Thanh.Count > 16 && Core.SongNgu.NgonNgu.DangDung != Core.SongNgu.NgonNguDich.Khong;
             foreach (var t in k.Thanh)
             {
                 var a = k.TimNut(t.NutDau); var b = k.TimNut(t.NutCuoi);

@@ -75,9 +75,14 @@ namespace NhaXuong.Core.SongNgu
             "TCVN", "QCVN", "BXD", "JIS", "AWS", "ISO", "PHC", "SPT", "DC", "DP", "DM", "DD", "DS", "DCT", "GM", "GC", "TC", "XG", "XGT", "XGN", "CC", "CN", "CD", "CR", "ST", "PL", "BM", "DGM", "DPN", "GNG", "SH", "NX", "KC", "KT", "TN", "MB", "EI", "REI", "Lk", "Hk", "Rb", "Rbt", "Eb", "Rs", "Pmax", "Dmax", "Pmin", "hf", "Ix", "Iy", "Bx", "By", "Mx", "My", "SLOPE", "SĐT:", "SĐT", "NT", "CTR", "CTH", "LV", "CS", "CT", "CB", "CCT", "AASHTO", "ASTM", "HRB", "UTM", "VN", "ΣL", "γf", "tw", "tf", "fy", "hb", "max", "Wk/c", "KG",
         };
 
+        /// <summary>Tên tệp người dùng đặt sau chữ "xem" (có thể có dấu cách, có dấu tiếng Việt): giữ nguyên như một mã.</summary>
+        private static readonly Regex TenTepSauXem = new(@"(?<=\bxem )[^,;:()""\n]+?\.(?:pdf|docx|xlsx)(?![\p{L}\d_])", RegexOptions.Compiled | RegexOptions.IgnoreCase | RegexOptions.CultureInvariant);
+        private const char CachTrongTen = '\u0003';
+
         private static bool LaMa(string t)
         {
             if (t.Length == 0) return false;
+            if (t.IndexOf(CachTrongTen) >= 0) return true;
             if (VietTat.Contains(t) || Regex.IsMatch(t, @"^ĐC\d+[A-Z]?$")) return true;
             if (t.Any(ch => ch > 127 && char.IsLetter(ch) && !"ΦφØΣλγηξψβαεσϕ".Contains(ch))) return false;
             if (t.Length == 1 && char.IsLetter(t[0])) return true;
@@ -92,6 +97,9 @@ namespace NhaXuong.Core.SongNgu
         {
             var ma = new List<string>();
             var kq = new List<(string Chu, bool Ma)>();
+            // Ký hiệu đứng đầu đánh dấu cả tên tệp là một mã; dấu cách bên trong đổi tạm để không bị cắt rời.
+            s = TenTepSauXem.Replace(s, x => CachTrongTen + x.Value.Replace(' ', CachTrongTen));
+            string TraTen(string m) => m.IndexOf(CachTrongTen) < 0 ? m : Regex.Replace(m, @"(^| )\u0003", "$1").Replace(CachTrongTen, ' ');
             foreach (var tu in s.Split(new[] { ' ' }, StringSplitOptions.RemoveEmptyEntries))
             {
                 // Ngoặc và dấu câu bọc ngoài mã.
@@ -122,7 +130,7 @@ namespace NhaXuong.Core.SongNgu
                 while (mo > 0 && t1.StartsWith(")", StringComparison.Ordinal)) { trong += ")"; t1 = t1.Substring(1); mo--; }
                 while (mo < 0 && t0.EndsWith("(", StringComparison.Ordinal)) { trong = "(" + trong; t0 = t0.Substring(0, t0.Length - 1); mo++; }
                 if (t0.EndsWith("(", StringComparison.Ordinal) && t1.StartsWith(")", StringComparison.Ordinal)) { trong = "(" + trong + ")"; t0 = t0.Substring(0, t0.Length - 1); t1 = t1.Substring(1); }
-                ma.Add(trong);
+                ma.Add(TraTen(trong));
                 sb.Append(t0).Append('#').Append(t1);
                 i = j + 1;
             }

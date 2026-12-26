@@ -48,6 +48,7 @@ Xem [TIEN_DO.md](TIEN_DO.md) để biết đã làm gì và việc còn lại.
 - Tuỳ chọn, để render ảnh PNG kiểm tra bản vẽ: Python 3 và `pip install ezdxf matplotlib pymupdf`
   (`pymupdf` cho `xuat --png` và `tools/do_ty_le.py`; trên Linux nên cài thêm `fonts-liberation` để chữ có số đo giống Arial).
 - PDF dùng font Arial của máy; không có thì Liberation Sans hoặc DejaVu Sans. Đặt biến `NHAXUONG_FONT_DIR` để chỉ thư mục font khác.
+- Song ngữ Trung, Hàn cần phông của thứ tiếng đó. Windows dùng Microsoft YaHei, Malgun Gothic; máy Linux chạy kiểm tra cài `fonts-wqy-microhei` (hoặc `fonts-wqy-zenhei`) và `fonts-nanum`.
 
 ```bash
 dotnet build

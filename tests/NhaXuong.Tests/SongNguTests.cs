@@ -62,6 +62,29 @@ namespace NhaXuong.Tests
             Assert.Null(t.Dich("Bu lông neo M24", NgonNguDich.Khong));
         }
 
+        /// <summary>Hồ sơ kết cấu cột chữ H cán nóng, cột biên vát; tên tệp thuyết minh do người dùng đặt phải giữ nguyên.</summary>
+        [Theory]
+        [InlineData("Tiết diện theo kết quả tính toán (TCVN 5575:2024), xem nha1_KC_THUYET-MINH.pdf.", "nha1_KC_THUYET-MINH.pdf")]
+        [InlineData("Tiết diện theo kết quả tính toán (TCVN 5575:2024), xem Nhà xưởng số 2_THUYET-MINH.pdf.", "Nhà xưởng số 2_THUYET-MINH.pdf")]
+        [InlineData("Thép hình cán nóng H390x300x10x16, góc lượn R13", "H390x300x10x16")]
+        [InlineData("Thân cột bằng thép hình cán nóng H390x300x10x16, không hàn cánh – bụng; bản bích, sườn, bản mã hàn góc hf = 6. Kiểm tra mối hàn theo TCVN 170:2007.", "H390x300x10x16")]
+        [InlineData("Cột dùng thép hình H cán nóng (JIS G 3192), không hàn bụng – cánh. Kèo, dầm chữ I: Thép tấm tổ hợp hàn tự động", "JIS G 3192")]
+        [InlineData("Cột biên vát: mép ngoài trùng trục dọc biên, mặt bằng vẽ tiết diện chân cột (tim chân cột lệch vào trong nửa chiều cao tiết diện chân); cột giữa: tim trùng trục; cột đầu hồi khung thép lệch b/2 vào trong trục đầu hồi.", "b/2")]
+        [InlineData("hết đoạn vát cột A", "A")]
+        [InlineData("Bụng cột vát h 276 → 626", "276 → 626")]
+        [InlineData("MẶT CẮT CHÂN CỘT (I300x300x6x12)", "I300x300x6x12")]
+        public void Dich_CotChuHVaCotVat(string viet, string giuNguyen)
+        {
+            foreach (var n in new[] { NgonNguDich.Trung, NgonNguDich.Anh, NgonNguDich.Han })
+            {
+                var d = TuDienDich.MacDinh.Dich(viet, n);
+                Assert.NotNull(d);
+                Assert.Contains(giuNguyen, d);
+                Assert.DoesNotContain('\u0003', d);
+                Assert.DoesNotMatch("[ạảấầẩẫậắằẳẵặẹẻẽếềểễệịọỏốồổỗộớờởỡợụủứừửữựỳỵỷỹđĐ]", d!.Replace(giuNguyen, ""));
+            }
+        }
+
         [Theory]
         [InlineData(NgonNguDich.Trung, "DICH-TRUNG", @"[\u4E00-\u9FFF]")]
         [InlineData(NgonNguDich.Anh, "DICH-ANH", "[A-Za-z]")]
