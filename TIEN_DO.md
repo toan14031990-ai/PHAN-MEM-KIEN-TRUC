@@ -6,6 +6,7 @@
 - Thanh chống tính nén theo lực cắt quy ước Vf của các cột nó giữ, tự lên cỡ, ghi ở `ketCau.thanhChongCot`.
 - Cỡ cột thường dùng không đủ mới dò thêm cỡ lớn (h tới 1600, b tới 600, bản tới 20/40 mm), rồi thử giảm lại (`ThietKeKhungThep.CotCao.cs`). Không cỡ nào đạt thì đưa vào cỡ gần đạt nhất và nêu điều kiện còn thiếu.
 - Kết luận và bảng thông báo nêu thẳng tên cấu kiện không đạt. Móng nông do người dùng nhập thì ghi cần đáy móng sâu bao nhiêu để chôn bu lông neo.
+- Tệp mẫu 1, 2, 3 để trống chiều sâu móng (trước ghi 1,5 và 1,8 m) như thư viện mẫu trong phần mềm: nâng nhà lên cao thì phần mềm tự hạ đáy móng.
 - Chưa tính: liên kết thanh chống vào bụng cột (vẽ theo cấu tạo, có sườn hai bên). Cột hình H cán nóng dừng ở cỡ lớn nhất trong bảng.
 
 ## Nhà cỡ lạ: bản vẽ và số nhập (26/12/2026)

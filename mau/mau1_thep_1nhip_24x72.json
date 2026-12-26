@@ -135,7 +135,6 @@
   "ketCau": {
     "diaChat": {
       "sucChiuTai": 150,
-      "chieuSauChonMong": 1500,
       "moTa": "Sét pha dẻo cứng (giả định mẫu)"
     },
     "loaiMong": "TuDong"

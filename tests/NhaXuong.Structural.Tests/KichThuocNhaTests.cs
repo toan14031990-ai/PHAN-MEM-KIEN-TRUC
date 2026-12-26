@@ -120,6 +120,7 @@ namespace NhaXuong.Structural.Tests
         {
             var ct = DocGhiMoHinh.DocTep(Path.Combine(AppContext.BaseDirectory, "mau", "mau1_thep_1nhip_24x72.json")).CongTrinh!;
             ct.KhoiNha.CaoDoDinhCot = 13000; ct.KhoiNha.CuaTroi = true;
+            ct.KetCau!.DiaChat!.ChieuSauChonMong = 1500;
             string tep = Path.Combine(Path.GetTempPath(), $"mong_{Guid.NewGuid():N}.json");
             File.WriteAllText(tep, JsonTuyChon.Ghi(ct));
             try
@@ -127,6 +128,27 @@ namespace NhaXuong.Structural.Tests
                 var kq = ThietKeTongHop.Chay(tep, "26/12/2026", "TM.pdf");
                 Assert.False(kq.Dat);
                 Assert.Contains("Chân cột biên (cần đáy móng sâu ít nhất", Assert.Single(kq.KhongDat));
+            }
+            finally { File.Delete(tep); }
+        }
+
+        /// <summary>Nhà mẫu để trống chiều sâu móng: nâng nhà lên cao vẫn tự hạ đáy móng cho đủ chỗ chôn bu lông neo.</summary>
+        [Fact]
+        public void NhaMau_DeTrongChieuSauMong_NangCaoVanDat()
+        {
+            var tepMau = Directory.GetFiles(Path.Combine(AppContext.BaseDirectory, "mau"), "mau*.json");
+            Assert.NotEmpty(tepMau);
+            Assert.All(tepMau, t => Assert.Null(DocGhiMoHinh.DocTep(t).CongTrinh!.KetCau?.DiaChat?.ChieuSauChonMong));
+            Assert.All(ThuVienMau.MacDinh().Mau, m => Assert.Null(DungTuThongSo.Dung(m.ThongSo).CongTrinh.KetCau?.DiaChat?.ChieuSauChonMong));
+
+            var ct = DocGhiMoHinh.DocTep(Path.Combine(AppContext.BaseDirectory, "mau", "mau1_thep_1nhip_24x72.json")).CongTrinh!;
+            ct.KhoiNha.CaoDoDinhCot = 13000; ct.KhoiNha.CuaTroi = true;
+            string tep = Path.Combine(Path.GetTempPath(), $"mau_{Guid.NewGuid():N}.json");
+            File.WriteAllText(tep, JsonTuyChon.Ghi(ct));
+            try
+            {
+                var kq = ThietKeTongHop.Chay(tep, "26/12/2026", "TM.pdf");
+                Assert.True(kq.Dat, string.Join("; ", kq.KhongDat));
             }
             finally { File.Delete(tep); }
         }
