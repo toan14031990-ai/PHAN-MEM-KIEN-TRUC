@@ -78,6 +78,9 @@ namespace NhaXuong.Drawing.BanVe
             return c;
         }
 
+        /// <summary>Một dòng chữ bất kỳ, dùng cho chữ sơn trên mặt đường, biển báo.</summary>
+        public static ChuLogo Dong(string s) { var c = Chu(s); c.NoiDung = s; return c; }
+
         /// <summary>Chữ hoa nét đậm; ký tự không có trong bảng nét thì để trống. Dấu thanh nhô lên trên chiều cao chữ nên cả dòng được co lại cho lọt chiều cao 1.</summary>
         private static ChuLogo Chu(string s)
         {

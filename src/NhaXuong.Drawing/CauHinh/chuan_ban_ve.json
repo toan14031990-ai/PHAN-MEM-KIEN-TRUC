@@ -226,6 +226,30 @@
       "moTa": "Thiết bị vệ sinh, vách ngăn compact, cửa buồng"
     },
     {
+      "ten": "KT-TRAN",
+      "tenXuat": "4.DTC-MANH",
+      "mau": 9,
+      "kieuNet": "Continuous",
+      "netIn": 9,
+      "moTa": "Lưới tấm trần, mối ghép panel trần"
+    },
+    {
+      "ten": "KT-TRAN-CAT",
+      "tenXuat": "PT-THAY",
+      "mau": 254,
+      "kieuNet": "Continuous",
+      "netIn": 25,
+      "moTa": "Mặt trần treo trên mặt cắt"
+    },
+    {
+      "ten": "KT-DEN",
+      "tenXuat": "PT-DEN",
+      "mau": 2,
+      "kieuNet": "Continuous",
+      "netIn": 25,
+      "moTa": "Đèn chiếu sáng trên trần"
+    },
+    {
       "ten": "KT-MC-MANH",
       "tenXuat": "4.DTC-MANH",
       "mau": 9,
@@ -812,6 +836,14 @@
       "moTa": "Nhãn giới hạn chịu lửa của cửa (EI60)"
     },
     {
+      "ten": "KT-RANHDAT",
+      "tenXuat": "16.DTC-RANH-DAT",
+      "mau": 6,
+      "kieuNet": "NX_TRUC",
+      "netIn": 50,
+      "moTa": "Ranh khu đất (mặt bằng tổng thể)"
+    },
+    {
       "ten": "KC-COT",
       "tenXuat": "KCS_COLUMN",
       "mau": 4,
@@ -1087,6 +1119,8 @@
     "canopyCao": 650,
     "canopyCachCua": 500,
     "canopyVuotCua": 1400,
+    "canopyLoiVaoVuon": 3500,
+    "canopyLoiVaoVuot": 2600,
     "thangLenMai": true,
     "thangRong": 750,
     "ghiChuTrat": "LỚP TRÁT TƯỜNG MÁC 75#, DÀY 15MM, SƠN 1 LỚP LÓT, 2 LỚP PHỦ"

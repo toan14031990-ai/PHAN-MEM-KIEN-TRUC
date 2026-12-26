@@ -72,7 +72,7 @@ namespace NhaXuong.SketchUp
         {
             var diem = new Dictionary<(double, double, double), int>(); var toaDo = new StringBuilder(); var so = new StringBuilder(); var chi = new StringBuilder(); int mat = 0;
             foreach (var m in k.Mat)
-                foreach (var v in CanhSketchUp.ChiaLoi(m))
+                foreach (var v in k.AnhTungMat ? LaRoi(m) : CanhSketchUp.ChiaLoi(m))
                 {
                     var ds = new List<int>();
                     foreach (var p in v)
@@ -86,6 +86,18 @@ namespace NhaXuong.SketchUp
                 }
             sb.Append($"<geometry id=\"{id}\" name=\"{X(k.Ten)}\"><mesh><source id=\"{id}p\"><float_array id=\"{id}a\" count=\"{diem.Count * 3}\">{toaDo.ToString().TrimEnd()}</float_array><technique_common><accessor source=\"#{id}a\" count=\"{diem.Count}\" stride=\"3\"><param name=\"X\" type=\"float\"/><param name=\"Y\" type=\"float\"/><param name=\"Z\" type=\"float\"/></accessor></technique_common></source>");
             sb.Append($"<vertices id=\"{id}v\"><input semantic=\"POSITION\" source=\"#{id}p\"/></vertices><polylist count=\"{mat}\" material=\"VL\"><input semantic=\"VERTEX\" source=\"#{id}v\" offset=\"0\"/><vcount>{so.ToString().TrimEnd()}</vcount><p>{chi.ToString().TrimEnd()}</p></polylist></mesh></geometry>\n");
+        }
+
+        /// <summary>Tệp .dae không mang ảnh: mỗi tấm lá thành vài lá hình thoi trong mặt tấm, để tán không thành các ô vuông đặc.</summary>
+        private static IEnumerable<List<Diem3>> LaRoi(MatSk m)
+        {
+            var goc = m.Vong[1]; var u = m.Vong[2] - goc; var v = m.Vong[0] - goc;
+            foreach (var (x, y, dx, dy) in new[] { (0.5, 0.95, 0.0, 0.2), (0.12, 0.62, -0.1, 0.17), (0.88, 0.62, 0.1, 0.17), (0.3, 0.8, -0.07, 0.19), (0.7, 0.8, 0.07, 0.19), (0.5, 0.6, 0.0, 0.2), (0.22, 0.36, -0.15, 0.1), (0.78, 0.36, 0.15, 0.1) })
+            {
+                // Ngọn (x, y), nửa bề dài (dx, dy), nửa bề rộng vuông góc với nó.
+                var n = goc + u * x + v * y; var d = u * dx + v * dy; var r = (u * dy - v * dx) * 0.4;
+                yield return new List<Diem3> { n, n - d + r, n - d * 2, n - d - r };
+            }
         }
 
         private static string S(double v) => CanhSketchUp.So(v);

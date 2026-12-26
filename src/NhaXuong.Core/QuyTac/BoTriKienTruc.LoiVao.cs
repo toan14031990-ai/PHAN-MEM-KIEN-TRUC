@@ -13,7 +13,7 @@ namespace NhaXuong.Core.QuyTac
         public const string VatLieuCuaLoiVao = "Cửa đi kính 2 cánh khung nhôm, kính cường lực 12 mm";
         /// <summary>Ô kính hai bên và phía trên cửa lối vào; cùng tiền tố với <see cref="VatLieuKinhMatTien"/> nên vẽ cùng kiểu vách kính.</summary>
         public const string VatLieuKinhLoiVao = "Vách kính mặt tiền khung nhôm ở lối vào, kính an toàn 8,38 mm";
-        private const double RongCuaLoiVao = 2400, CaoCuaLoiVao = 2700, CaoLoiVao = 4000, KheLoiVao = 100;
+        private const double RongCuaLoiVao = 2400, RongCuaDoi = 1600, CaoCuaLoiVao = 3000, CaoLoiVao = 4000, KheLoiVao = 100;
 
         /// <summary>Bỏ cửa cuốn tự đặt ở mặt tiền, đặt cụm cửa kính vào ô tường gần giữa nhất. Hai mặt dọc chưa có cửa cuốn thì dời các cửa đó sang.</summary>
         private void CuaKinhLoiVao(BoTriCuaTuDong cfg, bool theoMau, string nguon)
@@ -34,35 +34,40 @@ namespace NhaXuong.Core.QuyTac
                 var (fa, fb) = KhoangTrong(w, a, b);
                 double r = Math.Min(7000, LamXuong100(fb - fa - 2 * HoKinhTien)), dinh = Math.Min(CaoLoiVao, DinhCuaToiDa(1, false));
                 if (r < 1800 || dinh < 2200) continue;
-                double s = TamO(a, b, fa, fb, r), rc = Math.Min(RongCuaLoiVao, r), ben = (r - rc) / 2 - KheLoiVao;
+                double s = TamO(a, b, fa, fb, r), rc = Math.Min(RongCuaLoiVao, r), ben;
+                // Đủ rộng thì hai bộ cửa hai cánh cạnh nhau, mỗi cánh vẫn nhẹ như cửa thường.
+                bool doi = (r - 2 * RongCuaDoi - KheLoiVao) / 2 - KheLoiVao >= 400;
+                if (doi) rc = 2 * RongCuaDoi + KheLoiVao;
+                ben = (r - rc) / 2 - KheLoiVao;
                 bool coTren = dinh - CaoCuaLoiVao - KheLoiVao >= 500;
                 double cao = coTren ? CaoCuaLoiVao : Math.Min(dinh, 3000);
-                if (ben < 500) { ben = 0; r = rc; }
+                if (ben < 400) { ben = 0; r = rc; }
 
                 foreach (var c in bo) _kq.Cua.Remove(c);
                 _kq.Cua.RemoveAll(c => c.TuDong && c.Tuong?.Truc == m.Truc && c.Nguon.EndsWith(NguonTrenCuaCuon, StringComparison.Ordinal));
                 _gianCuon.RemoveWhere(g => g.M.Truc == m.Truc && bo.Any(c => c.GianGoc == (m.Truc, TrucGian(m)[g.Gian].Ten)));
 
                 string ng = nguon + " (cửa kính lối vào)";
-                CumCuaKinh(w, s, r, rc, ben, cao, dinh, coTren, ng);
+                CumCuaKinh(w, s, r, rc, ben, cao, dinh, coTren, ng, doi);
 
                 DoiCuonSangHong(cfg, theoMau, nguon, bo);
-                _tb.ThongTin(o, $"Mặt tiền trục {m.Truc}: cửa kính lối vào {rc:0}×{cao:0} mở ra ngoài. Cửa cuốn ở {string.Join(", ", _kq.Cua.Where(c => c.Loai == LoaiCua.CuaCuon && c.Tang == 1).Select(c => c.Tuong!.Truc).Distinct().Select(t => "trục " + t))}.");
+                _tb.ThongTin(o, $"Mặt tiền trục {m.Truc}: cửa kính lối vào {(doi ? $"2 bộ {RongCuaDoi:0}" : $"{rc:0}")}×{cao:0} mở ra ngoài. Cửa cuốn ở {string.Join(", ", _kq.Cua.Where(c => c.Loai == LoaiCua.CuaCuon && c.Tang == 1).Select(c => c.Tuong!.Truc).Distinct().Select(t => "trục " + t))}.");
                 return;
             }
             _tb.CanhBao(o, "Mặt tiền không còn ô tường nào đủ rộng cho cửa kính lối vào, giữ cửa cuốn.");
         }
 
         /// <summary>Cửa kính hai cánh, ô kính hai bên và phía trên, tam cấp ngoài cửa.</summary>
-        private void CumCuaKinh(TuongDinhVi w, double s, double r, double rc, double ben, double cao, double dinh, bool coTren, string ng)
+        private void CumCuaKinh(TuongDinhVi w, double s, double r, double rc, double ben, double cao, double dinh, bool coTren, string ng, bool doi = false)
         {
-            var cua = TaoCua(LoaiCua.CuaDi2Canh, rc, cao, 0, w, s, 1, ng, true, HuongMoCua.RaNgoai, vatLieu: VatLieuCuaLoiVao);
-            cua.LaLoiVao = true;
+            CuaDinhVi Cua(double tam, double rong) { var c = TaoCua(LoaiCua.CuaDi2Canh, rong, cao, 0, w, tam, 1, ng, true, HuongMoCua.RaNgoai, vatLieu: VatLieuCuaLoiVao); c.LaLoiVao = true; return c; }
+            double lech = doi ? (RongCuaDoi + KheLoiVao) / 2 : 0;
+            var cua = Cua(s - lech, doi ? RongCuaDoi : rc); if (doi) Cua(s + lech, RongCuaDoi);
             void Kinh(double tam, double rong, double bau, double h) => TaoCua(LoaiCua.CuaSo, rong, h, bau, w, tam, 1, ng, true, vatLieu: VatLieuKinhLoiVao).LaLoiVao = true;
             if (ben > 0) foreach (int phia in new[] { -1, 1 }) Kinh(s + phia * (rc / 2 + KheLoiVao + ben / 2), ben, 0, cao);
             if (coTren) Kinh(s, r, cao + KheLoiVao, dinh - cao - KheLoiVao);
 
-            var ra = w.PhapTuyenTrong * -1; var goc = cua.Tam + ra * (w.Day / 2);
+            var ra = w.PhapTuyenTrong * -1; var goc = cua.Tam + w.Huong * lech + ra * (w.Day / 2);
             double caoSan = Math.Max(0, -(_kt.Nen?.CotNgoaiNha ?? _q.NenNgoaiNha.CotNgoaiNha)); int soBac = Math.Max(1, (int)Math.Ceiling(caoSan / 170));
             var tc = new TamCapDinhVi { HuongLen = w.PhapTuyenTrong, Cua = cua, SoBac = soBac, CaoBac = caoSan / soBac };
             double nua = r / 2 + 300, sau = tc.SauChieuNghi + tc.SoBac * tc.RongBac;

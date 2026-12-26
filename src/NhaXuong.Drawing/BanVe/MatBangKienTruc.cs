@@ -188,11 +188,10 @@ namespace NhaXuong.Drawing.BanVe
         {
             if (Tang != 1 || LaVp || MatTien.Dung(_m, _c) is not { } mt) return;
             var w = KT.Tuong.First(t => t.Loai == LoaiTuong.BaoChe && t.Truc == mt.Truc && t.PhapTuyenTrong.Nhan(mt.Ra) < -0.9);
-            var g = w.MatNgoaiTai(0); double v = mt.Nho;
-            var chan = mt.ChanDat().ToList(); if (mt.Tru is { } tr) chan.Add((tr.S0, tr.S1));
-            foreach (var (s, s1) in chan)
+            var g = w.MatNgoaiTai(0);
+            foreach (var (s, s1, v) in mt.ChanDat().Select(q => (q.S0, q.S1, mt.Nho)).Concat(mt.Tru.Select(q => (q.S0, q.S1, MatTien.TruNho))))
             {
-                var a = mt.Ra.Y != 0 ? new Diem2(s, g.Y) : new Diem2(g.X, s); var d = mt.Ra.Y != 0 ? new Diem2(s1 - s, 0) : new Diem2(0, s1 - s); if (mt.Tru is { } t && s == t.S0) v = MatTien.TruNho;
+                var a = mt.Ra.Y != 0 ? new Diem2(s, g.Y) : new Diem2(g.X, s); var d = mt.Ra.Y != 0 ? new Diem2(s1 - s, 0) : new Diem2(0, s1 - s);
                 _to.Them(new DaTuyen("KT-MD-KHUNG", new[] { a, a + d, a + d + mt.Ra * v, a + mt.Ra * v }.Select(D), true));
             }
         }
@@ -509,6 +508,13 @@ namespace NhaXuong.Drawing.BanVe
                     Lop = ThuVienCua.LopChen(c.Loai), TenKhoi = ThuVienCua.TenKhoi(c.Ma), ViTri = D(c.Tam), Goc = Math.Atan2(c.Huong.Y, c.Huong.X) * 180 / Math.PI,
                     LatX = c.BanLe == BanLeCua.Phai, LatY = latY, DoiTuong = c,
                 });
+
+                // Lối vào từ trên cao: tam giác đỏ phía trong nhà, đỉnh chỉ hướng vào.
+                if (c.LaLoiVaoTrenCao)
+                {
+                    double canh = 2.6 * _s; var n0 = c.PhapTuyenTrong; var chan = c.Tam + n0 * (c.Day / 2 + 0.6 * _s);
+                    _to.Them(new ToMau(HinhDungCoSo.LopLoiVao, new[] { D(chan - c.Huong * (canh / 2)), D(chan + c.Huong * (canh / 2)), D(chan + n0 * (canh * 0.866)) }, MauToMau.Dac));
+                }
 
                 // Mã cửa đặt phía không có cánh mở: cửa đi → ngược phía cánh; cửa cuốn/trượt (có ram) → phía trong, ngoài hộp cuốn; cửa sổ → phía ngoài.
                 var phiaCanh = latY ? y * -1 : y;
@@ -1078,6 +1084,8 @@ namespace NhaXuong.Drawing.BanVe
                 }
             }
             if (!LaVp && Core.RaSoat.GhiChuPhongChay.Dong(ct) is { } pccc) dong.Add(pccc);
+            if (KT.CuaTang(Tang).Count(c => c.LaLoiVaoTrenCao) is var soLoi && soLoi > 0)
+                dong.Add($"Tam giác đỏ: {soLoi} lối vào từ trên cao cho chữa cháy (QCVN 06:2022/BXD, 6.3), tim cách nhau không quá 20 m dọc bãi đỗ xe chữa cháy, mép dưới cách sàn 1050; phía trong để trống tối thiểu 1 m.");
             var caoVach = TuongVe.Where(w => w.Loai == LoaiTuong.VachNgan && w.TangDen == w.TangTu).GroupBy(w => (w.TenLoai, w.CaoXay, w.CaoChu)).OrderByDescending(g => g.Key.CaoXay)
                 .Select(g => $"{g.Key.TenLoai.ToLowerInvariant()} dày {string.Join(", ", g.Select(w => w.Day).Distinct().OrderBy(d => d).Select(d => So(d)))} cao {g.Key.CaoChu}").ToList();
             if (caoVach.Count > 0) dong.Add("Chiều cao tường trong nhà, tính từ mặt sàn tầng (mm): " + string.Join("; ", caoVach) + ".");

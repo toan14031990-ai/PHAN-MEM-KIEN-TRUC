@@ -29,3 +29,5 @@ M.EPCOC.150,Máy ép cọc 150T,ca,3600000,giả lập (mốc 10)
 M.EPCOC.ROBOT,Máy ép cọc robot thủy lực tự hành 860T,ca,14000000,giả lập
 M.CAU.50,Cần cẩu 50T,ca,6500000,giả lập
 M.BUACAN.3,"Búa căn khí nén 3m3/ph (kèm máy nén khí)",ca,950000,giả lập (mốc 10)
+M.RAI.130,Máy rải bê tông nhựa 130CV,ca,5200000,giả lập (sân đường)
+M.LU.10,Máy lu 10T,ca,1900000,giả lập (sân đường)

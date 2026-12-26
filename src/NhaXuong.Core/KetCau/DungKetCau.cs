@@ -502,30 +502,36 @@ namespace NhaXuong.Core.KetCau
         private double YHang(string trucDoc) => _cot.Where(c => c.TrucDoc == trucDoc && (c.Loai is LoaiCot.Bien or LoaiCot.Giua))
             .GroupBy(c => Math.Round(c.Y)).OrderByDescending(g => g.Count()).First().First().Y;
 
-        private void Giang()
+        /// <summary>Chỉ số (từ 0) các bước cột có giằng: theo khai báo, không khai thì bước thứ hai từ hai đầu nhà và hai bên khe nhiệt. Kiến trúc dùng chung để không đặt lối vào chữa cháy sau thanh giằng.</summary>
+        internal static SortedSet<int> ChiSoKhoangGiang(List<int>? khai, List<double> xs, List<KheNhietDinhVi> khe, QuyTacKienTruc qkt, DanhSachThongBao? tb)
         {
-            var xs = TrucNgang.Select(t => t.ToaDo).ToList();
             int n = xs.Count - 1;
             var chiSo = new SortedSet<int>();
-            if (_kb.KhoangGiang is { Count: > 0 } kg)
+            if (khai is { Count: > 0 } kg)
             {
                 foreach (var i in kg)
                     if (i >= 1 && i <= n) chiSo.Add(i - 1);
-                    else _tb.CanhBao("ketCau.khoangGiang", $"Khoang {i} không có (nhà có {n} bước cột).");
+                    else tb?.CanhBao("ketCau.khoangGiang", $"Khoang {i} không có (nhà có {n} bước cột).");
             }
             else
             {
-                int k = _qkt.MatCat.KhoangGiangTuDau;
+                int k = qkt.MatCat.KhoangGiangTuDau;
                 if (k >= 1 && k <= n) { chiSo.Add(k - 1); chiSo.Add(n - k); }
-                if (_qkt.MatCat.GiangKeKheNhiet)
-                    foreach (var kn in _khe)
+                if (qkt.MatCat.GiangKeKheNhiet)
+                    foreach (var kn in khe)
                     {
                         int j = xs.FindIndex(x => Math.Abs(x - kn.X) < 1);
                         if (j > 0) chiSo.Add(j - 1);
                         if (j >= 0 && j < n) chiSo.Add(j);
                     }
             }
-            foreach (var i in chiSo) _m.KhoangGiang.Add((xs[i], xs[i + 1]));
+            return chiSo;
+        }
+
+        private void Giang()
+        {
+            var xs = TrucNgang.Select(t => t.ToaDo).ToList();
+            foreach (var i in ChiSoKhoangGiang(_kb.KhoangGiang, xs, _khe, _qkt, _tb)) _m.KhoangGiang.Add((xs[i], xs[i + 1]));
 
             // Giằng mái: chữ X trong ô (mỗi mặt mái chia ô theo bề rộng tối đa, mép ô trùng xà gồ)
             var mai = Mai;

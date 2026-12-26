@@ -118,7 +118,7 @@ namespace NhaXuong.Drawing.BanVe
             {
                 "GHI CHÚ:",
                 "- Vách ngăn buồng vệ sinh compact HPL dày 12 mm, cao 2000 mm, chân inox cách sàn 150 mm.",
-                "- Xí bệt có két, tiểu nam treo tường van xả nhấn, lavabo bầu dục 660 × 330 trên bàn đá sâu 600, dày 20 mm" + (motDay ? "." : ", chậu giặt (lau sàn)."),
+                "- Xí bệt có két, tiểu nam treo tường van xả nhấn, lavabo bầu dục 660 × 330 trên bàn đá sâu 600, dày 20 mm" + (KT.ThietBiVs.Any(t => t.Loai == LoaiThietBiVs.ChauGiat && t.Tang == tang && Trong(t.Goc)) ? ", chậu giặt (lau sàn)." : "."),
                 KT.VachVs.Any(v => v.Tang == tang && v.ChanTieu && Trong(v.Dau)) ? $"- {(motDay ? "Giữa hai tiểu nam có vách chắn compact" : "Mỗi tiểu nam có vách chắn compact hai bên")}, nhô {BoTriKienTruc.SauChanTieu:0} mm, cao 1200 mm, đáy cách sàn 400 mm." : "",
                 "- Sàn WC thấp hơn sàn chung 50 mm, dốc 1% về phễu thu; chống thấm sàn và chân tường cao 300 mm.",
                 cum.Phong.Select(p => p.ThietBiWc).FirstOrDefault(w => w != null)?.Mau switch
@@ -155,8 +155,8 @@ namespace NhaXuong.Drawing.BanVe
         private List<Hop> HopTranh(int tang) => HinhThietBiVs.CacHop(KT, tang)
             .Concat(KT.ThietBiVs.Where(t => t.Tang == tang && t.Loai == LoaiThietBiVs.PheuThu).Select(t => new Hop(t.Goc.X - 150, t.Goc.Y - 150, t.Goc.X + 150, t.Goc.Y + 150))).ToList();
 
-        /// <summary>Vẽ tường, cửa kèm mã cửa; trả về hộp các mã cửa đã ghi.</summary>
-        private List<Hop> VeTuongCua(ToBanVe to, Hop h, int tang)
+        /// <summary>Vẽ tường, cửa kèm mã cửa (<paramref name="coMa"/>) trong hộp h; trả về hộp các mã cửa đã ghi.</summary>
+        internal List<Hop> VeTuongCua(ToBanVe to, Hop h, int tang, bool coMa = true)
         {
             double s = to.TyLe;
             var tranh = HopTranh(tang); var daGhi = new List<Hop>();
@@ -185,6 +185,12 @@ namespace NhaXuong.Drawing.BanVe
                 }
                 foreach (var c in cua.Where(c => c.T > ta && c.T < tb))
                 {
+                    if (!coMa && c.LaCuaDi)
+                    {
+                        // Mặt bằng trần nhìn lên: không thấy cánh cửa đi, chỉ có mép lanh tô.
+                        foreach (int ben in new[] { -1, 1 }) to.Them(new DuongThang("KT-THANG-KHUAT", D(w.DiemTai(c.KhoangMo.A) + n * (ben * w.Day / 2)), D(w.DiemTai(c.KhoangMo.B) + n * (ben * w.Day / 2))));
+                        continue;
+                    }
                     var nhom = KT.ThongKeCua.FirstOrDefault(k => k.Ma == c.Ma);
                     if (nhom == null) continue;
                     string tk = ThuVienCua.TenKhoi(c.Ma);
@@ -193,6 +199,7 @@ namespace NhaXuong.Drawing.BanVe
                     bool latY = y.Nhan(c.PhapTuyenTrong) < 0;
                     if (c.HuongMo == HuongMoCua.RaNgoai) latY = !latY;
                     to.Them(new ChenKhoi { Lop = "KT-CUA", TenKhoi = tk, ViTri = D(c.Tam), Goc = Math.Atan2(c.Huong.Y, c.Huong.X) * 180 / Math.PI, LatX = c.BanLe == BanLeCua.Phai, LatY = latY });
+                    if (!coMa) continue;
                     // Mã cửa ghi trong phòng, qua khỏi cánh mở: phía ngoài là các chuỗi kích thước. Vướng thiết bị thì lùi dần, sau cùng mới ghi phía ngoài.
                     var phiaCanh = latY ? y * -1 : y;
                     double xa = c.Loai is LoaiCua.CuaSo or LoaiCua.Louver ? c.Day / 2 + 3.5 * s : c.Day / 2 + c.Rong + 3 * s;
@@ -318,7 +325,7 @@ namespace NhaXuong.Drawing.BanVe
             return x.Count >= 2 && !x.SequenceEqual(y);
         }
 
-        private void Chuoi(ToBanVe to, List<double> moc, bool ngang, double viTri, double chan, double s)
+        internal void Chuoi(ToBanVe to, List<double> moc, bool ngang, double viTri, double chan, double s)
         {
             var ds = moc.Select(v => Math.Round(v)).Distinct().OrderBy(v => v).ToList();
             // Gộp mốc quá sát (< 40 mm, vd hai mặt vách compact).

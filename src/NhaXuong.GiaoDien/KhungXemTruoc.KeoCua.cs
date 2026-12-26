@@ -80,6 +80,7 @@ namespace NhaXuong.GiaoDien
             if (phim == Keys.Enter && _nhanEnter is { } nhan && _bangChon?.Controls.OfType<TextBox>().Any(t => t.Focused) == true) { nhan(); return true; }
             if (phim is Keys.Up or Keys.Down && _bangChon is { } bang) { bang.SelectNextControl(bang.Controls.Cast<Control>().FirstOrDefault(c => c.Focused), phim == Keys.Down, true, false, true); return true; }
             if (phim == Keys.Escape && DangDatMoi) { ThoiDatMoi(); return true; }
+            if (phim == Keys.Escape && DangKhoanh) { ThoiKhoanh(); return true; }
             return base.ProcessCmdKey(ref msg, phim);
         }
 
@@ -102,7 +103,7 @@ namespace NhaXuong.GiaoDien
         private bool _khoanhVat;
 
         /// <summary>Các vật kéo được trên hình đang hiện, vật được ưu tiên bấm trúng đứng trước; rỗng khi hình không phải mặt bằng xưởng.</summary>
-        public void DatVatKeo(IReadOnlyList<RectangleF> vat, bool khoanh = false) { _vatKeo = vat; _khoanhVat = khoanh; _dangKeoVat = -1; ThoiDatMoi(); DongBangChon(); }
+        public void DatVatKeo(IReadOnlyList<RectangleF> vat, bool khoanh = false) { _vatKeo = vat; _khoanhVat = khoanh; _dangKeoVat = -1; ThoiDatMoi(); ThoiKhoanh(); DongBangChon(); }
 
         /// <summary>Dòng báo nổi trên hình, mất đi ở lần bấm chuột sau.</summary>
         public void BaoNoi(string chu, Color mau) { _baoNoi = chu == "" ? null : (chu, mau); Invalidate(); }
