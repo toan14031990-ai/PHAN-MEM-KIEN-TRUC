@@ -241,7 +241,7 @@ namespace NhaXuong.Drawing.BanVe.KetCau
             var dich = M(u, v);
             double r = 3.2 * _s;
             string nhom = $"KHCT-{_h.X:0}-{so}";
-            foreach (var kc in new[] { 8.0, 11.0, 14.0, 18.0, 24.0 })
+            foreach (var kc in new[] { 12.0, 15.0, 18.0, 22.0, 28.0 })
                 foreach (var (dx, dy) in new[] { (-1.0, 1.0), (1.0, 1.0), (-1.0, -1.0), (1.0, -1.0), (0.0, 1.0), (0.0, -1.0) })
                 {
                     double l = Math.Sqrt(dx * dx + dy * dy);

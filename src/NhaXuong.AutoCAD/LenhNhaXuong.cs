@@ -114,7 +114,7 @@ namespace NhaXuong.AutoCAD
                 try
                 {
                     using var tr = doc.Database.TransactionManager.StartTransaction();
-                    be = new BeMatAutoCad(doc.Database, tr, laBanVeDangMo: true) { GiuDinhNghiaCoSan = _tuyChon.GiuDinhNghiaCoSan, GhiDeLayout = _tuyChon.GhiDeLayout };
+                    be = new BeMatAutoCad(doc.Database, tr, laBanVeDangMo: true) { GiuDinhNghiaCoSan = _tuyChon.GiuDinhNghiaCoSan, GhiDeLayout = _tuyChon.GhiDeLayout, InDenTrang = _tuyChon.InDenTrang };
                     VeCacBo(be, kq, goc.Value);
                     tr.Commit();
                 }
@@ -200,7 +200,7 @@ namespace NhaXuong.AutoCAD
             {
                 string duoi = bo.Ten == "KT" ? "KIEN-TRUC" : bo.Ten == "KC" ? "KET-CAU" : bo.Ten;
                 string tep = kq.Bo.Count == 1 ? d.FileName : Path.Combine(Path.GetDirectoryName(d.FileName)!, Path.GetFileNameWithoutExtension(d.FileName) + "_" + duoi + ".dwg");
-                int n = BoGhiAutoCad.GhiBoHoSo(bo.Bo, kq.Chuan, tep);
+                int n = BoGhiAutoCad.GhiBoHoSo(bo.Bo, kq.Chuan, tep, _tuyChon.InDenTrang);
                 ed?.WriteMessage($"\n=> Đã ghi {tep} ({n} layout).");
             }
             ed?.WriteMessage("\n");

@@ -36,7 +36,7 @@ namespace NhaXuong.Drawing.BoGhi
             var tl = TaiLieuDxf.KhoiTao(chuan, PhienBan, to.TyLe);
             tl.ThemKhoi(to);
             var dim = tl.KieuKichThuoc(to.TyLe, to.CoChuKichThuoc);
-            foreach (var t in to.ThucThe) tl.ThemThucThe(t, dim, new Diem(0, 0), null);
+            foreach (var t in to.ThucThe) tl.ThemThucThe(t, dim, new Diem(0, 0), null, tl.TyLeNet(to));
             return tl.Doc;
         }
 
@@ -78,7 +78,7 @@ namespace NhaXuong.Drawing.BoGhi
             {
                 tl.ThemKhoi(to);
                 var dim = tl.KieuKichThuoc(to.TyLe, to.CoChuKichThuoc);
-                foreach (var t in to.ThucThe) tl.ThemThucThe(t, dim, dich, null, to.TyLe / lt);
+                foreach (var t in to.ThucThe) tl.ThemThucThe(t, dim, dich, null, tl.TyLeNet(to));
             }
             double x0 = ds.Min(d => d.To.GocGiay.X + d.Dich.X), y0 = ds.Min(d => d.To.GocGiay.Y + d.Dich.Y);
             double w = ds.Max(d => d.To.GocGiay.X + d.Dich.X + d.To.RongGiay * d.To.TyLe) - x0, h = ds.Max(d => d.To.GocGiay.Y + d.Dich.Y + d.To.CaoGiay * d.To.TyLe) - y0;
@@ -183,6 +183,9 @@ namespace NhaXuong.Drawing.BoGhi
                 return d;
             }
 
+            /// <summary>Tỷ lệ kiểu nét gán cho từng đối tượng của tờ, để nét đứt dài đúng số mm trên giấy ở tỷ lệ của tờ, cả ở tab Model lẫn trên layout.</summary>
+            public double TyLeNet(ToBanVe to) => to.TyLe / Doc.DrawingVariables.LtScale;
+
             /// <summary>Thêm các block của tờ (block trùng tên đã có thì giữ block đầu tiên).</summary>
             public void ThemKhoi(ToBanVe to)
             {
@@ -198,20 +201,19 @@ namespace NhaXuong.Drawing.BoGhi
                     }
                     else
                         foreach (var t in kv.Value.ThucThe)
-                            foreach (var e in Doi(t, this, dim, true, new Diem(0, 0))) b.Entities.Add(e);
+                            foreach (var e in Doi(t, this, dim, true, new Diem(0, 0))) { e.LinetypeScale = TyLeNet(to); b.Entities.Add(e); }
                     if (kv.Value.DinhNghiaThuocTinh is TG.Chu dn) b.AttributeDefinitions.Add(TaoDinhNghiaThuocTinh(dn, this));
                     Khoi[kv.Key] = Doc.Blocks.Add(b);
                 }
             }
 
             /// <summary>Thêm thực thể vào layout đang chọn, dời một đoạn <paramref name="dich"/> (đặt các hình khác nhau ở các vùng khác nhau của model space);
-            /// <paramref name="tyLeNet"/> nhân vào tỷ lệ kiểu nét.</summary>
-            public void ThemThucThe(ThucThe t, DimensionStyle dim, Diem dich, string? layout, double tyLeNet = 1)
+            /// <paramref name="tyLeNet"/>: tỷ lệ kiểu nét của đối tượng, lấy từ <see cref="TyLeNet"/>.</summary>
+            public void ThemThucThe(ThucThe t, DimensionStyle dim, Diem dich, string? layout, double tyLeNet)
             {
                 foreach (var e in Doi(t, this, dim, false, dich))
                 {
-                    // Tờ khác tỷ lệ trong cùng tệp: giữ độ dài nét đứt trên giấy như khi vẽ riêng.
-                    if (tyLeNet != 1) e.LinetypeScale *= tyLeNet;
+                    e.LinetypeScale = tyLeNet;
                     Doc.Entities.ActiveLayout = layout ?? netDxf.Objects.Layout.ModelSpaceName;
                     Doc.Entities.Add(e);
                     if (e is LinearDimension dl && t is KichThuocThang k && k.ViTriChu is Diem vt)

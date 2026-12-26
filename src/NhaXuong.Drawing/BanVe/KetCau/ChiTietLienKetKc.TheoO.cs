@@ -60,6 +60,16 @@ namespace NhaXuong.Drawing.BanVe.KetCau
             To(mong ? "KC-KEO" : "KC-HATCH", d, mong ? MauToMau.Dac : MauToMau.GachCheo, 0.7); Da("KC-KEO", d);
         }
 
+        /// <summary>Sườn bản bích (nhìn cạnh): tam giác dưới cánh dưới tại mặt bản bích u, cánh dưới ở vF (dốc s theo phía g), đáy bản bích vB;
+        /// s là độ dốc cánh dưới khi đi về phía g.</summary>
+        private void SuonBanBichCat(double u, double vF, double vB, int g, double s)
+        {
+            double hS = vF - vB - 15, w = 1.5 * hS;
+            var d = new[] { (u, vF), (u + g * w, vF + s * w), (u, vF - hS) };
+            Da("KC-BANMA", d);
+            Han(u, vF - hS * 0.5, g, -1, Hf);
+        }
+
         // 1. Chân cột: mặt đứng
         private Hinh OChanCot(int tl)
         {
@@ -175,6 +185,9 @@ namespace NhaXuong.Drawing.BanVe.KetCau
                 Han(u0, Tren(u0) - tfN, 1, -1, Hf); Han(u0, Tren(u0) - hn + tfN, 1, 1, Hf); Han(u0, Tren(u0) - hn, 1, -1, Hf);
                 var hang = HangBuLong(Tren(u0), Tren(u0) - hn, n.Tf, false);
                 foreach (var v in hang) BuLongDep(hc - c.Tf, v, 1, 0, c.Tf + TBich, D);
+                // Sườn bản bích đỡ đoạn kéo dài dưới cánh dưới; tim cột
+                SuonBanBichCat(u0, Tren(u0) - hn, bBot, 1, s);
+                Duong(LopTim, hc / 2, duoi - tl, hc / 2, Tren(hc / 2) + 20 + 3 * tl);
                 Chu($"i = {DoDoc * 100:0.#}%", u0 + 560, Tren(u0 + 560) + 2.6 * tl, 2.5, CanLe.Giua, Math.Atan(s) * 180 / Math.PI);
                 GhiChu($"Kèo {k.Ten}", uMax - 120, Tren(uMax - 120) - tfN / 2);
                 GhiChu($"Hàn bản bích – kèo hf = {Hf:0}, hàn hai phía cánh và bụng", u0 + 6, Tren(u0) - tfN - 6);
@@ -183,10 +196,11 @@ namespace NhaXuong.Drawing.BanVe.KetCau
                 Chu("Bản đậy đầu cột", hc * 0.42, Tren(hc * 0.42) + 20 + 2.6 * tl, 2.5, CanLe.Giua, Math.Atan(s) * 180 / Math.PI);
                 GhiChu("Sườn cột PL12 tại cánh dưới kèo", hc - c.Tf - 40, Tren(hc) - hn + tfN / 2 - 6);
                 GhiChu($"Bản bích PL{TBich:0}x{CauTaoLienKetKc.RongBanBich(n.B):0}", u0, bBot + 12);
+                GhiChu($"Sườn bản bích PL{CauTaoLienKetKc.SuonBanBichDay:0}, hàn hai phía hf = {Hf:0}", u0 + 40, Tren(u0) - hn - 25);
                 GhiChu($"Cột {c.Ten}", hc, duoi + 120);
                 GhiChuPhai();
                 KtDuoi(new[] { 0, hc, u0 });
-                KtTrai(new[] { bBot, Tren(u0) - hn, bTop }); KtTrai(new[] { bBot, bTop }, 1);
+                KtTrai(hang.Concat(new[] { bBot, bTop }).Distinct()); KtTrai(new[] { bBot, Tren(u0) - hn, bTop }, 1); KtTrai(new[] { bBot, bTop }, 2);
             };
             return h;
         }
@@ -222,14 +236,16 @@ namespace NhaXuong.Drawing.BanVe.KetCau
                     Han(g * t, -s * t - tf, g, -1, Hf); Han(g * t, -s * t - hk + tf, g, 1, Hf); Han(g * t, -s * t - hk, g, -1, Hf);
                     XaGoCat(g * xg, -s * xg, g, 6, x.H - 30);
                 }
-                var hang = HangBuLong(-s * t, -s * t - hk, k.Tf, false).Where(v => v > vB + 30).ToList();
+                var hang = HangBuLong(-s * t, -s * t - hk, k.Tf, false).Where(v => v > vB + 20).ToList();
                 foreach (var v in hang) BuLongDep(-t, v, 1, 0, 2 * t, D);
+                foreach (int g in new[] { -1, 1 }) SuonBanBichCat(g * t, -s * t - hk, vB, g, -s);
                 Duong(LopTim, 0, vB - tl, 0, 12 * tl);
                 GhiChu($"Xà gồ nóc {x.Ten}", xg + 2, -s * xg + x.H * 0.55);
                 GhiChu($"Kèo {k.Ten}", L - 90, -s * (L - 90) - tf / 2);
                 GhiChu($"{hang.Count * 2}M{D:0} ({QC.MacBuLongLienKet}), lỗ Φ{D + 2:0}", t + D, hang[hang.Count / 2]);
                 GhiChu($"Hàn bản bích – kèo hf = {Hf:0}", t + 6, -s * t - hk + tf + 6);
                 GhiChu($"2 bản bích PL{t:0}x{CauTaoLienKetKc.RongBanBich(k.B):0}x{hNoc:0}", t, vB + 25);
+                GhiChu($"Sườn bản bích PL{CauTaoLienKetKc.SuonBanBichDay:0}, hàn hf = {Hf:0}", t + 40, -s * (t + 40) - hk - 25);
                 GhiChuPhai();
                 KtTrai(hang.Concat(new[] { vB, 0.0 })); KtTrai(new[] { vB, 0.0 }, 1);
                 KtDuoi(new[] { -xg, 0, xg });
@@ -253,7 +269,9 @@ namespace NhaXuong.Drawing.BanVe.KetCau
                 }
                 var hang = HangBuLong(0, -hk, k.Tf, false).Where(v => v > vB + 20).ToList();
                 foreach (var v in hang) BuLongDep(-t, v, 1, 0, 2 * t, D);
+                foreach (int g in new[] { -1, 1 }) SuonBanBichCat(g * t, -hk, vB, g, 0);
                 GhiChu($"Hàn bản bích – kèo hf = {Hf:0}, hàn hai phía cánh và bụng", t + 6, -k.Tf - 6);
+                GhiChu($"Sườn bản bích PL{CauTaoLienKetKc.SuonBanBichDay:0}, hàn hf = {Hf:0}", t + 40, -hk - 25);
                 GhiChu($"{hang.Count * 2}M{D:0} ({QC.MacBuLongLienKet}), xiết đủ lực", t + D, hang[1]);
                 GhiChu($"Kèo {k.Ten} (vẽ theo phương trục kèo)", L - 120, -hk + k.Tf / 2);
                 GhiChu($"2 bản bích PL{t:0}x{CauTaoLienKetKc.RongBanBich(k.B):0}x{-vB:0}", t, vB + 25);

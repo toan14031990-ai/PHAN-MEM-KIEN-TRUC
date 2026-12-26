@@ -15,11 +15,14 @@ namespace NhaXuong.Core.MoHinh
         public BanLeCua? BanLe { get; set; }
     }
 
-    /// <summary>Kiểu riêng của một cửa đi tự bố trí mà người dùng chọn trên khung xem trước. Ô trống = theo mẫu cửa đi chung hoặc phần mềm tự chọn.</summary>
+    /// <summary>Kiểu, kích thước riêng của một cửa đi hoặc cửa cuốn tự bố trí mà người dùng chọn trên khung xem trước. Ô trống = theo mẫu cửa đi chung hoặc phần mềm tự chọn.</summary>
     public sealed class KieuCuaKhaiBao
     {
         /// <summary>Khoá của cửa (<c>CuaDinhVi.Khoa</c>), không đổi khi sửa kích thước nhà hay kéo cửa sang chỗ khác.</summary>
         public string Cua { get; set; } = "";
+        /// <summary>Rộng, cao riêng của cửa này, mm.</summary>
+        public double? Rong { get; set; }
+        public double? Cao { get; set; }
         public SoCanhCua? SoCanh { get; set; }
         public ChatLieuCua? ChatLieu { get; set; }
         public HuongMoCua? HuongMo { get; set; }

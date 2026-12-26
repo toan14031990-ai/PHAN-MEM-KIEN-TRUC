@@ -72,7 +72,7 @@ namespace NhaXuong.HopThoai
             {
                 string duoi = bo.Ten == "KT" ? "KIEN-TRUC" : bo.Ten == "KC" ? "KET-CAU" : bo.Ten;
                 string p = kq.Bo.Count == 1 ? d.FileName : Path.Combine(Path.GetDirectoryName(d.FileName)!, Path.GetFileNameWithoutExtension(d.FileName) + "_" + duoi + ".dxf");
-                new BoGhiHoSoDxf().Ghi(bo.Bo, kq.Chuan, p, true);
+                new BoGhiHoSoDxf { InDenTrang = f.TuyChon.InDenTrang }.Ghi(bo.Bo, kq.Chuan, p, true);
                 ds.Add($"{p}  ({bo.Bo.To.Count} layout{(bo.LoiTuKiemTra.Count > 0 ? $", tự kiểm tra: {bo.LoiTuKiemTra.Count} vấn đề" : "")})");
             }
             MessageBox.Show("Đã xuất:\n" + string.Join("\n", ds) + "\n\nMở bằng AutoCAD, lưu thành DWG nếu cần.", TenPhanMem.Ten, MessageBoxButtons.OK, MessageBoxIcon.Information);

@@ -46,15 +46,15 @@ namespace NhaXuong.GiaoDien
             if (tang > 0 && _toMatBang != null)
                 vat.AddRange(_toMatBang.VungKyHieuCat.Select(v => new VatKeo(m.KienTruc.MatCat.First(c => c.Ten == v.Ten), new Hinh4(v.X0, v.Y0, v.X1, v.Y1))));
             // Đang chọn kiểu cửa: chỉ còn các cửa đổi được, để không bấm nhầm thang, khu vệ sinh, ký hiệu mặt cắt nằm chồng lên.
-            if (_dangChonCua) vat.RemoveAll(v => v.Vat is not CuaDinhVi c || !DoiCuaXuong.DoiKieuDuoc(c));
+            if (_dangChonCua) vat.RemoveAll(v => v.Vat is not CuaDinhVi c || !DoiCuaXuong.DoiKieuDuoc(c) && !DoiCuaXuong.DoiCoDuoc(c));
             static RectangleF R(Hinh4 h) => RectangleF.FromLTRB((float)h.X0, (float)h.Y0, (float)h.X1, (float)h.Y1);
             static Diem2 D(PointF p) => new(p.X, p.Y);
             _xem.DatVatKeo(vat.Select(v => R(v.Khung)).ToList(), khoanh: _dangChonCua);
             _xem.XemCho = (i, bam, p) => !chiBam.Contains(vat[i].Vat) && DoiCuaXuong.XemCho(m, vat[i], D(bam), D(p)) is { } c ? (c.Vung is { } g ? R(g) : null, R(c.Bong)) : null;
-            _xem.DaBam = (i, p) => { if (vat[i].Vat is MatCatKyHieu c) MenuMatCat(c, p); else if (vat[i].Vat is CuaDinhVi cua && DoiCuaXuong.DoiKieuDuoc(cua)) MenuCua(m, cua, p); else if (vat[i].Vat is CuaDinhVi { LaCuaXe: true }) _xem.BaoNoi("Cửa cuốn, cửa trượt không chia 1 cánh, 2 cánh. Rộng, cao của cửa cuốn sửa ở khung \"Tường và cửa\"; kéo cửa để đổi chỗ.", KieuDang.Nhac); };
+            _xem.DaBam = (i, p) => { if (vat[i].Vat is MatCatKyHieu c) MenuMatCat(c, p); else if (vat[i].Vat is CuaDinhVi cua && (DoiCuaXuong.DoiKieuDuoc(cua) || DoiCuaXuong.DoiCoDuoc(cua))) MenuCua(m, cua, p); };
             _xem.DaTha = (i, bam, p) =>
             {
-                if (chiBam.Contains(vat[i].Vat)) { _xem.BaoNoi("Cửa này đi theo phòng hoặc buồng thang, không kéo riêng được. Bấm vào cửa để đổi số cánh, vật liệu, chiều mở.", KieuDang.Nhac); return; }
+                if (chiBam.Contains(vat[i].Vat)) { _xem.BaoNoi("Cửa này đi theo phòng hoặc buồng thang, không kéo riêng được. Bấm vào cửa để đổi kích thước, số cánh, vật liệu, chiều mở.", KieuDang.Nhac); return; }
                 if (DoiCuaXuong.XemCho(m, vat[i], D(bam), D(p)) is not { } cho)
                 {
                     _xem.BaoNoi(vat[i].Vat switch
