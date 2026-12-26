@@ -203,6 +203,26 @@ namespace NhaXuong.SketchUp
 
         private const double CaoCompact = 1900, ChanCompact = 150, DayCompact = 12;
 
+        private void BanLeTan()
+        {
+            foreach (var b in _m.KienTruc.BanLeTan)
+            {
+                double n = b.Dai / 2; const double S = BanLeTanDinhVi.Sau, Q = BanLeTanDinhVi.SauQuayCao, C = BanLeTanDinhVi.Cao, M = BanLeTanDinhVi.CaoMatLamViec;
+                var k = _c.Lay($"BANLETAN|{b.Dai:0}", () =>
+                {
+                    var x = new KhuonSk { Ten = $"Bàn lễ tân dài {b.Dai:0}" };
+                    x.Khoi.Add(Hop("Thân quầy", VlCuaGo, -n, S - Q + 30, 0, n, S - 20, C - 30));
+                    x.Khoi.Add(Hop("Mặt quầy đá", VlDaTru, -n, S - Q, C - 30, n, S, C));
+                    x.Khoi.Add(Hop("Mặt bàn làm việc", VlCuaGo, -n, 0, M - 30, n, S - Q + 30, M));
+                    foreach (var x0 in new[] { -n, n - 30 }) x.Khoi.Add(Hop("Hông bàn", VlCuaGo, x0, 0, 0, x0 + 30, S - Q + 30, M - 30));
+                    return x;
+                });
+                // Trục Y của khuôn hướng về phía khách.
+                var y3 = new Diem3(b.Huong.X, b.Huong.Y, 0).DonVi;
+                _c.Dat(k, "Nội thất", "Bàn lễ tân", new Diem3(b.Goc.X, b.Goc.Y, ZTang(b.Tang)), y3.Cheo(Diem3.TrucZ), y3);
+            }
+        }
+
         private void VachWc()
         {
             var kt = _m.KienTruc;

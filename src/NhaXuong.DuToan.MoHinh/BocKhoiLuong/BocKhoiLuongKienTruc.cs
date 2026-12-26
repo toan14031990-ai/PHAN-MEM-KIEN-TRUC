@@ -22,7 +22,7 @@ namespace NhaXuong.DuToan.MoHinh.BocKhoiLuong
         private MoHinhMai Mai => _m.KienTruc.Mai;
         private KhoiVanPhong? Vp => _m.CongTrinh.KhoiVanPhong;
 
-        private BocKhoiLuongKienTruc(MoHinhDaDung m, CauHinhDuToanKt ch) { _m = m; _ch = ch; }
+        private BocKhoiLuongKienTruc(MoHinhDaDung m, CauHinhDuToanKt ch) { _m = m; _ch = ch; _b.DoiChu = m.CongTrinh.ChuTheoNha; }
 
         public static BangKhoiLuong Boc(MoHinhDaDung m, CauHinhDuToanKt? ch = null)
         {
@@ -38,7 +38,9 @@ namespace NhaXuong.DuToan.MoHinh.BocKhoiLuong
             x.CauThang();
             x.TamCap();
             x.VeSinh();
+            x.NoiThat();
             x.ThoatNuoc();
+            x._b.DoiChuThongBao();
             return x._b;
         }
 
@@ -352,6 +354,7 @@ namespace NhaXuong.DuToan.MoHinh.BocKhoiLuong
             foreach (var l in lop)
             {
                 var s = l.ToLowerInvariant();
+                if (_m.CongTrinh.LaNhaVanPhong && s.Contains("gạch lát")) continue; // gạch lát tính theo từng phòng ở LatVanPhong
                 var mDay = rxDay.Match(l);
                 double? day = mDay.Success ? double.Parse(mDay.Groups[1].Value.Replace(',', '.'), CultureInfo.InvariantCulture) : null;
                 if (s.Contains("bê tông") || s.Contains("be tong"))

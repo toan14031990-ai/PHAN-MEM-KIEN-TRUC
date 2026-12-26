@@ -249,6 +249,29 @@ namespace NhaXuong.Drawing.BanVe
             }
         }
 
+        /// <summary>Nền màu vật liệu, vẽ trước nét và hatch của mảng đó.</summary>
+        protected void ToNen(IEnumerable<Diem> bien, (byte R, byte G, byte B) mau) => _to.Them(new ToMau(MauMatNgoai.Lop, bien, MauToMau.Dac) { MauRieng = mau });
+        protected void ToNen(IReadOnlyList<Diem> bien, IEnumerable<Hop> lo, (byte R, byte G, byte B) mau) { foreach (var m in DaGiac.TruLo(bien, lo)) ToNen(m, mau); }
+
+        /// <summary>Nền màu của một cửa: nan cuốn, lá louver, cánh gỗ hay thép tô kín; cửa kính tô khung rồi tới kính bên trong.</summary>
+        protected void ToNenCua(Hop h, CuaDinhVi c)
+        {
+            bool Co(string t) => c.VatLieu.IndexOf(t, StringComparison.OrdinalIgnoreCase) >= 0;
+            var dac = c.Loai switch
+            {
+                LoaiCua.CuaCuon => MauMatNgoai.CuaCuon,
+                LoaiCua.Louver => MauMatNgoai.Lam,
+                LoaiCua.CuaSo => ((byte, byte, byte)?)null,
+                _ when Co("kính") => null,
+                _ when Co("gỗ") => MauMatNgoai.CuaGo,
+                _ when Co("nhựa") => MauMatNgoai.CuaNhua,
+                _ => MauMatNgoai.CuaThep,
+            };
+            ToNen(DaGiac.TuHop(h), dac ?? MauMatNgoai.KhungCua);
+            double e = Math.Min(50, h.Rong / 10);
+            if (dac == null) ToNen(DaGiac.TuHop(new Hop(h.XMin + e, h.YMin + e, h.XMax - e, h.YMax - e)), Co("Vách kính") ? MauMatNgoai.KinhTien : MauMatNgoai.Kinh);
+        }
+
         /// <summary>Hoành độ đáy dải hình (dưới mặt đất) để đặt kích thước trục.</summary>
         protected virtual double ZDuoiHinh => Z0;
 
@@ -446,7 +469,7 @@ namespace NhaXuong.Drawing.BanVe
 
         /// <summary>Vẽ một cửa nhìn chính diện (mặt đứng, mặt cắt) theo block cửa của mẫu, không ghi mã.</summary>
         /// <summary>Cửa trên mặt đứng, mặt cắt: mỗi mã cửa một block, gốc ở góc dưới trái lỗ cửa.</summary>
-        protected void VeCuaDung(Hop h, CuaDinhVi c) => DongKhoiCua(h, c, LePhai(c) ? "_LP" : "", () => VeNetCuaDung(h, c));
+        protected void VeCuaDung(Hop h, CuaDinhVi c) => DongKhoiCua(h, c, LePhai(c) ? "_LP" : "", () => { ToNenCua(h, c); VeNetCuaDung(h, c); });
         /// <summary>Cửa một cánh có bản lề nằm bên phải trên hình đang vẽ (cùng một cửa, nhìn từ ngoài và từ trong thì khác bên).</summary>
         private bool LePhai(CuaDinhVi c) => c.MoQuay && !c.HaiCanh && (c.BanLe == BanLeCua.Trai) != (c.Huong.Nhan(_r) > 0);
 
@@ -468,7 +491,7 @@ namespace NhaXuong.Drawing.BanVe
                     {
                         DuongThang d => new DuongThang(d.Lop, V(d.Dau), V(d.Cuoi)),
                         DaTuyen d => new DaTuyen(d.Lop, d.Dinh.Select(V), d.Kin),
-                        ToMau m => new ToMau(m.Lop, m.Bien.Select(V), m.Mau) { TyLeMau = m.TyLeMau },
+                        ToMau m => new ToMau(m.Lop, m.Bien.Select(V), m.Mau) { TyLeMau = m.TyLeMau, MauRieng = m.MauRieng },
                         _ => throw new InvalidOperationException("Nét cửa không đóng được thành block: " + t.GetType().Name),
                     });
                 _to.Khoi[ten] = k;

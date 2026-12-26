@@ -279,7 +279,7 @@ namespace NhaXuong.Drawing.BanVe
             var dong = new List<string>
             {
                 "Kích thước ghi bằng mm, cao độ ghi bằng m.",
-                $"Cốt ±0.000 là cốt nền hoàn thiện trong xưởng{(ct.ThongTin.CotNen != 0 ? $" (cốt nền {(ct.ThongTin.CotNen / 1000).ToString("+0.000;-0.000", CultureInfo.InvariantCulture)} so với cốt chuẩn)" : "")}.",
+                $"Cốt ±0.000 là cốt nền hoàn thiện trong {(ct.LaNhaVanPhong ? "nhà" : "xưởng")}{(ct.ThongTin.CotNen != 0 ? $" (cốt nền {(ct.ThongTin.CotNen / 1000).ToString("+0.000;-0.000", CultureInfo.InvariantCulture)} so với cốt chuẩn)" : "")}.",
             };
             if (_m.QuyTac.CotBienMepNgoaiTrungTruc) dong.Add("Cột biên: mép ngoài cột trùng trục định vị biên.");
             var luiHoi = _m.QuyTac.LayTamCotDauHoiCachTruc(K.LoaiKhung);

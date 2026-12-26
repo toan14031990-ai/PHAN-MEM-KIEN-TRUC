@@ -226,6 +226,46 @@
    "donVi": "",
    "goiY": ""
   },
+  "nhaVanPhong": {
+   "nhan": "Nhà văn phòng đứng riêng",
+   "donVi": "",
+   "goiY": "Nhà chỉ có văn phòng, không có xưởng. Bật, tắt bằng nút Loại nhà ở giao diện gọn"
+  },
+  "nhaVanPhong.soGianSanh": {
+   "nhan": "Số gian sảnh lễ tân",
+   "donVi": "gian",
+   "goiY": "Để trống = 2 gian (nhà dưới 4 gian thì 1). Tăng để sảnh rộng hơn, bớt phòng bên cạnh"
+  },
+  "nhaVanPhong.rongVeThang": {
+   "nhan": "Bề rộng vế thang",
+   "donVi": "mm",
+   "goiY": "Để trống = 1400"
+  },
+  "nhaVanPhong.phong": {
+   "nhan": "Danh sách phòng",
+   "donVi": "",
+   "goiY": "Bỏ trống dùng danh sách mặc định của từng tầng. Sảnh, hành lang, thang, WC phần mềm tự đặt"
+  },
+  "nhaVanPhong.phong[].ten": {
+   "nhan": "Tên phòng",
+   "donVi": "",
+   "goiY": ""
+  },
+  "nhaVanPhong.phong[].tang": {
+   "nhan": "Tầng",
+   "donVi": "",
+   "goiY": ""
+  },
+  "nhaVanPhong.phong[].dienTich": {
+   "nhan": "Diện tích mong muốn",
+   "donVi": "m²",
+   "goiY": ""
+  },
+  "nhaVanPhong.phong[].laWc": {
+   "nhan": "Là phòng vệ sinh",
+   "donVi": "",
+   "goiY": ""
+  },
   "khoiNha.nhieuTang": {
    "nhan": "Xưởng nhiều tầng",
    "donVi": "",
@@ -2555,16 +2595,16 @@
     "ten": "Lưới cột và mái",
     "dong": [
      { "nhan": "Bước cột", "o": ["khoiNha.chiaBuoc.buocMongMuon"] },
-     { "nhan": "Nhịp (để trống = tự chia)", "o": ["khoiNha.nhipMongMuon"] },
+     { "chiXuong": true, "nhan": "Nhịp (để trống = tự chia)", "o": ["khoiNha.nhipMongMuon"] },
      { "nhan": "Độ dốc mái", "o": ["khoiNha.doDocMai"] },
-     { "nhan": "Nóc gió trên đỉnh mái", "o": ["khoiNha.cuaTroi"] },
+     { "chiXuong": true, "nhan": "Nóc gió trên đỉnh mái", "o": ["khoiNha.cuaTroi"] },
      { "nhan": "Tường chắn mái", "ngan": "cao", "o": ["kienTruc.mai.tuongChanMai", "kienTruc.mai.caoTuongChanMai"] },
-     { "nhan": "Mặt tiền", "o": ["kienTruc.trangTriMatTien"] },
-     { "nhan": "Cửa ở mặt tiền", "o": ["kienTruc.cuaMatTien"] },
-     { "nhan": "Màu viền mặt tiền", "o": ["kienTruc.mauVienMatTien"] },
-     { "nhan": "Logo / số điện thoại mặt tiền", "ngan": "/", "o": ["kienTruc.chuMatTien", "kienTruc.sdtMatTien"] },
-     { "nhan": "Tường dọc nhà hai màu xen kẽ", "o": ["kienTruc.tuongXenKe"] },
-     { "nhan": "Màu mảng sáng / mảng đậm", "ngan": "/", "o": ["kienTruc.mauTuongSang", "kienTruc.mauTuongDam"] },
+     { "chiXuong": true, "nhan": "Mặt tiền", "o": ["kienTruc.trangTriMatTien"] },
+     { "chiXuong": true, "nhan": "Cửa ở mặt tiền", "o": ["kienTruc.cuaMatTien"] },
+     { "chiXuong": true, "nhan": "Màu viền mặt tiền", "o": ["kienTruc.mauVienMatTien"] },
+     { "chiXuong": true, "nhan": "Logo / số điện thoại mặt tiền", "ngan": "/", "o": ["kienTruc.chuMatTien", "kienTruc.sdtMatTien"] },
+     { "chiXuong": true, "nhan": "Tường dọc nhà hai màu xen kẽ", "o": ["kienTruc.tuongXenKe"] },
+     { "chiXuong": true, "nhan": "Màu mảng sáng / mảng đậm", "ngan": "/", "o": ["kienTruc.mauTuongSang", "kienTruc.mauTuongDam"] },
      { "nhan": "Cảnh quan quanh nhà trong SketchUp", "o": ["kienTruc.canhQuan"] }
     ]
    },
@@ -2572,8 +2612,8 @@
     "ten": "Tường và cửa",
     "dong": [
      { "nhan": "Tường bao ngoài (dày × cao)", "o": ["kienTruc.chieuCaoTuong.dayTuongBao", "kienTruc.chieuCaoTuong.tuongBao"] },
-     { "nhan": "Phía trên tường bao", "o": ["kienTruc.chieuCaoTuong.tamTuongBao"] },
-     { "nhan": "Cửa cuốn (rộng × cao)", "o": ["kienTruc.mauCua.cuaCuon.rong", "kienTruc.mauCua.cuaCuon.cao"] },
+     { "chiXuong": true, "nhan": "Phía trên tường bao", "o": ["kienTruc.chieuCaoTuong.tamTuongBao"] },
+     { "chiXuong": true, "nhan": "Cửa cuốn (rộng × cao)", "o": ["kienTruc.mauCua.cuaCuon.rong", "kienTruc.mauCua.cuaCuon.cao"] },
      { "nhan": "Cửa đi (rộng × cao)", "o": ["kienTruc.mauCua.cuaDi.rong", "kienTruc.mauCua.cuaDi.cao"] },
      { "nhan": "Cửa đi: số cánh, vật liệu", "ngan": "/", "o": ["kienTruc.mauCua.cuaDi.soCanh", "kienTruc.mauCua.cuaDi.chatLieu"] },
      { "nhan": "Cửa đi: chiều mở, bản lề", "ngan": "/", "o": ["kienTruc.mauCua.cuaDi.huongMo", "kienTruc.mauCua.cuaDi.banLe"] },
@@ -2582,6 +2622,7 @@
    },
    {
     "ten": "Khu vệ sinh (để trống = không vẽ)",
+    "chiXuong": true,
     "dong": [
      { "nhan": "Số nam / nữ mỗi ca, một tầng", "ngan": "/", "o": ["kienTruc.veSinhTheoNguoi.soNam", "kienTruc.veSinhTheoNguoi.soNu"] },
      { "nhan": "Mẫu bố trí", "o": ["kienTruc.veSinhTheoNguoi.mau"] }
@@ -2660,6 +2701,14 @@
    "nhom": [
     {
      "duongDan": "khoiVanPhong"
+    }
+   ]
+  },
+  {
+   "ten": "Nhà văn phòng riêng",
+   "nhom": [
+    {
+     "duongDan": "nhaVanPhong"
     }
    ]
   },

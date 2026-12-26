@@ -30,7 +30,7 @@ namespace NhaXuong.Core.MoHinh3D
             var q = m.QuyTacKetCau;
             var kq = new MoHinh3D
             {
-                TenCongTrinh = string.IsNullOrWhiteSpace(ct.ThongTin.Ten) ? "NHÀ XƯỞNG" : ct.ThongTin.Ten,
+                TenCongTrinh = string.IsNullOrWhiteSpace(ct.ThongTin.Ten) ? ct.ChuTheoNha("NHÀ XƯỞNG") : ct.ThongTin.Ten, LaNhaVanPhong = ct.LaNhaVanPhong,
                 HangMuc = ct.ThongTin.HangMuc, DiaDiem = ct.ThongTin.DiaDiem?.Ten ?? "", ChuDauTu = ct.ThongTin.ChuDauTu,
                 MaHoSo = ct.ThongTin.MaHoSo, CotNen = ct.ThongTin.CotNen,
                 VatLieuKhung = kc.VatLieuKhung, TietDienDaTinh = kc.TietDienDaTinh, NguonTietDien = kc.GhiChuNguonTietDien,
@@ -347,7 +347,7 @@ namespace NhaXuong.Core.MoHinh3D
             {
                 var s = Them(new San3D
                 {
-                    Ma = "NEN", KyHieu = "NỀN", Ten = $"Nền xưởng dày {S(mai.DayNen, "0")}", Nhom = NhomPhanTu.NenXuong, Tang = Tang1,
+                    Ma = "NEN", KyHieu = "NỀN", Ten = $"{ct.ChuTheoNha("Nền xưởng")} dày {S(mai.DayNen, "0")}", Nhom = NhomPhanTu.NenXuong, Tang = Tang1,
                     Bien = HopCN(nen.XMin, nen.YMin, nen.XMax, nen.YMax), ZMat = 0, Day = mai.DayNen, VatLieu = beTong, ChiuLuc = false,
                 });
                 if (mai.LopNen.Count > 0) s.ThuocTinh["CacLop"] = string.Join("; ", mai.LopNen);
@@ -375,7 +375,7 @@ namespace NhaXuong.Core.MoHinh3D
                 {
                     var s = Them(new San3D
                     {
-                        Ma = $"SANX/T{sn.Tang}", KyHieu = $"SX{sn.Tang}", Ten = $"Sàn xưởng tầng {sn.Tang} BTCT dày {S(kc.SanXuongDay, "0")}", Nhom = NhomPhanTu.SanXuong, Tang = MaTang(sn.Tang),
+                        Ma = $"SANX/T{sn.Tang}", KyHieu = $"SX{sn.Tang}", Ten = $"{ct.ChuTheoNha("Sàn xưởng")} tầng {sn.Tang} BTCT dày {S(kc.SanXuongDay, "0")}", Nhom = NhomPhanTu.SanXuong, Tang = MaTang(sn.Tang),
                         Bien = HopCN(sn.X0 + tamBao, sn.Y0 + tamBao, sn.X1 - tamBao, sn.Y1 - tamBao), ZMat = sn.Z, Day = kc.SanXuongDay, VatLieu = beTong,
                     });
                     foreach (var lo in sn.Lo) s.Lo.Add(HopCN(lo.X0, lo.Y0, lo.X1, lo.Y1));

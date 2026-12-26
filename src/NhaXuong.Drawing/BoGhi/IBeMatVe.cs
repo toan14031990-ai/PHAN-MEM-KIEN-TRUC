@@ -46,6 +46,8 @@ namespace NhaXuong.Drawing.BoGhi
         /// <summary>Kích thước thẳng (góc 0: đo theo X; 90: theo Y). <paramref name="viTriChu"/>: tâm chữ do bộ bố cục tính (null = để mặc định).</summary>
         void KichThuoc(string lop, Diem diem1, Diem diem2, Diem diemDuong, double goc, string? noiDung, Diem? viTriChu, string kieuKichThuoc);
         void To(string lop, IReadOnlyList<Diem> bien, MauToMau mau, double tyLeMau);
+        /// <summary>Mảng tô đặc mang màu vật liệu riêng. Bản in đen trắng: tô theo layer, riêng các lớp nền (<see cref="MauMatNgoai.LaLopNen"/>) thì bỏ.</summary>
+        void ToMauRieng(string lop, IReadOnlyList<Diem> bien, (byte R, byte G, byte B) mau);
         void Chen(string lop, string tenKhoi, Diem viTri, double goc, double tyLeX, double tyLeY);
 
         /// <summary>Định nghĩa thuộc tính (attribute) trong block đang dựng.</summary>

@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Linq;
 using NhaXuong.Core.MoHinh;
 using NhaXuong.Drawing.BoCuc;
+using NhaXuong.Drawing.CauHinh;
 using NhaXuong.Drawing.TrungGian;
 
 namespace NhaXuong.Drawing.BanVe
@@ -58,17 +59,39 @@ namespace NhaXuong.Drawing.BanVe
             if (trong.Count > 2) yield return v with { Bien = trong };
         }
 
+        /// <summary>Tô đặc trừ các lỗ, mang màu vật liệu; in đen trắng thì theo màu xám của lớp.</summary>
+        private void ToVungMau(string lop, IReadOnlyList<Diem> vung, IEnumerable<Hop> lo, (byte R, byte G, byte B) mau)
+        {
+            int dau = _to.ThucThe.Count;
+            ToVung(lop, vung, lo, MauToMau.Dac, 1);
+            foreach (var t in _to.ThucThe.Skip(dau).OfType<ToMau>()) t.MauRieng = mau;
+        }
+
+        /// <summary>Màu viền, khung mặt tiền: người dùng ghi, không ghi thì theo từng mẫu như mô hình 3D.</summary>
+        private (byte R, byte G, byte B) MauVien => MauMatNgoai.ChiTiet(_m.CongTrinh.KienTruc?.MauVienMatTien, _mt?.Mau == MauMatTien.VachKinh ? MauMatNgoai.VienKinh : MauMatNgoai.Vien);
+
         private void VeMatTien()
         {
             if (_mt == null) return;
             var lo = _lo.Select(l => l.Hop).Concat(_canopy).ToList();
+            if (_mt.Mau != MauMatTien.VachKinh)
+            {
+                ToNen(DaGiac.TuHop(H(_mt.Nen)), MauMatNgoai.NenKhung);
+                if (_mt.MepNenCheo is var (duoi, tren))
+                {
+                    double s = Math.Abs(duoi.S - _mt.Nen.S0) + Math.Abs(tren.S - _mt.Nen.S0) < Math.Abs(duoi.S - _mt.Nen.S1) + Math.Abs(tren.S - _mt.Nen.S1) ? _mt.Nen.S0 : _mt.Nen.S1;
+                    ToNen(new[] { P(UOf(duoi.S), duoi.Z), P(UOf(tren.S), tren.Z), P(UOf(s), tren.Z), P(UOf(s), duoi.Z) }, MauMatNgoai.NenKhung);
+                }
+            }
             foreach (var d in _mt.DaiOp.Select(H))
             {
-                ToVung("KT-MD-DAI", DaGiac.TuHop(d), lo, MauToMau.Dac, 1);
+                ToVungMau("KT-MD-DAI", DaGiac.TuHop(d), lo, MauMatNgoai.DaiOp);
                 foreach (var z in new[] { d.YMin, d.YMax }) Duong("KT-MD-CUA-CT", P(d.XMin, z), P(d.XMax, z));
                 foreach (var x in new[] { d.XMin, d.XMax }) Duong("KT-MD-CUA-CT", P(x, d.YMin), P(x, d.YMax));
             }
+            if (_mt.Mau != MauMatTien.VachKinh) foreach (var v in _mt.Vach.Select(H)) ToNen(DaGiac.TuHop(v), MauVien);
             foreach (var v in _mt.Vach.Select(H)) HinhChuNhat("KT-MD-CUA-CT", v.XMin, v.YMin, v.XMax, v.YMax);
+            foreach (var l in _mt.Lam.Select(H)) ToNen(DaGiac.TuHop(l), _lo.Select(o => o.Hop), MauMatNgoai.Lam);
             foreach (var l in _mt.Lam.Select(H))
                 if (!_lo.Any(o => o.Hop.Cat(l))) HinhChuNhat("KT-MD-LAM", l.XMin, l.YMin, l.XMax, l.YMax);
                 else foreach (var m in DaGiac.TruLo(DaGiac.TuHop(l), _lo.Select(o => o.Hop))) DaTuyen("KT-MD-LAM", m, true);
@@ -76,19 +99,22 @@ namespace NhaXuong.Drawing.BanVe
             foreach (var l in _mt.LamCheo)
             {
                 const double r2 = MatTien.LamCheoRong / 2;
+                ToNen(new[] { P(UOf(l.S0) - r2, l.Z0), P(UOf(l.S0) + r2, l.Z0), P(UOf(l.S1) + r2, l.Z1), P(UOf(l.S1) - r2, l.Z1) }, MauMatNgoai.Lam);
                 DaTuyen("KT-MD-LAM", new[] { P(UOf(l.S0) - r2, l.Z0), P(UOf(l.S0) + r2, l.Z0), P(UOf(l.S1) + r2, l.Z1), P(UOf(l.S1) - r2, l.Z1) }, true);
             }
             if (_mt.Mau == MauMatTien.VachKinh)
             {
-                ToVung("KT-MD-DAI", DaGiac.TuHop(H(_mt.Nen)), (_mt.Tru is { } t0 ? lo.Append(H(t0)) : lo).Concat(_mt.Vach.Select(H)), MauToMau.Dac, 1);
-                foreach (var o in _mt.Do.Select(H)) foreach (var m in DaGiac.TruLo(DaGiac.TuHop(o), _canopy)) DaTuyen("KT-MD-CUA-CT", m, true);
+                foreach (var v in _mt.Vach.Select(H)) ToNen(DaGiac.TuHop(v), MauMatNgoai.Trang);
+                ToVungMau("KT-MD-DAI", DaGiac.TuHop(H(_mt.Nen)), (_mt.Tru is { } t0 ? lo.Append(H(t0)) : lo).Concat(_mt.Vach.Select(H)), MauMatNgoai.KinhOp);
+                foreach (var o in _mt.Do.Select(H)) foreach (var m in DaGiac.TruLo(DaGiac.TuHop(o), _canopy)) { ToNen(m, MauMatNgoai.NapDo); DaTuyen("KT-MD-CUA-CT", m, true); }
                 if (_mt.Tru is { } tr)
                     foreach (var m in DaGiac.TruLo(DaGiac.TuHop(H(tr)), _canopy))
                     {
-                        DaTuyen("KT-MD-KHUNG", m, true); var hm = Hop.BaoQuanh(m);
+                        ToNen(m, MauMatNgoai.DaTru); DaTuyen("KT-MD-KHUNG", m, true); var hm = Hop.BaoQuanh(m);
                         for (double z = hm.YMin + 400; z < hm.YMax - 100; z += 400) Duong("KT-MD-LAM", P(hm.XMin, z), P(hm.XMax, z));
                     }
             }
+            ToNen(_mt.VienKhung().Select(p => P(UOf(p.S), p.Z)), MauVien);
             DaTuyen("KT-MD-KHUNG", _mt.VienKhung().Select(p => P(UOf(p.S), p.Z)), true);
             if (_mt.Mau != MauMatTien.KhungCong) { VeLogo(); return; }
             // Mạch chia tấm alu, góc khung vát chéo.
@@ -104,10 +130,25 @@ namespace NhaXuong.Drawing.BanVe
         {
             if (_mt is not { Logo: { } g, HinhLogo: { } chu }) return;
             var h = H(g);
+            // Chữ trên nền tối trong khung màu trắng, trên tường sáng thì theo màu viền; lỗ trong chữ trả lại màu nền.
+            var nen = _mt.LogoTrongKhung ? _mt.Mau == MauMatTien.VachKinh ? MauMatNgoai.KinhOp : MauMatNgoai.NenKhung : _tuong.Count > 0 ? MauTam(_tuong[0]) : MauMatNgoai.TamSang;
             foreach (var (vien, lo) in chu.CacManh)
             {
+                ToNen(vien.Select(p => P(h.XMin + p.X * h.Cao, h.YMin + p.Y * h.Cao)), _mt.LogoTrongKhung ? MauMatNgoai.Trang : MauVien);
+                foreach (var trong in lo) ToNen(trong.Select(p => P(h.XMin + p.X * h.Cao, h.YMin + p.Y * h.Cao)), nen);
                 DaTuyen("KT-MD-KHUNG", vien.Select(p => P(h.XMin + p.X * h.Cao, h.YMin + p.Y * h.Cao)), true);
                 foreach (var trong in lo) DaTuyen("KT-MD-KHUNG", trong.Select(p => P(h.XMin + p.X * h.Cao, h.YMin + p.Y * h.Cao)), true);
+            }
+        }
+
+        /// <summary>Mảng đậm của tường dọc phối hai màu, phủ lên nền sáng.</summary>
+        private void ToMauXenKe()
+        {
+            double z0 = Math.Max(0, _tuong.Select(w => w.CaoXay).DefaultIfEmpty(0).Max());
+            foreach (var (x0, x1, dam) in TuongXenKe.Mang(_m, _kh.Truc))
+            {
+                double a = Math.Max(_u0Nha, Math.Min(UOf(x0), UOf(x1))), b = Math.Min(_u1Nha, Math.Max(UOf(x0), UOf(x1))), z1 = ZTuong(a);
+                if (dam && b > a + 1 && z1 > z0 + 1) ToNen(DaGiac.TuHop(new Hop(a, z0, b, z1)), MauMatNgoai.Mang(_m.CongTrinh.KienTruc?.MauTuongDam, MauMatNgoai.TamDam));
             }
         }
 

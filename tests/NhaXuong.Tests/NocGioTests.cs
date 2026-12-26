@@ -25,7 +25,7 @@ namespace NhaXuong.Tests
         [Fact]
         public void Mau_mac_dinh_co_noc_gio()
         {
-            Assert.All(ThuVienMau.MacDinh().Mau, m => Assert.True(DungTuThongSo.Dung(m.ThongSo).CongTrinh.KhoiNha.CuaTroi, m.Ma));
+            Assert.All(ThuVienMau.MacDinh().Mau.Where(m => m.ThongSo.NhaVanPhong != true), m => Assert.True(DungTuThongSo.Dung(m.ThongSo).CongTrinh.KhoiNha.CuaTroi, m.Ma));
             var m = Dung(new PhuongAnNhap().CongTrinh);
             Assert.Equal(LoaiThongGioMai.NocGio, Assert.Single(m.KienTruc.Mai.CuaTroi).Loai);
             Assert.DoesNotContain(m.KienTruc.Cua, c => c.Loai == LoaiCua.CuaTroi); // không có lá chớp để thống kê
