@@ -113,12 +113,13 @@ export async function dungNha(r, C) {
   const btct = C.btct,
     keo = vat.find((v) => v.nhan === 'Kèo, dầm mái'),
     keoThep = !keo || !/bê tông/i.test(C.vatLieu[keo.hinh[0][0]].ten);
-  const coc = vat.filter((v) => v.nhan === 'Cọc').map(({ h }) => ({ x: (h.min.x + h.max.x) / 2, z: (h.min.z + h.max.z) / 2, dinh: h.max.y, dai: h.max.y - h.min.y, canh: h.max.x - h.min.x }));
+  const coc = vat.filter((v) => v.nhan === 'Cọc').map(({ h, hinh }) => ({ tron: hinh.reduce((n, [, p]) => n + p.length / 9, 0) > 12, x: (h.min.x + h.max.x) / 2, z: (h.min.z + h.max.z) / 2, dinh: h.max.y, dai: h.max.y - h.min.y, canh: h.max.x - h.min.x }));
+  const mm = coc.length ? Math.round(coc[0].canh * 1000) : 0;
   const L = lapLich({
     btct,
     keoThep,
     soTang: matSan.length + 1,
-    coc: coc.length ? `Ép ${coc.length} cọc ${Math.round(coc[0].canh * 1000)}×${Math.round(coc[0].canh * 1000)}` : '',
+    coc: coc.length ? { ten: `Ép ${coc.length} cọc ${coc[0].tron ? 'tròn D' + mm : mm + '×' + mm}`, tron: coc[0].tron } : null,
     vanPhong: !matSan.length && vat.some((v) => v.nhan === 'Sàn'),
     coMua: C.coMua,
     tienDo: C.tienDo,
