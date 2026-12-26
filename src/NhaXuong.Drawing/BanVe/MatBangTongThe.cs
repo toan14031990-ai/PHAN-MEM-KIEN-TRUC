@@ -21,7 +21,7 @@ namespace NhaXuong.Drawing.BanVe
         private readonly SanDuongDinhVi _sd;
 
         /// <summary>Chỉ lập tờ này khi công trình bật phần sân đường, cảnh quan.</summary>
-        public static bool CanLap(MoHinhDaDung m) => m.CongTrinh.KienTruc.CanhQuan && SanDuongDinhVi.Dung(m) != null;
+        public static bool CanLap(MoHinhDaDung m) => m.CongTrinh.KienTruc?.CanhQuan == true && SanDuongDinhVi.Dung(m) != null;
 
         public MatBangTongThe(MoHinhDaDung m, ChuanBanVe c, TuyChonMatBang? tc = null) : base(m, c, tc) => _sd = SanDuongDinhVi.Dung(m) ?? throw new InvalidOperationException("Công trình chưa có nền nhà.");
 
@@ -86,7 +86,7 @@ namespace NhaXuong.Drawing.BanVe
             string ten = TenNha.ToUpper(Vi) + (n > 1 ? $" {n} TẦNG" : ""), phu = $"{Met(k.Rong)} × {Met(k.Cao)} m, cao {Met(_m.KienTruc.Mai.DinhMai)} m";
             Diem Dong(double d) => dung ? new Diem(k.Tam.X - d, k.Tam.Y) : new Diem(k.Tam.X, k.Tam.Y + d);
             // Chừa chỗ tên nhà và số hạng mục, nét gạch không cắt qua chữ.
-            double w = Math.Max(DoDacChu.ChieuRong(ten, Co(CoTen) * _s), DoDacChu.ChieuRong(phu, Co(2.5) * _s)) * 1.1 + 5 * _s, cao = 13 * _s; var ho = Hop.TuTamVaKichThuoc(k.Tam, dung ? cao : w, dung ? w : cao); var so = ViTriSoNha(k);
+            double w = Math.Max(DoDacChu.ChieuRong(ten, Co(CoTen) * _s), DoDacChu.ChieuRong(phu, Co(2.5) * _s)) * 1.1 + 5 * _s, cao = 15 * _s; var ho = Hop.TuTamVaKichThuoc(k.Tam, dung ? cao : w, dung ? w : cao); var so = ViTriSoNha(k);
             foreach (var h in s.KhoiNha)
             {
                 To(DaGiac.TuHop(h), MauNha); Vien("KT-KYHIEU", h);
@@ -105,7 +105,7 @@ namespace NhaXuong.Drawing.BanVe
             {
                 var p = s.Doi(tam.X, tam.Y); double nx = trong.X * s.Ux.X + trong.Y * s.Ux.Y, ny = trong.X * s.Uy.X + trong.Y * s.Uy.Y; VeTamGiac("KT-KYHIEU", new Diem(p.X - nx * 0.3 * _s, p.Y - ny * 0.3 * _s), nx, ny, 2.4 * _s);
             }
-            Ghi(ten, Dong(2.6 * _s), CoTen, g, "NX_TIEUDE"); Ghi(phu, Dong(-2.6 * _s), 2.5, g);
+            Ghi(ten, Dong(3.4 * _s), CoTen, g, "NX_TIEUDE"); Ghi(phu, Dong(-3.4 * _s), 2.5, g);
         }
 
         private static Diem ViTriSoNha(Hop k) => new(k.Tam.X, k.YMin + Math.Min(9000, k.Cao * 0.2));

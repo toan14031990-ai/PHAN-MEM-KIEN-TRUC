@@ -84,8 +84,8 @@ namespace NhaXuong.Drawing.BanVe
             var vi = new System.Globalization.CultureInfo("vi-VN"); string F(double v) => v.ToString("#,##0.00", vi); string Cm(double mm) => (mm / 10).ToString("0.#", vi);
             var kq = new List<(string, string, string, double)>(); void Them(string mo, string dv, string dg, double v) { if (v > 1e-6) kq.Add((mo, dv, dg, v)); }
             var s = DienTich(); const string tam = "kết cấu áo đường tạm tính"; string sNhua = $"S mặt đường {F(s.Nhua)}";
-            Them($"Làm móng đường cấp phối đá dăm lớp dưới dày {Cm(DayCapPhoiDuoi)} cm", "m3", $"{sNhua} × {F(DayCapPhoiDuoi / 1000)}; {tam}", s.Nhua * DayCapPhoiDuoi / 1000);
-            Them($"Làm móng đường cấp phối đá dăm lớp trên dày {Cm(DayCapPhoiTren)} cm", "m3", $"{sNhua} × {F(DayCapPhoiTren / 1000)}; {tam}", s.Nhua * DayCapPhoiTren / 1000);
+            Them($"Làm móng đường cấp phối đá dăm lớp dưới, lu lèn chặt, dày {Cm(DayCapPhoiDuoi)} cm", "m3", $"{sNhua} × {F(DayCapPhoiDuoi / 1000)}; {tam}", s.Nhua * DayCapPhoiDuoi / 1000);
+            Them($"Làm móng đường cấp phối đá dăm lớp trên, lu lèn chặt, dày {Cm(DayCapPhoiTren)} cm", "m3", $"{sNhua} × {F(DayCapPhoiTren / 1000)}; {tam}", s.Nhua * DayCapPhoiTren / 1000);
             Them("Tưới nhựa thấm bám trên móng cấp phối đá dăm", "m2", sNhua, s.Nhua);
             Them($"Rải thảm mặt đường bê tông nhựa chặt C19 dày {Cm(DayNhuaDuoi)} cm", "m2", $"{sNhua}; {tam}", s.Nhua);
             Them("Tưới nhựa dính bám giữa hai lớp bê tông nhựa", "m2", sNhua, s.Nhua);
@@ -96,7 +96,7 @@ namespace NhaXuong.Drawing.BanVe
             Them($"Đắp đất màu trồng cỏ dày {Cm(DayDatMau)} cm", "m3", $"S thảm cỏ {F(co)} × {F(DayDatMau / 1000)}", co * DayDatMau / 1000);
             Them("Trồng thảm cỏ, kể cả chăm sóc đến khi nghiệm thu", "m2", $"Đảo cỏ trừ bó vỉa, vỉa hè, nhà để xe: {F(s.Co)} − {F(via)} × {F(RongVia / 1000)}", co);
             double gach = Tam(VatLieuSan.LatGach).Sum(S) / 1e6 - s.NhaBaoVe, da = Tam(VatLieuSan.LatDa).Sum(S) / 1e6;
-            Them($"Bê tông lót nền vỉa hè, sân lát đá 1x2 mác 150 dày {Cm(DayLotLat)} cm", "m3", $"({F(gach)} + {F(da)}) × {F(DayLotLat / 1000)}", (gach + da) * DayLotLat / 1000);
+            Them($"Bê tông lót nền vỉa hè, sân lát rộng ≤250cm, đá 1x2 mác 150 dày {Cm(DayLotLat)} cm", "m3", $"({F(gach)} + {F(da)}) × {F(DayLotLat / 1000)}", (gach + da) * DayLotLat / 1000);
             Them("Lát gạch vỉa hè, sân nhà bảo vệ", "m2", "Vỉa hè quanh nhà, sân nhà bảo vệ trừ nhà", gach);
             Them("Lát đá tự nhiên sân đón, bệ cột cờ", "m2", "Sân đón trước cửa chính, mặt bệ cột cờ", da);
             const double vien = 0.15; double b = RongBaiChuaChay / 1000;

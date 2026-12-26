@@ -63,7 +63,8 @@ namespace NhaXuong.GiaoDien
         {
             var tc = new TuyChonXuatTienDo { KhoiCong = khoiCong, CauHinh = CauHinhTienDo.MacDinh() };
             tc.CauHinh.LamChuNhat = lamChuNhat;
-            if (MatTien.Dung(KetQuaKiemTra!.MoHinh!, chuan) is { } mt) tc.MatTien.AddRange(mt.KhoiLuong());
+            tc.MatTien.AddRange(KhoiLuongNgoaiThat.MatTienMaiDon(KetQuaKiemTra!.MoHinh!, chuan));
+            tc.SanDuong.AddRange(KhoiLuongNgoaiThat.SanDuong(KetQuaKiemTra!.MoHinh!));
             return tc;
         }
     }

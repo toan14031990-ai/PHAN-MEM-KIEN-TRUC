@@ -1391,4 +1391,13 @@ Yêu cầu: chuyển sang Revit mà giữ nguyên thuộc tính, không đi qua 
   Tránh buồng thang, khu vệ sinh, văn phòng, dốc xe, giằng cột. Không đạt 20 m thì cảnh báo nêu trục, tầng, khoảng cách.
 - Khu vệ sinh theo số người nằm liền buồng thang làm khoảng cách quá 20 m thì tự dời ra một gian.
 - Tam giác đỏ 300 và biển 470×170 có ở 3D, mặt bằng, mặt đứng, chi tiết cửa, hình "Biển lối vào từ trên cao". Chiều dài bãi đỗ lấy cột không sprinkler của Bảng 16.
-- Chưa có: mặt bằng tổng thể CAD; sân đường, mái đón trong khối lượng và dự toán.
+- Mặt bằng tổng thể, khối lượng, dự toán sân đường, mái đón: xem mục dưới.
+
+## Mặt bằng tổng thể, khối lượng và dự toán sân đường, mái đón (26/12/2026)
+
+- Hình học sân đường nằm ở `Drawing/BanVe/SanDuongDinhVi.cs`, dùng chung cho SketchUp, bản vẽ, khối lượng. 3D của 5 mẫu nhà giống hệt trước khi gom.
+- Tờ "Mặt bằng tổng thể" (`MB-TONG-THE`) đứng đầu bộ kiến trúc, chỉ có khi tích ô "Sân đường, cảnh quan quanh nhà": ranh đất, hàng rào, đường, bãi đỗ xe chữa cháy, cây, kích thước, bảng diện tích sử dụng đất. Ranh đất, đường ngoài là giả định.
+- Khối lượng ở `SanDuongDinhVi.DienTich.cs` và `KhoiLuongNgoaiThat.cs`; hạng mục "SÂN ĐƯỜNG, HÀNG RÀO, CÂY XANH", phần "HẠ TẦNG NGOÀI NHÀ". Kết cấu áo đường tạm tính 25+15 cm cấp phối, 7+5 cm bê tông nhựa. Mái đón, thanh treo vào "TRANG TRÍ MẶT TIỀN".
+- Mã TT.SD.* và hao phí là ước tính. Giá mẫu chỉ có cho vật liệu phổ thông; mười mục trọn gói (cột cờ, ba loại cây, nhà để xe, nhà bảo vệ, hàng rào, cổng xếp, biển cổng, cổng phụ) để THIẾU GIÁ chờ báo giá.
+- Tiến độ lấy khối lượng thật cho việc "Sân đường, thoát nước ngoài nhà, cảnh quan" (mẫu 60×90: 30 ngày). Tiến độ trong video vẫn ước theo diện tích nền, không đổi.
+- Chưa có: cấp thoát nước, điện, san nền ngoài nhà; dải sân sát tường và dốc xe chưa có khối lượng; chữ và mũi tên sơn trên đường; sân đường trong Revit.

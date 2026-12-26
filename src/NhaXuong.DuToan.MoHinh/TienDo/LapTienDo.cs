@@ -145,6 +145,8 @@ namespace NhaXuong.DuToan.MoHinh.TienDo
             double vach = duToan.Dong.Where(d => d.KhoiLuong.HangMuc == BocKhoiLuong.HangMucKt.Vach).Sum(d => d.KhoiLuong.KhoiLuong * (d.KhoiLuong.DonVi == "100m2" ? 100 : 1));
             foreach (var c in dsViec.Where(c => c.KhongKhoiLuong))
             {
+                // Đã có dòng khối lượng (sân đường bóc từ mặt bằng tổng thể) thì không ước theo diện tích nền nữa.
+                if (viec.ContainsKey((c.Ma, 0))) continue;
                 if (c.TheoViec != null)
                 {
                     foreach (var g in kq.CongViec.Where(v => v.Ma == c.TheoViec && v.Tang != null).ToList())
@@ -201,10 +203,13 @@ namespace NhaXuong.DuToan.MoHinh.TienDo
                     ? tong * (ch.CongThieuDinhMuc.FirstOrDefault(c => Khop(c.Mau, d.KhoiLuong.MoTa))?.Cong ?? 0)
                     : d.KhoiLuongDm * nc.Sum(h => h.HaoPhi.HaoPhi);
                 var phan = new Dictionary<(CauHinhTienDo.CongViecCh C, int Tang), double>();
+                // Dòng sân đường có tên giống việc trong nhà (cấp phối đá dăm, lát gạch…): chỉ xếp vào việc khai đúng hạng mục đó, không có thì mới xếp theo mô tả.
+                var ung = dsViec.Where(v => d.KhoiLuong.HangMuc == BocKhoiLuong.HangMucKt.SanDuong && v.Chon.Any(x => x.HangMuc != null && Khop(x.HangMuc, d.KhoiLuong.HangMuc))).ToList();
+                if (ung.Count == 0) ung = dsViec;
                 foreach (var g in d.KhoiLuong.DienGiai)
                 {
                     CauHinhTienDo.ChonDong? chon = null;
-                    var c = dsViec.FirstOrDefault(v => (chon = v.Chon.FirstOrDefault(x => Khop(x.HangMuc, d.KhoiLuong.HangMuc) && Khop(x.Mau, d.KhoiLuong.MoTa) && Khop(x.DienGiai, g.NoiDung))) != null);
+                    var c = ung.FirstOrDefault(v => (chon = v.Chon.FirstOrDefault(x => Khop(x.HangMuc, d.KhoiLuong.HangMuc) && Khop(x.Mau, d.KhoiLuong.MoTa) && Khop(x.DienGiai, g.NoiDung))) != null);
                     if (c == null || chon == null) { kq.CanhBao.Add($"Chưa có công việc cho dòng '{d.KhoiLuong.MoTa}'."); break; }
                     void Cong(int t, double v) { phan.TryGetValue((c, t), out var cu); phan[(c, t)] = cu + v; }
                     if (!c.TheoTang || soTang < 2) { Cong(0, g.GiaTri); continue; }
