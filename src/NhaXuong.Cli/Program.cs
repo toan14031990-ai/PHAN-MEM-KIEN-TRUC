@@ -27,6 +27,9 @@ Cách dùng:
   nhaxuong mota ""<mô tả>"" [-o <tep.json>] [--mau <MA>]
                                                    Đọc mô tả bằng chữ (vd ""xưởng 48x96m nhịp 24 bước 8 cao 9m cầu trục
                                                    10T văn phòng 2 tầng đầu hồi""), điền các ô, ghi tệp mô hình + kiểm tra
+  nhaxuong diachat <bao_cao.pdf|docx> --vao <tep.json>
+                                                   Đọc báo cáo khảo sát địa chất (hoặc --mau: nền đất mẫu Bắc Ninh, Hải Phòng),
+                                                   tính sức chịu tải nền, cọc (xem: nhaxuong diachat --help)
   nhaxuong ve <tep.json> -o <thu_muc> [tuỳ chọn]   Kiểm tra dữ liệu, dựng mô hình, xuất bộ bản vẽ DXF:
                                                    MB định vị, MB kiến trúc, MB từng tầng văn phòng, mái,
                                                    mặt đứng, mặt cắt, chi tiết cầu thang, thống kê cửa
@@ -135,6 +138,7 @@ Tuỳ chọn riêng của lệnh xuat:
                 if (lenh == "gia") return LenhGia.Chay(args.Skip(1).ToArray());
                 if (lenh == "dinhmuc") return LenhDinhMuc.Chay(args.Skip(1).ToArray());
                 if (lenh == "dutoan") return LenhDuToan.Chay(args.Skip(1).ToArray());
+                if (lenh == "diachat") return LenhDiaChat.Chay(args.Skip(1).ToArray());
                 if (lenh == "tiendo") return LenhTienDo.Chay(args.Skip(1).ToArray());
                 if (lenh == "video") return LenhVideo.Chay(args.Skip(1).ToArray());
                 var tuyChon = DocTuyChon(args.Skip(1).ToArray(), out var viTri);

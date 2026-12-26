@@ -97,8 +97,11 @@ namespace NhaXuong.Structural.Btct
             double R = kc.SucChiuTai > 0 ? kc.SucChiuTai : _ch.Mong.SucChiuTaiMacDinh;
             var dc = _kb.DiaChat;
             double e0 = dc?.ModunBienDang ?? _ch.Mong.ModunBienDangMacDinh, gam = dc?.TrongLuongRieng ?? _ch.Mong.TrongLuongRiengDatMacDinh;
-            string ccDat = dc?.ModunBienDang != null ? "người dùng nhập (thietKeBtct.diaChat)" : "GIẢ ĐỊNH theo cấu hình – cần số liệu khảo sát";
-            if (dc?.ModunBienDang == null) Kq.CanhBao.Add($"Móng: chưa nhập mô đun biến dạng nền (thietKeBtct.diaChat.modunBienDang); lún tính với E0 = {Dd.S(e0, "0")} kPa giả định.");
+            var nen = kc.Nen; Kq.Nen = nen;
+            bool eTheoLop = nen != null && dc?.ModunBienDang == null && nen.DuE0;
+            if (eTheoLop) { e0 = nen!.E0Tai(-zDay) ?? e0; gam = dc?.TrongLuongRieng ?? nen.LopDayMong?.Gamma ?? gam; }
+            string ccDat = eTheoLop ? "lớp đất dưới đáy móng, " + nen!.Nguon + "; tính lún theo từng lớp" : dc?.ModunBienDang != null ? "người dùng nhập (thietKeBtct.diaChat)" : "GIẢ ĐỊNH theo cấu hình – cần số liệu khảo sát";
+            if (dc?.ModunBienDang == null && !eTheoLop && nen?.NenDungCoc != true) Kq.CanhBao.Add($"Móng: chưa nhập mô đun biến dạng nền (thietKeBtct.diaChat.modunBienDang); lún tính với E0 = {Dd.S(e0, "0")} kPa giả định.");
             var nhom = new Dictionary<LoaiCot, (DauVaoMong V, List<string> ViTri)>();
             if (!LaBtct) ThietKeChanCot();
             foreach (var (ten, k, g, _) in Khung)
@@ -126,7 +129,7 @@ namespace NhaXuong.Structural.Btct
                         {
                             Ma = "M-" + lc, CoL = coL, CoB = coB, D = -zDay, R = R, CanCuR = kc.CanCuSucChiuTai, E0 = e0, GammaDat = gam, CanCuDat = ccDat,
                             LunGioiHan = (LaBtct ? _ch.Mong.LunGioiHanBtct : _ch.Mong.LunGioiHanThep) / 1000, KhungThep = !LaBtct,
-                            DungCoc = mong?.Loai == LoaiMongDinhVi.Coc,
+                            DungCoc = mong?.Loai == LoaiMongDinhVi.Coc, Nen = eTheoLop ? nen : null, NenCoc = nen,
                         };
                         if (mong?.Loai == LoaiMongDinhVi.Bang) { Kq.CanhBao.Add($"Móng {TenLoaiCot(lc.Value)}: mô hình chọn móng băng ({mong.Ma}) – mốc 7 chưa thiết kế móng băng, giữ móng sơ bộ."); nhom[lc.Value] = v = (dv, new List<string> { "BANG" }); }
                         else nhom[lc.Value] = v = (dv, new List<string>());
@@ -134,6 +137,8 @@ namespace NhaXuong.Structural.Btct
                     if (v.ViTri.Contains("BANG")) continue;
                     v.ViTri.Add($"{ten}/{pt.Ma}");
                     double dz = nut.Z - zDay;
+                    var doc = LucDocTai(k, pt);
+                    if (doc != null && doc.QMax > v.V.QDocMax) { v.V.QDocMax = doc.QMax; v.V.CanCuDoc = $"{ten}/{pt.Ma}: {doc.DienGiai}"; }
                     foreach (var th in sd.ToHop)
                     {
                         double ry = 0, rz = 0, rm = 0;
@@ -145,6 +150,8 @@ namespace NhaXuong.Structural.Btct
                         }
                         var t = new TaiMong($"{ten}/{pt.Ma}/{th.Ma}", rz, -rm + dz * ry, ry);
                         (th.TinhToan ? v.V.TinhToan : v.V.TieuChuan).Add(t);
+                        if (doc != null)
+                            (th.TinhToan ? v.V.DocTinhToan : v.V.DocTieuChuan).AddRange(ToHopDoc(t.Ma, th, doc, dz, ma => maCase.IndexOf(ma) is >= 0 and var c && g.KetQua[c].PhanLuc.TryGetValue(nut.So, out var r) ? r : null));
                     }
                 }
             }
@@ -156,8 +163,8 @@ namespace NhaXuong.Structural.Btct
                 v.Ma = $"M{++so}";
                 v.ViTri = $"{TenLoaiCot(lc)} – {vt.Count} vị trí ({string.Join(", ", vt.Select(x => x.Split('/')[1]).Distinct())}) trên {vt.Select(x => x.Split('/')[0]).Distinct().Count()} khung";
                 KetQuaMong? kq = null;
-                var coc = _ct.KetCau?.Coc;
-                var cocCh = new CocCh { Canh = coc?.Canh ?? _ch.Coc.Canh, ChieuDai = coc?.ChieuDai ?? _ch.Coc.ChieuDai, SucChiuTai = coc?.SucChiuTai ?? _ch.Coc.SucChiuTai, CapBeTong = _ch.Coc.CapBeTong, Thep = _ch.Coc.Thep, SoThanh = _ch.Coc.SoThanh, Phi = _ch.Coc.Phi, KhoangCachMin = _ch.Coc.KhoangCachMin, TamCocDenMepDai = _ch.Coc.TamCocDenMepDai, HeSoTangN = _ch.Coc.HeSoTangN, HDaiMin = _ch.Coc.HDaiMin, TyLeSucKhangNho = _ch.Coc.TyLeSucKhangNho, Nguon = coc != null ? "người dùng nhập ketCau.coc.sucChiuTai" : _ch.Coc.Nguon };
+                var coc = kc.CocDung;
+                var cocCh = new CocCh { Tron = coc.Tron, Canh = coc.Canh, ChieuDai = coc.ChieuDai, SucChiuTai = coc.SucChiuTai, CapBeTong = _ch.Coc.CapBeTong, Thep = _ch.Coc.Thep, SoThanh = _ch.Coc.SoThanh, Phi = _ch.Coc.Phi, KhoangCachMin = _ch.Coc.KhoangCachMin, TamCocDenMepDai = _ch.Coc.TamCocDenMepDai, HeSoTangN = _ch.Coc.HeSoTangN, HDaiMin = _ch.Coc.HDaiMin, TyLeSucKhangNho = _ch.Coc.TyLeSucKhangNho, ChuyenViNgang = _ch.Coc.ChuyenViNgang, SucChiuNho = coc.SucChiuNho, GianCoc = _ct.KetCau?.GianCoc == true, Nguon = string.IsNullOrWhiteSpace(coc.CanCu) ? "người dùng nhập ketCau.coc.sucChiuTai" : coc.CanCu! };
                 if (!v.DungCoc) kq = TinhMong.ThietKeMongDon(v, Kq.BtMong, Kq.ThMong, _ch);
                 if (kq == null)
                 {
@@ -182,6 +189,7 @@ namespace NhaXuong.Structural.Btct
             ThepX = new ThepLuoiKhaiBao { Phi = kv.Value.PhiB, Buoc = kv.Value.SB },
             ThepY = new ThepLuoiKhaiBao { Phi = kv.Value.PhiL, Buoc = kv.Value.SL },
             SoCoc = kv.Value.LaCoc ? kv.Value.SoCoc : null,
+            KhoangCachCoc = kv.Value.LaCoc && kv.Value.KhoangCachCoc > _ch.Coc.KhoangCachMin * M.KetCau.CocDung.Canh / 1000 + 1e-6 ? Math.Round(kv.Value.KhoangCachCoc * 1000) : null,
             NTinhToan = Math.Round(kv.Value.NMax, 1), MTinhToan = Math.Round(kv.Value.MMax, 1),
             ApLucTb = kv.Value.LaCoc ? null : Math.Round(kv.Value.PTb, 1), ApLucMax = kv.Value.LaCoc ? null : Math.Round(kv.Value.PMax, 1),
             PCocMax = kv.Value.LaCoc ? Math.Round(kv.Value.PCocMax, 1) : null, HeSoSuDung = Math.Round(kv.Value.Tm.HeSoMax, 3),

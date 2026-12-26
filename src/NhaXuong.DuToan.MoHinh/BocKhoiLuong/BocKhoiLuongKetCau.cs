@@ -155,7 +155,26 @@ namespace NhaXuong.DuToan.MoHinh.BocKhoiLuong
         {
             var coc = Kc.LoaiMong.Where(t => t.Loai == LoaiMongDinhVi.Coc && t.Coc.Count > 0 && t.SoLuong > 0).ToList();
             if (coc.Count == 0) return;
-            foreach (var g in coc.GroupBy(t => (t.CanhCoc, t.DaiCoc)))
+            foreach (var g in coc.Where(t => t.CocTron).GroupBy(t => (t.CanhCoc, t.DaiCoc)))
+            {
+                // Cọc ly tâm: không đập đầu cọc; hàn nối các đoạn, đặt lồng thép và đổ bê tông lấp lòng cọc để liên kết với đài.
+                double d = g.Key.CanhCoc, dai = g.Key.DaiCoc, trong = d - 2 * CocLyTam.Chon(d).Day;
+                int noi = CocLyTam.SoDoan(d, dai) - 1;
+                string mt = $"Ép trước cọc ống bê tông ly tâm dự ứng lực D{d:0} bằng máy ép robot thủy lực tự hành, đất cấp {(_c.CapDat <= 1 ? "I" : "II")}";
+                foreach (var t in g)
+                {
+                    int n = t.Coc.Count * t.SoLuong;
+                    _b.Them(HangMucKc.Coc, mt, "m", $"Đài {t.Ma}: {t.SoLuong} đài × {t.Coc.Count} cọc × L = {So.M(dai)}", n * dai / 1000, t.Ma, tt =>
+                    { tt.DatSo("canh_coc", d); tt.DatSo("dai_coc", dai / 1000); tt.DatSo("cap_dat", Math.Min(2, _c.CapDat)); });
+                    if (noi > 0) _b.Them(HangMucKc.Coc, $"Hàn nối cọc ly tâm D{d:0} (mặt bích đầu cọc)", "mối", $"Đài {t.Ma}: {n} cọc × {noi} mối (đoạn dài nhất {So.M(CocLyTam.Chon(d).DoanDaiNhat)})", n * noi, t.Ma);
+                    _b.Them(HangMucKc.Coc, $"Đổ bê tông lấp lòng cọc ly tâm D{d:0}, sâu {So.Gon(_c.SauLapLongCocMm)}mm, {MoTaMac}", "m3",
+                        $"Đài {t.Ma}: {n} cọc × π/4 × {So.M(trong)}² × {So.M(_c.SauLapLongCocMm)}", n * Math.PI / 4 * V(trong, trong, _c.SauLapLongCocMm), t.Ma, tt => { tt.DatSo("mac", _mac); tt.DatChu("da", "1x2"); });
+                    double daiThanh = _c.SauLapLongCocMm + 35 * _c.PhiLongCoc, kgM = _c.PhiLongCoc * _c.PhiLongCoc * 0.00617;
+                    _b.Them(HangMucKc.Coc, "Sản xuất, lắp dựng cốt thép móng, đường kính d≤18mm", "tấn",
+                        $"Đài {t.Ma}, lồng thép đầu cọc: {n} cọc × {_c.SoThanhLongCoc} Ø{So.Gon(_c.PhiLongCoc)} × {So.M(daiThanh)} × {So.D(kgM, 3)} kg/m", n * _c.SoThanhLongCoc * daiThanh / 1000 * kgM / 1000, t.Ma, tt => tt.DatSo("d", _c.PhiLongCoc));
+                }
+            }
+            foreach (var g in coc.Where(t => !t.CocTron).GroupBy(t => (t.CanhCoc, t.DaiCoc)))
             {
                 double canh = g.Key.CanhCoc, dai = g.Key.DaiCoc;
                 string ten = $"{So.Gon(canh / 10)}x{So.Gon(canh / 10)}cm";
@@ -169,7 +188,9 @@ namespace NhaXuong.DuToan.MoHinh.BocKhoiLuong
                         $"Đài {t.Ma}: {n} cọc × {So.M(canh)} × {So.M(canh)} × {So.M(_c.DoanPhaDauCocMm)}", n * V(canh, canh, _c.DoanPhaDauCocMm), t.Ma);
                 }
             }
-            _b.ThongBao.Add("Cọc: chiều dài theo khai báo ketCau.coc (một đoạn liền), chưa tính mối nối, cọc thử, thí nghiệm nén tĩnh.");
+            _b.ThongBao.Add(coc.Any(t => t.CocTron)
+                ? $"Cọc ly tâm: lồng thép và chiều sâu lấp lòng cọc là cấu tạo giả định ({_c.SoThanhLongCoc}Ø{So.Gon(_c.PhiLongCoc)}, {So.Gon(_c.SauLapLongCocMm)} mm); chưa tính mũi cọc, cọc thử, thí nghiệm nén tĩnh."
+                : "Cọc: tính một đoạn liền theo chiều dài thiết kế, chưa tính mối nối, cọc thử, thí nghiệm nén tĩnh.");
         }
 
         // ───────────────────────────── móng ─────────────────────────────

@@ -5,6 +5,9 @@ namespace NhaXuong.Core.MoHinh
     /// <summary>Loại móng. TuDong: móng đơn nếu sức chịu tải nền đủ, cọc nếu nền yếu (R nhỏ hơn ngưỡng cấu hình) hoặc móng đơn quá lớn.</summary>
     public enum LoaiMong { TuDong, Don, Bang, Coc }
 
+    /// <summary>Loại cọc ép: cọc tròn bê tông ly tâm ứng suất trước (PHC) hoặc cọc vuông BTCT.</summary>
+    public enum LoaiCoc { LyTam, Vuong }
+
     /// <summary>Liên kết chân cột khung. TuDong: thép có cầu trục → ngàm, không cầu trục → khớp; BTCT → ngàm.</summary>
     public enum LienKetChanCot { TuDong, Ngam, Khop }
 
@@ -19,6 +22,12 @@ namespace NhaXuong.Core.MoHinh
         public LoaiMong LoaiMong { get; set; } = LoaiMong.TuDong;
         /// <summary>Móng cột khối văn phòng; bỏ trống thì như móng khung.</summary>
         public LoaiMong? LoaiMongVanPhong { get; set; }
+        public LoaiCoc LoaiCoc { get; set; } = LoaiCoc.LyTam;
+        /// <summary>Đường kính cọc tròn hoặc cạnh cọc vuông, mm; bỏ trống lấy cấu hình. Chiều dài và sức chịu tải do phần mềm tính.</summary>
+        public double? CanhCoc { get; set; }
+        /// <summary>true: cho giãn khoảng cách cọc theo phương mô men (3d đến 6d) để bớt số cọc, đổi lại đài lớn hơn. Bỏ trống, false: giữ 3d.</summary>
+        public bool? GianCoc { get; set; }
+        /// <summary>Chiều dài, sức chịu tải cọc nhập tay; có mục này thì phần mềm không tự tính cọc.</summary>
         public CocKhaiBao? Coc { get; set; }
         /// <summary>Cao độ mặt cổ móng (đáy bản đế cột thép / chân cột BTCT), mm. Bỏ trống lấy cấu hình.</summary>
         public double? CaoDoMatMong { get; set; }
@@ -60,6 +69,16 @@ namespace NhaXuong.Core.MoHinh
         /// <summary>Đánh dấu tiết diện / móng / cốt thép trong mục này là kết quả TÍNH TOÁN (lệnh thietke, thietke-btct, hosokc),
         /// không còn là sơ bộ. Bản vẽ kết cấu đổi ghi chú tương ứng.</summary>
         public DaThietKeKhaiBao? DaThietKe { get; set; }
+
+        /// <summary>Thay số liệu địa chất. Móng đã thiết kế theo nền cũ bị bỏ để tính lại; <paramref name="tuTinh"/>: bỏ cả sức chịu tải và cọc nhập tay,
+        /// để phần mềm tính theo các lớp đất.</summary>
+        public void NhanDiaChat(DiaChatKhaiBao? moi, bool tuTinh)
+        {
+            double? nhapTay = DiaChat?.SucChiuTai;
+            DiaChat = moi;
+            if (moi != null) { moi.SucChiuTai = tuTinh ? null : nhapTay; if (tuTinh) Coc = null; }
+            if (DaThietKe?.Mong == true) { DaThietKe.Mong = false; Mong = null; }
+        }
     }
 
     /// <summary>Cốt thép một nhóm cấu kiện BTCT. Cột: số thanh mỗi cạnh b / h (gồm thanh góc), đường kính; dầm: thép dưới / trên; đai.</summary>
@@ -120,6 +139,8 @@ namespace NhaXuong.Core.MoHinh
         public ThepLuoiKhaiBao? ThepX { get; set; }
         public ThepLuoiKhaiBao? ThepY { get; set; }
         public int? SoCoc { get; set; }
+        /// <summary>Khoảng cách tim cọc theo phương By (phương mô men), mm; bỏ trống lấy 3d.</summary>
+        public double? KhoangCachCoc { get; set; }
         /// <summary>Nội lực tính toán chi phối tại chân cột (bao tổ hợp, mốc 7): N (kN), |M| (kNm); áp lực đáy móng (kPa), lực cọc lớn nhất (kN).</summary>
         public double? NTinhToan { get; set; }
         public double? MTinhToan { get; set; }
@@ -164,22 +185,30 @@ namespace NhaXuong.Core.MoHinh
         public double? HeSoSuDung { get; set; }
     }
 
-    public sealed class DiaChatKhaiBao
-    {
-        /// <summary>Sức chịu tải tính toán của nền R tại đáy móng, kPa (kN/m²).</summary>
-        public double? SucChiuTai { get; set; }
-        /// <summary>Chiều sâu chôn móng (đáy móng so với ±0.000), mm.</summary>
-        public double? ChieuSauChonMong { get; set; }
-        public string MoTa { get; set; } = "";
-    }
-
     public sealed class CocKhaiBao
     {
-        /// <summary>Cạnh cọc vuông BTCT, mm.</summary>
+        /// <summary>Loại cọc, lấy từ ketCau.loaiCoc.</summary>
+        [System.Text.Json.Serialization.JsonIgnore]
+        public LoaiCoc Loai { get; set; } = LoaiCoc.LyTam;
+        [System.Text.Json.Serialization.JsonIgnore]
+        public bool Tron => Loai == LoaiCoc.LyTam;
+        /// <summary>"D300" hoặc "300×300".</summary>
+        [System.Text.Json.Serialization.JsonIgnore]
+        public string TenTietDien => TenCo(Loai, Canh);
+        public static string TenCo(LoaiCoc loai, double canh) => loai == LoaiCoc.LyTam ? $"D{canh:0}" : $"{canh:0}×{canh:0}";
+        /// <summary>"cọc ly tâm D300" hoặc "cọc vuông 300×300".</summary>
+        public static string TenDu(LoaiCoc loai, double canh) => (loai == LoaiCoc.LyTam ? "cọc ly tâm " : "cọc vuông ") + TenCo(loai, canh);
+        /// <summary>Đường kính cọc tròn hoặc cạnh cọc vuông, mm.</summary>
         public double Canh { get; set; } = 300;
         public double ChieuDai { get; set; } = 18000;
         /// <summary>Sức chịu tải cho phép của một cọc, kN.</summary>
         public double SucChiuTai { get; set; } = 450;
+        /// <summary>Sức chịu nhổ tiêu chuẩn tính từ các lớp đất, kN; null khi cọc nhập tay hoặc chưa có địa chất.</summary>
+        [System.Text.Json.Serialization.JsonIgnore]
+        public double? SucChiuNho { get; set; }
+        /// <summary>Nguồn của sức chịu tải (thí nghiệm nén tĩnh, tính theo khảo sát…); trống = người dùng nhập.</summary>
+        [System.Text.Json.Serialization.JsonIgnore]
+        public string? CanCu { get; set; }
     }
 
     public sealed class TietDienIKhaiBao

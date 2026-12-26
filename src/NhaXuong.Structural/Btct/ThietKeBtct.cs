@@ -26,6 +26,8 @@ namespace NhaXuong.Structural.Btct
         public CotThep ThMong { get; set; } = null!;
         public List<ThuyetMinhCk> CauKien { get; } = new();
         public List<KetQuaMong> Mong { get; } = new();
+        /// <summary>Nền tính từ các lớp đất khảo sát; null khi chưa có.</summary>
+        public Core.QuyTac.KetQuaNenDat? Nen { get; set; }
         /// <summary>Thuyết minh chân cột thép (bản đế, bu lông neo).</summary>
         public List<ThuyetMinhCk> ChanCot { get; } = new();
         internal bool ChanCotKhongDat { get; set; }

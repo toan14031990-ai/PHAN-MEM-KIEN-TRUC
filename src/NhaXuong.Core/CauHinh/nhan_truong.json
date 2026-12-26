@@ -1679,7 +1679,7 @@
   "ketCau.diaChat.sucChiuTai": {
    "nhan": "Sức chịu tải nền R",
    "donVi": "kPa",
-   "goiY": ""
+   "goiY": "Để trống: tính từ các lớp đất đã nhập ở nút Địa chất… Nhập số thì dùng đúng số đó."
   },
   "ketCau.diaChat.chieuSauChonMong": {
    "nhan": "Chiều sâu chôn móng",
@@ -1706,13 +1706,28 @@
    "donVi": "",
    "goiY": "Trống: như móng khung"
   },
+  "ketCau.loaiCoc": {
+   "nhan": "Loại cọc",
+   "donVi": "",
+   "goiY": ""
+  },
+  "ketCau.canhCoc": {
+   "nhan": "Đường kính / cạnh cọc",
+   "donVi": "mm",
+   "goiY": "Trống: 300. Cọc ly tâm có D300, 350, 400, 500, 600. Phần mềm tự tính chiều dài, sức chịu tải"
+  },
+  "ketCau.gianCoc": {
+   "nhan": "Giãn cọc để bớt số cọc",
+   "donVi": "",
+   "goiY": "Bật: thử khoảng cách cọc 3d đến 6d theo phương mô men, lấy phương án ít cọc nhất; đài lớn hơn"
+  },
   "ketCau.coc": {
-   "nhan": "Cọc",
+   "nhan": "Cọc nhập tay",
    "donVi": "",
    "goiY": ""
   },
   "ketCau.coc.canh": {
-   "nhan": "Cạnh cọc",
+   "nhan": "Đường kính / cạnh cọc",
    "donVi": "mm",
    "goiY": ""
   },
@@ -2351,6 +2366,11 @@
    "donVi": "",
    "goiY": ""
   },
+  "ketCau.mong[].khoangCachCoc": {
+   "nhan": "Khoảng cách cọc theo By",
+   "donVi": "mm",
+   "goiY": "Trống: 3 lần cạnh cọc"
+  },
   "ketCau.mong[].soCoc": {
    "nhan": "Số cọc",
    "donVi": "",
@@ -2541,6 +2561,8 @@
   "LoaiCua.Louver": "Louver (chớp thông gió)",
   "LoaiKhung.Btct": "Bê tông cốt thép",
   "LoaiKhung.ThepTienChe": "Thép tiền chế",
+  "LoaiCoc.LyTam": "Cọc tròn ly tâm",
+  "LoaiCoc.Vuong": "Cọc vuông BTCT",
   "LoaiMong.Bang": "Móng băng",
   "LoaiMong.Coc": "Móng cọc",
   "LoaiMong.Don": "Móng đơn",
@@ -2590,7 +2612,7 @@
   "schemaVersion",
   "cauKien",
   "ketCau.daThietKe",
-  "ketCau.cotThep",
+  "ketCau.cotThep", "ketCau.diaChat.lop", "ketCau.diaChat.nguon", "ketCau.diaChat.laMau", "ketCau.diaChat.mucNuocNgam", "ketCau.diaChat.caoDoMiengHo", "ketCau.coc.canCu",
   "kienTruc.suaTay",
   "kienTruc.doiCuaCuon",
   "kienTruc.doiCuaDi",

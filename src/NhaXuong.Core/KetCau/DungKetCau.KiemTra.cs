@@ -406,7 +406,7 @@ namespace NhaXuong.Core.KetCau
             bool apLuc = _m.LoaiMong.Where(t => t.Loai != LoaiMongDinhVi.Coc).All(t => t.ApLucTb <= _m.SucChiuTai * 1.001 && t.ApLucMax <= 1.2 * _m.SucChiuTai * 1.001);
             int soCot = _m.Mong.Sum(m => _m.TimLoaiMong(m.Ma)!.CotTren.Count);
             Dat(chong == 0 && apLuc && soCot == _cot.Count,
-                $"Móng: {_m.Mong.Count} móng / {_m.LoaiMong.Count} loại cho {_cot.Count} cột ({(soCot == _cot.Count ? "đủ" : $"THIẾU {_cot.Count - soCot}")}); {(chong == 0 ? "không chồng nhau" : $"{chong} cặp chồng nhau")}; áp lực đáy móng {(apLuc ? "≤ R" : "VƯỢT R")} = {So(_m.SucChiuTai, "0")} kPa ({_m.CanCuSucChiuTai}).", "ketCau.diaChat");
+                $"Móng: {_m.Mong.Count} móng / {_m.LoaiMong.Count} loại cho {_cot.Count} cột ({(soCot == _cot.Count ? "đủ" : $"THIẾU {_cot.Count - soCot}")}); {(chong == 0 ? "không chồng nhau" : $"{chong} cặp chồng nhau")}; {(_m.LoaiMong.Count > 0 && _m.LoaiMong.All(t => t.Loai == LoaiMongDinhVi.Coc) ? _m.GhiChuNen : $"áp lực đáy móng {(apLuc ? "≤ R" : "VƯỢT R")} = {So(_m.SucChiuTai, "0")} kPa ({_m.CanCuSucChiuTai})")}.", "ketCau.diaChat");
         }
 
         private string TenTruc(double x) => _l.TrucNgang.OrderBy(t => Math.Abs(t.ToaDo - x)).First().Ten;
