@@ -79,6 +79,24 @@ namespace NhaXuong.Structural.Tests
                 Assert.Equal(Hs(deu, ten), Hs(bang, ten), 6);
         }
 
+        [Theory]
+        [InlineData(1000, 78)]   // vừa khít khe nhiệt 1 m: hai đài riêng
+        [InlineData(1100, 76)]   // rộng hơn: hai cặp cột đôi ở khe nhiệt thành đài ghép
+        public void DaiCocThietKeRongHonKheNhiet_ThanhDaiGhep_KhongChongNhau(double bx, int soMong)
+        {
+            var ct = DocGhiMoHinh.DocTep(Path.Combine(AppContext.BaseDirectory, "mau", "mau2_thep_2nhip_2x30x120.json")).CongTrinh!;
+            ct.CauTruc.Clear();
+            ct.KetCau!.Mong = new List<MongKhaiBao> { new() { LoaiCot = NhaXuong.Core.CauHinh.LoaiCot.Bien, Loai = LoaiMong.Coc, Bx = bx, By = 1500, H = 500, SoCoc = 2 } };
+            var kc = DungMoHinh.Dung(ct).MoHinh!.KetCau;
+            Assert.Equal(soMong, kc.Mong.Count);
+            for (int i = 0; i < kc.Mong.Count; i++)
+                for (int j = i + 1; j < kc.Mong.Count; j++)
+                {
+                    var (a, b) = (kc.Mong[i], kc.Mong[j]); var (ta, tb) = (kc.TimLoaiMong(a.Ma)!, kc.TimLoaiMong(b.Ma)!);
+                    Assert.False(Math.Abs(a.X - b.X) < (ta.Bx + tb.Bx) / 2 - 1 && Math.Abs(a.Y - b.Y) < (ta.By + tb.By) / 2 - 1, $"{a.Ma} ({a.X}, {a.Y}) chồng {b.Ma} ({b.X}, {b.Y})");
+                }
+        }
+
         [Fact]
         public void SoDoTinh_TimNghieng_CanBangTai_EtabsTrungBoGiai()
         {

@@ -298,6 +298,15 @@ namespace NhaXuong.Core.KetCau
             }
             foreach (var y in ds.Where(y => y.Bang && y.Loai != LoaiMongDinhVi.Bang)) { y.Loai = LoaiMongDinhVi.Don; }
 
+            // Đài cọc đã thiết kế có thể rộng hơn sơ bộ (bản đế rộng → cổ móng rộng): hai đài cạnh nhau chạm nhau thì lấy bề rộng thật để ghép ở bước dưới.
+            var dai = ds.Where(y => y.Loai == LoaiMongDinhVi.Coc && y.Cot.Count == 1).Select(y => (Y: y, That: KichThuocDaiThat(y))).ToList();
+            var chamDai = new HashSet<YeuCauMong>();
+            for (int i = 0; i < dai.Count; i++)
+                for (int j = i + 1; j < dai.Count; j++)
+                    if (Math.Abs(dai[i].Y.X - dai[j].Y.X) < (dai[i].That.Bx + dai[j].That.Bx) / 2 - 1 && Math.Abs(dai[i].Y.Y - dai[j].Y.Y) < (dai[i].That.By + dai[j].That.By) / 2 - 1)
+                    { chamDai.Add(dai[i].Y); chamDai.Add(dai[j].Y); }
+            foreach (var (y, that) in dai.Where(d => chamDai.Contains(d.Y))) (y.Bx, y.By) = that;
+
             // Móng chồng nhau (cột đôi khe nhiệt, cột sát nhau) → móng ghép
             bool gop = true;
             while (gop)
@@ -411,6 +420,14 @@ namespace NhaXuong.Core.KetCau
                 for (int i = 0; i + 1 < hang.Count; i++)
                     _m.GiangMong.Add(new DamKc { Ma = "DGM", X0 = t.ToaDo, Y0 = hang[i], X1 = t.ToaDo, Y1 = hang[i + 1], ZTren = _q.Mong.CaoDoDinhGiangMong, TietDien = _m.GiangMongTd });
             }
+        }
+
+        /// <summary>Kích thước đài một cột sẽ dùng trên bản vẽ: khai báo / thiết kế trong <c>ketCau.mong</c> theo loại cột, không có thì sơ bộ (không nhỏ hơn cổ móng + 200).</summary>
+        private (double Bx, double By) KichThuocDaiThat(YeuCauMong y)
+        {
+            var c = y.Cot[0];
+            var m = _kb.Mong?.FirstOrDefault(k => string.IsNullOrWhiteSpace(k.Ma) && k.LoaiCot == c.Loai && (k.TrucDoc == null || k.TrucDoc == c.TrucDoc));
+            return (m?.Bx > 0 ? m.Bx.Value : Math.Max(y.Bx, Tron(y.CoBx + 200, 50)), m?.By > 0 ? m.By.Value : Math.Max(y.By, Tron(y.CoBy + 200, 50)));
         }
 
         /// <summary>Móng đã thiết kế trong <c>ketCau.mong</c> thay kích thước sơ bộ (khớp theo mã, hoặc loại cột [+ trục dọc]).</summary>

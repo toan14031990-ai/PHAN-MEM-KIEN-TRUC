@@ -36,6 +36,7 @@
 - `ketCau.cotBien` là tiết diện đầu cột, `ketCau.cotBienHChan` là chiều cao tiết diện chân (bỏ trống: nửa đầu cột). Mép ngoài đứng, cánh trong xiên từ chân tới dưới nách kèo (`KetCau/CotVat.cs`), nên liên kết kèo giữ nguyên; chân cột, móng dời theo tim chân cột.
 - Tính: cột chia đoạn theo tiết diện, tim nghiêng; độ mảnh theo tiết diện giữa chân và đầu; bền, ổn định kiểm tra từng điểm. Phần mềm thử chân = 0,4 / 0,5 / 0,6 / 0,75 đầu cột rồi lấy cặp nhẹ nhất. `tools/kiem_chung_thep.py` tính tay lại khớp ở hai nhà mẫu.
 - Mẫu 24×72 m bỏ cầu trục: cột I500x300x8x14 → I300~650x300x6x12, thép hình cả nhà 57,8 → 53,7 tấn.
+- Đài cọc đã thiết kế rộng hơn khoảng cách hai cột ở khe nhiệt (cổ móng rộng vì cánh cột 400) nay tự thành đài ghép; trước đó hai đài vẽ chồng nhau, cột chữ I đều cánh 400 cũng bị.
 - Revit dựng đoạn vát thành 4 đoạn tiết diện tăng dần. ETABS, Revit chưa mở trên phần mềm thật. Dự toán vẫn dùng mã cột tổ hợp hàn (AI.11111).
 
 ## Nhập khảo sát địa chất (26/12/2026)
