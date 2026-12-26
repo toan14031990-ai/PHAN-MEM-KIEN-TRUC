@@ -41,17 +41,20 @@ namespace NhaXuong.SketchUp
                 {
                     var x = new KhuonSk { Ten = $"{m.Ma} {m.Ten}" };
                     double cao = m.Cao, a = d.RongX / 2, b = d.RongY / 2, v = m.Tron ? 12 : 15;
+                    KhoiSk Than(string ten, string vl, double z0, double z1, double lui = 0, double tyLe = 1) => m.Tron
+                        ? CanhSketchUp.Ong(ten, vl, new Diem3(0, 0, z0), new Diem3(0, 0, z1), 2 * (a * tyLe - lui))
+                        : Hop(ten, vl, -a * tyLe + lui, -b * tyLe + lui, z0, a * tyLe - lui, b * tyLe - lui, z1);
                     string vo = Vl("Đèn – vỏ trắng", 250, 250, 250);
                     if (treo)
                     {
                         // Đèn nhà xưởng: thân tản nhiệt nhỏ phía trên, chao rộng phía dưới, ty treo.
                         string than = Vl("Đèn – thân nhôm", 90, 94, 98);
                         x.Khoi.Add(Hop("Ty treo", than, -5, -5, 0, 5, 5, TyTreo));
-                        x.Khoi.Add(Hop("Thân đèn", than, -a * 0.5, -b * 0.5, -cao * 0.6, a * 0.5, b * 0.5, 0));
-                        x.Khoi.Add(Hop("Chao đèn", vo, -a, -b, -cao, a, b, -cao * 0.6));
+                        x.Khoi.Add(Than("Thân đèn", than, -cao * 0.6, 0, tyLe: 0.5));
+                        x.Khoi.Add(Than("Chao đèn", vo, -cao, -cao * 0.6));
                     }
-                    else x.Khoi.Add(Hop("Vỏ đèn", vo, -a, -b, -cao, a, b, 0));
-                    x.Khoi.Add(Hop("Mặt sáng", Vl("Đèn – mặt sáng", 255, 250, 225), -a + v, -b + v, -cao - 2, a - v, b - v, -cao));
+                    else x.Khoi.Add(Than("Vỏ đèn", vo, -cao, 0));
+                    x.Khoi.Add(Than("Mặt sáng", Vl("Đèn – mặt sáng", 255, 250, 225), -cao - 2, -cao, v));
                     return x;
                 });
                 _c.Dat(kd, NhanDen, $"Đèn {m.Ma}", new Diem3(d.X, d.Y, d.Z));
