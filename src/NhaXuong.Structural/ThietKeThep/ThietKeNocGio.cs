@@ -43,6 +43,7 @@ namespace NhaXuong.Structural.ThietKeThep
             if (n == null || tai.Gio == null) return ds;
             var t = new Tinh(this, m, tai.Gio, l, n);
             ds.Add(t.Khung()); ds.Add(t.LienKet()); ds.Add(t.XaGo()); ds.Add(t.DocNha());
+            if (n.DamPhu.Count > 0) ds.Add(t.DamPhu());
             return ds;
         }
 
@@ -411,6 +412,39 @@ namespace NhaXuong.Structural.ThietKeThep
                 kq.Muc.Add(Muc(NhomKiemTra.Ben, "Bản đỡ xà gồ C: đường hàn", sh, RHan, "MPa", $"hàn hai mặt, l = {S(lh)} mm: kéo {S(nk)} kN, M = {S(mg, "0")} kN·mm → {S(sh, "0.#")} MPa"));
                 double st = nk * 1e3 / (_td.B * LK.DayBanDo(_n.ViTri)) + mg * 1e3 / (_td.B * LK.DayBanDo(_n.ViTri) * LK.DayBanDo(_n.ViTri) / 6);
                 kq.Muc.Add(Muc(NhomKiemTra.Ben, $"Bản đỡ xà gồ C dày {LK.DayBanDo(_n.ViTri):0}", st, _f, "MPa", $"σ = N/A + M/W = {S(st, "0.#")} MPa"));
+                return kq;
+            }
+
+            // ───────────── dầm phụ đỡ khung đầu ─────────────
+            /// <summary>Dầm đơn giản gác giữa hai kèo, chịu phản lực chân trụ khung đầu. Lực theo dốc mái đặt ở mặt trên dầm nên coi như một mình cánh trên chịu.</summary>
+            public KetQuaCauKienPhu DamPhu()
+            {
+                (double L, double A, double B, double K) xau = (0, 0, 0, 0); double lon = -1;
+                foreach (double x in _n.XDau)
+                {
+                    var g = _n.DamPhu.First(q => q.X0 < x && q.X1 > x); int i = _n.X.IndexOf(x);
+                    double l = (g.X1 - g.X0) / 1000, a = (x - g.X0) / 1000, ke = Math.Abs(i > 0 ? _n.X[i - 1] - x : i + 1 < _n.X.Count ? _n.X[i + 1] - x : 0) / 1000, k = (ke / 2 + LK.LuiKhungDau / 1000) / _b, m = k * a * (l - a) / l;
+                    if (m > lon) { lon = m; xau = (l, a, l - a, k); }
+                }
+                var (L, A, B, K) = xau; var d = _n.DamPhu[0].TietDien; double gc = _c.GammaC.Keo, f = _c.VatLieu.FTheoDay(d.Tf), wx = d.Ix / (d.H / 2), wc = d.Tf * d.B * d.B / 6, gbt = d.KgM * 9.81e-3 * _gamG, bt = gbt * L * L / 8;
+                var kq = new KetQuaCauKienPhu { Ten = "Dầm phụ đỡ khung đầu nóc gió", SoBo = "", TietDien = d.Ten, Td = d };
+                kq.SoLieu.Add($"Đầu nóc gió lùi vào trong nên khung đầu đứng trên hai dầm {d.Ten} gác giữa hai kèo: nhịp {S(L)} m, trụ cách gối {S(A)} m. Khung đầu nhận {S(K * _b)} m nóc gió, phản lực chân trụ bằng {S(K, "0.###")} lần khung giữa.");
+                var chan = Lay("TRU", chan: true).Select(v => new NL(v.N * K, v.V * K, 0, v.ToHop)).ToList();
+                double Mx(NL v) => Math.Abs(v.N) * A * B / L + bt; double My(NL v) => v.V * A * B / L;
+                double pb = TieuChuanThep.PhiB(d, L * 1000, f, _e, TruongHopPsi.TapTrungCanhTren).PhiB;
+                var (x1, s1) = Max(chan, v => Mx(v) * 1e6 / (pb * wx) + My(v) * 1e6 / wc);
+                kq.Muc.Add(Muc(NhomKiemTra.OnDinhTongThe, "Uốn hai phương, ổn định tổng thể", s1, f * gc, "MPa", $"Mx = N·a·b/L + g·L²/8 = {S(Mx(x1))} kNm, My = V·a·b/L = {S(My(x1))} kNm (cánh trên chịu); Mx/(φb·Wx) + My/Wcánh, φb = {S(pb, "0.###")} → {S(s1, "0.#")} MPa", x1.ToHop));
+                double hw = d.H - 2 * d.Tf; var (x2, q2) = Max(chan, v => Math.Abs(v.N) * Math.Max(A, B) / L + gbt * L / 2);
+                kq.Muc.Add(Muc(NhomKiemTra.Ben, "Ứng suất tiếp tại gối", q2 * 1e3 / (hw * d.Tw), _c.VatLieu.HeSoCat * f * gc, "MPa", $"V = {S(q2)} kN; τ = V/(hw·tw)", x2.ToHop));
+                // Độ võng: tải tiêu chuẩn lấy gần đúng bằng tải tính toán chia hệ số nhỏ nhất, tại điểm đặt lực
+                double vong = chan.Max(v => Math.Abs(v.N)) / 1.2 * 1e3 * Math.Pow(A * B * 1e6, 2) / (3 * _e * d.Ix * L * 1000);
+                kq.Muc.Add(Muc(NhomKiemTra.BienDang, "Độ võng dầm phụ", vong, L * 1000 / 250, "mm", $"δ = P·a²·b²/(3EI·L) = {S(vong, "0.#")} mm ≤ L/250"));
+                NhomBuLong(kq, "Chân trụ khung đầu", chan, LK.BuLongDoc, LK.BuLongNgang, Math.Min(HinhNocGio.DayBanDe, d.Tf), HinhNocGio.DayBanDe, LK.RongBanDe, 0, 0);
+                kq.Muc.Add(BanUon("Cánh trên dầm phụ chịu uốn tại bu lông", chan, LK.BuLongDoc, LK.BuLongNgang, 0, d.Tf, d.B, d.Tw, 5));
+                double rb = Math.Min(GammaB * Math.PI * LK.DBuLong * LK.DBuLong / 4 * Fvb88, GammaB * LK.DBuLong * Math.Min(LK.DayBanMaDam, d.Tw) * Fcb) / 1e3;
+                int nb = Thep ? LK.BuLongDauDam : LK.BuLongDauDamBt; var (x3, q3) = Max(chan, v => Math.Sqrt(Math.Pow(Math.Abs(v.N) * Math.Max(A, B) / L + gbt * L / 2, 2) + Math.Pow(v.V * Math.Max(A, B) / L, 2)) / nb);
+                kq.Muc.Add(Muc(NhomKiemTra.Ben, $"Đầu dầm phụ: {nb} bu lông M{LK.DBuLong:0}", q3, rb, "kN", $"mỗi bu lông {S(q3)} kN ≤ min(cắt; ép mặt) = {S(rb, "0.#")} kN", x3.ToHop));
+                kq.GhiChu = Thep ? "" : "Bu lông hoá chất ở má dầm mái BTCT: lấy sức chịu tải theo tài liệu nhà sản xuất và bê tông thật.";
                 return kq;
             }
 

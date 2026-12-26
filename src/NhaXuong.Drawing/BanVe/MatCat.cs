@@ -951,7 +951,13 @@ namespace NhaXuong.Drawing.BanVe
                         var g = HinhNocGio.Dung(c, mai);
                         double zt = c.ZDinh - mai.DoDoc / 100 * Math.Abs(_cat - c.YTim), hKeo = c.Thep.H / mai.CosAlpha, zk = zt - mai.DayMaiDung;
                         HinhChuNhat("KT-MAI-VIEN", a, zt - tonDay, b, zt);
-                        foreach (var x in _m.KetCau.KhungNgang.Select(k => k.X).Where(x => x > c.X0 - 1000 && x < c.X1 + 1000).GroupBy(Math.Round).Select(q => q.First()))
+                        var kc = _m.KetCau.NocGio.First(n => n.ViTri == c);
+                        foreach (var d in kc.DamPhu.GroupBy(d => d.X0).Select(d => d.First()))
+                        {
+                            double zd = mai.Zt(c.YTim + HinhNocGio.TimTru(c));
+                            HinhChuNhat("KT-MC-THAY", Math.Min(US(d.X0), US(d.X1)), zd - d.TietDien.H / mai.CosAlpha, Math.Max(US(d.X0), US(d.X1)), zd);
+                        }
+                        foreach (var x in kc.X)
                         {
                             double u = US(x), rc = c.Thep.B / 2;
                             HinhChuNhat("KT-KETCAU", u - rc, zk - hKeo, u + rc, zk);

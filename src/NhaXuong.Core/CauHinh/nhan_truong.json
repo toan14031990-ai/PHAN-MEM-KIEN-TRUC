@@ -1239,6 +1239,11 @@
    "donVi": "",
    "goiY": ""
   },
+  "kienTruc.mai.cuaTroi.cachDauHoi": {
+   "nhan": "Nóc gió cách đầu hồi",
+   "donVi": "mm",
+   "goiY": "Bỏ trống = 1500 mỗi đầu; 0 = chạy sát đầu hồi"
+  },
   "kienTruc.mai.tamLaySang": {
    "nhan": "Tấm lấy sáng",
    "donVi": "",

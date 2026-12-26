@@ -67,9 +67,11 @@ namespace NhaXuong.Core.MoHinh
         public double? Cao { get; set; }
         /// <summary>Bề rộng họng gió / cửa trời (vuông góc nóc), mm.</summary>
         public double? Rong { get; set; }
-        /// <summary>Phạm vi chạy dọc nhà theo trục ngang. Bỏ trống = cả chiều dài.</summary>
+        /// <summary>Phạm vi chạy dọc nhà theo trục ngang. Bỏ trống = cả chiều dài (nóc gió lùi vào <see cref="CachDauHoi"/> ở hai đầu).</summary>
         public string? TuTruc { get; set; }
         public string? DenTruc { get; set; }
+        /// <summary>Nóc gió: khoảng từ trục đầu hồi đến đầu nóc gió, mm; 0 = chạy sát đầu hồi. Đầu nào đã khai trục thì theo trục.</summary>
+        public double? CachDauHoi { get; set; }
     }
 
     public sealed class DoanTrucKhaiBao

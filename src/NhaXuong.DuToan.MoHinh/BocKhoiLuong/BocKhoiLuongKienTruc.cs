@@ -456,7 +456,11 @@ namespace NhaXuong.DuToan.MoHinh.BocKhoiLuong
             if (_ch.Mai.TinhUpNoc)
             {
                 foreach (var y in Mai.Noc)
-                    _b.Them(HangMucKt.Mai, "Sản xuất, lắp dựng tôn úp nóc mái", "m", $"Nóc tại y = {So.M(y)}: dài {So.M(dai)}", dai / 1000, "nóc");
+                {
+                    // Dưới nóc gió mái chính để hở, tấm úp nóc chỉ còn ở hai đoạn đầu
+                    double ho = Mai.CuaTroi.Where(c => c.Loai == LoaiThongGioMai.NocGio && Math.Abs(c.YTim - y) < 1).Sum(c => c.X1 - c.X0), con = dai - ho;
+                    if (con > 1) _b.Them(HangMucKt.Mai, "Sản xuất, lắp dựng tôn úp nóc mái", "m", $"Nóc tại y = {So.M(y)}: dài {So.M(dai)}{(ho > 0 ? $" − họng nóc gió {So.M(ho)}" : "")}", con / 1000, "nóc");
+                }
                 foreach (var c in Mai.CuaTroi)
                     _b.Them(HangMucKt.Mai, "Sản xuất, lắp dựng tôn úp nóc mái", "m", $"Đỉnh {c.Ten.ToLowerInvariant()}: dài {So.M(c.X1 - c.X0)}", (c.X1 - c.X0) / 1000, "cửa trời");
             }

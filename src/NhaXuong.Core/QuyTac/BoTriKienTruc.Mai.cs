@@ -387,6 +387,14 @@ namespace NhaXuong.Core.QuyTac
             }
             var doan = DoanTrucNgang(ct.TuTruc, ct.DenTruc, p);
             if (doan == null) return;
+            if (nocGio)
+            {
+                double cach = ct.CachDauHoi ?? _q.Mai.NocGioCachDauHoi;
+                if (cach < 0) { _tb.Loi(p + ".cachDauHoi", "Khoảng cách từ đầu hồi đến nóc gió không được âm."); return; }
+                double x0 = doan.Value.X0 + (ct.TuTruc == null ? cach : 0), x1 = doan.Value.X1 - (ct.DenTruc == null ? cach : 0);
+                if (x1 - x0 < HinhNocGio.DaiMin) _tb.CanhBao(p + ".cachDauHoi", $"Nhà ngắn: lùi {DinhDang.Mm(cach)} mỗi đầu thì nóc gió còn dưới {DinhDang.Mm(HinhNocGio.DaiMin)}, giữ nóc gió chạy hết chiều dài.");
+                else doan = (x0, x1);
+            }
             double i = mai.DoDoc / 100;
             foreach (var yr in mai.Noc)
             {

@@ -62,7 +62,7 @@ namespace NhaXuong.Core.QuyTac
         public const double HongDenTru = 370, MepDenDauKeo = 104;
         /// <summary>Tỷ lệ theo chiều dài thông thuỷ của trụ: xà gồ đỡ tôn chân, đoạn treo.</summary>
         public const double TyLeXaGoChan = 0.58, TyLeTreo = 0.52;
-        public const double RongMin = 1200, CaoMin = 900, VuonMin = 500;
+        public const double RongMin = 1200, CaoMin = 900, VuonMin = 500, DaiMin = 6000;
 
         public static double TimTru(CuaTroiDinhVi c) => c.Rong / 2 - HongDenTru;
 

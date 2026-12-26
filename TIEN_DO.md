@@ -1249,6 +1249,9 @@ Lệnh mới `nhaxuong revit`. 712/712 test đạt. Chi tiết, mục còn mở:
 - Hình lấy ở một chỗ (`Core/QuyTac/HinhNocGio.cs`), dùng cho mặt cắt, mặt đứng, tờ sơ đồ khung KC và SketchUp.
 - Trang gọn có ô "Nóc gió trên đỉnh mái: Có / Không". Mẫu trong thư viện và nhà dựng nhanh mặc định có; tệp cũ giữ nguyên lựa chọn đã lưu.
   Tệp cũ chỉ ghi `khoiNha.cuaTroi: true` (không ghi loại) nay ra nóc gió; muốn lá chớp như trước thì chọn loại `CuaTroi`.
+- Nóc gió dừng cách trục đầu hồi 1500 mỗi đầu (`nocGioCachDauHoi` trong `kien_truc.json`, sửa từng nhà ở ô "Nóc gió cách đầu hồi", 0 = chạy sát đầu hồi). Đầu nào khai trục thì theo trục. Tệp cũ mở lại cũng theo mặc định này.
+  Đầu nóc gió không trùng kèo thì có khung đầu đứng trên hai dầm phụ H150x150x7x10 (gió mạnh hoặc bước khung trên 7,5 m: H200x200x8x12) gác giữa hai kèo, chi tiết 14, có kiểm tra bền.
+  Khi giải khung ngang, cả hai kèo đỡ dầm phụ đều tính nóc gió trên trọn dải tải của mình.
 - Tải trọng và sơ đồ tính dùng đúng vị trí trụ; dự toán tính tôn mái nóc, diềm, tôn chân.
 - Thép: bản mẫu vẽ I160 nhưng cỡ này ít bán sẵn, dùng I150x75x5x7; gió mạnh hoặc bước khung lớn tự lên H148x100x6x9 (`ThepNocGio.Chon`). Xà gồ C180 đỡ tôn: cánh 50 / 65 / 75, dày 2 / 2,5 / 3 theo gió và nhịp. Nhà khung BTCT có nóc gió: xà gồ mái cũng được chọn theo tải như nhà khung thép.
 - Kiểm tra bền theo tải công trình (`ThietKeNocGio.cs`): trụ, kèo nóc, đoạn treo, bu lông, bản thép, đường hàn, góc trụ, xà gồ, giằng dọc; ghi vào thuyết minh thép hoặc BTCT, không đủ thì báo KHÔNG ĐẠT.

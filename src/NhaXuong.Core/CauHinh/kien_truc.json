@@ -118,6 +118,7 @@
       "cao": 1330
     },
     "nocGioVuon": 750,
+    "nocGioCachDauHoi": 1500,
     "thongGioNoc": {
       "rong": 800,
       "cao": 300

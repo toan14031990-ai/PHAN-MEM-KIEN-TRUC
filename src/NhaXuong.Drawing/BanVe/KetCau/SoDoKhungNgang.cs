@@ -58,7 +58,7 @@ namespace NhaXuong.Drawing.BanVe.KetCau
         }
 
         /// <summary>Nóc gió khung này đỡ (nóc gió có thể chỉ chạy một đoạn nhà).</summary>
-        private List<CuaTroiDinhVi> NocGio(KhungNgangKc k) => Mai.CuaTroi.Where(c => c.Loai == LoaiThongGioMai.NocGio && k.X >= c.X0 - 1000 && k.X <= c.X1 + 1000).ToList();
+        private List<CuaTroiDinhVi> NocGio(KhungNgangKc k) => Mai.CuaTroi.Where(c => c.Loai == LoaiThongGioMai.NocGio && c.CoKhung(k.X)).ToList();
 
         private double DinhCaoNhat(KhungNgangKc k) => Math.Max(Mai.DinhMai, Math.Max(Mai.ChanMai?.ZDinh ?? 0, NocGio(k).Select(c => c.ZDinh).DefaultIfEmpty(0).Max()));
 

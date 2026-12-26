@@ -138,7 +138,10 @@ namespace NhaXuong.Structural.TaiTrong
                 foreach (var ct in Mai.CuaTroi.OrderBy(c => c.YTim))
                 {
                     s++;
-                    if (xs[i] * 1000 < ct.X0 - 1 || xs[i] * 1000 > ct.X1 + 1) continue;
+                    // Đầu nóc gió nằm giữa hai kèo thì dầm phụ truyền tải về cả hai: kèo ngay ngoài đầu nóc gió cũng tính, lấy trọn dải tải của nó (thiên về an toàn).
+                    bool quaDamPhu = ct.Loai == LoaiThongGioMai.NocGio;
+                    double truoc = quaDamPhu && i > 0 ? xs[i - 1] : xs[i], sau = quaDamPhu && i + 1 < xs.Count ? xs[i + 1] : xs[i];
+                    if (sau * 1000 < ct.X0 + (sau > xs[i] ? 1 : -1) || truoc * 1000 > ct.X1 - (truoc < xs[i] ? 1 : -1)) continue;
                     k.CuaTroi.Add((s, ct));
                     // Nóc gió: trụ đứng trong họng gió, kèo nóc vươn tới mép mái nóc và hạ theo dốc; cửa trời: đố ở mép họng.
                     bool nocGio = ct.Loai == LoaiThongGioMai.NocGio;

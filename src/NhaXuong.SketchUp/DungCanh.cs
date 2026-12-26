@@ -542,7 +542,7 @@ namespace NhaXuong.SketchUp
                 kh.Khoi.Add(CanhSketchUp.Keo("Bụng", thep, new[] { a0, a1, a2, a3 }.Select(p => D(p, -tw / 2)), new Diem3(tw, 0, 0)));
             }
             var khuon = _c.Gop(kh);
-            foreach (var x in NocGioKc.KhungDo(c, _m.KetCau.KhungNgang))
+            foreach (var x in _m.KetCau.NocGio.First(n => n.ViTri == c).X)
                 _c.Dat(khuon, "Kèo, dầm mái", "Khung nóc gió", new Diem3(x, c.YTim, c.ZChan));
 
             var xg = new KhuonSk { Ten = $"Xà gồ nóc gió dài {L:0}" };

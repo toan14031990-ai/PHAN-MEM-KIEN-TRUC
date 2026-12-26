@@ -15,6 +15,7 @@ namespace NhaXuong.Drawing.BanVe.KetCau
         public const string TenBanVe = "MẶT BẰNG KẾT CẤU MÁI";
         private readonly string _toChiTiet;
         public MatBangMaiKc(MoHinhDaDung m, ChuanBanVe c, TuyChonMatBang? tc, string toChiTiet) : base(m, c, tc) { _toChiTiet = toChiTiet; }
+        private List<ThanhKhongGian> DamPhuNocGio => KC.NocGio.SelectMany(n => n.DamPhu).ToList();
         private List<ThanhKhongGian> GiangNocGio => KC.NocGio.SelectMany(n => n.Giang).ToList();
         protected override string TieuDeTo => TenBanVe;
         private bool Thep => KC.VatLieuKhung == VatLieuKc.Thep;
@@ -29,6 +30,9 @@ namespace NhaXuong.Drawing.BanVe.KetCau
             foreach (var t in KC.ThanhChongXaGoDs) _to.Them(new DuongThang("KC-THANHCHONG", new Diem(t.X0, t.Y0), new Diem(t.X1, t.Y1)));
             // Giằng mái
             foreach (var g in KC.GiangMaiDs) _to.Them(new DuongThang("KC-GIANG", new Diem(g.X0, g.Y0), new Diem(g.X1, g.Y1)));
+            // Dầm phụ đỡ khung đầu nóc gió: nét đôi theo bề rộng cánh
+            foreach (var g in DamPhuNocGio)
+                foreach (var s in new[] { -1, 1 }) _to.Them(new DuongThang("KC-KEO", new Diem(g.X0, g.Y0 + s * g.TietDien.B / 2), new Diem(g.X1, g.Y1 + s * g.TietDien.B / 2)));
             // Giằng dọc nóc gió (mặt phẳng đứng nên hai thanh chéo gần trùng nhau trên mặt bằng)
             foreach (var g in GiangNocGio) _to.Them(new DuongThang("KC-GIANG", new Diem(g.X0, g.Y0), new Diem(g.X1, g.Y1)));
             // Thanh chống đỉnh cột / nóc: nét đôi theo đường kính ống
@@ -84,6 +88,7 @@ namespace NhaXuong.Drawing.BanVe.KetCau
             Them("XG", "Xà gồ mái", KC.XaGoMai, KC.XaGoMaiDs.Count, KC.XaGoMaiDs.Sum(x => x.X1 - x.X0));
             if (KC.ThanhChongXaGoDs.Count > 0) Them("TC", "Thanh chống xà gồ", KC.ThanhChongXaGo, KC.ThanhChongXaGoDs.Count, KC.ThanhChongXaGoDs.Sum(t => t.ChieuDai));
             if (KC.GiangMaiDs.Count > 0) Them("GM", "Giằng mái chữ thập", KC.GiangMai, KC.GiangMaiDs.Count, KC.GiangMaiDs.Sum(t => t.ChieuDai));
+            if (DamPhuNocGio.Count > 0) Them("DPN", "Dầm phụ đỡ khung đầu nóc gió", DamPhuNocGio[0].TietDien, DamPhuNocGio.Count, DamPhuNocGio.Sum(t => t.ChieuDai));
             if (GiangNocGio.Count > 0) Them("GNG", "Giằng dọc nóc gió (đứng, giữa hai trụ)", GiangNocGio[0].TietDien, GiangNocGio.Count, GiangNocGio.Sum(t => t.ChieuDai));
             foreach (var g in KC.ThanhChongDs.GroupBy(t => t.Ma)) Them(g.Key, g.First().Loai.ToLower(), g.First().TietDien, g.Count(), g.Sum(t => t.ChieuDai));
             var ds = new List<BangChuanBi> { TaoBang("THỐNG KÊ CẤU KIỆN MÁI", new double[] { 20, 46, 40, 12, 22, 45 }, new[] { true, false, true, true, true, true }, hang) };

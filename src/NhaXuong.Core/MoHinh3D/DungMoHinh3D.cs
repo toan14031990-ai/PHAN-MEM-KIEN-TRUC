@@ -278,6 +278,17 @@ namespace NhaXuong.Core.MoHinh3D
                         });
                     }
                 }
+                for (int d = 0; d < ng.DamPhu.Count; d++)
+                {
+                    var g = ng.DamPhu[d]; var tru = ng.Thanh.Where(t => t.Phan == PhanNocGio.Tru).OrderBy(t => t.Ben).ElementAt(d % 2);
+                    // Bụng dầm theo phương trụ (vuông góc mái)
+                    Them(new Thanh3D
+                    {
+                        Ma = $"NOCGIO/{ing}/DAMPHU{d + 1}", KyHieu = "DPN", Ten = $"Dầm phụ đỡ khung đầu nóc gió {g.TietDien.Ten}", Nhom = NhomPhanTu.Keo, Tang = Mai, ViTri = $"Y = {S(g.Y0, "0")}",
+                        Dau = new Diem3(g.X0, g.Y0, g.Z0), Cuoi = new Diem3(g.X1, g.Y1, g.Z1), TdDau = g.TietDien, TdCuoi = g.TietDien, VatLieu = thep,
+                        HuongCao = new Diem3(0, tru.Cuoi.Y - tru.Dau.Y, tru.Cuoi.Z - tru.Dau.Z).DonVi,
+                    });
+                }
                 int igg = 0;
                 foreach (var g in ng.Giang) Thanh(g, NhomPhanTu.GiangMai, Mai, $"Giằng dọc nóc gió {g.TietDien.Ten}", $"NOCGIO/{ing}/GIANG{++igg}");
                 int ixg = 0;

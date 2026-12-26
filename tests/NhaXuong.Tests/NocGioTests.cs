@@ -98,10 +98,33 @@ namespace NhaXuong.Tests
             var m = Dung(ct);
             string Ten(CanhSketchUp c) => string.Join("|", c.BanSao.Select(b => b.Ten));
             var co = DungCanh.Dung(m);
-            Assert.Equal(m.KetCau.KhungNgang.Count, co.BanSao.Count(b => b.Ten == "Khung nóc gió"));
+            Assert.Equal(m.KetCau.NocGio[0].X.Count, co.BanSao.Count(b => b.Ten == "Khung nóc gió"));
             Assert.Contains("Tôn nóc gió", Ten(co));
             KichThuocCoBan.DatNocGio(ct, false);
             Assert.DoesNotContain("nóc gió", Ten(DungCanh.Dung(Dung(ct))));
+        }
+
+        private static System.Collections.Generic.IEnumerable<NhaXuong.Core.KetCau.DongThepHinh> ds0(NhaXuong.Core.KetCau.MoHinhKetCau kc) => kc.ThongKeThepHinh.Where(d => d.Nhom == "Nóc gió");
+
+        [Fact]
+        public void Noc_gio_cach_dau_hoi_1500_va_chinh_duoc()
+        {
+            var ct = Mau(); var m = Dung(ct); double L = m.LuoiTruc.ChieuDai; var c = m.KienTruc.Mai.CuaTroi[0]; var n = m.KetCau.NocGio[0];
+            Assert.Equal(1500, c.X0, 3); Assert.Equal(L - 1500, c.X1, 3);
+            // Khung đầu nằm trong nóc gió, đứng đúng trên hai dầm phụ gác lên hai kèo
+            Assert.Equal(new[] { 1650, L - 1650 }, n.XDau);
+            Assert.All(n.DamPhu, d => { Assert.Contains(m.KetCau.KhungNgang, k => Math.Abs(k.X - d.X0) < 1); Assert.Contains(m.KetCau.KhungNgang, k => Math.Abs(k.X - d.X1) < 1); });
+            Assert.All(n.XDau, x => Assert.Equal(2, n.DamPhu.Count(d => d.X0 < x && d.X1 > x)));
+            Assert.DoesNotContain(n.Giang, g => n.XDau.Contains(g.X0) || n.XDau.Contains(g.X1));
+
+            ct.KienTruc.Mai.CuaTroi = new CuaTroiKhaiBao { CachDauHoi = 2500 };
+            Assert.Equal(2500, Dung(ct).KienTruc.Mai.CuaTroi[0].X0, 3);
+            // Đưa về 0: chạy sát đầu hồi, khung nào cũng đứng trên kèo
+            ct.KienTruc.Mai.CuaTroi!.CachDauHoi = 0;
+            m = Dung(ct); Assert.Equal(0, m.KienTruc.Mai.CuaTroi[0].X0, 3); Assert.Empty(m.KetCau.NocGio[0].DamPhu);
+            // Khai trục thì theo trục, không lùi thêm
+            ct.KienTruc.Mai.CuaTroi!.CachDauHoi = null; ct.KienTruc.Mai.CuaTroi!.TuTruc = m.LuoiTruc.TrucNgang[1].Ten;
+            m = Dung(ct); Assert.Equal(m.LuoiTruc.TrucNgang[1].ToaDo, m.KienTruc.Mai.CuaTroi[0].X0, 3); Assert.Single(m.KetCau.NocGio[0].XDau);
         }
 
         [Fact]
@@ -109,12 +132,14 @@ namespace NhaXuong.Tests
         {
             var ct = Mau();
             var kc = Dung(ct).KetCau; var n = Assert.Single(kc.NocGio);
-            Assert.Equal(kc.KhungNgang.Count, n.X.Count);
+            // Khung hồi không còn đỡ nóc gió, thay bằng khung đầu trên dầm phụ
+            Assert.Equal(kc.KhungNgang.Count, n.X.Count); Assert.Equal(2, n.XDau.Count);
+            Assert.Equal(4, ds0(kc).Single(d => d.CauKien.StartsWith("Dầm phụ")).SoLuong);
             var ds = kc.ThongKeThepHinh.Where(d => d.Nhom == "Nóc gió").ToList();
             Assert.Equal(2 * n.X.Count, ds.Single(d => d.CauKien == "Trụ nóc gió").SoLuong);
             Assert.InRange(ds.Single(d => d.CauKien == "Trụ nóc gió").DaiMotCk, 1133, 1153); // bản mẫu 1143
             Assert.Equal(4 * n.Dai, ds.Single(d => d.CauKien.StartsWith("Xà gồ đỡ tôn")).DaiMotCk, 1);
-            Assert.Equal(8 * n.X.Count, ds.Single(d => d.CauKien.StartsWith("Bu lông chân trụ")).SoLuong);
+            Assert.Equal(8 * n.X.Count, ds.Where(d => d.CauKien.StartsWith("Bu lông chân trụ")).Sum(d => d.SoLuong));
             Assert.Equal(n.Giang.Count, ds.Single(d => d.CauKien == "Giằng dọc nóc gió").SoLuong);
             // Bảng bu lông toàn công trình cùng số với bảng thép hình.
             Assert.Equal(ds.Where(d => d.CauKien.StartsWith("Bu lông")).Sum(d => d.SoLuong),
@@ -167,8 +192,8 @@ namespace NhaXuong.Tests
             Assert.Empty(to.GhiChuBoCuc);
             Assert.Empty(NhaXuong.Drawing.BoCuc.KiemTraBanVe.KiemTra(to, chuan));
             var chu = to.ThucThe.OfType<NhaXuong.Drawing.TrungGian.Chu>().Select(x => x.NoiDung).ToList();
-            foreach (var so in new[] { 9, 10, 11, 12, 13 }) Assert.Contains(chu, x => x.StartsWith($"CHI TIẾT {so} –"));
-            foreach (var b in m.KetCau.NocGio[0].BanThep) Assert.Contains(b.QuyCach, chu);
+            foreach (var so in new[] { 9, 10, 11, 12, 13, 14 }) Assert.Contains(chu, x => x.StartsWith($"CHI TIẾT {so} –"));
+            foreach (var b in m.KetCau.NocGio[0].BanThep.Where(b => b.Khung != NhaXuong.Core.KetCau.KhungNocGio.KhungDau)) Assert.Contains(b.QuyCach, chu);
             KichThuocCoBan.DatNocGio(ct, false);
             Assert.Null(To(Dung(ct)));
         }
@@ -177,7 +202,7 @@ namespace NhaXuong.Tests
         public void Mo_hinh_3D_co_noc_gio_va_mai_chinh_ho_hong()
         {
             var ct = Mau(); var m = Dung(ct); var m3 = DungMoHinh3D.Dung(m); var c = m.KienTruc.Mai.CuaTroi[0];
-            Assert.Equal(6 * m.KetCau.KhungNgang.Count, m3.TheoNhom(NhomPhanTu.KhungNocGio).Count());
+            Assert.Equal(6 * m.KetCau.NocGio[0].X.Count, m3.TheoNhom(NhomPhanTu.KhungNocGio).Count());
             Assert.Equal(8, m3.TheoNhom(NhomPhanTu.XaGoNocGio).Count());
             Assert.Equal(2, m3.Loai<MatMai3D>().Count(x => x.Nhom == NhomPhanTu.TonNocGio));
             var mai = m3.Loai<MatMai3D>().Where(x => x.Nhom == NhomPhanTu.MaiTon).ToList();
