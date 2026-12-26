@@ -147,7 +147,7 @@ namespace NhaXuong.Drawing.BanVe
 
         // ───────────── phụ kiện nhìn nghiêng hai bên nhà ─────────────
 
-        private readonly List<(double U, int H, double Z)> _canopyBen = new();
+        private readonly List<(double U, int H, double Z, CanopyDinhVi C)> _canopyBen = new();
         private readonly List<(double U, int H, double Z)> _thangBen = new();
         /// <summary>Khung cổng mặt tiền nhìn nghiêng.</summary>
         private (double U, int H, double Z0, double Z1, double Nho)? _khungBen;
@@ -160,7 +160,7 @@ namespace NhaXuong.Drawing.BanVe
             foreach (var c in PhuKienMau.Canopy(_m, _c).Where(c => Math.Abs(c.PhapTuyen.Nhan(_r)) > 0.5 && (thay == null || thay(c.Tam))))
             {
                 int h = c.PhapTuyen.Nhan(_r) > 0 ? 1 : -1;
-                if (!_canopyBen.Any(k => k.H == h && Math.Abs(k.Z - c.ZDay) < 1)) _canopyBen.Add((h > 0 ? uPhai : uTrai, h, c.ZDay));
+                if (!_canopyBen.Any(k => k.H == h && Math.Abs(k.Z - c.ZDay) < 1)) _canopyBen.Add((h > 0 ? uPhai : uTrai, h, c.ZDay, c));
             }
             if (MatTien.Dung(_m, _c) is { } mt && Math.Abs(mt.Ra.Nhan(_r)) > 0.5)
             {
@@ -176,7 +176,7 @@ namespace NhaXuong.Drawing.BanVe
         }
 
         /// <summary>Phần phụ kiện nhô ra ngoài phạm vi hình ở một bên, mm giấy.</summary>
-        private double Nho(int h, double s) => _canopyBen.Where(c => c.H == h).Select(c => h * c.U + _c.MatDung.CanopyVuon).Concat(_thangBen.Where(c => c.H == h).Select(c => h * c.U + ThangNho)).Concat(_khungBen is { } k && k.H == h ? new[] { h * k.U + k.Nho } : new double[0])
+        private double Nho(int h, double s) => _canopyBen.Where(c => c.H == h).Select(c => h * c.U + c.C.Vuon).Concat(_thangBen.Where(c => c.H == h).Select(c => h * c.U + ThangNho)).Concat(_khungBen is { } k && k.H == h ? new[] { h * k.U + k.Nho } : new double[0])
             .Select(x => (x - (h > 0 ? U1 : -U0)) / s).DefaultIfEmpty(0).Max();
         private double DayTrai(double s) => Nho(-1, s) is var n && n > 0 ? Math.Max(0, n + 4 - DimDung) : 0;
 
@@ -184,16 +184,17 @@ namespace NhaXuong.Drawing.BanVe
         {
             var md = _c.MatDung;
             if (_khungBen is { } kb) HinhChuNhat("KT-MD-KHUNG", kb.U, kb.Z0, kb.U + kb.H * kb.Nho, kb.Z1);
-            foreach (var (u, h, z0) in _canopyBen)
+            foreach (var (u, h, z0, mai) in _canopyBen)
             {
+                foreach (var t in mai.Treo.Take(1)) Duong("KT-CANOPY", P(u + h * t.Tren.Ra, t.Tren.Z), P(u + h * t.Duoi.Ra, t.Duoi.Z));
                 if (_khungBen is { } k && k.H == h)
                 {
                     // Chân khung cổng che phần trong của mái hiên.
-                    double n = _khungBen?.Nho ?? 0; double zt = z0 + md.CanopyCao, vv = md.CanopyVuon;
+                    double n = _khungBen?.Nho ?? 0; double zt = z0 + md.CanopyCao, vv = mai.Vuon;
                     DaTuyen("KT-CANOPY", new[] { P(u + h * n, z0), P(u + h * vv, z0), P(u + h * vv, zt - 250), P(u + h * (vv - 200), zt - 80), P(u + h * n, zt - 80 * n / (vv - 200)) }, false);
                     continue;
                 }
-                double z1 = z0 + md.CanopyCao, v = md.CanopyVuon;
+                double z1 = z0 + md.CanopyCao, v = mai.Vuon;
                 DaTuyen("KT-CANOPY", new[] { P(u, z0), P(u + h * v, z0), P(u + h * v, z1 - 250), P(u + h * (v - 200), z1 - 80), P(u, z1) }, false);
             }
             const string L = PhuKienMau.LopThangMai;

@@ -196,6 +196,10 @@ namespace NhaXuong.Drawing.CauHinh
         public double CanopyCachCua { get; set; } = 500;
         /// <summary>Canopy dài hơn cửa về mỗi bên.</summary>
         public double CanopyVuotCua { get; set; } = 1400;
+        /// <summary>Mái đón ở cửa kính lối vào: vươn ra, dài hơn cụm cửa về mỗi bên.</summary>
+        public double CanopyLoiVaoVuon { get; set; } = 3500;
+        public double CanopyLoiVaoVuot { get; set; } = 2600;
+        public double VuotCua(bool loiVao) => loiVao ? CanopyLoiVaoVuot : CanopyVuotCua;
         public bool ThangLenMai { get; set; } = true;
         public double ThangRong { get; set; } = 750;
         public string GhiChuTrat { get; set; } = "";

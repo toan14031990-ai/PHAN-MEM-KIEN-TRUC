@@ -20,7 +20,7 @@ namespace NhaXuong.Drawing.BanVe
             {
                 double z = _mt.Khung.Z1 - MatTien.VienKinhCao; var c = _mt.Chan(_mt.Ben, 0);
                 yield return H(_mt.Khung with { Z0 = z }); yield return H(new MatTien.O(c.S0, c.S1, _mt.Khung.Z0, z));
-                if (_mt.Tru is { } tr) yield return H(tr);
+                foreach (var tr in _mt.Tru) yield return H(tr);
                 yield break;
             }
             if (_mt.Mau == MauMatTien.MangCheo) { var c = _mt.Chan(-_mt.Ben, 0); yield return H(_mt.Khung with { S0 = c.S0, S1 = c.S1 }); yield break; }
@@ -91,31 +91,30 @@ namespace NhaXuong.Drawing.BanVe
             }
             if (_mt.Mau != MauMatTien.VachKinh) foreach (var v in _mt.Vach.Select(H)) ToNen(DaGiac.TuHop(v), MauVien);
             foreach (var v in _mt.Vach.Select(H)) HinhChuNhat("KT-MD-CUA-CT", v.XMin, v.YMin, v.XMax, v.YMax);
-            foreach (var l in _mt.Lam.Select(H)) ToNen(DaGiac.TuHop(l), _lo.Select(o => o.Hop), MauMatNgoai.Lam);
-            foreach (var l in _mt.Lam.Select(H))
-                if (!_lo.Any(o => o.Hop.Cat(l))) HinhChuNhat("KT-MD-LAM", l.XMin, l.YMin, l.XMax, l.YMax);
-                else foreach (var m in DaGiac.TruLo(DaGiac.TuHop(l), _lo.Select(o => o.Hop))) DaTuyen("KT-MD-LAM", m, true);
             var k = H(_mt.Khung);
             foreach (var l in _mt.LamCheo)
             {
                 const double r2 = MatTien.LamCheoRong / 2;
-                ToNen(new[] { P(UOf(l.S0) - r2, l.Z0), P(UOf(l.S0) + r2, l.Z0), P(UOf(l.S1) + r2, l.Z1), P(UOf(l.S1) - r2, l.Z1) }, MauMatNgoai.Lam);
-                DaTuyen("KT-MD-LAM", new[] { P(UOf(l.S0) - r2, l.Z0), P(UOf(l.S0) + r2, l.Z0), P(UOf(l.S1) + r2, l.Z1), P(UOf(l.S1) - r2, l.Z1) }, true);
+                foreach (var m in DaGiac.TruLo(new[] { P(UOf(l.S0) - r2, l.Z0), P(UOf(l.S0) + r2, l.Z0), P(UOf(l.S1) + r2, l.Z1), P(UOf(l.S1) - r2, l.Z1) }, _canopy)) { ToNen(m, MauMatNgoai.Lam); DaTuyen("KT-MD-LAM", m, true); }
             }
             if (_mt.Mau == MauMatTien.VachKinh)
             {
                 foreach (var v in _mt.Vach.Select(H)) ToNen(DaGiac.TuHop(v), MauMatNgoai.Trang);
-                ToVungMau("KT-MD-DAI", DaGiac.TuHop(H(_mt.Nen)), (_mt.Tru is { } t0 ? lo.Append(H(t0)) : lo).Concat(_mt.Vach.Select(H)), MauMatNgoai.KinhOp);
+                ToVungMau("KT-MD-DAI", DaGiac.TuHop(H(_mt.Nen)), lo.Concat(_mt.Tru.Select(H)).Concat(_mt.Vach.Select(H)), MauMatNgoai.KinhOp);
                 foreach (var o in _mt.Do.Select(H)) foreach (var m in DaGiac.TruLo(DaGiac.TuHop(o), _canopy)) { ToNen(m, MauMatNgoai.NapDo); DaTuyen("KT-MD-CUA-CT", m, true); }
-                if (_mt.Tru is { } tr)
+                foreach (var tr in _mt.Tru)
                     foreach (var m in DaGiac.TruLo(DaGiac.TuHop(H(tr)), _canopy))
                     {
                         ToNen(m, MauMatNgoai.DaTru); DaTuyen("KT-MD-KHUNG", m, true); var hm = Hop.BaoQuanh(m);
                         for (double z = hm.YMin + 400; z < hm.YMax - 100; z += 400) Duong("KT-MD-LAM", P(hm.XMin, z), P(hm.XMax, z));
                     }
             }
+            foreach (var l in _mt.Lam.Select(H)) ToNen(DaGiac.TuHop(l), _lo.Select(o => o.Hop).Concat(_canopy), MauMatNgoai.Lam);
+            foreach (var l in _mt.Lam.Select(H))
+                if (!_lo.Any(o => o.Hop.Cat(l))) HinhChuNhat("KT-MD-LAM", l.XMin, l.YMin, l.XMax, l.YMax);
+                else foreach (var m in DaGiac.TruLo(DaGiac.TuHop(l), _lo.Select(o => o.Hop))) DaTuyen("KT-MD-LAM", m, true);
             ToNen(_mt.VienKhung().Select(p => P(UOf(p.S), p.Z)), MauVien);
-            DaTuyen("KT-MD-KHUNG", _mt.VienKhung().Select(p => P(UOf(p.S), p.Z)), true);
+            VeVienKhung();
             if (_mt.Mau != MauMatTien.KhungCong) { VeLogo(); return; }
             // Mạch chia tấm alu, góc khung vát chéo.
             double t = k.YMax - MatTien.VienRong, r = MatTien.VienRong;
@@ -124,6 +123,22 @@ namespace NhaXuong.Drawing.BanVe
             int n = Math.Max(1, (int)Math.Round((k.Rong - 2 * r) / 2400));
             for (int i = 1; i < n; i++) { double u = k.XMin + r + (k.Rong - 2 * r) * i / n; Duong("KT-MD-LAM", P(u, t), P(u, k.YMax)); }
             VeLogo();
+        }
+
+        /// <summary>Đường bao khung; đoạn khuất sau mái đón thì bỏ.</summary>
+        private void VeVienKhung()
+        {
+            var v = _mt!.VienKhung().Select(p => P(UOf(p.S), p.Z)).ToList();
+            var che = _canopy.Where(h => v.Select((p, i) => h.CatDoan(p, v[(i + 1) % v.Count])).Any(q => q)).ToList();
+            if (che.Count == 0) { DaTuyen("KT-MD-KHUNG", v, true); return; }
+            for (int i = 0; i < v.Count; i++)
+            {
+                var a = v[i]; var b = v[(i + 1) % v.Count]; double dz = b.Y - a.Y, dai = Math.Abs(dz);
+                Diem Tai(double z) => P(a.X + (b.X - a.X) * (z - a.Y) / dz, z);
+                if (dai < 1) { Duong("KT-MD-KHUNG", a, b); continue; }
+                double z0 = Math.Min(a.Y, b.Y);
+                foreach (var (p, q) in Core.QuyTac.TuongDinhVi.CacDoanDac(dai, che.Where(h => h.CatDoan(a, b)).Select(h => (h.YMin - z0, h.YMax - z0)))) Duong("KT-MD-KHUNG", Tai(z0 + p), Tai(z0 + q));
+            }
         }
 
         private void VeLogo()

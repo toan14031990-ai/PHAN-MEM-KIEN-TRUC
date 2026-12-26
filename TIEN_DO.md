@@ -1,5 +1,11 @@
 # TIẾN ĐỘ
 
+## Mặt tiền và sân đường nhà mẫu (26/12/2026)
+
+- Logo và SĐT sát góc phải mặt tiền; cửa kính lối vào hai bộ 1600×3000; mái đón vươn 3,5 m có thanh treo (`canopyLoiVaoVuon`, `canopyLoiVaoVuot`); trụ đá hai bên cửa và lam đứng chạy suốt chiều cao vách kính. Mặt đứng, mặt bằng, mặt bằng mái, SketchUp, Revit, khối lượng cùng lấy từ `MatTien`, `PhuKienMau.Canopy`. Mái đón và thanh treo chưa có trong bảng khối lượng, Revit.
+- Sân đường trong rào (`DungCanh.SanDuong`): đường 7 m quanh nhà, bó vỉa bo góc, vỉa hè, thảm cỏ, vạch kẻ, ô đỗ xe con, cột cờ, nhà để xe, đèn. Chỉ có trong mô hình SketchUp và video, chưa có mặt bằng tổng thể CAD, chưa bóc khối lượng.
+- Bãi đỗ xe chữa cháy rộng 6 m, dài theo Bảng 16 QCVN 06:2022/BXD (hợp nhất 92/2026/VBHN-TT-BXD), giả thiết nhóm F5 không sprinkler, khối tích tính đến đỉnh mái; mép cách tường 2–5 m; biển báo cách nhau dưới 30 m. Chỉ để trình bày, hồ sơ PCCC phải kiểm tra lại.
+
 ## Nhà văn phòng đứng riêng (26/12/2026)
 
 - Loại nhà mới, chọn bằng nút **NHÀ VĂN PHÒNG**, hai mẫu `VP3T-16x30`, `VP4T-16x42` hoặc câu mô tả "nhà văn phòng 4 tầng 16x42m". Khung BTCT toàn khối, 2 tầng trở lên.
@@ -8,6 +14,7 @@
 - Kết cấu tính thêm tường xây trên dầm, dầm mép lỗ thang; khối lượng, dự toán, tiến độ đổi chữ theo loại nhà.
 - Nhà xưởng không đổi: so 4 công trình trước và sau khi sửa, bản vẽ kiến trúc và kết cấu giống nhau.
 - Chưa có: mái bằng, thang máy, tự chia khe nhiệt cho nhà dài quá 30 m (chỉ cảnh báo), cầu thang trong IFC.
+
 ## Lưới trục nét đứt, bản in có màu (26/12/2026)
 
 - Lưới trục và nét khuất đứt rõ ở tab Model, trên layout và trong khung xem trước: mỗi đối tượng mang tỷ lệ nét của hình chứa nó, không phụ thuộc LTSCALE (`IBeMatVe.TyLeNet`); layout đặt PSLTSCALE = 0. Bản vẽ cũ có layer lưới trục nét liền thì giữ layer, gán kiểu nét cho đối tượng.
