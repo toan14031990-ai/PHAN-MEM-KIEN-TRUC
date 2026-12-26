@@ -64,9 +64,10 @@ namespace NhaXuong.Drawing.CauHinh
             {
                 // Chữ tiêu đề giữ đúng cỡ in: ô tên bản vẽ cao thêm cho đủ 3 dòng.
                 const double them = 20; var kt = KhungTen;
+                double hang = Core.SongNgu.NgonNgu.DangDung == Core.SongNgu.NgonNguDich.Khong ? 7 : 8.2; // song ngữ: mỗi hàng hai dòng chữ
                 c.KhungTen = new KhungTenChuan
                 {
-                    Rong = kt.Rong, Cao = kt.Cao + them, CongTy = kt.CongTy, NguoiKy = kt.NguoiKy, Mau = BanVe.ToGiay.MauMacDinh(them),
+                    Rong = kt.Rong, Cao = kt.Cao + them + 3 * (hang - 7), CongTy = kt.CongTy, NguoiKy = kt.NguoiKy, Mau = BanVe.ToGiay.MauMacDinh(them, hang),
                     CoChuNhoNhat = kt.CoChuNhoNhat, Kieu = kt.Kieu, RongDung = kt.RongDung, GiaiDoanPhatHanh = kt.GiaiDoanPhatHanh,
                 };
             }
@@ -96,6 +97,21 @@ namespace NhaXuong.Drawing.CauHinh
             double t = tyLe * heSo;
             if (Math.Abs(t - Math.Round(t)) > 1e-6) throw new ArgumentException($"Tỷ lệ 1:{tyLe} không dùng được với khổ giấy này; chọn mẫu số là bội của 5 (100, 125, 150, 200, 250…).");
             return (int)Math.Round(t);
+        }
+
+        /// <summary>Thêm layer và kiểu chữ của thứ tiếng ghi kèm (tệp chuẩn công ty không phải khai sẵn; đã khai thì giữ nguyên).</summary>
+        public void ThemDich(Core.SongNgu.NgonNguDich n)
+        {
+            if (n == Core.SongNgu.NgonNguDich.Khong) return;
+            string lop = BoCuc.ChuDich.Lop(n), kieu = BoCuc.ChuDich.KieuChu(n);
+            if (!Layer.Any(l => string.Equals(l.Ten, lop, StringComparison.OrdinalIgnoreCase)))
+                Layer.Add(new LayerChuan
+                {
+                    Ten = lop, Mau = n switch { Core.SongNgu.NgonNguDich.Trung => 30, Core.SongNgu.NgonNguDich.Anh => 200, _ => 94 }, NetIn = 18,
+                    MoTa = "Song ngữ: chữ " + Core.SongNgu.NgonNgu.Ten(n).ToLowerInvariant(),
+                });
+            if (!KieuChu.Any(k => string.Equals(k.Ten, kieu, StringComparison.OrdinalIgnoreCase)))
+                KieuChu.Add(new KieuChuChuan { Ten = kieu, Font = Core.SongNgu.NgonNgu.TepPhong(n), HoPhong = Core.SongNgu.NgonNgu.PhongChu(n), HeSoRong = KieuChu.FirstOrDefault(k => k.Ten == "NX_CHU")?.HeSoRong ?? 0.85 });
         }
 
         public static ChuanBanVe MacDinh()
@@ -141,6 +157,8 @@ namespace NhaXuong.Drawing.CauHinh
         public string Ten { get; set; } = ""; public string Font { get; set; } = "arial.ttf"; public double HeSoRong { get; set; } = 1;
         /// <summary>Tên kiểu chữ ghi ra DXF (vd "DTC-UNICODE1"). Bỏ trống = <see cref="Ten"/>.</summary>
         public string TenXuat { get; set; } = "";
+        /// <summary>Tên họ phông (vd "Microsoft YaHei"): dùng khi phông nằm trong tệp .ttc nhiều phông, tên tệp không đủ để CAD chọn đúng.</summary>
+        public string HoPhong { get; set; } = "";
         public string TenGhi => string.IsNullOrWhiteSpace(TenXuat) ? Ten : TenXuat;
     }
 

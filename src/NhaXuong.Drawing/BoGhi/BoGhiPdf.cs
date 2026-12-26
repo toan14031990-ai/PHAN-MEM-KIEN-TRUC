@@ -132,10 +132,11 @@ namespace NhaXuong.Drawing.BoGhi
             {
                 var kc = _c.KieuChu.FirstOrDefault(k => k.Ten == kieu) ?? _c.KieuChu.FirstOrDefault();
                 bool dam = kc != null && (kc.Font.IndexOf("bd", StringComparison.OrdinalIgnoreCase) >= 0 || kc.Font.IndexOf("bold", StringComparison.OrdinalIgnoreCase) >= 0);
-                string khoa = (dam ? "B" : "R") + emPt.ToString("0.###");
+                bool dich = BoCuc.ChuDich.LaKieuDich(kieu);
+                string khoa = (dich ? kieu : dam ? "B" : "R") + emPt.ToString("0.###");
                 if (!_font.TryGetValue(khoa, out var f))
                 {
-                    f = new XFont(FontNhaXuong.HoFont, emPt, dam ? XFontStyleEx.Bold : XFontStyleEx.Regular, new XPdfFontOptions(PdfFontEncoding.Unicode));
+                    f = new XFont(dich ? kieu : FontNhaXuong.HoFont, emPt, dam ? XFontStyleEx.Bold : XFontStyleEx.Regular, new XPdfFontOptions(PdfFontEncoding.Unicode));
                     _font[khoa] = f;
                 }
                 return f;
@@ -332,18 +333,59 @@ namespace NhaXuong.Drawing.BoGhi
         {
             lock (Khoa)
             {
-                if (_dangDung != null) return;
-                var ten = chuan.KieuChu.Select(k => k.Font).ToList();
-                string? thuong = Tim(ten.Where(t => !LaDam(t)).Concat(new[] { "arial.ttf", "LiberationSans-Regular.ttf", "DejaVuSans.ttf" }));
-                string? dam = Tim(ten.Where(LaDam).Concat(new[] { "arialbd.ttf", "LiberationSans-Bold.ttf", "DejaVuSans-Bold.ttf" })) ?? thuong;
-                if (thuong == null) throw new InvalidOperationException("Không tìm thấy font Arial / Liberation Sans / DejaVu Sans để xuất PDF; cài font hoặc đặt NHAXUONG_FONT_DIR.");
-                var r = new FontNhaXuong();
-                r._du["NX-R"] = File.ReadAllBytes(thuong);
-                r._du["NX-B"] = File.ReadAllBytes(dam!);
-                TepThuong = thuong; TepDam = dam;
-                if (GlobalFontSettings.FontResolver == null) GlobalFontSettings.FontResolver = r;
-                _dangDung = r;
+                if (_dangDung == null) DangKyChinh(chuan);
+                foreach (var n in Core.SongNgu.NgonNgu.TatCa)
+                    if (chuan.KieuChu.FirstOrDefault(k => k.Ten == BoCuc.ChuDich.KieuChu(n)) is { } kc) DangKyDich(n, kc.Font);
             }
+        }
+
+        /// <summary>Phông của chữ dịch: phông Windows của thứ tiếng đó, trên Linux dùng phông thay thế có đủ chữ.</summary>
+        private static void DangKyDich(Core.SongNgu.NgonNguDich n, string tepChuan)
+        {
+            string kieu = BoCuc.ChuDich.KieuChu(n);
+            if (_dangDung!._du.ContainsKey(kieu)) return;
+            var ten = n switch
+            {
+                Core.SongNgu.NgonNguDich.Trung => new[] { tepChuan, "msyh.ttc", "msyh.ttf", "simhei.ttf", "simsun.ttc", "wqy-microhei.ttc", "wqy-zenhei.ttc" },
+                Core.SongNgu.NgonNguDich.Han => new[] { tepChuan, "malgun.ttf", "gulim.ttc", "NanumGothic.ttf" },
+                _ => new[] { tepChuan, "arial.ttf", "LiberationSans-Regular.ttf", "DejaVuSans.ttf" },
+            };
+            var tep = Tim(ten) ?? throw new InvalidOperationException($"Máy chưa có phông {Core.SongNgu.NgonNgu.Ten(n).ToLowerInvariant()} ({Core.SongNgu.NgonNgu.PhongChu(n)}) để xuất PDF song ngữ; cài gói phông đó trong Windows rồi xuất lại.");
+            _dangDung._du[kieu] = PhongDau(File.ReadAllBytes(tep));
+        }
+
+        /// <summary>Tệp .ttc chứa nhiều phông, PDFsharp chỉ đọc được phông đơn: tách phông đầu tiên ra.</summary>
+        internal static byte[] PhongDau(byte[] d)
+        {
+            int U16(int i) => d[i] << 8 | d[i + 1];
+            int U32(int i) => d[i] << 24 | d[i + 1] << 16 | d[i + 2] << 8 | d[i + 3];
+            if (d.Length < 16 || d[0] != 't' || d[1] != 't' || d[2] != 'c' || d[3] != 'f') return d;
+            int dau = U32(12), so = U16(dau + 4), viTri = 12 + 16 * so;
+            var bang = Enumerable.Range(0, so).Select(i => dau + 12 + 16 * i).ToList();
+            var kq = new byte[viTri + bang.Sum(b => (U32(b + 12) + 3) & ~3)];
+            Array.Copy(d, dau, kq, 0, viTri);
+            for (int i = 0; i < so; i++)
+            {
+                int dai = U32(bang[i] + 12), o = 12 + 16 * i + 8;
+                Array.Copy(d, U32(bang[i] + 8), kq, viTri, dai);
+                kq[o] = (byte)(viTri >> 24); kq[o + 1] = (byte)(viTri >> 16); kq[o + 2] = (byte)(viTri >> 8); kq[o + 3] = (byte)viTri;
+                viTri += (dai + 3) & ~3;
+            }
+            return kq;
+        }
+
+        private static void DangKyChinh(ChuanBanVe chuan)
+        {
+            var ten = chuan.KieuChu.Where(k => !BoCuc.ChuDich.LaKieuDich(k.Ten)).Select(k => k.Font).ToList();
+            string? thuong = Tim(ten.Where(t => !LaDam(t)).Concat(new[] { "arial.ttf", "LiberationSans-Regular.ttf", "DejaVuSans.ttf" }));
+            string? dam = Tim(ten.Where(LaDam).Concat(new[] { "arialbd.ttf", "LiberationSans-Bold.ttf", "DejaVuSans-Bold.ttf" })) ?? thuong;
+            if (thuong == null) throw new InvalidOperationException("Không tìm thấy font Arial / Liberation Sans / DejaVu Sans để xuất PDF; cài font hoặc đặt NHAXUONG_FONT_DIR.");
+            var r = new FontNhaXuong();
+            r._du["NX-R"] = File.ReadAllBytes(thuong);
+            r._du["NX-B"] = File.ReadAllBytes(dam!);
+            TepThuong = thuong; TepDam = dam;
+            if (GlobalFontSettings.FontResolver == null) GlobalFontSettings.FontResolver = r;
+            _dangDung = r;
         }
 
         private static bool LaDam(string t) => t.IndexOf("bd", StringComparison.OrdinalIgnoreCase) >= 0 || t.IndexOf("bold", StringComparison.OrdinalIgnoreCase) >= 0;
@@ -370,7 +412,7 @@ namespace NhaXuong.Drawing.BoGhi
             return null;
         }
 
-        public FontResolverInfo? ResolveTypeface(string familyName, bool isBold, bool isItalic) => new(isBold ? "NX-B" : "NX-R");
+        public FontResolverInfo? ResolveTypeface(string familyName, bool isBold, bool isItalic) => _du.ContainsKey(familyName) ? new(familyName) : new(isBold ? "NX-B" : "NX-R");
 
         public byte[]? GetFont(string faceName) => _du.TryGetValue(faceName, out var b) ? b : null;
     }

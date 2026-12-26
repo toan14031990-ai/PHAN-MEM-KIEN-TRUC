@@ -1,0 +1,2569 @@
+// Từ điển song ngữ cho chữ do phần mềm viết ra. Mỗi dòng 4 cột cách nhau bằng tab: tiếng Việt, tiếng Trung, tiếng Anh, tiếng Hàn.
+// "#" là số hoặc mã hiệu (đảo thứ tự thì ghi #1, #2...); "{1}", "{2}" là đoạn chữ bất kỳ được dịch riêng. Không phân biệt hoa thường.
+btct toàn khối	现浇钢筋混凝土	Cast-in-place RC	현장타설 철근콘크리트
+bu lông neo #	锚栓 #	Anchor bolt #	앵커볼트 #
+chia đều	均分	equally spaced	등분
+công thức bước chân	步距公式	stride formula	보폭 공식
+công tác hoàn thiện	装饰装修工程	Finishing works	마감공사
+công tác nền móng	地基基础工程	Foundation works	기초공사
+cấp bền # (thép #)	性能等级 #1（钢材 #2）	Grade #1 (steel #2)	강도등급 #1 (강재 #2)
+cấp bền #	性能等级 #	Grade #	강도등급 #
+cấp bền #) mỗi đầu	等级 #）每端	Grade #) each end	등급 #) 각 단부
+cấp bền #) mỗi đầu dầm phụ	等级 #）次梁每端	Grade #) each end of secondary beam	등급 #) 작은보 각 단부
+gia công kết cấu thép	钢结构制作	Steel fabrication	철골 제작
+giả định theo cấu hình	按配置假定	Assumed from configuration	설정값에 따른 가정
+cần số liệu khảo sát địa chất	需要地质勘察资料	Soil investigation data required	지반조사 자료 필요
+giả định theo cấu hình — cần số liệu khảo sát địa chất	按配置假定，需地质勘察资料	assumed from configuration; soil investigation data required	설정값 가정, 지반조사 자료 필요
+góc #	角度 #	angle #	각도 #
+vế cao ≤ #	梯段高 ≤ #	flight height ≤ #	계단참 간 높이 ≤ #
+thông thuỷ ≥ #	净宽 ≥ #	clear width ≥ #	유효폭 ≥ #
+lan can ≥ # có thanh giữa	栏杆 ≥ #，设中间横杆	railing ≥ # with mid-rail	난간 ≥ #, 중간대 설치
+khe hở ≤ #	间隙 ≤ #	gap ≤ #	틈새 ≤ #
+tấm chắn chân ≥ #	踢脚板 ≥ #	toe board ≥ #	발끝막이판 ≥ #
+hàn	焊接	Welding	용접
+miệng máng	天沟口	Gutter opening	거터 상단
+người dùng nhập	用户输入	User input	사용자 입력
+người dùng nhập (ketcau.diachat.succhiutai)	用户输入	user input	사용자 입력
+ketcau.diachat.succhiutai	地基承载力参数	soil bearing parameter	지내력 입력값
+nền	地面	Floor	바닥
+phần #	第 # 部分	Part #	부분 #
+sl: #	数量：#	Qty: #	수량: #
+sàn	楼板	Slab	슬래브
+sân	室外地坪	Yard	외부 지면
+sơ bộ	初步	Preliminary	예비
+tiêu chuẩn	标准	Standard	기준
+tính toán # (ketcau, đã chọn)	计算 #（结构计算选定）	calculated # (from structural design)	계산 # (구조계산 선정)
+đáy máng	天沟底	Gutter bottom	거터 하단
+đóng, ép cọc	打桩、压桩	pile driving and jacking	말뚝 타입·압입
+đầu hồi	山墙	Gable end	박공벽
+đỉnh tường xây	砌体墙顶	Top of masonry wall	조적벽 상단
+# bt (m³)	# 混凝土 (m³)	# Concrete (m³)	# 콘크리트 (m³)
+# bu lông #	# 个螺栓 #	# bolts #	볼트 # #
+# bu lông # mỗi đầu	每端 #1 个螺栓 #2	#1 bolts #2 each end	각 단부 볼트 #1개 #2
+# bu lông neo #	#1 个锚栓 #2	#1 anchor bolts #2	앵커볼트 #1개 #2
+# bu lông neo # chôn #	#1 个锚栓 #2，埋深 #3	#1 anchor bolts #2, embedment #3	앵커볼트 #1개 #2, 매입 #3
+cấu tạo sơ bộ, chưa tính	初步构造，未计算	preliminary detail, not calculated	예비 상세, 미계산
+# bu lông neo # chờ sẵn đầu cột	柱顶预埋 #1 个锚栓 #2	#1 anchor bolts #2 cast into column top	기둥 상부 매입 앵커볼트 #1개 #2
+# bu lông nở #	#1 个膨胀螺栓 #2	#1 expansion bolts #2	익스팬션볼트 #1개 #2
+# bulông # cấp #	#1 个螺栓 #2，#3 级	#1 bolts #2, grade #3	볼트 #1개 #2, 등급 #3
+# bulông nở # dài #	#1 个膨胀螺栓 #2，长 #3	#1 expansion bolts #2, length #3	익스팬션볼트 #1개 #2, 길이 #3
+# bulông nở # vào bậc	#1 个膨胀螺栓 #2 固定于踏步	#1 expansion bolts #2 into step	익스팬션볼트 #1개 #2 디딤판 고정
+# bulông nở # vào nền btct	#1 个膨胀螺栓 #2 固定于混凝土地面	#1 expansion bolts #2 into RC floor	익스팬션볼트 #1개 #2 RC 바닥 고정
+# buồng thang bộ thoát nạn kín	# 个封闭疏散楼梯间	# enclosed escape stairwells	밀폐 피난계단실 #개소
+tường gạch #	砖墙 #	brick wall #	벽돌벽 #
+cửa thép chống cháy # tự đóng mỗi tầng	各层设自闭式钢质防火门 #	self-closing steel fire door # on every floor	각 층 자동폐쇄 철제 방화문 #
+# bơm bê tông # m³/h	#1 台混凝土泵 #2 m³/h	#1 concrete pump(s) #2 m³/h	콘크리트 펌프 #1대 #2 m³/h
+# bơm bê tông #	#1 台混凝土泵 #2	#1 concrete pump(s) #2	콘크리트 펌프 #1대 #2
+bơm bê tông # m³/h	混凝土泵 # m³/h	Concrete pump # m³/h	콘크리트 펌프 # m³/h
+bơm bê tông #	混凝土泵 #	Concrete pump #	콘크리트 펌프 #
+# bản bích #	#1 块端板 #2	#1 end plates #2	엔드플레이트 #1매 #2
+# bản mã # (đáy dầm và đầu cột) hàn với nhau #	#1 块连接板 #2（梁底与柱顶）互焊 #3	#1 plates #2 (beam soffit and column top) welded together #3	연결판 #1매 #2 (보 하부·기둥 상부) 상호 용접 #3
+# bậc #	# 级 #	# steps #	#단 #
+# bậc	# 级	# steps	#단
+# bộ giàn giáo	# 套脚手架	# scaffold sets	비계 #조
+# bộ giàn giáo khung	# 套门式脚手架	# frame scaffold sets	틀비계 #조
+# chiếu nghỉ	# 休息平台	# LANDING	# 계단참
+# chân cột × #	#1 个柱脚 × #2	#1 column bases × #2	주각 #1개소 × #2
+# chờ	# 预留筋	# starter bars	# 대기철근
+# ck (mm)	# 每件 (mm)	# per member (mm)	# 부재당 (mm)
+# cuối	# 末端	# end	# 단부
+# cánh #	#1 块翼缘 #2	#1 flanges #2	플랜지 #1매 #2
+# cánh mở quay	# 扇平开	# hinged leaf	여닫이 #짝
+# cẩu bánh hơi #	#1 台汽车吊 #2	#1 mobile crane(s) #2	이동식 크레인 #1대 #2
+# cọc	# 根桩	# piles	말뚝 #본
+# cọc #	#1 根桩 #2	#1 piles #2	말뚝 #1본 #2
+# cọc tròn ly tâm #	#1 根离心管桩 #2	#1 spun piles #2	원심력 말뚝 #1본 #2
+# cốt #	# 标高 #	# level #	# 레벨 #
+# cột hồi	# 根山墙柱	# gable columns	박공기둥 #개
+lỗ ô van	长圆孔	slotted holes	장공
+# diện tích mái	屋面面积的 #	# of roof area	지붕면적의 #
+# dầm × # đầu × #	#1 根梁 × #2 端 × #3	#1 beams × #2 ends × #3	보 #1개 × #2단 × #3
+# giao #	# 交点 #	# intersections #	교차점 # #
+# hàn cánh cột	# 焊于柱翼缘	# welded to column flange	# 기둥 플랜지 용접
+# hàng khi lớn hơn	更大时设 # 排	# rows when larger	초과 시 #열
+# hàng × # khung	#1 排 × #2 榀刚架	#1 rows × #2 frames	#1열 × #2프레임
+# hình	# 个图	# views	그림 #개
+# kiến trúc	# 建筑	# architectural	# 건축
+# kết cấu bê tông và btct	# 混凝土及钢筋混凝土结构	# Concrete and reinforced concrete structures	# 콘크리트 및 철근콘크리트 구조
+# kết cấu thép	# 钢结构	# Steel structures	# 강구조
+# liên kết dầm	# 梁连接	# beam connection	# 보 접합
+# liên kết xà gồ	# 檩条连接	# purlin connection	# 중도리 접합
+# long đen	# 个垫圈	# washers	와셔 #개
+# là cao độ chiếu nghỉ	# 为休息平台标高	# is the landing level	#는 계단참 레벨
+# là nhịp cầu trục	# 为吊车跨度	# is the crane span	#는 크레인 스팬
+# là sức nâng	# 为起重量	# is the lifting capacity	#는 정격하중
+# lối vào từ trên cao cho chữa cháy #	#1 个消防高位入口 #2	#1 high-level firefighting access openings #2	소방용 고층 진입구 #1개소 #2
+# lối vào từ trên cao cho chữa cháy	# 个消防高位入口	# high-level firefighting access openings	소방용 고층 진입구 #개소
+# lỗ #	#1 个孔 #2	#1 holes #2	구멍 #1개 #2
+# lỗ # khoan	#1 个钻孔 #2	#1 drilled holes #2	드릴구멍 #1개 #2
+liên kết bản bích kèo, #	斜梁端板连接，#	rafter end-plate connection, #	지붕보 엔드플레이트 접합, #
+# lỗ ô van #	#1 个长圆孔 #2	#1 slotted holes #2	장공 #1개 #2
+# lớp màu	# 道面漆	# colour coats	유색 #회
+# lớp phủ	# 道面漆	# top coats	상도 #회
+# lớp sơn lót kháng kiềm	# 道抗碱底漆	# coat(s) of alkali-resistant primer	내알칼리 프라이머 #회
+# lớp sơn phủ	# 道面漆	# finish coats	마감도장 #회
+trong nhà / ngoài nhà theo vị trí	按部位分室内/室外	interior / exterior by location	위치별 내부/외부
+# max ≤ #	# max ≤ #	# max ≤ #	# max ≤ #
+# mái văn phòng	# 办公屋面	# OFFICE ROOF	# 사무동 지붕
+# máy cắt uốn thép	# 台钢筋切断弯曲机	# bar cutting and bending machines	철근 절단·절곡기 #대
+# máy hàn	# 台电焊机	# welding machines	용접기 #대
+# máy trộn bê tông # lít	#1 台混凝土搅拌机 #2 升	#1 concrete mixers #2 litres	콘크리트 믹서 #1대 #2리터
+# máy trộn vữa # lít	#1 台砂浆搅拌机 #2 升	#1 mortar mixers #2 litres	모르타르 믹서 #1대 #2리터
+# máy xoa nền	# 台地面抹光机	# power trowels	바닥 미장기 #대
+# máy ép cọc robot	# 台静力压桩机	# hydraulic static pile driver(s)	자주식 말뚝압입기 #대
+# máy đào #	#1 台挖掘机 #2	#1 excavator(s) #2	굴착기 #1대 #2
+# máy đầm cóc	# 台冲击夯	# tamping rammers	래머 #대
+# máy ủi #	#1 台推土机 #2	#1 bulldozer(s) #2	불도저 #1대 #2
+# móng cọc	# 桩基础	# Pile foundations	# 말뚝기초
+# mặt móng	# 基础顶面	# TOP OF FOOTING	# 기초 상면
+mỗi đầu dầm mái và # chiều cao cột hai đầu	屋面梁每端及柱两端 # 柱高范围	each end of roof beam and # of column height at both ends	지붕보 각 단부 및 기둥 상하부 높이의 #
+# mỗi đầu dầm mái và # chiều cao cột hai đầu	屋面梁每端 #1，柱两端 #2 柱高	#1 each end of roof beam and #2 of column height at both ends	지붕보 각 단부 #1, 기둥 상하부 높이의 #2
+# neo #	# 锚栓 #	# anchor #	# 앵커 #
+# ngày làm việc	# 个工作日	# working days	작업일 #일
+# ngày lịch	# 个日历天	# calendar days	역일 #일
+# nhánh)	# 肢）	# legs)	#가닥)
+# nhánh	# 肢	# legs	#가닥
+# nền	# 地面	# FLOOR	# 바닥
+# nền nhà và công trình	# 建筑物和构筑物地基	# Foundation soils of buildings and structures	# 건축물 및 구조물 지반
+# ray	# 轨顶	# RAIL	# 레일
+# râu #	#1 根锚筋 #2	#1 dowels #2	정착철근 #1개 #2
+# sàn mái văn phòng	# 办公屋面板	# OFFICE ROOF SLAB	# 사무동 지붕 슬래브
+# sàn tầng #	#1 第 #2 层楼面	#1 FLOOR #2	#1 #2층 바닥
+# sàn tầng # văn phòng	#1 办公第 #2 层楼面	#1 OFFICE FLOOR #2	#1 사무동 #2층 바닥
+# sàn đến	# 到达楼面	# ARRIVAL FLOOR	# 도착층 바닥
+# sườn mỗi bên bụng	腹板每侧 # 道加劲肋	# stiffener(s) each side of web	웨브 양측 각 스티프너 #개
+# tb	# 平均	# avg	# 평균
+# tb ≤ #	# 平均 ≤ #	# avg ≤ #	# 평균 ≤ #
+# thanh	# 每根	# per bar	# 개당
+# thanh ngang thép tròn #	#1 根圆钢横杆 #2	#1 horizontal round bars #2	원형강 가로대 #1개 #2
+# thanh × # đầu × #	#1 根 × #2 端 × #3	#1 members × #2 ends × #3	부재 #1개 × #2단 × #3
+# theo cao độ #	#1 以标高 #2 为基准	#1 relative to level #2	#1 레벨 #2 기준
+# thép cổ móng	# 短柱纵筋	# pedestal bars	# 페데스탈 철근
+# thép gối	# 支座钢筋	# support bars	# 지점부 철근
+# thớ dưới	# 下部筋	# bottom bars	# 하부근
+# thớ trên	# 上部筋	# top bars	# 상부근
+# thớ trên chạy suốt	# 上部通长筋	# continuous top bars	# 상부 통장근
+# tính từ trục đầu	# 自首轴线起算	# measured from first grid line	# 첫 축선 기준
+# tại #	# 位于 #	# at #	# @ #
+tại đáy móng	基底处	at footing base	기초 저면
+# tại đáy móng	# 基底处	# at footing base	# 기초 저면
+# tải trọng và tác động	# 荷载与作用	# Loads and actions	# 하중 및 작용
+# tấm	# 块	# plates	#매
+# tầng	# 层	# storeys	#층
+# tầng #	# 第 # 层	# floor #	# #층
+# tầng # văn phòng	# 办公第 # 层	# office floor #	# 사무동 #층
+# tổ hợp (cơ bản ttgh # tiêu chuẩn ttgh ii) theo #	#1 个荷载组合（承载力极限状态基本组合 #2 正常使用极限状态标准组合），按 #3	#1 load combinations (ULS basic #2 SLS characteristic) per #3	하중조합 #1개 (극한한계상태 기본 #2 사용한계상태 표준), #3 기준
+# vai	# 牛腿	# BRACKET	# 브래킷
+# vai cột	# 柱牛腿	# COLUMN BRACKET	# 기둥 브래킷
+# và mặt đứng	# 及立面	# and elevation	# 및 입면
+# vận thăng #	#1 台施工升降机 #2	#1 material hoist(s) #2	건설용 리프트 #1대 #2
+# xe bồn bê tông	# 台混凝土搅拌运输车	# concrete truck mixers	레미콘 트럭 #대
+# xe lu #	#1 台压路机 #2	#1 roller(s) #2	롤러 #1대 #2
+# xe nâng người	# 台高空作业车	# aerial work platforms	고소작업차 #대
+# ô tô tự đổ #	#1 台自卸车 #2	#1 dump trucks #2	덤프트럭 #1대 #2
+# đai #	# 箍筋 #	# stirrups #	# 스터럽 #
+# đai ốc	# 个螺母	# nuts	너트 #개
+# điểm gối	# 个支座点	# support points	지지점 #개소
+# đáy móng	# 基底	# FOOTING BASE	# 기초 저면
+# đến # tải trọng thiết kế	#1 至设计荷载的 #2	#1 to #2 of design load	#1 ~ 설계하중의 #2
+# đỉnh cầu trục	# 吊车顶	# TOP OF CRANE	# 크레인 상단
+# đỉnh cột	# 柱顶	# TOP OF COLUMN	# 기둥 상단
+# đỉnh kèo	# 斜梁顶	# TOP OF RAFTER	# 지붕보 상단
+# đỉnh mái	# 屋脊	# ROOF RIDGE	# 지붕 최상단
+# đỉnh ray	# 轨顶	# TOP OF RAIL	# 레일 상단
+# đỉnh tường chắn mái văn phòng	# 办公女儿墙顶	# TOP OF OFFICE PARAPET	# 사무동 파라펫 상단
+# đỉnh tường xây	# 砌体墙顶	# TOP OF MASONRY WALL	# 조적벽 상단
+# ống #	#1 根管 #2	#1 pipes #2	파이프 #1개 #2
+# ống upvc #	#1 根 uPVC 管 #2	#1 uPVC pipes #2	uPVC관 #1개 #2
+#/khung × # khung	#1/榀 × #2 榀刚架	#1/frame × #2 frames	#1/프레임 × #2프레임
+#m#/đầu	#1M#2/端	#1M#2/end	#1M#2/단부
+#/đầu	#/端	#/end	#/단부
+ký, ghi rõ họ tên, đóng dấu	签字、写明姓名并盖章	signature, full name and stamp	서명, 성명, 날인
+sau kính ốp	幕墙玻璃后	behind glazing	외장유리 뒤
+tầng cao #	层高 #	storey height #	층고 #
+mỗi tiểu nam có vách chắn compact hai bên	每个小便器两侧设抗倍特隔板	compact panel screens on both sides of each urinal	소변기마다 양측 콤팩트 칸막이
+sàn wc thấp hơn sàn chung #	卫生间地面低于楼面 #	WC floor # below general floor	화장실 바닥 일반 바닥보다 # 낮음
+vách ngăn buồng vệ sinh compact hpl dày #	卫生间隔断为抗倍特板（HPL），厚 #	HPL compact WC partitions, # thick	화장실 칸막이 HPL 콤팩트 두께 #
+xí bệt có két	带水箱坐便器	close-coupled WC pans	양변기 (물탱크형)
+ốp gạch tường wc cao #	卫生间墙面砖高 #	WC wall tiling height #	화장실 벽 타일 높이 #
+an toàn	安全	Safety	안전
+an toàn trong thi công xây dựng	建筑施工安全	Safety in construction	건설공사 안전
+bao che trên	上部围护	Upper cladding	상부 외장
+biên #	边 #	Edge #	외측 #
+biên	边	Edge	외측
+biển báo công trình và biển báo an toàn	工程标牌及安全标志	Site signboard and safety signs	공사 안내판 및 안전표지
+biển lối vào từ trên cao	高位入口标识	High-level access sign	고층 진입구 표지
+biển mặt trong xem hình biển lối vào từ trên cao	内侧标识见高位入口标识图	For inner-face sign see high-level access sign detail	내측 표지는 고층 진입구 표지 그림 참조
+biện pháp	措施	Method	방법
+biện pháp thi công	施工方案	Construction method	시공계획
+biện pháp thi công các công việc chính	主要工程施工方法	Construction methods for main works	주요 공종 시공방법
+block bê tông dày #	混凝土砌块厚 #	Concrete block, # thick	콘크리트 블록 두께 #
+bo cạnh #	圆角 #	rounded edge #	모서리 라운드 #
+btct	钢筋混凝土	RC	철근콘크리트
+bu lông	螺栓	Bolts	볼트
+bu lông #	螺栓 #	Bolts #	볼트 #
+bu lông # cấp bền #	螺栓 #1，性能等级 #2	Bolts #1, grade #2	볼트 #1, 강도등급 #2
+bu lông bản bích xiết đủ lực theo quy định của nhà sản xuất	端板螺栓按厂家规定拧紧至规定预拉力	End-plate bolts tightened to full tension per manufacturer's specification	엔드플레이트 볼트는 제조사 규정에 따라 본조임
+bu lông chờ trên khung bê tông	混凝土框架上预埋螺栓	Cast-in bolts on concrete frame	콘크리트 골조 매입 볼트
+bu lông cấp bền #	螺栓性能等级 #	Bolts grade #	볼트 강도등급 #
+bu lông liên kết cấp bền #	连接螺栓性能等级 #	Connection bolts grade #	접합볼트 강도등급 #
+bu lông liên kết theo chi tiết	连接螺栓按详图	Connection bolts per details	접합볼트는 상세도에 따름
+liên kết chưa tính, kỹ sư kiểm tra	连接未计算，由工程师复核	connection not calculated, engineer to check	접합부 미계산, 엔지니어 확인
+bu lông neo	锚栓	Anchor bolts	앵커볼트
+bu lông neo chân cột #	柱脚锚栓 #	Column base anchor bolts #	주각 앵커볼트 #
+bu lông neo chân cột	柱脚锚栓	Column base anchor bolts	주각 앵커볼트
+bu lông neo cấp bền #	锚栓性能等级 #	Anchor bolts grade #	앵커볼트 강도등급 #
+bu lông neo cấp bền # (thép #) tính theo phản lực chân cột	锚栓性能等级 #1（钢材 #2），按柱脚反力计算	Anchor bolts grade #1 (steel #2), designed for column base reactions	앵커볼트 강도등급 #1 (강재 #2), 주각 반력으로 계산
+bu lông neo theo chi tiết chân cột	锚栓按柱脚详图	Anchor bolts per column base detail	앵커볼트는 주각 상세에 따름
+bu lông neo theo cấu tạo	锚栓按构造	Anchor bolts per nominal detailing	앵커볼트는 구조세칙에 따름
+bu lông neo theo thuyết minh tính toán chân cột	锚栓按柱脚计算书	Anchor bolts per column base calculation	앵커볼트는 주각 계산서에 따름
+bu lông neo đặt bằng khung định vị (dưỡng) trước khi đổ bê tông cổ móng	锚栓在浇筑短柱混凝土前用定位模板安装	Anchor bolts set with a template before casting the pedestal	앵커볼트는 페데스탈 타설 전 형판으로 설치
+bu lông xem bảng thống kê bu lông	螺栓见螺栓统计表	For bolts see bolt schedule	볼트는 볼트 집계표 참조
+bulông #	螺栓 #	Bolts #	볼트 #
+bulông cấp #	螺栓 # 级	Bolts grade #	볼트 등급 #
+buồng thang	楼梯间	Stairwell	계단실
+buộc tấm lợp	绑牢屋面板	Tie down roofing sheets	지붕판 결속
+bàn giao	移交	Handover	인계
+bàn giao công trình cùng hồ sơ hoàn công	工程连同竣工资料移交	Hand over the works together with as-built documents	준공도서와 함께 공사 인계
+bám theo cột tại các trục ghi trên mặt bằng	沿平面图所注轴线的柱布置	follow the columns on the grid lines shown on plan	평면도에 표시된 축선의 기둥을 따름
+báo cháy	火灾报警	Fire alarm	화재경보
+báo chỉ huy trưởng và chủ đầu tư	报告现场经理和业主	report to the site manager and the employer	현장소장과 발주자에게 보고
+báo giám sát và thiết kế xử lý	报监理和设计处理	report to supervisor and designer for resolution	감리와 설계자에게 보고하여 처리
+báo đơn vị thiết kế trước khi thi công	施工前通知设计单位	notify the designer before construction	시공 전 설계사에 통보
+báo động	报警	raise the alarm	경보 발령
+bãi vật tư	材料堆场	Material yard	자재 야적장
+bê tông	混凝土	Concrete	콘크리트
+bê tông #	混凝土 #	Concrete #	콘크리트 #
+bê tông bản thang	梯板混凝土	Stair slab concrete	계단 슬래브 콘크리트
+bê tông cột	柱混凝土	Column concrete	기둥 콘크리트
+bê tông cột các tầng	各层柱混凝土	Column concrete, all floors	각 층 기둥 콘크리트
+bê tông cột tầng #	第 # 层柱混凝土	Column concrete, floor #	#층 기둥 콘크리트
+bê tông dầm	梁混凝土	Beam concrete	보 콘크리트
+bê tông dầm các tầng	各层梁混凝土	Beam concrete, all floors	각 층 보 콘크리트
+bê tông dầm mái	屋面梁混凝土	Roof beam concrete	지붕보 콘크리트
+bê tông dầm tầng #	第 # 层梁混凝土	Beam concrete, floor #	#층 보 콘크리트
+bê tông giằng móng	基础梁混凝土	Ground beam concrete	기초보 콘크리트
+bê tông khung	框架混凝土	Frame concrete	골조 콘크리트
+bê tông lót	混凝土垫层	Blinding concrete	버림콘크리트
+bê tông lót # dày #	混凝土垫层 #1，厚 #2	Blinding concrete #1, #2 thick	버림콘크리트 #1 두께 #2
+bê tông lót móng	基础混凝土垫层	Footing blinding concrete	기초 버림콘크리트
+bê tông lót móng # dày #	基础混凝土垫层 #1，厚 #2	Footing blinding concrete #1, #2 thick	기초 버림콘크리트 #1 두께 #2
+bê tông lót đá # dày #	混凝土垫层（碎石 #1），厚 #2	Blinding concrete, aggregate #1, #2 thick	버림콘크리트 골재 #1 두께 #2
+bê tông lấp lòng đầu cọc	桩头填芯混凝土	Pile head core-fill concrete	말뚝머리 속채움 콘크리트
+bê tông móng	基础混凝土	Footing concrete	기초 콘크리트
+bê tông nền	地坪混凝土	Ground slab concrete	바닥 콘크리트
+bê tông nền # dày #	地坪混凝土 #1，厚 #2	Ground slab concrete #1, #2 thick	바닥 콘크리트 #1 두께 #2
+bê tông phải đủ cường độ thiết kế quy định mới lắp thép	混凝土达到设计规定强度后方可安装钢结构	Steel may be erected only after concrete reaches the strength specified by design	콘크리트가 설계 규정 강도에 도달한 후 철골 설치
+bê tông rơi quá # phải dùng ống mềm hoặc cửa đổ ở giữa thân	混凝土自由下落超过 # 时须用软管或在柱身中部开浇筑口	Where concrete drops more than #, use a flexible hose or a mid-height pour window	콘크리트 낙하고 # 초과 시 유연호스 또는 중간 타설구 사용
+bê tông sàn các tầng	各层楼板混凝土	Slab concrete, all floors	각 층 슬래브 콘크리트
+bê tông sàn tầng #	第 # 层楼板混凝土	Slab concrete, floor #	#층 슬래브 콘크리트
+bê tông sàn ≈ #	楼板混凝土 ≈ #	Slab concrete ≈ #	슬래브 콘크리트 ≈ #
+bê tông đủ cứng mới tháo ván khuôn và lấp đất từng lớp	混凝土硬化后方可拆模并分层回填	Strike formwork and backfill in layers only once concrete has hardened	콘크리트 경화 후 거푸집 해체 및 층별 되메우기
+bê tông ≈ #	混凝土 ≈ #	Concrete ≈ #	콘크리트 ≈ #
+bình dương	平阳省	Binh Duong	빈즈엉
+bình khí để riêng	气瓶单独存放	store gas cylinders separately	가스용기 별도 보관
+bóng số trên mặt đứng	立面图上的编号圈	Number bubbles on elevations	입면도의 번호 기호
+bôi chống dính trước khi lắp	安装前涂脱模剂	apply release agent before assembly	조립 전 박리제 도포
+bông thuỷ tinh tỷ trọng # dày #	玻璃棉，容重 #1，厚 #2	Glass wool, density #1, #2 thick	글라스울 밀도 #1 두께 #2
+bùn sét	淤泥质黏土	Mud	점토 슬러리
+băng	绷带	bandages	붕대
+bơm nước hố móng	基坑抽水	Pump water out of excavations	터파기 배수
+bước #	间距 #	Spacing #	간격 #
+bước cột	柱距	Column spacing	기둥 간격
+bả	腻子	Putty	퍼티
+bả matít	批腻子	Putty coat	퍼티 작업
+bản #	板 #	Plate #	판 #
+bản btct dày # đổ toàn khối với dầm	现浇钢筋混凝土板厚 #，与梁整体浇筑	RC slab # thick, cast monolithically with beams	RC 슬래브 두께 #, 보와 일체 타설
+bản btct dày # đổ trên tôn sàn	压型钢板上现浇钢筋混凝土板厚 #	RC slab # thick on metal deck	데크플레이트 위 RC 슬래브 두께 #
+bản bích	端板	End plate	엔드플레이트
+bản bích #	端板 #	End plate #	엔드플레이트 #
+bản bích dày #	端板厚 #	End plate # thick	엔드플레이트 두께 #
+bản bích thò trên	上部外伸端板	End plate extended at top	상부 돌출 엔드플레이트
+bản bích đầu phải	右端端板	Right end plate	우측 엔드플레이트
+bản bích đầu trái	左端端板	Left end plate	좌측 엔드플레이트
+bản chiếu nghỉ btct dày #	钢筋混凝土休息平台板厚 #	RC landing slab # thick	RC 계단참 슬래브 두께 #
+bản cánh	翼缘板	Flange plate	플랜지판
+bản mã	节点板	Gusset plate	거싯플레이트
+bản mã #	节点板 #	Gusset plate #	거싯플레이트 #
+bản mã # hàn bụng dầm chính	节点板 # 焊于主梁腹板	Plate # welded to main beam web	연결판 # 큰보 웨브 용접
+bản mã # hàn bụng dầm chính #	节点板 #1 焊于主梁腹板 #2	Plate #1 welded to main beam web #2	연결판 #1 큰보 웨브 용접 #2
+bản mã # hàn limông	节点板 # 焊于梯梁	Plate # welded to stringer	연결판 # 계단옆판 용접
+bản mã # hàn vào cánh cột #	节点板 #1 焊于柱翼缘 #2	Plate #1 welded to column flange #2	연결판 #1 기둥 플랜지 용접 #2
+bản mã chân trụ #	立柱底板 #	Post base plate #	지주 베이스판 #
+bản mã chôn sẵn #	预埋板 #	Embedded plate #	매입 철판 #
+bản mã cột	柱节点板	Column plate	기둥 연결판
+bản mã giằng cột	柱间支撑节点板	Column bracing gusset	기둥 가새 거싯
+bản mã hàn góc #	节点板角焊缝 #	Gusset plate fillet weld #	거싯플레이트 필릿용접 #
+bản mã xà gồ	檩托板	Purlin cleat	중도리 클리트
+bản mã đầu limông #	梯梁端板 #	Stringer end plate #	계단옆판 단부판 #
+bản thang btct	钢筋混凝土梯板	RC stair slab	RC 계단 슬래브
+bản thang btct # (≥ #)	钢筋混凝土梯板 #1（≥ #2）	RC stair slab #1 (≥ #2)	RC 계단 슬래브 #1 (≥ #2)
+bản thang btct #	钢筋混凝土梯板 #	RC stair slab #	RC 계단 슬래브 #
+bản thang btct dày #	钢筋混凝土梯板厚 #	RC stair slab # thick	RC 계단 슬래브 두께 #
+bản vẽ gia công	加工图	Shop drawings	제작도
+bản vẽ kiến trúc đọc cùng bản vẽ kết cấu	建筑图应与结构图配合阅读	Architectural drawings to be read with structural drawings	건축도면은 구조도면과 함께 검토
+bản vẽ kết cấu đọc cùng bản vẽ kiến trúc	结构图应与建筑图配合阅读	Structural drawings to be read with architectural drawings	구조도면은 건축도면과 함께 검토
+bản vẽ mặt bằng thi công	施工总平面图	Construction site layout drawing	시공 배치도
+bản vẽ sinh tự động từ mô hình công trình	图纸由工程模型自动生成	Drawings generated automatically from the building model	도면은 건물 모델에서 자동 생성
+bản vẽ số	图号	Drawing No.	도면번호
+bản đầu cột	柱顶板	Column cap plate	기둥 상부판
+bản đậy đầu cột	柱顶封板	Column cap plate	기둥 덮개판
+bản đế	柱脚底板	Base plate	베이스플레이트
+bản đế #	底板 #	Base plate #	베이스플레이트 #
+bản đệm	垫板	Packing plate	받침판
+bảng bu lông	螺栓表	Bolt schedule	볼트표
+bảng bu lông cấu kiện	构件螺栓表	Member bolt schedule	부재 볼트표
+bảng bu lông hệ giằng	支撑系统螺栓表	Bracing bolt schedule	가새 볼트표
+toàn công trình	全工程	whole project	전체 건물
+bảng chi tiết #	零件表 #	Parts list #	부품표 #
+bảng chi tiết # … #	零件表 #1 … #2	Parts list #1 … #2	부품표 #1 … #2
+bảng cấu kiện khung #	刚架构件表 #	Frame # member schedule	프레임 # 부재표
+bảng cấu tạo	构造表	Build-up schedule	구성표
+bảng ký hiệu cột	柱编号表	Column mark schedule	기둥 기호표
+bảng thanh khung #	刚架杆件表 #	Frame # member table	프레임 # 부재표
+bảng thống kê thép hình	型钢统计表	Steel section schedule	형강 집계표
+bảng tiến độ	进度表	Programme table	공정표
+bảng tiết diện đã chọn trên tờ này là tóm tắt	本图选定截面表仅为摘要	The table of selected sections on this sheet is a summary	본 도면의 선정 단면표는 요약임
+bảo dưỡng	养护	Curing	양생
+bảo dưỡng ẩm	保湿养护	Moist curing	습윤양생
+bậc	踏步	Step	디딤판
+bậc thang	楼梯踏步	Stair steps	계단 디딤판
+bậc thép	钢踏步	Steel treads	철제 디딤판
+bậc thép chống trượt	防滑钢踏步	Anti-slip steel treads	미끄럼방지 철제 디딤판
+bậc thép tấm chống trượt (tấm nhám) dày # gấp mép	防滑花纹钢板踏步厚 #，折边	Chequered plate treads # thick, folded edges	체크플레이트 디딤판 두께 #, 단부 절곡
+bậc thép tấm chống trượt (tấm nhám) dày # gấp mép #	防滑花纹钢板踏步厚 #1，折边 #2	Chequered plate treads #1 thick, folded edge #2	체크플레이트 디딤판 두께 #1, 단부 절곡 #2
+bậc thép tấm chống trượt dày #	防滑钢板踏步厚 #	Anti-slip steel plate treads # thick	미끄럼방지 강판 디딤판 두께 #
+bậc xây gạch đặc	实心砖砌踏步	Solid brick steps	시멘트벽돌 디딤판
+bậc xây gạch đặc vxm #	实心砖砌踏步，水泥砂浆 #	Solid brick steps, cement mortar #	시멘트벽돌 디딤판, 시멘트모르타르 #
+bậc xây gạch đặc vữa xi măng # trên bản thang	梯板上砌实心砖踏步，水泥砂浆 #	Solid brick steps in cement mortar # on stair slab	계단 슬래브 위 벽돌 디딤판, 시멘트모르타르 #
+bậc điển hình	典型踏步	Typical step	표준 디딤판
+bật mực tim cột từ mốc gửi	由引测点弹柱中心线	Snap column centre lines from reference points	기준점에서 기둥 중심선 먹매김
+bậu #	窗台 #	Sill #	창대 #
+bắc	北	North	북
+bắc ninh	北宁省	Bac Ninh	박닌
+bắt # bulông # vào công-xôn	用 #1 个螺栓 #2 固定于悬臂托架	fixed to bracket with #1 bolts #2	브래킷에 볼트 #1개 #2 고정
+bắt vít tự khoan	打自攻螺钉	Fix with self-drilling screws	셀프드릴링 스크류 고정
+bắt đầu	开始	Start	시작
+bắt đầu cột bằng bu lông neo #	柱顶用锚栓 # 固定	Fixed to column top with anchor bolts #	기둥 상부 앵커볼트 # 고정
+theo mẫu, xem bản vẽ kết cấu	按样式，见结构图	typical, see structural drawings	표준형, 구조도면 참조
+bắt đầu từ khoang có giằng (nhà có # khoang giằng)	从有支撑的开间开始（本建筑有 # 个支撑开间）	Start from a braced bay (the building has # braced bays)	가새 구간부터 시작 (가새 구간 #개소)
+bẻ móc #	弯钩 #	Hook #	갈고리 #
+bẻ xuống gối	弯入支座	bent down into support	지점부로 절곡
+bề mặt bê tông sau tháo	拆模后混凝土表面	Concrete surface after striking	탈형 후 콘크리트 표면
+bề rộng mặt bậc #	踏面宽 #	Tread width #	디딤판 너비 #
+bề rộng vế	梯段宽	Flight width	계단 폭
+bề rộng vế ≥ #	梯段宽 ≥ #	Flight width ≥ #	계단 폭 ≥ #
+bề rộng vế ≥ # tham khảo #	梯段宽 ≥ #1，参考 #2	Flight width ≥ #1, ref. #2	계단 폭 ≥ #1, 참고 #2
+mục #, đường thoát nạn	第 # 条，疏散通道	clause #, escape routes	#항, 피난로
+bệnh viện	医院	hospital	병원
+bị cắt	剖切	cut	절단면
+bọc ren bu lông	保护螺栓螺纹	Protect bolt threads	볼트 나사부 보호
+bố trí # hàng khi bước cột ≤ #	柱距 ≤ #2 时设 #1 排	Provide #1 rows where column spacing ≤ #2	기둥 간격 ≤ #2일 때 #1열 배치
+bố trí phương tiện phòng cháy	配置消防器材	Provide firefighting equipment	소화장비 배치
+bộ	套	Set	조
+bộ = bu lông	套 = 螺栓	set = bolt	조 = 볼트
+bộ bản vẽ kiến trúc	建筑施工图	Architectural drawing set	건축 도면집
+bộ bản vẽ kết cấu	结构施工图	Structural drawing set	구조 도면집
+bộ máy công trường	现场组织机构	Site organisation	현장 조직
+bộ máy và trách nhiệm	机构与职责	Organisation and responsibilities	조직 및 책임
+bộ phận	部位	Component	부위
+bụng	腹板	Web	웨브
+bụng #	腹板 #	Web #	웨브 #
+bụng cột	柱腹板	Column web	기둥 웨브
+bụng tự động hai phía	腹板双面自动焊	web automatically welded both sides	웨브 양면 자동용접
+bụng vai	牛腿腹板	Bracket web	브래킷 웨브
+bụng vát #	变高腹板 #	Tapered web #	변단면 웨브 #
+c-<trục> cột	C-<轴线> 柱	C-<grid> column	C-<축> 기둥
+k-<trục>-<trục>.n đoạn kèo thứ # kể từ trái	K-<轴线>-<轴线>.n 自左起第 # 段斜梁	K-<grid>-<grid>.n rafter segment no. # from the left	K-<축>-<축>.n 좌측부터 #번째 지붕보 구간
+cao #	高 #	Height #	높이 #
+cao # vát còn #	高 #1 渐变至 #2	Height #1 tapered to #2	높이 #1에서 #2로 변단면
+cao lá chớp #	百叶高 #	Louvre height #	루버 높이 #
+cao độ	标高	Level	레벨
+cao độ #	标高 #	Level #	레벨 #
+cao độ # lấy bằng cao độ nền hoàn thiện trong nhà xưởng	标高 # 取为车间室内完成地面标高	Level # is the finished floor level inside the workshop	레벨 #은 공장 내부 마감바닥 레벨
+cao độ bậu	窗台标高	Sill level	창대 레벨
+cao độ ghi bằng #	标高单位为 #	Levels are in #	레벨 단위 #
+cao độ mặt bậc	踏步面标高	Tread level	디딤판 레벨
+cao độ mặt móng	基础顶标高	Top of footing level	기초 상면 레벨
+cao độ thực tế ngoài hiện trường theo hồ sơ san nền được duyệt	现场实际标高按批准的场地平整图	Actual site levels per approved site grading documents	현장 실제 레벨은 승인된 정지 도서에 따름
+cao độ tính bằng mét #	标高以米计 #	Levels in metres #	레벨 단위 m #
+cao độ đáy móng	基底标高	Footing base level	기초 저면 레벨
+cao độ đầu bu lông #	螺栓顶标高 #	Bolt top level #	볼트 상단 레벨 #
+cao độ đỉnh cột	柱顶标高	Top of column level	기둥 상단 레벨
+che chắn tia lửa	遮挡焊接火花	screen off sparks	불꽃 비산 차단
+che chắn và kiểm tra lại định kỳ	防护并定期复查	protect and recheck periodically	방호 및 정기 재점검
+che phần vừa đổ	遮盖刚浇筑部分	cover freshly placed concrete	타설 직후 부위 덮기
+che phủ sàn	覆盖地面	protect the floor	바닥 보양
+chi tiết #	详图 #	Detail #	상세 #
+chi tiết	详图	Detail	상세
+chi tiết bao che mái	屋面围护详图	Roof cladding details	지붕 외장 상세
+chi tiết cấu kiện #	构件详图 #	Member detail #	부재 상세 #
+chi tiết cấu kiện # … #	构件详图 #1 … #2	Member details #1 … #2	부재 상세 #1 … #2
+chi tiết cấu tạo nền tại chân tường	墙脚地面构造详图	Floor build-up detail at wall base	벽 하부 바닥 구성 상세
+chi tiết cầu thang #	楼梯详图 #	Stair # details	계단 # 상세
+chi tiết cửa	门窗详图	Door and window details	창호 상세
+chi tiết cửa (mặt đứng)	门窗详图（立面）	Door and window details (elevations)	창호 상세 (입면)
+chi tiết cửa (mặt đứng) (phần #)	门窗详图（立面）（第 # 部分）	Door and window details (elevations) (part #)	창호 상세 (입면) (부분 #)
+chi tiết liên kết	连接详图	Connection details	접합 상세
+chi tiết liên kết phóng to	连接放大详图	Enlarged connection detail	접합 확대 상세
+chi tiết máng nước	天沟详图	Gutter detail	거터 상세
+chi tiết móng	基础详图	Footing details	기초 상세
+chi tiết nẹp đầu hồi	山墙收边详图	Gable trim detail	박공 마감재 상세
+chi tiết thép btct	钢筋混凝土配筋详图	RC reinforcement details	RC 배근 상세
+chi tiết tiếp giáp tường gạch và panel	砖墙与夹芯板交接详图	Brick wall to panel junction detail	벽돌벽·패널 접합 상세
+chi tiết tiếp giáp tường gạch và tôn	砖墙与彩钢板交接详图	Brick wall to metal sheet junction detail	벽돌벽·골강판 접합 상세
+chi tiết từng loại móng	各类基础详图	Details of each footing type	기초 종류별 상세
+{1} chi tiết và ký trước khi phát hành	{1}详图并在发布前签字	{1} the details and sign before issue	{1} 상세 확인 후 발행 전 서명
+chi tiết và ký trước khi phát hành	详图并在发布前签字	details and sign before issue	상세 확인 및 발행 전 서명
+chia dải để đổ	分条浇筑	Cast in strips	구획 분할 타설
+chiếu nghỉ	休息平台	Landing	계단참
+chiếu tới	到达平台	Arrival landing	도착참
+chiều cao bậc #	踏步高 #	Riser height #	단높이 #
+chiều cao bậc chia đều theo chiều cao tầng	踏步高按层高均分	Risers equally divided over storey height	단높이는 층고를 등분
+chiều cao lan can	栏杆高度	Railing height	난간 높이
+chiều cao một vế	单跑梯段高度	Height of one flight	한 계단 구간 높이
+chiều cao rơi tự do không quá #	自由下落高度不超过 #	free fall height not more than #	자유낙하고 # 이하
+chiều cao thông thuỷ ≥ #	净高 ≥ #	Headroom ≥ #	유효높이 ≥ #
+chiều cao tường trong nhà	室内墙高	Interior wall height	내벽 높이
+chiều cao đường hàn góc tối thiểu # nếu không ghi	未注明时角焊缝焊脚尺寸不小于 #	Minimum fillet weld size # unless noted	별도 표기 없는 한 필릿용접 최소 크기 #
+chiều dài cấu kiện đo theo mặt trên	构件长度沿上表面量取	Member length measured along top face	부재 길이는 상면 기준
+chiều dài cấu kiện đo theo mặt trên kèo	构件长度沿斜梁上表面量取	Member length measured along top face of rafter	부재 길이는 지붕보 상면 기준
+chiều dài nối cốt thép	钢筋搭接长度	Rebar lap length	철근 이음길이
+chiều dài thanh gồm đoạn neo	钢筋长度含锚固段	Bar length includes anchorage	철근 길이는 정착길이 포함
+chiều dài theo hình học mô hình kết cấu	长度按结构模型几何尺寸	Lengths per structural model geometry	길이는 구조모델 형상 기준
+tim cấu kiện	构件中心线	member centre line	부재 중심선
+chiều dày	厚度	Thickness	두께
+chiều dày màng sơn và chống cháy theo yêu cầu pccc của công trình	漆膜厚度及防火涂层按工程消防要求	Paint film thickness and fireproofing per project fire protection requirements	도막 두께 및 내화피복은 건물 소방 요구사항에 따름
+chiều dày sơn	漆膜厚度	Paint thickness	도막 두께
+chiều dày thành	壁厚	wall thickness	벽 두께
+chiều sâu chiếu nghỉ	休息平台深度	Landing depth	계단참 깊이
+chiều sâu lấp và lồng thép theo bản vẽ kết cấu	填芯深度及钢筋笼按结构图	fill depth and rebar cage per structural drawings	속채움 깊이와 철근망은 구조도면에 따름
+chuẩn bị	准备工作	Preparation	준비
+chuẩn bị máy	设备准备	Equipment preparation	장비 준비
+chân	脚部	base	하부
+chân bẻ #	底部弯折 #	Bottom bend #	하단 절곡 #
+chân cẩu kê tấm lót	吊车支腿垫板	crane outriggers on pads	크레인 아우트리거 받침판 설치
+chân cột	柱脚	Column base	주각
+chân cột #	柱脚 #	Column base #	주각 #
+chân cột (bản đế, bu lông neo, sườn, đường hàn) đã tính theo phản lực	柱脚（底板、锚栓、加劲肋、焊缝）已按反力计算	Column bases (base plate, anchor bolts, stiffeners, welds) designed for reactions	주각 (베이스플레이트, 앵커볼트, 스티프너, 용접)은 반력으로 계산 완료
+chân cột biên #	边柱柱脚 #	Edge column base #	외측기둥 주각 #
+chân cột giữa #	中柱柱脚 #	Interior column base #	중간기둥 주각 #
+chân cột hồi #	山墙柱柱脚 #	Gable column base #	박공기둥 주각 #
+chân cột khớp	铰接柱脚	Pinned column base	핀 주각
+khung thép không cầu trục: chân cột khớp, kèo liên kết cứng với cột	无吊车钢刚架：柱脚铰接，斜梁与柱刚接	steel frame without crane: pinned bases, rafters rigidly connected to columns	크레인 없는 철골: 주각 핀, 지붕보·기둥 강접합
+chân cột ngàm	刚接柱脚	Fixed column base	고정 주각
+cột đổ liền cổ móng	柱与短柱整体浇筑	column cast monolithically with pedestal	기둥·페데스탈 일체 타설
+khung btct: cột ngàm vào móng	钢筋混凝土框架：柱固接于基础	RC frame: columns fixed to footings	RC 골조: 기둥 기초 고정
+khung thép có cầu trục: chân cột ngàm để hạn chế chuyển vị ngang tại ray	有吊车钢刚架：柱脚刚接以限制轨道处侧移	steel frame with crane: fixed bases to limit lateral displacement at rail	크레인 있는 철골: 레일부 횡변위 제한을 위해 주각 고정
+khung thép nhiều tầng: chân cột ngàm, dầm sàn liên kết cứng với cột (khung chịu tải ngang)	多层钢框架：柱脚刚接，楼面梁与柱刚接（框架抗侧力）	multi-storey steel frame: fixed bases, floor beams rigidly connected to columns (frame resists lateral loads)	다층 철골: 주각 고정, 바닥보·기둥 강접합 (골조가 횡력 부담)
+chân cột ngàm để hạn chế chuyển vị ngang tại ray	柱脚刚接以限制轨道处侧移	Fixed column bases to limit lateral displacement at rail	레일부 횡변위 제한을 위해 주각 고정
+chân dầm bắt bản đế	梁脚固定于底板	beam foot fixed to base plate	보 하단 베이스판 고정
+chân inox cách sàn #	不锈钢支脚离地 #	stainless steel feet # above floor	스테인리스 다리 바닥에서 #
+chân limông bắt bản đế	梯梁脚固定于底板	stringer foot fixed to base plate	계단옆판 하단 베이스판 고정
+chân thang	楼梯起步	Stair foot	계단 하부
+chân thang #	楼梯起步 #	Stair foot #	계단 하부 #
+chân trụ bắt bản mã #	立柱脚固定于节点板 #	post foot fixed to plate #	지주 하단 연결판 # 고정
+chân trụ lan can	栏杆立柱脚	Railing post base	난간 지주 하단
+chèn kín khe	缝隙填塞密实	fill gaps tightly	틈새 밀실 충전
+chèn kín lỗ xuyên tường	封堵穿墙孔洞	seal wall penetrations	벽 관통부 밀폐
+chìa khoá và phiếu bảo hành	钥匙和保修单	keys and warranty certificates	열쇠 및 보증서
+chôn #	埋深 #	Embedment #	매입 #
+chưa có bảng lớp đất	尚无土层表	No soil layer table yet	토층표 없음
+chưa kể bản mã	未计节点板	excluding gusset plates	거싯플레이트 제외
+chưa kể bộ máy quản lý và người làm tại nhà máy	未计管理人员及工厂人员	excluding management staff and factory workers	관리 인원 및 공장 인원 제외
+chưa nghiệm thu thì không làm việc che khuất	未验收不得进行隐蔽施工	do not cover up work before acceptance	검측 전 은폐 작업 금지
+chưa nhập địa chất	未输入地质资料	Soil data not entered	지반 자료 미입력
+chưa so với bản in	未与印刷版核对	not checked against printed version	인쇄본 대조 전
+chưa xác nhận được quyết định công bố	尚未确认公布决定	promulgation decision not confirmed	공포 결정 미확인
+chạy thiết kế (nhaxuong hosokc) để thay bằng cốt thép tính toán	运行结构设计（nhaxuong hosokc）以替换为计算配筋	run the design (nhaxuong hosokc) to replace with calculated reinforcement	구조설계(nhaxuong hosokc) 실행 시 계산 배근으로 대체
+chạy thử	试运行	Commissioning	시운전
+chạy thử máy ở # đến # tải trước khi ép	压桩前在 #1 至 #2 荷载下试运转	test-run the machine at #1 to #2 load before jacking	압입 전 #1 ~ #2 하중으로 장비 시운전
+chạy thử toàn bộ hệ thống	全系统试运行	Commission the whole system	전체 시스템 시운전
+chạy thử từng hệ	各系统试运行	Commission each system	계통별 시운전
+chậm một ngày thì cả công trình chậm một ngày	延误一天则整个工程延误一天	a one-day delay delays the whole project by one day	하루 지연 시 전체 공사가 하루 지연
+chậu giặt (lau sàn)	拖布池	Mop sink	청소용 싱크
+chặn cuối ray	轨道端部车挡	Rail end stop	레일 끝막이
+chặn cuối ray # hàn trên cánh dầm cầu trục ở hai đầu mỗi ray	轨道车挡 # 焊于每条轨道两端吊车梁翼缘上	Rail end stops # welded on crane beam flange at both ends of each rail	레일 끝막이 #, 각 레일 양단 크레인거더 플랜지에 용접
+khối # tổ hợp	组合块 #	built-up block #	조립 블록 #
+chế độ trung bình	中级工作制	medium duty	중급 사용등급
+chỉ hoàn thiện khu vực đã hết dột	仅在不漏雨的区域进行装修	carry out finishing only in leak-free areas	누수 없는 구역만 마감 시공
+chỉ huy trưởng	现场经理	Site manager	현장소장
+chỉ huy trưởng ưu tiên người	现场经理优先保障人员	site manager puts people first	현장소장은 인명 우선
+chỉ tháo cây chống khi mẫu bê tông đạt cường độ thiết kế quy định	混凝土试块达到设计规定强度后方可拆除支撑	Remove props only when test specimens reach the strength specified by design	공시체가 설계 규정 강도에 도달한 후 동바리 해체
+chỉ thợ điện được sửa	仅电工可维修	only electricians may repair	전기공만 수리 가능
+chỉnh thẳng theo dây	按线校直	align to string line	실에 맞춰 직선 조정
+chỉnh thẳng đứng	校正垂直度	plumb	수직 조정
+chỉnh thẳng đứng bằng dây dọi hoặc máy	用线锤或仪器校正垂直度	plumb with plumb line or instrument	다림추 또는 측량기로 수직 조정
+chịu trách nhiệm về chất lượng	对质量负责	responsible for quality	품질 책임
+chọn # ống upvc #	选用 #1 根 uPVC 管 #2	select #1 uPVC pipes #2	uPVC관 #1개 #2 선정
+chống bốn phía	四面支撑	brace on four sides	네 방향 지지
+chống chắc	支撑牢固	brace firmly	견고하게 지지
+chống thấm khu vệ sinh	卫生间防水	Waterproofing of toilet areas	화장실 방수
+chống thấm sàn và chân tường cao #	地面及墙脚防水，高 #	waterproof floor and wall base up to #	바닥 및 벽 하부 방수 높이 #
+chống tạm hoặc néo cáp	临时支撑或拉缆风绳	temporary props or guy cables	가설 지지 또는 와이어 고정
+chốt chịu cắt #	抗剪键 #	Shear key #	전단키 #
+chốt chịu cắt	抗剪键	Shear key	전단키
+chốt chịu cắt dưới bản đế	底板下抗剪键	Shear key under base plate	베이스플레이트 하부 전단키
+chỗ chồng mí bơm keo theo hướng dẫn của nhà sản xuất	搭接处按厂家说明打胶	seal laps per manufacturer's instructions	겹침부는 제조사 지침에 따라 실링
+chỗ nghỉ	休息处	rest area	휴게 장소
+chớp nóc gió	屋脊通风百叶	Ridge vent louvres	지붕 환기 루버
+chờ mối hàn nguội rồi ép tiếp với tốc độ không quá #	待焊缝冷却后继续压桩，速度不超过 #	let the weld cool, then continue jacking at no more than #	용접부 냉각 후 # 이하 속도로 압입 계속
+chờ từ móng	基础预留筋	starter bars from footing	기초 대기철근
+chở đất thừa	余土外运	haul away surplus soil	잔토 운반
+chủ nhiệm	项目负责人	Project lead	총괄책임
+chủ trì	专业负责人	Lead designer	분야책임
+chủ đầu tư	建设单位	Employer	발주자
+chủ đầu tư duyệt mẫu trước khi đặt hàng	订货前样品经业主批准	samples approved by the employer before ordering	발주 전 견본 발주자 승인
+chứng chỉ	证书	Certificate	증명서
+chứng chỉ từng lô	每批合格证	certificate for each batch	로트별 증명서
+chứng chỉ xuất xưởng	出厂合格证	mill certificate	공장 출하 증명서
+chừa cửa vệ sinh ở chân	底部留清扫口	leave a clean-out opening at the base	하부 청소구 확보
+chừa hốc chèn vữa	预留灌浆槽	leave a grout pocket	그라우트 홈 확보
+chừa lỗ và đặt ống chờ trước khi đổ bê tông	浇筑混凝土前预留孔洞并预埋套管	form openings and set sleeves before concreting	타설 전 개구부 및 슬리브 설치
+chừa vùng hàn tại công trường	预留现场焊接区	leave site-weld zones unpainted	현장용접부 도장 제외
+chữ logo	标志字	Logo lettering	로고 문자
+chữ đỏ cao tối thiểu #	红字高度不小于 #	red letters at least # high	적색 글자 높이 # 이상
+chữa cháy	灭火	Firefighting	소화
+chữa cháy ban đầu	初期灭火	initial firefighting	초기 소화
+chữa cháy và cứu nạn	灭火与救援	firefighting and rescue	소화 및 구조
+cuối	末端	end	끝
+cuối nách khung	刚架加腋末端	End of frame haunch	프레임 헌치 끝
+các giai đoạn gối đầu nhau nên tổng số ngày của bảng lớn hơn thời gian thi công chung	各阶段相互搭接，故表中天数之和大于总工期	Stages overlap, so the days in the table add up to more than the overall duration	각 단계가 중첩되므로 표의 일수 합계는 전체 공기보다 큼
+các liên kết còn lại là sơ bộ theo cấu tạo	其余连接为初步构造	Remaining connections are preliminary, detailed by rule	나머지 접합은 구조세칙에 따른 예비 상세
+chưa tính liên kết	连接未计算	connections not calculated	접합 미계산
+các tổ không cùng đông nhất một ngày nên số này nhỏ hơn tổng của bảng	各班组高峰不在同一天，故该数小于表中总和	Crews do not peak on the same day, so this number is less than the table total	각 작업조의 최대 인원일이 달라 이 수는 표 합계보다 작음
+cách kiểm tra	检查方法	Inspection method	검사 방법
+cách nhau ≤ #	间距 ≤ #	spaced ≤ #	간격 ≤ #
+cách nhiệt	保温隔热	Insulation	단열
+cách trục định vị # ghi trong bảng thông số	距定位轴线 # 见参数表	distance # from grid line is given in the parameter table	축선으로부터 거리 #은 제원표 참조
+cách ≤ #	间距 ≤ #	spacing ≤ #	간격 ≤ #
+cán bộ an toàn	安全员	Safety officer	안전관리자
+cán phẳng theo cao độ	按标高刮平	screed to level	레벨에 맞춰 평탄 작업
+cánh #	翼缘 #	Flange #	플랜지 #
+hàn tự động	自动焊	automatic welding	자동용접
+cánh cột phía phải	柱右侧翼缘	Right column flange	기둥 우측 플랜지
+cánh cột phía trái	柱左侧翼缘	Left column flange	기둥 좌측 플랜지
+cánh cột vát mép	柱翼缘坡口	Column flange bevelled	기둥 플랜지 개선
+cánh dưới	下翼缘	Bottom flange	하부 플랜지
+cánh mở được từ trong và ngoài	可从内外开启的门扇	leaf openable from inside and outside	안팎에서 열리는 문짝
+cánh trên	上翼缘	Top flange	상부 플랜지
+cánh trên kèo #	斜梁上翼缘 #	Rafter top flange #	지붕보 상부 플랜지 #
+cánh trên vai	牛腿上翼缘	Bracket top flange	브래킷 상부 플랜지
+cánh vát mép	翼缘坡口	Flange bevelled	플랜지 개선
+cáp không nằm trong nước	电缆不得浸水	cables must not lie in water	케이블 침수 금지
+cát tôn nền tưới nước đầm kỹ	回填砂洒水夯实	Sand fill, watered and well compacted	성토 모래 살수 다짐
+cát đắp đầm chặt # từng lớp #	填砂分层夯实 #1，每层 #2	Sand fill compacted to #1 in layers #2	모래 성토 다짐도 #1, 층두께 #2
+cân cao độ và khoảng cách hai ray trước khi cố định	固定前校正两轨标高及轨距	Level and gauge both rails before fixing	고정 전 양 레일 레벨 및 간격 조정
+câu mạch và neo vào cột	错缝砌筑并与柱拉结	bond and tie to columns	막힌줄눈 쌓기 및 기둥에 정착
+cây chống	支撑	Props	동바리
+cây chống (bộ)	支撑（套）	Props (sets)	동바리 (조)
+cây chống dầm sàn mái	屋面梁板支撑	Props for roof beams and slab	지붕 보·슬래브 동바리
+cây chống dầm sàn tầng #	第 # 层梁板支撑	Props for floor # beams and slab	#층 보·슬래브 동바리
+cây xanh	绿化	Landscaping	조경
+còi lùi	倒车警报	reversing alarm	후진 경보기
+có	有	yes	있음
+có biện pháp sửa được duyệt và nghiệm thu lại	有经批准的整改措施并重新验收	have an approved repair method and re-inspect	승인된 보수방법 적용 및 재검측
+có bình chữa cháy ở kho	仓库配灭火器	fire extinguishers in the store	창고에 소화기 비치
+có bản soát xét năm #	有 # 年修订版	revised edition # exists	#년 개정판 있음
+có bản tính	有计算书	calculation provided	계산서 첨부
+có chốt chịu cắt	设抗剪键	with shear key	전단키 있음
+có cầu trục	有吊车	with crane	크레인 있음
+có dự thảo soát xét năm #	有 # 年修订草案	draft revision # exists	#년 개정안 있음
+có gioăng	带密封条	with gasket	가스켓 포함
+có giảm chấn cao su	带橡胶缓冲	with rubber buffer	고무 완충재 포함
+có người ra tín hiệu	有信号指挥员	with a signaller	신호수 배치
+có người trực bình chữa cháy và kiểm tra lại sau khi nghỉ	有人持灭火器值守，停工后复查	have a fire watch with extinguisher and recheck after stopping	소화기 감시인 배치 및 작업 종료 후 재확인
+có quyền cho dừng việc khi mất an toàn	有权在不安全时停工	authorised to stop unsafe work	불안전 시 작업중지 권한 보유
+có thang lên xuống	设上下爬梯	provide access ladders	승강 사다리 설치
+có tấm kê và giằng hai phương	设垫板和双向拉杆	with sole plates and two-way bracing	받침판 및 양방향 가새 설치
+có ô lật	带上悬窗	with top-hung panel	젖힘창 포함
+công an	公安	police	경찰
+công năng	功能	Function	용도
+công suất	功率	Capacity	용량
+công trình	工程	Project	공사명
+công ty cp mẫu hai	样例二股份公司	Sample Two JSC	샘플투 주식회사
+công ty tnhh mẫu ba	样例三有限公司	Sample Three Co., Ltd.	샘플쓰리 유한회사
+công ty tnhh mẫu một	样例一有限公司	Sample One Co., Ltd.	샘플원 유한회사
+công tác hoàn thiện trong xây dựng	建筑装饰装修工程	Finishing works in construction	건축 마감공사
+công tác đất	土方工程	Earthworks	토공사
+công việc	工作项目	Activity	작업
+công xôn #	悬臂托架 #	Bracket #	브래킷 #
+công-xôn # hàn vào dầm xương cá	悬臂托架 # 焊于鱼骨梁	Bracket # welded to spine beam	브래킷 # 중앙보에 용접
+công-xôn đỡ bậc thép góc # hàn hai phía	角钢踏步托架 #，双面焊	Angle tread bracket # welded both sides	앵글 디딤판 브래킷 # 양면 용접
+cùng số với dự toán và tệp tiến độ xuất từ phần mềm	与软件导出的预算和进度文件数据一致	same figures as the estimate and programme files exported by the software	프로그램에서 출력한 내역 및 공정표와 동일한 수치
+căn chỉnh	校正	alignment	조정
+căn chỉnh toàn khung	整体刚架校正	align the whole frame	전체 골조 조정
+căn cứ	依据	Basis	근거
+căn cứ lập biện pháp	编制依据	Basis of the method statement	작성 근거
+căn cứ số ống	落水管数量依据	Basis for number of pipes	홈통 개수 산정 근거
+căn thẳng	调直	align	직선 조정
+căng bằng tăng đơ giữa thanh	用杆中花篮螺栓张紧	tensioned with mid-length turnbuckle	중간 턴버클로 긴장
+căng dây cứu sinh trước khi người lên mái	人员上屋面前先拉设生命线	rig lifelines before anyone goes on the roof	지붕 작업 전 생명줄 설치
+căng dây cứu sinh và lưới an toàn dưới vùng lợp	在铺板区下拉设生命线和安全网	rig lifelines and safety nets below the roofing area	지붕 작업구역에 생명줄 및 안전망 설치
+cơ điện	机电	MEP	기계·전기
+cường độ bê tông	混凝土强度	Concrete strength	콘크리트 강도
+cảnh quan	景观	Landscape	조경
+cảnh sát phòng cháy gần nhất	最近的消防队	nearest fire station	최근접 소방서
+cấm lửa	禁止明火	no open flames	화기 엄금
+cấm tự ý tháo rào chắn	禁止擅自拆除护栏	do not remove guardrails without permission	안전난간 임의 해체 금지
+cấp bền	性能等级	Grade	강도등급
+cấp phối	级配碎石	Graded aggregate	입도조정 골재
+cấp phối đá dăm	级配碎石	Graded crushed stone	쇄석 골재
+cấp phối đá dăm lu lèn chặt # dày #	级配碎石压实 #1，厚 #2	Graded crushed stone compacted to #1, #2 thick	쇄석 골재 다짐도 #1 두께 #2
+cấu kiện	构件	Member	부재
+cấu kiện #	构件 #	Member #	부재 #
+cấu kiện btct	钢筋混凝土构件	RC members	RC 부재
+cấu kiện ghi (sơ bộ) chưa được tính	标注（初步）的构件尚未计算	Members marked (preliminary) are not yet calculated	(예비) 표기 부재는 미계산
+cấu kiện thép đặt trong tầm với của cẩu	钢构件放置在吊车工作半径内	place steel members within crane reach	철골 부재는 크레인 작업반경 내 배치
+cấu tạo	构造	Build-up	구성
+cấu tạo (từ trên xuống)	构造（自上而下）	Build-up (top to bottom)	구성 (위에서 아래로)
+cấu tạo chính	主要构造	Main construction	주요 구성
+cấu tạo khe theo bản vẽ kết cấu nền	缝构造按地坪结构图	joint details per ground slab structural drawings	줄눈 상세는 바닥 구조도면에 따름
+cấu tạo mái từ trên xuống	屋面构造自上而下	Roof build-up from top to bottom	지붕 구성 (위에서 아래로)
+cấu tạo sơ bộ	初步构造	Preliminary detail	예비 상세
+cần báo cáo khảo sát địa chất	需要地质勘察报告	Soil investigation report required	지반조사 보고서 필요
+cần đối chiếu	需核对	to be verified	대조 필요
+cầu thang	楼梯	Stairs	계단
+cầu thang #	楼梯 #	Stair #	계단 #
+cầu thang thép	钢楼梯	Steel stair	철제 계단
+cầu trục	桥式吊车	Overhead crane	천장크레인
+cầu trục #	吊车 #	Crane #	크레인 #
+cầu trục nhịp #	吊车跨度 #	Crane span #	크레인 스팬 #
+cẩu bánh hơi #	汽车吊 #	Mobile crane #	이동식 크레인 #
+cẩu hai điểm	两点起吊	two-point lifting	2점 인양
+cẩu lắp	吊装	Lifting and erection	양중 설치
+cẩu và máy ép cọc	吊车和压桩机	crane and pile jacking machine	크레인 및 말뚝압입기
+cắt	剖切	Cut	절단
+cắt # nhịp mỗi bên	每侧 # 跨处截断	cut at # span each side	각 측 스팬의 #에서 절단
+cắt cnc	数控切割	CNC cutting	CNC 절단
+cắt cách tim cột #	距柱中心 # 处截断	cut # from column centre line	기둥 중심에서 # 위치 절단
+cắt có kính và găng	切割时戴护目镜和手套	wear goggles and gloves when cutting	절단 시 보안경·장갑 착용
+cắt khe	切缝	Joint cutting	줄눈 절단
+cắt khe sớm khi bê tông đủ cứng	混凝土达到可切割硬度时及早切缝	saw-cut joints early once concrete is hard enough	콘크리트 경화 즉시 조기 줄눈 절단
+cắt vát cánh trên #	上翼缘斜切 #	Top flange bevel cut #	상부 플랜지 경사 절단 #
+cắt điện	切断电源	cut off power	전원 차단
+cọc	桩	Piles	말뚝
+cọc bê tông ly tâm ứng lực trước	预应力离心混凝土管桩	Prestressed spun concrete piles	프리텐션 원심력 콘크리트 말뚝
+cọc ly tâm #	离心管桩 #	Spun pile #	원심력 말뚝 #
+cọc ly tâm # loại #	离心管桩 #1，#2 型	Spun pile #1, type #2	원심력 말뚝 #1, #2종
+cốt # là cao độ nền hoàn thiện nhà xưởng	标高 # 为车间完成地面标高	Level # is the workshop finished floor level	레벨 #은 공장 마감바닥 레벨
+cốt # là cốt nền hoàn thiện trong xưởng	标高 # 为车间室内完成地面标高	Level # is the finished floor level inside the workshop	레벨 #은 공장 내부 마감바닥 레벨
+cốt nền # so với cốt chuẩn	地面标高相对基准标高 #	floor level # relative to datum	기준 레벨 대비 바닥 레벨 #
+cốt # là cốt nền hoàn thiện tầng # văn phòng	标高 #1 为办公第 #2 层完成地面标高	Level #1 is the finished floor level of office floor #2	레벨 #1은 사무동 #2층 마감바닥 레벨
+cốt cao độ trên mặt bằng #	平面图标高 #	Levels on plan #	평면도 레벨 #
+cốt sàn tầng #	第 # 层楼面标高	Floor # level	#층 바닥 레벨
+cốt sân #	室外地坪标高 #	Yard level #	외부 지면 레벨 #
+cốt thép	钢筋	Reinforcement	철근
+cốt thép cấu kiện btct	钢筋混凝土构件配筋	RC member reinforcement	RC 부재 배근
+đã tính	已计算	calculated	계산 완료
+cốt thép cột các tầng	各层柱钢筋	Column reinforcement, all floors	각 층 기둥 철근
+cốt thép cột tầng #	第 # 层柱钢筋	Column reinforcement, floor #	#층 기둥 철근
+cốt thép dầm sàn các tầng	各层梁板钢筋	Beam and slab reinforcement, all floors	각 층 보·슬래브 철근
+cốt thép dầm sàn mái	屋面梁板钢筋	Roof beam and slab reinforcement	지붕 보·슬래브 철근
+cốt thép dầm sàn tầng #	第 # 层梁板钢筋	Beam and slab reinforcement, floor #	#층 보·슬래브 철근
+cốt thép dọc	纵向钢筋	Longitudinal reinforcement	주철근
+cốt thép móng theo kết quả tính toán # với phản lực chân cột của bộ giải khung	基础配筋按 # 计算结果，采用框架求解的柱脚反力	Footing reinforcement per # calculation using column base reactions from the frame solver	기초 배근은 골조해석 주각 반력을 사용한 # 계산 결과에 따름
+cốt thép sơ bộ cấu kiện btct	钢筋混凝土构件初步配筋	Preliminary RC member reinforcement	RC 부재 예비 배근
+cốt thép sơ bộ theo hàm lượng kinh nghiệm	按经验配筋率的初步配筋	Preliminary reinforcement by empirical ratio	경험 철근비에 의한 예비 배근
+cột #, dầm dưới # trên #	柱 #1，梁下部 #2 上部 #3	column #1, beam bottom #2 top #3	기둥 #1, 보 하부 #2 상부 #3
+dầm dưới # trên #	梁下部 #1 上部 #2	beam bottom #1 top #2	보 하부 #1 상부 #2
+cốt thép theo hồ sơ kết cấu	钢筋按结构图	Reinforcement per structural documents	철근은 구조도서에 따름
+cổ bậc dày #	踢面厚 #	Riser # thick	챌면 두께 #
+cổ bậc ốp đá granite dày #	踢面贴花岗石厚 #	Risers clad with granite # thick	챌면 화강석 두께 #
+cổ móng	短柱	Pedestal	페데스탈
+cổ móng #	短柱 #	Pedestal #	페데스탈 #
+ngàm	固接	fixed	고정
+cổ móng và thép giằng trên con kê đúng lớp bảo vệ	短柱及基础梁钢筋置于垫块上，保证保护层	pedestal and ground beam bars on spacers with correct cover	페데스탈 및 기초보 철근은 스페이서로 피복 확보
+cổng	大门	Gate	정문
+cổng ra vào có bảo vệ	出入口设门卫	guarded entrance gate	경비원 배치 출입구
+cộng # cấu kiện	合计 # 个构件	total # members	부재 합계 #개
+# toàn nhà = #	全楼 # = #	# whole building = #	전체 건물 # = #
+cột	柱	Column	기둥
+cột #	柱 #	Column #	기둥 #
+nhìn mặt cánh	翼缘视图	flange view	플랜지면 보기
+cột # tầng #	柱 #1，第 #2 层	Column #1, floor #2	기둥 #1, #2층
+cột biên	边柱	Edge column	외측기둥
+cột biên #	边柱 #	Edge column #	외측기둥 #
+cột khung	刚架柱	frame column	프레임 기둥
+cột biên khung	刚架边柱	Frame edge column	프레임 외측기둥
+cột btct	钢筋混凝土柱	RC column	RC 기둥
+tiết diện đã tính, thuyết minh kết cấu	截面已计算，见结构计算书	section calculated, see structural report	단면 계산 완료, 구조계산서 참조
+cột btct đổ liền cổ móng	钢筋混凝土柱与短柱整体浇筑	RC column cast with pedestal	RC 기둥·페데스탈 일체 타설
+cột cao dưới # đổ liên tục	高度小于 # 的柱连续浇筑	columns under # high cast continuously	높이 # 미만 기둥은 연속 타설
+cột chống hộp #	方管支柱 #	Box post #	각형강관 지주 #
+cột dốc xe btct	车道钢筋混凝土柱	RC ramp column	RC 램프 기둥
+cột giữa	中柱	Interior column	중간기둥
+cột giữa #	中柱 #	Interior column #	중간기둥 #
+cột giữa khung	刚架中柱	Frame interior column	프레임 중간기둥
+cột hồi	山墙柱	Gable column	박공기둥
+cột hồi #	山墙柱 #	Gable column #	박공기둥 #
+sườn tường đầu hồi	山墙骨架柱	gable wall posts	박공벽 샛기둥
+cột khung đầu hồi và cột hồi #	山墙刚架柱及山墙柱 #	End frame columns and gable columns #	단부 프레임 기둥 및 박공기둥 #
+cột khối văn phòng	办公区柱	Office block columns	사무동 기둥
+cột ngàm vào móng	柱固接于基础	Column fixed to footing	기둥 기초 고정
+cột thép	钢柱	Steel column	철골 기둥
+cột văn phòng	办公区柱	Office column	사무동 기둥
+cột đôi	双柱	Double columns	쌍기둥
+cột đầu hồi khung thép lệch # vào trong trục đầu hồi	钢刚架山墙柱自山墙轴线内移 #	Steel gable columns offset # inside the gable grid line	철골 박공기둥은 박공 축선에서 안쪽으로 # 편심
+cứng	刚性	rigid	강접
+cứu hộ	救援	rescue	구조
+cứu hộ cho nhà và công trình	建筑物和构筑物的救援	rescue for buildings and structures	건축물 및 구조물 구조
+cứu nạn	救生	rescue	구난
+cửa	门窗	Doors/windows	창호
+cửa #	门窗 #	Door/window #	창호 #
+cửa chống cháy	防火门	Fire door	방화문
+cửa chống cháy lắp đúng chứng nhận của nhà sản xuất	防火门按厂家认证安装	fire doors installed as certified by the manufacturer	방화문은 제조사 인증대로 설치
+cửa cuốn	卷帘门	Rolling shutter	셔터
+cửa cuốn #	卷帘门 #	Rolling shutter #	셔터 #
+cửa cuốn thép	钢卷帘门	Steel rolling shutter	철제 셔터
+cửa có tam giác đỏ là lối vào từ trên cao cho chữa cháy #	带红三角的窗为消防高位入口 #	Openings with a red triangle are high-level firefighting access #	적색 삼각형 표시 창은 소방용 고층 진입구 #
+cửa sổ	窗	Window	창
+cửa sổ #	窗 #	Window #	창 #
+cửa sổ nhôm kính	铝合金玻璃窗	Aluminium glazed window	알루미늄 유리창
+cửa thoát hiểm # cánh	#扇疏散门	Exit door, # leaf	비상구 #짝
+cửa thoát hiểm # cánh #	#1扇疏散门 #2	Exit door, #1 leaf #2	비상구 #1짝 #2
+cửa thép chống cháy #	钢质防火门 #	Steel fire door #	철제 방화문 #
+cửa thép thoát hiểm	钢质疏散门	Steel exit door	철제 비상구
+cửa trượt	推拉门	Sliding door	미닫이문
+cửa trượt #	推拉门 #	Sliding door #	미닫이문 #
+cửa trượt khung thép bọc tôn	钢框彩钢板推拉门	Steel-framed metal-clad sliding door	강재틀 골강판 미닫이문
+cửa trời	天窗	Roof monitor	모니터 지붕
+cửa trời #	天窗 #	Roof monitor #	모니터 지붕 #
+cửa trời lá chớp tôn	彩钢板百叶天窗	Roof monitor with metal louvres	강판 루버 모니터 지붕
+cửa trời rộng #	天窗宽 #	Roof monitor width #	모니터 지붕 폭 #
+cửa tự bố trí theo quy tắc trong tệp cấu hình	门窗按配置文件规则自动布置	Openings placed automatically per rules in the configuration file	창호는 설정파일 규칙에 따라 자동 배치
+cửa đi # cánh	#扇门	Door, # leaf	문 #짝
+cửa đi # cánh #	#1扇门 #2	Door, #1 leaf #2	문 #1짝 #2
+cửa đi kính # cánh khung nhôm	#扇铝框玻璃门	Aluminium-framed glass door, # leaf	알루미늄틀 유리문 #짝
+cửa đi nhôm kính	铝合金玻璃门	Aluminium glazed door	알루미늄 유리문
+danh mục bản vẽ	图纸目录	Drawing list	도면 목록
+tiếp	续	cont.	계속
+danh mục bản vẽ kết cấu	结构图纸目录	Structural drawing list	구조 도면 목록
+danh mục chi tiết liên kết	连接详图目录	Connection detail list	접합 상세 목록
+diềm	泛水收边	Flashing	후레싱
+diềm ngay sau khi lợp từng khu	每区铺板后立即装收边	fit flashings right after each area is roofed	구역별 지붕 시공 후 즉시 후레싱 설치
+diễn giải	说明	Description	설명
+diện tích phòng là diện tích thông thuỷ	房间面积为净面积	Room areas are net clear areas	실 면적은 안목 면적
+đã trừ chiều dày tường	已扣除墙厚	wall thickness deducted	벽 두께 공제
+diện tích phòng tầng #	第 # 层房间面积	Room areas, floor #	#층 실 면적
+diện tích thu #	汇水面积 #	Catchment area #	집수면적 #
+dung môi	溶剂	solvents	용제
+dài #	长 #	Length #	길이 #
+dài (mm)	长 (mm)	Length (mm)	길이 (mm)
+dày #	厚 #	Thickness #	두께 #
+dày ở # nhịp mỗi đầu	每端 # 跨范围加密	closer spacing over # span each end	각 단부 스팬의 # 구간 조밀 배치
+dán kín khe	缝隙粘贴密封	seal joints	틈새 밀봉
+dán tam giác đỏ cạnh #	贴边长 # 的红三角	red triangle sticker, side #	변 길이 # 적색 삼각형 부착
+dây an toàn móc vào dây cứu sinh	安全带挂在生命线上	clip harness to lifeline	안전대를 생명줄에 체결
+dòng chảy dài nhất #	最长水流路径 #	longest flow path #	최장 유하거리 #
+dùng cho	用于	Used for	사용처
+dùng chân chó giữ khoảng cách hai lớp thép	用马凳筋保持两层钢筋间距	use chairs to keep the two rebar layers apart	우마철근으로 상·하부근 간격 유지
+dùng kích thước ghi	以标注尺寸为准	use written dimensions	표기 치수 사용
+dưới #	下部 #	Bottom #	하부 #
+dưới # lớp)	下部 # 层）	bottom # layer)	하부 #겹)
+trên # lớp)	上部 # 层）	top # layer)	상부 #겹)
+dầm	梁	Beam	보
+dầm #	梁 #	Beam #	보 #
+dầm chiếu nghỉ	休息平台梁	Landing beam	계단참 보
+dầm chiếu nghỉ #	休息平台梁 #	Landing beam #	계단참 보 #
+dầm chiếu nghỉ # (≥ #)	休息平台梁 #1（≥ #2）	Landing beam #1 (≥ #2)	계단참 보 #1 (≥ #2)
+dầm chiếu nghỉ btct #	钢筋混凝土休息平台梁 #	RC landing beam #	RC 계단참 보 #
+dầm chiếu tới #	到达平台梁 #	Arrival landing beam #	도착참 보 #
+dầm chính	主梁	Main beam	큰보
+dầm chính #	主梁 #	Main beam #	큰보 #
+dầm chính # theo khung ngang	主梁 # 沿横向框架	Main beam # along transverse frame	횡방향 골조 큰보 #
+dầm chính sàn	楼面主梁	Main floor beam	바닥 큰보
+dầm cầu trục	吊车梁	Crane beam	크레인거더
+dầm cầu trục #	吊车梁 #	Crane beam #	크레인거더 #
+dầm cầu trục # trên vai cột	柱牛腿上吊车梁 #	Crane beam # on column bracket	기둥 브래킷 위 크레인거더 #
+dầm cầu trục nhịp #	吊车梁跨度 #	Crane beam span #	크레인거더 스팬 #
+dầm cầu trục tại nhà máy	工厂内吊车梁	crane beams at the factory	공장에서 크레인거더
+dầm cầu trục và tim ray	吊车梁及轨道中心线	Crane beam and rail centre line	크레인거더 및 레일 중심선
+dầm dốc xe btct	车道钢筋混凝土梁	RC ramp beam	RC 램프 보
+dầm mái	屋面梁	Roof beam	지붕보
+dầm mái #	屋面梁 #	Roof beam #	지붕보 #
+kèo btct	钢筋混凝土斜梁	RC rafter	RC 지붕보
+dầm mái btct	钢筋混凝土屋面梁	RC roof beam	RC 지붕보
+dầm mái btct #	钢筋混凝土屋面梁 #	RC roof beam #	RC 지붕보 #
+dầm phụ	次梁	Secondary beam	작은보
+dầm phụ #	次梁 #	Secondary beam #	작은보 #
+tiết diện đã tính (thuyết minh kết cấu)	截面已计算（见结构计算书）	section calculated (see structural report)	단면 계산 완료 (구조계산서)
+dầm phụ # dọc nhà	纵向次梁 #	Longitudinal secondary beam #	종방향 작은보 #
+dầm phụ sàn	楼面次梁	Secondary floor beam	바닥 작은보
+dầm phụ và dầm quanh lỗ buồng thang	次梁及楼梯洞口周边梁	Secondary beams and beams around stair openings	작은보 및 계단 개구부 주변 보
+dầm sàn #	楼面梁 #	Floor beam #	바닥보 #
+dầm sàn # tại cột	柱处楼面梁 #	Floor beam # at column	기둥부 바닥보 #
+dầm sàn chính	楼面主梁	Main floor beam	바닥 큰보
+dầm sàn chính #	楼面主梁 #	Main floor beam #	바닥 큰보 #
+liên kết cứng với cột	与柱刚接	rigidly connected to column	기둥과 강접합
+khung ngang	横向框架	transverse frame	횡방향 골조
+mọi tầng	各层	all floors	전 층
+dầm sàn các tầng	各层楼面梁	Floor beams, all floors	각 층 바닥보
+dầm sàn khối văn phòng	办公区楼面梁	Office block floor beams	사무동 바닥보
+dầm sàn liên kết cứng với cột	楼面梁与柱刚接	Floor beams rigidly connected to columns	바닥보·기둥 강접합
+khung chịu tải ngang	框架抗侧力	frame resists lateral loads	골조가 횡력 부담
+dầm sàn liên kết cứng với cột văn phòng	楼面梁与办公柱刚接	Floor beams rigidly connected to office columns	바닥보·사무동 기둥 강접합
+dầm sàn nối với cột đổ sau khi cột đã đổ # đến # giờ	与柱相连的梁板在柱浇筑 #1 至 #2 小时后浇筑	beams and slabs joining columns cast #1 to #2 hours after the columns	기둥과 연결된 보·슬래브는 기둥 타설 #1~#2시간 후 타설
+dầm sàn phụ	楼面次梁	Secondary floor beam	바닥 작은보
+dọc nhà	纵向	longitudinal	종방향
+dầm sàn tầng #	第 # 层楼面梁	Floor # beams	#층 바닥보
+dầm thép	钢梁	Steel beam	철골 보
+dầm vp #	办公梁 #	Office beam #	사무동 보 #
+dầm văn phòng	办公区梁	Office beam	사무동 보
+dầm xương cá	鱼骨梁	Spine beam	중앙보
+dầm xương cá (dầm giữa) thép hộp	方管鱼骨梁（中梁）	Box-section spine beam (centre beam)	각형강관 중앙보
+dầm xương cá hộp #	方管鱼骨梁 #	Box spine beam #	각형강관 중앙보 #
+dầu mỡ và sơn thừa giao đơn vị có chức năng	废油脂和余漆交有资质单位处理	hand waste oil and surplus paint to a licensed contractor	폐유 및 잔여 도료는 허가업체에 위탁
+dẫn cao độ chuẩn	引测基准标高	transfer datum level	기준 레벨 이설
+dẫn trục và cao độ vào ít nhất hai mốc gửi nằm ngoài vùng thi công	将轴线和标高引测至施工区外至少两个控制点	transfer grid lines and levels to at least two reference points outside the work area	축선과 레벨을 작업구역 밖 2개소 이상의 보조기준점에 이설
+dặm sơn mối nối	接头补漆	touch up paint at joints	접합부 보수도장
+dọc đỉnh nhịp	沿跨脊	along span ridge	스팬 용마루 방향
+dọn sạch công trình	清理现场	clean up the site	현장 정리
+dọn sạch đất hữu cơ	清除有机土	strip topsoil	표토 제거
+dọn vật dễ cháy	清除易燃物	clear combustible materials	가연물 제거
+dốc # về phễu thu	# 坡向地漏	# fall to floor drain	바닥배수구 방향 구배 #
+dốc # về ống	# 坡向落水管	# fall to downpipe	홈통 방향 구배 #
+dốc bục máy #	设备平台坡道 #	Machine platform ramp #	장비 기단 경사로 #
+dốc lên #	上坡 #	Up slope #	오름 경사 #
+dốc xe btct	钢筋混凝土车道	RC vehicle ramp	RC 차량램프
+dốc xe btct độc lập	独立钢筋混凝土车道	Independent RC vehicle ramp	독립 RC 차량램프
+dốc xe lên cao dọc trục #	沿轴线 # 的上行车道	Ramp rising along grid #	축 #을 따라 오르는 차량램프
+dụng cụ buộc dây	吊索具	slinging gear	인양 줄걸이 용구
+dừng cẩu lắp khi mưa	下雨时停止吊装	stop lifting when it rains	강우 시 양중 중지
+dừng việc	停工	stop work	작업 중지
+dừng ép khi chiều dài cọc nằm trong khoảng thiết kế và lực ép cuối nằm giữa mức nhỏ nhất và lớn nhất	当桩长在设计范围内且终压力介于最小与最大值之间时停止压桩	stop jacking when pile length is within the design range and the final force lies between minimum and maximum	말뚝 길이가 설계범위 내이고 최종 압입력이 최소~최대 사이일 때 압입 종료
+dự kiến hạng # ( bậc chịu lửa bậc ii)	预计火灾危险性 # 类（耐火等级二级）	expected hazard category # (fire resistance degree II)	예상 화재위험 등급 # (내화등급 II)
+dự kiến hạng # ( bậc chịu lửa bậc iv)	预计火灾危险性 # 类（耐火等级四级）	expected hazard category # (fire resistance degree IV)	예상 화재위험 등급 # (내화등급 IV)
+dự án	项目	Project	프로젝트
+dựng cây chống trên nền chắc hoặc sàn đã đủ cường độ	支撑立于坚实地面或强度足够的楼板上	erect props on firm ground or on slabs of sufficient strength	동바리는 견고한 지반 또는 강도 확보된 슬래브 위에 설치
+dựng đoạn mũi thẳng đứng theo hai phương	桩尖段在两个方向上垂直就位	set the toe segment plumb in two directions	선단부 말뚝을 두 방향으로 수직 설치
+ghi chú	说明	Notes	비고
+ghi chú chung	总说明	General notes	일반사항
+ghi chú chung kết cấu	结构总说明	Structural general notes	구조 일반사항
+ghi sáng	浅灰色	light grey	연회색
+ghi đậm	深灰色	dark grey	진회색
+ghép ván khuôn cột	柱模板安装	Column formwork assembly	기둥 거푸집 조립
+ghép ván khuôn dầm rồi sàn	先支梁模后支板模	Assemble beam formwork, then slab	보 거푸집 후 슬래브 거푸집 조립
+ghép ván khuôn kín	模板拼缝严密	assemble formwork tightly	거푸집 밀실 조립
+gia công	加工	Fabrication	가공
+gia công cột thép tại nhà máy	钢柱工厂制作	Shop fabrication of steel columns	철골 기둥 공장 제작
+gia công dầm sàn thép tại nhà máy	楼面钢梁工厂制作	Shop fabrication of steel floor beams	바닥 철골보 공장 제작
+gia công kèo	斜梁制作	Rafter fabrication	지붕보 제작
+gia công kết cấu thép tại nhà máy	钢结构工厂制作	Shop fabrication of steelwork	철골 공장 제작
+gia công thép tại nhà máy	钢材工厂加工	Shop fabrication of steel	강재 공장 가공
+giai đoạn	阶段	Stage	단계
+giao điểm chữ #	# 形交点	# intersection	# 교차점
+giàn giáo	脚手架	Scaffolding	비계
+giàn giáo cây chống	脚手架及支撑	Scaffolding and props	비계 및 동바리
+giàn giáo có sàn thao tác kín	脚手架满铺作业平台	scaffolding with fully decked platforms	작업발판을 밀실하게 설치한 비계
+giàn giáo khung (bộ)	门式脚手架（套）	Frame scaffolding (sets)	틀비계 (조)
+giá trị	数值	Value	값
+giá trị lấy từ tệp cấu hình	数值取自配置文件	Value taken from configuration file	설정파일 값
+gió	风	Wind	바람
+giả thiết phòng cháy	消防假定	Fire safety assumptions	소방 가정
+giải phóng miền nam	南方解放日	Reunification Day	남부 해방기념일
+giải phóng miền nam #	南方解放日 #	Reunification Day #	남부 해방기념일 #
+giằng	支撑	Bracing	가새
+giằng #	支撑 #	Bracing #	가새 #
+giằng cột	柱间支撑	Column bracing	기둥 가새
+giằng cột #	柱间支撑 #	Column bracing #	기둥 가새 #
+giằng cột # căng bằng tăng đơ	柱间支撑 #，花篮螺栓张紧	Column bracing # tensioned with turnbuckles	기둥 가새 #, 턴버클 긴장
+chữ thập	十字形	cross bracing	X형
+giằng cột chữ #	# 形柱间支撑	# column bracing	# 기둥 가새
+vị trí sơ bộ	初步位置	preliminary location	예비 위치
+khoang thứ # tính từ hai đầu nhà và hai bên khe nhiệt	自房屋两端及伸缩缝两侧起第 # 开间	bay no. # from both building ends and both sides of expansion joint	건물 양단 및 신축줄눈 양측에서 #번째 구간
+tiết diện theo hồ sơ kết cấu	截面按结构图	sections per structural documents	단면은 구조도서에 따름
+giằng cột chữ thập	十字形柱间支撑	Cross column bracing	X형 기둥 가새
+giằng cột chữ thập bố trí cùng khoang với giằng mái #	十字形柱间支撑与屋面支撑同开间布置 #	Cross column bracing placed in the same bay as roof bracing #	X형 기둥 가새는 지붕 가새와 동일 구간 배치 #
+giằng cột thép liên kết vào bản mã chờ chôn sẵn trong cột	钢柱间支撑连接于柱内预埋板	Steel column bracing connected to plates embedded in columns	철골 기둥 가새는 기둥 매입 철판에 접합
+đặt khi đổ bê tông cột	浇筑柱混凝土时预埋	set when casting columns	기둥 타설 시 설치
+giằng dưới vai #	牛腿下支撑 #	Bracing below bracket #	브래킷 하부 가새 #
+chịu lực hãm dọc cầu trục	承受吊车纵向制动力	resists longitudinal crane braking force	크레인 종방향 제동력 부담
+giằng mái	屋面支撑	Roof bracing	지붕 가새
+giằng mái chữ thập	十字形屋面支撑	Cross roof bracing	X형 지붕 가새
+giằng mái chữ thập # căng bằng tăng đơ	十字形屋面支撑 #，花篮螺栓张紧	Cross roof bracing # tensioned with turnbuckles	X형 지붕 가새 #, 턴버클 긴장
+giằng móng	基础梁	Ground beam	기초보
+giằng móng #	基础梁 #	Ground beam #	기초보 #
+giằng móng btct #	钢筋混凝土基础梁 #	RC ground beam #	RC 기초보 #
+giằng trên vai #	牛腿上支撑 #	Bracing above bracket #	브래킷 상부 가새 #
+giằng tròn	圆钢支撑	Rod bracing	원형강 가새
+giằng tường	墙圈梁	Wall bond beam	벽 테두리보
+giằng tường btct #x(dày tường) tại cao độ ghi trên mặt đứng	钢筋混凝土圈梁 #×（墙厚），标高见立面图	RC bond beam #x(wall thickness) at levels shown on elevations	RC 테두리보 #×(벽 두께), 레벨은 입면도 참조
+giếng thang #	楼梯井 #	Stair well #	계단 우물 #
+giỗ tổ hùng vương	雄王节	Hung Kings' Festival	훙왕 기일
+giỗ tổ hùng vương #	雄王节 #	Hung Kings' Festival #	훙왕 기일 #
+giới hạn	限值	Limit	한계
+giới hạn khoảng cách khe nhiệt dọc nhà #	纵向伸缩缝间距限值 #	Longitudinal expansion joint spacing limit #	종방향 신축줄눈 간격 한계 #
+khung lắp ghép một tầng, nhà không sưởi)	单层装配式框架，不采暖房屋）	single-storey precast frame, unheated building)	단층 조립식 골조, 비난방 건물)
+nhà không sưởi, xưởng nóng)	不采暖房屋，热车间）	unheated building, hot workshop)	비난방 건물, 고온 작업장)
+giới hạn khoảng cách khe nhiệt dọc nhà # khung lắp ghép một tầng, nhà không sưởi)	纵向伸缩缝间距限值 # 单层装配式框架，不采暖房屋）	Longitudinal expansion joint spacing limit # single-storey precast frame, unheated building)	종방향 신축줄눈 간격 한계 # 단층 조립식 골조, 비난방 건물)
+giới hạn khoảng cách khe nhiệt dọc nhà # nhà không sưởi, xưởng nóng)	纵向伸缩缝间距限值 # 不采暖房屋，热车间）	Longitudinal expansion joint spacing limit # unheated building, hot workshop)	종방향 신축줄눈 간격 한계 # 비난방 건물, 고온 작업장)
+giới hạn kiểm tra	检查限值	Inspection limit	검사 한계
+giới hạn tốc độ	限速	speed limit	속도 제한
+giữ bằng dây lái	用溜绳控制	control with tag lines	유도 로프로 제어
+giữ bằng đai định vị	用定位箍固定	hold with positioning collar	위치고정 밴드로 고정
+giữ hiện trường	保护现场	preserve the scene	현장 보존
+giữ mốc	保护控制点	protect reference points	기준점 보호
+giữ trên đoạn cuối dài ít nhất # lần cạnh hoặc đường kính cọc # với tốc độ không quá #	在最后至少 #1 倍桩边长或桩径 #2 的长度内保持，速度不超过 #3	maintained over a final length of at least #1 times pile side or diameter #2 at no more than #3	최종 구간 최소 말뚝 변길이 또는 직경의 #1배 #2에서 속도 #3 이하로 유지
+giữ đáy móng khô	保持基底干燥	keep footing base dry	기초 저면 건조 유지
+giữ ẩm rồi trám khe sau khi khô	保湿养护，干燥后填缝	keep moist, then seal joints once dry	습윤 유지 후 건조되면 줄눈 충전
+giữa #	中部 #	Middle #	중앙 #
+giữa nhịp	跨中	Midspan	중앙부
+góc dốc	坡角	slope angle	경사각
+găng	手套	gloves	장갑
+gạch ceramic #	瓷砖 #	Ceramic tile #	세라믹 타일 #
+gạch rỗng dày #	空心砖厚 #	Hollow brick # thick	공동벽돌 두께 #
+gạch đặc dày #	实心砖厚 #	Solid brick # thick	시멘트벽돌 두께 #
+gạch đặc xây vữa xi măng #	实心砖，水泥砂浆 # 砌筑	Solid brick in cement mortar #	시멘트벽돌, 시멘트모르타르 # 쌓기
+gấp mép #	折边 #	Folded edge #	단부 절곡 #
+gặp cọc nghiêng	遇桩倾斜	if a pile tilts	말뚝 기울어짐 발생 시
+gặp nền khác mô tả địa chất thì báo thiết kế	地基与地质描述不符时通知设计	notify the designer if ground differs from the soil description	지반이 조사 내용과 다르면 설계자에게 통보
+gặp địa chất khác báo cáo khảo sát phải báo thiết kế	地质与勘察报告不符时须通知设计	the designer must be notified if soil differs from the investigation report	지반이 조사보고서와 다르면 설계자에게 통보
+gọi #	拨打 #	call #	# 신고
+gối	支座	Support	지점
+gối #	支座 #	Support #	지점 #
+gối dầm mái (khớp)	屋面梁支座（铰接）	Roof beam bearing (pinned)	지붕보 지점 (핀)
+gối dầm mái lên cột	屋面梁支承于柱	Roof beam bearing on column	지붕보 기둥 지점
+gối khớp	铰支座	Pinned support	핀 지점
+gối khớp lên cột	铰支于柱	pinned on column	기둥 위 핀 지지
+gối lên dầm phụ	支承于次梁	bearing on secondary beams	작은보에 지지
+gối đơn giản lên dầm chính	简支于主梁	simply supported on main beam	큰보에 단순지지
+gỗ tự nhiên #	天然木 #	Natural wood #	천연목 #
+gờ chắn # hai bên	两侧挡坎 #	kerbs # on both sides	양측 턱 #
+gửi mốc ra ngoài	将控制点引至场外	transfer reference points outside	기준점 외부 이설
+hai mặt bích sạch	两端板表面清洁	both end-plate faces clean	양측 엔드플레이트 면 청소
+hao hụt	损耗	wastage	손실
+hoàn thiện	装修	Finishing	마감
+hoàn thiện nẹp góc và nẹp quanh cửa	完成转角及门窗周边收边	finish corner trims and opening trims	모서리 및 창호 주변 마감재 시공
+hoàn thành #	完工 #	Completion #	준공 #
+hoạt tải mái	屋面活荷载	Roof live load	지붕 활하중
+hoạt tải sàn #	楼面活荷载 #	Floor live load #	바닥 활하중 #
+hoạt tải sàn mái văn phòng	办公屋面活荷载	Office roof live load	사무동 지붕 활하중
+hoạt tải sàn xưởng các tầng	各层车间楼面活荷载	Workshop floor live load, all floors	각 층 공장 바닥 활하중
+hoạt tải tầng #	第 # 层活荷载	Live load, floor #	#층 활하중
+huấn luyện	培训	training	교육
+hàn #	焊接 #	Weld #	용접 #
+hàn bao quanh #	周边围焊 #	Weld all round #	전둘레 용접 #
+hàn bao quanh chân cột #	柱脚周边围焊 #	Weld all round column base #	주각 전둘레 용접 #
+hàn bản bích	焊接端板	end-plate welding	엔드플레이트 용접
+hàn cánh	翼缘焊接	flange weld	플랜지 용접
+hàn giữ dưỡng rồi kiểm tra lại ngay trước và sau khi đổ bê tông	点焊固定模板，浇筑混凝土前后立即复查	tack the template and recheck immediately before and after concreting	형판 가용접 후 타설 직전·직후 재확인
+hàn góc #	角焊缝 #	Fillet weld #	필릿용접 #
+hàn góc # quanh chân trụ	立柱脚周边角焊缝 #	Fillet weld # around post base	지주 하단 둘레 필릿용접 #
+hàn góc # quanh trụ	立柱周边角焊缝 #	Fillet weld # around post	지주 둘레 필릿용접 #
+hàn góc hai phía bụng	腹板双面角焊缝	Fillet weld both sides of web	웨브 양면 필릿용접
+hàn hai phía #	双面焊 #	Weld both sides #	양면 용접 #
+hàn hai phía cánh và bụng	翼缘与腹板双面焊	Weld both sides of flange and web	플랜지·웨브 양면 용접
+hàn hoặc bắt bulông # vào bản mã # trên limông	焊接或用螺栓 #1 固定于梯梁节点板 #2	welded or bolted #1 to plate #2 on stringer	계단옆판의 연결판 #2에 용접 또는 볼트 #1 접합
+hàn ngấu	熔透焊	Penetration weld	용입 용접
+hàn ngấu hoàn toàn	全熔透焊	Full penetration weld	완전용입 용접
+hàn tự động đường hàn dọc cánh và bụng	翼缘与腹板纵向焊缝自动焊	automatic welding of longitudinal flange-to-web seams	플랜지·웨브 종방향 자동용접
+hàn vào bản mã chôn sẵn	焊于预埋板	welded to embedded plate	매입 철판에 용접
+hàn vào cánh kèo #	焊于斜梁翼缘 #	welded to rafter flange #	지붕보 플랜지에 용접 #
+hàn vào má cốn thang	焊于梯梁侧面	welded to stringer side	계단옆판 측면에 용접
+hàn vào trụ	焊于立柱	welded to post	지주에 용접
+hàn đủ chu vi	周边满焊	weld full perimeter	전둘레 용접
+hàng hóa vật liệu xây dựng	建筑材料产品	construction materials and products	건설자재
+hàng rào	围栏	fence	울타리
+hàng rào tạm	临时围挡	temporary fence	가설 울타리
+hàng xóm	邻居	neighbours	인근 주민
+hàng đầu trên đỉnh tường xây (nếu có)	首排位于砌体墙顶（如有）	first row at top of masonry wall (if any)	첫 열은 조적벽 상단 (있는 경우)
+hành lang	走廊	Corridor	복도
+hình dạng	形状	Shape	형상
+hướng bắc	北向	North direction	북향
+hướng dẫn nghị định #/#/nđ-cp	第 #1/#2/NĐ-CP 号法令实施指南	guiding Decree #1/#2/ND-CP	시행령 #1/#2/ND-CP 지침
+hướng dẫn người vận hành	操作人员培训	train operators	운영자 교육
+hướng dẫn tổ đội	班组技术交底	instruct crews	작업조 교육
+hạ cần cẩu	放下起重臂	lower crane booms	크레인 붐 하강
+hạng mục	项目	Item	항목
+hạng mục liên kết	连接项目	Connection item	접합 항목
+hệ chống phải có bản tính	支撑体系须有计算书	the propping system must have a calculation	동바리 시스템은 계산서 필요
+hệ chữa cháy	灭火系统	firefighting system	소화 설비
+hệ giằng cột	柱间支撑系统	Column bracing system	기둥 가새 시스템
+hệ phòng cháy nghiệm thu với cơ quan có thẩm quyền theo quy định	消防系统按规定由主管部门验收	fire protection system accepted by the competent authority as required	소방설비는 규정에 따라 관할기관 검사
+hệ số	系数	Factor	계수
+hệ số sử dụng lớn nhất	最大利用率	Max. utilisation ratio	최대 응력비
+họ tên	姓名	Full name	성명
+hố móng nghiệm thu nền trước khi đổ bê tông	浇筑混凝土前验收基坑地基	footing formation to be accepted before concreting	타설 전 기초 지반 검측
+hố móng đào đến cao độ đáy lót	基坑开挖至垫层底标高	excavate to underside of blinding	버림콘크리트 하단 레벨까지 터파기
+hồ chí minh	胡志明市	Ho Chi Minh	호치민
+hồ sơ	文件	Documents	도서
+hồ sơ do phần mềm hỗ trợ lập	文件由软件辅助编制	Documents prepared with software assistance	소프트웨어 지원으로 작성된 도서
+hồ sơ thiết kế	设计文件	design documents	설계도서
+hộp #	方管 #	Box #	각형강관 #
+hộp cửa cuốn cao hơn mặt phẳng cắt	卷帘箱高于剖切面	Shutter box is above the cut plane	셔터 박스는 절단면보다 높음
+hộp thu	雨水斗	Rainwater hopper	집수통
+hợp đồng và nhiệm vụ thiết kế	合同和设计任务书	contract and design brief	계약서 및 설계지침
+kcn hiệp phước	协福工业区	Hiep Phuoc Industrial Park	히엡프억 공단
+kcn mẫu	样例工业区	Sample Industrial Park	샘플 공단
+kcn quế võ	桂武工业区	Que Vo Industrial Park	꿰보 공단
+kcn vsip	VSIP 工业区	VSIP Industrial Park	VSIP 공단
+ke góc	定位角尺	set square	직각자
+khe co giãn nền theo lưới #	地面伸缩缝网格 #	Floor contraction joints on grid #	바닥 신축줄눈 격자 #
+khe hở #	间隙 #	Gap #	틈새 #
+khe hở thanh ngang	横杆间隙	Horizontal bar gap	가로대 간격
+khe hở thanh đứng	竖杆间隙	Vertical bar gap	세로대 간격
+khe hở thanh đứng ≤ # theo thực hành thiết kế nhà công cộng #	竖杆间隙 ≤ #1，按公共建筑设计惯例 #2	Vertical bar gap ≤ #1 per public building practice #2	세로대 간격 ≤ #1, 공공건축 설계관행 #2
+khe hở thông thuỷ ≤ #	净间隙 ≤ #	Clear gap ≤ #	순간격 ≤ #
+khe lún #	沉降缝 #	Settlement joint #	침하줄눈 #
+khe lún	沉降缝	Settlement joint	침하줄눈
+khe nhiệt độ	伸缩缝	Expansion joint	신축줄눈
+khe nhiệt độ tại trục #	轴线 # 处伸缩缝	Expansion joint at grid #	축 # 신축줄눈
+khe với nhà	与房屋间缝	Joint to building	건물과의 줄눈
+xem kết cấu	见结构图	see structural	구조도면 참조
+khi có sai khác giữa các bản vẽ	图纸之间有差异时	where drawings differ	도면 간 불일치 시
+khi đạt lực nhỏ nhất thì ghi theo từng #	达到最小压力后按每 # 记录	once minimum force is reached, record every #	최소 압입력 도달 후 #마다 기록
+kho	仓库	Storage	창고
+khoan lỗ (không đột) đường kính #	钻孔（不得冲孔），直径 #	drill holes (no punching), diameter #	구멍은 드릴 가공(펀칭 금지), 직경 #
+khoan lỗ theo dưỡng	按模板钻孔	drill holes to template	형판에 따라 천공
+khoang cao (cao/rộng > #) chia hai chữ #	较高开间（高/宽 > #1）分为两个 #2 形	Tall bays (height/width > #1) are split into two #2	높은 구간 (높이/폭 > #1)은 #2형 2단으로 분할
+khoang giằng mái và giằng cột	屋面支撑与柱间支撑开间	Roof and column bracing bays	지붕 가새 및 기둥 가새 구간
+khoanh vùng cấm dưới chỗ làm trên cao	高空作业下方划定禁区	cordon off the area below work at height	고소작업 하부 출입금지구역 설정
+khoảng cách giữa các khoang ≤ #	开间间距 ≤ #	distance between bays ≤ #	구간 간 거리 ≤ #
+khoảng cách hai ống trên một máng ≤ # để chiều dài dòng chảy trong máng ≤ #	同一天沟两落水管间距 ≤ #1，使沟内水流长度 ≤ #2	spacing of two pipes on one gutter ≤ #1 so that flow length in gutter ≤ #2	한 거터의 홈통 간격 ≤ #1, 거터 내 유하거리 ≤ #2
+khoảng cách khung	刚架间距	Frame spacing	프레임 간격
+khoảng cách thoát nạn ≤ # bảng #	疏散距离 ≤ #1，表 #2	Escape distance ≤ #1, table #2	피난거리 ≤ #1, 표 #2
+khoảng cách thoát nạn ≤ # bảng # (tầng #: hạng #, bậc ii, #, khối tích # nghìn m³ (nội suy #), mật độ ≤ # người/m²) → ≤ #)	疏散距离 ≤ #1，表 #2（第 #3 层：#4 类，二级，#5，体积 #6 千 m³（内插 #7），密度 ≤ #8 人/m²）→ ≤ #9）	Escape distance ≤ #1, table #2 (floor #3: category #4, degree II, #5, volume #6 thousand m³ (interpolated #7), density ≤ #8 persons/m²) → ≤ #9)	피난거리 ≤ #1, 표 #2 (#3층: 등급 #4, 내화 II, #5, 체적 #6천 m³ (보간 #7), 밀도 ≤ #8인/m²) → ≤ #9)
+khoảng cách thoát nạn ≤ # bảng # (tầng #: hạng #, bậc iv, #, khối tích # nghìn m³ (≥ #), mật độ ≤ # người/m²) → ≤ #)	疏散距离 ≤ #1，表 #2（第 #3 层：#4 类，四级，#5，体积 #6 千 m³（≥ #7），密度 ≤ #8 人/m²）→ ≤ #9）	Escape distance ≤ #1, table #2 (floor #3: category #4, degree IV, #5, volume #6 thousand m³ (≥ #7), density ≤ #8 persons/m²) → ≤ #9)	피난거리 ≤ #1, 표 #2 (#3층: 등급 #4, 내화 IV, #5, 체적 #6천 m³ (≥ #7), 밀도 ≤ #8인/m²) → ≤ #9)
+khoảng cách tim cọc không nhỏ hơn #	桩中心距不小于 #	pile spacing not less than #	말뚝 중심간격 # 이상
+khoảng cách và độ thẳng của bu lông neo	锚栓间距及垂直度	anchor bolt spacing and plumbness	앵커볼트 간격 및 수직도
+khoảng cách xà gồ ≤ #	檩条间距 ≤ #	Purlin spacing ≤ #	중도리 간격 ≤ #
+khoảng cách ≤ #	间距 ≤ #	spacing ≤ #	간격 ≤ #
+khoảng cách	间距	Spacing	간격
+khung	刚架	Frame	프레임
+khung btct	钢筋混凝土框架	RC frame	RC 골조
+khung btct lắp ghép	装配式钢筋混凝土框架	Precast RC frame	조립식 RC 골조
+khung bê tông cốt thép	钢筋混凝土框架	Reinforced concrete frame	철근콘크리트 골조
+khung bê tông cốt thép nhiều tầng	多层钢筋混凝土框架	Multi-storey reinforced concrete frame	다층 철근콘크리트 골조
+khung cổng ốp alu #	大门框铝塑板饰面 #	Gate frame clad in ACP #	정문 프레임 알루미늄복합패널 #
+khung kết cấu vẽ theo tiết diện người dùng nhập	结构刚架按用户输入截面绘制	Structural frame drawn with user-entered sections	구조 프레임은 사용자 입력 단면으로 작도
+khung ngang điển hình #	典型横向刚架 #	Typical transverse frame #	표준 횡방향 프레임 #
+khung nóc gió	屋脊通风架	Ridge vent frame	지붕 환기 프레임
+khung thép có cầu trục	有吊车钢刚架	Steel frame with crane	크레인 있는 철골
+khung thép không cầu trục	无吊车钢刚架	Steel frame without crane	크레인 없는 철골
+khung thép nhiều tầng	多层钢框架	Multi-storey steel frame	다층 철골
+khung thép tiền chế	门式刚架轻钢结构	Pre-engineered steel frame	PEB 철골
+khung đầu hồi #	山墙刚架 #	Gable frame #	박공 프레임 #
+khung đầu hồi xem tờ sơ đồ khung ngang	山墙刚架见横向刚架图	For gable frame see transverse frame sheet	박공 프레임은 횡방향 프레임 도면 참조
+khung đỡ btct độc lập	独立钢筋混凝土支承框架	Independent RC supporting frame	독립 RC 지지 골조
+khác	其他	Other	기타
+không	无	No	없음
+không cho xe chạy sát mép	禁止车辆靠近坑边	keep vehicles away from the edge	차량의 가장자리 접근 금지
+không chất tải lên sàn mới đổ	新浇楼板上不得堆载	do not load freshly cast slabs	신규 타설 슬래브에 적재 금지
+không chất tải sát mép	坑边不得堆载	do not place loads near the edge	가장자리 적재 금지
+không có sàn văn phòng	无办公楼层	no office floors	사무동 바닥 없음
+không gian chung	公共空间	Common space	공용 공간
+không hàn cạnh panel	不得在夹芯板旁焊接	no welding next to panels	패널 인접부 용접 금지
+không nối quá # thanh tại một mặt cắt	同一截面搭接不超过 # 钢筋	no more than # of bars lapped at one section	동일 단면 이음은 # 이하
+không quá #	不超过 #	not more than #	# 이하
+không tháo cẩu khi kèo chưa có đủ liên kết và xà gồ hoặc cáp giữ	斜梁未完成连接并由檩条或缆风绳固定前不得摘钩	do not release the crane until rafters are fully connected and held by purlins or guy cables	지붕보 접합 및 중도리·와이어 고정 완료 전 크레인 해체 금지
+không tháo sớm	不得提前拆除	do not strike early	조기 해체 금지
+không thả vật từ trên cao	禁止高空抛物	do not drop objects from height	고소에서 투하 금지
+không vướng	无阻碍	unobstructed	간섭 없음
+không vượt bảng tải	不得超过起重性能表	do not exceed the load chart	정격하중표 초과 금지
+không xây	不砌筑	no masonry	조적 없음
+không đo nối tiếp từ cấu kiện vừa làm	不得从刚完成的构件连续量测	do not measure on from the member just completed	방금 시공한 부재에서 이어서 측정 금지
+không đo trực tiếp trên bản vẽ	不得从图上直接量取	do not scale from drawings	도면에서 직접 축척 측정 금지
+không được gây cản trở	不得造成阻碍	must not cause obstruction	통행 방해 금지
+không đạt	不合格	not passed	불합격
+không để gầu chạm đầu cọc	挖斗不得碰撞桩头	do not let the bucket hit pile heads	버킷이 말뚝머리에 닿지 않도록 함
+không để kèo đứng một mình qua đêm khi chưa giằng	未设支撑的斜梁不得单独过夜	do not leave an unbraced rafter standing alone overnight	가새 없이 지붕보를 단독으로 야간 방치 금지
+không để nước chảy vào hố móng và ra đường chung	防止水流入基坑和公共道路	keep water out of excavations and public roads	기초 굴착부 및 공공도로로 물 유입 방지
+không để đầm chạm cốt thép làm xê dịch	振捣棒不得碰动钢筋	do not let the vibrator displace rebar	진동기가 철근을 이동시키지 않도록 함
+không đứng dưới cọc đang cẩu	不得站在起吊的桩下	do not stand under piles being lifted	인양 중인 말뚝 아래 출입 금지
+khối chữ nhật ở hai đầu ray là chặn cuối ray	轨道两端矩形块为车挡	Rectangular blocks at rail ends are end stops	레일 양단의 사각 블록은 끝막이
+khối lượng	工程量	Quantity	수량
+khối lượng chính	主要工程量	Main quantities	주요 수량
+khối lượng chưa gồm bu lông	重量未含螺栓	Weights exclude bolts	중량은 볼트 제외
+khối lượng chưa gồm bản mã	重量未含节点板	Weights exclude gusset plates	중량은 거싯플레이트 제외
+khối lượng ghi theo đơn vị của định mức	工程量按定额单位标注	Quantities given in norm units	수량은 품셈 단위로 표기
+khối lượng theo tiết diện và cốt thép đã tính	工程量按已计算的截面和配筋	Quantities per calculated sections and reinforcement	수량은 계산된 단면 및 철근 기준
+cấu kiện chưa tính – thép cổ móng, giằng móng, bản mã – theo cấu tạo	未计算构件——短柱钢筋、基础梁、节点板——按构造	uncalculated items – pedestal bars, ground beams, gusset plates – per nominal detailing	미계산 부재 – 페데스탈 철근, 기초보, 거싯 – 구조세칙 기준
+khối lượng thép	钢材重量	Steel weight	강재 중량
+khối văn phòng	办公区	Office block	사무동
+khối văn phòng # tầng	# 层办公区	#-storey office block	#층 사무동
+khối văn phòng ngoài xưởng là kết cấu btct riêng	车间外办公区为独立钢筋混凝土结构	The office block outside the workshop is a separate RC structure	공장 외부 사무동은 별도 RC 구조
+khổ	幅面	Size	규격
+khổ #	幅面 #	Size #	규격 #
+khớp	铰接	pinned	핀
+khớp xoay trong mặt phẳng khung	刚架平面内铰接	pinned in plane of frame	프레임 면내 핀
+khởi công #	开工 #	Commencement #	착공 #
+khởi công	开工	Commencement	착공
+kiến trúc	建筑	Architecture	건축
+kiến trúc sư có chứng chỉ hành nghề kiểm tra và ký trước khi phát hành	须由注册建筑师审核并签字后发布	To be checked and signed by a licensed architect before issue	발행 전 자격 건축사의 검토 및 서명 필요
+kiến trúc sư điều chỉnh khi cần	必要时由建筑师调整	architect to adjust where necessary	필요 시 건축사 조정
+kiểm tra	检查	Check	확인
+kiểm tra bằng mắt và siêu âm theo chỉ định	按规定目视及超声检查	visual and ultrasonic inspection as specified	지정에 따라 육안 및 초음파 검사
+kiểm tra cao độ	检查标高	check levels	레벨 확인
+kiểm tra chứng chỉ	检查合格证	check certificates	증명서 확인
+kiểm tra chứng chỉ và lấy mẫu thép tấm	检查钢板合格证并取样	check certificates and sample steel plate	강판 증명서 확인 및 시료 채취
+kiểm tra hằng ngày	每日检查	inspect daily	매일 점검
+kiểm tra khoảng cách	检查间距	check spacing	간격 확인
+kiểm tra mối hàn theo #	焊缝检验按 #	Weld inspection per #	용접 검사 #
+kiểm tra ngoại quan	外观检查	visual inspection	외관 검사
+kiểm tra từng bước công việc	每道工序检查	check every work step	공정별 확인
+kiểm tra và chụp ảnh hiện trạng nhà bên cạnh trước khi ép cọc	压桩前检查邻近建筑现状并拍照	survey and photograph adjacent buildings before piling	말뚝 압입 전 인접 건물 현황 조사 및 촬영
+kiểm tra và chụp ảnh hiện trạng nhà bên cạnh trước khi đào móng	基坑开挖前检查邻近建筑现状并拍照	survey and photograph adjacent buildings before excavation	터파기 전 인접 건물 현황 조사 및 촬영
+kiểm tra vách đào trước khi làm lại	复工前检查坑壁	inspect excavation faces before resuming work	작업 재개 전 굴착면 점검
+kiểm tra vật liệu	材料检查	check materials	자재 확인
+kiểm tra vật liệu đầu vào	进场材料检验	Incoming material inspection	반입 자재 검사
+kiểm định cẩu và cáp	吊车及钢丝绳检定	crane and rope certification	크레인 및 와이어 검정
+kèo	斜梁	Rafter	지붕보
+kèo #	斜梁 #	Rafter #	지붕보 #
+vẽ theo phương trục kèo	沿斜梁轴线方向绘制	drawn along rafter axis	지붕보 축방향으로 작도
+gồm nách	含加腋	including haunch	헌치 포함
+gồm đoạn nách vát	含加腋段	including tapered haunch	경사 헌치 포함
+xà ngang	横梁	girder	횡보
+kèo gồm đoạn nách vát tính theo tiết diện trung bình	斜梁含加腋段按平均截面计算	Rafter including tapered haunch taken at average section	경사 헌치 포함 지붕보는 평균 단면으로 계산
+kèo hồi	山墙斜梁	Gable rafter	박공 지붕보
+kèo khi lắp	安装中的斜梁	rafters during erection	설치 중 지붕보
+kèo liên kết cứng với cột	斜梁与柱刚接	Rafters rigidly connected to columns	지붕보·기둥 강접합
+kèo thép tổ hợp #	焊接组合钢斜梁 #	Built-up steel rafter #	조립 철골 지붕보 #
+tiết diện đã tính (#, thuyết minh kết cấu)	截面已计算（#，结构计算书）	section calculated (#, structural report)	단면 계산 완료 (#, 구조계산서)
+kèo thép tổ hợp tiết diện thay đổi	变截面焊接组合钢斜梁	Tapered built-up steel rafter	변단면 조립 철골 지붕보
+kéo dài cánh dưới #	下翼缘延长 #	bottom flange extended #	하부 플랜지 연장 #
+kê cao khỏi mặt đất và che mưa phần cần khô	架空离地，怕潮材料防雨	keep off the ground and shelter items that must stay dry	지면에서 띄우고 건조 유지 자재는 방우
+kê cọc đúng điểm kê	桩按规定支点垫放	support piles at the specified points	말뚝은 지정 지지점에 거치
+kích thước	尺寸	Dimensions	치수
+kích thước (trục – trục)	尺寸（轴线–轴线）	Dimensions (grid to grid)	치수 (축–축)
+kích thước bản mã	节点板尺寸	Gusset plate size	거싯플레이트 치수
+kích thước chính xác theo hồ sơ kết cấu	准确尺寸按结构图	exact dimensions per structural documents	정확한 치수는 구조도서에 따름
+kích thước ghi bằng mm	尺寸以 mm 计	Dimensions in mm	치수 단위 mm
+kích thước ghi trên bản vẽ tính bằng milimét (mm)	图中尺寸以毫米 (mm) 计	Dimensions on drawings are in millimetres (mm)	도면 치수 단위는 밀리미터 (mm)
+kích thước ký hiệu cột là sơ bộ để định vị	柱图例尺寸为初步定位用	Column symbol sizes are preliminary, for setting out	기둥 기호 치수는 위치 표시용 예비 치수
+kích thước kết cấu (cột, kèo, dầm) lấy theo hồ sơ kết cấu	结构尺寸（柱、斜梁、梁）按结构图	Structural sizes (columns, rafters, beams) per structural documents	구조 치수(기둥, 지붕보, 보)는 구조도서에 따름
+kích thước lỗ cửa xem mặt bằng kiến trúc	门窗洞口尺寸见建筑平面图	For opening sizes see architectural plan	개구부 치수는 건축 평면도 참조
+kích thước móng lấy theo thuyết minh tính toán kết cấu đi kèm (cùng mô hình)	基础尺寸按随附结构计算书（同一模型）	Footing sizes per the accompanying structural calculation report (same model)	기초 치수는 첨부 구조계산서에 따름 (동일 모델)
+kích thước theo trục #	沿轴线尺寸 #	Dimensions along grid #	축 기준 치수 #
+kích thước thiết bị lấy theo catalogue nhà cung cấp được duyệt	设备尺寸按批准的供应商样本	Equipment sizes per approved supplier catalogue	기기 치수는 승인된 제조사 카탈로그에 따름
+kích thước tính bằng mm	尺寸以 mm 计	Dimensions in mm	치수 단위 mm
+kính an toàn #	安全玻璃 #	Safety glass #	안전유리 #
+kính cường lực #	钢化玻璃 #	Tempered glass #	강화유리 #
+kính ốp màu tối nối các ô	深色玻璃连接各窗格	dark spandrel glass joining the panes	창 사이 어두운색 외장유리
+ký hiệu	符号	Mark	기호
+ký hiệu chi tiết	详图符号	Detail mark	상세 기호
+ký hiệu chi tiết (vòng tròn) trên mặt cắt # và trên các chi tiết chỉ các hình của tờ chi tiết thang này	剖面 # 及详图上的圆圈符号对应本楼梯详图的各图	Detail marks (circles) on section # and on the details refer to the figures of this stair detail sheet	단면 # 및 상세의 원형 기호는 본 계단 상세도의 그림을 가리킴
+ký hiệu cấu kiện	构件编号	Member mark	부재 기호
+ký hiệu cửa xem bảng thống kê cửa	门窗编号见门窗表	For door/window marks see schedule	창호 기호는 창호표 참조
+ký hiệu mặt cắt #	剖面符号 #	Section mark #	단면 기호 #
+ký hiệu mặt cắt	剖面符号	Section mark	단면 기호
+số mặt cắt, hướng nhìn	剖面号，视向	section number, viewing direction	단면 번호, 보는 방향
+ký hiệu vật liệu	材料图例	Material legend	재료 범례
+kẹp ray	轨道压板	Rail clip	레일 클립
+kế hoạch	计划	Plan	계획
+kết cấu	结构	Structure	구조
+kết cấu bê tông và bê tông cốt thép toàn khối	现浇混凝土及钢筋混凝土结构	monolithic concrete and reinforced concrete structures	일체식 콘크리트 및 철근콘크리트 구조
+kết cấu chưa tính tiết diện	结构截面未计算	Structural sections not yet calculated	구조 단면 미계산
+kết cấu thép	钢结构	Steel structure	강구조
+kết cấu thép bọc hoặc sơn chống cháy đạt các giới hạn này	钢结构包覆或涂刷防火涂料以达到上述耐火极限	steelwork to be encased or fire-painted to achieve these ratings	철골은 이 내화시간을 만족하도록 내화피복 또는 내화도장
+kết cấu thép làm sạch bề mặt sa #	钢结构表面除锈 Sa #	Steelwork blast-cleaned to Sa #	철골 표면처리 Sa #
+kết cấu văn phòng	办公区结构	Office structure	사무동 구조
+kết luận	结论	Conclusion	결론
+kết quả	结果	Result	결과
+kết quả đạt thì mới chốt chiều dài cọc tròn ly tâm #	合格后方可确定离心管桩长度 #	spun pile length is finalised only when results pass #	결과 합격 후 원심력 말뚝 길이 확정 #
+kết thúc	结束	Finish	종료
+kỹ sư	工程师	Engineer	엔지니어
+kỹ sư bổ sung	工程师补充	engineer to complete	엔지니어 보완
+kỹ sư bổ sung quyết định chủ trương đầu tư	工程师补充投资主张决定	engineer to add the investment policy decision	엔지니어가 투자방침 결정서 보완
+kỹ sư có chứng chỉ hành nghề kiểm tra và ký trước khi phát hành	须由注册工程师审核并签字后发布	To be checked and signed by a licensed engineer before issue	발행 전 자격 엔지니어의 검토 및 서명 필요
+kỹ sư có chứng chỉ kiểm tra và ký	由注册工程师审核并签字	to be checked and signed by a licensed engineer	자격 엔지니어 검토 및 서명
+kỹ sư có chứng chỉ phải kiểm tra và ký trước khi phát hành	发布前必须由注册工程师审核并签字	must be checked and signed by a licensed engineer before issue	발행 전 반드시 자격 엔지니어가 검토 및 서명
+kỹ sư cấp thoát nước kiểm tra lại theo số liệu mưa địa phương	给排水工程师按当地降雨资料复核	plumbing engineer to verify with local rainfall data	급배수 엔지니어가 현지 강우자료로 재확인
+kỹ sư cần xác nhận	需工程师确认	engineer to confirm	엔지니어 확인 필요
+kỹ sư kiểm tra	工程师复核	engineer to check	엔지니어 확인
+kỹ sư kiểm tra trước khi dùng đặt hàng	用于订货前须工程师复核	engineer to check before using for ordering	발주 사용 전 엔지니어 확인
+kỹ sư kết cấu có chứng chỉ hành nghề kiểm tra số liệu	由注册结构工程师复核数据	licensed structural engineer to check the data	자격 구조엔지니어가 데이터 확인
+kỹ sư nghiệm thu	工程师验收	engineer to accept	엔지니어 검측
+kỹ sư nhà thầu kiểm tra lại	承包商工程师复核	contractor's engineer to re-check	시공사 엔지니어 재확인
+kỹ sư pccc phải kiểm tra trước khi thẩm duyệt	送审前须由消防工程师复核	fire protection engineer must check before approval submission	심의 전 소방 엔지니어 확인 필수
+kỹ sư phụ trách kỹ thuật	技术负责工程师	Technical engineer	기술담당 엔지니어
+kỹ sư tính kiểm tra với nội lực trong thuyết minh trước khi phát hành	发布前由计算工程师按计算书内力复核	design engineer to check against internal forces in the report before issue	발행 전 구조계산 엔지니어가 계산서 부재력으로 확인
+kỹ sư xác nhận	工程师确认	engineer to confirm	엔지니어 확인
+kỹ sư điền	工程师填写	engineer to fill in	엔지니어 기입
+kỹ sư đối chiếu văn bản hiện hành	工程师核对现行文件	engineer to verify against current documents	엔지니어가 현행 문서와 대조
+lan can	栏杆	Railing	난간
+lan can cao #	栏杆高 #	Railing height #	난간 높이 #
+lan can mép sàn và lỗ mở	楼板边及洞口护栏	guardrails at slab edges and openings	슬래브 단부 및 개구부 안전난간
+lan can sơn vàng an toàn	栏杆涂安全黄	Railing painted safety yellow	난간 안전 황색 도장
+lan can thanh đứng thép hộp #	方管竖杆栏杆 #	Railing with vertical box bars #	각형강관 세로살 난간 #
+lan can thép # hoặc tương đương	钢栏杆 # 或同等	Steel railing # or equivalent	철제 난간 # 또는 동등
+lan can ≥ #	栏杆 ≥ #	Railing ≥ #	난간 ≥ #
+lavabo bầu dục # trên bàn đá sâu #	椭圆洗手盆 #1，石台面深 #2	Oval basin #1 on stone counter, depth #2	타원형 세면기 #1, 석재 카운터 깊이 #2
+limông #	梯梁 #	Stringer #	계단옆판 #
+limông	梯梁	Stringer	계단옆판
+cốn thang	梯梁	stair stringer	계단옆판
+limông hộp #	方管梯梁 #	Box stringer #	각형강관 계단옆판 #
+limông thép hình	型钢梯梁	Rolled steel stringer	형강 계단옆판
+tiết diện ghi trên mặt cắt	截面见剖面图	section shown on section view	단면은 단면도 표기
+liên kết	连接	Connection	접합
+liên kết cốn thang	梯梁连接	Stringer connection	계단옆판 접합
+liên kết hàn đường hàn #	焊接连接，焊缝 #	Welded connection, weld #	용접 접합, 용접 #
+liên kết xà gồ	檩条连接	Purlin connection	중도리 접합
+liên kết đủ khoang trước rồi mới sang khoang sau	前一开间连接完成后再进行下一开间	complete all connections of one bay before moving to the next	한 구간 접합 완료 후 다음 구간 진행
+liên tục	连续	continuous	연속
+liền cổ móng	与短柱整体	cast with pedestal	페데스탈 일체
+long đen	垫圈	Washer	와셔
+long đen vát qua bản mã	穿过节点板的斜垫圈	bevelled washer through gusset plate	거싯플레이트 관통부 경사 와셔
+louver	百叶	Louvre	루버
+louver #	百叶 #	Louvre #	루버 #
+louver nhôm chắn mưa	铝合金防雨百叶	Aluminium weatherproof louvre	알루미늄 방우 루버
+loại	类型	Type	종류
+loại cột	柱类型	Column type	기둥 종류
+loại cửa	门窗类型	Door/window type	창호 종류
+loại khung	刚架类型	Frame type	프레임 종류
+loại máy tương đương dùng được khi công suất và tầm với không thấp hơn	功率和工作半径不低于所列者可用同等设备	equivalent machines may be used if capacity and reach are not lower	용량 및 작업반경이 동등 이상이면 동급 장비 사용 가능
+loại đất thực tế so với khảo sát	实际土质与勘察对比	actual soil type versus investigation	실제 토질과 조사 결과 비교
+lu lèn	碾压	Compaction	다짐
+lu đạt độ chặt thiết kế	碾压至设计压实度	roll to design compaction	설계 다짐도까지 다짐
+luật phòng cháy	消防法	Fire Prevention Law	소방법
+luật số #	第 # 号法律	Law No. #	법률 제#호
+luật số # sửa đổi	修订法第 # 号	amending Law No. #	개정 법률 제#호
+luật xây dựng	建筑法	Construction Law	건설법
+làm sạch bề mặt sa #	表面除锈 Sa #	Surface cleaning Sa #	표면처리 Sa #
+làm sạch gỉ	除锈	remove rust	녹 제거
+làm thoát nước ngoài nhà trước	先做室外排水	do external drainage first	옥외 배수 우선 시공
+làm trên cao đeo dây an toàn toàn thân	高空作业佩戴全身安全带	wear a full-body harness when working at height	고소작업 시 전신 안전대 착용
+làm tròn #	取整 #	rounded #	반올림 #
+làm tròn xuống	向下取整	rounded down	버림
+làm từ trên xuống	自上而下施工	work from top to bottom	위에서 아래로 시공
+làn #	车道 #	Lane #	차로 #
+lán trại	工棚	site huts	현장 숙소
+lát bậc thang	楼梯踏步铺贴	Stair tread paving	계단 디딤판 마감
+lát nền	地面铺砖	Floor tiling	바닥 타일
+lên	上	Up	오름
+lót # dày #	垫层 #1，厚 #2	Blinding #1, #2 thick	버림 #1 두께 #2
+lót móng # dày #	基础垫层 #1，厚 #2	Footing blinding #1, #2 thick	기초 버림 #1 두께 #2
+lót móng bê tông # dày #	基础混凝土垫层 #1，厚 #2	Footing blinding concrete #1, #2 thick	기초 버림콘크리트 #1 두께 #2
+lùi từ xa về gần	由远及近后退浇筑	work back from far to near	먼 곳에서 가까운 곳으로 후퇴 타설
+lúc đầu ép chậm	开始时慢速压桩	jack slowly at first	초기에는 저속 압입
+lưu hồ sơ nghiệm thu	保存验收记录	keep acceptance records	검측 기록 보관
+lưới # hai lớp	双层网片 #	Mesh #, two layers	# 복배근
+lưới # theo #	网片 #1，按 #2	Mesh #1 per #2	메쉬 #1, #2 기준
+lưới thép mạ kẽm ô # đỡ lớp cách nhiệt	镀锌钢丝网 # 承托保温层	Galvanised wire mesh # supporting insulation	단열재 지지용 아연도금 철망 #
+lưới trục	轴网	Grid	축선망
+lưới đáy theo #	底部网片按 #	Bottom mesh per #	하부 철근망 #
+lưới đỡ	支承网	Support mesh	지지망
+lấp đất hố móng	基坑回填	Backfill excavations	기초 되메우기
+lấy cường độ mưa tính toán # l/(s·ha) và khả năng thoát của ống đứng #	取计算降雨强度 #1 l/(s·ha) 及立管排水能力 #2	using design rainfall intensity #1 l/(s·ha) and downpipe capacity #2	설계 강우강도 #1 l/(s·ha) 및 입상관 배수능력 #2 적용
+tham khảo # thoát nước bên trong	参考 # 室内排水	ref. # internal drainage	참고 # 옥내 배수
+lấy cốt # là mặt nền hoàn thiện trong xưởng	以 # 为车间室内完成地面	# is taken as the finished floor inside the workshop	#을 공장 내부 마감바닥으로 함
+lấy mẫu	取样	Sampling	시료 채취
+lấy mẫu bê tông từng đợt đổ	每批浇筑取混凝土试样	sample concrete from every pour	타설 회차별 콘크리트 시료 채취
+lập bản vẽ biện pháp	编制施工方案图	prepare method drawings	시공방법 도면 작성
+lập bản vẽ biện pháp và trình chủ đầu tư chấp thuận trước khi thi công	施工前编制方案图并报业主批准	prepare method drawings and obtain the employer's approval before construction	시공 전 방법 도면을 작성하여 발주자 승인
+lập bản vẽ gia công từ bản vẽ kết cấu	根据结构图编制加工图	prepare shop drawings from structural drawings	구조도면으로 제작도 작성
+lập bản vẽ hoàn công cọc trước khi làm đài	承台施工前绘制桩竣工图	prepare as-built pile drawings before pile caps	파일캡 시공 전 말뚝 준공도 작성
+lập bản vẽ hoàn công theo phụ lục ii của nghị định #/#/nđ-cp	按第 #1/#2/NĐ-CP 号法令附录二编制竣工图	prepare as-built drawings per Appendix II of Decree #1/#2/ND-CP	시행령 #1/#2/ND-CP 부속서 II에 따라 준공도 작성
+lật máy ép	压桩机倾覆	Pile machine overturning	말뚝압입기 전도
+lắp cốt thép đế	安装底板钢筋	install base reinforcement	기초판 철근 설치
+lắp cột	安装柱	Erect columns	기둥 설치
+lắp cửa đi	安装门	Install doors	문 설치
+lắp dầm cầu trục	安装吊车梁	Install crane beams	크레인거더 설치
+lắp dầm cầu trục và ray	安装吊车梁及轨道	Install crane beams and rails	크레인거더 및 레일 설치
+lắp dầm sàn từng tầng theo từng khoang	逐层逐开间安装楼面梁	erect floor beams floor by floor, bay by bay	층별·구간별 바닥보 설치
+lắp dựng cột thép	钢柱安装	Steel column erection	철골 기둥 설치
+lắp dựng dầm sàn thép các tầng	各层楼面钢梁安装	Steel floor beam erection, all floors	각 층 바닥 철골보 설치
+lắp dựng dầm sàn thép tầng #	第 # 层楼面钢梁安装	Steel floor beam erection, floor #	#층 바닥 철골보 설치
+lắp dựng khung	刚架安装	Frame erection	프레임 설치
+lắp dựng khung thép	钢刚架安装	Steel frame erection	철골 프레임 설치
+lắp dựng vì kèo thép	钢斜梁安装	Steel rafter erection	철골 지붕보 설치
+lắp giàn giáo bao che ngoài nhà	搭设外脚手架	Erect external scaffolding	외부 비계 설치
+lắp giá treo	安装吊架	install hangers	행거 설치
+lắp giằng	安装支撑	Install bracing	가새 설치
+lắp giằng mái	安装屋面支撑	Install roof bracing	지붕 가새 설치
+lắp khoang có giằng trước	先安装有支撑的开间	erect braced bay first	가새 구간 우선 설치
+lắp khung cửa	安装门窗框	install frames	창호틀 설치
+lắp kết cấu thép mái	安装屋面钢结构	Erect roof steelwork	지붕 철골 설치
+lắp máng xối	安装天沟	Install gutters	거터 설치
+lắp ráp và nghiệm thu	安装与验收	assembly and acceptance	조립 및 검수
+lắp thiết bị	设备安装	Install equipment	기기 설치
+lắp thiết bị vệ sinh	卫生洁具安装	Install sanitary ware	위생기구 설치
+lắp thử những cấu kiện có mối nối phức tạp	复杂节点构件预拼装	trial-assemble members with complex joints	복잡한 접합 부재 가조립
+lắp tủ điện	安装配电箱	install switchboards	분전반 설치
+lắp vách tấm bao che	安装围护墙板	Install wall cladding	외벽 패널 설치
+lắp vách từ dưới lên	墙板自下而上安装	install wall panels from bottom up	외벽은 아래에서 위로 설치
+lắp xong giằng cột	柱间支撑安装完成后	once column bracing is installed	기둥 가새 설치 완료 후
+lắp xà gồ mái	安装屋面檩条	Install roof purlins	지붕 중도리 설치
+lễ tân	前台	Reception	안내데스크
+lối vào từ trên cao	高位入口	High-level access	고층 진입구
+lỗ	孔	Hole	구멍
+lỗ #	孔 #	Hole #	구멍 #
+lỗ bu lông	螺栓孔	Bolt holes	볼트 구멍
+lỗ bu lông khoan	螺栓孔钻制	Bolt holes drilled	볼트 구멍은 드릴 가공
+lỗ bulông bắt vào bản mã	与节点板连接的螺栓孔	bolt holes for gusset plate	거싯플레이트 체결 볼트 구멍
+lỗ chờ	预留孔	Sleeve openings	슬리브 개구부
+lỗ sàn (ngoài buồng thang) gạch chéo nét đứt	楼板洞口（楼梯间外）以虚线对角线表示	Slab openings (outside stairwells) shown with dashed diagonals	슬래브 개구부(계단실 외)는 파선 대각선 표시
+lỗ sàn gạch chéo là buồng thang thoát nạn (vách btct/block, xem kiến trúc)	对角线楼板洞口为疏散楼梯间（钢筋混凝土/砌块墙，见建筑图）	Crossed slab openings are escape stairwells (RC/block walls, see architectural)	대각선 표시 개구부는 피난계단실 (RC/블록벽, 건축도면 참조)
+lỗ ô van chỉnh ray	调轨长圆孔	Slotted hole for rail adjustment	레일 조정용 장공
+lớp bảo vệ #	保护层 #	Cover #	피복 #
+lớp bảo vệ cột #	柱保护层 #	Column cover #	기둥 피복 #
+lớp bảo vệ thép đáy #	底筋保护层 #	Bottom bar cover #	하부근 피복 #
+lớp bảo vệ đáy móng #	基底保护层 #	Footing bottom cover #	기초 저면 피복 #
+lớp dưới # hai phương	下层 # 双向	Bottom layer # both ways	하부근 # 양방향
+lớp dưới # ngang nhà	下层 # 横向	Bottom layer # transverse	하부근 # 횡방향
+lớp dưới # theo #	下层 #1，沿 #2	Bottom layer #1 along #2	하부근 #1, #2 방향
+lớp dưới # theo phương ngang nhà	下层 # 沿横向	Bottom layer # in transverse direction	하부근 # 횡방향
+lớp nilon chống mất nước	塑料薄膜防失水	Polythene sheet to prevent water loss	수분손실 방지 비닐
+lớp pu cách nhiệt dày #	PU 保温层厚 #	PU insulation # thick	PU 단열층 두께 #
+tôn pu ba lớp	三层 PU 彩钢板	three-layer PU sheet	3겹 PU 강판
+lớp trát tường mác #	墙面抹灰 #	Wall plaster grade #	벽 미장 등급 #
+lớp trên # theo #	上层 #1，沿 #2	Top layer #1 along #2	상부근 #1, #2 방향
+thiên an toàn: cả ô	偏安全：整板格	conservative: full panel	안전측: 전체 판
+lợp mái	屋面铺板	Roofing	지붕 시공
+lợp từ phía ngược hướng gió chính	自主导风向的背风侧开始铺板	roof from the side opposite the prevailing wind	주풍향 반대쪽부터 시공
+lực siết bu lông	螺栓拧紧力	bolt tightening force	볼트 조임력
+lực tăng đột ngột hoặc xuống quá nhanh thì dừng ép	压力突增或下沉过快时停止压桩	stop jacking if force rises suddenly or the pile sinks too fast	압입력 급증 또는 급침하 시 압입 중지
+lực va truyền qua dầm cầu trục vào giằng dưới vai	冲击力经吊车梁传至牛腿下支撑	impact force passes through crane beam to bracing below bracket	충격력은 크레인거더를 통해 브래킷 하부 가새로 전달
+lực ép lớn nhất #; # (làm tròn xuống)	最大压桩力 #1；#2（向下取整）	maximum jacking force #1; #2 (rounded down)	최대 압입력 #1; #2 (버림)
+lực ép lớn nhất #	最大压桩力 #	maximum jacking force #	최대 압입력 #
+lực ép theo từng mét	逐米压桩力	jacking force per metre	미터별 압입력
+mong muốn (m²)	期望 (m²)	Target (m²)	목표 (m²)
+mài nhẵn	打磨光滑	ground smooth	연마 처리
+màu ghi sáng	浅灰色	light grey	연회색
+màu sơn	涂料颜色	Paint colour	도장 색상
+màu sơn ghi đậm	深灰色涂料	dark grey paint	진회색 도장
+màu sắc ghi theo mã màu nhà sản xuất	颜色按厂家色号标注	Colours given by manufacturer's codes	색상은 제조사 색상코드로 표기
+màu sắc hoàn thiện theo mã màu ghi trên mặt đứng	饰面颜色按立面所注色号	Finish colours per codes shown on elevations	마감 색상은 입면도의 색상코드에 따름
+màu trắng sữa	乳白色	milky white	유백색
+màu xanh ngọc	碧绿色	jade green	옥색
+mã #	代码 #	code #	코드 #
+màu đỏ đậm	深红色	dark red	진적색
+mác #	标号 #	Grade #	등급 #
+trát	抹灰	Plastering	미장
+mác thép	钢材牌号	Steel grade	강종
+mái	屋面	Roof	지붕
+dốc #	坡度 #	slope #	구배 #
+mái canopy	雨篷	Canopy	캐노피
+mái dốc hoặc chống vách	放坡或支护坑壁	slope or shore the faces	경사면 또는 흙막이
+mái hai mái dốc	双坡屋面	double-pitched roof	박공지붕
+mái nhiều nhịp	多跨屋面	multi-span roof	다스팬 지붕
+mái tôn	彩钢板屋面	Metal sheet roof	골강판 지붕
+mái và bao che	屋面及围护	Roof and cladding	지붕 및 외장
+mái vươn #	屋面挑出 #	Roof overhang #	지붕 돌출 #
+máng	天沟	Gutter	거터
+máng cáp	电缆桥架	cable trays	케이블 트레이
+máng nước tôn dày #	彩钢板天沟厚 #	Metal sheet gutter # thick	강판 거터 두께 #
+máng xối	天沟	Gutter	거터
+máng xối #	天沟 #	Gutter #	거터 #
+máng xối biên	边天沟	Edge gutter	외측 거터
+máng xối giữa	中间天沟	Valley gutter	중간 거터
+máng xối inox # dày #	不锈钢天沟 #1，厚 #2	Stainless steel gutter #1, #2 thick	스테인리스 거터 #1 두께 #2
+máng xối và ống thoát nước mưa	天沟及雨水管	Gutters and rainwater pipes	거터 및 우수관
+máy	机械	Machine	장비
+máy cắt uốn thép	钢筋切断弯曲机	Bar cutting and bending machine	철근 절단·절곡기
+máy hàn	电焊机	Welding machine	용접기
+máy phải có hồ sơ kiểm định còn hạn	机械须有有效检定文件	machines must have valid inspection certificates	장비는 유효한 검정서 보유
+máy thi công và nhân lực	施工机械与人力	Construction plant and manpower	시공장비 및 인력
+máy toàn đạc	全站仪	total station	토탈스테이션
+máy trộn bê tông # lít	混凝土搅拌机 # 升	Concrete mixer # litres	콘크리트 믹서 #리터
+máy trộn vữa # lít	砂浆搅拌机 # 升	Mortar mixer # litres	모르타르 믹서 #리터
+máy và nhân lực trong tập này lấy từ mô hình và tiến độ của phần mềm	本册机械与人力取自软件模型和进度	Plant and manpower in this document come from the software model and programme	본 책자의 장비·인력은 프로그램 모델과 공정에서 산출
+máy và thiết bị	机械设备	Plant and equipment	장비 및 기기
+máy xoa nền	地面抹光机	Power trowel	바닥 미장기
+máy ép cọc robot	静力压桩机	Hydraulic static pile driver	자주식 말뚝압입기
+máy ép phải có sức ép ít nhất #	压桩机压力至少 #	the machine must have a jacking capacity of at least #	압입기 용량 최소 #
+máy đào #	挖掘机 #	Excavator #	굴착기 #
+máy đầm cóc	冲击夯	Tamping rammer	래머
+máy ủi #	推土机 #	Bulldozer #	불도저 #
+mã	代号	Mark	기호
+mã cấu kiện gia công	加工构件代号	Fabrication member marks	제작 부재 기호
+xem tờ mặt đứng triển khai khung và tờ chi tiết cấu kiện	见刚架展开立面图及构件详图	see frame elevation sheet and member detail sheets	프레임 전개 입면도 및 부재 상세도 참조
+mã cấu kiện gia công (# …) xem tờ mặt đứng triển khai khung và tờ chi tiết cấu kiện	加工构件代号（# …）见刚架展开立面图及构件详图	For fabrication marks (# …) see frame elevation and member detail sheets	제작 부재 기호(# …)는 프레임 전개 입면도 및 부재 상세도 참조
+mã cửa	门窗代号	Door/window mark	창호 기호
+xem thống kê và chi tiết cửa	见门窗表及详图	see door/window schedule and details	창호표 및 상세 참조
+mã cửa theo bảng thống kê cửa	门窗代号见门窗表	Door/window marks per schedule	창호 기호는 창호표에 따름
+mã hồ sơ	档案编号	Document code	문서 번호
+mã màu #	色号 #	Colour code #	색상코드 #
+mã số phòng thí nghiệm	试验室编号	Laboratory code	시험소 번호
+mã trong ngoặc vuông [#] là phần tử tính toán	方括号 [#] 内代号为计算单元	Marks in square brackets [#] are analysis elements	대괄호 [#] 안의 기호는 해석 요소
+mép #	边缘 #	Edge #	단부 #
+mép dưới cách sàn #	下边缘离地 #	bottom edge # above floor	하단 바닥에서 #
+mép ngoài cột trùng trục hồi	柱外边与山墙轴线重合	Outer column face on gable grid line	기둥 외면이 박공 축선과 일치
+mép ngoài cột trùng trục định vị biên	柱外边与边轴线重合	Outer column face on edge grid line	기둥 외면이 외측 축선과 일치
+mép ngoài trùng trục dọc biên	外边与纵向边轴线重合	Outer face on longitudinal edge grid	외면이 종방향 외측 축선과 일치
+tim cột lệch vào trong #	柱中心内移 #	column centre offset # inward	기둥 중심 안쪽으로 # 편심
+mép trước gấp xuống #	前边向下折 #	front edge folded down #	앞 단부 아래로 절곡 #
+móc	弯钩	Hook	갈고리
+móng	基础	Footing	기초
+móng #	基础 #	Footing #	기초 #
+móng cọc	桩基础	Pile foundation	말뚝기초
+móng cọc ly tâm # dài #	离心管桩基础 #1，长 #2	Spun pile foundation #1, length #2	원심력 말뚝기초 #1 길이 #2
+móng nông trên nền tự nhiên	天然地基浅基础	Shallow footings on natural ground	자연지반 직접기초
+móng và số ngày lấy theo tiết diện đang nhập	基础及天数按当前输入截面	footings and durations per currently entered sections	기초 및 일수는 현재 입력 단면 기준
+mô tơ điện	电动机	electric motor	전동 모터
+mô tả	描述	Description	설명
+môi trường	环境	Environment	환경
+mũi bo #	踏口圆角 #	Nosing radius #	계단코 라운드 #
+mũi bậc	踏口	Nosing	계단코
+mũi bậc xẻ # rãnh chống trượt	踏口开 # 道防滑槽	Nosing with # anti-slip grooves	계단코 미끄럼방지 홈 #줄
+mũi bậc xẻ rãnh chống trượt	踏口开防滑槽	Nosing with anti-slip grooves	계단코 미끄럼방지 홈
+mũi tên chỉ hướng nước chảy trong máng	箭头表示天沟内水流方向	Arrows show flow direction in gutters	화살표는 거터 내 물 흐름 방향
+mũi xẻ # rãnh chống trượt	踏口开 # 道防滑槽	Nosing with # anti-slip grooves	계단코 미끄럼방지 홈 #줄
+mưa bão và trường hợp khẩn cấp	暴雨台风及紧急情况	Storms and emergencies	폭풍우 및 비상상황
+mạch gạch	砖缝	Brick joints	벽돌 줄눈
+mạch ngừng	施工缝	Construction joint	시공이음
+mạch ngừng đặt đúng vị trí thiết kế	施工缝设在设计位置	construction joints at design locations	시공이음은 설계 위치에 설치
+mạch no vữa	灰缝饱满	joints fully filled with mortar	줄눈 모르타르 충전
+mẫu #	样例 #	Sample #	샘플 #
+mặc áo phản quang	穿反光背心	wear reflective vests	반사조끼 착용
+mặt	面	Face	면
+mặt bê tông xoa phẳng	混凝土面抹平	concrete surface trowelled smooth	콘크리트면 평활 마감
+mặt bích #	端板 #	End plate #	엔드플레이트 #
+mặt bích chi tiết #	端板详图 #	End plate detail #	엔드플레이트 상세 #
+nhìn từ nhịp	自跨内看	viewed from span	스팬 쪽에서 봄
+mặt bích đầu cọc	桩端法兰	pile end plate	말뚝 단부판
+mặt bích đầu phải	右端端板	Right end plate	우측 엔드플레이트
+mặt bích đầu trái	左端端板	Left end plate	좌측 엔드플레이트
+mặt bậc	踏面	Tread	디딤판
+mặt bằng bản đế chân cột	柱脚底板平面图	Column base plate plan	주각 베이스플레이트 평면도
+mặt bằng bố trí thiết bị vệ sinh #	卫生洁具布置平面图 #	Sanitary ware layout plan #	위생기구 배치 평면도 #
+mặt bằng cánh trên kèo	斜梁上翼缘平面图	Rafter top flange plan	지붕보 상부 플랜지 평면도
+mặt bằng kiến trúc	建筑平面图	Architectural plan	건축 평면도
+mặt bằng kiến trúc mái	屋面建筑平面图	Architectural roof plan	지붕 건축 평면도
+mặt bằng kiến trúc tầng #	第 # 层建筑平面图	Architectural plan, floor #	#층 건축 평면도
+mặt bằng kết cấu mái	屋面结构平面图	Roof framing plan	지붕 구조 평면도
+mặt bằng kết cấu sàn tầng #	第 # 层楼面结构平面图	Floor # framing plan	#층 바닥 구조 평면도
+mặt bằng kết cấu sàn văn phòng	办公区楼面结构平面图	Office floor framing plan	사무동 바닥 구조 평면도
+sàn #	楼面 #	floor #	바닥 #
+mặt bằng móng	基础平面图	Foundation plan	기초 평면도
+mặt bằng móng #	基础平面图 #	Footing plan #	기초 평면도 #
+mặt bằng thang #	楼梯平面图 #	Stair plan #	계단 평면도 #
+mặt bằng thi công	施工场地布置	Site layout	시공 배치
+mặt bằng tầng #	第 # 层平面图	Floor # plan	#층 평면도
+mặt bằng tầng # khối văn phòng	办公区第 # 层平面图	Office block floor # plan	사무동 #층 평면도
+mặt bằng định vị cột	柱定位平面图	Column setting-out plan	기둥 위치 평면도
+mặt bằng định vị lưới trục	轴网定位平面图	Grid setting-out plan	축선 위치 평면도
+mặt cánh cột phía kèo	斜梁侧柱翼缘面	Column flange face at rafter side	지붕보 측 기둥 플랜지면
+mặt cắt	剖面图	Section	단면도
+mặt cắt #	剖面 #	Section #	단면 #
+mặt cắt # thang #	楼梯 #2 剖面 #1	Section #1 of stair #2	계단 #2 단면 #1
+mặt cắt cột #	柱剖面 #	Column section #	기둥 단면 #
+mặt cắt dầm mái #	屋面梁剖面 #	Roof beam section #	지붕보 단면 #
+mặt cắt dầm sàn chính #	楼面主梁剖面 #	Main floor beam section #	바닥 큰보 단면 #
+mặt cắt dầm sàn phụ #	楼面次梁剖面 #	Secondary floor beam section #	바닥 작은보 단면 #
+mặt cắt dầm văn phòng #	办公梁剖面 #	Office beam section #	사무동 보 단면 #
+mặt cắt giằng móng #	基础梁剖面 #	Ground beam section #	기초보 단면 #
+mặt cắt móng #	基础剖面 #	Footing section #	기초 단면 #
+mặt cắt tấm bậc	踏步板剖面	Tread plate section	디딤판 단면
+mặt cổ móng #	短柱顶面 #	Pedestal top #	페데스탈 상면 #
+mặt ngoài kính	玻璃外表面	outer glass face	유리 외면
+mặt phẳng cắt tại cao độ #	剖切面标高 #	Cut plane at level #	절단면 레벨 #
+mặt trong kính	玻璃内表面	inner glass face	유리 내면
+mặt trên #	顶面 #	Top face #	상면 #
+mặt đứng	立面图	Elevation	입면도
+mặt đứng cột #	柱立面 #	Column elevation #	기둥 입면 #
+mặt đứng cột # … #	柱立面 #1 … #2	Column elevation #1 … #2	기둥 입면 #1 … #2
+mặt đứng dầm sàn # … #	楼面梁立面 #1 … #2	Floor beam elevation #1 … #2	바닥보 입면 #1 … #2
+mặt đứng dầm sàn chính #	楼面主梁立面 #	Main floor beam elevation #	바닥 큰보 입면 #
+mặt đứng dầm văn phòng #	办公梁立面 #	Office beam elevation #	사무동 보 입면 #
+nhịp #	跨 #	Span #	스팬 #
+mặt đứng hệ giằng trục #	轴线 # 支撑系统立面	Bracing elevation, grid #	축 # 가새 입면도
+mặt đứng hệ giằng trục # tương tự)	轴线 # 支撑系统立面相同）	Bracing elevation, grid # similar)	축 # 가새 입면도 동일)
+mặt đứng khung đầu hồi trục #	轴线 # 山墙刚架立面	Gable frame elevation, grid #	축 # 박공 프레임 입면도
+xà gồ tường hồi	山墙墙梁	gable girts	박공 띠장
+mặt đứng kèo #	斜梁立面 #	Rafter elevation #	지붕보 입면 #
+mặt đứng kèo # … #	斜梁立面 #1 … #2	Rafter elevation #1 … #2	지붕보 입면 #1 … #2
+mặt đứng triển khai khung	刚架展开立面图	Frame elevation	프레임 전개 입면도
+mặt đứng triển khai khung #	刚架展开立面图 #	Frame elevation #	프레임 전개 입면도 #
+mặt đứng trục #	轴线 # 立面图	Elevation, grid #	축 # 입면도
+mặt đứng văn phòng trục #	办公区轴线 # 立面图	Office elevation, grid #	사무동 축 # 입면도
+mọi cửa cùng mã dùng chung một block nx_cua_<mã> trong bản vẽ mặt bằng	同代号门窗在平面图中共用一个图块 NX_CUA_<代号>	All openings with the same mark share one block NX_CUA_<mark> in the plan drawing	동일 기호 창호는 평면도에서 하나의 블록 NX_CUA_<기호> 공유
+mọi tờ sinh từ cùng một mô hình nên luôn khớp nhau	所有图纸由同一模型生成，始终一致	All sheets come from one model, so they always match	모든 도면은 동일 모델에서 생성되어 항상 일치
+mốc # thay bằng tiết diện tính	# 基准以计算截面替换	marker # replaced by calculated section	# 표시는 계산 단면으로 대체
+mốc chính	主要节点	Key milestones	주요 마일스톤
+mối hàn hiện trường sơn dặm sau khi lắp	现场焊缝安装后补漆	Site welds touched up with paint after erection	현장 용접부는 설치 후 보수도장
+mối nối	接头	Joint	접합부
+mối nối kèo	斜梁接头	Rafter splice	지붕보 이음
+mỗi # một tổ	每 # 一组	one set per #	#마다 1조
+mỗi bậc một cặp	每级一对	one pair per step	단마다 1쌍
+mỗi cọc ghép # đoạn	每根桩由 # 节拼接	each pile made of # segments	말뚝당 #본 이음
+mỗi giai đoạn đều định vị lại từ mốc gửi	各阶段均从控制点重新定位	re-set out from reference points at every stage	단계마다 보조기준점에서 재측량
+mỗi khối nhiệt độ có ít nhất một khoang giằng	每个温度区段至少设一个支撑开间	each thermal block has at least one braced bay	온도구획마다 최소 1개 가새 구간
+mỗi mái dốc # đoạn nối bu lông	每坡 # 段，螺栓拼接	each slope in # bolted segments	경사면당 #개 구간 볼트 이음
+mỗi ngày # giờ	每天 # 小时	# hours per day	1일 #시간
+mỗi tổ # viên	每组 # 块	# specimens per set	1조 #개
+một mặt bạc	单面铝箔	foil on one side	단면 은박
+một ống # phục vụ ≤ # mái	一根管 #1 服务 ≤ #2 屋面	one pipe #1 serves ≤ #2 of roof	홈통 #1 1개당 지붕 ≤ #2 담당
+mở ra ngoài	向外开启	opens outward	바깥열기
+mục	条目	Item	항목
+mục ghi "cần đối chiếu" phải kiểm tra trước khi nộp hồ sơ	标注“需核对”的条目须在提交文件前核查	Items marked "to be verified" must be checked before submission	"대조 필요" 표기 항목은 제출 전 확인
+mục lục	目录	Contents	목차
+neo #	锚固 #	Anchorage #	정착 #
+neo vào cổ móng	锚入短柱	anchored into pedestal	페데스탈에 정착
+neo vào cột ≥ #	锚入柱 ≥ #	anchored into column ≥ #	기둥에 정착 ≥ #
+neo vào móng #	锚入基础 #	anchored into footing #	기초에 정착 #
+nghiệm thu	验收	Acceptance	검수
+nghiệm thu hoàn thành	竣工验收	Final acceptance	준공 검사
+nghiệm thu pccc	消防验收	Fire protection acceptance	소방 검사
+nghiệm thu trước khi đổ bê tông	浇筑混凝土前验收	accept before concreting	타설 전 검측
+nghiệm thu tại nhà máy trước khi chở đi	出厂前在工厂验收	accept at the factory before dispatch	반출 전 공장 검수
+nghiệm thu đáy móng rồi đổ bê tông lót ngay	基底验收后立即浇筑垫层	accept the formation, then pour blinding immediately	기초 저면 검측 후 즉시 버림 타설
+nghỉ chủ nhật	周日休息	Sundays off	일요일 휴무
+nghỉ các ngày lễ và tết	节假日及春节休息	public holidays and Tet off	공휴일 및 설 연휴 휴무
+nghị định #/#/nđ-cp	第 #1/#2/NĐ-CP 号法令	Decree #1/#2/ND-CP	시행령 #1/#2/ND-CP
+nghị định #/#/nđ-cp sửa đổi	修订法令第 #1/#2/NĐ-CP 号	amending Decree #1/#2/ND-CP	개정 시행령 #1/#2/ND-CP
+ngoài nhà	室外	exterior	외부
+ngoài trời mạ kẽm nhúng nóng	室外热浸镀锌	hot-dip galvanised outdoors	옥외 용융아연도금
+ngoài xưởng	车间外	outside workshop	공장 외부
+nguy hiểm	危险	Hazard	위험
+nguy hiểm chính và biện pháp	主要危险及措施	Main hazards and measures	주요 위험 및 대책
+nguồn tiết diện	截面来源	Section source	단면 출처
+nguồn điện	电源	power supply	전원
+ngàm vào đài #	嵌入承台 #	embedded in pile cap #	파일캡 정착 #
+ngày	日期	Date	일자
+ngày lập	编制日期	Date prepared	작성일
+ngày nghỉ trong thời gian thi công	施工期间休息日	Days off during construction	공사 기간 휴무일
+ngày nắng nóng giảm việc ngoài trời giữa trưa	高温天减少中午户外作业	limit midday outdoor work on hot days	폭염 시 한낮 옥외작업 축소
+ngày văn hóa việt nam	越南文化日	Vietnam Culture Day	베트남 문화의 날
+ngày đông nhất có # người trên công trường	高峰日现场 # 人	peak day has # people on site	최대 인원일 현장 #명
+ngâm nước thử rồi mới lát nền	蓄水试验后再铺地面	flood-test before tiling the floor	담수시험 후 바닥 타일 시공
+ngã cao	高处坠落	Falls from height	추락
+ngã xuống hố	坠入基坑	Falling into excavations	굴착부 추락
+người	人	People	인원
+người biết sơ cứu	急救人员	a trained first-aider	응급처치 가능자
+người dẫn xe	车辆引导员	vehicle marshal	차량 유도원
+người lập	编制人	Prepared by	작성자
+người vận hành có chứng chỉ phù hợp	操作人员持相应证书	operators hold appropriate certificates	운전원은 해당 자격증 보유
+ngắt và hàn tại trụ	在立柱处断开并焊接	cut and welded at posts	지주에서 끊고 용접
+ngừng đổ bê tông ngoài trời	停止露天浇筑混凝土	stop outdoor concreting	옥외 타설 중지
+nhiều nhất # người cho một việc	单项工作最多 # 人	at most # people per activity	작업당 최대 #명
+nhà bậc chịu lửa ii	耐火等级二级建筑	Fire resistance degree II building	내화등급 II 건물
+nhà bậc chịu lửa ii (# bảng #: cột, dầm chính, giằng #; sàn tầng #; kèo, xà gồ mái #; tường buồng thang #)	耐火等级二级建筑（#1 表 #2：柱、主梁、支撑 #3；楼板 #4；斜梁、屋面檩条 #5；楼梯间墙 #6）	Fire resistance degree II building (#1 table #2: columns, main beams, bracing #3; floors #4; rafters, roof purlins #5; stairwell walls #6)	내화등급 II 건물 (#1 표 #2: 기둥, 큰보, 가새 #3; 바닥 #4; 지붕보, 중도리 #5; 계단실 벽 #6)
+nhà thầu chịu trách nhiệm về biện pháp thi công và an toàn	承包商对施工方案和安全负责	the contractor is responsible for construction methods and safety	시공사는 시공방법과 안전을 책임
+nhà thầu lập biện pháp thi công	承包商编制施工方案	contractor to prepare the method statement	시공사가 시공계획 작성
+nhà thầu rà soát theo năng lực thật	承包商按实际能力复核	contractor to review against actual capability	시공사가 실제 능력에 맞게 검토
+nhà thầu điền và đính kèm bản vẽ biện pháp	承包商填写并附方案图	contractor to fill in and attach method drawings	시공사가 기입 및 시공 도면 첨부
+nhà vệ sinh	卫生间	Toilet	화장실
+nhà xưởng	厂房	Workshop	공장
+nhà xưởng #	厂房 #	Workshop #	공장 #
+nhà xưởng # nhịp	# 跨厂房	#-span workshop	#스팬 공장
+nhà xưởng # tầng	# 层厂房	#-storey workshop	#층 공장
+nhà xưởng chính	主厂房	Main workshop	주 공장
+nhà xưởng nhiều tầng	多层厂房	Multi-storey workshop	다층 공장
+nhà xưởng và khối văn phòng	厂房及办公区	Workshop and office block	공장 및 사무동
+nhân lực theo tổ	班组人力	Manpower by crew	작업조별 인력
+nhóm	组别	Group	구분
+nhô #	突出 #	Projection #	돌출 #
+như hình	如图	as shown	그림과 같음
+nhận cọc tại công trường	现场接收桩	Receive piles on site	현장 말뚝 반입 검수
+nhận diện nguy hiểm	危险识别	hazard identification	위험 인지
+nhận mặt bằng	接收场地	take over the site	부지 인수
+nhận mốc của chủ đầu tư bằng biên bản	书面接收业主控制点	receive the employer's benchmarks by written record	발주자 기준점을 문서로 인수
+nhận việc	接受任务	work briefing	작업 지시
+nhịp	跨度	Span	스팬
+nhịp # khung)	# 跨刚架）	# span frame)	# 스팬 프레임)
+nhịp nhà	房屋跨度	Building span	건물 스팬
+nách #	加腋 #	Haunch #	헌치 #
+nách # dài #	加腋 #1，长 #2	Haunch #1, length #2	헌치 #1 길이 #2
+nách # vát về #	加腋 #1 渐变至 #2	Haunch #1 tapering to #2	헌치 #1에서 #2로 변단면
+nách ghi # đầu	加腋标注 # 端	haunch marked # ends	헌치 표기 # 단부
+nách khung vát #	刚架加腋 #	Tapered frame haunch #	프레임 경사 헌치 #
+nén tĩnh cọc thử	试桩静载试验	Static load test of test piles	시험말뚝 정재하시험
+nén tĩnh theo #	静载试验按 #	static load test per #	정재하시험 #
+néo khung và giàn giáo	锚固刚架和脚手架	tie down frames and scaffolding	프레임 및 비계 고정
+néo tạm đủ hai phương	双向临时拉结	temporary guys in both directions	양방향 가설 고정
+nét đứt	虚线	Dashed line	파선
+nét đứt trong nhịp có cầu trục	有吊车跨内的虚线	dashed lines in crane spans	크레인 스팬 내 파선
+nét đứt trong nhịp là tim ray cầu trục	跨内虚线为吊车轨道中心线	dashed lines in spans are crane rail centre lines	스팬 내 파선은 크레인 레일 중심선
+nên luôn khớp tiết diện trên các tờ khác	故与其他图纸截面始终一致	so it always matches sections on other sheets	따라서 다른 도면의 단면과 항상 일치
+nóc	屋脊	Ridge	용마루
+nút	节点	Node	절점
+nút trên đường tim cột	柱中心线上的节点	node on column centre line	기둥 중심선상의 절점
+nước	水	water	급수
+nước rửa xe trước khi xả	洗车水排放前	wheel-wash water before discharge	세륜수는 배출 전
+nước thi công	施工用水	construction water	공사용수
+nước uống và chỗ nghỉ	饮用水和休息处	drinking water and rest area	음용수 및 휴게소
+nước đi ống	给水管明敷	water pipes	급수 배관
+nắn cong vênh	矫正变形	straighten distortion	변형 교정
+nẹp góc	转角收边	Corner trim	모서리 마감재
+nẹp đầu hồi tôn dày #	山墙彩钢板收边厚 #	Metal gable trim # thick	박공 강판 마감재 두께 #
+nếu không có thì theo tiết diện sơ bộ	如无则按初步截面	otherwise per preliminary sections	없으면 예비 단면에 따름
+cấu hình tietdiensobo	配置 tietDienSoBo	configuration tietDienSoBo	설정 tietDienSoBo
+nền btct	钢筋混凝土地坪	RC floor slab	RC 바닥
+nền máy đứng được san phẳng	压桩机站位场地平整	level the machine standing area	장비 거치 지반 정지
+nền nhà	室内地面	Floor	건물 바닥
+nền nhà xưởng	厂房地面	Workshop floor	공장 바닥
+nền trắng	白底	white background	흰색 바탕
+nền tầng #	第 # 层地面	Floor #	#층 바닥
+nền xưởng #	车间地面 #	Workshop floor #	공장 바닥 #
+nền xưởng btct	车间钢筋混凝土地坪	Workshop RC floor	공장 RC 바닥
+xem cấu tạo nền	见地面构造	see floor build-up	바닥 구성 참조
+nền yếu	软弱地基	Soft ground	연약지반
+giả định mẫu	样例假定	sample assumption	샘플 가정
+nối chồng #	搭接 #	Lap #	겹침이음 #
+nối chồng thép dọc ≥ #	纵筋搭接 ≥ #	Longitudinal bar lap ≥ #	주근 겹침이음 ≥ #
+nối chồng với thép cột	与柱筋搭接	lapped with column bars	기둥 철근과 겹침이음
+nối chồng ≥ #	搭接 ≥ #	Lap ≥ #	겹침이음 ≥ #
+nối dầm	梁拼接	Beam splice	보 이음
+nối dầm sàn	楼面梁拼接	Floor beam splice	바닥보 이음
+nối dầm sàn chính	楼面主梁拼接	Main floor beam splice	바닥 큰보 이음
+nối dầm sàn tầng #	第 # 层楼面梁拼接	Floor # beam splice	#층 바닥보 이음
+nối giữa nhịp #	跨中拼接 #	Midspan splice #	중앙부 이음 #
+nối kèo	斜梁拼接	Rafter splice	지붕보 이음
+nối kèo #	斜梁拼接 #	Rafter splice #	지붕보 이음 #
+nối thép chờ đúng chiều dài nối	预留筋按搭接长度连接	lap starter bars with correct lap length	대기철근 규정 이음길이 확보
+nối tại gối #	支座处拼接 #	Splice at support #	지점부 이음 #
+nối đoạn	分段拼接	Segment splice	구간 이음
+nối đất	接地	earthing	접지
+nối đất và thiết bị chống dòng rò	接地及漏电保护器	earthing and residual-current devices	접지 및 누전차단기
+nội dung	内容	Content	내용
+nội dung hiệu chỉnh	修改内容	Revision description	개정 내용
+nội lực	内力	Internal forces	부재력
+nội lực tính toán lớn nhất tại chân cột	柱脚最大设计内力	Maximum design forces at column base	주각 최대 설계 부재력
+bao tổ hợp của bộ giải khung, quy về đáy móng	框架求解组合包络，换算至基底	frame solver combination envelope, transferred to footing base	골조해석 조합 포락, 기초 저면 환산
+nội quy	现场规定	site rules	현장 규칙
+nứt	裂缝	Cracking	균열
+panel	夹芯板	Panel	패널
+panel bao che #	围护夹芯板 #	Cladding panel #	외장 패널 #
+panel bao che	围护夹芯板	Cladding panel	외장 패널
+mặt bằng	平面	plan	평면
+panel eps #	EPS 夹芯板 #	EPS panel #	EPS 패널 #
+panel eps dày #	EPS 夹芯板厚 #	EPS panel # thick	EPS 패널 두께 #
+panel eps dày # hai mặt tôn mạ màu	EPS 夹芯板厚 #，双面彩钢板	EPS panel # thick, prepainted steel both faces	EPS 패널 두께 #, 양면 컬러강판
+panel eps dày # toàn chiều cao	全高 EPS 夹芯板厚 #	Full-height EPS panel # thick	전체 높이 EPS 패널 두께 #
+panel pu #	PU 夹芯板 #	PU panel #	PU 패널 #
+panel pu dày #	PU 夹芯板厚 #	PU panel # thick	PU 패널 두께 #
+panel pu dày # hai mặt tôn mạ màu	PU 夹芯板厚 #，双面彩钢板	PU panel # thick, prepainted steel both faces	PU 패널 두께 #, 양면 컬러강판
+panel pu dày # toàn chiều cao	全高 PU 夹芯板厚 #	Full-height PU panel # thick	전체 높이 PU 패널 두께 #
+pccc	消防	Fire protection	소방
+phiếu cường độ bê tông	混凝土强度报告	concrete strength reports	콘크리트 강도 성적서
+phun bi	抛丸	shot blasting	쇼트블라스트
+phun làm sạch bề mặt	喷射除锈	Blast cleaning	블라스트 표면처리
+phát hành	发布	Issued	발행
+phân bố giữ thép gối #	固定支座筋的分布筋 #	Distribution bars holding support bars #	지점부 철근 고정용 배력근 #
+phân bố lớp dưới # dọc nhà	下层分布筋 # 纵向	Bottom distribution bars # longitudinal	하부 배력근 # 종방향
+phân công người	人员分工	assign people	인원 배정
+phân loại rác xây dựng	建筑垃圾分类	sort construction waste	건설폐기물 분리
+phía trong để trống tối thiểu #	内侧净空不小于 #	keep at least # clear inside	안쪽 최소 # 비워둠
+phía trên panel eps dày #	上部 EPS 夹芯板厚 #	EPS panel # thick above	상부 EPS 패널 두께 #
+phía trên panel pu dày #	上部 PU 夹芯板厚 #	PU panel # thick above	상부 PU 패널 두께 #
+phía trên tôn # lớp dày #	上部 #1 层彩钢板厚 #2	Metal sheet above, #1 layer(s), #2 thick	상부 골강판 #1겹 두께 #2
+phòng bảo vệ	门卫室	Guard room	경비실
+phòng cháy	防火	Fire prevention	화재 예방
+phòng cháy khi thi công	施工期间防火	Fire prevention during construction	공사 중 화재 예방
+phòng giám đốc	总经理室	Director's office	사장실
+phòng họp	会议室	Meeting room	회의실
+phòng kế toán	财务室	Accounting office	경리실
+phòng kỹ thuật	技术室	Technical room	기술실
+phòng làm việc	办公室	Office	사무실
+phòng thí nghiệm	试验室	Laboratory	시험소
+phù hợp tiêu chuẩn hiện hành và được chủ đầu tư	符合现行标准并经业主	comply with current standards and be approved by the employer	현행 기준에 적합하고 발주자의
+phương pháp thử nghiệm hiện trường bằng tải trọng ép tĩnh dọc trục	单桩竖向抗压静载现场试验方法	field test method by axial static compressive load	축방향 정적 압축재하 현장시험 방법
+phạm vi	范围	Scope	범위
+phải được người có đủ năng lực kiểm tra và ký trước khi dùng	使用前必须由有资格人员审核签字	must be checked and signed by a competent person before use	사용 전 자격 있는 자의 검토 및 서명 필수
+phần	部分	Part	부분
+phần dốc cao hơn mặt phẳng cắt vẽ nét đứt	高于剖切面的坡道部分以虚线绘制	ramp parts above the cut plane shown dashed	절단면보다 높은 경사부는 파선 표시
+phần mềm không có số liệu cho các mục dưới đây	软件无以下各项数据	The software has no data for the items below	아래 항목은 프로그램에 데이터가 없음
+phần nhà thầu bổ sung	承包商补充内容	To be completed by the contractor	시공사 보완 사항
+phần thang phía trên vẽ nét đứt	上部楼梯以虚线绘制	upper part of stair shown dashed	상부 계단은 파선 표시
+phần trên	上部	Upper part	상부
+phần tử tính	计算单元	Analysis element	해석 요소
+phần xây	砌体部分	Masonry part	조적부
+phần đất cuối sửa thủ công để không phá lớp đất nền	最后一层土人工修整，避免扰动地基土	trim the last layer by hand to avoid disturbing the ground	마지막 층은 지반 교란 방지를 위해 인력 정리
+phụ kiện	配件	Accessories	부속
+phủ bạt xe chở đất và vật liệu rời	运土及散料车辆加盖篷布	cover trucks carrying soil and loose materials	토사·골재 운반차 덮개 설치
+que hàn	焊条	Electrodes	용접봉
+que hàn #	焊条 #	Electrode #	용접봉 #
+que hàn # hoặc tương đương	焊条 # 或同等	Electrode # or equivalent	용접봉 # 또는 동등
+quy chuẩn	规范	Codes	규준
+quy cách	规格	Specification	규격
+quy cách vật liệu	材料规格	Material specification	자재 규격
+quy hoạch chi tiết	详细规划	detailed planning	상세계획
+quy phạm thi công và nghiệm thu	施工及验收规范	Code for construction and acceptance	시공 및 검수 규정
+quy trình bảo trì	维护流程	maintenance procedures	유지관리 절차
+quy trình của nhà sản xuất tôn	彩钢板厂家规程	sheet manufacturer's procedure	강판 제조사 절차
+quy trình lập thiết kế tổ chức xây dựng và thiết kế tổ chức thi công	施工组织总设计及施工组织设计编制规程	Procedure for preparing construction organisation and site organisation designs	건설조직설계 및 시공조직설계 작성 절차
+quy định chi tiết và biện pháp thi hành luật phòng cháy	消防法实施细则	detailed regulations and measures implementing the Fire Prevention Law	소방법 시행 세부규정 및 조치
+quản lý chất lượng	质量管理	quality management	품질 관리
+quản lý chất lượng và nghiệm thu	质量管理与验收	Quality management and acceptance	품질 관리 및 검수
+quản lý hoạt động xây dựng	建设活动管理	management of construction activities	건설활동 관리
+quốc khánh	国庆节	National Day	국경절
+quốc khánh #	国庆节 #	National Day #	국경절 #
+quốc tế lao động	国际劳动节	Labour Day	노동절
+quốc tế lao động #	国际劳动节 #	Labour Day #	노동절 #
+ram dốc # tại cửa xe	车门处坡道 #	Ramp # at vehicle door	차량 출입문 경사로 #
+ram dốc lối xe hàng	货车通道坡道	Truck access ramp	화물차 진입 경사로
+ray	轨道	Rail	레일
+ray #	轨道 #	Rail #	레일 #
+đường	线	line	선
+ray cầu trục	吊车轨道	Crane rail	크레인 레일
+ren # dài #	螺纹 #1，长 #2	Thread #1, length #2	나사 #1 길이 #2
+ren đầu	端部螺纹	threaded end	단부 나사
+rào quanh hố	基坑周边围护	fence around excavations	굴착부 주위 울타리
+râu neo # hàn sẵn vào bản mã đầu cột	锚筋 # 预焊于柱顶埋板	Dowels # pre-welded to column top plate	정착철근 # 기둥 상부판에 선용접
+rãnh chống trượt rộng #	防滑槽宽 #	Anti-slip groove width #	미끄럼방지 홈 폭 #
+rãnh thoát nước # quanh nhà	房屋四周排水沟 #	Drainage channel # around building	건물 주위 배수로 #
+rơi cọc	桩坠落	Dropped pile	말뚝 낙하
+rải tấm thép	铺设钢板	lay steel plates	강판 깔기
+rắc phụ gia tăng cứng mặt	撒布表面硬化剂	spread surface hardener	표면강화제 살포
+rộng #	宽 #	Width #	폭 #
+rửa bánh xe trước khi ra đường	车辆出场前冲洗车轮	wash wheels before leaving the site	출차 전 세륜
+sai khác báo đơn vị thiết kế trước khi thi công	有差异时施工前通知设计单位	report discrepancies to the designer before construction	불일치 시 시공 전 설계사에 통보
+sai số tim ≤ #	中心偏差 ≤ #	centre line tolerance ≤ #	중심 오차 ≤ #
+sau đó chạy thử liên động báo cháy và chữa cháy	然后进行报警与灭火联动试验	then test interlocked alarm and firefighting systems	이후 경보·소화 연동시험
+sau đó mới gửi đề nghị nghiệm thu cho giám sát	然后向监理提交验收申请	then submit the acceptance request to the supervisor	이후 감리에 검측 요청 제출
+sau đó đến nền đường	然后施工路基	then the road base	이후 도로 노반 시공
+siết bu lông neo	拧紧锚栓	tighten anchor bolts	앵커볼트 조임
+siết bu lông đủ lực theo thiết kế	按设计拧紧螺栓至规定力	tighten bolts to design force	설계력까지 볼트 조임
+siết tạm rồi chỉnh trước khi siết đủ lực	先初拧校正后终拧	snug-tighten and align before final tightening	가조임 후 조정, 이후 본조임
+sl	数量	Qty	수량
+sl (bộ)	数量（套）	Qty (sets)	수량 (조)
+sl ck	构件数	No. of members	부재 수
+sl/ck	数量/件	Qty/member	수량/부재
+sl/khung	数量/榀	Qty/frame	수량/프레임
+so với cốt # nền hoàn thiện	相对完成地面标高 #	relative to finished floor level #	마감바닥 레벨 # 기준
+song song dốc thang	平行于楼梯坡度	parallel to stair slope	계단 경사와 평행
+stt	序号	No.	번호
+sàn btct	钢筋混凝土楼板	RC slab	RC 슬래브
+sàn btct dày #	钢筋混凝土楼板厚 #	RC slab # thick	RC 슬래브 두께 #
+sàn btct dày # trên dầm phụ #	次梁 #2 上钢筋混凝土楼板厚 #1	RC slab #1 thick on secondary beams #2	작은보 #2 위 RC 슬래브 두께 #1
+sàn btct khối văn phòng dày #	办公区钢筋混凝土楼板厚 #	Office block RC slab # thick	사무동 RC 슬래브 두께 #
+sàn các tầng dày #	各层楼板厚 #	Slabs of all floors # thick	각 층 슬래브 두께 #
+sàn các tầng xưởng	各层车间楼板	Workshop floor slabs	공장 각 층 슬래브
+sàn dày #	楼板厚 #	Slab # thick	슬래브 두께 #
+sàn mái btct chống thấm	防水钢筋混凝土屋面板	Waterproofed RC roof slab	방수 RC 지붕 슬래브
+sàn mái	屋面板	Roof slab	지붕 슬래브
+sàn mái văn phòng	办公屋面板	Office roof slab	사무동 지붕 슬래브
+sàn ngăn cháy bằng vật liệu đúng giới hạn chịu lửa	用符合耐火极限的材料封堵防火楼板	seal fire-rated floors with materials of the required fire rating	내화성능을 만족하는 재료로 방화 바닥 마감
+sàn thao tác #	操作平台 #	Working platform #	작업대 #
+sàn tầng	楼层板	Floor slab	층 바닥
+sàn tầng #	第 # 层楼面	Floor #	#층 바닥
+sàn tầng # cốt #	第 #1 层楼面，标高 #2	Floor #1, level #2	#1층 바닥, 레벨 #2
+sàn tầng # dày #	第 #1 层楼板厚 #2	Floor #1 slab, #2 thick	#1층 슬래브 두께 #2
+sàn vp dày #	办公楼板厚 #	Office slab # thick	사무동 슬래브 두께 #
+sàn vp dày # lớp)	办公楼板厚 # 层）	Office slab # thick, layer)	사무동 슬래브 두께 # 겹)
+sàn văn phòng	办公楼板	Office slab	사무동 슬래브
+sàn văn phòng dày #	办公楼板厚 #	Office slab # thick	사무동 슬래브 두께 #
+sàn đến	到达楼面	Arrival floor	도착층 바닥
+sàn đến #	到达楼面 #	Arrival floor #	도착층 바닥 #
+sân đường	场地道路	Yard and roads	마당 및 도로
+sân đỗ trước cửa cuốn mỗi tầng	各层卷帘门前停车平台	Loading apron in front of the shutters on each floor	각 층 셔터 앞 하역장
+sân đỗ tầng #	第 # 层停车平台	Loading apron, floor #	#층 하역장
+sâu #	深 #	Depth #	깊이 #
+sét pha dẻo cứng	硬塑粉质黏土	Stiff clayey silt	견고한 실트질 점토
+sét pha dẻo mềm	软塑粉质黏土	Soft-plastic sandy clay	연약한 실트질 점토
+sđt	电话	Tel.	전화
+sơ bộ theo kinh nghiệm	按经验初定	preliminary by experience	경험에 의한 예비값
+sơ cứu	急救	first aid	응급처치
+sơ đồ khung ngang	横向刚架图	Transverse frame diagram	횡방향 프레임도
+sơ đồ tính	计算简图	Structural model	구조 모델
+sơ đồ tính khung #	刚架计算简图 #	Frame analysis model #	프레임 해석 모델 #
+sơ đồ vị trí cấu kiện	构件位置图	Member key diagram	부재 위치도
+sơn	涂漆	Painting	도장
+sơn # lớp chống gỉ	防锈漆 # 道	# coats of anti-rust paint	방청도장 #회
+sơn # lớp lót	底漆 # 道	# primer coats	하도 #회
+sơn chưa khô	涂料未干	wet paint	도장 미건조
+sơn chỗ hàn	焊缝处补漆	paint welded areas	용접부 도장
+sơn khi tường đã khô	墙面干燥后涂刷	paint once walls are dry	벽 건조 후 도장
+sơn kết cấu thép tại nhà máy	钢结构工厂涂装	Shop painting of steelwork	철골 공장 도장
+sơn lót chống gỉ	防锈底漆	anti-rust primer	방청 하도
+sơn nước	乳胶漆	Emulsion paint	수성페인트
+sơn nước hoàn thiện	乳胶漆饰面	Emulsion paint finish	수성페인트 마감
+sơn nước ngoài nhà	外墙涂料	Exterior emulsion paint	외부 수성페인트
+sơn tĩnh điện	静电喷涂	powder-coated	분체도장
+sơn tường	墙面涂料	Wall painting	벽 도장
+sơn tường trong và ngoài	内外墙涂料	Interior and exterior wall painting	내·외벽 도장
+sơn vàng cảnh báo	涂警示黄色	painted warning yellow	경고 황색 도장
+sơn đủ số lớp	涂刷至规定道数	apply the full number of coats	규정 횟수 도장
+sương mù hoặc gió vượt giới hạn của máy cẩu	大雾或风力超过吊车限值	fog or wind beyond the crane's limit	안개 또는 크레인 한계 풍속 초과
+sương mù hoặc gió vượt giới hạn trong hướng dẫn của máy cẩu	大雾或风力超过吊车说明书限值	fog or wind beyond the limit in the crane manual	안개 또는 크레인 설명서의 한계 풍속 초과
+sườn	加劲肋	Stiffener	스티프너
+sườn #	加劲肋 #	Stiffener #	스티프너 #
+sườn bản bích #	端板加劲肋 #	End-plate stiffener #	엔드플레이트 스티프너 #
+sườn bản bích	端板加劲肋	End-plate stiffener	엔드플레이트 스티프너
+tam giác	三角形	triangular	삼각형
+sườn bụng chân cột	柱脚腹板加劲肋	Column base web stiffener	주각 웨브 스티프너
+sườn bụng chân cột #	柱脚腹板加劲肋 #	Column base web stiffener #	주각 웨브 스티프너 #
+sườn bụng cuối nách	加腋末端腹板加劲肋	Web stiffener at haunch end	헌치 끝 웨브 스티프너
+sườn cột #	柱加劲肋 #	Column stiffener #	기둥 스티프너 #
+sườn cột # tại cao độ cánh dầm	柱加劲肋 #，位于梁翼缘标高	Column stiffener # at beam flange level	기둥 스티프너 #, 보 플랜지 레벨
+sườn cột # tại cao độ cánh kèo	柱加劲肋 #，位于斜梁翼缘标高	Column stiffener # at rafter flange level	기둥 스티프너 #, 지붕보 플랜지 레벨
+sườn cột # tại cao độ hai cánh vai	柱加劲肋 #，位于牛腿两翼缘标高	Column stiffener # at bracket flange levels	기둥 스티프너 #, 브래킷 상하 플랜지 레벨
+sườn cột # tại cánh dưới kèo	柱加劲肋 #，位于斜梁下翼缘	Column stiffener # at rafter bottom flange	기둥 스티프너 #, 지붕보 하부 플랜지
+# phía bụng	腹板 # 侧	# side(s) of web	웨브 #면
+sườn móng #	基础肋 #	Footing rib #	기초 리브 #
+sườn đầu vai	牛腿端加劲肋	Bracket end stiffener	브래킷 단부 스티프너
+sườn đế	底板加劲肋	Base stiffener	베이스 스티프너
+sườn đế #	底板加劲肋 #	Base stiffener #	베이스 스티프너 #
+sườn đế # cao #	底板加劲肋 #1，高 #2	Base stiffener #1, height #2	베이스 스티프너 #1 높이 #2
+sạt hố đào	基坑坍塌	Excavation collapse	굴착면 붕괴
+sản phẩm	产品	products	제품
+sảnh	门厅	Lobby	로비
+sập giàn giáo	脚手架坍塌	Scaffold collapse	비계 붕괴
+số	编号	No.	번호
+số bu lông	螺栓数	No. of bolts	볼트 수
+số bậc mỗi đợt	每跑级数	Steps per flight	구간별 단수
+số bậc một vế	每跑级数	Steps per flight	한 구간 단수
+số bậc một vế #	每跑级数 #	Steps per flight #	한 구간 단수 #
+số bậc × # chiều cao tầng	级数 × # 层高	No. of steps × # storey height	단수 × # 층고
+số chi tiết	零件号	Part no.	부품 번호
+số chi tiết trong bảng chi tiết	零件表中的零件号	part numbers in the parts list	부품표의 부품 번호
+số cọc thử theo thiết kế	试桩数量按设计	number of test piles per design	시험말뚝 수는 설계에 따름
+số hiệu	编号	Mark	번호
+số lượng #/khung × # khung	数量 #1/榀 × #2 榀刚架	Quantity #1/frame × #2 frames	수량 #1/프레임 × #2프레임
+số lượng lớn nhất cùng lúc	同时最大数量	Maximum number at one time	동시 최대 수량
+số lượng xem thống kê cửa tờ #	数量见门窗表图 #	for quantities see door/window schedule, sheet #	수량은 창호표 도면 # 참조
+số lượng đếm tự động từ mô hình	数量由模型自动统计	Quantities counted automatically from the model	수량은 모델에서 자동 집계
+số lượng	数量	Quantity	수량
+số máy là số dự kiến theo định mức	机械数量为按定额预计数	Machine numbers are estimates based on norms	장비 수는 품셈에 따른 예상값
+số ngày làm việc	工作日数	Working days	작업일수
+số người	人数	Number of people	인원수
+số người lớn nhất cùng lúc	同时最多人数	Maximum number of people at one time	동시 최대 인원
+số trên mặt bậc là thứ tự bậc từ chân thang	踏面数字为自梯脚起的级序	Numbers on treads count steps from the stair foot	디딤판 숫자는 계단 하부부터의 순번
+số tờ	张数	No. of sheets	매수
+số điện thoại	电话号码	Phone number	전화번호
+sức chịu tải cho phép một cọc theo ghi chú #	单桩允许承载力见说明 #	allowable capacity of one pile per note #	말뚝 1본 허용지지력은 비고 # 참조
+sức chịu tải nền lấy giá trị mặc định #	地基承载力取默认值 #	Soil bearing capacity taken at default value #	지내력은 기본값 # 적용
+sức chịu tải nền nhập tay #	手动输入地基承载力 #	Manually entered soil bearing capacity #	지내력 직접 입력 #
+sức chịu tải thiết kế # mỗi cọc	单桩设计承载力 #	design capacity # per pile	말뚝당 설계지지력 #
+sức chịu tải thiết kế của cọc #	桩设计承载力 #	design pile capacity #	말뚝 설계지지력 #
+sức khoẻ	健康	Health	보건
+sức nâng theo bảng tải của cẩu thực tế	起重量按实际吊车性能表	lifting capacity per the load chart of the actual crane	양중능력은 실제 크레인 정격하중표에 따름
+sử dụng máy xây dựng	建筑机械使用	Use of construction machinery	건설기계 사용
+sửa các lỗi trong danh sách nghiệm thu nội bộ	整改内部验收清单中的缺陷	fix defects on the internal acceptance list	내부 검수 목록의 결함 보수
+sửa hoàn thiện	修补收尾	Final touch-up	마감 보수
+tam cấp	台阶	Entrance steps	외부 계단
+tam cấp # bậc #	台阶 #1 级 #2	Entrance steps, #1 steps #2	외부 계단 #1단 #2
+tam giác đều màu đỏ	红色等边三角形	red equilateral triangle	적색 정삼각형
+tam giác đỏ	红色三角	red triangle	적색 삼각형
+tay vịn	扶手	Handrail	손잡이
+tay vịn gỗ # bắt vít vào thép dẹt #	木扶手 #1，螺钉固定于扁钢 #2	Timber handrail #1 screwed to flat bar #2	목재 손잡이 #1, 평강 #2에 나사 고정
+tay vịn gỗ tự nhiên #	天然木扶手 #	Natural wood handrail #	천연목 손잡이 #
+tay vịn ống thép #	钢管扶手 #	Steel pipe handrail #	강관 손잡이 #
+tay đẩy	推杠	push bar	푸시바
+tham khảo #	参考 #	ref. #	참고 #
+góc #, ở đây giới hạn #; bậc cao #; tay vịn hai bên	角度 #1，此处限值 #2；踏步高 #3；两侧扶手	angle #1, here limited to #2; riser #3; handrails on both sides	각도 #1, 여기서는 한계 #2; 단높이 #3; 양측 손잡이
+thang # bậc)	楼梯 # 级）	stair # steps)	계단 #단)
+thang # vế	# 跑楼梯	#-flight stair	#구간 계단
+thang # vế gấp khúc	# 跑折返楼梯	#-flight dog-leg stair	#구간 꺾인 계단
+thang bộ #	楼梯 #	Stair #	계단 #
+thang bộ khối văn phòng	办公区楼梯	Office block stair	사무동 계단
+ô thang #	楼梯间 #	stair bay #	계단 구간 #
+thang bộ thoát nạn	疏散楼梯	Escape stair	피난계단
+buồng thang kín	封闭楼梯间	enclosed stairwell	밀폐 계단실
+thang bộ trong nhà	室内楼梯	Indoor stair	옥내 계단
+thang thép # vế dốc đứng	# 跑陡坡钢梯	#-flight steep steel stair	#구간 급경사 철제 계단
+thang thép dốc lên bục máy #	通往设备平台的斜钢梯 #	Inclined steel stair to machine platform #	장비 기단 경사 철제 계단 #
+thang thép dốc đứng	陡坡钢梯	Steep steel stair	급경사 철제 계단
+bậc thang dốc	斜梯踏步	inclined ladder treads	경사 계단 디딤판
+thang thép lên mái	上屋面钢爬梯	Steel ladder to roof	지붕 철제 사다리
+thang thép lên sàn thao tác	通往操作平台钢梯	Steel stair to working platform	작업대 철제 계단
+thang thép lên sàn thao tác #	通往操作平台钢梯 #	Steel stair to working platform #	작업대 철제 계단 #
+thang thép xương cá lên sàn kỹ thuật #	通往技术层鱼骨钢梯 #	Spine-beam steel stair to technical floor #	기술층 중앙보 철제 계단 #
+thang thép xương cá	鱼骨钢梯	Spine-beam steel stair	중앙보 철제 계단
+thanh # cắt theo ô	杆件 # 按格裁切	Bars # cut to panel	부재 # 칸에 맞춰 절단
+thanh chống nóc	屋脊撑杆	Ridge strut	용마루 스트럿
+thanh chống xà gồ	隅撑	Flange brace	중도리 버팀재
+thanh chống xà gồ # giữ ổn định cánh dưới xà gồ khi gió hút	隅撑 # 在风吸力下稳定檩条下翼缘	Flange braces # stabilise purlin bottom flange under wind suction	중도리 버팀재 #는 부압 시 중도리 하부 플랜지 안정 확보
+thanh chống đỉnh cột	柱顶系杆	Eave strut	기둥 상부 스트럿
+thanh chống đỉnh cột ống # liên tục dọc nhà	柱顶钢管系杆 # 沿房屋纵向连续	Pipe eave strut # continuous along building	기둥 상부 강관 스트럿 # 종방향 연속
+thanh chống ống # truyền lực dọc nhà về khoang giằng	钢管系杆 # 将纵向力传至支撑开间	Pipe struts # transfer longitudinal forces to braced bays	강관 스트럿 #이 종방향력을 가새 구간으로 전달
+thanh ngang cao #	横杆高 #	Horizontal bar height #	가로대 높이 #
+thanh ngang thép tròn # song song dốc thang	圆钢横杆 #，平行于楼梯坡度	Round bar rails # parallel to stair slope	원형강 가로대 #, 계단 경사와 평행
+thanh tròn #	圆钢 #	Round bar #	원형강 #
+thanh tròn ren đầu	端部带螺纹圆钢	Round bar with threaded ends	단부 나사 원형강
+thanh đỡ máng khoảng cách #	天沟支架间距 #	Gutter brackets at spacing #	거터 받침 간격 #
+thanh đứng cao #	竖杆高 #	Vertical bar height #	세로대 높이 #
+thanh đứng thép hộp #	方管竖杆 #	Vertical box bars #	각형강관 세로대 #
+thay nghị định #/#/nđ-cp	代替第 #1/#2/NĐ-CP 号法令	replacing Decree #1/#2/ND-CP	시행령 #1/#2/ND-CP 대체
+theo #	按 #	per #	# 기준
+theo cấu tạo	按构造	by nominal detailing	구조세칙에 따름
+theo dõi lún	沉降观测	monitor settlement	침하 계측
+theo dõi trong lúc đổ	浇筑过程中监视	monitor during pouring	타설 중 감시
+theo hệ giáo thực tế	按实际脚手架体系	per the actual scaffold system	실제 비계 시스템에 따름
+theo mái	随屋面坡度	follows roof slope	지붕 경사 따름
+theo thiết kế cấp phối được duyệt	按批准的配合比	per approved mix design	승인된 배합설계에 따름
+thi công	施工	Construction	시공
+thi công cầu thang bê tông	混凝土楼梯施工	Concrete stair construction	콘크리트 계단 시공
+thi công làm mẫu để chủ đầu tư và kiến trúc sư duyệt	施工前做样板供业主和建筑师批准	build a mock-up for approval by the employer and architect	발주자와 건축사 승인을 위한 견본 시공
+thi công và nghiệm thu	施工及验收	construction and acceptance	시공 및 검수
+thi công và nghiệm thu theo #	施工及验收按 #	construction and acceptance per #	시공 및 검수 #
+kết cấu gạch đá	砌体结构	masonry structures	조적 구조
+thi công xây dựng và bảo trì công trình xây dựng	建筑工程施工及维护	construction and maintenance of construction works	건설공사 시공 및 유지관리
+thiết bị	设备	Equipment	장비
+thiết bị an toàn	安全设备	safety equipment	안전 장비
+thiết bị chống dòng rò	漏电保护器	residual-current devices	누전차단기
+thiết bị điện	电气设备	electrical equipment	전기 기기
+thiết bị đã lắp	已安装设备	installed equipment	설치된 기기
+thiết kế	设计	Design	설계
+thiết kế bản vẽ thi công	施工图设计	Construction drawing design	실시설계
+thiết kế chốt lại theo kết quả ép và nén tĩnh cọc thử	设计按试桩压桩及静载结果最终确定	design finalised from test pile jacking and static load results	설계는 시험말뚝 압입 및 정재하 결과로 확정
+thiết kế cơ sở	初步设计	Basic design	기본설계
+thiết kế duyệt trước khi cắt thép	切割钢材前经设计批准	designer to approve before cutting steel	강재 절단 전 설계 승인
+thiết kế kỹ thuật	技术设计	Technical design	기술설계
+thiết kế sơ bộ	方案设计	Preliminary design	계획설계
+thoát nước	排水	Drainage	배수
+thoát nước ngoài nhà	室外排水	External drainage	옥외 배수
+thu (m²)	汇水 (m²)	Catchment (m²)	집수 (m²)
+thuyết minh biện pháp thi công	施工方案说明书	Construction method statement	시공계획서
+thành dày #	壁厚 #	wall thickness #	벽 두께 #
+thành dày # và cho sản xuất	壁厚 # 后方可生产	wall thickness # and release for production	벽 두께 # 확정 후 생산
+tháng #	#月	Month #	#월
+tháo giàn giáo ngoài nhà	拆除外脚手架	Dismantle external scaffolding	외부 비계 해체
+tháo giàn giáo từ trên xuống	脚手架自上而下拆除	dismantle scaffolding from top down	비계는 위에서 아래로 해체
+tháo ván khuôn	拆模	Formwork removal	거푸집 해체
+tháo ván khuôn thành khi bê tông đạt ít nhất #	混凝土强度至少达 # 时拆除侧模	strike side forms when concrete reaches at least #	콘크리트 강도 최소 # 도달 시 측면 거푸집 해체
+thép #	钢材 #	Steel #	강재 #
+thép # một lớp	单层钢筋 #	Bars #, one layer	철근 # 단배근
+thép bản	钢板	Plate	강판
+thép bản #	钢板 #	Plate #	강판 #
+limông + bậc thép	梯梁 + 钢踏步	stringers + steel treads	계단옆판 + 철제 디딤판
+thép chờ	预留筋	Starter bars	대기철근
+thép chờ # neo vào móng	预留筋 # 锚入基础	Starter bars # anchored into footing	대기철근 # 기초에 정착
+thép chờ cột neo vào cổ móng ≥ #	柱预留筋锚入短柱 ≥ #	Column starter bars anchored into pedestal ≥ #	기둥 대기철근 페데스탈 정착 ≥ #
+thép chờ cột neo vào móng	柱预留筋锚入基础	Column starter bars anchored into footing	기둥 대기철근 기초 정착
+thép chờ nối chồng #	预留筋搭接 #	Starter bar lap #	대기철근 겹침이음 #
+thép chủ #	主筋 #	Main bars #	주근 #
+thép cốt bê tông	混凝土用钢筋	Concrete reinforcing steel	콘크리트용 철근
+thép cổ	短柱钢筋	Pedestal bars	페데스탈 철근
+thép cổ # chân bẻ # tựa lên lưới đáy	短柱纵筋 #1，底部弯折 #2 置于底网上	Pedestal bars #1, foot bent #2 resting on bottom mesh	페데스탈 철근 #1, 하단 절곡 #2 하부철근망에 거치
+thép cổ móng	短柱钢筋	Pedestal reinforcement	페데스탈 철근
+thép cổ móng theo cấu tạo	短柱钢筋按构造	Pedestal reinforcement per nominal detailing	페데스탈 철근은 구조세칙에 따름
+thép dưới #	下部筋 #	Bottom bars #	하부근 #
+thép dẹt # chạy suốt	通长扁钢 #	Continuous flat bar #	연속 평강 #
+thép dọc	纵筋	Longitudinal bars	주근
+thép dọc #	纵筋 #	Longitudinal bars #	주근 #
+thép dọc sườn	肋纵筋	Rib longitudinal bars	리브 주근
+thép góc theo bảng tiết diện	角钢见截面表	Angles per section schedule	앵글은 단면표에 따름
+thép gối	支座钢筋	Support bars	지점부 철근
+thép gối #	支座钢筋 #	Support bars #	지점부 철근 #
+thép gối # trên dầm phụ vươn # nhịp mỗi bên	次梁上支座筋 #1，每侧伸出 #2 跨	Support bars #1 over secondary beams, extending #2 span each side	작은보 위 지점부 철근 #1, 각 측 스팬의 #2 연장
+thép gối lớp trên #	上层支座钢筋 #	Top support bars #	상부 지점부 철근 #
+ô bất lợi; từng ô xem thuyết minh	最不利板格；各板格见计算书	worst panel; see report for each panel	최불리 판; 각 판은 계산서 참조
+thép hình	型钢	Rolled section	형강
+thép hình #	型钢 #	Section #	형강 #
+thép hình tổ hợp	焊接组合型钢	Built-up section	조립 형강
+thép hộp #	方管 #	Box section #	각형강관 #
+thép hộp	方管	Box section	각형강관
+thép kết cấu	结构钢材	Structural steel	구조용 강재
+thép lớp trên	上层钢筋	Top bars	상부근
+thép phân bố dọc nhà #	纵向分布筋 #	Longitudinal distribution bars #	종방향 배력근 #
+thép sàn lớp dưới	楼板下层钢筋	Slab bottom bars	슬래브 하부근
+thép theo tiết diện thông dụng	钢材按常用截面	Steel in common sections	강재는 상용 단면 기준
+thép trên #	上部筋 #	Top bars #	상부근 #
+thép tấm	钢板	Steel plate	강판
+thép tấm chống trượt (tấm nhám) dày #	防滑花纹钢板厚 #	Chequered plate # thick	체크플레이트 두께 #
+tấm nhám	花纹板	chequered plate	체크플레이트
+thép tấm tổ hợp hàn tự động	自动焊组合钢板	Built-up plates, automatic welding	자동용접 조립 강판
+thép xương cá	鱼骨钢件	Spine steel	중앙보 강재
+thép đai #	箍筋 #	Stirrups #	스터럽 #
+thép đáy	底筋	Bottom bars	하부근
+thép đáy hai phương # đặt lưới	双向底筋 # 成网布置	Bottom bars both ways # laid as mesh	양방향 하부근 # 격자 배근
+mặt bằng chỉ vẽ một góc	平面仅示一角	only one corner drawn on plan	평면은 한 모서리만 표시
+thép đáy theo thuyết minh tính toán móng	底筋按基础计算书	Bottom bars per footing calculation	하부근은 기초 계산서에 따름
+thép đỡ máng #	天沟支承钢件 #	Gutter support steel #	거터 받침 강재 #
+thí nghiệm	试验	Testing	시험
+thí nghiệm độ chặt từng lớp	分层压实度试验	compaction test per layer	층별 다짐도 시험
+thông số chính	主要参数	Main parameters	주요 제원
+thông số móng	基础参数	Footing parameters	기초 제원
+thông số thang #	楼梯参数 #	Stair parameters #	계단 제원 #
+thông thoáng	通风	ventilate	환기
+thông thuỷ (m²)	净面积 (m²)	Net area (m²)	안목면적 (m²)
+thông thuỷ đầu người	头部净空	head clearance	머리 위 유효높이
+thông tư #	通知 #	Circular #	시행규칙 #
+thẳng	直形	straight	직선
+thống kê bu lông toàn công trình	全工程螺栓统计表	Bolt schedule for whole project	전체 볼트 집계표
+thống kê bậc thang #	楼梯踏步统计 #	Stair step schedule #	계단 단 집계표 #
+thống kê cấu kiện mái	屋面构件统计表	Roof member schedule	지붕 부재 집계표
+thống kê cấu kiện sàn tầng	楼层构件统计表	Floor member schedule	바닥 부재 집계표
+thống kê cốt thép	钢筋统计表	Rebar schedule	철근 집계표
+thống kê cốt thép #	钢筋统计表 #	Rebar schedule #	철근 집계표 #
+thống kê cột	柱统计表	Column schedule	기둥 집계표
+thống kê cửa	门窗表	Door and window schedule	창호표
+thống kê cửa xem tờ #	门窗表见图 #	for door/window schedule see sheet #	창호표는 도면 # 참조
+thống kê hệ giằng dọc	纵向支撑统计表	Longitudinal bracing schedule	종방향 가새 집계표
+thống kê lập lại tự động từ mô hình mỗi lần xuất	每次导出时由模型自动重新统计	Schedules regenerated from the model at every export	집계표는 출력 시마다 모델에서 자동 갱신
+thống kê móng	基础统计表	Footing schedule	기초 집계표
+thống kê thép hình	型钢统计表	Steel section schedule	형강 집계표
+thớ dưới	下部筋	Bottom bars	하부근
+thớ trên	上部筋	Top bars	상부근
+thớ trên chạy suốt	上部通长筋	Continuous top bars	상부 통장근
+thời gian	时间	Duration	기간
+thời gian # đến #	时间 #1 至 #2	Period #1 to #2	기간 #1 ~ #2
+thử cọc trước	先行试桩	test piles first	시험말뚝 우선 시공
+thử kéo	拉伸试验	tension test	인장시험
+thử kéo và uốn theo lô	按批拉伸和弯曲试验	tension and bend test per batch	로트별 인장·휨 시험
+thử áp lực đường ống	管道压力试验	Pipe pressure test	배관 압력시험
+tim cách nhau không quá # dọc bãi đỗ xe chữa cháy	沿消防车停靠场地中心间距不超过 #	centres not more than # apart along the fire engine parking area	소방차 정차구역을 따라 중심간격 # 이하
+tim kèo	斜梁中心线	Rafter centre line	지붕보 중심선
+tim trùng trục	中心与轴线重合	centred on grid line	중심이 축선과 일치
+tiêu chuẩn cho lấy # đến #	标准允许取 #1 至 #2	the standard allows #1 to #2	기준상 #1 ~ #2 허용
+tiêu chuẩn áp dụng	适用标准	Applicable standards	적용 기준
+tiến độ	进度	Programme	공정
+tiến độ theo giai đoạn	阶段进度	Programme by stage	단계별 공정
+tiến độ thi công	施工进度计划	Construction programme	공사 공정표
+tiến độ từng công việc	各项工作进度	Programme by activity	작업별 공정
+tiết diện	截面	Section	단면
+tiết diện #	截面 #	Section #	단면 #
+tiết diện (mm)	截面 (mm)	Section (mm)	단면 (mm)
+tiết diện chính thức theo bản vẽ kết cấu	正式截面按结构图	final sections per structural drawings	최종 단면은 구조도면에 따름
+tiết diện dốc xe là sơ bộ	车道截面为初步截面	Ramp sections are preliminary	램프 단면은 예비값
+tiết diện theo kết quả tính toán #	截面按计算结果 #	Sections per calculation results #	단면은 계산 결과 # 기준
+tiết diện và cốt thép theo kết quả tính toán #	截面及配筋按计算结果 #	Sections and reinforcement per calculation results #	단면 및 배근은 계산 결과 # 기준
+nén lệch tâm, uốn, cắt, nứt, võng	偏心受压、受弯、受剪、裂缝、挠度	eccentric compression, bending, shear, cracking, deflection	편심압축, 휨, 전단, 균열, 처짐
+tiết diện đã chọn	选定截面	Selected section	선정 단면
+tiết diện đã chọn và hệ số sử dụng	选定截面及利用率	Selected sections and utilisation ratios	선정 단면 및 응력비
+tóm tắt thuyết minh	计算书摘要	report summary	계산서 요약
+tiết diện đầu	端部截面	End section	단부 단면
+tiểu nam treo tường van xả nhấn	挂墙式小便器，按压冲洗阀	Wall-hung urinals with push flush valves	벽걸이 소변기, 누름식 세척밸브
+toàn bộ thép làm sạch sa #	全部钢材除锈 Sa #	All steel blast-cleaned to Sa #	전체 강재 표면처리 Sa #
+toạ độ # nút khung #	刚架节点 #2 坐标 #1	Coordinates #1 of frame nodes #2	프레임 절점 #2 좌표 #1
+toạ độ nút khung #	刚架节点坐标 #	Frame node coordinates #	프레임 절점 좌표 #
+tp	市	City	시
+trang bị	装备	equipment	장비 지급
+trong đó # là sức chịu tải theo vật liệu cọc	其中 # 为桩身材料承载力	where # is pile capacity by material strength	여기서 #은 말뚝 재료강도에 의한 지지력
+# và #	#1 和 #2	#1 and #2	#1 및 #2
+trong đó có biện pháp bảo đảm an toàn	其中包括安全保障措施	including safety measures	안전 확보 대책 포함
+truyền lực gió đầu hồi về khoang giằng	将山墙风力传至支撑开间	transfer gable wind forces to braced bays	박공 풍하중을 가새 구간으로 전달
+trách nhiệm chính	主要职责	Main responsibilities	주요 책임
+tránh để nền ngấm nước mưa	避免地基浸泡雨水	keep rainwater from soaking the formation	지반의 빗물 침투 방지
+trát dày #	抹灰厚 #	Plaster # thick	미장 두께 #
+trát hai mặt	双面抹灰	plastered both sides	양면 미장
+trát khi tường khô mặt	墙面干燥后抹灰	plaster once wall surface is dry	벽면 건조 후 미장
+trát mặt dưới bản thang vữa xi măng # dày #	梯板底面抹水泥砂浆 #1，厚 #2	Plaster stair slab soffit with cement mortar #1, #2 thick	계단 슬래브 하부 시멘트모르타르 #1 두께 #2 미장
+trát trần	顶棚抹灰	Ceiling plaster	천장 미장
+trát trần vxm # dày #	顶棚抹水泥砂浆 #1，厚 #2	Ceiling cement plaster #1, #2 thick	천장 시멘트모르타르 #1 두께 #2 미장
+trát tường bao chân nhà	外墙墙脚抹灰	Plaster perimeter base walls	외벽 하부 미장
+trát tường ngăn	隔墙抹灰	Plaster partition walls	칸막이벽 미장
+trát tường ngăn các tầng	各层隔墙抹灰	Plaster partition walls, all floors	각 층 칸막이벽 미장
+trát tường ngăn tầng #	第 # 层隔墙抹灰	Plaster partition walls, floor #	#층 칸막이벽 미장
+trát vữa xi măng	抹水泥砂浆	Cement plaster	시멘트모르타르 미장
+trát vữa xi măng # dày #	抹水泥砂浆 #1，厚 #2	Cement plaster #1, #2 thick	시멘트모르타르 #1 두께 #2 미장
+trát vữa xi măng # dày # hai mặt	双面抹水泥砂浆 #1，厚 #2	Cement plaster #1, #2 thick, both sides	양면 시멘트모르타르 #1 두께 #2 미장
+trên #	上部 #	Top #	상부 #
+trên phần tường xây	砌体墙上方	above masonry wall	조적벽 상부
+trình chủ đầu tư chấp thuận	报业主批准	submit for the employer's approval	발주자 승인 제출
+nghị định #/#/nđ-cp, điều # khoản #, điều # khoản #	第 #1/#2/NĐ-CP 号法令第 #3 条第 #4 款、第 #5 条第 #6 款	Decree #1/#2/ND-CP, Article #3 Clause #4, Article #5 Clause #6	시행령 #1/#2/ND-CP 제#3조 #4항, 제#5조 #6항
+trước bão	台风前	before a storm	폭풍 전
+trước khi nứt do co ngót	在收缩开裂之前	before shrinkage cracking	건조수축 균열 전
+trạm trộn bê tông	混凝土搅拌站	batching plant	레미콘 공장
+trải lớp chống ẩm	铺设防潮层	Lay damp-proof membrane	방습층 깔기
+trần thạch cao khung xương nổi	明龙骨石膏板吊顶	Exposed-grid gypsum ceiling	노출형 석고보드 천장
+trắc đạc	测量放线	Surveying	측량
+trắng sữa	乳白色	milky white	유백색
+trụ giữa kéo xuống dưới mặt bậc #	中间立柱伸至踏面下 #	intermediate post extended # below tread	중간 지주는 디딤판 아래 # 연장
+trụ thép hộp #	方管立柱 #	Box post #	각형강관 지주 #
+trụ và tay vịn ống #	钢管立柱及扶手 #	Pipe posts and handrail #	강관 지주 및 손잡이 #
+trụ ống thép #	钢管立柱 #	Steel pipe post #	강관 지주 #
+trục	轴线	Grid	축선
+trục #	轴线 #	Grid #	축 #
+trục # (a÷b)	轴线 # (A÷B)	Grid # (A÷B)	축 # (A÷B)
+trục # (a÷c)	轴线 # (A÷C)	Grid # (A÷C)	축 # (A÷C)
+trục # (a÷d)	轴线 # (A÷D)	Grid # (A÷D)	축 # (A÷D)
+trục # (a÷g)	轴线 # (A÷G)	Grid # (A÷G)	축 # (A÷G)
+trục # (b÷c)	轴线 # (B÷C)	Grid # (B÷C)	축 # (B÷C)
+trục hai đoạn thẳng nhau	两节桩轴线对直	axes of the two segments aligned	두 말뚝 축선 일치
+trục định vị và tên trục	定位轴线及编号	Grid lines and labels	축선 및 축선명
+tt	序号	No.	번호
+ty giằng	拉条	Sag rod	새그로드
+tách lối người và lối xe	人车分流	separate pedestrian and vehicle routes	보행·차량 동선 분리
+tách nhà xưởng bằng khe lún #	以沉降缝 # 与厂房分开	separated from workshop by settlement joint #	침하줄눈 #으로 공장과 분리
+tâm móng trùng tâm cột	基础中心与柱中心重合	footing centred on column	기초 중심과 기둥 중심 일치
+cột biên mép ngoài trùng trục, tâm lệch vào trong #	边柱外边与轴线重合，中心内移 #	edge column outer face on grid, centre offset # inward	외측기둥 외면 축선 일치, 중심 안쪽으로 # 편심
+tâm mũi cọc lệch vị trí không quá #	桩尖中心位置偏差不超过 #	pile toe centre deviation not more than #	말뚝 선단 중심 위치오차 # 이하
+tâm mỗi cột cách trục #	各柱中心距轴线 #	each column centre # from grid	각 기둥 중심 축선에서 #
+tên	名称	Name	명칭
+tên bản vẽ	图名	Drawing title	도면명
+tên chi tiết	零件名称	Part name	부품명
+tên phòng	房间名称	Room name	실명
+tình trạng	状态	Status	상태
+tình trạng hiệu lực tra trên mạng ngày #	有效性于 # 网上查询	validity checked online on #	유효 여부 온라인 확인일 #
+tính kết cấu xong thì lập lại	结构计算完成后重新生成	regenerate after structural design is complete	구조계산 완료 후 재작성
+tính theo thông số đã nhập	按已输入参数计算	Calculated from entered parameters	입력된 제원으로 계산
+tính theo địa chất và thông số đã nhập	按已输入地质及参数计算	Calculated from entered soil data and parameters	입력된 지반 및 제원으로 계산
+tính toán cẩu lắp	吊装计算	lifting calculation	양중 계산
+tính toán giàn giáo	脚手架计算	scaffolding calculation	비계 계산
+tính từ mặt sàn tầng (mm)	自楼面起算 (mm)	measured from floor level (mm)	층 바닥 기준 (mm)
+tôn # lớp	# 层彩钢板	#-layer metal sheet	#겹 골강판
+tôn kẹp (klip-lok) mạ màu dày #	咬合式（Klip-lok）彩钢板厚 #	Prepainted Klip-lok sheet # thick	클립락 컬러강판 두께 #
+tôn mái	屋面彩钢板	Roof sheeting	지붕 골강판
+tôn mái dày #	屋面彩钢板厚 #	Roof sheeting # thick	지붕 골강판 두께 #
+tôn ngắt nước dày #	滴水板厚 #	Drip flashing # thick	물끊기 강판 두께 #
+tôn nền cát	回填砂	Sand fill	모래 성토
+tôn sóng vuông mạ màu dày #	梯形波彩钢板厚 #	Prepainted trapezoidal sheet # thick	사각골 컬러강판 두께 #
+tôn tường	墙面彩钢板	Wall sheeting	벽 골강판
+tôn/panel bao che phía ngoài	外侧彩钢板/夹芯板围护	metal sheet/panel cladding on outside	외측 골강판/패널 외장
+tôn/panel phía trên và cửa cao hơn mặt cắt vẽ nét đứt	剖切面以上的彩钢板/夹芯板及门窗以虚线绘制	sheeting/panels above and openings higher than the cut are dashed	절단면보다 높은 골강판/패널 및 창호는 파선 표시
+tăng đơ	花篮螺栓	Turnbuckle	턴버클
+tư vấn giám sát	监理单位	Supervision consultant	감리자
+tư vấn giám sát chấp thuận	监理批准	approved by the supervision consultant	감리자 승인
+tưới giữ ẩm hoặc bọc nilon	洒水保湿或覆盖薄膜	keep moist or wrap in polythene	살수 습윤 또는 비닐 보양
+tưới giữ ẩm liên tục theo #	按 # 连续洒水保湿	keep continuously moist per #	# 기준 연속 습윤 양생
+tưới nước xi măng trước khi đổ cột	浇筑柱前浇水泥浆	apply cement slurry before casting columns	기둥 타설 전 시멘트풀 살포
+tường	墙	Wall	벽
+tường bao	外墙	Perimeter wall	외벽
+tường bao trục #	轴线 # 外墙	Perimeter wall, grid #	축 # 외벽
+tường block bê tông	混凝土砌块墙	Concrete block wall	콘크리트 블록벽
+tường block bê tông dày #	混凝土砌块墙厚 #	Concrete block wall # thick	콘크리트 블록벽 두께 #
+tường chắn mái	女儿墙	Parapet	파라펫
+tường chắn mái (sênô) xây gạch trát vữa #	砖砌女儿墙，抹灰 #	Brick parapet, plastered #	벽돌 파라펫, 미장 #
+tường chắn mái cao #	女儿墙高 #	Parapet height #	파라펫 높이 #
+tường gạch dày #	砖墙厚 #	Brick wall # thick	벽돌벽 두께 #
+tường gạch rỗng	空心砖墙	Hollow brick wall	공동벽돌벽
+tường gạch rỗng dày #	空心砖墙厚 #	Hollow brick wall # thick	공동벽돌벽 두께 #
+tường gạch đặc	实心砖墙	Solid brick wall	시멘트벽돌벽
+tường gạch đặc dày #	实心砖墙厚 #	Solid brick wall # thick	시멘트벽돌벽 두께 #
+tường panel eps dày # mm hai mặt tôn mạ màu	EPS 夹芯板墙厚 # mm，双面彩钢板	EPS panel wall # mm thick, prepainted steel both faces	EPS 패널벽 두께 # mm, 양면 컬러강판
+tường panel eps dày # hai mặt tôn mạ màu	EPS 夹芯板墙厚 #，双面彩钢板	EPS panel wall # thick, prepainted steel both faces	EPS 패널벽 두께 #, 양면 컬러강판
+tường panel pu dày # hai mặt tôn mạ màu	PU 夹芯板墙厚 #，双面彩钢板	PU panel wall # thick, prepainted steel both faces	PU 패널벽 두께 #, 양면 컬러강판
+tường sênô cao #	檐沟墙高 #	Parapet height #	파라펫 높이 #
+tường tôn sóng vuông mạ màu dày #	梯形波彩钢板墙厚 #	Prepainted trapezoidal sheet wall # thick	사각골 컬러강판벽 두께 #
+tường văn phòng	办公区墙	Office walls	사무동 벽
+tường xây block	砌块墙	Block wall	블록벽
+tường xây bị cắt tô theo vật liệu	剖切砌体墙按材料填充	Cut masonry walls hatched by material	절단된 조적벽은 재료별 해칭
+tường xây dày #	砌体墙厚 #	Masonry wall # thick	조적벽 두께 #
+tường xây gạch	砖砌墙	Brick masonry wall	벽돌 조적벽
+tường xây trát	砌墙抹灰	Plastered masonry wall	조적 미장벽
+tại gối	支座处	At support	지점부
+tạo thành hệ giằng không gian	形成空间支撑体系	forming a spatial bracing system	입체 가새 시스템 형성
+tạo độ vồng theo thiết kế	按设计起拱	provide camber per design	설계에 따른 솟음 설치
+tải trọng	荷载	Loads	하중
+tải trọng thiết kế chính #	主要设计荷载 #	Main design loads #	주요 설계하중 #
+tấm chống trượt dày #	防滑板厚 #	Anti-slip plate # thick	미끄럼방지판 두께 #
+tấm lấy sáng	采光板	Skylight sheet	채광판
+ô gạch chéo	斜线格	crossed cells	대각선 표시 칸
+tấm lấy sáng polycarbonate sóng cùng biên dạng tôn	聚碳酸酯采光板，波形与彩钢板相同	Polycarbonate skylight sheet, same profile as roofing	폴리카보네이트 채광판, 강판과 동일 골형
+tấm mái đưa lên đến đâu lắp và bắt vít đến đó	屋面板随吊随装随打钉	fix and screw roofing sheets as they are lifted	지붕판은 올리는 즉시 설치 및 나사 고정
+tấm tường phối màu xen kẽ theo bước cột	墙板按柱距交错配色	Wall panels in alternating colours per column bay	벽 패널은 기둥 간격별 교차 배색
+tấm ốp alu biển hiệu	招牌铝塑板	Signage ACP cladding	간판 알루미늄복합패널
+tấn	吨	tonne	톤
+tầm với	工作半径	reach	작업반경
+tầng #	第 # 层	Floor #	#층
+tầng	层	Floor	층
+tầng dưới sàn đang đổ phải giữ cây chống theo tính toán	正在浇筑楼板的下层须按计算保留支撑	keep props on the floor below the slab being cast, as calculated	타설 중인 슬래브 하부층은 계산에 따라 동바리 존치
+tập này là bản do phần mềm hỗ trợ lập	本册由软件辅助编制	This document was prepared with software assistance	본 책자는 소프트웨어 지원으로 작성
+tết dương lịch	元旦	New Year's Day	신정
+tết dương lịch #	元旦 #	New Year's Day #	신정 #
+tết nguyên đán	春节	Lunar New Year (Tet)	설 연휴
+# đến #	#1 至 #2	#1 to #2	#1 ~ #2
+tổ bê tông	混凝土组	Concrete crew	콘크리트조
+tổ chức công trường	现场组织	Site organisation	현장 조직
+tổ chức thi công	施工组织	Construction organisation	시공 조직
+tổ cốt pha	模板组	Formwork crew	거푸집조
+tổ cốt thép	钢筋组	Rebar crew	철근조
+tổ giàn giáo	脚手架组	Scaffolding crew	비계조
+tổ hạ tầng	基础设施组	Infrastructure crew	기반시설조
+tổ hợp	组合	Combination	조합
+tổ hợp kèo dưới đất	斜梁地面拼装	assemble rafters on the ground	지붕보 지상 조립
+tổ lắp dựng thép	钢结构安装组	Steel erection crew	철골 설치조
+tổ lợp tôn	彩钢板组	Roofing crew	지붕·외장조
+tổ nhôm kính	铝合金玻璃组	Glazing crew	창호조
+tổ pccc	消防组	Fire protection crew	소방조
+tổ phổ thông	普工组	General labour crew	보통인부조
+tổ sơn	油漆组	Painting crew	도장조
+tổ trưởng các tổ	各班组长	Crew leaders	각 작업조장
+tổ trắc đạc	测量组	Survey crew	측량조
+tổ xây trát	砌筑抹灰组	Masonry and plaster crew	조적·미장조
+tổ ép cọc	压桩组	Piling crew	말뚝조
+tổ điện nước	水电组	M&E crew	전기·설비조
+tổ đội	班组	Crew	작업조
+tổ ốp lát	贴砖组	Tiling crew	타일조
+tổng	合计	Total	합계
+tổng (kg)	合计 (kg)	Total (kg)	합계 (kg)
+tổng cộng # tờ	共 # 张	# sheets in total	총 #매
+không kể bìa	不含封面	excluding cover	표지 제외
+tổng hợp cốt thép theo đường kính	按直径汇总钢筋	Rebar summary by diameter	직경별 철근 집계
+tổng số cột	柱总数	Total number of columns	기둥 총수
+tổng số cửa	门窗总数	Total number of doors/windows	창호 총수
+tổng theo loại	按类型合计	Total by type	종류별 합계
+tờ #	图 #	Sheet #	도면 #
+tờ	图	Sheet	도면
+tờ thể hiện	所在图纸	Shown on sheet	표시 도면
+tủ thuốc và nước uống cho công nhân	为工人配备药箱和饮用水	first-aid kit and drinking water for workers	근로자용 구급함 및 음용수
+tủ điện có khoá	配电箱上锁	lockable switchboards	잠금식 분전반
+tủ điện và chỗ hàn cắt	配电箱及焊割处	switchboards and hot-work areas	분전반 및 용접·절단 장소
+từ trong ra ngoài	由内向外	from inside out	안에서 밖으로
+tự kiểm tra trước khi báo nghiệm thu	报验前自检	self-inspect before requesting acceptance	검측 요청 전 자체 검사
+tự đóng	自动关闭	self-closing	자동폐쇄
+tỷ lệ	比例	Scale	축척
+tỷ lệ #	比例 #	Scale #	축척 #
+tỷ lệ # diện tích mái	占屋面面积 #	# of roof area	지붕면적의 #
+vai	牛腿	Bracket	브래킷
+vai #	牛腿 #	Bracket #	브래킷 #
+vai cột	柱牛腿	Column bracket	기둥 브래킷
+vai cột #	柱牛腿 #	Column bracket #	기둥 브래킷 #
+tổ hợp hàn	焊接组合	welded built-up	용접 조립
+viền ốp alu màu nhấn	强调色铝塑板包边	Accent-colour ACP trim	포인트색 알루미늄복합패널 테두리
+việc có dấu # nằm trên đường găng	带 # 标记的工作位于关键线路	activities marked # are on the critical path	# 표시 작업은 주공정선(CP)에 해당
+vách bao che	围护墙	Wall cladding	외벽 외장
+vách hố đào mở mái dốc theo loại đất	坑壁按土质放坡	slope excavation faces according to soil type	굴착면은 토질에 따라 경사 유지
+vách kính	玻璃幕墙	Glazed wall	유리벽
+vách kính khung nhôm	铝框玻璃墙	Aluminium-framed glazed wall	알루미늄틀 유리벽
+vách kính mặt dựng khung nhôm	铝框玻璃幕墙	Aluminium curtain wall	알루미늄 커튼월
+vách kính mặt tiền khung nhôm	正立面铝框玻璃幕墙	Aluminium-framed glazed facade	전면 알루미늄 유리 외벽
+vách kính theo bảng thống kê cửa	玻璃墙按门窗表	Glazed walls per door/window schedule	유리벽은 창호표에 따름
+vách ngăn	隔断	Partition	칸막이
+vách ngăn dày # cao #	隔断厚 #1，高 #2	Partition #1 thick, #2 high	칸막이 두께 #1 높이 #2
+ván khuôn	模板	Formwork	거푸집
+ván khuôn dầm sàn các tầng	各层梁板模板	Beam and slab formwork, all floors	각 층 보·슬래브 거푸집
+ván khuôn dầm sàn mái	屋面梁板模板	Roof beam and slab formwork	지붕 보·슬래브 거푸집
+ván khuôn dầm sàn tầng #	第 # 层梁板模板	Beam and slab formwork, floor #	#층 보·슬래브 거푸집
+vân nổi #	花纹凸起 #	raised pattern #	돌기 무늬 #
+vì kèo thép	钢斜梁	Steel rafters	철골 지붕보
+vì kèo thép tổ hợp tiết diện thay đổi trên cột btct	钢筋混凝土柱上变截面焊接钢斜梁	Tapered built-up steel rafters on RC columns	RC 기둥 위 변단면 조립 철골 지붕보
+xem bản vẽ kết cấu	见结构图	see structural drawings	구조도면 참조
+vít	螺钉	Screws	나사
+vít gỗ # bắt từ dưới	木螺钉 # 自下方固定	wood screws # from below	목재나사 # 아래에서 고정
+vít liên kết máng tôn	彩钢板天沟连接螺钉	Gutter fixing screws	강판 거터 고정 나사
+vít liên kết thanh đỡ máng vào xà gồ	天沟支架与檩条连接螺钉	Screws fixing gutter bracket to purlin	거터 받침·중도리 고정 나사
+vít tự khoan	自攻螺钉	Self-drilling screws	셀프드릴링 스크류
+vít đúng sóng	螺钉打在波峰正确位置	screws on the correct ribs	나사는 규정 골에 체결
+vòng tròn nhỏ ở đầu thanh	杆端小圆圈	small circles at member ends	부재 단부의 작은 원
+vòng tròn số	编号圆圈	numbered circles	번호 원
+vùng #	区域 #	Zone #	구역 #
+vùng gió	风区	Wind zone	풍역
+vùng liên kết	连接区	Connection zone	접합 영역
+phải	右	right	우
+trái	左	left	좌
+văn bản pháp luật	法律文件	Legal documents	법령
+vươn # nhịp hai bên dầm phụ	次梁两侧各伸出 # 跨	extending # span on both sides of secondary beam	작은보 양측으로 스팬의 # 연장
+vận thăng #	施工升降机 #	Material hoist #	건설용 리프트 #
+vật liệu	材料	Material	재료
+vật liệu dùng cho công trình phải có chứng chỉ xuất xưởng	工程用材料须有出厂合格证	Materials used must have factory certificates	공사용 자재는 공장 출하 증명서 필요
+vật liệu hoàn thiện chủ đầu tư chọn khi thi công	饰面材料由业主施工时选定	finishing materials selected by the employer during construction	마감재는 시공 시 발주자가 선정
+vật liệu kết cấu	结构材料	Structural materials	구조 재료
+theo thuyết minh tính toán	按计算书	per calculation report	계산서에 따름
+vật rơi	坠物	Falling objects	낙하물
+vật tư	材料	Materials	자재
+vật tư cho các việc này	这些工作的材料	materials for these activities	해당 작업 자재
+vẽ	绘图	Drawn by	작도
+vế	梯段	Flight	계단 구간
+vết nứt	裂缝	cracks	균열
+vệ sinh chân cột	清理柱脚	clean the column base	기둥 하부 청소
+vệ sinh công nghiệp	工业清洁	Industrial cleaning	준공 청소
+vệ sinh lòng cọc	清理桩孔	clean out the pile core	말뚝 내부 청소
+vỉa hè	散水	Apron	보도
+vỉa hè rộng #	散水宽 #	Apron # wide	보도 폭 #
+vị trí	位置	Location	위치
+vị trí bản mã	节点板位置	Gusset plate positions	거싯플레이트 위치
+vị trí cột theo mặt bằng định vị	柱位置按定位平面图	Column positions per setting-out plan	기둥 위치는 위치 평면도에 따름
+vị trí khe	缝位置	Joint location	줄눈 위치
+vị trí mặt cắt # theo ký hiệu trên mặt bằng kiến trúc và mặt bằng mái	剖面 # 位置见建筑平面图和屋面平面图符号	Location of section # per marks on architectural plan and roof plan	단면 # 위치는 건축 평면도 및 지붕 평면도 기호 참조
+vị trí mặt đứng theo ký hiệu trên mặt bằng kiến trúc	立面位置见建筑平面图符号	Elevation locations per marks on architectural plan	입면 위치는 건축 평면도 기호 참조
+vị trí thang trên mặt bằng	楼梯在平面图上的位置	Stair location on plan	평면상 계단 위치
+vị trí thép chờ	预留筋位置	starter bar positions	대기철근 위치
+vị trí xem tờ #	位置见图 #	for location see sheet #	위치는 도면 # 참조
+vị trí đấu nối	接驳点	connection points	연결 위치
+vữa không co ngót #	无收缩灌浆料 #	Non-shrink grout #	무수축 모르타르 #
+vữa không co ngót dày #	无收缩灌浆料厚 #	Non-shrink grout # thick	무수축 모르타르 두께 #
+vữa lót vxm # dày #	水泥砂浆找平层 #1，厚 #2	Cement mortar bed #1, #2 thick	시멘트모르타르 바탕 #1 두께 #2
+vữa lót xi măng # dày #	水泥砂浆找平层 #1，厚 #2	Cement mortar bed #1, #2 thick	시멘트모르타르 바탕 #1 두께 #2
+vữa xi măng #	水泥砂浆 #	Cement mortar #	시멘트모르타르 #
+vữa xi măng # dày #	水泥砂浆 #1，厚 #2	Cement mortar #1, #2 thick	시멘트모르타르 #1 두께 #2
+vữa xi măng cát mác #	水泥砂浆标号 #	Cement-sand mortar grade #	시멘트모르타르 등급 #
+xây	砌筑	Masonry	조적
+vữa xây	砌筑砂浆	Masonry mortar	조적 모르타르
+wc nam	男卫生间	Men's WC	남자화장실
+wc nữ	女卫生间	Women's WC	여자화장실
+xe bồn bê tông	混凝土搅拌运输车	Concrete truck mixer	레미콘 트럭
+xe lu #	压路机 #	Roller #	롤러 #
+xe máy trong công trường	场内车辆机械	Vehicles and plant on site	현장 차량 및 장비
+xe nâng người	高空作业车	Aerial work platform	고소작업차
+xem các tờ mặt đứng	见立面图	see elevation sheets	입면도 참조
+xem thuyet-minh.pdf	见 thuyet-minh.pdf	see thuyet-minh.pdf	thuyet-minh.pdf 참조
+xem thuyết minh	见说明书	see report	계산서 참조
+xem thuyết minh tính toán	见计算书	see calculation report	구조계산서 참조
+xem thuyết minh tính toán kết cấu và mô hình etabs # xuất kèm	见结构计算书及随附 ETABS 模型 #	see structural calculation report and exported ETABS model #	구조계산서 및 첨부 ETABS 모델 # 참조
+xem tờ #	见图 #	see sheet #	도면 # 참조
+xem tờ chi tiết móng	见基础详图	see footing detail sheet	기초 상세도 참조
+xem tờ chi tiết móng và chi tiết thép btct	见基础详图及配筋详图	see footing and RC reinforcement detail sheets	기초 상세도 및 RC 배근 상세도 참조
+xiết đủ lực	终拧至规定预拉力	fully tightened	본조임
+xiết đủ lực theo quy định nhà sản xuất	按厂家规定终拧	fully tightened per manufacturer's specification	제조사 규정에 따라 본조임
+xoa phẳng	抹平	trowel smooth	평활 마감
+xoa tăng cứng	硬化抹光	Hardened trowel finish	표면강화 미장
+xoa tăng cứng khi mặt bê tông đủ se	混凝土表面初凝后抹光硬化	trowel in hardener once the surface has set enough	콘크리트 표면 응결 후 표면강화 미장
+xuống	下	Down	내림
+xà gồ	檩条	Purlin	중도리
+xà gồ #	檩条 #	Purlin #	중도리 #
+xà gồ # gác trên bản mã # hàn cánh kèo	檩条 #1 搁于焊接在斜梁翼缘的檩托 #2 上	Purlin #1 on cleat #2 welded to rafter flange	중도리 #1, 지붕보 플랜지에 용접한 클리트 #2 위 거치
+xà gồ # khoảng cách #	檩条 #1，间距 #2	Purlin #1 at spacing #2	중도리 #1 간격 #2
+xà gồ # khoảng cách # theo loại tôn	檩条 #1，间距 #2，按彩钢板类型	Purlin #1 at spacing #2 per sheet type	중도리 #1 간격 #2, 강판 종류에 따름
+tôn kliplok	Klip-lok 彩钢板	Klip-lok sheet	클립락 강판
+tôn songvuong	梯形波彩钢板	trapezoidal sheet	사각골 강판
+xà gồ # mạ kẽm	檩条 #，镀锌	Purlin #, galvanised	중도리 #, 아연도금
+xà gồ c/z cán nguội mạ kẽm	冷弯镀锌 C/Z 型檩条	Cold-formed galvanised C/Z purlins	냉간성형 아연도금 C/Z 중도리
+xà gồ cạnh nóc cách đỉnh nóc theo ket_cau.json	屋脊侧檩条距脊顶按 ket_cau.json	ridge-side purlin offset from ridge per ket_cau.json	용마루측 중도리의 용마루 이격은 ket_cau.json에 따름
+xà gồ của khoang đầu thành khối ổn định rồi mới lắp các khoang tiếp theo	首开间檩条形成稳定体系后再安装后续开间	once the first bay with purlins is a stable block, erect the following bays	첫 구간이 중도리로 안정된 후 다음 구간 설치
+xà gồ mái	屋面檩条	Roof purlins	지붕 중도리
+xà gồ nóc #	脊檩 #	Ridge purlin #	용마루 중도리 #
+xà gồ nóc trên bản mã chôn sẵn	脊檩置于预埋板上	Ridge purlin on embedded plate	매입 철판 위 용마루 중도리
+xà gồ nóc	脊檩	ridge purlin	용마루 중도리
+xà gồ theo từng khoang	逐开间安装檩条	purlins bay by bay	구간별 중도리
+xà gồ thép	钢檩条	Steel purlins	철골 중도리
+xà gồ tường	墙梁	Wall girts	띠장
+xà gồ tường #	墙梁 #	Wall girt #	띠장 #
+xà gồ đầu tiên cách mép mái	首根檩条距檐口	first purlin from roof edge	첫 중도리의 지붕 단부 이격
+xây block bê tông dày # cao #	砌混凝土砌块墙厚 #1，高 #2	Concrete blockwork #1 thick, #2 high	콘크리트 블록 쌓기 두께 #1 높이 #2
+xây cao #	砌筑高 #	masonry height #	조적 높이 #
+xây gạch rỗng dày # cao #	砌空心砖墙厚 #1，高 #2	Hollow brickwork #1 thick, #2 high	공동벽돌 쌓기 두께 #1 높이 #2
+xây tường chân nhà	砌筑墙脚	Build base walls	하부 벽체 조적
+xây tường có dây căng	拉线砌墙	lay walls to string lines	수평실에 맞춰 조적
+xương cá sàn kỹ thuật #	技术层鱼骨梁 #	Technical floor spine beam #	기술층 중앙보 #
+xưởng # tầng	# 层车间	#-storey workshop	#층 공장
+xưởng chế biến gỗ	木材加工车间	Woodworking workshop	목재 가공 공장
+xưởng cơ khí	机械车间	Mechanical workshop	기계 공장
+xưởng cơ khí số #	第 # 机械车间	Mechanical workshop No. #	기계 공장 제#호
+xưởng mẫu #	样例车间 #	Sample workshop #	샘플 공장 #
+xưởng sơn	喷漆车间	Paint shop	도장 공장
+xưởng sản xuất	生产车间	Production workshop	생산 공장
+xưởng sản xuất # tầng #	#1 层生产车间 #2	#1-storey production workshop #2	#1층 생산 공장 #2
+xưởng sản xuất kết cấu thép	钢结构生产车间	Steel fabrication workshop	철골 제작 공장
+xếp chồng theo hướng dẫn của nhà sản xuất	按厂家说明堆放	stack per manufacturer's instructions	제조사 지침에 따라 적재
+xếp đối trọng cân hai bên	两侧均衡堆放配重	stack counterweights evenly on both sides	양측 균등하게 카운터웨이트 적재
+xốp	泡沫	foam	폼
+yêu cầu chung	一般要求	General requirements	일반 요구사항
+yêu cầu kỹ thuật	技术要求	Technical requirements	기술 요구사항
+áp dụng cho # khung điển hình (#…)	适用于 #1 榀典型刚架（#2…）	Applies to #1 typical frames (#2…)	표준 프레임 #1개 적용 (#2…)
+áp dụng từ #	自 # 起适用	applicable from #	#부터 적용
+ép cọc	压桩	Pile jacking	말뚝 압입
+ép cọc thử tại vị trí thiết kế chỉ định	在设计指定位置压试桩	jack test piles at locations specified by design	설계 지정 위치에 시험말뚝 압입
+ép cọc tròn ly tâm	离心管桩压桩	Spun pile jacking	원심력 말뚝 압입
+ép giữ # đến # tải trọng thiết kế khi hàn	焊接时保持设计荷载的 #1 至 #2	hold #1 to #2 of design load while welding	용접 중 설계하중의 #1 ~ #2 유지
+ép thử cọc trước khi thi công đại trà	大面积施工前试桩	Test piling before mass piling	본 시공 전 시험말뚝
+ép từ giữa ra ngoài hoặc từ phía gần công trình hiện hữu ra xa để giảm chèn đất	由中间向外或由既有建筑侧向远处压桩以减少挤土	jack from the centre outward or away from existing buildings to reduce soil displacement	지반 밀림 저감을 위해 중앙에서 바깥으로 또는 기존 건물에서 먼 쪽으로 압입
+ép đại trà	大面积压桩	Mass piling	본 말뚝 압입
+ô cầu thang	楼梯间	Stair bay	계단 구간
+ô giữa cánh lật	中间格上悬窗	middle panel top-hung	중앙 칸 젖힘창
+ô giữa cánh mở quay làm lối vào từ trên cao cho chữa cháy	中间格平开窗作消防高位入口	middle panel hinged as high-level firefighting access	중앙 칸 여닫이창을 소방용 고층 진입구로 사용
+ô tô tự đổ #	自卸车 #	Dump truck #	덤프트럭 #
+úp nóc	脊盖板	Ridge cap	용마루 덮개
+úp nóc tôn	彩钢板脊盖	Metal ridge cap	강판 용마루 덮개
+đai	箍筋	Stirrups	스터럽
+đai #	箍筋 #	Stirrups #	스터럽 #
+đai # (rsw = #)	箍筋 #1 (Rsw = #2)	Stirrups #1 (Rsw = #2)	스터럽 #1 (Rsw = #2)
+đai # nhánh)	箍筋 # 肢）	Stirrups # legs)	스터럽 #가닥)
+đai cổ #	短柱箍筋 #	Pedestal ties #	페데스탈 띠철근 #
+đai cổ móng #	短柱箍筋 #	Pedestal ties #	페데스탈 띠철근 #
+đai cột # đoạn chân	柱箍筋 # 底部段	Column ties # at base zone	기둥 띠철근 # 하부 구간
+đai dày	箍筋加密	Closer stirrups	스터럽 조밀 배근
+đai dày (# nhỏ) trong đoạn # mỗi đầu dầm sàn	楼面梁每端 #2 范围内箍筋加密（#1 较小值）	Closer stirrups (smaller of #1) over #2 at each floor beam end	바닥보 각 단부 #2 구간 스터럽 조밀 배근 (#1 작은 값)
+đai dày (# nhỏ) trong đoạn # đầu dầm và # chiều cao cột hai đầu	梁端 #2 及柱两端 #3 柱高范围内箍筋加密（#1 较小值）	Closer stirrups (smaller of #1) over #2 at beam ends and #3 of column height at both ends	보 단부 #2 및 기둥 상하부 높이의 #3 구간 조밀 배근 (#1 작은 값)
+đai kín	封闭箍筋	Closed stirrups	폐쇄 스터럽
+đai kín móc #	封闭箍筋，弯钩 #	Closed stirrups, hook #	폐쇄 스터럽, 갈고리 #
+đai sườn #	肋箍筋 #	Rib stirrups #	리브 스터럽 #
+đai tính theo bước đầu và giữa cấu kiện	箍筋按构件端部及中部间距计算	Stirrups counted by end and mid spacing of member	스터럽은 부재 단부 및 중앙 간격으로 산정
+đai ốc	螺母	Nut	너트
+đai ốc kép	双螺母	double nuts	이중 너트
+đi giày	穿安全鞋	wear safety boots	안전화 착용
+điều hành toàn bộ công trường	统筹全场	manages the whole site	현장 전체 총괄
+điện	电气	Electrical	전기
+điện giật	触电	Electric shock	감전
+điện nước thi công	施工水电	Temporary power and water	공사용 전기·수도
+đo cách điện	绝缘测试	test insulation	절연 측정
+đo điện	电气测试	electrical test	전기 시험
+đo điện trở nối đất trước khi đóng trần hoặc lấp	封顶或回填前测接地电阻	measure earth resistance before closing ceilings or backfilling	천장 마감 또는 되메우기 전 접지저항 측정
+đo độ sụt từng xe	逐车测坍落度	slump test every truck	차량별 슬럼프 측정
+đoạn	段	Segment	구간
+đoạn rãnh dưới ram (nét đứt) có nắp đan	坡道下排水沟段（虚线）设盖板	channel under ramp (dashed) has cover slabs	경사로 하부 배수로 구간(파선)은 덮개 설치
+đài #	承台 #	Pile cap #	파일캡 #
+đài # cọc	承台 # 桩	Pile cap # piles	파일캡 # 본
+đài cọc dưới mặt đất	地下承台	pile caps below ground	지중 파일캡
+đào máy tới gần đáy móng	机械开挖至接近基底	machine-dig to near formation level	기초 저면 근처까지 기계 굴착
+đào đất	土方开挖	Excavation	터파기
+đào đất hố móng	基坑开挖	Footing excavation	기초 터파기
+đá granite # trên vữa lót #	花岗石 #1，铺于砂浆 #2 上	Granite #1 on mortar bed #2	화강석 #1, 바탕 모르타르 #2 위
+đá granite cổ bậc dày #	踢面花岗石厚 #	Riser granite # thick	챌면 화강석 두께 #
+đá granite dày #	花岗石厚 #	Granite # thick	화강석 두께 #
+đá granite mặt bậc dày #	踏面花岗石厚 #	Tread granite # thick	디딤판 화강석 두께 #
+đánh nhám	打磨	sand down	연마
+đánh số cấu kiện trùng với bản vẽ lắp	构件编号与安装图一致	mark members to match erection drawings	부재 번호를 설치도와 일치
+đáy	底	Bottom	하단
+đáy #	底 #	Bottom #	하단 #
+đáy cách sàn #	底部离地 #	bottom # above floor	하단 바닥에서 #
+đáy dốc #	底坡 #	bottom slope #	바닥 구배 #
+đáy máng dốc # về ống	天沟底 # 坡向落水管	gutter bottom falls # to pipe	거터 바닥 홈통 방향 구배 #
+đáy móng #	基底 #	Footing base #	기초 저면 #
+đã tra #	已查 #	checked #	확인 #
+đèn	灯	lamps	조명
+đính	附	Attached	첨부
+đóng mở cửa	开关门窗	open and close doors	문 개폐
+đóng và ép cọc	打桩和压桩	Pile driving and jacking	말뚝 타입 및 압입
+đúng khoảng cách	间距正确	correct spacing	규정 간격
+đơn	单	single	단일
+đơn ghép	单根拼接	single, spliced	단본 이음
+đơn vị	单位	Unit	단위
+đơn vị thiết kế	设计单位	Design firm	설계사
+đơn vị tư vấn thiết kế	设计咨询单位	Design consultant	설계 컨설턴트
+đưa người ra khỏi lán trại yếu	将人员撤离不牢固的工棚	move people out of weak huts	취약 숙소에서 인원 대피
+đưa người ra điểm tập kết và điểm danh	将人员带至集合点并点名	move people to the assembly point and take a roll call	집결지로 대피 후 인원 점검
+đường gãy khúc là vị trí mặt phẳng cắt	折线为剖切面位置	broken line marks the cut plane	꺾은선은 절단면 위치
+đường hàn	焊缝	Weld	용접부
+siêu âm theo chỉ định	按规定超声检测	ultrasonic test as specified	지정에 따라 초음파 검사
+đường hàn góc liên tục hai phía bản bụng	腹板两侧连续角焊缝	Continuous fillet weld both sides of web	웨브 양면 연속 필릿용접
+đường hàn là sơ bộ theo cấu tạo	焊缝为初步构造	Welds are preliminary, detailed by rule	용접은 구조세칙에 따른 예비값
+đường hàn tại công trường	现场焊缝	Site weld	현장 용접
+đường kích thước (mm)	尺寸线 (mm)	Dimension line (mm)	치수선 (mm)
+đường kính lỗ = #	孔径 = #	hole diameter = #	구멍 직경 = #
+đường nối	连接线	connecting line	연결선
+đường xe	车道	Driveway	차로
+đường đi	通道	walkways	통로
+đường ống chôn	埋地管道	Buried pipes	매설 배관
+đạt	合格	Pass	적합
+đất khác khảo sát thì báo thiết kế	土质与勘察不符时通知设计	notify the designer if soil differs from the investigation	토질이 조사와 다르면 설계자에게 통보
+đất tự nhiên dọn sạch	清理后的天然土	Cleared natural ground	정리된 원지반
+đất tự nhiên đầm chặt	夯实天然土	Compacted natural ground	다짐된 원지반
+đất đào để xa mép hố	挖土远离坑边堆放	keep spoil away from the edge	굴착토는 가장자리에서 이격
+đất đắp	填土	Fill	성토
+đầm chặt	夯实	Compacted	다짐
+đầm chặt #	夯实 #	Compacted #	다짐 #
+đầm chặt theo thiết kế	按设计夯实	compact per design	설계에 따라 다짐
+đầm kỹ	振捣密实	vibrate thoroughly	충분한 진동다짐
+đầm từng lớp	分层夯实	compact in layers	층별 다짐
+đầu ca họp ngắn nhắc nguy hiểm trong ngày	班前短会提示当日危险	hold a short toolbox talk on the day's hazards	작업 전 TBM으로 당일 위험요인 전달
+đầu cột hồi	山墙柱顶	Gable column top	박공기둥 상부
+đầu dầm cao #	梁端高 #	Beam end depth #	보 단부 춤 #
+đầu dầm liên kết bản mã vào dầm sàn/cột bằng # bulông #	梁端节点板用 #1 个螺栓 #2 连接于楼面梁/柱	Beam end plate connected to floor beam/column with #1 bolts #2	보 단부 연결판을 바닥보/기둥에 볼트 #1개 #2 접합
+đầu kèo tại cột #	柱 # 处斜梁端	Rafter end at column #	기둥 #부 지붕보 단부
+đầu limông liên kết bản mã vào dầm sàn/cột bằng # bulông #	梯梁端节点板用 #1 个螺栓 #2 连接于楼面梁/柱	Stringer end plate connected to floor beam/column with #1 bolts #2	계단옆판 단부 연결판을 바닥보/기둥에 볼트 #1개 #2 접합
+đầu phải	右端	Right end	우측단
+đầu thanh bẻ móc #	钢筋端部弯钩 #	Bar ends hooked #	철근 단부 갈고리 #
+đầu trái	左端	Left end	좌측단
+đầu trên #	上端 #	Top end #	상단 #
+đầu trụ cắt ôm tay vịn	立柱顶切口贴合扶手	post top coped to handrail	지주 상부 손잡이에 맞춰 절단
+đắp cát và cấp phối từng lớp	分层填砂及级配碎石	place sand and graded stone in layers	모래 및 쇄석 층별 포설
+đặc trưng tiết diện	截面特性	Section properties	단면 성능
+đặc điểm công trình và khối lượng chính	工程特点及主要工程量	Project features and main quantities	공사 개요 및 주요 수량
+đặt cốt thép trên con kê	钢筋置于垫块上	place rebar on spacers	스페이서 위에 철근 배치
+đặt cụm bu lông neo bằng dưỡng thép	用钢模板安装锚栓组	set anchor bolt groups with a steel template	강재 형판으로 앵커볼트 군 설치
+đặt rãnh gom và máy bơm ở góc hố	坑角设集水沟和水泵	place collection drains and pumps at pit corners	굴착부 모서리에 집수로와 펌프 설치
+đặt thanh truyền lực và ván khuôn khe	安放传力杆和缝模板	place dowel bars and joint forms	다웰바 및 줄눈 거푸집 설치
+đặt thép	铺设钢筋	place rebar	철근 배근
+đặt thép chờ cột đúng vị trí	柱预留筋位置准确	set column starter bars in the correct position	기둥 대기철근 정위치 설치
+đặt thép dầm	绑扎梁钢筋	place beam rebar	보 철근 배근
+đặt tấm chặn và lồng thép neo vào đài	放置托板及锚入承台的钢筋笼	place stop plate and rebar cage anchored into the cap	막음판 및 파일캡 정착 철근망 설치
+đặt vật tư	订购材料	order materials	자재 발주
+đặt xong ống điện nước mới trát	水电管线敷设完成后再抹灰	plaster only after electrical and water pipes are in place	전기·급배수 배관 완료 후 미장
+đế móng	基础底板	Footing pad	기초판
+đỉnh	顶	Top	상단
+đỉnh #	顶 #	Top #	상단 #
+đỉnh cột	柱顶	Top of column	기둥 상단
+đỉnh cột #	柱顶 #	Top of column #	기둥 상단 #
+đỉnh cửa trời #	天窗顶 #	Top of roof monitor #	모니터 지붕 상단 #
+đỉnh dầm mái	屋面梁顶	Top of roof beam	지붕보 상단
+đỉnh kèo	斜梁顶	Rafter apex	지붕보 최상단
+đỉnh mái #	屋脊 #	Roof ridge #	지붕 최상단 #
+đỉnh nóc	屋脊顶	Ridge	용마루
+đỉnh nóc #	屋脊 #	Ridge #	용마루 #
+đỉnh nóc kèo	斜梁脊顶	Rafter ridge	지붕보 용마루
+đỉnh ray #	轨顶 #	Top of rail #	레일 상단 #
+đỉnh sênô #	女儿墙顶 #	Top of parapet #	파라펫 상단 #
+đỉnh tường xây #	砌体墙顶 #	Top of masonry wall #	조적벽 상단 #
+địa hình	地形	Terrain	지형
+địa hình #	地形 #	Terrain #	지형 #
+địa điểm	地点	Location	위치
+định vị bằng máy toàn đạc	用全站仪定位	set out with a total station	토탈스테이션으로 측량
+định vị tim cọc từ lưới trục	由轴网定位桩中心	set out pile centres from the grid	축선망에서 말뚝 중심 측량
+định vị tim trục	轴线定位	Set out grid lines	축선 측량
+định vị trục	轴线定位	grid setting-out	축선 위치
+đối chiếu bản vẽ cơ điện với kết cấu	机电图与结构图核对	cross-check MEP drawings with structural drawings	설비도면과 구조도면 대조
+đối trọng ít nhất #	配重至少 #	counterweight at least #	카운터웨이트 최소 #
+đối tượng	对象	Item	대상
+đồng hồ và kích có kiểm định còn hạn	压力表和千斤顶在检定有效期内	gauges and jacks with valid calibration	압력계 및 잭은 유효 검정품
+đổ bê tông bằng bơm	泵送浇筑混凝土	pump concrete	펌프 타설
+đổ bê tông cột các tầng	各层柱混凝土浇筑	Column concreting, all floors	각 층 기둥 타설
+đổ bê tông cột tầng #	第 # 层柱混凝土浇筑	Column concreting, floor #	#층 기둥 타설
+đổ bê tông dầm sàn các tầng	各层梁板混凝土浇筑	Beam and slab concreting, all floors	각 층 보·슬래브 타설
+đổ bê tông dầm sàn mái	屋面梁板混凝土浇筑	Roof beam and slab concreting	지붕 보·슬래브 타설
+đổ bê tông dầm sàn tầng #	第 # 层梁板混凝土浇筑	Beam and slab concreting, floor #	#층 보·슬래브 타설
+đổ bê tông lấp lòng đầu cọc rồi đầm chặt	浇筑桩头填芯混凝土并振捣密实	fill pile head core with concrete and compact	말뚝머리 속채움 콘크리트 타설 후 다짐
+đổ bê tông theo từng lớp	分层浇筑混凝土	place concrete in layers	층별 콘크리트 타설
+đổ cột	浇筑柱	cast columns	기둥 타설
+đổ liền dầm chính	与主梁整体浇筑	cast with main beam	큰보와 일체 타설
+đổ liền khối	整体浇筑	cast monolithically	일체 타설
+đổ vữa không co dưới bản đế	底板下灌无收缩浆	grout under base plate with non-shrink grout	베이스플레이트 하부 무수축 모르타르 주입
+đổ vữa không co ngót dày # dưới bản đế sau khi căn chỉnh cột	柱校正后底板下灌无收缩浆厚 #	Place # non-shrink grout under base plate after column alignment	기둥 조정 후 베이스플레이트 하부 무수축 모르타르 두께 # 주입
+đổ đối trọng	配重倒塌	Counterweight collapse	카운터웨이트 붕괴
+độ dốc #	坡度 #	Slope #	구배 #
+độ dốc mái	屋面坡度	Roof slope	지붕 구배
+độ phẳng	平整度	flatness	평탄도
+độ phẳng ván khuôn	模板平整度	formwork flatness	거푸집 평탄도
+độ sụt	坍落度	slump	슬럼프
+độ thẳng	平直度	straightness	직선도
+độ thẳng của xà gồ	檩条平直度	purlin straightness	중도리 직선도
+độ thẳng của xà gồ trước khi lợp	铺板前檩条平直度	purlin straightness before roofing	지붕 시공 전 중도리 직선도
+độ thẳng đứng	垂直度	plumbness	수직도
+độ thẳng đứng ván khuôn	模板垂直度	formwork plumbness	거푸집 수직도
+độ thẳng đứng của cột	柱垂直度	column plumbness	기둥 수직도
+đội mũ bảo hộ	戴安全帽	wear hard hats	안전모 착용
+đỡ tường bao và giữ ổn định cổ móng	支承外墙并稳定短柱	supports perimeter wall and stabilises pedestals	외벽 지지 및 페데스탈 안정 확보
+đủ rộng và đủ cứng cho xe bồn	宽度和承载力满足搅拌车	wide and firm enough for truck mixers	레미콘 차량에 충분한 폭과 강성
+ống	管	Pipe	관
+ống #	管 #	Pipe #	파이프 #
+ống chính rồi đến nhánh	先主管后支管	mains first, then branches	주관 후 지관
+ống chôn	埋管	embedded pipes	매립 배관
+ống thoát	排水管	Drain pipe	배수관
+ống thoát nước mái	屋面落水管	Roof downpipe	지붕 홈통
+ống thoát nước mái upvc	uPVC 屋面落水管	uPVC roof downpipe	uPVC 지붕 홈통
+ống thoát nước mái upvc #	uPVC 屋面落水管 #	uPVC roof downpipe #	uPVC 지붕 홈통 #
+ống thoát nước mưa	雨水管	Rainwater pipe	우수관
+ống thoát nước upvc #	uPVC 排水管 #	uPVC drain pipe #	uPVC 배수관 #
+ống thoát nước xem mặt bằng mái	落水管见屋面平面图	For downpipes see roof plan	홈통은 지붕 평면도 참조
+ống thép #	钢管 #	Steel pipe #	강관 #
+ốp mặt tiền	正立面装饰	Facade cladding	전면 외장
+ốp tường vệ sinh các tầng	各层卫生间墙面贴砖	Toilet wall tiling, all floors	각 층 화장실 벽 타일
+ốp tường vệ sinh tầng #	第 # 层卫生间墙面贴砖	Toilet wall tiling, floor #	#층 화장실 벽 타일
+ốp đá granite dày #	贴花岗石厚 #	Granite cladding # thick	화강석 붙임 두께 #
+ở đây lấy cận dưới	此处取下限	lower bound taken here	여기서는 하한 적용
+biên bản thử áp	压力试验记录	pressure test records	압력시험 기록
+bãi tập kết cọc	桩堆场	Pile storage area	말뚝 야적장
+bố trí cầu rửa xe ở cổng	大门处设洗车台	provide a wheel wash at the gate	정문에 세륜기 설치
+có tủ thuốc	配备药箱	first-aid kit provided	구급함 비치
+cấm rượu bia	禁止饮酒	no alcohol	음주 금지
+ghi nhật ký thi công hằng ngày	每日填写施工日志	keep a daily site diary	매일 시공일지 기록
+ghi nhật ký từng cọc	逐桩记录	record each pile	말뚝별 기록
+giám sát nghiệm thu công việc trong # giờ kể từ khi nhận đề nghị	监理在收到申请后 # 小时内验收	supervisor to inspect within # hours of receiving the request	감리는 요청 접수 후 #시간 이내 검측
+nghị định #/#/nđ-cp, điều #	第 #1/#2/NĐ-CP 号法令第 #3 条	Decree #1/#2/ND-CP, Article #3	시행령 #1/#2/ND-CP 제#3조
+giữ đường cho xe chữa cháy vào tới công trình	保持消防车可达工程的通道	keep a route for fire engines to reach the works	소방차 진입로 확보
+hạn chế việc gây ồn ban đêm	限制夜间噪声作业	limit noisy work at night	야간 소음 작업 제한
+khi cháy	发生火灾时	In case of fire	화재 시
+khi có tai nạn	发生事故时	In case of accident	사고 발생 시
+khi hàn cắt	焊割作业时	When welding or cutting	용접·절단 시
+kho sơn	油漆库	Paint store	도료 창고
+làm hàng rào kín quanh công trường	工地四周设封闭围挡	enclose the site with solid hoarding	현장 둘레 밀폐 울타리 설치
+lập đội chữa cháy công trường	组建工地消防队	set up a site fire team	현장 소방대 조직
+lắng nước hố móng	基坑水沉淀处理	settle water from excavations	굴착부 물 침전 처리
+lực ép nhỏ nhất #	最小压桩力 #	minimum jacking force #	최소 압입력 #
+mưa lớn	大雨	Heavy rain	호우
+mọi người đội mũ	所有人员戴安全帽	everyone wears a hard hat	전원 안전모 착용
+nghiệm thu giai đoạn và nghiệm thu hoàn thành theo điều # và điều # của nghị định #/#/nđ-cp	阶段验收和竣工验收按第 #3/#4/NĐ-CP 号法令第 #1 条和第 #2 条	stage and final acceptance per Articles #1 and #2 of Decree #3/#4/ND-CP	단계 및 준공 검수는 시행령 #3/#4/ND-CP 제#1조 및 제#2조에 따름
+người mới vào công trường phải được huấn luyện an toàn và khám sức khoẻ phù hợp công việc	新进场人员须接受安全培训和相应体检	newcomers must receive safety training and a health check suited to the job	신규 인원은 안전교육 및 작업에 맞는 건강검진 필수
+phiếu độ chặt đất lấp	回填土压实度报告	backfill compaction reports	되메우기 다짐도 성적서
+phun nước thử dột mái và máng trước khi hoàn thiện bên trong	内部装修前对屋面和天沟做淋水试验	water-test roof and gutters for leaks before interior finishing	내부 마감 전 지붕·거터 살수 누수시험
+sai lệch vị trí đầu cọc theo bảng dung sai của #	桩顶位置偏差按 # 公差表	pile head position deviation per tolerance table of #	말뚝머리 위치오차는 # 허용오차표에 따름
+theo dõi dự báo thời tiết	关注天气预报	monitor weather forecasts	기상예보 확인
+tưới nước chống bụi	洒水降尘	spray water to control dust	살수로 분진 억제
+tổ đội tự kiểm tra	班组自检	crew self-inspection	작업조 자체 검사
+việc không đạt phải lập biên bản	不合格项须做记录	non-conforming work must be recorded	불합격 사항은 기록서 작성
+việc nguy hiểm	危险作业	hazardous work	위험작업
+việc nguy hiểm (cẩu lắp, làm trên cao, hàn cắt, vào chỗ kín) phải có phiếu cho phép của cán bộ an toàn	危险作业（吊装、高空、焊割、受限空间）须有安全员许可证	Hazardous work (lifting, work at height, hot work, confined spaces) requires a permit from the safety officer	위험작업(양중, 고소, 용접·절단, 밀폐공간)은 안전관리자의 작업허가서 필요
+vị trí tim móng	基础中心位置	footing centre position	기초 중심 위치
+điện thi công đi trên cột hoặc trong ống	施工用电线架空或穿管	run temporary cables on poles or in conduits	가설 전선은 전주 또는 관로로 배선
+đào rãnh và hố ga lắng quanh công trường	工地四周挖排水沟和沉淀井	dig drains and settling pits around the site	현장 둘레에 배수로 및 침전조 설치
+đường xe trong công trường rải đá hoặc bê tông	场内车道铺碎石或混凝土	surface site roads with stone or concrete	현장 내 차로는 쇄석 또는 콘크리트 포장
+độ chặt nền	地基压实度	subgrade compaction	노반 다짐도
+≥ bề rộng vế #	≥ 梯段宽 #	≥ flight width #	≥ 계단 폭 #
+mỗi đầu	每端	each end	각 단부
+mỗi đầu dầm phụ	次梁每端	each end of secondary beam	작은보 각 단부
+đặt lưới	成网布置	laid as mesh	격자 배근
+thép đáy hai phương #	双向底筋 #	Bottom bars both ways #	양방향 하부근 #
+kg/ck	kg/件	kg/member	kg/부재
+sườn cột	柱加劲肋	Column stiffener	기둥 스티프너
+thép đáy hai phương # đặt lưới (mặt bằng chỉ vẽ một góc)	双向底筋 # 成网布置（平面仅示一角）	Bottom bars both ways # laid as mesh (only one corner drawn on plan)	양방향 하부근 # 격자 배근 (평면은 한 모서리만 표시)
+lấy cường độ mưa tính toán # l/(s·ha) và khả năng thoát của ống đứng # (tham khảo # thoát nước bên trong)	取计算降雨强度 #1 l/(s·ha) 及立管排水能力 #2（参考 #3 室内排水）	using design rainfall intensity #1 l/(s·ha) and downpipe capacity #2 (ref. #3 internal drainage)	설계 강우강도 #1 l/(s·ha) 및 입상관 배수능력 #2 적용 (참고 #3 옥내 배수)
+Chưa chạy tính toán	未进行计算	calculation not yet run	계산 미실행
+Cột BTCT (ký hiệu cột sơ bộ (cấu hình tietDienCotKyHieu))	钢筋混凝土柱（初步柱编号）	RC columns (preliminary column marks)	철근콘크리트 기둥(예비 기둥 기호)
+Cột thép (ký hiệu cột sơ bộ (cấu hình tietDienCotKyHieu))	钢柱（初步柱编号）	Steel columns (preliminary column marks)	철골 기둥(예비 기둥 기호)
+Khối lượng SƠ BỘ theo tiết diện và cốt thép sơ bộ (chưa kể bản mã, hao hụt; bu lông xem bảng thống kê bu lông)	按初步截面和配筋计算的初步工程量（未计节点板和损耗；螺栓见螺栓统计表）	PRELIMINARY quantities based on preliminary sections and reinforcement (excluding plates and wastage; for bolts see bolt schedule)	예비 단면 및 철근에 따른 예비 물량(플레이트, 손실 제외; 볼트는 볼트 집계표 참조)
+Kích thước lấy theo thông số đã nhập	尺寸按已输入参数确定	Dimensions taken from the entered parameters	치수는 입력된 값에 따름
+Kích thước là SƠ BỘ	尺寸为初步尺寸	Dimensions are PRELIMINARY	치수는 예비 값임
+Kích thước móng là SƠ BỘ theo tải ước lượng (ket_cau.json → taiSoBo)	基础尺寸为按估算荷载确定的初步尺寸	Footing dimensions are PRELIMINARY, based on estimated loads	기초 치수는 추정 하중에 따른 예비 값임
+Tiết diện là SƠ BỘ (người dùng nhập hoặc kinh nghiệm)	截面为初步截面（用户输入或按经验）	Sections are PRELIMINARY (user input or by experience)	단면은 예비 단면임(사용자 입력 또는 경험치)
+Bu lông neo cấp bền # (thép #) lấy theo cấu tạo sơ bộ	锚栓 # 级（# 钢）按初步构造选用	anchor bolts grade # (steel #) taken from preliminary detailing	앵커볼트 등급 #(# 강재)는 예비 상세에 따름
+Chưa tính	未计算	not yet calculated	미계산
+Chạy thiết kế (nhaxuong hosokc) để thay bằng móng tính toán	运行设计后以计算基础替换	run the design to replace them with calculated footings	설계를 실행하여 계산된 기초로 대체
+Chạy thiết kế (nhaxuong hosokc) để thay bằng tiết diện tính toán	运行设计后以计算截面替换	run the design to replace them with calculated sections	설계를 실행하여 계산된 단면으로 대체
+Dùng cho khái toán	用于概算	for cost estimate only	개산용
+Dầm phụ # (sơ bộ – cập nhật sau khi tính kết cấu)	次梁 #（初步，结构计算后更新）	secondary beams # (preliminary, to be updated after structural calculation)	작은보 #(예비, 구조 계산 후 갱신)
+Không dùng đặt hàng	不得用于订货	not for ordering	발주용으로 사용 금지
+Kiểm tra lại với nội lực chân cột của bộ giải	须按求解器的柱脚内力复核	to be rechecked with column base forces from the solver	해석기의 주각 내력으로 재검토
+Tải chân cột sơ bộ (diện chịu tải, cầu trục, gió) theo ket_cau.json → taiSoBo	初步柱脚荷载（受荷面积、吊车、风）	preliminary column base loads (tributary area, crane, wind)	예비 주각 하중(부담 면적, 크레인, 풍하중)

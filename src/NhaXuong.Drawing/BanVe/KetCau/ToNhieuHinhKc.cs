@@ -44,7 +44,7 @@ namespace NhaXuong.Drawing.BanVe.KetCau
             public double RongHinh => (U1 - U0) / TyLe + LeTrai + LePhai;
             public double Rong => LaBang ? RongHinh : Math.Max(RongHinh, DoDacChu.ChieuRong(Ten, 3.5, dam: true) + 4);
             public double Cao => (V1 - V0) / TyLe + LeDuoi + LeTren + (LaBang ? 0 : ChoTen);
-            public const double ChoTen = 13;
+            public static double ChoTen => 13 + ToGiay.CaoTenDich(3.5);
         }
 
         /// <summary>Số mức tỷ lệ thử (0 = lớn nhất).</summary>

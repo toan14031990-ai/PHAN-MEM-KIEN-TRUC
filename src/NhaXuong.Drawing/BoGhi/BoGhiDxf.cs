@@ -138,7 +138,7 @@ namespace NhaXuong.Drawing.BoGhi
                 foreach (var kc in chuan.KieuChu)
                 {
                     if (!kieuTheoTen.TryGetValue(kc.TenGhi, out var ts))
-                        kieuTheoTen[kc.TenGhi] = ts = doc.TextStyles.Add(new TextStyle(kc.TenGhi, kc.Font) { WidthFactor = kc.HeSoRong });
+                        kieuTheoTen[kc.TenGhi] = ts = doc.TextStyles.Add(kc.HoPhong != "" ? new TextStyle(kc.TenGhi, kc.HoPhong, netDxf.Tables.FontStyle.Regular) { WidthFactor = kc.HeSoRong } : new TextStyle(kc.TenGhi, kc.Font) { WidthFactor = kc.HeSoRong });
                     tl._kieuChu[kc.Ten] = ts;
                 }
                 return tl;

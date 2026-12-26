@@ -45,6 +45,9 @@ namespace NhaXuong.UngDung
         /// <summary>Layout trùng tên đã có trong bản vẽ: true = xoá layout cũ rồi tạo lại; false = tạo layout mới thêm hậu tố "(2)".</summary>
         public bool GhiDeLayout { get; set; }
 
+        /// <summary>Song ngữ: thứ tiếng ghi kèm dưới chữ Việt, trên layer riêng.</summary>
+        public Core.SongNgu.NgonNguDich SongNgu { get; set; }
+
         public string NgayKy => string.IsNullOrWhiteSpace(Ngay) ? DateTime.Today.ToString("dd/MM/yyyy", CultureInfo.InvariantCulture) : Ngay!;
     }
 
@@ -83,6 +86,7 @@ namespace NhaXuong.UngDung
         public static KetQuaLapBo Lap(CongTrinh ct, TuyChonVe tc, Action<string>? log = null)
         {
             log ??= _ => { };
+            using var songNgu = Core.SongNgu.NgonNgu.Dung(tc.SongNgu);
             var kq = new KetQuaLapBo { Chuan = DocChuan(tc) };
             void Ghi(string s) { kq.NhatKy.Add(s); log!(s); }
             kq.Chuan.LayKhoGiay(tc.KhoGiay);

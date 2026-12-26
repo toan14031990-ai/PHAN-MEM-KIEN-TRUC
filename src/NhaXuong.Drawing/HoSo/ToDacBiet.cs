@@ -61,12 +61,13 @@ namespace NhaXuong.Drawing.HoSo
             if (dc.Length > 0) g.Chu(dc, xm, y, C(3.5), CanLe.GiuaTren, vaiTro: VaiTroChu.TieuDe);
 
             y = H * 0.70;
-            g.Chu(_ch.Bia.TieuDe, xm, y, C(16), CanLe.GiuaDuoi, "NX_TIEUDE", VaiTroChu.TieuDe);
+            double rongBia = 0.8 * W;
+            y -= g.ChuKem(_ch.Bia.TieuDe, xm, y, C(16), CanLe.GiuaDuoi, "NX_TIEUDE", VaiTroChu.TieuDe, rongBia);
             y -= C(16) * 0.6 + 8 * k;
             string gd = (string.IsNullOrWhiteSpace(tt.GiaiDoan) ? _ch.GiaiDoan : tt.GiaiDoan).ToUpperInvariant();
-            g.Chu(gd, xm, y, C(9), CanLe.GiuaTren, "NX_TIEUDE", VaiTroChu.TieuDe);
+            y -= g.ChuKem(gd, xm, y, C(9), CanLe.GiuaTren, "NX_TIEUDE", VaiTroChu.TieuDe, rongBia);
             y -= C(9) + 8 * k;
-            g.Chu(_ch.Bia.DongPhu.ToUpperInvariant(), xm, y, C(7), CanLe.GiuaTren, "NX_TIEUDE", VaiTroChu.TieuDe);
+            g.ChuKem(_ch.Bia.DongPhu.ToUpperInvariant(), xm, y, C(7), CanLe.GiuaTren, "NX_TIEUDE", VaiTroChu.TieuDe, rongBia, 2 * k);
             double wg = DoDacChu.ChieuRong(_ch.Bia.DongPhu.ToUpperInvariant(), C(7), true);
             g.Duong("KT-CHU", xm - wg / 2, y - C(7) - 2 * k, xm + wg / 2, y - C(7) - 2 * k);
 
@@ -86,17 +87,17 @@ namespace NhaXuong.Drawing.HoSo
             y = H * 0.42;
             foreach (var (nhan, gt) in dong)
             {
-                g.Chu(nhan, x0, y, co, CanLe.TraiDuoi, vaiTro: VaiTroChu.TieuDe);
-                g.Chu(gt, x0 + rongNhan, y, co, CanLe.TraiDuoi, "NX_TIEUDE", VaiTroChu.TieuDe);
-                y -= co * 2.2;
+                double them = Math.Max(g.ChuKem(nhan, x0, y, co, CanLe.TraiDuoi, "NX_CHU", VaiTroChu.TieuDe, rongNhan - 3 * k),
+                    g.ChuKem(gt, x0 + rongNhan, y, co, CanLe.TraiDuoi, "NX_TIEUDE", VaiTroChu.TieuDe, W - le.Phai - 20 * k - x0 - rongNhan));
+                y -= co * 2.2 + 0.8 * them;
             }
 
             // Ký duyệt
             double yk = le.Duoi + 60 * k, dx = (W - le.Trai - le.Phai) / 4;
             foreach (var (x, a, b) in new[] { (xm - dx, "CHỦ ĐẦU TƯ", tt.ChuDauTu), (xm + dx, "ĐƠN VỊ TƯ VẤN THIẾT KẾ", donVi) })
             {
-                g.Chu(a, x, yk, C(4.5), CanLe.GiuaDuoi, "NX_TIEUDE", VaiTroChu.TieuDe);
-                g.Chu("(Ký, ghi rõ họ tên, đóng dấu)", x, yk - 3 * k, C(3), CanLe.GiuaTren, vaiTro: VaiTroChu.TieuDe);
+                double them = g.ChuKem(a, x, yk, C(4.5), CanLe.GiuaDuoi, "NX_TIEUDE", VaiTroChu.TieuDe, 1.8 * dx);
+                g.ChuKem("(Ký, ghi rõ họ tên, đóng dấu)", x, yk - 3 * k - them, C(3), CanLe.GiuaTren, "NX_CHU", VaiTroChu.TieuDe, 1.8 * dx);
             }
             string tg = string.IsNullOrWhiteSpace(_ch.Bia.ThoiGian) ? ThangNam(_ngay) : _ch.Bia.ThoiGian;
             g.Chu(tg.ToUpperInvariant(), xm, le.Duoi + 14 * k, C(4.5), CanLe.GiuaDuoi, "NX_TIEUDE", VaiTroChu.TieuDe);

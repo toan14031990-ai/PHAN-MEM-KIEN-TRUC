@@ -66,6 +66,8 @@ namespace NhaXuong.Drawing.TrungGian
         /// <summary>Có giá trị: chữ này là thuộc tính (attribute) của một block đã chèn, xem <see cref="ChenKhoi.ThuocTinh"/>.
         /// Bộ ghi CAD ghi vào block và bỏ qua chữ rời; PDF, tự kiểm tra và xem trước vẫn đọc như chữ thường.</summary>
         public string? TenThuocTinh { get; set; }
+        /// <summary>Chữ dịch ghi kèm (song ngữ), nằm trên layer riêng của thứ tiếng đó.</summary>
+        public bool LaDich { get; set; }
     }
 
     /// <summary>Kích thước thẳng. Góc 0: đo theo X; 90: đo theo Y. <see cref="ViTriChu"/> là tâm chữ do bộ bố cục tính sẵn.</summary>
@@ -257,6 +259,16 @@ namespace NhaXuong.Drawing.TrungGian
             foreach (var t in ThucThe) Doi(t);
         }
 
-        public void Them(ThucThe t) => ThucThe.Add(t);
+        /// <summary>Thêm một thực thể. Dòng chữ dịch do bước ngắt dòng ghi kèm được chuyển sang layer, kiểu chữ, cỡ chữ của thứ tiếng đang dùng.</summary>
+        public void Them(ThucThe t)
+        {
+            if (t is Chu { LaDich: false } c && BoCuc.DoanNgat.Cua(c.NoiDung) is { BanDich: true } d)
+            {
+                var n = Core.SongNgu.NgonNgu.DangDung;
+                c.LaDich = true; c.Lop = BoCuc.ChuDich.Lop(n); c.KieuChu = BoCuc.ChuDich.KieuChu(n); c.ChieuCao *= d.TyLe;
+                c.NoiDung = new string(c.NoiDung.ToCharArray()); // cỡ chữ đã thu: chuỗi mới để không bị thu lần nữa khi đo
+            }
+            ThucThe.Add(t);
+        }
     }
 }

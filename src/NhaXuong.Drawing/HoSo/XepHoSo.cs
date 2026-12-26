@@ -45,6 +45,7 @@ namespace NhaXuong.Drawing.HoSo
 
         public XepHoSo(MoHinhDaDung m, ChuanBanVe c, CauHinhHoSo? ch = null, ThuVienCua? tv = null, string? ngay = null, bool ketCau = false)
         {
+            c.ThemDich(Core.SongNgu.NgonNgu.DangDung);
             _m = m; _ch = ch ?? (ketCau ? CauHinhHoSo.MacDinhKetCau() : CauHinhHoSo.MacDinh()); _tv = (tv ?? ThuVienCua.MacDinh()).VoiBlockCua(m);
             _ketCau = ketCau;
             _ngay = ngay ?? DateTime.Today.ToString("dd/MM/yyyy", CultureInfo.InvariantCulture);
@@ -112,6 +113,9 @@ namespace NhaXuong.Drawing.HoSo
 
         // ───────────────────────────── luồng chính ─────────────────────────────
 
+        /// <summary>Kết quả ghi bản dịch của lần <see cref="Tao"/> gần nhất (song ngữ).</summary>
+        public DichBanVe.KetQua Dich { get; private set; } = new();
+
         public BoHoSo Tao()
         {
             var thamChieu = new Dictionary<string, string>();
@@ -129,6 +133,9 @@ namespace NhaXuong.Drawing.HoSo
             KhiDaDanhSo?.Invoke(bo);
             HoanThien(bo);
             DoiGiayThat(bo);
+            Dich = DichBanVe.Them(bo, _c, Core.SongNgu.NgonNgu.DangDung);
+            if (Dich.HetCho.Count > 0) bo.CanhBao.Add($"Song ngữ: {Dich.HetCho.Count}/{Dich.SoCau} chữ không còn chỗ ghi bản dịch, vd \"{string.Join("\", \"", Dich.HetCho.Distinct().Take(3))}\".");
+            if (Dich.ChuaDich.Count > 0) bo.CanhBao.Add($"Song ngữ: {Dich.ChuaDich.Distinct().Count()} câu chưa có trong từ điển, vd \"{string.Join("\", \"", Dich.ChuaDich.Distinct().Take(3))}\". Thêm vào tệp {Core.SongNgu.TuDienDich.TenTepRieng}.");
             return bo;
         }
 

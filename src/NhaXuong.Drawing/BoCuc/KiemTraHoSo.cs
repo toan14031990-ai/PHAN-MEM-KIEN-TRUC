@@ -57,13 +57,13 @@ namespace NhaXuong.Drawing.BoCuc
                     foreach (var ch in kn.Nguon.ThucThe.OfType<Chu>().Where(e => !string.IsNullOrWhiteSpace(e.NoiDung)))
                     {
                         double h = ch.ChieuCao / kn.TyLe;
-                        if (h < coMin - 1e-6) { loi.Add($"{ten}: chữ \"{ch.NoiDung}\" cao {h:0.0#} mm khi in, nhỏ hơn {coMin} mm."); break; }
+                        if (h < (ch.LaDich ? coMin * DichBanVe.CoNhoNhat : coMin) - 1e-6) { loi.Add($"{ten}: chữ \"{ch.NoiDung}\" cao {h:0.0#} mm khi in, nhỏ hơn {coMin} mm."); break; }
                     }
                     if (daKiemHinh.Add(kn.Nguon))
                         foreach (var l in KiemTraBanVe.KiemTra(kn.Nguon, c, khungNhin: !kn.ToRieng)) loi.Add($"{ten} – {kn.Ten}: {l}");
                 }
                 foreach (var ch in t.Giay.ThucThe.OfType<Chu>().Where(e => !string.IsNullOrWhiteSpace(e.NoiDung)))
-                    if (ch.ChieuCao < coMin - 1e-6) { loi.Add($"{ten}: chữ \"{ch.NoiDung}\" cao {ch.ChieuCao:0.0#} mm, nhỏ hơn {coMin} mm."); break; }
+                    if (ch.ChieuCao < (ch.LaDich ? coMin * DichBanVe.CoNhoNhat : coMin) - 1e-6) { loi.Add($"{ten}: chữ \"{ch.NoiDung}\" cao {ch.ChieuCao:0.0#} mm, nhỏ hơn {coMin} mm."); break; }
                 // Khối bảng (danh mục, ghi chú) không chồng nhau, không đè khung tên
                 for (int i = 0; i < t.KhoiDat.Count; i++)
                 {

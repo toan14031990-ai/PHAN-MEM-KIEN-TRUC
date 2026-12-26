@@ -193,6 +193,7 @@ namespace NhaXuong.Drawing.BoCuc
         private static int RongKyTu(char ch)
         {
             if (BangRong.TryGetValue(ch, out var w)) return w;
+            if (Core.SongNgu.NgonNgu.LaChuVuong(ch)) return 1000;
             // Chữ có dấu tiếng Việt: lấy chữ gốc sau khi tách dấu.
             var tach = ch.ToString().Normalize(System.Text.NormalizationForm.FormD);
             foreach (var c in tach)
@@ -207,7 +208,7 @@ namespace NhaXuong.Drawing.BoCuc
         {
             double em = 0;
             foreach (var ch in s) em += RongKyTu(ch);
-            return em / 1000.0 / ChieuCaoChuHoaTheoEm * cao * HeSoRong * DuPhong * (dam ? 1.06 : 1.0);
+            return em / 1000.0 / ChieuCaoChuHoaTheoEm * cao * HeSoRong * DuPhong * (dam ? 1.06 : 1.0) * DoanNgat.HeSo(s);
         }
 
         /// <summary>Bước dòng của ghi chú nhiều dòng (lần cao chữ): dấu chồng của dòng dưới (Ờ, Ấ…) không chạm dấu nặng của dòng trên.</summary>
