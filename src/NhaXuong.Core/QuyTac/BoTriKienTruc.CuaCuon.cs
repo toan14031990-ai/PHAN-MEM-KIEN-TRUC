@@ -76,6 +76,7 @@ namespace NhaXuong.Core.QuyTac
         private string? DatCuonVaoGian(BoTriCuaTuDong cfg, Mat m, int gian, int? o, double rongMin, bool theoMau, string nguon, (string, string) goc, out bool canGiua)
         {
             canGiua = false;
+            string khoa = KhoaCuon(goc); var mong = CoRieng(khoa, cfg.CuaCuonDauHoi); rongMin = Math.Min(rongMin, mong.Rong);
             var oTuong = OTrongGian(m, gian);
             double giua = (oTuong[0].A + oTuong[oTuong.Count - 1].B) / 2;
             string lyDo = "gian quá hẹp";
@@ -86,7 +87,7 @@ namespace NhaXuong.Core.QuyTac
                 var w = TuongMat(m, (a + b) / 2); if (w == null) { lyDo = "chỗ này không có tường bao"; continue; }
                 var (fa, fb) = KhoangTrong(w, a, b);
                 // Chừa 100 mỗi bên đến mặt cột cho ray cửa.
-                double rMuon = cfg.CuaCuonDauHoi.Rong, r = Math.Min(rMuon, LamXuong100(fb - fa - 200));
+                double rMuon = mong.Rong, r = Math.Min(rMuon, LamXuong100(fb - fa - 200));
                 if (r < rongMin) { lyDo = "gian quá hẹp"; continue; }
                 double g = (a + b) / 2, tam;
                 double rGiua = Math.Min(rMuon, LamXuong100(2 * Math.Min(g - fa, fb - g) - 200));
@@ -94,7 +95,8 @@ namespace NhaXuong.Core.QuyTac
                 if (rGiua >= r || (oTuong.Count == 1 && rGiua >= Math.Min(rMuon, 3000))) { r = rGiua; tam = Math.Round(g); }
                 else tam = Lam50((fa + fb) / 2);
                 canGiua = Math.Abs(tam - giua) <= 1;
-                TaoCuaCuon(cfg.CuaCuonDauHoi, r, m, w, tam, nguon).GianGoc = goc;
+                var c = TaoCuaCuon(mong, r, m, w, tam, nguon);
+                c.GianGoc = goc; c.Khoa = khoa;
                 _gianCuon.Add((m, gian));
                 if (theoMau || m.TheoX) CuaSoTrenCuaCuon(m, oTuong, m.TheoX ? cfg.CuaSoDocNha.Rong : _kt.MauCua.CuaSo.Rong, nguon);
                 return null;
