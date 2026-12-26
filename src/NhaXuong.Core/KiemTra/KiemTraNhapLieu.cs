@@ -134,6 +134,7 @@ namespace NhaXuong.Core.KiemTra
                     if (v is double q && (q < 0 || q == 0 && !ca0 || q > gh.HoatTaiSanMax))
                         tb.Loi(pn + o, $"{ten} {DinhDang.So(q)} kN/m² ngoài phạm vi {(ca0 ? "từ 0" : "lớn hơn 0")} đến {DinhDang.So(gh.HoatTaiSanMax)} kN/m². Kiểm tra lại đơn vị (1 kN/m² ≈ 100 kg/m²).");
             }
+            KiemTraCaoTran(ct, (qkt ?? QuyTacKienTruc.MacDinh()).Tran, tb);
             if (ct.KetCau?.DiaChat is { } dat)
             {
                 if (dat.SucChiuTai is < 0) tb.Loi("ketCau.diaChat.sucChiuTai", "Sức chịu tải nền R phải lớn hơn 0 (kPa), hoặc để trống.");
@@ -278,6 +279,44 @@ namespace NhaXuong.Core.KiemTra
                 }
             }
             return tb;
+        }
+
+        /// <summary>
+        /// Cao trần nhập: xét ngay trên số nhập, kể cả khi nhà chưa có phòng nào hoặc chưa chọn loại trần (lúc đó phần bố trí trần không đọc tới số này).
+        /// Trần đang dùng mà thấp hơn mức đi lại được là lỗi; còn lại là cảnh báo.
+        /// </summary>
+        private static void KiemTraCaoTran(CongTrinh ct, QuyTacTran q, DanhSachThongBao tb)
+        {
+            if (ct.KienTruc?.Tran is not { } tr) return;
+            var k = ct.KhoiNha;
+            // Tầng cao nhất mà phòng có thể nằm: tầng xưởng, tầng văn phòng; nhà một tầng lấy tới đỉnh cột.
+            double CaoTang(int? tang)
+            {
+                var ds = new List<double>();
+                if (ct.KhoiVanPhong is { SoTang: > 0 and < 100, ChieuCaoTang: not null } vp)
+                    ds.AddRange(Enumerable.Range(1, vp.SoTang).Where(t => tang is null || t == tang).Select(vp.CaoTang));
+                if (k.NhieuTang is { SoTang: > 1 and < 100, ChieuCaoTang: not null } nt)
+                    ds.AddRange(Enumerable.Range(1, nt.SoTang).Where(t => tang is null || t == tang).Select(nt.CaoTang));
+                else if (tang is null or 1) ds.Add(k.CaoDoDinhCot);
+                return ds.DefaultIfEmpty(0).Max();
+            }
+            void Xet(double? cao, string p, string ten, int? tang, bool dung)
+            {
+                if (cao is not double c) return;
+                double h = CaoTang(tang);
+                if (c < q.CaoToiThieu)
+                {
+                    string loi = $"{ten} {DinhDang.Mm(c)} thấp hơn mức tối thiểu {DinhDang.Mm(q.CaoToiThieu)}. Nhập khoảng cách từ mặt sàn lên trần, đơn vị mm (ví dụ {DinhDang.Mm(q.CaoMacDinh)}), hoặc để trống để phần mềm tự chọn.";
+                    if (dung && c < q.CaoDiLaiMin) tb.Loi(p, loi); else tb.CanhBao(p, loi);
+                }
+                else if (h > 0 && c >= h)
+                    tb.CanhBao(p, $"{ten} {DinhDang.Mm(c)} cao hơn chiều cao {(tang is int t ? $"tầng {t}" : "tầng")} {DinhDang.Mm(h)}. Phần mềm sẽ hạ trần xuống dưới dầm; kiểm tra lại số nhập.");
+            }
+            bool chung = tr.Loai != LoaiTran.Khong;
+            Xet(tr.Cao, "kienTruc.tran.cao", "Cao trần phòng", null, chung);
+            Xet(tr.CaoWc, "kienTruc.tran.caoWc", "Cao trần vệ sinh", null, chung && tr.Wc != LoaiTran.Khong);
+            for (int i = 0; i < tr.Phong.Count; i++)
+                Xet(tr.Phong[i].Cao, $"kienTruc.tran.phong[{i}].cao", $"Cao trần phòng \"{tr.Phong[i].Ten}\"", tr.Phong[i].Tang, (tr.Phong[i].Loai ?? tr.Loai) != LoaiTran.Khong);
         }
 
         private static bool TrongKhoangCanh(double v, string ten, string p, double min, GioiHanNhapLieu gh, DanhSachThongBao tb)

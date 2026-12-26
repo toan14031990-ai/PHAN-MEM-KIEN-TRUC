@@ -57,6 +57,8 @@ namespace NhaXuong.Tests
                 Assert.Contains("M24", d);
                 Assert.Null(t.Dich("I500x250x8x12", n));
                 Assert.Null(t.Dich("+8.500", n));
+                foreach (var ten in new[] { "MẶT ĐỨNG HỆ GIẰNG TRỤC A (B TƯƠNG TỰ), ĐOẠN TRỤC 1÷18", "MẶT ĐỨNG HỆ GIẰNG TRỤC B – ĐOẠN TRỤC 18÷35" })
+                    Assert.Contains(ten[(ten.LastIndexOf(' ') + 1)..], t.Dich(ten, n));
                 Assert.Null(t.Dich("TT.LAT.BAC", n));
             }
             Assert.Null(t.Dich("Bu lông neo M24", NgonNguDich.Khong));

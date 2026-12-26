@@ -27,7 +27,15 @@ namespace NhaXuong.Drawing.BanVe.KetCau
         protected override IEnumerable<double> TrucCatQuaKichThuoc(bool theoX) => (theoX ? TrucNgangCoVp : TrucDocCoVp).Select(t => t.ToaDo);
 
         protected override double Chan(Phia phia, double s) =>
-            _c.KichThuoc.KhoangCachDenNha + 2 * _c.KichThuoc.KhoangCachLop + _c.DauTruc.KhoangCachDenKichThuoc + 2 * _c.DauTruc.BanKinh + 2 + DaiKyHieu;
+            _c.KichThuoc.KhoangCachDenNha + 2 * _c.KichThuoc.KhoangCachLop + _c.DauTruc.KhoangCachDenKichThuoc + 2 * _c.DauTruc.BanKinh + 2 + DaiKyHieu + ChoTrucSoLe(phia, s);
+
+        /// <summary>Trục dày (nhà rất dài ở tỷ lệ nhỏ) thì đầu trục xếp so le hai hàng: chừa thêm chỗ cho hàng ngoài.</summary>
+        private double ChoTrucSoLe(Phia phia, double s)
+        {
+            double r = _c.DauTruc.BanKinh;
+            var truc = (phia is Phia.Duoi or Phia.Tren ? TrucNgangCoVp : TrucDocCoVp).Select(t => t.ToaDo).OrderBy(x => x).ToList();
+            return truc.Zip(truc.Skip(1), (a, b) => b - a).Any(d => d < (2 * r + 0.8) * s) ? 2 * r + 1.5 : 0;
+        }
 
         /// <summary>Toạ độ chi tiết thêm vào lớp kích thước trong cùng (ngoài các trục).</summary>
         protected virtual IEnumerable<double> DiemChiTietX => Array.Empty<double>();

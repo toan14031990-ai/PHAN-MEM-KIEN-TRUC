@@ -100,6 +100,9 @@ namespace NhaXuong.Drawing.BanVe.KetCau
                 var ds = ChuaTran(TaoHinh(muc));
                 if (Xep(ds, x0, y0, x1, y1)) chon = ds;
             }
+            // Nhà rất rộng, rất dài: hình dùng hết chiều ngang tờ, các bảng xếp thành dải dưới hình.
+            bool bangDuoi = false;
+            if (chon == null && bangs.Count > 0 && XepBangDuoi(bangs, x0, y0, rong, y1) is { } duoi) { chon = duoi; bangDuoi = true; }
             string? ghiChu = null;
             if (chon == null)
             {
@@ -121,8 +124,24 @@ namespace NhaXuong.Drawing.BanVe.KetCau
                 VeTenHinh(h);
                 GhiChoThat(h);
             }
-            VeBangVaKhungTen(bangs, true);
+            VeBangVaKhungTen(bangDuoi ? new List<BangChuanBi>() : bangs, true);
             return _to;
+        }
+
+        /// <summary>Hình xếp trên hết chiều ngang tờ, các bảng thành dải phía dưới; null khi mọi mức tỷ lệ đều không vừa.</summary>
+        private List<Hinh>? XepBangDuoi(List<BangChuanBi> bangs, double x0, double y0, double rong, double y1)
+        {
+            double x1 = rong - _c.Le.Phai - KhoangHo, day = _c.KhungTen.NgoaiVungVe ? y0 : y0 + _c.KhungTen.Cao + KhoangHo;
+            double caoNhat = bangs.Max(b => b.Cao);
+            for (int muc = 0; muc < SoMuc; muc++)
+                foreach (double he in new[] { 1.0, 1.3, 1.7, 2.2 })
+                {
+                    var dai = HinhCacBang(bangs, caoNhat * he);
+                    if (dai.Rong > x1 - x0) continue;
+                    var ds = ChuaTran(TaoHinh(muc)); ds.Add(dai);
+                    if (Xep(ds, x0, day, x1, y1)) return ds;
+                }
+            return null;
         }
 
         private List<Hinh> ChuaTran(List<Hinh> ds)

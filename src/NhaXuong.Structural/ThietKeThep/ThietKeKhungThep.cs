@@ -89,7 +89,7 @@ namespace NhaXuong.Structural.ThietKeThep
         private readonly QuyTacKienTruc? _qkt;
         private readonly QuyTacKetCau? _qkc;
         private readonly KiemTraCauKienI _kt;
-        public int SoVongToiDa { get; set; } = 6;
+        public int SoVongToiDa { get; set; } = 12;
         /// <summary>false: chỉ kiểm tra tiết diện hiện có (không chọn lại).</summary>
         public bool TuChon { get; set; } = true;
 

@@ -12,6 +12,8 @@ namespace NhaXuong.Core.CauHinh
         public double CaoWc { get; set; } = 2600;
         /// <summary>Thấp hơn thì cảnh báo.</summary>
         public double CaoToiThieu { get; set; } = 2400;
+        /// <summary>Thấp hơn thì không đi lại được: số nhập là lỗi, chỗ trống dưới dầm ít hơn thì không làm trần.</summary>
+        public double CaoDiLaiMin { get; set; } = 2000;
         /// <summary>Khoảng tối thiểu từ đáy dầm, đáy kèo tới mặt trần để đi khung xương, đèn âm, mm.</summary>
         public double KheDuoiDam { get; set; } = 150;
         /// <summary>Nhịp dầm lớn nhất của khối văn phòng khi chưa có tiết diện dầm, mm.</summary>

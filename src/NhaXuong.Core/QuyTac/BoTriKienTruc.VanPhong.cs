@@ -91,19 +91,21 @@ namespace NhaXuong.Core.QuyTac
                 double daiCan = Math.Ceiling(((nBac / 2 - 1) * 300.0 + 1200 + 600) / 100) * 100;
                 thang = new ThangKhaiBao { Rong = thang.Rong, Dai = Math.Min(thang.Dai, daiCan), ViTri = thang.ViTri };
             }
+            // Văn phòng một tầng không cần thang: chỗ đó để cho phòng.
+            bool coThang = vp.SoTang >= 2;
             bool thangCuoi = !string.Equals(thang.ViTri, "Dau", StringComparison.OrdinalIgnoreCase);
             double d1 = _c0 - _v0, d2 = _v1 - _c1;
             int dThang = d1 >= d2 ? 1 : 2;
             double sau = dThang == 1 ? d1 : d2;
-            double ls = sau >= thang.Dai ? thang.Rong : thang.Dai;
-            if (Math.Min(thang.Rong, thang.Dai) > sau)
+            double ls = !coThang ? 0 : sau >= thang.Dai ? thang.Rong : thang.Dai;
+            if (coThang && Math.Min(thang.Rong, thang.Dai) > sau)
                 _tb.CanhBao("khoiVanPhong.thang", $"Ô thang {DinhDang.Mm(thang.Rong)} × {DinhDang.Mm(thang.Dai)} không vừa dải phòng sâu {DinhDang.Mm(sau)}.");
             double ts0 = thangCuoi ? _u1 - ls : _u0, ts1 = thangCuoi ? _u1 : _u0 + ls;
             var (sv0, sv1) = dThang == 1 ? (_v0, _c0) : (_c1, _v1);
             var rt = R(ts0, ts1, sv0, sv1);
             double huongHl = dThang == 1 ? 1 : -1;
             _kq.OThang.Clear();
-            _kq.OThang.Add(new ThangDinhVi { X0 = rt.X0, Y0 = rt.Y0, X1 = rt.X1, Y1 = rt.Y1, TangTu = 1, TangDen = vp.SoTang,
+            if (coThang) _kq.OThang.Add(new ThangDinhVi { X0 = rt.X0, Y0 = rt.Y0, X1 = rt.X1, Y1 = rt.Y1, TangTu = 1, TangDen = vp.SoTang,
                 HuongHanhLang = _vpTheoY ? new Diem2(huongHl, 0) : new Diem2(0, huongHl) });
             _uLoiVao = thangCuoi ? _u0 : _u1;
             _dirVao = thangCuoi ? 1 : -1;

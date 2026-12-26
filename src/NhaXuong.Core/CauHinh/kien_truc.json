@@ -361,7 +361,7 @@
     }
   },
   "tran": {
-    "caoMacDinh": 2800, "caoWc": 2600, "caoToiThieu": 2400, "kheDuoiDam": 150, "nhipDamVanPhong": 7500, "caoTrenDinhCua": 100,
+    "caoMacDinh": 2800, "caoWc": 2600, "caoToiThieu": 2400, "caoDiLaiMin": 2000, "kheDuoiDam": 150, "nhipDamVanPhong": 7500, "caoTrenDinhCua": 100,
     "matLamViec": 750, "heSoSuyGiam": 0.8, "tyLeKhoangCachDen": 1.5, "rongTamPanel": 1150,
     "heSoSuDung": [
       { "k": 0.6, "u": 0.45 }, { "k": 0.8, "u": 0.54 }, { "k": 1, "u": 0.60 }, { "k": 1.25, "u": 0.66 }, { "k": 1.5, "u": 0.70 },

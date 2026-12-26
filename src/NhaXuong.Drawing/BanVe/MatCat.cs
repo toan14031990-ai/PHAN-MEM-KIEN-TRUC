@@ -373,7 +373,7 @@ namespace NhaXuong.Drawing.BanVe
                 var vung = DaGiac.TuHop(new Hop(ua, z0, ub, z1));
                 // Sàn văn phòng đi qua tường đã tô bê tông: khoét để không chồng hatch.
                 var loSan = new List<Hop>(lo);
-                if (w.TangDen > w.TangTu && !w.Ma.StartsWith("VT-", StringComparison.Ordinal)) // lỗ sàn buồng thang đã trừ hết bề dày vách
+                if ((w.TangDen > w.TangTu || w.Loai == LoaiTuong.VanPhong) && !w.Ma.StartsWith("VT-", StringComparison.Ordinal)) // lỗ sàn buồng thang đã trừ hết bề dày vách
                     for (int t = w.TangTu + 1; t <= w.TangDen + 1; t++) loSan.Add(new Hop(ua - 1, CotTang(t) - 120, ub + 1, CotTang(t)));
                 int dau = _to.ThucThe.Count;
                 if (w.LaXay) ToVung("KT-MC-HATCH", vung, loSan, MauToMau.GachCheo, BuocHatchGach);
@@ -396,7 +396,7 @@ namespace NhaXuong.Drawing.BanVe
                     for (int t = 2; t <= kvp.SoTang + 1; t++)
                     {
                         double z = CotTang(t);
-                        if (z - 120 > z0 + 1 && z < z1 - 1) loSan.Add(new Hop(ua - 1, z - 120, ub + 1, z));
+                        if (z - 120 > z0 + 1 && z - 120 < z1 - 1) loSan.Add(new Hop(ua - 1, z - 120, ub + 1, z));
                     }
                 ToVung("KT-MC-HATCH", vung, loSan, MauToMau.GachCheo, BuocHatchGach);
                 foreach (var m in DaGiac.TruLo(vung, lo)) DaTuyen("KT-MC-CAT", m, true);
@@ -1246,7 +1246,7 @@ namespace NhaXuong.Drawing.BanVe
                 // Phần không có ký hiệu trên hình (khung, máng, cầu trục, giằng…) gộp một hàng.
                 var khac = _cauTao.Where(c => c.Ma == "").Select(c => HoaDau(Gop(c.NoiDung))).ToList();
                 if (khac.Count > 0) b.Hang.Add(new[] { "Khác", string.Join(". ", khac) + "." });
-                b.Cao = GiayTam.DoCaoBang(b.Cot, b.Hang, 5.5);
+                b.Cao = GiayTam.DoCaoBang(b.Cot, b.Hang);
                 kq.Add(b);
             }
             return kq;

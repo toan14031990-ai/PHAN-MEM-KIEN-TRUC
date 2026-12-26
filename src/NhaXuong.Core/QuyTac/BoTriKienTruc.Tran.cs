@@ -42,8 +42,8 @@ namespace NhaXuong.Core.QuyTac
                 double cao = nhap ?? Math.Max(r.LaWc ? _q.Tran.CaoWc : _q.Tran.CaoMacDinh, Math.Ceiling((caoCua + _q.Tran.CaoTrenDinhCua) / 50 - 1e-6) * 50);
                 if (nhap is double so && so > toiDa) thapHonSo.Add($"{ten} ({DinhDang.Mm(toiDa)})");
                 cao = Math.Min(cao, toiDa);
-                if (cao < 2000) { _tb.CanhBao(PathTran, $"{ten}: dưới dầm chỉ còn {DinhDang.Mm(toiDa)}, không làm trần được."); continue; }
-                if (cao < _q.Tran.CaoToiThieu) thieuCho.Add($"{ten} ({DinhDang.Mm(cao)})");
+                if (cao < _q.Tran.CaoDiLaiMin) { _tb.CanhBao(PathTran, $"{ten}: dưới dầm chỉ còn {DinhDang.Mm(toiDa)}, không làm trần được."); continue; }
+                if (cao < _q.Tran.CaoToiThieu && !(nhap < _q.Tran.CaoToiThieu)) thieuCho.Add($"{ten} ({DinhDang.Mm(cao)})");
                 double dinhCua = DinhCuaPhong(r).DefaultIfEmpty(0).Max();
                 if (cao < dinhCua) thapHonCua.Add($"{ten} (trần {DinhDang.Mm(cao)}, đỉnh cửa {DinhDang.Mm(dinhCua)})");
 
@@ -62,7 +62,7 @@ namespace NhaXuong.Core.QuyTac
             }
             if (thapHonSo.Count > 0) _tb.CanhBao(PathTran + ".cao", $"Cao trần nhập vượt chỗ trống dưới dầm, đã hạ xuống ở: {string.Join(", ", thapHonSo)}.");
             if (duoiChuan.Count > 0 && kb.BoTriDen) _tb.CanhBao(PathTran + ".phong", $"Độ rọi nhập thấp hơn tiêu chuẩn: {string.Join(", ", duoiChuan)}.");
-            if (thieuCho.Count > 0) _tb.CanhBao(PathTran, $"Trần thấp hơn {DinhDang.Mm(_q.Tran.CaoToiThieu)} vì chỗ trống dưới dầm ít hoặc do số nhập: {string.Join(", ", thieuCho)}.");
+            if (thieuCho.Count > 0) _tb.CanhBao(PathTran, $"Trần thấp hơn {DinhDang.Mm(_q.Tran.CaoToiThieu)} vì chỗ trống dưới dầm ít: {string.Join(", ", thieuCho)}.");
             if (thapHonCua.Count > 0) _tb.ThongTin(PathTran + ".cao", $"Trần thấp hơn đỉnh cửa hoặc cửa sổ, làm giật cấp (hộp rèm) sát cửa: {string.Join(", ", thapHonCua)}.");
             if (_kq.Tran.Count == 0) return;
             _tb.ThongTin(PathTran, $"Trần {_kq.Tran.Count} phòng, {_kq.Tran.Sum(t => t.DienTich).ToString("0.#", System.Globalization.CultureInfo.InvariantCulture).Replace('.', ',')} m²"

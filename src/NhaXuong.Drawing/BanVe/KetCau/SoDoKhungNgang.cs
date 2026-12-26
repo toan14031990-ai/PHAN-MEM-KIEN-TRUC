@@ -36,7 +36,7 @@ namespace NhaXuong.Drawing.BanVe.KetCau
         private MoHinhMai Mai => _m.KienTruc.Mai;
         private bool Thep => KC.VatLieuKhung == VatLieuKc.Thep;
 
-        private static readonly int[][] Muc = { new[] { 50, 100 }, new[] { 100, 100 }, new[] { 100, 150 }, new[] { 150, 200 }, new[] { 200, 250 }, new[] { 250, 300 }, new[] { 300, 400 } };
+        private static readonly int[][] Muc = { new[] { 50, 100 }, new[] { 100, 100 }, new[] { 100, 150 }, new[] { 150, 200 }, new[] { 200, 250 }, new[] { 250, 300 }, new[] { 300, 400 }, new[] { 400, 500 }, new[] { 500, 500 } };
         protected override int SoMuc => Muc.Length;
 
         protected override List<Hinh> TaoHinh(int muc)
@@ -83,7 +83,10 @@ namespace NhaXuong.Drawing.BanVe.KetCau
                     ChuNhat("KC-MONG", ym - t.By / 2, t.ZDay, ym + t.By / 2, t.ZDay + t.H);
                     ChuNhat("KC-MONG", c.Kc.YChan - t.CoBy / 2, t.ZDay + t.H, c.Kc.YChan + t.CoBy / 2, t.ZMat);
                     ToChuNhat("KC-HATCH", ym - t.By / 2, t.ZDay, ym + t.By / 2, t.ZDay + t.H, MauToMau.GachCheo, 1.0);
-                    if (day) Chu(t.Ma, ym + t.By / 2 + 150, t.ZDay + t.H / 2, 2.2, CanLe.TraiGiua, kieu: "NX_TIEUDE");
+                    if (!day) continue;
+                    // Móng biên phải rộng: mã móng sang trái, không lấn cột ghi chú.
+                    bool vuong = ym + t.By / 2 + 150 + DoDacChu.ChieuRong(t.Ma, 2.2) * hh.TyLe > B + 3200;
+                    Chu(t.Ma, ym + (vuong ? -1 : 1) * (t.By / 2 + 150), t.ZDay + t.H / 2, 2.2, vuong ? CanLe.PhaiGiua : CanLe.TraiGiua, kieu: "NX_TIEUDE");
                 }
                 // Cột khung
                 foreach (var c in Cot(k))

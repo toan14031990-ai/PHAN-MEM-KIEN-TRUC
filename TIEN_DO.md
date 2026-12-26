@@ -1,5 +1,14 @@
 # TIẾN ĐỘ
 
+## Nhà cỡ lạ: bản vẽ và số nhập (26/12/2026)
+
+- Bản vẽ: nhà dài 300–500 m, rộng tới 200 m, ngắn 6–12 m, mái dốc 50 %, nhiều tầng không còn tràn khổ, đè chữ. Tỷ lệ đang chọn không vừa hình thật thì thử tỷ lệ kế tiếp; mặt đứng giằng cột nhà dài cắt thành 2–4 đoạn theo trục (`HeGiangCotKc.cs`); bảng không vừa bên phải thì xếp thành dải dưới (`ToNhieuHinhKc.XepBangDuoi`).
+- Văn phòng một tầng không chừa ô thang. Rà soát TN-06 bỏ qua dải một ô lưới sát mép nên không báo nhầm.
+- Cao trần nhập dưới 2,4 m hoặc cao hơn tầng thì báo ngay trên số nhập, kể cả khi nhà chưa có phòng; đang làm trần mà dưới 2,0 m là lỗi (`KiemTraNhapLieu.KiemTraCaoTran`).
+- Chọn tiết diện khung thép lặp tối đa 12 vòng (trước 6).
+- Kiểm thử: `KichThuocNhaTests`, có nhà thép 2 tầng 18 × 48 m, đỉnh cột +14.
+- Còn báo KHÔNG ĐẠT (đúng, không nới tiêu chuẩn): nhà một mái đôi rộng 200 m, mái dốc 50 %, khung BTCT 2 tầng nhịp lớn, bước cột 15–18 m. Văn phòng cao hơn đỉnh cột xưởng chỉ cảnh báo, hình cắt chưa đẹp.
+
 ## Song ngữ Việt – Trung / Anh / Hàn (26/12/2026)
 
 - Ô **Ngôn ngữ** trên hộp thoại, trong hộp Tiến độ và Thuyết minh; lệnh thêm `--song-ngu trung|anh|han` (`xuat`, `hosokc`, `thuyetminh`, `tiendo`, `trich`). Để "Chỉ tiếng Việt" thì mọi thứ ra như cũ.
