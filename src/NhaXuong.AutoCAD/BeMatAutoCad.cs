@@ -449,7 +449,11 @@ namespace NhaXuong.AutoCAD
             SoDoiTuong++;
         }
 
-        public void VeModel() => _dich = Mo<BlockTableRecord>(SymbolUtilityServices.GetBlockModelSpaceId(_db), OpenMode.ForWrite);
+        public void VeModel()
+        {
+            _dich = Mo<BlockTableRecord>(SymbolUtilityServices.GetBlockModelSpaceId(_db), OpenMode.ForWrite);
+            _vua.Clear(); // nét khung giấy không dùng làm mốc của hình
+        }
 
         // ---------------- Thực thể ----------------
 
@@ -459,8 +463,26 @@ namespace NhaXuong.AutoCAD
             if (_netRieng.Count > 0 && _netRieng.TryGetValue(e.Layer, out var net)) e.LinetypeId = net;
             (_khoiDang ?? _dich).AppendEntity(e);
             ThemMoi(e);
+            if (_khoiDang == null) _vua.Add(e);
             SoDoiTuong++;
         }
+
+        private readonly List<Entity> _vua = new();
+
+        /// <summary>Vài mốc rải đều trong các nét vẽ kể từ lần gọi trước, để sau này biết hình đã bị dời đi đâu.</summary>
+        public List<NhaXuong.TrichChiTiet.MocVe> LayMoc()
+        {
+            var ds = _vua.Where(e => ViTri(e) != null).ToList(); _vua.Clear();
+            const int so = 7;
+            return Enumerable.Range(0, Math.Min(so, ds.Count)).Select(i => ds[ds.Count <= so ? i : i * (ds.Count - 1) / (so - 1)])
+                .Select(e => { var p = ViTri(e)!.Value; return new NhaXuong.TrichChiTiet.MocVe { Ma = e.Handle.ToString(), X = p.X, Y = p.Y }; }).ToList();
+        }
+
+        /// <summary>Điểm đặc trưng của nét, dời cùng nét; null với loại không dùng làm mốc.</summary>
+        internal static Point3d? ViTri(DBObject e) => e switch
+        {
+            Line l => l.StartPoint, Circle c => c.Center, Polyline p when p.NumberOfVertices > 0 => p.GetPoint3dAt(0), BlockReference b => b.Position, _ => null,
+        };
 
         private static Point3d P(Diem d) => new(d.X, d.Y, 0);
         private static double Rad(double doDo) => doDo * Math.PI / 180;

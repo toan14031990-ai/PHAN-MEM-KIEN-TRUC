@@ -58,6 +58,8 @@ namespace NhaXuong.UngDung
     public sealed class KetQuaLapBo
     {
         public MoHinhDaDung? MoHinh { get; set; }
+        /// <summary>Mô hình mà bộ kiến trúc vẽ theo: đã mang tiết diện thiết kế nếu có lập bộ kết cấu.</summary>
+        public MoHinhDaDung? MoHinhVe { get; set; }
         public ChuanBanVe Chuan { get; set; } = null!;
         public List<BoBanVeDaLap> Bo { get; } = new();
         public DanhSachThongBao ThongBao { get; } = new();
@@ -136,6 +138,7 @@ namespace NhaXuong.UngDung
             }
             // Bộ kiến trúc vẽ SAU khi thiết kế, từ cùng mô hình cuối: nếu thiết kế phải điều chỉnh (vd hạ ray cầu trục)
             // thì mặt cắt kiến trúc và bản vẽ kết cấu vẫn khớp nhau.
+            kq.MoHinhVe = mHoSo;
             if (tc.BoKienTruc)
             {
                 var ch = string.IsNullOrWhiteSpace(tc.TepCauHinhHoSo) ? CauHinhHoSo.MacDinh() : CauHinhHoSo.DocTep(tc.TepCauHinhHoSo!);
