@@ -139,6 +139,8 @@ namespace NhaXuong.Core.QuyTac
         /// <summary>Cửa đi cánh mở quay (chọn được số cánh, vật liệu, chiều mở).</summary>
         public bool MoQuay => LaMoQuay(Loai);
         public static bool LaMoQuay(LoaiCua l) => l is LoaiCua.CuaDi1Canh or LoaiCua.CuaDi2Canh or LoaiCua.CuaThoatHiem;
+        /// <summary>Cửa sổ làm lối vào từ trên cao cho chữa cháy (QCVN 06:2022/BXD, 6.3): dán tam giác đỏ mặt ngoài, biển chữ mặt trong.</summary>
+        public bool LaLoiVaoTrenCao => VatLieu == BoTriKienTruc.VatLieuLoiVaoTrenCao;
         /// <summary>Cửa buồng thang thoát nạn: phải là cửa ngăn cháy.</summary>
         public bool PhaiChongChay => GanBuongThang;
 
@@ -376,10 +378,12 @@ namespace NhaXuong.Core.QuyTac
         {
             var ds = Cua.Where(c => c.LaLoiVao).ToList();
             if (ds.FirstOrDefault(c => c.LaCuaDi) is not { } ch) return null;
-            double nua = ds.Max(c => Math.Abs((c.Tam - ch.Tam).Nhan(ch.Huong)) + c.Rong / 2);
+            // Lối vào có thể gồm hai bộ cửa cạnh nhau: tim cụm ở giữa các cửa đi.
+            double lech = ds.Where(c => c.LaCuaDi).Average(c => (c.Tam - ch.Tam).Nhan(ch.Huong)); var tam = ch.Tam + ch.Huong * lech;
+            double nua = ds.Max(c => Math.Abs((c.Tam - tam).Nhan(ch.Huong)) + c.Rong / 2);
             return new CuaDinhVi
             {
-                Ma = ch.Ma, Loai = ch.Loai, Rong = 2 * nua, Cao = ds.Max(c => c.CaoDoBau + c.Cao), VatLieu = ch.VatLieu, Tuong = ch.Tuong, T = ch.T, Tam = ch.Tam, Huong = ch.Huong,
+                Ma = ch.Ma, Loai = ch.Loai, Rong = 2 * nua, Cao = ds.Max(c => c.CaoDoBau + c.Cao), VatLieu = ch.VatLieu, Tuong = ch.Tuong, T = ch.T + lech, Tam = tam, Huong = ch.Huong,
                 PhapTuyenTrong = ch.PhapTuyenTrong, Day = ch.Day, Tang = ch.Tang, TuDong = ch.TuDong, Nguon = ch.Nguon, ViTri = ch.ViTri, LaLoiVao = true,
             };
         }

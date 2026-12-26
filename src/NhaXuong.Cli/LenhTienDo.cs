@@ -71,7 +71,8 @@ Tuỳ chọn:
             var ch = cauHinh != null ? CauHinhTienDo.DocTep(cauHinh) : CauHinhTienDo.MacDinh();
             if (chuNhat) ch.LamChuNhat = true;
             var tc = new TuyChonXuatTienDo { KhoiCong = khoiCong, CauHinh = ch };
-            if (NhaXuong.Drawing.BanVe.MatTien.Dung(m, NhaXuong.Drawing.CauHinh.ChuanBanVe.MacDinh()) is { } mt) tc.MatTien.AddRange(mt.KhoiLuong());
+            tc.MatTien.AddRange(NhaXuong.Drawing.BanVe.KhoiLuongNgoaiThat.MatTienMaiDon(m, NhaXuong.Drawing.CauHinh.ChuanBanVe.MacDinh()));
+            tc.SanDuong.AddRange(NhaXuong.Drawing.BanVe.KhoiLuongNgoaiThat.SanDuong(m));
             var kq = XuatTienDo.Xuat(m, xuat, tc);
             foreach (var cb in kq.TienDo.CanhBao) Console.WriteLine("[CẢNH BÁO] " + cb);
             foreach (var v in kq.TienDo.CongViec)

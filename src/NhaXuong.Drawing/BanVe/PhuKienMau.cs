@@ -8,8 +8,15 @@ using NhaXuong.Drawing.TrungGian;
 
 namespace NhaXuong.Drawing.BanVe
 {
-    /// <summary>Mái canopy trên một cửa xe: tâm trên mặt tường, chiều dài dọc tường, hướng ra ngoài nhà, cao độ đáy.</summary>
-    public sealed record CanopyDinhVi(Diem2 Tam, double Dai, Diem2 PhapTuyen, double ZDay);
+    /// <summary>Mái canopy trên một cửa xe hoặc mái đón lối vào: tâm trên mặt tường, chiều dài dọc tường, hướng ra ngoài nhà, cao độ đáy, độ vươn.</summary>
+    public sealed record CanopyDinhVi(Diem2 Tam, double Dai, Diem2 PhapTuyen, double ZDay, double Vuon)
+    {
+        /// <summary>Thanh treo mái đón, từ trụ hoặc chân khung xuống gần mép ngoài mái. Doc: dọc tường tính từ Tam theo hướng <see cref="Huong"/>; Ra: từ mặt ngoài tường ra; Z: cao độ.</summary>
+        public List<((double Doc, double Ra, double Z) Tren, (double Doc, double Ra, double Z) Duoi)> Treo { get; } = new();
+        /// <summary>Hướng dọc tường, cùng chiều trục x của khuôn mái trong SketchUp.</summary>
+        public Diem2 Huong => new(PhapTuyen.Y, -PhapTuyen.X);
+        public const double DuongKinhTreo = 60;
+    }
 
     /// <summary>Thang thép lên mái: hoành độ trên mặt dọc nhà, phía trục đầu hay trục cuối, cao độ đỉnh thang.</summary>
     public sealed record ThangMaiDinhVi(double X, bool PhiaDau, double ZDinh);
@@ -29,6 +36,9 @@ namespace NhaXuong.Drawing.BanVe
             to.Them(new ChenKhoi { Lop = LopThangMai, TenKhoi = ten, ViTri = viTri, LatX = latX, LatY = latY });
         }
 
+        /// <summary>Điểm neo thanh treo cao hơn đỉnh mái đón; mái đón dài quá chân khung về mỗi bên.</summary>
+        private const double CaoTreo = 2600, VuotChanKhung = 700;
+
         public static List<CanopyDinhVi> Canopy(MoHinhDaDung m, ChuanBanVe c)
         {
             var md = c.MatDung; var kq = new List<CanopyDinhVi>();
@@ -37,10 +47,11 @@ namespace NhaXuong.Drawing.BanVe
             var loiVao = m.KienTruc.GopLoiVao();
             foreach (var cua in m.KienTruc.Cua.Where(x => x.LaCuaXe && x.Tang == 1 && x.Tuong?.Loai == LoaiTuong.BaoChe).Concat(loiVao != null ? new[] { loiVao } : Array.Empty<CuaDinhVi>()))
             {
-                double z = cua.CaoDoBau + cua.Cao + md.CanopyCachCua, nua = cua.Rong / 2 + md.CanopyVuotCua, toiThieu = cua.Rong / 2 + 300;
+                double z = cua.CaoDoBau + cua.Cao + md.CanopyCachCua, nua = cua.Rong / 2 + md.VuotCua(cua.LaLoiVao), toiThieu = cua.Rong / 2 + 300;
                 var ra = cua.PhapTuyenTrong * -1;
                 var nen = m.KienTruc.Nen;
                 if (nen.XMax > nen.XMin) nua = Math.Min(nua, ra.X != 0 ? Math.Min(cua.Tam.Y - nen.YMin, nen.YMax - cua.Tam.Y) : Math.Min(cua.Tam.X - nen.XMin, nen.XMax - cua.Tam.X)); // không thò quá góc nhà
+                List<double> neo = new(); double neoRa = 0, neoZ = z + md.CanopyCao + CaoTreo;
                 double S(Diem2 p) => (p - cua.Tam).Nhan(cua.Huong);
                 if (mt != null && ra.Nhan(mt.Ra) > 0.9)
                 {
@@ -51,12 +62,28 @@ namespace NhaXuong.Drawing.BanVe
                     double a = Sm(t0.Min(q => q.S0)), b = Sm(p0.Max(q => q.S1)), at = Sm(t0.Max(q => q.S1)), bt = Sm(p0.Min(q => q.S0));
                     if (a > b) (a, b, at, bt) = (b, a, bt, at);
                     double long_ = Math.Min(-at, bt) - 20;
-                    nua = a < 0 && b > 0 ? (mt.Mau == MauMatTien.VachKinh ? Math.Min(nua, long_) : long_ + 20) : Math.Min(nua, a >= 0 ? a - 200 : -b - 200);
+                    if (a >= 0 || b <= 0) nua = Math.Min(nua, a >= 0 ? a - 200 : -b - 200);
+                    else if (mt.Mau == MauMatTien.VachKinh) nua = Math.Min(nua, long_);
+                    // Mái đón lối vào vươn quá khung nên chạy qua trước hai chân khung.
+                    else nua = cua.LaLoiVao ? Math.Max(-a, b) + VuotChanKhung : long_ + 20;
+                    if (cua.LaLoiVao && a < 0 && b > 0 && neoZ < mt.Khung.Z1 - 600)
+                    {
+                        if (mt.Mau == MauMatTien.VachKinh) (neo, neoRa) = (mt.Tru.Where(t => t.Z1 > neoZ + 300).Select(t => Sm((t.S0 + t.S1) / 2)).ToList(), MatTien.TruNho);
+                        else (neo, neoRa) = (new[] { -1, 1 }.Select(i => mt.Chan(i, neoZ)).Select(q => Sm((q.S0 + q.S1) / 2)).ToList(), mt.Nho);
+                    }
                 }
                 // Không phủ lên ô chớp, cửa sổ cùng cao độ ở hai bên.
                 foreach (var q in m.KienTruc.Cua.Where(q => q != cua && !(cua.LaLoiVao && q.LaLoiVao) && q.Tuong == cua.Tuong && q.Tang == 1 && q.CaoDoBau < z + md.CanopyCao && q.CaoDoBau + q.Cao > z))
                     nua = Math.Min(nua, Math.Abs(S(q.Tam)) - q.Rong / 2 - 150);
-                kq.Add(new CanopyDinhVi(cua.Tam, 2 * Math.Max(nua, toiThieu), ra, z));
+                nua = Math.Max(nua, toiThieu);
+                var mai = new CanopyDinhVi(cua.Tam, 2 * nua, ra, z, cua.LaLoiVao ? md.CanopyLoiVaoVuon : md.CanopyVuon);
+                int chieu = cua.Huong.Nhan(mai.Huong) > 0 ? 1 : -1;
+                // Mỗi trụ hai thanh treo xoè về phía mép ngoài mái.
+                if (neo.Count == 2)
+                    foreach (double d in neo.Select(q => q * chieu).Where(q => Math.Abs(q) < nua))
+                        foreach (double x in new[] { Math.Sign(d) * (nua - 500), d * 0.4 })
+                            mai.Treo.Add(((d, neoRa, neoZ), (x, mai.Vuon - 500, z + md.CanopyCao - 80)));
+                kq.Add(mai);
             }
             return kq;
         }

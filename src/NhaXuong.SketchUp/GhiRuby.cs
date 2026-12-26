@@ -27,7 +27,7 @@ namespace NhaXuong.SketchUp
             }
             var chiSo = vl.Select((v, i) => (v.Ten, i)).ToDictionary(p => p.Ten, p => p.i);
             var khuon = c.Khuon.Select((k, i) => (k, i)).ToDictionary(p => p.k, p => p.i);
-            // Khuôn: [tên, mô tả, [[tên khối, vật liệu, nét (1 làm mềm cạnh tròn, 2 ẩn hết), [[vòng ngoài, lỗ…]…]]…], [[khuôn con, tên, 12 số]…]]
+            // Khuôn: [tên, mô tả, [[tên khối, vật liệu, nét (1 làm mềm cạnh tròn, 2 ẩn hết, 3 lưới cong làm mềm và ẩn hết, 4 ẩn hết và mỗi mặt mang trọn ảnh vân), [[vòng ngoài, lỗ…]…]]…], [[khuôn con, tên, 12 số]…]]
             sb.Append("]\nVAN = [\n");
             foreach (var t in van) sb.Append('[').Append(Q(t)).Append(",'").Append(Convert.ToBase64String(TinhChatVatLieu.Anh(t))).Append("'],\n");
             sb.Append("]\nKHUON = [\n");
@@ -36,7 +36,7 @@ namespace NhaXuong.SketchUp
                 sb.Append('[').Append(Q(k.Ten)).Append(',').Append(Q(k.MoTa)).Append(",[");
                 foreach (var h in k.Khoi)
                 {
-                    sb.Append('[').Append(Q(h.Ten)).Append(',').Append(chiSo[h.VatLieu]).Append(',').Append(h.AnNet ? 2 : h.Tron ? 1 : 0).Append(",[");
+                    sb.Append('[').Append(Q(h.Ten)).Append(',').Append(chiSo[h.VatLieu]).Append(',').Append(h.AnhTungMat ? 4 : h.Muot ? 3 : h.AnNet ? 2 : h.Tron ? 1 : 0).Append(",[");
                     foreach (var m in h.Mat) { sb.Append('['); foreach (var v in new[] { m.Vong }.Concat(m.Lo)) Vong(sb, v); sb.Append("],"); }
                     sb.Append("]],");
                 }

@@ -264,7 +264,7 @@ namespace NhaXuong.Revit.KeHoach
             Nhom("KHUNG", kinh ? "Viền mặt tiền" : "Khung cổng mặt tiền", vlVien)
                 .Add(LangTru(mt.VienKhung().Select(p => P(p.S, m0, p.Z)), ra * (m1 - m0 + mt.Nho)));
             if (mt.Do.Count > 0) { var d = Nhom("NAP-DO", "Nắp đố vách kính", VatLieuBo("Nắp đố vách kính", "napDo")); foreach (var o in mt.Do) d.Add(Hop(o.S0, o.S1, o.Z0, o.Z1, mTam + NhoNhan, 40)); }
-            if (mt.Tru is { } tr) Nhom("TRU", "Trụ ốp đá", VatLieuBo("Đá ốp trụ", "daTru")).Add(Hop(tr.S0, tr.S1, tr.Z0, tr.Z1, m0, m1 - m0 + MatTien.TruNho));
+            foreach (var tr in mt.Tru) Nhom("TRU", "Trụ ốp đá", VatLieuBo("Đá ốp trụ", "daTru")).Add(Hop(tr.S0, tr.S1, tr.Z0, tr.Z1, m0, m1 - m0 + MatTien.TruNho));
             if (mt.Lam.Count > 0 || mt.LamCheo.Count > 0)
             {
                 var d = Nhom("LAM", "Lam nhôm mặt tiền", VatLieuBo("Lam nhôm", "lam"));
@@ -275,7 +275,7 @@ namespace NhaXuong.Revit.KeHoach
             }
             if (mt is { Logo: { } lg, HinhLogo: { } chu })
             {
-                var d = Nhom("LOGO", "Logo và số điện thoại mặt tiền", mt.LogoTrongKhung ? VatLieuBo("Chữ logo", "logo") : VatLieuBo("Diềm, nẹp viền tôn", "diem"));
+                var d = Nhom("LOGO", "Logo và số điện thoại mặt tiền", mt.LogoTrongKhung ? VatLieuBo("Chữ logo", "logo") : vlVien);
                 double h = lg.Cao, giua = (lg.S0 + lg.S1) / 2, x0 = -h * chu.TyLe / 2, m = mTam + (mt.LogoTrongKhung ? NhoNhan : 25);
                 // x của logo sang phải khi đứng ngoài nhìn vào: hướng phai; s tăng theo trục S của mặt.
                 double ps = theoX ? phai.X : phai.Y;

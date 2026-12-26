@@ -99,6 +99,7 @@ namespace NhaXuong.SketchUp
         private string VlKinhTien => VlBo("Kính phản quang mặt tiền", "kinhTien", 0.7);
         private string VlNapDo => VlBo("Nắp đố vách kính", "napDo");
         private string VlMaiHien => VlBo("Mái hiên ốp alu", "maiHien");
+        private string VlTreo => Vl("Thanh treo inox", 196, 200, 204);
         private string VlDaTru => VlBo("Đá ốp trụ", "daTru");
         private string VlNhan => VlBo("Tấm ốp mảng nhấn", "mangNhan");
         private string VlKhungTien => VlBo("Khung cổng ốp alu", "khungTien");
@@ -627,12 +628,21 @@ namespace NhaXuong.SketchUp
 
         private void Canopy(CanopyDinhVi c)
         {
-            var md = _chuan.MatDung; double h = md.CanopyCao, v = md.CanopyVuon, l = c.Dai;
+            var md = _chuan.MatDung; double h = md.CanopyCao, v = c.Vuon, l = c.Dai;
             // Đúng hình cắt trên mặt đứng: đáy phẳng, mép ngoài thấp 250, vát dần vào tường.
-            var k = _c.Lay($"CANOPY|{l:0}", () =>
+            var k = _c.Lay($"CANOPY|{l:0}|{v:0}|{c.Treo.Count}", () =>
             {
                 var g = new KhuonSk { Ten = $"Mái hiên {l:0}x{v:0}" };
                 g.Khoi.Add(CanhSketchUp.Keo("Mái hiên", VlMaiHien, new Diem3[] { new(-l / 2, 0, 0), new(-l / 2, v, 0), new(-l / 2, v, h - 250), new(-l / 2, v - 200, h - 80), new(-l / 2, 0, h) }, new Diem3(l, 0, 0)));
+                // Thanh treo inox, bản mã ở hai đầu.
+                foreach (var (tr, d) in c.Treo)
+                {
+                    Diem3 a = new(tr.Doc, tr.Ra, tr.Z - c.ZDay), b = new(d.Doc, d.Ra, d.Z - c.ZDay);
+                    g.Khoi.Add(CanhSketchUp.Ong("Thanh treo", VlTreo, a, b, CanopyDinhVi.DuongKinhTreo, 12));
+                    foreach (var q in new[] { a, b }) g.Khoi.Add(Hop("Bản mã thanh treo", VlTreo, q.X - 90, q.Y - 60, q.Z - 90, q.X + 90, q.Y + 60, q.Z + 90));
+                }
+                // Dải đèn âm dưới mái đón.
+                if (c.Treo.Count > 0) foreach (double x in Enumerable.Range(0, 5).Select(i => l * (i - 2) / 5.5)) g.Khoi.Add(Hop("Đèn âm mái đón", Vl("Đèn tuýp", 250, 244, 224), x - 90, v * 0.55 - 90, -12, x + 90, v * 0.55 + 90, 0));
                 return g;
             });
             var y = new Diem3(c.PhapTuyen.X, c.PhapTuyen.Y, 0).DonVi;
