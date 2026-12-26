@@ -77,6 +77,7 @@ namespace NhaXuong.GiaoDien
         protected override bool ProcessCmdKey(ref Message msg, Keys phim)
         {
             if (phim == Keys.Escape && DangMoBangChon) { DongBangChon(); return true; }
+            if (phim == Keys.Enter && _nhanEnter is { } nhan && _bangChon?.Controls.OfType<TextBox>().Any(t => t.Focused) == true) { nhan(); return true; }
             if (phim is Keys.Up or Keys.Down && _bangChon is { } bang) { bang.SelectNextControl(bang.Controls.Cast<Control>().FirstOrDefault(c => c.Focused), phim == Keys.Down, true, false, true); return true; }
             if (phim == Keys.Escape && DangDatMoi) { ThoiDatMoi(); return true; }
             return base.ProcessCmdKey(ref msg, phim);
