@@ -9,7 +9,8 @@ const LOAI = [
   ['vp09.00.41.08', 'vp9'],
 ];
 
-export async function taoBoMaHoa(W, H, fps) {
+/** nhanh: phim chạy nhanh gấp mấy lần bản gốc; càng nhanh hình đổi càng nhiều, cần nhiều dữ liệu hơn để không vỡ ô. */
+export async function taoBoMaHoa(W, H, fps, nhanh = 1) {
   if (!('VideoEncoder' in window)) throw new Error('Trình duyệt này không ghi được video. Cập nhật Google Chrome lên bản mới rồi xuất lại.');
   let chon = null;
   for (const [codec, loai] of LOAI) {
@@ -18,7 +19,7 @@ export async function taoBoMaHoa(W, H, fps) {
       width: W,
       height: H,
       framerate: fps,
-      bitrate: Math.round((W * H * fps) / 5.2),
+      bitrate: Math.round(((W * H * fps) / 3.9) * Math.sqrt(Math.min(3, Math.max(1, nhanh)))),
       latencyMode: 'quality',
     };
     if (loai === 'avc') c.avc = { format: 'avc' };

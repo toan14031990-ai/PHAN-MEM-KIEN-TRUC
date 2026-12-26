@@ -128,7 +128,8 @@ export async function dungNha(r, C) {
   U.uC = { value: new T.Vector4(tam.x, tam.z, kt.x / 2, kt.z / 2) };
   U.uL = { value: new T.Vector2(1 / kt.x, -nen.min.x / kt.x) };
 
-  /** Thêm chuyển động dựng dần vào vật liệu: aD = véc tơ bay vào + lúc bắt đầu; aK = thời gian, kiểu, tham số. */
+  /** Thêm chuyển động dựng dần vào vật liệu: aD = véc tơ bay vào + lúc bắt đầu; aK = thời gian, kiểu, tham số.
+   * Lúc tô điểm ảnh, kiểu là số nội suy nên phải so gần đúng; so bằng thì sàn hiện lốm đốm trước lúc đổ. */
   const dung = (m) => {
     m.onBeforeCompile = (sh) => {
       Object.assign(sh.uniforms, U);
@@ -140,7 +141,7 @@ export async function dungNha(r, C) {
       );
       sh.fragmentShader = sh.fragmentShader
         .replace('#include <common>', '#include <common>\nvarying vec3 vK;varying vec3 vP;uniform vec4 uC;uniform vec2 uL;')
-        .replace(/void main\(\) \{/, 'void main() {if(vK.x==2.){vec2 q=vP.xz-uC.xy;float e=length(max(abs(q)-uC.zw,0.));if(e>vK.y*vK.z)discard;}if(vK.x==3.){if(1.-(vP.x*uL.x+uL.y)>vK.y*1.02)discard;}');
+        .replace(/void main\(\) \{/, 'void main() {if(abs(vK.x-2.)<.5){vec2 q=vP.xz-uC.xy;float e=length(max(abs(q)-uC.zw,0.));if(e>vK.y*vK.z)discard;}if(abs(vK.x-3.)<.5){if(1.-(vP.x*uL.x+uL.y)>vK.y*1.02)discard;}');
       if (m.userData.them) m.userData.them(sh);
     };
     m.customProgramCacheKey = () => 'dung' + (m.userData.khoa || '');
