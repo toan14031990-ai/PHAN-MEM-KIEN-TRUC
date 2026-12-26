@@ -35,6 +35,10 @@ namespace NhaXuong.Core.MoHinh3D
         NenXuong, SanVanPhong, MaiTon,
         Mong, Coc,
         CuaDi, CuaSo,
+        /// <summary>Xưởng nhiều tầng: dầm sàn (chính + phụ), bản sàn tầng; dốc xe BTCT: bản dốc, dầm, cột.</summary>
+        DamSanXuong, SanXuong, BanDocXe, DamDocXe, CotDocXe,
+        /// <summary>Nóc gió: khung I (trụ, kèo nóc, đoạn treo), xà gồ, tôn (mái nóc, diềm, chân, bịt đầu).</summary>
+        KhungNocGio, XaGoNocGio, TonNocGio,
     }
 
     /// <summary>Lưới trục: trục ngang (1, 2…) là đường X = ToaDo chạy theo Y từ Tu đến Den; trục dọc (A, B…) là đường Y = ToaDo chạy theo X.</summary>
@@ -163,6 +167,27 @@ namespace NhaXuong.Core.MoHinh3D
         public double Z0 { get; set; }
         public double Z1 { get; set; }
         public double Day { get; set; }
+        /// <summary>Họng nóc gió khoét ở mép nóc của mặt mái (mặt bằng, tuyệt đối).</summary>
+        public List<(double X0, double X1, double Y0, double Y1)> Hong { get; set; } = new();
+        /// <summary>Phần mái đặc còn lại sau khi khoét họng, chia thành các chữ nhật; phần đầu là dải chạy suốt chiều dài mái.</summary>
+        public List<(double X0, double X1, double Y0, double Y1)> PhanDac()
+        {
+            if (Hong.Count == 0) return new() { (X0, X1, Y0, Y1) };
+            double a = Y0, b = Y1;
+            foreach (var h in Hong) if (h.Y0 <= Y0 + 1) a = Math.Max(a, h.Y1); else b = Math.Min(b, h.Y0);
+            var kq = new List<(double, double, double, double)> { (X0, X1, a, b) };
+            foreach (var nhom in Hong.GroupBy(h => h.Y0 <= Y0 + 1))
+            {
+                double x = X0;
+                foreach (var h in nhom.OrderBy(h => h.X0))
+                {
+                    if (h.X0 - x > 1) kq.Add((x, h.X0, h.Y0, h.Y1));
+                    x = Math.Max(x, h.X1);
+                }
+                if (X1 - x > 1) kq.Add((x, X1, nhom.First().Y0, nhom.First().Y1));
+            }
+            return kq;
+        }
         /// <summary>Độ dốc mặt mái, %.</summary>
         public double DoDoc => Math.Abs(Z1 - Z0) / Math.Max(1e-9, Y1 - Y0) * 100;
         public double ZTai(double y) => Z0 + (Z1 - Z0) * (y - Y0) / (Y1 - Y0);
@@ -217,6 +242,19 @@ namespace NhaXuong.Core.MoHinh3D
         public double ZBau { get; set; }
         public double DayTuong { get; set; }
         public int TangSo { get; set; } = 1;
+        /// <summary>Số cánh và phía bản lề như trên mặt bằng, mặt đứng (phía bản lề kể theo <see cref="HuongTuong"/>).</summary>
+        public bool HaiCanh { get; set; }
+        public BanLeCua BanLe { get; set; }
+        public HuongMoCua HuongMo { get; set; }
+        /// <summary>Đứng ngoài nhà nhìn vào, bản lề ở bên trái.</summary>
+        public bool BanLeBenTrai
+        {
+            get
+            {
+                var y = PhapTuyenTrong; // tay phải của người nhìn vào là (y.Y, −y.X)
+                return (BanLe == BanLeCua.Trai) == (y.Y * HuongTuong.X - y.X * HuongTuong.Y > 0);
+            }
+        }
         public bool LaCuaDi => Nhom == NhomPhanTu.CuaDi;
     }
 

@@ -104,7 +104,7 @@ namespace NhaXuong.Structural.TaiTrong
         private void DungKhung()
         {
             var cotKhung = M.Cot.Where(c => c.Loai is LoaiCot.Bien or LoaiCot.Giua).ToList();
-            var nhom = cotKhung.GroupBy(c => Math.Round(c.X)).OrderBy(g => g.Key).ToList();
+            var nhom = cotKhung.GroupBy(c => Math.Round(c.XKhung)).OrderBy(g => g.Key).ToList();
             double xMin = M_(Mai.XMin), xMax = M_(Mai.XMax);
             var xs = nhom.Select(g => M_(g.Key)).ToList();
             for (int i = 0; i < nhom.Count; i++)
@@ -141,11 +141,16 @@ namespace NhaXuong.Structural.TaiTrong
                     s++;
                     if (xs[i] * 1000 < ct.X0 - 1 || xs[i] * 1000 > ct.X1 + 1) continue;
                     k.CuaTroi.Add((s, ct));
-                    double yt = M_(ct.YTim - ct.Rong / 2), yp = M_(ct.YTim + ct.Rong / 2), v = M_(ct.Vuon);
-                    k.K.PhanTu.Add(new PhanTuKhung { Ma = $"CTD{s}-T", Loai = "CuaTroiDung", Y0 = yt, Z0 = M_(ct.ZChan), Y1 = yt, Z1 = M_(ct.ZDiem), MoTa = $"Đố cửa trời {s} phía trái" });
-                    k.K.PhanTu.Add(new PhanTuKhung { Ma = $"CTD{s}-P", Loai = "CuaTroiDung", Y0 = yp, Z0 = M_(ct.ZChan), Y1 = yp, Z1 = M_(ct.ZDiem), MoTa = $"Đố cửa trời {s} phía phải" });
-                    k.K.PhanTu.Add(new PhanTuKhung { Ma = $"CTM{s}-T", Loai = "MaiCuaTroi", Y0 = yt - v, Z0 = M_(ct.ZDiem), Y1 = M_(ct.YTim), Z1 = M_(ct.ZDinh), MoTa = $"Mái cửa trời {s} trái" });
-                    k.K.PhanTu.Add(new PhanTuKhung { Ma = $"CTM{s}-P", Loai = "MaiCuaTroi", Y0 = M_(ct.YTim), Z0 = M_(ct.ZDinh), Y1 = yp + v, Z1 = M_(ct.ZDiem), MoTa = $"Mái cửa trời {s} phải" });
+                    // Nóc gió: trụ đứng trong họng gió, kèo nóc vươn tới mép mái nóc và hạ theo dốc; cửa trời: đố ở mép họng.
+                    bool nocGio = ct.Loai == LoaiThongGioMai.NocGio;
+                    double rTru = nocGio ? HinhNocGio.TimTru(ct) : ct.Rong / 2, zc = nocGio ? M_(Mai.Zs(ct.YTim - rTru)) : M_(ct.ZChan), zd = zc + M_(ct.Cao);
+                    double yt = M_(ct.YTim - rTru), yp = M_(ct.YTim + rTru), v = nocGio ? M_(ct.Rong / 2 + ct.Vuon - rTru) : M_(ct.Vuon);
+                    double zMep = nocGio ? zd - v * Mai.DoDoc / 100 : zd;
+                    string tenCt = ct.Ten.ToLowerInvariant();
+                    k.K.PhanTu.Add(new PhanTuKhung { Ma = $"CTD{s}-T", Loai = "CuaTroiDung", Y0 = yt, Z0 = zc, Y1 = yt, Z1 = zd, MoTa = $"{(nocGio ? "Trụ" : "Đố")} {tenCt} {s} phía trái" });
+                    k.K.PhanTu.Add(new PhanTuKhung { Ma = $"CTD{s}-P", Loai = "CuaTroiDung", Y0 = yp, Z0 = zc, Y1 = yp, Z1 = zd, MoTa = $"{(nocGio ? "Trụ" : "Đố")} {tenCt} {s} phía phải" });
+                    k.K.PhanTu.Add(new PhanTuKhung { Ma = $"CTM{s}-T", Loai = "MaiCuaTroi", Y0 = yt - v, Z0 = zMep, Y1 = M_(ct.YTim), Z1 = M_(ct.ZDinh), MoTa = $"Mái {tenCt} {s} trái" });
+                    k.K.PhanTu.Add(new PhanTuKhung { Ma = $"CTM{s}-P", Loai = "MaiCuaTroi", Y0 = M_(ct.YTim), Z0 = M_(ct.ZDinh), Y1 = yp + v, Z1 = zMep, MoTa = $"Mái {tenCt} {s} phải" });
                 }
                 Khung.Add(k);
                 Kq.Khung.Add(k.K);

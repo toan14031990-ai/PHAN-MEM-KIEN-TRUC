@@ -13,15 +13,17 @@ namespace NhaXuong.Drawing.BanVe.KetCau
     /// <summary>Phần chung của các mặt bằng kết cấu: lưới trục + kích thước 3 lớp bốn phía, bảng ghi chú.</summary>
     public abstract class MatBangKcCoSo : MatBangCoSo
     {
+        protected override bool CoKhoGon => false;
         protected MatBangKcCoSo(MoHinhDaDung m, ChuanBanVe c, TuyChonMatBang? tc) : base(m, c, tc) { }
 
         protected MoHinhKetCau KC => _m.KetCau;
         protected override string KyHieuTo() => _tc.KyHieu ?? "";
         protected static string So(double v, string f = "0.##") => v.ToString(f, CultureInfo.InvariantCulture).Replace('.', ',');
         protected static string CaoDo(double mm) => Math.Abs(mm) < 0.5 ? "±0.000" : (mm / 1000).ToString("+0.000;-0.000", CultureInfo.InvariantCulture);
-        protected virtual Hop HopNoiDung => new(-BaoChe, -BaoChe, DaiNha + BaoChe, RongNha + BaoChe);
+        protected virtual Hop HopNoiDung => HopNhaCoVp;
         protected override Hop HopNha => HopNoiDung;
         protected const double DaiKyHieu = 4;
+        protected override IEnumerable<double> TrucCatQuaKichThuoc(bool theoX) => (theoX ? TrucNgangCoVp : TrucDocCoVp).Select(t => t.ToaDo);
 
         protected override double Chan(Phia phia, double s) =>
             _c.KichThuoc.KhoangCachDenNha + 2 * _c.KichThuoc.KhoangCachLop + _c.DauTruc.KhoangCachDenKichThuoc + 2 * _c.DauTruc.BanKinh + 2 + DaiKyHieu;
@@ -35,7 +37,7 @@ namespace NhaXuong.Drawing.BanVe.KetCau
             var kt = _c.KichThuoc;
             var hop = HopNha;
             double d0 = kt.KhoangCachDenNha * _s, dl = kt.KhoangCachLop * _s;
-            var ngang = Luoi.TrucNgang; var doc = Luoi.TrucDoc;
+            var ngang = TrucNgangCoVp; var doc = TrucDocCoVp;
             var n2 = ngang.Where(t => !t.LaTrucPhu).Select(t => t.ToaDo).ToList();
             var d2 = doc.Where(t => !t.LaTrucPhu).Select(t => t.ToaDo).ToList();
             var ctX = new List<double> { hop.XMin, hop.XMax }.Concat(ngang.Select(t => t.ToaDo)).Concat(DiemChiTietX).ToList();
@@ -59,13 +61,13 @@ namespace NhaXuong.Drawing.BanVe.KetCau
             {
                 _to.Them(new DuongThang("KT-TRUC", new Diem(ngang[i].ToaDo, nd[i] + r), new Diem(ngang[i].ToaDo, nt[i] - r)));
                 VeVongTruc(new Diem(ngang[i].ToaDo, nd[i]), ngang[i].Ten, r);
-                VeVongTruc(new Diem(ngang[i].ToaDo, nt[i]), ngang[i].Ten, r);
+                VeVongTruc(new Diem(ngang[i].ToaDo, nt[i]), ngang[i].Ten, r, 180);
             }
             for (int i = 0; i < doc.Count; i++)
             {
                 _to.Them(new DuongThang("KT-TRUC", new Diem(dt[i] + r, doc[i].ToaDo), new Diem(dp[i] - r, doc[i].ToaDo)));
-                VeVongTruc(new Diem(dt[i], doc[i].ToaDo), doc[i].Ten, r);
-                VeVongTruc(new Diem(dp[i], doc[i].ToaDo), doc[i].Ten, r);
+                VeVongTruc(new Diem(dt[i], doc[i].ToaDo), doc[i].Ten, r, -90);
+                VeVongTruc(new Diem(dp[i], doc[i].ToaDo), doc[i].Ten, r, 90);
             }
         }
 

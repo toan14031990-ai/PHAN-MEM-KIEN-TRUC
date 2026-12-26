@@ -38,10 +38,41 @@ namespace NhaXuong.Tests
                 Assert.False(string.IsNullOrWhiteSpace(r.VanBan), r.Ma);
                 Assert.False(string.IsNullOrWhiteSpace(r.DieuKhoan), r.Ma);
                 Assert.False(string.IsNullOrWhiteSpace(r.MoTa), r.Ma);
-                Assert.Matches(@"^(TN|TH|LC|CT)-\d\d$", r.Ma);
+                Assert.Matches(@"^(TN|TH|LC|CT|PC)-\d\d$", r.Ma);
             }
             Assert.NotEmpty(q.KhoangCachThoatNanF5.Bang);
             Assert.Contains("CuaThoatHiem", q.LoaiCuaThoatNan);
+        }
+
+        [Theory]
+        [InlineData("C", "IV", 1, false, 25000)]
+        [InlineData("C", "IV", 3, true, 1400)]   // bậc IV không được tăng
+        [InlineData("C", "III", 3, false, 5200)]
+        [InlineData("C", "III", 3, true, 10400)]
+        [InlineData("C1", "III", 3, true, 7800)]
+        [InlineData("C", "II", 3, false, 10400)]
+        public void KhoangChay_TraBangH9(string hang, string bac, int soTang, bool cct, double m2)
+            => Assert.Equal(m2, QuyTacRaSoat.MacDinh().KhoangChayF5.Tra(hang, bac, "S0", soTang, cct)!.DienTich);
+
+        [Theory]
+        [InlineData("T3T-30x54")]
+        [InlineData("T3T-60x90")]
+        public void NhaMau3Tang_DatKhoangChay_BacIVThiKhongDat(string ma)
+        {
+            var ct = NhaXuong.Core.NhapNhanh.DungTuThongSo.Dung(NhaXuong.Core.NhapNhanh.ThuVienMau.MacDinh().Tim(ma)!.ThongSo).CongTrinh;
+            var (_, kq) = RaSoat(ct);
+            Assert.DoesNotContain(kq.Muc, m => m.KetLuan == KetLuan.KhongDat); Assert.Contains(kq.Muc, m => m.Ma == "PC-01");
+            Assert.Contains("bậc chịu lửa III", GhiChuPhongChay.Dong(ct)); Assert.Contains("R 45", GhiChuPhongChay.Dong(ct));
+            ct.RaSoat = null; Assert.Null(GhiChuPhongChay.Dong(ct));
+            Assert.Contains(RaSoat(ct).Kq.Muc, m => m.Ma == "PC-01" && m.KetLuan == KetLuan.KhongDat && m.GioiHan.Contains("1400"));
+        }
+
+        [Fact]
+        public void NhaMau3TangBeTong_BacII_DatKhoangChayKhongCanSprinkler()
+        {
+            var ct = NhaXuong.Core.NhapNhanh.DungTuThongSo.Dung(NhaXuong.Core.NhapNhanh.ThuVienMau.MacDinh().Tim("B3T-60x90")!.ThongSo).CongTrinh;
+            Assert.DoesNotContain(RaSoat(ct).Kq.Muc, m => m.KetLuan == KetLuan.KhongDat);
+            Assert.Contains("bậc chịu lửa II", GhiChuPhongChay.Dong(ct));
         }
 
         [Fact]
@@ -50,7 +81,7 @@ namespace NhaXuong.Tests
             var ma = QuyTacRaSoat.MacDinh().QuyTac.Select(x => x.Ma).ToHashSet();
             var thuMuc = Path.Combine(TimGoc(), "src", "NhaXuong.Core", "RaSoat");
             foreach (var tep in Directory.GetFiles(thuMuc, "*.cs"))
-                foreach (Match m in Regex.Matches(File.ReadAllText(tep), "\"((TN|TH|LC|CT)-\\d\\d)\""))
+                foreach (Match m in Regex.Matches(File.ReadAllText(tep), "\"((TN|TH|LC|CT|PC)-\\d\\d)\""))
                     Assert.True(ma.Contains(m.Groups[1].Value), $"{Path.GetFileName(tep)} dùng mã {m.Groups[1].Value} không có trong ra_soat_tieu_chuan.json");
         }
 
@@ -62,16 +93,27 @@ namespace NhaXuong.Tests
         }
 
         [Fact]
-        public void BangF5_TraTheoHangBacCap_HangC1KhopDongC()
+        public void BangG3_TraTheoKhoiTichMatDoChieuCao()
         {
             var b = QuyTacRaSoat.MacDinh().KhoangCachThoatNanF5;
-            var (tim, gh) = b.Tra("C2", "IV", "S0", 1);
+            // C2, bậc IV, S0, 10 nghìn m³, ≤ 1 người/m² → 100 m (dòng ≤ 15).
+            var (tim, gh, _) = b.Tra("C2", "IV", "S0", 10000);
             Assert.True(tim);
-            Assert.Equal(80, gh);
-            var (tim2, gh2) = b.Tra("E", "II", "S0", 1);
+            Assert.Equal(100, gh);
+            // Nội suy 15 → 30: 22,5 nghìn m³ → (100 + 145) / 2 = 122,5 m.
+            Assert.Equal(122.5, b.Tra("C", "II", "S0", 22500).GiaTri);
+            // ≥ 80 nghìn m³ → 240; mật độ 2 người/m² → 140.
+            Assert.Equal(240, b.Tra("C", "IV", "S0", 81000).GiaTri);
+            Assert.Equal(140, b.Tra("C", "IV", "S0", 81000, 2).GiaTri);
+            // Cao 9 m: +20 % (100 → 120), hạng C trần 240 m.
+            Assert.Equal(120, b.Tra("C", "IV", "S0", 10000, 1, 9).GiaTri);
+            Assert.Equal(240, b.Tra("C", "IV", "S0", 81000, 1, 9).GiaTri);
+            // Hạng E, D: không hạn chế.
+            var (tim2, gh2, _) = b.Tra("E", "II", "S0", 50000);
             Assert.True(tim2);
-            Assert.Null(gh2); // không hạn chế
-            Assert.False(b.Tra("C", "V", "S0", 1).TimThay);
+            Assert.Null(gh2);
+            Assert.Null(b.Tra("D", "IV", "S0", 50000).GiaTri);
+            Assert.False(b.Tra("C", "V", "S0", 10000).TimThay);
         }
 
         // ───────────── 3 mẫu ─────────────

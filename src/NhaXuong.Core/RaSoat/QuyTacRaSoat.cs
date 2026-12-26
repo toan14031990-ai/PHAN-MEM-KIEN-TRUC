@@ -45,32 +45,73 @@ namespace NhaXuong.Core.RaSoat
         public string Nguon { get; set; } = "";
     }
 
-    /// <summary>Một dòng bảng khoảng cách thoát nạn nhà F5 (m); null = không hạn chế.</summary>
-    public sealed class DongKhoangCachF5
-    {
-        public List<string> Hang { get; set; } = new();
-        public List<string> BacChiuLua { get; set; } = new();
-        public List<string> CapKetCau { get; set; } = new();
-        public double? MotTang { get; set; }
-        public double? HaiTang { get; set; }
-        public double? BaTangTroLen { get; set; }
-    }
-
     public sealed class BangKhoangCachF5
     {
         public TrangThaiDoiChieu TrangThai { get; set; } = TrangThaiDoiChieu.CanDoiChieu;
         public string Nguon { get; set; } = "";
         public List<DongKhoangCachF5> Bang { get; set; } = new();
+        /// <summary>Hệ số tăng theo chiều cao gian phòng (G.1.3.3): [cao tới (m), hệ số]; vượt mốc cuối lấy hệ số cuối.</summary>
+        public List<double[]> TangTheoChieuCao { get; set; } = new() { new[] { 6.0, 1.0 }, new[] { 12.0, 1.2 }, new[] { 18.0, 1.3 }, new[] { 24.0, 1.4 } };
+        /// <summary>Trần sau khi tăng theo chiều cao (G.1.3.3): hạng A, B ≤ 140 m; hạng C ≤ 240 m.</summary>
+        public double TranHangAB { get; set; } = 140;
+        public double TranHangC { get; set; } = 240;
 
-        /// <summary>Tra giới hạn (m). Trả về (tìm thấy, giá trị; null = không hạn chế). Hạng "C1…C4" khớp dòng ghi "C" và ngược lại.</summary>
-        public (bool TimThay, double? GiaTri) Tra(string hang, string bac, string cap, int soTang)
+        static bool Khop(List<string> ds, string v) => ds.Any(x => string.Equals(x, v, StringComparison.OrdinalIgnoreCase));
+
+        /// <summary>
+        /// Tra Bảng G.3 QCVN 06:2022 (khoảng cách từ chỗ làm việc xa nhất tới lối ra thoát nạn gần nhất, nhà sản xuất), m.
+        /// khoiTich: khối tích gian phòng, m³ (nội suy tuyến tính giữa các mốc, G.1.3.2); matDo: mật độ dòng người, người/m²;
+        /// caoPhong: chiều cao gian phòng, m (tăng theo G.1.3.3). Trả về (tìm thấy, giá trị; null = không hạn chế, mô tả cách tra).
+        /// </summary>
+        public (bool TimThay, double? GiaTri, string MoTa) Tra(string hang, string bac, string cap, double khoiTich, double matDo = 1, double caoPhong = 6)
         {
-            static bool Khop(List<string> ds, string v) => ds.Any(x => string.Equals(x, v, StringComparison.OrdinalIgnoreCase));
-            string hangGoc = hang.StartsWith("C", StringComparison.OrdinalIgnoreCase) ? "C" : hang;
-            var d = Bang.FirstOrDefault(x => (Khop(x.Hang, hang) || Khop(x.Hang, hangGoc)) && Khop(x.BacChiuLua, bac) && Khop(x.CapKetCau, cap));
-            if (d == null) return (false, null);
-            return (true, soTang <= 1 ? d.MotTang : soTang == 2 ? d.HaiTang : d.BaTangTroLen);
+            var ds = Bang.Where(x => Khop(x.Hang, hang) && Khop(x.BacChiuLua, bac) && Khop(x.CapKetCau, cap)).ToList();
+            if (ds.Count == 0 || matDo > 5) return (false, null, "");
+            int cot = matDo <= 1 ? 0 : matDo <= 3 ? 1 : 2;
+            string cotMoTa = cot == 0 ? "mật độ ≤ 1 người/m²" : cot == 1 ? "mật độ 1–3 người/m²" : "mật độ 3–5 người/m²";
+            double? Gt(DongKhoangCachF5 d) => d.KhongHanChe ? null : cot == 0 ? d.MatDo1 : cot == 1 ? d.MatDo3 : d.MatDo5;
+            if (ds.Any(d => d.KhongHanChe)) return (true, null, $"hạng {hang}, bậc {bac}, {cap}: không hạn chế");
+            double v = khoiTich / 1000;
+            var coKt = ds.Where(d => d.KhoiTich != null).OrderBy(d => d.KhoiTich).ToList();
+            double gt; string ktMoTa;
+            if (coKt.Count == 0) { gt = Gt(ds[0]) ?? 0; ktMoTa = "không phụ thuộc khối tích"; }
+            else if (v <= coKt[0].KhoiTich!.Value) { gt = Gt(coKt[0]) ?? 0; ktMoTa = $"khối tích {v:0.#} nghìn m³ (≤ {coKt[0].KhoiTich:0})"; }
+            else if (v >= coKt[coKt.Count - 1].KhoiTich!.Value) { gt = Gt(coKt[coKt.Count - 1]) ?? 0; ktMoTa = $"khối tích {v:0.#} nghìn m³ (≥ {coKt[coKt.Count - 1].KhoiTich:0})"; }
+            else
+            {
+                int i = coKt.FindLastIndex(d => d.KhoiTich!.Value <= v);
+                var d0 = coKt[i]; var d1 = coKt[i + 1];
+                double g0 = Gt(d0) ?? 0, g1 = Gt(d1) ?? 0, t = (v - d0.KhoiTich!.Value) / (d1.KhoiTich!.Value - d0.KhoiTich.Value);
+                gt = g0 + (g1 - g0) * t;
+                ktMoTa = $"khối tích {v:0.#} nghìn m³ (nội suy {d0.KhoiTich:0}–{d1.KhoiTich:0})";
+            }
+            if (gt <= 0) return (false, null, "");
+            double heSo = 1;
+            foreach (var m in TangTheoChieuCao) { heSo = m[1]; if (caoPhong <= m[0] + 1e-9) break; }
+            string caoMoTa = "";
+            if (heSo > 1)
+            {
+                double tran = hang.StartsWith("A", StringComparison.OrdinalIgnoreCase) || hang.StartsWith("B", StringComparison.OrdinalIgnoreCase) ? TranHangAB : TranHangC;
+                double g2 = gt * heSo;
+                if (g2 > tran) g2 = Math.Max(gt, tran);
+                caoMoTa = $", phòng cao {caoPhong:0.#} m tăng {heSo * 100 - 100:0} % (G.1.3.3)";
+                gt = g2;
+            }
+            return (true, Math.Round(gt, 1), $"hạng {hang}, bậc {bac}, {cap}, {ktMoTa}, {cotMoTa}{caoMoTa}");
         }
+    }
+
+    /// <summary>Một dòng Bảng G.3 QCVN 06:2022 (m). KhoiTich: mốc khối tích gian phòng, nghìn m³ (null = không phụ thuộc).</summary>
+    public sealed class DongKhoangCachF5
+    {
+        public List<string> Hang { get; set; } = new();
+        public List<string> BacChiuLua { get; set; } = new();
+        public List<string> CapKetCau { get; set; } = new();
+        public double? KhoiTich { get; set; }
+        public bool KhongHanChe { get; set; }
+        public double? MatDo1 { get; set; }
+        public double? MatDo3 { get; set; }
+        public double? MatDo5 { get; set; }
     }
 
     /// <summary>Bảng quy tắc rà soát theo tiêu chuẩn (mốc 12), đọc từ ra_soat_tieu_chuan.json nhúng sẵn hoặc tệp riêng (--quy-tac-ra-soat).</summary>
@@ -88,6 +129,7 @@ namespace NhaXuong.Core.RaSoat
         public double OLuoi { get; set; } = 250;
         public List<QuyTacMuc> QuyTac { get; set; } = new();
         public BangKhoangCachF5 KhoangCachThoatNanF5 { get; set; } = new();
+        public BangKhoangChay KhoangChayF5 { get; set; } = new();
         /// <summary>Nhóm giới hạn thang mốc 4 (VanPhong / CongNghiep / DocDung) → loại thang thoát nạn (ThoatNan / ChoLamViecDonLe / DocDung).</summary>
         public Dictionary<string, string> NhomThang { get; set; } = new();
 

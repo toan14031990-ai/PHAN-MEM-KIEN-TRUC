@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Globalization;
 using System.Linq;
@@ -415,12 +415,30 @@ namespace NhaXuong.Structural.Etabs
             int a = NutCua(p.A), b = NutCua(p.B);
             if (a == b) return;
             string td = TietDien(p.Td, p.Td.E * 1000, $"mô hình kết cấu: {p.Nhom}");
+            // ETABS không cho hai thanh chung cả hai nút (FrameObj.AddByPoint trả lỗi; chạy thử 14/12/2026: xà gồ biên và thanh chống ống
+            // cùng gắn vào hai nút đỉnh cột). Cấu kiện dọc nhà khớp hai đầu, không mang tải → giữ một thanh: thanh khung giữ nguyên,
+            // hai cấu kiện dọc nhà thì giữ tiết diện diện tích lớn hơn.
+            var trung = _m.Thanh.FirstOrDefault(t => (t.NutI == a && t.NutJ == b) || (t.NutI == b && t.NutJ == a));
+            if (trung != null)
+            {
+                string bo = $"{p.Nhom} {p.MaKc} ({td})";
+                if (_phuNhom.Contains(trung.Nhom) && DienTich(td) > DienTich(trung.TietDien))
+                {
+                    bo = $"{trung.Nhom} {trung.MaKc} ({trung.TietDien})";
+                    trung.TietDien = td; trung.Nhom = p.Nhom; trung.MaKc = p.MaKc; trung.Goc = p.XoayTrucManh ? 90 : 0;
+                }
+                _m.CanhBao.Add($"Thanh {bo} trùng hai nút với thanh khác – ETABS không nhận hai thanh chung hai nút, bỏ thanh này (giữ thanh diện tích lớn hơn).");
+                return;
+            }
             _m.Thanh.Add(new ThanhE
             {
                 Id = _m.Thanh.Count, NutI = a, NutJ = b, TietDien = td, Nhom = p.Nhom, MaKc = p.MaKc, Goc = p.XoayTrucManh ? 90 : 0,
                 M2I = true, M3I = true, M2J = true, M3J = true, TI = true,
             });
         }
+
+        private static readonly HashSet<string> _phuNhom = new() { "DamCauTruc", "XaGoMai", "XaGoTuong", "ThanhChong", "GiangMai", "GiangCot", "DamDocVanPhong" };
+        private double DienTich(string ten) => _m.TietDien.FirstOrDefault(t => t.Ten == ten)?.A ?? 0;
 
         // ─────────────────────────────────────────── tải, tổ hợp ───────────────────────────────────────────
 

@@ -18,7 +18,7 @@ namespace NhaXuong.Core.QuyTac
         private readonly List<KheNhietDinhVi> _khe;
         private readonly QuyTacThietKe _qt;
         private readonly QuyTacKienTruc _q;
-        private readonly DanhSachThongBao _tb;
+        private DanhSachThongBao _tb;
         private readonly KienTruc _kt;
         private readonly MoHinhKienTruc _kq = new();
         private readonly double L, B, bc;
@@ -56,25 +56,40 @@ namespace NhaXuong.Core.QuyTac
             var vp = _ct.KhoiVanPhong;
             if (vp != null)
             {
-                var a = _l.Tim(vp.TuTrucNgang)!; var b = _l.Tim(vp.DenTrucNgang)!; var c = _l.Tim(vp.TuTrucDoc)!; var d = _l.Tim(vp.DenTrucDoc)!;
-                _kq.VanPhong = (a.ToaDo, c.ToaDo, b.ToaDo, d.ToaDo);
+                _kq.VungVanPhong = VungVanPhong.Tinh(_ct, _l, _qt);
+                if (_kq.VungVanPhong == null) vp = null;
+                else _kq.VanPhong = _kq.VungVanPhong.Hop;
             }
             DungTuongBao();
             DungVachNgan();
+            DungKhuVeSinh();
+            DungNhieuTangTruocCua();
+            DungVanPhongTang();
+            if (!_dungThu) DungVeSinhTheoNguoi();
+            else foreach (var k in _khuThu) { _kq.KhuVeSinh.Add(k); _khuWc.Add((k.X0, k.Y0, k.X1, k.Y1)); }
             if (vp != null) DungVanPhong(vp);
             DatCuaKhaiBao();
             bool tuDong = _kt.TuDongBoTriCua ?? _kt.Cua.Count == 0;
             if (tuDong) TuDongBoTriCua();
+            LapCuaSoNhieuTang();
+            ThongGioWc();
+            ChieuSangBuongThang();
             DungMai();
+            CaoTuongThuHoi();
             DatCuaTroi();
             if (vp != null) DatCuaVanPhong(vp);
+            ApKieuCua();
+            ApSuaTayCua();
             GanMaCua();
             KiemTraCua();
+            KiemTraCuaVuotTuong();
             DungNen();
-            DungKyHieu();
             DungOpTrangTri();
             TinhDienTichPhong();
+            BoTriThietBiVeSinh();
             DungCauThang();
+            DungThangNhieuTang();
+            DungKyHieu(); // sau cùng: đường cắt chọn theo chỗ thang, cửa cuốn
         }
 
         // ───────────────────────────── tường bao ─────────────────────────────
@@ -85,6 +100,13 @@ namespace NhaXuong.Core.QuyTac
         {
             if (!_kq.VanPhong.HasValue) return null;
             var (x0, y0, x1, y1) = _kq.VanPhong.Value;
+            if (_kq.VungVanPhong is { NgoaiXuong: true } v)
+            {
+                // Ngoài xưởng: chỉ mặt ghép có đoạn văn phòng áp vào.
+                if (m.TheoX && ((v.ChungDuoi && Math.Abs(y0 - m.ToaDoTruc) < 1) || (v.ChungTren && Math.Abs(y1 - m.ToaDoTruc) < 1))) return (x0, x1);
+                if (!m.TheoX && ((v.ChungTrai && Math.Abs(x0 - m.ToaDoTruc) < 1) || (v.ChungPhai && Math.Abs(x1 - m.ToaDoTruc) < 1))) return (y0, y1);
+                return null;
+            }
             if (m.TheoX && (Math.Abs(y0 - m.ToaDoTruc) < 1 || Math.Abs(y1 - m.ToaDoTruc) < 1)) return (x0, x1);
             if (!m.TheoX && (Math.Abs(x0 - m.ToaDoTruc) < 1 || Math.Abs(x1 - m.ToaDoTruc) < 1)) return (y0, y1);
             return null;
@@ -96,6 +118,14 @@ namespace NhaXuong.Core.QuyTac
         private void DungTuongBao()
         {
             var macDinh = new TuongBaoKhaiBao { PhanXay = _q.TuongBaoMacDinh.PhanXay, PhanTren = _q.TuongBaoMacDinh.PhanTren };
+            var chung = CaoTuong;
+            if (chung.DayTuongBao is double dayBao && dayBao > 0)
+                macDinh.PhanXay = new TuongXayKhaiBao { Cao = macDinh.PhanXay.Cao, Day = dayBao, VatLieu = macDinh.PhanXay.VatLieu, MaMau = macDinh.PhanXay.MaMau };
+            if (chung.TamTuongBao != null || chung.DayTamTuongBao != null)
+            {
+                var cu = macDinh.PhanTren; var loai = chung.TamTuongBao ?? cu.Loai;
+                macDinh.PhanTren = new TamBaoCheKhaiBao { Loai = loai, Day = chung.DayTamTuongBao ?? (loai == cu.Loai ? cu.Day : TamBaoCheKhaiBao.DayMacDinh(loai)), MaMau = cu.MaMau };
+            }
             // Chiều dày mặc định không vượt khoảng mép ngoài bao che đến trục, để tường không lấn vào cột.
             if (bc >= 100 && macDinh.PhanXay.Day > bc)
                 macDinh.PhanXay = new TuongXayKhaiBao { Cao = macDinh.PhanXay.Cao, Day = bc, VatLieu = macDinh.PhanXay.VatLieu };
@@ -111,6 +141,9 @@ namespace NhaXuong.Core.QuyTac
                 if ((t.PhanXay?.Cao ?? 0) <= 0 && (t.PhanTren == null || t.PhanTren.Loai == LoaiTamBaoChe.Khong))
                     _tb.Loi(p, "Đoạn tường không xây và không có tấm bao che: chọn phanTren.loai hoặc nhập phanXay.cao.");
             }
+
+            if (CaoTuong.TuongBao is double caoBao)
+                macDinh.PhanXay = new TuongXayKhaiBao { Cao = caoBao, Day = macDinh.PhanXay.Day, VatLieu = macDinh.PhanXay.VatLieu, MaMau = macDinh.PhanXay.MaMau };
 
             // Mặt dọc trước (sở hữu góc nhà), sau đó mặt hồi chèn giữa mặt trong của hai mặt dọc.
             foreach (var m in _mat)
@@ -211,7 +244,7 @@ namespace NhaXuong.Core.QuyTac
                 var v = _kt.VachNgan[i];
                 string p = $"kienTruc.vachNgan[{i}]";
                 if (v.Day <= 0) { _tb.Loi(p + ".day", "Chiều dày vách phải lớn hơn 0."); continue; }
-                if (v.Cao <= 0) { _tb.Loi(p + ".cao", "Chiều cao vách phải lớn hơn 0."); continue; }
+                if (v.Cao is <= 0) { _tb.Loi(p + ".cao", "Chiều cao vách phải lớn hơn 0."); continue; }
                 Diem2 a, b; string truc = "";
                 if (!string.IsNullOrEmpty(v.Truc))
                 {
@@ -241,7 +274,7 @@ namespace NhaXuong.Core.QuyTac
                 _kq.Tuong.Add(new TuongDinhVi
                 {
                     Ma = $"VN-{i + 1}", Loai = LoaiTuong.VachNgan, Truc = truc, Dau = a, Cuoi = b, PhapTuyenTrong = (b - a).DonVi.Xoay90,
-                    Day = v.Day, VatLieu = DoiVatLieu(v.VatLieu), CaoXay = v.Cao, Nguon = p,
+                    Day = v.Day, VatLieu = DoiVatLieu(v.VatLieu), Kieu = v.Loai, CaoXay = CaoVach(v, (a + b) * 0.5), Nguon = p, TangTu = Math.Max(1, v.Tang), TangDen = Math.Max(1, v.Tang),
                 });
             }
         }
@@ -282,17 +315,24 @@ namespace NhaXuong.Core.QuyTac
                 .OrderBy(w => Math.Abs(w.KhoangCachPhapTuyen(p))).FirstOrDefault();
 
         private CuaDinhVi TaoCua(LoaiCua loai, double rong, double cao, double? bau, TuongDinhVi w, double sTheGioi, int tang, string nguon, bool tuDong,
-            HuongMoCua huongMo = HuongMoCua.VaoTrong, BanLeCua banLe = BanLeCua.Trai, string? vatLieu = null, Diem2? phapTuyen = null)
+            HuongMoCua huongMo = HuongMoCua.VaoTrong, BanLeCua banLe = BanLeCua.Trai, string? vatLieu = null, Diem2? phapTuyen = null, SoCanhCua? canh = null, ChatLieuCua? chatLieu = null)
         {
             var p = w.Ngang ? new Diem2(sTheGioi, w.Dau.Y) : new Diem2(w.Dau.X, sTheGioi);
             double t = w.ThamSo(p);
+            int? soCanh = CuaDinhVi.LaMoQuay(loai) ? _kt.MauCua.CuaDi.SoCanhBlock : null;
+            if (soCanh != null || !CuaDinhVi.LaMoQuay(loai)) canh = null; // cửa vẽ theo block thì số cánh theo block
+            if (canh == null && loai == LoaiCua.CuaDi2Canh && !(soCanh is int sc0 ? sc0 >= 2 : CuaDinhVi.LaHaiCanh(loai, rong))) { loai = LoaiCua.CuaDi1Canh; vatLieu = vatLieu?.Replace("2 cánh", "1 cánh"); }
             var c = new CuaDinhVi
             {
                 Loai = loai, Rong = rong, Cao = cao, CaoDoBau = bau ?? _q.CaoDoBau(loai), VatLieu = vatLieu ?? _q.VatLieuCua(loai),
                 Tuong = w, T = t, Tam = w.DiemTai(t), Huong = w.Huong, PhapTuyenTrong = phapTuyen ?? w.PhapTuyenTrong, Day = w.Day,
-                HuongMo = huongMo, BanLe = banLe, Tang = tang, Nguon = nguon, TuDong = tuDong,
+                HuongMo = huongMo, BanLe = banLe, Tang = tang, Nguon = nguon, TuDong = tuDong, SoCanhBlock = soCanh,
             };
             c.ViTri = MoTaViTri(c);
+            if (canh is { } n) c.DatSoCanh(n);
+            if (chatLieu != null && c.MoQuay) c.ChatLieu = chatLieu;
+            if (vatLieu == null || canh != null || c.ChatLieu != null) c.GhiLaiVatLieu();
+            if (canh != null) NhacBeRong(c, nguon);
             _kq.Cua.Add(c);
             return c;
         }

@@ -18,10 +18,11 @@ namespace NhaXuong.DuToan.MoHinh.Tests
     {
         public const string Mau1 = "mau1_thep_1nhip_24x72", Mau2 = "mau2_thep_2nhip_2x30x120", Mau3 = "mau3_btct_18x54_van_phong";
 
-        internal static MoHinhDaDung Dung(string ten, int? soThang = null)
+        internal static MoHinhDaDung Dung(string ten, int? soThang = null, LoaiTamBaoChe? tam = null)
         {
             var doc = DocGhiMoHinh.DocTep(Path.Combine(AppContext.BaseDirectory, "mau", ten + ".json"));
             if (soThang != null) doc.CongTrinh!.KhoiVanPhong!.SoThang = soThang;
+            if (tam != null) (doc.CongTrinh!.KienTruc ??= new KienTruc()).ChieuCaoTuong.TamTuongBao = tam;
             var kq = DungMoHinh.Dung(doc.CongTrinh!);
             Assert.True(kq.ThanhCong, string.Join("\n", kq.ThongBao));
             return kq.MoHinh!;
@@ -49,16 +50,16 @@ namespace NhaXuong.DuToan.MoHinh.Tests
         [Fact]
         public void Mau1_XayTuong_KhopTinhTay()
         {
-            // Mặt A: 72,4 × 1,5 − (CT1 4×4 → phần dưới 1,5 m: 4×1,5 = 6) − (CTH1 2 cửa × 1,2×1,5 = 3,6) = 97,2 m² × 0,2 = 19,44 m³.
-            // Mặt B tương tự (CC1 + 2 CTH1) = 19,44; hồi 1, 13: 24 × 1,5 − CC1 4×1,5 = 30 → 6 m³ mỗi mặt.
-            // Vách trục 11: 24 × 3 − CT2 3×2,8 − 2 cột × 0,6 × 3 = 60 → 12 m³. Tổng 62,88 m³.
+            // Mặt A: 72,4 × 1,1 − (CT1 4×4 → phần dưới 1,1 m: 4×1,1 = 4,4) − (CTH1 3 cửa × 1,2×1,1 = 3,96) = 71,28 m² × 0,2 = 14,256 m³.
+            // Mặt B tương tự (CC2 + 3 CTH1) = 14,256; hồi 1, 13: 24 × 1,1 − cửa cuốn 5,4×1,1 (6 m thu cho lọt cột hồi, chừa 100 mỗi bên) = 20,46 → 4,092 m³ mỗi mặt.
+            // Vách trục 11: 24 × 3 − CT2 3×2,8 − 2 cột × 0,6 × 3 = 60 → 12 m³. Tổng 48,696 m³.
             var b = BocKhoiLuongKienTruc.Boc(Dung(Mau1));
             var xay = Dong(b, "Xây tường thẳng gạch rỗng");
-            Assert.Equal(62.88, xay.KhoiLuong, 3);
+            Assert.Equal(48.696, xay.KhoiLuong, 3);
             Assert.Equal("m3", xay.DonVi);
-            Assert.Contains(xay.DienGiai, d => d.GiaTri == 19.44 && d.NoiDung.Contains("trục A"));
-            Assert.Equal(254.4, Dong(b, "Trát tường ngoài").KhoiLuong, 3);   // 97,2 × 2 + 30 × 2
-            Assert.Equal(374.4, Dong(b, "Trát tường trong").KhoiLuong, 3);   // 254,4 + vách 60 × 2
+            Assert.Contains(xay.DienGiai, d => d.GiaTri == 14.256 && d.NoiDung.Contains("trục A"));
+            Assert.Equal(183.48, Dong(b, "Trát tường ngoài").KhoiLuong, 3);   // 71,28 × 2 + 20,46 × 2
+            Assert.Equal(303.48, Dong(b, "Trát tường trong").KhoiLuong, 3);   // 183,48 + vách 60 × 2
         }
 
         [Fact]
@@ -124,8 +125,8 @@ namespace NhaXuong.DuToan.MoHinh.Tests
             Assert.Equal(2, seno.Count);
             Assert.All(seno, d => Assert.Equal(54.84 * 0.9 * 0.22, d.GiaTri, 3));
             Assert.Equal(972 * 0.2, Dong(b, "Bê tông nền").KhoiLuong, 3);     // (54,44 − 0,44) × (18,44 − 0,44)
-            // Ốp WC 4 phòng × (chu vi 16 × 1,8 − cửa 0,75 × 1,8) = 4 × 27,45.
-            Assert.Equal(4 * 27.45, Dong(b, "Ốp gạch").KhoiLuong, 3);
+            // Ốp WC 4 phòng × (chu vi 17 × 1,8 − cửa 0,75 × 1,8) = 4 × 29,25 (WC mặc định 12 m², rộng hơn).
+            Assert.Equal(4 * 29.25, Dong(b, "Ốp gạch").KhoiLuong, 3);
             // Vách văn phòng tự bố trí được bả + sơn (đã bả); phần ốp WC trừ khỏi bả/sơn.
             var ba = Dong(b, "Bả bằng bột bả");
             Assert.Contains(ba.DienGiai, d => d.NoiDung.StartsWith("VP-T1-"));
@@ -256,7 +257,7 @@ namespace NhaXuong.DuToan.MoHinh.Tests
         public void TuDienNguoiDung_ChonMaThayTamTinh()
         {
             var bang = BangTraDinhMuc.MacDinh();
-            var kl = BocKhoiLuongKienTruc.Boc(Dung(Mau1));
+            var kl = BocKhoiLuongKienTruc.Boc(Dung(Mau1, tam: LoaiTamBaoChe.Ton1Lop));
             var moTa = kl.SapXep().First(d => d.MoTa.StartsWith("Lắp dựng vách tôn")).MoTa;
             var td = new System.Collections.Generic.Dictionary<string, string> { [GanMaDinhMuc.KhoaTuDien(moTa)] = "AK.12221" };
             var kq = LapDuToanKienTruc.Lap(kl, new GanMaDinhMuc(bang, td), GiaMau(), DonGiaNcMay.MacDinh(), CauHinhDuToanKt.MacDinh());

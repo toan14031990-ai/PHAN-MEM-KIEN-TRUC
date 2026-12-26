@@ -38,7 +38,7 @@ namespace NhaXuong.Drawing.HoSo
         public void VeBia(ToHoSo t, ToGiay g)
         {
             var to = t.Giay; var tt = _m.CongTrinh.ThongTin;
-            double W = to.RongGiay, H = to.CaoGiay, k = Math.Max(0.5, W / 841);
+            double W = to.RongGiay, H = to.CaoGiay, k = Math.Max(0.5, W / 841); // chữ bìa theo bề rộng tờ
             var le = _c.Le;
             // Khung đôi trang trí
             g.HinhChuNhat("KT-KHUNG", le.Trai + 6 * k, le.Duoi + 6 * k, W - le.Trai - le.Phai - 12 * k, H - le.Duoi - le.Tren - 12 * k);
@@ -46,7 +46,16 @@ namespace NhaXuong.Drawing.HoSo
             double C(double mm) => Math.Max(2.5, mm * k);
             string donVi = string.IsNullOrWhiteSpace(_ch.Bia.DonViTuVan) ? _c.KhungTen.CongTy.Ten : _ch.Bia.DonViTuVan;
             double y = H - le.Tren - 30 * k;
-            g.Chu(donVi.ToUpperInvariant(), xm, y, C(7), CanLe.GiuaDuoi, "NX_TIEUDE", VaiTroChu.TieuDe);
+            bool logoNt = _c.KhungTen.CongTy.VeLogoNt && string.IsNullOrWhiteSpace(_ch.Bia.DonViTuVan);
+            if (logoNt)
+            {
+                double hl = 24 * k;
+                g.VeLogoNt("KT-KHUNGTEN", xm - hl * LogoNt.TyLe / 2, y - hl + C(7), hl);
+                y -= hl - C(7) + 5 * k;
+                g.Chu(_c.KhungTen.CongTy.DongDienThoai, xm, y, C(5), CanLe.GiuaTren, "NX_TIEUDE", VaiTroChu.TieuDe);
+                y -= C(5) + 4 * k;
+            }
+            else g.Chu(donVi.ToUpperInvariant(), xm, y, C(7), CanLe.GiuaDuoi, "NX_TIEUDE", VaiTroChu.TieuDe);
             y -= C(7) + 4 * k;
             string dc = string.Join(" – ", new[] { _c.KhungTen.CongTy.DiaChi, _c.KhungTen.CongTy.ChungChi }.Where(s => !string.IsNullOrWhiteSpace(s)));
             if (dc.Length > 0) g.Chu(dc, xm, y, C(3.5), CanLe.GiuaTren, vaiTro: VaiTroChu.TieuDe);
@@ -138,7 +147,7 @@ namespace NhaXuong.Drawing.HoSo
                     Ve = (g, to, x, y) =>
                     {
                         double h = g.VeBang(tieuDe, x, y - 6, CotDanhMuc, hang, true, 8);
-                        if (cuoi && coTongKet) g.Chu($"Tổng cộng {soTo} tờ (không kể bìa), khổ {kho}.", x, y - h - 2, 2.5, CanLe.TraiTren, vaiTro: VaiTroChu.Bang);
+                        if (cuoi && coTongKet) g.Chu($"Tổng cộng {soTo} tờ (không kể bìa), khổ {kho}.", x, y - h - 2, _c.Co(2.5), CanLe.TraiTren, vaiTro: VaiTroChu.Bang);
                     },
                 });
                 if (ds.Count == 0) break;
@@ -157,7 +166,9 @@ namespace NhaXuong.Drawing.HoSo
             // 1. Ghi chú chung: các đoạn đánh số.
             double wGc = Math.Min(230, rongToiDa);
             var cotGc = new[] { new CotBang(10, true), new CotBang(wGc - 10) };
-            var hangGc = _ch.GhiChuChung.NoiDung.Select((s, i) => new[] { (i + 1).ToString(CultureInfo.InvariantCulture), s }).ToList();
+            var noiDung = _ch.GhiChuChung.NoiDung.ToList();
+            if (noiDung.Count > 0 && Core.RaSoat.GhiChuPhongChay.Dong(_m.CongTrinh) is { } pccc) noiDung.Insert(noiDung.Count - 1, pccc);
+            var hangGc = noiDung.Select((s, i) => new[] { (i + 1).ToString(CultureInfo.InvariantCulture), s }).ToList();
             if (hangGc.Count > 0)
                 kq.Add(new KhoiGiay { Rong = wGc, Cao = tam.DoCaoBang(cotGc, hangGc, 7), Ve = (g, to, x, y) => g.VeBang("GHI CHÚ CHUNG", x, y - 6, cotGc, hangGc, false, 7) });
 
@@ -215,14 +226,15 @@ namespace NhaXuong.Drawing.HoSo
                 if (!string.IsNullOrWhiteSpace(w.MaMauXay) || !string.IsNullOrWhiteSpace(w.MaMauTren)) mo += $"; màu {string.Join(" / ", new[] { w.MaMauXay, w.MaMauTren }.Where(s => !string.IsNullOrWhiteSpace(s)))}";
                 ds.Add(new[] { "Tường bao " + (truc.Count > 0 && truc.Count <= 4 ? "trục " + string.Join(", ", truc) : ""), mo });
             }
-            foreach (var g in kt.Tuong.Where(w => w.Loai != LoaiTuong.BaoChe).GroupBy(w => (w.Loai, w.VatLieu, w.Day)))
-                ds.Add(new[] { g.Key.Loai == LoaiTuong.VanPhong ? "Tường văn phòng" : "Vách ngăn", $"{MatBangKienTruc.TenVatLieu(g.Key.VatLieu)} dày {g.Key.Day:0} mm" });
+            foreach (var g in kt.Tuong.Where(w => w.Loai != LoaiTuong.BaoChe).GroupBy(w => (w.TenLoai, w.VatLieu, w.Day)))
+                ds.Add(new[] { g.Key.TenLoai, $"{MatBangKienTruc.TenVatLieu(g.Key.VatLieu)} dày {g.Key.Day:0} mm, cao {string.Join(" / ", g.OrderBy(w => w.CaoXay).Select(w => w.CaoChu + (w.ToiMai ? "" : " mm")).Distinct())}" });
             if (mai.LopMai.Count > 0) ds.Add(new[] { $"Mái (dốc {So(mai.DoDoc)}%)", string.Join("; ", mai.LopMai) });
             if (mai.TamLaySang.Count > 0 && mai.VatLieuTamLaySang != "") ds.Add(new[] { "Tấm lấy sáng", $"{mai.VatLieuTamLaySang}, tỷ lệ {So(mai.TyLeLaySangThucTe, "0.#")}% diện tích mái" });
             if (mai.MangXoi.Count > 0)
             {
-                foreach (var g in mai.MangXoi.GroupBy(x => (x.Rong, x.Sau, x.VatLieu)))
-                    ds.Add(new[] { "Máng xối " + string.Join(", ", g.Select(x => x.Ma).Distinct()), $"{g.Key.VatLieu} {g.Key.Rong:0} × {g.Key.Sau:0} mm" });
+                foreach (var g in mai.MangXoi.GroupBy(x => (x.Rong, x.Sau, x.SauTuong, x.VatLieu)))
+                    ds.Add(new[] { "Máng xối " + string.Join(", ", g.Select(x => x.Ma).Distinct()), $"{g.Key.VatLieu} {g.Key.Rong:0} × {g.Key.Sau:0} mm" + (g.Key.SauTuong > 0 ? $", thành phía tường chắn {g.Key.SauTuong:0} mm" : "") });
+                if (mai.ChanMai is { } cm) ds.Add(new[] { "Tường chắn mái", $"{MatBangKienTruc.TenTam(cm.LoaiTam)} dày {So(cm.DayTam)} mm, đỉnh cao hơn đỉnh cột {cm.Cao:0} mm, trụ thép {cm.Tru.Ten}, đỉnh úp tôn" });
                 var ong = mai.Ong;
                 if (ong.Count > 0) ds.Add(new[] { "Ống thoát nước mưa", string.Join("; ", ong.GroupBy(o => o.DuongKinh).Select(gr => $"{gr.Count()} ống D{gr.Key:0}")) });
             }
@@ -247,6 +259,7 @@ namespace NhaXuong.Drawing.HoSo
                 {
                     g.Duong("KT-TRUC", x - w / 2 + 3, y, x + w / 2 - 3 - 2 * r, y);
                     to.Them(new DuongTron("KT-DAUTRUC", new Diem(x + w / 2 - 3 - r, y), r));
+                    to.Them(new DuongTron("KT-DAUTRUC-TRONG", new Diem(x + w / 2 - 3 - r, y), _c.DauTruc.BanKinhTrong));
                     g.Chu("A", x + w / 2 - 3 - r, y, _c.CoChu.DauTruc, CanLe.Giua, vaiTro: VaiTroChu.DauTruc, lop: "KT-DAUTRUC");
                 }),
                 new("Cao độ (m), so với cốt ±0.000 nền hoàn thiện", (g, to, x, y, w, h) =>
@@ -254,7 +267,7 @@ namespace NhaXuong.Drawing.HoSo
                     double x0 = x - 12;
                     to.Them(new DaTuyen("KT-COTCAO", new[] { new Diem(x0, y - 2), new Diem(x0 - 1.6, y + 0.8), new Diem(x0 + 1.6, y + 0.8) }, true));
                     g.Duong("KT-COTCAO", x0 - 1.6, y + 0.8, x0 + 20, y + 0.8);
-                    g.Chu("+0.000", x0 + 3, y + 1.6, 2.5, CanLe.TraiDuoi, lop: "KT-COTCAO");
+                    g.Chu("+0.000", x0 + 3, y + 1.6, _c.Co(2.5), CanLe.TraiDuoi, lop: "KT-COTCAO");
                 }),
                 new("Cốt cao độ trên mặt bằng (m)", (g, to, x, y, w, h) =>
                 {
@@ -267,24 +280,24 @@ namespace NhaXuong.Drawing.HoSo
                         to.Them(new ToMau("KT-COTCAO", bien, MauToMau.Dac));
                     }
                     g.Duong("KT-COTCAO", x0 - r, y, x0 + 18, y);
-                    g.Chu("±0.000", x0 + r + 0.5, y + 0.6, 2.5, CanLe.TraiDuoi, lop: "KT-COTCAO");
+                    g.Chu("±0.000", x0 + r + 0.5, y + 0.6, _c.Co(2.5), CanLe.TraiDuoi, lop: "KT-COTCAO");
                 }),
                 new("Ký hiệu mặt cắt (số mặt cắt, hướng nhìn)", (g, to, x, y, w, h) =>
                 {
                     g.Duong("KT-KYHIEU", x - 14, y - 3, x - 14, y + 3); g.Duong("KT-KYHIEU", x - 14, y + 3, x - 8, y + 3);
                     to.Them(new DaTuyen("KT-KYHIEU", new[] { new Diem(x - 8, y + 4.2), new Diem(x - 5.5, y + 3), new Diem(x - 8, y + 1.8) }, true));
-                    g.Chu("1", x - 16, y - 2, 3.0, CanLe.PhaiGiua, "NX_TIEUDE", lop: "KT-KYHIEU");
+                    g.Chu("1", x - 16, y - 2, _c.Co(3.0), CanLe.PhaiGiua, "NX_TIEUDE", lop: "KT-KYHIEU");
                     g.Duong("KT-KYHIEU", x + 14, y - 3, x + 14, y + 3); g.Duong("KT-KYHIEU", x + 14, y + 3, x + 8, y + 3);
                     to.Them(new DaTuyen("KT-KYHIEU", new[] { new Diem(x + 8, y + 4.2), new Diem(x + 5.5, y + 3), new Diem(x + 8, y + 1.8) }, true));
-                    g.Chu("1", x + 16, y - 2, 3.0, CanLe.TraiGiua, "NX_TIEUDE", lop: "KT-KYHIEU");
+                    g.Chu("1", x + 16, y - 2, _c.Co(3.0), CanLe.TraiGiua, "NX_TIEUDE", lop: "KT-KYHIEU");
                 }),
                 new("Ký hiệu chi tiết: số chi tiết / tờ thể hiện", (g, to, x, y, w, h) =>
                 {
-                    double rr = 3.5;
+                    double rr = _c.HeSoGiay == 1 ? 3.5 : 4.5, dc = 0.46 * rr;
                     to.Them(new DuongTron("KT-CHITIET", new Diem(x, y), rr));
                     g.Duong("KT-CHITIET", x - rr, y, x + rr, y);
-                    g.Chu("1", x, y + 1.6, 2.2, CanLe.Giua, "NX_TIEUDE", lop: "KT-CHITIET");
-                    g.Chu("--", x, y - 1.6, 1.8, CanLe.Giua, lop: "KT-CHITIET");
+                    g.Chu("1", x, y + dc, _c.Co(2.2), CanLe.Giua, "NX_TIEUDE", lop: "KT-CHITIET");
+                    g.Chu("--", x, y - dc, _c.Co(1.8), CanLe.Giua, lop: "KT-CHITIET");
                 }),
                 new("Mã cửa (xem thống kê và chi tiết cửa)", (g, to, x, y, w, h) => g.Chu("C1", x, y, _c.CoChu.MaCua, CanLe.Giua, "NX_TIEUDE", lop: MatBangKienTruc.LopMaCua)),
                 new("Hướng Bắc", (g, to, x, y, w, h) =>
@@ -292,7 +305,7 @@ namespace NhaXuong.Drawing.HoSo
                     double rr = 4;
                     to.Them(new DuongTron("KT-KYHIEU", new Diem(x - 4, y), rr));
                     to.Them(new ToMau("KT-KYHIEU", new[] { new Diem(x - 4, y + rr), new Diem(x - 4 - 1.8, y - 2.4), new Diem(x - 4, y - 1.2) }, MauToMau.Dac));
-                    g.Chu("BẮC", x + 2, y, 2.2, CanLe.TraiGiua, "NX_TIEUDE", lop: "KT-KYHIEU");
+                    g.Chu("BẮC", x + 2, y, _c.Co(2.2), CanLe.TraiGiua, "NX_TIEUDE", lop: "KT-KYHIEU");
                 }),
                 new("Đường kích thước (mm)", (g, to, x, y, w, h) =>
                 {

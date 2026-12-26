@@ -14,6 +14,7 @@ using NhaXuong.Drawing.CauHinh;
 using NhaXuong.Drawing.TrungGian;
 using NhaXuong.GiaoDien;
 using NhaXuong.UngDung;
+using NhaXuong.Core;
 using AcApp = Autodesk.AutoCAD.ApplicationServices.Application;
 
 [assembly: ExtensionApplication(typeof(NhaXuong.AutoCAD.UngDungNhaXuong))]
@@ -43,11 +44,24 @@ namespace NhaXuong.AutoCAD
 
         public void Initialize()
         {
+            // Block cửa của người dùng ở tệp DWG: để chính AutoCAD đọc và đổi sang DXF tạm cho bộ đo block.
+            NhaXuong.Drawing.CauHinh.DocHinhCad.DoiDwgSangDxf = DoiDwgSangDxf;
+            CapNhatPlugin.BatDau();
             var ed = AcApp.DocumentManager.MdiActiveDocument?.Editor;
-            ed?.WriteMessage("\nNHÀ XƯỞNG đã nạp. Lệnh: NHAXUONG (hộp thoại + vẽ bộ bản vẽ), NHAXUONG_DWG (xuất DWG riêng), NHAXUONG_CHUAN (nạp layer / kiểu chữ / kiểu dim chuẩn).\n");
+            ed?.WriteMessage($"\n{TenPhanMem.Ten} {CapNhatPlugin.PhienBan} đã nạp. Lệnh: NHAXUONG (hộp thoại + vẽ bộ bản vẽ), NHAXUONG_DWG (xuất DWG riêng), NHAXUONG_CHUAN (nạp layer / kiểu chữ / kiểu dim chuẩn), NHAXUONG_TAIKHOAN (tài khoản, đăng xuất), NHAXUONG_CAPNHAT (phiên bản, cập nhật). {TenPhanMem.LienHe}.\n");
         }
 
-        public void Terminate() { }
+        public void Terminate() => CapNhatPlugin.KetThuc();
+
+        private static string DoiDwgSangDxf(string tep)
+        {
+            var ra = Path.Combine(Path.GetTempPath(), "nhaxuong_block_" + Guid.NewGuid().ToString("N") + ".dxf");
+            using var db = new Database(false, true);
+            db.ReadDwgFile(tep, FileShare.ReadWrite, true, null);
+            db.CloseInput(true);
+            db.DxfOut(ra, 16, DwgVersion.AC1027);
+            return ra;
+        }
     }
 
     /// <summary>
@@ -66,7 +80,9 @@ namespace NhaXuong.AutoCAD
         {
             var doc = AcApp.DocumentManager.MdiActiveDocument;
             if (doc == null) return;
+            if (!CongTaiKhoan.ChoPhep(f => AcApp.ShowModalDialog(AcApp.MainWindow.Handle, f, false))) return;
             var ed = doc.Editor;
+            CapNhatPlugin.NhacBanMoi(ed);
             _phuongAn ??= new PhuongAnNhap();
             using (var f = new HopThoaiNhaXuong(_phuongAn, cheDoAutoCad: true, tuyChon: _tuyChon))
             {
@@ -123,7 +139,7 @@ namespace NhaXuong.AutoCAD
             double y = goc.Y;
             foreach (var bo in kq.Bo)
             {
-                var tr = new TrinhPhatVe(be) { GocModel = new Diem(goc.X, y) };
+                var tr = new TrinhPhatVe(be) { GocModel = new Diem(goc.X, y), TenBia = kq.Bo.Count > 1 ? "BIA-" + bo.Ten : "BIA" };
                 tr.PhatHoSo(bo.Bo, kq.Chuan, khoiTao: false, taoLayout: _tuyChon.TaoLayout);
                 y -= TrinhPhatVe.CaoModel(bo.Bo) + 40000;
             }
@@ -164,12 +180,14 @@ namespace NhaXuong.AutoCAD
             ed.WriteMessage("\n   Bản vẽ là hồ sơ hỗ trợ thiết kế: kỹ sư có chứng chỉ kiểm tra và ký.\n");
         }
 
-        /// <summary>NHAXUONG_DWG: hộp thoại như NHAXUONG nhưng ghi mỗi bộ ra một tệp DWG riêng (không đụng bản vẽ đang mở).</summary>
+        /// <summary>NHAXUONG_DWG: hộp thoại như NHAXUONG nhưng ghi mỗi bộ (kiến trúc, kết cấu) ra một tệp DWG đầy đủ riêng (không đụng bản vẽ đang mở).</summary>
         [CommandMethod("NHAXUONG_DWG", CommandFlags.Session)]
         public void XuatDwg()
         {
+            if (!CongTaiKhoan.ChoPhep(f => AcApp.ShowModalDialog(AcApp.MainWindow.Handle, f, false))) return;
             var doc = AcApp.DocumentManager.MdiActiveDocument;
             var ed = doc?.Editor;
+            CapNhatPlugin.NhacBanMoi(ed);
             _phuongAn ??= new PhuongAnNhap();
             using (var f = new HopThoaiNhaXuong(_phuongAn, cheDoAutoCad: false, tuyChon: _tuyChon) { ChuNutVe = "Xuất DWG…" })
                 if (AcApp.ShowModalDialog(AcApp.MainWindow.Handle, f, false) != DialogResult.OK) return;
@@ -177,14 +195,24 @@ namespace NhaXuong.AutoCAD
             if (d.ShowDialog() != DialogResult.OK) return;
             var kq = LapBoBanVe.Lap(_phuongAn.CongTrinh, _tuyChon, s => ed?.WriteMessage("\n  " + s));
             if (!kq.ThanhCong) { ed?.WriteMessage("\n=> Dữ liệu nhập có lỗi, không xuất.\n"); return; }
+            // Mỗi bộ một tệp DWG đầy đủ, mỗi tờ một layout: <tên>_KIEN-TRUC.dwg và <tên>_KET-CAU.dwg.
             foreach (var bo in kq.Bo)
             {
-                string tep = kq.Bo.Count == 1 ? d.FileName : Path.Combine(Path.GetDirectoryName(d.FileName)!, Path.GetFileNameWithoutExtension(d.FileName) + "_" + bo.Ten + ".dwg");
+                string duoi = bo.Ten == "KT" ? "KIEN-TRUC" : bo.Ten == "KC" ? "KET-CAU" : bo.Ten;
+                string tep = kq.Bo.Count == 1 ? d.FileName : Path.Combine(Path.GetDirectoryName(d.FileName)!, Path.GetFileNameWithoutExtension(d.FileName) + "_" + duoi + ".dwg");
                 int n = BoGhiAutoCad.GhiBoHoSo(bo.Bo, kq.Chuan, tep);
                 ed?.WriteMessage($"\n=> Đã ghi {tep} ({n} layout).");
             }
             ed?.WriteMessage("\n");
         }
+
+        /// <summary>NHAXUONG_TAIKHOAN: xem tài khoản, hạn dùng, đăng xuất.</summary>
+        [CommandMethod("NHAXUONG_TAIKHOAN", CommandFlags.Session)]
+        public void TaiKhoan() => CongTaiKhoan.XemTaiKhoan(f => AcApp.ShowModalDialog(AcApp.MainWindow.Handle, f, false));
+
+        /// <summary>NHAXUONG_CAPNHAT: xem phiên bản đang dùng, hỏi bản mới ngay (bình thường phần mềm tự hỏi khi mở AutoCAD).</summary>
+        [CommandMethod("NHAXUONG_CAPNHAT", CommandFlags.Session)]
+        public void CapNhat() => AcApp.ShowAlertDialog(CapNhatPlugin.KiemTraNgay());
 
         /// <summary>NHAXUONG_CHUAN: chỉ nạp layer, kiểu nét, kiểu chữ, kiểu kích thước theo chuẩn trình bày vào bản vẽ đang mở.</summary>
         [CommandMethod("NHAXUONG_CHUAN", CommandFlags.Modal)]
@@ -192,6 +220,7 @@ namespace NhaXuong.AutoCAD
         {
             var doc = AcApp.DocumentManager.MdiActiveDocument;
             if (doc == null) return;
+            if (!CongTaiKhoan.ChoPhep(f => AcApp.ShowModalDialog(AcApp.MainWindow.Handle, f, false))) return;
             var chuan = LapBoBanVe.DocChuan(_tuyChon);
             using (doc.LockDocument())
             using (var tr = doc.Database.TransactionManager.StartTransaction())
@@ -199,6 +228,7 @@ namespace NhaXuong.AutoCAD
                 var be = new BeMatAutoCad(doc.Database, tr, true) { GiuDinhNghiaCoSan = _tuyChon.GiuDinhNghiaCoSan };
                 be.BatDau(chuan, 1);
                 foreach (var tl in chuan.TyLeUuTien.Prepend(1)) be.KieuKichThuoc(tl);
+                if (chuan.KhoGon.TryGetValue(_tuyChon.KhoGiay, out var gon)) foreach (var tl in gon.TyLe.Prepend(1)) be.KieuKichThuoc(tl, gon.Chu);
                 tr.Commit();
             }
             doc.Editor.WriteMessage($"\n=> Đã nạp {chuan.Layer.Count} layer, {chuan.KieuNet.Count} kiểu nét, {chuan.KieuChu.Count} kiểu chữ, kiểu kích thước {chuan.KichThuoc.Ten} theo tỷ lệ {string.Join(", ", chuan.TyLeUuTien)}.\n");

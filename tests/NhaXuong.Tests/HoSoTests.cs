@@ -78,7 +78,28 @@ namespace NhaXuong.Tests
             Assert.Equal(viTri.OrderBy(x => x), viTri);
             // Mỗi tờ bản vẽ: tỷ lệ in trong bộ 1:50…1:200 (bảng không có tỷ lệ).
             foreach (var t in ds.Where(t => t.Loai == LoaiToHoSo.BanVe))
-                Assert.All(t.CacTyLe, s => Assert.Contains(s, new[] { 10, 20, 25, 50, 100, 150, 200 }));
+                Assert.All(t.CacTyLe, s => Assert.Contains(s, new[] { 5, 10, 20, 25, 50, 100, 150, 200 }));
+        }
+
+        /// <summary>Mặc định: logo NT kèm số điện thoại của anh Toản. Tệp chuẩn có tên đơn vị riêng thì chỉ ghi tên đó.</summary>
+        [Theory]
+        [InlineData("Dung", "", true)]
+        [InlineData("Ngang", "", true)]
+        [InlineData("Dung", "CÔNG TY ABC", false)]
+        public void KhungTen_LogoNtVaSoDienThoai(string kieu, string tenCongTy, bool coLogo)
+        {
+            var ct = DocGhiMoHinh.DocTep(Path.Combine(TroGiup.ThuMucMau, "mau1_thep_1nhip_24x72.json")).CongTrinh!;
+            var c = ChuanBanVe.MacDinh();
+            c.KhungTen.Kieu = kieu;
+            c.KhungTen.CongTy.Ten = tenCongTy;
+            var bo = new XepHoSo(DungMoHinh.Dung(ct).MoHinh!, c, CauHinhHoSo.MacDinh(), null, "01/01/2027").Tao();
+            foreach (var t in bo.ToDanhSo)
+            {
+                var chu = ChuKhungTen(t).ToList();
+                Assert.Equal(coLogo, chu.Contains("SĐT: 0968 914 390"));
+                Assert.Equal(coLogo ? 2 : 0, t.Giay.ThucThe.OfType<ToMau>().Count(m => m.ThuocKhungTen && m.Bien.Count > 4));
+                if (!coLogo) Assert.Contains(tenCongTy, chu);
+            }
         }
 
         [Fact]
@@ -106,13 +127,12 @@ namespace NhaXuong.Tests
         }
 
         [Fact]
-        public void KhoA3_TachHinhLon_ChiTietThangNhieuTo()
+        public void KhoA3_MoiMatBangMotTo_ChiTietThangNhieuTo()
         {
-            var (a1, _, _, _) = Tao("mau1_thep_1nhip_24x72.json");
-            var (bo, _, _, _) = Tao("mau1_thep_1nhip_24x72.json", "A3");
-            Assert.True(bo.To.Count > a1.To.Count);
+            var (bo, _, _, _) = Tao("mau2_thep_2nhip_2x30x120.json", "A3");
             Assert.All(bo.To, t => { Assert.Equal(420, t.Giay.RongGiay); Assert.Equal(297, t.Giay.CaoGiay); });
-            Assert.Contains(bo.To, t => t.Ten.Contains("(PHẦN 1/"));
+            // Mặt bằng, mặt đứng, mặt cắt gọn một tờ (bảng xếp dưới hình, cạnh khung tên), không tách phần.
+            Assert.DoesNotContain(bo.To, t => t.Ten.Contains("(PHẦN "));
             var thang = bo.To.Where(t => t.MaHinh.Contains("CT-THANG-T1")).ToList();
             Assert.True(thang.Count > 1);
             Assert.All(thang, t => Assert.Contains("(TỜ ", t.Ten));

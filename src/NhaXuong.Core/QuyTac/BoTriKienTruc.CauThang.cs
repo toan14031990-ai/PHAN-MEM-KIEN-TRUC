@@ -114,15 +114,17 @@ namespace NhaXuong.Core.QuyTac
             var m = q.MacDinh;
             bool thep = t.VatLieu != VatLieuCauThang.Btct;
             double w = t.RongVe ?? (t.Loai == LoaiCauThang.ThepDocDung ? m.RongVeDocDung : thep ? m.RongVeThep : m.RongVeVanPhong);
-            var lcMd = thep ? m.LanCanThep : m.LanCanVanPhong;
             var lc = t.LanCan;
+            // Mặc định: thang văn phòng BTCT lan can thanh đứng; thang thép và thang trong xưởng lan can thanh ngang theo mẫu. Khai báo kiểu nào lấy số liệu kiểu đó.
+            var kieuLc = lc?.Kieu ?? (thep || !t.TrongOThangVanPhong ? m.LanCanThep.Kieu : m.LanCanVanPhong.Kieu);
+            var lcMd = kieuLc == m.LanCanThep.Kieu ? m.LanCanThep : m.LanCanVanPhong;
             return new CauThangDinhVi
             {
                 Ma = ma, Loai = t.Loai, VatLieu = t.VatLieu, MoTa = t.MoTa ?? "", NhomGioiHan = nhom, Nguon = path,
                 ZChan = z0, ZDinh = z1, SoBac = n, H = h, B = b, RongVe = w,
                 Gieng = t.GiengThang ?? (thep ? m.GiengThep : m.GiengBtct),
                 SauChieuNghi = Math.Max(t.ChieuNghi?.Sau ?? m.SauChieuNghiMin, t.ChieuNghi?.Sau != null ? 0 : w),
-                KieuLanCan = lc?.Kieu ?? lcMd.Kieu, CaoLanCan = lc?.Cao ?? lcMd.Cao, KhoangCachThanh = lc?.KhoangCach ?? lcMd.KhoangCach,
+                KieuLanCan = kieuLc, CaoLanCan = lc?.Cao ?? lcMd.Cao, KhoangCachThanh = lc?.KhoangCach ?? lcMd.KhoangCach,
                 CoThanh = lc?.CoThanh ?? lcMd.CoThanh, VatLieuLanCan = lc?.VatLieu ?? lcMd.VatLieu, TayVin = lc?.TayVin ?? lcMd.TayVin,
                 DaySan = thep ? m.DaySanThep : m.DaySanVanPhong, DayBacThep = q.TietDien.DayBacThep,
             };
@@ -204,7 +206,7 @@ namespace NhaXuong.Core.QuyTac
         }
 
         /// <summary>Xếp vế, chiếu nghỉ, chiếu tới theo hệ cục bộ. <paramref name="Ls"/>, <paramref name="Wt"/>: kích thước ô (null: thang tự do).</summary>
-        private void XepThang(CauThangDinhVi ct, CauThangKhaiBao t, string path, double? Ls, double? Wt)
+        private void XepThang(CauThangDinhVi ct, CauThangKhaiBao t, string path, double? Ls, double? Wt, bool buong = false)
         {
             var g = _q.CauThang.LayGioiHan(ct.NhomGioiHan);
             var m = _q.CauThang.MacDinh;
@@ -262,6 +264,30 @@ namespace NhaXuong.Core.QuyTac
 
             switch (ct.Loai)
             {
+                case LoaiCauThang.HaiVe when !o && t.ChieuNghi?.CaoDo == null && (int)Math.Ceiling(n / 2.0) > g.SoBacVeMax:
+                {
+                    // Tầng cao: thang gấp khúc nhiều đợt trong cùng buồng (vế chạy đi – chạy về, chiếu nghỉ hai đầu), số vế chẵn tự tính
+                    // để mỗi vế ≤ số bậc tối đa; vế đầu nhận phần dư (ngắn hơn), các vế sau bằng nhau.
+                    int k = Math.Max(2, TinhBacThang.SoVeToiThieu(n, h, g.SoBacVeMax, g.CaoVeMax));
+                    if (k % 2 == 1) k++;
+                    int q = (int)Math.Ceiling(n / (double)k), n1 = n - (k - 1) * q;
+                    while (n1 < 2 && q > 1) { q--; n1 = n - (k - 1) * q; if (q > g.SoBacVeMax) { k += 2; q = (int)Math.Ceiling(n / (double)k); n1 = n - (k - 1) * q; } }
+                    double R = (q - 1) * b, R1 = (n1 - 1) * b, Ln = ct.SauChieuNghi, W = 2 * w + gi;
+                    double z = ct.ZChan;
+                    ct.Ve.Add(Ve(R - R1, 1, 0, w, n1, z)); z += n1 * h;
+                    for (int i = 1; i < k; i++)
+                    {
+                        if (i % 2 == 1) { ct.ChieuNghi.Add(CN(R, R + Ln, 0, W, z)); ct.Ve.Add(Ve(R, -1, w + gi, W, q, z)); }
+                        else { ct.ChieuNghi.Add(CN(buong ? -Lt : -Ln, 0, 0, W, z)); ct.Ve.Add(Ve(0, 1, 0, w, q, z)); }
+                        z += q * h;
+                    }
+                    ct.SDauVao = R - R1;
+                    ct.ChieuNghi.Add(CN(-Lt, 0, buong ? 0 : w + gi, W, ct.ZDinh, true));
+                    LC(false, (R - R1, w - e), (R + e, w - e), (R + e, w + gi + e), (0, w + gi + e));
+                    if (!buong) LC(false, (R - R1, e), (R + Ln - e, e), (R + Ln - e, W - e), (-Lt, W - e));
+                    _tb.ThongTin(path, $"Thang {ct.Ma}: tầng cao {DinhDang.Mm(ct.ZDinh - ct.ZChan)} → tự chia {k} vế gấp khúc ({n1} + {k - 1} × {q} bậc), {k - 1} chiếu nghỉ, mỗi vế ≤ {g.SoBacVeMax} bậc.");
+                    break;
+                }
                 case LoaiCauThang.HaiVe:
                 {
                     var chia = t.ChieuNghi?.CaoDo is double zcn ? new List<int> { (int)Math.Round((zcn - ct.ZChan) / h), 0 } : TinhBacThang.ChiaVe(n, 2);
@@ -278,11 +304,11 @@ namespace NhaXuong.Core.QuyTac
                     ct.Ve.Add(Ve(sL, -1, w + gi, W, n2, zCn));
                     ct.SDauVao = s1;
                     if (o) ct.ChieuNghi.Add(CN(Math.Min(0, sArr), sArr, 0, W, ct.ZDinh, true));
-                    else ct.ChieuNghi.Add(CN(sArr - Lt, sArr, w + gi, W, ct.ZDinh, true));
+                    else ct.ChieuNghi.Add(CN(sArr - Lt, sArr, buong ? 0 : w + gi, W, ct.ZDinh, true));
                     // Lan can giếng thang (và mép lỗ sàn tầng trên); thang tự do thêm lan can phía ngoài.
                     LC(false, (s1, w - e), (sL + e, w - e), (sL + e, w + gi + e), (sArr, w + gi + e));
                     if (o) LC(true, (sArr, w + gi + e), (sArr - e, w + gi + e), (sArr - e, e));
-                    else
+                    else if (!buong)
                     {
                         LC(false, (s1, e), (sL + Ln - e, e), (sL + Ln - e, W - e), (sArr - Lt, W - e));
                         LC(false, (sArr, w + gi + e), (sArr - Lt, w + gi + e));
@@ -292,6 +318,7 @@ namespace NhaXuong.Core.QuyTac
                 case LoaiCauThang.BaVeChuU:
                 {
                     int nB = Math.Max(3, (int)Math.Round(n * 0.2));
+                    nB = Math.Max(nB, n - 2 * g.SoBacVeMax);   // vế đầu và vế cuối không vượt số bậc tối đa
                     if (o) nB = Math.Max(2, Math.Min(nB, (int)Math.Floor((Wt!.Value - 2 * w) / b) + 1));
                     var ac = TinhBacThang.ChiaVe(n - nB, 2);
                     int nA = ac[0], nC = ac[1];
@@ -456,8 +483,9 @@ namespace NhaXuong.Core.QuyTac
                 $"chiều cao thông thuỷ qua thang chỉ còn {tt}, nhỏ hơn {S(g.ThongThuyMin)} mm.");
             Them("Chiều cao lan can", S(ct.CaoLanCan) + " mm", "≥ " + S(g.LanCanCaoMin) + " mm", ct.CaoLanCan >= g.LanCanCaoMin - 1e-6, ".lanCan.cao",
                 $"lan can cao {S(ct.CaoLanCan)} mm thấp hơn {S(g.LanCanCaoMin)} mm.");
-            Them(ct.KieuLanCan == KieuLanCan.ThanhDung ? "Khe hở thanh đứng" : "Khe hở thanh ngang", S(ct.KheHoLanCan) + " mm", "≤ " + S(g.KheHoMax) + " mm", ct.KheHoLanCan <= g.KheHoMax + 1e-6, ".lanCan.khoangCach",
-                $"khe hở lan can {S(ct.KheHoLanCan)} mm lớn hơn {S(g.KheHoMax)} mm.");
+            double kheMax = _q.CauThang.KheHoMax(ct.NhomGioiHan, ct.KieuLanCan, ct.TrongVanPhong);
+            Them(ct.KieuLanCan == KieuLanCan.ThanhDung ? "Khe hở thanh đứng" : "Khe hở thanh ngang", S(ct.KheHoLanCan) + " mm", "≤ " + S(kheMax) + " mm", ct.KheHoLanCan <= kheMax + 1e-6, ".lanCan.khoangCach",
+                $"khe hở lan can {S(ct.KheHoLanCan)} mm lớn hơn {S(kheMax)} mm.");
             // Vướng cột (thang trong ô văn phòng hoặc trong xưởng).
             foreach (var cot in _cot)
             {
@@ -467,12 +495,15 @@ namespace NhaXuong.Core.QuyTac
             }
 
             ct.KiemTra.Insert(0, new KiemTraThang("Số bậc", ct.SoBac.ToString(), "", true));
-            _tb.ThongTin(path, $"Thang {ct.Ma}{TenDot(ct)}: {TenLoai(ct.Loai)} {TenVatLieu(ct.VatLieu)}, {ct.SoBac} bậc × h = {S(h, "0.0")} mm, b = {S(b)} mm, " + (g.TongMax > 0 ? $"2h + b = {S(ct.Tong2hb, "0")} mm, " : "") +
+            _tb.ThongTin(path, $"Thang {ct.Ma}{TenDot(ct)}: {TenLoai(ct)} {TenVatLieu(ct.VatLieu)}, {ct.SoBac} bậc × h = {S(h, "0.0")} mm, b = {S(b)} mm, " + (g.TongMax > 0 ? $"2h + b = {S(ct.Tong2hb, "0")} mm, " : "") +
                 $"dốc {S(ct.DoDoc, "0.0")}°, vế rộng {S(ct.RongVe)} mm, thông thuỷ {tt}" + (ct.DatTatCa ? "; đạt mọi mục kiểm tra." : "; có mục chưa đạt (xem cảnh báo)."));
             _kq.CauThang.Add(ct);
         }
 
-        private string TenDot(CauThangDinhVi ct) => ct.TrongVanPhong ? $" (tầng {ct.TangChan} → {ct.TangDinh})" : "";
+        private string TenDot(CauThangDinhVi ct) => ct.TrongVanPhong || NT != null ? $" (tầng {ct.TangChan} → {ct.TangDinh})" : "";
+
+        /// <summary>Tên loại theo thang đã xếp: thang 2 vế tự chia nhiều đợt ghi "thang n vế gấp khúc".</summary>
+        public static string TenLoai(CauThangDinhVi ct) => ct.Loai == LoaiCauThang.HaiVe && ct.Ve.Count > 2 ? $"thang {ct.Ve.Count} vế gấp khúc" : TenLoai(ct.Loai);
 
         public static string TenLoai(LoaiCauThang l) => l switch
         {

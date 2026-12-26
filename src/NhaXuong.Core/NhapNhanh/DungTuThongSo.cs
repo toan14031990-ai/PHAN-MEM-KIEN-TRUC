@@ -65,7 +65,11 @@ namespace NhaXuong.Core.NhapNhanh
             if (buoc < 3000 || buoc > 18000) { tb.Loi("buoc", $"Bước cột {ThongSoNhanh.M(buoc)} m không hợp lý: kiểm tra đơn vị."); buoc = Math.Min(Math.Max(buoc, 3000), 18000); }
             if (dai > 600000) { tb.Loi("chieuDai", $"Chiều dài nhà {ThongSoNhanh.M(dai)} m không hợp lý: kiểm tra đơn vị."); dai = 600000; }
             if (dai < buoc) { tb.Loi("chieuDai", $"Chiều dài nhà {ThongSoNhanh.M(dai)} m nhỏ hơn bước cột {ThongSoNhanh.M(buoc)} m."); dai = buoc; }
-            var dsBuoc = ChiaBuoc.ChiaDeu(dai, buoc);
+            // Dài, rộng tính phủ bì tường: trục biên lùi vào trong mép tường.
+            const double lui = 220; // tường bao gạch 220, cột áp sát mặt trong tường
+            var nhipDanhNghia = nhip.ToList();
+            nhip = nhip.ToList(); nhip[0] -= lui; nhip[nhip.Count - 1] -= lui;
+            var dsBuoc = ChiaBuoc.ChiaDeu(dai, buoc, lui);
             int soBuoc = dsBuoc.Count;
 
             double sucNang = Lay(vao.SucNangCauTruc, "sucNangCauTruc", 0.0);
@@ -73,28 +77,48 @@ namespace NhaXuong.Core.NhapNhanh
             double hMacDinh = !coCt ? (thep ? 7000 : 7200) : sucNang <= 5 ? 8000 : sucNang <= 10 ? 9000 : sucNang <= 20 ? 10500 : 12000;
             double h = Lay(vao.CaoDoDinhCot, "caoDoDinhCot", hMacDinh);
             double doc = Lay(vao.DoDocMai, "doDocMai", thep ? 10.0 : 15.0);
-            bool cuaTroi = Lay(vao.CuaTroi, "cuaTroi", false);
+            bool cuaTroi = Lay(vao.CuaTroi, "cuaTroi", true);
+            bool chanMai = Lay(vao.TuongChanMai, "tuongChanMai", true);
 
             var ct = new CongTrinh
             {
                 ThongTin = new ThongTinCongTrinh
                 {
-                    Ten = vao.Ten ?? $"Nhà xưởng {ThongSoNhanh.M(nhip.Sum())} × {ThongSoNhanh.M(dai)} m",
+                    Ten = vao.Ten ?? TenMacDinh(nhipDanhNghia.Sum(), dai),
                     HangMuc = "NHÀ XƯỞNG",
                     DiaDiem = new DiaDiem { Ten = vao.DiaDiem ?? "", VungGio = vao.VungGio ?? "II-B", DangDiaHinh = vao.DangDiaHinh ?? MoHinh.DangDiaHinh.B },
                 },
                 KhoiNha = new KhoiNha
                 {
                     LoaiKhung = loai,
+                    PhuongPhapThiCong = thep ? PhuongPhapThiCong.LapGhep : vao.PhuongPhapThiCong ?? PhuongPhapThiCong.LapGhep,
                     Nhip = nhip,
                     ChiaBuoc = new ChiaBuocTuDong { ChieuDaiTong = dai, BuocMongMuon = buoc },
                     CaoDoDinhCot = h,
                     DoDocMai = doc,
                     CuaTroi = cuaTroi,
-                    BaoChe = new BaoChe { MepNgoaiDenTruc = thep ? 200 : 220 },
+                    BaoChe = new BaoChe { MepNgoaiDenTruc = lui, TinhPhuBi = true },
+                    // Không tự vẽ khe nhiệt, cột đôi; nhà dài quá giới hạn vẫn có cảnh báo.
+                    KheNhiet = new KheNhietKhaiBao { CheDo = CheDoKheNhiet.Khong },
                 },
             };
+            ct.KienTruc = new KienTruc { Mai = new MaiKhaiBaoKt { TuongChanMai = chanMai } };
+            ct.KienTruc.ChieuCaoTuong.TuongBao = qkt.TuongBaoMacDinh.PhanXay.Cao;
+            ct.KienTruc.ChieuCaoTuong.DayTuongBao = lui;
+            ct.KienTruc.ChieuCaoTuong.TamTuongBao = qkt.TuongBaoMacDinh.PhanTren.Loai;
+            ct.KienTruc.CuaMatTien = Lay(vao.CuaMatTien, "cuaMatTien", CuaMatTien.CuaCuon);
+            ct.KienTruc.VeSinhTheoNguoi.SoNam = vao.SoNam; ct.KienTruc.VeSinhTheoNguoi.SoNu = vao.SoNu;
+            if (vao.BacChiuLua != null || vao.ChuaChayTuDong != null) ct.RaSoat = new RaSoatKhaiBao { BacChiuLua = vao.BacChiuLua, CoSprinkler = vao.ChuaChayTuDong };
+            if (vao.SoNam == null) md.Add("soNam"); if (vao.SoNu == null) md.Add("soNu");
+            // Xưởng nhiều tầng: bước cột phải đủ chứa buồng thang, tính trước để văn phòng và khoang giằng theo đúng lưới trục.
+            if (vao.SoTangXuong is int tangX && tangX >= 2)
+            {
+                ct.KhoiNha.NhieuTang = new NhieuTangKhaiBao { SoTang = tangX, ChieuCaoTang = new List<double> { vao.ChieuCaoTangXuong ?? QuyTac.QuyTacNhieuTang.ChieuCaoTang } };
+                dsBuoc = ChiaBuoc.TuDong(ct, QuyTacThietKe.MacDinh(), qkt);
+                soBuoc = dsBuoc.Count;
+            }
             if (vao.Ten == null) md.Add("ten");
+            if (vao.PhuongPhapThiCong == null) md.Add("phuongPhapThiCong");
             if (vao.VungGio == null) { md.Add("vungGio"); tb.ThongTin("vungGio", "Chưa nhập vùng gió: tạm lấy II-B. Hãy nhập theo địa điểm xây dựng (TCVN 2737:2023 phụ lục F)."); }
             if (vao.DangDiaHinh == null) md.Add("dangDiaHinh");
 
@@ -131,12 +155,19 @@ namespace NhaXuong.Core.NhapNhanh
             // ── văn phòng ──
             int soTang = Lay(vao.SoTangVanPhong, "soTangVanPhong", 0);
             Action? kiemTraVp = null;
-            if (soTang > 0)
+            if (soTang > 0 && vao.SoTangXuong >= 2)
+            {
+                // Nhà nhiều tầng: văn phòng là dải phòng trên chính sàn xưởng, không dựng khối riêng chồng lên.
+                double daiVp = Lay(vao.ChieuDaiVanPhong, "chieuDaiVanPhong", dai / soBuoc);
+                md.Add("viTriVanPhong"); md.Add("chieuCaoTangVanPhong");
+                ct.KienTruc.VanPhongTang = new VanPhongTangKhaiBao { SoTang = Math.Min(soTang, vao.SoTangXuong!.Value), SoBuoc = Math.Max(1, (int)Math.Ceiling(daiVp / (dai / soBuoc) - 0.05)) };
+            }
+            else if (soTang > 0)
             {
                 var viTri = Lay(vao.ViTriVanPhong, "viTriVanPhong", NhapNhanh.ViTriVanPhong.DauHoiDau);
                 double daiVp = Lay(vao.ChieuDaiVanPhong, "chieuDaiVanPhong", ChieuDaiVanPhongMacDinh);
                 double caoTang = Lay(vao.ChieuCaoTangVanPhong, "chieuCaoTangVanPhong", 3600.0);
-                int soBuocVp = Math.Max(1, (int)Math.Ceiling(daiVp / dsBuoc[0] - 0.05));
+                int soBuocVp = Math.Max(1, (int)Math.Ceiling(daiVp / (dai / soBuoc) - 0.05));
                 if (soBuocVp >= soBuoc) { soBuocVp = Math.Max(1, soBuoc - 1); tb.CanhBao("chieuDaiVanPhong", $"Văn phòng dài hơn nhà: giảm còn {soBuocVp} bước cột."); }
                 double daiThuc = dsBuoc.Take(soBuocVp).Sum();
                 if (Math.Abs(daiThuc - daiVp) > 1)
@@ -170,6 +201,23 @@ namespace NhaXuong.Core.NhapNhanh
             }
             else { md.Add("viTriVanPhong"); md.Add("chieuDaiVanPhong"); md.Add("chieuCaoTangVanPhong"); }
 
+            // ── xưởng nhiều tầng ──
+            int soTangX = Math.Max(1, Lay(vao.SoTangXuong, "soTangXuong", 1));
+            if (soTangX >= 2)
+            {
+                double caoX = Lay(vao.ChieuCaoTangXuong, "chieuCaoTangXuong", QuyTac.QuyTacNhieuTang.ChieuCaoTang);
+                bool docXe = Lay(vao.DocXe, "docXe", false);
+                ct.KhoiNha.NhieuTang = new NhieuTangKhaiBao
+                {
+                    SoTang = soTangX, ChieuCaoTang = new List<double> { caoX }, HoatTaiSan = vao.HoatTaiSan,
+                    LoiLenCao = new LoiLenCaoKhaiBao { DocXe = docXe },
+                };
+                if (vao.HoatTaiSan == null) md.Add("hoatTaiSan");
+                double canDinh = (soTangX - 1) * caoX + 4000;
+                if (h < canDinh) tb.CanhBao("caoDoDinhCot", $"Xưởng {soTangX} tầng, tầng cao {ThongSoNhanh.M(caoX)} m: đỉnh cột {ThongSoNhanh.M(h)} m thấp – tầng trên cùng cần ≥ 4 m (đỉnh cột ≥ {ThongSoNhanh.M(canDinh)} m).");
+            }
+            else { md.Add("chieuCaoTangXuong"); md.Add("hoatTaiSan"); md.Add("docXe"); }
+
             if (coCt) ChinhCauTruc(ct, qkt, tb);
             kiemTraVp?.Invoke();
             ChinhKhoangGiang(ct, dsBuoc, qkt, tb);
@@ -177,13 +225,27 @@ namespace NhaXuong.Core.NhapNhanh
             var ra = new ThongSoNhanh
             {
                 Ten = ct.ThongTin.Ten, DiaDiem = vao.DiaDiem, VungGio = ct.ThongTin.DiaDiem.VungGio, DangDiaHinh = ct.ThongTin.DiaDiem.DangDiaHinh,
-                LoaiKhung = loai, BeRong = nhip.Sum(), Nhip = nhip, ChieuDai = dai, Buoc = buoc, CaoDoDinhCot = h, DoDocMai = doc, CuaTroi = cuaTroi,
+                LoaiKhung = loai, PhuongPhapThiCong = thep ? null : ct.KhoiNha.PhuongPhapThiCong, BeRong = nhip.Sum(), Nhip = nhip, ChieuDai = dai, Buoc = buoc, CaoDoDinhCot = h, DoDocMai = doc, CuaTroi = cuaTroi, TuongChanMai = chanMai,
                 SucNangCauTruc = sucNang, SoCauTrucMoiNhip = coCt ? soCt : null, NhipCoCauTruc = coCt ? nhipCt : null, CheDoCauTruc = coCt ? cheDo : null,
                 SoTangVanPhong = soTang, ViTriVanPhong = soTang > 0 ? vao.ViTriVanPhong ?? NhapNhanh.ViTriVanPhong.DauHoiDau : null,
                 ChieuDaiVanPhong = soTang > 0 ? vao.ChieuDaiVanPhong ?? ChieuDaiVanPhongMacDinh : null,
                 ChieuCaoTangVanPhong = soTang > 0 ? vao.ChieuCaoTangVanPhong ?? 3600 : null,
+                SoTangXuong = soTangX, ChieuCaoTangXuong = soTangX >= 2 ? vao.ChieuCaoTangXuong ?? QuyTac.QuyTacNhieuTang.ChieuCaoTang : null,
+                HoatTaiSan = soTangX >= 2 ? vao.HoatTaiSan : null, DocXe = soTangX >= 2 ? vao.DocXe ?? false : null,
+                CuaMatTien = ct.KienTruc.CuaMatTien, SoNam = vao.SoNam, SoNu = vao.SoNu, BacChiuLua = vao.BacChiuLua, ChuaChayTuDong = vao.ChuaChayTuDong,
             };
             return new KetQuaDungNhanh { CongTrinh = ct, ThongSo = ra, OMacDinh = md, ThongBao = tb };
+        }
+
+        private static string TenMacDinh(double rong, double dai) => $"Nhà xưởng {ThongSoNhanh.M(rong)} × {ThongSoNhanh.M(dai)} m";
+
+        /// <summary>Tên công trình mặc định theo kích thước nhà đang khai báo (phủ bì tường nếu nhập theo phủ bì), ví dụ "Nhà xưởng 33 × 78 m".</summary>
+        public static string TenMacDinh(KhoiNha k)
+        {
+            double lui = ChiaBuoc.LuiTrucBien(k);
+            double dai = k.BuocCot is { Count: > 0 } bc ? bc.Sum() + 2 * lui : k.ChiaBuoc?.ChieuDaiTong ?? 0;
+            // Có nhập chiều rộng thì lấy ngay số đó: danh sách nhịp chỉ được chia lại ở lần dựng mô hình kế tiếp.
+            return TenMacDinh(k.ChieuRong is double w && w > 0 ? w : k.Nhip.Sum() + 2 * lui, dai);
         }
 
         /// <summary>

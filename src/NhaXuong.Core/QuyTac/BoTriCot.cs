@@ -14,6 +14,11 @@ namespace NhaXuong.Core.QuyTac
     {
         /// <summary>Vị trí đọc được, ví dụ "2-A", "1-(A÷B)".</summary>
         public string ViTri => $"{TrucNgang}-{TrucDoc}";
+
+        private readonly double? _xKhung;
+        /// <summary>Mặt phẳng khung ngang chứa cột. Khung đầu hồi BTCT có cột rộng khác nhau: tâm cột lệch nhau vì mép ngoài
+        /// cùng áp sát tường, nhưng vẫn thuộc một khung.</summary>
+        public double XKhung { get => _xKhung ?? X; init => _xKhung = value; }
     }
 
     /// <summary>Khe nhiệt độ đã xác định: đặt tại trục ngang <see cref="TenTruc"/>.</summary>
@@ -89,10 +94,10 @@ namespace NhaXuong.Core.QuyTac
             var ds = new List<CotDinhVi>();
             var ngang = luoi.TrucNgangChinh.ToList();
             var doc = luoi.TrucDocChinh.ToList();
-            var kBien = qt.LayKichThuocCot(k.LoaiKhung, LoaiCot.Bien);
-            var kGiua = qt.LayKichThuocCot(k.LoaiKhung, LoaiCot.Giua);
-            var kHoi = qt.LayKichThuocCot(k.LoaiKhung, LoaiCot.Hoi);
-            var kVp = qt.LayKichThuocCot(k.LoaiKhung, LoaiCot.VanPhong);
+            var kBien = qt.LayKichThuocCot(ct, LoaiCot.Bien);
+            var kGiua = qt.LayKichThuocCot(ct, LoaiCot.Giua);
+            var kHoi = qt.LayKichThuocCot(ct, LoaiCot.Hoi);
+            var kVp = qt.LayKichThuocCot(ct, LoaiCot.VanPhong);
             double? luiDauHoi = qt.LayTamCotDauHoiCachTruc(k.LoaiKhung);
 
             // 1. Cột khung: mỗi giao trục ngang chính × trục dọc chính.
@@ -109,12 +114,16 @@ namespace NhaXuong.Core.QuyTac
                     double y = td.ToaDo;
                     if (bien && qt.CotBienMepNgoaiTrungTruc)
                         y += (j == 0 ? 1 : -1) * kt.H / 2;
-                    double x = tn.ToaDo;
+                    double x = tn.ToaDo, xKhung = x;
                     if (dau || cuoi)
                     {
-                        // cùng một khoảng lùi cho mọi cột của khung đầu hồi (theo bề rộng cánh cột biên) để các cột nằm trên một mặt phẳng khung
-                        double lui = luiDauHoi ?? kBien.B / 2;
-                        x += (dau ? 1 : -1) * lui;
+                        // Mép ngoài cột trùng trục hồi, sát mặt trong tường (tường xây ngoài cột).
+                        // Khung thép: tim bụng mọi cột phải cùng mặt phẳng với kèo nên lùi theo cột có cánh rộng nhất.
+                        double luiKhung = luiDauHoi ?? Math.Max(kBien.B, kGiua.B) / 2;
+                        double lui = luiDauHoi ?? (k.LoaiKhung == LoaiKhung.Btct ? kt.B / 2 : luiKhung);
+                        int huong = dau ? 1 : -1;
+                        xKhung = x + huong * luiKhung;
+                        x += huong * lui;
                     }
                     var loai = bien ? LoaiCot.Bien : LoaiCot.Giua;
                     var kn = khe.FirstOrDefault(q => q.TenTruc == tn.Ten);
@@ -123,7 +132,7 @@ namespace NhaXuong.Core.QuyTac
                         ds.Add(new CotDinhVi(loai, x - kn.BeRong / 2, y, kt.B, kt.H, tn.Ten, td.Ten, true));
                         ds.Add(new CotDinhVi(loai, x + kn.BeRong / 2, y, kt.B, kt.H, tn.Ten, td.Ten, true));
                     }
-                    else ds.Add(new CotDinhVi(loai, x, y, kt.B, kt.H, tn.Ten, td.Ten, false));
+                    else ds.Add(new CotDinhVi(loai, x, y, kt.B, kt.H, tn.Ten, td.Ten, false) { XKhung = xKhung });
                 }
             }
 
@@ -151,16 +160,15 @@ namespace NhaXuong.Core.QuyTac
             var vp = ct.KhoiVanPhong;
             if (vp != null)
             {
-                var a = luoi.Tim(vp.TuTrucNgang); var b = luoi.Tim(vp.DenTrucNgang);
-                var c = luoi.Tim(vp.TuTrucDoc); var d = luoi.Tim(vp.DenTrucDoc);
-                if (a != null && b != null && c != null && d != null)
+                var vung = VungVanPhong.Tinh(ct, luoi, qt);
+                if (vung != null)
                 {
-                    foreach (var tn in luoi.TrucNgang.Where(t => t.ToaDo >= a.ToaDo - 0.5 && t.ToaDo <= b.ToaDo + 0.5))
-                        foreach (var td in luoi.TrucDoc.Where(t => t.ToaDo >= c.ToaDo - 0.5 && t.ToaDo <= d.ToaDo + 0.5))
+                    foreach (var tn in vung.TrucNgang)
+                        foreach (var td in vung.TrucDoc)
                         {
                             // Đã có cột (khung, hồi, cột đôi khe nhiệt) phục vụ giao trục này: cột lệch trục tối đa ~ nửa khe/lùi đầu hồi.
                             const double dungSai = 600;
-                            bool daCo = ds.Any(q => Math.Abs(q.Y - td.ToaDo) <= q.KichThuocY / 2 + dungSai &&
+                            bool daCo = !vung.NgoaiXuong && ds.Any(q => Math.Abs(q.Y - td.ToaDo) <= q.KichThuocY / 2 + dungSai &&
                                                     Math.Abs(q.X - tn.ToaDo) <= q.KichThuocX / 2 + dungSai);
                             if (!daCo) ds.Add(new CotDinhVi(LoaiCot.VanPhong, tn.ToaDo, td.ToaDo, kVp.B, kVp.H, tn.Ten, td.Ten, false));
                         }

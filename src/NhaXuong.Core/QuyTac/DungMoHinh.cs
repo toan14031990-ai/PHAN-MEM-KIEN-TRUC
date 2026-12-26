@@ -63,7 +63,7 @@ namespace NhaXuong.Core.QuyTac
             qt ??= QuyTacThietKe.MacDinh();
             qkt ??= QuyTacKienTruc.MacDinh();
             qkc ??= QuyTacKetCau.MacDinh();
-            var tb = KiemTraNhapLieu.KiemTra(ct, qt);
+            var tb = KiemTraNhapLieu.KiemTra(ct, qt, qkt);
             if (tb.CoLoi) return new KetQuaDung { ThongBao = tb };
             qt = ApDungTietDienCot(ct, qt, tb);
 
@@ -76,10 +76,12 @@ namespace NhaXuong.Core.QuyTac
             }
             else
             {
-                buoc = ChiaBuoc.ChiaDeu(k.ChiaBuoc!.ChieuDaiTong, k.ChiaBuoc.BuocMongMuon);
-                tb.ThongTin("khoiNha.chiaBuoc", $"Chia {DinhDang.Met(k.ChiaBuoc.ChieuDaiTong)} thành {buoc.Count} bước × {DinhDang.Met(buoc[0])}.");
-                if (!ChiaBuoc.LaQuyChuan(buoc[0], qt) || !ChiaBuoc.LaBoiSo(buoc[0], qt.BuocCotBoiSo))
-                    ChiaBuoc.KiemTraQuyChuan(new[] { buoc[0] }, qt, "khoiNha.chiaBuoc.buocMongMuon", tb, coChiSo: false);
+                double lui = ChiaBuoc.LuiTrucBien(k);
+                buoc = ChiaBuoc.TuDong(ct, qt, qkt, tb);
+                double deu = k.ChiaBuoc.ChieuDaiTong / buoc.Count;
+                tb.ThongTin("khoiNha.chiaBuoc", $"Chia {DinhDang.Met(k.ChiaBuoc!.ChieuDaiTong)} thành {buoc.Count} bước × {DinhDang.Met(deu)}{(lui > 0 ? $" (phủ bì tường, trục biên lùi vào {DinhDang.Mm(lui)})" : "")}.");
+                if (!ChiaBuoc.LaQuyChuan(deu, qt) || !ChiaBuoc.LaBoiSo(deu, qt.BuocCotBoiSo))
+                    ChiaBuoc.KiemTraQuyChuan(new[] { deu }, qt, "khoiNha.chiaBuoc.buocMongMuon", tb, coChiSo: false);
             }
 
             var luoi = LuoiTruc.Dung(buoc, k.Nhip, k.TrucPhu);
@@ -87,7 +89,7 @@ namespace NhaXuong.Core.QuyTac
             if (tb.CoLoi) return new KetQuaDung { ThongBao = tb };
             DoanChayCauTruc.TuDong(ct, luoi, qkt, tb);
             var khe = BoTriCot.XacDinhKheNhiet(k, luoi, qt, tb);
-            var cot = BoTriCot.BoTri(ct, luoi, khe, qt);
+            var cot = ApSuaTay.Cot(ct, BoTriCot.BoTri(ct, luoi, khe, qt), tb);
             var kt = BoTriKienTruc.Dung(ct, luoi, cot, khe, qt, qkt, tb);
             var kc = tb.CoLoi ? new KetCau.MoHinhKetCau() : KetCau.DungKetCau.Dung(ct, luoi, cot, khe, kt, qkt, qkc, tb);
             return new KetQuaDung

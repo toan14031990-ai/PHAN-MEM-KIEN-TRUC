@@ -52,6 +52,22 @@ namespace NhaXuong.Revit.Tests
     {
         public static IEnumerable<object[]> TatCa() => Mau.TatCa();
 
+        /// <summary>Có nóc gió: tự kiểm tra vẫn đạt, mái chính chừa họng, mọi thanh nóc gió có trong kế hoạch.</summary>
+        [Theory]
+        [InlineData("mau1_thep_1nhip_24x72")]
+        [InlineData("mau3_btct_18x54_van_phong")]
+        public void NocGio_CoTrongKeHoach(string ten)
+        {
+            var ct = DocGhiMoHinh.DocTep(Mau.Tep(ten, false)).CongTrinh!;
+            ct.KhoiNha.CuaTroi = true;
+            var m = DungMoHinh.Dung(ct).MoHinh!;
+            var k = LapKeHoach.Lap(m);
+            Assert.True(k.KiemTra.All(x => x.Dat), string.Join("\n", k.KiemTra.Where(x => !x.Dat)));
+            Assert.Contains(k.KiemTra, x => x.NoiDung.Contains("họng nóc gió"));
+            Assert.Equal(6 * m.KetCau.NocGio.Sum(n => n.X.Count), k.Thanh.Count(t => t.Nhom == "KC-NOC-GIO"));
+            Assert.Equal(2, k.Mai.Count(x => x.Nhom == "KT-NOC-GIO"));
+        }
+
         [Theory]
         [MemberData(nameof(TatCa))]
         public void TuKiemTra_DatHet(string ten, bool daThietKe)
@@ -260,8 +276,9 @@ namespace NhaXuong.Revit.Tests
             Assert.Equal(0, xay.ZChan); Assert.Equal(1200, xay.ZDinhLonNhat, 2);
             Assert.Equal(1200, tam.ZChan, 2);
             Assert.Contains("block", xay.LoaiTuong, StringComparison.OrdinalIgnoreCase);
-            Assert.EndsWith(" 200", xay.LoaiTuong);
-            Assert.EndsWith(" 50", tam.LoaiTuong);
+            // Hậu tố màu (" – mảng đậm", " – mặt tiền"…) khi phối màu như SketchUp.
+            Assert.Matches(@" 200( – .+)?$", xay.LoaiTuong);
+            Assert.Matches(@" 50( – .+)?$", tam.LoaiTuong);
             // Mặt ngoài (về phía -Y) trùng nhau: tim − dày/2.
             Assert.Equal(xay.Y0 - xay.Day / 2, tam.Y0 - tam.Day / 2, 2);
             Assert.Equal(0, xay.Nx, 6); Assert.Equal(-1, xay.Ny, 6);
@@ -271,8 +288,11 @@ namespace NhaXuong.Revit.Tests
         [Fact]
         public void Tuong_TonMong_DayToiThieu_GiuMatNgoai()
         {
-            var k = Mau.KeHoach("mau1_thep_1nhip_24x72");
-            var m3 = Mau.M3("mau1_thep_1nhip_24x72");
+            var ct = DocGhiMoHinh.DocTep(Mau.Tep("mau1_thep_1nhip_24x72", true)).CongTrinh!;
+            (ct.KienTruc ??= new KienTruc()).ChieuCaoTuong.TamTuongBao = LoaiTamBaoChe.Ton1Lop;
+            var m = DungMoHinh.Dung(ct).MoHinh!;
+            var k = LapKeHoach.Lap(m, null, "mau1.json");
+            var m3 = DungMoHinh3D.Dung(m);
             var w3 = m3.Loai<Tuong3D>().Single(t => t.Ma == "TUONG/TB-A-1/TAM");
             var r = k.Tuong.Single(t => t.Ma == w3.Ma);
             Assert.True(w3.Day < 1);
@@ -308,14 +328,14 @@ namespace NhaXuong.Revit.Tests
         {
             var k = Mau.KeHoach("mau3_btct_18x54_van_phong");
             var t = k.Tuong.Single(x => x.Ma == "TUONG/TB-A-1/TAM");
-            Assert.Equal(8325, t.ZDinhLonNhat, 0);
+            Assert.Equal(8357, t.ZDinhLonNhat, 0); // kể cả tấm mái dày 30 trên lưng xà gồ
         }
 
         [Fact]
         public void Cua_TuongChuChuaBau_LoMoPhanCon()
         {
             var k = Mau.KeHoach("mau1_thep_1nhip_24x72");
-            // Cửa cuốn 4000 × 4500: chủ là phần xây (bậu 0), phần tôn phía trên khoét lỗ từ đỉnh tường xây đến đỉnh cửa.
+            // Cửa cuốn 5600 × 6000 (6 × 6 m thu cho lọt cột hồi): chủ là phần xây (bậu 0), phần tấm phía trên khoét lỗ từ đỉnh tường xây đến đỉnh cửa.
             var cc = k.Cua.Where(c => c.Loai == "Cua:CC1").ToList();
             Assert.NotEmpty(cc);
             foreach (var c in cc)
@@ -323,14 +343,17 @@ namespace NhaXuong.Revit.Tests
                 Assert.EndsWith("/XAY", c.Tuong);
                 var tren = k.Tuong.Single(t => t.Ma == c.Tuong.Replace("/XAY", "/TAM"));
                 var lo = tren.LoMo.Single(l => Math.Abs((l.S0 + l.S1) / 2 - c.S) < 1 && l.Z1 > 4000);
-                Assert.Equal(1500, lo.Z0, 2); Assert.Equal(4500, lo.Z1, 2);
+                Assert.Equal(1100, lo.Z0, 2); Assert.Equal(6000, lo.Z1, 2);
                 Assert.Equal(c.Rong, lo.S1 - lo.S0, 2);
                 // Phần xây (tường chủ) không khoét lỗ riêng: family cửa tự cắt.
                 Assert.DoesNotContain(k.Tuong.Single(t => t.Ma == c.Tuong).LoMo, l => Math.Abs((l.S0 + l.S1) / 2 - c.S) < 1);
             }
-            // Cửa sổ bậu 1500 = đỉnh tường xây: chủ là phần tôn phía trên.
+            // Cửa sổ bậu từ đỉnh tường xây trở lên: chủ là phần tấm phía trên.
             Assert.All(k.Cua.Where(c => c.Loai == "Cua:CS1"), c => Assert.EndsWith("/TAM", c.Tuong));
-            Assert.All(k.Cua.Where(c => c.Loai == "Cua:LV1"), c => Assert.Equal(6200, c.ZBau, 2));
+            // Louver đầu hồi: bậu cách đỉnh cột 1800.
+            var lvHoi = k.Cua.Where(c => c.Loai.StartsWith("Cua:LV") && (c.Tuong.StartsWith("TUONG/TB-1-") || c.Tuong.StartsWith("TUONG/TB-13-"))).ToList();
+            Assert.NotEmpty(lvHoi);
+            Assert.All(lvHoi, c => Assert.Equal(6200, c.ZBau, 2));
         }
 
         [Fact]
@@ -401,7 +424,8 @@ namespace NhaXuong.Revit.Tests
             var k = Mau.KeHoach(ten, daThietKe, new TuyChonKeHoach { ThanhChongXaGo = true });
             var m3 = Mau.M3(ten, daThietKe);
             var maRevit = k.Cot.Where(c => c.Nhom != "KC-CO-MONG").Select(x => x.Ma).Concat(k.Thanh.Select(x => x.Ma)).Concat(k.Mong.Select(x => x.Ma))
-                .Concat(k.Tuong.Select(x => x.Ma)).Concat(k.Cua.Select(x => x.Ma)).Concat(k.San.Select(x => x.Ma)).Concat(k.Mai.Select(x => x.Ma)).OrderBy(x => x, StringComparer.Ordinal);
+                .Concat(k.Tuong.Where(x => x.Nhom != "KT-VACH-WC" && !x.Ma.Contains("/M")).Select(x => x.Ma)).Concat(k.Cua.Select(x => x.Ma)).Concat(k.San.Select(x => x.Ma))
+                .Concat(k.Mai.Where(x => !x.Ma.Contains("/P")).Select(x => x.Ma)).OrderBy(x => x, StringComparer.Ordinal);
             Assert.Equal(m3.PhanTu.Select(p => p.Ma).OrderBy(x => x, StringComparer.Ordinal), maRevit);
         }
 
@@ -449,8 +473,19 @@ namespace NhaXuong.Revit.Tests
                 LuuKeHoach.GhiTep(k, Path.Combine(thuMuc, ten + "_KE-HOACH-REVIT.json"));
                 bc.AppendLine($"## {ten}");
                 bc.AppendLine();
-                bc.AppendLine($"Level {k.CaoDo.Count}, trục {k.Truc.Count}, loại {k.Loai.Count}, cột {k.Cot.Count}, thanh {k.Thanh.Count}, móng {k.Mong.Count}, tường {k.Tuong.Count}, cửa {k.Cua.Count}, lỗ mở {k.Tuong.Sum(t => t.LoMo.Count)}, sàn {k.San.Count}, mái {k.Mai.Count}.");
+                bc.AppendLine($"Level {k.CaoDo.Count}, trục {k.Truc.Count}, loại {k.Loai.Count}, cột {k.Cot.Count}, thanh {k.Thanh.Count}, móng {k.Mong.Count}, tường {k.Tuong.Count}, cửa {k.Cua.Count}, lỗ mở {k.Tuong.Sum(t => t.LoMo.Count)}, sàn {k.San.Count}, mái {k.Mai.Count}, " +
+                    $"cầu thang {k.CauThang.Count} ({k.CauThang.Sum(t => t.Ve.Count)} vế, {k.CauThang.Sum(t => t.LanCan.Count)} lan can), thiết bị vệ sinh {k.ThietBi.Count}, " +
+                    $"vách WC {k.Tuong.Count(t => t.Nhom == "KT-VACH-WC")}, phòng {k.Phong.Count}; thuộc tính NX_…: {k.ThuocTinh.Count} phần tử, {k.ThuocTinh.Values.SelectMany(d => d.Keys).Distinct().Count()} tham số.");
                 bc.AppendLine();
+                foreach (var ma in new[] { k.Cot.FirstOrDefault(c => c.Nhom == "KC-COT")?.Ma, k.Cua.FirstOrDefault()?.Ma, k.Tuong.FirstOrDefault(t => t.Nhom.StartsWith("KT-TUONG"))?.Ma }.Where(x => x != null))
+                {
+                    bc.AppendLine($"Thuộc tính ghi lên phần tử `{ma}`:");
+                    bc.AppendLine();
+                    bc.AppendLine("| Tham số | Giá trị |");
+                    bc.AppendLine("|---|---|");
+                    foreach (var kv in k.ThuocTinh[ma!]) bc.AppendLine($"| {kv.Key} | {kv.Value.Replace("|", "/")} |");
+                    bc.AppendLine();
+                }
                 bc.AppendLine("| Nhóm | Số phần tử |");
                 bc.AppendLine("|---|---|");
                 foreach (var g in k.Cot.GroupBy(c => c.Nhom).Concat(k.Thanh.GroupBy(t => t.Nhom).Select(g => (IGrouping<string, object>)new Nhom(g.Key, g.Count()))))

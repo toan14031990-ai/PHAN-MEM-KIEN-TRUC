@@ -23,6 +23,8 @@ namespace NhaXuong.AutoCAD
         private readonly Database _db;
         private readonly Transaction _tr;
         private readonly bool _laBanVeDangMo;
+        /// <summary>Model space chưa có gì khi bắt đầu vẽ: bản vẽ mới, được dọn layout mặc định.</summary>
+        private bool _banVeTrong;
         private ChuanBanVe _c = null!;
         private BlockTableRecord _dich = null!;
         private BlockTableRecord? _khoiDang;
@@ -31,7 +33,7 @@ namespace NhaXuong.AutoCAD
         private readonly Dictionary<string, string> _tenGhi = new(StringComparer.OrdinalIgnoreCase);
         private readonly Dictionary<string, ObjectId> _kieuChu = new(StringComparer.OrdinalIgnoreCase);
         private readonly Dictionary<string, ObjectId> _dim = new(StringComparer.OrdinalIgnoreCase);
-        private readonly Dictionary<int, string> _dimTheoTyLe = new();
+        private readonly Dictionary<(int TyLe, double Co), string> _dimTheoTyLe = new();
         private readonly HashSet<string> _khoiDaDinhNghia = new(StringComparer.OrdinalIgnoreCase);
         private readonly Dictionary<string, ObjectId> _khoiNgoai = new(StringComparer.OrdinalIgnoreCase);
         private readonly List<DBText> _chuCanCanLe = new();
@@ -61,6 +63,7 @@ namespace NhaXuong.AutoCAD
             _c = chuan;
             _dich = Mo<BlockTableRecord>(SymbolUtilityServices.GetBlockModelSpaceId(_db), OpenMode.ForWrite);
             bool trong = _dich.Cast<ObjectId>().FirstOrDefault().IsNull;
+            _banVeTrong = trong;
             if (trong)
             {
                 // Bản vẽ trống: đặt đơn vị mm, LTSCALE như bộ ghi DXF. Bản vẽ đã có nội dung thì không đổi biến hệ thống của người dùng.
@@ -68,7 +71,7 @@ namespace NhaXuong.AutoCAD
                 _db.Ltscale = ltScale;
             }
             _db.Psltscale = true;
-            _db.LineWeightDisplay = true;
+            _db.LineWeightDisplay = false; // như bản vẽ mẫu: màn hình nét mảnh, độ đậm chỉ hiện khi in
 
             var ltt = Mo<LinetypeTable>(_db.LinetypeTableId);
             foreach (var kn in chuan.KieuNet)
@@ -157,14 +160,16 @@ namespace NhaXuong.AutoCAD
         private ObjectId KieuChuId(string ten) =>
             _kieuChu.TryGetValue(ten, out var id) ? id : _kieuChu.Count > 0 ? _kieuChu.Values.First() : _db.Textstyle;
 
-        public string KieuKichThuoc(int tyLe)
+        public string KieuKichThuoc(int tyLe, double? coChu = null)
         {
-            if (_dimTheoTyLe.TryGetValue(tyLe, out var ten)) return ten;
-            var kt = _c.KichThuoc;
+            var kt = _c.KichThuoc; double co = coChu ?? _c.CoChu.KichThuoc;
+            if (_dimTheoTyLe.TryGetValue((tyLe, co), out var ten)) return ten;
             ten = !string.IsNullOrWhiteSpace(kt.MauTenTheoTyLe) ? string.Format(System.Globalization.CultureInfo.InvariantCulture, kt.MauTenTheoTyLe, tyLe)
                 : _dimTheoTyLe.Count == 0 ? kt.Ten : $"{kt.Ten}_{tyLe}";
-            _dimTheoTyLe[tyLe] = ten;
             var dst = Mo<DimStyleTable>(_db.DimStyleTableId);
+            // Cùng tỷ lệ nhưng khác cỡ chữ (khác khổ giấy, hoặc bản vẽ đang mở đã có kiểu cũ): dùng kiểu mang thêm cỡ chữ trong tên.
+            if (coChu != null && dst.Has(ten) && Math.Abs(Mo<DimStyleTableRecord>(dst[ten]).Dimtxt - co) > 1e-6) ten += "-" + co.ToString("0.0#", System.Globalization.CultureInfo.InvariantCulture);
+            _dimTheoTyLe[(tyLe, co)] = ten;
             if (dst.Has(ten))
             {
                 _dim[ten] = dst[ten];
@@ -179,8 +184,8 @@ namespace NhaXuong.AutoCAD
                 _dim[ten] = dst.Add(d);
                 ThemMoi(d);
             }
-            d.Dimtxsty = KieuChuId("NX_CHU");
-            d.Dimtxt = _c.CoChu.KichThuoc;
+            d.Dimtxsty = KieuChuId("NX_DIM");
+            d.Dimtxt = co;
             d.Dimasz = kt.CoMuiTen;
             var muiTen = MuiTen(kt.MuiTen);
             d.Dimblk = muiTen; d.Dimblk1 = muiTen; d.Dimblk2 = muiTen;
@@ -313,9 +318,44 @@ namespace NhaXuong.AutoCAD
                 // Kích hoạt một lần để AutoCAD khởi tạo khung nhìn tổng của layout (LAYOUTCREATEVIEWPORT đã tắt nên không sinh viewport thừa).
                 try { lm.CurrentLayout = tenThat; }
                 catch (Autodesk.AutoCAD.Runtime.Exception ex) { NhatKy.Add($"Không kích hoạt được layout {tenThat}: {ex.Message} (mở layout bằng tay nếu viewport chưa hiện)."); }
+                DatKhungNhinTong(lay, rong, cao);
             }
             _dich = Mo<BlockTableRecord>(lay.BlockTableRecordId, OpenMode.ForWrite);
             LayoutDaTao.Add(tenThat);
+        }
+
+        /// <summary>Khung nhìn tổng của layout (viewport số 1, AutoCAD tự sinh theo cỡ cửa sổ) thu về đúng tờ giấy, để phạm vi paper space bằng khổ giấy.</summary>
+        private void DatKhungNhinTong(Layout lay, double rong, double cao)
+        {
+            try
+            {
+                var ds = lay.GetViewports();
+                if (ds == null || ds.Count == 0) return;
+                var vp = Mo<Viewport>(ds[0], OpenMode.ForWrite);
+                vp.CenterPoint = new Point3d(rong / 2, cao / 2, 0);
+                vp.Width = rong; vp.Height = cao;
+                vp.ViewCenter = new Point2d(rong / 2, cao / 2);
+                vp.ViewHeight = cao;
+            }
+            catch (Autodesk.AutoCAD.Runtime.Exception ex) { NhatKy.Add($"Không chỉnh được khung nhìn tổng của layout {lay.LayoutName}: {ex.Message}"); }
+        }
+
+        /// <summary>Bỏ Layout1, Layout2 AutoCAD tạo sẵn. Chỉ làm khi bản vẽ trống lúc bắt đầu, đã có layout của hồ sơ và layout đó không chứa gì ngoài viewport.</summary>
+        private void DonLayoutMacDinh()
+        {
+            if (!_banVeTrong || LayoutDaTao.Count == 0) return;
+            var dict = Mo<DBDictionary>(_db.LayoutDictionaryId);
+            foreach (var ten in new[] { "Layout1", "Layout2" })
+            {
+                if (!dict.Contains(ten) || LayoutDaTao.Contains(ten)) continue;
+                try
+                {
+                    var btr = Mo<BlockTableRecord>(Mo<Layout>(dict.GetAt(ten)).BlockTableRecordId);
+                    if (btr.Cast<ObjectId>().Any(id => Mo<DBObject>(id) is not Viewport)) continue;
+                    LayoutManager.Current.DeleteLayout(ten);
+                }
+                catch (Autodesk.AutoCAD.Runtime.Exception ex) { NhatKy.Add($"Không xoá được layout trống {ten}: {ex.Message}"); }
+            }
         }
 
         /// <summary>Khổ giấy của layout: máy in "DWG To PDF.pc3", khổ ISO full bleed theo kích thước, đơn vị mm, monochrome.ctb.</summary>
@@ -442,6 +482,16 @@ namespace NhaXuong.AutoCAD
 
         public void To(string lop, IReadOnlyList<Diem> bien, MauToMau mau, double tyLeMau)
         {
+            // Vật liệu bị cắt: ghép từ mẫu có sẵn của AutoCAD đúng tỷ lệ bản vẽ mẫu, máy không có tệp .pat riêng vẫn vẽ được.
+            switch (mau)
+            {
+                case MauToMau.BeTong:
+                    To(lop, bien, MauToMau.GachCheo, MauVatLieu.BuocCheo * tyLeMau);
+                    ToMauCoSan(lop, bien, "AR-CONC", MauVatLieu.CoAcBeTong * tyLeMau); return;
+                case MauToMau.BeTongLot: ToMauCoSan(lop, bien, "AR-CONC", MauVatLieu.CoAcLot * tyLeMau); return;
+                case MauToMau.Cat: ToMauCoSan(lop, bien, "AR-SAND", MauVatLieu.CoAcCat * tyLeMau); return;
+                case MauToMau.Dat: ToMauCoSan(lop, bien, "HOUND", MauVatLieu.CoAcDat * tyLeMau, 45); return;
+            }
             var h = new Hatch { Layer = Lop(lop) };
             Them(h);
             h.Associative = false;
@@ -459,9 +509,42 @@ namespace NhaXuong.AutoCAD
                     // Gạch xây mặt đứng: mẫu AR-B816 (hàng cao 8" = 203,2 đơn vị) phóng để một hàng cao đúng tyLeMau.
                     // Gán mẫu trước rồi mới gán tỷ lệ, gán lại mẫu để AutoCAD dựng lại nét theo tỷ lệ (thử trên AutoCAD 2023).
                     h.SetHatchPattern(HatchPatternType.PreDefined, "AR-B816");
-                    h.PatternScale = tyLeMau / 203.2;
+                    h.PatternScale = HeSoDonVi(h, "AR-B816") * tyLeMau / 203.2;
                     h.SetHatchPattern(HatchPatternType.PreDefined, "AR-B816"); break;
             }
+            DongBien(h, bien);
+        }
+
+        private void ToMauCoSan(string lop, IReadOnlyList<Diem> bien, string ten, double tyLe, double goc = 0)
+        {
+            var h = new Hatch { Layer = Lop(lop) };
+            Them(h);
+            h.Associative = false;
+            h.SetHatchPattern(HatchPatternType.PreDefined, ten);
+            h.PatternScale = HeSoDonVi(h, ten) * tyLe;
+            h.PatternAngle = Rad(goc);
+            h.SetHatchPattern(HatchPatternType.PreDefined, ten);
+            DongBien(h, bien);
+        }
+
+        /// <summary>Khoảng cách hai nét liền nhau của họ nét đầu tiên trong acadiso.pat.</summary>
+        private static readonly Dictionary<string, double> _buocGoc = new() { ["AR-CONC"] = 182.88, ["AR-SAND"] = 48.968, ["HOUND"] = 6.5454, ["AR-B816"] = 203.2 };
+
+        /// <summary>Bản vẽ có MEASUREMENT = 0 nạp mẫu từ acad.pat, nét nhỏ hơn acadiso.pat 25,4 lần: trả về 25,4 để nét ra đúng cỡ, không đặc thành mảng.
+        /// Đọc thẳng mẫu vừa nạp nên đúng cả khi máy có tệp .pat riêng; không đọc được thì dựa vào MEASUREMENT.</summary>
+        private double HeSoDonVi(Hatch h, string ten)
+        {
+            if (h.NumberOfPatternDefinitions > 0)
+            {
+                var d = h.GetPatternDefinitionAt(0);
+                double buoc = Math.Sqrt(d.OffsetX * d.OffsetX + d.OffsetY * d.OffsetY);
+                if (buoc > 1e-9) return _buocGoc[ten] / buoc > 5 ? 25.4 : 1;
+            }
+            return _db.Measurement == MeasurementValue.English ? 25.4 : 1;
+        }
+
+        private static void DongBien(Hatch h, IReadOnlyList<Diem> bien)
+        {
             var pts = new Point2dCollection();
             var phinh = new DoubleCollection();
             foreach (var d in bien) { pts.Add(new Point2d(d.X, d.Y)); phinh.Add(0); }
@@ -477,6 +560,45 @@ namespace NhaXuong.AutoCAD
             Them(new BlockReference(P(viTri), bt[tenKhoi]) { Rotation = Rad(goc), ScaleFactors = new Scale3d(tyLeX, tyLeY, 1), Layer = Lop(lop) });
         }
 
+        public void DinhNghiaThuocTinh(Chu dn)
+        {
+            var ad = new AttributeDefinition
+            {
+                Tag = dn.TenThuocTinh, Prompt = dn.TenThuocTinh, TextString = dn.NoiDung, Height = dn.ChieuCao, TextStyleId = KieuChuId(dn.KieuChu), Layer = Lop(dn.Lop),
+                WidthFactor = _c.KieuChu.FirstOrDefault(k => k.Ten == dn.KieuChu)?.HeSoRong ?? 1, Position = P(dn.ViTri),
+            };
+            ad.HorizontalMode = TextHorizontalMode.TextCenter; ad.VerticalMode = TextVerticalMode.TextVerticalMid; ad.AlignmentPoint = P(dn.ViTri);
+            Them(ad);
+            _chuCanCanLe.Add(ad);
+        }
+
+        public void ChenThuocTinh(string lop, string tenKhoi, Diem viTri, double goc, double tyLeX, double tyLeY, Chu chu)
+        {
+            var bt = Mo<BlockTable>(_db.BlockTableId);
+            if (!bt.Has(tenKhoi)) { NhatKy.Add($"Thiếu định nghĩa block '{tenKhoi}'."); return; }
+            var br = new BlockReference(P(viTri), bt[tenKhoi]) { Rotation = Rad(goc), ScaleFactors = new Scale3d(tyLeX, tyLeY, 1), Layer = Lop(lop) };
+            Them(br);
+            bool co = false;
+            foreach (ObjectId id in Mo<BlockTableRecord>(bt[tenKhoi]))
+            {
+                if (Mo<DBObject>(id) is not AttributeDefinition ad || ad.Constant) continue;
+                var ar = new AttributeReference();
+                ar.SetAttributeFromBlock(ad, br.BlockTransform);
+                if (string.Equals(ad.Tag, chu.TenThuocTinh, StringComparison.OrdinalIgnoreCase))
+                {
+                    // Tên trục luôn đọc ngang, đúng tâm vòng tròn dù block xoay cho trục dọc.
+                    ar.TextString = chu.NoiDung; ar.Height = chu.ChieuCao; ar.Rotation = Rad(chu.Goc);
+                    ar.HorizontalMode = TextHorizontalMode.TextCenter; ar.VerticalMode = TextVerticalMode.TextVerticalMid; ar.AlignmentPoint = P(chu.ViTri);
+                    co = true;
+                }
+                br.AttributeCollection.AppendAttribute(ar);
+                ThemMoi(ar);
+                _chuCanCanLe.Add(ar);
+            }
+            // Block có sẵn trong bản vẽ nhưng không có thuộc tính này: ghi tên bằng chữ thường.
+            if (!co) Chu(chu.Lop, chu.NoiDung, chu.ViTri, chu.ChieuCao, chu.Goc, chu.CanLe, chu.KieuChu);
+        }
+
         public void KetThuc()
         {
             // Chữ căn lề khác trái-chân: AutoCAD cần tính lại vị trí theo điểm căn.
@@ -485,6 +607,7 @@ namespace NhaXuong.AutoCAD
             {
                 HostApplicationServices.WorkingDatabase = _db;
                 foreach (var t in _chuCanCanLe) t.AdjustAlignment(_db);
+                DonLayoutMacDinh();
             }
             finally { HostApplicationServices.WorkingDatabase = cu; }
         }

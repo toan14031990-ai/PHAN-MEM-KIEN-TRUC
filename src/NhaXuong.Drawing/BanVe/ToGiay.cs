@@ -59,6 +59,23 @@ namespace NhaXuong.Drawing.BanVe
             return c;
         }
 
+        /// <summary>Nửa khoảng hở giữa hai dòng tên phòng / diện tích để dấu nặng dòng trên không chạm dòng dưới, mm giấy.</summary>
+        public static double HoHaiDong(double coTren, double coDuoi) => Math.Max(0.6, 0.175 * coTren + 0.15 * coDuoi + 0.05);
+
+        /// <summary>Chiều cao khối tên hình tính từ đỉnh thân chữ: tên, gạch chân (dưới dấu nặng), dòng tỷ lệ (dấu hỏi chữ Ỷ không chạm gạch), mm giấy.</summary>
+        public static double CaoTenHinh(double co, double coTyLe) => co + HoGach(co) + HoTyLe(coTyLe) + 1.35 * coTyLe;
+        private static double HoGach(double co) => 0.35 * co + 0.4;
+        private static double HoTyLe(double coTyLe) => 0.6 * coTyLe + 0.5;
+
+        /// <summary>Tên hình đậm, gạch chân, dòng tỷ lệ bên dưới; (x, y) là giữa đỉnh thân chữ.</summary>
+        public void TenHinh(string ten, string tyLe, double x, double y, double co, double coTyLe, string? nhom = null, string lop = "KT-CHU")
+        {
+            Chu(ten, x, y - co, co, CanLe.GiuaDuoi, "NX_TIEUDE", VaiTroChu.TieuDe).Nhom = nhom;
+            double w = DoDacChu.ChieuRong(ten, co, dam: true), yg = y - co - HoGach(co);
+            _to.Them(new DuongThang(lop, P(x - w / 2, yg), P(x + w / 2, yg)) { Nhom = nhom });
+            Chu(tyLe, x, yg - HoTyLe(coTyLe), coTyLe, CanLe.GiuaTren, "NX_CHU", VaiTroChu.TieuDe).Nhom = nhom;
+        }
+
         /// <summary>Khung bản vẽ: đường mép giấy nét mảnh và khung trong cách mép theo cấu hình lề.</summary>
         public void VeKhung()
         {
@@ -76,7 +93,8 @@ namespace NhaXuong.Drawing.BanVe
 
         /// <summary>Mẫu khung tên mặc định 185 × 60 mm, bố cục theo TCVN 5571: đơn vị thiết kế – chủ đầu tư – công trình – hạng mục, giai đoạn –
         /// người ký (chủ nhiệm, chủ trì, thiết kế, vẽ, kiểm tra) – tên bản vẽ – tỷ lệ / ngày / ký hiệu / số tờ.</summary>
-        public static List<OKhungTen> MauMacDinh()
+        /// <param name="them">Phần cao thêm (mm) cho ô tên bản vẽ khi chữ tiêu đề lớn so với khung; các hàng người ký giãn đều theo.</param>
+        public static List<OKhungTen> MauMacDinh(double them = 0)
         {
             var ds = new List<OKhungTen>
             {
@@ -85,7 +103,7 @@ namespace NhaXuong.Drawing.BanVe
                 new() { X = 0, Y = 32, Rong = 185, Cao = 7, Nhan = "CÔNG TRÌNH:", Truong = "CongTrinh" },
                 new() { X = 0, Y = 25, Rong = 120, Cao = 7, Nhan = "HẠNG MỤC:", Truong = "HangMuc" },
                 new() { X = 120, Y = 25, Rong = 65, Cao = 7, Nhan = "GIAI ĐOẠN:", Truong = "GiaiDoan", RongNhan = 21, CoChu = 2.2 },
-                new() { X = 95, Y = 10, Rong = 90, Cao = 15, Kieu = "Giua", Nhan = "TÊN BẢN VẼ:", Truong = "TenBanVe", CoChu = 3.2 },
+                new() { X = 95, Y = 10, Rong = 90, Cao = 15 + them, Kieu = "Giua", Nhan = "TÊN BẢN VẼ:", Truong = "TenBanVe", CoChu = 3.2 },
                 new() { X = 95, Y = 0, Rong = 22, Cao = 10, Kieu = "NhanTren", Nhan = "TỶ LỆ", Truong = "TyLe" },
                 new() { X = 117, Y = 0, Rong = 22, Cao = 10, Kieu = "NhanTren", Nhan = "NGÀY", Truong = "Ngay" },
                 new() { X = 139, Y = 0, Rong = 26, Cao = 10, Kieu = "NhanTren", Nhan = "KÝ HIỆU", Truong = "KyHieu" },
@@ -93,12 +111,14 @@ namespace NhaXuong.Drawing.BanVe
             };
             string[] vai = { "CHỦ NHIỆM", "CHỦ TRÌ", "THIẾT KẾ", "VẼ", "KIỂM TRA" };
             string[] truong = { "ChuNhiem", "ChuTri", "ThietKe", "Ve", "KiemTra" };
+            foreach (var o in ds.Where(o => o.Y >= 25)) o.Y += them;
+            double hKy = (25 + them) / vai.Length;
             for (int i = 0; i < vai.Length; i++)
             {
-                double y = 25 - (i + 1) * 5;
-                ds.Add(new() { X = 0, Y = y, Rong = 24, Cao = 5, Nhan = vai[i], RongNhan = 2, CoChu = 2.0 });
-                ds.Add(new() { X = 24, Y = y, Rong = 42, Cao = 5, Truong = truong[i], RongNhan = 2, CoChu = 2.0, Dam = false });
-                ds.Add(new() { X = 66, Y = y, Rong = 29, Cao = 5, Kieu = "Ky" });
+                double y = 25 + them - (i + 1) * hKy;
+                ds.Add(new() { X = 0, Y = y, Rong = 24, Cao = hKy, Nhan = vai[i], RongNhan = 2, CoChu = 2.0 });
+                ds.Add(new() { X = 24, Y = y, Rong = 42, Cao = hKy, Truong = truong[i], RongNhan = 2, CoChu = 2.0, Dam = false });
+                ds.Add(new() { X = 66, Y = y, Rong = 29, Cao = hKy, Kieu = "Ky" });
             }
             return ds;
         }
@@ -117,7 +137,7 @@ namespace NhaXuong.Drawing.BanVe
                 "HangMuc" => nd.HangMuc,
                 "GiaiDoan" => nd.GiaiDoan,
                 "TenBanVe" => nd.TenBanVe,
-                "TyLe" => nd.TyLe ?? "1:" + _to.TyLe,
+                "TyLe" => nd.TyLe ?? "1:" + _to.TyLeIn,
                 "Ngay" => nd.Ngay,
                 "KyHieu" => nd.KyHieu,
                 "SoTo" => nd.SoTo,
@@ -158,8 +178,10 @@ namespace NhaXuong.Drawing.BanVe
             Them(new() { X = 0, Y = y, Rong = w / 2, Cao = 10, Kieu = "NhanTren", Nhan = "TỶ LỆ", Truong = "TyLe", CoChu = 2.8 });
             Them(new() { X = w / 2, Y = y, Rong = w / 2, Cao = 10, Kieu = "NhanTren", Nhan = "NGÀY", Truong = "Ngay", CoChu = 2.5, Dam = false });
             y += 10;
-            Them(new() { X = 0, Y = y, Rong = w, Cao = 26, Kieu = "Giua", Nhan = "TÊN BẢN VẼ:", Truong = "TenBanVe", CoChu = 3.5 });
-            y += 26;
+            // Khổ nhỏ: chữ tiêu đề giữ đúng cỡ nên ô cao đủ 5 dòng.
+            double caoTen = _c.HeSoGiay == 1 ? 26 : Math.Ceiling((4 * DoDacChu.BuocDongBang + 1.95) * _c.CoChu.TenBanVe + _c.CoChu.KhungTen + 3);
+            Them(new() { X = 0, Y = y, Rong = w, Cao = caoTen, Kieu = "Giua", Nhan = "TÊN BẢN VẼ:", Truong = "TenBanVe", CoChu = 3.5 });
+            y += caoTen;
             Them(new() { X = 0, Y = y, Rong = w, Cao = 16, Kieu = "Giua", Nhan = "HẠNG MỤC:", Truong = "HangMuc", CoChu = 2.8 });
             y += 16;
             string[] vai = { "KIỂM TRA", "VẼ", "THIẾT KẾ", "CHỦ TRÌ", "CHỦ NHIỆM" };
@@ -214,6 +236,12 @@ namespace NhaXuong.Drawing.BanVe
             return new Hop(o.XMin + 2, o.YMin + yGc + 2, o.XMax - 2, o.YMax - 7);
         }
 
+        /// <summary>Logo NT tô đặc, cao <paramref name="cao"/> mm giấy, gốc ở góc dưới trái.</summary>
+        public void VeLogoNt(string lop, double x, double y, double cao)
+        {
+            foreach (var m in LogoNt.Manh) _to.Them(new ToMau(lop, m.Select(d => P(x + d.X * cao, y + d.Y * cao)), MauToMau.Dac));
+        }
+
         private string _giaiDoan = "";
 
         private void VeO(OKhungTen o, double x0, double y0, NoiDungKhungTen nd)
@@ -221,6 +249,15 @@ namespace NhaXuong.Drawing.BanVe
             var kt = _c.KhungTen;
             const string L = "KT-KHUNGTEN";
             double chNhan = _c.CoChu.KhungTen, chMin = Math.Max(1.8, kt.CoChuNhoNhat);
+            bool gon = _c.HeSoGiay != 1;
+            if (gon)
+            {
+                // Khổ nhỏ: mọi chữ trong khung tên một cỡ, riêng tên bản vẽ là chữ tiêu đề (tự thu khi ô không đủ chỗ).
+                chMin = chNhan;
+                o = new OKhungTen { X = o.X, Y = o.Y, Rong = o.Rong, Cao = o.Cao, Kieu = o.Kieu, Nhan = o.Nhan, Truong = o.Truong, RongNhan = o.RongNhan, Dam = o.Dam, KhongKe = o.KhongKe,
+                    CoChu = o.Truong == "TenBanVe" ? _c.CoChu.TenBanVe : chNhan };
+                if (o.Truong == "TenBanVe") chMin = o.CoChu;   // chữ tiêu đề giữ đúng cỡ, dài thì xuống dòng
+            }
             {
                 double x = x0 + o.X, y = y0 + o.Y;
                 if (!o.KhongKe) HinhChuNhat(L, x, y, o.Rong, o.Cao);
@@ -228,6 +265,27 @@ namespace NhaXuong.Drawing.BanVe
                 string kieuGt = o.Dam ? "NX_TIEUDE" : "NX_CHU";
                 switch (o.Kieu)
                 {
+                    case "CongTy" when kt.CongTy.VeLogoNt:
+                    {
+                        // Ô cao: logo trên, số điện thoại dưới. Ô dẹt (khung tên ngang): logo bên trái số điện thoại.
+                        string sdt = kt.CongTy.DongDienThoai;
+                        double tren = y + o.Cao - 1.5;
+                        if (!string.IsNullOrEmpty(o.Nhan)) { Chu(o.Nhan, x + 2, y + o.Cao - 1.2 - chMin, chMin, vaiTro: VaiTroChu.KhungTen); tren -= chMin + 1.2; }
+                        double ch = VuaRong(sdt, o.Rong - 4, o.CoChu, chMin, true), giua = x + o.Rong / 2;
+                        if (o.Rong > 6 * o.Cao)
+                        {
+                            double hl = tren - y - 1.5, wl = hl * LogoNt.TyLe, wc = DoDacChu.ChieuRong(sdt, ch, true), trai = giua - (wl + 5 + wc) / 2;
+                            VeLogoNt(L, trai, y + 1.5, hl);
+                            Chu(sdt, trai + wl + 5, y + 1.5 + hl / 2, ch, CanLe.TraiGiua, "NX_TIEUDE", VaiTroChu.KhungTen);
+                        }
+                        else
+                        {
+                            double day = y + 2 + ch * 1.9, hl = Math.Min(tren - day, (o.Rong - 8) / LogoNt.TyLe);
+                            VeLogoNt(L, giua - hl * LogoNt.TyLe / 2, day, hl);
+                            Chu(sdt, giua, y + 2, ch, CanLe.GiuaDuoi, "NX_TIEUDE", VaiTroChu.KhungTen);
+                        }
+                        break;
+                    }
                     case "CongTy":
                         if (!string.IsNullOrEmpty(o.Nhan))
                         {
@@ -243,7 +301,7 @@ namespace NhaXuong.Drawing.BanVe
                             break;
                         }
                         Chu(CatChu(gt, o.Rong - 4, o.CoChu, true), x + o.Rong / 2, y + o.Cao * 0.6, o.CoChu, CanLe.Giua, "NX_TIEUDE", VaiTroChu.KhungTen);
-                        Chu(CatChu(Ghep(kt.CongTy.DiaChi, kt.CongTy.ChungChi), o.Rong - 4, 2.0), x + o.Rong / 2, y + o.Cao * 0.25, 2.0, CanLe.Giua, vaiTro: VaiTroChu.KhungTen);
+                        Chu(CatChu(Ghep(kt.CongTy.DiaChi, kt.CongTy.ChungChi), o.Rong - 4, gon ? chMin : 2.0), x + o.Rong / 2, y + o.Cao * 0.25, gon ? chMin : 2.0, CanLe.Giua, vaiTro: VaiTroChu.KhungTen);
                         break;
                     case "NhanGiua":
                         Chu(CatChu(o.Nhan, o.Rong - 1, Math.Max(chMin, o.CoChu), true), x + o.Rong / 2, y + o.Cao / 2, Math.Max(chMin, o.CoChu), CanLe.Giua, "NX_TIEUDE", VaiTroChu.KhungTen);
@@ -263,25 +321,27 @@ namespace NhaXuong.Drawing.BanVe
                         break;
                     case "NhanTren":
                     {
-                        double chN = Math.Min(chMin, o.Cao * 0.2);
-                        Chu(o.Nhan, x + o.Rong / 2, y + o.Cao - 1.2 - chN, chN, CanLe.GiuaDuoi, vaiTro: VaiTroChu.KhungTen);
+                        double chN = gon ? chMin : Math.Min(chMin, o.Cao * 0.2);
+                        Chu(o.Nhan, x + o.Rong / 2, y + o.Cao - (gon ? 1.7 : 1.2) - chN, chN, CanLe.GiuaDuoi, vaiTro: VaiTroChu.KhungTen);
                         double ch = VuaRong(gt, o.Rong - 2, o.CoChu, chMin, o.Dam);
-                        Chu(CatChu(gt, o.Rong - 2, ch, o.Dam), x + o.Rong / 2, y + (o.Cao - chN - 1.2) / 2, ch, CanLe.Giua, kieuGt, VaiTroChu.KhungTen);
+                        Chu(CatChu(gt, o.Rong - 2, ch, o.Dam), x + o.Rong / 2, y + (gon ? (o.Cao - 1.7 - 1.35 * chN) / 2 - 0.15 * ch : (o.Cao - chN - 1.2) / 2), ch, CanLe.Giua, kieuGt, VaiTroChu.KhungTen);
                         break;
                     }
                     case "Giua":
                     {
                         double tren = y + o.Cao;
-                        if (!string.IsNullOrEmpty(o.Nhan)) { Chu(o.Nhan, x + 2, tren - 1.2 - chMin, chMin, vaiTro: VaiTroChu.KhungTen); tren -= chMin + 1.6; }
+                        if (!string.IsNullOrEmpty(o.Nhan)) { double chN = gon ? chNhan : chMin; Chu(o.Nhan, x + 2, tren - (gon ? 1.7 : 1.2) - chN, chN, vaiTro: VaiTroChu.KhungTen); tren -= chN + 1.6; }
                         double hCon = tren - y - 1, ch = o.CoChu;
                         List<string> dong;
                         while (true)
                         {
                             dong = NgatDong(gt, o.Rong - 4, ch, o.Dam);
-                            if (dong.Count * ch * 1.55 <= hCon || ch <= chMin) break;
+                            if (((dong.Count - 1) * DoDacChu.BuocDongBang + 1.95) * ch <= hCon || ch <= chMin) break;
                             ch = Math.Max(chMin, ch - 0.2);
                         }
-                        double buoc = ch * 1.55, tam = y + 0.5 + hCon / 2;
+                        // Tên dài nhiều dòng: chụm dòng lại vừa đủ để không chạm mép ô.
+                        double heSo = dong.Count < 2 ? DoDacChu.BuocDongBang : Math.Min(DoDacChu.BuocDongBang, Math.Max(1.5, (hCon / ch - 1.95) / (dong.Count - 1)));
+                        double buoc = ch * heSo, tam = y + 0.5 + hCon / 2 - 0.12 * ch;
                         for (int i = 0; i < dong.Count; i++)
                             Chu(CatChu(dong[i], o.Rong - 2, ch, o.Dam), x + o.Rong / 2, tam + ((dong.Count - 1) / 2.0 - i) * buoc, ch, CanLe.Giua, kieuGt, VaiTroChu.KhungTen);
                         break;
@@ -311,18 +371,22 @@ namespace NhaXuong.Drawing.BanVe
             return w <= rong ? co : Math.Max(nhoNhat, co * rong / w);
         }
 
+        /// <summary>Chiều cao hàng bảng có <paramref name="n"/> dòng chữ, đủ cho dấu tiếng Việt trên và dưới.</summary>
+        private static double CaoHang(int n, double cb) => ((n - 1) * DoDacChu.BuocDongBang + 1.95) * cb + 0.8;
+
         /// <summary>Vẽ bảng có tiêu đề phía trên. (x, yTren) là góc trên trái phần lưới. Trả về chiều cao đã dùng tính cả tiêu đề.</summary>
         public double VeBang(string tieuDe, double x, double yTren, IReadOnlyList<CotBang> cot, IReadOnlyList<string[]> hang,
             bool coHangTieuDe, double hHang = 7, Action<int, int, double, double, double, double>? veO = null)
         {
             const string L = "KT-BANG";
             double cb = _c.CoChu.Bang;
+            int n0 = _to.ThucThe.Count;
             double w = cot.Sum(c => c.Rong);
             Chu(tieuDe, x + w / 2, yTren + 2.2, _c.CoChu.TieuDeBang, CanLe.GiuaDuoi, "NX_TIEUDE", VaiTroChu.Bang);
 
             // Tính số dòng chữ của từng hàng để giãn chiều cao.
             var dongMoiO = hang.Select(h => h.Select((s, i) => NgatDong(s ?? "", cot[i].Rong - 3, cb)).ToList()).ToList();
-            var cao = dongMoiO.Select(r => Math.Max(hHang, r.Max(d => d.Count) * cb * 1.6 + 2.5)).ToList();
+            var cao = dongMoiO.Select(r => Math.Max(hHang, CaoHang(r.Max(d => d.Count), cb))).ToList();
             double tong = cao.Sum();
             HinhChuNhat(L, x, yTren - tong, w, tong);
             double xc = x;
@@ -340,7 +404,7 @@ namespace NhaXuong.Drawing.BanVe
                     double tamY = yb + cao[r] / 2;
                     for (int k = 0; k < dong.Count; k++)
                     {
-                        double yy = tamY + ((dong.Count - 1) / 2.0 - k) * cb * 1.6;
+                        double yy = tamY + ((dong.Count - 1) / 2.0 - k) * cb * DoDacChu.BuocDongBang;
                         if (cot[c].CanGiua || tieuDeHang)
                             Chu(dong[k], xo + cot[c].Rong / 2, yy, cb, CanLe.Giua, tieuDeHang ? "NX_TIEUDE" : "NX_CHU", VaiTroChu.Bang, L);
                         else
@@ -351,6 +415,7 @@ namespace NhaXuong.Drawing.BanVe
                 }
                 y = yb;
             }
+            for (int i = n0; i < _to.ThucThe.Count; i++) _to.ThucThe[i].ThuocBang = true;
             return tong + 6;
         }
 
@@ -358,7 +423,7 @@ namespace NhaXuong.Drawing.BanVe
         public double DoCaoBang(IReadOnlyList<CotBang> cot, IReadOnlyList<string[]> hang, double hHang = 7)
         {
             double cb = _c.CoChu.Bang;
-            return hang.Sum(h => Math.Max(hHang, h.Select((s, i) => NgatDong(s ?? "", cot[i].Rong - 3, cb).Count).Max() * cb * 1.6 + 2.5)) + 6;
+            return hang.Sum(h => Math.Max(hHang, h.Select((s, i) => NgatDong(s ?? "", cot[i].Rong - 3, cb).Count).Max() is var n ? CaoHang(n, cb) : 0)) + 6;
         }
 
         public static List<string> NgatDong(string s, double rongToiDa, double cao) => NgatDong(s, rongToiDa, cao, false);
@@ -377,6 +442,39 @@ namespace NhaXuong.Drawing.BanVe
                     else dong = thu;
                 }
                 kq.Add(dong);
+            }
+            return kq;
+        }
+
+        /// <summary>Ngắt ghi chú thành ít dòng nhất, các dòng dài gần bằng nhau và ưu tiên ngắt sau dấu phẩy, chấm phẩy.</summary>
+        public static List<string> NgatGon(string s, double rongToiDa, double cao)
+        {
+            var kq = new List<string>();
+            foreach (var doan in s.Split('\n'))
+            {
+                var tu = doan.Split(' '); int n = tu.Length, soDong = NgatDong(doan, rongToiDa, cao, false).Count;
+                if (soDong == 1) { kq.Add(doan); continue; }
+                string Ghep(int a, int b) => string.Join(" ", tu.Skip(a).Take(b - a));
+                double Phat(int a, int b)
+                {
+                    double r = DoDacChu.ChieuRong(Ghep(a, b), cao) / rongToiDa;
+                    if (r > 1 && b - a > 1) return 1e6;
+                    char cuoi = tu[b - 1].Length > 0 ? tu[b - 1][tu[b - 1].Length - 1] : ' ';
+                    return r * r + (b == n || cuoi is ',' or ';' or ':' or ')' ? 0 : 0.3);
+                }
+                // tot[k][j]: phạt nhỏ nhất khi j từ đầu xếp thành k dòng.
+                var tot = new double[soDong + 1, n + 1]; var tu0 = new int[soDong + 1, n + 1];
+                for (int k = 0; k <= soDong; k++) for (int j = 0; j <= n; j++) tot[k, j] = k == 0 && j == 0 ? 0 : 1e9;
+                for (int k = 1; k <= soDong; k++)
+                    for (int j = k; j <= n; j++)
+                        for (int i = k - 1; i < j; i++)
+                        {
+                            double v = tot[k - 1, i] + Phat(i, j);
+                            if (v < tot[k, j]) { tot[k, j] = v; tu0[k, j] = i; }
+                        }
+                var dong = new List<string>();
+                for (int k = soDong, j = n; k > 0; j = tu0[k, j], k--) dong.Insert(0, Ghep(tu0[k, j], j));
+                kq.AddRange(dong);
             }
             return kq;
         }

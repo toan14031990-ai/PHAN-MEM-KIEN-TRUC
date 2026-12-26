@@ -24,17 +24,14 @@ namespace NhaXuong.Drawing.BanVe.KetCau
             _to.Them(new DaTuyen("KT-BAOCHE", ChuNhat(DaiNha / 2, RongNha / 2, DaiNha + 2 * bc, RongNha + 2 * bc), true));
             foreach (var c in KC.Cot)
             {
-                var cc = ChanCotCua(c);
+                var cc = c.ChanCot;
                 if (cc != null)
                 {
-                    bool xoay = c.Cot.Loai == LoaiCot.Hoi;
-                    double bx = xoay ? cc.BanDeY : cc.BanDeX, by = xoay ? cc.BanDeX : cc.BanDeY;
-                    _to.Them(new DaTuyen("KC-BANMA", ChuNhat(c.Cot.X, c.Cot.Y, bx, by), true));
+                    _to.Them(new DaTuyen("KC-BANMA", ChuNhat(c.Cot.X, c.Cot.Y, cc.BanDeX, cc.BanDeY), true));
                     foreach (var (x, y) in cc.BuLong)
                     {
-                        double u = xoay ? y : x, v = xoay ? x : y;
                         double r = Math.Max(cc.DuongKinh / 2 + 3, 0.35 * _s);
-                        _to.Them(new DuongTron("KC-BULONG", new Diem(c.Cot.X + u, c.Cot.Y + v), r));
+                        _to.Them(new DuongTron("KC-BULONG", new Diem(c.Cot.X + x, c.Cot.Y + y), r));
                     }
                 }
                 VeTietDienCot(c);
@@ -43,7 +40,7 @@ namespace NhaXuong.Drawing.BanVe.KetCau
             // Mã cột: đặt phía trong nhà, cạnh cột
             foreach (var c in KC.Cot)
             {
-                var cc = ChanCotCua(c);
+                var cc = c.ChanCot;
                 double ex = (cc?.BanDeX ?? c.TietDien.B) / 2, ey = (cc?.BanDeY ?? c.TietDien.H) / 2;
                 double huongY = c.Cot.Y < RongNha / 2 ? 1 : -1;
                 Nhan(c.Ma, c.Cot.X + ex + 1.2 * _s, c.Cot.Y + huongY * (ey + 1.6 * _s), 2.2, CanLe.TraiGiua, kieu: "NX_TIEUDE");
@@ -67,16 +64,6 @@ namespace NhaXuong.Drawing.BanVe.KetCau
             }
         }
 
-        private ChanCotKc? ChanCotCua(CotKc c)
-        {
-            if (c.TietDien.VatLieu != VatLieuKc.Thep) return null;
-            var m = KC.Mong.FirstOrDefault(x => { var t = KC.TimLoaiMong(x.Ma)!; return Math.Abs(c.Cot.X - x.X) <= t.Bx / 2 + 1 && Math.Abs(c.Cot.Y - x.Y) <= t.By / 2 + 1; });
-            var lm = m == null ? null : KC.TimLoaiMong(m.Ma);
-            if (lm?.ChanCot == null) return null;
-            if (c.Cot.Loai == LoaiCot.Hoi || lm.CotTren.Count > 1) return KC.LoaiMong.Where(t => t.ChanCot != null).Select(t => t.ChanCot!).FirstOrDefault(cc => cc.LienKet == (c.Chan)) ?? lm.ChanCot;
-            return lm.ChanCot;
-        }
-
         protected override List<BangChuanBi> ChuanBiBang()
         {
             var hang = new List<string[]> { new[] { "MÃ", "LOẠI", "TIẾT DIỆN", "SL", "CHÂN → ĐỈNH", "CHÂN CỘT" } };
@@ -84,8 +71,8 @@ namespace NhaXuong.Drawing.BanVe.KetCau
             {
                 var c = g.First();
                 string loai = c.Cot.Loai switch { LoaiCot.Bien => "cột biên", LoaiCot.Giua => "cột giữa", LoaiCot.Hoi => "cột hồi", _ => "cột văn phòng" };
-                var cc = ChanCotCua(c);
-                string chan = (c.Chan == LienKetGoi.Ngam ? "ngàm" : "khớp") + (cc != null ? $"; PL{cc.BanDeDay:0} {cc.BanDeX:0}×{cc.BanDeY:0}; {cc.SoBuLong}M{cc.DuongKinh:0}" : "; liền cổ móng");
+                var cc = c.ChanCot;
+                string chan = (c.Chan == LienKetGoi.Ngam ? "ngàm" : "khớp") + (cc != null ? $"; PL{cc.BanDeDay:0} {cc.BanDeB:0}×{cc.BanDeH:0}; {cc.SoBuLong}M{cc.DuongKinh:0}" : "; liền cổ móng");
                 string cao = $"{CaoDo(g.Min(x => x.ZChan))} → {(g.Select(x => Math.Round(x.ZDinh)).Distinct().Count() == 1 ? CaoDo(c.ZDinh) : "theo mái")}";
                 hang.Add(new[] { c.Ma, loai, c.TietDien.Ten, g.Count().ToString(), cao, chan });
             }
@@ -96,7 +83,7 @@ namespace NhaXuong.Drawing.BanVe.KetCau
                 "Cột biên: mép ngoài trùng trục dọc biên (tim cột lệch vào trong h/2); cột giữa: tim trùng trục; cột đầu hồi khung thép lệch b/2 vào trong trục đầu hồi.",
                 $"Chân cột {(KC.ChanCot == LienKetGoi.Ngam ? "ngàm" : "khớp")} ({KC.CanCuChanCot}).",
                 KC.VatLieuKhung == VatLieuKc.Thep
-                    ? $"Bản đế, bu lông neo {q.ChanCot.MacBuLong}: chi tiết 1, tờ {_toChiTiet}. Đổ vữa không co ngót dày 50 dưới bản đế sau khi căn chỉnh cột."
+                    ? $"Bản đế, bu lông neo {q.ChanCot.MacBuLong} {(KC.Cot.Any(c => c.ChanCot?.DaTinh == true) ? "tính theo phản lực chân cột" : "lấy theo cấu tạo sơ bộ, chưa tính")}: chi tiết 1, tờ {_toChiTiet}. Đổ vữa không co ngót dày 50 dưới bản đế sau khi căn chỉnh cột."
                     : $"Cột BTCT đổ liền cổ móng, thép chờ cột neo vào móng: xem tờ CHI TIẾT MÓNG và CHI TIẾT THÉP BTCT.",
                 KC.GhiChuNguonTietDien,
             }));

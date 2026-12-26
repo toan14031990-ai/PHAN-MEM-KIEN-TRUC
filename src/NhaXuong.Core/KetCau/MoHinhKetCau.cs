@@ -7,7 +7,7 @@ namespace NhaXuong.Core.KetCau
 {
     public enum LienKetGoi { Ngam, Khop }
 
-    public enum LoaiThanhKhung { Cot, Keo, CotHoi }
+    public enum LoaiThanhKhung { Cot, Keo, CotHoi, DamSan }
 
     /// <summary>Nút của sơ đồ khung ngang phẳng: Y ngang nhà từ trục đầu (mm), Z cao độ so với ±0.000 (mm). Nút nằm trên đường tim cấu kiện.</summary>
     public sealed class NutKhung
@@ -165,9 +165,45 @@ namespace NhaXuong.Core.KetCau
         public int SoBuLong { get; set; }
         public double DuongKinh { get; set; }
         public double ChieuDaiNeo { get; set; }
+        /// <summary>Chiều dài cả thanh bu lông neo để đặt hàng: đoạn chôn, lớp vữa 50, bản đế, long đen và đoạn ren (làm tròn 10 mm).</summary>
+        public double DaiThanhNeo => System.Math.Round((ChieuDaiNeo + 50 + BanDeDay + 60 + 4 * DuongKinh) / 10) * 10;
         /// <summary>Toạ độ bu lông so với tâm cột (X dọc nhà, Y ngang nhà), mm.</summary>
         public List<(double X, double Y)> BuLong { get; set; } = new();
         public bool CoSuonDe { get; set; }
+        /// <summary>Sườn đế ngoài cánh cột: dày, cao; đặt giữa các bu lông mỗi phía (<see cref="SuonNgang"/>).</summary>
+        public double SuonDay { get; set; } = 12;
+        public double SuonCao { get; set; } = 250;
+        /// <summary>Số sườn ngang mỗi bên bụng cột (giữa hai cánh), cùng chiều dày, chiều cao với sườn đế.</summary>
+        public int SoSuonBung { get; set; }
+        /// <summary>Đường hàn cánh cột – bản đế (0: hàn ngấu hoàn toàn) và sườn – bản đế, mm.</summary>
+        public double HanCanh { get; set; } = 8;
+        public double HanSuon { get; set; } = 6;
+        /// <summary>Chốt chịu cắt hàn dưới bản đế (rộng × cao × dày), 0 nếu không cần.</summary>
+        public double ChotRong { get; set; }
+        public double ChotCao { get; set; }
+        public double ChotDay { get; set; }
+        public bool CoChot => ChotDay > 0 && ChotCao > 0;
+        /// <summary>Đã tính theo phản lực chân cột (TCVN 5575 / 5574); false là lấy theo cấu tạo.</summary>
+        public bool DaTinh { get; set; }
+        public double HeSoSuDung { get; set; }
+        /// <summary>true: h của cột nằm theo phương X (cột hồi đặt xoay); BanDeX và BuLong đã xoay sẵn theo mặt bằng.</summary>
+        public bool Xoay { get; set; }
+        /// <summary>Kích thước bản đế và bu lông theo trục cột: B theo bề rộng cánh, H theo chiều cao tiết diện.</summary>
+        public double BanDeB => Xoay ? BanDeY : BanDeX;
+        public double BanDeH => Xoay ? BanDeX : BanDeY;
+        public List<(double B, double H)> BuLongCot => BuLong.Select(p => Xoay ? (p.Y, p.X) : (p.X, p.Y)).ToList();
+        /// <summary>Vị trí các sườn đế theo phương b (so với tim cột): giữa hai bu lông kề nhau.</summary>
+        public List<double> SuonNgang
+        {
+            get
+            {
+                if (!CoSuonDe) return new List<double>();
+                var u = BuLongCot.Select(p => System.Math.Round(p.B, 1)).Distinct().OrderBy(x => x).ToList();
+                return u.Count < 2 ? new List<double> { 0 } : u.Skip(1).Select((x, i) => (x + u[i]) / 2).ToList();
+            }
+        }
+        /// <summary>Vị trí sườn bụng theo phương h (so với tim cột) khi chiều cao lòng cột là <paramref name="hw"/>.</summary>
+        public List<double> SuonBungTai(double hw) => Enumerable.Range(1, SoSuonBung).Select(i => -hw / 2 + hw * i / (SoSuonBung + 1)).ToList();
         public string MoTa => LienKet == LienKetGoi.Ngam ? $"ngàm, {SoBuLong}M{DuongKinh:0}" : $"khớp, {SoBuLong}M{DuongKinh:0}";
     }
 
@@ -223,6 +259,9 @@ namespace NhaXuong.Core.KetCau
         public double ZChan { get; set; }
         public double ZDinh { get; set; }
         public LienKetGoi Chan { get; set; }
+        /// <summary>Bản đế, bu lông neo của chính cột này, toạ độ theo mặt bằng (X dọc nhà, Y ngang nhà); null với cột BTCT.
+        /// Mọi bản vẽ và mô hình 3D lấy từ đây.</summary>
+        public ChanCotKc? ChanCot { get; set; }
         public double ChieuDai => ZDinh - ZChan;
     }
 
@@ -331,6 +370,34 @@ namespace NhaXuong.Core.KetCau
         public (double PhiDuoi, double BuocDuoi, double PhiTren, double BuocTren, bool DaTinh) SanThep { get; set; }
         public (double X0, double Y0, double X1, double Y1)? PhamViVanPhong { get; set; }
 
+        // Xưởng nhiều tầng: sàn tầng, dầm sàn chính (theo khung, phương Y), dầm phụ (dọc nhà, phương X), dốc xe BTCT độc lập
+        public List<(int Tang, double Z)> SanXuong { get; set; } = new();
+        public List<DamKc> DamSanChinh { get; set; } = new();
+        public List<DamKc> DamSanPhu { get; set; } = new();
+        public TietDienKc DamChinhSan { get; set; } = new();
+        public TietDienKc DamPhuSan { get; set; } = new();
+        public double SanXuongDay { get; set; }
+        public bool DamSanCung { get; set; }
+        /// <summary>Khung BTCT: thép dưới (phương ngắn) và thép gối của sàn tầng; DaTinh = lấy từ ketCau.sanXuong.thepSanDuoi/Tren. Khung thép: để trống (chưa bố trí).</summary>
+        public (double PhiDuoi, double BuocDuoi, double PhiTren, double BuocTren, bool DaTinh) ThepSanXuong { get; set; }
+        /// <summary>Ô sàn (mặt bằng, mm) mỗi tầng sau khi trừ lỗ buồng thang: dùng cho tải, khối lượng, IFC.</summary>
+        public List<(int Tang, double Z, double X0, double Y0, double X1, double Y1)> OSanXuong { get; set; } = new();
+        public List<ThanhKhongGian> CotDocXe { get; set; } = new();
+        public List<ThanhKhongGian> DamDocXe { get; set; } = new();
+        public TietDienKc TdCotDoc { get; set; } = new();
+        public TietDienKc TdDamDoc { get; set; } = new();
+        public double DayBanDoc { get; set; }
+        public bool NhieuTang => SanXuong.Count > 0;
+        /// <summary>Đoạn cột theo tầng (mm): tầng 1 từ chân cột đến mặt sàn tầng 2, …, tầng trên cùng đến đỉnh cột.</summary>
+        public List<(int Tang, double Z0, double Z1, double Dai)> DoanCotTheoTang(CotKc c)
+        {
+            var z = new List<double> { c.ZChan }; z.AddRange(SanXuong.OrderBy(s => s.Tang).Select(s => s.Z).Where(v => v > c.ZChan + 1 && v < c.ZDinh - 1)); z.Add(c.ZDinh);
+            return z.Zip(z.Skip(1), (a, b) => (a, b)).Select((d, i) => (i + 1, d.a, d.b, d.b - d.a)).ToList();
+        }
+        /// <summary>Thể tích bê tông (m³): sàn tầng, bản dốc + dầm + cột dốc.</summary>
+        public double BeTongSanXuong { get; set; }
+        public double BeTongDocXe { get; set; }
+
         public Dictionary<string, BoTriThepTietDien> ThepTietDien { get; set; } = new();
         /// <summary>Khoá ThepTietDien (COT-C1, KEO, DVP…) có cốt thép lấy từ kết quả tính (ketCau.cotThep), không phải sơ bộ.</summary>
         public HashSet<string> ThepDaTinh { get; set; } = new();
@@ -345,6 +412,10 @@ namespace NhaXuong.Core.KetCau
             : "Tiết diện là SƠ BỘ (người dùng nhập hoặc kinh nghiệm); chạy thiết kế (nhaxuong hosokc) để thay bằng tiết diện tính toán.";
         public List<ThanhThep> ThongKeCotThep { get; set; } = new();
         public List<DongThepHinh> ThongKeThepHinh { get; set; } = new();
+        /// <summary>Khung thép, xà gồ, bản thép, bu lông của nóc gió (mỗi nóc mái một nóc gió).</summary>
+        public List<NocGioKc> NocGio { get; set; } = new();
+        /// <summary>Trụ, xà gồ tường chắn mái; null = không có.</summary>
+        public ChanMaiKc? ChanMai { get; set; }
         /// <summary>Kết quả kiểm tra hình học / liên kết / giằng / móng (đạt hoặc vấn đề), để in lên bản vẽ và thuyết minh.</summary>
         public List<(bool Dat, string NoiDung)> KiemTra { get; set; } = new();
         public string TenTietDienVanPhong => DamVanPhong.Count > 0 ? DamVanPhong[0].TietDien.Ten : "";

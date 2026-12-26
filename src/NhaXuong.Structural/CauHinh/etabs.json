@@ -1,4 +1,4 @@
-{
+﻿{
   "ghiChu": [
     "Mốc 11: cấu hình kết nối ETABS qua CSI OAPI (lệnh nhaxuong etabs-run). Thay tệp bằng --cau-hinh-etabs <tep.json>.",
     "duongDanDll: ETABSv1.dll trong thư mục cài ETABS (ETABS 22, 23… là thư viện .NET Standard 2.0, nạp được từ nhaxuong chạy .NET 8).",
@@ -6,6 +6,8 @@
     "ganVaoPhienDangMo = true: dùng ETABS đang mở (mô hình hiện tại bị thay bằng mô hình mới – lưu trước!).",
     "ETABS không có tiêu chuẩn thép TCVN 5575: tỉ số thiết kế thép của ETABS theo tieuChuanThep, chỉ để đối chiếu – không thay kết quả TCVN của phần mềm.",
     "boBienDangTruot = true: hệ số diện tích chịu cắt × 1000 cho mọi tiết diện để ETABS (mặc định kể biến dạng trượt) tính như bộ giải phần mềm (Euler–Bernoulli) – đối chiếu đúng số liệu. Đặt false để ETABS tính đầy đủ.",
+    "doanCungTuDong = false: tắt đoạn cứng đầu thanh ETABS tự đặt theo kích thước tiết diện (End Length Offset tự động), để mômen, lực cắt đầu thanh lấy tại tim nút như phần mềm. Đặt true nếu muốn ETABS báo nội lực tại mép cột, mép dầm.",
+    "gioiHanPhanTichPhut, gioiHanThietKePhut: giới hạn thời gian một lần phân tích / thiết kế (phút, 0 = không giới hạn). Trong lúc chờ, cửa sổ ETABS bị thu nhỏ được tự mở lại (ETABS 22 treo ở Refreshing Window khi thu nhỏ lúc thiết kế). Quá giờ: ETABS do phần mềm mở thì bị đóng và báo lỗi; ETABS người dùng đang mở thì chỉ cảnh báo.",
     "Mọi giá trị là cấu hình mặc định; kỹ sư chỉnh theo bản ETABS và quy định công ty."
   ],
   "duongDanDll": "C:\\Program Files\\Computers and Structures\\ETABS 22\\ETABSv1.dll",
@@ -15,6 +17,9 @@
   "hienCuaSo": true,
   "dongKhiXong": false,
   "boBienDangTruot": true,
+  "doanCungTuDong": false,
+  "gioiHanPhanTichPhut": 60,
+  "gioiHanThietKePhut": 30,
   "tieuChuanThep": ["AISC 360-16", "AISC 360-22", "Eurocode 3-2005"],
   "tieuChuanBtct": ["TCVN 5574:2012", "ACI 318-19", "Eurocode 2-2004"],
   "vatLieuCotThep": { "ten": "CB400-V", "fy": 400000, "fu": 570000 },

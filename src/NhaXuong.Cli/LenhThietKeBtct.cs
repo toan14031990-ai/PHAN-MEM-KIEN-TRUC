@@ -133,7 +133,7 @@ Khai báo riêng trong tệp mô hình (tuỳ chọn):
             GhiBang.GhiXlsx(XuatThietKeBtct.TaoBang(kq), xlsx);
             Console.WriteLine($"=> Đã xuất {xlsx}");
 
-            string json = XuatThietKeBtct.CapNhatJson(File.ReadAllText(tep), kq, doc.CongTrinh.KetCau, tk.KhaiBaoMong());
+            string json = XuatThietKeBtct.CapNhatJson(File.ReadAllText(tep), kq, doc.CongTrinh.KetCau, tk.KhaiBaoMong(), chanCot: tk.KhaiBaoChanCot());
             string capNhat = Path.Combine(thuMuc, $"{ten}_CAP-NHAT-BTCT.json");
             File.WriteAllText(capNhat, json);
             Console.WriteLine($"=> Đã xuất {capNhat} (ketCau đã cập nhật tiết diện + móng)");

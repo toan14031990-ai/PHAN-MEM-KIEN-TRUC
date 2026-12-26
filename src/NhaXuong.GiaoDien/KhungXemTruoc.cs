@@ -62,7 +62,7 @@ namespace NhaXuong.GiaoDien
         private void Them(HinhGdi h) { if (!_trongLayout) (_dangKhoi ?? Hinh).Add(h); }
         private static PointF P(Diem d) => new((float)d.X, (float)d.Y);
 
-        public string KieuKichThuoc(int tyLe) => "NX_KT_" + tyLe;
+        public string KieuKichThuoc(int tyLe, double? coChu = null) => "NX_KT_" + tyLe;
         public bool CoKhoi(string ten) => _khoi.ContainsKey(ten);
         public void BatDauKhoi(string ten) { _tenKhoi = ten; _dangKhoi = new List<HinhGdi>(); }
         public void ChenKhoiNgoai(NguonKhoiNgoai nguon) { }
@@ -112,6 +112,13 @@ namespace NhaXuong.GiaoDien
         public void To(string lop, IReadOnlyList<Diem> bien, MauToMau mau, double tyLeMau)
             => Them(new HinhGdi { Diem = bien.Select(P).ToArray(), Kin = true, To = true, Mau = Color.FromArgb(mau == MauToMau.Dac ? 140 : 45, Mau(lop)) });
 
+        public void DinhNghiaThuocTinh(Chu dn) { }
+        public void ChenThuocTinh(string lop, string tenKhoi, Diem viTri, double goc, double tyLeX, double tyLeY, Chu chu)
+        {
+            Chen(lop, tenKhoi, viTri, goc, tyLeX, tyLeY);
+            Chu(chu.Lop, chu.NoiDung, chu.ViTri, chu.ChieuCao, chu.Goc, chu.CanLe, chu.KieuChu);
+        }
+
         public void Chen(string lop, string tenKhoi, Diem viTri, double goc, double tyLeX, double tyLeY)
         {
             if (!_khoi.TryGetValue(tenKhoi, out var ds)) return;
@@ -132,17 +139,38 @@ namespace NhaXuong.GiaoDien
 
         public void KetThuc() { }
 
+        /// <summary>Lấy hình của một mặt vẽ khác, dời góc dưới trái hộp bao của nó về (x, y).</summary>
+        internal void Ghep(BeMatGdi be, double x, double y)
+        {
+            var hop = be.HopBao();
+            float dx = (float)x - hop.X, dy = (float)y - hop.Y;
+            foreach (var h in be.Hinh)
+            {
+                for (int i = 0; i < h.Diem.Length; i++) h.Diem[i] = new PointF(h.Diem[i].X + dx, h.Diem[i].Y + dy);
+                Hinh.Add(h);
+            }
+        }
+
         public RectangleF HopBao()
         {
             float x0 = float.MaxValue, y0 = float.MaxValue, x1 = float.MinValue, y1 = float.MinValue;
+            void Diem(float x, float y) { x0 = Math.Min(x0, x); y0 = Math.Min(y0, y); x1 = Math.Max(x1, x); y1 = Math.Max(y1, y); }
             foreach (var h in Hinh)
-                foreach (var p in h.Diem) { x0 = Math.Min(x0, p.X); y0 = Math.Min(y0, p.Y); x1 = Math.Max(x1, p.X); y1 = Math.Max(y1, p.Y); }
+            {
+                foreach (var p in h.Diem) Diem(p.X, p.Y);
+                if (string.IsNullOrEmpty(h.Chu)) continue;
+                // Đầu xa của dòng chữ (bề rộng ước theo số ký tự), để chữ ở mép hình không bị cắt.
+                float dai = h.Chu!.Split('\n').Max(d => d.Length) * h.CaoChu * 0.8f, c = (float)Math.Cos(h.Goc * Math.PI / 180), s = (float)Math.Sin(h.Goc * Math.PI / 180);
+                float dau = h.CanLe is CanLe.GiuaDuoi or CanLe.Giua or CanLe.GiuaTren ? -dai / 2 : h.CanLe is CanLe.PhaiDuoi or CanLe.PhaiGiua or CanLe.PhaiTren ? -dai : 0;
+                Diem(h.Diem[0].X + dau * c, h.Diem[0].Y + dau * s);
+                Diem(h.Diem[0].X + (dau + dai) * c, h.Diem[0].Y + (dau + dai) * s);
+            }
             return x0 > x1 ? new RectangleF(0, 0, 1000, 1000) : RectangleF.FromLTRB(x0, y0, x1, y1);
         }
     }
 
     /// <summary>Khung xem trước một tờ bản vẽ: lăn chuột để phóng to / thu nhỏ, kéo chuột để dời, nhấp đúp để vừa khung.</summary>
-    public sealed class KhungXemTruoc : Control
+    public sealed partial class KhungXemTruoc : Control
     {
         private BeMatGdi? _be;
         private RectangleF _hop;
@@ -160,6 +188,7 @@ namespace NhaXuong.GiaoDien
         /// <summary>Hiện một tờ: phát tờ qua trình phát vẽ chung vào mặt vẽ GDI+.</summary>
         public void Hien(ToBanVe? to, ChuanBanVe chuan)
         {
+            _cacBe = null; _cacHop.Clear(); _dichMatBang = PointF.Empty;
             if (to == null) { _be = null; Invalidate(); return; }
             var be = new BeMatGdi();
             new TrinhPhatVe(be).PhatTo(to, chuan);
@@ -168,8 +197,38 @@ namespace NhaXuong.GiaoDien
             VuaKhung();
         }
 
+        /// <summary>Hiện nhiều hình trên cùng một tờ, cùng tỷ lệ, tự xếp cho vừa khung. <paramref name="giuKhung"/>: đang phóng to thì giữ nguyên chỗ đang xem.</summary>
+        public void HienTongHop(IReadOnlyList<ToBanVe> cac, ChuanBanVe chuan, bool giuKhung)
+        {
+            _cacBe = cac.Select(to => { var be = new BeMatGdi(); new TrinhPhatVe(be).PhatTo(to, chuan); return be; }).ToList();
+            bool giu = giuKhung && _daPhong && _be != null;
+            var (k, x0, y0) = (_k, _x0, _y0);
+            XepLai();
+            if (giu) { (_k, _x0, _y0) = (k, x0, y0); _daPhong = true; Invalidate(); }
+        }
+
+        private List<BeMatGdi>? _cacBe;
+        /// <summary>Phạm vi từng hình trên tờ tổng hợp, để dòng báo tránh hình.</summary>
+        private List<RectangleF> _cacHop = new();
+        private bool _daPhong;
+
+        private void XepLai()
+        {
+            if (_cacBe == null) return;
+            var hop = _cacBe.Select(b => b.HopBao()).ToList();
+            double ho = hop.Max(h => Math.Max(h.Width, h.Height)) * 0.04;
+            var cho = UngDung.XemTruoc.XepTongHop(hop.Select(h => ((double)h.Width, (double)h.Height, -(double)h.X)).ToList(), Width / (double)Math.Max(Height, 1), ho);
+            _cacHop = hop.Select((h, i) => new RectangleF((float)cho[i].X, (float)cho[i].Y, h.Width, h.Height)).ToList();
+            var tong = new BeMatGdi();
+            for (int i = 0; i < _cacBe.Count; i++) tong.Ghep(_cacBe[i], cho[i].X, cho[i].Y);
+            _be = tong; _hop = tong.HopBao();
+            _dichMatBang = new PointF((float)cho[0].X - hop[0].X, (float)cho[0].Y - hop[0].Y);
+            VuaKhung();
+        }
+
         public void VuaKhung()
         {
+            _daPhong = false;
             if (_be == null || Width < 10 || Height < 10) { Invalidate(); return; }
             _k = Math.Min((Width - 20) / Math.Max(_hop.Width, 1), (Height - 20) / Math.Max(_hop.Height, 1));
             _x0 = _hop.X - (Width / _k - _hop.Width) / 2;
@@ -177,17 +236,20 @@ namespace NhaXuong.GiaoDien
             Invalidate();
         }
 
-        protected override void OnResize(EventArgs e) { base.OnResize(e); VuaKhung(); }
-        protected override void OnDoubleClick(EventArgs e) { base.OnDoubleClick(e); VuaKhung(); }
-        protected override void OnMouseDown(MouseEventArgs e) { base.OnMouseDown(e); _keo = e.Location; Focus(); }
-        protected override void OnMouseUp(MouseEventArgs e) { base.OnMouseUp(e); _keo = null; }
+        protected override void OnResize(EventArgs e) { base.OnResize(e); if (_cacBe != null) XepLai(); else VuaKhung(); }
+        protected override void OnDoubleClick(EventArgs e) { base.OnDoubleClick(e); if (_xemDatMoi == null) VuaKhung(); }
+        protected override void OnMouseDown(MouseEventArgs e) { base.OnMouseDown(e); Focus(); if (_bangChon != null) { if (!VuaMo) DongBangChon(); return; } if (BamDatMoi(e)) return; if (!BatDauKeoCua(e)) _keo = e.Location; }
+        protected override void OnMouseUp(MouseEventArgs e) { base.OnMouseUp(e); _keo = null; ThaCua(e); }
 
         protected override void OnMouseMove(MouseEventArgs e)
         {
             base.OnMouseMove(e);
+            if (_keo == null && DiDatMoi(e)) return;
+            if (DangKeoCua(e)) return;
             if (_keo is Point p)
             {
                 _x0 -= (e.X - p.X) / _k; _y0 += (e.Y - p.Y) / _k;
+                _daPhong = true;
                 _keo = e.Location; Invalidate();
             }
         }
@@ -196,6 +258,7 @@ namespace NhaXuong.GiaoDien
         {
             base.OnMouseWheel(e);
             float wx = _x0 + e.X / _k, wy = _y0 + (Height - e.Y) / _k;
+            _daPhong = true;
             _k *= e.Delta > 0 ? 1.25f : 0.8f;
             _x0 = wx - e.X / _k; _y0 = wy - (Height - e.Y) / _k;
             Invalidate();
@@ -234,6 +297,8 @@ namespace NhaXuong.GiaoDien
                 }
             }
             finally { foreach (var p in bang.Values) p.Dispose(); }
+            VeKeoCua(g);
+            VeDatMoi(g);
         }
 
         private void VeChu(Graphics g, HinhGdi h)

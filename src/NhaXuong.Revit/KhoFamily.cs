@@ -40,10 +40,12 @@ namespace NhaXuong.Revit
             DanhMucRevit.MongKetCau => BuiltInCategory.OST_StructuralFoundation,
             DanhMucRevit.Cua => BuiltInCategory.OST_Doors,
             DanhMucRevit.CuaSo => BuiltInCategory.OST_Windows,
+            DanhMucRevit.ThietBiVeSinh => BuiltInCategory.OST_PlumbingFixtures,
             _ => BuiltInCategory.OST_StructuralFraming,
         };
 
         private static bool LaCua(NhomFamily n) => ChonFamily.DanhMuc(n) is DanhMucRevit.Cua or DanhMucRevit.CuaSo;
+        private static bool LaThietBi(NhomFamily n) => ChonFamily.DanhMuc(n) == DanhMucRevit.ThietBiVeSinh;
 
         /// <summary>Tệp .rfa trong thư mục công ty trước, thư viện Revit sau (giữ thứ tự để family công ty thắng khi trùng tên).</summary>
         private List<string> TepDaQuet()
@@ -101,7 +103,7 @@ namespace NhaXuong.Revit
             c = ChonMoi(n);
             _cache[n] = c;
             _nk.Ghi(c == null
-                ? $"[{n}] không có family phù hợp → " + (LaCua(n) ? "khoét lỗ tường" : _ch.HinhKhoiDuPhong ? "hình khối DirectShape đúng tiết diện" : "bỏ qua")
+                ? $"[{n}] không có family phù hợp → " + (LaCua(n) ? "khoét lỗ tường" : LaThietBi(n) ? "hình khối DirectShape (Plumbing Fixtures)" : _ch.HinhKhoiDuPhong ? "hình khối DirectShape đúng tiết diện" : "bỏ qua")
                 : $"[{n}] dùng family '{c.Family.Name}' ({c.Nguon}); tham số: {string.Join(", ", c.ThamSo.Select(k => k.Key + "→" + k.Value))}");
             return c;
         }
@@ -125,10 +127,20 @@ namespace NhaXuong.Revit
                 var thieu = new List<string>();
                 var ts = ChonFamily.AnhXaThamSo(_ch, uv, n, ThamSoLoai(_doc, f), thieu);
                 if (ts == null && batBuoc) { _nk.Ghi($"[{n}] bỏ '{f.Name}': thiếu tham số {string.Join(", ", thieu)} (khai báo 'thamSo' trong nhaxuong_revit.json)."); continue; }
-                if (ts == null) _nk.Ghi($"[{n}] '{f.Name}' thiếu tham số {string.Join(", ", thieu)}: cửa giữ kích thước mặc định của family, kiểm tra lại.");
-                return new FamilyDaChon { Family = f, ThamSo = ts ?? ChonFamily.AnhXaMotPhan(_ch, uv, n, ThamSoLoai(_doc, f)), UngVien = uv, Nguon = nguon };
+                var tsCua = ts ?? ChonFamily.AnhXaMotPhan(_ch, uv, n, ThamSoLoai(_doc, f));
+                if (ts == null)
+                {
+                    // Cửa: thử tên gần đúng (Door Width, Opening Height…); còn thiếu thì add-in thử tham số instance khi đặt cửa.
+                    foreach (var k in thieu.ToList())
+                        if (ChonFamily.ThamSoGanDung(ThamSoLoai(_doc, f), k) is { } g) { tsCua[k] = g; thieu.Remove(k); }
+                    _nk.Ghi(thieu.Count == 0
+                        ? $"[{n}] '{f.Name}': rộng / cao theo tên gần đúng ({string.Join(", ", tsCua.Select(x => x.Key + "→" + x.Value))})."
+                        : $"[{n}] '{f.Name}' không có tham số loại {string.Join(", ", thieu)}; sẽ thử tham số instance khi đặt cửa. Tham số loại có: {string.Join(", ", ThamSoLoai(_doc, f))}.");
+                }
+                return new FamilyDaChon { Family = f, ThamSo = tsCua, UngVien = uv, Nguon = nguon };
             }
-            if (_ch.DungFamilyDaNapCungLoai)
+            // Thiết bị vệ sinh không lấy family đã nạp bất kỳ (dễ lấy nhầm chậu rửa thay xí bệt): chỉ theo danh sách cấu hình.
+            if (_ch.DungFamilyDaNapCungLoai && ChonFamily.ChoPhepFamilyDaNap(n))
                 foreach (var f in FamilyDaNap().Where(f => DungDanhMuc(f, n) && DungVatLieu(f, n)).OrderBy(f => f.Name))
                 {
                     var ts = ChonFamily.AnhXaThamSo(_ch, null, n, ThamSoLoai(_doc, f));

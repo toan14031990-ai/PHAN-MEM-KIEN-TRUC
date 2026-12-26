@@ -43,7 +43,9 @@ namespace NhaXuong.Core.RaSoat
                 if (_boQua.Add(b.Ma)) _kq.BoQua.Add((b.Ma, string.IsNullOrWhiteSpace(b.LyDo) ? "Bỏ qua theo khai báo raSoat.boQua" : b.LyDo));
 
             XacDinhThongSo();
+            KiemTraKhoangChay();
             KiemTraLoiRaXuong();
+            KiemTraTangTrenXuong();
             KiemTraVanPhong();
             KiemTraCauThang();
             KiemTraCauTruc();
@@ -96,6 +98,18 @@ namespace NhaXuong.Core.RaSoat
 
         // ───────────────────────────── thông số công trình ─────────────────────────────
 
+        /// <summary>Giới hạn khoảng cách thoát nạn sàn xưởng tầng t theo Bảng G.3: khối tích = diện tích sàn xưởng × chiều cao tầng, mật độ = số người / diện tích.</summary>
+        private (bool Tim, double? Gh, string MoTa) GioiHanG3(int tang)
+        {
+            var nt = _m.KienTruc.NhieuTang;
+            double zDinh = _m.CongTrinh.KhoiNha.CaoDoDinhCot;
+            double cao = nt == null || nt.San.Count == 0 ? zDinh
+                : tang >= nt.SoTang ? zDinh - nt.ZTang(nt.SoTang) : nt.ZTang(tang + 1) - nt.ZTang(tang);
+            double khoiTich = _dienTichXuong * cao / 1000;
+            double matDo = _dienTichXuong > 0 ? _nguoiXuong / _dienTichXuong : 1;
+            return _q.KhoangCachThoatNanF5.Tra(_hang, _bac, _cap, khoiTich, matDo, cao / 1000);
+        }
+
         private void XacDinhThongSo()
         {
             var md = _q.MacDinhCongTrinh;
@@ -132,6 +146,30 @@ namespace NhaXuong.Core.RaSoat
                 _kq.ThongSo.Add(("Số người mỗi tầng văn phòng", _nguoiVpTang.ToString(Vn),
                     rs?.SoNguoiVanPhongMoiTang != null ? "nhập (raSoat.soNguoiVanPhongMoiTang)" : $"giả định {S(md.DienTichMoiNguoiVanPhong)} m²/người"));
             }
+        }
+
+        // ───────────────────────────── khoang cháy ─────────────────────────────
+
+        private void KiemTraKhoangChay()
+        {
+            if (!Bat("PC-01")) return;
+            int soTang = _m.KienTruc.NhieuTang?.SoTang ?? 1;
+            double dt = _m.LuoiTruc.ChieuDai * _m.LuoiTruc.ChieuRong / 1e6, cao = _m.CongTrinh.KhoiNha.CaoDoDinhCot / 1000;
+            string dk = $"hạng {_hang}, bậc chịu lửa {_bac}, {_cap}, nhà {soTang} tầng" + (_sprinkler ? ", chữa cháy tự động toàn nhà" : "");
+            var gh = _q.KhoangChayF5.Tra(_hang, _bac, _cap, soTang, _sprinkler);
+            if (gh == null)
+            {
+                Them("PC-01", false, "Toàn nhà", $"Bảng H.9 không có dòng cho {dk}: kỹ sư PCCC xác định diện tích khoang cháy.", S(dt, "0") + " m²", "không tra được", "toàn nhà", "Mọi tầng", mucDo: MucDo.CanhBao);
+                return;
+            }
+            const string deXuat = "Nâng bậc chịu lửa (raSoat.bacChiuLua, kết cấu thép bọc chống cháy), trang bị chữa cháy tự động toàn nhà (raSoat.coSprinkler), hoặc chia khoang bằng tường ngăn cháy.";
+            string tran = gh.KhongHanChe ? "không hạn chế" : !gh.ChoPhep ? "không cho phép theo Bảng H.9" : "≤ " + S(gh.DienTich, "0") + " m²";
+            Them("PC-01", gh.KhongHanChe || gh.ChoPhep && dt <= gh.DienTich + 0.5, "Diện tích một tầng",
+                $"Cả tầng là một khoang cháy, {dk}" + (gh.DaTang ? " (diện tích Bảng H.9 tăng gấp 2)" : "") + ".", S(dt, "0") + " m²", tran, "toàn nhà", "Mọi tầng", deXuat: deXuat, duongDan: "raSoat.bacChiuLua");
+            if (gh.CanChuaChayTuDong && !_sprinkler)
+                Them("PC-01", false, "Chữa cháy tự động", $"Bảng H.9 chú thích 5: {dk} chỉ được phép khi có chữa cháy tự động.", "không", "có", "toàn nhà", "Mọi tầng", deXuat: "Khai báo raSoat.coSprinkler và thiết kế hệ thống.", duongDan: "raSoat.coSprinkler");
+            if (gh.CaoToiDa is double h)
+                Them("PC-01", cao <= h + 1e-6, "Chiều cao nhà", $"Chiều cao tới đỉnh cột, {dk}.", S(cao, "0.##") + " m", "≤ " + S(h) + " m", "toàn nhà", "Mọi tầng", deXuat: "Nâng bậc chịu lửa hoặc hạ chiều cao nhà.", duongDan: "khoiNha.caoDoDinhCot");
         }
 
         // ───────────────────────────── lối ra và đường thoát nạn gian xưởng ─────────────────────────────
@@ -257,10 +295,10 @@ namespace NhaXuong.Core.RaSoat
             {
                 var luoi = TinhLuoi(1, _xMin, _yMin, _xMax, _yMax, loiRa.Select(c => (c, c.Ma)).ToList(), null);
                 _kq.Luoi.Add(luoi);
-                var (tim, gh) = _q.KhoangCachThoatNanF5.Tra(_hang, _bac, _cap, 1);
+                var (tim, gh, moTaG3) = GioiHanG3(1);
                 var (dMax, pMax, kin) = XaNhat(luoi, p => !TrongVanPhong(p));
                 string gioiHan = !tim ? "không có dòng phù hợp trong bảng" : gh is double g ? "≤ " + S(g, "0.#") + " m" : "không hạn chế";
-                string bang = $"hạng {_hang}, bậc {_bac}, {_cap}, nhà 1 tầng";
+                string bang = tim ? moTaG3 : $"hạng {_hang}, bậc {_bac}, {_cap}";
                 if (loiRa.Count == 0)
                     Them("TN-06", false, "Gian xưởng – tầng 1", "Không có lối ra thoát nạn nào để đo khoảng cách.", "—", gioiHan, "toàn nhà", TenTang(1),
                         "Bố trí cửa thoát hiểm.", "kienTruc.cua");
@@ -281,6 +319,31 @@ namespace NhaXuong.Core.RaSoat
                         "không có lối ra", "≥ 1 lối ra (≥ 2 nếu > 25 người hoặc > 1 000 m², hạng C)", ViTri(p), TenTang(1),
                         "Thêm cửa thoát hiểm ra ngoài trên tường bao của vùng này, hoặc cửa đi mở bản lề (cửa ngách) trên vách ngăn / cạnh cửa trượt.", "kienTruc.cua", p, MucDo.Loi);
                 }
+            }
+        }
+
+        /// <summary>Xưởng nhiều tầng: mỗi sàn tầng trên thoát nạn qua cửa buồng thang bộ (cửa thoát hiểm trên vách buồng thang):
+        /// TN-01 số lối ra ≥ 2, TN-06 khoảng cách tới cửa buồng thang gần nhất (đường đi thực trên lưới, tra bảng F5 theo số tầng nhà).</summary>
+        private void KiemTraTangTrenXuong()
+        {
+            var nt = _m.KienTruc.NhieuTang;
+            if (nt == null) return;
+            for (int t = 2; t <= nt.SoTang; t++)
+            {
+                var (tim, gh, moTaG3) = GioiHanG3(t);
+                string gioiHan = !tim ? "không có dòng phù hợp trong bảng" : gh is double g ? "≤ " + S(g, "0.#") + " m" : "không hạn chế";
+                var loiRa = _m.KienTruc.CuaTang(t).Where(c => c.Loai == LoaiCua.CuaThoatHiem && c.Tuong?.Loai == LoaiTuong.VachNgan).ToList();
+                string dt = $"Sàn xưởng – tầng {t}";
+                if (Bat("TN-01"))
+                    Them("TN-01", loiRa.Count >= 2, dt, $"Số lối ra thoát nạn vào buồng thang bộ kín ({loiRa.Count} cửa thép chống cháy). Mỗi tầng nhà sản xuất cần ≥ 2 lối ra (QCVN 06:2022 3.2.6).",
+                        loiRa.Count.ToString(Vn), "≥ 2", "toàn sàn", TenTang(t), "Thêm buồng thang thoát nạn (khoiNha.nhieuTang.loiLenCao.soThangThoatNan).", "khoiNha.nhieuTang.loiLenCao");
+                if (!Bat("TN-06") || loiRa.Count == 0) continue;
+                var luoi = TinhLuoi(t, _xMin, _yMin, _xMax, _yMax, loiRa.Select(c => (c, c.Ma)).ToList(), null);
+                _kq.Luoi.Add(luoi);
+                var (dMax, pMax, _) = XaNhat(luoi, _ => true);
+                Them("TN-06", gh is not double gg || dMax <= gg + 1e-6, dt,
+                    $"Điểm xa nhất trên sàn tầng {t} cách cửa buồng thang thoát nạn gần nhất {S(dMax, "0.#")} m (đường đi thực, lưới {S(_q.OLuoi, "0")} mm). Giới hạn tra Bảng G.3 QCVN 06:2022: {(tim ? moTaG3 : $"hạng {_hang}, bậc {_bac}, {_cap} – không có dòng phù hợp")}.",
+                    S(dMax, "0.#") + " m", gioiHan, ViTri(pMax), TenTang(t), "Thêm buồng thang thoát nạn hoặc dời buồng thang về vùng xa nhất.", "khoiNha.nhieuTang.loiLenCao", pMax);
             }
         }
 

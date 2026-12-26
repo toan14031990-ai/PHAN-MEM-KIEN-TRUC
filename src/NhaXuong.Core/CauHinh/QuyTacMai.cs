@@ -9,11 +9,13 @@ namespace NhaXuong.Core.CauHinh
     public sealed class QuyTacMai
     {
         public DangMai DangMotNhip { get; set; } = DangMai.HaiMaiDoc;
-        public DangMai DangNhieuNhip { get; set; } = DangMai.NhieuNhipMangXoiGiua;
+        /// <summary>Nhà nhiều nhịp mặc định cũng một nóc giữa nhà, dốc về hai bên. Muốn mỗi nhịp một nóc thì chọn ở <c>kienTruc.mai.dang</c>.</summary>
+        public DangMai DangNhieuNhip { get; set; } = DangMai.HaiMaiDoc;
         public KieuDiemMai DiemMai { get; set; } = KieuDiemMai.VuonMai;
         public double VuonMai { get; set; } = 300;
         public double VuonMaiHoi { get; set; } = 200;
         public double CaoSeno { get; set; } = 900;
+        public QuyTacChanMai ChanMai { get; set; } = new();
         public TonMaiMacDinh Ton { get; set; } = new();
         public CachNhietKhaiBao CachNhiet { get; set; } = new();
         public bool Luoi { get; set; } = true;
@@ -21,13 +23,35 @@ namespace NhaXuong.Core.CauHinh
         public Dictionary<string, double> DoDocToiThieu { get; set; } = new() { ["SongVuong"] = 5, ["SongTron"] = 8.7, ["KlipLok"] = 1.7, ["SeamLock"] = 1.7 };
         public string NguonDoDocToiThieu { get; set; } = "";
         public KichThuocCua CuaTroi { get; set; } = new() { Rong = 3000, Cao = 1000 };
+        /// <summary>Nóc gió theo bản mẫu: họng 2400, mái nóc cao hơn mái chính 1330.</summary>
+        public KichThuocCua NocGio { get; set; } = new() { Rong = 2400, Cao = 1330 };
+        public double NocGioVuon { get; set; } = 750;
         public KichThuocCua ThongGioNoc { get; set; } = new() { Rong = 800, Cao = 300 };
         public QuyTacTamLaySang TamLaySang { get; set; } = new();
         /// <summary>Chiều cao xà gồ mái, mm (cộng vào chiều dày kết cấu mái để tính mặt mái).</summary>
         public double XaGoCao { get; set; } = 200;
-        public string XaGoMoTa { get; set; } = "Xà gồ C200x50x20x2,0 mạ kẽm, a = 1200";
+        /// <summary>Chiều dày tấm mái (cả sóng tôn) trên lưng xà gồ, mm; bản vẽ mẫu 30.</summary>
+        public double DaySongTon { get; set; } = 30;
+        public string XaGoMoTa { get; set; } = "Xà gồ Z200x50x20x2,0 mạ kẽm, a = 1200";
 
         public double DoDocMin(LoaiTonMai l) => DoDocToiThieu.TryGetValue(l.ToString(), out var v) ? v : 0;
+    }
+
+    /// <summary>Tường chắn mái và máng xối phía trong, theo bản mẫu "Nhà xưởng 2" (đỉnh tường che mái, máng rộng 640, ống D140).</summary>
+    public sealed class QuyTacChanMai
+    {
+        /// <summary>Giới hạn chiều cao tự tính (từ đỉnh cột), mm.</summary>
+        public double CaoToiThieu { get; set; } = 1000;
+        public double CaoToiDa { get; set; } = 3500;
+        /// <summary>Tấm dùng khi tường bao không có phần tấm (xây tới mái).</summary>
+        public LoaiTamBaoChe Tam { get; set; } = LoaiTamBaoChe.PanelBongKhoang;
+        public double DayTam { get; set; } = 50;
+        public double MangRong { get; set; } = 640;
+        /// <summary>Thành máng phía mái (mẫu 230; thấp hơn khi vướng mặt dưới tôn) và phần thành phía tường cao hơn thành phía mái.</summary>
+        public double MangThanhMai { get; set; } = 230;
+        public double MangThemThanhTuong { get; set; } = 330;
+        public string MangVatLieu { get; set; } = "Máng xối tôn dày 1,2 mm";
+        public double OngDuongKinh { get; set; } = 140;
     }
 
     public sealed class TonMaiMacDinh
@@ -50,7 +74,7 @@ namespace NhaXuong.Core.CauHinh
 
     public sealed class QuyTacMangXoi
     {
-        public MangXoiKhaiBao Bien { get; set; } = new() { Rong = 300, Sau = 200, DoDoc = 0.5, VatLieu = "Máng xối tôn mạ kẽm dày 0,8 mm" };
+        public MangXoiKhaiBao Bien { get; set; } = new() { Rong = 330, Sau = 345, DoDoc = 0.5, VatLieu = "Máng nước tôn dày 0,45 mm" };
         public MangXoiKhaiBao Giua { get; set; } = new() { Rong = 500, Sau = 300, DoDoc = 0.5, VatLieu = "Máng xối inox 304 dày 1,2 mm" };
         public OngThoatNuocKhaiBao Ong { get; set; } = new() { DuongKinh = 114, VatLieu = "uPVC", DienTichToiDa = 200, KhoangCachToiDa = 24000 };
         /// <summary>Căn cứ của diện tích phục vụ và khoảng cách ống (ghi vào thuyết minh).</summary>
@@ -108,6 +132,8 @@ namespace NhaXuong.Core.CauHinh
         public double NachTyLe { get; set; } = 1.8;
         public double NachDaiTyLeNhip { get; set; } = 0.1;
         /// <summary>Dầm mái BTCT: h = nhịp / KeoBtctTyLe.</summary>
+        /// <summary>Khung cột BTCT: vẽ kèo thép (mẫu xưởng) thay cho dầm mái BTCT sơ bộ.</summary>
+        public bool KeoThepTrenCotBtct { get; set; } = true;
         public double KeoBtctTyLe { get; set; } = 20;
         public double KeoBtctMin { get; set; } = 500;
         public double KeoBtctB { get; set; } = 300;

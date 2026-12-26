@@ -21,6 +21,12 @@
 
   "quyTac": [
     {
+      "ma": "PC-01", "nhom": "Khoang cháy", "ten": "Diện tích một tầng trong một khoang cháy và chiều cao nhà",
+      "vanBan": "QCVN 06:2022/BXD", "dieuKhoan": "H.4.1, Bảng H.9", "mucDo": "Loi", "trangThai": "DaDoiChieu", "bat": true,
+      "thamSo": {},
+      "moTa": "Diện tích một tầng nhà sản xuất trong một khoang cháy không vượt Bảng H.9 theo hạng, bậc chịu lửa, cấp kết cấu, số tầng; chữa cháy tự động toàn nhà được tăng gấp 2 trừ bậc IV, V. Phần mềm coi cả tầng là một khoang cháy."
+    },
+    {
       "ma": "TN-01", "nhom": "Lối ra thoát nạn", "ten": "Số lối ra thoát nạn từ gian xưởng / tầng 1",
       "vanBan": "QCVN 06:2022/BXD", "dieuKhoan": "3.2.5 f), 3.2.6.1 d), 3.2.7", "mucDo": "Loi", "trangThai": "DaDoiChieu", "bat": true,
       "thamSo": { "soNguoiHangAB": 5, "soNguoiHangC": 25, "dienTichHangC": 1000, "soLoiRaToiThieu": 2 },
@@ -172,20 +178,58 @@
     }
   ],
 
-  "khoangCachThoatNanF5": {
-    "trangThai": "CanDoiChieu",
-    "nguon": "Giá trị tham khảo (m) khoảng cách từ chỗ làm việc xa nhất tới lối ra thoát nạn gần nhất của nhà sản xuất, theo cấu trúc bảng nhà nhóm F5 trong QCVN 06 (bản 2010 Bảng G.2, gốc SNiP 31-03 / SP 1.13130). QCVN 06:2022 Phụ lục G còn chia theo mật độ dòng người – KỸ SƯ PCCC PHẢI ĐỐI CHIẾU BẢNG HIỆN HÀNH và sửa các dòng dưới đây. null = không hạn chế.",
+  "khoangChayF5": {
+    "trangThai": "DaDoiChieu",
+    "nguon": "QCVN 06:2022/BXD hợp nhất Sửa đổi 1:2023 (VBHN 92/2026), H.4.1 và Bảng H.9 – diện tích một tầng trong phạm vi một khoang cháy của nhà sản xuất (m²). Không gồm nhà bậc V và nhà chế biến gỗ (chú thích 3, 4).",
     "bang": [
-      { "hang": ["A", "B"], "bacChiuLua": ["I", "II", "III", "IV"], "capKetCau": ["S0"], "motTang": 50, "haiTang": 40, "baTangTroLen": 40 },
-      { "hang": ["C", "C1", "C2", "C3", "C4"], "bacChiuLua": ["I", "II"], "capKetCau": ["S0"], "motTang": 100, "haiTang": 75, "baTangTroLen": 75 },
-      { "hang": ["C", "C1", "C2", "C3", "C4"], "bacChiuLua": ["III", "IV"], "capKetCau": ["S0"], "motTang": 80, "haiTang": 60, "baTangTroLen": 60 },
-      { "hang": ["C", "C1", "C2", "C3", "C4"], "bacChiuLua": ["IV"], "capKetCau": ["S1"], "motTang": 50, "haiTang": 40, "baTangTroLen": 40 },
-      { "hang": ["C", "C1", "C2", "C3", "C4"], "bacChiuLua": ["IV", "V"], "capKetCau": ["S2", "S3"], "motTang": 50, "haiTang": 30, "baTangTroLen": null },
-      { "hang": ["D"], "bacChiuLua": ["I", "II"], "capKetCau": ["S0"], "motTang": null, "haiTang": null, "baTangTroLen": 240 },
-      { "hang": ["D"], "bacChiuLua": ["III", "IV"], "capKetCau": ["S0", "S1"], "motTang": 160, "haiTang": 120, "baTangTroLen": 120 },
-      { "hang": ["D"], "bacChiuLua": ["IV", "V"], "capKetCau": ["S2", "S3"], "motTang": 80, "haiTang": 60, "baTangTroLen": null },
-      { "hang": ["E"], "bacChiuLua": ["I", "II", "III", "IV"], "capKetCau": ["S0", "S1"], "motTang": null, "haiTang": null, "baTangTroLen": null },
-      { "hang": ["E"], "bacChiuLua": ["IV", "V"], "capKetCau": ["S2", "S3"], "motTang": 100, "haiTang": 80, "baTangTroLen": null }
+      {"hang": ["A"], "bacChiuLua": ["I", "II"], "capKetCau": ["S0"], "caoToiDa": 36, "khongHanCheDenTang": 1, "tang2": 5200, "tang3": 3500},
+      {"hang": ["A", "B"], "bacChiuLua": ["III"], "capKetCau": ["S0"], "caoToiDa": 24, "tang1": 7800, "tang2": 3500, "tang3": 2600},
+      {"hang": ["A", "B"], "bacChiuLua": ["IV"], "capKetCau": ["S0"], "tang1": 3500},
+      {"hang": ["B"], "bacChiuLua": ["I", "II"], "capKetCau": ["S0"], "caoToiDa": 36, "khongHanCheDenTang": 1, "tang2": 10400, "tang3": 7800},
+      {"hang": ["C"], "bacChiuLua": ["I", "II"], "capKetCau": ["S0"], "caoToiDa": 48, "khongHanCheDenTang": 1, "tang2": 25000, "tang3": 10400},
+      {"hang": ["C"], "bacChiuLua": ["III"], "capKetCau": ["S0", "S1"], "caoToiDa": 24, "tang1": 25000, "tang2": 10400, "tang3": 5200},
+      {"hang": ["C"], "bacChiuLua": ["IV"], "capKetCau": ["S0", "S1"], "caoToiDa": 18, "tang1": 25000, "tang2": 10400, "tang3": 1400, "tang3CanChuaChayTuDong": true, "soTangToiDa": 3, "caoToiDaTang3": 22},
+      {"hang": ["C"], "bacChiuLua": ["IV"], "capKetCau": ["S2", "S3"], "caoToiDa": 18, "tang1": 2600, "tang2": 2000, "tang3": 1100, "tang3CanChuaChayTuDong": true, "soTangToiDa": 3, "caoToiDaTang3": 22},
+      {"hang": ["D"], "bacChiuLua": ["I", "II"], "capKetCau": ["S0"], "caoToiDa": 54, "khongHanCheDenTang": 3},
+      {"hang": ["D"], "bacChiuLua": ["III"], "capKetCau": ["S0"], "caoToiDa": 36, "khongHanCheDenTang": 1, "tang2": 25000, "tang3": 10400},
+      {"hang": ["D"], "bacChiuLua": ["III"], "capKetCau": ["S1"], "caoToiDa": 30, "khongHanCheDenTang": 1, "tang2": 10400, "tang3": 7800},
+      {"hang": ["D"], "bacChiuLua": ["IV"], "capKetCau": ["S0"], "caoToiDa": 24, "khongHanCheDenTang": 1, "tang2": 10400, "tang3": 5200},
+      {"hang": ["D"], "bacChiuLua": ["IV"], "capKetCau": ["S1"], "caoToiDa": 18, "tang1": 6500, "tang2": 5200},
+      {"hang": ["E"], "bacChiuLua": ["I", "II"], "capKetCau": ["S0"], "caoToiDa": 54, "khongHanCheDenTang": 3},
+      {"hang": ["E"], "bacChiuLua": ["III"], "capKetCau": ["S0"], "caoToiDa": 36, "khongHanCheDenTang": 1, "tang2": 50000, "tang3": 15000},
+      {"hang": ["E"], "bacChiuLua": ["III"], "capKetCau": ["S1"], "caoToiDa": 30, "khongHanCheDenTang": 1, "tang2": 25000, "tang3": 10400},
+      {"hang": ["E"], "bacChiuLua": ["IV"], "capKetCau": ["S0", "S1"], "caoToiDa": 24, "khongHanCheDenTang": 1, "tang2": 25000, "tang3": 7800},
+      {"hang": ["E"], "bacChiuLua": ["IV"], "capKetCau": ["S2", "S3"], "caoToiDa": 18, "tang1": 10400, "tang2": 7800}
+    ]
+  },
+
+  "khoangCachThoatNanF5": {
+    "trangThai": "DaDoiChieu",
+    "nguon": "QCVN 06:2022/BXD hợp nhất Sửa đổi 1:2023, Bảng G.3 – khoảng cách giới hạn từ chỗ làm việc xa nhất đến lối ra thoát nạn gần nhất (lối ra trực tiếp bên ngoài hoặc buồng thang bộ) của nhà sản xuất, theo khối tích gian phòng (nghìn m³, nội suy tuyến tính G.1.3.2), hạng, bậc chịu lửa, cấp S và mật độ dòng người (≤1 / 1–3 / 3–5 người/m²); gian phòng cao hơn 6 m tăng 20/30/40 % (G.1.3.3), không quá 140 m (hạng A, B) và 240 m (hạng C).",
+    "bang": [
+      {"hang": ["A", "B"], "bacChiuLua": ["I", "II", "III", "IV"], "capKetCau": ["S0"], "khoiTich": 15, "matDo1": 40, "matDo3": 25, "matDo5": 15},
+      {"hang": ["C", "C1", "C2", "C3"], "bacChiuLua": ["I", "II", "III", "IV"], "capKetCau": ["S0"], "khoiTich": 15, "matDo1": 100, "matDo3": 60, "matDo5": 40},
+      {"hang": ["C", "C1", "C2", "C3"], "bacChiuLua": ["III", "IV"], "capKetCau": ["S1"], "khoiTich": 15, "matDo1": 70, "matDo3": 40, "matDo5": 30},
+      {"hang": ["C", "C1", "C2", "C3"], "bacChiuLua": ["V"], "capKetCau": ["S2", "S3"], "khoiTich": 15, "matDo1": 50, "matDo3": 30, "matDo5": 20},
+      {"hang": ["A", "B"], "bacChiuLua": ["I", "II", "III", "IV"], "capKetCau": ["S0"], "khoiTich": 30, "matDo1": 60, "matDo3": 35, "matDo5": 25},
+      {"hang": ["C", "C1", "C2", "C3"], "bacChiuLua": ["I", "II", "III", "IV"], "capKetCau": ["S0"], "khoiTich": 30, "matDo1": 145, "matDo3": 85, "matDo5": 60},
+      {"hang": ["C", "C1", "C2", "C3"], "bacChiuLua": ["III", "IV"], "capKetCau": ["S1"], "khoiTich": 30, "matDo1": 100, "matDo3": 60, "matDo5": 40},
+      {"hang": ["A", "B"], "bacChiuLua": ["I", "II", "III", "IV"], "capKetCau": ["S0"], "khoiTich": 40, "matDo1": 80, "matDo3": 50, "matDo5": 35},
+      {"hang": ["C", "C1", "C2", "C3"], "bacChiuLua": ["I", "II", "III", "IV"], "capKetCau": ["S0"], "khoiTich": 40, "matDo1": 160, "matDo3": 95, "matDo5": 65},
+      {"hang": ["C", "C1", "C2", "C3"], "bacChiuLua": ["III", "IV"], "capKetCau": ["S1"], "khoiTich": 40, "matDo1": 110, "matDo3": 65, "matDo5": 45},
+      {"hang": ["A", "B"], "bacChiuLua": ["I", "II", "III", "IV"], "capKetCau": ["S0"], "khoiTich": 50, "matDo1": 120, "matDo3": 70, "matDo5": 50},
+      {"hang": ["C", "C1", "C2", "C3"], "bacChiuLua": ["I", "II", "III", "IV"], "capKetCau": ["S0"], "khoiTich": 50, "matDo1": 180, "matDo3": 105, "matDo5": 75},
+      {"hang": ["C", "C1", "C2", "C3"], "bacChiuLua": ["III", "IV"], "capKetCau": ["S1"], "khoiTich": 50, "matDo1": 160, "matDo3": 95, "matDo5": 65},
+      {"hang": ["A", "B"], "bacChiuLua": ["I", "II", "III", "IV"], "capKetCau": ["S0"], "khoiTich": 60, "matDo1": 140, "matDo3": 85, "matDo5": 60},
+      {"hang": ["C", "C1", "C2", "C3"], "bacChiuLua": ["I", "II", "III", "IV"], "capKetCau": ["S0"], "khoiTich": 60, "matDo1": 200, "matDo3": 110, "matDo5": 85},
+      {"hang": ["C", "C1", "C2", "C3"], "bacChiuLua": ["III", "IV"], "capKetCau": ["S1"], "khoiTich": 60, "matDo1": 180, "matDo3": 105, "matDo5": 75},
+      {"hang": ["C", "C1", "C2", "C3"], "bacChiuLua": ["I", "II", "III", "IV"], "capKetCau": ["S0"], "khoiTich": 80, "matDo1": 240, "matDo3": 140, "matDo5": 100},
+      {"hang": ["C", "C1", "C2", "C3"], "bacChiuLua": ["III", "IV"], "capKetCau": ["S1"], "khoiTich": 80, "matDo1": 200, "matDo3": 110, "matDo5": 85},
+      {"hang": ["C4", "D"], "bacChiuLua": ["I", "II", "III", "IV"], "capKetCau": ["S0"], "khongHanChe": true},
+      {"hang": ["C4", "D"], "bacChiuLua": ["III", "IV"], "capKetCau": ["S1"], "khoiTich": null, "matDo1": 160, "matDo3": 95, "matDo5": 65},
+      {"hang": ["C4", "D"], "bacChiuLua": ["V"], "capKetCau": ["S1", "S2", "S3"], "khoiTich": null, "matDo1": 120, "matDo3": 70, "matDo5": 50},
+      {"hang": ["E"], "bacChiuLua": ["I", "II", "III", "IV"], "capKetCau": ["S0", "S1"], "khongHanChe": true},
+      {"hang": ["E"], "bacChiuLua": ["IV", "V"], "capKetCau": ["S2", "S3"], "khoiTich": null, "matDo1": 160, "matDo3": 95, "matDo5": 65}
     ]
   },
 

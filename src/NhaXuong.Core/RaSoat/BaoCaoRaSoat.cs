@@ -69,9 +69,10 @@ namespace NhaXuong.Core.RaSoat
             if (kq.BangF5 != null)
             {
                 t.Doan("Giới hạn khoảng cách thoát nạn gian xưởng (TN-06), m – " + kq.BangF5.Nguon);
-                t.Bang(new[] { "Hạng", "Bậc chịu lửa", "Cấp kết cấu", "1 tầng", "2 tầng", "≥ 3 tầng" },
-                    kq.BangF5.Bang.Select(d => new[] { string.Join(", ", d.Hang), string.Join(", ", d.BacChiuLua), string.Join(", ", d.CapKetCau), Gh(d.MotTang), Gh(d.HaiTang), Gh(d.BaTangTroLen) }).ToList(),
-                    "Bảng 7. Khoảng cách thoát nạn nhà F5 (tham khảo – cần đối chiếu)", new[] { 1.2, 1.4, 1.0, 0.8, 0.8, 0.8 });
+                t.Bang(new[] { "Hạng", "Bậc chịu lửa", "Cấp kết cấu", "Khối tích (nghìn m³)", "≤ 1 ng/m²", "1–3 ng/m²", "3–5 ng/m²" },
+                    kq.BangF5.Bang.Select(d => new[] { string.Join(", ", d.Hang), string.Join(", ", d.BacChiuLua), string.Join(", ", d.CapKetCau),
+                        d.KhoiTich is double v ? v.ToString("0") : "mọi", d.KhongHanChe ? "không hạn chế" : Gh(d.MatDo1), d.KhongHanChe ? "" : Gh(d.MatDo3), d.KhongHanChe ? "" : Gh(d.MatDo5) }).ToList(),
+                    "Bảng 7. Khoảng cách thoát nạn nhà sản xuất – Bảng G.3 QCVN 06:2022", new[] { 1.0, 1.2, 0.9, 1.0, 0.8, 0.8, 0.8 });
             }
             if (kq.BoQua.Count > 0)
             {
@@ -89,7 +90,7 @@ namespace NhaXuong.Core.RaSoat
         {
             "Khoảng cách thoát nạn đo theo đường đi ngắn nhất trên lưới ô vuông (mặc định 250 mm), vòng qua tường, vách, khối văn phòng; chưa xét máy móc, kệ hàng, cột.",
             "Số người khi không nhập (raSoat.soNguoiXuong) là giả định theo định mức m²/người trong cấu hình; kết quả TN-01, TN-03, TN-05, TN-07 phụ thuộc số này.",
-            "Chưa rà soát: khoảng cách phòng cháy giữa các nhà, diện tích khoang cháy, giới hạn chịu lửa từng cấu kiện, hệ thống báo cháy / chữa cháy, đường cho xe chữa cháy, buồng thang không nhiễm khói.",
+            "Chưa rà soát: khoảng cách phòng cháy giữa các nhà, tường ngăn cháy chia khoang (PC-01 coi cả tầng là một khoang cháy), giới hạn chịu lửa từng cấu kiện, hệ thống báo cháy / chữa cháy, đường cho xe chữa cháy, buồng thang không nhiễm khói.",
             "Kích thước cửa được coi là thông thuỷ (khấu trừ khuôn theo cấu hình khauTruKhuonCua).",
         };
 

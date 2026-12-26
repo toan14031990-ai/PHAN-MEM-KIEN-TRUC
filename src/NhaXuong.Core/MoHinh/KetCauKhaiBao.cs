@@ -43,10 +43,15 @@ namespace NhaXuong.Core.MoHinh
         public List<int>? KhoangGiang { get; set; }
 
         public VanPhongKetCauKhaiBao? VanPhong { get; set; }
+        /// <summary>Xưởng nhiều tầng: tiết diện dầm sàn chính / phụ, kết cấu dốc xe (người dùng nhập hoặc thiết kế ghi lại).</summary>
+        public SanXuongKetCauKhaiBao? SanXuong { get; set; }
 
         /// <summary>Móng đã thiết kế (mốc 7 luồng B ghi vào, hoặc người dùng nhập): thay kích thước / cốt thép sơ bộ của loại móng cùng mã
         /// (M1, ĐC2, MB1…) hoặc của mọi loại móng đỡ loại cột <see cref="MongKhaiBao.LoaiCot"/>.</summary>
         public List<MongKhaiBao>? Mong { get; set; }
+
+        /// <summary>Chân cột thép (bản đế, bu lông neo, sườn, chốt chịu cắt) đã tính theo phản lực chân cột, hoặc người dùng nhập; mỗi loại cột một dòng.</summary>
+        public List<ChanCotKhaiBao>? ChanCotThep { get; set; }
 
         /// <summary>Cốt thép đã tính của cấu kiện BTCT (mốc 7 luồng B ghi vào): khoá cotBien, cotGiua, cotHoi, cotVanPhong (cột),
         /// keo (dầm mái), damVanPhong (dầm sàn). Bỏ trống thì bản vẽ dùng cốt thép sơ bộ theo hàm lượng kinh nghiệm.</summary>
@@ -84,6 +89,8 @@ namespace NhaXuong.Core.MoHinh
         public bool Thep { get; set; }
         /// <summary>Tiết diện + cốt thép BTCT (cột, dầm, sàn) đã chọn theo TCVN 5574.</summary>
         public bool Btct { get; set; }
+        /// <summary>Tiết diện <c>ketCau.keo</c> do người dùng nhập tay trước khi thiết kế (khung BTCT: vẽ dầm mái bê tông thay cho kèo thép theo mẫu).</summary>
+        public bool KeoNguoiDung { get; set; }
         /// <summary>Móng đã thiết kế theo TCVN 9362 / 10304.</summary>
         public bool Mong { get; set; }
         public string Ngay { get; set; } = "";
@@ -122,6 +129,41 @@ namespace NhaXuong.Core.MoHinh
         public double? HeSoSuDung { get; set; }
     }
 
+    /// <summary>Chân cột thép của một loại cột. Kích thước theo tiết diện cột: B theo bề rộng cánh b, H theo chiều cao h. Ô bỏ trống giữ giá trị cấu tạo sơ bộ.</summary>
+    public sealed class ChanCotKhaiBao
+    {
+        public NhaXuong.Core.CauHinh.LoaiCot? LoaiCot { get; set; }
+        public double? BanDeB { get; set; }
+        public double? BanDeH { get; set; }
+        public double? BanDeDay { get; set; }
+        /// <summary>Tổng số bu lông neo, chia đều hai phía theo phương h.</summary>
+        public int? SoBuLong { get; set; }
+        public double? DuongKinh { get; set; }
+        /// <summary>Đoạn bu lông chôn trong bê tông, mm.</summary>
+        public double? ChieuDaiNeo { get; set; }
+        /// <summary>Khoảng cách từ tim cột tới hàng bu lông theo phương h, mm.</summary>
+        public double? BuLongCachTim { get; set; }
+        /// <summary>Khoảng cách từ tim bu lông ngoài cùng tới mép bản đế theo phương b, mm.</summary>
+        public double? BuLongCachMep { get; set; }
+        public double? SuonDay { get; set; }
+        public double? SuonCao { get; set; }
+        /// <summary>Số sườn ngang ở mỗi bên bụng cột, giữa hai cánh.</summary>
+        public int? SoSuonBung { get; set; }
+        /// <summary>Đường hàn cánh cột vào bản đế; 0 là hàn ngấu hoàn toàn (vát mép).</summary>
+        public double? HanCanh { get; set; }
+        public double? HanSuon { get; set; }
+        /// <summary>Chốt chịu cắt dưới bản đế: rộng × cao × dày; bỏ trống khi ma sát đủ.</summary>
+        public double? ChotRong { get; set; }
+        public double? ChotCao { get; set; }
+        public double? ChotDay { get; set; }
+        /// <summary>Nội lực tính toán lớn nhất tại chân cột: nén, nhổ (kN), |M| (kNm), |Q| (kN).</summary>
+        public double? NTinhToan { get; set; }
+        public double? NhoTinhToan { get; set; }
+        public double? MTinhToan { get; set; }
+        public double? QTinhToan { get; set; }
+        public double? HeSoSuDung { get; set; }
+    }
+
     public sealed class DiaChatKhaiBao
     {
         /// <summary>Sức chịu tải tính toán của nền R tại đáy móng, kPa (kN/m²).</summary>
@@ -150,7 +192,8 @@ namespace NhaXuong.Core.MoHinh
 
     public sealed class XaGoKhaiBao
     {
-        public LoaiXaGo Loai { get; set; } = LoaiXaGo.C;
+        /// <summary>Bỏ trống: xà gồ mái theo quy tắc kết cấu (Z), xà gồ tường C.</summary>
+        public LoaiXaGo? Loai { get; set; }
         public double? H { get; set; }
         public double? B { get; set; }
         public double? C { get; set; }
@@ -169,5 +212,20 @@ namespace NhaXuong.Core.MoHinh
         /// <summary>Lưới thép dưới / thép gối của sàn đã tính (ô bất lợi nhất), null thì theo cấu hình sơ bộ.</summary>
         public ThepLuoiKhaiBao? ThepSanDuoi { get; set; }
         public ThepLuoiKhaiBao? ThepSanTren { get; set; }
+    }
+
+    /// <summary>Kết cấu sàn xưởng nhiều tầng. Khung thép: dầm I tổ hợp (H, B, Tw, Tf); khung BTCT: dầm chữ nhật (B × H, Tw/Tf bỏ trống).</summary>
+    public sealed class SanXuongKetCauKhaiBao
+    {
+        public TietDienIKhaiBao? DamChinh { get; set; }
+        public TietDienIKhaiBao? DamPhu { get; set; }
+        public double? DaySan { get; set; }
+        /// <summary>Khung BTCT: thép dưới (phương ngắn), thép gối trên dầm phụ của sàn đã tính; null thì theo cấu hình sơ bộ.</summary>
+        public ThepLuoiKhaiBao? ThepSanDuoi { get; set; }
+        public ThepLuoiKhaiBao? ThepSanTren { get; set; }
+        /// <summary>Cột và dầm khung đỡ dốc xe (BTCT b × h), chiều dày bản dốc.</summary>
+        public TietDienIKhaiBao? CotDoc { get; set; }
+        public TietDienIKhaiBao? DamDoc { get; set; }
+        public double? DayBanDoc { get; set; }
     }
 }

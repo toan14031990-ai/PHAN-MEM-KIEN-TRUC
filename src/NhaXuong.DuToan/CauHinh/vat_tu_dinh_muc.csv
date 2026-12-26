@@ -70,8 +70,9 @@ BOTBA,Bột bả tường,kg,Sơn,bot ba|ba tuong|matit
 GO.VANKHUON,Gỗ ván khuôn / ván ép cốp pha,m3,Gỗ,go van khuon|van khuon go|coppha|cop pha|van ep|go nhom
 CUA.CUON,Cửa cuốn,m2,Cửa,cua cuon
 CUA.NHOMKINH,Cửa nhôm kính,m2,Cửa,cua & nhom & !cuon
-CUA.THEP,Cửa thép / cửa chống cháy,m2,Cửa,cua & thep|chong chay|thoat hiem & !cuon
+CUA.THEP,Cửa thép / cửa chống cháy,m2,Cửa,cua & thep|chong chay|thoat hiem & !cuon|upvc|nhua|kinh|go
 CUA.NHUA,Cửa nhựa lõi thép uPVC,m2,Cửa,cua & upvc|nhua loi thep
+CUA.GO,Cửa gỗ công nghiệp,m2,Cửa,cua & go & !cuon|kinh|thep
 LOUVER,Cửa chớp / louver,m2,Cửa,louver|cua chop|lam gio
 KINH,Kính xây dựng,m2,Kính,kinh & cuong luc|dan|an toan|trang|phan quang|hop & !cua
 ONG.PVC,Ống nhựa PVC/uPVC,m,Ống nước,ong & pvc|upvc & !thep
@@ -96,3 +97,13 @@ PK.DIEM,"Tôn diềm mái, viền góc",m,Tôn lợp,diem & ton|mai|hoi|vien
 TAM.ALU,Tấm nhôm composite (alu),m2,Ốp,alu|nhom composite|aluminium composite
 PHEU.THU,Phễu thu nước mưa / cầu chắn rác,cái,Thoát nước,pheu thu|cau chan rac
 RAY.CAUTRUC,Ray cầu trục (QU/P) kèm kẹp ray,kg,Thép kết cấu,ray & cau truc|cau chay
+DA.GRANITE,Đá granite tự nhiên ốp lát,m2,Đá ốp lát,da & granite|granit|hoa cuong
+LANCAN,"Lan can, tay vịn cầu thang",m,Hoàn thiện,lan can|tay vin
+TBVS.XI,Xí bệt trọn bộ,bộ,Thiết bị vệ sinh,xi bet
+TBVS.TIEU,Chậu tiểu nam,bộ,Thiết bị vệ sinh,tieu nam|chau tieu|bon tieu
+TBVS.LAVABO,Chậu rửa lavabo,bộ,Thiết bị vệ sinh,lavabo|chau rua mat
+TBVS.CHAU,Chậu rửa / chậu giặt đặt sàn,bộ,Thiết bị vệ sinh,chau giat|chau rua & dat san
+BANDA,Bàn đá granite đặt lavabo,m,Thiết bị vệ sinh,ban da & lavabo
+VACH.COMPACT,Vách ngăn vệ sinh compact HPL,m2,Thiết bị vệ sinh,compact|vach ngan ve sinh
+LAM.NHOM,Lam nhôm hộp trang trí,m,Ốp,lam nhom|lam & trang tri
+LOGO,"Chữ, logo nổi mặt tiền",bộ,Ốp,logo|chu noi

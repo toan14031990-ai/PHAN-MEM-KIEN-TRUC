@@ -14,7 +14,7 @@ namespace NhaXuong.Drawing.BoCuc
         public static List<string> KiemTra(BoHoSo bo, ChuanBanVe c, Hop vungDung, Hop oKhungTen)
         {
             var loi = new List<string>();
-            double coMin = c.KhungTen.CoChuNhoNhat;
+            double coMin = c.KhoGon.TryGetValue(bo.KhoGiay, out var gon) ? Math.Min(gon.Chu, c.KhungTen.CoChuNhoNhat) : c.KhungTen.CoChuNhoNhat;
             var khung = new Hop(c.Le.Trai, c.Le.Duoi, bo.Rong - c.Le.Phai, bo.Cao - c.Le.Tren);
             const double ds = 0.3;
             var daKiemHinh = new HashSet<ToBanVe>();

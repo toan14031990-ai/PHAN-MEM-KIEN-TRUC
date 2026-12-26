@@ -20,6 +20,8 @@ namespace NhaXuong.Core.NhapNhanh
         public DangDiaHinh? DangDiaHinh { get; set; }
 
         public LoaiKhung? LoaiKhung { get; set; }
+        /// <summary>Khung BTCT lắp ghép hay đổ toàn khối. Trống = lắp ghép (khung thép không dùng).</summary>
+        public PhuongPhapThiCong? PhuongPhapThiCong { get; set; }
         /// <summary>Tổng bề rộng nhà theo phương ngang (tổng các nhịp), mm.</summary>
         public double? BeRong { get; set; }
         /// <summary>Danh sách nhịp, mm. Nếu chỉ có bề rộng thì tự chia nhịp.</summary>
@@ -31,6 +33,8 @@ namespace NhaXuong.Core.NhapNhanh
         public double? CaoDoDinhCot { get; set; }
         public double? DoDocMai { get; set; }
         public bool? CuaTroi { get; set; }
+        /// <summary>Tường chắn mái bốn mặt nhà. Trống = có.</summary>
+        public bool? TuongChanMai { get; set; }
 
         /// <summary>Sức nâng cầu trục, tấn. 0 = không có cầu trục.</summary>
         public double? SucNangCauTruc { get; set; }
@@ -46,6 +50,25 @@ namespace NhaXuong.Core.NhapNhanh
         public double? ChieuDaiVanPhong { get; set; }
         public double? ChieuCaoTangVanPhong { get; set; }
 
+        // Xưởng nhiều tầng (sàn tầng toàn nhà) + lối lên cao
+        /// <summary>Số tầng của xưởng (≥ 2: có sàn tầng toàn nhà; 1 hoặc trống: xưởng 1 tầng).</summary>
+        public int? SoTangXuong { get; set; }
+        /// <summary>Chiều cao tầng xưởng (mm, mặt sàn đến mặt sàn), các tầng dưới tầng trên cùng.</summary>
+        public double? ChieuCaoTangXuong { get; set; }
+        /// <summary>Hoạt tải sàn tầng (kN/m²).</summary>
+        public double? HoatTaiSan { get; set; }
+        /// <summary>Có dốc xe (cầu dẫn) lên các tầng.</summary>
+        public bool? DocXe { get; set; }
+        /// <summary>Cửa ở mặt tiền: cửa cuốn (mặc định) hoặc cửa kính lối vào.</summary>
+        public CuaMatTien? CuaMatTien { get; set; }
+        /// <summary>Số nam, nữ mỗi ca trên một tầng để tính khu vệ sinh.</summary>
+        public int? SoNam { get; set; }
+        public int? SoNu { get; set; }
+        /// <summary>Bậc chịu lửa của nhà (I…V). Trống = theo cấu hình rà soát.</summary>
+        public string? BacChiuLua { get; set; }
+        /// <summary>Có chữa cháy tự động toàn nhà.</summary>
+        public bool? ChuaChayTuDong { get; set; }
+
         /// <summary>Ghép: ô nào của <paramref name="tren"/> có giá trị thì đè lên ô tương ứng của bản này.</summary>
         public ThongSoNhanh GhepVoi(ThongSoNhanh tren) => new()
         {
@@ -54,6 +77,7 @@ namespace NhaXuong.Core.NhapNhanh
             VungGio = tren.VungGio ?? VungGio,
             DangDiaHinh = tren.DangDiaHinh ?? DangDiaHinh,
             LoaiKhung = tren.LoaiKhung ?? LoaiKhung,
+            PhuongPhapThiCong = tren.PhuongPhapThiCong ?? PhuongPhapThiCong,
             // Nhập bề rộng mới mà không nhập nhịp thì bỏ nhịp của mẫu để chia lại.
             BeRong = tren.BeRong ?? (tren.Nhip != null ? null : BeRong),
             Nhip = tren.Nhip ?? (tren.BeRong != null && Nhip != null && System.Math.Abs(Nhip.Sum() - tren.BeRong.Value) > 1 ? null : Nhip),
@@ -62,6 +86,7 @@ namespace NhaXuong.Core.NhapNhanh
             CaoDoDinhCot = tren.CaoDoDinhCot ?? CaoDoDinhCot,
             DoDocMai = tren.DoDocMai ?? DoDocMai,
             CuaTroi = tren.CuaTroi ?? CuaTroi,
+            TuongChanMai = tren.TuongChanMai ?? TuongChanMai,
             SucNangCauTruc = tren.SucNangCauTruc ?? SucNangCauTruc,
             SoCauTrucMoiNhip = tren.SoCauTrucMoiNhip ?? SoCauTrucMoiNhip,
             NhipCoCauTruc = tren.NhipCoCauTruc ?? NhipCoCauTruc,
@@ -70,6 +95,15 @@ namespace NhaXuong.Core.NhapNhanh
             ViTriVanPhong = tren.ViTriVanPhong ?? ViTriVanPhong,
             ChieuDaiVanPhong = tren.ChieuDaiVanPhong ?? ChieuDaiVanPhong,
             ChieuCaoTangVanPhong = tren.ChieuCaoTangVanPhong ?? ChieuCaoTangVanPhong,
+            SoTangXuong = tren.SoTangXuong ?? SoTangXuong,
+            ChieuCaoTangXuong = tren.ChieuCaoTangXuong ?? ChieuCaoTangXuong,
+            HoatTaiSan = tren.HoatTaiSan ?? HoatTaiSan,
+            DocXe = tren.DocXe ?? DocXe,
+            CuaMatTien = tren.CuaMatTien ?? CuaMatTien,
+            SoNam = tren.SoNam ?? SoNam,
+            SoNu = tren.SoNu ?? SoNu,
+            BacChiuLua = tren.BacChiuLua ?? BacChiuLua,
+            ChuaChayTuDong = tren.ChuaChayTuDong ?? ChuaChayTuDong,
         };
 
         /// <summary>Danh sách ô để hiển thị trên form / dòng lệnh: (khoá, nhãn, giá trị đã định dạng hoặc null nếu trống).</summary>
@@ -80,13 +114,15 @@ namespace NhaXuong.Core.NhapNhanh
             ("vungGio", "Vùng gió", VungGio),
             ("dangDiaHinh", "Dạng địa hình", DangDiaHinh?.ToString()),
             ("loaiKhung", "Loại khung", LoaiKhung switch { MoHinh.LoaiKhung.Btct => "BTCT", MoHinh.LoaiKhung.ThepTienChe => "Thép tiền chế", _ => null }),
+            ("phuongPhapThiCong", "Thi công khung BTCT", PhuongPhapThiCong switch { MoHinh.PhuongPhapThiCong.ToanKhoi => "đổ toàn khối", MoHinh.PhuongPhapThiCong.LapGhep => "lắp ghép", _ => null }),
             ("beRong", "Bề rộng nhà (m)", M(BeRong)),
             ("nhip", "Nhịp (m)", Nhip == null ? null : string.Join(" + ", Nhip.Select(n => M(n)))),
             ("chieuDai", "Chiều dài nhà (m)", M(ChieuDai)),
             ("buoc", "Bước cột (m)", M(Buoc)),
             ("caoDoDinhCot", "Cao độ đỉnh cột (m)", M(CaoDoDinhCot)),
             ("doDocMai", "Độ dốc mái (%)", So(DoDocMai)),
-            ("cuaTroi", "Cửa trời", CuaTroi == null ? null : CuaTroi.Value ? "có" : "không"),
+            ("cuaTroi", "Nóc gió", CuaTroi == null ? null : CuaTroi.Value ? "có" : "không"),
+            ("tuongChanMai", "Tường chắn mái", TuongChanMai == null ? null : TuongChanMai.Value ? "có" : "không"),
             ("sucNangCauTruc", "Cầu trục (T)", SucNangCauTruc == null ? null : SucNangCauTruc.Value <= 0 ? "không" : So(SucNangCauTruc)),
             ("soCauTrucMoiNhip", "Số cầu trục mỗi nhịp", SoCauTrucMoiNhip?.ToString()),
             ("nhipCoCauTruc", "Nhịp có cầu trục", NhipCoCauTruc == null ? null : string.Join(", ", NhipCoCauTruc)),
@@ -95,6 +131,15 @@ namespace NhaXuong.Core.NhapNhanh
             ("viTriVanPhong", "Vị trí văn phòng", ViTriVanPhong switch { NhapNhanh.ViTriVanPhong.DauHoiDau => "đầu hồi trục 1", NhapNhanh.ViTriVanPhong.DauHoiCuoi => "đầu hồi trục cuối", _ => null }),
             ("chieuDaiVanPhong", "Chiều dài văn phòng (m)", M(ChieuDaiVanPhong)),
             ("chieuCaoTangVanPhong", "Chiều cao tầng văn phòng (m)", M(ChieuCaoTangVanPhong)),
+            ("soTangXuong", "Xưởng nhiều tầng (số tầng)", SoTangXuong == null ? null : SoTangXuong.Value <= 1 ? "1 tầng" : SoTangXuong.ToString()),
+            ("chieuCaoTangXuong", "Chiều cao tầng xưởng (m)", M(ChieuCaoTangXuong)),
+            ("hoatTaiSan", "Hoạt tải sàn tầng (kN/m²)", So(HoatTaiSan)),
+            ("docXe", "Dốc xe lên tầng", DocXe == null ? null : DocXe.Value ? "có" : "không"),
+            ("cuaMatTien", "Cửa mặt tiền", CuaMatTien switch { MoHinh.CuaMatTien.CuaKinh => "cửa kính lối vào", MoHinh.CuaMatTien.CuaCuon => "cửa cuốn", _ => null }),
+            ("soNam", "Số nam mỗi ca (tính vệ sinh)", SoNam?.ToString()),
+            ("soNu", "Số nữ mỗi ca (tính vệ sinh)", SoNu?.ToString()),
+            ("bacChiuLua", "Bậc chịu lửa", BacChiuLua),
+            ("chuaChayTuDong", "Chữa cháy tự động toàn nhà", ChuaChayTuDong == null ? null : ChuaChayTuDong.Value ? "có" : "không"),
         };
 
         internal static string? M(double? mm) => mm == null ? null : So(mm.Value / 1000.0);

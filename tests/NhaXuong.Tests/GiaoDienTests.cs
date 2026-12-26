@@ -202,6 +202,27 @@ namespace NhaXuong.Tests
         }
 
         [Fact]
+        public void TenMacDinh_DoiTheoKichThuoc_TenTuGoGiuNguyen()
+        {
+            var pa = new PhuongAnNhap();
+            pa.NapMau("TK18-6-7");
+            Assert.Equal("Nhà xưởng 18 × 48 m", pa.CongTrinh.ThongTin.Ten);
+            Assert.Equal(pa.CongTrinh.ThongTin.Ten, NhaXuong.Core.NhapNhanh.DungTuThongSo.TenMacDinh(pa.CongTrinh.KhoiNha));
+            Assert.Null(pa.Goc().Tim("khoiNha.chiaBuoc.chieuDaiTong")!.DatChuoi("78000")); pa.DanhDauDaSua();
+            Assert.Equal("Nhà xưởng 18 × 78 m", pa.CongTrinh.ThongTin.Ten);
+            pa.CongTrinh.KhoiNha.Nhip[0] = 32560; pa.DanhDauDaSua();
+            Assert.Equal("Nhà xưởng 33 × 78 m", pa.CongTrinh.ThongTin.Ten);
+
+            // Mô hình sửa tay từ CAD cũng đổi theo.
+            var ct = pa.CongTrinh; ct.KhoiNha.Nhip[0] = 29560; pa.NhanMoHinh(ct);
+            Assert.Equal("Nhà xưởng 30 × 78 m", pa.CongTrinh.ThongTin.Ten);
+
+            pa.CongTrinh.ThongTin.Ten = "Kho lạnh số 2"; pa.DanhDauDaSua();
+            pa.CongTrinh.KhoiNha.Nhip[0] = 23560; pa.DanhDauDaSua();
+            Assert.Equal("Kho lạnh số 2", pa.CongTrinh.ThongTin.Ten);
+        }
+
+        [Fact]
         public void PhuongAn_NapMau_ApMoTa_LuuMo_GiuNguyenMoHinh()
         {
             var pa = new PhuongAnNhap();
@@ -216,11 +237,11 @@ namespace NhaXuong.Tests
             var mt = pa.ApMoTa("xưởng 48x96m nhịp 24 bước 8 cao 9m cầu trục 10T văn phòng 2 tầng đầu hồi");
             Assert.Empty(mt.ChuaHieu);
             Assert.Contains(mt.DaHieu, d => d.Khoa == "sucNangCauTruc");
-            Assert.Equal(new List<double> { 24000, 24000 }, pa.CongTrinh.KhoiNha.Nhip);
+            Assert.Equal(new List<double> { 23780, 23780 }, pa.CongTrinh.KhoiNha.Nhip);
             Assert.Equal(2, pa.CongTrinh.KhoiVanPhong!.SoTang);
             var kt = pa.KiemTra();
             Assert.True(kt.ThanhCong);
-            Assert.Contains("2 nhịp 24 m × 96 m", PhuongAnNhap.TomTat(kt.MoHinh!));
+            Assert.Contains("RỘNG 48 m × DÀI 96 m (2 nhịp 24 m)", PhuongAnNhap.TomTat(kt.MoHinh!));
             Assert.Contains("ĐÃ HIỂU", mt.InRa());
 
             // Ghi đè mẫu: chỉ ô được nhắc tới.

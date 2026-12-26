@@ -8,6 +8,7 @@ using NhaXuong.Drawing.TrungGian;
 using PdfSharp.Drawing;
 using PdfSharp.Fonts;
 using PdfSharp.Pdf;
+using NhaXuong.Core;
 
 namespace NhaXuong.Drawing.BoGhi
 {
@@ -26,8 +27,8 @@ namespace NhaXuong.Drawing.BoGhi
             FontNhaXuong.DangKy(chuan);
             using var doc = new PdfDocument();
             doc.Info.Title = tieuDe;
-            doc.Info.Creator = "NhaXuong – phần mềm hỗ trợ thiết kế nhà xưởng";
-            doc.Info.Author = chuan.KhungTen.CongTy.Ten;
+            doc.Info.Creator = TenPhanMem.Ten;
+            doc.Info.Author = chuan.KhungTen.CongTy is { VeLogoNt: true } ? "NT" : chuan.KhungTen.CongTy.Ten;
             foreach (var to in bo.To)
             {
                 var trang = doc.AddPage();
@@ -244,7 +245,7 @@ namespace NhaXuong.Drawing.BoGhi
                         }
                     }
                 }
-                double h = _c.CoChu.KichThuoc * s;
+                double h = (_to.CoChuKichThuoc ?? _c.CoChu.KichThuoc) * s;
                 var tam = k.ViTriChu ?? new Diem((Q1.X + Q2.X) / 2 + (ngang ? 0 : -(kt.KhoangCachChu * s + h / 2)), (Q1.Y + Q2.Y) / 2 + (ngang ? kt.KhoangCachChu * s + h / 2 : 0));
                 VeChu(k.ChuHienThi, bd.Ap(tam), h * bd.TyLe, (ngang ? 0 : 90) + bd.Goc, CanLe.Giua, "NX_CHU", k.Lop);
             }
@@ -282,6 +283,9 @@ namespace NhaXuong.Drawing.BoGhi
                     case MauToMau.LuoiCheo: Nghieng(45); Nghieng(135); break;
                     case MauToMau.NetDung: Nghieng(90); break;
                     case MauToMau.NetNgang: Nghieng(0); break;
+                    case MauToMau.BeTong or MauToMau.BeTongLot or MauToMau.Cat or MauToMau.Dat:
+                        foreach (var (a, b) in MauVatLieu.Doan(h.Mau, hop, h.TyLeMau)) _g.DrawLine(but, P(bd.Ap(a)), P(bd.Ap(b)));
+                        break;
                     case MauToMau.GachXay:
                         Nghieng(0);
                         for (double y = Math.Floor(hop.YMin / T) * T; y < hop.YMax; y += T)

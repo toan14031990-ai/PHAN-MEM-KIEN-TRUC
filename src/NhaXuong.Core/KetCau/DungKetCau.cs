@@ -37,12 +37,26 @@ namespace NhaXuong.Core.KetCau
             d.CotVaDamCauTruc();
             d.XaGo();
             d.Giang();
+            d.NocGio();
+            d.ChanMai();
             d.VanPhong();
+            d.NhieuTang();
             d.Mong();
             d.CotThep();
             d.ThongKe();
             d.KiemTra();
             return d._m;
+        }
+
+        private void NocGio()
+        {
+            foreach (var c in Mai.CuaTroi.Where(c => c.Loai == LoaiThongGioMai.NocGio))
+                _m.NocGio.Add(NocGioKc.Dung(c, Mai, _m, _q.ChanCot.MacBuLongLienKet));
+        }
+
+        private void ChanMai()
+        {
+            if (Mai.ChanMai is { } c) _m.ChanMai = ChanMaiKc.Dung(c, _l, _cot, Mai, _m, BaoChe, _q.ChanCot.MacBuLongLienKet);
         }
 
         private MoHinhMai Mai => _kt.Mai;
@@ -158,6 +172,7 @@ namespace NhaXuong.Core.KetCau
                 case LienKetChanCot.Khop: _m.ChanCot = LienKetGoi.Khop; _m.CanCuChanCot = "người dùng chọn khớp"; break;
                 default:
                     if (!Thep) { _m.ChanCot = LienKetGoi.Ngam; _m.CanCuChanCot = "khung BTCT: cột ngàm vào móng"; }
+                    else if (_ct.KhoiNha.LaNhieuTang) { _m.ChanCot = LienKetGoi.Ngam; _m.CanCuChanCot = "khung thép nhiều tầng: chân cột ngàm, dầm sàn liên kết cứng với cột (khung chịu tải ngang)"; }
                     else if (coCauTruc) { _m.ChanCot = LienKetGoi.Ngam; _m.CanCuChanCot = "khung thép có cầu trục: chân cột ngàm để hạn chế chuyển vị ngang tại ray"; }
                     else { _m.ChanCot = LienKetGoi.Khop; _m.CanCuChanCot = "khung thép không cầu trục: chân cột khớp, kèo liên kết cứng với cột"; }
                     break;
@@ -188,12 +203,13 @@ namespace NhaXuong.Core.KetCau
             // Xà gồ
             var xm = _kb.XaGoMai;
             double hx = xm?.H ?? Mai.KetCau.XaGoCao;
-            _m.XaGoMai = TietDienKc.ThepHinhMong(xm?.Loai == LoaiXaGo.Z ? DangTietDien.Z : DangTietDien.C, hx, xm?.B ?? _q.XaGo.MaiB, xm?.C ?? _q.XaGo.MaiC, xm?.T ?? _q.XaGo.MaiT);
+            _m.XaGoMai = TietDienKc.ThepHinhMong((xm?.Loai ?? _q.XaGo.MaiLoai) == LoaiXaGo.Z ? DangTietDien.Z : DangTietDien.C, hx, xm?.B ?? _q.XaGo.MaiB, xm?.C ?? _q.XaGo.MaiC, xm?.T ?? _q.XaGo.MaiT);
             var xt = _kb.XaGoTuong;
             _m.XaGoTuong = TietDienKc.ThepHinhMong(xt?.Loai == LoaiXaGo.Z ? DangTietDien.Z : DangTietDien.C, xt?.H ?? _q.XaGo.TuongH, xt?.B ?? _q.XaGo.TuongB, xt?.C ?? _q.XaGo.TuongC, xt?.T ?? _q.XaGo.TuongT);
             _m.ThanhChongXaGo = TietDienKc.Tron(_q.XaGo.DuongKinhThanhChong);
             _m.GiangMai = TenTd(_kb.GiangMai, _q.Giang.GiangMai, "ketCau.giangMai");
-            _m.GiangCot = TenTd(_kb.GiangCot, coCauTruc ? _q.Giang.GiangCotTrenCauTruc : _q.Giang.GiangCot, "ketCau.giangCot");
+            // Xưởng nhiều tầng: giằng cột nhận cả lực sàn tầng → mặc định thép góc kép (thép tròn không đủ)
+            _m.GiangCot = TenTd(_kb.GiangCot, _ct.KhoiNha.LaNhieuTang ? QuyTacNhieuTang.GiangCot : coCauTruc ? _q.Giang.GiangCotTrenCauTruc : _q.Giang.GiangCot, "ketCau.giangCot");
             if (coCauTruc) _m.GiangCotDuoi = TenTd(null, _q.Giang.GiangCotDuoiCauTruc, "");
             _m.ThanhChong = TenTd(_kb.ThanhChong, _q.Giang.ThanhChong, "ketCau.thanhChong");
             _m.GiangMongTd = Btct(_q.Mong.GiangMongB, _q.Mong.GiangMongH, "cấu hình mong.giangMong");
@@ -213,7 +229,7 @@ namespace NhaXuong.Core.KetCau
         {
             var doc = TrucDoc;
             var ngang = TrucNgang;
-            var khungCot = _cot.Where(c => c.Loai is LoaiCot.Bien or LoaiCot.Giua).GroupBy(c => Math.Round(c.X)).OrderBy(g => g.Key).ToList();
+            var khungCot = _cot.Where(c => c.Loai is LoaiCot.Bien or LoaiCot.Giua).GroupBy(c => Math.Round(c.XKhung)).OrderBy(g => g.Key).ToList();
             var demTruc = khungCot.GroupBy(g => g.First().TrucNgang).ToDictionary(g => g.Key, g => g.Count());
             var thuTu = new Dictionary<string, int>();
             foreach (var g in khungCot)
@@ -253,8 +269,9 @@ namespace NhaXuong.Core.KetCau
                         if (yRay is not double yr) continue;
                         double zv = ZVai(ctr, _qkt);
                         var nv = Nut(c.Y, zv, null, $"vai cột {c.TrucDoc}");
+                        // Công xôn vai đủ dài để dầm cầu trục (tim ray) nằm trọn trên vai: ≥ mép cột → tim ray + 200.
                         moc.Add(nv);
-                        k.Vai.Add(new VaiCotKc { Nut = nv.So, TrucDoc = c.TrucDoc, YCot = c.Y, YRay = yr, ZVai = zv, ChieuCao = ctr.VaiCot?.ChieuCao ?? 400, ConSon = ctr.VaiCot?.ChieuDaiConson ?? 500, CauTruc = n2 });
+                        k.Vai.Add(new VaiCotKc { Nut = nv.So, TrucDoc = c.TrucDoc, YCot = c.Y, YRay = yr, ZVai = zv, ChieuCao = ctr.VaiCot?.ChieuCao ?? 400, ConSon = Math.Max(ctr.VaiCot?.ChieuDaiConson ?? 500, Math.Ceiling((Math.Abs(yr - c.Y) - td.H / 2 + 200) / 50) * 50), CauTruc = n2 });
                     }
                     var dinh = Nut(c.Y, ZTimKeo(c.Y), null, $"đỉnh cột {c.TrucDoc}");
                     moc.Add(dinh);
@@ -385,13 +402,15 @@ namespace NhaXuong.Core.KetCau
             double amax = _kb.XaGoMai?.KhoangCach ?? (_q.XaGo.KhoangCachMaiTheoTon.TryGetValue(ton, out var a) ? a : 1200);
             _m.KhoangCachXaGoMai = amax;
             double cos = mai.CosAlpha;
-            double B = _l.ChieuRong, x0 = _l.TrucNgang.Min(t => t.ToaDo) - BaoChe, x1 = _l.TrucNgang.Max(t => t.ToaDo) + BaoChe;
+            double B = _l.ChieuRong, x0 = Math.Max(_l.TrucNgang.Min(t => t.ToaDo) - BaoChe, mai.XMin), x1 = Math.Min(_l.TrucNgang.Max(t => t.ToaDo) + BaoChe, mai.XMax);
             var doc = TrucDoc;
             for (int im = 0; im < mai.Mat.Count; im++)
             {
                 var m = mai.Mat[im];
                 // Phần mặt mái nằm trên kết cấu (giữa hai trục biên); mép mặt là mép ngoài cột biên, tim máng giữa hoặc nóc.
                 double ya = Math.Max(m.Y0, 0), yb = Math.Min(m.Y1, B);
+                // Có tường chắn mái: xà gồ đầu tiên nằm ngay sau thành máng xối.
+                if (mai.ChanMai != null) { ya = Math.Max(ya, mai.MepTon0 + TuongChanMaiDinhVi.TonThoMang); yb = Math.Min(yb, mai.MepTon1 - TuongChanMaiDinhVi.TonThoMang); }
                 if (yb - ya < 500) continue;
                 bool dauLaNoc = mai.Noc.Any(n => Math.Abs(n - ya) < 1), cuoiLaNoc = mai.Noc.Any(n => Math.Abs(n - yb) < 1);
                 double sa = ya + (dauLaNoc ? _q.XaGo.CachNoc : _q.XaGo.CachMepMai) * cos;
@@ -529,7 +548,7 @@ namespace NhaXuong.Core.KetCau
             }
 
             // Giằng cột: mỗi hàng cột dọc, trong khoang giằng (bỏ khoang thuộc khối văn phòng)
-            var vp = _kt.VanPhong;
+            var vp = _kt.VungVanPhong?.NgoaiXuong == true ? null : _kt.VanPhong;
             foreach (var t in doc)
             {
                 var cotHang = _cot.Where(c => c.TrucDoc == t.Ten && c.Loai is LoaiCot.Bien or LoaiCot.Giua).ToList();
