@@ -332,6 +332,7 @@ namespace NhaXuong.GiaoDien
             k.Controls.Add(DungNutSketchUp());
             k.Controls.Add(DungNutDuToan());
             k.Controls.Add(DungNutTienDo());
+            k.Controls.Add(DungNutVideo());
             k.Controls.Add(DungNutNhapCad());
             k.Controls.Add(dong);
             k.Controls.Add(DungNutCheDo());
@@ -351,6 +352,7 @@ namespace NhaXuong.GiaoDien
         {
             base.OnFormClosing(e);
             if (DialogResult != DialogResult.OK && PhuongAn.DaSua && !HoiLuu()) e.Cancel = true;
+            else if (!DungQuayVideoDeDong()) e.Cancel = true;
         }
 
         // ---------------- Trang thông số ----------------
