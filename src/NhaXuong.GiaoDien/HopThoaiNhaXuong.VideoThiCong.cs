@@ -71,10 +71,11 @@ namespace NhaXuong.GiaoDien
         private readonly ComboBox _dai = new() { DropDownStyle = ComboBoxStyle.DropDownList, Width = 140 };
         private readonly DateTimePicker _ngay = new() { Format = DateTimePickerFormat.Custom, CustomFormat = "dd/MM/yyyy", Width = 140 };
         private readonly CheckBox _chuNhat = new() { Text = "Làm cả chủ nhật", AutoSize = true };
-        private readonly CheckBox _chu = new() { Text = "Ghi số ngày và tên việc lên hình", AutoSize = true, Checked = true };
+        private readonly CheckBox _chu = new() { Text = "Ghi ngày tháng, số ngày còn lại, tên việc lên hình", AutoSize = true, Checked = true };
+        private readonly CheckBox _mua = new() { Text = "Có nắng có mưa (minh hoạ, tiến độ không tính ngày mưa)", AutoSize = true, Checked = true };
         private readonly CheckBox _canhQuan = new() { Text = "Có sân, hàng rào, đường trước nhà ở đoạn cuối", AutoSize = true, Checked = true };
 
-        public TuyChonVideo TuyChon => new() { ThoiLuong = DoDai[_dai.SelectedIndex], CoChu = _chu.Checked, CanhQuan = _canhQuan.Checked };
+        public TuyChonVideo TuyChon => new() { ThoiLuong = DoDai[_dai.SelectedIndex], CoChu = _chu.Checked, CoMua = _mua.Checked, CanhQuan = _canhQuan.Checked };
         public DateTime KhoiCong => _ngay.Value.Date;
         public bool LamChuNhat => _chuNhat.Checked;
 
@@ -89,7 +90,7 @@ namespace NhaXuong.GiaoDien
             ShowInTaskbar = false;
             StartPosition = FormStartPosition.CenterParent;
             AutoScaleMode = AutoScaleMode.Dpi;
-            ClientSize = new Size(430, 292);
+            ClientSize = new Size(430, 320);
             foreach (int g in DoDai) _dai.Items.Add($"{g} giây");
             _dai.SelectedIndex = 1;
             _dai.Location = new Point(150, 20);
@@ -97,18 +98,19 @@ namespace NhaXuong.GiaoDien
             _ngay.Location = new Point(150, 54);
             _chuNhat.Location = new Point(22, 90);
             _chu.Location = new Point(22, 118);
-            _canhQuan.Location = new Point(22, 146);
+            _mua.Location = new Point(22, 146);
+            _canhQuan.Location = new Point(22, 174);
             var ghiChu = new Label
             {
                 Text = "Phần mềm mở một trang Google Chrome để quay. Để trang đó mở tới khi quay xong, trong lúc đó vẫn làm việc khác được.",
-                ForeColor = KieuDang.ChuPhu, Bounds = new Rectangle(22, 178, 390, 44),
+                ForeColor = KieuDang.ChuPhu, Bounds = new Rectangle(22, 206, 390, 44),
             };
-            var quay = new NutBo("Quay video…", true) { DialogResult = DialogResult.OK, Location = new Point(22, 236) };
-            var huy = new NutBo("Huỷ") { DialogResult = DialogResult.Cancel, Location = new Point(150, 236) };
+            var quay = new NutBo("Quay video…", true) { DialogResult = DialogResult.OK, Location = new Point(22, 264) };
+            var huy = new NutBo("Huỷ") { DialogResult = DialogResult.Cancel, Location = new Point(150, 264) };
             Controls.AddRange(new Control[]
             {
                 new Label { Text = "Độ dài", AutoSize = true, Location = new Point(22, 24) }, _dai,
-                new Label { Text = "Ngày khởi công", AutoSize = true, Location = new Point(22, 58) }, _ngay, _chuNhat, _chu, _canhQuan, ghiChu, quay, huy,
+                new Label { Text = "Ngày khởi công", AutoSize = true, Location = new Point(22, 58) }, _ngay, _chuNhat, _chu, _mua, _canhQuan, ghiChu, quay, huy,
             });
             AcceptButton = quay;
             CancelButton = huy;
@@ -123,7 +125,10 @@ namespace NhaXuong.GiaoDien
         private readonly Label _noiDung = new() { Bounds = new Rectangle(22, 48, 400, 62), ForeColor = KieuDang.ChuPhu };
         private readonly ProgressBar _thanh = new() { Bounds = new Rectangle(22, 116, 400, 12) };
         private readonly FlowLayoutPanel _nut = new() { Bounds = new Rectangle(18, 140, 408, 44) };
+        private readonly Timer _dongHo = new() { Interval = 1000 };
+        private readonly Stopwatch _chay = new();
         private readonly bool _tuMo;
+        private int _phanTram;
 
         public bool DangChay { get; private set; } = true;
 
@@ -144,7 +149,17 @@ namespace NhaXuong.GiaoDien
             AutoScaleMode = AutoScaleMode.Dpi;
             ClientSize = new Size(444, 196);
             Controls.AddRange(new Control[] { _tieuDe, _noiDung, _thanh, _nut });
-            may.TienDo += p => TrenGiaoDien(() => { if (DangChay) { _tieuDe.Text = $"Đang quay {p}%"; _thanh.Value = p; } });
+            may.TienDo += p => TrenGiaoDien(() =>
+            {
+                if (!DangChay) return;
+                if (!_chay.IsRunning) { _chay.Start(); _dongHo.Start(); }
+                if (p < _phanTram) _chay.Restart(); // trang quay được mở lại, tính từ đầu
+                _phanTram = p;
+                _tieuDe.Text = $"Đang quay {p}%";
+                _thanh.Value = p;
+                HienThoiGian();
+            });
+            _dongHo.Tick += (_, _) => HienThoiGian();
         }
 
         protected override async void OnShown(EventArgs e)
@@ -162,10 +177,20 @@ namespace NhaXuong.GiaoDien
             Xong("Đã lưu video", tep, ("Mở thư mục", true, () => MoThuMuc(tep)));
         }
 
+        private void HienThoiGian()
+        {
+            double daQuay = _chay.Elapsed.TotalSeconds;
+            _noiDung.Text = $"Đã quay {PhutGiay(daQuay)}" + (_phanTram >= 2 ? $", còn khoảng {PhutGiay(daQuay / _phanTram * (100 - _phanTram))}" : "") +
+                ".\nĐể trang Google Chrome mở tới khi quay xong.";
+        }
+
+        private static string PhutGiay(double s) => $"{(int)s / 60}:{(int)s % 60:00}";
+
         private void Xong(string tieuDe, string noiDung, params (string Chu, bool Chinh, Action Lam)[] nut)
         {
             if (IsDisposed) return;
             DangChay = false;
+            _dongHo.Stop();
             _may.Dispose();
             _tieuDe.Text = tieuDe;
             _noiDung.Text = noiDung;
@@ -227,7 +252,7 @@ namespace NhaXuong.GiaoDien
 
         protected override void Dispose(bool disposing)
         {
-            if (disposing) { DangChay = false; _may.Dispose(); }
+            if (disposing) { DangChay = false; _dongHo.Dispose(); _may.Dispose(); }
             base.Dispose(disposing);
         }
     }

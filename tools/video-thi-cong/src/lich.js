@@ -1,5 +1,5 @@
 // Kịch bản: mỗi bước thi công chiếm một khoảng "giờ phim" o. Các khoảng dựng theo loại khung và số tầng; ngày hiện trên hình lấy từ tiến độ của phần mềm.
-import { cong, kep } from './chung.js';
+import { cong, em, kep, sg } from './chung.js';
 
 const CK = 4.3; // giờ phim cho một tầng khung bê tông
 
@@ -84,6 +84,20 @@ export function lapLich(x) {
     return loai === 'Sàn' ? S(13.6, 16.6, 3, 0) : [7.6, 12.4 + d, 0, 5, 'cao'];
   };
 
+  // Mưa rơi vào lúc đào đất, buộc cốt thép sàn, làm tường: tránh lúc đổ bê tông và lợp mái. Đoạn cuối luôn nắng.
+  const dotMua = x.coMua === false ? [] : [[-4.2, -2.2], ...san.filter((v) => v.thep).map((v) => [v.thep[0] - 0.4, v.thep[1] - 0.2]), D(22.4, 24.8)];
+  if (dotMua.length > 1 && !(x.btct && n > 1)) dotMua.splice(1, 0, x.btct ? D(17.4, 18.8) : D(11.4, 13.6));
+  /** Thời tiết: mây kéo tới trước mưa, đất còn ướt một lúc sau khi tạnh. Mỗi giá trị 0..1. */
+  const troi = (o) => {
+    const k = { mua: 0, may: 0, uot: 0 };
+    for (const [a, b] of dotMua) {
+      k.mua = Math.max(k.mua, em(sg(o, a, a + 0.35)) * (1 - em(sg(o, b - 0.35, b))));
+      k.may = Math.max(k.may, em(sg(o, a - 0.7, a + 0.1)) * (1 - em(sg(o, b - 0.2, b + 0.7))));
+      k.uot = Math.max(k.uot, em(sg(o, a + 0.1, a + 0.8)) * (1 - em(sg(o, b + 0.2, b + 2.2))));
+    }
+    return k;
+  };
+
   const viec = ganNgay(x, { d, dau, cot, san, D, cotCuoi });
   const tongNgay = x.tienDo.tongNgay;
   const moc = [[dau, 1]];
@@ -113,6 +127,8 @@ export function lapLich(x) {
   them(13.5, cuoi);
   const dai = giay[giay.length - 1][0];
   return {
+    troi,
+    khoiCong: x.tienDo.khoiCong,
     d,
     dau,
     cuoi,

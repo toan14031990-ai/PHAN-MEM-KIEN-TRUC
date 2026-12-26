@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Globalization;
 using System.IO;
 using System.Linq;
 using System.Text.Json;
@@ -14,8 +15,10 @@ namespace NhaXuong.VideoThiCong
 {
     public sealed class TuyChonVideo
     {
-        /// <summary>Tên việc, số ngày, thanh tiến độ ở góc hình.</summary>
+        /// <summary>Tên việc, ngày tháng, số ngày còn lại, thời tiết ở góc hình.</summary>
         public bool CoChu { get; set; } = true;
+        /// <summary>Có vài đợt mưa xen trời nắng. Chỉ là hình minh hoạ, tiến độ không tính ngày mưa.</summary>
+        public bool CoMua { get; set; } = true;
         /// <summary>Sân, hàng rào, nhà bảo vệ, đường, xe trước nhà ở đoạn cuối.</summary>
         public bool CanhQuan { get; set; } = true;
         /// <summary>Độ dài video (giây).</summary>
@@ -45,7 +48,7 @@ namespace NhaXuong.VideoThiCong
             Mang(w, "raTien", c.RaTien.X, c.RaTien.Y);
             // Mặt sàn các tầng xưởng; xưởng một tầng có văn phòng trong nhà thì sàn văn phòng không tính ở đây.
             Mang(w, "san", (m.KienTruc.NhieuTang?.San.Select(s => s.Z) ?? Enumerable.Empty<double>()).OrderBy(z => z).ToArray());
-            w.WriteNumber("rong", tc.Rong); w.WriteNumber("cao", tc.Cao); w.WriteNumber("giay", tc.ThoiLuong); w.WriteBoolean("coChu", tc.CoChu);
+            w.WriteNumber("rong", tc.Rong); w.WriteNumber("cao", tc.Cao); w.WriteNumber("giay", tc.ThoiLuong); w.WriteBoolean("coChu", tc.CoChu); w.WriteBoolean("coMua", tc.CoMua);
 
             var vl = c.VatLieu.Values.ToList();
             var soVl = vl.Select((v, i) => (v.Ten, i)).ToDictionary(p => p.Ten, p => p.i);
@@ -93,6 +96,7 @@ namespace NhaXuong.VideoThiCong
             // Ngày lịch đếm từ ngày khởi công = 1.
             int Ngay(DateTime d) => (d - tienDo.KhoiCong).Days + 1;
             w.WriteStartObject("tienDo");
+            w.WriteString("khoiCong", tienDo.KhoiCong.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture));
             w.WriteNumber("tongNgay", tienDo.SoNgayLich);
             w.WriteStartArray("viec");
             foreach (var v in tienDo.CongViec)

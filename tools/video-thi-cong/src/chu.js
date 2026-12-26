@@ -8,6 +8,58 @@ const NEN = 'rgba(12,24,38,.8)',
   NHAT = 'rgb(200,214,226)';
 const phong = (co, dam) => `${dam} ${co}px Inter, "Segoe UI", Roboto, "Noto Sans", Arial, sans-serif`;
 
+const THU = ['Chủ nhật', 'Thứ Hai', 'Thứ Ba', 'Thứ Tư', 'Thứ Năm', 'Thứ Sáu', 'Thứ Bảy'];
+/** Ngày thứ n của công trình theo lịch; khởi công là ngày 1. */
+function ngayLich(khoiCong, n) {
+  const d = new Date(khoiCong + 'T00:00:00Z');
+  d.setUTCDate(d.getUTCDate() + n - 1);
+  const hai = (v) => String(v).padStart(2, '0');
+  return `${THU[d.getUTCDay()]} ${hai(d.getUTCDate())}/${hai(d.getUTCMonth() + 1)}/${d.getUTCFullYear()}`;
+}
+
+/** Hình mặt trời, chuyển dần sang đám mây có hạt mưa. */
+function veTroi(x, a, b, may) {
+  x.save();
+  x.translate(a, b);
+  const mo = x.globalAlpha;
+  x.globalAlpha = mo * (1 - may);
+  x.fillStyle = x.strokeStyle = '#ffc83d';
+  x.lineWidth = 4;
+  x.lineCap = 'round';
+  x.beginPath();
+  x.arc(0, 0, 13, 0, 7);
+  x.fill();
+  x.beginPath();
+  for (let i = 0; i < 8; i++) {
+    const c = Math.cos((i * Math.PI) / 4),
+      s = Math.sin((i * Math.PI) / 4);
+    x.moveTo(c * 20, s * 20);
+    x.lineTo(c * 26, s * 26);
+  }
+  x.stroke();
+  x.globalAlpha = mo * may;
+  x.fillStyle = '#d5e0ea';
+  for (const [p, q, r] of [
+    [-12, 0, 11],
+    [3, -8, 15],
+    [17, 1, 10],
+  ]) {
+    // prettier-ignore
+    x.beginPath();
+    x.arc(p, q, r, 0, 7);
+    x.fill();
+  }
+  x.fillRect(-12, 0, 29, 11);
+  x.strokeStyle = '#6fb7f2';
+  x.beginPath();
+  for (const i of [-10, 2, 14]) {
+    x.moveTo(i, 18);
+    x.lineTo(i - 4, 27);
+  }
+  x.stroke();
+  x.restore();
+}
+
 /** x: ngữ cảnh 2D cỡ W × H; vẽ theo khung 1080 dòng rồi phóng theo cỡ thật. */
 export function veChu(x, H, L, o, mo) {
   if (mo <= 0) return;
@@ -35,18 +87,28 @@ export function veChu(x, H, L, o, mo) {
   x.textBaseline = 'alphabetic';
   const n = L.ngay(o),
     xong = n >= L.tongNgay - 0.01;
-  hop(48, 44, 480, 196, 14, NEN);
-  chu('NGÀY THI CÔNG (DỰ KIẾN)', 72, 79, 19, 600, PHU);
-  const w = chu(String(Math.floor(n)), 72, 148, 62, 700, '#fff');
-  chu(`/ ${L.tongNgay} ngày`, 84 + w, 148, 25, 600, NHAT);
-  thanh(170, 8, n / L.tongNgay);
+  const so = xong ? L.tongNgay : Math.floor(n),
+    troi = L.troi(o);
+  const phai = (s, b, m) => {
+    x.font = phong(19, 500);
+    chu(s, 456 - x.measureText(s).width, b, 19, 500, m);
+  };
+  hop(48, 44, 480, 236, 14, NEN);
+  chu('CÒN LẠI (DỰ KIẾN)', 72, 79, 19, 600, PHU);
+  const w = chu(String(L.tongNgay - so), 72, 148, 62, 700, '#fff');
+  chu('ngày', 84 + w, 148, 25, 600, NHAT);
+  veTroi(x, 424, 90, troi.may);
+  phai(troi.mua > 0.4 ? 'Mưa' : troi.may > 0.5 ? 'Nhiều mây' : 'Nắng', 150, NHAT);
+  chu(ngayLich(L.khoiCong, so), 72, 192, 22, 600, '#fff');
+  phai(`Ngày ${so}/${L.tongNgay}`, 192, NHAT);
+  thanh(212, 8, n / L.tongNgay);
 
   const dang = L.viec.filter((v) => v.o[0] <= o && o < v.o[1]).slice(-3);
-  hop(48, 208, 480, 274 + Math.max(1, dang.length) * 62, 14, NEN);
-  chu(dang.length ? 'ĐANG THI CÔNG' : xong ? 'HOÀN THÀNH' : 'CHUẨN BỊ', 72, 245, 19, 600, PHU);
-  if (!dang.length) chu(xong ? 'Bàn giao công trình' : 'Tập kết máy, vật tư', 72, 292, 30, 700, '#fff');
+  hop(48, 248, 480, 314 + Math.max(1, dang.length) * 62, 14, NEN);
+  chu(dang.length ? 'ĐANG THI CÔNG' : xong ? 'HOÀN THÀNH' : 'CHUẨN BỊ', 72, 285, 19, 600, PHU);
+  if (!dang.length) chu(xong ? 'Bàn giao công trình' : 'Tập kết máy, vật tư', 72, 332, 30, 700, '#fff');
   dang.forEach((v, i) => {
-    const y = 258 + i * 62,
+    const y = 298 + i * 62,
       p = kep((o - v.o[0]) / (v.o[1] - v.o[0])),
       s = `${Math.floor(p * 100)}%`;
     x.font = phong(21, 500);
