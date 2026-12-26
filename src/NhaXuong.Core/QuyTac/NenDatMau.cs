@@ -6,7 +6,7 @@ using NhaXuong.Core.MoHinh;
 
 namespace NhaXuong.Core.QuyTac
 {
-    /// <summary>Nền đất mẫu của một khu vực (nen_dat_mau.json), dùng thiết kế sơ bộ khi chưa có báo cáo khảo sát.</summary>
+    /// <summary>Nền đất mẫu của một khu vực (nen_dat_mau.json), dùng khi chưa có báo cáo khảo sát.</summary>
     public sealed class NenDatMau
     {
         public string Ma { get; set; } = "";

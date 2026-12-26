@@ -179,14 +179,23 @@ namespace NhaXuong.Core.KetCau
             }
             _m.KeoKhopVoiCot = !Thep && _ct.KhoiNha.PhuongPhapThiCong == PhuongPhapThiCong.LapGhep;
             _m.ZMatMong = _kb.CaoDoMatMong ?? (Thep ? _q.Mong.CaoDoMatMongThep : _q.Mong.CaoDoMatMongBtct);
-            var nen = _m.Nen = NenDat.Tinh(_kb.DiaChat, _q.Mong.ChieuSauChonMongMacDinh, _kb.Coc?.Canh ?? _q.Mong.CocCanh, _kb.LoaiMong);
+            var loaiCoc = _kb.LoaiCoc;
+            double canhCoc = _kb.Coc?.Canh ?? _kb.CanhCoc ?? _q.Mong.CocCanh;
+            if (loaiCoc == LoaiCoc.LyTam && !CocLyTam.CoTrongBang(canhCoc))
+            {
+                double chon = CocLyTam.Chon(canhCoc).D;
+                _tb.CanhBao(_kb.Coc != null ? "ketCau.coc.canh" : "ketCau.canhCoc", $"Không có cọc ly tâm đường kính {canhCoc:0}; dùng D{chon:0} (các cỡ: {string.Join(", ", CocLyTam.CacCo.Select(c => $"D{c.D:0}"))}).");
+                canhCoc = chon;
+            }
+            var nen = _m.Nen = NenDat.Tinh(_kb.DiaChat, _q.Mong.ChieuSauChonMongMacDinh, canhCoc, _kb.LoaiMong, loaiCoc);
             if (nen == null && _kb.DiaChat?.Lop is { Count: > 0 })
                 foreach (var l in NenDat.KiemTra(_kb.DiaChat)) _tb.CanhBao("ketCau.diaChat.lop", $"Số liệu địa chất chưa dùng được: {l}");
             foreach (var c in nen?.CanhBao ?? new List<string>()) _tb.CanhBao("ketCau.diaChat.lop", c);
             if (nen?.NenDungCoc == true) _tb.ThongTin("ketCau.diaChat.lop", $"Nền: {nen.LyDo}{(_kb.LoaiMong == LoaiMong.TuDong ? "; tự chọn móng cọc" : "")}.");
             _m.ZDayMong = -(_kb.DiaChat?.ChieuSauChonMong ?? nen?.SauDayMong * 1000 ?? _q.Mong.ChieuSauChonMongMacDinh);
-            _m.CocDung = _kb.Coc ?? nen?.Coc?.KhaiBao(nen.Nguon) ?? new CocKhaiBao { Canh = _q.Mong.CocCanh, ChieuDai = _q.Mong.CocDai, SucChiuTai = _q.Mong.CocSucChiuTai, CanCu = "giả định theo cấu hình — CẦN số liệu khảo sát địa chất" };
-            if (_kb.DiaChat?.SucChiuTai is double r && r > 0) { _m.SucChiuTai = r; _m.CanCuSucChiuTai = "người dùng nhập (ketCau.diaChat.sucChiuTai)"; }
+            _m.CocDung = _kb.Coc is { } tay ? new CocKhaiBao { Loai = loaiCoc, Canh = canhCoc, ChieuDai = tay.ChieuDai, SucChiuTai = tay.SucChiuTai, CanCu = tay.CanCu }
+                : nen?.Coc?.KhaiBao(nen.Nguon) ?? new CocKhaiBao { Loai = loaiCoc, Canh = canhCoc, ChieuDai = _q.Mong.CocDai, SucChiuTai = loaiCoc == LoaiCoc.LyTam ? _q.Mong.CocTronSucChiuTai : _q.Mong.CocSucChiuTai, CanCu = "giả định theo cấu hình — CẦN số liệu khảo sát địa chất" };
+            if (_kb.DiaChat?.SucChiuTai is double r && r > 0) { _m.SucChiuTai = r; _m.NhapSucChiuTai = true; _m.CanCuSucChiuTai = "người dùng nhập (ketCau.diaChat.sucChiuTai)"; }
             else if (nen?.R is double rn) { _m.SucChiuTai = rn; _m.CanCuSucChiuTai = $"{nen.CanCuR}; {nen.Nguon}"; }
             else
             {

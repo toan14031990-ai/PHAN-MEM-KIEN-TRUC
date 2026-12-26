@@ -142,11 +142,11 @@ namespace NhaXuong.Structural.Tests
             foreach (var p in new[] { "KC-MB-MONG", "KC-CT-MONG", "KC-MB-COT", "KC-KHUNG-NGANG", "KC-MB-MAI", "KC-THONG-KE" })
                 Assert.Contains(ma, x => x.StartsWith(p));
 
-            // Dải cảnh báo "thiết kế sơ bộ – kỹ sư kiểm tra và ký" in trên MỌI trang (kể cả bìa).
+            // Dải cảnh báo "tính theo … – kỹ sư kiểm tra và ký" in trên MỌI trang (kể cả bìa).
             foreach (var t in bo.To)
             {
                 string chu = string.Join(" ", t.Giay.ThucThe.OfType<Chu>().Select(x => x.NoiDung)).ToUpperInvariant();
-                Assert.True(chu.Contains("THIẾT KẾ SƠ BỘ") && chu.Contains("KIỂM TRA VÀ KÝ"), $"Tờ {t.KyHieu} thiếu cảnh báo");
+                Assert.True(chu.Contains("TÍNH THEO") && !chu.Contains("CAN_CU_TINH") && chu.Contains("KIỂM TRA VÀ KÝ"), $"Tờ {t.KyHieu} thiếu cảnh báo");
             }
             // Ghi chú chung có bảng vật liệu / tiết diện đã chọn.
             var gc = bo.To.First(t => t.Loai == LoaiToHoSo.GhiChuChung);

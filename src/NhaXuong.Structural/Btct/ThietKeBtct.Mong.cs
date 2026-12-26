@@ -159,8 +159,8 @@ namespace NhaXuong.Structural.Btct
                 v.Ma = $"M{++so}";
                 v.ViTri = $"{TenLoaiCot(lc)} – {vt.Count} vị trí ({string.Join(", ", vt.Select(x => x.Split('/')[1]).Distinct())}) trên {vt.Select(x => x.Split('/')[0]).Distinct().Count()} khung";
                 KetQuaMong? kq = null;
-                var coc = _ct.KetCau?.Coc ?? (nen?.Coc != null ? kc.CocDung : null);
-                var cocCh = new CocCh { Canh = coc?.Canh ?? _ch.Coc.Canh, ChieuDai = coc?.ChieuDai ?? _ch.Coc.ChieuDai, SucChiuTai = coc?.SucChiuTai ?? _ch.Coc.SucChiuTai, CapBeTong = _ch.Coc.CapBeTong, Thep = _ch.Coc.Thep, SoThanh = _ch.Coc.SoThanh, Phi = _ch.Coc.Phi, KhoangCachMin = _ch.Coc.KhoangCachMin, TamCocDenMepDai = _ch.Coc.TamCocDenMepDai, HeSoTangN = _ch.Coc.HeSoTangN, HDaiMin = _ch.Coc.HDaiMin, TyLeSucKhangNho = _ch.Coc.TyLeSucKhangNho, Nguon = coc != null ? (string.IsNullOrWhiteSpace(coc.CanCu) ? "người dùng nhập ketCau.coc.sucChiuTai" : coc.CanCu!) : _ch.Coc.Nguon };
+                var coc = kc.CocDung;
+                var cocCh = new CocCh { Tron = coc.Tron, Canh = coc.Canh, ChieuDai = coc.ChieuDai, SucChiuTai = coc.SucChiuTai, CapBeTong = _ch.Coc.CapBeTong, Thep = _ch.Coc.Thep, SoThanh = _ch.Coc.SoThanh, Phi = _ch.Coc.Phi, KhoangCachMin = _ch.Coc.KhoangCachMin, TamCocDenMepDai = _ch.Coc.TamCocDenMepDai, HeSoTangN = _ch.Coc.HeSoTangN, HDaiMin = _ch.Coc.HDaiMin, TyLeSucKhangNho = _ch.Coc.TyLeSucKhangNho, Nguon = string.IsNullOrWhiteSpace(coc.CanCu) ? "người dùng nhập ketCau.coc.sucChiuTai" : coc.CanCu! };
                 if (!v.DungCoc) kq = TinhMong.ThietKeMongDon(v, Kq.BtMong, Kq.ThMong, _ch);
                 if (kq == null)
                 {

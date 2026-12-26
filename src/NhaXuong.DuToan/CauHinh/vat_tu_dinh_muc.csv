@@ -58,7 +58,12 @@ BT.M250,Bê tông thương phẩm B20 (M250),m3,Bê tông thương phẩm,be ton
 BT.M300,Bê tông thương phẩm B22.5 (M300),m3,Bê tông thương phẩm,be tong & m300|b22.5|mac 300 & !nhua|khi|block|gach|coc|cot
 BT.M350,Bê tông thương phẩm B25 (M350),m3,Bê tông thương phẩm,be tong & m350|b25|mac 350 & !nhua|khi|block|gach|coc|cot
 BT.M400,Bê tông thương phẩm B30 (M400),m3,Bê tông thương phẩm,be tong & m400|b30|mac 400 & !nhua|khi|block|gach|coc|cot
-COC.BT,Cọc bê tông ly tâm / cọc vuông BTCT,m,Bê tông đúc sẵn,coc & be tong|btct|ly tam|phc|pc|vuong
+COC.BT,Cọc vuông BTCT,m,Bê tông đúc sẵn,coc & be tong|btct|vuong & !ly tam|phc
+COC.LT.D300,Cọc bê tông ly tâm PHC D300 loại A,m,Bê tông đúc sẵn,coc & ly tam|phc|ong & d300
+COC.LT.D350,Cọc bê tông ly tâm PHC D350 loại A,m,Bê tông đúc sẵn,coc & ly tam|phc|ong & d350
+COC.LT.D400,Cọc bê tông ly tâm PHC D400 loại A,m,Bê tông đúc sẵn,coc & ly tam|phc|ong & d400
+COC.LT.D500,Cọc bê tông ly tâm PHC D500 loại A,m,Bê tông đúc sẵn,coc & ly tam|phc|ong & d500
+COC.LT.D600,Cọc bê tông ly tâm PHC D600 loại A,m,Bê tông đúc sẵn,coc & ly tam|phc|ong & d600
 VUA.KHO,Vữa khô trộn sẵn,kg,Vữa,vua kho|vua tron san|vua xay|vua trat|vua xay to
 PHUGIA,Phụ gia bê tông,kg,Phụ gia,phu gia
 CHONGTHAM,Vật liệu chống thấm,kg,Chống thấm,chong tham & !son

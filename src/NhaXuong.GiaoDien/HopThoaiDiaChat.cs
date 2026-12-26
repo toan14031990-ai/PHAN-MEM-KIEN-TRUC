@@ -33,7 +33,7 @@ namespace NhaXuong.GiaoDien
         };
         private static readonly LoaiDat[] CacLoai = (LoaiDat[])Enum.GetValues(typeof(LoaiDat));
 
-        private readonly double _sauMacDinh, _canhCoc;
+        private readonly double _sauMacDinh;
         private readonly LoaiMong _loaiMong;
         private string? _nguon; private bool? _laMau; private string _moTa = "";
         private bool _dangNap;
@@ -42,6 +42,7 @@ namespace NhaXuong.GiaoDien
         private readonly DataGridView _luoi = new() { Dock = DockStyle.Fill };
         private readonly ComboBox _mau = new() { DropDownStyle = ComboBoxStyle.DropDownList, Width = 330, Margin = new Padding(3, 7, 3, 3) };
         private readonly Label _lbNguon = new() { Dock = DockStyle.Fill, AutoEllipsis = true, Padding = new Padding(8, 4, 8, 0) };
+        private readonly ComboBox _loaiCoc = new() { DropDownStyle = ComboBoxStyle.DropDownList, Width = 130 }, _coCoc = new() { DropDownStyle = ComboBoxStyle.DropDownList, Width = 80 };
         private readonly TextBox _nuoc = new() { Width = 60 }, _mieng = new() { Width = 60 }, _sau = new() { Width = 60 };
         private readonly ODau _tuTinh = new() { Text = "Tự tính sức chịu tải và cọc theo các lớp đất", Checked = true, Margin = new Padding(14, 9, 3, 3) };
         private readonly RichTextBox _kq = new() { Dock = DockStyle.Fill, ReadOnly = true, BorderStyle = BorderStyle.None, BackColor = Color.White, DetectUrls = false };
@@ -49,9 +50,9 @@ namespace NhaXuong.GiaoDien
         private readonly Button _ap = new NutBo("Áp dụng vào phương án", chinh: true);
         private List<string> _canhBaoDoc = new();
 
-        public HopThoaiDiaChat(DiaChatKhaiBao? dangCo, bool coNhapTay, double sauMacDinh, double canhCoc, LoaiMong loaiMong)
+        public HopThoaiDiaChat(DiaChatKhaiBao? dangCo, bool coNhapTay, double sauMacDinh, double canhCoc, LoaiMong loaiMong, LoaiCoc loaiCoc)
         {
-            _sauMacDinh = sauMacDinh; _canhCoc = canhCoc; _loaiMong = loaiMong;
+            _sauMacDinh = sauMacDinh; _loaiMong = loaiMong;
             Text = "Khảo sát địa chất";
             Font = KieuDang.Phong(9.5f);
             BackColor = KieuDang.Nen; ForeColor = KieuDang.Chu;
@@ -66,7 +67,7 @@ namespace NhaXuong.GiaoDien
                 using var d = new OpenFileDialog { Filter = "Báo cáo khảo sát (*.pdf;*.docx;*.doc;*.rtf)|*.pdf;*.docx;*.doc;*.rtf|Mọi tệp|*.*", Title = "Chọn báo cáo khảo sát địa chất" };
                 if (d.ShowDialog(this) == DialogResult.OK) NapTep(d.FileName);
             };
-            _mau.Items.Add("Chọn nền đất mẫu…");
+            _mau.Items.Add("Chọn địa chất tham khảo…");
             foreach (var m in NenDatMau.DanhSach()) _mau.Items.Add(m);
             _mau.DisplayMember = nameof(NenDatMau.Ten);
             _mau.Format += (_, e) => { if (e.ListItem is NenDatMau m) e.Value = m.Ten; };
@@ -91,6 +92,15 @@ namespace NhaXuong.GiaoDien
             O("Mực nước ngầm (m):", _nuoc, "Độ sâu tính từ miệng hố khoan. Để trống = tính như đất ngập nước từ mặt đất.");
             O("Miệng hố khoan so với nền nhà (m):", _mieng, "Cao độ miệng hố khoan so với nền hoàn thiện ±0,000; thấp hơn thì ghi số âm. Để trống = 0.");
             O("Đáy móng sâu (m):", _sau, "Độ sâu đáy móng dưới nền nhà. Để trống = phần mềm tự chọn, tự hạ qua lớp đất lấp.");
+            _loaiCoc.Items.AddRange(new object[] { "Cọc tròn ly tâm", "Cọc vuông BTCT" });
+            _loaiCoc.SelectedIndex = loaiCoc == LoaiCoc.LyTam ? 0 : 1;
+            DienCoCoc(canhCoc);
+            _loaiCoc.SelectedIndexChanged += (_, _) => { DienCoCoc(CanhCoc); TinhLai(); };
+            _coCoc.SelectedIndexChanged += (_, _) => TinhLai();
+            _tip.SetToolTip(_loaiCoc, "Cọc tròn bê tông ly tâm ứng suất trước (PHC loại A), hoặc cọc vuông BTCT đúc sẵn.");
+            _tip.SetToolTip(_coCoc, "Đường kính cọc tròn hoặc cạnh cọc vuông, mm. Chiều dài và sức chịu tải phần mềm tính theo các lớp đất.");
+            giua.Controls.Add(new Label { Text = "Cọc:", AutoSize = true, Margin = new Padding(8, 10, 3, 3) });
+            giua.Controls.Add(KieuDang.Boc(_loaiCoc)); giua.Controls.Add(KieuDang.Boc(_coCoc));
             _tuTinh.Visible = coNhapTay;
             _tip.SetToolTip(_tuTinh, "Phương án đang có sức chịu tải nền hoặc cọc nhập tay. Bỏ dấu: giữ số nhập tay.");
             giua.Controls.Add(_tuTinh);
@@ -124,7 +134,23 @@ namespace NhaXuong.GiaoDien
             Controls.Add(khung); Controls.Add(duoi);
             CancelButton = dong;
             Dien(dangCo ?? new DiaChatKhaiBao(), null);
-            if (dangCo?.Lop is not { Count: > 0 }) _lbNguon.Text = "Chọn báo cáo khảo sát của công trình, chọn nền đất mẫu, hoặc nhập tay các lớp đất vào bảng.";
+            if (dangCo?.Lop is not { Count: > 0 }) _lbNguon.Text = "Chọn báo cáo khảo sát của công trình, chọn địa chất tham khảo, hoặc nhập tay các lớp đất vào bảng.";
+        }
+
+        public LoaiCoc LoaiCoc => _loaiCoc.SelectedIndex == 1 ? LoaiCoc.Vuong : LoaiCoc.LyTam;
+        public double CanhCoc => _coCoc.SelectedItem is double d ? d : 300;
+
+        private void DienCoCoc(double canh)
+        {
+            bool cu = _dangNap;
+            _dangNap = true;
+            var co = LoaiCoc == LoaiCoc.LyTam ? CocLyTam.CacCo.Select(c => c.D).ToList() : new List<double> { 200, 250, 300, 350, 400 };
+            if (LoaiCoc == LoaiCoc.LyTam) canh = CocLyTam.Chon(canh).D;
+            else if (!co.Contains(canh)) co = co.Append(canh).OrderBy(x => x).ToList();
+            _coCoc.Items.Clear();
+            foreach (var d in co) _coCoc.Items.Add(d);
+            _coCoc.SelectedItem = canh;
+            _dangNap = cu;
         }
 
         private void DungLuoi()
@@ -188,10 +214,10 @@ namespace NhaXuong.GiaoDien
         /// <summary>Điền nền đất mẫu của một khu vực.</summary>
         public void NapMau(NenDatMau m)
         {
-            _goc.Text = "NỀN ĐẤT MẪU: " + m.Ten + "\n\n" + m.GhiChu + "\n\nNguồn: " + m.DiaChat.Nguon;
+            _goc.Text = "ĐỊA CHẤT THAM KHẢO: " + m.Ten + "\n\n" + m.GhiChu + "\n\nNguồn: " + m.DiaChat.Nguon;
             _canhBaoDoc = new List<string>();
             Dien(m.DiaChat, null);
-            _lbNguon.Text = "NỀN ĐẤT MẪU, chỉ thiết kế sơ bộ, phải thay bằng khảo sát thật của công trình. " + m.GhiChu;
+            _lbNguon.Text = "Địa chất tham khảo của khu vực, thay bằng khảo sát tại công trình trước khi thi công. " + m.GhiChu;
         }
 
         private void Dien(DiaChatKhaiBao d, KetQuaDocBaoCao? doc)
@@ -304,7 +330,7 @@ namespace NhaXuong.GiaoDien
                 _kq.SelectionColor = mau; _kq.SelectionFont = KieuDang.Phong(dam ? 10f : 9.5f, dam);
                 _kq.AppendText(s + "\n");
             }
-            var nen = loi.Count == 0 ? NenDat.Tinh(d, _sauMacDinh, _canhCoc, _loaiMong) : null;
+            var nen = loi.Count == 0 ? NenDat.Tinh(d, _sauMacDinh, CanhCoc, _loaiMong, LoaiCoc) : null;
             _ap.Enabled = nen != null;
             if (nen == null) { if (d.Lop!.Count > 0) { Dong("Chưa tính được, cần bổ sung:", KieuDang.Loi, true); foreach (var l in loi) Dong("• " + l, KieuDang.Loi); } }
             else
@@ -312,7 +338,7 @@ namespace NhaXuong.GiaoDien
                 if (nen.NenDungCoc) Dong("Dùng móng cọc", KieuDang.Tot, true); else Dong("Dùng được móng nông", KieuDang.Tot, true);
                 if (nen.NenDungCoc) Dong("Lý do: " + nen.LyDo + ".", KieuDang.Chu);
                 if (nen.R is double r) Dong($"Sức chịu tải nền R = {S(r)} kPa tại độ sâu {S(nen.SauDayMong)} m ({nen.CanCuR}).", KieuDang.Chu);
-                if (nen.Coc is { } c) Dong($"{(nen.NenDungCoc ? "Cọc" : "Nếu dùng cọc")}: {S(c.Canh)}×{S(c.Canh)} mm, dài {S(c.ChieuDai / 1000)} m, mũi trong {c.LopMui}, sức chịu tải {S(c.SucChiuTai)} kN.", KieuDang.Chu);
+                if (nen.Coc is { } c) Dong($"{(nen.NenDungCoc ? "Dùng" : "Nếu dùng cọc:")} {c.Ten}, dài {S(c.ChieuDai / 1000)} m, mũi trong {c.LopMui}, sức chịu tải {S(c.SucChiuTai)} kN.", KieuDang.Chu);
                 if (_loaiMong != LoaiMong.TuDong) Dong($"Phương án đang chọn sẵn loại móng ở trang Kết cấu, phần mềm giữ lựa chọn đó.", KieuDang.ChuPhu);
             }
             var cb = _canhBaoDoc.Concat(nen?.CanhBao ?? new List<string>()).ToList();

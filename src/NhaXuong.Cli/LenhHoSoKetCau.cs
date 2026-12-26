@@ -155,7 +155,7 @@ KẾT QUẢ LÀ THIẾT KẾ SƠ BỘ DO PHẦN MỀM HỖ TRỢ – kỹ sư c�
             }
             else Console.WriteLine("[TỰ KIỂM TRA] Khung nhìn trong khung, không đè khung tên / dải cảnh báo, không chồng nhau; số tờ liên tục; danh mục đủ tờ; không chữ chồng chữ.");
             if (tc.TryGetValue("png", out var png)) Program.PdfRaPngCong(pdf, png);
-            Console.WriteLine("Lưu ý: " + ch.CanhBao);
+            Console.WriteLine("Lưu ý: " + XepHoSo.ChenCanCu(ch.CanhBao, m));
             return !kq.Dat || loi.Count > 0 || kq.CanhBaoKheHo.Count > 0 ? 3 : 0;
         }
     }

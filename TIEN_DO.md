@@ -4,15 +4,21 @@
 
 - Nút **Địa chất…** và lệnh `nhaxuong diachat`: đọc báo cáo PDF, .docx (.doc nhờ Word trên máy), đổi chữ TCVN3 / VNI, đổi đơn vị; bảng lớp đất sửa được, ô phải suy đoán tô vàng, chỗ không chắc để trống, có chữ gốc đối chiếu.
 - Tính R (TCVN 9362:2026), cọc (TCVN 10304:2025, tra bảng 2, 3, 4), lún theo từng lớp. Đất yếu trong 6 m dưới đáy móng thì chọn cọc. Số người dùng nhập tay luôn được ưu tiên.
-- Nền đất mẫu `CauHinh/nen_dat_mau.json`: Bắc Ninh (KCN Thuận Thành I, Yên Phong mở rộng), Hải Phòng (Đình Vũ). Không tìm được số liệu công khai của đúng Thuận Thành III và Yên Phong II-A nên lấy KCN lân cận.
+- Địa chất tham khảo `CauHinh/nen_dat_mau.json`: Bắc Ninh (KCN Thuận Thành I, Yên Phong mở rộng), Hải Phòng (Đình Vũ). Không tìm được số liệu công khai của đúng Thuận Thành III và Yên Phong II-A nên lấy KCN lân cận.
 - Chưa thử với báo cáo thật nào, chỉ với tệp tự tạo; PDF ảnh quét không đọc được; .doc chưa thử (cần Windows có Word).
 - Chuyển sang TCVN 10304:2025 và TCVN 9362:2026 (anh Toản chốt 26/12/2026). Hộp thoại và thuyết minh ghi mức đối chiếu; chưa số nào đối chiếu với bản in của tiêu chuẩn mới:
   - Cọc ép (7.2.2.1): Rd = Rk/(γn·γk), γn = 1,15 (C2), γk = 1,4 (tra bảng); bảng 2, 3, 4 theo bản văn 2025 trên kiemdinhxaydungmiennam.com, khớp dự thảo 2024 của Bộ Xây dựng. Độ sâu tra bảng đo từ mặt đất tự nhiên; đắp, đào quá 3 m thì từ cao độ quy ước.
   - Lớp dính không có số IL: lấy cận trên của trạng thái ghi trong mô tả (TCVN 5746:2024, bảng F.3); không có cả hai thì không tính cọc.
   - R: công thức (6), γc1, k theo bài hướng dẫn TCVN 9362:2026 trên ktxdbinhdinh.vn; γc2 = 1, kz = 1. Lún 5.6.3: vùng chịu nén 0,5σbt (E ≤ 7 MPa: 0,2σbt), ít nhất b/2, giữ thêm mức 0,2σbt với ứng suất gây lún như bản 2012.
 - Chưa chuyển vì thiếu bản văn: công thức SPT (phụ lục D, bảng D.1) nên SPT chỉ dùng xét đất yếu, độ chặt, lớp tựa mũi; R0 quy ước (9362:2012, phụ lục D); độ lún giới hạn 8 / 12 cm (9362:2012, bảng 16); khoảng cách cọc 3d (10304:2014, 8.13). αp, fL đã bỏ khỏi mã.
-- Nền mẫu, cọc 300×300 (bản 2014 → bản mới): Thuận Thành 24,5 m, 850 → 690 kN; Yên Phong 13,5 m, 440 → 480 kN; Đình Vũ 25,5 m, 710 → 450 kN.
+- Địa chất tham khảo, cọc vuông 300×300 (bản 2014 → bản mới): Thuận Thành 24,5 m, 850 → 690 kN; Yên Phong 13,5 m, 440 → 480 kN; Đình Vũ 25,5 m, 710 → 450 kN.
 - Chưa trừ ma sát âm.
+- Cọc tròn ly tâm là mặc định (anh Toản chốt 26/12/2026), cọc vuông vẫn chọn được: `ketCau.loaiCoc`, `ketCau.canhCoc`, hai ô chọn trong hộp thoại Địa chất, `diachat --coc D300|V300`.
+  - Cỡ D300 dày 60 (PHC loại A), chọn được D350 đến D600: `QuyTac/CocLyTam.cs`. Theo đất: mũi bịt kín. Theo vật liệu (TCVN 7888:2014, phụ lục B): D300 chịu nén 860 kN, hệ số an toàn 4 (có nguồn ghi 3,5).
+  - D300: Thuận Thành 24,5 m, 540 kN; Yên Phong 13,5 m, 380 kN; Đình Vũ 25,5 m, 350 kN. Mẫu 24×72 m: 168 cọc ở cả ba nơi, mô men chân cột quyết định số cọc.
+  - Bản vẽ móng, thuyết minh, SketchUp, IFC, Revit, khối lượng, dự toán, tiến độ theo loại cọc. Lấp lòng cọc 1,5 m, lồng 6Ø16 là giả định; định mức ép cọc ống ước theo mã AC.26, giá cọc và máy ép robot là giá mẫu.
+  - Chưa có: chi tiết lấp lòng đầu cọc trên bản vẽ, mũi cọc, kiểm tra cọc chịu lực ngang và uốn, sức chịu nhổ theo đất (đang lấy 0,3·Rd).
+- Hồ sơ kết cấu ghi "Tính theo địa chất và thông số đã nhập" thay cho "thiết kế sơ bộ" (`MoHinhKetCau.CanCuTinh`): dùng địa chất tham khảo thì nêu tên khu vực, chưa nhập địa chất hoặc chưa chạy tính toán thì ghi đúng như vậy.
 
 
 ## Nhà văn phòng đứng riêng (26/12/2026)

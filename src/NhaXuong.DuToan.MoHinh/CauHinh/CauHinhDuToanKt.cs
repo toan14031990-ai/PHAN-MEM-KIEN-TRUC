@@ -45,6 +45,10 @@ namespace NhaXuong.DuToan.MoHinh.CauHinh
             public bool SonXaGo { get; set; }
             /// <summary>Đoạn đập đầu cọc để ngàm vào đài, mm.</summary>
             public double DoanPhaDauCocMm { get; set; } = 500;
+            /// <summary>Liên kết cọc ly tâm với đài (cấu tạo giả định): chiều sâu lấp bê tông lòng cọc, số thanh và đường kính lồng thép.</summary>
+            public double SauLapLongCocMm { get; set; } = 1500;
+            public int SoThanhLongCoc { get; set; } = 6;
+            public double PhiLongCoc { get; set; } = 16;
             /// <summary>Hàm lượng cốt thép ước tính (kg/m³ bê tông) cho cấu kiện chưa có bảng thống kê thép: sàn xưởng tầng, dốc xe, cầu thang.</summary>
             public double HamLuongThepSan { get; set; } = 100;
             public double HamLuongThepDam { get; set; } = 160;

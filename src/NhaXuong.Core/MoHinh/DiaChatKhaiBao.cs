@@ -15,7 +15,7 @@ namespace NhaXuong.Core.MoHinh
         public string MoTa { get; set; } = "";
         /// <summary>Nguồn số liệu: tên tệp báo cáo khảo sát hoặc nguồn của nền đất mẫu.</summary>
         public string? Nguon { get; set; }
-        /// <summary>true: nền đất mẫu của khu vực, chỉ dùng thiết kế sơ bộ, chưa phải khảo sát tại công trình.</summary>
+        /// <summary>true: địa chất tham khảo của khu vực, chưa phải khảo sát tại công trình.</summary>
         public bool? LaMau { get; set; }
         /// <summary>Độ sâu mực nước ngầm tính từ miệng hố khoan, mm.</summary>
         public double? MucNuocNgam { get; set; }
