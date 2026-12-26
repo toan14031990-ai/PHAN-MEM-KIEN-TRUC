@@ -11,6 +11,8 @@ namespace NhaXuong.TrichChiTiet
     public sealed record HuongChieu(Diem3 U, Diem3 V, Diem3 W)
     {
         public static readonly HuongChieu TuTren = new(Diem3.TrucX, Diem3.TrucY, Diem3.TrucZ);
+        /// <summary>Mặt bằng trần: thấy mặt dưới của trần nhưng giữ nguyên x, y của mặt bằng.</summary>
+        public static readonly HuongChieu TuDuoi = new(Diem3.TrucX, Diem3.TrucY, -Diem3.TrucZ);
         /// <summary>Nhìn ngang theo hướng <paramref name="nhin"/>: u theo tay phải người nhìn, v là cao độ.</summary>
         public static HuongChieu Ngang(Core.QuyTac.Diem2 nhin)
         {
@@ -224,6 +226,8 @@ namespace NhaXuong.TrichChiTiet
             double sa = a.Sau(p), sb = b.Sau(p), chenh = Math.Abs(sa - sb), goc = a.Mat.PhapTuyen.Nhan(b.Mat.PhapTuyen);
             var truoc = sa >= sb ? ka : kb;
             bool cungVl = ka.VatLieu == kb.VatLieu;
+            // Thân cây, tán lá, thân xe là lưới tam giác: chỉ vẽ đường bao.
+            if (ka == kb && ka.Muot) return null;
             // Sóng tôn, nan cửa cuốn: nét từng sóng dày thành mảng đen, chỉ giữ nét ở chỗ lùi hẳn vào.
             if (cungVl && ka.AnNet && kb.AnNet && chenh < 100) return null;
             if (chenh > 0.8) return truoc;

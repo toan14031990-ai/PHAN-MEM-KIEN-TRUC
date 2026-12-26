@@ -10,8 +10,10 @@ namespace NhaXuong.TrichChiTiet
     {
         private static bool Co(string s, string t) => s.IndexOf(t, StringComparison.OrdinalIgnoreCase) >= 0;
 
-        public static bool LaThep(KhoiVung k) => k.Nhan is "Cột" or "Kèo, dầm mái" or "Dầm cầu trục" or "Dầm sàn" or "Xà gồ" or "Giằng" or "Thang lên mái"
-            || Co(k.VatLieu, "thép") || Co(k.VatLieu, "inox") || Co(k.VatLieu, "nhôm") || Co(k.VatLieu, "bu lông") || Regex.IsMatch(k.VatLieu, @"\btôn\b", RegexOptions.IgnoreCase);
+        private static bool LaBeTong(KhoiVung k) => Co(k.VatLieu, "bê tông");
+
+        public static bool LaThep(KhoiVung k) => !LaBeTong(k) && (k.Nhan is "Cột" or "Kèo, dầm mái" or "Dầm cầu trục" or "Dầm sàn" or "Xà gồ" or "Giằng" or "Thang lên mái"
+            || Co(k.VatLieu, "thép") || Co(k.VatLieu, "inox") || Co(k.VatLieu, "nhôm") || Co(k.VatLieu, "bu lông") || Regex.IsMatch(k.VatLieu, @"\btôn\b", RegexOptions.IgnoreCase));
 
         private static bool LaPhuKienMong(KhoiVung k) => k.Nhan is "Vách WC" || Co(k.VatLieu, "kính") || Co(k.VatLieu, "uPVC");
 
@@ -25,7 +27,7 @@ namespace NhaXuong.TrichChiTiet
 
         /// <summary>Hai khối lồng vào nhau (cột trong tường, bu lông trong móng) thì khối số lớn hơn được thấy.</summary>
         public static int UuTienCat(KhoiVung k) =>
-            LaThep(k) ? 6 : LaPhuKienMong(k) || k.Nhan == ThietBi3D.Nhan ? 5 : k.Nhan is "Sàn" or "Cầu thang" ? 4 : k.Nhan is "Móng" or "Chân cột, bu lông neo" ? 3
+            k.Nhan is LienKet3D.Nhan && !LaBeTong(k) ? 7 : LaThep(k) ? 6 : LaBeTong(k) && k.Nhan is "Cột" or "Kèo, dầm mái" or "Dầm sàn" or "Dầm cầu trục" or LienKet3D.Nhan ? 4 : LaPhuKienMong(k) || k.Nhan == ThietBi3D.Nhan ? 5 : k.Nhan is "Sàn" or "Cầu thang" ? 4 : k.Nhan is "Móng" or "Chân cột, bu lông neo" ? 3
             : k.Nhan is "Tường bao" or "Tường ngăn" ? 2 : 1;
 
         /// <summary>Lớp nét của chỗ bị cắt: phần xây dựng nét đậm; cửa, thiết bị, vách mỏng nét vừa để không bết thành mảng đen.</summary>
@@ -63,6 +65,10 @@ namespace NhaXuong.TrichChiTiet
             string Day() => So(Math.Min(h.X, h.Y));
             switch (k.Nhan)
             {
+                case LienKet3D.Nhan: return k.Ten == "Long đen" ? null : khuon;
+                case LienKet3D.NhanCauTruc: return k.Ten is "Dầm chính cầu trục" or "Ray cầu trục" or "Bản đệm ray" ? khuon : k.Ten is "Dầm đầu cầu trục" or "Xe con" or "Cụm móc" ? k.Ten : null;
+                case "Cọc": return Regex.Replace(khuon, @"\s+dài.*$", "") + " bê tông";
+                case "Cảnh quan" or "Hàng rào, nhà bảo vệ": return k.TenBanSao == "" ? null : Regex.Replace(k.TenBanSao, @"\s*\[.*\]$", "");
                 case ThietBi3D.Nhan:
                     return k.Ten switch
                     {

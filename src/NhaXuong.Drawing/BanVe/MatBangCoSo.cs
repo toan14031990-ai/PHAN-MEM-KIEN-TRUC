@@ -116,6 +116,8 @@ namespace NhaXuong.Drawing.BanVe
         protected abstract string TieuDeTo { get; }
         /// <summary>Loại hình và cách đổi toạ độ, ghi vào tờ cho bước nhập lại bản vẽ sửa tay.</summary>
         protected virtual ThongTinHinh? HinhCuaTo => null;
+        /// <summary>Tầng của mặt bằng không nhập lại được từ bản vẽ sửa tay nhưng vẫn khoanh trích chi tiết được; null là không trích.</summary>
+        protected virtual int? TangTrich => null;
         protected virtual string TenToKhungTen => TieuDeTo;
         protected abstract string KyHieuTo();
         /// <summary>Hộp mô hình của phần nhà cần căn giữa (không gồm chú thích).</summary>
@@ -134,7 +136,7 @@ namespace NhaXuong.Drawing.BanVe
             var (tyLe, boCucPhai, ghiChu) = ChonTyLe(rong, cao, bangs);
             _s = tyLe;
             _to = new ToBanVe { Ten = TieuDeTo, KhoGiay = _tc.KhoGiay, TyLe = tyLe, RongGiay = rong, CaoGiay = cao, KyHieu = KyHieuTo(), HeSoGiay = _c.HeSoGiay };
-            _to.Hinh = HinhCuaTo;
+            _to.Hinh = HinhCuaTo; if (TangTrich is int tang) _to.LaMatBang(tang);
             if (ghiChu != null) { _to.GhiChuBoCuc.Add(ghiChu); _to.QuaKho = true; }
             _g = new ToGiay(_to, _c);
 
@@ -199,7 +201,7 @@ namespace NhaXuong.Drawing.BanVe
             _to = new ToBanVe { Ten = TieuDeTo, KhoGiay = _tc.KhoGiay, TyLe = tyLe, RongGiay = W + ox + _c.Le.Phai + 2, CaoGiay = H + oy + _c.Le.Tren + 2, KyHieu = KyHieuTo(), HeSoGiay = _c.HeSoGiay };
             if (canTach) _to.GhiChuBoCuc.Add($"{TieuDeTo}: không vừa một tờ {_tc.KhoGiay} ở tỷ lệ {string.Join("/", TyLeThu.Select(x => "1:" + Math.Round(x / _c.HeSoGiay)))}; vẽ 1:{_to.TyLeIn} và tách sang nhiều tờ.");
             _to.CanTach = canTach;
-            _to.Hinh = HinhCuaTo;
+            _to.Hinh = HinhCuaTo; if (TangTrich is int tang) _to.LaMatBang(tang);
             _g = new ToGiay(_to, _c);
 
             var hop = HopNha;

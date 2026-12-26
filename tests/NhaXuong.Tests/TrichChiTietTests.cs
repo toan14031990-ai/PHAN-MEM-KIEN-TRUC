@@ -131,6 +131,44 @@ namespace NhaXuong.Tests
             Assert.NotSame(mb, so.Tim(tam, ViTri)?.Hinh); // hình đã xoá thì không nhận nữa
         }
 
+        /// <summary>Hình của bộ kết cấu cũng trích được: nút khung thép có bản bích, bu lông; vai cột có ray; hình có tỷ lệ riêng trên tờ vẫn khoanh đúng chỗ.</summary>
+        [Theory]
+        [InlineData("KHUNG NGANG", 0, 9800, 1200, "LIÊN KẾT KÈO VỚI CỘT", "Bản bích")]
+        [InlineData("KHUNG NGANG", 200, 7200, 900, "VAI CỘT ĐỠ DẦM CẦU TRỤC", "Ray cầu trục")]
+        [InlineData("MẶT BẰNG MÓNG", 0, 0, 1500, "", "móng")]
+        public void HinhKetCau_TrichDuoc(string hinh, double x, double y, double nua, string ten, string ghiChu)
+        {
+            var g = _nhaCauTruc.Value;
+            var kc = NhaXuong.Drawing.BanVe.KetCau.BoBanVeKetCau.Lap(g.MoHinh, Chuan, new NhaXuong.Drawing.BanVe.TuyChonMatBang { KhoGiay = "A1" }).Select(t => t.Tao()).ToList();
+            var to = kc.First(t => SoTrich.CacHinh(t).Any(h => h.Ten.StartsWith(hinh))); var goc = SoTrich.CacHinh(to).First(h => h.Ten.StartsWith(hinh));
+            // Qua đúng đường của AutoCAD: ghi sổ, bấm trên bản vẽ, đổi về toạ độ nhà.
+            var so = new SoTrich { PhuongAn = JsonTuyChon.Ghi(g.MoHinh.CongTrinh) }; so.Ghi(to, new Diem(50000, 0), new[] { new MocVe { Ma = "A", X = 1, Y = 1 } });
+            so = SoTrich.Mo(so.Dong())!; var h1 = so.Hinh.First(h => h.Ten == goc.Ten);
+            Assert.Equal(goc.TyLe, h1.Phong); Assert.Equal(goc.Hinh.Sau, h1.Sau);
+            Diem Tren(double a, double b) => new(a * h1.Phong + h1.DoiX, b * h1.Phong + h1.DoiY);
+            Assert.Same(h1, so.Tim(Tren(x, y), _ => new Diem(1, 1))!.Value.Hinh);
+            var r = TrichTrenBanVe.Lap(so, h1, new Diem(0, 0), true, Tren(x, y), Tren(x + nua, y), 1, Array.Empty<Hop>());
+            Assert.Empty(r.CanhBao);
+            Assert.Contains(ten, r.To.KhungNhin[0].Nguon.Ten);
+            var chu = r.To.KhungNhin[0].Nguon.ThucThe.OfType<Chu>().Select(c => c.NoiDung).ToList();
+            Assert.Contains(chu, c => c.IndexOf(ghiChu, StringComparison.OrdinalIgnoreCase) >= 0);
+            Assert.Contains("MẶT BẰNG", chu); Assert.Contains("MẶT CẮT 1-1", chu);
+        }
+        private static readonly Lazy<NguonTrich> _nhaCauTruc = new(() => new NguonTrich(Nha("mau2_thep_2nhip_2x30x120.json"), Chuan));
+
+        /// <summary>Mọi hình có vị trí thật trên bộ kiến trúc, kết cấu đều mang thông tin để trích; tờ điển hình, bảng thì không.</summary>
+        [Theory]
+        [InlineData("mau2_thep_2nhip_2x30x120.json")]
+        [InlineData(NhaCoWc)]
+        public void HinhCoViTriThat_DeuKhoanhDuoc(string nha)
+        {
+            var m = Nha(nha);
+            var ten = NhaXuong.Drawing.BanVe.KetCau.BoBanVeKetCau.Lap(m, Chuan, new NhaXuong.Drawing.BanVe.TuyChonMatBang { KhoGiay = "A1" }).SelectMany(t => SoTrich.CacHinh(t.Tao())).Select(h => h.Ten)
+                .Concat(XemTruoc.CacHinh(m).Where(h => !XemTruoc.LaTongHop(h)).SelectMany(h => SoTrich.CacHinh(XemTruoc.Tao(m, Chuan, h))).Select(h => h.Ten)).ToList();
+            foreach (string dau in new[] { "MẶT BẰNG MÓNG", "KHUNG NGANG", "MẶT ĐỨNG", "MẶT CẮT", "MẶT BẰNG MÁI" }) Assert.Contains(ten, t => t.StartsWith(dau));
+            Assert.DoesNotContain(ten, t => t.Contains("SƠ ĐỒ TÍNH") || t.StartsWith("BẢNG") || t.Contains("THỐNG KÊ"));
+        }
+
         /// <summary>Mặt vẽ không ghi gì.</summary>
         private sealed class BeMatGhiSoRong : IBeMatVe
         {

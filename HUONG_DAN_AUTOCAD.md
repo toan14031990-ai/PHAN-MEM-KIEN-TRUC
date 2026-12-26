@@ -153,7 +153,7 @@ mặt cắt vẽ lại theo. Gian không đặt được thì có dòng báo và
 Trong AutoCAD, sau khi đã vẽ bộ bản vẽ bằng `NHAXUONG`:
 
 1. Gõ `TCT`. Bấm hai góc của khung quanh chỗ cần chi tiết; muốn khoanh tròn thì gõ `T` rồi bấm tâm và bán kính.
-2. Khoanh được trên mặt bằng, mặt đứng, mặt cắt, mặt bằng mái của bộ kiến trúc, ở tab Model hoặc ngay trên layout. Vùng khoanh từ 200 mm đến 15 m.
+2. Khoanh được trên mọi hình gắn với vị trí thật của nhà, ở tab Model hoặc ngay trên layout: mặt bằng, mặt đứng, mặt cắt, mái, trần đèn, tổng thể, khu vệ sinh; mặt bằng móng, cột, sàn, mái và khung ngang, hệ giằng của bộ kết cấu. Tờ chi tiết điển hình, sơ đồ tính, bảng và phần tự vẽ thêm thì không. Vùng khoanh từ 200 mm đến 15 m.
 3. Phần mềm đặt ký hiệu ở chỗ khoanh và vẽ thêm tờ `CT-01` gồm mặt bằng, mặt đứng, mặt cắt. Gõ `U` để bỏ.
 
 Bản vẽ do phiên bản cũ vẽ chưa mang dữ liệu công trình: vẽ lại một lần bằng `NHAXUONG` rồi trích.

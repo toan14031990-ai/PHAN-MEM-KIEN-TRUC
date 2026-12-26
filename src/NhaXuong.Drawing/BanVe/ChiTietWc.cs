@@ -100,7 +100,7 @@ namespace NhaXuong.Drawing.BanVe
                 GocGiay = new Diem(h.XMin - LeKt * s, h.YMin - (LeKt + DayTen + DuoiHinh) * s),
             };
             var g = new ToGiay(to, _c);
-            int tang = cum.Tang[0];
+            int tang = cum.Tang[0]; to.LaMatBang(tang);
             bool Trong(Diem2 p) => p.X >= h.XMin - 1 && p.X <= h.XMax + 1 && p.Y >= h.YMin - 1 && p.Y <= h.YMax + 1;
 
             var maCua = VeTuongCua(to, h, tang);

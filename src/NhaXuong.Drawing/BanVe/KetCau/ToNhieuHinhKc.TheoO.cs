@@ -57,7 +57,7 @@ namespace NhaXuong.Drawing.BanVe.KetCau
             _g = new ToGiay(_to, _c);
             _g.VeKhung();
             foreach (var (a, b) in kq.Vach) _to.Them(new DuongThang("KT-BANG", _to.TuGiay(a.X, a.Y), _to.TuGiay(b.X, b.Y)));
-            foreach (var h in chon) { _h = h; h.Ve(h); VeTenHinh(h); }
+            foreach (var h in chon) { _h = h; h.Ve(h); VeTenHinh(h); GhiChoThat(h); }
             VeBangVaKhungTen(ca ? new List<BangChuanBi>() : bangs, true);
             return _to;
         }

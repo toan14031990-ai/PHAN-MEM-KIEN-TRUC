@@ -106,7 +106,7 @@ namespace NhaXuong.Drawing.BanVe
                 GocGiay = new Diem(h.XMin - LeKt * s, h.YMin - (LeKt + duoi) * s),
             };
             var g = new ToGiay(to, _c);
-            int tang = cum.Tang[0];
+            int tang = cum.Tang[0]; to.LaMatBang(tang);
             var nen = new ChiTietWc(_m, _c, _tc, _tv);
 
             foreach (var t in cum.Tran) VeTranPhong(to, t, s);
