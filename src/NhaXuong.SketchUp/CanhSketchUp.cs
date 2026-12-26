@@ -96,6 +96,9 @@ namespace NhaXuong.SketchUp
         /// <summary>Giờ đặt nắng (giờ địa phương) và tháng, chọn để mặt tiền có nắng; hướng bắc (độ, thuận chiều kim đồng hồ từ trục Y).</summary>
         public (int Thang, double Gio, double Bac) Nang { get; set; } = (12, 9, 0);
 
+        /// <summary>Hướng từ mặt tiền ra ngoài trên mặt bằng.</summary>
+        public Diem2 RaTien { get; set; }
+
         private readonly Dictionary<string, KhuonSk> _theoHinh = new(), _theoKhoa = new();
         private readonly Dictionary<string, int> _soTen = new();
 

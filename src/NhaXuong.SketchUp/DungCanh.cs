@@ -31,14 +31,16 @@ namespace NhaXuong.SketchUp
             _tuong = m.KienTruc.Tuong.GroupBy(w => w.Ma).ToDictionary(g => g.Key, g => g.First());
         }
 
-        public static CanhSketchUp Dung(MoHinhDaDung m, ChuanBanVe? chuan = null, PhoiMau? mau = null) =>
-            new DungCanh(m, chuan ?? ChuanBanVe.MacDinh(), mau ?? PhoiMau.MacDinh()).Dung();
+        /// <param name="canhQuan">null: theo ô "Cảnh quan quanh nhà" của phương án.</param>
+        public static CanhSketchUp Dung(MoHinhDaDung m, ChuanBanVe? chuan = null, PhoiMau? mau = null, bool? canhQuan = null) =>
+            new DungCanh(m, chuan ?? ChuanBanVe.MacDinh(), mau ?? PhoiMau.MacDinh()).Dung(canhQuan ?? m.CongTrinh.KienTruc?.CanhQuan == true);
 
-        private CanhSketchUp Dung()
+        private CanhSketchUp Dung(bool canhQuan)
         {
             _c.Ten = _m3.TenCongTrinh;
             // Tấm ốp dựng trước để sóng tôn chừa chỗ, không lấp ló qua mặt ốp.
             ChonMatTien();
+            _c.RaTien = _raTien;
             MatNgoai();
             foreach (var p in _m3.PhanTu)
                 switch (p)
@@ -67,9 +69,8 @@ namespace NhaXuong.SketchUp
             }
             VachWc();
             San_NgoaiNha();
-            var kt0 = _m.CongTrinh.KienTruc;
             DatGocNhin();
-            if (kt0?.CanhQuan == true) CanhQuan();
+            if (canhQuan) CanhQuan();
             DatQuayVideo();
             if (kt.ThietBiVs.Count > 0) _c.ChuaXuat.Add("Thiết bị vệ sinh (xí, tiểu, lavabo).");
             if (_m.KetCau.DamCauTrucDs.Count > 0) _c.ChuaXuat.Add("Ray, vai cột và cầu trục (đã có dầm cầu trục).");

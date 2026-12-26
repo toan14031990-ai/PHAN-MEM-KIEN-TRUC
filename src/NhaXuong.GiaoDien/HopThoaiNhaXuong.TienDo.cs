@@ -54,13 +54,17 @@ namespace NhaXuong.GiaoDien
         /// <summary>Ghi tiến độ thi công của phương án đang nhập (đã kiểm tra không lỗi) ra Excel và Microsoft Project.</summary>
         public KetQuaXuatTienDo XuatTienDoRa(string tepXlsx, DateTime khoiCong, bool lamChuNhat = false)
         {
-            var m = KetQuaKiemTra!.MoHinh!;
-            var ch = CauHinhTienDo.MacDinh();
-            ch.LamChuNhat = lamChuNhat;
-            var tc = new TuyChonXuatTienDo { KhoiCong = khoiCong, CauHinh = ch };
-            string chuan = _tepChuan.Text.Trim();
-            if (MatTien.Dung(m, chuan == "" ? ChuanBanVe.MacDinh() : ChuanBanVe.DocTep(chuan)) is { } mt) tc.MatTien.AddRange(mt.KhoiLuong());
-            return XuatTienDo.Xuat(m, tepXlsx, tc);
+            return XuatTienDo.Xuat(KetQuaKiemTra!.MoHinh!, tepXlsx, TuyChonTienDo(khoiCong, lamChuNhat, ChuanDangChon()));
+        }
+
+        private ChuanBanVe ChuanDangChon() => _tepChuan.Text.Trim() is { Length: > 0 } t ? ChuanBanVe.DocTep(t) : ChuanBanVe.MacDinh();
+
+        private TuyChonXuatTienDo TuyChonTienDo(DateTime khoiCong, bool lamChuNhat, ChuanBanVe chuan)
+        {
+            var tc = new TuyChonXuatTienDo { KhoiCong = khoiCong, CauHinh = CauHinhTienDo.MacDinh() };
+            tc.CauHinh.LamChuNhat = lamChuNhat;
+            if (MatTien.Dung(KetQuaKiemTra!.MoHinh!, chuan) is { } mt) tc.MatTien.AddRange(mt.KhoiLuong());
+            return tc;
         }
     }
 

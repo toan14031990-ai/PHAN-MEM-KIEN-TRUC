@@ -650,6 +650,21 @@ số ngày = công (hoặc ca máy) theo định mức chia cho tổ đội (s�
 Trình tự, gối đầu, tổ đội, máy đi kèm, ngày nghỉ nằm ở `tien_do.json` (mục `congViec`, có phần riêng cho khung bê tông nhiều tầng; `nhaxuong tiendo --xuat-cau-hinh <thư mục>` để lấy ra sửa, `--cau-hinh` để dùng). Các số này là
 **giả thiết**. Cơ điện, PCCC, sân đường, giàn giáo chưa có khối lượng trong mô hình nên tính công theo diện tích.
 
+### Video trình tự thi công (MP4)
+
+```bash
+nhaxuong video <tep.json> --xuat <ten.mp4> [--giay 60] [--khong-chu] [--khong-canh-quan] [--co 1080|1440|2160]
+```
+
+Nút **Video thi công…** trên hộp thoại dùng cùng hàm. Phần mềm tự dựng cảnh từ mô hình 3D của phương án, mở một trang trong Google Chrome để quay từng khung hình
+rồi lưu thẳng ra tệp MP4 (1920×1080, 30 hình/giây). Không cần SketchUp hay phần mềm quay màn hình; máy chỉ cần có Chrome.
+
+* Trình tự: ép cọc (nếu có), đào móng, bê tông móng, lấp đất, khung (thép: cột, dầm sàn, kèo, xà gồ; bê tông: từng tầng cột, cốp pha, cốt thép, đổ sàn), mái, dàn giáo, tường,
+  cửa kính, sân và hàng rào. Máy móc, số máy, đường chạy và góc quay tự đặt theo kích thước nhà.
+* Số ngày, tên việc trên hình lấy từ tiến độ thi công. Tốc độ từng đoạn phim chia cho dễ xem, không tỷ lệ đều với số ngày. Máy và thợ trên hình là minh hoạ, không phải số lượng trong tiến độ.
+* Trang quay chỉ chạy trên máy (127.0.0.1, địa chỉ có mã ngẫu nhiên), không gửi mô hình đi đâu.
+* Mã: `src/NhaXuong.VideoThiCong` (ghi cảnh, nhận video) và `tools/video-thi-cong` (trang dựng cảnh, cách đóng gói ở README trong đó).
+
 ## Xuất ETABS (.e2k) – mốc 8 luồng B
 
 ```bash
