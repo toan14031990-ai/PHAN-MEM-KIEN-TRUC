@@ -384,25 +384,30 @@ namespace NhaXuong.Drawing.BanVe
         /// <param name="goc">Góc xoay block (độ): 0 = đầu trục phía dưới nhà (đoạn nối hướng lên), −90 = bên trái, 180 = phía trên, 90 = bên phải.</param>
         protected void VeVongTruc(Diem tam, string ten, double r, double goc = 0)
         {
-            var dt = _c.DauTruc;
-            if (!_to.Khoi.ContainsKey(KhoiDauTruc))
+            VeVongTruc(_to, _c, _s, tam, ten, r, goc);
+            _daDat.Add(new Hop(tam.X - r, tam.Y - r, tam.X + r, tam.Y + r));
+        }
+
+        internal static void VeVongTruc(ToBanVe to, ChuanBanVe chuan, double s, Diem tam, string ten, double r, double goc = 0)
+        {
+            var dt = chuan.DauTruc;
+            if (!to.Khoi.ContainsKey(KhoiDauTruc))
             {
-                double f = _c.HeSoGiay; // block luôn theo mm giấy in thật, dùng chung được cho các tờ khác khổ
+                double f = chuan.HeSoGiay; // block luôn theo mm giấy in thật, dùng chung được cho các tờ khác khổ
                 // Vẽ theo mm giấy, chèn phóng theo mẫu số tỷ lệ như block của mẫu.
                 var k = new KhoiVe { Ten = KhoiDauTruc, RongX = 2 * dt.BanKinh * f, CaoY = 2 * dt.BanKinh * f };
                 k.ThucThe.Add(new DuongTron("KT-DAUTRUC", new Diem(0, 0), dt.BanKinh * f));
                 if (dt.BanKinhTrong > 0) k.ThucThe.Add(new DuongTron("KT-DAUTRUC-TRONG", new Diem(0, 0), dt.BanKinhTrong * f));
                 if (dt.DoanNoi > 0) k.ThucThe.Add(new DuongThang("KT-DAUTRUC", new Diem(0, dt.BanKinh * f), new Diem(0, (dt.BanKinh + dt.DoanNoi) * f)));
-                k.DinhNghiaThuocTinh = new Chu { Lop = "KT-DAUTRUC-TRONG", NoiDung = "1", ViTri = new Diem(0, 0), ChieuCao = _c.CoChu.DauTruc * f, CanLe = CanLe.Giua, KieuChu = "NX_TRUC_TEN", TenThuocTinh = ThuocTinhTruc };
-                _to.Khoi[KhoiDauTruc] = k;
+                k.DinhNghiaThuocTinh = new Chu { Lop = "KT-DAUTRUC-TRONG", NoiDung = "1", ViTri = new Diem(0, 0), ChieuCao = chuan.CoChu.DauTruc * f, CanLe = CanLe.Giua, KieuChu = "NX_TRUC_TEN", TenThuocTinh = ThuocTinhTruc };
+                to.Khoi[KhoiDauTruc] = k;
             }
-            var c = new Chu { Lop = "KT-DAUTRUC-TRONG", NoiDung = ten, ViTri = tam, ChieuCao = _c.CoChu.DauTruc * _s, CanLe = CanLe.Giua, VaiTro = VaiTroChu.DauTruc, KieuChu = "NX_TRUC_TEN", TenThuocTinh = ThuocTinhTruc };
+            var c = new Chu { Lop = "KT-DAUTRUC-TRONG", NoiDung = ten, ViTri = tam, ChieuCao = chuan.CoChu.DauTruc * s, CanLe = CanLe.Giua, VaiTro = VaiTroChu.DauTruc, KieuChu = "NX_TRUC_TEN", TenThuocTinh = ThuocTinhTruc };
             // Tên dài (A'', 1a) thu nhỏ để nằm trong vòng tròn.
             double w = DoDacChu.ChieuRong(ten, c.ChieuCao), cho = 1.6 * (dt.BanKinhTrong > 0 ? r * dt.BanKinhTrong / dt.BanKinh : r);
             if (w > cho) c.ChieuCao *= cho / w;
-            _to.Them(new ChenKhoi { Lop = "KT-DAUTRUC", TenKhoi = KhoiDauTruc, ViTri = tam, Goc = goc, TyLe = r / (dt.BanKinh * _c.HeSoGiay), ThuocTinh = c });
-            _to.Them(c);
-            _daDat.Add(new Hop(tam.X - r, tam.Y - r, tam.X + r, tam.Y + r));
+            to.Them(new ChenKhoi { Lop = "KT-DAUTRUC", TenKhoi = KhoiDauTruc, ViTri = tam, Goc = goc, TyLe = r / (dt.BanKinh * chuan.HeSoGiay), ThuocTinh = c });
+            to.Them(c);
         }
 
         /// <summary>Tạo một chuỗi kích thước liên tục và tự đặt chữ cho đoạn ngắn để không chồng nhau.</summary>

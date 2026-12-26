@@ -649,6 +649,8 @@ namespace NhaXuong.Drawing.BanVe
             VeCauTruc();
             VeMai();
             VeChanMai();
+            VeTran();
+            VeDenTreo();
             VeVanPhong();
             VeTuongVpCat();
             VeVachCat();

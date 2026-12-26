@@ -475,6 +475,21 @@
   "kienTruc.veSinhTheoNguoi.soNam": { "nhan": "Số nam mỗi ca (một tầng)", "donVi": "người", "goiY": "Số nam đông nhất trong một ca, tính cho một tầng. Số thiết bị theo Thông tư 58/2026/TT-BYT" },
   "kienTruc.veSinhTheoNguoi.soNu": { "nhan": "Số nữ mỗi ca (một tầng)", "donVi": "người", "goiY": "Số nữ đông nhất trong một ca, tính cho một tầng. Số thiết bị theo Thông tư 58/2026/TT-BYT" },
   "kienTruc.veSinhTheoNguoi.mau": { "nhan": "Mẫu bố trí", "donVi": "", "goiY": "Mẫu nào cũng đủ số thiết bị như nhau.\nMẫu 1: lavabo cạnh cửa, tiểu nam áp vách chung với WC nữ.\nMẫu 2: khoang rửa tay chung ở ngoài, hai phòng ở trong (khu sâu hơn khoảng 2 m).\nMẫu 3: tiểu nam sau vách che dài, đứng ngoài không nhìn thấy.\nMẫu 4: xí và tiểu nam một dãy áp tường ngoài, có hộp kỹ thuật; khu nông nhưng dài" },
+  "kienTruc.tran": { "nhan": "TRẦN VÀ ĐÈN", "donVi": "", "goiY": "Chọn loại trần, phần mềm tự chia tấm và đặt đèn theo độ rọi từng phòng" },
+  "kienTruc.tran.loai": { "nhan": "Loại trần các phòng", "donVi": "", "goiY": "Áp dụng cho các phòng, trừ phòng vệ sinh" },
+  "kienTruc.tran.wc": { "nhan": "Trần phòng vệ sinh", "donVi": "", "goiY": "Mặc định là trần chống ẩm" },
+  "kienTruc.tran.cao": { "nhan": "Cao trần các phòng", "donVi": "mm", "goiY": "Để trống = tự lấy, thường 2800" },
+  "kienTruc.tran.caoWc": { "nhan": "Cao trần phòng vệ sinh", "donVi": "mm", "goiY": "Để trống = tự lấy, thường 2600" },
+  "kienTruc.tran.boTriDen": { "nhan": "Tự bố trí đèn", "donVi": "", "goiY": "Số đèn tính theo độ rọi tiêu chuẩn từng chỗ. Bỏ chọn thì không đặt đèn nào" },
+  "kienTruc.tran.xuong": { "nhan": "Đèn khu sản xuất, theo công việc", "donVi": "", "goiY": "Độ rọi: kho 300, thô 200, trung bình 300, nhỏ 500, chính xác 750 lux" },
+  "kienTruc.tran.doRoiXuong": { "nhan": "Độ rọi khu sản xuất", "donVi": "lux", "goiY": "Để trống = theo công việc đã chọn" },
+  "kienTruc.tran.denThang": { "nhan": "Đèn buồng thang bộ", "donVi": "", "goiY": "Đặt đèn ở chiếu nghỉ, chiếu tới, 150 lux" },
+  "kienTruc.tran.phong": { "nhan": "PHÒNG CHỌN TRẦN RIÊNG", "donVi": "", "goiY": "Phòng không ghi ở đây dùng loại trần chung. Bấm Thêm mục để thêm phòng" },
+  "kienTruc.tran.phong[].ten": { "nhan": "Tên phòng", "donVi": "", "goiY": "Ghi như trên mặt bằng, ví dụ PHÒNG HỌP" },
+  "kienTruc.tran.phong[].tang": { "nhan": "Tầng", "donVi": "", "goiY": "Để trống = mọi tầng" },
+  "kienTruc.tran.phong[].loai": { "nhan": "Loại trần", "donVi": "", "goiY": "Để trống = theo loại chung" },
+  "kienTruc.tran.phong[].cao": { "nhan": "Cao trần", "donVi": "mm", "goiY": "Để trống = theo cao trần chung" },
+  "kienTruc.tran.phong[].doRoi": { "nhan": "Độ rọi", "donVi": "lux", "goiY": "Để trống = theo tiêu chuẩn" },
   "kienTruc.khuVeSinh": {
    "nhan": "KHU VỆ SINH KHAI TAY",
    "donVi": "",
@@ -1702,7 +1717,12 @@
   "ketCau.canhCoc": {
    "nhan": "Đường kính / cạnh cọc",
    "donVi": "mm",
-   "goiY": "Trống: 300. Cọc ly tâm có D300, 350, 400, 500, 600. Phần mềm tự tính chiều dài, sức chịu tải"
+   "goiY": "Nhập ở nút Địa chất, nhà mới điền sẵn D400; trống: 300. Cọc ly tâm có D300, 350, 400, 500, 600. Phần mềm tự tính chiều dài, sức chịu tải"
+  },
+  "ketCau.gianCoc": {
+   "nhan": "Giãn cọc để bớt số cọc",
+   "donVi": "",
+   "goiY": "Bật: thử khoảng cách cọc 3d đến 6d theo phương mô men, lấy phương án ít cọc nhất; đài lớn hơn"
   },
   "ketCau.coc": {
    "nhan": "Cọc nhập tay",
@@ -2349,6 +2369,11 @@
    "donVi": "",
    "goiY": ""
   },
+  "ketCau.mong[].khoangCachCoc": {
+   "nhan": "Khoảng cách cọc theo By",
+   "donVi": "mm",
+   "goiY": "Trống: 3 lần cạnh cọc"
+  },
   "ketCau.mong[].soCoc": {
    "nhan": "Số cọc",
    "donVi": "",
@@ -2456,6 +2481,18 @@
   }
  },
  "luaChon": {
+  "CongViecXuong.Khong": "Không đặt đèn",
+  "CongViecXuong.Kho": "Kho hàng (300 lux)",
+  "CongViecXuong.LapRapTho": "Lắp ráp thô (200 lux)",
+  "CongViecXuong.LapRapTrungBinh": "Lắp ráp, gia công trung bình (300 lux)",
+  "CongViecXuong.LapRapNho": "Lắp ráp chi tiết nhỏ (500 lux)",
+  "CongViecXuong.LapRapChinhXac": "Lắp ráp chính xác (750 lux)",
+  "LoaiTran.Khong": "Không làm trần",
+  "LoaiTran.ThachCaoTha": "Thạch cao thả 600×600",
+  "LoaiTran.ThachCaoChim": "Thạch cao khung chìm",
+  "LoaiTran.Panel": "Panel",
+  "LoaiTran.ChongAmTha": "Thả 600×600 chống ẩm",
+  "LoaiTran.ChongAmChim": "Thạch cao chống ẩm khung chìm",
   "ViTriKhoiVanPhong.TrongXuong": "Trong xưởng",
   "ViTriKhoiVanPhong.NgoaiXuong": "Ngoài xưởng (khối riêng)",
   "MatGhepVanPhong.MatTruoc": "Mặt trước (trục A)",
@@ -2591,7 +2628,8 @@
   "kienTruc.kieuCua",
   "kienTruc.doiBuongThang",
   "kienTruc.veSinhTheoNguoi.doi",
-  "kienTruc.matCat"
+  "kienTruc.matCat",
+  "kienTruc.trichChiTiet"
  ],
  "trangGon": {
   "nhom": [
@@ -2630,6 +2668,17 @@
      { "nhan": "Cửa đi: số cánh, vật liệu", "ngan": "/", "o": ["kienTruc.mauCua.cuaDi.soCanh", "kienTruc.mauCua.cuaDi.chatLieu"] },
      { "nhan": "Cửa đi: chiều mở, bản lề", "ngan": "/", "o": ["kienTruc.mauCua.cuaDi.huongMo", "kienTruc.mauCua.cuaDi.banLe"] },
      { "nhan": "Cửa sổ (rộng × cao)", "o": ["kienTruc.mauCua.cuaSo.rong", "kienTruc.mauCua.cuaSo.cao"] }
+    ]
+   },
+   {
+    "ten": "Trần và đèn",
+    "dong": [
+     { "nhan": "Loại trần các phòng", "o": ["kienTruc.tran.loai"] },
+     { "nhan": "Trần phòng vệ sinh", "o": ["kienTruc.tran.wc"] },
+     { "nhan": "Cao trần: phòng / vệ sinh", "ngan": "/", "o": ["kienTruc.tran.cao", "kienTruc.tran.caoWc"] },
+     { "nhan": "Tự bố trí đèn", "o": ["kienTruc.tran.boTriDen"] },
+     { "nhan": "Đèn khu sản xuất", "o": ["kienTruc.tran.xuong"] },
+     { "nhan": "Đèn buồng thang", "o": ["kienTruc.tran.denThang"] }
     ]
    },
    {
@@ -2755,7 +2804,20 @@
       "opTrangTri",
       "cauThang",
       "veSinhTheoNguoi",
-      "khuVeSinh"
+      "khuVeSinh",
+      "tran"
+     ]
+    }
+   ]
+  },
+  {
+   "ten": "Trần, đèn",
+   "nhom": [
+    {
+     "duongDan": "kienTruc",
+     "hienSan": true,
+     "chiGom": [
+      "tran"
      ]
     }
    ]

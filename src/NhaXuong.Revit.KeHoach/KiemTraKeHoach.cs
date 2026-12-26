@@ -26,13 +26,13 @@ namespace NhaXuong.Revit.KeHoach
                 .Where(x => !loai.ContainsKey(x)).Distinct().ToList();
             Them(k, thieu.Count == 0, thieu.Count == 0 ? $"Loại: {k.Loai.Count} loại, mọi phần tử đều có loại." : "Phần tử tham chiếu loại không có: " + string.Join(", ", thieu));
             var maTrung = k.Cot.Select(x => x.Ma).Concat(k.Thanh.Select(x => x.Ma)).Concat(k.Mong.Select(x => x.Ma)).Concat(k.Tuong.Select(x => x.Ma))
-                .Concat(k.Cua.Select(x => x.Ma)).Concat(k.San.Select(x => x.Ma)).Concat(k.Mai.Select(x => x.Ma))
+                .Concat(k.Cua.Select(x => x.Ma)).Concat(k.San.Select(x => x.Ma)).Concat(k.Mai.Select(x => x.Ma)).Concat(k.Tran.Select(x => x.Ma)).Concat(k.Den.Select(x => x.Ma))
                 .Concat(k.CauThang.Select(x => x.Ma)).Concat(k.CauThang.SelectMany(x => x.LanCan).Select(x => x.Ma)).Concat(k.ThietBi.Select(x => x.Ma)).Concat(k.Phong.Select(x => x.Ma))
                 .GroupBy(x => x).Where(g => g.Count() > 1).Select(g => g.Key).ToList();
             Them(k, maTrung.Count == 0, maTrung.Count == 0 ? "Mã phần tử không trùng." : "Mã trùng: " + string.Join(", ", maTrung.Take(10)));
             var muc = new HashSet<string>(k.CaoDo.Select(c => c.Ten));
             var sai = k.Cot.SelectMany(c => new[] { c.MucChan, c.MucDinh }).Concat(k.Thanh.Select(t => t.Muc)).Concat(k.Mong.Select(x => x.Muc))
-                .Concat(k.Tuong.Select(t => t.Muc)).Concat(k.Cua.Select(c => c.Muc)).Concat(k.San.Select(s => s.Muc)).Concat(k.Mai.Select(x => x.Muc))
+                .Concat(k.Tuong.Select(t => t.Muc)).Concat(k.Cua.Select(c => c.Muc)).Concat(k.San.Select(s => s.Muc)).Concat(k.Mai.Select(x => x.Muc)).Concat(k.Tran.Select(x => x.Muc)).Concat(k.Den.Select(x => x.Muc))
                 .Concat(k.CauThang.SelectMany(x => new[] { x.MucChan, x.MucDinh }.Concat(x.LanCan.Select(l => l.Muc)))).Concat(k.ThietBi.Select(x => x.Muc)).Concat(k.Phong.Select(x => x.Muc))
                 .Where(x => !muc.Contains(x)).Distinct().ToList();
             Them(k, sai.Count == 0, sai.Count == 0 ? "Mọi phần tử gắn với level có trong danh sách." : "Level không có: " + string.Join(", ", sai));
@@ -40,7 +40,7 @@ namespace NhaXuong.Revit.KeHoach
             var kc = m.KetCau;
             // Mã phần tử Revit trùng mã phần tử mô hình 3D (IFC): mọi phần tử được dựng theo tuỳ chọn đều có mặt.
             var maRevit = new HashSet<string>(k.Cot.Select(x => x.Ma).Concat(k.Thanh.Select(x => x.Ma)).Concat(k.Mong.Select(x => x.Ma))
-                .Concat(k.Tuong.Select(x => x.Ma)).Concat(k.Cua.Select(x => x.Ma)).Concat(k.San.Select(x => x.Ma)).Concat(k.Mai.Select(x => x.Ma)));
+                .Concat(k.Tuong.Select(x => x.Ma)).Concat(k.Cua.Select(x => x.Ma)).Concat(k.San.Select(x => x.Ma)).Concat(k.Mai.Select(x => x.Ma)).Concat(k.Tran.Select(x => x.Ma)).Concat(k.Den.Select(x => x.Ma)));
             var thieu3 = m3.PhanTu.Where(p => LapKeHoach.CoDung(tc, p.Nhom) && !(p is Mong3D && !tc.Mong) && !maRevit.Contains(p.Ma)).Select(p => p.Ma).ToList();
             int soDung = m3.PhanTu.Count(p => LapKeHoach.CoDung(tc, p.Nhom) && !(p is Mong3D && !tc.Mong));
             Them(k, thieu3.Count == 0, $"Khớp mô hình 3D (IFC): {soDung - thieu3.Count}/{soDung} phần tử có trong kế hoạch Revit, cùng mã" + (thieu3.Count > 0 ? " — thiếu " + string.Join(", ", thieu3.Take(8)) : "."));
@@ -154,10 +154,15 @@ namespace NhaXuong.Revit.KeHoach
                 int vach = k.Tuong.Count(t => t.Nhom == "KT-VACH-WC"), canVach = m.KienTruc.VachVs.Count(v => (v.Cuoi - v.Dau).DoDai >= 20);
                 Them(k, tb == can && vach == canVach, $"Vệ sinh: {tb}/{can} thiết bị + cửa buồng, {vach}/{canVach} vách compact.");
             }
+            if (tc.Tran && (m.KienTruc.Tran.Count > 0 || m.KienTruc.KhuDen.Count > 0))
+            {
+                int den = m.KienTruc.CacDen().Count();
+                Them(k, k.Tran.Count == m.KienTruc.Tran.Count && k.Den.Count == den, $"Trần, đèn: {k.Tran.Count}/{m.KienTruc.Tran.Count} trần, {k.Den.Count}/{den} bộ đèn.");
+            }
             if (tc.ThuocTinh)
             {
                 var ma = k.Cot.Select(x => x.Ma).Concat(k.Thanh.Select(x => x.Ma)).Concat(k.Mong.Select(x => x.Ma)).Concat(k.Tuong.Select(x => x.Ma))
-                    .Concat(k.Cua.Select(x => x.Ma)).Concat(k.San.Select(x => x.Ma)).Concat(k.Mai.Select(x => x.Ma)).Concat(k.CauThang.Select(x => x.Ma))
+                    .Concat(k.Cua.Select(x => x.Ma)).Concat(k.San.Select(x => x.Ma)).Concat(k.Mai.Select(x => x.Ma)).Concat(k.Tran.Select(x => x.Ma)).Concat(k.Den.Select(x => x.Ma)).Concat(k.CauThang.Select(x => x.Ma))
                     .Concat(k.ThietBi.Select(x => x.Ma)).Concat(k.Phong.Select(x => x.Ma)).ToList();
                 int thieuTt = ma.Count(x => !k.ThuocTinh.TryGetValue(x, out var d) || !d.TryGetValue(LapKeHoach.TienToThamSo + "Ma", out var v) || v != x);
                 Them(k, thieuTt == 0, $"Thuộc tính NX_…: {ma.Count - thieuTt}/{ma.Count} phần tử có bảng thuộc tính, {k.ThuocTinh.Values.SelectMany(d => d.Keys).Distinct().Count()} tham số.");

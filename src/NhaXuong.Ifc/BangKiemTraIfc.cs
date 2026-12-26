@@ -39,6 +39,10 @@ namespace NhaXuong.Ifc
                 case San3D s:
                     foreach (var q in s.Bien) { pts.Add(new Diem3(q.X, q.Y, s.ZMat)); pts.Add(new Diem3(q.X, q.Y, s.ZMat - s.Day)); }
                     break;
+                case Den3D d:
+                    foreach (var sx in new[] { -0.5, 0.5 }) foreach (var sy in new[] { -0.5, 0.5 }) foreach (var z in new[] { d.ZTren, d.ZTren - d.Cao })
+                        pts.Add(new Diem3(d.X + sx * d.RongX, d.Y + sy * d.RongY, z));
+                    break;
                 case MatMai3D m:
                     pts.Add(new Diem3(m.X0, m.Y0, m.Z0)); pts.Add(new Diem3(m.X1, m.Y1, m.Z1));
                     pts.Add(new Diem3(m.X0, m.Y0, m.Z0 - m.Day)); pts.Add(new Diem3(m.X1, m.Y1, m.Z1 - m.Day));

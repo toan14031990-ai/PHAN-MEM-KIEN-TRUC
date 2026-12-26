@@ -1,11 +1,5 @@
 # TIẾN ĐỘ
 
-## Mặt tiền và sân đường nhà mẫu (26/12/2026)
-
-- Logo và SĐT sát góc phải mặt tiền; cửa kính lối vào hai bộ 1600×3000; mái đón vươn 3,5 m có thanh treo (`canopyLoiVaoVuon`, `canopyLoiVaoVuot`); trụ đá hai bên cửa và lam đứng chạy suốt chiều cao vách kính. Mặt đứng, mặt bằng, mặt bằng mái, SketchUp, Revit, khối lượng cùng lấy từ `MatTien`, `PhuKienMau.Canopy`. Mái đón và thanh treo chưa có trong bảng khối lượng, Revit.
-- Sân đường trong rào (`DungCanh.SanDuong`): đường 7 m quanh nhà, bó vỉa bo góc, vỉa hè, thảm cỏ, vạch kẻ, ô đỗ xe con, cột cờ, nhà để xe, đèn. Chỉ có trong mô hình SketchUp và video, chưa có mặt bằng tổng thể CAD, chưa bóc khối lượng.
-- Bãi đỗ xe chữa cháy rộng 6 m, dài theo Bảng 16 QCVN 06:2022/BXD (hợp nhất 92/2026/VBHN-TT-BXD), giả thiết nhóm F5 không sprinkler, khối tích tính đến đỉnh mái; mép cách tường 2–5 m; biển báo cách nhau dưới 30 m. Chỉ để trình bày, hồ sơ PCCC phải kiểm tra lại.
-
 ## Nhập khảo sát địa chất (26/12/2026)
 
 - Nút **Địa chất…** và lệnh `nhaxuong diachat`: đọc báo cáo PDF, .docx (.doc nhờ Word trên máy), đổi chữ TCVN3 / VNI, đổi đơn vị; bảng lớp đất sửa được, ô phải suy đoán tô vàng, chỗ không chắc để trống, có chữ gốc đối chiếu.
@@ -21,13 +15,31 @@
 - Chưa trừ ma sát âm.
 - Cọc tròn ly tâm là mặc định (anh Toản chốt 26/12/2026), cọc vuông vẫn chọn được: `ketCau.loaiCoc`, `ketCau.canhCoc`, hai ô chọn trong hộp thoại Địa chất, `diachat --coc D300|V300`.
   - Cỡ D300 dày 60 (PHC loại A), chọn được D350 đến D600: `QuyTac/CocLyTam.cs`. Theo đất: mũi bịt kín. Theo vật liệu (TCVN 7888:2014, phụ lục B): D300 chịu nén 860 kN, hệ số an toàn 4 (có nguồn ghi 3,5).
-  - D300: Thuận Thành 24,5 m, 540 kN; Yên Phong 13,5 m, 380 kN; Đình Vũ 25,5 m, 350 kN. Mẫu 24×72 m: Thuận Thành 168 cọc, Yên Phong và Đình Vũ 246 cọc (đài cột biên 6 → 9 cọc vì uốn do lực ngang).
+  - D300: Thuận Thành 24,5 m, 540 kN; Yên Phong 13,5 m, 380 kN; Đình Vũ 25,5 m, 350 kN. Mẫu 24×72 m: Thuận Thành 180 cọc, Yên Phong và Đình Vũ 258 cọc (đài cột biên 6 → 9 cọc vì uốn do lực ngang).
   - Chịu nhổ theo ma sát thân (7.2.2.4, γk 1,75 / 1,65 theo số cọc trong đài), không vượt σce·A0; chưa có địa chất thì vẫn giả định 0,3·Rd.
   - Chịu lực ngang (`Btct/CocChiuNgang.cs`): dầm trên nền đàn hồi nhiều lớp, đầu cọc ngàm; kiểm tra chuyển vị 10 mm, mô men không nứt, lực cắt, áp lực lên đất (khi có c, φ). Bảng K, bp, γc = 3 theo bản 2014 qua tài liệu trích dẫn; bản 2025 hạ K nhưng chưa có bảng số, tạm lấy nửa cận dưới. Mô men nứt đọc từ TCVN 7888:2008.
   - Bản vẽ móng, thuyết minh, SketchUp, IFC, Revit, khối lượng, dự toán, tiến độ theo loại cọc. Lấp lòng cọc 1,5 m, lồng 6Ø16 là giả định; định mức ép cọc ống ước theo mã AC.26, giá cọc và máy ép robot là giá mẫu.
-  - Chưa có: chi tiết lấp lòng đầu cọc trên bản vẽ, mũi cọc, lực ngang theo phương dọc nhà và gió đầu hồi lên cột hồi, tăng khoảng cách cọc để bớt số cọc.
+  - Chưa có: chi tiết lấp lòng đầu cọc trên bản vẽ, mũi cọc; mô men Mx của đài một hàng cọc giao cho giằng móng dọc nhà, chưa kiểm tra thép giằng; móng đơn chưa kể lực dọc nhà.
+  - Lực dọc nhà (`Btct/ThietKeBtct.LucDoc.cs`), chỉ cho móng cọc: gió lên tường hồi xuống chân cột hồi (qh/2), gió dọc nhà qua giằng cột (kèm nhổ, nén ±N), hãm dọc cầu trục; xưởng BTCT nhiều tầng chia đều cho các cột của hàng. Cọc kiểm theo hợp lực hai phương. Mẫu 24×72 m thêm 12 cọc (đài cột hồi 2 → 4 cọc); hai nhà 3 tầng không đổi.
+  - Nhà mới nhập địa chất điền sẵn cọc D400 (`cocTronDuongKinhMoi`, ghi vào `ketCau.canhCoc`); tệp cũ không ghi cỡ cọc vẫn tính D300. Đất, cọc, đài theo giá mẫu, D300 → D400 (triệu đồng, chưa gồm chi phí chung, thuế): 24×72 Thuận Thành 2.039 → 1.870, Yên Phong 1.818 → 1.190, Đình Vũ 2.960 → 2.738; 60×90 thép 3 tầng 7.770 → 7.845, bê tông 3 tầng 6.405 → 6.181. Giá ép mỗi mét là giá giả lập, lấy như nhau cho D300 và D400.
+  - Tùy chọn giãn cọc (`ketCau.gianCoc`, mặc định tắt): thử khoảng cách 3d đến 6d theo phương mô men, lấy phương án ít cọc nhất rồi ít bê tông đài nhất; khoảng cách đã chọn ghi ở `ketCau.mong[].khoangCachCoc`. Mẫu 24×72 m ở Yên Phong 258 → 180 cọc, bê tông đài 81,6 → 88,6 m³; Thuận Thành, Đình Vũ và hai nhà 3 tầng không đổi vì uốn do lực ngang quyết định.
 - Hồ sơ kết cấu ghi "Tính theo địa chất và thông số đã nhập" thay cho "thiết kế sơ bộ" (`MoHinhKetCau.CanCuTinh`): dùng địa chất tham khảo thì nêu tên khu vực, chưa nhập địa chất hoặc chưa chạy tính toán thì ghi đúng như vậy.
 
+
+## Lệnh khoanh vùng trích chi tiết (26/12/2026)
+
+- Khoanh khung vuông, chữ nhật hoặc vòng tròn trên mặt bằng, mặt đứng, mặt cắt, mặt bằng mái: có tờ chi tiết của đúng chỗ đó gồm mặt bằng, mặt đứng, mặt cắt 1-1 cùng tỷ lệ, đủ kích thước, trục, cao độ, ghi chú vật liệu. Chỗ khoanh có ký hiệu số chi tiết / số tờ.
+- AutoCAD: lệnh `TRICHCHITIET` (gõ tắt `TCT`), vẽ thêm tờ `CT-01`, `CT-02`… vào bản vẽ đang mở. Hộp thoại: nút **Trích chi tiết**, chi tiết ghi vào phương án (`kienTruc.trichChiTiet`) nên bộ bản vẽ xuất ra có luôn. Dòng lệnh: `nhaxuong trich`.
+- Mã: `src/NhaXuong.TrichChiTiet`. Ba hình cắt, chiếu từ cùng mô hình 3D của SketchUp (`DungCanh`), khử nét khuất nên luôn khớp nhau; thiết bị vệ sinh có khối riêng ở `ThietBi3D.cs`.
+- Khi `NHAXUONG` vẽ, tệp DWG mang theo phương án và chỗ đặt từng hình (từ điển `NHAXUONG_TRICH`): mở lại tệp, dời hình đi chỗ khác vẫn trích được. Bản vẽ do phiên bản cũ vẽ thì phải vẽ lại một lần.
+- Đã kiểm: khoanh hơn 320 chỗ trên 6 nhà, không còn chữ, số đè nhau; bấm thử nút trên hộp thoại (Mono). Plugin biên dịch được cho AutoCAD 2017–2024 và 2025 trở lên nhưng **chưa chạy trong AutoCAD thật**.
+- Chưa có: bu lông, bản mã của nút khung thép (trừ chân cột), cầu trục; khoanh trên mặt bằng tổng thể, mặt bằng trần, bản vẽ kết cấu hoặc trên một tờ chi tiết. Chiều cao đặt thiết bị vệ sinh là cỡ thông dụng. Vùng khoanh giữ toạ độ cũ khi đổi kích thước nhà.
+
+## Mặt tiền và sân đường nhà mẫu (26/12/2026)
+
+- Logo và SĐT sát góc phải mặt tiền; cửa kính lối vào hai bộ 1600×3000; mái đón vươn 3,5 m có thanh treo (`canopyLoiVaoVuon`, `canopyLoiVaoVuot`); trụ đá hai bên cửa và lam đứng chạy suốt chiều cao vách kính. Mặt đứng, mặt bằng, mặt bằng mái, SketchUp, Revit, khối lượng cùng lấy từ `MatTien`, `PhuKienMau.Canopy`. Mái đón và thanh treo chưa có trong bảng khối lượng, Revit.
+- Sân đường trong rào (`DungCanh.SanDuong`): đường 7 m quanh nhà, bó vỉa bo góc, vỉa hè, thảm cỏ, vạch kẻ, ô đỗ xe con, cột cờ, nhà để xe, đèn. Chỉ có trong mô hình SketchUp và video, chưa có mặt bằng tổng thể CAD, chưa bóc khối lượng.
+- Bãi đỗ xe chữa cháy rộng 6 m, dài theo Bảng 16 QCVN 06:2022/BXD (hợp nhất 92/2026/VBHN-TT-BXD), giả thiết nhóm F5 không sprinkler, khối tích tính đến đỉnh mái; mép cách tường 2–5 m; biển báo cách nhau dưới 30 m. Chỉ để trình bày, hồ sơ PCCC phải kiểm tra lại.
 
 ## Nhà văn phòng đứng riêng (26/12/2026)
 
@@ -48,7 +60,7 @@
 ## Tự quay video thi công (26/12/2026)
 
 - Nút **Video thi công…** và lệnh `nhaxuong video`: từ phương án đang nhập và tiến độ, tự dựng cảnh thi công có máy móc, cẩu, dàn giáo, thợ, quay trong Chrome rồi lưu MP4.
-- Nhà dùng móng cọc: video mở đầu bằng xe chở cọc, cẩu bốc xuống bãi, máy ép robot cẩu cọc, ép, hàn nối đoạn; đào móng xong thì đập đầu cọc rồi mới đổ đài. Số cọc, cỡ cọc lấy từ mô hình, ngày lấy từ tiến độ. Nhà móng đơn bỏ qua đoạn này. Cọc trong mô hình là hình trụ thì video dựng cọc tròn ly tâm (rỗng giữa, mặt bích thép, mũi cọc), cắt đầu cọc rồi đặt lồng thép.
+- Nhà dùng móng cọc: video mở đầu bằng xe chở cọc, cẩu bốc xuống bãi, máy ép robot cẩu cọc, ép, hàn nối đoạn; đào móng xong thì đập đầu cọc rồi mới đổ đài. Số cọc, cỡ cọc lấy từ mô hình, ngày lấy từ tiến độ. Nhà móng đơn bỏ qua đoạn này.
 - Trên hình có ngày tháng, số ngày còn lại đếm lùi, thời tiết nắng mưa (minh hoạ, tiến độ chưa tính ngày mưa). Cửa sổ theo dõi trong phần mềm hiện đã quay bao lâu, còn khoảng bao lâu.
 - Có công trình lân cận tượng trưng quanh khu đất, tắt được; mô hình xuất SketchUp chưa có.
 - Chrome dựng hình bằng three.js, mã hoá bằng bộ mã hoá có sẵn (H.264, máy không có thì VP9), gửi tệp về phần mềm qua 127.0.0.1. Không cài thêm gì.
@@ -1004,7 +1016,7 @@ Kiểm thử: 236 + 93 test đạt (sửa 1 test đổi tên lớp `KT-TRUC` →
 ### Hạn chế / việc còn lại
 - **Cần 1 dự toán G8 thật** của nhà xưởng tương tự để đối chiếu khối lượng và mã (`dinhmuc doichieu --hoc`), và thử nhập `_nhap_G8.xlsx` vào G8.
 - **Cần công bố giá, đơn giá nhân công, giá ca máy thật của tỉnh**; hiện mọi số tiền chỉ để kiểm tra phần mềm.
-- Chưa tính: giằng tường BTCT, lanh tô, trần, cầu thang (hoàn thiện, lan can), vỉa hè, rãnh, ram dốc, điện nước, chống sét; má cửa; trát cột/dầm BTCT lộ ra; sàn tầng 2 văn phòng (kết cấu).
+- Chưa tính: giằng tường BTCT, lanh tô, cầu thang (hoàn thiện, lan can), vỉa hè, rãnh, ram dốc, điện nước, chống sét; má cửa; trát cột/dầm BTCT lộ ra; sàn tầng 2 văn phòng (kết cấu).
 - Ống thoát nước giả định chạy thẳng từ miệng máng xuống cốt sân + 0,5 m; chưa tính ống ngang, cút theo tuyến thực.
 - Cát đắp nền: cấu tạo chỉ ghi "từng lớp 200" nên lấy 300 mm (cấu hình được qua cấu tạo nền `dày …`); kỹ sư sửa theo cao độ san nền.
 - `NhaXuong.Drawing` (luồng A, từ mốc 3) build đích net48 báo lỗi `System.Index` ở `BanVe/MatCat.cs` dòng 348 (`tuong[^1]` không có trong .NET Framework 4.8), nên `dotnet build` cả solution lỗi; đích net8.0 và mọi test chạy bình thường. Luồng A sửa (thay bằng `tuong[tuong.Count - 1]`).
@@ -1432,3 +1444,18 @@ Yêu cầu: chuyển sang Revit mà giữ nguyên thuộc tính, không đi qua 
 - Mã TT.SD.* và hao phí là ước tính. Giá mẫu chỉ có cho vật liệu phổ thông; mười mục trọn gói (cột cờ, ba loại cây, nhà để xe, nhà bảo vệ, hàng rào, cổng xếp, biển cổng, cổng phụ) để THIẾU GIÁ chờ báo giá.
 - Tiến độ lấy khối lượng thật cho việc "Sân đường, thoát nước ngoài nhà, cảnh quan" (mẫu 60×90: 30 ngày). Tiến độ trong video vẫn ước theo diện tích nền, không đổi.
 - Chưa có: cấp thoát nước, điện, san nền ngoài nhà; dải sân sát tường và dốc xe chưa có khối lượng; chữ và mũi tên sơn trên đường; sân đường trong Revit.
+
+## Trần từng phòng, bố trí đèn theo độ rọi (26/12/2026)
+
+- Ba loại trần: thạch cao thả 600×600, thạch cao khung chìm, panel; phòng vệ sinh mặc định trần chống ẩm. Chọn chung hoặc riêng từng phòng, dùng cho nhà văn phòng và khu văn phòng trong xưởng.
+- Đèn tự đặt theo độ rọi từng loại phòng (TCVN 7114-1:2008, QCVN 22:2016/BYT, lấy số cao hơn), thẳng ô tấm, tránh cột.
+- Hồ sơ thêm tờ "MẶT BẰNG TRẦN, ĐÈN" và "THỐNG KÊ TRẦN, ĐÈN"; mặt cắt có đường trần và đèn; SketchUp có tag "Trần", "Đèn"; dự toán có hạng mục TRẦN, ĐÈN CHIẾU SÁNG; tiến độ có hai việc tương ứng.
+- Mã, hao phí, giá trần và đèn trong dự toán là tạm tính, giá mẫu. Trần, đèn trong IFC và Revit, đèn khu sản xuất, buồng thang: xem mục dưới.
+
+## Đèn khu sản xuất, buồng thang; trần, đèn trong IFC và Revit (26/12/2026)
+
+- Khu sản xuất chọn theo công việc hoặc nhập lux; mặc định thiết kế mới là lắp ráp, gia công trung bình 300 lux. Buồng thang 150 lux.
+- Nhà vệ sinh, hành lang, kho nâng lên 300 lux theo yêu cầu; bảng thống kê thêm cột mức tối thiểu của tiêu chuẩn.
+- Hồ sơ thêm tờ "MẶT BẰNG ĐÈN KHU SẢN XUẤT" có kích thước hàng đèn. IFC: `IfcCovering`, `IfcLightFixture`. Revit: Ceiling và khối Lighting Fixtures, tắt được bằng ô "Trần, đèn".
+- Kiểm bằng IfcOpenShell trên mẫu 3, mẫu 5: trần, đèn khớp vị trí. Mục hộp bao của xà gồ mái lệch 28 mm đã có từ trước, không do phần này. Add-in Revit đã biên dịch, chưa chạy trong Revit thật.
+- Còn lại: đèn sự cố và thoát nạn, đèn ngoài nhà, dây và tủ điện.

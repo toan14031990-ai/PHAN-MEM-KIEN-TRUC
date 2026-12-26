@@ -118,6 +118,26 @@ Trường mô hình do thiết kế ghi (đọc lại được bằng mọi lệ
 `ketCau.cotThep.{cotBien|cotGiua|cotHoi|cotVanPhong|keo|damVanPhong}` (số thanh, Φ, đai, μ/η), `ketCau.mong[].nTinhToan/mTinhToan/apLucTb/apLucMax/pCocMax/heSoSuDung`,
 `vanPhong.thepSanDuoi/thepSanTren`.
 
+### Trần và đèn từng phòng
+Khai ở `kienTruc.tran` (hộp thoại: nhóm "Trần và đèn", chi tiết ở trang "Trần, đèn"):
+
+| Khoá | Ý nghĩa |
+|---|---|
+| `loai` | `Khong`, `ThachCaoTha` (thả 600×600), `ThachCaoChim` (khung chìm), `Panel`, `ChongAmTha`, `ChongAmChim`. Thiết kế mới lấy `ThachCaoTha`; tệp cũ không khai thì không có trần |
+| `wc` | Trần phòng vệ sinh, mặc định `ChongAmTha` |
+| `cao`, `caoWc` | Cao trần từ mặt sàn; để trống lấy theo `kien_truc.json`, tự hạ xuống dưới dầm |
+| `boTriDen` | Tự đặt đèn theo độ rọi; tắt thì không đặt đèn nào |
+| `xuong` | Đèn khu sản xuất theo công việc: `Khong`, `Kho`, `LapRapTho`, `LapRapTrungBinh`, `LapRapNho`, `LapRapChinhXac`. Thiết kế mới lấy `LapRapTrungBinh`; tệp cũ không khai thì không có |
+| `doRoiXuong` | Độ rọi khu sản xuất, lux; trống thì theo công việc |
+| `denThang` | Đèn buồng thang bộ, 150 lux |
+| `phong[]` | Phòng chọn riêng: `ten`, `tang`, `loai`, `cao`, `doRoi` |
+
+Số đèn N = E·S/(Φ·U·M). Độ rọi yêu cầu lấy số cao hơn giữa TCVN 7114-1:2008 và QCVN 22:2016/BYT theo tên phòng: văn phòng, họp 500; lễ tân, tiếp khách 300.
+Vệ sinh, hành lang, kho lấy 300 lux theo yêu cầu, cao hơn mức tối thiểu 200, 100, 100 của tiêu chuẩn; bảng thống kê ghi cả hai số (`lux`, `luxTieuChuan`). Bảng độ rọi, mẫu đèn, hệ số sử dụng nằm ở mục `tran` của `kien_truc.json`; quang thông và hệ số là số sơ bộ, thay theo đèn được duyệt.
+Khu sản xuất: kho 300 (tiêu chuẩn 100), lắp ráp thô 200, trung bình 300, chi tiết nhỏ 500, chính xác 750 lux. Đèn treo giữa hai khung, đáy đèn ngang đáy kèo hoặc đáy dầm phụ, tránh cột, vách, dầm, cầu trục.
+Mẫu đèn 80 đến 200 W chọn theo chiều cao treo. Buồng thang: đèn dưới bản chiếu nghỉ, chiếu tới phía trên, chỗ trên cùng gắn tường. Chưa có đèn sự cố, đèn thoát nạn, đèn ngoài nhà, dây và tủ điện.
+Dữ liệu dùng chung cho mặt bằng, bảng thống kê, mặt cắt, SketchUp, IFC, Revit, khối lượng, dự toán, tiến độ (`MoHinhKienTruc.Tran`, `KhuDen`, `CacDen()`).
+
 ### Xuất mô hình cho SketchUp
 
 ```bash
@@ -161,6 +181,7 @@ Xuất IFC4 (ISO 16739-1:2018, đơn vị mm, gốc giao trục 1-A, ±0.000 = n
 | Tường xây, tấm bao che, vách ngăn | `IfcWall` SOLIDWALL / ELEMENTEDWALL / PARTITIONING | phần xây và phần tấm tách riêng, mép ngoài phẳng; tường hồi theo dốc mái |
 | Cửa đi, cửa cuốn, cửa sổ | `IfcOpeningElement` + `IfcDoor` / `IfcWindow` | lỗ khoét mọi phần tường mà cửa đi qua; cửa lấp lỗ của tường chứa bậu |
 | Nền, sàn văn phòng (có lỗ thang), mặt mái | `IfcSlab` BASESLAB / FLOOR / ROOF | mặt mái gom trong `IfcRoof` |
+| Trần từng phòng; bộ đèn | `IfcCovering` CEILING; `IfcLightFixture` | thuộc tính cao trần, độ rọi, công suất, quang thông |
 | Móng đơn, đài cọc, móng băng (+ cổ móng); cọc | `IfcFooting` PAD_FOOTING / PILE_CAP / STRIP_FOOTING; `IfcPile` | kích thước đã tính khi mô hình có `ketCau.mong` |
 
 Mỗi phần tử có vật liệu (`IfcMaterial`), `Pset_*Common` (Reference = tiết diện, LoadBearing, IsExternal), Pset `NhaXuong_ThongTin`
@@ -473,7 +494,7 @@ Lớp vẽ AutoCAD và bộ ghi DXF dùng **chung một giao diện** (`IBeMatVe
   Cầu thang, Kết cấu, Rà soát), nút Mới / Mở / Lưu phương án `.json`, kiểm tra tức thì (bấm vào lỗi để nhảy tới ô sai), xem trước bản vẽ.
 - **Nhập CAD đã sửa tay** (nút trên hộp thoại, hoặc lệnh `nhaxuong dongbo`): đọc DWG/DXF đã sửa, đưa chỗ sửa vào mô hình rồi vẽ lại mọi hình; khối lượng, dự toán, tiến độ, tiết diện kết cấu tính lại theo.
 - **Địa chất…** (nút trên hộp thoại, hoặc lệnh `nhaxuong diachat`): đọc báo cáo khảo sát PDF / Word, hoặc lấy địa chất tham khảo Bắc Ninh, Hải Phòng;
-  xem và sửa số trước khi áp dụng, phần mềm tính sức chịu tải nền, chọn móng nông hay cọc (cọc tròn ly tâm D300 đến D600, hoặc cọc vuông).
+  xem và sửa số trước khi áp dụng, phần mềm tính sức chịu tải nền, chọn móng nông hay cọc (cọc tròn ly tâm D300 đến D600, nhà mới điền sẵn D400, hoặc cọc vuông).
 - **Ứng dụng độc lập** `NhaXuongHopThoai.exe`: cùng hộp thoại, không cần AutoCAD, xuất DXF.
 
 ```powershell

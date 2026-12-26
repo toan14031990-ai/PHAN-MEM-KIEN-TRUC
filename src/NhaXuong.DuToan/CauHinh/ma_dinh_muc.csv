@@ -224,6 +224,21 @@ TT.BANDA,"Cung cấp, lắp đặt bàn đá granite đặt lavabo (tạm tính)
 TT.VACH.COMPACT,"Cung cấp, lắp dựng vách ngăn vệ sinh compact HPL (tạm tính)",m2,Thiết bị vệ sinh,compact|vach ngan ve sinh,,,tam_tinh,Tạm tính (mốc 10b),Theo báo giá trọn gói (tấm + chân + phụ kiện inox + lắp dựng)
 TT.LAM.NHOM,"Cung cấp, lắp dựng lam nhôm trang trí (tạm tính theo báo giá)",m,Ốp,lam nhom|lam trang tri,,,tam_tinh,Tạm tính (mốc 10b),Theo báo giá trọn gói (thanh lam + bát liên kết + lắp dựng)
 TT.LOGO,"Gia công, lắp đặt chữ, logo mặt tiền (tạm tính theo báo giá)",bộ,Ốp,logo|chu noi,,,tam_tinh,Tạm tính (mốc 10b),Theo báo giá trọn gói
+TT.TRAN.THA,"Làm trần thạch cao khung xương nổi, tấm thả 600x600 (tạm tính)",m2,Trần,tran & thach cao & khung xuong noi|tha,,,tam_tinh,Tạm tính (chưa đối chiếu định mức),Vật tư theo báo giá; nhân công ước tính
+TT.TRAN.CHIM,"Làm trần thạch cao phẳng khung xương chìm (tạm tính)",m2,Trần,tran & thach cao & khung xuong chim|phang,,,tam_tinh,Tạm tính (chưa đối chiếu định mức),Vật tư theo báo giá; nhân công ước tính
+TT.TRAN.PANEL,"Làm trần panel cách nhiệt (tạm tính)",m2,Trần,tran & panel,,,tam_tinh,Tạm tính (chưa đối chiếu định mức),Vật tư theo báo giá; nhân công ước tính
+TT.TRAN.CATHA,"Làm trần chống ẩm khung xương nổi, tấm thả 600x600 (tạm tính)",m2,Trần,tran & chong am & khung xuong noi|tha,,,tam_tinh,Tạm tính (chưa đối chiếu định mức),Vật tư theo báo giá; nhân công ước tính
+TT.TRAN.CACHIM,"Làm trần chống ẩm phẳng khung xương chìm (tạm tính)",m2,Trần,tran & chong am & khung xuong chim|phang,,,tam_tinh,Tạm tính (chưa đối chiếu định mức),Vật tư theo báo giá; nhân công ước tính
+TT.DEN.PANEL,"Cung cấp, lắp đặt đèn LED panel âm trần 600x600 (tạm tính)",bộ,Đèn,den & panel & am tran,,,tam_tinh,Tạm tính (chưa đối chiếu định mức),Vật tư theo báo giá; nhân công ước tính
+TT.DEN.DLIGHT,"Cung cấp, lắp đặt đèn LED downlight âm trần (tạm tính)",bộ,Đèn,den & downlight & !chong am,,,tam_tinh,Tạm tính (chưa đối chiếu định mức),Vật tư theo báo giá; nhân công ước tính
+TT.DEN.OPNOI,"Cung cấp, lắp đặt đèn LED panel ốp nổi 300x1200 (tạm tính)",bộ,Đèn,den & panel & op noi,,,tam_tinh,Tạm tính (chưa đối chiếu định mức),Vật tư theo báo giá; nhân công ước tính
+TT.DEN.TRON,"Cung cấp, lắp đặt đèn LED ốp nổi tròn (tạm tính)",bộ,Đèn,den & op noi tron & !ø400,,,tam_tinh,Tạm tính (chưa đối chiếu định mức),Vật tư theo báo giá; nhân công ước tính
+TT.DEN.CHONGAM,"Cung cấp, lắp đặt đèn LED downlight âm trần chống ẩm (tạm tính)",bộ,Đèn,den & downlight & chong am,,,tam_tinh,Tạm tính (chưa đối chiếu định mức),Vật tư theo báo giá; nhân công ước tính
+TT.DEN.HB80,"Cung cấp, lắp đặt đèn LED highbay nhà xưởng 80W, treo dưới mái, sàn (tạm tính)",bộ,Đèn,den & highbay & 80 w,,,tam_tinh,Tạm tính (chưa đối chiếu định mức),Vật tư theo báo giá; nhân công ước tính
+TT.DEN.HB100,"Cung cấp, lắp đặt đèn LED highbay nhà xưởng 100W, treo dưới mái, sàn (tạm tính)",bộ,Đèn,den & highbay & 100 w,,,tam_tinh,Tạm tính (chưa đối chiếu định mức),Vật tư theo báo giá; nhân công ước tính
+TT.DEN.HB150,"Cung cấp, lắp đặt đèn LED highbay nhà xưởng 150W, treo dưới mái, sàn (tạm tính)",bộ,Đèn,den & highbay & 150 w,,,tam_tinh,Tạm tính (chưa đối chiếu định mức),Vật tư theo báo giá; nhân công ước tính
+TT.DEN.HB200,"Cung cấp, lắp đặt đèn LED highbay nhà xưởng 200W, treo dưới mái, sàn (tạm tính)",bộ,Đèn,den & highbay & 200 w,,,tam_tinh,Tạm tính (chưa đối chiếu định mức),Vật tư theo báo giá; nhân công ước tính
+TT.DEN.TRON400,"Cung cấp, lắp đặt đèn LED ốp nổi tròn Ø400 (tạm tính)",bộ,Đèn,den & op noi tron & ø400,,,tam_tinh,Tạm tính (chưa đối chiếu định mức),Vật tư theo báo giá; nhân công ước tính
 TT.TREO.MAIDON,"Gia công, lắp dựng thanh treo mái đón ống inox (tạm tính)",m,Ốp,thanh treo & mai don,,,tam_tinh,Tạm tính (sân đường),"D60x3 nặng 4,2 kg/m"
 TT.SD.TUOINHUA.TB,Tưới nhựa thấm bám trên móng cấp phối (tạm tính),m2,Sân đường,tuoi nhua & tham bam,,,tam_tinh,Tạm tính (sân đường),"1,0 kg nhựa/m2"
 TT.SD.TUOINHUA.DB,Tưới nhựa dính bám (tạm tính),m2,Sân đường,tuoi nhua & dinh bam,,,tam_tinh,Tạm tính (sân đường),"0,5 kg nhựa/m2"

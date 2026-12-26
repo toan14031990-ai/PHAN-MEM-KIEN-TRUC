@@ -48,6 +48,8 @@ Cách dùng:
                                                    trục, cao độ trên mặt bằng, mặt đứng, mặt cắt rồi cập nhật mô hình
                                                    (xem: nhaxuong dongbo --help)
   nhaxuong kiemtra <tep.json> [tuỳ chọn]           Chỉ kiểm tra dữ liệu nhập (in tóm tắt kết cấu)
+  nhaxuong trich <tep.json> --vung <x0,y0,x1,y1> | --tron <x,y,r> [--hinh 'Mặt bằng kiến trúc'] --pdf <ten.pdf> --dxf <ten.dxf>
+                                                    TRÍCH CHI TIẾT vùng khoanh: mặt bằng, mặt đứng, mặt cắt; --luu <tep.json> ghi vùng khoanh vào phương án
   nhaxuong taitrong <tep.json> --xuat <tep.xlsx|thu_muc>  Lập tải trọng + tổ hợp (TCVN 2737:2023), xuất Excel + CSV
                                                    (xem: nhaxuong taitrong --help)
   nhaxuong noiluc <tep.json> --xuat <bang_noi_luc.xlsx> --bieudo <M,N,V>  Giải nội lực khung ngang phẳng,
@@ -146,6 +148,7 @@ Tuỳ chọn riêng của lệnh xuat:
                     "ve" => Ve(viTri[0], tuyChon),
                     "kiemtra" => KiemTra(viTri[0], tuyChon),
                     "xuat" => Xuat(viTri[0], tuyChon),
+                    "trich" => LenhTrich.Chay(viTri[0], tuyChon),
                     "ketcau" => KetCau(viTri[0], tuyChon),
                     _ => SaiLenh(lenh),
                 };
@@ -167,7 +170,7 @@ Tuỳ chọn riêng của lệnh xuat:
                 if (a[i] == "--png" && (i + 1 >= a.Length || a[i + 1].StartsWith("-") || a[i + 1].EndsWith(".json"))) d["png"] = null;
                 else if (a[i] is "--dxf-gop" or "--gop" or "--den-trang") d[a[i].Substring(2)] = null;
                 else if (a[i] is "-o" or "--ra" or "--chi" or "--ty-le" or "--kho" or "--chuan-ban-ve" or "--quy-tac" or "--ngay" or "--quy-tac-kien-truc" or "--thu-vien-cua"
-                         or "--pdf" or "--dxf" or "--ho-so" or "--png" or "--quy-tac-ket-cau")
+                         or "--pdf" or "--dxf" or "--ho-so" or "--png" or "--quy-tac-ket-cau" or "--vung" or "--tron" or "--hinh" or "--ten" or "--luu")
                 {
                     if (i + 1 >= a.Length) throw new ArgumentException($"Tuỳ chọn {a[i]} cần một giá trị.");
                     d[a[i].TrimStart('-')] = a[++i];
@@ -383,6 +386,7 @@ Tuỳ chọn riêng của lệnh xuat:
             var m = kq.MoHinh!;
 
             var xep = new NhaXuong.Drawing.HoSo.XepHoSo(m, chuan, ch, tv, ngay);
+            NhaXuong.UngDung.LapBoBanVe.ThemTrich(xep, m, chuan, tv, g => Console.WriteLine("[CẢNH BÁO] " + g));
             var bo = xep.Tao();
             foreach (var g in bo.CanhBao) Console.WriteLine("[CẢNH BÁO] " + g);
             Console.WriteLine($"=> Bộ hồ sơ {bo.To.Count} trang (bìa + {bo.ToDanhSo.Count()} tờ đánh số), khổ {bo.KhoGiay}:");

@@ -76,7 +76,7 @@ namespace NhaXuong.Drawing.BoCuc
 
             // Danh mục liệt kê đủ và đúng số tờ
             var chuDm = bo.To.Where(t => t.Loai == LoaiToHoSo.DanhMuc).SelectMany(t => t.Giay.ThucThe.OfType<Chu>().Where(e => !e.ThuocKhungTen)).Select(e => e.NoiDung).ToHashSet();
-            foreach (var t in bo.ToDanhSo)
+            if (bo.To.Any(t => t.Loai == LoaiToHoSo.DanhMuc)) foreach (var t in bo.ToDanhSo)
                 if (!chuDm.Contains(t.KyHieu)) loi.Add($"Danh mục thiếu tờ {t.KyHieu}.");
             return loi;
         }

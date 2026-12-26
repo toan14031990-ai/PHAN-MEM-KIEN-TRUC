@@ -75,7 +75,7 @@ namespace NhaXuong.Core.NhapNhanh
                     KheNhiet = new KheNhietKhaiBao { CheDo = CheDoKheNhiet.Khong },
                     NhieuTang = new NhieuTangKhaiBao { SoTang = soTang, ChieuCaoTang = caoTang, HoatTaiSan = vao.HoatTaiSan, TinhTaiThem = QuyTacNhaVanPhong.TinhTaiVachNgan },
                 },
-                KienTruc = new KienTruc { TrangTriMatTien = false, Mai = new MaiKhaiBaoKt { TuongChanMai = chanMai } },
+                KienTruc = new KienTruc { TrangTriMatTien = false, Mai = new MaiKhaiBaoKt { TuongChanMai = chanMai }, Tran = new TranKhaiBao { Loai = LoaiTran.ThachCaoTha, DenThang = true } },
                 NhaVanPhong = new NhaVanPhongKhaiBao(),
             };
             ct.KienTruc.ChieuCaoTuong.TuongBao = h;

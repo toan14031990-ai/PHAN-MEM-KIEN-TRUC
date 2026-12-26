@@ -79,6 +79,8 @@ namespace NhaXuong.Revit
             Chay("Sàn", () => { foreach (var s in k.San) MotPhanTu("Sàn " + s.Nhom, s.Ma, () => DungSan(s)); });
             Chay("Mái", () => { foreach (var m in k.Mai) MotPhanTu("Mái", m.Ma, () => DungMai(m)); });
             if (_ganMai.Count > 0) Chay("Gắn tường hồi vào mái", () => { foreach (var (t, w) in _ganMai) MotPhanTu("Tường hồi gắn mái", t.Ma, () => GanMai(t, w)); });
+            if (k.Tran.Count > 0) Chay("Trần", () => { foreach (var t in k.Tran) MotPhanTu("Trần", t.Ma, () => DungTran(t)); });
+            if (k.Den.Count > 0) Chay("Đèn", () => { foreach (var d in k.Den) MotPhanTu("Đèn " + d.KyHieu, d.Ma, () => DungDen(d)); });
             Chay("Thiết bị vệ sinh", () => { foreach (var t in k.ThietBi) MotPhanTu("Thiết bị " + t.Loai, t.Ma, () => DungThietBi(t)); });
             Chay("Phòng", () => { foreach (var p in k.Phong) MotPhanTu("Phòng", p.Ma, () => DungPhong(p)); });
             if (k.TrangTri.Count > 0) Chay("Trang trí mặt tiền", () => { foreach (var t in k.TrangTri) MotPhanTu("Mặt tiền", t.Ma, () => DungTrangTri(t)); });

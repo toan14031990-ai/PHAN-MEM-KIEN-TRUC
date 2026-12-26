@@ -15,4 +15,7 @@
   <ItemGroup>
     <ProjectReference Include="..\NhaXuong.Core\NhaXuong.Core.csproj" />
   </ItemGroup>
+  <ItemGroup>
+    <InternalsVisibleTo Include="NhaXuong.TrichChiTiet" />
+  </ItemGroup>
 </Project>
