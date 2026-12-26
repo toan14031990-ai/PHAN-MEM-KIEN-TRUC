@@ -10,6 +10,29 @@ namespace NhaXuong.Drawing.CauHinh
         public const string Lop = "KT-MD-MAU";
         /// <summary>Tên của lớp đó trong tệp CAD xuất ra.</summary>
         public const string LopXuat = "9.DTC-MAU-VAT-LIEU";
+        /// <summary>Lớp nền màu các phòng trên mặt bằng, tắt riêng được; <see cref="LopPhongXuat"/> là tên trong tệp CAD xuất ra.</summary>
+        public const string LopPhong = "KT-MB-MAU", LopPhongXuat = "9.DTC-MAU-PHONG";
+        /// <summary>Lớp chỉ để tô nền: in đen trắng thì bỏ, nhập CAD sửa tay thì không so.</summary>
+        public static bool LaLopNen(string? lop) => lop is Lop or LopXuat or LopPhong or LopPhongXuat;
+
+        public static readonly (byte R, byte G, byte B) NenThang = (240, 226, 236), NenRam = (228, 230, 232), NenVeSinh = (212, 238, 238), NenHanhLang = (238, 236, 228),
+            NenSanh = (255, 242, 207), NenHop = (232, 226, 244), NenLanhDao = (252, 228, 212), NenKho = (238, 227, 208), NenKyThuat = (226, 230, 216), NenSinhHoat = (221, 240, 214), NenLamViec = (218, 233, 247);
+
+        /// <summary>Màu nền phòng theo loại, đoán từ tên phòng; không rõ loại thì như phòng làm việc.</summary>
+        public static (byte R, byte G, byte B) Phong(string ten, bool laWc, bool laHanhLang)
+        {
+            string t = (ten ?? "").ToLowerInvariant();
+            bool Co(params string[] ds) { foreach (var d in ds) if (t.Contains(d)) return true; return false; }
+            if (laWc || Co("wc", "vệ sinh")) return NenVeSinh;
+            if (Co("sảnh", "tiếp khách", "lễ tân", "trưng bày", "showroom")) return NenSanh;
+            if (laHanhLang || Co("hành lang")) return NenHanhLang;
+            if (Co("họp", "hội thảo", "đào tạo")) return NenHop;
+            if (Co("giám đốc", "lãnh đạo")) return NenLanhDao;
+            if (Co("kho ", "lưu trữ") || t == "kho") return NenKho;
+            if (Co("ăn", "nghỉ", "bếp", "y tế", "thay đồ") && !Co("văn phòng")) return NenSinhHoat;
+            if (Co("kỹ thuật", "điện", "máy", "server", "bơm")) return NenKyThuat;
+            return NenLamViec;
+        }
 
         public static readonly (byte R, byte G, byte B) TamSang = (238, 240, 237), TamDam = (176, 183, 189), TamMatTien = (201, 206, 210), ChanTuong = (188, 190, 188), TuongSon = (244, 240, 228),
             TonMai = (196, 206, 213), Diem = (120, 131, 142), KinhOp = (126, 152, 168), NenKhung = (140, 151, 162), Vien = (31, 94, 158), VienKinh = (77, 184, 72), Lam = (190, 198, 205),

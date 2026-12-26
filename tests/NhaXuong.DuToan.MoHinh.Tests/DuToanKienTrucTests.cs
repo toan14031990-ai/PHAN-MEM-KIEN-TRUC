@@ -48,6 +48,16 @@ namespace NhaXuong.DuToan.MoHinh.Tests
         // ───────────── khối lượng, kiểm tra bằng tính tay ─────────────
 
         [Fact]
+        public void Nha_van_phong_co_ban_le_tan_va_khong_con_chu_xuong()
+        {
+            var ct = NhaXuong.Core.NhapNhanh.DungTuThongSo.Dung(new NhaXuong.Core.NhapNhanh.ThongSoNhanh { NhaVanPhong = true, BeRong = 16000, ChieuDai = 42000, SoTangXuong = 4 }).CongTrinh;
+            var kl = BocKhoiLuongKienTruc.Boc(NhaXuong.Core.QuyTac.DungMoHinh.Dung(ct).MoHinh!);
+            var ban = Assert.Single(kl.Dong, d => d.HangMuc == HangMucKt.NoiThat);
+            Assert.Equal(3.6, ban.KhoiLuong, 3);
+            Assert.DoesNotContain(kl.Dong, d => d.MoTa.IndexOf("xưởng", StringComparison.OrdinalIgnoreCase) >= 0);
+        }
+
+        [Fact]
         public void Mau1_XayTuong_KhopTinhTay()
         {
             // Mặt A: 72,4 × 1,1 − (CT1 4×4 → phần dưới 1,1 m: 4×1,1 = 4,4) − (CTH1 3 cửa × 1,2×1,1 = 3,96) = 71,28 m² × 0,2 = 14,256 m³.

@@ -66,7 +66,7 @@ namespace NhaXuong.Core.GiaoDien
             var mau = ThuVien.Mau.FirstOrDefault();
             CongTrinh = mau != null ? DungTuThongSo.Dung(mau.ThongSo).CongTrinh : new CongTrinh();
             MauDangChon = mau;
-            _tenTheoKichThuoc = DungTuThongSo.TenMacDinh(CongTrinh.KhoiNha);
+            _tenTheoKichThuoc = DungTuThongSo.TenMacDinh(CongTrinh);
         }
 
         public NutTruong Goc() => NutTruong.Goc(CongTrinh, Nhan);
@@ -80,17 +80,45 @@ namespace NhaXuong.Core.GiaoDien
         /// <summary>Tên còn đúng là tên mặc định của kích thước cũ thì đổi theo kích thước mới; tên người dùng tự gõ giữ nguyên.</summary>
         private void CapNhatTen(CongTrinh ct)
         {
-            string moi = DungTuThongSo.TenMacDinh(ct.KhoiNha);
+            string moi = DungTuThongSo.TenMacDinh(ct);
             if (moi != _tenTheoKichThuoc && ct.ThongTin.Ten == _tenTheoKichThuoc) ct.ThongTin.Ten = moi;
             _tenTheoKichThuoc = moi;
         }
 
         private void Thay(CongTrinh ct, bool daSua)
         {
+            _loaiNhaKia = null;
             CongTrinh = ct;
-            _tenTheoKichThuoc = DungTuThongSo.TenMacDinh(ct.KhoiNha);
+            _tenTheoKichThuoc = DungTuThongSo.TenMacDinh(ct);
             DaSua = daSua;
             DaThayDoi?.Invoke();
+        }
+
+        /// <summary>Phương án của loại nhà còn lại, giữ để bấm đổi qua đổi lại không mất số đã nhập.</summary>
+        private CongTrinh? _loaiNhaKia;
+
+        /// <summary>Đổi giữa nhà xưởng và nhà văn phòng đứng riêng. Lần đầu thì dựng phương án mới, giữ địa điểm, vùng gió và kích thước hợp với loại nhà mới; đổi lại thì về đúng phương án trước.</summary>
+        public void DoiLoaiNha(bool vanPhong)
+        {
+            var cu = CongTrinh;
+            if (cu.LaNhaVanPhong == vanPhong) return;
+            var moi = _loaiNhaKia;
+            if (moi == null)
+            {
+                double dai = KichThuocCoBan.Doc(cu.KhoiNha, KichThuocCoBan.Dai) ?? 0, rong = KichThuocCoBan.Doc(cu.KhoiNha, KichThuocCoBan.Rong) ?? 0;
+                var dd = cu.ThongTin.DiaDiem;
+                moi = DungTuThongSo.Dung(new ThongSoNhanh
+                {
+                    NhaVanPhong = vanPhong ? true : null, Ten = cu.ThongTin.Ten == DungTuThongSo.TenMacDinh(cu) || string.IsNullOrWhiteSpace(cu.ThongTin.Ten) ? null : cu.ThongTin.Ten,
+                    DiaDiem = dd?.Ten, VungGio = dd?.VungGio, DangDiaHinh = dd?.DangDiaHinh,
+                    LoaiKhung = vanPhong ? null : cu.KhoiNha.LoaiKhung,
+                    BeRong = !vanPhong || rong is >= 9500 and <= 30000 ? rong : null, ChieuDai = !vanPhong || dai is >= 18000 and <= 100000 ? dai : null,
+                }).CongTrinh;
+                moi.ThongTin.ChuDauTu = cu.ThongTin.ChuDauTu; moi.ThongTin.MaHoSo = cu.ThongTin.MaHoSo;
+            }
+            Thay(moi, true);
+            MauDangChon = null;
+            _loaiNhaKia = cu;
         }
 
         /// <summary>Nhận mô hình đã sửa từ bên ngoài (nhập bản vẽ CAD sửa tay); vẫn là phương án và tệp đang mở, chưa lưu.</summary>
@@ -199,6 +227,7 @@ namespace NhaXuong.Core.GiaoDien
             double dai = m.BuocCot.Sum() + 2 * lui;
             var ct = m.CongTrinh.CauTruc.Count > 0 ? $" · cầu trục {string.Join(", ", m.CongTrinh.CauTruc.Select(c => c.SucNang + " T").Distinct())}" : "";
             var vp = m.CongTrinh.KhoiVanPhong != null ? $" · văn phòng {m.CongTrinh.KhoiVanPhong.SoTang} tầng" : "";
+            if (m.CongTrinh.LaNhaVanPhong) vp = $" · nhà văn phòng {m.KienTruc.SoTangXuong} tầng";
             return $"RỘNG {DinhDang.Met(dn.Sum())} × DÀI {DinhDang.Met(dai)} ({nhip}){ct}{vp} · {m.LuoiTruc.TrucNgang.Count} trục ngang, {m.LuoiTruc.TrucDoc.Count} trục dọc · {m.Cot.Count} cột · {m.KienTruc.Cua.Count} cửa";
         }
     }

@@ -289,7 +289,12 @@ namespace NhaXuong.Drawing.BanVe.KetCau
             ct.Add(new[] { "TỔNG", "", "", "", "", "", So(KC.ThongKeCotThep.Sum(t => t.TongKg), "0"), "" });
             bool cuoi = _phan == 0 || (_phan - 1) * CotThepMoiTo >= ct.Count;
             if (_phan > 1) { ct = ct.Skip((_phan - 2) * CotThepMoiTo).Take(CotThepMoiTo).ToList(); dong = CotThepMoiTo / 3; }
-            foreach (var b in Chia(KC.ThepDaTinh.Count > 0 || KC.MongDaTinh ? "THỐNG KÊ CỐT THÉP" : "THỐNG KÊ CỐT THÉP (SƠ BỘ)", new[] { "CẤU KIỆN", "SH", "Φ", "L 1 THANH", "SL/CK", "SL CK", "kg", "HÌNH DẠNG" }, new double[] { 56, 10, 12, 20, 14, 14, 18, 52 }, ct, dong)) ds.Add(HinhBang(b));
+            // Bảng tách nhiều tờ: nới cột chữ cho mỗi thanh nằm trên một dòng, nếu không 90 dòng một tờ sẽ tràn khung
+            var rong = new double[] { 56, 10, 12, 20, 14, 14, 18, 52 };
+            if (_phan > 1)
+                foreach (var (cot, toiDa) in new[] { (0, 90.0), (7, 74.0) })
+                    rong[cot] = Math.Min(toiDa, Math.Max(rong[cot], Math.Ceiling(ct.Max(h => DoDacChu.ChieuRong(h[cot], 2.5)) + 4)));
+            foreach (var b in Chia(KC.ThepDaTinh.Count > 0 || KC.MongDaTinh ? "THỐNG KÊ CỐT THÉP" : "THỐNG KÊ CỐT THÉP (SƠ BỘ)", new[] { "CẤU KIỆN", "SH", "Φ", "L 1 THANH", "SL/CK", "SL CK", "kg", "HÌNH DẠNG" }, rong, ct, dong)) ds.Add(HinhBang(b));
             if (!cuoi) return;
             // Tổng hợp theo đường kính
             var tp = new List<string[]>();

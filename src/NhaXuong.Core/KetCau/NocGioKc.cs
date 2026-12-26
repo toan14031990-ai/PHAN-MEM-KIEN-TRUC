@@ -41,6 +41,13 @@ namespace NhaXuong.Core.KetCau
         /// dùng bu lông xuyên suốt chiều cao dầm mái BTCT, đặt ống chờ trước khi đổ, bản đệm dưới đáy dầm.</summary>
         public const double BuocKhungBuLongXuyen = 7500;
         public const double DayDemDayDam = 12;
+        /// <summary>Đầu nóc gió xa khung ngang quá trị số này thì thêm khung đầu, đứng trên dầm phụ gác giữa hai kèo.</summary>
+        public const double ThoXaGoToiDa = 600;
+        /// <summary>Tim khung đầu lùi vào trong tôn bịt đầu.</summary>
+        public const double LuiKhungDau = 150;
+        /// <summary>Đầu dầm phụ: bản mã hàn vào bụng kèo, 2 bu lông mỗi đầu (khung BTCT: bản áp má dầm, 4 bu lông hoá chất).</summary>
+        public const double DayBanMaDam = 8, RongBanMaDam = 100, DaySuonDam = 8;
+        public const int BuLongDauDam = 2, BuLongDauDamBt = 4;
         public const int BuLongChanTru = 4, BuLongDinh = 4, BuLongMoiXaGo = 2;
         public static double CaoBanMaXaGo(TietDienKc xaGo) => xaGo.H - 30;
         /// <summary>Chiều cao bản bích đỉnh nóc: hết chiều cao đứng của kèo nóc, tròn 5.</summary>
@@ -48,13 +55,16 @@ namespace NhaXuong.Core.KetCau
         public static double KepChanTru(TietDienKc keo) => HinhNocGio.DayBanDe + keo.Tf;
     }
 
-    public sealed record BanThepNocGio(string Ten, double Day, double Rong, double Dai, int SoMotKhung)
+    /// <summary>Chi tiết thuộc khung nào của nóc gió: mọi khung, khung đứng trên kèo chính, khung đầu đứng trên dầm phụ.</summary>
+    public enum KhungNocGio { MoiKhung, TrenKeo, KhungDau }
+
+    public sealed record BanThepNocGio(string Ten, double Day, double Rong, double Dai, int SoMotKhung, KhungNocGio Khung = KhungNocGio.MoiKhung)
     {
         public string QuyCach => $"PL{Day:0}x{Rong:0}x{Dai:0}";
         public double Kg => Day * Rong * Dai * 7.85e-6;
     }
 
-    public sealed record BuLongNocGio(string Ten, double D, double Dai, string CapBen, int SoMotKhung, string DienGiai)
+    public sealed record BuLongNocGio(string Ten, double D, double Dai, string CapBen, int SoMotKhung, string DienGiai, KhungNocGio Khung = KhungNocGio.MoiKhung)
     {
         public string QuyCach => $"M{D:0}x{Dai:0}";
     }
@@ -63,8 +73,13 @@ namespace NhaXuong.Core.KetCau
     public sealed class NocGioKc
     {
         public CuaTroiDinhVi ViTri { get; set; } = new();
-        /// <summary>Hoành độ các khung đỡ nóc gió.</summary>
+        /// <summary>Hoành độ mọi khung nóc gió, gồm khung đầu đứng trên dầm phụ.</summary>
         public List<double> X { get; set; } = new();
+        /// <summary>Khung đầu không trùng kèo chính: đứng trên hai dầm phụ gác giữa hai kèo liền nhau.</summary>
+        public List<double> XDau { get; set; } = new();
+        /// <summary>Dầm phụ dưới chân trụ khung đầu, mặt trên ngang mặt trên kèo, bụng vuông góc mái (mỗi khung đầu 2 dầm).</summary>
+        public List<ThanhKhongGian> DamPhu { get; set; } = new();
+        public int SoKhung(KhungNocGio k) => k switch { KhungNocGio.KhungDau => XDau.Count, KhungNocGio.TrenKeo => X.Count - XDau.Count, _ => X.Count };
         public TietDienKc Khung { get; set; } = new();
         public TietDienKc XaGoDo { get; set; } = new();
         public TietDienKc XaGoMai { get; set; } = new();
@@ -82,7 +97,7 @@ namespace NhaXuong.Core.KetCau
 
         /// <summary>Hoành độ các khung ngang nằm trong đoạn có nóc gió.</summary>
         public static List<double> KhungDo(CuaTroiDinhVi c, IEnumerable<KhungNgangKc> khung) =>
-            khung.Select(k => k.X).Where(x => x > c.X0 - 1000 && x < c.X1 + 1000).GroupBy(Math.Round).Select(g => g.First()).OrderBy(x => x).ToList();
+            khung.Select(k => k.X).Where(c.CoKhung).GroupBy(Math.Round).Select(g => g.First()).OrderBy(x => x).ToList();
 
         private static TietDienKc ThepKhung(ThepNocGio thep)
         {
@@ -98,14 +113,15 @@ namespace NhaXuong.Core.KetCau
             var xg = TietDienKc.ThepHinhMong(DangTietDien.C, HinhNocGio.CaoXaGoDo, c.CanhXaGo, 20, c.DayXaGo);
             xg.NguonGoc = "theo bản vẽ mẫu";
             var n = new NocGioKc { ViTri = c, X = KhungDo(c, kc.KhungNgang), Khung = khung, XaGoDo = xg, XaGoMai = kc.XaGoMai, Thanh = HinhNocGio.TrucThanh(c, mai) };
+            n.DungKhungDau(kc);
             int soXgMai = n.Thanh.Count(t => t.Phan == PhanNocGio.XaGoMai), soXgDo = n.Thanh.Count(t => t.Phan == PhanNocGio.XaGoDo);
             bool thep = kc.VatLieuKhung == VatLieuKc.Thep;
             n.BanThep.Add(new("Bản đế trụ", HinhNocGio.DayBanDe, LienKetNocGio.RongBanDe, HinhNocGio.DaiBanDe, 2));
             n.BuLongXuyenDam = !thep && n.X.Zip(n.X.Skip(1), (a, b) => b - a).DefaultIfEmpty(0).Max() > LienKetNocGio.BuocKhungBuLongXuyen;
             if (n.BuLongXuyenDam)
-                n.BanThep.Add(new("Bản đệm đáy dầm mái", LienKetNocGio.DayDemDayDam, LienKetNocGio.RongBanDe, HinhNocGio.DaiBanDe, 2));
+                n.BanThep.Add(new("Bản đệm đáy dầm mái", LienKetNocGio.DayDemDayDam, LienKetNocGio.RongBanDe, HinhNocGio.DaiBanDe, 2, KhungNocGio.TrenKeo));
             if (thep)
-                n.BanThep.Add(new("Sườn kèo dưới trụ", LienKetNocGio.DaySuonKeo, Math.Floor((kc.Keo.B - kc.Keo.Tw) / 2 / 5) * 5, Math.Floor(kc.Keo.H - 2 * kc.Keo.Tf), 4));
+                n.BanThep.Add(new("Sườn kèo dưới trụ", LienKetNocGio.DaySuonKeo, Math.Floor((kc.Keo.B - kc.Keo.Tw) / 2 / 5) * 5, Math.Floor(kc.Keo.H - 2 * kc.Keo.Tf), 4, KhungNocGio.TrenKeo));
             n.BanThep.Add(new("Sườn kèo nóc tại trụ", LienKetNocGio.DaySuonKeoNoc, (khung.B - khung.Tw) / 2, khung.H - 2 * khung.Tf - 1, 8));
             if (c.Thep.LaNang) n.BanThep.Add(new("Sườn chéo góc trụ", LienKetNocGio.DaySuonKeoNoc, (khung.B - khung.Tw) / 2, Math.Round(Math.Sqrt(2) * (khung.H - 2 * khung.Tf)), 4));
             n.BanThep.Add(new("Bản bích đỉnh kèo", LienKetNocGio.DayBich, LienKetNocGio.RongBich, LienKetNocGio.CaoBich(c.Thep, mai.CosAlpha), 2));
@@ -115,13 +131,58 @@ namespace NhaXuong.Core.KetCau
             const double d = LienKetNocGio.DBuLong;
             double dx = LienKetNocGio.DBuLongXaGo(c.Thep);
             n.BuLong.Add(thep
-                ? new("Chân trụ – kèo", d, BuLongKc.ChieuDai(LienKetNocGio.KepChanTru(kc.Keo), d), capBenLienKet, 2 * LienKetNocGio.BuLongChanTru, $"2 trụ × {LienKetNocGio.BuLongChanTru}")
+                ? new("Chân trụ – kèo", d, BuLongKc.ChieuDai(LienKetNocGio.KepChanTru(kc.Keo), d), capBenLienKet, 2 * LienKetNocGio.BuLongChanTru, $"2 trụ × {LienKetNocGio.BuLongChanTru}", KhungNocGio.TrenKeo)
                 : n.BuLongXuyenDam
-                ? new("Chân trụ – dầm mái BTCT (bu lông xuyên dầm)", d, Math.Ceiling((kc.Keo.H + HinhNocGio.DayBanDe + LienKetNocGio.DayDemDayDam + 60) / 10) * 10, capBenLienKet, 2 * LienKetNocGio.BuLongChanTru, $"2 trụ × {LienKetNocGio.BuLongChanTru}, ống chờ đặt sẵn, bản đệm đáy dầm")
-                : new("Chân trụ – dầm mái BTCT (bu lông hoá chất)", d, 190, capBenLienKet, 2 * LienKetNocGio.BuLongChanTru, $"2 trụ × {LienKetNocGio.BuLongChanTru}, cắm sâu 125"));
+                ? new("Chân trụ – dầm mái BTCT (bu lông xuyên dầm)", d, Math.Ceiling((kc.Keo.H + HinhNocGio.DayBanDe + LienKetNocGio.DayDemDayDam + 60) / 10) * 10, capBenLienKet, 2 * LienKetNocGio.BuLongChanTru, $"2 trụ × {LienKetNocGio.BuLongChanTru}, ống chờ đặt sẵn, bản đệm đáy dầm", KhungNocGio.TrenKeo)
+                : new("Chân trụ – dầm mái BTCT (bu lông hoá chất)", d, 190, capBenLienKet, 2 * LienKetNocGio.BuLongChanTru, $"2 trụ × {LienKetNocGio.BuLongChanTru}, cắm sâu 125", KhungNocGio.TrenKeo));
             n.BuLong.Add(new("Đỉnh kèo nóc", d, BuLongKc.ChieuDai(2 * LienKetNocGio.DayBich, d), capBenLienKet, LienKetNocGio.BuLongDinh, $"{LienKetNocGio.BuLongDinh}/khung"));
             n.BuLong.Add(new("Xà gồ nóc gió", dx, dx > 12 || c.CanhXaGo > 50 ? 40 : 35, BuLongKc.CapBenXaGo, LienKetNocGio.BuLongMoiXaGo * (soXgDo + soXgMai), $"{soXgDo + soXgMai} xà gồ × {LienKetNocGio.BuLongMoiXaGo}"));
+            if (n.XDau.Count > 0)
+            {
+                var t = n.DamPhu[0].TietDien; const KhungNocGio kd = KhungNocGio.KhungDau;
+                double bs = Math.Floor((t.B - t.Tw) / 2), hs = Math.Floor(t.H - 2 * t.Tf) - 1, hm = Math.Floor((t.H - 2 * t.Tf - 10) / 10) * 10;
+                n.BanThep.Add(new("Sườn dầm phụ dưới trụ", LienKetNocGio.DaySuonDam, bs, hs, 4, kd));
+                n.BanThep.Add(thep
+                    ? new("Bản mã đầu dầm phụ", LienKetNocGio.DayBanMaDam, LienKetNocGio.RongBanMaDam, hm, 4, kd)
+                    : new("Bản đầu dầm phụ áp má dầm mái", HinhNocGio.DayBanDe, t.B + 100, t.H + 20, 4, kd));
+                n.BuLong.Add(new("Chân trụ – dầm phụ", d, BuLongKc.ChieuDai(HinhNocGio.DayBanDe + t.Tf, d), capBenLienKet, 2 * LienKetNocGio.BuLongChanTru, $"2 trụ × {LienKetNocGio.BuLongChanTru}", kd));
+                n.BuLong.Add(thep
+                    ? new("Đầu dầm phụ – kèo", d, BuLongKc.ChieuDai(LienKetNocGio.DayBanMaDam + t.Tw, d), capBenLienKet, 4 * LienKetNocGio.BuLongDauDam, $"2 dầm × 2 đầu × {LienKetNocGio.BuLongDauDam}", kd)
+                    : new("Đầu dầm phụ – dầm mái BTCT (bu lông hoá chất)", d, 190, capBenLienKet, 4 * LienKetNocGio.BuLongDauDamBt, $"2 dầm × 2 đầu × {LienKetNocGio.BuLongDauDamBt}, cắm sâu 125", kd));
+            }
             return n;
+        }
+
+        /// <summary>Đầu nóc gió nằm giữa hai kèo: thêm khung đầu và hai dầm phụ đỡ chân trụ.</summary>
+        private void DungKhungDau(MoHinhKetCau kc)
+        {
+            var keo = kc.KhungNgang.Select(k => k.X).GroupBy(Math.Round).Select(g => g.First()).OrderBy(x => x).ToList();
+            var td = ViTri.Thep.LaNang || keo.Zip(keo.Skip(1), (p, q) => q - p).DefaultIfEmpty().Max() > 7500 ? DamPhuNang() : DamPhuNhe();
+            foreach (int dau in new[] { 1, -1 })
+            {
+                double mep = dau > 0 ? ViTri.X0 : ViTri.X1;
+                if (X.Count > 0 && Math.Abs((dau > 0 ? X[0] : X[X.Count - 1]) - mep) <= LienKetNocGio.ThoXaGoToiDa) continue;
+                double x = mep + dau * LienKetNocGio.LuiKhungDau;
+                if (!keo.Any(k => k < x) || !keo.Any(k => k > x)) continue;
+                double a = keo.Last(k => k < x), b = keo.First(k => k > x);
+                XDau.Add(x);
+                foreach (var t in Thanh.Where(t => t.Phan == PhanNocGio.Tru).OrderBy(t => t.Ben))
+                {
+                    // Từ chân trụ lùi theo trục trụ: hết bản đế rồi nửa chiều cao dầm
+                    double lui = HinhNocGio.DayBanDe + td.H / 2, y = t.Dau.Y - (t.Cuoi.Y - t.Dau.Y) / t.Dai * lui, z = t.Dau.Z - (t.Cuoi.Z - t.Dau.Z) / t.Dai * lui;
+                    DamPhu.Add(new ThanhKhongGian { Ma = "DPN", Loai = "DẦM PHỤ NÓC GIÓ", X0 = a, Y0 = y, Z0 = z, X1 = b, Y1 = y, Z1 = z, TietDien = td, Mat = "NOC-GIO" });
+                }
+            }
+            X = X.Concat(XDau).OrderBy(x => x).ToList(); XDau.Sort();
+        }
+
+        private static TietDienKc DamPhuNhe() => CanNong("H150x150x7x10", 150, 150, 7, 10, 3965, 1.62e7, 5.63e6);
+        private static TietDienKc DamPhuNang() => CanNong("H200x200x8x12", 200, 200, 8, 12, 6353, 4.72e7, 1.6e7);
+        private static TietDienKc CanNong(string ten, double h, double b, double tw, double tf, double a, double ix, double iy)
+        {
+            var t = TietDienKc.ChuI(h, b, tw, tf);
+            t.Ten = ten; t.A = a; t.Ix = ix; t.Iy = iy; t.NguonGoc = "thép hình cán nóng";
+            return t;
         }
 
         /// <summary>Khoang có giằng: khoang đầu, khoang cuối và thêm khoang giữa chia đều để hai khoang giằng cách nhau không quá 48 m. Bỏ khoang hẹp ở khe nhiệt.</summary>
@@ -139,6 +200,9 @@ namespace NhaXuong.Core.KetCau
         private void DungGiang()
         {
             var td = TietDienKc.Tron(LienKetNocGio.DGiang);
+            // Giằng ở khoang giữa hai kèo chính, để lực giằng xuống thẳng kèo; nhà quá ngắn mới dùng khoang có khung đầu
+            var X = this.X.Except(XDau).ToList();
+            if (X.Count < 2) X = this.X;
             foreach (int k in KhoangGiang(X))
                 foreach (var t in Thanh.Where(t => t.Phan == PhanNocGio.Tru).OrderBy(t => t.Ben))
                 {
@@ -163,16 +227,18 @@ namespace NhaXuong.Core.KetCau
                 var t = Thanh.Where(x => x.Phan == phan).ToList();
                 if (t.Count > 0 && X.Count > 0) yield return new DongThepHinh(nhom, ten, Khung.Ten, t.Count * X.Count, Math.Round(t[0].Dai), Khung.KgM);
             }
-            foreach (var b in BanThep) if (X.Count > 0 && b.SoMotKhung > 0) yield return new DongThepHinh(nhom, b.Ten + " nóc gió", b.QuyCach, b.SoMotKhung * X.Count, 1000, b.Kg);
+            foreach (var b in BanThep) if (SoKhung(b.Khung) > 0 && b.SoMotKhung > 0) yield return new DongThepHinh(nhom, b.Ten + " nóc gió", b.QuyCach, b.SoMotKhung * SoKhung(b.Khung), 1000, b.Kg);
             foreach (var (phan, ten, td) in new[] { (PhanNocGio.XaGoDo, "Xà gồ đỡ tôn nóc gió (ΣL)", XaGoDo), (PhanNocGio.XaGoMai, "Xà gồ mái nóc gió (ΣL)", XaGoMai) })
                 yield return new DongThepHinh(nhom, ten, td.Ten, 1, Thanh.Count(x => x.Phan == phan) * Dai, td.KgM);
+            foreach (var g in DamPhu.GroupBy(d => Math.Round(d.ChieuDai / 100) * 100))
+                yield return new DongThepHinh(nhom, "Dầm phụ đỡ khung đầu nóc gió", DamPhu[0].TietDien.Ten, g.Count(), g.Key, DamPhu[0].TietDien.KgM);
             if (Giang.Count > 0)
             {
                 yield return new DongThepHinh(nhom, "Giằng dọc nóc gió", Giang[0].TietDien.Ten, Giang.Count, Math.Round(Giang.Average(g => g.ChieuDai)), Giang[0].TietDien.KgM);
                 var dem = new BanThepNocGio("", LienKetNocGio.DayDemGiang, LienKetNocGio.CanhDemGiang, LienKetNocGio.CanhDemGiang, 0);
                 yield return new DongThepHinh(nhom, "Bản đệm giằng nóc gió", dem.QuyCach, 2 * Giang.Count, 1000, dem.Kg);
             }
-            foreach (var b in BuLong) if (X.Count > 0) yield return new DongThepHinh(nhom, $"Bu lông {char.ToLowerInvariant(b.Ten[0])}{b.Ten.Substring(1)}", b.QuyCach, b.SoMotKhung * X.Count, b.Dai, BuLongKc.KgM(b.D));
+            foreach (var b in BuLong) if (SoKhung(b.Khung) > 0) yield return new DongThepHinh(nhom, $"Bu lông {char.ToLowerInvariant(b.Ten[0])}{b.Ten.Substring(1)}", b.QuyCach, b.SoMotKhung * SoKhung(b.Khung), b.Dai, BuLongKc.KgM(b.D));
         }
     }
 }

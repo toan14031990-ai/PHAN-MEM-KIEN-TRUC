@@ -101,6 +101,13 @@ namespace NhaXuong.DuToan.MoHinh.BocKhoiLuong
             [LoaiThietBiVs.PheuThu] = "Lắp đặt phễu thu sàn vệ sinh inox, cầu chắn rác",
         };
 
+        private void NoiThat()
+        {
+            foreach (var b in Kt.BanLeTan)
+                _b.Them(HangMucKt.NoiThat, $"Gia công, lắp đặt bàn lễ tân gỗ công nghiệp, mặt quầy đá granite, sâu {So.M(BanLeTanDinhVi.Sau)}, cao {So.M(BanLeTanDinhVi.Cao)}", "m",
+                    $"{b.Phong} tầng {b.Tang}: 1 bàn dài {So.M(b.Dai)}", b.Dai / 1000, "noithat");
+        }
+
         /// <summary>Thiết bị vệ sinh (bộ, theo mặt bằng bố trí), bàn đá lavabo, vách ngăn compact buồng vệ sinh (kể cả cửa buồng).</summary>
         private void VeSinh()
         {

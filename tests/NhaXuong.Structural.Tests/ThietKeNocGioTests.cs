@@ -28,7 +28,7 @@ namespace NhaXuong.Structural.Tests
         {
             var kq = new ThietKeKhungThep().ThietKe(Mau(vung, buoc));
             var ng = kq.Phu!.NocGio;
-            Assert.Equal(new[] { "Khung nóc gió", "Liên kết nóc gió", "Xà gồ nóc gió", "Giằng dọc nóc gió" }, ng.Select(p => p.Ten));
+            Assert.Equal(new[] { "Khung nóc gió", "Liên kết nóc gió", "Xà gồ nóc gió", "Giằng dọc nóc gió", "Dầm phụ đỡ khung đầu nóc gió" }, ng.Select(p => p.Ten));
             Assert.Equal(thep, ng[0].TietDien);
             foreach (var k in ng.SelectMany(p => p.Muc)) { Assert.True(k.GiaTri >= 0 && k.GioiHan > 0, k.Ten); Assert.True(k.Dat, $"{vung} {k.Ten}: {k.CongThuc}"); }
         }
@@ -53,7 +53,7 @@ namespace NhaXuong.Structural.Tests
             var ct = Mau("II-B"); ct.KhoiNha.LoaiKhung = LoaiKhung.Btct;
             var kq = new ThietKeBtct(ct).Chay();
             var ng = kq.CauKien.Where(c => c.Nhom == "Nóc gió").ToList();
-            Assert.Equal(4, ng.Count);
+            Assert.Equal(5, ng.Count);
             Assert.Contains(ng[1].KiemTra, k => k.Ten.Contains("bu lông hoá chất"));
             foreach (var k in ng.SelectMany(c => c.KiemTra)) Assert.True(k.Dat, $"{k.Ten}: {k.BieuThuc}");
         }

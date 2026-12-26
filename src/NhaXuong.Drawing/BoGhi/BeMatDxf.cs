@@ -129,7 +129,7 @@ namespace NhaXuong.Drawing.BoGhi
         public void ToMauRieng(string lop, IReadOnlyList<Diem> bien, (byte R, byte G, byte B) mau)
         {
             if (!InDenTrang) Them(BoGhiDxf.TaoHatch(new ToMau(lop, bien, MauToMau.Dac) { MauRieng = mau }, Lop(lop), V));
-            else if (lop != MauMatNgoai.Lop) To(lop, bien, MauToMau.Dac, 1);
+            else if (!MauMatNgoai.LaLopNen(lop)) To(lop, bien, MauToMau.Dac, 1);
         }
 
         public void Chen(string lop, string tenKhoi, Diem viTri, double goc, double tyLeX, double tyLeY)

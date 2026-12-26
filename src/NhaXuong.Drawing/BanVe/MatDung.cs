@@ -375,7 +375,8 @@ namespace NhaXuong.Drawing.BanVe
                 var lo = v.Lo.Concat(_canopy).ToList();
                 if (_vpTruoc && _vpHop is Hop vh) lo.Add(vh);
                 if (mau == MauToMau.Dac) ToVungMau(lop, v.Bien, lo, v.Mau);
-                else ToVung(lop, v.Bien, lo, mau, tl);
+                // Nhà văn phòng: tường trát sơn, để mặt phẳng không vân gạch.
+                else if (v.Loai != "XAY" || !_m.CongTrinh.LaNhaVanPhong) ToVung(lop, v.Bien, lo, mau, tl);
                 VienChung("KT-MD-NET", v.Bien, cacVung.Where(x => x != v && x.Loai == v.Loai).Select(x => x.Bien));
             }
 
@@ -713,7 +714,7 @@ namespace NhaXuong.Drawing.BanVe
 
         protected override List<BangChuanBi> BangRieng()
         {
-            var ds = new List<string>(_m.QuyTacKienTruc.MatDung.GhiChuChung);
+            var ds = new List<string>(_m.QuyTacKienTruc.MatDung.GhiChuChung.Select(_m.CongTrinh.ChuTheoNha));
             if (_toThongKe != "") ds.Add($"Thống kê cửa xem tờ {_toThongKe}.");
             ds.Add("Vị trí mặt đứng theo ký hiệu trên mặt bằng kiến trúc; mái, máng xối, ống thoát nước xem mặt bằng mái.");
             return new List<BangChuanBi> { BangGhiChuChung(ds) };

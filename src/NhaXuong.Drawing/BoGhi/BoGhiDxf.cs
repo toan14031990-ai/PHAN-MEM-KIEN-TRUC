@@ -311,7 +311,7 @@ namespace NhaXuong.Drawing.BoGhi
                     break;
                 }
                 case ToMau { MauRieng: not null } h when tl.InDenTrang:
-                    if (h.Lop != MauMatNgoai.Lop) yield return TaoHatch(new ToMau(h.Lop, h.Bien, h.Mau) { TyLeMau = h.TyLeMau }, layer, V);
+                    if (!MauMatNgoai.LaLopNen(h.Lop)) yield return TaoHatch(new ToMau(h.Lop, h.Bien, h.Mau) { TyLeMau = h.TyLeMau }, layer, V);
                     break;
                 case ToMau h:
                     yield return TaoHatch(h, layer, V);

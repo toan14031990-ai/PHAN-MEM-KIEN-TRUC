@@ -119,6 +119,20 @@
       "nhom": "BTCT",
       "moTa": "18 × 36 m, bước 6 m, đỉnh cột +6,0 m, dốc 15 %.",
       "thongSo": { "loaiKhung": "Btct", "nhip": [18000], "chieuDai": 36000, "buoc": 6000, "caoDoDinhCot": 6000, "doDocMai": 15, "sucNangCauTruc": 0, "soTangVanPhong": 0 }
+    },
+    {
+      "ma": "VP3T-16x30",
+      "ten": "Nhà văn phòng 3 tầng 16 × 30 m",
+      "nhom": "Nhà văn phòng",
+      "moTa": "16 × 30 m, khung BTCT đổ toàn khối, bước 6 m, tầng 1 cao 3,9 m, tầng trên 3,6 m. Hành lang giữa 2,7 m, phòng hai bên, sảnh giữa mặt tiền, hai thang thoát nạn ở hai đầu, WC nam nữ mỗi tầng.",
+      "thongSo": { "nhaVanPhong": true, "beRong": 16000, "chieuDai": 30000, "buoc": 6000, "soTangXuong": 3 }
+    },
+    {
+      "ma": "VP4T-16x42",
+      "ten": "Nhà văn phòng 4 tầng 16 × 42 m",
+      "nhom": "Nhà văn phòng",
+      "moTa": "16 × 42 m, khung BTCT đổ toàn khối, bước 6 m, tầng 1 cao 3,9 m, tầng trên 3,6 m. Hành lang giữa 2,7 m, phòng hai bên, sảnh giữa mặt tiền, hai thang thoát nạn ở hai đầu, WC nam nữ mỗi tầng.",
+      "thongSo": { "nhaVanPhong": true, "beRong": 16000, "chieuDai": 42000, "buoc": 6000, "soTangXuong": 4 }
     }
   ]
 }

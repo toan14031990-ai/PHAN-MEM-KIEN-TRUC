@@ -245,7 +245,7 @@ namespace NhaXuong.Structural.HoSo
             t.Muc(1, "MỞ ĐẦU – PHẠM VI VÀ TỔNG HỢP KẾT QUẢ");
             t.Muc(2, "Phạm vi tính toán");
             var nhip = string.Join(" + ", ct.KhoiNha.Nhip.Select(x => S(x / 1000) + " m"));
-            t.Doan($"Công trình {tt.Ten}: nhà xưởng {(thep ? "khung thép tiền chế" : "khung BTCT")} nhịp {nhip}, dài {S(m.BuocCot.Sum() / 1000)} m, {m.KetCau.KhungNgang.Count} khung ngang" +
+            t.Doan($"Công trình {tt.Ten}: {ct.ChuTheoNha("nhà xưởng")} {(thep ? "khung thép tiền chế" : "khung BTCT")} nhịp {nhip}, dài {S(m.BuocCot.Sum() / 1000)} m, {m.KetCau.KhungNgang.Count} khung ngang" +
                    (ct.CauTruc.Count > 0 ? $", {ct.CauTruc.Count} cầu trục ({string.Join(", ", ct.CauTruc.Select(c => S(c.SucNang, "0.#") + " T"))})" : "") +
                    (ct.KhoiVanPhong != null ? $", khối văn phòng {ct.KhoiVanPhong.SoTang} tầng" : "") + ".");
             t.Doan("Tập thuyết minh gồm: PHẦN 1 – tải trọng và tác động (TCVN 2737:2023); " + (thep ? "PHẦN 2 – kết cấu thép (TCVN 5575:2024); PHẦN 3 – " : "PHẦN 2 – ") +

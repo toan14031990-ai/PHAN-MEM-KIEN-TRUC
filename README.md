@@ -225,6 +225,9 @@ nhaxuong mota "cao 9m cầu trục 10T" --mau T24-6-8-5T -o xuong.json
 nhaxuong ve xuong.json -o ket_qua
 ```
 
+Nhà văn phòng đứng riêng (không có xưởng): `nhaxuong mota "nhà văn phòng 4 tầng 16x42m" -o vp.json`, sau đó dùng mọi lệnh như nhà xưởng. Trong hộp thoại chọn nút **NHÀ VĂN PHÒNG**.
+Mục `nhaVanPhong` của JSON: `phong` (danh sách phòng từng tầng), `soGianSanh` (số gian sảnh lễ tân), `rongVeThang`.
+
 Lệnh `mota` in ba phần: **ĐÃ HIỂU** (ô ← đoạn chữ gốc), **CÁC Ô** (giá trị cuối kèm nguồn: mô tả / mẫu / mặc định / tự tính) và
 thông báo (phần chưa hiểu, giá trị đã suy ra, cảnh báo). Mã thoát 2 nếu mô hình có lỗi.
 

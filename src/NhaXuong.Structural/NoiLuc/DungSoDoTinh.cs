@@ -365,7 +365,7 @@ namespace NhaXuong.Structural.NoiLuc
                     }
                 }
             if (kq.PhanTu.Any(p => p.Loai == "DamSanXuong"))
-                sd.GiaThiet.Add($"Xưởng nhiều tầng: dầm sàn chính {_l.M.KetCau.DamChinhSan.Ten} tại tim dầm mỗi tầng, {(_l.M.KetCau.DamSanCung ? "liên kết cứng với cột (khung nhiều tầng chịu tải ngang)" : "gác khớp lên cột")}; tải sàn truyền qua dầm phụ quy về phân bố đều trên dầm chính (bề rộng nhận tải = bước khung).");
+                sd.GiaThiet.Add($"{_l.M.CongTrinh.ChuTheoNha("Xưởng nhiều tầng")}: dầm sàn chính {_l.M.KetCau.DamChinhSan.Ten} tại tim dầm mỗi tầng, {(_l.M.KetCau.DamSanCung ? "liên kết cứng với cột (khung nhiều tầng chịu tải ngang)" : "gác khớp lên cột")}; tải sàn truyền qua dầm phụ quy về phân bố đều trên dầm chính (bề rộng nhận tải = bước khung).");
 
             // 6. Gối tựa và khớp
             double zNen = kk != null ? Math.Max(0, Kc!.ZMatMong / 1000) : 0;

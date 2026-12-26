@@ -476,8 +476,8 @@ namespace NhaXuong.Drawing.BanVe.KetCau
                 if (nHoi > 0) ds.Add(new("Đầu cột hồi – kèo hồi", "M16x50", 2 * nHoi, lk, $"2 × {nHoi} cột hồi (lỗ ô van)"));
             }
             if (nXg > 0) ds.Add(new("Xà gồ mái – bản mã", "M12x35", 2 * nXg * nk, "cấp bền 4.6", $"2 × {nXg} hàng {kh}"));
-            foreach (var g in KC.NocGio.Where(n => n.X.Count > 0).SelectMany(n => n.BuLong.Select(b => (N: n, B: b))).GroupBy(x => (x.B.Ten, x.B.QuyCach)))
-                ds.Add(new($"Nóc gió: {char.ToLowerInvariant(g.Key.Ten[0])}{g.Key.Ten.Substring(1)}", g.Key.QuyCach, g.Sum(x => x.B.SoMotKhung * x.N.X.Count), g.First().B.CapBen, $"{g.First().B.DienGiai} × {g.Sum(x => x.N.X.Count)} khung"));
+            foreach (var g in KC.NocGio.Where(n => n.X.Count > 0).SelectMany(n => n.BuLong.Where(b => n.SoKhung(b.Khung) > 0).Select(b => (N: n, B: b))).GroupBy(x => (x.B.Ten, x.B.QuyCach)))
+                ds.Add(new($"Nóc gió: {char.ToLowerInvariant(g.Key.Ten[0])}{g.Key.Ten.Substring(1)}", g.Key.QuyCach, g.Sum(x => x.B.SoMotKhung * x.N.SoKhung(x.B.Khung)), g.First().B.CapBen, $"{g.First().B.DienGiai} × {g.Sum(x => x.N.SoKhung(x.B.Khung))} khung"));
             if (KC.ChanMai is { TruDs.Count: > 0 } cm)
                 foreach (var b in cm.BuLong.Where(b => b.SoMotKhung > 0))
                     ds.Add(new($"Tường chắn mái: {char.ToLowerInvariant(b.Ten[0])}{b.Ten.Substring(1)}", b.QuyCach, b.SoMotKhung * cm.TruDs.Count, b.CapBen, $"{b.SoMotKhung} × {cm.TruDs.Count} trụ"));

@@ -124,6 +124,7 @@ namespace NhaXuong.DuToan.MoHinh.TienDo
         public static KetQuaTienDo Lap(MoHinhDaDung m, KetQuaDuToan duToan, DateTime khoiCong, CauHinhTienDo? cauHinh = null)
         {
             var ch = cauHinh ?? CauHinhTienDo.MacDinh();
+            foreach (var g in ch.GiaiDoan) g.Ten = m.CongTrinh.ChuTheoNha(g.Ten);
             var kq = new KetQuaTienDo { CauHinh = ch, TenCongTrinh = duToan.TenCongTrinh, DiaDiem = duToan.DiaDiem };
             int tangXuong = m.CongTrinh.KhoiNha.NhieuTang is { SoTang: >= 2 } nt ? nt.SoTang : 1;
             int soTang = Math.Max(tangXuong, m.CongTrinh.KhoiVanPhong?.SoTang ?? 1);

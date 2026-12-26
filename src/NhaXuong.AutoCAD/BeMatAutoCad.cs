@@ -560,7 +560,7 @@ namespace NhaXuong.AutoCAD
 
         public void ToMauRieng(string lop, IReadOnlyList<Diem> bien, (byte R, byte G, byte B) mau)
         {
-            if (InDenTrang) { if (lop != MauMatNgoai.Lop) To(lop, bien, MauToMau.Dac, 1); return; }
+            if (InDenTrang) { if (!MauMatNgoai.LaLopNen(lop)) To(lop, bien, MauToMau.Dac, 1); return; }
             var h = new Hatch { Layer = Lop(lop), Color = Autodesk.AutoCAD.Colors.Color.FromRgb(mau.R, mau.G, mau.B) };
             Them(h);
             h.Associative = false;
