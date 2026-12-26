@@ -62,7 +62,7 @@ namespace NhaXuong.UngDung
             var chuan = tc.Chuan ?? ChuanBanVe.MacDinh();
             var matTien = MatTien.Dung(m, chuan)?.KhoiLuong();
 
-            var mKienTruc = m;
+            var mCuoi = m;
             if (tc.Phan.Contains(PhanThuyetMinh.KetCau))
             {
                 log("Đang tính kết cấu…");
@@ -77,21 +77,24 @@ namespace NhaXuong.UngDung
                     kq.CanhBao.AddRange(tk.DieuChinh);
                     kq.CanhBao.AddRange(tk.CanhBaoKheHo);
                     // Kiến trúc lấy cùng mô hình cuối với bản vẽ kiến trúc (vị trí ray có thể đã được chỉnh khi tính).
-                    if (DocGhiMoHinh.DocChuoi(tk.JsonDaThietKe).CongTrinh is { } ct2 && DungMoHinh.Dung(ct2) is { ThanhCong: true } d2) mKienTruc = d2.MoHinh!;
+                    if (DocGhiMoHinh.DocChuoi(tk.JsonDaThietKe).CongTrinh is { } ct2 && DungMoHinh.Dung(ct2) is { ThanhCong: true } d2) mCuoi = d2.MoHinh!;
                 }
                 finally { try { File.Delete(tam); } catch (IOException) { } }
             }
             if (tc.Phan.Contains(PhanThuyetMinh.KienTruc))
-                kq.TaiLieu[PhanThuyetMinh.KienTruc] = ThuyetMinhKienTruc.Tao(mKienTruc, tc.Ngay, matTien);
+                kq.TaiLieu[PhanThuyetMinh.KienTruc] = ThuyetMinhKienTruc.Tao(mCuoi, tc.Ngay, matTien);
             if (tc.Phan.Contains(PhanThuyetMinh.ThiCong))
             {
                 log("Đang lập tiến độ và biện pháp thi công…");
                 var tctd = new TuyChonXuatTienDo { KhoiCong = tc.KhoiCong, CauHinh = tc.CauHinhTienDo ?? CauHinhTienDo.MacDinh() };
                 if (tc.LamChuNhat) tctd.CauHinh.LamChuNhat = true;
                 if (matTien != null) tctd.MatTien.AddRange(matTien);
-                // Cùng mô hình với nút Tiến độ và video thi công, để ngày, số công việc khớp nhau.
-                kq.TienDo = XuatTienDo.Lap(m, tctd);
-                kq.TaiLieu[PhanThuyetMinh.ThiCong] = ThuyetMinhThiCong.Tao(m, kq.TienDo, tc.Ngay);
+                // Có tính kết cấu thì theo mô hình đã thiết kế để hai tập khớp nhau; không thì cùng mô hình với nút Tiến độ và video thi công.
+                kq.TienDo = XuatTienDo.Lap(mCuoi, tctd);
+                int coc = TmChung.SoCoc(m), cocTinh = TmChung.SoCoc(mCuoi);
+                if (coc != cocTinh)
+                    kq.CanhBao.Add($"Số cọc tính ra là {cocTinh}, phương án đang nhập là {coc}. Thuyết minh kết cấu và biện pháp thi công đều theo {cocTinh}; xuất lại tiến độ, video từ phương án đã thiết kế để khớp.");
+                kq.TaiLieu[PhanThuyetMinh.ThiCong] = ThuyetMinhThiCong.Tao(mCuoi, kq.TienDo, tc.Ngay, sucChiuVatLieuCoc: Structural.Btct.TinhMong.SucChiuVatLieu(mCuoi.KetCau.CocDung));
             }
 
             Directory.CreateDirectory(Path.GetDirectoryName(Path.GetFullPath(goc))!);

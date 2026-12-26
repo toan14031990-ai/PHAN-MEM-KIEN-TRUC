@@ -80,6 +80,16 @@ namespace NhaXuong.Tests
             Assert.DoesNotContain("xưởng", chu, StringComparison.OrdinalIgnoreCase);
         }
 
+        [Theory]
+        [InlineData(540, 860, 810, 860, true)]   // vật liệu quyết định lực lớn nhất
+        [InlineData(380, 860, 570, 760, true)]   // 2 lần tải thiết kế quyết định
+        [InlineData(690, 860, 1040, 860, false)] // vật liệu không đủ
+        public void LucEp_TheoTcvn9394(double tai, double vatLieu, double min, double max, bool hopLe)
+        {
+            var e = new Core.QuyTac.LucEpCoc(tai, vatLieu);
+            Assert.Equal((min, max, hopLe), (e.NhoNhat, e.LonNhat, e.HopLe));
+        }
+
         [Fact]
         public void ChiLayWord_KhongDeLaiPdf()
         {

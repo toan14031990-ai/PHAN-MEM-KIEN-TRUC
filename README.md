@@ -663,10 +663,12 @@ nhaxuong thuyetminh <tep.json> --xuat <tên gốc> [--phan kt,kc,tc] [--chi-word
 ```
 
 Nút **Thuyết minh…** trên hộp thoại dùng cùng hàm (`XuatThuyetMinh`). Ba tập, mỗi tập một Word và một PDF cùng nội dung: `_THUYET-MINH-KIEN-TRUC`, `_THUYET-MINH-KET-CAU`,
-`_BIEN-PHAP-THI-CONG`. Kết cấu chạy lại phần thiết kế nên lâu hơn. Biện pháp thi công chỉ viết việc có trong tiến độ, nên ngày, máy, nhân công khớp tệp Excel, Project và video cùng ngày khởi công.
+`_BIEN-PHAP-THI-CONG`. Kết cấu chạy lại phần thiết kế nên lâu hơn. Biện pháp thi công chỉ viết việc có trong tiến độ.
+Xuất kèm tập kết cấu thì biện pháp theo mô hình đã thiết kế (khớp số cọc, tiết diện); xuất riêng thì theo phương án đang nhập, khớp tệp Excel, Project và video cùng ngày khởi công.
 
 * Danh mục văn bản, tiêu chuẩn và tình trạng tra cứu nằm ở `CauHinh/thuyet_minh.json`; mục ghi "Cần đối chiếu" phải kiểm tra trước khi nộp.
-* Phần mềm không có số liệu (chủ trương đầu tư, lực ép cọc nhỏ nhất và lớn nhất, nhân sự…) thì để ô trống cho kỹ sư điền.
+* Phần mềm không có số liệu (chủ trương đầu tư, nhân sự…) thì để ô trống cho kỹ sư điền.
+* Lực ép cọc nhỏ nhất, lớn nhất tính theo TCVN 9394:2012, 3.5 và 3.6 (`QuyTac/LucEpCoc.cs`): 1,5 và 2 lần tải thiết kế, không vượt sức chịu tải vật liệu cọc; thiết kế chốt lại sau khi ép thử.
 
 ### Video trình tự thi công (MP4)
 

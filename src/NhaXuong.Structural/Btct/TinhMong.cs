@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using NhaXuong.Core.MoHinh;
 using NhaXuong.Core.QuyTac;
 
 namespace NhaXuong.Structural.Btct
@@ -309,7 +310,7 @@ namespace NhaXuong.Structural.Btct
             var tt = BaoLoi(v.TinhToan);
             double d = coc.Canh / 1000, sC = coc.KhoangCachMin * d, e = coc.TamCocDenMepDai * d;
             var btCoc = ch.LayBeTong(coc.CapBeTong); var thCoc = ch.LayThep(coc.Thep);
-            double pvl = coc.Tron ? CocLyTam.SucChiuNen(coc.Canh) : (btCoc.Rb * d * d * 1e6 + thCoc.Rsc * coc.SoThanh * TinhTietDien.DienTich(coc.Phi)) / 1000;
+            double pvl = SucChiuVatLieu(coc, btCoc, thCoc);
             double rcd = Math.Min(coc.SucChiuTai, pvl);
             double keoVl = coc.Tron ? CocLyTam.SucChiuKeo(coc.Canh) : thCoc.Rs * coc.SoThanh * TinhTietDien.DienTich(coc.Phi) / 1000;
             double Nho(int n) => Math.Min(coc.SucChiuNho is double rk ? rk / (NenDat.GammaN * NenDat.GammaKNho(n)) : coc.TyLeSucKhangNho * coc.SucChiuTai, keoVl);
@@ -388,6 +389,18 @@ namespace NhaXuong.Structural.Btct
                 tm.CB("Lực ngang chỉ xét trong mặt phẳng khung; lực dọc nhà (giằng cột, gió đầu hồi lên cột hồi) và mối nối đầu cọc với đài do kỹ sư kiểm tra.");
             }
             return y <= coc.ChuyenViNgang && tyLe <= 1 && hMax <= cat && (!coDat || sz <= gh);
+        }
+
+        /// <summary>Sức chịu nén của cọc theo vật liệu, kN.</summary>
+        private static double SucChiuVatLieu(CocCh coc, BeTong bt, CotThep th) =>
+            coc.Tron ? CocLyTam.SucChiuNen(coc.Canh) : (bt.Rb * coc.Canh * coc.Canh + th.Rsc * coc.SoThanh * TinhTietDien.DienTich(coc.Phi)) / 1000;
+
+        /// <summary>Sức chịu nén theo vật liệu của loại cọc đang dùng, bê tông và cốt thép cọc vuông theo cấu hình.</summary>
+        public static double SucChiuVatLieu(CocKhaiBao coc, CauHinhBtct? cauHinh = null)
+        {
+            var ch = cauHinh ?? CauHinhBtct.MacDinh();
+            var c = new CocCh { Tron = coc.Tron, Canh = coc.Canh, CapBeTong = ch.Coc.CapBeTong, Thep = ch.Coc.Thep, SoThanh = ch.Coc.SoThanh, Phi = ch.Coc.Phi };
+            return SucChiuVatLieu(c, ch.LayBeTong(c.CapBeTong), ch.LayThep(c.Thep));
         }
 
         private static KetQuaMong? DanhGiaCoc(DauVaoMong v, CocCh coc, double l, double b, double h, int nl, int nb, double sC, double rcd, double rtd, double pvl, List<TaiMong> tt, BeTong bt, CotThep th, CauHinhBtct ch, bool ghi, CocChiuNgang? ngang = null, bool doiNgang = false)

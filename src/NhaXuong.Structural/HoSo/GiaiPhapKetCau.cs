@@ -64,6 +64,7 @@ namespace NhaXuong.Structural.HoSo
             t.Muc(2, "Giải pháp phần móng");
             t.Doan(ct.ChuTheoNha(MoTaMong(m)) + ".");
             if (CoCoc(m)) t.Doan($"Toàn nhà có {SoCoc(m)} {TenCoc(m)}, chiều dài {M(kc.CocDung.ChieuDai, "0.#")} m, sức chịu tải thiết kế {S(kc.CocDung.SucChiuTai, "0")} kN mỗi cọc. Phải nén tĩnh cọc thử trước khi thi công đại trà để xác nhận sức chịu tải và chiều dài cọc.");
+            if (CoCoc(m)) t.Doan(new LucEpCoc(kc.CocDung.SucChiuTai, Btct.TinhMong.SucChiuVatLieu(kc.CocDung)).DienGiai);
             if (kc.LoaiMong.Count > 0)
                 t.Bang(new[] { "Mã", "Loại", "Dài × rộng × cao (mm)", "Cọc mỗi đài", "Số móng", "Bê tông (m³)" },
                     kc.LoaiMong.Select(l => new[] { l.Ma, l.Loai switch { LoaiMongDinhVi.Coc => "đài cọc", LoaiMongDinhVi.Bang => "móng băng", _ => "móng đơn" }, $"{S(l.Bx)} × {S(l.By)} × {S(l.H)}", l.Coc.Count == 0 ? "–" : l.Coc.Count.ToString(), l.SoLuong.ToString(), S(l.TheTichBeTong * l.SoLuong, "0.0") }).ToList(),

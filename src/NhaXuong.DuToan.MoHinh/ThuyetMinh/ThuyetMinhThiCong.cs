@@ -13,7 +13,7 @@ namespace NhaXuong.DuToan.MoHinh.ThuyetMinh
     /// kích thước lấy từ mô hình. Chỉ in biện pháp của việc có trong công trình.</summary>
     public static class ThuyetMinhThiCong
     {
-        public static TaiLieu Tao(MoHinhDaDung m, KetQuaTienDo td, string ngay, CanCuThuyetMinh? canCu = null)
+        public static TaiLieu Tao(MoHinhDaDung m, KetQuaTienDo td, string ngay, CanCuThuyetMinh? canCu = null, double? sucChiuVatLieuCoc = null)
         {
             var t = Bia("THUYẾT MINH BIỆN PHÁP THI CÔNG", m, ngay, "BIỆN PHÁP THI CÔNG",
                 "Khối lượng, thời gian, máy và nhân lực trong tập này lấy từ mô hình và tiến độ của phần mềm. Số người, số máy là số dự kiến theo định mức. Nhà thầu rà soát theo năng lực thật, lập bản vẽ biện pháp và trình chủ đầu tư chấp thuận trước khi thi công.",
@@ -25,7 +25,7 @@ namespace NhaXuong.DuToan.MoHinh.ThuyetMinh
             ToChuc(t, m);
             TienDo(t, m, td);
             NguonLuc(t, td);
-            KyThuat(t, m, td);
+            KyThuat(t, m, td, sucChiuVatLieuCoc);
             ChatLuong(t, m, td);
             AnToan(t, m, td);
             t.Muc(1, "9. Phần nhà thầu bổ sung");
@@ -122,20 +122,23 @@ namespace NhaXuong.DuToan.MoHinh.ThuyetMinh
             t.Doan("Máy phải có hồ sơ kiểm định còn hạn, người vận hành có chứng chỉ phù hợp. Loại máy tương đương dùng được khi công suất và tầm với không thấp hơn.");
         }
 
-        /// <summary>Lực ép lớn nhất mà cỡ máy trong tiến độ (lấy từ tên máy, vd "Máy ép cọc 150T") còn đáp ứng được theo hệ số 1,4.</summary>
-        private static string CoMayEp(KetQuaTienDo td)
+        /// <summary>Máy ép phải đạt bao nhiêu; tên máy trong tiến độ có ghi tấn (vd "Máy ép cọc 150T") thì so luôn.</summary>
+        private static string CoMayEp(KetQuaTienDo td, LucEpCoc? ep)
         {
             var may = td.CongViec.First(v => v.Ma is "COC_EP" or "COC_LT").Ch.MayChinh?.Ten ?? "";
+            if (ep is not { HopLe: true }) return "Chọn máy theo lực ép lớn nhất do thiết kế ghi.";
+            string yc = $"Máy ép phải có sức ép ít nhất {S(LucEpCoc.HeSoMay)} × {S(ep.LonNhat)} = {S(ep.MayNhoNhat)} kN, đối trọng ít nhất {S(LucEpCoc.HeSoDoiTrong)} × {S(ep.LonNhat)} = {S(ep.DoiTrongNhoNhat)} kN.";
             var so = System.Text.RegularExpressions.Regex.Match(may, @"(\d+)T\b");
-            if (may != "" && !so.Success) return $"{DauHoa(may)} trong tiến độ là loại máy theo định mức. Chọn cỡ máy theo lực ép lớn nhất do thiết kế ghi.";
-            return so.Success ? $"{may} trong tiến độ là cỡ máy của định mức, chỉ dùng được khi lực ép lớn nhất không quá {S(double.Parse(so.Groups[1].Value) * 9.81 / 1.4, "0")} kN. Thiết kế yêu cầu lực ép lớn hơn thì phải đổi máy lớn hơn." : "";
+            if (!so.Success) return yc;
+            double co = double.Parse(so.Groups[1].Value) * 9.81;
+            return yc + $" {DauHoa(may)} trong tiến độ có sức ép khoảng {S(co, "0")} kN, " + (co >= ep.MayNhoNhat ? "đáp ứng được." : "KHÔNG đủ, phải đổi máy lớn hơn.");
         }
 
         private static string ChuDauThuong(string s) => char.ToLower(s[0]) + s.Substring(1);
         /// <summary>"Giàn giáo khung (bộ)", 60 → "60 bộ giàn giáo khung".</summary>
         private static string SoMay(string ten, int so) => ten.EndsWith(" (bộ)") ? $"{so} bộ {ChuDauThuong(ten.Substring(0, ten.Length - 5))}" : $"{so} {ChuDauThuong(ten)}";
 
-        private static void KyThuat(TaiLieu t, MoHinhDaDung m, KetQuaTienDo td)
+        private static void KyThuat(TaiLieu t, MoHinhDaDung m, KetQuaTienDo td, double? sucChiuVatLieuCoc)
         {
             t.Muc(1, "6. Biện pháp thi công các công việc chính");
             // Gom lại rồi in theo ngày bắt đầu, để thứ tự mục trùng trình tự của tiến độ.
@@ -160,22 +163,25 @@ namespace NhaXuong.DuToan.MoHinh.ThuyetMinh
             {
                 double d = CoCocMm(m);
                 bool lt = LaCocLyTam(m);
-                int doan = lt ? NhaXuong.Core.QuyTac.CocLyTam.SoDoan(d, kc.CocDung.ChieuDai) : 0;
+                // Cọc vuông cần bê tông, cốt thép cọc trong cấu hình kết cấu; nơi gọi không đưa vào thì để ô trống.
+                double? vl = sucChiuVatLieuCoc ?? (lt ? CocLyTam.SucChiuNen(d) : null);
+                var ep = vl is double pvl ? new LucEpCoc(kc.CocDung.SucChiuTai, pvl) : null;
+                int doan = lt ? CocLyTam.SoDoan(d, kc.CocDung.ChieuDai) : 0;
                 if (Co(td, "COC_EP", "COC_LT")) Phan("Ép cọc", new[] { "COC_EP", "COC_LT" }, new[]
                 {
                     $"Thử cọc trước: ép cọc thử tại vị trí thiết kế chỉ định, nén tĩnh theo TCVN 9393:2012. Kết quả đạt thì mới chốt chiều dài {TenCoc(m)} và cho sản xuất, ép đại trà.",
                     "Nhận cọc tại công trường: kiểm tra chứng chỉ, kích thước, " + (lt ? "chiều dày thành, " : "") + "vết nứt, " + (lt ? "mặt bích đầu cọc" : "bản mã đầu cọc") + ". Kê cọc đúng điểm kê, xếp chồng theo hướng dẫn của nhà sản xuất.",
-                    "Chuẩn bị máy: sức ép của máy ít nhất 1,4 lần lực ép lớn nhất của thiết kế, đối trọng ít nhất 1,1 lần lực ép lớn nhất. Đồng hồ và kích có kiểm định còn hạn. Chạy thử máy ở 10 đến 15% tải trước khi ép.",
-                    CoMayEp(td),
+                    "Chuẩn bị máy: đồng hồ và kích có kiểm định còn hạn. Chạy thử máy ở 10 đến 15% tải trước khi ép.",
+                    CoMayEp(td, ep),
                     "Định vị tim cọc từ lưới trục, gửi mốc ra ngoài. Ép từ giữa ra ngoài hoặc từ phía gần công trình hiện hữu ra xa để giảm chèn đất.",
                     "Dựng đoạn mũi thẳng đứng theo hai phương. Tâm mũi cọc lệch vị trí không quá 10 mm. Lúc đầu ép chậm, không quá 1 cm/s.",
-                    lt && doan < 2 ? "" : (doan > 1 ? $"Mỗi cọc ghép {doan} đoạn. " : "") + "Nối đoạn: hai mặt bích sạch, trục hai đoạn thẳng nhau, giữ lực ép 10 đến 15% khi hàn. Hàn đủ chu vi, chờ mối hàn nguội rồi ép tiếp với tốc độ không quá 2 cm/s.",
+                    lt && doan < 2 ? "" : (doan > 1 ? $"Mỗi cọc ghép {doan} đoạn. " : "") + "Nối đoạn: hai mặt bích sạch, trục hai đoạn thẳng nhau, ép giữ 10 đến 15% tải trọng thiết kế khi hàn. Hàn đủ chu vi, chờ mối hàn nguội rồi ép tiếp với tốc độ không quá 2 cm/s.",
                     $"Dừng ép khi chiều dài cọc nằm trong khoảng thiết kế và lực ép cuối nằm giữa mức nhỏ nhất và lớn nhất, giữ trên đoạn cuối dài ít nhất 3 lần cạnh hoặc đường kính cọc ({S(3 * d)} mm) với tốc độ không quá 1 cm/s.",
                     "Gặp cọc nghiêng, nứt, lực tăng đột ngột hoặc xuống quá nhanh thì dừng ép, báo giám sát và thiết kế xử lý.",
                 }.Where(x => x != ""), new[]
                 {
                     "Ghi nhật ký từng cọc: lực ép theo từng mét, khi đạt lực nhỏ nhất thì ghi theo từng 20 cm.",
-                    $"Lực ép nhỏ nhất và lớn nhất: thiết kế ghi {OTrong}. Sức chịu tải thiết kế của cọc {S(kc.CocDung.SucChiuTai, "0")} kN.",
+                    (ep?.DienGiai ?? $"Lực ép nhỏ nhất và lớn nhất: thiết kế ghi {OTrong}.") + $" Sức chịu tải thiết kế của cọc {S(kc.CocDung.SucChiuTai, "0")} kN.",
                     "Sai lệch vị trí đầu cọc theo bảng dung sai của TCVN 9394:2012. Lập bản vẽ hoàn công cọc trước khi làm đài.",
                 });
             }

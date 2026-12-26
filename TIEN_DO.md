@@ -5,7 +5,7 @@
 - Nút **Thuyết minh…** và lệnh `nhaxuong thuyetminh`: ba tập kiến trúc, kết cấu, biện pháp thi công; Word và PDF cùng nội dung. Dùng cho nhà xưởng và nhà văn phòng.
 - Kiến trúc: `Core/ThuyetMinh/ThuyetMinhKienTruc.cs`. Kết cấu: thêm căn cứ và giải pháp (`HoSo/GiaiPhapKetCau.cs`) trước phần tính có sẵn. Biện pháp: `DuToan.MoHinh/ThuyetMinh/ThuyetMinhThiCong.cs`, lấy ngày, máy, người từ tiến độ.
 - Bỏ chữ "sơ bộ" và tên mốc phát triển trong thuyết minh; ghi "tính theo địa chất và thông số đã nhập", vẫn nêu nguồn địa chất.
-- Tiêu chuẩn tra trên mạng 26/12/2026, chưa so bản in. Chưa có: lực ép cọc nhỏ nhất, lớn nhất; hình vẽ trong thuyết minh; tính toán giàn giáo, cẩu lắp, cấp điện nước thi công.
+- Tiêu chuẩn tra trên mạng 26/12/2026, chưa so bản in. Lực ép cọc theo TCVN 9394:2012 (`LucEpCoc.cs`), lấy cận dưới. Chưa có: hình vẽ trong thuyết minh; tính toán giàn giáo, cẩu lắp, cấp điện nước thi công.
 
 ## Nhập khảo sát địa chất (26/12/2026)
 
