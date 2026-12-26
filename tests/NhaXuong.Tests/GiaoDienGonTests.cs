@@ -33,7 +33,7 @@ namespace NhaXuong.Tests
             var dayDu = nhan.Trang.SelectMany(t => t.Nhom).Select(n => n.DuongDan).ToList();
             foreach (var dd in o)
             {
-                Assert.True(goc.Tim(dd)?.LaODon, dd);
+                if (dd != "cauTruc") Assert.True(goc.Tim(dd)?.LaODon, dd); // cầu trục có ô riêng (CauTrucCoBan)
                 Assert.Contains(dd.Split('.')[0], dayDu);
             }
         }

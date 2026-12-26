@@ -79,6 +79,7 @@ namespace NhaXuong.GiaoDien
 
         private int ThemDongGon(TableLayoutPanel bang, int h, DongGon dong, NutTruong goc, bool to, Color mau)
         {
+            if (dong.O.Contains(DuongCauTruc)) return ThemOCauTruc(bang, h, mau);
             var hang = new FlowLayoutPanel { AutoSize = true, WrapContents = false, Margin = new Padding(0) };
             NutTruong? dau = null;
             string tenDau = "", donVi = "";
@@ -249,6 +250,7 @@ namespace NhaXuong.GiaoDien
                 string? co = m == null ? null : KichThuocCoBan.CuaDangDung(m, kv.Key);
                 kv.Value.Text = m == null ? "mm" : co == null ? "mm (nhà này chưa có)" : $"mm (đang: {co})";
             }
+            HienOCauTruc();
             if (_phanKhac == null) return;
             var khac = KichThuocCoBan.PhanKhongHien(_pa.CongTrinh);
             _phanKhac.Text = khac.Count == 0 ? "" : "Phương án còn có: " + string.Join(", ", khac) + ". Sửa ở \"Thông số đầy đủ\".";

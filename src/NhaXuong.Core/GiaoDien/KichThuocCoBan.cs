@@ -124,7 +124,6 @@ namespace NhaXuong.Core.GiaoDien
         {
             var ds = new List<string>();
             var k = ct.KhoiNha; var kt = ct.KienTruc;
-            if (ct.CauTruc.Count > 0) ds.Add("cầu trục " + string.Join(", ", ct.CauTruc.Select(c => c.SucNang.ToString("0.##", CultureInfo.InvariantCulture) + " T").Distinct()));
             if (ct.KhoiVanPhong != null) ds.Add($"văn phòng {ct.KhoiVanPhong.SoTang} tầng");
             if (k.TrucPhu.Count > 0) ds.Add($"{k.TrucPhu.Count} trục phụ");
             if (k.LaNhieuTang && k.NhieuTang!.LoiLenCao?.DocXe == true) ds.Add("dốc xe lên tầng");
