@@ -166,7 +166,7 @@ namespace NhaXuong.Drawing.HoSo
             // 1. Ghi chú chung: các đoạn đánh số.
             double wGc = Math.Min(230, rongToiDa);
             var cotGc = new[] { new CotBang(10, true), new CotBang(wGc - 10) };
-            var noiDung = _ch.GhiChuChung.NoiDung.ToList();
+            var noiDung = _ch.GhiChuChung.NoiDung.Select(_m.CongTrinh.ChuTheoNha).ToList();
             if (noiDung.Count > 0 && Core.RaSoat.GhiChuPhongChay.Dong(_m.CongTrinh) is { } pccc) noiDung.Insert(noiDung.Count - 1, pccc);
             var hangGc = noiDung.Select((s, i) => new[] { (i + 1).ToString(CultureInfo.InvariantCulture), s }).ToList();
             if (hangGc.Count > 0)
@@ -238,7 +238,7 @@ namespace NhaXuong.Drawing.HoSo
                 var ong = mai.Ong;
                 if (ong.Count > 0) ds.Add(new[] { "Ống thoát nước mưa", string.Join("; ", ong.GroupBy(o => o.DuongKinh).Select(gr => $"{gr.Count()} ống D{gr.Key:0}")) });
             }
-            if (mai.LopNen.Count > 0) ds.Add(new[] { "Nền nhà xưởng", string.Join("; ", mai.LopNen) });
+            if (mai.LopNen.Count > 0) ds.Add(new[] { _m.CongTrinh.ChuTheoNha("Nền nhà xưởng"), string.Join("; ", mai.LopNen) });
             foreach (var g in kt.ThongKeCua.GroupBy(n => n.VatLieu).Where(g => g.Key != ""))
                 ds.Add(new[] { "Cửa " + string.Join(", ", g.Select(n => n.Ma)), g.Key });
             foreach (var g in kt.CauThang.GroupBy(c => c.Ma))

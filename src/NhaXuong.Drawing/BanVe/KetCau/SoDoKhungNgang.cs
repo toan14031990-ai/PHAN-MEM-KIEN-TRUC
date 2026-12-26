@@ -58,7 +58,7 @@ namespace NhaXuong.Drawing.BanVe.KetCau
         }
 
         /// <summary>Nóc gió khung này đỡ (nóc gió có thể chỉ chạy một đoạn nhà).</summary>
-        private List<CuaTroiDinhVi> NocGio(KhungNgangKc k) => Mai.CuaTroi.Where(c => c.Loai == LoaiThongGioMai.NocGio && k.X >= c.X0 - 1000 && k.X <= c.X1 + 1000).ToList();
+        private List<CuaTroiDinhVi> NocGio(KhungNgangKc k) => Mai.CuaTroi.Where(c => c.Loai == LoaiThongGioMai.NocGio && c.CoKhung(k.X)).ToList();
 
         private double DinhCaoNhat(KhungNgangKc k) => Math.Max(Mai.DinhMai, Math.Max(Mai.ChanMai?.ZDinh ?? 0, NocGio(k).Select(c => c.ZDinh).DefaultIfEmpty(0).Max()));
 
@@ -315,7 +315,10 @@ namespace NhaXuong.Drawing.BanVe.KetCau
                 foreach (var n in k.Nut)
                 {
                     Cham("KC-SODO", n.Y, n.Z, 0.5 * hh.TyLe);
-                    Chu(n.So.ToString(), n.Y - 1.2 * hh.TyLe, n.Z + 1.2 * hh.TyLe, 1.8, CanLe.PhaiDuoi, kieu: "NX_TIEUDE");
+                    // Nhịp bên trái hẹp thì số nút sang phải, không đè mã dầm sàn của nhịp đó
+                    bool nhipHep = k.Thanh.Any(t => t.Loai == LoaiThanhKhung.DamSan && t.NutCuoi == n.So && Math.Abs(n.Y - k.TimNut(t.NutDau).Y) / hh.TyLe < 14);
+                    double ngang = (nhipHep ? 1.2 : -1.2) * hh.TyLe;
+                    Chu(n.So.ToString(), n.Y + ngang, n.Z + 1.2 * hh.TyLe, 1.8, nhipHep ? CanLe.TraiDuoi : CanLe.PhaiDuoi, kieu: "NX_TIEUDE");
                     if (n.Goi == LienKetGoi.Ngam)
                     {
                         double w = 2.5 * hh.TyLe;

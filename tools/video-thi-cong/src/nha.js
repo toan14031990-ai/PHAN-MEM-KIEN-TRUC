@@ -110,12 +110,12 @@ export async function dungNha(r, C) {
   const btct = C.btct,
     keo = vat.find((v) => v.nhan === 'Kèo, dầm mái'),
     keoThep = !keo || !/bê tông/i.test(C.vatLieu[keo.hinh[0][0]].ten);
-  const coc = vat.filter((v) => v.nhan === 'Cọc').map((v) => v.h.getCenter(new T.Vector3()));
+  const coc = vat.filter((v) => v.nhan === 'Cọc').map(({ h }) => ({ x: (h.min.x + h.max.x) / 2, z: (h.min.z + h.max.z) / 2, dinh: h.max.y, dai: h.max.y - h.min.y, canh: h.max.x - h.min.x }));
   const L = lapLich({
     btct,
     keoThep,
     soTang: matSan.length + 1,
-    coc: coc.length > 0,
+    coc: coc.length ? `Ép ${coc.length} cọc ${Math.round(coc[0].canh * 1000)}×${Math.round(coc[0].canh * 1000)}` : '',
     vanPhong: !matSan.length && vat.some((v) => v.nhan === 'Sàn'),
     coMua: C.coMua,
     tienDo: C.tienDo,

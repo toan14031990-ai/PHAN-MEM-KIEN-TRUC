@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.Linq;
 using NhaXuong.Core.MoHinh;
 
@@ -122,13 +123,24 @@ namespace NhaXuong.Core.QuyTac
                 int soBuong = 0;
                 if (D >= 2400)
                 {
-                    soBuong = Math.Max(1, Math.Min(6, (int)Math.Floor(W / 950)));
-                    double bw = W / soBuong, dTruoc = D - sauBuong;
+                    double dTruoc = D - sauBuong;
+                    var buong = _ct.LaNhaVanPhong ? BuongXiTranhCot(P, W, dTruoc, D) : null;
+                    soBuong = buong?.Count ?? Math.Max(1, Math.Min(6, (int)Math.Floor(W / 950)));
                     for (int k = 0; k < soBuong; k++)
                     {
-                        double a = k * bw, b = a + bw;
+                        double bw = W / soBuong, a = k * bw, b = a + bw;
+                        if (buong != null)
+                        {
+                            (a, b) = buong[k];
+                            bw = b - a;
+                            // Khe chứa cột (hoặc phần thừa sát tường) che bằng vách trước, có vách khép ở mép buồng.
+                            double truoc = k == 0 ? 0 : buong[k - 1].B;
+                            Vach(P(truoc, dTruoc), P(a, dTruoc));
+                            if (a - truoc > 50 && k > 0) Vach(P(truoc, dTruoc), P(truoc, D));
+                            if (k == soBuong - 1) { Vach(P(b, dTruoc), P(W, dTruoc)); if (W - b > 50) Vach(P(b, dTruoc), P(b, D)); }
+                        }
                         TB(LoaiThietBiVs.XiBet, P((a + b) / 2, D), n * -1);
-                        if (k > 0) Vach(P(a, dTruoc), P(a, D));
+                        if (k > 0 || a > 50) Vach(P(a, dTruoc), P(a, D));
                         double rc = Math.Min(600, bw - 150), t0 = a + (bw - rc) / 2;
                         Vach(P(a, dTruoc), P(t0, dTruoc));
                         Vach(P(t0 + rc, dTruoc), P(b, dTruoc));
@@ -148,7 +160,7 @@ namespace NhaXuong.Core.QuyTac
                 double dTiep = d0;
                 if (coLavabo) { TB(LoaiThietBiVs.Lavabo, P(W, d0 + 475), t * -1, 950); dTiep = d0 + 950; }
                 if (nam && W - 300 >= 800)
-                    for (double dc = dTiep + 449; dc + 230 <= Lw - 300; dc += BuocTieu)
+                    for (double dc = dTiep + 449; dc + 230 <= Lw - 300 && (!_ct.LaNhaVanPhong || dc < dTiep + 449 + 3.5 * BuocTieu); dc += BuocTieu) // phòng văn phòng sâu: tối đa 4 chậu tiểu
                     {
                         TB(LoaiThietBiVs.TieuNam, P(W, dc), t * -1);
                         if (dc == dTiep + 449) ChanTieu(P(W, dc - BuocTieu / 2), t * -1);
@@ -158,6 +170,34 @@ namespace NhaXuong.Core.QuyTac
                     TB(LoaiThietBiVs.ChauGiat, P(W, dTiep + 85 + 265), t * -1);
                 if (Lw > 1000) TB(LoaiThietBiVs.PheuThu, P(PheuCachTuong, Lw - PheuCachTuong), n);
             }
+        }
+
+        /// <summary>Chia dãy buồng xí [0, W] thành các buồng không vướng cột đứng trong dải sâu [d0, d1]; đoạn giữa hai cột hẹp hơn 850 mm thì bỏ trống.</summary>
+        private List<(double A, double B)>? BuongXiTranhCot(Func<double, double, Diem2> p, double w, double d0, double d1)
+        {
+            const double RongItNhat = 850, RongNhieuNhat = 1200;
+            Diem2 g0 = p(0, d0), g1 = p(w, d1), t = (p(w, 0) - p(0, 0)) * (1 / w);
+            double xa = Math.Min(g0.X, g1.X), xb = Math.Max(g0.X, g1.X), ya = Math.Min(g0.Y, g1.Y), yb = Math.Max(g0.Y, g1.Y);
+            var chan = _cot.Where(q => q.X + q.KichThuocX / 2 > xa + 1 && q.X - q.KichThuocX / 2 < xb - 1 && q.Y + q.KichThuocY / 2 > ya + 1 && q.Y - q.KichThuocY / 2 < yb - 1)
+                .Select(q => { double c = (new Diem2(q.X, q.Y) - p(0, 0)).Nhan(t), n = Math.Abs(t.X) > 0.5 ? q.KichThuocX / 2 : q.KichThuocY / 2; return (A: c - n, B: c + n); })
+                .OrderBy(c => c.A).ToList();
+            if (chan.Count == 0) return null;
+            var kq = new List<(double, double)>();
+            double u = 0;
+            foreach (var c in chan.Append((A: w, B: w)))
+            {
+                double dai = c.A - u;
+                int n = (int)Math.Floor(dai / RongItNhat);
+                if (n > 0)
+                {
+                    double b = Math.Min(RongNhieuNhat, dai / n);
+                    // Phần thừa dồn về phía cột để buồng đầu và cuối dãy sát tường
+                    double tu = c.B < w ? u : c.A - n * b;
+                    for (int i = 0; i < n; i++) kq.Add((tu + i * b, tu + (i + 1) * b));
+                }
+                u = Math.Max(u, c.B);
+            }
+            return kq.Count > 0 ? kq : null;
         }
 
         private static double KhoangDenBien(Diem2 p, double x0, double y0, double x1, double y1) =>

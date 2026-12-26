@@ -79,7 +79,7 @@ Tuỳ chọn: --thu-vien <tep.json>  thư viện mẫu của công ty thay cho m
             var doc = DocMoTa.Doc(moTa);
             Console.WriteLine($"MÔ TẢ: {moTa.Trim()}\n\nĐÃ HIỂU:");
             if (doc.DaHieu.Count == 0) Console.WriteLine("  (không nhận ra thông số nào)");
-            var nhan = new ThongSoNhanh().DanhSachO().ToDictionary(x => x.Khoa, x => x.Nhan);
+            var nhan = doc.ThongSo.DanhSachO().ToDictionary(x => x.Khoa, x => x.Nhan);
             foreach (var d in doc.DaHieu) Console.WriteLine($"  {Nhan(nhan, d.Khoa),-30} {d.GiaTri,-22} ← \"{d.DoanVan}\"");
             InThongBao(doc.ThongBao, "");
             Console.WriteLine();

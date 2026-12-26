@@ -14,6 +14,15 @@
 - Nền mẫu, cọc 300×300 (bản 2014 → bản mới): Thuận Thành 24,5 m, 850 → 690 kN; Yên Phong 13,5 m, 440 → 480 kN; Đình Vũ 25,5 m, 710 → 450 kN.
 - Chưa trừ ma sát âm.
 
+
+## Nhà văn phòng đứng riêng (26/12/2026)
+
+- Loại nhà mới, chọn bằng nút **NHÀ VĂN PHÒNG**, hai mẫu `VP3T-16x30`, `VP4T-16x42` hoặc câu mô tả "nhà văn phòng 4 tầng 16x42m". Khung BTCT toàn khối, 2 tầng trở lên.
+- Tự chia: hành lang giữa (nhà hẹp thì hành lang bên), phòng hai bên theo tầng, hai buồng thang kín ở hai đầu, WC nam nữ, cửa. Mã: `BoTriKienTruc.NhaVanPhong.cs`, khai báo ở `NhaVanPhong.cs`.
+- Sảnh lễ tân tầng 1 mặc định 2 gian, có bàn lễ tân (mặt bằng, khối lượng, SketchUp); ô `nhaVanPhong.soGianSanh` để tăng giảm. Bàn chưa có mã trong bảng giá, chưa đưa sang Revit và IFC.
+- Kết cấu tính thêm tường xây trên dầm, dầm mép lỗ thang; khối lượng, dự toán, tiến độ đổi chữ theo loại nhà.
+- Nhà xưởng không đổi: so 4 công trình trước và sau khi sửa, bản vẽ kiến trúc và kết cấu giống nhau.
+- Chưa có: mái bằng, thang máy, tự chia khe nhiệt cho nhà dài quá 30 m (chỉ cảnh báo), cầu thang trong IFC.
 ## Lưới trục nét đứt, bản in có màu (26/12/2026)
 
 - Lưới trục và nét khuất đứt rõ ở tab Model, trên layout và trong khung xem trước: mỗi đối tượng mang tỷ lệ nét của hình chứa nó, không phụ thuộc LTSCALE (`IBeMatVe.TyLeNet`); layout đặt PSLTSCALE = 0. Bản vẽ cũ có layer lưới trục nét liền thì giữ layer, gán kiểu nét cho đối tượng.
@@ -24,6 +33,7 @@
 ## Tự quay video thi công (26/12/2026)
 
 - Nút **Video thi công…** và lệnh `nhaxuong video`: từ phương án đang nhập và tiến độ, tự dựng cảnh thi công có máy móc, cẩu, dàn giáo, thợ, quay trong Chrome rồi lưu MP4.
+- Nhà dùng móng cọc: video mở đầu bằng xe chở cọc, cẩu bốc xuống bãi, máy ép robot cẩu cọc, ép, hàn nối đoạn; đào móng xong thì đập đầu cọc rồi mới đổ đài. Số cọc, cỡ cọc lấy từ mô hình, ngày lấy từ tiến độ. Nhà móng đơn bỏ qua đoạn này.
 - Trên hình có ngày tháng, số ngày còn lại đếm lùi, thời tiết nắng mưa (minh hoạ, tiến độ chưa tính ngày mưa). Cửa sổ theo dõi trong phần mềm hiện đã quay bao lâu, còn khoảng bao lâu.
 - Có công trình lân cận tượng trưng quanh khu đất, tắt được; mô hình xuất SketchUp chưa có.
 - Chrome dựng hình bằng three.js, mã hoá bằng bộ mã hoá có sẵn (H.264, máy không có thì VP9), gửi tệp về phần mềm qua 127.0.0.1. Không cài thêm gì.
@@ -1263,6 +1273,9 @@ Lệnh mới `nhaxuong revit`. 712/712 test đạt. Chi tiết, mục còn mở:
 - Hình lấy ở một chỗ (`Core/QuyTac/HinhNocGio.cs`), dùng cho mặt cắt, mặt đứng, tờ sơ đồ khung KC và SketchUp.
 - Trang gọn có ô "Nóc gió trên đỉnh mái: Có / Không". Mẫu trong thư viện và nhà dựng nhanh mặc định có; tệp cũ giữ nguyên lựa chọn đã lưu.
   Tệp cũ chỉ ghi `khoiNha.cuaTroi: true` (không ghi loại) nay ra nóc gió; muốn lá chớp như trước thì chọn loại `CuaTroi`.
+- Nóc gió dừng cách trục đầu hồi 1500 mỗi đầu (`nocGioCachDauHoi` trong `kien_truc.json`, sửa từng nhà ở ô "Nóc gió cách đầu hồi", 0 = chạy sát đầu hồi). Đầu nào khai trục thì theo trục. Tệp cũ mở lại cũng theo mặc định này.
+  Đầu nóc gió không trùng kèo thì có khung đầu đứng trên hai dầm phụ H150x150x7x10 (gió mạnh hoặc bước khung trên 7,5 m: H200x200x8x12) gác giữa hai kèo, chi tiết 14, có kiểm tra bền.
+  Khi giải khung ngang, cả hai kèo đỡ dầm phụ đều tính nóc gió trên trọn dải tải của mình.
 - Tải trọng và sơ đồ tính dùng đúng vị trí trụ; dự toán tính tôn mái nóc, diềm, tôn chân.
 - Thép: bản mẫu vẽ I160 nhưng cỡ này ít bán sẵn, dùng I150x75x5x7; gió mạnh hoặc bước khung lớn tự lên H148x100x6x9 (`ThepNocGio.Chon`). Xà gồ C180 đỡ tôn: cánh 50 / 65 / 75, dày 2 / 2,5 / 3 theo gió và nhịp. Nhà khung BTCT có nóc gió: xà gồ mái cũng được chọn theo tải như nhà khung thép.
 - Kiểm tra bền theo tải công trình (`ThietKeNocGio.cs`): trụ, kèo nóc, đoạn treo, bu lông, bản thép, đường hàn, góc trụ, xà gồ, giằng dọc; ghi vào thuyết minh thép hoặc BTCT, không đủ thì báo KHÔNG ĐẠT.
@@ -1379,4 +1392,5 @@ Yêu cầu: chuyển sang Revit mà giữ nguyên thuộc tính, không đi qua 
 - Mặt cắt ngang qua buồng thang trước bỏ cột nằm sau vách thang nên đầu kèo treo lơ lửng; nay vẽ đủ cột, bản đế, ngắt sau vế thang và chiếu nghỉ.
 - Mặt đứng (và cửa nhìn thấy trên mặt cắt) có nền màu vật liệu: tấm tường hai màu, kính, ốp, viền, chân tường, mái, cửa cuốn, biển tên. Màu người dùng ghi được ưu tiên,
   mảng rộng pha nhạt để chữ đè lên vẫn đọc được. Bảng màu ở `CauHinh/MauMatNgoai.cs`.
-- Nền màu nằm ở lớp riêng `KT-MD-MAU` (tệp CAD: `9.DTC-MAU-VAT-LIEU`), tắt lớp là về nét trơn. Chọn in đen trắng thì không vẽ nền màu. Nhập CAD đã sửa bỏ qua lớp này.
+- Nền màu nằm ở lớp riêng `KT-MD-MAU` (tệp CAD: `9.DTC-MAU-VAT-LIEU`), tắt lớp là về nét trơn. Mặt bằng tô nhạt nền phòng theo loại (làm việc, sảnh, họp, vệ sinh, thang, ram…) ở lớp `KT-MB-MAU`
+  (tệp CAD: `9.DTC-MAU-PHONG`); nền xưởng để trống vì mảng quá rộng, chói trên nền đen của AutoCAD. Chọn in đen trắng thì không vẽ nền màu. Nhập CAD đã sửa bỏ qua hai lớp này.

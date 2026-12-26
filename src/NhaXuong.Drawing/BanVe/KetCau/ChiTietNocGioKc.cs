@@ -23,7 +23,7 @@ namespace NhaXuong.Drawing.BanVe.KetCau
         public static bool CanLap(MoHinhKetCau kc) => kc.NocGio.Any(n => n.X.Count > 0);
         protected override string TieuDeTo => TenBanVe;
 
-        private static readonly int[] TlKhung = { 15, 20, 25, 30, 40 }, TlChiTiet = { 2, 5, 5, 10, 10 };
+        private static readonly int[] TlKhung = { 15, 20, 25, 30, 40 }, TlChiTiet = { 2, 5, 5, 10, 10 }, TlDau = { 25, 30, 40, 50, 50 };
         protected override int SoMuc => TlKhung.Length;
         private bool Thep => KC.VatLieuKhung == VatLieuKc.Thep;
         private MoHinhMai Mai => _m.KienTruc.Mai;
@@ -37,7 +37,7 @@ namespace NhaXuong.Drawing.BanVe.KetCau
         protected override List<Hinh> TaoHinh(int muc)
         {
             int a = TlKhung[muc], b = TlChiTiet[muc];
-            return new List<Hinh> { OKhung(a), OChanTru(b), OBanDe(b), ODinh(b), OBich(b), OXaGoDo(b), OGoc(b), OGiang(a) };
+            return new List<Hinh> { OKhung(a), OChanTru(b), OBanDe(b), ODinh(b), OBich(b), OXaGoDo(b), OGoc(b), OGiang(a) }.Concat(_n.XDau.Count > 0 ? new[] { ODauNocGio(TlDau[muc]) } : Array.Empty<Hinh>()).ToList();
         }
 
         // ─────────── khung nóc gió ───────────
@@ -313,6 +313,43 @@ namespace NhaXuong.Drawing.BanVe.KetCau
             return h;
         }
 
+        // ─────────── 14. khung đầu trên dầm phụ: nhìn vuông góc mặt phẳng trụ ───────────
+        private Hinh ODauNocGio(int tl)
+        {
+            var d = _n.DamPhu[0]; var tru = _n.Thanh.First(x => x.Phan == PhanNocGio.Tru && x.Ben > 0);
+            double L = d.X1 - d.X0, x = _n.XDau.First(v => v > d.X0 && v < d.X1) - d.X0, dau = (_n.ViTri.X0 > d.X0 ? _n.ViTri.X0 : _n.ViTri.X1) - d.X0;
+            int trong = dau < x ? 1 : -1;
+            double H = Ng.H, cao = tru.Dai + HinhNocGio.DayBanDe, b = Ng.B / 2, hd = d.TietDien.H, hk = Math.Min(KC.Keo.H, hd + 250), bk = KC.Keo.B / 2, xa = trong > 0 ? L + 250 : -250;
+            var h = OHinh("CHI TIẾT 14 – ĐẦU NÓC GIÓ", tl, -250, -hk, L + 250, cao + H, 1, 2);
+            h.Ve = hh =>
+            {
+                foreach (double u in new[] { 0, L })
+                {
+                    ChuNhat("KC-KEO", u - bk, -hk, u + bk, 0);
+                    if (Thep) { Duong("KC-KEO", u - bk, -KC.Keo.Tf, u + bk, -KC.Keo.Tf); foreach (int s in new[] { -1, 1 }) Duong("KC-KEO", u + s * KC.Keo.Tw / 2, -hk, u + s * KC.Keo.Tw / 2, -KC.Keo.Tf); }
+                }
+                double g = Thep ? KC.Keo.Tw / 2 + 10 : bk;
+                ChuNhat("KC-KEO", g, -hd, L - g, 0); Duong("KC-KEO", g, -d.TietDien.Tf, L - g, -d.TietDien.Tf); Duong("KC-KEO", g, -hd + d.TietDien.Tf, L - g, -hd + d.TietDien.Tf);
+                foreach (var u in new[] { x, trong > 0 ? L : 0 })
+                {
+                    ChuNhat("KC-KEO", u - b, HinhNocGio.DayBanDe, u + b, cao); ChuNhat("KC-BANMA", u - LK.RongBanDe / 2, 0, u + LK.RongBanDe / 2, HinhNocGio.DayBanDe);
+                    Duong(LopTim, u, -hd - 40, u, cao + H + 40);
+                }
+                ChuNhat("KC-BANMA", x - LK.DaySuonDam / 2, -hd + d.TietDien.Tf, x + LK.DaySuonDam / 2, -d.TietDien.Tf);
+                ChuNhat("KC-KEO", Math.Min(x, trong > 0 ? L : 0) - b, cao, Math.Max(x, trong > 0 ? L : 0) + b, cao + H);
+                Duong("KC-CHITIET", dau, 40, dau, cao + H);
+                GhiChu($"Khung đầu nóc gió {_n.Khung.Ten}", x + b, cao * 0.7);
+                GhiChu("Tôn bịt đầu", dau, cao * 0.45);
+                GhiChu($"Dầm phụ {d.TietDien.Ten} dưới mỗi trụ, mặt trên ngang mặt kèo", L * 0.6, -hd / 2);
+                GhiChu($"Sườn {_n.BanThep.First(q => q.Ten.StartsWith("Sườn dầm phụ")).QuyCach} hai bên bụng; {LK.BuLongChanTru}{_n.BuLong.First(q => q.Ten.StartsWith("Chân trụ – dầm phụ")).QuyCach}", x + LK.DaySuonDam / 2, -hd * 0.7);
+                GhiChu(Thep ? $"Đầu dầm: {_n.BanThep.First(q => q.Ten.StartsWith("Bản mã đầu")).QuyCach} hàn bụng kèo, {LK.BuLongDauDam}{_n.BuLong.Last().QuyCach}" : $"Đầu dầm: {_n.BanThep.First(q => q.Ten.StartsWith("Bản đầu dầm")).QuyCach}, {LK.BuLongDauDamBt} bu lông hoá chất M{LK.DBuLong:0}", L - g - 20, -hd * 0.35);
+                GhiChu(Thep ? $"Kèo chính {KC.Keo.Ten}" : $"Dầm mái BTCT {KC.Keo.Ten}", L + bk, -hk * 0.8);
+                GhiChuPhai();
+                KtDuoi(new[] { 0, x, L }); KtDuoi(new[] { 0, L }, 1);
+            };
+            return h;
+        }
+
         protected override List<BangChuanBi> ChuanBiBang()
         {
             var hang = new List<string[]> { new[] { "TÊN", "QUY CÁCH", "SL", "L (mm)", "kg" } };
@@ -323,8 +360,8 @@ namespace NhaXuong.Drawing.BanVe.KetCau
                 var t = _n.Thanh.Where(x => x.Phan == p).ToList();
                 T(ten, _n.Khung.Ten, t.Count, So(t[0].Dai, "0"), t.Sum(x => Math.Round(x.Dai)) / 1000 * _n.Khung.KgM);
             }
-            foreach (var b in _n.BanThep.Where(b => b.SoMotKhung > 0)) T(b.Ten, b.QuyCach, b.SoMotKhung, "", b.SoMotKhung * b.Kg);
-            foreach (var b in _n.BuLong) T("Bu lông " + char.ToLowerInvariant(b.Ten[0]) + b.Ten.Substring(1), b.QuyCach, b.SoMotKhung, "", b.SoMotKhung * b.Dai / 1000 * BuLongKc.KgM(b.D));
+            foreach (var b in _n.BanThep.Where(b => b.SoMotKhung > 0 && b.Khung != KhungNocGio.KhungDau)) T(b.Ten, b.QuyCach, b.SoMotKhung, "", b.SoMotKhung * b.Kg);
+            foreach (var b in _n.BuLong.Where(b => b.Khung != KhungNocGio.KhungDau)) T("Bu lông " + char.ToLowerInvariant(b.Ten[0]) + b.Ten.Substring(1), b.QuyCach, b.SoMotKhung, "", b.SoMotKhung * b.Dai / 1000 * BuLongKc.KgM(b.D));
             hang.Add(new[] { "TỔNG MỘT KHUNG", "", "", "", So(tong, "0.0") });
             int soKhung = KC.NocGio.Sum(n => n.X.Count);
             string to = _toLienKet.Contains("KC-") ? _toLienKet.Substring(_toLienKet.LastIndexOf("KC-", StringComparison.Ordinal)) : _toLienKet;
@@ -335,7 +372,7 @@ namespace NhaXuong.Drawing.BanVe.KetCau
                 {
                     "Hình dạng theo bản vẽ mẫu khung K3.",
                     "Thép hình, liên kết, giằng dọc: kiểm tra bền trong thuyết minh tính toán.",
-                    $"Số khung nóc gió: {soKhung}.",
+                    $"Số khung nóc gió: {soKhung}" + (_n.XDau.Count > 0 ? $", trong đó {KC.NocGio.Sum(n => n.XDau.Count)} khung đầu đứng trên dầm phụ (chi tiết 14)." : "."),
                     $"Giằng chéo Φ{LK.DGiang:0} ở cả hai hàng trụ, {string.Join(", ", KC.NocGio.Where(n => n.Giang.Count > 0).SelectMany(n => n.Giang.Select(g => g.X0)).Distinct().Select(x => $"khung {ChiSoKhung(x)}-{ChiSoKhung(x) + 1}"))}: tổng {KC.NocGio.Sum(n => n.Giang.Count)} thanh.",
                     "Mỗi nửa khung (trụ, kèo nóc, đoạn treo) hàn sẵn ở xưởng; ngoài công trường bắt bu lông chân trụ và đỉnh kèo nóc.",
                     "Chi tiết 9 và 11 vẽ theo phương mái (trụ vuông góc với kèo chính).",

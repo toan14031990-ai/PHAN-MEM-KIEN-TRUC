@@ -95,6 +95,8 @@ namespace NhaXuong.Core.QuyTac
         /// <summary>Bề dày, bề rộng cánh xà gồ C180 đỡ tôn nóc gió, mm.</summary>
         public double DayXaGo { get; set; } = 2;
         public double CanhXaGo { get; set; } = 50;
+        /// <summary>Khung ngang tại hoành độ x đỡ nóc gió (khung đầu hồi có thể lệch trục vài trăm mm).</summary>
+        public bool CoKhung(double x) => x > X0 - 400 && x < X1 + 400;
     }
 
     public sealed class TamLaySangDinhVi

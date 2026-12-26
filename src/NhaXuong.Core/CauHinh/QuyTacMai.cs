@@ -26,6 +26,8 @@ namespace NhaXuong.Core.CauHinh
         /// <summary>Nóc gió theo bản mẫu: họng 2400, mái nóc cao hơn mái chính 1330.</summary>
         public KichThuocCua NocGio { get; set; } = new() { Rong = 2400, Cao = 1330 };
         public double NocGioVuon { get; set; } = 750;
+        /// <summary>Đầu nóc gió cách trục đầu hồi, mm.</summary>
+        public double NocGioCachDauHoi { get; set; } = 1500;
         public KichThuocCua ThongGioNoc { get; set; } = new() { Rong = 800, Cao = 300 };
         public QuyTacTamLaySang TamLaySang { get; set; } = new();
         /// <summary>Chiều cao xà gồ mái, mm (cộng vào chiều dày kết cấu mái để tính mặt mái).</summary>
@@ -155,6 +157,8 @@ namespace NhaXuong.Core.CauHinh
     public sealed class QuyTacCauTao
     {
         public List<string> Nen { get; set; } = new();
+        /// <summary>Nền nhà văn phòng riêng: lát gạch, không phải nền chịu tải xưởng.</summary>
+        public List<string> NenVanPhong { get; set; } = new();
         public List<string> TuongXay { get; set; } = new();
         public string MaiTon { get; set; } = "Tôn {loai} mạ màu dày {day} mm, màu {mau}";
         public Dictionary<string, string> CachNhiet { get; set; } = new();

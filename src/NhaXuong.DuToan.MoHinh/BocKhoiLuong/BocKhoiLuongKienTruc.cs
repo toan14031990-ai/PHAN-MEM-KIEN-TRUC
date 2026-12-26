@@ -22,7 +22,7 @@ namespace NhaXuong.DuToan.MoHinh.BocKhoiLuong
         private MoHinhMai Mai => _m.KienTruc.Mai;
         private KhoiVanPhong? Vp => _m.CongTrinh.KhoiVanPhong;
 
-        private BocKhoiLuongKienTruc(MoHinhDaDung m, CauHinhDuToanKt ch) { _m = m; _ch = ch; }
+        private BocKhoiLuongKienTruc(MoHinhDaDung m, CauHinhDuToanKt ch) { _m = m; _ch = ch; _b.DoiChu = m.CongTrinh.ChuTheoNha; }
 
         public static BangKhoiLuong Boc(MoHinhDaDung m, CauHinhDuToanKt? ch = null)
         {
@@ -38,7 +38,9 @@ namespace NhaXuong.DuToan.MoHinh.BocKhoiLuong
             x.CauThang();
             x.TamCap();
             x.VeSinh();
+            x.NoiThat();
             x.ThoatNuoc();
+            x._b.DoiChuThongBao();
             return x._b;
         }
 
@@ -352,6 +354,7 @@ namespace NhaXuong.DuToan.MoHinh.BocKhoiLuong
             foreach (var l in lop)
             {
                 var s = l.ToLowerInvariant();
+                if (_m.CongTrinh.LaNhaVanPhong && s.Contains("gạch lát")) continue; // gạch lát tính theo từng phòng ở LatVanPhong
                 var mDay = rxDay.Match(l);
                 double? day = mDay.Success ? double.Parse(mDay.Groups[1].Value.Replace(',', '.'), CultureInfo.InvariantCulture) : null;
                 if (s.Contains("bê tông") || s.Contains("be tong"))
@@ -456,7 +459,11 @@ namespace NhaXuong.DuToan.MoHinh.BocKhoiLuong
             if (_ch.Mai.TinhUpNoc)
             {
                 foreach (var y in Mai.Noc)
-                    _b.Them(HangMucKt.Mai, "Sản xuất, lắp dựng tôn úp nóc mái", "m", $"Nóc tại y = {So.M(y)}: dài {So.M(dai)}", dai / 1000, "nóc");
+                {
+                    // Dưới nóc gió mái chính để hở, tấm úp nóc chỉ còn ở hai đoạn đầu
+                    double ho = Mai.CuaTroi.Where(c => c.Loai == LoaiThongGioMai.NocGio && Math.Abs(c.YTim - y) < 1).Sum(c => c.X1 - c.X0), con = dai - ho;
+                    if (con > 1) _b.Them(HangMucKt.Mai, "Sản xuất, lắp dựng tôn úp nóc mái", "m", $"Nóc tại y = {So.M(y)}: dài {So.M(dai)}{(ho > 0 ? $" − họng nóc gió {So.M(ho)}" : "")}", con / 1000, "nóc");
+                }
                 foreach (var c in Mai.CuaTroi)
                     _b.Them(HangMucKt.Mai, "Sản xuất, lắp dựng tôn úp nóc mái", "m", $"Đỉnh {c.Ten.ToLowerInvariant()}: dài {So.M(c.X1 - c.X0)}", (c.X1 - c.X0) / 1000, "cửa trời");
             }

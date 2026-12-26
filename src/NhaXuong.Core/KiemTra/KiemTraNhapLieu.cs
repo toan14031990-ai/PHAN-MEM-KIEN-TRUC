@@ -34,7 +34,16 @@ namespace NhaXuong.Core.KiemTra
             }
 
             // Chiều rộng nhà → tự chia nhịp đều (thay danh sách nhịp).
-            if (k.ChieuRong is double w && w > 0)
+            if (ct.LaNhaVanPhong && k.LoaiKhung == LoaiKhung.ThepTienChe)
+                tb.Loi("khoiNha.loaiKhung", "Nhà văn phòng đứng riêng hiện chỉ thiết kế được khung bê tông cốt thép. Đổi loại cột sang bê tông.");
+            if (k.ChieuRong is double wv && wv > 0 && ct.LaNhaVanPhong)
+            {
+                double lui = QuyTac.ChiaBuoc.LuiTrucBien(k);
+                k.Nhip = QuyTacNhaVanPhong.ChiaNhip(wv);
+                tb.ThongTin("khoiNha.chieuRong", $"Chia chiều rộng {DinhDang.Met(wv)} thành {string.Join(" + ", k.Nhip.Select(DinhDang.Met))}, nhịp hẹp là hành lang.");
+                k.Nhip[0] -= lui; k.Nhip[k.Nhip.Count - 1] -= lui;
+            }
+            else if (k.ChieuRong is double w && w > 0)
             {
                 double mm = k.NhipMongMuon is double nm && nm > 0 ? nm
                     : k.LoaiKhung == LoaiKhung.ThepTienChe ? (k.LaNhieuTang ? 15000 : 24000) : 18000;
@@ -42,7 +51,8 @@ namespace NhaXuong.Core.KiemTra
                 tb.ThongTin("khoiNha.chieuRong", $"Chia chiều rộng {DinhDang.Met(w)} thành {k.Nhip.Count} nhịp × {DinhDang.Met(Math.Round(w / k.Nhip.Count))} (nhịp mong muốn {DinhDang.Met(mm)}).");
             }
 
-            // Nhịp
+            // Nhịp (nhà văn phòng có nhịp hành lang hẹp)
+            double nhipMin = ct.LaNhaVanPhong ? QuyTacNhaVanPhong.HanhLangHep : gh.NhipMin;
             if (k.Nhip == null || k.Nhip.Count == 0)
                 tb.Loi("khoiNha.nhip", "Chưa nhập nhịp. Ví dụ: \"nhip\": [24000].");
             else
@@ -51,8 +61,8 @@ namespace NhaXuong.Core.KiemTra
                     double n = k.Nhip[i];
                     string p = $"khoiNha.nhip[{i}]";
                     if (n <= 0) tb.Loi(p, $"Nhịp phải lớn hơn 0 (đang là {DinhDang.Mm(n)}).");
-                    else if (n < gh.NhipMin || n > gh.NhipMax) tb.Loi(p, $"Nhịp {DinhDang.Met(n)} ngoài phạm vi cho phép {DinhDang.Met(gh.NhipMin)} – {DinhDang.Met(gh.NhipMax)}. Kiểm tra lại đơn vị (phải nhập mm).");
-                    else
+                    else if (n < nhipMin || n > gh.NhipMax) tb.Loi(p, $"Nhịp {DinhDang.Met(n)} ngoài phạm vi cho phép {DinhDang.Met(nhipMin)} – {DinhDang.Met(gh.NhipMax)}. Kiểm tra lại đơn vị (phải nhập mm).");
+                    else if (!ct.LaNhaVanPhong)
                     {
                         var md = qt.MoDunNhip.OrderBy(m => m.NhipToiDa).FirstOrDefault(m => n <= m.NhipToiDa);
                         // Nhịp biên của nhà nhập theo phủ bì: xét mô đun theo nhịp danh nghĩa.

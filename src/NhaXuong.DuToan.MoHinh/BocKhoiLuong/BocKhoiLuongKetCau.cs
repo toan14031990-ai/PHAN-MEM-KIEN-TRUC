@@ -30,7 +30,7 @@ namespace NhaXuong.DuToan.MoHinh.BocKhoiLuong
 
         private BocKhoiLuongKetCau(MoHinhDaDung m, CauHinhDuToanKt ch)
         {
-            _m = m; _c = ch.KetCau;
+            _m = m; _c = ch.KetCau; _b.DoiChu = m.CongTrinh.ChuTheoNha;
             _capBt = string.IsNullOrWhiteSpace(_c.CapBeTong) ? m.QuyTacKetCau.Thep.CapBeTong : _c.CapBeTong!.Trim();
             _mac = BSangMac.TryGetValue(_capBt.Replace(",", "."), out var mc) ? mc : 250;
         }
@@ -55,6 +55,7 @@ namespace NhaXuong.DuToan.MoHinh.BocKhoiLuong
             x.CotThep();
             x.CotThepHamLuong();
             x.ThepHinh();
+            x._b.DoiChuThongBao();
             return x._b;
         }
 
@@ -432,7 +433,7 @@ namespace NhaXuong.DuToan.MoHinh.BocKhoiLuong
             void T(TietDienKc? t) { if (t != null && t.Ten.Length > 0 && !d.ContainsKey(t.Ten)) d[t.Ten] = t; }
             foreach (var t in new[] { Kc.CotBien, Kc.CotGiua, Kc.CotHoi, Kc.Keo, Kc.Nach, Kc.DamCauTruc, Kc.XaGoMai, Kc.XaGoTuong, Kc.GiangMai, Kc.GiangCot, Kc.GiangCotDuoi, Kc.ThanhChong, Kc.ThanhChongXaGo }) T(t);
             foreach (var c in Kc.Cot) T(c.TietDien);
-            foreach (var n in Kc.NocGio) { T(n.Khung); T(n.XaGoDo); foreach (var g in n.Giang) T(g.TietDien); }
+            foreach (var n in Kc.NocGio) { T(n.Khung); T(n.XaGoDo); foreach (var g in n.Giang.Concat(n.DamPhu)) T(g.TietDien); }
             if (Kc.ChanMai is { } cm) { T(cm.Tru); T(cm.XaGo); }
             foreach (var x in Kc.GiangCotDs.Concat(Kc.GiangMaiDs).Concat(Kc.ThanhChongDs).Concat(Kc.ThanhChongXaGoDs)) T(x.TietDien);
             return d;

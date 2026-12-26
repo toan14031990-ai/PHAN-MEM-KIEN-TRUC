@@ -44,24 +44,30 @@ namespace NhaXuong.Core.QuyTac
                 _gianCuon.RemoveWhere(g => g.M.Truc == m.Truc && bo.Any(c => c.GianGoc == (m.Truc, TrucGian(m)[g.Gian].Ten)));
 
                 string ng = nguon + " (cửa kính lối vào)";
-                var cua = TaoCua(LoaiCua.CuaDi2Canh, rc, cao, 0, w, s, 1, ng, true, HuongMoCua.RaNgoai, vatLieu: VatLieuCuaLoiVao);
-                cua.LaLoiVao = true;
-                void Kinh(double tam, double rong, double bau, double h) => TaoCua(LoaiCua.CuaSo, rong, h, bau, w, tam, 1, ng, true, vatLieu: VatLieuKinhLoiVao).LaLoiVao = true;
-                if (ben > 0) foreach (int phia in new[] { -1, 1 }) Kinh(s + phia * (rc / 2 + KheLoiVao + ben / 2), ben, 0, cao);
-                if (coTren) Kinh(s, r, cao + KheLoiVao, dinh - cao - KheLoiVao);
-
-                var ra = w.PhapTuyenTrong * -1; var goc = cua.Tam + ra * (w.Day / 2);
-                double caoSan = Math.Max(0, -(_kt.Nen?.CotNgoaiNha ?? _q.NenNgoaiNha.CotNgoaiNha)); int soBac = Math.Max(1, (int)Math.Ceiling(caoSan / 170));
-                var tc = new TamCapDinhVi { HuongLen = w.PhapTuyenTrong, Cua = cua, SoBac = soBac, CaoBac = caoSan / soBac };
-                double nua = r / 2 + 300, sau = tc.SauChieuNghi + tc.SoBac * tc.RongBac;
-                tc.Bien.AddRange(new[] { goc - w.Huong * nua, goc + w.Huong * nua, goc + w.Huong * nua + ra * sau, goc - w.Huong * nua + ra * sau });
-                _kq.TamCap.Add(tc);
+                CumCuaKinh(w, s, r, rc, ben, cao, dinh, coTren, ng);
 
                 DoiCuonSangHong(cfg, theoMau, nguon, bo);
                 _tb.ThongTin(o, $"Mặt tiền trục {m.Truc}: cửa kính lối vào {rc:0}×{cao:0} mở ra ngoài. Cửa cuốn ở {string.Join(", ", _kq.Cua.Where(c => c.Loai == LoaiCua.CuaCuon && c.Tang == 1).Select(c => c.Tuong!.Truc).Distinct().Select(t => "trục " + t))}.");
                 return;
             }
             _tb.CanhBao(o, "Mặt tiền không còn ô tường nào đủ rộng cho cửa kính lối vào, giữ cửa cuốn.");
+        }
+
+        /// <summary>Cửa kính hai cánh, ô kính hai bên và phía trên, tam cấp ngoài cửa.</summary>
+        private void CumCuaKinh(TuongDinhVi w, double s, double r, double rc, double ben, double cao, double dinh, bool coTren, string ng)
+        {
+            var cua = TaoCua(LoaiCua.CuaDi2Canh, rc, cao, 0, w, s, 1, ng, true, HuongMoCua.RaNgoai, vatLieu: VatLieuCuaLoiVao);
+            cua.LaLoiVao = true;
+            void Kinh(double tam, double rong, double bau, double h) => TaoCua(LoaiCua.CuaSo, rong, h, bau, w, tam, 1, ng, true, vatLieu: VatLieuKinhLoiVao).LaLoiVao = true;
+            if (ben > 0) foreach (int phia in new[] { -1, 1 }) Kinh(s + phia * (rc / 2 + KheLoiVao + ben / 2), ben, 0, cao);
+            if (coTren) Kinh(s, r, cao + KheLoiVao, dinh - cao - KheLoiVao);
+
+            var ra = w.PhapTuyenTrong * -1; var goc = cua.Tam + ra * (w.Day / 2);
+            double caoSan = Math.Max(0, -(_kt.Nen?.CotNgoaiNha ?? _q.NenNgoaiNha.CotNgoaiNha)); int soBac = Math.Max(1, (int)Math.Ceiling(caoSan / 170));
+            var tc = new TamCapDinhVi { HuongLen = w.PhapTuyenTrong, Cua = cua, SoBac = soBac, CaoBac = caoSan / soBac };
+            double nua = r / 2 + 300, sau = tc.SauChieuNghi + tc.SoBac * tc.RongBac;
+            tc.Bien.AddRange(new[] { goc - w.Huong * nua, goc + w.Huong * nua, goc + w.Huong * nua + ra * sau, goc - w.Huong * nua + ra * sau });
+            _kq.TamCap.Add(tc);
         }
 
         private void DoiCuonSangHong(BoTriCuaTuDong cfg, bool theoMau, string nguon, List<CuaDinhVi> bo)

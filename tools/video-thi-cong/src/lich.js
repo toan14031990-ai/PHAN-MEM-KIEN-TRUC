@@ -4,15 +4,16 @@ import { cong, em, kep, sg } from './chung.js';
 const CK = 4.3; // giờ phim cho một tầng khung bê tông
 
 /**
- * @param {{btct:boolean, soTang:number, coc:boolean, keoThep:boolean, vanPhong:boolean, tienDo:object}} x
- *   soTang: số tầng xưởng; keoThep: khung bê tông nhưng kèo thép; vanPhong: có sàn văn phòng trong xưởng một tầng.
+ * @param {{btct:boolean, soTang:number, coc:string, keoThep:boolean, vanPhong:boolean, tienDo:object}} x
+ *   soTang: số tầng xưởng; keoThep: khung bê tông nhưng kèo thép; vanPhong: có sàn văn phòng trong xưởng một tầng;
+ *   coc: tên việc ép cọc hiện trên hình, rỗng là không dùng cọc.
  */
 export function lapLich(x) {
   const n = x.soTang;
   // Bước sau khi dựng xong khung lùi hay sớm bao nhiêu so với nhà 3 tầng.
   const cotCuoi = 5.5 + CK * (n - 1);
   const d = x.btct ? cotCuoi - 14.1 : n > 1 ? 2.2 * (n - 3) : -2.6;
-  const dau = x.coc ? -10 : -5.75,
+  const dau = x.coc ? -21 : -5.75,
     cuoi = 42 + d;
 
   // Khung bê tông: từng tầng cột, rồi cây chống, cốt thép, đổ bê tông sàn tầng trên.
@@ -38,6 +39,9 @@ export function lapLich(x) {
           thao: [c + 4.3, c + 5.2],
         });
     }
+
+  // Cọc: lúc ép, lúc đập đầu cọc theo sau máy đào.
+  const coc = { ep: [-19.4, -6.9], dap: [-4.6, 0.55] };
 
   const D = (a, b) => [a + d, b + d];
   const S = (a, b, ...c) => [a + d, b + d, ...c];
@@ -98,7 +102,7 @@ export function lapLich(x) {
     return k;
   };
 
-  const viec = ganNgay(x, { d, dau, cot, san, D, cotCuoi });
+  const viec = ganNgay(x, { d, dau, coc, cot, san, D, cotCuoi });
   const tongNgay = x.tienDo.tongNgay;
   const moc = [[dau, 1]];
   for (const v of [...viec].sort((p, q) => p.o[0] - q.o[0])) {
@@ -118,8 +122,8 @@ export function lapLich(x) {
   // Giờ phim theo giây thật: chậm ở đoạn móng và đoạn cuối, nhanh ở giữa.
   const giay = [[0, dau]];
   const them = (dt, o) => giay.push([giay[giay.length - 1][0] + dt, o]);
-  if (x.coc) them(4.6, -5.5);
-  them(x.coc ? 6 : 6.4, 0);
+  if (x.coc) them(16, -5.5);
+  them(x.coc ? 7 : 6.4, 0);
   them(6, 5);
   them((11.6 + d) * 1.165, 16.6 + d);
   them(5, 21 + d);
@@ -131,6 +135,7 @@ export function lapLich(x) {
     khoiCong: x.tienDo.khoiCong,
     d,
     dau,
+    coc,
     cuoi,
     cotCuoi,
     cot,
@@ -146,7 +151,7 @@ export function lapLich(x) {
 }
 
 /** Các việc hiện trên hình, mỗi việc gom một nhóm công việc của tiến độ. Tiến độ không có nhóm nào thì bỏ việc đó. */
-function ganNgay(x, { d, dau, cot, san, D, cotCuoi }) {
+function ganNgay(x, { d, dau, coc, cot, san, D, cotCuoi }) {
   const ds = [];
   const co = x.tienDo.viec;
   const them = (ten, o, ma, tang) => {
@@ -159,8 +164,12 @@ function ganNgay(x, { d, dau, cot, san, D, cotCuoi }) {
         b: Math.max(...v.map((c) => c.b)),
       });
   };
-  if (x.coc) them('Ép cọc', [dau + 0.1, -6], ['COC_EP']);
+  if (x.coc) {
+    them('Định vị tim, chở cọc tới', [dau + 0.1, coc.ep[0] + 0.6], ['CB_DV']);
+    them(x.coc, [coc.ep[0], -5.6], ['COC_EP']);
+  }
   them('Đào đất móng', [-5.7, -0.2], ['DAO']);
+  if (x.coc) them('Đập đầu cọc', [coc.dap[0] - 0.3, coc.dap[1]], ['DAUCOC']);
   them('Bê tông móng, giằng móng', [0.4, 4.7], ['LOT', 'MONG', 'GIANG']);
   them('Lấp đất móng', [4.7, 6], ['LAP']);
   if (x.btct) {

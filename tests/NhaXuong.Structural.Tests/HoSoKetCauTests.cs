@@ -34,6 +34,21 @@ namespace NhaXuong.Structural.Tests
             return d.MoHinh!;
         }
 
+        [Fact]
+        public void Nha_van_phong_bon_tang_moi_cau_kien_dat()
+        {
+            var ct = NhaXuong.Core.NhapNhanh.DungTuThongSo.Dung(new NhaXuong.Core.NhapNhanh.ThongSoNhanh { NhaVanPhong = true, BeRong = 16000, ChieuDai = 42000, SoTangXuong = 4 }).CongTrinh;
+            string tep = Path.Combine(Path.GetTempPath(), $"nvp_{Guid.NewGuid():N}.json");
+            File.WriteAllText(tep, JsonTuyChon.Ghi(ct));
+            try
+            {
+                var kq = ThietKeTongHop.Chay(tep, "12/12/2026", "TM.pdf");
+                Assert.True(kq.Dat);
+                Assert.Contains(kq.Tai.TacDong, t => t.Ma == "HT_SX" && !t.Ten.Contains("xưởng"));
+            }
+            finally { File.Delete(tep); }
+        }
+
         [Theory]
         [InlineData("mau1_thep_1nhip_24x72", true)]
         [InlineData("mau3_btct_18x54_van_phong", false)]

@@ -435,9 +435,9 @@ namespace NhaXuong.Drawing.BanVe
                 $"Máng xối: {string.Join("; ", mai.MangXoi.Select(m => m.VatLieu).Distinct())}; đáy máng dốc {So(mai.MangXoi.Select(m => m.DoDoc).DefaultIfEmpty(0.5).First())}% về ống.{(mai.MangXoi.Any(m => m.Giua) ? " Mũi tên chỉ hướng nước chảy trong máng." : "")}",
                 $"Ống thoát nước mưa: {mai.Ong.Count} ống {mai.Ong.Select(o => $"{o.VatLieu} D{o.DuongKinh:0}").FirstOrDefault()}, bám theo cột tại các trục ghi trên mặt bằng. {_m.QuyTacKienTruc.MangXoi.Nguon}",
             };
-            if (mai.CuaTroi.Count > 0) dong.Add($"{(mai.CuaTroi[0].Loai == LoaiThongGioMai.NocGio ? $"Nóc gió họng rộng {mai.CuaTroi[0].Rong:0}, mái nóc rộng {mai.CuaTroi[0].Rong + 2 * mai.CuaTroi[0].Vuon:0}, cao hơn mái chính {mai.CuaTroi[0].Cao:0}" : $"Cửa trời rộng {mai.CuaTroi[0].Rong:0}, cao lá chớp {mai.CuaTroi[0].Cao:0}")}, đỉnh {CaoDo(mai.CuaTroi.Max(c => c.ZDinh))}.");
+            if (mai.CuaTroi.Count > 0) dong.Add($"{(mai.CuaTroi[0].Loai == LoaiThongGioMai.NocGio ? $"Nóc gió họng rộng {mai.CuaTroi[0].Rong:0}, mái nóc rộng {mai.CuaTroi[0].Rong + 2 * mai.CuaTroi[0].Vuon:0}, cao hơn mái chính {mai.CuaTroi[0].Cao:0}{(mai.CuaTroi[0].X0 > 1 && Luoi.TrucNgang.All(t => Math.Abs(t.ToaDo - mai.CuaTroi[0].X0) > 1) ? $", đầu nóc gió cách trục đầu hồi {mai.CuaTroi[0].X0:0}" : "")}" : $"Cửa trời rộng {mai.CuaTroi[0].Rong:0}, cao lá chớp {mai.CuaTroi[0].Cao:0}")}, đỉnh {CaoDo(mai.CuaTroi.Max(c => c.ZDinh))}.");
             if (mai.TamLaySang.Count > 0) dong.Add($"Tấm lấy sáng (ô gạch chéo): {mai.VatLieuTamLaySang}; {mai.TamLaySang.Count} tấm, {So(mai.TyLeLaySangThucTe, "0.0")}% diện tích mái.");
-            dong.Add("Cao độ: " + string.Join("; ", mai.CaoDo.Where(c => c.Ten != TenCaoDo.San).Select(c => $"{c.Ten.ToLowerInvariant()} {CaoDo(c.CaoDo)}")) + ".");
+            dong.Add("Cao độ: " + string.Join("; ", mai.CaoDo.Where(c => c.Ten != TenCaoDo.San).Select(c => $"{_m.CongTrinh.ChuTheoNha(c.Ten.ToLowerInvariant())} {CaoDo(c.CaoDo)}")) + ".");
             int i = 0;
             foreach (var d in dong) gc.Hang.Add(new[] { (++i).ToString(), d });
             ds.Add(gc);

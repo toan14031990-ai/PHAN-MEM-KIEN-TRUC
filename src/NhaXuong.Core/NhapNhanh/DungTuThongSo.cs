@@ -22,7 +22,7 @@ namespace NhaXuong.Core.NhapNhanh
     /// Dựng tệp mô hình trung tâm (<see cref="CongTrinh"/>) từ các ô nhập nhanh. Ô trống lấy mặc định (ghi rõ),
     /// cao độ đỉnh ray và λ cầu trục tự chọn rồi thử bằng chính bộ kiểm tra khe hở của mô hình (mốc 3) cho tới khi đạt.
     /// </summary>
-    public static class DungTuThongSo
+    public static partial class DungTuThongSo
     {
         public const double NhipToiDaThep = 36000, NhipToiDaBtct = 24000;
         public const double ChieuDaiVanPhongMacDinh = 12000;
@@ -30,6 +30,7 @@ namespace NhaXuong.Core.NhapNhanh
         public static KetQuaDungNhanh Dung(ThongSoNhanh vao, QuyTacKienTruc? qkt = null)
         {
             qkt ??= QuyTacKienTruc.MacDinh();
+            if (vao.NhaVanPhong == true) return DungNhaVanPhong(vao, qkt);
             var tb = new DanhSachThongBao();
             var md = new HashSet<string>();
             T Lay<T>(T? gt, string khoa, T macDinh) where T : struct { if (gt.HasValue) return gt.Value; md.Add(khoa); return macDinh; }

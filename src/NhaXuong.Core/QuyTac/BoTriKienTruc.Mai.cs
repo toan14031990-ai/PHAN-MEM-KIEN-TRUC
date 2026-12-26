@@ -217,7 +217,7 @@ namespace NhaXuong.Core.QuyTac
             }
             // Cột bê tông: kèo thép theo mẫu xưởng, trừ khi người dùng tự nhập tiết diện kèo / dầm mái. Tiết diện do bước thiết kế kết cấu ghi vào
             // không tính là người dùng nhập, để bản vẽ kiến trúc giống nhau dù có hay không chọn bộ kết cấu.
-            kc.KeoThep = thep || t.KeoThepTrenCotBtct && (keoTuThietKe || _ct.KetCau?.Keo is not { H: > 0 }) && keo == null;
+            kc.KeoThep = thep || !_ct.LaNhaVanPhong && t.KeoThepTrenCotBtct && (keoTuThietKe || _ct.KetCau?.Keo is not { H: > 0 }) && keo == null;
             if (thep)
             {
                 kc.NachH = _ct.KetCau?.Nach is { H: > 0 } kn ? kn.H : Math.Ceiling(kc.KeoH * t.NachTyLe / 50) * 50;
@@ -387,6 +387,14 @@ namespace NhaXuong.Core.QuyTac
             }
             var doan = DoanTrucNgang(ct.TuTruc, ct.DenTruc, p);
             if (doan == null) return;
+            if (nocGio)
+            {
+                double cach = ct.CachDauHoi ?? _q.Mai.NocGioCachDauHoi;
+                if (cach < 0) { _tb.Loi(p + ".cachDauHoi", "Khoảng cách từ đầu hồi đến nóc gió không được âm."); return; }
+                double x0 = doan.Value.X0 + (ct.TuTruc == null ? cach : 0), x1 = doan.Value.X1 - (ct.DenTruc == null ? cach : 0);
+                if (x1 - x0 < HinhNocGio.DaiMin) _tb.CanhBao(p + ".cachDauHoi", $"Nhà ngắn: lùi {DinhDang.Mm(cach)} mỗi đầu thì nóc gió còn dưới {DinhDang.Mm(HinhNocGio.DaiMin)}, giữ nóc gió chạy hết chiều dài.");
+                else doan = (x0, x1);
+            }
             double i = mai.DoDoc / 100;
             foreach (var yr in mai.Noc)
             {
@@ -499,7 +507,7 @@ namespace NhaXuong.Core.QuyTac
             mai.LopMai.Add(MoTaXaGo());
             var kc = mai.KetCau;
             mai.LopMai.Add(kc.LaThep ? $"Kèo thép tổ hợp I{kc.KeoH:0}x{kc.KeoB:0} ({kc.NguonKeo})" : kc.KeoThep ? "Vì kèo thép tổ hợp tiết diện thay đổi trên cột BTCT (xem bản vẽ kết cấu)" : $"Dầm mái BTCT {kc.KeoB:0}x{kc.KeoH:0} ({kc.NguonKeo})");
-            mai.LopNen = (_kt.CauTaoNen is { Count: > 0 } n ? n : c.Nen).ToList();
+            mai.LopNen = (_kt.CauTaoNen is { Count: > 0 } n ? n : _ct.LaNhaVanPhong ? c.NenVanPhong : c.Nen).ToList();
             mai.DayNen = c.DayNen;
         }
 

@@ -130,8 +130,18 @@ namespace NhaXuong.Core.KetCau
                 // Sàn xưởng nhiều tầng: (bản + hoàn thiện + dầm thép) × 1,1 + hoạt tải × 1,2 trên diện chịu tải, mỗi sàn.
                 double g = 25 * _m.SanXuongDay / 1000 + QuyTacNhieuTang.TinhTaiHoanThien + (Thep ? 0.6 : 1.5);
                 double p = (_kt.NhieuTang?.HoatTaiSan ?? QuyTacNhieuTang.HoatTaiSan);
+                if (_ct.LaNhaVanPhong)
+                {
+                    g += _ct.KhoiNha.NhieuTang?.TinhTaiThem ?? 0;
+                    if (c.Loai is LoaiCot.Bien or LoaiCot.Hoi)
+                    {
+                        // Tường bao xây gạch đứng trên dầm từng tầng: chừng 4,6 kN/m² kể cả trát.
+                        double nt = 4.6 * 1.1 * tx / 1000 * h / 1000;
+                        n += nt; phan.Add($"tường xây {So(nt, "0")}");
+                    }
+                }
                 double ns = (1.1 * g + 1.2 * p) * dt * _m.SanXuong.Count;
-                n += ns; phan.Add($"sàn xưởng {So(ns, "0")}");
+                n += ns; phan.Add($"{_ct.ChuTheoNha("sàn xưởng")} {So(ns, "0")}");
             }
             // Cầu trục
             var doc = TrucDoc;
@@ -425,6 +435,15 @@ namespace NhaXuong.Core.KetCau
                     if (m.H > 0) t.H = Math.Max(t.H, m.H.Value);
                     t.CanCu = $"đài ghép {t.CotTren.Count} cột: {m.SoCoc} cọc/cột theo thiết kế (ketCau.mong[{i}]) × {t.CotTren.Count} = {nGhep} cọc{(dsCoc2.Count != nGhep ? $", xếp hàng đều thành {dsCoc2.Count} cọc" : "")} – kỹ sư kiểm tra đài ghép";
                     t.DaThietKe = true;
+                }
+                else if (_ct.LaNhaVanPhong && t.Loai == LoaiMongDinhVi.Don && m.Bx > 0 && m.By > 0)
+                {
+                    // Hai cột hai bên hành lang luôn chung móng: diện tích đáy không nhỏ hơn tổng các móng đơn đã thiết kế theo phản lực khung.
+                    double can = m.Bx.Value * m.By.Value * t.CotTren.Count;
+                    t.Bx = Math.Max(t.Bx, Tron(can / t.By, 100));
+                    if (t.Bx * t.By < can - 1) t.Bx += 100;
+                    if (m.H > 0) t.H = Math.Max(t.H, m.H.Value);
+                    t.CanCu += $"; đáy móng ghép ≥ {t.CotTren.Count} × ({m.Bx:0}×{m.By:0}) theo thiết kế một cột (ketCau.mong[{i}])";
                 }
                 else t.CanCu += $"; móng ghép {t.CotTren.Count} cột giữ kích thước sơ bộ (thiết kế ketCau.mong[{i}] cho một cột)";
                 return;

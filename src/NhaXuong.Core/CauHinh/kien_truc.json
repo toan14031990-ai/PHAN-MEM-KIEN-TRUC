@@ -118,6 +118,7 @@
       "cao": 1330
     },
     "nocGioVuon": 750,
+    "nocGioCachDauHoi": 1500,
     "thongGioNoc": {
       "rong": 800,
       "cao": 300
@@ -249,6 +250,12 @@
       "Bê tông nền B20 dày 200, thép D10a200 một lớp, xoa phẳng, rắc phụ gia tăng cứng mặt",
       "Lớp nilon chống mất nước",
       "Cấp phối đá dăm lu lèn chặt K98 dày 150",
+      "Cát đắp đầm chặt K95 từng lớp 200",
+      "Đất tự nhiên dọn sạch, đầm chặt"
+    ],
+    "nenVanPhong": [
+      "Gạch lát granite 600x600, vữa lót xi măng M75 dày 30",
+      "Bê tông nền B15 dày 100",
       "Cát đắp đầm chặt K95 từng lớp 200",
       "Đất tự nhiên dọn sạch, đầm chặt"
     ],

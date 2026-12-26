@@ -441,7 +441,7 @@ namespace NhaXuong.Revit.KeHoach
         {
             _k.San.Add(new SanRevit
             {
-                Ma = s.Ma, LoaiSan = (s.Nhom == NhomPhanTu.NenXuong ? "NX Nền xưởng " : "NX Sàn BTCT ") + S(s.Day), VatLieu = "NX " + s.VatLieu, Day = s.Day, ZMat = R(s.ZMat),
+                Ma = s.Ma, LoaiSan = (s.Nhom == NhomPhanTu.NenXuong ? (_m3.LaNhaVanPhong ? "NX Nền nhà " : "NX Nền xưởng ") : "NX Sàn BTCT ") + S(s.Day), VatLieu = "NX " + s.VatLieu, Day = s.Day, ZMat = R(s.ZMat),
                 Bien = s.Bien.Select(p => new Diem2R(R(p.X), R(p.Y))).ToList(),
                 Lo = s.Lo.Select(l => l.Select(p => new Diem2R(R(p.X), R(p.Y))).ToList()).ToList(),
                 Muc = Muc(s, s.ZMat), Nhom = TenNhom(s.Nhom),
