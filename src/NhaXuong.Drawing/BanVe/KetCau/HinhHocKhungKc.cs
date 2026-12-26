@@ -370,6 +370,13 @@ namespace NhaXuong.Drawing.BanVe.KetCau
                             if (ten == "phải") ck.BuLong.Add(new BuLongGC($"Đầu phải – {(loai == LoaiDau.Noc ? "đỉnh nóc" : "nối kèo")}", blLK(2 * TBich), n, QC.MacBuLongLienKet));
                         }
                     }
+                    // Sườn bản bích: tam giác dưới cánh dưới, hai phía bụng, mỗi bản bích kéo dài
+                    int nBich = new[] { d.DauTrai, d.DauPhai }.Count(x => x is LoaiDau.Cot or LoaiDau.Noc or LoaiDau.Noi);
+                    if (nBich > 0)
+                    {
+                        double hS = CauTaoLienKetKc.KeoDaiDuoi - 15;
+                        ck.Tam.Add(new TamGC((so++).ToString(), "Sườn bản bích (tam giác)", CauTaoLienKetKc.SuonBanBichDay, Math.Round(hS), Math.Round(1.5 * hS), 2 * nBich) { Vat = 15 });
+                    }
                     int nSb = Cots.SelectMany(c => new[] { c.Trai - KC.NachDai, c.Phai + KC.NachDai }).Count(y => KC.NachDai > 0 && KC.Nach.H > KC.Keo.H + 0.5 && y > d.Y0 + 1 && y < d.Y1 - 1);
                     if (nSb > 0) ck.Tam.Add(new TamGC((so++).ToString(), "Sườn bụng cuối nách", 10, Math.Round((k.B - k.Tw) / 2 - 5), Math.Round(k.H - 2 * k.Tf), 2 * nSb) { Vat = 20 });
                     int nXg = XaGoTrong(d.Y0, d.Y1).Count;

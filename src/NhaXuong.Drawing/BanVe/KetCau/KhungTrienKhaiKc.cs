@@ -277,8 +277,8 @@ namespace NhaXuong.Drawing.BanVe.KetCau
             double um = (b[0].U + b[1].U) / 2;
             double s = (b[1].V - b[0].V) / (b[1].U - b[0].U);
             double goc = Math.Atan(s) * 180 / Math.PI;
-            double vTren = b[0].V + s * (um - b[0].U);
-            double h = HKeo(um) / CosOf(s);
+            double vTren = Mai.Zt(um);
+            double h = vTren - HH.ZDuoi(um); // chiều cao thật tại vị trí ghi (kể cả đoạn nách vát)
             double vm = vTren - h / 2;
             string td = d.TdDau.Ten == d.TdCuoi.Ten ? d.TdDau.Ten : $"{d.TdDau.Ten} → {d.TdCuoi.Ten}";
             NhanNghieng(d.Ma, td, um, vm, goc, tl, h);
