@@ -469,6 +469,8 @@ Lớp vẽ AutoCAD và bộ ghi DXF dùng **chung một giao diện** (`IBeMatVe
 - **Hộp thoại:** chọn mẫu xưởng, ô mô tả bằng chữ, mọi thông số theo trang (Công trình, Khối nhà, Cầu trục, Văn phòng, Kiến trúc, Mái,
   Cầu thang, Kết cấu, Rà soát), nút Mới / Mở / Lưu phương án `.json`, kiểm tra tức thì (bấm vào lỗi để nhảy tới ô sai), xem trước bản vẽ.
 - **Nhập CAD đã sửa tay** (nút trên hộp thoại, hoặc lệnh `nhaxuong dongbo`): đọc DWG/DXF đã sửa, đưa chỗ sửa vào mô hình rồi vẽ lại mọi hình.
+- **Địa chất…** (nút trên hộp thoại, hoặc lệnh `nhaxuong diachat`): đọc báo cáo khảo sát PDF / Word, hoặc lấy nền đất mẫu Bắc Ninh, Hải Phòng;
+  xem và sửa số trước khi áp dụng, phần mềm tính sức chịu tải nền, chọn móng nông hay cọc.
 - **Ứng dụng độc lập** `NhaXuongHopThoai.exe`: cùng hộp thoại, không cần AutoCAD, xuất DXF.
 
 ```powershell

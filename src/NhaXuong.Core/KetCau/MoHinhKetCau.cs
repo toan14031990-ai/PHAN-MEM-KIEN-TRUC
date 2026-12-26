@@ -323,6 +323,8 @@ namespace NhaXuong.Core.KetCau
         public QuyTac.KetQuaNenDat? Nen { get; set; }
         /// <summary>Cọc dùng cho mọi đài: người dùng nhập, tính từ các lớp đất, hoặc giả định theo cấu hình.</summary>
         public MoHinh.CocKhaiBao CocDung { get; set; } = new();
+        /// <summary>Cọc lấy từ kết quả tính nền, không phải người dùng nhập hay giả định.</summary>
+        private bool TinhTheoDat => Nen?.Coc is { } c && c.ChieuDai == CocDung.ChieuDai && c.SucChiuTai == CocDung.SucChiuTai;
         /// <summary>Câu ghi chú nền / cọc trên bản vẽ móng.</summary>
         public string GhiChuNen
         {
@@ -330,7 +332,7 @@ namespace NhaXuong.Core.KetCau
             {
                 string So(double v, string f) => v.ToString(f, System.Globalization.CultureInfo.InvariantCulture).Replace('.', ',');
                 if (LoaiMong.Count == 0 || LoaiMong.Any(t => t.Loai != LoaiMongDinhVi.Coc)) return $"R = {So(SucChiuTai, "0")} kPa ({CanCuSucChiuTai})";
-                return $"móng cọc {CocDung.Canh:0}×{CocDung.Canh:0} dài {So(CocDung.ChieuDai / 1000, "0.#")} m, [P] = {So(CocDung.SucChiuTai, "0")} kN ({(string.IsNullOrWhiteSpace(CocDung.CanCu) ? "người dùng nhập" : CocDung.CanCu)}){(Nen?.NenDungCoc == true ? "; " + Nen.LyDo : "")}";
+                return $"móng cọc {CocDung.Canh:0}×{CocDung.Canh:0} dài {So(CocDung.ChieuDai / 1000, "0.#")} m, [P] = {So(CocDung.SucChiuTai, "0")} kN {(TinhTheoDat ? $"tính theo các lớp đất (TCVN 10304:2014){(Nen!.LaMau ? " của NỀN ĐẤT MẪU, chỉ thiết kế sơ bộ, phải thay bằng khảo sát thật" : "")}, nén tĩnh kiểm tra, xem thuyết minh" : "(" + (string.IsNullOrWhiteSpace(CocDung.CanCu) ? "người dùng nhập" : CocDung.CanCu) + ")")}";
             }
         }
 

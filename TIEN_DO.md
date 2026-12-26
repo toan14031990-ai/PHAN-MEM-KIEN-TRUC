@@ -1,5 +1,13 @@
 # TIẾN ĐỘ
 
+## Nhập khảo sát địa chất (26/12/2026)
+
+- Nút **Địa chất…** và lệnh `nhaxuong diachat`: đọc báo cáo PDF, .docx (.doc nhờ Word trên máy), đổi chữ TCVN3 / VNI, đổi đơn vị; bảng lớp đất sửa được, ô phải suy đoán tô vàng, chỗ không chắc để trống, có chữ gốc đối chiếu.
+- Tính R (TCVN 9362:2012), cọc (TCVN 10304:2014: SPT công thức Nhật Bản, thiếu SPT thì tra bảng 2, 3), lún theo từng lớp. Đất yếu trong 6 m dưới đáy móng thì chọn cọc. Số người dùng nhập tay luôn được ưu tiên.
+- Nền đất mẫu `CauHinh/nen_dat_mau.json`: Bắc Ninh (KCN Thuận Thành I, Yên Phong mở rộng), Hải Phòng (Đình Vũ). Không tìm được số liệu công khai của đúng Thuận Thành III và Yên Phong II-A nên lấy KCN lân cận.
+- Chưa thử với báo cáo thật nào, chỉ với tệp tự tạo; PDF ảnh quét không đọc được; .doc chưa thử (cần Windows có Word).
+- Cần kỹ sư đối chiếu tiêu chuẩn: bảng 3 và đường cong ma sát của TCVN 10304, bảng R0 phụ lục D của TCVN 9362 trong `NenDat.cs` gõ theo trí nhớ. Chưa trừ ma sát âm.
+
 ## Lưới trục nét đứt, bản in có màu (26/12/2026)
 
 - Lưới trục và nét khuất đứt rõ ở tab Model, trên layout và trong khung xem trước: mỗi đối tượng mang tỷ lệ nét của hình chứa nó, không phụ thuộc LTSCALE (`IBeMatVe.TyLeNet`); layout đặt PSLTSCALE = 0. Bản vẽ cũ có layer lưới trục nét liền thì giữ layer, gán kiểu nét cho đối tượng.
