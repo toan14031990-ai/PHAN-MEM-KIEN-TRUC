@@ -6,6 +6,7 @@ using System.IO;
 using System.Linq;
 using System.Text;
 using System.Windows.Forms;
+using NhaXuong.Core.CauHinh;
 using NhaXuong.Core.MoHinh;
 using NhaXuong.Core.QuyTac;
 using NhaXuong.UngDung.DiaChat;
@@ -95,7 +96,12 @@ namespace NhaXuong.GiaoDien
             _loaiCoc.Items.AddRange(new object[] { "Cọc tròn ly tâm", "Cọc vuông BTCT" });
             _loaiCoc.SelectedIndex = loaiCoc == LoaiCoc.LyTam ? 0 : 1;
             DienCoCoc(canhCoc);
-            _loaiCoc.SelectedIndexChanged += (_, _) => { DienCoCoc(CanhCoc); TinhLai(); };
+            _loaiCoc.SelectedIndexChanged += (_, _) =>
+            {
+                // Đang để cỡ điền sẵn của loại kia thì đổi sang cỡ điền sẵn của loại vừa chọn; cỡ người dùng đã chọn thì giữ.
+                var q = QuyTacKetCau.MacDinh().Mong; var kia = LoaiCoc == LoaiCoc.LyTam ? LoaiCoc.Vuong : LoaiCoc.LyTam;
+                DienCoCoc(CanhCoc == q.CoCocMoi(kia) ? q.CoCocMoi(LoaiCoc) : CanhCoc); TinhLai();
+            };
             _coCoc.SelectedIndexChanged += (_, _) => TinhLai();
             _tip.SetToolTip(_loaiCoc, "Cọc tròn bê tông ly tâm ứng suất trước (PHC loại A), hoặc cọc vuông BTCT đúc sẵn.");
             _tip.SetToolTip(_coCoc, "Đường kính cọc tròn hoặc cạnh cọc vuông, mm. Chiều dài và sức chịu tải phần mềm tính theo các lớp đất.");

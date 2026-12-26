@@ -19,7 +19,7 @@ namespace NhaXuong.GiaoDien
         {
             var kc = PhuongAn.CongTrinh.KetCau;
             var mong = QuyTacKetCau.MacDinh().Mong;
-            return new HopThoaiDiaChat(kc?.DiaChat, kc?.DiaChat?.SucChiuTai != null || kc?.Coc != null, mong.ChieuSauChonMongMacDinh, kc?.Coc?.Canh ?? kc?.CanhCoc ?? mong.CocCanh, kc?.LoaiMong ?? LoaiMong.TuDong, kc?.LoaiCoc ?? LoaiCoc.LyTam);
+            return new HopThoaiDiaChat(kc?.DiaChat, kc?.DiaChat?.SucChiuTai != null || kc?.Coc != null, mong.ChieuSauChonMongMacDinh, KetCauKhaiBao.CoCocDienSan(kc, mong, kc?.LoaiCoc ?? LoaiCoc.LyTam), kc?.LoaiMong ?? LoaiMong.TuDong, kc?.LoaiCoc ?? LoaiCoc.LyTam);
         }
 
         private void NhapDiaChat()

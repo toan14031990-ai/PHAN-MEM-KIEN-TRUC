@@ -1714,7 +1714,7 @@
   "ketCau.canhCoc": {
    "nhan": "Đường kính / cạnh cọc",
    "donVi": "mm",
-   "goiY": "Trống: 300. Cọc ly tâm có D300, 350, 400, 500, 600. Phần mềm tự tính chiều dài, sức chịu tải"
+   "goiY": "Nhập ở nút Địa chất, nhà mới điền sẵn D400; trống: 300. Cọc ly tâm có D300, 350, 400, 500, 600. Phần mềm tự tính chiều dài, sức chịu tải"
   },
   "ketCau.gianCoc": {
    "nhan": "Giãn cọc để bớt số cọc",

@@ -149,7 +149,11 @@ namespace NhaXuong.Core.CauHinh
         public double GiangMongB { get; set; } = 220;
         public double GiangMongH { get; set; } = 400;
         public double CaoDoDinhGiangMong { get; set; } = -300;
+        /// <summary>Cỡ cọc khi tệp không ghi ketCau.canhCoc (tệp cũ), mm.</summary>
         public double CocCanh { get; set; } = 300;
+        /// <summary>Đường kính cọc tròn cho nhà mới nhập địa chất, mm; ghi thẳng vào ketCau.canhCoc nên tệp cũ không đổi cỡ cọc.</summary>
+        public double CocTronDuongKinhMoi { get; set; } = 400;
+        public double CoCocMoi(MoHinh.LoaiCoc loai) => loai == MoHinh.LoaiCoc.LyTam ? CocTronDuongKinhMoi : CocCanh;
         public double CocDai { get; set; } = 18000;
         /// <summary>Sức chịu tải giả định khi chưa có địa chất: cọc vuông, cọc ly tâm, kN.</summary>
         public double CocSucChiuTai { get; set; } = 450;
