@@ -23,6 +23,8 @@ namespace NhaXuong.Core.MoHinh
         public List<DoiBuongThangKhaiBao> DoiBuongThang { get; set; } = new();
         /// <summary>Mặt cắt người dùng thêm (C-C, D-D…) và chỗ dời riêng của hai mặt cắt tự có A-A, B-B.</summary>
         public List<MatCatKhaiBao> MatCat { get; set; } = new();
+        /// <summary>Chỗ người dùng khoanh để trích chi tiết; mỗi chỗ thành một tờ mặt bằng, mặt đứng, mặt cắt trong bộ hồ sơ.</summary>
+        public List<TrichChiTietKhaiBao> TrichChiTiet { get; set; } = new();
         /// <summary>Kích thước và block CAD riêng cho từng loại cửa (cửa đi, cửa sổ, cửa cuốn) mà phần mềm tự bố trí.</summary>
         public MauCuaKhaiBao MauCua { get; set; } = new();
         public NenNgoaiNhaKhaiBao Nen { get; set; } = new();
@@ -125,6 +127,30 @@ namespace NhaXuong.Core.MoHinh
         public double Cach { get; set; }
         /// <summary>1: nhìn theo chiều tăng của trục; -1: ngược lại. Trống: theo phần mềm.</summary>
         public int? HuongNhin { get; set; }
+    }
+
+    /// <summary>Loại hình được khoanh để trích chi tiết.</summary>
+    public enum HinhKhoanh { MatBang, MatDung, MatCat }
+
+    /// <summary>Một vùng khoanh trích chi tiết, toạ độ theo hình được khoanh: mặt bằng là x, y công trình (gốc giao trục 1-A); mặt đứng, mặt cắt là
+    /// khoảng cách theo tay phải người nhìn và cao độ, mm.</summary>
+    public sealed class TrichChiTietKhaiBao
+    {
+        /// <summary>Tên hình chi tiết trong khung tên. Trống: đặt theo vật nằm giữa vùng khoanh.</summary>
+        public string Ten { get; set; } = "";
+        public HinhKhoanh Hinh { get; set; }
+        /// <summary>Tên bản vẽ được khoanh, để đặt ký hiệu trích đúng hình.</summary>
+        public string TenHinh { get; set; } = "";
+        public int Tang { get; set; } = 1;
+        /// <summary>Hướng nhìn của mặt đứng, mặt cắt được khoanh; mặt bằng để 0.</summary>
+        public double NhinX { get; set; }
+        public double NhinY { get; set; }
+        /// <summary>true: khoanh hình tròn (X0…Y1 là hộp bao); false: khoanh hình vuông, chữ nhật.</summary>
+        public bool Tron { get; set; }
+        public double X0 { get; set; }
+        public double Y0 { get; set; }
+        public double X1 { get; set; }
+        public double Y1 { get; set; }
     }
 
     /// <summary>Khu vệ sinh theo số người làm việc mỗi ca trên một tầng. Cả hai số để trống (hoặc 0) thì không có khu vệ sinh loại này.</summary>

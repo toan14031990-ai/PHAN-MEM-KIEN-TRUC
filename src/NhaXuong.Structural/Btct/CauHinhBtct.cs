@@ -146,6 +146,9 @@ namespace NhaXuong.Structural.Btct
         /// <summary>Cọc tròn ly tâm PHC đường kính Canh; ngược lại cọc vuông BTCT cạnh Canh.</summary>
         [System.Text.Json.Serialization.JsonIgnore]
         public bool Tron { get; set; }
+        /// <summary>Cho giãn khoảng cách cọc theo phương mô men (ketCau.gianCoc).</summary>
+        [System.Text.Json.Serialization.JsonIgnore]
+        public bool GianCoc { get; set; }
         public double Canh { get; set; } = 300; public double ChieuDai { get; set; } = 12000; public double SucChiuTai { get; set; } = 400;
         public string CapBeTong { get; set; } = "B25"; public string Thep { get; set; } = "CB400-V"; public int SoThanh { get; set; } = 4; public double Phi { get; set; } = 16;
         public double KhoangCachMin { get; set; } = 3; public double TamCocDenMepDai { get; set; } = 1.0; public double HeSoTangN { get; set; } = 1.2; public double HDaiMin { get; set; } = 500;

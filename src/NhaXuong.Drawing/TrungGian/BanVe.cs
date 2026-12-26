@@ -106,6 +106,8 @@ namespace NhaXuong.Drawing.TrungGian
         public double TyLeMau { get; set; } = 1;
         /// <summary>Tường bị cắt đứng trước cửa nhìn thấy phía sau: che lên cửa là đúng, bước tự kiểm tra không báo.</summary>
         public bool TruocCua { get; set; }
+        /// <summary>Các mảng trong hình đã được tách rời nhau từ lúc dựng (hình lõm, bất kỳ): bước tự kiểm tra không xét chồng nhau.</summary>
+        public bool DaTachRoi { get; set; }
         /// <summary>Màu vật liệu riêng của mảng tô đặc; null = theo màu của layer. Bản đen trắng không dùng màu này.</summary>
         public (byte R, byte G, byte B)? MauRieng { get; set; }
         public ToMau(string lop, IEnumerable<Diem> bien, MauToMau mau) { Lop = lop; Bien.AddRange(bien); Mau = mau; }

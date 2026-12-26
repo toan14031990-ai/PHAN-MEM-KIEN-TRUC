@@ -5,7 +5,9 @@
 - Nút **Thuyết minh…** và lệnh `nhaxuong thuyetminh`: ba tập kiến trúc, kết cấu, biện pháp thi công; Word và PDF cùng nội dung. Dùng cho nhà xưởng và nhà văn phòng.
 - Kiến trúc: `Core/ThuyetMinh/ThuyetMinhKienTruc.cs`. Kết cấu: thêm căn cứ và giải pháp (`HoSo/GiaiPhapKetCau.cs`) trước phần tính có sẵn. Biện pháp: `DuToan.MoHinh/ThuyetMinh/ThuyetMinhThiCong.cs`, lấy ngày, máy, người từ tiến độ.
 - Bỏ chữ "sơ bộ" và tên mốc phát triển trong thuyết minh; ghi "tính theo địa chất và thông số đã nhập", vẫn nêu nguồn địa chất.
-- Tiêu chuẩn tra trên mạng 26/12/2026, chưa so bản in. Lực ép cọc theo TCVN 9394:2012 (`LucEpCoc.cs`), lấy cận dưới. Chưa có: hình vẽ trong thuyết minh; tính toán giàn giáo, cẩu lắp, cấp điện nước thi công.
+- Tiêu chuẩn tra trên mạng 26/12/2026, chưa so bản in. Lực ép cọc theo TCVN 9394:2012 (`LucEpCoc.cs`), lấy cận dưới. Chưa có: tính toán giàn giáo, cẩu lắp, cấp điện nước thi công.
+- Phần **mô hình tính toán và nội lực** của tập kết cấu (`HoSo/ThuyetMinhMoHinh.cs`, hình ở `HoSo/VeSoDo.cs`): sơ đồ không gian, tên và tiết diện cấu kiện, liên kết, gán tải từng trường hợp, biểu đồ bao M, V, N, chuyển vị, phản lực, hệ số sử dụng. Hình và số lấy từ mô hình đã thiết kế, cũng là mô hình ghi ra `_MO-HINH-ETABS.e2k` kèm hồ sơ. Hình trong Word là EMF, trong PDF là nét vẽ.
+- Số ETABS chỉ in khi đã chạy `etabs-run` trên `_MO-HINH-ETABS.json` và số phần mềm trong tệp trùng phương án đang xuất; kết quả của bộ giả lập bị từ chối. Mới thử bằng bộ giả lập, chưa có lần chạy ETABS thật nào đưa vào thuyết minh.
 
 ## Nhập khảo sát địa chất (26/12/2026)
 
@@ -22,12 +24,24 @@
 - Chưa trừ ma sát âm.
 - Cọc tròn ly tâm là mặc định (anh Toản chốt 26/12/2026), cọc vuông vẫn chọn được: `ketCau.loaiCoc`, `ketCau.canhCoc`, hai ô chọn trong hộp thoại Địa chất, `diachat --coc D300|V300`.
   - Cỡ D300 dày 60 (PHC loại A), chọn được D350 đến D600: `QuyTac/CocLyTam.cs`. Theo đất: mũi bịt kín. Theo vật liệu (TCVN 7888:2014, phụ lục B): D300 chịu nén 860 kN, hệ số an toàn 4 (có nguồn ghi 3,5).
-  - D300: Thuận Thành 24,5 m, 540 kN; Yên Phong 13,5 m, 380 kN; Đình Vũ 25,5 m, 350 kN. Mẫu 24×72 m: Thuận Thành 168 cọc, Yên Phong và Đình Vũ 246 cọc (đài cột biên 6 → 9 cọc vì uốn do lực ngang).
+  - D300: Thuận Thành 24,5 m, 540 kN; Yên Phong 13,5 m, 380 kN; Đình Vũ 25,5 m, 350 kN. Mẫu 24×72 m: Thuận Thành 180 cọc, Yên Phong và Đình Vũ 258 cọc (đài cột biên 6 → 9 cọc vì uốn do lực ngang).
   - Chịu nhổ theo ma sát thân (7.2.2.4, γk 1,75 / 1,65 theo số cọc trong đài), không vượt σce·A0; chưa có địa chất thì vẫn giả định 0,3·Rd.
   - Chịu lực ngang (`Btct/CocChiuNgang.cs`): dầm trên nền đàn hồi nhiều lớp, đầu cọc ngàm; kiểm tra chuyển vị 10 mm, mô men không nứt, lực cắt, áp lực lên đất (khi có c, φ). Bảng K, bp, γc = 3 theo bản 2014 qua tài liệu trích dẫn; bản 2025 hạ K nhưng chưa có bảng số, tạm lấy nửa cận dưới. Mô men nứt đọc từ TCVN 7888:2008.
   - Bản vẽ móng, thuyết minh, SketchUp, IFC, Revit, khối lượng, dự toán, tiến độ theo loại cọc. Lấp lòng cọc 1,5 m, lồng 6Ø16 là giả định; định mức ép cọc ống ước theo mã AC.26, giá cọc và máy ép robot là giá mẫu.
-  - Chưa có: chi tiết lấp lòng đầu cọc trên bản vẽ, mũi cọc, lực ngang theo phương dọc nhà và gió đầu hồi lên cột hồi, tăng khoảng cách cọc để bớt số cọc.
+  - Chưa có: chi tiết lấp lòng đầu cọc trên bản vẽ, mũi cọc; mô men Mx của đài một hàng cọc giao cho giằng móng dọc nhà, chưa kiểm tra thép giằng; móng đơn chưa kể lực dọc nhà.
+  - Lực dọc nhà (`Btct/ThietKeBtct.LucDoc.cs`), chỉ cho móng cọc: gió lên tường hồi xuống chân cột hồi (qh/2), gió dọc nhà qua giằng cột (kèm nhổ, nén ±N), hãm dọc cầu trục; xưởng BTCT nhiều tầng chia đều cho các cột của hàng. Cọc kiểm theo hợp lực hai phương. Mẫu 24×72 m thêm 12 cọc (đài cột hồi 2 → 4 cọc); hai nhà 3 tầng không đổi.
+  - Tùy chọn giãn cọc (`ketCau.gianCoc`, mặc định tắt): thử khoảng cách 3d đến 6d theo phương mô men, lấy phương án ít cọc nhất rồi ít bê tông đài nhất; khoảng cách đã chọn ghi ở `ketCau.mong[].khoangCachCoc`. Mẫu 24×72 m ở Yên Phong 258 → 180 cọc, bê tông đài 81,6 → 88,6 m³; Thuận Thành, Đình Vũ và hai nhà 3 tầng không đổi vì uốn do lực ngang quyết định.
 - Hồ sơ kết cấu ghi "Tính theo địa chất và thông số đã nhập" thay cho "thiết kế sơ bộ" (`MoHinhKetCau.CanCuTinh`): dùng địa chất tham khảo thì nêu tên khu vực, chưa nhập địa chất hoặc chưa chạy tính toán thì ghi đúng như vậy.
+
+
+## Lệnh khoanh vùng trích chi tiết (26/12/2026)
+
+- Khoanh khung vuông, chữ nhật hoặc vòng tròn trên mặt bằng, mặt đứng, mặt cắt, mặt bằng mái: có tờ chi tiết của đúng chỗ đó gồm mặt bằng, mặt đứng, mặt cắt 1-1 cùng tỷ lệ, đủ kích thước, trục, cao độ, ghi chú vật liệu. Chỗ khoanh có ký hiệu số chi tiết / số tờ.
+- AutoCAD: lệnh `TRICHCHITIET` (gõ tắt `TCT`), vẽ thêm tờ `CT-01`, `CT-02`… vào bản vẽ đang mở. Hộp thoại: nút **Trích chi tiết**, chi tiết ghi vào phương án (`kienTruc.trichChiTiet`) nên bộ bản vẽ xuất ra có luôn. Dòng lệnh: `nhaxuong trich`.
+- Mã: `src/NhaXuong.TrichChiTiet`. Ba hình cắt, chiếu từ cùng mô hình 3D của SketchUp (`DungCanh`), khử nét khuất nên luôn khớp nhau; thiết bị vệ sinh có khối riêng ở `ThietBi3D.cs`.
+- Khi `NHAXUONG` vẽ, tệp DWG mang theo phương án và chỗ đặt từng hình (từ điển `NHAXUONG_TRICH`): mở lại tệp, dời hình đi chỗ khác vẫn trích được. Bản vẽ do phiên bản cũ vẽ thì phải vẽ lại một lần.
+- Đã kiểm: khoanh hơn 320 chỗ trên 6 nhà, không còn chữ, số đè nhau; bấm thử nút trên hộp thoại (Mono). Plugin biên dịch được cho AutoCAD 2017–2024 và 2025 trở lên nhưng **chưa chạy trong AutoCAD thật**.
+- Chưa có: bu lông, bản mã của nút khung thép (trừ chân cột), cầu trục; khoanh trên mặt bằng tổng thể, mặt bằng trần, bản vẽ kết cấu hoặc trên một tờ chi tiết. Chiều cao đặt thiết bị vệ sinh là cỡ thông dụng. Vùng khoanh giữ toạ độ cũ khi đổi kích thước nhà.
 
 ## Mặt tiền và sân đường nhà mẫu (26/12/2026)
 

@@ -208,18 +208,20 @@ namespace NhaXuong.GiaoDien
         /// <summary>Hiện một tờ: phát tờ qua trình phát vẽ chung vào mặt vẽ GDI+.</summary>
         public void Hien(ToBanVe? to, ChuanBanVe chuan)
         {
-            _cacBe = null; _cacHop.Clear(); _dichMatBang = PointF.Empty;
+            _cacBe = null; _cacHop.Clear(); _dichMatBang = PointF.Empty; _cacHinhKhoanh.Clear();
             if (to == null) { _be = null; Invalidate(); return; }
             var be = new BeMatGdi();
             new TrinhPhatVe(be).PhatTo(to, chuan);
             _be = be;
             _hop = be.HopBao();
+            _cacHinhKhoanh.Add((to, _hop, PointF.Empty));
             VuaKhung();
         }
 
         /// <summary>Hiện nhiều hình trên cùng một tờ, cùng tỷ lệ, tự xếp cho vừa khung. <paramref name="giuKhung"/>: đang phóng to thì giữ nguyên chỗ đang xem.</summary>
         public void HienTongHop(IReadOnlyList<ToBanVe> cac, ChuanBanVe chuan, bool giuKhung)
         {
+            _cacTo = cac;
             _cacBe = cac.Select(to => { var be = new BeMatGdi(); new TrinhPhatVe(be).PhatTo(to, chuan); return be; }).ToList();
             bool giu = giuKhung && _daPhong && _be != null;
             var (k, x0, y0) = (_k, _x0, _y0);
@@ -228,6 +230,7 @@ namespace NhaXuong.GiaoDien
         }
 
         private List<BeMatGdi>? _cacBe;
+        private IReadOnlyList<ToBanVe> _cacTo = Array.Empty<ToBanVe>();
         /// <summary>Phạm vi từng hình trên tờ tổng hợp, để dòng báo tránh hình.</summary>
         private List<RectangleF> _cacHop = new();
         private bool _daPhong;
@@ -243,6 +246,8 @@ namespace NhaXuong.GiaoDien
             for (int i = 0; i < _cacBe.Count; i++) tong.Ghep(_cacBe[i], cho[i].X, cho[i].Y);
             _be = tong; _hop = tong.HopBao();
             _dichMatBang = new PointF((float)cho[0].X - hop[0].X, (float)cho[0].Y - hop[0].Y);
+            _cacHinhKhoanh.Clear();
+            for (int i = 0; i < _cacTo.Count; i++) _cacHinhKhoanh.Add((_cacTo[i], _cacHop[i], new PointF((float)cho[i].X - hop[i].X, (float)cho[i].Y - hop[i].Y)));
             VuaKhung();
         }
 
@@ -257,14 +262,14 @@ namespace NhaXuong.GiaoDien
         }
 
         protected override void OnResize(EventArgs e) { base.OnResize(e); if (_cacBe != null) XepLai(); else VuaKhung(); }
-        protected override void OnDoubleClick(EventArgs e) { base.OnDoubleClick(e); if (_xemDatMoi == null) VuaKhung(); }
-        protected override void OnMouseDown(MouseEventArgs e) { base.OnMouseDown(e); Focus(); if (_bangChon != null) { if (!VuaMo) DongBangChon(); return; } if (BamDatMoi(e)) return; if (!BatDauKeoCua(e)) _keo = e.Location; }
-        protected override void OnMouseUp(MouseEventArgs e) { base.OnMouseUp(e); _keo = null; ThaCua(e); }
+        protected override void OnDoubleClick(EventArgs e) { base.OnDoubleClick(e); if (_xemDatMoi == null && !DangKhoanh) VuaKhung(); }
+        protected override void OnMouseDown(MouseEventArgs e) { base.OnMouseDown(e); Focus(); if (_bangChon != null) { if (!VuaMo) DongBangChon(); return; } if (BamDatMoi(e) || BamKhoanh(e)) return; if (!BatDauKeoCua(e)) _keo = e.Location; }
+        protected override void OnMouseUp(MouseEventArgs e) { base.OnMouseUp(e); _keo = null; if (ThaKhoanh(e)) return; ThaCua(e); }
 
         protected override void OnMouseMove(MouseEventArgs e)
         {
             base.OnMouseMove(e);
-            if (_keo == null && DiDatMoi(e)) return;
+            if (_keo == null && (DiDatMoi(e) || DiKhoanh(e))) return;
             if (DangKeoCua(e)) return;
             if (_keo is Point p)
             {
@@ -323,6 +328,7 @@ namespace NhaXuong.GiaoDien
             finally { foreach (var p in bang.Values) p.Dispose(); }
             VeKeoCua(g);
             VeDatMoi(g);
+            VeKhoanh(g);
         }
 
         private void VeChu(Graphics g, HinhGdi h)

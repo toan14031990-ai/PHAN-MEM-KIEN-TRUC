@@ -131,7 +131,7 @@ namespace NhaXuong.Drawing.BanVe.KetCau
                 "Nét đứt: đế móng / đài cọc dưới mặt đất; ô gạch chéo: cổ móng; tâm móng trùng tâm cột (cột biên mép ngoài trùng trục, tâm lệch vào trong h/2).",
                 $"Giằng móng {KC.GiangMongTd.B:0}×{KC.GiangMongTd.H:0}, mặt trên {CaoDo(q.Mong.CaoDoDinhGiangMong)}, đỡ tường bao và giữ ổn định cổ móng.",
             };
-            if (coc != null) dong.Add($"{coc.TenCoc}{(coc.CocTron ? " loại A" : "")}, dài {So(coc.DaiCoc / 1000, "0.#")} m, sức chịu tải cho phép một cọc theo ghi chú 1; khoảng cách cọc {q.Mong.HeSoKhoangCachCoc:0}d; ép thử cọc trước khi thi công đại trà.");
+            if (coc != null) dong.Add($"{coc.TenCoc}{(coc.CocTron ? " loại A" : "")}, dài {So(coc.DaiCoc / 1000, "0.#")} m, sức chịu tải cho phép một cọc theo ghi chú 1; khoảng cách tim cọc không nhỏ hơn {q.Mong.HeSoKhoangCachCoc:0}d; ép thử cọc trước khi thi công đại trà.");
             dong.Add(KC.MongDaTinh
                 ? $"Kích thước, cốt thép móng theo kết quả tính toán (TCVN 9362:2026 / TCVN 10304:2025) với phản lực chân cột của bộ giải khung – xem thuyết minh tính toán. {KC.CanCuTinh}; kỹ sư có chứng chỉ kiểm tra và ký."
                 : "Kích thước móng là SƠ BỘ theo tải ước lượng (ket_cau.json → taiSoBo); chạy thiết kế (nhaxuong hosokc) để thay bằng móng tính toán.");

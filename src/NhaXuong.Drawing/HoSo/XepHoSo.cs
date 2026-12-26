@@ -34,6 +34,15 @@ namespace NhaXuong.Drawing.HoSo
         /// <summary>Bảng thêm vào tờ ghi chú chung (bộ KC: vật liệu, tải trọng, tiết diện đã chọn từ kết quả tính).</summary>
         public List<BangThemHoSo> BangThem { get; } = new();
 
+        /// <summary>Hình thêm vào cuối bộ (chi tiết người dùng khoanh trên bản vẽ), mỗi hình một tờ.</summary>
+        public List<HinhThemHoSo> HinhThem { get; } = new();
+
+        /// <summary>Chỉ xếp <see cref="HinhThem"/>, không bìa, danh mục, ghi chú chung và các hình khác của công trình.</summary>
+        public bool ChiHinhThem { get; set; }
+
+        /// <summary>Gọi khi mọi tờ đã có số, trước khi vẽ khung tên: chỗ để thêm ký hiệu dẫn sang tờ khác vào các hình.</summary>
+        public Action<BoHoSo>? KhiDaDanhSo { get; set; }
+
         public XepHoSo(MoHinhDaDung m, ChuanBanVe c, CauHinhHoSo? ch = null, ThuVienCua? tv = null, string? ngay = null, bool ketCau = false)
         {
             _m = m; _ch = ch ?? (ketCau ? CauHinhHoSo.MacDinhKetCau() : CauHinhHoSo.MacDinh()); _tv = (tv ?? ThuVienCua.MacDinh()).VoiBlockCua(m);
@@ -117,6 +126,7 @@ namespace NhaXuong.Drawing.HoSo
                 thamChieu = moi;
                 if (onDinh) break;
             }
+            KhiDaDanhSo?.Invoke(bo);
             HoanThien(bo);
             DoiGiayThat(bo);
             return bo;
@@ -188,6 +198,15 @@ namespace NhaXuong.Drawing.HoSo
             if (_ketCau) return TaoHinhKetCau(tc);
             var m = _m;
             var ds = new List<Hinh>();
+            void ThemRieng()
+            {
+                foreach (var h in HinhThem)
+                {
+                    var to = h.Tao(_c, new VungVeTo(_ch.KhoGiay, _w, _h, _vung, _khungTen.No(_gap / 2)));
+                    ds.Add(new Hinh { Ma = h.Ma, Nhom = "Trich", To = to, ToRieng = true });
+                }
+            }
+            if (ChiHinhThem) { ThemRieng(); return ds; }
             string toTk = Tc(tc, "THONG-KE-CUA");
             var maThang = m.KienTruc.CauThang.Select(c => c.Ma).Distinct().ToList();
             var toThang = maThang.ToDictionary(ma => ma, ma => Tc(tc, "CT-THANG-" + ma));
@@ -269,6 +288,7 @@ namespace NhaXuong.Drawing.HoSo
             var chiTiet = new ChiTietCua(m, _c, TuyChonKhungNhin(), _tv, toTk);
             if (chiTiet.Tao() is { } ctc) Them("CHI-TIET-CUA", "Cua", ctc);
             if (chiTiet.TaoBienLoiVao() is { } bien) Them("CHI-TIET-CUA", "Cua", bien);
+            ThemRieng();
             return ds;
         }
 
@@ -343,6 +363,7 @@ namespace NhaXuong.Drawing.HoSo
                 var tl = t.CacTyLe.ToList();
                 t.TyLe = tl.Count == 0 ? "—" : tl.Count == 1 ? "1:" + tl[0] : "NHƯ HÌNH";
             }
+            if (ChiHinhThem) { bo.To.RemoveAll(t => t.Loai != LoaiToHoSo.BanVe); return bo; }
             // Danh mục: số tờ danh mục phụ thuộc tổng số tờ (kể cả chính nó) → thử 1, 2, … tờ.
             for (int k = 1; k <= 10; k++)
             {
@@ -653,6 +674,12 @@ namespace NhaXuong.Drawing.HoSo
             }
         }
     }
+
+    /// <summary>Chỗ vẽ trên một tờ trống, mm: cỡ giấy, vùng trong khung và ô khung tên phải tránh.</summary>
+    public sealed record VungVeTo(string KhoGiay, double Rong, double Cao, Hop Vung, Hop KhungTen);
+
+    /// <summary>Một hình thêm vào cuối bộ: mã để dẫn chiếu và hàm vẽ nguyên tờ (gốc giấy ở góc dưới trái tờ) theo chuẩn trình bày của khổ giấy.</summary>
+    public sealed record HinhThemHoSo(string Ma, Func<ChuanBanVe, VungVeTo, ToBanVe> Tao);
 
     /// <summary>Bảng thêm vào tờ ghi chú chung (mm giấy cho bề rộng cột).</summary>
     public sealed class BangThemHoSo

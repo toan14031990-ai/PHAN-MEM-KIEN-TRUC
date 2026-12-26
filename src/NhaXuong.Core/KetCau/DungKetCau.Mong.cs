@@ -429,7 +429,7 @@ namespace NhaXuong.Core.KetCau
                 if (t.Loai == LoaiMongDinhVi.Coc && m.SoCoc > 0)
                 {
                     int nGhep = m.SoCoc.Value * t.CotTren.Count;
-                    var (bx2, by2, dsCoc2) = BoTriCoc(nGhep, coc.Canh, t.CotTren);
+                    var (bx2, by2, dsCoc2) = BoTriCoc(nGhep, coc.Canh, t.CotTren, m.KhoangCachCoc);
                     t.CocTron = coc.Tron; t.CanhCoc = coc.Canh; t.DaiCoc = coc.ChieuDai; t.Coc = dsCoc2;
                     t.Bx = Math.Max(t.Bx, bx2); t.By = Math.Max(t.By, by2);
                     if (m.H > 0) t.H = Math.Max(t.H, m.H.Value);
@@ -458,8 +458,8 @@ namespace NhaXuong.Core.KetCau
             if (t.Loai == LoaiMongDinhVi.Coc && m.SoCoc > 0)
             {
                 t.CocTron = coc.Tron; t.CanhCoc = coc.Canh; t.DaiCoc = coc.ChieuDai;
-                var (bx, by, dsCoc) = BoTriCoc(m.SoCoc.Value, coc.Canh, t.CotTren);
-                t.Coc = LuoiCocTheoDai(m.SoCoc.Value, m.Bx ?? 0, m.By ?? 0, coc.Canh) ?? dsCoc;
+                var (bx, by, dsCoc) = BoTriCoc(m.SoCoc.Value, coc.Canh, t.CotTren, m.KhoangCachCoc);
+                t.Coc = LuoiCocTheoDai(m.SoCoc.Value, m.Bx ?? 0, m.By ?? 0, coc.Canh, m.KhoangCachCoc) ?? dsCoc;
                 if (!(m.Bx > 0)) t.Bx = Math.Max(t.Bx, bx);
                 if (!(m.By > 0)) t.By = Math.Max(t.By, by);
             }
@@ -510,21 +510,21 @@ namespace NhaXuong.Core.KetCau
         }
 
         /// <summary>Lưới cọc đúng như bộ tính móng đã chọn: suy số hàng, số cột từ kích thước đài đã thiết kế; null nếu không khớp số cọc.</summary>
-        private List<(double X, double Y)>? LuoiCocTheoDai(int n, double bx, double by, double d)
+        private List<(double X, double Y)>? LuoiCocTheoDai(int n, double bx, double by, double d, double? cachY)
         {
-            double s = _q.Mong.HeSoKhoangCachCoc * d, e = _q.Mong.HeSoMepDai * d;
-            int nx = (int)Math.Round((bx - 2 * e) / s) + 1, ny = (int)Math.Round((by - 2 * e) / s) + 1;
+            double s = _q.Mong.HeSoKhoangCachCoc * d, sy = cachY > 0 ? cachY.Value : s, e = _q.Mong.HeSoMepDai * d;
+            int nx = (int)Math.Round((bx - 2 * e) / s) + 1, ny = (int)Math.Round((by - 2 * e) / sy) + 1;
             if (nx < 1 || ny < 1 || nx * ny != n) return null;
             var ds = new List<(double, double)>();
-            for (int i = 0; i < nx; i++) for (int j = 0; j < ny; j++) ds.Add(((i - (nx - 1) / 2.0) * s, (j - (ny - 1) / 2.0) * s));
+            for (int i = 0; i < nx; i++) for (int j = 0; j < ny; j++) ds.Add(((i - (nx - 1) / 2.0) * s, (j - (ny - 1) / 2.0) * sy));
             return ds;
         }
 
         /// <summary>Sơ đồ cọc trong đài: 2 (theo Y), 3–4 (2×2), 5–6 (2×3), 7–9 (3×3), lớn hơn (3×4 …); đài ghép nhiều cột: lặp sơ đồ theo X.</summary>
-        public (double Bx, double By, List<(double X, double Y)> Coc) BoTriCoc(int n, double d, List<(double X, double Y)> cot)
+        public (double Bx, double By, List<(double X, double Y)> Coc) BoTriCoc(int n, double d, List<(double X, double Y)> cot, double? cachY = null)
         {
             var qm = _q.Mong;
-            double s = qm.HeSoKhoangCachCoc * d, e = qm.HeSoMepDai * d;
+            double s = qm.HeSoKhoangCachCoc * d, sy = cachY > 0 ? cachY.Value : s, e = qm.HeSoMepDai * d;
             int nx, ny;
             if (n <= 2) { nx = 1; ny = 2; }
             else if (n <= 4) { nx = 2; ny = 2; }
@@ -534,9 +534,9 @@ namespace NhaXuong.Core.KetCau
             double cx0 = cot.Min(c => c.X), cx1 = cot.Max(c => c.X);
             if (cot.Count > 1) nx = Math.Max(nx, (int)Math.Ceiling((cx1 - cx0) / s) + 1);
             var ds = new List<(double, double)>();
-            double xa = (cx0 + cx1) / 2 - (nx - 1) * s / 2, ya = -(ny - 1) * s / 2;
-            for (int i = 0; i < nx; i++) for (int j = 0; j < ny; j++) ds.Add((xa + i * s, ya + j * s));
-            return ((nx - 1) * s + 2 * e, (ny - 1) * s + 2 * e, ds);
+            double xa = (cx0 + cx1) / 2 - (nx - 1) * s / 2, ya = -(ny - 1) * sy / 2;
+            for (int i = 0; i < nx; i++) for (int j = 0; j < ny; j++) ds.Add((xa + i * s, ya + j * sy));
+            return ((nx - 1) * s + 2 * e, (ny - 1) * sy + 2 * e, ds);
         }
     }
 }

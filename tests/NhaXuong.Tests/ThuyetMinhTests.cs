@@ -43,7 +43,12 @@ namespace NhaXuong.Tests
         public void BaTap_DuWordPdf_KhongNoiTinhSoBo(string ma)
         {
             var kq = Xuat(ma, PhanThuyetMinh.KienTruc, PhanThuyetMinh.KetCau, PhanThuyetMinh.ThiCong);
-            Assert.Equal(6, kq.Tep.Count);
+            // Ba tập Word và PDF, thêm mô hình tính của tập kết cấu (.e2k và .json).
+            Assert.Equal(8, kq.Tep.Count);
+            Assert.Equal(3, kq.Tep.Count(t => t.EndsWith(".docx")));
+            Assert.Equal(3, kq.Tep.Count(t => t.EndsWith(".pdf")));
+            Assert.Single(kq.Tep, t => t.EndsWith("_MO-HINH-ETABS.e2k"));
+            Assert.Single(kq.Tep, t => t.EndsWith("_MO-HINH-ETABS.json"));
             Assert.All(kq.Tep, t => Assert.True(new FileInfo(t).Length > 5000, t));
             foreach (var t in kq.Tep.Where(t => t.EndsWith(".docx")))
             {

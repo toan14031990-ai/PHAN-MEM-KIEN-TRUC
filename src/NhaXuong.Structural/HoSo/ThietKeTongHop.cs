@@ -297,7 +297,7 @@ namespace NhaXuong.Structural.HoSo
             t.Doan(kq.Dat
                 ? "Với tải trọng, sơ đồ tính và giả thiết đã nêu, mọi cấu kiện đã tính (khung, cấu kiện phụ, BTCT, móng) thoả các điều kiện bền, ổn định, biến dạng theo tiêu chuẩn áp dụng; hệ số sử dụng ghi trong bảng tổng hợp."
                 : "CÒN cấu kiện KHÔNG ĐẠT (tô đỏ trong bảng tổng hợp) – kỹ sư điều chỉnh tiết diện / giải pháp trước khi dùng.");
-            t.Doan("Phạm vi CHƯA tính trong tập này: liên kết khung chính gồm kèo, cột, giằng (bu lông, hàn, bản mã), mỏi dầm cầu trục, động đất, P-Δ, móng băng văn phòng, vai cột BTCT (xem hạn chế từng phần).");
+            t.Doan("Phạm vi CHƯA tính trong tập này: liên kết khung chính gồm kèo, cột, giằng (bu lông, hàn, bản mã), mỏi dầm cầu trục, động đất, P-Δ, móng băng văn phòng, vai cột BTCT, lực dọc nhà lên móng đơn, thép giằng móng nhận mô men dọc nhà của đài một hàng cọc (xem hạn chế từng phần).");
             t.CanhBao(m.KetCau.CanCuTinh.ToUpper(new System.Globalization.CultureInfo("vi-VN")) + ". " + TaiLieu.CanhBaoMacDinh);
             return t;
         }

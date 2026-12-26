@@ -168,6 +168,7 @@ namespace NhaXuong.Core.QuyTac
             if (d?.Lop == null || d.Lop.Count == 0 || KiemTra(d).Count > 0) return null;
             var n = new NenDat(d);
             var kq = new KetQuaNenDat { Dat = n, Nguon = string.IsNullOrWhiteSpace(d.Nguon) ? "số liệu các lớp đất đã nhập" : d.Nguon!.Trim(), LaMau = d.LaMau == true };
+            if (kq.LaMau && kq.Nguon.StartsWith("nền mẫu ", StringComparison.Ordinal)) kq.Nguon = "địa chất tham khảo khu vực " + kq.Nguon.Substring(8); // tệp lưu trước 26/12/2026
             double sau = (d.ChieuSauChonMong ?? sauMacDinh) / 1000;
             double dayHo = n.Lop[n.Lop.Count - 1].Day;
 

@@ -25,6 +25,8 @@ namespace NhaXuong.Core.MoHinh
         public LoaiCoc LoaiCoc { get; set; } = LoaiCoc.LyTam;
         /// <summary>Đường kính cọc tròn hoặc cạnh cọc vuông, mm; bỏ trống lấy cấu hình. Chiều dài và sức chịu tải do phần mềm tính.</summary>
         public double? CanhCoc { get; set; }
+        /// <summary>true: cho giãn khoảng cách cọc theo phương mô men (3d đến 6d) để bớt số cọc, đổi lại đài lớn hơn. Bỏ trống, false: giữ 3d.</summary>
+        public bool? GianCoc { get; set; }
         /// <summary>Chiều dài, sức chịu tải cọc nhập tay; có mục này thì phần mềm không tự tính cọc.</summary>
         public CocKhaiBao? Coc { get; set; }
         /// <summary>Cao độ mặt cổ móng (đáy bản đế cột thép / chân cột BTCT), mm. Bỏ trống lấy cấu hình.</summary>
@@ -137,6 +139,8 @@ namespace NhaXuong.Core.MoHinh
         public ThepLuoiKhaiBao? ThepX { get; set; }
         public ThepLuoiKhaiBao? ThepY { get; set; }
         public int? SoCoc { get; set; }
+        /// <summary>Khoảng cách tim cọc theo phương By (phương mô men), mm; bỏ trống lấy 3d.</summary>
+        public double? KhoangCachCoc { get; set; }
         /// <summary>Nội lực tính toán chi phối tại chân cột (bao tổ hợp, mốc 7): N (kN), |M| (kNm); áp lực đáy móng (kPa), lực cọc lớn nhất (kN).</summary>
         public double? NTinhToan { get; set; }
         public double? MTinhToan { get; set; }

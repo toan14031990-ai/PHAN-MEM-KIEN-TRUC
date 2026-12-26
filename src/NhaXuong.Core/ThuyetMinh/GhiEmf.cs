@@ -49,7 +49,12 @@ namespace NhaXuong.Core.ThuyetMinh
                 Lenh(loai, x => { x.Write(so); than(x); });
                 return doiTuong[khoa] = so;
             }
-            uint But(PhanTuHinh p) => p.MauNet is not { } m ? ButRong : Tao($"b{m}/{D(p.DayNet)}", 38, x => { x.Write(0); x.Write(Math.Max(1, D(p.DayNet))); x.Write(0); x.Write(Mau(m)); });
+            uint But(PhanTuHinh p) => p.MauNet is not { } m ? ButRong : Tao($"b{m}/{D(p.DayNet)}", 95, x =>
+            {
+                // Bút hình học: LibreOffice bỏ qua bề dày của bút thường.
+                x.Write(0); x.Write(0); x.Write(0); x.Write(0);
+                x.Write(0x00010000); x.Write(Math.Max(1, D(p.DayNet))); x.Write(0); x.Write(Mau(m)); x.Write(0); x.Write(0);
+            });
             uint Co(PhanTuHinh p) => p.MauTo is not { } m ? CoRong : Tao($"c{m}", 39, x => { x.Write(0); x.Write(Mau(m)); x.Write(0); });
             uint Phong(PhanTuHinh p) => Tao($"f{p.CoChu}/{p.Dam}", 82, x =>
             {

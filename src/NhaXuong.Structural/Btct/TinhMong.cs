@@ -7,7 +7,11 @@ using NhaXuong.Core.QuyTac;
 namespace NhaXuong.Structural.Btct
 {
     /// <summary>Một cặp nội lực tại đáy móng: N (kN, nén dương), M (kNm, quanh trục X – trong mặt phẳng khung, đã kể Q × chiều sâu), Q (kN).</summary>
-    public sealed record TaiMong(string Ma, double N, double M, double Q);
+    public sealed record TaiMong(string Ma, double N, double M, double Q, double Qx = 0, double Mx = 0)
+    {
+        /// <summary>Hợp lực ngang của phương khung Q và phương dọc nhà Qx, kN.</summary>
+        public double QHop => Math.Sqrt(Q * Q + Qx * Qx);
+    }
 
     /// <summary>Số liệu đầu vào thiết kế một móng (đơn vị kN, m, kPa). Phương L (dài) theo phương Y – mặt phẳng khung; B theo X.</summary>
     public sealed class DauVaoMong
@@ -27,6 +31,12 @@ namespace NhaXuong.Structural.Btct
         public double LunGioiHan { get; set; } = 0.08;
         public List<TaiMong> TieuChuan { get; set; } = new();
         public List<TaiMong> TinhToan { get; set; } = new();
+        /// <summary>Tổ hợp có lực dọc nhà (Qx, Mx khác 0), chỉ dùng cho móng cọc.</summary>
+        public List<TaiMong> DocTieuChuan { get; } = new();
+        public List<TaiMong> DocTinhToan { get; } = new();
+        /// <summary>Diễn giải tại chân cột có lực dọc nhà lớn nhất và trị số tiêu chuẩn đó, kN.</summary>
+        public string CanCuDoc { get; set; } = "";
+        public double QDocMax { get; set; }
         /// <summary>Cưỡng bức dùng móng cọc.</summary>
         public bool DungCoc { get; set; }
         public CocCh? Coc { get; set; }
@@ -308,6 +318,7 @@ namespace NhaXuong.Structural.Btct
         public static KetQuaMong? ThietKeMongCoc(DauVaoMong v, CocCh coc, BeTong bt, CotThep th, CauHinhBtct ch)
         {
             var tt = BaoLoi(v.TinhToan);
+            foreach (var g in v.DocTinhToan.GroupBy(t => (Math.Round(t.Mx, 1), Math.Round(t.Qx, 1)))) tt.AddRange(BaoLoi(g));
             double d = coc.Canh / 1000, sC = coc.KhoangCachMin * d, e = coc.TamCocDenMepDai * d;
             var btCoc = ch.LayBeTong(coc.CapBeTong); var thCoc = ch.LayThep(coc.Thep);
             double pvl = SucChiuVatLieu(coc, btCoc, thCoc);
@@ -318,20 +329,27 @@ namespace NhaXuong.Structural.Btct
             double nMax = tt.Max(t => t.N);
             var luoi = new[] { (2, 1), (2, 2), (3, 2), (3, 3), (4, 3), (4, 4), (5, 4), (5, 5) };
             // Lượt đầu đòi đạt cả lực ngang; không phương án nào đạt thì chọn theo lực dọc và ghi KHÔNG ĐẠT để kỹ sư xử lý.
+            // Cho giãn cọc: thử thêm khoảng cách theo phương mô men, lấy phương án ít cọc nhất, cùng số cọc thì đài ít bê tông nhất.
+            var cachL = coc.GianCoc ? Enumerable.Range(0, 7).Select(i => Math.Round((coc.KhoangCachMin + 0.5 * i) * d, 3)).Where(s => s <= 6 * d + 1e-9).ToArray() : new[] { sC };
             foreach (bool doiNgang in ngang != null ? new[] { true, false } : new[] { false })
             foreach (var (nl, nb) in luoi)
             {
                 int n = nl * nb;
                 if (n < coc.HeSoTangN * nMax / rcd) continue;
-                double l = (nl - 1) * sC + 2 * e, b = Math.Max((nb - 1) * sC + 2 * e, v.CoB + 2 * 0.2);
-                l = Math.Max(l, v.CoL + 0.4);
-                l = Math.Ceiling(l * 10 - 1e-9) / 10; b = Math.Ceiling(b * 10 - 1e-9) / 10;
-                for (double h = coc.HDaiMin / 1000; h <= 2.0 + 1e-9; h += 0.05)
+                (double L, double B, double H, double S)? tot = null;
+                foreach (double sL in cachL)
                 {
-                    var kq = DanhGiaCoc(v, coc, l, b, Math.Round(h, 3), nl, nb, sC, rcd, Nho(n), pvl, tt, bt, th, ch, false, ngang, doiNgang);
-                    if (kq == null) continue;
-                    return DanhGiaCoc(v, coc, l, b, Math.Round(h, 3), nl, nb, sC, rcd, Nho(n), pvl, tt, bt, th, ch, true, ngang, doiNgang);
+                    double l = (nl - 1) * sL + 2 * e, b = Math.Max((nb - 1) * sC + 2 * e, v.CoB + 2 * 0.2);
+                    l = Math.Max(l, v.CoL + 0.4);
+                    l = Math.Ceiling(l * 10 - 1e-9) / 10; b = Math.Ceiling(b * 10 - 1e-9) / 10;
+                    for (double h = coc.HDaiMin / 1000; h <= 2.0 + 1e-9; h += 0.05)
+                    {
+                        if (DanhGiaCoc(v, coc, l, b, Math.Round(h, 3), nl, nb, sC, sL, rcd, Nho(n), pvl, tt, bt, th, ch, false, ngang, doiNgang) == null) continue;
+                        if (tot is not { } x || l * b * h < x.L * x.B * x.H - 1e-9) tot = (l, b, Math.Round(h, 3), sL);
+                        break;
+                    }
                 }
+                if (tot is { } t) return DanhGiaCoc(v, coc, t.L, t.B, t.H, nl, nb, sC, t.S, rcd, Nho(n), pvl, tt, bt, th, ch, true, ngang, doiNgang);
             }
             return null;
         }
@@ -352,7 +370,8 @@ namespace NhaXuong.Structural.Btct
         private static bool KiemNgang(DauVaoMong v, CocCh coc, CocChiuNgang c, KetQuaMong kq, double gDai, double sy2, double ymax, CotThep th, BeTong bt, ThuyetMinhCk? tm)
         {
             int n = kq.SoCoc;
-            double d = coc.Canh / 1000, hMax = v.TinhToan.Max(t => Math.Abs(t.Q)) / n, hTc = (v.TieuChuan.Count > 0 ? v.TieuChuan : v.TinhToan).Max(t => Math.Abs(t.Q)) / n;
+            double d = coc.Canh / 1000, hMax = v.TinhToan.Concat(v.DocTinhToan).Max(t => t.QHop) / n, hTc = (v.TieuChuan.Count > 0 ? v.TieuChuan.Concat(v.DocTieuChuan) : v.TinhToan.Concat(v.DocTinhToan)).Max(t => t.QHop) / n;
+            double sx2 = kq.ViTriCoc.Sum(p => p.X * p.X), xmax = kq.ViTriCoc.Max(p => Math.Abs(p.X));
             double asCoc = coc.SoThanh * TinhTietDien.DienTich(coc.Phi), a = 0.04;
             var (mNut, cat) = CocLyTam.Uon(coc.Canh);
             // Cọc ly tâm: không cho nứt, M ≤ Mnứt + N·W/A0 (N kéo mang dấu âm). Cọc vuông: thép hai phía, lực kéo chiếm bớt thép, bỏ phần có lợi của lực nén.
@@ -360,9 +379,9 @@ namespace NhaXuong.Structural.Btct
             double Mu(double nc) => Math.Max(0.01, coc.Tron ? mNut + Math.Min(nc, 0) * w / a0 : th.Rs * asCoc / 2 * (d - 2 * a) / 1000 * (1 - Math.Min(1, Math.Max(0, -nc) * 1000 / (th.Rs * asCoc))));
             if (!coc.Tron) cat = 0.5 * bt.Rbt * 1000 * d * (d - a);
             double tyLe = -1, m1 = 0, mu1 = 0, n1 = 0; string to = "";
-            foreach (var t in v.TinhToan)
+            foreach (var t in v.TinhToan.Concat(v.DocTinhToan))
             {
-                double nc = (t.N + gDai) / n - (sy2 > 0 ? Math.Abs(t.M) * ymax / sy2 : 0), m = Math.Abs(t.Q) / n * c.MMax, mu = Mu(nc);
+                double nc = (t.N + gDai) / n - (sy2 > 0 ? Math.Abs(t.M) * ymax / sy2 : 0) - (sx2 > 1e-9 ? Math.Abs(t.Mx) * xmax / sx2 : 0), m = t.QHop / n * c.MMax, mu = Mu(nc);
                 if (m / mu > tyLe) { tyLe = m / mu; m1 = m; mu1 = mu; n1 = nc; to = t.Ma; }
             }
             double y = hTc * c.Y0 * 1000;
@@ -386,7 +405,14 @@ namespace NhaXuong.Structural.Btct
                 if (coDat) tm.Kiem("Áp lực ngang lên đất", "σz ≤ [σz]", sz, gh, "kPa", $"TCVN 10304:2014, phụ lục A; z = 0,85/αε = {Dd.S(z, "0.##")} m");
                 else tm.CB($"Chưa kiểm tra áp lực ngang lên đất ở sâu {Dd.S(z, "0.##")} m dưới đài: lớp đất đó thiếu c, φ.");
                 tm.CB(CocChiuNgang.DoiChieu);
-                tm.CB("Lực ngang chỉ xét trong mặt phẳng khung; lực dọc nhà (giằng cột, gió đầu hồi lên cột hồi) và mối nối đầu cọc với đài do kỹ sư kiểm tra.");
+                if (v.DocTinhToan.Count > 0)
+                {
+                    var dx = v.DocTinhToan.OrderByDescending(t => t.Qx).First();
+                    tm.Viet($"Lực dọc nhà (tiêu chuẩn), cột {v.CanCuDoc}. Tính toán lớn nhất Qx = {Dd.S(dx.Qx, "0.#")} kN, Mx tại đáy đài = {Dd.S(v.DocTinhToan.Max(t => t.Mx), "0.#")} kNm; cộng hình học với lực ngang trong mặt phẳng khung cùng tổ hợp.");
+                    if (sx2 <= 1e-9) tm.CB("Đài một hàng cọc theo phương dọc nhà: mô men Mx do giằng móng dọc nhà chịu và giữ đầu cọc không xoay; kỹ sư kiểm tra thép giằng móng.");
+                }
+                else tm.CB("Lực ngang chỉ xét trong mặt phẳng khung; chưa có lực dọc nhà.");
+                tm.CB("Mối nối đầu cọc với đài do kỹ sư kiểm tra.");
             }
             return y <= coc.ChuyenViNgang && tyLe <= 1 && hMax <= cat && (!coDat || sz <= gh);
         }
@@ -403,18 +429,20 @@ namespace NhaXuong.Structural.Btct
             return SucChiuVatLieu(c, ch.LayBeTong(c.CapBeTong), ch.LayThep(c.Thep));
         }
 
-        private static KetQuaMong? DanhGiaCoc(DauVaoMong v, CocCh coc, double l, double b, double h, int nl, int nb, double sC, double rcd, double rtd, double pvl, List<TaiMong> tt, BeTong bt, CotThep th, CauHinhBtct ch, bool ghi, CocChiuNgang? ngang = null, bool doiNgang = false)
+        private static KetQuaMong? DanhGiaCoc(DauVaoMong v, CocCh coc, double l, double b, double h, int nl, int nb, double sC, double sL, double rcd, double rtd, double pvl, List<TaiMong> tt, BeTong bt, CotThep th, CauHinhBtct ch, bool ghi, CocChiuNgang? ngang = null, bool doiNgang = false)
         {
-            var kq = new KetQuaMong { Ma = v.Ma, LaCoc = true, L = l, B = b, H = h, CoL = v.CoL, CoB = v.CoB, D = v.D, SoCoc = nl * nb, CocNL = nl, CocNB = nb, KhoangCachCoc = sC, RcD = rcd };
+            var kq = new KetQuaMong { Ma = v.Ma, LaCoc = true, L = l, B = b, H = h, CoL = v.CoL, CoB = v.CoB, D = v.D, SoCoc = nl * nb, CocNL = nl, CocNB = nb, KhoangCachCoc = sL, RcD = rcd };
             var tm = new ThuyetMinhCk { Ma = v.Ma, Ten = $"Móng cọc {v.Ma}", Nhom = "Móng", ViTri = v.ViTri };
             kq.Tm = tm;
-            for (int i = 0; i < nl; i++) for (int j = 0; j < nb; j++) kq.ViTriCoc.Add(((j - (nb - 1) / 2.0) * sC, (i - (nl - 1) / 2.0) * sC));
+            for (int i = 0; i < nl; i++) for (int j = 0; j < nb; j++) kq.ViTriCoc.Add(((j - (nb - 1) / 2.0) * sC, (i - (nl - 1) / 2.0) * sL));
             double sy2 = kq.ViTriCoc.Sum(p => p.Y * p.Y), ymax = kq.ViTriCoc.Max(p => Math.Abs(p.Y));
+            double sx2 = kq.ViTriCoc.Sum(p => p.X * p.X), xmax = kq.ViTriCoc.Max(p => Math.Abs(p.X));
+            double PMx(TaiMong t, double x) => sx2 > 1e-9 ? Math.Abs(t.Mx) * x / sx2 : 0;
             double gDai = 1.1 * ch.Mong.GammaTb * l * b * v.D;
             double pmax = double.MinValue, pmin = double.MaxValue; TaiMong? t1 = null, t2 = null;
             foreach (var t in tt)
             {
-                double p0 = (t.N + gDai) / kq.SoCoc, dp = sy2 > 0 ? Math.Abs(t.M) * ymax / sy2 : 0;
+                double p0 = (t.N + gDai) / kq.SoCoc, dp = (sy2 > 0 ? Math.Abs(t.M) * ymax / sy2 : 0) + PMx(t, xmax);
                 if (p0 + dp > pmax) { pmax = p0 + dp; t1 = t; }
                 if (p0 - dp < pmin) { pmin = p0 - dp; t2 = t; }
             }
@@ -428,10 +456,10 @@ namespace NhaXuong.Structural.Btct
                 tm.TieuDe("Số liệu");
                 tm.Viet($"Vị trí: {v.ViTri}. {(coc.Tron ? $"Cọc ly tâm PHC loại A D{coc.Canh:0}, thành dày {CocLyTam.Chon(coc.Canh).Day:0} mm, bê tông {CocLyTam.SigmaCu:0} MPa (mẫu trụ), dài {Dd.S(coc.ChieuDai / 1000)} m" : $"Cọc BTCT {coc.Canh:0}×{coc.Canh:0} dài {Dd.S(coc.ChieuDai / 1000)} m, bê tông {coc.CapBeTong}, {coc.SoThanh}Ø{coc.Phi:0} {coc.Thep}")}.");
                 tm.CT($"Sức chịu tải theo vật liệu: Pvl = {(coc.Tron ? $"(σcu/{Dd.S(CocLyTam.HeSoAnToan)} − σce/4)·A0 (TCVN 7888:2014, phụ lục B)" : "Rb·Ab + Rsc·As")} = {Dd.S(pvl, "0")} kN; sức chịu tải thiết kế theo đất nền Rc,d = {Dd.S(coc.SucChiuTai, "0")} kN ({coc.Nguon}) → [P] = min = {Dd.S(rcd, "0")} kN");
-                tm.Viet($"Đài {Dd.S(l * 1000, "0")} × {Dd.S(b * 1000, "0")} × {Dd.S(h * 1000, "0")} mm, đáy đài sâu {Dd.S(v.D)} m; {kq.SoCoc} cọc ({nl} × {nb}), khoảng cách {Dd.S(sC * 1000, "0")} mm = {Dd.S(coc.KhoangCachMin)}d, tim cọc cách mép đài {Dd.S(coc.TamCocDenMepDai)}d.");
+                tm.Viet($"Đài {Dd.S(l * 1000, "0")} × {Dd.S(b * 1000, "0")} × {Dd.S(h * 1000, "0")} mm, đáy đài sâu {Dd.S(v.D)} m; {kq.SoCoc} cọc ({nl} × {nb}), khoảng cách {(nl > 1 && Math.Abs(sL - sC) > 1e-6 ? $"{Dd.S(sL * 1000, "0")} mm = {Dd.S(sL / d, "0.#")}d theo phương mô men, " : "")}{Dd.S(sC * 1000, "0")} mm = {Dd.S(coc.KhoangCachMin)}d{(nl > 1 && Math.Abs(sL - sC) > 1e-6 ? " theo phương kia" : "")}, tim cọc cách mép đài {Dd.S(coc.TamCocDenMepDai)}d.");
                 tm.TieuDe("1. Tải trọng lên cọc (TCVN 10304:2025)");
                 tm.CT($"Số cọc theo lực dọc n ≥ {Dd.S(coc.HeSoTangN)}·Nmax/[P] = {Dd.S(coc.HeSoTangN)} × {Dd.S(tt.Max(x => x.N), "0.#")}/{Dd.S(rcd, "0")} = {Dd.S(coc.HeSoTangN * tt.Max(x => x.N) / rcd)} → chọn {kq.SoCoc}");
-                tm.CT($"Pi = (N + Gđ)/n ± M·yi/Σy², Gđ = 1,1 × γtb × L × B × D = {Dd.S(gDai, "0.#")} kN, Σy² = {Dd.S(sy2, "0.###")} m², ymax = {Dd.S(ymax, "0.###")} m");
+                tm.CT($"Pi = (N + Gđ)/n ± M·yi/Σy²{(sx2 > 1e-9 && tt.Any(t => t.Mx > 0) ? " ± Mx·xi/Σx²" : "")}, Gđ = 1,1 × γtb × L × B × D = {Dd.S(gDai, "0.#")} kN, Σy² = {Dd.S(sy2, "0.###")} m², ymax = {Dd.S(ymax, "0.###")} m");
                 tm.CT($"Pmax = {Dd.S(pmax, "0.#")} kN ({t1!.Ma}) ≤ [P] = {Dd.S(rcd, "0")} kN; Pmin = {Dd.S(pmin, "0.#")} kN ({t2!.Ma}) ≥ −Rt,d = −{Dd.S(rtd, "0.#")} kN (Rt,d = min({(coc.SucChiuNho is double rk ? $"Rk,nhổ/(γn·γk) = {Dd.S(rk, "0")}/({Dd.S(NenDat.GammaN)} × {Dd.S(NenDat.GammaKNho(kq.SoCoc))})" : Dd.S(coc.TyLeSucKhangNho) + "·Rc,d")}; {(coc.Tron ? "σce·A0" : "Rs·As cọc")}){(pmin < 0 ? " – cọc chịu nhổ: nối thép cọc vào đài đủ neo" : "")}");
                 tm.Kiem("Tải lớn nhất lên cọc", "Pmax ≤ [P]", pmax, rcd, "kN", "TCVN 10304:2025 7.1.6.1");
                 string ccNho = coc.SucChiuNho != null ? "TCVN 10304:2025 7.1.6.1, 7.2.2.4" : "TCVN 10304:2025 7.1.6.1; Rt,d giả định theo cấu hình (tyLeSucKhangNho)";
@@ -445,7 +473,7 @@ namespace NhaXuong.Structural.Btct
             {
                 double p0 = t.N / kq.SoCoc;
                 double f = kq.ViTriCoc.Where(p => Math.Abs(p.Y) + d / 2 > v.CoL / 2 + h0 || Math.Abs(p.X) + d / 2 > v.CoB / 2 + h0)
-                    .Sum(p => p0 + (sy2 > 0 ? Math.Abs(t.M) * Math.Abs(p.Y) / sy2 : 0));
+                    .Sum(p => p0 + (sy2 > 0 ? Math.Abs(t.M) * Math.Abs(p.Y) / sy2 : 0) + PMx(t, Math.Abs(p.X)));
                 if (f / fbu > heSoCt) { heSoCt = f / fbu; fct = f; tCt = t; }
             }
             if (heSoCt > 1 + 1e-9 && !ghi) return null;
@@ -461,8 +489,8 @@ namespace NhaXuong.Structural.Btct
             foreach (var t in tt)
             {
                 double p0 = t.N / kq.SoCoc;
-                mI = Math.Max(mI, kq.ViTriCoc.Where(p => p.Y > v.CoL / 2).Sum(p => (p0 + (sy2 > 0 ? Math.Abs(t.M) * p.Y / sy2 : 0)) * (p.Y - v.CoL / 2)));
-                mII = Math.Max(mII, kq.ViTriCoc.Where(p => p.X > v.CoB / 2).Sum(p => (p0 + (sy2 > 0 ? Math.Abs(t.M) * Math.Abs(p.Y) / sy2 : 0)) * (p.X - v.CoB / 2)));
+                mI = Math.Max(mI, kq.ViTriCoc.Where(p => p.Y > v.CoL / 2).Sum(p => (p0 + (sy2 > 0 ? Math.Abs(t.M) * p.Y / sy2 : 0) + PMx(t, Math.Max(0, p.X))) * (p.Y - v.CoL / 2)));
+                mII = Math.Max(mII, kq.ViTriCoc.Where(p => p.X > v.CoB / 2).Sum(p => (p0 + (sy2 > 0 ? Math.Abs(t.M) * Math.Abs(p.Y) / sy2 : 0) + PMx(t, p.X)) * (p.X - v.CoB / 2)));
             }
             double asI = mI / (0.9 * rs * h0), asII = mII / (0.9 * rs * (h0 - 0.016));
             var cI = ChonLuoi(Math.Max(asI, ch.Mong.MuMin * b * h0) * 1e6 / b, ch.DuongKinh.Mong, ch.DuongKinh.BuocMong, 12);

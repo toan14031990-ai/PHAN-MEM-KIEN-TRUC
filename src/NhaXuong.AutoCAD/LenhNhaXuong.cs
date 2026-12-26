@@ -19,6 +19,7 @@ using AcApp = Autodesk.AutoCAD.ApplicationServices.Application;
 
 [assembly: ExtensionApplication(typeof(NhaXuong.AutoCAD.UngDungNhaXuong))]
 [assembly: CommandClass(typeof(NhaXuong.AutoCAD.LenhNhaXuong))]
+[assembly: CommandClass(typeof(NhaXuong.AutoCAD.LenhTrichChiTiet))]
 
 namespace NhaXuong.AutoCAD
 {
@@ -48,7 +49,7 @@ namespace NhaXuong.AutoCAD
             NhaXuong.Drawing.CauHinh.DocHinhCad.DoiDwgSangDxf = DoiDwgSangDxf;
             CapNhatPlugin.BatDau();
             var ed = AcApp.DocumentManager.MdiActiveDocument?.Editor;
-            ed?.WriteMessage($"\n{TenPhanMem.Ten} {CapNhatPlugin.PhienBan} đã nạp. Lệnh: NHAXUONG (hộp thoại + vẽ bộ bản vẽ), NHAXUONG_DWG (xuất DWG riêng), NHAXUONG_CHUAN (nạp layer / kiểu chữ / kiểu dim chuẩn), NHAXUONG_TAIKHOAN (tài khoản, đăng xuất), NHAXUONG_CAPNHAT (phiên bản, cập nhật). {TenPhanMem.LienHe}.\n");
+            ed?.WriteMessage($"\n{TenPhanMem.Ten} {CapNhatPlugin.PhienBan} đã nạp. Lệnh: NHAXUONG (hộp thoại + vẽ bộ bản vẽ), TRICHCHITIET hoặc TCT (khoanh một chỗ, ra tờ chi tiết), NHAXUONG_DWG (xuất DWG riêng), NHAXUONG_CHUAN (nạp layer / kiểu chữ / kiểu dim chuẩn), NHAXUONG_TAIKHOAN (tài khoản, đăng xuất), NHAXUONG_CAPNHAT (phiên bản, cập nhật). {TenPhanMem.LienHe}.\n");
         }
 
         public void Terminate() => CapNhatPlugin.KetThuc();
@@ -73,7 +74,7 @@ namespace NhaXuong.AutoCAD
     {
         // Giữ phương án và tuỳ chọn trong phiên AutoCAD: mở lại hộp thoại thấy đúng thông số lần trước.
         private static PhuongAnNhap? _phuongAn;
-        private static readonly TuyChonVe _tuyChon = new();
+        internal static readonly TuyChonVe _tuyChon = new();
 
         [CommandMethod("NHAXUONG", CommandFlags.Modal)]
         public void NhaXuong()
@@ -101,8 +102,23 @@ namespace NhaXuong.AutoCAD
                 return;
             }
 
+            BeMatAutoCad be = null!;
+            VeVaoBanVe(doc, tr =>
+            {
+                be = BeMat(doc, tr);
+                VeCacBo(be, kq, goc.Value, doc.Database, tr);
+            });
+            BaoCao(ed, kq, be);
+            doc.SendStringToExecute("_.ZOOM _E ", true, false, false);
+        }
+
+        internal static BeMatAutoCad BeMat(Document doc, Transaction tr) =>
+            new(doc.Database, tr, laBanVeDangMo: true) { GiuDinhNghiaCoSan = _tuyChon.GiuDinhNghiaCoSan, GhiDeLayout = _tuyChon.GhiDeLayout, InDenTrang = _tuyChon.InDenTrang };
+
+        /// <summary>Vẽ trong một transaction, tắt viewport tự sinh khi tạo layout; xong thì về tab Model.</summary>
+        internal static void VeVaoBanVe(Document doc, Action<Transaction> ve)
+        {
             object? cuLcv = null;
-            BeMatAutoCad be;
             using (doc.LockDocument())
             {
                 try
@@ -114,8 +130,7 @@ namespace NhaXuong.AutoCAD
                 try
                 {
                     using var tr = doc.Database.TransactionManager.StartTransaction();
-                    be = new BeMatAutoCad(doc.Database, tr, laBanVeDangMo: true) { GiuDinhNghiaCoSan = _tuyChon.GiuDinhNghiaCoSan, GhiDeLayout = _tuyChon.GhiDeLayout, InDenTrang = _tuyChon.InDenTrang };
-                    VeCacBo(be, kq, goc.Value);
+                    ve(tr);
                     tr.Commit();
                 }
                 finally
@@ -128,22 +143,22 @@ namespace NhaXuong.AutoCAD
                     catch (Autodesk.AutoCAD.Runtime.Exception) { }
                 }
             }
-            BaoCao(ed, kq, be);
-            doc.SendStringToExecute("_.ZOOM _E ", true, false, false);
         }
 
         /// <summary>Vẽ các bộ (KT, KC) qua trình phát vẽ chung; bộ sau đặt dưới bộ trước trong model space.</summary>
-        internal static void VeCacBo(BeMatAutoCad be, KetQuaLapBo kq, Point3d goc)
+        internal static void VeCacBo(BeMatAutoCad be, KetQuaLapBo kq, Point3d goc, Database db, Transaction tran)
         {
             be.BatDau(kq.Chuan, 1);
-            double y = goc.Y;
+            double y = goc.Y; var so = TrichTrenBanVe.SoMoi(kq, _tuyChon);
             foreach (var bo in kq.Bo)
             {
                 var tr = new TrinhPhatVe(be) { GocModel = new Diem(goc.X, y), TenBia = kq.Bo.Count > 1 ? "BIA-" + bo.Ten : "BIA" };
+                if (bo.Ten == "KT") tr.DaPhatHinh = (to, doi) => so.Ghi(to, doi, be.LayMoc());
                 tr.PhatHoSo(bo.Bo, kq.Chuan, khoiTao: false, taoLayout: _tuyChon.TaoLayout);
                 y -= TrinhPhatVe.CaoModel(bo.Bo) + 40000;
             }
             be.KetThuc();
+            if (so.Hinh.Count > 0) KhoSoTrich.Them(db, tran, so);
         }
 
         /// <summary>Điểm đặt bộ bản vẽ: mặc định (0,0) với bản vẽ trống, hoặc bên phải phần đã vẽ.</summary>
@@ -200,7 +215,7 @@ namespace NhaXuong.AutoCAD
             {
                 string duoi = bo.Ten == "KT" ? "KIEN-TRUC" : bo.Ten == "KC" ? "KET-CAU" : bo.Ten;
                 string tep = kq.Bo.Count == 1 ? d.FileName : Path.Combine(Path.GetDirectoryName(d.FileName)!, Path.GetFileNameWithoutExtension(d.FileName) + "_" + duoi + ".dwg");
-                int n = BoGhiAutoCad.GhiBoHoSo(bo.Bo, kq.Chuan, tep, _tuyChon.InDenTrang);
+                int n = BoGhiAutoCad.GhiBoHoSo(bo.Bo, kq.Chuan, tep, _tuyChon.InDenTrang, bo.Ten == "KT" ? TrichTrenBanVe.SoMoi(kq, _tuyChon) : null);
                 ed?.WriteMessage($"\n=> Đã ghi {tep} ({n} layout).");
             }
             ed?.WriteMessage("\n");
