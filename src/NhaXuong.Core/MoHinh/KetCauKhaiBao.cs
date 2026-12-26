@@ -199,6 +199,9 @@ namespace NhaXuong.Core.MoHinh
         public double ChieuDai { get; set; } = 18000;
         /// <summary>Sức chịu tải cho phép của một cọc, kN.</summary>
         public double SucChiuTai { get; set; } = 450;
+        /// <summary>Sức chịu nhổ tiêu chuẩn tính từ các lớp đất, kN; null khi cọc nhập tay hoặc chưa có địa chất.</summary>
+        [System.Text.Json.Serialization.JsonIgnore]
+        public double? SucChiuNho { get; set; }
         /// <summary>Nguồn của sức chịu tải (thí nghiệm nén tĩnh, tính theo khảo sát…); trống = người dùng nhập.</summary>
         [System.Text.Json.Serialization.JsonIgnore]
         public string? CanCu { get; set; }
