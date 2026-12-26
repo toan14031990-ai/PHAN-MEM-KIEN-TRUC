@@ -34,7 +34,7 @@
     "cocCanh": 300, "cocDai": 18000, "cocSucChiuTai": 450, "heSoKhoangCachCoc": 3, "heSoMepDai": 1, "daiCocCao": 700,
     "soCocToiThieuNgam": 4, "soCocToiThieuKhop": 2,
     "bangRongToiThieu": 800, "bangCao": 400, "bangSuonB": 300, "bangSuonH": 600,
-    "nguon": "Kích thước móng sơ bộ: p_tb ≤ R, p_max ≤ 1,2R (TCVN 9362:2012); số cọc n = 1,2N/P_c; khoảng cách cọc ≥ 3d (TCVN 10304:2014). Tải chân cột ước lượng, bộ giải nội lực sẽ thay"
+    "nguon": "Kích thước móng sơ bộ: p_tb ≤ R, p_max ≤ 1,2R (TCVN 9362:2026); số cọc n = 1,2N/P_c; khoảng cách cọc ≥ 3d (TCVN 10304:2025). Tải chân cột ước lượng, bộ giải nội lực sẽ thay"
   },
   "taiSoBo": {
     "maiThep": 0.95, "maiBtct": 1.1, "tuongBaoChe": 0.2, "apLucGioSoBo": 0.8, "heSoGio": 1.2, "sanVanPhong": 8.0,

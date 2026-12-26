@@ -249,7 +249,7 @@ namespace NhaXuong.Structural.HoSo
                    (ct.CauTruc.Count > 0 ? $", {ct.CauTruc.Count} cầu trục ({string.Join(", ", ct.CauTruc.Select(c => S(c.SucNang, "0.#") + " T"))})" : "") +
                    (ct.KhoiVanPhong != null ? $", khối văn phòng {ct.KhoiVanPhong.SoTang} tầng" : "") + ".");
             t.Doan("Tập thuyết minh gồm: PHẦN 1 – tải trọng và tác động (TCVN 2737:2023); " + (thep ? "PHẦN 2 – kết cấu thép (TCVN 5575:2024); PHẦN 3 – " : "PHẦN 2 – ") +
-                   "kết cấu bê tông cốt thép và móng (TCVN 5574:2018, TCVN 9362:2012, TCVN 10304:2014). Nội lực lấy từ bộ giải khung phẳng của phần mềm; mọi phần dùng chung một mô hình công trình, nên tiết diện trong thuyết minh trùng với bản vẽ kết cấu và bảng thống kê.");
+                   "kết cấu bê tông cốt thép và móng (TCVN 5574:2018, TCVN 9362:2026, TCVN 10304:2025). Nội lực lấy từ bộ giải khung phẳng của phần mềm; mọi phần dùng chung một mô hình công trình, nên tiết diện trong thuyết minh trùng với bản vẽ kết cấu và bảng thống kê.");
             t.Doan("Trình tự: chọn tiết diện thép (giải lại khung tới khi tiết diện ổn định) → ghi vào mô hình → thiết kế cột/dầm/sàn BTCT và móng với phản lực của khung đã chọn → ghi vào mô hình → lập lại tải trọng, xuất bản vẽ từ mô hình cuối.");
             if (kq.DieuChinh.Count > 0 || kq.CanhBaoKheHo.Count > 0)
             {

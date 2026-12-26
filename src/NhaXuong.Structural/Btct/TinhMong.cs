@@ -53,7 +53,7 @@ namespace NhaXuong.Structural.Btct
         public string TenThep => $"L: Ø{PhiL:0}a{SL:0}; B: Ø{PhiB:0}a{SB:0}";
     }
 
-    /// <summary>Thiết kế móng đơn BTCT trên nền thiên nhiên (TCVN 9362:2012, TCVN 5574:2018) và móng cọc đài thấp (TCVN 10304:2014).</summary>
+    /// <summary>Thiết kế móng đơn BTCT trên nền thiên nhiên (TCVN 9362:2026, TCVN 5574:2018) và móng cọc đài thấp (TCVN 10304:2025).</summary>
     public static class TinhMong
     {
         /// <summary>Lọc các cặp (N, |M|) nằm trên bao lồi – đủ cho mọi kiểm tra tuyến tính theo N và M.</summary>
@@ -80,7 +80,10 @@ namespace NhaXuong.Structural.Btct
             return (m * n * (1 + m * m + 2 * n * n) / ((m * m + n * n) * (1 + n * n) * s) + Math.Atan(m / (n * s))) / (2 * Math.PI);
         }
 
-        /// <summary>Lún tại tâm móng theo phương pháp cộng lún từng lớp (TCVN 9362:2012 Phụ lục C).</summary>
+        /// <summary>
+        /// Lún tại tâm móng theo phương pháp cộng lún từng lớp (TCVN 9362:2026, 5.6.3, móng sâu dưới 5 m nên bỏ số hạng nén lại).
+        /// Vùng chịu nén: σzp ≤ 0,5σbt (đất có E ≤ 7 MPa thì ≤ 0,2σbt) và không nông hơn b/2; giữ thêm mức σz ≤ 0,2σbt của bản 2012, thiên an toàn.
+        /// </summary>
         public static (double S, double Ha, List<string[]> Bang) Lun(double l, double b, double d, double ptb, double gamma, double e0, double beta, bool ghi, Core.QuyTac.KetQuaNenDat? nen = null)
         {
             double sgl = Math.Max(0, ptb - (nen?.UngSuatBanThan(d) ?? gamma * d));
@@ -93,8 +96,9 @@ namespace NhaXuong.Structural.Btct
                 double zm = z + hi / 2;
                 double k0 = 4 * KGoc(b / 2, l / 2, zm);
                 double sz = k0 * sgl, sbt = nen?.UngSuatBanThan(d + zm) ?? gamma * (d + zm);
-                if (sz <= 0.2 * sbt) { if (ghi) bang.Add(new[] { "", Dd.S(zm), Dd.S(2 * zm / b), Dd.S(k0, "0.###"), Dd.S(sz, "0.#"), Dd.S(sbt, "0.#"), "dừng: σz ≤ 0,2σbt" }); break; }
-                double si = beta * sz * hi / (nen?.E0Tai(d + zm) ?? e0);
+                double ez = nen?.E0Tai(d + zm) ?? e0;
+                if (sz <= 0.2 * sbt && k0 * ptb <= (ez <= 7000 ? 0.2 : 0.5) * sbt && z >= b / 2 - 1e-9) { if (ghi) bang.Add(new[] { "", Dd.S(zm), Dd.S(2 * zm / b), Dd.S(k0, "0.###"), Dd.S(sz, "0.#"), Dd.S(sbt, "0.#"), "dừng: hết vùng chịu nén" }); break; }
+                double si = beta * sz * hi / ez;
                 s += si;
                 if (ghi) bang.Add(new[] { i.ToString(), Dd.S(zm), Dd.S(2 * zm / b), Dd.S(k0, "0.###"), Dd.S(sz, "0.#"), Dd.S(sbt, "0.#"), Dd.S(si * 1000, "0.##") });
                 z += hi;
@@ -179,14 +183,14 @@ namespace NhaXuong.Structural.Btct
             if (!ok && !ghi) return null;
             if (ghi)
             {
-                tm.TieuDe("1. Kiểm tra áp lực dưới đáy móng (TCVN 9362:2012)");
+                tm.TieuDe("1. Kiểm tra áp lực dưới đáy móng (TCVN 9362:2026)");
                 tm.CT($"F = L·B = {Dd.S(l)} × {Dd.S(b)} = {Dd.S(f, "0.###")} m²; W = B·L²/6 = {Dd.S(w, "0.###")} m³; γtb·D = {Dd.S(mc.GammaTb)} × {Dd.S(v.D)} = {Dd.S(g)} kPa");
                 tm.CT($"ptb = N/F + γtb·D = {Dd.S(tb1!.N, "0.#")}/{Dd.S(f, "0.###")} + {Dd.S(g)} = {Dd.S(ptbMax, "0.#")} kPa ({tb1.Ma}) ≤ R = {Dd.S(v.R)} kPa");
                 tm.CT($"pmax = N/F + γtb·D + M/W = {Dd.S(tb2!.N / f + g, "0.#")} + {Dd.S(tb2.M, "0.#")}/{Dd.S(w, "0.###")} = {Dd.S(pmaxMax, "0.#")} kPa ({tb2.Ma}) ≤ 1,2R = {Dd.S(mc.HeSoPMax * v.R)} kPa");
                 tm.CT($"pmin = N/F + γtb·D − M/W = {Dd.S(pminMin, "0.#")} kPa ({tb3!.Ma}) ≥ 0");
-                tm.Kiem("Áp lực trung bình", "ptb ≤ R", ptbMax, v.R, "kPa", "TCVN 9362:2012 (ptb ≤ R)");
-                tm.Kiem("Áp lực mép lớn nhất", "pmax ≤ 1,2R", pmaxMax, mc.HeSoPMax * v.R, "kPa", "TCVN 9362:2012 (pmax ≤ 1,2R)");
-                if (!mc.ChoPhepPMinAm) tm.Kiem("Không tách đáy móng", "pmin ≥ 0", pminMin, 0, "kPa", "TCVN 9362:2012 (móng chịu mô men lớn – không cho tách đáy)", true);
+                tm.Kiem("Áp lực trung bình", "ptb ≤ R", ptbMax, v.R, "kPa", "TCVN 9362:2026 (ptb ≤ R)");
+                tm.Kiem("Áp lực mép lớn nhất", "pmax ≤ 1,2R", pmaxMax, mc.HeSoPMax * v.R, "kPa", "TCVN 9362:2026 (pmax ≤ 1,2R)");
+                if (!mc.ChoPhepPMinAm) tm.Kiem("Không tách đáy móng", "pmin ≥ 0", pminMin, 0, "kPa", "Yêu cầu của phần mềm: không cho tách đáy móng", true);
             }
             // 2. lún
             var (s, ha, bangLun) = Lun(l, b, v.D, ptbMax, v.GammaDat, v.E0, mc.BetaLun, ghi, v.Nen);
@@ -194,11 +198,12 @@ namespace NhaXuong.Structural.Btct
             if (s > v.LunGioiHan + 1e-9 && !ghi) return null;
             if (ghi)
             {
-                tm.TieuDe("2. Kiểm tra lún (phương pháp cộng lún từng lớp, TCVN 9362:2012 Phụ lục C)");
+                tm.TieuDe("2. Kiểm tra lún (phương pháp cộng lún từng lớp, TCVN 9362:2026 5.6.3)");
                 tm.CT($"σgl = ptb − σbt,D = {Dd.S(ptbMax, "0.#")} − {Dd.S(v.Nen?.UngSuatBanThan(v.D) ?? v.GammaDat * v.D, "0.#")} = {Dd.S(Math.Max(0, ptbMax - (v.Nen?.UngSuatBanThan(v.D) ?? v.GammaDat * v.D)), "0.#")} kPa; chia lớp hi = 0,2b = {Dd.S(Math.Max(0.2, Math.Round(0.2 * b, 2)))} m; σz = k0·σgl, k0 theo lời giải Boussinesq tại tâm móng (L/B = {Dd.S(l / b)}); Si = β·σz·hi/E0, β = {Dd.S(mc.BetaLun)}");
                 tm.Bang(bangLun);
+                tm.CT("Vùng chịu nén lấy tới khi σz ≤ 0,2σbt, đồng thời k0·ptb ≤ 0,5σbt (đất có E ≤ 7 MPa: ≤ 0,2σbt) và sâu ít nhất b/2.");
                 tm.CT($"S = ΣSi = {Dd.S(s * 1000, "0.#")} mm (vùng chịu nén Ha = {Dd.S(ha)} m) ≤ Sgh = {Dd.S(v.LunGioiHan * 1000, "0")} mm");
-                tm.Kiem("Độ lún", "S ≤ Sgh", s * 1000, v.LunGioiHan * 1000, "mm", "TCVN 9362:2012 (biến dạng giới hạn của nền)");
+                tm.Kiem("Độ lún", "S ≤ Sgh", s * 1000, v.LunGioiHan * 1000, "mm", "Sgh theo TCVN 9362:2012 (biến dạng giới hạn của nền)");
             }
             // 3. chọc thủng
             double a = ch.LopBaoVe.Mong / 1000;
@@ -348,12 +353,12 @@ namespace NhaXuong.Structural.Btct
                 tm.Viet($"Vị trí: {v.ViTri}. Cọc BTCT {coc.Canh:0}×{coc.Canh:0} dài {Dd.S(coc.ChieuDai / 1000)} m, bê tông {coc.CapBeTong}, {coc.SoThanh}Ø{coc.Phi:0} {coc.Thep}.");
                 tm.CT($"Sức chịu tải theo vật liệu: Pvl = Rb·Ab + Rsc·As = {Dd.S(pvl, "0")} kN; sức chịu tải thiết kế theo đất nền Rc,d = {Dd.S(coc.SucChiuTai, "0")} kN ({coc.Nguon}) → [P] = min = {Dd.S(rcd, "0")} kN");
                 tm.Viet($"Đài {Dd.S(l * 1000, "0")} × {Dd.S(b * 1000, "0")} × {Dd.S(h * 1000, "0")} mm, đáy đài sâu {Dd.S(v.D)} m; {kq.SoCoc} cọc ({nl} × {nb}), khoảng cách {Dd.S(sC * 1000, "0")} mm = {Dd.S(coc.KhoangCachMin)}d, tim cọc cách mép đài {Dd.S(coc.TamCocDenMepDai)}d.");
-                tm.TieuDe("1. Tải trọng lên cọc (TCVN 10304:2014)");
+                tm.TieuDe("1. Tải trọng lên cọc (TCVN 10304:2025)");
                 tm.CT($"Số cọc sơ bộ n ≥ {Dd.S(coc.HeSoTangN)}·Nmax/[P] = {Dd.S(coc.HeSoTangN)} × {Dd.S(tt.Max(x => x.N), "0.#")}/{Dd.S(rcd, "0")} = {Dd.S(coc.HeSoTangN * tt.Max(x => x.N) / rcd)} → chọn {kq.SoCoc}");
                 tm.CT($"Pi = (N + Gđ)/n ± M·yi/Σy², Gđ = 1,1 × γtb × L × B × D = {Dd.S(gDai, "0.#")} kN, Σy² = {Dd.S(sy2, "0.###")} m², ymax = {Dd.S(ymax, "0.###")} m");
                 tm.CT($"Pmax = {Dd.S(pmax, "0.#")} kN ({t1!.Ma}) ≤ [P] = {Dd.S(rcd, "0")} kN; Pmin = {Dd.S(pmin, "0.#")} kN ({t2!.Ma}) ≥ −Rt,d = −{Dd.S(rtd, "0.#")} kN (Rt,d = min({Dd.S(coc.TyLeSucKhangNho)}·Rc,d; Rs·As cọc){(pmin < 0 ? " – cọc chịu nhổ: nối thép cọc vào đài đủ neo" : "")}");
-                tm.Kiem("Tải lớn nhất lên cọc", "Pmax ≤ [P]", pmax, rcd, "kN", "TCVN 10304:2014 7.1.11");
-                tm.Kiem("Lực nhổ cọc", "Pmin ≥ −Rt,d", pmin, -rtd, "kN", "TCVN 10304:2014 7.1.11; Rt,d giả định theo cấu hình (tyLeSucKhangNho)", true);
+                tm.Kiem("Tải lớn nhất lên cọc", "Pmax ≤ [P]", pmax, rcd, "kN", "TCVN 10304:2025 7.1.6.1");
+                tm.Kiem("Lực nhổ cọc", "Pmin ≥ −Rt,d", pmin, -rtd, "kN", "TCVN 10304:2025 7.1.6.1; Rt,d giả định theo cấu hình (tyLeSucKhangNho)", true);
             }
             // chọc thủng do cổ cột: cọc nằm ngoài tháp 45°
             double heSoCt = 0; double fct = 0; TaiMong? tCt = null;
@@ -395,7 +400,7 @@ namespace NhaXuong.Structural.Btct
                 tm.CT($"MII = Σ Pi·(xi − bc/2) = {Dd.S(mII, "0.#")} kNm → As = {Dd.S(asII * 1e6, "0")} mm² → Ø{kq.PhiB:0}a{kq.SB:0}");
                 tm.Kiem("Cốt thép đài phương L", "As,yc ≤ As,chọn", Math.Max(asI, ch.Mong.MuMin * b * h0) * 1e6, (cI?.AsCo ?? 0) * b, "mm²", "TCVN 5574:2018 8.1.2.2");
                 tm.Kiem("Cốt thép đài phương B", "As,yc ≤ As,chọn", Math.Max(asII, ch.Mong.MuMin * l * h0) * 1e6, (cII?.AsCo ?? 0) * l, "mm²", "TCVN 5574:2018 8.1.2.2");
-                tm.CB("Lún móng cọc (khối móng quy ước) chưa kiểm tra – kỹ sư bổ sung theo TCVN 10304:2014 7.4 khi có hồ sơ địa chất.");
+                tm.CB("Lún móng cọc (khối móng quy ước) chưa kiểm tra – kỹ sư bổ sung theo TCVN 10304:2025 khi có hồ sơ địa chất.");
                 tm.TieuDe("Kết luận");
                 tm.Viet($"Móng {v.Ma}: {kq.TenTietDien}, thép đài {kq.TenThep}. Hệ số sử dụng lớn nhất {Dd.S(tm.HeSoMax, "0.00")} – {tm.KetLuan}.");
             }

@@ -83,7 +83,7 @@ namespace NhaXuong.Tests
             finally { File.Delete(t); }
         }
 
-        /// <summary>φ = 0: A = 0, B = 1, D = π; φ = 20°: 0,51; 3,06; 5,66 (TCVN 9362:2012, bảng 14).</summary>
+        /// <summary>φ = 0: A = 0, B = 1, D = π; φ = 20°: 0,51; 3,06; 5,66 (TCVN 9362:2026, bảng 3).</summary>
         [Fact]
         public void HeSoABD_KhopBang14()
         {
@@ -93,22 +93,63 @@ namespace NhaXuong.Tests
             Assert.InRange(a, 0.50, 0.52); Assert.InRange(b, 3.04, 3.08); Assert.InRange(d, 5.64, 5.68);
         }
 
-        /// <summary>Điểm gãy trên hình G.2 của TCVN 10304:2014, đoạn giữa là đường thẳng trên thang logarit.</summary>
+        /// <summary>
+        /// Tính tay theo TCVN 10304:2025, 7.2.2.1, nền mẫu Thuận Thành, cọc 300×300 mũi sâu 25,9 m, mốc tra bảng là đáy lớp đất lấp 1,3 m (z = 24,6 m):
+        /// qb = 3200 + 4,6/5·300 = 3476 kPa; Rmũi = 1,1·3476·0,09 = 344 kN; Rd = Rk/(1,15·1,4).
+        /// </summary>
         [Fact]
-        public void AlphaP_HeSoDoManh_TheoDoThi()
+        public void Coc_TraBang2025_KhopTinhTay()
         {
-            Assert.Equal(1, NenDat.AlphaP(0.35), 6); Assert.Equal(0.5, NenDat.AlphaP(0.8), 6); Assert.Equal(0.5, NenDat.AlphaP(3), 6);
-            Assert.Equal(0.7071, NenDat.AlphaP(System.Math.Sqrt(0.35 * 0.8)), 3);
-            Assert.Equal(1, NenDat.HeSoDoManh(50), 6); Assert.Equal(0.7, NenDat.HeSoDoManh(120), 6); Assert.Equal(0.7, NenDat.HeSoDoManh(200), 6);
+            var c = NenDat.Tinh(NenDatMau.DanhSach()[0].DiaChat)!.Coc!;
+            Assert.Equal(24500, c.ChieuDai, 3); Assert.Equal(25.9, c.SauMui, 6);
+            Assert.Equal(1.1 * 3476 * 0.09, c.SucKhangMui, 3);
+            Assert.InRange(c.SucKhangThan, 770, 795); // 334 + 311 + 136
+            Assert.Equal(690, c.SucChiuTai);
+            Assert.Contains("10304:2025", c.PhuongPhap);
+        }
+
+        [Fact]
+        public void ThieuDoSet_LayCanTrenCuaTrangThai_KhongCoThiKhongTinh()
+        {
+            double? Il(LoaiDat l, string m) => NenDat.DoSetDung(new LopDatKhaiBao { Loai = l, MoTa = m });
+            Assert.Equal(0.5, Il(LoaiDat.Set, "Sét dẻo cứng đến nửa cứng")); Assert.Equal(0.75, Il(LoaiDat.SetPha, "Dẻo mềm đến dẻo cứng"));
+            Assert.Equal(0, Il(LoaiDat.Set, "Sét cứng")); Assert.Equal(1, Il(LoaiDat.Set, "dẻo chảy")); Assert.True(Il(LoaiDat.BunSet, "dẻo chảy đến chảy") > 1);
+            Assert.Equal(1, Il(LoaiDat.CatPha, "Cát pha dẻo")); Assert.Null(Il(LoaiDat.Set, "Sét xám xanh"));
+
+            var d = NenDatMau.DanhSach()[2].DiaChat; // Đình Vũ: lớp sét chỉ có N và trạng thái
+            Assert.NotNull(NenDat.Tinh(d)!.Coc);
+            d.Lop![2].MoTa = "Sét xám trắng";
+            var k = NenDat.Tinh(d)!;
+            Assert.Null(k.Coc); Assert.Contains(k.CanhBao, c => c.Contains("thiếu độ sệt IL"));
+        }
+
+        /// <summary>Chú thích bảng 2: đắp tới 3 m thì đo từ mặt đất tự nhiên, đắp dày hơn thì từ mức thấp hơn mặt đắp 3 m.</summary>
+        [Theory]
+        [InlineData(2000, 0, 2)]
+        [InlineData(5000, 0, 3)]
+        [InlineData(2000, -2000, 1)]
+        [InlineData(2000, 6000, 3)]
+        public void MocDoSau_TheoChieuDayDapDao(double lap, double mieng, double moc)
+        {
+            var d = NenDatMau.DanhSach()[2].DiaChat;
+            d.Lop![0].DayLop = lap; d.CaoDoMiengHo = mieng;
+            Assert.Equal(moc, NenDat.Tinh(d)!.Coc!.MocTraBang, 6);
+        }
+
+        [Fact]
+        public void HeSoCocEp_KhopBang4()
+        {
+            (double, double) H(LoaiDat l, double? il = null) => NenDat.HeSoCocEp(new LopDatKhaiBao { Loai = l, DoSet = il });
+            Assert.Equal((1.1, 1), H(LoaiDat.CatMin)); Assert.Equal((1.1, 0.8), H(LoaiDat.CatBui));
+            Assert.Equal((1.1, 1), H(LoaiDat.Set, 0.49)); Assert.Equal((1, 1), H(LoaiDat.Set, 0.5));
         }
 
         [Fact]
         public void SoTraBang_GhiMucDoiChieu()
         {
             string[] Cua(int i) => NenDat.Tinh(NenDatMau.DanhSach()[i].DiaChat)!.Coc!.DoiChieu.ToArray();
-            Assert.Contains(NenDat.DoiChieuDoThi, Cua(0)); // có SPT
-            Assert.Contains(NenDat.DoiChieuBang23, Cua(1)); // không SPT, tra bảng
             Assert.All(new[] { 0, 1, 2 }, i => Assert.Contains(NenDat.DoiChieuCoc, Cua(i)));
+            Assert.Contains(NenDat.DoiChieuSpt, Cua(0)); Assert.DoesNotContain(NenDat.DoiChieuSpt, Cua(1));
         }
 
         [Fact]

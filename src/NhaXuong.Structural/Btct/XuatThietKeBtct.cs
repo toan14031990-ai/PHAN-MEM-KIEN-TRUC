@@ -29,7 +29,7 @@ namespace NhaXuong.Structural.Btct
 
             t.Muc(1, "1. SỐ LIỆU CHUNG");
             t.Muc(2, "1.1. Tiêu chuẩn áp dụng");
-            t.Doan("TCVN 5574:2018 Thiết kế kết cấu bê tông và bê tông cốt thép; TCVN 9362:2012 Thiết kế nền nhà và công trình; TCVN 10304:2014 Móng cọc – tiêu chuẩn thiết kế; TCVN 2737:2023 Tải trọng và tác động (tải trọng, tổ hợp lấy từ module tải trọng); nội lực từ bộ giải khung ngang phẳng (mốc 6).");
+            t.Doan("TCVN 5574:2018 Thiết kế kết cấu bê tông và bê tông cốt thép; TCVN 9362:2026 Thiết kế nền nhà và công trình; TCVN 10304:2025 Móng cọc – tiêu chuẩn thiết kế; TCVN 2737:2023 Tải trọng và tác động (tải trọng, tổ hợp lấy từ module tải trọng); nội lực từ bộ giải khung ngang phẳng (mốc 6).");
             t.Muc(2, "1.2. Vật liệu");
             var vl = new List<string[]>();
             void Bt(string ten, BeTong b) => vl.Add(new[] { ten, b.Cap, $"Rb = {Dd.S(b.Rb)}; Rbt = {Dd.S(b.Rbt)}; Rb,ser = {Dd.S(b.RbSer)}; Rbt,ser = {Dd.S(b.RbtSer)} MPa", $"Eb = {Dd.S(b.Eb, "0")} MPa" });
@@ -92,7 +92,7 @@ namespace NhaXuong.Structural.Btct
             t.Muc(1, $"{so}. KẾT LUẬN");
             int khong = kq.Bang.Count(b => b.KetLuan != "ĐẠT");
             t.Doan(khong == 0
-                ? $"Tất cả {kq.Bang.Count} nhóm cấu kiện và móng ĐẠT các điều kiện kiểm tra theo TCVN 5574:2018 / TCVN 9362:2012 / TCVN 10304:2014 với nội lực từ bộ giải khung; hệ số sử dụng lớn nhất {Dd.S(kq.Bang.Select(b => b.HeSo).DefaultIfEmpty(0).Max(), "0.00")}."
+                ? $"Tất cả {kq.Bang.Count} nhóm cấu kiện và móng ĐẠT các điều kiện kiểm tra theo TCVN 5574:2018 / TCVN 9362:2026 / TCVN 10304:2025 với nội lực từ bộ giải khung; hệ số sử dụng lớn nhất {Dd.S(kq.Bang.Select(b => b.HeSo).DefaultIfEmpty(0).Max(), "0.00")}."
                 : $"{khong} / {kq.Bang.Count} nhóm KHÔNG ĐẠT (xem bảng tổng hợp và mục tính toán tương ứng): kỹ sư điều chỉnh tiết diện, vật liệu hoặc sơ đồ kết cấu.");
             t.Doan("Tiết diện cột, dầm, sàn và kích thước, lưới thép móng đã được ghi vào mục ketCau của tệp mô hình (tệp *_CAP-NHAT.json) để bản vẽ kết cấu dùng.");
             t.CanhBao(TaiLieu.CanhBaoMacDinh);
@@ -167,7 +167,7 @@ namespace NhaXuong.Structural.Btct
                 "Các lớp đất (độ sâu tính từ miệng hố khoan)", new double[] { 6, 34, 9, 6, 9, 7, 7, 8, 8, 9, 9 });
             t.Doan(n.NenDungCoc ? $"Kết luận: {n.LyDo}. Dùng móng cọc." : $"Kết luận: không có lớp đất yếu trong vùng {Dd.S(Core.QuyTac.NenDat.VungAnhHuong)} m dưới đáy móng. Dùng được móng nông.");
             if (n.R != null && !n.NenDungCoc) { t.Doan($"Sức chịu tải của nền tại đáy móng sâu {Dd.S(n.SauDayMong)} m, theo {n.CanCuR}:"); foreach (var d in n.DienGiai) t.CongThuc(d); }
-            if (n.Coc != null && n.NenDungCoc) { t.Doan("Sức chịu tải của cọc theo đất nền (TCVN 10304:2014). Phải nén tĩnh cọc thử để xác nhận."); foreach (var d in n.Coc.DienGiai) t.CongThuc(d); }
+            if (n.Coc != null && n.NenDungCoc) { t.Doan("Sức chịu tải của cọc theo đất nền (TCVN 10304:2025). Phải nén tĩnh cọc thử để xác nhận."); foreach (var d in n.Coc.DienGiai) t.CongThuc(d); }
             foreach (var c in n.CanhBao) t.Doan("– " + c);
             var dc = (n.NenDungCoc ? n.Coc?.DoiChieu : n.DoiChieu) ?? new List<string>();
             if (dc.Count > 0) { t.Doan("Mức đối chiếu số liệu tra bảng với tiêu chuẩn:"); foreach (var c in dc) t.Doan("– " + c); }

@@ -1,6 +1,6 @@
 {
   "ghiChu": [
-    "Mốc 7 luồng B: thiết kế cấu kiện BTCT và móng theo TCVN 5574:2018, TCVN 9362:2012, TCVN 10304:2014.",
+    "Mốc 7 luồng B: thiết kế cấu kiện BTCT và móng theo TCVN 5574:2018, TCVN 9362:2026, TCVN 10304:2025.",
     "Mọi hệ số, bảng tra và giới hạn ở đây là GIÁ TRỊ CẤU HÌNH có ghi nguồn; kỹ sư có chứng chỉ đối chiếu tiêu chuẩn hiện hành trước khi dùng. Thay tệp này bằng --cau-hinh-btct."
   ],
   "canhBao": "KẾT QUẢ THIẾT KẾ LÀ CÔNG CỤ HỖ TRỢ. Kỹ sư kết cấu có chứng chỉ hành nghề phải kiểm tra số liệu đầu vào, sơ đồ tính, kết quả và ký chịu trách nhiệm trước khi sử dụng.",
@@ -102,7 +102,7 @@
     "trongLuongRiengDatMacDinh": 18,
     "betaLun": 0.8,
     "lunGioiHanBtct": 80, "lunGioiHanThep": 120,
-    "nguon": "TCVN 9362:2012: ptb ≤ R, pmax ≤ 1,2R, pmin ≥ 0 (4.6.29–4.6.30); γtb = 20 kN/m³; lún tính theo phương pháp cộng lún từng lớp (Phụ lục C), β = 0,8, dừng khi σz ≤ 0,2σbt; Sgh = 8 cm (khung BTCT), 12 cm (khung thép) – Bảng 16. Cổ móng: thép +100 mỗi phía quanh bản đế, BTCT lắp ghép cốc móng +200 mỗi phía"
+    "nguon": "TCVN 9362:2026: ptb ≤ R, pmax ≤ 1,2R, pmin ≥ 0 (5.6.2.13); γtb = 20 kN/m³; lún tính theo phương pháp cộng lún từng lớp (5.6.3), β = 0,8, vùng chịu nén tới σz ≤ 0,2σbt và k0·ptb ≤ 0,5σbt; Sgh = 8 cm (khung BTCT), 12 cm (khung thép) theo bảng 16 của bản 2012, chưa có bảng của bản mới. Cổ móng: thép +100 mỗi phía quanh bản đế, BTCT lắp ghép cốc móng +200 mỗi phía"
   },
   "coc": {
     "canh": 300, "chieuDai": 12000, "sucChiuTai": 400,
@@ -111,6 +111,6 @@
     "heSoTangN": 1.2,
     "hDaiMin": 500,
     "tyLeSucKhangNho": 0.3,
-    "nguon": "TCVN 10304:2014: Rc,d người dùng nhập (từ thí nghiệm hoặc tính theo 7.2), mặc định 400 kN cho cọc 300×300 dài 12 m là GIẢ ĐỊNH; khoảng cách cọc ≥ 3d (8.13), tim cọc đến mép đài ≥ 1,0d (mép cọc cách mép đài ≥ 0,5d); số cọc sơ bộ n = 1,2·N/Rc,d; kiểm tra Pmax ≤ Rc,d; cọc chịu nhổ Pmin ≥ −Rt,d với Rt,d = tyLeSucKhangNho·Rc,d (GIẢ ĐỊNH 0,3 – phần ma sát thân cọc; nhập 0 nếu không cho cọc chịu nhổ) và ≤ Rs·As của thép cọc"
+    "nguon": "TCVN 10304:2025: Rc,d người dùng nhập (từ thí nghiệm hoặc tính theo 7.2), mặc định 400 kN cho cọc 300×300 dài 12 m là GIẢ ĐỊNH; khoảng cách cọc ≥ 3d (giữ theo bản 2014, 8.13), tim cọc đến mép đài ≥ 1,0d (mép cọc cách mép đài ≥ 0,5d); số cọc sơ bộ n = 1,2·N/Rc,d; kiểm tra Pmax ≤ Rc,d; cọc chịu nhổ Pmin ≥ −Rt,d với Rt,d = tyLeSucKhangNho·Rc,d (GIẢ ĐỊNH 0,3 – phần ma sát thân cọc; nhập 0 nếu không cho cọc chịu nhổ) và ≤ Rs·As của thép cọc"
   }
 }

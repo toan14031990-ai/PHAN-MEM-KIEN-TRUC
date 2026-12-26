@@ -431,7 +431,7 @@ dotnet run --project src/NhaXuong.Cli -- thietke-btct --kiem-chung ket_qua/kc &&
 > **Công cụ hỗ trợ thiết kế:** kỹ sư có chứng chỉ hành nghề kiểm tra và ký trước khi phát hành.
 
 Thiết kế cột, dầm mái (khung BTCT), cột / dầm / sàn khối văn phòng BTCT (mọi loại khung) và móng (đơn hoặc cọc, mọi loại khung)
-theo TCVN 5574:2018, TCVN 9362:2012, TCVN 10304:2014 từ nội lực bộ giải khung. Tự chọn tiết diện + cốt thép, giải lại khung với tiết diện
+theo TCVN 5574:2018, TCVN 9362:2026, TCVN 10304:2025 từ nội lực bộ giải khung. Tự chọn tiết diện + cốt thép, giải lại khung với tiết diện
 mới đến khi ổn định. Đầu ra: `<ten>_THUYET-MINH-BTCT.docx/.pdf` (số liệu, nội lực, công thức thay số, hệ số sử dụng, kết luận đạt/không),
 `<ten>_TIET-DIEN-BTCT.xlsx` (tiết diện + hệ số sử dụng, mọi điều kiện kiểm tra, móng), `<ten>_CAP-NHAT-BTCT.json` (mô hình đã ghi
 `ketCau.cotBien/cotGiua/cotHoi/keo`, `ketCau.vanPhong`, `ketCau.mong`; `--ghi-de` để ghi luôn vào tệp gốc). Thay cấu hình bằng

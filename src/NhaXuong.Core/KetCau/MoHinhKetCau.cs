@@ -332,7 +332,7 @@ namespace NhaXuong.Core.KetCau
             {
                 string So(double v, string f) => v.ToString(f, System.Globalization.CultureInfo.InvariantCulture).Replace('.', ',');
                 if (LoaiMong.Count == 0 || LoaiMong.Any(t => t.Loai != LoaiMongDinhVi.Coc)) return $"R = {So(SucChiuTai, "0")} kPa ({CanCuSucChiuTai})";
-                return $"móng cọc {CocDung.Canh:0}×{CocDung.Canh:0} dài {So(CocDung.ChieuDai / 1000, "0.#")} m, [P] = {So(CocDung.SucChiuTai, "0")} kN {(TinhTheoDat ? $"tính theo các lớp đất (TCVN 10304:2014){(Nen!.LaMau ? " của NỀN ĐẤT MẪU, chỉ thiết kế sơ bộ, phải thay bằng khảo sát thật" : "")}, nén tĩnh kiểm tra, xem thuyết minh" : "(" + (string.IsNullOrWhiteSpace(CocDung.CanCu) ? "người dùng nhập" : CocDung.CanCu) + ")")}";
+                return $"móng cọc {CocDung.Canh:0}×{CocDung.Canh:0} dài {So(CocDung.ChieuDai / 1000, "0.#")} m, [P] = {So(CocDung.SucChiuTai, "0")} kN {(TinhTheoDat ? $"tính theo các lớp đất (TCVN 10304:2025){(Nen!.LaMau ? " của NỀN ĐẤT MẪU, chỉ thiết kế sơ bộ, phải thay bằng khảo sát thật" : "")}, nén tĩnh kiểm tra, xem thuyết minh" : "(" + (string.IsNullOrWhiteSpace(CocDung.CanCu) ? "người dùng nhập" : CocDung.CanCu) + ")")}";
             }
         }
 

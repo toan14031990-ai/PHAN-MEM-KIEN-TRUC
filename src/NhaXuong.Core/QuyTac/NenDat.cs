@@ -15,17 +15,19 @@ namespace NhaXuong.Core.QuyTac
         public double ChieuDai { get; set; }
         /// <summary>Độ sâu mũi cọc từ miệng hố khoan, m.</summary>
         public double SauMui { get; set; }
+        /// <summary>Mốc đo độ sâu khi tra bảng 2, 3 (m từ miệng hố khoan).</summary>
+        public double MocTraBang { get; set; }
         public string LopMui { get; set; } = "";
         public string PhuongPhap { get; set; } = "";
         public double SucKhangMui { get; set; }
         public double SucKhangThan { get; set; }
         public double CucHan => SucKhangMui + SucKhangThan;
-        /// <summary>Sức chịu tải thiết kế Rc,d = Rc,u / γk, kN.</summary>
+        /// <summary>Sức chịu tải thiết kế Rd = Rk / (γn·γk), kN.</summary>
         public double SucChiuTai { get; set; }
         public List<string> DienGiai { get; } = new();
         /// <summary>Bảng, biểu đồ tiêu chuẩn đã dùng và mức đã đối chiếu với bản văn.</summary>
         public List<string> DoiChieu { get; } = new();
-        public CocKhaiBao KhaiBao(string nguon) => new() { Canh = Canh, ChieuDai = ChieuDai, SucChiuTai = SucChiuTai, CanCu = $"tính theo TCVN 10304:2014 từ các lớp đất ({nguon}); cần nén tĩnh kiểm tra" };
+        public CocKhaiBao KhaiBao(string nguon) => new() { Canh = Canh, ChieuDai = ChieuDai, SucChiuTai = SucChiuTai, CanCu = $"tính theo TCVN 10304:2025 từ các lớp đất ({nguon}); cần nén tĩnh kiểm tra" };
     }
 
     /// <summary>Kết luận về nền từ các lớp đất đã khai báo.</summary>
@@ -59,14 +61,15 @@ namespace NhaXuong.Core.QuyTac
     }
 
     /// <summary>
-    /// Tính nền từ các lớp đất khảo sát: sức chịu tải R theo TCVN 9362:2012, nhận ra lớp đất yếu, chọn mũi cọc và sức chịu tải cọc ép theo TCVN 10304:2014
-    /// (công thức Viện Kiến trúc Nhật Bản theo SPT, thiếu SPT thì tra bảng 2 và 3 theo độ sệt).
+    /// Tính nền từ các lớp đất khảo sát: sức kháng R theo TCVN 9362:2026, nhận ra lớp đất yếu, chọn mũi cọc và sức chịu tải cọc ép theo TCVN 10304:2025
+    /// (7.2.2.1: tra bảng 2, 3, 4 theo độ sệt, loại cát). SPT chỉ dùng để xét đất yếu, độ chặt và lớp tựa mũi: chưa có bảng D.1 của phụ lục D bản 2025.
     /// </summary>
     public sealed class NenDat
     {
         public const double VungAnhHuong = 6; // m dưới đáy móng: khoảng 3 lần bề rộng móng thường gặp
         private const double GammaNuoc = 9.81;
-        public const double GammaK = 1.75; // TCVN 10304:2014 7.1.11: đài 1–5 cọc (thiên an toàn cho đài nhiều cọc hơn); γ0/γn = 1,15/1,15
+        public const double GammaK = 1.4;  // TCVN 10304:2025 7.1.6.1: sức chịu tải xác định bằng tra bảng của tiêu chuẩn
+        public const double GammaN = 1.15; // 7.1.6.1: công trình cấp C2
 
         internal readonly struct LopM
         {
@@ -122,7 +125,7 @@ namespace NhaXuong.Core.QuyTac
 
         /// <summary>Lớp đất yếu: bùn, đất dính dẻo chảy trở đi (IL &gt; 0,75), N ≤ 4, cát rời N &lt; 5, hoặc E0 &lt; 5 MPa.</summary>
         public static bool LaYeu(LopDatKhaiBao l) =>
-            l.Loai == LoaiDat.BunSet || LaDinh(l.Loai) && (l.DoSet > 0.75 || l.N <= 4) || LaCat(l.Loai) && l.N < 5 || l.Loai != LoaiDat.DatLap && l.E0 is > 0 and < 5;
+            l.Loai == LoaiDat.BunSet || LaDinh(l.Loai) && (l.DoSet > 0.75 || l.N <= 4) || l.Loai is LoaiDat.Set or LoaiDat.SetPha && DoSetDung(l) > 0.75 || LaCat(l.Loai) && l.N < 5 || l.Loai != LoaiDat.DatLap && l.E0 is > 0 and < 5;
 
         /// <summary>Lỗi khiến chưa tính được (rỗng = dùng được). Dùng cho hộp thoại và kiểm tra dữ liệu nhập.</summary>
         public static List<string> KiemTra(DiaChatKhaiBao? d)
@@ -197,17 +200,12 @@ namespace NhaXuong.Core.QuyTac
         // ---------------- Sức chịu tải nền ----------------
 
         // Mức đối chiếu số liệu tra bảng (26/12/2026), in ra hộp thoại và thuyết minh.
-        public const string DoiChieuR0 = "R0 quy ước (TCVN 9362:2012, phụ lục D): CHƯA đối chiếu với bản văn TCVN; các trị số khớp bảng cùng nguồn gốc trong ДБН В.2.1-10-2009 (bảng Е.2, Е.3).";
-        public const string DoiChieuBang23 = "Bảng 2 và bảng 3 của TCVN 10304:2014: các trị số khớp dự thảo TCVN 10304 của Bộ Xây dựng năm 2024; CHƯA đối chiếu trọn từng ô với bản in năm 2014.";
-        public const string DoiChieuDoThi = "Hệ số αp, fL (TCVN 10304:2014, hình G.2): lấy các điểm gãy ghi trong một bài báo có in lại hình này, nội suy trên thang logarit; CHƯA đối chiếu với bản văn tiêu chuẩn.";
-        public const string DoiChieuCoc = "TCVN 10304:2014 đã có bản TCVN 10304:2025 thay thế. Phần tính này theo bản 2014. Bản 2025 giảm ma sát của cọc ép trong đất cát nên sức chịu tải có thể thấp hơn; kỹ sư phải tính lại theo bản đang áp dụng cho công trình.";
+        public const string DoiChieuR = "Công thức (6) và hệ số γc1 của TCVN 9362:2026: lấy theo bài hướng dẫn tính nền trên ktxdbinhdinh.vn; CHƯA đối chiếu với bản in của tiêu chuẩn.";
+        public const string DoiChieuR0 = "R0 quy ước vẫn theo TCVN 9362:2012, phụ lục D (chưa có bảng của bản 2026); các trị số khớp bảng cùng nguồn gốc trong ДБН В.2.1-10-2009 (bảng Е.2, Е.3), CHƯA đối chiếu với bản văn TCVN.";
+        public const string DoiChieuCoc = "Bảng 2, 3, 4 và các hệ số γn, γk của TCVN 10304:2025: đã so với bản văn đăng trên kiemdinhxaydungmiennam.com và dự thảo 2024 của Bộ Xây dựng; CHƯA đối chiếu với bản in của tiêu chuẩn.";
+        public const string DoiChieuSpt = "Số búa SPT không dùng để tính sức chịu tải cọc vì chưa có bảng D.1 (phụ lục D, TCVN 10304:2025). Chỉ dùng để nhận ra đất yếu, độ chặt của cát và lớp tựa mũi cọc.";
 
-        /// <summary>Hệ số αp theo cu/σ'v: 1,0 tới 0,35; 0,5 từ 0,8; giữa là đường thẳng trên đồ thị hai trục logarit.</summary>
-        public static double AlphaP(double ty) => ty <= 0.35 ? 1 : ty >= 0.8 ? 0.5 : Math.Pow(ty / 0.35, Math.Log(0.5) / Math.Log(0.8 / 0.35));
-        /// <summary>Hệ số độ mảnh fL theo L/d: 1,0 tới 50; 0,7 từ 120; giữa là đường thẳng trên đồ thị hai trục logarit.</summary>
-        public static double HeSoDoManh(double ld) => ld <= 50 ? 1 : ld >= 120 ? 0.7 : Math.Pow(ld / 50, Math.Log(0.7) / Math.Log(120.0 / 50));
-
-        /// <summary>Hệ số A, B, D của TCVN 9362:2012 (bảng 14) theo công thức giải tích.</summary>
+        /// <summary>Hệ số Mγ, Mq, Mc của TCVN 9362:2026 (bảng 3) theo công thức giải tích.</summary>
         public static (double A, double B, double D) HeSoABD(double phiDo)
         {
             if (phiDo < 0.01) return (0, 1, Math.PI);
@@ -223,18 +221,20 @@ namespace NhaXuong.Core.QuyTac
             {
                 double c = l.LucDinh ?? 0;
                 var (A, B, D) = HeSoABD(phi);
-                double m1 = l.Loai switch
+                bool roi = LaCat(l.Loai) && DoChat(l) == 0;
+                double gc1 = roi ? 1 : l.Loai switch
                 {
                     LoaiDat.CatTrung or LoaiDat.CatTho or LoaiDat.CuoiSoi => 1.4,
-                    LoaiDat.CatMin => ngap ? 1.2 : 1.3,
-                    LoaiDat.CatBui => ngap ? 1.1 : 1.2,
-                    _ => l.DoSet <= 0.5 ? 1.2 : 1.1,
+                    LoaiDat.CatMin => 1.3,
+                    LoaiDat.CatBui => ngap ? 1.1 : 1.25,
+                    _ => DoSetDung(l) is double il ? il <= 0.25 ? 1.25 : il <= 0.5 ? 1.2 : 1.1 : 1.1,
                 };
                 double gDuoi = ngap ? Gamma(l) - GammaNuoc : Gamma(l), sbt = SigmaBt(z0);
-                double r = m1 * (A * 1.0 * gDuoi + B * sbt + D * c);
-                ung.Add((r, $"TCVN 9362:2012 với c = {S(c)} kPa, φ = {S(phi)}° của lớp {l.Ma}"));
-                kq.DienGiai.Add($"R = (m1·m2/ktc)·(A·b·γII + B·h·γ'II + D·cII) = ({S(m1)}·1/1)·({S(A, "0.###")}·1·{S(gDuoi)} + {S(B, "0.###")}·{S(sbt, "0.#")} + {S(D, "0.###")}·{S(c)}) = {S(r, "0.#")} kPa");
-                kq.DienGiai.Add($"Lấy bề rộng quy ước b = 1 m và m2 = 1 (thiên an toàn); h·γ'II là ứng suất bản thân tại đáy móng sâu {S(h)} m, có kể đẩy nổi.");
+                double r = gc1 * (A * 1.0 * gDuoi + B * sbt + D * c);
+                ung.Add((r, $"TCVN 9362:2026 với c = {S(c)} kPa, φ = {S(phi)}° của lớp {l.Ma}"));
+                kq.DienGiai.Add($"R = (γc1·γc2/k)·(Mγ·kz·b·γII + Mq·d1·γ'II + Mc·cII) = ({S(gc1)}·1/1)·({S(A, "0.###")}·1·{S(gDuoi)} + {S(B, "0.###")}·{S(sbt, "0.#")} + {S(D, "0.###")}·{S(c)}) = {S(r, "0.#")} kPa");
+                kq.DienGiai.Add($"Lấy bề rộng quy ước b = 1 m (kz = 1), γc2 = 1 và không kể tầng hầm; k = 1 vì c, φ lấy từ thí nghiệm. d1·γ'II là ứng suất bản thân tại đáy móng sâu {S(h)} m, có kể đẩy nổi.");
+                kq.DoiChieu.Add(DoiChieuR);
             }
             if (l.R0 is double r0) { ung.Add((r0, $"R0 của lớp {l.Ma} ghi trong báo cáo")); kq.DienGiai.Add($"R0 ghi trong báo cáo cho lớp {l.Ma}: {S(r0, "0.#")} kPa."); }
             if (ung.Count == 0 && R0QuyUoc(l, ngap) is double rq)
@@ -291,9 +291,35 @@ namespace NhaXuong.Core.QuyTac
 
         // ---------------- Cọc ----------------
 
-        private static bool ChiuMui(LopDatKhaiBao l) => !LaYeu(l) && (l.Loai is LoaiDat.CuoiSoi or LoaiDat.Da
+        private static bool ChiuMui(LopDatKhaiBao l) => !LaYeu(l) && !(LaDinh(l.Loai) && DoSetDung(l) > 0.6) && (l.Loai is LoaiDat.CuoiSoi or LoaiDat.Da
             || LaCat(l.Loai) && (l.N != null ? l.N >= 20 : DoChat(l) >= 1)
-            || LaDinh(l.Loai) && (l.N != null ? l.N >= 15 : l.DoSet <= 0.25));
+            || LaDinh(l.Loai) && (l.N != null ? l.N >= 15 : DoSetDung(l) <= 0.25));
+
+        /// <summary>Độ sệt dùng để tính: số trong báo cáo; thiếu số thì lấy cận trên (thiên an toàn) của trạng thái ghi trong mô tả (TCVN 5746:2024, bảng F.3).</summary>
+        public static double? DoSetDung(LopDatKhaiBao l)
+        {
+            if (l.DoSet != null || !LaDinh(l.Loai)) return l.DoSet;
+            string m = l.MoTa.ToLowerInvariant();
+            if (l.Loai == LoaiDat.CatPha) return m.Contains("chảy") ? 1.01 : m.Contains("dẻo") ? 1 : m.Contains("cứng") ? 0 : null;
+            string conLai = m.Replace("dẻo chảy", "").Replace("dẻo cứng", "").Replace("nửa cứng", "");
+            return conLai.Contains("chảy") ? 1.01 : m.Contains("dẻo chảy") ? 1 : m.Contains("dẻo mềm") ? 0.75 : m.Contains("dẻo cứng") ? 0.5 : m.Contains("nửa cứng") ? 0.25 : conLai.Contains("cứng") ? 0 : null;
+        }
+
+        /// <summary>Mốc tính độ sâu tra bảng 2, 3 (m từ miệng hố khoan): mặt đất tự nhiên; chỗ đắp hoặc đào quá 3 m thì lấy thấp hơn mặt đắp, cao hơn đáy đào 3 m (chú thích bảng 2).</summary>
+        private double MocDoSau()
+        {
+            double lap = Lop.TakeWhile(l => l.Lop.Loai == LoaiDat.DatLap).Select(l => l.Day).DefaultIfEmpty(0).Last();
+            return Math.Max(0, Math.Max(Math.Min(lap, 3 + Math.Min(0, _mieng)), _mieng - 3));
+        }
+
+        /// <summary>Hệ số điều kiện làm việc của đất cho cọc ép (bảng 4, mục 7): dưới mũi và trên thân.</summary>
+        public static (double Mui, double Than) HeSoCocEp(LopDatKhaiBao l) => l.Loai switch
+        {
+            LoaiDat.CatTho or LoaiDat.CatTrung or LoaiDat.CatMin => (1.1, 1),
+            LoaiDat.CatBui => (1.1, 0.8),
+            LoaiDat.CuoiSoi => (1, 1), // bảng 4 không nêu cuội sỏi: không tăng
+            _ => (DoSetDung(l) < 0.5 ? 1.1 : 1, 1),
+        };
 
         private (KetQuaCocDat? Coc, string ViSao) ChonCoc(double z0, double canh)
         {
@@ -325,55 +351,34 @@ namespace NhaXuong.Core.QuyTac
             for (int i = 0; i < iMui; i++) if (LaYeu(Lop[i].Lop) || Lop[i].Lop.Loai == LoaiDat.DatLap) iYeu = i;
             var than = Lop.Select((l, i) => (l, i)).Where(x => x.i > iYeu && x.i <= iMui).Select(x => (x.l, Tu: Math.Max(x.l.Dinh, z0), Den: Math.Min(x.l.Day, mui))).Where(x => x.Den > x.Tu + 1e-6).ToList();
             var dayMui = Lop[iMui].Lop;
-            bool spt = than.All(x => x.l.Lop.N != null) && dayMui.N != null;
-            var kq = new KetQuaCocDat { Canh = d * 1000, ChieuDai = dai * 1000, SauMui = mui, LopMui = Ten(dayMui) };
-            double qb;
-            if (spt)
-            {
-                kq.PhuongPhap = "SPT, công thức Viện Kiến trúc Nhật Bản (TCVN 10304:2014, G.3.2)";
-                double np = Math.Min(50, dayMui.N!.Value);
-                qb = LaCat(dayMui.Loai) ? 300 * np : 9 * 6.25 * np;
-            }
-            else
-            {
-                kq.PhuongPhap = "tra bảng 2 và 3 theo độ sệt, loại cát (TCVN 10304:2014, 7.2.2)";
-                var hut = than.Select(x => x.l.Lop).Concat(new[] { dayMui }).FirstOrDefault(l => Cot(l) == null || LaCat(l.Loai) && DoChat(l) is null or 0);
-                if (hut != null) { thieu = $"{Ten(hut)} thiếu N (SPT) và thiếu độ sệt IL hoặc độ chặt."; return null; }
-                qb = Bang2(mui, dayMui);
-            }
-            if (!spt) kq.DoiChieu.Add(DoiChieuBang23);
-            else if (than.Any(x => LaDinh(x.l.Lop.Loai))) kq.DoiChieu.Add(DoiChieuDoThi);
+            double moc = MocDoSau();
+            var kq = new KetQuaCocDat { Canh = d * 1000, ChieuDai = dai * 1000, SauMui = mui, LopMui = Ten(dayMui), MocTraBang = moc, PhuongPhap = "tra bảng theo độ sệt, loại cát (TCVN 10304:2025, 7.2.2.1)" };
+            var cacLop = than.Select(x => x.l.Lop).Concat(new[] { dayMui }).Distinct().ToList();
+            var hut = cacLop.FirstOrDefault(l => Cot(l) == null || LaCat(l.Loai) && DoChat(l) == null);
+            if (hut != null) { thieu = $"{Ten(hut)} thiếu {(LaCat(hut.Loai) ? "độ chặt hoặc N (SPT)" : "độ sệt IL hoặc trạng thái (dẻo cứng, dẻo mềm…)")}."; return null; }
+            var (gMui, _) = HeSoCocEp(dayMui);
+            double qb = Bang2(mui - moc, dayMui);
             kq.DoiChieu.Add(DoiChieuCoc);
-            kq.SucKhangMui = qb * ab;
+            if (cacLop.Any(l => l.N != null)) kq.DoiChieu.Add(DoiChieuSpt);
+            kq.SucKhangMui = gMui * qb * ab;
             kq.DienGiai.Add($"Cọc vuông {S(d * 1000, "0")}×{S(d * 1000, "0")} mm, dài {S(dai)} m, mũi sâu {S(mui)} m từ miệng hố khoan, trong {Ten(dayMui)}. Phương pháp: {kq.PhuongPhap}.");
-            kq.DienGiai.Add($"Mũi: qb = {S(qb, "0")} kPa; Rb = {S(qb, "0")} × {S(ab, "0.####")} = {S(kq.SucKhangMui, "0")} kN");
+            if (moc > 0) kq.DienGiai.Add($"Độ sâu tra bảng 2 và 3 tính từ mốc sâu {S(moc)} m dưới miệng hố khoan (mặt đất tự nhiên hoặc cao độ quy ước).");
+            foreach (var l in cacLop.Where(l => LaDinh(l.Loai) && l.DoSet == null)) kq.DienGiai.Add($"Không có số IL của {Ten(l)}: lấy IL = {S(DoSetDung(l)!.Value)}, cận trên của trạng thái ghi trong mô tả.");
+            kq.DienGiai.Add($"Mũi: qb = {S(qb, "0")} kPa, γR,R = {S(gMui)}; {S(gMui)} × {S(qb, "0")} × {S(ab, "0.####")} = {S(kq.SucKhangMui, "0")} kN");
             foreach (var x in than)
             {
-                double dz = x.Den - x.Tu, tb = (x.Tu + x.Den) / 2, f;
+                double dz = x.Den - x.Tu;
                 var l = x.l.Lop;
-                if (spt)
-                {
-                    double n = Math.Min(50, l.N!.Value);
-                    if (LaCat(l.Loai)) f = 10 * n / 3;
-                    else
-                    {
-                        double cu = 6.25 * n, ty = cu / Math.Max(1, SigmaBt(tb));
-                        f = AlphaP(ty) * HeSoDoManh(dai / d) * cu;
-                    }
-                    f = Math.Min(f, 100);
-                }
-                else
-                {
-                    // Bảng 3 dùng cho đoạn không dày quá 2 m
-                    int k = Math.Max(1, (int)Math.Ceiling(dz / 2 - 1e-9));
-                    f = Enumerable.Range(0, k).Average(j => Bang3(x.Tu + dz * (j + 0.5) / k, l));
-                }
-                kq.SucKhangThan += u * f * dz;
-                kq.DienGiai.Add($"Thân, {Ten(l)}: {S(x.Tu)}–{S(x.Den)} m, f = {S(f, "0.#")} kPa; u·f·l = {S(u)} × {S(f, "0.#")} × {S(dz)} = {S(u * f * dz, "0")} kN");
+                if (LaCat(l.Loai) && DoChat(l) == 0) { kq.DienGiai.Add($"Thân, {Ten(l)}: cát rời, không tính ma sát."); continue; }
+                // Bảng 3 dùng cho đoạn không dày quá 2 m
+                int k = Math.Max(1, (int)Math.Ceiling(dz / 2 - 1e-9));
+                double f = Enumerable.Range(0, k).Average(j => Bang3(x.Tu + dz * (j + 0.5) / k - moc, l)), g = HeSoCocEp(l).Than;
+                kq.SucKhangThan += u * g * f * dz;
+                kq.DienGiai.Add($"Thân, {Ten(l)}: {S(x.Tu)}–{S(x.Den)} m, f = {S(f, "0.#")} kPa, γR,f = {S(g)}; u·γR,f·f·h = {S(u)} × {S(g)} × {S(f, "0.#")} × {S(dz)} = {S(u * g * f * dz, "0")} kN");
             }
             if (iYeu >= 0) kq.DienGiai.Add($"Bỏ ma sát thân cọc từ mặt đất đến {S(Lop[iYeu].Day)} m (đất lấp, đất yếu). Chưa trừ ma sát âm; nếu tôn nền trên đất yếu thì kỹ sư phải kể thêm.");
-            kq.SucChiuTai = Math.Floor(kq.CucHan / GammaK / 10) * 10;
-            kq.DienGiai.Add($"Rc,u = {S(kq.CucHan, "0")} kN; Rc,d = (γ0/γn)·Rc,u/γk = (1,15/1,15) × {S(kq.CucHan, "0")}/{S(GammaK)} → lấy {S(kq.SucChiuTai, "0")} kN");
+            kq.SucChiuTai = Math.Floor(kq.CucHan / (GammaN * GammaK) / 10) * 10;
+            kq.DienGiai.Add($"Rk = {S(kq.CucHan, "0")} kN; Rd = Rk/(γn·γk) = {S(kq.CucHan, "0")}/({S(GammaN)} × {S(GammaK)}) → lấy {S(kq.SucChiuTai, "0")} kN (công trình cấp C2; γk = 1,4 vì tra bảng)");
             if (kq.SucChiuTai < 50) { thieu = "sức chịu tải tính ra quá nhỏ."; return null; }
             return kq;
         }
@@ -381,7 +386,7 @@ namespace NhaXuong.Core.QuyTac
         private static double? Cot(LopDatKhaiBao l) => l.Loai switch
         {
             LoaiDat.CuoiSoi or LoaiDat.CatTho or LoaiDat.CatTrung or LoaiDat.CatMin or LoaiDat.CatBui => 0,
-            LoaiDat.Set or LoaiDat.SetPha or LoaiDat.CatPha or LoaiDat.BunSet => l.DoSet,
+            LoaiDat.Set or LoaiDat.SetPha or LoaiDat.CatPha or LoaiDat.BunSet => DoSetDung(l),
             _ => null,
         };
 
@@ -423,9 +428,9 @@ namespace NhaXuong.Core.QuyTac
 
         internal static double Bang2(double z, LopDatKhaiBao l) => LaCat(l.Loai)
             ? Noi(Sau2, Qb2Cat, z, l.Loai switch { LoaiDat.CuoiSoi => 0, LoaiDat.CatTho => 1, LoaiDat.CatTrung => 2, LoaiDat.CatMin => 3, _ => 4 })
-            : l.DoSet > 0.6 ? 0 : Noi(Sau2, Qb2Set, z, l.DoSet!.Value * 10);
+            : DoSetDung(l) > 0.6 ? 0 : Noi(Sau2, Qb2Set, z, DoSetDung(l)!.Value * 10);
 
         internal static double Bang3(double z, LopDatKhaiBao l) =>
-            Noi(Sau3, F3, z, LaCat(l.Loai) ? l.Loai switch { LoaiDat.CatMin => 1, LoaiDat.CatBui => 2, _ => 0 } : (l.DoSet!.Value - 0.2) * 10);
+            Noi(Sau3, F3, z, LaCat(l.Loai) ? l.Loai switch { LoaiDat.CatMin => 1, LoaiDat.CatBui => 2, _ => 0 } : (DoSetDung(l)!.Value - 0.2) * 10);
     }
 }

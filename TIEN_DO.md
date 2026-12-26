@@ -3,16 +3,15 @@
 ## Nhập khảo sát địa chất (26/12/2026)
 
 - Nút **Địa chất…** và lệnh `nhaxuong diachat`: đọc báo cáo PDF, .docx (.doc nhờ Word trên máy), đổi chữ TCVN3 / VNI, đổi đơn vị; bảng lớp đất sửa được, ô phải suy đoán tô vàng, chỗ không chắc để trống, có chữ gốc đối chiếu.
-- Tính R (TCVN 9362:2012), cọc (TCVN 10304:2014: SPT công thức Nhật Bản, thiếu SPT thì tra bảng 2, 3), lún theo từng lớp. Đất yếu trong 6 m dưới đáy móng thì chọn cọc. Số người dùng nhập tay luôn được ưu tiên.
+- Tính R (TCVN 9362:2026), cọc (TCVN 10304:2025, tra bảng 2, 3, 4), lún theo từng lớp. Đất yếu trong 6 m dưới đáy móng thì chọn cọc. Số người dùng nhập tay luôn được ưu tiên.
 - Nền đất mẫu `CauHinh/nen_dat_mau.json`: Bắc Ninh (KCN Thuận Thành I, Yên Phong mở rộng), Hải Phòng (Đình Vũ). Không tìm được số liệu công khai của đúng Thuận Thành III và Yên Phong II-A nên lấy KCN lân cận.
 - Chưa thử với báo cáo thật nào, chỉ với tệp tự tạo; PDF ảnh quét không đọc được; .doc chưa thử (cần Windows có Word).
-- Đối chiếu số tra bảng (26/12/2026), hộp thoại và thuyết minh ghi mức này:
-  - Bảng 2, 3 của TCVN 10304: khớp từng hàng với dự thảo 2024 của Bộ Xây dựng (`dns2.moc.gov.vn`, Du thao TCVN 10304-202x); bản in 2014 trên mạng vỡ bảng, chưa đối chiếu trọn.
-  - R0 phụ lục D của TCVN 9362:2012: chưa mở được bản văn; khớp bảng Е.2, Е.3 của ДБН В.2.1-10-2009 (dnaop.com) cùng nguồn gốc СНиП.
-  - αp, fL (hình G.2): điểm gãy 0,35 / 0,8 và 50 / 120 theo hình in lại trong bài báo ở tạp chí ĐH Công nghiệp TP.HCM (jst.iuh.edu.vn, 4397). Trước đó gõ nhầm 0,3 và 100.
-- TCVN 10304:2025 đã thay bản 2014; có trang ghi TCVN 9362:2026 thay bản 2012 nhưng trang khác vẫn ghi bản 2012 còn hiệu lực. Phần mềm vẫn tính theo 2014 và 2012, chưa chuyển.
-- Khác biệt đã biết của bản 2025 (cần bản văn để làm): bỏ γ0; γn = 1,0 / 1,15 / 1,20 theo cấp C1 / C2 / C3; γk cọc chịu nén theo cách xác định (nén tĩnh 1,2; CPT 1,25; SPT 1,5), không theo số cọc (thuvienphapluat.vn).
-  SPT ở phụ lục D theo AIJ 2019: cọc ép fs = 2,0N (2014: 3,3N), mũi trong đất dính 6cu (2014: 9cu) (vietcons.edu.vn). Còn thiếu bảng D.1: ma sát trong đất dính, giới hạn qb, fs, fc, cách lấy N trung bình ở mũi.
+- Chuyển sang TCVN 10304:2025 và TCVN 9362:2026 (anh Toản chốt 26/12/2026). Hộp thoại và thuyết minh ghi mức đối chiếu; chưa số nào đối chiếu với bản in của tiêu chuẩn mới:
+  - Cọc ép (7.2.2.1): Rd = Rk/(γn·γk), γn = 1,15 (C2), γk = 1,4 (tra bảng); bảng 2, 3, 4 theo bản văn 2025 trên kiemdinhxaydungmiennam.com, khớp dự thảo 2024 của Bộ Xây dựng. Độ sâu tra bảng đo từ mặt đất tự nhiên; đắp, đào quá 3 m thì từ cao độ quy ước.
+  - Lớp dính không có số IL: lấy cận trên của trạng thái ghi trong mô tả (TCVN 5746:2024, bảng F.3); không có cả hai thì không tính cọc.
+  - R: công thức (6), γc1, k theo bài hướng dẫn TCVN 9362:2026 trên ktxdbinhdinh.vn; γc2 = 1, kz = 1. Lún 5.6.3: vùng chịu nén 0,5σbt (E ≤ 7 MPa: 0,2σbt), ít nhất b/2, giữ thêm mức 0,2σbt với ứng suất gây lún như bản 2012.
+- Chưa chuyển vì thiếu bản văn: công thức SPT (phụ lục D, bảng D.1) nên SPT chỉ dùng xét đất yếu, độ chặt, lớp tựa mũi; R0 quy ước (9362:2012, phụ lục D); độ lún giới hạn 8 / 12 cm (9362:2012, bảng 16); khoảng cách cọc 3d (10304:2014, 8.13). αp, fL đã bỏ khỏi mã.
+- Nền mẫu, cọc 300×300 (bản 2014 → bản mới): Thuận Thành 24,5 m, 850 → 690 kN; Yên Phong 13,5 m, 440 → 480 kN; Đình Vũ 25,5 m, 710 → 450 kN.
 - Chưa trừ ma sát âm.
 
 ## Lưới trục nét đứt, bản in có màu (26/12/2026)
@@ -571,8 +570,8 @@ Gốc: nhánh tích hợp `claude/project-thread-pevvy1` (commit `cb8ab27`, đã
 - **Cột** (TCVN 5574:2018 8.1.2.4): duyệt mọi cặp nội lực bao (Mmax, Mmin, Nmax, Nmin + tương ứng) tại mọi điểm tính của mọi cột cùng nhóm ở mọi khung; ea, e0, φL (phần dài hạn = tĩnh tải cùng tổ hợp), δe, kb, D, Ncr, η; chiều cao vùng nén với σs theo (8.15) khi ξ > ξR (nén lệch tâm bé), x < 2a' kiểm tra N·e' ≤ Rs·As·zs; kéo lệch tâm; ngoài mặt phẳng với ea và l0y; độ mảnh ≤ 120; μmin mỗi phía theo λ (0,1–0,25 %); cốt đai Ø ≥ 0,25d, s ≤ 15d, chịu cắt. Chiều dài tính toán theo loại nhà (lắp ghép 1 nhịp 1,5H, nhiều nhịp 1,2H, ngoài mặt phẳng 1,2H; văn phòng 1,0H).
 - **Dầm** (dầm mái BTCT, dầm sàn văn phòng theo khung và dầm dọc liên tục tự giải): uốn (αm, ξ ≤ ξR, cốt kép khi cần, chọn thanh 1–2 lớp kiểm tra khoảng hở), cắt (Qb + Qsw với c nguy hiểm, dải nén 0,3Rb·b·h0, sw,max), **nứt** (σs từ tiết diện quy đổi có nứt, acrc dài hạn ≤ 0,3, ngắn hạn ≤ 0,4 mm), **võng** (độ cong κ = ML/BL + (M − ML)/BS từng điểm, tích phân với mô men đơn vị – đúng cả nhịp liên tục và dầm mái dốc; giới hạn L/150…L/300 nội suy). Không đạt nứt/võng thì tự tăng thép rồi mới tăng tiết diện.
 - **Sàn**: ô bản theo lưới dầm văn phòng, cạnh có ô kề là ngàm; mô men từ lời giải **tấm Kirchhoff sai phân hữu hạn** cho đúng tổ hợp biên từng ô (khớp bảng Timoshenko < 1 %), bản dầm khi l2/l1 > 2; tải từng ô theo công năng phòng (mốc 4); chọn hb nhỏ nhất thoả chịu lực, võng và l/h; thép dưới X/Y, thép gối.
-- **Móng đơn** (TCVN 9362:2012): mô men quy về đáy móng, lọc bao lồi (N, |M|); ptb ≤ R, pmax ≤ 1,2R, pmin ≥ 0; **lún** cộng lớp (Boussinesq, β = 0,8, dừng σz ≤ 0,2σbt); **chọc thủng** F/Fb,ult + M/Mb,ult ≤ 1; cắt không cốt đai; thép bản móng hai phương. Dò L × B × H chọn phương án rẻ nhất đạt.
-- **Móng cọc** (TCVN 10304:2014): khi `ketCau.loaiMong` = Coc / nền yếu / móng đơn quá lớn: [P] = min(Rc,d nhập, Pvl), n ≥ 1,2N/[P], lưới 2×1…5×5, khoảng cách 3d, Pmax ≤ [P], cọc chịu nhổ Pmin ≥ −Rt,d (Rt,d = 0,3·Rc,d giả định, cấu hình), chọc thủng đài, thép đài.
+- **Móng đơn** (TCVN 9362:2026): mô men quy về đáy móng, lọc bao lồi (N, |M|); ptb ≤ R, pmax ≤ 1,2R, pmin ≥ 0; **lún** cộng lớp (Boussinesq, β = 0,8, dừng σz ≤ 0,2σbt); **chọc thủng** F/Fb,ult + M/Mb,ult ≤ 1; cắt không cốt đai; thép bản móng hai phương. Dò L × B × H chọn phương án rẻ nhất đạt.
+- **Móng cọc** (TCVN 10304:2025): khi `ketCau.loaiMong` = Coc / nền yếu / móng đơn quá lớn: [P] = min(Rc,d nhập, Pvl), n ≥ 1,2N/[P], lưới 2×1…5×5, khoảng cách 3d, Pmax ≤ [P], cọc chịu nhổ Pmin ≥ −Rt,d (Rt,d = 0,3·Rc,d giả định, cấu hình), chọc thủng đài, thép đài.
 - **Tự chọn tiết diện + lặp**: chọn trong dãy tiết diện cấu hình (b, h bước 50, h/b, μ hợp lý), ghi vào mô hình, **giải lại toàn bộ khung** với tiết diện mới đến khi không đổi (mẫu 3 hội tụ sau 4 vòng, 8 s).
 - **Cập nhật mô hình**: `ketCau.cotBien/cotGiua/cotHoi/keo {b,h}`, `ketCau.vanPhong {cotB,cotH,damB,damH,sanDay}`, `ketCau.mong[]` (khớp theo loại cột: Bx, By, H, cổ móng, lưới thép, số cọc) – Core (luồng A) dùng ngay cho bản vẽ móng; kiểm thử đọc lại mô hình xác nhận kích thước móng và tiết diện trong mô hình kết cấu khớp.
 - Bộ giải (`DungSoDoTinh.cs`, phần luồng B): cột văn phòng bắt đầu từ mặt móng và lấy tiết diện `CotVanPhong`; dầm sàn lấy tiết diện `DamVanPhong`; **cột hồi nằm dưới văn phòng ở khung đầu hồi làm gối cho dầm sàn** (trước đó dầm sàn khung K-1 thiếu gối giữa → M+ 1071 kNm sai). Tải sàn lấy chiều dày `ketCau.vanPhong.sanDay` khi có.

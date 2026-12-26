@@ -126,7 +126,7 @@ namespace NhaXuong.Drawing.BanVe.KetCau
             };
             if (coc != null) dong.Add($"Cọc BTCT {coc.CanhCoc:0}×{coc.CanhCoc:0}, dài {So(coc.DaiCoc / 1000, "0.#")} m, sức chịu tải cho phép một cọc theo ghi chú 1; khoảng cách cọc {q.Mong.HeSoKhoangCachCoc:0}d; ép thử cọc trước khi thi công đại trà.");
             dong.Add(KC.MongDaTinh
-                ? "Kích thước, cốt thép móng theo kết quả tính toán (TCVN 9362:2012 / TCVN 10304:2014) với phản lực chân cột của bộ giải khung – xem thuyết minh tính toán. Thiết kế sơ bộ do phần mềm hỗ trợ: kỹ sư có chứng chỉ kiểm tra và ký."
+                ? "Kích thước, cốt thép móng theo kết quả tính toán (TCVN 9362:2026 / TCVN 10304:2025) với phản lực chân cột của bộ giải khung – xem thuyết minh tính toán. Thiết kế sơ bộ do phần mềm hỗ trợ: kỹ sư có chứng chỉ kiểm tra và ký."
                 : "Kích thước móng là SƠ BỘ theo tải ước lượng (ket_cau.json → taiSoBo); chạy thiết kế (nhaxuong hosokc) để thay bằng móng tính toán.");
             dong.Add("Chi tiết từng loại móng, bu lông neo: xem tờ CHI TIẾT MÓNG.");
             ds.Add(GhiChu(dong));
