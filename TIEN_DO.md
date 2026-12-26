@@ -7,7 +7,7 @@
 - Mã: `src/NhaXuong.TrichChiTiet`. Ba hình cắt, chiếu từ cùng mô hình 3D của SketchUp (`DungCanh`), khử nét khuất nên luôn khớp nhau; thiết bị vệ sinh có khối riêng ở `ThietBi3D.cs`.
 - Khi `NHAXUONG` vẽ, tệp DWG mang theo phương án và chỗ đặt từng hình (từ điển `NHAXUONG_TRICH`): mở lại tệp, dời hình đi chỗ khác vẫn trích được. Bản vẽ do phiên bản cũ vẽ thì phải vẽ lại một lần.
 - Đã kiểm: khoanh hơn 320 chỗ trên 6 nhà, không còn chữ, số đè nhau; bấm thử nút trên hộp thoại (Mono). Plugin biên dịch được cho AutoCAD 2017–2024 và 2025 trở lên nhưng **chưa chạy trong AutoCAD thật**.
-- Chưa có: bu lông, bản mã của nút khung thép (trừ chân cột), cầu trục; khoanh trên bản vẽ kết cấu hoặc trên một tờ chi tiết. Chiều cao đặt thiết bị vệ sinh là cỡ thông dụng. Vùng khoanh giữ toạ độ cũ khi đổi kích thước nhà.
+- Chưa có: bu lông, bản mã của nút khung thép (trừ chân cột), cầu trục; khoanh trên mặt bằng tổng thể, bản vẽ kết cấu hoặc trên một tờ chi tiết. Chiều cao đặt thiết bị vệ sinh là cỡ thông dụng. Vùng khoanh giữ toạ độ cũ khi đổi kích thước nhà.
 
 ## Mặt tiền và sân đường nhà mẫu (26/12/2026)
 

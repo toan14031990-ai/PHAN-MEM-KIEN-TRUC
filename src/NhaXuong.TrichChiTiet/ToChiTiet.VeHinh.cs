@@ -309,7 +309,7 @@ namespace NhaXuong.TrichChiTiet
                 if (trong.Count >= 2) lop.Add(trong);
                 if (ngoai.Count >= 2 && !ngoai.SequenceEqual(trong) && !(ngoai.Count == 2 && ngoai.All(trong.Contains))) lop.Add(ngoai);
                 var het = trong.Concat(ngoai).ToList();
-                if (het.Count >= 2) { var tong = new List<double> { het.Min(), het.Max() }; if (!lop.Any(l => l.SequenceEqual(tong))) lop.Add(tong); }
+                if (het.Count >= 2 && het.Max() - het.Min() >= HoMoc * _s) { var tong = new List<double> { het.Min(), het.Max() }; if (!lop.Any(l => l.SequenceEqual(tong))) lop.Add(tong); }
                 double xa = vt; foreach (var l in lop) { double cao = Chuoi(l, ngang, vt, chan, -1); xa = Math.Min(xa, vt - cao); vt -= Math.Max(kc, cao); }
                 if (lop.Count == 0) return;
                 if (ngang) _duoi = Math.Min(_duoi, vt + kc - 2 * _s); else _trai = Math.Min(_trai, Math.Min(xa, vt + kc - 5 * _s));

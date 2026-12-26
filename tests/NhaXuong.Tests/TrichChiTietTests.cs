@@ -43,6 +43,7 @@ namespace NhaXuong.Tests
                 var hinh = t.KhungNhin[0].Nguon; var chu = hinh.ThucThe.OfType<Chu>().Select(c => c.NoiDung).ToList();
                 Assert.Contains("MẶT BẰNG", chu); Assert.Contains("MẶT CẮT 1-1", chu); Assert.Contains(chu, c => c.StartsWith("MẶT ĐỨNG"));
                 Assert.True(hinh.ThucThe.OfType<KichThuocThang>().Count() >= 6);
+                Assert.DoesNotContain(hinh.ThucThe.OfType<KichThuocThang>(), k => k.GiaTri < 1);
             }
         }
 
@@ -53,6 +54,7 @@ namespace NhaXuong.Tests
             var to = XemTruoc.Tao(m, Chuan, XemTruoc.HinhKienTruc);
             var hinh = XemTruoc.TaoChiTiet(m, Chuan, Quanh(to, tb.Goc + tb.Huong * 300, 900, false), 3, "A3");
             Assert.StartsWith("CHI TIẾT 3 – LAVABO", hinh.Ten);
+            Assert.DoesNotContain(hinh.ThucThe.OfType<KichThuocThang>(), k => k.GiaTri < 1);
             Assert.Contains(hinh.ThucThe.OfType<Chu>(), c => c.NoiDung.StartsWith("Bàn đá lavabo"));
             // Mặt bàn sâu đúng như mặt bằng: có một kích thước bằng bề sâu bàn.
             Assert.Contains(hinh.ThucThe.OfType<KichThuocThang>(), k => Math.Abs((k.Goc == 0 ? Math.Abs(k.Diem2.X - k.Diem1.X) : Math.Abs(k.Diem2.Y - k.Diem1.Y)) - BoTriKienTruc.SauBanLavabo) < 1);
