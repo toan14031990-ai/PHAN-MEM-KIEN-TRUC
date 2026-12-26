@@ -13,6 +13,7 @@
     <EnableWindowsTargeting>true</EnableWindowsTargeting>
     <RootNamespace>NhaXuong.AutoCAD</RootNamespace>
     <AssemblyName>NhaXuong.AutoCAD</AssemblyName>
+    <AssemblyTitle>ARCHITECTURAL DESIGN - NT, dùng với AutoCAD</AssemblyTitle>
     <PlatformTarget>x64</PlatformTarget>
     <CopyLocalLockFileAssemblies>true</CopyLocalLockFileAssemblies>
     <AcadNuGet Condition="'$(AcadNuGet)' == ''">25.0.1</AcadNuGet>

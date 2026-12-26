@@ -1,5 +1,11 @@
 # TIẾN ĐỘ
 
+## Chữ nhãn hiệu AutoCAD, giấy phép thư viện (26/12/2026)
+
+- Tên trong danh sách ứng dụng của Windows bỏ chữ "(AutoCAD, Revit)". Bộ cài và cửa sổ tài khoản có chú thích nhãn hiệu, câu không liên kết với Autodesk.
+- `GIAY-PHEP.txt` trong gói cài có thêm chú thích nhãn hiệu và giấy phép các thư viện .NET (trước đây chỉ có mẫu xe, cây, three.js).
+- Giữ nguyên tên tệp `NhaXuong.AutoCAD.dll`, lệnh `NHAXUONG_DWG`: máy đã cài cần để tự cập nhật, người dùng đã quen.
+
 ## Lối vào từ trên cao cho nhà văn phòng (26/12/2026)
 
 - Nhà nhóm F4.3 cao PCCC (1.4.9) không quá 15 m thì QCVN 06:2022/BXD không bắt buộc bãi đỗ xe chữa cháy (6.2.2.1) và lối vào từ trên cao (6.3.5); trên 15 m thì bắt buộc. Phần mềm bố trí ở cả hai trường hợp, thông báo ghi rõ chiều cao và điều khoản.

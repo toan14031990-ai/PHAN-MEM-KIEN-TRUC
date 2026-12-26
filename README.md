@@ -36,6 +36,11 @@ giá trị kỳ vọng; đã giải lại độc lập bằng PyNite và so vớ
 [báo cáo chạy thử](mau/ket_qua_moc11/BAO_CAO_CHAY_THU_ETABS.md)).
 Xem [TIEN_DO.md](TIEN_DO.md) để biết đã làm gì và việc còn lại.
 
+## Nhãn hiệu và giấy phép
+
+- Phần mềm độc lập, không thuộc và không liên kết với Autodesk. Chú thích nhãn hiệu: [giay-phep/nhan-hieu.txt](giay-phep/nhan-hieu.txt).
+- Thư viện nguồn mở đi kèm: [giay-phep/thu-vien.txt](giay-phep/thu-vien.txt). Thêm thư viện mới thì thêm vào tệp này (test `NhanHieuTests` kiểm tra).
+
 ## Cài đặt
 
 - .NET SDK 8 (Windows, Linux, macOS).

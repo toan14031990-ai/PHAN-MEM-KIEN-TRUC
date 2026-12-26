@@ -612,7 +612,7 @@ namespace NhaXuong.DuToan.MoHinh.Xuat
             if (kq.KyGoc.Length == 0)
             {
                 ws.Cell(6, 1).Value = $"Dự toán lập thẳng theo giá hiện hành ({kq.NguonGia}): không phát sinh bù giá. "
-                    + "Muốn lập theo đơn giá kỳ gốc và bù chênh lệch như G8: chạy lại với --ky-goc <kỳ> (và --bang-gia-goc <tệp> nếu kỳ gốc nằm ở tệp khác).";
+                    + "Muốn lập theo đơn giá kỳ gốc và bù chênh lệch: chạy lại với --ky-goc <kỳ> (và --bang-gia-goc <tệp> nếu kỳ gốc nằm ở tệp khác).";
                 ws.Range(6, 1, 6, 10).Merge().Style.Alignment.SetWrapText().Font.SetItalic();
                 ws.Row(6).Height = 45;
                 Rong(ws, 6, 16, 44, 8, 14, 14, 14, 14, 16, 30);

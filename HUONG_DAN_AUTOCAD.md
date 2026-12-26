@@ -1,4 +1,4 @@
-# Plugin AutoCAD ARCHITECTURAL DESIGN - NT – hướng dẫn build, cài đặt, sử dụng (mốc 13)
+# ARCHITECTURAL DESIGN - NT dùng với AutoCAD – hướng dẫn build, cài đặt, sử dụng (mốc 13)
 
 Lệnh **NHAXUONG** trong AutoCAD mở hộp thoại nhập liệu tiếng Việt, rồi vẽ thẳng **bộ hồ sơ kiến trúc** (và tuỳ chọn **bộ kết cấu**)
 vào bản vẽ đang mở: hình ở model space đúng kích thước thật, mỗi tờ một layout khổ giấy thật có khung tên và viewport đúng tỷ lệ.

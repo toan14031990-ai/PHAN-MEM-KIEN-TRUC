@@ -13,5 +13,12 @@ namespace NhaXuong.Core
         /// <summary>Số liên hệ của anh Toản, hiện ở các cửa sổ và bộ cài. Số in trong khung tên bản vẽ khai ở chuan_ban_ve.json (khungTen.congTy.dienThoai).</summary>
         public const string LienHe = "Liên hệ: " + DienThoai;
         public const string DienThoai = "0968 914 390";
+
+        /// <summary>
+        /// Chú thích nhãn hiệu, hiện ở bộ cài và cửa sổ tài khoản. Theo hướng dẫn dùng nhãn hiệu của Autodesk: không ghép AutoCAD, Revit, DWG vào tên
+        /// phần mềm, chỉ nhắc kiểu "dùng với AutoCAD", và phải nói rõ không liên kết với Autodesk. Bản đầy đủ ở giay-phep/nhan-hieu.txt.
+        /// </summary>
+        public const string NhanHieu = "Autodesk, AutoCAD, DWG, Revit là nhãn hiệu của Autodesk, Inc. và/hoặc công ty con, công ty liên kết. "
+            + "Phần mềm này độc lập, không thuộc, không liên kết và không được Autodesk bảo trợ. Tên khác thuộc chủ sở hữu tương ứng.";
     }
 }

@@ -1,4 +1,4 @@
-# Add-in Revit ARCHITECTURAL DESIGN - NT – hướng dẫn build, cài, dùng
+# ARCHITECTURAL DESIGN - NT dùng với Revit – hướng dẫn build, cài, dùng
 
 Add-in dựng mô hình nhà xưởng trực tiếp trong **Revit 2026** (.NET 8) bằng family thật: Level, lưới trục, cột, kèo, dầm cầu trục,
 xà gồ, giằng, thanh chống, móng + cổ móng + cọc, giằng móng, dầm văn phòng, tường (phần xây + tấm bao che, tường hồi theo dốc mái),

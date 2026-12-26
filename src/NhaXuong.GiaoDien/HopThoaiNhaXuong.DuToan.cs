@@ -17,7 +17,7 @@ namespace NhaXuong.GiaoDien
         {
             var b = new NutBo("Xuất khối lượng…");
             _tip.SetToolTip(b, "Bóc khối lượng kiến trúc (tường, hoàn thiện, nền, cửa, mái, vách, thoát nước) và kết cấu sơ bộ (đào đắp, móng, giằng, cột, kèo, xà gồ, giằng, thép…) từ phương án đang nhập.\n" +
-                "Ghi Excel dự toán kiểu G8 (tổng hợp, dự toán chi tiết, sheet diễn giải khối lượng, đơn giá, vật tư) và tệp nhập G8.\nHộp thoại vẫn mở để sửa tiếp.");
+                "Ghi Excel dự toán (tổng hợp, dự toán chi tiết, sheet diễn giải khối lượng, đơn giá, vật tư) và tệp để nhập vào phần mềm G8.\nHộp thoại vẫn mở để sửa tiếp.");
             b.Click += (_, _) => HoiXuatDuToan();
             return b;
         }
@@ -44,7 +44,7 @@ namespace NhaXuong.GiaoDien
             var bangGia = TimBangGia();
             if (bangGia != null && !File.Exists(bangGia)) { MessageBox.Show(this, "Không thấy tệp bảng giá: " + bangGia, Text); return; }
             string goiY = PhuongAn.DuongDanTep != null ? Path.GetFileNameWithoutExtension(PhuongAn.DuongDanTep) : PhuongAn.CongTrinh.ThongTin.MaHoSo is { Length: > 0 } m ? m : "nha_xuong";
-            using var d = new SaveFileDialog { Filter = "Excel (*.xlsx)|*.xlsx", FileName = goiY + "_DU-TOAN.xlsx", Title = "Lưu khối lượng và dự toán G8" };
+            using var d = new SaveFileDialog { Filter = "Excel (*.xlsx)|*.xlsx", FileName = goiY + "_DU-TOAN.xlsx", Title = "Lưu khối lượng và dự toán" };
             if (d.ShowDialog(this) != DialogResult.OK) return;
             try
             {
