@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Linq;
 using NhaXuong.Core.MoHinh;
 using NhaXuong.Core.MoHinh3D;
+using NhaXuong.Core.QuyTac;
 using NhaXuong.Drawing.BanVe;
 
 namespace NhaXuong.SketchUp
@@ -36,7 +37,7 @@ namespace NhaXuong.SketchUp
                 case LoaiCua.CuaCuon: CuaCuon(k, b, h, day); break;
                 case LoaiCua.Louver: CuaChop(k, b, h); break;
                 case LoaiCua.CuaSo when c.VatLieu.StartsWith("Vách kính mặt tiền", StringComparison.Ordinal): VachKinh(k, b, h); break;
-                case LoaiCua.CuaSo: CuaSo(k, b, h); break;
+                case LoaiCua.CuaSo: CuaSo(k, b, h, c.VatLieu == BoTriKienTruc.VatLieuLoiVaoTrenCao); break;
                 case LoaiCua.CuaTruot: CuaTruot(k, b, h); break;
                 default: CuaDi(k, c, leTrai); break;
             }
@@ -105,7 +106,7 @@ namespace NhaXuong.SketchUp
             foreach (var (x0, z0, x1, z1) in o) k.Khoi.Add(Hop("Kính", VlKinhTien, x0 - 10, -DayKinh / 2, z0 - 10, x1 + 10, DayKinh / 2, z1 + 10));
         }
 
-        private void CuaSo(KhuonSk k, double b, double h)
+        private void CuaSo(KhuonSk k, double b, double h, bool loiVao)
         {
             const double t = 50; // nửa bề dày khung bao
             double f = b / 3000;
@@ -117,6 +118,7 @@ namespace NhaXuong.SketchUp
                 k.Khoi.Add(Khung("Khung bao", VlNhom, 0, 0, b, h, -t, t, giua.Select(o => (o.Item1, z0, o.Item2, z1)).Concat(giua.Select(o => (o.Item1, zt, o.Item2, z2))).ToArray()));
                 foreach (var i in new[] { 0, 2 }) k.Khoi.Add(Kinh(giua[i].Item1, z0, giua[i].Item2, z1));
                 foreach (var o in giua) k.Khoi.Add(Kinh(o.Item1, zt, o.Item2, z2));
+                if (loiVao) { var o = HinhDungCoSo.OLoiVao(b, h); CanhLoiVao(k, o.X0, o.Z0, o.X1, o.Z1); return; }
                 Canh(k, "Cánh lùa trái", a, z0, m + 30, z1, a + 60, m - 30, -20);
                 Canh(k, "Cánh lùa phải", m - 30, z0, e, z1, m + 30, e - 60, 20);
                 foreach (var (x, y) in new[] { (m - 15, -42.0), (m + 15, 42.0) }) k.Khoi.Add(Hop("Tay nắm", VlInox, x - 8, y - 6, (z0 + z1) / 2 - 80, x + 8, y + 6, (z0 + z1) / 2 + 80));
@@ -131,11 +133,44 @@ namespace NhaXuong.SketchUp
             }
             else
             {
+                if (loiVao) { k.Khoi.Add(Khung("Khung bao", VlNhom, 0, 0, b, h, -t, t, (50, 50, b - 50, h - 50))); CanhLoiVao(k, 50, 50, b - 50, h - 50); return; }
                 double e = Math.Min(60, b / 10); int n = Math.Max(1, (int)Math.Round(b / 900));
                 var o = Enumerable.Range(0, n).Select(i => (i == 0 ? e : b * i / n + 20, e, i == n - 1 ? b - e : b * (i + 1) / n - 20, h - e)).ToArray();
                 k.Khoi.Add(Khung("Khung bao", VlNhom, 0, 0, b, h, -t, t, o));
                 foreach (var (x0, z0, x1, z1) in o) k.Khoi.Add(Kinh(x0, z0, x1, z1));
             }
+        }
+
+        /// <summary>Cánh mở quay của lối vào từ trên cao (QCVN 06:2022/BXD, 6.3.3): mặt ngoài mỗi cánh dán tam giác đều đỏ cạnh 300, mặt trong biển nền trắng chữ đỏ, chữ cao trên 25 mm.</summary>
+        private void CanhLoiVao(KhuonSk k, double x0, double z0, double x1, double z1)
+        {
+            int n = HinhDungCoSo.SoCanhLoiVao(x1 - x0); double r = (x1 - x0) / n, zTay = (z0 + z1) / 2; string vlDo = Vl("Chữ đỏ biển báo", 200, 28, 32);
+            for (int i = 0; i < n; i++)
+            {
+                double a = x0 + r * i, b = a + r, m = (a + b) / 2, z = z0 + (z1 - z0) * 0.62; const double canh = 300, cao = canh * 0.8660254;
+                Canh(k, n == 1 ? "Cánh mở quay" : $"Cánh mở quay {i + 1}", a, z0, b, z1, a + 60, b - 60, 0);
+                k.Khoi.Add(CanhSketchUp.Keo("Tam giác đỏ lối vào từ trên cao", vlDo, new Diem3[] { new(m - canh / 2, -DayKinh / 2, z - cao / 2), new(m + canh / 2, -DayKinh / 2, z - cao / 2), new(m, -DayKinh / 2, z + cao / 2) }, new Diem3(0, -3, 0)));
+                k.Con.Add(new BanSaoSk { Khuon = _c.Lay("BIENLOIVAO", BienLoiVao), Goc = new Diem3(m, DayKinh / 2, z0 + 60 + (z1 - z0 - 120) * 0.24), Ten = "Biển lối vào từ trên cao" });
+                foreach (double y in new[] { -30.0, 30 }) k.Khoi.Add(Hop("Tay nắm", VlInox, (i == 0 ? b : a) + (i == 0 ? -38 : 22), y - 8, zTay - 80, (i == 0 ? b : a) + (i == 0 ? -22 : 38), y + 8, zTay + 80));
+            }
+        }
+
+        /// <summary>Biển 470 × 170 dán mặt trong cánh, đọc từ trong nhà. Gốc ở tim biển trên mặt kính.</summary>
+        private KhuonSk BienLoiVao()
+        {
+            var g = new KhuonSk { Ten = "Biển lối vào từ trên cao 470x170" }; string vlDo = Vl("Chữ đỏ biển báo", 200, 28, 32); const double w = 470, h = 170;
+            g.Khoi.Add(Hop("Mặt biển", Vl("Biển báo nền trắng phản quang", 248, 248, 246), -w / 2, 0, -h / 2, w / 2, 2, h / 2));
+            int i = 0;
+            foreach (var dong in HinhDungCoSo.ChuLoiVao)
+            {
+                var chu = ChuLogo.Dong(dong); double cao = Math.Min(48, (w - 40) / chu.TyLe), x0 = cao * chu.TyLe / 2, z = 14 - 70 * i++;
+                foreach (var (vien, lo) in chu.CacManh)
+                {
+                    Diem3[] V(List<(double X, double Y)> d) => d.Select(q => new Diem3(x0 - q.X * cao, 2, z + q.Y * cao)).ToArray();
+                    g.Khoi.Add(CanhSketchUp.Keo("Chữ", vlDo, V(vien), new Diem3(0, 1, 0), lo.Select(v => (IEnumerable<Diem3>)V(v))));
+                }
+            }
+            return g;
         }
 
         /// <summary>Cánh kính: khung cánh trên dưới 60, kính ở giữa.</summary>

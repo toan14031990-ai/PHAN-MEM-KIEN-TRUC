@@ -532,7 +532,7 @@ namespace NhaXuong.DuToan.MoHinh.Xuat
                     + (kq.GiaMau.Count > 0 && !kq.NguonGia.StartsWith(BaoGiaBoSung.NhanGiaMau, StringComparison.Ordinal) ? $"; GIÁ MẪU nhúng sẵn cho {kq.GiaMau.Count} vật tư (ước định, không phải công bố giá; ô tô vàng ở sheet '{SheetVatTu}', sửa được)" : "") + ". Đơn giá nhân công, ca máy: " + kq.NguonNcMay + "."
                     + (coBu ? $" Bù giá vật liệu theo {kq.NguonGiaHienHanh}." : ""),
             };
-            if (kq.ToanBo) ghi.Add($"Chi phí theo từng phần (kết cấu, kiến trúc, mái và bao che): sheet '{SheetTheoPhan}'. Phần cơ điện chưa lập (mô hình chưa có dữ liệu cơ điện).");
+            if (kq.ToanBo) ghi.Add($"Chi phí theo từng phần (kết cấu, kiến trúc, mái và bao che): sheet '{SheetTheoPhan}'. Phần cơ điện mới có đèn các phòng có trần, còn lại chưa lập (mô hình chưa có dữ liệu).");
             ghi.Add("Dự toán SƠ BỘ, công cụ hỗ trợ: định mức trong bảng tra phần lớn CHƯA đối chiếu TT 38/2026; giá trong bộ mẫu là GIẢ LẬP; kỹ sư định giá kiểm tra trước khi sử dụng.");
             int h = r + 3;
             foreach (var g in ghi)

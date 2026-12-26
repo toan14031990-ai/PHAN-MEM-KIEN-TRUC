@@ -200,7 +200,7 @@ TT.UPNOC,"Sản xuất, lắp dựng tôn úp nóc mái (tạm tính)",m,"Mái, 
 TT.DIEMMAI,"Sản xuất, lắp dựng tôn diềm mái, diềm hồi, viền góc (tạm tính)",m,"Mái, vách",diem & mai|hoi|tuong|goc|vien goc,,AK.12221,tam_tinh,Tạm tính (mốc 5),Phụ kiện mái theo báo giá nhà cung cấp tôn
 TT.PHEUTHU,"Lắp đặt phễu thu nước mưa kèm cầu chắn rác (tạm tính)",cái,Thoát nước,pheu thu|cau chan rac|qua cau,,BB.13107,tam_tinh,Tạm tính (mốc 5),
 TT.NILON,Trải lớp nilon chống mất nước lót nền (tạm tính),m2,Nền,nilon|ni lon|bat lot|mang chong tham & nen|lot,,AK.41124,tam_tinh,Tạm tính (mốc 5),
-TT.NEN.CPDD,"Làm lớp cấp phối đá dăm nền nhà xưởng, lu lèn (tạm tính – vận dụng móng cấp phối đá dăm)",m3,Nền,cap phoi da dam|cpdd|da dam lu|da 0x4 & nen|lu,,AB.13411,tam_tinh,Tạm tính (mốc 5),"Mã vận dụng thường dùng: móng cấp phối đá dăm (chương AD), chưa có trong bảng tra"
+TT.NEN.CPDD,"Làm lớp cấp phối đá dăm nền nhà xưởng, lu lèn (tạm tính – vận dụng móng cấp phối đá dăm)",m3,Nền,cap phoi da dam|cpdd|da dam lu|da 0x4 & nen|lu & !mong duong,,AB.13411,tam_tinh,Tạm tính (mốc 5),"Mã vận dụng thường dùng: móng cấp phối đá dăm (chương AD), chưa có trong bảng tra"
 AC.26222,"Ép trước cọc BTCT bằng máy ép, kích thước cọc 30x30cm, chiều dài cọc >4m, đất cấp II",100m,Cọc,ep & coc & !nho|keo,canh_coc>250;canh_coc<=300;cap_dat=2,,chua,Hiểu biết chung theo hệ mã TT 12/2021 – CHƯA đối chiếu TT 38/2026 (mốc 10),Hao phí vật liệu cọc 101 m/100 m cọc; mã phụ thuộc cạnh cọc và cấp đất
 AC.26212,"Ép trước cọc BTCT bằng máy ép, kích thước cọc 25x25cm, chiều dài cọc >4m, đất cấp II",100m,Cọc,ep & coc & !nho|keo,canh_coc>200;canh_coc<=250;cap_dat=2,,chua,Hiểu biết chung theo hệ mã TT 12/2021 – CHƯA đối chiếu TT 38/2026 (mốc 10),
 AC.26232,"Ép trước cọc BTCT bằng máy ép, kích thước cọc 35x35cm, chiều dài cọc >4m, đất cấp II",100m,Cọc,ep & coc & !nho|keo,canh_coc>300;canh_coc<=350;cap_dat=2,,chua,Hiểu biết chung theo hệ mã TT 12/2021 – CHƯA đối chiếu TT 38/2026 (mốc 10),
@@ -228,3 +228,26 @@ TT.DEN.DLIGHT,"Cung cấp, lắp đặt đèn LED downlight âm trần (tạm t�
 TT.DEN.OPNOI,"Cung cấp, lắp đặt đèn LED panel ốp nổi 300x1200 (tạm tính)",bộ,Đèn,den & panel & op noi,,,tam_tinh,Tạm tính (chưa đối chiếu định mức),Vật tư theo báo giá; nhân công ước tính
 TT.DEN.TRON,"Cung cấp, lắp đặt đèn LED ốp nổi tròn (tạm tính)",bộ,Đèn,den & op noi tron,,,tam_tinh,Tạm tính (chưa đối chiếu định mức),Vật tư theo báo giá; nhân công ước tính
 TT.DEN.CHONGAM,"Cung cấp, lắp đặt đèn LED downlight âm trần chống ẩm (tạm tính)",bộ,Đèn,den & downlight & chong am,,,tam_tinh,Tạm tính (chưa đối chiếu định mức),Vật tư theo báo giá; nhân công ước tính
+TT.TREO.MAIDON,"Gia công, lắp dựng thanh treo mái đón ống inox (tạm tính)",m,Ốp,thanh treo & mai don,,,tam_tinh,Tạm tính (sân đường),"D60x3 nặng 4,2 kg/m"
+TT.SD.TUOINHUA.TB,Tưới nhựa thấm bám trên móng cấp phối (tạm tính),m2,Sân đường,tuoi nhua & tham bam,,,tam_tinh,Tạm tính (sân đường),"1,0 kg nhựa/m2"
+TT.SD.TUOINHUA.DB,Tưới nhựa dính bám (tạm tính),m2,Sân đường,tuoi nhua & dinh bam,,,tam_tinh,Tạm tính (sân đường),"0,5 kg nhựa/m2"
+TT.SD.BTN.C19,Rải thảm bê tông nhựa chặt C19 dày 7 cm (tạm tính),m2,Sân đường,be tong nhua & c19,,,tam_tinh,Tạm tính (sân đường),Bề dày khác 7 cm phải đổi hao phí
+TT.SD.BTN.C12,"Rải thảm bê tông nhựa chặt C12,5 dày 5 cm (tạm tính)",m2,Sân đường,be tong nhua & c12.5,,,tam_tinh,Tạm tính (sân đường),Bề dày khác 5 cm phải đổi hao phí
+TT.SD.BOVIA,"Lắp đặt bó vỉa bê tông đúc sẵn, kể cả lót móng (tạm tính)",m,Sân đường,bo via,,,tam_tinh,Tạm tính (sân đường),
+TT.SD.DATMAU,Đắp đất màu trồng cỏ (tạm tính),m3,Sân đường,dat mau,,,tam_tinh,Tạm tính (sân đường),
+TT.SD.CO,Trồng thảm cỏ (tạm tính),m2,Sân đường,trong & tham co,,,tam_tinh,Tạm tính (sân đường),
+TT.SD.LATDA,Lát đá tự nhiên sân đón (tạm tính),m2,Sân đường,lat da tu nhien,,,tam_tinh,Tạm tính (sân đường),
+TT.SD.SONKE,Sơn kẻ đường dẻo nhiệt dày 2 mm (tạm tính),m2,Sân đường,son ke duong,,,tam_tinh,Tạm tính (sân đường),
+TT.SD.BIENBAO,"Lắp đặt biển báo kèm cột, móng (tạm tính)",bộ,Sân đường,bien bao,,,tam_tinh,Tạm tính (sân đường),
+TT.SD.COTDEN,"Lắp đặt cột đèn đường, móng, đèn LED (tạm tính)",bộ,Sân đường,cot den duong,,,tam_tinh,Tạm tính (sân đường),"Chưa kể cáp, tủ điện"
+TT.SD.COTCO,"Lắp đặt cột cờ inox, kể cả móng (tạm tính theo báo giá)",bộ,Sân đường,cot co,,,tam_tinh,Tạm tính (sân đường),"Giá trọn gói theo báo giá nhà cung cấp, nhân công lắp đặt ước tính"
+TT.SD.CAYBONG,Trồng cây bóng mát (tạm tính theo báo giá),cây,Sân đường,cay bong mat,,,tam_tinh,Tạm tính (sân đường),"Giá trọn gói theo báo giá nhà cung cấp, nhân công lắp đặt ước tính"
+TT.SD.CAYHEP,Trồng cây tán hẹp (tạm tính theo báo giá),cây,Sân đường,cay tan hep,,,tam_tinh,Tạm tính (sân đường),"Giá trọn gói theo báo giá nhà cung cấp, nhân công lắp đặt ước tính"
+TT.SD.CAYBUI,Trồng cây bụi trang trí (tạm tính theo báo giá),cây,Sân đường,cay bui,,,tam_tinh,Tạm tính (sân đường),"Giá trọn gói theo báo giá nhà cung cấp, nhân công lắp đặt ước tính"
+TT.SD.NHAXE,"Nhà để xe khung thép mái tôn, trọn bộ (tạm tính theo báo giá)",m2,Sân đường,nha de xe & tron bo,,,tam_tinh,Tạm tính (sân đường),"Giá trọn gói theo báo giá nhà cung cấp, nhân công lắp đặt ước tính"
+TT.SD.NHABAOVE,"Nhà bảo vệ, trọn bộ (tạm tính theo báo giá)",m2,Sân đường,nha bao ve & tron bo,,,tam_tinh,Tạm tính (sân đường),"Giá trọn gói theo báo giá nhà cung cấp, nhân công lắp đặt ước tính"
+TT.SD.HANGRAO,"Hàng rào hoa sắt, trọn bộ (tạm tính theo báo giá)",m,Sân đường,hang rao,,,tam_tinh,Tạm tính (sân đường),"Giá trọn gói theo báo giá nhà cung cấp, nhân công lắp đặt ước tính"
+TT.SD.CONGXEP,Lắp đặt cổng xếp tự động (tạm tính theo báo giá),bộ,Sân đường,cong xep,,,tam_tinh,Tạm tính (sân đường),"Giá trọn gói theo báo giá nhà cung cấp, nhân công lắp đặt ước tính"
+TT.SD.BIENCONG,Tường biển cổng ốp đá (tạm tính theo báo giá),bộ,Sân đường,bien cong,,,tam_tinh,Tạm tính (sân đường),"Giá trọn gói theo báo giá nhà cung cấp, nhân công lắp đặt ước tính"
+TT.SD.CONGPHU,Cổng phụ thép (tạm tính theo báo giá),bộ,Sân đường,cong phu,,,tam_tinh,Tạm tính (sân đường),"Giá trọn gói theo báo giá nhà cung cấp, nhân công lắp đặt ước tính"
+TT.SD.CPDD,Làm móng đường cấp phối đá dăm bằng máy (tạm tính),m3,Sân đường,mong duong & cap phoi da dam,,,tam_tinh,Tạm tính (sân đường),"Móng cấp phối đá dăm thuộc chương AD, chưa có trong bảng tra"

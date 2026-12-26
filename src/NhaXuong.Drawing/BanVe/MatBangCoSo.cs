@@ -73,7 +73,7 @@ namespace NhaXuong.Drawing.BanVe
         /// <summary>Cỡ chữ (mm trình bày) của một dòng ghi chú: khổ nhỏ dùng một cỡ chữ kỹ thuật thống nhất.</summary>
         protected double Co(double mm) => _c.HeSoGiay != 1 ? _c.CoChu.GhiChu : mm;
         /// <summary>Tỷ lệ ưu tiên của từng loại hình; khổ nhỏ lấy theo cấu hình khổ.</summary>
-        private IReadOnlyList<int> TyLeThu => _c.HeSoGiay != 1 ? _c.TyLeUuTien.Where(t => t <= TyLeInLonNhat * _c.HeSoGiay + 1e-6).ToList() : TyLeUuTien;
+        protected virtual IReadOnlyList<int> TyLeThu => _c.HeSoGiay != 1 ? _c.TyLeUuTien.Where(t => t <= TyLeInLonNhat * _c.HeSoGiay + 1e-6).ToList() : TyLeUuTien;
         /// <summary>Mẫu số tỷ lệ lớn nhất còn đọc được của loại hình này trên khổ nhỏ.</summary>
         protected virtual int TyLeInLonNhat => int.MaxValue;
         /// <summary>1 mm trên giấy in tính ra mm thật, dùng cho bước nét tô tối thiểu (in không bít).</summary>

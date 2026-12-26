@@ -110,8 +110,9 @@ Tuỳ chọn:
                 TepDonGiaNcMay = Lay("don-gia-nc-may"), TepCauHinh = Lay("cau-hinh"), ThuMucDuLieu = Lay("du-lieu"), ThuMucBangTra = Lay("bang-tra"),
                 DungGiaMau = giaMau,
             };
-            // Trang trí mặt tiền (khung cổng, lam, dải ốp, logo) dựng ở lớp vẽ: lấy cùng hình với bản vẽ.
-            if (NhaXuong.Drawing.BanVe.MatTien.Dung(m, NhaXuong.Drawing.CauHinh.ChuanBanVe.MacDinh()) is { } mtien) tcx.MatTien.AddRange(mtien.KhoiLuong());
+            // Trang trí mặt tiền (khung cổng, lam, dải ốp, logo), mái đón, sân đường dựng ở lớp vẽ: lấy cùng hình với bản vẽ.
+            tcx.MatTien.AddRange(NhaXuong.Drawing.BanVe.KhoiLuongNgoaiThat.MatTienMaiDon(m, NhaXuong.Drawing.CauHinh.ChuanBanVe.MacDinh()));
+            tcx.SanDuong.AddRange(NhaXuong.Drawing.BanVe.KhoiLuongNgoaiThat.SanDuong(m));
             var kqx = XuatDuToanMoHinh.Xuat(m, xuat, tcx);
             foreach (var cb in kqx.CanhBao.Where(c => !c.StartsWith("Chưa chọn bảng giá"))) Console.WriteLine("[CẢNH BÁO] " + cb);
             Console.Write(kqx.BaoCao);

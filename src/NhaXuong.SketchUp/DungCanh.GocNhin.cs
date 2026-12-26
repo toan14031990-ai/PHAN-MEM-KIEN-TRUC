@@ -5,22 +5,14 @@ using NhaXuong.Core.MoHinh;
 using NhaXuong.Core.MoHinh3D;
 using NhaXuong.Core.CauHinh;
 using NhaXuong.Core.KetCau;
+using NhaXuong.Drawing.BanVe;
 
 namespace NhaXuong.SketchUp
 {
     /// <summary>Phạm vi sân, các góc nhìn có sẵn và hướng nắng.</summary>
     public sealed partial class DungCanh
     {
-        /// <summary>Hình chữ nhật phủ nhà, văn phòng, ram, dốc xe.</summary>
-        private (double X0, double Y0, double X1, double Y1) VungNha()
-        {
-            var kt = _m.KienTruc; var n = kt.Nen;
-            var bien = new List<(double, double, double, double)> { (n.XMin, n.YMin, n.XMax, n.YMax) };
-            if (kt.VungVanPhong is { NgoaiXuong: true } v) bien.Add((v.X0 - 110, v.Y0 - 110, v.X1 + 110, v.Y1 + 110));
-            bien.AddRange(n.Ram.Select(r => (r.Bien.Min(p => p.X), r.Bien.Min(p => p.Y), r.Bien.Max(p => p.X), r.Bien.Max(p => p.Y))));
-            if (kt.NhieuTang?.DocXe is { } dx) foreach (var d in dx.Doan) bien.Add((Math.Min(d.X0, d.X1), Math.Min(dx.YNgoai, dx.YTrong), Math.Max(d.X0, d.X1), Math.Max(dx.YNgoai, dx.YTrong)));
-            return (bien.Min(h => h.Item1), bien.Min(h => h.Item2), bien.Max(h => h.Item3), bien.Max(h => h.Item4));
-        }
+        private (double X0, double Y0, double X1, double Y1) VungNha() => SanDuongDinhVi.VungNha(_m);
 
         private (double X0, double Y0, double X1, double Y1) VungSan()
         {
@@ -28,16 +20,7 @@ namespace NhaXuong.SketchUp
             return (x0 - 6000, y0 - 6000, x1 + 6000, y1 + 6000);
         }
 
-        /// <summary>Hệ mặt tiền: đứng ngoài đường nhìn vào, x sang phải, y vào phía nhà, gốc ở góc trước bên trái vùng nhà, cao độ sân.
-        /// Rong, Sau: kích thước vùng nhà theo hai phương đó.</summary>
-        private (Diem3 Goc, Diem3 X, Diem3 Y, double Rong, double Sau) HeTien()
-        {
-            var (x0, y0, x1, y1) = VungNha();
-            var y = new Diem3(-_raTien.X, -_raTien.Y, 0); var x = y.Cheo(Diem3.TrucZ);
-            var tam = new Diem3((x0 + x1) / 2, (y0 + y1) / 2, _m.KienTruc.Nen.CotNgoaiNha);
-            double rong = Math.Abs(x.X) * (x1 - x0) + Math.Abs(x.Y) * (y1 - y0), sau = Math.Abs(y.X) * (x1 - x0) + Math.Abs(y.Y) * (y1 - y0);
-            return (tam - x * (rong / 2) - y * (sau / 2), x, y, rong, sau);
-        }
+        private (Diem3 Goc, Diem3 X, Diem3 Y, double Rong, double Sau) HeTien() => SanDuongDinhVi.HeTien(_m, _raTien);
 
         private const string NhanNenCat = "Nền cắt tại chân cột";
 

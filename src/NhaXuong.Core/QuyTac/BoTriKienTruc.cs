@@ -78,6 +78,7 @@ namespace NhaXuong.Core.QuyTac
             DungMai();
             CaoTuongThuHoi();
             DatCuaTroi();
+            if (tuDong) LoiVaoTuTrenCao(); // sau khi có mái: chiều dài bãi đỗ xe chữa cháy theo khối tích
             if (vp != null) DatCuaVanPhong(vp);
             ApKieuCua();
             ApSuaTayCua();

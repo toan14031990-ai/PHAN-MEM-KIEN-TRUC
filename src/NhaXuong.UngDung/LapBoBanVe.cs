@@ -167,11 +167,12 @@ namespace NhaXuong.UngDung
             return doan.Select(d => (float)(Math.Abs(d) * tyLe * k * phong)).ToArray();
         }
 
-        public const string HinhKienTruc = "Mặt bằng kiến trúc";
+        public const string HinhKienTruc = "Mặt bằng kiến trúc", HinhTongThe = "Mặt bằng tổng thể";
         public static IReadOnlyList<string> CacHinh(MoHinhDaDung m)
         {
             var ds = new List<string> { "Mặt bằng định vị", HinhKienTruc };
             ds.InsertRange(0, CacTongHop(m));
+            if (MatBangTongThe.CanLap(m)) ds.Add(HinhTongThe);
             for (int t = 2; t <= (m.KienTruc.NhieuTang?.SoTang ?? 1); t++) ds.Add($"Mặt bằng tầng {t}");
             for (int t = 1; t <= (m.CongTrinh.KhoiVanPhong?.SoTang ?? 0); t++) ds.Add($"Mặt bằng văn phòng tầng {t}");
             ds.Add("Mặt bằng mái");
@@ -296,6 +297,7 @@ namespace NhaXuong.UngDung
                 int i = CacHinhTran(m).IndexOf(ten);
                 if (i >= 0) return new MatBangTran(m, c, new TuyChonMatBang { KhoGiay = khoGiay, KhungNhin = true }).TaoTatCa()[i];
             }
+            if (ten == HinhTongThe && MatBangTongThe.CanLap(m)) return new MatBangTongThe(m, c, tc).Tao();
             return new MatBangDinhVi(m, c, tc).Tao();
         }
     }

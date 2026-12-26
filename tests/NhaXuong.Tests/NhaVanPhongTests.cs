@@ -5,6 +5,11 @@ using NhaXuong.Core.KiemTra;
 using NhaXuong.Core.MoHinh;
 using NhaXuong.Core.NhapNhanh;
 using NhaXuong.Core.QuyTac;
+using NhaXuong.Drawing.BanVe;
+using NhaXuong.Drawing.BoCuc;
+using NhaXuong.Drawing.CauHinh;
+using NhaXuong.Drawing.TrungGian;
+using NhaXuong.UngDung;
 using Xunit;
 
 namespace NhaXuong.Tests
@@ -106,6 +111,21 @@ namespace NhaXuong.Tests
             pa.DoiLoaiNha(true); Assert.True(pa.CongTrinh.LaNhaVanPhong); Dung(pa.CongTrinh);
             pa.DoiLoaiNha(false); Assert.False(pa.CongTrinh.LaNhaVanPhong);
             Assert.Equal(truoc, pa.Json());
+        }
+
+        [Fact]
+        public void To_tong_hop_dau_truc_hanh_lang_khong_de_ten_hinh()
+        {
+            var cac = XemTruoc.TaoTongHop(Dung(Nha(16000, 42000, 4)), ChuanBanVe.MacDinh(), "Tổng hợp tầng 1").Skip(1).ToList();
+            Assert.NotEmpty(cac);
+            foreach (var to in cac)
+            {
+                var dau = to.ThucThe.OfType<ChenKhoi>().Where(k => k.TenKhoi == MatBangCoSo.KhoiDauTruc).ToList();
+                var ten = to.ThucThe.OfType<Chu>().Where(c => c.Nhom == MatBangCoSo.NhomTieuDeHinh).Select(c => DoDacChu.HopBao(c)).ToList();
+                Assert.NotEmpty(dau); Assert.NotEmpty(ten);
+                double r = ChuanBanVe.MacDinh().DauTruc.BanKinh * to.TyLe;
+                Assert.True(dau.Min(k => k.ViTri.Y) - r > ten.Max(h => h.YMax), to.Ten);
+            }
         }
 
         [Fact]

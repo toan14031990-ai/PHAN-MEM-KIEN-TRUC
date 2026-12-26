@@ -33,7 +33,7 @@ namespace NhaXuong.Drawing.BanVe
 
         // Các dải chú thích quanh nhà, mm giấy.
         private const double DenDuongOng = 5, DaiChuOng = 5, DaiCat = 9, ChuBen = 13;
-        private double Nho(double s) => Math.Max(_c.MatDung.Canopy ? _c.MatDung.CanopyVuon : 0, Math.Max(-BaoChe - Mai.XMin, -BaoChe - Mai.YMin)) / s;
+        private double Nho(double s) => Math.Max(PhuKienMau.Canopy(_m, _c).Select(q => q.Vuon).DefaultIfEmpty(0).Max(), Math.Max(-BaoChe - Mai.XMin, -BaoChe - Mai.YMin)) / s;
         private double D0(Phia p, double s) => Nho(s) + (p is Phia.Duoi or Phia.Tren ? DenDuongOng + DaiChuOng + DaiCat + 4 : ChuBen + DaiCat);
         protected override double Chan(Phia phia, double s) => phia is Phia.Duoi or Phia.Trai
             ? D0(phia, s) + _c.MatBang.KhoangCachLop + _c.MatBang.KhoangCachDenDauTruc + (phia == Phia.Trai ? ThemDauTrucTrai : 0) + 2 * _c.DauTruc.BanKinh + 1
@@ -239,10 +239,10 @@ namespace NhaXuong.Drawing.BanVe
             var md = _c.MatDung;
             _canopy = PhuKienMau.Canopy(_m, _c).Select(c =>
             {
-                var n = c.PhapTuyen; double x = c.Tam.X, y = c.Tam.Y, d = c.Dai / 2;
+                var n = c.PhapTuyen; double x = c.Tam.X, y = c.Tam.Y, d = c.Dai / 2, vuon = c.Vuon;
                 var h = Math.Abs(n.Y) > 0.5
-                    ? new Hop(Math.Max(-BaoChe, x - d), n.Y < 0 ? -BaoChe - md.CanopyVuon : RongNha + BaoChe, Math.Min(DaiNha + BaoChe, x + d), n.Y < 0 ? -BaoChe : RongNha + BaoChe + md.CanopyVuon)
-                    : new Hop(n.X < 0 ? -BaoChe - md.CanopyVuon : DaiNha + BaoChe, Math.Max(-BaoChe, y - d), n.X < 0 ? -BaoChe : DaiNha + BaoChe + md.CanopyVuon, Math.Min(RongNha + BaoChe, y + d));
+                    ? new Hop(Math.Max(-BaoChe, x - d), n.Y < 0 ? -BaoChe - vuon : RongNha + BaoChe, Math.Min(DaiNha + BaoChe, x + d), n.Y < 0 ? -BaoChe : RongNha + BaoChe + vuon)
+                    : new Hop(n.X < 0 ? -BaoChe - vuon : DaiNha + BaoChe, Math.Max(-BaoChe, y - d), n.X < 0 ? -BaoChe : DaiNha + BaoChe + vuon, Math.Min(RongNha + BaoChe, y + d));
                 return (h, n);
             }).ToList();
             if (MatTien.Dung(_m, _c) is { } mt)
