@@ -130,6 +130,22 @@ namespace NhaXuong.Tests
             }
         }
 
+        /// <summary>Mặt bằng: mỗi phòng một mảng nền theo loại phòng, vẽ dưới mọi nét, trên lớp riêng.</summary>
+        [Fact]
+        public void MatBang_ToMauPhong()
+        {
+            var m = MoHinhMau("mau5_btct_2tang_78x33.json"); var c = ChuanBanVe.MacDinh();
+            var to = new MatBangKienTruc(m, c).Tao();
+            var nen = to.ThucThe.OfType<NhaXuong.Drawing.TrungGian.ToMau>().Where(t => t.Lop == MauMatNgoai.LopPhong).ToList();
+            Assert.True(nen.Count > m.KienTruc.Phong.Count(p => p.Tang == 1));
+            Assert.True(to.ThucThe.FindLastIndex(t => t.Lop == MauMatNgoai.LopPhong) < to.ThucThe.FindIndex(t => t.Lop.StartsWith("KT-TUONG")));
+            Assert.Contains(nen, t => t.MauRieng == MauMatNgoai.NenThang);
+            Assert.Contains(c.Layer, l => l.Ten == MauMatNgoai.LopPhong && l.TenXuat == MauMatNgoai.LopPhongXuat);
+            Assert.Equal(MauMatNgoai.NenVeSinh, MauMatNgoai.Phong("WC NAM", true, false));
+            Assert.Equal(MauMatNgoai.NenSanh, MauMatNgoai.Phong("Sảnh lễ tân", false, false));
+            Assert.Equal(MauMatNgoai.NenLamViec, MauMatNgoai.Phong("VĂN PHÒNG 1.4", false, false));
+        }
+
         /// <summary>Khung xem trước: nét trục đứt đúng tỷ lệ khi phóng to, thu nhỏ hết cỡ vẫn nhìn ra nét đứt.</summary>
         [Fact]
         public void XemTruoc_NetDutTrenManHinh()

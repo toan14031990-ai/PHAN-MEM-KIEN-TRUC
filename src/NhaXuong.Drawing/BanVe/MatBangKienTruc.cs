@@ -110,6 +110,7 @@ namespace NhaXuong.Drawing.BanVe
         {
             TaoKhoiCot();
             foreach (var n in KT.ThongKeCua) _to.Khoi[ThuVienCua.TenKhoi(n.Ma)] = _tv.TaoKhoi(n, CaoCatCua);
+            VeMauPhong();
             if (!LaVp && !LaTangTren) VeNen();
             VeNhieuTang();
             VeTuong();

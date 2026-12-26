@@ -418,6 +418,14 @@
       "moTa": "Nền màu vật liệu trên mặt đứng, tắt lớp này nếu không cần màu"
     },
     {
+      "ten": "KT-MB-MAU",
+      "tenXuat": "9.DTC-MAU-PHONG",
+      "mau": 9,
+      "kieuNet": "Continuous",
+      "netIn": 9,
+      "moTa": "Nền màu các phòng trên mặt bằng, tắt lớp này nếu không cần màu"
+    },
+    {
       "ten": "KT-MD-CHAN",
       "tenXuat": "9.DTC-HATCH-DAC",
       "mau": 8,
