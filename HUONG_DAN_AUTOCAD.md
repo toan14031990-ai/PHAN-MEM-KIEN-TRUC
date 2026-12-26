@@ -86,6 +86,7 @@ máy đó không tự sửa được, phải chạy lại bộ cài; vì vậy c
 | Lệnh | Việc |
 |---|---|
 | `NHAXUONG` | Hộp thoại → vẽ bộ bản vẽ vào bản vẽ đang mở |
+| `TRICHCHITIET` (gõ tắt `TCT`) | Khoanh một chỗ trên bản vẽ → vẽ thêm tờ chi tiết của chỗ đó |
 | `NHAXUONG_TAIKHOAN` | Xem tài khoản đang dùng, hạn dùng, đăng xuất |
 | `NHAXUONG_CAPNHAT` | Xem phiên bản đang dùng, hỏi bản mới ngay |
 | `NHAXUONG_DWG` | Hộp thoại → ghi mỗi bộ ra một tệp DWG riêng (không đụng bản vẽ đang mở) |
@@ -147,6 +148,18 @@ mặt cắt vẽ lại theo. Gian không đặt được thì có dòng báo và
   trên mặt bằng; C-C, D-D… hiện ngay trên tờ tổng hợp và có tờ riêng khi xuất. Bấm (không kéo) vào ký hiệu để xem riêng, đổi hướng nhìn, xoá.
 - **Cửa sổ** không kéo được, tự bố trí lại theo cửa và thang.
 
+### Trích chi tiết
+
+Trong AutoCAD, sau khi đã vẽ bộ bản vẽ bằng `NHAXUONG`:
+
+1. Gõ `TCT`. Bấm hai góc của khung quanh chỗ cần chi tiết; muốn khoanh tròn thì gõ `T` rồi bấm tâm và bán kính.
+2. Khoanh được trên mặt bằng, mặt đứng, mặt cắt, mặt bằng mái của bộ kiến trúc, ở tab Model hoặc ngay trên layout. Vùng khoanh từ 200 mm đến 15 m.
+3. Phần mềm đặt ký hiệu ở chỗ khoanh và vẽ thêm tờ `CT-01` gồm mặt bằng, mặt đứng, mặt cắt. Gõ `U` để bỏ.
+
+Bản vẽ do phiên bản cũ vẽ chưa mang dữ liệu công trình: vẽ lại một lần bằng `NHAXUONG` rồi trích.
+
+Trên hộp thoại: bấm **Trích chi tiết**, chọn khung hay vòng tròn, kéo chuột quanh chỗ cần chi tiết. Chi tiết nằm trong phương án, bộ bản vẽ vẽ ra có luôn tờ này. Muốn bỏ: mở chi tiết đó trong ô xem trước, bấm **Trích chi tiết**, chọn Xoá.
+
 ### Nhập lại bản vẽ đã sửa tay
 
 Sửa mặt bằng, mặt đứng hoặc mặt cắt trong AutoCAD, lưu tệp, mở lại đúng phương án đã dùng để xuất rồi nhấn **Nhập CAD đã sửa tay…**
@@ -196,7 +209,7 @@ NhaXuong.Drawing/BoGhi      IBeMatVe (giao diện mặt vẽ chung), TrinhPhatVe
                             BeMatDxf (netDxf), BeMatGhiLai (kiểm thử)
 NhaXuong.UngDung            LapBoBanVe (phương án → bộ KT / KC như lệnh xuat / hosokc), XemTruoc
 NhaXuong.GiaoDien           HopThoaiNhaXuong (WinForms), TrinhDungO (dựng ô từ cây), KhungXemTruoc + BeMatGdi (xem trước GDI+)
-NhaXuong.AutoCAD            LenhNhaXuong (NHAXUONG, NHAXUONG_DWG, NHAXUONG_CHUAN), BeMatAutoCad (mặt vẽ AutoCAD .NET API),
+NhaXuong.AutoCAD            LenhNhaXuong (NHAXUONG, NHAXUONG_DWG, NHAXUONG_CHUAN), LenhTrichChiTiet (TRICHCHITIET, TCT), BeMatAutoCad (mặt vẽ AutoCAD .NET API),
                             BoGhiAutoCad (IBoGhiBanVe → DWG), PackageContents.xml
 NhaXuong.HopThoai           NhaXuongHopThoai.exe (hộp thoại độc lập)
 ```

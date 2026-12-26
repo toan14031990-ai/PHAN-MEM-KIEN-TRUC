@@ -100,7 +100,8 @@ namespace NhaXuong.GiaoDien
             var nhanXem = new Label { Text = "Xem trước:", AutoSize = true, Margin = new Padding(3, 9, 3, 0), Font = KieuDang.Phong(9.5f, true) };
             dauXem.Controls.Add(nhanXem);
             _chonHinh.Margin = new Padding(3, 5, 5, 3);
-            dauXem.Controls.Add(KieuDang.Boc(_chonHinh));
+            var oHinh = KieuDang.Boc(_chonHinh); int rongHinh = oHinh.Width;
+            dauXem.Controls.Add(oHinh);
             var vua = new NutBo("Vừa khung");
             vua.Click += (_, _) => _xem.VuaKhung();
             dauXem.Controls.Add(vua);
@@ -114,14 +115,25 @@ namespace NhaXuong.GiaoDien
             void XepGoiY()
             {
                 int can = goiY.PreferredSize.Width + goiY.Margin.Horizontal;
-                foreach (Control c in dauXem.Controls) if (c != goiY && (c != _nutTraCua || _coDoiCho)) can += c.Width + c.Margin.Horizontal;
+                var ds = dauXem.Controls.Cast<Control>().Where(c => c != goiY && (c != _nutTraCua || _coDoiCho)).ToList();
+                foreach (var c in ds) can += (c == oHinh ? rongHinh : c.Width) + c.Margin.Horizontal;
                 goiY.Visible = can <= dauXem.ClientSize.Width;
                 // Vẫn chật thì bỏ nốt chữ "Xem trước:", để nút cuối hàng không bị cắt.
-                nhanXem.Visible = can - goiY.PreferredSize.Width - goiY.Margin.Horizontal <= dauXem.ClientSize.Width;
+                can -= goiY.PreferredSize.Width + goiY.Margin.Horizontal;
+                nhanXem.Visible = can <= dauXem.ClientSize.Width;
+                // Còn chật nữa thì thu ô chọn hình, rồi mới xuống hàng thứ hai.
+                can -= nhanXem.Visible ? 0 : nhanXem.Width + nhanXem.Margin.Horizontal;
+                int thieu = Math.Max(0, can - dauXem.ClientSize.Width);
+                oHinh.Width = rongHinh - Math.Min(thieu, 80); _chonHinh.Width = oHinh.Width - 2 * _chonHinh.Left;
+                int hang = 1, x = 0;
+                foreach (var c in ds.Where(c => c != nhanXem || nhanXem.Visible)) { int w = c.Width + c.Margin.Horizontal; if (x > 0 && x + w > dauXem.ClientSize.Width) { hang++; x = 0; } x += w; }
+                dauXem.WrapContents = hang > 1; dauXem.Height = 42 * hang;
+                dauXem.PerformLayout();
             }
             dauXem.SizeChanged += (_, _) => XepGoiY();
             _nutTraCua.VisibleChanged += (_, _) => XepGoiY();
             _nutChonCua.SizeChanged += (_, _) => XepGoiY();
+            _nutTrich.SizeChanged += (_, _) => XepGoiY();
             _chonHinh.SelectedIndexChanged += (_, _) => { if (!_dangNapHinh) VeXemTruoc(); };
             var khungXem = new TamTrang { Dock = DockStyle.Fill };
             khungXem.Controls.Add(_xem);

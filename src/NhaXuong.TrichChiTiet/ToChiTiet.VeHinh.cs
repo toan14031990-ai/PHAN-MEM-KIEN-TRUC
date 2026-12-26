@@ -23,6 +23,8 @@ namespace NhaXuong.TrichChiTiet
             private readonly ChuanBanVe _c;
             /// <summary>Chữ đã đặt, để kích thước và ghi chú tránh ra.</summary>
             private readonly List<Hop> _da = new();
+            /// <summary>Đường kích thước, đường trục: số kích thước tránh, còn đường dẫn ghi chú được cắt ngang qua.</summary>
+            private readonly List<Hop> _duong = new();
             private double _duoi, _trai, _tren, _phai;
 
             public VeHinh(ToChiTiet t, Hinh h, int s)
@@ -113,7 +115,7 @@ namespace NhaXuong.TrichChiTiet
                     if (dung ? v < Cua.XMin + 1 || v > Cua.XMax - 1 : v < Cua.YMin + 1 || v > Cua.YMax - 1) continue;
                     _truc.Add((dung, v, ten));
                     // Số kích thước né đường trục chạy xuống đầu trục.
-                    _da.Add(dung ? new Hop(v - 0.1 * _s, Cua.YMin - 80 * _s, v + 0.1 * _s, Cua.YMin) : new Hop(Cua.XMin - 80 * _s, v - 0.1 * _s, Cua.XMin, v + 0.1 * _s));
+                    _duong.Add(dung ? new Hop(v - 0.1 * _s, Cua.YMin - 80 * _s, v + 0.1 * _s, Cua.YMin) : new Hop(Cua.XMin - 80 * _s, v - 0.1 * _s, Cua.XMin, v + 0.1 * _s));
                 }
             }
 
@@ -343,7 +345,7 @@ namespace NhaXuong.TrichChiTiet
                         for (int hang = 1; hang < 5; hang++) foreach (double d in new[] { 0, 0.35, -0.35 }) thu.Add((m + d * w, hang));
                     }
                     else { double le = (b - a - w) / 2 - 0.4 * _s, ne = Math.Min(le, w / 2 + 0.7 * _s); thu.AddRange(new[] { (m + ne, 0), (m - ne, 0), (m, 1), (m + ne, 1), (m, 2) }); }
-                    int cho = thu.FindIndex(t => !_da.Concat(dat).Any(o => o.Cat(O(V(t.M, t.H), w).No(0.35 * _s))));
+                    int cho = thu.FindIndex(t => !_da.Concat(_duong).Concat(dat).Any(o => o.Cat(O(V(t.M, t.H), w).No(0.35 * _s))));
                     if (cho < 0 && moc.Count > 2)
                     {
                         // Không còn chỗ cho số này: bỏ bớt một mốc ở giữa, đoạn bên cạnh ghi số gộp.
@@ -355,7 +357,7 @@ namespace NhaXuong.TrichChiTiet
                 }
                 _da.AddRange(dat); foreach (var k in ds) _to.Them(k);
                 // Đường kích thước cũng chiếm chỗ.
-                _da.Add(ngang ? new Hop(moc[0], viTri - 0.3 * _s, moc[moc.Count - 1], viTri + 0.3 * _s) : new Hop(viTri - 0.3 * _s, moc[0], viTri + 0.3 * _s, moc[moc.Count - 1]));
+                _duong.Add(ngang ? new Hop(moc[0], viTri - 0.3 * _s, moc[moc.Count - 1], viTri + 0.3 * _s) : new Hop(viTri - 0.3 * _s, moc[0], viTri + 0.3 * _s, moc[moc.Count - 1]));
                 return lech + hangLon * buoc + ch + _s;
             }
 
