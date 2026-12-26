@@ -1,10 +1,17 @@
 # TIẾN ĐỘ
 
+## Lối vào từ trên cao cho nhà văn phòng (26/12/2026)
+
+- Nhà nhóm F4.3 cao PCCC (1.4.9) không quá 15 m thì QCVN 06:2022/BXD không bắt buộc bãi đỗ xe chữa cháy (6.2.2.1) và lối vào từ trên cao (6.3.5); trên 15 m thì bắt buộc. Phần mềm bố trí ở cả hai trường hợp, thông báo ghi rõ chiều cao và điều khoản.
+- Dùng cửa sổ, ô vách kính sẵn có ở mặt tiền; vách kính có một cánh mở quay ở ô giữa hàng dưới, cùng tam giác đỏ và biển. Hình dạng ô mở ở `Core/QuyTac/LoiVaoTrenCao.cs`, CAD và SketchUp dùng chung.
+- Sân đường nhà văn phòng: bãi đỗ xe chữa cháy nằm trên đường trước nhà, dài theo Bảng 15 (trước đây lấy nhầm Bảng 16 của nhóm F5).
+- Chưa xét: miễn bãi đỗ cho nhà không quá 50 người mỗi tầng, nhà cao trên 50 m, nhà có sprinkler.
+
 ## Mặt tiền full kính (26/12/2026)
 
 - Mẫu 4 `FullKinh` cho xưởng và nhà văn phòng: ô kính thật từ cao 100 tới dưới dầm từng tầng (nhà một tầng là các hàng chồng nhau), kính ốp cùng màu nối các ô trước sàn và cột, viền alu, lam đứng ở trục cột, logo góc phải trên cùng. Tường sau kính ốp vẫn giữ.
 - Ống thoát nước ở mặt full kính chuyển vào trong nhà, cạnh cột. Mái đón hạ cho vừa dải kính ốp trước sàn tầng 2.
-- Lối vào từ trên cao ở hai hông và phía sau giữ nguyên. Nhà văn phòng chưa tự bố trí lối vào từ trên cao.
+- Lối vào từ trên cao ở hai hông và phía sau giữ nguyên.
 - Chưa có: tính khung xương nhôm, bát liên kết theo gió; kiểm tra dải ngăn cháy giữa các tầng ở vách kính; chưa mở trong AutoCAD, SketchUp, Revit thật.
 
 ## Xuất thuyết minh ra Word và PDF (26/12/2026)

@@ -45,6 +45,31 @@ namespace NhaXuong.Tests
             }
         }
 
+        /// <summary>Nhà văn phòng: cửa sổ thường và full kính đều có ô mở quay ở mọi tầng trên tầng 1, bãi đỗ trước nhà che đủ các ô; trên 15 m mới ghi là bắt buộc.</summary>
+        [Theory]
+        [InlineData(false, 4, false), InlineData(true, 4, false), InlineData(true, 6, true), InlineData(false, 6, true)]
+        public void Nha_van_phong_co_loi_vao(bool kinh, int soTang, bool batBuoc)
+        {
+            var ct = DungTuThongSo.Dung(new ThongSoNhanh { NhaVanPhong = true, SoTangXuong = soTang }).CongTrinh; ct.KienTruc!.CanhQuan = true; Assert.Equal(soTang, ct.KhoiNha.NhieuTang!.SoTang);
+            if (kinh) NhaXuong.Core.GiaoDien.KichThuocCoBan.ChonMatTien(ct, MauMatTien.FullKinh);
+            var kq = DungMoHinh.Dung(ct); var m = kq.MoHinh!; var ds = m.KienTruc.Cua.Where(c => c.LaLoiVaoTrenCao).ToList();
+            for (int t = 1; t <= soTang; t++) Assert.Equal(t > 1, ds.Any(c => c.Tang == t));
+            foreach (var c in ds)
+            {
+                bool vach = LoiVaoTrenCao.LaVachKinh(c.VatLieu); Assert.Equal(kinh, vach);
+                var o = LoiVaoTrenCao.OMo(c.Rong, c.Cao, vach);
+                Assert.True(o.X1 - o.X0 >= 850 && o.Z1 - o.Z0 >= 1000 && c.CaoDoBau + o.Z0 <= 1100 && c.CaoDoBau + o.Z1 >= 1800, $"{c.Ma} {c.Rong}x{c.Cao}");
+                Assert.DoesNotContain("WC", m.KienTruc.Phong.First(p => p.Tang == c.Tang && c.Tam.X > p.X0 && c.Tam.X < p.X1 && c.Tam.Y + c.PhapTuyenTrong.Y * 1000 > p.Y0 && c.Tam.Y + c.PhapTuyenTrong.Y * 1000 < p.Y1).Ten);
+            }
+            var tin = kq.ThongBao.Single(t => t.NoiDung.Contains("Lối vào từ trên cao cho chữa cháy")); Assert.Equal(!batBuoc, tin.NoiDung.Contains("không bắt buộc"));
+            Assert.DoesNotContain(kq.ThongBao, t => t.NoiDung.Contains("chưa có lối vào từ trên cao"));
+            var s = SanDuongDinhVi.Dung(m)!; Assert.Equal("Bảng 15", s.BangBai); Assert.True(s.Bai.Sum(b => b.Dai) >= s.CanBai - 1);
+            var truoc = s.Bai.Single(b => b.Ngang && b.Y < 0);
+            foreach (var c in ds.Where(c => c.PhapTuyenTrong.Nhan(m.KienTruc.GopLoiVao()!.PhapTuyenTrong) > 0.9)) { double x = (new NhaXuong.Core.MoHinh3D.Diem3(c.Tam.X, c.Tam.Y, s.Goc.Z) - s.Goc).Nhan(s.Ux); Assert.InRange(x, truoc.X, truoc.X + truoc.Dai); }
+            Assert.Contains(DungCanh.Dung(m).Khuon, k => k.Khoi.Any(x => x.Ten.StartsWith("Tam giác đỏ")) && k.Con.Any(b => b.Khuon.Ten.Contains("470x170")));
+            Assert.NotNull(new ChiTietCua(m, ChuanBanVe.MacDinh()).TaoBienLoiVao());
+        }
+
         [Fact]
         public void Nha_mot_tang_khong_co() => Assert.DoesNotContain(Dung("T24-6-8-5T").MoHinh!.KienTruc.Cua, c => c.LaLoiVaoTrenCao);
 

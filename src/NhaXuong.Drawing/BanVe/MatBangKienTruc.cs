@@ -1085,7 +1085,7 @@ namespace NhaXuong.Drawing.BanVe
             }
             if (!LaVp && Core.RaSoat.GhiChuPhongChay.Dong(ct) is { } pccc) dong.Add(pccc);
             if (KT.CuaTang(Tang).Count(c => c.LaLoiVaoTrenCao) is var soLoi && soLoi > 0)
-                dong.Add($"Tam giác đỏ: {soLoi} lối vào từ trên cao cho chữa cháy (QCVN 06:2022/BXD, 6.3), tim cách nhau không quá 20 m dọc bãi đỗ xe chữa cháy, mép dưới cách sàn 1050; phía trong để trống tối thiểu 1 m.");
+                dong.Add($"Tam giác đỏ: {soLoi} lối vào từ trên cao cho chữa cháy (QCVN 06:2022/BXD, 6.3), tim cách nhau không quá 20 m dọc bãi đỗ xe chữa cháy, mép dưới cách sàn {HinhDungCoSo.MepDuoiLoiVao(KT.CuaTang(Tang))}; phía trong để trống tối thiểu 1 m.");
             var caoVach = TuongVe.Where(w => w.Loai == LoaiTuong.VachNgan && w.TangDen == w.TangTu).GroupBy(w => (w.TenLoai, w.CaoXay, w.CaoChu)).OrderByDescending(g => g.Key.CaoXay)
                 .Select(g => $"{g.Key.TenLoai.ToLowerInvariant()} dày {string.Join(", ", g.Select(w => w.Day).Distinct().OrderBy(d => d).Select(d => So(d)))} cao {g.Key.CaoChu}").ToList();
             if (caoVach.Count > 0) dong.Add("Chiều cao tường trong nhà, tính từ mặt sàn tầng (mm): " + string.Join("; ", caoVach) + ".");
