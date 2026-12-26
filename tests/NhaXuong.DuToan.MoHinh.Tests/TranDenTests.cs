@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using ClosedXML.Excel;
@@ -41,8 +42,25 @@ namespace NhaXuong.DuToan.MoHinh.Tests
             var ds = BocKhoiLuongKienTruc.Boc(m).SapXep();
             var tran = ds.Where(d => d.HangMuc == HangMucKt.Tran).ToList(); var den = ds.Where(d => d.HangMuc == HangMucKt.Den).ToList();
             Assert.Equal(m.KienTruc.Tran.Sum(t => t.DienTich), tran.Sum(d => d.KhoiLuong), 1);
-            Assert.Equal(m.KienTruc.Tran.Sum(t => t.Den.Count), den.Sum(d => d.KhoiLuong), 3);
+            Assert.Equal(m.KienTruc.CacDen().Count(), den.Sum(d => d.KhoiLuong), 3);
             Assert.Equal(PhanDuToan.CoDien, PhanDuToan.Cua(HangMucKt.Den));
+        }
+
+        [Fact]
+        public void Tung_mau_den_nha_xuong_den_thang_co_ma_va_gia_rieng()
+        {
+            var m = DungMoHinh.Dung(DungTuThongSo.Dung(new ThongSoNhanh { NhaVanPhong = true }).CongTrinh).MoHinh!;
+            var gan = new GanMaDinhMuc(BangTraDinhMuc.MacDinh()); var da = new HashSet<string>();
+            // Thay lần lượt mọi mẫu đèn vào một phòng để đi qua đúng đường bóc khối lượng, gán mã.
+            foreach (var d in m.QuyTacKienTruc.Tran.Den)
+            {
+                m.KienTruc.Tran.RemoveRange(1, m.KienTruc.Tran.Count - 1); m.KienTruc.KhuDen.Clear();
+                m.KienTruc.Tran[0].MauDen = d;
+                var kq = LapDuToanKienTruc.Lap(BocKhoiLuongKienTruc.Boc(m), gan, DuToanKienTrucTests.GiaMau(), DonGiaNcMay.MacDinh(), CauHinhDuToanKt.MacDinh());
+                var dong = Assert.Single(kq.Dong, x => x.KhoiLuong.HangMuc == HangMucKt.Den);
+                Assert.StartsWith("TT.DEN.", dong.Ma?.MaHieu ?? "(chưa có mã) " + d.Ten);
+                Assert.True(da.Add(dong.Ma!.MaHieu), d.Ten + " trùng mã " + dong.Ma.MaHieu);
+            }
         }
     }
 }

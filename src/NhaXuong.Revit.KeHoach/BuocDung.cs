@@ -23,7 +23,7 @@ namespace NhaXuong.Revit.KeHoach
             new BuocDung(6, "Tường", "KT-TUONG", "KT-VACH"),
             new BuocDung(7, "Cửa, mặt tiền", "KT-CUA", "KT-MAT-TIEN"),
             new BuocDung(8, "Mái", "KT-MAI", "KT-NOC-GIO"),
-            new BuocDung(9, "Thiết bị, phòng", "KT-VE-SINH", "KT-PHONG"),
+            new BuocDung(9, "Trần, đèn, thiết bị, phòng", "KT-TRAN", "KT-DEN", "KT-VE-SINH", "KT-PHONG"),
         };
 
         public static IEnumerable<BuocDung> Cua(string nhom) =>

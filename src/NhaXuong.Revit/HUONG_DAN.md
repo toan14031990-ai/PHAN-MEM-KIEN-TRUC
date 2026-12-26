@@ -151,6 +151,8 @@ Tắt được bằng ô **Ghi thuộc tính mô hình thành tham số NX_…**
 - **Vệ sinh**: xí bệt, tiểu nam, lavabo là family Plumbing Fixtures (danh sách `XiBet`, `TieuNam`, `Lavabo` trong cấu hình; family đặt tự do,
   quay mặt trước về −Y). Family gắn tường / gắn mặt, phễu thu, chậu giặt, cửa buồng compact: hình khối đúng chỗ, đúng cỡ. Vách compact là
   tường hệ thống `NX Compact 12` cao 1900, hở chân 150 (vách chắn tiểu 400 → 1300).
+- **Trần, đèn**: trần từng phòng là Ceiling một lớp `NX Trần …`, đúng cao trần; template thiếu loại trần nhiều lớp thì dựng hình khối. Đèn là hình khối đúng cỡ, đúng chỗ,
+  danh mục Lighting Fixtures, có `NX_LoaiDen`, `NX_CongSuat`, `NX_QuangThong`. Tắt bằng ô **Trần, đèn**.
 - **Phòng**: Room tại tâm mỗi phòng văn phòng, tên + số phòng `tầng.số`; diện tích thiết kế ghi ở `NX_DienTichThietKe` để so với diện tích Revit tính.
 - **Nóc gió, tường chắn mái, chiều cao tường**: đi theo mô hình 3D chung với IFC: khung nóc gió (kèo, xà gồ, trụ), mái nóc gió, mái chính chừa họng;
   tường bao chạy tới đỉnh tường chắn mái; chiều cao tường theo loại.
@@ -159,7 +161,7 @@ Tắt được bằng ô **Ghi thuộc tính mô hình thành tham số NX_…**
 
 Dựng xong, add-in mở khung nhìn **NX 3D – 0 Toàn bộ**: nhà nằm giữa khung, hộp cắt ôm sát nhà (nới 300 mm), ẩn trục, level, scope box, nhìn chéo từ góc trục 1-A,
 tô bóng có cạnh, mức chi tiết Fine. Kèm 9 khung nhìn **NX 3D – 1 Móng**, **2 Cột**, **3 Kèo, dầm**, **4 Xà gồ, giằng**, **5 Nền, sàn, cầu thang**,
-**6 Tường**, **7 Cửa, mặt tiền**, **8 Mái**, **9 Thiết bị, phòng**: mỗi khung nhìn hiện các bước tới bước đó, nên chuyển lần lượt là thấy nhà dựng dần.
+**6 Tường**, **7 Cửa, mặt tiền**, **8 Mái**, **9 Trần, đèn, thiết bị, phòng**: mỗi khung nhìn hiện các bước tới bước đó, nên chuyển lần lượt là thấy nhà dựng dần.
 
 Mỗi bước là một bộ lọc **NX – <số> <bước>** (theo tham số `NX_Nhom`). Trong một khung nhìn bất kỳ: *Visibility/Graphics → Filters*, bỏ / đánh dấu
 cột *Visibility* để ẩn hiện cả nhóm; đổi màu, độ trong suốt cũng ở đây. Dựng lại không tạo trùng khung nhìn, bộ lọc (cập nhật theo tên).
@@ -241,6 +243,7 @@ src/NhaXuong.Revit           net8.0-windows, Revit 2026 API
   DungTrongRevit.MatTien.cs  trang trí mặt tiền bằng DirectShape mang vật liệu màu
   DungTrongRevit.cs          gọi Revit API: Level, Grid, FamilyInstance, Wall, Opening, Floor, FootPrintRoof, DirectShape
   DungTrongRevit.BoSung.cs   Project Information, Stairs + Railing, thiết bị vệ sinh, Room
+  DungTrongRevit.TranDen.cs  trần (Ceiling), bộ đèn
   DungTrongRevit.KhungNhin.cs  khung nhìn NX 3D (nhà giữa khung, hộp cắt), bộ lọc theo bước dựng, khung nhìn dựng dần
   ThamSoChiaSe.cs            tham số chia sẻ NX_… (GUID cố định), gắn category, ghi giá trị
   KhoFamily.cs               tìm / nạp family, nhân bản loại, đặt tham số

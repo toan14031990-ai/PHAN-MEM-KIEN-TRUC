@@ -480,7 +480,10 @@
   "kienTruc.tran.wc": { "nhan": "Trần phòng vệ sinh", "donVi": "", "goiY": "Mặc định là trần chống ẩm" },
   "kienTruc.tran.cao": { "nhan": "Cao trần các phòng", "donVi": "mm", "goiY": "Để trống = tự lấy, thường 2800" },
   "kienTruc.tran.caoWc": { "nhan": "Cao trần phòng vệ sinh", "donVi": "mm", "goiY": "Để trống = tự lấy, thường 2600" },
-  "kienTruc.tran.boTriDen": { "nhan": "Tự bố trí đèn", "donVi": "", "goiY": "Số đèn tính theo độ rọi tiêu chuẩn của từng loại phòng" },
+  "kienTruc.tran.boTriDen": { "nhan": "Tự bố trí đèn", "donVi": "", "goiY": "Số đèn tính theo độ rọi tiêu chuẩn từng chỗ. Bỏ chọn thì không đặt đèn nào" },
+  "kienTruc.tran.xuong": { "nhan": "Đèn khu sản xuất, theo công việc", "donVi": "", "goiY": "Độ rọi: kho 300, thô 200, trung bình 300, nhỏ 500, chính xác 750 lux" },
+  "kienTruc.tran.doRoiXuong": { "nhan": "Độ rọi khu sản xuất", "donVi": "lux", "goiY": "Để trống = theo công việc đã chọn" },
+  "kienTruc.tran.denThang": { "nhan": "Đèn buồng thang bộ", "donVi": "", "goiY": "Đặt đèn ở chiếu nghỉ, chiếu tới, 150 lux" },
   "kienTruc.tran.phong": { "nhan": "PHÒNG CHỌN TRẦN RIÊNG", "donVi": "", "goiY": "Phòng không ghi ở đây dùng loại trần chung. Bấm Thêm mục để thêm phòng" },
   "kienTruc.tran.phong[].ten": { "nhan": "Tên phòng", "donVi": "", "goiY": "Ghi như trên mặt bằng, ví dụ PHÒNG HỌP" },
   "kienTruc.tran.phong[].tang": { "nhan": "Tầng", "donVi": "", "goiY": "Để trống = mọi tầng" },
@@ -2478,6 +2481,12 @@
   }
  },
  "luaChon": {
+  "CongViecXuong.Khong": "Không đặt đèn",
+  "CongViecXuong.Kho": "Kho hàng (300 lux)",
+  "CongViecXuong.LapRapTho": "Lắp ráp thô (200 lux)",
+  "CongViecXuong.LapRapTrungBinh": "Lắp ráp, gia công trung bình (300 lux)",
+  "CongViecXuong.LapRapNho": "Lắp ráp chi tiết nhỏ (500 lux)",
+  "CongViecXuong.LapRapChinhXac": "Lắp ráp chính xác (750 lux)",
   "LoaiTran.Khong": "Không làm trần",
   "LoaiTran.ThachCaoTha": "Thạch cao thả 600×600",
   "LoaiTran.ThachCaoChim": "Thạch cao khung chìm",
@@ -2667,7 +2676,9 @@
      { "nhan": "Loại trần các phòng", "o": ["kienTruc.tran.loai"] },
      { "nhan": "Trần phòng vệ sinh", "o": ["kienTruc.tran.wc"] },
      { "nhan": "Cao trần: phòng / vệ sinh", "ngan": "/", "o": ["kienTruc.tran.cao", "kienTruc.tran.caoWc"] },
-     { "nhan": "Tự bố trí đèn", "o": ["kienTruc.tran.boTriDen"] }
+     { "nhan": "Tự bố trí đèn", "o": ["kienTruc.tran.boTriDen"] },
+     { "nhan": "Đèn khu sản xuất", "o": ["kienTruc.tran.xuong"] },
+     { "nhan": "Đèn buồng thang", "o": ["kienTruc.tran.denThang"] }
     ]
    },
    {

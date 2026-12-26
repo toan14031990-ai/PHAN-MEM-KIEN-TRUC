@@ -25,7 +25,10 @@ namespace NhaXuong.Core.QuyTac
         public List<double> NetX { get; set; } = new();
         public List<double> NetY { get; set; } = new();
 
+        /// <summary>Độ rọi thiết kế.</summary>
         public double LuxYeuCau { get; set; }
+        /// <summary>Mức tối thiểu của tiêu chuẩn cho loại phòng này.</summary>
+        public double LuxTieuChuan { get; set; }
         /// <summary>Độ rọi trung bình tính được với số đèn đã đặt; 0 = không bố trí đèn.</summary>
         public double LuxDat { get; set; }
         /// <summary>Tên loại phòng tra trong bảng độ rọi.</summary>

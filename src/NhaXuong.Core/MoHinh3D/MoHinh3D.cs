@@ -39,6 +39,8 @@ namespace NhaXuong.Core.MoHinh3D
         DamSanXuong, SanXuong, BanDocXe, DamDocXe, CotDocXe,
         /// <summary>Nóc gió: khung I (trụ, kèo nóc, đoạn treo), xà gồ, tôn (mái nóc, diềm, chân, bịt đầu).</summary>
         KhungNocGio, XaGoNocGio, TonNocGio,
+        /// <summary>Trần treo từng phòng, bộ đèn.</summary>
+        Tran, Den,
     }
 
     /// <summary>Lưới trục: trục ngang (1, 2…) là đường X = ToaDo chạy theo Y từ Tu đến Den; trục dọc (A, B…) là đường Y = ToaDo chạy theo X.</summary>
@@ -230,6 +232,18 @@ namespace NhaXuong.Core.MoHinh3D
         public double ZDinh { get; set; }
         public double ZMui { get; set; }
         public string MaDai { get; set; } = "";
+    }
+
+    /// <summary>Bộ đèn: khối RongX × RongY (tròn: đường kính RongX), đỉnh thân đèn tại ZTren, cao <see cref="Cao"/> xuống dưới.</summary>
+    public sealed class Den3D : PhanTu3D
+    {
+        public double X { get; set; }
+        public double Y { get; set; }
+        public double ZTren { get; set; }
+        public double Cao { get; set; }
+        public double RongX { get; set; }
+        public double RongY { get; set; }
+        public bool Tron { get; set; }
     }
 
     /// <summary>Cửa đi / cửa sổ trong tường chủ <see cref="MaTuong"/> (phần tường chứa bậu cửa).</summary>

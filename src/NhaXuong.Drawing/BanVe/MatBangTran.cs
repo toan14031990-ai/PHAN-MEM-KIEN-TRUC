@@ -11,10 +11,12 @@ using NhaXuong.Drawing.TrungGian;
 namespace NhaXuong.Drawing.BanVe
 {
     /// <summary>Khung nhìn "MẶT BẰNG TRẦN, ĐÈN": mỗi cụm phòng gần nhau trên một tầng một hình, có trục, lưới tấm trần đúng chỗ,
-    /// đèn, tên phòng kèm ký hiệu trần, cao trần, số đèn và độ rọi. Tầng có trần giống hệt nhau vẽ một lần.</summary>
+    /// đèn, tên phòng kèm ký hiệu trần, cao trần, số đèn và độ rọi. Khu sản xuất vẽ riêng cả tầng, kèm kích thước hàng đèn.
+    /// Tầng giống hệt nhau vẽ một lần.</summary>
     public sealed class MatBangTran
     {
         public const string TenBanVe = "MẶT BẰNG TRẦN, ĐÈN";
+        public const string TenDenXuong = "MẶT BẰNG ĐÈN KHU SẢN XUẤT";
         public const string LopLuoi = "KT-TRAN", LopDen = "KT-DEN";
         /// <summary>Hai phòng cách nhau không quá chừng này thì chung một hình (phòng hai bên buồng thang vẫn chung).</summary>
         private const double GomCach = 3500;
@@ -35,6 +37,8 @@ namespace NhaXuong.Drawing.BanVe
         public sealed class CumTran
         {
             public List<TranDinhVi> Tran { get; } = new();
+            public List<KhuDenDinhVi> Khu { get; } = new();
+            public KhuDenDinhVi? Xuong => Khu.FirstOrDefault(k => !k.LaThang);
             public List<int> Tang { get; } = new();
             public Hop Hop { get; set; }
         }
@@ -42,24 +46,36 @@ namespace NhaXuong.Drawing.BanVe
         public List<CumTran> CacCum()
         {
             var kq = new List<CumTran>();
-            foreach (var g in KT.Tran.GroupBy(t => t.Tang).OrderBy(g => g.Key))
+            void Nhan(List<TranDinhVi> tran, List<KhuDenDinhVi> khu, int tang)
             {
-                var con = g.ToList();
+                var hop = tran.Select(p => new Hop(p.X0, p.Y0, p.X1, p.Y1)).Concat(khu.Select(p => new Hop(p.X0, p.Y0, p.X1, p.Y1))).ToList();
+                var c = new CumTran { Hop = new Hop(hop.Min(p => p.XMin) - 350, hop.Min(p => p.YMin) - 350, hop.Max(p => p.XMax) + 350, hop.Max(p => p.YMax) + 350) };
+                var giong = kq.FirstOrDefault(k => k.Tran.Count == tran.Count && k.Khu.Count == khu.Count && tran.All(p => k.Tran.Any(q => Giong(p, q))) && khu.All(p => k.Khu.Any(q => Giong(p, q)))
+                    && CungCua(k.Tang[0], tang, k.Hop));
+                if (giong != null) { giong.Tang.Add(tang); return; }
+                c.Tran.AddRange(tran); c.Khu.AddRange(khu); c.Tang.Add(tang);
+                kq.Add(c);
+            }
+            foreach (int tang in KT.Tran.Select(t => t.Tang).Concat(KT.KhuDen.Select(k => k.Tang)).Distinct().OrderBy(t => t))
+            {
+                // Có khu sản xuất: khu đó và các buồng thang của xưởng một hình riêng; thang văn phòng đi với trần văn phòng.
+                var khu = KT.KhuDen.Where(k => k.Tang == tang).ToList();
+                bool coXuong = khu.Any(k => !k.LaThang);
+                var rieng = coXuong ? khu.Where(k => !k.TrongVanPhong).ToList() : new List<KhuDenDinhVi>();
+                var con = KT.Tran.Where(t => t.Tang == tang).Select(t => (T: (TranDinhVi?)t, K: (KhuDenDinhVi?)null, H: new Hop(t.X0, t.Y0, t.X1, t.Y1)))
+                    .Concat(khu.Except(rieng).Select(k => (T: (TranDinhVi?)null, K: (KhuDenDinhVi?)k, H: new Hop(k.X0, k.Y0, k.X1, k.Y1)))).ToList();
                 while (con.Count > 0)
                 {
-                    var cum = new List<TranDinhVi> { con[0] }; con.RemoveAt(0);
+                    var cum = con.Take(1).ToList(); con.RemoveAt(0);
                     for (bool them = true; them;)
                     {
                         them = false;
                         foreach (var p in con.ToList())
-                            if (cum.Any(q => p.X0 <= q.X1 + GomCach && p.X1 >= q.X0 - GomCach && p.Y0 <= q.Y1 + GomCach && p.Y1 >= q.Y0 - GomCach)) { cum.Add(p); con.Remove(p); them = true; }
+                            if (cum.Any(q => p.H.XMin <= q.H.XMax + GomCach && p.H.XMax >= q.H.XMin - GomCach && p.H.YMin <= q.H.YMax + GomCach && p.H.YMax >= q.H.YMin - GomCach)) { cum.Add(p); con.Remove(p); them = true; }
                     }
-                    var giong = kq.FirstOrDefault(k => k.Tran.Count == cum.Count && cum.All(p => k.Tran.Any(q => Giong(p, q))) && CungCua(k.Tran[0].Tang, g.Key, k.Hop));
-                    if (giong != null) { giong.Tang.Add(g.Key); continue; }
-                    var c = new CumTran { Hop = new Hop(cum.Min(p => p.X0) - 350, cum.Min(p => p.Y0) - 350, cum.Max(p => p.X1) + 350, cum.Max(p => p.Y1) + 350) };
-                    c.Tran.AddRange(cum); c.Tang.Add(g.Key);
-                    kq.Add(c);
+                    Nhan(cum.Where(x => x.T != null).Select(x => x.T!).ToList(), cum.Where(x => x.K != null).Select(x => x.K!).ToList(), tang);
                 }
+                if (rieng.Count > 0) Nhan(new List<TranDinhVi>(), rieng, tang);
             }
             return kq;
         }
@@ -67,6 +83,10 @@ namespace NhaXuong.Drawing.BanVe
         private static bool Giong(TranDinhVi a, TranDinhVi b) =>
             a.Loai == b.Loai && a.Phong.Ten == b.Phong.Ten && a.Cao == b.Cao && Math.Abs(a.LuxDat - b.LuxDat) < 1 && Math.Abs(a.X0 - b.X0) < 1 && Math.Abs(a.X1 - b.X1) < 1 && Math.Abs(a.Y0 - b.Y0) < 1 && Math.Abs(a.Y1 - b.Y1) < 1
             && a.MauDen?.Ma == b.MauDen?.Ma && a.Den.SequenceEqual(b.Den);
+
+        private static bool Giong(KhuDenDinhVi a, KhuDenDinhVi b) =>
+            a.Ma == b.Ma && a.MauDen?.Ma == b.MauDen?.Ma && Math.Abs(a.CaoTreo - b.CaoTreo) < 1 && Math.Abs(a.LuxDat - b.LuxDat) < 1 && Math.Abs(a.DienTich - b.DienTich) < 0.1
+            && a.X0 == b.X0 && a.Y0 == b.Y0 && a.X1 == b.X1 && a.Y1 == b.Y1 && a.Den.Select(d => (d.X, d.Y)).SequenceEqual(b.Den.Select(d => (d.X, d.Y)));
 
         /// <summary>Hai tầng có cửa cùng chỗ trong hộp h (mặt bằng nền giống nhau).</summary>
         private bool CungCua(int t1, int t2, Hop h)
@@ -82,8 +102,9 @@ namespace NhaXuong.Drawing.BanVe
             return cum.Select((c, i) =>
             {
                 string tang = "TẦNG " + string.Join(", ", c.Tang);
-                bool trung = cum.Count(k => k.Tang[0] == c.Tang[0]) > 1;
-                return Tao(c, $"{TenBanVe} {tang}" + (trung ? $" – KHU {cum.Take(i + 1).Count(k => k.Tang[0] == c.Tang[0])}" : ""));
+                if (c.Xuong != null) return Tao(c, _m.KienTruc.NhieuTang == null ? TenDenXuong : $"{TenDenXuong} {tang}");
+                bool Cung(CumTran k) => k.Xuong == null && k.Tang[0] == c.Tang[0];
+                return Tao(c, $"{TenBanVe} {tang}" + (cum.Count(Cung) > 1 ? $" – KHU {cum.Take(i + 1).Count(Cung)}" : ""));
             }).ToList();
         }
 
@@ -110,6 +131,7 @@ namespace NhaXuong.Drawing.BanVe
             var nen = new ChiTietWc(_m, _c, _tc, _tv);
 
             foreach (var t in cum.Tran) VeTranPhong(to, t, s);
+            foreach (var k in cum.Khu) VeKhu(to, k, gonThang: cum.Xuong != null, s);
             nen.VeTuongCua(to, h, tang, coMa: false);
             foreach (var c in _m.Cot.Where(c => c.X > h.XMin && c.X < h.XMax && c.Y > h.YMin && c.Y < h.YMax))
                 to.Them(new ToMau("KT-COT", Chu4(c.X, c.Y, c.KichThuocX, c.KichThuocY), MauToMau.Dac));
@@ -132,14 +154,18 @@ namespace NhaXuong.Drawing.BanVe
         private IEnumerable<string> GhiChu(CumTran cum)
         {
             yield return "GHI CHÚ:";
-            yield return "- Trần: " + string.Join("; ", cum.Tran.Select(t => t.Loai).Distinct().OrderBy(l => l).Select(l => $"{TranDinhVi.KyHieu(l)} {MoTa(l)}")) + ".";
-            var den = cum.Tran.Where(t => t.MauDen != null).Select(t => t.MauDen!).GroupBy(d => d.Ma).Select(d => d.First()).OrderBy(d => d.Ma).ToList();
+            if (cum.Tran.Count > 0) yield return "- Trần: " + string.Join("; ", cum.Tran.Select(t => t.Loai).Distinct().OrderBy(l => l).Select(l => $"{TranDinhVi.KyHieu(l)} {MoTa(l)}")) + ".";
+            var den = cum.Tran.Select(t => t.MauDen).Concat(cum.Khu.Select(k => k.MauDen)).Where(d => d != null).GroupBy(d => d!.Ma).Select(d => d.First()!).OrderBy(d => d.Ma.Length).ThenBy(d => d.Ma).ToList();
             if (den.Count > 0)
             {
-                yield return "- Đèn: " + string.Join("; ", den.Select(d => $"{d.Ma} {d.Ten.Substring(4)}, {So(d.CongSuat)} W, {So(d.QuangThong)} lm")) + ".";
-                yield return $"- Số lux ghi trong phòng là độ rọi trung bình tính được, yêu cầu theo {_m.QuyTacKienTruc.Tran.NguonDoRoi}. Xem bảng thống kê trần, đèn.";
+                yield return "- Đèn: " + string.Join("; ", den.Select(d => $"{d.Ma} {d.MoTa().Substring(4)}")) + ".";
+                yield return $"- Số lux ghi trên hình là độ rọi trung bình tính được, không thấp hơn mức của {_m.QuyTacKienTruc.Tran.NguonDoRoi}. Xem bảng thống kê trần, đèn.";
             }
-            yield return "- Cao trần tính từ mặt sàn hoàn thiện từng tầng. Miệng gió, đầu báo cháy, sprinkler theo hồ sơ hệ thống kỹ thuật, đặt vào giữa ô tấm, tránh đèn.";
+            if (cum.Xuong is { } x)
+                yield return $"- Đèn khu sản xuất treo giữa hai khung, cao {So(x.CaoTreo)} mm tính từ mặt sàn tới đáy đèn{(x.Den.Max(d => d.Z) > x.Den.Min(d => d.Z) + 1 ? " ở chỗ thấp nhất, theo dốc mái" : "")}, không thấp hơn đáy {(_m.KienTruc.NhieuTang is { } nt && x.Tang < nt.SoTang ? "dầm phụ" : "kèo")}. Tránh máy, đường ống, đầu sprinkler khi lắp.";
+            if (cum.Khu.Any(k => k.LaThang))
+                yield return "- Đèn buồng thang gắn dưới bản chiếu nghỉ, chiếu tới phía trên" + (cum.Khu.Any(k => k.Den.Any(d => d.GanTuong)) ? $"; chỗ không có bản phía trên gắn tường cao {So(_m.QuyTacKienTruc.Tran.CaoDenTuongThang)} mm" : "") + ". Nhiều đèn cùng vị trí ở các chiếu khác nhau vẽ một ký hiệu.";
+            if (cum.Tran.Count > 0) yield return "- Cao trần tính từ mặt sàn hoàn thiện từng tầng. Miệng gió, đầu báo cháy, sprinkler theo hồ sơ hệ thống kỹ thuật, đặt vào giữa ô tấm, tránh đèn.";
         }
 
         public static string MoTa(LoaiTran l) => l switch
@@ -159,7 +185,7 @@ namespace NhaXuong.Drawing.BanVe
         private void VeTrucKichThuoc(ToBanVe to, CumTran cum, double s)
         {
             var h = cum.Hop;
-            var vp = KT.VungVanPhong is { NgoaiXuong: true } v ? v : null;
+            var vp = KT.VungVanPhong is { NgoaiXuong: true } v && cum.Xuong == null ? v : null;
             List<Truc> Loc(IEnumerable<Truc> xuong, IEnumerable<Truc>? them, double a, double b) =>
                 xuong.Concat(them ?? Enumerable.Empty<Truc>()).Where(t => t.ToaDo > a - 250 && t.ToaDo < b + 250).GroupBy(t => t.Ten).Select(g => g.First()).OrderBy(t => t.ToaDo).ToList();
             var ngang = Loc(_m.LuoiTruc.TrucNgang, vp?.TrucNgang, h.XMin, h.XMax);
@@ -232,15 +258,50 @@ namespace NhaXuong.Drawing.BanVe
             to.Them(new DuongThang(LopDen, b[1], b[3]));
         }
 
+        /// <summary>Đèn khu sản xuất kèm kích thước hàng đèn tới trục biên; đèn buồng thang.</summary>
+        private void VeKhu(ToBanVe to, KhuDenDinhVi k, bool gonThang, double s)
+        {
+            var m = k.MauDen!;
+            var viTri = k.Den.Select(d => (d.X, d.Y)).Distinct().ToList();
+            double r = Math.Max(m.Rong / 2, 1.1 * s) * 1.35;
+            var tranh = viTri.Select(d => new Hop(d.X - r, d.Y - r, d.X + r, d.Y + r)).Concat(k.Tru.Select(t => new Hop(t.X0, t.Y0, t.X1, t.Y1)))
+                .Concat(_m.Cot.Select(c => new Hop(c.X - c.KichThuocX / 2, c.Y - c.KichThuocY / 2, c.X + c.KichThuocX / 2, c.Y + c.KichThuocY / 2))).ToList();
+            var duoi = new List<string> { $"{k.Den.Count}{m.Ma}, {So(k.LuxDat)} lux" };
+            if (k.LaThang && gonThang) duoi.Clear(); // tỷ lệ nhỏ: số đèn xem bảng thống kê
+            if (!k.LaThang) duoi.Insert(0, $"treo cao {So(k.CaoTreo)}");
+            VeTen(to, k.LaThang ? k.Ma : k.Ten, duoi, k.X0, k.Y0, k.X1, k.Y1, tranh, s);
+            foreach (var (x, y) in viTri) VeDen(to, m, x, y, m.Rong, m.Dai, s);
+            if (k.LaThang) return;
+            // Hàng, cột đèn đều; đèn dời riêng để tránh cột, vách không ghi.
+            List<double> Hang(Func<(double X, double Y), double> f)
+            {
+                var g = viTri.GroupBy(f).ToList(); int max = g.Max(x => x.Count());
+                return g.Where(x => x.Count() * 2 > max).Select(x => x.Key).ToList();
+            }
+            var nen = new ChiTietWc(_m, _c, _tc, _tv);
+            void Chuoi(List<double> den, IEnumerable<Truc> truc, bool ngang, double vt, double goc)
+            {
+                var t = truc.Select(x => x.ToaDo).ToList();
+                nen.Chuoi(to, den.Append(t.Min()).Append(t.Max()).OrderBy(v => v).ToList(), ngang, vt, goc, s);
+            }
+            Chuoi(Hang(d => d.X), _m.LuoiTruc.TrucNgang, true, k.Y1 + 9 * s, k.Y1 + 3 * s);
+            Chuoi(Hang(d => d.Y), _m.LuoiTruc.TrucDoc, false, k.X1 + 9 * s, k.X1 + 3 * s);
+        }
+
         private Hop VeTen(ToBanVe to, TranDinhVi t, double s)
         {
-            string ten = t.Phong.Ten.ToUpperInvariant();
             var duoi = new List<string> { $"{TranDinhVi.KyHieu(t.Loai)}, cao {So(t.Cao)}" };
             if (t.Den.Count > 0) duoi.Add($"{t.Den.Count}{t.MauDen!.Ma}, {So(t.LuxDat)} lux");
-            double w = t.X1 - t.X0, h = t.Y1 - t.Y0;
             double rMin = t.MauDen is { Tron: true } ? 1.1 * s * 1.35 : 0;
             var den = t.Den.Select(d => new Hop(d.X - Math.Max(rMin, d.RongX / 2), d.Y - Math.Max(rMin, d.RongY / 2), d.X + Math.Max(rMin, d.RongX / 2), d.Y + Math.Max(rMin, d.RongY / 2))).ToList();
-            var tam = new Diem((t.X0 + t.X1) / 2, (t.Y0 + t.Y1) / 2);
+            return VeTen(to, t.Phong.Ten.ToUpperInvariant(), duoi, t.X0, t.Y0, t.X1, t.Y1, den, s);
+        }
+
+        /// <summary>Tên và các dòng dưới tên, đặt trong khung đã cho sao cho không đè đèn.</summary>
+        private Hop VeTen(ToBanVe to, string ten, List<string> duoi, double x0, double y0, double x1, double y1, List<Hop> den, double s)
+        {
+            double w = x1 - x0, h = y1 - y0;
+            var tam = new Diem((x0 + x1) / 2, (y0 + y1) / 2);
 
             // Thử lần lượt: chữ ngang, tên tách hai dòng, chữ dọc, gộp dòng dưới; lấy cách đầu tiên không đè đèn. Cỡ chữ thu lại nhưng in ra không nhỏ hơn 1,5 mm.
             var tenHai = TachDoi(ten); var gop = new List<string> { string.Join(", ", duoi) };
@@ -258,9 +319,9 @@ namespace NhaXuong.Drawing.BanVe
                     for (int i = 1; i < n; i++)
                         for (int j = 1; j < n; j++)
                         {
-                            var p = new Diem(t.X0 + w * i / n, t.Y0 + h * j / n);
+                            var p = new Diem(x0 + w * i / n, y0 + h * j / n);
                             var hb = new Hop(p.X - rw / 2, p.Y - rh / 2, p.X + rw / 2, p.Y + rh / 2);
-                            if (hb.XMin < t.X0 || hb.XMax > t.X1 || hb.YMin < t.Y0 || hb.YMax > t.Y1) continue;
+                            if (hb.XMin < x0 || hb.XMax > x1 || hb.YMin < y0 || hb.YMax > y1) continue;
                             double d = 1e6 * den.Count(o => o.Cat(hb)) + (p - tam).DoDai;
                             if (d < diem) { diem = d; tot = p; dong = ds; soTen = tenDong.Length; (co, buoc, bw, bh, doc) = (c, b, rw, rh, xoay); }
                         }

@@ -21,7 +21,7 @@ namespace NhaXuong.Revit
             BuiltInCategory.OST_StructuralColumns, BuiltInCategory.OST_StructuralFraming, BuiltInCategory.OST_StructuralFoundation,
             BuiltInCategory.OST_Walls, BuiltInCategory.OST_Floors, BuiltInCategory.OST_Roofs, BuiltInCategory.OST_Doors, BuiltInCategory.OST_Windows,
             BuiltInCategory.OST_Stairs, BuiltInCategory.OST_StairsRailing, BuiltInCategory.OST_PlumbingFixtures, BuiltInCategory.OST_GenericModel,
-            BuiltInCategory.OST_Rooms,
+            BuiltInCategory.OST_Rooms, BuiltInCategory.OST_Ceilings, BuiltInCategory.OST_LightingFixtures,
         };
 
         private readonly Document _doc;
