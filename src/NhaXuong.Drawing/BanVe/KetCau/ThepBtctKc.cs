@@ -273,7 +273,7 @@ namespace NhaXuong.Drawing.BanVe.KetCau
             var th = new List<string[]>();
             foreach (var d in KC.ThongKeThepHinh) th.Add(new[] { d.Nhom, d.CauKien, d.TietDien, d.SoLuong.ToString(), So(d.DaiMotCk, "0"), So(d.KgM, "0.0"), So(d.TongKg, "0") });
             th.Add(new[] { "", "TỔNG", "", "", "", "", So(KC.ThongKeThepHinh.Sum(d => d.TongKg), "0") });
-            foreach (var b in Chia(KC.TietDienDaTinh ? "THỐNG KÊ THÉP HÌNH" : "THỐNG KÊ THÉP HÌNH (SƠ BỘ)", new[] { "NHÓM", "CẤU KIỆN", "TIẾT DIỆN", "SL", "L 1 CK (mm)", "kg/m", "TỔNG (kg)" }, new double[] { 18, 52, 44, 12, 22, 16, 22 }, th, dong)) ds.Add(HinhBang(b));
+            foreach (var b in Chia(KC.TietDienDaTinh ? "THỐNG KÊ THÉP HÌNH" : "THỐNG KÊ THÉP HÌNH (SƠ BỘ)", new[] { "NHÓM", "CẤU KIỆN", "TIẾT DIỆN", "SL", "L 1 CK (mm)", "kg/m", "TỔNG (kg)" }, new double[] { Core.SongNgu.NgonNgu.DangDung == Core.SongNgu.NgonNguDich.Khong ? 18 : 32, 52, 44, 12, 22, 16, 22 }, th, dong)) ds.Add(HinhBang(b));
             // Bu lông toàn công trình (bóc khối lượng) — cùng quy tắc với bảng bu lông từng tờ
             var tk = new HinhHocKhungKc(_m).ThongKeBuLong();
             if (tk.Count > 0)
@@ -282,7 +282,10 @@ namespace NhaXuong.Drawing.BanVe.KetCau
                 foreach (var d in tk) bl.Add(new[] { d.HangMuc, d.BuLong, d.SoLuong.ToString(), d.CapBen, d.DienGiai });
                 foreach (var g in tk.GroupBy(d => (d.BuLong, d.CapBen)).OrderBy(g => g.Key.BuLong))
                     bl.Add(new[] { "TỔNG THEO LOẠI", g.Key.BuLong, g.Sum(d => d.SoLuong).ToString(), g.Key.CapBen, "bộ = bu lông + đai ốc + 2 long đen" });
-                ds.Add(HinhBang(Bang("THỐNG KÊ BU LÔNG TOÀN CÔNG TRÌNH", new double[] { 50, 30, 16, 34, 64 }, new[] { false, true, true, true, false }, bl, hHang: 5.5)));
+                // Song ngữ: bảng cao gấp đôi thì tách đôi để vừa tờ.
+                int moi = Core.SongNgu.NgonNgu.DangDung == Core.SongNgu.NgonNguDich.Khong ? bl.Count : Math.Max(10, dong / 2), so = (bl.Count - 1 + moi - 1) / moi;
+                for (int i = 0; i < so; i++)
+                    ds.Add(HinhBang(Bang("THỐNG KÊ BU LÔNG TOÀN CÔNG TRÌNH" + (so > 1 ? $" ({i + 1}/{so})" : ""), new double[] { 50, 30, 16, 34, 64 }, new[] { false, true, true, true, false }, bl.Take(1).Concat(bl.Skip(1 + i * moi).Take(moi)).ToList(), hHang: 5.5)));
             }
         }
 

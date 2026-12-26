@@ -318,7 +318,7 @@ namespace NhaXuong.DuToan.MoHinh.TienDo
             ws.Columns(cotNguoi, cotGang).Hide();
             Ct(ws, 5, 3, $"MAX({P(7)})", kq.HoanThanh);
             Ct(ws, 6, 3, "C5-C4+1", kq.SoNgayLich);
-            ws.Cell(6, 3).Style.NumberFormat.SetFormat($"0\" {SongNguTienDo.MotDong("ngày")}\"").Font.SetBold().Alignment.SetHorizontal(XLAlignmentHorizontalValues.Center);
+            ws.Cell(6, 3).Style.NumberFormat.SetFormat($"0\" {SongNguTienDo.DonVi("ngày", "天", "days", "일")}\"").Font.SetBold().Alignment.SetHorizontal(XLAlignmentHorizontalValues.Center);
 
             var dauTuan = kq.KhoiCong.AddDays(-(((int)kq.KhoiCong.DayOfWeek + 6) % 7));
             DateTime Dau(int t) => dauTuan.AddDays(t * 7);
@@ -343,6 +343,7 @@ namespace NhaXuong.DuToan.MoHinh.TienDo
                 ws.Range(7, c, cuoi + 14, c).Style.Border.SetLeftBorder(XLBorderStyleValues.Thin).Border.SetLeftBorderColor(Vien);
             }
             ws.Range(dongThang, CotDau, 6, cotCuoi).Style.Font.SetBold().Font.SetFontColor(NenTieuDe).Font.SetFontSize(10);
+            if (SongNguTienDo.Co) ws.Range(6, CotDau, 6, cotCuoi).Style.Font.SetFontName(Core.SongNgu.NgonNgu.PhongChu(Core.SongNgu.NgonNgu.DangDung)).Font.SetFontSize(9);
             KieuDau(ws.Range(7, 1, 8, 9));
             KieuDau(ws.Range(7, CotDau, 7, cotCuoi));
             ws.Range(7, CotDau, 7, cotCuoi).Style.Font.SetFontSize(8).Alignment.SetWrapText(false);
@@ -369,7 +370,7 @@ namespace NhaXuong.DuToan.MoHinh.TienDo
             }
             ws.Range(dn, CotDau, dn, cotCuoi).Style.NumberFormat.SetFormat(";;;");
             Ct(ws, 4, 7, $"MAX({Cot(CotDau)}{dn}:{Cot(cotCuoi)}{dn})", nguoi.Max());
-            ws.Cell(4, 7).Style.NumberFormat.SetFormat($"0\" {SongNguTienDo.MotDong("người")}\"").Font.SetBold();
+            ws.Cell(4, 7).Style.NumberFormat.SetFormat($"0\" {SongNguTienDo.DonVi("người", "人", "persons", "명")}\"").Font.SetBold();
             ws.Cell(5, 5).Value = "Thanh đỏ: việc găng, chậm một ngày là cả công trình chậm. Thanh xanh: việc còn ngày dự trữ. Nền xám: ngày nghỉ.";
             ws.Cell(5, 5).Style.Font.SetItalic();
             GopDich(ws, 5, 5, 9, 6);
@@ -404,7 +405,7 @@ namespace NhaXuong.DuToan.MoHinh.TienDo
             ws.Range(DongDau, 6, cuoi, 7).Style.DateFormat.SetFormat("dd/MM/yyyy");
             foreach (int c in new[] { 1, 3, 5, 6, 7, 8 }) ws.Range(DongDau, c, cuoi, c).Style.Alignment.SetHorizontal(XLAlignmentHorizontalValues.Center);
             ws.Range(DongDau, 9, cuoi, 9).Style.Alignment.SetWrapText().Font.SetFontSize(9);
-            double[] w = { 5, 50, 12, 11, 8, 12, 12, 9, 40 };
+            double[] w = { 5, 50, SongNguTienDo.Co ? 17 : 12, 11, 8, 12, 12, 9, 40 };
             for (int i = 0; i < w.Length; i++) ws.Column(i + 1).Width = w[i];
             ws.Columns(CotDau, cotCuoi).Width = 0.9;
             foreach (int d in dong.Values) ws.Row(d).Height = ws.Cell(d, 9).GetString().Length > 48 ? 26 : 18;

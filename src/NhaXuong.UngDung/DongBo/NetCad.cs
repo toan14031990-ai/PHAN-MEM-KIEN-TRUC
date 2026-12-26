@@ -177,6 +177,7 @@ namespace NhaXuong.UngDung.DongBo
 
         private static NetCad? Doi(Entity e)
         {
+            if (e.Layer?.Name is { } tenLop && NhaXuong.Drawing.BoCuc.ChuDich.LaLopDich(tenLop)) return null; // bản dịch của bộ song ngữ
             if (e is Hatch && MauMatNgoai.LaLopNen(e.Layer?.Name)) return null; // nền màu không phải nét người dùng sửa
             var n = DoiMot(e);
             if (n == null || n.D.Count == 0 || n.D.Any(p => double.IsNaN(p.X) || double.IsNaN(p.Y) || Math.Abs(p.X) > 1e12 || Math.Abs(p.Y) > 1e12)) return null;

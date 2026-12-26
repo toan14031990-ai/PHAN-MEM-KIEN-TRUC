@@ -30,7 +30,8 @@ namespace NhaXuong.Drawing.HoSo
             var kq = new KetQua();
             if (n == NgonNguDich.Khong) return kq;
             double coMin = CoNhoNhat * (c.KhoGon.TryGetValue(bo.KhoGiay, out var gon) ? Math.Min(gon.Chu, c.KhungTen.CoChuNhoNhat) : c.KhungTen.CoChuNhoNhat);
-            var khung = new Hop(c.Le.Trai, c.Le.Duoi, bo.Rong - c.Le.Phai, bo.Cao - c.Le.Tren);
+            double k0 = c.HeSoGiay; // lề của chuẩn khổ gọn tính theo mm trình bày, tờ thì đã về mm giấy thật
+            var khung = new Hop(c.Le.Trai * k0, c.Le.Duoi * k0, bo.Rong - c.Le.Phai * k0, bo.Cao - c.Le.Tren * k0);
             foreach (var nhom in bo.To.SelectMany(t => t.KhungNhin.Select(k => (To: t, K: k))).GroupBy(x => x.K.Nguon))
             {
                 var vat = new VatCan(); vat.Nap(nhom.Key, c, p => p);

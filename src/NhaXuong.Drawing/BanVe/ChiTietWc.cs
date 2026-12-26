@@ -89,30 +89,8 @@ namespace NhaXuong.Drawing.BanVe
         {
             var vua = _tc.VuaKhungNhin ?? ((_, _) => true);
             var h = cum.Hop;
-            int s = _c.Quy(100);
-            foreach (var t in new[] { _c.Quy(50), _c.Quy(100) })
-                if (vua(h.Rong / t + 2 * LeKt, h.Cao / t + 2 * LeKt + DayTen + DuoiHinh)) { s = t; break; }
-            double rong = h.Rong / s + 2 * LeKt, cao = h.Cao / s + 2 * LeKt + DayTen + DuoiHinh;
-            string ten = TenHinh(cum, stt);
-            var to = new ToBanVe
-            {
-                Ten = ten, KhoGiay = _tc.KhoGiay, TyLe = s, RongGiay = rong, CaoGiay = cao, HeSoGiay = _c.HeSoGiay,
-                GocGiay = new Diem(h.XMin - LeKt * s, h.YMin - (LeKt + DayTen + DuoiHinh) * s),
-            };
-            var g = new ToGiay(to, _c);
-            int tang = cum.Tang[0]; to.LaMatBang(tang);
+            int tang = cum.Tang[0];
             bool Trong(Diem2 p) => p.X >= h.XMin - 1 && p.X <= h.XMax + 1 && p.Y >= h.YMin - 1 && p.Y <= h.YMax + 1;
-
-            var maCua = VeTuongCua(to, h, tang);
-            HinhThietBiVs.Ve(to, KT, tang, Trong);
-            VeOngKyThuat(to, KT.TuongTang(tang).Where(w => w.LaHopKyThuat && w.Ngang && Trong(w.Dau)), h);
-            VeTenPhong(to, cum, s, maCua);
-            VeKichThuoc(to, cum, tang, s);
-
-            // Tên hình + ghi chú
-            double co = _c.CoChu.TenBanVe, xm = rong / 2, yt = DayTen + 28;
-            g.TenHinh(ten, "TỶ LỆ 1:" + to.TyLeIn, xm, yt, co, _c.CoChu.TyLe, MatBangCoSo.NhomTieuDeHinh);
-            to.ViTriTieuDe = new Diem(xm, yt);
             bool motDay = cum.Phong.Any(p => p.ThietBiWc is { Mau: MauVeSinh.MotDay });
             var ghiChu = new[]
             {
@@ -134,8 +112,36 @@ namespace NhaXuong.Drawing.BanVe
                 KT.Cua.FirstOrDefault(c => c.Nguon.EndsWith("(ô thoáng)", StringComparison.Ordinal) && c.Tang == tang && Trong(c.Tam)) is { } ot ? $"- {(ot.Loai == LoaiCua.CuaSo ? "Cửa sổ" : "Ô thoáng")} {ot.Ma} trên tường ngoài: {(ot.Loai == LoaiCua.CuaSo ? "kính dán film mờ" : "chớp")} {ot.Rong:0} × {ot.Cao:0} mm, bậu cao {ot.CaoDoBau:0} mm." : "",
                 "- Ốp gạch tường WC cao 2700 mm; kích thước thiết bị lấy theo catalogue nhà cung cấp được duyệt.",
             };
-            double yg = DayTen - 2;
-            foreach (var d in ghiChu.Where(d => d != "")) { g.Chu(d, 2, yg, _c.CoChu.GhiChu, CanLe.TraiTren, d.StartsWith("GHI") ? "NX_TIEUDE" : "NX_CHU", VaiTroChu.Thuong, "KT-CHU"); yg -= _c.CoChu.GhiChu * DoDacChu.BuocDongBang; }
+            // Song ngữ: bản dịch nằm ngay dưới từng ghi chú, phần chân tờ cao thêm bấy nhiêu.
+            var dongGhiChu = new List<string>();
+            double rongGhiChu = ghiChu.Max(d => DoDacChu.ChieuRong(d, _c.CoChu.GhiChu));
+            foreach (var d in ghiChu.Where(d => d != "")) dongGhiChu.AddRange(ToGiay.KemDich(d, new List<string> { d }, rongGhiChu, _c.CoChu.GhiChu));
+            double dayTen = DayTen + (dongGhiChu.Count - ghiChu.Count(d => d != "")) * _c.CoChu.GhiChu * DoDacChu.BuocDongBang;
+            int s = _c.Quy(100);
+            foreach (var t in new[] { _c.Quy(50), _c.Quy(100) })
+                if (vua(h.Rong / t + 2 * LeKt, h.Cao / t + 2 * LeKt + dayTen + DuoiHinh)) { s = t; break; }
+            double rong = h.Rong / s + 2 * LeKt, cao = h.Cao / s + 2 * LeKt + dayTen + DuoiHinh;
+            string ten = TenHinh(cum, stt);
+            var to = new ToBanVe
+            {
+                Ten = ten, KhoGiay = _tc.KhoGiay, TyLe = s, RongGiay = rong, CaoGiay = cao, HeSoGiay = _c.HeSoGiay,
+                GocGiay = new Diem(h.XMin - LeKt * s, h.YMin - (LeKt + dayTen + DuoiHinh) * s),
+            };
+            var g = new ToGiay(to, _c);
+            to.LaMatBang(tang);
+
+            var maCua = VeTuongCua(to, h, tang);
+            HinhThietBiVs.Ve(to, KT, tang, Trong);
+            VeOngKyThuat(to, KT.TuongTang(tang).Where(w => w.LaHopKyThuat && w.Ngang && Trong(w.Dau)), h);
+            VeTenPhong(to, cum, s, maCua);
+            VeKichThuoc(to, cum, tang, s);
+
+            // Tên hình + ghi chú
+            double co = _c.CoChu.TenBanVe, xm = rong / 2, yt = dayTen + 28;
+            g.TenHinh(ten, "TỶ LỆ 1:" + to.TyLeIn, xm, yt, co, _c.CoChu.TyLe, MatBangCoSo.NhomTieuDeHinh);
+            to.ViTriTieuDe = new Diem(xm, yt);
+            double yg = dayTen - 2;
+            foreach (var d in dongGhiChu) { g.Chu(d, 2, yg, _c.CoChu.GhiChu, CanLe.TraiTren, d.StartsWith("GHI") ? "NX_TIEUDE" : "NX_CHU", VaiTroChu.Thuong, "KT-CHU"); yg -= _c.CoChu.GhiChu * DoDacChu.BuocDongBang; }
             PhamViNoiDung.ThuGon(to);
             return to;
         }

@@ -29,6 +29,12 @@ namespace NhaXuong.DuToan.MoHinh.TienDo
         /// <summary>"Việt" rồi "dịch" ở dòng dưới.</summary>
         public static string HaiDong(string s, ICollection<string>? thieu = null) => Dich(s, thieu) is { } d ? s + "\n" + d : s;
 
+        /// <summary>Đơn vị sau con số: "ngày / 天".</summary>
+        public static string DonVi(string viet, string trung, string anh, string han) => NgonNgu.DangDung switch
+        {
+            NgonNguDich.Trung => viet + " / " + trung, NgonNguDich.Anh => viet + " / " + anh, NgonNguDich.Han => viet + " / " + han, _ => viet,
+        };
+
         public static string Thang(DateTime d) => NgonNgu.DangDung switch
         {
             NgonNguDich.Trung => $"{d.Year}年{d.Month}月",
@@ -50,7 +56,7 @@ namespace NhaXuong.DuToan.MoHinh.TienDo
             var hang = new Dictionary<int, double>();
             foreach (var o in ws.CellsUsed(XLCellsUsedOptions.Contents).ToList())
             {
-                if (o.HasFormula || o.DataType != XLDataType.Text) continue;
+                if (o.HasFormula || o.DataType != XLDataType.Text || o.WorksheetColumn().IsHidden) continue;
                 string s = o.GetString();
                 var d = Dich(s, thieu);
                 var f = o.Style.Font;

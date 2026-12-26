@@ -55,6 +55,8 @@ namespace NhaXuong.TrichChiTiet
         public string? Ngay { get; set; }
         public string? TepChuan { get; set; }
         public string? TepThuVienCua { get; set; }
+        /// <summary>Thứ tiếng ghi kèm của bộ bản vẽ, tờ chi tiết trích thêm dùng cùng thứ tiếng.</summary>
+        public Core.SongNgu.NgonNguDich SongNgu { get; set; }
         /// <summary>Số chi tiết lớn nhất đã dùng.</summary>
         public int SoDaDung { get; set; }
         public List<HinhDaVe> Hinh { get; set; } = new();

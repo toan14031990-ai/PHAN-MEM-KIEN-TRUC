@@ -3,6 +3,7 @@ using System.Drawing;
 using System.IO;
 using System.Linq;
 using System.Windows.Forms;
+using NhaXuong.Core.SongNgu;
 using NhaXuong.Drawing.BanVe;
 using NhaXuong.Drawing.CauHinh;
 using NhaXuong.DuToan.MoHinh.TienDo;
@@ -26,7 +27,7 @@ namespace NhaXuong.GiaoDien
             ValidateChildren();
             KiemTraVaXemTruoc();
             if (KetQuaKiemTra?.ThanhCong != true) { MessageBox.Show(this, "Dữ liệu còn lỗi, hãy sửa trước khi lập tiến độ.", Text, MessageBoxButtons.OK, MessageBoxIcon.Warning); return; }
-            using var hoi = new HopThoaiTienDo();
+            using var hoi = new HopThoaiTienDo(TuyChon.SongNgu);
             if (hoi.ShowDialog(this) != DialogResult.OK) return;
             string goiY = PhuongAn.DuongDanTep != null ? Path.GetFileNameWithoutExtension(PhuongAn.DuongDanTep) : PhuongAn.CongTrinh.ThongTin.MaHoSo is { Length: > 0 } m ? m : "nha_xuong";
             using var d = new SaveFileDialog { Filter = "Excel (*.xlsx)|*.xlsx", FileName = goiY + "_TIEN-DO.xlsx", Title = "Lưu tiến độ thi công (Excel và Project)" };
@@ -35,7 +36,7 @@ namespace NhaXuong.GiaoDien
             try
             {
                 Cursor = Cursors.WaitCursor;
-                kq = XuatTienDoRa(d.FileName, hoi.KhoiCong, hoi.LamChuNhat);
+                kq = XuatTienDoRa(d.FileName, hoi.KhoiCong, hoi.LamChuNhat, hoi.SongNgu);
             }
             catch (Exception ex) when (ex is IOException or InvalidDataException or UnauthorizedAccessException or ArgumentException or FormatException)
             {
@@ -52,9 +53,11 @@ namespace NhaXuong.GiaoDien
         }
 
         /// <summary>Ghi tiến độ thi công của phương án đang nhập (đã kiểm tra không lỗi) ra Excel và Microsoft Project.</summary>
-        public KetQuaXuatTienDo XuatTienDoRa(string tepXlsx, DateTime khoiCong, bool lamChuNhat = false)
+        public KetQuaXuatTienDo XuatTienDoRa(string tepXlsx, DateTime khoiCong, bool lamChuNhat = false, NgonNguDich songNgu = NgonNguDich.Khong)
         {
-            return XuatTienDo.Xuat(KetQuaKiemTra!.MoHinh!, tepXlsx, TuyChonTienDo(khoiCong, lamChuNhat, ChuanDangChon()));
+            var tc = TuyChonTienDo(khoiCong, lamChuNhat, ChuanDangChon());
+            tc.SongNgu = songNgu;
+            return XuatTienDo.Xuat(KetQuaKiemTra!.MoHinh!, tepXlsx, tc);
         }
 
         private ChuanBanVe ChuanDangChon() => _tepChuan.Text.Trim() is { Length: > 0 } t ? ChuanBanVe.DocTep(t) : ChuanBanVe.MacDinh();
@@ -77,12 +80,15 @@ namespace NhaXuong.GiaoDien
         private readonly CheckBox _excel = new() { Text = "Mở Excel sau khi xuất", AutoSize = true, Checked = true };
         private readonly CheckBox _project = new() { Text = "Mở Microsoft Project sau khi xuất", AutoSize = true };
 
+        private readonly ComboBox _ngonNgu;
+
+        public NgonNguDich SongNgu => ChonNgonNgu.Chon(_ngonNgu);
         public DateTime KhoiCong => _ngay.Value.Date;
         public bool LamChuNhat => _chuNhat.Checked;
         public bool MoExcel => _excel.Checked;
         public bool MoProject => _project.Checked;
 
-        public HopThoaiTienDo()
+        public HopThoaiTienDo(NgonNguDich songNgu = NgonNguDich.Khong)
         {
             Text = "Tiến độ thi công";
             Font = KieuDang.Phong(9.5f);
@@ -93,20 +99,22 @@ namespace NhaXuong.GiaoDien
             ShowInTaskbar = false;
             StartPosition = FormStartPosition.CenterParent;
             AutoScaleMode = AutoScaleMode.Dpi;
-            ClientSize = new Size(430, 262);
+            ClientSize = new Size(430, 296);
             _ngay.Value = XuatTienDo.KhoiCongMacDinh(DateTime.Today);
             _ngay.Location = new Point(150, 20);
-            _chuNhat.Location = new Point(22, 58);
-            _excel.Location = new Point(22, 86);
-            _project.Location = new Point(22, 114);
+            _ngonNgu = ChonNgonNgu.Tao(songNgu);
+            _ngonNgu.Location = new Point(150, 54);
+            _chuNhat.Location = new Point(22, 92);
+            _excel.Location = new Point(22, 120);
+            _project.Location = new Point(22, 148);
             var ghiChu = new Label
             {
                 Text = "Số tổ, số người, số máy là giả thiết ban đầu. Sửa ở trang \"To doi, nang suat\" trong Excel thì cả tiến độ tự tính lại.",
-                ForeColor = KieuDang.ChuPhu, Bounds = new Rectangle(22, 148, 390, 44),
+                ForeColor = KieuDang.ChuPhu, Bounds = new Rectangle(22, 182, 390, 44),
             };
-            var xuat = new NutBo("Xuất Excel và Project…", true) { DialogResult = DialogResult.OK, Location = new Point(22, 206) };
-            var huy = new NutBo("Huỷ") { DialogResult = DialogResult.Cancel, Location = new Point(230, 206) };
-            Controls.AddRange(new Control[] { new Label { Text = "Ngày khởi công", AutoSize = true, Location = new Point(22, 24) }, _ngay, _chuNhat, _excel, _project, ghiChu, xuat, huy });
+            var xuat = new NutBo("Xuất Excel và Project…", true) { DialogResult = DialogResult.OK, Location = new Point(22, 240) };
+            var huy = new NutBo("Huỷ") { DialogResult = DialogResult.Cancel, Location = new Point(230, 240) };
+            Controls.AddRange(new Control[] { new Label { Text = "Ngày khởi công", AutoSize = true, Location = new Point(22, 24) }, _ngay, new Label { Text = "Ngôn ngữ", AutoSize = true, Location = new Point(22, 58) }, _ngonNgu, _chuNhat, _excel, _project, ghiChu, xuat, huy });
             AcceptButton = xuat;
             CancelButton = huy;
         }

@@ -72,7 +72,7 @@ namespace NhaXuong.Core.SongNgu
         /// <summary>Ký hiệu cấu kiện, viết tắt giữ nguyên ở mọi thứ tiếng.</summary>
         private static readonly HashSet<string> VietTat = new(StringComparer.Ordinal)
         {
-            "TCVN", "QCVN", "BXD", "JIS", "AWS", "ISO", "PHC", "SPT", "DC", "DP", "DM", "DD", "DS", "DCT", "GM", "GC", "TC", "XG", "XGT", "XGN", "CC", "CN", "CD", "CR", "ST", "PL", "BM", "DGM", "SH", "NX", "KC", "KT", "TN", "MB", "EI", "REI", "Lk", "Hk", "Rb", "Rbt", "Eb", "Rs", "Pmax", "Dmax", "Pmin", "hf", "Ix", "Iy", "Bx", "By", "Mx", "My", "SLOPE", "SĐT:", "SĐT", "NT", "CTR", "CTH", "LV", "CS", "CT", "CB", "CCT", "AASHTO", "ASTM", "HRB", "UTM", "VN", "ΣL", "γf", "tw", "tf", "fy", "hb", "max", "Wk/c", "KG",
+            "TCVN", "QCVN", "BXD", "JIS", "AWS", "ISO", "PHC", "SPT", "DC", "DP", "DM", "DD", "DS", "DCT", "GM", "GC", "TC", "XG", "XGT", "XGN", "CC", "CN", "CD", "CR", "ST", "PL", "BM", "DGM", "DPN", "GNG", "SH", "NX", "KC", "KT", "TN", "MB", "EI", "REI", "Lk", "Hk", "Rb", "Rbt", "Eb", "Rs", "Pmax", "Dmax", "Pmin", "hf", "Ix", "Iy", "Bx", "By", "Mx", "My", "SLOPE", "SĐT:", "SĐT", "NT", "CTR", "CTH", "LV", "CS", "CT", "CB", "CCT", "AASHTO", "ASTM", "HRB", "UTM", "VN", "ΣL", "γf", "tw", "tf", "fy", "hb", "max", "Wk/c", "KG",
         };
 
         private static bool LaMa(string t)
@@ -165,7 +165,7 @@ namespace NhaXuong.Core.SongNgu
             string khoa = Khoa(khuon);
             // Dấu câu cuối tách riêng, ghép lại sau.
             string duoi = Regex.Match(khuon, @"[.:;,\s]*$").Value.Trim();
-            if (_muc.TryGetValue(khoa, out var d) && d[n] != "") return Ghep(d[n], ma, s, n) + DuoiCau(duoi, n);
+            if (_muc.TryGetValue(khoa, out var d) && d[n] != "") return NoiDuoi(Ghep(d[n], ma, s, n), DuoiCau(duoi, n));
             foreach (var (mau, dich, _) in _mau)
             {
                 if (dich[n] == "") continue;
@@ -193,7 +193,7 @@ namespace NhaXuong.Core.SongNgu
                 }
                 var maNgoai = ma.Where((_, i) => !trong.Contains(i)).ToList();
                 _ = dem;
-                return Regex.Replace(Ghep(dich[n], maNgoai, s, n), @"\{(\d)\}", x => gt.TryGetValue(x.Groups[1].Value[0] - '0', out var v) ? v : "") + DuoiCau(duoi, n);
+                return NoiDuoi(Regex.Replace(Ghep(dich[n], maNgoai, s, n), @"\{(\d)\}", x => gt.TryGetValue(x.Groups[1].Value[0] - '0', out var v) ? v : ""), DuoiCau(duoi, n));
             }
             // Gạch đầu dòng, số thứ tự, bóng ghi chú.
             var dau = Regex.Match(s, @"^(?:[-–•*]\s+|\(?\d+(?:\.\d+)*[.)]\s+|\(\d+\)\s*)");
@@ -250,6 +250,8 @@ namespace NhaXuong.Core.SongNgu
         }
 
         private static string DauCau(string t, int n) => n != 0 ? t : t switch { ". " => "。", "; " => "；", ": " => "：", ", " => "，", _ => t };
+        /// <summary>Bản dịch soạn cả câu có thể đã có sẵn dấu cuối: không ghi hai lần.</summary>
+        private static string NoiDuoi(string s, string duoi) => duoi != "" && s.EndsWith(duoi, StringComparison.Ordinal) ? s : s + duoi;
         private static string DuoiCau(string d, int n) => n != 0 ? d : d switch { "." => "。", ";" => "；", ":" => "：", "," => "，", _ => d };
 
         /// <summary>Điền mã vào bản dịch, chỉnh hoa thường theo câu gốc.</summary>

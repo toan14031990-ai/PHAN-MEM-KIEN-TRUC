@@ -100,7 +100,7 @@ namespace NhaXuong.DuToan.MoHinh.ThuyetMinh
             t.Bang(new[] { "Giai đoạn", "Bắt đầu", "Kết thúc", "Số ngày làm việc" }, hang, "TIẾN ĐỘ THEO GIAI ĐOẠN", new double[] { 44, 18, 18, 20 });
             t.Doan("Các giai đoạn gối đầu nhau nên tổng số ngày của bảng lớn hơn thời gian thi công chung.");
             t.Muc(2, "4.2. Tiến độ từng công việc");
-            t.Bang(new[] { "STT", "Công việc", "Bắt đầu", "Kết thúc", "Ngày", "Người", "Găng" },
+            t.Bang(new[] { "STT", "Công việc", "Bắt đầu", "Kết thúc", "Số ngày", "Người", "Găng" },
                 td.CongViec.Select(v => new[] { v.Stt.ToString(), v.Ten, Ngay(v.NgayBatDau), Ngay(v.NgayKetThuc), v.SoNgay.ToString(), v.Nguoi.ToString(), v.Gang ? "x" : "" }).ToList(), "BẢNG TIẾN ĐỘ", new double[] { 6, 45, 14, 14, 7, 7, 7 });
             t.Doan("Việc có dấu x nằm trên đường găng: chậm một ngày thì cả công trình chậm một ngày. Chỉ huy trưởng ưu tiên người, máy, vật tư cho các việc này.");
             foreach (var c in td.CanhBao) t.Doan("– " + c);

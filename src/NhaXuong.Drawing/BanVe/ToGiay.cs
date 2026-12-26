@@ -506,7 +506,7 @@ namespace NhaXuong.Drawing.BanVe
         /// <summary>Ngắt dòng vừa bề rộng. Đang xuất song ngữ thì các dòng dịch nối tiếp ngay sau dòng tiếng Việt (<see cref="DoanNgat.BanDich"/>), nên bảng, ghi chú tự chừa đủ chỗ.</summary>
         public static List<string> NgatDong(string s, double rongToiDa, double cao, bool dam) => KemDich(s, NgatViet(s, rongToiDa, cao, dam), rongToiDa, cao);
 
-        private static List<string> KemDich(string s, List<string> dong, double rong, double cao) =>
+        internal static List<string> KemDich(string s, List<string> dong, double rong, double cao) =>
             ChuDich.Ngat(s, rong, cao, Core.SongNgu.NgonNgu.DangDung) is var (dich, tyLe) ? DoanNgat.Nho(s, dong, dich, tyLe) : DoanNgat.Nho(s, dong);
 
         private static List<string> NgatViet(string s, double rongToiDa, double cao, bool dam)

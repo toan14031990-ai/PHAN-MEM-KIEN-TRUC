@@ -4,6 +4,7 @@ using System.Drawing;
 using System.IO;
 using System.Linq;
 using System.Windows.Forms;
+using NhaXuong.Core.SongNgu;
 using NhaXuong.Core.ThuyetMinh;
 using NhaXuong.DuToan.MoHinh.TienDo;
 using NhaXuong.UngDung;
@@ -26,7 +27,7 @@ namespace NhaXuong.GiaoDien
             ValidateChildren();
             KiemTraVaXemTruoc();
             if (KetQuaKiemTra?.ThanhCong != true) { MessageBox.Show(this, "Dữ liệu còn lỗi, hãy sửa trước khi xuất thuyết minh.", Text, MessageBoxButtons.OK, MessageBoxIcon.Warning); return; }
-            using var hoi = new HopThoaiThuyetMinh();
+            using var hoi = new HopThoaiThuyetMinh(TuyChon.SongNgu);
             if (hoi.ShowDialog(this) != DialogResult.OK) return;
             string goiY = PhuongAn.DuongDanTep != null ? Path.GetFileNameWithoutExtension(PhuongAn.DuongDanTep) : PhuongAn.CongTrinh.ThongTin.MaHoSo is { Length: > 0 } m ? m : "nha_xuong";
             // Tên người dùng gõ là tên gốc; mỗi tập thêm phần tên riêng và đuôi .docx, .pdf nên hộp lưu không tự hỏi ghi đè được.
@@ -75,7 +76,9 @@ namespace NhaXuong.GiaoDien
         private readonly DateTimePicker _ngay = new() { Format = DateTimePickerFormat.Custom, CustomFormat = "dd/MM/yyyy", Width = 140 };
         private readonly CheckBox _chuNhat = new() { Text = "Làm cả chủ nhật", AutoSize = true };
         private readonly CheckBox _mo = new() { Text = "Mở thư mục sau khi xuất", AutoSize = true, Checked = true };
-        private readonly NutBo _xuat = new("Xuất thuyết minh…", true) { DialogResult = DialogResult.OK, Location = new Point(22, 336) };
+        private readonly NutBo _xuat = new("Xuất thuyết minh…", true) { DialogResult = DialogResult.OK, Location = new Point(22, 370) };
+
+        private readonly ComboBox _ngonNgu;
 
         public bool MoThuMuc => _mo.Checked;
 
@@ -83,14 +86,14 @@ namespace NhaXuong.GiaoDien
         {
             var tc = new TuyChonThuyetMinh
             {
-                Word = _word.Checked, Pdf = _pdf.Checked, KhoiCong = _ngay.Value.Date, LamChuNhat = _chuNhat.Checked,
+                Word = _word.Checked, Pdf = _pdf.Checked, KhoiCong = _ngay.Value.Date, LamChuNhat = _chuNhat.Checked, SongNgu = ChonNgonNgu.Chon(_ngonNgu),
                 Ngay = DateTime.Today.ToString("dd/MM/yyyy", System.Globalization.CultureInfo.InvariantCulture),
             };
             foreach (var (o, p) in new[] { (_kienTruc, PhanThuyetMinh.KienTruc), (_ketCau, PhanThuyetMinh.KetCau), (_thiCong, PhanThuyetMinh.ThiCong) }) if (o.Checked) tc.Phan.Add(p);
             return tc;
         }
 
-        public HopThoaiThuyetMinh()
+        public HopThoaiThuyetMinh(NgonNguDich songNgu = NgonNguDich.Khong)
         {
             Text = "Xuất thuyết minh";
             Font = KieuDang.Phong(9.5f);
@@ -101,27 +104,30 @@ namespace NhaXuong.GiaoDien
             ShowInTaskbar = false;
             StartPosition = FormStartPosition.CenterParent;
             AutoScaleMode = AutoScaleMode.Dpi;
-            ClientSize = new Size(470, 388);
+            ClientSize = new Size(470, 422);
             _ngay.Value = XuatTienDo.KhoiCongMacDinh(DateTime.Today);
             _kienTruc.Location = new Point(22, 44);
             _ketCau.Location = new Point(22, 70);
             _thiCong.Location = new Point(22, 96);
             _word.Location = new Point(22, 156);
             _pdf.Location = new Point(160, 156);
-            _ngay.Location = new Point(150, 192);
-            _chuNhat.Location = new Point(310, 194);
-            _mo.Location = new Point(22, 228);
+            _ngay.Location = new Point(150, 226);
+            _chuNhat.Location = new Point(310, 228);
+            _mo.Location = new Point(22, 262);
+            _ngonNgu = ChonNgonNgu.Tao(songNgu);
+            _ngonNgu.Location = new Point(150, 188);
             var ghiChu = new Label
             {
                 Text = "Kết cấu tính theo địa chất và thông số đã nhập. Ngày, máy, nhân công của biện pháp thi công lấy từ phần tiến độ với ngày khởi công ở trên. Kỹ sư kiểm tra và ký trước khi phát hành.",
-                ForeColor = KieuDang.ChuPhu, Bounds = new Rectangle(22, 260, 426, 62),
+                ForeColor = KieuDang.ChuPhu, Bounds = new Rectangle(22, 294, 426, 62),
             };
-            var huy = new NutBo("Huỷ") { DialogResult = DialogResult.Cancel, Location = new Point(230, 336) };
+            var huy = new NutBo("Huỷ") { DialogResult = DialogResult.Cancel, Location = new Point(230, 370) };
             Controls.AddRange(new Control[]
             {
                 new Label { Text = "Chọn tập cần xuất", AutoSize = true, Location = new Point(22, 18), Font = KieuDang.Phong(9.5f, true) }, _kienTruc, _ketCau, _thiCong,
                 new Label { Text = "Loại tệp", AutoSize = true, Location = new Point(22, 130), Font = KieuDang.Phong(9.5f, true) }, _word, _pdf,
-                new Label { Text = "Ngày khởi công", AutoSize = true, Location = new Point(22, 196) }, _ngay, _chuNhat, _mo, ghiChu, _xuat, huy,
+                new Label { Text = "Ngôn ngữ", AutoSize = true, Location = new Point(22, 192) }, _ngonNgu,
+                new Label { Text = "Ngày khởi công", AutoSize = true, Location = new Point(22, 230) }, _ngay, _chuNhat, _mo, ghiChu, _xuat, huy,
             });
             foreach (var o in new[] { _kienTruc, _ketCau, _thiCong, _word, _pdf }) o.CheckedChanged += (_, _) => CapNhat();
             AcceptButton = _xuat;

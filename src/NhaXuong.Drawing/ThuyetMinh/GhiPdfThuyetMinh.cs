@@ -222,11 +222,12 @@ namespace NhaXuong.Drawing.ThuyetMinh
         private static void VeBia(BoVe b, TaiLieu t)
         {
             b.G.DrawRectangle(new XPen(XColors.Black, 1.2), Trai - 8 * Mm, Tren - 6 * Mm, b.Rong + 16 * Mm, CaoA4 - Tren - Duoi + 12 * Mm);
-            b.Y = Tren + 55 * Mm;
+            bool haiThu = Core.SongNgu.NgonNgu.DangDung != Core.SongNgu.NgonNguDich.Khong; // bìa song ngữ gấp đôi số dòng nên dồn lên
+            b.Y = Tren + (haiThu ? 34 : 55) * Mm;
             b.Chu(t.TieuDe, b.F(20, true), Trai, b.Rong, giua: true);
             b.Y += 4;
             if (!string.IsNullOrEmpty(t.PhuDe)) b.Chu(t.PhuDe, b.F(12, false, true), Trai, b.Rong, giua: true);
-            b.Y += 18 * Mm;
+            b.Y += (haiThu ? 11 : 18) * Mm;
             var fN = b.F(11); var fG = b.F(11, true);
             double wN = 45 * Mm;
             foreach (var (nhan, gt) in t.Bia!)
@@ -237,7 +238,7 @@ namespace NhaXuong.Drawing.ThuyetMinh
                 b.Chu(gt, fG, Trai + 10 * Mm + wN, b.Rong - 20 * Mm - wN);
                 b.Y = Math.Max(b.Y, y1) + 3;
             }
-            b.Y += 10 * Mm;
+            b.Y += (haiThu ? 5 : 10) * Mm;
             if (!string.IsNullOrEmpty(t.CanhBaoDau)) KhungCanhBao(b, t.CanhBaoDau);
             if (t.KyDuyet.Count > 0)
             {

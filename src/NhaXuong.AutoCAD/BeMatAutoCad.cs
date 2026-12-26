@@ -139,14 +139,22 @@ namespace NhaXuong.AutoCAD
                     _kieuChu[kc.Ten] = tst[tg];
                     if (GiuDinhNghiaCoSan || daDat) continue;
                     var cu = Mo<TextStyleTableRecord>(tst[tg], OpenMode.ForWrite);
-                    cu.FileName = kc.Font; cu.XScale = kc.HeSoRong;
+                    DatPhong(cu, kc); cu.XScale = kc.HeSoRong;
                     continue;
                 }
-                var t = new TextStyleTableRecord { Name = tg, FileName = kc.Font, XScale = kc.HeSoRong, TextSize = 0 };
+                var t = new TextStyleTableRecord { Name = tg, XScale = kc.HeSoRong, TextSize = 0 };
+                DatPhong(t, kc);
                 tst.UpgradeOpen();
                 _kieuChu[kc.Ten] = tst.Add(t);
                 ThemMoi(t);
             }
+        }
+
+        /// <summary>Phông chữ Trung, Hàn nằm trong tệp .ttc nên gọi theo họ phông, không theo tên tệp.</summary>
+        private static void DatPhong(TextStyleTableRecord t, KieuChuChuan kc)
+        {
+            if (kc.HoPhong == "") t.FileName = kc.Font;
+            else t.Font = new Autodesk.AutoCAD.GraphicsInterface.FontDescriptor(kc.HoPhong, false, false, 0, 0);
         }
 
         /// <summary>Layer có sẵn đang để nét liền mà chuẩn là nét đứt (lưới trục, nét khuất): giữ layer của người dùng, gán kiểu nét thẳng cho đối tượng.</summary>

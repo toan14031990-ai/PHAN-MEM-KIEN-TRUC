@@ -304,6 +304,11 @@ namespace NhaXuong.GiaoDien
             _kho.SelectedIndexChanged += (_, _) => TuyChon.KhoGiay = (string)_kho.SelectedItem!;
             k.Controls.Add(An(KieuDang.Boc(_kho)));
             An(O("Mỗi tờ một layout", TuyChon.TaoLayout, v => TuyChon.TaoLayout = v, "Mỗi tờ một layout khổ giấy thật, khung tên ở paper space, viewport đúng tỷ lệ. Tắt: chỉ vẽ hình vào model space."));
+            const string tipSongNgu = "Chữ tiếng Việt ở trên, bản dịch ở dòng dưới, nằm trên layer riêng (DICH-TRUNG, DICH-ANH, DICH-HAN) nên tắt mở được.";
+            k.Controls.Add(new Label { Text = "Ngôn ngữ:", AutoSize = true, Margin = new Padding(8, 10, 3, 3) });
+            var ngonNgu = ChonNgonNgu.Tao(TuyChon.SongNgu, n => TuyChon.SongNgu = n);
+            _tip.SetToolTip(ngonNgu, tipSongNgu);
+            k.Controls.Add(KieuDang.Boc(ngonNgu));
             O("In đen trắng", TuyChon.InDenTrang, v => TuyChon.InDenTrang = v, "Bật khi cần bản đen trắng để nộp hồ sơ. Tắt: in và xuất PDF có màu theo layer, màu nhạt được đậm lại cho rõ trên giấy trắng.");
             if (CheDoAutoCad)
             {

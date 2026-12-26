@@ -910,7 +910,7 @@ giữ ẩm rồi trám khe sau khi khô	保湿养护，干燥后填缝	keep mois
 giữa #	中部 #	Middle #	중앙 #
 giữa nhịp	跨中	Midspan	중앙부
 góc dốc	坡角	slope angle	경사각
-găng	手套	gloves	장갑
+găng	关键	Critical	주공정
 gạch ceramic #	瓷砖 #	Ceramic tile #	세라믹 타일 #
 gạch rỗng dày #	空心砖厚 #	Hollow brick # thick	공동벽돌 두께 #
 gạch đặc dày #	实心砖厚 #	Solid brick # thick	시멘트벽돌 두께 #
@@ -2807,3 +2807,80 @@ Xây tường thẳng gạch rỗng # lỗ #	砌 #1 孔空心砖直墙 #2	Straig
 Kết cấu chưa tính tiết diện: khối lượng thép, móng và số ngày lấy theo tiết diện đang nhập, tính kết cấu xong thì lập lại.	结构截面尚未计算：钢材、基础工程量和天数按当前输入截面取用，结构计算完成后应重新编制。	Structural sections have not been designed yet: steel, foundation quantities and durations use the sections currently entered; regenerate after structural design.	구조 단면이 아직 계산되지 않았습니다. 강재, 기초 물량과 일수는 현재 입력 단면 기준이며, 구조 계산 후 다시 작성하십시오.
 Thêm	增加	add	추가
 Vệ sinh	清洁	cleaning	청소
+Bu lông chân trụ	立柱脚螺栓	Post base bolts	기둥재 하부 볼트
+Bu lông xà gồ nóc gió	天窗檩条螺栓	Ventilator purlin bolts	환기 모니터 중도리 볼트
+Bu lông đầu dầm phụ	次梁端部螺栓	Secondary beam end bolts	작은보 단부 볼트
+Bu lông đỉnh kèo nóc	天窗斜梁顶螺栓	Monitor rafter apex bolts	모니터 지붕보 정점 볼트
+Bản bích đỉnh kèo	斜梁顶端板	Rafter apex end plate	지붕보 정점 엔드플레이트
+Bản bích đỉnh kèo nóc gió	天窗斜梁顶端板	Monitor rafter apex end plate	모니터 지붕보 정점 엔드플레이트
+Bản mã xà gồ mái	屋面檩托板	Roof purlin cleat	지붕 중도리 클리트
+Bản mã xà gồ mái nóc gió	天窗屋面檩托板	Ventilator roof purlin cleat	모니터 지붕 중도리 클리트
+Bản mã đầu dầm phụ nóc gió	天窗次梁端部连接板	Ventilator secondary beam end plate	모니터 작은보 단부 접합판
+Bản đế trụ	立柱底板	Post base plate	기둥재 베이스플레이트
+Bản đế trụ nóc gió	天窗立柱底板	Ventilator post base plate	모니터 기둥재 베이스플레이트
+Bản đệm giằng nóc gió	天窗支撑垫板	Ventilator bracing pad plate	모니터 가새 받침판
+Bản đỡ #	托板 #	Support plate #	받침판 #
+Bản đỡ xà gồ C	C 型檩条托板	C-purlin support plate	C형 중도리 받침판
+Bản đỡ xà gồ C nóc gió	天窗 C 型檩条托板	Ventilator C-purlin support plate	모니터 C형 중도리 받침판
+Chi tiết nóc gió	通风天窗详图	Ridge ventilator details	환기 모니터 상세
+Chân trụ	立柱脚	Post base	기둥재 하부
+Góc trụ	立柱转角节点	Post corner	기둥재 모서리
+Chi tiết # và # vẽ theo phương mái (trụ vuông góc với kèo chính)	详图 #1 和 #2 沿屋面坡向绘制（立柱垂直于主斜梁）	Details #1 and #2 are drawn along the roof slope (posts perpendicular to main rafter)	상세 #1 및 #2는 지붕 경사 방향으로 표시 (기둥재는 주 지붕보에 직각)
+Cánh trên kèo chính #	主斜梁上翼缘 #	Top flange of main rafter #	주 지붕보 상부 플랜지 #
+Dầm phụ # dưới mỗi trụ	每根立柱下设次梁 #	Secondary beam # under each post	각 기둥재 하부 작은보 #
+Dầm phụ đỡ khung đầu nóc gió	支承天窗端部框架的次梁	Secondary beam supporting ventilator end frame	모니터 단부 프레임 지지 작은보
+Giằng dọc nóc gió	天窗纵向支撑	Ventilator longitudinal bracing	환기 모니터 종방향 가새
+Giằng dọc nóc gió (đứng, giữa hai trụ)	天窗纵向支撑（竖向，两立柱之间）	Ventilator longitudinal bracing (vertical, between two posts)	환기 모니터 종방향 가새 (수직, 두 기둥재 사이)
+Giằng dọc	纵向支撑	Longitudinal bracing	종방향 가새
+Giằng chéo #	交叉支撑 #	X-bracing #	X형 가새 #
+Giằng chéo # ở cả hai hàng trụ	两排立柱均设交叉支撑 #	X-bracing # on both post rows	양쪽 기둥재 열에 X형 가새 #
+Hàn góc quanh chân trụ hf = #	立柱脚周圈角焊 hf = #	Fillet weld all round post base hf = #	기둥재 하부 전둘레 필릿용접 hf = #
+Hàn góc quanh trụ hf = #	立柱周圈角焊 hf = #	Fillet weld all round post hf = #	기둥재 전둘레 필릿용접 hf = #
+Hàn góc quanh hf = #	周圈角焊 hf = #	fillet weld all round hf = #	전둘레 필릿용접 hf = #
+Hàn vào cánh hf = #	焊于翼缘 hf = #	welded to flange hf = #	플랜지에 용접 hf = #
+Hình dạng theo bản vẽ mẫu khung #	外形参照框架 # 样图	Shape follows the reference drawing of frame #	형상은 골조 # 참고 도면에 따름
+Khung đầu nóc gió #	天窗端部框架 #	Ventilator end frame #	모니터 단부 프레임 #
+Kèo chính	主斜梁	Main rafter	주 지붕보
+Kèo chính #	主斜梁 #	Main rafter #	주 지붕보 #
+Kèo nóc	天窗斜梁	Monitor rafter	모니터 지붕보
+Kèo nóc của nóc gió	天窗斜梁	Ventilator rafter	환기 모니터 지붕보
+Luồn lỗ bụng trụ	穿立柱腹板孔	Passed through hole in post web	기둥재 웨브 구멍 관통
+Mặt bằng bản đế trụ	立柱底板平面图	Post base plate plan	기둥재 베이스플레이트 평면도
+Mỗi nửa khung (trụ, kèo nóc, đoạn treo) hàn sẵn ở xưởng	每半榀框架（立柱、天窗斜梁、悬吊段）在工厂焊接完成	Each half frame (post, monitor rafter, hanger) is shop welded	각 반쪽 프레임(기둥재, 모니터 지붕보, 행어)은 공장 용접
+# dầm × # đầu × # × # khung	#1 根梁 × #2 端 × #3 × #4 榀	#1 beams × #2 ends × #3 × #4 frames	보 #1개 × 단부 #2 × #3 × 프레임 #4
+# trụ × # × # khung	#1 根立柱 × #2 × #3 榀	#1 posts × #2 × #3 frames	기둥재 #1개 × #2 × 프레임 #3
+# xà gồ × # × # khung	#1 根檩条 × #2 × #3 榀	#1 purlins × #2 × #3 frames	중도리 #1개 × #2 × 프레임 #3
+# hàn bụng kèo	# 焊于斜梁腹板	# welded to rafter web	# 지붕보 웨브 용접
+Sườn # hai bên bụng kèo dưới tim trụ	立柱中心线下斜梁腹板两侧加劲肋 #	Stiffeners # on both sides of rafter web under post centreline	기둥재 중심 하부 지붕보 웨브 양측 보강재 #
+Sườn # hai bên bụng	腹板两侧加劲肋 #	Stiffeners # on both sides of web	웨브 양측 보강재 #
+Sườn dầm phụ dưới trụ nóc gió	天窗立柱下次梁加劲肋	Secondary beam stiffener under ventilator post	모니터 기둥재 하부 작은보 보강재
+Sườn kèo dưới trụ	立柱下斜梁加劲肋	Rafter stiffener under post	기둥재 하부 지붕보 보강재
+Sườn kèo dưới trụ nóc gió	天窗立柱下斜梁加劲肋	Rafter stiffener under ventilator post	모니터 기둥재 하부 지붕보 보강재
+Sườn kèo nóc tại trụ	立柱处天窗斜梁加劲肋	Monitor rafter stiffener at post	기둥재 위치 모니터 지붕보 보강재
+Sườn kèo nóc tại trụ nóc gió	天窗立柱处斜梁加劲肋	Monitor rafter stiffener at ventilator post	모니터 기둥재 위치 지붕보 보강재
+Số khung nóc gió	天窗框架数量	Number of ventilator frames	환기 모니터 프레임 수
+Thép một khung nóc gió	单榀天窗框架用钢量	Steel per ventilator frame	모니터 프레임 1개당 강재
+Tổng một khung	单榀合计	Total per frame	프레임 1개 합계
+Trụ hoặc đoạn treo #	立柱或悬吊段 #	Post or hanger #	기둥재 또는 행어 #
+Trụ nóc gió	天窗立柱	Ventilator post	환기 모니터 기둥재
+Tôn bịt đầu	端部封板	End closure sheet	단부 마감 강판
+Tôn chân	底部泛水板	Base flashing	하부 후레싱
+Tôn diềm	挡雨封檐板	Fascia sheet	처마 강판
+Tôn diềm hoặc tôn chân	挡雨封檐板或底部泛水板	Fascia sheet or base flashing	처마 강판 또는 하부 후레싱
+Tôn mái nóc dày #	天窗屋面板厚 #	Monitor roof sheet, thickness #	모니터 지붕강판 두께 #
+Vít tự khoan bắt tôn dày #	自攻螺钉固定钢板厚 #	Self-drilling screws fixing sheet, thickness #	강판(두께 #) 고정용 자천공 나사
+Xà gồ đỡ tôn	支承钢板的檩条	Sheeting support purlin	강판 지지 중도리
+Xà gồ # đỡ tôn	支承钢板的檩条 #	Purlin # supporting sheeting	강판 지지 중도리 #
+Xà gồ mái nóc gió (ΣL)	天窗屋面檩条（ΣL）	Ventilator roof purlins (ΣL)	모니터 지붕 중도리 (ΣL)
+Xà gồ đỡ tôn nóc gió (ΣL)	天窗钢板支承檩条（ΣL）	Ventilator sheeting purlins (ΣL)	모니터 강판 지지 중도리 (ΣL)
+Xà gồ mái nóc gió # liên kết với kèo nóc như chi tiết #	天窗屋面檩条 #1 与天窗斜梁的连接同详图 #2	Ventilator roof purlins #1 connected to monitor rafter as in detail #2	모니터 지붕 중도리 #1와 지붕보의 접합은 상세 #2와 같음
+Bước khung #	框架间距 #	frame spacing #	골조 간격 #
+Bụng nằm trên	腹板朝上	web on top	웨브 상향
+Chi tiết tờ #	详图见图纸 #	detail on sheet #	상세는 도면 # 참조
+Căng bằng tăng đơ	用花篮螺栓张紧	tensioned with turnbuckle	턴버클로 긴장
+Hai phía cánh và bụng	翼缘及腹板两侧	both sides of flange and web	플랜지 및 웨브 양측
+Hai đầu ren #	两端螺纹 #	both ends threaded #	양단 나사 #
+Kiểm tra bền trong thuyết minh tính toán	强度验算见计算书	strength check in calculation report	강도 검토는 구조계산서 참조
+Long đen vát	斜垫圈	bevelled washer	경사 와셔
+Mặt trên ngang mặt kèo	顶面与斜梁顶面平	top flush with rafter	상면을 지붕보 상면과 일치
+Bản vẽ gia công, đặt vật tư, đặt thép	加工图、订购材料、订购钢材	Shop drawings, ordering of materials and steel	제작도, 자재 및 강재 발주

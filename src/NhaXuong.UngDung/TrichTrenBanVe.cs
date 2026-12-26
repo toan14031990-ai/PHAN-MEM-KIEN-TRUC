@@ -36,7 +36,7 @@ namespace NhaXuong.UngDung
 
         public static SoTrich SoMoi(KetQuaLapBo kq, TuyChonVe tc) => new()
         {
-            PhuongAn = JsonTuyChon.Ghi((kq.MoHinhVe ?? kq.MoHinh)!.CongTrinh), KhoGiay = tc.KhoGiay, Ngay = tc.NgayKy, TepChuan = tc.TepChuanBanVe, TepThuVienCua = tc.TepThuVienCua,
+            PhuongAn = JsonTuyChon.Ghi((kq.MoHinhVe ?? kq.MoHinh)!.CongTrinh), KhoGiay = tc.KhoGiay, Ngay = tc.NgayKy, TepChuan = tc.TepChuanBanVe, TepThuVienCua = tc.TepThuVienCua, SongNgu = tc.SongNgu,
             SoDaDung = (kq.MoHinhVe ?? kq.MoHinh)!.CongTrinh.KienTruc?.TrichChiTiet.Count ?? 0,
         };
 
@@ -50,6 +50,7 @@ namespace NhaXuong.UngDung
             var v = (tron ? VungTrich.HinhTron(h.Hinh(), a, (b - a).DoDai) : VungTrich.ChuNhat(h.Hinh(), a, b)) with { TenHinh = h.Ten };
             if (v.Loi() is { } loi) throw new InvalidOperationException(loi);
             var g = Nguon(so);
+            using var songNgu = Core.SongNgu.NgonNgu.Dung(so.SongNgu);
             var (bo, xep, cb) = BoTrich.Rieng(g, new[] { v }, so.KhoGiay, so.Ngay, soChiTiet);
             if (bo.To.Count == 0) throw new InvalidOperationException(cb.Count > 0 ? cb[0] : "Không lập được tờ chi tiết ở chỗ này.");
             cb.AddRange(KiemTraHoSo.KiemTra(bo, g.Chuan, xep.VungDung, xep.OKhungTen));
