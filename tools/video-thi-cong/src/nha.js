@@ -71,13 +71,16 @@ export async function dungNha(r, C) {
     }
     return q;
   };
-  const vat = C.banSao.map((b) => {
-    const hinh = lay(b[0]).map(([v, p]) => [v, doi(nhan(p, b.slice(3)))]);
-    const h = new T.Box3();
-    const p = new T.Vector3();
-    for (const [, q] of hinh) for (let i = 0; i < q.length; i += 3) h.expandByPoint(p.set(q[i], q[i + 1], q[i + 2]));
-    return { nhan: b[1], ten: b[2], hinh, h };
-  });
+  // Xe tải đỗ ngoài đường nằm ngay trước máy quay ở cảnh cuối, che cổng: không quay.
+  const vat = C.banSao
+    .filter((b) => !/^Xe tải/.test(b[2]))
+    .map((b) => {
+      const hinh = lay(b[0]).map(([v, p]) => [v, doi(nhan(p, b.slice(3)))]);
+      const h = new T.Box3();
+      const p = new T.Vector3();
+      for (const [, q] of hinh) for (let i = 0; i < q.length; i += 3) h.expandByPoint(p.set(q[i], q[i + 1], q[i + 2]));
+      return { nhan: b[1], ten: b[2], hinh, h };
+    });
   C.khuon = C.banSao = null;
 
   const gop = (loc) => vat.filter(loc).reduce((h, v) => h.union(v.h), new T.Box3());

@@ -138,7 +138,7 @@ function kiemChe(N, tiLe) {
     b.min.set(a0, -1, c0);
     b.max.set(a1, h, c1);
     return tia.some(([mat, dich]) => {
-      if (b.distanceToPoint(mat) < 16) return true;
+      if (b.distanceToPoint(mat) < 48) return true; // gần máy quay quá thì mái nhà lấp góc hình
       return dich.some((q) => {
         ray.origin.copy(mat);
         ray.direction.subVectors(q, mat).normalize();
