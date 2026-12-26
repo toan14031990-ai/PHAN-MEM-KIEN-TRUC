@@ -23,6 +23,8 @@ namespace NhaXuong.Core.QuyTac
         /// <summary>Sức chịu tải thiết kế Rc,d = Rc,u / γk, kN.</summary>
         public double SucChiuTai { get; set; }
         public List<string> DienGiai { get; } = new();
+        /// <summary>Bảng, biểu đồ tiêu chuẩn đã dùng và mức đã đối chiếu với bản văn.</summary>
+        public List<string> DoiChieu { get; } = new();
         public CocKhaiBao KhaiBao(string nguon) => new() { Canh = Canh, ChieuDai = ChieuDai, SucChiuTai = SucChiuTai, CanCu = $"tính theo TCVN 10304:2014 từ các lớp đất ({nguon}); cần nén tĩnh kiểm tra" };
     }
 
@@ -41,6 +43,8 @@ namespace NhaXuong.Core.QuyTac
         public KetQuaCocDat? Coc { get; set; }
         public List<string> CanhBao { get; } = new();
         public List<string> DienGiai { get; } = new();
+        /// <summary>Bảng tiêu chuẩn đã dùng để tính R và mức đã đối chiếu với bản văn.</summary>
+        public List<string> DoiChieu { get; } = new();
         public string Nguon { get; set; } = "";
         public bool LaMau { get; set; }
         internal NenDat Dat { get; set; } = null!;
@@ -192,6 +196,17 @@ namespace NhaXuong.Core.QuyTac
 
         // ---------------- Sức chịu tải nền ----------------
 
+        // Mức đối chiếu số liệu tra bảng (26/12/2026), in ra hộp thoại và thuyết minh.
+        public const string DoiChieuR0 = "R0 quy ước (TCVN 9362:2012, phụ lục D): CHƯA đối chiếu với bản văn TCVN; các trị số khớp bảng cùng nguồn gốc trong ДБН В.2.1-10-2009 (bảng Е.2, Е.3).";
+        public const string DoiChieuBang23 = "Bảng 2 và bảng 3 của TCVN 10304:2014: các trị số khớp dự thảo TCVN 10304 của Bộ Xây dựng năm 2024; CHƯA đối chiếu trọn từng ô với bản in năm 2014.";
+        public const string DoiChieuDoThi = "Hệ số αp, fL (TCVN 10304:2014, hình G.2): lấy các điểm gãy ghi trong một bài báo có in lại hình này, nội suy trên thang logarit; CHƯA đối chiếu với bản văn tiêu chuẩn.";
+        public const string DoiChieuCoc = "TCVN 10304:2014 đã có bản TCVN 10304:2025 thay thế. Phần tính này theo bản 2014, kỹ sư kiểm tra lại theo bản đang áp dụng cho công trình.";
+
+        /// <summary>Hệ số αp theo cu/σ'v: 1,0 tới 0,35; 0,5 từ 0,8; giữa là đường thẳng trên đồ thị hai trục logarit.</summary>
+        public static double AlphaP(double ty) => ty <= 0.35 ? 1 : ty >= 0.8 ? 0.5 : Math.Pow(ty / 0.35, Math.Log(0.5) / Math.Log(0.8 / 0.35));
+        /// <summary>Hệ số độ mảnh fL theo L/d: 1,0 tới 50; 0,7 từ 120; giữa là đường thẳng trên đồ thị hai trục logarit.</summary>
+        public static double HeSoDoManh(double ld) => ld <= 50 ? 1 : ld >= 120 ? 0.7 : Math.Pow(ld / 50, Math.Log(0.7) / Math.Log(120.0 / 50));
+
         /// <summary>Hệ số A, B, D của TCVN 9362:2012 (bảng 14) theo công thức giải tích.</summary>
         public static (double A, double B, double D) HeSoABD(double phiDo)
         {
@@ -226,6 +241,7 @@ namespace NhaXuong.Core.QuyTac
             {
                 ung.Add((rq, $"R0 quy ước theo tên và trạng thái đất của lớp {l.Ma} (TCVN 9362:2012, phụ lục D), vì thiếu c, φ"));
                 kq.DienGiai.Add($"Thiếu c, φ và R0: tra R0 quy ước = {S(rq, "0")} kPa.");
+                kq.DoiChieu.Add(DoiChieuR0);
             }
             if (ung.Count == 0) return;
             var min = ung.OrderBy(u => u.R).First();
@@ -325,6 +341,9 @@ namespace NhaXuong.Core.QuyTac
                 if (hut != null) { thieu = $"{Ten(hut)} thiếu N (SPT) và thiếu độ sệt IL hoặc độ chặt."; return null; }
                 qb = Bang2(mui, dayMui);
             }
+            if (!spt) kq.DoiChieu.Add(DoiChieuBang23);
+            else if (than.Any(x => LaDinh(x.l.Lop.Loai))) kq.DoiChieu.Add(DoiChieuDoThi);
+            kq.DoiChieu.Add(DoiChieuCoc);
             kq.SucKhangMui = qb * ab;
             kq.DienGiai.Add($"Cọc vuông {S(d * 1000, "0")}×{S(d * 1000, "0")} mm, dài {S(dai)} m, mũi sâu {S(mui)} m từ miệng hố khoan, trong {Ten(dayMui)}. Phương pháp: {kq.PhuongPhap}.");
             kq.DienGiai.Add($"Mũi: qb = {S(qb, "0")} kPa; Rb = {S(qb, "0")} × {S(ab, "0.####")} = {S(kq.SucKhangMui, "0")} kN");
@@ -339,8 +358,7 @@ namespace NhaXuong.Core.QuyTac
                     else
                     {
                         double cu = 6.25 * n, ty = cu / Math.Max(1, SigmaBt(tb));
-                        double ap = ty <= 0.3 ? 1 : ty >= 0.8 ? 0.5 : 1 - (ty - 0.3), ld = dai / d, fl = ld <= 50 ? 1 : ld >= 100 ? 0.7 : 1 - 0.3 * (ld - 50) / 50;
-                        f = ap * fl * cu;
+                        f = AlphaP(ty) * HeSoDoManh(dai / d) * cu;
                     }
                     f = Math.Min(f, 100);
                 }

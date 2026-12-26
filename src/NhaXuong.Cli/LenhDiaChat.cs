@@ -66,6 +66,7 @@ namespace NhaXuong.Cli
                 Console.WriteLine(nen.NenDungCoc ? $"→ Dùng móng cọc: {nen.LyDo}." : $"→ Móng nông được. R = {S(nen.R)} kPa tại {S(nen.SauDayMong)} m ({nen.CanCuR}).");
                 foreach (var d in nen.DienGiai) Console.WriteLine("    " + d);
                 if (nen.Coc != null) { Console.WriteLine($"→ Cọc {S(nen.Coc.Canh)}×{S(nen.Coc.Canh)} dài {S(nen.Coc.ChieuDai / 1000)} m: {S(nen.Coc.SucChiuTai)} kN."); foreach (var d in nen.Coc.DienGiai) Console.WriteLine("    " + d); }
+                foreach (var d in nen.DoiChieu.Concat(nen.Coc?.DoiChieu ?? new List<string>())) Console.WriteLine("  * " + d);
                 foreach (var c in nen.CanhBao) Console.WriteLine("  ! " + c);
             }
             if (vao != null)

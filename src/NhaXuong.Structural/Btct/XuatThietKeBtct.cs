@@ -169,6 +169,8 @@ namespace NhaXuong.Structural.Btct
             if (n.R != null && !n.NenDungCoc) { t.Doan($"Sức chịu tải của nền tại đáy móng sâu {Dd.S(n.SauDayMong)} m, theo {n.CanCuR}:"); foreach (var d in n.DienGiai) t.CongThuc(d); }
             if (n.Coc != null && n.NenDungCoc) { t.Doan("Sức chịu tải của cọc theo đất nền (TCVN 10304:2014). Phải nén tĩnh cọc thử để xác nhận."); foreach (var d in n.Coc.DienGiai) t.CongThuc(d); }
             foreach (var c in n.CanhBao) t.Doan("– " + c);
+            var dc = (n.NenDungCoc ? n.Coc?.DoiChieu : n.DoiChieu) ?? new List<string>();
+            if (dc.Count > 0) { t.Doan("Mức đối chiếu số liệu tra bảng với tiêu chuẩn:"); foreach (var c in dc) t.Doan("– " + c); }
         }
 
         /// <summary>Ghi tiết diện đã chọn (ketCau.cotBien/cotGiua/cotHoi/keo, ketCau.vanPhong) và móng (ketCau.mong) vào văn bản JSON của mô hình,

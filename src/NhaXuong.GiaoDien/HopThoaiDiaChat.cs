@@ -322,6 +322,8 @@ namespace NhaXuong.GiaoDien
                 Dong("Cách tính", KieuDang.ChuPhu, true);
                 foreach (var x in nen.DienGiai.Concat(nen.Coc?.DienGiai ?? new List<string>())) Dong("• " + x, KieuDang.ChuPhu);
             }
+            var dc = nen == null ? new List<string>() : nen.DoiChieu.Concat(nen.Coc?.DoiChieu ?? new List<string>()).ToList();
+            if (dc.Count > 0) { Dong("Mức đối chiếu với tiêu chuẩn", KieuDang.Nhac, true); foreach (var x in dc) Dong("• " + x, KieuDang.Nhac); }
             _kq.SelectionStart = 0; _kq.ScrollToCaret();
         }
 

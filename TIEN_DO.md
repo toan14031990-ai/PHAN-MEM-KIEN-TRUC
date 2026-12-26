@@ -6,7 +6,12 @@
 - Tính R (TCVN 9362:2012), cọc (TCVN 10304:2014: SPT công thức Nhật Bản, thiếu SPT thì tra bảng 2, 3), lún theo từng lớp. Đất yếu trong 6 m dưới đáy móng thì chọn cọc. Số người dùng nhập tay luôn được ưu tiên.
 - Nền đất mẫu `CauHinh/nen_dat_mau.json`: Bắc Ninh (KCN Thuận Thành I, Yên Phong mở rộng), Hải Phòng (Đình Vũ). Không tìm được số liệu công khai của đúng Thuận Thành III và Yên Phong II-A nên lấy KCN lân cận.
 - Chưa thử với báo cáo thật nào, chỉ với tệp tự tạo; PDF ảnh quét không đọc được; .doc chưa thử (cần Windows có Word).
-- Cần kỹ sư đối chiếu tiêu chuẩn: bảng 3 và đường cong ma sát của TCVN 10304, bảng R0 phụ lục D của TCVN 9362 trong `NenDat.cs` gõ theo trí nhớ. Chưa trừ ma sát âm.
+- Đối chiếu số tra bảng (26/12/2026), hộp thoại và thuyết minh ghi mức này:
+  - Bảng 2, 3 của TCVN 10304: khớp từng hàng với dự thảo 2024 của Bộ Xây dựng (`dns2.moc.gov.vn`, Du thao TCVN 10304-202x); bản in 2014 trên mạng vỡ bảng, chưa đối chiếu trọn.
+  - R0 phụ lục D của TCVN 9362:2012: chưa mở được bản văn; khớp bảng Е.2, Е.3 của ДБН В.2.1-10-2009 (dnaop.com) cùng nguồn gốc СНиП.
+  - αp, fL (hình G.2): điểm gãy 0,35 / 0,8 và 50 / 120 theo hình in lại trong bài báo ở tạp chí ĐH Công nghiệp TP.HCM (jst.iuh.edu.vn, 4397). Trước đó gõ nhầm 0,3 và 100.
+- TCVN 10304:2025 đã thay bản 2014; có trang ghi TCVN 9362:2026 thay bản 2012 nhưng trang khác vẫn ghi bản 2012 còn hiệu lực. Phần mềm vẫn tính theo 2014 và 2012, chưa chuyển.
+- Chưa trừ ma sát âm.
 
 ## Lưới trục nét đứt, bản in có màu (26/12/2026)
 

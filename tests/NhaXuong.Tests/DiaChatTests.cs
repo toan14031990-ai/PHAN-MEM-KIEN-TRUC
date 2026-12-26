@@ -93,6 +93,24 @@ namespace NhaXuong.Tests
             Assert.InRange(a, 0.50, 0.52); Assert.InRange(b, 3.04, 3.08); Assert.InRange(d, 5.64, 5.68);
         }
 
+        /// <summary>Điểm gãy trên hình G.2 của TCVN 10304:2014, đoạn giữa là đường thẳng trên thang logarit.</summary>
+        [Fact]
+        public void AlphaP_HeSoDoManh_TheoDoThi()
+        {
+            Assert.Equal(1, NenDat.AlphaP(0.35), 6); Assert.Equal(0.5, NenDat.AlphaP(0.8), 6); Assert.Equal(0.5, NenDat.AlphaP(3), 6);
+            Assert.Equal(0.7071, NenDat.AlphaP(System.Math.Sqrt(0.35 * 0.8)), 3);
+            Assert.Equal(1, NenDat.HeSoDoManh(50), 6); Assert.Equal(0.7, NenDat.HeSoDoManh(120), 6); Assert.Equal(0.7, NenDat.HeSoDoManh(200), 6);
+        }
+
+        [Fact]
+        public void SoTraBang_GhiMucDoiChieu()
+        {
+            string[] Cua(int i) => NenDat.Tinh(NenDatMau.DanhSach()[i].DiaChat)!.Coc!.DoiChieu.ToArray();
+            Assert.Contains(NenDat.DoiChieuDoThi, Cua(0)); // có SPT
+            Assert.Contains(NenDat.DoiChieuBang23, Cua(1)); // không SPT, tra bảng
+            Assert.All(new[] { 0, 1, 2 }, i => Assert.Contains(NenDat.DoiChieuCoc, Cua(i)));
+        }
+
         [Fact]
         public void NenDatMau_CoBacNinhHaiPhong_CoNguon_TinhDuoc()
         {
