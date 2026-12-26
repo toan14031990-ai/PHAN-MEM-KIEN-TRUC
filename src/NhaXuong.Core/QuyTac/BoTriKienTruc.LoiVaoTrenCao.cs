@@ -10,6 +10,8 @@ namespace NhaXuong.Core.QuyTac
     public sealed partial class BoTriKienTruc
     {
         public const string VatLieuLoiVaoTrenCao = "Cửa sổ nhôm kính, ô giữa cánh mở quay làm lối vào từ trên cao cho chữa cháy";
+        /// <summary>Cùng tiền tố với <see cref="VatLieuKinhMatTien"/> nên vẽ cùng kiểu vách kính.</summary>
+        public const string VatLieuKinhLoiVaoTrenCao = "Vách kính mặt tiền khung nhôm, kính an toàn 8,38 mm, có cánh mở quay làm lối vào từ trên cao cho chữa cháy";
         /// <summary>Khoảng cách tối đa giữa tim hai lối liên tiếp (6.3.5), mm.</summary>
         private const double CachLoiVaoTrenCao = 20000;
         /// <summary>Bậu 1000 cộng khung 50: mép dưới lối vào cách sàn 1050, quy chuẩn cho tối đa 1100 (6.3.4). Cửa sổ rộng từ 2000 thì ô giữa thông thuỷ trên 850, cao từ 1700 thì ô giữa cao từ 1000.</summary>
@@ -20,10 +22,11 @@ namespace NhaXuong.Core.QuyTac
 
         private void LoiVaoTuTrenCao()
         {
-            var nt = NT; if (nt == null || _ct.LaNhaVanPhong) return;
+            var nt = NT; if (nt == null) return;
             var ra = HuongMatTien.Ra(_kq, 0, 0, L, B); var uy = ra * -1; var ux = new Diem2(uy.Y, -uy.X);
             double canhX = L + 2 * bc, canhY = B + 2 * bc, rong = Math.Abs(ux.X) > 0.5 ? canhX : canhY, sau = Math.Abs(ux.X) > 0.5 ? canhY : canhX;
             double can = BaiDoXeChuaChay.ChieuDai(canhX * canhY * Math.Max(3000, _kq.Mai.DinhMai) / 1e9, 2 * (canhX + canhY) / 1000) * 1000;
+            if (_ct.LaNhaVanPhong) { LoiVaoTuTrenCaoVanPhong(nt, ux, uy, rong, sau, canhX, canhY); return; }
             var bai = BaiDoXeChuaChay.Chia(can, rong, sau); int so = 0, moi = 0; var thua = new List<string>();
             // Bãi hông tính từ góc trước vào trong, bãi sau từ trái sang phải như trên sân đường.
             foreach (var (n, doc, dai) in new[] { (ux, uy, bai.Phai), (ux * -1, uy, bai.Trai), (uy, ux, bai.Sau) })
@@ -49,6 +52,53 @@ namespace NhaXuong.Core.QuyTac
             _loiVaoThua = thua.Count;
             if (so > 0) _tb.ThongTin("kienTruc.cua", $"Lối vào từ trên cao cho chữa cháy (QCVN 06:2022/BXD, 6.3): {so} ô cửa sổ ở tầng 2 đến tầng {nt.SoTang}, trong đó {moi} ô mở thêm; bố trí theo bãi đỗ xe chữa cháy dài {(bai.Phai + bai.Trai + bai.Sau) / 1000:0} m.");
             if (thua.Count > 0) _tb.CanhBao("kienTruc.cua", $"Trục {string.Join(", ", thua)}: buồng thang, khu vệ sinh, giằng cột hoặc dốc xe chiếm chỗ nên chưa đặt được lối vào từ trên cao cách nhau không quá 20 m (QCVN 06:2022/BXD, 6.3.5). Cần dời các khu này hoặc thống nhất phương án khác với cơ quan PCCC.");
+        }
+
+        /// <summary>Nhà văn phòng (nhóm F4.3): chỉ bắt buộc khi chiều cao PCCC trên 15 m, nhà thấp hơn vẫn bố trí và ghi rõ. Dùng cửa sổ, ô vách kính sẵn có, mặt tiền trước.</summary>
+        private void LoiVaoTuTrenCaoVanPhong(NhieuTangKhaiBao nt, Diem2 ux, Diem2 uy, double rong, double sau, double canhX, double canhY)
+        {
+            // Chiều cao PCCC (1.4.9): từ mặt đường tới mép dưới lỗ cửa cao nhất trên tường ngoài tầng trên cùng.
+            var tren = _kq.Cua.Where(c => c.Tang == nt.SoTang && c.Tuong?.Loai == LoaiTuong.BaoChe).ToList();
+            double caoPccc = nt.CaoDoSan(nt.SoTang) + (tren.Count > 0 ? tren.Max(c => c.CaoDoBau) : (_ct.KhoiNha.CaoDoDinhCot - nt.CaoDoSan(nt.SoTang)) / 2) - (_kt.Nen?.CotNgoaiNha ?? _q.NenNgoaiNha.CotNgoaiNha);
+            bool batBuoc = caoPccc > BaiDoXeChuaChay.CaoBatBuocF4;
+            double can = BaiDoXeChuaChay.ChieuDaiF4(canhX * canhY / 1e6, 2 * (canhX + canhY) / 1000) * 1000;
+            double gocNgang = ux.X + ux.Y > 0 ? -bc : (Math.Abs(ux.X) > 0.5 ? L : B) + bc;
+            double vao = _kq.GopLoiVao() is { } lv ? Math.Abs((Math.Abs(ux.X) > 0.5 ? lv.Tam.X : lv.Tam.Y) - gocNgang) : rong / 2;
+            var bai = BaiDoXeChuaChay.ChiaVanPhong(can, rong, sau, vao); int so = 0; var thua = new List<string>();
+            foreach (var (n, doc, tu, dai) in new[] { (uy * -1, ux, bai.TruocTu, bai.Truoc), (ux, uy, 0.0, bai.Phai), (ux * -1, uy, 0.0, bai.Trai), (uy, ux, 0.0, bai.Sau) })
+            {
+                if (dai <= 0) continue;
+                var m = _mat.First(x => x.N.Nhan(n) < -0.9); bool thuan = doc.X + doc.Y > 0; double goc = thuan ? -bc : (m.TheoX ? L : B) + bc;
+                double T(double s) => (thuan ? s - goc : goc - s) - tu;
+                for (int t = 2; t <= nt.SoTang; t++)
+                {
+                    var ung = CuaDuLon(m, t).Select(c => (T: T(DocTuong(c.Tuong!, c.Tam)), c.Rong, Cua: (CuaDinhVi?)c)).Where(q => q.T >= 0 && q.T <= dai).OrderBy(q => q.T).ToList();
+                    if (ung.Count == 0) { thua.Add($"{m.Truc} tầng {t}"); continue; }
+                    var chon = ChonLoiVao(ung, dai);
+                    if (chon.Zip(chon.Skip(1), (a, b) => ung[b].T - ung[a].T).Concat(new[] { ung[chon[0]].T, dai - ung[chon[chon.Count - 1]].T }).Max() > CachLoiVaoTrenCao + 1) thua.Add($"{m.Truc} tầng {t}");
+                    foreach (int i in chon) { var c = ung[i].Cua!; c.VatLieu = LoiVaoTrenCao.LaVachKinh(c.VatLieu) ? VatLieuKinhLoiVaoTrenCao : VatLieuLoiVaoTrenCao; so++; }
+                }
+            }
+            string cao = string.Format(System.Globalization.CultureInfo.GetCultureInfo("vi-VN"), "{0:0.0} m", caoPccc / 1000);
+            if (so > 0) _tb.ThongTin("kienTruc.cua", $"Lối vào từ trên cao cho chữa cháy: {so} ô mở quay ở tầng 2 đến tầng {nt.SoTang}. Nhà văn phòng nhóm F4.3, chiều cao PCCC {cao}: " + (batBuoc
+                ? "trên 15 m nên bắt buộc có bãi đỗ xe chữa cháy (QCVN 06:2022/BXD, 6.2.2.3) và lối vào từ trên cao (6.3.5)."
+                : "không quá 15 m nên QCVN 06:2022/BXD không bắt buộc bãi đỗ xe chữa cháy (6.2.2.1) và lối vào từ trên cao (6.3.5), bố trí thêm cho an toàn."));
+            if (batBuoc && thua.Count > 0) _tb.CanhBao("kienTruc.cua", $"Trục {string.Join(", ", thua)}: buồng thang, khu vệ sinh, giằng cột hoặc cửa sổ nhỏ nên chưa có lối vào từ trên cao cách nhau không quá 20 m (QCVN 06:2022/BXD, 6.3.5). Cần dời các khu này hoặc thống nhất phương án khác với cơ quan PCCC.");
+
+            // Cửa sổ, ô vách kính đủ lớn, mở vào phòng hoặc hành lang: không ở buồng thang, khu vệ sinh (6.3.2), không ở khoảng có giằng cột.
+            List<CuaDinhVi> CuaDuLon(Mat m, int tang)
+            {
+                var truc = _l.TrucNgangChinh.Select(q => q.ToaDo).ToList();
+                var giang = m.TheoX ? KetCau.DungKetCau.ChiSoKhoangGiang(_ct.KetCau?.KhoangGiang, truc, _khe, _q, null).Select(i => (A: truc[i], B: truc[i + 1])).ToList() : new List<(double A, double B)>();
+                return _kq.Cua.Where(c =>
+                {
+                    if (c.Tang != tang || !c.TuDong || c.Loai != LoaiCua.CuaSo || c.LaLoiVao || c.Tuong is not { Loai: LoaiTuong.BaoChe } w || w.Truc != m.Truc) return false;
+                    if (c.VatLieu != _q.VatLieuCua(LoaiCua.CuaSo) && c.VatLieu != VatLieuKinhMatTien || !LoiVaoTrenCao.DatKichThuoc(c.CaoDoBau, c.Rong, c.Cao, LoiVaoTrenCao.LaVachKinh(c.VatLieu))) return false;
+                    double s = DocTuong(w, c.Tam); var trong = c.Tam + c.PhapTuyenTrong * 1000;
+                    return !VuongBuongThang(m, s - c.Rong / 2, s + c.Rong / 2) && !giang.Any(g => s > g.A && s < g.B)
+                        && !_phongVp.Any(r => r.LaWc && r.Tang == tang && trong.X > r.X0 && trong.X < r.X1 && trong.Y > r.Y0 && trong.Y < r.Y1);
+                }).ToList();
+            }
         }
 
         private double CaoLoiVaoTren(int tang, Mat m) => Math.Min(CaoLoiVaoTrenCao, DinhCuaToiDa(tang, m.TheoX) - BauLoiVaoTrenCao);

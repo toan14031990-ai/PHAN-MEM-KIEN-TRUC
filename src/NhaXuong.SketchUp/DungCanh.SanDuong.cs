@@ -27,7 +27,7 @@ namespace NhaXuong.SketchUp
                 var (a, b) = goc switch { 0 => (s.Ux, s.Uy), 90 => (s.Uy, -s.Ux), 180 => (-s.Ux, -s.Uy), _ => (-s.Uy, s.Ux) };
                 _c.Dat(k, NhanCanhQuan, ten, P(x, y, z), a, b);
             }
-            string ghi = $"Bãi đỗ xe chữa cháy rộng {SanDuongDinhVi.RongBaiChuaChay / 1000:0} m, tổng dài {s.Bai.Sum(q => q.Dai) / 1000:0} m; Bảng 16 QCVN 06:2022/BXD cần {s.CanBai / 1000:0} m (nhà nhóm F5, không sprinkler, khối tích tính đến đỉnh mái). Bố trí sơ bộ để trình bày, hồ sơ PCCC phải kiểm tra lại.";
+            string ghi = $"Bãi đỗ xe chữa cháy rộng {SanDuongDinhVi.RongBaiChuaChay / 1000:0} m, tổng dài {s.Bai.Sum(q => q.Dai) / 1000:0} m; {s.BangBai} QCVN 06:2022/BXD cần {s.CanBai / 1000:0} m (nhà nhóm {s.NhomNha}, không sprinkler{(s.NhomNha == "F5" ? ", khối tích tính đến đỉnh mái" : "")}). Bố trí sơ bộ để trình bày, hồ sơ PCCC phải kiểm tra lại.";
             foreach (var vat in s.Vat)
                 switch (vat)
                 {

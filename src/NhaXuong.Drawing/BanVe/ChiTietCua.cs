@@ -157,7 +157,7 @@ namespace NhaXuong.Drawing.BanVe
                     HinhDungCoSo.NetCuaDung(new Hop(0, 0, n.Rong, n.Cao), n.Loai, n.HaiCanh, to.TyLeIn,
                         (lop, a, b) => g.Duong(lop, x0 + a.X / s, y0 + a.Y / s, x0 + b.X / s, y0 + b.Y / s),
                         (lop, d, kin) => to.Them(new DaTuyen(lop, d.Select(p => to.TuGiay(x0 + p.X / s, y0 + p.Y / s)), kin)), HinhDungCoSo.LaVachKinh(n.VatLieu),
-                        loiVao: n.VatLieu == BoTriKienTruc.VatLieuLoiVaoTrenCao, ToDo: d => to.Them(new ToMau(HinhDungCoSo.LopLoiVao, d.Select(p => to.TuGiay(x0 + p.X / s, y0 + p.Y / s)), MauToMau.Dac)));
+                        loiVao: LoiVaoTrenCao.LaVatLieu(n.VatLieu), ToDo: d => to.Them(new ToMau(HinhDungCoSo.LopLoiVao, d.Select(p => to.TuGiay(x0 + p.X / s, y0 + p.Y / s)), MauToMau.Dac)));
                     break;
                 case LoaiCua.CuaTruot:
                 {
