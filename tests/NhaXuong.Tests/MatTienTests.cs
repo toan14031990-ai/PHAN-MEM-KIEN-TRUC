@@ -250,6 +250,12 @@ namespace NhaXuong.Tests
             Assert.True(mt.Logo != null && mt.LogoTrongKhung); Assert.NotEmpty(mt.Lam); Assert.NotEmpty(mt.Do);
             var mai = PhuKienMau.Canopy(m, Chuan).Where(c => c.PhapTuyen.Nhan(mt.Ra) > 0.9).ToList(); Assert.NotEmpty(mai);
             if (kt.GopLoiVao() != null) Assert.Equal(4, mai.Single(c => (c.Tam - kt.GopLoiVao()!.Tam).DoDai < 1).Treo.Count);
+            // Lam đứng gặp mái đón thì chạm mái, không dừng lơ lửng.
+            foreach (var k in mai)
+            {
+                double s = theoX ? k.Tam.X : k.Tam.Y;
+                foreach (var l in mt.Lam.Where(l => Math.Abs((l.S0 + l.S1) / 2 - s) < k.Dai / 2)) Assert.True(Math.Abs(l.Z0 - k.ZDay - Chuan.MatDung.CanopyCao) < 1 || Math.Abs(l.Z1 - k.ZDay) < 1, $"lam {l.Z0}-{l.Z1}, mái {k.ZDay}");
+            }
             Assert.Equal(cu.Cua.Count(c => c.LaLoiVaoTrenCao), kt.Cua.Count(c => c.LaLoiVaoTrenCao));
             Assert.DoesNotContain(kt.Mai.Ong, o => !o.TrongNha && theoX && (mt.Ra.Y < 0 ? o.Y < 0 : o.Y > kt.Nen.YMax - 300));
             // Mặt đứng có mái đón, logo và không lỗi chữ; SketchUp, khối lượng cùng có.
