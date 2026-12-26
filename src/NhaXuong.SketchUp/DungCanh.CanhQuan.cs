@@ -6,7 +6,7 @@ using NhaXuong.Core.MoHinh3D;
 
 namespace NhaXuong.SketchUp
 {
-    /// <summary>Cảnh quan quanh nhà cho góc quay: đường ngoài, vỉa hè, xe, người, sân đường trong rào (<see cref="SanDuong"/>); không có cây; hàng rào, cổng, nhà bảo vệ ở tag riêng. Chỉ để trình bày, không vào bản vẽ và khối lượng;
+    /// <summary>Cảnh quan quanh nhà cho góc quay: đường ngoài, vỉa hè, người, sân đường, xe, cây trong rào (<see cref="SanDuong"/>); hàng rào, cổng, nhà bảo vệ ở tag riêng. Chỉ để trình bày, không vào bản vẽ và khối lượng;
     /// nằm riêng ở tag "Cảnh quan" nên tắt là hết.</summary>
     public sealed partial class DungCanh
     {
@@ -55,8 +55,7 @@ namespace NhaXuong.SketchUp
 
             HangRao(P, ux, uy, x0 + 300, x1 - 300, yRao, D + ranh - 300, vao - RongCong / 2);
 
-            // Xe tải chạy trên đường ngoài, xe con trong ô đỗ, người ở sân đón: không che mặt tiền.
-            Dat(XeTai(), "Xe tải", vao - 27000, -leDuong - 3000, -60);
+            // Người ở sân đón; đường ngoài để trống cho khỏi che mặt tiền.
             foreach (var (dx, dy, i) in new[] { (-3300.0, -4600.0, 0), (-2600, -5000, 1), (2900, -5300, 2) }) Dat(Nguoi(i), "Người", vao + dx, dy);
         }
 
@@ -81,31 +80,6 @@ namespace NhaXuong.SketchUp
             }
             return k;
         }
-
-        /// <summary>Đầu kéo và thùng dài 12,5 m; x dọc xe, đầu xe ở phía x nhỏ.</summary>
-        private KhuonSk XeTai() => _c.Lay("XETAI", () =>
-        {
-            var g = new KhuonSk { Ten = "Xe tải thùng kín" }; string son = VlBo("Sơn đầu xe", "xeTai"), thung = Vl("Thùng xe trắng", 228, 231, 232), den = Vl("Lốp, gầm xe", 38, 40, 42), kinh = VlKinhTien;
-            const double b = 1250;
-            g.Khoi.Add(CanhSketchUp.Keo("Đầu xe", son, new Diem3[] { new(0, -b, 550), new(2300, -b, 550), new(2300, -b, 3300), new(700, -b, 3100), new(150, -b, 2000), new(0, -b, 1700) }, new Diem3(0, 2 * b, 0)));
-            g.Khoi.Add(CanhSketchUp.Keo("Kính trước", kinh, new Diem3[] { new(135, -b + 120, 2010), new(640, -b + 120, 3020), new(600, -b + 120, 3040), new(95, -b + 120, 2030) }, new Diem3(0, 2 * b - 240, 0)));
-            foreach (double y in new[] { -b - 10, b }) g.Khoi.Add(Hop("Kính cửa", kinh, 800, y, 1950, 1750, y + 10, 2750));
-            g.Khoi.Add(Hop("Khung gầm", den, 300, -500, 550, 12300, 500, 850));
-            g.Khoi.Add(Hop("Thùng", thung, 2650, -b, 950, 12500, b, 3900));
-            foreach (double x in new[] { 1150.0, 3700, 9300, 10500, 11600 }) foreach (double y in new[] { -b + 20, b - 320 }) g.Khoi.Add(CanhSketchUp.Ong("Bánh xe", den, new Diem3(x, y, 500), new Diem3(x, y + 300, 500), 1000, 14));
-            return g;
-        });
-
-        private KhuonSk OTo(string mau, int r, int gr, int bl) => _c.Lay("OTO|" + mau, () =>
-        {
-            var g = new KhuonSk { Ten = $"Xe con {mau}" }; string son = Vl($"Sơn xe {mau}", r, gr, bl), den = Vl("Lốp, gầm xe", 38, 40, 42), kinh = VlKinhTien;
-            const double b = 880;
-            g.Khoi.Add(CanhSketchUp.Keo("Thân", son, new Diem3[] { new(0, -b, 350), new(4400, -b, 350), new(4400, -b, 900), new(3500, -b, 1000), new(150, -b, 1000), new(0, -b, 800) }, new Diem3(0, 2 * b, 0)));
-            g.Khoi.Add(CanhSketchUp.Keo("Khoang kính", kinh, new Diem3[] { new(500, -b + 90, 1000), new(3450, -b + 90, 1000), new(2750, -b + 90, 1480), new(1000, -b + 90, 1480) }, new Diem3(0, 2 * b - 180, 0)));
-            g.Khoi.Add(Hop("Nóc", son, 1000, -b + 90, 1480, 2750, b - 90, 1530));
-            foreach (double x in new[] { 850.0, 3500 }) foreach (double y in new[] { -b - 10, b - 200 }) g.Khoi.Add(CanhSketchUp.Ong("Bánh xe", den, new Diem3(x, y, 320), new Diem3(x, y + 210, 320), 640, 14));
-            return g;
-        });
 
         private KhuonSk Nguoi(int i) => _c.Lay("NGUOI|" + i, () =>
         {

@@ -5,6 +5,7 @@ using System.Linq;
 using NhaXuong.Core.GiaoDien;
 using NhaXuong.Core.LuuTru;
 using NhaXuong.Core.MoHinh;
+using NhaXuong.Core.MoHinh3D;
 using NhaXuong.Core.NhapNhanh;
 using NhaXuong.Core.QuyTac;
 using NhaXuong.Drawing.BanVe;
@@ -153,9 +154,8 @@ namespace NhaXuong.Tests
             Assert.DoesNotContain(DungCanh.Dung(Dung(ct)).BanSao, b => b.Nhan == "Cảnh quan");
             (ct.KienTruc ??= new KienTruc()).CanhQuan = true;
             var c = DungCanh.Dung(Dung(ct));
-            // Anh Toản bỏ hết cây: không cây cao, cây hoa, bụi.
-            Assert.DoesNotContain(c.BanSao, b => b.Ten.StartsWith("Cây") || b.Ten.StartsWith("Bụi"));
-            foreach (var ten in new[] { "Xe tải", "Người", "Đường", "Đường nội bộ" }) Assert.Contains(c.BanSao, b => b.Nhan == "Cảnh quan" && b.Ten == ten);
+            Assert.DoesNotContain(c.BanSao, b => b.Ten.StartsWith("Xe tải"));
+            foreach (var ten in new[] { "Người", "Đường", "Đường nội bộ" }) Assert.Contains(c.BanSao, b => b.Nhan == "Cảnh quan" && b.Ten == ten);
             // Hàng rào, nhà bảo vệ, cổng theo mô hình mẫu, ở tag riêng.
             var rao = c.BanSao.Where(b => b.Nhan == "Hàng rào, nhà bảo vệ").ToList();
             foreach (var ten in new[] { "Trụ rào", "Hoa sắt hàng rào", "Nhà bảo vệ", "Cổng xếp", "Logo biển cổng" }) Assert.Contains(rao, b => b.Ten == ten);
@@ -240,6 +240,29 @@ namespace NhaXuong.Tests
                 double cach = p.Min(q => Math.Max(Math.Max(n.XMin - q.X, q.X - n.XMax), Math.Max(n.YMin - q.Y, q.Y - n.YMax)));
                 Assert.InRange(cach, 2000, 5000); Assert.NotEmpty(b.Khuon.Con);
             });
+        }
+
+        [Theory]
+        [InlineData("B3T-60x90")]
+        [InlineData("T3T-30x54")]
+        public void Xe_va_cay_dung_cho(string mau)
+        {
+            var ct = DungTuThongSo.Dung(ThuVienMau.MacDinh().Tim(mau)!.ThongSo).CongTrinh; ct.KienTruc!.CanhQuan = true;
+            var m = DungMoHinh.Dung(ct).MoHinh!; var c = DungCanh.Dung(m); var cq = c.BanSao.Where(b => b.Nhan == "Cảnh quan").ToList(); var n = m.KienTruc.Nen;
+            static List<Diem3> Diem(BanSaoSk b) => b.Khuon.Khoi.SelectMany(k => k.Mat).SelectMany(f => f.Vong).Select(b.Ra).ToList();
+            (double X0, double Y0, double X1, double Y1) Bao(BanSaoSk b) { var p = Diem(b); return (p.Min(q => q.X), p.Min(q => q.Y), p.Max(q => q.X), p.Max(q => q.Y)); }
+            var coMa = cq.Where(b => b.Ten.EndsWith("]")).ToList(); if (mau == "B3T-60x90") Assert.Contains(coMa, b => b.Ten.StartsWith("Xe")); Assert.Contains(coMa, b => b.Ten.StartsWith("Cây")); Assert.Contains(coMa, b => b.Ten.StartsWith("Bụi"));
+            // Mã trong ngoặc vuông phải có tệp mẫu cho trang quay video.
+            Assert.All(coMa, b => Assert.NotNull(MauXeCay.Tep(b.Ten.Substring(b.Ten.IndexOf('[') + 1).TrimEnd(']'))));
+            var xe = coMa.Where(b => b.Ten.StartsWith("Xe")).Select(Bao).ToList(); var cay = coMa.Where(b => b.Ten.StartsWith("Cây")).ToList();
+            static bool Cat((double X0, double Y0, double X1, double Y1) a, (double X0, double Y0, double X1, double Y1) b) => a.X0 < b.X1 && b.X0 < a.X1 && a.Y0 < b.Y1 && b.Y0 < a.Y1;
+            for (int i = 0; i < xe.Count; i++) for (int j = i + 1; j < xe.Count; j++) Assert.False(Cat(xe[i], xe[j]));
+            // QCVN 06:2022/BXD, 6.2.7: cây không lấn bãi đỗ xe chữa cháy, không đứng giữa bãi và nhà; không chạm nhà để xe, đèn, xe.
+            var tranh = cq.Where(b => b.Ten is "Bãi đỗ xe chữa cháy" or "Nhà để xe" or "Đèn đường" or "Cột cờ").Select(b => (Ten: b.Ten, H: Bao(b))).Concat(xe.Select(h => (Ten: "Xe", H: h))).Append((Ten: "Nhà", H: (n.XMin - 6000, n.YMin - 6000, n.XMax + 6000, n.YMax + 6000))).ToList();
+            Assert.All(cay, b => Assert.All(tranh, t => Assert.False(Cat(Bao(b), t.H), $"{b.Ten} tại {b.Goc.X:0}, {b.Goc.Y:0} chạm {t.Ten} {t.H}")));
+            // Mặt lá phẳng tuyệt đối, nếu không SketchUp báo lỗi; tệp Ruby có ảnh lá nền trong.
+            Assert.All(cay[0].Khuon.Khoi.Single(k => k.AnhTungMat).Mat, f => Assert.Equal(f.Vong[3], f.Vong[0] + (f.Vong[2] - f.Vong[1])));
+            Assert.Contains("['la_cay','iVBOR", GhiRuby.Ghi(c));
         }
 
         [Fact]

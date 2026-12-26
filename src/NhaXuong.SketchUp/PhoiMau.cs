@@ -34,7 +34,7 @@ namespace NhaXuong.SketchUp
                 if (d.RootElement.ValueKind != JsonValueKind.Object) throw new InvalidDataException("Tệp phối màu phải là một đối tượng JSON.");
                 foreach (var o in d.RootElement.EnumerateObject())
                 {
-                    if (o.Name is "ghiChu" or "tenBo") continue;
+                    if (o.Name is "ghiChu" or "tenBo" or "xeTai") continue; // xeTai: màu của xe tải bản cũ, tệp phối màu của người dùng có thể còn ghi
                     if (chiKhoaDaCo && !_mau.ContainsKey(o.Name)) throw new InvalidDataException($"Phối màu: không có mục '{o.Name}'. Các mục: {string.Join(", ", _mau.Keys)}.");
                     string v = o.Value.ValueKind == JsonValueKind.String ? o.Value.GetString()! : "";
                     if (v.Length != 7 || v[0] != '#' || !int.TryParse(v.Substring(1), NumberStyles.AllowHexSpecifier, CultureInfo.InvariantCulture, out int m))

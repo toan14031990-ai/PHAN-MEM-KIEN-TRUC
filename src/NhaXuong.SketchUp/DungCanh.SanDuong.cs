@@ -195,8 +195,7 @@ namespace NhaXuong.SketchUp
             if (soO > 0)
             {
                 for (int i = 0; i <= soO; i++) Son("Vạch ô đỗ", son, oTu + i * oRong - 60, nTr - oDai + 160, oTu + i * oRong + 60, nTr);
-                var oto = OTo("trắng", 236, 238, 238); var oto2 = OTo("xanh", 44, 74, 110); var oto3 = OTo("bạc", 168, 172, 176);
-                foreach (var (i, k) in new[] { (0, oto), (1, oto2), (3, oto3), (5, oto), (8, oto2) }) if (i < soO) Dat(k, "Xe con", oTu + (i + 0.5) * oRong, nTr - 4900, CaoNhua, ngang: true);
+                XeTrongO(P, ux, uy, oTu + oRong / 2, nTr, oRong, oDai, soO);
             }
 
             // Cột cờ trên bệ, bên phải cổng.
@@ -206,16 +205,19 @@ namespace NhaXuong.SketchUp
 
             // Nhà để xe dọc tường rào bên phải.
             double sauXe = Math.Min(2600, x1 - 700 - (nP + 700)), daiXe = Math.Floor(Math.Min(48000, D * 0.6) / 3000) * 3000, yXe = D * 0.12;
-            if (sauXe >= 1900 && daiXe >= 9000) Dat(_c.Gop(NhaDeXe(sauXe, daiXe)), "Nhà để xe", x1 - 700 - sauXe, yXe, CaoCo);
+            bool coNhaXe = sauXe >= 1900 && daiXe >= 9000;
+            if (coNhaXe) Dat(_c.Gop(NhaDeXe(sauXe, daiXe)), "Nhà để xe", x1 - 700 - sauXe, yXe, CaoCo);
 
             // Đèn đường trên thảm cỏ ngoài, cần đèn vươn ra đường; bên phải tránh nhà để xe.
             var den = _c.Lay("DENDUONG", DenDuong);
+            var yDen = new List<double>();
             int soDen = Math.Max(1, (int)Math.Round((nS - nTr) / 26000));
             for (int i = 0; i <= soDen; i++)
             {
-                double y = nTr + 6500 + (nS - nTr - 13000) * i / soDen;
+                double y = nTr + 6500 + (nS - nTr - 13000) * i / soDen; yDen.Add(y);
                 Dat(den, "Đèn đường", nT - 450, y, CaoCo); _c.Dat(den, NhanCanhQuan, "Đèn đường", P(nP + 450, y, CaoCo), -ux, -uy);
             }
+            Cay(P, ux, uy, W, x0, x1, y0, y1, nT, nP, nTr, nS, xBv, yDen, coNhaXe ? (yXe, yXe + daiXe) : (0, -1e6), (oTu, oDen), nTr - oDai, Con(dT, dP, hoTruoc).Select(q => (q.A, q.B)));
         }
 
         /// <summary>Chữ sơn trắng trên mặt đường, ba dòng; cao chữ kéo dài theo chiều xe chạy cho dễ đọc. Gốc giữa cụm.</summary>
