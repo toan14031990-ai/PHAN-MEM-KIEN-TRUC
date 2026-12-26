@@ -117,12 +117,16 @@ namespace NhaXuong.UngDung
                 File.WriteAllText(mh + ".json", tkc.JsonDaThietKe);
                 kq.Tep.Add(mh + ".e2k"); kq.Tep.Add(mh + ".json");
             }
-            using var songNgu = Core.SongNgu.NgonNgu.Dung(tc.SongNgu);
+            // Từ điển mới soạn đủ câu cho biện pháp thi công; hai tập kia dịch dở thì khó đọc hơn để nguyên.
+            if (tc.SongNgu != Core.SongNgu.NgonNguDich.Khong && tc.Phan.Any(p => p != PhanThuyetMinh.ThiCong))
+                kq.CanhBao.Add("Song ngữ: thuyết minh kiến trúc, kết cấu chưa có bản dịch nên chỉ ghi tiếng Việt.");
             foreach (var p in tc.Phan.Distinct())
             {
+                var ngonNgu = p == PhanThuyetMinh.ThiCong ? tc.SongNgu : Core.SongNgu.NgonNguDich.Khong;
+                using var songNgu = Core.SongNgu.NgonNgu.Dung(ngonNgu);
                 var t = kq.TaiLieu[p];
-                var thieu = t.MoiChu().SelectMany(s => Core.SongNgu.TuDienDich.MacDinh.ConThieu(s, tc.SongNgu)).Distinct().ToList();
-                if (tc.SongNgu != Core.SongNgu.NgonNguDich.Khong && thieu.Count > 0)
+                var thieu = t.MoiChu().SelectMany(s => Core.SongNgu.TuDienDich.MacDinh.ConThieu(s, ngonNgu)).Distinct().ToList();
+                if (thieu.Count > 0)
                     kq.CanhBao.Add($"Song ngữ: {thieu.Count} câu chưa có trong từ điển, chỉ ghi tiếng Việt, vd \"{string.Join("\", \"", thieu.Take(3))}\". Thêm vào tệp {Core.SongNgu.TuDienDich.TenTepRieng}."); 
                 string ten = goc + TmChung.DuoiTep(p), pdf = ten + ".pdf";
                 // Số trang của mục lục Word lấy từ lần dựng PDF, kể cả khi người dùng chỉ lấy Word.

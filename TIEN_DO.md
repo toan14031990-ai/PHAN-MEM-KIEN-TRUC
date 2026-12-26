@@ -1,5 +1,15 @@
 # TIẾN ĐỘ
 
+## Song ngữ Việt – Trung / Anh / Hàn (26/12/2026)
+
+- Ô **Ngôn ngữ** trên hộp thoại, trong hộp Tiến độ và Thuyết minh; lệnh thêm `--song-ngu trung|anh|han` (`xuat`, `hosokc`, `thuyetminh`, `tiendo`, `trich`). Để "Chỉ tiếng Việt" thì mọi thứ ra như cũ.
+- Bản vẽ: chữ Việt ở trên, bản dịch ở dưới trên layer riêng `DICH-TRUNG`, `DICH-ANH`, `DICH-HAN`. Bảng, ghi chú, đường dẫn, khung tên chừa chỗ cho dòng dịch ngay khi xếp (`BoCuc/DoanNgat.cs`); chữ còn lại do `HoSo/DichBanVe.cs` tìm chỗ trống, hết chỗ thì bỏ dòng dịch và báo số lượng, không đè lên chữ khác.
+- Biện pháp thi công (Word, PDF), tiến độ (Excel, Project) cũng song ngữ. Công thức Excel giữ nguyên. Thuyết minh kiến trúc, kết cấu chưa có bản dịch, vẫn chỉ tiếng Việt.
+- Từ điển `Core/SongNgu/tu_dien.tsv` khoảng 2.900 mục, không cần mạng; số và mã hiệu thay bằng `#` nên một mục dùng cho mọi kích thước. Sửa hoặc thêm từ: tệp `tu_dien_rieng.tsv` trong `Documents\NhaXuong`. Câu người dùng tự gõ mà từ điển chưa có thì giữ tiếng Việt và báo.
+- Bản dịch do máy soạn, chưa có người bản ngữ rà.
+- Nhập CAD đã sửa tay bỏ qua các layer dịch.
+- Đã kiểm: quét 20 nhà mẫu × 3 thứ tiếng (A3, A1 kiến trúc, A1 kết cấu). Chưa mở trong AutoCAD, Word, Excel, Project thật.
+
 ## Chữ nhãn hiệu AutoCAD, giấy phép thư viện (26/12/2026)
 
 - Tên trong danh sách ứng dụng của Windows bỏ chữ "(AutoCAD, Revit)". Bộ cài và cửa sổ tài khoản có chú thích nhãn hiệu, câu không liên kết với Autodesk.

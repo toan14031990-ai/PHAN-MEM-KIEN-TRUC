@@ -109,9 +109,11 @@ KẾT QUẢ LÀ THIẾT KẾ SƠ BỘ DO PHẦN MỀM HỖ TRỢ – kỹ sư c�
 
             // Thuyết minh
             var chuan = tc.TryGetValue("chuan-ban-ve", out var cb) ? ChuanBanVe.DocTep(cb) : ChuanBanVe.MacDinh();
+            using var tiengViet = NhaXuong.Core.SongNgu.NgonNgu.Dung(NhaXuong.Core.SongNgu.NgonNguDich.Khong); // thuyết minh kết cấu chưa có bản dịch
             var trang = GhiPdfThuyetMinh.Ghi(kq.ThuyetMinh, goc + "_THUYET-MINH.pdf", chuan);
             Console.WriteLine($"=> Đã xuất {goc}_THUYET-MINH.pdf (mục lục {trang.Count} mục)");
             if (!tc.ContainsKey("khong-docx")) { GhiDocx.Ghi(kq.ThuyetMinh, goc + "_THUYET-MINH.docx", trang); Console.WriteLine($"=> Đã xuất {goc}_THUYET-MINH.docx"); }
+            tiengViet.Dispose();
 
             // Bộ bản vẽ từ mô hình đã thiết kế
             var doc = DocGhiMoHinh.DocTep(json);

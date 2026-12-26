@@ -698,6 +698,17 @@ Xuất kèm tập kết cấu thì biện pháp theo mô hình đã thiết kế
 * Phần mềm không có số liệu (chủ trương đầu tư, nhân sự…) thì để ô trống cho kỹ sư điền.
 * Lực ép cọc nhỏ nhất, lớn nhất tính theo TCVN 9394:2012, 3.5 và 3.6 (`QuyTac/LucEpCoc.cs`): 1,5 và 2 lần tải thiết kế, không vượt sức chịu tải vật liệu cọc; thiết kế chốt lại sau khi ép thử.
 
+### Song ngữ Việt – Trung / Anh / Hàn
+
+```bash
+nhaxuong xuat <tep.json> --pdf ho_so.pdf --song-ngu trung        # trung | anh | han
+nhaxuong tiendo <tep.json> --xuat tien_do.xlsx --song-ngu anh
+nhaxuong thuyetminh <tep.json> --xuat <tên gốc> --phan tc --song-ngu han
+```
+
+Trên hộp thoại: ô **Ngôn ngữ**. Chữ Việt ở trên, bản dịch ở dưới; trên bản vẽ bản dịch nằm ở layer riêng (`DICH-TRUNG`, `DICH-ANH`, `DICH-HAN`). Muốn đổi cách dịch hoặc thêm từ thì đặt tệp
+`tu_dien_rieng.tsv` (bốn cột cách nhau bằng tab: Việt, Trung, Anh, Hàn; `#` là số hoặc mã hiệu) vào `Documents\NhaXuong`. Thuyết minh kiến trúc và kết cấu chưa có bản dịch.
+
 ### Video trình tự thi công (MP4)
 
 ```bash

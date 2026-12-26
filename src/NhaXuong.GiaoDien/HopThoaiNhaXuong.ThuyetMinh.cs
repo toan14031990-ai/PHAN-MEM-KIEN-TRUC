@@ -127,6 +127,7 @@ namespace NhaXuong.GiaoDien
                 new Label { Text = "Chọn tập cần xuất", AutoSize = true, Location = new Point(22, 18), Font = KieuDang.Phong(9.5f, true) }, _kienTruc, _ketCau, _thiCong,
                 new Label { Text = "Loại tệp", AutoSize = true, Location = new Point(22, 130), Font = KieuDang.Phong(9.5f, true) }, _word, _pdf,
                 new Label { Text = "Ngôn ngữ", AutoSize = true, Location = new Point(22, 192) }, _ngonNgu,
+                new Label { Text = "Chỉ cho biện pháp thi công", AutoSize = true, ForeColor = KieuDang.ChuPhu, Location = new Point(308, 192), Font = KieuDang.Phong(8.5f) },
                 new Label { Text = "Ngày khởi công", AutoSize = true, Location = new Point(22, 230) }, _ngay, _chuNhat, _mo, ghiChu, _xuat, huy,
             });
             foreach (var o in new[] { _kienTruc, _ketCau, _thiCong, _word, _pdf }) o.CheckedChanged += (_, _) => CapNhat();
@@ -137,7 +138,7 @@ namespace NhaXuong.GiaoDien
 
         private void CapNhat()
         {
-            _ngay.Enabled = _chuNhat.Enabled = _thiCong.Checked;
+            _ngay.Enabled = _chuNhat.Enabled = _ngonNgu.Enabled = _thiCong.Checked;
             _xuat.Enabled = (_kienTruc.Checked || _ketCau.Checked || _thiCong.Checked) && (_word.Checked || _pdf.Checked);
         }
     }

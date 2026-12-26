@@ -266,6 +266,7 @@ namespace NhaXuong.Core.SongNgu
                 {
                     int i = 0; while (i < goc.Length && !char.IsLetter(goc[i])) i++;
                     if (i < goc.Length && char.IsLower(goc[i]) && dich.Length > 1 && char.IsUpper(dich[0]) && !char.IsUpper(dich[1])) dich = char.ToLowerInvariant(dich[0]) + dich.Substring(1);
+                    else if (i == 0 && goc.Length > 0 && char.IsUpper(goc[0]) && dich.Length > 1 && char.IsLower(dich[0]) && char.IsLower(dich[1])) dich = char.ToUpperInvariant(dich[0]) + dich.Substring(1);
                 }
             }
             int k = 0;

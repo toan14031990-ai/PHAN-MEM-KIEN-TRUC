@@ -262,7 +262,7 @@ namespace NhaXuong.DuToan.MoHinh.TienDo
             ws.Cell(6, 1).Value = "Tổng thời gian";
             ws.Cell(4, 5).Value = "Nhân lực cao nhất";
             for (int i = 4; i <= 6; i++) GopDich(ws, i, 1, 2);
-            GopDich(ws, 4, 5, 6);
+            GopDich(ws, 4, 5, 6); GopDich(ws, 4, 7, 8);
             ws.Range("A4:A6").Style.Font.SetBold();
             ws.Cell(4, 5).Style.Font.SetBold();
             ws.Range("C4:C5").Style.DateFormat.SetFormat("dd/MM/yyyy").Font.SetBold().Alignment.SetHorizontal(XLAlignmentHorizontalValues.Center);
