@@ -200,7 +200,7 @@ namespace NhaXuong.Core.QuyTac
         public const string DoiChieuR0 = "R0 quy ước (TCVN 9362:2012, phụ lục D): CHƯA đối chiếu với bản văn TCVN; các trị số khớp bảng cùng nguồn gốc trong ДБН В.2.1-10-2009 (bảng Е.2, Е.3).";
         public const string DoiChieuBang23 = "Bảng 2 và bảng 3 của TCVN 10304:2014: các trị số khớp dự thảo TCVN 10304 của Bộ Xây dựng năm 2024; CHƯA đối chiếu trọn từng ô với bản in năm 2014.";
         public const string DoiChieuDoThi = "Hệ số αp, fL (TCVN 10304:2014, hình G.2): lấy các điểm gãy ghi trong một bài báo có in lại hình này, nội suy trên thang logarit; CHƯA đối chiếu với bản văn tiêu chuẩn.";
-        public const string DoiChieuCoc = "TCVN 10304:2014 đã có bản TCVN 10304:2025 thay thế. Phần tính này theo bản 2014, kỹ sư kiểm tra lại theo bản đang áp dụng cho công trình.";
+        public const string DoiChieuCoc = "TCVN 10304:2014 đã có bản TCVN 10304:2025 thay thế. Phần tính này theo bản 2014. Bản 2025 giảm ma sát của cọc ép trong đất cát nên sức chịu tải có thể thấp hơn; kỹ sư phải tính lại theo bản đang áp dụng cho công trình.";
 
         /// <summary>Hệ số αp theo cu/σ'v: 1,0 tới 0,35; 0,5 từ 0,8; giữa là đường thẳng trên đồ thị hai trục logarit.</summary>
         public static double AlphaP(double ty) => ty <= 0.35 ? 1 : ty >= 0.8 ? 0.5 : Math.Pow(ty / 0.35, Math.Log(0.5) / Math.Log(0.8 / 0.35));

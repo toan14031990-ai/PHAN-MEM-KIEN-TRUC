@@ -11,6 +11,8 @@
   - R0 phụ lục D của TCVN 9362:2012: chưa mở được bản văn; khớp bảng Е.2, Е.3 của ДБН В.2.1-10-2009 (dnaop.com) cùng nguồn gốc СНиП.
   - αp, fL (hình G.2): điểm gãy 0,35 / 0,8 và 50 / 120 theo hình in lại trong bài báo ở tạp chí ĐH Công nghiệp TP.HCM (jst.iuh.edu.vn, 4397). Trước đó gõ nhầm 0,3 và 100.
 - TCVN 10304:2025 đã thay bản 2014; có trang ghi TCVN 9362:2026 thay bản 2012 nhưng trang khác vẫn ghi bản 2012 còn hiệu lực. Phần mềm vẫn tính theo 2014 và 2012, chưa chuyển.
+- Khác biệt đã biết của bản 2025 (cần bản văn để làm): bỏ γ0; γn = 1,0 / 1,15 / 1,20 theo cấp C1 / C2 / C3; γk cọc chịu nén theo cách xác định (nén tĩnh 1,2; CPT 1,25; SPT 1,5), không theo số cọc (thuvienphapluat.vn).
+  SPT ở phụ lục D theo AIJ 2019: cọc ép fs = 2,0N (2014: 3,3N), mũi trong đất dính 6cu (2014: 9cu) (vietcons.edu.vn). Còn thiếu bảng D.1: ma sát trong đất dính, giới hạn qb, fs, fc, cách lấy N trung bình ở mũi.
 - Chưa trừ ma sát âm.
 
 ## Lưới trục nét đứt, bản in có màu (26/12/2026)
