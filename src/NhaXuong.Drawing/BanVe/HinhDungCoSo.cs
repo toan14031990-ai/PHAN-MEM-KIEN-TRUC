@@ -502,17 +502,23 @@ namespace NhaXuong.Drawing.BanVe
 
         public const string KhoiCuaDung = "NX_CUADUNG_";
 
-        private void VeNetCuaDung(Hop h, CuaDinhVi c) => NetCuaDung(h, c.Loai, c.HaiCanh, _sIn, Duong2, DaTuyen, LaVachKinh(c.VatLieu), LePhai(c));
+        private void VeNetCuaDung(Hop h, CuaDinhVi c) => NetCuaDung(h, c.Loai, c.HaiCanh, _sIn, Duong2, DaTuyen, LaVachKinh(c.VatLieu), LePhai(c), c.LaLoiVaoTrenCao, d => _to.Them(new ToMau(LopLoiVao, d, MauToMau.Dac)));
         internal static bool LaVachKinh(string vatLieu) => vatLieu.StartsWith("Vách kính mặt tiền", StringComparison.Ordinal);
         /// <summary>Lối vào từ trên cao: ô giữa rộng quá 1200 thì hai cánh; hai dòng chữ mặt trong theo QCVN 06:2022/BXD, 6.3.3.</summary>
         public static int SoCanhLoiVao(double rongO) => rongO > 1200 ? 2 : 1;
         public static readonly string[] ChuLoiVao = { "LỐI VÀO TỪ TRÊN CAO", "KHÔNG ĐƯỢC GÂY CẢN TRỞ" };
+        /// <summary>Lớp nét đỏ của tam giác lối vào từ trên cao; cạnh tam giác dán mặt ngoài kính.</summary>
+        internal const string LopLoiVao = "KT-CHIULUA"; internal const double CanhTamGiac = 300;
+        /// <summary>Ô mở quay của lối vào từ trên cao trong lỗ cửa rộng, cao cho trước (gốc góc dưới trái): cửa rộng từ 1800 là ô giữa dưới ô thoáng, cửa hẹp là cả ô.</summary>
+        public static (double X0, double Z0, double X1, double Z1) OLoiVao(double rong, double cao) => rong >= 1800 && cao >= 1600 ? (775 * rong / 3000, 50, 2225 * rong / 3000, cao - 650) : (50, 50, rong - 50, cao - 50);
+        /// <summary>Tam giác đều cạnh cho trước, đỉnh lên trên, tâm chiều cao ở điểm cho trước.</summary>
+        internal static Diem[] TamGiacDeu(double u, double z, double canh) => new[] { P(u - canh / 2, z - canh * 0.4330127), P(u + canh / 2, z - canh * 0.4330127), P(u, z + canh * 0.4330127) };
         /// <summary>Chia ô vách kính: số ô theo bề ngang và cao độ đố ngang (0 = không có), dùng chung cho CAD và SketchUp.</summary>
         public static (int SoO, double ZDo) ChiaVachKinh(double rong, double cao) => (Math.Max(1, (int)Math.Round(rong / 1200)), cao >= 1900 ? Math.Round(cao * 0.7 / 50) * 50 : 0);
         private void Duong2(string lop, Diem a, Diem b) => Duong(lop, a, b);
 
         /// <summary>Nét cửa nhìn chính diện, dùng chung cho mặt đứng, mặt cắt và tờ chi tiết cửa để ba chỗ vẽ giống nhau.</summary>
-        internal static void NetCuaDung(Hop h, LoaiCua loai, bool haiCanh, double sIn, Action<string, Diem, Diem> Duong, Action<string, IEnumerable<Diem>, bool> DaTuyen, bool vachKinh = false, bool lePhai = false)
+        internal static void NetCuaDung(Hop h, LoaiCua loai, bool haiCanh, double sIn, Action<string, Diem, Diem> Duong, Action<string, IEnumerable<Diem>, bool> DaTuyen, bool vachKinh = false, bool lePhai = false, bool loiVao = false, Action<IEnumerable<Diem>>? ToDo = null)
         {
             void HinhChuNhat(string lop, double u0, double z0, double u1, double z1) => DaTuyen(lop, new[] { P(u0, z0), P(u1, z0), P(u1, z1), P(u0, z1) }, true);
             // Ba nét phản quang chéo trong ô kính.
@@ -545,6 +551,25 @@ namespace NhaXuong.Drawing.BanVe
                         {
                             if (h.Rong >= 1800) { Duong(L, P(h.XMin + 50, z), P(ug - 25, z)); Duong(L, P(ug + 25, z), P(h.XMax - 50, z)); }
                             else Duong(L, P(h.XMin + 50, z), P(h.XMax - 50, z));
+                        }
+                        break;
+                    }
+                    case LoaiCua.CuaSo when loiVao:
+                    {
+                        var (a0, c0, a1, c1) = OLoiVao(h.Rong, h.Cao); double x0 = h.XMin + a0, z0 = h.YMin + c0, x1 = h.XMin + a1, z1 = h.YMin + c1;
+                        if (a0 > 60)
+                        {
+                            // Ô bên và ô thoáng cố định quanh ô mở.
+                            foreach (var (p, q) in new[] { (h.XMin + 50, x0 - 50 * h.Rong / 3000), (x1 + 50 * h.Rong / 3000, h.XMax - 50) }) { HinhChuNhat(L, p, z0, q, z1); HinhChuNhat(L, p, h.YMax - 600, q, h.YMax - 50); }
+                            HinhChuNhat(L, x0, h.YMax - 600, x1, h.YMax - 50);
+                        }
+                        int so = SoCanhLoiVao(a1 - a0); double r = (x1 - x0) / so;
+                        for (int k = 0; k < so; k++)
+                        {
+                            double p = x0 + r * k, q = p + r, bl = k == 0 ? p : q, mo = k == 0 ? q : p;
+                            HinhChuNhat(L, p, z0, q, z1);
+                            Duong("KT-CUA-KHUAT", P(mo, z1), P(bl, (z0 + z1) / 2)); Duong("KT-CUA-KHUAT", P(bl, (z0 + z1) / 2), P(mo, z0));
+                            var tg = TamGiacDeu((p + q) / 2, z0 + (z1 - z0) * 0.62, CanhTamGiac); DaTuyen(LopLoiVao, tg, true); ToDo?.Invoke(tg);
                         }
                         break;
                     }

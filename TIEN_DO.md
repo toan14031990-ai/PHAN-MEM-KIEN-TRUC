@@ -97,7 +97,7 @@
 - SketchUp có thêm cảnh quan để quay hình, mặc định tắt.
 - Nhà mẫu 3 tầng `T3T-30x54` và `T3T-60x90`: mặt tiền kính, cửa kính lối vào thay cửa cuốn, văn phòng, WC, thang ở mọi tầng. Chưa có thang hàng.
 - Hai nhà mẫu 3 tầng khai báo bậc chịu lửa III, chữa cháy tự động toàn nhà; bản vẽ ghi rõ giả thiết. Rà soát có thêm mục PC-01: diện tích khoang cháy và chiều cao nhà theo QCVN 06:2022 Bảng H.9. Mẫu `T3x24-7.5-19-3T` (12.500 m² mỗi tầng) chưa đạt mục này.
-- Cảnh quan SketchUp không còn cây, chỉ còn đường, cỏ, hàng rào, nhà bảo vệ, xe, người.
+- Cảnh quan SketchUp: đường, cỏ, hàng rào, nhà bảo vệ, xe, người (cây có lại từ 26/12, xem mục cuối).
 - Hàng rào, cổng xếp, nhà bảo vệ của cảnh quan lấy theo tệp SketchUp mẫu của anh Toản; biển cổng ghi logo NT. Vật liệu SketchUp có vân, độ nhám, độ kim loại để đưa sang D5. Chưa mở thử trong SketchUp, D5 thật.
 - Logo NT và số điện thoại nổi trên mặt tiền (`ChuLogo.cs`, hình NT dùng chung với khung tên ở `LogoNt.cs`), đổi hoặc bỏ bằng `kienTruc.chuMatTien`, `kienTruc.sdtMatTien`. Nét chữ ở `chu_noi.json`, chỉ có chữ hoa tiếng Việt, số và dấu câu.
 - Chưa có: khung, viền, trụ và màu xen kẽ trong Revit, IFC; thép đỡ khung mặt tiền; chưa mở trong AutoCAD, SketchUp thật.
@@ -1383,3 +1383,12 @@ Yêu cầu: chuyển sang Revit mà giữ nguyên thuộc tính, không đi qua 
   mảng rộng pha nhạt để chữ đè lên vẫn đọc được. Bảng màu ở `CauHinh/MauMatNgoai.cs`.
 - Nền màu nằm ở lớp riêng `KT-MD-MAU` (tệp CAD: `9.DTC-MAU-VAT-LIEU`), tắt lớp là về nét trơn. Mặt bằng tô nhạt nền phòng theo loại (làm việc, sảnh, họp, vệ sinh, thang, ram…) ở lớp `KT-MB-MAU`
   (tệp CAD: `9.DTC-MAU-PHONG`); nền xưởng để trống vì mảng quá rộng, chói trên nền đen của AutoCAD. Chọn in đen trắng thì không vẽ nền màu. Nhập CAD đã sửa bỏ qua hai lớp này.
+
+## Xe, cây thật và lối vào từ trên cao cho chữa cháy (26/12/2026)
+
+- Cảnh quan SketchUp có lại cây, xe con dựng từ mẫu 3D có ảnh (`src/NhaXuong.SketchUp/mau`, nguồn và giấy phép ở `NGUON.md`); bỏ xe tải trước cổng. Đăng công khai phải ghi nguồn mẫu xe theo CC BY 4.0.
+- Nhà nhiều tầng có lối vào từ trên cao theo QCVN 06:2022/BXD, 6.3 (`BoTriKienTruc.LoiVaoTrenCao.cs`): tầng 2 trở lên, dọc bãi đỗ xe chữa cháy, tim cách nhau không quá 20 m, mép dưới cách sàn 1050, ô giữa mở quay.
+  Tránh buồng thang, khu vệ sinh, văn phòng, dốc xe, giằng cột. Không đạt 20 m thì cảnh báo nêu trục, tầng, khoảng cách.
+- Khu vệ sinh theo số người nằm liền buồng thang làm khoảng cách quá 20 m thì tự dời ra một gian.
+- Tam giác đỏ 300 và biển 470×170 có ở 3D, mặt bằng, mặt đứng, chi tiết cửa, hình "Biển lối vào từ trên cao". Chiều dài bãi đỗ lấy cột không sprinkler của Bảng 16.
+- Chưa có: mặt bằng tổng thể CAD; sân đường, mái đón trong khối lượng và dự toán.

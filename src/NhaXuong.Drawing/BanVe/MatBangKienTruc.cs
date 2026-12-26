@@ -509,6 +509,13 @@ namespace NhaXuong.Drawing.BanVe
                     LatX = c.BanLe == BanLeCua.Phai, LatY = latY, DoiTuong = c,
                 });
 
+                // Lối vào từ trên cao: tam giác đỏ phía trong nhà, đỉnh chỉ hướng vào.
+                if (c.LaLoiVaoTrenCao)
+                {
+                    double canh = 2.6 * _s; var n0 = c.PhapTuyenTrong; var chan = c.Tam + n0 * (c.Day / 2 + 0.6 * _s);
+                    _to.Them(new ToMau(HinhDungCoSo.LopLoiVao, new[] { D(chan - c.Huong * (canh / 2)), D(chan + c.Huong * (canh / 2)), D(chan + n0 * (canh * 0.866)) }, MauToMau.Dac));
+                }
+
                 // Mã cửa đặt phía không có cánh mở: cửa đi → ngược phía cánh; cửa cuốn/trượt (có ram) → phía trong, ngoài hộp cuốn; cửa sổ → phía ngoài.
                 var phiaCanh = latY ? y * -1 : y;
                 // Cửa trên tường bao: luôn ghi phía ngoài (trong nhà vướng dầm cầu trục); cánh mở ra ngoài thì dời sang cạnh cánh.
@@ -1077,6 +1084,8 @@ namespace NhaXuong.Drawing.BanVe
                 }
             }
             if (!LaVp && Core.RaSoat.GhiChuPhongChay.Dong(ct) is { } pccc) dong.Add(pccc);
+            if (KT.CuaTang(Tang).Count(c => c.LaLoiVaoTrenCao) is var soLoi && soLoi > 0)
+                dong.Add($"Tam giác đỏ: {soLoi} lối vào từ trên cao cho chữa cháy (QCVN 06:2022/BXD, 6.3), tim cách nhau không quá 20 m dọc bãi đỗ xe chữa cháy, mép dưới cách sàn 1050; phía trong để trống tối thiểu 1 m.");
             var caoVach = TuongVe.Where(w => w.Loai == LoaiTuong.VachNgan && w.TangDen == w.TangTu).GroupBy(w => (w.TenLoai, w.CaoXay, w.CaoChu)).OrderByDescending(g => g.Key.CaoXay)
                 .Select(g => $"{g.Key.TenLoai.ToLowerInvariant()} dày {string.Join(", ", g.Select(w => w.Day).Distinct().OrderBy(d => d).Select(d => So(d)))} cao {g.Key.CaoChu}").ToList();
             if (caoVach.Count > 0) dong.Add("Chiều cao tường trong nhà, tính từ mặt sàn tầng (mm): " + string.Join("; ", caoVach) + ".");

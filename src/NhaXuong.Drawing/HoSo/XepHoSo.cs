@@ -247,8 +247,9 @@ namespace NhaXuong.Drawing.HoSo
                     tu = den;
                 }
             }
-            var ctc = new ChiTietCua(m, _c, TuyChonKhungNhin(), _tv, toTk).Tao();
-            if (ctc != null) Them("CHI-TIET-CUA", "Cua", ctc);
+            var chiTiet = new ChiTietCua(m, _c, TuyChonKhungNhin(), _tv, toTk);
+            if (chiTiet.Tao() is { } ctc) Them("CHI-TIET-CUA", "Cua", ctc);
+            if (chiTiet.TaoBienLoiVao() is { } bien) Them("CHI-TIET-CUA", "Cua", bien);
             return ds;
         }
 

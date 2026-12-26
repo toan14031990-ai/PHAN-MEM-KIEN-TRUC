@@ -3,6 +3,9 @@ using System.Linq;
 using NhaXuong.Core.MoHinh;
 using NhaXuong.Core.NhapNhanh;
 using NhaXuong.Core.QuyTac;
+using NhaXuong.Drawing.BanVe;
+using NhaXuong.Drawing.CauHinh;
+using NhaXuong.Drawing.TrungGian;
 using NhaXuong.SketchUp;
 using Xunit;
 
@@ -58,6 +61,24 @@ namespace NhaXuong.Tests
             // 6.3.3: chữ cao tối thiểu 25 mm.
             var bien = khuon[0].Con.First(b => b.Khuon.Ten.Contains("470x170")).Khuon;
             Assert.All(bien.Khoi.Where(x => x.Ten == "Chữ").Select(x => x.Mat.SelectMany(f => f.Vong)).Select(v => v.Max(q => q.Z) - v.Min(q => q.Z)).OrderByDescending(h => h).Take(10), h => Assert.True(h >= 25));
+        }
+
+        [Fact]
+        public void Ban_ve_co_tam_giac_do_va_hinh_bien()
+        {
+            var m = Dung("B3T-60x90").MoHinh!; var c = ChuanBanVe.MacDinh(); static int Do(System.Collections.Generic.IEnumerable<ThucThe> ds) => ds.OfType<ToMau>().Count(t => t.Lop == "KT-CHIULUA");
+            foreach (int t in new[] { 2, 3 })
+            {
+                var to = new MatBangKienTruc(m, c, new TuyChonMatBang { KhungNhin = true }, ThuVienCua.MacDinh(), null, "") { TangXuong = t }.Tao();
+                Assert.Equal(m.KienTruc.Cua.Count(k => k.LaLoiVaoTrenCao && k.Tang == t), Do(to.ThucThe));
+            }
+            // Mặt đứng: cửa là block theo mã, mỗi block lối vào có tam giác đỏ.
+            var ma = m.KienTruc.Cua.Where(k => k.LaLoiVaoTrenCao).Select(k => k.Ma).Distinct().ToList();
+            var khoi = Enumerable.Range(0, m.KienTruc.MatDung.Count).SelectMany(i => new MatDung(m, c, new TuyChonMatBang { KhungNhin = true }, i, "").Tao().Khoi).Where(k => k.Key.StartsWith("NX_CUADUNG_")).ToList();
+            foreach (var x in ma) Assert.Contains(khoi, k => k.Key.EndsWith("_" + x) && Do(k.Value.ThucThe) > 0);
+            Assert.DoesNotContain(khoi, k => Do(k.Value.ThucThe) > 0 && !ma.Any(x => k.Key.EndsWith("_" + x)));
+            var bien = new ChiTietCua(m, c).TaoBienLoiVao()!; foreach (var d in new[] { "LỐI VÀO TỪ TRÊN CAO", "KHÔNG ĐƯỢC GÂY CẢN TRỞ" }) Assert.Contains(bien.ThucThe.OfType<Chu>(), k => k.NoiDung == d);
+            Assert.Null(new ChiTietCua(Dung("T24-6-8-5T").MoHinh!, c).TaoBienLoiVao());
         }
     }
 }
