@@ -113,7 +113,9 @@ namespace NhaXuong.Drawing.BanVe
             // Kích thước trong nhà vẽ TRƯỚC tên phòng: tên phòng tự dời tránh đường kích thước (phòng hẹp 4 m ở văn phòng 24 m sâu).
             if (LaVp) VeKichThuocTrong();
             VePhongVaThang();
-            if (!LaVp && !LaTangTren) { VeCauTruc(); VeNhanCuaTroi(); }
+            // Nhà nhiều tầng: cầu trục chạy dưới mái nên vẽ ở mặt bằng tầng trên cùng.
+            if (!LaVp && Tang == (_m.CongTrinh.KhoiNha.LaNhieuTang ? _m.CongTrinh.KhoiNha.NhieuTang!.SoTang : 1)) VeCauTruc();
+            if (!LaVp && !LaTangTren) VeNhanCuaTroi();
             if (LaVp) VeLuoiTrucVaKichThuocVanPhong(); else VeLuoiTrucTheoMau();
             VeCacCotCao();
             VeCauThang();

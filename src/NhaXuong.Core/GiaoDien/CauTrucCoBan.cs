@@ -124,7 +124,7 @@ namespace NhaXuong.Core.GiaoDien
             var tan = string.Join(", ", CongTrinh.CauTruc.Select(c => c.SucNang.ToString("0.##", CultureInfo.InvariantCulture) + " T").Distinct());
             if (thapNhat - san < (k.LaNhieuTang ? RayTrenSanMin : RayTrenNenMin))
             {
-                string noi = k.LaNhieuTang ? $"Cầu trục chạy ở tầng trên cùng: tầng {k.NhieuTang!.SoTang}" : $"Nhà thấp so với cầu trục {tan}: nhà";
+                string noi = k.LaNhieuTang ? $"Cầu trục {tan} chạy ở tầng trên cùng, tầng {k.NhieuTang!.SoTang}" : $"Nhà thấp so với cầu trục {tan}: nhà";
                 double dangCo = k.CaoDoDinhCot - san;
                 double can = Math.Ceiling(((k.LaNhieuTang ? RayTrenSanMin : RayTrenNenMin) + (_khoangTrenRay ?? 0)) / 100) * 100;
                 return (_khoangTrenRay != null && can > dangCo ? $"{noi} cần cao từ {M(can)} m (đang {M(dangCo)} m)." : $"{noi} chưa đủ cao, đỉnh ray chỉ ở +{M(thapNhat)} m.", true);

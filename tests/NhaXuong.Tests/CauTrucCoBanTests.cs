@@ -5,6 +5,10 @@ using NhaXuong.Core.KiemTra;
 using NhaXuong.Core.LuuTru;
 using NhaXuong.Core.MoHinh;
 using NhaXuong.Core.NhapNhanh;
+using NhaXuong.Drawing.BanVe;
+using NhaXuong.Drawing.BoCuc;
+using NhaXuong.Drawing.CauHinh;
+using NhaXuong.Drawing.TrungGian;
 using Xunit;
 
 namespace NhaXuong.Tests
@@ -137,6 +141,23 @@ namespace NhaXuong.Tests
             o.CapNhat();
             Assert.False(o.MoTa().Thieu, o.MoTa().Chu);
             KhongLoiCauTruc(pa);
+        }
+
+        [Fact]
+        public void NhaHaiTang_CauTrucVeOMatBangTangTrenCung()
+        {
+            var pa = new PhuongAnNhap();
+            pa.NhanMoHinh(DungTuThongSo.Dung(new ThongSoNhanh { BeRong = 33000, ChieuDai = 78000, SoTangXuong = 2, ChieuCaoTangXuong = 6000, CaoDoDinhCot = 13000, LoaiKhung = LoaiKhung.ThepTienChe }).CongTrinh);
+            var o = new CauTrucCoBan(pa.CongTrinh);
+            o.DatCo(true); o.CapNhat();
+            var m = pa.KiemTra().MoHinh!;
+            var c = ChuanBanVe.MacDinh();
+            foreach (int tang in new[] { 1, 2 })
+            {
+                var to = new MatBangKienTruc(m, c, new TuyChonMatBang { Ngay = "01/01/2027" }) { TangXuong = tang == 1 ? null : tang }.Tao();
+                Assert.Equal(tang == 2, to.ThucThe.OfType<Chu>().Any(x => x.NoiDung.StartsWith("CẦU TRỤC Q = 5 T")));
+                Assert.Empty(KiemTraBanVe.KiemTra(to, c));
+            }
         }
 
         [Theory]

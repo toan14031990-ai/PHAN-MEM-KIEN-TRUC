@@ -58,11 +58,12 @@ namespace NhaXuong.GiaoDien
                 _loi.SetError(sucNang, loi ?? "");
                 if (loi == "") _pa.DanhDauDaSua();
             };
-            var oSucNang = Boc(sucNang);
+            var oSucNang = new FlowLayoutPanel { AutoSize = true, WrapContents = false, Margin = new Padding(0) };
             var nhanQ = Nhan("Sức nâng");
-            var tan = new Label { Text = "T", AutoSize = true, Margin = new Padding(3, 8, 3, 0), Font = KieuDang.Phong(9.5f), ForeColor = KieuDang.ChuPhu };
-            bang.Controls.Add(nhanQ, 0, h); bang.Controls.Add(oSucNang, 1, h); bang.Controls.Add(tan, 2, h++);
-            _oSucNang.AddRange(new Control[] { nhanQ, oSucNang, tan });
+            oSucNang.Controls.Add(Boc(sucNang));
+            oSucNang.Controls.Add(new Label { Text = "tấn", AutoSize = true, Margin = new Padding(3, 8, 3, 0), Font = KieuDang.Phong(9.5f), ForeColor = KieuDang.ChuPhu });
+            bang.Controls.Add(nhanQ, 0, h); bang.Controls.Add(oSucNang, 1, h++);
+            _oSucNang.AddRange(new Control[] { nhanQ, oSucNang });
 
             _hangNhipCauTruc = new FlowLayoutPanel { AutoSize = true, WrapContents = true, MaximumSize = new Size(340, 0), Margin = new Padding(3, 1, 3, 1), ForeColor = mau };
             var nhanN = Nhan("Đặt ở nhịp");
