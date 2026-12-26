@@ -3,10 +3,11 @@ using System.Collections.Generic;
 using System.Linq;
 using NhaXuong.Core.MoHinh;
 using NhaXuong.Core.MoHinh3D;
+using NhaXuong.Drawing.BanVe;
 
 namespace NhaXuong.SketchUp
 {
-    /// <summary>Cảnh quan quanh nhà cho góc quay: đường ngoài, vỉa hè, người, sân đường, xe, cây trong rào (<see cref="SanDuong"/>); hàng rào, cổng, nhà bảo vệ ở tag riêng. Chỉ để trình bày, không vào bản vẽ và khối lượng;
+    /// <summary>Cảnh quan quanh nhà cho góc quay: đường ngoài, vỉa hè, người, sân đường, xe, cây trong rào (<see cref="SanDuong"/>); hàng rào, cổng, nhà bảo vệ ở tag riêng. Đường ngoài, người chỉ để trình bày;
     /// nằm riêng ở tag "Cảnh quan" nên tắt là hết.</summary>
     public sealed partial class DungCanh
     {
@@ -14,8 +15,7 @@ namespace NhaXuong.SketchUp
 
         private void CanhQuan()
         {
-            var n = _m.KienTruc.Nen;
-            if (n.XMax <= n.XMin) return;
+            if (SanDuongDinhVi.Dung(_m) is not { } san) return;
             var (goc, ux, uy, W, D) = HeTien();
             Diem3 P(double x, double y, double z = 0) => goc + ux * x + uy * y + Diem3.TrucZ * z;
             void Dat(KhuonSk k, string ten, double x, double y, double z = 0, bool ngang = false) => _c.Dat(k, NhanCanhQuan, ten, P(x, y, z), ngang ? uy : ux, ngang ? -ux : uy);
@@ -25,25 +25,18 @@ namespace NhaXuong.SketchUp
                 var k = new KhuonSk { Ten = ten }; k.Khoi.Add(Hop(ten, vl, 0, 0, 0, x1 - x0, y1 - y0, z1 - z0)); Dat(_c.Gop(k), ten, x0, y0, z0);
             }
             string co = VlBo("Cỏ", "co"), duong = VlBo("Đường nhựa", "duongNhua"), vach = Vl("Vạch sơn đường", 240, 240, 236), lat = Vl("Vỉa hè lát gạch", 188, 178, 164), vien = Vl("Bó vỉa bê tông", 206, 206, 200);
-            const double ranh = 15000, sanTruoc = 30000, leDuong = 34000, duongNgoai = 46000, yRao = -sanTruoc + 500;
+            const double ranh = SanDuongDinhVi.Ranh, sanTruoc = SanDuongDinhVi.SanTruoc, leDuong = SanDuongDinhVi.LeDuongNgoai, duongNgoai = SanDuongDinhVi.MepDuongNgoai, yRao = -sanTruoc + 500;
 
-            // Lối xe từ cửa cuốn mặt tiền ra đường.
-            var cuaXe = _m.KienTruc.Cua.Where(c => c.LaCuaXe && c.Tang == 1 && c.PhapTuyenTrong.Nhan(_raTien) < -0.9).Select(c => (new Diem3(c.Tam.X, c.Tam.Y, goc.Z) - goc).Nhan(ux)).OrderBy(x => x).ToList();
-            if (_m.KienTruc.GopLoiVao() is { } lv && lv.PhapTuyenTrong.Nhan(_raTien) < -0.9) cuaXe = new List<double> { (new Diem3(lv.Tam.X, lv.Tam.Y, goc.Z) - goc).Nhan(ux) };
-            if (cuaXe.Count == 0) cuaXe.Add(W / 2);
-            // Cổng thẳng cửa xe gần giữa nhà; đất rộng thêm khi cổng và nhà bảo vệ cần chỗ.
-            double vao = cuaXe.OrderBy(x => Math.Abs(x - W / 2)).First();
-            double x0 = Math.Min(-ranh, vao - RongCong / 2 - DaiBienCong - DaiNhaBaoVe - BuocTru - 450), x1 = Math.Max(W + ranh, vao + RongCong / 2 + BuocTru + 450);
-
-            SanDuong(P, ux, uy, W, D, vao, x0, x1, -sanTruoc, D + ranh);
+            double vao = san.TimCong, x0 = san.X0, x1 = san.X1;
+            SanDuong(san);
             const double rVia = 3500; double xl0 = x0 - 40000, xl1 = x1 + 40000;
             Tam("Đường", duong, xl0, -duongNgoai, xl1, -leDuong, -160, -60);
             Tam("Lối vào", duong, vao - 6000 - rVia, -leDuong, vao + 6000 + rVia, -sanTruoc, -160, 10);
             // Vỉa hè lát gạch hai bên cổng, bó vỉa lượn vào lối xe.
-            foreach (var v in new[] { new Dinh[] { new(xl0, -leDuong), new(vao - 6000, -leDuong, rVia), new(vao - 6000, -sanTruoc, 0, false), new(xl0, -sanTruoc, 0, false) }, new Dinh[] { new(vao + 6000, -leDuong, rVia), new(xl1, -leDuong, 0, false), new(xl1, -sanTruoc, 0, false), new(vao + 6000, -sanTruoc) } })
+            foreach (var v in new[] { new DinhSan[] { new(xl0, -leDuong), new(vao - 6000, -leDuong, rVia), new(vao - 6000, -sanTruoc, 0, false), new(xl0, -sanTruoc, 0, false) }, new DinhSan[] { new(vao + 6000, -leDuong, rVia), new(xl1, -leDuong, 0, false), new(xl1, -sanTruoc, 0, false), new(vao + 6000, -sanTruoc) } })
             {
                 var g = new Diem3(v[0].X, v[0].Y, 0); var k = new KhuonSk { Ten = "Vỉa hè trước cổng" };
-                k.Khoi.Add(CanhSketchUp.Keo("Bó vỉa", vien, BoGoc(v, 0).Select(p => p - g), Diem3.TrucZ * 220)); k.Khoi.Add(CanhSketchUp.Keo("Vỉa hè", lat, BoGoc(v, RongVia).Select(p => p - g), Diem3.TrucZ * 230));
+                k.Khoi.Add(CanhSketchUp.Keo("Bó vỉa", vien, SanDuongDinhVi.BoGoc(v, 0).Select(p => p - g), Diem3.TrucZ * 220)); k.Khoi.Add(CanhSketchUp.Keo("Vỉa hè", lat, SanDuongDinhVi.BoGoc(v, RongVia).Select(p => p - g), Diem3.TrucZ * 230));
                 Dat(_c.Gop(k), "Vỉa hè trước cổng", g.X, g.Y, -160);
             }
             // Vạch cho người đi bộ qua lối xe.
