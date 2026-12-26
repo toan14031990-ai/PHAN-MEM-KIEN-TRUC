@@ -42,7 +42,8 @@ namespace NhaXuong.Core.QuyTac
             if (_kt.TrangTriMatTien == false || _kq.VungVanPhong is { NgoaiXuong: true }) return;
             var ra = HuongMatTien.Ra(_kq, 0, 0, L, B);
             var m = _mat.First(x => x.N.Nhan(ra) < -0.9);
-            if (m.TheoX || _kt.OpTrangTri.Any(o => o.Truc == m.Truc)) return; // mặt dọc nhà đã có hàng cửa sổ theo bước cột
+            bool full = _kt.MauMatTien == MauMatTien.FullKinh;
+            if (m.TheoX && !full || _kt.OpTrangTri.Any(o => o.Truc == m.Truc)) return; // mặt dọc nhà đã có hàng cửa sổ theo bước cột
             var o = Enumerable.Range(0, TrucGian(m).Count - 1).SelectMany(g => OTrongGian(m, g)).ToList();
             nguon += " (vách kính mặt tiền)";
 
@@ -59,6 +60,7 @@ namespace NhaXuong.Core.QuyTac
             }
 
             bool nhieuTang = NT != null; int soTang = NT?.SoTang ?? 1;
+            if (full) { KinhKinMat(m, o, coXe, soTang, nguon); return; }
             double dinhXe = _kq.Cua.Where(c => (c.LaCuaXe || c.LaLoiVao) && c.Tang == 1 && c.Tuong?.Truc == m.Truc).Select(c => c.CaoDoBau + c.Cao).DefaultIfEmpty(4000).Max();
             double Xuong50(double v) => Math.Floor(v / 50 + 1e-9) * 50;
             for (int i = 0; i < o.Count; i++)
@@ -103,6 +105,51 @@ namespace NhaXuong.Core.QuyTac
                 if (CaoTren(zTren) < 900) { if (coXe[i]) continue; zTren = Tren50(zDuoi); }
                 double caoTren = CaoTren(zTren);
                 if (caoTren >= 900 && Dat(1, zTren, caoTren)) _oTienXong.Add((m, a));
+            }
+        }
+
+        /// <summary>Mẫu full kính: chân ô kính cách sàn, đố giữa hai hàng kính của nhà một tầng, chiều cao tối đa một hàng, chỗ chừa trên cùng cho logo khi không có tường chắn mái.</summary>
+        private const double ChanKinhKin = 100, DoHangKinh = 100, CaoHangKinh = 3300, ChuaLogoKinhKin = 2000;
+        private bool FullKinh => _kt.TrangTriMatTien != false && _kt.MauMatTien == MauMatTien.FullKinh;
+
+        /// <summary>Bề ngang ô kính kín giữa hai cột hoặc hai vách ngăn trong [a, b], chừa đầu vách ngăn.</summary>
+        private (double Tam, double Rong) OKinhKin(TuongDinhVi w, double a, double b)
+        {
+            var (fa, fb) = KhoangTrong(w, a, b);
+            if (fa < a + 1) fa = a + 100;
+            if (fb > b - 1) fb = b - 100;
+            return ((fa + fb) / 2, Math.Floor((fb - fa) / 10) * 10);
+        }
+
+        /// <summary>Full kính cho xưởng: mỗi ô giữa hai cột kính từ sát nền tới dưới dầm từng tầng; nhà một tầng thì các hàng kính chồng nhau tới gần đỉnh cột. Trên cửa xe thì bắt đầu từ trên mái đón.</summary>
+        private void KinhKinMat(Mat m, List<(double A, double B)> o, List<bool> coXe, int soTang, string nguon)
+        {
+            double Tren50(double v) => Math.Ceiling(v / 50 - 1e-9) * 50;
+            for (int i = 0; i < o.Count; i++)
+            {
+                var (a, b) = o[i];
+                if (VuongBuongThang(m, a, b) || KhoangVanPhongTrenMat(m) is { } vp && vp.S1 > a + 1 && vp.S0 < b - 1) continue;
+                var w = TuongMat(m, (a + b) / 2); if (w == null) continue;
+                var (s, r) = OKinhKin(w, a, b); if (r < 1000) continue;
+                bool Dat(int tang, double z, double h)
+                {
+                    if (h < 600 || _kq.Cua.Any(c => c.Tang == tang && c.Tuong == w && Math.Abs(DocTuong(w, c.Tam) - s) < (c.Rong + r) / 2 + 50 && c.CaoDoBau < z + h && c.CaoDoBau + c.Cao > z)) return false;
+                    TaoCua(LoaiCua.CuaSo, r, h, z, w, s, tang, nguon, true, vatLieu: VatLieuKinhMatTien); return true;
+                }
+                var tang1 = _kq.Cua.Where(c => c.Tang == 1 && c.Tuong?.Truc == m.Truc && DocTuong(c.Tuong, c.Tam) > a && DocTuong(c.Tuong, c.Tam) < b).ToList();
+                double tren1 = tang1.Count == 0 ? ChanKinhKin : Tren50(tang1.Max(c => c.CaoDoBau + c.Cao) + (coXe[i] ? 1250 : DoHangKinh));
+                if (NT != null)
+                {
+                    _kq.Cua.RemoveAll(c => c.TuDong && c.Tang > 1 && c.Tuong == w && c.Loai is LoaiCua.CuaSo or LoaiCua.Louver && DocTuong(w, c.Tam) > a && DocTuong(w, c.Tam) < b);
+                    for (int t = 1; t <= soTang; t++) if (w.CoTang(t)) { double z = t == 1 ? tren1 : ChanKinhKin; Dat(t, z, DinhCuaToiDa(t, m.TheoX) - z); }
+                }
+                else
+                {
+                    double dinh = _ct.KhoiNha.CaoDoDinhCot - (_kt.Mai?.TuongChanMai == true ? 600 : ChuaLogoKinhKin), cao = dinh - tren1;
+                    int n = Math.Max(1, (int)Math.Ceiling((cao + DoHangKinh) / (CaoHangKinh + DoHangKinh))); double h = Math.Floor(((cao + DoHangKinh) / n - DoHangKinh) / 50) * 50;
+                    for (int k = 0; k < n; k++) Dat(1, tren1 + k * (h + DoHangKinh), h);
+                }
+                _oTienXong.Add((m, a));
             }
         }
     }

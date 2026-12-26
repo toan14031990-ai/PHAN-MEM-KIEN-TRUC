@@ -1,5 +1,12 @@
 # TIẾN ĐỘ
 
+## Mặt tiền full kính (26/12/2026)
+
+- Mẫu 4 `FullKinh` cho xưởng và nhà văn phòng: ô kính thật từ cao 100 tới dưới dầm từng tầng (nhà một tầng là các hàng chồng nhau), kính ốp cùng màu nối các ô trước sàn và cột, viền alu, lam đứng ở trục cột, logo góc phải trên cùng. Tường sau kính ốp vẫn giữ.
+- Ống thoát nước ở mặt full kính chuyển vào trong nhà, cạnh cột. Mái đón hạ cho vừa dải kính ốp trước sàn tầng 2.
+- Lối vào từ trên cao ở hai hông và phía sau giữ nguyên. Nhà văn phòng chưa tự bố trí lối vào từ trên cao.
+- Chưa có: tính khung xương nhôm, bát liên kết theo gió; kiểm tra dải ngăn cháy giữa các tầng ở vách kính; chưa mở trong AutoCAD, SketchUp, Revit thật.
+
 ## Nhập khảo sát địa chất (26/12/2026)
 
 - Nút **Địa chất…** và lệnh `nhaxuong diachat`: đọc báo cáo PDF, .docx (.doc nhờ Word trên máy), đổi chữ TCVN3 / VNI, đổi đơn vị; bảng lớp đất sửa được, ô phải suy đoán tô vàng, chỗ không chắc để trống, có chữ gốc đối chiếu.

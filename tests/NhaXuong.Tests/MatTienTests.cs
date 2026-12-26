@@ -177,6 +177,9 @@ namespace NhaXuong.Tests
         [InlineData(MauMatTien.VachKinh, "T3T-60x90", 5, 3)]
         [InlineData(MauMatTien.MangCheo, "T3T-60x90", 5, 3)]
         [InlineData(MauMatTien.KhungCong, "T3T-30x54", 3, 2)]
+        [InlineData(MauMatTien.FullKinh, "T3T-30x54", 3, 2)]
+        [InlineData(MauMatTien.FullKinh, "T3T-60x90", 5, 3)]
+        [InlineData(MauMatTien.FullKinh, "B3T-60x90", 7, 3)]
         [InlineData(MauMatTien.VachKinh, "B3T-60x90", 7, 3)]
         [InlineData(MauMatTien.MangCheo, "B3T-60x90", 7, 3)]
         public void Nha_mau_3_tang_cua_kinh_mat_tien_du_van_phong_WC_thang(MauMatTien kieu, string ma, int soPhong, int soThang)
@@ -221,6 +224,38 @@ namespace NhaXuong.Tests
             Assert.All(mai.Treo, t => Assert.True(Math.Abs(t.Duoi.Doc) < mai.Dai / 2 && t.Duoi.Ra < mai.Vuon && t.Tren.Z > mai.ZDay));
             if (kieu == MauMatTien.VachKinh) { Assert.Equal(2, mt.Tru.Count); Assert.NotEmpty(mt.Lam); }
             Assert.Empty(KiemTraBanVe.KiemTra(MatDungTien(m, mt), Chuan));
+        }
+
+        /// <summary>Full kính: kính phủ từ nền lên mái ở cả nhà văn phòng và nhà xưởng; mái đón, logo, lối vào từ trên cao còn đủ.</summary>
+        [Theory]
+        [InlineData("VP")]
+        [InlineData("B3T-60x90")]
+        [InlineData("T3T-30x54")]
+        [InlineData("1T")]
+        public void Full_kinh_phu_kin_mat_tien(string ma)
+        {
+            CongTrinh Moi() => ma == "VP" ? DungTuThongSo.Dung(new ThongSoNhanh { NhaVanPhong = true }).CongTrinh : ma == "1T" ? Nha(h: 11000) : DungTuThongSo.Dung(ThuVienMau.MacDinh().Tim(ma)!.ThongSo).CongTrinh;
+            var ct = Moi(); var chon = KichThuocCoBan.CacMatTien(ct).Single(q => q.Mau == MauMatTien.FullKinh); Assert.Contains("ull kính", chon.Ten);
+            var cu = Dung(ct).KienTruc; KichThuocCoBan.ChonMatTien(ct, chon.Mau);
+            ct = DocGhiMoHinh.DocChuoi(JsonTuyChon.Ghi(ct)).CongTrinh!; Assert.True(KichThuocCoBan.LaFullKinh(ct));
+            var kq = DungMoHinh.Dung(ct); var m = kq.MoHinh!; var kt = m.KienTruc; var mt = MatTien.Dung(m, Chuan)!; Assert.Equal(MauMatTien.FullKinh, mt.Mau);
+            Assert.DoesNotContain(kq.ThongBao, t => t.MucDo != NhaXuong.Core.KiemTra.MucDo.ThongTin && t.DuongDan.Contains("kienTruc"));
+            // Viền phủ hết bề ngang nhà, từ cốt sân tới đỉnh tường.
+            bool theoX = mt.Ra.Y != 0; double dai = theoX ? kt.Nen.XMax - kt.Nen.XMin : kt.Nen.YMax - kt.Nen.YMin;
+            Assert.True(mt.Khung.Rong > dai - 10 && mt.Khung.Z1 > ct.KhoiNha.CaoDoDinhCot - 100 && mt.Nen.Z0 <= 0, $"rộng {mt.Khung.Rong}/{dai}, đỉnh {mt.Khung.Z1}/{ct.KhoiNha.CaoDoDinhCot}");
+            // Kính thật chiếm quá nửa mặt tiền, tầng nào cũng có; không dùng ô mở rộng để che lên cửa.
+            var kinh = kt.Cua.Where(c => c.Tuong?.Truc == mt.Truc && c.VatLieu.StartsWith("Vách kính mặt tiền")).ToList();
+            Assert.True(kinh.Sum(c => c.Rong * c.Cao) > 0.5 * dai * ct.KhoiNha.CaoDoDinhCot);
+            for (int t = 1; t <= (ct.KhoiNha.NhieuTang?.SoTang ?? 1); t++) Assert.Contains(kinh, c => c.Tang == t);
+            Assert.True(mt.Logo != null && mt.LogoTrongKhung); Assert.NotEmpty(mt.Lam); Assert.NotEmpty(mt.Do);
+            var mai = PhuKienMau.Canopy(m, Chuan).Where(c => c.PhapTuyen.Nhan(mt.Ra) > 0.9).ToList(); Assert.NotEmpty(mai);
+            if (kt.GopLoiVao() != null) Assert.Equal(4, mai.Single(c => (c.Tam - kt.GopLoiVao()!.Tam).DoDai < 1).Treo.Count);
+            Assert.Equal(cu.Cua.Count(c => c.LaLoiVaoTrenCao), kt.Cua.Count(c => c.LaLoiVaoTrenCao));
+            Assert.DoesNotContain(kt.Mai.Ong, o => !o.TrongNha && theoX && (mt.Ra.Y < 0 ? o.Y < 0 : o.Y > kt.Nen.YMax - 300));
+            // Mặt đứng có mái đón, logo và không lỗi chữ; SketchUp, khối lượng cùng có.
+            var to = MatDungTien(m, mt); Assert.Contains(to.ThucThe, t => t.Lop == "KT-CANOPY"); Assert.Empty(KiemTraBanVe.KiemTra(to, Chuan));
+            var c3 = DungCanh.Dung(m); foreach (var ten in new[] { "Kính ốp mặt tiền", "Nắp đố", "Lam nhôm", "Logo" }) Assert.Contains(c3.BanSao, b => b.Ten == ten);
+            Assert.Contains(mt.KhoiLuong(), k => k.MoTa.Contains("kính ốp") && k.GiaTri > 10);
         }
 
         [Fact]

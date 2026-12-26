@@ -192,7 +192,7 @@ namespace NhaXuong.SketchUp
                     Op(w, Math.Min(a, b), Math.Max(a, b), _ => o.Z0, _ => o.Z1, nho, vl, ten);
                 }
             }
-            bool kinh = mt.Mau == MauMatTien.VachKinh;
+            bool kinh = mt.LaKinh;
             OpO(mt.Nen, NhoNhan, kinh ? VlKinhOp : VlNhan, kinh ? "Kính ốp mặt tiền" : "Nền tối trong khung cổng");
             if (mt.MepNenCheo is var (duoi, tren))
                 foreach (var w in mat)

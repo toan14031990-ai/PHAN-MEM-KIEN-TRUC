@@ -189,14 +189,14 @@ namespace NhaXuong.GiaoDien
         private ComboBox DungOMatTien()
         {
             var o = new ComboBox { DropDownStyle = ComboBoxStyle.DropDownList };
-            o.Items.AddRange(new object[] { "Mẫu 1: vách kính viền màu", "Mẫu 2: mảng chéo", "Mẫu 3: khung cổng", "Không trang trí" });
-            int DangChon() => !KichThuocCoBan.CoMatTien(_pa.CongTrinh) ? 3 : (int)(_pa.CongTrinh.KienTruc?.MauMatTien ?? MauMatTien.VachKinh);
+            var ds = KichThuocCoBan.CacMatTien(_pa.CongTrinh);
+            foreach (var (ten, _) in ds) o.Items.Add(ten);
+            int DangChon() { var c = KichThuocCoBan.MatTienDangChon(_pa.CongTrinh); for (int i = 0; i < ds.Count; i++) if (ds[i].Mau == c) return i; return -1; }
             o.SelectedIndex = DangChon();
             o.SelectedIndexChanged += (_, _) =>
             {
                 if (o.SelectedIndex < 0 || o.SelectedIndex == DangChon()) return;
-                KichThuocCoBan.DatMatTien(_pa.CongTrinh, o.SelectedIndex != 3);
-                if (o.SelectedIndex != 3) _pa.CongTrinh.KienTruc!.MauMatTien = (MauMatTien)o.SelectedIndex;
+                KichThuocCoBan.ChonMatTien(_pa.CongTrinh, ds[o.SelectedIndex].Mau);
                 _pa.DanhDauDaSua();
             };
             return o;
