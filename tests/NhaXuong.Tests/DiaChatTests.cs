@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
+using NhaXuong.Core.CauHinh;
 using NhaXuong.Core.LuuTru;
 using NhaXuong.Core.MoHinh;
 using NhaXuong.Core.QuyTac;
@@ -221,6 +222,21 @@ namespace NhaXuong.Tests
             var kc2 = DungMoHinh.Dung(ct).MoHinh!.KetCau!;
             Assert.Equal(200, kc2.SucChiuTai);
             Assert.Contains(kc2.LoaiMong, t => t.Loai != NhaXuong.Core.KetCau.LoaiMongDinhVi.Coc);
+        }
+
+        [Theory]
+        [InlineData(null, 900)]
+        [InlineData(1800.0, 1800)]
+        public void KhoangCachCoc_BanVeTheoSoDaTinh(double? cach, double cho)
+        {
+            var ct = Xuong(NenDatMau.DanhSach()[0].DiaChat);
+            ct.KetCau!.Mong = new() { new MongKhaiBao { LoaiCot = LoaiCot.Bien, Loai = LoaiMong.Coc, SoCoc = 6, Bx = 1500, By = 2 * cho + 600, H = 500, KhoangCachCoc = cach } };
+            var lai = JsonTuyChon.Doc<CongTrinh>(JsonTuyChon.Ghi(ct));
+            var kc = DungMoHinh.Dung(lai).MoHinh!.KetCau!;
+            var coc = kc.LoaiMong.First(t => kc.Mong.Any(m => m.Ma == t.Ma && m.LoaiCot == LoaiCot.Bien)).Coc;
+            Assert.Equal(6, coc.Count);
+            Assert.Equal(new[] { -cho, 0, cho }, coc.Select(c => Math.Round(c.Y, 3)).Distinct().OrderBy(y => y));
+            Assert.Equal(new[] { -450.0, 450 }, coc.Select(c => Math.Round(c.X, 3)).Distinct().OrderBy(x => x));
         }
 
         [Fact]

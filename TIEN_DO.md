@@ -15,11 +15,13 @@
 - Chưa trừ ma sát âm.
 - Cọc tròn ly tâm là mặc định (anh Toản chốt 26/12/2026), cọc vuông vẫn chọn được: `ketCau.loaiCoc`, `ketCau.canhCoc`, hai ô chọn trong hộp thoại Địa chất, `diachat --coc D300|V300`.
   - Cỡ D300 dày 60 (PHC loại A), chọn được D350 đến D600: `QuyTac/CocLyTam.cs`. Theo đất: mũi bịt kín. Theo vật liệu (TCVN 7888:2014, phụ lục B): D300 chịu nén 860 kN, hệ số an toàn 4 (có nguồn ghi 3,5).
-  - D300: Thuận Thành 24,5 m, 540 kN; Yên Phong 13,5 m, 380 kN; Đình Vũ 25,5 m, 350 kN. Mẫu 24×72 m: Thuận Thành 168 cọc, Yên Phong và Đình Vũ 246 cọc (đài cột biên 6 → 9 cọc vì uốn do lực ngang).
+  - D300: Thuận Thành 24,5 m, 540 kN; Yên Phong 13,5 m, 380 kN; Đình Vũ 25,5 m, 350 kN. Mẫu 24×72 m: Thuận Thành 180 cọc, Yên Phong và Đình Vũ 258 cọc (đài cột biên 6 → 9 cọc vì uốn do lực ngang).
   - Chịu nhổ theo ma sát thân (7.2.2.4, γk 1,75 / 1,65 theo số cọc trong đài), không vượt σce·A0; chưa có địa chất thì vẫn giả định 0,3·Rd.
   - Chịu lực ngang (`Btct/CocChiuNgang.cs`): dầm trên nền đàn hồi nhiều lớp, đầu cọc ngàm; kiểm tra chuyển vị 10 mm, mô men không nứt, lực cắt, áp lực lên đất (khi có c, φ). Bảng K, bp, γc = 3 theo bản 2014 qua tài liệu trích dẫn; bản 2025 hạ K nhưng chưa có bảng số, tạm lấy nửa cận dưới. Mô men nứt đọc từ TCVN 7888:2008.
   - Bản vẽ móng, thuyết minh, SketchUp, IFC, Revit, khối lượng, dự toán, tiến độ theo loại cọc. Lấp lòng cọc 1,5 m, lồng 6Ø16 là giả định; định mức ép cọc ống ước theo mã AC.26, giá cọc và máy ép robot là giá mẫu.
-  - Chưa có: chi tiết lấp lòng đầu cọc trên bản vẽ, mũi cọc, lực ngang theo phương dọc nhà và gió đầu hồi lên cột hồi, tăng khoảng cách cọc để bớt số cọc.
+  - Chưa có: chi tiết lấp lòng đầu cọc trên bản vẽ, mũi cọc; mô men Mx của đài một hàng cọc giao cho giằng móng dọc nhà, chưa kiểm tra thép giằng; móng đơn chưa kể lực dọc nhà.
+  - Lực dọc nhà (`Btct/ThietKeBtct.LucDoc.cs`), chỉ cho móng cọc: gió lên tường hồi xuống chân cột hồi (qh/2), gió dọc nhà qua giằng cột (kèm nhổ, nén ±N), hãm dọc cầu trục; xưởng BTCT nhiều tầng chia đều cho các cột của hàng. Cọc kiểm theo hợp lực hai phương. Mẫu 24×72 m thêm 12 cọc (đài cột hồi 2 → 4 cọc); hai nhà 3 tầng không đổi.
+  - Tùy chọn giãn cọc (`ketCau.gianCoc`, mặc định tắt): thử khoảng cách 3d đến 6d theo phương mô men, lấy phương án ít cọc nhất rồi ít bê tông đài nhất; khoảng cách đã chọn ghi ở `ketCau.mong[].khoangCachCoc`. Mẫu 24×72 m ở Yên Phong 258 → 180 cọc, bê tông đài 81,6 → 88,6 m³; Thuận Thành, Đình Vũ và hai nhà 3 tầng không đổi vì uốn do lực ngang quyết định.
 - Hồ sơ kết cấu ghi "Tính theo địa chất và thông số đã nhập" thay cho "thiết kế sơ bộ" (`MoHinhKetCau.CanCuTinh`): dùng địa chất tham khảo thì nêu tên khu vực, chưa nhập địa chất hoặc chưa chạy tính toán thì ghi đúng như vậy.
 
 

@@ -1704,6 +1704,11 @@
    "donVi": "mm",
    "goiY": "Trống: 300. Cọc ly tâm có D300, 350, 400, 500, 600. Phần mềm tự tính chiều dài, sức chịu tải"
   },
+  "ketCau.gianCoc": {
+   "nhan": "Giãn cọc để bớt số cọc",
+   "donVi": "",
+   "goiY": "Bật: thử khoảng cách cọc 3d đến 6d theo phương mô men, lấy phương án ít cọc nhất; đài lớn hơn"
+  },
   "ketCau.coc": {
    "nhan": "Cọc nhập tay",
    "donVi": "",
@@ -2348,6 +2353,11 @@
    "nhan": "Thép phương Y",
    "donVi": "",
    "goiY": ""
+  },
+  "ketCau.mong[].khoangCachCoc": {
+   "nhan": "Khoảng cách cọc theo By",
+   "donVi": "mm",
+   "goiY": "Trống: 3 lần cạnh cọc"
   },
   "ketCau.mong[].soCoc": {
    "nhan": "Số cọc",
