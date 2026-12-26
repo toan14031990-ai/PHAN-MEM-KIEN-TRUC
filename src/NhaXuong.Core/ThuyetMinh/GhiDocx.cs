@@ -31,10 +31,11 @@ namespace NhaXuong.Core.ThuyetMinh
             return sb.ToString();
         }
 
-        private static string Para(string runs, string? style = null, string? canh = null, int truoc = -1, int sau = -1, string? nen = null, bool vien = false, int thutLe = 0)
+        private static string Para(string runs, string? style = null, string? canh = null, int truoc = -1, int sau = -1, string? nen = null, bool vien = false, int thutLe = 0, bool giuSau = false)
         {
             var ppr = new StringBuilder();
             if (style != null) ppr.Append($"<w:pStyle w:val=\"{style}\"/>");
+            if (giuSau) ppr.Append("<w:keepNext/>"); // tên bảng không nằm trơ cuối trang
             if (vien) ppr.Append("<w:pBdr><w:top w:val=\"single\" w:sz=\"8\" w:space=\"4\" w:color=\"C00000\"/><w:left w:val=\"single\" w:sz=\"8\" w:space=\"4\" w:color=\"C00000\"/><w:bottom w:val=\"single\" w:sz=\"8\" w:space=\"4\" w:color=\"C00000\"/><w:right w:val=\"single\" w:sz=\"8\" w:space=\"4\" w:color=\"C00000\"/></w:pBdr>");
             if (nen != null) ppr.Append($"<w:shd w:val=\"clear\" w:color=\"auto\" w:fill=\"{nen}\"/>");
             if (truoc >= 0 || sau >= 0) ppr.Append($"<w:spacing{(truoc >= 0 ? $" w:before=\"{truoc}\"" : "")}{(sau >= 0 ? $" w:after=\"{sau}\"" : "")}/>");
@@ -43,6 +44,7 @@ namespace NhaXuong.Core.ThuyetMinh
             return $"<w:p>{(ppr.Length > 0 ? "<w:pPr>" + ppr + "</w:pPr>" : "")}{runs}</w:p>";
         }
 
+        private const int HepNhat = 780;
         private const int RongTrang = 9638; // twip: A4 210 mm − lề 30 + 20 mm
 
         private static string Bang(KhoiTaiLieu k)
@@ -51,6 +53,10 @@ namespace NhaXuong.Core.ThuyetMinh
             var dr = k.DoRong != null && k.DoRong.Length == n ? k.DoRong : Enumerable.Repeat(1.0, n).ToArray();
             double tong = dr.Sum();
             var w = dr.Select(d => (int)(RongTrang * d / tong)).ToArray();
+            // Cột STT, số lượng hẹp quá thì tiêu đề bị gãy giữa chữ: nới tới mức đọc được, bớt ở cột rộng nhất.
+            if (n * HepNhat < RongTrang / 2)
+                for (int i = 0; i < n; i++)
+                    if (w[i] < HepNhat) { int r = Array.IndexOf(w, w.Max()); w[r] -= HepNhat - w[i]; w[i] = HepNhat; }
             var sb = new StringBuilder();
             sb.Append("<w:tbl><w:tblPr><w:tblW w:w=\"5000\" w:type=\"pct\"/><w:tblBorders>");
             foreach (var b in new[] { "top", "left", "bottom", "right", "insideH", "insideV" }) sb.Append($"<w:{b} w:val=\"single\" w:sz=\"4\" w:color=\"000000\"/>");
@@ -108,8 +114,9 @@ namespace NhaXuong.Core.ThuyetMinh
                 if (!string.IsNullOrEmpty(t.CanhBaoDau)) b.Append(Para(Run(t.CanhBaoDau, true, false, 22, "C00000"), canh: "center", truoc: 120, sau: 240, nen: "FFF2CC", vien: true));
             }
             var mucMl = t.MucTrongMucLuc();
-            foreach (var k in t.Khoi)
+            for (int j = 0; j < t.Khoi.Count; j++)
             {
+                var k = t.Khoi[j];
                 switch (k.Loai)
                 {
                     case LoaiKhoi.MucLuc:
@@ -132,7 +139,7 @@ namespace NhaXuong.Core.ThuyetMinh
                         b.Append(Para(Run(k.Chu), "Heading" + c));
                         break;
                     case LoaiKhoi.Doan:
-                        b.Append(k.CapDo == 9 ? Para(Run(k.Chu, true, false, 22), truoc: 120, sau: 60) : Para(Run(k.Chu), canh: "both"));
+                        b.Append(k.CapDo == 9 ? Para(Run(k.Chu, true, false, 22), truoc: 120, sau: 60, giuSau: true) : Para(Run(k.Chu), canh: "both"));
                         break;
                     case LoaiKhoi.CongThuc:
                         b.Append(Para(Run(k.Chu, false, false, 22), "CongThuc", thutLe: 567));
@@ -140,6 +147,8 @@ namespace NhaXuong.Core.ThuyetMinh
                     case LoaiKhoi.CanhBao:
                         b.Append(Para(Run(k.Chu, true, false, 22, "C00000"), truoc: 120, sau: 120, nen: "FFF2CC", vien: true));
                         break;
+                    case LoaiKhoi.NgatTrang when j > 0 && t.Khoi[j - 1].Loai == LoaiKhoi.MucLuc:
+                        break; // mục lục đã tự sang trang
                     case LoaiKhoi.NgatTrang:
                         b.Append(NgatTrangXml);
                         break;

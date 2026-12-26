@@ -656,6 +656,18 @@ số ngày = công (hoặc ca máy) theo định mức chia cho tổ đội (s�
 Trình tự, gối đầu, tổ đội, máy đi kèm, ngày nghỉ nằm ở `tien_do.json` (mục `congViec`, có phần riêng cho khung bê tông nhiều tầng; `nhaxuong tiendo --xuat-cau-hinh <thư mục>` để lấy ra sửa, `--cau-hinh` để dùng). Các số này là
 **giả thiết**. Cơ điện, PCCC, sân đường, giàn giáo chưa có khối lượng trong mô hình nên tính công theo diện tích.
 
+### Thuyết minh kiến trúc, kết cấu, biện pháp thi công (Word + PDF)
+
+```bash
+nhaxuong thuyetminh <tep.json> --xuat <tên gốc> [--phan kt,kc,tc] [--chi-word|--chi-pdf] [--ngay 26/12/2026] [--khoi-cong 01/03/2027] [--lam-chu-nhat]
+```
+
+Nút **Thuyết minh…** trên hộp thoại dùng cùng hàm (`XuatThuyetMinh`). Ba tập, mỗi tập một Word và một PDF cùng nội dung: `_THUYET-MINH-KIEN-TRUC`, `_THUYET-MINH-KET-CAU`,
+`_BIEN-PHAP-THI-CONG`. Kết cấu chạy lại phần thiết kế nên lâu hơn. Biện pháp thi công chỉ viết việc có trong tiến độ, nên ngày, máy, nhân công khớp tệp Excel, Project và video cùng ngày khởi công.
+
+* Danh mục văn bản, tiêu chuẩn và tình trạng tra cứu nằm ở `CauHinh/thuyet_minh.json`; mục ghi "Cần đối chiếu" phải kiểm tra trước khi nộp.
+* Phần mềm không có số liệu (chủ trương đầu tư, lực ép cọc nhỏ nhất và lớn nhất, nhân sự…) thì để ô trống cho kỹ sư điền.
+
 ### Video trình tự thi công (MP4)
 
 ```bash
