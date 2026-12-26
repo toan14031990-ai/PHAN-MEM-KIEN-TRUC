@@ -35,6 +35,8 @@ namespace NhaXuong.Structural.ThietKeThep
         public List<(int CauTruc, KetQuaCauKienPhu Kq)> DamCauTruc { get; } = new();
         public KetQuaCauKienPhu? GiangMai { get; set; }
         public KetQuaCauKienPhu? GiangCot { get; set; }
+        /// <summary>Thanh chống dọc nhà ở giữa chiều cao cột (nhà cao).</summary>
+        public KetQuaCauKienPhu? ThanhChongCot { get; set; }
         /// <summary>Nóc gió: khung, liên kết, xà gồ, ổn định dọc nhà (rỗng khi không có nóc gió).</summary>
         public List<KetQuaCauKienPhu> NocGio { get; } = new();
         /// <summary>Tường chắn mái: trụ và chân trụ, xà gồ (rỗng khi không có).</summary>
@@ -42,7 +44,7 @@ namespace NhaXuong.Structural.ThietKeThep
         /// <summary>Cỡ nóc gió, tường chắn mái phải tăng so với mô hình đang tính; null khi không đổi.</summary>
         public NocGioTuChon? NocGioTang { get; set; }
         public ChanMaiTuChon? ChanMaiTang { get; set; }
-        public IEnumerable<KetQuaCauKienPhu> TatCa => new[] { XaGo, GiangMai, GiangCot }.Concat(DamCauTruc.Select(d => d.Kq)).Concat(NocGio).Concat(ChanMai).Where(x => x != null)!;
+        public IEnumerable<KetQuaCauKienPhu> TatCa => new[] { XaGo, GiangMai, GiangCot, ThanhChongCot }.Concat(DamCauTruc.Select(d => d.Kq)).Concat(NocGio).Concat(ChanMai).Where(x => x != null)!;
 
         /// <summary>Ghi tiết diện đã chọn vào mục ketCau (và chiều cao dầm cầu trục vào cauTruc[i].damCauTruc để vai cột khớp).</summary>
         public void GhiVaoMoHinh(CongTrinh ct)
@@ -62,6 +64,7 @@ namespace NhaXuong.Structural.ThietKeThep
             }
             if (GiangMai?.Td != null) ct.KetCau.GiangMai = GiangMai.TietDien;
             if (GiangCot?.Td != null) ct.KetCau.GiangCot = GiangCot.TietDien;
+            if (ThanhChongCot?.Td != null) ct.KetCau.ThanhChongCot = ThanhChongCot.TietDien;
             GhiTuChon(ct);
         }
 
@@ -381,6 +384,8 @@ namespace NhaXuong.Structural.ThietKeThep
             double hCot = kc.Cot.Where(c => c.Cot.Loai is Core.CauHinh.LoaiCot.Bien).Select(c => c.ChieuDai).DefaultIfEmpty(6000).Max() / 1000;
             int soTang = kc.GiangCotDs.Count > 0 && hCot > 2 * buoc ? 2 : 1;
             double hO = hCot / soTang;
+            // Có thanh chống giữa cột: chữ X chia theo cao độ thanh chống, lấy ô cao nhất.
+            if (kc.ThanhChongCotDs.Any()) { hO = kc.GiangCotDs.Max(g => Math.Abs(g.Z1 - g.Z0)) / 1000; soTang = Math.Max(1, (int)Math.Round(hCot / hO)); }
             // hàng cột giữa nhận phản lực của hai dàn (Fm/số nhịp), hàng biên một nửa; chia cho các khoang giằng cột của khối + lực hãm dọc cầu trục
             double fCot = fm;
             var nt = m.CongTrinh.KhoiNha.NhieuTang;

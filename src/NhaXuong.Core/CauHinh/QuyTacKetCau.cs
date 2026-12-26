@@ -91,6 +91,10 @@ namespace NhaXuong.Core.CauHinh
         public string GiangCotTrenCauTruc { get; set; } = "L75x6";
         public string GiangCotDuoiCauTruc { get; set; } = "2L75x6";
         public string ThanhChong { get; set; } = "D114x4";
+        /// <summary>Khung thép một tầng: đoạn cột không có điểm giữ ngoài mặt phẳng khung dài hơn mức này (mm) thì thêm hàng thanh chống dọc nhà ở giữa.</summary>
+        public double DoanCotCanChong { get; set; } = 12000;
+        /// <summary>Khoảng cách lớn nhất giữa hai điểm giữ khi đã thêm thanh chống giữa cột, mm.</summary>
+        public double DoanCotToiDa { get; set; } = 8000;
         /// <summary>Bề rộng lớn nhất một ô giằng mái theo phương ngang nhà, mm.</summary>
         public double RongOGiangMai { get; set; } = 7500;
         /// <summary>Khoảng cách lớn nhất giữa hai khoang giằng trong một khối nhiệt độ, mm (TCVN 5575: ≤ 50–60 m tuỳ loại).</summary>

@@ -25,6 +25,11 @@ namespace NhaXuong.Structural.ThietKeThep
         private static string TenTd(TietDienKc td, TietDienKc? nach) => KiemTraCauKienI.TenTd(td, nach);
 
         /// <summary>Kết luận chung: mọi nhóm và cấu kiện phụ đạt.</summary>
+        /// <summary>Tên cấu kiện thép không đạt kèm điều kiện quyết định.</summary>
+        public static IEnumerable<string> KhongDat(KetQuaThietKeThep kq) =>
+            kq.Nhom.Where(n => !n.Dat).Select(n => $"{n.Ten} ({n.QuyetDinh}: {S(n.HeSoMax, "0.##")})")
+                .Concat((kq.Phu?.TatCa ?? Enumerable.Empty<KetQuaCauKienPhu>()).Where(p => !p.Dat).Select(p => { var m = p.Muc.OrderByDescending(x => x.HeSo).First(); return $"{p.Ten} ({m.Ten}: {S(m.HeSo, "0.##")})"; }));
+
         public static bool TatCaDat(KetQuaThietKeThep kq) => kq.Nhom.All(n => n.Dat) && (kq.Phu?.TatCa.All(p => p.Dat) ?? true);
 
         // ───────────────────────────── bảng tổng hợp ─────────────────────────────
@@ -240,7 +245,7 @@ namespace NhaXuong.Structural.ThietKeThep
             // Kết luận
             t.Muc(1, $"{so}. Kết luận và giới hạn phạm vi");
             t.Doan(TatCaDat(kq) ? "Các cấu kiện thép đã kiểm tra đạt yêu cầu với tiết diện đã chọn (Bảng 2). Tiết diện đã được cập nhật vào mô hình (ketCau.cotBien, cotGiua, cotHoi, keo, nach, xaGoMai, giangMai, giangCot, damCauTruc)."
-                : "Còn cấu kiện không đạt – xem Bảng 2 và các mục chi tiết.");
+                : $"KHÔNG ĐẠT: {string.Join("; ", KhongDat(kq))}. Xem Bảng 2 và các mục chi tiết.");
             t.Doan("Chưa tính trong thuyết minh này: liên kết (bulông, mối hàn, bản mã đầu kèo, chân cột – thuộc mốc sau; riêng liên kết của nóc gió đã tính), mỏi dầm cầu trục, tiết diện hữu hiệu của xà gồ thành mỏng, phân tích bậc hai P-Δ, " +
                    "giằng tính theo sơ đồ gần đúng (không giải hệ không gian), động đất. Kỹ sư bổ sung theo yêu cầu dự án.");
             t.CanhBao(TaiLieu.CanhBaoMacDinh);

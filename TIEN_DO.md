@@ -1,5 +1,13 @@
 # TIẾN ĐỘ
 
+## Cột cao từ 13 m của khung thép một tầng (26/12/2026)
+
+- Nguyên nhân không đạt: cột chỉ được giữ ngoài mặt phẳng khung ở chân, vai cầu trục và đỉnh. Đoạn cột dài hơn 12 m (`giang.doanCotCanChong`) nay có thêm hàng thanh chống dọc nhà ở giữa, mỗi đoạn tối đa 8 m (`giang.doanCotToiDa`); chữ X của giằng cột có nút đúng cao độ đó. Nằm chung trong `ThanhChongDs` (ký hiệu CC) nên bản vẽ, thống kê, 3D, IFC, ETABS, Revit cùng lấy.
+- Thanh chống tính nén theo lực cắt quy ước Vf của các cột nó giữ, tự lên cỡ, ghi ở `ketCau.thanhChongCot`.
+- Cỡ cột thường dùng không đủ mới dò thêm cỡ lớn (h tới 1600, b tới 600, bản tới 20/40 mm), rồi thử giảm lại (`ThietKeKhungThep.CotCao.cs`). Không cỡ nào đạt thì đưa vào cỡ gần đạt nhất và nêu điều kiện còn thiếu.
+- Kết luận và bảng thông báo nêu thẳng tên cấu kiện không đạt. Móng nông do người dùng nhập thì ghi cần đáy móng sâu bao nhiêu để chôn bu lông neo.
+- Chưa tính: liên kết thanh chống vào bụng cột (vẽ theo cấu tạo, có sườn hai bên). Cột hình H cán nóng dừng ở cỡ lớn nhất trong bảng.
+
 ## Nhà cỡ lạ: bản vẽ và số nhập (26/12/2026)
 
 - Bản vẽ: nhà dài 300–500 m, rộng tới 200 m, ngắn 6–12 m, mái dốc 50 %, nhiều tầng không còn tràn khổ, đè chữ. Tỷ lệ đang chọn không vừa hình thật thì thử tỷ lệ kế tiếp; mặt đứng giằng cột nhà dài cắt thành 2–4 đoạn theo trục (`HeGiangCotKc.cs`); bảng không vừa bên phải thì xếp thành dải dưới (`ToNhieuHinhKc.XepBangDuoi`).

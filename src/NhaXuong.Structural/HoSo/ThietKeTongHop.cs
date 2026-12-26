@@ -43,6 +43,8 @@ namespace NhaXuong.Structural.HoSo
         public List<string> CanhBaoKheHo { get; } = new();
         public bool Dat => (Thep == null || ThuyetMinhThepDat) && Btct.Dat;
         internal bool ThuyetMinhThepDat { get; set; } = true;
+        /// <summary>Tên từng cấu kiện không đạt kèm điều kiện còn thiếu; rỗng khi mọi cấu kiện đạt.</summary>
+        public List<string> KhongDat => (Thep == null ? Enumerable.Empty<string>() : NhaXuong.Structural.ThietKeThep.ThuyetMinhThep.KhongDat(Thep)).Concat(Btct.KhongDat).ToList();
     }
 
     /// <summary>Chuỗi thiết kế kết cấu đầy đủ từ một tệp mô hình: (1) khung thép – TCVN 5575, tự chọn tiết diện, ghi vào mô hình;
@@ -163,7 +165,7 @@ namespace NhaXuong.Structural.HoSo
                     kq.Thep = kt;
                     kq.ThuyetMinhThepDat = ThuyetMinhThep.TatCaDat(kt);
                     foreach (var s in kt.NhatKy) kq.NhatKy.Add("  thép: " + s);
-                    log($"      {kt.SoVongLap} vòng{(kt.HoiTu ? " (hội tụ)" : " (CHƯA hội tụ)")}; {(kq.ThuyetMinhThepDat ? "mọi cấu kiện ĐẠT" : "CÒN cấu kiện KHÔNG ĐẠT")}.");
+                    log($"      {kt.SoVongLap} vòng{(kt.HoiTu ? " (hội tụ)" : " (CHƯA hội tụ)")}; {(kq.ThuyetMinhThepDat ? "mọi cấu kiện ĐẠT" : "KHÔNG ĐẠT: " + string.Join("; ", ThuyetMinhThep.KhongDat(kt)))}.");
                     kt.CongTrinh.KetCau ??= new KetCauKhaiBao();
                     json = GhiKetCauThep(json, kt, ngay, tenThuyetMinh);
                 }
@@ -181,7 +183,7 @@ namespace NhaXuong.Structural.HoSo
                 var kb = tb.Chay();
                 kq.Btct = kb; kq.CauHinhBtct = chB;
                 foreach (var s in kb.NhatKy) kq.NhatKy.Add("  btct: " + s);
-                log($"      {kb.Bang.Count} nhóm cấu kiện / móng; {(kb.Dat ? "mọi cấu kiện ĐẠT" : "CÒN cấu kiện KHÔNG ĐẠT")}.");
+                log($"      {kb.Bang.Count} nhóm cấu kiện / móng; {(kb.Dat ? "mọi cấu kiện ĐẠT" : "KHÔNG ĐẠT: " + string.Join("; ", kb.KhongDat))}.");
                 json = XuatThietKeBtct.CapNhatJson(json, kb, doc1.CongTrinh.KetCau, tb.KhaiBaoMong(), ngay, tenThuyetMinh, tb.KhaiBaoChanCot());
                 kq.JsonDaThietKe = json;
 
@@ -296,7 +298,7 @@ namespace NhaXuong.Structural.HoSo
             t.Muc(1, "KẾT LUẬN CHUNG");
             t.Doan(kq.Dat
                 ? "Với tải trọng, sơ đồ tính và giả thiết đã nêu, mọi cấu kiện đã tính (khung, cấu kiện phụ, BTCT, móng) thoả các điều kiện bền, ổn định, biến dạng theo tiêu chuẩn áp dụng; hệ số sử dụng ghi trong bảng tổng hợp."
-                : "CÒN cấu kiện KHÔNG ĐẠT (tô đỏ trong bảng tổng hợp) – kỹ sư điều chỉnh tiết diện / giải pháp trước khi dùng.");
+                : $"KHÔNG ĐẠT: {string.Join("; ", kq.KhongDat)} (tô đỏ trong bảng tổng hợp) – kỹ sư điều chỉnh tiết diện / giải pháp trước khi dùng.");
             t.Doan("Phạm vi CHƯA tính trong tập này: liên kết khung chính gồm kèo, cột, giằng (bu lông, hàn, bản mã), mỏi dầm cầu trục, động đất, P-Δ, móng băng văn phòng, vai cột BTCT, lực dọc nhà lên móng đơn, thép giằng móng nhận mô men dọc nhà của đài một hàng cọc (xem hạn chế từng phần).");
             t.CanhBao(m.KetCau.CanCuTinh.ToUpper(new System.Globalization.CultureInfo("vi-VN")) + ". " + TaiLieu.CanhBaoMacDinh);
             return t;

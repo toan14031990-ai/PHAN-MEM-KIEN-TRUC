@@ -153,6 +153,7 @@ namespace NhaXuong.Drawing.BanVe.KetCau
                 KichThuoc(true, ngang.Where(t => !t.LaTrucPhu).Select(t => t.ToaDo).ToList(), vTruc);
                 var mocs = new List<(double Z, string T)> { (0, "±0.000"), (KC.ZMatMong, CaoDo(KC.ZMatMong)), (zTop, CaoDo(zTop)) };
                 foreach (var d in KC.DamCauTrucDs.Where(d => Math.Abs(d.Y0 - y) < 2000 && Giao(d.X0, d.X1)).Take(1)) mocs.Add((d.ZTren - d.TietDien.H, $"{CaoDo(d.ZTren - d.TietDien.H)} VAI"));
+                foreach (var z in KC.ThanhChongCotDs.Where(t => t.Mat == truc).Select(t => t.Z0).Distinct()) mocs.Add((z, CaoDo(z)));
                 double vTruoc = double.MinValue;
                 foreach (var (z, t) in mocs.OrderBy(m => m.Z))
                 {
@@ -174,8 +175,7 @@ namespace NhaXuong.Drawing.BanVe.KetCau
                     double xm = ngang.Count > 5 ? (ngang[4].ToaDo + ngang[5].ToaDo) / 2 : (xa + xb) / 2;
                     Chu($"XGT {KC.XaGoTuong.Ten} a≤{_m.QuyTacKetCau.XaGo.KhoangCachTuong:0}", xm, (xg[0].Z + xg[1].Z) / 2 + KC.XaGoTuong.H / 2, 1.8, CanLe.Giua);
                 }
-                var cd = KC.ThanhChongDs.FirstOrDefault(t => Math.Abs(t.Y0 - yc) < 1500 && Giao(t.X0, t.X1));
-                if (cd != null)
+                foreach (var cd in KC.ThanhChongDs.Where(t => Math.Abs(t.Y0 - yc) < 1500 && Giao(t.X0, t.X1)).GroupBy(t => (t.Ma, Math.Round(t.Z0))).Select(g => g.First()))
                 {
                     double xm = ngang.Count > 6 ? (ngang[5].ToaDo + ngang[6].ToaDo) / 2 : xa + (xb - xa) * 0.6;
                     Chu($"{cd.Ma} {cd.TietDien.Ten}", xm, cd.Z0 - cd.TietDien.H / 2 - 1.2 * hh.TyLe, 1.8, CanLe.GiuaTren);
@@ -242,6 +242,11 @@ namespace NhaXuong.Drawing.BanVe.KetCau
             var hang = new List<string[]> { new[] { "KÝ HIỆU", "CẤU KIỆN", "TIẾT DIỆN", "SL", "ΣL (m)", "kg" } };
             foreach (var g in KC.GiangCotDs.GroupBy(g => g.TietDien.Ten))
                 hang.Add(new[] { "GC", "giằng cột chữ thập", g.Key, g.Count().ToString(), So(g.Sum(x => x.ChieuDai) / 1000, "0.0"), So(g.First().TietDien.KgM * g.Sum(x => x.ChieuDai) / 1000, "0") });
+            if (KC.ThanhChongCotDs.Any())
+            {
+                double l = KC.ThanhChongCotDs.Sum(t => t.ChieuDai);
+                hang.Add(new[] { MoHinhKetCau.MaChongCot, "thanh chống giữa cột", KC.ThanhChongCot.Ten, KC.ThanhChongCotDs.Count().ToString(), So(l / 1000, "0.0"), So(KC.ThanhChongCot.KgM * l / 1000, "0") });
+            }
             if (KC.XaGoTuongDs.Count > 0)
             {
                 double l = KC.XaGoTuongDs.Sum(x => x.S1 - x.S0);
@@ -271,7 +276,7 @@ namespace NhaXuong.Drawing.BanVe.KetCau
                 KC.DamCauTrucDs.Count > 0
                     ? $"Có cầu trục: giằng dưới vai {KC.GiangCotDuoi?.Ten ?? KC.GiangCot.Ten} (chịu lực hãm dọc cầu trục), giằng trên vai {KC.GiangCot.Ten}. Chặn cuối ray CR ({KC.ChanCuoiRay?.Ten}) hàn trên cánh dầm cầu trục ở hai đầu mỗi ray, có giảm chấn cao su; lực va truyền qua dầm cầu trục vào giằng dưới vai."
                       + string.Concat(KC.DoanChay.Where(x => !x.Doan.SuotNha).Select(x => $" Cầu trục nhịp {_m.CongTrinh.CauTruc[x.CauTruc].Nhip} chạy {x.Doan.MoTa}, dừng trước khối văn phòng."))
-                    : $"Giằng cột {KC.GiangCot.Ten} căng bằng tăng đơ; khoang cao (cao/rộng > 1,6) chia hai chữ X.",
+                    : KC.ThanhChongCotDs.Any() ? $"Giằng cột {KC.GiangCot.Ten}, chữ X chia theo cao độ thanh chống giữa cột." : $"Giằng cột {KC.GiangCot.Ten} căng bằng tăng đơ; khoang cao (cao/rộng > 1,6) chia hai chữ X.",
                 $"Thanh chống đỉnh cột {KC.ThanhChong.Ten} liên tục dọc nhà, truyền lực gió đầu hồi về khoang giằng.",
                 $"Xà gồ tường {KC.XaGoTuong.Ten}, khoảng cách ≤ {_m.QuyTacKetCau.XaGo.KhoangCachTuong:0}, hàng đầu trên đỉnh tường xây (nếu có).",
             };
@@ -280,6 +285,7 @@ namespace NhaXuong.Drawing.BanVe.KetCau
                 var cc = g.First().ChanCot!;
                 dong.Add($"Chân cột {g.Key}: bản đế PL{cc.BanDeDay:0}x{cc.BanDeB:0}x{cc.BanDeH:0}, {cc.SoBuLong} bu lông neo M{cc.DuongKinh:0} chôn {cc.ChieuDaiNeo:0}{(cc.DaTinh ? "" : " (cấu tạo sơ bộ, chưa tính)")}.");
             }
+            if (KC.ThanhChongCotDs.Any()) dong.Insert(3, $"Thanh chống giữa cột {KC.ThanhChongCot.Ten} liên tục dọc nhà, nối vào nút giằng cột cùng cao độ. Bản mã hàn vào bụng cột, có sườn hai bên để giữ cả hai cánh cột.");
             if (KC.VatLieuKhung == VatLieuKc.Btct) dong.Add("Khung BTCT: giằng cột thép liên kết vào bản mã chờ chôn sẵn trong cột (đặt khi đổ bê tông cột).");
             ds.Add(BangGhiChu(dong));
             return ds;

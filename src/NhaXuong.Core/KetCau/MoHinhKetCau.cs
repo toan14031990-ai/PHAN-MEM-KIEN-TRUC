@@ -383,6 +383,8 @@ namespace NhaXuong.Core.KetCau
         public TietDienKc GiangCot { get; set; } = new();
         public TietDienKc? GiangCotDuoi { get; set; }
         public TietDienKc ThanhChong { get; set; } = new();
+        /// <summary>Thanh chống dọc nhà ở giữa chiều cao cột, chỉ có ở nhà cao (<see cref="ThanhChongCotDs"/>).</summary>
+        public TietDienKc ThanhChongCot { get; set; } = new();
         public TietDienKc ThanhChongXaGo { get; set; } = new();
         public double KhoangCachXaGoMai { get; set; }
         public string NguonTietDien { get; set; } = "";
@@ -404,6 +406,10 @@ namespace NhaXuong.Core.KetCau
         public List<ThanhKhongGian> GiangMaiDs { get; set; } = new();
         public List<ThanhKhongGian> GiangCotDs { get; set; } = new();
         public List<ThanhKhongGian> ThanhChongDs { get; set; } = new();
+        /// <summary>Ký hiệu thanh chống giữa cột trong <see cref="ThanhChongDs"/>.</summary>
+        public const string MaChongCot = "CC";
+        /// <summary>Thanh chống giữa cột: giữ cột ngoài mặt phẳng khung, nối về nút giằng cột cùng cao độ.</summary>
+        public IEnumerable<ThanhKhongGian> ThanhChongCotDs => ThanhChongDs.Where(t => t.Ma == MaChongCot);
 
         public List<LoaiMongKc> LoaiMong { get; set; } = new();
         public List<MongDinhVi> Mong { get; set; } = new();

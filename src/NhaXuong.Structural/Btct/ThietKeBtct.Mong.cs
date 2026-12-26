@@ -83,8 +83,8 @@ namespace NhaXuong.Structural.Btct
                     double? can = tinh.CacChieuSauLonHon().Where(n => SauDay(n) <= SauMongTuHaToiDa && ThietKe(Tinh(n)) != null).Select(n => (double?)SauDay(n)).FirstOrDefault();
                     if (can is double c && !(c < _sauMongCan)) _sauMongCan = c;
                     string cach = can is double c1 ? $"Cần đáy móng sâu ít nhất {Dd.S(c1 / 1000)} m để chôn bu lông neo, hoặc tăng cấp bê tông móng." : "Kỹ sư tăng cấp bê tông hoặc đổi giải pháp chân cột.";
-                    Kq.CanhBao.Add($"Chân cột {TenLoaiCot(lc)} {td.Ten}: không có phương án bản đế, bu lông neo nào trong thư viện đạt với bê tông móng {Kq.BtMong.Cap} và đáy móng sâu {Dd.S(-kc.ZDayMong / 1000)} m; giữ theo cấu tạo, CHƯA ĐẠT. {cach}");
-                    Kq.Bang.Add(new DongTongHop("Chân cột", TenLoaiCot(lc), string.Join(", ", viTri[lc].Select(x => x.Split('/')[1]).Distinct()), "theo cấu tạo", "–", 99, "không có phương án", "KHÔNG ĐẠT"));
+                    Kq.CanhBao.Add($"Chân {TenLoaiCot(lc)} {td.Ten}: không có phương án bản đế, bu lông neo nào trong thư viện đạt với bê tông móng {Kq.BtMong.Cap} và đáy móng sâu {Dd.S(-kc.ZDayMong / 1000)} m; giữ theo cấu tạo, CHƯA ĐẠT. {cach}");
+                    Kq.Bang.Add(new DongTongHop("Chân cột", $"Chân {TenLoaiCot(lc)}", string.Join(", ", viTri[lc].Select(x => x.Split('/')[1]).Distinct()), "theo cấu tạo", "–", 99, can is double c2 ? $"cần đáy móng sâu ít nhất {Dd.S(c2 / 1000)} m để chôn bu lông neo" : "không có bản đế, bu lông neo nào đủ", "KHÔNG ĐẠT"));
                     Kq.ChanCotKhongDat = true;
                     continue;
                 }

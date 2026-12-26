@@ -79,6 +79,58 @@ namespace NhaXuong.Structural.Tests
             finally { File.Delete(tep); }
         }
 
+        /// <summary>
+        /// Cột cao trên 12 m: thêm thanh chống dọc nhà ở giữa cột, chữ X của giằng cột có nút đúng cao độ đó. Cột 13–20 m tính đạt mà không đổi điều kiện kiểm tra.
+        /// </summary>
+        [Theory]
+        [InlineData(13000)]
+        [InlineData(15000)]
+        [InlineData(20000)]
+        public void NhaCao_CoThanhChongGiuaCot_TinhDat(double cao)
+        {
+            string tep = Path.Combine(Path.GetTempPath(), $"cao_{Guid.NewGuid():N}.json");
+            File.WriteAllText(tep, JsonTuyChon.Ghi(Nha(24000, 48000, cao)));
+            try
+            {
+                var kq = ThietKeTongHop.Chay(tep, "26/12/2026", "TM.pdf");
+                Assert.True(kq.Dat, string.Join("; ", kq.KhongDat));
+                Assert.Empty(kq.KhongDat);
+                var m = Dung(DocGhiMoHinh.DocChuoi(kq.JsonDaThietKe).CongTrinh!);
+                var kc = m.KetCau;
+                Assert.NotEmpty(kc.ThanhChongCotDs);
+                foreach (var hang in kc.ThanhChongCotDs.GroupBy(t => t.Mat))
+                {
+                    var moc = hang.Select(t => t.Z0).Append(kc.ZMatMong).Append(m.KienTruc.Mai.Zt(hang.First().Y0)).Distinct().OrderBy(z => z).ToList();
+                    Assert.True(moc.Zip(moc.Skip(1), (a, b) => b - a).Max() <= 8100);
+                    foreach (double z in hang.Select(t => t.Z0).Distinct())
+                        Assert.Contains(kc.GiangCotDs, g => g.Mat == hang.Key && (Math.Abs(g.Z0 - z) < 1 || Math.Abs(g.Z1 - z) < 1));
+                }
+                BoHoSoSach(m, true);
+            }
+            finally { File.Delete(tep); }
+        }
+
+        /// <summary>Nhà cao tới 12 m giữ nguyên hệ giằng cũ.</summary>
+        [Fact]
+        public void NhaCao11m_KhongThemThanhChongGiuaCot() => Assert.Empty(Dung(Nha(24000, 48000, 11000)).KetCau.ThanhChongCotDs);
+
+        /// <summary>Không đạt thì nêu thẳng tên cấu kiện và cách xử lý.</summary>
+        [Fact]
+        public void MongNongNguoiDungNhap_NeuTenChanCot_VaChieuSauCan()
+        {
+            var ct = DocGhiMoHinh.DocTep(Path.Combine(AppContext.BaseDirectory, "mau", "mau1_thep_1nhip_24x72.json")).CongTrinh!;
+            ct.KhoiNha.CaoDoDinhCot = 13000; ct.KhoiNha.CuaTroi = true;
+            string tep = Path.Combine(Path.GetTempPath(), $"mong_{Guid.NewGuid():N}.json");
+            File.WriteAllText(tep, JsonTuyChon.Ghi(ct));
+            try
+            {
+                var kq = ThietKeTongHop.Chay(tep, "26/12/2026", "TM.pdf");
+                Assert.False(kq.Dat);
+                Assert.Contains("Chân cột biên (cần đáy móng sâu ít nhất", Assert.Single(kq.KhongDat));
+            }
+            finally { File.Delete(tep); }
+        }
+
         /// <summary>Văn phòng một tầng không có tầng trên: không chừa ô thang bộ.</summary>
         [Fact]
         public void VanPhongMotTang_KhongCoOThang()

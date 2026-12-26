@@ -52,6 +52,8 @@ namespace NhaXuong.Structural.Btct
         public static string KhoaNhom(string nhom) => char.ToLowerInvariant(nhom[0]) + nhom.Substring(1);
         public int SoVongLap { get; set; }
         public bool HoiTu { get; set; }
+        /// <summary>Tên nhóm không đạt kèm lý do.</summary>
+        public IEnumerable<string> KhongDat => Bang.Where(b => b.KetLuan != "ĐẠT").Select(b => (b.Nhom == "" || b.Ma.StartsWith(b.Nhom, StringComparison.OrdinalIgnoreCase) ? b.Ma : $"{b.Nhom} {b.Ma}") + (b.ChiPhoi == "" ? "" : $" ({b.ChiPhoi})"));
         public bool Dat => CauKien.All(c => c.Dat) && Mong.All(m => m.Tm.Dat) && !ChanCotKhongDat && ChanCot.All(c => c.Dat);
     }
 
