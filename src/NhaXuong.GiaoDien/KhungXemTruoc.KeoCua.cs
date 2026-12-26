@@ -97,8 +97,11 @@ namespace NhaXuong.GiaoDien
             g.FillRectangle(dam, bong);
         }
 
+        /// <summary>Khoanh cam mọi vật bấm được, để thấy ngay cửa nào chọn được.</summary>
+        private bool _khoanhVat;
+
         /// <summary>Các vật kéo được trên hình đang hiện, vật được ưu tiên bấm trúng đứng trước; rỗng khi hình không phải mặt bằng xưởng.</summary>
-        public void DatVatKeo(IReadOnlyList<RectangleF> vat) { _vatKeo = vat; _dangKeoVat = -1; ThoiDatMoi(); DongBangChon(); }
+        public void DatVatKeo(IReadOnlyList<RectangleF> vat, bool khoanh = false) { _vatKeo = vat; _khoanhVat = khoanh; _dangKeoVat = -1; ThoiDatMoi(); DongBangChon(); }
 
         /// <summary>Dòng báo nổi trên hình, mất đi ở lần bấm chuột sau.</summary>
         public void BaoNoi(string chu, Color mau) { _baoNoi = chu == "" ? null : (chu, mau); Invalidate(); }
@@ -163,6 +166,17 @@ namespace NhaXuong.GiaoDien
 
         private void VeKeoCua(Graphics g)
         {
+            if (_khoanhVat)
+            {
+                using var nen = new SolidBrush(Color.FromArgb(60, 255, 140, 0));
+                using var vien = new Pen(Color.FromArgb(230, 110, 0), 2f);
+                foreach (var v in _vatKeo)
+                {
+                    // Trên tờ tổng hợp cửa chỉ vài điểm ảnh: khoanh rộng tối thiểu 14 điểm cho dễ thấy, dễ bấm.
+                    var r = RaManHinh(v); r.Inflate(Math.Max(2, (14 - r.Width) / 2), Math.Max(2, (14 - r.Height) / 2));
+                    g.FillRectangle(nen, r); g.DrawRectangle(vien, r.X, r.Y, r.Width, r.Height);
+                }
+            }
             if (_dangKeoVat >= 0 && _dangKeoVat < _vatKeo.Count)
             {
                 var vat = _vatKeo[_dangKeoVat];

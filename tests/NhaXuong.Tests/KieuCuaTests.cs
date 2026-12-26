@@ -7,6 +7,7 @@ using NhaXuong.Core.MoHinh3D;
 using NhaXuong.Core.QuyTac;
 using NhaXuong.Drawing.BanVe;
 using NhaXuong.Drawing.CauHinh;
+using NhaXuong.Drawing.BoCuc;
 using NhaXuong.Drawing.TrungGian;
 using Xunit;
 
@@ -24,6 +25,52 @@ namespace NhaXuong.Tests
         private static CongTrinh LuuMo(CongTrinh ct) => DocGhiMoHinh.DocChuoi(JsonTuyChon.Ghi(ct)).CongTrinh!;
         private static CuaDinhVi Tim(MoHinhDaDung m, string khoa) => m.KienTruc.Cua.Single(c => c.Khoa == khoa);
         private static KhoiVe Khoi(MoHinhDaDung m, CuaDinhVi c) => ThuVienCua.MacDinh().TaoKhoi(m.KienTruc.ThongKeCua.Single(n => n.Cua.Contains(c)), 1000);
+
+        [Fact]
+        public void MatBangVanPhong_BamDuocMoiCuaDi_VaDoiDuoc()
+        {
+            var ct = DocGhiMoHinh.DocTep(System.IO.Path.Combine(TroGiup.ThuMucMau, "mau3_btct_18x54_van_phong.json")).CongTrinh!; var m = Dung(ct);
+            foreach (int tang in new[] { 1, 2 })
+            {
+                var ds = DoiCuaXuong.CacCuaVanPhong(m, tang).Select(v => (CuaDinhVi)v.Vat).ToList();
+                Assert.NotEmpty(ds);
+                Assert.All(ds, c => Assert.True(c.MoQuay && c.Tang == tang));
+                var c0 = ds.First(c => !c.PhaiChongChay && c.SoCanhBlock == null && !c.LaLoiVao);
+                Assert.True(DoiCuaXuong.DoiKieu(ct, m, c0, new DoiKieuCua(ChatLieu: ChatLieuCua.Go)).ThanhCong);
+                Assert.Equal(ChatLieuCua.Go, Tim(Dung(ct), c0.Khoa).ChatLieu);
+            }
+        }
+
+        /// <summary>Đổi kiểu từng cửa thoát hiểm: mã cửa và khung EI trên mặt bằng tầng 1 không đè nhau.</summary>
+        [Theory]
+        [InlineData("[9780,10000,10000,10000,9780]", 10000, "A1")]
+        [InlineData("[30000,30000]", 10000, "A3")]
+        [InlineData("[20000,20000,20000]", 8000, "A3")]
+        [InlineData("[15000,15000,15000,15000]", 9000, "A3")]
+        public void DoiKieuCua_MaCuaVaKhungEI_KhongDeNhau(string nhip, int buoc, string kho)
+        {
+            CongTrinh Nha() => DocGhiMoHinh.DocChuoi("""
+                {"schemaVersion":"1.6","thongTin":{"ten":"Thử"},"khoiNha":{"nhip":NHIP,"chiaBuoc":{"chieuDaiTong":90000,"buocMongMuon":BUOC},
+                 "baoChe":{"mepNgoaiDenTruc":220,"tinhPhuBi":true},"caoDoDinhCot":18000,"doDocMai":10,"nhieuTang":{"chieuCaoTang":[6000,6000,6000]}}}
+                """.Replace("NHIP", nhip).Replace("BUOC", buoc.ToString())).CongTrinh!;
+            var cb = ChuanBanVe.MacDinh();
+            var loi = new List<string>();
+            foreach (string khoa in Dung(Nha()).KienTruc.Cua.Where(x => x.SoThuTu != null).Select(x => x.Khoa).ToList())
+                foreach (var canh in new[] { SoCanhCua.MotCanh, SoCanhCua.HaiCanh })
+                    foreach (var mo in new[] { HuongMoCua.RaNgoai, HuongMoCua.VaoTrong })
+                    {
+                        var ct = Nha(); var m0 = Dung(ct);
+                        Assert.True(DoiCuaXuong.DoiKieu(ct, m0, Tim(m0, khoa), new DoiKieuCua(canh, ChatLieuCua.ThepChongChay, mo)).ThanhCong);
+                        var m = Dung(ct);
+                        var to = new MatBangKienTruc(m, cb, new TuyChonMatBang { Ngay = "01/01/2027", KhoGiay = kho }).Tao();
+                        var nhan = to.ThucThe.OfType<Chu>().Where(x => x.Lop == MatBangKienTruc.LopMaCua).Select(x => (x.NoiDung, Hop: DoDacChu.HopBao(x)))
+                            .Concat(to.ThucThe.OfType<DaTuyen>().Where(x => x.Lop == "KT-CHIULUA").Select(x => (NoiDung: "EI", Hop: new Hop(x.Dinh.Min(d => d.X), x.Dinh.Min(d => d.Y), x.Dinh.Max(d => d.X), x.Dinh.Max(d => d.Y))))).ToList();
+                        for (int i = 0; i < nhan.Count; i++)
+                            for (int j = i + 1; j < nhan.Count; j++)
+                                if (nhan[i].Hop.Cat(nhan[j].Hop)) loi.Add($"{khoa} {canh} {mo}: {nhan[i].NoiDung} đè {nhan[j].NoiDung}");
+                    }
+            Assert.True(loi.Count == 0, string.Join("\n", loi));
+        }
 
         [Fact]
         public void MacDinh_MoiCuaDiCoKhoaRieng_KhongDoiKieu()

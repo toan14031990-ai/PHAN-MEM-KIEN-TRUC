@@ -2,14 +2,46 @@ using System;
 using System.Collections.Generic;
 using System.Drawing;
 using System.Linq;
+using System.Windows.Forms;
 using NhaXuong.Core.MoHinh;
 using NhaXuong.Core.QuyTac;
+using NhaXuong.UngDung;
 
 namespace NhaXuong.GiaoDien
 {
     /// <summary>Bấm vào cửa đi trên mặt bằng: đổi số cánh, vật liệu, chiều mở, bên bản lề.</summary>
     public sealed partial class HopThoaiNhaXuong
     {
+        private const string ChuChonCua = "Chọn kiểu cửa";
+        private readonly NutBo _nutChonCua = new(ChuChonCua);
+        private bool _dangChonCua;
+
+        /// <summary>Nút ở đầu khung xem: khoanh mọi cửa đi đổi được trên mặt bằng, bấm vào cửa nào thì chọn kiểu cho cửa đó.</summary>
+        private Button DungNutChonCua()
+        {
+            _tip.SetToolTip(_nutChonCua, "Khoanh các cửa đi trên mặt bằng. Bấm vào cửa để chọn 1 cánh hay 2 cánh, vật liệu, chiều mở, bên bản lề.");
+            _nutChonCua.Click += (_, _) => DatChonCua(!_dangChonCua);
+            return _nutChonCua;
+        }
+
+        private void DatChonCua(bool bat)
+        {
+            if (bat)
+            {
+                // Ô đang gõ dở phải vào phương án trước, để cửa được khoanh khớp với nhà sẽ dựng.
+                ValidateChildren();
+                _hen.Stop(); KiemTraVaXemTruoc();
+                if (KetQuaKiemTra?.ThanhCong != true) { _xem.BaoNoi("Dữ liệu nhà còn lỗi, sửa lỗi ở bảng dưới rồi chọn kiểu cửa.", KieuDang.Nhac); return; }
+                string hinh = _hinhDangXem ?? "";
+                if (XemTruoc.TangMatBang(KetQuaKiemTra.MoHinh!, hinh) == 0 && XemTruoc.TangVanPhong(hinh) == 0) _chonHinh.SelectedIndex = 0; // hình đang xem không có mặt bằng
+            }
+            _dangChonCua = bat;
+            _nutChonCua.Text = bat ? "Xong" : ChuChonCua; _nutChonCua.DangChon = bat;
+            if (KetQuaKiemTra?.ThanhCong != true) return;
+            GanKeoCua(_hinhDangXem ?? "");
+            _xem.BaoNoi(bat ? "Bấm vào cửa khoanh cam để chọn số cánh, vật liệu, chiều mở. Lăn chuột để phóng to." : "", KieuDang.Xanh);
+        }
+
         private void MenuCua(MoHinhDaDung m, CuaDinhVi c, Point p)
         {
             void Doi(DoiKieuCua d) => LamVoiCua(() => DoiCuaXuong.DoiKieu(PhuongAn.CongTrinh, m, c, d));

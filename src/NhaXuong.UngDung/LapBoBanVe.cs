@@ -186,6 +186,13 @@ namespace NhaXuong.UngDung
             return ten.StartsWith(dau, StringComparison.Ordinal) && int.TryParse(ten.Substring(dau.Length), out var t) ? t : 0;
         }
 
+        /// <summary>Tầng của khối văn phòng khi hình đang xem là mặt bằng riêng của khối văn phòng; 0 với hình khác.</summary>
+        public static int TangVanPhong(string ten)
+        {
+            const string dau = "Mặt bằng văn phòng tầng ";
+            return ten.StartsWith(dau, StringComparison.Ordinal) && int.TryParse(ten.Substring(dau.Length), out var t) ? t : 0;
+        }
+
         /// <summary>Các hình của tờ tổng hợp theo thứ tự: mặt bằng, mặt đứng dài, mặt đứng đầu hồi, mặt cắt ngang, mặt cắt dọc, rồi các mặt cắt thêm. Cùng tỷ lệ, không bảng, không khung giấy.</summary>
         public static List<ToBanVe> TaoTongHop(MoHinhDaDung m, ChuanBanVe c, string ten)
         {

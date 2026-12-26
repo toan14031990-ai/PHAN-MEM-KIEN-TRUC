@@ -20,6 +20,11 @@ namespace NhaXuong.Core.QuyTac
                 .Select(c => new VatKeo(c, Hinh4.QuanhTuong(c.Tuong!.Ngang, c.Tam, c.Rong, 400))).ToList();
         }
 
+        /// <summary>Cửa đi trên mặt bằng riêng của khối văn phòng: bấm vào để đổi kiểu.</summary>
+        public static List<VatKeo> CacCuaVanPhong(MoHinhDaDung m, int tang) => m.KienTruc.VanPhong is not { } vp ? new List<VatKeo>()
+            : m.KienTruc.Cua.Where(c => c.Tang == tang && c.Tuong != null && DoiKieuDuoc(c) && c.Tam.X >= vp.X0 - 500 && c.Tam.X <= vp.X1 + 500 && c.Tam.Y >= vp.Y0 - 500 && c.Tam.Y <= vp.Y1 + 500)
+                .Select(c => new VatKeo(c, Hinh4.QuanhTuong(c.Tuong!.Ngang, c.Tam, c.Rong, 400))).ToList();
+
         public static bool DoiKieuDuoc(CuaDinhVi c) => c.MoQuay && (c.Khoa != "" || ChiSoKhaiBao(c) != null || ChiSoSuaTay(c) != null);
 
         /// <summary>Cửa đang mang kiểu người dùng chọn riêng (chỉ với cửa tự bố trí).</summary>

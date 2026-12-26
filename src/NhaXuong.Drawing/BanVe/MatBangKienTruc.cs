@@ -528,6 +528,10 @@ namespace NhaXuong.Drawing.BanVe
                 var dich = new List<Diem2> { c.Huong * (-2 * doc) };
                 foreach (double k in new[] { 0.2, 0.4, 0.6, 0.8 }) { dich.Add(c.Huong * (Math.Sign(doc) * k * nhich + (doc == 0 ? k * nhich : 0))); if (doc == 0) dich.Add(c.Huong * (-k * nhich)); }
                 dich.Add(huong * (1.3 * ext)); dich.Add(huong * (1.3 * ext) - c.Huong * (2 * doc));
+                // Khổ giấy nhỏ, cửa sát nhau, có khung EI: tìm thêm ở các hàng xa dần, trượt sang hai bên.
+                foreach (double hang in new[] { 0, 1.3, 2.6, 3.9 })
+                    foreach (double k in new[] { 0, 0.5, -0.5, 1, -1, 1.5, -1.5, 2, -2 })
+                        dich.Add(huong * (hang * ext) + c.Huong * (k * nhich));
                 Chu Tai(Diem2 q) => new() { Lop = LopMaCua, NoiDung = ma, ViTri = D(q), ChieuCao = ch, CanLe = CanLe.Giua, KieuChu = "NX_TIEUDE" };
                 bool Thoang(Chu n, double ho) => ConCho(n, 0.1) && !_maCua.Any(o => o.Cat(DoDacChu.HopBao(n).No(ho * _s)));
                 var cho = dich.Prepend(new Diem2(0, 0)).Select(d => Tai(vt + d)).ToList();

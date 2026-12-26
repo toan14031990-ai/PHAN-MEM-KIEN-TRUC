@@ -96,13 +96,15 @@ namespace NhaXuong.GiaoDien
 
             var tachPhai = _tachPhai = new SplitContainer { Dock = DockStyle.Fill, Orientation = Orientation.Horizontal, SplitterWidth = 8, BackColor = KieuDang.Nen };
             var dauXem = new FlowLayoutPanel { Dock = DockStyle.Top, Height = 42, Padding = new Padding(0), WrapContents = false };
-            _tip.SetToolTip(_xem, "Lăn chuột: phóng to, thu nhỏ. Kéo chỗ trống: dời hình. Nhấp đúp: vừa khung. Trên mặt bằng, kéo cửa cuốn, cửa đi, thang bộ hoặc ký hiệu mặt cắt: đổi chỗ (phóng to cho dễ bấm). Bấm vào ký hiệu mặt cắt: đổi hướng nhìn, xoá.");
-            dauXem.Controls.Add(new Label { Text = "Xem trước:", AutoSize = true, Margin = new Padding(3, 9, 3, 0), Font = KieuDang.Phong(9.5f, true) });
+            _tip.SetToolTip(_xem, "Lăn chuột: phóng to, thu nhỏ. Kéo chỗ trống: dời hình. Nhấp đúp: vừa khung. Trên mặt bằng, kéo cửa cuốn, cửa đi, thang bộ hoặc ký hiệu mặt cắt: đổi chỗ (phóng to cho dễ bấm). Bấm vào cửa đi: chọn số cánh, vật liệu, chiều mở. Bấm vào ký hiệu mặt cắt: đổi hướng nhìn, xoá.");
+            var nhanXem = new Label { Text = "Xem trước:", AutoSize = true, Margin = new Padding(3, 9, 3, 0), Font = KieuDang.Phong(9.5f, true) };
+            dauXem.Controls.Add(nhanXem);
             _chonHinh.Margin = new Padding(3, 5, 5, 3);
             dauXem.Controls.Add(KieuDang.Boc(_chonHinh));
             var vua = new NutBo("Vừa khung");
             vua.Click += (_, _) => _xem.VuaKhung();
             dauXem.Controls.Add(vua);
+            dauXem.Controls.Add(DungNutChonCua());
             dauXem.Controls.Add(DungNutThemMatCat());
             dauXem.Controls.Add(DungNutTraCua());
             var goiY = new Label { Text = "Kéo cửa, thang, khu vệ sinh, mặt cắt để đổi chỗ", AutoSize = true, ForeColor = KieuDang.ChuPhu, Margin = new Padding(6, 10, 0, 0) };
@@ -113,9 +115,12 @@ namespace NhaXuong.GiaoDien
                 int can = goiY.PreferredSize.Width + goiY.Margin.Horizontal;
                 foreach (Control c in dauXem.Controls) if (c != goiY && (c != _nutTraCua || _coDoiCho)) can += c.Width + c.Margin.Horizontal;
                 goiY.Visible = can <= dauXem.ClientSize.Width;
+                // Vẫn chật thì bỏ nốt chữ "Xem trước:", để nút cuối hàng không bị cắt.
+                nhanXem.Visible = can - goiY.PreferredSize.Width - goiY.Margin.Horizontal <= dauXem.ClientSize.Width;
             }
             dauXem.SizeChanged += (_, _) => XepGoiY();
             _nutTraCua.VisibleChanged += (_, _) => XepGoiY();
+            _nutChonCua.SizeChanged += (_, _) => XepGoiY();
             _chonHinh.SelectedIndexChanged += (_, _) => { if (!_dangNapHinh) VeXemTruoc(); };
             var khungXem = new TamTrang { Dock = DockStyle.Fill };
             khungXem.Controls.Add(_xem);
