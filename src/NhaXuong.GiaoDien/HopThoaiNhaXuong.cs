@@ -441,6 +441,7 @@ namespace NhaXuong.GiaoDien
         {
             var tbCua = new DanhSachThongBao();
             BlockCua.DienKichThuoc(PhuongAn.CongTrinh, tbCua);
+            if (_cheDoGon) _dung.CapNhatCauTruc();
             KetQuaKiemTra = PhuongAn.KiemTra();
             KetQuaKiemTra.ThongBao.AddRange(tbCua);
             _thongBao.BeginUpdate();

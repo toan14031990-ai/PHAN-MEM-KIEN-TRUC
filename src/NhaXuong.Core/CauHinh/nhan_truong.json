@@ -2277,6 +2277,13 @@
     ]
    },
    {
+    "ten": "Cầu trục",
+    "chiXuong": true,
+    "dong": [
+     { "o": ["cauTruc"] }
+    ]
+   },
+   {
     "ten": "Lưới cột và mái",
     "dong": [
      { "nhan": "Bước cột", "o": ["khoiNha.chiaBuoc.buocMongMuon"] },
