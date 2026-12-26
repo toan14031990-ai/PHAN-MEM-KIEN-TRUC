@@ -109,6 +109,27 @@ namespace NhaXuong.Structural.Tests
             Assert.Equal(3, XuatThietKeBtct.TaoBang(kq).Count);
         }
 
+        /// <summary>Nền một lớp, cọc dài: phải ra đúng hệ số A0 = 2,441; B0 = 1,621; C0 = 1,751 của phụ lục A.</summary>
+        [Fact]
+        public void CocChiuNgang_NenMotLop_KhopHeSoPhuLucA()
+        {
+            const double ei = 13800, k = 6000;
+            var lop = new[] { new CocChiuNgang.Lop(100, k, null) };
+            var tuDo = new CocChiuNgang(300, 24, ei, lop, ngam: false);
+            var ngam = new CocChiuNgang(300, 24, ei, lop);
+            double al = System.Math.Pow(k * 0.95 / (3 * ei), 0.2), dv = 1 / (al * al * al * ei);
+            Assert.Equal(al, ngam.Alpha, 9);
+            Assert.InRange(tuDo.Y0 / dv, 2.441 * 0.99, 2.441 * 1.01);
+            Assert.InRange(ngam.Y0 / dv, 0.940 * 0.98, 0.940 * 1.02);   // A0 − B0²/C0
+            Assert.InRange(ngam.MDau * al, 0.926 * 0.98, 0.926 * 1.02); // B0/C0
+            Assert.InRange(tuDo.MDau, 0, 1e-6);
+            Assert.InRange(tuDo.MMax * al, 0.75, 0.79);
+        }
+
+        [Theory]
+        [InlineData(1, 1.75)] [InlineData(5, 1.75)] [InlineData(6, 1.65)] [InlineData(12, 1.55)] [InlineData(21, 1.4)]
+        public void GammaKNho_TheoSoCoc(int n, double g) => Assert.Equal(g, NhaXuong.Core.QuyTac.NenDat.GammaKNho(n));
+
         [Fact]
         public void Mau2_KhungThep_ChiThietKeMongCoc_SoCocHopLy()
         {
