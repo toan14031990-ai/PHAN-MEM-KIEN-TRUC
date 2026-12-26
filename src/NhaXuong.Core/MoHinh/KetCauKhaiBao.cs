@@ -164,15 +164,6 @@ namespace NhaXuong.Core.MoHinh
         public double? HeSoSuDung { get; set; }
     }
 
-    public sealed class DiaChatKhaiBao
-    {
-        /// <summary>Sức chịu tải tính toán của nền R tại đáy móng, kPa (kN/m²).</summary>
-        public double? SucChiuTai { get; set; }
-        /// <summary>Chiều sâu chôn móng (đáy móng so với ±0.000), mm.</summary>
-        public double? ChieuSauChonMong { get; set; }
-        public string MoTa { get; set; } = "";
-    }
-
     public sealed class CocKhaiBao
     {
         /// <summary>Cạnh cọc vuông BTCT, mm.</summary>
@@ -180,6 +171,9 @@ namespace NhaXuong.Core.MoHinh
         public double ChieuDai { get; set; } = 18000;
         /// <summary>Sức chịu tải cho phép của một cọc, kN.</summary>
         public double SucChiuTai { get; set; } = 450;
+        /// <summary>Nguồn của sức chịu tải (thí nghiệm nén tĩnh, tính theo khảo sát…); trống = người dùng nhập.</summary>
+        [System.Text.Json.Serialization.JsonIgnore]
+        public string? CanCu { get; set; }
     }
 
     public sealed class TietDienIKhaiBao

@@ -28,6 +28,8 @@ namespace NhaXuong.Structural.Btct
         /// <summary>Cưỡng bức dùng móng cọc.</summary>
         public bool DungCoc { get; set; }
         public CocCh? Coc { get; set; }
+        /// <summary>Nền nhiều lớp theo khảo sát: lún tính với E0 và ứng suất bản thân của từng lớp. Null: dùng E0, γ chung.</summary>
+        public Core.QuyTac.KetQuaNenDat? Nen { get; set; }
         public bool KhungThep { get; set; }
     }
 
@@ -79,9 +81,9 @@ namespace NhaXuong.Structural.Btct
         }
 
         /// <summary>Lún tại tâm móng theo phương pháp cộng lún từng lớp (TCVN 9362:2012 Phụ lục C).</summary>
-        public static (double S, double Ha, List<string[]> Bang) Lun(double l, double b, double d, double ptb, double gamma, double e0, double beta, bool ghi)
+        public static (double S, double Ha, List<string[]> Bang) Lun(double l, double b, double d, double ptb, double gamma, double e0, double beta, bool ghi, Core.QuyTac.KetQuaNenDat? nen = null)
         {
-            double sgl = Math.Max(0, ptb - gamma * d);
+            double sgl = Math.Max(0, ptb - (nen?.UngSuatBanThan(d) ?? gamma * d));
             double hi = Math.Max(0.2, Math.Round(0.2 * b, 2));
             double s = 0, z = 0;
             var bang = new List<string[]>();
@@ -90,9 +92,9 @@ namespace NhaXuong.Structural.Btct
             {
                 double zm = z + hi / 2;
                 double k0 = 4 * KGoc(b / 2, l / 2, zm);
-                double sz = k0 * sgl, sbt = gamma * (d + zm);
+                double sz = k0 * sgl, sbt = nen?.UngSuatBanThan(d + zm) ?? gamma * (d + zm);
                 if (sz <= 0.2 * sbt) { if (ghi) bang.Add(new[] { "", Dd.S(zm), Dd.S(2 * zm / b), Dd.S(k0, "0.###"), Dd.S(sz, "0.#"), Dd.S(sbt, "0.#"), "dừng: σz ≤ 0,2σbt" }); break; }
-                double si = beta * sz * hi / e0;
+                double si = beta * sz * hi / (nen?.E0Tai(d + zm) ?? e0);
                 s += si;
                 if (ghi) bang.Add(new[] { i.ToString(), Dd.S(zm), Dd.S(2 * zm / b), Dd.S(k0, "0.###"), Dd.S(sz, "0.#"), Dd.S(sbt, "0.#"), Dd.S(si * 1000, "0.##") });
                 z += hi;
@@ -187,13 +189,13 @@ namespace NhaXuong.Structural.Btct
                 if (!mc.ChoPhepPMinAm) tm.Kiem("Không tách đáy móng", "pmin ≥ 0", pminMin, 0, "kPa", "TCVN 9362:2012 (móng chịu mô men lớn – không cho tách đáy)", true);
             }
             // 2. lún
-            var (s, ha, bangLun) = Lun(l, b, v.D, ptbMax, v.GammaDat, v.E0, mc.BetaLun, ghi);
+            var (s, ha, bangLun) = Lun(l, b, v.D, ptbMax, v.GammaDat, v.E0, mc.BetaLun, ghi, v.Nen);
             kq.Lun = s;
             if (s > v.LunGioiHan + 1e-9 && !ghi) return null;
             if (ghi)
             {
                 tm.TieuDe("2. Kiểm tra lún (phương pháp cộng lún từng lớp, TCVN 9362:2012 Phụ lục C)");
-                tm.CT($"σgl = ptb − γ·D = {Dd.S(ptbMax, "0.#")} − {Dd.S(v.GammaDat)} × {Dd.S(v.D)} = {Dd.S(Math.Max(0, ptbMax - v.GammaDat * v.D), "0.#")} kPa; chia lớp hi = 0,2b = {Dd.S(Math.Max(0.2, Math.Round(0.2 * b, 2)))} m; σz = k0·σgl, k0 theo lời giải Boussinesq tại tâm móng (L/B = {Dd.S(l / b)}); Si = β·σz·hi/E0, β = {Dd.S(mc.BetaLun)}");
+                tm.CT($"σgl = ptb − σbt,D = {Dd.S(ptbMax, "0.#")} − {Dd.S(v.Nen?.UngSuatBanThan(v.D) ?? v.GammaDat * v.D, "0.#")} = {Dd.S(Math.Max(0, ptbMax - (v.Nen?.UngSuatBanThan(v.D) ?? v.GammaDat * v.D)), "0.#")} kPa; chia lớp hi = 0,2b = {Dd.S(Math.Max(0.2, Math.Round(0.2 * b, 2)))} m; σz = k0·σgl, k0 theo lời giải Boussinesq tại tâm móng (L/B = {Dd.S(l / b)}); Si = β·σz·hi/E0, β = {Dd.S(mc.BetaLun)}");
                 tm.Bang(bangLun);
                 tm.CT($"S = ΣSi = {Dd.S(s * 1000, "0.#")} mm (vùng chịu nén Ha = {Dd.S(ha)} m) ≤ Sgh = {Dd.S(v.LunGioiHan * 1000, "0")} mm");
                 tm.Kiem("Độ lún", "S ≤ Sgh", s * 1000, v.LunGioiHan * 1000, "mm", "TCVN 9362:2012 (biến dạng giới hạn của nền)");

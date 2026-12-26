@@ -73,6 +73,12 @@ namespace NhaXuong.Structural.Btct
                 foreach (var c in kq.ChanCot) { if (i > 0) t.NgatTrang(); CauKien(t, c, $"{so}.{++i}"); }
                 so++;
             }
+            if (kq.Nen != null)
+            {
+                t.NgatTrang();
+                t.Muc(1, $"{so++}. ĐIỀU KIỆN ĐỊA CHẤT VÀ SỨC CHỊU TẢI CỦA NỀN");
+                MucNenDat(t, kq.Nen);
+            }
             if (kq.Mong.Count > 0)
             {
                 t.NgatTrang();
@@ -150,6 +156,20 @@ namespace NhaXuong.Structural.Btct
         }
 
         // ───────────────────────────── cập nhật mô hình ─────────────────────────────
+
+        private static void MucNenDat(TaiLieu t, Core.QuyTac.KetQuaNenDat n)
+        {
+            if (n.LaMau) t.CanhBao("NỀN ĐẤT MẪU CỦA KHU VỰC, chỉ dùng thiết kế sơ bộ. Phải thay bằng báo cáo khảo sát địa chất tại công trình trước khi thiết kế thi công.");
+            t.Doan("Nguồn số liệu: " + n.Nguon + ".");
+            string O(double? v, string f = "0.##") => v is double x ? Dd.S(x, f) : "–";
+            t.Bang(new[] { "Lớp", "Tên, trạng thái", "Đáy lớp (m)", "N", "γ (kN/m³)", "e", "IL", "c (kPa)", "φ (độ)", "E0 (MPa)", "R0 (kPa)" },
+                n.CacLop.Select(l => new[] { l.Ma, l.MoTa != "" ? l.MoTa : Core.QuyTac.NenDat.TenLoai(l.Loai), O(l.DayLop / 1000), O(l.N, "0.#"), O(l.Gamma), O(l.HeSoRong, "0.###"), O(l.DoSet), O(l.LucDinh, "0.#"), O(l.GocMaSat, "0.#"), O(l.E0, "0.#"), O(l.R0, "0") }).ToList(),
+                "Các lớp đất (độ sâu tính từ miệng hố khoan)", new double[] { 6, 34, 9, 6, 9, 7, 7, 8, 8, 9, 9 });
+            t.Doan(n.NenDungCoc ? $"Kết luận: {n.LyDo}. Dùng móng cọc." : $"Kết luận: không có lớp đất yếu trong vùng {Dd.S(Core.QuyTac.NenDat.VungAnhHuong)} m dưới đáy móng. Dùng được móng nông.");
+            if (n.R != null && !n.NenDungCoc) { t.Doan($"Sức chịu tải của nền tại đáy móng sâu {Dd.S(n.SauDayMong)} m, theo {n.CanCuR}:"); foreach (var d in n.DienGiai) t.CongThuc(d); }
+            if (n.Coc != null && n.NenDungCoc) { t.Doan("Sức chịu tải của cọc theo đất nền (TCVN 10304:2014). Phải nén tĩnh cọc thử để xác nhận."); foreach (var d in n.Coc.DienGiai) t.CongThuc(d); }
+            foreach (var c in n.CanhBao) t.Doan("– " + c);
+        }
 
         /// <summary>Ghi tiết diện đã chọn (ketCau.cotBien/cotGiua/cotHoi/keo, ketCau.vanPhong) và móng (ketCau.mong) vào văn bản JSON của mô hình,
         /// giữ nguyên mọi mục khác. Khung thép: không đụng tiết diện cột/kèo (luồng thiết kế thép ghi), chỉ ghi vanPhong (nếu có) và mong.</summary>

@@ -225,8 +225,11 @@ namespace NhaXuong.Core.KetCau
             var qm = _q.Mong;
             double R = _m.SucChiuTai, D = -_m.ZDayMong / 1000;
             double Rn = R - qm.GammaTrungBinh * D;
-            if (Rn <= 10) { _tb.Loi("ketCau.diaChat.sucChiuTai", $"Sức chịu tải R = {So(R)} kPa quá nhỏ so với trọng lượng đất + móng ở độ sâu {So(D)} m; dùng móng cọc (ketCau.loaiMong = \"Coc\")."); Rn = 10; }
-            var coc = _kb.Coc ?? new CocKhaiBao { Canh = qm.CocCanh, ChieuDai = qm.CocDai, SucChiuTai = qm.CocSucChiuTai };
+            // Nền yếu hoặc chọn cọc thì đài tựa lên cọc, R của nền không quyết định.
+            bool toanCoc = _kb.LoaiMong == MoHinh.LoaiMong.Coc || _kb.LoaiMong == MoHinh.LoaiMong.TuDong && _m.Nen?.NenDungCoc == true;
+            if (Rn <= 10 && toanCoc && _m.Nen != null) Rn = 10;
+            else if (Rn <= 10) { _tb.Loi("ketCau.diaChat.sucChiuTai", $"Sức chịu tải R = {So(R)} kPa quá nhỏ so với trọng lượng đất + móng ở độ sâu {So(D)} m; dùng móng cọc (ketCau.loaiMong = \"Coc\")."); Rn = 10; }
+            var coc = _m.CocDung;
             var ds = new List<YeuCauMong>();
             foreach (var c in _cot)
             {
@@ -244,11 +247,11 @@ namespace NhaXuong.Core.KetCau
                 var loai = c.Loai == LoaiCot.VanPhong ? (_kb.LoaiMongVanPhong ?? _kb.LoaiMong) : _kb.LoaiMong;
                 y.Bang = loai == MoHinh.LoaiMong.Bang;
                 KichThuocDon(y, Rn, R);
-                bool nenYeu = R < qm.NguongCoc, qua = Math.Max(y.Bx, y.By) > qm.CanhDonToiDa;
+                bool nenYeu = R < qm.NguongCoc || _m.Nen?.NenDungCoc == true && _kb.DiaChat?.SucChiuTai == null, qua = Math.Max(y.Bx, y.By) > qm.CanhDonToiDa;
                 if (loai == MoHinh.LoaiMong.Coc || (loai == MoHinh.LoaiMong.TuDong && (nenYeu || qua)))
                 {
                     KichThuocCoc(y, coc);
-                    if (loai == MoHinh.LoaiMong.TuDong) y.CanCu += nenYeu ? $"; R = {So(R)} kPa < {So(qm.NguongCoc)} kPa → cọc" : $"; móng đơn cần cạnh > {So(qm.CanhDonToiDa)} mm → cọc";
+                    if (loai == MoHinh.LoaiMong.TuDong) y.CanCu += nenYeu && _m.Nen?.NenDungCoc == true ? $"; {_m.Nen.LyDo} → cọc" : nenYeu ? $"; R = {So(R)} kPa < {So(qm.NguongCoc)} kPa → cọc" : $"; móng đơn cần cạnh > {So(qm.CanhDonToiDa)} mm → cọc";
                 }
                 ds.Add(y);
             }

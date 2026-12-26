@@ -319,6 +319,20 @@ namespace NhaXuong.Core.KetCau
         public double ZDayMong { get; set; }
         public double SucChiuTai { get; set; }
         public string CanCuSucChiuTai { get; set; } = "";
+        /// <summary>Kết quả tính nền từ các lớp đất khảo sát (ketCau.diaChat.lop); null khi chưa có lớp đất.</summary>
+        public QuyTac.KetQuaNenDat? Nen { get; set; }
+        /// <summary>Cọc dùng cho mọi đài: người dùng nhập, tính từ các lớp đất, hoặc giả định theo cấu hình.</summary>
+        public MoHinh.CocKhaiBao CocDung { get; set; } = new();
+        /// <summary>Câu ghi chú nền / cọc trên bản vẽ móng.</summary>
+        public string GhiChuNen
+        {
+            get
+            {
+                string So(double v, string f) => v.ToString(f, System.Globalization.CultureInfo.InvariantCulture).Replace('.', ',');
+                if (LoaiMong.Count == 0 || LoaiMong.Any(t => t.Loai != LoaiMongDinhVi.Coc)) return $"R = {So(SucChiuTai, "0")} kPa ({CanCuSucChiuTai})";
+                return $"móng cọc {CocDung.Canh:0}×{CocDung.Canh:0} dài {So(CocDung.ChieuDai / 1000, "0.#")} m, [P] = {So(CocDung.SucChiuTai, "0")} kN ({(string.IsNullOrWhiteSpace(CocDung.CanCu) ? "người dùng nhập" : CocDung.CanCu)}){(Nen?.NenDungCoc == true ? "; " + Nen.LyDo : "")}";
+            }
+        }
 
         public TietDienKc CotBien { get; set; } = new();
         public TietDienKc CotGiua { get; set; } = new();

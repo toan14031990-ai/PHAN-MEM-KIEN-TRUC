@@ -1622,7 +1622,7 @@
   "ketCau.diaChat.sucChiuTai": {
    "nhan": "Sức chịu tải nền R",
    "donVi": "kPa",
-   "goiY": ""
+   "goiY": "Để trống: tính từ các lớp đất đã nhập ở nút Địa chất… Nhập số thì dùng đúng số đó."
   },
   "ketCau.diaChat.chieuSauChonMong": {
    "nhan": "Chiều sâu chôn móng",
@@ -2527,7 +2527,7 @@
   "schemaVersion",
   "cauKien",
   "ketCau.daThietKe",
-  "ketCau.cotThep",
+  "ketCau.cotThep", "ketCau.diaChat.lop", "ketCau.diaChat.nguon", "ketCau.diaChat.laMau", "ketCau.diaChat.mucNuocNgam", "ketCau.diaChat.caoDoMiengHo", "ketCau.coc.canCu",
   "kienTruc.suaTay",
   "kienTruc.doiCuaCuon",
   "kienTruc.doiCuaDi",

@@ -1,0 +1,191 @@
+{
+ "ghiChu": "Nền đất mẫu theo khu vực, dùng khi chưa có báo cáo khảo sát. Độ sâu mm, γ kN/m³, c kPa, φ độ, E0 MPa. Chỉ dùng thiết kế sơ bộ.",
+ "mau": [
+  {
+   "ma": "BN-THUAN-THANH",
+   "ten": "Bắc Ninh: khu vực KCN Thuận Thành III",
+   "ghiChu": "Chưa có số liệu công khai của đúng KCN Thuận Thành III. Lấy hố khoan HK02, lô CN4-1 KCN Thuận Thành I (cùng Thuận Thành), là hố có lớp đất yếu dày. Các hố HK01, HK03, HK05, HK10 cùng lô tốt hơn ở phần trên. Lớp cát số 6 tách làm hai theo số búa SPT.",
+   "diaChat": {
+    "nguon": "nền mẫu Thuận Thành, Bắc Ninh: hố khoan HK02, lô CN4-1 KCN Thuận Thành I (ketcausoft.com/tracuu/diachat, tài liệu 745)",
+    "laMau": true,
+    "mucNuocNgam": 1300,
+    "lop": [
+     {
+      "ma": "1",
+      "loai": "DatLap",
+      "moTa": "Đất lấp: cát lẫn sạn sỏi",
+      "dayLop": 1300
+     },
+     {
+      "ma": "2A",
+      "loai": "SetPha",
+      "moTa": "Sét pha xám vàng, xám xanh, dẻo cứng",
+      "dayLop": 2900,
+      "n": 10,
+      "gamma": 18.44,
+      "heSoRong": 0.849,
+      "doSet": 0.49,
+      "lucDinh": 15.1,
+      "gocMaSat": 10.43,
+      "e0": 8.4
+     },
+     {
+      "ma": "3",
+      "loai": "SetPha",
+      "moTa": "Sét pha kẹp cát, hữu cơ, xám đen, dẻo chảy",
+      "dayLop": 12700,
+      "n": 2,
+      "gamma": 16.97,
+      "heSoRong": 1.206,
+      "doSet": 0.78,
+      "lucDinh": 7.2,
+      "gocMaSat": 5.63,
+      "e0": 3.0
+     },
+     {
+      "ma": "5B",
+      "loai": "SetPha",
+      "moTa": "Sét pha xám nâu, xám vàng, dẻo cứng",
+      "dayLop": 19400,
+      "n": 14,
+      "gamma": 18.63,
+      "heSoRong": 0.8,
+      "doSet": 0.37,
+      "lucDinh": 16.9,
+      "gocMaSat": 11.4,
+      "e0": 10.3
+     },
+     {
+      "ma": "6 trên",
+      "loai": "CatMin",
+      "moTa": "Cát hạt mịn xám ghi, xám vàng, chặt vừa",
+      "dayLop": 24000,
+      "n": 15,
+      "e0": 9.4
+     },
+     {
+      "ma": "6 dưới",
+      "loai": "CatMin",
+      "moTa": "Cát hạt mịn xám ghi, xám vàng, chặt vừa",
+      "dayLop": 30000,
+      "n": 25,
+      "e0": 9.4
+     }
+    ]
+   }
+  },
+  {
+   "ma": "BN-YEN-PHONG",
+   "ten": "Bắc Ninh: khu vực KCN Yên Phong II-A",
+   "ghiChu": "Chưa có số liệu công khai của đúng KCN Yên Phong II-A. Lấy hố khoan HK2 ở KCN Yên Phong mở rộng (cùng Yên Phong). Tài liệu không có SPT, trọng lượng riêng và mực nước ngầm nên sức chịu tải cọc tính theo độ sệt và loại cát.",
+   "diaChat": {
+    "nguon": "nền mẫu Yên Phong, Bắc Ninh: hố khoan HK2, KCN Yên Phong mở rộng (ketcausoft.com/tracuu/diachat, tài liệu 395)",
+    "laMau": true,
+    "lop": [
+     {
+      "ma": "1",
+      "loai": "DatLap",
+      "moTa": "Cát san lấp",
+      "dayLop": 1700
+     },
+     {
+      "ma": "2",
+      "loai": "Set",
+      "moTa": "Sét xám đen, dẻo chảy",
+      "dayLop": 5500,
+      "heSoRong": 1.491,
+      "doSet": 0.82,
+      "lucDinh": 8.3,
+      "gocMaSat": 6.48,
+      "e0": 2.55
+     },
+     {
+      "ma": "3",
+      "loai": "Set",
+      "moTa": "Sét nâu đỏ, xám vàng, dẻo cứng đến nửa cứng",
+      "dayLop": 9300,
+      "heSoRong": 0.917,
+      "doSet": 0.37,
+      "lucDinh": 30.1,
+      "gocMaSat": 13.43,
+      "e0": 12.3
+     },
+     {
+      "ma": "4",
+      "loai": "SetPha",
+      "moTa": "Sét pha xám, xám xanh, dẻo mềm",
+      "dayLop": 13400,
+      "heSoRong": 1.061,
+      "doSet": 0.61,
+      "lucDinh": 15.2,
+      "gocMaSat": 14.47,
+      "e0": 6.8
+     },
+     {
+      "ma": "5",
+      "loai": "CatTrung",
+      "moTa": "Cát hạt trung, chặt",
+      "dayLop": 19500,
+      "e0": 22.0
+     },
+     {
+      "ma": "8",
+      "loai": "SetPha",
+      "moTa": "Sét pha nâu đỏ, xám xanh, cứng, lẫn dăm sạn",
+      "dayLop": 20000,
+      "heSoRong": 0.646,
+      "doSet": -0.13,
+      "lucDinh": 43,
+      "gocMaSat": 17.77,
+      "e0": 17.5
+     }
+    ]
+   }
+  },
+  {
+   "ma": "HP-DINH-VU",
+   "ten": "Hải Phòng: khu vực KCN DEEP C, Đình Vũ",
+   "ghiChu": "Ghép từ ba nguồn vì không có hố khoan công khai đủ số liệu. Độ sâu các lớp: Địa chất A Cao, KCN DEEP C. Chỉ tiêu lớp bùn: Pham và cộng sự, J. Eng. Technol. Sci. 54(5), 2022, khu công nghiệp Đình Vũ. SPT lớp bùn và lớp sét: Nguyễn Thị Bạch Dương, Tạp chí KH&CN Biển 17(4), 2017, Nam Đình Vũ (lấy trị nhỏ). Giả định: mực nước ngầm 1 m, hố khoan sâu 30 m. Có chỗ lớp bùn dày tới 22–32 m, cọc khi đó dài hơn nhiều.",
+   "diaChat": {
+    "nguon": "nền mẫu Đình Vũ, Hải Phòng: ghép số liệu KCN DEEP C (acao.vn), Pham và cộng sự 2022, Nguyễn Thị Bạch Dương 2017",
+    "laMau": true,
+    "mucNuocNgam": 1000,
+    "lop": [
+     {
+      "ma": "1",
+      "loai": "DatLap",
+      "moTa": "Cát san lấp",
+      "dayLop": 2000
+     },
+     {
+      "ma": "2",
+      "loai": "BunSet",
+      "moTa": "Bùn sét, sét pha xám đen, dẻo chảy đến chảy",
+      "dayLop": 18000,
+      "n": 2,
+      "gamma": 17.48,
+      "heSoRong": 1.21,
+      "doSet": 2.01,
+      "lucDinh": 8.1,
+      "gocMaSat": 4.45,
+      "e0": 1.0
+     },
+     {
+      "ma": "3",
+      "loai": "Set",
+      "moTa": "Sét xám trắng, xám vàng loang lổ, dẻo cứng",
+      "dayLop": 25000,
+      "n": 9
+     },
+     {
+      "ma": "4",
+      "loai": "CatMin",
+      "moTa": "Cát hạt nhỏ đến trung, chặt vừa đến chặt",
+      "dayLop": 30000,
+      "n": 25
+     }
+    ]
+   }
+  }
+ ]
+}

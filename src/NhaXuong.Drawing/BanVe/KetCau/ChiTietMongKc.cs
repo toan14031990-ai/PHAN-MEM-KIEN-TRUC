@@ -228,11 +228,12 @@ namespace NhaXuong.Drawing.BanVe.KetCau
                 });
             var ds = new List<BangChuanBi> { Bang(KC.MongDaTinh ? "THÔNG SỐ MÓNG (ĐÃ TÍNH)" : "THÔNG SỐ MÓNG (SƠ BỘ)", new double[] { 14, 20, 20, 33, 28, 30, 30 }, new[] { true, true, true, true, true, true, true }, hang) };
             var q = _m.QuyTacKetCau;
+            string dieuKien = KC.LoaiMong.All(t => t.Loai == LoaiMongDinhVi.Coc) ? KC.GhiChuNen : $"p tb ≤ R = {So(KC.SucChiuTai, "0")} kPa, p max ≤ 1,2R ({KC.CanCuSucChiuTai})";
             ds.Add(BangGhiChu(new[]
             {
                 KC.MongDaTinh
-                    ? $"N, |M|: nội lực tính toán lớn nhất tại chân cột (bao tổ hợp của bộ giải khung, quy về đáy móng); p tb ≤ R = {So(KC.SucChiuTai, "0")} kPa, p max ≤ 1,2R ({KC.CanCuSucChiuTai})."
-                    : $"N, M: tải chân cột sơ bộ (diện chịu tải, cầu trục, gió) theo ket_cau.json → taiSoBo; p tb ≤ R = {So(KC.SucChiuTai, "0")} kPa, p max ≤ 1,2R ({KC.CanCuSucChiuTai}).",
+                    ? $"N, |M|: nội lực tính toán lớn nhất tại chân cột (bao tổ hợp của bộ giải khung, quy về đáy móng); {dieuKien}."
+                    : $"N, M: tải chân cột sơ bộ (diện chịu tải, cầu trục, gió) theo ket_cau.json → taiSoBo; {dieuKien}.",
                 $"Bê tông {q.Thep.CapBeTong}; thép Φ < 10 {q.CotThep.MacThepDai}, Φ ≥ 10 {q.CotThep.MacThepChu}; lớp bảo vệ thép đáy {C:0}, cổ móng {C:0}.",
                 "Thép đáy hai phương (1)(2) đặt lưới (mặt bằng chỉ vẽ một góc), đầu thanh bẻ móc 10Φ; thép cổ (3) chân bẻ 20Φ tựa lên lưới đáy; đai cổ (4) a150.",
                 Thep ? $"Bu lông neo đặt bằng khung định vị (dưỡng) trước khi đổ bê tông cổ móng; sai số tim ≤ 3 mm, cao độ đầu bu lông ±5 mm." : "Cột BTCT: thép chờ cột neo vào cổ móng ≥ 30Φ, nối chồng với thép cột.",

@@ -295,6 +295,17 @@ namespace NhaXuong.Structural.HoSo
             return t;
         }
 
+        private static string MoTaNen(KetQuaThietKeBtct b, KetCauKhaiBao? kc)
+        {
+            var dc = kc?.DiaChat;
+            string moTa = string.IsNullOrWhiteSpace(dc?.MoTa) ? "" : "; " + dc!.MoTa;
+            if (dc?.SucChiuTai is double r) return $"R = {S(r, "0")} kPa tại đáy móng (người dùng nhập){moTa}";
+            if (b.Nen is not { } n) return "R GIẢ ĐỊNH theo cấu hình – cần báo cáo khảo sát địa chất";
+            string nguon = $"theo {n.Nguon}{(n.LaMau ? " (NỀN ĐẤT MẪU, chỉ thiết kế sơ bộ)" : "")}{moTa}";
+            if (n.NenDungCoc) return $"Nền yếu, dùng móng cọc: {n.LyDo}; {nguon}";
+            return n.R is double rn ? $"R = {S(rn, "0")} kPa tại đáy móng sâu {S(n.SauDayMong)} m; {nguon}" : "R GIẢ ĐỊNH theo cấu hình: số liệu lớp đất chưa đủ để tính; " + nguon;
+        }
+
         private static void LapBangGhiChu(KetQuaThietKeTongHop kq, CongTrinh ct)
         {
             var b = kq.Btct;
@@ -309,8 +320,7 @@ namespace NhaXuong.Structural.HoSo
             vl.Add(new[] { "Bê tông khung / cấu kiện BTCT", $"{b.Bt.Cap}: Rb = {S(b.Bt.Rb)} MPa, Rbt = {S(b.Bt.Rbt, "0.###")} MPa, Eb = {S(b.Bt.Eb, "0")} MPa" });
             vl.Add(new[] { "Bê tông móng, giằng móng", $"{b.BtMong.Cap}: Rb = {S(b.BtMong.Rb)} MPa; lót móng B7,5 dày 100" });
             vl.Add(new[] { "Cốt thép dọc / đai", $"{b.ThDoc.Mac} (Rs = {S(b.ThDoc.Rs, "0")} MPa); đai {b.ThDai.Mac} (Rsw = {S(b.ThDai.Rsw, "0")} MPa); móng {b.ThMong.Mac}" });
-            var nen = ct.KetCau?.DiaChat;
-            vl.Add(new[] { "Nền", nen?.SucChiuTai is double r ? $"R = {S(r, "0")} kPa tại đáy móng (người dùng nhập){(string.IsNullOrWhiteSpace(nen.MoTa) ? "" : "; " + nen.MoTa)}" : "R GIẢ ĐỊNH theo cấu hình – cần báo cáo khảo sát địa chất" });
+            vl.Add(new[] { "Nền", MoTaNen(b, ct.KetCau) });
             kq.BangGhiChu.Add(new BangTomTat("VẬT LIỆU KẾT CẤU (THEO THUYẾT MINH TÍNH TOÁN)", new[] { "BỘ PHẬN", "QUY CÁCH" }, new double[] { 55, 175 }, vl));
 
             var tai = new List<string[]>();

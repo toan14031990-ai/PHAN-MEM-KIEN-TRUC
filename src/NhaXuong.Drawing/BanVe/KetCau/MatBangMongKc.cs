@@ -119,7 +119,7 @@ namespace NhaXuong.Drawing.BanVe.KetCau
             var coc = KC.LoaiMong.FirstOrDefault(t => t.Loai == LoaiMongDinhVi.Coc);
             var dong = new List<string>
             {
-                $"Nền: R = {So(KC.SucChiuTai, "0")} kPa ({KC.CanCuSucChiuTai}); đáy móng {CaoDo(KC.ZDayMong)}, mặt cổ móng {CaoDo(KC.ZMatMong)}{(_m.CongTrinh.KetCau?.DiaChat?.MoTa is string mt && mt != "" ? "; " + mt : "")}.",
+                $"Nền: {KC.GhiChuNen}; đáy móng {CaoDo(KC.ZDayMong)}, mặt cổ móng {CaoDo(KC.ZMatMong)}{(_m.CongTrinh.KetCau?.DiaChat?.MoTa is string mt && mt != "" ? "; " + mt : "")}.",
                 $"Bê tông móng, cổ móng, giằng móng {q.Thep.CapBeTong}; lót móng bê tông B7,5 dày {q.Mong.LopLot:0}; thép chủ {q.CotThep.MacThepChu}, thép đai {q.CotThep.MacThepDai}; lớp bảo vệ đáy móng {q.CotThep.LopBaoVeMong:0}.",
                 "Nét đứt: đế móng / đài cọc dưới mặt đất; ô gạch chéo: cổ móng; tâm móng trùng tâm cột (cột biên mép ngoài trùng trục, tâm lệch vào trong h/2).",
                 $"Giằng móng {KC.GiangMongTd.B:0}×{KC.GiangMongTd.H:0}, mặt trên {CaoDo(q.Mong.CaoDoDinhGiangMong)}, đỡ tường bao và giữ ổn định cổ móng.",
