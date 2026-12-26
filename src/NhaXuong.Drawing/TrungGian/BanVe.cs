@@ -155,7 +155,15 @@ namespace NhaXuong.Drawing.TrungGian
 
     /// <summary>Hình thuộc loại nào và cách đổi toạ độ hình về toạ độ công trình. Mặt bằng: (x, y) là toạ độ công trình.
     /// Mặt đứng, mặt cắt: x là khoảng cách theo tay phải người nhìn, y là cao độ.</summary>
-    public sealed record ThongTinHinh(LoaiHinhVe Loai, int Tang, Core.QuyTac.Diem2 HuongNhin);
+    public sealed record ThongTinHinh(LoaiHinhVe Loai, int Tang, Core.QuyTac.Diem2 HuongNhin)
+    {
+        /// <summary>Hình đứng của một mặt phẳng biết trước (khung ngang, hàng cột): toạ độ mặt phẳng đó theo hướng nhìn.</summary>
+        public double? Sau { get; init; }
+    }
+
+    /// <summary>Hình có chỗ thật trong công trình, chỉ dùng để trích chi tiết: toạ độ trên tờ = toạ độ hình × <paramref name="TyLe"/> + <paramref name="Doi"/>.</summary>
+    /// <param name="Vung">Phạm vi của hình trên tờ; null là cả tờ.</param>
+    public sealed record HinhTrenTo(string Ten, ThongTinHinh Hinh, double TyLe, Diem Doi, BoCuc.Hop? Vung);
 
     /// <summary>Mốc cao độ có mũi tên bên trái mặt đứng, mặt cắt, kèm tên các mốc cùng cao độ.</summary>
     public sealed record MocCaoDo(double Z, IReadOnlyList<string> Ten);
@@ -173,6 +181,10 @@ namespace NhaXuong.Drawing.TrungGian
         public double CaoGiay { get; set; }
         /// <summary>null: tờ không phải mặt bằng, mặt đứng, mặt cắt (chi tiết, thống kê…).</summary>
         public ThongTinHinh? Hinh { get; set; }
+        /// <summary>Các hình trích chi tiết được của tờ không có <see cref="Hinh"/> (mặt bằng trần, tổng thể, khu vệ sinh, tờ kết cấu).</summary>
+        public List<HinhTrenTo> HinhCon { get; } = new();
+        /// <summary>Tờ là một mặt bằng theo toạ độ công trình.</summary>
+        public void LaMatBang(int tang) => HinhCon.Add(new HinhTrenTo(Ten, new ThongTinHinh(LoaiHinhVe.MatBang, tang, default), 1, new Diem(0, 0), null));
         public List<ThucThe> ThucThe { get; } = new();
         /// <summary>Vùng của từng ký hiệu mặt cắt trên mặt bằng (toạ độ mô hình), để bấm trúng trên khung xem trước.</summary>
         public List<(string Ten, double X0, double Y0, double X1, double Y1)> VungKyHieuCat { get; } = new();

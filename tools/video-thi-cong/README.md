@@ -14,6 +14,7 @@ npm run build
 | `src/nha.js` | Nhà, đất, vật liệu, nắng |
 | `src/canh.js` | Máy, cốp pha, dàn giáo, thợ: đứng đâu, chạy lúc nào |
 | `src/coc.js` | Ép cọc: xe chở, cẩu bốc, máy ép, hàn nối, đập đầu cọc; chỉ có khi nhà dùng móng cọc |
+| `src/mau-that.js` | Xe, cây có ảnh thật: thay hình của bản sao có `[mã]` trong tên bằng tệp GLB |
 | `src/lan-can.js` | Công trình lân cận tượng trưng, bóng của chúng, kiểm tra không che nhà chính |
 | `src/may.js` | Hình dáng máy móc |
 | `src/hinh.js` | Đường máy quay, bóng khe, tông màu |

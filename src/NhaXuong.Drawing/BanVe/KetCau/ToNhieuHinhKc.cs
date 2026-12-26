@@ -36,6 +36,8 @@ namespace NhaXuong.Drawing.BanVe.KetCau
             public Action<Hinh> Ve = _ => { };
             /// <summary>Hình là bảng (không ghi tỷ lệ, không tính vào tỷ lệ chung của tờ).</summary>
             public bool LaBang;
+            /// <summary>Chỗ thật của hình trong công trình; null là chi tiết điển hình, sơ đồ, bảng.</summary>
+            public ThongTinHinh? ChoThat;
             public double X, Y;
             /// <summary>Tâm và đỉnh tên hình (mm giấy) khi hình xếp trong ô; bỏ trống thì tên nằm ngay dưới hình.</summary>
             public (double X, double Y)? ViTriTen;
@@ -88,6 +90,7 @@ namespace NhaXuong.Drawing.BanVe.KetCau
                 _h = h;
                 h.Ve(h);
                 VeTenHinh(h);
+                GhiChoThat(h);
             }
             VeBangVaKhungTen(bangs, true);
             return _to;
@@ -114,6 +117,18 @@ namespace NhaXuong.Drawing.BanVe.KetCau
                 if (!epBuoc && (w > x1 - x0 + 1e-6 || y < y0 - 6)) return false;
             }
             return true;
+        }
+
+        /// <summary>Hình đứng của khung ngang tại x: ngang hình là trục y công trình.</summary>
+        protected static ThongTinHinh KhungTai(double x) => new(LoaiHinhVe.MatDung, 0, new Diem2(-1, 0)) { Sau = -x };
+        /// <summary>Hình đứng của hàng cột tại y: ngang hình là trục x công trình.</summary>
+        protected static ThongTinHinh HangCotTai(double y) => new(LoaiHinhVe.MatDung, 0, new Diem2(0, 1)) { Sau = y };
+
+        private void GhiChoThat(Hinh h)
+        {
+            if (h.ChoThat is not { } cho) return;
+            var a = M(h.U0, h.V0); var b = M(h.U1, h.V1);
+            _to.HinhCon.Add(new HinhTrenTo(h.Ten, cho, K, new Diem(a.X - h.U0 * K, a.Y - h.V0 * K), new Hop(a.X, a.Y, b.X, b.Y)));
         }
 
         private void VeTenHinh(Hinh h)

@@ -153,7 +153,7 @@ namespace NhaXuong.AutoCAD
             foreach (var bo in kq.Bo)
             {
                 var tr = new TrinhPhatVe(be) { GocModel = new Diem(goc.X, y), TenBia = kq.Bo.Count > 1 ? "BIA-" + bo.Ten : "BIA" };
-                if (bo.Ten == "KT") tr.DaPhatHinh = (to, doi) => so.Ghi(to, doi, be.LayMoc());
+                tr.DaPhatHinh = (to, doi) => so.Ghi(to, doi, be.LayMoc());
                 tr.PhatHoSo(bo.Bo, kq.Chuan, khoiTao: false, taoLayout: _tuyChon.TaoLayout);
                 y -= TrinhPhatVe.CaoModel(bo.Bo) + 40000;
             }

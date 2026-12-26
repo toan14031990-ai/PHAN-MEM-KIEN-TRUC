@@ -29,6 +29,9 @@ namespace NhaXuong.Structural.HoSo
         public KetQuaThietKeBtct Btct { get; set; } = null!;
         public CauHinhBtct CauHinhBtct { get; set; } = null!;
         public KetQuaTaiTrong Tai { get; set; } = null!;
+        /// <summary>Mô hình tính của công trình đã thiết kế: nguồn của hình, bảng nội lực trong thuyết minh và của tệp ETABS.</summary>
+        public MoHinhTinhCuoi MoHinhTinh { get; set; } = null!;
+        internal TepEtabsKem Etabs { get; set; } = new();
         public TaiLieu ThuyetMinh { get; set; } = null!;
         public TaiLieu? ThuyetMinhThep { get; set; }
         public TaiLieu ThuyetMinhBtct { get; set; } = null!;
@@ -55,7 +58,7 @@ namespace NhaXuong.Structural.HoSo
         /// dù mô hình sơ bộ đạt khe hở: khi đó hạ đỉnh ray (bước 100 mm) / tăng λ (bước 250 mm) trên mô hình gốc rồi thiết kế lại (≤ 3 lần),
         /// ghi rõ điều chỉnh vào <see cref="KetQuaThietKeTongHop.DieuChinh"/> và thuyết minh.
         /// </summary>
-        public static KetQuaThietKeTongHop Chay(string tepMoHinh, string ngay, string tenThuyetMinh, Action<string>? log = null)
+        public static KetQuaThietKeTongHop Chay(string tepMoHinh, string ngay, string tenThuyetMinh, Action<string>? log = null, TepEtabsKem? etabs = null)
         {
             log ??= _ => { };
             string tam = Path.Combine(Path.GetTempPath(), "nhaxuong_kh_" + Guid.NewGuid().ToString("N"));
@@ -69,7 +72,7 @@ namespace NhaXuong.Structural.HoSo
                 var dieuChinh = new List<string>();
                 for (int lan = 0; ; lan++)
                 {
-                    var kq = ChayMotLan(tep, ngay, tenThuyetMinh, lan == 0 ? log : (x => log("   " + x)));
+                    var kq = ChayMotLan(tep, ngay, tenThuyetMinh, lan == 0 ? log : (x => log("   " + x)), etabs ?? new());
                     var doc = DocGhiMoHinh.DocTep(Ghi(tam, "kiem_tra.json", kq.JsonDaThietKe));
                     var dung = DungMoHinh.Dung(doc.CongTrinh!, QuyTacThietKe.MacDinh(), QuyTacKienTruc.MacDinh(), QuyTacKetCau.MacDinh());
                     var moi = dung.ThongBao.Where(t => LaKheHoCauTruc(t) && !kheHoGoc.Contains(t.DuongDan)).ToList();
@@ -138,9 +141,9 @@ namespace NhaXuong.Structural.HoSo
             return false;
         }
 
-        private static KetQuaThietKeTongHop ChayMotLan(string tepMoHinh, string ngay, string tenThuyetMinh, Action<string> log)
+        private static KetQuaThietKeTongHop ChayMotLan(string tepMoHinh, string ngay, string tenThuyetMinh, Action<string> log, TepEtabsKem etabs)
         {
-            var kq = new KetQuaThietKeTongHop();
+            var kq = new KetQuaThietKeTongHop { Etabs = etabs };
             string tam = Path.Combine(Path.GetTempPath(), "nhaxuong_" + Guid.NewGuid().ToString("N"));
             Directory.CreateDirectory(tam);
             try
@@ -189,14 +192,15 @@ namespace NhaXuong.Structural.HoSo
                 var doc2 = DocGhiMoHinh.DocTep(tep2);
                 var dung = DungMoHinh.Dung(doc2.CongTrinh!, QuyTacThietKe.MacDinh(), QuyTacKienTruc.MacDinh(), QuyTacKetCau.MacDinh());
                 if (!dung.ThanhCong) throw new InvalidOperationException("Mô hình đã thiết kế không dựng lại được.");
-                kq.Tai = LapTaiTrong.Lap(dung.MoHinh!, CauHinhTaiTrong.MacDinh(), KhaiBaoTaiTrong.DocTuMoHinh(tep2));
+                kq.MoHinhTinh = new MoHinhTinhCuoi(dung.MoHinh!, KhaiBaoTaiTrong.DocTuMoHinh(tep2), KhaiBaoNoiLuc.DocTuMoHinh(tep2), kq.Thep);
+                kq.Tai = kq.MoHinhTinh.Tai;
 
                 // 4. Thuyết minh tổng hợp
                 log("[4/4] Gộp thuyết minh tính toán (tải trọng + thép + BTCT + móng) có mục lục…");
                 kq.ThuyetMinhThep = kq.Thep != null ? ThuyetMinhThep.Tao(kq.Thep, ngay) : null;
                 kq.ThuyetMinhBtct = XuatThietKeBtct.TaoThuyetMinh(kb, chB.CanhBao, ngay);
-                kq.ThuyetMinh = GopThuyetMinh(kq, doc2.CongTrinh!, dung.MoHinh!, ngay);
                 LapBangGhiChu(kq, doc2.CongTrinh!);
+                kq.ThuyetMinh = GopThuyetMinh(kq, doc2.CongTrinh!, dung.MoHinh!, ngay);
                 return kq;
             }
             finally
@@ -227,7 +231,7 @@ namespace NhaXuong.Structural.HoSo
             bool thep = kq.Thep != null;
             var t = new TaiLieu
             {
-                TieuDe = "THUYẾT MINH TÍNH TOÁN KẾT CẤU",
+                TieuDe = "THUYẾT MINH KẾT CẤU",
                 PhuDe = $"{tt.Ten} – {tt.HangMuc}",
                 ChanTrang = $"{tt.Ten} – Thuyết minh kết cấu – kỹ sư có chứng chỉ kiểm tra và ký",
                 CanhBaoDau = m.KetCau.CanCuTinh.ToUpper(new System.Globalization.CultureInfo("vi-VN")) + ". " + TaiLieu.CanhBaoMacDinh,
@@ -248,7 +252,7 @@ namespace NhaXuong.Structural.HoSo
             t.Doan($"Công trình {tt.Ten}: {ct.ChuTheoNha("nhà xưởng")} {(thep ? "khung thép tiền chế" : "khung BTCT")} nhịp {nhip}, dài {S(m.BuocCot.Sum() / 1000)} m, {m.KetCau.KhungNgang.Count} khung ngang" +
                    (ct.CauTruc.Count > 0 ? $", {ct.CauTruc.Count} cầu trục ({string.Join(", ", ct.CauTruc.Select(c => S(c.SucNang, "0.#") + " T"))})" : "") +
                    (ct.KhoiVanPhong != null ? $", khối văn phòng {ct.KhoiVanPhong.SoTang} tầng" : "") + ".");
-            t.Doan("Tập thuyết minh gồm: PHẦN 1 – tải trọng và tác động (TCVN 2737:2023); " + (thep ? "PHẦN 2 – kết cấu thép (TCVN 5575:2024); PHẦN 3 – " : "PHẦN 2 – ") +
+            t.Doan("Tập thuyết minh gồm: căn cứ và giải pháp kết cấu; PHẦN 1 – tải trọng và tác động (TCVN 2737:2023); " + "PHẦN 2 – mô hình tính toán và nội lực; " + (thep ? "PHẦN 3 – kết cấu thép (TCVN 5575:2024); PHẦN 4 – " : "PHẦN 3 – ") +
                    "kết cấu bê tông cốt thép và móng (TCVN 5574:2018, TCVN 9362:2026, TCVN 10304:2025). Nội lực lấy từ bộ giải khung phẳng của phần mềm; mọi phần dùng chung một mô hình công trình, nên tiết diện trong thuyết minh trùng với bản vẽ kết cấu và bảng thống kê.");
             t.Doan("Trình tự: chọn tiết diện thép (giải lại khung tới khi tiết diện ổn định) → ghi vào mô hình → thiết kế cột/dầm/sàn BTCT và móng với phản lực của khung đã chọn → ghi vào mô hình → lập lại tải trọng, xuất bản vẽ từ mô hình cuối.");
             if (kq.DieuChinh.Count > 0 || kq.CanhBaoKheHo.Count > 0)
@@ -280,8 +284,11 @@ namespace NhaXuong.Structural.HoSo
                 t.Doan("– Liên kết kèo, cột, giằng (bu lông, đường hàn, bản mã) vẽ theo cấu tạo, CHƯA tính (trừ nóc gió); kỹ sư tính kiểm tra trước khi phát hành.");
             }
 
+            GiaiPhapKetCau.Them(t, kq, m);
+
             int so = 0;
-            t.ThemPhan(++so, "TẢI TRỌNG VÀ TÁC ĐỘNG", ThuyetMinhTaiTrong.Tao(kq.Tai, ngay));
+            t.ThemPhan(++so, "TẢI TRỌNG VÀ TÁC ĐỘNG", ThuyetMinhTaiTrong.Tao(kq.Tai, ngay, kq.MoHinhTinh.DienHinh));
+            t.ThemPhan(++so, "MÔ HÌNH TÍNH TOÁN VÀ NỘI LỰC", ThuyetMinhMoHinh.Tao(kq, so, kq.Etabs));
             if (kq.ThuyetMinhThep != null) t.ThemPhan(++so, "KẾT CẤU THÉP", kq.ThuyetMinhThep);
             t.ThemPhan(++so, "KẾT CẤU BÊ TÔNG CỐT THÉP VÀ MÓNG", kq.ThuyetMinhBtct);
 
@@ -290,7 +297,7 @@ namespace NhaXuong.Structural.HoSo
             t.Doan(kq.Dat
                 ? "Với tải trọng, sơ đồ tính và giả thiết đã nêu, mọi cấu kiện đã tính (khung, cấu kiện phụ, BTCT, móng) thoả các điều kiện bền, ổn định, biến dạng theo tiêu chuẩn áp dụng; hệ số sử dụng ghi trong bảng tổng hợp."
                 : "CÒN cấu kiện KHÔNG ĐẠT (tô đỏ trong bảng tổng hợp) – kỹ sư điều chỉnh tiết diện / giải pháp trước khi dùng.");
-            t.Doan("Phạm vi CHƯA tính trong tập này: liên kết khung chính gồm kèo, cột, giằng (bu lông, hàn, bản mã), mỏi dầm cầu trục, động đất, P-Δ, móng băng văn phòng, vai cột BTCT (xem hạn chế từng phần).");
+            t.Doan("Phạm vi CHƯA tính trong tập này: liên kết khung chính gồm kèo, cột, giằng (bu lông, hàn, bản mã), mỏi dầm cầu trục, động đất, P-Δ, móng băng văn phòng, vai cột BTCT, lực dọc nhà lên móng đơn, thép giằng móng nhận mô men dọc nhà của đài một hàng cọc (xem hạn chế từng phần).");
             t.CanhBao(m.KetCau.CanCuTinh.ToUpper(new System.Globalization.CultureInfo("vi-VN")) + ". " + TaiLieu.CanhBaoMacDinh);
             return t;
         }

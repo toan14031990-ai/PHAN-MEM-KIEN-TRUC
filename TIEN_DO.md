@@ -7,6 +7,15 @@
 - Lối vào từ trên cao ở hai hông và phía sau giữ nguyên. Nhà văn phòng chưa tự bố trí lối vào từ trên cao.
 - Chưa có: tính khung xương nhôm, bát liên kết theo gió; kiểm tra dải ngăn cháy giữa các tầng ở vách kính; chưa mở trong AutoCAD, SketchUp, Revit thật.
 
+## Xuất thuyết minh ra Word và PDF (26/12/2026)
+
+- Nút **Thuyết minh…** và lệnh `nhaxuong thuyetminh`: ba tập kiến trúc, kết cấu, biện pháp thi công; Word và PDF cùng nội dung. Dùng cho nhà xưởng và nhà văn phòng.
+- Kiến trúc: `Core/ThuyetMinh/ThuyetMinhKienTruc.cs`. Kết cấu: thêm căn cứ và giải pháp (`HoSo/GiaiPhapKetCau.cs`) trước phần tính có sẵn. Biện pháp: `DuToan.MoHinh/ThuyetMinh/ThuyetMinhThiCong.cs`, lấy ngày, máy, người từ tiến độ.
+- Bỏ chữ "sơ bộ" và tên mốc phát triển trong thuyết minh; ghi "tính theo địa chất và thông số đã nhập", vẫn nêu nguồn địa chất.
+- Tiêu chuẩn tra trên mạng 26/12/2026, chưa so bản in. Lực ép cọc theo TCVN 9394:2012 (`LucEpCoc.cs`), lấy cận dưới. Chưa có: tính toán giàn giáo, cẩu lắp, cấp điện nước thi công.
+- Phần **mô hình tính toán và nội lực** của tập kết cấu (`HoSo/ThuyetMinhMoHinh.cs`, hình ở `HoSo/VeSoDo.cs`): sơ đồ không gian, tên và tiết diện cấu kiện, liên kết, gán tải từng trường hợp, biểu đồ bao M, V, N, chuyển vị, phản lực, hệ số sử dụng. Hình và số lấy từ mô hình đã thiết kế, cũng là mô hình ghi ra `_MO-HINH-ETABS.e2k` kèm hồ sơ. Hình trong Word là EMF, trong PDF là nét vẽ.
+- Số ETABS chỉ in khi đã chạy `etabs-run` trên `_MO-HINH-ETABS.json` và số phần mềm trong tệp trùng phương án đang xuất; kết quả của bộ giả lập bị từ chối. Mới thử bằng bộ giả lập, chưa có lần chạy ETABS thật nào đưa vào thuyết minh.
+
 ## Nhập khảo sát địa chất (26/12/2026)
 
 - Nút **Địa chất…** và lệnh `nhaxuong diachat`: đọc báo cáo PDF, .docx (.doc nhờ Word trên máy), đổi chữ TCVN3 / VNI, đổi đơn vị; bảng lớp đất sửa được, ô phải suy đoán tô vàng, chỗ không chắc để trống, có chữ gốc đối chiếu.
@@ -35,12 +44,12 @@
 
 ## Lệnh khoanh vùng trích chi tiết (26/12/2026)
 
-- Khoanh khung vuông, chữ nhật hoặc vòng tròn trên mặt bằng, mặt đứng, mặt cắt, mặt bằng mái: có tờ chi tiết của đúng chỗ đó gồm mặt bằng, mặt đứng, mặt cắt 1-1 cùng tỷ lệ, đủ kích thước, trục, cao độ, ghi chú vật liệu. Chỗ khoanh có ký hiệu số chi tiết / số tờ.
+- Khoanh khung vuông, chữ nhật hoặc vòng tròn trên bất kỳ hình nào gắn với vị trí thật của nhà (mặt bằng, mặt đứng, mặt cắt, mái, trần đèn, tổng thể, khu vệ sinh; mặt bằng móng, cột, sàn, mái và khung ngang, hệ giằng của bộ kết cấu): có tờ chi tiết của đúng chỗ đó gồm mặt bằng, mặt đứng, mặt cắt 1-1 cùng tỷ lệ, đủ kích thước, trục, cao độ, ghi chú vật liệu. Chỗ khoanh có ký hiệu số chi tiết / số tờ.
 - AutoCAD: lệnh `TRICHCHITIET` (gõ tắt `TCT`), vẽ thêm tờ `CT-01`, `CT-02`… vào bản vẽ đang mở. Hộp thoại: nút **Trích chi tiết**, chi tiết ghi vào phương án (`kienTruc.trichChiTiet`) nên bộ bản vẽ xuất ra có luôn. Dòng lệnh: `nhaxuong trich`.
-- Mã: `src/NhaXuong.TrichChiTiet`. Ba hình cắt, chiếu từ cùng mô hình 3D của SketchUp (`DungCanh`), khử nét khuất nên luôn khớp nhau; thiết bị vệ sinh có khối riêng ở `ThietBi3D.cs`.
+- Mã: `src/NhaXuong.TrichChiTiet`. Ba hình cắt, chiếu từ cùng mô hình 3D của SketchUp (`DungCanh`), khử nét khuất nên luôn khớp nhau; thiết bị vệ sinh có khối riêng ở `ThietBi3D.cs`; bản bích, bu lông, sườn, bản mã nút khung thép ở `LienKet3D.cs`; vai cột, ray, cầu trục ở `CauTruc3D.cs`. Hình nhiều ô trên một tờ khai chỗ thật qua `ToBanVe.HinhCon`.
 - Khi `NHAXUONG` vẽ, tệp DWG mang theo phương án và chỗ đặt từng hình (từ điển `NHAXUONG_TRICH`): mở lại tệp, dời hình đi chỗ khác vẫn trích được. Bản vẽ do phiên bản cũ vẽ thì phải vẽ lại một lần.
 - Đã kiểm: khoanh hơn 320 chỗ trên 6 nhà, không còn chữ, số đè nhau; bấm thử nút trên hộp thoại (Mono). Plugin biên dịch được cho AutoCAD 2017–2024 và 2025 trở lên nhưng **chưa chạy trong AutoCAD thật**.
-- Chưa có: bu lông, bản mã của nút khung thép (trừ chân cột), cầu trục; khoanh trên mặt bằng tổng thể, mặt bằng trần, bản vẽ kết cấu hoặc trên một tờ chi tiết. Chiều cao đặt thiết bị vệ sinh là cỡ thông dụng. Vùng khoanh giữ toạ độ cũ khi đổi kích thước nhà.
+- Chưa có: cốt thép trong cấu kiện bê tông (xem tờ cốt thép của bộ kết cấu); khoanh trên tờ chi tiết điển hình, sơ đồ tính, bảng, phần vẽ tay. Cầu trục chỉ là khối bao theo nhà cung cấp. Hộp thoại chưa có hình kết cấu để khoanh, chỉ AutoCAD và dòng lệnh. Chiều cao đặt thiết bị vệ sinh là cỡ thông dụng. Vùng khoanh giữ toạ độ cũ khi đổi kích thước nhà.
 
 ## Mặt tiền và sân đường nhà mẫu (26/12/2026)
 

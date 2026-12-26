@@ -131,7 +131,7 @@ namespace NhaXuong.Structural.Btct
                             LunGioiHan = (LaBtct ? _ch.Mong.LunGioiHanBtct : _ch.Mong.LunGioiHanThep) / 1000, KhungThep = !LaBtct,
                             DungCoc = mong?.Loai == LoaiMongDinhVi.Coc, Nen = eTheoLop ? nen : null, NenCoc = nen,
                         };
-                        if (mong?.Loai == LoaiMongDinhVi.Bang) { Kq.CanhBao.Add($"Móng {TenLoaiCot(lc.Value)}: mô hình chọn móng băng ({mong.Ma}) – mốc 7 chưa thiết kế móng băng, giữ móng sơ bộ."); nhom[lc.Value] = v = (dv, new List<string> { "BANG" }); }
+                        if (mong?.Loai == LoaiMongDinhVi.Bang) { Kq.CanhBao.Add($"Móng {TenLoaiCot(lc.Value)}: mô hình chọn móng băng ({mong.Ma}) – phần mềm chưa thiết kế móng băng, giữ kích thước móng của mô hình."); nhom[lc.Value] = v = (dv, new List<string> { "BANG" }); }
                         else nhom[lc.Value] = v = (dv, new List<string>());
                     }
                     if (v.ViTri.Contains("BANG")) continue;

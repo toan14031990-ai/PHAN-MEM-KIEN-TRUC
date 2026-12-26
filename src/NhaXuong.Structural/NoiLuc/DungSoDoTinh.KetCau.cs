@@ -62,7 +62,7 @@ namespace NhaXuong.Structural.NoiLuc
             }
             kq.SoDo.GiaThiet.Add($"Sơ đồ dựng theo đường tim của mô hình kết cấu {kk.Ten}: chân cột tại mặt móng {So(zMong * 1000, "0")} mm, " +
                 $"kèo theo tim (mặt trên kèo hạ {So(dK * 1000, "0")} mm), tiết diện, E, nách vát và liên kết lấy từ mô hình kết cấu (một nguồn với bản vẽ KC). " +
-                "Tải đặt theo bảng tải mốc 4 (kèo theo Y mặt bằng, cột theo cao độ; phần tải phân bố trên cột nằm trên đỉnh tim cột quy về lực tập trung tại đỉnh).");
+                "Tải đặt theo bảng tải trọng (kèo theo Y mặt bằng, cột theo cao độ; phần tải phân bố trên cột nằm trên đỉnh tim cột quy về lực tập trung tại đỉnh).");
         }
 
         /// <summary>Cao độ đúng trên đường tim kèo (đã hạ) tại y – để đỉnh cột nằm chính xác trên kèo (tránh lệch do làm tròn 0,1 mm).</summary>

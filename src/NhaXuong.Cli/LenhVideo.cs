@@ -74,7 +74,8 @@ Tuỳ chọn:
 
             var m = dung.MoHinh!;
             var chuan = ChuanBanVe.MacDinh();
-            if (MatTien.Dung(m, chuan) is { } mt) ttd.MatTien.AddRange(mt.KhoiLuong());
+            ttd.MatTien.AddRange(KhoiLuongNgoaiThat.MatTienMaiDon(m, chuan));
+            ttd.SanDuong.AddRange(KhoiLuongNgoaiThat.SanDuong(m));
             var tienDo = XuatTienDo.Lap(m, ttd);
             foreach (var cb in tienDo.CanhBao) Console.WriteLine("[CẢNH BÁO] " + cb);
 

@@ -29,32 +29,41 @@ namespace NhaXuong.TrichChiTiet
             {
                 truoc?.Invoke(bo);
                 for (int i = 0; i < vung.Count; i++)
-                    if (bo.To.FirstOrDefault(t => t.MaHinh.Contains(Ma(soDau + i))) is { } to && TimHinh(bo, vung[i]) is { } hinh) KyHieu(hinh, vung[i], soDau + i, to.KyHieu, g.Chuan);
+                    if (bo.To.FirstOrDefault(t => t.MaHinh.Contains(Ma(soDau + i))) is { } to && TimHinh(bo, vung[i]) is { } h) KyHieu(h.To, TrenTo(vung[i], h.Hinh.TyLe, h.Hinh.Doi), soDau + i, to.KyHieu, g.Chuan);
             };
         }
 
         /// <summary>Hình được khoanh trong bộ: đúng tên bản vẽ, không có thì hình cùng loại, cùng tầng, cùng hướng nhìn.</summary>
-        private static ToBanVe? TimHinh(BoHoSo bo, VungTrich v)
+        private static (ToBanVe To, HinhTrenTo Hinh)? TimHinh(BoHoSo bo, VungTrich v)
         {
-            var ds = bo.To.SelectMany(t => t.KhungNhin).Select(k => k.Nguon).Distinct().Where(t => t.Hinh != null).ToList();
-            return ds.FirstOrDefault(t => t.Ten == v.TenHinh) ?? ds.FirstOrDefault(t => LaHinh(t, v));
+            var ds = bo.To.SelectMany(t => t.KhungNhin).Select(k => k.Nguon).Distinct().SelectMany(t => SoTrich.CacHinh(t).Select(h => (To: t, Hinh: h))).ToList();
+            foreach (var d in ds) if (d.Hinh.Ten == v.TenHinh) return d;
+            foreach (var d in ds) if (LaHinh(d.To, d.Hinh, v)) return d;
+            return null;
         }
 
-        /// <summary>Hình này có phải hình đã được khoanh: cùng tên, hoặc cùng loại, cùng tầng, cùng hướng nhìn. Mặt cắt thì phải cùng tên, vì hai mặt cắt cùng hướng là hai chỗ khác nhau.</summary>
-        internal static bool LaHinh(ToBanVe t, VungTrich v)
+        /// <summary>Hình này có phải hình đã được khoanh: cùng tên, hoặc cùng loại, cùng tầng, cùng hướng nhìn và chứa chỗ khoanh. Mặt cắt thì phải cùng tên, vì hai mặt cắt cùng hướng là hai chỗ khác nhau.</summary>
+        private static bool LaHinh(ToBanVe to, HinhTrenTo t, VungTrich v)
         {
-            if (t.Hinh is not { } h) return false;
             if (t.Ten == v.TenHinh) return true;
-            bool Co(string s, string x) => s.IndexOf(x, StringComparison.OrdinalIgnoreCase) >= 0;
-            return h.Loai == v.Hinh.Loai && h.Loai != LoaiHinhVe.MatCat && h.Tang == v.Hinh.Tang && (h.HuongNhin - v.Hinh.HuongNhin).DoDai < 0.01
-                && (h.Loai != LoaiHinhVe.MatBang || !Co(t.Ten, "ĐỊNH VỊ") && Co(t.Ten, "MÁI") == Co(v.TenHinh, "MÁI"));
+            var h = t.Hinh;
+            if (h.Loai != v.Hinh.Loai || h.Loai == LoaiHinhVe.MatCat || h.Tang != v.Hinh.Tang || (h.HuongNhin - v.Hinh.HuongNhin).DoDai > 0.01) return false;
+            var kieu = VungKhongGian.KieuCua(v.TenHinh); if (h.Loai == LoaiHinhVe.MatBang && (kieu == KieuBang.DinhVi ? KieuBang.Tuong : kieu) != VungKhongGian.KieuCua(t.Ten)) return false;
+            // Tầng có nhiều khu trần, nhiều khu vệ sinh, mỗi khu một hình.
+            var g = t.Vung ?? new Hop(to.GocGiay.X, to.GocGiay.Y, to.GocGiay.X + to.RongGiay * to.TyLe, to.GocGiay.Y + to.CaoGiay * to.TyLe); var tam = v.Hop.Tam;
+            double x = tam.X * t.TyLe + t.Doi.X, y = tam.Y * t.TyLe + t.Doi.Y;
+            return x > g.XMin && x < g.XMax && y > g.YMin && y < g.YMax;
         }
 
         /// <summary>Đánh dấu trên một hình xem trước các chỗ đã khoanh; chưa xếp bộ nên chỉ ghi số chi tiết.</summary>
         public static void DanhDau(ToBanVe t, IReadOnlyList<VungTrich> vung, ChuanBanVe chuan)
         {
-            for (int i = 0; i < vung.Count; i++) if (LaHinh(t, vung[i])) KyHieu(t, vung[i], i + 1, "", chuan);
+            foreach (var h in SoTrich.CacHinh(t).ToList())
+                for (int i = 0; i < vung.Count; i++) if (LaHinh(t, h, vung[i])) KyHieu(t, TrenTo(vung[i], h.TyLe, h.Doi), i + 1, "", chuan);
         }
+
+        /// <summary>Vùng khoanh đổi từ toạ độ hình ra toạ độ tờ, để vẽ ký hiệu.</summary>
+        public static VungTrich TrenTo(VungTrich v, double phong, Diem doi) => v with { X0 = v.X0 * phong + doi.X, Y0 = v.Y0 * phong + doi.Y, X1 = v.X1 * phong + doi.X, Y1 = v.Y1 * phong + doi.Y };
 
         /// <summary>Ký hiệu trích trên hình: đường khoanh nét đậm và vòng tròn ghi số chi tiết ở trên, số tờ ở dưới; vòng tròn đặt ở phía ít đè chữ nhất.</summary>
         public static List<ThucThe> KyHieu(ToBanVe to, VungTrich v, int so, string soTo, ChuanBanVe chuan)

@@ -4,6 +4,7 @@ using System.Globalization;
 using System.IO;
 using System.Linq;
 using System.Text.Json;
+using System.Text.RegularExpressions;
 using NhaXuong.Core.MoHinh;
 using NhaXuong.Core.MoHinh3D;
 using NhaXuong.Core.QuyTac;
@@ -66,10 +67,16 @@ namespace NhaXuong.VideoThiCong
             w.WriteEndArray();
 
             var soKhuon = c.Khuon.Select((k, i) => (k, i)).ToDictionary(p => p.k, p => p.i);
+            // Xe, cây có mẫu GLB: trang quay đọc hình từ tệp mẫu, cảnh chỉ giữ chỗ đặt.
+            bool CoMau(string ten) => Regex.Match(ten, @"\[([a-z0-9_]+)\]") is { Success: true } ma && MauXeCay.Tep(ma.Groups[1].Value) != null;
+            var can = new HashSet<KhuonSk>();
+            void Can(KhuonSk k) { if (can.Add(k)) foreach (var b in k.Con) Can(b.Khuon); }
+            foreach (var g in c.BanSao.GroupBy(b => b.Ten)) if (!CoMau(g.Key)) foreach (var b in g) Can(b.Khuon);
             w.WriteStartArray("khuon");
             foreach (var k in c.Khuon)
             {
                 w.WriteStartObject();
+                if (!can.Contains(k)) { w.WriteStartArray("khoi"); w.WriteEndArray(); w.WriteStartArray("con"); w.WriteEndArray(); w.WriteEndObject(); continue; }
                 w.WriteStartArray("khoi");
                 foreach (var h in k.Khoi)
                 {

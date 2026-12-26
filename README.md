@@ -677,6 +677,22 @@ số ngày = công (hoặc ca máy) theo định mức chia cho tổ đội (s�
 Trình tự, gối đầu, tổ đội, máy đi kèm, ngày nghỉ nằm ở `tien_do.json` (mục `congViec`, có phần riêng cho khung bê tông nhiều tầng; `nhaxuong tiendo --xuat-cau-hinh <thư mục>` để lấy ra sửa, `--cau-hinh` để dùng). Các số này là
 **giả thiết**. Cơ điện, PCCC, sân đường, giàn giáo chưa có khối lượng trong mô hình nên tính công theo diện tích.
 
+### Thuyết minh kiến trúc, kết cấu, biện pháp thi công (Word + PDF)
+
+```bash
+nhaxuong thuyetminh <tep.json> --xuat <tên gốc> [--phan kt,kc,tc] [--chi-word|--chi-pdf] [--ngay 26/12/2026] [--khoi-cong 01/03/2027] [--lam-chu-nhat]
+```
+
+Nút **Thuyết minh…** trên hộp thoại dùng cùng hàm (`XuatThuyetMinh`). Ba tập, mỗi tập một Word và một PDF cùng nội dung: `_THUYET-MINH-KIEN-TRUC`, `_THUYET-MINH-KET-CAU`,
+`_BIEN-PHAP-THI-CONG`. Kết cấu chạy lại phần thiết kế nên lâu hơn. Biện pháp thi công chỉ viết việc có trong tiến độ.
+Xuất kèm tập kết cấu thì biện pháp theo mô hình đã thiết kế (khớp số cọc, tiết diện); xuất riêng thì theo phương án đang nhập, khớp tệp Excel, Project và video cùng ngày khởi công.
+
+* Tập kết cấu có phần mô hình tính toán và nội lực: sơ đồ không gian, tên và tiết diện cấu kiện, liên kết, gán tải từng trường hợp, biểu đồ bao M, V, N, chuyển vị, phản lực, hệ số sử dụng, lấy từ lời giải của phần mềm. Kèm hai tệp `_MO-HINH-ETABS.e2k` (mở bằng ETABS) và `.json`.
+* Muốn in thêm mục so sánh với ETABS: chạy `nhaxuong etabs-run <tên gốc>_MO-HINH-ETABS.json` trên máy có ETABS, rồi xuất lại thuyết minh cùng tên gốc. Kết quả của phương án khác hoặc của bộ giả lập không được đưa vào.
+* Danh mục văn bản, tiêu chuẩn và tình trạng tra cứu nằm ở `CauHinh/thuyet_minh.json`; mục ghi "Cần đối chiếu" phải kiểm tra trước khi nộp.
+* Phần mềm không có số liệu (chủ trương đầu tư, nhân sự…) thì để ô trống cho kỹ sư điền.
+* Lực ép cọc nhỏ nhất, lớn nhất tính theo TCVN 9394:2012, 3.5 và 3.6 (`QuyTac/LucEpCoc.cs`): 1,5 và 2 lần tải thiết kế, không vượt sức chịu tải vật liệu cọc; thiết kế chốt lại sau khi ép thử.
+
 ### Video trình tự thi công (MP4)
 
 ```bash

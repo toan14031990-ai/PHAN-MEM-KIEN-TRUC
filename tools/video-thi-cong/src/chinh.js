@@ -1,7 +1,7 @@
 import * as T from 'three';
 import { dungNha } from './nha.js';
 import { datMay, hauKy } from './hinh.js';
-import { veChu } from './chu.js';
+import { veChu, veNguon } from './chu.js';
 import { taoBoMaHoa } from './ma-hoa.js';
 import { sg } from './chung.js';
 
@@ -52,6 +52,7 @@ async function chuanBi(C) {
       ve3D(N, datMay(N, o, W / H), Math.min(1, (t + 1 / FPS) / 0.6, (giay - t) / 0.9), N.L.troi(o).mua, t);
       if (r.getContext().isContextLost()) throw new Error('Card màn hình ngừng giữa chừng. Đóng bớt chương trình rồi xuất lại.');
       x.drawImage(r.domElement, 0, 0);
+      if (N.coMauXe) veNguon(x, W, H, Math.min((t - giay + 3.4) / 0.5, 1));
       if (coChu) veChu(x, H, N.L, o, Math.min(t / 0.8, 1 - sg(o, 38.5 + N.L.d, 39.6 + N.L.d)));
     },
   };

@@ -54,6 +54,14 @@ namespace NhaXuong.UngDung
             catch (System.ComponentModel.Win32Exception) { return false; }
         }
 
+        /// <summary>Mở thư mục chứa tệp vừa ghi và chọn sẵn tệp đó, để người dùng tự mở bằng Word hoặc trình đọc PDF quen dùng.</summary>
+        public static void MoThuMucChua(string tep)
+        {
+            var p = Path.GetFullPath(tep);
+            if (!File.Exists(p)) throw new ArgumentException("Không có tệp này trên máy.", nameof(tep));
+            Process.Start(new ProcessStartInfo("explorer.exe", "/select,\"" + p + "\"") { UseShellExecute = false })?.Dispose();
+        }
+
         internal static string ThamSo(string diaChi)
         {
             KiemDiaChi(diaChi);

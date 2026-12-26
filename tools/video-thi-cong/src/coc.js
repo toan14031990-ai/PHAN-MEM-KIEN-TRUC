@@ -8,11 +8,31 @@ const MAT_KEP = 3.5, // cao độ mối nối hai đoạn cọc, trên sàn máy
   NHO = 0.25, // đầu cọc nhô khỏi mặt đất khi ép xong
   CAN = 14.2,
   XC = 3.9, // tâm cẩu trên máy
-  ZX = 6.6; // đống cọc cách tim máy
+  ZX = 6.6, // đống cọc cách tim máy
+  LONG = 0.29; // bán kính lòng rỗng của cọc tròn, so với đường kính
 const V = K.VL;
 
+/** Thân cọc nằm giữa hai điểm a, b: cọc vuông đặc, hoặc cọc tròn ly tâm rỗng giữa; hai đầu có mặt bích thép. */
+function thanCoc(g, { canh, tron }, a, b) {
+  const A = new T.Vector3(...a),
+    h = new T.Vector3(...b).sub(A),
+    L = h.length(),
+    q = new T.Quaternion().setFromUnitVectors(new T.Vector3(0, 1, 0), h.clone().normalize());
+  const them = (hinh, m, tu) => {
+    const v = new T.Mesh(hinh, m);
+    v.quaternion.copy(q);
+    v.position.copy(A).addScaledVector(h, tu / L);
+    g.add(v);
+  };
+  const khuc = (r, l) => (tron ? new T.CylinderGeometry(r, r, l, 28) : new T.BoxGeometry(2 * r, l, 2 * r));
+  them(khuc(canh / 2, L), V.cocMoi, L / 2);
+  for (const y of [0.08, L - 0.08]) them(khuc(canh / 2 + 0.008, 0.17), V.xam, y);
+  if (tron) for (const y of [0, L]) them(new T.CylinderGeometry(canh * LONG, canh * LONG, 0.02, 24), V.den, y);
+}
+
 /** Máy ép robot: sàn trên chân bước, đối trọng, tháp kẹp ở giữa (gốc toạ độ), cẩu nhỏ ở đầu +x. */
-function mayEp(s, canh, dai) {
+function mayEp(s, ck) {
+  const { canh, dai, tron } = ck;
   const g = new T.Group();
   for (const z of [-2.75, 2.75]) {
     K.hop(g, V.den, 11.6, 0.42, 1.05, 0, 0.22, z, 0.08);
@@ -34,9 +54,12 @@ function mayEp(s, canh, dai) {
   K.cabin(g, -5.4, 1.9, 0, 1.6, 1.9, 1.7, V.trang);
   K.ong(g, V.den, [XC, 1.85, 0], [XC, 2.5, 0], 0.75, 20);
   const kepCoc = K.nhom(g);
-  K.hop(kepCoc, V.vangDam, 1.5, 0.85, 0.5, 0, 0, 0.5, 0.05);
-  K.hop(kepCoc, V.vangDam, 1.5, 0.85, 0.5, 0, 0, -0.5, 0.05);
-  for (const x of [-0.5, 0.5]) K.hop(kepCoc, V.vangDam, 0.5, 0.85, 0.6, x, 0, 0, 0.05);
+  const ho = canh / 2 + 0.03,
+    dayKep = 0.75 - ho;
+  for (const q of [-1, 1]) {
+    K.hop(kepCoc, V.vangDam, 1.5, 0.85, dayKep, 0, 0, q * (ho + dayKep / 2), 0.05);
+    K.hop(kepCoc, V.vangDam, dayKep, 0.85, 2 * ho, q * (ho + dayKep / 2), 0, 0, 0.01);
+  }
   const t = K.nhom(g, XC, 2.5, 0);
   K.hop(t, V.xanh, 2.4, 0.9, 1.5, -0.4, 0.5, 0, 0.08);
   const c = K.nhom(t, 0, 0.9, 0);
@@ -47,8 +70,7 @@ function mayEp(s, canh, dai) {
   // Cọc: gốc ở đầu trên, thân thòng xuống.
   const doan = () => {
     const q = new T.Group();
-    K.hop(q, V.cocMoi, canh, dai, canh, 0, -dai / 2, 0, 0.015);
-    for (const y of [-0.09, 0.09 - dai]) K.hop(q, V.xam, canh + 0.02, 0.18, canh + 0.02, 0, y, 0, 0.01);
+    thanCoc(q, ck, [0, 0, 0], [0, -dai, 0]);
     K.gop(q);
     s.add(q);
     return q;
@@ -56,6 +78,12 @@ function mayEp(s, canh, dai) {
   const moi = doan(),
     duoi = doan(),
     moc = new T.Group();
+  // Đoạn đầu tiên có mũi cọc.
+  const mui = new T.Mesh(new T.ConeGeometry(canh * (tron ? 0.5 : 0.7), canh * 1.1, tron ? 28 : 4).rotateX(Math.PI), V.xam);
+  if (!tron) mui.rotation.y = Math.PI / 4;
+  mui.position.y = -dai - canh * 0.55;
+  mui.castShadow = true;
+  moi.add(mui);
   K.hop(moc, V.den, 0.26, 0.42, 0.26, 0, 0.25, 0, 0.05);
   s.add(moc);
   K.noi(s, c, [CAN - 0.1, -0.2, 0], moc, [0, 0.4, 0], 0.03, V.den);
@@ -79,7 +107,7 @@ function mayEp(s, canh, dai) {
         ve = em(sg(w, 0.6, 0.85));
       const bd = noi ? 0.58 : 0.46,
         kt = cuoi ? NHO : MAT_KEP,
-        day0 = noi ? MAT_KEP : 0;
+        day0 = noi ? MAT_KEP : canh;
       // Ép theo từng hành trình: kẹp hạ cùng cọc rồi nhả, rút lên.
       const h = kep((w - bd) / (0.99 - bd)) * 4,
         nh = Math.min(3, Math.floor(h)),
@@ -99,6 +127,7 @@ function mayEp(s, canh, dai) {
       // Lúc nhấc, đuôi cọc tì trên đống tới khi cọc đứng thẳng.
       const ngang = Math.acos(kep((dinh - 0.95) / dai));
       moi.visible = !di;
+      mui.visible = !noi;
       if (ha > 0) moi.position.set(x, y + dinh, z);
       else moi.position.set(p.x, y + dinh, p.z);
       moi.rotation.z = w < 0.24 ? ngang : 0;
@@ -115,7 +144,8 @@ function mayEp(s, canh, dai) {
 }
 
 /** Xe đầu kéo chở cọc; cho(n): số bó còn trên xe. */
-function xeCoc(mau, canh, dai) {
+function xeCoc(mau, ck) {
+  const { canh, dai } = ck;
   const g = new T.Group();
   K.khungXe(g, mau);
   const L = Math.max(8.4, dai + 0.6),
@@ -124,7 +154,7 @@ function xeCoc(mau, canh, dai) {
   for (const q of [1.5, 2.8]) for (const z of [-1.08, 1.08]) K.banh(g, 1.7 - L + q, z, 0.5, 0.3, 2);
   K.gop(g);
   const bo = [0, 1, 2, 3].map((i) => {
-    const b = boCoc(canh, dai);
+    const b = boCoc(ck);
     b.position.set(x, 1.42 + (i >> 1) * (canh + 0.12), (i % 2 ? 1 : -1) * 0.58);
     g.add(b);
     return b;
@@ -132,18 +162,16 @@ function xeCoc(mau, canh, dai) {
   return { g, tai: [x, 1.42], cho: (n) => bo.forEach((b, i) => (b.visible = i < n)) };
 }
 /** Một bó hai cây cọc nằm, kê gỗ. */
-function boCoc(canh, dai) {
+function boCoc(ck) {
+  const { canh, dai } = ck;
   const g = new T.Group();
-  for (const z of [-0.6, 0.6]) {
-    K.hop(g, V.cocMoi, dai, canh, canh, 0, canh / 2 + 0.06, z * (canh + 0.14), 0.015);
-    for (const x of [-1, 1]) K.hop(g, V.xam, 0.18, canh + 0.02, canh + 0.02, x * (dai / 2 - 0.09), canh / 2 + 0.06, z * (canh + 0.14), 0.01);
-  }
+  for (const z of [-0.6, 0.6]) thanCoc(g, ck, [-dai / 2, canh / 2 + 0.06, z * (canh + 0.14)], [dai / 2, canh / 2 + 0.06, z * (canh + 0.14)]);
   for (const x of [-0.3, 0.3]) K.hop(g, V.go, 0.12, 0.08, 2.6 * canh + 0.4, x * dai, 0.03, 0, 0.01);
   return K.gop(g);
 }
 
 /**
- * @param X như dungCanh; X.coc: các cọc {x, z, dinh, dai, canh}, mét
+ * @param X như dungCanh; X.coc: các cọc {x, z, dinh, dai, canh, tron}, mét; cọc tròn thì canh là đường kính
  * @param N hàm thêm thợ (x, z, y, từ, tới, bán kính)
  * @returns hàm vẽ (o, r); không có cọc thì null
  */
@@ -155,7 +183,9 @@ export function dungCoc(s, X, L, { them, vaoRa, DS, XA }, N) {
     Lz = z1 - z0,
     canh = coc[0].canh,
     nDoan = Math.max(1, Math.ceil(coc[0].dai / 11.7)),
-    dai = kep(coc[0].dai / nDoan, 4, 11.7);
+    dai = kep(coc[0].dai / nDoan, 4, 11.7),
+    tron = coc[0].tron,
+    ck = { canh, dai, tron };
 
   // ── máy ép: mỗi máy một dải dọc nhà, từ mặt tiền ra sau; điểm dừng đầu quay đủ các đoạn cọc, các điểm sau chỉ đoạn cuối
   const nMay = kep(Math.round(Lz / 22), 1, 3),
@@ -167,11 +197,11 @@ export function dungCoc(s, X, L, { them, vaoRa, DS, XA }, N) {
       const x = lp(x0 + 1.5, x1 - Math.min(7, Lx * 0.15), k / (nDung - 1));
       return coc.reduce((a, b) => (Math.hypot(b.x - x, (b.z - z) * 1.5) < Math.hypot(a.x - x, (a.z - z) * 1.5) ? b : a));
     });
-    const m = them(mayEp(s, canh, dai));
+    const m = them(mayEp(s, ck));
     const dong = dung.map((q) => {
       const g = new T.Group();
       const bo = [0, 1, 2, 3].map((j) => {
-        const b = boCoc(canh, dai);
+        const b = boCoc(ck);
         b.position.set(0, (j >> 1) * (canh + 0.12), (j % 2 ? 1 : -1) * 0.58);
         g.add(b);
         return b;
@@ -210,10 +240,14 @@ export function dungCoc(s, X, L, { them, vaoRa, DS, XA }, N) {
     s.add(a);
     return a;
   };
-  const than = tao(new T.BoxGeometry(1, 1, 1).translate(0, -0.5, 0), V.cocMoi),
-    khuc = tao(new T.BoxGeometry(1, 1, 1), V.cocMoi);
+  const khoi = () => (tron ? new T.CylinderGeometry(0.5, 0.5, 1, 20) : new T.BoxGeometry(1, 1, 1));
+  const than = tao(khoi().translate(0, -0.5, 0), V.cocMoi),
+    khuc = tao(khoi(), V.cocMoi),
+    lo = tron ? tao(new T.CylinderGeometry(LONG, LONG, 0.01, 20), V.den) : null; // lòng cọc nhìn từ trên
   const gThep = new T.Group();
-  for (const a of [-0.36, 0.36]) for (const b of [-0.36, 0.36]) K.ong(gThep, V.dam2, [a * canh, 0, b * canh], [a * canh * 1.15, 0.5, b * canh * 1.15], 0.016, 5);
+  // Cọc vuông chừa thép chủ; cọc tròn đặt lồng thép vào lòng cọc rồi đổ bê tông đầu cọc.
+  const cot = tron ? [0, 1, 2, 3, 4, 5].map((i) => [Math.cos((i * Math.PI) / 3) * 0.24, Math.sin((i * Math.PI) / 3) * 0.24]) : [-0.36, 0.36].flatMap((a) => [-0.36, 0.36].map((b) => [a, b]));
+  for (const [a, b] of cot) K.ong(gThep, V.dam2, [a * canh, 0, b * canh], [a * canh * 1.3, 0.5, b * canh * 1.3], 0.016, 5);
   K.gop(gThep);
   const thep = tao(gThep.children[0].geometry, V.dam2);
   const lan = (c) => kep(Math.floor(((z1 - c.z) / Lz) * nMay), 0, nMay - 1);
@@ -227,7 +261,7 @@ export function dungCoc(s, X, L, { them, vaoRa, DS, XA }, N) {
   const xc = x0 + Math.min(Lx * 0.42, 34),
     zc = z1 + 11,
     cau = them(K.cau(s, V.vang)),
-    treo = boCoc(canh, dai);
+    treo = boCoc(ck);
   treo.position.y = -3.6;
   for (const q of [-1, 1]) K.ong(treo, V.den, [q * dai * 0.3, 0.4, 0], [0, 3.4, 0], 0.03, 5);
   K.gop(treo);
@@ -236,7 +270,7 @@ export function dungCoc(s, X, L, { them, vaoRa, DS, XA }, N) {
   const RT = 13;
   const bai = [];
   for (let i = 0; i < 8; i++) {
-    const b = boCoc(canh, dai);
+    const b = boCoc(ck);
     b.position.set(xc - RT, yd + (i >> 2) * (canh + 0.12), zc - 1.9 + (i % 4) * 1.25);
     s.add(b);
     bai.push(b);
@@ -244,7 +278,7 @@ export function dungCoc(s, X, L, { them, vaoRa, DS, XA }, N) {
   const CH = 1.05, // giờ phim một mã cẩu
     chuyen = [L.dau + 1.3, L.dau + 7.4]; // lúc bắt đầu bốc từng xe
   const xe = chuyen.map((t, i) => {
-    const m = them(xeCoc(i ? V.trang : V.xanh, canh, dai));
+    const m = them(xeCoc(i ? V.trang : V.xanh, ck));
     return { m, t, di: vaoRa(m, xc + RT - m.tai[0], zc, t - (i ? 1.9 : 5), t - 0.1, t + 4 * CH, t + 4 * CH + 1.7, 11) };
   });
   const O = new T.Matrix4().makeScale(0, 0, 0),
@@ -282,6 +316,7 @@ export function dungCoc(s, X, L, { them, vaoRa, DS, XA }, N) {
       });
     }
     than.visible = khuc.visible = o < 5.2;
+    if (lo) lo.visible = o < 5.2;
     thep.visible = o > DAP[0] && o < 5.2;
     if (than.visible) {
       Ds.forEach((c, i) => {
@@ -293,6 +328,7 @@ export function dungCoc(s, X, L, { them, vaoRa, DS, XA }, N) {
           M.setPosition(c.x, cao, c.z);
           than.setMatrixAt(i, M);
         } else than.setMatrixAt(i, O);
+        lo?.setMatrixAt(i, c.x < c.m.x && o > T0 + c.ng * DAU && !dap ? M.makeScale(c.canh, 1, c.canh).setPosition(c.x, cao, c.z) : O);
         const cho = dap && o < 5.2;
         thep.setMatrixAt(i, cho ? M.makeTranslation(c.x, c.dinh, c.z) : O);
         // Khúc đầu cọc đổ nằm cạnh rồi dọn đi.
@@ -308,7 +344,7 @@ export function dungCoc(s, X, L, { them, vaoRa, DS, XA }, N) {
           khuc.setMatrixAt(i, M);
         } else khuc.setMatrixAt(i, O);
       });
-      for (const a of [than, khuc, thep]) a.instanceMatrix.needsUpdate = true;
+      for (const a of [than, khuc, thep, lo]) if (a) a.instanceMatrix.needsUpdate = true;
     }
 
     // Cẩu bốc cọc từ xe xuống bãi.

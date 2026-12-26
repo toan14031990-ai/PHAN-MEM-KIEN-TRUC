@@ -18,6 +18,7 @@ namespace NhaXuong.Drawing.BanVe.KetCau
         public static bool CanLap(MoHinhKetCau kc) => kc.NhieuTang;
 
         private int TangVe => KC.SanXuong.Min(s => s.Tang);
+        protected override int? TangTrich => TangVe;
         protected override string TieuDeTo => KC.SanXuong.Count > 1 ? $"{TenBanVe} {KC.SanXuong.Min(s => s.Tang)}÷{KC.SanXuong.Max(s => s.Tang)}" : $"{TenBanVe} {TangVe}";
 
         protected override Hop HopNoiDung

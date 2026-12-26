@@ -484,8 +484,8 @@ namespace NhaXuong.Structural.Etabs
         {
             var g = _m.GiaThiet;
             g.Insert(0, "Khung ngang lấy đúng sơ đồ tính của bộ giải mốc 6 (dựng từ mô hình kết cấu Core): nút trên tim cấu kiện, nách vát chia đoạn lăng trụ (h tại giữa đoạn), tiết diện đã chọn ở mốc 7, khớp, gối; X của khung = hoành độ tim cột khung.");
-            g.Insert(1, "Tải trong mỗi trường hợp là giá trị TIÊU CHUẨN, hệ số γf × ψ nằm trong hệ số tổ hợp (TCVN 2737:2023) – như bảng tải mốc 4. Tải phân bố tính trên chiều dài thật của thanh, theo phương tổng thể (đứng: GRAV, ngang: Y).");
-            g.Insert(2, "Trọng lượng bản thân cấu kiện ĐÃ có trong tĩnh tải TT1… (bảng tải mốc 4), nên mọi load pattern khai SELFWEIGHT 0 – không bật lại trong ETABS kẻo tính hai lần.");
+            g.Insert(1, "Tải trong mỗi trường hợp là giá trị TIÊU CHUẨN, hệ số γf × ψ nằm trong hệ số tổ hợp (TCVN 2737:2023) – như bảng tải trọng. Tải phân bố tính trên chiều dài thật của thanh, theo phương tổng thể (đứng: GRAV, ngang: Y).");
+            g.Insert(2, "Trọng lượng bản thân cấu kiện ĐÃ có trong tĩnh tải TT1… (bảng tải trọng), nên mọi load pattern khai SELFWEIGHT 0 – không bật lại trong ETABS kẻo tính hai lần.");
             g.Insert(3, "Đơn vị: kN, m, °C. Trục tổng thể: X dọc nhà (trục 1 → n), Y ngang nhà (trục A → …), Z hướng lên, gốc tại giao trục 1-A, cao độ ±0.000. Cột khung xoay trục địa phương 90° để M3 là mô men trong mặt phẳng khung.");
             if (phamVi == PhamViEtabs.KhungPhang)
                 g.Add("Phạm vi KHUNG PHẲNG: chỉ khung ngang, mọi nút giữ UX, RY, RZ (chuyển vị ngoài mặt phẳng). Kết quả ETABS phải trùng bộ giải khung phẳng của phần mềm (chỉ khác do ETABS kể biến dạng trượt).");

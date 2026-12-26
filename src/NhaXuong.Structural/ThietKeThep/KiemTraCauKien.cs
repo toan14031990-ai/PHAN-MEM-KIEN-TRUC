@@ -56,6 +56,9 @@ namespace NhaXuong.Structural.ThietKeThep
         /// <summary>Mã các tổ hợp nguy hiểm (song song với NoiLuc của mỗi điểm).</summary>
         public List<string> ToHop { get; set; } = new();
         public double ChieuDai { get; set; }
+        /// <summary>Điểm giữa cấu kiện trên khung (m), để ghi hệ số sử dụng lên hình.</summary>
+        public double YGiua { get; set; }
+        public double ZGiua { get; set; }
         /// <summary>Chiều dài tính toán trong mặt phẳng khung (m) và cách tính.</summary>
         public double Lx { get; set; }
         public string CanCuLx { get; set; } = "";

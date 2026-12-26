@@ -147,7 +147,7 @@ namespace NhaXuong.Structural.Btct
             var o0 = ds[0].O;
             tm.TieuDe("Số liệu");
             tm.Viet($"Sàn BTCT toàn khối dày hb = {hs:0} mm, bê tông {Bt.Cap}, thép {Kq.ThSan.Mac} (Rs = {Dd.S(Kq.ThSan.Rs)} MPa), lớp bảo vệ {_ch.LopBaoVe.San:0} mm. Ô bản chia theo lưới dầm văn phòng (mô hình kết cấu); cạnh có ô kề là ngàm, cạnh biên là tựa khớp lên dầm.");
-            tm.CT($"Tĩnh tải: bản {Dd.S(hs / 1000 * 25, "0.##")} + hoàn thiện {Dd.S(Lap.Ch.TinhTai.San.LopHoanThien.Sum(x => x.GiaTri), "0.##")} + tường ngăn quy đổi {Dd.S(Lap.Ch.TinhTai.San.TuongNganQuyDoi.GiaTri, "0.##")} = gtc {Dd.S(o0.Gtc, "0.##")} kN/m², gtt = {Dd.S(o0.Gtt, "0.##")} kN/m² (γf theo nhóm vật liệu, mốc 4)");
+            tm.CT($"Tĩnh tải: bản {Dd.S(hs / 1000 * 25, "0.##")} + hoàn thiện {Dd.S(Lap.Ch.TinhTai.San.LopHoanThien.Sum(x => x.GiaTri), "0.##")} + tường ngăn quy đổi {Dd.S(Lap.Ch.TinhTai.San.TuongNganQuyDoi.GiaTri, "0.##")} = gtc {Dd.S(o0.Gtc, "0.##")} kN/m², gtt = {Dd.S(o0.Gtt, "0.##")} kN/m² (γf theo nhóm vật liệu)");
             tm.Viet("Hoạt tải từng ô lấy theo công năng phòng nằm trong ô (giá trị lớn nhất nếu ô có nhiều phòng), như module tải trọng (TCVN 2737:2023 Bảng 4).");
             tm.TieuDe("1. Nội lực ô bản");
             tm.Viet($"Bản kê bốn cạnh (l2/l1 ≤ 2): mô men lấy theo lời giải tấm Kirchhoff (ν = {Dd.S(_ch.San.HeSoPoisson)}) bằng sai phân hữu hạn lưới {_ch.San.ChiaLuoi} ô trên cạnh ngắn, với điều kiện biên ngàm/khớp từng cạnh: M = α·q·l1². Kiểm chứng với bảng Timoshenko (tấm vuông tựa khớp α = 0,0479; ngàm bốn cạnh α = 0,0231, mép ngàm −0,0513; ν = 0,3): sai lệch < 1 %. Bản dầm (l2/l1 > 2): dải 1 m theo phương ngắn (ql²/8, 9ql²/128 & −ql²/8, ql²/24 & −ql²/12).");
