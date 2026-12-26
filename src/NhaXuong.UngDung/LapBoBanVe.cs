@@ -14,6 +14,7 @@ using NhaXuong.Drawing.CauHinh;
 using NhaXuong.Drawing.HoSo;
 using NhaXuong.Drawing.TrungGian;
 using NhaXuong.Structural.HoSo;
+using NhaXuong.TrichChiTiet;
 
 namespace NhaXuong.UngDung
 {
@@ -140,6 +141,7 @@ namespace NhaXuong.UngDung
                 var ch = string.IsNullOrWhiteSpace(tc.TepCauHinhHoSo) ? CauHinhHoSo.MacDinh() : CauHinhHoSo.DocTep(tc.TepCauHinhHoSo!);
                 ch.KhoGiay = tc.KhoGiay;
                 var xep = new XepHoSo(mHoSo, kq.Chuan, ch, tv, tc.NgayKy);
+                ThemTrich(xep, mHoSo, kq.Chuan, tv, g => kq.ThongBao.CanhBao("kienTruc.trichChiTiet", g));
                 var bo = xep.Tao();
                 var muc = new BoBanVeDaLap { Ten = "KT", Phan = ch.Phan, Bo = bo };
                 muc.LoiTuKiemTra.AddRange(KiemTraHoSo.KiemTra(bo, kq.Chuan, xep.VungDung, xep.OKhungTen));
@@ -149,6 +151,13 @@ namespace NhaXuong.UngDung
             }
 
             return kq;
+        }
+
+        /// <summary>Thêm tờ cho các chỗ người dùng đã khoanh trích chi tiết (kienTruc.trichChiTiet).</summary>
+        public static void ThemTrich(XepHoSo xep, MoHinhDaDung m, ChuanBanVe chuan, ThuVienCua tv, Action<string> canhBao)
+        {
+            var vung = m.CongTrinh.KienTruc?.TrichChiTiet.Select(VungTrich.Tu).ToList();
+            if (vung is { Count: > 0 }) BoTrich.Them(xep, new NguonTrich(m, chuan, tv), vung, canhBao);
         }
     }
 

@@ -1,0 +1,14 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFrameworks>net48;net8.0</TargetFrameworks>
+    <RootNamespace>NhaXuong.TrichChiTiet</RootNamespace>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="Microsoft.NETFramework.ReferenceAssemblies" Version="1.0.3" PrivateAssets="all" Condition="'$(TargetFramework)' == 'net48'" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\NhaXuong.Core\NhaXuong.Core.csproj" />
+    <ProjectReference Include="..\NhaXuong.Drawing\NhaXuong.Drawing.csproj" />
+    <ProjectReference Include="..\NhaXuong.SketchUp\NhaXuong.SketchUp.csproj" />
+  </ItemGroup>
+</Project>
