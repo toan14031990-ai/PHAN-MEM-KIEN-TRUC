@@ -4,7 +4,7 @@
      AutoCAD 2025 (R25.0), 2026 (R25.1), 2027 (R26.0) nạp Contents\{PHIENBAN}\R25\NhaXuong.AutoCAD.dll (.NET 8).
      build.ps1 thay {PHIENBAN} bằng Version trong Directory.Build.props. -->
 <ApplicationPackage SchemaVersion="1.0" AutodeskProduct="AutoCAD" ProductType="Application"
-                    Name="NhaXuong" Description="ARCHITECTURAL DESIGN - NT, dùng với AutoCAD: hộp thoại nhập liệu và vẽ bộ bản vẽ kiến trúc / kết cấu theo TCVN"
+                    Name="NhaXuong" Description="NT-FACTORY, dùng với AutoCAD: hộp thoại nhập liệu và vẽ bộ bản vẽ kiến trúc / kết cấu theo TCVN"
                     AppVersion="{PHIENBAN}" Author="NhaXuong" ProductCode="{6E2B7C1A-0B5D-4C1F-9E77-3A1D5C0F1313}"
                     UpgradeCode="{0F5E8B2D-71A4-4E58-8C2B-9D4A7E6B1313}" Icon="" HelpFile="">
   <CompanyDetails Name="NhaXuong" />

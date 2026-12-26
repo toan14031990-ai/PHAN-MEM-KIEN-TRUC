@@ -1,6 +1,6 @@
 == Nhãn hiệu
 
-ARCHITECTURAL DESIGN - NT là phần mềm độc lập, chạy cùng AutoCAD và Revit do người dùng tự có bản quyền.
+NT-FACTORY là phần mềm độc lập, chạy cùng AutoCAD và Revit do người dùng tự có bản quyền.
 
 Autodesk, AutoCAD, AutoCAD LT, DWG và Revit là nhãn hiệu đã đăng ký hoặc nhãn hiệu của Autodesk, Inc. và/hoặc công ty con, công ty liên kết tại Hoa Kỳ và các nước khác. DWG là định dạng tệp gốc của AutoCAD. Phần mềm này không do Autodesk, Inc. cho phép, xác nhận, bảo trợ, và không liên kết với Autodesk, Inc.
 

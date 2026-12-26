@@ -1,4 +1,4 @@
-# ARCHITECTURAL DESIGN - NT dùng với AutoCAD – hướng dẫn build, cài đặt, sử dụng (mốc 13)
+# NT-FACTORY dùng với AutoCAD – hướng dẫn build, cài đặt, sử dụng (mốc 13)
 
 Lệnh **NHAXUONG** trong AutoCAD mở hộp thoại nhập liệu tiếng Việt, rồi vẽ thẳng **bộ hồ sơ kiến trúc** (và tuỳ chọn **bộ kết cấu**)
 vào bản vẽ đang mở: hình ở model space đúng kích thước thật, mỗi tờ một layout khổ giấy thật có khung tên và viewport đúng tỷ lệ.
@@ -52,7 +52,7 @@ Gói **không** chứa DLL của AutoCAD (chỉ tham chiếu khi biên dịch).
 .\caidat.ps1 -GoBo              # gỡ
 ```
 
-Mở AutoCAD: dòng lệnh in *"ARCHITECTURAL DESIGN - NT … đã nạp…"*. Cài cho người dùng hiện tại thì lần đầu AutoCAD có thể hỏi về tệp chưa tin cậy
+Mở AutoCAD: dòng lệnh in *"NT-FACTORY … đã nạp…"*. Cài cho người dùng hiện tại thì lần đầu AutoCAD có thể hỏi về tệp chưa tin cậy
 (SECURELOAD) – chọn **Always load**. Cài cho mọi người dùng thì thư mục `%ProgramData%\Autodesk\ApplicationPlugins` là thư mục tin cậy sẵn.
 
 Không muốn cài: gõ `NETLOAD` và chọn `dist\NhaXuong.bundle\Contents\<bản>\R21\NhaXuong.AutoCAD.dll` (AutoCAD 2025 trở lên: `R25`). Nạp kiểu này thì không tự cập nhật.

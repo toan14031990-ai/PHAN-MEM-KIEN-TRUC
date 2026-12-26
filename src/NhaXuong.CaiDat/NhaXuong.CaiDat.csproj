@@ -9,7 +9,7 @@
     <AssemblyName>NhaXuong_CaiDat</AssemblyName>
     <RootNamespace>NhaXuong.CaiDat</RootNamespace>
     <ApplicationManifest>app.manifest</ApplicationManifest>
-    <AssemblyTitle>Bộ cài ARCHITECTURAL DESIGN - NT</AssemblyTitle>
+    <AssemblyTitle>Bộ cài NT-FACTORY</AssemblyTitle>
     <DebugType>none</DebugType>
   </PropertyGroup>
   <ItemGroup>

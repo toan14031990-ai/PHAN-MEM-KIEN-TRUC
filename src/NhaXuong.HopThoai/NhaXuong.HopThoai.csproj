@@ -7,7 +7,7 @@
     <UseWindowsForms>true</UseWindowsForms>
     <EnableWindowsTargeting>true</EnableWindowsTargeting>
     <AssemblyName>NhaXuongHopThoai</AssemblyName>
-    <AssemblyTitle>ARCHITECTURAL DESIGN - NT</AssemblyTitle>
+    <AssemblyTitle>NT-FACTORY</AssemblyTitle>
     <RootNamespace>NhaXuong.HopThoai</RootNamespace>
   </PropertyGroup>
   <ItemGroup>
