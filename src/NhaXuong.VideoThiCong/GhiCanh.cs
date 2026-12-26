@@ -21,6 +21,8 @@ namespace NhaXuong.VideoThiCong
         public bool CoMua { get; set; } = true;
         /// <summary>Sân, hàng rào, nhà bảo vệ, đường, xe trước nhà ở đoạn cuối.</summary>
         public bool CanhQuan { get; set; } = true;
+        /// <summary>Khối nhà tượng trưng quanh khu đất. Chỉ là bối cảnh của video, không vào mô hình, khối lượng, tiến độ.</summary>
+        public bool LanCan { get; set; } = true;
         /// <summary>Độ dài video (giây).</summary>
         public int ThoiLuong { get; set; } = 60;
         public int Rong { get; set; } = 1920;
@@ -48,7 +50,7 @@ namespace NhaXuong.VideoThiCong
             Mang(w, "raTien", c.RaTien.X, c.RaTien.Y);
             // Mặt sàn các tầng xưởng; xưởng một tầng có văn phòng trong nhà thì sàn văn phòng không tính ở đây.
             Mang(w, "san", (m.KienTruc.NhieuTang?.San.Select(s => s.Z) ?? Enumerable.Empty<double>()).OrderBy(z => z).ToArray());
-            w.WriteNumber("rong", tc.Rong); w.WriteNumber("cao", tc.Cao); w.WriteNumber("giay", tc.ThoiLuong); w.WriteBoolean("coChu", tc.CoChu); w.WriteBoolean("coMua", tc.CoMua);
+            w.WriteNumber("rong", tc.Rong); w.WriteNumber("cao", tc.Cao); w.WriteNumber("giay", tc.ThoiLuong); w.WriteBoolean("coChu", tc.CoChu); w.WriteBoolean("coMua", tc.CoMua); w.WriteBoolean("lanCan", tc.LanCan);
 
             var vl = c.VatLieu.Values.ToList();
             var soVl = vl.Select((v, i) => (v.Ten, i)).ToDictionary(p => p.Ten, p => p.i);
