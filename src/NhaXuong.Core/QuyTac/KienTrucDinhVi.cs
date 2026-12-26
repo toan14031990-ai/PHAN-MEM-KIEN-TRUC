@@ -140,7 +140,7 @@ namespace NhaXuong.Core.QuyTac
         public bool MoQuay => LaMoQuay(Loai);
         public static bool LaMoQuay(LoaiCua l) => l is LoaiCua.CuaDi1Canh or LoaiCua.CuaDi2Canh or LoaiCua.CuaThoatHiem;
         /// <summary>Cửa sổ làm lối vào từ trên cao cho chữa cháy (QCVN 06:2022/BXD, 6.3): dán tam giác đỏ mặt ngoài, biển chữ mặt trong.</summary>
-        public bool LaLoiVaoTrenCao => VatLieu == BoTriKienTruc.VatLieuLoiVaoTrenCao;
+        public bool LaLoiVaoTrenCao => LoiVaoTrenCao.LaVatLieu(VatLieu);
         /// <summary>Cửa buồng thang thoát nạn: phải là cửa ngăn cháy.</summary>
         public bool PhaiChongChay => GanBuongThang;
 

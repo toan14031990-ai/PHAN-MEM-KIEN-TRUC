@@ -152,7 +152,7 @@ namespace NhaXuong.Drawing.BanVe
             var lo = cua.Select(q => q.O).ToList();
             var md = c.MatDung;
             // Cụm cửa kính lối vào tính như một cửa lớn; các lỗ (lo) vẫn để riêng từng ô.
-            var kinhTien = cua.Where(q => q.Cua.VatLieu == BoTriKienTruc.VatLieuKinhMatTien).Select(q => q.O).ToList();
+            var kinhTien = cua.Where(q => q.Cua.VatLieu is BoTriKienTruc.VatLieuKinhMatTien or BoTriKienTruc.VatLieuKinhLoiVaoTrenCao).Select(q => q.O).ToList();
             if (kt.GopLoiVao() is { } lv && cua.Any(q => q.Cua.LaLoiVao)) { cua.RemoveAll(q => q.Cua.LaLoiVao); cua.Add((lv, HinhCua(lv))); }
             double DinhCanopy(CuaDinhVi q, O o) => md.Canopy && (q.LaCuaXe || q.LaLoiVao) && q.Tang == 1 ? o.Z1 + md.CanopyCachCua + md.CanopyCao : o.Z1;
 

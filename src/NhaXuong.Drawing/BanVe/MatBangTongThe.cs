@@ -221,7 +221,7 @@ namespace NhaXuong.Drawing.BanVe
             {
                 $"Kích thước ghi bằng mm. Cốt sân {Cot(cot)}, mặt đường {Cot(cot + SanDuongDinhVi.CaoNhua)}, đỉnh bó vỉa {Cot(cot + SanDuongDinhVi.CaoVia)} so với cốt nền nhà ±0.000.",
                 "Ranh đất, hướng nhà, đường ngoài hàng rào là giả định của phần mềm. Phải lập lại theo trích lục, chỉ giới xây dựng và quy hoạch của khu đất trước khi dùng để xin phép.",
-                $"Bãi đỗ xe chữa cháy rộng {Met(SanDuongDinhVi.RongBaiChuaChay)} m, tổng dài {Met(s.Bai.Sum(q => q.Dai))} m, cần {Met(s.CanBai)} m theo Bảng 16 QCVN 06:2022/BXD (nhà nhóm F5, không sprinkler). Mép bãi cách tường không quá {Met(SanDuongDinhVi.CachTuongToiDa)} m, giữa bãi và nhà không trồng cây (6.2.7). Bố trí sơ bộ, hồ sơ PCCC phải kiểm tra lại.",
+                $"Bãi đỗ xe chữa cháy rộng {Met(SanDuongDinhVi.RongBaiChuaChay)} m, tổng dài {Met(s.Bai.Sum(q => q.Dai))} m, cần {Met(s.CanBai)} m theo {s.BangBai} QCVN 06:2022/BXD (nhà nhóm {s.NhomNha}, không sprinkler). Mép bãi cách tường {(_m.CongTrinh.LaNhaVanPhong ? Met(SanDuongDinhVi.DaiTruoc + SanDuongDinhVi.LeBai) : "không quá " + Met(SanDuongDinhVi.CachTuongToiDa))} m, giữa bãi và nhà không trồng cây (6.2.7). Bố trí sơ bộ, hồ sơ PCCC phải kiểm tra lại.",
                 $"Kết cấu mặt đường tạm tính: bê tông nhựa C12,5 dày {SanDuongDinhVi.DayNhuaTren / 10:0} cm, C19 dày {SanDuongDinhVi.DayNhuaDuoi / 10:0} cm, cấp phối đá dăm dày {SanDuongDinhVi.DayCapPhoiTren / 10:0} cm và {SanDuongDinhVi.DayCapPhoiDuoi / 10:0} cm. Thiết kế thật theo tải trọng xe và nền đất.",
                 "Chưa thể hiện cấp thoát nước, điện và cao độ san nền ngoài nhà.",
             };

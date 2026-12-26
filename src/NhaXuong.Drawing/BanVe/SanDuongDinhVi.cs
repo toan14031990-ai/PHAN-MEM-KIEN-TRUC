@@ -32,7 +32,7 @@ namespace NhaXuong.Drawing.BanVe
         /// <summary>Đường nội bộ rộng 7 m (hai làn); dải trước nhà từ mặt tiền đến mép đường; mặt nhựa cao hơn sân bê tông một chút để hai mặt không trùng nhau.</summary>
         public const double RongDuong = 7000, DaiTruoc = 6000, CaoNhua = 20, CaoVia = 140, RongVia = 150, CaoCo = 160;
         /// <summary>QCVN 06:2022/BXD: bãi đỗ xe chữa cháy rộng ít nhất 6 m (Bảng 14); mép đường cách tường không quá 5 m với nhà có chiều cao PCCC dưới 12 m (6.2.2.3).</summary>
-        public const double RongBaiChuaChay = 6000, CachTuongToiDa = 5000;
+        public const double RongBaiChuaChay = 6000, CachTuongToiDa = 5000, LeBai = 200;
         /// <summary>Ô đỗ xe con vuông góc với đường.</summary>
         public const double RongODo = 2500, DaiODo = 5300;
         /// <summary>Lối xe, từ mép biển cổng tới trụ rào bên phải; bước trụ rào.</summary>
@@ -68,8 +68,10 @@ namespace NhaXuong.Drawing.BanVe
         public int SoODo { get; private set; }
         public double ODoTu { get; private set; }
         public (double X, double Y, double Sau, double Dai)? NhaXe { get; private set; }
-        /// <summary>Chiều dài bãi đỗ xe chữa cháy cần theo Bảng 16 QCVN 06:2022/BXD, mm.</summary>
+        /// <summary>Chiều dài bãi đỗ xe chữa cháy cần theo <see cref="BangBai"/> QCVN 06:2022/BXD, mm.</summary>
         public double CanBai { get; private set; }
+        public string BangBai => _m.CongTrinh.LaNhaVanPhong ? "Bảng 15" : "Bảng 16";
+        public string NhomNha => _m.CongTrinh.LaNhaVanPhong ? "F4.3" : "F5";
         public IReadOnlyList<BaiChuaChay> Bai { get; private set; } = Array.Empty<BaiChuaChay>();
         /// <summary>Mọi vật theo thứ tự dựng.</summary>
         public List<VatSan> Vat { get; } = new();
@@ -232,12 +234,15 @@ namespace NhaXuong.Drawing.BanVe
                     if (!(ben < 0 ? docTrai : docPhai)) ViaHe(ben < 0 ? -vh : W, a + (dau ? RongVia : 0), ben < 0 ? 0 : W + vh, b - (cuoi ? RongVia : 0));
                 }
 
-            // Bãi đỗ xe chữa cháy: hai bên hông trước, thiếu thì thêm phía sau.
+            // Bãi đỗ xe chữa cháy: nhà xưởng hai bên hông trước, thiếu thì thêm phía sau; nhà văn phòng trên đường trước nhà.
             double rongNha = (tx1 - tx0) / 1000, sauNha = (nen.XMax - nen.XMin + nen.YMax - nen.YMin) / 1000 - rongNha, caoNha = Math.Max(3000, _m.KienTruc.Mai.DinhMai) / 1000;
-            double can = BaiDoXeChuaChay.ChieuDai(rongNha * sauNha * caoNha, 2 * (rongNha + sauNha)) * 1000; var chia = BaiDoXeChuaChay.Chia(can, W, D);
-            const double le = 200;
+            bool vanPhong = _m.CongTrinh.LaNhaVanPhong;
+            double can = (vanPhong ? BaiDoXeChuaChay.ChieuDaiF4(rongNha * sauNha, 2 * (rongNha + sauNha)) : BaiDoXeChuaChay.ChieuDai(rongNha * sauNha * caoNha, 2 * (rongNha + sauNha))) * 1000;
+            var (truoc, truocTu, phai, trai, sau) = vanPhong ? BaiDoXeChuaChay.ChiaVanPhong(can, W, D, vao) : (0, 0, 0, 0, 0); if (!vanPhong) (phai, trai, sau) = BaiDoXeChuaChay.Chia(can, W, D);
+            const double le = LeBai;
             var bai = new List<(double X, double Y, double Dai, bool Ngang)>();
-            if (chia.Phai > 0) bai.Add((dP + le, 0, chia.Phai, false)); if (chia.Trai > 0) bai.Add((dT - le - RongBaiChuaChay, 0, chia.Trai, false)); if (chia.Sau > 0) bai.Add((0, dS + le, chia.Sau, true));
+            if (truoc > 0) bai.Add((truocTu, -DaiTruoc - le - RongBaiChuaChay, truoc, true));
+            if (phai > 0) bai.Add((dP + le, 0, phai, false)); if (trai > 0) bai.Add((dT - le - RongBaiChuaChay, 0, trai, false)); if (sau > 0) bai.Add((0, dS + le, sau, true));
             CanBai = can; Bai = bai.Select(q => new BaiChuaChay(q.X, q.Y, q.Dai, q.Ngang)).ToList();
             foreach (var q in Bai)
             {
@@ -247,20 +252,22 @@ namespace NhaXuong.Drawing.BanVe
                 for (int i = 0; i <= bien; i++)
                 {
                     double s = q.Dai * i / bien;
-                    if (q.Ngang) Dat(LoaiVatSan.BienChuaChay, "Biển bãi đỗ xe chữa cháy", q.X + s, nS + 500); else if (q.X > 0) Dat(LoaiVatSan.BienChuaChay, "Biển bãi đỗ xe chữa cháy", nP + 500, q.Y + s, 0, 90); else Dat(LoaiVatSan.BienChuaChay, "Biển bãi đỗ xe chữa cháy", nT - 500, q.Y + s, 0, 270);
+                    // Trước nhà: biển trên thảm cỏ phía ngoài đường, không đứng giữa lối cổng và ô đỗ xe.
+                    if (q.Ngang && q.Y < 0) { double x = q.X + s; if (Math.Abs(x - vao) < nuaCong + 800) x = vao + (x < vao ? -1 : 1) * (nuaCong + 800); if (soO == 0 || x < oTu - 500 || x > oDen + 500) Dat(LoaiVatSan.BienChuaChay, "Biển bãi đỗ xe chữa cháy", x, nTr - 500, 0, 180); }
+                    else if (q.Ngang) Dat(LoaiVatSan.BienChuaChay, "Biển bãi đỗ xe chữa cháy", q.X + s, nS + 500); else if (q.X > 0) Dat(LoaiVatSan.BienChuaChay, "Biển bãi đỗ xe chữa cháy", nP + 500, q.Y + s, 0, 90); else Dat(LoaiVatSan.BienChuaChay, "Biển bãi đỗ xe chữa cháy", nT - 500, q.Y + s, 0, 270);
                 }
             }
 
             // Vạch tim đường ở chỗ không có bãi đỗ xe chữa cháy, mũi tên chỉ chiều, vạch dừng ở cổng.
             double tamTr = -DaiTruoc - RongDuong / 2;
-            DutNgang(tamTr, dT, vao - nuaCong - 1000); DutNgang(tamTr, vao + nuaCong + 1000, dP);
+            DutNgang(tamTr, dT, Math.Min(vao - nuaCong - 1000, truoc > 0 ? truocTu - 1000 : vao)); DutNgang(tamTr, Math.Max(vao + nuaCong + 1000, truocTu + truoc + 1000), dP);
             foreach (int ben in new[] { 1, -1 })
             {
                 double x = ben > 0 ? dP + RongDuong / 2 : dT - RongDuong / 2;
                 var co1 = bai.Where(q => !q.Ngang && (q.X > 0) == (ben > 0)).Select(q => q.Dai).DefaultIfEmpty(0).Max();
                 if (co1 < D - 3000) DutDoc(x, co1 + 2000, D);
             }
-            { double co1 = bai.Where(q => q.Ngang).Select(q => q.Dai).DefaultIfEmpty(0).Max(); if (co1 < W - 3000) DutNgang(dS + RongDuong / 2, co1 + 2000, W); }
+            { double co1 = bai.Where(q => q.Ngang && q.Y > 0).Select(q => q.Dai).DefaultIfEmpty(0).Max(); if (co1 < W - 3000) DutNgang(dS + RongDuong / 2, co1 + 2000, W); }
             DutDoc(vao, y0 + 7000, nTr - 1500);
             Son("Vạch dừng xe", VatLieuSan.SonTrang, vao - nuaCong + 300, y0 + 6000, vao - 300, y0 + 6300);
             foreach (var (x, y, lat1) in new[] { (vao + nuaCong / 2, y0 + 9000, false), (vao - nuaCong / 2, y0 + 12000, true) })
