@@ -366,6 +366,8 @@ namespace NhaXuong.Core.QuyTac
         public List<VachVsDinhVi> VachVs { get; set; } = new();
         public List<BanLeTanDinhVi> BanLeTan { get; set; } = new();
         public List<CuaBuongDinhVi> CuaBuong { get; set; } = new();
+        /// <summary>Trần treo và đèn từng phòng (kienTruc.tran); rỗng = không làm trần.</summary>
+        public List<TranDinhVi> Tran { get; set; } = new();
         public List<TuongDinhVi> Tuong { get; set; } = new();
         public List<CuaDinhVi> Cua { get; set; } = new();
         public List<PhongDinhVi> Phong { get; set; } = new();

@@ -543,6 +543,7 @@ namespace NhaXuong.Core.MoHinh3D
             // ─────────── phần chưa xuất ───────────
             if (mai.CuaTroi.Any(c => c.Loai != LoaiThongGioMai.NocGio)) kq.ChuaXuat.Add("Cửa trời / mái thông gió trên nóc (có trên bản vẽ và mô hình SketchUp).");
             if (mai.MangXoi.Count > 0) kq.ChuaXuat.Add("Máng xối, sênô, ống thoát nước mái.");
+            if (kt.Tran.Count > 0) kq.ChuaXuat.Add("Trần, đèn các phòng (có trên mặt bằng trần, mặt cắt và tệp SketchUp).");
             if (kt.CauThang.Count > 0) kq.ChuaXuat.Add("Cầu thang (có tờ chi tiết; mô hình 3D chỉ để lỗ sàn).");
             if (kc.DamCauTrucDs.Count > 0) kq.ChuaXuat.Add("Ray cầu trục, vai cột (bản mã đỡ dầm cầu trục), giảm chấn cao su của chặn cuối ray, cầu trục.");
             kq.ChuaXuat.Add("Bản mã, bu lông liên kết, bản đế chân cột, cốt thép (chỉ ghi thuộc tính).");

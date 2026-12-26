@@ -29,7 +29,7 @@ namespace NhaXuong.TrichChiTiet
             : k.Nhan is "Tường bao" or "Tường ngăn" ? 2 : 1;
 
         /// <summary>Lớp nét của chỗ bị cắt: phần xây dựng nét đậm; cửa, thiết bị, vách mỏng nét vừa để không bết thành mảng đen.</summary>
-        public static string LopCat(KhoiVung k) => k.Nhan switch { ThietBi3D.Nhan => "KT-THIETBI-VS", "Cửa" => "KT-CUA", "Vách WC" or "Ốp mặt ngoài" => "KT-MC-THAY", _ => "KT-MC-CAT" };
+        public static string LopCat(KhoiVung k) => k.Nhan switch { ThietBi3D.Nhan => "KT-THIETBI-VS", "Cửa" => "KT-CUA", "Vách WC" or "Ốp mặt ngoài" or "Trần" or "Đèn" => "KT-MC-THAY", _ => "KT-MC-CAT" };
 
         /// <summary>Mảng cắt được tô thế nào ở tỷ lệ 1:<paramref name="s"/>; null là để trắng.</summary>
         public static (string Lop, MauToMau Mau, double TyLe)? ToCat(MangCat m, double s)
@@ -90,6 +90,8 @@ namespace NhaXuong.TrichChiTiet
                     return k.Ten == "Vữa không co ngót" ? $"Vữa không co ngót dày {So(h.Z)}" : $"{k.Ten} dày {So(Math.Min(h.X, h.Y))}";
                 case "Móng": return khuon.StartsWith("Giằng", StringComparison.Ordinal) ? khuon + " bê tông" : k.Ten.StartsWith("Đế", StringComparison.Ordinal) ? $"Đế móng bê tông {So(h.X)}x{So(h.Y)} dày {So(h.Z)}" : $"{k.Ten} bê tông {So(h.X)}x{So(h.Y)}";
                 case "Ram dốc, tam cấp": return khuon.StartsWith("Ram", StringComparison.Ordinal) ? "Ram dốc bê tông" : "Tam cấp ốp đá";
+                case "Trần": return k.Ten == "Tấm trần" ? $"{k.VatLieu} dày {So(h.Z)}" : null;
+                case "Đèn": return k.Ten == "Vỏ đèn" ? khuon : null;
                 case "Sân": return "Sân, đường nội bộ";
                 case "Giằng": return Regex.Replace(khuon, "^Giằng Ống", "Ống giằng");
                 case "Tôn mái" when khuon == "Mặt mái": return "Tấm mái";

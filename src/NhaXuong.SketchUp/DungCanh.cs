@@ -69,6 +69,7 @@ namespace NhaXuong.SketchUp
             }
             VachWc();
             BanLeTan();
+            Tran();
             San_NgoaiNha();
             DatGocNhin();
             if (canhQuan) CanhQuan();

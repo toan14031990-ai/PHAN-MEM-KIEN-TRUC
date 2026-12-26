@@ -301,23 +301,27 @@ namespace NhaXuong.TrichChiTiet
                 }
             }
 
+            /// <summary>Hai lớp lệch nhau vài mm (trục và mép cấu kiện) đọc trên giấy là một.</summary>
+            private bool Trung(List<double> a, List<double> b) => a.Count == b.Count && a.Zip(b, (x, y) => Math.Abs(x - y) < 1 + 0.1 * _s).All(x => x);
+
             /// <summary>Ba lớp kích thước ở phía dưới hoặc bên trái: chi tiết, tường – cột – trục, tổng. Lớp trùng lớp trong thì bỏ.</summary>
             private void Chuoi3(bool ngang, List<double> trong, List<double> ngoai)
             {
                 double chan = ngang ? Cua.YMin : Cua.XMin, kc = _c.KichThuoc.KhoangCachLop * _s, vt = chan - DauTien * _s;
                 var lop = new List<List<double>>();
                 if (trong.Count >= 2) lop.Add(trong);
-                if (ngoai.Count >= 2 && !ngoai.SequenceEqual(trong) && !(ngoai.Count == 2 && ngoai.All(trong.Contains))) lop.Add(ngoai);
+                if (ngoai.Count >= 2 && !Trung(ngoai, trong) && !(ngoai.Count == 2 && ngoai.All(v => trong.Contains(v)))) lop.Add(ngoai);
                 var het = trong.Concat(ngoai).ToList();
-                if (het.Count >= 2 && het.Max() - het.Min() >= HoMoc * _s) { var tong = new List<double> { het.Min(), het.Max() }; if (!lop.Any(l => l.SequenceEqual(tong))) lop.Add(tong); }
-                double xa = vt; foreach (var l in lop) { double cao = Chuoi(l, ngang, vt, chan, -1); xa = Math.Min(xa, vt - cao); vt -= Math.Max(kc, cao); }
+                if (het.Count >= 2 && het.Max() - het.Min() >= HoMoc * _s) { var tong = new List<double> { het.Min(), het.Max() }; if (!lop.Any(l => Trung(l, tong))) lop.Add(tong); }
+                var daVe = new List<List<double>>();
+                double xa = vt; foreach (var l in lop) { double cao = Chuoi(l, ngang, vt, chan, -1, daVe); if (cao == 0) continue; xa = Math.Min(xa, vt - cao); vt -= Math.Max(kc, cao); }
                 if (lop.Count == 0) return;
                 if (ngang) _duoi = Math.Min(_duoi, vt + kc - 2 * _s); else _trai = Math.Min(_trai, Math.Min(xa, vt + kc - 5 * _s));
             }
 
             /// <summary>Một chuỗi kích thước. Đoạn không đủ chỗ cho chữ thì chữ đưa sang bên hoặc lên hàng trên, tránh chữ đã có.
-            /// Trả về bề dày chuỗi chiếm về phía ngoài.</summary>
-            private double Chuoi(List<double> moc, bool ngang, double viTri, double chan, int phia)
+            /// Trả về bề dày chuỗi chiếm về phía ngoài; 0 là không vẽ vì trùng một lớp trong <paramref name="daVe"/>.</summary>
+            private double Chuoi(List<double> moc, bool ngang, double viTri, double chan, int phia, List<List<double>>? daVe = null)
             {
                 double ch = _c.CoChu.KichThuoc * _s, lech = (_c.KichThuoc.KhoangCachChu + _c.CoChu.KichThuoc / 2) * _s, buoc = ch * 1.35;
                 // Chữ nằm trên đường kích thước (chuỗi ngang) hoặc bên trái (chuỗi đứng), như mọi tờ khác của bộ.
@@ -355,6 +359,8 @@ namespace NhaXuong.TrichChiTiet
                     var chon = thu[cho < 0 ? thu.Count - 1 : cho];
                     k.ViTriChu = V(chon.M, chon.H); dat.Add(O(k.ViTriChu.Value, w)); hangLon = Math.Max(hangLon, chon.H);
                 }
+                // Bỏ mốc xong lại giống lớp đã vẽ thì thôi.
+                if (daVe != null) { if (daVe.Any(l => Trung(l, moc))) return 0; daVe.Add(moc); }
                 _da.AddRange(dat); foreach (var k in ds) _to.Them(k);
                 // Đường kích thước cũng chiếm chỗ.
                 _duong.Add(ngang ? new Hop(moc[0], viTri - 0.3 * _s, moc[moc.Count - 1], viTri + 0.3 * _s) : new Hop(viTri - 0.3 * _s, moc[0], viTri + 0.3 * _s, moc[moc.Count - 1]));
