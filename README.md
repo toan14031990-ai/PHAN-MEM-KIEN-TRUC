@@ -653,7 +653,7 @@ Trình tự, gối đầu, tổ đội, máy đi kèm, ngày nghỉ nằm ở `t
 ### Video trình tự thi công (MP4)
 
 ```bash
-nhaxuong video <tep.json> --xuat <ten.mp4> [--giay 60] [--khong-chu] [--khong-canh-quan] [--co 1080|1440|2160]
+nhaxuong video <tep.json> --xuat <ten.mp4> [--giay 60] [--khong-chu] [--khong-mua] [--khong-canh-quan] [--co 1080|1440|2160]
 ```
 
 Nút **Video thi công…** trên hộp thoại dùng cùng hàm. Phần mềm tự dựng cảnh từ mô hình 3D của phương án, mở một trang trong Google Chrome để quay từng khung hình
@@ -661,6 +661,8 @@ rồi lưu thẳng ra tệp MP4 (1920×1080, 30 hình/giây). Không cần Sketc
 
 * Trình tự: ép cọc (nếu có), đào móng, bê tông móng, lấp đất, khung (thép: cột, dầm sàn, kèo, xà gồ; bê tông: từng tầng cột, cốp pha, cốt thép, đổ sàn), mái, dàn giáo, tường,
   cửa kính, sân và hàng rào. Máy móc, số máy, đường chạy và góc quay tự đặt theo kích thước nhà.
+* Trên hình có ngày tháng chạy theo lịch, số ngày còn lại đếm lùi về 0, tên việc đang làm và thời tiết.
+* Trời nắng, xen vài đợt mưa ngắn (tránh lúc đổ bê tông, lợp mái). Mưa chỉ là hình minh hoạ, tiến độ không tính ngày mưa; tắt bằng ô chọn trong hộp thoại hoặc `--khong-mua`.
 * Số ngày, tên việc trên hình lấy từ tiến độ thi công. Tốc độ từng đoạn phim chia cho dễ xem, không tỷ lệ đều với số ngày. Máy và thợ trên hình là minh hoạ, không phải số lượng trong tiến độ.
 * Trang quay chỉ chạy trên máy (127.0.0.1, địa chỉ có mã ngẫu nhiên), không gửi mô hình đi đâu.
 * Mã: `src/NhaXuong.VideoThiCong` (ghi cảnh, nhận video) và `tools/video-thi-cong` (trang dựng cảnh, cách đóng gói ở README trong đó).

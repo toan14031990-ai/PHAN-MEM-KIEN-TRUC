@@ -49,10 +49,10 @@ async function chuanBi(C) {
       const t = i / FPS,
         o = N.L.gio(t * nhanh);
       N.dat(o, t * nhanh);
-      ve3D(N, datMay(N, o, W / H), Math.min(1, (t + 1 / FPS) / 0.6, (giay - t) / 0.9));
+      ve3D(N, datMay(N, o, W / H), Math.min(1, (t + 1 / FPS) / 0.6, (giay - t) / 0.9), N.L.troi(o).mua, t);
       if (r.getContext().isContextLost()) throw new Error('Card màn hình ngừng giữa chừng. Đóng bớt chương trình rồi xuất lại.');
       x.drawImage(r.domElement, 0, 0);
-      if (coChu) veChu(x, H, N.L, o, Math.min(t / 0.8, 1 - sg(o, 36.5 + N.L.d, 37.6 + N.L.d)));
+      if (coChu) veChu(x, H, N.L, o, Math.min(t / 0.8, 1 - sg(o, 38.5 + N.L.d, 39.6 + N.L.d)));
     },
   };
 }

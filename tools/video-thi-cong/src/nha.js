@@ -2,12 +2,13 @@
 import * as T from 'three';
 import { dungCanh } from './canh.js';
 import { lapLich } from './lich.js';
-import { kep } from './chung.js';
+import { kep, lp } from './chung.js';
 
 const NHIEU = `float h21(vec2 p){p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32);return fract(p.x*p.y);}
 float vn(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h21(i),h21(i+vec2(1,0)),f.x),mix(h21(i+vec2(0,1)),h21(i+vec2(1,1)),f.x),f.y);}
 float fbm(vec2 p){float a=.5,v=0.;for(int i=0;i<5;i++){v+=a*vn(p);p=p*2.03+17.1;a*=.5;}return v;}`;
 const MU = new T.Color().setRGB(0.66, 0.79, 0.92);
+const MU_MUA = new T.Color().setRGB(0.4, 0.45, 0.5);
 const TANG_TOI_DA = 8;
 
 function troi(nang, guong) {
@@ -17,13 +18,13 @@ function troi(nang, guong) {
       side: T.BackSide,
       depthWrite: false,
       fog: false,
-      uniforms: { sd: { value: nang.clone() }, hz: { value: MU } },
+      uniforms: { sd: { value: nang.clone() }, hz: { value: MU.clone() }, may: { value: 0 } },
       vertexShader: 'varying vec3 d;void main(){d=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
       fragmentShader:
         NHIEU +
-        `varying vec3 d;uniform vec3 sd,hz;void main(){vec3 v=normalize(d);float h=max(${guong ? 'abs(v.y)*1.5+.05' : 'v.y'},0.);vec3 c=mix(hz,${guong ? 'vec3(.17,.30,.44)' : 'vec3(.07,.24,.64)'},1.-exp(-h*6.));
- vec2 q=v.xz/(h+.16);float f=fbm(q*.9+3.);float m=smoothstep(.47,.70,f)*smoothstep(.0,.10,h);float l=fbm(q*.9+3.+sd.xz*.12);vec3 cl=mix(vec3(1.18),vec3(.80,.85,.92),clamp((l-.45)*2.2,0.,1.));c=mix(c,cl,m*.82);
- float g=max(dot(v,sd),0.);c+=vec3(1.,.86,.62)*(pow(g,14.)*.22+pow(g,400.)*2.5);gl_FragColor=vec4(c,1.);}`,
+        `varying vec3 d;uniform vec3 sd,hz;uniform float may;void main(){vec3 v=normalize(d);float h=max(${guong ? 'abs(v.y)*1.5+.05' : 'v.y'},0.);vec3 c=mix(hz,${guong ? 'vec3(.17,.30,.44)' : 'vec3(.07,.24,.64)'},1.-exp(-h*6.));
+ vec2 q=v.xz/(h+.16);float f=fbm(q*.9+3.);float m=smoothstep(.47,.70,f)*smoothstep(.0,.10,h);float l=fbm(q*.9+3.+sd.xz*.12);vec3 cl=mix(vec3(1.18),vec3(.80,.85,.92),clamp((l-.45)*2.2,0.,1.));c=mix(c,cl,m*.82);c=mix(c,hz*mix(.72,1.05,l)*mix(1.,.8,h),may*.94);
+ float g=max(dot(v,sd),0.);c+=vec3(1.,.86,.62)*(pow(g,14.)*.22+pow(g,400.)*2.5)*(1.-may);gl_FragColor=vec4(c,1.);}`,
     }),
   );
 }
@@ -48,7 +49,8 @@ function traiKhuon(C) {
 
 export async function dungNha(r, C) {
   const s = new T.Scene(),
-    U = { uT: { value: 0 } };
+    U = { uT: { value: 0 } },
+    uUot = { value: 0 };
   const { lay, nhan } = traiKhuon(C);
 
   // Mô hình (mm, z lên) → cảnh (m, y lên), xoay quanh trục đứng cho mặt tiền về -x.
@@ -114,6 +116,7 @@ export async function dungNha(r, C) {
     soTang: matSan.length + 1,
     coc: coc.length > 0,
     vanPhong: !matSan.length && vat.some((v) => v.nhan === 'Sàn'),
+    coMua: C.coMua,
     tienDo: C.tienDo,
   });
 
@@ -347,11 +350,13 @@ export async function dungNha(r, C) {
     });
     m.onBeforeCompile = (q) => {
       q.uniforms.van = { value: van.co };
+      q.uniforms.uot = uUot;
       q.uniforms.lo = { value: new T.Vector4(...lo) };
       q.uniforms.dg = { value: new T.Vector3(x0 - 38, x1 + 12.5, z1 + 15) };
       q.vertexShader = q.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vP;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvP=(modelMatrix*vec4(position,1.)).xyz;');
       q.fragmentShader = q.fragmentShader
-        .replace('#include <common>', NHIEU + '\n#include <common>\nvarying vec3 vP;uniform sampler2D van;uniform vec4 lo;uniform vec3 dg;')
+        .replace('#include <common>', NHIEU + '\n#include <common>\nvarying vec3 vP;uniform sampler2D van;uniform vec4 lo;uniform vec3 dg;uniform float uot;')
+        .replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\n{float vu=smoothstep(.5,.66,fbm(vP.xz*.34+9.));vu*=smoothstep(1.02,1.2,diffuseColor.r/max(diffuseColor.g,.001));diffuseColor.rgb*=1.-uot*(.2+.2*vu);roughnessFactor=mix(roughnessFactor,mix(.75,.34,vu),uot);}')
         .replace('#include <color_fragment>', '{vec3 d=mix(vec3(.30,.215,.14),vec3(.42,.32,.22),fbm(vP.xz*.35))*mix(.8,1.12,fbm(vP.xz*2.3+vP.y));' + frag + '}');
     };
     m.customProgramCacheKey = () => khoa;
@@ -399,6 +404,14 @@ export async function dungNha(r, C) {
   const dat = (o, r_) => {
     may(o, r_);
     U.uT.value = o;
+    const w = L.troi(o);
+    cauTroi.material.uniforms.may.value = w.may;
+    cauTroi.material.uniforms.hz.value.lerpColors(MU, MU_MUA, w.may);
+    s.fog.color.copy(cauTroi.material.uniforms.hz.value);
+    s.fog.far = lp(1250, 760, w.may) * co;
+    nang.intensity = lp(4.1, 0.9, w.may);
+    s.environmentIntensity = lp(0.62, 0.95, w.may);
+    uUot.value = w.uot;
     const k = kep((o - 4.7) / 1.2),
       e = k * k * (3 - 2 * k);
     ho.scale.y = Math.max(0.0001, 1 - e);

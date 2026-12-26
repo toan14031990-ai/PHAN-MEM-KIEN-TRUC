@@ -35,6 +35,8 @@ namespace NhaXuong.Tests
             Assert.False(g.GetProperty("coChu").GetBoolean());
             Assert.NotEmpty(g.GetProperty("khuon").EnumerateArray());
             var tienDo = g.GetProperty("tienDo");
+            Assert.Equal("2027-03-01", tienDo.GetProperty("khoiCong").GetString());
+            Assert.True(g.GetProperty("coMua").GetBoolean());
             int tong = tienDo.GetProperty("tongNgay").GetInt32();
             var viec = tienDo.GetProperty("viec").EnumerateArray().ToList();
             Assert.Contains(viec, v => v.GetProperty("ma").GetString() == "DAO");
