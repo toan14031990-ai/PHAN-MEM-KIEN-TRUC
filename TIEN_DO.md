@@ -1379,3 +1379,8 @@ Yêu cầu: chuyển sang Revit mà giữ nguyên thuộc tính, không đi qua 
   mảng rộng pha nhạt để chữ đè lên vẫn đọc được. Bảng màu ở `CauHinh/MauMatNgoai.cs`.
 - Nền màu nằm ở lớp riêng `KT-MD-MAU` (tệp CAD: `9.DTC-MAU-VAT-LIEU`), tắt lớp là về nét trơn. Mặt bằng tô nhạt nền phòng theo loại (làm việc, sảnh, họp, vệ sinh, thang, ram…) ở lớp `KT-MB-MAU`
   (tệp CAD: `9.DTC-MAU-PHONG`); nền xưởng để trống vì mảng quá rộng, chói trên nền đen của AutoCAD. Chọn in đen trắng thì không vẽ nền màu. Nhập CAD đã sửa bỏ qua hai lớp này.
+
+## Khu vệ sinh theo số người: bỏ chậu giặt đứng giữa tường WC nữ (26/12/2026)
+
+- Chậu lau sàn (kích thước 365 trên tờ chi tiết WC) và vách ngắn cạnh nó bỏ khỏi mô hình: cạnh dãy lavabo và dãy buồng xí đều kín chỗ, để giữa tường thì chắn lối đi.
+  Mặt bằng, chi tiết, 3D, Revit, khối lượng đọc chung mô hình nên cùng hết. Khu vệ sinh khai tay và WC văn phòng vẫn có chậu liền dãy lavabo.
