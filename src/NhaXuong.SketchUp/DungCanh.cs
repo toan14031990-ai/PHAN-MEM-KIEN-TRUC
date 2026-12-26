@@ -106,6 +106,8 @@ namespace NhaXuong.SketchUp
         private string VlLogo => VlBo("Chữ logo", "logo");
         private string VlKinh => VlBo("Kính trong", "kinh", 0.38);
         private string VlNhom => VlBo("Nhôm sơn tĩnh điện – khung", "khungCua");
+        private string VlCuaGo => VlBo("Gỗ công nghiệp – cửa", "cuaGo");
+        private string VlCuaNhua => VlBo("Nhựa uPVC – cửa", "cuaNhua");
         private string VlNhomCanh => VlBo("Nhôm sơn tĩnh điện – cánh", "canhCua");
         private string VlCuaCuon => VlBo("Cửa cuốn thép sơn", "cuaCuon");
         private string VlCuaThep => Vl("Cửa thép sơn", 118, 128, 136);

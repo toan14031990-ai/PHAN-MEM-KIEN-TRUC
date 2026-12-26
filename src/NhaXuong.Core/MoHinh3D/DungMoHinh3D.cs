@@ -486,7 +486,7 @@ namespace NhaXuong.Core.MoHinh3D
                 var cua = Them(new Cua3D
                 {
                     Ma = $"CUA/{c.Ma}/{++ic}", KyHieu = c.Ma, Ten = $"{(di ? "Cửa đi" : "Cửa sổ")} {c.Ma} {S(c.Rong, "0")}x{S(c.Cao, "0")} ({c.ViTri})",
-                    Nhom = di ? NhomPhanTu.CuaDi : NhomPhanTu.CuaSo, LoaiCua = c.Loai, MaTuong = chu.Ma, Tang = MaTang(c.Tang), TangSo = c.Tang, HaiCanh = c.HaiCanh, BanLe = c.BanLe,
+                    Nhom = di ? NhomPhanTu.CuaDi : NhomPhanTu.CuaSo, LoaiCua = c.Loai, MaTuong = chu.Ma, Tang = MaTang(c.Tang), TangSo = c.Tang, HaiCanh = c.HaiCanh, BanLe = c.BanLe, HuongMo = c.HuongMo,
                     Tam = chu.Dau + chu.Huong * (c.T - Lech(chu)), HuongTuong = chu.Huong, PhapTuyenTrong = c.PhapTuyenTrong, Rong = c.Rong, Cao = c.Cao, ZBau = zb,
                     DayTuong = chu.Day, VatLieu = c.VatLieu, ViTri = c.ViTri, ChiuLuc = false, BenNgoai = c.Tuong.Loai == LoaiTuong.BaoChe,
                 });

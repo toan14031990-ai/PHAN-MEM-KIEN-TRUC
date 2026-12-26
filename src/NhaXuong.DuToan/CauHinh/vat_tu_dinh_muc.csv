@@ -70,8 +70,9 @@ BOTBA,Bột bả tường,kg,Sơn,bot ba|ba tuong|matit
 GO.VANKHUON,Gỗ ván khuôn / ván ép cốp pha,m3,Gỗ,go van khuon|van khuon go|coppha|cop pha|van ep|go nhom
 CUA.CUON,Cửa cuốn,m2,Cửa,cua cuon
 CUA.NHOMKINH,Cửa nhôm kính,m2,Cửa,cua & nhom & !cuon
-CUA.THEP,Cửa thép / cửa chống cháy,m2,Cửa,cua & thep|chong chay|thoat hiem & !cuon
+CUA.THEP,Cửa thép / cửa chống cháy,m2,Cửa,cua & thep|chong chay|thoat hiem & !cuon|upvc|nhua|kinh|go
 CUA.NHUA,Cửa nhựa lõi thép uPVC,m2,Cửa,cua & upvc|nhua loi thep
+CUA.GO,Cửa gỗ công nghiệp,m2,Cửa,cua & go & !cuon|kinh|thep
 LOUVER,Cửa chớp / louver,m2,Cửa,louver|cua chop|lam gio
 KINH,Kính xây dựng,m2,Kính,kinh & cuong luc|dan|an toan|trang|phan quang|hop & !cua
 ONG.PVC,Ống nhựa PVC/uPVC,m,Ống nước,ong & pvc|upvc & !thep

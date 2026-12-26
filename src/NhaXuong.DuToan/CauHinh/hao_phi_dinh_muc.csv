@@ -626,6 +626,8 @@ AH.32111,NC,NC.3.5/7,"Nhân công bậc 3,5/7 – nhóm 1",công,0.25,ước tí
 TT.CUA.CUON,VL,CUA.CUON,cửa cuốn,m2,1,ước tính – cần đối chiếu
 TT.CUA.NHOMKINH,VL,CUA.NHOMKINH,cửa nhôm kính,m2,1,ước tính – cần đối chiếu
 TT.CUA.THEP,VL,CUA.THEP,"cửa thép, cửa chống cháy",m2,1,ước tính – cần đối chiếu
+TT.CUA.GO,VL,CUA.GO,cửa gỗ,m2,1,ước tính – cần đối chiếu
+TT.CUA.NHUA,VL,CUA.NHUA,cửa nhựa lõi thép uPVC,m2,1,ước tính – cần đối chiếu
 TT.LOUVER,VL,LOUVER,cửa chớp/louver,m2,1,ước tính – cần đối chiếu
 TT.XAY.GACHRONG,VL,GACH.RONG,"Gạch rỗng 2 lỗ 6,5x10,5x22",viên,560,ước tính – cần đối chiếu (mốc 5)
 TT.XAY.GACHRONG,VL,VXM.M75,Vữa xi măng mác 75,m3,0.25,ước tính – cần đối chiếu (mốc 5)

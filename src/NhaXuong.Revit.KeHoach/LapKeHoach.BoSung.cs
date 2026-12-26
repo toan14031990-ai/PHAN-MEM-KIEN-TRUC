@@ -218,6 +218,7 @@ namespace NhaXuong.Revit.KeHoach
                             Dat("CaoDoBau", S(c.ZBau) + " mm");
                             Dat("SoCanh", c.HaiCanh ? "2" : "1");
                             Dat("BanLe", c.BanLe.ToString());
+                            if (CuaDinhVi.LaMoQuay(c.LoaiCua)) Dat("ChieuMo", c.HuongMo.ToString());
                             Dat("TuongChu", c.MaTuong);
                             break;
                         case San3D s:

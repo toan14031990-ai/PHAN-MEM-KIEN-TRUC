@@ -889,10 +889,20 @@
    "donVi": "",
    "goiY": ""
   },
-  "kienTruc.cua[].vatLieu": {
-   "nhan": "Vật liệu",
+  "kienTruc.cua[].soCanh": {
+   "nhan": "Số cánh",
    "donVi": "",
-   "goiY": ""
+   "goiY": "Chỉ cho cửa đi. Trống: theo loại cửa và bề rộng"
+  },
+  "kienTruc.cua[].chatLieu": {
+   "nhan": "Vật liệu cửa đi",
+   "donVi": "",
+   "goiY": "Chọn sẵn thì bản vẽ, 3D, khối lượng cùng đổi theo"
+  },
+  "kienTruc.cua[].vatLieu": {
+   "nhan": "Ghi vật liệu khác",
+   "donVi": "",
+   "goiY": "Chỉ dùng khi không chọn ở ô Vật liệu cửa đi"
   },
   "kienTruc.mauCua": {
    "nhan": "Kích thước và block cửa",
@@ -903,6 +913,26 @@
    "nhan": "CỬA ĐI",
    "donVi": "",
    "goiY": ""
+  },
+  "kienTruc.mauCua.cuaDi.soCanh": {
+   "nhan": "Số cánh",
+   "donVi": "",
+   "goiY": "Cho cửa đi của xưởng và cửa buồng thang. Tự động: từ 1600 mm trở lên là 2 cánh. Đổi riêng từng cửa: bấm vào cửa trên mặt bằng"
+  },
+  "kienTruc.mauCua.cuaDi.chatLieu": {
+   "nhan": "Vật liệu",
+   "donVi": "",
+   "goiY": "Cho mọi cửa đi, trừ cửa buồng thang (giữ thép chống cháy) và cửa kính lối vào. Đổi riêng từng cửa: bấm vào cửa trên mặt bằng"
+  },
+  "kienTruc.mauCua.cuaDi.huongMo": {
+   "nhan": "Chiều mở",
+   "donVi": "",
+   "goiY": "Cho cửa đi của xưởng. Tự động: mở ra ngoài, theo chiều thoát nạn"
+  },
+  "kienTruc.mauCua.cuaDi.banLe": {
+   "nhan": "Bên bản lề",
+   "donVi": "",
+   "goiY": "Cho cửa 1 cánh của xưởng, kể theo chiều trục từ 1, A trở đi"
   },
   "kienTruc.mauCua.cuaDi.rong": {
    "nhan": "Rộng",
@@ -2377,6 +2407,14 @@
   "MatGhepVanPhong.MatSau": "Mặt sau (trục dọc cuối)",
   "MatGhepVanPhong.HoiDau": "Hồi đầu (trục 1)",
   "MatGhepVanPhong.HoiCuoi": "Hồi cuối (trục ngang cuối)",
+  "SoCanhCua.MotCanh": "1 cánh",
+  "SoCanhCua.HaiCanh": "2 cánh",
+  "ChatLieuCua.NhomKinh": "Nhôm kính",
+  "ChatLieuCua.KinhCuongLuc": "Kính cường lực",
+  "ChatLieuCua.Thep": "Thép sơn tĩnh điện",
+  "ChatLieuCua.ThepChongChay": "Thép chống cháy EI 60",
+  "ChatLieuCua.Go": "Gỗ công nghiệp",
+  "ChatLieuCua.NhuaLoiThep": "Nhựa lõi thép uPVC",
   "BanLeCua.Phai": "Phải",
   "BanLeCua.Trai": "Trái",
   "CheDoKheNhiet.Khong": "Không đặt khe",
@@ -2493,6 +2531,7 @@
   "kienTruc.suaTay",
   "kienTruc.doiCuaCuon",
   "kienTruc.doiCuaDi",
+  "kienTruc.kieuCua",
   "kienTruc.doiBuongThang",
   "kienTruc.veSinhTheoNguoi.doi",
   "kienTruc.matCat"
@@ -2531,6 +2570,8 @@
      { "nhan": "Phía trên tường bao", "o": ["kienTruc.chieuCaoTuong.tamTuongBao"] },
      { "nhan": "Cửa cuốn (rộng × cao)", "o": ["kienTruc.mauCua.cuaCuon.rong", "kienTruc.mauCua.cuaCuon.cao"] },
      { "nhan": "Cửa đi (rộng × cao)", "o": ["kienTruc.mauCua.cuaDi.rong", "kienTruc.mauCua.cuaDi.cao"] },
+     { "nhan": "Cửa đi: số cánh, vật liệu", "ngan": "/", "o": ["kienTruc.mauCua.cuaDi.soCanh", "kienTruc.mauCua.cuaDi.chatLieu"] },
+     { "nhan": "Cửa đi: chiều mở, bản lề", "ngan": "/", "o": ["kienTruc.mauCua.cuaDi.huongMo", "kienTruc.mauCua.cuaDi.banLe"] },
      { "nhan": "Cửa sổ (rộng × cao)", "o": ["kienTruc.mauCua.cuaSo.rong", "kienTruc.mauCua.cuaSo.cao"] }
     ]
    },

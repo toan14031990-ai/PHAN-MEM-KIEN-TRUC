@@ -546,8 +546,8 @@ namespace NhaXuong.Ifc
                 {
                     string op = c.LoaiCua switch
                     {
-                        LoaiCua.CuaCuon => "ROLLINGUP", LoaiCua.CuaTruot => "SLIDING_TO_LEFT", LoaiCua.CuaDi2Canh => "DOUBLE_DOOR_SINGLE_SWING",
-                        LoaiCua.CuaThoatHiem => "DOUBLE_DOOR_SINGLE_SWING", _ => "SINGLE_SWING_LEFT",
+                        LoaiCua.CuaCuon => "ROLLINGUP", LoaiCua.CuaTruot => "SLIDING_TO_LEFT", _ when c.HaiCanh => "DOUBLE_DOOR_SINGLE_SWING",
+                        _ => c.BanLeBenTrai == (c.HuongMo == HuongMoCua.VaoTrong) ? "SINGLE_SWING_LEFT" : "SINGLE_SWING_RIGHT",
                     };
                     e = PhanTu(c, datCua, hinh, c.Cao, c.Rong, new E(KieuIfc(c)), new E(op), null);
                 }

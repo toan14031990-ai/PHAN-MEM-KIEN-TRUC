@@ -129,7 +129,44 @@ namespace NhaXuong.Core.QuyTac
         public string ChiuLua { get; set; } = "";
         /// <summary>Số cánh theo block người dùng chọn; trống thì theo bề rộng.</summary>
         public int? SoCanhBlock { get; set; }
-        public bool HaiCanh => SoCanhBlock is int s ? s >= 2 : LaHaiCanh(Loai, Rong);
+        /// <summary>Số cánh người dùng chọn; trống thì theo bề rộng.</summary>
+        public SoCanhCua? SoCanh { get; set; }
+        public bool HaiCanh => SoCanhBlock is int s ? s >= 2 : SoCanh is { } sc ? sc == SoCanhCua.HaiCanh : LaHaiCanh(Loai, Rong);
+        /// <summary>Vật liệu cánh người dùng chọn; trống thì <see cref="VatLieu"/> là câu mặc định hoặc câu tự ghi.</summary>
+        public ChatLieuCua? ChatLieu { get; set; }
+        /// <summary>Khoá ổn định của cửa đi tự bố trí, để giữ kiểu người dùng chọn khi đổi kích thước nhà; trống với cửa khai báo, cửa sửa tay.</summary>
+        public string Khoa { get; set; } = "";
+        /// <summary>Cửa đi cánh mở quay (chọn được số cánh, vật liệu, chiều mở).</summary>
+        public bool MoQuay => LaMoQuay(Loai);
+        public static bool LaMoQuay(LoaiCua l) => l is LoaiCua.CuaDi1Canh or LoaiCua.CuaDi2Canh or LoaiCua.CuaThoatHiem;
+        /// <summary>Cửa buồng thang thoát nạn: phải là cửa ngăn cháy.</summary>
+        public bool PhaiChongChay => GanBuongThang;
+
+        public static string TenChatLieu(ChatLieuCua v) => v switch
+        {
+            ChatLieuCua.NhomKinh => "nhôm kính", ChatLieuCua.KinhCuongLuc => "kính cường lực 12 mm khung nhôm", ChatLieuCua.Thep => "thép sơn tĩnh điện",
+            ChatLieuCua.ThepChongChay => "thép chống cháy EI 60", ChatLieuCua.Go => "gỗ công nghiệp", _ => "nhựa lõi thép uPVC",
+        };
+
+        public void DatSoCanh(SoCanhCua s)
+        {
+            if (!MoQuay) return;
+            SoCanh = s;
+            if (Loai != LoaiCua.CuaThoatHiem) Loai = s == SoCanhCua.HaiCanh ? LoaiCua.CuaDi2Canh : LoaiCua.CuaDi1Canh;
+        }
+
+        /// <summary>Viết lại câu vật liệu theo vật liệu đã chọn; chưa chọn thì chỉ sửa số cánh, chiều mở trong câu đang có cho khớp cửa.</summary>
+        public void GhiLaiVatLieu()
+        {
+            if (!MoQuay) return;
+            string canh = HaiCanh ? "2 cánh" : "1 cánh", mo = HuongMo == HuongMoCua.RaNgoai ? "mở ra ngoài" : "mở vào trong";
+            if (ChatLieu is { } v)
+            {
+                VatLieu = Loai == LoaiCua.CuaThoatHiem ? $"Cửa {TenChatLieu(v)} thoát hiểm, tay đẩy, {mo}" : $"Cửa đi {TenChatLieu(v)}, {canh} mở quay";
+                if (v == ChatLieuCua.ThepChongChay && ChiuLua == "") ChiuLua = QuyTacNhieuTang.ChiuLuaCuaThang;
+            }
+            else VatLieu = VatLieu.Replace(HaiCanh ? "1 cánh" : "2 cánh", canh).Replace("mở ra ngoài", mo).Replace("mở vào trong", mo);
+        }
 
         /// <summary>Cửa có bậu dưới mặt phẳng cắt thì cắt qua tường (tường ngắt, vẽ nét liền); cao hơn thì vẽ nét đứt.</summary>
         public bool CatTuong(double caoMatPhangCat) => Loai != LoaiCua.CuaTroi && CaoDoBau < caoMatPhangCat;

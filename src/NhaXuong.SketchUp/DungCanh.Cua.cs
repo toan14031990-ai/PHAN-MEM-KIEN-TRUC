@@ -17,9 +17,8 @@ namespace NhaXuong.SketchUp
         {
             var y = new Diem3(c.PhapTuyenTrong.X, c.PhapTuyenTrong.Y, 0).DonVi;
             var x = y.Cheo(Diem3.TrucZ);
-            bool cungChieu = x.X * c.HuongTuong.X + x.Y * c.HuongTuong.Y > 0;
-            bool leTrai = (c.BanLe == BanLeCua.Trai) == cungChieu;
-            var k = _c.Lay($"CUA|{c.KyHieu}|{c.LoaiCua}|{c.Rong:0.#}|{c.Cao:0.#}|{c.DayTuong:0.#}|{c.HaiCanh}|{leTrai}|{c.VatLieu}", () => KhuonCua(c, leTrai));
+            bool leTrai = c.BanLeBenTrai;
+            var k = _c.Lay($"CUA|{c.KyHieu}|{c.LoaiCua}|{c.Rong:0.#}|{c.Cao:0.#}|{c.DayTuong:0.#}|{c.HaiCanh}|{leTrai}|{c.HuongMo}|{c.VatLieu}", () => KhuonCua(c, leTrai));
             _c.Dat(k, "Cửa", $"{c.KyHieu} {c.ViTri}", new Diem3(c.Tam.X, c.Tam.Y, c.ZBau) - x * (c.Rong / 2), x, y);
         }
 
@@ -168,8 +167,12 @@ namespace NhaXuong.SketchUp
         private void CuaDi(KhuonSk k, Cua3D c, bool leTrai)
         {
             double b = c.Rong, h = c.Cao, e = Math.Min(60, b / 10), m = b / 2, z0 = 8, z1 = h - e - 3;
-            bool thoat = c.LoaiCua == LoaiCua.CuaThoatHiem, kinh = !thoat && c.VatLieu.IndexOf("kính", StringComparison.OrdinalIgnoreCase) >= 0;
-            KhungCuaDi(k, b, h, e, kinh ? VlNhom : VlCuaThep);
+            bool thoat = c.LoaiCua == LoaiCua.CuaThoatHiem;
+            bool Co(string chu) => c.VatLieu.IndexOf(chu, StringComparison.OrdinalIgnoreCase) >= 0;
+            bool kinh = Co("kính"), go = Co("cửa gỗ") || Co("cửa đi gỗ"), nhua = Co("uPVC");
+            string vlCanh = go ? VlCuaGo : nhua ? VlCuaNhua : VlCuaThep;
+            double yLe = c.HuongMo == HuongMoCua.RaNgoai ? -30 : 30; // bản lề ở phía cánh mở ra
+            KhungCuaDi(k, b, h, e, kinh ? VlNhom : vlCanh);
             var canh = c.HaiCanh ? new[] { (e + 3, m - 2, true), (m + 2, b - e - 3, false) } : new[] { (e + 3, b - e - 3, leTrai) };
             foreach (var (x0, x1, trai) in canh)
             {
@@ -180,8 +183,8 @@ namespace NhaXuong.SketchUp
                     k.Khoi.Add(Khung("Khung cánh", VlNhomCanh, x0, z0, x1, z1, -22, 22, (x0 + r, z0 + 120, x1 - r, z1 - r)));
                     k.Khoi.Add(Kinh(x0 + r, z0 + 120, x1 - r, z1 - r));
                 }
-                else k.Khoi.Add(Hop("Cánh thép", VlCuaThep, x0, -25, z0, x1, 25, z1));
-                foreach (var z in new[] { 250, h / 2, h - 300 }) k.Khoi.Add(CanhSketchUp.Ong("Bản lề", VlInox, new Diem3(xb, 30, z - 50), new Diem3(xb, 30, z + 50), 16, 8));
+                else k.Khoi.Add(Hop(go ? "Cánh gỗ" : nhua ? "Cánh nhựa" : "Cánh thép", vlCanh, x0, -25, z0, x1, 25, z1));
+                foreach (var z in new[] { 250, h / 2, h - 300 }) k.Khoi.Add(CanhSketchUp.Ong("Bản lề", VlInox, new Diem3(xb, yLe, z - 50), new Diem3(xb, yLe, z + 50), 16, 8));
                 if (thoat)
                 {
                     // Thanh đẩy ở phía trong nhà, cao 1000 như tờ chi tiết cửa.

@@ -17,6 +17,8 @@ namespace NhaXuong.Core.MoHinh
         public List<DoiCuaCuonKhaiBao> DoiCuaCuon { get; set; } = new();
         /// <summary>Cửa thoát hiểm dọc nhà tự bố trí mà người dùng kéo sang chỗ khác trên khung xem trước; cửa sổ tự bố trí lại theo.</summary>
         public List<DoiCuaDiKhaiBao> DoiCuaDi { get; set; } = new();
+        /// <summary>Số cánh, vật liệu, chiều mở, bản lề người dùng chọn riêng cho từng cửa đi tự bố trí trên khung xem trước.</summary>
+        public List<KieuCuaKhaiBao> KieuCua { get; set; } = new();
         /// <summary>Buồng thang thoát nạn của xưởng nhiều tầng mà người dùng kéo sang gian khác; cửa và cửa sổ của thang đi theo ở mọi tầng.</summary>
         public List<DoiBuongThangKhaiBao> DoiBuongThang { get; set; } = new();
         /// <summary>Mặt cắt người dùng thêm (C-C, D-D…) và chỗ dời riêng của hai mặt cắt tự có A-A, B-B.</summary>
@@ -282,7 +284,7 @@ namespace NhaXuong.Core.MoHinh
     /// <summary>Kích thước, block của ba loại cửa. Kích thước dùng cho cửa tự bố trí ở xưởng và buồng thang; block dùng cho mọi cửa cùng loại.</summary>
     public sealed class MauCuaKhaiBao
     {
-        public MotMauCua CuaDi { get; set; } = new();
+        public MauCuaDi CuaDi { get; set; } = new();
         public MotMauCua CuaSo { get; set; } = new();
         public MotMauCua CuaCuon { get; set; } = new();
         /// <summary>Mẫu áp cho một loại cửa; louver, cửa trượt, cửa trời không có mẫu riêng.</summary>
@@ -292,7 +294,7 @@ namespace NhaXuong.Core.MoHinh
         };
     }
 
-    public sealed class MotMauCua
+    public class MotMauCua
     {
         /// <summary>Bề rộng lỗ cửa, mm. Trống: đo từ block (nếu có block), không thì theo cấu hình.</summary>
         public double? Rong { get; set; }
@@ -325,6 +327,10 @@ namespace NhaXuong.Core.MoHinh
         public int Tang { get; set; } = 1;
         public HuongMoCua HuongMo { get; set; } = HuongMoCua.VaoTrong;
         public BanLeCua BanLe { get; set; } = BanLeCua.Trai;
+        /// <summary>Số cánh cửa đi. Trống: theo loại cửa và bề rộng.</summary>
+        public SoCanhCua? SoCanh { get; set; }
+        /// <summary>Vật liệu cửa đi chọn sẵn; có chọn thì thay cho câu ghi ở <see cref="VatLieu"/>.</summary>
+        public ChatLieuCua? ChatLieu { get; set; }
         public string? VatLieu { get; set; }
     }
 

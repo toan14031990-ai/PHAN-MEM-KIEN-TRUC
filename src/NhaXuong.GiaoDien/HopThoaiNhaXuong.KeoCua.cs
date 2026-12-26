@@ -38,15 +38,19 @@ namespace NhaXuong.GiaoDien
             _nutTraCua.Visible = _coDoiCho;
             int tang = XemTruoc.TangMatBang(m, hinh);
             var vat = tang > 0 ? DoiCuaXuong.CacVat(m, tang) : new List<VatKeo>();
+            // Cửa phòng, WC, buồng thang, cửa tầng trên: bấm vào để đổi kiểu, không kéo riêng được. Đứng trước để bấm trúng cửa nằm trong khung thang, khu vệ sinh.
+            var chiBam = new HashSet<object>();
+            if (tang > 0) { var cua = DoiCuaXuong.CacCuaChiBam(m, tang); vat.InsertRange(0, cua); foreach (var v in cua) chiBam.Add(v.Vat); }
             if (tang > 0 && _toMatBang != null)
                 vat.AddRange(_toMatBang.VungKyHieuCat.Select(v => new VatKeo(m.KienTruc.MatCat.First(c => c.Ten == v.Ten), new Hinh4(v.X0, v.Y0, v.X1, v.Y1))));
             static RectangleF R(Hinh4 h) => RectangleF.FromLTRB((float)h.X0, (float)h.Y0, (float)h.X1, (float)h.Y1);
             static Diem2 D(PointF p) => new(p.X, p.Y);
             _xem.DatVatKeo(vat.Select(v => R(v.Khung)).ToList());
-            _xem.XemCho = (i, bam, p) => DoiCuaXuong.XemCho(m, vat[i], D(bam), D(p)) is { } c ? (c.Vung is { } g ? R(g) : null, R(c.Bong)) : null;
-            _xem.DaBam = (i, p) => { if (vat[i].Vat is MatCatKyHieu c) MenuMatCat(c, p); };
+            _xem.XemCho = (i, bam, p) => !chiBam.Contains(vat[i].Vat) && DoiCuaXuong.XemCho(m, vat[i], D(bam), D(p)) is { } c ? (c.Vung is { } g ? R(g) : null, R(c.Bong)) : null;
+            _xem.DaBam = (i, p) => { if (vat[i].Vat is MatCatKyHieu c) MenuMatCat(c, p); else if (vat[i].Vat is CuaDinhVi cua && DoiCuaXuong.DoiKieuDuoc(cua)) MenuCua(m, cua, p); };
             _xem.DaTha = (i, bam, p) =>
             {
+                if (chiBam.Contains(vat[i].Vat)) { _xem.BaoNoi("Cửa này đi theo phòng hoặc buồng thang, không kéo riêng được. Bấm vào cửa để đổi số cánh, vật liệu, chiều mở.", KieuDang.Nhac); return; }
                 if (DoiCuaXuong.XemCho(m, vat[i], D(bam), D(p)) is not { } cho)
                 {
                     _xem.BaoNoi(vat[i].Vat switch

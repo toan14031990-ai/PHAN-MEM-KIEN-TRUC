@@ -245,6 +245,16 @@ namespace NhaXuong.Core.MoHinh3D
         /// <summary>Số cánh và phía bản lề như trên mặt bằng, mặt đứng (phía bản lề kể theo <see cref="HuongTuong"/>).</summary>
         public bool HaiCanh { get; set; }
         public BanLeCua BanLe { get; set; }
+        public HuongMoCua HuongMo { get; set; }
+        /// <summary>Đứng ngoài nhà nhìn vào, bản lề ở bên trái.</summary>
+        public bool BanLeBenTrai
+        {
+            get
+            {
+                var y = PhapTuyenTrong; // tay phải của người nhìn vào là (y.Y, −y.X)
+                return (BanLe == BanLeCua.Trai) == (y.Y * HuongTuong.X - y.X * HuongTuong.Y > 0);
+            }
+        }
         public bool LaCuaDi => Nhom == NhomPhanTu.CuaDi;
     }
 

@@ -102,7 +102,7 @@ namespace NhaXuong.GiaoDien
                 if (hang.Controls.Count > 0) hang.Controls.Add(new Label { Text = dong.Ngan, AutoSize = true, Margin = new Padding(2, 7, 2, 0), Font = KieuDang.Phong(10f), ForeColor = KieuDang.ChuPhu });
                 o.Font = KieuDang.Phong(to ? 11f : 10f);
                 o.ForeColor = mau;
-                if (o is TextBox or ComboBox) o.Width = to ? _rongOChinh : dong.O.Count > 1 ? 78 : o is ComboBox ? 220 : dau?.Kieu == KieuTruong.Chu ? 340 : 120;
+                if (o is TextBox or ComboBox) o.Width = to ? _rongOChinh : dong.O.Count > 1 ? (o is ComboBox ? 160 : 78) : o is ComboBox ? 220 : dau?.Kieu == KieuTruong.Chu ? 340 : 120;
                 o.Margin = new Padding(3, 1, 3, 1);
                 _tip.SetToolTip(o, tip.Trim());
                 OTheoDuongDan[dd] = o;
@@ -114,8 +114,11 @@ namespace NhaXuong.GiaoDien
             var dv = new Label { Text = donVi, AutoSize = true, Margin = new Padding(3, to ? 9 : 8, 3, 0), Font = KieuDang.Phong(9.5f), ForeColor = KieuDang.ChuPhu };
             if (dau?.KieuDuLieu == typeof(LoaiTamBaoChe)) _tamTren = dv;
             int cat = dong.O[0].LastIndexOf('.');
-            if (cat > 0 && dong.O[0].StartsWith("kienTruc.mauCua.", StringComparison.Ordinal)) _coCua[dong.O[0].Substring(0, cat)] = dv;
-            bang.Controls.Add(nhan, 0, h); bang.Controls.Add(hang, 1, h); bang.Controls.Add(dv, 2, h);
+            if (cat > 0 && dong.O[0].StartsWith("kienTruc.mauCua.", StringComparison.Ordinal) && dong.O[0].EndsWith(".rong", StringComparison.Ordinal)) _coCua[dong.O[0].Substring(0, cat)] = dv;
+            bang.Controls.Add(nhan, 0, h); bang.Controls.Add(hang, 1, h);
+            // Hai danh sách chọn cạnh nhau dài hơn các ô số: cho lấn sang cột đơn vị để khung không bị đẩy rộng ra.
+            if (donVi == "" && dong.O.Count > 1 && dau?.Kieu == KieuTruong.LuaChon) bang.SetColumnSpan(hang, 2);
+            else bang.Controls.Add(dv, 2, h);
             return h + 1;
         }
 

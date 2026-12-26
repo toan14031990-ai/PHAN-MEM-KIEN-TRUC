@@ -446,7 +446,9 @@ namespace NhaXuong.Drawing.BanVe
 
         /// <summary>Vẽ một cửa nhìn chính diện (mặt đứng, mặt cắt) theo block cửa của mẫu, không ghi mã.</summary>
         /// <summary>Cửa trên mặt đứng, mặt cắt: mỗi mã cửa một block, gốc ở góc dưới trái lỗ cửa.</summary>
-        protected void VeCuaDung(Hop h, CuaDinhVi c) => DongKhoiCua(h, c, "", () => VeNetCuaDung(h, c));
+        protected void VeCuaDung(Hop h, CuaDinhVi c) => DongKhoiCua(h, c, LePhai(c) ? "_LP" : "", () => VeNetCuaDung(h, c));
+        /// <summary>Cửa một cánh có bản lề nằm bên phải trên hình đang vẽ (cùng một cửa, nhìn từ ngoài và từ trong thì khác bên).</summary>
+        private bool LePhai(CuaDinhVi c) => c.MoQuay && !c.HaiCanh && (c.BanLe == BanLeCua.Trai) != (c.Huong.Nhan(_r) > 0);
 
         /// <summary>Đóng các nét do <paramref name="ve"/> vẽ thành block <see cref="KhoiCuaDung"/> + mã cửa rồi chèn vào chỗ cũ.</summary>
         protected void DongKhoiCua(Hop h, CuaDinhVi c, string duoi, Action ve)
@@ -476,14 +478,14 @@ namespace NhaXuong.Drawing.BanVe
 
         public const string KhoiCuaDung = "NX_CUADUNG_";
 
-        private void VeNetCuaDung(Hop h, CuaDinhVi c) => NetCuaDung(h, c.Loai, c.HaiCanh, _sIn, Duong2, DaTuyen, LaVachKinh(c.VatLieu));
+        private void VeNetCuaDung(Hop h, CuaDinhVi c) => NetCuaDung(h, c.Loai, c.HaiCanh, _sIn, Duong2, DaTuyen, LaVachKinh(c.VatLieu), LePhai(c));
         internal static bool LaVachKinh(string vatLieu) => vatLieu.StartsWith("Vách kính mặt tiền", StringComparison.Ordinal);
         /// <summary>Chia ô vách kính: số ô theo bề ngang và cao độ đố ngang (0 = không có), dùng chung cho CAD và SketchUp.</summary>
         public static (int SoO, double ZDo) ChiaVachKinh(double rong, double cao) => (Math.Max(1, (int)Math.Round(rong / 1200)), cao >= 1900 ? Math.Round(cao * 0.7 / 50) * 50 : 0);
         private void Duong2(string lop, Diem a, Diem b) => Duong(lop, a, b);
 
         /// <summary>Nét cửa nhìn chính diện, dùng chung cho mặt đứng, mặt cắt và tờ chi tiết cửa để ba chỗ vẽ giống nhau.</summary>
-        internal static void NetCuaDung(Hop h, LoaiCua loai, bool haiCanh, double sIn, Action<string, Diem, Diem> Duong, Action<string, IEnumerable<Diem>, bool> DaTuyen, bool vachKinh = false)
+        internal static void NetCuaDung(Hop h, LoaiCua loai, bool haiCanh, double sIn, Action<string, Diem, Diem> Duong, Action<string, IEnumerable<Diem>, bool> DaTuyen, bool vachKinh = false, bool lePhai = false)
         {
             void HinhChuNhat(string lop, double u0, double z0, double u1, double z1) => DaTuyen(lop, new[] { P(u0, z0), P(u1, z0), P(u1, z1), P(u0, z1) }, true);
             // Ba nét phản quang chéo trong ô kính.
@@ -573,7 +575,7 @@ namespace NhaXuong.Drawing.BanVe
                         if (hai) Duong(L, P(h.Tam.X, h.YMin), P(h.Tam.X, h.YMax - e));
                         // Nét khuất chữ V chỉ phía bản lề của từng cánh.
                         double za = h.YMin + 60, zb = h.YMax - e - 60, zg = (za + zb) / 2;
-                        foreach (var (bl, mo) in hai ? new[] { (h.XMin + e + 60, h.Tam.X - 40), (h.XMax - e - 60, h.Tam.X + 40) } : new[] { (h.XMin + e + 60, h.XMax - e - 60) })
+                        foreach (var (bl, mo) in hai ? new[] { (h.XMin + e + 60, h.Tam.X - 40), (h.XMax - e - 60, h.Tam.X + 40) } : lePhai ? new[] { (h.XMax - e - 60, h.XMin + e + 60) } : new[] { (h.XMin + e + 60, h.XMax - e - 60) })
                         { Duong("KT-CUA-KHUAT", P(mo, zb), P(bl, zg)); Duong("KT-CUA-KHUAT", P(bl, zg), P(mo, za)); }
                         break;
                     }

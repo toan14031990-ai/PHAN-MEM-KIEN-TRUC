@@ -43,6 +43,13 @@ namespace NhaXuong.Core.QuyTac
 
     public sealed partial class BoTriKienTruc
     {
+        /// <summary>Cửa đi 1 cánh và 2 cánh là một: người dùng đổi số cánh sau khi sửa tay thì chỗ sửa vẫn nhận ra cửa.</summary>
+        private static bool CungLoai(LoaiCua a, LoaiCua b)
+        {
+            static LoaiCua Gop(LoaiCua l) => l == LoaiCua.CuaDi2Canh ? LoaiCua.CuaDi1Canh : l;
+            return Gop(a) == Gop(b);
+        }
+
         /// <summary>Dời, đổi kích thước, xoá, thêm cửa theo các chỗ sửa tay. Chạy sau khi đã đặt mọi cửa, trước khi đánh mã.</summary>
         private void ApSuaTayCua()
         {
@@ -58,7 +65,7 @@ namespace NhaXuong.Core.QuyTac
                 CuaDinhVi? c = null;
                 if (s.Goc is { } g)
                 {
-                    c = conLai.Where(x => x.Loai == g.Loai && x.Tang == g.Tang && Math.Abs(x.Tam.X - g.X) <= ApSuaTay.DungSai && Math.Abs(x.Tam.Y - g.Y) <= ApSuaTay.DungSai
+                    c = conLai.Where(x => CungLoai(x.Loai, g.Loai) && x.Tang == g.Tang && Math.Abs(x.Tam.X - g.X) <= ApSuaTay.DungSai && Math.Abs(x.Tam.Y - g.Y) <= ApSuaTay.DungSai
                             && Math.Abs(x.CaoDoBau - g.Bau) <= ApSuaTay.DungSai)
                         .OrderBy(x => Math.Abs(x.Tam.X - g.X) + Math.Abs(x.Tam.Y - g.Y) + Math.Abs(x.Rong - g.Rong)).FirstOrDefault();
                     if (c == null)
@@ -84,10 +91,11 @@ namespace NhaXuong.Core.QuyTac
                     if (c != null) _kq.Cua.Add(c);
                     continue;
                 }
-                var moi = TaoCua(m.Loai, m.Rong, m.Cao, m.Bau, w, DocTuong(w, p), m.Tang, o, false, m.HuongMo, m.BanLe, m.VatLieu ?? c?.VatLieu, w == c?.Tuong ? c!.PhapTuyenTrong : null);
+                var moi = TaoCua(m.Loai, m.Rong, m.Cao, m.Bau, w, DocTuong(w, p), m.Tang, o, false, m.HuongMo, m.BanLe, m.VatLieu ?? c?.VatLieu, w == c?.Tuong ? c!.PhapTuyenTrong : null, m.SoCanh ?? c?.SoCanh, m.ChatLieu ?? c?.ChatLieu);
+                moi.GhiLaiVatLieu();
                 if (c != null)
                 {
-                    moi.ChiuLua = c.ChiuLua;
+                    if (c.ChiuLua != "") moi.ChiuLua = c.ChiuLua;
                     if (w == c.Tuong && c.ViTri.Contains("buồng thang")) moi.ViTri = c.ViTri;
                 }
                 foreach (var tc in _kq.TamCap.Where(t => t.Cua == c))

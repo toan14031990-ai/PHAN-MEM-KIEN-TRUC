@@ -78,6 +78,7 @@ namespace NhaXuong.Core.QuyTac
             CaoTuongThuHoi();
             DatCuaTroi();
             if (vp != null) DatCuaVanPhong(vp);
+            ApKieuCua();
             ApSuaTayCua();
             GanMaCua();
             KiemTraCua();
@@ -314,12 +315,13 @@ namespace NhaXuong.Core.QuyTac
                 .OrderBy(w => Math.Abs(w.KhoangCachPhapTuyen(p))).FirstOrDefault();
 
         private CuaDinhVi TaoCua(LoaiCua loai, double rong, double cao, double? bau, TuongDinhVi w, double sTheGioi, int tang, string nguon, bool tuDong,
-            HuongMoCua huongMo = HuongMoCua.VaoTrong, BanLeCua banLe = BanLeCua.Trai, string? vatLieu = null, Diem2? phapTuyen = null)
+            HuongMoCua huongMo = HuongMoCua.VaoTrong, BanLeCua banLe = BanLeCua.Trai, string? vatLieu = null, Diem2? phapTuyen = null, SoCanhCua? canh = null, ChatLieuCua? chatLieu = null)
         {
             var p = w.Ngang ? new Diem2(sTheGioi, w.Dau.Y) : new Diem2(w.Dau.X, sTheGioi);
             double t = w.ThamSo(p);
-            int? soCanh = loai is LoaiCua.CuaDi1Canh or LoaiCua.CuaDi2Canh or LoaiCua.CuaThoatHiem ? _kt.MauCua.CuaDi.SoCanhBlock : null;
-            if (loai == LoaiCua.CuaDi2Canh && !(soCanh is int sc0 ? sc0 >= 2 : CuaDinhVi.LaHaiCanh(loai, rong))) { loai = LoaiCua.CuaDi1Canh; vatLieu = vatLieu?.Replace("2 cánh", "1 cánh"); }
+            int? soCanh = CuaDinhVi.LaMoQuay(loai) ? _kt.MauCua.CuaDi.SoCanhBlock : null;
+            if (soCanh != null || !CuaDinhVi.LaMoQuay(loai)) canh = null; // cửa vẽ theo block thì số cánh theo block
+            if (canh == null && loai == LoaiCua.CuaDi2Canh && !(soCanh is int sc0 ? sc0 >= 2 : CuaDinhVi.LaHaiCanh(loai, rong))) { loai = LoaiCua.CuaDi1Canh; vatLieu = vatLieu?.Replace("2 cánh", "1 cánh"); }
             var c = new CuaDinhVi
             {
                 Loai = loai, Rong = rong, Cao = cao, CaoDoBau = bau ?? _q.CaoDoBau(loai), VatLieu = vatLieu ?? _q.VatLieuCua(loai),
@@ -327,6 +329,10 @@ namespace NhaXuong.Core.QuyTac
                 HuongMo = huongMo, BanLe = banLe, Tang = tang, Nguon = nguon, TuDong = tuDong, SoCanhBlock = soCanh,
             };
             c.ViTri = MoTaViTri(c);
+            if (canh is { } n) c.DatSoCanh(n);
+            if (chatLieu != null && c.MoQuay) c.ChatLieu = chatLieu;
+            if (vatLieu == null || canh != null || c.ChatLieu != null) c.GhiLaiVatLieu();
+            if (canh != null) NhacBeRong(c, nguon);
             _kq.Cua.Add(c);
             return c;
         }

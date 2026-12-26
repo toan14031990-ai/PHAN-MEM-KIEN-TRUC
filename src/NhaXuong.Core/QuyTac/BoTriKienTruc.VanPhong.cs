@@ -312,7 +312,7 @@ namespace NhaXuong.Core.QuyTac
                         if (r >= 1200)
                         {
                             double sc = Lam50((fa + fb) / 2);
-                            var c = TaoCua(LoaiCua.CuaDi2Canh, r, q.CuaChinh.Cao, 0, w, sc, 1, nguon + " (cửa chính mặt tiền)", true, HuongMoCua.RaNgoai,
+                            var c = TaoCua(LoaiCua.CuaDi2Canh, r, q.CuaChinh.Cao, 0, w, sc, 1, nguon + NguonCuaChinhVp, true, HuongMoCua.RaNgoai,
                                 vatLieu: "Cửa đi kính 2 cánh khung nhôm, kính cường lực 10 mm");
                             danhRieng.Add((w, sc - r / 2 - 250, sc + r / 2 + 250));
                             var nRa = w.PhapTuyenTrong * -1;
