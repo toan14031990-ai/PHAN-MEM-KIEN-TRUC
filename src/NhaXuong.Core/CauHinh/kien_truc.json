@@ -369,14 +369,19 @@
     ],
     "nguonHeSo": "Hệ số sử dụng, suy giảm lấy sơ bộ (đèn LED chiếu thẳng xuống, trần, tường sáng màu); tính lại theo đường phân bố ánh sáng của đèn được duyệt.",
     "den": [
-      { "ma": "D1", "ten": "Đèn LED panel âm trần 600×600", "rong": 600, "dai": 600, "congSuat": 40, "quangThong": 4000 },
-      { "ma": "D2", "ten": "Đèn LED downlight âm trần Ø150", "rong": 150, "dai": 150, "tron": true, "congSuat": 12, "quangThong": 1200 },
-      { "ma": "D3", "ten": "Đèn LED panel ốp nổi 300×1200", "rong": 300, "dai": 1200, "opNoi": true, "congSuat": 40, "quangThong": 4000 },
-      { "ma": "D4", "ten": "Đèn LED ốp nổi tròn Ø300", "rong": 300, "dai": 300, "tron": true, "opNoi": true, "congSuat": 18, "quangThong": 1800 },
-      { "ma": "D5", "ten": "Đèn LED downlight âm trần Ø150 chống ẩm IP54", "rong": 150, "dai": 150, "tron": true, "congSuat": 12, "quangThong": 1080 }
+      { "ma": "D1", "ten": "Đèn LED panel âm trần 600×600", "rong": 600, "dai": 600, "cao": 8, "congSuat": 40, "quangThong": 4000 },
+      { "ma": "D2", "ten": "Đèn LED downlight âm trần Ø150", "rong": 150, "dai": 150, "tron": true, "cao": 8, "congSuat": 12, "quangThong": 1200 },
+      { "ma": "D3", "ten": "Đèn LED panel ốp nổi 300×1200", "rong": 300, "dai": 1200, "opNoi": true, "cao": 40, "congSuat": 40, "quangThong": 4000 },
+      { "ma": "D4", "ten": "Đèn LED ốp nổi tròn Ø300", "rong": 300, "dai": 300, "tron": true, "opNoi": true, "cao": 40, "congSuat": 18, "quangThong": 1800 },
+      { "ma": "D5", "ten": "Đèn LED downlight âm trần Ø150 chống ẩm IP54", "rong": 150, "dai": 150, "tron": true, "cao": 8, "congSuat": 12, "quangThong": 1080 },
+      { "ma": "D6", "ten": "Đèn LED highbay nhà xưởng 80 W", "rong": 280, "dai": 280, "tron": true, "opNoi": true, "cao": 170, "congSuat": 80, "quangThong": 9600 },
+      { "ma": "D7", "ten": "Đèn LED highbay nhà xưởng 100 W", "rong": 300, "dai": 300, "tron": true, "opNoi": true, "cao": 180, "congSuat": 100, "quangThong": 12000 },
+      { "ma": "D8", "ten": "Đèn LED highbay nhà xưởng 150 W", "rong": 350, "dai": 350, "tron": true, "opNoi": true, "cao": 200, "congSuat": 150, "quangThong": 18000 },
+      { "ma": "D9", "ten": "Đèn LED highbay nhà xưởng 200 W", "rong": 400, "dai": 400, "tron": true, "opNoi": true, "cao": 220, "congSuat": 200, "quangThong": 24000 },
+      { "ma": "D10", "ten": "Đèn LED ốp nổi tròn Ø400", "rong": 400, "dai": 400, "tron": true, "opNoi": true, "cao": 50, "congSuat": 24, "quangThong": 2400 }
     ],
     "doRoi": [
-      { "tuKhoa": ["ho so", "luu tru"], "lux": 200, "ten": "lưu trữ" },
+      { "tuKhoa": ["ho so", "luu tru"], "lux": 300, "luxTieuChuan": 200, "ten": "lưu trữ" },
       { "tuKhoa": ["photo", "sao chup"], "lux": 300, "ten": "photocopy" },
       { "tuKhoa": ["le tan", "tiep tan", "tiep khach", "tiep dan"], "lux": 300, "ten": "tiếp tân" },
       { "tuKhoa": ["thiet ke", "do hoa"], "lux": 750, "ten": "vẽ kỹ thuật, thiết kế" },
@@ -385,12 +390,21 @@
       { "tuKhoa": ["ky thuat dien", "tu dien"], "lux": 200, "ten": "phòng đặt tủ điện" },
       { "tuKhoa": ["can tin", "nha an", "phong an"], "lux": 150, "ten": "căng tin" },
       { "tuKhoa": ["thay do", "tam", "rua tay"], "lux": 200, "ten": "phòng gửi đồ, rửa mặt, vệ sinh" },
-      { "tuKhoa": ["hanh lang"], "lux": 100, "ten": "hành lang", "san": true },
+      { "tuKhoa": ["hanh lang"], "lux": 300, "luxTieuChuan": 100, "ten": "hành lang", "san": true },
       { "tuKhoa": ["sanh"], "lux": 100, "ten": "tiền sảnh", "san": true },
       { "tuKhoa": ["nghi"], "lux": 100, "ten": "phòng nghỉ" },
-      { "tuKhoa": ["kho"], "lux": 100, "ten": "nhà kho", "san": true }
+      { "tuKhoa": ["kho"], "lux": 300, "luxTieuChuan": 100, "ten": "nhà kho", "san": true }
     ],
-    "luxWc": 200, "luxHanhLang": 100, "luxMacDinh": 500, "tenMacDinh": "văn phòng làm việc",
-    "nguonDoRoi": "TCVN 7114-1:2008, QCVN 22:2016/BYT (lấy số cao hơn)"
+    "luxWc": 300, "luxWcTieuChuan": 200, "luxHanhLang": 300, "luxHanhLangTieuChuan": 100, "luxMacDinh": 500, "tenMacDinh": "văn phòng làm việc",
+    "nguonDoRoi": "TCVN 7114-1:2008, QCVN 22:2016/BYT (lấy số cao hơn)",
+    "doRoiXuong": [
+      { "congViec": "Kho", "lux": 300, "luxTieuChuan": 100, "ten": "nhà kho" },
+      { "congViec": "LapRapTho", "lux": 200, "ten": "lắp ráp thô" },
+      { "congViec": "LapRapTrungBinh", "lux": 300, "ten": "lắp ráp, gia công trung bình" },
+      { "congViec": "LapRapNho", "lux": 500, "ten": "lắp ráp chi tiết nhỏ" },
+      { "congViec": "LapRapChinhXac", "lux": 750, "ten": "lắp ráp chính xác" }
+    ],
+    "denXuong": [ { "ma": "D6", "caoDen": 5000 }, { "ma": "D7", "caoDen": 6500 }, { "ma": "D8", "caoDen": 9000 }, { "ma": "D9", "caoDen": 0 } ],
+    "luxThang": 150, "denThang": [ "D4", "D10" ], "caoDenTuongThang": 2800
   }
 }

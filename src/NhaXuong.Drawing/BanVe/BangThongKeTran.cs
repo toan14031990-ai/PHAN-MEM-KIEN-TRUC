@@ -8,7 +8,7 @@ using NhaXuong.Drawing.TrungGian;
 
 namespace NhaXuong.Drawing.BanVe
 {
-    /// <summary>Bảng "THỐNG KÊ TRẦN, ĐÈN": mỗi phòng một dòng, phòng giống nhau ở nhiều tầng gộp lại; cuối bảng là tổng diện tích từng loại trần, tổng số từng loại đèn.</summary>
+    /// <summary>Bảng "THỐNG KÊ TRẦN, ĐÈN": mỗi phòng, khu sản xuất, buồng thang một dòng, phòng giống nhau ở nhiều tầng gộp lại; cuối bảng là tổng diện tích từng loại trần, tổng số từng loại đèn.</summary>
     public sealed class BangThongKeTran
     {
         public const string TenBanVe = "THỐNG KÊ TRẦN, ĐÈN";
@@ -23,8 +23,8 @@ namespace NhaXuong.Drawing.BanVe
             _dong = Dong(m.KienTruc);
         }
 
-        private static readonly CotBang[] Cot = { new(26, true), new(52), new(16, true), new(20, true), new(22, true), new(24, true), new(24, true), new(24, true), new(20, true), new(52, true) };
-        private static readonly string[] TieuDe = { "TẦNG", "PHÒNG", "TRẦN", "CAO (mm)", "DIỆN TÍCH (m²)", "ĐÈN", "ĐỘ RỌI YÊU CẦU (lux)", "ĐỘ RỌI TÍNH (lux)", "W/m²", "KHOẢNG CÁCH ĐÈN; CÁCH TƯỜNG (mm)" };
+        private static readonly CotBang[] Cot = { new(26, true), new(52), new(16, true), new(20, true), new(22, true), new(22, true), new(22, true), new(20, true), new(20, true), new(16, true), new(52, true) };
+        private static readonly string[] TieuDe = { "TẦNG", "PHÒNG", "TRẦN", "CAO (mm)", "DIỆN TÍCH (m²)", "ĐÈN", "TIÊU CHUẨN TỐI THIỂU (lux)", "THIẾT KẾ (lux)", "TÍNH ĐƯỢC (lux)", "W/m²", "KHOẢNG CÁCH ĐÈN; CÁCH TƯỜNG (mm)" };
         private const double HHang = 7;
 
         public double RongBang => Cot.Sum(c => c.Rong);
@@ -34,7 +34,9 @@ namespace NhaXuong.Drawing.BanVe
 
         /// <summary>Các dòng phòng (dùng cho bản vẽ và kiểm thử).</summary>
         public static List<string[]> Dong(MoHinhKienTruc kt) => kt.Tran
-            .Select(t => (t.Tang, O: new[] { t.Phong.Ten.ToUpperInvariant(), TranDinhVi.KyHieu(t.Loai), So(t.Cao), So(t.DienTich, "0.0"), t.Den.Count == 0 ? "–" : $"{t.Den.Count} {t.MauDen!.Ma}", So(t.LuxYeuCau), t.Den.Count == 0 ? "–" : So(t.LuxDat), t.Den.Count == 0 ? "–" : So(t.CongSuat / t.DienTich, "0.0"), KhoangCach(t) }))
+            .Select(t => (t.Tang, O: new[] { t.Phong.Ten.ToUpperInvariant(), TranDinhVi.KyHieu(t.Loai), So(t.Cao), So(t.DienTich, "0.0"), t.Den.Count == 0 ? "–" : $"{t.Den.Count} {t.MauDen!.Ma}", So(t.LuxTieuChuan), So(t.LuxYeuCau), t.Den.Count == 0 ? "–" : So(t.LuxDat), t.Den.Count == 0 ? "–" : So(t.CongSuat / t.DienTich, "0.0"), KhoangCach(t) }))
+            .Concat(kt.KhuDen.Select(k => (k.Tang, O: new[] { k.Ten, "–", So(k.CaoTreo), So(k.DienTich, "0.0"), $"{k.Den.Count} {k.MauDen!.Ma}", So(k.LuxTieuChuan), So(k.LuxYeuCau), So(k.LuxDat), So(k.CongSuat / k.DienTich, "0.0"),
+                k.LaThang ? "ở chiếu nghỉ, chiếu tới" : $"{So(k.CachX)} × {So(k.CachY)}" })))
             .GroupBy(x => string.Join("|", x.O)).OrderBy(g => g.Min(x => x.Tang))
             .Select(g => new[] { string.Join(", ", g.GroupBy(x => x.Tang).OrderBy(x => x.Key).Select(x => x.Count() > 1 ? $"{x.Key} (×{x.Count()})" : $"{x.Key}")) }.Concat(g.First().O).ToArray()).ToList();
 
@@ -64,7 +66,7 @@ namespace NhaXuong.Drawing.BanVe
         public static List<string> TongHop(MoHinhKienTruc kt)
         {
             var kq = kt.Tran.GroupBy(t => t.Loai).OrderBy(g => g.Key).Select(g => $"{TranDinhVi.KyHieu(g.Key)}: {MatBangTran.MoTa(g.Key)}; tổng {So(g.Sum(t => t.DienTich), "0.0")} m².").ToList();
-            kq.AddRange(kt.Tran.Where(t => t.Den.Count > 0).GroupBy(t => t.MauDen!.Ma).OrderBy(g => g.Key).Select(g => { var d = g.First().MauDen!; return $"{d.Ma}: {d.Ten}, {So(d.CongSuat)} W, {So(d.QuangThong)} lm; tổng {g.Sum(t => t.Den.Count)} bộ."; }));
+            kq.AddRange(kt.CacDen().GroupBy(d => d.Mau.Ma).OrderBy(g => g.Key.Length).ThenBy(g => g.Key).Select(g => { var d = g.First().Mau; return $"{d.Ma}: {d.MoTa()}; tổng {g.Count()} bộ."; }));
             return kq;
         }
 
@@ -72,8 +74,9 @@ namespace NhaXuong.Drawing.BanVe
         {
             var q = _m.QuyTacKienTruc.Tran;
             var ds = TongHop(_m.KienTruc);
-            if (_m.KienTruc.Tran.Any(t => t.Den.Count > 0))
-                ds.Add($"Độ rọi yêu cầu theo {q.NguonDoRoi}. Số đèn N = E × S / (Φ × U × M), M = {So(q.HeSoSuyGiam, "0.##")}. {q.NguonHeSo}");
+            if (_m.KienTruc.CacDen().Any())
+                ds.Add($"Mức tối thiểu theo {q.NguonDoRoi}. Số đèn N = E × S / (Φ × U × M), M = {So(q.HeSoSuyGiam, "0.##")}. {q.NguonHeSo}");
+            if (_m.KienTruc.KhuDen.Any(k => k.LaThang)) ds.Add("Diện tích buồng thang tính theo số chiếu: mỗi chiếu nghỉ, chiếu tới lo nửa buồng thang. Cao đèn tính từ mặt sàn tầng tới đáy đèn thấp nhất.");
             double w = RongBang;
             return ds.SelectMany(d => ToGiay.NgatDong(d, w, _c.CoChu.GhiChu)).ToList();
         }

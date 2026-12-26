@@ -186,7 +186,7 @@ namespace NhaXuong.UngDung
         /// <summary>Mặt bằng trần, đèn: mỗi cụm phòng một hình; tầng giống nhau chung một hình.</summary>
         private static List<string> CacHinhTran(MoHinhDaDung m)
         {
-            int n = m.KienTruc.Tran.Count == 0 ? 0 : new MatBangTran(m, ChuanBanVe.MacDinh()).CacCum().Count;
+            int n = m.KienTruc.Tran.Count + m.KienTruc.KhuDen.Count == 0 ? 0 : new MatBangTran(m, ChuanBanVe.MacDinh()).CacCum().Count;
             return Enumerable.Range(1, n).Select(i => n == 1 ? HinhTran : $"{HinhTran} {i}").ToList();
         }
         public const string HinhTran = "Mặt bằng trần, đèn";

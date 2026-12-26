@@ -56,6 +56,7 @@ namespace NhaXuong.Revit.KeHoach
             NhomPhanTu.Mong => tc.Mong || tc.CoMong,
             NhomPhanTu.Coc => tc.Coc,
             NhomPhanTu.CuaDi or NhomPhanTu.CuaSo => tc.Cua && tc.Tuong,
+            NhomPhanTu.Tran or NhomPhanTu.Den => tc.Tran,
             _ => true,
         };
 
@@ -89,6 +90,8 @@ namespace NhaXuong.Revit.KeHoach
             NhomPhanTu.TonNocGio => "KT-NOC-GIO",
             NhomPhanTu.Mong => "KC-MONG",
             NhomPhanTu.Coc => "KC-COC",
+            NhomPhanTu.Tran => "KT-TRAN",
+            NhomPhanTu.Den => "KT-DEN",
             _ => "KT-CUA",
         };
 
@@ -126,6 +129,8 @@ namespace NhaXuong.Revit.KeHoach
                     case Mong3D mg: ThemMong(mg); break;
                     case Coc3D c: ThemCoc(c); break;
                     case Tuong3D w: tuong[w.Ma] = ThemTuongMang(w, cuaDung); break;
+                    case San3D { Nhom: NhomPhanTu.Tran } t: ThemTran(t); break;
+                    case Den3D d: ThemDen(d); break;
                     case San3D s: ThemSan(s); break;
                     case MatMai3D mm: ThemMai(mm); break;
                 }
@@ -445,6 +450,24 @@ namespace NhaXuong.Revit.KeHoach
                 Bien = s.Bien.Select(p => new Diem2R(R(p.X), R(p.Y))).ToList(),
                 Lo = s.Lo.Select(l => l.Select(p => new Diem2R(R(p.X), R(p.Y))).ToList()).ToList(),
                 Muc = Muc(s, s.ZMat), Nhom = TenNhom(s.Nhom),
+            });
+        }
+
+        private void ThemTran(San3D t)
+        {
+            _k.Tran.Add(new SanRevit
+            {
+                Ma = t.Ma, LoaiSan = $"NX Trần {t.ThuocTinh["LoaiTran"]}", VatLieu = "NX " + t.VatLieu, Day = t.Day, ZMat = R(t.ZMat),
+                Bien = t.Bien.Select(p => new Diem2R(R(p.X), R(p.Y))).ToList(), Muc = Muc(t, t.ZMat - t.Day), Nhom = TenNhom(t.Nhom),
+            });
+        }
+
+        private void ThemDen(Den3D d)
+        {
+            _k.Den.Add(new DenRevit
+            {
+                Ma = d.Ma, Ten = $"NX {d.KyHieu} {d.ThuocTinh["LoaiDen"]}", KyHieu = d.KyHieu, X = R(d.X), Y = R(d.Y), ZDay = R(d.ZTren - d.Cao), Cao = d.Cao, RongX = d.RongX, RongY = d.RongY, Tron = d.Tron,
+                Muc = Muc(d, d.ZTren), Nhom = TenNhom(d.Nhom), Phong = d.ViTri,
             });
         }
 

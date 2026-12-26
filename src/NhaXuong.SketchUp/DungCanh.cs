@@ -27,7 +27,8 @@ namespace NhaXuong.SketchUp
             _m = m; _chuan = chuan; _mau = mau;
             _m3 = DungMoHinh3D.Dung(m);
             // Nóc gió dựng riêng ở NocGio(): có cánh, bụng, sóng tôn.
-            _m3.PhanTu.RemoveAll(p => p.Nhom is NhomPhanTu.KhungNocGio or NhomPhanTu.XaGoNocGio or NhomPhanTu.TonNocGio);
+            // Trần, đèn dựng riêng ở Tran(): có lưới tấm, thân đèn.
+            _m3.PhanTu.RemoveAll(p => p.Nhom is NhomPhanTu.Tran or NhomPhanTu.Den or NhomPhanTu.KhungNocGio or NhomPhanTu.XaGoNocGio or NhomPhanTu.TonNocGio);
             _tuong = m.KienTruc.Tuong.GroupBy(w => w.Ma).ToDictionary(g => g.Key, g => g.First());
         }
 

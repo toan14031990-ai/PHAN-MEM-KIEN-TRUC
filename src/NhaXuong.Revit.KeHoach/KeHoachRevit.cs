@@ -43,6 +43,10 @@ namespace NhaXuong.Revit.KeHoach
         public List<CuaRevit> Cua { get; set; } = new();
         public List<SanRevit> San { get; set; } = new();
         public List<MaiRevit> Mai { get; set; } = new();
+        /// <summary>Trần treo từng phòng – Revit: Ceiling một lớp (thiếu loại trần nhiều lớp thì DirectShape).</summary>
+        public List<SanRevit> Tran { get; set; } = new();
+        /// <summary>Bộ đèn – Revit: DirectShape Lighting Fixtures đúng cỡ, đúng cao độ.</summary>
+        public List<DenRevit> Den { get; set; } = new();
         /// <summary>Cầu thang (vế, chiếu nghỉ, lan can) – Revit: Stairs + Railing, thiếu thì DirectShape.</summary>
         public List<CauThangRevit> CauThang { get; set; } = new();
         /// <summary>Thiết bị vệ sinh, cửa buồng WC – Revit: family Plumbing Fixtures (thiếu thì DirectShape).</summary>
@@ -273,6 +277,25 @@ namespace NhaXuong.Revit.KeHoach
         public List<List<Diem2R>> Lo { get; set; } = new();
         public string Muc { get; set; } = "";
         public string Nhom { get; set; } = "";
+    }
+
+    public sealed class DenRevit
+    {
+        public string Ma { get; set; } = "";
+        public string Ten { get; set; } = "";
+        public string KyHieu { get; set; } = "";
+        public double X { get; set; }
+        public double Y { get; set; }
+        /// <summary>Cao độ đáy đèn; thân đèn cao <see cref="Cao"/> lên trên.</summary>
+        public double ZDay { get; set; }
+        public double Cao { get; set; }
+        /// <summary>Hai cạnh theo trục nhà; đèn tròn: đường kính.</summary>
+        public double RongX { get; set; }
+        public double RongY { get; set; }
+        public bool Tron { get; set; }
+        public string Muc { get; set; } = "";
+        public string Nhom { get; set; } = "";
+        public string Phong { get; set; } = "";
     }
 
     /// <summary>Một mặt mái phẳng chữ nhật X0..X1 × Y0..Y1, dốc theo phương Y: mép thấp ở Y0 (<see cref="ThapOY0"/>) hoặc Y1.

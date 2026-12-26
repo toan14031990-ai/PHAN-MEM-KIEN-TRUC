@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using NhaXuong.Core.MoHinh;
 
 namespace NhaXuong.Core.CauHinh
 {
@@ -29,11 +30,24 @@ namespace NhaXuong.Core.CauHinh
         public List<MauDen> Den { get; set; } = new();
         /// <summary>Độ rọi theo từ có trong tên phòng, dòng trên xét trước.</summary>
         public List<DoRoiPhong> DoRoi { get; set; } = new();
-        public double LuxWc { get; set; } = 200;
-        public double LuxHanhLang { get; set; } = 100;
+        /// <summary>Độ rọi thiết kế; mức tối thiểu của tiêu chuẩn ghi riêng vì có khu lấy sáng hơn tiêu chuẩn.</summary>
+        public double LuxWc { get; set; } = 300;
+        public double LuxWcTieuChuan { get; set; } = 200;
+        public double LuxHanhLang { get; set; } = 300;
+        public double LuxHanhLangTieuChuan { get; set; } = 100;
         public double LuxMacDinh { get; set; } = 500;
         public string TenMacDinh { get; set; } = "";
         public string NguonDoRoi { get; set; } = "";
+        /// <summary>Độ rọi khu sản xuất theo công việc.</summary>
+        public List<DoRoiCongViec> DoRoiXuong { get; set; } = new();
+        /// <summary>Đèn nhà xưởng theo chiều cao treo trên mặt sàn, dòng đầu tiên đủ cao thì dùng.</summary>
+        public List<DenTheoCaoTreo> DenXuong { get; set; } = new();
+        /// <summary>Độ rọi mặt bậc, chiếu nghỉ.</summary>
+        public double LuxThang { get; set; } = 150;
+        /// <summary>Mã các mẫu đèn dùng cho buồng thang.</summary>
+        public List<string> DenThang { get; set; } = new();
+        /// <summary>Chiếu thang không có bản phía trên: đèn gắn tường cao chừng này trên mặt chiếu, mm.</summary>
+        public double CaoDenTuongThang { get; set; } = 2800;
 
         /// <summary>Hệ số sử dụng tại chỉ số phòng k, nội suy trong bảng; ngoài bảng lấy đầu mút.</summary>
         public double U(double k)
@@ -63,17 +77,46 @@ namespace NhaXuong.Core.CauHinh
         public double Dai { get; set; }
         public bool Tron { get; set; }
         public bool OpNoi { get; set; }
+        /// <summary>Chiều cao thân đèn dưới mặt gắn, mm.</summary>
+        public double Cao { get; set; }
         /// <summary>W.</summary>
         public double CongSuat { get; set; }
         /// <summary>lm.</summary>
         public double QuangThong { get; set; }
+        /// <summary>Tên kèm công suất, quang thông, ghi trên bản vẽ.</summary>
+        public string MoTa()
+        {
+            static string So(double v) => v.ToString("0.#", System.Globalization.CultureInfo.InvariantCulture).Replace('.', ',');
+            string w = So(CongSuat) + " W";
+            return (Ten.EndsWith(w, StringComparison.Ordinal) ? Ten : $"{Ten}, {w}") + $", {So(QuangThong)} lm";
+        }
+    }
+
+    public sealed class DoRoiCongViec
+    {
+        public CongViecXuong CongViec { get; set; }
+        /// <summary>Độ rọi thiết kế.</summary>
+        public double Lux { get; set; }
+        /// <summary>Mức tối thiểu của tiêu chuẩn; trống = bằng <see cref="Lux"/>.</summary>
+        public double? LuxTieuChuan { get; set; }
+        public string Ten { get; set; } = "";
+    }
+
+    public sealed class DenTheoCaoTreo
+    {
+        public string Ma { get; set; } = "";
+        /// <summary>Dùng khi treo không cao hơn chừng này, mm; 0 = không giới hạn.</summary>
+        public double CaoDen { get; set; }
     }
 
     public sealed class DoRoiPhong
     {
         /// <summary>Từ không dấu, chữ thường.</summary>
         public List<string> TuKhoa { get; set; } = new();
+        /// <summary>Độ rọi thiết kế.</summary>
         public double Lux { get; set; }
+        /// <summary>Mức tối thiểu của tiêu chuẩn; trống = bằng <see cref="Lux"/>.</summary>
+        public double? LuxTieuChuan { get; set; }
         public string Ten { get; set; } = "";
         /// <summary>Độ rọi tính trên mặt sàn thay vì mặt làm việc.</summary>
         public bool San { get; set; }

@@ -724,6 +724,16 @@ TT.DEN.TRON,VL,DEN.TRON,"Đèn LED ốp nổi tròn 18W",bộ,1,ước tính –
 TT.DEN.TRON,NC,NC.3.5/7,"Nhân công bậc 3,5/7 – nhóm 2",công,0.15,ước tính – cần đối chiếu
 TT.DEN.CHONGAM,VL,DEN.CHONGAM,"Đèn LED downlight âm trần chống ẩm IP54 12W",bộ,1,ước tính – cần đối chiếu
 TT.DEN.CHONGAM,NC,NC.3.5/7,"Nhân công bậc 3,5/7 – nhóm 2",công,0.12,ước tính – cần đối chiếu
+TT.DEN.HB80,VL,DEN.HB80,"Đèn LED highbay nhà xưởng 80W",bộ,1,ước tính – cần đối chiếu
+TT.DEN.HB80,NC,NC.3.5/7,"Nhân công bậc 3,5/7 – nhóm 2",công,0.35,ước tính – cần đối chiếu
+TT.DEN.HB100,VL,DEN.HB100,"Đèn LED highbay nhà xưởng 100W",bộ,1,ước tính – cần đối chiếu
+TT.DEN.HB100,NC,NC.3.5/7,"Nhân công bậc 3,5/7 – nhóm 2",công,0.35,ước tính – cần đối chiếu
+TT.DEN.HB150,VL,DEN.HB150,"Đèn LED highbay nhà xưởng 150W",bộ,1,ước tính – cần đối chiếu
+TT.DEN.HB150,NC,NC.3.5/7,"Nhân công bậc 3,5/7 – nhóm 2",công,0.4,ước tính – cần đối chiếu
+TT.DEN.HB200,VL,DEN.HB200,"Đèn LED highbay nhà xưởng 200W",bộ,1,ước tính – cần đối chiếu
+TT.DEN.HB200,NC,NC.3.5/7,"Nhân công bậc 3,5/7 – nhóm 2",công,0.4,ước tính – cần đối chiếu
+TT.DEN.TRON400,VL,DEN.TRON400,"Đèn LED ốp nổi tròn Ø400 24W",bộ,1,ước tính – cần đối chiếu
+TT.DEN.TRON400,NC,NC.3.5/7,"Nhân công bậc 3,5/7 – nhóm 2",công,0.18,ước tính – cần đối chiếu
 TT.TREO.MAIDON,VL,ONG.INOX,Ống inox 304,kg,4.4,ước tính – cần đối chiếu (sân đường)
 TT.TREO.MAIDON,NC,NC.4.0/7,"Nhân công bậc 4,0/7 – nhóm 1",công,0.1,ước tính – cần đối chiếu (sân đường)
 TT.SD.TUOINHUA.TB,VL,NHUA.DUONG,Nhựa đường,kg,1.0,ước tính – cần đối chiếu (sân đường)

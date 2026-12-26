@@ -1415,4 +1415,12 @@ Yêu cầu: chuyển sang Revit mà giữ nguyên thuộc tính, không đi qua 
 - Ba loại trần: thạch cao thả 600×600, thạch cao khung chìm, panel; phòng vệ sinh mặc định trần chống ẩm. Chọn chung hoặc riêng từng phòng, dùng cho nhà văn phòng và khu văn phòng trong xưởng.
 - Đèn tự đặt theo độ rọi từng loại phòng (TCVN 7114-1:2008, QCVN 22:2016/BYT, lấy số cao hơn), thẳng ô tấm, tránh cột.
 - Hồ sơ thêm tờ "MẶT BẰNG TRẦN, ĐÈN" và "THỐNG KÊ TRẦN, ĐÈN"; mặt cắt có đường trần và đèn; SketchUp có tag "Trần", "Đèn"; dự toán có hạng mục TRẦN, ĐÈN CHIẾU SÁNG; tiến độ có hai việc tương ứng.
-- Mã, hao phí, giá trần và đèn trong dự toán là tạm tính, giá mẫu. Còn lại: trần, đèn trong IFC và Revit; đèn khu sản xuất, buồng thang.
+- Mã, hao phí, giá trần và đèn trong dự toán là tạm tính, giá mẫu. Trần, đèn trong IFC và Revit, đèn khu sản xuất, buồng thang: xem mục dưới.
+
+## Đèn khu sản xuất, buồng thang; trần, đèn trong IFC và Revit (26/12/2026)
+
+- Khu sản xuất chọn theo công việc hoặc nhập lux; mặc định thiết kế mới là lắp ráp, gia công trung bình 300 lux. Buồng thang 150 lux.
+- Nhà vệ sinh, hành lang, kho nâng lên 300 lux theo yêu cầu; bảng thống kê thêm cột mức tối thiểu của tiêu chuẩn.
+- Hồ sơ thêm tờ "MẶT BẰNG ĐÈN KHU SẢN XUẤT" có kích thước hàng đèn. IFC: `IfcCovering`, `IfcLightFixture`. Revit: Ceiling và khối Lighting Fixtures, tắt được bằng ô "Trần, đèn".
+- Kiểm bằng IfcOpenShell trên mẫu 3, mẫu 5: trần, đèn khớp vị trí. Mục hộp bao của xà gồ mái lệch 28 mm đã có từ trước, không do phần này. Add-in Revit đã biên dịch, chưa chạy trong Revit thật.
+- Còn lại: đèn sự cố và thoát nạn, đèn ngoài nhà, dây và tủ điện.

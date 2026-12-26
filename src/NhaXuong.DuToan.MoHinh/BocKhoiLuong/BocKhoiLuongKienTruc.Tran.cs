@@ -4,7 +4,7 @@ using NhaXuong.Core.QuyTac;
 
 namespace NhaXuong.DuToan.MoHinh.BocKhoiLuong
 {
-    /// <summary>Trần (m² lòng phòng) và đèn (bộ), lấy đúng từng phòng trên mặt bằng trần.</summary>
+    /// <summary>Trần (m² lòng phòng) và đèn (bộ), đếm đúng từng phòng, khu sản xuất, buồng thang trên mặt bằng trần, đèn.</summary>
     public sealed partial class BocKhoiLuongKienTruc
     {
         private static string MoTaTran(LoaiTran l) => l switch
@@ -21,11 +21,11 @@ namespace NhaXuong.DuToan.MoHinh.BocKhoiLuong
             foreach (var g in Kt.Tran.GroupBy(t => t.Loai).OrderBy(g => g.Key))
                 foreach (var t in g.OrderBy(t => t.Tang))
                     _b.Them(HangMucKt.Tran, MoTaTran(g.Key), "m2", $"{t.Phong.Ten} tầng {t.Tang}: {So.M(t.X1 - t.X0)} × {So.M(t.Y1 - t.Y0)}", t.DienTich, "tran");
-            foreach (var g in Kt.Tran.Where(t => t.MauDen != null && t.Den.Count > 0).GroupBy(t => t.MauDen!.Ma).OrderBy(g => g.Key))
+            foreach (var g in Kt.CacDen().GroupBy(d => d.Mau.Ma).OrderBy(g => g.Key.Length).ThenBy(g => g.Key))
             {
-                var d = g.First().MauDen!;
-                foreach (var t in g.OrderBy(t => t.Tang))
-                    _b.Them(HangMucKt.Den, $"Cung cấp, lắp đặt {char.ToLowerInvariant(d.Ten[0])}{d.Ten.Substring(1)}", "bộ", $"{t.Phong.Ten} tầng {t.Tang}: {t.Den.Count}", t.Den.Count, "den");
+                var d = g.First().Mau;
+                foreach (var t in g.GroupBy(x => (x.Tang, x.Cho)).OrderBy(x => x.Key.Tang))
+                    _b.Them(HangMucKt.Den, $"Cung cấp, lắp đặt {char.ToLowerInvariant(d.Ten[0])}{d.Ten.Substring(1)}", "bộ", $"{t.Key.Cho} tầng {t.Key.Tang}: {t.Count()}", t.Count(), "den");
             }
         }
     }

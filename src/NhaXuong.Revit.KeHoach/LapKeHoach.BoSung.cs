@@ -225,6 +225,10 @@ namespace NhaXuong.Revit.KeHoach
                             Dat("ChieuDay", S(s.Day) + " mm");
                             Dat("CaoDoMat", S(s.ZMat) + " mm");
                             break;
+                        case Den3D dn:
+                            Dat("KichThuoc", dn.Tron ? $"Ø{S(dn.RongX)}" : $"{S(dn.RongX)}x{S(dn.RongY)}");
+                            Dat("CaoDoDay", S(dn.ZTren - dn.Cao) + " mm");
+                            break;
                         case MatMai3D m:
                             Dat("ChieuDay", S(m.Day) + " mm");
                             Dat("DoDoc", S(Math.Round(m.DoDoc, 2)) + " %");
@@ -255,6 +259,8 @@ namespace NhaXuong.Revit.KeHoach
             }
             foreach (var c in _k.Cua) _k.ThuocTinh[c.Ma] = Bang(c.Ma, "KT-CUA", TenLoai(c.Loai));
             foreach (var s in _k.San) _k.ThuocTinh[s.Ma] = Bang(s.Ma, s.Nhom, s.LoaiSan);
+            foreach (var t in _k.Tran) _k.ThuocTinh[t.Ma] = Bang(t.Ma, t.Nhom, t.LoaiSan);
+            foreach (var d in _k.Den) _k.ThuocTinh[d.Ma] = Bang(d.Ma, d.Nhom, d.Ten);
             foreach (var m in _k.Mai) _k.ThuocTinh[m.Ma] = Bang(m.Ma, m.Nhom, m.LoaiMai);
             foreach (var t in _k.CauThang)
             {

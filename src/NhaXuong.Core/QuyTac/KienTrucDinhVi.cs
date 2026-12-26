@@ -368,6 +368,20 @@ namespace NhaXuong.Core.QuyTac
         public List<CuaBuongDinhVi> CuaBuong { get; set; } = new();
         /// <summary>Trần treo và đèn từng phòng (kienTruc.tran); rỗng = không làm trần.</summary>
         public List<TranDinhVi> Tran { get; set; } = new();
+        /// <summary>Đèn khu sản xuất, buồng thang.</summary>
+        public List<KhuDenDinhVi> KhuDen { get; set; } = new();
+        /// <summary>Mọi bộ đèn của nhà, mã đánh theo tầng: DEN/T1/1, DEN/T1/2…</summary>
+        public IEnumerable<BoDen> CacDen()
+        {
+            var dem = new Dictionary<int, int>();
+            string Ma(int tang) => $"DEN/T{tang}/{dem[tang] = (dem.TryGetValue(tang, out int n) ? n : 0) + 1}";
+            foreach (var t in Tran)
+                if (t.MauDen != null)
+                    foreach (var d in t.Den) yield return new BoDen(Ma(t.Tang), t.MauDen, t.Phong.Ten, t.Tang, d.X, d.Y, t.Z, d.RongX, d.RongY, false);
+            foreach (var k in KhuDen)
+                if (k.MauDen != null)
+                    foreach (var d in k.Den) yield return new BoDen(Ma(k.Tang), k.MauDen, k.Ten, k.Tang, d.X, d.Y, d.Z, k.MauDen.Rong, k.MauDen.Dai, d.GanTuong);
+        }
         public List<TuongDinhVi> Tuong { get; set; } = new();
         public List<CuaDinhVi> Cua { get; set; } = new();
         public List<PhongDinhVi> Phong { get; set; } = new();

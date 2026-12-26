@@ -103,7 +103,7 @@ namespace NhaXuong.Core.NhapNhanh
                     KheNhiet = new KheNhietKhaiBao { CheDo = CheDoKheNhiet.Khong },
                 },
             };
-            ct.KienTruc = new KienTruc { Mai = new MaiKhaiBaoKt { TuongChanMai = chanMai }, Tran = new TranKhaiBao { Loai = LoaiTran.ThachCaoTha } };
+            ct.KienTruc = new KienTruc { Mai = new MaiKhaiBaoKt { TuongChanMai = chanMai }, Tran = new TranKhaiBao { Loai = LoaiTran.ThachCaoTha, Xuong = CongViecXuong.LapRapTrungBinh, DenThang = true } };
             ct.KienTruc.ChieuCaoTuong.TuongBao = qkt.TuongBaoMacDinh.PhanXay.Cao;
             ct.KienTruc.ChieuCaoTuong.DayTuongBao = lui;
             ct.KienTruc.ChieuCaoTuong.TamTuongBao = qkt.TuongBaoMacDinh.PhanTren.Loai;

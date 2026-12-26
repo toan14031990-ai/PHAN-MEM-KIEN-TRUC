@@ -1,11 +1,15 @@
 using System;
 using System.Linq;
+using NhaXuong.Core.LuuTru;
 using NhaXuong.Core.MoHinh;
+using NhaXuong.Core.MoHinh3D;
 using NhaXuong.Core.NhapNhanh;
 using NhaXuong.Core.QuyTac;
+using NhaXuong.Drawing.BanVe;
 using NhaXuong.Drawing.CauHinh;
 using NhaXuong.Drawing.HoSo;
 using NhaXuong.Drawing.BoCuc;
+using NhaXuong.Ifc;
 using NhaXuong.SketchUp;
 using Xunit;
 
@@ -85,8 +89,9 @@ namespace NhaXuong.Tests
 
         [Theory]
         [InlineData("PHÒNG HỌP", 500)]
-        [InlineData("HÀNH LANG", 100)]
-        [InlineData("WC", 200)]
+        [InlineData("HÀNH LANG", 300)]
+        [InlineData("KHO", 300)]
+        [InlineData("WC", 300)]
         [InlineData("PHÒNG TIẾP KHÁCH", 300)]
         public void Do_roi_theo_loai_phong(string ten, double lux)
         {
@@ -131,7 +136,139 @@ namespace NhaXuong.Tests
             var m = Dung(VanPhong()); var c = DungCanh.Dung(m);
             var tran = c.BanSao.Where(b => b.Nhan == "Trần").ToList();
             Assert.Equal(m.KienTruc.Tran.Select(t => t.Z).OrderBy(z => z), tran.Select(b => b.Goc.Z).OrderBy(z => z));
-            Assert.Equal(m.KienTruc.Tran.Sum(t => t.Den.Count), c.BanSao.Count(b => b.Nhan == "Đèn"));
+            Assert.Equal(m.KienTruc.CacDen().Count(), c.BanSao.Count(b => b.Nhan == "Đèn"));
+        }
+
+        [Fact]
+        public void Khu_sang_hon_tieu_chuan_van_ghi_muc_toi_thieu()
+        {
+            var kt = Dung(VanPhong()).KienTruc;
+            Assert.All(kt.Tran, t => Assert.True(t.LuxTieuChuan > 0 && t.LuxYeuCau >= t.LuxTieuChuan, t.Phong.Ten));
+            Assert.All(kt.Tran.Where(LaWc), t => Assert.Equal(200, t.LuxTieuChuan));
+            Assert.All(kt.Tran.Where(t => t.Phong.LaHanhLang), t => Assert.Equal(100, t.LuxTieuChuan));
+            var thap = DungMoHinh.Dung(VanPhong(t => t.Phong.Add(new TranPhongKhaiBao { Ten = "PHÒNG HỌP", DoRoi = 200 })));
+            Assert.Contains(thap.ThongBao, t => t.NoiDung.Contains("thấp hơn tiêu chuẩn"));
+        }
+
+        // ───────────── khu sản xuất, buồng thang ─────────────
+
+        public static TheoryData<string> Mau => new()
+        {
+            "mau1_thep_1nhip_24x72.json", "mau2_thep_2nhip_2x30x120.json", "mau3_btct_18x54_van_phong.json", "mau4_thep_3tang_70x180.json", "mau5_btct_2tang_78x33.json", "xuong_55x98_van_phong_ngoai.json",
+        };
+
+        private static CongTrinh DocMau(string tep, CongViecXuong viec = CongViecXuong.LapRapTrungBinh)
+        {
+            var ct = DocGhiMoHinh.DocTep(System.IO.Path.Combine(TroGiup.ThuMucMau, tep)).CongTrinh!;
+            ct.KienTruc ??= new KienTruc();
+            ct.KienTruc.Tran.Loai = LoaiTran.ThachCaoTha; ct.KienTruc.Tran.Xuong = viec; ct.KienTruc.Tran.DenThang = true;
+            return ct;
+        }
+
+        [Fact]
+        public void Tep_cu_khong_co_den_xuong_den_thang()
+        {
+            var tran = new TranKhaiBao();
+            Assert.Equal(CongViecXuong.Khong, tran.Xuong); Assert.False(tran.DenThang);
+            Assert.Empty(Dung(VanPhong(t => { t.Loai = LoaiTran.Khong; t.DenThang = false; })).KienTruc.KhuDen);
+            Assert.Empty(Dung(VanPhong(t => t.BoTriDen = false)).KienTruc.CacDen());
+        }
+
+        [Theory]
+        [MemberData(nameof(Mau))]
+        public void Den_xuong_du_sang_khong_vuong_cot_vach_dam_cau_truc(string tep)
+        {
+            var m = Dung(DocMau(tep)); var kt = m.KienTruc;
+            var khu = kt.KhuDen.Where(k => !k.LaThang).ToList();
+            Assert.Equal(kt.NhieuTang?.SoTang ?? 1, khu.Count);
+            foreach (var k in khu)
+            {
+                double r = k.MauDen!.Rong / 2;
+                Assert.InRange(k.LuxDat, 299.5, 300 * 1.25);
+                foreach (var d in k.Den)
+                {
+                    string cho = $"{tep} tầng {k.Tang} ({d.X}, {d.Y})";
+                    Assert.True(d.X - r > k.X0 && d.X + r < k.X1 && d.Y - r > k.Y0 && d.Y + r < k.Y1, cho);
+                    Assert.False(k.Tru.Any(t => d.X + r > t.X0 && d.X - r < t.X1 && d.Y + r > t.Y0 && d.Y - r < t.Y1), cho + " nằm trong phần trừ");
+                    Assert.False(m.Cot.Any(c => Math.Abs(c.X - d.X) < c.KichThuocX / 2 + r && Math.Abs(c.Y - d.Y) < c.KichThuocY / 2 + r), cho + " trùng cột");
+                    // Không ngay dưới khung kèo; đáy đèn không thấp hơn đáy kèo, đáy dầm phụ.
+                    Assert.True(m.LuoiTruc.TrucNgangChinh.All(t => Math.Abs(t.ToaDo - d.X) > kt.Mai.KetCau.KeoB / 2 + r), cho + " dưới kèo");
+                    double day = d.Z - k.MauDen.Cao;
+                    if (kt.NhieuTang is { } nt && k.Tang < nt.SoTang)
+                    {
+                        Assert.True(day >= nt.ZTang(k.Tang + 1) - nt.DaySan - nt.DamPhuH - 1 && d.Z <= nt.ZTang(k.Tang + 1) - nt.DaySan, cho);
+                        Assert.True(nt.YDamPhu.All(y => Math.Abs(y - d.Y) >= nt.DamPhuB / 2 + r), cho + " trùng dầm phụ");
+                    }
+                    else Assert.True(Math.Abs(day - (kt.Mai.Zt(d.Y) - kt.Mai.KetCau.KeoH / kt.Mai.CosAlpha)) < 1.5, cho);
+                }
+                // Mọi chỗ trống trong xưởng đều có đèn ở gần.
+                double xa = 0, tam = 1.5 * (k.CaoTreo - 750);
+                for (double x = k.X0 + 500; x < k.X1; x += 1500)
+                    for (double y = k.Y0 + 500; y < k.Y1; y += 1500)
+                        if (!k.Tru.Any(t => x > t.X0 && x < t.X1 && y > t.Y0 && y < t.Y1))
+                            xa = Math.Max(xa, k.Den.Min(d => Math.Max(Math.Abs(d.X - x), Math.Abs(d.Y - y))));
+                Assert.True(xa <= tam, $"{tep} tầng {k.Tang}: có chỗ cách đèn {xa:0} mm, cho phép {tam:0}");
+            }
+        }
+
+        [Fact]
+        public void Do_roi_xuong_theo_cong_viec_va_so_nhap()
+        {
+            KhuDenDinhVi Khu(CongViecXuong v, double? lux = null) { var ct = DocMau("mau1_thep_1nhip_24x72.json", v); ct.KienTruc!.Tran.DoRoiXuong = lux; return Dung(ct).KienTruc.KhuDen.Single(k => !k.LaThang); }
+            Assert.Equal((300, 100), (Khu(CongViecXuong.Kho).LuxYeuCau, Khu(CongViecXuong.Kho).LuxTieuChuan));
+            Assert.Equal(200, Khu(CongViecXuong.LapRapTho).LuxYeuCau);
+            Assert.Equal(500, Khu(CongViecXuong.LapRapNho).LuxYeuCau);
+            Assert.True(Khu(CongViecXuong.LapRapChinhXac).LuxDat >= 749.5);
+            Assert.True(Khu(CongViecXuong.LapRapTho, 450) is { LuxYeuCau: 450, LuxDat: >= 449.5 });
+        }
+
+        [Theory]
+        [MemberData(nameof(Mau))]
+        public void Moi_buong_thang_moi_tang_du_150_lux(string tep)
+        {
+            var kt = Dung(DocMau(tep)).KienTruc;
+            foreach (var c in kt.CauThang.Where(c => c.TrongVanPhong || kt.NhieuTang?.Buong.Any(b => b.Ma == c.Ma) == true))
+                foreach (int t in new[] { c.TangChan, c.TangDinh })
+                {
+                    var k = Assert.Single(kt.KhuDen, k => k.Ma == c.Ma && k.Tang == t);
+                    Assert.True(k.LuxDat >= 149.5, $"{tep} {k.Ten} tầng {t}: {k.LuxDat:0}");
+                    double r = k.MauDen!.Rong / 2;
+                    Assert.All(k.Den, d => Assert.True(d.X - r >= k.X0 - 1 && d.X + r <= k.X1 + 1 && d.Y - r >= k.Y0 - 1 && d.Y + r <= k.Y1 + 1, $"{tep} {k.Ten} ({d.X}, {d.Y})"));
+                    // Đi dưới đèn không đụng đầu.
+                    Assert.True(k.CaoTreo >= 2000, $"{tep} {k.Ten} tầng {t}: {k.CaoTreo:0}");
+                }
+        }
+
+        [Fact]
+        public void Mo_hinh_3d_va_ifc_du_tran_du_den_dung_cho()
+        {
+            var m = Dung(DocMau("mau3_btct_18x54_van_phong.json")); var m3 = DungMoHinh3D.Dung(m); var kq = GhiIfc.Ghi(m3, "x.ifc");
+            var den = m.KienTruc.CacDen().ToList();
+            Assert.Equal(m.KienTruc.Tran.Count, kq.DemLop["IfcCovering"]);
+            Assert.Equal(den.Count, kq.DemLop["IfcLightFixture"]);
+            Assert.Equal(den.Count, den.Select(d => d.Ma).Distinct().Count());
+            foreach (var d in den)
+            {
+                var p = Assert.IsType<Den3D>(m3.Tim(d.Ma));
+                Assert.Equal((d.X, d.Y, d.Z), (p.X, p.Y, p.ZTren));
+            }
+            foreach (var (t, s) in m.KienTruc.Tran.OrderBy(t => t.Z).ThenBy(t => t.X0).ThenBy(t => t.Y0).Zip(m3.TheoNhom(NhomPhanTu.Tran).Cast<San3D>().OrderBy(s => s.ZMat - s.Day).ThenBy(s => s.Bien.Min(p => p.X)).ThenBy(s => s.Bien.Min(p => p.Y))))
+                Assert.Equal(t.Z, s.ZMat - s.Day, 3);
+            Assert.DoesNotContain(m3.ChuaXuat, c => c.Contains("đèn"));
+            Assert.Contains("IFCCOVERING(", kq.NoiDung); Assert.Contains(".CEILING.", kq.NoiDung); Assert.Contains("lux", kq.NoiDung);
+        }
+
+        [Theory]
+        [InlineData("mau1_thep_1nhip_24x72.json")]
+        [InlineData("mau3_btct_18x54_van_phong.json")]
+        [InlineData("mau5_btct_2tang_78x33.json")]
+        public void Ho_so_xuong_co_mat_bang_den_khong_loi(string tep)
+        {
+            var m = Dung(DocMau(tep)); var c = ChuanBanVe.MacDinh();
+            var xep = new XepHoSo(m, c, CauHinhHoSo.MacDinh(), null, "01/01/2026"); var bo = xep.Tao();
+            Assert.Contains(bo.To, t => t.Ten.Contains("ĐÈN KHU SẢN XUẤT"));
+            Assert.Empty(KiemTraHoSo.KiemTra(bo, c, xep.VungDung, xep.OKhungTen));
+            Assert.Equal(m.KienTruc.KhuDen.Count + m.KienTruc.Tran.Count, BangThongKeTran.Dong(m.KienTruc).Sum(d => d[0].Split(',').Sum(x => x.Contains('×') ? int.Parse(x.Split('×')[1].TrimEnd(')')) : 1)));
         }
     }
 }
