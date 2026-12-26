@@ -25,7 +25,7 @@ namespace NhaXuong.Cli
 nhaxuong thietke-btct --kiem-chung <thu_muc>    Ghi KIEM_CHUNG_BTCT_PHAN_MEM.json (giá trị phần mềm của các cấu kiện mẫu)
                                                 để so với lời giải tay: python3 tools/kiem_chung_btct.py <thu_muc>
 
-Thiết kế kết cấu BTCT và móng (TCVN 5574:2018, TCVN 9362:2012, TCVN 10304:2014) từ nội lực bộ giải khung (mốc 6):
+Thiết kế kết cấu BTCT và móng (TCVN 5574:2018, TCVN 9362:2026, TCVN 10304:2025) từ nội lực bộ giải khung (mốc 6):
   - khung BTCT: cột biên/giữa/hồi (nén lệch tâm, thép dọc + đai), dầm mái (uốn, cắt, nứt, võng);
   - khối văn phòng BTCT (mọi loại khung): cột, dầm sàn, sàn theo ô bản;
   - móng mọi loại khung: móng đơn (sức chịu tải nền R, lún sơ bộ, chọc thủng, thép bản móng) hoặc móng cọc (số cọc, đài).

@@ -166,7 +166,7 @@ namespace NhaXuong.Drawing.HoSo
             // 1. Ghi chú chung: các đoạn đánh số.
             double wGc = Math.Min(230, rongToiDa);
             var cotGc = new[] { new CotBang(10, true), new CotBang(wGc - 10) };
-            var noiDung = _ch.GhiChuChung.NoiDung.Select(_m.CongTrinh.ChuTheoNha).ToList();
+            var noiDung = _ch.GhiChuChung.NoiDung.Select(s => XepHoSo.ChenCanCu(_m.CongTrinh.ChuTheoNha(s), _m)).ToList();
             if (noiDung.Count > 0 && Core.RaSoat.GhiChuPhongChay.Dong(_m.CongTrinh) is { } pccc) noiDung.Insert(noiDung.Count - 1, pccc);
             var hangGc = noiDung.Select((s, i) => new[] { (i + 1).ToString(CultureInfo.InvariantCulture), s }).ToList();
             if (hangGc.Count > 0)

@@ -1,5 +1,30 @@
 # TIẾN ĐỘ
 
+## Nhập khảo sát địa chất (26/12/2026)
+
+- Nút **Địa chất…** và lệnh `nhaxuong diachat`: đọc báo cáo PDF, .docx (.doc nhờ Word trên máy), đổi chữ TCVN3 / VNI, đổi đơn vị; bảng lớp đất sửa được, ô phải suy đoán tô vàng, chỗ không chắc để trống, có chữ gốc đối chiếu.
+- Tính R (TCVN 9362:2026), cọc (TCVN 10304:2025, tra bảng 2, 3, 4), lún theo từng lớp. Đất yếu trong 6 m dưới đáy móng thì chọn cọc. Số người dùng nhập tay luôn được ưu tiên.
+- Địa chất tham khảo `CauHinh/nen_dat_mau.json`: Bắc Ninh (KCN Thuận Thành I, Yên Phong mở rộng), Hải Phòng (Đình Vũ). Không tìm được số liệu công khai của đúng Thuận Thành III và Yên Phong II-A nên lấy KCN lân cận.
+- Chưa thử với báo cáo thật nào, chỉ với tệp tự tạo; PDF ảnh quét không đọc được; .doc chưa thử (cần Windows có Word).
+- Chuyển sang TCVN 10304:2025 và TCVN 9362:2026 (anh Toản chốt 26/12/2026). Hộp thoại và thuyết minh ghi mức đối chiếu; chưa số nào đối chiếu với bản in của tiêu chuẩn mới:
+  - Cọc ép (7.2.2.1): Rd = Rk/(γn·γk), γn = 1,15 (C2), γk = 1,4 (tra bảng); bảng 2, 3, 4 theo bản văn 2025 trên kiemdinhxaydungmiennam.com, khớp dự thảo 2024 của Bộ Xây dựng. Độ sâu tra bảng đo từ mặt đất tự nhiên; đắp, đào quá 3 m thì từ cao độ quy ước.
+  - Lớp dính không có số IL: lấy cận trên của trạng thái ghi trong mô tả (TCVN 5746:2024, bảng F.3); không có cả hai thì không tính cọc.
+  - R: công thức (6), γc1, k theo bài hướng dẫn TCVN 9362:2026 trên ktxdbinhdinh.vn; γc2 = 1, kz = 1. Lún 5.6.3: vùng chịu nén 0,5σbt (E ≤ 7 MPa: 0,2σbt), ít nhất b/2, giữ thêm mức 0,2σbt với ứng suất gây lún như bản 2012.
+- Chưa chuyển vì thiếu bản văn: công thức SPT (phụ lục D, bảng D.1) nên SPT chỉ dùng xét đất yếu, độ chặt, lớp tựa mũi; R0 quy ước (9362:2012, phụ lục D); độ lún giới hạn 8 / 12 cm (9362:2012, bảng 16); khoảng cách cọc 3d (10304:2014, 8.13). αp, fL đã bỏ khỏi mã.
+- Địa chất tham khảo, cọc vuông 300×300 (bản 2014 → bản mới): Thuận Thành 24,5 m, 850 → 690 kN; Yên Phong 13,5 m, 440 → 480 kN; Đình Vũ 25,5 m, 710 → 450 kN.
+- Chưa trừ ma sát âm.
+- Cọc tròn ly tâm là mặc định (anh Toản chốt 26/12/2026), cọc vuông vẫn chọn được: `ketCau.loaiCoc`, `ketCau.canhCoc`, hai ô chọn trong hộp thoại Địa chất, `diachat --coc D300|V300`.
+  - Cỡ D300 dày 60 (PHC loại A), chọn được D350 đến D600: `QuyTac/CocLyTam.cs`. Theo đất: mũi bịt kín. Theo vật liệu (TCVN 7888:2014, phụ lục B): D300 chịu nén 860 kN, hệ số an toàn 4 (có nguồn ghi 3,5).
+  - D300: Thuận Thành 24,5 m, 540 kN; Yên Phong 13,5 m, 380 kN; Đình Vũ 25,5 m, 350 kN. Mẫu 24×72 m: Thuận Thành 180 cọc, Yên Phong và Đình Vũ 258 cọc (đài cột biên 6 → 9 cọc vì uốn do lực ngang).
+  - Chịu nhổ theo ma sát thân (7.2.2.4, γk 1,75 / 1,65 theo số cọc trong đài), không vượt σce·A0; chưa có địa chất thì vẫn giả định 0,3·Rd.
+  - Chịu lực ngang (`Btct/CocChiuNgang.cs`): dầm trên nền đàn hồi nhiều lớp, đầu cọc ngàm; kiểm tra chuyển vị 10 mm, mô men không nứt, lực cắt, áp lực lên đất (khi có c, φ). Bảng K, bp, γc = 3 theo bản 2014 qua tài liệu trích dẫn; bản 2025 hạ K nhưng chưa có bảng số, tạm lấy nửa cận dưới. Mô men nứt đọc từ TCVN 7888:2008.
+  - Bản vẽ móng, thuyết minh, SketchUp, IFC, Revit, khối lượng, dự toán, tiến độ theo loại cọc. Lấp lòng cọc 1,5 m, lồng 6Ø16 là giả định; định mức ép cọc ống ước theo mã AC.26, giá cọc và máy ép robot là giá mẫu.
+  - Chưa có: chi tiết lấp lòng đầu cọc trên bản vẽ, mũi cọc; mô men Mx của đài một hàng cọc giao cho giằng móng dọc nhà, chưa kiểm tra thép giằng; móng đơn chưa kể lực dọc nhà.
+  - Lực dọc nhà (`Btct/ThietKeBtct.LucDoc.cs`), chỉ cho móng cọc: gió lên tường hồi xuống chân cột hồi (qh/2), gió dọc nhà qua giằng cột (kèm nhổ, nén ±N), hãm dọc cầu trục; xưởng BTCT nhiều tầng chia đều cho các cột của hàng. Cọc kiểm theo hợp lực hai phương. Mẫu 24×72 m thêm 12 cọc (đài cột hồi 2 → 4 cọc); hai nhà 3 tầng không đổi.
+  - Tùy chọn giãn cọc (`ketCau.gianCoc`, mặc định tắt): thử khoảng cách 3d đến 6d theo phương mô men, lấy phương án ít cọc nhất rồi ít bê tông đài nhất; khoảng cách đã chọn ghi ở `ketCau.mong[].khoangCachCoc`. Mẫu 24×72 m ở Yên Phong 258 → 180 cọc, bê tông đài 81,6 → 88,6 m³; Thuận Thành, Đình Vũ và hai nhà 3 tầng không đổi vì uốn do lực ngang quyết định.
+- Hồ sơ kết cấu ghi "Tính theo địa chất và thông số đã nhập" thay cho "thiết kế sơ bộ" (`MoHinhKetCau.CanCuTinh`): dùng địa chất tham khảo thì nêu tên khu vực, chưa nhập địa chất hoặc chưa chạy tính toán thì ghi đúng như vậy.
+
+
 ## Lệnh khoanh vùng trích chi tiết (26/12/2026)
 
 - Khoanh khung vuông, chữ nhật hoặc vòng tròn trên mặt bằng, mặt đứng, mặt cắt, mặt bằng mái: có tờ chi tiết của đúng chỗ đó gồm mặt bằng, mặt đứng, mặt cắt 1-1 cùng tỷ lệ, đủ kích thước, trục, cao độ, ghi chú vật liệu. Chỗ khoanh có ký hiệu số chi tiết / số tờ.
@@ -581,8 +606,8 @@ Gốc: nhánh tích hợp `claude/project-thread-pevvy1` (commit `cb8ab27`, đã
 - **Cột** (TCVN 5574:2018 8.1.2.4): duyệt mọi cặp nội lực bao (Mmax, Mmin, Nmax, Nmin + tương ứng) tại mọi điểm tính của mọi cột cùng nhóm ở mọi khung; ea, e0, φL (phần dài hạn = tĩnh tải cùng tổ hợp), δe, kb, D, Ncr, η; chiều cao vùng nén với σs theo (8.15) khi ξ > ξR (nén lệch tâm bé), x < 2a' kiểm tra N·e' ≤ Rs·As·zs; kéo lệch tâm; ngoài mặt phẳng với ea và l0y; độ mảnh ≤ 120; μmin mỗi phía theo λ (0,1–0,25 %); cốt đai Ø ≥ 0,25d, s ≤ 15d, chịu cắt. Chiều dài tính toán theo loại nhà (lắp ghép 1 nhịp 1,5H, nhiều nhịp 1,2H, ngoài mặt phẳng 1,2H; văn phòng 1,0H).
 - **Dầm** (dầm mái BTCT, dầm sàn văn phòng theo khung và dầm dọc liên tục tự giải): uốn (αm, ξ ≤ ξR, cốt kép khi cần, chọn thanh 1–2 lớp kiểm tra khoảng hở), cắt (Qb + Qsw với c nguy hiểm, dải nén 0,3Rb·b·h0, sw,max), **nứt** (σs từ tiết diện quy đổi có nứt, acrc dài hạn ≤ 0,3, ngắn hạn ≤ 0,4 mm), **võng** (độ cong κ = ML/BL + (M − ML)/BS từng điểm, tích phân với mô men đơn vị – đúng cả nhịp liên tục và dầm mái dốc; giới hạn L/150…L/300 nội suy). Không đạt nứt/võng thì tự tăng thép rồi mới tăng tiết diện.
 - **Sàn**: ô bản theo lưới dầm văn phòng, cạnh có ô kề là ngàm; mô men từ lời giải **tấm Kirchhoff sai phân hữu hạn** cho đúng tổ hợp biên từng ô (khớp bảng Timoshenko < 1 %), bản dầm khi l2/l1 > 2; tải từng ô theo công năng phòng (mốc 4); chọn hb nhỏ nhất thoả chịu lực, võng và l/h; thép dưới X/Y, thép gối.
-- **Móng đơn** (TCVN 9362:2012): mô men quy về đáy móng, lọc bao lồi (N, |M|); ptb ≤ R, pmax ≤ 1,2R, pmin ≥ 0; **lún** cộng lớp (Boussinesq, β = 0,8, dừng σz ≤ 0,2σbt); **chọc thủng** F/Fb,ult + M/Mb,ult ≤ 1; cắt không cốt đai; thép bản móng hai phương. Dò L × B × H chọn phương án rẻ nhất đạt.
-- **Móng cọc** (TCVN 10304:2014): khi `ketCau.loaiMong` = Coc / nền yếu / móng đơn quá lớn: [P] = min(Rc,d nhập, Pvl), n ≥ 1,2N/[P], lưới 2×1…5×5, khoảng cách 3d, Pmax ≤ [P], cọc chịu nhổ Pmin ≥ −Rt,d (Rt,d = 0,3·Rc,d giả định, cấu hình), chọc thủng đài, thép đài.
+- **Móng đơn** (TCVN 9362:2026): mô men quy về đáy móng, lọc bao lồi (N, |M|); ptb ≤ R, pmax ≤ 1,2R, pmin ≥ 0; **lún** cộng lớp (Boussinesq, β = 0,8, dừng σz ≤ 0,2σbt); **chọc thủng** F/Fb,ult + M/Mb,ult ≤ 1; cắt không cốt đai; thép bản móng hai phương. Dò L × B × H chọn phương án rẻ nhất đạt.
+- **Móng cọc** (TCVN 10304:2025): khi `ketCau.loaiMong` = Coc / nền yếu / móng đơn quá lớn: [P] = min(Rc,d nhập, Pvl), n ≥ 1,2N/[P], lưới 2×1…5×5, khoảng cách 3d, Pmax ≤ [P], cọc chịu nhổ Pmin ≥ −Rt,d (Rt,d = 0,3·Rc,d giả định, cấu hình), chọc thủng đài, thép đài.
 - **Tự chọn tiết diện + lặp**: chọn trong dãy tiết diện cấu hình (b, h bước 50, h/b, μ hợp lý), ghi vào mô hình, **giải lại toàn bộ khung** với tiết diện mới đến khi không đổi (mẫu 3 hội tụ sau 4 vòng, 8 s).
 - **Cập nhật mô hình**: `ketCau.cotBien/cotGiua/cotHoi/keo {b,h}`, `ketCau.vanPhong {cotB,cotH,damB,damH,sanDay}`, `ketCau.mong[]` (khớp theo loại cột: Bx, By, H, cổ móng, lưới thép, số cọc) – Core (luồng A) dùng ngay cho bản vẽ móng; kiểm thử đọc lại mô hình xác nhận kích thước móng và tiết diện trong mô hình kết cấu khớp.
 - Bộ giải (`DungSoDoTinh.cs`, phần luồng B): cột văn phòng bắt đầu từ mặt móng và lấy tiết diện `CotVanPhong`; dầm sàn lấy tiết diện `DamVanPhong`; **cột hồi nằm dưới văn phòng ở khung đầu hồi làm gối cho dầm sàn** (trước đó dầm sàn khung K-1 thiếu gối giữa → M+ 1071 kNm sai). Tải sàn lấy chiều dày `ketCau.vanPhong.sanDay` khi có.

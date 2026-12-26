@@ -5,7 +5,7 @@ namespace NhaXuong.Revit.KeHoach
     /// <summary>Nhóm family dùng để chọn family Revit (công ty → thư viện Revit → family đã nạp → hình khối dự phòng).</summary>
     public enum NhomFamily
     {
-        CotThepI, CotBtct, DamThepI, DamBtct, XaGoC, XaGoZ, ThanhTron, Ong, ThepGoc, MongDon,
+        CotThepI, CotBtct, DamThepI, DamBtct, XaGoC, XaGoZ, ThanhTron, Ong, ThepGoc, MongDon, CocTron,
         CuaCuon, CuaTruot, CuaDi1Canh, CuaDi2Canh, CuaThoatHiem, CuaSo, Louver,
         XiBet, TieuNam, Lavabo,
     }

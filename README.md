@@ -455,7 +455,7 @@ dotnet run --project src/NhaXuong.Cli -- thietke-btct --kiem-chung ket_qua/kc &&
 > **Công cụ hỗ trợ thiết kế:** kỹ sư có chứng chỉ hành nghề kiểm tra và ký trước khi phát hành.
 
 Thiết kế cột, dầm mái (khung BTCT), cột / dầm / sàn khối văn phòng BTCT (mọi loại khung) và móng (đơn hoặc cọc, mọi loại khung)
-theo TCVN 5574:2018, TCVN 9362:2012, TCVN 10304:2014 từ nội lực bộ giải khung. Tự chọn tiết diện + cốt thép, giải lại khung với tiết diện
+theo TCVN 5574:2018, TCVN 9362:2026, TCVN 10304:2025 từ nội lực bộ giải khung. Tự chọn tiết diện + cốt thép, giải lại khung với tiết diện
 mới đến khi ổn định. Đầu ra: `<ten>_THUYET-MINH-BTCT.docx/.pdf` (số liệu, nội lực, công thức thay số, hệ số sử dụng, kết luận đạt/không),
 `<ten>_TIET-DIEN-BTCT.xlsx` (tiết diện + hệ số sử dụng, mọi điều kiện kiểm tra, móng), `<ten>_CAP-NHAT-BTCT.json` (mô hình đã ghi
 `ketCau.cotBien/cotGiua/cotHoi/keo`, `ketCau.vanPhong`, `ketCau.mong`; `--ghi-de` để ghi luôn vào tệp gốc). Thay cấu hình bằng
@@ -493,6 +493,8 @@ Lớp vẽ AutoCAD và bộ ghi DXF dùng **chung một giao diện** (`IBeMatVe
 - **Hộp thoại:** chọn mẫu xưởng, ô mô tả bằng chữ, mọi thông số theo trang (Công trình, Khối nhà, Cầu trục, Văn phòng, Kiến trúc, Mái,
   Cầu thang, Kết cấu, Rà soát), nút Mới / Mở / Lưu phương án `.json`, kiểm tra tức thì (bấm vào lỗi để nhảy tới ô sai), xem trước bản vẽ.
 - **Nhập CAD đã sửa tay** (nút trên hộp thoại, hoặc lệnh `nhaxuong dongbo`): đọc DWG/DXF đã sửa, đưa chỗ sửa vào mô hình rồi vẽ lại mọi hình; khối lượng, dự toán, tiến độ, tiết diện kết cấu tính lại theo.
+- **Địa chất…** (nút trên hộp thoại, hoặc lệnh `nhaxuong diachat`): đọc báo cáo khảo sát PDF / Word, hoặc lấy địa chất tham khảo Bắc Ninh, Hải Phòng;
+  xem và sửa số trước khi áp dụng, phần mềm tính sức chịu tải nền, chọn móng nông hay cọc (cọc tròn ly tâm D300 đến D600, hoặc cọc vuông).
 - **Ứng dụng độc lập** `NhaXuongHopThoai.exe`: cùng hộp thoại, không cần AutoCAD, xuất DXF.
 
 ```powershell

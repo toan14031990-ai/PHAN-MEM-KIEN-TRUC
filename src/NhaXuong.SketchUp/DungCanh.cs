@@ -253,7 +253,12 @@ namespace NhaXuong.SketchUp
         private void Coc(Coc3D c)
         {
             double l = c.ZDinh - c.ZMui;
-            var k = _c.Lay($"COC|{c.Canh:0}|{l:0}", () => { var n = new KhuonSk { Ten = $"Cọc {c.Canh:0}x{c.Canh:0} dài {l:0}" }; n.Khoi.Add(Hop("Cọc", VlMong, -c.Canh / 2, -c.Canh / 2, 0, c.Canh / 2, c.Canh / 2, l)); return n; });
+            var k = _c.Lay($"COC|{c.CoCoc}|{l:0}", () =>
+            {
+                var n = new KhuonSk { Ten = $"Cọc {c.CoCoc} dài {l:0}" };
+                n.Khoi.Add(c.Tron ? CanhSketchUp.Ong("Cọc", VlMong, new Diem3(0, 0, 0), new Diem3(0, 0, l), c.Canh, 24) : Hop("Cọc", VlMong, -c.Canh / 2, -c.Canh / 2, 0, c.Canh / 2, c.Canh / 2, l));
+                return n;
+            });
             _c.NhanTatSan.Add(NhanCoc);
             _c.Dat(k, NhanCoc, c.Ten, new Diem3(c.X, c.Y, c.ZMui));
         }

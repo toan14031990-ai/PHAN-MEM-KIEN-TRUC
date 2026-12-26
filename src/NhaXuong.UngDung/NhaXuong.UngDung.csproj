@@ -24,6 +24,7 @@
   <ItemGroup>
     <PackageReference Include="System.Security.Cryptography.ProtectedData" Version="8.0.0" />
     <PackageReference Include="ACadSharp" Version="3.8.67" />
+    <PackageReference Include="PdfPig" Version="0.1.13" />
     <ProjectReference Include="..\NhaXuong.Core\NhaXuong.Core.csproj" />
     <ProjectReference Include="..\NhaXuong.Drawing\NhaXuong.Drawing.csproj" />
     <ProjectReference Include="..\NhaXuong.Structural\NhaXuong.Structural.csproj" />

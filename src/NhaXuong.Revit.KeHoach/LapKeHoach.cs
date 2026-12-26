@@ -191,7 +191,7 @@ namespace NhaXuong.Revit.KeHoach
                 case DangTietDien.Tron:
                     nhom = NhomFamily.ThanhTron; dang = DangTietDienRevit.Tron; kt["d"] = td.H; break;
                 case DangTietDien.Ong:
-                    nhom = NhomFamily.Ong; dang = DangTietDienRevit.Ong; kt["d"] = td.H; kt["t"] = td.Tw; break;
+                    nhom = laCot && td.VatLieu == VatLieuKc.Btct ? NhomFamily.CocTron : NhomFamily.Ong; dang = DangTietDienRevit.Ong; kt["d"] = td.H; kt["t"] = td.Tw; break;
                 case DangTietDien.L:
                     nhom = NhomFamily.ThepGoc; dang = DangTietDienRevit.L; kt["h"] = td.H; kt["b"] = td.B; kt["t"] = td.Tw; break;
                 default:
@@ -331,7 +331,7 @@ namespace NhaXuong.Revit.KeHoach
 
         private void ThemCoc(Coc3D c)
         {
-            var l = LoaiChuNhatBtct(c.Canh, c.Canh, c.VatLieu);
+            var l = c.Tron ? LoaiTietDien(new TietDienKc { Dang = DangTietDien.Ong, VatLieu = VatLieuKc.Btct, H = c.Canh, B = c.Canh, Tw = c.DayThanh, Ten = "PHC " + c.CoCoc }, true, c.VatLieu)! : LoaiChuNhatBtct(c.Canh, c.Canh, c.VatLieu);
             _k.Cot.Add(new CotRevit
             {
                 Ma = c.Ma, Loai = l.Ma, Nhom = "KC-COC", X = R(c.X), Y = R(c.Y), ZChan = R(c.ZMui), ZDinh = R(c.ZDinh), GocXoay = 0,

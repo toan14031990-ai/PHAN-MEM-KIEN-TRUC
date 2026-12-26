@@ -218,12 +218,17 @@ namespace NhaXuong.Core.MoHinh3D
         public double TheTich => Bx * By * H / 1e9 + CoMong.Sum(c => c.Bx * c.By * (c.ZTren - c.ZDuoi)) / 1e9 + (SuonB > 0 ? SuonB * SuonH * Bx / 1e9 : 0);
     }
 
-    /// <summary>Cọc vuông cạnh Canh, đầu cọc ZDinh, mũi ZMui.</summary>
+    /// <summary>Cọc vuông cạnh Canh hoặc cọc tròn ly tâm đường kính Canh; đầu cọc ZDinh, mũi ZMui.</summary>
     public sealed class Coc3D : PhanTu3D
     {
         public double X { get; set; }
         public double Y { get; set; }
         public double Canh { get; set; }
+        public bool Tron { get; set; }
+        /// <summary>Chiều dày thành cọc ly tâm, mm.</summary>
+        public double DayThanh => Tron ? QuyTac.CocLyTam.Chon(Canh).Day : 0;
+        public string CoCoc => Tron ? $"D{Canh:0}" : $"{Canh:0}x{Canh:0}";
+        public double DienTich => Tron ? QuyTac.CocLyTam.DienTich(Canh) : Canh * Canh;
         public double ZDinh { get; set; }
         public double ZMui { get; set; }
         public string MaDai { get; set; } = "";
