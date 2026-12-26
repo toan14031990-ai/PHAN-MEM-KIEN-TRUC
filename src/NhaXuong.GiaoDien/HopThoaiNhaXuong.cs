@@ -96,7 +96,7 @@ namespace NhaXuong.GiaoDien
 
             var tachPhai = _tachPhai = new SplitContainer { Dock = DockStyle.Fill, Orientation = Orientation.Horizontal, SplitterWidth = 8, BackColor = KieuDang.Nen };
             var dauXem = new FlowLayoutPanel { Dock = DockStyle.Top, Height = 42, Padding = new Padding(0), WrapContents = false };
-            _tip.SetToolTip(_xem, "Lăn chuột: phóng to, thu nhỏ. Kéo chỗ trống: dời hình. Nhấp đúp: vừa khung. Trên mặt bằng, kéo cửa cuốn, cửa đi, thang bộ hoặc ký hiệu mặt cắt: đổi chỗ (phóng to cho dễ bấm). Bấm vào cửa: đổi rộng, cao, số cánh, vật liệu, chiều mở. Bấm vào ký hiệu mặt cắt: đổi hướng nhìn, xoá.");
+            _tip.SetToolTip(_xem, "Lăn chuột: phóng to, thu nhỏ. Kéo chỗ trống: dời hình. Nhấp đúp: vừa khung. Trên mặt bằng, kéo cửa cuốn, cửa đi, thang bộ hoặc ký hiệu mặt cắt: đổi chỗ (phóng to cho dễ bấm). Bấm vào cửa: đổi rộng, cao, số cánh, vật liệu, chiều mở. Bấm vào ký hiệu mặt cắt: đổi hướng nhìn, xoá. Nút Trích chi tiết: khoanh một chỗ trên hình để có bản vẽ chi tiết của chỗ đó.");
             var nhanXem = new Label { Text = "Xem trước:", AutoSize = true, Margin = new Padding(3, 9, 3, 0), Font = KieuDang.Phong(9.5f, true) };
             dauXem.Controls.Add(nhanXem);
             _chonHinh.Margin = new Padding(3, 5, 5, 3);
@@ -106,6 +106,7 @@ namespace NhaXuong.GiaoDien
             dauXem.Controls.Add(vua);
             dauXem.Controls.Add(DungNutChonCua());
             dauXem.Controls.Add(DungNutThemMatCat());
+            dauXem.Controls.Add(DungNutTrich());
             dauXem.Controls.Add(DungNutTraCua());
             var goiY = new Label { Text = "Kéo cửa, thang, khu vệ sinh, mặt cắt để đổi chỗ", AutoSize = true, ForeColor = KieuDang.ChuPhu, Margin = new Padding(6, 10, 0, 0) };
             dauXem.Controls.Add(goiY);

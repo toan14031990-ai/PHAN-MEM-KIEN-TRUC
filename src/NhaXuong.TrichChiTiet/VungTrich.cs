@@ -88,6 +88,12 @@ namespace NhaXuong.TrichChiTiet
             var mc = v.Hinh.Loai == LoaiHinhVe.MatCat ? m.KienTruc.MatCat.FirstOrDefault(c => v.TenHinh.IndexOf("CẮT " + c.Ten, StringComparison.OrdinalIgnoreCase) >= 0) ?? m.KienTruc.MatCat.FirstOrDefault(c => c.CatNgang == Math.Abs(n.X) > 0.5) : null;
             if (mc != null) sau = mc.ToaDo * (Math.Abs(n.X) > 0.5 ? n.X : n.Y);
             else sau = DoMat(g.Canh, n, h);
+            if (mc != null)
+            {
+                // Quanh mặt phẳng cắt chỉ có nền, sàn: người dùng khoanh vật nhìn thấy ở phía sau (cột, tường, cửa đằng xa).
+                var gan = NhaXuong.Drawing.BoCuc.Hop.BaoQuanh(new[] { r * h.XMin + n * (sau - 1200), r * h.XMax + n * (sau + 1200) }.Select(p => new Diem(p.X, p.Y)));
+                if (LayKhoi.Trong(g.Canh, new(new(gan.XMin, gan.YMin, h.YMin), new(gan.XMax, gan.YMax, h.YMax))).All(k => k.Nhan is "Nền" or "Sàn" or "Sân") && DoMat(g.Canh, n, h, sau) is var xa && xa > sau + 1200) { sau = xa; mc = null; }
+            }
             double truoc = mc != null ? 1200 : 400, vao = mc != null ? 1200 : 900;
             var goc = new[] { r * h.XMin + n * (sau - truoc), r * h.XMax + n * (sau + vao) };
             var hb = NhaXuong.Drawing.BoCuc.Hop.BaoQuanh(goc.Select(p => new Diem(p.X, p.Y)));
@@ -189,12 +195,12 @@ namespace NhaXuong.TrichChiTiet
         }
 
         /// <summary>Độ sâu (theo hướng nhìn) của bề mặt nhìn thấy trong khung, tính từ người xem vào.</summary>
-        private static double DoMat(CanhSketchUp canh, Diem2 n, Hop h)
+        private static double DoMat(CanhSketchUp canh, Diem2 n, Hop h, double tu = -1e6)
         {
             var r = new Diem2(n.Y, -n.X); const double xa = 1e6;
             var p = new[] { r * h.XMin - n * xa, r * h.XMax + n * xa };
             var hop = new Hop3(new(Math.Min(p[0].X, p[1].X), Math.Min(p[0].Y, p[1].Y), h.YMin), new(Math.Max(p[0].X, p[1].X), Math.Max(p[0].Y, p[1].Y), h.YMax));
-            var c = new ChieuNet(LayKhoi.Trong(canh, hop).Where(k => k.Nhan is not ("Sân" or "Ram dốc, tam cấp" or "Hàng rào, nhà bảo vệ")), HuongChieu.Ngang(n), xa, -xa, DaGiac.TuHop(h), null, chiDo: true);
+            var c = new ChieuNet(LayKhoi.Trong(canh, hop).Where(k => k.Nhan is not ("Sân" or "Ram dốc, tam cấp" or "Hàng rào, nhà bảo vệ")), HuongChieu.Ngang(n), -tu, -xa, DaGiac.TuHop(h), null, chiDo: true);
             var ds = new List<double>();
             for (int i = 1; i < 10; i++) for (int j = 1; j < 10; j++) if (c.Sau(new Diem(h.XMin + h.Rong * i / 10, h.YMin + h.Cao * j / 10)) is double s) ds.Add(-s);
             if (ds.Count == 0) throw new InvalidOperationException("Vùng khoanh không có phần nào của công trình.");

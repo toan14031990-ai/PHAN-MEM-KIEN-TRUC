@@ -308,9 +308,9 @@ namespace NhaXuong.TrichChiTiet
                 if (ngoai.Count >= 2 && !ngoai.SequenceEqual(trong) && !(ngoai.Count == 2 && ngoai.All(trong.Contains))) lop.Add(ngoai);
                 var het = trong.Concat(ngoai).ToList();
                 if (het.Count >= 2) { var tong = new List<double> { het.Min(), het.Max() }; if (!lop.Any(l => l.SequenceEqual(tong))) lop.Add(tong); }
-                foreach (var l in lop) { double cao = Chuoi(l, ngang, vt, chan, -1); vt -= Math.Max(kc, cao); }
+                double xa = vt; foreach (var l in lop) { double cao = Chuoi(l, ngang, vt, chan, -1); xa = Math.Min(xa, vt - cao); vt -= Math.Max(kc, cao); }
                 if (lop.Count == 0) return;
-                if (ngang) _duoi = Math.Min(_duoi, vt + kc - 2 * _s); else _trai = Math.Min(_trai, vt + kc - 5 * _s);
+                if (ngang) _duoi = Math.Min(_duoi, vt + kc - 2 * _s); else _trai = Math.Min(_trai, Math.Min(xa, vt + kc - 5 * _s));
             }
 
             /// <summary>Một chuỗi kích thước. Đoạn không đủ chỗ cho chữ thì chữ đưa sang bên hoặc lên hàng trên, tránh chữ đã có.
@@ -320,7 +320,8 @@ namespace NhaXuong.TrichChiTiet
                 double ch = _c.CoChu.KichThuoc * _s, lech = (_c.KichThuoc.KhoangCachChu + _c.CoChu.KichThuoc / 2) * _s, buoc = ch * 1.35;
                 // Chữ nằm trên đường kích thước (chuỗi ngang) hoặc bên trái (chuỗi đứng), như mọi tờ khác của bộ.
                 int huong = ngang ? 1 : -1; double chan2 = chan + phia * 1.5 * _s; int hangLon = 0;
-                var ds = new List<KichThuocThang>();
+                Lai:
+                var ds = new List<KichThuocThang>(); var dat = new List<Hop>();
                 foreach (var (a, b, chu) in Doan(moc))
                 {
                     double m = (a + b) / 2;
@@ -342,10 +343,17 @@ namespace NhaXuong.TrichChiTiet
                         for (int hang = 1; hang < 5; hang++) foreach (double d in new[] { 0, 0.35, -0.35 }) thu.Add((m + d * w, hang));
                     }
                     else { double le = (b - a - w) / 2 - 0.4 * _s, ne = Math.Min(le, w / 2 + 0.7 * _s); thu.AddRange(new[] { (m + ne, 0), (m - ne, 0), (m, 1), (m + ne, 1), (m, 2) }); }
-                    var chon = thu.Where(t => !_da.Any(o => o.Cat(O(V(t.M, t.H), w).No(0.35 * _s)))).DefaultIfEmpty(thu[thu.Count - 1]).First();
-                    k.ViTriChu = V(chon.M, chon.H); _da.Add(O(k.ViTriChu.Value, w)); hangLon = Math.Max(hangLon, chon.H);
-                    _to.Them(k);
+                    int cho = thu.FindIndex(t => !_da.Concat(dat).Any(o => o.Cat(O(V(t.M, t.H), w).No(0.35 * _s))));
+                    if (cho < 0 && moc.Count > 2)
+                    {
+                        // Không còn chỗ cho số này: bỏ bớt một mốc ở giữa, đoạn bên cạnh ghi số gộp.
+                        int i = moc.IndexOf(a), j = moc.IndexOf(b), bo = i <= 0 ? j : j >= moc.Count - 1 ? i : moc[i] - moc[i - 1] < moc[j + 1] - moc[j] ? i : j;
+                        if (bo > 0 && bo < moc.Count - 1) { moc = moc.Where((_, n) => n != bo).ToList(); hangLon = 0; goto Lai; }
+                    }
+                    var chon = thu[cho < 0 ? thu.Count - 1 : cho];
+                    k.ViTriChu = V(chon.M, chon.H); dat.Add(O(k.ViTriChu.Value, w)); hangLon = Math.Max(hangLon, chon.H);
                 }
+                _da.AddRange(dat); foreach (var k in ds) _to.Them(k);
                 // Đường kích thước cũng chiếm chỗ.
                 _da.Add(ngang ? new Hop(moc[0], viTri - 0.3 * _s, moc[moc.Count - 1], viTri + 0.3 * _s) : new Hop(viTri - 0.3 * _s, moc[0], viTri + 0.3 * _s, moc[moc.Count - 1]));
                 return lech + hangLon * buoc + ch + _s;
@@ -409,7 +417,27 @@ namespace NhaXuong.TrichChiTiet
                     var chu = ToGiay.NgatDong(g.Key, 38, co); dong.Add(chu);
                     muc.Add(new DuongDanGhiChu.Muc { Dich = d, SoDong = chu.Count });
                 }
-                var xep = DuongDanGhiChu.Xep(muc, x, Cua.YMin, Math.Max(Cua.YMax, Cua.YMin + dong.Sum(d => d.Count * buoc + 1.4 * _s)), buoc, _s, _da);
+                double can = dong.Sum(d => d.Count * buoc + 1.4 * _s);
+                // Chỉ vật nằm trong dải đường dẫn đi qua mới có thể chắn.
+                var tranh = _da.Where(o => o.XMax > Cua.XMin && o.XMin < x && o.YMax > Cua.YMin - can && o.YMin < Cua.YMax + can).ToList();
+                List<DuongDanGhiChu.KetQua> Thu(double day, double dinh) => DuongDanGhiChu.Xep(muc, x, day, dinh, buoc, _s, tranh);
+                List<Hop> Chan(List<DuongDanGhiChu.KetQua> kq) => tranh.Where(o => kq.Any(k => DuongDanGhiChu.QuaHop(o.No(0.2 * _s), k.Duong))).ToList();
+                var xep = Thu(Cua.YMin, Math.Max(Cua.YMax, Cua.YMin + can)); var chan = Chan(xep);
+                if (chan.Count > 0)
+                {
+                    // Thử thêm đích ở chỗ khác của cùng vật, rải đều.
+                    for (int i = 0; i < muc.Count; i++) { var v = ds[chon[i].Key]; muc[i].Dich = muc[i].Dich.Concat(Enumerable.Range(0, 12).Select(k => v[k * (v.Count - 1) / 11].P)).Distinct().ToList(); }
+                    var kq = Thu(Cua.YMin, Math.Max(Cua.YMax, Cua.YMin + can)); var c = Chan(kq); if (c.Count < chan.Count) (xep, chan) = (kq, c);
+                }
+                // Ký hiệu cắt, kích thước nằm bên phải hình chắn đường dẫn: dồn cả cột chữ lên trên hoặc xuống dưới chỗ chắn.
+                foreach (var vat in chan.Take(2).ToList())
+                    foreach (bool len in new[] { true, false })
+                    {
+                        if (chan.Count == 0) break;
+                        double y = len ? vat.YMax + 0.5 * _s : vat.YMin - 0.5 * _s;
+                        var kq = len ? Thu(y, Math.Max(Cua.YMax, y + can)) : Thu(Math.Min(Cua.YMin, y - can), y); var c = Chan(kq);
+                        if (c.Count < chan.Count) (xep, chan) = (kq, c);
+                    }
                 for (int i = 0; i < muc.Count; i++)
                 {
                     string nhom = $"gc{_h.Loai}{i}";

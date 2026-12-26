@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Globalization;
 using System.IO;
 using System.Linq;
+using System.Text.RegularExpressions;
 using NhaXuong.Core.CauHinh;
 using NhaXuong.Core.KiemTra;
 using NhaXuong.Core.LuuTru;
@@ -190,7 +191,25 @@ namespace NhaXuong.UngDung
             for (int i = 0; i < m.KienTruc.MatDung.Count; i++) ds.Add($"Mặt đứng {i + 1}");
             foreach (var (_, tenMd) in MatDungVanPhong.CacMat(m)) ds.Add(tenMd[0] + tenMd.Substring(1).ToLowerInvariant());
             foreach (var mc in m.KienTruc.MatCat) ds.Add($"Mặt cắt {mc.Ten}");
+            for (int i = 1; i <= VungDaKhoanh(m).Count; i++) ds.Add(ChiTiet + i);
             return ds;
+        }
+
+        /// <summary>Tên mục xem trước của chi tiết đã trích, kèm số.</summary>
+        public const string ChiTiet = "Chi tiết ";
+
+        private static List<VungTrich> VungDaKhoanh(MoHinhDaDung m) => m.CongTrinh.KienTruc?.TrichChiTiet.Select(VungTrich.Tu).ToList() ?? new();
+
+        // Khoanh thử, xem, rồi khoanh tiếp trên cùng một mô hình thì chỉ dựng 3D một lần.
+        private static NguonTrich? _nguon;
+
+        /// <summary>Hình chi tiết của một vùng khoanh.</summary>
+        /// <exception cref="InvalidOperationException">Không trích được, kèm lý do.</exception>
+        public static ToBanVe TaoChiTiet(MoHinhDaDung m, ChuanBanVe c, VungTrich v, int so, string khoGiay)
+        {
+            if (_nguon == null || _nguon.MoHinh != m || _nguon.Chuan != c) _nguon = new NguonTrich(m, c);
+            var (bo, _, cb) = BoTrich.Rieng(_nguon, new[] { v }, khoGiay, null, so);
+            return bo.To.Count > 0 ? bo.To[0].KhungNhin[0].Nguon : throw new InvalidOperationException(cb.Count > 0 ? Regex.Replace(cb[0], @"^Chi tiết \d+: ", "") : "Không lập được tờ chi tiết ở chỗ này.");
         }
 
         /// <summary>Tờ gộp mặt bằng, hai mặt đứng (mặt dài, đầu hồi) và hai mặt cắt (ngang, dọc); nhà nhiều tầng có một mục cho mặt bằng mỗi tầng.</summary>
@@ -235,6 +254,7 @@ namespace NhaXuong.UngDung
             if (tang > 1) mb.TangXuong = tang;
             var ds = new List<ToBanVe> { mb.Tao(), new MatDung(m, c, Tc(), 0).Tao(), new MatDung(m, c, Tc(), 2).Tao(), Cat(iNgang), Cat(iDoc) };
             ds.AddRange(Enumerable.Range(0, mcs.Count).Where(i => i != iNgang && i != iDoc).Select(Cat));
+            foreach (var to in ds) BoTrich.DanhDau(to, VungDaKhoanh(m), c);
             return ds;
         }
 
@@ -277,6 +297,15 @@ namespace NhaXuong.UngDung
 
         /// <summary>Dựng tờ xem trước theo tên trong <see cref="CacHinh"/>.</summary>
         public static ToBanVe Tao(MoHinhDaDung m, ChuanBanVe c, string ten, string khoGiay = "A3")
+        {
+            var vung = VungDaKhoanh(m);
+            if (ten.StartsWith(ChiTiet, StringComparison.Ordinal) && int.TryParse(ten.Substring(ChiTiet.Length), out int so) && so >= 1 && so <= vung.Count) return TaoChiTiet(m, c, vung[so - 1], so, khoGiay);
+            var to = TaoHinh(m, c, ten, khoGiay);
+            BoTrich.DanhDau(to, vung, c);
+            return to;
+        }
+
+        private static ToBanVe TaoHinh(MoHinhDaDung m, ChuanBanVe c, string ten, string khoGiay)
         {
             var tc = new TuyChonMatBang { KhoGiay = khoGiay };
             if (ten == "Mặt bằng kiến trúc") return new MatBangKienTruc(m, c, tc).Tao();

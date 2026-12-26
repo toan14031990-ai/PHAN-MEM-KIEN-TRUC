@@ -37,20 +37,37 @@ namespace NhaXuong.TrichChiTiet
         private static ToBanVe? TimHinh(BoHoSo bo, VungTrich v)
         {
             var ds = bo.To.SelectMany(t => t.KhungNhin).Select(k => k.Nguon).Distinct().Where(t => t.Hinh != null).ToList();
-            return ds.FirstOrDefault(t => t.Ten == v.TenHinh) ?? ds.FirstOrDefault(t => t.Hinh!.Loai == v.Hinh.Loai && t.Hinh.Tang == v.Hinh.Tang && (t.Hinh.HuongNhin - v.Hinh.HuongNhin).DoDai < 0.01
-                && (v.Hinh.Loai != LoaiHinhVe.MatBang || t.Ten.IndexOf("ĐỊNH VỊ", StringComparison.OrdinalIgnoreCase) < 0));
+            return ds.FirstOrDefault(t => t.Ten == v.TenHinh) ?? ds.FirstOrDefault(t => LaHinh(t, v));
+        }
+
+        /// <summary>Hình này có phải hình đã được khoanh: cùng tên, hoặc cùng loại, cùng tầng, cùng hướng nhìn. Mặt cắt thì phải cùng tên, vì hai mặt cắt cùng hướng là hai chỗ khác nhau.</summary>
+        internal static bool LaHinh(ToBanVe t, VungTrich v)
+        {
+            if (t.Hinh is not { } h) return false;
+            if (t.Ten == v.TenHinh) return true;
+            bool Co(string s, string x) => s.IndexOf(x, StringComparison.OrdinalIgnoreCase) >= 0;
+            return h.Loai == v.Hinh.Loai && h.Loai != LoaiHinhVe.MatCat && h.Tang == v.Hinh.Tang && (h.HuongNhin - v.Hinh.HuongNhin).DoDai < 0.01
+                && (h.Loai != LoaiHinhVe.MatBang || !Co(t.Ten, "ĐỊNH VỊ") && Co(t.Ten, "MÁI") == Co(v.TenHinh, "MÁI"));
+        }
+
+        /// <summary>Đánh dấu trên một hình xem trước các chỗ đã khoanh; chưa xếp bộ nên chỉ ghi số chi tiết.</summary>
+        public static void DanhDau(ToBanVe t, IReadOnlyList<VungTrich> vung, ChuanBanVe chuan)
+        {
+            for (int i = 0; i < vung.Count; i++) if (LaHinh(t, vung[i])) KyHieu(t, vung[i], i + 1, "", chuan);
         }
 
         /// <summary>Ký hiệu trích trên hình: đường khoanh nét đậm và vòng tròn ghi số chi tiết ở trên, số tờ ở dưới; vòng tròn đặt ở phía ít đè chữ nhất.</summary>
         public static List<ThucThe> KyHieu(ToBanVe to, VungTrich v, int so, string soTo, ChuanBanVe chuan)
         {
             // Tờ đang ở "mm trình bày" hay mm giấy thật thì cỡ chữ in ra vẫn như nhau.
-            double s = to.TyLe / to.HeSoGiay, co = 2.5 * s, r = 4.5 * s; var h = v.Hop; var kq = new List<ThucThe>();
+            double s = to.TyLe / to.HeSoGiay, co = 2.5 * s, coTo = 1.8 * s, r = Math.Max(4.5 * s, DoDacChu.ChieuRong(soTo, coTo) / 1.7); // vòng tròn vừa số tờ dài như NX03-KT-24
+             var h = v.Hop; var kq = new List<ThucThe>();
             const string lop = "KT-KYHIEU"; string nhom = "trich" + so;
             void Them(ThucThe e) { e.Nhom = nhom; kq.Add(e); }
             double rv = Math.Max(h.Rong, h.Cao) / 2;
             if (v.Tron) Them(new DuongTron(lop, h.Tam, rv)); else Them(new DaTuyen(lop, DaGiac.TuHop(h), true));
-            var chu = to.ThucThe.OfType<Chu>().Select(DoDacChu.HopBao).Concat(to.ThucThe.OfType<ToMau>().Where(m => m.Mau == MauToMau.Dac && m.Bien.Count > 0).Select(m => Hop.BaoQuanh(m.Bien))).ToList();
+            var chu = to.ThucThe.OfType<Chu>().Select(DoDacChu.HopBao).Concat(to.ThucThe.OfType<ToMau>().Where(m => m.Mau == MauToMau.Dac && m.Bien.Count > 0).Select(m => Hop.BaoQuanh(m.Bien)))
+                .Concat(to.ThucThe.OfType<KichThuocThang>().Select(k => DoDacChu.HopChuKichThuoc(k, (to.CoChuKichThuoc / to.HeSoGiay ?? chuan.CoChu.KichThuoc) * to.TyLe))).ToList();
             Diem tot = default, mep = default; double diem = double.MaxValue;
             foreach (double xa in new[] { 6.0, 11, 17, 24, 32 })
                 for (int i = 0; i < 16; i++)
@@ -68,7 +85,6 @@ namespace NhaXuong.TrichChiTiet
             Them(new DuongTron(lop, tot, r));
             Them(new DuongThang(lop, new Diem(tot.X - r, tot.Y), new Diem(tot.X + r, tot.Y)));
             Them(new Chu { Lop = lop, NoiDung = so.ToString(), ViTri = new Diem(tot.X, tot.Y + 0.7 * s), ChieuCao = co, CanLe = CanLe.GiuaDuoi, KieuChu = "NX_TIEUDE" });
-            double coTo = 1.8 * s, w = DoDacChu.ChieuRong(soTo, coTo); if (w > 1.7 * r) coTo *= 1.7 * r / w;
             if (soTo != "") Them(new Chu { Lop = lop, NoiDung = soTo, ViTri = new Diem(tot.X, tot.Y - 0.7 * s), ChieuCao = coTo, CanLe = CanLe.GiuaTren });
             foreach (var e in kq) to.Them(e);
             return kq;

@@ -101,6 +101,8 @@ namespace NhaXuong.TrichChiTiet
         private bool _veKhoiPhang, _tuTren;
         private double _zCat, _uCat;
         private Diem2 _nhinCat;
+        private VungVeTo? _giayTruoc;
+        private int _tyLeTruoc;
 
         // ───────────── xếp ba hình lên tờ ─────────────
 
@@ -112,10 +114,12 @@ namespace NhaXuong.TrichChiTiet
             foreach (int t in TyLeThu)
             {
                 int s = _c.Quy(t); bool cuoi = t == TyLeThu[TyLeThu.Length - 1];
+                // Bộ hồ sơ được xếp nhiều lần: tỷ lệ nhỏ hơn tỷ lệ đã vừa với cùng khổ giấy này thì khỏi thử lại.
+                if (giay.Equals(_giayTruoc) && t < _tyLeTruoc) continue;
                 // Hình lớn hơn cả tờ thì khỏi vẽ thử.
                 if (!cuoi && _hinh.Any(h => h.Cua.Rong / s > vung.Rong || h.Cua.Cao / s > vung.Cao)) continue;
                 var con = _hinh.Select(h => new VeHinh(this, h, s).Ve()).ToList();
-                if (Xep(con, s, vung) is { } cho) return Ghep(con, s, cho, vung);
+                if (Xep(con, s, vung) is { } cho) { (_giayTruoc, _tyLeTruoc) = (giay, t); return Ghep(con, s, cho, vung); }
                 if (!cuoi) continue;
                 var to = Ghep(con, s, new[] { new Diem(vung.XMin, vung.YMin), new Diem(vung.XMin, vung.YMin + con[0].CaoGiay), new Diem(vung.XMin + con[1].RongGiay, vung.YMin + con[0].CaoGiay) }, vung);
                 to.GhiChuBoCuc.Add($"{to.Ten}: vùng khoanh lớn, hình chi tiết ra ngoài khổ giấy {_to.KhoGiay} ở tỷ lệ 1:{t}.");

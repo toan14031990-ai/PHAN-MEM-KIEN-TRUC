@@ -24,8 +24,8 @@ namespace NhaXuong.Cli
             if (kq == null || !kq.ThanhCong) { Console.WriteLine("=> Không trích được vì dữ liệu nhập có lỗi."); return 2; }
             var m = kq.MoHinh!; var chuan = Lay("chuan-ban-ve") is { } cb ? ChuanBanVe.DocTep(cb) : ChuanBanVe.MacDinh();
             string hinh = Lay("hinh") ?? XemTruoc.HinhKienTruc;
-            if (XemTruoc.LaTongHop(hinh) || !XemTruoc.CacHinh(m).Contains(hinh))
-                throw new ArgumentException($"Không có hình '{hinh}'. Các hình khoanh được: {string.Join("; ", XemTruoc.CacHinh(m).Where(h => !XemTruoc.LaTongHop(h)))}.");
+            if (XemTruoc.LaTongHop(hinh) || !XemTruoc.CacHinh(m).Contains(hinh) || hinh.StartsWith(XemTruoc.ChiTiet, StringComparison.Ordinal))
+                throw new ArgumentException($"Không có hình '{hinh}'. Các hình khoanh được: {string.Join("; ", XemTruoc.CacHinh(m).Where(h => !XemTruoc.LaTongHop(h) && !h.StartsWith(XemTruoc.ChiTiet, StringComparison.Ordinal)))}.");
             var to = XemTruoc.Tao(m, chuan, hinh);
             double[] So(string ten, int n)
             {
