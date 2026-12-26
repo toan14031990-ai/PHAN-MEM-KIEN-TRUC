@@ -2606,7 +2606,8 @@
   "kienTruc.kieuCua",
   "kienTruc.doiBuongThang",
   "kienTruc.veSinhTheoNguoi.doi",
-  "kienTruc.matCat"
+  "kienTruc.matCat",
+  "kienTruc.trichChiTiet"
  ],
  "trangGon": {
   "nhom": [

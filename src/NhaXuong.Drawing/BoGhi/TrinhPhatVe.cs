@@ -22,6 +22,9 @@ namespace NhaXuong.Drawing.BoGhi
         /// <summary>Điểm gốc đặt hình đầu tiên trong model space (vẽ vào bản vẽ đang mở thì đặt ở điểm người dùng chọn).</summary>
         public Diem GocModel { get; set; }
 
+        /// <summary>Gọi sau khi phát xong nét của một hình trong bộ hồ sơ, kèm đoạn dời từ toạ độ hình sang model space.</summary>
+        public System.Action<ToBanVe, Diem>? DaPhatHinh { get; set; }
+
         public TrinhPhatVe(IBeMatVe beMat) { _b = beMat; }
 
         /// <summary>Phát một tờ đơn (như lệnh <c>ve</c>): khởi tạo theo chuẩn, block, thực thể tại model space.</summary>
@@ -69,6 +72,7 @@ namespace NhaXuong.Drawing.BoGhi
                 PhatKhoi(n);
                 var dim = _b.KieuKichThuoc(n.TyLe, n.CoChuKichThuoc);
                 foreach (var e in n.ThucThe) PhatThucThe(e, dim, dich);
+                DaPhatHinh?.Invoke(n, dich);
                 x += n.RongGiay * n.TyLe + KhoangCachModel;
             }
 

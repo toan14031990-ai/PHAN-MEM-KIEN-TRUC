@@ -61,8 +61,10 @@ namespace NhaXuong.Drawing.BanVe
                     foreach (var (duong, phat) in CacDuong(ds[i].Dich[j], xChu - HoChu * s, y[k], s))
                     {
                         double d = phat + 0.5 * Math.Min(j, 20) + Math.Abs(ds[i].Dich[j].Y - y[k]) / s * 0.01;
+                        // Đã thua đường tốt nhất thì khỏi dò va chạm.
+                        if (d >= totNhat) continue;
                         d += PhatCat * da.Count(o => CatNhau(o, duong));
-                        if (tranh != null) d += PhatDeChu * tranh.Count(h => QuaHop(h.No(0.3 * s), duong));
+                        if (tranh != null && d < totNhat) d += PhatDeChu * tranh.Count(h => QuaHop(h.No(0.3 * s), duong));
                         if (d < totNhat) { totNhat = d; kq[i] = new KetQua { YTren = y[k], Duong = duong }; }
                     }
                 da.Add(kq[i].Duong); tong += totNhat;
@@ -131,7 +133,7 @@ namespace NhaXuong.Drawing.BanVe
 
         internal static bool CatNhau(IReadOnlyList<Diem> a, IReadOnlyList<Diem> b) => Doan(a).Any(p => Doan(b).Any(q => Cat(p.A, p.B, q.A, q.B)));
 
-        private static bool QuaHop(Hop h, IReadOnlyList<Diem> d) => Doan(d).Any(p => h.CatDoan(p.A, p.B));
+        internal static bool QuaHop(Hop h, IReadOnlyList<Diem> d) => Doan(d).Any(p => h.CatDoan(p.A, p.B));
 
         private static bool Cat(Diem a, Diem b, Diem c, Diem d)
         {
