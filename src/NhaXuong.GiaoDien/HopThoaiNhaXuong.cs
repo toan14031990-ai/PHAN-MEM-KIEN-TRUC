@@ -289,6 +289,7 @@ namespace NhaXuong.GiaoDien
             _kho.SelectedIndexChanged += (_, _) => TuyChon.KhoGiay = (string)_kho.SelectedItem!;
             k.Controls.Add(An(KieuDang.Boc(_kho)));
             An(O("Mỗi tờ một layout", TuyChon.TaoLayout, v => TuyChon.TaoLayout = v, "Mỗi tờ một layout khổ giấy thật, khung tên ở paper space, viewport đúng tỷ lệ. Tắt: chỉ vẽ hình vào model space."));
+            O("In đen trắng", TuyChon.InDenTrang, v => TuyChon.InDenTrang = v, "Bật khi cần bản đen trắng để nộp hồ sơ. Tắt: in và xuất PDF có màu theo layer, màu nhạt được đậm lại cho rõ trên giấy trắng.");
             if (CheDoAutoCad)
             {
                 An(O("Giữ layer / kiểu chữ / kiểu dim / block có sẵn", TuyChon.GiuDinhNghiaCoSan, v => TuyChon.GiuDinhNghiaCoSan = v,

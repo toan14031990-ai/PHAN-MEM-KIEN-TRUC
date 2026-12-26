@@ -78,6 +78,7 @@ Kết quả: `KT.pdf` (bìa, danh mục, ghi chú chung, rồi từng tờ bản
 | `--kho A1` | Khổ tờ (A0…A3); mặc định theo `ho_so.json` |
 | `--dxf <đường dẫn>` | Thư mục DXF theo tờ (mặc định `<ten>_DXF/`), hoặc tên tệp khi gộp |
 | `--dxf-gop` | Một tệp DXF nhiều layout thay vì mỗi tờ một tệp |
+| `--den-trang` | PDF và layout in đen trắng để nộp hồ sơ; mặc định in màu theo layer, màu nhạt được đậm lại cho rõ trên giấy trắng |
 | `--ho-so <tep.json>` | Cấu hình bộ hồ sơ: tiền tố số tờ (KT), số bắt đầu, giai đoạn, nhóm hình xếp chung tờ, bìa, ghi chú chung, vật liệu thêm (mẫu: `src/NhaXuong.Drawing/CauHinh/ho_so.json`) |
 | `--png <thư mục>` | Render từng trang PDF ra PNG để soát bố cục (`tools/pdf_png.py`) |
 | `--chuan-ban-ve`, `--thu-vien-cua`, `--quy-tac…`, `--ngay` | Như lệnh `ve`. Mẫu khung tên công ty: `khungTen.mau` trong `chuan_ban_ve.json` |

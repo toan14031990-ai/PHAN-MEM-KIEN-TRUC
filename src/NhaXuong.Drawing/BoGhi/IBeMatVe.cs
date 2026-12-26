@@ -16,6 +16,10 @@ namespace NhaXuong.Drawing.BoGhi
         /// <summary>Khởi tạo: kiểu nét, layer, kiểu chữ theo chuẩn trình bày của công ty. <paramref name="ltScale"/>: LTSCALE.</summary>
         void BatDau(ChuanBanVe chuan, double ltScale);
 
+        /// <summary>1 mm nét đứt trên giấy ứng với bao nhiêu mm ở nơi đang vẽ (mẫu số tỷ lệ của hình; 1 cho phần khung tên). Áp dụng cho các lệnh vẽ sau đó:
+        /// mỗi đối tượng mang tỷ lệ nét riêng nên nét trục, nét khuất đứt đúng cả ở tab Model lẫn trên layout, không phụ thuộc LTSCALE.</summary>
+        void TyLeNet(double tyLe);
+
         /// <summary>Kiểu kích thước cho tỷ lệ 1:<paramref name="tyLe"/> (DIMSCALE = mẫu số); trả về tên kiểu (NX_KT, NX_KT_200…).</summary>
         string KieuKichThuoc(int tyLe, double? coChu = null);
 
