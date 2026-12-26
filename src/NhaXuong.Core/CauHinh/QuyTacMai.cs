@@ -155,6 +155,8 @@ namespace NhaXuong.Core.CauHinh
     public sealed class QuyTacCauTao
     {
         public List<string> Nen { get; set; } = new();
+        /// <summary>Nền nhà văn phòng riêng: lát gạch, không phải nền chịu tải xưởng.</summary>
+        public List<string> NenVanPhong { get; set; } = new();
         public List<string> TuongXay { get; set; } = new();
         public string MaiTon { get; set; } = "Tôn {loai} mạ màu dày {day} mm, màu {mau}";
         public Dictionary<string, string> CachNhiet { get; set; } = new();

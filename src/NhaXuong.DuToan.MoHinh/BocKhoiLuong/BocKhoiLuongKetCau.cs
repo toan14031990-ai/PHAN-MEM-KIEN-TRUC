@@ -30,7 +30,7 @@ namespace NhaXuong.DuToan.MoHinh.BocKhoiLuong
 
         private BocKhoiLuongKetCau(MoHinhDaDung m, CauHinhDuToanKt ch)
         {
-            _m = m; _c = ch.KetCau;
+            _m = m; _c = ch.KetCau; _b.DoiChu = m.CongTrinh.ChuTheoNha;
             _capBt = string.IsNullOrWhiteSpace(_c.CapBeTong) ? m.QuyTacKetCau.Thep.CapBeTong : _c.CapBeTong!.Trim();
             _mac = BSangMac.TryGetValue(_capBt.Replace(",", "."), out var mc) ? mc : 250;
         }
@@ -55,6 +55,7 @@ namespace NhaXuong.DuToan.MoHinh.BocKhoiLuong
             x.CotThep();
             x.CotThepHamLuong();
             x.ThepHinh();
+            x._b.DoiChuThongBao();
             return x._b;
         }
 

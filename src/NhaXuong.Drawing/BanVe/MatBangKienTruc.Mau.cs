@@ -106,7 +106,7 @@ namespace NhaXuong.Drawing.BanVe
             var rs = _m.CongTrinh.RaSoat; var md = QuyTacRaSoat.MacDinh().MacDinhCongTrinh;
             string hang = _m.CongTrinh.KhoiNha.NhieuTang?.LoiLenCao?.HangNguyHiemChay ?? rs?.HangNguyHiemChayNo ?? md.HangNguyHiemChayNo;
             string bac = rs?.BacChiuLua ?? (K.LoaiKhung == Core.MoHinh.LoaiKhung.Btct ? md.BacChiuLuaBtct : md.BacChiuLuaThep);
-            var dong = new[] { $"TẦNG {Tang}", "XƯỞNG SẢN XUẤT", $"S= {(dt / 1e6).ToString("0", CultureInfo.InvariantCulture)}M2", $"DỰ KIẾN HẠNG {hang} ( BẬC CHỊU LỬA BẬC {bac})" };
+            var dong = new[] { $"TẦNG {Tang}", _m.CongTrinh.ChuTheoNha("XƯỞNG SẢN XUẤT"), $"S= {(dt / 1e6).ToString("0", CultureInfo.InvariantCulture)}M2", $"DỰ KIẾN HẠNG {hang} ( BẬC CHỊU LỬA BẬC {bac})" };
             double co = _c.MatBang.CoChuPhu, hDong = 1.9 * co * _s;
             double rong = dong.Max(d => DoDacChu.ChieuRong(d, co)) * _s, caoNhom = (dong.Length + 2.1) * hDong;
 

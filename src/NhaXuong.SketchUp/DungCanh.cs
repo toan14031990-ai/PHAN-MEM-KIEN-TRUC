@@ -68,6 +68,7 @@ namespace NhaXuong.SketchUp
                 foreach (var t in g) CauThang(t, t.TangDinh == dinh);
             }
             VachWc();
+            BanLeTan();
             San_NgoaiNha();
             DatGocNhin();
             if (canhQuan) CanhQuan();
@@ -270,7 +271,7 @@ namespace NhaXuong.SketchUp
         {
             var g = new Diem3(s.Bien.Min(p => p.X), s.Bien.Min(p => p.Y), s.ZMat - s.Day);
             bool nen = s.Nhom == NhomPhanTu.NenXuong;
-            var k = new KhuonSk { Ten = nen ? $"Nền xưởng dày {s.Day:0}" : $"Sàn {s.KyHieu} dày {s.Day:0}", MoTa = s.VatLieu };
+            var k = new KhuonSk { Ten = nen ? s.Ten : $"Sàn {s.KyHieu} dày {s.Day:0}", MoTa = s.VatLieu };
             IEnumerable<Diem3> V(List<Diem2> d) => d.Select(p => new Diem3(p.X, p.Y, g.Z) - g);
             k.Khoi.Add(CanhSketchUp.Keo("Sàn", nen ? VlNen : VlBeTong, V(s.Bien), new Diem3(0, 0, s.Day), s.Lo.Select(V)));
             _c.Dat(_c.Gop(k), nen ? "Nền" : "Sàn", s.Ten, g);

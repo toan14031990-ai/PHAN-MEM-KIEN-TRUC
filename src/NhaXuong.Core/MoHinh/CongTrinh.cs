@@ -11,6 +11,25 @@ namespace NhaXuong.Core.MoHinh
         public KhoiNha KhoiNha { get; set; } = new();
         public List<CauTruc> CauTruc { get; set; } = new();
         public KhoiVanPhong? KhoiVanPhong { get; set; }
+        /// <summary>Nhà văn phòng đứng riêng, không có xưởng. Kích thước, số tầng vẫn khai ở <see cref="KhoiNha"/> (nhieuTang); mục này chỉ bố trí phòng, thang. null = nhà xưởng.</summary>
+        public NhaVanPhongKhaiBao? NhaVanPhong { get; set; }
+        public bool LaNhaVanPhong => NhaVanPhong != null;
+
+        private static readonly (string Cu, string Moi)[] DoiChu =
+        {
+            ("XƯỞNG SẢN XUẤT", "NHÀ VĂN PHÒNG"), ("KHU VỆ SINH XƯỞNG", "KHU VỆ SINH"), ("NHÀ XƯỞNG", "NHÀ VĂN PHÒNG"),
+            ("Nền nhà xưởng", "Nền nhà"), ("nền nhà xưởng", "nền nhà"), ("Nền xưởng", "Nền nhà"), ("nền xưởng", "nền nhà"), ("trong nhà xưởng", "trong nhà"), ("nhà xưởng", "nhà văn phòng"),
+            ("Sàn các tầng xưởng", "Sàn các tầng"), ("các tầng xưởng", "các tầng"), ("Sàn xưởng nhiều tầng", "Sàn các tầng"), ("Sàn tầng xưởng", "Sàn tầng"), ("Sàn xưởng", "Sàn"), ("sàn mái, sàn xưởng", "sàn mái, sàn"), ("sàn xưởng", "sàn"),
+            ("Gian xưởng", "Nhà văn phòng"), ("gian xưởng", "nhà văn phòng"), ("trong xưởng", "trong nhà"), ("Xưởng nhiều tầng", "Nhà nhiều tầng"),
+        };
+
+        /// <summary>Lời ghi viết sẵn cho nhà xưởng, đổi sang lời dùng cho nhà văn phòng khi công trình là nhà văn phòng riêng; nhà xưởng giữ nguyên.</summary>
+        public string ChuTheoNha(string chu)
+        {
+            if (!LaNhaVanPhong) return chu;
+            foreach (var (cu, moi) in DoiChu) chu = chu.Replace(cu, moi);
+            return chu;
+        }
         /// <summary>Cấu kiện chi tiết. Mốc 1 chỉ khai báo lớp dữ liệu, chưa dùng.</summary>
         public CauKien CauKien { get; set; } = new();
         /// <summary>Kiến trúc: tường bao, vách ngăn, cửa, nền và ngoài nhà (schema 1.1). Bỏ trống thì tự bố trí theo cấu hình.</summary>

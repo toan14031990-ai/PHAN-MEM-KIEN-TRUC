@@ -64,6 +64,23 @@ namespace NhaXuong.Core.NhapNhanh
             int? soNhipDem = null; double? nhipDon = null; double? caoDinhMai = null;
             bool nhacVanPhong = false;
 
+            // ── nhà văn phòng đứng riêng: có "nhà / toà văn phòng" (hoặc mở đầu bằng "văn phòng") và không nhắc tới xưởng, kho ──
+            if (!Regex.IsMatch(s, @"\b(?:xuong|kho)\b"))
+            {
+                Khop(@"\b(?:(?:khu|khoi|cao oc)\s+)?(?:toa\s+nha|toa|nha|cao oc)\s+(?:lam viec|van phong|dieu hanh)(?:\s+(?:lam viec|rieng|dieu hanh))?\b|^\s*(?:thiet ke\s+)?van phong\b(?!\s+(?:o\s+|tai\s+)?dau hoi)", m =>
+                {
+                    if (ts.NhaVanPhong == true) return true;
+                    ts.NhaVanPhong = true; Ghi("nhaVanPhong", "nhà văn phòng", m); return true;
+                });
+            }
+            bool laVp = ts.NhaVanPhong == true;
+            if (laVp)
+                Khop(@"\b(?:cao\s+)?" + SO + @"\s*tang\b", m =>
+                {
+                    ts.SoTangXuong = SoNguyen(m.Groups[1].Value);
+                    Ghi("soTangXuong", ts.SoTangXuong.ToString()!, m); return true;
+                });
+
             // ── phủ định ──
             Khop(@"\bkhong\s+(?:co\s+)?cau truc\b", m => { ts.SucNangCauTruc = 0; Ghi("sucNangCauTruc", "không", m); return true; });
             Khop(@"\bkhong\s+(?:co\s+)?van phong\b", m => { ts.SoTangVanPhong = 0; Ghi("soTangVanPhong", "không", m); return true; });
@@ -266,9 +283,9 @@ namespace NhaXuong.Core.NhapNhanh
             if (ts.SoTangXuong is > 1 && !nhacVanPhong && ts.ChieuCaoTangVanPhong is double ctx)
             {
                 ts.ChieuCaoTangXuong = ctx; ts.ChieuCaoTangVanPhong = null;
-                tb.ThongTin("chieuCaoTangXuong", $"Chiều cao tầng {ThongSoNhanh.M(ctx)} m áp cho các tầng xưởng.");
+                tb.ThongTin("chieuCaoTangXuong", $"Chiều cao tầng {ThongSoNhanh.M(ctx)} m áp cho {(laVp ? "mọi tầng" : "các tầng xưởng")}.");
             }
-            if (nhacVanPhong && ts.SoTangVanPhong == null)
+            if (nhacVanPhong && !laVp && ts.SoTangVanPhong == null)
             {
                 ts.SoTangVanPhong = 2;
                 tb.ThongTin("soTangVanPhong", "Có nhắc văn phòng nhưng chưa nói số tầng: tạm lấy 2 tầng.");

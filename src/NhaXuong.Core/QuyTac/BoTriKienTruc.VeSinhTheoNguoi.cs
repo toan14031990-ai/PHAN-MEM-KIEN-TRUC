@@ -110,6 +110,7 @@ namespace NhaXuong.Core.QuyTac
             if (nam < 0 || nam > 5000) { _tb.Loi(PathWc + ".soNam", "Số nam mỗi ca phải từ 0 đến 5000."); return; }
             if (nu < 0 || nu > 5000) { _tb.Loi(PathWc + ".soNu", "Số nữ mỗi ca phải từ 0 đến 5000."); return; }
             if (nam + nu == 0) return;
+            if (_ct.LaNhaVanPhong) { _tb.ThongTin(PathWc, "Nhà văn phòng: khu vệ sinh nam, nữ mỗi tầng đã đặt cạnh thang, không tính theo số người mỗi ca."); return; }
 
             var thu = DungThu(new List<KhuVeSinhDinhVi>());
             var cung = VatCanWc(thu, boCuaTuDat: true); var cuaTuDat = VatCanWc(thu).Except(cung).ToList();

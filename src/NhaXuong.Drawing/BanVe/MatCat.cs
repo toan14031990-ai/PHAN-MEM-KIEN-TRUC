@@ -126,6 +126,7 @@ namespace NhaXuong.Drawing.BanVe
             }
             ChuanBiBuongThang();
             ChuanBiThangCat();
+            if (_m.CongTrinh.LaNhaVanPhong) CheCuaSauVach();
             ChuanBiVachCat();
             ChuanBiPhuKienBen(_mepNha!.Value.A, _mepNha.Value.B, p => PhiaSau(T(p)) || KT.Cua.Any(c => c.LaCuaXe && (c.Tam - p).DoDai < 3000 && Math.Abs(T(c.Tam) - _cat) < c.Rong / 2));
             // Chỉ giữ tường nhìn thấy gần nhất (tường bao phía sau).
@@ -186,7 +187,7 @@ namespace NhaXuong.Drawing.BanVe
             {
                 bool thep = K.LoaiKhung == LoaiKhung.ThepTienChe;
                 string Td(double h, double b) => thep ? $"I{h:0}×{b:0}" : $"{b:0}×{h:0}";
-                _cauTao.Add(("S1", $"Sàn tầng: mặt bê tông xoa phẳng; sàn BTCT dày {nt.DaySan:0}; dầm sàn chính {Td(nt.DamChinhH, nt.DamChinhB)}, dầm phụ {Td(nt.DamPhuH, nt.DamPhuB)} ({nt.NguonDam})"));
+                _cauTao.Add(("S1", $"Sàn tầng: {(_m.CongTrinh.LaNhaVanPhong ? "lát gạch granite 600x600, vữa lót dày 30" : "mặt bê tông xoa phẳng")}; sàn BTCT dày {nt.DaySan:0}; dầm sàn chính {Td(nt.DamChinhH, nt.DamChinhB)}, dầm phụ {Td(nt.DamPhuH, nt.DamPhuB)} ({nt.NguonDam})"));
             }
             _ghiChu.Clear();
         }
@@ -300,12 +301,58 @@ namespace NhaXuong.Drawing.BanVe
                 // Vách nằm đúng dưới kèo thì dừng ở đáy kèo (và bản đế, vữa đệm trên đầu cột).
                 if (!_ngang && (KeoThep ? XKhung : Luoi.TrucNgangChinh.Select(t => t.ToaDo).ToList()).Any(x => Math.Abs(x - sTim) < (w.Day + Mai.KetCau.KeoB) / 2))
                     z1 = Math.Min(z1, ZDuoiKeo(_cat) - (KeoTrenCot ? DayDe + DayVua : 0));
+                if (_m.CongTrinh.LaNhaVanPhong && w.TangDen > w.TangTu && !double.IsInfinity(ZDayDamSanTren(w, sTim)))
+                {
+                    // Vách thang nhà văn phòng nằm dưới dầm trục hành lang: xây chèn từng tầng giữa các dầm.
+                    double dinh = z1;
+                    for (int t = w.TangTu; t <= w.TangDen; t++)
+                        ThemVachCat(w, sTim, ua, ub, CotTang(t), Math.Min(dinh, t < w.TangDen ? CotTang(t + 1) - KT.NhieuTang!.DaySan - (_ngang ? KT.NhieuTang.DamPhuH : KT.NhieuTang.DamChinhH) : dinh));
+                    continue;
+                }
                 z1 = Math.Min(z1, ZDayDamSanTren(w, sTim));
-                if (z1 <= z0 + 1) continue;
-                double tham = w.ThamSo(DiemCat(sTim));
-                var lo = KT.Cua.Where(c => c.Tuong == w && Math.Abs(c.T - tham) < c.Rong / 2)
-                    .Select(c => new Hop(ua - 1, CotTang(c.Tang) + c.CaoDoBau, ub + 1, CotTang(c.Tang) + c.CaoDoBau + c.Cao)).ToList();
-                _vachCat.Add((ua, ub, z0, z1, lo, w));
+                ThemVachCat(w, sTim, ua, ub, z0, z1);
+            }
+        }
+
+        private void ThemVachCat(TuongDinhVi w, double sTim, double ua, double ub, double z0, double z1)
+        {
+            if (z1 <= z0 + 1) return;
+            double tham = w.ThamSo(DiemCat(sTim));
+            var lo = KT.Cua.Where(c => c.Tuong == w && Math.Abs(c.T - tham) < c.Rong / 2)
+                .Select(c => new Hop(ua - 1, CotTang(c.Tang) + c.CaoDoBau, ub + 1, CotTang(c.Tang) + c.CaoDoBau + c.Cao)).Where(h => h.YMin < z1 && h.YMax > z0).ToList();
+            _vachCat.Add((ua, ub, z0, z1, lo, w));
+        }
+
+        /// <summary>Nhà văn phòng: chỉ thấy vách song song gần mặt cắt nhất ở từng tầng; cửa trên vách đó hiện ra, cửa ở vách và tường xa hơn bị che.</summary>
+        private void CheCuaSauVach()
+        {
+            var vach = KT.Tuong.Where(w => w.Loai == LoaiTuong.VachNgan && (_ngang ? !w.Ngang : w.Ngang) && PhiaSau(T(w.Dau))).ToList();
+            foreach (var c in KT.Cua.Where(c => c.Tuong != null && vach.Contains(c.Tuong) && _cuaThay.All(x => x.Cua != c)))
+            {
+                double uc = U(c.Tam), z = CotTang(c.Tang) + c.CaoDoBau;
+                _cuaThay.Add((new Hop(uc - c.Rong / 2, z, uc + c.Rong / 2, z + c.Cao), c));
+            }
+            _cuaThay.RemoveAll(x => x.Cua.Tuong != null && vach.Any(w => w.CoTang(x.Cua.Tang) && Math.Abs(T(w.Dau) - _cat) < Math.Abs(T(x.Cua.Tuong.Dau) - _cat) - 1
+                && Math.Min(U(w.Dau), U(w.Cuoi)) < (x.Hop.XMin + x.Hop.XMax) / 2 && Math.Max(U(w.Dau), U(w.Cuoi)) > (x.Hop.XMin + x.Hop.XMax) / 2));
+        }
+
+        /// <summary>Nhà văn phòng: ghi tên từng phòng bị cắt vào giữa phòng, né cửa, thang và chữ đã đặt.</summary>
+        private void TenPhongCat(int tang, double z, double tren)
+        {
+            var cot = _cot.Select(c => (A: Math.Min(US(c.SA), US(c.SB)), B: Math.Max(US(c.SA), US(c.SB)))).ToList();
+            foreach (var p in KT.Phong.Where(p => p.Tang == tang && _cat > (_ngang ? p.X0 : p.Y0) && _cat < (_ngang ? p.X1 : p.Y1)))
+            {
+                double a = US(_ngang ? p.Y0 : p.X0), b = US(_ngang ? p.Y1 : p.X1), rong = Math.Abs(b - a) - 4 * _s;
+                foreach (var (f, k) in new[] { 0.5, 0.42, 0.6, 0.3, 0.72, 0.22 }.SelectMany(k => new[] { 0.5, 0.35, 0.65, 0.25, 0.75 }.Select(f => (f, k))))
+                {
+                    var c = new Chu { Lop = "KT-CHU", NoiDung = p.Ten, ViTri = P(a + (b - a) * f, z + (tren - z) * k), ChieuCao = Co(2.2) * _s, CanLe = CanLe.Giua, KieuChu = "NX_GHICHU" };
+                    var h = DoDacChu.HopBao(c).No(1.2 * _s);
+                    if (h.XMax - h.XMin > rong) break;
+                    if (cot.Any(o => o.A < h.XMax && o.B > h.XMin)) continue;
+                    if (h.XMin < Math.Min(a, b) + _s || h.XMax > Math.Max(a, b) - _s) continue;
+                    if (_daDat.Any(o => o.Cat(h)) || _cuaThay.Any(o => o.Hop.Cat(h)) || _buongThay.Concat(LongBuongCat).Any(o => o.Cat(h))) continue;
+                    Them(c); break;
+                }
             }
         }
 
@@ -553,6 +600,7 @@ namespace NhaXuong.Drawing.BanVe
             for (int i = 0; i < san.Count; i++)
             {
                 double tren = i + 1 < san.Count ? san[i + 1] : mai.CaoDoDinhCot;
+                if (_m.CongTrinh.LaNhaVanPhong) { TenPhongCat(i + 1, san[i], tren); continue; }
                 foreach (var (f, k) in new[] { (0.45, 0.55), (0.55, 0.55), (0.35, 0.55), (0.45, 0.7), (0.55, 0.7), (0.65, 0.55), (0.2, 0.55), (0.85, 0.55), (0.45, 0.3), (0.55, 0.3), (0.35, 0.3), (0.65, 0.3), (0.45, 0.2), (0.55, 0.2), (0.35, 0.2), (0.65, 0.2), (0.5, 0.8), (0.4, 0.8), (0.6, 0.8) })
                 {
                     var c = new Chu { Lop = "KT-CHU", NoiDung = "XƯỞNG SẢN XUẤT", ViTri = P(Cho(f, 9).DefaultIfEmpty(ua + rong * f).First(), san[i] + (tren - san[i]) * k), ChieuCao = Co(2.2) * _s, CanLe = CanLe.Giua, KieuChu = "NX_GHICHU" };
@@ -1161,7 +1209,7 @@ namespace NhaXuong.Drawing.BanVe
 
         protected override List<BangChuanBi> BangRieng()
         {
-            var ds = new List<string>(Q.GhiChuChung)
+            var ds = new List<string>(Q.GhiChuChung.Select(_m.CongTrinh.ChuTheoNha))
             {
                 $"Vị trí mặt cắt {_kh.Ten} theo ký hiệu trên mặt bằng kiến trúc và mặt bằng mái.",
             };
