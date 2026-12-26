@@ -6,6 +6,15 @@
 - Sân đường trong rào (`DungCanh.SanDuong`): đường 7 m quanh nhà, bó vỉa bo góc, vỉa hè, thảm cỏ, vạch kẻ, ô đỗ xe con, cột cờ, nhà để xe, đèn. Chỉ có trong mô hình SketchUp và video, chưa có mặt bằng tổng thể CAD, chưa bóc khối lượng.
 - Bãi đỗ xe chữa cháy rộng 6 m, dài theo Bảng 16 QCVN 06:2022/BXD (hợp nhất 92/2026/VBHN-TT-BXD), giả thiết nhóm F5 không sprinkler, khối tích tính đến đỉnh mái; mép cách tường 2–5 m; biển báo cách nhau dưới 30 m. Chỉ để trình bày, hồ sơ PCCC phải kiểm tra lại.
 
+## Nhà văn phòng đứng riêng (26/12/2026)
+
+- Loại nhà mới, chọn bằng nút **NHÀ VĂN PHÒNG**, hai mẫu `VP3T-16x30`, `VP4T-16x42` hoặc câu mô tả "nhà văn phòng 4 tầng 16x42m". Khung BTCT toàn khối, 2 tầng trở lên.
+- Tự chia: hành lang giữa (nhà hẹp thì hành lang bên), phòng hai bên theo tầng, hai buồng thang kín ở hai đầu, WC nam nữ, cửa. Mã: `BoTriKienTruc.NhaVanPhong.cs`, khai báo ở `NhaVanPhong.cs`.
+- Sảnh lễ tân tầng 1 mặc định 2 gian, có bàn lễ tân (mặt bằng, khối lượng, SketchUp); ô `nhaVanPhong.soGianSanh` để tăng giảm. Bàn chưa có mã trong bảng giá, chưa đưa sang Revit và IFC.
+- Kết cấu tính thêm tường xây trên dầm, dầm mép lỗ thang; khối lượng, dự toán, tiến độ đổi chữ theo loại nhà.
+- Nhà xưởng không đổi: so 4 công trình trước và sau khi sửa, bản vẽ kiến trúc và kết cấu giống nhau.
+- Chưa có: mái bằng, thang máy, tự chia khe nhiệt cho nhà dài quá 30 m (chỉ cảnh báo), cầu thang trong IFC.
+
 ## Lưới trục nét đứt, bản in có màu (26/12/2026)
 
 - Lưới trục và nét khuất đứt rõ ở tab Model, trên layout và trong khung xem trước: mỗi đối tượng mang tỷ lệ nét của hình chứa nó, không phụ thuộc LTSCALE (`IBeMatVe.TyLeNet`); layout đặt PSLTSCALE = 0. Bản vẽ cũ có layer lưới trục nét liền thì giữ layer, gán kiểu nét cho đối tượng.
@@ -16,6 +25,7 @@
 ## Tự quay video thi công (26/12/2026)
 
 - Nút **Video thi công…** và lệnh `nhaxuong video`: từ phương án đang nhập và tiến độ, tự dựng cảnh thi công có máy móc, cẩu, dàn giáo, thợ, quay trong Chrome rồi lưu MP4.
+- Nhà dùng móng cọc: video mở đầu bằng xe chở cọc, cẩu bốc xuống bãi, máy ép robot cẩu cọc, ép, hàn nối đoạn; đào móng xong thì đập đầu cọc rồi mới đổ đài. Số cọc, cỡ cọc lấy từ mô hình, ngày lấy từ tiến độ. Nhà móng đơn bỏ qua đoạn này.
 - Trên hình có ngày tháng, số ngày còn lại đếm lùi, thời tiết nắng mưa (minh hoạ, tiến độ chưa tính ngày mưa). Cửa sổ theo dõi trong phần mềm hiện đã quay bao lâu, còn khoảng bao lâu.
 - Có công trình lân cận tượng trưng quanh khu đất, tắt được; mô hình xuất SketchUp chưa có.
 - Chrome dựng hình bằng three.js, mã hoá bằng bộ mã hoá có sẵn (H.264, máy không có thì VP9), gửi tệp về phần mềm qua 127.0.0.1. Không cài thêm gì.
@@ -1365,3 +1375,11 @@ Yêu cầu: chuyển sang Revit mà giữ nguyên thuộc tính, không đi qua 
   hai dòng THIẾU MÃ (trụ mặt tiền ốp đá, hộp thu nước mái).
 - Mẫu: `/mnt/project-files/mat-tien/nha-3-tang-be-tong/B3T_mau1_du_toan.xlsx`, `B3T_mau2_du_toan.xlsx`: 0 dòng thiếu giá,
   LibreOffice tính lại 2687 công thức không lỗi, Gxd khớp C# (lệch 526 đồng do làm tròn).
+
+## Mặt cắt đủ cột sau buồng thang, mặt đứng tô màu vật liệu (26/12/2026)
+
+- Mặt cắt ngang qua buồng thang trước bỏ cột nằm sau vách thang nên đầu kèo treo lơ lửng; nay vẽ đủ cột, bản đế, ngắt sau vế thang và chiếu nghỉ.
+- Mặt đứng (và cửa nhìn thấy trên mặt cắt) có nền màu vật liệu: tấm tường hai màu, kính, ốp, viền, chân tường, mái, cửa cuốn, biển tên. Màu người dùng ghi được ưu tiên,
+  mảng rộng pha nhạt để chữ đè lên vẫn đọc được. Bảng màu ở `CauHinh/MauMatNgoai.cs`.
+- Nền màu nằm ở lớp riêng `KT-MD-MAU` (tệp CAD: `9.DTC-MAU-VAT-LIEU`), tắt lớp là về nét trơn. Mặt bằng tô nhạt nền phòng theo loại (làm việc, sảnh, họp, vệ sinh, thang, ram…) ở lớp `KT-MB-MAU`
+  (tệp CAD: `9.DTC-MAU-PHONG`); nền xưởng để trống vì mảng quá rộng, chói trên nền đen của AutoCAD. Chọn in đen trắng thì không vẽ nền màu. Nhập CAD đã sửa bỏ qua hai lớp này.

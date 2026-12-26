@@ -2,42 +2,9 @@
 // Mặt tiền quay về -x; nhà nằm trong x0..x1, z0..z1; máy dựng từ cuối nhà (x1) ra mặt tiền (x0).
 import * as T from 'three';
 import * as K from './may.js';
-import { kep, sg, em, lp } from './chung.js';
+import { dungCoc } from './coc.js';
+import { dat, duong, em, kep, lp, ra, sg, vao } from './chung.js';
 
-/** Đường đi qua các điểm [x, z], bo tròn góc; trả về [x, z, góc quay] theo phần đường đã đi. */
-function duong(P) {
-  const L = [0];
-  for (let i = 1; i < P.length; i++) L.push(L[i - 1] + Math.hypot(P[i][0] - P[i - 1][0], P[i][1] - P[i - 1][1]));
-  const D = L[L.length - 1];
-  const at = (s) => {
-    let i = 1;
-    while (i < P.length - 1 && s > L[i]) i++;
-    const u = L[i] > L[i - 1] ? (s - L[i - 1]) / (L[i] - L[i - 1]) : 0;
-    return [lp(P[i - 1][0], P[i][0], u), lp(P[i - 1][1], P[i][1], u)];
-  };
-  return (u) => {
-    const s = u * D,
-      q = Math.min(6, Math.max(0.01, s), Math.max(0.01, D - s));
-    let x = 0,
-      z = 0;
-    for (const k of [-1, -0.5, 0, 0.5, 1]) {
-      const p = at(s + k * q);
-      x += p[0] / 5;
-      z += p[1] / 5;
-    }
-    const a = at(s - q),
-      b = at(s + q);
-    return [x, z, Math.atan2(-(b[1] - a[1]), b[0] - a[0])];
-  };
-}
-
-const vao = (o, a, b) => 1 - Math.pow(1 - sg(o, a, b), 1.55);
-const ra = (o, a, b) => Math.pow(sg(o, a, b), 1.55);
-const dat = (o, p) => {
-  o.g.position.x = p[0];
-  o.g.position.z = p[1];
-  o.g.rotation.y = p[2];
-};
 const ngauNhien = (n) => {
   const v = Math.sin(n * 127.1 + 3.7) * 43758.5;
   return v - Math.floor(v);
@@ -46,11 +13,11 @@ const ngauNhien = (n) => {
 /**
  * @param {T.Scene} s
  * @param X khung nhà: x0,x1,z0,z1 mép nền; yd mặt đất; yh đáy hố; ex hố rộng hơn nền; dat vật liệu đất; cao đỉnh nhà; caoTuong đỉnh tường;
- *   sanTruoc bề sâu sân trước; TV cấu kiện để cẩu lắp; cot cột bê tông; san [đáy, mặt] sàn từng tầng; coc vị trí cọc
+ *   sanTruoc bề sâu sân trước; TV cấu kiện để cẩu lắp; cot cột bê tông; san [đáy, mặt] sàn từng tầng; coc các cọc
  * @param L lịch từ lapLich
  */
 export function dungCanh(s, X, L, btct) {
-  const { x0, x1, z0, z1, yd, yh, ex, cot, san, coc, TV } = X,
+  const { x0, x1, z0, z1, yd, yh, ex, cot, san, TV } = X,
     { d } = L;
   const Lx = x1 - x0,
     Lz = z1 - z0,
@@ -111,24 +78,6 @@ export function dungCanh(s, X, L, btct) {
   const chia = (n) => Array.from({ length: n }, (_, j) => x0 + (Lx * (n - j - 0.5)) / n);
   // Vùng z một máy đứng bên b với tới: từ mép nhà vào tới giữa.
   const vung = (b, u) => (ben.length === 1 ? lp(z1 - 2, z0 + 2, u) : b > 0 ? lp(z1 - 3, zm + 2, u) : lp(z0 + 3, zm - 2, u));
-
-  // ── ép cọc
-  const nEp = coc.length ? kep(Math.round(Lz / 22), 1, 3) : 0;
-  const lanEp = Array.from({ length: nEp }, (_, i) => z1 - (Lz * (i + 0.5)) / nEp);
-  const ep = lanEp.map(() => them(K.mayEpCoc(s)));
-  const dauCoc = new T.InstancedMesh(new T.BoxGeometry(0.42, 1.3, 0.42), K.VL.beTong, coc.length || 1);
-  dauCoc.count = coc.length;
-  dauCoc.castShadow = true;
-  s.add(dauCoc);
-  const EA = -10.4,
-    EB = -6,
-    nBuoc = kep(Math.round(Lx / 8), 4, 14);
-  const epX = (i, o) => {
-    const u = sg(o, EA, EB) * nBuoc + i * 0.33,
-      k = Math.floor(u),
-      f = u - k;
-    return [lp(x0 + 3, x1 - 5, kep((k + em(kep((f - 0.72) / 0.28))) / nBuoc)), kep(f / 0.72)];
-  };
 
   // ── đào móng theo dải dọc nhà
   const nDai = kep(Math.round((Lz + 2 * ex) / 16), 1, 5),
@@ -469,7 +418,7 @@ export function dungCanh(s, X, L, btct) {
     for (let i = 0; i < Math.ceil(n * dong); i++) f(i / Math.ceil(n * dong));
   };
   const trong = () => [lp(x0 + 3, x1 - 3, rd()), lp(z0 + 3, z1 - 3, rd())];
-  nhom(14, () => N(...trong(), yd, -9.8, -5.6));
+  nhom(14, () => N(...trong(), yd, L.dau, -5.6));
   nhom(34, (u) => N(lp(x0, x1, rd()), lp(z0, z1, rd()), yh + 0.05, 0.1 + 0.2 * u, 4.9, 2));
   nhom(14, () => N(lp(x0, x1, rd()), rd() < 0.5 ? z1 + 5.3 : z0 - 5.2, yd, 5, 17 + d, 2));
   nhom(22, () => N(lp(x0 - Math.min(26, sau), x0 - 5, rd()), lp(z0, z1, rd()), yd + 0.02, 23.5 + d, 29 + d, 3));
@@ -496,6 +445,7 @@ export function dungCanh(s, X, L, btct) {
       v: 1 + rd(),
     });
   });
+  const veCoc = dungCoc(s, X, L, { them, vaoRa, DS, XA }, (x, z, y, a, b, bk) => ng.push({ x, z, y, a, b, p: rd() * 6.3, bk, v: 0.5 + rd() }));
   const vlNguoi = new T.MeshStandardMaterial({
     vertexColors: true,
     roughness: 0.7,
@@ -513,32 +463,6 @@ export function dungCanh(s, X, L, btct) {
     O = new T.Matrix4().makeScale(0, 0, 0),
     Q = new T.Matrix4(),
     S = new T.Matrix4();
-
-  function veEpCoc(o) {
-    ep.forEach((m, i) => {
-      const [x, f] = epX(i, o);
-      m.g.visible = o < -4;
-      if (o < EB) dat(m, [x, lanEp[i], 0]);
-      else
-        dat(
-          m,
-          duong([
-            [x1 - 5, lanEp[i]],
-            [DS, lanEp[i]],
-            [DS, XA],
-          ])(ra(o, EB, -4)),
-        );
-      m.ep(o < EB ? f : 0.999);
-    });
-    if (o > 1 && !dauCoc.visible) return;
-    dauCoc.visible = o < 1;
-    coc.forEach((c, i) => {
-      const l = kep(Math.floor(((z1 - c.z) / Lz) * nEp), 0, nEp - 1),
-        k = kep(Math.floor((z1 + ex - c.z) / rong), 0, nDai - 1);
-      dauCoc.setMatrixAt(i, epX(l, o)[0] + 3.6 > c.x && xf(k, o) < c.x && o < 0 ? M.makeTranslation(c.x, yd - 0.1, c.z) : O);
-    });
-    dauCoc.instanceMatrix.needsUpdate = true;
-  }
 
   function veDao(o, r) {
     for (let i = 0; i < nDai; i++) {
@@ -902,7 +826,7 @@ export function dungCanh(s, X, L, btct) {
   }
 
   return (o, r) => {
-    veEpCoc(o);
+    veCoc?.(o, r);
     veDao(o, r);
     veBom(o, r);
     veCau(o, r);

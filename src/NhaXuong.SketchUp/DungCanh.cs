@@ -68,6 +68,7 @@ namespace NhaXuong.SketchUp
                 foreach (var t in g) CauThang(t, t.TangDinh == dinh);
             }
             VachWc();
+            BanLeTan();
             San_NgoaiNha();
             DatGocNhin();
             if (canhQuan) CanhQuan();
@@ -125,19 +126,7 @@ namespace NhaXuong.SketchUp
         private string VlCuaBuong => Vl("Tấm compact HPL xanh", 92, 128, 150);
 
         /// <summary>Màu theo tên tiếng Việt người dùng ghi (xanh ngọc, trắng sữa, ghi sáng…); không nhận ra thì trả về null.</summary>
-        public static (int R, int G, int B)? MauTheoTen(string? ten)
-        {
-            if (string.IsNullOrWhiteSpace(ten)) return null;
-            string t = ten!.ToLowerInvariant();
-            (string, int, int, int)[] bang =
-            {
-                ("trắng sữa", 238, 236, 226), ("xanh ngọc", 88, 160, 156), ("xanh dương", 52, 104, 160), ("xanh lam", 52, 104, 160), ("xanh rêu", 86, 104, 72), ("xanh lá", 82, 140, 84),
-                ("đỏ đậm", 136, 40, 38), ("đỏ", 176, 52, 46), ("ghi sáng", 206, 207, 204), ("ghi đậm", 112, 116, 120), ("ghi", 168, 170, 170), ("xám đậm", 104, 107, 110), ("xám", 160, 162, 163),
-                ("vàng kem", 236, 222, 186), ("kem", 236, 226, 200), ("vàng", 224, 186, 82), ("cam", 216, 124, 56), ("nâu", 120, 82, 58), ("bạc", 192, 196, 198), ("trắng", 244, 244, 240), ("đen", 45, 46, 48), ("xanh", 70, 120, 160),
-            };
-            foreach (var (k, r, g, b) in bang) if (t.Contains(k)) return (r, g, b);
-            return null;
-        }
+        public static (int R, int G, int B)? MauTheoTen(string? ten) => MauMatNgoai.TheoTen(ten);
 
         /// <summary>Màu người dùng khai thì theo tên màu đó, không khai thì theo bộ phối màu.</summary>
         private string VlMau(string loai, string? mau, string khoaBo)
@@ -271,7 +260,7 @@ namespace NhaXuong.SketchUp
         {
             var g = new Diem3(s.Bien.Min(p => p.X), s.Bien.Min(p => p.Y), s.ZMat - s.Day);
             bool nen = s.Nhom == NhomPhanTu.NenXuong;
-            var k = new KhuonSk { Ten = nen ? $"Nền xưởng dày {s.Day:0}" : $"Sàn {s.KyHieu} dày {s.Day:0}", MoTa = s.VatLieu };
+            var k = new KhuonSk { Ten = nen ? s.Ten : $"Sàn {s.KyHieu} dày {s.Day:0}", MoTa = s.VatLieu };
             IEnumerable<Diem3> V(List<Diem2> d) => d.Select(p => new Diem3(p.X, p.Y, g.Z) - g);
             k.Khoi.Add(CanhSketchUp.Keo("Sàn", nen ? VlNen : VlBeTong, V(s.Bien), new Diem3(0, 0, s.Day), s.Lo.Select(V)));
             _c.Dat(_c.Gop(k), nen ? "Nền" : "Sàn", s.Ten, g);

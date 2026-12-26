@@ -15,6 +15,8 @@ namespace NhaXuong.Core.NhapNhanh
     public sealed class ThongSoNhanh
     {
         public string? Ten { get; set; }
+        /// <summary>Nhà văn phòng đứng riêng, không có xưởng. Trống = nhà xưởng. Số tầng, chiều cao tầng dùng chung ô <see cref="SoTangXuong"/>, <see cref="ChieuCaoTangXuong"/>.</summary>
+        public bool? NhaVanPhong { get; set; }
         public string? DiaDiem { get; set; }
         public string? VungGio { get; set; }
         public DangDiaHinh? DangDiaHinh { get; set; }
@@ -73,6 +75,7 @@ namespace NhaXuong.Core.NhapNhanh
         public ThongSoNhanh GhepVoi(ThongSoNhanh tren) => new()
         {
             Ten = tren.Ten ?? Ten,
+            NhaVanPhong = tren.NhaVanPhong ?? NhaVanPhong,
             DiaDiem = tren.DiaDiem ?? DiaDiem,
             VungGio = tren.VungGio ?? VungGio,
             DangDiaHinh = tren.DangDiaHinh ?? DangDiaHinh,
@@ -110,6 +113,7 @@ namespace NhaXuong.Core.NhapNhanh
         public IReadOnlyList<(string Khoa, string Nhan, string? GiaTri)> DanhSachO() => new List<(string, string, string?)>
         {
             ("ten", "Tên công trình", Ten),
+            ("nhaVanPhong", "Loại nhà", NhaVanPhong == true ? "nhà văn phòng" : null),
             ("diaDiem", "Địa điểm", DiaDiem),
             ("vungGio", "Vùng gió", VungGio),
             ("dangDiaHinh", "Dạng địa hình", DangDiaHinh?.ToString()),
@@ -131,8 +135,8 @@ namespace NhaXuong.Core.NhapNhanh
             ("viTriVanPhong", "Vị trí văn phòng", ViTriVanPhong switch { NhapNhanh.ViTriVanPhong.DauHoiDau => "đầu hồi trục 1", NhapNhanh.ViTriVanPhong.DauHoiCuoi => "đầu hồi trục cuối", _ => null }),
             ("chieuDaiVanPhong", "Chiều dài văn phòng (m)", M(ChieuDaiVanPhong)),
             ("chieuCaoTangVanPhong", "Chiều cao tầng văn phòng (m)", M(ChieuCaoTangVanPhong)),
-            ("soTangXuong", "Xưởng nhiều tầng (số tầng)", SoTangXuong == null ? null : SoTangXuong.Value <= 1 ? "1 tầng" : SoTangXuong.ToString()),
-            ("chieuCaoTangXuong", "Chiều cao tầng xưởng (m)", M(ChieuCaoTangXuong)),
+            ("soTangXuong", NhaVanPhong == true ? "Số tầng" : "Xưởng nhiều tầng (số tầng)", SoTangXuong == null ? null : SoTangXuong.Value <= 1 ? "1 tầng" : SoTangXuong.ToString()),
+            ("chieuCaoTangXuong", NhaVanPhong == true ? "Chiều cao tầng (m)" : "Chiều cao tầng xưởng (m)", M(ChieuCaoTangXuong)),
             ("hoatTaiSan", "Hoạt tải sàn tầng (kN/m²)", So(HoatTaiSan)),
             ("docXe", "Dốc xe lên tầng", DocXe == null ? null : DocXe.Value ? "có" : "không"),
             ("cuaMatTien", "Cửa mặt tiền", CuaMatTien switch { MoHinh.CuaMatTien.CuaKinh => "cửa kính lối vào", MoHinh.CuaMatTien.CuaCuon => "cửa cuốn", _ => null }),

@@ -264,6 +264,8 @@ namespace NhaXuong.Core.MoHinh3D
     {
         public string TenCongTrinh { get; set; } = "";
         public string HangMuc { get; set; } = "";
+        /// <summary>Nhà văn phòng đứng riêng: tên nền, tên nhà không ghi "xưởng".</summary>
+        public bool LaNhaVanPhong { get; set; }
         public string DiaDiem { get; set; } = "";
         public string ChuDauTu { get; set; } = "";
         public string MaHoSo { get; set; } = "";

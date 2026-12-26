@@ -309,6 +309,17 @@ namespace NhaXuong.Core.QuyTac
         public string Phong { get; set; } = "";
     }
 
+    /// <summary>Bàn lễ tân ở sảnh: <see cref="Goc"/> giữa mép phía nhân viên, <see cref="Huong"/> về phía khách.</summary>
+    public sealed class BanLeTanDinhVi
+    {
+        public const double Sau = 700, Cao = 1100, CaoMatLamViec = 750, SauQuayCao = 200;
+        public int Tang { get; set; } = 1;
+        public Diem2 Goc { get; set; }
+        public Diem2 Huong { get; set; } = new(-1, 0);
+        public double Dai { get; set; }
+        public string Phong { get; set; } = "";
+    }
+
     /// <summary>Vách ngăn compact buồng vệ sinh (đoạn thẳng, dày 12 mm).</summary>
     public sealed class VachVsDinhVi
     {
@@ -351,6 +362,7 @@ namespace NhaXuong.Core.QuyTac
         /// <summary>Thiết bị vệ sinh, vách compact và cửa buồng trong các phòng WC.</summary>
         public List<ThietBiVsDinhVi> ThietBiVs { get; set; } = new();
         public List<VachVsDinhVi> VachVs { get; set; } = new();
+        public List<BanLeTanDinhVi> BanLeTan { get; set; } = new();
         public List<CuaBuongDinhVi> CuaBuong { get; set; } = new();
         public List<TuongDinhVi> Tuong { get; set; } = new();
         public List<CuaDinhVi> Cua { get; set; } = new();

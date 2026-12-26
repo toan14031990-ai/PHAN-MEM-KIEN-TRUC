@@ -38,13 +38,15 @@ namespace NhaXuong.GiaoDien
                 cu = KichThuocCoBan.SoTuongBao(ct);
             };
             var goc = _pa.Goc();
+            bool laVp = ct.LaNhaVanPhong;
             foreach (var nhom in trang.Nhom)
             {
+                if (laVp && nhom.ChiXuong) continue;
                 bool to = nhom.NhapTang;
                 var khung = new KhungThe(nhom.Ten) { Margin = new Padding(0, 0, 4, 6) };
                 var bang = new TableLayoutPanel { ColumnCount = 3, AutoSize = true, AutoSizeMode = AutoSizeMode.GrowAndShrink, Location = KhungThe.GocNoiDung, Margin = new Padding(0) };
-                int h = to ? ThemOLoaiCot(bang, 0, mau) : 0;
-                foreach (var dong in nhom.Dong) h = ThemDongGon(bang, h, dong, goc, to, mau);
+                int h = to ? ThemOLoaiCot(bang, ThemOLoaiNha(bang, 0, mau), mau) : 0;
+                foreach (var dong in nhom.Dong) if (!laVp || !dong.ChiXuong) h = ThemDongGon(bang, h, dong, goc, to, mau);
                 if (to) h = ThemOTang(bang, h, mau);
                 if (nhom.Dong.Any(d => d.O.Contains(KichThuocCoBan.BuocCot)))
                 {

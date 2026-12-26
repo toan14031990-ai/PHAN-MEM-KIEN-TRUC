@@ -108,6 +108,7 @@ namespace NhaXuong.Drawing.BanVe
             Duong("KT-MD-NET", P(U0, -150), P(U1, -150));
             Duong("KT-MD-NET", P(_a, 0), P(_b, 0));
             // Đường bao khối văn phòng + tường chắn mái
+            ToNen(DaGiac.TuHop(new Hop(_a, -150, _b, _zMai + ChanMai)), MauMatNgoai.TuongSon);
             DaTuyen("KT-MD-NET", new[] { P(_a, -150), P(_b, -150), P(_b, _zMai + ChanMai), P(_a, _zMai + ChanMai) }, true);
             Duong("KT-MD-NET", P(_a, _zMai + ChanMai - 100), P(_b, _zMai + ChanMai - 100));
             // Gờ sàn các tầng và sàn mái (vạch chỉ ngang mặt tường)
@@ -121,6 +122,7 @@ namespace NhaXuong.Drawing.BanVe
             {
                 DongKhoiCua(h, c, "_VP", () =>
                 {
+                ToNenCua(h, c);
                 DaTuyen("KT-MD-CUA", DaGiac.TuHop(h), true);
                 const string L = "KT-MD-CUA-CT";
                 double e = Math.Min(50, h.Rong / 10);

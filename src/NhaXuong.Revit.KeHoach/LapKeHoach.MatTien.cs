@@ -275,7 +275,7 @@ namespace NhaXuong.Revit.KeHoach
             }
             if (mt is { Logo: { } lg, HinhLogo: { } chu })
             {
-                var d = Nhom("LOGO", "Logo và số điện thoại mặt tiền", mt.LogoTrongKhung ? VatLieuBo("Chữ logo", "logo") : VatLieuBo("Diềm, nẹp viền tôn", "diem"));
+                var d = Nhom("LOGO", "Logo và số điện thoại mặt tiền", mt.LogoTrongKhung ? VatLieuBo("Chữ logo", "logo") : vlVien);
                 double h = lg.Cao, giua = (lg.S0 + lg.S1) / 2, x0 = -h * chu.TyLe / 2, m = mTam + (mt.LogoTrongKhung ? NhoNhan : 25);
                 // x của logo sang phải khi đứng ngoài nhìn vào: hướng phai; s tăng theo trục S của mặt.
                 double ps = theoX ? phai.X : phai.Y;

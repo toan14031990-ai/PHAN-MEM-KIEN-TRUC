@@ -121,6 +121,7 @@ namespace NhaXuong.Drawing.BoGhi
                     _b.KichThuoc(lop, V(k.Diem1), V(k.Diem2), V(k.DiemDuongKichThuoc), k.Goc, k.NoiDungChu?.Replace("×", "x"),
                         k.ViTriChu is Diem vt ? V(vt) : (Diem?)null, dim);
                     break;
+                case ToMau { MauRieng: { } mr } h: _b.ToMauRieng(lop, h.Bien.Select(V).ToList(), mr); break;
                 case ToMau h: _b.To(lop, h.Bien.Select(V).ToList(), h.Mau, h.TyLeMau); break;
                 case ChenKhoi { ThuocTinh: Chu tt } ck:
                     _b.ChenThuocTinh(lop, ck.TenKhoi, V(ck.ViTri), ck.Goc, ck.TyLe * (ck.LatX ? -1 : 1), ck.TyLe * (ck.LatY ? -1 : 1),

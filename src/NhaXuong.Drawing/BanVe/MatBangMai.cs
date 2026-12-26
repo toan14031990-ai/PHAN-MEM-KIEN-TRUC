@@ -437,7 +437,7 @@ namespace NhaXuong.Drawing.BanVe
             };
             if (mai.CuaTroi.Count > 0) dong.Add($"{(mai.CuaTroi[0].Loai == LoaiThongGioMai.NocGio ? $"Nóc gió họng rộng {mai.CuaTroi[0].Rong:0}, mái nóc rộng {mai.CuaTroi[0].Rong + 2 * mai.CuaTroi[0].Vuon:0}, cao hơn mái chính {mai.CuaTroi[0].Cao:0}" : $"Cửa trời rộng {mai.CuaTroi[0].Rong:0}, cao lá chớp {mai.CuaTroi[0].Cao:0}")}, đỉnh {CaoDo(mai.CuaTroi.Max(c => c.ZDinh))}.");
             if (mai.TamLaySang.Count > 0) dong.Add($"Tấm lấy sáng (ô gạch chéo): {mai.VatLieuTamLaySang}; {mai.TamLaySang.Count} tấm, {So(mai.TyLeLaySangThucTe, "0.0")}% diện tích mái.");
-            dong.Add("Cao độ: " + string.Join("; ", mai.CaoDo.Where(c => c.Ten != TenCaoDo.San).Select(c => $"{c.Ten.ToLowerInvariant()} {CaoDo(c.CaoDo)}")) + ".");
+            dong.Add("Cao độ: " + string.Join("; ", mai.CaoDo.Where(c => c.Ten != TenCaoDo.San).Select(c => $"{_m.CongTrinh.ChuTheoNha(c.Ten.ToLowerInvariant())} {CaoDo(c.CaoDo)}")) + ".");
             int i = 0;
             foreach (var d in dong) gc.Hang.Add(new[] { (++i).ToString(), d });
             ds.Add(gc);

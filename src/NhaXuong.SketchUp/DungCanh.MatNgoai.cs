@@ -242,7 +242,7 @@ namespace NhaXuong.SketchUp
             }
             if (mt is not { Logo: { } lg, HinhLogo: { } chu }) return;
             var klg = new KhuonSk { Ten = TenLogo, MoTa = MoTaLogo };
-            VeLogo(klg, mt.LogoTrongKhung ? VlLogo : VlDiem, lg.Cao, chu);
+            VeLogo(klg, mt.LogoTrongKhung ? VlLogo : VlVien, lg.Cao, chu);
             _c.Dat(_c.Gop(klg), NhanOp, "Logo", P((lg.S0 + lg.S1) / 2, mTam + (mt.LogoTrongKhung ? NhoNhan : 25), lg.Z0), phai, -ra);
         }
     }
