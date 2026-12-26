@@ -12,13 +12,13 @@ export function datMay(N, o, tiLe) {
   // Mốc của nhà 3 tầng, đoạn sau móng co giãn theo lịch của nhà.
   const o3 = o <= 5 ? o : o >= 21 + d ? o - d : 5 + ((o - 5) * 16) / (16 + d);
   const c = (...K) => cong(o3, K);
-  const a = c([-10, 16], [-5.5, 26], [0, 44], [6, 82], [16, 165], [24, 238], [31, 304], [36, 322], [42, 334]) * RAD;
-  const e = c([-10, 17], [-5.5, 22], [0, 28], [8, 24], [16, 21], [24, 19], [31, 15.5], [36, 11.5], [42, 8]) * RAD;
+  const a = c([-21, 2], [-10, 18], [-5.5, 26], [0, 44], [6, 82], [16, 165], [24, 238], [31, 304], [36, 322], [42, 334]) * RAD;
+  const e = c([-21, 13], [-16, 17], [-10, 23], [-5.5, 22], [0, 28], [8, 24], [16, 21], [24, 19], [31, 15.5], [36, 11.5], [42, 8]) * RAD;
   const le = c([0, 0.84], [16, 0.84], [28, 0.8], [34, 0.82], [42, 0.9]);
   const yMin = c([0, -1.5], [18, -1], [30, -0.2], [42, -0.2]);
   const san = Math.max(0, c([0, 0], [26, 0], [33, 1], [42, 0.8]));
   const cao = Math.max(0, N.thap ? c([4, 0], [7, 17], [21, 17], [23.4, 0]) : c([4, 0], [7, 13], [20, 13], [23, 0]));
-  const gan = Math.max(0, c([-10, 1], [-6, 0.72], [-3, 0.38], [0.6, 0]));
+  const gan = Math.max(0, c([-21, 1], [-16.5, 0.93], [-12.5, 0.12], [-9, 0.12], [-6, 0.72], [-3, 0.38], [0.6, 0]));
   N.datNang(c([-10, -35], [0, -15], [8, 45], [16, 110], [24, 185], [31, 262], [36, 305], [42, 322]) * RAD, c([-10, 34], [0, 38], [14, 52], [28, 46], [42, 36]) * RAD);
 
   const { hop, lo, nen } = N;
@@ -57,9 +57,10 @@ export function datMay(N, o, tiLe) {
   // Nhà nhỏ: vẫn đứng ngoài đường, không chui vào sân làm cụt xe và nhà bảo vệ.
   if (san > 0) D = Math.max(D, lp(D, (dich.x - lo[0] + 36) / Math.max(0.3, -huong.x), sg(o3, 31, 37)));
   if (gan > 0) {
-    // Mở đầu đứng gần máy đào ở góc trước.
-    D += (Math.min(D, 58) - D) * gan;
-    dich.lerp(new T.Vector3(nen.min.x + Math.min(14, (nen.max.x - nen.min.x) / 2), 2, nen.max.z - Math.min(17, (nen.max.z - nen.min.z) / 2)), gan);
+    // Mở đầu đứng gần máy ép cọc, rồi máy đào ở góc trước.
+    const ep = 1 - sg(o3, -13, -9);
+    D += (Math.min(D, lp(58, 47, ep)) - D) * gan;
+    dich.lerp(new T.Vector3(nen.min.x + Math.min(lp(14, 4, ep), (nen.max.x - nen.min.x) / 2), lp(2, 5, ep), nen.max.z - Math.min(17, (nen.max.z - nen.min.z) / 2)), gan);
   }
   return { mat: dich.clone().addScaledVector(huong, D), dich };
 }

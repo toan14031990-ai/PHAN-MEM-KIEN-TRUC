@@ -31,6 +31,7 @@ export const VL = {
   go: M(196, 152, 92, 0.8),
   ong: M(186, 190, 194, 0.4, 0.75),
   xanhLa: M(52, 132, 72, 0.5),
+  cocMoi: M(188, 186, 178, 0.85),
   beTong: M(150, 148, 142, 0.9),
   dam2: M(120, 72, 46, 0.7, 0.3),
   vanEp: M(174, 142, 106, 0.85),
@@ -74,7 +75,7 @@ export const tam = (p, m, pts, d, z = 0, be = 0.03) => {
   p.add(a);
   return a;
 };
-const nhom = (p, x = 0, y = 0, z = 0) => {
+export const nhom = (p, x = 0, y = 0, z = 0) => {
   const g = new T.Group();
   g.position.set(x, y, z);
   p.add(g);
@@ -107,11 +108,11 @@ export function gop(root) {
   return root;
 }
 // ── xi lanh, cáp: nối hai điểm trên hai khớp
-const noi = [];
+const dsNoi = [];
 const v1 = new T.Vector3(),
   v2 = new T.Vector3(),
   yy = new T.Vector3(0, 1, 0);
-function Noi(scene, A, a, B, b, r, m, r2) {
+export function noi(scene, A, a, B, b, r, m, r2) {
   const c = new T.Mesh(new T.CylinderGeometry(r, r, 1, 8), m);
   c.castShadow = true;
   scene.add(c);
@@ -121,10 +122,10 @@ function Noi(scene, A, a, B, b, r, m, r2) {
     d.castShadow = true;
     scene.add(d);
   }
-  noi.push({ A, a: new T.Vector3(...a), B, b: new T.Vector3(...b), c, d });
+  dsNoi.push({ A, a: new T.Vector3(...a), B, b: new T.Vector3(...b), c, d });
 }
 export function capNhatNoi() {
-  for (const n of noi) {
+  for (const n of dsNoi) {
     const h = (o) => {
       while (o) {
         if (!o.visible) return false;
@@ -210,7 +211,7 @@ function xich(p, L, H, W, z) {
     for (let i = 1; i < k; i++) ong(n, VL.xam, [-L / 2 + r + (i * (L - 2 * r)) / k, 0.2, sd * (W / 2 - 0.05)], [-L / 2 + r + (i * (L - 2 * r)) / k, 0.2, sd * (W / 2 + 0.04)], 0.14, 12);
   }
 }
-function cabin(p, x, y, z, l, h, w, m) {
+export function cabin(p, x, y, z, l, h, w, m) {
   const c = nhom(p, x, y, z);
   tam(
     c,
@@ -251,7 +252,7 @@ function cabin(p, x, y, z, l, h, w, m) {
   hop(c, VL.den2, 0.08, 0.12, 0.2, l - 0.3, h + 0.1, -w / 2 + 0.2);
   return c;
 }
-function banh(p, x, z, r = 0.52, w = 0.32, k = 1) {
+export function banh(p, x, z, r = 0.52, w = 0.32, k = 1) {
   for (let i = 0; i < k; i++) {
     const zz = z - Math.sign(z) * i * (w + 0.03);
     const g = new T.LatheGeometry(
@@ -278,7 +279,7 @@ function banh(p, x, z, r = 0.52, w = 0.32, k = 1) {
     }
   }
 }
-function khungXe(p, mau, dai = 8.4, truc = [2.9, -1.3, -2.65]) {
+export function khungXe(p, mau, dai = 8.4, truc = [2.9, -1.3, -2.65]) {
   hop(p, VL.den, dai, 0.28, 0.85, -0.2, 0.98, 0);
   for (const x of truc) for (const s of [-1, 1]) banh(p, x, s * 1.08, 0.52, 0.3, x > 1 ? 1 : 2);
   for (const x of truc) {
@@ -478,9 +479,9 @@ export function mayXuc(scene) {
     0.1,
   );
   gop(g);
-  for (const s of [-1, 1]) Noi(scene, t, [0.95, 0.35, s * 0.42], b, [2.5, 0.55, s * 0.42], 0.07, VL.thep, 0.12);
-  Noi(scene, b, [2.5, 1.2, 0], c, [-0.66, 0.3, 0], 0.075, VL.thep, 0.12);
-  Noi(scene, c, [0.35, 0.38, 0], d, [0.1, 0.38, 0], 0.06, VL.thep, 0.1);
+  for (const s of [-1, 1]) noi(scene, t, [0.95, 0.35, s * 0.42], b, [2.5, 0.55, s * 0.42], 0.07, VL.thep, 0.12);
+  noi(scene, b, [2.5, 1.2, 0], c, [-0.66, 0.3, 0], 0.075, VL.thep, 0.12);
+  noi(scene, c, [0.35, 0.38, 0], d, [0.1, 0.38, 0], 0.06, VL.thep, 0.1);
   return {
     g,
     t,
@@ -786,9 +787,9 @@ export function cau(scene, mau = VL.vang) {
   for (const s of [-1, 1]) ong(tai, VL.den, [0, -0.3, 0], [s * 2.8, -3.15, 0], 0.035, 5);
   gop(g);
   gop(mc);
-  for (const s of [-1, 1]) Noi(scene, a, [-1.6, 4.4, s * 0.5], c, [DAI_CAN - 0.4, 0.2, s * 0.4], 0.045, VL.den);
-  Noi(scene, c, [DAI_CAN, -0.35, -0.12], mc, [0, 0.7, -0.12], 0.035, VL.den);
-  Noi(scene, c, [DAI_CAN, -0.35, 0.12], mc, [0, 0.7, 0.12], 0.035, VL.den);
+  for (const s of [-1, 1]) noi(scene, a, [-1.6, 4.4, s * 0.5], c, [DAI_CAN - 0.4, 0.2, s * 0.4], 0.045, VL.den);
+  noi(scene, c, [DAI_CAN, -0.35, -0.12], mc, [0, 0.7, -0.12], 0.035, VL.den);
+  noi(scene, c, [DAI_CAN, -0.35, 0.12], mc, [0, 0.7, 0.12], 0.035, VL.den);
   return {
     g,
     t,
@@ -835,7 +836,7 @@ export function xeNang(scene) {
     }
   for (const x of [0.15, 1.15]) for (const z of [-1, 0, 1]) ong(ro, VL.cam, [x, -0.2, z], [x, 0.9, z], 0.03, 6);
   gop(g);
-  Noi(scene, t, [0.4, 0.5, 0], a, [3, -0.15, 0], 0.07, VL.thep, 0.11);
+  noi(scene, t, [0.4, 0.5, 0], a, [3, -0.15, 0], 0.07, VL.thep, 0.11);
   return {
     g,
     ro,
@@ -907,48 +908,6 @@ export function nguoiGeo(ao) {
   them(new T.SphereGeometry(0.14, 12, 6, 0, Math.PI * 2, 0, Math.PI / 2), c(246, 206, 40), 0, 1.6, 0);
   them(new T.CylinderGeometry(0.17, 0.17, 0.02, 12), c(246, 206, 40), 0.03, 1.61, 0);
   return mergeGeometries(l);
-}
-export function mayEpCoc(scene) {
-  const g = new T.Group();
-  for (const s of [-1, 1]) xich(g, 5.2, 1.05, 0.8, s * 1.6);
-  hop(g, VL.xam, 2.6, 0.4, 2.8, 0, 0.8, 0);
-  const t = nhom(g, 0, 1.15, 0);
-  hop(t, VL.den, 5.6, 0.22, 2.8, -0.6, 0.1, 0);
-  hop(t, VL.do, 3.2, 1.45, 2.7, -1.7, 0.95, 0, 0.12);
-  for (let i = 0; i < 6; i++) for (const s of [-1, 1]) hop(t, VL.den, 1, 0.06, 0.03, -1.9, 0.6 + i * 0.13, s * 1.36, 0.01);
-  cabin(t, 0.1, 0.2, 0.95, 1.7, 1.8, 1.05, VL.do);
-  hop(t, VL.xam, 1.1, 1.5, 2.9, -3.7, 0.95, 0, 0.08);
-  const c = nhom(t, 3.4, -0.9, 0);
-  const H = 17;
-  for (const a of [-0.38, 0.38]) for (const b of [-0.38, 0.38]) ong(c, VL.do, [a, 0, b], [a, H, b], 0.07, 6);
-  for (let i = 0; i < 15; i++) {
-    const y = (i * H) / 15,
-      z = ((i + 1) * H) / 15,
-      q = i % 2 ? 0.38 : -0.38;
-    for (const s of [-0.38, 0.38]) {
-      ong(c, VL.do, [q, y, s], [-q, z, s], 0.035, 5);
-      ong(c, VL.do, [s, y, q], [s, z, -q], 0.035, 5);
-    }
-  }
-  hop(c, VL.den, 1.7, 0.35, 1, 0.3, H + 0.1, 0);
-  for (const s of [-1, 1]) ong(t, VL.xamNhat, [-1.6, 1.4, s * 0.9], [3.1, 10.5, s * 0.3], 0.09);
-  const coc = nhom(c, 0.85, 0, 0);
-  hop(coc, VL.beTong, 0.4, 9, 0.4, 0, 4.5, 0, 0.02);
-  const bua = nhom(c, 0.85, 0, 0);
-  hop(bua, VL.vang, 0.85, 1.7, 0.85, 0, 0.85, 0, 0.08);
-  hop(bua, VL.den, 1, 0.3, 1, 0, 0.1, 0);
-  gop(g);
-  return {
-    g,
-    coc,
-    bua,
-    ep(u) {
-      const y = u < 0.85 ? -(u / 0.85) * 8.4 : 0;
-      coc.visible = u < 0.85;
-      coc.position.y = y + 0.9;
-      bua.position.y = u < 0.85 ? y + 9.9 : 1.5 + ((u - 0.85) / 0.15) * 8.4;
-    },
-  };
 }
 export function gianGiao() {
   const L = 2.4,
@@ -1023,7 +982,7 @@ export function cauThap(scene, H = 38, L = 55) {
   for (const q of tai) for (const s of [-1, 1]) ong(q, VL.den, [0, -0.1, 0], [s * (q == tai[0] ? 2.6 : 1), -2.5, 0], 0.03, 5);
   gop(g);
   gop(mc);
-  for (const s of [-0.15, 0.15]) Noi(scene, xe, [0, -0.1, s], mc, [0, 0.6, s], 0.035, VL.den);
+  for (const s of [-0.15, 0.15]) noi(scene, xe, [0, -0.1, s], mc, [0, 0.6, s], 0.035, VL.den);
   return {
     g,
     m,
