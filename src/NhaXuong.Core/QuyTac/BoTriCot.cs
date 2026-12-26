@@ -29,6 +29,11 @@ namespace NhaXuong.Core.QuyTac
         /// <summary>Mã ký hiệu cột trên bản vẽ theo loại.</summary>
         public static string MaCot(LoaiCot c) => c switch { LoaiCot.Bien => "C1", LoaiCot.Giua => "C2", LoaiCot.Hoi => "C3", _ => "C4" };
 
+        /// <summary>Các khung ngang: cột biên, cột giữa cùng mặt phẳng khung, theo thứ tự dọc nhà.
+        /// Cột thêm bằng tay đứng lẻ giữa hai khung không tự thành một khung.</summary>
+        public static List<IGrouping<double, CotDinhVi>> NhomKhung(IEnumerable<CotDinhVi> cot) =>
+            cot.Where(c => c.Loai is LoaiCot.Bien or LoaiCot.Giua).GroupBy(c => Math.Round(c.XKhung)).Where(g => g.Count() > 1).OrderBy(g => g.Key).ToList();
+
         /// <summary>Xác định vị trí khe nhiệt theo cấu hình (tự động) hoặc theo khai báo, kèm thông báo nêu giới hạn và nguồn tiêu chuẩn.</summary>
         public static List<KheNhietDinhVi> XacDinhKheNhiet(KhoiNha k, LuoiTruc luoi, QuyTacThietKe qt, DanhSachThongBao tb)
         {

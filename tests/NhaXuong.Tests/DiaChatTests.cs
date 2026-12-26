@@ -146,6 +146,18 @@ namespace NhaXuong.Tests
         }
 
         [Fact]
+        public void DoiDiaChat_BoMongDaThietKeTheoNenCu()
+        {
+            var kc = new KetCauKhaiBao { Coc = new CocKhaiBao(), DiaChat = new DiaChatKhaiBao { SucChiuTai = 200 }, Mong = new() { new MongKhaiBao { Ma = "M1" } }, DaThietKe = new DaThietKeKhaiBao { Thep = true, Mong = true } };
+            var moi = NenDatMau.DanhSach()[0].DiaChat;
+            kc.NhanDiaChat(moi, tuTinh: false);
+            Assert.True(moi.SucChiuTai == 200 && kc.Coc != null);
+            Assert.True(kc.Mong == null && !kc.DaThietKe.Mong && kc.DaThietKe.Thep);
+            kc.NhanDiaChat(moi, tuTinh: true);
+            Assert.True(moi.SucChiuTai == null && kc.Coc == null);
+        }
+
+        [Fact]
         public void ThieuDaySau_KhongTinh_CoCanhBao()
         {
             var d = new DiaChatKhaiBao { Lop = new List<LopDatKhaiBao> { new() { Ma = "1", Loai = LoaiDat.Set } } };

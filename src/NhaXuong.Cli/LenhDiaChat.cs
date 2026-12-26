@@ -72,7 +72,7 @@ namespace NhaXuong.Cli
             {
                 var doc = DocGhiMoHinh.DocTep(vao);
                 if (doc.CongTrinh == null) { foreach (var t in doc.ThongBao) Console.Error.WriteLine(t); return 2; }
-                (doc.CongTrinh.KetCau ??= new KetCauKhaiBao()).DiaChat = dc;
+                (doc.CongTrinh.KetCau ??= new KetCauKhaiBao()).NhanDiaChat(dc, tuTinh: true);
                 DocGhiMoHinh.GhiTep(doc.CongTrinh, ra ?? vao);
                 Console.WriteLine("Đã ghi vào " + (ra ?? vao));
             }

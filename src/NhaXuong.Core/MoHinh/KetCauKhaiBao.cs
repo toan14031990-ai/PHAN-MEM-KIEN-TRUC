@@ -60,6 +60,16 @@ namespace NhaXuong.Core.MoHinh
         /// <summary>Đánh dấu tiết diện / móng / cốt thép trong mục này là kết quả TÍNH TOÁN (lệnh thietke, thietke-btct, hosokc),
         /// không còn là sơ bộ. Bản vẽ kết cấu đổi ghi chú tương ứng.</summary>
         public DaThietKeKhaiBao? DaThietKe { get; set; }
+
+        /// <summary>Thay số liệu địa chất. Móng đã thiết kế theo nền cũ bị bỏ để tính lại; <paramref name="tuTinh"/>: bỏ cả sức chịu tải và cọc nhập tay,
+        /// để phần mềm tính theo các lớp đất.</summary>
+        public void NhanDiaChat(DiaChatKhaiBao? moi, bool tuTinh)
+        {
+            double? nhapTay = DiaChat?.SucChiuTai;
+            DiaChat = moi;
+            if (moi != null) { moi.SucChiuTai = tuTinh ? null : nhapTay; if (tuTinh) Coc = null; }
+            if (DaThietKe?.Mong == true) { DaThietKe.Mong = false; Mong = null; }
+        }
     }
 
     /// <summary>Cốt thép một nhóm cấu kiện BTCT. Cột: số thanh mỗi cạnh b / h (gồm thanh góc), đường kính; dầm: thép dưới / trên; đai.</summary>

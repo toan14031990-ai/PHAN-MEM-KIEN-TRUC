@@ -27,15 +27,7 @@ namespace NhaXuong.GiaoDien
             ValidateChildren();
             using var f = DungHopThoaiDiaChat();
             if (f.ShowDialog(this) != DialogResult.OK) return;
-            var kc = PhuongAn.CongTrinh.KetCau ??= new KetCauKhaiBao();
-            double? nhapTay = f.TuTinh ? null : kc.DiaChat?.SucChiuTai;
-            if (f.DiaChat == null) kc.DiaChat = null;
-            else
-            {
-                kc.DiaChat = f.DiaChat;
-                kc.DiaChat.SucChiuTai = nhapTay;
-                if (f.TuTinh) kc.Coc = null;
-            }
+            (PhuongAn.CongTrinh.KetCau ??= new KetCauKhaiBao()).NhanDiaChat(f.DiaChat, f.TuTinh);
             PhuongAn.DanhDauDaSua();
             DungLaiTatCa();
             KiemTraVaXemTruoc();

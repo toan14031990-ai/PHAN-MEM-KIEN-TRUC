@@ -74,7 +74,7 @@ namespace NhaXuong.UngDung
             string.IsNullOrWhiteSpace(tc.TepChuanBanVe) ? ChuanBanVe.MacDinh() : ChuanBanVe.DocTep(tc.TepChuanBanVe!);
 
         /// <summary>Lần thiết kế gần nhất trong phiên làm việc (phương án → phương án mang tiết diện đã tính): nhập lại bản vẽ vừa xuất khỏi phải tính lại.</summary>
-        internal static (string PhuongAn, string DaThietKe)? ThietKeGanNhat { get; private set; }
+        internal static (string PhuongAn, string DaThietKe, bool Dat)? ThietKeGanNhat { get; private set; }
 
         public static KetQuaLapBo Lap(CongTrinh ct, TuyChonVe tc, Action<string>? log = null)
         {
@@ -109,7 +109,7 @@ namespace NhaXuong.UngDung
                         Ghi(tk.Dat ? "Thiết kế xong: mọi cấu kiện ĐẠT." : "Thiết kế xong: CÒN CẤU KIỆN KHÔNG ĐẠT (xem bảng cảnh báo trên bản vẽ).");
                         foreach (var d in tk.DieuChinh) kq.ThongBao.ThongTin("cauTruc", d);
                         foreach (var d in tk.CanhBaoKheHo) kq.ThongBao.CanhBao("cauTruc", "Khe hở cầu trục với tiết diện đã tính: " + d);
-                        ThietKeGanNhat = (JsonTuyChon.Ghi(ct), tk.JsonDaThietKe);
+                        ThietKeGanNhat = (JsonTuyChon.Ghi(ct), tk.JsonDaThietKe, tk.Dat);
                         var doc = DocGhiMoHinh.DocChuoi(tk.JsonDaThietKe);
                         if (doc.CongTrinh != null) BlockCua.DienKichThuoc(doc.CongTrinh, new DanhSachThongBao()); // số cánh đo từ block không đi qua JSON
                         var d2 = doc.CongTrinh == null ? null : DungMoHinh.Dung(doc.CongTrinh);
