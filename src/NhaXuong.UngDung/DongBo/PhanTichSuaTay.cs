@@ -27,6 +27,8 @@ namespace NhaXuong.UngDung.DongBo
         private readonly List<HinhDaKhop> _hinh;
         private readonly Func<MoHinhDaDung, List<ToBanVe>> _cachVe;
         private readonly HashSet<NetCad> _daHieu = new();
+        /// <summary>Dùng sau khi đã rút xong chỗ dời trục.</summary>
+        private readonly Lazy<(MoHinhDaDung M, Diem2 Goc)?> _theoTruc;
         private readonly Dictionary<string, CuaDinhVi> _cuaTheoKhoi = new(StringComparer.OrdinalIgnoreCase);
         private readonly List<NetChuaHieu> _chuaHieuSan = new();
         /// <summary>Tường tự bố trí khác với tệp; chỉ báo nếu sau khi áp các chỗ sửa (dời trục, cột) tường vẽ lại vẫn chưa đúng chỗ.</summary>
@@ -66,7 +68,7 @@ namespace NhaXuong.UngDung.DongBo
             // Bản vẽ xuất kèm bộ kết cấu có thiết kế tiết diện được vẽ theo tiết diện đã tính: phải so với đúng mô hình đó,
             // nếu không mọi cột đổi tiết diện đều bị hiểu nhầm là người dùng dời cột.
             bool daThietKe = false;
-            if (GhiDaTinh(tep.Net) && !GhiDaTinh(tot.SelectMany(h => h.NetPm)) && MoHinhDaThietKe(ct, log) is { } ct2 && DungCt(ct2) is { ThanhCong: true } d2)
+            if (GhiDaTinh(tep.Net) && !GhiDaTinh(tot.SelectMany(h => h.NetPm)) && MoHinhDaThietKe(ct, log)?.Ct is { } ct2 && DungCt(ct2) is { ThanhCong: true } d2)
             {
                 var k2 = TimCachVe(d2.MoHinh!, tep, chuan, thuVien);
                 if (k2.Diem > diem + 0.02) { (tot, cach, toTot, diem) = k2; ct = ct2; d = d2; daThietKe = true; }
@@ -107,15 +109,16 @@ namespace NhaXuong.UngDung.DongBo
         private static bool GhiDaTinh(IEnumerable<NetCad> net) => string.Join(" ", net.Where(n => n.Loai == LoaiNet.Chu).Select(n => n.Chu)).Contains("đã tính");
 
         /// <summary>Mô hình mang tiết diện đã tính, như <see cref="LapBoBanVe"/> dùng khi xuất kèm thiết kế; null nếu không thiết kế được.</summary>
-        private static CongTrinh? MoHinhDaThietKe(CongTrinh ct, Action<string>? log)
+        private static (CongTrinh Ct, bool Dat)? MoHinhDaThietKe(CongTrinh ct, Action<string>? log)
         {
-            if (LapBoBanVe.ThietKeGanNhat is { } co && co.PhuongAn == JsonTuyChon.Ghi(ct)) return DocGhiMoHinh.DocChuoi(co.DaThietKe).CongTrinh;
+            if (LapBoBanVe.ThietKeGanNhat is { } co && co.PhuongAn == JsonTuyChon.Ghi(ct) && DocGhiMoHinh.DocChuoi(co.DaThietKe).CongTrinh is { } san) return (san, co.Dat);
             string tam = System.IO.Path.Combine(System.IO.Path.GetTempPath(), "nhaxuong_dongbo_" + Guid.NewGuid().ToString("N") + ".json");
             try
             {
                 log?.Invoke("Đang tính tiết diện để so với bản vẽ xuất kèm thiết kế kết cấu…");
                 DocGhiMoHinh.GhiTep(ct, tam);
-                return DocGhiMoHinh.DocChuoi(ThietKeTongHop.Chay(tam, "", "THUYET-MINH.pdf", _ => { }).JsonDaThietKe).CongTrinh;
+                var tk = ThietKeTongHop.Chay(tam, "", "THUYET-MINH.pdf", _ => { });
+                return DocGhiMoHinh.DocChuoi(tk.JsonDaThietKe).CongTrinh is { } moi ? (moi, tk.Dat) : null;
             }
             catch (Exception ex) when (ex is ArgumentException or InvalidOperationException or System.Text.Json.JsonException) { return null; }
             finally { try { System.IO.File.Delete(tam); } catch (System.IO.IOException) { } }
@@ -123,6 +126,7 @@ namespace NhaXuong.UngDung.DongBo
 
         private PhanTichSuaTay(CongTrinh ct, MoHinhDaDung m, ChuanBanVe chuan, TepCad tep, List<HinhDaKhop> hinh, Func<MoHinhDaDung, List<ToBanVe>> cachVe)
         {
+            _theoTruc = new Lazy<(MoHinhDaDung M, Diem2 Goc)?>(DungTheoTruc);
             _ct = ct; _m = m; _chuan = chuan; _tep = tep; _hinh = hinh; _cachVe = cachVe;
         }
 

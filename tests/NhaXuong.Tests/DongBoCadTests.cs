@@ -248,6 +248,98 @@ namespace NhaXuong.Tests
         }
 
         [Fact]
+        public void DoiTruc_VachVaCuaKhaiTheoTruc_DiTheo_TuongBaoKhongBiThemLanHai()
+        {
+            // Mẫu này có vách và cửa khai trên trục 11.
+            var ct = Mau(M1); var x = Xuat(ct);
+            KeoGian(x, MB, x.M.LuoiTruc.Tim("4")!.ToaDo - 1000, 800);
+            var (p, k) = DongBo(ct, x);
+            Assert.DoesNotContain(p.ThayDoi, t => t.MoTa.StartsWith("Thêm vách", StringComparison.Ordinal));
+            var m = MoHinhMoi(k);
+            Assert.Equal(x.M.KienTruc.Tuong.Count, m.KienTruc.Tuong.Count);
+            Assert.Equal("11", Assert.Single(k.CongTrinh!.KienTruc!.VachNgan).Truc);
+            Assert.Equal(x.M.LuoiTruc.Tim("11")!.ToaDo + 800, m.KienTruc.Tuong.Single(w => w.Loai == LoaiTuong.VachNgan).Dau.X, 0);
+            Assert.Empty(k.ChuaHieu);
+        }
+
+        [Theory]
+        [InlineData(false)] [InlineData(true)]
+        public void VachTrenTruc_DoiHoacXoaKemCua(bool xoa)
+        {
+            var ct = Mau(M1); var x = Xuat(ct); var d = x.Dich(MB);
+            var w = x.M.KienTruc.Tuong.Single(q => q.Loai == LoaiTuong.VachNgan); var c = x.M.KienTruc.Cua.Single(q => q.Tuong == w);
+            var khoi = KhoiMb(x, c);
+            foreach (var l in x.Doc.Entities.Polylines2D.Where(q => q.Layer.Name == "NT-TUONG" && q.Vertexes.All(v => Math.Abs(v.Position.X - d.X - w.Dau.X) < 110 && v.Position.Y > d.Y - 300 && v.Position.Y < d.Y + 24300)).ToList())
+                if (xoa) x.Doc.Entities.Remove(l); else Dich(l, 1700, 0);
+            if (xoa) x.Doc.Entities.Remove(khoi); else Dich(khoi, 1700, 500);
+            var (_, k) = DongBo(ct, x); var m = MoHinhMoi(k);
+            Assert.Equal(x.M.KienTruc.Cua.Count - (xoa ? 1 : 0), m.KienTruc.Cua.Count);
+            if (xoa) { Assert.Empty(k.CongTrinh!.KienTruc!.VachNgan); return; }
+            Assert.Equal(w.Dau.X + 1700, m.KienTruc.Tuong.Single(q => q.Loai == LoaiTuong.VachNgan).Dau.X, 0);
+            Assert.Equal((c.Loai, c.Rong), (CuaTai(m, c.Tam.X + 1700, c.Tam.Y + 500).Loai, CuaTai(m, c.Tam.X + 1700, c.Tam.Y + 500).Rong));
+        }
+
+        [Fact]
+        public void KeoNhip_CotDauHoiDungTheoBanVe_CauTrucTheoNhip()
+        {
+            var ct = Mau(M1); var x = Xuat(ct); var d = x.Dich(MB); double yB = x.M.LuoiTruc.Tim("B")!.ToaDo;
+            foreach (var i in x.Khoi(MB, "")) if (i.Position.Y - d.Y > yB - 500) Dich(i, 0, 1500);
+            var (_, k) = DongBo(ct, x); var m = MoHinhMoi(k);
+            Assert.Equal(yB + 1500, m.LuoiTruc.Tim("B")!.ToaDo, 0);
+            IEnumerable<(double, double)> Hoi(MoHinhDaDung q) => q.Cot.Where(c => c.Loai == LoaiCot.Hoi).Select(c => (Math.Round(c.X), Math.Round(c.Y))).OrderBy(t => t);
+            Assert.Equal(Hoi(x.M), Hoi(m));
+            var cu = ct.CauTruc[0]; var moi = k.CongTrinh!.CauTruc[0];
+            Assert.Equal((cu.NhipCauTruc + 1500, cu.TimRayDenTruc), (moi.NhipCauTruc, moi.TimRayDenTruc));
+        }
+
+        [Fact]
+        public void PhuongAnDaThietKe_SuaCaoDo_TinhLaiTietDien()
+        {
+            var goc = Mau(M1); var tam = Path.Combine(Path.GetTempPath(), $"dongbo_{Guid.NewGuid():N}.json");
+            CongTrinh ThietKe(CongTrinh c)
+            {
+                try { DocGhiMoHinh.GhiTep(c, tam); return DocGhiMoHinh.DocChuoi(NhaXuong.Structural.HoSo.ThietKeTongHop.Chay(tam, "", "THUYET-MINH.pdf").JsonDaThietKe).CongTrinh!; }
+                finally { File.Delete(tam); }
+            }
+            var ct = ThietKe(goc); var x = Xuat(ct); var to = x.Cho.First(c => c.To.Hinh!.Loai == LoaiHinhVe.MatDung);
+            var chu = to.To.ThucThe.OfType<Chu>().First(q => q.DoiTuong is MocCaoDo mc && mc.Ten.Contains(TenCaoDo.DinhCot));
+            x.Doc.Entities.Texts.Single(q => q.Value == chu.NoiDung && Math.Abs(q.Position.X - chu.ViTri.X - to.Dich.X) < 1 && Math.Abs(q.Position.Y - chu.ViTri.Y - to.Dich.Y) < 1).Value = "+9.500";
+            var (p, k) = DongBo(ct, x);
+            Assert.True(p.CanThietKeLai(k)); Assert.Contains("Đã tính lại", p.ThietKeLai(k));
+            goc.KhoiNha.CaoDoDinhCot = 9500; goc.KienTruc = k.CongTrinh!.KienTruc;
+            Assert.Equal(JsonTuyChon.Ghi(ThietKe(goc).KetCau!), JsonTuyChon.Ghi(k.CongTrinh.KetCau!));
+            Assert.NotEqual(JsonTuyChon.Ghi(ct.KetCau!), JsonTuyChon.Ghi(k.CongTrinh.KetCau!));
+            // Chỉ sửa cửa thì khung không đổi, không phải tính lại.
+            var y = Xuat(ct); Dich(KhoiMb(y, y.M.KienTruc.Cua.First(q => q.Loai == LoaiCua.CuaSo && q.Tuong!.Ngang)), 700, 0);
+            var (p2, k2) = DongBo(ct, y); Assert.Null(p2.ThietKeLai(k2));
+        }
+
+        [Fact]
+        public void CuaDaDoiCoTrenKhungXem_SuaTiepTrenCad_LayTheoCad()
+        {
+            var ct = Mau("mau5_btct_2tang_78x33"); var m = DungMoHinh.Dung(ct).MoHinh!;
+            var c = m.KienTruc.Cua.First(q => q.Tang == 1 && q.MoQuay && q.Khoa != "");
+            (ct.KienTruc ??= new KienTruc()).KieuCua.Add(new KieuCuaKhaiBao { Cua = c.Khoa, Rong = c.Rong + 200 });
+            var x = Xuat(ct); var n = x.M.KienTruc.Cua.Single(q => q.Khoa == c.Khoa); Assert.Equal(c.Rong + 200, n.Rong);
+            Assert.Empty(DongBo(ct, x).P.ThayDoi);
+            var b = KhoiMb(x, n); double tyLe = (c.Rong + 400) / n.Rong; b.Scale = new Vector3(b.Scale.X * tyLe, b.Scale.Y * tyLe, 1);
+            Assert.Equal(c.Rong + 400, CuaTai(MoHinhMoi(DongBo(ct, x).K), n.Tam.X, n.Tam.Y).Rong, 0);
+        }
+
+        [Fact]
+        public void CotThemGiuaO_KhongThanhKhung_KhongPhongKhoiLuongMong()
+        {
+            var ct = Mau("mau2_thep_2nhip_2x30x120"); var a = DungMoHinh.Dung(ct).MoHinh!;
+            (ct.KienTruc ??= new KienTruc()).SuaTay = new SuaTayKhaiBao { Cot = { new SuaCotKhaiBao { Moi = new ToaDoKhaiBao { X = 33000, Y = 34000 } } } };
+            var b = DungMoHinh.Dung(ct).MoHinh!;
+            Assert.Equal(a.Cot.Count + 1, b.Cot.Count);
+            Assert.Equal(a.KetCau.KhungNgang.Count, b.KetCau.KhungNgang.Count);
+            Assert.Equal(a.KetCau.ThanhChongDs.Count, b.KetCau.ThanhChongDs.Count);
+            int Coc(MoHinhDaDung m) => m.KetCau.Mong.Sum(q => m.KetCau.LoaiMong.First(l => l.Ma == q.Ma).Coc.Count);
+            Assert.InRange(Coc(b) - Coc(a), 1, 8);
+        }
+
+        [Fact]
         public void DoiTruc1_GocToaDoDoiTheo()
         {
             var ct = Mau(M1); var x = Xuat(ct); var d = x.Dich(MB);

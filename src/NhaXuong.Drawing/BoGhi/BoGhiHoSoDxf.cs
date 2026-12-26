@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
+using System.Text.RegularExpressions;
 using netDxf;
 using netDxf.Entities;
 using netDxf.Header;
@@ -19,6 +20,8 @@ namespace NhaXuong.Drawing.BoGhi
     public sealed class BoGhiHoSoDxf
     {
         public DxfVersion PhienBan { get; set; } = DxfVersion.AutoCad2013;
+        /// <summary>true: layout dùng monochrome.ctb (in đen trắng); false: bảng nét in màu của phần mềm.</summary>
+        public bool InDenTrang { get; set; }
         public const string LopKhungNhin = "KT-VIEWPORT";
         /// <summary>Khoảng hở giữa các hình đặt trong model space (mm thật).</summary>
         public double KhoangCachModel { get; set; } = 20000;
@@ -75,10 +78,14 @@ namespace NhaXuong.Drawing.BoGhi
             if (t.KhungNhin.Count > 0 || t.Giay.ThucThe.Count > 0) tl.Doc.Entities.ActiveLayout = _tenLayout != null && _tenLayout.TryGetValue(t, out var tn) ? tn : TenLayout(t);
         }
 
-        /// <summary>netDxf không ghi $TILEMODE: chèn $TILEMODE = 0 vào HEADER để AutoCAD mở tệp ở tab layout (tờ giấy) thay vì model.</summary>
+        /// <summary>netDxf không ghi $TILEMODE: chèn $TILEMODE = 0 vào HEADER để AutoCAD mở tệp ở tab layout (tờ giấy) thay vì model.
+        /// netDxf ghi PSLTSCALE = 1 ở header và bỏ trống cờ 70 của từng layout: ghi rõ 0 ở cả hai chỗ vì nét đứt đã mang tỷ lệ của hình (<see cref="BoGhiDxf.TaiLieuDxf.TyLeNet"/>),
+        /// để nguyên thì viewport nhân thêm một lần tỷ lệ và nét trục thành nét liền.</summary>
         private static void MoTabLayout(string p)
         {
             var nd = File.ReadAllText(p);
+            nd = Regex.Replace(nd, @"(\$PSLTSCALE\r?\n\s*70\r?\n\s*)1(?=\r?\n)", "${1}0");
+            nd = Regex.Replace(nd, @"(AcDbLayout(\r?\n)\s*1\r?\n[^\n]*\n)(?=\s*71\r?\n)", "${1} 70${2}     0${2}");
             if (nd.Contains("$TILEMODE")) return;
             int h = nd.IndexOf("HEADER", StringComparison.Ordinal);
             if (h < 0) return;
@@ -137,7 +144,7 @@ namespace NhaXuong.Drawing.BoGhi
                 daDat[n] = dich;
                 tl.ThemKhoi(n);
                 var dim = tl.KieuKichThuoc(n.TyLe, n.CoChuKichThuoc);
-                foreach (var e in n.ThucThe) tl.ThemThucThe(e, dim, dich, null);
+                foreach (var e in n.ThucThe) tl.ThemThucThe(e, dim, dich, null, tl.TyLeNet(n));
                 x += n.RongGiay * n.TyLe + KhoangCachModel;
             }
 
@@ -154,12 +161,12 @@ namespace NhaXuong.Drawing.BoGhi
             lay.PlotSettings.PlotterName = "DWG To PDF.pc3";
             lay.PlotSettings.PlotType = PlotType.LayoutInformation;
             lay.PlotSettings.PaperMargin = new PaperMargin(0, 0, 0, 0);
-            lay.PlotSettings.CurrentStyleSheet = "monochrome.ctb";
+            lay.PlotSettings.CurrentStyleSheet = BangNetIn.Ten(InDenTrang);
             doc.Layouts.Add(lay);
 
             tl.ThemKhoi(t.Giay);
             var dimGiay = tl.KieuKichThuoc(1, t.Giay.CoChuKichThuoc);
-            foreach (var e in t.Giay.ThucThe) tl.ThemThucThe(e, dimGiay, new Diem(0, 0), ten);
+            foreach (var e in t.Giay.ThucThe) tl.ThemThucThe(e, dimGiay, new Diem(0, 0), ten, tl.TyLeNet(t.Giay));
 
             var lopVp = tl.LayLop(LopKhungNhin);
             lopVp.Plot = false;

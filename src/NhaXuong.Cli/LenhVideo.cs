@@ -25,6 +25,7 @@ Tuỳ chọn:
   --giay <20..180>           Độ dài video (mặc định 60)
   --khong-chu                Không ghi ngày, tên việc lên hình
   --khong-mua                Trời nắng suốt, không có đợt mưa minh hoạ
+  --khong-lan-can            Không dựng công trình lân cận tượng trưng
   --khong-canh-quan          Không dựng sân, hàng rào, đường, xe trước nhà
   --co <1080|1440|2160>      Số dòng của hình 16:9 (mặc định 1080)
   --khoi-cong <dd/MM/yyyy>   Ngày khởi công, ảnh hưởng ngày nghỉ (mặc định thứ Hai tuần sau)
@@ -48,6 +49,7 @@ Tuỳ chọn:
                     case "--giay": tc.ThoiLuong = int.TryParse(GiaTri(), out int g) && g is >= 20 and <= 180 ? g : throw new ArgumentException("--giay phải từ 20 tới 180."); break;
                     case "--khong-chu": tc.CoChu = false; break;
                     case "--khong-mua": tc.CoMua = false; break;
+                    case "--khong-lan-can": tc.LanCan = false; break;
                     case "--khong-canh-quan": tc.CanhQuan = false; break;
                     case "--co": tc.Cao = GiaTri() switch { "1080" => 1080, "1440" => 1440, "2160" => 2160, _ => throw new ArgumentException("--co phải là 1080, 1440 hoặc 2160.") }; tc.Rong = tc.Cao * 16 / 9; break;
                     case "--lam-chu-nhat": ttd.CauHinh.LamChuNhat = true; break;

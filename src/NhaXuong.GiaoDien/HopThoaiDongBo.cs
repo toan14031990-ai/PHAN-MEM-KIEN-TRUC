@@ -76,13 +76,15 @@ namespace NhaXuong.GiaoDien
         {
             foreach (ListViewItem i in _sua.Items) ((ThayDoi)i.Tag).Chon = i.Checked;
             Cursor = Cursors.WaitCursor;
-            try { KetQua = _p.Ap(); } finally { Cursor = Cursors.Default; }
+            string tieuDe = Text; string? tinhLai;
+            try { KetQua = _p.Ap(); tinhLai = _p.ThietKeLai(KetQua, s => { Text = s; Update(); }); } finally { Cursor = Cursors.Default; Text = tieuDe; }
             if (!KetQua.ThanhCong)
             {
                 MessageBox.Show(this, "Chưa áp dụng được, phương án giữ nguyên:\n" + string.Join("\n", KetQua.ThongBao.Select(t => t.NoiDung)), Text, MessageBoxButtons.OK, MessageBoxIcon.Warning);
                 HienChuaHieu(KetQua);
                 return;
             }
+            if (tinhLai != null) MessageBox.Show(this, tinhLai, Text, MessageBoxButtons.OK, MessageBoxIcon.Information);
             DialogResult = DialogResult.OK;
             Close();
         }

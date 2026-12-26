@@ -42,6 +42,8 @@ namespace NhaXuong.AutoCAD
         public bool GiuDinhNghiaCoSan { get; set; } = true;
         /// <summary>Layout trùng tên: true xoá layout cũ; false đặt tên mới "KT-01 (2)".</summary>
         public bool GhiDeLayout { get; set; }
+        /// <summary>true: layout in bằng monochrome.ctb; false: in màu bằng <see cref="BangNetIn.TenMau"/>.</summary>
+        public bool InDenTrang { get; set; }
         /// <summary>Tên các layout đã tạo, theo thứ tự.</summary>
         public List<string> LayoutDaTao { get; } = new();
         public List<string> NhatKy { get; } = new();
@@ -70,7 +72,19 @@ namespace NhaXuong.AutoCAD
                 _db.Insunits = UnitsValue.Millimeters;
                 _db.Ltscale = ltScale;
             }
-            _db.Psltscale = true;
+            if (_laBanVeDangMo)
+            {
+                // Nét đứt mang tỷ lệ của từng hình (TyLeNet); MSLTSCALE = 1 thì tab Model nhân thêm tỷ lệ chú thích, nét trục thành nét liền.
+                if (trong) AcApp.SetSystemVariable("MSLTSCALE", 0);
+                else if (Convert.ToInt32(AcApp.GetSystemVariable("MSLTSCALE")) == 1) NhatKy.Add("Bản vẽ đang bật MSLTSCALE: nếu tab Model thấy nét trục liền, gõ MSLTSCALE đặt về 0 rồi REGEN.");
+            }
+            else
+            {
+                // Bản vẽ không mở cửa sổ: không đổi được PSLTSCALE của từng layout nên giữ 1 (nét theo mm giấy trong viewport),
+                // tab Model lấy tỷ lệ nét theo tỷ lệ chú thích 1:100 (MSLTSCALE mặc định là 1).
+                _db.Psltscale = true;
+                if (ltScale == 1) DatTyLeChuThich(100);
+            }
             _db.LineWeightDisplay = false; // như bản vẽ mẫu: màn hình nét mảnh, độ đậm chỉ hiện khi in
 
             var ltt = Mo<LinetypeTable>(_db.LinetypeTableId);
@@ -101,6 +115,9 @@ namespace NhaXuong.AutoCAD
                 {
                     bool daDat = _lop.Values.Contains(lt[tg]);
                     _lop[l.Ten] = lt[tg];
+                    if (GiuDinhNghiaCoSan && !daDat && ltt.Has(l.KieuNet)
+                        && Mo<LayerTableRecord>(lt[tg]).LinetypeObjectId == _db.ContinuousLinetype)
+                        _netRieng[tg] = ltt[l.KieuNet];
                     if (GiuDinhNghiaCoSan || daDat) continue;
                     DatLop(Mo<LayerTableRecord>(lt[tg], OpenMode.ForWrite), l, ltt);
                     continue;
@@ -130,6 +147,25 @@ namespace NhaXuong.AutoCAD
                 _kieuChu[kc.Ten] = tst.Add(t);
                 ThemMoi(t);
             }
+        }
+
+        /// <summary>Layer có sẵn đang để nét liền mà chuẩn là nét đứt (lưới trục, nét khuất): giữ layer của người dùng, gán kiểu nét thẳng cho đối tượng.</summary>
+        private readonly Dictionary<string, ObjectId> _netRieng = new(StringComparer.OrdinalIgnoreCase);
+        private double _tyLeNet = 1;
+
+        public void TyLeNet(double tyLe) => _tyLeNet = _laBanVeDangMo ? tyLe / (_db.Ltscale > 0 ? _db.Ltscale : 1) : 1;
+
+        /// <summary>Đặt tỷ lệ chú thích (CANNOSCALE) của tab Model.</summary>
+        private void DatTyLeChuThich(int mau)
+        {
+            try
+            {
+                var ds = _db.ObjectContextManager.GetContextCollection("ACDB_ANNOTATIONSCALES");
+                string ten = "1:" + mau;
+                if (!ds.HasContext(ten)) ds.AddContext(new AnnotationScale { Name = ten, PaperUnits = 1, DrawingUnits = mau });
+                if (ds.GetContext(ten) is AnnotationScale tl) _db.Cannoscale = tl;
+            }
+            catch (Autodesk.AutoCAD.Runtime.Exception ex) { NhatKy.Add("Không đặt được tỷ lệ chú thích cho tab Model: " + ex.Message); }
         }
 
         private void DatLop(LayerTableRecord ltr, LayerChuan l, LinetypeTable ltt)
@@ -310,13 +346,15 @@ namespace NhaXuong.AutoCAD
                 if (GhiDeLayout) { lm.DeleteLayout(ten); NhatKy.Add($"Đã xoá layout cũ '{ten}'."); }
                 else { int i = 2; while (dict.Contains($"{ten} ({i})")) i++; tenThat = $"{ten} ({i})"; }
             }
+            if (!InDenTrang) BangNetInAutoCad.ChepBangMau(NhatKy);
             var id = lm.CreateLayout(tenThat);
             var lay = Mo<Layout>(id, OpenMode.ForWrite);
             DatKhoGiay(lay, khoGiay, rong, cao);
             if (_laBanVeDangMo)
             {
                 // Kích hoạt một lần để AutoCAD khởi tạo khung nhìn tổng của layout (LAYOUTCREATEVIEWPORT đã tắt nên không sinh viewport thừa).
-                try { lm.CurrentLayout = tenThat; }
+                // PSLTSCALE lưu theo từng layout, chỉ đổi được khi layout đang là hiện hành: tắt để viewport không nhân tỷ lệ nét thêm lần nữa.
+                try { lm.CurrentLayout = tenThat; AcApp.SetSystemVariable("PSLTSCALE", 0); }
                 catch (Autodesk.AutoCAD.Runtime.Exception ex) { NhatKy.Add($"Không kích hoạt được layout {tenThat}: {ex.Message} (mở layout bằng tay nếu viewport chưa hiện)."); }
                 DatKhungNhinTong(lay, rong, cao);
             }
@@ -358,7 +396,7 @@ namespace NhaXuong.AutoCAD
             }
         }
 
-        /// <summary>Khổ giấy của layout: máy in "DWG To PDF.pc3", khổ ISO full bleed theo kích thước, đơn vị mm, monochrome.ctb.</summary>
+        /// <summary>Khổ giấy của layout: máy in "DWG To PDF.pc3", khổ ISO full bleed theo kích thước, đơn vị mm, bảng nét in màu hoặc đen trắng.</summary>
         private void DatKhoGiay(Layout lay, string khoGiay, double rong, double cao)
         {
             var psv = PlotSettingsValidator.Current;
@@ -380,7 +418,10 @@ namespace NhaXuong.AutoCAD
                 psv.SetUseStandardScale(ps, true);
                 psv.SetStdScaleType(ps, StdScaleType.StdScale1To1);
                 psv.SetPlotOrigin(ps, Point2d.Origin);
-                var bangMau = psv.GetPlotStyleSheetList().Cast<string>().FirstOrDefault(s => s.Equals("monochrome.ctb", StringComparison.OrdinalIgnoreCase));
+                // Máy không chép được bảng màu của phần mềm thì dùng acad.ctb (in đúng màu trên màn hình).
+                var cacBang = psv.GetPlotStyleSheetList().Cast<string>().ToList();
+                var bangMau = new[] { BangNetIn.Ten(InDenTrang), InDenTrang ? "" : "acad.ctb" }
+                    .Select(t => cacBang.FirstOrDefault(s => s.Equals(t, StringComparison.OrdinalIgnoreCase))).FirstOrDefault(s => s != null);
                 if (bangMau != null) psv.SetCurrentStyleSheet(ps, bangMau);
                 lay.CopyFrom(ps);
             }
@@ -414,6 +455,8 @@ namespace NhaXuong.AutoCAD
 
         private void Them(Entity e)
         {
+            e.LinetypeScale = _tyLeNet;
+            if (_netRieng.Count > 0 && _netRieng.TryGetValue(e.Layer, out var net)) e.LinetypeId = net;
             (_khoiDang ?? _dich).AppendEntity(e);
             ThemMoi(e);
             SoDoiTuong++;

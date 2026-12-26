@@ -1,6 +1,7 @@
 // Ngôi nhà, mặt đất, trời và nắng. Mô hình được xoay để mặt tiền quay về -x, bên phải mặt tiền là +z.
 import * as T from 'three';
 import { dungCanh } from './canh.js';
+import { dungLanCan } from './lan-can.js';
 import { lapLich } from './lich.js';
 import { kep, lp } from './chung.js';
 
@@ -127,7 +128,8 @@ export async function dungNha(r, C) {
   U.uC = { value: new T.Vector4(tam.x, tam.z, kt.x / 2, kt.z / 2) };
   U.uL = { value: new T.Vector2(1 / kt.x, -nen.min.x / kt.x) };
 
-  /** Thêm chuyển động dựng dần vào vật liệu: aD = véc tơ bay vào + lúc bắt đầu; aK = thời gian, kiểu, tham số. */
+  /** Thêm chuyển động dựng dần vào vật liệu: aD = véc tơ bay vào + lúc bắt đầu; aK = thời gian, kiểu, tham số.
+   * Lúc tô điểm ảnh, kiểu là số nội suy nên phải so gần đúng; so bằng thì sàn hiện lốm đốm trước lúc đổ. */
   const dung = (m) => {
     m.onBeforeCompile = (sh) => {
       Object.assign(sh.uniforms, U);
@@ -139,7 +141,7 @@ export async function dungNha(r, C) {
       );
       sh.fragmentShader = sh.fragmentShader
         .replace('#include <common>', '#include <common>\nvarying vec3 vK;varying vec3 vP;uniform vec4 uC;uniform vec2 uL;')
-        .replace(/void main\(\) \{/, 'void main() {if(vK.x==2.){vec2 q=vP.xz-uC.xy;float e=length(max(abs(q)-uC.zw,0.));if(e>vK.y*vK.z)discard;}if(vK.x==3.){if(1.-(vP.x*uL.x+uL.y)>vK.y*1.02)discard;}');
+        .replace(/void main\(\) \{/, 'void main() {if(abs(vK.x-2.)<.5){vec2 q=vP.xz-uC.xy;float e=length(max(abs(q)-uC.zw,0.));if(e>vK.y*vK.z)discard;}if(abs(vK.x-3.)<.5){if(1.-(vP.x*uL.x+uL.y)>vK.y*1.02)discard;}');
       if (m.userData.them) m.userData.them(sh);
     };
     m.customProgramCacheKey = () => 'dung' + (m.userData.khoa || '');
@@ -228,10 +230,12 @@ export async function dungNha(r, C) {
   nang.shadow.normalBias = 0.06;
   nang.shadow.radius = 2.2;
   s.add(nang, nang.target);
+  let lanCan = null;
   const datNang = (a, e) => {
     const h = new T.Vector3(-Math.cos(a) * Math.cos(e), Math.sin(e), Math.sin(a) * Math.cos(e));
     cauTroi.material.uniforms.sd.value.copy(h);
     nang.position.copy(tam).addScaledVector(h, 130 + R);
+    lanCan?.datNang(h, cauTroi.material.uniforms.may.value);
   };
 
   // ── vật liệu
@@ -340,6 +344,8 @@ export async function dungNha(r, C) {
     ex = 2.4;
   const yd = Math.min(-0.3, C.cotNgoai / 1000 - 0.22),
     yh = Math.min(yd - 0.8, (mong.isEmpty() ? yd - 1 : mong.min.y) - 0.06);
+  const khung = { L, hop, lo, nen, thap: btct && san.length > 0 };
+  lanCan = C.lanCan === false ? null : dungLanCan(r, s, khung, tam, yd, C.rong / C.cao);
   const RD = 1400 * co;
   const sh = new T.Shape([[-RD, -RD], [RD, -RD], [RD, RD], [-RD, RD]].map((p) => new T.Vector2(p[0] + tam.x, p[1] + tam.z))); // prettier-ignore
   sh.holes.push(new T.Path([[x0 - ex, z0 - ex], [x0 - ex, z1 + ex], [x1 + ex, z1 + ex], [x1 + ex, z0 - ex]].map((p) => new T.Vector2(p[0], p[1])))); // prettier-ignore
@@ -358,6 +364,7 @@ export async function dungNha(r, C) {
         .replace('#include <common>', NHIEU + '\n#include <common>\nvarying vec3 vP;uniform sampler2D van;uniform vec4 lo;uniform vec3 dg;uniform float uot;')
         .replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\n{float vu=smoothstep(.5,.66,fbm(vP.xz*.34+9.));vu*=smoothstep(1.02,1.2,diffuseColor.r/max(diffuseColor.g,.001));diffuseColor.rgb*=1.-uot*(.2+.2*vu);roughnessFactor=mix(roughnessFactor,mix(.75,.34,vu),uot);}')
         .replace('#include <color_fragment>', '{vec3 d=mix(vec3(.30,.215,.14),vec3(.42,.32,.22),fbm(vP.xz*.35))*mix(.8,1.12,fbm(vP.xz*2.3+vP.y));' + frag + '}');
+      if (khoa === 'datCo') lanCan?.nhanBong(q);
     };
     m.customProgramCacheKey = () => khoa;
     return m;
@@ -419,11 +426,8 @@ export async function dungNha(r, C) {
   };
   return {
     s,
-    L,
-    hop,
-    lo,
-    nen,
-    thap: btct && san.length > 0,
+    ...khung,
+    soLanCan: lanCan?.so || 0,
     dat,
     datNang,
     soTamGiac,

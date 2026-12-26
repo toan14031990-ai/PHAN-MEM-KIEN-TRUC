@@ -86,6 +86,13 @@ namespace NhaXuong.Core.KetCau
             double bc = BaoChe, L0 = _l.TrucNgang.Min(t => t.ToaDo) - bc, L1 = _l.TrucNgang.Max(t => t.ToaDo) + bc, B0 = -bc, B1 = _l.ChieuRong + bc;
             var cungY = _cot.Where(o => Math.Abs(o.Y - c.Y) < 600 && o.Loai != LoaiCot.VanPhong).Select(o => o.X);
             var cungX = _cot.Where(o => Math.Abs(o.X - c.X) < 600 && o.Loai != LoaiCot.VanPhong).Select(o => o.Y);
+            if (c.Loai is LoaiCot.Bien or LoaiCot.Giua)
+            {
+                // Cột dời, thêm bằng tay không còn thẳng hàng với cột nào: chịu tải tới nửa khoảng cách đến khung và hàng cột gần nhất, không phải suốt nhà.
+                var khung = _cot.Where(o => o.Loai is LoaiCot.Bien or LoaiCot.Giua).ToList();
+                if (!khung.Any(o => o != c && Math.Abs(o.Y - c.Y) < 600)) cungY = khung.Select(o => o.X);
+                if (!khung.Any(o => o != c && Math.Abs(o.X - c.X) < 600)) cungX = khung.Select(o => o.Y);
+            }
             if (c.Loai == LoaiCot.VanPhong) { cungY = _cot.Where(o => Math.Abs(o.Y - c.Y) < 600).Select(o => o.X); cungX = _cot.Where(o => Math.Abs(o.X - c.X) < 600).Select(o => o.Y); }
             if (c.Loai == LoaiCot.VanPhong && _kt.VungVanPhong?.NgoaiXuong == true && _m.PhamViVanPhong is (double vx0, double vy0, double vx1, double vy1))
             {

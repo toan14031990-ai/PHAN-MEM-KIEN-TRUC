@@ -60,9 +60,27 @@ namespace NhaXuong.Drawing.BanVe
 
         // ───────────── thang bộ ─────────────
 
+        /// <summary>Thang bộ trong xưởng bị mặt cắt đi qua.</summary>
+        private List<CauThangDinhVi> ThangCat => KT.CauThang.Where(c => !c.TrongVanPhong && c.Ve.Count > 0 && !c.Ve[0].Xoan && c.HopBao is var h && _cat > (_ngang ? h.X0 : h.Y0) + 1 && _cat < (_ngang ? h.X1 : h.Y1) - 1).ToList();
+
+        /// <summary>Hình các vế, chiếu nghỉ bị cắt hoặc nhìn thấy: che cột đứng phía sau.</summary>
+        private List<IReadOnlyList<Diem>> CheBoiThang => _cheThang ??= ThangCat.SelectMany(ct =>
+            ct.ChieuNghi.Where(c => c.Bien.Count > 2 && c.Bien.Any(p => PhiaSau(T(p) + _h))).Select(c => (IReadOnlyList<Diem>)HopChieu(ct, c))
+                .Concat(ct.Ve.Where(v => v.CoBac.Count > 1 && v.CoBac.Any(k => PhiaSau(T(k.A)) || PhiaSau(T(k.B)))).Select(v => (IReadOnlyList<Diem>)(SongSongMatCat(v) ? VeCatDoc(ct, v) : HopVeNgang(ct, v))))).ToList();
+        private List<IReadOnlyList<Diem>>? _cheThang;
+
+        /// <summary>Khoảng cao mà vế chạy theo hướng nhìn che được: từ đáy tiết diện cắt (hoặc chân vế) tới bậc cao nhất phía sau mặt cắt.</summary>
+        private List<Diem> HopVeNgang(CauThangDinhVi ct, VeThangDinhVi v)
+        {
+            double ua = US(S(v.CoBac[0].A)), ub = US(S(v.CoBac[0].B));
+            var z = Enumerable.Range(0, v.CoBac.Count).Where(i => PhiaSau(T(Giua(v, i)))).Select(i => v.ZBac[i]).ToList();
+            if (TrongKhoang(v.CoBac.SelectMany(k => new[] { T(k.A), T(k.B) }))) z.AddRange(VeCatNgang(ct, v).Select(p => p.Y));
+            return DaGiac.TuHop(new Hop(Math.Min(ua, ub), z.DefaultIfEmpty(v.Z0).Min(), Math.Max(ua, ub), z.DefaultIfEmpty(v.Z0).Max())).ToList();
+        }
+
         private void VeThangCat()
         {
-            var thang = KT.CauThang.Where(c => !c.TrongVanPhong && c.Ve.Count > 0 && !c.Ve[0].Xoan && c.HopBao is var h && _cat > (_ngang ? h.X0 : h.Y0) + 1 && _cat < (_ngang ? h.X1 : h.Y1) - 1).ToList();
+            var thang = ThangCat;
             // Phần bị cắt trước, rồi phần thấy phía sau: nét khuất sau bê tông bị cắt được bỏ.
             var dac = new List<IReadOnlyList<Diem>>();
             foreach (var ct in thang)
@@ -190,7 +208,7 @@ namespace NhaXuong.Drawing.BanVe
         }
 
         /// <summary>Vẽ nét thấy, bỏ phần nằm trong các mảng bê tông bị cắt.</summary>
-        private void NetThay(IReadOnlyList<Diem> d, bool kin, List<IReadOnlyList<Diem>> dac)
+        private void NetThay(IReadOnlyList<Diem> d, bool kin, List<IReadOnlyList<Diem>> dac, string lop = "KT-MC-THAY")
         {
             for (int i = 0; i + 1 < d.Count || kin && i < d.Count; i++)
             {
@@ -200,7 +218,7 @@ namespace NhaXuong.Drawing.BanVe
                     for (int k = 0; k < p.Count; k++) if (Giao(a, b, p[k], p[(k + 1) % p.Count]) is double t) moc.Add(t);
                 moc.Sort();
                 double? dau = null; double cuoi = 0;
-                void Xa() { if (dau is double q && (cuoi - q) * (b - a).DoDai > 5) Duong("KT-MC-THAY", Noi(a, b, q), Noi(a, b, cuoi)); dau = null; }
+                void Xa() { if (dau is double q && (cuoi - q) * (b - a).DoDai > 5) Duong(lop, Noi(a, b, q), Noi(a, b, cuoi)); dau = null; }
                 for (int k = 0; k + 1 < moc.Count; k++)
                 {
                     if (moc[k + 1] - moc[k] < 1e-9) continue;

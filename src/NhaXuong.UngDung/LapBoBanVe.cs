@@ -30,6 +30,8 @@ namespace NhaXuong.UngDung
         public string? Ngay { get; set; }
         /// <summary>Mỗi tờ một layout khổ giấy thật có viewport (mặc định). Tắt: chỉ vẽ hình vào model space.</summary>
         public bool TaoLayout { get; set; } = true;
+        /// <summary>In, xuất PDF đen trắng (monochrome.ctb) để nộp hồ sơ. Tắt (mặc định): in màu theo layer, màu nhạt được đậm lại cho rõ trên giấy trắng.</summary>
+        public bool InDenTrang { get; set; }
         /// <summary>Tệp chuẩn trình bày của công ty (layer, kiểu chữ, kiểu dim, khung tên). Trống = chuẩn mặc định.</summary>
         public string? TepChuanBanVe { get; set; }
         public string? TepThuVienCua { get; set; }
@@ -72,7 +74,7 @@ namespace NhaXuong.UngDung
             string.IsNullOrWhiteSpace(tc.TepChuanBanVe) ? ChuanBanVe.MacDinh() : ChuanBanVe.DocTep(tc.TepChuanBanVe!);
 
         /// <summary>Lần thiết kế gần nhất trong phiên làm việc (phương án → phương án mang tiết diện đã tính): nhập lại bản vẽ vừa xuất khỏi phải tính lại.</summary>
-        internal static (string PhuongAn, string DaThietKe)? ThietKeGanNhat { get; private set; }
+        internal static (string PhuongAn, string DaThietKe, bool Dat)? ThietKeGanNhat { get; private set; }
 
         public static KetQuaLapBo Lap(CongTrinh ct, TuyChonVe tc, Action<string>? log = null)
         {
@@ -107,7 +109,7 @@ namespace NhaXuong.UngDung
                         Ghi(tk.Dat ? "Thiết kế xong: mọi cấu kiện ĐẠT." : "Thiết kế xong: CÒN CẤU KIỆN KHÔNG ĐẠT (xem bảng cảnh báo trên bản vẽ).");
                         foreach (var d in tk.DieuChinh) kq.ThongBao.ThongTin("cauTruc", d);
                         foreach (var d in tk.CanhBaoKheHo) kq.ThongBao.CanhBao("cauTruc", "Khe hở cầu trục với tiết diện đã tính: " + d);
-                        ThietKeGanNhat = (JsonTuyChon.Ghi(ct), tk.JsonDaThietKe);
+                        ThietKeGanNhat = (JsonTuyChon.Ghi(ct), tk.JsonDaThietKe, tk.Dat);
                         var doc = DocGhiMoHinh.DocChuoi(tk.JsonDaThietKe);
                         if (doc.CongTrinh != null) BlockCua.DienKichThuoc(doc.CongTrinh, new DanhSachThongBao()); // số cánh đo từ block không đi qua JSON
                         var d2 = doc.CongTrinh == null ? null : DungMoHinh.Dung(doc.CongTrinh);
@@ -153,6 +155,18 @@ namespace NhaXuong.UngDung
     /// <summary>Các hình xem trước trên hộp thoại (vẽ nhanh một tờ, không xếp hồ sơ).</summary>
     public static class XemTruoc
     {
+        /// <summary>Độ dài các đoạn nét đứt trên màn hình (pixel, xen kẽ nét / hở) của kiểu nét <paramref name="doan"/> (mm giấy) trong hình tỷ lệ 1:<paramref name="tyLe"/>,
+        /// khi 1 mm thật bằng <paramref name="k"/> pixel. Thu nhỏ quá thì giữ cỡ nhỏ nhất còn nhìn ra nét đứt; null = nét liền.</summary>
+        public static float[]? NetTrenManHinh(IReadOnlyList<double>? doan, double tyLe, double k)
+        {
+            if (doan == null || doan.Count < 2 || doan.Count % 2 != 0) return null;
+            const double khoNhoNhat = 2; // đoạn ngắn nhất, pixel
+            double nho = doan.Min(d => Math.Abs(d)) * tyLe * k;
+            if (nho <= 0) return null;
+            double phong = Math.Max(1, khoNhoNhat / nho);
+            return doan.Select(d => (float)(Math.Abs(d) * tyLe * k * phong)).ToArray();
+        }
+
         public const string HinhKienTruc = "Mặt bằng kiến trúc";
         public static IReadOnlyList<string> CacHinh(MoHinhDaDung m)
         {

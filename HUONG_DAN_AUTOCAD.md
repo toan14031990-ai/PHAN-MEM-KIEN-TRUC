@@ -151,7 +151,8 @@ mặt cắt vẽ lại theo. Gian không đặt được thì có dòng báo và
 
 Sửa mặt bằng, mặt đứng hoặc mặt cắt trong AutoCAD, lưu tệp, mở lại đúng phương án đã dùng để xuất rồi nhấn **Nhập CAD đã sửa tay…**
 và chọn tệp **DWG hoặc DXF**. Phần mềm liệt kê các chỗ sửa đọc được; bỏ dấu chọn chỗ không muốn nhận, nhấn **Áp dụng**. Mọi hình
-vẽ lại từ cùng một mô hình nên mặt bằng, mặt đứng, mặt cắt khớp nhau.
+vẽ lại từ cùng một mô hình nên mặt bằng, mặt đứng, mặt cắt khớp nhau. **Khối lượng, dự toán, tiến độ, kết cấu cũng tính lại theo bản vẽ đã sửa**
+ở lần xuất sau đó.
 
 - Nhận được: dời, thêm, xoá, đổi kích thước **cửa** (mặt bằng và mặt đứng); dời, thêm, xoá **cột**; **vách ngăn** kẻ thêm, dời, xoá;
   dời **trục**; sửa **cao độ** trên mặt đứng, mặt cắt.
@@ -160,6 +161,10 @@ vẽ lại từ cùng một mô hình nên mặt bằng, mặt đứng, mặt c�
 - Kéo trục (STRETCH) ở xưởng nhiều tầng: thang thoát nạn giữ nguyên ô, cửa của tầng đã kéo giữ đúng chỗ trên bản vẽ. Dời vách buồng thang
   trên một tầng thì thang bên trong và mọi tầng đổi theo; vách dời hẹp quá (vế thang dưới 1200 hoặc thang không còn lọt) thì giữ như cũ và có cảnh báo.
 - Nên lưu bản vẽ mới ra tệp khác, giữ lại tệp đã sửa tay.
+- Kéo **nhịp**: cột đầu hồi giữ đúng chỗ, đúng số lượng trên bản vẽ; nhịp cầu trục đổi theo. Vách, cửa khai theo trục đi theo trục.
+- Phương án đã thiết kế tiết diện mà sửa trục, cao độ, cột hoặc vách buồng thang: phần mềm tự tính lại tiết diện, móng khi nhấn **Áp dụng** và báo
+  nếu còn cấu kiện không đạt.
+- Không nhận: cỡ cột, tường bao dời riêng, vách kính, số kích thước gõ đè, sửa trên bản vẽ kết cấu.
 - Bản vẽ xuất kèm *Thiết kế tiết diện trước* mà mở lại phần mềm mới nhập thì phải tính lại tiết diện; xưởng nhiều tầng lớn có thể mất vài phút.
 
 Dòng lệnh: `nhaxuong dongbo <phuong_an.json> --cad <tep.dwg|dxf> -o <moi.json> [--ve <thu_muc>] [--chi-xem] [--bo 1,3]`.

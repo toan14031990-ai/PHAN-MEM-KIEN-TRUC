@@ -719,7 +719,7 @@ namespace NhaXuong.Drawing.BanVe
             foreach (var c in _cot)
             {
                 double a = US(c.SA), b = US(c.SB);
-                if (KT.NhieuTang != null && BuongCheSau.Any(h => (a + b) / 2 > h.XMin && (a + b) / 2 < h.XMax)) continue; // khuất sau vách buồng thang
+                // Cột sau vách buồng thang vẫn vẽ: kèo ở đó được vẽ, bỏ cột thì đầu kèo treo lơ lửng.
                 if (c.De != null) VeChanCotThep(a, b, c.De, c.Td!, c.TheoB);
                 if (KeoTrenCot && _ngang) VeCotBeTong(a, b, c.Z1, CacDoc.FirstOrDefault(d => d.TaiBien && c.SA <= d.YThap + 1 && c.SB >= d.YThap - 1));
                 else if (KT.NhieuTang != null) VeCotBeTong(a, b, _ngang ? mai.Zt(Kep((c.SA + c.SB) / 2)) : c.Z1, null);
@@ -1077,7 +1077,7 @@ namespace NhaXuong.Drawing.BanVe
             _to.Them(new ToMau("KT-MC-HATCH", bien, MauToMau.BeTong) { TyLeMau = MauVatLieu.TongThe(_sIn) });
         }
 
-        private List<double> XKhung => _m.Cot.Where(c => c.Loai is LoaiCot.Bien or LoaiCot.Giua).Select(c => Math.Round(c.XKhung)).Distinct().OrderBy(x => x).ToList();
+        private List<double> XKhung => BoTriCot.NhomKhung(_m.Cot).Select(g => g.Key).ToList();
 
         /// <summary>
         /// Dầm sàn bị cắt dưới bản sàn (đáy sàn zDay). Dầm chính nằm trong khung ngang (trục ngang), dầm phụ dọc nhà:
@@ -1157,16 +1157,16 @@ namespace NhaXuong.Drawing.BanVe
         }
         private List<Hop>? _cheSan;
 
-        /// <summary>Đường đứng trừ các đoạn nằm sau sàn, dầm bị cắt.</summary>
+        /// <summary>Đường đứng trừ các đoạn nằm sau sàn, dầm bị cắt và sau thang bộ.</summary>
         private void DuongDung(string lop, double u, double z0, double z1)
         {
             double z = z0;
             foreach (var h in CheBoiSan.Where(h => u >= h.XMin - 1 && u <= h.XMax + 1 && h.YMax > z0 && h.YMin < z1).OrderBy(h => h.YMin).ThenByDescending(h => h.YMax))
             {
-                if (h.YMin > z + 1) Duong(lop, P(u, z), P(u, h.YMin));
+                if (h.YMin > z + 1) NetThay(new[] { P(u, z), P(u, h.YMin) }, false, CheBoiThang, lop);
                 z = Math.Max(z, h.YMax);
             }
-            if (z1 > z + 1) Duong(lop, P(u, z), P(u, z1));
+            if (z1 > z + 1) NetThay(new[] { P(u, z), P(u, z1) }, false, CheBoiThang, lop);
         }
 
         /// <summary>Cột bê tông nhìn thấy, ngắt ở sàn; dưới đầu kèo cột biên có vai đỡ bản đế như mẫu (cao 500, vát 45°).</summary>

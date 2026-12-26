@@ -67,7 +67,7 @@ async function chay() {
   const P = await chuanBi(C);
   window.phim = P; // để kiểm thử xem từng khung hình
   if (new URLSearchParams(location.search).has('dung')) return bao('Đã dựng xong cảnh.');
-  const bo = await taoBoMaHoa(C.rong, C.cao, FPS);
+  const bo = await taoBoMaHoa(C.rong, C.cao, FPS, P.N.L.dai / C.giay);
   const dau = performance.now();
   let cu = -1;
   for (let i = 0; i < P.soKhung; i++) {

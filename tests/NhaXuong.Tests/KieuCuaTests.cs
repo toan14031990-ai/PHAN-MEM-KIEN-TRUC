@@ -26,6 +26,68 @@ namespace NhaXuong.Tests
         private static CuaDinhVi Tim(MoHinhDaDung m, string khoa) => m.KienTruc.Cua.Single(c => c.Khoa == khoa);
         private static KhoiVe Khoi(MoHinhDaDung m, CuaDinhVi c) => ThuVienCua.MacDinh().TaoKhoi(m.KienTruc.ThongKeCua.Single(n => n.Cua.Contains(c)), 1000);
 
+        private static CongTrinh NhaThu(string tep) => tep == "" ? KeoCuaThangTests.Nha50x90() : DocGhiMoHinh.DocTep(System.IO.Path.Combine(TroGiup.ThuMucMau, tep)).CongTrinh!;
+
+        /// <summary>Mọi cửa bấm được: đổi cỡ thì mô hình ra đúng cỡ đó, không vướng gì, cửa khác giữ nguyên; không đổi được thì phương án y như cũ và có lý do.</summary>
+        [Theory]
+        [InlineData("")]
+        [InlineData("mau1_thep_1nhip_24x72.json")]
+        [InlineData("mau2_thep_2nhip_2x30x120.json")]
+        [InlineData("mau3_btct_18x54_van_phong.json")]
+        public void DoiKichThuoc_MoiCua_DungCoHoacGiuNguyen(string tep)
+        {
+            var goc = Dung(NhaThu(tep)); int duoc = 0;
+            foreach (var c in goc.KienTruc.Cua.Where(DoiCuaXuong.DoiCoDuoc).GroupBy(x => (x.Nguon, x.Rong, x.GianGoc != null)).SelectMany(g => g.Take(2)))
+                foreach (var (r, h) in c.LaCuaXe ? new[] { (3000.0, 3500.0), (4500.0, 4200.0), (9000.0, 4000.0) } : new[] { (800.0, 2000.0), (1000.0, 2200.0), (1600.0, 2400.0), (3000.0, 2600.0), (1000.0, 9000.0) })
+                {
+                    var ct = NhaThu(tep); string truoc = JsonTuyChon.Ghi(ct);
+                    var kq = DoiCuaXuong.DoiKichThuoc(ct, goc, c, r, h);
+                    string ten = $"{c.Khoa}{c.Nguon} {c.Rong}x{c.Cao} -> {r}x{h}: {kq.ThongDiep}";
+                    if (!kq.ThanhCong) { Assert.Equal(truoc, JsonTuyChon.Ghi(ct)); Assert.Contains("giữ như cũ", kq.ThongDiep); continue; }
+                    duoc++;
+                    var m = Dung(LuuMo(ct));
+                    var n = m.KienTruc.Cua.Single(x => c.Khoa != "" ? x.Khoa == c.Khoa : x.Nguon == c.Nguon);
+                    Assert.True(n.Rong == r && n.Cao == h, ten);
+                    Assert.True(m.KienTruc.ThongKeCua.Single(g => g.Cua.Contains(n)) is { } nh && nh.Rong == r && nh.Cao == h, ten);
+                    // Không vách ngang nào cắt qua lỗ cửa, không chồng cửa khác.
+                    double S(Diem2 p) => n.Tuong!.Ngang ? p.X : p.Y; double tuong = n.Tuong!.Ngang ? n.Tuong.Dau.Y : n.Tuong.Dau.X;
+                    foreach (var v in m.KienTruc.Tuong.Where(v => v.CoTang(n.Tang) && v.Ngang != n.Tuong.Ngang))
+                    {
+                        double p = v.Ngang ? v.Dau.Y : v.Dau.X, q0 = v.Ngang ? v.Dau.X : v.Dau.Y, q1 = v.Ngang ? v.Cuoi.X : v.Cuoi.Y;
+                        if (System.Math.Min(q0, q1) < tuong + 60 && System.Math.Max(q0, q1) > tuong - 60) Assert.True(System.Math.Abs(p - S(n.Tam)) >= n.Rong / 2 - 1, ten + " cắt vách " + v.Ma);
+                    }
+                    foreach (var x in m.KienTruc.Cua.Where(x => x != n && x.Tuong == n.Tuong && x.Tang == n.Tang && x.CaoDoBau < n.CaoDoBau + n.Cao - 1 && n.CaoDoBau < x.CaoDoBau + x.Cao - 1))
+                        Assert.True(System.Math.Abs(S(x.Tam) - S(n.Tam)) >= (x.Rong + n.Rong) / 2 - 1, ten + " chồng cửa " + x.Ma);
+                    foreach (var x in goc.KienTruc.Cua.Where(x => x.Khoa != "" && x.Khoa != c.Khoa))
+                        Assert.True(m.KienTruc.Cua.SingleOrDefault(y => y.Khoa == x.Khoa) is { } y && y.Rong == x.Rong && y.Cao == x.Cao, ten + " làm đổi cửa " + x.Khoa);
+                }
+            Assert.True(duoc > 0);
+        }
+
+        [Fact]
+        public void DoiKichThuoc_CuaCuon_ApCaNhom_RoiTraVe()
+        {
+            var ct = NhaThu("mau1_thep_1nhip_24x72.json"); var m = Dung(ct);
+            var c = m.KienTruc.Cua.First(x => x.GianGoc != null); int n = DoiCuaXuong.CungNhom(m, c).Count;
+            Assert.True(n > 1);
+            var kq = DoiCuaXuong.DoiKichThuoc(ct, m, c, 4000, 4500); Assert.True(kq.ThanhCong, kq.ThongDiep);
+            m = Dung(ct); var c2 = Tim(m, c.Khoa);
+            Assert.Single(m.KienTruc.Cua, x => x.GianGoc != null && x.Rong == 4000 && x.Cao == 4500);
+            kq = DoiCuaXuong.ChepKieuCaNhom(ct, m, c2); Assert.True(kq.ThanhCong, kq.ThongDiep);
+            m = Dung(ct); Assert.Equal(n, m.KienTruc.Cua.Count(x => x.GianGoc != null && x.Rong == 4000 && x.Cao == 4500));
+            Assert.True(DoiCuaXuong.BoKieu(ct, c2).ThanhCong);
+            Assert.Equal(c.Rong, Tim(Dung(ct), c.Khoa).Rong);
+        }
+
+        [Fact]
+        public void DoiKichThuoc_SoNgoaiGioiHan_KhongNhan()
+        {
+            var ct = KeoCuaThangTests.Nha50x90(); var m = Dung(ct); var c = m.KienTruc.Cua.First(x => x.SoThuTu != null);
+            foreach (var (r, h) in new[] { (100.0, 2200.0), (9000.0, 2200.0), (1000.0, 500.0), (double.NaN, 2200.0) })
+                Assert.False(DoiCuaXuong.DoiKichThuoc(ct, m, c, r, h).ThanhCong);
+            Assert.True(ct.KienTruc == null || ct.KienTruc.KieuCua.Count == 0);
+        }
+
         [Fact]
         public void MatBangVanPhong_BamDuocMoiCuaDi_VaDoiDuoc()
         {
