@@ -10,7 +10,10 @@ namespace NhaXuong.Core.QuyTac
     /// <summary>Sức chịu tải một cọc ép tính từ các lớp đất.</summary>
     public sealed class KetQuaCocDat
     {
+        public LoaiCoc Loai { get; set; }
+        /// <summary>Đường kính cọc tròn hoặc cạnh cọc vuông, mm.</summary>
         public double Canh { get; set; }
+        public string Ten => CocKhaiBao.TenDu(Loai, Canh);
         /// <summary>Chiều dài cọc kể cả đoạn ngàm vào đài, mm.</summary>
         public double ChieuDai { get; set; }
         /// <summary>Độ sâu mũi cọc từ miệng hố khoan, m.</summary>
@@ -22,12 +25,12 @@ namespace NhaXuong.Core.QuyTac
         public double SucKhangMui { get; set; }
         public double SucKhangThan { get; set; }
         public double CucHan => SucKhangMui + SucKhangThan;
-        /// <summary>Sức chịu tải thiết kế Rd = Rk / (γn·γk), kN.</summary>
+        /// <summary>Sức chịu tải thiết kế, kN: Rd = Rk / (γn·γk) theo đất; cọc ly tâm lấy thêm giới hạn theo vật liệu.</summary>
         public double SucChiuTai { get; set; }
         public List<string> DienGiai { get; } = new();
         /// <summary>Bảng, biểu đồ tiêu chuẩn đã dùng và mức đã đối chiếu với bản văn.</summary>
         public List<string> DoiChieu { get; } = new();
-        public CocKhaiBao KhaiBao(string nguon) => new() { Canh = Canh, ChieuDai = ChieuDai, SucChiuTai = SucChiuTai, CanCu = $"tính theo TCVN 10304:2025 từ các lớp đất ({nguon}); cần nén tĩnh kiểm tra" };
+        public CocKhaiBao KhaiBao(string nguon) => new() { Loai = Loai, Canh = Canh, ChieuDai = ChieuDai, SucChiuTai = SucChiuTai, CanCu = $"tính theo TCVN 10304:2025 từ các lớp đất ({nguon}); cần nén tĩnh kiểm tra" };
     }
 
     /// <summary>Kết luận về nền từ các lớp đất đã khai báo.</summary>
@@ -148,7 +151,7 @@ namespace NhaXuong.Core.QuyTac
 
         /// <summary>Tính nền. Trả null khi chưa có lớp đất hoặc số liệu còn lỗi (xem <see cref="KiemTra"/>).</summary>
         /// <param name="sauMacDinh">Chiều sâu đáy móng dùng khi người dùng không nhập, mm.</param>
-        public static KetQuaNenDat? Tinh(DiaChatKhaiBao? d, double sauMacDinh = 1500, double canhCoc = 300, LoaiMong loaiMong = LoaiMong.TuDong)
+        public static KetQuaNenDat? Tinh(DiaChatKhaiBao? d, double sauMacDinh = 1500, double canhCoc = 300, LoaiMong loaiMong = LoaiMong.TuDong, LoaiCoc loaiCoc = LoaiCoc.LyTam)
         {
             if (d?.Lop == null || d.Lop.Count == 0 || KiemTra(d).Count > 0) return null;
             var n = new NenDat(d);
@@ -189,11 +192,11 @@ namespace NhaXuong.Core.QuyTac
             if (thieuGamma.Count > 0) kq.CanhBao.Add($"Lớp {string.Join(", ", thieuGamma)} thiếu trọng lượng riêng: tạm lấy 18 kN/m³ (bùn 16).");
 
             // 3. Cọc
-            var (coc, viSao) = n.ChonCoc(z0, canhCoc);
+            var (coc, viSao) = n.ChonCoc(z0, loaiCoc == LoaiCoc.LyTam ? CocLyTam.Chon(canhCoc).D : canhCoc, loaiCoc);
             kq.Coc = coc;
             if (coc == null && (kq.NenDungCoc || loaiMong == LoaiMong.Coc)) kq.CanhBao.Add("Chưa tính được sức chịu tải cọc: " + viSao + " Cần nhập tay chiều dài và sức chịu tải cọc.");
             if (loaiMong is LoaiMong.Don or LoaiMong.Bang && kq.NenDungCoc) kq.CanhBao.Add($"Đang chọn móng nông nhưng {kq.LyDo}; nên dùng cọc hoặc xử lý nền.");
-            if (kq.LaMau) kq.CanhBao.Add("Đây là địa chất tham khảo của khu vực, không phải khảo sát tại công trình. Trước khi thiết kế thi công phải thay bằng báo cáo khảo sát tại công trình.");
+            if (kq.LaMau) kq.CanhBao.Add("Đây là địa chất tham khảo của khu vực, không phải khảo sát tại công trình. Trước khi thi công phải thay bằng báo cáo khảo sát tại công trình.");
             return kq;
         }
 
@@ -321,7 +324,7 @@ namespace NhaXuong.Core.QuyTac
             _ => (DoSetDung(l) < 0.5 ? 1.1 : 1, 1),
         };
 
-        private (KetQuaCocDat? Coc, string ViSao) ChonCoc(double z0, double canh)
+        private (KetQuaCocDat? Coc, string ViSao) ChonCoc(double z0, double canh, LoaiCoc loai)
         {
             double d = canh / 1000, ngam = Math.Max(1.5, 5 * d);
             string viSao = $"hố khoan sâu {S(Lop[Lop.Count - 1].Day)} m chưa gặp lớp đủ tốt để tựa mũi cọc (cát chặt vừa N ≥ 20, sét N ≥ 15).";
@@ -335,24 +338,25 @@ namespace NhaXuong.Core.QuyTac
                 if (mui > l.Day - 1 * d && l.Lop.Loai != LoaiDat.Da) continue; // lớp mỏng, mũi chọc thủng xuống dưới
                 if (Lop.Any(x => x.Dinh > mui - 1e-6 && x.Dinh < mui + 3 && LaYeu(x.Lop))) continue;
                 if (l.Lop.Loai == LoaiDat.Da) { viSao = "mũi cọc tựa vào đá, sức chịu tải theo vật liệu cọc hoặc cường độ đá do kỹ sư quyết định."; continue; }
-                var kq = TinhCoc(z0, mui, dai, d, i, out var thieu);
+                var kq = TinhCoc(z0, mui, dai, d, loai, i, out var thieu);
                 if (kq != null) return (kq, "");
                 viSao = thieu;
             }
             return (null, viSao);
         }
 
-        private KetQuaCocDat? TinhCoc(double z0, double mui, double dai, double d, int iMui, out string thieu)
+        private KetQuaCocDat? TinhCoc(double z0, double mui, double dai, double d, LoaiCoc loai, int iMui, out string thieu)
         {
             thieu = "";
-            double u = 4 * d, ab = d * d;
+            bool tron = loai == LoaiCoc.LyTam;
+            double u = tron ? Math.PI * d : 4 * d, ab = tron ? Math.PI * d * d / 4 : d * d; // cọc ly tâm: mũi bịt kín
             // Bỏ ma sát từ lớp yếu sâu nhất trở lên và trong đất lấp: đất yếu lún có thể kéo cọc xuống (ma sát âm).
             int iYeu = -1;
             for (int i = 0; i < iMui; i++) if (LaYeu(Lop[i].Lop) || Lop[i].Lop.Loai == LoaiDat.DatLap) iYeu = i;
             var than = Lop.Select((l, i) => (l, i)).Where(x => x.i > iYeu && x.i <= iMui).Select(x => (x.l, Tu: Math.Max(x.l.Dinh, z0), Den: Math.Min(x.l.Day, mui))).Where(x => x.Den > x.Tu + 1e-6).ToList();
             var dayMui = Lop[iMui].Lop;
             double moc = MocDoSau();
-            var kq = new KetQuaCocDat { Canh = d * 1000, ChieuDai = dai * 1000, SauMui = mui, LopMui = Ten(dayMui), MocTraBang = moc, PhuongPhap = "tra bảng theo độ sệt, loại cát (TCVN 10304:2025, 7.2.2.1)" };
+            var kq = new KetQuaCocDat { Loai = loai, Canh = d * 1000, ChieuDai = dai * 1000, SauMui = mui, LopMui = Ten(dayMui), MocTraBang = moc, PhuongPhap = "tra bảng theo độ sệt, loại cát (TCVN 10304:2025, 7.2.2.1)" };
             var cacLop = than.Select(x => x.l.Lop).Concat(new[] { dayMui }).Distinct().ToList();
             var hut = cacLop.FirstOrDefault(l => Cot(l) == null || LaCat(l.Loai) && DoChat(l) == null);
             if (hut != null) { thieu = $"{Ten(hut)} thiếu {(LaCat(hut.Loai) ? "độ chặt hoặc N (SPT)" : "độ sệt IL hoặc trạng thái (dẻo cứng, dẻo mềm…)")}."; return null; }
@@ -361,7 +365,7 @@ namespace NhaXuong.Core.QuyTac
             kq.DoiChieu.Add(DoiChieuCoc);
             if (cacLop.Any(l => l.N != null)) kq.DoiChieu.Add(DoiChieuSpt);
             kq.SucKhangMui = gMui * qb * ab;
-            kq.DienGiai.Add($"Cọc vuông {S(d * 1000, "0")}×{S(d * 1000, "0")} mm, dài {S(dai)} m, mũi sâu {S(mui)} m từ miệng hố khoan, trong {Ten(dayMui)}. Phương pháp: {kq.PhuongPhap}.");
+            kq.DienGiai.Add($"{char.ToUpper(kq.Ten[0])}{kq.Ten.Substring(1)}, dài {S(dai)} m, mũi sâu {S(mui)} m từ miệng hố khoan, trong {Ten(dayMui)}. Phương pháp: {kq.PhuongPhap}.");
             if (moc > 0) kq.DienGiai.Add($"Độ sâu tra bảng 2 và 3 tính từ mốc sâu {S(moc)} m dưới miệng hố khoan (mặt đất tự nhiên hoặc cao độ quy ước).");
             foreach (var l in cacLop.Where(l => LaDinh(l.Loai) && l.DoSet == null)) kq.DienGiai.Add($"Không có số IL của {Ten(l)}: lấy IL = {S(DoSetDung(l)!.Value)}, cận trên của trạng thái ghi trong mô tả.");
             kq.DienGiai.Add($"Mũi: qb = {S(qb, "0")} kPa, γR,R = {S(gMui)}; {S(gMui)} × {S(qb, "0")} × {S(ab, "0.####")} = {S(kq.SucKhangMui, "0")} kN");
@@ -379,6 +383,15 @@ namespace NhaXuong.Core.QuyTac
             if (iYeu >= 0) kq.DienGiai.Add($"Bỏ ma sát thân cọc từ mặt đất đến {S(Lop[iYeu].Day)} m (đất lấp, đất yếu). Chưa trừ ma sát âm; nếu tôn nền trên đất yếu thì kỹ sư phải kể thêm.");
             kq.SucChiuTai = Math.Floor(kq.CucHan / (GammaN * GammaK) / 10) * 10;
             kq.DienGiai.Add($"Rk = {S(kq.CucHan, "0")} kN; Rd = Rk/(γn·γk) = {S(kq.CucHan, "0")}/({S(GammaN)} × {S(GammaK)}) → lấy {S(kq.SucChiuTai, "0")} kN (công trình cấp C2; γk = 1,4 vì tra bảng)");
+            if (tron)
+            {
+                double a0 = CocLyTam.DienTich(d * 1000), ra = CocLyTam.SucChiuNen(d * 1000);
+                int doan = CocLyTam.SoDoan(d * 1000, dai * 1000);
+                kq.DienGiai.Add($"Theo vật liệu (TCVN 7888:2014, phụ lục B): thành dày {S(CocLyTam.Chon(d * 1000).Day)} mm, A0 = {S(a0, "0")} mm²; Ra = (σcu/{S(CocLyTam.HeSoAnToan)} − σce/4)·A0 = ({S(CocLyTam.SigmaCu)}/{S(CocLyTam.HeSoAnToan)} − {S(CocLyTam.SigmaCe)}/4)·A0 = {S(ra, "0")} kN {(ra >= kq.SucChiuTai ? "≥" : "<")} {S(kq.SucChiuTai, "0")} kN{(ra < kq.SucChiuTai ? ": vật liệu cọc quyết định" : "")}");
+                kq.SucChiuTai = Math.Min(kq.SucChiuTai, Math.Floor(ra / 10) * 10);
+                if (doan > 1) kq.DienGiai.Add($"Cọc ghép từ {doan} đoạn, mỗi đoạn không quá {S(CocLyTam.Chon(d * 1000).DoanDaiNhat / 1000)} m.");
+                kq.DoiChieu.Add(CocLyTam.DoiChieu);
+            }
             if (kq.SucChiuTai < 50) { thieu = "sức chịu tải tính ra quá nhỏ."; return null; }
             return kq;
         }

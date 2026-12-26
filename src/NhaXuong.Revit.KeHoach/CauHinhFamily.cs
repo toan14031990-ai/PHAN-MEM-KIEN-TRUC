@@ -82,7 +82,7 @@ namespace NhaXuong.Revit.KeHoach
     {
         public static DanhMucRevit DanhMuc(NhomFamily n) => n switch
         {
-            NhomFamily.CotThepI or NhomFamily.CotBtct => DanhMucRevit.CotKetCau,
+            NhomFamily.CotThepI or NhomFamily.CotBtct or NhomFamily.CocTron => DanhMucRevit.CotKetCau,
             NhomFamily.MongDon => DanhMucRevit.MongKetCau,
             NhomFamily.XiBet or NhomFamily.TieuNam or NhomFamily.Lavabo => DanhMucRevit.ThietBiVeSinh,
             NhomFamily.CuaSo or NhomFamily.Louver => DanhMucRevit.CuaSo,
@@ -97,7 +97,7 @@ namespace NhaXuong.Revit.KeHoach
             NhomFamily.CotBtct or NhomFamily.DamBtct => new[] { "b", "h" },
             NhomFamily.XaGoC or NhomFamily.XaGoZ => new[] { "h", "b", "t" },
             NhomFamily.ThanhTron => new[] { "d" },
-            NhomFamily.Ong => new[] { "d", "t" },
+            NhomFamily.Ong or NhomFamily.CocTron => new[] { "d", "t" },
             NhomFamily.ThepGoc => new[] { "h", "b", "t" },
             NhomFamily.MongDon => new[] { "rong", "dai", "day" },
             // Thiết bị vệ sinh: family thư viện không có kích thước tham số, dùng nguyên kích thước family.

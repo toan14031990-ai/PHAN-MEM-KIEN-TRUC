@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
@@ -100,12 +101,41 @@ namespace NhaXuong.Tests
         [Fact]
         public void Coc_TraBang2025_KhopTinhTay()
         {
-            var c = NenDat.Tinh(NenDatMau.DanhSach()[0].DiaChat)!.Coc!;
+            var c = NenDat.Tinh(NenDatMau.DanhSach()[0].DiaChat, loaiCoc: LoaiCoc.Vuong)!.Coc!;
             Assert.Equal(24500, c.ChieuDai, 3); Assert.Equal(25.9, c.SauMui, 6);
             Assert.Equal(1.1 * 3476 * 0.09, c.SucKhangMui, 3);
             Assert.InRange(c.SucKhangThan, 770, 795); // 334 + 311 + 136
             Assert.Equal(690, c.SucChiuTai);
             Assert.Contains("10304:2025", c.PhuongPhap);
+        }
+
+        /// <summary>Cùng nền, cọc ly tâm D300 mũi bịt kín: A = π·0,3²/4 = 0,0707 m², u = π·0,3 = 0,942 m; vật liệu theo TCVN 7888:2014.</summary>
+        [Fact]
+        public void Coc_LyTam_TheoDatVaVatLieu_KhopTinhTay()
+        {
+            var c = NenDat.Tinh(NenDatMau.DanhSach()[0].DiaChat)!.Coc!;
+            Assert.Equal(LoaiCoc.LyTam, c.Loai); Assert.Equal(24500, c.ChieuDai, 3);
+            Assert.Equal(1.1 * 3476 * Math.PI * 0.09 / 4, c.SucKhangMui, 1);
+            Assert.InRange(c.SucKhangThan, 770 * Math.PI / 4, 795 * Math.PI / 4); // chu vi π·d thay cho 4·d
+            Assert.Equal(540, c.SucChiuTai);
+            Assert.Equal(Math.PI / 4 * (300 * 300 - 180 * 180), CocLyTam.DienTich(300), 3);
+            Assert.InRange(CocLyTam.SucChiuNen(300), 859, 861); // (80/4 − 4/4)·45 239 mm²
+            Assert.Equal(2, CocLyTam.SoDoan(300, 24500));
+        }
+
+        [Theory]
+        [InlineData(0, "khu vực KCN Thuận Thành III")]
+        [InlineData(1, "khu vực KCN Yên Phong II-A")]
+        [InlineData(2, "khu vực KCN DEEP C, Đình Vũ")]
+        public void CanCuTinh_NeuRoNguonDiaChat(int mau, string ten)
+        {
+            var dc = NenDatMau.DanhSach()[mau].DiaChat;
+            var kc = new NhaXuong.Core.KetCau.MoHinhKetCau { Nen = NenDat.Tinh(dc), DaThietKe = new DaThietKeKhaiBao { Mong = true } };
+            Assert.StartsWith("Tính theo địa chất tham khảo " + ten, kc.CanCuTinh);
+            Assert.DoesNotContain("tham khảo", new NhaXuong.Core.KetCau.MoHinhKetCau { NhapSucChiuTai = true, DaThietKe = kc.DaThietKe }.CanCuTinh);
+            kc.Nen!.LaMau = false; Assert.Equal("Tính theo địa chất và thông số đã nhập", kc.CanCuTinh);
+            kc.Nen = null; Assert.Contains("chưa nhập địa chất", kc.CanCuTinh);
+            kc.DaThietKe = null; Assert.Contains("chưa chạy tính toán", kc.CanCuTinh);
         }
 
         [Fact]

@@ -125,8 +125,9 @@ namespace NhaXuong.DuToan.MoHinh.ThuyetMinh
         /// <summary>Lực ép lớn nhất mà cỡ máy trong tiến độ (lấy từ tên máy, vd "Máy ép cọc 150T") còn đáp ứng được theo hệ số 1,4.</summary>
         private static string CoMayEp(KetQuaTienDo td)
         {
-            var may = td.CongViec.First(v => v.Ma == "COC_EP").Ch.MayChinh?.Ten ?? "";
+            var may = td.CongViec.First(v => v.Ma is "COC_EP" or "COC_LT").Ch.MayChinh?.Ten ?? "";
             var so = System.Text.RegularExpressions.Regex.Match(may, @"(\d+)T\b");
+            if (may != "" && !so.Success) return $"{DauHoa(may)} trong tiến độ là loại máy theo định mức. Chọn cỡ máy theo lực ép lớn nhất do thiết kế ghi.";
             return so.Success ? $"{may} trong tiến độ là cỡ máy của định mức, chỉ dùng được khi lực ép lớn nhất không quá {S(double.Parse(so.Groups[1].Value) * 9.81 / 1.4, "0")} kN. Thiết kế yêu cầu lực ép lớn hơn thì phải đổi máy lớn hơn." : "";
         }
 
@@ -158,15 +159,17 @@ namespace NhaXuong.DuToan.MoHinh.ThuyetMinh
             if (CoCoc(m))
             {
                 double d = CoCocMm(m);
-                Phan("Ép cọc", new[] { "COC_EP" }, new[]
+                bool lt = LaCocLyTam(m);
+                int doan = lt ? NhaXuong.Core.QuyTac.CocLyTam.SoDoan(d, kc.CocDung.ChieuDai) : 0;
+                if (Co(td, "COC_EP", "COC_LT")) Phan("Ép cọc", new[] { "COC_EP", "COC_LT" }, new[]
                 {
                     $"Thử cọc trước: ép cọc thử tại vị trí thiết kế chỉ định, nén tĩnh theo TCVN 9393:2012. Kết quả đạt thì mới chốt chiều dài {TenCoc(m)} và cho sản xuất, ép đại trà.",
-                    "Nhận cọc tại công trường: kiểm tra chứng chỉ, kích thước, vết nứt, bản mã đầu cọc. Kê cọc đúng điểm kê, xếp chồng theo hướng dẫn của nhà sản xuất.",
+                    "Nhận cọc tại công trường: kiểm tra chứng chỉ, kích thước, " + (lt ? "chiều dày thành, " : "") + "vết nứt, " + (lt ? "mặt bích đầu cọc" : "bản mã đầu cọc") + ". Kê cọc đúng điểm kê, xếp chồng theo hướng dẫn của nhà sản xuất.",
                     "Chuẩn bị máy: sức ép của máy ít nhất 1,4 lần lực ép lớn nhất của thiết kế, đối trọng ít nhất 1,1 lần lực ép lớn nhất. Đồng hồ và kích có kiểm định còn hạn. Chạy thử máy ở 10 đến 15% tải trước khi ép.",
                     CoMayEp(td),
                     "Định vị tim cọc từ lưới trục, gửi mốc ra ngoài. Ép từ giữa ra ngoài hoặc từ phía gần công trình hiện hữu ra xa để giảm chèn đất.",
                     "Dựng đoạn mũi thẳng đứng theo hai phương. Tâm mũi cọc lệch vị trí không quá 10 mm. Lúc đầu ép chậm, không quá 1 cm/s.",
-                    "Nối đoạn: hai mặt bích sạch, trục hai đoạn thẳng nhau, giữ lực ép 10 đến 15% khi hàn. Hàn đủ chu vi, chờ mối hàn nguội rồi ép tiếp với tốc độ không quá 2 cm/s.",
+                    lt && doan < 2 ? "" : (doan > 1 ? $"Mỗi cọc ghép {doan} đoạn. " : "") + "Nối đoạn: hai mặt bích sạch, trục hai đoạn thẳng nhau, giữ lực ép 10 đến 15% khi hàn. Hàn đủ chu vi, chờ mối hàn nguội rồi ép tiếp với tốc độ không quá 2 cm/s.",
                     $"Dừng ép khi chiều dài cọc nằm trong khoảng thiết kế và lực ép cuối nằm giữa mức nhỏ nhất và lớn nhất, giữ trên đoạn cuối dài ít nhất 3 lần cạnh hoặc đường kính cọc ({S(3 * d)} mm) với tốc độ không quá 1 cm/s.",
                     "Gặp cọc nghiêng, nứt, lực tăng đột ngột hoặc xuống quá nhanh thì dừng ép, báo giám sát và thiết kế xử lý.",
                 }.Where(x => x != ""), new[]
@@ -176,12 +179,13 @@ namespace NhaXuong.DuToan.MoHinh.ThuyetMinh
                     "Sai lệch vị trí đầu cọc theo bảng dung sai của TCVN 9394:2012. Lập bản vẽ hoàn công cọc trước khi làm đài.",
                 });
             }
-            Phan("Đào đất, bê tông lót", new[] { "DAO", "DAUCOC", "LOT" }, new[]
+            Phan("Đào đất, bê tông lót", new[] { "DAO", "DAUCOC", "LONGCOC", "LOT" }, new[]
             {
                 "Đào máy tới gần đáy móng, phần đất cuối sửa thủ công để không phá lớp đất nền. " + (CoCoc(m) ? "Không để gầu chạm đầu cọc." : ""),
                 "Vách hố đào mở mái dốc theo loại đất. Đất đào để xa mép hố, không cho xe chạy sát mép.",
                 "Đặt rãnh gom và máy bơm ở góc hố, giữ đáy móng khô.",
-                Co(td, "DAUCOC") ? "Đập hoặc cắt đầu cọc đến cao độ thiết kế, giữ nguyên cốt thép neo vào đài." : "",
+                Co(td, "DAUCOC") ? LaCocLyTam(m) ? "Cắt đầu cọc bằng máy cắt đến cao độ thiết kế, không đập làm nứt thành cọc." : "Đập hoặc cắt đầu cọc đến cao độ thiết kế, giữ nguyên cốt thép neo vào đài." : "",
+                Co(td, "LONGCOC") ? "Vệ sinh lòng cọc, đặt tấm chặn và lồng thép neo vào đài, đổ bê tông lấp lòng đầu cọc rồi đầm chặt. Chiều sâu lấp và lồng thép theo bản vẽ kết cấu, kỹ sư xác nhận." : "",
                 "Nghiệm thu đáy móng rồi đổ bê tông lót ngay, tránh để nền ngấm nước mưa.",
             }.Where(x => x != ""), new[] { "Kích thước, cao độ đáy móng, loại đất thực tế so với khảo sát. Đất khác khảo sát thì báo thiết kế." });
             Phan("Móng, giằng móng", new[] { "MONG", "GIANG", "LAP" }, new[]
@@ -309,7 +313,7 @@ namespace NhaXuong.DuToan.MoHinh.ThuyetMinh
             t.Muc(2, "8.1. Nguy hiểm chính và biện pháp");
             var h = new List<string[]>();
             void N(bool co, string a, string b) { if (co) h.Add(new[] { a, b }); }
-            N(Co(td, "COC_EP"), "Lật máy ép, rơi cọc, đổ đối trọng", "Nền máy đứng được san phẳng, rải tấm thép. Xếp đối trọng cân hai bên. Không đứng dưới cọc đang cẩu");
+            N(Co(td, "COC_EP", "COC_LT"), "Lật máy ép, rơi cọc, đổ đối trọng", "Nền máy đứng được san phẳng, rải tấm thép. Xếp đối trọng cân hai bên. Không đứng dưới cọc đang cẩu");
             N(Co(td, "DAO"), "Sạt hố đào, ngã xuống hố", "Mái dốc hoặc chống vách, rào quanh hố, có thang lên xuống, không chất tải sát mép");
             N(Co(td, "LD_COT", "LD_KEO", "LD_DAM"), "Đổ cột, kèo khi lắp", "Néo tạm đủ hai phương, lắp khoang có giằng trước, không để kèo đứng một mình qua đêm khi chưa giằng");
             N(true, "Ngã cao", "Dây an toàn móc vào dây cứu sinh, lan can mép sàn và lỗ mở, lưới đỡ, giàn giáo có sàn thao tác kín");

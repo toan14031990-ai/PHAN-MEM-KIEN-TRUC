@@ -159,7 +159,7 @@ namespace NhaXuong.Structural.Btct
 
         private static void MucNenDat(TaiLieu t, Core.QuyTac.KetQuaNenDat n)
         {
-            if (n.LaMau) t.CanhBao("ĐỊA CHẤT THAM KHẢO CỦA KHU VỰC, không phải khảo sát tại công trình. Phải thay bằng báo cáo khảo sát địa chất tại công trình trước khi thiết kế thi công.");
+            if (n.LaMau) t.CanhBao("ĐỊA CHẤT THAM KHẢO CỦA KHU VỰC, không phải khảo sát tại công trình. Phải thay bằng báo cáo khảo sát tại công trình trước khi thi công.");
             t.Doan("Nguồn số liệu: " + n.Nguon + ".");
             string O(double? v, string f = "0.##") => v is double x ? Dd.S(x, f) : "–";
             t.Bang(new[] { "Lớp", "Tên, trạng thái", "Đáy lớp (m)", "N", "γ (kN/m³)", "e", "IL", "c (kPa)", "φ (độ)", "E0 (MPa)", "R0 (kPa)" },

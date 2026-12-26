@@ -1,12 +1,12 @@
 {
- "ghiChu": "Nền đất mẫu theo khu vực, dùng khi chưa có báo cáo khảo sát. Độ sâu mm, γ kN/m³, c kPa, φ độ, E0 MPa. Chỉ dùng thiết kế sơ bộ.",
+ "ghiChu": "Địa chất tham khảo theo khu vực, dùng khi chưa có báo cáo khảo sát. Độ sâu mm, γ kN/m³, c kPa, φ độ, E0 MPa. Phần trước dấu hai chấm của 'nguon' in lên hồ sơ. Thay bằng khảo sát tại công trình trước khi thi công.",
  "mau": [
   {
    "ma": "BN-THUAN-THANH",
    "ten": "Bắc Ninh: khu vực KCN Thuận Thành III",
    "ghiChu": "Chưa có số liệu công khai của đúng KCN Thuận Thành III. Lấy hố khoan HK02, lô CN4-1 KCN Thuận Thành I (cùng Thuận Thành), là hố có lớp đất yếu dày. Các hố HK01, HK03, HK05, HK10 cùng lô tốt hơn ở phần trên. Lớp cát số 6 tách làm hai theo số búa SPT.",
    "diaChat": {
-    "nguon": "nền mẫu Thuận Thành, Bắc Ninh: hố khoan HK02, lô CN4-1 KCN Thuận Thành I (ketcausoft.com/tracuu/diachat, tài liệu 745)",
+    "nguon": "địa chất tham khảo khu vực KCN Thuận Thành III, Bắc Ninh: hố khoan HK02, lô CN4-1 KCN Thuận Thành I (ketcausoft.com/tracuu/diachat, tài liệu 745)",
     "laMau": true,
     "mucNuocNgam": 1300,
     "lop": [
@@ -79,7 +79,7 @@
    "ten": "Bắc Ninh: khu vực KCN Yên Phong II-A",
    "ghiChu": "Chưa có số liệu công khai của đúng KCN Yên Phong II-A. Lấy hố khoan HK2 ở KCN Yên Phong mở rộng (cùng Yên Phong). Tài liệu không có SPT, trọng lượng riêng và mực nước ngầm nên sức chịu tải cọc tính theo độ sệt và loại cát.",
    "diaChat": {
-    "nguon": "nền mẫu Yên Phong, Bắc Ninh: hố khoan HK2, KCN Yên Phong mở rộng (ketcausoft.com/tracuu/diachat, tài liệu 395)",
+    "nguon": "địa chất tham khảo khu vực KCN Yên Phong II-A, Bắc Ninh: hố khoan HK2, KCN Yên Phong mở rộng (ketcausoft.com/tracuu/diachat, tài liệu 395)",
     "laMau": true,
     "lop": [
      {
@@ -147,7 +147,7 @@
    "ten": "Hải Phòng: khu vực KCN DEEP C, Đình Vũ",
    "ghiChu": "Ghép từ ba nguồn vì không có hố khoan công khai đủ số liệu. Độ sâu các lớp: Địa chất A Cao, KCN DEEP C. Chỉ tiêu lớp bùn: Pham và cộng sự, J. Eng. Technol. Sci. 54(5), 2022, khu công nghiệp Đình Vũ. SPT lớp bùn và lớp sét: Nguyễn Thị Bạch Dương, Tạp chí KH&CN Biển 17(4), 2017, Nam Đình Vũ (lấy trị nhỏ). Giả định: mực nước ngầm 1 m, hố khoan sâu 30 m. Có chỗ lớp bùn dày tới 22–32 m, cọc khi đó dài hơn nhiều.",
    "diaChat": {
-    "nguon": "nền mẫu Đình Vũ, Hải Phòng: ghép số liệu KCN DEEP C (acao.vn), Pham và cộng sự 2022, Nguyễn Thị Bạch Dương 2017",
+    "nguon": "địa chất tham khảo khu vực KCN DEEP C, Đình Vũ, Hải Phòng: ghép số liệu KCN DEEP C (acao.vn), Pham và cộng sự 2022, Nguyễn Thị Bạch Dương 2017",
     "laMau": true,
     "mucNuocNgam": 1000,
     "lop": [

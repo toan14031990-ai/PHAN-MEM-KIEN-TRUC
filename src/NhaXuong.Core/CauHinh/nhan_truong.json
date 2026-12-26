@@ -1694,13 +1694,23 @@
    "donVi": "",
    "goiY": "Trống: như móng khung"
   },
+  "ketCau.loaiCoc": {
+   "nhan": "Loại cọc",
+   "donVi": "",
+   "goiY": ""
+  },
+  "ketCau.canhCoc": {
+   "nhan": "Đường kính / cạnh cọc",
+   "donVi": "mm",
+   "goiY": "Trống: 300. Cọc ly tâm có D300, 350, 400, 500, 600. Phần mềm tự tính chiều dài, sức chịu tải"
+  },
   "ketCau.coc": {
-   "nhan": "Cọc",
+   "nhan": "Cọc nhập tay",
    "donVi": "",
    "goiY": ""
   },
   "ketCau.coc.canh": {
-   "nhan": "Cạnh cọc",
+   "nhan": "Đường kính / cạnh cọc",
    "donVi": "mm",
    "goiY": ""
   },
@@ -2523,6 +2533,8 @@
   "LoaiCua.Louver": "Louver (chớp thông gió)",
   "LoaiKhung.Btct": "Bê tông cốt thép",
   "LoaiKhung.ThepTienChe": "Thép tiền chế",
+  "LoaiCoc.LyTam": "Cọc tròn ly tâm",
+  "LoaiCoc.Vuong": "Cọc vuông BTCT",
   "LoaiMong.Bang": "Móng băng",
   "LoaiMong.Coc": "Móng cọc",
   "LoaiMong.Don": "Móng đơn",

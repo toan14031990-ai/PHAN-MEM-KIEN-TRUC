@@ -556,13 +556,18 @@ namespace NhaXuong.Drawing.HoSo
             foreach (var t in bo.To.Where(t => t.Loai == LoaiToHoSo.GhiChuChung)) t.Ten = _ch.GhiChuChung.TieuDe;
         }
 
+        /// <summary>Thay {can_cu_tinh}, {CAN_CU_TINH} (chữ hoa) trong cấu hình bằng căn cứ tính của mô hình.</summary>
+        public static string ChenCanCu(string s, MoHinhDaDung m) =>
+            s.Replace("{can_cu_tinh}", m.KetCau.CanCuTinh).Replace("{CAN_CU_TINH}", m.KetCau.CanCuTinh.ToUpper(CultureInfo.GetCultureInfo("vi-VN")));
+
         /// <summary>Dải cảnh báo: khung nét đậm, chữ đậm căn giữa, tự xuống dòng cho vừa ô.</summary>
         private void VeCanhBao(ToGiay g, Hop o, double co = 2.5)
         {
             g.HinhChuNhat("KT-KHUNG", o.XMin, o.YMin, o.Rong, o.Cao);
             g.HinhChuNhat("KT-KHUNGTEN", o.XMin + 0.8, o.YMin + 0.8, o.Rong - 1.6, o.Cao - 1.6);
-            var dong = ToGiay.NgatDong(_ch.CanhBao, o.Rong - 6, co, dam: true);
-            while (dong.Count * co * 1.5 > o.Cao - 2 && co > 2.0) { co -= 0.1; dong = ToGiay.NgatDong(_ch.CanhBao, o.Rong - 6, co, dam: true); }
+            string chu = ChenCanCu(_ch.CanhBao, _m);
+            var dong = ToGiay.NgatDong(chu, o.Rong - 6, co, dam: true);
+            while (dong.Count * co * 1.5 > o.Cao - 2 && co > 2.0) { co -= 0.1; dong = ToGiay.NgatDong(chu, o.Rong - 6, co, dam: true); }
             double y = o.Tam.Y + (dong.Count - 1) * co * 1.5 / 2;
             foreach (var d in dong) { g.Chu(d, o.Tam.X, y, co, CanLe.Giua, "NX_TIEUDE", VaiTroChu.TieuDe, "KT-KHUNGTEN"); y -= co * 1.5; }
         }

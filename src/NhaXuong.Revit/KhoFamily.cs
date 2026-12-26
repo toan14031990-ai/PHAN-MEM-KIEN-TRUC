@@ -80,7 +80,7 @@ namespace NhaXuong.Revit
         {
             var vl = f.StructuralMaterialType;
             if (vl == StructuralMaterialType.Undefined) return true;
-            bool btct = n is NhomFamily.CotBtct or NhomFamily.DamBtct or NhomFamily.MongDon;
+            bool btct = n is NhomFamily.CotBtct or NhomFamily.DamBtct or NhomFamily.MongDon or NhomFamily.CocTron;
             return btct ? vl == StructuralMaterialType.Concrete || vl == StructuralMaterialType.PrecastConcrete : vl == StructuralMaterialType.Steel;
         }
 

@@ -64,7 +64,7 @@ namespace NhaXuong.Drawing.BanVe.KetCau
                 foreach (var (cx, cy) in t.Coc)
                 {
                     double c = t.CanhCoc / 2;
-                    ChuNhat("KC-MONG-KHUAT", cx - c, cy - c, cx + c, cy + c);
+                    if (t.CocTron) { Tron("KC-MONG-KHUAT", cx, cy, c); Tron("KC-MONG-KHUAT", cx, cy, c - CocLyTam.Chon(t.CanhCoc).Day); } else ChuNhat("KC-MONG-KHUAT", cx - c, cy - c, cx + c, cy + c);
                     Duong(LopTim, cx - c - tl, cy, cx + c + tl, cy); Duong(LopTim, cx, cy - c - tl, cx, cy + c + tl);
                 }
                 var cc = t.ChanCot; var td = CotCua(t);
@@ -94,7 +94,7 @@ namespace NhaXuong.Drawing.BanVe.KetCau
                 else GhiChu($"Cổ móng {t.CoBx:0}x{t.CoBy:0}", tx + t.CoBx / 2, ty + t.CoBy * 0.4);
                 if (cc != null) GhiChu($"Bản đế {cc.BanDeX:0}x{cc.BanDeY:0}, {cc.SoBuLong}M{cc.DuongKinh:0}", tx + cc.BanDeX / 2, ty - cc.BanDeY * 0.3);
                 else GhiChu($"Cột {t.CotBx:0}x{t.CotBy:0}", tx + t.CotBx / 2, ty - t.CotBy * 0.25);
-                if (t.Coc.Count > 0) { var c = t.Coc.OrderByDescending(q => q.X).ThenByDescending(q => q.Y).First(); GhiChu($"{t.Coc.Count} cọc {t.CanhCoc:0}x{t.CanhCoc:0}", c.X + t.CanhCoc / 2, c.Y + t.CanhCoc / 4); }
+                if (t.Coc.Count > 0) { var c = t.Coc.OrderByDescending(q => q.X).ThenByDescending(q => q.Y).First(); GhiChu($"{t.Coc.Count} cọc {t.CoCoc}", c.X + t.CanhCoc / 2, c.Y + t.CanhCoc / 4); }
                 VeGhiChu(a + 10 * tl, hh.V0, hh.V1, RongGhiChu - 6);
 
                 // Kích thước: chuỗi trong là vị trí cổ móng, cọc; chuỗi ngoài là kích thước đế
@@ -125,7 +125,15 @@ namespace NhaXuong.Drawing.BanVe.KetCau
                 foreach (var y in t.Coc.Select(p => p.Y).Distinct())
                 {
                     double r = t.CanhCoc / 2, d0 = zd - lot - coc;
-                    BeTongCat(new[] { (y - r, d0), (y + r, d0), (y + r, zd + 100), (y - r, zd + 100) });
+                    if (t.CocTron)
+                    {
+                        // Cọc rỗng: cắt qua hai thành, lòng cọc lấp bê tông đoạn đầu
+                        double w = r - CocLyTam.Chon(t.CanhCoc).Day;
+                        BeTongCat(new[] { (y - r, d0), (y - w, d0), (y - w, zd + 100), (y - r, zd + 100) });
+                        BeTongCat(new[] { (y + w, d0), (y + r, d0), (y + r, zd + 100), (y + w, zd + 100) });
+                        foreach (var x in new[] { -w, w }) Duong("KC-COC", y + x, d0, y + x, zd + 100);
+                    }
+                    else BeTongCat(new[] { (y - r, d0), (y + r, d0), (y + r, zd + 100), (y - r, zd + 100) });
                     Da("KC-COC", new[] { (y - r, d0), (y - r, zd + 100), (y + r, zd + 100), (y + r, d0) }, false); NetCat(y - r, y + r, d0);
                 }
                 // Đế và cổ móng đổ liền khối cùng ký hiệu bê tông
@@ -177,7 +185,7 @@ namespace NhaXuong.Drawing.BanVe.KetCau
                     GhiChu($"Cột {t.CotBx:0}x{t.CotBy:0}", cy0 + r, zTop - 150);
                 }
                 GhiChu($"Bê tông lót B7,5 dày {lot:0}", b + 100, zd - lot / 2);
-                if (t.Coc.Count > 0) GhiChu($"Cọc BTCT {t.CanhCoc:0}x{t.CanhCoc:0}, L={t.DaiCoc / 1000:0.#} m, ngàm vào đài 100", t.Coc.Max(p => p.Y) + t.CanhCoc / 2, zd - lot - coc * 0.2);
+                if (t.Coc.Count > 0) GhiChu($"{t.TenCoc}, L={t.DaiCoc / 1000:0.#} m, ngàm vào đài 100", t.Coc.Max(p => p.Y) + t.CanhCoc / 2, zd - lot - coc * 0.2);
                 GhiChuPhai();
                 KtDuoi(t.Coc.Count > 0 ? new[] { -b, b }.Concat(t.Coc.Select(p => p.Y)) : new[] { -b, c0, c1, b }); KtDuoi(new[] { -b, b }, 1);
                 KtTrai(new[] { zd - lot, zd, zh, coTop });

@@ -359,7 +359,7 @@ namespace NhaXuong.Core.KetCau
                 t.CotTren = mau.Cot.Select(c => (Math.Round(c.X - mau.X), Math.Round(c.Y - mau.Y))).ToList();
                 if (t.Loai == LoaiMongDinhVi.Coc)
                 {
-                    t.CanhCoc = coc.Canh; t.DaiCoc = coc.ChieuDai;
+                    t.CocTron = coc.Tron; t.CanhCoc = coc.Canh; t.DaiCoc = coc.ChieuDai;
                     int so = l.Max(y => y.SoCoc);
                     var (bx, by, ds2) = BoTriCoc(so, coc.Canh, t.CotTren);
                     t.Bx = Math.Max(Math.Max(t.Bx, bx), Tron(t.CoBx + 200, 50)); t.By = Math.Max(Math.Max(t.By, by), Tron(t.CoBy + 200, 50)); t.Coc = ds2; t.H = Math.Max(t.H, qm.DaiCocCao);
@@ -430,7 +430,7 @@ namespace NhaXuong.Core.KetCau
                 {
                     int nGhep = m.SoCoc.Value * t.CotTren.Count;
                     var (bx2, by2, dsCoc2) = BoTriCoc(nGhep, coc.Canh, t.CotTren);
-                    t.CanhCoc = coc.Canh; t.DaiCoc = coc.ChieuDai; t.Coc = dsCoc2;
+                    t.CocTron = coc.Tron; t.CanhCoc = coc.Canh; t.DaiCoc = coc.ChieuDai; t.Coc = dsCoc2;
                     t.Bx = Math.Max(t.Bx, bx2); t.By = Math.Max(t.By, by2);
                     if (m.H > 0) t.H = Math.Max(t.H, m.H.Value);
                     t.CanCu = $"đài ghép {t.CotTren.Count} cột: {m.SoCoc} cọc/cột theo thiết kế (ketCau.mong[{i}]) × {t.CotTren.Count} = {nGhep} cọc{(dsCoc2.Count != nGhep ? $", xếp hàng đều thành {dsCoc2.Count} cọc" : "")} – kỹ sư kiểm tra đài ghép";
@@ -457,7 +457,7 @@ namespace NhaXuong.Core.KetCau
             if (m.CoBy > 0) t.CoBy = m.CoBy.Value;
             if (t.Loai == LoaiMongDinhVi.Coc && m.SoCoc > 0)
             {
-                t.CanhCoc = coc.Canh; t.DaiCoc = coc.ChieuDai;
+                t.CocTron = coc.Tron; t.CanhCoc = coc.Canh; t.DaiCoc = coc.ChieuDai;
                 var (bx, by, dsCoc) = BoTriCoc(m.SoCoc.Value, coc.Canh, t.CotTren);
                 t.Coc = LuoiCocTheoDai(m.SoCoc.Value, m.Bx ?? 0, m.By ?? 0, coc.Canh) ?? dsCoc;
                 if (!(m.Bx > 0)) t.Bx = Math.Max(t.Bx, bx);
@@ -506,7 +506,7 @@ namespace NhaXuong.Core.KetCau
             y.SoCoc = Math.Max(min, n);
             var (bx, by, _) = BoTriCoc(y.SoCoc, coc.Canh, new List<(double, double)> { (0, 0) });
             y.Loai = LoaiMongDinhVi.Coc; y.Bx = bx; y.By = by; y.H = qm.DaiCocCao;
-            y.CanCu += $"; cọc {coc.Canh:0}x{coc.Canh:0} dài {So(coc.ChieuDai / 1000, "0.#")} m, [P] = {So(coc.SucChiuTai, "0")} kN: n = 1,2N/[P]{(y.M > 0 ? " + M/(s·[P])" : "")} = {n} → {y.SoCoc} cọc";
+            y.CanCu += $"; {CocKhaiBao.TenDu(coc.Loai, coc.Canh)} dài {So(coc.ChieuDai / 1000, "0.#")} m, [P] = {So(coc.SucChiuTai, "0")} kN: n = 1,2N/[P]{(y.M > 0 ? " + M/(s·[P])" : "")} = {n} → {y.SoCoc} cọc";
         }
 
         /// <summary>Lưới cọc đúng như bộ tính móng đã chọn: suy số hàng, số cột từ kích thước đài đã thiết kế; null nếu không khớp số cọc.</summary>

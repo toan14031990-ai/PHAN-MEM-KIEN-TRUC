@@ -100,8 +100,9 @@ namespace NhaXuong.Core.ThuyetMinh
         public static bool CoCoc(MoHinhDaDung m) => m.KetCau.LoaiMong.Any(l => l.Loai == LoaiMongDinhVi.Coc);
         public static int SoCoc(MoHinhDaDung m) => m.KetCau.LoaiMong.Where(l => l.Loai == LoaiMongDinhVi.Coc).Sum(l => l.Coc.Count * l.SoLuong);
         /// <summary>Mô hình đang tính cọc vuông đặc hay cọc tròn ly tâm.</summary>
-        public static bool LaCocLyTam(MoHinhDaDung m) => false;
-        public static string TenCoc(MoHinhDaDung m) => $"cọc bê tông cốt thép vuông {S(m.KetCau.CocDung.Canh)}×{S(m.KetCau.CocDung.Canh)}";
+        public static bool LaCocLyTam(MoHinhDaDung m) => m.KetCau.CocDung.Tron;
+        public static string TenCoc(MoHinhDaDung m) => m.KetCau.CocDung.Tron
+            ? $"cọc tròn ly tâm PHC D{S(m.KetCau.CocDung.Canh)}, thành dày {S(CocLyTam.Chon(m.KetCau.CocDung.Canh).Day)} mm" : $"cọc bê tông cốt thép vuông {S(m.KetCau.CocDung.Canh)}×{S(m.KetCau.CocDung.Canh)}";
         /// <summary>Cạnh hoặc đường kính ngoài của cọc, mm.</summary>
         public static double CoCocMm(MoHinhDaDung m) => m.KetCau.CocDung.Canh;
 
@@ -111,8 +112,9 @@ namespace NhaXuong.Core.ThuyetMinh
             if (m.KetCau.Nen is { } n) return n.LaMau
                 ? $"Tính theo địa chất và thông số đã nhập. Địa chất lấy từ số liệu tham khảo có sẵn trong phần mềm ({n.Nguon}), phải thay bằng báo cáo khảo sát tại công trình trước khi thi công"
                 : $"Tính theo địa chất và thông số đã nhập. Địa chất: {n.Nguon}";
-            string nen = m.CongTrinh.KetCau?.DiaChat?.SucChiuTai is double r ? $"sức chịu tải nền nhập tay R = {S(r, "0")} kPa" : $"sức chịu tải nền lấy giá trị mặc định R = {S(m.KetCau.SucChiuTai, "0")} kPa";
-            return $"Tính theo thông số đã nhập. Chưa có số liệu địa chất, {nen}";
+            return m.CongTrinh.KetCau?.DiaChat?.SucChiuTai is double r
+                ? $"Tính theo địa chất và thông số đã nhập. Sức chịu tải nền nhập tay R = {S(r, "0")} kPa, chưa có bảng lớp đất"
+                : $"Tính theo thông số đã nhập, chưa nhập địa chất. Sức chịu tải nền lấy giá trị mặc định R = {S(m.KetCau.SucChiuTai, "0")} kPa";
         }
 
         public static TaiLieu Bia(string tieuDe, MoHinhDaDung m, string ngay, string phan, string ghiChuDau, params string[] ky)

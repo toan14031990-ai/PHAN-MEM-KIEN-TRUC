@@ -230,7 +230,7 @@ namespace NhaXuong.Structural.HoSo
                 TieuDe = "THUYẾT MINH KẾT CẤU",
                 PhuDe = $"{tt.Ten} – {tt.HangMuc}",
                 ChanTrang = $"{tt.Ten} – Thuyết minh kết cấu – kỹ sư có chứng chỉ kiểm tra và ký",
-                CanhBaoDau = TmChung.NguonTinh(m) + ". " + TaiLieu.CanhBaoMacDinh,
+                CanhBaoDau = m.KetCau.CanCuTinh.ToUpper(new System.Globalization.CultureInfo("vi-VN")) + ". " + TaiLieu.CanhBaoMacDinh,
                 Bia = new List<(string, string)>
                 {
                     ("CÔNG TRÌNH:", tt.Ten), ("HẠNG MỤC:", tt.HangMuc), ("ĐỊA ĐIỂM:", tt.DiaDiem.Ten), ("CHỦ ĐẦU TƯ:", tt.ChuDauTu),
@@ -293,7 +293,7 @@ namespace NhaXuong.Structural.HoSo
                 ? "Với tải trọng, sơ đồ tính và giả thiết đã nêu, mọi cấu kiện đã tính (khung, cấu kiện phụ, BTCT, móng) thoả các điều kiện bền, ổn định, biến dạng theo tiêu chuẩn áp dụng; hệ số sử dụng ghi trong bảng tổng hợp."
                 : "CÒN cấu kiện KHÔNG ĐẠT (tô đỏ trong bảng tổng hợp) – kỹ sư điều chỉnh tiết diện / giải pháp trước khi dùng.");
             t.Doan("Phạm vi CHƯA tính trong tập này: liên kết khung chính gồm kèo, cột, giằng (bu lông, hàn, bản mã), mỏi dầm cầu trục, động đất, P-Δ, móng băng văn phòng, vai cột BTCT (xem hạn chế từng phần).");
-            t.CanhBao(TmChung.NguonTinh(m) + ". " + TaiLieu.CanhBaoMacDinh);
+            t.CanhBao(m.KetCau.CanCuTinh.ToUpper(new System.Globalization.CultureInfo("vi-VN")) + ". " + TaiLieu.CanhBaoMacDinh);
             return t;
         }
 
@@ -303,7 +303,7 @@ namespace NhaXuong.Structural.HoSo
             string moTa = string.IsNullOrWhiteSpace(dc?.MoTa) ? "" : "; " + dc!.MoTa;
             if (dc?.SucChiuTai is double r) return $"R = {S(r, "0")} kPa tại đáy móng (người dùng nhập){moTa}";
             if (b.Nen is not { } n) return "R GIẢ ĐỊNH theo cấu hình – cần báo cáo khảo sát địa chất";
-            string nguon = $"theo {n.Nguon}{(n.LaMau ? " (địa chất tham khảo của khu vực, thay bằng khảo sát tại công trình)" : "")}{moTa}";
+            string nguon = $"theo {n.Nguon}{(n.LaMau ? " (thay bằng khảo sát tại công trình trước khi thi công)" : "")}{moTa}";
             if (n.NenDungCoc) return $"Nền yếu, dùng móng cọc: {n.LyDo}; {nguon}";
             return n.R is double rn ? $"R = {S(rn, "0")} kPa tại đáy móng sâu {S(n.SauDayMong)} m; {nguon}" : "R GIẢ ĐỊNH theo cấu hình: số liệu lớp đất chưa đủ để tính; " + nguon;
         }

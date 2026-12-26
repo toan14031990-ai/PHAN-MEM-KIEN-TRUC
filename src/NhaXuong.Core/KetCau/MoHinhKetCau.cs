@@ -127,7 +127,13 @@ namespace NhaXuong.Core.KetCau
         /// <summary>Cột trên móng: tiết diện theo X, Y (để vẽ cổ móng, cột).</summary>
         public double CotBx { get; set; }
         public double CotBy { get; set; }
+        /// <summary>Cọc tròn ly tâm; ngược lại là cọc vuông.</summary>
+        public bool CocTron { get; set; }
+        /// <summary>Đường kính cọc tròn hoặc cạnh cọc vuông, mm.</summary>
         public double CanhCoc { get; set; }
+        /// <summary>"D300" hoặc "300x300".</summary>
+        public string CoCoc => CocTron ? $"D{CanhCoc:0}" : $"{CanhCoc:0}x{CanhCoc:0}";
+        public string TenCoc => (CocTron ? "Cọc ly tâm " : "Cọc BTCT ") + CoCoc;
         public double DaiCoc { get; set; }
         /// <summary>Lưới thép đáy theo X, Y: đường kính, bước.</summary>
         public (double Phi, double Buoc) ThepX { get; set; }
@@ -321,6 +327,13 @@ namespace NhaXuong.Core.KetCau
         public string CanCuSucChiuTai { get; set; } = "";
         /// <summary>Kết quả tính nền từ các lớp đất khảo sát (ketCau.diaChat.lop); null khi chưa có lớp đất.</summary>
         public QuyTac.KetQuaNenDat? Nen { get; set; }
+        /// <summary>Người dùng nhập thẳng sức chịu tải nền R (không qua các lớp đất).</summary>
+        public bool NhapSucChiuTai { get; set; }
+        /// <summary>Căn cứ của kết quả tính, in trên hồ sơ: địa chất và thông số đã nhập; nền tham khảo của khu vực thì nêu rõ khu vực.</summary>
+        public string CanCuTinh => !TietDienDaTinh && !MongDaTinh ? "Kích thước lấy theo thông số đã nhập, chưa chạy tính toán"
+            : Nen is { LaMau: true } ? $"Tính theo {Nen.Nguon.Split(':')[0].Trim()} và thông số đã nhập"
+            : Nen != null || NhapSucChiuTai ? "Tính theo địa chất và thông số đã nhập"
+            : "Tính theo thông số đã nhập, chưa nhập địa chất";
         /// <summary>Cọc dùng cho mọi đài: người dùng nhập, tính từ các lớp đất, hoặc giả định theo cấu hình.</summary>
         public MoHinh.CocKhaiBao CocDung { get; set; } = new();
         /// <summary>Cọc lấy từ kết quả tính nền, không phải người dùng nhập hay giả định.</summary>
@@ -332,7 +345,7 @@ namespace NhaXuong.Core.KetCau
             {
                 string So(double v, string f) => v.ToString(f, System.Globalization.CultureInfo.InvariantCulture).Replace('.', ',');
                 if (LoaiMong.Count == 0 || LoaiMong.Any(t => t.Loai != LoaiMongDinhVi.Coc)) return $"R = {So(SucChiuTai, "0")} kPa ({CanCuSucChiuTai})";
-                return $"móng cọc {CocDung.Canh:0}×{CocDung.Canh:0} dài {So(CocDung.ChieuDai / 1000, "0.#")} m, [P] = {So(CocDung.SucChiuTai, "0")} kN {(TinhTheoDat ? $"tính theo các lớp đất (TCVN 10304:2025){(Nen!.LaMau ? " của NỀN ĐẤT MẪU, chỉ thiết kế sơ bộ, phải thay bằng khảo sát thật" : "")}, nén tĩnh kiểm tra, xem thuyết minh" : "(" + (string.IsNullOrWhiteSpace(CocDung.CanCu) ? "người dùng nhập" : CocDung.CanCu) + ")")}";
+                return $"móng {CocKhaiBao.TenDu(CocDung.Loai, CocDung.Canh)} dài {So(CocDung.ChieuDai / 1000, "0.#")} m, [P] = {So(CocDung.SucChiuTai, "0")} kN {(TinhTheoDat ? $"tính theo các lớp đất (TCVN 10304:2025){(Nen!.LaMau ? $" của {Nen.Nguon.Split(':')[0].Trim()}, thay bằng khảo sát tại công trình trước khi thi công" : "")}, nén tĩnh kiểm tra, xem thuyết minh" : "(" + (string.IsNullOrWhiteSpace(CocDung.CanCu) ? "người dùng nhập" : CocDung.CanCu) + ")")}";
             }
         }
 
@@ -424,7 +437,7 @@ namespace NhaXuong.Core.KetCau
         public bool MongDaTinh => DaThietKe?.Mong == true || (LoaiMong.Count > 0 && LoaiMong.Where(m => m.Loai != LoaiMongDinhVi.Bang).All(m => m.DaThietKe));
         /// <summary>Câu ghi nguồn tiết diện trên bản vẽ.</summary>
         public string GhiChuNguonTietDien => TietDienDaTinh
-            ? $"Tiết diện theo kết quả tính toán ({(VatLieuKhung == VatLieuKc.Thep ? "TCVN 5575:2024" : "TCVN 5574:2018")}){(string.IsNullOrWhiteSpace(DaThietKe!.ThuyetMinh) ? "" : ", xem " + DaThietKe.ThuyetMinh)}. Thiết kế sơ bộ do phần mềm hỗ trợ: kỹ sư có chứng chỉ kiểm tra và ký."
+            ? $"Tiết diện theo kết quả tính toán ({(VatLieuKhung == VatLieuKc.Thep ? "TCVN 5575:2024" : "TCVN 5574:2018")}){(string.IsNullOrWhiteSpace(DaThietKe!.ThuyetMinh) ? "" : ", xem " + DaThietKe.ThuyetMinh)}. {CanCuTinh}; kỹ sư có chứng chỉ kiểm tra và ký."
             : "Tiết diện là SƠ BỘ (người dùng nhập hoặc kinh nghiệm); chạy thiết kế (nhaxuong hosokc) để thay bằng tiết diện tính toán.";
         public List<ThanhThep> ThongKeCotThep { get; set; } = new();
         public List<DongThepHinh> ThongKeThepHinh { get; set; } = new();

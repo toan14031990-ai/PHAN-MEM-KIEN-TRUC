@@ -5,6 +5,9 @@ namespace NhaXuong.Core.MoHinh
     /// <summary>Loại móng. TuDong: móng đơn nếu sức chịu tải nền đủ, cọc nếu nền yếu (R nhỏ hơn ngưỡng cấu hình) hoặc móng đơn quá lớn.</summary>
     public enum LoaiMong { TuDong, Don, Bang, Coc }
 
+    /// <summary>Loại cọc ép: cọc tròn bê tông ly tâm ứng suất trước (PHC) hoặc cọc vuông BTCT.</summary>
+    public enum LoaiCoc { LyTam, Vuong }
+
     /// <summary>Liên kết chân cột khung. TuDong: thép có cầu trục → ngàm, không cầu trục → khớp; BTCT → ngàm.</summary>
     public enum LienKetChanCot { TuDong, Ngam, Khop }
 
@@ -19,6 +22,10 @@ namespace NhaXuong.Core.MoHinh
         public LoaiMong LoaiMong { get; set; } = LoaiMong.TuDong;
         /// <summary>Móng cột khối văn phòng; bỏ trống thì như móng khung.</summary>
         public LoaiMong? LoaiMongVanPhong { get; set; }
+        public LoaiCoc LoaiCoc { get; set; } = LoaiCoc.LyTam;
+        /// <summary>Đường kính cọc tròn hoặc cạnh cọc vuông, mm; bỏ trống lấy cấu hình. Chiều dài và sức chịu tải do phần mềm tính.</summary>
+        public double? CanhCoc { get; set; }
+        /// <summary>Chiều dài, sức chịu tải cọc nhập tay; có mục này thì phần mềm không tự tính cọc.</summary>
         public CocKhaiBao? Coc { get; set; }
         /// <summary>Cao độ mặt cổ móng (đáy bản đế cột thép / chân cột BTCT), mm. Bỏ trống lấy cấu hình.</summary>
         public double? CaoDoMatMong { get; set; }
@@ -176,7 +183,18 @@ namespace NhaXuong.Core.MoHinh
 
     public sealed class CocKhaiBao
     {
-        /// <summary>Cạnh cọc vuông BTCT, mm.</summary>
+        /// <summary>Loại cọc, lấy từ ketCau.loaiCoc.</summary>
+        [System.Text.Json.Serialization.JsonIgnore]
+        public LoaiCoc Loai { get; set; } = LoaiCoc.LyTam;
+        [System.Text.Json.Serialization.JsonIgnore]
+        public bool Tron => Loai == LoaiCoc.LyTam;
+        /// <summary>"D300" hoặc "300×300".</summary>
+        [System.Text.Json.Serialization.JsonIgnore]
+        public string TenTietDien => TenCo(Loai, Canh);
+        public static string TenCo(LoaiCoc loai, double canh) => loai == LoaiCoc.LyTam ? $"D{canh:0}" : $"{canh:0}×{canh:0}";
+        /// <summary>"cọc ly tâm D300" hoặc "cọc vuông 300×300".</summary>
+        public static string TenDu(LoaiCoc loai, double canh) => (loai == LoaiCoc.LyTam ? "cọc ly tâm " : "cọc vuông ") + TenCo(loai, canh);
+        /// <summary>Đường kính cọc tròn hoặc cạnh cọc vuông, mm.</summary>
         public double Canh { get; set; } = 300;
         public double ChieuDai { get; set; } = 18000;
         /// <summary>Sức chịu tải cho phép của một cọc, kN.</summary>

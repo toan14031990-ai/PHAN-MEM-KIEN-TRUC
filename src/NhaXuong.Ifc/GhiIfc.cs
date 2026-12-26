@@ -160,7 +160,7 @@ namespace NhaXuong.Ifc
                 _axis = _w.Them("IFCGEOMETRICREPRESENTATIONSUBCONTEXT", "Axis", "Model", Tho.Sao, Tho.Sao, Tho.Sao, Tho.Sao, ctx, null, new E("GRAPH_VIEW"), null);
                 _foot = _w.Them("IFCGEOMETRICREPRESENTATIONSUBCONTEXT", "FootPrint", "Model", Tho.Sao, Tho.Sao, Tho.Sao, Tho.Sao, ctx, null, new E("MODEL_VIEW"), null);
 
-                string moTa = "THIẾT KẾ SƠ BỘ DO PHẦN MỀM HỖ TRỢ – KỸ SƯ CÓ CHỨNG CHỈ HÀNH NGHỀ KIỂM TRA VÀ KÝ. " + _m.NguonTietDien;
+                string moTa = _m.NguonTietDien + " KỸ SƯ CÓ CHỨNG CHỈ HÀNH NGHỀ KIỂM TRA VÀ KÝ.";
                 var project = _w.Them("IFCPROJECT", Gid("PROJECT"), _oh, _m.TenCongTrinh, moTa, null, _m.HangMuc, string.IsNullOrWhiteSpace(_m.MaHoSo) ? null : _m.MaHoSo, new[] { ctx }, units);
                 var datSite = Dat(null, Truc3(new Diem3(0, 0, 0)));
                 var site = _w.Them("IFCSITE", Gid("SITE"), _oh, string.IsNullOrWhiteSpace(_m.DiaDiem) ? "Khu đất" : _m.DiaDiem, null, null, datSite, null, null, new E("ELEMENT"), null, null, _m.CotNen * 1000, null, null);
@@ -354,6 +354,9 @@ namespace NhaXuong.Ifc
                 if (lo == null || lo.Count == 0) return _w.Them("IFCARBITRARYCLOSEDPROFILEDEF", new E("AREA"), null, Vong(diem));
                 return _w.Them("IFCARBITRARYPROFILEDEFWITHVOIDS", new E("AREA"), null, Vong(diem), lo.Select(Vong).ToList());
             }
+
+            private R ProfileOng(double r, double t) =>
+                _w.Them("IFCCIRCLEHOLLOWPROFILEDEF", new E("AREA"), null, _w.Them("IFCAXIS2PLACEMENT2D", Diem(0, 0), null), r, t);
 
             private R ProfileChuNhat(double rong, double cao, double cx, double cy) =>
                 _w.Them("IFCRECTANGLEPROFILEDEF", new E("AREA"), null, _w.Them("IFCAXIS2PLACEMENT2D", Diem(cx, cy), null), rong, cao);
@@ -617,10 +620,10 @@ namespace NhaXuong.Ifc
                 var (_, dat0, z0) = TangCua(c.Tang);
                 var dat = Dat(dat0, Truc3(new Diem3(c.X, c.Y, c.ZMui - z0)));
                 double L = c.ZDinh - c.ZMui;
-                var khoi = Ep(ProfileChuNhat(c.Canh, c.Canh, 0, 0), Truc3(new Diem3(0, 0, 0)), Diem3.TrucZ, L);
+                var khoi = Ep(c.Tron ? ProfileOng(c.Canh / 2, c.DayThanh) : ProfileChuNhat(c.Canh, c.Canh, 0, 0), Truc3(new Diem3(0, 0, 0)), Diem3.TrucZ, L);
                 var e = PhanTu(c, dat, HinhDang(c, new[] { khoi }, "SweptSolid"), new E(KieuIfc(c)), null);
-                ThuocTinh(e, c, $"{c.Canh:0}x{c.Canh:0}", null);
-                KhoiLuong(e, c, dai: L, theTich: c.Canh * c.Canh * L / 1e9);
+                ThuocTinh(e, c, c.CoCoc, null);
+                KhoiLuong(e, c, dai: L, theTich: c.DienTich * L / 1e9);
             }
         }
     }

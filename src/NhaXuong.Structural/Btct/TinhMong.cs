@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using NhaXuong.Core.QuyTac;
 
 namespace NhaXuong.Structural.Btct
 {
@@ -306,9 +307,9 @@ namespace NhaXuong.Structural.Btct
             var tt = BaoLoi(v.TinhToan);
             double d = coc.Canh / 1000, sC = coc.KhoangCachMin * d, e = coc.TamCocDenMepDai * d;
             var btCoc = ch.LayBeTong(coc.CapBeTong); var thCoc = ch.LayThep(coc.Thep);
-            double pvl = (btCoc.Rb * d * d * 1e6 + thCoc.Rsc * coc.SoThanh * TinhTietDien.DienTich(coc.Phi)) / 1000;
+            double pvl = coc.Tron ? CocLyTam.SucChiuNen(coc.Canh) : (btCoc.Rb * d * d * 1e6 + thCoc.Rsc * coc.SoThanh * TinhTietDien.DienTich(coc.Phi)) / 1000;
             double rcd = Math.Min(coc.SucChiuTai, pvl);
-            double rtd = Math.Min(coc.TyLeSucKhangNho * coc.SucChiuTai, thCoc.Rs * coc.SoThanh * TinhTietDien.DienTich(coc.Phi) / 1000);
+            double rtd = Math.Min(coc.TyLeSucKhangNho * coc.SucChiuTai, coc.Tron ? CocLyTam.SucChiuKeo(coc.Canh) : thCoc.Rs * coc.SoThanh * TinhTietDien.DienTich(coc.Phi) / 1000);
             double nMax = tt.Max(t => t.N);
             var luoi = new[] { (2, 1), (2, 2), (3, 2), (3, 3), (4, 3), (4, 4), (5, 4), (5, 5) };
             foreach (var (nl, nb) in luoi)
@@ -350,13 +351,13 @@ namespace NhaXuong.Structural.Btct
             if (ghi)
             {
                 tm.TieuDe("Số liệu");
-                tm.Viet($"Vị trí: {v.ViTri}. Cọc BTCT {coc.Canh:0}×{coc.Canh:0} dài {Dd.S(coc.ChieuDai / 1000)} m, bê tông {coc.CapBeTong}, {coc.SoThanh}Ø{coc.Phi:0} {coc.Thep}.");
-                tm.CT($"Sức chịu tải theo vật liệu: Pvl = Rb·Ab + Rsc·As = {Dd.S(pvl, "0")} kN; sức chịu tải thiết kế theo đất nền Rc,d = {Dd.S(coc.SucChiuTai, "0")} kN ({coc.Nguon}) → [P] = min = {Dd.S(rcd, "0")} kN");
+                tm.Viet($"Vị trí: {v.ViTri}. {(coc.Tron ? $"Cọc ly tâm PHC loại A D{coc.Canh:0}, thành dày {CocLyTam.Chon(coc.Canh).Day:0} mm, bê tông {CocLyTam.SigmaCu:0} MPa (mẫu trụ), dài {Dd.S(coc.ChieuDai / 1000)} m" : $"Cọc BTCT {coc.Canh:0}×{coc.Canh:0} dài {Dd.S(coc.ChieuDai / 1000)} m, bê tông {coc.CapBeTong}, {coc.SoThanh}Ø{coc.Phi:0} {coc.Thep}")}.");
+                tm.CT($"Sức chịu tải theo vật liệu: Pvl = {(coc.Tron ? $"(σcu/{Dd.S(CocLyTam.HeSoAnToan)} − σce/4)·A0 (TCVN 7888:2014, phụ lục B)" : "Rb·Ab + Rsc·As")} = {Dd.S(pvl, "0")} kN; sức chịu tải thiết kế theo đất nền Rc,d = {Dd.S(coc.SucChiuTai, "0")} kN ({coc.Nguon}) → [P] = min = {Dd.S(rcd, "0")} kN");
                 tm.Viet($"Đài {Dd.S(l * 1000, "0")} × {Dd.S(b * 1000, "0")} × {Dd.S(h * 1000, "0")} mm, đáy đài sâu {Dd.S(v.D)} m; {kq.SoCoc} cọc ({nl} × {nb}), khoảng cách {Dd.S(sC * 1000, "0")} mm = {Dd.S(coc.KhoangCachMin)}d, tim cọc cách mép đài {Dd.S(coc.TamCocDenMepDai)}d.");
                 tm.TieuDe("1. Tải trọng lên cọc (TCVN 10304:2025)");
-                tm.CT($"Số cọc cần thiết n ≥ {Dd.S(coc.HeSoTangN)}·Nmax/[P] = {Dd.S(coc.HeSoTangN)} × {Dd.S(tt.Max(x => x.N), "0.#")}/{Dd.S(rcd, "0")} = {Dd.S(coc.HeSoTangN * tt.Max(x => x.N) / rcd)} → chọn {kq.SoCoc}");
+                tm.CT($"Số cọc theo lực dọc n ≥ {Dd.S(coc.HeSoTangN)}·Nmax/[P] = {Dd.S(coc.HeSoTangN)} × {Dd.S(tt.Max(x => x.N), "0.#")}/{Dd.S(rcd, "0")} = {Dd.S(coc.HeSoTangN * tt.Max(x => x.N) / rcd)} → chọn {kq.SoCoc}");
                 tm.CT($"Pi = (N + Gđ)/n ± M·yi/Σy², Gđ = 1,1 × γtb × L × B × D = {Dd.S(gDai, "0.#")} kN, Σy² = {Dd.S(sy2, "0.###")} m², ymax = {Dd.S(ymax, "0.###")} m");
-                tm.CT($"Pmax = {Dd.S(pmax, "0.#")} kN ({t1!.Ma}) ≤ [P] = {Dd.S(rcd, "0")} kN; Pmin = {Dd.S(pmin, "0.#")} kN ({t2!.Ma}) ≥ −Rt,d = −{Dd.S(rtd, "0.#")} kN (Rt,d = min({Dd.S(coc.TyLeSucKhangNho)}·Rc,d; Rs·As cọc){(pmin < 0 ? " – cọc chịu nhổ: nối thép cọc vào đài đủ neo" : "")}");
+                tm.CT($"Pmax = {Dd.S(pmax, "0.#")} kN ({t1!.Ma}) ≤ [P] = {Dd.S(rcd, "0")} kN; Pmin = {Dd.S(pmin, "0.#")} kN ({t2!.Ma}) ≥ −Rt,d = −{Dd.S(rtd, "0.#")} kN (Rt,d = min({Dd.S(coc.TyLeSucKhangNho)}·Rc,d; {(coc.Tron ? "σce·A0" : "Rs·As cọc")}){(pmin < 0 ? " – cọc chịu nhổ: nối thép cọc vào đài đủ neo" : "")}");
                 tm.Kiem("Tải lớn nhất lên cọc", "Pmax ≤ [P]", pmax, rcd, "kN", "TCVN 10304:2025 7.1.6.1");
                 tm.Kiem("Lực nhổ cọc", "Pmin ≥ −Rt,d", pmin, -rtd, "kN", "TCVN 10304:2025 7.1.6.1; Rt,d giả định theo cấu hình (tyLeSucKhangNho)", true);
             }
@@ -400,7 +401,7 @@ namespace NhaXuong.Structural.Btct
                 tm.CT($"MII = Σ Pi·(xi − bc/2) = {Dd.S(mII, "0.#")} kNm → As = {Dd.S(asII * 1e6, "0")} mm² → Ø{kq.PhiB:0}a{kq.SB:0}");
                 tm.Kiem("Cốt thép đài phương L", "As,yc ≤ As,chọn", Math.Max(asI, ch.Mong.MuMin * b * h0) * 1e6, (cI?.AsCo ?? 0) * b, "mm²", "TCVN 5574:2018 8.1.2.2");
                 tm.Kiem("Cốt thép đài phương B", "As,yc ≤ As,chọn", Math.Max(asII, ch.Mong.MuMin * l * h0) * 1e6, (cII?.AsCo ?? 0) * l, "mm²", "TCVN 5574:2018 8.1.2.2");
-                tm.CB("Lún móng cọc (khối móng quy ước) chưa kiểm tra – kỹ sư bổ sung theo TCVN 10304:2025 khi có hồ sơ địa chất.");
+                tm.CB("Lún móng cọc (khối móng quy ước) chưa kiểm tra – kỹ sư bổ sung theo TCVN 10304:2025.");
                 tm.TieuDe("Kết luận");
                 tm.Viet($"Móng {v.Ma}: {kq.TenTietDien}, thép đài {kq.TenThep}. Hệ số sử dụng lớn nhất {Dd.S(tm.HeSoMax, "0.00")} – {tm.KetLuan}.");
             }
