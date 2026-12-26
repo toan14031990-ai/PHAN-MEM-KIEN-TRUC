@@ -78,6 +78,31 @@ namespace NhaXuong.Tests
             finally { File.Delete(tam); }
         }
 
+        /// <summary>Mặt cắt ngang nhà nhiều tầng đi qua buồng thang vẫn vẽ đủ cột của khung phía sau, kể cả cột sau vách thang: kèo không treo lơ lửng.</summary>
+        [Theory]
+        [InlineData("mau4_thep_3tang_70x180.json")]
+        [InlineData("mau5_thep_3tang_90x150.json")]
+        [InlineData("mau5_btct_2tang_78x33.json")]
+        public void MatCatNgang_QuaBuongThang_DuCot(string tep)
+        {
+            var m = MoHinhMau(tep);
+            var c = ChuanBanVe.MacDinh();
+            int i = m.KienTruc.MatCat.ToList().FindIndex(q => q.CatNgang);
+            var mc = m.KienTruc.MatCat[i];
+            Assert.Contains(m.KienTruc.NhieuTang!.Buong, b => !b.LaThangMay && mc.ToaDo > b.X0 && mc.ToaDo < b.X1);
+            var dung = new MatCat(m, c, null, i).Tao().ThucThe.OfType<NhaXuong.Drawing.TrungGian.DuongThang>()
+                .Where(d => d.Lop is "KT-KETCAU" or "KT-MC-BTCT" && Math.Abs(d.Dau.X - d.Cuoi.X) < 1).ToList();
+            double x = m.Cot.Select(q => q.X).Where(v => mc.HuongNhin * (v - mc.ToaDo) > 1).OrderBy(v => Math.Abs(v - mc.ToaDo)).First();
+            var khung = m.Cot.Where(q => Math.Abs(q.X - x) < 1).ToList();
+            Assert.True(khung.Count >= 2);
+            foreach (var cot in khung)
+                foreach (var mat in new[] { cot.Y - cot.KichThuocY / 2, cot.Y + cot.KichThuocY / 2 })
+                {
+                    double dai = dung.Where(d => Math.Abs(Math.Abs(d.Dau.X) - Math.Abs(mat)) < 1).Sum(d => Math.Abs(d.Dau.Y - d.Cuoi.Y));
+                    Assert.True(dai > 0.6 * m.KienTruc.Mai.CaoDoDinhCot, $"Cột y = {cot.Y} thiếu cạnh y = {mat}: chỉ thấy {dai:0} mm");
+                }
+        }
+
         /// <summary>Khung xem trước: nét trục đứt đúng tỷ lệ khi phóng to, thu nhỏ hết cỡ vẫn nhìn ra nét đứt.</summary>
         [Fact]
         public void XemTruoc_NetDutTrenManHinh()
