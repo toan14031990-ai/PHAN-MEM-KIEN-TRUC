@@ -101,7 +101,10 @@ namespace NhaXuong.Structural.Etabs.Api
         {
             var ds = new List<TietDienE>();
             double a0 = goc.A > 0 ? goc.A : 2 * goc.B * goc.Tf + (goc.D - 2 * goc.Tf) * goc.Tw, h0 = goc.D * 1000;
-            foreach (var h in tv.H)
+            if (ThepHinhH.Bang.Any(x => x.Ten == goc.Ten)) // cột thép hình H: chỉ thử các cỡ có trong bảng
+                ds.AddRange(ThepHinhH.Bang.Where(k => k.A / 1e6 >= tc.TyLeKhoiLuong[0] * a0 && k.A / 1e6 <= tc.TyLeKhoiLuong[1] * a0)
+                    .Select(k => new TietDienE { Ten = k.Ten, VatLieu = goc.VatLieu, Dang = DangTietDien.I, D = k.H / 1000, B = k.B / 1000, Tw = k.Tw / 1000, Tf = k.Tf / 1000, A = k.A / 1e6, I33 = k.Ix / 1e12, I22 = k.Iy / 1e12, Nguon = "ứng viên tự chọn ETABS" }));
+            else foreach (var h in tv.H)
             {
                 if (h < tc.TyLeChieuCao[0] * h0 - 1e-6 || h > tc.TyLeChieuCao[1] * h0 + 1e-6) continue;
                 foreach (var b in tv.B)

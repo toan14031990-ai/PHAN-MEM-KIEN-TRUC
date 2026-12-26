@@ -21,7 +21,7 @@ namespace ETABSv1
     {
         // ───────── dữ liệu ─────────
         sealed class VatLieu { public eMatType Loai; public double E, U, Gamma, Fy = 235000, Fc = 20000; }
-        sealed class TietDien { public string Ten, VatLieu, Dang; public double D, B, Tf, Tw, A, I33, I22, J, S33, S22; }
+        sealed class TietDien { public string Ten, VatLieu, Dang; public double D, B, Tf, Tw, A, I33, I22, J, S33, S22, HsA = 1, HsI33 = 1, HsI22 = 1; }
         sealed class Nut { public string Ten; public double X, Y, Z; public bool[] Giu = new bool[6]; }
         sealed class Thanh
         {
@@ -161,7 +161,12 @@ namespace ETABSv1
         public int SetRebarColumn(string Name, string MatPropLong, string MatPropConfine, int Pattern, int ConfineType, double Cover, int NumberCBars, int NumberR3Bars, int NumberR2Bars,
             string RebarSize, string TieSize, double TieSpacingLongit, int Number2DirTieBars, int Number3DirTieBars, bool ToBeDesigned)
         { if (!_td.TryGetValue(Name, out var t) || !_vl.ContainsKey(MatPropLong)) return 1; t.Dang = "RectCot"; return 0; }
-        public int SetModifiers(string Name, ref double[] Value) => _td.ContainsKey(Name) && Value != null && Value.Length == 8 ? 0 : 1;
+        public int SetModifiers(string Name, ref double[] Value)
+        {
+            if (Value == null || Value.Length != 8 || !_td.TryGetValue(Name, out var td)) return 1;
+            td.HsA = Value[0]; td.HsI22 = Value[4]; td.HsI33 = Value[5];
+            return 0;
+        }
         public int SetRebarBeam(string Name, string MatPropLong, string MatPropConfine, double CoverTop, double CoverBot, double TopLeftArea, double TopRightArea, double BotLeftArea, double BotRightArea)
         { if (!_td.TryGetValue(Name, out var t) || !_vl.ContainsKey(MatPropLong)) return 1; t.Dang = "RectDam"; return 0; }
 
@@ -333,7 +338,7 @@ namespace ETABSv1
         {
             var td = _td[t.TdPhanTich]; var vl = _vl[td.VatLieu];
             var a = _nut[t.I]; var b = _nut[t.J];
-            return new PhanTu(t.I, t.J, b.X - a.X, b.Y - a.Y, b.Z - a.Z, t.Goc, vl.E, vl.E / (2 * (1 + vl.U)), td.A, td.I33, td.I22, td.J, t.KI, t.KJ);
+            return new PhanTu(t.I, t.J, b.X - a.X, b.Y - a.Y, b.Z - a.Z, t.Goc, vl.E, vl.E / (2 * (1 + vl.U)), td.A * td.HsA, td.I33 * td.HsI33, td.I22 * td.HsI22, td.J, t.KI, t.KJ);
         }
 
         // ───────── kết quả ─────────

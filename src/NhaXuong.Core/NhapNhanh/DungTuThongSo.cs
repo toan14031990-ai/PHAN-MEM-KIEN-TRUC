@@ -91,7 +91,7 @@ namespace NhaXuong.Core.NhapNhanh
                 },
                 KhoiNha = new KhoiNha
                 {
-                    LoaiKhung = loai,
+                    LoaiKhung = loai, KieuCotThep = vao.KieuCotThep ?? KieuCotThep.ToHop,
                     PhuongPhapThiCong = thep ? PhuongPhapThiCong.LapGhep : vao.PhuongPhapThiCong ?? PhuongPhapThiCong.LapGhep,
                     Nhip = nhip,
                     ChiaBuoc = new ChiaBuocTuDong { ChieuDaiTong = dai, BuocMongMuon = buoc },
@@ -226,7 +226,7 @@ namespace NhaXuong.Core.NhapNhanh
             var ra = new ThongSoNhanh
             {
                 Ten = ct.ThongTin.Ten, DiaDiem = vao.DiaDiem, VungGio = ct.ThongTin.DiaDiem.VungGio, DangDiaHinh = ct.ThongTin.DiaDiem.DangDiaHinh,
-                LoaiKhung = loai, PhuongPhapThiCong = thep ? null : ct.KhoiNha.PhuongPhapThiCong, BeRong = nhip.Sum(), Nhip = nhip, ChieuDai = dai, Buoc = buoc, CaoDoDinhCot = h, DoDocMai = doc, CuaTroi = cuaTroi, TuongChanMai = chanMai,
+                LoaiKhung = loai, KieuCotThep = thep ? ct.KhoiNha.KieuCotThep : null, PhuongPhapThiCong = thep ? null : ct.KhoiNha.PhuongPhapThiCong, BeRong = nhip.Sum(), Nhip = nhip, ChieuDai = dai, Buoc = buoc, CaoDoDinhCot = h, DoDocMai = doc, CuaTroi = cuaTroi, TuongChanMai = chanMai,
                 SucNangCauTruc = sucNang, SoCauTrucMoiNhip = coCt ? soCt : null, NhipCoCauTruc = coCt ? nhipCt : null, CheDoCauTruc = coCt ? cheDo : null,
                 SoTangVanPhong = soTang, ViTriVanPhong = soTang > 0 ? vao.ViTriVanPhong ?? NhapNhanh.ViTriVanPhong.DauHoiDau : null,
                 ChieuDaiVanPhong = soTang > 0 ? vao.ChieuDaiVanPhong ?? ChieuDaiVanPhongMacDinh : null,

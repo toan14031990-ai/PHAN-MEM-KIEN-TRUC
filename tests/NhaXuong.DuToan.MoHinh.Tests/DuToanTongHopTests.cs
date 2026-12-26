@@ -105,6 +105,22 @@ namespace NhaXuong.DuToan.MoHinh.Tests
             Assert.Equal(ds.Where(d => d.CauKien.StartsWith("Bu lông")).Sum(d => d.SoLuong), Kl(kl, d => d.MoTa.StartsWith("Lắp đặt bu lông neo")), 6);
         }
 
+        [Fact]
+        public void CotThepH_DungMaThepHinh_AI11211()
+        {
+            var ct = DocGhiMoHinh.DocTep(Path.Combine(AppContext.BaseDirectory, "mau", "da_thiet_ke", Mau1 + "_KC_A1_DA-THIET-KE.json")).CongTrinh!;
+            string Ma()
+            {
+                var goc = Path.Combine(Path.GetTempPath(), "coth_" + Guid.NewGuid().ToString("N"), "b.xlsx");
+                var dong = XuatDuToanMoHinh.Xuat(DungMoHinh.Dung(ct).MoHinh!, goc).DuToan.Dong;
+                Directory.Delete(Path.GetDirectoryName(goc)!, true);
+                return dong.Single(d => d.KhoiLuong.MoTa.StartsWith("Sản xuất cột")).Ma!.MaHieu;
+            }
+            Assert.Equal("AI.11111", Ma());
+            ct.KhoiNha.KieuCotThep = NhaXuong.Core.MoHinh.KieuCotThep.HCanNong;
+            Assert.Equal("AI.11211", Ma());
+        }
+
         // ───────────── kiểm tay vài dòng ─────────────
 
         [Fact]

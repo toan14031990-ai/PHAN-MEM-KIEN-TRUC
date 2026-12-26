@@ -338,6 +338,9 @@ namespace NhaXuong.Structural.ThietKeThep
             }
         }
 
+        /// <summary>Cột thép hình H cán nóng: chỉ chọn trong bảng cỡ có sẵn.</summary>
+        private IEnumerable<TietDienKc> ThuVienH() => ThepHinhH.Bang.Select(x => { var t = ThepHinhH.Chep(x); t.E = _c.VatLieu.E; return t; });
+
         private static bool Trung(TietDienKc a, TietDienKc b) => Math.Abs(a.H - b.H) < 0.5 && Math.Abs(a.B - b.B) < 0.5 && Math.Abs(a.Tw - b.Tw) < 0.05 && Math.Abs(a.Tf - b.Tf) < 0.05;
 
         /// <summary>Kiểm tra nhóm với một tiết diện (gồm biến dạng quy đổi theo tỷ lệ mô men quán tính).</summary>
@@ -380,7 +383,8 @@ namespace NhaXuong.Structural.ThietKeThep
                 tyLeNach = Math.Min(0.6, 2 * (kc.NachDai + kc.CotBien.H / 2) / nhip);
             }
             var ds = new List<(TietDienKc Td, TietDienKc? Nach, double W)>();
-            foreach (var t in ThuVienI(loai, kc.NhieuTang))
+            bool cotH = ThepHinhH.Dung(lp.M.CongTrinh.KhoiNha) && loai is (LoaiCauKien.CotBien or LoaiCauKien.CotGiua or LoaiCauKien.CotHoi);
+            foreach (var t in cotH ? ThuVienH() : ThuVienI(loai, kc.NhieuTang))
             {
                 if (!laKeo) { ds.Add((t, null, t.A)); continue; }
                 if (kc.NachDai <= 0) { ds.Add((t, null, t.A)); continue; }
@@ -462,7 +466,8 @@ namespace NhaXuong.Structural.ThietKeThep
                     var r = Chon(lp, l, aMin[l]);
                     if (r == null)
                     {
-                        kq.ThongBao.CanhBao("", $"{TenNhom(l)}: không có tiết diện nào trong thư viện đạt mọi điều kiện – giữ tiết diện hiện có, xem bảng kiểm tra.");
+                        kq.ThongBao.CanhBao("", $"{TenNhom(l)}: không có tiết diện nào trong thư viện đạt mọi điều kiện – giữ tiết diện hiện có, xem bảng kiểm tra." +
+                            (ThepHinhH.Dung(ct.KhoiNha) && l is (LoaiCauKien.CotBien or LoaiCauKien.CotGiua or LoaiCauKien.CotHoi) ? " Vượt cỡ thép hình H lớn nhất: đổi loại cột sang THÉP I (tổ hợp hàn)." : ""));
                         continue;
                     }
                     var cu = daChon.TryGetValue(l, out var c0) ? c0 : (HienCo(lp.M.KetCau, l), l == LoaiCauKien.Keo ? lp.M.KetCau.Nach : null, 0);

@@ -150,6 +150,7 @@ namespace NhaXuong.Structural.Etabs
                     _ => $"SHAPE \"Circle\"  D {S(Math.Sqrt(4 * t.A / Math.PI))}",
                 };
                 w.WriteLine($"  FRAMESECTION  {Q(t.Ten)}  MATERIAL {Q(t.VatLieu)}  {hd}");
+                if (t.HeSoCanNong is { } hs) w.WriteLine($"  FRAMESECTION  {Q(t.Ten)}  AMOD {S(hs.A)}  I2MOD {S(hs.I22)}  I3MOD {S(hs.I33)}");
             }
             tk.TietDien = m.TietDien.Count;
             w.WriteLine();

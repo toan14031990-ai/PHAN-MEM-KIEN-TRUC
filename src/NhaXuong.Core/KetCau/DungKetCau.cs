@@ -79,6 +79,18 @@ namespace NhaXuong.Core.KetCau
             return t;
         }
 
+        /// <summary>Cột thép hình H: cỡ khai báo phải có trong bảng, không thì lấy cỡ gần nhất và báo.</summary>
+        private TietDienKc CotH((double B, double H) c, TietDienIKhaiBao? kb, string duongDan, string nguon)
+        {
+            var t = ThepHinhH.GanNhat(c.H, c.B);
+            t.E = _q.Thep.ETHep;
+            bool co = kb is { H: > 0 }, khop = co && Math.Abs(kb!.H - t.H) < 0.5 && (kb.B <= 0 || Math.Abs(kb.B - t.B) < 0.5)
+                && Math.Abs((kb.Tw ?? t.Tw) - t.Tw) < 0.05 && Math.Abs((kb.Tf ?? t.Tf) - t.Tf) < 0.05;
+            if (co && !khop) _tb.CanhBao(duongDan, $"Tiết diện {So(kb!.H)}x{So(kb.B)} không có trong bảng thép hình H, dùng {t.Ten}. Chạy lại thiết kế để chọn đúng cỡ.");
+            t.NguonGoc = khop ? "người dùng nhập, thép hình H cán nóng" : nguon + ", thép hình H cán nóng";
+            return t;
+        }
+
         private TietDienKc Btct(double b, double h, string nguon)
         {
             var t = TietDienKc.ChuNhat(b, h, _q.Thep.EBetong);
@@ -136,6 +148,12 @@ namespace NhaXuong.Core.KetCau
                 var hoi = C(LoaiCot.Hoi);
                 _m.CotHoi = _kb.CotHoi != null ? ThepI(hoi.H, hoi.B, _kb.CotHoi, nCot) : TietDienKc.ChuI(hoi.H, hoi.B, _q.Thep.CotHoiTw, _q.Thep.CotHoiTf);
                 if (_kb.CotHoi == null) { _m.CotHoi.E = _q.Thep.ETHep; _m.CotHoi.NguonGoc = nCot; }
+                if (ThepHinhH.Dung(_ct.KhoiNha))
+                {
+                    _m.CotBien = CotH(C(LoaiCot.Bien), _kb.CotBien, "ketCau.cotBien", nCot);
+                    _m.CotGiua = CotH(C(LoaiCot.Giua), _kb.CotGiua, "ketCau.cotGiua", nCot);
+                    _m.CotHoi = CotH(C(LoaiCot.Hoi), _kb.CotHoi, "ketCau.cotHoi", nCot);
+                }
                 // kèo: h, b đã thống nhất với kiến trúc qua Mai.KetCau; tw, tf lấy từ ketCau.keo nếu người dùng (hoặc mốc 7) nhập
                 _m.Keo = TietDienKc.ChuI(kc.KeoH, kc.KeoB, _kb.Keo?.Tw ?? _q.Thep.Tw(kc.KeoH), _kb.Keo?.Tf ?? _q.Thep.Tf(kc.KeoB));
                 _m.Keo.E = _q.Thep.ETHep;

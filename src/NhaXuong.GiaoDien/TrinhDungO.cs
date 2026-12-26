@@ -99,19 +99,26 @@ namespace NhaXuong.GiaoDien
             var nhan = new Label { Text = "Loại cột", AutoSize = false, Width = 250, Height = 30, TextAlign = ContentAlignment.MiddleLeft, Margin = new Padding(3, 1, 3, 1),
                 Font = KieuDang.Phong(10.5f, true), ForeColor = mau };
             var hang = new FlowLayoutPanel { AutoSize = true, WrapContents = false, Margin = new Padding(0) };
-            foreach (var (loai, ten) in new[] { (LoaiKhung.Btct, "CỘT BÊ TÔNG"), (LoaiKhung.ThepTienChe, "CỘT THÉP") })
+            foreach (var (loai, kieu, ten, goiY) in new[]
             {
-                bool chon = k.LoaiKhung == loai;
+                (LoaiKhung.Btct, KieuCotThep.ToHop, "BÊ TÔNG", "Khung cột bê tông cốt thép: cột vẽ hình chữ nhật có ký hiệu bê tông."),
+                (LoaiKhung.ThepTienChe, KieuCotThep.ToHop, "THÉP I", "Khung thép tiền chế, cột chữ I hàn từ thép tấm: phần mềm chọn cỡ vừa đủ chịu lực."),
+                (LoaiKhung.ThepTienChe, KieuCotThep.HCanNong, "THÉP H", "Khung thép, cột bằng thép hình H cán nóng có sẵn (H200x200, H300x300, H400x400…): không phải hàn cánh với bụng, phần mềm chọn cỡ trong bảng."),
+            })
+            {
+                bool LaDangChon() => k.LoaiKhung == loai && (loai == LoaiKhung.Btct || k.KieuCotThep == kieu);
+                bool chon = LaDangChon();
                 var nut = new TheChon(ten) { Checked = chon, Height = 30, Margin = new Padding(3, 2, 3, 2), Font = KieuDang.Phong(9.5f, true) };
-                nut.Width = Math.Max(_rongOChinh / 2 - 3, TextRenderer.MeasureText(ten, nut.Font).Width + 24); // đủ chỗ cho chữ dù font hiển thị rộng hẹp khác nhau
+                nut.Width = Math.Max(_rongOChinh / 3 - 4, TextRenderer.MeasureText(ten, nut.Font).Width + 24); // đủ chỗ cho chữ dù font hiển thị rộng hẹp khác nhau
                 nut.CheckedChanged += (_, _) =>
                 {
-                    if (!nut.Checked || k.LoaiKhung == loai) return;
+                    if (!nut.Checked || LaDangChon()) return;
                     k.LoaiKhung = loai;
+                    k.KieuCotThep = kieu;
                     _pa.DanhDauDaSua();
                     CanDungLai?.Invoke();
                 };
-                _tip.SetToolTip(nut, loai == LoaiKhung.Btct ? "Khung cột bê tông cốt thép: cột vẽ hình chữ nhật có ký hiệu bê tông." : "Khung thép tiền chế: cột vẽ tiết diện chữ I.");
+                _tip.SetToolTip(nut, goiY);
                 hang.Controls.Add(nut);
             }
             bang.Controls.Add(nhan, 0, h); bang.Controls.Add(hang, 1, h);

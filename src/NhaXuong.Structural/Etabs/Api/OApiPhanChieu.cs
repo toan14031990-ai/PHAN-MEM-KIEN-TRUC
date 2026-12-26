@@ -219,8 +219,10 @@ namespace NhaXuong.Structural.Etabs.Api
                     B("PropFrame", "SetCircle", ("Name", n), ("MatProp", vl), ("T3", Math.Sqrt(4 * t.A / Math.PI))); break;
             }
             // Hệ số hiệu chỉnh [A, As2, As3, J, I22, I33, Mass, Weight]: As × 1000 = bỏ biến dạng trượt như bộ giải phần mềm (Euler–Bernoulli)
-            if (_ch.BoBienDangTruot)
-                T("PropFrame", "SetModifiers", ("Name", n), ("Value", new double[] { 1, 1000, 1000, 1, 1, 1, 1, 1 }));
+            var hs = t.HeSoCanNong;
+            double ktTruot = _ch.BoBienDangTruot ? 1000 : 1;
+            if (_ch.BoBienDangTruot || hs != null)
+                T("PropFrame", "SetModifiers", ("Name", n), ("Value", new double[] { hs?.A ?? 1, ktTruot, ktTruot, 1, hs?.I22 ?? 1, hs?.I33 ?? 1, hs?.A ?? 1, hs?.A ?? 1 }));
         }
 
         public void KhaiBaoCotThep(string tietDien, bool laCot, string vatLieuThep, double lopBaoVe, string coThanhDoc, string coThanhDai)

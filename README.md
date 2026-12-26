@@ -823,7 +823,8 @@ Các mốc sau dự kiến thêm liên kết, chân cột trong `NhaXuong.Struct
 
 Mặt bằng kiến trúc chép theo bản vẽ mẫu xưởng 78 × 33 m: đầu trục là block `K.H TRUC`, kích thước đặt phía dưới và bên trái, cột bê tông có ký hiệu vật liệu,
 cột thép vẽ chữ I, thang bộ hai vế trong buồng gạch 220, ram dốc có mũi tên lối xe, bước cột chia đều theo chiều dài nhà.
-Chọn **cột bê tông / cột thép** bằng hai nút đầu trang "Nhập thông số thiết kế" (`khoiNha.loaiKhung`).
+Chọn **cột bê tông / thép I / thép H** bằng ba nút đầu trang "Nhập thông số thiết kế" (`khoiNha.loaiKhung`, `khoiNha.kieuCotThep`).
+Thép I là cột tổ hợp hàn từ thép tấm; thép H (`HCanNong`) là thép hình cán nóng JIS G 3192, tính toán chỉ chọn cỡ có trong bảng 150×150 đến 900×300.
 
 Tên layer theo bộ lệnh NT để phần mềm PCCC mở ra là nhận dạng được:
 

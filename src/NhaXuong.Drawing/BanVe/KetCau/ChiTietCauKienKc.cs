@@ -202,8 +202,8 @@ namespace NhaXuong.Drawing.BanVe.KetCau
                     }
                 double xa = cat ? cats[0].A : L;
                 Bong("1", Math.Max(320, xa * 0.55), -td.H / 2 + td.Tf / 2);
-                Bong("2", Math.Max(320, xa * 0.8), td.H / 2 - td.Tf / 2);
-                Bong("3", Math.Max(320, xa * 0.68), 0);
+                if (!td.CanNong) Bong("2", Math.Max(320, xa * 0.8), td.H / 2 - td.Tf / 2);
+                if (!td.CanNong) Bong("3", Math.Max(320, xa * 0.68), 0);
                 // Bản đế (cắt) + bản đầu cột
                 ThepCat("KC-BANMA", -cc.BanDeDay, -wDe, 0, wDe);
                 Bong("4", -cc.BanDeDay / 2, wDe - 20);
@@ -308,10 +308,11 @@ namespace NhaXuong.Drawing.BanVe.KetCau
             h.Ve = hh =>
             {
                 ChuICat("KC-COT", td, 0, 0, H);
-                foreach (int s in new[] { -1, 1 }) { Han(s * w, -td.Tf, s, -1, HH.QC.ChieuCaoDuongHan - 2); Han(s * w, -H + td.Tf, s, 1, HH.QC.ChieuCaoDuongHan - 2); }
-                GhiChu($"2 cánh PL{td.B:0}x{td.Tf:0}", a, -td.Tf / 2);
-                GhiChu($"Bụng PL{H - 2 * td.Tf:0}x{td.Tw:0}", w, -H / 2);
-                GhiChu($"Hàn góc hai phía bụng – cánh hf = {HH.QC.ChieuCaoDuongHan - 2:0} (hàn tự động)", w + 0.5 * tl, -H + td.Tf + 0.5 * tl);
+                if (!td.CanNong) foreach (int s in new[] { -1, 1 }) { Han(s * w, -td.Tf, s, -1, HH.QC.ChieuCaoDuongHan - 2); Han(s * w, -H + td.Tf, s, 1, HH.QC.ChieuCaoDuongHan - 2); }
+                if (td.CanNong) GhiChu($"Thép hình cán nóng {td.Ten}, góc lượn R{td.BanKinhLuon:0}", a, -td.Tf / 2);
+                else GhiChu($"2 cánh PL{td.B:0}x{td.Tf:0}", a, -td.Tf / 2);
+                if (!td.CanNong) GhiChu($"Bụng PL{H - 2 * td.Tf:0}x{td.Tw:0}", w, -H / 2);
+                if (!td.CanNong) GhiChu($"Hàn góc hai phía bụng – cánh hf = {HH.QC.ChieuCaoDuongHan - 2:0} (hàn tự động)", w + 0.5 * tl, -H + td.Tf + 0.5 * tl);
                 GhiChuPhai();
                 KtDuoi(new[] { -a, a }); KtTrai(new[] { -H, -H + td.Tf, -td.Tf, 0 });
             };
@@ -716,7 +717,7 @@ namespace NhaXuong.Drawing.BanVe.KetCau
             {
                 $"Cấu kiện {TenCK}: {CK.Loai.ToLowerInvariant()} {CK.TietDien}, dài {So(CK.Dai, "0")} mm; số lượng {CK.SoLuongMotKhung}/khung × {HH.SoKhung} khung. Vị trí xem tờ {_toKhung}.",
                 "Bóng số trên mặt đứng: số chi tiết trong bảng chi tiết. Thép bản CCT38 (Q235B); cắt CNC, khoan lỗ (không đột) đường kính d + 2.",
-                $"Hàn cánh – bụng tự động hai phía; bản bích, sườn, bản mã hàn góc hf = {HH.QC.ChieuCaoDuongHan:0}. Kiểm tra mối hàn theo TCVN 170:2007.",
+                (CK.Cot?.Td.CanNong == true ? $"Thân cột bằng thép hình cán nóng {CK.TietDien}, không hàn cánh – bụng" : "Hàn cánh – bụng tự động hai phía") + $"; bản bích, sườn, bản mã hàn góc hf = {HH.QC.ChieuCaoDuongHan:0}. Kiểm tra mối hàn theo TCVN 170:2007.",
                 "Kích thước tính bằng mm; chiều dài cấu kiện đo theo mặt trên. Khối lượng chưa gồm bu lông, que hàn, sơn.",
             }.Concat(CK.DoanDam is { } dd ? new[] { dd.Dam.Cung
                 ? $"Dầm sàn liên kết cứng với cột: bản bích thò trên + dưới 80, sườn bản bích PL10, bu lông {HH.QC.MacBuLongLienKet}; sườn cột PL12 tại cao độ cánh dầm."

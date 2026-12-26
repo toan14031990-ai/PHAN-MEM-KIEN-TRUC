@@ -178,6 +178,9 @@ namespace NhaXuong.Structural.ThietKeThep
             t.Doan($"Thư viện chữ I tổ hợp hàn: h = {string.Join(", ", c.ThuVien.I.H.Select(x => S(x)))} mm; b = {string.Join(", ", c.ThuVien.I.B.Select(x => S(x)))} mm; tw = {string.Join(", ", c.ThuVien.I.Tw.Select(x => S(x)))} mm; tf = {string.Join(", ", c.ThuVien.I.Tf.Select(x => S(x)))} mm " +
                    $"(ràng buộc b/h {S(c.ThuVien.I.BTrenHMin)}–{S(c.ThuVien.I.BTrenHMax)}, b/tf ≤ {S(c.ThuVien.I.BTrenTfMax)}, tf ≥ tw, λ̄w ≤ {S(c.SuonBung.LamDaMax)}); nách kèo h_nách/h_kèo = {string.Join(", ", c.ThuVien.I.NachTrenKeo.Select(x => S(x)))}. " +
                    "Ứng viên xếp theo khối lượng tăng dần, lấy ứng viên đầu tiên có hệ số sử dụng ≤ giới hạn. Đổi tiết diện làm đổi độ cứng nên giải lại khung và chọn lại tới khi không đổi (sau 3 vòng chỉ cho phép tăng để tránh dao động).");
+            if (ThepHinhH.Dung(kq.CongTrinh.KhoiNha))
+                t.Doan($"Cột dùng thép hình H cán nóng (JIS G 3192, TCVN 7571-16), chọn trong các cỡ: {string.Join(", ", ThepHinhH.Bang.Select(x => x.Ten))}. A, Ix, Iy có kể góc lượn bụng – cánh. " +
+                       "Hệ số φy, φb vẫn lấy theo công thức của tiết diện tổ hợp hàn (thiên về an toàn).");
             foreach (var s in kq.NhatKy) t.CongThuc(s);
             t.Doan(kq.HoiTu ? $"Hội tụ sau {kq.SoVongLap} vòng. Kết quả kiểm tra dưới đây dùng nội lực giải lại với tiết diện cuối." : $"Chưa hội tụ sau {kq.SoVongLap} vòng – kết quả kiểm tra vẫn đúng cho tiết diện cuối với nội lực đã giải lại.");
             foreach (var tb in kq.ThongBao) t.CanhBao(tb.ToString());

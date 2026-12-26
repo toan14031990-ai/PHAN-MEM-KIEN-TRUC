@@ -259,8 +259,10 @@ namespace NhaXuong.Drawing.BanVe.KetCau
         // ───────────────────────────── cấu kiện gia công ─────────────────────────────
         public sealed record TamGC(string Ma, string Ten, double Day, double Rong, double Dai, int SL, int SoLo = 0, double PhiLo = 0, string GhiChu = "")
         {
-            public double Kg => Day * Rong * Dai * 7.85e-6;
-            public string QuyCach => $"PL{Day:0}x{Rong:0}x{Dai:0}";
+            /// <summary>Thân cột bằng thép hình cán nóng (không phải thép tấm).</summary>
+            public TietDienKc? ThepHinh { get; init; }
+            public double Kg => ThepHinh != null ? ThepHinh.KgM * Dai / 1000 : Day * Rong * Dai * 7.85e-6;
+            public string QuyCach => ThepHinh != null ? $"{ThepHinh.Ten} L={Dai:0}" : $"PL{Day:0}x{Rong:0}x{Dai:0}";
             /// <summary>Toạ độ tâm lỗ trên tấm: X theo bề rộng (0..Rong), Y theo chiều dài (0..Dai).</summary>
             public List<(double X, double Y)> Lo { get; init; } = new();
             /// <summary>Vát góc tránh đường hàn cánh – bụng (mm) ở hai góc cạnh X = 0.</summary>
@@ -313,9 +315,13 @@ namespace NhaXuong.Drawing.BanVe.KetCau
                 int loTrai = i > 0 ? 2 * LienKetCotKeo(c, -1).Hang.Count : 0, loPhai = i < Cots.Count - 1 ? 2 * LienKetCotKeo(c, 1).Hang.Count : 0;
                 var damTrai = DamSans.Where(d => d.CotPhai == c).ToList(); var damPhai = DamSans.Where(d => d.CotTrai == c).ToList();
                 loTrai += damTrai.Sum(d => 2 * LienKetDamSan(d).Hang.Count); loPhai += damPhai.Sum(d => 2 * LienKetDamSan(d).Hang.Count);
+                if (td.CanNong) ck.Tam.Add(new TamGC("1", "Thân cột thép hình H", td.Tf, td.B, Math.Round(lMax), 1, loTrai + loPhai, D + 2) { VeRieng = false, ThepHinh = td });
+                else
+                {
                 ck.Tam.Add(new TamGC("1", "Cánh cột phía trái", td.Tf, td.B, Math.Round(Mai.Zt(c.Trai) - z0 - 12), 1, loTrai, D + 2) { VeRieng = false });
                 ck.Tam.Add(new TamGC("2", "Cánh cột phía phải", td.Tf, td.B, Math.Round(Mai.Zt(c.Phai) - z0 - 12), 1, loPhai, D + 2) { VeRieng = false });
                 ck.Tam.Add(new TamGC("3", "Bụng cột", td.Tw, td.H - 2 * td.Tf, Math.Round(lMax), 1) { VeRieng = false });
+                }
                 ck.Tam.Add(new TamGC("4", "Bản đế", cc.BanDeDay, cc.BanDeX, cc.BanDeY, 1, cc.SoBuLong, cc.DuongKinh + 6) { VeRieng = false, Lo = cc.BuLong.Select(b => (cc.BanDeX / 2 + b.Item1, cc.BanDeY / 2 + b.Item2)).ToList() });
                 ck.Tam.Add(new TamGC("5", "Bản đầu cột", 12, td.B, Math.Round(td.H / CosOf(Doc(c.Y, 1)) + 10), 1));
                 int nSuon = SuonCotZ(c).Count;

@@ -291,7 +291,7 @@ namespace NhaXuong.Drawing.BanVe.KetCau
             double hw = w / 2 * tl, hh = (co + 1.6) / 2 * tl;
             ChuNhat("KC-CHU", u - hh, v - hw, u + hh, v + hw);
             Chu(ma, u, v, co, CanLe.Giua, 90, kieu: "NX_TIEUDE");
-            Chu(td, u, v + hw + 1.5 * tl + DoDacChu.ChieuRong(td, 1.8) / 2 * tl, 1.8, CanLe.Giua, 90);
+            Chu(td, u, v + hw + 2.5 * tl + DoDacChu.ChieuRong(td, 1.8) / 2 * tl, 1.8, CanLe.Giua, 90);
         }
 
 
@@ -397,7 +397,7 @@ namespace NhaXuong.Drawing.BanVe.KetCau
             ds.Add(BangGhiChu(new[]
             {
                 $"Áp dụng cho {sl} khung điển hình {(sl > 1 ? "(" + string.Join(", ", KC.KhungNgang.Where(k => !k.DauHoi).Select(k => k.Ten).Take(3)) + (sl > 3 ? "…" : "") + ")" : Khung.Ten)}; khung đầu hồi xem tờ sơ đồ khung ngang.",
-                $"Ký hiệu cấu kiện: C-<trục> cột; K-<trục>-<trục>.n đoạn kèo thứ n kể từ trái. Tiết diện I: h x b x tw x tf (mm), nách ghi h đầu → h cuối.",
+                $"Ký hiệu cấu kiện: C-<trục> cột; K-<trục>-<trục>.n đoạn kèo thứ n kể từ trái. Tiết diện I, H: h x b x tw x tf (mm), nách ghi h đầu → h cuối.",
                 $"Bản bích dày {TBich:0}, rộng b + 40; bu lông liên kết {QC.MacBuLongLienKet}, lỗ Φ{D + 2:0}; xiết đủ lực theo quy định nhà sản xuất. Sườn cột PL12 tại cao độ cánh kèo.",
                 $"Xà gồ {KC.XaGoMai.Ten} gác trên bản mã PL6 hàn cánh kèo, 2 bu lông M12 mỗi đầu; khoảng cách xà gồ ≤ {KC.KhoangCachXaGoMai:0}.",
                 $"Vòng tròn số: chi tiết liên kết phóng to, xem tờ {_toChiTiet}. Chiều dài cấu kiện đo theo mặt trên kèo; khối lượng chưa gồm bản mã, bu lông.",

@@ -22,6 +22,7 @@ namespace NhaXuong.Core.NhapNhanh
         public DangDiaHinh? DangDiaHinh { get; set; }
 
         public LoaiKhung? LoaiKhung { get; set; }
+        public KieuCotThep? KieuCotThep { get; set; }
         /// <summary>Khung BTCT lắp ghép hay đổ toàn khối. Trống = lắp ghép (khung thép không dùng).</summary>
         public PhuongPhapThiCong? PhuongPhapThiCong { get; set; }
         /// <summary>Tổng bề rộng nhà theo phương ngang (tổng các nhịp), mm.</summary>
@@ -79,7 +80,7 @@ namespace NhaXuong.Core.NhapNhanh
             DiaDiem = tren.DiaDiem ?? DiaDiem,
             VungGio = tren.VungGio ?? VungGio,
             DangDiaHinh = tren.DangDiaHinh ?? DangDiaHinh,
-            LoaiKhung = tren.LoaiKhung ?? LoaiKhung,
+            LoaiKhung = tren.LoaiKhung ?? LoaiKhung, KieuCotThep = tren.KieuCotThep ?? KieuCotThep,
             PhuongPhapThiCong = tren.PhuongPhapThiCong ?? PhuongPhapThiCong,
             // Nhập bề rộng mới mà không nhập nhịp thì bỏ nhịp của mẫu để chia lại.
             BeRong = tren.BeRong ?? (tren.Nhip != null ? null : BeRong),
@@ -118,6 +119,7 @@ namespace NhaXuong.Core.NhapNhanh
             ("vungGio", "Vùng gió", VungGio),
             ("dangDiaHinh", "Dạng địa hình", DangDiaHinh?.ToString()),
             ("loaiKhung", "Loại khung", LoaiKhung switch { MoHinh.LoaiKhung.Btct => "BTCT", MoHinh.LoaiKhung.ThepTienChe => "Thép tiền chế", _ => null }),
+            ("kieuCotThep", "Kiểu cột thép", KieuCotThep switch { MoHinh.KieuCotThep.HCanNong => "thép hình H", MoHinh.KieuCotThep.ToHop => "chữ I tổ hợp", _ => null }),
             ("phuongPhapThiCong", "Thi công khung BTCT", PhuongPhapThiCong switch { MoHinh.PhuongPhapThiCong.ToanKhoi => "đổ toàn khối", MoHinh.PhuongPhapThiCong.LapGhep => "lắp ghép", _ => null }),
             ("beRong", "Bề rộng nhà (m)", M(BeRong)),
             ("nhip", "Nhịp (m)", Nhip == null ? null : string.Join(" + ", Nhip.Select(n => M(n)))),

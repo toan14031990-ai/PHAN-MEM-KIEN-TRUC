@@ -1,5 +1,12 @@
 # TIẾN ĐỘ
 
+## Cột thép hình H (26/12/2026)
+
+- Ô "Loại cột" có ba nút: bê tông, thép I (tổ hợp hàn, như cũ), thép H (cán nóng). Trường `khoiNha.kieuCotThep` (`ToHop` mặc định, `HCanNong`); tệp cũ không đổi kết quả. Mô tả bằng chữ nhận "cột thép H".
+- Bảng 20 cỡ JIS G 3192 ở `KetCau/ThepHinhH.cs`; A, Ix, Iy có kể góc lượn, khớp bảng nhà sản xuất trong 0,5 %. Tính toán chỉ chọn cỡ trong bảng; vượt cỡ lớn nhất thì báo đổi sang thép I.
+- Đi hết các phần: bản vẽ KC (thân cột một chi tiết, không hàn bụng – cánh), 3D, IFC, Revit, ETABS (.e2k, API: hệ số A, Ix, Iy cho góc lượn), thống kê, dự toán (AI.11211), thuyết minh.
+- φy, φb vẫn theo công thức tiết diện tổ hợp hàn, thiên về an toàn. ETABS mới kiểm bằng bộ giả lập, chưa mở trong ETABS thật.
+
 ## Nhập khảo sát địa chất (26/12/2026)
 
 - Nút **Địa chất…** và lệnh `nhaxuong diachat`: đọc báo cáo PDF, .docx (.doc nhờ Word trên máy), đổi chữ TCVN3 / VNI, đổi đơn vị; bảng lớp đất sửa được, ô phải suy đoán tô vàng, chỗ không chắc để trống, có chữ gốc đối chiếu.

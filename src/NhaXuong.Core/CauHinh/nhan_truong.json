@@ -96,6 +96,11 @@
    "donVi": "",
    "goiY": ""
   },
+  "khoiNha.kieuCotThep": {
+   "nhan": "Kiểu cột thép",
+   "donVi": "",
+   "goiY": "Chỉ dùng cho khung thép. Thép hình H: chọn trong các cỡ cán sẵn"
+  },
   "khoiNha.phuongPhapThiCong": {
    "nhan": "Phương pháp thi công (BTCT)",
    "donVi": "",
@@ -2544,6 +2549,8 @@
   "LoaiVach.ThuHoi": "Tường thu hồi",
   "KieuLanCan.ThanhDung": "Thanh đứng",
   "KieuLanCan.ThanhNgang": "Thanh ngang",
+  "KieuCotThep.HCanNong": "Thép hình H cán nóng",
+  "KieuCotThep.ToHop": "Chữ I tổ hợp hàn",
   "LienKetChanCot.Khop": "Khớp",
   "LienKetChanCot.Ngam": "Ngàm",
   "LienKetChanCot.TuDong": "Tự động",

@@ -4,6 +4,9 @@ namespace NhaXuong.Core.MoHinh
 {
     public enum LoaiKhung { ThepTienChe, Btct }
 
+    /// <summary>Cột của khung thép: chữ I tổ hợp hàn từ thép tấm, hoặc thép hình H cán nóng có sẵn.</summary>
+    public enum KieuCotThep { ToHop, HCanNong }
+
     /// <summary>Cách thi công khung BTCT, ảnh hưởng giới hạn khe nhiệt độ.</summary>
     public enum PhuongPhapThiCong { LapGhep, ToanKhoi }
 
@@ -16,6 +19,8 @@ namespace NhaXuong.Core.MoHinh
     public sealed class KhoiNha
     {
         public LoaiKhung LoaiKhung { get; set; } = LoaiKhung.ThepTienChe;
+        /// <summary>Kiểu cột (biên, giữa, hồi) của khung thép; khung BTCT không dùng.</summary>
+        public KieuCotThep KieuCotThep { get; set; } = KieuCotThep.ToHop;
         public PhuongPhapThiCong PhuongPhapThiCong { get; set; } = PhuongPhapThiCong.LapGhep;
         public MoiTruongNhiet MoiTruongNhiet { get; set; } = MoiTruongNhiet.KhongSuoi;
 

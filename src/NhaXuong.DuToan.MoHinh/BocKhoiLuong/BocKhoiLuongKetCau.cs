@@ -514,6 +514,7 @@ namespace NhaXuong.DuToan.MoHinh.BocKhoiLuong
             if (cot.Count + vai.Count > 0)
             {
                 var dg = new List<(string, double, string)>();
+                bool hinh = Kc.CotBien.CanNong;
                 foreach (var d in cot) { dg.Add((ChiTiet(d), d.TongKg / 1000, d.CauKien)); SonDong(d, Tim(d.TietDien), d.TongKg); }
                 foreach (var d in vai) { dg.Add((ChiTiet(d), d.TongKg / 1000, d.CauKien)); SonDong(d, Kc.CotBien, d.TongKg); }
                 foreach (var d in banDe) dg.Add((ChiTiet(d), d.TongKg / 1000, d.CauKien));
@@ -521,7 +522,7 @@ namespace NhaXuong.DuToan.MoHinh.BocKhoiLuong
                 if (tyLe > 0) dg.Add(($"Bản mã, sườn, mặt bích, chi tiết liên kết cột (ước tính {So.Gon(tyLe * 100)} % × {So.D(goc, 1)} kg)", goc * tyLe / 1000, "lien-ket"));
                 foreach (var (nd, t, ng) in dg)
                 {
-                    _b.Them(HangMucKc.ThepKhung, $"Sản xuất cột thép tổ hợp từ thép tấm (tiết diện I), thép {macThep}", "tấn", nd, t, ng, tt => tt.DatChu("cot_thep", "to_hop"));
+                    _b.Them(HangMucKc.ThepKhung, $"Sản xuất cột thép {(hinh ? "bằng thép hình H cán nóng" : "tổ hợp từ thép tấm (tiết diện I)")}, thép {macThep}", "tấn", nd, t, ng, tt => tt.DatChu("cot_thep", hinh ? "thep_hinh" : "to_hop"));
                     _b.Them(HangMucKc.ThepKhung, "Lắp dựng cột thép các loại", "tấn", nd, t, ng);
                 }
             }

@@ -280,7 +280,7 @@ namespace NhaXuong.Ifc
                 switch (t.Dang)
                 {
                     case DangTietDien.I when h > 2 * tf && b > tw && tw > 0 && tf > 0:
-                        r = _w.Them("IFCISHAPEPROFILEDEF", new E("AREA"), ten, pos, b, h, tw, tf, null, null, null); break;
+                        r = _w.Them("IFCISHAPEPROFILEDEF", new E("AREA"), ten, pos, b, h, tw, tf, t.BanKinhLuon > 0 ? t.BanKinhLuon : (object?)null, null, null); break;
                     case DangTietDien.C when tw > 0 && b > 2 * tw && h > 2 * tw && tf < h / 2:
                         r = _w.Them("IFCCSHAPEPROFILEDEF", new E("AREA"), ten, pos, h, b, tw, tf > 0 ? tf : (object?)null, null); break;
                     case DangTietDien.Z when tw > 0 && b > tw && h > 2 * tw:

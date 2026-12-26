@@ -57,6 +57,11 @@ namespace NhaXuong.Core.CauHinh
             var kc = ct.KetCau;
             var td = loaiCot switch { LoaiCot.Bien => kc?.CotBien, LoaiCot.Giua => kc?.CotGiua, LoaiCot.Hoi => kc?.CotHoi, _ => null };
             var kh = LayKichThuocCot(ct.KhoiNha.LoaiKhung, loaiCot);
+            if (loaiCot != LoaiCot.VanPhong && KetCau.ThepHinhH.Dung(ct.KhoiNha))
+            {
+                var hc = td is { H: > 0 } ? KetCau.ThepHinhH.GanNhat(td.H, td.B > 0 ? td.B : kh.B) : KetCau.ThepHinhH.GanNhat(kh.H, kh.B);
+                return new KichThuocKyHieu { B = hc.B, H = hc.H };
+            }
             if (loaiCot == LoaiCot.VanPhong && kc?.VanPhong is { CotH: > 0 } vp)
                 return new KichThuocKyHieu { B = vp.CotB > 0 ? vp.CotB.Value : kh.B, H = vp.CotH.Value };
             if (td == null || td.H <= 0) return kh;

@@ -73,6 +73,8 @@ def doc_e2k(duong):
             v = m["vl"].setdefault(t[1], {})
             if gt(t, "E"): v["E"] = float(gt(t, "E")); v["U"] = float(gt(t, "U"))
             if gt(t, "TYPE"): v["loai"] = gt(t, "TYPE")
+        elif k == "FRAMESECTION" and gt(t, "MATERIAL") is None:
+            m["td"][t[1]]["hs"] = tuple(float(gt(t, kk, "1")) for kk in ("AMOD", "I3MOD", "I2MOD"))
         elif k == "FRAMESECTION":
             m["td"][t[1]] = dict(vl=gt(t, "MATERIAL"), dang=gt(t, "SHAPE"),
                                  **{kk: float(gt(t, kk)) for kk in ("D", "B", "TF", "TW", "T", "DIS") if gt(t, kk) is not None})
@@ -199,6 +201,8 @@ def dung_pynite(m):
         a, b = them_nut(di, ti), them_nut(dj, tj)
         td = m["td"][g["td"]]
         A, I33, I22, J = dac_trung(td)
+        hA, h3, h2 = td.get("hs", (1, 1, 1))  # hệ số nhân của thép hình cán nóng (góc lượn)
+        A, I33, I22 = A * hA, I33 * h3, I22 * h2
         e1, e2, e3 = truc_etabs(nut[a], nut[b], g["goc"])
         tenTd = f"S_{ten}"
         mo.add_section(tenTd, A, 1.0, 1.0, J)  # Iy, Iz gán sau khi biết trục PyNite
