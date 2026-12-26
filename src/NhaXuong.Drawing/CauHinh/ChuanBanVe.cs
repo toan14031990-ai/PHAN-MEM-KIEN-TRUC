@@ -22,7 +22,7 @@ namespace NhaXuong.Drawing.CauHinh
         public Dictionary<string, double[]> KhoGiay { get; set; } = new();
         public LeGiay Le { get; set; } = new();
         public List<int> TyLeUuTien { get; set; } = new() { 100, 150, 200 };
-        public List<int> TyLeDuPhong { get; set; } = new() { 250, 500 };
+        public List<int> TyLeDuPhong { get; set; } = new() { 250, 500, 750, 1000 };
         public KhungTenChuan KhungTen { get; set; } = new();
         /// <summary>Cách trình bày riêng cho khổ giấy nhỏ (vd "A3"): cỡ chữ thống nhất và mọi khoảng cách thu theo hệ số. Áp dụng cho mặt bằng, mái, mặt đứng, mặt cắt.</summary>
         public Dictionary<string, KhoGonChuan> KhoGon { get; set; } = new();

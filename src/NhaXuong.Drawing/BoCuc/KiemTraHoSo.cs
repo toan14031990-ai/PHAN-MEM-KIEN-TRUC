@@ -46,10 +46,11 @@ namespace NhaXuong.Drawing.BoCuc
                     if (kn.ToRieng ? PhamViNoiDung.CoNoiDungTrong(kn.Nguon, oKhungTen.No(-ds)) : Cat(v, oKhungTen, ds)) loi.Add($"{ten}: hình \"{kn.Ten}\" đè lên khung tên.");
                     for (int j = i + 1; j < t.KhungNhin.Count; j++)
                         if (Cat(v, t.KhungNhin[j].ViTri, ds)) loi.Add($"{ten}: hình \"{kn.Ten}\" chồng lên hình \"{t.KhungNhin[j].Ten}\".");
-                    // Nội dung của hình bị cửa sổ cắt mất (trừ hình tách nhiều tờ: cắt theo chiều ngang là chủ ý).
+                    // Nội dung của hình bị cửa sổ cắt mất (trừ hình tách nhiều tờ tại đường nối là chủ ý; tách theo chiều đứng thì không được cắt ngang bảng).
                     if (PhamViNoiDung.HopGiay(kn.Nguon) is Hop nd)
                     {
-                        bool tach = kn.CuaSo.XMin > ds || kn.CuaSo.XMax < kn.Nguon.RongGiay - ds;
+                        bool tach = kn.CuaSo.XMin > ds || kn.CuaSo.XMax < kn.Nguon.RongGiay - ds
+                            || (t.DuongNoi.Any(d => !d.Doc) && !CatBang(kn.Nguon, kn.CuaSo.YMin) && !CatBang(kn.Nguon, kn.CuaSo.YMax));
                         if (!tach && (nd.XMin < kn.CuaSo.XMin - 1 || nd.XMax > kn.CuaSo.XMax + 1 || nd.YMin < kn.CuaSo.YMin - 1 || nd.YMax > kn.CuaSo.YMax + 1))
                             loi.Add($"{ten}: một phần hình \"{kn.Ten}\" nằm ngoài khung nhìn (bị cắt).");
                     }
@@ -79,6 +80,13 @@ namespace NhaXuong.Drawing.BoCuc
             if (bo.To.Any(t => t.Loai == LoaiToHoSo.DanhMuc)) foreach (var t in bo.ToDanhSo)
                 if (!chuDm.Contains(t.KyHieu)) loi.Add($"Danh mục thiếu tờ {t.KyHieu}.");
             return loi;
+        }
+
+        /// <summary>Đường cắt ngang tại cao độ giấy <paramref name="y"/> có đi qua nét đứng của bảng nào không.</summary>
+        private static bool CatBang(ToBanVe to, double y)
+        {
+            double z = to.GocGiay.Y + y * to.TyLe;
+            return to.ThucThe.OfType<DuongThang>().Any(d => d.Lop == "KT-BANG" && Math.Abs(d.Dau.X - d.Cuoi.X) < 1e-6 && Math.Min(d.Dau.Y, d.Cuoi.Y) < z - to.TyLe && Math.Max(d.Dau.Y, d.Cuoi.Y) > z + to.TyLe);
         }
 
         private static bool Cat(Hop a, Hop b, double ds) => a.XMin < b.XMax - ds && a.XMax > b.XMin + ds && a.YMin < b.YMax - ds && a.YMax > b.YMin + ds;

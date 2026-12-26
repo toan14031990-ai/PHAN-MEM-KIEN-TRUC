@@ -104,6 +104,9 @@ namespace NhaXuong.Structural.ThietKeThep
         private double LucDocCanh(double n, double m) => Math.Abs(n) * _td.B * _td.Tf / _td.A + Math.Abs(m) / (_td.H - _td.Tf);
 
         /// <summary>Chiều sâu chôn bu lông móc: 25d của bu lông thép CT3 trong bê tông B12,5, nhân tỷ số cường độ bê tông và cường độ thép; không dưới 25d.</summary>
+        /// <summary>Chiều sâu chôn neo của các cỡ bu lông trong thư viện cần sâu hơn chỗ đang có, từ nhỏ đến lớn, mm.</summary>
+        internal IEnumerable<double> CacChieuSauLonHon() => _q.DuongKinh.Select(ChieuSauNeo).Where(x => x > _sauToiDa).Distinct().OrderBy(x => x);
+
         private double ChieuSauNeo(double d) => Math.Ceiling(Math.Max(_q.HeSoNeo, _q.HeSoNeo * (_q.RbtGoc / _bt.Rbt) * (Fba / _q.RbaGoc)) * d / 50 - 1e-9) * 50;
 
         /// <summary>Mọi điều kiện của một phương án (mỗi điều kiện lấy tổ hợp bất lợi nhất).</summary>

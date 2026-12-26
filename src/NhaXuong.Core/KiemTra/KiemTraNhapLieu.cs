@@ -34,6 +34,12 @@ namespace NhaXuong.Core.KiemTra
             }
 
             // Chiều rộng nhà → tự chia nhịp đều (thay danh sách nhịp).
+            if (k.ChieuRong is < 0)
+            {
+                tb.Loi("khoiNha.chieuRong", $"Chiều rộng nhà phải lớn hơn 0 (đang là {DinhDang.Mm(k.ChieuRong.Value)}).");
+                return tb;
+            }
+            if (k.ChieuRong is double wn && wn > 0 && !TrongKhoangCanh(wn, "Chiều rộng nhà", "khoiNha.chieuRong", ct.LaNhaVanPhong ? QuyTacNhaVanPhong.HanhLangHep : gh.NhipMin, gh, tb)) return tb;
             if (ct.LaNhaVanPhong && k.LoaiKhung == LoaiKhung.ThepTienChe)
                 tb.Loi("khoiNha.loaiKhung", "Nhà văn phòng đứng riêng hiện chỉ thiết kế được khung bê tông cốt thép. Đổi loại cột sang bê tông.");
             if (k.ChieuRong is double wv && wv > 0 && ct.LaNhaVanPhong)
@@ -72,6 +78,8 @@ namespace NhaXuong.Core.KiemTra
                     }
                 }
 
+            if (!tb.CoLoi && k.ChieuRong is not > 0) TrongKhoangCanh(k.Nhip!.Sum(), "Tổng các nhịp", "khoiNha.nhip", 0, gh, tb);
+
             // Bước cột
             bool coBuoc = k.BuocCot != null && k.BuocCot.Count > 0;
             bool coChia = k.ChiaBuoc != null;
@@ -83,10 +91,12 @@ namespace NhaXuong.Core.KiemTra
             {
                 for (int i = 0; i < k.BuocCot!.Count; i++)
                     KiemTraBuoc(k.BuocCot[i], $"khoiNha.buocCot[{i}]", gh, tb);
+                TrongKhoangCanh(k.BuocCot.Sum(), "Tổng các bước cột", "khoiNha.buocCot", 0, gh, tb);
             }
             else
             {
                 if (k.ChiaBuoc!.ChieuDaiTong <= 0) tb.Loi("khoiNha.chiaBuoc.chieuDaiTong", $"Tổng chiều dài phải lớn hơn 0 (đang là {DinhDang.Mm(k.ChiaBuoc.ChieuDaiTong)}).");
+                else TrongKhoangCanh(k.ChiaBuoc.ChieuDaiTong, "Tổng chiều dài", "khoiNha.chiaBuoc.chieuDaiTong", gh.BuocMin, gh, tb);
                 if (k.ChiaBuoc.BuocMongMuon <= 0) tb.Loi("khoiNha.chiaBuoc.buocMongMuon", $"Bước mong muốn phải lớn hơn 0 (đang là {DinhDang.Mm(k.ChiaBuoc.BuocMongMuon)}).");
                 else KiemTraBuoc(k.ChiaBuoc.BuocMongMuon, "khoiNha.chiaBuoc.buocMongMuon", gh, tb);
             }
@@ -114,6 +124,22 @@ namespace NhaXuong.Core.KiemTra
                 tb.Loi("khoiNha.buocCotHoiToiDa", "Bước cột hồi phải lớn hơn 0.");
             if (k.BaoChe != null && k.BaoChe.MepNgoaiDenTruc < 0)
                 tb.Loi("khoiNha.baoChe.mepNgoaiDenTruc", "Khoảng cách mép ngoài bao che đến trục không được âm.");
+
+            // Xưởng, văn phòng nhiều tầng
+            if (k.NhieuTang is { } nt)
+            {
+                const string pn = "khoiNha.nhieuTang.";
+                if (nt.SoTang < 1) tb.Loi(pn + "soTang", $"Số tầng phải từ 1 trở lên (đang là {nt.SoTang}).");
+                foreach (var (o, ten, v, ca0) in new[] { ("hoatTaiSan", "Hoạt tải sàn", nt.HoatTaiSan, false), ("tinhTaiThem", "Tải thiết bị, tường ngăn thêm trên sàn", nt.TinhTaiThem, true), ("loiLenCao.hoatTaiDoc", "Hoạt tải dốc xe", nt.LoiLenCao?.HoatTaiDoc, false) })
+                    if (v is double q && (q < 0 || q == 0 && !ca0 || q > gh.HoatTaiSanMax))
+                        tb.Loi(pn + o, $"{ten} {DinhDang.So(q)} kN/m² ngoài phạm vi {(ca0 ? "từ 0" : "lớn hơn 0")} đến {DinhDang.So(gh.HoatTaiSanMax)} kN/m². Kiểm tra lại đơn vị (1 kN/m² ≈ 100 kg/m²).");
+            }
+            KiemTraCaoTran(ct, (qkt ?? QuyTacKienTruc.MacDinh()).Tran, tb);
+            if (ct.KetCau?.DiaChat is { } dat)
+            {
+                if (dat.SucChiuTai is < 0) tb.Loi("ketCau.diaChat.sucChiuTai", "Sức chịu tải nền R phải lớn hơn 0 (kPa), hoặc để trống.");
+                if (dat.ChieuSauChonMong is <= 0) tb.Loi("ketCau.diaChat.chieuSauChonMong", "Chiều sâu chôn móng phải lớn hơn 0 (mm), hoặc để trống.");
+            }
 
             if (tb.CoLoi) return tb; // Không dựng được lưới để kiểm tra tham chiếu trục.
 
@@ -169,7 +195,9 @@ namespace NhaXuong.Core.KiemTra
                 string p = $"cauTruc[{i}]";
                 if (c.Nhip < 1 || c.Nhip > k.Nhip!.Count) { tb.Loi(p + ".nhip", $"Nhịp đặt cầu trục phải từ 1 đến {k.Nhip!.Count}, đang là {c.Nhip}."); continue; }
                 if (c.SoLuong < 1) tb.Loi(p + ".soLuong", "Số lượng cầu trục phải từ 1 trở lên.");
+                else if (c.SoLuong > gh.SoCauTrucMotNhipMax) tb.CanhBao(p + ".soLuong", $"{c.SoLuong} cầu trục trong một nhịp là bất thường (thường không quá {gh.SoCauTrucMotNhipMax}); kiểm tra lại số nhập.");
                 if (c.SucNang <= 0) tb.Loi(p + ".sucNang", "Sức nâng phải lớn hơn 0 (tấn).");
+                else if (c.SucNang > gh.SucNangCauTrucMax) tb.CanhBao(p + ".sucNang", $"Sức nâng {DinhDang.So(c.SucNang)} tấn lớn hơn mức {DinhDang.So(gh.SucNangCauTrucMax)} tấn mà bảng ray, bảng cầu trục của phần mềm có số liệu. Kiểm tra lại số nhập (đơn vị tấn); cầu trục lớn hơn phải tính riêng theo số liệu của hãng.");
                 if (c.TimRayDenTruc < 0) tb.Loi(p + ".timRayDenTruc", "Khoảng cách tim ray đến trục không được âm.");
                 double nhip = k.Nhip![c.Nhip - 1];
                 double lkDung = nhip - 2 * c.TimRayDenTruc;
@@ -251,6 +279,51 @@ namespace NhaXuong.Core.KiemTra
                 }
             }
             return tb;
+        }
+
+        /// <summary>
+        /// Cao trần nhập: xét ngay trên số nhập, kể cả khi nhà chưa có phòng nào hoặc chưa chọn loại trần (lúc đó phần bố trí trần không đọc tới số này).
+        /// Trần đang dùng mà thấp hơn mức đi lại được là lỗi; còn lại là cảnh báo.
+        /// </summary>
+        private static void KiemTraCaoTran(CongTrinh ct, QuyTacTran q, DanhSachThongBao tb)
+        {
+            if (ct.KienTruc?.Tran is not { } tr) return;
+            var k = ct.KhoiNha;
+            // Tầng cao nhất mà phòng có thể nằm: tầng xưởng, tầng văn phòng; nhà một tầng lấy tới đỉnh cột.
+            double CaoTang(int? tang)
+            {
+                var ds = new List<double>();
+                if (ct.KhoiVanPhong is { SoTang: > 0 and < 100, ChieuCaoTang: not null } vp)
+                    ds.AddRange(Enumerable.Range(1, vp.SoTang).Where(t => tang is null || t == tang).Select(vp.CaoTang));
+                if (k.NhieuTang is { SoTang: > 1 and < 100, ChieuCaoTang: not null } nt)
+                    ds.AddRange(Enumerable.Range(1, nt.SoTang).Where(t => tang is null || t == tang).Select(nt.CaoTang));
+                else if (tang is null or 1) ds.Add(k.CaoDoDinhCot);
+                return ds.DefaultIfEmpty(0).Max();
+            }
+            void Xet(double? cao, string p, string ten, int? tang, bool dung)
+            {
+                if (cao is not double c) return;
+                double h = CaoTang(tang);
+                if (c < q.CaoToiThieu)
+                {
+                    string loi = $"{ten} {DinhDang.Mm(c)} thấp hơn mức tối thiểu {DinhDang.Mm(q.CaoToiThieu)}. Nhập khoảng cách từ mặt sàn lên trần, đơn vị mm (ví dụ {DinhDang.Mm(q.CaoMacDinh)}), hoặc để trống để phần mềm tự chọn.";
+                    if (dung && c < q.CaoDiLaiMin) tb.Loi(p, loi); else tb.CanhBao(p, loi);
+                }
+                else if (h > 0 && c >= h)
+                    tb.CanhBao(p, $"{ten} {DinhDang.Mm(c)} cao hơn chiều cao {(tang is int t ? $"tầng {t}" : "tầng")} {DinhDang.Mm(h)}. Phần mềm sẽ hạ trần xuống dưới dầm; kiểm tra lại số nhập.");
+            }
+            bool chung = tr.Loai != LoaiTran.Khong;
+            Xet(tr.Cao, "kienTruc.tran.cao", "Cao trần phòng", null, chung);
+            Xet(tr.CaoWc, "kienTruc.tran.caoWc", "Cao trần vệ sinh", null, chung && tr.Wc != LoaiTran.Khong);
+            for (int i = 0; i < tr.Phong.Count; i++)
+                Xet(tr.Phong[i].Cao, $"kienTruc.tran.phong[{i}].cao", $"Cao trần phòng \"{tr.Phong[i].Ten}\"", tr.Phong[i].Tang, (tr.Phong[i].Loai ?? tr.Loai) != LoaiTran.Khong);
+        }
+
+        private static bool TrongKhoangCanh(double v, string ten, string p, double min, GioiHanNhapLieu gh, DanhSachThongBao tb)
+        {
+            if (v >= min && v <= gh.CanhNhaMax) return true;
+            tb.Loi(p, $"{ten} {DinhDang.Met(v)} ngoài phạm vi {DinhDang.Met(min)} – {DinhDang.Met(gh.CanhNhaMax)}. Kiểm tra lại đơn vị (phải nhập mm){(v > gh.CanhNhaMax ? "; nhà dài hơn thì tách thành nhiều nhà" : "")}.");
+            return false;
         }
 
         private static void KiemTraBuoc(double b, string p, GioiHanNhapLieu gh, DanhSachThongBao tb)

@@ -112,6 +112,13 @@ namespace NhaXuong.Core.CauHinh
         public double DoDocMaiKhuyenNghiMax { get; set; } = 30;
         public int SoTangVanPhongMax { get; set; } = 5;
         public double KhoangHoDinhRayDenDinhCotMin { get; set; } = 1500;
+        /// <summary>Chiều dài, chiều rộng cả nhà lớn nhất, mm. Dài hơn thì bản vẽ tràn khổ và tính rất lâu; tách thành nhiều nhà.</summary>
+        public double CanhNhaMax { get; set; } = 600000;
+        /// <summary>Hoạt tải sàn tầng lớn nhất, kN/m²: quá số này thường là nhập nhầm kg/m².</summary>
+        public double HoatTaiSanMax { get; set; } = 50;
+        /// <summary>Sức nâng lớn nhất có trong bảng ray (ket_cau.json), tấn.</summary>
+        public double SucNangCauTrucMax { get; set; } = 50;
+        public int SoCauTrucMotNhipMax { get; set; } = 4;
     }
 
     public enum LoaiCot { Bien, Giua, Hoi, VanPhong }

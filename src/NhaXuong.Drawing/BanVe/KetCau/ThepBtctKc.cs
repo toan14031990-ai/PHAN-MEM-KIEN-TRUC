@@ -256,12 +256,12 @@ namespace NhaXuong.Drawing.BanVe.KetCau
         public static IEnumerable<int> CacPhan(MoHinhKetCau kc) =>
             kc.ThongKeCotThep.Count <= CotThepChungTo && (Core.SongNgu.NgonNgu.DangDung == Core.SongNgu.NgonNguDich.Khong || kc.ThongKeCotThep.Count + kc.ThongKeThepHinh.Count <= 40) ? new[] { 0 } : Enumerable.Range(1, 1 + (kc.ThongKeCotThep.Count + CotThepMoiTo) / CotThepMoiTo);
         // Song ngữ thử thêm vài cách chia cột bảng, lấy cách đầu tiên vừa tờ.
-        protected override int SoMuc => Core.SongNgu.NgonNgu.DangDung == Core.SongNgu.NgonNguDich.Khong ? 2 : 6;
+        protected override int SoMuc => Core.SongNgu.NgonNgu.DangDung == Core.SongNgu.NgonNguDich.Khong ? 4 : 6;
         private static int DongToiDa => Hang(34);
 
         protected override List<Hinh> TaoHinh(int muc)
         {
-            int dong = muc == 0 ? DongToiDa : Core.SongNgu.NgonNgu.DangDung == Core.SongNgu.NgonNguDich.Khong ? 60 : 20 + 5 * muc;
+            int dong = muc == 0 ? DongToiDa : Core.SongNgu.NgonNgu.DangDung == Core.SongNgu.NgonNguDich.Khong ? new[] { 60, 45, 28 }[muc - 1] : 20 + 5 * muc;
             var ds = new List<Hinh>();
             if (_phan <= 1) ThemThepHinh(ds, dong);
             if (_phan != 1) ThemCotThep(ds, dong);

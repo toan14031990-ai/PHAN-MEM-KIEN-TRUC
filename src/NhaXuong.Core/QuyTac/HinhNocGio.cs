@@ -23,6 +23,7 @@ namespace NhaXuong.Core.QuyTac
         public static readonly ThepNocGio Nhe = new("I150x75x5x7", 150, 75, 5, 7, 1785, 6.66e6, 4.95e5, false);
         /// <summary>Gió mạnh hoặc bước khung lớn: thép nặng hơn, góc trụ hàn thấu và có sườn chéo, bu lông xà gồ M16.</summary>
         public static readonly ThepNocGio Nang = new("H148x100x6x9", 148, 100, 6, 9, 2684, 1.02e7, 1.51e6, true);
+        public static ThepNocGio? TheoTen(string? ten) => new[] { Nhe, Nang }.FirstOrDefault(t => t.Ten == ten);
         /// <summary>Ngưỡng W0·k·bước khung (daN/m) của cỡ nhẹ, rút từ ThietKeNocGio: góc trụ – kèo nóc dùng khoảng 95%.</summary>
         public const double NguongNhe = 625;
 
@@ -55,8 +56,12 @@ namespace NhaXuong.Core.QuyTac
     /// </summary>
     public static class HinhNocGio
     {
-        /// <summary>Xà gồ C180 đỡ tôn diềm, tôn chân (nằm ngang, bụng ở trên).</summary>
+        /// <summary>Xà gồ C đỡ tôn diềm, tôn chân (nằm ngang, bụng ở trên): chiều cao theo bản mẫu; bước khung lớn thì tăng ở <see cref="CuaTroiDinhVi.CaoXaGo"/>.</summary>
         public const double CaoXaGoDo = 180;
+        /// <summary>Xà gồ mái nóc: tim cách nóc, cách đầu kèo nóc khi mỗi bên 2 hàng, khi từ 3 hàng.</summary>
+        private const double XaGoCachNoc = 200, XaGoCachDauKeo = 340, XaGoCachDauKeoDay = 140;
+        /// <summary>Từ chân trụ đến nóc không ngắn hơn mức này để còn chỗ đặt khung khi tăng chiều cao xà gồ đỡ tôn.</summary>
+        public const double TimTruMin = 230;
         public const double DayBanDe = 12, DaiBanDe = 180;
         /// <summary>Mép họng (tôn chân) đến tim chân trụ; mép tôn mái nóc đến đầu kèo nóc.</summary>
         public const double HongDenTru = 370, MepDenDauKeo = 104;
@@ -64,7 +69,7 @@ namespace NhaXuong.Core.QuyTac
         public const double TyLeXaGoChan = 0.58, TyLeTreo = 0.52;
         public const double RongMin = 1200, CaoMin = 900, VuonMin = 500, DaiMin = 6000;
 
-        public static double TimTru(CuaTroiDinhVi c) => c.Rong / 2 - HongDenTru;
+        public static double TimTru(CuaTroiDinhVi c) => c.Rong / 2 - HongDenTru - (c.CaoXaGo - CaoXaGoDo);
 
         public static List<ManhNocGio> Dung(CuaTroiDinhVi c, MoHinhMai mai)
         {
@@ -85,7 +90,7 @@ namespace NhaXuong.Core.QuyTac
             double h = c.Thep.H;
             double thong = c.Cao * cos - h; // thông thuỷ vuông góc mái: mặt trên kèo chính → mặt dưới kèo nóc
             // Kèo nóc
-            double dDau = c.Rong / 2 + c.Vuon - MepDenDauKeo;
+            double dDau = c.Rong / 2 + c.Vuon - MepDenDauKeo - (c.CaoXaGo - CaoXaGoDo);
             var dau = (dDau, ZNoc(dDau));
             Them(PhanNocGio.KeoNoc, (0, ZNoc(0)), dau, Di(dau, 0, -h), (0, ZNoc(0) - h / cos));
             // Trụ + bản đế
@@ -100,15 +105,16 @@ namespace NhaXuong.Core.QuyTac
             // Xà gồ đỡ tôn: C180 từ mặt ngoài trụ / đoạn treo vươn ra
             (double D, double Z) XaGoDo((double D, double Z) g)
             {
-                const double b = 3;
-                Them(PhanNocGio.XaGoDo, g, Di(g, CaoXaGoDo, 0), Di(g, CaoXaGoDo, -c.CanhXaGo), Di(g, CaoXaGoDo - b, -c.CanhXaGo), Di(g, CaoXaGoDo - b, -b), Di(g, b, -b), Di(g, b, -c.CanhXaGo), Di(g, 0, -c.CanhXaGo));
-                return Di(g, CaoXaGoDo, 0);
+                const double b = 3; double w = c.CaoXaGo;
+                Them(PhanNocGio.XaGoDo, g, Di(g, w, 0), Di(g, w, -c.CanhXaGo), Di(g, w - b, -c.CanhXaGo), Di(g, w - b, -b), Di(g, b, -b), Di(g, b, -c.CanhXaGo), Di(g, 0, -c.CanhXaGo));
+                return Di(g, w, 0);
             }
             var xgChan = XaGoDo(Di(chan, h / 2, TyLeXaGoChan * thong));
             var xgDiem = XaGoDo(Di(goc, 0, -treo + c.CanhXaGo));
             // Xà gồ mái trên kèo nóc: cạnh nóc và gần mép, cao bằng xà gồ mái chính để hai mặt tôn song song
             double xg = Math.Max(20, day * cos - mai.DaySongTon);
-            foreach (double d in new[] { 200, dDau - 340 })
+            int hang = Math.Max(2, c.HangXaGoMai); double cuoi = dDau - (hang == 2 ? XaGoCachDauKeo : XaGoCachDauKeoDay);
+            foreach (double d in Enumerable.Range(0, hang).Select(q => XaGoCachNoc + (cuoi - XaGoCachNoc) * q / (hang - 1)))
             {
                 var g = (d, ZNoc(d));
                 const double b = 3, w = 60;

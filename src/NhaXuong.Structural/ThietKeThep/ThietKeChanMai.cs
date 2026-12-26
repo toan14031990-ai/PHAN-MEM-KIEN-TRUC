@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using NhaXuong.Core.KetCau;
+using NhaXuong.Core.MoHinh;
 using NhaXuong.Core.QuyTac;
 using NhaXuong.Structural.CauHinh;
 using NhaXuong.Structural.TaiTrong;
@@ -22,18 +23,54 @@ namespace NhaXuong.Structural.ThietKeThep
         {
             var ds = new List<KetQuaCauKienPhu>();
             if (m.KetCau.ChanMai is not { } k || tai.Gio is not { } g) return ds;
-            if (k.TruDs.Count > 0) ds.Add(Tru(k, g));
-            if (k.XaGoDs.Count > 0) ds.Add(XaGo(k, g));
+            if (k.TruDs.Count > 0) ds.Add(Tru(k, k.ViTri.Tru, g));
+            if (k.XaGoDs.Count > 0) ds.Add(XaGo(k, KhoangCachXaGo(k), g));
             return ds;
         }
 
+        /// <summary>Khoảng cách hàng xà gồ thử lần lượt khi hàng thưa không đủ, mm.</summary>
+        private static readonly double[] BuocHang = { 800, 650, 500 };
+
+        /// <summary>Kiểm tra với cỡ đang có; chưa đạt thì lấy cỡ trụ kế tiếp, xếp hàng xà gồ dày hơn. Trả về kết quả của cỡ cuối cùng và cỡ đã tăng (null khi cỡ đang có đã đủ).</summary>
+        public (List<KetQuaCauKienPhu> KetQua, ChanMaiTuChon? Tang) TuChon(MoHinhDaDung m, KetQuaTaiTrong tai)
+        {
+            var ds = new List<KetQuaCauKienPhu>(); ChanMaiTuChon? tang = null;
+            if (m.KetCau.ChanMai is not { } k || tai.Gio is not { } g) return (ds, null);
+            if (k.TruDs.Count > 0)
+            {
+                var t = k.ViTri.Tru; var kq = Tru(k, t, g);
+                foreach (var lon in ThepTruChanMai.Bang.SkipWhile(x => x.Ten != t.Ten).Skip(1))
+                {
+                    if (kq.Dat) break;
+                    kq = Tru(k, lon, g); (tang ??= new()).Tru = lon.Ten;
+                }
+                ds.Add(kq);
+            }
+            if (k.XaGoDs.Count > 0)
+            {
+                double a = KhoangCachXaGo(k); var kq = XaGo(k, a, g);
+                // Các hàng chia đều từ hàng xà gồ tường trên cùng đến đỉnh, nên phần tường này cao đúng số hàng × khoảng cách
+                double cao = a * HangXaGo(k).Count, truoc = k.ViTri.BuocHangXaGo;
+                foreach (double b in BuocHang.Where(x => x < truoc))
+                {
+                    if (kq.Dat) break;
+                    kq = XaGo(k, cao / Math.Ceiling(cao / b - 1e-6), g); (tang ??= new()).BuocXaGo = b;
+                }
+                ds.Add(kq);
+            }
+            return (ds, tang);
+        }
+
+        private static List<double> HangXaGo(ChanMaiKc k) => k.XaGoDs.Where(x => x.Mat == "DOC").Select(x => x.Z0).Distinct().OrderBy(v => v).ToList();
+        private static double KhoangCachXaGo(ChanMaiKc k) { var z = HangXaGo(k); return z.Count > 1 ? z.Skip(1).Zip(z, (p, q) => p - q).Max() : k.ViTri.BuocHangXaGo; }
+
         private static MucKiemTra Muc(NhomKiemTra n, string ten, double gt, double gh, string dv, string ct) => new() { Nhom = n, Ten = ten, GiaTri = gt, GioiHan = gh, DonVi = dv, CongThuc = ct };
 
-        private KetQuaCauKienPhu Tru(ChanMaiKc k, KetQuaGio g)
+        private KetQuaCauKienPhu Tru(ChanMaiKc k, ThepTruChanMai t, KetQuaGio g)
         {
-            var c = k.ViTri; var t = c.Tru; var td = k.Tru;
-            var kq = new KetQuaCauKienPhu { Ten = "Trụ tường chắn mái", SoBo = td.Ten, TietDien = td.Ten, Td = td, GhiChu = "Trụ tính công xôn ngàm trên đầu kèo; lực và mô men chân trụ đã đặt vào đỉnh cột khung chính" };
-            double h = k.CaoTru / 1000 + t.DayBanDe / 1000, b = k.Buoc / 1000, qc = g.WDonVi * ThepTruChanMai.Cx * b, q = qc * g.GammaF, M = q * h * h / 2, V = q * h;
+            var td = t.TietDien();
+            var kq = new KetQuaCauKienPhu { Ten = "Trụ tường chắn mái", SoBo = k.Tru.Ten, TietDien = td.Ten, Td = td, GhiChu = "Trụ tính công xôn ngàm trên đầu kèo; lực và mô men chân trụ đã đặt vào đỉnh cột khung chính" };
+            double h = (k.CaoTru + k.ViTri.Tru.DayBanDe) / 1000, b = k.Buoc / 1000, qc = g.WDonVi * ThepTruChanMai.Cx * b, q = qc * g.GammaF, M = q * h * h / 2, V = q * h;
             double f = _c.VatLieu.FTheoDay(t.Tf), fv = _c.VatLieu.HeSoCat * f, e = _c.VatLieu.E, wx = td.Ix / (t.H / 2);
             kq.SoLieu.Add($"Chiều cao trụ h = {S(h, "0.###")} m, bước trụ lớn nhất b = {S(b, "0.###")} m, {k.TruDs.Count} trụ");
             kq.SoLieu.Add($"Gió: q = w·cx·b·γf = {S(g.WDonVi, "0.###")}·{S(ThepTruChanMai.Cx)}·{S(b, "0.###")}·{S(g.GammaF, "0.##")} = {S(q, "0.###")} kN/m; cx = {S(ThepTruChanMai.Cx)} là hệ số lấy trước cho tường chắn hở hai mặt, kỹ sư đối chiếu phụ lục F TCVN 2737:2023");
@@ -59,12 +96,11 @@ namespace NhaXuong.Structural.ThietKeThep
             return kq;
         }
 
-        private KetQuaCauKienPhu XaGo(ChanMaiKc k, KetQuaGio g)
+        private KetQuaCauKienPhu XaGo(ChanMaiKc k, double buocHang, KetQuaGio g)
         {
             var td = k.XaGo;
             var kq = new KetQuaCauKienPhu { Ten = "Xà gồ tường chắn mái", SoBo = td.Ten, TietDien = td.Ten, Td = td };
-            var z = k.XaGoDs.Where(x => x.Mat == "DOC").Select(x => x.Z0).Distinct().OrderBy(v => v).ToList();
-            double a = (z.Count > 1 ? z.Skip(1).Zip(z, (p, q) => p - q).Max() : TuongChanMaiDinhVi.BuocXaGo) / 1000, L = k.Buoc / 1000;
+            double a = buocHang / 1000, L = k.Buoc / 1000;
             var (ix, wx, _, wy, _) = ThietKePhu.DacTrungXaGo(DangTietDien.C, td.H, td.B, td.Tf, td.Tw);
             double qc = g.WDonVi * ThepTruChanMai.Cx * a, q = qc * g.GammaF, M = q * L * L / 8, f = _c.ThuVien.XaGo.F * _c.GammaC.XaGo;
             double gd = (td.KgM * 9.81e-3 + 0.15 * a) * 1.2, ly = L / (k.HangTy + 1), my = gd * ly * ly / 8;

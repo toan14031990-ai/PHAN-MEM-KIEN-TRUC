@@ -22,6 +22,8 @@ namespace NhaXuong.Structural.ThietKeThep
         public string ToHop { get; set; } = "";
         public string ViTri { get; set; } = "";
         public string DonVi { get; set; } = "";
+        /// <summary>Nóc gió: bộ phận phải tăng cỡ khi mục này không đạt.</summary>
+        internal BoPhanNocGio Bo { get; set; }
         public static string TenNhom(NhomKiemTra n) => n switch
         {
             NhomKiemTra.Ben => "Bền",

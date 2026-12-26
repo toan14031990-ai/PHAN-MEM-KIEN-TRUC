@@ -174,14 +174,18 @@ namespace NhaXuong.Drawing.HoSo
                 bool songNgu = Core.SongNgu.NgonNgu.DangDung != Core.SongNgu.NgonNguDich.Khong; // bảng cao thêm dòng dịch: chỉ nhận khi không chạm hình
                 if (r.CanTach ? (!ca.QuaKho || (r.TyLeIn > 100 && ca.TyLeIn <= 500)) && (!songNgu || KiemTraBanVe.KiemTra(ca, _cSinh).Count == 0) : !ca.QuaKho && ca.TyLeIn < r.TyLeIn && KiemTraBanVe.KiemTra(ca, _cSinh).Count == 0) { ca.ThucThe.RemoveAll(e => e.ThuocKhungTen); _nguyenTo.Add(ca); return ca; }
             }
-            if (r.CanTach || KiemTraBanVe.KiemTra(r, _c, true).Count == 0) return r;
+            if (r.CanTach) return r;
+            // Chú thích thật có thể cao hơn dự tính lúc chọn tỷ lệ (nhà ngắn, sâu): thử tỷ lệ kế tiếp trước khi phải tách tờ.
+            bool vua = Vua(r.RongGiay, r.CaoGiay);
+            if (vua && KiemTraBanVe.KiemTra(r, _c, true).Count == 0) return r;
             var thu = _c.HeSoGiay == 1 ? new List<int> { 50, 100, 150, 200 } : _c.KhoGon[_ch.KhoGiay].TyLe;
             foreach (var t in thu.Where(t => t > r.TyLeIn))
             {
                 var tc = TuyChonKhungNhin(); tc.TyLe = t;
                 var r2 = tao(_c, tc);
-                if (!Vua(r2.RongGiay, r2.CaoGiay)) break;
+                if (!Vua(r2.RongGiay, r2.CaoGiay)) { if (vua) break; continue; }
                 if (KiemTraBanVe.KiemTra(r2, _c, true).Count == 0) return r2;
+                if (!vua) { r = r2; vua = true; }
             }
             return r;
         }

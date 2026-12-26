@@ -34,6 +34,8 @@ namespace NhaXuong.Core.MoHinh
         public CocKhaiBao? Coc { get; set; }
         /// <summary>Cao độ mặt cổ móng (đáy bản đế cột thép / chân cột BTCT), mm. Bỏ trống lấy cấu hình.</summary>
         public double? CaoDoMatMong { get; set; }
+        /// <summary>Kích thước phần mềm tự tăng khi cỡ lấy sẵn không đủ. Mỗi lần thiết kế tính lại từ đầu; người dùng không nhập.</summary>
+        public TuChonKhaiBao? TuChon { get; set; }
 
         /// <summary>Tiết diện chữ I tổ hợp người dùng nhập (thép); BTCT chỉ dùng b, h.</summary>
         public TietDienIKhaiBao? CotBien { get; set; }
@@ -222,6 +224,40 @@ namespace NhaXuong.Core.MoHinh
         public double B { get; set; }
         public double? Tw { get; set; }
         public double? Tf { get; set; }
+    }
+
+    /// <summary>Kết quả tự tăng cỡ của lần thiết kế gần nhất (ketCau.tuChon). Ô trống: dùng cỡ lấy sẵn theo quy tắc.</summary>
+    public sealed class TuChonKhaiBao
+    {
+        /// <summary>Chiều sâu đáy móng để đủ chỗ chôn bu lông neo chân cột thép, mm; chỉ dùng khi không nhập <see cref="DiaChatKhaiBao.ChieuSauChonMong"/>.</summary>
+        public double? ChieuSauMong { get; set; }
+        public NocGioTuChon? NocGio { get; set; }
+        public ChanMaiTuChon? ChanMai { get; set; }
+    }
+
+    /// <summary>Cỡ thép nóc gió đã tăng theo bản tính.</summary>
+    public sealed class NocGioTuChon
+    {
+        /// <summary>Tên thép khung nóc gió, một cỡ của ThepNocGio.</summary>
+        public string? Khung { get; set; }
+        /// <summary>Xà gồ C đỡ tôn: cao, cánh, dày, mm.</summary>
+        public double? XaGoCao { get; set; }
+        public double? XaGoCanh { get; set; }
+        public double? XaGoDay { get; set; }
+        /// <summary>Số hàng xà gồ mái nóc mỗi bên.</summary>
+        public int? HangXaGoMai { get; set; }
+        /// <summary>Tên thép dầm phụ đỡ khung đầu.</summary>
+        public string? DamPhu { get; set; }
+        /// <summary>Khung BTCT: bu lông chân trụ xuyên suốt dầm mái thay bu lông hoá chất.</summary>
+        public bool? BuLongXuyenDam { get; set; }
+    }
+
+    /// <summary>Cỡ thép tường chắn mái đã tăng theo bản tính.</summary>
+    public sealed class ChanMaiTuChon
+    {
+        public string? Tru { get; set; }
+        /// <summary>Khoảng cách lớn nhất giữa hai hàng xà gồ, mm.</summary>
+        public double? BuocXaGo { get; set; }
     }
 
     public sealed class XaGoKhaiBao

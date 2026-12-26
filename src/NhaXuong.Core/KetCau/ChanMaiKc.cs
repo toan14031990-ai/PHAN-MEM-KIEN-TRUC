@@ -108,7 +108,7 @@ namespace NhaXuong.Core.KetCau
                 yield return new DongThepHinh(nhom, "Trụ tường chắn mái", Tru.Ten, g.Count(), g.Key, Tru.KgM);
             if (XaGoDs.Count > 0) yield return new DongThepHinh(nhom, "Xà gồ tường chắn mái (ΣL)", XaGo.Ten, 1, XaGoDs.Sum(x => x.ChieuDai), XaGo.KgM);
             if (XaGoDs.Count > 0 && Buoc > 0)
-                yield return new DongThepHinh(nhom, "Ty giằng xà gồ chắn mái", "Φ12", (int)Math.Ceiling(XaGoDs.Sum(x => x.ChieuDai) / Buoc) * HangTy, TuongChanMaiDinhVi.BuocXaGo + 100, BuLongKc.KgM(12));
+                yield return new DongThepHinh(nhom, "Ty giằng xà gồ chắn mái", "Φ12", (int)Math.Ceiling(XaGoDs.Sum(x => x.ChieuDai) / Buoc) * HangTy, ViTri.BuocHangXaGo + 100, BuLongKc.KgM(12));
             if (TruDs.Count == 0) yield break;
             foreach (var b in BanThep) if (b.SoMotKhung > 0) yield return new DongThepHinh(nhom, b.Ten + " chắn mái", b.QuyCach, b.SoMotKhung * TruDs.Count, 1000, b.Kg);
             foreach (var b in BuLong) if (b.SoMotKhung > 0) yield return new DongThepHinh(nhom, $"Bu lông {char.ToLowerInvariant(b.Ten[0])}{b.Ten.Substring(1)}", b.QuyCach, b.SoMotKhung * TruDs.Count, b.Dai, BuLongKc.KgM(b.D));

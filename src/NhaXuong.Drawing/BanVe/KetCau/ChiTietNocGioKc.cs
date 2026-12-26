@@ -217,8 +217,8 @@ namespace NhaXuong.Drawing.BanVe.KetCau
         // ─────────── 11. xà gồ C đỡ tôn (vẽ theo phương trụ) ───────────
         private Hinh OXaGoDo(int tl)
         {
-            const double W = HinhNocGio.CaoXaGoDo, tren = 90, duoi = -150;
-            double F = C.CanhXaGo;
+            const double tren = 90, duoi = -150;
+            double W = C.CaoXaGo, F = C.CanhXaGo;
             double H = Ng.H, tf = Ng.Tf, D = LK.DBuLongXaGo(Ng), t = _n.XaGoDo.Tw, mep = _n.XaGoDo.Tf;
             var h = OHinh("CHI TIẾT 11 – XÀ GỒ ĐỠ TÔN – TRỤ, ĐOẠN TREO", tl, -H, duoi, W + 25, tren, 1, 2);
             h.Ve = hh =>

@@ -28,5 +28,6 @@ namespace NhaXuong.Core.KiemTra
         /// <summary>Đổi mm sang chuỗi mét kiểu Việt Nam: 7500 → "7,5 m".</summary>
         public static string Met(double mm) => (mm / 1000.0).ToString("0.###", System.Globalization.CultureInfo.InvariantCulture).Replace('.', ',') + " m";
         public static string Mm(double mm) => mm.ToString("0.#", System.Globalization.CultureInfo.InvariantCulture) + " mm";
+        public static string So(double v) => v.ToString("0.###", System.Globalization.CultureInfo.InvariantCulture).Replace('.', ',');
     }
 }

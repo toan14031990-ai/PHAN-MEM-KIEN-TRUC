@@ -11,6 +11,9 @@ using LK = NhaXuong.Core.KetCau.LienKetNocGio;
 
 namespace NhaXuong.Structural.ThietKeThep
 {
+    /// <summary>Bộ phận nóc gió tăng cỡ được: khung (kể cả liên kết đi theo cỡ khung), xà gồ đỡ tôn, xà gồ mái, neo vào bê tông, dầm phụ.</summary>
+    internal enum BoPhanNocGio { Khung, XaGoDo, XaGoMai, NeoBeTong, DamPhu }
+
     /// <summary>Kiểm tra nóc gió theo tải của công trình (TCVN 2737:2023, TCVN 5575:2024): khung trụ – kèo nóc – đoạn treo, bu lông, bản thép,
     /// đường hàn, xà gồ và giằng dọc nhà. Kích thước lấy ở <see cref="HinhNocGio"/>, <see cref="LienKetNocGio"/>
     /// nên bản vẽ và bản tính luôn cùng số.
@@ -36,15 +39,71 @@ namespace NhaXuong.Structural.ThietKeThep
 
         private static double AbnBuLong(double d) => d switch { 12 => 84.3, 16 => 157, 20 => 245, _ => 0.78 * Math.PI * d * d / 4 };
 
-        public List<KetQuaCauKienPhu> ThietKe(MoHinhDaDung m, KetQuaTaiTrong tai, LapTaiTrong l)
+        public List<KetQuaCauKienPhu> ThietKe(MoHinhDaDung m, KetQuaTaiTrong tai, LapTaiTrong l) =>
+            Chinh(m) is { } n && tai.Gio is { } g ? KiemTra(m, g, l, n) : new();
+
+        /// <summary>Nóc gió có khung nhận tải rộng nhất, đại diện cho mọi nóc gió của nhà.</summary>
+        private static NocGioKc? Chinh(MoHinhDaDung m) => m.KetCau.NocGio.Where(x => x.X.Count > 0).OrderByDescending(BeRongTai).FirstOrDefault();
+
+        private List<KetQuaCauKienPhu> KiemTra(MoHinhDaDung m, KetQuaGio g, LapTaiTrong l, NocGioKc n)
         {
-            var ds = new List<KetQuaCauKienPhu>();
-            var n = m.KetCau.NocGio.Where(x => x.X.Count > 0).OrderByDescending(x => BeRongTai(x)).FirstOrDefault();
-            if (n == null || tai.Gio == null) return ds;
-            var t = new Tinh(this, m, tai.Gio, l, n);
-            ds.Add(t.Khung()); ds.Add(t.LienKet()); ds.Add(t.XaGo()); ds.Add(t.DocNha());
+            var t = new Tinh(this, m, g, l, n);
+            var ds = new List<KetQuaCauKienPhu> { t.Khung(), t.LienKet(), t.XaGo(), t.DocNha() };
             if (n.DamPhu.Count > 0) ds.Add(t.DamPhu());
             return ds;
+        }
+
+        /// <summary>Xà gồ C đỡ tôn (cao, cánh, dày) thử lần lượt khi cỡ lấy sẵn không đủ.</summary>
+        private static readonly (double H, double B, double T)[] CoXaGoDo =
+        {
+            (180, 65, 2.5), (180, 75, 3), (200, 75, 3), (250, 75, 3), (300, 80, 3), (300, 100, 3),
+        };
+        private const int HangXaGoMaiToiDa = 4;
+
+        /// <summary>Kiểm tra với cỡ thép đang có; chỗ nào không đạt thì tăng đúng bộ phận đó rồi kiểm tra lại.
+        /// Trả về kết quả của cỡ cuối cùng và các cỡ đã tăng (null khi cỡ đang có đã đủ).</summary>
+        public (List<KetQuaCauKienPhu> KetQua, Core.MoHinh.NocGioTuChon? Tang) TuChon(MoHinhDaDung m, KetQuaTaiTrong tai, LapTaiTrong l)
+        {
+            if (Chinh(m) is not { } n || tai.Gio is not { } g) return (new(), null);
+            string capBen = m.QuyTacKetCau.ChanCot.MacBuLongLienKet; var goc = n.ViTri;
+            var kq = KiemTra(m, g, l, n); Core.MoHinh.NocGioTuChon? tang = null;
+            for (int lan = 0; lan < 20 && kq.Any(k => !k.Dat); lan++)
+            {
+                var moi = TangCo(n, kq, m.KetCau);
+                if (moi == null) break;
+                tang = moi;
+                n = NocGioKc.Dung(goc.VoiCo(moi), l.Mai, m.KetCau, capBen); kq = KiemTra(m, g, l, n);
+            }
+            return (kq, tang);
+        }
+
+        /// <summary>Cỡ kế tiếp cho các bộ phận chưa đạt của <paramref name="n"/>; null khi đã hết cỡ để tăng.</summary>
+        private static Core.MoHinh.NocGioTuChon? TangCo(NocGioKc n, List<KetQuaCauKienPhu> kq, MoHinhKetCau kc)
+        {
+            var c = n.ViTri; bool doi = false;
+            var t = new Core.MoHinh.NocGioTuChon
+            {
+                Khung = c.Thep.Ten, XaGoCao = c.CaoXaGo, XaGoCanh = c.CanhXaGo, XaGoDay = c.DayXaGo, HangXaGoMai = c.HangXaGoMai,
+                DamPhu = n.DamPhu.Count > 0 ? n.DamPhu[0].TietDien.Ten : null, BuLongXuyenDam = n.BuLongXuyenDam ? true : null,
+            };
+            bool Hong(Func<KetQuaCauKienPhu, MucKiemTra, bool> loc) => kq.Any(k => k.Muc.Any(x => !x.Dat && loc(k, x)));
+            if (Hong((k, x) => x.Bo == BoPhanNocGio.XaGoDo))
+            {
+                double Wx(double h, double b, double d) => ThietKePhu.DacTrungXaGo(DangTietDien.C, h, b, 20, d).Wx;
+                double hien = Wx(c.CaoXaGo, c.CanhXaGo, c.DayXaGo);
+                // Xà gồ cao hơn đẩy trụ vào phía nóc: nóc gió hẹp quá thì không tăng được nữa
+                var lon = CoXaGoDo.FirstOrDefault(q => Wx(q.H, q.B, q.T) > hien * 1.001 && HinhNocGio.TimTru(c.VoiCo(new() { XaGoCao = q.H })) >= HinhNocGio.TimTruMin);
+                if (lon.H > 0) { (t.XaGoCao, t.XaGoCanh, t.XaGoDay) = (lon.H, lon.B, lon.T); doi = true; }
+            }
+            if (Hong((k, x) => x.Bo == BoPhanNocGio.XaGoMai) && c.HangXaGoMai < HangXaGoMaiToiDa) { t.HangXaGoMai = c.HangXaGoMai + 1; doi = true; }
+            if (Hong((k, x) => x.Bo == BoPhanNocGio.NeoBeTong) && kc.VatLieuKhung != VatLieuKc.Thep && !n.BuLongXuyenDam) { t.BuLongXuyenDam = true; doi = true; }
+            if (Hong((k, x) => x.Bo == BoPhanNocGio.DamPhu))
+            {
+                int i = NocGioKc.CoDamPhu.ToList().FindIndex(q => q.Ten == t.DamPhu);
+                if (i >= 0 && i + 1 < NocGioKc.CoDamPhu.Count) { t.DamPhu = NocGioKc.CoDamPhu[i + 1].Ten; doi = true; }
+            }
+            if (Hong((k, x) => x.Bo == BoPhanNocGio.Khung) && !c.Thep.LaNang) { t.Khung = ThepNocGio.Nang.Ten; doi = true; }
+            return doi ? t : null;
         }
 
         /// <summary>Bề rộng nhận tải lớn nhất của một khung nóc gió, m.</summary>
@@ -56,6 +115,16 @@ namespace NhaXuong.Structural.ThietKeThep
             return b / 1000;
         }
 
+        /// <summary>Lực mỗi hàng xà gồ mái nhận, quy ra bề rộng dải mái (m theo dốc): tôn gác nhịp đơn giữa các hàng, hai đầu thừa ra.</summary>
+        internal static double[] DaiXaGoMai(IReadOnlyList<double> s, double L)
+        {
+            int n = s.Count; var r = new double[n];
+            for (int i = 1; i < n; i++) { double nhip = s[i] - s[i - 1]; r[i - 1] += nhip / 2; r[i] += nhip / 2; }
+            void Mut(double a, int goi, int trong, double nhip) { r[goi] += a + a * a / (2 * nhip); r[trong] -= a * a / (2 * nhip); }
+            Mut(s[0], 0, 1, s[1] - s[0]); Mut(L - s[n - 1], n - 1, n - 2, s[n - 1] - s[n - 2]);
+            return r;
+        }
+
         private sealed class Tinh
         {
             private readonly CauHinhThietKeThep _c;
@@ -64,7 +133,7 @@ namespace NhaXuong.Structural.ThietKeThep
             private readonly double _b, _w, _f, _fv, _e, _gMai, _gTon, _gamG, _p, _gamP, _gamW, _caoDiem, _caoChan, _chanHo, _cosA, _tru;
             private readonly GiaiKhung _giai;
             private readonly List<(string Ma, Dictionary<string, double> HeSo)> _th = new();
-            private readonly double _r1, _r2;       // phần rộng mái nóc về xà gồ trong, xà gồ ngoài (m theo dốc)
+            private readonly double[] _r;           // phần rộng mái nóc về từng hàng xà gồ, từ nóc ra mép (m theo dốc)
             private int _nutDinhTru;
 
             public Tinh(ThietKeNocGio cha, MoHinhDaDung m, KetQuaGio g, LapTaiTrong l, NocGioKc n)
@@ -80,10 +149,9 @@ namespace NhaXuong.Structural.ThietKeThep
                 var hinh = HinhNocGio.Dung(n.ViTri, l.Mai); double Day(PhanNocGio p) => hinh.Where(h => h.Phan == p).Min(h => h.Bien.Min(q => q.Z));
                 _chanHo = Math.Max(0, Day(PhanNocGio.TonDiem) - Day(PhanNocGio.TonChan)) / 1000;
                 _tru = n.Thanh.First(x => x.Phan == PhanNocGio.Tru).Dai / 1000 + (_td.H / 2 + HinhNocGio.DayBanDe) / 1000;
-                // Mái nóc: dầm hai gối (hai xà gồ một bên) có mút thừa ra mép
                 double yT = n.ViTri.YTim; var xgm = n.Thanh.Where(x => x.Phan == PhanNocGio.XaGoMai && x.Ben > 0).Select(x => (x.Dau.Y - yT) / 1000 / _cosA).OrderBy(x => x).ToList();
-                double s1 = xgm[0], s2 = xgm[xgm.Count - 1], L = (n.ViTri.Rong / 2 + n.ViTri.Vuon) / 1000 / _cosA;
-                _r2 = L * (L / 2 - s1) / (s2 - s1); _r1 = L - _r2;
+                double L = (n.ViTri.Rong / 2 + n.ViTri.Vuon) / 1000 / _cosA;
+                _r = DaiXaGoMai(xgm, L);
                 (_cMaiDoc, _cTuongDoc) = GioDoc();
                 _giai = GiaiKhung.Giai(So());
                 void Th(string ma, double tt, double ht, string gio, double w)
@@ -150,7 +218,7 @@ namespace NhaXuong.Structural.ThietKeThep
                     if (noc < 0) noc = s.ThemNut(k0.Y, k0.Z);
                     double sT = Doc(P(tru.Cuoi)), sH = Doc(P(treo.Dau.Z > treo.Cuoi.Z ? treo.Dau : treo.Cuoi));
                     var xg = _n.Thanh.Where(x => x.Phan == PhanNocGio.XaGoMai && x.Ben == ben).Select(x => Doc(P(x.Dau))).OrderBy(x => x).ToList();
-                    var moc = new[] { 0.0, sT, sH, xg[0], xg[xg.Count - 1], lk }.OrderBy(x => x).ToList();
+                    var moc = new[] { 0.0, sT, sH, lk }.Concat(xg).OrderBy(x => x).ToList();
                     var nut = new List<(double S, int I)> { (0, noc) };
                     foreach (var x in moc) if (x - nut[nut.Count - 1].S > 0.005) { var q = Tai(x); nut.Add((x, s.ThemNut(q.Y, q.Z))); }
                     int Nut(double x) => nut.OrderBy(q => Math.Abs(q.S - x)).First().I;
@@ -184,10 +252,10 @@ namespace NhaXuong.Structural.ThietKeThep
                     int dau = nut[nut.Count - 1].I; double qd = _w * _caoDiem / 2 * _b;
                     foreach (bool cd in new[] { true, false }) s.LayTruongHop(cd ? "GN1" : "GN2").Nut.Add(new TaiNut(dau, (ben < 0 ? CDon(cd) : CKhuat(cd)) * qd, 0, 0));
                     s.LayTruongHop("GD").Nut.Add(new TaiNut(dau, ben * _cTuongDoc * qd, 0, 0));
-                    // Mái nóc qua hai xà gồ mỗi bên; gió pháp tuyến hướng lên
-                    foreach (var (x, r, mep) in new[] { (xg[0], _r1, false), (xg[xg.Count - 1], _r2, true) })
+                    // Mái nóc qua các hàng xà gồ mỗi bên; gió pháp tuyến hướng lên
+                    for (int h = 0; h < xg.Count; h++)
                     {
-                        int i = Nut(x);
+                        double r = _r[h]; bool mep = h == xg.Count - 1; int i = Nut(xg[h]);
                         s.LayTruongHop("TT").Nut.Add(new TaiNut(i, 0, -_gMai * r * _b, 0));
                         s.LayTruongHop("HT").Nut.Add(new TaiNut(i, 0, -_p * r * _cosA * _b, 0));
                         void Gio(string ma, double c) => s.LayTruongHop(ma).Nut.Add(new TaiNut(i, -eZ * c * _w * r * _b * Math.Sign(eY), Math.Abs(eY) * c * _w * r * _b, 0));
@@ -228,6 +296,8 @@ namespace NhaXuong.Structural.ThietKeThep
 
             private static MucKiemTra Muc(NhomKiemTra nhom, string ten, double gt, double gh, string dv, string ct, string th = "") =>
                 new() { Nhom = nhom, Ten = ten, GiaTri = gt, GioiHan = gh, DonVi = dv, CongThuc = ct, ToHop = th };
+
+            private static MucKiemTra Bo(BoPhanNocGio b, MucKiemTra k) { k.Bo = b; return k; }
 
             // ───────────── khung ─────────────
             private double Wx => _td.Ix / (_td.H / 2); private double Wy => _td.Iy / (_td.B / 2);
@@ -347,7 +417,7 @@ namespace NhaXuong.Structural.ThietKeThep
                     double hef = LK.SauNeo, fck = 20, n0 = 7.7 * Math.Sqrt(fck) * Math.Pow(hef, 1.5) / 1e3;
                     double ac = Math.Min(kc.Keo.B, 3 * hef + LK.BuLongNgang) * (3 * hef + LK.BuLongDoc) / (9 * hef * hef), rn = n0 * Math.Min(ac, 2) / 1.5;
                     var (x, nk) = Max(chan, v => Math.Max(0, v.N) + 2 * v.M * 1000 / (2 * LK.BuLongDoc));
-                    kq.Muc.Add(Muc(NhomKiemTra.Ben, "Chân trụ: bê tông quanh bu lông hoá chất", nk, rn, "kN", $"lực nhổ nhóm {S(nk, "0.#")} kN ≤ 7,7·√fck·hef^1,5·(Ac/Ac0)/1,5 = {S(rn, "0.#")} kN (hef = {S(hef)} mm, fck = {S(fck)} MPa, dầm rộng {S(kc.Keo.B)})", x.ToHop));
+                    kq.Muc.Add(Bo(BoPhanNocGio.NeoBeTong, Muc(NhomKiemTra.Ben, "Chân trụ: bê tông quanh bu lông hoá chất", nk, rn, "kN", $"lực nhổ nhóm {S(nk, "0.#")} kN ≤ 7,7·√fck·hef^1,5·(Ac/Ac0)/1,5 = {S(rn, "0.#")} kN (hef = {S(hef)} mm, fck = {S(fck)} MPa, dầm rộng {S(kc.Keo.B)})", x.ToHop)));
                 }
                 if (_n.ViTri.Thep.LaNang)
                 {
@@ -393,21 +463,21 @@ namespace NhaXuong.Structural.ThietKeThep
                 double cao = Math.Max(_caoDiem, _caoChan), cMax = CDungLon;
                 double qw = cMax * _w * cao / 2 * _gamW, qg = (_gTon * cao / 2 + dc.A * 78.5e-6 * 1.05) * 1.2;
                 double s1 = qw * L * L / 8 * 1e6 / dc.Wx + qg * L * L / 8 * 1e6 / dc.Wy;
-                kq.Muc.Add(Muc(NhomKiemTra.Ben, $"{c.Ten}: gió ngang + trọng lượng", s1, f * gc, "MPa", $"qw = {S(qw, "0.###")}, qg = {S(qg, "0.###")} kN/m; σ = qw·L²/(8Wx) + qg·L²/(8Wy) = {S(s1, "0.#")} MPa"));
+                kq.Muc.Add(Bo(BoPhanNocGio.XaGoDo, Muc(NhomKiemTra.Ben, $"{c.Ten}: gió ngang + trọng lượng", s1, f * gc, "MPa", $"qw = {S(qw, "0.###")}, qg = {S(qg, "0.###")} kN/m; σ = qw·L²/(8Wx) + qg·L²/(8Wy) = {S(s1, "0.#")} MPa")));
                 double v1 = 5 * qw / _gamW * Math.Pow(L * 1000, 4) / (384 * _e * dc.Ix);
-                kq.Muc.Add(Muc(NhomKiemTra.BienDang, $"{c.Ten}: độ võng ngang", v1, L * 1000 / _c.BienDang.XaGoVong, "mm", $"δ = 5qL⁴/(384EIx) = {S(v1, "0.#")} mm"));
+                kq.Muc.Add(Bo(BoPhanNocGio.XaGoDo, Muc(NhomKiemTra.BienDang, $"{c.Ten}: độ võng ngang", v1, L * 1000 / _c.BienDang.XaGoVong, "mm", $"δ = 5qL⁴/(384EIx) = {S(v1, "0.#")} mm")));
                 // Z mái nóc: gió bốc và tĩnh + hoạt tải
-                double gz = dz.A * 78.5e-6, r = Math.Max(_r1, _r2);
-                double qb = Math.Max(CMep * _r2, Math.Max(CMai(true), CMaiDocLon) * r) * _w * _gamW - 0.9 * (_gMai * r * _cosA), qd = (_gMai * r + gz) * _gamG + _p * r * _cosA * _gamP, sin = Math.Sqrt(1 - _cosA * _cosA);
+                double gz = dz.A * 78.5e-6, r = _r.Max();
+                double qb = Math.Max(CMep * _r[_r.Length - 1], Math.Max(CMai(true), CMaiDocLon) * r) * _w * _gamW - 0.9 * (_gMai * r * _cosA), qd = (_gMai * r + gz) * _gamG + _p * r * _cosA * _gamP, sin = Math.Sqrt(1 - _cosA * _cosA);
                 double sb = Math.Max(0, qb) * L * L / 8 * 1e6 / dz.Wx, sd = qd * _cosA * L * L / 8 * 1e6 / dz.Wx + qd * sin * L * L / 32 * 1e6 / dz.Wy;
-                kq.Muc.Add(Muc(NhomKiemTra.Ben, $"{z.Ten} mái nóc: gió bốc", sb, f * gc, "MPa", $"dải mái {S(r, "0.##")} m; q = {S(qb, "0.###")} kN/m → {S(sb, "0.#")} MPa"));
-                kq.Muc.Add(Muc(NhomKiemTra.Ben, $"{z.Ten} mái nóc: tĩnh + hoạt tải", sd, f * gc, "MPa", $"q = {S(qd, "0.###")} kN/m, uốn xiên → {S(sd, "0.#")} MPa"));
+                kq.Muc.Add(Bo(BoPhanNocGio.XaGoMai, Muc(NhomKiemTra.Ben, $"{z.Ten} mái nóc: gió bốc", sb, f * gc, "MPa", $"dải mái {S(r, "0.##")} m; q = {S(qb, "0.###")} kN/m → {S(sb, "0.#")} MPa")));
+                kq.Muc.Add(Bo(BoPhanNocGio.XaGoMai, Muc(NhomKiemTra.Ben, $"{z.Ten} mái nóc: tĩnh + hoạt tải", sd, f * gc, "MPa", $"q = {S(qd, "0.###")} kN/m, uốn xiên → {S(sd, "0.#")} MPa")));
                 // Bu lông và bản mã
                 double d = LK.DBuLongXaGo(_n.ViTri.Thep), rv = GammaB * Math.PI * d * d / 4 * Fvb46 / 1e3, rc = GammaB * d * Math.Min(c.Tw, z.Tw) * Fcb / 1e3, rb = Math.Min(rv, rc);
                 double vb = Math.Max(qw, Math.Max(qb, qd)) * _b / LK.BuLongMoiXaGo;
                 kq.Muc.Add(Muc(NhomKiemTra.Ben, $"Bu lông M{d:0} xà gồ", vb, rb, "kN", $"N = q·b/2 = {S(vb)} kN ≤ min(cắt {S(rv, "0.#")}; ép mặt {S(rc, "0.#")}) kN"));
                 // Bản đỡ xà gồ C hàn một cạnh vào cánh I (gió ngang kéo, trọng lượng uốn)
-                double lh = _td.B - 2 * LK.DuongHan, nk = qw * _b, mg = qg * _b * HinhNocGio.CaoXaGoDo / 2;
+                double lh = _td.B - 2 * LK.DuongHan, nk = qw * _b, mg = qg * _b * _n.ViTri.CaoXaGo / 2;
                 double sh = nk * 1e3 / (2 * LK.DuongHan * lh) + mg * 1e3 / (LK.DuongHan * lh * (LK.DayBanDo(_n.ViTri) + LK.DuongHan));
                 kq.Muc.Add(Muc(NhomKiemTra.Ben, "Bản đỡ xà gồ C: đường hàn", sh, RHan, "MPa", $"hàn hai mặt, l = {S(lh)} mm: kéo {S(nk)} kN, M = {S(mg, "0")} kN·mm → {S(sh, "0.#")} MPa"));
                 double st = nk * 1e3 / (_td.B * LK.DayBanDo(_n.ViTri)) + mg * 1e3 / (_td.B * LK.DayBanDo(_n.ViTri) * LK.DayBanDo(_n.ViTri) / 6);
@@ -444,6 +514,7 @@ namespace NhaXuong.Structural.ThietKeThep
                 double rb = Math.Min(GammaB * Math.PI * LK.DBuLong * LK.DBuLong / 4 * Fvb88, GammaB * LK.DBuLong * Math.Min(LK.DayBanMaDam, d.Tw) * Fcb) / 1e3;
                 int nb = Thep ? LK.BuLongDauDam : LK.BuLongDauDamBt; var (x3, q3) = Max(chan, v => Math.Sqrt(Math.Pow(Math.Abs(v.N) * Math.Max(A, B) / L + gbt * L / 2, 2) + Math.Pow(v.V * Math.Max(A, B) / L, 2)) / nb);
                 kq.Muc.Add(Muc(NhomKiemTra.Ben, $"Đầu dầm phụ: {nb} bu lông M{LK.DBuLong:0}", q3, rb, "kN", $"mỗi bu lông {S(q3)} kN ≤ min(cắt; ép mặt) = {S(rb, "0.#")} kN", x3.ToHop));
+                foreach (var k in kq.Muc) k.Bo = BoPhanNocGio.DamPhu;
                 kq.GhiChu = Thep ? "" : "Bu lông hoá chất ở má dầm mái BTCT: lấy sức chịu tải theo tài liệu nhà sản xuất và bê tông thật.";
                 return kq;
             }

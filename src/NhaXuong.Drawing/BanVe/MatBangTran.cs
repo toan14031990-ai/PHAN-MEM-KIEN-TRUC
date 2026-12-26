@@ -116,11 +116,21 @@ namespace NhaXuong.Drawing.BanVe
             var h = cum.Hop;
             double duoi = DuoiHinh + DayTen + 5 * _c.CoChu.GhiChu * DoDacChu.BuocDongBang;
             int s = 0;
+            ToBanVe? to = null;
             foreach (int t in new[] { 50, 75, 100, 125, 150, 200, 250, 300, 400, 500 })
             {
                 s = _c.Quy(t);
-                if (vua(h.Rong / s + 2 * LeKt, h.Cao / s + 2 * LeKt + duoi)) break;
+                if (!vua(h.Rong / s + 2 * LeKt, h.Cao / s + 2 * LeKt + duoi)) continue;
+                // Ghi chú, đầu trục thật có thể cao hơn dự tính: đo lại hình đã vẽ, còn tràn thì sang tỷ lệ kế tiếp.
+                to = Dung(cum, ten, s, duoi);
+                if (vua(to.RongGiay, to.CaoGiay)) return to;
             }
+            return to ?? Dung(cum, ten, s, duoi);
+        }
+
+        private ToBanVe Dung(CumTran cum, string ten, int s, double duoi)
+        {
+            var h = cum.Hop;
             var to = new ToBanVe
             {
                 Ten = ten, KhoGiay = _tc.KhoGiay, TyLe = s, RongGiay = h.Rong / s + 2 * LeKt, CaoGiay = h.Cao / s + 2 * LeKt + duoi, HeSoGiay = _c.HeSoGiay,

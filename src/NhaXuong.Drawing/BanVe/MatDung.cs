@@ -269,6 +269,9 @@ namespace NhaXuong.Drawing.BanVe
             return Mai.ZDinhTuong(m == null ? Mai.Zt(y) : m.Zt(Math.Max(m.Y0, Math.Min(m.Y1, y))));
         }
 
+        /// <summary>Điểm nằm ngay trên đầu trục: đường dẫn kéo thẳng xuống sẽ đè lên tên trục.</summary>
+        private bool SatTruc(Diem p) => (_doc ? Luoi.TrucNgang : Luoi.TrucDoc).Any(t => Math.Abs(UOf(t.ToaDo) - p.X) < 800);
+
         private void ChuanBiGhiChu()
         {
             var mai = Mai;
@@ -298,7 +301,7 @@ namespace NhaXuong.Drawing.BanVe
                 }
                 double cao = _tuong.Select(w => w.CaoXay).DefaultIfEmpty(0).Max();
                 bool xay = g.First().Loai == "XAY" && g.First().Bien.Max(p => p.Y) <= cao + 1;
-                if (xay) GhiChu($"TƯỜNG XÂY {(g.Key.Contains("block") ? "BLOCK" : "GẠCH")}, {(_tuong.All(w => w.CaoXay <= 0 || w.CaoXay >= ZTuong((U(w.Dau) + U(w.Cuoi)) / 2)) ? "XÂY TỚI MÁI" : $"CAO {cao:0}MM")}\n{_c.MatDung.GhiChuTrat}{sau}", dich, ViTriGhiChu.Duoi);
+                if (xay) GhiChu($"TƯỜNG XÂY {(g.Key.Contains("block") ? "BLOCK" : "GẠCH")}, {(_tuong.All(w => w.CaoXay <= 0 || w.CaoXay >= ZTuong((U(w.Dau) + U(w.Cuoi)) / 2)) ? "XÂY TỚI MÁI" : $"CAO {cao:0}MM")}\n{_c.MatDung.GhiChuTrat}{sau}", dich, dich.Count > 0 && dich.All(SatTruc) ? GhiBenPhai : ViTriGhiChu.Duoi);
                 else GhiChu(g.First().Loai is "TON" or "PANEL" ? $"TƯỜNG {g.Key}" : g.Key, dich, ViTriGhiChu.Tren);
             }
             if (mai.ChanMai is { } c0)

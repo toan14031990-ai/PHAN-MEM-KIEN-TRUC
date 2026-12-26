@@ -358,20 +358,45 @@ namespace NhaXuong.Drawing.BanVe
             for (int i = 0; i < ds.Count; i++) { xs[i] = Math.Max(dich[i].X, cuoi[i % hang] + 4 * _s); cuoi[i % hang] = xs[i] + rong[i]; }
             // Hết chỗ bên phải thì đẩy cả các ghi chú trước nó trong hàng sang trái, không để chữ chồng nhau.
             for (int i = ds.Count - 1; i >= 0; i--) { xs[i] = Math.Min(xs[i], mepPhai[i % hang] - rong[i]); mepPhai[i % hang] = xs[i] - 4 * _s; }
+            // Hình hẹp phải xếp nhiều hàng: đường dẫn của hàng trên phải lọt giữa các ghi chú hàng dưới.
+            Hop HopChu(int i) { double yb = Z1 + (9 + CaoHangTren * (i % hang)) * _s; return new Hop(xs[i], yb, xs[i] + rong[i], yb + (HoTrenGach + (Dong(ds[i]).Count - 1) * DoDacChu.BuocDong * CoChuGhiChu + CoChuGhiChu) * _s); }
+            var chon = new IReadOnlyList<Diem>?[ds.Count];
+            for (int i = 0; i < ds.Count; i++)
+            {
+                int h = i % hang; if (h == 0) continue;
+                double y = Z1 + (9 + CaoHangTren * h) * _s, w = rong[i];
+                var duoi = Enumerable.Range(0, ds.Count).Where(j => j % hang < h).Select(j => HopChu(j).No(0.5 * _s)).ToList();
+                int Cham(IReadOnlyList<Diem> duong) => duoi.Count(o => DuongDanGhiChu.QuaHop(o, duong));
+                var d0 = DichGan(ds[i], dich[i], xs[i], w);
+                if (Cham(DuongDanGhiChu.Dung(d0, P(Math.Min(Math.Max(d0.X, xs[i]), xs[i] + w), y))) == 0) continue;
+                double tu = i - hang >= 0 ? xs[i - hang] + rong[i - hang] + 4 * _s : U0 - 25 * _s, den = (i + hang < ds.Count ? xs[i + hang] - 4 * _s : U1 + 6 * _s) - w;
+                var thu = Enumerable.Range(0, Math.Max(1, (int)((den - tu) / _s) + 1)).Select(k => tu + k * _s).Append(xs[i]);
+                var tot = (from x in thu
+                           from d in ds[i].Dich
+                           from gx in new[] { Math.Min(Math.Max(d.X, x), x + w), x, x + w }.Distinct()
+                           from duong in new[] { DuongDanGhiChu.Dung(d, P(gx, y)), new[] { d, P(gx, y) } }
+                           orderby Cham(duong), Math.Abs(gx - d.X) + 0.3 * Math.Abs(x - xs[i]) + (duong.Count == 2 ? 3 * _s : 0)
+                           select (X: x, Duong: duong)).First();
+                xs[i] = tot.X; chon[i] = tot.Duong;
+            }
             for (int i = 0; i < ds.Count; i++)
             {
                 var g = ds[i]; int h = i % hang; double w = rong[i], x = xs[i];
                 // Ghi chú đã bị đẩy khỏi điểm đích ban đầu: chọn lại điểm đích gần chữ nhất để các đường dẫn không bắt chéo.
-                var d = dich[i].X >= x && dich[i].X <= x + w ? dich[i] : g.Dich.OrderBy(p => Math.Max(0, Math.Max(x - p.X, p.X - x - w))).First();
+                var d = DichGan(g, dich[i], x, w);
                 double y = Z1 + (9 + CaoHangTren * h) * _s;
                 string nhom = "GT-" + i;
                 var dong = Dong(g);
                 for (int k = 0; k < dong.Count; k++)
                     Them(new Chu { Lop = "KT-CHU", NoiDung = dong[k], ViTri = P(x + 0.5 * _s, y + (HoTrenGach + (dong.Count - 1 - k) * DoDacChu.BuocDong * CoChuGhiChu) * _s), ChieuCao = CoChuGhiChu * _s, CanLe = CanLe.TraiDuoi, KieuChu = "NX_GHICHU", Nhom = nhom });
                 Duong("KT-GHICHU", P(x, y), P(x + w, y), nhom);
-                DanMuiTen(P(Math.Min(Math.Max(d.X, x), x + w), y), d, nhom);
+                if (chon[i] is { } duong) DuongDanGhiChu.Ve(_to, "KT-GHICHU", duong, _s, nhom);
+                else DanMuiTen(P(Math.Min(Math.Max(d.X, x), x + w), y), d, nhom);
             }
         }
+
+        private static Diem DichGan(GhiChuMuc g, Diem dich, double x, double w) =>
+            dich.X >= x && dich.X <= x + w ? dich : g.Dich.OrderBy(p => Math.Max(0, Math.Max(x - p.X, p.X - x - w))).First();
 
         private void VeGhiChuDuoi()
         {

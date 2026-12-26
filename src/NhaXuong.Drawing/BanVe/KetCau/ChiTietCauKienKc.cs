@@ -392,7 +392,7 @@ namespace NhaXuong.Drawing.BanVe.KetCau
             double L = d.Dai, hMax = -bien.Min(p => p.Item2);
             var a = HH.Cots[d.Nhip]; var b = HH.Cots[d.Nhip + 1];
             var xgs = HH.XaGoTrong(d.Y0, d.Y1);
-            var h = new Hinh { Ten = $"MẶT ĐỨNG KÈO {TenNgan} (SL: {CK.SoLuongMotKhung * HH.SoKhung})", TyLe = tl, U0 = -10 * tl, U1 = L + 10 * tl, V0 = -hMax - 16 * tl, V1 = KC.XaGoMai.H + 18 * tl, LeTrai = 6, LePhai = 8, LeDuoi = 6, LeTren = 4 };
+            var h = new Hinh { Ten = $"MẶT ĐỨNG KÈO {TenNgan} (SL: {CK.SoLuongMotKhung * HH.SoKhung})", TyLe = tl, U0 = Math.Min(-10 * tl, bien.Min(p => p.Item1) - HH.TBich - 2 * tl), U1 = Math.Max(L + 10 * tl, bien.Max(p => p.Item1) + HH.TBich + 2 * tl), V0 = -hMax - 16 * tl, V1 = KC.XaGoMai.H + 18 * tl, LeTrai = 6, LePhai = 8, LeDuoi = 6, LeTren = 4 };
             h.Ve = hh =>
             {
                 Da("KC-KEO", bien);

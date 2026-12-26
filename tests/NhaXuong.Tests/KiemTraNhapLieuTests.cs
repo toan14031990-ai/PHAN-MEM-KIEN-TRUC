@@ -79,6 +79,54 @@ namespace NhaXuong.Tests
             CoLoiTai(KT(ct), "khoiNha.buocCot[3]");
         }
 
+        [Theory]
+        [InlineData(72)]
+        [InlineData(2000)]
+        [InlineData(5000000)]
+        public void ChieuDaiNhaVoLy_Loi(double dai)
+        {
+            var ct = TroGiup.XuongThep(); ct.KhoiNha.BuocCot = null; ct.KhoiNha.ChiaBuoc = new ChiaBuocTuDong { ChieuDaiTong = dai, BuocMongMuon = 6000 };
+            CoLoiTai(KT(ct), "khoiNha.chiaBuoc.chieuDaiTong", "đơn vị");
+        }
+
+        [Theory]
+        [InlineData(-24000)]
+        [InlineData(24)]
+        [InlineData(1000000)]
+        public void ChieuRongNhaVoLy_Loi(double rong)
+        {
+            var ct = TroGiup.XuongThep(); ct.KhoiNha.ChieuRong = rong;
+            CoLoiTai(KT(ct), "khoiNha.chieuRong");
+        }
+
+        [Theory]
+        [InlineData(3, -5.0, "hoatTaiSan")]
+        [InlineData(3, 0.0, "hoatTaiSan")]
+        [InlineData(3, 500.0, "hoatTaiSan")]
+        [InlineData(-2, 5.0, "soTang")]
+        public void NhieuTang_SoTangHoatTaiVoLy_Loi(int soTang, double hoatTai, string o)
+        {
+            var ct = TroGiup.XuongThep(); ct.KhoiNha.NhieuTang = new NhieuTangKhaiBao { SoTang = soTang, HoatTaiSan = hoatTai };
+            CoLoiTai(KT(ct), "khoiNha.nhieuTang." + o);
+        }
+
+        [Fact]
+        public void CauTrucQuaLon_QuaNhieu_CanhBao()
+        {
+            var ct = TroGiup.XuongThep();
+            ct.CauTruc.Add(new CauTruc { Nhip = 1, SucNang = 500, SoLuong = 10, NhipCauTruc = 22500, CaoDoDinhRay = 6000 });
+            var tb = KT(ct);
+            foreach (var o in new[] { "sucNang", "soLuong" }) Assert.Contains(tb, t => t.MucDo == MucDo.CanhBao && t.DuongDan == "cauTruc[0]." + o);
+        }
+
+        [Fact]
+        public void NenDatAm_Loi()
+        {
+            var ct = TroGiup.XuongThep(); ct.KetCau = new KetCauKhaiBao { DiaChat = new DiaChatKhaiBao { SucChiuTai = -50, ChieuSauChonMong = 0 } };
+            var tb = KT(ct);
+            CoLoiTai(tb, "ketCau.diaChat.sucChiuTai"); CoLoiTai(tb, "ketCau.diaChat.chieuSauChonMong");
+        }
+
         [Fact]
         public void DoDocMaiNgoaiPhamVi()
         {
@@ -196,6 +244,48 @@ namespace NhaXuong.Tests
         {
             var kq = DocGhiMoHinh.DocChuoi("{ \"khoiNha\": {} }");
             CoLoiTai(kq.ThongBao, "schemaVersion", "Thiếu số phiên bản");
+        }
+
+        private DanhSachThongBao KtTran(System.Action<TranKhaiBao> sua, bool haiTang = false)
+        {
+            var ct = TroGiup.XuongThep();
+            if (haiTang) ct.KhoiNha.NhieuTang = new NhieuTangKhaiBao { SoTang = 2, ChieuCaoTang = new List<double> { 7000, 5000 } };
+            sua((ct.KienTruc ??= new()).Tran);
+            return KT(ct);
+        }
+
+        /// <summary>Nhà chưa có phòng nào vẫn phải báo: phần bố trí trần không chạy tới số nhập này.</summary>
+        [Fact]
+        public void CaoTran_NhapNhamDonVi_BaoCaHaiO()
+        {
+            var tb = KtTran(t => { t.Cao = 50; t.CaoWc = 50; });
+            Assert.False(tb.CoLoi);
+            foreach (var o in new[] { "kienTruc.tran.cao", "kienTruc.tran.caoWc" })
+                Assert.Contains(tb, t => t.MucDo == MucDo.CanhBao && t.DuongDan == o && t.NoiDung.Contains("thấp hơn mức tối thiểu"));
+        }
+
+        [Fact]
+        public void CaoTran_DangLamTran_ThapQuaLaLoi()
+        {
+            var tb = KtTran(t => { t.Loai = LoaiTran.ThachCaoTha; t.Cao = 50; t.CaoWc = 0; });
+            CoLoiTai(tb, "kienTruc.tran.cao", "50 mm");
+            CoLoiTai(tb, "kienTruc.tran.caoWc");
+        }
+
+        [Fact]
+        public void CaoTran_CaoHonTang_CanhBaoDungTang()
+        {
+            var tb = KtTran(t => { t.Loai = LoaiTran.ThachCaoTha; t.Cao = 7000; t.CaoWc = 2600; t.Phong.Add(new TranPhongKhaiBao { Ten = "Phòng họp", Tang = 2, Cao = 5500 }); }, true);
+            Assert.Contains(tb, t => t.MucDo == MucDo.CanhBao && t.DuongDan == "kienTruc.tran.cao" && t.NoiDung.Contains("cao hơn"));
+            Assert.Contains(tb, t => t.MucDo == MucDo.CanhBao && t.DuongDan == "kienTruc.tran.phong[0].cao" && t.NoiDung.Contains("tầng 2"));
+            Assert.DoesNotContain(tb, t => t.DuongDan == "kienTruc.tran.caoWc");
+        }
+
+        [Fact]
+        public void CaoTran_HopLeHoacDeTrong_KhongBao()
+        {
+            Assert.DoesNotContain(KtTran(t => { t.Loai = LoaiTran.ThachCaoTha; t.Cao = 2800; t.CaoWc = 2400; }), t => t.DuongDan.StartsWith("kienTruc.tran"));
+            Assert.DoesNotContain(KtTran(t => t.Loai = LoaiTran.ThachCaoTha), t => t.DuongDan.StartsWith("kienTruc.tran"));
         }
 
         [Fact]

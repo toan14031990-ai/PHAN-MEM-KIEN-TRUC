@@ -92,9 +92,26 @@ namespace NhaXuong.Core.QuyTac
         public double Vuon { get; set; } = 300;
         /// <summary>Thép hình khung nóc gió (chỉ dùng khi là nóc gió).</summary>
         public ThepNocGio Thep { get; set; } = ThepNocGio.Nhe;
-        /// <summary>Bề dày, bề rộng cánh xà gồ C180 đỡ tôn nóc gió, mm.</summary>
+        /// <summary>Bề dày, bề rộng cánh, chiều cao xà gồ C đỡ tôn nóc gió, mm.</summary>
         public double DayXaGo { get; set; } = 2;
         public double CanhXaGo { get; set; } = 50;
+        public double CaoXaGo { get; set; } = HinhNocGio.CaoXaGoDo;
+        /// <summary>Số hàng xà gồ mái nóc mỗi bên.</summary>
+        public int HangXaGoMai { get; set; } = 2;
+        /// <summary>Tên thép dầm phụ đỡ khung đầu; trống: theo bước khung.</summary>
+        public string? DamPhu { get; set; }
+        public bool BuLongXuyenDam { get; set; }
+
+        /// <summary>Bản sao mang cỡ thép <paramref name="t"/>; ô trống giữ cỡ đang có.</summary>
+        public CuaTroiDinhVi VoiCo(NocGioTuChon? t)
+        {
+            var c = (CuaTroiDinhVi)MemberwiseClone();
+            if (t == null) return c;
+            c.Thep = ThepNocGio.TheoTen(t.Khung) ?? c.Thep;
+            c.CaoXaGo = t.XaGoCao ?? c.CaoXaGo; c.CanhXaGo = t.XaGoCanh ?? c.CanhXaGo; c.DayXaGo = t.XaGoDay ?? c.DayXaGo;
+            c.HangXaGoMai = t.HangXaGoMai ?? c.HangXaGoMai; c.DamPhu = t.DamPhu ?? c.DamPhu; c.BuLongXuyenDam |= t.BuLongXuyenDam == true;
+            return c;
+        }
         /// <summary>Khung ngang tại hoành độ x đỡ nóc gió (khung đầu hồi có thể lệch trục vài trăm mm).</summary>
         public bool CoKhung(double x) => x > X0 - 400 && x < X1 + 400;
     }
