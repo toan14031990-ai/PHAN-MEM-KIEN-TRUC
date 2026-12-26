@@ -44,11 +44,11 @@ namespace NhaXuong.Core.QuyTac
 
     public sealed partial class BoTriKienTruc
     {
-        private const double SauBuongXi = 1500, RongBuongXi = 900, RongBuongXiToiDa = 1100, BuocTieu = 770, BuocLavabo = 750, HoDauDay = 100,
+        private const double SauBuongXi = 1500, RongBuongXi = 900, RongBuongXiToiDa = 1100, BuocTieu = 770, BuocLavabo = 750,
             LoiTruocBuongXi = 700, RongPhongWcToiThieu = 2200, DayVachWc = 200, CaoVachWc = 3000;
         /// <summary>Cửa sát tường đầu hồi (chừa <see cref="MaCuaWc"/>), cánh mở áp vào tường nên không quệt bàn lavabo áp cùng tường với cửa.
-        /// Mẫu vách che: vách dài <see cref="RongVachCheWc"/> từ tường đầu hồi ra che hết tiểu nam; mẫu khác chỉ có vách ngắn <see cref="RongVachNganWc"/> cạnh chậu giặt.</summary>
-        internal const double RongVachCheWc = 1200, RongVachNganWc = 600, MaCuaWc = 100, RongCuaWc = 900, CachCuaLavabo = 50;
+        /// Mẫu vách che: vách dài <see cref="RongVachCheWc"/> từ tường đầu hồi ra che hết tiểu nam.</summary>
+        internal const double RongVachCheWc = 1200, MaCuaWc = 100, RongCuaWc = 900, CachCuaLavabo = 50;
         /// <summary>Khoang rửa tay chung: sâu thông thuỷ (bàn lavabo 600, đứng rửa tay và đi lại 1500), lối vào không cửa ở giữa.</summary>
         public const double SauRuaTayWc = 2100, RongLoiVaoWc = 1200;
 
@@ -61,7 +61,7 @@ namespace NhaXuong.Core.QuyTac
         /// <summary>Bề rộng dãy tiểu nam trên tường ngoài.</summary>
         private static double RongDayTieu(int tieu) => tieu == 0 ? 0 : 2 * DauDayTieuMotDay + (tieu - 1) * BuocTieuMotDay;
 
-        /// <summary>Khoảng từ tường có cửa tới đầu dãy tiểu nam (nam), chậu giặt (nữ).</summary>
+        /// <summary>Khoảng từ tường có cửa tới đầu dãy tiểu nam.</summary>
         internal static double SauDemWc(MauVeSinh mau) => mau switch
         {
             MauVeSinh.VachChe => 1800, // bàn lavabo 600, đứng rửa tay 500, lối đi 700
@@ -92,8 +92,8 @@ namespace NhaXuong.Core.QuyTac
             bool chung = s.Mau == MauVeSinh.RuaTayChung;
             double Rong(int xi, int voi) => xi == 0 ? 0 : new[] { RongPhongWcToiThieu, xi * RongBuongXi, voi * BuocLavabo + CachCuaLavabo + (chung ? (RongLoiVaoWc - DayVachWc) / 2 : MaCuaWc + RongCuaWc) }.Max();
             double nam = Rong(s.XiNam, s.VoiNam), nu = Rong(s.XiNu, s.VoiNu);
-            // Phần sâu trước dãy buồng xí: khoang cửa vào rồi tới tiểu nam (nam) hoặc chậu giặt (nữ).
-            double day = SauDemWc(s.Mau) + Math.Max(nam > 0 ? s.TieuNam * BuocTieu : 0, nu > 0 ? HoDauDay + 530 : 0);
+            // Phần sâu trước dãy buồng xí: khoang cửa vào rồi tới tiểu nam.
+            double day = SauDemWc(s.Mau) + (nam > 0 ? s.TieuNam * BuocTieu : 0);
             return (nam + nu + vach, Math.Ceiling((SauBuongXi + LoiTruocBuongXi + day) / 50) * 50 + DayVachWc + (chung ? SauRuaTayWc + DayVachWc : 0), nam, nu);
         }
 

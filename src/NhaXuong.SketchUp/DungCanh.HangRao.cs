@@ -14,11 +14,11 @@ namespace NhaXuong.SketchUp
     {
         private const string NhanHangRao = "Hàng rào, nhà bảo vệ";
         /// <summary>Bước trụ của mẫu, khoang nhỏ nhất còn đủ chỗ cho tấm hoa sắt dài 3520.</summary>
-        private const double BuocTru = 4100, KhoangMin = 3850;
+        private const double BuocTru = SanDuongDinhVi.BuocTru, KhoangMin = 3850;
         /// <summary>Lối xe, từ mép biển cổng tới trụ rào bên phải.</summary>
-        private const double RongCong = 12000;
+        private const double RongCong = SanDuongDinhVi.RongCong;
         /// <summary>Từ mép trái nhà bảo vệ tới mép phải trụ cổng phụ; từ đó tới mép phải biển cổng.</summary>
-        private const double DaiNhaBaoVe = 6005, DaiBienCong = 3043;
+        private const double DaiNhaBaoVe = SanDuongDinhVi.DaiNhaBaoVe, DaiBienCong = SanDuongDinhVi.DaiBienCong;
 
         private static readonly Lazy<Dictionary<string, List<(string Vai, KhoiSk Khoi)>>> HinhMau = new(() =>
         {

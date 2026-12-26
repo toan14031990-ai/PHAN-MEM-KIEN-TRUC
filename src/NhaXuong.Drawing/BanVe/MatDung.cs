@@ -310,6 +310,9 @@ namespace NhaXuong.Drawing.BanVe
             GhiChuMatTien();
             if (_doc) GhiChuXenKe();
             if (_canopy.Count > 0) GhiChu("MÁI CANOPY", _canopy.SelectMany(h => _mt == null ? new[] { P(h.XMin + h.Rong * 0.35, h.YMax) } : new[] { P(h.XMin + 150, h.YMax), P(h.XMax - 150, h.YMax) }), GhiBenPhai);
+            var loiVao = _lo.Where(l => l.Cua.LaLoiVaoTrenCao).ToList();
+            if (loiVao.Count > 0)
+                GhiChu("LỐI VÀO TỪ TRÊN CAO,\nDÁN TAM GIÁC ĐỎ CẠNH 300", loiVao.OrderByDescending(l => l.Hop.YMax).ThenByDescending(l => l.Hop.Tam.X).Select(l => { var o = HinhDungCoSo.OLoiVao(l.Hop.Rong, l.Hop.Cao); return P(l.Hop.XMin + (o.X0 + o.X1) / 2, l.Hop.YMin + o.Z0 + (o.Z1 - o.Z0) * 0.62); }));
             if (_doc && PhuKienMau.ThangLenMai(_m, _c) is { } t && t.PhiaDau == _phiaDau)
                 GhiChu("THANG THÉP LÊN MÁI", new[] { P(UOf(t.X) + _c.MatDung.ThangRong / 2, t.ZDinh * 0.9) }, ViTriGhiChu.Tren);
             if (_ong.Count > 0)
@@ -721,6 +724,7 @@ namespace NhaXuong.Drawing.BanVe
         {
             var ds = new List<string>(_m.QuyTacKienTruc.MatDung.GhiChuChung.Select(_m.CongTrinh.ChuTheoNha));
             if (_toThongKe != "") ds.Add($"Thống kê cửa xem tờ {_toThongKe}.");
+            if (_lo.Any(l => l.Cua.LaLoiVaoTrenCao)) ds.Add("Cửa có tam giác đỏ là lối vào từ trên cao cho chữa cháy (QCVN 06:2022/BXD, 6.3): cánh mở được từ trong và ngoài, mép dưới cách sàn 1050; biển mặt trong xem hình BIỂN LỐI VÀO TỪ TRÊN CAO.");
             ds.Add("Vị trí mặt đứng theo ký hiệu trên mặt bằng kiến trúc; mái, máng xối, ống thoát nước xem mặt bằng mái.");
             return new List<BangChuanBi> { BangGhiChuChung(ds) };
         }

@@ -118,7 +118,7 @@ namespace NhaXuong.SketchUp
                 k.Khoi.Add(Khung("Khung bao", VlNhom, 0, 0, b, h, -t, t, giua.Select(o => (o.Item1, z0, o.Item2, z1)).Concat(giua.Select(o => (o.Item1, zt, o.Item2, z2))).ToArray()));
                 foreach (var i in new[] { 0, 2 }) k.Khoi.Add(Kinh(giua[i].Item1, z0, giua[i].Item2, z1));
                 foreach (var o in giua) k.Khoi.Add(Kinh(o.Item1, zt, o.Item2, z2));
-                if (loiVao) { CanhLoiVao(k, a, z0, e, z1); return; }
+                if (loiVao) { var o = HinhDungCoSo.OLoiVao(b, h); CanhLoiVao(k, o.X0, o.Z0, o.X1, o.Z1); return; }
                 Canh(k, "Cánh lùa trái", a, z0, m + 30, z1, a + 60, m - 30, -20);
                 Canh(k, "Cánh lùa phải", m - 30, z0, e, z1, m + 30, e - 60, 20);
                 foreach (var (x, y) in new[] { (m - 15, -42.0), (m + 15, 42.0) }) k.Khoi.Add(Hop("Tay nắm", VlInox, x - 8, y - 6, (z0 + z1) / 2 - 80, x + 8, y + 6, (z0 + z1) / 2 + 80));

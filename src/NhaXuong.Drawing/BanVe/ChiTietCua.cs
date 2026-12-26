@@ -100,6 +100,38 @@ namespace NhaXuong.Drawing.BanVe
             return to;
         }
 
+        /// <summary>Hình riêng 1:10: tam giác đỏ dán mặt ngoài kính và biển chữ dán mặt trong của lối vào từ trên cao (QCVN 06:2022/BXD, 6.3.3). Không có lối vào thì null.</summary>
+        public ToBanVe? TaoBienLoiVao()
+        {
+            if (!_m.KienTruc.Cua.Any(c => c.LaLoiVaoTrenCao)) return null;
+            const string ten = "BIỂN LỐI VÀO TỪ TRÊN CAO"; const double rongBien = 470, caoBien = 170, day = 38;
+            int s = _c.Quy(10); double canh = HinhDungCoSo.CanhTamGiac / s, w = rongBien / s, h = caoBien / s, wNhan = DoDacChu.ChieuRong(DongTamGiac, CoNhan), khe = 22, W = Math.Max(canh, wNhan) + khe + w + 4;
+            var to = new ToBanVe { Ten = ten, KhoGiay = _tc.KhoGiay, TyLe = s, RongGiay = W, CaoGiay = day + canh + 4, HeSoGiay = _c.HeSoGiay, GocGiay = new Diem(0, 0) };
+            var g = new ToGiay(to, _c); Diem M(double px, double py) => to.TuGiay(px, py);
+            double ch = _c.CoChu.KichThuoc, lech = _c.KichThuoc.KhoangCachChu + ch / 2, yKt = day - 6;
+            void Ngang(double xa, double xb) => to.Them(new KichThuocThang { Lop = "KT-KICHTHUOC", Goc = 0, KieuKichThuoc = _c.KichThuoc.Ten, Diem1 = M(xa, day), Diem2 = M(xb, day), DiemDuongKichThuoc = M((xa + xb) / 2, yKt), ViTriChu = M((xa + xb) / 2, yKt + lech) });
+            void Nhan(double xm, params string[] dong) { for (int i = 0; i < dong.Length; i++) g.Chu(dong[i], xm, yKt - 3 - i * 1.9 * CoNhan, CoNhan, CanLe.GiuaTren, i == 0 ? "NX_TIEUDE" : "NX_CHU", VaiTroChu.Thuong, "KT-CHU"); }
+            // Tam giác đều cạnh 300 (quy chuẩn: từ 150).
+            double xt = Math.Max(canh, wNhan) / 2; var tg = new[] { M(xt - canh / 2, day), M(xt + canh / 2, day), M(xt, day + canh * 0.8660254) };
+            to.Them(new ToMau(HinhDungCoSo.LopLoiVao, tg, MauToMau.Dac)); to.Them(new DaTuyen(HinhDungCoSo.LopLoiVao, tg, true));
+            Ngang(xt - canh / 2, xt + canh / 2); Nhan(xt, "MẶT NGOÀI KÍNH", DongTamGiac);
+            // Biển 470 × 170, cùng cỡ chữ với mô hình 3D.
+            double xb = W - w - 2;
+            g.HinhChuNhat("KT-MD-CUA", xb, day, w, h);
+            for (int i = 0; i < HinhDungCoSo.ChuLoiVao.Length; i++)
+            {
+                string d = HinhDungCoSo.ChuLoiVao[i];
+                g.Chu(d, xb + w / 2, day + h / 2 + (i == 0 ? 35.0 : -35) / s, Math.Min(42.0 / s, 42.0 / s * (w - 40.0 / s) / DoDacChu.ChieuRong(d, 42.0 / s, true)), CanLe.Giua, "NX_TIEUDE", VaiTroChu.Thuong, HinhDungCoSo.LopLoiVao);
+            }
+            Ngang(xb, xb + w); Nhan(xb + w / 2, "MẶT TRONG KÍNH", "Nền trắng, chữ đỏ cao tối thiểu 25 mm");
+            to.Them(new KichThuocThang { Lop = "KT-KICHTHUOC", Goc = 90, KieuKichThuoc = _c.KichThuoc.Ten, Diem1 = M(xb, day), Diem2 = M(xb, day + h), DiemDuongKichThuoc = M(xb - 6, day + h / 2), ViTriChu = M(xb - 6 - lech, day + h / 2) });
+            g.TenHinh(ten, "TỶ LỆ 1:" + to.TyLeIn, W / 2, 8, _c.CoChu.TenBanVe, _c.CoChu.TyLe, MatBangCoSo.NhomTieuDeHinh);
+            to.ViTriTieuDe = new Diem(W / 2, 8);
+            PhamViNoiDung.ThuGon(to, to.DuongCat.ToList());
+            return to;
+        }
+        private const string DongTamGiac = "Tam giác đều màu đỏ";
+
         private void VeO(ToBanVe to, ToGiay g, NhomCua n, double x, double y, double s)
         {
             var (wO, hO) = KichThuocO(n, s);
@@ -124,7 +156,8 @@ namespace NhaXuong.Drawing.BanVe
                     // Cùng nét với mặt đứng, mặt cắt (theo mẫu).
                     HinhDungCoSo.NetCuaDung(new Hop(0, 0, n.Rong, n.Cao), n.Loai, n.HaiCanh, to.TyLeIn,
                         (lop, a, b) => g.Duong(lop, x0 + a.X / s, y0 + a.Y / s, x0 + b.X / s, y0 + b.Y / s),
-                        (lop, d, kin) => to.Them(new DaTuyen(lop, d.Select(p => to.TuGiay(x0 + p.X / s, y0 + p.Y / s)), kin)), HinhDungCoSo.LaVachKinh(n.VatLieu));
+                        (lop, d, kin) => to.Them(new DaTuyen(lop, d.Select(p => to.TuGiay(x0 + p.X / s, y0 + p.Y / s)), kin)), HinhDungCoSo.LaVachKinh(n.VatLieu),
+                        loiVao: n.VatLieu == BoTriKienTruc.VatLieuLoiVaoTrenCao, ToDo: d => to.Them(new ToMau(HinhDungCoSo.LopLoiVao, d.Select(p => to.TuGiay(x0 + p.X / s, y0 + p.Y / s)), MauToMau.Dac)));
                     break;
                 case LoaiCua.CuaTruot:
                 {

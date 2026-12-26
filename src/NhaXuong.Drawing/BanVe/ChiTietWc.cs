@@ -118,7 +118,7 @@ namespace NhaXuong.Drawing.BanVe
             {
                 "GHI CHÚ:",
                 "- Vách ngăn buồng vệ sinh compact HPL dày 12 mm, cao 2000 mm, chân inox cách sàn 150 mm.",
-                "- Xí bệt có két, tiểu nam treo tường van xả nhấn, lavabo bầu dục 660 × 330 trên bàn đá sâu 600, dày 20 mm" + (motDay ? "." : ", chậu giặt (lau sàn)."),
+                "- Xí bệt có két, tiểu nam treo tường van xả nhấn, lavabo bầu dục 660 × 330 trên bàn đá sâu 600, dày 20 mm" + (KT.ThietBiVs.Any(t => t.Loai == LoaiThietBiVs.ChauGiat && t.Tang == tang && Trong(t.Goc)) ? ", chậu giặt (lau sàn)." : "."),
                 KT.VachVs.Any(v => v.Tang == tang && v.ChanTieu && Trong(v.Dau)) ? $"- {(motDay ? "Giữa hai tiểu nam có vách chắn compact" : "Mỗi tiểu nam có vách chắn compact hai bên")}, nhô {BoTriKienTruc.SauChanTieu:0} mm, cao 1200 mm, đáy cách sàn 400 mm." : "",
                 "- Sàn WC thấp hơn sàn chung 50 mm, dốc 1% về phễu thu; chống thấm sàn và chân tường cao 300 mm.",
                 cum.Phong.Select(p => p.ThietBiWc).FirstOrDefault(w => w != null)?.Mau switch

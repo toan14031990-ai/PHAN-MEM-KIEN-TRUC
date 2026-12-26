@@ -7,213 +7,66 @@ using NhaXuong.Drawing.BanVe;
 
 namespace NhaXuong.SketchUp
 {
-    /// <summary>Sân đường trong tường rào: đường nội bộ chạy quanh nhà, bó vỉa, thảm cỏ, vỉa hè, vạch kẻ, bãi đỗ xe chữa cháy, cột cờ, nhà để xe, đèn.
-    /// Hệ mặt tiền: x sang phải, y vào trong nhà, gốc ở góc trước bên trái vùng nhà, z tính từ cốt sân.</summary>
+    /// <summary>Sân đường trong tường rào, hình học và vị trí lấy từ <see cref="SanDuongDinhVi"/>; ở đây là khuôn 3D của từng vật.</summary>
     public sealed partial class DungCanh
     {
-        /// <summary>Đường nội bộ rộng 7 m (hai làn); dải trước nhà từ mặt tiền đến mép đường; mặt nhựa cao hơn sân bê tông một chút để hai mặt không trùng nhau.</summary>
-        private const double RongDuong = 7000, DaiTruoc = 6000, CaoNhua = 20, CaoVia = 140, RongVia = 150, CaoCo = 160;
-        /// <summary>QCVN 06:2022/BXD: bãi đỗ xe chữa cháy rộng ít nhất 6 m (Bảng 14); mép đường cách tường không quá 5 m với nhà có chiều cao PCCC dưới 12 m (6.2.2.3).</summary>
-        private const double RongBaiChuaChay = 6000, CachTuongToiDa = 5000;
+        private const double RongVia = SanDuongDinhVi.RongVia;
 
-        private readonly record struct Dinh(double X, double Y, double R = 0, bool Via = true);
-
-        /// <summary>Đa giác bo góc; đỉnh lồi bán kính giảm, đỉnh lõm bán kính tăng khi lùi vào trong <paramref name="lui"/> ở các cạnh có bó vỉa. Via của một đỉnh là cạnh từ đỉnh đó đến đỉnh sau.</summary>
-        private static List<Diem3> BoGoc(IReadOnlyList<Dinh> v, double lui)
+        /// <summary>Dựng 3D các vật của <see cref="SanDuongDinhVi"/>.</summary>
+        private void SanDuong(SanDuongDinhVi s)
         {
-            int n = v.Count; double dt = 0;
-            for (int i = 0; i < n; i++) { var a = v[i]; var b = v[(i + 1) % n]; dt += a.X * b.Y - b.X * a.Y; }
-            int chieu = dt > 0 ? 1 : -1; var kq = new List<Diem3>();
-            Diem3 Huong(int i) => (new Diem3(v[(i + 1) % n].X, v[(i + 1) % n].Y, 0) - new Diem3(v[i].X, v[i].Y, 0)).DonVi;
-            for (int i = 0; i < n; i++)
+            string vien = Vl("Bó vỉa bê tông", 206, 206, 200), sonVang = Vl("Vạch sơn đường vàng", 236, 184, 40);
+            string VlSan(VatLieuSan v) => v switch
             {
-                int t = (i + n - 1) % n; var d1 = Huong(t); var d2 = Huong(i);
-                double s1 = v[t].Via ? lui : 0, s2 = v[i].Via ? lui : 0;
-                // Các cạnh kề nhau vuông góc: dời đỉnh theo hai pháp tuyến vào trong.
-                var n1 = Diem3.TrucZ.Cheo(d1) * chieu; var n2 = Diem3.TrucZ.Cheo(d2) * chieu;
-                var p = new Diem3(v[i].X, v[i].Y, 0) + n1 * s1 + n2 * s2;
-                bool loi = (d1.X * d2.Y - d1.Y * d2.X) * chieu > 0;
-                // Đảo hẹp thì bán kính nhỏ lại cho hai góc kề nhau không chờm lên nhau.
-                double ngan = Math.Min(Math.Abs(v[i].X - v[t].X) + Math.Abs(v[i].Y - v[t].Y), Math.Abs(v[(i + 1) % n].X - v[i].X) + Math.Abs(v[(i + 1) % n].Y - v[i].Y)), rr = Math.Min(v[i].R, ngan * 0.48);
-                double r = rr <= 0 ? 0 : loi ? Math.Max(0, rr - lui) : rr + lui;
-                if (r < 1) { kq.Add(p); continue; }
-                var tam = p - d1 * r + d2 * r; const int so = 8;
-                for (int k = 0; k <= so; k++) { double g = Math.PI / 2 * k / so; kq.Add(tam - d2 * (r * Math.Cos(g)) + d1 * (r * Math.Sin(g))); }
-            }
-            return kq;
-        }
-
-        /// <summary>Sân đường trong hàng rào. <paramref name="vao"/>: tim cổng; x0, x1, y0, y1: phạm vi đất.</summary>
-        private void SanDuong(Func<double, double, double, Diem3> P, Diem3 ux, Diem3 uy, double W, double D, double vao, double x0, double x1, double y0, double y1)
-        {
-            string duong = VlBo("Đường nhựa", "duongNhua"), co = VlBo("Cỏ", "co"), vien = Vl("Bó vỉa bê tông", 206, 206, 200), lat = Vl("Vỉa hè lát gạch", 188, 178, 164), son = Vl("Vạch sơn đường", 240, 240, 236), sonVang = Vl("Vạch sơn đường vàng", 236, 184, 40);
-            void Dat(KhuonSk k, string ten, double x, double y, double z = 0, bool ngang = false) => _c.Dat(k, NhanCanhQuan, ten, P(x, y, z), ngang ? uy : ux, ngang ? -ux : uy);
-            void Tam(string ten, string vl, double a0, double b0, double a1, double b1, double z0, double z1)
+                VatLieuSan.Nhua => VlBo("Đường nhựa", "duongNhua"), VatLieuSan.Co => VlBo("Cỏ", "co"), VatLieuSan.LatGach => Vl("Vỉa hè lát gạch", 188, 178, 164),
+                VatLieuSan.LatDa => Vl("Sân đón lát đá", 172, 166, 156), _ => Vl("Vạch sơn đường", 240, 240, 236),
+            };
+            Diem3 P(double x, double y, double z) => s.Goc + s.Ux * x + s.Uy * y + Diem3.TrucZ * z;
+            void Dat(KhuonSk k, string ten, double x, double y, double z, double goc = 0)
             {
-                if (a1 - a0 < 50 || b1 - b0 < 50) return;
-                var k = new KhuonSk { Ten = ten }; k.Khoi.Add(Hop(ten, vl, 0, 0, 0, a1 - a0, b1 - b0, z1 - z0)); Dat(_c.Gop(k), ten, a0, b0, z0);
+                var (a, b) = goc switch { 0 => (s.Ux, s.Uy), 90 => (s.Uy, -s.Ux), 180 => (-s.Ux, -s.Uy), _ => (-s.Uy, s.Ux) };
+                _c.Dat(k, NhanCanhQuan, ten, P(x, y, z), a, b);
             }
-            void Dao(string ten, string vl, double caoMat, double z, params Dinh[] v)
-            {
-                var goc = new Diem3(v[0].X, v[0].Y, 0); var k = new KhuonSk { Ten = ten };
-                k.Khoi.Add(CanhSketchUp.Keo("Bó vỉa", vien, BoGoc(v, 0).Select(p => p - goc), Diem3.TrucZ * CaoVia));
-                k.Khoi.Add(CanhSketchUp.Keo(ten, vl, BoGoc(v, RongVia).Select(p => p - goc), Diem3.TrucZ * caoMat));
-                Dat(_c.Gop(k), ten, goc.X, goc.Y, z);
-            }
-            void Son(string ten, string vl, double a0, double b0, double a1, double b1) => Tam(ten, vl, a0, b0, a1, b1, CaoNhua, CaoNhua + 5);
-            void DutDoc(double x, double b0, double b1) { for (double y = b0; y + 1500 <= b1; y += 4500) Son("Vạch tim đường nội bộ", son, x - 60, y, x + 60, y + 1500); }
-            void DutNgang(double y, double a0, double a1) { for (double x = a0; x + 1500 <= a1; x += 4500) Son("Vạch tim đường nội bộ", son, x, y - 60, x + 1500, y + 60); }
-
-            // Dải giữa tường và đường: hẹp vừa đủ để mép bãi đỗ xe chữa cháy cách tường không quá 5 m, kể cả khi ram dốc nhô ra khỏi tường.
-            var nen = _m.KienTruc.Nen; var goc0 = P(0, 0, 0);
-            (double A, double B) Theo(Diem3 u) { double a = (new Diem3(nen.XMin, nen.YMin, 0) - goc0).Nhan(u), b = (new Diem3(nen.XMax, nen.YMax, 0) - goc0).Nhan(u); return (Math.Min(a, b), Math.Max(a, b)); }
-            var (tx0, tx1) = Theo(ux); var (_, ty1) = Theo(uy);
-            double Dai(double nho) => Math.Max(2000, Math.Min(4000, CachTuongToiDa - 200 - nho));
-            double dT = -Dai(tx0), dP = W + Dai(W - tx1), dS = D + Dai(D - ty1);   // mép trong của đường bên trái, phải, sau
-            double nT = dT - RongDuong, nP = dP + RongDuong, nS = dS + RongDuong;    // mép ngoài
-            double nTr = -DaiTruoc - RongDuong;                                      // mép ngoài đường trước nhà
-            const double nuaCong = RongCong / 2, rNgoai = 7000, rTrong = 3500, rCong = 5000;
-
-            // Mặt đường: một lớp nhựa quanh nhà, các đảo cỏ và vỉa hè đặt lên trên.
-            const double hep = 300; // mặt nhựa thụt vào dưới thảm cỏ sát tường rào
-            Tam("Đường nội bộ", duong, x0 + hep, y0, x1 - hep, -DaiTruoc, -100, CaoNhua); Tam("Đường nội bộ", duong, x0 + hep, dS, x1 - hep, y1 - hep, -100, CaoNhua);
-            Tam("Đường nội bộ", duong, x0 + hep, -DaiTruoc, dT, dS, -100, CaoNhua); Tam("Đường nội bộ", duong, dP, -DaiTruoc, x1 - hep, dS, -100, CaoNhua);
-            // Góc bo của các đảo quanh nhà lộ mặt sân bên dưới: lót nhựa cho liền mặt đường.
-            foreach (var (x, y) in new[] { (dT, -DaiTruoc), (dP - rTrong, -DaiTruoc), (dT, dS - rTrong), (dP - rTrong, dS - rTrong) }) Tam("Đường nội bộ", duong, x, y, x + rTrong, y + rTrong, 5, CaoNhua);
-
-            // Bãi đỗ xe con: ô vuông góc với đường trước nhà, bên phải cổng.
-            const double oRong = 2500, oDai = 5300;
-            double oTu = vao + nuaCong + 9000; int soO = (int)Math.Min(12, Math.Floor((nP - RongDuong - 1500 - oTu) / oRong)); if (soO < 3) soO = 0;
-            double oDen = oTu + soO * oRong;
-
-            // Đảo ngoài: thảm cỏ từ hai bên cổng vòng ra sát tường rào.
-            var v1 = new List<Dinh> { new(vao + nuaCong, y0), new(vao + nuaCong, nTr, rCong) };
-            if (soO > 0) v1.AddRange(new Dinh[] { new(oTu, nTr, 1000), new(oTu, nTr - oDai), new(oDen, nTr - oDai), new(oDen, nTr, 1000) });
-            v1.AddRange(new Dinh[] { new(nP, nTr, rNgoai), new(nP, nS, rNgoai), new(nT, nS, rNgoai), new(nT, nTr, rNgoai), new(vao - nuaCong, nTr, rCong), new(vao - nuaCong, y0, 0, false), new(x0, y0, 0, false), new(x0, y1, 0, false), new(x1, y1, 0, false), new(x1, y0, 0, false) });
-            Dao("Thảm cỏ", co, CaoCo, 0, v1.ToArray());
-
-            // Sân lát quanh nhà bảo vệ và cổng phụ.
-            double xBv = vao - nuaCong - DaiBienCong - DaiNhaBaoVe;
-            Tam("Sân nhà bảo vệ", lat, xBv - 900, y0, vao - nuaCong - RongVia, y0 + 5400, CaoCo, CaoCo + 15);
-
-            // Đảo quanh nhà: chừa lối vào cửa chính và đường xe vào các cửa cuốn.
-            Diem3 Ve(double x, double y) => P(x, y, 0);
-            var cuaXe = _m.KienTruc.Cua.Where(c => c.LaCuaXe && c.Tang == 1 && c.Tuong != null).ToList();
-            List<(double A, double B)> Ho(Diem3 ra, Diem3 doc) => cuaXe.Where(c => new Diem3(c.PhapTuyenTrong.X, c.PhapTuyenTrong.Y, 0).Nhan(ra) < -0.9).Select(c => { double s = (new Diem3(c.Tam.X, c.Tam.Y, 0) - goc0).Nhan(doc); return (s - c.Rong / 2 - 1200, s + c.Rong / 2 + 1200); }).OrderBy(q => q.Item1).ToList();
-            static List<(double A, double B, bool DauHo, bool CuoiHo)> Con(double a, double b, List<(double A, double B)> ho)
-            {
-                var kq = new List<(double, double, bool, bool)>(); double t = a; bool dau = false;
-                foreach (var (p, q) in ho) { if (q <= t) continue; if (p >= b) break; if (p - t > 600) kq.Add((t, p, dau, true)); t = Math.Max(t, q); dau = true; }
-                if (b - t > 600) kq.Add((t, b, dau, false));
-                return kq;
-            }
-            const double rHo = 1000, vh = 1200;
-            var hoTruoc = Ho(-uy, ux);
-            var loiVao = _m.KienTruc.GopLoiVao(); bool loiTruoc = loiVao != null && new Diem3(loiVao.PhapTuyenTrong.X, loiVao.PhapTuyenTrong.Y, 0).Nhan(uy) > 0.9;
-            if (loiTruoc)
-            {
-                double s = (new Diem3(loiVao!.Tam.X, loiVao.Tam.Y, 0) - goc0).Nhan(ux), nua = loiVao.Rong / 2 + 2600;
-                hoTruoc = hoTruoc.Append((s - nua, s + nua)).OrderBy(q => q.Item1).ToList();
-                Tam("Sân đón lát đá", Vl("Sân đón lát đá", 172, 166, 156), s - nua, -DaiTruoc, s + nua, 0, 0, CaoNhua + 5);
-            }
-            var hoSau = Ho(uy, ux);
-            // Dốc xe lên tầng chạy dọc hông nhà: chừa thảm cỏ ở đầu có chân dốc.
-            bool docTrai = false, docPhai = false;
-            if (_m.KienTruc.NhieuTang?.DocXe is { } dx && Math.Abs(uy.X) > 0.5)
-            {
-                var chan = dx.Doan.SelectMany(d => new[] { (X: d.X0, Z: d.ZTai(d.X0)), (X: d.X1, Z: d.ZTai(d.X1)) }).OrderBy(q => q.Z).First();
-                double a = (new Diem3(chan.X, dx.Y0, 0) - goc0).Nhan(ux), b = (new Diem3(chan.X, dx.Y1, 0) - goc0).Nhan(ux), y = (new Diem3(chan.X, dx.Y0, 0) - goc0).Nhan(uy);
-                var h = (Math.Min(a, b) - 300, Math.Max(a, b) + 300);
-                if (y < D / 2) hoTruoc = hoTruoc.Append(h).OrderBy(q => q.Item1).ToList(); else hoSau = hoSau.Append(h).OrderBy(q => q.Item1).ToList();
-                if ((a + b) / 2 < W / 2) docTrai = true; else docPhai = true;
-            }
-            // Vỉa hè sát chân tường, trên mặt thảm cỏ.
-            void ViaHe(double a0, double b0, double a1, double b1) => Tam("Vỉa hè quanh nhà", lat, a0, b0, a1, b1, CaoCo, CaoCo + 15);
-            foreach (var (a, b, dau, cuoi) in Con(dT, dP, hoTruoc))
-            {
-                Dao("Thảm cỏ quanh nhà", co, CaoCo, 0, new(a, -DaiTruoc, dau ? rHo : rTrong), new(b, -DaiTruoc, cuoi ? rHo : rTrong, cuoi || b >= dP - 1), new(b, 0, 0, false), new(a, 0, 0, dau || a <= dT + 1));
-                ViaHe(Math.Max(a + (dau ? RongVia : 0), 0), -vh, Math.Min(b - (cuoi ? RongVia : 0), W), 0);
-            }
-            foreach (var (a, b, dau, cuoi) in Con(dT, dP, hoSau))
-            {
-                Dao("Thảm cỏ quanh nhà", co, CaoCo, 0, new(b, dS, cuoi ? rHo : rTrong), new(a, dS, dau ? rHo : rTrong), new(a, D, 0, false), new(b, D));
-                ViaHe(Math.Max(a + (dau ? RongVia : 0), 0), D, Math.Min(b - (cuoi ? RongVia : 0), W), D + vh);
-            }
-            foreach (int ben in new[] { -1, 1 })
-                foreach (var (a, b, dau, cuoi) in Con(0, D, Ho(ux * ben, uy)))
+            string ghi = $"Bãi đỗ xe chữa cháy rộng {SanDuongDinhVi.RongBaiChuaChay / 1000:0} m, tổng dài {s.Bai.Sum(q => q.Dai) / 1000:0} m; Bảng 16 QCVN 06:2022/BXD cần {s.CanBai / 1000:0} m (nhà nhóm F5, không sprinkler, khối tích tính đến đỉnh mái). Bố trí sơ bộ để trình bày, hồ sơ PCCC phải kiểm tra lại.";
+            foreach (var vat in s.Vat)
+                switch (vat)
                 {
-                    double ngoai = ben < 0 ? dT : dP, trong = ben < 0 ? 0 : W;
-                    Dao("Thảm cỏ quanh nhà", co, CaoCo, 0, new(ngoai, a, dau ? rHo : 0), new(ngoai, b, cuoi ? rHo : 0, cuoi), new(trong, b, 0, false), new(trong, a, 0, dau));
-                    if (!(ben < 0 ? docTrai : docPhai)) ViaHe(ben < 0 ? -vh : W, a + (dau ? RongVia : 0), ben < 0 ? 0 : W + vh, b - (cuoi ? RongVia : 0));
+                    case TamSan t:
+                    {
+                        var k = new KhuonSk { Ten = t.Ten }; k.Khoi.Add(Hop(t.Ten, VlSan(t.VatLieu), 0, 0, 0, t.X1 - t.X0, t.Y1 - t.Y0, t.Z1 - t.Z0)); Dat(_c.Gop(k), t.Ten, t.X0, t.Y0, t.Z0);
+                        break;
+                    }
+                    case DaoSan d:
+                    {
+                        var goc = new Diem3(d.Dinh[0].X, d.Dinh[0].Y, 0); var k = new KhuonSk { Ten = d.Ten };
+                        k.Khoi.Add(CanhSketchUp.Keo("Bó vỉa", vien, SanDuongDinhVi.BoGoc(d.Dinh, 0).Select(p => p - goc), Diem3.TrucZ * SanDuongDinhVi.CaoVia));
+                        k.Khoi.Add(CanhSketchUp.Keo(d.Ten, VlSan(d.VatLieu), SanDuongDinhVi.BoGoc(d.Dinh, RongVia).Select(p => p - goc), Diem3.TrucZ * d.CaoMat));
+                        Dat(_c.Gop(k), d.Ten, goc.X, goc.Y, 0);
+                        break;
+                    }
+                    case BaiChuaChay q:
+                    {
+                        const double b = SanDuongDinhVi.RongBaiChuaChay, nv = 150; double l = q.Dai;
+                        var k = new KhuonSk { Ten = $"Bãi đỗ xe chữa cháy {b:0}x{l:0}", MoTa = ghi };
+                        foreach (var (a0, b0, a1, b1) in new[] { (0.0, 0.0, b, nv), (0, l - nv, b, l), (0, nv, nv, l - nv), (b - nv, nv, b, l - nv) }) k.Khoi.Add(Hop("Vạch viền", sonVang, a0, b0, 0, a1, b1, 5));
+                        // Mỗi đoạn chừng 20 m một cụm chữ, đọc theo chiều xe chạy vào.
+                        int cum = Math.Max(1, (int)Math.Round(l / 22000));
+                        for (int i = 0; i < cum; i++) k.Con.Add(new BanSaoSk { Khuon = _c.Lay("CHUCHUACHAY", ChuChuaChay), Goc = new Diem3(b / 2, l * (i + 0.5) / cum, 0), Ten = "Chữ bãi đỗ xe chữa cháy" });
+                        // Phía sau nhà xoay một góc vuông: chiều dài bãi chạy theo x.
+                        if (q.Ngang) Dat(_c.Gop(k), q.Ten, q.X + l, q.Y, SanDuongDinhVi.CaoNhua, 90); else Dat(_c.Gop(k), q.Ten, q.X, q.Y, SanDuongDinhVi.CaoNhua);
+                        break;
+                    }
+                    case VatDat { Loai: LoaiVatSan.Xe or LoaiVatSan.Cay } m:
+                        DatMau(m.Ma, m.Ten, P(m.X, m.Y, m.Z), s.Ux, s.Uy, m.Goc);
+                        break;
+                    case VatDat v:
+                        Dat(v.Loai switch
+                        {
+                            LoaiVatSan.BienChuaChay => BienChuaChay(), LoaiVatSan.MuiTen => _c.Lay("MUITEN", MuiTen), LoaiVatSan.CotCo => CotCo(false), LoaiVatSan.CotCoToQuoc => CotCo(true),
+                            LoaiVatSan.NhaDeXe => _c.Gop(NhaDeXe(s.NhaXe!.Value.Sau, s.NhaXe.Value.Dai)), _ => _c.Lay("DENDUONG", DenDuong),
+                        }, v.Ten, v.X, v.Y, v.Z, v.Goc);
+                        break;
                 }
-
-            // Bãi đỗ xe chữa cháy: hai bên hông trước, thiếu thì thêm phía sau.
-            double rongNha = (tx1 - tx0) / 1000, sauNha = (nen.XMax - nen.XMin + nen.YMax - nen.YMin) / 1000 - rongNha, caoNha = Math.Max(3000, _m.KienTruc.Mai.DinhMai) / 1000;
-            double can = BaiDoXeChuaChay.ChieuDai(rongNha * sauNha * caoNha, 2 * (rongNha + sauNha)) * 1000; var chia = BaiDoXeChuaChay.Chia(can, W, D);
-            const double le = 200;
-            var bai = new List<(double X, double Y, double Dai, bool Ngang)>();
-            if (chia.Phai > 0) bai.Add((dP + le, 0, chia.Phai, false)); if (chia.Trai > 0) bai.Add((dT - le - RongBaiChuaChay, 0, chia.Trai, false)); if (chia.Sau > 0) bai.Add((0, dS + le, chia.Sau, true));
-            string ghi = $"Bãi đỗ xe chữa cháy rộng {RongBaiChuaChay / 1000:0} m, tổng dài {bai.Sum(q => q.Dai) / 1000:0} m; Bảng 16 QCVN 06:2022/BXD cần {can / 1000:0} m (nhà nhóm F5, không sprinkler, khối tích tính đến đỉnh mái). Bố trí sơ bộ để trình bày, hồ sơ PCCC phải kiểm tra lại.";
-            foreach (var (x, y, l, ngang) in bai)
-            {
-                const double b = RongBaiChuaChay, nv = 150;
-                var k = new KhuonSk { Ten = $"Bãi đỗ xe chữa cháy {b:0}x{l:0}", MoTa = ghi };
-                foreach (var (a0, b0, a1, b1) in new[] { (0.0, 0.0, b, nv), (0, l - nv, b, l), (0, nv, nv, l - nv), (b - nv, nv, b, l - nv) }) k.Khoi.Add(Hop("Vạch viền", sonVang, a0, b0, 0, a1, b1, 5));
-                // Mỗi đoạn chừng 20 m một cụm chữ, đọc theo chiều xe chạy vào.
-                int cum = Math.Max(1, (int)Math.Round(l / 22000));
-                for (int i = 0; i < cum; i++) k.Con.Add(new BanSaoSk { Khuon = _c.Lay("CHUCHUACHAY", ChuChuaChay), Goc = new Diem3(b / 2, l * (i + 0.5) / cum, 0), Ten = "Chữ bãi đỗ xe chữa cháy" });
-                // Phía sau nhà xoay một góc vuông: chiều dài bãi chạy theo x.
-                if (ngang) _c.Dat(_c.Gop(k), NhanCanhQuan, "Bãi đỗ xe chữa cháy", P(x + l, y, CaoNhua), uy, -ux); else Dat(_c.Gop(k), "Bãi đỗ xe chữa cháy", x, y, CaoNhua);
-                // Biển báo ở hai đầu và cách nhau không quá 30 m để không chỗ nào của bãi xa biển quá 15 m.
-                int bien = Math.Max(1, (int)Math.Ceiling(l / 28000));
-                for (int i = 0; i <= bien; i++)
-                {
-                    double s = l * i / bien;
-                    if (ngang) Dat(BienChuaChay(), "Biển bãi đỗ xe chữa cháy", x + s, nS + 500); else if (x > 0) Dat(BienChuaChay(), "Biển bãi đỗ xe chữa cháy", nP + 500, y + s, 0, true); else _c.Dat(BienChuaChay(), NhanCanhQuan, "Biển bãi đỗ xe chữa cháy", P(nT - 500, y + s, 0), -uy, ux);
-                }
-            }
-
-            // Vạch tim đường ở chỗ không có bãi đỗ xe chữa cháy, mũi tên chỉ chiều, vạch dừng ở cổng.
-            double tamTr = -DaiTruoc - RongDuong / 2;
-            DutNgang(tamTr, dT, vao - nuaCong - 1000); DutNgang(tamTr, vao + nuaCong + 1000, dP);
-            foreach (int ben in new[] { 1, -1 })
-            {
-                double x = ben > 0 ? dP + RongDuong / 2 : dT - RongDuong / 2;
-                var co1 = bai.Where(q => !q.Ngang && (q.X > 0) == (ben > 0)).Select(q => q.Dai).DefaultIfEmpty(0).Max();
-                if (co1 < D - 3000) DutDoc(x, co1 + 2000, D);
-            }
-            { double co1 = bai.Where(q => q.Ngang).Select(q => q.Dai).DefaultIfEmpty(0).Max(); if (co1 < W - 3000) DutNgang(dS + RongDuong / 2, co1 + 2000, W); }
-            DutDoc(vao, y0 + 7000, nTr - 1500);
-            Son("Vạch dừng xe", son, vao - nuaCong + 300, y0 + 6000, vao - 300, y0 + 6300);
-            foreach (var (x, y, lat1) in new[] { (vao + nuaCong / 2, y0 + 9000, false), (vao - nuaCong / 2, y0 + 12000, true) })
-                _c.Dat(_c.Lay("MUITEN", MuiTen), NhanCanhQuan, "Mũi tên chỉ chiều", P(x, y, CaoNhua), lat1 ? -ux : ux, lat1 ? -uy : uy);
-
-            if (soO > 0)
-            {
-                for (int i = 0; i <= soO; i++) Son("Vạch ô đỗ", son, oTu + i * oRong - 60, nTr - oDai + 160, oTu + i * oRong + 60, nTr);
-                XeTrongO(P, ux, uy, oTu + oRong / 2, nTr, oRong, oDai, soO);
-            }
-
-            // Cột cờ trên bệ, bên phải cổng.
-            double xCo = vao + nuaCong + 2600;
-            Tam("Bệ cột cờ", Vl("Sân đón lát đá", 172, 166, 156), xCo - 900, y0 + 5200, xCo + 900, y0 + 11200, CaoCo, CaoCo + 200);
-            for (int i = 0; i < 3; i++) Dat(CotCo(i == 1), "Cột cờ", xCo, y0 + 6200 + i * 2000, CaoCo + 200);
-
-            // Nhà để xe dọc tường rào bên phải.
-            double sauXe = Math.Min(2600, x1 - 700 - (nP + 700)), daiXe = Math.Floor(Math.Min(48000, D * 0.6) / 3000) * 3000, yXe = D * 0.12;
-            bool coNhaXe = sauXe >= 1900 && daiXe >= 9000;
-            if (coNhaXe) Dat(_c.Gop(NhaDeXe(sauXe, daiXe)), "Nhà để xe", x1 - 700 - sauXe, yXe, CaoCo);
-
-            // Đèn đường trên thảm cỏ ngoài, cần đèn vươn ra đường; bên phải tránh nhà để xe.
-            var den = _c.Lay("DENDUONG", DenDuong);
-            var yDen = new List<double>();
-            int soDen = Math.Max(1, (int)Math.Round((nS - nTr) / 26000));
-            for (int i = 0; i <= soDen; i++)
-            {
-                double y = nTr + 6500 + (nS - nTr - 13000) * i / soDen; yDen.Add(y);
-                Dat(den, "Đèn đường", nT - 450, y, CaoCo); _c.Dat(den, NhanCanhQuan, "Đèn đường", P(nP + 450, y, CaoCo), -ux, -uy);
-            }
-            Cay(P, ux, uy, W, x0, x1, y0, y1, nT, nP, nTr, nS, xBv, yDen, coNhaXe ? (yXe, yXe + daiXe) : (0, -1e6), (oTu, oDen), nTr - oDai, Con(dT, dP, hoTruoc).Select(q => (q.A, q.B)));
         }
 
         /// <summary>Chữ sơn trắng trên mặt đường, ba dòng; cao chữ kéo dài theo chiều xe chạy cho dễ đọc. Gốc giữa cụm.</summary>

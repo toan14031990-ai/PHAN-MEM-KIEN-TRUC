@@ -120,7 +120,7 @@
 - SketchUp có thêm cảnh quan để quay hình, mặc định tắt.
 - Nhà mẫu 3 tầng `T3T-30x54` và `T3T-60x90`: mặt tiền kính, cửa kính lối vào thay cửa cuốn, văn phòng, WC, thang ở mọi tầng. Chưa có thang hàng.
 - Hai nhà mẫu 3 tầng khai báo bậc chịu lửa III, chữa cháy tự động toàn nhà; bản vẽ ghi rõ giả thiết. Rà soát có thêm mục PC-01: diện tích khoang cháy và chiều cao nhà theo QCVN 06:2022 Bảng H.9. Mẫu `T3x24-7.5-19-3T` (12.500 m² mỗi tầng) chưa đạt mục này.
-- Cảnh quan SketchUp không còn cây, chỉ còn đường, cỏ, hàng rào, nhà bảo vệ, xe, người.
+- Cảnh quan SketchUp: đường, cỏ, hàng rào, nhà bảo vệ, xe, người (cây có lại từ 26/12, xem mục cuối).
 - Hàng rào, cổng xếp, nhà bảo vệ của cảnh quan lấy theo tệp SketchUp mẫu của anh Toản; biển cổng ghi logo NT. Vật liệu SketchUp có vân, độ nhám, độ kim loại để đưa sang D5. Chưa mở thử trong SketchUp, D5 thật.
 - Logo NT và số điện thoại nổi trên mặt tiền (`ChuLogo.cs`, hình NT dùng chung với khung tên ở `LogoNt.cs`), đổi hoặc bỏ bằng `kienTruc.chuMatTien`, `kienTruc.sdtMatTien`. Nét chữ ở `chu_noi.json`, chỉ có chữ hoa tiếng Việt, số và dấu câu.
 - Chưa có: khung, viền, trụ và màu xen kẽ trong Revit, IFC; thép đỡ khung mặt tiền; chưa mở trong AutoCAD, SketchUp thật.
@@ -1409,3 +1409,26 @@ Yêu cầu: chuyển sang Revit mà giữ nguyên thuộc tính, không đi qua 
   mảng rộng pha nhạt để chữ đè lên vẫn đọc được. Bảng màu ở `CauHinh/MauMatNgoai.cs`.
 - Nền màu nằm ở lớp riêng `KT-MD-MAU` (tệp CAD: `9.DTC-MAU-VAT-LIEU`), tắt lớp là về nét trơn. Mặt bằng tô nhạt nền phòng theo loại (làm việc, sảnh, họp, vệ sinh, thang, ram…) ở lớp `KT-MB-MAU`
   (tệp CAD: `9.DTC-MAU-PHONG`); nền xưởng để trống vì mảng quá rộng, chói trên nền đen của AutoCAD. Chọn in đen trắng thì không vẽ nền màu. Nhập CAD đã sửa bỏ qua hai lớp này.
+
+## Khu vệ sinh theo số người: bỏ chậu giặt đứng giữa tường WC nữ (26/12/2026)
+
+- Chậu lau sàn (kích thước 365 trên tờ chi tiết WC) và vách ngắn cạnh nó bỏ khỏi mô hình: cạnh dãy lavabo và dãy buồng xí đều kín chỗ, để giữa tường thì chắn lối đi.
+  Mặt bằng, chi tiết, 3D, Revit, khối lượng đọc chung mô hình nên cùng hết. Khu vệ sinh khai tay và WC văn phòng vẫn có chậu liền dãy lavabo.
+
+## Xe, cây thật và lối vào từ trên cao cho chữa cháy (26/12/2026)
+
+- Cảnh quan SketchUp có lại cây, xe con dựng từ mẫu 3D có ảnh (`src/NhaXuong.SketchUp/mau`, nguồn và giấy phép ở `NGUON.md`); bỏ xe tải trước cổng. Đăng công khai phải ghi nguồn mẫu xe theo CC BY 4.0.
+- Nhà nhiều tầng có lối vào từ trên cao theo QCVN 06:2022/BXD, 6.3 (`BoTriKienTruc.LoiVaoTrenCao.cs`): tầng 2 trở lên, dọc bãi đỗ xe chữa cháy, tim cách nhau không quá 20 m, mép dưới cách sàn 1050, ô giữa mở quay.
+  Tránh buồng thang, khu vệ sinh, văn phòng, dốc xe, giằng cột. Không đạt 20 m thì cảnh báo nêu trục, tầng, khoảng cách.
+- Khu vệ sinh theo số người nằm liền buồng thang làm khoảng cách quá 20 m thì tự dời ra một gian.
+- Tam giác đỏ 300 và biển 470×170 có ở 3D, mặt bằng, mặt đứng, chi tiết cửa, hình "Biển lối vào từ trên cao". Chiều dài bãi đỗ lấy cột không sprinkler của Bảng 16.
+- Mặt bằng tổng thể, khối lượng, dự toán sân đường, mái đón: xem mục dưới.
+
+## Mặt bằng tổng thể, khối lượng và dự toán sân đường, mái đón (26/12/2026)
+
+- Hình học sân đường nằm ở `Drawing/BanVe/SanDuongDinhVi.cs`, dùng chung cho SketchUp, bản vẽ, khối lượng. 3D của 5 mẫu nhà giống hệt trước khi gom.
+- Tờ "Mặt bằng tổng thể" (`MB-TONG-THE`) đứng đầu bộ kiến trúc, chỉ có khi tích ô "Sân đường, cảnh quan quanh nhà": ranh đất, hàng rào, đường, bãi đỗ xe chữa cháy, cây, kích thước, bảng diện tích sử dụng đất. Ranh đất, đường ngoài là giả định.
+- Khối lượng ở `SanDuongDinhVi.DienTich.cs` và `KhoiLuongNgoaiThat.cs`; hạng mục "SÂN ĐƯỜNG, HÀNG RÀO, CÂY XANH", phần "HẠ TẦNG NGOÀI NHÀ". Kết cấu áo đường tạm tính 25+15 cm cấp phối, 7+5 cm bê tông nhựa. Mái đón, thanh treo vào "TRANG TRÍ MẶT TIỀN".
+- Mã TT.SD.* và hao phí là ước tính. Giá mẫu chỉ có cho vật liệu phổ thông; mười mục trọn gói (cột cờ, ba loại cây, nhà để xe, nhà bảo vệ, hàng rào, cổng xếp, biển cổng, cổng phụ) để THIẾU GIÁ chờ báo giá.
+- Tiến độ lấy khối lượng thật cho việc "Sân đường, thoát nước ngoài nhà, cảnh quan" (mẫu 60×90: 30 ngày). Tiến độ trong video vẫn ước theo diện tích nền, không đổi.
+- Chưa có: cấp thoát nước, điện, san nền ngoài nhà; dải sân sát tường và dốc xe chưa có khối lượng; chữ và mũi tên sơn trên đường; sân đường trong Revit.

@@ -66,7 +66,8 @@ namespace NhaXuong.Core.QuyTac
                         TB(LoaiThietBiVs.PheuThu, new Diem2(so.XUot, P(0, PheuCachTuong).Y), n);
                         continue;
                     }
-                    // Số thiết bị theo số người: xí dãy tường ngoài, lavabo trên tường có cửa. Tiểu nam áp vách chung (mẫu vách che: tường bên phía cửa), chậu giặt nữ ở tường bên phía cửa.
+                    // Số thiết bị theo số người: xí dãy tường ngoài, lavabo trên tường có cửa. Tiểu nam áp vách chung (mẫu vách che: tường bên phía cửa).
+                    // Không đặt chậu giặt: cạnh dãy lavabo và dãy buồng xí đều kín chỗ, để giữa tường thì chắn lối đi.
                     if ((new Diem2(so.XUot, C.Y) - C).Nhan(t) < W / 2) { C = C + t * W; t = t * -1; }
                     bool motDay = so.Mau == MauVeSinh.MotDay;
                     double rongXi = W - (!motDay ? 0 : nu ? RongChiemHopKt : RongDayTieu(so.Tieu));
@@ -102,7 +103,7 @@ namespace NhaXuong.Core.QuyTac
                         continue;
                     }
                     bool che = so.Mau == MauVeSinh.VachChe;
-                    if (che || nu) Vach(P(0, dem), P(che ? RongVachCheWc : RongVachNganWc, dem));
+                    if (che) Vach(P(0, dem), P(RongVachCheWc, dem));
                     double tTieu = che ? 0 : W; Diem2 hTieu = che ? t : t * -1;
                     if (so.Tieu > 0 && !che) ChanTieu(P(tTieu, dem), hTieu);
                     BuongXi();
@@ -113,7 +114,6 @@ namespace NhaXuong.Core.QuyTac
                         TB(LoaiThietBiVs.TieuNam, P(tTieu, dem + BuocTieu * (k + 0.5)), hTieu);
                         ChanTieu(P(tTieu, dem + BuocTieu * (k + 1)), hTieu);
                     }
-                    if (nu) TB(LoaiThietBiVs.ChauGiat, P(0, dem + HoDauDay + 265), t);
                     TB(LoaiThietBiVs.PheuThu, P(so.Tieu > 0 && !che ? W - PheuCachTuong : PheuCachTuong, dT - PheuCachTuong), n);
                     continue;
                 }
