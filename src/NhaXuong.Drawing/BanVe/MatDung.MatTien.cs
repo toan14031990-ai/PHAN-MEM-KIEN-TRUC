@@ -24,9 +24,10 @@ namespace NhaXuong.Drawing.BanVe
                 yield break;
             }
             if (_mt.Mau == MauMatTien.MangCheo) { var c = _mt.Chan(-_mt.Ben, 0); yield return H(_mt.Khung with { S0 = c.S0, S1 = c.S1 }); yield break; }
-            var k = H(_mt.Khung); double t = k.YMax - MatTien.VienRong;
-            yield return new Hop(k.XMin, k.YMin, k.XMin + MatTien.VienRong, t);
-            yield return new Hop(k.XMax - MatTien.VienRong, k.YMin, k.XMax, t);
+            bool full = _mt.Mau == MauMatTien.FullKinh; double r = full ? _mt.RongChan : MatTien.VienRong;
+            var k = H(_mt.Khung); double t = k.YMax - (full ? MatTien.VienFullCao : MatTien.VienRong);
+            yield return new Hop(k.XMin, k.YMin, k.XMin + r, t);
+            yield return new Hop(k.XMax - r, k.YMin, k.XMax, t);
             yield return new Hop(k.XMin, t, k.XMax, k.YMax);
         }
 
@@ -68,13 +69,13 @@ namespace NhaXuong.Drawing.BanVe
         }
 
         /// <summary>Màu viền, khung mặt tiền: người dùng ghi, không ghi thì theo từng mẫu như mô hình 3D.</summary>
-        private (byte R, byte G, byte B) MauVien => MauMatNgoai.ChiTiet(_m.CongTrinh.KienTruc?.MauVienMatTien, _mt?.Mau == MauMatTien.VachKinh ? MauMatNgoai.VienKinh : MauMatNgoai.Vien);
+        private (byte R, byte G, byte B) MauVien => MauMatNgoai.ChiTiet(_m.CongTrinh.KienTruc?.MauVienMatTien, _mt?.Mau switch { MauMatTien.VachKinh => MauMatNgoai.VienKinh, MauMatTien.FullKinh => MauMatNgoai.KhungCua, _ => MauMatNgoai.Vien });
 
         private void VeMatTien()
         {
             if (_mt == null) return;
             var lo = _lo.Select(l => l.Hop).Concat(_canopy).ToList();
-            if (_mt.Mau != MauMatTien.VachKinh)
+            if (!_mt.LaKinh)
             {
                 ToNen(DaGiac.TuHop(H(_mt.Nen)), MauMatNgoai.NenKhung);
                 if (_mt.MepNenCheo is var (duoi, tren))
@@ -89,7 +90,7 @@ namespace NhaXuong.Drawing.BanVe
                 foreach (var z in new[] { d.YMin, d.YMax }) Duong("KT-MD-CUA-CT", P(d.XMin, z), P(d.XMax, z));
                 foreach (var x in new[] { d.XMin, d.XMax }) Duong("KT-MD-CUA-CT", P(x, d.YMin), P(x, d.YMax));
             }
-            if (_mt.Mau != MauMatTien.VachKinh) foreach (var v in _mt.Vach.Select(H)) ToNen(DaGiac.TuHop(v), MauVien);
+            if (!_mt.LaKinh) foreach (var v in _mt.Vach.Select(H)) ToNen(DaGiac.TuHop(v), MauVien);
             foreach (var v in _mt.Vach.Select(H)) HinhChuNhat("KT-MD-CUA-CT", v.XMin, v.YMin, v.XMax, v.YMax);
             var k = H(_mt.Khung);
             foreach (var l in _mt.LamCheo)
@@ -97,7 +98,7 @@ namespace NhaXuong.Drawing.BanVe
                 const double r2 = MatTien.LamCheoRong / 2;
                 foreach (var m in DaGiac.TruLo(new[] { P(UOf(l.S0) - r2, l.Z0), P(UOf(l.S0) + r2, l.Z0), P(UOf(l.S1) + r2, l.Z1), P(UOf(l.S1) - r2, l.Z1) }, _canopy)) { ToNen(m, MauMatNgoai.Lam); DaTuyen("KT-MD-LAM", m, true); }
             }
-            if (_mt.Mau == MauMatTien.VachKinh)
+            if (_mt.LaKinh)
             {
                 foreach (var v in _mt.Vach.Select(H)) ToNen(DaGiac.TuHop(v), MauMatNgoai.Trang);
                 ToVungMau("KT-MD-DAI", DaGiac.TuHop(H(_mt.Nen)), lo.Concat(_mt.Tru.Select(H)).Concat(_mt.Vach.Select(H)), MauMatNgoai.KinhOp);
@@ -146,7 +147,7 @@ namespace NhaXuong.Drawing.BanVe
             if (_mt is not { Logo: { } g, HinhLogo: { } chu }) return;
             var h = H(g);
             // Chữ trên nền tối trong khung màu trắng, trên tường sáng thì theo màu viền; lỗ trong chữ trả lại màu nền.
-            var nen = _mt.LogoTrongKhung ? _mt.Mau == MauMatTien.VachKinh ? MauMatNgoai.KinhOp : MauMatNgoai.NenKhung : _tuong.Count > 0 ? MauTam(_tuong[0]) : MauMatNgoai.TamSang;
+            var nen = _mt.LogoTrongKhung ? _mt.LaKinh ? MauMatNgoai.KinhOp : MauMatNgoai.NenKhung : _tuong.Count > 0 ? MauTam(_tuong[0]) : MauMatNgoai.TamSang;
             foreach (var (vien, lo) in chu.CacManh)
             {
                 ToNen(vien.Select(p => P(h.XMin + p.X * h.Cao, h.YMin + p.Y * h.Cao)), _mt.LogoTrongKhung ? MauMatNgoai.Trang : MauVien);
@@ -194,10 +195,11 @@ namespace NhaXuong.Drawing.BanVe
         private void GhiChuMatTien()
         {
             if (_mt == null) return;
-            if (_mt.Mau == MauMatTien.VachKinh)
+            if (_mt.LaKinh)
             {
-                var kv = H(_mt.Khung); double zv = kv.YMax - MatTien.VienKinhCao / 2;
-                GhiChu("Viền ốp alu màu nhấn", new[] { 0.12, 0.88, 0.25, 0.75 }.Select(x => P(kv.XMin + kv.Rong * x, zv)), GhiBenPhai);
+                bool full = _mt.Mau == MauMatTien.FullKinh;
+                var kv = H(_mt.Khung); double zv = kv.YMax - (full ? MatTien.VienFullCao : MatTien.VienKinhCao) / 2;
+                GhiChu(full ? "Viền ốp alu quanh vách kính" : "Viền ốp alu màu nhấn", new[] { 0.12, 0.88, 0.25, 0.75 }.Select(x => P(kv.XMin + kv.Rong * x, zv)), GhiBenPhai);
                 GhiChu("Vách kính khung nhôm,\nkính ốp màu tối nối các ô", _mt.Do.Where(o => o.Cao > o.Rong).Select(H).Where(h => !_canopy.Any(q => q.No(150).Cat(h))).Select(h => h.Tam).OrderByDescending(p => p.X));
                 return;
             }

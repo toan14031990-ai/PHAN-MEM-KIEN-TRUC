@@ -1,0 +1,335 @@
+{
+  "ghiChu": "Danh mục văn bản, tiêu chuẩn in trong ba tập thuyết minh. phan: kt (kiến trúc), kc (kết cấu), tc (biện pháp thi công). daTra: đã tra tình trạng trên mạng ở ngày ngayTra; false thì thuyết minh in chữ 'Cần đối chiếu'. chiKhi: chỉ in khi công trình có phần đó (coc, cocLyTam, thep, xuong, docXe, veSinhTheoNguoi).",
+  "ngayTra": "26/12/2026",
+  "vanBan": [
+    {
+      "so": "Luật số 135/2025/QH15",
+      "ten": "Luật Xây dựng",
+      "phan": [
+        "kt",
+        "kc",
+        "tc"
+      ],
+      "daTra": true,
+      "hieuLuc": "từ 01/7/2026"
+    },
+    {
+      "so": "Nghị định 217/2026/NĐ-CP",
+      "ten": "Quản lý hoạt động xây dựng",
+      "phan": [
+        "kt",
+        "kc",
+        "tc"
+      ],
+      "daTra": true,
+      "hieuLuc": "từ 01/7/2026",
+      "ghiChu": "thay Nghị định 175/2024/NĐ-CP"
+    },
+    {
+      "so": "Nghị định 207/2026/NĐ-CP",
+      "ten": "Quản lý chất lượng, thi công xây dựng và bảo trì công trình xây dựng",
+      "phan": [
+        "kc",
+        "tc"
+      ],
+      "daTra": true,
+      "hieuLuc": "từ 01/7/2026",
+      "ghiChu": "thay Nghị định 06/2021/NĐ-CP"
+    },
+    {
+      "so": "Thông tư 32/2026/TT-BXD",
+      "ten": "Hướng dẫn Nghị định 207/2026/NĐ-CP",
+      "phan": [
+        "tc"
+      ],
+      "daTra": true
+    },
+    {
+      "so": "Luật số 55/2024/QH15",
+      "ten": "Luật Phòng cháy, chữa cháy và cứu nạn, cứu hộ",
+      "phan": [
+        "kt",
+        "tc"
+      ],
+      "daTra": true,
+      "hieuLuc": "từ 01/7/2025",
+      "ghiChu": "Luật số 42/2026/QH16 sửa đổi, áp dụng từ 01/3/2027"
+    },
+    {
+      "so": "Nghị định 105/2025/NĐ-CP",
+      "ten": "Quy định chi tiết và biện pháp thi hành Luật Phòng cháy, chữa cháy và cứu nạn, cứu hộ",
+      "phan": [
+        "kt",
+        "tc"
+      ],
+      "daTra": true,
+      "ghiChu": "Nghị định 347/2026/NĐ-CP sửa đổi"
+    }
+  ],
+  "tieuChuan": [
+    {
+      "so": "QCVN 01:2026/BXD",
+      "ten": "Quy hoạch đô thị và nông thôn",
+      "phan": [
+        "kt"
+      ],
+      "daTra": true,
+      "ghiChu": "ban hành kèm Thông tư 46/2026/TT-BXD, thay QCVN 01:2021/BXD"
+    },
+    {
+      "so": "QCVN 02:2022/BXD",
+      "ten": "Số liệu điều kiện tự nhiên dùng trong xây dựng",
+      "phan": [
+        "kt",
+        "kc"
+      ],
+      "daTra": true,
+      "ghiChu": "Sửa đổi 1:2026 đang ở dạng dự thảo khi tra"
+    },
+    {
+      "so": "QCVN 03:2022/BXD",
+      "ten": "Phân cấp công trình phục vụ thiết kế xây dựng",
+      "phan": [
+        "kt",
+        "kc"
+      ],
+      "daTra": true
+    },
+    {
+      "so": "QCVN 06:2022/BXD và Sửa đổi 1:2023",
+      "ten": "An toàn cháy cho nhà và công trình",
+      "phan": [
+        "kt",
+        "kc"
+      ],
+      "daTra": true
+    },
+    {
+      "so": "QCVN 10:2025/BCA",
+      "ten": "Trang bị, bố trí phương tiện phòng cháy, chữa cháy, cứu nạn, cứu hộ cho nhà và công trình",
+      "phan": [
+        "kt",
+        "tc"
+      ],
+      "daTra": true,
+      "hieuLuc": "từ 30/12/2025"
+    },
+    {
+      "so": "QCVN 10:2024/BXD",
+      "ten": "Xây dựng công trình đảm bảo tiếp cận sử dụng",
+      "phan": [
+        "kt"
+      ],
+      "daTra": true
+    },
+    {
+      "so": "QCVN 13:2018/BXD",
+      "ten": "Gara ô tô",
+      "phan": [
+        "kt"
+      ],
+      "daTra": true,
+      "chiKhi": "docXe"
+    },
+    {
+      "so": "Thông tư 58/2026/TT-BYT",
+      "ten": "Quy định của Bộ Y tế về số thiết bị vệ sinh theo số người lao động (Phụ lục I)",
+      "phan": [
+        "kt"
+      ],
+      "daTra": false,
+      "hieuLuc": "từ 15/01/2027",
+      "chiKhi": "veSinhTheoNguoi"
+    },
+    {
+      "so": "TCVN 4604:2012",
+      "ten": "Xí nghiệp công nghiệp. Nhà sản xuất. Tiêu chuẩn thiết kế",
+      "phan": [
+        "kt"
+      ],
+      "daTra": false,
+      "chiKhi": "xuong"
+    },
+    {
+      "so": "TCVN 4514:2012",
+      "ten": "Xí nghiệp công nghiệp. Tổng mặt bằng. Tiêu chuẩn thiết kế",
+      "phan": [
+        "kt"
+      ],
+      "daTra": false,
+      "chiKhi": "xuong"
+    },
+    {
+      "so": "TCVN 4513:1988",
+      "ten": "Cấp nước bên trong. Tiêu chuẩn thiết kế",
+      "phan": [
+        "kt"
+      ],
+      "daTra": false
+    },
+    {
+      "so": "TCVN 4474:1987",
+      "ten": "Thoát nước bên trong. Tiêu chuẩn thiết kế",
+      "phan": [
+        "kt"
+      ],
+      "daTra": false
+    },
+    {
+      "so": "TCVN 2737:2023",
+      "ten": "Tải trọng và tác động",
+      "phan": [
+        "kc"
+      ],
+      "daTra": true
+    },
+    {
+      "so": "TCVN 5574:2018",
+      "ten": "Thiết kế kết cấu bê tông và bê tông cốt thép",
+      "phan": [
+        "kc"
+      ],
+      "daTra": true
+    },
+    {
+      "so": "TCVN 5575:2024",
+      "ten": "Thiết kế kết cấu thép",
+      "phan": [
+        "kc"
+      ],
+      "daTra": true
+    },
+    {
+      "so": "TCVN 9362:2026",
+      "ten": "Thiết kế nền nhà và công trình",
+      "phan": [
+        "kc"
+      ],
+      "daTra": true,
+      "ghiChu": "thay TCVN 9362:2012"
+    },
+    {
+      "so": "TCVN 10304:2025",
+      "ten": "Thiết kế móng cọc",
+      "phan": [
+        "kc"
+      ],
+      "daTra": true,
+      "ghiChu": "thay TCVN 10304:2014",
+      "chiKhi": "coc"
+    },
+    {
+      "so": "TCVN 1651:2018",
+      "ten": "Thép cốt bê tông",
+      "phan": [
+        "kc",
+        "tc"
+      ],
+      "daTra": true
+    },
+    {
+      "so": "TCVN 7888:2014",
+      "ten": "Cọc bê tông ly tâm ứng lực trước",
+      "phan": [
+        "kc",
+        "tc"
+      ],
+      "daTra": true,
+      "chiKhi": "cocLyTam"
+    },
+    {
+      "so": "QCVN 18:2021/BXD",
+      "ten": "An toàn trong thi công xây dựng",
+      "phan": [
+        "tc"
+      ],
+      "daTra": true
+    },
+    {
+      "so": "QCVN 16:2026/BXD",
+      "ten": "Sản phẩm, hàng hóa vật liệu xây dựng",
+      "phan": [
+        "tc"
+      ],
+      "daTra": false
+    },
+    {
+      "so": "TCVN 4055:2012",
+      "ten": "Tổ chức thi công",
+      "phan": [
+        "tc"
+      ],
+      "daTra": true
+    },
+    {
+      "so": "TCVN 4252:2012",
+      "ten": "Quy trình lập thiết kế tổ chức xây dựng và thiết kế tổ chức thi công",
+      "phan": [
+        "tc"
+      ],
+      "daTra": true
+    },
+    {
+      "so": "TCVN 4087:2012",
+      "ten": "Sử dụng máy xây dựng. Yêu cầu chung",
+      "phan": [
+        "tc"
+      ],
+      "daTra": true
+    },
+    {
+      "so": "TCVN 4447:2012",
+      "ten": "Công tác đất. Thi công và nghiệm thu",
+      "phan": [
+        "tc"
+      ],
+      "daTra": true
+    },
+    {
+      "so": "TCVN 9394:2012",
+      "ten": "Đóng và ép cọc. Thi công và nghiệm thu",
+      "phan": [
+        "tc"
+      ],
+      "daTra": true,
+      "chiKhi": "coc"
+    },
+    {
+      "so": "TCVN 9393:2012",
+      "ten": "Cọc. Phương pháp thử nghiệm hiện trường bằng tải trọng ép tĩnh dọc trục",
+      "phan": [
+        "kc",
+        "tc"
+      ],
+      "daTra": true,
+      "chiKhi": "coc"
+    },
+    {
+      "so": "TCVN 4453:1995",
+      "ten": "Kết cấu bê tông và bê tông cốt thép toàn khối. Quy phạm thi công và nghiệm thu",
+      "phan": [
+        "tc"
+      ],
+      "daTra": false,
+      "ghiChu": "có bản soát xét năm 2025, chưa xác nhận được quyết định công bố"
+    },
+    {
+      "so": "TCVN 170:2007",
+      "ten": "Kết cấu thép. Gia công, lắp ráp và nghiệm thu. Yêu cầu kỹ thuật",
+      "phan": [
+        "tc"
+      ],
+      "daTra": false,
+      "ghiChu": "có dự thảo soát xét năm 2022",
+      "chiKhi": "thep"
+    },
+    {
+      "so": "TCVN 9377:2012 (phần 1, 2, 3)",
+      "ten": "Công tác hoàn thiện trong xây dựng. Thi công và nghiệm thu",
+      "phan": [
+        "tc"
+      ],
+      "daTra": true
+    }
+  ]
+}

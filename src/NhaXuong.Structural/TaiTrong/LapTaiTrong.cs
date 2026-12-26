@@ -265,7 +265,7 @@ namespace NhaXuong.Structural.TaiTrong
             foreach (var kv in Ch.TinhTai.Panel) b.Them($"Panel {kv.Key}", kv.Value.Nguon);
             b.Them("Xà gồ + giằng mái", Ch.TinhTai.XaGoVaGiangMai.Nguon);
             b.Them("Xà gồ tường", Ch.TinhTai.XaGoTuong.Nguon);
-            b.Them("Tiết diện I sơ bộ", Ch.TinhTai.TietDienI.Nguon);
+            b.Them("Tiết diện I chưa nhập đủ", Ch.TinhTai.TietDienI.Nguon);
             b.Them("Dầm cầu trục", Ch.TinhTai.NguonDamCauTruc);
             b.Them("Sàn BTCT", Ch.TinhTai.San.NguonDayBan);
             b.Them("Hoạt tải mái", Ch.HoatTai.Mai.Nguon);

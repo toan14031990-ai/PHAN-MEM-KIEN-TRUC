@@ -153,7 +153,7 @@ Trong hộp thoại: nút **Xuất SketchUp…** ghi ba tệp này rồi mở Sk
 - Không dùng IFC cho việc này: SketchUp nhập IFC thì mỗi phần tử thành một component riêng, sửa một cửa không đổi các cửa còn lại.
 - Có cầu thang kèm lan can, vách ngăn và cửa buồng WC. Chưa có: thiết bị vệ sinh, ray và vai cầu trục, bản mã và bu lông liên kết khung, cốt thép (lệnh in danh sách phần chưa xuất).
 - **Màu**: bộ mặc định ở `src/NhaXuong.SketchUp/phoi_mau.json` (trắng, ghi, xanh đậm). Màu khai trong phương án (tôn mái, tường, vùng ốp) luôn được dùng trước. Vào SketchUp vẫn đổi được ở bảng Materials, đổi một chỗ là đổi hết.
-- **Mặt ngoài** (tag "Ốp mặt ngoài"): trang trí mặt tiền (khung cổng ốp alu, lam nhôm, dải ốp nối các ô cửa, logo NT và số điện thoại), diềm đỉnh tường, nẹp đầu mái. Mặt tiền là phía có nhiều cửa cuốn nhất. Phần trang trí mặt tiền cùng hình với mặt đứng CAD, chọn ở ô "Mặt tiền" của trang gọn hoặc `kienTruc.mauMatTien`: `VachKinh` (vách kính lớn, viền màu chữ L ngược, trụ ốp đá, mái hiên trắng; mặc định), `MangCheo` (khung có một chân là mảng chéo, lam chéo), `KhungCong` (khung cổng thẳng). Cửa ở mặt tiền chọn ở `kienTruc.cuaMatTien`: `CuaCuon` (mặc định) hoặc `CuaKinh` (cửa kính lối vào, cửa cuốn chuyển sang hông và phía sau). Mẫu `T3T-30x54` là nhà 3 tầng dựng sẵn kiểu này, có dải văn phòng sau mặt tiền (`kienTruc.vanPhongTang`) và WC ở mọi tầng. Đổi màu viền bằng `kienTruc.mauVienMatTien`, tắt bằng `kienTruc.trangTriMatTien: false`. Vách kính đầu hồi là cửa thật của mô hình nên có trong thống kê cửa, khối lượng, IFC, Revit.
+- **Mặt ngoài** (tag "Ốp mặt ngoài"): trang trí mặt tiền (khung cổng ốp alu, lam nhôm, dải ốp nối các ô cửa, logo NT và số điện thoại), diềm đỉnh tường, nẹp đầu mái. Mặt tiền là phía có nhiều cửa cuốn nhất. Phần trang trí mặt tiền cùng hình với mặt đứng CAD, chọn ở ô "Mặt tiền" của trang gọn hoặc `kienTruc.mauMatTien`: `VachKinh` (vách kính lớn, viền màu chữ L ngược, trụ ốp đá, mái hiên trắng; mặc định), `MangCheo` (khung có một chân là mảng chéo, lam chéo), `KhungCong` (khung cổng thẳng), `FullKinh` (vách kính khung nhôm phủ cả mặt tiền từ nền lên mái, mái đón có thanh treo, logo trên kính góc phải). Nhà văn phòng đứng riêng mặc định là cửa sổ từng phòng, ô "Mặt tiền" chọn được "Full kính" (`trangTriMatTien: true`, `mauMatTien: "FullKinh"`). Cửa ở mặt tiền chọn ở `kienTruc.cuaMatTien`: `CuaCuon` (mặc định) hoặc `CuaKinh` (cửa kính lối vào, cửa cuốn chuyển sang hông và phía sau). Mẫu `T3T-30x54` là nhà 3 tầng dựng sẵn kiểu này, có dải văn phòng sau mặt tiền (`kienTruc.vanPhongTang`) và WC ở mọi tầng. Đổi màu viền bằng `kienTruc.mauVienMatTien`, tắt bằng `kienTruc.trangTriMatTien: false`. Vách kính đầu hồi là cửa thật của mô hình nên có trong thống kê cửa, khối lượng, IFC, Revit.
 - **Tường dọc nhà**: tấm hai màu xen kẽ theo bước cột (`kienTruc.tuongXenKe`, `mauTuongSang`, `mauTuongDam`); tường đã chọn màu riêng thì giữ màu đó.
 - **Sân, ram dốc**: nền xưởng ±0.000, sân theo cốt sân ngoài nhà của phương án (mặc định -0.200), ram dốc ở mỗi cửa xe; cùng số liệu với bản vẽ CAD. Mặc định không dựng xe, người, hàng rào; cần quay hình thì tích ô "Sân đường, cảnh quan quanh nhà" (`kienTruc.canhQuan: true`, có thêm tờ mặt bằng tổng thể và khối lượng, dự toán sân đường), xe, người, đường nằm ở tag "Cảnh quan"; hàng rào, cổng xếp, nhà bảo vệ (lấy từ mô hình mẫu của anh Toản) ở tag "Hàng rào, nhà bảo vệ".
 - **Vật liệu**: mỗi loại bề mặt một vật liệu có tên riêng, kèm vân (đường nhựa, sân, cỏ, đá, bê tông), độ nhám, độ kim loại; bảng ở `TinhChatVatLieu.cs`. Độ nhám, kim loại cần SketchUp 2025 trở lên, bản cũ chỉ có màu và vân.
@@ -676,6 +676,22 @@ số ngày = công (hoặc ca máy) theo định mức chia cho tổ đội (s�
 
 Trình tự, gối đầu, tổ đội, máy đi kèm, ngày nghỉ nằm ở `tien_do.json` (mục `congViec`, có phần riêng cho khung bê tông nhiều tầng; `nhaxuong tiendo --xuat-cau-hinh <thư mục>` để lấy ra sửa, `--cau-hinh` để dùng). Các số này là
 **giả thiết**. Cơ điện, PCCC, sân đường, giàn giáo chưa có khối lượng trong mô hình nên tính công theo diện tích.
+
+### Thuyết minh kiến trúc, kết cấu, biện pháp thi công (Word + PDF)
+
+```bash
+nhaxuong thuyetminh <tep.json> --xuat <tên gốc> [--phan kt,kc,tc] [--chi-word|--chi-pdf] [--ngay 26/12/2026] [--khoi-cong 01/03/2027] [--lam-chu-nhat]
+```
+
+Nút **Thuyết minh…** trên hộp thoại dùng cùng hàm (`XuatThuyetMinh`). Ba tập, mỗi tập một Word và một PDF cùng nội dung: `_THUYET-MINH-KIEN-TRUC`, `_THUYET-MINH-KET-CAU`,
+`_BIEN-PHAP-THI-CONG`. Kết cấu chạy lại phần thiết kế nên lâu hơn. Biện pháp thi công chỉ viết việc có trong tiến độ.
+Xuất kèm tập kết cấu thì biện pháp theo mô hình đã thiết kế (khớp số cọc, tiết diện); xuất riêng thì theo phương án đang nhập, khớp tệp Excel, Project và video cùng ngày khởi công.
+
+* Tập kết cấu có phần mô hình tính toán và nội lực: sơ đồ không gian, tên và tiết diện cấu kiện, liên kết, gán tải từng trường hợp, biểu đồ bao M, V, N, chuyển vị, phản lực, hệ số sử dụng, lấy từ lời giải của phần mềm. Kèm hai tệp `_MO-HINH-ETABS.e2k` (mở bằng ETABS) và `.json`.
+* Muốn in thêm mục so sánh với ETABS: chạy `nhaxuong etabs-run <tên gốc>_MO-HINH-ETABS.json` trên máy có ETABS, rồi xuất lại thuyết minh cùng tên gốc. Kết quả của phương án khác hoặc của bộ giả lập không được đưa vào.
+* Danh mục văn bản, tiêu chuẩn và tình trạng tra cứu nằm ở `CauHinh/thuyet_minh.json`; mục ghi "Cần đối chiếu" phải kiểm tra trước khi nộp.
+* Phần mềm không có số liệu (chủ trương đầu tư, nhân sự…) thì để ô trống cho kỹ sư điền.
+* Lực ép cọc nhỏ nhất, lớn nhất tính theo TCVN 9394:2012, 3.5 và 3.6 (`QuyTac/LucEpCoc.cs`): 1,5 và 2 lần tải thiết kế, không vượt sức chịu tải vật liệu cọc; thiết kế chốt lại sau khi ép thử.
 
 ### Video trình tự thi công (MP4)
 

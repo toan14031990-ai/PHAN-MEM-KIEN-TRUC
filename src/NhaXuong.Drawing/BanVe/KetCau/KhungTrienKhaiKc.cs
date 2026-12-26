@@ -62,7 +62,7 @@ namespace NhaXuong.Drawing.BanVe.KetCau
             var a = Cots[_nhip]; var b = Cots[_nhip + 1];
             double u0 = a.Trai - 2600, u1 = b.Phai + 1200;
             double v1 = Math.Max(Mai.Zt(a.Y), Mai.Noc.Where(n => n > a.Y && n < b.Y).Select(n => Mai.Zt(n)).DefaultIfEmpty(Mai.Zt(b.Y)).Max()) + 900;
-            var h = new Hinh { Ten = $"MẶT ĐỨNG TRIỂN KHAI KHUNG {Khung.Ten} – NHỊP {TenNhip}", TyLe = tl, U0 = u0, U1 = u1, V0 = VTruc - 350, V1 = v1, LeTrai = 8, LePhai = 8, LeDuoi = 30, LeTren = 4 };
+            var h = new Hinh { Ten = $"MẶT ĐỨNG TRIỂN KHAI KHUNG {Khung.Ten} – NHỊP {TenNhip}", TyLe = tl, U0 = u0, U1 = u1, V0 = VTruc - 350, V1 = v1, LeTrai = 8, LePhai = 8, LeDuoi = 30, LeTren = 4, ChoThat = KhungTai(Khung.X) };
             h.Ve = hh => VeNhip(hh, a, b);
             var ds = new List<Hinh> { h };
             int tb = muc <= 1 ? 10 : 15;

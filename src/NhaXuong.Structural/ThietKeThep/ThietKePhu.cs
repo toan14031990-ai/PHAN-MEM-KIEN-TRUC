@@ -127,7 +127,7 @@ namespace NhaXuong.Structural.ThietKeThep
             string NhipVaKhoangCach() => $"Nhịp xà gồ L = {S(L, "0.###")} m (bước cột lớn nhất, sơ đồ dầm đơn giản); khoảng cách xà gồ a = {S(a, "0.###")} m theo mặt dốc; độ dốc cos α = {S(cosA, "0.####")}";
             kq.SoLieu.Add($"Thanh chống xà gồ {nChong} hàng → nhịp theo phương yếu ly = L/{nChong + 1} = {S(ly, "0.###")} m");
             kq.SoLieu.Add($"Tĩnh tải lớp mái (không kể xà gồ) g = {S(g, "0.###")} kN/m² mặt dốc, γf trung bình = {S(gGam, "0.###")}; hoạt tải mái p = {S(p, "0.##")} kN/m² mặt bằng, γf = {S(pGam, "0.##")} ({ht.Nguon})");
-            if (gio != null) kq.SoLieu.Add($"Gió bốc mái: w = W3s,10·k·Gf·|ce,min − ci| = {S(gio.WDonVi, "0.###")}·|{S(ceMin, "0.##")} − {S(gio.CiDuong, "0.##")}| = {S(w, "0.###")} kN/m², γf = {S(wGam, "0.##")} (bảng gió mốc 4)");
+            if (gio != null) kq.SoLieu.Add($"Gió bốc mái: w = W3s,10·k·Gf·|ce,min − ci| = {S(gio.WDonVi, "0.###")}·|{S(ceMin, "0.##")} − {S(gio.CiDuong, "0.##")}| = {S(w, "0.###")} kN/m², γf = {S(wGam, "0.##")} (bảng gió)");
             kq.SoLieu.Add($"Vật liệu: {_c.ThuVien.XaGo.Nguon}; γc = {S(gc)}");
 
             List<MucKiemTra> KiemTra(DangTietDien dang, double h, double b, double c, double t, bool nhanh)

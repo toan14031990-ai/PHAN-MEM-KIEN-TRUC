@@ -1162,7 +1162,7 @@
   "kienTruc.mauMatTien": {
    "nhan": "Mẫu mặt tiền",
    "donVi": "",
-   "goiY": "Mẫu 1: vách kính lớn, viền màu chạy ngang phía trên rồi xuống ở góc. Mẫu 2: khung có một chân là mảng chéo. Mẫu 3: khung cổng quanh cửa chính. Mẫu nào cũng có cửa sổ kính."
+   "goiY": "Mẫu 1: vách kính lớn, viền màu chạy ngang phía trên rồi xuống ở góc. Mẫu 2: khung có một chân là mảng chéo. Mẫu 3: khung cổng quanh cửa chính. Mẫu 4: vách kính khung nhôm phủ cả mặt tiền từ nền lên mái, dùng được cho nhà văn phòng; kính tự chia theo cột và tầng, không theo cỡ cửa sổ đã nhập."
   },
   "kienTruc.cuaMatTien": {
    "nhan": "Cửa ở mặt tiền",
@@ -1755,7 +1755,7 @@
    "goiY": ""
   },
   "ketCau.cotBien": {
-   "nhan": "Cột biên (tiết diện I)",
+   "nhan": "Cột biên (tiết diện I, H)",
    "donVi": "",
    "goiY": ""
   },
@@ -1780,7 +1780,7 @@
    "goiY": ""
   },
   "ketCau.cotGiua": {
-   "nhan": "Cột giữa (tiết diện I)",
+   "nhan": "Cột giữa (tiết diện I, H)",
    "donVi": "",
    "goiY": ""
   },
@@ -1805,7 +1805,7 @@
    "goiY": ""
   },
   "ketCau.cotHoi": {
-   "nhan": "Cột hồi (tiết diện I)",
+   "nhan": "Cột hồi (tiết diện I, H)",
    "donVi": "",
    "goiY": ""
   },
@@ -2541,6 +2541,7 @@
   "MauMatTien.VachKinh": "Mẫu 1: vách kính viền màu",
   "MauMatTien.MangCheo": "Mẫu 2: mảng chéo",
   "MauMatTien.KhungCong": "Mẫu 3: khung cổng",
+  "MauMatTien.FullKinh": "Mẫu 4: full kính",
   "CuaMatTien.CuaCuon": "Cửa cuốn",
   "CuaMatTien.CuaKinh": "Cửa kính lối vào",
   "LoaiVach.VachNgan": "Vách ngăn",
@@ -2656,10 +2657,10 @@
      { "nhan": "Độ dốc mái", "o": ["khoiNha.doDocMai"] },
      { "chiXuong": true, "nhan": "Nóc gió trên đỉnh mái", "o": ["khoiNha.cuaTroi"] },
      { "nhan": "Tường chắn mái", "ngan": "cao", "o": ["kienTruc.mai.tuongChanMai", "kienTruc.mai.caoTuongChanMai"] },
-     { "chiXuong": true, "nhan": "Mặt tiền", "o": ["kienTruc.trangTriMatTien"] },
+     { "nhan": "Mặt tiền", "o": ["kienTruc.trangTriMatTien"] },
      { "chiXuong": true, "nhan": "Cửa ở mặt tiền", "o": ["kienTruc.cuaMatTien"] },
-     { "chiXuong": true, "nhan": "Màu viền mặt tiền", "o": ["kienTruc.mauVienMatTien"] },
-     { "chiXuong": true, "nhan": "Logo / số điện thoại mặt tiền", "ngan": "/", "o": ["kienTruc.chuMatTien", "kienTruc.sdtMatTien"] },
+     { "nhan": "Màu viền mặt tiền", "o": ["kienTruc.mauVienMatTien"] },
+     { "nhan": "Logo / số điện thoại mặt tiền", "ngan": "/", "o": ["kienTruc.chuMatTien", "kienTruc.sdtMatTien"] },
      { "chiXuong": true, "nhan": "Tường dọc nhà hai màu xen kẽ", "o": ["kienTruc.tuongXenKe"] },
      { "chiXuong": true, "nhan": "Màu mảng sáng / mảng đậm", "ngan": "/", "o": ["kienTruc.mauTuongSang", "kienTruc.mauTuongDam"] },
      { "nhan": "Sân đường, cảnh quan quanh nhà", "o": ["kienTruc.canhQuan"] }

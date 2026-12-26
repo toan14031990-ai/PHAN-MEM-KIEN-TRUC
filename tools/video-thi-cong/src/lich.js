@@ -4,9 +4,9 @@ import { cong, em, kep, sg } from './chung.js';
 const CK = 4.3; // giờ phim cho một tầng khung bê tông
 
 /**
- * @param {{btct:boolean, soTang:number, coc:string, keoThep:boolean, vanPhong:boolean, tienDo:object}} x
+ * @param {{btct:boolean, soTang:number, coc:?object, keoThep:boolean, vanPhong:boolean, tienDo:object}} x
  *   soTang: số tầng xưởng; keoThep: khung bê tông nhưng kèo thép; vanPhong: có sàn văn phòng trong xưởng một tầng;
- *   coc: tên việc ép cọc hiện trên hình, rỗng là không dùng cọc.
+ *   coc: { ten: tên việc ép cọc hiện trên hình, tron: cọc tròn }, null là không dùng cọc.
  */
 export function lapLich(x) {
   const n = x.soTang;
@@ -166,10 +166,10 @@ function ganNgay(x, { d, dau, coc, cot, san, D, cotCuoi }) {
   };
   if (x.coc) {
     them('Định vị tim, chở cọc tới', [dau + 0.1, coc.ep[0] + 0.6], ['CB_DV']);
-    them(x.coc, [coc.ep[0], -5.6], ['COC_EP']);
+    them(x.coc.ten, [coc.ep[0], -5.6], ['COC_EP', 'COC_LT']);
   }
   them('Đào đất móng', [-5.7, -0.2], ['DAO']);
-  if (x.coc) them('Đập đầu cọc', [coc.dap[0] - 0.3, coc.dap[1]], ['DAUCOC']);
+  if (x.coc) them(x.coc.tron ? 'Cắt đầu cọc, đặt lồng thép' : 'Đập đầu cọc', [coc.dap[0] - 0.3, coc.dap[1]], ['DAUCOC', 'LONGCOC']);
   them('Bê tông móng, giằng móng', [0.4, 4.7], ['LOT', 'MONG', 'GIANG']);
   them('Lấp đất móng', [4.7, 6], ['LAP']);
   if (x.btct) {

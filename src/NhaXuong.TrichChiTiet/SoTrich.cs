@@ -6,6 +6,7 @@ using System.Linq;
 using System.Text;
 using NhaXuong.Core.LuuTru;
 using NhaXuong.Core.QuyTac;
+using NhaXuong.Drawing.BoCuc;
 using NhaXuong.Drawing.HoSo;
 using NhaXuong.Drawing.TrungGian;
 
@@ -35,12 +36,15 @@ namespace NhaXuong.TrichChiTiet
         public double Y0 { get; set; }
         public double X1 { get; set; }
         public double Y1 { get; set; }
-        /// <summary>Toạ độ bản vẽ = toạ độ hình + (DoiX, DoiY).</summary>
+        /// <summary>Hình trên tờ nhiều hình có tỷ lệ riêng: toạ độ bản vẽ = toạ độ hình × Phong + (DoiX, DoiY).</summary>
+        public double Phong { get; set; } = 1;
+        /// <summary>Mặt phẳng của hình đứng theo hướng nhìn, nếu biết trước (khung ngang, hàng cột).</summary>
+        public double? Sau { get; set; }
         public double DoiX { get; set; }
         public double DoiY { get; set; }
         public List<MocVe> Moc { get; set; } = new();
 
-        public ThongTinHinh Hinh() => new(Loai, Tang, new Diem2(NhinX, NhinY));
+        public ThongTinHinh Hinh() => new(Loai, Tang, new Diem2(NhinX, NhinY)) { Sau = Sau };
     }
 
     /// <summary>Phần ghi kèm trong tệp bản vẽ khi vẽ một bộ hồ sơ: phương án đã vẽ và chỗ đặt từng hình. Nhờ vậy mở lại tệp vẫn trích chi tiết được.</summary>
@@ -58,14 +62,22 @@ namespace NhaXuong.TrichChiTiet
         /// <summary>Ghi một hình vừa vẽ. Bỏ qua hình không gắn với toạ độ công trình (chi tiết, bảng, ghi chú).</summary>
         public void Ghi(ToBanVe to, Diem doi, IEnumerable<MocVe> moc)
         {
-            if (to.Hinh == null) return;
-            double x = to.GocGiay.X + doi.X, y = to.GocGiay.Y + doi.Y;
-            Hinh.Add(new HinhDaVe
+            var cacHinh = CacHinh(to).ToList();
+            if (cacHinh.Count == 0) return;
+            var dsMoc = moc.ToList();
+            foreach (var h in cacHinh)
             {
-                Ten = to.Ten, Loai = to.Hinh.Loai, Tang = to.Hinh.Tang, NhinX = to.Hinh.HuongNhin.X, NhinY = to.Hinh.HuongNhin.Y, TyLe = to.TyLe, HeSoGiay = to.HeSoGiay,
-                X0 = x, Y0 = y, X1 = x + to.RongGiay * to.TyLe, Y1 = y + to.CaoGiay * to.TyLe, DoiX = doi.X, DoiY = doi.Y, Moc = moc.ToList(),
-            });
+                var v = h.Vung ?? new Hop(to.GocGiay.X, to.GocGiay.Y, to.GocGiay.X + to.RongGiay * to.TyLe, to.GocGiay.Y + to.CaoGiay * to.TyLe);
+                Hinh.Add(new HinhDaVe
+                {
+                    Ten = h.Ten, Loai = h.Hinh.Loai, Tang = h.Hinh.Tang, NhinX = h.Hinh.HuongNhin.X, NhinY = h.Hinh.HuongNhin.Y, Sau = h.Hinh.Sau, TyLe = to.TyLe, HeSoGiay = to.HeSoGiay, Phong = h.TyLe,
+                    X0 = v.XMin + doi.X, Y0 = v.YMin + doi.Y, X1 = v.XMax + doi.X, Y1 = v.YMax + doi.Y, DoiX = h.Doi.X + doi.X, DoiY = h.Doi.Y + doi.Y, Moc = dsMoc,
+                });
+            }
         }
+
+        /// <summary>Các hình khoanh trích chi tiết được của một tờ.</summary>
+        public static IEnumerable<HinhTrenTo> CacHinh(ToBanVe to) => to.Hinh is { } h ? new[] { new HinhTrenTo(to.Ten, h, 1, new Diem(0, 0), null) } : to.HinhCon;
 
         /// <summary>Hình chứa điểm đã bấm và đoạn hình đó đã bị dời từ lúc vẽ. Null nếu điểm không nằm trong hình nào, hoặc hình đã bị xoá.</summary>
         /// <param name="viTri">Vị trí hiện nay của đối tượng theo mã; null nếu đã xoá.</param>

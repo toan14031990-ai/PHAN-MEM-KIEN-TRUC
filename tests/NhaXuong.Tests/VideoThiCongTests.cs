@@ -55,6 +55,8 @@ namespace NhaXuong.Tests
             Assert.True((await web.GetByteArrayAsync("video.js")).Length > 100_000);
             Assert.Equal(CanhThu, await web.GetByteArrayAsync("canh.json"));
             Assert.Equal("image/jpeg", (await web.GetAsync("van/co.jpg")).Content.Headers.ContentType!.MediaType);
+            Assert.Equal("model/gltf-binary", (await web.GetAsync("mau/xe_sedan_trang.glb")).Content.Headers.ContentType!.MediaType);
+            Assert.Equal(HttpStatusCode.NotFound, (await web.GetAsync("mau/khong_co.glb")).StatusCode);
 
             int p = -1;
             may.TienDo += x => p = x;

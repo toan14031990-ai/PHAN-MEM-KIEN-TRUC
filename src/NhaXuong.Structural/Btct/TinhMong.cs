@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using NhaXuong.Core.MoHinh;
 using NhaXuong.Core.QuyTac;
 
 namespace NhaXuong.Structural.Btct
@@ -176,7 +177,7 @@ namespace NhaXuong.Structural.Btct
                 tm.Viet($"Vật liệu: bê tông {bt.Cap} (Rb = {Dd.S(bt.Rb)} MPa, Rbt = {Dd.S(bt.Rbt, "0.###")} MPa), thép {th.Mac} (Rs = {Dd.S(th.Rs)} MPa). Lớp bảo vệ {Dd.S(ch.LopBaoVe.Mong, "0")} mm.");
                 tm.Viet($"Kích thước chọn: L × B × H = {Dd.S(l * 1000, "0")} × {Dd.S(b * 1000, "0")} × {Dd.S(h * 1000, "0")} mm (L theo phương mặt phẳng khung, chịu mô men).");
                 tm.TieuDe("Nội lực tại đáy móng");
-                tm.Viet("Giá trị tiêu chuẩn (kiểm tra nền) và tính toán (kiểm tra cường độ móng) lấy từ phản lực chân cột của bộ giải khung (mốc 6), mô men quy về đáy móng: Mđ = M + Q·D. Chỉ giữ các cặp nằm trên bao lồi (N, |M|) – đủ để bao mọi tổ hợp vì các điều kiện tuyến tính theo N và M.");
+                tm.Viet("Giá trị tiêu chuẩn (kiểm tra nền) và tính toán (kiểm tra cường độ móng) lấy từ phản lực chân cột của bộ giải khung, mô men quy về đáy móng: Mđ = M + Q·D. Chỉ giữ các cặp nằm trên bao lồi (N, |M|) – đủ để bao mọi tổ hợp vì các điều kiện tuyến tính theo N và M.");
                 var bang = new List<string[]> { new[] { "Loại", "Tổ hợp", "N (kN)", "Mđ (kNm)", "Q (kN)" } };
                 bang.AddRange(tc.Select(t => new[] { "tiêu chuẩn", t.Ma, Dd.S(t.N, "0.#"), Dd.S(t.M, "0.#"), Dd.S(t.Q, "0.#") }));
                 bang.AddRange(tt.Select(t => new[] { "tính toán", t.Ma, Dd.S(t.N, "0.#"), Dd.S(t.M, "0.#"), Dd.S(t.Q, "0.#") }));
@@ -320,7 +321,7 @@ namespace NhaXuong.Structural.Btct
             foreach (var g in v.DocTinhToan.GroupBy(t => (Math.Round(t.Mx, 1), Math.Round(t.Qx, 1)))) tt.AddRange(BaoLoi(g));
             double d = coc.Canh / 1000, sC = coc.KhoangCachMin * d, e = coc.TamCocDenMepDai * d;
             var btCoc = ch.LayBeTong(coc.CapBeTong); var thCoc = ch.LayThep(coc.Thep);
-            double pvl = coc.Tron ? CocLyTam.SucChiuNen(coc.Canh) : (btCoc.Rb * d * d * 1e6 + thCoc.Rsc * coc.SoThanh * TinhTietDien.DienTich(coc.Phi)) / 1000;
+            double pvl = SucChiuVatLieu(coc, btCoc, thCoc);
             double rcd = Math.Min(coc.SucChiuTai, pvl);
             double keoVl = coc.Tron ? CocLyTam.SucChiuKeo(coc.Canh) : thCoc.Rs * coc.SoThanh * TinhTietDien.DienTich(coc.Phi) / 1000;
             double Nho(int n) => Math.Min(coc.SucChiuNho is double rk ? rk / (NenDat.GammaN * NenDat.GammaKNho(n)) : coc.TyLeSucKhangNho * coc.SucChiuTai, keoVl);
@@ -414,6 +415,18 @@ namespace NhaXuong.Structural.Btct
                 tm.CB("Mối nối đầu cọc với đài do kỹ sư kiểm tra.");
             }
             return y <= coc.ChuyenViNgang && tyLe <= 1 && hMax <= cat && (!coDat || sz <= gh);
+        }
+
+        /// <summary>Sức chịu nén của cọc theo vật liệu, kN.</summary>
+        private static double SucChiuVatLieu(CocCh coc, BeTong bt, CotThep th) =>
+            coc.Tron ? CocLyTam.SucChiuNen(coc.Canh) : (bt.Rb * coc.Canh * coc.Canh + th.Rsc * coc.SoThanh * TinhTietDien.DienTich(coc.Phi)) / 1000;
+
+        /// <summary>Sức chịu nén theo vật liệu của loại cọc đang dùng, bê tông và cốt thép cọc vuông theo cấu hình.</summary>
+        public static double SucChiuVatLieu(CocKhaiBao coc, CauHinhBtct? cauHinh = null)
+        {
+            var ch = cauHinh ?? CauHinhBtct.MacDinh();
+            var c = new CocCh { Tron = coc.Tron, Canh = coc.Canh, CapBeTong = ch.Coc.CapBeTong, Thep = ch.Coc.Thep, SoThanh = ch.Coc.SoThanh, Phi = ch.Coc.Phi };
+            return SucChiuVatLieu(c, ch.LayBeTong(c.CapBeTong), ch.LayThep(c.Thep));
         }
 
         private static KetQuaMong? DanhGiaCoc(DauVaoMong v, CocCh coc, double l, double b, double h, int nl, int nb, double sC, double sL, double rcd, double rtd, double pvl, List<TaiMong> tt, BeTong bt, CotThep th, CauHinhBtct ch, bool ghi, CocChiuNgang? ngang = null, bool doiNgang = false)

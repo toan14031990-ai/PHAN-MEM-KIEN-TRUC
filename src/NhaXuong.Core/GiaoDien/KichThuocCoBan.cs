@@ -90,6 +90,14 @@ namespace NhaXuong.Core.GiaoDien
         public static bool CoMatTien(CongTrinh ct) => ct.KienTruc?.TrangTriMatTien != false;
         public static void DatMatTien(CongTrinh ct, bool co) => (ct.KienTruc ??= new KienTruc()).TrangTriMatTien = co;
 
+        /// <summary>Các lựa chọn ở ô "Mặt tiền"; Mau = null là không trang trí. Nhà văn phòng chỉ có cửa sổ từng phòng hoặc full kính.</summary>
+        public static IReadOnlyList<(string Ten, MauMatTien? Mau)> CacMatTien(CongTrinh ct) => ct.LaNhaVanPhong
+            ? new (string, MauMatTien?)[] { ("Cửa sổ từng phòng", null), ("Full kính", MauMatTien.FullKinh) }
+            : new (string, MauMatTien?)[] { ("Mẫu 1: vách kính viền màu", MauMatTien.VachKinh), ("Mẫu 2: mảng chéo", MauMatTien.MangCheo), ("Mẫu 3: khung cổng", MauMatTien.KhungCong), ("Mẫu 4: full kính", MauMatTien.FullKinh), ("Không trang trí", null) };
+        public static MauMatTien? MatTienDangChon(CongTrinh ct) => CoMatTien(ct) ? ct.KienTruc?.MauMatTien ?? MauMatTien.VachKinh : null;
+        public static void ChonMatTien(CongTrinh ct, MauMatTien? mau) { DatMatTien(ct, mau != null); if (mau is { } k) ct.KienTruc!.MauMatTien = k; }
+        public static bool LaFullKinh(CongTrinh ct) => MatTienDangChon(ct) == MauMatTien.FullKinh;
+
         public const string TuongXenKe = "kienTruc.tuongXenKe";
         /// <summary>Không khai = tường dọc nhà phối hai màu xen kẽ theo bước cột.</summary>
         public static bool CoXenKe(CongTrinh ct) => ct.KienTruc?.TuongXenKe != false;

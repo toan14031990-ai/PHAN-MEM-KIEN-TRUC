@@ -68,7 +68,7 @@ namespace NhaXuong.Drawing.BanVe.KetCau
         {
             double B = RongNha;
             double mongDay = KC.ZDayMong;
-            var h = new Hinh { Ten = ten, TyLe = tl, U0 = -3000, U1 = B + 3000, V0 = mongDay - 600, V1 = DinhCaoNhat(k) + 800, LeTrai = 30, LePhai = day ? 62 : 14, LeDuoi = 34, LeTren = 6 };
+            var h = new Hinh { Ten = ten, TyLe = tl, U0 = -3000, U1 = B + 3000, V0 = mongDay - 600, V1 = DinhCaoNhat(k) + 800, LeTrai = 30, LePhai = day ? 62 : 14, LeDuoi = 34, LeTren = 6, ChoThat = KhungTai(k.X) };
             h.Ve = hh =>
             {
                 // Mặt đất, nền

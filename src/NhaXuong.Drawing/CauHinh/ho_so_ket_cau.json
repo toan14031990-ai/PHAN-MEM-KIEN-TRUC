@@ -34,7 +34,7 @@
       "Thi công, nghiệm thu: TCVN 170:2007 (gia công kết cấu thép), TCVN 5017 / AWS D1.1 (hàn), TCVN 4453:1995 (BTCT toàn khối), TCVN 9394:2012 (đóng, ép cọc), TCVN 9361:2012 (công tác nền móng).",
       "Tiết diện, cốt thép, kích thước móng lấy theo thuyết minh tính toán kết cấu đi kèm (cùng mô hình); bảng tiết diện đã chọn trên tờ này là tóm tắt. Mọi tờ sinh từ cùng một mô hình nên luôn khớp nhau.",
       "Bản vẽ kết cấu đọc cùng bản vẽ kiến trúc. Lưới trục, cao độ, vị trí cột theo mặt bằng định vị; sai khác báo đơn vị thiết kế trước khi thi công.",
-      "Thép tấm tổ hợp hàn tự động, đường hàn góc liên tục hai phía bản bụng – bản cánh; mối nối, bản mã, bu lông liên kết theo chi tiết (liên kết CHƯA tính, kỹ sư kiểm tra).",
+      "{cot_thep_h}Thép tấm tổ hợp hàn tự động, đường hàn góc liên tục hai phía bản bụng – bản cánh; mối nối, bản mã, bu lông liên kết theo chi tiết (liên kết CHƯA tính, kỹ sư kiểm tra).",
       "Kết cấu thép làm sạch bề mặt Sa 2.5, sơn 2 lớp chống gỉ + 2 lớp phủ; chiều dày màng sơn và chống cháy theo yêu cầu PCCC của công trình.",
       "Bê tông lót móng B7,5 dày 100; hố móng nghiệm thu nền trước khi đổ bê tông; gặp địa chất khác báo cáo khảo sát phải báo thiết kế.",
       "{can_cu_tinh}. Kỹ sư kết cấu có chứng chỉ hành nghề kiểm tra số liệu, sơ đồ tính, nội lực, tiết diện, chi tiết và ký trước khi phát hành."

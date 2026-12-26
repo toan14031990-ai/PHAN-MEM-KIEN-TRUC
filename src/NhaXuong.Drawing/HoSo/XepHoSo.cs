@@ -600,9 +600,10 @@ namespace NhaXuong.Drawing.HoSo
             foreach (var t in bo.To.Where(t => t.Loai == LoaiToHoSo.GhiChuChung)) t.Ten = _ch.GhiChuChung.TieuDe;
         }
 
-        /// <summary>Thay {can_cu_tinh}, {CAN_CU_TINH} (chữ hoa) trong cấu hình bằng căn cứ tính của mô hình.</summary>
+        /// <summary>Thay {can_cu_tinh}, {CAN_CU_TINH} (chữ hoa) bằng căn cứ tính của mô hình; {cot_thep_h} bằng câu về cột thép hình (bỏ trống khi không dùng).</summary>
         public static string ChenCanCu(string s, MoHinhDaDung m) =>
-            s.Replace("{can_cu_tinh}", m.KetCau.CanCuTinh).Replace("{CAN_CU_TINH}", m.KetCau.CanCuTinh.ToUpper(CultureInfo.GetCultureInfo("vi-VN")));
+            s.Replace("{can_cu_tinh}", m.KetCau.CanCuTinh).Replace("{CAN_CU_TINH}", m.KetCau.CanCuTinh.ToUpper(CultureInfo.GetCultureInfo("vi-VN")))
+             .Replace("{cot_thep_h}", m.KetCau.CotBien is { CanNong: true } ? "Cột dùng thép hình H cán nóng (JIS G 3192), không hàn bụng – cánh. Kèo, dầm chữ I: " : "");
 
         /// <summary>Dải cảnh báo: khung nét đậm, chữ đậm căn giữa, tự xuống dòng cho vừa ô.</summary>
         private void VeCanhBao(ToGiay g, Hop o, double co = 2.5)

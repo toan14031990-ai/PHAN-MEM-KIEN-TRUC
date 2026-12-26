@@ -120,7 +120,7 @@ namespace NhaXuong.SketchUp
             g.Khoi.Add(CanhSketchUp.Ong("Thân cột", inox, new Diem3(0, 0, 0), new Diem3(0, 0, cao * 0.55), 110, 14)); g.Khoi.Add(CanhSketchUp.Ong("Thân cột", inox, new Diem3(0, 0, cao * 0.55), new Diem3(0, 0, cao), 76, 14));
             g.Khoi.Add(Hop("Bản đế", inox, -150, -150, 0, 150, 150, 20));
             double z = cao - h - 150;
-            g.Khoi.Add(Hop("Lá cờ", toQuoc ? Vl("Vải cờ đỏ", 218, 32, 36) : VlVien, 45, -6, z, 45 + w, 6, z + h));
+            g.Khoi.Add(Hop("Lá cờ", toQuoc ? Vl("Vải cờ đỏ", 218, 32, 36) : Vl("Vải cờ công ty", 24, 92, 168), 45, -6, z, 45 + w, 6, z + h));
             if (toQuoc)
                 foreach (double y in new[] { -6.0, 6 })
                     g.Khoi.Add(CanhSketchUp.Keo("Sao vàng", Vl("Sao vàng", 255, 214, 0), Enumerable.Range(0, 10).Select(i => { double r = i % 2 == 0 ? h * 0.3 : h * 0.3 * 0.382, t = Math.PI / 2 + i * Math.PI / 5; return new Diem3(45 + w / 2 + r * Math.Cos(t), y, z + h / 2 + r * Math.Sin(t)); }), new Diem3(0, Math.Sign(y) * 3, 0)));

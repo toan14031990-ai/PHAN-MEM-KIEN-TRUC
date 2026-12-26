@@ -49,7 +49,7 @@ namespace NhaXuong.DuToan.MoHinh.TienDo
             dt.TenCongTrinh = m.CongTrinh.ThongTin.Ten;
             dt.DiaDiem = m.CongTrinh.ThongTin.DiaDiem.Ten;
             var kq = LapTienDo.Lap(m, dt, tc.KhoiCong ?? KhoiCongMacDinh(DateTime.Today), tc.CauHinh);
-            if (m.KetCau.DaThietKe == null) kq.CanhBao.Add("Kết cấu chưa thiết kế tiết diện: khối lượng thép, móng theo tiết diện sơ bộ nên số ngày cũng là sơ bộ.");
+            if (m.KetCau.DaThietKe == null) kq.CanhBao.Add("Kết cấu chưa tính tiết diện: khối lượng thép, móng và số ngày lấy theo tiết diện đang nhập, tính kết cấu xong thì lập lại.");
             return kq;
         }
 

@@ -67,7 +67,7 @@ namespace NhaXuong.Drawing.BanVe.KetCau
             double zTop = Mai.Zt(yc);
             string ten = trucs.Count == 1 ? $"MẶT ĐỨNG HỆ GIẰNG TRỤC {truc}" : $"MẶT ĐỨNG HỆ GIẰNG TRỤC {truc} ({string.Join(", ", trucs.Skip(1))} TƯƠNG TỰ)";
             double L = DaiNha;
-            var h = new Hinh { Ten = ten, TyLe = tl, U0 = -1500, U1 = L + 1500, V0 = VTruc - 100, V1 = zTop + 800, LeTrai = 34, LePhai = 10, LeDuoi = 22, LeTren = 4 };
+            var h = new Hinh { Ten = ten, TyLe = tl, U0 = -1500, U1 = L + 1500, V0 = VTruc - 100, V1 = zTop + 800, LeTrai = 34, LePhai = 10, LeDuoi = 22, LeTren = 4, ChoThat = HangCotTai(yc) };
             h.Ve = hh =>
             {
                 Duong("KT-DAT", -1200, 0, L + 1200, 0);
@@ -177,7 +177,7 @@ namespace NhaXuong.Drawing.BanVe.KetCau
             double B = RongNha;
             var cotHoi = KC.Cot.Where(c => c.Cot.Loai == LoaiCot.Hoi && c.Cot.TrucNgang == truc).OrderBy(c => c.Cot.Y).ToList();
             var cotKhung = KC.Cot.Where(c => c.Cot.TrucNgang == truc && c.Cot.Loai != LoaiCot.Hoi).OrderBy(c => c.Cot.Y).ToList();
-            var h = new Hinh { Ten = $"MẶT ĐỨNG KHUNG ĐẦU HỒI TRỤC {truc} (XÀ GỒ TƯỜNG HỒI)", TyLe = tl, U0 = -1500, U1 = B + 1500, V0 = VTruc - 100, V1 = Mai.DinhMai + 800, LeTrai = 30, LePhai = 10, LeDuoi = 22, LeTren = 4 };
+            var h = new Hinh { Ten = $"MẶT ĐỨNG KHUNG ĐẦU HỒI TRỤC {truc} (XÀ GỒ TƯỜNG HỒI)", TyLe = tl, U0 = -1500, U1 = B + 1500, V0 = VTruc - 100, V1 = Mai.DinhMai + 800, LeTrai = 30, LePhai = 10, LeDuoi = 22, LeTren = 4, ChoThat = KhungTai(cotHoi.Concat(cotKhung).First().Cot.X) };
             h.Ve = hh =>
             {
                 Duong("KT-DAT", -1200, 0, B + 1200, 0);

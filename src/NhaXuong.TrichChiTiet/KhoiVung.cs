@@ -27,7 +27,7 @@ namespace NhaXuong.TrichChiTiet
     public sealed class KhoiVung
     {
         public string Nhan = "", TenBanSao = "", TenKhuon = "", Ten = "", VatLieu = "";
-        public bool Tron, AnNet;
+        public bool Tron, AnNet, Muot;
         public Hop3 Hop = Hop3.Rong;
         public readonly List<MatVung> Mat = new();
     }
@@ -35,11 +35,12 @@ namespace NhaXuong.TrichChiTiet
     /// <summary>Lấy các khối của mô hình 3D (cùng nguồn với tệp SketchUp) chạm vào một hộp.</summary>
     public static class LayKhoi
     {
-        public static List<KhoiVung> Trong(CanhSketchUp canh, Hop3 hop)
+        /// <param name="them">Tag tắt sẵn vẫn lấy (cọc khi trích móng).</param>
+        public static List<KhoiVung> Trong(CanhSketchUp canh, Hop3 hop, string them = "")
         {
             var kq = new List<KhoiVung>();
             foreach (var b in canh.BanSao)
-                if (!canh.NhanTatSan.Contains(b.Nhan)) Them(b, b.Nhan, b.Ten, p => p, hop, kq);
+                if (b.Nhan == them || !canh.NhanTatSan.Contains(b.Nhan)) Them(b, b.Nhan, b.Ten, p => p, hop, kq);
             return kq;
         }
 
@@ -53,7 +54,7 @@ namespace NhaXuong.TrichChiTiet
         /// <summary>Đưa một khối về toạ độ công trình; null nếu nằm ngoài hộp.</summary>
         public static KhoiVung? Dua(KhoiSk k, Func<Diem3, Diem3> ra, string nhan, string ten, string khuon, Hop3 hop)
         {
-            var v = new KhoiVung { Nhan = nhan, TenBanSao = ten, TenKhuon = khuon, Ten = k.Ten, VatLieu = k.VatLieu, Tron = k.Tron, AnNet = k.AnNet };
+            var v = new KhoiVung { Nhan = nhan, TenBanSao = ten, TenKhuon = khuon, Ten = k.Ten, VatLieu = k.VatLieu, Tron = k.Tron, AnNet = k.AnNet, Muot = k.Muot || k.AnhTungMat };
             foreach (var m in k.Mat)
             {
                 var t = new MatVung { Khoi = v };
