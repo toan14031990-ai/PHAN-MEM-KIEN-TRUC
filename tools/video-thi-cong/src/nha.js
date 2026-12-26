@@ -453,6 +453,7 @@ export async function dungNha(r, C) {
   return {
     s,
     ...khung,
+    coMauXe: datMau.some((v) => /^Xe/.test(v.ten)),
     soLanCan: lanCan?.so || 0,
     dat,
     datNang,

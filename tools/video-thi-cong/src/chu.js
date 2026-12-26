@@ -119,3 +119,17 @@ export function veChu(x, H, L, o, mo) {
   });
   x.restore();
 }
+
+/** Dòng ghi nguồn mẫu xe ở mấy giây cuối: giấy phép CC BY 4.0 buộc phải ghi. */
+export function veNguon(x, W, H, mo) {
+  if (mo <= 0) return;
+  x.save();
+  x.globalAlpha = 0.75 * kep(mo);
+  x.font = phong(Math.round(H / 64), 500);
+  x.textAlign = 'right';
+  x.shadowColor = 'rgba(0,0,0,.7)';
+  x.shadowBlur = H / 180;
+  x.fillStyle = '#fff';
+  x.fillText('Mẫu xe: asam-openx-assets, Persival GmbH, CC BY 4.0', W - H / 45, H - H / 45);
+  x.restore();
+}

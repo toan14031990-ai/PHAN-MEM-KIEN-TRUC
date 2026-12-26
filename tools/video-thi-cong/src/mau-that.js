@@ -38,7 +38,7 @@ export function dungMau(s, mau, ds) {
     canh.traverse((m) => {
       if (!m.isMesh) return;
       const vl = m.material;
-      vl.envMapIntensity = 1;
+      if (vl.name === 'kinh') Object.assign(vl, { roughness: 0.06, metalness: 0.75 }); // kính xe tối, soi trời
       const la = vl.transparent || vl.alphaTest > 0;
       if (la && vl.map) {
         // Lá: cắt theo ảnh, không pha trong suốt, để đúng trước sau và có bóng; gió đưa nhẹ phần cao.
