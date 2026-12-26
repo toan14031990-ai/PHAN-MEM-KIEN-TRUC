@@ -94,6 +94,9 @@ if (-not $KhongNet48 -and -not $AcadDir) {
 }
 
 Buoc 'Build add-in Revit 2026'
+# Mẫu xe theo CC BY 4.0, cây và three.js theo MIT: người nhận gói phải đọc được nguồn và giấy phép.
+$giayPhep = foreach ($t in 'src/NhaXuong.SketchUp/mau/NGUON.md', 'src/NhaXuong.VideoThiCong/web/giay-phep.txt') { [IO.File]::ReadAllText((Join-Path $PSScriptRoot $t)) }
+[IO.File]::WriteAllText((Join-Path $bundle "Contents/$phienBan/GIAY-PHEP.txt"), ($giayPhep -join "`n`n"))
 $raRevit = Join-Path $bundle "Contents/$phienBan/Revit2026"
 & dotnet build (Join-Path $goc 'src/NhaXuong.Revit/NhaXuong.Revit.csproj') -c $CauHinh -nologo -v minimal -o $raRevit
 if ($LASTEXITCODE -ne 0) { throw 'Build add-in Revit thất bại.' }
