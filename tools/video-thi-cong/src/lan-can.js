@@ -160,7 +160,7 @@ export function dungLanCan(r, s, N, tam, yd, tiLe) {
   const nha = thoXay(),
     dat = thoXay();
   const y = yd + 0.12;
-  let so = 0;
+  const daXay = [];
   for (const lo of chiaLo(N, tam, ngau)) {
     const [a, c, b, d] = lo,
       kieu = ngau(),
@@ -177,7 +177,7 @@ export function dungLanCan(r, s, N, tam, yd, tiLe) {
     const dinh = () => y + h + 3.6;
     if (che([x0, z0, x1, z1], dinh())) h = 4.6;
     if (h === 4.6 && che([x0, z0, x1, z1], dinh())) continue;
-    so++;
+    daXay.push(lo);
     dat.phang(SAN, a, c, b, d, y);
     if (kieu > 0.84 && h > 5) {
       nha.vanPhong(tuong, x0 + w * 0.2, z0 + 3, x1 - w * 0.2, z1 - 3, y, h);
@@ -203,6 +203,27 @@ export function dungLanCan(r, s, N, tam, yd, tiLe) {
   for (const q of [-5.6, 5.4]) dat.phang(VACH, xd + q, tam.z - xa, xd + q + 0.2, tam.z + xa, yn + 0.02);
   for (let z = -xa; z < xa; z += 7.5) dat.phang(VACH, xd - 0.08, tam.z + z, xd + 0.08, tam.z + z + 3, yn + 0.02);
 
+  // Cây ven đường và mép các lô, chỉ trong tầm nhìn rõ. Bóng của cây là khối tán đơn giản in chung vào ảnh bóng.
+  const cay = [],
+    tan = thoXay();
+  const trong = (x, z) => {
+    const R = 3.4;
+    if (Math.hypot(x - tam.x, z - tam.z) > 240 || che([x - R, z - R, x + R, z + R], y + 8)) return;
+    const k = 0.8 + ngau() * 0.35;
+    cay.push(
+      new T.Matrix4()
+        .makeRotationY(ngau() * 6.3)
+        .scale(new T.Vector3(k, k, k))
+        .setPosition(x, y, z),
+    );
+    tan.bon(x, z, 2.5 * k, y + 2.2 * k, 3.6 * k);
+  };
+  for (let z = -230; z < 235; z += 17) {
+    trong(xd - 10.5, tam.z + z);
+    if (tam.z + z < N.lo[1] - 6 || tam.z + z > N.lo[3] + 6) trong(xd + 10.5, tam.z + z);
+  }
+  for (const [a, c, b, d] of daXay) for (let x = a + 6; x < b - 4; x += 15) for (const z of [c + 3, d - 3]) if (ngau() < 0.6) trong(x, z);
+
   const gNha = nha.luoi(),
     vl = new T.MeshStandardMaterial({ vertexColors: true, roughness: 0.82 }),
     khoi = new T.Mesh(gNha, vl);
@@ -214,18 +235,18 @@ export function dungLanCan(r, s, N, tam, yd, tiLe) {
   const canhBong = new T.Scene(),
     camBong = new T.OrthographicCamera(-1, 1, 1, -1, 0, 1),
     huong = { value: new T.Vector3(0, 1, 0) };
-  const hinhBong = new T.Mesh(
-    gNha,
-    new T.ShaderMaterial({
-      side: T.DoubleSide,
-      depthTest: false,
-      uniforms: { h: huong, ov: U.ovLc, y: { value: y } },
-      vertexShader: 'uniform vec3 h,ov;uniform float y;void main(){vec2 q=position.xz-h.xz/max(h.y,.2)*(position.y-y);gl_Position=vec4((q-ov.xy)/ov.z,0.,1.);}',
-      fragmentShader: 'void main(){gl_FragColor=vec4(1.);}',
-    }),
-  );
-  hinhBong.frustumCulled = false;
-  canhBong.add(hinhBong);
+  const vlBong = new T.ShaderMaterial({
+    side: T.DoubleSide,
+    depthTest: false,
+    uniforms: { h: huong, ov: U.ovLc, y: { value: y } },
+    vertexShader: 'uniform vec3 h,ov;uniform float y;void main(){vec2 q=position.xz-h.xz/max(h.y,.2)*(position.y-y);gl_Position=vec4((q-ov.xy)/ov.z,0.,1.);}',
+    fragmentShader: 'void main(){gl_FragColor=vec4(1.);}',
+  });
+  for (const g of [gNha, tan.luoi()]) {
+    const m = new T.Mesh(g, vlBong);
+    m.frustumCulled = false;
+    canhBong.add(m);
+  }
   /** Cho vật liệu mặt đất đọc ảnh bóng; vP là toạ độ trong cảnh. */
   const nhanBong = (sh) => {
     Object.assign(sh.uniforms, U);
@@ -243,7 +264,8 @@ export function dungLanCan(r, s, N, tam, yd, tiLe) {
   s.add(khoi, san);
 
   return {
-    so,
+    so: daXay.length,
+    cay,
     nhanBong,
     /** Vẽ lại bóng khi nắng đổi hướng; may 0..1: trời nhiều mây thì bóng nhạt. */
     datNang(h, may) {

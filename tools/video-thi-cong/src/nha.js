@@ -371,6 +371,9 @@ export async function dungNha(r, C) {
     yh = Math.min(yd - 0.8, (mong.isEmpty() ? yd - 1 : mong.min.y) - 0.06);
   const khung = { L, hop, lo, nen, thap: btct && san.length > 0 };
   lanCan = C.lanCan === false ? null : dungLanCan(r, s, khung, tam, yd, C.rong / C.cao);
+  // Cây khu lân cận dùng lại mẫu cây của nhà.
+  const maCay = [...mau.keys()].filter((m) => m.startsWith('cay_bong'));
+  const veCayLc = dungMau(s, mau, maCay.length ? (lanCan?.cay ?? []).map((M, i) => ({ ma: maCay[i % maCay.length], M, tu: -1e4, den: -9e3, cay: true })) : [], false);
   const RD = 1400 * co;
   const sh = new T.Shape([[-RD, -RD], [RD, -RD], [RD, RD], [-RD, RD]].map((p) => new T.Vector2(p[0] + tam.x, p[1] + tam.z))); // prettier-ignore
   sh.holes.push(new T.Path([[x0 - ex, z0 - ex], [x0 - ex, z1 + ex], [x1 + ex, z1 + ex], [x1 + ex, z0 - ex]].map((p) => new T.Vector2(p[0], p[1])))); // prettier-ignore
@@ -436,6 +439,7 @@ export async function dungNha(r, C) {
   const dat = (o, r_) => {
     may(o, r_);
     veMau(o, r_);
+    veCayLc(o, r_);
     U.uT.value = o;
     const w = L.troi(o);
     cauTroi.material.uniforms.may.value = w.may;

@@ -26,9 +26,10 @@ export async function taiMau(ds) {
  * Đặt các mẫu vào cảnh s.
  * @param mau kết quả của taiMau
  * @param ds [{ ma, M: ma trận đặt trong cảnh, tu, den: lúc hiện, cay: mọc lên từ gốc }]
+ * @param bong có đổ bóng vào bản đồ bóng của nắng không
  * @returns hàm vẽ (o, r)
  */
-export function dungMau(s, mau, ds) {
+export function dungMau(s, mau, ds, bong = true) {
   const gio = { value: 0 },
     nhom = [];
   for (const [ma, canh] of mau) {
@@ -54,7 +55,7 @@ export function dungMau(s, mau, ds) {
       }
       if (vl.map) vl.map.anisotropy = 8;
       const a = new T.InstancedMesh(m.geometry, vl, l.length);
-      a.castShadow = !vl.transparent;
+      a.castShadow = bong && !vl.transparent;
       a.receiveShadow = true;
       a.frustumCulled = false;
       s.add(a);
