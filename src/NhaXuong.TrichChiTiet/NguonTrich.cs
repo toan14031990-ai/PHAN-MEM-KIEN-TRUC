@@ -12,7 +12,8 @@ namespace NhaXuong.TrichChiTiet
     public sealed class NguonTrich
     {
         private readonly Dictionary<int, double> _z = new();
-        private CanhSketchUp? _canh;
+        private CanhSketchUp? _canh, _canhSan;
+        private LienKet3D? _lienKet;
         private MoHinh3D? _m3;
 
         public NguonTrich(MoHinhDaDung m, ChuanBanVe chuan, ThuVienCua? tv = null)
@@ -24,6 +25,9 @@ namespace NhaXuong.TrichChiTiet
         public ChuanBanVe Chuan { get; }
         internal ThuVienCua ThuVien { get; }
         internal CanhSketchUp Canh => _canh ??= DungCanh.Dung(MoHinh, Chuan, null, false);
+        /// <summary>Cảnh có thêm sân đường, cây, hàng rào, nhà bảo vệ: cho vùng khoanh trên mặt bằng tổng thể.</summary>
+        internal CanhSketchUp CanhCoSan => _canhSan ??= DungCanh.Dung(MoHinh, Chuan, null, true);
+        internal LienKet3D LienKet => _lienKet ??= new LienKet3D(MoHinh);
 
         /// <summary>Cao độ mặt sàn tầng; 0 nếu không có tầng này.</summary>
         internal double ZTang(int tang)

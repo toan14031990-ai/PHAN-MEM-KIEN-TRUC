@@ -4,6 +4,8 @@ using System.Globalization;
 using System.IO;
 using System.Linq;
 using NhaXuong.Core.LuuTru;
+using NhaXuong.Drawing.BanVe;
+using NhaXuong.Drawing.BanVe.KetCau;
 using NhaXuong.Drawing.BoGhi;
 using NhaXuong.Drawing.BoCuc;
 using NhaXuong.Drawing.CauHinh;
@@ -24,17 +26,25 @@ namespace NhaXuong.Cli
             if (kq == null || !kq.ThanhCong) { Console.WriteLine("=> Không trích được vì dữ liệu nhập có lỗi."); return 2; }
             var m = kq.MoHinh!; var chuan = Lay("chuan-ban-ve") is { } cb ? ChuanBanVe.DocTep(cb) : ChuanBanVe.MacDinh();
             string hinh = Lay("hinh") ?? XemTruoc.HinhKienTruc;
-            if (XemTruoc.LaTongHop(hinh) || !XemTruoc.CacHinh(m).Contains(hinh) || hinh.StartsWith(XemTruoc.ChiTiet, StringComparison.Ordinal))
-                throw new ArgumentException($"Không có hình '{hinh}'. Các hình khoanh được: {string.Join("; ", XemTruoc.CacHinh(m).Where(h => !XemTruoc.LaTongHop(h) && !h.StartsWith(XemTruoc.ChiTiet, StringComparison.Ordinal)))}.");
-            var to = XemTruoc.Tao(m, chuan, hinh);
+            var khoanhDuoc = XemTruoc.CacHinh(m).Where(h => !XemTruoc.LaTongHop(h) && !h.StartsWith(XemTruoc.ChiTiet, StringComparison.Ordinal)).ToList();
+            HinhTrenTo? choKhoanh;
+            if (khoanhDuoc.Contains(hinh)) choKhoanh = SoTrich.CacHinh(XemTruoc.Tao(m, chuan, hinh)).FirstOrDefault();
+            else
+            {
+                var ketCau = BoBanVeKetCau.Lap(m, chuan, new TuyChonMatBang { KhoGiay = Lay("kho") ?? "A1" }).SelectMany(t => SoTrich.CacHinh(t.Tao())).ToList();
+                choKhoanh = ketCau.FirstOrDefault(h => h.Ten == hinh);
+                khoanhDuoc.AddRange(ketCau.Select(h => h.Ten));
+            }
+            if (choKhoanh is not { } to) throw new ArgumentException($"Không có hình '{hinh}'. Các hình khoanh được: {string.Join("; ", khoanhDuoc)}.");
             double[] So(string ten, int n)
             {
                 var ds = Lay(ten)!.Split(',').Select(x => double.Parse(x, CultureInfo.InvariantCulture)).ToArray();
                 return ds.Length == n ? ds : throw new ArgumentException($"--{ten} cần {n} số cách nhau bằng dấu phẩy.");
             }
+            var h = to.Hinh;
             VungTrich vung;
-            if (Lay("tron") != null) { var d = So("tron", 3); vung = VungTrich.HinhTron(to.Hinh!, new Diem(d[0], d[1]), d[2]); }
-            else if (Lay("vung") != null) { var d = So("vung", 4); vung = VungTrich.ChuNhat(to.Hinh!, new Diem(d[0], d[1]), new Diem(d[2], d[3])); }
+            if (Lay("tron") != null) { var d = So("tron", 3); vung = VungTrich.HinhTron(h, new Diem(d[0], d[1]), d[2]); }
+            else if (Lay("vung") != null) { var d = So("vung", 4); vung = VungTrich.ChuNhat(h, new Diem(d[0], d[1]), new Diem(d[2], d[3])); }
             else throw new ArgumentException("Thiếu vùng khoanh: --vung x0,y0,x1,y1 (vuông, chữ nhật) hoặc --tron x,y,r (tròn), mm theo toạ độ của hình.");
             vung = vung with { TenHinh = to.Ten, Ten = Lay("ten") ?? "" };
             if (vung.Loi() is { } loi) throw new ArgumentException(loi);

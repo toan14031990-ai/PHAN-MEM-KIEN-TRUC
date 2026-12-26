@@ -56,7 +56,7 @@ namespace NhaXuong.AutoCAD
                 }
                 Diem A = new(a.X, a.Y), B = new(b.X, b.Y); var tam = k.Tron ? A : new Diem((A.X + B.X) / 2, (A.Y + B.Y) / 2);
                 var thay = cacSo.Select(s => (s.Id, s.So, Cho: s.So.Tim(tam, ma => KhoSoTrich.ViTri(db, tr, ma)))).FirstOrDefault(s => s.Cho != null);
-                if (thay.Cho is not { } cho) { ed.WriteMessage("\nChỗ vừa khoanh không nằm trên mặt bằng, mặt đứng hay mặt cắt kiến trúc nào. Khoanh trên các hình đó thì phần mềm mới biết là chỗ nào của nhà.\n"); return; }
+                if (thay.Cho is not { } cho) { ed.WriteMessage("\nChỗ vừa khoanh không nằm trên mặt bằng, mặt đứng, mặt cắt nào của bộ kiến trúc, kết cấu do phần mềm vẽ (chi tiết điển hình, bảng thống kê, phần vẽ tay không trích được). Khoanh trên các hình đó thì phần mềm mới biết là chỗ nào của nhà.\n"); return; }
                 ed.WriteMessage($"\nĐang trích chi tiết từ {cho.Hinh.Ten}…");
                 try { kq = TrichTrenBanVe.Lap(thay.So, cho.Hinh, cho.Lech, k.Tron, A, B, cacSo.Max(s => s.So.SoDaDung) + 1, ChuTrong(db, tr, cho.Hinh, cho.Lech)); }
                 catch (InvalidOperationException ex) { ed.WriteMessage("\n" + ex.Message + "\n"); return; }

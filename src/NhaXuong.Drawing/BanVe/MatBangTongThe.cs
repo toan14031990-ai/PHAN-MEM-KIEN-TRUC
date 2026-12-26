@@ -26,6 +26,7 @@ namespace NhaXuong.Drawing.BanVe
         public MatBangTongThe(MoHinhDaDung m, ChuanBanVe c, TuyChonMatBang? tc = null) : base(m, c, tc) => _sd = SanDuongDinhVi.Dung(m) ?? throw new InvalidOperationException("Công trình chưa có nền nhà.");
 
         protected override string TieuDeTo => TenBanVe;
+        protected override int? TangTrich => 1;
         protected override string KyHieuTo() => _tc.KyHieu ?? "";
         protected override IReadOnlyList<int> TyLeThu => TyLeIn.Select(_c.Quy).ToList();
         protected override Hop HopNha => new(_sd.X0, -SanDuongDinhVi.MepDuongNgoai, _sd.X1, _sd.Y1);

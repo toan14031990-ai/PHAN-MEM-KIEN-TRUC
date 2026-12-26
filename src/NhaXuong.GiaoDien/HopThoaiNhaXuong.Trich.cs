@@ -55,8 +55,8 @@ namespace NhaXuong.GiaoDien
 
         private void DaKhoanh(bool tron, ToBanVe to, Diem a, Diem b)
         {
-            if (to.Hinh == null) { _xem.BaoNoi("Khoanh trên mặt bằng, mặt đứng hoặc mặt cắt của nhà.", KieuDang.Nhac); return; }
-            var v = (tron ? VungTrich.HinhTron(to.Hinh, a, (b - a).DoDai) : VungTrich.ChuNhat(to.Hinh, a, b)) with { TenHinh = to.Ten };
+            if (SoTrich.CacHinh(to).FirstOrDefault()?.Hinh is not { } h) { _xem.BaoNoi("Hình này không gắn với chỗ thật của nhà. Khoanh trên mặt bằng, mặt đứng hoặc mặt cắt.", KieuDang.Nhac); return; }
+            var v = (tron ? VungTrich.HinhTron(h, a, (b - a).DoDai) : VungTrich.ChuNhat(h, a, b)) with { TenHinh = to.Ten };
             var ds = (PhuongAn.CongTrinh.KienTruc ??= new KienTruc()).TrichChiTiet; int so = ds.Count + 1;
             // Trích thử trước: chỗ không trích được thì không ghi vào phương án.
             string ten;

@@ -46,14 +46,17 @@ namespace NhaXuong.TrichChiTiet
         {
             if (v.Loi() is { } loi) throw new InvalidOperationException(loi);
             _g = g; _v = v; _so = so; _k = VungKhongGian.Doi(v, g);
-            var khoi = LayKhoi.Trong(g.Canh, _k.Hop);
+            var khoi = LayKhoi.Trong(_k.Kieu == KieuBang.TongThe ? g.CanhCoSan : g.Canh, _k.Hop, _k.Kieu == KieuBang.Mong ? "Cọc" : "");
+            khoi.AddRange(g.LienKet.Trong(_k.Hop)); khoi.AddRange(g.LienKet.CauTruc(_k.Hop, v, _k));
             foreach (var t in KT.ThietBiVs)
             {
                 double z = g.ZTang(t.Tang);
                 if (z > _k.Hop.Nho.Z - 50 && z < _k.Hop.Lon.Z) khoi.AddRange(ThietBi3D.Dung(t, z, _k.Hop));
             }
+            khoi.RemoveAll(k => k.TenBanSao == "Người"); // người chỉ có trong phối cảnh
             if (khoi.Count == 0) throw new InvalidOperationException("Vùng khoanh không có phần nào của công trình.");
             if (_k.Vat == LoaiVat.Trong && khoi.Any(k => k.Nhan == "Tôn mái")) _k.Ten = "Mái";
+            if (_k.Vat == LoaiVat.Trong && _v.Hinh.Loai != LoaiHinhVe.MatBang && khoi.Any(k => k.Ten == "Dầm chính cầu trục")) _k.Ten = "Cầu trục";
             DungBaHinh(khoi);
         }
 
@@ -83,22 +86,34 @@ namespace NhaXuong.TrichChiTiet
             if (zCat < h.Nho.Z + 20 || zCat > h.Lon.Z - 20) { zCat = (h.Nho.Z + h.Lon.Z) / 2; if (_v.Hinh.Loai != LoaiHinhVe.MatBang) bo = _ => false; }
             // Khoanh trên mặt đứng, mặt cắt ở chỗ mặt phẳng cắt không gặp vật nào (mái): nhìn từ trên xuống.
             if (_v.Hinh.Loai != LoaiHinhVe.MatBang && (_k.ZSan < h.Nho.Z && khoi.Any(k => k.Nhan == "Tôn mái") || !khoi.Any(k => !bo(k) && k.Hop.Nho.Z < zCat && k.Hop.Lon.Z > zCat && k.Nhan is not ("Xà gồ" or "Giằng")))) { zCat = h.Lon.Z + 1; _tuTren = true; bo = _ => false; }
-            if (_k.LaMai) { zCat = h.Lon.Z + 1; bo = _ => false; }
-            _veKhoiPhang = bo(new KhoiVung { Nhan = "Cửa" }) && _k.Vat != LoaiVat.ChanCot;
+            // Nút khung thép khoanh trên hình đứng: cắt bằng ngay giữa nút để thấy bụng, cánh, bu lông; mái không che.
+            if (_k.Vat == LoaiVat.NutThep && _k.Kieu != KieuBang.KetCauSan) { zCat = _k.Nut is { } nut ? (Math.Max(h.Nho.Z, nut.Tam.Z - nut.Cao) + Math.Min(h.Lon.Z, nut.Tam.Z + nut.Cao)) / 2 : (h.Nho.Z + h.Lon.Z) / 2; bo = _ => false; _tuTren = false; }
+            if (_k.TuTren) { zCat = h.Lon.Z + 1; bo = _k.Kieu == KieuBang.KetCauMai ? k => k.Nhan is "Tôn mái" or "Ốp mặt ngoài" : _ => false; }
+            var bang = HuongChieu.TuTren; double xaBang = h.Nho.Z; string? an = null;
+            switch (_k.Kieu)
+            {
+                case KieuBang.Tran: bang = HuongChieu.TuDuoi; zCat = _k.ZNhinLen; xaBang = -h.Lon.Z; bo = k => k.Nhan == "Cửa"; an = "- Mặt bằng nhìn từ dưới lên, vị trí theo toạ độ mặt bằng."; break;
+                case KieuBang.Mong: zCat = 450; bo = k => k.Nhan is "Nền" or "Sân" or "Cửa" or "Tường bao" or "Tường ngăn" or "Panel tường" or "Tôn tường" or "Ốp mặt ngoài" or "Vách WC" or "Ram dốc, tam cấp" or "Cầu thang"; an = "- Mặt bằng móng không vẽ nền và tường phía trên."; break;
+                case KieuBang.KetCauSan: zCat = _k.ZSan + 300; bo = k => k.Nhan is "Sàn" or "Cửa" or "Tường bao" or "Tường ngăn" or "Vách WC" or "Cầu thang" or "Trần" or "Đèn"; an = "- Mặt bằng không vẽ bản sàn phủ trên dầm."; break;
+                case KieuBang.KetCauMai: an = "- Mặt bằng nhìn từ trên xuống, không vẽ tôn mái."; break;
+            }
+            _ghiChuBang = an;
+            _veKhoiPhang = bo(new KhoiVung { Nhan = "Cửa" }) && _k.Vat != LoaiVat.ChanCot && _k.Kieu is KieuBang.Tuong or KieuBang.DinhVi or KieuBang.VeSinh;
             _zCat = zCat;
-            Them(LoaiHinh.MatBang, HuongChieu.TuTren, zCat, h.Nho.Z, _v.Tron && _v.Hinh.Loai == LoaiHinhVe.MatBang, khoi.Where(k => !bo(k)), nguyen);
+            Them(LoaiHinh.MatBang, bang, bang == HuongChieu.TuTren ? zCat : -zCat, xaBang, _v.Tron && _v.Hinh.Loai == LoaiHinhVe.MatBang, khoi.Where(k => !bo(k)), nguyen);
 
             var dung = HuongChieu.Ngang(_k.Nhin); var w = dung.W;
-            Them(LoaiHinh.MatDung, dung, -_k.MatNhin, Chieu(w, false), _v.Tron && _v.Hinh.Loai != LoaiHinhVe.MatBang, _k.Vat == LoaiVat.ChanCot ? khoi.Where(k => k.Nhan != "Nền") : khoi);
+            Them(LoaiHinh.MatDung, dung, -_k.MatNhin, Chieu(w, false), _v.Tron && _v.Hinh.Loai != LoaiHinhVe.MatBang, _k.Vat == LoaiVat.ChanCot || _k.Kieu == KieuBang.Mong ? khoi.Where(k => k.Nhan != "Nền") : khoi);
 
             // Mặt cắt vuông góc mặt đứng, qua tâm vật chính, nhìn về phía còn nhiều phần của vùng khoanh hơn.
             var ngang = new Diem2(dung.U.X, dung.U.Y); double tam = _k.Tam.Nhan(ngang), dau = Chieu(dung.U, false), cuoi = Chieu(dung.U, true);
-            _nhinCat = ngang * (cuoi - tam >= tam - dau ? 1 : -1); _uCat = tam;
+            _nhinCat = _k.NhinCat ?? ngang * (cuoi - tam >= tam - dau ? 1 : -1); _uCat = tam;
             var cat = HuongChieu.Ngang(_nhinCat);
             Them(LoaiHinh.MatCat, cat, -_k.Tam.Nhan(_nhinCat), Chieu(cat.W, false), false, khoi);
         }
 
         private bool _veKhoiPhang, _tuTren;
+        private string? _ghiChuBang;
         private double _zCat, _uCat;
         private Diem2 _nhinCat;
         private VungVeTo? _giayTruoc;
@@ -202,7 +217,8 @@ namespace NhaXuong.TrichChiTiet
         {
             yield return "GHI CHÚ:";
             yield return "- Kích thước, cao độ tính bằng mm và m, lấy từ mô hình công trình.";
-            if (_tuTren || _k.LaMai) yield return "- Mặt bằng nhìn từ trên xuống.";
+            if (_ghiChuBang != null) yield return _ghiChuBang;
+            else if (_tuTren || _k.TuTren) yield return "- Mặt bằng nhìn từ trên xuống.";
             else yield return _k.Vat == LoaiVat.ChanCot ? "- Mặt bằng, mặt đứng không vẽ lớp nền phủ chân cột." : $"- Mặt bằng cắt ở cao {(_zCat - _k.ZSan) / 1000:0.0##} m so với mặt sàn.".Replace('.', ',').Replace("sàn,", "sàn.");
             if (CoThietBi) yield return "- Chiều cao đặt thiết bị theo loại thông dụng, đối chiếu catalogue được duyệt.";
         }

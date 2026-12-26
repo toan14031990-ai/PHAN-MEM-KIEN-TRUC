@@ -46,7 +46,7 @@ namespace NhaXuong.UngDung
         /// <exception cref="InvalidOperationException">Không trích được, kèm lý do để báo người dùng.</exception>
         public static KetQuaTrich Lap(SoTrich so, HinhDaVe h, Diem lech, bool tron, Diem a, Diem b, int soChiTiet, IEnumerable<Hop> chuCo)
         {
-            var doi = new Diem(h.DoiX + lech.X, h.DoiY + lech.Y); a -= doi; b -= doi;
+            var doi = new Diem(h.DoiX + lech.X, h.DoiY + lech.Y); double k = h.Phong > 0 ? h.Phong : 1; a = (a - doi) * (1 / k); b = (b - doi) * (1 / k);
             var v = (tron ? VungTrich.HinhTron(h.Hinh(), a, (b - a).DoDai) : VungTrich.ChuNhat(h.Hinh(), a, b)) with { TenHinh = h.Ten };
             if (v.Loi() is { } loi) throw new InvalidOperationException(loi);
             var g = Nguon(so);
@@ -55,7 +55,7 @@ namespace NhaXuong.UngDung
             cb.AddRange(KiemTraHoSo.KiemTra(bo, g.Chuan, xep.VungDung, xep.OKhungTen));
             var nen = new ToBanVe { Ten = h.Ten, TyLe = h.TyLe, HeSoGiay = h.HeSoGiay, GocGiay = new Diem(h.X0 - h.DoiX, h.Y0 - h.DoiY), RongGiay = (h.X1 - h.X0) / h.TyLe, CaoGiay = (h.Y1 - h.Y0) / h.TyLe };
             foreach (var c in chuCo) nen.Them(new ToMau("0", DaGiac.TuHop(new Hop(c.XMin - doi.X, c.YMin - doi.Y, c.XMax - doi.X, c.YMax - doi.Y)), MauToMau.Dac));
-            return new KetQuaTrich { Bo = bo, Chuan = g.Chuan, So = soChiTiet, KyHieu = BoTrich.KyHieu(nen, v, soChiTiet, bo.To[0].KyHieu, g.Chuan), Doi = doi, CanhBao = cb };
+            return new KetQuaTrich { Bo = bo, Chuan = g.Chuan, So = soChiTiet, KyHieu = BoTrich.KyHieu(nen, BoTrich.TrenTo(v, k, new Diem(0, 0)), soChiTiet, bo.To[0].KyHieu, g.Chuan), Doi = doi, CanhBao = cb };
         }
 
         private static NguonTrich Nguon(SoTrich so)
