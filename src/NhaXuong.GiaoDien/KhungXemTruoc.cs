@@ -129,6 +129,9 @@ namespace NhaXuong.GiaoDien
         public void To(string lop, IReadOnlyList<Diem> bien, MauToMau mau, double tyLeMau)
             => Them(new HinhGdi { Diem = bien.Select(P).ToArray(), Kin = true, To = true, Mau = Color.FromArgb(mau == MauToMau.Dac ? 140 : 45, Mau(lop)) });
 
+        public void ToMauRieng(string lop, IReadOnlyList<Diem> bien, (byte R, byte G, byte B) mau)
+            => Them(new HinhGdi { Diem = bien.Select(P).ToArray(), Kin = true, To = true, Mau = Color.FromArgb(mau.R, mau.G, mau.B) });
+
         public void DinhNghiaThuocTinh(Chu dn) { }
         public void ChenThuocTinh(string lop, string tenKhoi, Diem viTri, double goc, double tyLeX, double tyLeY, Chu chu)
         {

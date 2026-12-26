@@ -98,7 +98,7 @@ namespace NhaXuong.Drawing.BoCuc
                     if (DoDacChu.HopBao(c).CatDoan(d.Dau, d.Cuoi)) loi.Add($"Đường dẫn ghi chú chạm chữ \"{c.NoiDung}\" của nó");
 
             // Hatch vật liệu mặt đứng: không chồng nhau và không phủ lên lỗ cửa.
-            var hatchMd = to.ThucThe.OfType<ToMau>().Where(h => h.Lop.StartsWith("KT-MD-") || h.Lop == "KT-MC-HATCH").Select(h => (h, Hop.BaoQuanh(h.Bien))).ToList();
+            var hatchMd = to.ThucThe.OfType<ToMau>().Where(h => h.Lop.StartsWith("KT-MD-") && h.Lop != CauHinh.MauMatNgoai.Lop || h.Lop == "KT-MC-HATCH").Select(h => (h, Hop.BaoQuanh(h.Bien))).ToList();
             var loCua = to.ThucThe.OfType<DaTuyen>().Where(p => p.Lop == "KT-MD-CUA" && p.Kin).Select(p => (p, Hop.BaoQuanh(p.Dinh))).ToList();
             foreach (var ck in to.ThucThe.OfType<ChenKhoi>().Where(k => k.TenKhoi.StartsWith(BanVe.HinhDungCoSo.KhoiCuaDung) && to.Khoi.ContainsKey(k.TenKhoi)))
             {

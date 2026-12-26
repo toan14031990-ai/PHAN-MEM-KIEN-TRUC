@@ -410,6 +410,14 @@
       "moTa": "Ký hiệu lớp cấu tạo M1, S1, n1"
     },
     {
+      "ten": "KT-MD-MAU",
+      "tenXuat": "9.DTC-MAU-VAT-LIEU",
+      "mau": 9,
+      "kieuNet": "Continuous",
+      "netIn": 9,
+      "moTa": "Nền màu vật liệu trên mặt đứng, tắt lớp này nếu không cần màu"
+    },
+    {
       "ten": "KT-MD-CHAN",
       "tenXuat": "9.DTC-HATCH-DAC",
       "mau": 8,

@@ -103,6 +103,33 @@ namespace NhaXuong.Tests
                 }
         }
 
+        /// <summary>Mặt đứng tô màu vật liệu: mảng tường theo màu người dùng ghi, cửa có nền kính; bản đen trắng bỏ nền màu, DXF mang đúng màu.</summary>
+        [Fact]
+        public void MatDung_ToMauVatLieu()
+        {
+            var ct = DocGhiMoHinh.DocTep(Path.Combine(TroGiup.ThuMucMau, "mau5_btct_2tang_78x33.json")).CongTrinh!;
+            ct.KienTruc ??= new(); ct.KienTruc.MauTuongDam = "xanh rêu"; ct.KienTruc.MauVienMatTien = "đỏ"; ct.KienTruc.MauMatTien = MauMatTien.KhungCong;
+            var m = DungMoHinh.Dung(ct).MoHinh!;
+            var c = ChuanBanVe.MacDinh();
+            var tos = Enumerable.Range(0, m.KienTruc.MatDung.Count).Select(i => new MatDung(m, c, null, i).Tao()).ToList();
+            var mau = tos.SelectMany(t => t.ThucThe).OfType<NhaXuong.Drawing.TrungGian.ToMau>().Where(t => t.Lop == MauMatNgoai.Lop).Select(t => t.MauRieng!.Value).ToHashSet();
+            var dam = MauMatNgoai.Mang("xanh rêu", MauMatNgoai.TamDam);
+            Assert.NotEqual(MauMatNgoai.TamDam, dam);
+            Assert.True(MauMatNgoai.DoSang(dam.R, dam.G, dam.B) > 165, "Mảng tường quá tối, chữ trên đó khó đọc");
+            Assert.Contains(dam, mau);
+            Assert.Contains(((byte)176, (byte)52, (byte)46), mau);
+            Assert.Contains(tos.SelectMany(t => t.Khoi.Values).SelectMany(k => k.ThucThe).OfType<NhaXuong.Drawing.TrungGian.ToMau>(), t => t.MauRieng == MauMatNgoai.Kinh);
+
+            foreach (bool denTrang in new[] { false, true })
+            {
+                var b = new BeMatDxf { InDenTrang = denTrang };
+                b.BatDau(c, 1);
+                foreach (var t in tos[0].ThucThe.OfType<NhaXuong.Drawing.TrungGian.ToMau>()) new TrinhPhatVe(b).PhatThucThe(t, "", new NhaXuong.Drawing.TrungGian.Diem(0, 0));
+                var nen = b.TaiLieu.Entities.Hatches.Where(h => h.Color.UseTrueColor && !h.Color.IsByLayer).ToList();
+                if (denTrang) Assert.Empty(nen); else Assert.NotEmpty(nen);
+            }
+        }
+
         /// <summary>Khung xem trước: nét trục đứt đúng tỷ lệ khi phóng to, thu nhỏ hết cỡ vẫn nhìn ra nét đứt.</summary>
         [Fact]
         public void XemTruoc_NetDutTrenManHinh()
