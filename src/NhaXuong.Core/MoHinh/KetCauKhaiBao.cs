@@ -25,6 +25,9 @@ namespace NhaXuong.Core.MoHinh
         public LoaiCoc LoaiCoc { get; set; } = LoaiCoc.LyTam;
         /// <summary>Đường kính cọc tròn hoặc cạnh cọc vuông, mm; bỏ trống lấy cấu hình. Chiều dài và sức chịu tải do phần mềm tính.</summary>
         public double? CanhCoc { get; set; }
+        /// <summary>Cỡ cọc để điền sẵn khi nhập địa chất: cỡ đã ghi trong tệp; tệp cũ đã có địa chất mà không ghi cỡ thì giữ cỡ cũ; còn lại lấy cỡ cho nhà mới.</summary>
+        public static double CoCocDienSan(KetCauKhaiBao? kc, CauHinh.QuyTacMong q, LoaiCoc loai) =>
+            kc?.LoaiCoc == loai && (kc.Coc?.Canh ?? kc.CanhCoc) is double c ? c : kc?.DiaChat?.Lop is { Count: > 0 } && kc.LoaiCoc == loai ? q.CocCanh : q.CoCocMoi(loai);
         /// <summary>true: cho giãn khoảng cách cọc theo phương mô men (3d đến 6d) để bớt số cọc, đổi lại đài lớn hơn. Bỏ trống, false: giữ 3d.</summary>
         public bool? GianCoc { get; set; }
         /// <summary>Chiều dài, sức chịu tải cọc nhập tay; có mục này thì phần mềm không tự tính cọc.</summary>

@@ -488,7 +488,7 @@ Lớp vẽ AutoCAD và bộ ghi DXF dùng **chung một giao diện** (`IBeMatVe
   Cầu thang, Kết cấu, Rà soát), nút Mới / Mở / Lưu phương án `.json`, kiểm tra tức thì (bấm vào lỗi để nhảy tới ô sai), xem trước bản vẽ.
 - **Nhập CAD đã sửa tay** (nút trên hộp thoại, hoặc lệnh `nhaxuong dongbo`): đọc DWG/DXF đã sửa, đưa chỗ sửa vào mô hình rồi vẽ lại mọi hình; khối lượng, dự toán, tiến độ, tiết diện kết cấu tính lại theo.
 - **Địa chất…** (nút trên hộp thoại, hoặc lệnh `nhaxuong diachat`): đọc báo cáo khảo sát PDF / Word, hoặc lấy địa chất tham khảo Bắc Ninh, Hải Phòng;
-  xem và sửa số trước khi áp dụng, phần mềm tính sức chịu tải nền, chọn móng nông hay cọc (cọc tròn ly tâm D300 đến D600, hoặc cọc vuông).
+  xem và sửa số trước khi áp dụng, phần mềm tính sức chịu tải nền, chọn móng nông hay cọc (cọc tròn ly tâm D300 đến D600, nhà mới điền sẵn D400, hoặc cọc vuông).
 - **Ứng dụng độc lập** `NhaXuongHopThoai.exe`: cùng hộp thoại, không cần AutoCAD, xuất DXF.
 
 ```powershell

@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Globalization;
 using System.IO;
 using System.Linq;
+using NhaXuong.Core.CauHinh;
 using NhaXuong.Core.LuuTru;
 using NhaXuong.Core.MoHinh;
 using NhaXuong.Core.QuyTac;
@@ -18,14 +19,14 @@ namespace NhaXuong.Cli
       Đọc các lớp đất, tính sức chịu tải nền và cọc. --vao: ghi vào mục ketCau.diaChat của mô hình. --chu: ghi chữ đọc được để đối chiếu.
   nhaxuong diachat --mau [<mã>] [--vao <mô hình.json>] [-o <ra.json>]
       Địa chất tham khảo Bắc Ninh, Hải Phòng (dùng khi chưa có báo cáo khảo sát).
-  --coc D300 | V300: cọc tròn ly tâm (mặc định D300) hoặc cọc vuông cạnh 300.";
+  --coc D400 | V300: cọc tròn ly tâm hoặc cọc vuông cạnh 300. Không ghi: giữ cỡ cọc của tệp --vao; tệp mới lấy D400.";
 
         private static string S(double? v, string f = "0.##") => v is double x ? x.ToString(f, CultureInfo.InvariantCulture).Replace('.', ',') : "–";
 
         public static int Chay(string[] args)
         {
             if (args.Length == 0 || args[0] is "-h" or "--help") { Console.WriteLine(HuongDan); return args.Length == 0 ? 1 : 0; }
-            string? tep = null, vao = null, ra = null, chu = null, ma = null; bool mau = false; var loaiCoc = LoaiCoc.LyTam; double canhCoc = 300;
+            string? tep = null, vao = null, ra = null, chu = null, ma = null; bool mau = false; var loaiCoc = LoaiCoc.LyTam; double? nhapCo = null;
             for (int i = 0; i < args.Length; i++)
             {
                 string GiaTri() => i + 1 < args.Length ? args[++i] : throw new ArgumentException($"Tuỳ chọn {args[i]} cần một giá trị.");
@@ -34,7 +35,8 @@ namespace NhaXuong.Cli
                     case "--coc":
                         string coc = GiaTri();
                         loaiCoc = coc.StartsWith("V", StringComparison.OrdinalIgnoreCase) ? LoaiCoc.Vuong : LoaiCoc.LyTam;
-                        if (!double.TryParse(coc.TrimStart('V', 'v', 'D', 'd'), NumberStyles.Float, CultureInfo.InvariantCulture, out canhCoc) || canhCoc < 100) throw new ArgumentException("--coc ghi D300 (cọc tròn) hoặc V300 (cọc vuông).");
+                        if (!double.TryParse(coc.TrimStart('V', 'v', 'D', 'd'), NumberStyles.Float, CultureInfo.InvariantCulture, out double co) || co < 100) throw new ArgumentException("--coc ghi D400 (cọc tròn) hoặc V300 (cọc vuông).");
+                        nhapCo = co;
                         break;
                     case "--vao": vao = GiaTri(); break;
                     case "-o": ra = GiaTri(); break;
@@ -65,6 +67,9 @@ namespace NhaXuong.Cli
             Console.WriteLine($"{"Lớp",-7}{"Loại",-10}{"Đáy m",7}{"N",6}{"γ",8}{"e",8}{"IL",7}{"c kPa",8}{"φ°",8}{"E0 MPa",8}{"R0 kPa",8}  Mô tả");
             foreach (var l in dc.Lop ?? new List<LopDatKhaiBao>())
                 Console.WriteLine($"{l.Ma,-7}{l.Loai,-10}{S(l.DayLop / 1000),7}{S(l.N),6}{S(l.Gamma),8}{S(l.HeSoRong, "0.###"),8}{S(l.DoSet),7}{S(l.LucDinh),8}{S(l.GocMaSat),8}{S(l.E0),8}{S(l.R0),8}  {l.MoTa}");
+            var doc = vao != null ? DocGhiMoHinh.DocTep(vao) : null;
+            if (doc != null && doc.CongTrinh == null) { foreach (var t in doc.ThongBao) Console.Error.WriteLine(t); return 2; }
+            double canhCoc = nhapCo ?? KetCauKhaiBao.CoCocDienSan(doc?.CongTrinh?.KetCau, QuyTacKetCau.MacDinh().Mong, loaiCoc);
             var nen = NenDat.Tinh(dc, canhCoc: canhCoc, loaiCoc: loaiCoc);
             if (nen == null) foreach (var l in NenDat.KiemTra(dc)) Console.WriteLine("  CHƯA TÍNH ĐƯỢC: " + l);
             else
@@ -75,13 +80,11 @@ namespace NhaXuong.Cli
                 foreach (var d in nen.DoiChieu.Concat(nen.Coc?.DoiChieu ?? new List<string>())) Console.WriteLine("  * " + d);
                 foreach (var c in nen.CanhBao) Console.WriteLine("  ! " + c);
             }
-            if (vao != null)
+            if (doc != null)
             {
-                var doc = DocGhiMoHinh.DocTep(vao);
-                if (doc.CongTrinh == null) { foreach (var t in doc.ThongBao) Console.Error.WriteLine(t); return 2; }
-                var kc = doc.CongTrinh.KetCau ??= new KetCauKhaiBao();
+                var kc = doc.CongTrinh!.KetCau ??= new KetCauKhaiBao();
                 kc.NhanDiaChat(dc, tuTinh: true); kc.LoaiCoc = loaiCoc; kc.CanhCoc = canhCoc;
-                DocGhiMoHinh.GhiTep(doc.CongTrinh, ra ?? vao);
+                DocGhiMoHinh.GhiTep(doc.CongTrinh, ra ?? vao!);
                 Console.WriteLine("Đã ghi vào " + (ra ?? vao));
             }
             else if (ra != null) { File.WriteAllText(ra, JsonTuyChon.Ghi(dc)); Console.WriteLine("Đã ghi " + ra); }
