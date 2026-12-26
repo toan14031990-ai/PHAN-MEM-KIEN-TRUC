@@ -29,7 +29,7 @@ namespace NhaXuong.Structural.Btct
 
             t.Muc(1, "1. SỐ LIỆU CHUNG");
             t.Muc(2, "1.1. Tiêu chuẩn áp dụng");
-            t.Doan("TCVN 5574:2018 Thiết kế kết cấu bê tông và bê tông cốt thép; TCVN 9362:2026 Thiết kế nền nhà và công trình; TCVN 10304:2025 Móng cọc – tiêu chuẩn thiết kế; TCVN 2737:2023 Tải trọng và tác động (tải trọng, tổ hợp lấy từ module tải trọng); nội lực từ bộ giải khung ngang phẳng (mốc 6).");
+            t.Doan("TCVN 5574:2018 Thiết kế kết cấu bê tông và bê tông cốt thép; TCVN 9362:2026 Thiết kế nền nhà và công trình; TCVN 10304:2025 Móng cọc – tiêu chuẩn thiết kế; TCVN 2737:2023 Tải trọng và tác động (tải trọng, tổ hợp lấy từ module tải trọng); nội lực từ bộ giải khung ngang phẳng.");
             t.Muc(2, "1.2. Vật liệu");
             var vl = new List<string[]>();
             void Bt(string ten, BeTong b) => vl.Add(new[] { ten, b.Cap, $"Rb = {Dd.S(b.Rb)}; Rbt = {Dd.S(b.Rbt)}; Rb,ser = {Dd.S(b.RbSer)}; Rbt,ser = {Dd.S(b.RbtSer)} MPa", $"Eb = {Dd.S(b.Eb, "0")} MPa" });

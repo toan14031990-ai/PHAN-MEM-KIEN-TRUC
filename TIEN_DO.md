@@ -1,5 +1,14 @@
 # TIẾN ĐỘ
 
+## Xuất thuyết minh ra Word và PDF (26/12/2026)
+
+- Nút **Thuyết minh…** và lệnh `nhaxuong thuyetminh`: ba tập kiến trúc, kết cấu, biện pháp thi công; Word và PDF cùng nội dung. Dùng cho nhà xưởng và nhà văn phòng.
+- Kiến trúc: `Core/ThuyetMinh/ThuyetMinhKienTruc.cs`. Kết cấu: thêm căn cứ và giải pháp (`HoSo/GiaiPhapKetCau.cs`) trước phần tính có sẵn. Biện pháp: `DuToan.MoHinh/ThuyetMinh/ThuyetMinhThiCong.cs`, lấy ngày, máy, người từ tiến độ.
+- Bỏ chữ "sơ bộ" và tên mốc phát triển trong thuyết minh; ghi "tính theo địa chất và thông số đã nhập", vẫn nêu nguồn địa chất.
+- Tiêu chuẩn tra trên mạng 26/12/2026, chưa so bản in. Lực ép cọc theo TCVN 9394:2012 (`LucEpCoc.cs`), lấy cận dưới. Chưa có: tính toán giàn giáo, cẩu lắp, cấp điện nước thi công.
+- Phần **mô hình tính toán và nội lực** của tập kết cấu (`HoSo/ThuyetMinhMoHinh.cs`, hình ở `HoSo/VeSoDo.cs`): sơ đồ không gian, tên và tiết diện cấu kiện, liên kết, gán tải từng trường hợp, biểu đồ bao M, V, N, chuyển vị, phản lực, hệ số sử dụng. Hình và số lấy từ mô hình đã thiết kế, cũng là mô hình ghi ra `_MO-HINH-ETABS.e2k` kèm hồ sơ. Hình trong Word là EMF, trong PDF là nét vẽ.
+- Số ETABS chỉ in khi đã chạy `etabs-run` trên `_MO-HINH-ETABS.json` và số phần mềm trong tệp trùng phương án đang xuất; kết quả của bộ giả lập bị từ chối. Mới thử bằng bộ giả lập, chưa có lần chạy ETABS thật nào đưa vào thuyết minh.
+
 ## Nhập khảo sát địa chất (26/12/2026)
 
 - Nút **Địa chất…** và lệnh `nhaxuong diachat`: đọc báo cáo PDF, .docx (.doc nhờ Word trên máy), đổi chữ TCVN3 / VNI, đổi đơn vị; bảng lớp đất sửa được, ô phải suy đoán tô vàng, chỗ không chắc để trống, có chữ gốc đối chiếu.

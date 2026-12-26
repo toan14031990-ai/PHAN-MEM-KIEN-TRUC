@@ -394,7 +394,7 @@ namespace NhaXuong.Structural.NoiLuc
                 if (LaKhop(lk.ChanDoCuaTroi) && p.Thanh.Count > 0) sd.Thanh[p.Thanh.First()].KhopDau = true;
             sd.GiaThiet.Add($"Liên kết ({KhoaLienKet}): chân cột khung {(LaKhop(chanCot) ? "khớp" : "ngàm")}{(CoCauTruc ? " (nhà có cầu trục)" : "")}, kèo – cột biên {(LaKhop(keoCot) ? "khớp" : "cứng")}, đỉnh cột giữa {(LaKhop(dinhGiua) ? "khớp" : "cứng")}, chân đố cửa trời {(LaKhop(lk.ChanDoCuaTroi) ? "khớp" : "cứng")}. {lk.Nguon}");
             if (_kb.ChanCot != null || _kb.KeoCot != null || _kb.DinhCotGiua != null || _kb.DamSanCotKhung != null) sd.GiaThiet.Add("Có liên kết người dùng khai báo trong mục \"noiLuc\" của tệp mô hình.");
-            if (kk == null) sd.GiaThiet.Add("Cột tính từ ±0.000 (mặt móng lấy tại cốt nền, như bảng tải mốc 4); kèo theo đường mặt trên kèo; vai cột và tim ray không tạo nút lệch tâm – độ lệch tâm đã quy thành mô men tập trung trong bảng tải.");
+            if (kk == null) sd.GiaThiet.Add("Cột tính từ ±0.000 (mặt móng lấy tại cốt nền, như bảng tải trọng); kèo theo đường mặt trên kèo; vai cột và tim ray không tạo nút lệch tâm – độ lệch tâm đã quy thành mô men tập trung trong bảng tải.");
 
             // 7. Tải các trường hợp
             foreach (var th in _l.Kq.TruongHop) sd.LayTruongHop(th.Ma).Ten = th.Ten;

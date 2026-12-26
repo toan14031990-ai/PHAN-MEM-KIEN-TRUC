@@ -48,7 +48,7 @@ namespace NhaXuong.Structural.ThietKeThep
             return r;
         }
 
-        public static readonly string[] CotTongHop = { "Cấu kiện", "Tiết diện sơ bộ", "Tiết diện đã chọn", "Hệ số sử dụng", "Điều kiện quyết định", "kg/m", "Khối lượng (kg)", "Kết luận", "Ghi chú" };
+        public static readonly string[] CotTongHop = { "Cấu kiện", "Tiết diện ban đầu", "Tiết diện đã chọn", "Hệ số sử dụng", "Điều kiện quyết định", "kg/m", "Khối lượng (kg)", "Kết luận", "Ghi chú" };
 
         /// <summary>Bảng Excel: tiết diện đã chọn, kiểm tra chi tiết, biến dạng.</summary>
         public static List<BangTinh> TaoBang(KetQuaThietKeThep kq)
@@ -222,7 +222,7 @@ namespace NhaXuong.Structural.ThietKeThep
                 {
                     k++;
                     t.Muc(2, $"{so}.{k}. {p.Ten}: {p.TietDien}");
-                    t.Doan(p.SoBo == "" || p.SoBo == p.TietDien ? $"Tiết diện: {p.TietDien}." : $"Tiết diện sơ bộ (mô hình): {p.SoBo}; tiết diện đã chọn: {p.TietDien}.");
+                    t.Doan(p.SoBo == "" || p.SoBo == p.TietDien ? $"Tiết diện: {p.TietDien}." : $"Tiết diện ban đầu (mô hình): {p.SoBo}; tiết diện đã chọn: {p.TietDien}.");
                     foreach (var sl in p.SoLieu) t.Doan(sl);
                     KiemTraBang(t, p.Muc);
                     if (p.GhiChu != "") t.CanhBao(p.GhiChu);

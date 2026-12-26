@@ -78,6 +78,8 @@ Cách dùng:
                                                    (--phan kientruc: chỉ kiến trúc như mốc 5; xem: nhaxuong dutoan --help)
   nhaxuong tiendo <tep.json> --xuat <ten.xlsx>      TIẾN ĐỘ THI CÔNG từ khối lượng: Excel (sửa là tự tính lại) + .xml cho Microsoft Project
                                                    [--khoi-cong dd/MM/yyyy] [--lam-chu-nhat] (xem: nhaxuong tiendo --help)
+  nhaxuong thuyetminh <tep.json> --xuat <goc>       THUYẾT MINH kiến trúc, kết cấu, biện pháp thi công ra Word và PDF
+                                                   [--phan kt,kc,tc] (xem: nhaxuong thuyetminh --help)
   nhaxuong video <tep.json> --xuat <ten.mp4>        VIDEO TRÌNH TỰ THI CÔNG: tự dựng cảnh có máy, cẩu, dàn giáo theo tiến độ, tự quay
                                                    bằng Google Chrome, lưu MP4 (xem: nhaxuong video --help)
   nhaxuong ifc <tep.json> --xuat <ten.ifc>          Xuất mô hình kiến trúc + kết cấu ra IFC4 (lưới trục, cao độ, cột, dầm,
@@ -140,6 +142,7 @@ Tuỳ chọn riêng của lệnh xuat:
                 if (lenh == "dutoan") return LenhDuToan.Chay(args.Skip(1).ToArray());
                 if (lenh == "diachat") return LenhDiaChat.Chay(args.Skip(1).ToArray());
                 if (lenh == "tiendo") return LenhTienDo.Chay(args.Skip(1).ToArray());
+                if (lenh == "thuyetminh") return LenhThuyetMinh.Chay(args.Skip(1).ToArray());
                 if (lenh == "video") return LenhVideo.Chay(args.Skip(1).ToArray());
                 var tuyChon = DocTuyChon(args.Skip(1).ToArray(), out var viTri);
                 if (viTri.Count != 1) { Console.Error.WriteLine("Thiếu đường dẫn tệp mô hình .json.\n\n" + HuongDan); return 1; }
