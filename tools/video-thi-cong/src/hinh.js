@@ -62,6 +62,12 @@ export function datMay(N, o, tiLe) {
     D += (Math.min(D, lp(58, 47, ep)) - D) * gan;
     dich.lerp(new T.Vector3(nen.min.x + Math.min(lp(14, 4, ep), (nen.max.x - nen.min.x) / 2), lp(2, 5, ep), nen.max.z - Math.min(17, (nen.max.z - nen.min.z) / 2)), gan);
   }
+  // Gần xong thì lướt sát tường hông: thấy cửa sổ và dấu lối vào từ trên cao cho chữa cháy.
+  const hong = N.thap || hop.max.y > 9 ? Math.max(0, c([30.5, 0], [33.4, 0.93], [34.4, 0.93], [37.4, 0])) : 0;
+  if (hong > 0) {
+    D += (Math.min(D, 34) - D) * hong;
+    dich.lerp(new T.Vector3(nen.min.x + Math.min(15, (nen.max.x - nen.min.x) / 2), hop.max.y * 0.55, nen.min.z), hong);
+  }
   return { mat: dich.clone().addScaledVector(huong, D), dich };
 }
 
