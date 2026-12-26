@@ -27,7 +27,7 @@ namespace NhaXuong.GiaoDien
         public KetQuaDung? KetQuaKiemTra { get; private set; }
 
         private readonly TabControl _tab = new() { Dock = DockStyle.Fill };
-        private readonly ToolTip _tip = new() { AutoPopDelay = 15000, InitialDelay = 400 };
+        private readonly GoiYNoi _tip = new() { AutoPopDelay = 15000, InitialDelay = 400 };
         private readonly ErrorProvider _loi = new() { BlinkStyle = ErrorBlinkStyle.NeverBlink };
         private readonly TrinhDungO _dung;
         private readonly HashSet<TabPage> _canDung = new();

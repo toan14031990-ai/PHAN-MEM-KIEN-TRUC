@@ -39,7 +39,7 @@ namespace NhaXuong.GiaoDien
         private string? _nguon; private bool? _laMau; private string _moTa = "";
         private bool _dangNap;
 
-        private readonly ToolTip _tip = new() { AutoPopDelay = 20000 };
+        private readonly GoiYNoi _tip = new() { AutoPopDelay = 20000 };
         private readonly DataGridView _luoi = new() { Dock = DockStyle.Fill };
         private readonly ComboBox _mau = new() { DropDownStyle = ComboBoxStyle.DropDownList, Width = 330, Margin = new Padding(3, 7, 3, 3) };
         private readonly Label _lbNguon = new() { Dock = DockStyle.Fill, AutoEllipsis = true, Padding = new Padding(8, 4, 8, 0) };

@@ -92,6 +92,18 @@ namespace NhaXuong.Tests
         }
 
         [Fact]
+        public void GhiChuCanhOLoaiCot_ChiHienKhiChonVatMaKhongDungDuoc()
+        {
+            var ct = Xuong();
+            Assert.Equal("", CotVat.GhiChuKhongDung(ct));
+            ct.KhoiNha.NhieuTang = new NhieuTangKhaiBao { SoTang = 2 };
+            Assert.Contains("nhà nhiều tầng", CotVat.GhiChuKhongDung(ct));
+            Assert.Contains("THÉP I", CotVat.GhiChuKhongDung(ct));
+            ct.KhoiNha.KieuCotThep = KieuCotThep.ToHop;
+            Assert.Equal("", CotVat.GhiChuKhongDung(ct));
+        }
+
+        [Fact]
         public void CoCauTruc_BaoVaDungCotDeu()
         {
             var ct = DocGhiMoHinh.DocTep(Path.Combine(TroGiup.ThuMucMau, "mau1_thep_1nhip_24x72.json")).CongTrinh!;

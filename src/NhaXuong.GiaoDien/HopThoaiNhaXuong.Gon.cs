@@ -61,6 +61,7 @@ namespace NhaXuong.GiaoDien
 
         private void CapNhatGon()
         {
+            _dung.CapNhatGhiChuCot();
             if (_cheDoGon) _dung.CapNhatTrangGon(KetQuaKiemTra?.ThanhCong == true ? KetQuaKiemTra.MoHinh : null);
         }
     }

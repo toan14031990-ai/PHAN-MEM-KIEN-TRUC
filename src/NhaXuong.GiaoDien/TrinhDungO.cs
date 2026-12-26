@@ -18,7 +18,8 @@ namespace NhaXuong.GiaoDien
     internal sealed partial class TrinhDungO
     {
         private readonly PhuongAnNhap _pa;
-        private readonly ToolTip _tip;
+        private readonly GoiYNoi _tip;
+        private Label? _ghiChuCot;
         private readonly ErrorProvider _loi;
         /// <summary>Ô nhập theo đường dẫn JSON, để tô lỗi và nhảy tới ô khi nhấp đúp thông báo.</summary>
         public Dictionary<string, Control> OTheoDuongDan { get; } = new();
@@ -31,7 +32,7 @@ namespace NhaXuong.GiaoDien
         private readonly HashSet<string> _noiBat = new();
         private string? _coKhaiBao;
 
-        public TrinhDungO(PhuongAnNhap pa, ToolTip tip, ErrorProvider loi) { _pa = pa; _tip = tip; _loi = loi; }
+        public TrinhDungO(PhuongAnNhap pa, GoiYNoi tip, ErrorProvider loi) { _pa = pa; _tip = tip; _loi = loi; }
 
         // ---------------- Số tầng và chiều cao từng tầng ----------------
 
@@ -124,7 +125,18 @@ namespace NhaXuong.GiaoDien
             }
             bang.Controls.Add(nhan, 0, h); bang.Controls.Add(hang, 1, h);
             OTheoDuongDan["khoiNha.loaiKhung"] = hang;
-            return h + 1;
+            bang.Controls.Add(_ghiChuCot = new Label { AutoSize = true, MaximumSize = new Size(560, 0), Margin = new Padding(3, 2, 3, 4), Font = KieuDang.Phong(9.5f, true), ForeColor = KieuDang.Nhac }, 0, h + 1);
+            bang.SetColumnSpan(_ghiChuCot, 3);
+            CapNhatGhiChuCot();
+            return h + 2;
+        }
+
+        /// <summary>Chọn cột vát mà nhà không dùng được thì nói ngay dưới hàng nút: vì sao và đang dùng cột gì.</summary>
+        public void CapNhatGhiChuCot()
+        {
+            if (_ghiChuCot is not { IsDisposed: false } o) return;
+            o.Text = NhaXuong.Core.KetCau.CotVat.GhiChuKhongDung(_pa.CongTrinh);
+            o.Visible = o.Text != "";
         }
 
         private int ThemOTang(TableLayoutPanel bang, int h, Color mau)

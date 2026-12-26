@@ -24,7 +24,7 @@ namespace NhaXuong.GiaoDien
             _coKhaiBao = null;
             _noiBat.Clear();
             _coCua.Clear();
-            _ketQuaChia = _soThietBiWc = _tamTren = null;
+            _ketQuaChia = _soThietBiWc = _tamTren = _ghiChuCot = null;
             // Khối kiến trúc để trống thì tạo rỗng, kết quả như chưa khai (như các trang "hiện sẵn").
             var ct = _pa.CongTrinh;
             ct.KienTruc ??= new KienTruc();

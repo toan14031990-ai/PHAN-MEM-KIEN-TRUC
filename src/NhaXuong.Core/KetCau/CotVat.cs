@@ -17,6 +17,10 @@ namespace NhaXuong.Core.KetCau
         public static bool Chon(KhoiNha k) => k.LoaiKhung == LoaiKhung.ThepTienChe && k.KieuCotThep == KieuCotThep.Vat;
         public static bool Dung(CongTrinh ct) => Chon(ct.KhoiNha) && LyDoKhongDung(ct) == null;
 
+        /// <summary>Câu hiện cạnh ô "Loại cột" khi đang chọn cột vát mà nhà này không dùng được; rỗng nếu dùng được.</summary>
+        public static string GhiChuKhongDung(CongTrinh ct) =>
+            Chon(ct.KhoiNha) && LyDoKhongDung(ct) is { } lyDo ? $"Chưa dùng được cột vát: {lyDo}. Đang vẽ và tính bằng cột THÉP I." : "";
+
         /// <summary>Chiều cao tiết diện chân cột (mm): số khai báo, không thì nửa đầu cột, làm tròn 50.</summary>
         public static double HChan(double hDau, double? khaiBao) =>
             Math.Min(hDau, Math.Max(ChanNhoNhat, khaiBao is > 0 ? khaiBao.Value : Math.Round(hDau * TyLeSoBo / 50) * 50));
