@@ -41,7 +41,8 @@ namespace NhaXuong.Core.QuyTac
             var kcb = ct.KetCau;
             var kcCot = new List<(LoaiCot L, TietDienIKhaiBao? T)> { (LoaiCot.Bien, kcb?.CotBien), (LoaiCot.Giua, kcb?.CotGiua), (LoaiCot.Hoi, kcb?.CotHoi) }.Where(x => x.T != null && x.T.H > 0 && x.T.B > 0).ToList();
             bool coVp = kcb?.VanPhong?.CotB is double && kcb.VanPhong.CotH is double;
-            if (ds.Count == 0 && kcCot.Count == 0 && !coVp) return qt;
+            bool cotH = KetCau.ThepHinhH.Dung(ct.KhoiNha);
+            if (ds.Count == 0 && kcCot.Count == 0 && !coVp && !cotH) return qt;
             var moi = LuuTru.JsonTuyChon.Doc<QuyTacThietKe>(LuuTru.JsonTuyChon.Ghi(qt));
             string lk = ct.KhoiNha.LoaiKhung.ToString();
             if (!moi.TietDienCotKyHieu.TryGetValue(lk, out var bang)) moi.TietDienCotKyHieu[lk] = bang = new Dictionary<string, KichThuocKyHieu>();
@@ -55,6 +56,14 @@ namespace NhaXuong.Core.QuyTac
                 if (c.TietDien!.B <= 0 || c.TietDien.H <= 0) { tb.Loi($"cauKien.cot[{i}].tietDien", "Tiết diện cột cần b > 0 và h > 0 (mm)."); continue; }
                 bang[loai.ToString()] = new KichThuocKyHieu { B = c.TietDien.B, H = c.TietDien.H };
             }
+            // Cột thép hình H: mọi cỡ (sơ bộ, khai báo) đưa về cỡ có trong bảng, để kiến trúc và kết cấu cùng một tiết diện.
+            if (cotH)
+                foreach (var l in new[] { LoaiCot.Bien, LoaiCot.Giua, LoaiCot.Hoi })
+                {
+                    var k = moi.LayKichThuocCot(ct.KhoiNha.LoaiKhung, l);
+                    var h = KetCau.ThepHinhH.GanNhat(k.H, k.B);
+                    bang[l.ToString()] = new KichThuocKyHieu { B = h.B, H = h.H };
+                }
             return moi;
         }
 

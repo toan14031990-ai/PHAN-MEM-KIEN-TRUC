@@ -25,6 +25,9 @@ namespace NhaXuong.Drawing.BanVe.KetCau
         private static readonly int[] Muc = { 100, 150, 200, 250, 300, 400 };
         protected override int SoMuc => Muc.Length;
 
+        /// <summary>Đường kích thước trục nằm dưới móc bu lông neo dài nhất.</summary>
+        private double VTruc => KC.ZMatMong - Math.Max(700, KC.Cot.Select(c => c.ChanCot?.ChieuDaiNeo ?? 0).DefaultIfEmpty(0).Max() + 200);
+
         private double ZDuoi(double y) => Mai.ZDuoiKeo(y, BoTriKienTruc.MatCotNhip(Mai, Luoi, 0));
 
         /// <summary>Chữ ký một hàng cột dọc để gộp các hàng giống nhau: vị trí cột, giằng, xà gồ tường, dầm cầu trục.</summary>
@@ -64,7 +67,7 @@ namespace NhaXuong.Drawing.BanVe.KetCau
             double zTop = Mai.Zt(yc);
             string ten = trucs.Count == 1 ? $"MẶT ĐỨNG HỆ GIẰNG TRỤC {truc}" : $"MẶT ĐỨNG HỆ GIẰNG TRỤC {truc} ({string.Join(", ", trucs.Skip(1))} TƯƠNG TỰ)";
             double L = DaiNha;
-            var h = new Hinh { Ten = ten, TyLe = tl, U0 = -1500, U1 = L + 1500, V0 = KC.ZMatMong - 800, V1 = zTop + 800, LeTrai = 34, LePhai = 10, LeDuoi = 22, LeTren = 4 };
+            var h = new Hinh { Ten = ten, TyLe = tl, U0 = -1500, U1 = L + 1500, V0 = VTruc - 100, V1 = zTop + 800, LeTrai = 34, LePhai = 10, LeDuoi = 22, LeTren = 4, ChoThat = HangCotTai(yc) };
             h.Ve = hh =>
             {
                 Duong("KT-DAT", -1200, 0, L + 1200, 0);
@@ -73,7 +76,8 @@ namespace NhaXuong.Drawing.BanVe.KetCau
                 {
                     double b = c.TietDien.B / 2;
                     double zd = c.TietDien.VatLieu == VatLieuKc.Thep ? ZDuoi(c.Cot.Y) : ZDuoi(c.Cot.Y);
-                    ChuNhat("KC-COT", c.Cot.X - b, KC.ZMatMong, c.Cot.X + b, zd);
+                    ChuNhat("KC-COT", c.Cot.X - b, ZThanCot(c.ChanCot), c.Cot.X + b, zd);
+                    if (c.ChanCot != null) VeChanCot(c.Cot.X, c.ChanCot, c.TietDien, true);
                 }
                 // Kèo cắt ngang tại hàng cột (mặt trên, mặt dưới)
                 Duong("KC-KEO", -300, zTop, L + 300, zTop);
@@ -125,7 +129,7 @@ namespace NhaXuong.Drawing.BanVe.KetCau
                     foreach (var c in cots.Where(c => c.Cot.X >= xt.S0 - 1 && c.Cot.X <= xt.S1 + 1))
                         foreach (var dz in new[] { 0.3, 0.7 }) BuLongMat(c.Cot.X, xt.Z + KC.XaGoTuong.H * dz, 12);
                 // Trục, kích thước, cao độ
-                double vTruc = KC.ZMatMong - 700;
+                double vTruc = VTruc;
                 var ngang = Luoi.TrucNgang.ToList();
                 foreach (var t in ngang) DauTruc(t.ToaDo, vTruc - 2.5 * _c.DauTruc.BanKinh * hh.TyLe, t.Ten, zTop + 300);
                 KichThuoc(true, ngang.Where(t => !t.LaTrucPhu).Select(t => t.ToaDo).ToList(), vTruc);
@@ -173,12 +177,12 @@ namespace NhaXuong.Drawing.BanVe.KetCau
             double B = RongNha;
             var cotHoi = KC.Cot.Where(c => c.Cot.Loai == LoaiCot.Hoi && c.Cot.TrucNgang == truc).OrderBy(c => c.Cot.Y).ToList();
             var cotKhung = KC.Cot.Where(c => c.Cot.TrucNgang == truc && c.Cot.Loai != LoaiCot.Hoi).OrderBy(c => c.Cot.Y).ToList();
-            var h = new Hinh { Ten = $"MẶT ĐỨNG KHUNG ĐẦU HỒI TRỤC {truc} (XÀ GỒ TƯỜNG HỒI)", TyLe = tl, U0 = -1500, U1 = B + 1500, V0 = KC.ZMatMong - 800, V1 = Mai.DinhMai + 800, LeTrai = 30, LePhai = 10, LeDuoi = 22, LeTren = 4 };
+            var h = new Hinh { Ten = $"MẶT ĐỨNG KHUNG ĐẦU HỒI TRỤC {truc} (XÀ GỒ TƯỜNG HỒI)", TyLe = tl, U0 = -1500, U1 = B + 1500, V0 = VTruc - 100, V1 = Mai.DinhMai + 800, LeTrai = 30, LePhai = 10, LeDuoi = 22, LeTren = 4, ChoThat = KhungTai(cotHoi.Concat(cotKhung).First().Cot.X) };
             h.Ve = hh =>
             {
                 Duong("KT-DAT", -1200, 0, B + 1200, 0);
-                foreach (var c in cotKhung) { double a = c.Cot.Y - c.TietDien.H / 2, b = c.Cot.Y + c.TietDien.H / 2; ChuNhat("KC-COT", a, KC.ZMatMong, b, ZDuoi(c.Cot.Y)); }
-                foreach (var c in cotHoi) { double a = c.Cot.Y - c.TietDien.B / 2, b = c.Cot.Y + c.TietDien.B / 2; ChuNhat("KC-COT", a, KC.ZMatMong, b, ZDuoi(c.Cot.Y)); }
+                foreach (var c in cotKhung) { Da("KC-COT", new BienCotKc(c, ZThanCot(c.ChanCot)).Bao(ZDuoi(c.Cot.Y), ZDuoi(c.Cot.Y))); if (c.ChanCot != null) VeChanCot(c.YChan, c.ChanCot, c.TdChan, c.Cot.Loai == LoaiCot.Hoi); }
+                foreach (var c in cotHoi) { double a = c.Cot.Y - c.TietDien.B / 2, b = c.Cot.Y + c.TietDien.B / 2; ChuNhat("KC-COT", a, ZThanCot(c.ChanCot), b, ZDuoi(c.Cot.Y)); if (c.ChanCot != null) VeChanCot(c.Cot.Y, c.ChanCot, c.TietDien, c.Cot.Loai == LoaiCot.Hoi); }
                 var ys = new List<double>();
                 for (double y = 0; y < B; y += 200) ys.Add(y);
                 ys.Add(B); ys.AddRange(Mai.Noc.Where(n => n > 0 && n < B));
@@ -197,7 +201,7 @@ namespace NhaXuong.Drawing.BanVe.KetCau
                     ChuNhat("KC-BANMA", c.Cot.Y - hb - 30, zk - 12, c.Cot.Y + hb + 30, zk);
                     foreach (int g in new[] { -1, 1 }) VeBuLongCanh(c.Cot.Y + g * Math.Min(hb - 10, 45), zk - 6, 0, 1, 12 + KC.Keo.Tf, 16);
                 }
-                double vTruc = KC.ZMatMong - 700;
+                double vTruc = VTruc;
                 var doc = Luoi.TrucDocChinh.ToList();
                 foreach (var t in doc) DauTruc(t.ToaDo, vTruc - 2.5 * _c.DauTruc.BanKinh * hh.TyLe, t.Ten, Mai.DinhMai + 300);
                 var ct = doc.Select(t => t.ToaDo).Concat(cotHoi.Select(c => c.Cot.Y)).ToList();
@@ -253,6 +257,11 @@ namespace NhaXuong.Drawing.BanVe.KetCau
                 $"Thanh chống đỉnh cột {KC.ThanhChong.Ten} liên tục dọc nhà, truyền lực gió đầu hồi về khoang giằng.",
                 $"Xà gồ tường {KC.XaGoTuong.Ten}, khoảng cách ≤ {_m.QuyTacKetCau.XaGo.KhoangCachTuong:0}, hàng đầu trên đỉnh tường xây (nếu có).",
             };
+            foreach (var g in KC.Cot.Where(c => c.ChanCot != null).GroupBy(c => c.Ma).OrderBy(g => g.Key))
+            {
+                var cc = g.First().ChanCot!;
+                dong.Add($"Chân cột {g.Key}: bản đế PL{cc.BanDeDay:0}x{cc.BanDeB:0}x{cc.BanDeH:0}, {cc.SoBuLong} bu lông neo M{cc.DuongKinh:0} chôn {cc.ChieuDaiNeo:0}{(cc.DaTinh ? "" : " (cấu tạo sơ bộ, chưa tính)")}.");
+            }
             if (KC.VatLieuKhung == VatLieuKc.Btct) dong.Add("Khung BTCT: giằng cột thép liên kết vào bản mã chờ chôn sẵn trong cột (đặt khi đổ bê tông cột).");
             ds.Add(BangGhiChu(dong));
             return ds;

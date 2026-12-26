@@ -64,16 +64,23 @@ namespace NhaXuong.Core.QuyTac
             DungVachNgan();
             DungKhuVeSinh();
             DungNhieuTangTruocCua();
+            DungVanPhongTang();
+            DungNhaVanPhong();
+            if (!_dungThu) DungVeSinhTheoNguoi();
+            else foreach (var k in _khuThu) { _kq.KhuVeSinh.Add(k); _khuWc.Add((k.X0, k.Y0, k.X1, k.Y1)); }
             if (vp != null) DungVanPhong(vp);
             DatCuaKhaiBao();
             bool tuDong = _kt.TuDongBoTriCua ?? _kt.Cua.Count == 0;
-            if (tuDong) TuDongBoTriCua();
-            LapCuaSoNhieuTang();
+            if (_ct.LaNhaVanPhong) { if (tuDong) DatCuaNhaVanPhong(); }
+            else { if (tuDong) TuDongBoTriCua(); LapCuaSoNhieuTang(); }
+            ThongGioWc();
             ChieuSangBuongThang();
             DungMai();
             CaoTuongThuHoi();
             DatCuaTroi();
+            if (tuDong) LoiVaoTuTrenCao(); // sau khi có mái: chiều dài bãi đỗ xe chữa cháy theo khối tích
             if (vp != null) DatCuaVanPhong(vp);
+            ApKieuCua();
             ApSuaTayCua();
             GanMaCua();
             KiemTraCua();
@@ -84,6 +91,8 @@ namespace NhaXuong.Core.QuyTac
             BoTriThietBiVeSinh();
             DungCauThang();
             DungThangNhieuTang();
+            BoTriTran();
+            BoTriDenXuongThang();
             DungKyHieu(); // sau cùng: đường cắt chọn theo chỗ thang, cửa cuốn
         }
 
@@ -310,12 +319,13 @@ namespace NhaXuong.Core.QuyTac
                 .OrderBy(w => Math.Abs(w.KhoangCachPhapTuyen(p))).FirstOrDefault();
 
         private CuaDinhVi TaoCua(LoaiCua loai, double rong, double cao, double? bau, TuongDinhVi w, double sTheGioi, int tang, string nguon, bool tuDong,
-            HuongMoCua huongMo = HuongMoCua.VaoTrong, BanLeCua banLe = BanLeCua.Trai, string? vatLieu = null, Diem2? phapTuyen = null)
+            HuongMoCua huongMo = HuongMoCua.VaoTrong, BanLeCua banLe = BanLeCua.Trai, string? vatLieu = null, Diem2? phapTuyen = null, SoCanhCua? canh = null, ChatLieuCua? chatLieu = null)
         {
             var p = w.Ngang ? new Diem2(sTheGioi, w.Dau.Y) : new Diem2(w.Dau.X, sTheGioi);
             double t = w.ThamSo(p);
-            int? soCanh = loai is LoaiCua.CuaDi1Canh or LoaiCua.CuaDi2Canh or LoaiCua.CuaThoatHiem ? _kt.MauCua.CuaDi.SoCanhBlock : null;
-            if (loai == LoaiCua.CuaDi2Canh && !(soCanh is int sc0 ? sc0 >= 2 : CuaDinhVi.LaHaiCanh(loai, rong))) { loai = LoaiCua.CuaDi1Canh; vatLieu = vatLieu?.Replace("2 cánh", "1 cánh"); }
+            int? soCanh = CuaDinhVi.LaMoQuay(loai) ? _kt.MauCua.CuaDi.SoCanhBlock : null;
+            if (soCanh != null || !CuaDinhVi.LaMoQuay(loai)) canh = null; // cửa vẽ theo block thì số cánh theo block
+            if (canh == null && loai == LoaiCua.CuaDi2Canh && !(soCanh is int sc0 ? sc0 >= 2 : CuaDinhVi.LaHaiCanh(loai, rong))) { loai = LoaiCua.CuaDi1Canh; vatLieu = vatLieu?.Replace("2 cánh", "1 cánh"); }
             var c = new CuaDinhVi
             {
                 Loai = loai, Rong = rong, Cao = cao, CaoDoBau = bau ?? _q.CaoDoBau(loai), VatLieu = vatLieu ?? _q.VatLieuCua(loai),
@@ -323,6 +333,10 @@ namespace NhaXuong.Core.QuyTac
                 HuongMo = huongMo, BanLe = banLe, Tang = tang, Nguon = nguon, TuDong = tuDong, SoCanhBlock = soCanh,
             };
             c.ViTri = MoTaViTri(c);
+            if (canh is { } n) c.DatSoCanh(n);
+            if (chatLieu != null && c.MoQuay) c.ChatLieu = chatLieu;
+            if (vatLieu == null || canh != null || c.ChatLieu != null) c.GhiLaiVatLieu();
+            if (canh != null) NhacBeRong(c, nguon);
             _kq.Cua.Add(c);
             return c;
         }

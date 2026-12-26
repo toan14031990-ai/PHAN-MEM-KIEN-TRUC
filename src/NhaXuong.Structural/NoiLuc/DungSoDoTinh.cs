@@ -209,7 +209,9 @@ namespace NhaXuong.Structural.NoiLuc
                         break;
                     case "CuaTroiDung":
                     case "MaiCuaTroi":
-                        var dt = _ch.TietDien.DoCuaTroi;
+                        var ng = _l.M.KetCau.NocGio.FirstOrDefault();
+                        if (ng != null) { p.TietDien = TietDienI(ng.Khung.H, ng.Khung.B, ng.Khung.NguonGoc); break; }
+                        var dt = _l.Mai.CuaTroi.Any(c => c.Loai == LoaiThongGioMai.NocGio) ? _ch.TietDien.TruNocGio : _ch.TietDien.DoCuaTroi;
                         p.TietDien = TietDienI(dt.H, dt.B, dt.Nguon);
                         break;
                     case "DamSan":
@@ -363,7 +365,7 @@ namespace NhaXuong.Structural.NoiLuc
                     }
                 }
             if (kq.PhanTu.Any(p => p.Loai == "DamSanXuong"))
-                sd.GiaThiet.Add($"Xưởng nhiều tầng: dầm sàn chính {_l.M.KetCau.DamChinhSan.Ten} tại tim dầm mỗi tầng, {(_l.M.KetCau.DamSanCung ? "liên kết cứng với cột (khung nhiều tầng chịu tải ngang)" : "gác khớp lên cột")}; tải sàn truyền qua dầm phụ quy về phân bố đều trên dầm chính (bề rộng nhận tải = bước khung).");
+                sd.GiaThiet.Add($"{_l.M.CongTrinh.ChuTheoNha("Xưởng nhiều tầng")}: dầm sàn chính {_l.M.KetCau.DamChinhSan.Ten} tại tim dầm mỗi tầng, {(_l.M.KetCau.DamSanCung ? "liên kết cứng với cột (khung nhiều tầng chịu tải ngang)" : "gác khớp lên cột")}; tải sàn truyền qua dầm phụ quy về phân bố đều trên dầm chính (bề rộng nhận tải = bước khung).");
 
             // 6. Gối tựa và khớp
             double zNen = kk != null ? Math.Max(0, Kc!.ZMatMong / 1000) : 0;
@@ -392,11 +394,12 @@ namespace NhaXuong.Structural.NoiLuc
                 if (LaKhop(lk.ChanDoCuaTroi) && p.Thanh.Count > 0) sd.Thanh[p.Thanh.First()].KhopDau = true;
             sd.GiaThiet.Add($"Liên kết ({KhoaLienKet}): chân cột khung {(LaKhop(chanCot) ? "khớp" : "ngàm")}{(CoCauTruc ? " (nhà có cầu trục)" : "")}, kèo – cột biên {(LaKhop(keoCot) ? "khớp" : "cứng")}, đỉnh cột giữa {(LaKhop(dinhGiua) ? "khớp" : "cứng")}, chân đố cửa trời {(LaKhop(lk.ChanDoCuaTroi) ? "khớp" : "cứng")}. {lk.Nguon}");
             if (_kb.ChanCot != null || _kb.KeoCot != null || _kb.DinhCotGiua != null || _kb.DamSanCotKhung != null) sd.GiaThiet.Add("Có liên kết người dùng khai báo trong mục \"noiLuc\" của tệp mô hình.");
-            if (kk == null) sd.GiaThiet.Add("Cột tính từ ±0.000 (mặt móng lấy tại cốt nền, như bảng tải mốc 4); kèo theo đường mặt trên kèo; vai cột và tim ray không tạo nút lệch tâm – độ lệch tâm đã quy thành mô men tập trung trong bảng tải.");
+            if (kk == null) sd.GiaThiet.Add("Cột tính từ ±0.000 (mặt móng lấy tại cốt nền, như bảng tải trọng); kèo theo đường mặt trên kèo; vai cột và tim ray không tạo nút lệch tâm – độ lệch tâm đã quy thành mô men tập trung trong bảng tải.");
 
             // 7. Tải các trường hợp
             foreach (var th in _l.Kq.TruongHop) sd.LayTruongHop(th.Ma).Ten = th.Ten;
             foreach (var t in kn.K.Tai) DatTai(kq, t);
+            if (kk != null) DoiTimCotVat(kq, kk);
 
             // 8. Tổ hợp
             foreach (var th in _l.Kq.ToHop)

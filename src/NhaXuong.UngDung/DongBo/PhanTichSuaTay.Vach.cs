@@ -89,6 +89,16 @@ namespace NhaXuong.UngDung.DongBo
             return kq;
         }
 
+        /// <summary>Tường phần mềm tự bố trí (tường bao, buồng thang…) đi theo trục vừa dời: không phải vách vẽ thêm.</summary>
+        private bool LaTuongTheoTruc(Manh x, int tang)
+        {
+            if (_theoTruc.Value is not { } t) return false;
+            double gt = x.Ngang ? t.Goc.Y : t.Goc.X, gd = x.Ngang ? t.Goc.X : t.Goc.Y;
+            var phu = t.M.KienTruc.Tuong.Where(w => w.CoTang(tang) && w.Ngang == x.Ngang && Math.Abs(w.Day - x.Day) <= 3 && Math.Abs((w.Ngang ? w.Dau.Y : w.Dau.X) + gt - x.Tim) <= 3)
+                .Select(w => x with { A = (w.Ngang ? Math.Min(w.Dau.X, w.Cuoi.X) : Math.Min(w.Dau.Y, w.Cuoi.Y)) + gd, B = (w.Ngang ? Math.Max(w.Dau.X, w.Cuoi.X) : Math.Max(w.Dau.Y, w.Cuoi.Y)) + gd });
+            return Tru(x.A, x.B, phu).Sum(k => k.B - k.A) <= x.Day + 3;
+        }
+
         private void RutVach()
         {
             var viec = new List<(ViecVach V, string MoTa, HinhDaKhop H)>();
@@ -154,20 +164,21 @@ namespace NhaXuong.UngDung.DongBo
                         // Cả vách không còn ở chỗ cũ: tìm vách mới song song, dài gần bằng.
                         var x = moi.Where(q => !dungMoi.Contains(q) && q.Ngang == p.Ngang && Math.Abs(q.Day - p.Day) <= 3 && Math.Abs(q.Dai - p.Dai) <= 0.5 * p.Dai && q.Lop.Equals(p.Lop, StringComparison.OrdinalIgnoreCase))
                             .OrderBy(q => Math.Abs(q.Tim - p.Tim) + Math.Abs(q.A - p.A) + Math.Abs(q.B - p.B)).FirstOrDefault();
-                        if (x == null) { viec.Add((new ViecVach { ChiSo = i }, $"Bỏ vách {p.W.Ma}", h)); continue; }
+                        if (x == null) { viec.Add((new ViecVach { ChiSo = i, Goc = p.W }, $"Bỏ vách {p.W.Ma}", h)); continue; }
                         dungMoi.Add(x); foreach (var n in x.Net) _daHieu.Add(n);
                         var d = p.Ngang ? (x.A - p.A, x.Tim - p.Tim) : (x.Tim - p.Tim, x.A - p.A);
-                        viec.Add((new ViecVach { ChiSo = i, Moi = Vach(x, goc) }, $"Vách {p.W.Ma} dời {MoTaDoi(d.Item1, d.Item2)}, dài {Mm(x.Dai)}", h));
+                        viec.Add((new ViecVach { ChiSo = i, Moi = Vach(x, goc), Goc = p.W, DoiTim = x.Tim - p.Tim, DoiA = x.A - p.A, DoiB = x.B - p.B }, $"Vách {p.W.Ma} dời {MoTaDoi(d.Item1, d.Item2)}, dài {Mm(x.Dai)}", h));
                         continue;
                     }
                     if (m.Any(k2 => k2.A > p.A + 60 && k2.B < p.B - 60)) { _chuaHieuSan.Add(new NetChuaHieu { Hinh = h.Ten, Lop = p.Lop, X = Tron((p.Ngang ? m[0].A : p.Tim) + h.Doi.X), Y = Tron((p.Ngang ? p.Tim : m[0].A) + h.Doi.Y), MoTa = $"vách {p.W.Ma} bị cắt hở ở giữa mà không có cửa; muốn có lỗ thì chèn block cửa vào" }); continue; }
                     foreach (var k2 in m) { if (k2.A <= p.A + 60) a = k2.B; else b = k2.A; }
                     foreach (var x in noiThem) { dungMoi.Add(x); foreach (var n in x.Net) _daHieu.Add(n); a = Math.Min(a, x.A); b = Math.Max(b, x.B); }
                     moTa = $"Vách {p.W.Ma} dài {Mm(p.Dai)} thành {Mm(b - a)}";
-                    viec.Add((new ViecVach { ChiSo = i, Moi = Vach(p with { A = a, B = b }, goc) }, moTa, h));
+                    viec.Add((new ViecVach { ChiSo = i, Moi = Vach(p with { A = a, B = b }, goc), Goc = p.W, DoiA = a - p.A, DoiB = b - p.B }, moTa, h));
                 }
                 foreach (var x in moi.Where(x => !dungMoi.Contains(x) && x.Dai >= Math.Max(300, 2 * x.Day)))
                 {
+                    if (LaTuongTheoTruc(x, h.Hinh.Tang)) continue;
                     foreach (var n in x.Net) _daHieu.Add(n);
                     if (VatLieuTheoLop(x.Lop) == null) { GhiChuaHieu(h, x.Net[0], "vách kính: phần mềm chưa có loại vách này"); continue; }
                     var v = Vach(x, null);

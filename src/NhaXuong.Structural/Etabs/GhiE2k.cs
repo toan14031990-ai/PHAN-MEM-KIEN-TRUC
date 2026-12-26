@@ -5,6 +5,7 @@ using System.IO;
 using System.Linq;
 using System.Text;
 using NhaXuong.Core.KetCau;
+using NhaXuong.Core;
 
 namespace NhaXuong.Structural.Etabs
 {
@@ -94,9 +95,9 @@ namespace NhaXuong.Structural.Etabs
 
             using var w = new StreamWriter(duong, false, new UTF8Encoding(false)) { NewLine = "\r\n" };
             string ngayGhi = ngay ?? DateTime.Now.ToString("dd/MM/yyyy HH:mm", Iv);
-            w.WriteLine($"$ File {Path.GetFileName(duong)} saved {ngayGhi} by NhaXuong (nhaxuong etabs)");
+            w.WriteLine($"$ File {Path.GetFileName(duong)} saved {ngayGhi} by {TenPhanMem.Ten} (nhaxuong etabs)");
             w.WriteLine("$ Mo hinh ket cau sinh tu MO HINH CONG TRINH trung tam - cung so do tinh voi bo giai noi luc (moc 6) va tiet dien da chon (moc 7).");
-            w.WriteLine("$ THIET KE SO BO - KY SU CO CHUNG CHI KIEM TRA VA KY. Tai trong la gia tri TIEU CHUAN; he so gamma_f x psi nam trong to hop.");
+            w.WriteLine("$ TINH THEO THONG SO DA NHAP - KY SU CO CHUNG CHI KIEM TRA VA KY. Tai trong la gia tri TIEU CHUAN; he so gamma_f x psi nam trong to hop.");
             w.WriteLine($"$ Pham vi: {(m.PhamVi == PhamViEtabs.KhongGian ? "KHONG GIAN (khung ngang + cau kien doc nha)" : "KHUNG PHANG (chi khung ngang, giu UX RY RZ moi nut) - de doi chieu")}");
             w.WriteLine();
             w.WriteLine("$ PROGRAM INFORMATION");
@@ -105,7 +106,7 @@ namespace NhaXuong.Structural.Etabs
             w.WriteLine("$ CONTROLS");
             w.WriteLine("  UNITS  \"KN\"  \"M\"  \"C\"  ");
             w.WriteLine($"  TITLE1  \"{DungMoHinhEtabs.BoDau(m.Ten)}\"  ");
-            w.WriteLine($"  TITLE2  \"NhaXuong - {(m.PhamVi == PhamViEtabs.KhongGian ? "khong gian" : "khung phang")} - thiet ke so bo, ky su kiem tra va ky\"  ");
+            w.WriteLine($"  TITLE2  \"{TenPhanMem.Ten} - {(m.PhamVi == PhamViEtabs.KhongGian ? "khong gian" : "khung phang")} - tinh theo thong so da nhap, ky su kiem tra va ky\"  ");
             w.WriteLine("  PREFERENCE  MERGETOL 0.0001");
             w.WriteLine();
 
@@ -149,6 +150,7 @@ namespace NhaXuong.Structural.Etabs
                     _ => $"SHAPE \"Circle\"  D {S(Math.Sqrt(4 * t.A / Math.PI))}",
                 };
                 w.WriteLine($"  FRAMESECTION  {Q(t.Ten)}  MATERIAL {Q(t.VatLieu)}  {hd}");
+                if (t.HeSoCanNong is { } hs) w.WriteLine($"  FRAMESECTION  {Q(t.Ten)}  AMOD {S(hs.A)}  I2MOD {S(hs.I22)}  I3MOD {S(hs.I33)}");
             }
             tk.TietDien = m.TietDien.Count;
             w.WriteLine();

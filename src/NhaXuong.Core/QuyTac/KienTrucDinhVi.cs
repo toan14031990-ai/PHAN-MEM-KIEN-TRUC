@@ -29,6 +29,8 @@ namespace NhaXuong.Core.QuyTac
     {
         public string Ma { get; set; } = "";
         public LoaiTuong Loai { get; set; }
+        /// <summary>Vách bao hộp kỹ thuật nằm trong lòng một phòng, không phải biên phòng.</summary>
+        public bool LaHopKyThuat { get; set; }
         /// <summary>Trục gắn với tường (mặt nhà, trục vách); rỗng nếu tường theo toạ độ.</summary>
         public string Truc { get; set; } = "";
         public Diem2 Dau { get; set; }
@@ -127,7 +129,46 @@ namespace NhaXuong.Core.QuyTac
         public string ChiuLua { get; set; } = "";
         /// <summary>Số cánh theo block người dùng chọn; trống thì theo bề rộng.</summary>
         public int? SoCanhBlock { get; set; }
-        public bool HaiCanh => SoCanhBlock is int s ? s >= 2 : LaHaiCanh(Loai, Rong);
+        /// <summary>Số cánh người dùng chọn; trống thì theo bề rộng.</summary>
+        public SoCanhCua? SoCanh { get; set; }
+        public bool HaiCanh => SoCanhBlock is int s ? s >= 2 : SoCanh is { } sc ? sc == SoCanhCua.HaiCanh : LaHaiCanh(Loai, Rong);
+        /// <summary>Vật liệu cánh người dùng chọn; trống thì <see cref="VatLieu"/> là câu mặc định hoặc câu tự ghi.</summary>
+        public ChatLieuCua? ChatLieu { get; set; }
+        /// <summary>Khoá ổn định của cửa đi tự bố trí, để giữ kiểu người dùng chọn khi đổi kích thước nhà; trống với cửa khai báo, cửa sửa tay.</summary>
+        public string Khoa { get; set; } = "";
+        /// <summary>Cửa đi cánh mở quay (chọn được số cánh, vật liệu, chiều mở).</summary>
+        public bool MoQuay => LaMoQuay(Loai);
+        public static bool LaMoQuay(LoaiCua l) => l is LoaiCua.CuaDi1Canh or LoaiCua.CuaDi2Canh or LoaiCua.CuaThoatHiem;
+        /// <summary>Cửa sổ làm lối vào từ trên cao cho chữa cháy (QCVN 06:2022/BXD, 6.3): dán tam giác đỏ mặt ngoài, biển chữ mặt trong.</summary>
+        public bool LaLoiVaoTrenCao => LoiVaoTrenCao.LaVatLieu(VatLieu);
+        /// <summary>Cửa buồng thang thoát nạn: phải là cửa ngăn cháy.</summary>
+        public bool PhaiChongChay => GanBuongThang;
+
+        public static string TenChatLieu(ChatLieuCua v) => v switch
+        {
+            ChatLieuCua.NhomKinh => "nhôm kính", ChatLieuCua.KinhCuongLuc => "kính cường lực 12 mm khung nhôm", ChatLieuCua.Thep => "thép sơn tĩnh điện",
+            ChatLieuCua.ThepChongChay => "thép chống cháy EI 60", ChatLieuCua.Go => "gỗ công nghiệp", _ => "nhựa lõi thép uPVC",
+        };
+
+        public void DatSoCanh(SoCanhCua s)
+        {
+            if (!MoQuay) return;
+            SoCanh = s;
+            if (Loai != LoaiCua.CuaThoatHiem) Loai = s == SoCanhCua.HaiCanh ? LoaiCua.CuaDi2Canh : LoaiCua.CuaDi1Canh;
+        }
+
+        /// <summary>Viết lại câu vật liệu theo vật liệu đã chọn; chưa chọn thì chỉ sửa số cánh, chiều mở trong câu đang có cho khớp cửa.</summary>
+        public void GhiLaiVatLieu()
+        {
+            if (!MoQuay) return;
+            string canh = HaiCanh ? "2 cánh" : "1 cánh", mo = HuongMo == HuongMoCua.RaNgoai ? "mở ra ngoài" : "mở vào trong";
+            if (ChatLieu is { } v)
+            {
+                VatLieu = Loai == LoaiCua.CuaThoatHiem ? $"Cửa {TenChatLieu(v)} thoát hiểm, tay đẩy, {mo}" : $"Cửa đi {TenChatLieu(v)}, {canh} mở quay";
+                if (v == ChatLieuCua.ThepChongChay && ChiuLua == "") ChiuLua = QuyTacNhieuTang.ChiuLuaCuaThang;
+            }
+            else VatLieu = VatLieu.Replace(HaiCanh ? "1 cánh" : "2 cánh", canh).Replace("mở ra ngoài", mo).Replace("mở vào trong", mo);
+        }
 
         /// <summary>Cửa có bậu dưới mặt phẳng cắt thì cắt qua tường (tường ngắt, vẽ nét liền); cao hơn thì vẽ nét đứt.</summary>
         public bool CatTuong(double caoMatPhangCat) => Loai != LoaiCua.CuaTroi && CaoDoBau < caoMatPhangCat;
@@ -135,6 +176,8 @@ namespace NhaXuong.Core.QuyTac
         /// <summary>Cửa, cửa sổ thuộc buồng thang thoát nạn: dời theo buồng thang, không dời riêng.</summary>
         public bool GanBuongThang => Nguon.EndsWith("buồng thang)", StringComparison.Ordinal);
         public bool LaCuaXe => Loai is LoaiCua.CuaCuon or LoaiCua.CuaTruot;
+        /// <summary>Cửa đi hoặc ô kính thuộc cụm cửa kính lối vào ở mặt tiền.</summary>
+        public bool LaLoiVao { get; set; }
         /// <summary>Bề rộng nhỏ nhất của cửa đi mở quay hai cánh; hẹp hơn thì một cánh.</summary>
         public const double RongHaiCanh = 1600;
         /// <summary>Cửa đi mở quay có hai cánh hay không – dùng chung cho mặt bằng, mặt đứng, mặt cắt, thống kê.</summary>
@@ -149,6 +192,8 @@ namespace NhaXuong.Core.QuyTac
 
     public sealed class PhongDinhVi
     {
+        /// <summary>Phòng vệ sinh tính theo số người: số thiết bị phải đặt; null thì số thiết bị theo cỡ phòng.</summary>
+        public ThietBiPhongWc? ThietBiWc { get; set; }
         public string Ten { get; set; } = "";
         public int Tang { get; set; } = 1;
         public double X0 { get; set; }
@@ -266,12 +311,25 @@ namespace NhaXuong.Core.QuyTac
         public string Phong { get; set; } = "";
     }
 
+    /// <summary>Bàn lễ tân ở sảnh: <see cref="Goc"/> giữa mép phía nhân viên, <see cref="Huong"/> về phía khách.</summary>
+    public sealed class BanLeTanDinhVi
+    {
+        public const double Sau = 700, Cao = 1100, CaoMatLamViec = 750, SauQuayCao = 200;
+        public int Tang { get; set; } = 1;
+        public Diem2 Goc { get; set; }
+        public Diem2 Huong { get; set; } = new(-1, 0);
+        public double Dai { get; set; }
+        public string Phong { get; set; } = "";
+    }
+
     /// <summary>Vách ngăn compact buồng vệ sinh (đoạn thẳng, dày 12 mm).</summary>
     public sealed class VachVsDinhVi
     {
         public int Tang { get; set; } = 1;
         public Diem2 Dau { get; set; }
         public Diem2 Cuoi { get; set; }
+        /// <summary>Vách chắn bên tiểu nam (không phải vách buồng xí).</summary>
+        public bool ChanTieu { get; set; }
     }
 
     /// <summary>Cửa buồng vệ sinh trên vách compact: bản lề tại <see cref="BanLe"/>, cánh đóng nằm theo <see cref="Doc"/>, mở vào phía <see cref="MoVao"/>.</summary>
@@ -284,12 +342,46 @@ namespace NhaXuong.Core.QuyTac
         public double Rong { get; set; } = 600;
     }
 
+    /// <summary>Số thiết bị phải có trong một phòng vệ sinh; <see cref="XUot"/>: hoành độ vách chung nam – nữ (cửa phòng ở phía bên kia).</summary>
+    public sealed record ThietBiPhongWc(int Xi, int Tieu, int Voi, double XUot)
+    {
+        public MauVeSinh Mau { get; init; }
+        /// <summary>Khoang rửa tay chung: số lavabo ở bên trái lối vào (phần còn lại ở bên phải).</summary>
+        public int VoiTrai { get; init; }
+        /// <summary>Khoang rửa tay chung trước hai phòng: chỉ có lavabo.</summary>
+        public bool LaKhoangRuaTay => Xi == 0;
+        /// <summary>Hộp kỹ thuật (cấp thoát nước) xây trong phòng, kể cả vách bao, m²; diện tích phòng không tính phần này.</summary>
+        public double DienTichHopKt { get; init; }
+    }
+
+    /// <summary>Một khu vệ sinh tính theo số người, giống nhau ở mọi tầng. Hộp lấy theo mặt ngoài vách và trục tường bao.</summary>
+    public sealed record KhuVeSinhDinhVi(int Thu, string Truc, double X0, double Y0, double X1, double Y1);
+
     public sealed class MoHinhKienTruc
     {
+        /// <summary>Các khu vệ sinh tính theo số người (kienTruc.veSinhTheoNguoi).</summary>
+        public List<KhuVeSinhDinhVi> KhuVeSinh { get; set; } = new();
         /// <summary>Thiết bị vệ sinh, vách compact và cửa buồng trong các phòng WC.</summary>
         public List<ThietBiVsDinhVi> ThietBiVs { get; set; } = new();
         public List<VachVsDinhVi> VachVs { get; set; } = new();
+        public List<BanLeTanDinhVi> BanLeTan { get; set; } = new();
         public List<CuaBuongDinhVi> CuaBuong { get; set; } = new();
+        /// <summary>Trần treo và đèn từng phòng (kienTruc.tran); rỗng = không làm trần.</summary>
+        public List<TranDinhVi> Tran { get; set; } = new();
+        /// <summary>Đèn khu sản xuất, buồng thang.</summary>
+        public List<KhuDenDinhVi> KhuDen { get; set; } = new();
+        /// <summary>Mọi bộ đèn của nhà, mã đánh theo tầng: DEN/T1/1, DEN/T1/2…</summary>
+        public IEnumerable<BoDen> CacDen()
+        {
+            var dem = new Dictionary<int, int>();
+            string Ma(int tang) => $"DEN/T{tang}/{dem[tang] = (dem.TryGetValue(tang, out int n) ? n : 0) + 1}";
+            foreach (var t in Tran)
+                if (t.MauDen != null)
+                    foreach (var d in t.Den) yield return new BoDen(Ma(t.Tang), t.MauDen, t.Phong.Ten, t.Tang, d.X, d.Y, t.Z, d.RongX, d.RongY, false);
+            foreach (var k in KhuDen)
+                if (k.MauDen != null)
+                    foreach (var d in k.Den) yield return new BoDen(Ma(k.Tang), k.MauDen, k.Ten, k.Tang, d.X, d.Y, d.Z, k.MauDen.Rong, k.MauDen.Dai, d.GanTuong);
+        }
         public List<TuongDinhVi> Tuong { get; set; } = new();
         public List<CuaDinhVi> Cua { get; set; } = new();
         public List<PhongDinhVi> Phong { get; set; } = new();
@@ -297,6 +389,20 @@ namespace NhaXuong.Core.QuyTac
         public List<ThangDinhVi> OThang { get; set; } = new();
         /// <summary>Tam cấp trước cửa chính văn phòng.</summary>
         public List<TamCapDinhVi> TamCap { get; set; } = new();
+        /// <summary>Cả cụm cửa kính lối vào coi như một ô cửa lớn (cửa đi, ô kính hai bên, ô kính trên); null = không có.</summary>
+        public CuaDinhVi? GopLoiVao()
+        {
+            var ds = Cua.Where(c => c.LaLoiVao).ToList();
+            if (ds.FirstOrDefault(c => c.LaCuaDi) is not { } ch) return null;
+            // Lối vào có thể gồm hai bộ cửa cạnh nhau: tim cụm ở giữa các cửa đi.
+            double lech = ds.Where(c => c.LaCuaDi).Average(c => (c.Tam - ch.Tam).Nhan(ch.Huong)); var tam = ch.Tam + ch.Huong * lech;
+            double nua = ds.Max(c => Math.Abs((c.Tam - tam).Nhan(ch.Huong)) + c.Rong / 2);
+            return new CuaDinhVi
+            {
+                Ma = ch.Ma, Loai = ch.Loai, Rong = 2 * nua, Cao = ds.Max(c => c.CaoDoBau + c.Cao), VatLieu = ch.VatLieu, Tuong = ch.Tuong, T = ch.T + lech, Tam = tam, Huong = ch.Huong,
+                PhapTuyenTrong = ch.PhapTuyenTrong, Day = ch.Day, Tang = ch.Tang, TuDong = ch.TuDong, Nguon = ch.Nguon, ViTri = ch.ViTri, LaLoiVao = true,
+            };
+        }
         /// <summary>Ô thang thứ nhất (giữ cho mã cũ).</summary>
         public ThangDinhVi? Thang => OThang.Count > 0 ? OThang[0] : null;
         /// <summary>Cầu thang đã chia bậc và kiểm tra (mốc 4); thang văn phòng nhiều tầng có một mục cho mỗi đợt tầng, cùng mã.</summary>

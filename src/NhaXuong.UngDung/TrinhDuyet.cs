@@ -34,6 +34,34 @@ namespace NhaXuong.UngDung
             Process.Start(new ProcessStartInfo(diaChi) { UseShellExecute = true })?.Dispose();
         }
 
+        /// <summary>Mở tệp Excel vừa ghi bằng chương trình bảng tính của máy. Chỉ nhận tệp .xlsx có trên đĩa, nên không mở được trang web qua đường này.</summary>
+        public static void MoTepExcel(string tep)
+        {
+            var p = Path.GetFullPath(tep);
+            if (!string.Equals(Path.GetExtension(p), ".xlsx", StringComparison.OrdinalIgnoreCase) || !File.Exists(p))
+                throw new ArgumentException("Không phải tệp Excel có trên máy.", nameof(tep));
+            Process.Start(new ProcessStartInfo(p) { UseShellExecute = true })?.Dispose();
+        }
+
+        /// <summary>Mở tệp tiến độ .xml bằng Microsoft Project. Không mở theo loại tệp, vì .xml thường gắn với trình duyệt.</summary>
+        /// <returns>false khi máy không có Microsoft Project.</returns>
+        public static bool MoBangProject(string tep)
+        {
+            var p = Path.GetFullPath(tep);
+            if (!string.Equals(Path.GetExtension(p), ".xml", StringComparison.OrdinalIgnoreCase) || !File.Exists(p))
+                throw new ArgumentException("Không phải tệp tiến độ có trên máy.", nameof(tep));
+            try { Process.Start(new ProcessStartInfo("winproj.exe", "\"" + p + "\"") { UseShellExecute = true })?.Dispose(); return true; }
+            catch (System.ComponentModel.Win32Exception) { return false; }
+        }
+
+        /// <summary>Mở thư mục chứa tệp vừa ghi và chọn sẵn tệp đó, để người dùng tự mở bằng Word hoặc trình đọc PDF quen dùng.</summary>
+        public static void MoThuMucChua(string tep)
+        {
+            var p = Path.GetFullPath(tep);
+            if (!File.Exists(p)) throw new ArgumentException("Không có tệp này trên máy.", nameof(tep));
+            Process.Start(new ProcessStartInfo("explorer.exe", "/select,\"" + p + "\"") { UseShellExecute = false })?.Dispose();
+        }
+
         internal static string ThamSo(string diaChi)
         {
             KiemDiaChi(diaChi);

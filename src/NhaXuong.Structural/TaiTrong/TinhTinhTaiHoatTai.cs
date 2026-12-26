@@ -58,7 +58,7 @@ namespace NhaXuong.Structural.TaiTrong
             if (mai.CachNhiet.Loai != LoaiCachNhiet.Khong && c.CachNhiet.TryGetValue(mai.CachNhiet.Loai.ToString(), out var cn))
                 ds.Add(new LopTai($"Cách nhiệt {mai.CachNhiet.Loai} dày {So(mai.CachNhiet.Day)} mm", cn.GiaTri * mai.CachNhiet.Day / 1000 * 0.00981, "NhaMay", $"{So(cn.GiaTri)} kg/m³ × {So(mai.CachNhiet.Day / 1000)} m × 0,00981"));
             if (mai.Luoi) ds.Add(new LopTai("Lưới thép đỡ cách nhiệt", c.LuoiThep.GiaTri, "NhaMay", c.LuoiThep.Nguon));
-            ds.Add(new LopTai("Xà gồ mái + giằng mái (sơ bộ)", c.XaGoVaGiangMai.GiaTri, "Thep", c.XaGoVaGiangMai.Nguon));
+            ds.Add(new LopTai("Xà gồ mái + giằng mái", c.XaGoVaGiangMai.GiaTri, "Thep", c.XaGoVaGiangMai.Nguon));
             if (l.Kb.TinhTaiMaiThem is double them && them > 0)
                 ds.Add(new LopTai("Tải treo / thiết bị trên mái (khai báo)", them, "NhaMay", "taiTrong.tinhTaiMaiThem"));
             return ds;
@@ -101,7 +101,7 @@ namespace NhaXuong.Structural.TaiTrong
                 gKeo = kc.KeoB * kc.KeoH / 1e6 * c.TrongLuongRieng["Btct"].GiaTri;
                 dgKeo = $"{kc.KeoB:0}×{kc.KeoH:0} × 25 ({kc.NguonKeo})";
             }
-            _bang.Them("Kèo / dầm mái", "Trọng lượng bản thân (sơ bộ)", dgKeo, R(gKeo), "kN/m", nhomKc, Gamma(nhomKc), new CongThuc("=D{r}*G{r}", R(gKeo * Gamma(nhomKc))));
+            _bang.Them("Kèo / dầm mái", "Trọng lượng bản thân", dgKeo, R(gKeo), "kN/m", nhomKc, Gamma(nhomKc), new CongThuc("=D{r}*G{r}", R(gKeo * Gamma(nhomKc))));
 
             var gCot = new Dictionary<(double, double), (double G, string Dg)>();
             (double G, string Dg) TlCot(CotKhung ck)
@@ -110,7 +110,7 @@ namespace NhaXuong.Structural.TaiTrong
                 if (l.LaThep) { var (a, dg) = DienTichI(l, ck.H, ck.B); v = (a * c.TrongLuongRieng["Thep"].GiaTri * c.TietDienI.HeSoCauTao, dg); }
                 else v = (ck.B * ck.H / 1e6 * c.TrongLuongRieng["Btct"].GiaTri, $"{ck.B:0}×{ck.H:0} × 25");
                 gCot[(ck.H, ck.B)] = v;
-                _bang.Them("Cột khung", $"Trọng lượng bản thân cột {ck.B:0}×{ck.H:0} (sơ bộ)", v.Dg + " – " + kc.NguonCot, R(v.G), "kN/m", nhomKc, Gamma(nhomKc), new CongThuc("=D{r}*G{r}", R(v.G * Gamma(nhomKc))));
+                _bang.Them("Cột khung", $"Trọng lượng bản thân cột {ck.B:0}×{ck.H:0}", v.Dg + " – " + kc.NguonCot, R(v.G), "kN/m", nhomKc, Gamma(nhomKc), new CongThuc("=D{r}*G{r}", R(v.G * Gamma(nhomKc))));
                 return v;
             }
 
@@ -134,13 +134,13 @@ namespace NhaXuong.Structural.TaiTrong
                     // bản thân kèo (chỉ trong phạm vi giữa hai cột biên)
                     double y0 = k.Cot.First().Y, y1 = k.Cot.Last().Y;
                     double a2 = Math.Max(M_(mat.Y0), y0), b2 = Math.Min(M_(mat.Y1), y1);
-                    if (b2 > a2) k.PhanBo(MaTinhTai(nhomKc), ma, HuongTai.Dung, a2, b2, gKeo / cosA, "Bản thân kèo (sơ bộ) / cos α; bỏ qua nách khung");
+                    if (b2 > a2) k.PhanBo(MaTinhTai(nhomKc), ma, HuongTai.Dung, a2, b2, gKeo / cosA, "Bản thân kèo / cos α; bỏ qua nách khung");
                 }
                 foreach (var (so, ct) in k.CuaTroi)
                 {
                     double cao = M_(ct.ZDiem - ct.ZChan);
                     foreach (var p in new[] { $"CTD{so}-T", $"CTD{so}-P" })
-                        k.PhanBo(MaTinhTai("NhaMay"), p, HuongTai.Dung, M_(ct.ZChan), M_(ct.ZDiem), lopCt.G * w, $"Lá chớp tôn cửa trời {So(lopCt.G)} × {So(w)} m (cao {So(cao)} m)");
+                        k.PhanBo(MaTinhTai("NhaMay"), p, HuongTai.Dung, k.K.Tim(p)!.Z0, k.K.Tim(p)!.Z1, lopCt.G * w, $"{(ct.Loai == LoaiThongGioMai.NocGio ? "Diềm tôn nóc gió" : "Lá chớp tôn cửa trời")} {So(lopCt.G)} × {So(w)} m (cao {So(cao)} m)");
                     var ptT = k.K.Tim($"CTM{so}-T")!;
                     double cosCt = Math.Abs(ptT.Y1 - ptT.Y0) / Math.Sqrt(Math.Pow(ptT.Y1 - ptT.Y0, 2) + Math.Pow(ptT.Z1 - ptT.Z0, 2));
                     foreach (var g in lopMai.GroupBy(x => x.Nhom))
@@ -157,7 +157,9 @@ namespace NhaXuong.Structural.TaiTrong
                 {
                     var pt = k.K.Tim(ck.Ma)!;
                     var (gc, _) = TlCot(ck);
-                    k.PhanBo(MaTinhTai(nhomKc), ck.Ma, HuongTai.Dung, 0, pt.Z1, gc, "Bản thân cột (sơ bộ)");
+                    if (ck.BienTrai || ck.BienPhai)
+                        if (l.M.KetCau.Cot.FirstOrDefault(x => x.TietDienChan != null) is { } vat) gc *= vat.KgM / vat.TietDien.KgM;   // cột vát: khối lượng trung bình
+                    k.PhanBo(MaTinhTai(nhomKc), ck.Ma, HuongTai.Dung, 0, pt.Z1, gc, "Bản thân cột");
                 }
                 TuongTreo(k);
                 DamCauTruc(k, Giao(k.K.XTrai, k.K.XPhai, xDau, xCuoi));
@@ -209,6 +211,13 @@ namespace NhaXuong.Structural.TaiTrong
                 if (w <= 0) continue;
                 if (tam != null) k.PhanBo(MaTinhTai(tam.Nhom), ck.Ma, HuongTai.Dung, z0, z1, tam.G * w, $"Tường {tam.Ten} {So(tam.G)} × {So(w)} m, từ đỉnh tường xây +{So(z0)}");
                 k.PhanBo(MaTinhTai("Thep"), ck.Ma, HuongTai.Dung, z0, z1, l.Ch.TinhTai.XaGoTuong.GiaTri * w, $"Xà gồ tường {So(l.Ch.TinhTai.XaGoTuong.GiaTri)} × {So(w)} m");
+                if (l.Mai.ChanMai is { } cm)
+                {
+                    // Phần tường cao hơn đỉnh cột đứng trên đầu kèo sát cột biên: lực tập trung ở đỉnh cột.
+                    double h = M_(cm.ZDinh) - z1, thep = (l.M.KetCau.ChanMai?.KgMotMet ?? 0) * 9.81e-3;
+                    if (tam != null) k.TapTrung(MaTinhTai(tam.Nhom), ck.Ma, HuongTai.Dung, z1, tam.G * w * h, $"Tường chắn mái {tam.Ten} {So(tam.G)} × {So(w)} × {So(h)} m");
+                    k.TapTrung(MaTinhTai("Thep"), ck.Ma, HuongTai.Dung, z1, thep * w, $"Trụ, xà gồ tường chắn mái {So(thep)} kN/m × {So(w)} m");
+                }
             }
         }
 
@@ -223,10 +232,10 @@ namespace NhaXuong.Structural.TaiTrong
             {
                 string khoa = $"{t.VatLieu}|{t.Day}|{t.CaoXay}|{t.LoaiTam}|{t.DayTam}";
                 if (!daCo.Add(khoa)) continue;
-                if (t.CaoXay > 0 && t.LaXay)
+                if (t.CaoXay > 0 && t.LaXay && !l.M.CongTrinh.LaNhaVanPhong)
                 {
                     double gam = c.TrongLuongRieng.TryGetValue(t.VatLieu.ToString(), out var v) ? v.GiaTri : 18;
-                    double g = gam * t.Day / 1000 + c.TrongLuongRieng["VuaTrat"].GiaTri * c.DayTratTuong.GiaTri;
+                    double g = TuongTrenDam.GTuong(l, t);
                     double q = g * t.CaoXay / 1000;
                     Dong($"Tường xây trục {t.Truc} (lên dầm móng)", new LopTai($"{t.VatLieu} dày {t.Day:0}, cao {So(M_(t.CaoXay))} m",
                         q, "Xay", $"({So(gam)} × {So(t.Day / 1000)} + {So(c.TrongLuongRieng["VuaTrat"].GiaTri)} × {So(c.DayTratTuong.GiaTri)}) × {So(M_(t.CaoXay))} – truyền xuống dầm móng, không vào khung"), "kN/m");
@@ -234,7 +243,7 @@ namespace NhaXuong.Structural.TaiTrong
                 var tam = TamBaoChe(l, t.LoaiTam, t.DayTam);
                 if (tam != null) Dong($"Tường bao trục {t.Truc} (treo lên cột)", tam);
             }
-            _bang.Them("Tường bao", "Xà gồ tường (sơ bộ)", c.XaGoTuong.Nguon, R(c.XaGoTuong.GiaTri), "kN/m²", "Thep", Gamma("Thep"), new CongThuc("=D{r}*G{r}", R(c.XaGoTuong.GiaTri * Gamma("Thep"))));
+            _bang.Them("Tường bao", "Xà gồ tường", c.XaGoTuong.Nguon, R(c.XaGoTuong.GiaTri), "kN/m²", "Thep", Gamma("Thep"), new CongThuc("=D{r}*G{r}", R(c.XaGoTuong.GiaTri * Gamma("Thep"))));
         }
 
         private void DamCauTruc(KhungNoiBo k, double w)
@@ -245,7 +254,7 @@ namespace NhaXuong.Structural.TaiTrong
             {
                 i++;
                 if (k == l.Khung[0])
-                    _bang.Them($"Dầm cầu trục nhịp {ct.Nhip}", $"Dầm + ray Q = {So(ct.SucNang)} T (sơ bộ)", l.Ch.TinhTai.NguonDamCauTruc, R(NoiSuy(l.Ch.TinhTai.DamCauTruc, ct.SucNang)), "kN/m", "Thep", Gamma("Thep"), new CongThuc("=D{r}*G{r}", R(NoiSuy(l.Ch.TinhTai.DamCauTruc, ct.SucNang) * Gamma("Thep"))));
+                    _bang.Them($"Dầm cầu trục nhịp {ct.Nhip}", $"Dầm + ray Q = {So(ct.SucNang)} T", l.Ch.TinhTai.NguonDamCauTruc, R(NoiSuy(l.Ch.TinhTai.DamCauTruc, ct.SucNang)), "kN/m", "Thep", Gamma("Thep"), new CongThuc("=D{r}*G{r}", R(NoiSuy(l.Ch.TinhTai.DamCauTruc, ct.SucNang) * Gamma("Thep"))));
                 if (w <= 0) continue;
                 // Đường chạy dừng giữa nhà: chỉ phần bề rộng nhận tải nằm trong đường chạy có dầm cầu trục.
                 var dc = Core.QuyTac.DoanChayCauTruc.Tinh(ct, l.M.LuoiTruc, l.M.QuyTacKienTruc.CauTruc);
@@ -319,7 +328,9 @@ namespace NhaXuong.Structural.TaiTrong
             var kc = l.M.KetCau; var c = l.Ch.TinhTai;
             var nt = l.M.CongTrinh.KhoiNha.NhieuTang!;
             var ds = new List<LopTai> { new($"Bản sàn BTCT dày {kc.SanXuongDay:0} mm", kc.SanXuongDay / 1000 * c.TrongLuongRieng["Btct"].GiaTri, "Btct", $"25 × {So(kc.SanXuongDay / 1000)} (mô hình kết cấu)") };
-            ds.Add(new LopTai("Hoàn thiện sàn công nghiệp + trần, ống treo", NhaXuong.Core.QuyTac.QuyTacNhieuTang.TinhTaiHoanThien, "CongTruong", NhaXuong.Core.QuyTac.QuyTacNhieuTang.NguonHoanThien));
+            ds.Add(l.M.CongTrinh.LaNhaVanPhong
+                ? new LopTai("Gạch lát, vữa lót, trần, ống treo", NhaXuong.Core.QuyTac.QuyTacNhieuTang.TinhTaiHoanThien, "CongTruong", "gạch + vữa lót 40–50 mm ≈ 1,0 kN/m², trần và ống treo 0,5 kN/m²")
+                : new LopTai("Hoàn thiện sàn công nghiệp + trần, ống treo", NhaXuong.Core.QuyTac.QuyTacNhieuTang.TinhTaiHoanThien, "CongTruong", NhaXuong.Core.QuyTac.QuyTacNhieuTang.NguonHoanThien));
             double dt = kc.OSanXuong.Where(o => o.Tang == kc.SanXuong[0].Tang).Sum(o => (o.X1 - o.X0) * (o.Y1 - o.Y0)) / 1e6;
             if (dt > 0)
             {
@@ -337,15 +348,18 @@ namespace NhaXuong.Structural.TaiTrong
             var tang = TangSanXuong(l);
             if (tang.Count == 0) return;
             var lop = LopSanXuong(l);
-            foreach (var x in lop) Dong("Sàn xưởng nhiều tầng", x);
+            foreach (var x in lop) Dong(l.M.CongTrinh.ChuTheoNha("Sàn xưởng nhiều tầng"), x);
             var c = l.Ch.TinhTai;
             double gDam = l.LaThep ? kc.DamChinhSan.KgM * 9.81e-3 : kc.DamChinhSan.B * (kc.DamChinhSan.H - kc.SanXuongDay) / 1e6 * c.TrongLuongRieng["Btct"].GiaTri;
             string nhomDam = l.LaThep ? "Thep" : "Btct";
-            _bang.Them("Dầm sàn chính", $"Bản thân {kc.DamChinhSan.Ten}", l.LaThep ? $"{So(kc.DamChinhSan.KgM, "0.0")} kg/m × 9,81·10⁻³" : "phần dưới bản × 25", R(gDam), "kN/m", nhomDam, Gamma(nhomDam), new CongThuc("=D{r}*G{r}", R(gDam * Gamma(nhomDam))));
+            var mang = TuongTrenDam.CacMang(l); var xKhung = l.Khung.Select(k => k.X).ToList();
+            foreach (var g in mang.GroupBy(m => (m.Ten, m.Q))) Dong("Tường xây (dầm sàn, dầm móng)", new LopTai(g.Key.Ten, g.Key.Q, "Xay", $"tầng {string.Join(", ", g.Select(m => m.Tang).Distinct())}; không trừ lỗ cửa"), "kN/m");
+            _bang.Them("Dầm sàn chính", $"Bản thân {kc.DamChinhSan.Ten}", l.LaThep ? $"{So(kc.DamChinhSan.KgM, "0.0")} kg/m × 0,00981" : "phần dưới bản × 25", R(gDam), "kN/m", nhomDam, Gamma(nhomDam), new CongThuc("=D{r}*G{r}", R(gDam * Gamma(nhomDam))));
             foreach (var k in l.Khung)
             {
                 double y0 = k.Cot.First().Y, y1 = k.Cot.Last().Y;
                 double w = k.K.BeRongTai;
+                TuongTrenDam.TruyenVaoKhung(k, mang, xKhung, MaTinhTai("Xay"), t => (tang.First(x => x.Tang == t).ZTim, $"SX{t}"));
                 foreach (var (t, z, zt) in tang)
                 {
                     string ma = $"SX{t}";
@@ -546,16 +560,19 @@ namespace NhaXuong.Structural.TaiTrong
             var nt = l.M.KienTruc.NhieuTang!;
             double p = nt.HoatTaiSan;
             var cn = l.Ch.HoatTai.Tim(l.Ch.HoatTai.MacDinh);
-            double gf = p < 2 ? 1.3 : 1.2;
-            _bang.Them("Sàn xưởng các tầng", "Sản xuất (theo dây chuyền)", p, gf, new CongThuc("=C{r}*D{r}", R(p * gf)), nt.NguonHoatTaiSan + "; γf theo TCVN 2737:2023 (p < 2 kN/m²: 1,3; p ≥ 2: 1,2)");
+            double gf = GammaSanXuong(p);
+            _bang.Them(l.M.CongTrinh.ChuTheoNha("Sàn xưởng các tầng"), l.M.CongTrinh.LaNhaVanPhong ? "Văn phòng, hành lang, sảnh, thang" : "Sản xuất (theo dây chuyền)", p, gf, new CongThuc("=C{r}*D{r}", R(p * gf)), nt.NguonHoatTaiSan + "; γf theo TCVN 2737:2023 (p < 2 kN/m²: 1,3; p ≥ 2: 1,2)");
             foreach (var k in l.Khung)
             {
                 double y0 = k.Cot.First().Y, y1 = k.Cot.Last().Y, w = k.K.BeRongTai;
                 foreach (var (t, _, _) in tang) k.PhanBo("HTSX", $"SX{t}", HuongTai.Dung, y0, y1, p * w, $"Hoạt tải sàn tầng {t}: {So(p)} × {So(w)} m");
             }
-            l.ThemTruongHop("HTSX", "Hoạt tải sàn xưởng (mọi tầng)", LoaiTacDong.TamThoiNganHan, "HT_SX", gf, nt.NguonHoatTaiSan);
-            l.Kq.TacDong.Add(new TacDong { Ma = "HT_SX", Ten = "Hoạt tải sàn xưởng", Loai = LoaiTacDong.TamThoiNganHan, BienThe = { new BienThe { Ten = "HTSX", ThanhPhan = { ("HTSX", 1.0) } } } });
+            l.ThemTruongHop("HTSX", l.M.CongTrinh.ChuTheoNha("Hoạt tải sàn xưởng (mọi tầng)"), LoaiTacDong.TamThoiNganHan, "HT_SX", gf, nt.NguonHoatTaiSan);
+            l.Kq.TacDong.Add(new TacDong { Ma = "HT_SX", Ten = l.M.CongTrinh.ChuTheoNha("Hoạt tải sàn xưởng"), Loai = LoaiTacDong.TamThoiNganHan, BienThe = { new BienThe { Ten = "HTSX", ThanhPhan = { ("HTSX", 1.0) } } } });
         }
+
+        /// <summary>γf hoạt tải sàn xưởng theo TCVN 2737:2023: p &lt; 2 kN/m² lấy 1,3; p ≥ 2 lấy 1,2.</summary>
+        internal static double GammaSanXuong(double p) => p < 2 ? 1.3 : 1.2;
 
         private void SanThaoTac()
         {

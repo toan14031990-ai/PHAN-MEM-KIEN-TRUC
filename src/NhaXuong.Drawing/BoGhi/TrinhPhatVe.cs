@@ -22,6 +22,9 @@ namespace NhaXuong.Drawing.BoGhi
         /// <summary>Điểm gốc đặt hình đầu tiên trong model space (vẽ vào bản vẽ đang mở thì đặt ở điểm người dùng chọn).</summary>
         public Diem GocModel { get; set; }
 
+        /// <summary>Gọi sau khi phát xong nét của một hình trong bộ hồ sơ, kèm đoạn dời từ toạ độ hình sang model space.</summary>
+        public System.Action<ToBanVe, Diem>? DaPhatHinh { get; set; }
+
         public TrinhPhatVe(IBeMatVe beMat) { _b = beMat; }
 
         /// <summary>Phát một tờ đơn (như lệnh <c>ve</c>): khởi tạo theo chuẩn, block, thực thể tại model space.</summary>
@@ -69,6 +72,7 @@ namespace NhaXuong.Drawing.BoGhi
                 PhatKhoi(n);
                 var dim = _b.KieuKichThuoc(n.TyLe, n.CoChuKichThuoc);
                 foreach (var e in n.ThucThe) PhatThucThe(e, dim, dich);
+                DaPhatHinh?.Invoke(n, dich);
                 x += n.RongGiay * n.TyLe + KhoangCachModel;
             }
 
@@ -88,8 +92,10 @@ namespace NhaXuong.Drawing.BoGhi
             _b.VeModel();
         }
 
+        /// <summary>Khai báo tỷ lệ nét và các block của tờ, gọi trước khi phát thực thể của tờ đó.</summary>
         private void PhatKhoi(ToBanVe to)
         {
+            _b.TyLeNet(to.TyLe);
             var dim = _b.KieuKichThuoc(to.TyLe, to.CoChuKichThuoc);
             foreach (var kv in to.Khoi)
             {
@@ -119,6 +125,7 @@ namespace NhaXuong.Drawing.BoGhi
                     _b.KichThuoc(lop, V(k.Diem1), V(k.Diem2), V(k.DiemDuongKichThuoc), k.Goc, k.NoiDungChu?.Replace("×", "x"),
                         k.ViTriChu is Diem vt ? V(vt) : (Diem?)null, dim);
                     break;
+                case ToMau { MauRieng: { } mr } h: _b.ToMauRieng(lop, h.Bien.Select(V).ToList(), mr); break;
                 case ToMau h: _b.To(lop, h.Bien.Select(V).ToList(), h.Mau, h.TyLeMau); break;
                 case ChenKhoi { ThuocTinh: Chu tt } ck:
                     _b.ChenThuocTinh(lop, ck.TenKhoi, V(ck.ViTri), ck.Goc, ck.TyLe * (ck.LatX ? -1 : 1), ck.TyLe * (ck.LatY ? -1 : 1),

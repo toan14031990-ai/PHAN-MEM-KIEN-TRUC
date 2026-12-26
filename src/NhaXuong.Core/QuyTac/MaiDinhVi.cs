@@ -32,6 +32,10 @@ namespace NhaXuong.Core.QuyTac
         /// <summary>Ống đi trong nhà (máng giữa, sênô) hay ngoài tường.</summary>
         public bool TrongNha { get; set; }
         public MangXoiDinhVi Mang { get; set; } = null!;
+        /// <summary>Hộp thu nước ngoài tường ở đầu ống (tường chắn mái): cao độ đáy, đỉnh; null = ống nối thẳng đáy máng.</summary>
+        public (double Z0, double Z1)? HopThu { get; set; }
+        /// <summary>Cao độ đầu trên của ống đứng.</summary>
+        public double ZDauOng => HopThu?.Z0 ?? Mang.CaoDoMieng - Mang.Sau;
     }
 
     public sealed class MangXoiDinhVi
@@ -46,6 +50,12 @@ namespace NhaXuong.Core.QuyTac
         public double X1 { get; set; }
         public double Rong { get; set; }
         public double Sau { get; set; }
+        /// <summary>Chiều cao thành phía tường chắn mái, mm; 0 = bằng thành phía mái.</summary>
+        public double SauTuong { get; set; }
+        /// <summary>Cao độ đáy máng.</summary>
+        public double CaoDoDay => CaoDoMieng - Sau;
+        /// <summary>Kích thước ghi trên bảng, ghi chú: rộng x sâu, máng sau tường chắn mái thêm thành phía tường.</summary>
+        public string KichThuoc => SauTuong > 0 ? $"{Rong:0}x{Sau:0}/{SauTuong:0}" : $"{Rong:0}x{Sau:0}";
         /// <summary>Độ dốc đáy máng, %.</summary>
         public double DoDoc { get; set; }
         public string VatLieu { get; set; } = "";
@@ -63,6 +73,9 @@ namespace NhaXuong.Core.QuyTac
     public sealed class CuaTroiDinhVi
     {
         public LoaiThongGioMai Loai { get; set; }
+        /// <summary>Tên trên bản vẽ theo loại.</summary>
+        public string Ten => TenLoai(Loai);
+        public static string TenLoai(LoaiThongGioMai l) => l switch { LoaiThongGioMai.NocGio => "Nóc gió", LoaiThongGioMai.CuaTroi => "Cửa trời", _ => "Mái thông gió" };
         /// <summary>Tim cửa trời (nóc mái) theo Y.</summary>
         public double YTim { get; set; }
         public double Rong { get; set; }
@@ -77,6 +90,13 @@ namespace NhaXuong.Core.QuyTac
         public double ZDinh { get; set; }
         /// <summary>Mái cửa trời vươn ra ngoài lá chớp mỗi bên, mm.</summary>
         public double Vuon { get; set; } = 300;
+        /// <summary>Thép hình khung nóc gió (chỉ dùng khi là nóc gió).</summary>
+        public ThepNocGio Thep { get; set; } = ThepNocGio.Nhe;
+        /// <summary>Bề dày, bề rộng cánh xà gồ C180 đỡ tôn nóc gió, mm.</summary>
+        public double DayXaGo { get; set; } = 2;
+        public double CanhXaGo { get; set; } = 50;
+        /// <summary>Khung ngang tại hoành độ x đỡ nóc gió (khung đầu hồi có thể lệch trục vài trăm mm).</summary>
+        public bool CoKhung(double x) => x > X0 - 400 && x < X1 + 400;
     }
 
     public sealed class TamLaySangDinhVi
@@ -146,8 +166,10 @@ namespace NhaXuong.Core.QuyTac
         public const string DinhCot = "ĐỈNH CỘT";
         public const string DinhCotCao = "ĐỈNH CỘT PHÍA CAO";
         public const string DinhMai = "ĐỈNH MÁI";
-        public const string DinhCuaTroi = "ĐỈNH CỬA TRỜI";
-        public const string DinhSeno = "ĐỈNH SÊNÔ";
+        public const string DinhCuaTroi = "ĐỈNH CỬA TRỜI", DinhNocGio = "ĐỈNH NÓC GIÓ";
+        /// <summary>Tên mốc đỉnh theo loại cửa trời của mái.</summary>
+        public static string DinhThongGio(MoHinhMai m) => m.CuaTroi.Any(c => c.Loai == LoaiThongGioMai.NocGio) ? DinhNocGio : DinhCuaTroi;
+        public const string DinhSeno = "ĐỈNH SÊNÔ", DinhChanMai = "ĐỈNH TƯỜNG CHẮN MÁI";
         public const string MiengMang = "MIỆNG MÁNG";
     }
 
@@ -163,6 +185,28 @@ namespace NhaXuong.Core.QuyTac
         public double VuonMaiHoi { get; set; }
         public double CaoSeno { get; set; }
         public double DaySeno { get; set; } = 220;
+        /// <summary>Tường chắn mái bốn mặt nhà; null = không có.</summary>
+        public TuongChanMaiDinhVi? ChanMai { get; set; }
+        /// <summary>Hai mép ngoài của tôn mái theo Y. Trùng mép kèo khi không có tường chắn mái; có thì tôn dừng ở lòng máng xối phía trong tường.</summary>
+        public double MepTon0 { get; set; } = double.NegativeInfinity;
+        public double MepTon1 { get; set; } = double.PositiveInfinity;
+        /// <summary>Phần mặt mái có lợp tôn.</summary>
+        public (double A, double B) DoanTon(MatMaiDinhVi m) => (Math.Max(m.Y0, MepTon0), Math.Min(m.Y1, MepTon1));
+        /// <summary>Tổng bề rộng tôn mái trên mặt bằng, mm.</summary>
+        public double RongTon => Mat.Sum(m => { var (a, b) = DoanTon(m); return Math.Max(0, b - a); });
+        /// <summary>Cao độ đỉnh tường bao tại y: có tường chắn thì chạy tới đỉnh tường chắn, chỗ mái cao hơn thì theo mái (<paramref name="zMai"/>).</summary>
+        public double ZDinhTuong(double zMai) => ChanMai == null || double.IsNaN(zMai) ? zMai : Math.Max(ChanMai.ZDinh, zMai);
+        /// <summary>Mọi chỗ gãy của đỉnh tường hồi: mép mặt mái, nóc và chỗ mặt trên kèo cắt đỉnh tường chắn.</summary>
+        public IEnumerable<double> ChoGay(Func<double, double> zMai)
+        {
+            var ds = Mat.SelectMany(m => new[] { m.Y0, m.Y1 }).Concat(Noc);
+            if (ChanMai is not { } c) return ds;
+            return ds.Concat(Mat.SelectMany(m =>
+            {
+                double a = zMai(m.Y0 + 1), b = zMai(m.Y1 - 1);
+                return (a - c.ZDinh) * (b - c.ZDinh) < 0 ? new[] { m.Y0 + 1 + (m.Rong - 2) * (c.ZDinh - a) / (b - a) } : new double[0];
+            }));
+        }
         /// <summary>Mép mái theo X và Y (mm).</summary>
         public double XMin { get; set; }
         public double XMax { get; set; }
@@ -196,7 +240,7 @@ namespace NhaXuong.Core.QuyTac
         /// <summary>Khe hở cầu trục đã kiểm tra (mốc 3), một mục mỗi cầu trục hợp lệ.</summary>
         public List<KheHoCauTrucDinhVi> KheHoCauTruc { get; set; } = new();
 
-        public double DienTichMai => Mat.Sum(m => m.Rong) * (XMax - XMin) / 1e6;
+        public double DienTichMai => RongTon * (XMax - XMin) / 1e6;
 
         /// <summary>Mặt mái chứa y (ưu tiên mặt có mép trên tại y nếu y nằm đúng chỗ gãy).</summary>
         public MatMaiDinhVi? MatTai(double y) => Mat.Where(m => m.Chua(y)).OrderByDescending(m => m.Zt(Math.Max(m.Y0, Math.Min(m.Y1, y)))).FirstOrDefault();

@@ -68,26 +68,58 @@ namespace NhaXuong.GiaoDien
             GhiTang(k, h);
         }
 
+        /// <summary>Hai nút to chọn loại nhà: nhà xưởng hoặc nhà văn phòng đứng riêng. Đổi qua đổi lại giữ số đã nhập của từng loại.</summary>
+        private int ThemOLoaiNha(TableLayoutPanel bang, int h, Color mau)
+        {
+            var nhan = new Label { Text = "Loại nhà", AutoSize = false, Width = 250, Height = 30, TextAlign = ContentAlignment.MiddleLeft, Margin = new Padding(3, 1, 3, 1),
+                Font = KieuDang.Phong(10.5f, true), ForeColor = mau };
+            var hang = new FlowLayoutPanel { AutoSize = true, WrapContents = false, Margin = new Padding(0) };
+            foreach (var (vp, ten) in new[] { (false, "NHÀ XƯỞNG"), (true, "NHÀ VĂN PHÒNG") })
+            {
+                var nut = new TheChon(ten) { Checked = _pa.CongTrinh.LaNhaVanPhong == vp, Height = 30, Margin = new Padding(3, 2, 3, 2), Font = KieuDang.Phong(9.5f, true) };
+                nut.Width = Math.Max(_rongOChinh / 2 - 3, TextRenderer.MeasureText(ten, nut.Font).Width + 24);
+                nut.CheckedChanged += (_, _) =>
+                {
+                    if (!nut.Checked || _pa.CongTrinh.LaNhaVanPhong == vp) return;
+                    _pa.DoiLoaiNha(vp);
+                    CanDungLai?.Invoke();
+                };
+                _tip.SetToolTip(nut, vp ? "Nhà văn phòng đứng riêng, không có xưởng: hành lang giữa, phòng hai bên, sảnh, thang và WC các tầng do phần mềm tự chia." : "Nhà xưởng, có thể kèm khối văn phòng.");
+                hang.Controls.Add(nut);
+            }
+            bang.Controls.Add(nhan, 0, h); bang.Controls.Add(hang, 1, h);
+            return h + 1;
+        }
+
         /// <summary>Hai nút to chọn loại cột ở đầu trang; đổi loại thì dựng lại trang vì các ô thép / bê tông khác nhau.</summary>
         private int ThemOLoaiCot(TableLayoutPanel bang, int h, Color mau)
         {
             var k = _pa.CongTrinh.KhoiNha;
+            if (_pa.CongTrinh.LaNhaVanPhong && k.LoaiKhung == LoaiKhung.Btct) return h; // nhà văn phòng riêng chỉ có khung BTCT
             var nhan = new Label { Text = "Loại cột", AutoSize = false, Width = 250, Height = 30, TextAlign = ContentAlignment.MiddleLeft, Margin = new Padding(3, 1, 3, 1),
                 Font = KieuDang.Phong(10.5f, true), ForeColor = mau };
             var hang = new FlowLayoutPanel { AutoSize = true, WrapContents = false, Margin = new Padding(0) };
-            foreach (var (loai, ten) in new[] { (LoaiKhung.Btct, "CỘT BÊ TÔNG"), (LoaiKhung.ThepTienChe, "CỘT THÉP") })
+            foreach (var (loai, kieu, ten, goiY) in new[]
             {
-                bool chon = k.LoaiKhung == loai;
+                (LoaiKhung.Btct, KieuCotThep.ToHop, "BÊ TÔNG", "Khung cột bê tông cốt thép: cột vẽ hình chữ nhật có ký hiệu bê tông."),
+                (LoaiKhung.ThepTienChe, KieuCotThep.ToHop, "THÉP I", "Khung thép tiền chế, cột chữ I hàn từ thép tấm: phần mềm chọn cỡ vừa đủ chịu lực."),
+                (LoaiKhung.ThepTienChe, KieuCotThep.HCanNong, "THÉP H", "Khung thép, cột bằng thép hình H cán nóng có sẵn (H200x200, H300x300, H400x400…): không phải hàn cánh với bụng, phần mềm chọn cỡ trong bảng."),
+                (LoaiKhung.ThepTienChe, KieuCotThep.Vat, "CỘT VÁT", "Khung thép tiền chế, cột biên chữ I hàn chân nhỏ, đầu to (mép ngoài thẳng đứng): nhẹ hơn cột đều. Chỉ dùng cho nhà một tầng không cầu trục; cột giữa vẫn là chữ I đều."),
+            })
+            {
+                bool LaDangChon() => k.LoaiKhung == loai && (loai == LoaiKhung.Btct || k.KieuCotThep == kieu);
+                bool chon = LaDangChon();
                 var nut = new TheChon(ten) { Checked = chon, Height = 30, Margin = new Padding(3, 2, 3, 2), Font = KieuDang.Phong(9.5f, true) };
-                nut.Width = Math.Max(_rongOChinh / 2 - 3, TextRenderer.MeasureText(ten, nut.Font).Width + 24); // đủ chỗ cho chữ dù font hiển thị rộng hẹp khác nhau
+                nut.Width = Math.Max(_rongOChinh / 4 - 6, TextRenderer.MeasureText(ten, nut.Font).Width + 12); // đủ chỗ cho chữ dù font hiển thị rộng hẹp khác nhau; bốn nút phải vừa một hàng
                 nut.CheckedChanged += (_, _) =>
                 {
-                    if (!nut.Checked || k.LoaiKhung == loai) return;
+                    if (!nut.Checked || LaDangChon()) return;
                     k.LoaiKhung = loai;
+                    k.KieuCotThep = kieu;
                     _pa.DanhDauDaSua();
                     CanDungLai?.Invoke();
                 };
-                _tip.SetToolTip(nut, loai == LoaiKhung.Btct ? "Khung cột bê tông cốt thép: cột vẽ hình chữ nhật có ký hiệu bê tông." : "Khung thép tiền chế: cột vẽ tiết diện chữ I.");
+                _tip.SetToolTip(nut, goiY);
                 hang.Controls.Add(nut);
             }
             bang.Controls.Add(nhan, 0, h); bang.Controls.Add(hang, 1, h);
@@ -102,9 +134,9 @@ namespace NhaXuong.GiaoDien
                 Font = KieuDang.Phong(10.5f, true), ForeColor = mau };
             Label DonVi(string t) => new() { Text = t, AutoSize = true, Font = KieuDang.Phong(9.5f), ForeColor = KieuDang.ChuPhu, Margin = new Padding(3, 9, 3, 0) };
 
-            var soTang = new NumericUpDown { Minimum = 1, Maximum = 30, Value = Math.Max(1, Math.Min(30, SoTang(k))), Width = 120, Margin = new Padding(3, 1, 3, 1),
+            var soTang = new NumericUpDown { Minimum = _pa.CongTrinh.LaNhaVanPhong ? 2 : 1, Maximum = 30, Value = Math.Max(_pa.CongTrinh.LaNhaVanPhong ? 2 : 1, Math.Min(30, SoTang(k))), Width = 120, Margin = new Padding(3, 1, 3, 1),
                 Font = KieuDang.Phong(11f), ForeColor = mau };
-            _tip.SetToolTip(soTang, "1 = xưởng một tầng. Nhập 3 thì hiện 3 ô chiều cao tầng 1, 2, 3.");
+            _tip.SetToolTip(soTang, _pa.CongTrinh.LaNhaVanPhong ? "Nhà văn phòng từ 2 tầng trở lên. Nhập 4 thì hiện 4 ô chiều cao tầng." : "1 = xưởng một tầng. Nhập 3 thì hiện 3 ô chiều cao tầng 1, 2, 3.");
             soTang.ValueChanged += (_, _) =>
             {
                 if ((int)soTang.Value == SoTang(k)) return;

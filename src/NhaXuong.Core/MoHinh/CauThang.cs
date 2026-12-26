@@ -12,7 +12,7 @@ namespace NhaXuong.Core.MoHinh
     /// <summary>Phía quay của vế sau so với hướng đi lên của vế đầu (nhìn theo hướng đi lên).</summary>
     public enum ChieuQuayThang { Trai, Phai }
 
-    /// <summary>Kiểu lan can: thanh đứng (văn phòng, khe hở giữa hai thanh) hoặc thanh ngang (công nghiệp: tay vịn + thanh giữa + tấm chắn chân).</summary>
+    /// <summary>Kiểu lan can: thanh đứng (văn phòng, khe hở giữa hai thanh) hoặc thanh ngang (trong xưởng: trụ, tay vịn D50 và các thanh D16 song song dốc thang).</summary>
     public enum KieuLanCan { ThanhDung, ThanhNgang }
 
     /// <summary>Một cầu thang (schema 1.3). Ô bỏ trống lấy theo cấu hình <c>cauThang</c> trong kien_truc.json.

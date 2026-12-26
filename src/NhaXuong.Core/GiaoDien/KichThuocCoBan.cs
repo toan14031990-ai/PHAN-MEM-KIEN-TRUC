@@ -69,6 +69,40 @@ namespace NhaXuong.Core.GiaoDien
             return k.ChiaBuoc = cb;
         }
 
+        public const string NocGio = "khoiNha.cuaTroi";
+
+        /// <summary>Nhà đang có nóc gió / cửa trời, dù khai ở khối nhà hay ở mục mái.</summary>
+        public static bool CoNocGio(CongTrinh ct) => ct.KhoiNha.CuaTroi || ct.KienTruc?.Mai?.CuaTroi != null;
+
+        /// <summary>Bật thì dùng loại đã khai (chưa khai: nóc gió theo mẫu); tắt thì bỏ cả mục khai chi tiết để mái liền.</summary>
+        public static void DatNocGio(CongTrinh ct, bool co)
+        {
+            ct.KhoiNha.CuaTroi = co;
+            if (!co && ct.KienTruc?.Mai != null) ct.KienTruc.Mai.CuaTroi = null;
+        }
+
+        public const string ChanMai = "kienTruc.mai.tuongChanMai";
+        public static bool CoChanMai(CongTrinh ct) => ct.KienTruc?.Mai?.TuongChanMai == true;
+        public static void DatChanMai(CongTrinh ct, bool co) => ((ct.KienTruc ??= new KienTruc()).Mai ??= new MaiKhaiBaoKt()).TuongChanMai = co;
+
+        public const string MatTien = "kienTruc.trangTriMatTien";
+        /// <summary>Không khai = có trang trí mặt tiền.</summary>
+        public static bool CoMatTien(CongTrinh ct) => ct.KienTruc?.TrangTriMatTien != false;
+        public static void DatMatTien(CongTrinh ct, bool co) => (ct.KienTruc ??= new KienTruc()).TrangTriMatTien = co;
+
+        /// <summary>Các lựa chọn ở ô "Mặt tiền"; Mau = null là không trang trí. Nhà văn phòng chỉ có cửa sổ từng phòng hoặc full kính.</summary>
+        public static IReadOnlyList<(string Ten, MauMatTien? Mau)> CacMatTien(CongTrinh ct) => ct.LaNhaVanPhong
+            ? new (string, MauMatTien?)[] { ("Cửa sổ từng phòng", null), ("Full kính", MauMatTien.FullKinh) }
+            : new (string, MauMatTien?)[] { ("Mẫu 1: vách kính viền màu", MauMatTien.VachKinh), ("Mẫu 2: mảng chéo", MauMatTien.MangCheo), ("Mẫu 3: khung cổng", MauMatTien.KhungCong), ("Mẫu 4: full kính", MauMatTien.FullKinh), ("Không trang trí", null) };
+        public static MauMatTien? MatTienDangChon(CongTrinh ct) => CoMatTien(ct) ? ct.KienTruc?.MauMatTien ?? MauMatTien.VachKinh : null;
+        public static void ChonMatTien(CongTrinh ct, MauMatTien? mau) { DatMatTien(ct, mau != null); if (mau is { } k) ct.KienTruc!.MauMatTien = k; }
+        public static bool LaFullKinh(CongTrinh ct) => MatTienDangChon(ct) == MauMatTien.FullKinh;
+
+        public const string TuongXenKe = "kienTruc.tuongXenKe";
+        /// <summary>Không khai = tường dọc nhà phối hai màu xen kẽ theo bước cột.</summary>
+        public static bool CoXenKe(CongTrinh ct) => ct.KienTruc?.TuongXenKe != false;
+        public static void DatXenKe(CongTrinh ct, bool co) => (ct.KienTruc ??= new KienTruc()).TuongXenKe = co;
+
         /// <summary>Kết quả chia thật của mô hình đã dựng, ví dụ "2 nhịp × 15 m · 8 bước cột × 6 m" (kích thước danh nghĩa, kể cả phần lùi trục biên).</summary>
         public static string KetQuaChia(MoHinhDaDung m)
         {
@@ -92,7 +126,6 @@ namespace NhaXuong.Core.GiaoDien
             var k = ct.KhoiNha; var kt = ct.KienTruc;
             if (ct.CauTruc.Count > 0) ds.Add("cầu trục " + string.Join(", ", ct.CauTruc.Select(c => c.SucNang.ToString("0.##", CultureInfo.InvariantCulture) + " T").Distinct()));
             if (ct.KhoiVanPhong != null) ds.Add($"văn phòng {ct.KhoiVanPhong.SoTang} tầng");
-            if (k.CuaTroi) ds.Add("cửa trời");
             if (k.TrucPhu.Count > 0) ds.Add($"{k.TrucPhu.Count} trục phụ");
             if (k.LaNhieuTang && k.NhieuTang!.LoiLenCao?.DocXe == true) ds.Add("dốc xe lên tầng");
             if (kt == null) return ds;
@@ -110,7 +143,7 @@ namespace NhaXuong.Core.GiaoDien
         {
             var mau = new MauCuaKhaiBao();
             var can = nhomCua.EndsWith(".cuaCuon", StringComparison.Ordinal) ? mau.CuaCuon : nhomCua.EndsWith(".cuaSo", StringComparison.Ordinal) ? mau.CuaSo : mau.CuaDi;
-            var nhom = m.KienTruc.Cua.Where(c => ReferenceEquals(mau.Theo(c.Loai), can)).GroupBy(c => (c.Rong, c.Cao)).OrderByDescending(g => g.Count()).FirstOrDefault();
+            var nhom = m.KienTruc.Cua.Where(c => ReferenceEquals(mau.Theo(c.Loai), can) && !m.KienTruc.Phong.Any(p => p.LaWc && c.ViTri.EndsWith(", " + p.Ten, StringComparison.Ordinal))).GroupBy(c => (c.Rong, c.Cao)).OrderByDescending(g => g.Count()).FirstOrDefault();
             return nhom == null ? null : FormattableString.Invariant($"{nhom.Key.Rong:0} × {nhom.Key.Cao:0}");
         }
 
@@ -162,6 +195,17 @@ namespace NhaXuong.Core.GiaoDien
         {
             var t = ct.KienTruc?.ChieuCaoTuong;
             return (t?.TuongBao, t?.DayTuongBao, t?.TamTuongBao);
+        }
+
+        /// <summary>Số thiết bị vệ sinh mỗi tầng phần mềm đã đặt theo số người, ví dụ "→ mỗi tầng: 3 xí nam, …"; trống khi chưa nhập số người.</summary>
+        public static string ThietBiVeSinh(MoHinhDaDung m)
+        {
+            var v = m.CongTrinh.KienTruc?.VeSinhTheoNguoi;
+            int nam = v?.SoNam ?? 0, nu = v?.SoNu ?? 0;
+            if (nam + nu <= 0) return "";
+            int khu = m.KienTruc.KhuVeSinh.Count;
+            return khu == 0 ? "→ chưa tìm được chỗ đặt, xem cảnh báo ở bảng dưới"
+                : $"→ {(m.KienTruc.SoTangXuong > 1 ? "mỗi tầng" : "cả nhà")}: {SoThietBiVeSinh.Tinh(nam, nu).KhiChia(khu).MoTa}{(khu > 1 ? $" ({khu} khu)" : "")}";
         }
 
         /// <summary>Tấm bao che phía trên tường xây đang dùng nhiều nhất, ví dụ "panel EPS dày 50"; null = không có.</summary>

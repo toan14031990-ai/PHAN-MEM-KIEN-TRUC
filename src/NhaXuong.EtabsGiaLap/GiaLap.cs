@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Linq;
 
@@ -21,7 +21,7 @@ namespace ETABSv1
     {
         // ───────── dữ liệu ─────────
         sealed class VatLieu { public eMatType Loai; public double E, U, Gamma, Fy = 235000, Fc = 20000; }
-        sealed class TietDien { public string Ten, VatLieu, Dang; public double D, B, Tf, Tw, A, I33, I22, J, S33, S22; }
+        sealed class TietDien { public string Ten, VatLieu, Dang; public double D, B, Tf, Tw, A, I33, I22, J, S33, S22, HsA = 1, HsI33 = 1, HsI22 = 1; }
         sealed class Nut { public string Ten; public double X, Y, Z; public bool[] Giu = new bool[6]; }
         sealed class Thanh
         {
@@ -161,7 +161,12 @@ namespace ETABSv1
         public int SetRebarColumn(string Name, string MatPropLong, string MatPropConfine, int Pattern, int ConfineType, double Cover, int NumberCBars, int NumberR3Bars, int NumberR2Bars,
             string RebarSize, string TieSize, double TieSpacingLongit, int Number2DirTieBars, int Number3DirTieBars, bool ToBeDesigned)
         { if (!_td.TryGetValue(Name, out var t) || !_vl.ContainsKey(MatPropLong)) return 1; t.Dang = "RectCot"; return 0; }
-        public int SetModifiers(string Name, ref double[] Value) => _td.ContainsKey(Name) && Value != null && Value.Length == 8 ? 0 : 1;
+        public int SetModifiers(string Name, ref double[] Value)
+        {
+            if (Value == null || Value.Length != 8 || !_td.TryGetValue(Name, out var td)) return 1;
+            td.HsA = Value[0]; td.HsI22 = Value[4]; td.HsI33 = Value[5];
+            return 0;
+        }
         public int SetRebarBeam(string Name, string MatPropLong, string MatPropConfine, double CoverTop, double CoverBot, double TopLeftArea, double TopRightArea, double BotLeftArea, double BotRightArea)
         { if (!_td.TryGetValue(Name, out var t) || !_vl.ContainsKey(MatPropLong)) return 1; t.Dang = "RectDam"; return 0; }
 
@@ -184,6 +189,8 @@ namespace ETABSv1
         {
             if (!_nutTen.TryGetValue(Point1, out var i) || !_nutTen.TryGetValue(Point2, out var j) || i == j) return 1;
             if (!_td.ContainsKey(PropName) && !_auto.ContainsKey(PropName)) return 1;
+            // như ETABS 22 (chạy thử 14/12/2026): không nhận thanh thứ hai chung cả hai nút với thanh đã có
+            if (_thanh.Exists(x => (x.I == i && x.J == j) || (x.I == j && x.J == i))) return 1;
             var a = _nut[i]; var b = _nut[j];
             // như ETABS: cột (thanh đứng) luôn vẽ từ dưới lên – đầu I ở dưới
             if (Math.Abs(a.X - b.X) < 1e-9 && Math.Abs(a.Y - b.Y) < 1e-9 && a.Z > b.Z) (i, j) = (j, i);
@@ -206,6 +213,8 @@ namespace ETABSv1
             if (!_thanhTen.TryGetValue(Name, out var k) || (!_td.ContainsKey(PropName) && !_auto.ContainsKey(PropName)) || _khoa) return 1;
             DatTd(_thanh[k], PropName); return 0;
         }
+        // Bộ giải giả lập lấy nội lực tại tim nút (không có đoạn cứng) – chỉ nhận lệnh.
+        public int SetEndLengthOffset(string Name, bool AutoOffset, double Length1, double Length2, double RZ, eItemType ItemType = eItemType.Objects) => 0;
         public int SetReleases(string Name, ref bool[] II, ref bool[] JJ, ref double[] StartValue, ref double[] EndValue, eItemType ItemType = eItemType.Objects)
         {
             if (!_thanhTen.TryGetValue(Name, out var k) || II?.Length != 6 || JJ?.Length != 6) return 1;
@@ -329,7 +338,7 @@ namespace ETABSv1
         {
             var td = _td[t.TdPhanTich]; var vl = _vl[td.VatLieu];
             var a = _nut[t.I]; var b = _nut[t.J];
-            return new PhanTu(t.I, t.J, b.X - a.X, b.Y - a.Y, b.Z - a.Z, t.Goc, vl.E, vl.E / (2 * (1 + vl.U)), td.A, td.I33, td.I22, td.J, t.KI, t.KJ);
+            return new PhanTu(t.I, t.J, b.X - a.X, b.Y - a.Y, b.Z - a.Z, t.Goc, vl.E, vl.E / (2 * (1 + vl.U)), td.A * td.HsA, td.I33 * td.HsI33, td.I22 * td.HsI22, td.J, t.KI, t.KJ);
         }
 
         // ───────── kết quả ─────────

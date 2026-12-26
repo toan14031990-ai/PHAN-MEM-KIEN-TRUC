@@ -36,7 +36,7 @@ namespace NhaXuong.Drawing.BoGhi
             var tl = TaiLieuDxf.KhoiTao(chuan, PhienBan, to.TyLe);
             tl.ThemKhoi(to);
             var dim = tl.KieuKichThuoc(to.TyLe, to.CoChuKichThuoc);
-            foreach (var t in to.ThucThe) tl.ThemThucThe(t, dim, new Diem(0, 0), null);
+            foreach (var t in to.ThucThe) tl.ThemThucThe(t, dim, new Diem(0, 0), null, tl.TyLeNet(to));
             return tl.Doc;
         }
 
@@ -78,7 +78,7 @@ namespace NhaXuong.Drawing.BoGhi
             {
                 tl.ThemKhoi(to);
                 var dim = tl.KieuKichThuoc(to.TyLe, to.CoChuKichThuoc);
-                foreach (var t in to.ThucThe) tl.ThemThucThe(t, dim, dich, null, to.TyLe / lt);
+                foreach (var t in to.ThucThe) tl.ThemThucThe(t, dim, dich, null, tl.TyLeNet(to));
             }
             double x0 = ds.Min(d => d.To.GocGiay.X + d.Dich.X), y0 = ds.Min(d => d.To.GocGiay.Y + d.Dich.Y);
             double w = ds.Max(d => d.To.GocGiay.X + d.Dich.X + d.To.RongGiay * d.To.TyLe) - x0, h = ds.Max(d => d.To.GocGiay.Y + d.Dich.Y + d.To.CaoGiay * d.To.TyLe) - y0;
@@ -99,6 +99,9 @@ namespace NhaXuong.Drawing.BoGhi
             public Dictionary<string, Block> Khoi { get; } = new();
             private readonly Dictionary<string, Block> _ngoai = new(StringComparer.OrdinalIgnoreCase);
 
+            /// <summary>In đen trắng: bỏ nền màu vật liệu.</summary>
+            public bool InDenTrang { get; set; }
+
             public static TaiLieuDxf KhoiTao(ChuanBanVe chuan, DxfVersion phienBan, double ltScale)
             {
                 var tl = new TaiLieuDxf { _c = chuan };
@@ -106,7 +109,7 @@ namespace NhaXuong.Drawing.BoGhi
                 tl.Doc = doc;
                 doc.DrawingVariables.InsUnits = netDxf.Units.DrawingUnits.Millimeters;
                 doc.DrawingVariables.LtScale = ltScale;
-                doc.DrawingVariables.LwDisplay = true;
+                doc.DrawingVariables.LwDisplay = false;
                 var kieuNet = new Dictionary<string, Linetype>(StringComparer.OrdinalIgnoreCase) { ["Continuous"] = Linetype.Continuous };
                 foreach (var kn in chuan.KieuNet)
                 {
@@ -183,6 +186,9 @@ namespace NhaXuong.Drawing.BoGhi
                 return d;
             }
 
+            /// <summary>Tỷ lệ kiểu nét gán cho từng đối tượng của tờ, để nét đứt dài đúng số mm trên giấy ở tỷ lệ của tờ, cả ở tab Model lẫn trên layout.</summary>
+            public double TyLeNet(ToBanVe to) => to.TyLe / Doc.DrawingVariables.LtScale;
+
             /// <summary>Thêm các block của tờ (block trùng tên đã có thì giữ block đầu tiên).</summary>
             public void ThemKhoi(ToBanVe to)
             {
@@ -198,20 +204,19 @@ namespace NhaXuong.Drawing.BoGhi
                     }
                     else
                         foreach (var t in kv.Value.ThucThe)
-                            foreach (var e in Doi(t, this, dim, true, new Diem(0, 0))) b.Entities.Add(e);
+                            foreach (var e in Doi(t, this, dim, true, new Diem(0, 0))) { e.LinetypeScale = TyLeNet(to); b.Entities.Add(e); }
                     if (kv.Value.DinhNghiaThuocTinh is TG.Chu dn) b.AttributeDefinitions.Add(TaoDinhNghiaThuocTinh(dn, this));
                     Khoi[kv.Key] = Doc.Blocks.Add(b);
                 }
             }
 
             /// <summary>Thêm thực thể vào layout đang chọn, dời một đoạn <paramref name="dich"/> (đặt các hình khác nhau ở các vùng khác nhau của model space);
-            /// <paramref name="tyLeNet"/> nhân vào tỷ lệ kiểu nét.</summary>
-            public void ThemThucThe(ThucThe t, DimensionStyle dim, Diem dich, string? layout, double tyLeNet = 1)
+            /// <paramref name="tyLeNet"/>: tỷ lệ kiểu nét của đối tượng, lấy từ <see cref="TyLeNet"/>.</summary>
+            public void ThemThucThe(ThucThe t, DimensionStyle dim, Diem dich, string? layout, double tyLeNet)
             {
                 foreach (var e in Doi(t, this, dim, false, dich))
                 {
-                    // Tờ khác tỷ lệ trong cùng tệp: giữ độ dài nét đứt trên giấy như khi vẽ riêng.
-                    if (tyLeNet != 1) e.LinetypeScale *= tyLeNet;
+                    e.LinetypeScale = tyLeNet;
                     Doc.Entities.ActiveLayout = layout ?? netDxf.Objects.Layout.ModelSpaceName;
                     Doc.Entities.Add(e);
                     if (e is LinearDimension dl && t is KichThuocThang k && k.ViTriChu is Diem vt)
@@ -305,6 +310,9 @@ namespace NhaXuong.Drawing.BoGhi
                     yield return dl;
                     break;
                 }
+                case ToMau { MauRieng: not null } h when tl.InDenTrang:
+                    if (!MauMatNgoai.LaLopNen(h.Lop)) yield return TaoHatch(new ToMau(h.Lop, h.Bien, h.Mau) { TyLeMau = h.TyLeMau }, layer, V);
+                    break;
                 case ToMau h:
                     yield return TaoHatch(h, layer, V);
                     break;
@@ -344,12 +352,14 @@ namespace NhaXuong.Drawing.BoGhi
             {
                 MauToMau.Dac => HatchPattern.Solid,
                 MauToMau.GachCheo or MauToMau.LuoiCheo => MauNet(h.Mau == MauToMau.LuoiCheo),
-                MauToMau.BeTong => MauBeTongDxf(),
+                _ when MauVatLieu.Co(h.Mau) => MauVatLieuDxf(h.Mau),
                 _ => MauMatDung(h.Mau),
             };
             if (h.Mau is MauToMau.GachCheo or MauToMau.LuoiCheo) mau.Angle = 45;
             if (h.Mau != MauToMau.Dac) mau.Scale = h.TyLeMau;
-            return new Hatch(mau, new[] { new HatchBoundaryPath(new EntityObject[] { bien }) }, false) { Layer = layer };
+            var kq = new Hatch(mau, new[] { new HatchBoundaryPath(new EntityObject[] { bien }) }, false) { Layer = layer };
+            if (h.MauRieng is { } m) kq.Color = new AciColor(m.R, m.G, m.B);
+            return kq;
         }
 
         /// <summary>Mẫu nét song song khoảng cách 1 đơn vị (nhân Scale); lưới thì thêm họ nét vuông góc.</summary>
@@ -360,16 +370,17 @@ namespace NhaXuong.Drawing.BoGhi
             return new HatchPattern(luoi ? "NX_LUOI" : "NX_GACH", ds, luoi ? "Lưới chéo" : "Gạch chéo") { Type = HatchType.Custom };
         }
 
-        private static HatchPattern MauBeTongDxf()
+        private static HatchPattern MauVatLieuDxf(MauToMau m)
         {
+            var (ten, net) = MauVatLieu.Mau(m);
             var ds = new List<HatchPatternLineDefinition>();
-            foreach (var n in MauBtDa1x2.Net)
+            foreach (var n in net)
             {
                 var l = new HatchPatternLineDefinition { Angle = n[0], Origin = new Vector2(n[1], n[2]), Delta = new Vector2(n[3], n[4]) };
                 for (int i = 5; i < n.Length; i++) l.DashPattern.Add(n[i]);
                 ds.Add(l);
             }
-            return new HatchPattern(MauBtDa1x2.Ten, ds, "Bê tông đá 1x2") { Type = HatchType.Custom };
+            return new HatchPattern(ten, ds, ten) { Type = HatchType.Custom };
         }
 
         /// <summary>Mẫu mặt đứng: nét đứng / nét ngang cách 1 đơn vị; gạch xây hàng cao 1, viên dài 2, so le nửa viên.</summary>

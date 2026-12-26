@@ -58,6 +58,17 @@ namespace NhaXuong.Structural.Etabs
         public double I33 { get; set; }
         public double I22 { get; set; }
         public string Nguon { get; set; } = "";
+
+        /// <summary>Thép hình cán nóng: ETABS dựng chữ I theo D, B, TF, TW không có góc lượn, nên nhân A, I33, I22 cho đúng đặc trưng thật. null: tiết diện không cần nhân.</summary>
+        public (double A, double I33, double I22)? HeSoCanNong
+        {
+            get
+            {
+                if (Dang != DangTietDien.I || A <= 0) return null;
+                var t = NhaXuong.Core.KetCau.TietDienKc.ChuI(D, B, Tw, Tf);
+                return A / t.A - 1 < 1e-3 ? null : (A / t.A, I33 / t.Ix, I22 / t.Iy);
+            }
+        }
     }
 
     /// <summary>Thanh 3D. Loại ETABS (cột / dầm / xiên) do bộ ghi suy theo hướng. Khớp: M3 = trong mặt phẳng uốn chính, M2 = ngoài mặt phẳng, T = xoắn.</summary>

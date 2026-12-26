@@ -10,6 +10,7 @@ using NhaXuong.Core.QuyTac;
 using NhaXuong.Drawing.CauHinh;
 using NhaXuong.Drawing.TrungGian;
 using NhaXuong.UngDung;
+using NhaXuong.Core;
 
 namespace NhaXuong.GiaoDien
 {
@@ -60,7 +61,7 @@ namespace NhaXuong.GiaoDien
             PhuongAn = pa ?? new PhuongAnNhap();
             _dung = new TrinhDungO(PhuongAn, _tip, _loi);
             _dung.CanDungLai += () => BeginInvoke(new Action(DungLaiTatCa));
-            Text = "NHÀ XƯỞNG – Thông số công trình";
+            Text = TenPhanMem.Ten + " – Thông số công trình – " + TenPhanMem.LienHe;
             Font = KieuDang.Phong(9.5f);
             BackColor = KieuDang.Nen;
             ForeColor = KieuDang.Chu;
@@ -95,26 +96,46 @@ namespace NhaXuong.GiaoDien
 
             var tachPhai = _tachPhai = new SplitContainer { Dock = DockStyle.Fill, Orientation = Orientation.Horizontal, SplitterWidth = 8, BackColor = KieuDang.Nen };
             var dauXem = new FlowLayoutPanel { Dock = DockStyle.Top, Height = 42, Padding = new Padding(0), WrapContents = false };
-            _tip.SetToolTip(_xem, "Lăn chuột: phóng to, thu nhỏ. Kéo chỗ trống: dời hình. Nhấp đúp: vừa khung. Trên mặt bằng, kéo cửa cuốn, cửa đi, thang bộ hoặc ký hiệu mặt cắt: đổi chỗ (phóng to cho dễ bấm). Bấm vào ký hiệu mặt cắt: đổi hướng nhìn, xoá.");
-            dauXem.Controls.Add(new Label { Text = "Xem trước:", AutoSize = true, Margin = new Padding(3, 9, 3, 0), Font = KieuDang.Phong(9.5f, true) });
+            _tip.SetToolTip(_xem, "Lăn chuột: phóng to, thu nhỏ. Kéo chỗ trống: dời hình. Nhấp đúp: vừa khung. Trên mặt bằng, kéo cửa cuốn, cửa đi, thang bộ hoặc ký hiệu mặt cắt: đổi chỗ (phóng to cho dễ bấm). Bấm vào cửa: đổi rộng, cao, số cánh, vật liệu, chiều mở. Bấm vào ký hiệu mặt cắt: đổi hướng nhìn, xoá. Nút Trích chi tiết: khoanh một chỗ trên hình để có bản vẽ chi tiết của chỗ đó.");
+            var nhanXem = new Label { Text = "Xem trước:", AutoSize = true, Margin = new Padding(3, 9, 3, 0), Font = KieuDang.Phong(9.5f, true) };
+            dauXem.Controls.Add(nhanXem);
             _chonHinh.Margin = new Padding(3, 5, 5, 3);
-            dauXem.Controls.Add(KieuDang.Boc(_chonHinh));
+            var oHinh = KieuDang.Boc(_chonHinh); int rongHinh = oHinh.Width;
+            dauXem.Controls.Add(oHinh);
             var vua = new NutBo("Vừa khung");
             vua.Click += (_, _) => _xem.VuaKhung();
             dauXem.Controls.Add(vua);
+            dauXem.Controls.Add(DungNutChonCua());
             dauXem.Controls.Add(DungNutThemMatCat());
+            dauXem.Controls.Add(DungNutTrich());
             dauXem.Controls.Add(DungNutTraCua());
-            var goiY = new Label { Text = "Kéo cửa, thang, mặt cắt để đổi chỗ", AutoSize = true, ForeColor = KieuDang.ChuPhu, Margin = new Padding(6, 10, 0, 0) };
+            var goiY = new Label { Text = "Kéo cửa, thang, khu vệ sinh, mặt cắt để đổi chỗ", AutoSize = true, ForeColor = KieuDang.ChuPhu, Margin = new Padding(6, 10, 0, 0) };
             dauXem.Controls.Add(goiY);
             // Khung hẹp thì bỏ dòng gợi ý, không để chữ bị cắt giữa chừng (nội dung vẫn có khi rê chuột lên hình).
             void XepGoiY()
             {
                 int can = goiY.PreferredSize.Width + goiY.Margin.Horizontal;
-                foreach (Control c in dauXem.Controls) if (c != goiY && (c != _nutTraCua || _coDoiCho)) can += c.Width + c.Margin.Horizontal;
+                var ds = dauXem.Controls.Cast<Control>().Where(c => c != goiY && (c != _nutTraCua || _coDoiCho)).ToList();
+                foreach (var c in ds) can += (c == oHinh ? rongHinh : c.Width) + c.Margin.Horizontal;
                 goiY.Visible = can <= dauXem.ClientSize.Width;
+                // Vẫn chật thì bỏ nốt chữ "Xem trước:", để nút cuối hàng không bị cắt.
+                can -= goiY.PreferredSize.Width + goiY.Margin.Horizontal;
+                nhanXem.Visible = can <= dauXem.ClientSize.Width;
+                // Còn chật nữa thì thu ô chọn hình, rồi mới xuống hàng thứ hai.
+                can -= nhanXem.Visible ? 0 : nhanXem.Width + nhanXem.Margin.Horizontal;
+                int thieu = Math.Max(0, can - dauXem.ClientSize.Width);
+                oHinh.Width = rongHinh - Math.Min(thieu, 80); _chonHinh.Width = oHinh.Width - 2 * _chonHinh.Left;
+                int hang = 1, x = 0;
+                foreach (var c in ds.Where(c => c != nhanXem || nhanXem.Visible)) { int w = c.Width + c.Margin.Horizontal; if (x > 0 && x + w > dauXem.ClientSize.Width) { hang++; x = 0; } x += w; }
+                dauXem.WrapContents = hang > 1; dauXem.Height = 42 * hang;
+                dauXem.PerformLayout();
             }
             dauXem.SizeChanged += (_, _) => XepGoiY();
             _nutTraCua.VisibleChanged += (_, _) => XepGoiY();
+            // Nút đổi chữ thì đổi rộng ngay giữa lúc đang xếp chỗ, xếp lại lúc đó không có tác dụng: đợi xếp xong.
+            void XepSau(object? _, EventArgs __) { if (IsHandleCreated) BeginInvoke((Action)XepGoiY); else XepGoiY(); }
+            _nutChonCua.SizeChanged += XepSau;
+            _nutTrich.SizeChanged += XepSau;
             _chonHinh.SelectedIndexChanged += (_, _) => { if (!_dangNapHinh) VeXemTruoc(); };
             var khungXem = new TamTrang { Dock = DockStyle.Fill };
             khungXem.Controls.Add(_xem);
@@ -211,7 +232,7 @@ namespace NhaXuong.GiaoDien
             luoi.RowStyles.Add(new RowStyle(SizeType.AutoSize));
             luoi.RowStyles.Add(new RowStyle(SizeType.Percent, 58));
 
-            var nhomMau = new KhungThe("1. Chọn mẫu xưởng (nhấp đúp để nạp)") { Dock = DockStyle.Fill };
+            var nhomMau = new KhungThe("1. Chọn mẫu nhà (nhấp đúp để nạp)") { Dock = DockStyle.Fill };
             _dsMau.Font = KieuDang.Phong(9.5f);
             _dsMau.Columns.Add("Mã", 150); _dsMau.Columns.Add("Tên", 300); _dsMau.Columns.Add("Mô tả", 600);
             foreach (var g in PhuongAn.ThuVien.Mau.GroupBy(m => m.Nhom))
@@ -232,7 +253,7 @@ namespace NhaXuong.GiaoDien
 
             var nhanMoTa = new Label
             {
-                Text = "2. Hoặc viết mô tả bằng chữ (có dấu hay không dấu), ví dụ: xưởng 48x96m nhịp 24 bước 8 cao 9m cầu trục 10T văn phòng 2 tầng đầu hồi",
+                Text = "2. Hoặc viết mô tả bằng chữ (có dấu hay không dấu), ví dụ: xưởng 48x96m nhịp 24 bước 8 cao 9m cầu trục 10T văn phòng 2 tầng đầu hồi; hoặc: nhà văn phòng 4 tầng 16x42m",
                 Dock = DockStyle.Fill, Font = KieuDang.Phong(9.5f, true), Margin = new Padding(3, 10, 3, 3),
             };
             nhanMoTa.Height = nhanMoTa.Font.Height * 2 + 6;
@@ -283,6 +304,7 @@ namespace NhaXuong.GiaoDien
             _kho.SelectedIndexChanged += (_, _) => TuyChon.KhoGiay = (string)_kho.SelectedItem!;
             k.Controls.Add(An(KieuDang.Boc(_kho)));
             An(O("Mỗi tờ một layout", TuyChon.TaoLayout, v => TuyChon.TaoLayout = v, "Mỗi tờ một layout khổ giấy thật, khung tên ở paper space, viewport đúng tỷ lệ. Tắt: chỉ vẽ hình vào model space."));
+            O("In đen trắng", TuyChon.InDenTrang, v => TuyChon.InDenTrang = v, "Bật khi cần bản đen trắng để nộp hồ sơ. Tắt: in và xuất PDF có màu theo layer, màu nhạt được đậm lại cho rõ trên giấy trắng.");
             if (CheDoAutoCad)
             {
                 An(O("Giữ layer / kiểu chữ / kiểu dim / block có sẵn", TuyChon.GiuDinhNghiaCoSan, v => TuyChon.GiuDinhNghiaCoSan = v,
@@ -310,13 +332,31 @@ namespace NhaXuong.GiaoDien
             _tip.SetToolTip(_tepCua, "Thư viện block cửa của công ty (thu_vien_cua.json trỏ tới tệp DWG / DXF chứa block). Để trống = block mặc định.");
             k.Controls.Add(An(KieuDang.Boc(_tepCua)));
             NutChon(_tepCua);
+            k.Controls.Add(An(new Label { Text = "Bảng giá (.csv):", AutoSize = true, Margin = new Padding(8, 10, 3, 3) }));
+            _tepBangGia.Text = TuyChon.TepBangGia ?? "";
+            _tip.SetToolTip(_tepBangGia, "Bảng giá vật liệu cho nút Xuất khối lượng (bang_gia_chung.csv của lệnh 'nhaxuong gia'). Để trống = tìm du_lieu\\gia\\bang_gia_chung.csv; không có thì vật liệu lấy GIÁ MẪU nhúng sẵn (ô tô vàng trong Excel, không phải công bố giá, sửa được).");
+            _tepBangGia.TextChanged += (_, _) => TuyChon.TepBangGia = string.IsNullOrWhiteSpace(_tepBangGia.Text) ? null : _tepBangGia.Text.Trim();
+            k.Controls.Add(An(KieuDang.Boc(_tepBangGia)));
+            var chonGia = new NutBo("…");
+            chonGia.Click += (_, _) =>
+            {
+                using var d = new OpenFileDialog { Filter = "Bảng giá (*.csv)|*.csv|Mọi tệp|*.*" };
+                if (d.ShowDialog(this) == DialogResult.OK) _tepBangGia.Text = d.FileName;
+            };
+            k.Controls.Add(An(chonGia));
             var dem = new Label { AutoSize = true, Width = 40 };
             k.Controls.Add(An(dem));
             _nutVe.Click += (_, _) => Ve();
             var dong = new NutBo("Đóng");
             dong.Click += (_, _) => { DialogResult = DialogResult.Cancel; Close(); };
             k.Controls.Add(_nutVe);
+            k.Controls.Add(DungNutSketchUp());
+            k.Controls.Add(DungNutDuToan());
+            k.Controls.Add(DungNutTienDo());
+            k.Controls.Add(DungNutThuyetMinh());
+            k.Controls.Add(DungNutVideo());
             k.Controls.Add(DungNutNhapCad());
+            k.Controls.Add(DungNutDiaChat());
             k.Controls.Add(dong);
             k.Controls.Add(DungNutCheDo());
             CancelButton = dong;
@@ -335,6 +375,7 @@ namespace NhaXuong.GiaoDien
         {
             base.OnFormClosing(e);
             if (DialogResult != DialogResult.OK && PhuongAn.DaSua && !HoiLuu()) e.Cancel = true;
+            else if (!DungQuayVideoDeDong()) e.Cancel = true;
         }
 
         // ---------------- Trang thông số ----------------

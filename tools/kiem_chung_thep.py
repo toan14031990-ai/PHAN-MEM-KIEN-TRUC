@@ -249,7 +249,13 @@ def tinh_cau_kien(ck, sl, log):
             s1 = n / t.A + m * (t.hw / 2) / t.Ix
             t1 = v * t.Sf / (t.Ix * t.tw)
             ghi("Ứng suất tương đương (mép bụng)", math.sqrt(s1 * s1 + 3 * t1 * t1), 1.15 * f * gc, f"{th[k]} {d['viTri']}")
-    # 2. Độ mảnh
+    # 2. Độ mảnh. Cột vát ("nach" là tiết diện chân, thấp hơn đầu cột): độ mảnh theo tiết diện giữa chân và đầu,
+    #    ổn định tổng thể kiểm tra tại từng điểm với tiết diện của điểm.
+    cot_vat = not la_keo and nach is not None
+    dau = than
+    if cot_vat:
+        than = noi_suy(nach, dau, 0.5)
+        log.append(f"cột vát: chân {nach.ten()}, đầu {dau.ten()}; tiết diện giữa h = {than.h:g} mm dùng cho độ mảnh")
     lx = ck["lx_m"] * 1000
     if ck["tongIsTrenLs_mm3"] > 0:
         n_kc = ck["tongIsTrenLs_mm3"] / (than.Ix / (L * 1000))
@@ -276,6 +282,11 @@ def tinh_cau_kien(ck, sl, log):
     log.append(f"λx = {lx:.0f}/{than.ix:.1f} = {lam_x:.1f} (λ̄ = {lbx:.3f}, φx = {phx:.3f}); λy = {ly_max:.0f}/{than.iy:.1f} = {lam_y:.1f} (λ̄ = {lby:.3f}, φy = {phy:.3f}); [λ] = {lam_gh:.1f}")
     # 3. Ổn định tổng thể
     t = than
+    sig_lon = 0.0
+    if cot_vat:
+        for d in diem:
+            tt = noi_suy(nach, dau, d["thamSoVat"])
+            sig_lon = max([sig_lon] + [-N * 1e3 / tt.A + abs(M) * 1e6 / tt.Wx for N, M, _ in d["noiLuc_N_M_V"] if N < 0])
     for k in range(len(th)):
         n = max(-d["noiLuc_N_M_V"][k][0] for d in diem)
         if la_keo:
@@ -283,7 +294,19 @@ def tinh_cau_kien(ck, sl, log):
         else:
             mod = max(abs(d["noiLuc_N_M_V"][k][1]) + m_them(d["s_m"]) for d in diem)
         nN = n * 1e3
-        if nN > 1e-3 * t.A * f:
+        if cot_vat:
+            for d in diem:
+                N, M, _ = d["noiLuc_N_M_V"][k]
+                tt, nD = noi_suy(nach, dau, d["thamSoVat"]), -N * 1e3
+                if nD <= 1e-3 * tt.A * f:
+                    continue
+                e = abs(M) * 1e6 / nD
+                # Ježek chậm: chỉ tính các điểm có cận dưới đủ lớn (σ = N/A + M/W) để thành điểm quyết định
+                if nD / tt.A + abs(M) * 1e6 / tt.Wx < 0.6 * sig_lon:
+                    continue
+                pe = phi_e(tt, lam_x * tt.ix, e, f, E)
+                ghi("Ổn định trong mặt phẳng (nén – uốn)", nD / (pe * tt.A), f * gc, f"{th[k]} {d['viTri']}: h = {tt.h:.0f}, N = {-N:.1f} kN, M = {abs(M):.1f} kNm, φe (Ježek trực tiếp) = {pe:.4f}")
+        elif nN > 1e-3 * t.A * f:
             e = mod * 1e6 / nN
             pe = phi_e(t, lx, e, f, E)
             ghi("Ổn định trong mặt phẳng (nén – uốn)", nN / (pe * t.A), f * gc, f"{th[k]}: N = {n:.1f} kN, M = {mod:.1f} kNm, e = {e:.0f} mm, m = {e * t.A / t.Wx:.3f}, φe (Ježek trực tiếp) = {pe:.4f}")
@@ -308,18 +331,23 @@ def tinh_cau_kien(ck, sl, log):
                 giua = [mm(d) for d in pts if l3a - 1e-6 <= d["s_m"] <= l3b + 1e-6]
                 mgiua = max(0.5 * mseg, max(giua) if giua else mseg)
             nseg = max(0.0, max(-d["noiLuc_N_M_V"][k][0] for d in pts)) * 1e3
-            lys = ly / t.iy
-            phys = phi(lys * math.sqrt(f / E), "c")
-            pb = phi_b(t, ly, f, E, psi_th)
-            if nseg > 1e-3 * t.A * f:
-                mx = mgiua * 1e6 / nseg * t.A / t.Wx
-                c = he_so_c(t, mx, lys, phys, pb[0], f, E, mgiua * 1e6 / (nseg * t.h))
-                ghi("Ổn định ngoài mặt phẳng", nseg / (c * phys * t.A), f * gc, f"{th[k]} đoạn {a:.2f}–{b:.2f} m: mx = {mx:.3f}, φy = {phys:.3f}, φb = {pb[0]:.3f}, c = {c:.3f}")
-            if mseg > 1e-6:
-                ghi("Ổn định tổng thể khi uốn (φb)", mseg * 1e6 / (pb[0] * t.Wx) + nseg / t.A, f * gc, f"{th[k]}: φ1 = {pb[1]:.3f}, ψ = {pb[2]:.3f}, α = {pb[3]:.2f}, φb = {pb[0]:.3f}")
+            truong_hop = [(t, mgiua, mseg)]
+            if cot_vat:
+                l3a, l3b = a + (b - a) / 3, b - (b - a) / 3
+                truong_hop = [(noi_suy(nach, dau, d["thamSoVat"]), mm(d) if l3a - 1e-6 <= d["s_m"] <= l3b + 1e-6 else 0.5 * mm(d), mm(d)) for d in pts]
+            for tt, mg3, md in truong_hop:
+                lys = ly / tt.iy
+                phys = phi(lys * math.sqrt(f / E), "c")
+                pb = phi_b(tt, ly, f, E, psi_th)
+                if nseg > 1e-3 * tt.A * f:
+                    mx = mg3 * 1e6 / nseg * tt.A / tt.Wx
+                    c = he_so_c(tt, mx, lys, phys, pb[0], f, E, mg3 * 1e6 / (nseg * tt.h))
+                    ghi("Ổn định ngoài mặt phẳng", nseg / (c * phys * tt.A), f * gc, f"{th[k]} đoạn {a:.2f}–{b:.2f} m: mx = {mx:.3f}, φy = {phys:.3f}, φb = {pb[0]:.3f}, c = {c:.3f}")
+                if md > 1e-6:
+                    ghi("Ổn định tổng thể khi uốn (φb)", md * 1e6 / (pb[0] * tt.Wx) + nseg / tt.A, f * gc, f"{th[k]}: φ1 = {pb[1]:.3f}, ψ = {pb[2]:.3f}, α = {pb[3]:.2f}, φb = {pb[0]:.3f}")
     # 4. Ổn định cục bộ
     for d in diem:
-        t = noi_suy(nach, than, d["thamSoVat"])
+        t = noi_suy(nach, dau, d["thamSoVat"])
         b0 = (t.b - t.tw) / 2
         ghi("Bản cánh b0/tf", b0 / t.tf, 0.5 * math.sqrt(E / f) if la_keo else gh_canh_nen(max(lbx, lby), f, E))
         lw = t.hw / t.tw * math.sqrt(f / E)

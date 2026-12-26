@@ -17,7 +17,7 @@ namespace NhaXuong.Core.QuyTac
             var ds = new SortedSet<double> { 0, len };
             double dy = w.Cuoi.Y - w.Dau.Y;
             if (Math.Abs(dy) > 1)
-                foreach (var y in mai.Mat.SelectMany(m => new[] { m.Y0, m.Y1 }).Concat(mai.Noc))
+                foreach (var y in mai.ChoGay(zMai))
                 {
                     double s = (y - w.Dau.Y) / dy * len;
                     if (s > 1 && s < len - 1) ds.Add(Math.Round(s, 1));

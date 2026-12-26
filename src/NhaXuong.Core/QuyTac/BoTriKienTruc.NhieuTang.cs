@@ -24,8 +24,8 @@ namespace NhaXuong.Core.QuyTac
             if (nt == null) return;
             var kq = new NhieuTangDinhVi { SoTang = nt.SoTang };
             _kq.NhieuTang = kq;
-            kq.HoatTaiSan = nt.HoatTaiSan ?? QuyTacNhieuTang.HoatTaiSan;
-            kq.NguonHoatTaiSan = nt.HoatTaiSan != null ? $"{PathNt}.hoatTaiSan" : QuyTacNhieuTang.NguonHoatTaiSan;
+            kq.HoatTaiSan = nt.HoatTaiSan ?? (_ct.LaNhaVanPhong ? QuyTacNhaVanPhong.HoatTaiSan : QuyTacNhieuTang.HoatTaiSan);
+            kq.NguonHoatTaiSan = nt.HoatTaiSan != null ? $"{PathNt}.hoatTaiSan" : _ct.LaNhaVanPhong ? QuyTacNhaVanPhong.NguonHoatTaiSan : QuyTacNhieuTang.NguonHoatTaiSan;
             // Sàn, dầm sàn: cùng nguồn với kết cấu (ketCau.sanXuong đã tính/khai báo) để kiến trúc tự cập nhật khi kết cấu tính xong.
             var kbSan = _ct.KetCau?.SanXuong;
             kq.DaySan = kbSan?.DaySan ?? nt.DaySan ?? QuyTacNhieuTang.DaySan;
@@ -49,9 +49,10 @@ namespace NhaXuong.Core.QuyTac
             for (int t = 2; t <= nt.SoTang; t++)
                 kq.San.Add(new SanTangDinhVi { Tang = t, Z = nt.CaoDoSan(t), X0 = -bc, Y0 = -bc, X1 = L + bc, Y1 = B + bc });
             double zTren = nt.CaoDoSan(nt.SoTang);
-            _tb.ThongTin(PathNt, $"Xưởng {nt.SoTang} tầng: sàn {string.Join(", ", kq.San.Select(s => $"tầng {s.Tang} {DinhDang.Mm(s.Z)}"))}; tầng {nt.SoTang} cao tới đỉnh cột {DinhDang.Mm(_ct.KhoiNha.CaoDoDinhCot)}. Hoạt tải sàn {kq.HoatTaiSan:0.##} kN/m² ({kq.NguonHoatTaiSan}).");
-            if (_ct.KhoiNha.CaoDoDinhCot - zTren < 4000)
-                _tb.Loi("khoiNha.caoDoDinhCot", $"Đỉnh cột {DinhDang.Mm(_ct.KhoiNha.CaoDoDinhCot)} chỉ cao hơn sàn tầng {nt.SoTang} ({DinhDang.Mm(zTren)}) {DinhDang.Mm(_ct.KhoiNha.CaoDoDinhCot - zTren)}: tầng trên cùng cần ≥ 4,0 m (tăng caoDoDinhCot hoặc giảm chiều cao tầng).");
+            _tb.ThongTin(PathNt, $"{(_ct.LaNhaVanPhong ? "Nhà văn phòng" : "Xưởng")} {nt.SoTang} tầng: sàn {string.Join(", ", kq.San.Select(s => $"tầng {s.Tang} {DinhDang.Mm(s.Z)}"))}; tầng {nt.SoTang} cao tới đỉnh cột {DinhDang.Mm(_ct.KhoiNha.CaoDoDinhCot)}. Hoạt tải sàn {kq.HoatTaiSan:0.##} kN/m² ({kq.NguonHoatTaiSan}).");
+            double caoTrenMin = _ct.LaNhaVanPhong ? 3000 : 4000;
+            if (_ct.KhoiNha.CaoDoDinhCot - zTren < caoTrenMin)
+                _tb.Loi("khoiNha.caoDoDinhCot", $"Đỉnh cột {DinhDang.Mm(_ct.KhoiNha.CaoDoDinhCot)} chỉ cao hơn sàn tầng {nt.SoTang} ({DinhDang.Mm(zTren)}) {DinhDang.Mm(_ct.KhoiNha.CaoDoDinhCot - zTren)}: tầng trên cùng cần ≥ {DinhDang.Met(caoTrenMin)} (tăng caoDoDinhCot hoặc giảm chiều cao tầng).");
             foreach (var c in _ct.CauTruc)
                 if (c.CaoDoDinhRay > 0 && c.CaoDoDinhRay - zTren < 3500)
                     _tb.Loi("cauTruc", $"Cầu trục nhịp {c.Nhip}: đỉnh ray {DinhDang.Mm(c.CaoDoDinhRay)} phải nằm ở tầng trên cùng, cao hơn sàn tầng {nt.SoTang} ({DinhDang.Mm(zTren)}) ≥ 3,5 m.");
@@ -62,7 +63,7 @@ namespace NhaXuong.Core.QuyTac
             foreach (var w in _kq.Tuong.Where(w => w.Loai == LoaiTuong.BaoChe)) w.TangDen = Math.Max(w.TangDen, nt.SoTang);
 
             DungDocXe(nt, kq);
-            DungBuongThang(nt, kq);
+            if (_ct.LaNhaVanPhong) DungThangNhaVanPhong(nt, kq); else DungBuongThang(nt, kq);
         }
 
         // ───────────────────────────── dốc xe ─────────────────────────────
@@ -226,7 +227,7 @@ namespace NhaXuong.Core.QuyTac
         /// Chừa chỗ cho cột theo trị số cố định để lưới trục không đổi khi tiết diện cột được tính lại.</summary>
         internal static double BuocCotChoThang(CongTrinh ct, QuyTacThietKe qt, QuyTacKienTruc q)
         {
-            if (ct.KhoiNha.NhieuTang is not { SoTang: >= 2 } nt) return 0;
+            if (ct.LaNhaVanPhong || ct.KhoiNha.NhieuTang is not { SoTang: >= 2 } nt) return 0;
             var luoi = LuoiTruc.Dung(new[] { 9000.0, 9000.0 }, new[] { 18000.0 });
             var tam = new BoTriKienTruc(ct, luoi, new List<CotDinhVi>(), new List<KheNhietDinhVi>(), qt, q, new DanhSachThongBao());
             double dai = tam.KichThuocThang(MauThangThoatNan(nt), Enumerable.Range(1, nt.SoTang - 1).Max(t => nt.CaoTang(t))).Dai;
@@ -539,7 +540,7 @@ namespace NhaXuong.Core.QuyTac
         {
             var nt = NT; if (nt == null) return;
             var d = _kq.NhieuTang?.DocXe;
-            var goc = _kq.Cua.Where(c => c.Tang == 1 && c.Loai is LoaiCua.CuaSo or LoaiCua.Louver && c.Tuong?.Loai == LoaiTuong.BaoChe
+            var goc = _kq.Cua.Where(c => c.Tang == 1 && !c.LaLoiVao && !_cuaSoNep.Contains(c) && c.Loai is LoaiCua.CuaSo or LoaiCua.Louver && c.Tuong?.Loai == LoaiTuong.BaoChe
                 && c.CaoDoBau + c.Cao <= nt.CaoTang(1) - 300).ToList();  // chỉ ô cửa nằm gọn trong tầng 1 mới lặp lên tầng trên
             for (int t = 2; t <= nt.SoTang; t++)
                 foreach (var c in goc)
@@ -553,6 +554,8 @@ namespace NhaXuong.Core.QuyTac
                     n.VatLieu = c.VatLieu;
                 }
         }
+
+        private const string NguonTrenCuaCuon = " (cửa sổ trên cửa cuốn)";
 
         /// <summary>Ô tường có cửa cuốn ở tầng 1 không có cửa sổ để lặp lên trên: các tầng trên mở cửa sổ như những ô bên cạnh (theo mẫu xưởng 78 × 33 m).
         /// Đầu hồi: cả các ô còn lại của nhịp có cửa cuốn.</summary>
@@ -569,7 +572,7 @@ namespace NhaXuong.Core.QuyTac
                 double r = Math.Min(rongMax ?? 8000, LamXuong100(fb - fa - 2 * 300)), bau = cs.CaoDoBau > 0 ? cs.CaoDoBau : DinhXayChoCuaSo(w, cs.Cao);
                 if (r < CfgCua().RongToiThieu || bau + cs.Cao > nt.CaoTang(1) - 300) continue;
                 for (int t = 2; t <= nt.SoTang; t++)
-                    if (w.CoTang(t)) TaoCua(LoaiCua.CuaSo, r, cs.Cao, bau, w, TamO(a, b, fa, fb, r), t, nguon + " (cửa sổ trên cửa cuốn)", true);
+                    if (w.CoTang(t)) TaoCua(LoaiCua.CuaSo, r, cs.Cao, bau, w, TamO(a, b, fa, fb, r), t, nguon + NguonTrenCuaCuon, true);
             }
         }
 
@@ -579,9 +582,10 @@ namespace NhaXuong.Core.QuyTac
             var nt = NT; var kq = _kq.NhieuTang;
             if (nt == null || kq == null) return;
             string p = PathNt + ".loiLenCao";
-            foreach (var (ma, t, goc, u, v) in _thangXuong)
+            foreach (var (ma, mau, goc, u, v) in _thangXuong)
                 for (int k = 1; k < nt.SoTang; k++)
                 {
+                    var t = _ct.LaNhaVanPhong ? MauThangVanPhong(nt.CaoTang(k)) : mau;
                     var ct = TaoThang(t, p, ma, nt.CaoDoSan(k), nt.CaoDoSan(k + 1));
                     ct.Goc = goc; ct.U = u; ct.V = v; ct.TangChan = k; ct.TangDinh = k + 1;
                     XepThang(ct, t, p, null, null, buong: true);
@@ -599,7 +603,8 @@ namespace NhaXuong.Core.QuyTac
                     for (double y = 0; y <= B + 1; y += Math.Max(1000, B / 60))
                     {
                         if (kq.Buong.Any(b => x > b.X0 && x < b.X1 && y > b.Y0 && y < b.Y1)) continue;
-                        double dmin = cua.Min(c => Math.Sqrt((c.X - x) * (c.X - x) + (c.Y - y) * (c.Y - y))) * QuyTacNhieuTang.HeSoDuongDi;
+                        // Nhà văn phòng đi theo hành lang nên đo gấp khúc; xưởng trống đo thẳng.
+                        double dmin = cua.Min(c => _ct.LaNhaVanPhong ? Math.Abs(c.X - x) + Math.Abs(c.Y - y) : Math.Sqrt((c.X - x) * (c.X - x) + (c.Y - y) * (c.Y - y))) * QuyTacNhieuTang.HeSoDuongDi;
                         max = Math.Max(max, dmin);
                     }
                 kq.KhoangCachThoatNan.Add((tang, max / 1000));

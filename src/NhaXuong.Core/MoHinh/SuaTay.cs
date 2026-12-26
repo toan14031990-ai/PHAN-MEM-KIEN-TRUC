@@ -35,6 +35,8 @@ namespace NhaXuong.Core.MoHinh
         public double Bau { get; set; }
         public HuongMoCua HuongMo { get; set; }
         public BanLeCua BanLe { get; set; }
+        public SoCanhCua? SoCanh { get; set; }
+        public ChatLieuCua? ChatLieu { get; set; }
         public string? VatLieu { get; set; }
     }
 

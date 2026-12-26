@@ -102,7 +102,8 @@ namespace NhaXuong.Structural.Btct
             {
                 var cc = _ch.Cot;
                 (double B, double H, double Gia, bool HopLy)? tot = null;
-                foreach (var b in cc.B)
+                double bMin = BCotMin(nhom);
+                foreach (var b in cc.B.Where(x => x >= bMin))
                     for (double h = b; h <= cc.HMax + 1e-9; h += cc.BuocH)
                     {
                         var t = ThepCot(loc, b, h, l, l0T, l0N, false);
@@ -124,7 +125,7 @@ namespace NhaXuong.Structural.Btct
             tm.Viet($"Bê tông {Bt.Cap}: Rb = {Dd.S(Bt.Rb)} MPa, Rbt = {Dd.S(Bt.Rbt, "0.###")} MPa, Eb = {Dd.S(Bt.Eb, "0")} MPa. Thép dọc {ThDoc.Mac}: Rs = Rsc = {Dd.S(ThDoc.Rs)} MPa, Es = {Dd.S(ThDoc.Es, "0")} MPa; ξR = 0,8/(1 + Rs/(Es·0,0035)) = {Dd.S(ThDoc.XiR, "0.###")}. Đai {ThDai.Mac}: Rsw = {Dd.S(ThDai.Rsw)} MPa.");
             tm.CT($"Chiều dài tính toán trong mặt phẳng khung l0 = {Dd.S(HeSoL0(nhom, true))}·l = {Dd.S(l0T, "0")} mm; ngoài mặt phẳng l0y = {Dd.S(HeSoL0(nhom, false))}·l = {Dd.S(l0N, "0")} mm ({_ch.ChieuDaiTinhToan.Nguon})");
             tm.TieuDe("Nội lực");
-            tm.Viet($"Lấy từ bao nội lực TTGH I của bộ giải khung (mốc 6), tại mọi điểm tính trên các cột thuộc nhóm ({ds.Count} cặp: Mmax, Mmin, Nmax, Nmin kèm nội lực tương ứng). N dương là nén. Phần dài hạn NL, ML là phần tĩnh tải trong cùng tổ hợp (để tính φL).");
+            tm.Viet($"Lấy từ bao nội lực TTGH I của bộ giải khung, tại mọi điểm tính trên các cột thuộc nhóm ({ds.Count} cặp: Mmax, Mmin, Nmax, Nmin kèm nội lực tương ứng). N dương là nén. Phần dài hạn NL, ML là phần tĩnh tải trong cùng tổ hợp (để tính φL).");
             var top = ds.OrderByDescending(x => TinhCot.KiemTra(x.N * 1e3, x.M * 1e6, x.ML * 1e6, x.NL * 1e3, B, H, kq?.A ?? 50, kq?.AsTrong ?? 0, l, l0T, Bt, ThDoc).HeSo).GroupBy(x => (x.Khung, x.PhanTu, x.ToHop)).Select(g => g.First()).Take(8).ToList();
             var bang = new List<string[]> { new[] { "Khung", "Cột", "z (m)", "Cặp", "Tổ hợp", "N (kN)", "M (kNm)", "NL (kN)", "ML (kNm)" } };
             bang.AddRange(top.Select(x => new[] { x.Khung, x.PhanTu, Dd.S(x.X), x.Loai, x.ToHop, Dd.S(x.N, "0.#"), Dd.S(x.M, "0.#"), Dd.S(x.NL, "0.#"), Dd.S(x.ML, "0.#") }));
@@ -183,7 +184,7 @@ namespace NhaXuong.Structural.Btct
             tm.CT($"Qmax = {Dd.S(vMax, "0.#")} kN; đai {dai} – Øđ ≥ max(6; 0,25·{kq.D:0}), s ≤ min(15·d; 500) = {Dd.S(Math.Min(15 * kq.D, 500), "0")} mm");
             tm.CT($"qsw = Rsw·Asw/s = {Dd.S(cat.Qsw1, "0.##")} N/mm {(cat.CoTinhDai ? "≥" : "< ")}0,25·Rbt·b = {Dd.S(0.25 * Bt.Rbt * B, "0.##")} N/mm{(cat.CoTinhDai ? "" : " → không kể đai vào khả năng chịu cắt (8.1.3.3.2)")}; Qb = {Dd.Kn(cat.Qb, "0.#")} kN, Qsw = 0,75·qsw·c0 = {Dd.Kn(cat.Qsw, "0.#")} kN tại c = {Dd.S(cat.C, "0")} mm → Qgh = {Dd.Kn(cat.QGh, "0.#")} kN (bỏ qua ảnh hưởng có lợi của lực nén)");
             tm.Kiem("Chịu cắt", "Q ≤ Qb + Qsw", vMax, cat.QGh / 1e3, "kN", "TCVN 5574:2018 (8.55)");
-            if (nhom == "CotHoi") tm.CB("Cột hồi: khung phẳng đầu hồi không gồm gió thổi vào tường hồi (uốn ngoài mặt phẳng khung). Kỹ sư bổ sung tải gió tường hồi lên cột hồi (lực ghi riêng trong bảng tải mốc 4).");
+            if (nhom == "CotHoi") tm.CB("Cột hồi: khung phẳng đầu hồi không gồm gió thổi vào tường hồi (uốn ngoài mặt phẳng khung). Kỹ sư bổ sung tải gió tường hồi lên cột hồi (lực ghi riêng trong bảng tải trọng).");
             if (_ct.CauTruc?.Count > 0) tm.CB("Nhà có cầu trục: cột BTCT có vai/cột bậc cần thiết kế riêng vai cột và phần cột trên – chưa tự động.");
             tm.TieuDe("Kết luận");
             tm.Viet($"{TenNhom(nhom)}: {B:0} × {H:0} mm, thép dọc {kq.SoThanh}Ø{kq.D:0} ({kq.NB} thanh mỗi cạnh {B:0}, {kq.NH} thanh mỗi cạnh {H:0}), đai {dai}. Hệ số sử dụng lớn nhất {Dd.S(tm.HeSoMax, "0.00")} – {tm.KetLuan}.");

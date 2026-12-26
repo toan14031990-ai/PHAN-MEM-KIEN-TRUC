@@ -33,14 +33,15 @@
     "XaGoC": [
       { "family": "NX_Xa_Go_C", "tep": "NX_Xa_Go_C.rfa", "nguon": "công ty (ví dụ)" },
       { "tep": "M_CFLC-Cold Formed Lipped Channel.rfa", "nguon": "thư viện Revit" },
-      { "tep": "M_C-Channel.rfa", "nguon": "thư viện Revit" }
+      { "tep": "M_C-Channel.rfa", "nguon": "thư viện Revit (không có mép gấp)", "thamSo": { "h": ["d"], "b": ["bf"], "t": ["tw", "Web Thickness"], "tf": ["tf", "Flange Thickness"] } }
     ],
     "XaGoZ": [
       { "family": "NX_Xa_Go_Z", "tep": "NX_Xa_Go_Z.rfa", "nguon": "công ty (ví dụ)" },
       { "tep": "M_CFLZ-Cold Formed Lipped Z.rfa", "nguon": "thư viện Revit" }
     ],
     "ThanhTron": [
-      { "tep": "M_Round Bar.rfa", "nguon": "thư viện Revit" }
+      { "tep": "M_Round Bar.rfa", "nguon": "thư viện Revit" },
+      { "timTheo": ["\\Structural Framing\\", "Round Bar"], "nguon": "thư viện Revit (tìm theo tên)" }
     ],
     "Ong": [
       { "tep": "M_Pipe.rfa", "thamSo": { "d": ["OD"], "t": ["Wall Nominal Thickness", "t"] }, "nguon": "thư viện Revit" },
@@ -52,6 +53,9 @@
     "MongDon": [
       { "family": "NX_Mong_Don", "tep": "NX_Mong_Don.rfa", "nguon": "công ty (ví dụ)" },
       { "tep": "M_Footing-Rectangular.rfa", "thamSo": { "rong": ["Width"], "dai": ["Length"], "day": ["Foundation Thickness"] }, "nguon": "thư viện Revit" }
+    ],
+    "CocTron": [
+      { "family": "NX_Coc_Ly_Tam", "tep": "NX_Coc_Ly_Tam.rfa", "nguon": "công ty (ví dụ)" }
     ],
     "CuaCuon": [
       { "tep": "M_Door-Overhead-Rolling.rfa", "nguon": "thư viện Revit" },
@@ -67,10 +71,15 @@
     ],
     "CuaDi2Canh": [
       { "tep": "M_Double-Flush.rfa", "nguon": "thư viện Revit" },
-      { "tep": "M_Door-Double-Flush Panel.rfa", "nguon": "thư viện Revit" }
+      { "tep": "M_Door-Double-Flush Panel.rfa", "nguon": "thư viện Revit" },
+      { "timTheo": ["\\Doors\\", "Double", "Panel"], "nguon": "thư viện Revit (tìm theo tên)" },
+      { "timTheo": ["\\Doors\\", "Double", "Flush"], "nguon": "thư viện Revit (tìm theo tên)" }
     ],
     "CuaThoatHiem": [
-      { "tep": "M_Single-Flush.rfa", "nguon": "thư viện Revit" }
+      { "tep": "M_Single-Flush.rfa", "nguon": "thư viện Revit" },
+      { "timTheo": ["\\Doors\\", "Double", "Panel"], "nguon": "thư viện Revit (tìm theo tên)" },
+      { "timTheo": ["\\Doors\\", "Double", "Flush"], "nguon": "thư viện Revit (tìm theo tên)" },
+      { "tep": "M_Door-Single-Panel.rfa", "nguon": "thư viện Revit" }
     ],
     "CuaSo": [
       { "tep": "M_Fixed.rfa", "nguon": "thư viện Revit" },
@@ -78,7 +87,26 @@
     ],
     "Louver": [
       { "tep": "M_Louver.rfa", "nguon": "thư viện Revit" },
-      { "tep": "M_Fixed.rfa", "nguon": "thư viện Revit" }
+      { "timTheo": ["\\Windows\\", "Louver"], "nguon": "thư viện Revit (tìm theo tên)" },
+      { "tep": "M_Fixed.rfa", "nguon": "thư viện Revit" },
+      { "tep": "M_Window-Fixed.rfa", "nguon": "thư viện Revit (cửa kính cố định thay louver)" }
+    ],
+    // Thiết bị vệ sinh (Plumbing Fixtures): family đặt tự do (không gắn tường). Family gắn tường / gắn mặt không đặt được
+    // bằng điểm nên add-in dựng hình khối thay thế. "xoayThem" bù nếu family không quay mặt trước về −Y.
+    "XiBet": [
+      { "family": "NX_Xi_Bet", "tep": "NX_Xi_Bet.rfa", "nguon": "công ty (ví dụ)" },
+      { "tep": "M_Toilet-Domestic-3D.rfa", "nguon": "thư viện Revit" },
+      { "tep": "M_Water Closet-Flush Tank.rfa", "nguon": "thư viện Revit" }
+    ],
+    "TieuNam": [
+      { "family": "NX_Tieu_Nam", "tep": "NX_Tieu_Nam.rfa", "nguon": "công ty (ví dụ)" },
+      { "tep": "M_Urinal-3D.rfa", "nguon": "thư viện Revit" },
+      { "timTheo": ["\\Plumbing\\", "Urinal"], "nguon": "thư viện Revit (tìm theo tên)" }
+    ],
+    "Lavabo": [
+      { "family": "NX_Lavabo", "tep": "NX_Lavabo.rfa", "nguon": "công ty (ví dụ)" },
+      { "tep": "M_Counter Top-w Sinks.rfa", "nguon": "thư viện Revit" },
+      { "tep": "M_Sink Vanity-Round.rfa", "nguon": "thư viện Revit" }
     ]
   },
   "thamSoMacDinh": {

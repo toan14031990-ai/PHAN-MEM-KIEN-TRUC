@@ -1,4 +1,4 @@
-// Giao diện cùng tên với thư viện CSI ETABS API (ETABSv1) – chỉ phần mà NhaXuong dùng, tên tham số theo tài liệu CSI OAPI.
+﻿// Giao diện cùng tên với thư viện CSI ETABS API (ETABSv1) – chỉ phần mà NhaXuong dùng, tên tham số theo tài liệu CSI OAPI.
 namespace ETABSv1
 {
     public enum eUnits { lb_in_F = 1, lb_ft_F = 2, kip_in_F = 3, kip_ft_F = 4, kN_mm_C = 5, kN_m_C = 6, kgf_mm_C = 7, kgf_m_C = 8, N_mm_C = 9, N_m_C = 10, Ton_mm_C = 11, Ton_m_C = 12, kN_cm_C = 13, kgf_cm_C = 14, N_cm_C = 15, Ton_cm_C = 16 }
@@ -95,6 +95,7 @@ namespace ETABSv1
         int GetPoints(string Name, ref string Point1, ref string Point2);
         int SetSection(string Name, string PropName, eItemType ItemType = eItemType.Objects, double SVarRelStartLoc = 0, double SVarTotalLength = 0);
         int SetReleases(string Name, ref bool[] II, ref bool[] JJ, ref double[] StartValue, ref double[] EndValue, eItemType ItemType = eItemType.Objects);
+        int SetEndLengthOffset(string Name, bool AutoOffset, double Length1, double Length2, double RZ, eItemType ItemType = eItemType.Objects);
         int SetLocalAxes(string Name, double Ang, eItemType ItemType = eItemType.Objects);
         int SetLoadDistributed(string Name, string LoadPat, int MyType, int Dir, double Dist1, double Dist2, double Val1, double Val2, string CSys = "Global",
             bool RelDist = true, bool Replace = true, eItemType ItemType = eItemType.Objects);

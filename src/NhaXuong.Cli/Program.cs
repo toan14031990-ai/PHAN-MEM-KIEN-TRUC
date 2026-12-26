@@ -27,6 +27,9 @@ Cách dùng:
   nhaxuong mota ""<mô tả>"" [-o <tep.json>] [--mau <MA>]
                                                    Đọc mô tả bằng chữ (vd ""xưởng 48x96m nhịp 24 bước 8 cao 9m cầu trục
                                                    10T văn phòng 2 tầng đầu hồi""), điền các ô, ghi tệp mô hình + kiểm tra
+  nhaxuong diachat <bao_cao.pdf|docx> --vao <tep.json>
+                                                   Đọc báo cáo khảo sát địa chất (hoặc --mau: nền đất mẫu Bắc Ninh, Hải Phòng),
+                                                   tính sức chịu tải nền, cọc (xem: nhaxuong diachat --help)
   nhaxuong ve <tep.json> -o <thu_muc> [tuỳ chọn]   Kiểm tra dữ liệu, dựng mô hình, xuất bộ bản vẽ DXF:
                                                    MB định vị, MB kiến trúc, MB từng tầng văn phòng, mái,
                                                    mặt đứng, mặt cắt, chi tiết cầu thang, thống kê cửa
@@ -45,6 +48,8 @@ Cách dùng:
                                                    trục, cao độ trên mặt bằng, mặt đứng, mặt cắt rồi cập nhật mô hình
                                                    (xem: nhaxuong dongbo --help)
   nhaxuong kiemtra <tep.json> [tuỳ chọn]           Chỉ kiểm tra dữ liệu nhập (in tóm tắt kết cấu)
+  nhaxuong trich <tep.json> --vung <x0,y0,x1,y1> | --tron <x,y,r> [--hinh 'Mặt bằng kiến trúc'] --pdf <ten.pdf> --dxf <ten.dxf>
+                                                    TRÍCH CHI TIẾT vùng khoanh: mặt bằng, mặt đứng, mặt cắt; --luu <tep.json> ghi vùng khoanh vào phương án
   nhaxuong taitrong <tep.json> --xuat <tep.xlsx|thu_muc>  Lập tải trọng + tổ hợp (TCVN 2737:2023), xuất Excel + CSV
                                                    (xem: nhaxuong taitrong --help)
   nhaxuong noiluc <tep.json> --xuat <bang_noi_luc.xlsx> --bieudo <M,N,V>  Giải nội lực khung ngang phẳng,
@@ -71,9 +76,17 @@ Cách dùng:
   nhaxuong dutoan <tep.json> --toanbo --xuat <ten.xlsx>   DỰ TOÁN TỔNG HỢP kiểu G8 (kết cấu + kiến trúc + mái, bao che):
                                                    tổng hợp kinh phí, chi tiết, phân tích/tổng hợp vật tư, bù giá, tệp nhập G8
                                                    (--phan kientruc: chỉ kiến trúc như mốc 5; xem: nhaxuong dutoan --help)
+  nhaxuong tiendo <tep.json> --xuat <ten.xlsx>      TIẾN ĐỘ THI CÔNG từ khối lượng: Excel (sửa là tự tính lại) + .xml cho Microsoft Project
+                                                   [--khoi-cong dd/MM/yyyy] [--lam-chu-nhat] (xem: nhaxuong tiendo --help)
+  nhaxuong thuyetminh <tep.json> --xuat <goc>       THUYẾT MINH kiến trúc, kết cấu, biện pháp thi công ra Word và PDF
+                                                   [--phan kt,kc,tc] (xem: nhaxuong thuyetminh --help)
+  nhaxuong video <tep.json> --xuat <ten.mp4>        VIDEO TRÌNH TỰ THI CÔNG: tự dựng cảnh có máy, cẩu, dàn giáo theo tiến độ, tự quay
+                                                   bằng Google Chrome, lưu MP4 (xem: nhaxuong video --help)
   nhaxuong ifc <tep.json> --xuat <ten.ifc>          Xuất mô hình kiến trúc + kết cấu ra IFC4 (lưới trục, cao độ, cột, dầm,
                                                    kèo, xà gồ, giằng, tường, cửa, sàn, mái, móng, cọc) để mở bằng Revit,
                                                    Tekla, BIM viewer (xem: nhaxuong ifc --help)
+  nhaxuong sketchup <tep.json> --xuat <ten>         Mô hình cho SketchUp: cửa có khung, cánh, kính; tôn sóng; cầu thang; cấu kiện
+                                                   lặp lại là component dùng chung (xem: nhaxuong sketchup --help)
   nhaxuong revit <tep.json> --xuat <ke_hoach.json>  Lập kế hoạch dựng Revit (level, trục, family, phần tử) + tự kiểm tra; add-in
                                                    NhaXuong.Revit đọc tệp này (xem: nhaxuong revit --help)
 
@@ -92,6 +105,7 @@ Tuỳ chọn riêng của lệnh xuat:
   --kho <A1|A3|…>            Khổ giấy của cả bộ (mặc định theo cấu hình hồ sơ, A1)
   --pdf <ten.pdf>            Tệp PDF đầu ra (bắt buộc)
   --dxf <thu_muc|tep.dxf>    Nơi ghi DXF (mặc định: thư mục <ten>_DXF cạnh tệp PDF)
+  --den-trang                PDF và layout in đen trắng để nộp hồ sơ (mặc định: in màu theo layer)
   --dxf-gop                  Gộp mọi tờ vào một tệp DXF nhiều layout (mặc định: mỗi tờ một tệp)
   --ho-so <tep.json>         Cấu hình bộ hồ sơ (bìa, ghi chú chung, đánh số, nhóm xếp tờ) thay cho mặc định
   --png <thu_muc>            Render PNG từng trang PDF để soát bố cục (cần python3 + pymupdf)";
@@ -118,6 +132,7 @@ Tuỳ chọn riêng của lệnh xuat:
             catch (ArgumentException ex) { Console.Error.WriteLine(ex.Message); return 1; }
             if (args[0] == "dongbo") return LenhDongBo.Chay(args.Skip(1).ToArray());
             if (args[0] == "ifc") return LenhIfc.Chay(args.Skip(1).ToArray());
+            if (args[0] == "sketchup") return LenhSketchUp.Chay(args.Skip(1).ToArray());
             if (args[0] == "revit") return LenhRevit.Chay(args.Skip(1).ToArray());
             try
             {
@@ -125,6 +140,10 @@ Tuỳ chọn riêng của lệnh xuat:
                 if (lenh == "gia") return LenhGia.Chay(args.Skip(1).ToArray());
                 if (lenh == "dinhmuc") return LenhDinhMuc.Chay(args.Skip(1).ToArray());
                 if (lenh == "dutoan") return LenhDuToan.Chay(args.Skip(1).ToArray());
+                if (lenh == "diachat") return LenhDiaChat.Chay(args.Skip(1).ToArray());
+                if (lenh == "tiendo") return LenhTienDo.Chay(args.Skip(1).ToArray());
+                if (lenh == "thuyetminh") return LenhThuyetMinh.Chay(args.Skip(1).ToArray());
+                if (lenh == "video") return LenhVideo.Chay(args.Skip(1).ToArray());
                 var tuyChon = DocTuyChon(args.Skip(1).ToArray(), out var viTri);
                 if (viTri.Count != 1) { Console.Error.WriteLine("Thiếu đường dẫn tệp mô hình .json.\n\n" + HuongDan); return 1; }
                 return lenh switch
@@ -132,6 +151,7 @@ Tuỳ chọn riêng của lệnh xuat:
                     "ve" => Ve(viTri[0], tuyChon),
                     "kiemtra" => KiemTra(viTri[0], tuyChon),
                     "xuat" => Xuat(viTri[0], tuyChon),
+                    "trich" => LenhTrich.Chay(viTri[0], tuyChon),
                     "ketcau" => KetCau(viTri[0], tuyChon),
                     _ => SaiLenh(lenh),
                 };
@@ -151,9 +171,9 @@ Tuỳ chọn riêng của lệnh xuat:
             for (int i = 0; i < a.Length; i++)
             {
                 if (a[i] == "--png" && (i + 1 >= a.Length || a[i + 1].StartsWith("-") || a[i + 1].EndsWith(".json"))) d["png"] = null;
-                else if (a[i] is "--dxf-gop" or "--gop") d[a[i].Substring(2)] = null;
+                else if (a[i] is "--dxf-gop" or "--gop" or "--den-trang") d[a[i].Substring(2)] = null;
                 else if (a[i] is "-o" or "--ra" or "--chi" or "--ty-le" or "--kho" or "--chuan-ban-ve" or "--quy-tac" or "--ngay" or "--quy-tac-kien-truc" or "--thu-vien-cua"
-                         or "--pdf" or "--dxf" or "--ho-so" or "--png" or "--quy-tac-ket-cau")
+                         or "--pdf" or "--dxf" or "--ho-so" or "--png" or "--quy-tac-ket-cau" or "--vung" or "--tron" or "--hinh" or "--ten" or "--luu")
                 {
                     if (i + 1 >= a.Length) throw new ArgumentException($"Tuỳ chọn {a[i]} cần một giá trị.");
                     d[a[i].TrimStart('-')] = a[++i];
@@ -226,6 +246,8 @@ Tuỳ chọn riêng của lệnh xuat:
                 ("MB-DINH-VI", () => new MatBangDinhVi(m, chuan, TuyChon(1)).Tao().MotTo()),
                 ("MB-KIEN-TRUC", () => new MatBangKienTruc(m, chuan, TuyChon(2), tv, null, toTk) { ToChiTietThang = toThang }.Tao().MotTo()),
             };
+            // Tờ tổng thể đánh số 00 để số các tờ khác không đổi khi bật, tắt phần cảnh quan.
+            if (MatBangTongThe.CanLap(m)) bo.Insert(0, ("MB-TONG-THE", () => { var tcTt = TuyChon(0); tcTt.TyLe = null; return new MatBangTongThe(m, chuan, tcTt).Tao().MotTo(); }));
             for (int t = 2; t <= nTx + 1; t++) { int tt = t; bo.Add(($"MB-TANG-{tt}", () => new MatBangKienTruc(m, chuan, TuyChon(1 + tt), tv, null, toTk) { ToChiTietThang = toThang, TangXuong = tt }.Tao().MotTo())); }
             for (int t = 1; t <= soTangVp; t++) { int tt = t; bo.Add(($"MB-VP-TANG-{tt}", () => new MatBangKienTruc(m, chuan, TuyChon(2 + nTx + tt), tv, tt, toTk) { ToChiTietThang = toThang }.Tao().MotTo())); }
             int so = 2 + nTx + soTangVp;
@@ -367,20 +389,22 @@ Tuỳ chọn riêng của lệnh xuat:
             var m = kq.MoHinh!;
 
             var xep = new NhaXuong.Drawing.HoSo.XepHoSo(m, chuan, ch, tv, ngay);
+            NhaXuong.UngDung.LapBoBanVe.ThemTrich(xep, m, chuan, tv, g => Console.WriteLine("[CẢNH BÁO] " + g));
             var bo = xep.Tao();
             foreach (var g in bo.CanhBao) Console.WriteLine("[CẢNH BÁO] " + g);
             Console.WriteLine($"=> Bộ hồ sơ {bo.To.Count} trang (bìa + {bo.ToDanhSo.Count()} tờ đánh số), khổ {bo.KhoGiay}:");
             foreach (var t in bo.To)
                 Console.WriteLine($"   {(t.KyHieu == "" ? "(bìa)" : t.KyHieu),-12} {t.SoTo,-6} {t.TyLe,-9} {t.Ten}" + (t.KhungNhin.Count > 1 ? $"  [{t.KhungNhin.Count} hình]" : ""));
 
-            var boPdf = new BoGhiPdf();
+            bool denTrang = tc.ContainsKey("den-trang");
+            var boPdf = new BoGhiPdf { InDenTrang = denTrang };
             boPdf.Ghi(bo, chuan, pdf, $"{m.CongTrinh.ThongTin.Ten} – {ch.Phan}");
             foreach (var g in boPdf.CanhBao) Console.WriteLine("[CẢNH BÁO] " + g);
             Console.WriteLine($"=> Đã xuất PDF {pdf} ({bo.To.Count} trang, font {Path.GetFileName(FontNhaXuong.TepThuong)} / {Path.GetFileName(FontNhaXuong.TepDam)}).");
 
             string goc = Path.Combine(Path.GetDirectoryName(Path.GetFullPath(pdf)) ?? ".", Path.GetFileNameWithoutExtension(pdf));
             string dxf = tc.TryGetValue("dxf", out var dx) && dx != null ? dx : (ch.Dxf.Gop ? goc + ".dxf" : goc + "_DXF");
-            var tepDxf = new BoGhiHoSoDxf().Ghi(bo, chuan, dxf, ch.Dxf.Gop, ch.Dxf.Gop ? "" : ten);
+            var tepDxf = new BoGhiHoSoDxf { InDenTrang = denTrang }.Ghi(bo, chuan, dxf, ch.Dxf.Gop, ch.Dxf.Gop ? "" : ten);
             Console.WriteLine(ch.Dxf.Gop ? $"=> Đã xuất DXF {dxf} ({bo.To.Count} layout)." : $"=> Đã xuất {tepDxf.Count} tệp DXF (mỗi tờ một layout) vào {dxf}.");
 
             var loi = KiemTraHoSo.KiemTra(bo, chuan, xep.VungDung, xep.OKhungTen);

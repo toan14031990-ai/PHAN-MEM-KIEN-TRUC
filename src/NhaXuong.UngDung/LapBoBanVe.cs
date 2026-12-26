@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Globalization;
 using System.IO;
 using System.Linq;
+using System.Text.RegularExpressions;
 using NhaXuong.Core.CauHinh;
 using NhaXuong.Core.KiemTra;
 using NhaXuong.Core.LuuTru;
@@ -14,6 +15,7 @@ using NhaXuong.Drawing.CauHinh;
 using NhaXuong.Drawing.HoSo;
 using NhaXuong.Drawing.TrungGian;
 using NhaXuong.Structural.HoSo;
+using NhaXuong.TrichChiTiet;
 
 namespace NhaXuong.UngDung
 {
@@ -30,10 +32,14 @@ namespace NhaXuong.UngDung
         public string? Ngay { get; set; }
         /// <summary>Mỗi tờ một layout khổ giấy thật có viewport (mặc định). Tắt: chỉ vẽ hình vào model space.</summary>
         public bool TaoLayout { get; set; } = true;
+        /// <summary>In, xuất PDF đen trắng (monochrome.ctb) để nộp hồ sơ. Tắt (mặc định): in màu theo layer, màu nhạt được đậm lại cho rõ trên giấy trắng.</summary>
+        public bool InDenTrang { get; set; }
         /// <summary>Tệp chuẩn trình bày của công ty (layer, kiểu chữ, kiểu dim, khung tên). Trống = chuẩn mặc định.</summary>
         public string? TepChuanBanVe { get; set; }
         public string? TepThuVienCua { get; set; }
         public string? TepCauHinhHoSo { get; set; }
+        /// <summary>Bảng giá vật liệu (.csv) cho nút "Xuất khối lượng". Trống = tìm du_lieu/gia/bang_gia_chung.csv.</summary>
+        public string? TepBangGia { get; set; }
         /// <summary>Layer / kiểu chữ / kiểu dim / block đã có trong bản vẽ đang mở (bản vẽ tạo từ mẫu DWT công ty) thì giữ nguyên định nghĩa đó.</summary>
         public bool GiuDinhNghiaCoSan { get; set; } = true;
         /// <summary>Layout trùng tên đã có trong bản vẽ: true = xoá layout cũ rồi tạo lại; false = tạo layout mới thêm hậu tố "(2)".</summary>
@@ -53,6 +59,8 @@ namespace NhaXuong.UngDung
     public sealed class KetQuaLapBo
     {
         public MoHinhDaDung? MoHinh { get; set; }
+        /// <summary>Mô hình mà bộ kiến trúc vẽ theo: đã mang tiết diện thiết kế nếu có lập bộ kết cấu.</summary>
+        public MoHinhDaDung? MoHinhVe { get; set; }
         public ChuanBanVe Chuan { get; set; } = null!;
         public List<BoBanVeDaLap> Bo { get; } = new();
         public DanhSachThongBao ThongBao { get; } = new();
@@ -70,7 +78,7 @@ namespace NhaXuong.UngDung
             string.IsNullOrWhiteSpace(tc.TepChuanBanVe) ? ChuanBanVe.MacDinh() : ChuanBanVe.DocTep(tc.TepChuanBanVe!);
 
         /// <summary>Lần thiết kế gần nhất trong phiên làm việc (phương án → phương án mang tiết diện đã tính): nhập lại bản vẽ vừa xuất khỏi phải tính lại.</summary>
-        internal static (string PhuongAn, string DaThietKe)? ThietKeGanNhat { get; private set; }
+        internal static (string PhuongAn, string DaThietKe, bool Dat)? ThietKeGanNhat { get; private set; }
 
         public static KetQuaLapBo Lap(CongTrinh ct, TuyChonVe tc, Action<string>? log = null)
         {
@@ -105,7 +113,7 @@ namespace NhaXuong.UngDung
                         Ghi(tk.Dat ? "Thiết kế xong: mọi cấu kiện ĐẠT." : "Thiết kế xong: CÒN CẤU KIỆN KHÔNG ĐẠT (xem bảng cảnh báo trên bản vẽ).");
                         foreach (var d in tk.DieuChinh) kq.ThongBao.ThongTin("cauTruc", d);
                         foreach (var d in tk.CanhBaoKheHo) kq.ThongBao.CanhBao("cauTruc", "Khe hở cầu trục với tiết diện đã tính: " + d);
-                        ThietKeGanNhat = (JsonTuyChon.Ghi(ct), tk.JsonDaThietKe);
+                        ThietKeGanNhat = (JsonTuyChon.Ghi(ct), tk.JsonDaThietKe, tk.Dat);
                         var doc = DocGhiMoHinh.DocChuoi(tk.JsonDaThietKe);
                         if (doc.CongTrinh != null) BlockCua.DienKichThuoc(doc.CongTrinh, new DanhSachThongBao()); // số cánh đo từ block không đi qua JSON
                         var d2 = doc.CongTrinh == null ? null : DungMoHinh.Dung(doc.CongTrinh);
@@ -131,11 +139,13 @@ namespace NhaXuong.UngDung
             }
             // Bộ kiến trúc vẽ SAU khi thiết kế, từ cùng mô hình cuối: nếu thiết kế phải điều chỉnh (vd hạ ray cầu trục)
             // thì mặt cắt kiến trúc và bản vẽ kết cấu vẫn khớp nhau.
+            kq.MoHinhVe = mHoSo;
             if (tc.BoKienTruc)
             {
                 var ch = string.IsNullOrWhiteSpace(tc.TepCauHinhHoSo) ? CauHinhHoSo.MacDinh() : CauHinhHoSo.DocTep(tc.TepCauHinhHoSo!);
                 ch.KhoGiay = tc.KhoGiay;
                 var xep = new XepHoSo(mHoSo, kq.Chuan, ch, tv, tc.NgayKy);
+                ThemTrich(xep, mHoSo, kq.Chuan, tv, g => kq.ThongBao.CanhBao("kienTruc.trichChiTiet", g));
                 var bo = xep.Tao();
                 var muc = new BoBanVeDaLap { Ten = "KT", Phan = ch.Phan, Bo = bo };
                 muc.LoiTuKiemTra.AddRange(KiemTraHoSo.KiemTra(bo, kq.Chuan, xep.VungDung, xep.OKhungTen));
@@ -146,24 +156,71 @@ namespace NhaXuong.UngDung
 
             return kq;
         }
+
+        /// <summary>Thêm tờ cho các chỗ người dùng đã khoanh trích chi tiết (kienTruc.trichChiTiet).</summary>
+        public static void ThemTrich(XepHoSo xep, MoHinhDaDung m, ChuanBanVe chuan, ThuVienCua tv, Action<string> canhBao)
+        {
+            var vung = m.CongTrinh.KienTruc?.TrichChiTiet.Select(VungTrich.Tu).ToList();
+            if (vung is { Count: > 0 }) BoTrich.Them(xep, new NguonTrich(m, chuan, tv), vung, canhBao);
+        }
     }
 
     /// <summary>Các hình xem trước trên hộp thoại (vẽ nhanh một tờ, không xếp hồ sơ).</summary>
     public static class XemTruoc
     {
-        public const string HinhKienTruc = "Mặt bằng kiến trúc";
+        /// <summary>Độ dài các đoạn nét đứt trên màn hình (pixel, xen kẽ nét / hở) của kiểu nét <paramref name="doan"/> (mm giấy) trong hình tỷ lệ 1:<paramref name="tyLe"/>,
+        /// khi 1 mm thật bằng <paramref name="k"/> pixel. Thu nhỏ quá thì giữ cỡ nhỏ nhất còn nhìn ra nét đứt; null = nét liền.</summary>
+        public static float[]? NetTrenManHinh(IReadOnlyList<double>? doan, double tyLe, double k)
+        {
+            if (doan == null || doan.Count < 2 || doan.Count % 2 != 0) return null;
+            const double khoNhoNhat = 2; // đoạn ngắn nhất, pixel
+            double nho = doan.Min(d => Math.Abs(d)) * tyLe * k;
+            if (nho <= 0) return null;
+            double phong = Math.Max(1, khoNhoNhat / nho);
+            return doan.Select(d => (float)(Math.Abs(d) * tyLe * k * phong)).ToArray();
+        }
+
+        public const string HinhKienTruc = "Mặt bằng kiến trúc", HinhTongThe = "Mặt bằng tổng thể";
         public static IReadOnlyList<string> CacHinh(MoHinhDaDung m)
         {
             var ds = new List<string> { "Mặt bằng định vị", HinhKienTruc };
             ds.InsertRange(0, CacTongHop(m));
+            if (MatBangTongThe.CanLap(m)) ds.Add(HinhTongThe);
             for (int t = 2; t <= (m.KienTruc.NhieuTang?.SoTang ?? 1); t++) ds.Add($"Mặt bằng tầng {t}");
             for (int t = 1; t <= (m.CongTrinh.KhoiVanPhong?.SoTang ?? 0); t++) ds.Add($"Mặt bằng văn phòng tầng {t}");
             ds.Add("Mặt bằng mái");
             for (int i = 0; i < m.KienTruc.MatDung.Count; i++) ds.Add($"Mặt đứng {i + 1}");
             foreach (var (_, tenMd) in MatDungVanPhong.CacMat(m)) ds.Add(tenMd[0] + tenMd.Substring(1).ToLowerInvariant());
             foreach (var mc in m.KienTruc.MatCat) ds.Add($"Mặt cắt {mc.Ten}");
+            ds.AddRange(CacHinhTran(m));
+            for (int i = 1; i <= VungDaKhoanh(m).Count; i++) ds.Add(ChiTiet + i);
             return ds;
         }
+
+        /// <summary>Tên mục xem trước của chi tiết đã trích, kèm số.</summary>
+        public const string ChiTiet = "Chi tiết ";
+
+        private static List<VungTrich> VungDaKhoanh(MoHinhDaDung m) => m.CongTrinh.KienTruc?.TrichChiTiet.Select(VungTrich.Tu).ToList() ?? new();
+
+        // Khoanh thử, xem, rồi khoanh tiếp trên cùng một mô hình thì chỉ dựng 3D một lần.
+        private static NguonTrich? _nguon;
+
+        /// <summary>Hình chi tiết của một vùng khoanh.</summary>
+        /// <exception cref="InvalidOperationException">Không trích được, kèm lý do.</exception>
+        public static ToBanVe TaoChiTiet(MoHinhDaDung m, ChuanBanVe c, VungTrich v, int so, string khoGiay)
+        {
+            if (_nguon == null || _nguon.MoHinh != m || _nguon.Chuan != c) _nguon = new NguonTrich(m, c);
+            var (bo, _, cb) = BoTrich.Rieng(_nguon, new[] { v }, khoGiay, null, so);
+            return bo.To.Count > 0 ? bo.To[0].KhungNhin[0].Nguon : throw new InvalidOperationException(cb.Count > 0 ? Regex.Replace(cb[0], @"^Chi tiết \d+: ", "") : "Không lập được tờ chi tiết ở chỗ này.");
+        }
+
+        /// <summary>Mặt bằng trần, đèn: mỗi cụm phòng một hình; tầng giống nhau chung một hình.</summary>
+        private static List<string> CacHinhTran(MoHinhDaDung m)
+        {
+            int n = m.KienTruc.Tran.Count + m.KienTruc.KhuDen.Count == 0 ? 0 : new MatBangTran(m, ChuanBanVe.MacDinh()).CacCum().Count;
+            return Enumerable.Range(1, n).Select(i => n == 1 ? HinhTran : $"{HinhTran} {i}").ToList();
+        }
+        public const string HinhTran = "Mặt bằng trần, đèn";
 
         /// <summary>Tờ gộp mặt bằng, hai mặt đứng (mặt dài, đầu hồi) và hai mặt cắt (ngang, dọc); nhà nhiều tầng có một mục cho mặt bằng mỗi tầng.</summary>
         public static IReadOnlyList<string> CacTongHop(MoHinhDaDung m)
@@ -184,6 +241,13 @@ namespace NhaXuong.UngDung
             return ten.StartsWith(dau, StringComparison.Ordinal) && int.TryParse(ten.Substring(dau.Length), out var t) ? t : 0;
         }
 
+        /// <summary>Tầng của khối văn phòng khi hình đang xem là mặt bằng riêng của khối văn phòng; 0 với hình khác.</summary>
+        public static int TangVanPhong(string ten)
+        {
+            const string dau = "Mặt bằng văn phòng tầng ";
+            return ten.StartsWith(dau, StringComparison.Ordinal) && int.TryParse(ten.Substring(dau.Length), out var t) ? t : 0;
+        }
+
         /// <summary>Các hình của tờ tổng hợp theo thứ tự: mặt bằng, mặt đứng dài, mặt đứng đầu hồi, mặt cắt ngang, mặt cắt dọc, rồi các mặt cắt thêm. Cùng tỷ lệ, không bảng, không khung giấy.</summary>
         public static List<ToBanVe> TaoTongHop(MoHinhDaDung m, ChuanBanVe c, string ten)
         {
@@ -200,6 +264,7 @@ namespace NhaXuong.UngDung
             if (tang > 1) mb.TangXuong = tang;
             var ds = new List<ToBanVe> { mb.Tao(), new MatDung(m, c, Tc(), 0).Tao(), new MatDung(m, c, Tc(), 2).Tao(), Cat(iNgang), Cat(iDoc) };
             ds.AddRange(Enumerable.Range(0, mcs.Count).Where(i => i != iNgang && i != iDoc).Select(Cat));
+            foreach (var to in ds) BoTrich.DanhDau(to, VungDaKhoanh(m), c);
             return ds;
         }
 
@@ -243,6 +308,15 @@ namespace NhaXuong.UngDung
         /// <summary>Dựng tờ xem trước theo tên trong <see cref="CacHinh"/>.</summary>
         public static ToBanVe Tao(MoHinhDaDung m, ChuanBanVe c, string ten, string khoGiay = "A3")
         {
+            var vung = VungDaKhoanh(m);
+            if (ten.StartsWith(ChiTiet, StringComparison.Ordinal) && int.TryParse(ten.Substring(ChiTiet.Length), out int so) && so >= 1 && so <= vung.Count) return TaoChiTiet(m, c, vung[so - 1], so, khoGiay);
+            var to = TaoHinh(m, c, ten, khoGiay);
+            BoTrich.DanhDau(to, vung, c);
+            return to;
+        }
+
+        private static ToBanVe TaoHinh(MoHinhDaDung m, ChuanBanVe c, string ten, string khoGiay)
+        {
             var tc = new TuyChonMatBang { KhoGiay = khoGiay };
             if (ten == "Mặt bằng kiến trúc") return new MatBangKienTruc(m, c, tc).Tao();
             if (ten.StartsWith("Mặt bằng tầng ", StringComparison.Ordinal))
@@ -259,6 +333,12 @@ namespace NhaXuong.UngDung
                 var i = m.KienTruc.MatCat.FindIndex(x => x.Ten == ten.Substring("Mặt cắt ".Length));
                 if (i >= 0) return new MatCat(m, c, tc, i).Tao();
             }
+            if (ten.StartsWith(HinhTran, StringComparison.Ordinal))
+            {
+                int i = CacHinhTran(m).IndexOf(ten);
+                if (i >= 0) return new MatBangTran(m, c, new TuyChonMatBang { KhoGiay = khoGiay, KhungNhin = true }).TaoTatCa()[i];
+            }
+            if (ten == HinhTongThe && MatBangTongThe.CanLap(m)) return new MatBangTongThe(m, c, tc).Tao();
             return new MatBangDinhVi(m, c, tc).Tao();
         }
     }

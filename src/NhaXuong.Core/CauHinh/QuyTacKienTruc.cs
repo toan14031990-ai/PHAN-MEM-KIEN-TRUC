@@ -32,6 +32,9 @@ namespace NhaXuong.Core.CauHinh
         // Mốc 4
         public QuyTacCauThang CauThang { get; set; } = new();
 
+        /// <summary>Trần treo, đèn, độ rọi từng loại phòng.</summary>
+        public QuyTacTran Tran { get; set; } = new();
+
         public static QuyTacKienTruc MacDinh()
         {
             var asm = typeof(QuyTacKienTruc).Assembly;
@@ -117,7 +120,7 @@ namespace NhaXuong.Core.CauHinh
         public double SauRam { get; set; } = 2000;
         public double MoRongRam { get; set; } = 500;
         public double DoDocRam { get; set; } = 10;
-        public double CotNgoaiNha { get; set; } = -150;
+        public double CotNgoaiNha { get; set; } = -200;
         public double KheCoGianX { get; set; } = 6000;
         public double KheCoGianY { get; set; } = 6000;
     }

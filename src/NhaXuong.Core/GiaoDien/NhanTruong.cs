@@ -49,6 +49,8 @@ namespace NhaXuong.Core.GiaoDien
         public string Ten { get; set; } = "";
         /// <summary>Khung to đầu trang: thêm loại cột, số tầng và chiều cao từng tầng.</summary>
         public bool NhapTang { get; set; }
+        /// <summary>Khung chỉ dùng cho nhà xưởng.</summary>
+        public bool ChiXuong { get; set; }
         public List<DongGon> Dong { get; set; } = new();
     }
 
@@ -57,6 +59,10 @@ namespace NhaXuong.Core.GiaoDien
     {
         /// <summary>Bỏ trống: lấy nhãn của ô đầu tiên.</summary>
         public string Nhan { get; set; } = "";
+        /// <summary>Dấu giữa hai ô cạnh nhau.</summary>
+        public string Ngan { get; set; } = "×";
+        /// <summary>Dòng chỉ dùng cho nhà xưởng, ẩn khi thiết kế nhà văn phòng đứng riêng.</summary>
+        public bool ChiXuong { get; set; }
         public List<string> O { get; set; } = new();
     }
 

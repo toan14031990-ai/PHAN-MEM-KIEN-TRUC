@@ -158,6 +158,8 @@ namespace NhaXuong.Structural.ThietKeThep
                 d.NoiLuc = th.Select(h => { var v = pt.TheoToHop(pt.ToHopTinhToan[h], i); return new NoiLucDiem(v.N, v.M, v.V); }).ToArray();
                 ck.Diem.Add(d);
             }
+            var giua = pt.Diem[ds[ds.Count / 2].I];
+            (ck.YGiua, ck.ZGiua) = (giua.Y, giua.Z);
         }
 
         private void TrichCauKien(LuotPhanTich lp, SoDoKhung sk, PhanTichNoiLuc pt)
@@ -175,9 +177,10 @@ namespace NhaXuong.Structural.ThietKeThep
                 if (cot == null) continue;
                 if (zSan.Count > 0) { CotNhieuTang(lp, sk, pt, p, cot, cotPt, zSan); continue; }
                 var loai = cot.Loai == LoaiCot.Giua ? LoaiCauKien.CotGiua : LoaiCauKien.CotBien;
+                var kcCot = kc.Cot.FirstOrDefault(c => c.Cot == cot);
                 var ck = new CauKienKhung { Ma = "C-" + cot.TrucDoc, Khung = kk.Ten, Loai = loai, ChieuDai = p.Z1 - p.Z0, ChanNgam = kc.ChanCot == LienKetGoi.Ngam };
                 var ds = pt.Diem.Select((d, i) => (d, i)).Where(x => x.d.PhanTu == p.Ma).OrderBy(x => x.d.Z)
-                    .Select(x => (x.i, new DiemCauKien { S = x.d.Z - p.Z0, ViTri = $"{ck.Ma}, z = {S(x.d.Z, "0.##")} m" })).ToList();
+                    .Select(x => (x.i, new DiemCauKien { S = x.d.Z - p.Z0, ThamSoVat = kcCot?.ThamSoVat(x.d.Z * 1000) ?? 1, ViTri = $"{ck.Ma}, z = {S(x.d.Z, "0.##")} m" })).ToList();
                 GanNoiLuc(ck, pt, ds);
                 // giằng ngoài mặt phẳng: chân, vai đỡ dầm cầu trục, đỉnh
                 foreach (var v in kk.Vai.Where(v => Math.Abs(v.YCot / 1000 - p.Y0) < 0.005)) ck.DiemGiang.Add(v.ZVai / 1000 - p.Z0);
@@ -293,7 +296,7 @@ namespace NhaXuong.Structural.ThietKeThep
                         {
                             Khung = kk.Ten, Ten = $"Chuyển vị ngang đỉnh cột C-{cot.TrucDoc}", Nhom = cot.Loai == LoaiCot.Giua ? LoaiCauKien.CotGiua : LoaiCauKien.CotBien,
                             ViTri = "C-" + cot.TrucDoc, GiaTri = uy, ChieuDai = (p.Z1 - p.Z0) * 1000, MauSo = nCot, ToHop = th.Ma,
-                            IGoc = (cot.Loai == LoaiCot.Giua ? kc.CotGiua : kc.CotBien).Ix,
+                            IGoc = (cot.Loai == LoaiCot.Giua ? kc.CotGiua : TdDoCung(LoaiCauKien.CotBien, kc.CotBien, kc.CotBienChan)).Ix,
                         };
                 }
                 for (int j = 0; j + 1 < cotPt.Count; j++)
@@ -338,7 +341,17 @@ namespace NhaXuong.Structural.ThietKeThep
             }
         }
 
+        /// <summary>Cột thép hình H cán nóng: chỉ chọn trong bảng cỡ có sẵn.</summary>
+        private IEnumerable<TietDienKc> ThuVienH() => ThepHinhH.Bang.Select(x => { var t = ThepHinhH.Chep(x); t.E = _c.VatLieu.E; return t; });
+
         private static bool Trung(TietDienKc a, TietDienKc b) => Math.Abs(a.H - b.H) < 0.5 && Math.Abs(a.B - b.B) < 0.5 && Math.Abs(a.Tw - b.Tw) < 0.05 && Math.Abs(a.Tf - b.Tf) < 0.05;
+
+        /// <summary>Tiết diện quy đổi độ cứng khi so biến dạng: cột vát lấy tiết diện giữa chân và đầu.</summary>
+        private static TietDienKc TdDoCung(LoaiCauKien l, TietDienKc td, TietDienKc? nach) => l == LoaiCauKien.CotBien && nach != null ? CotVat.TuongDuong(nach, td) : td;
+
+        /// <summary>Tiết diện đầu vát hiện có trong mô hình: nách kèo hoặc chân cột biên vát.</summary>
+        private static TietDienKc? VatHienCo(MoHinhKetCau kc, LoaiCauKien l) =>
+            l == LoaiCauKien.Keo ? (kc.Nach.H > kc.Keo.H + 0.5 ? kc.Nach : null) : l == LoaiCauKien.CotBien && kc.CotBienChan is { } c && c.H < kc.CotBien.H - 0.5 ? c : null;
 
         /// <summary>Kiểm tra nhóm với một tiết diện (gồm biến dạng quy đổi theo tỷ lệ mô men quán tính).</summary>
         private (double U, List<KetQuaCauKien> Ck, List<KetQuaBienDang> Bd) KiemTraNhom(LuotPhanTich lp, LoaiCauKien loai, TietDienKc td, TietDienKc? nach, bool nhanh, double dungSai)
@@ -348,7 +361,7 @@ namespace NhaXuong.Structural.ThietKeThep
             var bd = new List<KetQuaBienDang>();
             foreach (var b in lp.BienDang.Where(b => b.Nhom == loai))
             {
-                double iMoi = td.Ix;
+                double iMoi = TdDoCung(loai, td, nach).Ix;
                 var x = new KetQuaBienDang { Khung = b.Khung, Ten = b.Ten, Nhom = b.Nhom, ViTri = b.ViTri, ChieuDai = b.ChieuDai, MauSo = b.MauSo, ToHop = b.ToHop, IGoc = iMoi, GiaTri = b.GiaTri * b.IGoc / iMoi };
                 bd.Add(x);
                 u = Math.Max(u, x.HeSo);
@@ -380,8 +393,24 @@ namespace NhaXuong.Structural.ThietKeThep
                 tyLeNach = Math.Min(0.6, 2 * (kc.NachDai + kc.CotBien.H / 2) / nhip);
             }
             var ds = new List<(TietDienKc Td, TietDienKc? Nach, double W)>();
-            foreach (var t in ThuVienI(loai, kc.NhieuTang))
+            // Cột biên vát: mỗi tiết diện đầu cột thử với các chiều cao chân; khối lượng lấy trung bình theo chiều cao cột.
+            var cotV = loai == LoaiCauKien.CotBien ? kc.Cot.FirstOrDefault(c => c.TietDienChan != null) : null;
+            double tyLeVat = cotV == null ? 0 : (cotV.ZHetVat - cotV.ZChan) / cotV.ChieuDai;
+            bool cotH = ThepHinhH.Dung(lp.M.CongTrinh.KhoiNha) && loai is (LoaiCauKien.CotBien or LoaiCauKien.CotGiua or LoaiCauKien.CotHoi);
+            foreach (var t in cotH ? ThuVienH() : ThuVienI(loai, kc.NhieuTang))
             {
+                if (cotV != null)
+                {
+                    var daThu = new HashSet<double>();
+                    foreach (var r in _c.ThuVien.I.ChanTrenDauCot)
+                    {
+                        double hc = Math.Max(CotVat.ChanNhoNhat, Math.Round(t.H * r / 50) * 50);
+                        if (hc >= t.H || hc < t.B || !daThu.Add(hc)) continue;
+                        var n = TietDienKc.ChuI(hc, t.B, t.Tw, t.Tf); n.E = t.E;
+                        ds.Add((t, n, KhoiLuong(t, n, tyLeVat)));
+                    }
+                    continue;
+                }
                 if (!laKeo) { ds.Add((t, null, t.A)); continue; }
                 if (kc.NachDai <= 0) { ds.Add((t, null, t.A)); continue; }
                 foreach (var r in _c.ThuVien.I.NachTrenKeo)
@@ -410,7 +439,7 @@ namespace NhaXuong.Structural.ThietKeThep
             ct.KetCau ??= new KetCauKhaiBao();
             switch (l)
             {
-                case LoaiCauKien.CotBien: ct.KetCau.CotBien = KhaiBao(td); break;
+                case LoaiCauKien.CotBien: ct.KetCau.CotBien = KhaiBao(td); if (nach != null) ct.KetCau.CotBienHChan = nach.H; break;
                 case LoaiCauKien.CotGiua: ct.KetCau.CotGiua = KhaiBao(td); break;
                 case LoaiCauKien.CotHoi: ct.KetCau.CotHoi = KhaiBao(td); break;
                 case LoaiCauKien.DamSan: (ct.KetCau.SanXuong ??= new SanXuongKetCauKhaiBao()).DamChinh = KhaiBao(td); break;
@@ -446,9 +475,9 @@ namespace NhaXuong.Structural.ThietKeThep
                 lp = PhanTich(ct);
             }
             var loaiCo = lp.CauKien.Select(c => c.Loai).Distinct().OrderBy(l => l).ToList();
-            var soBo = loaiCo.ToDictionary(l => l, l => (Td: HienCo(lp.M.KetCau, l), Nach: l == LoaiCauKien.Keo && lp.M.KetCau.Nach.H > lp.M.KetCau.Keo.H + 0.5 ? lp.M.KetCau.Nach : null));
+            var soBo = loaiCo.ToDictionary(l => l, l => (Td: HienCo(lp.M.KetCau, l), Nach: VatHienCo(lp.M.KetCau, l)));
             var heSoSoBo = loaiCo.ToDictionary(l => l, l => KiemTraNhom(lp, l, soBo[l].Td, soBo[l].Nach, true, double.PositiveInfinity).U);
-            kq.NhatKy.Add($"Tiết diện sơ bộ: " + string.Join("; ", loaiCo.Select(l => $"{TenNhom(l)} {soBo[l].Td.Ten}{(soBo[l].Nach != null ? " / nách " + soBo[l].Nach!.Ten : "")} (hệ số {S(heSoSoBo[l], "0.##")})")));
+            kq.NhatKy.Add($"Tiết diện ban đầu: " + string.Join("; ", loaiCo.Select(l => $"{TenNhom(l)} {KiemTraCauKienI.TenTd(soBo[l].Td, soBo[l].Nach)} (hệ số {S(heSoSoBo[l], "0.##")})")));
             var daChon = new Dictionary<LoaiCauKien, (TietDienKc Td, TietDienKc? Nach, int N)>();
             var aMin = loaiCo.ToDictionary(l => l, l => 0.0);
             bool hoiTu = !TuChon;
@@ -460,20 +489,25 @@ namespace NhaXuong.Structural.ThietKeThep
                 foreach (var l in loaiCo)
                 {
                     var r = Chon(lp, l, aMin[l]);
+                    // Cột vát có nhiều cặp chân – đầu nặng gần bằng nhau: từ vòng 3, cặp đang dùng còn đạt thì giữ, khỏi nhảy qua lại.
+                    if (vong >= 3 && r != null && r.Value.Nach != null && l == LoaiCauKien.CotBien && daChon.TryGetValue(l, out var cuV)
+                        && KiemTraNhom(lp, l, cuV.Td, cuV.Nach, true, _c.HeSoSuDung.ToiDa).U <= _c.HeSoSuDung.ToiDa)
+                        r = (cuV.Td, cuV.Nach, cuV.N, aMin[l]);
                     if (r == null)
                     {
-                        kq.ThongBao.CanhBao("", $"{TenNhom(l)}: không có tiết diện nào trong thư viện đạt mọi điều kiện – giữ tiết diện hiện có, xem bảng kiểm tra.");
+                        kq.ThongBao.CanhBao("", $"{TenNhom(l)}: không có tiết diện nào trong thư viện đạt mọi điều kiện – giữ tiết diện hiện có, xem bảng kiểm tra." +
+                            (ThepHinhH.Dung(ct.KhoiNha) && l is (LoaiCauKien.CotBien or LoaiCauKien.CotGiua or LoaiCauKien.CotHoi) ? " Vượt cỡ thép hình H lớn nhất: đổi loại cột sang THÉP I (tổ hợp hàn)." : ""));
                         continue;
                     }
-                    var cu = daChon.TryGetValue(l, out var c0) ? c0 : (HienCo(lp.M.KetCau, l), l == LoaiCauKien.Keo ? lp.M.KetCau.Nach : null, 0);
-                    bool khac = !Trung(cu.Item1, r.Value.Td) || (l == LoaiCauKien.Keo && !Trung(cu.Item2 ?? cu.Item1, r.Value.Nach ?? r.Value.Td));
+                    var cu = daChon.TryGetValue(l, out var c0) ? c0 : (HienCo(lp.M.KetCau, l), VatHienCo(lp.M.KetCau, l), 0);
+                    bool khac = !Trung(cu.Item1, r.Value.Td) || !Trung(cu.Item2 ?? cu.Item1, r.Value.Nach ?? r.Value.Td);
                     daChon[l] = (r.Value.Td, r.Value.Nach, r.Value.SoUngVien);
                     if (khac) doi = true;
                     // sau 3 vòng chỉ cho tăng để tránh dao động
                     if (vong >= 3) aMin[l] = Math.Max(aMin[l], r.Value.W);   // cùng thước đo khối lượng với lúc xếp ứng viên
                     GhiVaoMoHinh(ct, l, r.Value.Td, r.Value.Nach);
                 }
-                kq.NhatKy.Add($"Vòng {vong}: " + string.Join("; ", daChon.Select(x => $"{TenNhom(x.Key)} {x.Value.Td.Ten}{(x.Value.Nach != null ? " / nách " + x.Value.Nach.Ten : "")}")) + (doi ? " → giải lại khung" : " → không đổi, hội tụ"));
+                kq.NhatKy.Add($"Vòng {vong}: " + string.Join("; ", daChon.Select(x => $"{TenNhom(x.Key)} {KiemTraCauKienI.TenTd(x.Value.Td, x.Value.Nach)}")) + (doi ? " → giải lại khung" : " → không đổi, hội tụ"));
                 if (!doi && vong > 1) { hoiTu = true; break; }
                 lp = PhanTich(ct);
                 if (!doi) { hoiTu = true; break; }
@@ -485,7 +519,7 @@ namespace NhaXuong.Structural.ThietKeThep
             foreach (var l in loaiCo)
             {
                 var td = HienCo(lp.M.KetCau, l);
-                TietDienKc? nach = l == LoaiCauKien.Keo && lp.M.KetCau.Nach.H > lp.M.KetCau.Keo.H + 0.5 ? lp.M.KetCau.Nach : null;
+                TietDienKc? nach = VatHienCo(lp.M.KetCau, l);
                 var (u, dsCk, bd) = KiemTraNhom(lp, l, td, nach, false, double.PositiveInfinity);
                 var nh = new KetQuaNhom
                 {
@@ -520,9 +554,9 @@ namespace NhaXuong.Structural.ThietKeThep
                     bool laCot = t.Loai == LoaiThanhKhung.Cot;
                     if (laCot)
                     {
-                        var cot = lp.M.Cot.FirstOrDefault(c => Math.Abs(c.X - k.X) < 1 && Math.Abs(c.Y - a.Y) < 5);
+                        var cot = lp.M.Cot.FirstOrDefault(c => Math.Abs(c.X - k.X) < 1 && Math.Abs(c.Y - b.Y) < 5);
                         var lc = cot?.Loai == LoaiCot.Giua ? LoaiCauKien.CotGiua : LoaiCauKien.CotBien;
-                        if (lc == l) tong += td.A * 1e-6 * 7850 * len;
+                        if (lc == l) tong += (t.Vat && nach != null ? (td.A + nach.A) / 2 : td.A) * 1e-6 * 7850 * len;
                     }
                     else if (t.Loai == LoaiThanhKhung.Keo && l == LoaiCauKien.Keo) tong += (t.Vat && nach != null ? (td.A + nach.A) / 2 : td.A) * 1e-6 * 7850 * len;
                     else if (t.Loai == LoaiThanhKhung.CotHoi && l == LoaiCauKien.CotHoi) tong += td.A * 1e-6 * 7850 * len;

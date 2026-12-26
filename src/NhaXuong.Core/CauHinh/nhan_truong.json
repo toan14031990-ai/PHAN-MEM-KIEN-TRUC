@@ -96,6 +96,11 @@
    "donVi": "",
    "goiY": ""
   },
+  "khoiNha.kieuCotThep": {
+   "nhan": "Kiểu cột thép",
+   "donVi": "",
+   "goiY": "Chỉ dùng cho khung thép. Thép hình H: chọn trong các cỡ cán sẵn. Cột biên vát: xưởng một tầng không cầu trục"
+  },
   "khoiNha.phuongPhapThiCong": {
    "nhan": "Phương pháp thi công (BTCT)",
    "donVi": "",
@@ -152,9 +157,9 @@
    "goiY": ""
   },
   "khoiNha.cuaTroi": {
-   "nhan": "Có cửa trời",
+   "nhan": "Có nóc gió",
    "donVi": "",
-   "goiY": ""
+   "goiY": "Nóc gió chạy dọc đỉnh mái, diềm tôn so le chắn mưa (theo bản mẫu)"
   },
   "khoiNha.buocCotHoiToiDa": {
    "nhan": "Bước cột hồi tối đa",
@@ -223,6 +228,46 @@
   },
   "khoiNha.baoChe.vatLieuMai": {
    "nhan": "Vật liệu mái",
+   "donVi": "",
+   "goiY": ""
+  },
+  "nhaVanPhong": {
+   "nhan": "Nhà văn phòng đứng riêng",
+   "donVi": "",
+   "goiY": "Nhà chỉ có văn phòng, không có xưởng. Bật, tắt bằng nút Loại nhà ở giao diện gọn"
+  },
+  "nhaVanPhong.soGianSanh": {
+   "nhan": "Số gian sảnh lễ tân",
+   "donVi": "gian",
+   "goiY": "Để trống = 2 gian (nhà dưới 4 gian thì 1). Tăng để sảnh rộng hơn, bớt phòng bên cạnh"
+  },
+  "nhaVanPhong.rongVeThang": {
+   "nhan": "Bề rộng vế thang",
+   "donVi": "mm",
+   "goiY": "Để trống = 1400"
+  },
+  "nhaVanPhong.phong": {
+   "nhan": "Danh sách phòng",
+   "donVi": "",
+   "goiY": "Bỏ trống dùng danh sách mặc định của từng tầng. Sảnh, hành lang, thang, WC phần mềm tự đặt"
+  },
+  "nhaVanPhong.phong[].ten": {
+   "nhan": "Tên phòng",
+   "donVi": "",
+   "goiY": ""
+  },
+  "nhaVanPhong.phong[].tang": {
+   "nhan": "Tầng",
+   "donVi": "",
+   "goiY": ""
+  },
+  "nhaVanPhong.phong[].dienTich": {
+   "nhan": "Diện tích mong muốn",
+   "donVi": "m²",
+   "goiY": ""
+  },
+  "nhaVanPhong.phong[].laWc": {
+   "nhan": "Là phòng vệ sinh",
    "donVi": "",
    "goiY": ""
   },
@@ -431,8 +476,27 @@
    "donVi": "",
    "goiY": ""
   },
+  "kienTruc.veSinhTheoNguoi": { "nhan": "KHU VỆ SINH THEO SỐ NGƯỜI", "donVi": "", "goiY": "Phần mềm tự tính số thiết bị, cỡ phòng, đặt gần cầu thang, tầng nào cũng có. Để trống cả hai số thì không vẽ" },
+  "kienTruc.veSinhTheoNguoi.soNam": { "nhan": "Số nam mỗi ca (một tầng)", "donVi": "người", "goiY": "Số nam đông nhất trong một ca, tính cho một tầng. Số thiết bị theo Thông tư 58/2026/TT-BYT" },
+  "kienTruc.veSinhTheoNguoi.soNu": { "nhan": "Số nữ mỗi ca (một tầng)", "donVi": "người", "goiY": "Số nữ đông nhất trong một ca, tính cho một tầng. Số thiết bị theo Thông tư 58/2026/TT-BYT" },
+  "kienTruc.veSinhTheoNguoi.mau": { "nhan": "Mẫu bố trí", "donVi": "", "goiY": "Mẫu nào cũng đủ số thiết bị như nhau.\nMẫu 1: lavabo cạnh cửa, tiểu nam áp vách chung với WC nữ.\nMẫu 2: khoang rửa tay chung ở ngoài, hai phòng ở trong (khu sâu hơn khoảng 2 m).\nMẫu 3: tiểu nam sau vách che dài, đứng ngoài không nhìn thấy.\nMẫu 4: xí và tiểu nam một dãy áp tường ngoài, có hộp kỹ thuật; khu nông nhưng dài" },
+  "kienTruc.tran": { "nhan": "TRẦN VÀ ĐÈN", "donVi": "", "goiY": "Chọn loại trần, phần mềm tự chia tấm và đặt đèn theo độ rọi từng phòng" },
+  "kienTruc.tran.loai": { "nhan": "Loại trần các phòng", "donVi": "", "goiY": "Áp dụng cho các phòng, trừ phòng vệ sinh" },
+  "kienTruc.tran.wc": { "nhan": "Trần phòng vệ sinh", "donVi": "", "goiY": "Mặc định là trần chống ẩm" },
+  "kienTruc.tran.cao": { "nhan": "Cao trần các phòng", "donVi": "mm", "goiY": "Để trống = tự lấy, thường 2800" },
+  "kienTruc.tran.caoWc": { "nhan": "Cao trần phòng vệ sinh", "donVi": "mm", "goiY": "Để trống = tự lấy, thường 2600" },
+  "kienTruc.tran.boTriDen": { "nhan": "Tự bố trí đèn", "donVi": "", "goiY": "Số đèn tính theo độ rọi tiêu chuẩn từng chỗ. Bỏ chọn thì không đặt đèn nào" },
+  "kienTruc.tran.xuong": { "nhan": "Đèn khu sản xuất, theo công việc", "donVi": "", "goiY": "Độ rọi: kho 300, thô 200, trung bình 300, nhỏ 500, chính xác 750 lux" },
+  "kienTruc.tran.doRoiXuong": { "nhan": "Độ rọi khu sản xuất", "donVi": "lux", "goiY": "Để trống = theo công việc đã chọn" },
+  "kienTruc.tran.denThang": { "nhan": "Đèn buồng thang bộ", "donVi": "", "goiY": "Đặt đèn ở chiếu nghỉ, chiếu tới, 150 lux" },
+  "kienTruc.tran.phong": { "nhan": "PHÒNG CHỌN TRẦN RIÊNG", "donVi": "", "goiY": "Phòng không ghi ở đây dùng loại trần chung. Bấm Thêm mục để thêm phòng" },
+  "kienTruc.tran.phong[].ten": { "nhan": "Tên phòng", "donVi": "", "goiY": "Ghi như trên mặt bằng, ví dụ PHÒNG HỌP" },
+  "kienTruc.tran.phong[].tang": { "nhan": "Tầng", "donVi": "", "goiY": "Để trống = mọi tầng" },
+  "kienTruc.tran.phong[].loai": { "nhan": "Loại trần", "donVi": "", "goiY": "Để trống = theo loại chung" },
+  "kienTruc.tran.phong[].cao": { "nhan": "Cao trần", "donVi": "mm", "goiY": "Để trống = theo cao trần chung" },
+  "kienTruc.tran.phong[].doRoi": { "nhan": "Độ rọi", "donVi": "lux", "goiY": "Để trống = theo tiêu chuẩn" },
   "kienTruc.khuVeSinh": {
-   "nhan": "KHU VỆ SINH",
+   "nhan": "KHU VỆ SINH KHAI TAY",
    "donVi": "",
    "goiY": "Mỗi khu tự chia WC NAM / WC NỮ, có vách và cửa. Bấm Thêm mục để thêm khu"
   },
@@ -885,10 +949,20 @@
    "donVi": "",
    "goiY": ""
   },
-  "kienTruc.cua[].vatLieu": {
-   "nhan": "Vật liệu",
+  "kienTruc.cua[].soCanh": {
+   "nhan": "Số cánh",
    "donVi": "",
-   "goiY": ""
+   "goiY": "Chỉ cho cửa đi. Trống: theo loại cửa và bề rộng"
+  },
+  "kienTruc.cua[].chatLieu": {
+   "nhan": "Vật liệu cửa đi",
+   "donVi": "",
+   "goiY": "Chọn sẵn thì bản vẽ, 3D, khối lượng cùng đổi theo"
+  },
+  "kienTruc.cua[].vatLieu": {
+   "nhan": "Ghi vật liệu khác",
+   "donVi": "",
+   "goiY": "Chỉ dùng khi không chọn ở ô Vật liệu cửa đi"
   },
   "kienTruc.mauCua": {
    "nhan": "Kích thước và block cửa",
@@ -899,6 +973,26 @@
    "nhan": "CỬA ĐI",
    "donVi": "",
    "goiY": ""
+  },
+  "kienTruc.mauCua.cuaDi.soCanh": {
+   "nhan": "Số cánh",
+   "donVi": "",
+   "goiY": "Cho cửa đi của xưởng và cửa buồng thang. Tự động: từ 1600 mm trở lên là 2 cánh. Đổi riêng từng cửa: bấm vào cửa trên mặt bằng"
+  },
+  "kienTruc.mauCua.cuaDi.chatLieu": {
+   "nhan": "Vật liệu",
+   "donVi": "",
+   "goiY": "Cho mọi cửa đi, trừ cửa buồng thang (giữ thép chống cháy) và cửa kính lối vào. Đổi riêng từng cửa: bấm vào cửa trên mặt bằng"
+  },
+  "kienTruc.mauCua.cuaDi.huongMo": {
+   "nhan": "Chiều mở",
+   "donVi": "",
+   "goiY": "Cho cửa đi của xưởng. Tự động: mở ra ngoài, theo chiều thoát nạn"
+  },
+  "kienTruc.mauCua.cuaDi.banLe": {
+   "nhan": "Bên bản lề",
+   "donVi": "",
+   "goiY": "Cho cửa 1 cánh của xưởng, kể theo chiều trục từ 1, A trở đi"
   },
   "kienTruc.mauCua.cuaDi.rong": {
    "nhan": "Rộng",
@@ -1050,6 +1144,86 @@
    "donVi": "mm",
    "goiY": ""
   },
+  "kienTruc.mai.tuongChanMai": {
+   "nhan": "Có tường chắn mái",
+   "donVi": "",
+   "goiY": "Tấm tường bao chạy cao vượt mái ở bốn mặt nhà, máng xối nằm phía trong, ống thoát nước ngoài nhà. Bỏ tích thì mái vươn ra ngoài tường như cũ."
+  },
+  "kienTruc.mai.caoTuongChanMai": {
+   "nhan": "Chiều cao tường chắn mái",
+   "donVi": "mm",
+   "goiY": "Tính từ đỉnh cột. Trống: vừa che kín mái (từ 1000 đến 3500)"
+  },
+  "kienTruc.trangTriMatTien": {
+   "nhan": "Trang trí mặt tiền",
+   "donVi": "",
+   "goiY": "Khung cổng ốp alu quanh cửa chính, lam nhôm đứng, dải ốp nối các ô cửa, chỗ đặt logo, vách kính lớn ở đầu hồi. Có ở bản vẽ CAD và mô hình SketchUp. Bỏ tích thì mặt tiền để tường trơn."
+  },
+  "kienTruc.mauMatTien": {
+   "nhan": "Mẫu mặt tiền",
+   "donVi": "",
+   "goiY": "Mẫu 1: vách kính lớn, viền màu chạy ngang phía trên rồi xuống ở góc. Mẫu 2: khung có một chân là mảng chéo. Mẫu 3: khung cổng quanh cửa chính. Mẫu 4: vách kính khung nhôm phủ cả mặt tiền từ nền lên mái, dùng được cho nhà văn phòng; kính tự chia theo cột và tầng, không theo cỡ cửa sổ đã nhập."
+  },
+  "kienTruc.cuaMatTien": {
+   "nhan": "Cửa ở mặt tiền",
+   "donVi": "",
+   "goiY": "Cửa kính lối vào: cửa kính hai cánh, vách kính hai bên và phía trên; cửa cuốn dời sang hông, phía sau. Nhà có khối văn phòng riêng thì giữ cửa cuốn."
+  },
+  "kienTruc.vanPhongTang": {
+   "nhan": "Văn phòng ở các tầng",
+   "donVi": "",
+   "goiY": "Chỉ cho xưởng nhiều tầng: dải phòng sau mặt tiền trục 1, mỗi nhịp một phòng."
+  },
+  "kienTruc.vanPhongTang.soTang": {
+   "nhan": "Số tầng có văn phòng",
+   "donVi": "",
+   "goiY": "Tính từ tầng 1."
+  },
+  "kienTruc.vanPhongTang.soBuoc": {
+   "nhan": "Chiều sâu dải văn phòng",
+   "donVi": "bước cột",
+   "goiY": "Số bước cột tính từ trục 1."
+  },
+  "kienTruc.vanPhongTang.tenPhong": {
+   "nhan": "Tên phòng",
+   "donVi": "",
+   "goiY": "Lần lượt theo tầng rồi theo nhịp. Trống: tên mặc định."
+  },
+  "kienTruc.mauVienMatTien": {
+   "nhan": "Màu viền mặt tiền",
+   "donVi": "",
+   "goiY": "Ghi tên màu: xanh lá, xanh dương, đỏ, cam… Trống: mẫu 1 xanh lá, mẫu 2 và 3 xanh dương."
+  },
+  "kienTruc.chuMatTien": {
+   "nhan": "Logo, tên trên mặt tiền",
+   "donVi": "",
+   "goiY": "Trống: logo NT. Ghi tên công ty thì thay logo NT. Ghi dấu - để bỏ."
+  },
+  "kienTruc.sdtMatTien": {
+   "nhan": "Số điện thoại trên mặt tiền",
+   "donVi": "",
+   "goiY": "Trống: 0968 914 390 khi dùng logo NT, không ghi khi đã đổi tên khác. Ghi dấu - để bỏ."
+  },
+  "kienTruc.canhQuan": {
+   "nhan": "Sân đường, cảnh quan quanh nhà",
+   "donVi": "",
+   "goiY": "Đường, hàng rào, cổng, nhà bảo vệ, cây, xe. Có tờ mặt bằng tổng thể, khối lượng và dự toán sân đường. Bỏ tích thì chỉ có xưởng."
+  },
+  "kienTruc.tuongXenKe": {
+   "nhan": "Tường dọc nhà hai màu xen kẽ",
+   "donVi": "",
+   "goiY": "Mỗi bước cột một mảng màu, sáng đậm xen kẽ. Tường đã chọn màu riêng thì giữ màu đó."
+  },
+  "kienTruc.mauTuongSang": {
+   "nhan": "Màu mảng sáng",
+   "donVi": "",
+   "goiY": "Ghi tên màu: ghi sáng, trắng sữa, kem… Trống: ghi sáng."
+  },
+  "kienTruc.mauTuongDam": {
+   "nhan": "Màu mảng đậm",
+   "donVi": "",
+   "goiY": "Ghi tên màu: ghi đậm, xanh dương, xanh rêu… Trống: ghi đậm."
+  },
   "kienTruc.mai.ton": {
    "nhan": "Tôn mái",
    "donVi": "",
@@ -1096,7 +1270,7 @@
    "goiY": ""
   },
   "kienTruc.mai.cuaTroi": {
-   "nhan": "Cửa trời / thông gió",
+   "nhan": "Nóc gió / cửa trời",
    "donVi": "",
    "goiY": ""
   },
@@ -1124,6 +1298,11 @@
    "nhan": "Đến trục",
    "donVi": "",
    "goiY": ""
+  },
+  "kienTruc.mai.cuaTroi.cachDauHoi": {
+   "nhan": "Nóc gió cách đầu hồi",
+   "donVi": "mm",
+   "goiY": "Bỏ trống = 1500 mỗi đầu; 0 = chạy sát đầu hồi"
   },
   "kienTruc.mai.tamLaySang": {
    "nhan": "Tấm lấy sáng",
@@ -1508,7 +1687,7 @@
   "ketCau.diaChat.sucChiuTai": {
    "nhan": "Sức chịu tải nền R",
    "donVi": "kPa",
-   "goiY": ""
+   "goiY": "Để trống: tính từ các lớp đất đã nhập ở nút Địa chất… Nhập số thì dùng đúng số đó."
   },
   "ketCau.diaChat.chieuSauChonMong": {
    "nhan": "Chiều sâu chôn móng",
@@ -1535,13 +1714,28 @@
    "donVi": "",
    "goiY": "Trống: như móng khung"
   },
+  "ketCau.loaiCoc": {
+   "nhan": "Loại cọc",
+   "donVi": "",
+   "goiY": ""
+  },
+  "ketCau.canhCoc": {
+   "nhan": "Đường kính / cạnh cọc",
+   "donVi": "mm",
+   "goiY": "Nhập ở nút Địa chất, nhà mới điền sẵn D400; trống: 300. Cọc ly tâm có D300, 350, 400, 500, 600. Phần mềm tự tính chiều dài, sức chịu tải"
+  },
+  "ketCau.gianCoc": {
+   "nhan": "Giãn cọc để bớt số cọc",
+   "donVi": "",
+   "goiY": "Bật: thử khoảng cách cọc 3d đến 6d theo phương mô men, lấy phương án ít cọc nhất; đài lớn hơn"
+  },
   "ketCau.coc": {
-   "nhan": "Cọc",
+   "nhan": "Cọc nhập tay",
    "donVi": "",
    "goiY": ""
   },
   "ketCau.coc.canh": {
-   "nhan": "Cạnh cọc",
+   "nhan": "Đường kính / cạnh cọc",
    "donVi": "mm",
    "goiY": ""
   },
@@ -1561,7 +1755,7 @@
    "goiY": ""
   },
   "ketCau.cotBien": {
-   "nhan": "Cột biên (tiết diện I)",
+   "nhan": "Cột biên (tiết diện I, H)",
    "donVi": "",
    "goiY": ""
   },
@@ -1585,8 +1779,13 @@
    "donVi": "mm",
    "goiY": ""
   },
+  "ketCau.cotBienHChan": {
+   "nhan": "Cột biên vát: chiều cao chân cột",
+   "donVi": "mm",
+   "goiY": "Trống = nửa chiều cao đầu cột"
+  },
   "ketCau.cotGiua": {
-   "nhan": "Cột giữa (tiết diện I)",
+   "nhan": "Cột giữa (tiết diện I, H)",
    "donVi": "",
    "goiY": ""
   },
@@ -1611,7 +1810,7 @@
    "goiY": ""
   },
   "ketCau.cotHoi": {
-   "nhan": "Cột hồi (tiết diện I)",
+   "nhan": "Cột hồi (tiết diện I, H)",
    "donVi": "",
    "goiY": ""
   },
@@ -1920,6 +2119,36 @@
    "donVi": "mm",
    "goiY": ""
   },
+  "ketCau.sanXuong.thepSanDuoi": {
+   "nhan": "Thép sàn dưới",
+   "donVi": "",
+   "goiY": ""
+  },
+  "ketCau.sanXuong.thepSanDuoi.phi": {
+   "nhan": "Đường kính Φ",
+   "donVi": "mm",
+   "goiY": ""
+  },
+  "ketCau.sanXuong.thepSanDuoi.buoc": {
+   "nhan": "Bước",
+   "donVi": "mm",
+   "goiY": ""
+  },
+  "ketCau.sanXuong.thepSanTren": {
+   "nhan": "Thép sàn trên (gối)",
+   "donVi": "",
+   "goiY": ""
+  },
+  "ketCau.sanXuong.thepSanTren.phi": {
+   "nhan": "Đường kính Φ",
+   "donVi": "mm",
+   "goiY": ""
+  },
+  "ketCau.sanXuong.thepSanTren.buoc": {
+   "nhan": "Bước",
+   "donVi": "mm",
+   "goiY": ""
+  },
   "ketCau.sanXuong.cotDoc": {
    "nhan": "Cột khung dốc xe",
    "donVi": "",
@@ -1973,6 +2202,121 @@
   "ketCau.sanXuong.dayBanDoc": {
    "nhan": "Chiều dày bản dốc",
    "donVi": "mm",
+   "goiY": ""
+  },
+  "ketCau.chanCotThep": {
+   "nhan": "Chân cột thép đã tính / khai báo",
+   "donVi": "",
+   "goiY": "Để trống: lấy theo cấu tạo; nút thiết kế tự ghi bản đế và bu lông đã tính"
+  },
+  "ketCau.chanCotThep[].loaiCot": {
+   "nhan": "Loại cột",
+   "donVi": "",
+   "goiY": ""
+  },
+  "ketCau.chanCotThep[].banDeB": {
+   "nhan": "Bản đế – rộng (theo bề rộng cánh)",
+   "donVi": "mm",
+   "goiY": ""
+  },
+  "ketCau.chanCotThep[].banDeH": {
+   "nhan": "Bản đế – dài (theo chiều cao tiết diện)",
+   "donVi": "mm",
+   "goiY": ""
+  },
+  "ketCau.chanCotThep[].banDeDay": {
+   "nhan": "Bản đế – dày",
+   "donVi": "mm",
+   "goiY": ""
+  },
+  "ketCau.chanCotThep[].soBuLong": {
+   "nhan": "Tổng số bu lông neo",
+   "donVi": "cái",
+   "goiY": "Số chẵn, chia đều hai phía"
+  },
+  "ketCau.chanCotThep[].duongKinh": {
+   "nhan": "Đường kính bu lông neo",
+   "donVi": "mm",
+   "goiY": ""
+  },
+  "ketCau.chanCotThep[].chieuDaiNeo": {
+   "nhan": "Chiều sâu chôn bu lông",
+   "donVi": "mm",
+   "goiY": ""
+  },
+  "ketCau.chanCotThep[].buLongCachTim": {
+   "nhan": "Hàng bu lông cách tim cột",
+   "donVi": "mm",
+   "goiY": ""
+  },
+  "ketCau.chanCotThep[].buLongCachMep": {
+   "nhan": "Bu lông ngoài cách mép bản đế",
+   "donVi": "mm",
+   "goiY": ""
+  },
+  "ketCau.chanCotThep[].suonDay": {
+   "nhan": "Sườn đế – dày",
+   "donVi": "mm",
+   "goiY": ""
+  },
+  "ketCau.chanCotThep[].suonCao": {
+   "nhan": "Sườn đế – cao",
+   "donVi": "mm",
+   "goiY": ""
+  },
+  "ketCau.chanCotThep[].soSuonBung": {
+   "nhan": "Số sườn mỗi bên bụng cột",
+   "donVi": "cái",
+   "goiY": ""
+  },
+  "ketCau.chanCotThep[].hanCanh": {
+   "nhan": "Đường hàn cánh cột vào bản đế",
+   "donVi": "mm",
+   "goiY": "0 là hàn ngấu hoàn toàn"
+  },
+  "ketCau.chanCotThep[].hanSuon": {
+   "nhan": "Đường hàn sườn",
+   "donVi": "mm",
+   "goiY": ""
+  },
+  "ketCau.chanCotThep[].chotRong": {
+   "nhan": "Chốt chịu cắt – rộng",
+   "donVi": "mm",
+   "goiY": ""
+  },
+  "ketCau.chanCotThep[].chotCao": {
+   "nhan": "Chốt chịu cắt – cao",
+   "donVi": "mm",
+   "goiY": ""
+  },
+  "ketCau.chanCotThep[].chotDay": {
+   "nhan": "Chốt chịu cắt – dày",
+   "donVi": "mm",
+   "goiY": ""
+  },
+  "ketCau.chanCotThep[].nTinhToan": {
+   "nhan": "Lực nén tính toán lớn nhất",
+   "donVi": "kN",
+   "goiY": ""
+  },
+  "ketCau.chanCotThep[].nhoTinhToan": {
+   "nhan": "Lực nhổ tính toán lớn nhất",
+   "donVi": "kN",
+   "goiY": ""
+  },
+  "ketCau.chanCotThep[].mTinhToan": {
+   "nhan": "Mô men tính toán lớn nhất",
+   "donVi": "kNm",
+   "goiY": ""
+  },
+  "ketCau.chanCotThep[].qTinhToan": {
+   "nhan": "Lực cắt tính toán lớn nhất",
+   "donVi": "kN",
+   "goiY": ""
+  },
+  "ketCau.chanCotThep[].heSoSuDung": {
+   "nhan": "Hệ số sử dụng",
+   "donVi": "",
    "goiY": ""
   },
   "ketCau.mong": {
@@ -2034,6 +2378,11 @@
    "nhan": "Thép phương Y",
    "donVi": "",
    "goiY": ""
+  },
+  "ketCau.mong[].khoangCachCoc": {
+   "nhan": "Khoảng cách cọc theo By",
+   "donVi": "mm",
+   "goiY": "Trống: 3 lần cạnh cọc"
   },
   "ketCau.mong[].soCoc": {
    "nhan": "Số cọc",
@@ -2142,12 +2491,32 @@
   }
  },
  "luaChon": {
+  "CongViecXuong.Khong": "Không đặt đèn",
+  "CongViecXuong.Kho": "Kho hàng (300 lux)",
+  "CongViecXuong.LapRapTho": "Lắp ráp thô (200 lux)",
+  "CongViecXuong.LapRapTrungBinh": "Lắp ráp, gia công trung bình (300 lux)",
+  "CongViecXuong.LapRapNho": "Lắp ráp chi tiết nhỏ (500 lux)",
+  "CongViecXuong.LapRapChinhXac": "Lắp ráp chính xác (750 lux)",
+  "LoaiTran.Khong": "Không làm trần",
+  "LoaiTran.ThachCaoTha": "Thạch cao thả 600×600",
+  "LoaiTran.ThachCaoChim": "Thạch cao khung chìm",
+  "LoaiTran.Panel": "Panel",
+  "LoaiTran.ChongAmTha": "Thả 600×600 chống ẩm",
+  "LoaiTran.ChongAmChim": "Thạch cao chống ẩm khung chìm",
   "ViTriKhoiVanPhong.TrongXuong": "Trong xưởng",
   "ViTriKhoiVanPhong.NgoaiXuong": "Ngoài xưởng (khối riêng)",
   "MatGhepVanPhong.MatTruoc": "Mặt trước (trục A)",
   "MatGhepVanPhong.MatSau": "Mặt sau (trục dọc cuối)",
   "MatGhepVanPhong.HoiDau": "Hồi đầu (trục 1)",
   "MatGhepVanPhong.HoiCuoi": "Hồi cuối (trục ngang cuối)",
+  "SoCanhCua.MotCanh": "1 cánh",
+  "SoCanhCua.HaiCanh": "2 cánh",
+  "ChatLieuCua.NhomKinh": "Nhôm kính",
+  "ChatLieuCua.KinhCuongLuc": "Kính cường lực",
+  "ChatLieuCua.Thep": "Thép sơn tĩnh điện",
+  "ChatLieuCua.ThepChongChay": "Thép chống cháy EI 60",
+  "ChatLieuCua.Go": "Gỗ công nghiệp",
+  "ChatLieuCua.NhuaLoiThep": "Nhựa lõi thép uPVC",
   "BanLeCua.Phai": "Phải",
   "BanLeCua.Trai": "Trái",
   "CheDoKheNhiet.Khong": "Không đặt khe",
@@ -2174,12 +2543,21 @@
   "HuongThang.YDuong": "Theo +Y",
   "KieuDiemMai.Seno": "Sê nô (tường chắn mái)",
   "KieuDiemMai.VuonMai": "Vươn mái",
+  "MauMatTien.VachKinh": "Mẫu 1: vách kính viền màu",
+  "MauMatTien.MangCheo": "Mẫu 2: mảng chéo",
+  "MauMatTien.KhungCong": "Mẫu 3: khung cổng",
+  "MauMatTien.FullKinh": "Mẫu 4: full kính",
+  "CuaMatTien.CuaCuon": "Cửa cuốn",
+  "CuaMatTien.CuaKinh": "Cửa kính lối vào",
   "LoaiVach.VachNgan": "Vách ngăn",
   "LoaiVach.TuongThap": "Tường thấp",
   "LoaiVach.LanCan": "Tường lan can",
   "LoaiVach.ThuHoi": "Tường thu hồi",
   "KieuLanCan.ThanhDung": "Thanh đứng",
   "KieuLanCan.ThanhNgang": "Thanh ngang",
+  "KieuCotThep.HCanNong": "Thép hình H cán nóng",
+  "KieuCotThep.ToHop": "Chữ I tổ hợp hàn",
+  "KieuCotThep.Vat": "Cột biên vát",
   "LienKetChanCot.Khop": "Khớp",
   "LienKetChanCot.Ngam": "Ngàm",
   "LienKetChanCot.TuDong": "Tự động",
@@ -2206,6 +2584,8 @@
   "LoaiCua.Louver": "Louver (chớp thông gió)",
   "LoaiKhung.Btct": "Bê tông cốt thép",
   "LoaiKhung.ThepTienChe": "Thép tiền chế",
+  "LoaiCoc.LyTam": "Cọc tròn ly tâm",
+  "LoaiCoc.Vuong": "Cọc vuông BTCT",
   "LoaiMong.Bang": "Móng băng",
   "LoaiMong.Coc": "Móng cọc",
   "LoaiMong.Don": "Móng đơn",
@@ -2215,7 +2595,8 @@
   "LoaiTamBaoChe.PanelEps": "Panel EPS",
   "LoaiTamBaoChe.PanelPu": "Panel PU",
   "LoaiTamBaoChe.Ton1Lop": "Tôn 1 lớp",
-  "LoaiThongGioMai.CuaTroi": "Cửa trời",
+  "LoaiThongGioMai.NocGio": "Nóc gió (diềm tôn so le)",
+  "LoaiThongGioMai.CuaTroi": "Cửa trời lá chớp",
   "LoaiThongGioMai.ThongGioNoc": "Thông gió nóc",
   "LoaiTonMai.KlipLok": "Klip-Lok",
   "LoaiTonMai.SeamLock": "Seam-Lock",
@@ -2243,6 +2624,10 @@
   "VatLieuXay.GachRong": "Gạch rỗng",
   "LoaiSanXuong.BtctDoTaiCho": "BTCT đổ tại chỗ",
   "LoaiSanXuong.SanLienHopDeck": "Sàn liên hợp tôn sàn (deck)",
+  "MauVeSinh.MotDay": "Mẫu 4: xí, tiểu một dãy",
+  "MauVeSinh.RuaTayChung": "Mẫu 2: rửa tay chung",
+  "MauVeSinh.TieuVachGiua": "Mẫu 1: tiểu vách giữa",
+  "MauVeSinh.VachChe": "Mẫu 3: vách che kín",
   "MatDocXe.TrucDau": "Trục biên đầu (A)",
   "MatDocXe.TrucCuoi": "Trục biên cuối"
  },
@@ -2250,12 +2635,15 @@
   "schemaVersion",
   "cauKien",
   "ketCau.daThietKe",
-  "ketCau.cotThep",
+  "ketCau.cotThep", "ketCau.diaChat.lop", "ketCau.diaChat.nguon", "ketCau.diaChat.laMau", "ketCau.diaChat.mucNuocNgam", "ketCau.diaChat.caoDoMiengHo", "ketCau.coc.canCu",
   "kienTruc.suaTay",
   "kienTruc.doiCuaCuon",
   "kienTruc.doiCuaDi",
+  "kienTruc.kieuCua",
   "kienTruc.doiBuongThang",
-  "kienTruc.matCat"
+  "kienTruc.veSinhTheoNguoi.doi",
+  "kienTruc.matCat",
+  "kienTruc.trichChiTiet"
  ],
  "trangGon": {
   "nhom": [
@@ -2271,18 +2659,48 @@
     "ten": "Lưới cột và mái",
     "dong": [
      { "nhan": "Bước cột", "o": ["khoiNha.chiaBuoc.buocMongMuon"] },
-     { "nhan": "Nhịp (để trống = tự chia)", "o": ["khoiNha.nhipMongMuon"] },
-     { "nhan": "Độ dốc mái", "o": ["khoiNha.doDocMai"] }
+     { "chiXuong": true, "nhan": "Nhịp (để trống = tự chia)", "o": ["khoiNha.nhipMongMuon"] },
+     { "nhan": "Độ dốc mái", "o": ["khoiNha.doDocMai"] },
+     { "chiXuong": true, "nhan": "Nóc gió trên đỉnh mái", "o": ["khoiNha.cuaTroi"] },
+     { "nhan": "Tường chắn mái", "ngan": "cao", "o": ["kienTruc.mai.tuongChanMai", "kienTruc.mai.caoTuongChanMai"] },
+     { "nhan": "Mặt tiền", "o": ["kienTruc.trangTriMatTien"] },
+     { "chiXuong": true, "nhan": "Cửa ở mặt tiền", "o": ["kienTruc.cuaMatTien"] },
+     { "nhan": "Màu viền mặt tiền", "o": ["kienTruc.mauVienMatTien"] },
+     { "nhan": "Logo / số điện thoại mặt tiền", "ngan": "/", "o": ["kienTruc.chuMatTien", "kienTruc.sdtMatTien"] },
+     { "chiXuong": true, "nhan": "Tường dọc nhà hai màu xen kẽ", "o": ["kienTruc.tuongXenKe"] },
+     { "chiXuong": true, "nhan": "Màu mảng sáng / mảng đậm", "ngan": "/", "o": ["kienTruc.mauTuongSang", "kienTruc.mauTuongDam"] },
+     { "nhan": "Sân đường, cảnh quan quanh nhà", "o": ["kienTruc.canhQuan"] }
     ]
    },
    {
     "ten": "Tường và cửa",
     "dong": [
      { "nhan": "Tường bao ngoài (dày × cao)", "o": ["kienTruc.chieuCaoTuong.dayTuongBao", "kienTruc.chieuCaoTuong.tuongBao"] },
-     { "nhan": "Phía trên tường bao", "o": ["kienTruc.chieuCaoTuong.tamTuongBao"] },
-     { "nhan": "Cửa cuốn (rộng × cao)", "o": ["kienTruc.mauCua.cuaCuon.rong", "kienTruc.mauCua.cuaCuon.cao"] },
+     { "chiXuong": true, "nhan": "Phía trên tường bao", "o": ["kienTruc.chieuCaoTuong.tamTuongBao"] },
+     { "chiXuong": true, "nhan": "Cửa cuốn (rộng × cao)", "o": ["kienTruc.mauCua.cuaCuon.rong", "kienTruc.mauCua.cuaCuon.cao"] },
      { "nhan": "Cửa đi (rộng × cao)", "o": ["kienTruc.mauCua.cuaDi.rong", "kienTruc.mauCua.cuaDi.cao"] },
+     { "nhan": "Cửa đi: số cánh, vật liệu", "ngan": "/", "o": ["kienTruc.mauCua.cuaDi.soCanh", "kienTruc.mauCua.cuaDi.chatLieu"] },
+     { "nhan": "Cửa đi: chiều mở, bản lề", "ngan": "/", "o": ["kienTruc.mauCua.cuaDi.huongMo", "kienTruc.mauCua.cuaDi.banLe"] },
      { "nhan": "Cửa sổ (rộng × cao)", "o": ["kienTruc.mauCua.cuaSo.rong", "kienTruc.mauCua.cuaSo.cao"] }
+    ]
+   },
+   {
+    "ten": "Trần và đèn",
+    "dong": [
+     { "nhan": "Loại trần các phòng", "o": ["kienTruc.tran.loai"] },
+     { "nhan": "Trần phòng vệ sinh", "o": ["kienTruc.tran.wc"] },
+     { "nhan": "Cao trần: phòng / vệ sinh", "ngan": "/", "o": ["kienTruc.tran.cao", "kienTruc.tran.caoWc"] },
+     { "nhan": "Tự bố trí đèn", "o": ["kienTruc.tran.boTriDen"] },
+     { "nhan": "Đèn khu sản xuất", "o": ["kienTruc.tran.xuong"] },
+     { "nhan": "Đèn buồng thang", "o": ["kienTruc.tran.denThang"] }
+    ]
+   },
+   {
+    "ten": "Khu vệ sinh (để trống = không vẽ)",
+    "chiXuong": true,
+    "dong": [
+     { "nhan": "Số nam / nữ mỗi ca, một tầng", "ngan": "/", "o": ["kienTruc.veSinhTheoNguoi.soNam", "kienTruc.veSinhTheoNguoi.soNu"] },
+     { "nhan": "Mẫu bố trí", "o": ["kienTruc.veSinhTheoNguoi.mau"] }
     ]
    },
    {
@@ -2362,11 +2780,20 @@
    ]
   },
   {
+   "ten": "Nhà văn phòng riêng",
+   "nhom": [
+    {
+     "duongDan": "nhaVanPhong"
+    }
+   ]
+  },
+  {
    "ten": "Khu vệ sinh",
    "nhom": [
     {
      "duongDan": "kienTruc",
      "chiGom": [
+      "veSinhTheoNguoi",
       "khuVeSinh"
      ]
     }
@@ -2390,7 +2817,21 @@
       "ongThoatNuoc",
       "opTrangTri",
       "cauThang",
-       "khuVeSinh"
+      "veSinhTheoNguoi",
+      "khuVeSinh",
+      "tran"
+     ]
+    }
+   ]
+  },
+  {
+   "ten": "Trần, đèn",
+   "nhom": [
+    {
+     "duongDan": "kienTruc",
+     "hienSan": true,
+     "chiGom": [
+      "tran"
      ]
     }
    ]

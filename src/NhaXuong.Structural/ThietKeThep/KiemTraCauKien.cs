@@ -35,7 +35,7 @@ namespace NhaXuong.Structural.ThietKeThep
     /// <summary>Một cặp nội lực tại một điểm (N nén âm như bộ giải; đơn vị kN, kNm).</summary>
     public readonly record struct NoiLucDiem(double N, double M, double V);
 
-    /// <summary>Một điểm kiểm tra trên cấu kiện: toạ độ dọc cấu kiện s (m), tham số tiết diện vát (0 = tiết diện nách, 1 = tiết diện kèo) và nội lực theo từng tổ hợp.</summary>
+    /// <summary>Một điểm kiểm tra trên cấu kiện: toạ độ dọc cấu kiện s (m), tham số tiết diện vát (0 = nách kèo hoặc chân cột vát, 1 = thân kèo hoặc đầu cột) và nội lực theo từng tổ hợp.</summary>
     public sealed class DiemCauKien
     {
         public double S { get; set; }
@@ -56,6 +56,9 @@ namespace NhaXuong.Structural.ThietKeThep
         /// <summary>Mã các tổ hợp nguy hiểm (song song với NoiLuc của mỗi điểm).</summary>
         public List<string> ToHop { get; set; } = new();
         public double ChieuDai { get; set; }
+        /// <summary>Điểm giữa cấu kiện trên khung (m), để ghi hệ số sử dụng lên hình.</summary>
+        public double YGiua { get; set; }
+        public double ZGiua { get; set; }
         /// <summary>Chiều dài tính toán trong mặt phẳng khung (m) và cách tính.</summary>
         public double Lx { get; set; }
         public string CanCuLx { get; set; } = "";
@@ -95,7 +98,10 @@ namespace NhaXuong.Structural.ThietKeThep
 
         private double GammaC(LoaiCauKien l) => l is LoaiCauKien.Keo or LoaiCauKien.DamSan or LoaiCauKien.DamPhu ? _c.GammaC.Keo : _c.GammaC.Cot;
 
-        /// <summary>Tiết diện tại tham số vát s (0 = nách, 1 = kèo).</summary>
+        /// <summary>Tên tiết diện; cấu kiện vát ghi thêm tiết diện đầu kia (kèo: nách, cột: chân).</summary>
+        public static string TenTd(TietDienKc td, TietDienKc? nach) => nach == null ? td.Ten : $"{td.Ten} / {(nach.H < td.H ? "chân" : "nách")} {nach.Ten}";
+
+        /// <summary>Tiết diện tại tham số vát s (0 = nách kèo hoặc chân cột, 1 = thân kèo hoặc đầu cột).</summary>
         public static TietDienKc TaiDiem(TietDienKc td, TietDienKc? nach, double s)
         {
             if (nach == null || s >= 1 - 1e-9 || Math.Abs(nach.H - td.H) < 0.5) return td;
@@ -104,6 +110,7 @@ namespace NhaXuong.Structural.ThietKeThep
             return t;
         }
 
+        /// <param name="nach">Kèo vát: tiết diện nách. Cột vát: tiết diện chân (<paramref name="td"/> là đầu cột).</param>
         /// <param name="nhanh">true: chỉ trả về hệ số sử dụng lớn nhất (bỏ chuỗi công thức) – dùng khi dò thư viện.</param>
         public KetQuaCauKien KiemTra(CauKienKhung ck, TietDienKc td, TietDienKc? nach, bool nhanh = false, double dungSai = double.PositiveInfinity)
         {
@@ -154,7 +161,10 @@ namespace NhaXuong.Structural.ThietKeThep
             }
 
             // ── 2. Độ mảnh ──
-            var tdOd = td; // tiết diện dùng cho ổn định tổng thể: tiết diện thân (kèo / cột)
+            // Tiết diện dùng cho ổn định tổng thể: thân kèo, thân cột; cột vát lấy tiết diện giữa chân và đầu để tính độ mảnh,
+            // còn ứng suất ổn định kiểm tra tại từng điểm với tiết diện của điểm đó.
+            bool cotVat = !laKeo && nach != null;
+            var tdOd = cotVat ? CotVat.TuongDuong(nach!, td) : td;
             double ix = Math.Sqrt(tdOd.Ix / tdOd.A), iy = Math.Sqrt(tdOd.Iy / tdOd.A);
             double lx = ck.Lx * 1000;
             if (ck.TongIsTrenLs > 0)
@@ -163,7 +173,7 @@ namespace NhaXuong.Structural.ThietKeThep
                 double mu = TieuChuanThep.MuCotKhung(nKc, ck.ChanNgam);
                 lx = mu * ck.ChieuDai * 1000;
                 ck.Lx = lx / 1000;
-                ck.CanCuLx = $"cột khung tự do chuyển vị ngang, chân {(ck.ChanNgam ? "ngàm: μ = √((n + 0,56)/(n + 0,14))" : "khớp: μ = 2√(1 + 0,38/n)")}, n = Σ(Is/ls)/(Ic/lc) = {S(nKc, "0.###")} → μ = {S(mu, "0.###")}, lx = μ·H = {S(lx, "0")} mm";
+                ck.CanCuLx = $"{(cotVat ? $"cột vát, Ic lấy tại tiết diện giữa h = {S(tdOd.H, "0")} mm; " : "")}cột khung tự do chuyển vị ngang, chân {(ck.ChanNgam ? "ngàm: μ = √((n + 0,56)/(n + 0,14))" : "khớp: μ = 2√(1 + 0,38/n)")}, n = Σ(Is/ls)/(Ic/lc) = {S(nKc, "0.###")} → μ = {S(mu, "0.###")}, lx = μ·H = {S(lx, "0")} mm";
             }
             var doanGiang = new List<(double A, double B)>();
             if (!laKeo)
@@ -196,7 +206,21 @@ namespace NhaXuong.Structural.ThietKeThep
                 }
                 double nN = n * 1e3;
                 // 3a. Trong mặt phẳng: N/(φe·A) ≤ f·γc (cấu kiện nén – uốn)
-                if (nN > 1e-3 * tdOd.A * f)
+                if (cotVat)
+                {
+                    foreach (var d in ck.Diem)
+                    {
+                        double nD = -d.NoiLuc[k].N * 1e3;
+                        var t = TaiDiem(td, nach, d.ThamSoVat);
+                        if (nD <= 1e-3 * t.A * f) continue;
+                        double mD = Math.Abs(d.NoiLuc[k].M), e = mD * 1e6 / nD, lxD = lamX * Math.Sqrt(t.Ix / t.A);
+                        double phiE = TieuChuanThep.PhiE(t, lxD, e, f, eM), sig = nD / (phiE * t.A);
+                        Them(NhomKiemTra.OnDinhTongThe, "Ổn định trong mặt phẳng (nén – uốn)", sig, f * gc, () =>
+                            $"cột vát, λ̄x = {S(lbx, "0.###")} theo tiết diện giữa; tại {d.ViTri}: h = {S(t.H, "0")} mm, A = {S(t.A, "0")} mm²; e = M/N = {S(mD, "0.#")}/{S(nD / 1e3, "0.#")} = {S(e, "0")} mm; φe = {S(phiE, "0.###")} (Ježek, tiết diện thực); " +
+                            $"N/(φe·A) = {S(nD, "0")}/({S(phiE, "0.###")}·{S(t.A, "0")}) = {S(sig, "0.#")} MPa ≤ f·γc = {S(f * gc, "0.#")} MPa", ck.ToHop[k], d.ViTri, "MPa");
+                    }
+                }
+                else if (nN > 1e-3 * tdOd.A * f)
                 {
                     double wx = tdOd.Ix / (tdOd.H / 2);
                     // kèo vát: M lấy ngoài đoạn nách (thân kèo) – trong đoạn nách tiết diện lớn hơn đã kiểm tra bền; cột: M lớn nhất chiều dài cột
@@ -233,7 +257,22 @@ namespace NhaXuong.Structural.ThietKeThep
                     double l3a = a + (b - a) / 3, l3b = b - (b - a) / 3;
                     double mGiua = laKeo ? mSeg : Math.Max(0.5 * mSeg, trong.Where(d => d.S >= l3a - 1e-6 && d.S <= l3b + 1e-6).Select(d => Math.Abs(d.NoiLuc[k].M) + (ck.MGioHoi > 0 ? ck.MGioHoi * 4 * (d.S / ck.ChieuDai) * (1 - d.S / ck.ChieuDai) : 0)).DefaultIfEmpty(mSeg).Max());
                     double nSeg = Math.Max(0, trong.Max(d => -d.NoiLuc[k].N)) * 1e3;
-                    double iyS = iy, lamYs = ly / iyS, lbyS = TieuChuanThep.LamDaQuyUoc(lamYs, f, eM);
+                    if (cotVat)
+                    {
+                        // Mỗi điểm với tiết diện của nó; điểm ngoài một phần ba giữa lấy nửa mô men (như quy tắc cho cột không đổi tiết diện).
+                        foreach (var d in trong)
+                        {
+                            var t = TaiDiem(td, nach, d.ThamSoVat);
+                            double mD = Math.Abs(d.NoiLuc[k].M);
+                            NgoaiMatPhang(t, d.S >= l3a - 1e-6 && d.S <= l3b + 1e-6 ? mD : 0.5 * mD, mD, TieuChuanThep.It(t), $"{ten}, tại s = {S(d.S, "0.##")} m (h = {S(t.H, "0")} mm)");
+                        }
+                        continue;
+                    }
+                    NgoaiMatPhang(tdOd, mGiua, mSeg, it, ten);
+
+                    void NgoaiMatPhang(TietDienKc tdOd, double mGiua, double mSeg, double it, string ten)
+                    {
+                    double iyS = Math.Sqrt(tdOd.Iy / tdOd.A), lamYs = ly / iyS, lbyS = TieuChuanThep.LamDaQuyUoc(lamYs, f, eM);
                     double phiYs = TieuChuanThep.Phi(lbyS, LoaiDuongCong.C);
                     var pb = TieuChuanThep.PhiB(tdOd, ly, f, eM, psiTh);
                     double wx = tdOd.Ix / (tdOd.H / 2);
@@ -252,6 +291,7 @@ namespace NhaXuong.Structural.ThietKeThep
                         Them(NhomKiemTra.OnDinhTongThe, "Ổn định tổng thể khi uốn (φb)", sig, f * gc, () =>
                             $"{ten}: lo = {S(ly, "0")} mm; α = {S(pb.Alpha, "0.##")}, ψ = {S(pb.Psi, "0.###")}, φ1 = {S(pb.Phi1, "0.###")} → φb = {S(pb.PhiB, "0.###")}; " +
                             $"M/(φb·Wx) + N/A = {S(mSeg, "0.#")}·10⁶/({S(pb.PhiB, "0.###")}·{S(wx, "0")}) + {S(nSeg / 1e3, "0.#")}·10³/{S(tdOd.A, "0")} = {S(sig, "0.#")} MPa ≤ f·γc = {S(f * gc, "0.#")} MPa", ck.ToHop[k], ten, "MPa");
+                    }
                     }
                 }
                 if (Vuot()) return kq;

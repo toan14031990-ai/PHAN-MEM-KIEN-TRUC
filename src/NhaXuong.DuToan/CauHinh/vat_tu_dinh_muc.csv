@@ -58,7 +58,12 @@ BT.M250,Bê tông thương phẩm B20 (M250),m3,Bê tông thương phẩm,be ton
 BT.M300,Bê tông thương phẩm B22.5 (M300),m3,Bê tông thương phẩm,be tong & m300|b22.5|mac 300 & !nhua|khi|block|gach|coc|cot
 BT.M350,Bê tông thương phẩm B25 (M350),m3,Bê tông thương phẩm,be tong & m350|b25|mac 350 & !nhua|khi|block|gach|coc|cot
 BT.M400,Bê tông thương phẩm B30 (M400),m3,Bê tông thương phẩm,be tong & m400|b30|mac 400 & !nhua|khi|block|gach|coc|cot
-COC.BT,Cọc bê tông ly tâm / cọc vuông BTCT,m,Bê tông đúc sẵn,coc & be tong|btct|ly tam|phc|pc|vuong
+COC.BT,Cọc vuông BTCT,m,Bê tông đúc sẵn,coc & be tong|btct|vuong & !ly tam|phc
+COC.LT.D300,Cọc bê tông ly tâm PHC D300 loại A,m,Bê tông đúc sẵn,coc & ly tam|phc|ong & d300
+COC.LT.D350,Cọc bê tông ly tâm PHC D350 loại A,m,Bê tông đúc sẵn,coc & ly tam|phc|ong & d350
+COC.LT.D400,Cọc bê tông ly tâm PHC D400 loại A,m,Bê tông đúc sẵn,coc & ly tam|phc|ong & d400
+COC.LT.D500,Cọc bê tông ly tâm PHC D500 loại A,m,Bê tông đúc sẵn,coc & ly tam|phc|ong & d500
+COC.LT.D600,Cọc bê tông ly tâm PHC D600 loại A,m,Bê tông đúc sẵn,coc & ly tam|phc|ong & d600
 VUA.KHO,Vữa khô trộn sẵn,kg,Vữa,vua kho|vua tron san|vua xay|vua trat|vua xay to
 PHUGIA,Phụ gia bê tông,kg,Phụ gia,phu gia
 CHONGTHAM,Vật liệu chống thấm,kg,Chống thấm,chong tham & !son
@@ -70,8 +75,9 @@ BOTBA,Bột bả tường,kg,Sơn,bot ba|ba tuong|matit
 GO.VANKHUON,Gỗ ván khuôn / ván ép cốp pha,m3,Gỗ,go van khuon|van khuon go|coppha|cop pha|van ep|go nhom
 CUA.CUON,Cửa cuốn,m2,Cửa,cua cuon
 CUA.NHOMKINH,Cửa nhôm kính,m2,Cửa,cua & nhom & !cuon
-CUA.THEP,Cửa thép / cửa chống cháy,m2,Cửa,cua & thep|chong chay|thoat hiem & !cuon
+CUA.THEP,Cửa thép / cửa chống cháy,m2,Cửa,cua & thep|chong chay|thoat hiem & !cuon|upvc|nhua|kinh|go
 CUA.NHUA,Cửa nhựa lõi thép uPVC,m2,Cửa,cua & upvc|nhua loi thep
+CUA.GO,Cửa gỗ công nghiệp,m2,Cửa,cua & go & !cuon|kinh|thep
 LOUVER,Cửa chớp / louver,m2,Cửa,louver|cua chop|lam gio
 KINH,Kính xây dựng,m2,Kính,kinh & cuong luc|dan|an toan|trang|phan quang|hop & !cua
 ONG.PVC,Ống nhựa PVC/uPVC,m,Ống nước,ong & pvc|upvc & !thep
@@ -96,3 +102,47 @@ PK.DIEM,"Tôn diềm mái, viền góc",m,Tôn lợp,diem & ton|mai|hoi|vien
 TAM.ALU,Tấm nhôm composite (alu),m2,Ốp,alu|nhom composite|aluminium composite
 PHEU.THU,Phễu thu nước mưa / cầu chắn rác,cái,Thoát nước,pheu thu|cau chan rac
 RAY.CAUTRUC,Ray cầu trục (QU/P) kèm kẹp ray,kg,Thép kết cấu,ray & cau truc|cau chay
+DA.GRANITE,Đá granite tự nhiên ốp lát,m2,Đá ốp lát,da & granite|granit|hoa cuong
+LANCAN,"Lan can, tay vịn cầu thang",m,Hoàn thiện,lan can|tay vin
+TBVS.XI,Xí bệt trọn bộ,bộ,Thiết bị vệ sinh,xi bet
+TBVS.TIEU,Chậu tiểu nam,bộ,Thiết bị vệ sinh,tieu nam|chau tieu|bon tieu
+TBVS.LAVABO,Chậu rửa lavabo,bộ,Thiết bị vệ sinh,lavabo|chau rua mat
+TBVS.CHAU,Chậu rửa / chậu giặt đặt sàn,bộ,Thiết bị vệ sinh,chau giat|chau rua & dat san
+BANDA,Bàn đá granite đặt lavabo,m,Thiết bị vệ sinh,ban da & lavabo
+VACH.COMPACT,Vách ngăn vệ sinh compact HPL,m2,Thiết bị vệ sinh,compact|vach ngan ve sinh
+LAM.NHOM,Lam nhôm hộp trang trí,m,Ốp,lam nhom|lam & trang tri
+LOGO,"Chữ, logo nổi mặt tiền",bộ,Ốp,logo|chu noi
+TRAN.THA,"Trần thạch cao thả 600x600 (tấm, khung xương, ty treo)",m2,Trần,tran & thach cao & khung xuong noi|tha
+TRAN.CHIM,"Trần thạch cao khung chìm (tấm, khung xương, ty treo, xử lý mối nối)",m2,Trần,tran & thach cao & khung xuong chim|phang
+TRAN.PANEL,"Tấm panel trần (kèm nẹp, ty treo)",m2,Trần,tran & panel
+TRAN.CATHA,"Trần chống ẩm thả 600x600 (tấm, khung xương, ty treo)",m2,Trần,tran & chong am & khung xuong noi|tha
+TRAN.CACHIM,"Trần thạch cao chống ẩm khung chìm (tấm, khung xương, ty treo, xử lý mối nối)",m2,Trần,tran & chong am & khung xuong chim|phang
+DEN.PANEL,"Đèn LED panel âm trần 600x600 40W",bộ,Đèn,den & panel & am tran
+DEN.DLIGHT,"Đèn LED downlight âm trần 12W",bộ,Đèn,den & downlight & !chong am
+DEN.OPNOI,"Đèn LED panel ốp nổi 300x1200 40W",bộ,Đèn,den & panel & op noi
+DEN.TRON,"Đèn LED ốp nổi tròn 18W",bộ,Đèn,den & op noi tron & !ø400
+DEN.CHONGAM,"Đèn LED downlight âm trần chống ẩm IP54 12W",bộ,Đèn,den & downlight & chong am
+DEN.HB80,"Đèn LED highbay nhà xưởng 80W",bộ,Đèn,den & highbay & 80 w
+DEN.HB100,"Đèn LED highbay nhà xưởng 100W",bộ,Đèn,den & highbay & 100 w
+DEN.HB150,"Đèn LED highbay nhà xưởng 150W",bộ,Đèn,den & highbay & 150 w
+DEN.HB200,"Đèn LED highbay nhà xưởng 200W",bộ,Đèn,den & highbay & 200 w
+DEN.TRON400,"Đèn LED ốp nổi tròn Ø400 24W",bộ,Đèn,den & op noi tron & ø400
+BTN.C19,Bê tông nhựa chặt C19,tấn,Nhựa đường,be tong nhua & c19
+BTN.C12.5,"Bê tông nhựa chặt C12,5",tấn,Nhựa đường,be tong nhua & c12.5
+BOVIA,Bó vỉa bê tông đúc sẵn,m,Bê tông đúc sẵn,bo via
+SON.NHIET,Sơn dẻo nhiệt kẻ đường,kg,Sơn,son & deo nhiet|nhiet deo
+DAT.MAU,Đất màu trồng cây,m3,Đất,dat mau|dat trong cay
+CO.THAM,Cỏ thảm (cỏ lá gừng),m2,Cây xanh,co tham|co la gung|co nhung
+BIEN.BAO,Biển báo phản quang kèm cột,bộ,Giao thông,bien bao
+COT.DEN,Cột đèn đường thép 8 m kèm đèn LED 100W,bộ,Điện,cot den duong
+COT.CO,Cột cờ inox,bộ,Cảnh quan,cot co inox
+CAY.BONG,Cây bóng mát,cây,Cây xanh,cay bong mat
+CAY.HEP,Cây tán hẹp,cây,Cây xanh,cay tan hep
+CAY.BUI,Cây bụi trang trí,cây,Cây xanh,cay bui
+NHA.XE,"Nhà để xe khung thép mái tôn, trọn bộ",m2,Công trình phụ,nha de xe
+NHA.BAOVE,"Nhà bảo vệ, trọn bộ",m2,Công trình phụ,nha bao ve
+HANG.RAO,"Hàng rào hoa sắt, trọn bộ",m,Công trình phụ,hang rao
+CONG.XEP,Cổng xếp tự động 12 m,bộ,Công trình phụ,cong xep
+BIEN.CONG,Tường biển cổng,bộ,Công trình phụ,bien cong
+CONG.PHU,Cổng phụ thép,bộ,Công trình phụ,cong phu
+ONG.INOX,Ống inox 304,kg,Thép kết cấu,ong inox

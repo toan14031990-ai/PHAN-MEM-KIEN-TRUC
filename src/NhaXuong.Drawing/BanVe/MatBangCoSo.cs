@@ -39,8 +39,8 @@ namespace NhaXuong.Drawing.BanVe
     /// <summary>Phần dùng chung của các tờ mặt bằng: chọn tỷ lệ và bố cục, khung, đầu trục, chuỗi kích thước tự tránh chữ, bảng, khung tên.</summary>
     public abstract class MatBangCoSo
     {
-        /// <summary>Bước nét tô tường gạch như mẫu xưởng (ANSI31 tỷ lệ 500 = 62,5 mm thật); tỷ lệ nhỏ thì thưa ra để in không bít.</summary>
-        protected double BuocHatchGach => Math.Max(62.5, 0.35 * _sIn);
+        /// <summary>Bước nét tô tường gạch như bản vẽ mẫu xưởng (ANSI31 tỷ lệ 400 = 50 mm thật, một họ nét 45°); tỷ lệ nhỏ thì thưa ra để in không bít.</summary>
+        protected double BuocHatchGach => Math.Max(50, 0.5 * _sIn);
 
         protected readonly MoHinhDaDung _m;
         protected readonly ChuanBanVe _c;
@@ -73,7 +73,7 @@ namespace NhaXuong.Drawing.BanVe
         /// <summary>Cỡ chữ (mm trình bày) của một dòng ghi chú: khổ nhỏ dùng một cỡ chữ kỹ thuật thống nhất.</summary>
         protected double Co(double mm) => _c.HeSoGiay != 1 ? _c.CoChu.GhiChu : mm;
         /// <summary>Tỷ lệ ưu tiên của từng loại hình; khổ nhỏ lấy theo cấu hình khổ.</summary>
-        private IReadOnlyList<int> TyLeThu => _c.HeSoGiay != 1 ? _c.TyLeUuTien.Where(t => t <= TyLeInLonNhat * _c.HeSoGiay + 1e-6).ToList() : TyLeUuTien;
+        protected virtual IReadOnlyList<int> TyLeThu => _c.HeSoGiay != 1 ? _c.TyLeUuTien.Where(t => t <= TyLeInLonNhat * _c.HeSoGiay + 1e-6).ToList() : TyLeUuTien;
         /// <summary>Mẫu số tỷ lệ lớn nhất còn đọc được của loại hình này trên khổ nhỏ.</summary>
         protected virtual int TyLeInLonNhat => int.MaxValue;
         /// <summary>1 mm trên giấy in tính ra mm thật, dùng cho bước nét tô tối thiểu (in không bít).</summary>
@@ -116,6 +116,8 @@ namespace NhaXuong.Drawing.BanVe
         protected abstract string TieuDeTo { get; }
         /// <summary>Loại hình và cách đổi toạ độ, ghi vào tờ cho bước nhập lại bản vẽ sửa tay.</summary>
         protected virtual ThongTinHinh? HinhCuaTo => null;
+        /// <summary>Tầng của mặt bằng không nhập lại được từ bản vẽ sửa tay nhưng vẫn khoanh trích chi tiết được; null là không trích.</summary>
+        protected virtual int? TangTrich => null;
         protected virtual string TenToKhungTen => TieuDeTo;
         protected abstract string KyHieuTo();
         /// <summary>Hộp mô hình của phần nhà cần căn giữa (không gồm chú thích).</summary>
@@ -134,7 +136,7 @@ namespace NhaXuong.Drawing.BanVe
             var (tyLe, boCucPhai, ghiChu) = ChonTyLe(rong, cao, bangs);
             _s = tyLe;
             _to = new ToBanVe { Ten = TieuDeTo, KhoGiay = _tc.KhoGiay, TyLe = tyLe, RongGiay = rong, CaoGiay = cao, KyHieu = KyHieuTo(), HeSoGiay = _c.HeSoGiay };
-            _to.Hinh = HinhCuaTo;
+            _to.Hinh = HinhCuaTo; if (TangTrich is int tang) _to.LaMatBang(tang);
             if (ghiChu != null) { _to.GhiChuBoCuc.Add(ghiChu); _to.QuaKho = true; }
             _g = new ToGiay(_to, _c);
 
@@ -199,7 +201,7 @@ namespace NhaXuong.Drawing.BanVe
             _to = new ToBanVe { Ten = TieuDeTo, KhoGiay = _tc.KhoGiay, TyLe = tyLe, RongGiay = W + ox + _c.Le.Phai + 2, CaoGiay = H + oy + _c.Le.Tren + 2, KyHieu = KyHieuTo(), HeSoGiay = _c.HeSoGiay };
             if (canTach) _to.GhiChuBoCuc.Add($"{TieuDeTo}: không vừa một tờ {_tc.KhoGiay} ở tỷ lệ {string.Join("/", TyLeThu.Select(x => "1:" + Math.Round(x / _c.HeSoGiay)))}; vẽ 1:{_to.TyLeIn} và tách sang nhiều tờ.");
             _to.CanTach = canTach;
-            _to.Hinh = HinhCuaTo;
+            _to.Hinh = HinhCuaTo; if (TangTrich is int tang) _to.LaMatBang(tang);
             _g = new ToGiay(_to, _c);
 
             var hop = HopNha;
@@ -384,25 +386,30 @@ namespace NhaXuong.Drawing.BanVe
         /// <param name="goc">Góc xoay block (độ): 0 = đầu trục phía dưới nhà (đoạn nối hướng lên), −90 = bên trái, 180 = phía trên, 90 = bên phải.</param>
         protected void VeVongTruc(Diem tam, string ten, double r, double goc = 0)
         {
-            var dt = _c.DauTruc;
-            if (!_to.Khoi.ContainsKey(KhoiDauTruc))
+            VeVongTruc(_to, _c, _s, tam, ten, r, goc);
+            _daDat.Add(new Hop(tam.X - r, tam.Y - r, tam.X + r, tam.Y + r));
+        }
+
+        internal static void VeVongTruc(ToBanVe to, ChuanBanVe chuan, double s, Diem tam, string ten, double r, double goc = 0)
+        {
+            var dt = chuan.DauTruc;
+            if (!to.Khoi.ContainsKey(KhoiDauTruc))
             {
-                double f = _c.HeSoGiay; // block luôn theo mm giấy in thật, dùng chung được cho các tờ khác khổ
+                double f = chuan.HeSoGiay; // block luôn theo mm giấy in thật, dùng chung được cho các tờ khác khổ
                 // Vẽ theo mm giấy, chèn phóng theo mẫu số tỷ lệ như block của mẫu.
                 var k = new KhoiVe { Ten = KhoiDauTruc, RongX = 2 * dt.BanKinh * f, CaoY = 2 * dt.BanKinh * f };
                 k.ThucThe.Add(new DuongTron("KT-DAUTRUC", new Diem(0, 0), dt.BanKinh * f));
                 if (dt.BanKinhTrong > 0) k.ThucThe.Add(new DuongTron("KT-DAUTRUC-TRONG", new Diem(0, 0), dt.BanKinhTrong * f));
                 if (dt.DoanNoi > 0) k.ThucThe.Add(new DuongThang("KT-DAUTRUC", new Diem(0, dt.BanKinh * f), new Diem(0, (dt.BanKinh + dt.DoanNoi) * f)));
-                k.DinhNghiaThuocTinh = new Chu { Lop = "KT-DAUTRUC-TRONG", NoiDung = "1", ViTri = new Diem(0, 0), ChieuCao = _c.CoChu.DauTruc * f, CanLe = CanLe.Giua, KieuChu = "NX_TRUC_TEN", TenThuocTinh = ThuocTinhTruc };
-                _to.Khoi[KhoiDauTruc] = k;
+                k.DinhNghiaThuocTinh = new Chu { Lop = "KT-DAUTRUC-TRONG", NoiDung = "1", ViTri = new Diem(0, 0), ChieuCao = chuan.CoChu.DauTruc * f, CanLe = CanLe.Giua, KieuChu = "NX_TRUC_TEN", TenThuocTinh = ThuocTinhTruc };
+                to.Khoi[KhoiDauTruc] = k;
             }
-            var c = new Chu { Lop = "KT-DAUTRUC-TRONG", NoiDung = ten, ViTri = tam, ChieuCao = _c.CoChu.DauTruc * _s, CanLe = CanLe.Giua, VaiTro = VaiTroChu.DauTruc, KieuChu = "NX_TRUC_TEN", TenThuocTinh = ThuocTinhTruc };
+            var c = new Chu { Lop = "KT-DAUTRUC-TRONG", NoiDung = ten, ViTri = tam, ChieuCao = chuan.CoChu.DauTruc * s, CanLe = CanLe.Giua, VaiTro = VaiTroChu.DauTruc, KieuChu = "NX_TRUC_TEN", TenThuocTinh = ThuocTinhTruc };
             // Tên dài (A'', 1a) thu nhỏ để nằm trong vòng tròn.
             double w = DoDacChu.ChieuRong(ten, c.ChieuCao), cho = 1.6 * (dt.BanKinhTrong > 0 ? r * dt.BanKinhTrong / dt.BanKinh : r);
             if (w > cho) c.ChieuCao *= cho / w;
-            _to.Them(new ChenKhoi { Lop = "KT-DAUTRUC", TenKhoi = KhoiDauTruc, ViTri = tam, Goc = goc, TyLe = r / (dt.BanKinh * _c.HeSoGiay), ThuocTinh = c });
-            _to.Them(c);
-            _daDat.Add(new Hop(tam.X - r, tam.Y - r, tam.X + r, tam.Y + r));
+            to.Them(new ChenKhoi { Lop = "KT-DAUTRUC", TenKhoi = KhoiDauTruc, ViTri = tam, Goc = goc, TyLe = r / (dt.BanKinh * chuan.HeSoGiay), ThuocTinh = c });
+            to.Them(c);
         }
 
         /// <summary>Tạo một chuỗi kích thước liên tục và tự đặt chữ cho đoạn ngắn để không chồng nhau.</summary>

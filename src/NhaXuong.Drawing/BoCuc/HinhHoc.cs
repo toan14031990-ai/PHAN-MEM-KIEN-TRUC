@@ -144,7 +144,27 @@ namespace NhaXuong.Drawing.BoCuc
                     double bMin = b.Min(d => d.X * n.X + d.Y * n.Y), bMax = b.Max(d => d.X * n.X + d.Y * n.Y);
                     if (aMax <= bMin + dungSai || bMax <= aMin + dungSai) return false;
                 }
-            return true;
+            // Trục phân tách chỉ đúng với đa giác lồi. Hình chữ L, chữ T toàn cạnh vuông góc (sàn liền dầm) thì xét từng ô lưới theo các đỉnh.
+            if (!VuongGoc(a) || !VuongGoc(b) || (a.Count <= 4 && b.Count <= 4)) return true;
+            var xs = a.Concat(b).Select(d => d.X).Distinct().OrderBy(v => v).ToList(); var ys = a.Concat(b).Select(d => d.Y).Distinct().OrderBy(v => v).ToList();
+            for (int i = 0; i + 1 < xs.Count; i++)
+                for (int j = 0; j + 1 < ys.Count; j++)
+                {
+                    if (xs[i + 1] - xs[i] <= dungSai || ys[j + 1] - ys[j] <= dungSai) continue;
+                    var tam = new Diem((xs[i] + xs[i + 1]) / 2, (ys[j] + ys[j + 1]) / 2);
+                    if (ChuaDiem(a, tam) && ChuaDiem(b, tam)) return true;
+                }
+            return false;
+        }
+
+        private static bool VuongGoc(IReadOnlyList<Diem> p) => Enumerable.Range(0, p.Count).All(i => { var e = p[(i + 1) % p.Count] - p[i]; return Math.Abs(e.X) < 1e-6 || Math.Abs(e.Y) < 1e-6; });
+
+        private static bool ChuaDiem(IReadOnlyList<Diem> p, Diem t)
+        {
+            bool trong = false;
+            for (int i = 0, j = p.Count - 1; i < p.Count; j = i++)
+                if (p[i].Y > t.Y != p[j].Y > t.Y && t.X < (p[j].X - p[i].X) * (t.Y - p[i].Y) / (p[j].Y - p[i].Y) + p[i].X) trong = !trong;
+            return trong;
         }
     }
 

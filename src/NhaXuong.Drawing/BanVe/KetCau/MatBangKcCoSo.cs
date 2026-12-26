@@ -17,12 +17,14 @@ namespace NhaXuong.Drawing.BanVe.KetCau
         protected MatBangKcCoSo(MoHinhDaDung m, ChuanBanVe c, TuyChonMatBang? tc) : base(m, c, tc) { }
 
         protected MoHinhKetCau KC => _m.KetCau;
+        protected override int? TangTrich => 1;
         protected override string KyHieuTo() => _tc.KyHieu ?? "";
         protected static string So(double v, string f = "0.##") => v.ToString(f, CultureInfo.InvariantCulture).Replace('.', ',');
         protected static string CaoDo(double mm) => Math.Abs(mm) < 0.5 ? "±0.000" : (mm / 1000).ToString("+0.000;-0.000", CultureInfo.InvariantCulture);
         protected virtual Hop HopNoiDung => HopNhaCoVp;
         protected override Hop HopNha => HopNoiDung;
         protected const double DaiKyHieu = 4;
+        protected override IEnumerable<double> TrucCatQuaKichThuoc(bool theoX) => (theoX ? TrucNgangCoVp : TrucDocCoVp).Select(t => t.ToaDo);
 
         protected override double Chan(Phia phia, double s) =>
             _c.KichThuoc.KhoangCachDenNha + 2 * _c.KichThuoc.KhoangCachLop + _c.DauTruc.KhoangCachDenKichThuoc + 2 * _c.DauTruc.BanKinh + 2 + DaiKyHieu;
@@ -76,7 +78,7 @@ namespace NhaXuong.Drawing.BanVe.KetCau
         /// <summary>Tiết diện cột thật (chữ I hoặc chữ nhật) tại (x, y), h theo phương Y (cột hồi: h theo X).</summary>
         protected void VeTietDienCot(CotKc c, string lop = "KC-COT")
         {
-            var td = c.TietDien;
+            var td = c.TdChan;   // mặt bằng cắt ngang chân cột
             bool xoay = c.Cot.Loai == Core.CauHinh.LoaiCot.Hoi;
             double h = td.H, b = td.B;
             List<Diem> vien;
@@ -88,9 +90,9 @@ namespace NhaXuong.Drawing.BanVe.KetCau
                     (-b/2,-h/2), (b/2,-h/2), (b/2,-h/2+tf), (tw/2,-h/2+tf), (tw/2,h/2-tf), (b/2,h/2-tf),
                     (b/2,h/2), (-b/2,h/2), (-b/2,h/2-tf), (-tw/2,h/2-tf), (-tw/2,-h/2+tf), (-b/2,-h/2+tf),
                 };
-                vien = cb.Select(p => xoay ? new Diem(c.Cot.X + p.V, c.Cot.Y + p.U) : new Diem(c.Cot.X + p.U, c.Cot.Y + p.V)).ToList();
+                vien = cb.Select(p => xoay ? new Diem(c.Cot.X + p.V, c.YChan + p.U) : new Diem(c.Cot.X + p.U, c.YChan + p.V)).ToList();
             }
-            else vien = ChuNhat(c.Cot.X, c.Cot.Y, xoay ? h : b, xoay ? b : h);
+            else vien = ChuNhat(c.Cot.X, c.YChan, xoay ? h : b, xoay ? b : h);
             _to.Them(new ToMau(lop, vien, MauToMau.Dac));
             _to.Them(new DaTuyen(lop, vien, true));
         }

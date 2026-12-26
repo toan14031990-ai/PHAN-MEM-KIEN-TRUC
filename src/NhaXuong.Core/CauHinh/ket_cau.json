@@ -31,10 +31,10 @@
     "gammaTrungBinh": 20, "tyLeLBNgam": 1.3, "canhToiThieu": 1200, "lamTron": 100, "chieuCaoToiThieu": 400, "tyLeVuonCao": 2.2,
     "lopLot": 100, "caoDoMatMongThep": -250, "caoDoMatMongBtct": -500, "coMongThemThep": 100, "coMongThemBtct": 100,
     "giangMongB": 220, "giangMongH": 400, "caoDoDinhGiangMong": -300,
-    "cocCanh": 300, "cocDai": 18000, "cocSucChiuTai": 450, "heSoKhoangCachCoc": 3, "heSoMepDai": 1, "daiCocCao": 700,
+    "cocCanh": 300, "cocTronDuongKinhMoi": 400, "cocDai": 18000, "cocSucChiuTai": 450, "cocTronSucChiuTai": 350, "heSoKhoangCachCoc": 3, "heSoMepDai": 1, "daiCocCao": 700,
     "soCocToiThieuNgam": 4, "soCocToiThieuKhop": 2,
     "bangRongToiThieu": 800, "bangCao": 400, "bangSuonB": 300, "bangSuonH": 600,
-    "nguon": "Kích thước móng sơ bộ: p_tb ≤ R, p_max ≤ 1,2R (TCVN 9362:2012); số cọc n = 1,2N/P_c; khoảng cách cọc ≥ 3d (TCVN 10304:2014). Tải chân cột ước lượng, bộ giải nội lực sẽ thay"
+    "nguon": "Kích thước móng sơ bộ: p_tb ≤ R, p_max ≤ 1,2R (TCVN 9362:2026); số cọc n = 1,2N/P_c; khoảng cách cọc ≥ 3d (TCVN 10304:2025). Tải chân cột ước lượng, bộ giải nội lực sẽ thay"
   },
   "taiSoBo": {
     "maiThep": 0.95, "maiBtct": 1.1, "tuongBaoChe": 0.2, "apLucGioSoBo": 0.8, "heSoGio": 1.2, "sanVanPhong": 8.0,

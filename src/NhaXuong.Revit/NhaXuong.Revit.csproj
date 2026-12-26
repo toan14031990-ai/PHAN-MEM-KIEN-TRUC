@@ -22,13 +22,20 @@
   </ItemGroup>
   <ItemGroup>
     <FrameworkReference Include="Microsoft.WindowsDesktop.App.WindowsForms" />
+    <!-- WPF: ảnh biểu tượng nút ribbon (ImageSource). -->
+    <FrameworkReference Include="Microsoft.WindowsDesktop.App.WPF" />
   </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="..\NhaXuong.Core\NhaXuong.Core.csproj" />
     <ProjectReference Include="..\NhaXuong.Revit.KeHoach\NhaXuong.Revit.KeHoach.csproj" />
   </ItemGroup>
+  <!-- Tự cập nhật dùng chung mã với plugin AutoCAD; chỉ lấy ba tệp để không kéo theo thư viện AutoCAD, kết cấu. -->
+  <ItemGroup>
+    <Compile Include="..\NhaXuong.UngDung\CapNhat\*.cs" LinkBase="CapNhat" />
+  </ItemGroup>
   <ItemGroup>
     <None Include="NhaXuong.addin" CopyToOutputDirectory="PreserveNewest" />
+    <EmbeddedResource Include="BieuTuong\*.png" LogicalName="NhaXuong.Revit.BieuTuong.%(Filename)%(Extension)" />
     <None Include="..\NhaXuong.Revit.KeHoach\CauHinh\nhaxuong_revit.json" Link="nhaxuong_revit.mau.json" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
   <Target Name="CaiVaoRevit" AfterTargets="Build" Condition="'$(CaiVaoRevit)' == 'true' And '$(OS)' == 'Windows_NT'">

@@ -8,6 +8,7 @@ using NhaXuong.Drawing.TrungGian;
 using PdfSharp.Drawing;
 using PdfSharp.Fonts;
 using PdfSharp.Pdf;
+using NhaXuong.Core;
 
 namespace NhaXuong.Drawing.BoGhi
 {
@@ -21,13 +22,16 @@ namespace NhaXuong.Drawing.BoGhi
 
         public List<string> CanhBao { get; } = new();
 
+        /// <summary>true: in đen trắng để nộp hồ sơ. Mặc định in màu theo layer, đậm lại cho rõ trên giấy trắng (<see cref="MauNenTrang"/>).</summary>
+        public bool InDenTrang { get; set; }
+
         public void Ghi(BoHoSo bo, ChuanBanVe chuan, string duongDan, string tieuDe = "")
         {
             FontNhaXuong.DangKy(chuan);
             using var doc = new PdfDocument();
             doc.Info.Title = tieuDe;
-            doc.Info.Creator = "NhaXuong – phần mềm hỗ trợ thiết kế nhà xưởng";
-            doc.Info.Author = chuan.KhungTen.CongTy.Ten;
+            doc.Info.Creator = TenPhanMem.Ten;
+            doc.Info.Author = chuan.KhungTen.CongTy is { VeLogoNt: true } ? "NT" : chuan.KhungTen.CongTy.Ten;
             foreach (var to in bo.To)
             {
                 var trang = doc.AddPage();
@@ -94,17 +98,24 @@ namespace NhaXuong.Drawing.BoGhi
 
             private XPoint P(Diem giay) => new(giay.X * MM, (_cao - giay.Y) * MM);
 
-            private static XColor Mau(short aci) => aci switch
+            private static XColor MauAci(int aci)
             {
-                8 or 9 or 250 or 251 or 252 or 253 or 254 => XColor.FromArgb(150, 150, 150),
-                _ => XColors.Black,
-            };
+                var (r, g, b) = MauNenTrang.Lay(aci);
+                return XColor.FromArgb(r, g, b);
+            }
 
-            private XPen But(string lop, double? doDayMm = null)
+            /// <summary>Layer của block đang vẽ: thực thể lớp "0" trong block lấy theo layer của block chèn (quy ước AutoCAD).</summary>
+            private string _lopChen = "0";
+            private LayerChuan? Lop(string lop) => _lop.TryGetValue(lop == "0" ? _lopChen : lop, out var l) ? l : null;
+
+            /// <summary>Màu của layer, hoặc <paramref name="aci"/> nếu &gt; 0 (kiểu kích thước có màu riêng).</summary>
+            private XColor MauNet(string lop, int aci = 0) => _cha.InDenTrang ? XColors.Black : MauAci(aci > 0 ? aci : Lop(lop)?.Mau ?? 7);
+
+            private XPen But(string lop, double? doDayMm = null, int aci = 0)
             {
-                _lop.TryGetValue(lop, out var l);
+                var l = Lop(lop);
                 double w = doDayMm ?? Math.Max(0.05, (l?.NetIn ?? 25) / 100.0);
-                var pen = new XPen(XColors.Black, w * MM) { LineCap = XLineCap.Round, LineJoin = XLineJoin.Round };
+                var pen = new XPen(MauNet(lop, aci), w * MM) { LineCap = XLineCap.Round, LineJoin = XLineJoin.Round };
                 if (l != null && _net.TryGetValue(l.KieuNet, out var kn) && kn.Doan.Count > 0)
                 {
                     pen.LineCap = XLineCap.Flat;
@@ -114,7 +125,8 @@ namespace NhaXuong.Drawing.BoGhi
                 return pen;
             }
 
-            private XBrush Co(string lop) => new XSolidBrush(_lop.TryGetValue(lop, out var l) ? Mau(l.Mau) : XColors.Black);
+            /// <summary>Mảng tô đặc. Đen trắng: layer màu xám tô xám, còn lại tô đen.</summary>
+            private XBrush Co(string lop) => new XSolidBrush(!_cha.InDenTrang ? MauNet(lop) : Lop(lop)?.Mau is 8 or 9 or (>= 250 and <= 254) ? XColor.FromArgb(150, 150, 150) : XColors.Black);
 
             private XFont Font(string kieu, double emPt)
             {
@@ -181,13 +193,16 @@ namespace NhaXuong.Drawing.BoGhi
                             break;
                         }
                         var bk = bd.Ghep(BienDoi.Chen(ck));
+                        string lopTruoc = _lopChen;
+                        if (ck.Lop != "0") _lopChen = ck.Lop;
                         foreach (var e in kv.ThucThe) Ve(e, bk, sau + 1);
+                        _lopChen = lopTruoc;
                         break;
                 }
             }
 
             /// <summary>Chữ: <paramref name="h"/> là chiều cao chữ hoa (mm giấy), căn lề theo quy ước DXF.</summary>
-            private void VeChu(string s, Diem goc, double h, double doXoay, CanLe canLe, string kieu, string lop)
+            private void VeChu(string s, Diem goc, double h, double doXoay, CanLe canLe, string kieu, string lop, int aci = 0)
             {
                 if (h <= 0) return;
                 var kc = _c.KieuChu.FirstOrDefault(k => k.Ten == kieu);
@@ -203,7 +218,7 @@ namespace NhaXuong.Drawing.BoGhi
                 _g.TranslateTransform(p.X, p.Y);
                 if (Math.Abs(doXoay) > 1e-9) _g.RotateTransform(-doXoay);
                 _g.ScaleTransform(heSoRong, 1);
-                _g.DrawString(s, f, XBrushes.Black, dx, dy, XStringFormats.BaseLineLeft);
+                _g.DrawString(s, f, new XSolidBrush(MauNet(lop, aci)), dx, dy, XStringFormats.BaseLineLeft);
                 _g.Restore(st);
             }
 
@@ -215,7 +230,7 @@ namespace NhaXuong.Drawing.BoGhi
                 var d = k.DiemDuongKichThuoc;
                 Diem Q1 = ngang ? new Diem(k.Diem1.X, d.Y) : new Diem(d.X, k.Diem1.Y);
                 Diem Q2 = ngang ? new Diem(k.Diem2.X, d.Y) : new Diem(d.X, k.Diem2.Y);
-                var but = But(k.Lop);
+                var but = But(k.Lop, null, kt.MauDuong);
                 double vuot = kt.VuotDuongGong * s;
                 foreach (var (goc, q) in new[] { (k.Diem1, Q1), (k.Diem2, Q2) })
                 {
@@ -235,18 +250,18 @@ namespace NhaXuong.Drawing.BoGhi
                     var x45 = (u + n) * (0.5 * m / Math.Sqrt(2));
                     foreach (var q in new[] { Q1, Q2 })
                     {
-                        if (gach) _g.DrawLine(But(k.Lop, 0.35), P(bd.Ap(q - x45)), P(bd.Ap(q + x45)));
+                        if (gach) _g.DrawLine(But(k.Lop, 0.35, kt.MauDuong), P(bd.Ap(q - x45)), P(bd.Ap(q + x45)));
                         else
                         {
                             var dir = q.Equals(Q1) ? u : u * -1;
                             var nn = new Diem(-dir.Y, dir.X);
-                            _g.DrawPolygon(XBrushes.Black, new[] { P(bd.Ap(q)), P(bd.Ap(q + dir * m + nn * (m / 6))), P(bd.Ap(q + dir * m - nn * (m / 6))) }, XFillMode.Winding);
+                            _g.DrawPolygon(new XSolidBrush(MauNet(k.Lop, kt.MauDuong)), new[] { P(bd.Ap(q)), P(bd.Ap(q + dir * m + nn * (m / 6))), P(bd.Ap(q + dir * m - nn * (m / 6))) }, XFillMode.Winding);
                         }
                     }
                 }
                 double h = (_to.CoChuKichThuoc ?? _c.CoChu.KichThuoc) * s;
                 var tam = k.ViTriChu ?? new Diem((Q1.X + Q2.X) / 2 + (ngang ? 0 : -(kt.KhoangCachChu * s + h / 2)), (Q1.Y + Q2.Y) / 2 + (ngang ? kt.KhoangCachChu * s + h / 2 : 0));
-                VeChu(k.ChuHienThi, bd.Ap(tam), h * bd.TyLe, (ngang ? 0 : 90) + bd.Goc, CanLe.Giua, "NX_CHU", k.Lop);
+                VeChu(k.ChuHienThi, bd.Ap(tam), h * bd.TyLe, (ngang ? 0 : 90) + bd.Goc, CanLe.Giua, "NX_CHU", k.Lop, kt.MauChu);
             }
 
             private void VeToMau(ToMau h, BienDoi bd)
@@ -254,7 +269,8 @@ namespace NhaXuong.Drawing.BoGhi
                 var pts = h.Bien.Select(x => P(bd.Ap(x))).ToArray();
                 if (h.Mau == MauToMau.Dac)
                 {
-                    _g.DrawPolygon(Co(h.Lop), pts, XFillMode.Alternate);
+                    if (h.MauRieng is { } m && !_cha.InDenTrang) _g.DrawPolygon(new XSolidBrush(XColor.FromArgb(m.R, m.G, m.B)), pts, XFillMode.Alternate);
+                    else if (!MauMatNgoai.LaLopNen(h.Lop)) _g.DrawPolygon(Co(h.Lop), pts, XFillMode.Alternate);
                     return;
                 }
                 var duong = new XGraphicsPath { FillMode = XFillMode.Alternate };
@@ -282,8 +298,8 @@ namespace NhaXuong.Drawing.BoGhi
                     case MauToMau.LuoiCheo: Nghieng(45); Nghieng(135); break;
                     case MauToMau.NetDung: Nghieng(90); break;
                     case MauToMau.NetNgang: Nghieng(0); break;
-                    case MauToMau.BeTong:
-                        foreach (var (a, b) in MauBtDa1x2.Doan(hop, h.TyLeMau)) _g.DrawLine(but, P(bd.Ap(a)), P(bd.Ap(b)));
+                    case MauToMau.BeTong or MauToMau.BeTongLot or MauToMau.Cat or MauToMau.Dat:
+                        foreach (var (a, b) in MauVatLieu.Doan(h.Mau, hop, h.TyLeMau)) _g.DrawLine(but, P(bd.Ap(a)), P(bd.Ap(b)));
                         break;
                     case MauToMau.GachXay:
                         Nghieng(0);

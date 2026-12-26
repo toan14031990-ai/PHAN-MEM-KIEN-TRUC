@@ -80,7 +80,7 @@ namespace NhaXuong.Drawing.BoCuc
                 var hb = Hop.BaoQuanh(b);
                 if (hb.XMin < khung.XMin || hb.YMin < khung.YMin || hb.XMax > khung.XMax || hb.YMax > khung.YMax)
                     loi.Add($"Hatch lớp {h.Lop} tràn khung tại {b[0]}");
-                if (h.Mau is not (MauToMau.Dac or MauToMau.BeTong) && h.TyLeMau < 0.3 * to.TyLe)
+                if (h.Mau != MauToMau.Dac && !MauVatLieu.Co(h.Mau) && h.TyLeMau < 0.3 * to.TyLe)
                     loi.Add($"Hatch lớp {h.Lop} nét quá dày đặc ({h.TyLeMau / to.TyLe:0.00} mm trên giấy) tại {b[0]}");
             }
 
@@ -98,7 +98,7 @@ namespace NhaXuong.Drawing.BoCuc
                     if (DoDacChu.HopBao(c).CatDoan(d.Dau, d.Cuoi)) loi.Add($"Đường dẫn ghi chú chạm chữ \"{c.NoiDung}\" của nó");
 
             // Hatch vật liệu mặt đứng: không chồng nhau và không phủ lên lỗ cửa.
-            var hatchMd = to.ThucThe.OfType<ToMau>().Where(h => h.Lop.StartsWith("KT-MD-") || h.Lop == "KT-MC-HATCH").Select(h => (h, Hop.BaoQuanh(h.Bien))).ToList();
+            var hatchMd = to.ThucThe.OfType<ToMau>().Where(h => !h.DaTachRoi && (h.Lop.StartsWith("KT-MD-") && h.Lop != CauHinh.MauMatNgoai.Lop || h.Lop == "KT-MC-HATCH")).Select(h => (h, Hop.BaoQuanh(h.Bien))).ToList();
             var loCua = to.ThucThe.OfType<DaTuyen>().Where(p => p.Lop == "KT-MD-CUA" && p.Kin).Select(p => (p, Hop.BaoQuanh(p.Dinh))).ToList();
             foreach (var ck in to.ThucThe.OfType<ChenKhoi>().Where(k => k.TenKhoi.StartsWith(BanVe.HinhDungCoSo.KhoiCuaDung) && to.Khoi.ContainsKey(k.TenKhoi)))
             {
@@ -115,7 +115,7 @@ namespace NhaXuong.Drawing.BoCuc
                     var (hj, bj) = hatchMd[j];
                     if (bi.Cat(bj, dsH) && DaGiac.Chong(hi.Bien, hj.Bien, dsH)) loi.Add($"Hatch {hi.Lop} chồng lên hatch {hj.Lop} tại {bi.Tam}");
                 }
-                if (hi.Mau != MauToMau.BeTong && !hi.TruocCua) // sàn bị cắt nằm trước cửa nhìn thấy phía sau là đúng
+                if (!MauVatLieu.Co(hi.Mau) && !hi.TruocCua) // sàn bị cắt nằm trước cửa nhìn thấy phía sau là đúng
                 foreach (var (pc, bc) in loCua)
                     if (bi.Cat(bc, dsH) && DaGiac.Chong(hi.Bien, pc.Dinh, dsH)) loi.Add($"Hatch {hi.Lop} phủ lên lỗ cửa tại {bc.Tam}");
             }

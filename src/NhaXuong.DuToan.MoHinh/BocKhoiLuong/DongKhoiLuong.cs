@@ -24,7 +24,14 @@ namespace NhaXuong.DuToan.MoHinh.BocKhoiLuong
         public const string Vach = "VÁCH BAO CHE";
         public const string Cua = "CỬA";
         public const string ThoatNuoc = "THOÁT NƯỚC MÁI";
-        public static readonly string[] ThuTu = { Tuong, Nen, Mai, Vach, Cua, ThoatNuoc };
+        public const string CauThang = "CẦU THANG, TAM CẤP";
+        public const string VeSinh = "THIẾT BỊ VỆ SINH, VÁCH NGĂN WC";
+        public const string NoiThat = "NỘI THẤT CỐ ĐỊNH";
+        public const string Tran = "TRẦN";
+        public const string Den = "ĐÈN CHIẾU SÁNG";
+        public const string MatTien = "TRANG TRÍ MẶT TIỀN";
+        public const string SanDuong = "SÂN ĐƯỜNG, HÀNG RÀO, CÂY XANH";
+        public static readonly string[] ThuTu = { Tuong, Nen, Tran, Mai, Vach, Cua, CauThang, VeSinh, NoiThat, MatTien, ThoatNuoc, SanDuong, Den };
     }
 
     /// <summary>Hạng mục của phần kết cấu (mốc 10).</summary>
@@ -47,15 +54,18 @@ namespace NhaXuong.DuToan.MoHinh.BocKhoiLuong
         public const string KienTruc = "PHẦN KIẾN TRÚC";
         public const string MaiBaoChe = "PHẦN MÁI VÀ BAO CHE";
         public const string CoDien = "PHẦN CƠ ĐIỆN";
-        public static readonly string[] ThuTu = { KetCau, KienTruc, MaiBaoChe, CoDien };
+        public const string HaTang = "PHẦN HẠ TẦNG NGOÀI NHÀ";
+        public static readonly string[] ThuTu = { KetCau, KienTruc, MaiBaoChe, HaTang, CoDien };
 
         /// <summary>Thứ tự hạng mục khi lập toàn bộ công trình: kết cấu → kiến trúc (tường, nền, cửa) → mái và bao che.</summary>
         public static readonly string[] ThuTuHangMuc = HangMucKc.ThuTu
-            .Concat(new[] { HangMucKt.Tuong, HangMucKt.Nen, HangMucKt.Cua, HangMucKt.Mai, HangMucKt.Vach, HangMucKt.ThoatNuoc }).ToArray();
+            .Concat(new[] { HangMucKt.Tuong, HangMucKt.Nen, HangMucKt.Tran, HangMucKt.Cua, HangMucKt.CauThang, HangMucKt.VeSinh, HangMucKt.NoiThat, HangMucKt.MatTien, HangMucKt.Mai, HangMucKt.Vach, HangMucKt.ThoatNuoc, HangMucKt.SanDuong, HangMucKt.Den }).ToArray();
 
         public static string Cua(string hangMuc) =>
             Array.IndexOf(HangMucKc.ThuTu, hangMuc) >= 0 ? KetCau
+            : hangMuc == HangMucKt.Den ? CoDien
             : hangMuc is HangMucKt.Mai or HangMucKt.Vach or HangMucKt.ThoatNuoc ? MaiBaoChe
+            : hangMuc == HangMucKt.SanDuong ? HaTang
             : KienTruc;
     }
 
@@ -110,8 +120,19 @@ namespace NhaXuong.DuToan.MoHinh.BocKhoiLuong
         /// <summary>Gán phần cho mọi dòng theo hạng mục (toàn bộ công trình).</summary>
         public void GanPhan() { foreach (var d in _dong) d.Phan = PhanDuToan.Cua(d.HangMuc); }
 
+        /// <summary>Đổi lời mô tả theo loại nhà (nhà văn phòng riêng không ghi "xưởng").</summary>
+        public Func<string, string>? DoiChu { get; set; }
+
+        /// <summary>Đổi lời các thông báo theo <see cref="DoiChu"/>, gọi khi bóc xong.</summary>
+        public void DoiChuThongBao()
+        {
+            if (DoiChu == null) return;
+            for (int i = 0; i < ThongBao.Count; i++) ThongBao[i] = DoiChu(ThongBao[i]);
+        }
+
         public DongKhoiLuong Lay(string hangMuc, string moTa, string donVi, Action<ThuocTinhCongViec>? thuocTinh = null)
         {
+            if (DoiChu != null) moTa = DoiChu(moTa);
             var d = _dong.FirstOrDefault(x => x.HangMuc == hangMuc && x.MoTa == moTa && x.DonVi == donVi);
             if (d != null) return d;
             d = new DongKhoiLuong { HangMuc = hangMuc, MoTa = moTa, DonVi = donVi };

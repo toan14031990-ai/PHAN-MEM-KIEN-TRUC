@@ -34,6 +34,21 @@ namespace NhaXuong.Structural.Tests
             return d.MoHinh!;
         }
 
+        [Fact]
+        public void Nha_van_phong_bon_tang_moi_cau_kien_dat()
+        {
+            var ct = NhaXuong.Core.NhapNhanh.DungTuThongSo.Dung(new NhaXuong.Core.NhapNhanh.ThongSoNhanh { NhaVanPhong = true, BeRong = 16000, ChieuDai = 42000, SoTangXuong = 4 }).CongTrinh;
+            string tep = Path.Combine(Path.GetTempPath(), $"nvp_{Guid.NewGuid():N}.json");
+            File.WriteAllText(tep, JsonTuyChon.Ghi(ct));
+            try
+            {
+                var kq = ThietKeTongHop.Chay(tep, "12/12/2026", "TM.pdf");
+                Assert.True(kq.Dat);
+                Assert.Contains(kq.Tai.TacDong, t => t.Ma == "HT_SX" && !t.Ten.Contains("xưởng"));
+            }
+            finally { File.Delete(tep); }
+        }
+
         [Theory]
         [InlineData("mau1_thep_1nhip_24x72", true)]
         [InlineData("mau3_btct_18x54_van_phong", false)]
@@ -127,11 +142,11 @@ namespace NhaXuong.Structural.Tests
             foreach (var p in new[] { "KC-MB-MONG", "KC-CT-MONG", "KC-MB-COT", "KC-KHUNG-NGANG", "KC-MB-MAI", "KC-THONG-KE" })
                 Assert.Contains(ma, x => x.StartsWith(p));
 
-            // Dải cảnh báo "thiết kế sơ bộ – kỹ sư kiểm tra và ký" in trên MỌI trang (kể cả bìa).
+            // Dải cảnh báo "tính theo … – kỹ sư kiểm tra và ký" in trên MỌI trang (kể cả bìa).
             foreach (var t in bo.To)
             {
                 string chu = string.Join(" ", t.Giay.ThucThe.OfType<Chu>().Select(x => x.NoiDung)).ToUpperInvariant();
-                Assert.True(chu.Contains("THIẾT KẾ SƠ BỘ") && chu.Contains("KIỂM TRA VÀ KÝ"), $"Tờ {t.KyHieu} thiếu cảnh báo");
+                Assert.True(chu.Contains("TÍNH THEO") && !chu.Contains("CAN_CU_TINH") && chu.Contains("KIỂM TRA VÀ KÝ"), $"Tờ {t.KyHieu} thiếu cảnh báo");
             }
             // Ghi chú chung có bảng vật liệu / tiết diện đã chọn.
             var gc = bo.To.First(t => t.Loai == LoaiToHoSo.GhiChuChung);

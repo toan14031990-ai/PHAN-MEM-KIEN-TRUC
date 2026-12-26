@@ -34,6 +34,15 @@ namespace NhaXuong.Drawing.HoSo
         /// <summary>Bảng thêm vào tờ ghi chú chung (bộ KC: vật liệu, tải trọng, tiết diện đã chọn từ kết quả tính).</summary>
         public List<BangThemHoSo> BangThem { get; } = new();
 
+        /// <summary>Hình thêm vào cuối bộ (chi tiết người dùng khoanh trên bản vẽ), mỗi hình một tờ.</summary>
+        public List<HinhThemHoSo> HinhThem { get; } = new();
+
+        /// <summary>Chỉ xếp <see cref="HinhThem"/>, không bìa, danh mục, ghi chú chung và các hình khác của công trình.</summary>
+        public bool ChiHinhThem { get; set; }
+
+        /// <summary>Gọi khi mọi tờ đã có số, trước khi vẽ khung tên: chỗ để thêm ký hiệu dẫn sang tờ khác vào các hình.</summary>
+        public Action<BoHoSo>? KhiDaDanhSo { get; set; }
+
         public XepHoSo(MoHinhDaDung m, ChuanBanVe c, CauHinhHoSo? ch = null, ThuVienCua? tv = null, string? ngay = null, bool ketCau = false)
         {
             _m = m; _ch = ch ?? (ketCau ? CauHinhHoSo.MacDinhKetCau() : CauHinhHoSo.MacDinh()); _tv = (tv ?? ThuVienCua.MacDinh()).VoiBlockCua(m);
@@ -59,7 +68,7 @@ namespace NhaXuong.Drawing.HoSo
                 // Tờ KC dựng sẵn tự chừa lề phải bằng cột khung tên.
                 _cSinh = _c.SaoChep();
                 _cSinh.Le.Phai += rd;
-                _cSinh.KhungTen.Kieu = "Ngang";
+                _cSinh.KhungTen.Kieu = "Ngang"; _cSinh.KhungTen.NgoaiVungVe = true;
                 _vungA = new Hop(_vung.XMin, _vung.YMin, _vung.XMax, _vung.YMax);
                 _vungB = _vungA;
                 return;
@@ -92,6 +101,10 @@ namespace NhaXuong.Drawing.HoSo
             public bool ToRieng, NhieuTyLe;
             /// <summary>Tỷ lệ ghi khung tên khi tờ dựng sẵn (KC): null = theo NhieuTyLe / tỷ lệ hình.</summary>
             public string? TyLeGhi;
+            /// <summary>Nhóm hình nhỏ xếp thành ô kín tờ (hàm dựng theo mức tỷ lệ); khi có thì không dùng <see cref="To"/>.</summary>
+            public List<Func<int, ToBanVe>>? CacO;
+            public string TenO = "";
+            public int SoMucO;
         }
 
         public string TienToKyHieu => string.IsNullOrWhiteSpace(_m.CongTrinh.ThongTin.MaHoSo) ? "" : _m.CongTrinh.ThongTin.MaHoSo + "-";
@@ -113,6 +126,7 @@ namespace NhaXuong.Drawing.HoSo
                 thamChieu = moi;
                 if (onDinh) break;
             }
+            KhiDaDanhSo?.Invoke(bo);
             HoanThien(bo);
             DoiGiayThat(bo);
             return bo;
@@ -184,11 +198,27 @@ namespace NhaXuong.Drawing.HoSo
             if (_ketCau) return TaoHinhKetCau(tc);
             var m = _m;
             var ds = new List<Hinh>();
+            void ThemRieng()
+            {
+                foreach (var h in HinhThem)
+                {
+                    var to = h.Tao(_c, new VungVeTo(_ch.KhoGiay, _w, _h, _vung, _khungTen.No(_gap / 2)));
+                    ds.Add(new Hinh { Ma = h.Ma, Nhom = "Trich", To = to, ToRieng = true });
+                }
+            }
+            if (ChiHinhThem) { ThemRieng(); return ds; }
             string toTk = Tc(tc, "THONG-KE-CUA");
             var maThang = m.KienTruc.CauThang.Select(c => c.Ma).Distinct().ToList();
             var toThang = maThang.ToDictionary(ma => ma, ma => Tc(tc, "CT-THANG-" + ma));
             void Them(string ma, string nhom, ToBanVe to, bool rieng = false, bool nhieu = false) => ds.Add(new Hinh { Ma = ma, Nhom = nhom, To = to, ToRieng = rieng || _nguyenTo.Remove(to), NhieuTyLe = nhieu });
 
+            if (MatBangTongThe.CanLap(m))
+            {
+                // Trình bày nguyên tờ: bảng diện tích nằm trên khung tên, hình khu đất dùng hết chiều cao tờ.
+                var to = new MatBangTongThe(m, _cSinh, new TuyChonMatBang { KhoGiay = _ch.KhoGiay, Ngay = _ngay, KyHieu = KyHieu(0), SoTo = "" }).Tao();
+                to.ThucThe.RemoveAll(e => e.ThuocKhungTen);
+                Them("MB-TONG-THE", "TongThe", to, rieng: true);
+            }
             Them("MB-DINH-VI", "DinhVi", Chon((c0, tc0) => new MatBangDinhVi(m, c0, tc0).Tao()));
             Them("MB-KIEN-TRUC", "MatBang", Chon((c0, tc0) => new MatBangKienTruc(m, c0, tc0, _tv, null, toTk) { ToChiTietThang = toThang }.Tao()));
             for (int t = 2; t <= (m.KienTruc.NhieuTang?.SoTang ?? 1); t++)
@@ -226,9 +256,20 @@ namespace NhaXuong.Drawing.HoSo
             foreach (var wc in new ChiTietWc(m, _c, TuyChonKhungNhin(), _tv).TaoTatCa())
                 Them("CT-WC", "Wc", wc);
 
+            // Mặt bằng trần và bố trí đèn, bảng độ rọi từng phòng.
+            foreach (var tr in new MatBangTran(m, _c, TuyChonKhungNhin(), _tv).TaoTatCa())
+                Them("MB-TRAN", "Tran", tr);
+            var tkTran = new BangThongKeTran(m, _c, new TuyChonMatBang { KhoGiay = _ch.KhoGiay, Ngay = _ngay });
+            for (int tu = 0; tu < tkTran.SoDong;)
+            {
+                int den = tu + 1;
+                while (den < tkTran.SoDong && tkTran.CaoKhungNhin(tu, den + 1) <= CaoToiDa(tkTran.RongBang + 12) - 2) den++;
+                Them("THONG-KE-TRAN", "Tran", tkTran.TaoKhungNhin(tu, den));
+                tu = den;
+            }
+
             // Chi tiết bao che mái: máng thoát nước, nẹp đầu hồi, chân tường tôn.
-            foreach (var ct in new ChiTietMai(m, _c, TuyChonKhungNhin()).TaoTatCa())
-                Them("CT-MAI", "ChiTietMai", ct);
+            ds.Add(new Hinh { Ma = "CT-MAI", Nhom = "ChiTietMai", TenO = "CHI TIẾT BAO CHE MÁI", CacO = new ChiTietMai(m, _c, TuyChonKhungNhin()).CacHinh(), SoMucO = ChiTietMai.TyLeThu.Length });
 
             // Thống kê cửa: chia dòng cho vừa chiều cao tờ.
             var tk = new BangThongKeCua(m, _c, new TuyChonMatBang { KhoGiay = _ch.KhoGiay, Ngay = _ngay }, _tv);
@@ -244,8 +285,10 @@ namespace NhaXuong.Drawing.HoSo
                     tu = den;
                 }
             }
-            var ctc = new ChiTietCua(m, _c, TuyChonKhungNhin(), _tv, toTk).Tao();
-            if (ctc != null) Them("CHI-TIET-CUA", "Cua", ctc);
+            var chiTiet = new ChiTietCua(m, _c, TuyChonKhungNhin(), _tv, toTk);
+            if (chiTiet.Tao() is { } ctc) Them("CHI-TIET-CUA", "Cua", ctc);
+            if (chiTiet.TaoBienLoiVao() is { } bien) Them("CHI-TIET-CUA", "Cua", bien);
+            ThemRieng();
             return ds;
         }
 
@@ -286,6 +329,7 @@ namespace NhaXuong.Drawing.HoSo
             var canCanGiua = new List<ToHoSo>();
             foreach (var h in hinh)
             {
+                if (h.CacO != null) { XepCacO(bo, h); hienTai = null; continue; }
                 foreach (var g in h.To.GhiChuBoCuc) if (!bo.CanhBao.Contains(g)) bo.CanhBao.Add(g);
                 if (h.ToRieng)
                 {
@@ -319,6 +363,7 @@ namespace NhaXuong.Drawing.HoSo
                 var tl = t.CacTyLe.ToList();
                 t.TyLe = tl.Count == 0 ? "—" : tl.Count == 1 ? "1:" + tl[0] : "NHƯ HÌNH";
             }
+            if (ChiHinhThem) { bo.To.RemoveAll(t => t.Loai != LoaiToHoSo.BanVe); return bo; }
             // Danh mục: số tờ danh mục phụ thuộc tổng số tờ (kể cả chính nó) → thử 1, 2, … tờ.
             for (int k = 1; k <= 10; k++)
             {
@@ -351,7 +396,13 @@ namespace NhaXuong.Drawing.HoSo
         public static string TenTo(IReadOnlyList<string> ten)
         {
             var ds = ten.Distinct().ToList();
+            // Tờ thiết bị vệ sinh: khung tên chỉ ghi tên chung, số hình, nơi và tầng đã có ở tên từng hình (ghi đủ thì tràn ô tên bản vẽ).
+            if (ds.All(t => t.StartsWith(ChiTietWc.TenBanVe + " ", StringComparison.Ordinal)))
+                return ds.Count > 1 ? ChiTietWc.TenBanVe : ds[0].Substring(0, ChiTietWc.TenBanVe.Length + 3);
             if (ds.Count == 1) return ds[0];
+            // Nhiều hình trần trên một tờ: chỉ ghi các tầng, khu đã có ở tên từng hình.
+            if (ds.All(t => t.StartsWith(MatBangTran.TenBanVe + " TẦNG ", StringComparison.Ordinal)))
+                return MatBangTran.TenBanVe + " TẦNG " + string.Join(", ", ds.SelectMany(t => t.Substring(MatBangTran.TenBanVe.Length + 6).Split('–')[0].Split(',')).Select(t => t.Trim()).Distinct().OrderBy(t => t.Length).ThenBy(t => t, StringComparer.Ordinal));
             var tu = ds.Select(t => t.Split(' ')).ToList();
             int n = 0;
             while (tu.All(t => t.Length > n + 1) && tu.All(t => t[n] == tu[0][n])) n++;
@@ -406,6 +457,54 @@ namespace NhaXuong.Drawing.HoSo
                     foreach (var k in t.KhungNhin) k.ViTri = new Hop(k.ViTri.XMin + dx, k.ViTri.YMin + dy, k.ViTri.XMax + dx, k.ViTri.YMax + dy);
                     return;
                 }
+            }
+        }
+
+        /// <summary>Xếp nhóm hình nhỏ thành ô kín tờ, mỗi hình phóng to hết mức; gom một tờ nếu mọi hình còn đọc rõ, không thì chia đôi nhóm.</summary>
+        private void XepCacO(BoHoSo bo, Hinh h)
+        {
+            const double dem = 5;
+            const int mucRo = 1; // mức nhỏ nhất còn chấp nhận khi gom chung một tờ
+            var le = _c.Le; double tren = _h - le.Tren, phai = _dung ? _khungTen.XMin : _w - le.Phai;
+            var vungO = _dung ? new[] { new Hop(le.Trai, le.Duoi, phai, tren) }
+                : new[] { new Hop(le.Trai, _khungTen.YMax, phai, tren), new Hop(le.Trai, le.Duoi, _khungTen.XMin, tren) };
+            var muc = h.CacO!.Select(f => Enumerable.Range(0, h.SoMucO).Select(f).ToArray()).ToList();
+            (XepO.KetQua Kq, Hop Vung)? Thu(int tu, int den)
+            {
+                var kt = muc.Skip(tu).Take(den - tu).Select(m => m.Select(t => (t.RongGiay + 2 * dem, t.CaoGiay + 2 * dem)).ToArray()).ToList();
+                return vungO.Select(v => (Kq: XepO.Chon(kt, Enumerable.Range(0, kt.Count).ToList(), v), Vung: v)).Where(x => x.Kq != null)
+                    .OrderBy(x => x.Kq!.Muc.Sum()).ThenByDescending(x => x.Vung.Rong * x.Vung.Cao).Select(x => ((XepO.KetQua, Hop)?)(x.Kq!, x.Vung)).FirstOrDefault();
+            }
+            var trang = new List<(int Tu, int Den, XepO.KetQua Kq, Hop Vung)>();
+            void Chia(int tu, int den)
+            {
+                var kq = Thu(tu, den);
+                if (kq is var (k, v) && (den - tu == 1 || k.Muc.Max() <= mucRo)) { trang.Add((tu, den, k, v)); return; }
+                if (den - tu == 1) { bo.CanhBao.Add($"{muc[tu][0].Ten}: hình không vừa khổ {_ch.KhoGiay}."); return; }
+                int giua = (tu + den) / 2; Chia(tu, giua); Chia(giua, den);
+            }
+            if (muc.Count > 0) Chia(0, muc.Count);
+            for (int p = 0; p < trang.Count; p++)
+            {
+                var (tu, den, kq, vung) = trang[p];
+                var t = ToMoi(LoaiToHoSo.BanVe, h.Nhom);
+                t.Ten = trang.Count == 1 ? h.TenO : $"{h.TenO} (TỜ {p + 1}/{trang.Count})";
+                var tos = Enumerable.Range(tu, den - tu).Select(i => muc[i][kq.Muc[i - tu]]).ToList();
+                for (int i = 0; i < tos.Count; i++)
+                {
+                    // Các ô cùng hàng: chân hình (tên hình) đặt cùng cao độ.
+                    var o = kq.O[i];
+                    double ho = Enumerable.Range(0, tos.Count).Where(j => Math.Abs(kq.O[j].YMin - o.YMin) < 1e-6 && Math.Abs(kq.O[j].Cao - o.Cao) < 1e-6).Min(j => (o.Cao - tos[j].CaoGiay) / 2);
+                    double w = tos[i].RongGiay, c = tos[i].CaoGiay, x = o.Tam.X - w / 2, y = o.YMin + ho;
+                    t.KhungNhin.Add(new KhungNhinDat(tos[i], new Hop(0, 0, w, c), new Hop(x, y, x + w, y + c), tos[i].Ten));
+                }
+                t.MaHinh.Add(h.Ma);
+                var tl = t.CacTyLe.ToList();
+                t.TyLe = tl.Count == 1 ? "1:" + tl[0] : "NHƯ HÌNH";
+                foreach (var (a, b) in kq.Vach) t.Giay.Them(new DuongThang("KT-BANG", a, b));
+                if (!_dung && vung.YMin > le.Duoi + 1) t.Giay.Them(new DuongThang("KT-BANG", new Diem(vung.XMin, vung.YMin), new Diem(vung.XMax, vung.YMin)));
+                else if (!_dung) t.Giay.Them(new DuongThang("KT-BANG", new Diem(vung.XMax, _khungTen.YMax), new Diem(vung.XMax, vung.YMax)));
+                bo.To.Add(t);
             }
         }
 
@@ -501,13 +600,19 @@ namespace NhaXuong.Drawing.HoSo
             foreach (var t in bo.To.Where(t => t.Loai == LoaiToHoSo.GhiChuChung)) t.Ten = _ch.GhiChuChung.TieuDe;
         }
 
+        /// <summary>Thay {can_cu_tinh}, {CAN_CU_TINH} (chữ hoa) bằng căn cứ tính của mô hình; {cot_thep_h} bằng câu về cột thép hình (bỏ trống khi không dùng).</summary>
+        public static string ChenCanCu(string s, MoHinhDaDung m) =>
+            s.Replace("{can_cu_tinh}", m.KetCau.CanCuTinh).Replace("{CAN_CU_TINH}", m.KetCau.CanCuTinh.ToUpper(CultureInfo.GetCultureInfo("vi-VN")))
+             .Replace("{cot_thep_h}", m.KetCau.CotBien is { CanNong: true } ? "Cột dùng thép hình H cán nóng (JIS G 3192), không hàn bụng – cánh. Kèo, dầm chữ I: " : "");
+
         /// <summary>Dải cảnh báo: khung nét đậm, chữ đậm căn giữa, tự xuống dòng cho vừa ô.</summary>
         private void VeCanhBao(ToGiay g, Hop o, double co = 2.5)
         {
             g.HinhChuNhat("KT-KHUNG", o.XMin, o.YMin, o.Rong, o.Cao);
             g.HinhChuNhat("KT-KHUNGTEN", o.XMin + 0.8, o.YMin + 0.8, o.Rong - 1.6, o.Cao - 1.6);
-            var dong = ToGiay.NgatDong(_ch.CanhBao, o.Rong - 6, co, dam: true);
-            while (dong.Count * co * 1.5 > o.Cao - 2 && co > 2.0) { co -= 0.1; dong = ToGiay.NgatDong(_ch.CanhBao, o.Rong - 6, co, dam: true); }
+            string chu = ChenCanCu(_ch.CanhBao, _m);
+            var dong = ToGiay.NgatDong(chu, o.Rong - 6, co, dam: true);
+            while (dong.Count * co * 1.5 > o.Cao - 2 && co > 2.0) { co -= 0.1; dong = ToGiay.NgatDong(chu, o.Rong - 6, co, dam: true); }
             double y = o.Tam.Y + (dong.Count - 1) * co * 1.5 / 2;
             foreach (var d in dong) { g.Chu(d, o.Tam.X, y, co, CanLe.Giua, "NX_TIEUDE", VaiTroChu.TieuDe, "KT-KHUNGTEN"); y -= co * 1.5; }
         }
@@ -570,6 +675,12 @@ namespace NhaXuong.Drawing.HoSo
             }
         }
     }
+
+    /// <summary>Chỗ vẽ trên một tờ trống, mm: cỡ giấy, vùng trong khung và ô khung tên phải tránh.</summary>
+    public sealed record VungVeTo(string KhoGiay, double Rong, double Cao, Hop Vung, Hop KhungTen);
+
+    /// <summary>Một hình thêm vào cuối bộ: mã để dẫn chiếu và hàm vẽ nguyên tờ (gốc giấy ở góc dưới trái tờ) theo chuẩn trình bày của khổ giấy.</summary>
+    public sealed record HinhThemHoSo(string Ma, Func<ChuanBanVe, VungVeTo, ToBanVe> Tao);
 
     /// <summary>Bảng thêm vào tờ ghi chú chung (mm giấy cho bề rộng cột).</summary>
     public sealed class BangThemHoSo

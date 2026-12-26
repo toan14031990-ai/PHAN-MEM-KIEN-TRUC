@@ -48,6 +48,7 @@ namespace NhaXuong.Cli
             foreach (var c in p.CanhBao) Console.WriteLine("[CẦN XEM] " + c);
 
             var kq = p.Ap();
+            if (!a.Contains("--chi-xem")) p.ThietKeLai(kq, Console.WriteLine);
             foreach (var g in kq.GhiChu) Console.WriteLine("[GHI CHÚ] " + g);
             foreach (var t in kq.ThongBao) Console.WriteLine(t);
             if (kq.ChuaHieu.Count > 0)

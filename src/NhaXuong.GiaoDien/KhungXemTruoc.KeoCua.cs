@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Drawing;
 using System.Drawing.Drawing2D;
+using System.Linq;
 using System.Windows.Forms;
 
 namespace NhaXuong.GiaoDien
@@ -41,7 +42,7 @@ namespace NhaXuong.GiaoDien
         /// <summary>Chờ một lần bấm trên mặt bằng. <paramref name="xem"/> cho bóng tại con trỏ (null: chỗ không đặt được); chuột phải hoặc Esc để thôi.</summary>
         public void BatDauDatMoi(string nhac, Func<PointF, RectangleF?> xem, Action<PointF> dat)
         {
-            _nhacDatMoi = nhac; _xemDatMoi = xem; _datMoi = dat; _choDatMoi = null; _baoNoi = null;
+            _nhacDatMoi = nhac; _xemDatMoi = xem; _datMoi = dat; _choDatMoi = null; _baoNoi = null; _lucMo = Environment.TickCount;
             Focus(); Invalidate(); DoiDatMoi?.Invoke(this, EventArgs.Empty);
         }
 
@@ -57,6 +58,7 @@ namespace NhaXuong.GiaoDien
             if (_xemDatMoi == null) return false;
             if (e.Button == MouseButtons.Right) { ThoiDatMoi(); return true; }
             if (e.Button != MouseButtons.Left) return false;
+            if (VuaMo) return true;
             var p = VeMatBang(e.Location);
             if (_xemDatMoi(p) == null) return true;
             var dat = _datMoi; ThoiDatMoi(); dat?.Invoke(p);
@@ -74,7 +76,11 @@ namespace NhaXuong.GiaoDien
 
         protected override bool ProcessCmdKey(ref Message msg, Keys phim)
         {
+            if (phim == Keys.Escape && DangMoBangChon) { DongBangChon(); return true; }
+            if (phim == Keys.Enter && _nhanEnter is { } nhan && _bangChon?.Controls.OfType<TextBox>().Any(t => t.Focused) == true) { nhan(); return true; }
+            if (phim is Keys.Up or Keys.Down && _bangChon is { } bang) { bang.SelectNextControl(bang.Controls.Cast<Control>().FirstOrDefault(c => c.Focused), phim == Keys.Down, true, false, true); return true; }
             if (phim == Keys.Escape && DangDatMoi) { ThoiDatMoi(); return true; }
+            if (phim == Keys.Escape && DangKhoanh) { ThoiKhoanh(); return true; }
             return base.ProcessCmdKey(ref msg, phim);
         }
 
@@ -93,8 +99,11 @@ namespace NhaXuong.GiaoDien
             g.FillRectangle(dam, bong);
         }
 
+        /// <summary>Khoanh cam mọi vật bấm được, để thấy ngay cửa nào chọn được.</summary>
+        private bool _khoanhVat;
+
         /// <summary>Các vật kéo được trên hình đang hiện, vật được ưu tiên bấm trúng đứng trước; rỗng khi hình không phải mặt bằng xưởng.</summary>
-        public void DatVatKeo(IReadOnlyList<RectangleF> vat) { _vatKeo = vat; _dangKeoVat = -1; ThoiDatMoi(); }
+        public void DatVatKeo(IReadOnlyList<RectangleF> vat, bool khoanh = false) { _vatKeo = vat; _khoanhVat = khoanh; _dangKeoVat = -1; ThoiDatMoi(); ThoiKhoanh(); DongBangChon(); }
 
         /// <summary>Dòng báo nổi trên hình, mất đi ở lần bấm chuột sau.</summary>
         public void BaoNoi(string chu, Color mau) { _baoNoi = chu == "" ? null : (chu, mau); Invalidate(); }
@@ -159,6 +168,17 @@ namespace NhaXuong.GiaoDien
 
         private void VeKeoCua(Graphics g)
         {
+            if (_khoanhVat)
+            {
+                using var nen = new SolidBrush(Color.FromArgb(60, 255, 140, 0));
+                using var vien = new Pen(Color.FromArgb(230, 110, 0), 2f);
+                foreach (var v in _vatKeo)
+                {
+                    // Trên tờ tổng hợp cửa chỉ vài điểm ảnh: khoanh rộng tối thiểu 14 điểm cho dễ thấy, dễ bấm.
+                    var r = RaManHinh(v); r.Inflate(Math.Max(2, (14 - r.Width) / 2), Math.Max(2, (14 - r.Height) / 2));
+                    g.FillRectangle(nen, r); g.DrawRectangle(vien, r.X, r.Y, r.Width, r.Height);
+                }
+            }
             if (_dangKeoVat >= 0 && _dangKeoVat < _vatKeo.Count)
             {
                 var vat = _vatKeo[_dangKeoVat];
@@ -180,14 +200,35 @@ namespace NhaXuong.GiaoDien
         private void VeBao(Graphics g, string noiDung, Color mau)
         {
             using var f = KieuDang.Phong(9.5f, true);
-            var co = g.MeasureString(noiDung, f, Math.Max(100, Math.Min(430, Width - 32)));
-            var khung = new RectangleF(Width - co.Width - 22, Height - co.Height - 16, co.Width + 14, co.Height + 8);
+            var khung = ChoBao(g, noiDung, f);
             using var nen = new SolidBrush(Color.FromArgb(240, 255, 253, 235));
             using var but = new Pen(mau);
             using var chu = new SolidBrush(mau);
             g.FillRectangle(nen, khung);
             g.DrawRectangle(but, khung.X, khung.Y, khung.Width, khung.Height);
-            g.DrawString(noiDung, f, chu, new RectangleF(khung.X + 7, khung.Y + 4, co.Width + 2, co.Height + 2));
+            g.DrawString(noiDung, f, chu, new RectangleF(khung.X + 7, khung.Y + 4, khung.Width - 12, khung.Height - 6));
+        }
+
+        /// <summary>Chỗ đặt dòng báo: góc dưới phải; trên tờ tổng hợp thì tìm chỗ trống giữa các hình, thu hẹp dòng nếu cần, không còn chỗ nào thì che ít nhất.</summary>
+        private RectangleF ChoBao(Graphics g, string noiDung, Font f)
+        {
+            var hinh = _cacHop.Select(h => { var a = S(new PointF(h.Left, h.Bottom)); return new RectangleF(a.X, a.Y, h.Width * _k, h.Height * _k); }).ToList();
+            RectangleF tot = RectangleF.Empty; float itNhat = float.MaxValue;
+            foreach (int rong in new[] { 430, 320, 230 })
+            {
+                var co = g.MeasureString(noiDung, f, Math.Max(100, Math.Min(rong, Width - 32)));
+                float w = co.Width + 14, h = co.Height + 8;
+                for (float y = Height - h - 8; y >= 8; y -= 16)
+                    for (float x = Width - w - 8; x >= 8; x -= 24)
+                    {
+                        var r = new RectangleF(x, y, w, h);
+                        float che = hinh.Sum(k => { var c = RectangleF.Intersect(k, r); return c.Width * c.Height; });
+                        if (che < itNhat) { itNhat = che; tot = r; }
+                        if (itNhat <= 0) return tot;
+                    }
+                if (tot.IsEmpty) tot = new RectangleF(Width - w - 8, Height - h - 8, w, h);
+            }
+            return tot;
         }
     }
 }

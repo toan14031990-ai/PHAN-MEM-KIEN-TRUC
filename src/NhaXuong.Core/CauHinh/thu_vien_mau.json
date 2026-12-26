@@ -59,9 +59,9 @@
     },
     {
       "ma": "T2x30-6-10.5-10T",
-      "ten": "Xưởng thép 2 nhịp 30 m, cầu trục 10 T, cửa trời",
+      "ten": "Xưởng thép 2 nhịp 30 m, cầu trục 10 T, nóc gió",
       "nhom": "Thép nhiều nhịp",
-      "moTa": "60 × 120 m (2 × 30), bước 6 m, đỉnh cột +10,5 m, cầu trục 10 T mỗi nhịp, có cửa trời (giống mẫu 2, không khai báo khe nhiệt).",
+      "moTa": "60 × 120 m (2 × 30), bước 6 m, đỉnh cột +10,5 m, cầu trục 10 T mỗi nhịp, có nóc gió (giống mẫu 2, không khai báo khe nhiệt).",
       "thongSo": { "loaiKhung": "ThepTienChe", "nhip": [30000, 30000], "chieuDai": 120000, "buoc": 6000, "caoDoDinhCot": 10500, "doDocMai": 10, "cuaTroi": true, "sucNangCauTruc": 10, "soTangVanPhong": 0 }
     },
     {
@@ -77,6 +77,27 @@
       "nhom": "Thép nhiều tầng",
       "moTa": "70 × 180 m, bước 7,5 m, 3 tầng (sàn +6,0 / +12,0 m), đỉnh cột +19,0 m, hoạt tải sàn 5 kN/m², dốc xe ngoài nhà lên các tầng (QCVN 13:2018), buồng thang thoát nạn kín (QCVN 06:2022).",
       "thongSo": { "loaiKhung": "ThepTienChe", "nhip": [24000, 22000, 24000], "chieuDai": 180000, "buoc": 7500, "caoDoDinhCot": 19000, "doDocMai": 10, "sucNangCauTruc": 0, "soTangVanPhong": 0, "soTangXuong": 3, "chieuCaoTangXuong": 6000, "hoatTaiSan": 5, "docXe": true }
+    },
+    {
+      "ma": "T3T-30x54",
+      "ten": "Nhà 3 tầng 30 × 54 m, cửa kính mặt tiền, văn phòng, WC các tầng",
+      "nhom": "Thép 3 nhịp",
+      "moTa": "30 × 54 m, bước 9 m, 3 nhịp (12 + 6 + 12), 3 tầng (sàn +4,5 / +9,0 m), đỉnh cột +13,5 m. Mặt tiền vách kính có cửa kính lối vào, cửa cuốn ở hông và phía sau. Mỗi tầng có dải văn phòng sau mặt tiền, khu vệ sinh nam nữ, hai buồng thang thoát nạn. Bậc chịu lửa III, chữa cháy tự động toàn nhà.",
+      "thongSo": { "loaiKhung": "ThepTienChe", "nhip": [12000, 6000, 12000], "chieuDai": 54000, "buoc": 9000, "caoDoDinhCot": 13500, "doDocMai": 10, "sucNangCauTruc": 0, "soTangVanPhong": 3, "chieuDaiVanPhong": 9000, "soTangXuong": 3, "chieuCaoTangXuong": 4500, "hoatTaiSan": 5, "docXe": false, "cuaMatTien": "CuaKinh", "soNam": 40, "soNu": 40, "bacChiuLua": "III", "chuaChayTuDong": true }
+    },
+    {
+      "ma": "T3T-60x90",
+      "ten": "Nhà 3 tầng 60 × 90 m, cửa kính mặt tiền, văn phòng, WC các tầng",
+      "nhom": "Thép nhiều nhịp",
+      "moTa": "60 × 90 m, bước 9 m, 5 nhịp 12 m, 3 tầng (sàn +4,8 / +9,6 m), đỉnh cột +14,4 m. Mặt tiền vách kính có cửa kính lối vào, cửa cuốn ở hông và phía sau. Mỗi tầng có dải văn phòng sau mặt tiền, khu vệ sinh nam nữ, ba buồng thang thoát nạn. Bậc chịu lửa III, chữa cháy tự động toàn nhà.",
+      "thongSo": { "loaiKhung": "ThepTienChe", "nhip": [12000, 12000, 12000, 12000, 12000], "chieuDai": 90000, "buoc": 9000, "caoDoDinhCot": 14400, "doDocMai": 10, "sucNangCauTruc": 0, "soTangVanPhong": 3, "chieuDaiVanPhong": 9000, "soTangXuong": 3, "chieuCaoTangXuong": 4800, "hoatTaiSan": 5, "docXe": false, "cuaMatTien": "CuaKinh", "soNam": 100, "soNu": 100, "bacChiuLua": "III", "chuaChayTuDong": true }
+    },
+    {
+      "ma": "B3T-60x90",
+      "ten": "Nhà 3 tầng BTCT 60 × 90 m, cửa kính mặt tiền, văn phòng, WC các tầng",
+      "nhom": "BTCT",
+      "moTa": "60 × 90 m, khung BTCT đổ toàn khối, lưới cột 9 × 9 m (nhịp giữa 6 m), 3 tầng (sàn +4,8 / +9,6 m), đỉnh cột +14,4 m. Dầm, sàn các tầng BTCT; mái tôn xà gồ thép trên dầm mái BTCT. Mặt tiền vách kính có cửa kính lối vào, cửa cuốn ở hông và phía sau. Mỗi tầng có dải văn phòng sau mặt tiền, khu vệ sinh nam nữ, ba buồng thang thoát nạn. Bậc chịu lửa II.",
+      "thongSo": { "loaiKhung": "Btct", "phuongPhapThiCong": "ToanKhoi", "nhip": [9000, 9000, 9000, 6000, 9000, 9000, 9000], "chieuDai": 90000, "buoc": 9000, "caoDoDinhCot": 14400, "doDocMai": 10, "sucNangCauTruc": 0, "soTangVanPhong": 3, "chieuDaiVanPhong": 9000, "soTangXuong": 3, "chieuCaoTangXuong": 4800, "hoatTaiSan": 5, "docXe": false, "cuaMatTien": "CuaKinh", "soNam": 100, "soNu": 100, "bacChiuLua": "II" }
     },
     {
       "ma": "B18-6-7.2-VP2",
@@ -98,6 +119,20 @@
       "nhom": "BTCT",
       "moTa": "18 × 36 m, bước 6 m, đỉnh cột +6,0 m, dốc 15 %.",
       "thongSo": { "loaiKhung": "Btct", "nhip": [18000], "chieuDai": 36000, "buoc": 6000, "caoDoDinhCot": 6000, "doDocMai": 15, "sucNangCauTruc": 0, "soTangVanPhong": 0 }
+    },
+    {
+      "ma": "VP3T-16x30",
+      "ten": "Nhà văn phòng 3 tầng 16 × 30 m",
+      "nhom": "Nhà văn phòng",
+      "moTa": "16 × 30 m, khung BTCT đổ toàn khối, bước 6 m, tầng 1 cao 3,9 m, tầng trên 3,6 m. Hành lang giữa 2,7 m, phòng hai bên, sảnh giữa mặt tiền, hai thang thoát nạn ở hai đầu, WC nam nữ mỗi tầng.",
+      "thongSo": { "nhaVanPhong": true, "beRong": 16000, "chieuDai": 30000, "buoc": 6000, "soTangXuong": 3 }
+    },
+    {
+      "ma": "VP4T-16x42",
+      "ten": "Nhà văn phòng 4 tầng 16 × 42 m",
+      "nhom": "Nhà văn phòng",
+      "moTa": "16 × 42 m, khung BTCT đổ toàn khối, bước 6 m, tầng 1 cao 3,9 m, tầng trên 3,6 m. Hành lang giữa 2,7 m, phòng hai bên, sảnh giữa mặt tiền, hai thang thoát nạn ở hai đầu, WC nam nữ mỗi tầng.",
+      "thongSo": { "nhaVanPhong": true, "beRong": 16000, "chieuDai": 42000, "buoc": 6000, "soTangXuong": 4 }
     }
   ]
 }

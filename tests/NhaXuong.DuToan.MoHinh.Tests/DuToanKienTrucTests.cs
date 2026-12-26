@@ -18,10 +18,11 @@ namespace NhaXuong.DuToan.MoHinh.Tests
     {
         public const string Mau1 = "mau1_thep_1nhip_24x72", Mau2 = "mau2_thep_2nhip_2x30x120", Mau3 = "mau3_btct_18x54_van_phong";
 
-        internal static MoHinhDaDung Dung(string ten, int? soThang = null)
+        internal static MoHinhDaDung Dung(string ten, int? soThang = null, LoaiTamBaoChe? tam = null)
         {
             var doc = DocGhiMoHinh.DocTep(Path.Combine(AppContext.BaseDirectory, "mau", ten + ".json"));
             if (soThang != null) doc.CongTrinh!.KhoiVanPhong!.SoThang = soThang;
+            if (tam != null) (doc.CongTrinh!.KienTruc ??= new KienTruc()).ChieuCaoTuong.TamTuongBao = tam;
             var kq = DungMoHinh.Dung(doc.CongTrinh!);
             Assert.True(kq.ThanhCong, string.Join("\n", kq.ThongBao));
             return kq.MoHinh!;
@@ -47,18 +48,28 @@ namespace NhaXuong.DuToan.MoHinh.Tests
         // ───────────── khối lượng, kiểm tra bằng tính tay ─────────────
 
         [Fact]
+        public void Nha_van_phong_co_ban_le_tan_va_khong_con_chu_xuong()
+        {
+            var ct = NhaXuong.Core.NhapNhanh.DungTuThongSo.Dung(new NhaXuong.Core.NhapNhanh.ThongSoNhanh { NhaVanPhong = true, BeRong = 16000, ChieuDai = 42000, SoTangXuong = 4 }).CongTrinh;
+            var kl = BocKhoiLuongKienTruc.Boc(NhaXuong.Core.QuyTac.DungMoHinh.Dung(ct).MoHinh!);
+            var ban = Assert.Single(kl.Dong, d => d.HangMuc == HangMucKt.NoiThat);
+            Assert.Equal(3.6, ban.KhoiLuong, 3);
+            Assert.DoesNotContain(kl.Dong, d => d.MoTa.IndexOf("xưởng", StringComparison.OrdinalIgnoreCase) >= 0);
+        }
+
+        [Fact]
         public void Mau1_XayTuong_KhopTinhTay()
         {
-            // Mặt A: 72,4 × 1,5 − (CT1 4×4 → phần dưới 1,5 m: 4×1,5 = 6) − (CTH1 2 cửa × 1,2×1,5 = 3,6) = 97,2 m² × 0,2 = 19,44 m³.
-            // Mặt B tương tự (CC1 + 2 CTH1) = 19,44; hồi 1, 13: 24 × 1,5 − cửa cuốn 5,4×1,5 (6 m thu cho lọt cột hồi, chừa 100 mỗi bên) = 27,9 → 5,58 m³ mỗi mặt.
-            // Vách trục 11: 24 × 3 − CT2 3×2,8 − 2 cột × 0,6 × 3 = 60 → 12 m³. Tổng 62,04 m³.
+            // Mặt A: 72,4 × 1,1 − (CT1 4×4 → phần dưới 1,1 m: 4×1,1 = 4,4) − (CTH1 3 cửa × 1,2×1,1 = 3,96) = 71,28 m² × 0,2 = 14,256 m³.
+            // Mặt B tương tự (CC2 + 3 CTH1) = 14,256; hồi 1, 13: 24 × 1,1 − cửa cuốn 5,4×1,1 (6 m thu cho lọt cột hồi, chừa 100 mỗi bên) = 20,46 → 4,092 m³ mỗi mặt.
+            // Vách trục 11: 24 × 3 − CT2 3×2,8 − 2 cột × 0,6 × 3 = 60 → 12 m³. Tổng 48,696 m³.
             var b = BocKhoiLuongKienTruc.Boc(Dung(Mau1));
             var xay = Dong(b, "Xây tường thẳng gạch rỗng");
-            Assert.Equal(62.04, xay.KhoiLuong, 3);
+            Assert.Equal(48.696, xay.KhoiLuong, 3);
             Assert.Equal("m3", xay.DonVi);
-            Assert.Contains(xay.DienGiai, d => d.GiaTri == 19.44 && d.NoiDung.Contains("trục A"));
-            Assert.Equal(250.2, Dong(b, "Trát tường ngoài").KhoiLuong, 3);   // 97,2 × 2 + 27,9 × 2
-            Assert.Equal(370.2, Dong(b, "Trát tường trong").KhoiLuong, 3);   // 250,2 + vách 60 × 2
+            Assert.Contains(xay.DienGiai, d => d.GiaTri == 14.256 && d.NoiDung.Contains("trục A"));
+            Assert.Equal(183.48, Dong(b, "Trát tường ngoài").KhoiLuong, 3);   // 71,28 × 2 + 20,46 × 2
+            Assert.Equal(303.48, Dong(b, "Trát tường trong").KhoiLuong, 3);   // 183,48 + vách 60 × 2
         }
 
         [Fact]
@@ -256,7 +267,7 @@ namespace NhaXuong.DuToan.MoHinh.Tests
         public void TuDienNguoiDung_ChonMaThayTamTinh()
         {
             var bang = BangTraDinhMuc.MacDinh();
-            var kl = BocKhoiLuongKienTruc.Boc(Dung(Mau1));
+            var kl = BocKhoiLuongKienTruc.Boc(Dung(Mau1, tam: LoaiTamBaoChe.Ton1Lop));
             var moTa = kl.SapXep().First(d => d.MoTa.StartsWith("Lắp dựng vách tôn")).MoTa;
             var td = new System.Collections.Generic.Dictionary<string, string> { [GanMaDinhMuc.KhoaTuDien(moTa)] = "AK.12221" };
             var kq = LapDuToanKienTruc.Lap(kl, new GanMaDinhMuc(bang, td), GiaMau(), DonGiaNcMay.MacDinh(), CauHinhDuToanKt.MacDinh());

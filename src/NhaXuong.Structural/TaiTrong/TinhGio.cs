@@ -185,10 +185,10 @@ namespace NhaXuong.Structural.TaiTrong
             // Lực dọc nhà lên tường hồi (giằng)
             double aHoi = _g.Bn * (M_(_l.Mai.CaoDoDinhCot) + (_g.H - M_(_l.Mai.CaoDoDinhCot)) / 2);
             g.LucDocNha = (g.CeD90 - g.CeE90) * g.WDonVi * aHoi;
-            b.Them("Lực gió dọc nhà lên hai tường hồi (tiêu chuẩn)", "Fdọc", R(g.LucDocNha), "kN", $"(D − E) × Wk/c × A hồi, A ≈ {So(aHoi, "0.0")} m² – dùng tính hệ giằng dọc, cột hồi (mốc 8)");
+            b.Them("Lực gió dọc nhà lên hai tường hồi (tiêu chuẩn)", "Fdọc", R(g.LucDocNha), "kN", $"(D − E) × Wk/c × A hồi, A ≈ {So(aHoi, "0.0")} m² – dùng tính hệ giằng dọc, cột hồi");
             b.GhiChu.Add("Quy ước: ce dương = áp lực ép vào mặt; ci dương = áp lực trong đẩy ra ngoài; tải lên kết cấu dùng c = ce − ci.");
             b.GhiChu.Add("Khung nhận gió trên dải bề rộng của nó; khi dải nằm qua nhiều vùng (A/B/C, F/G/H/I) hệ số được lấy trung bình theo chiều dài dải (tích phân chính xác theo ranh giới vùng).");
-            b.GhiChu.Add("Bỏ qua lực ma sát gió (cf) trên mái dài; mốc 8 bổ sung nếu cần cho hệ giằng.");
+            b.GhiChu.Add("Bỏ qua lực ma sát gió (cf) trên mái dài; kỹ sư bổ sung nếu cần cho hệ giằng.");
         }
 
         private string VungMai0(string v) => v switch
@@ -237,7 +237,8 @@ namespace NhaXuong.Structural.TaiTrong
                 var pt = k.K.Tim(ck.Ma)!;
                 if (donGio && cachZe == "TheoCaoDo") TuongTheoCaoDo(k, ma, ck, pt, ce, ci, wx, huongVao);
                 else k.PhanBo(ma, ck.Ma, HuongTai.Ngang, 0, pt.Z1, huongVao * (ce - ci) * w * wx, $"Tường {(donGio ? "đón gió D" : "khuất gió E")}: ({So(ce, "0.00")} − ({So(ci, "0.0")})) × {So(w, "0.000")} × {So(wx)} m");
-                DinhTuong(k, ma, ck, pt, (ce - ci) * w * wx * huongVao, $"Phần tường trên đỉnh cột ({(donGio ? "D" : "E")})");
+                if (_l.Mai.ChanMai is { } cm) ChanMai(k, ma, ck, pt, huong, w * wx, M_(cm.ZDinh) - pt.Z1);
+                else DinhTuong(k, ma, ck, pt, (ce - ci) * w * wx * huongVao, $"Phần tường trên đỉnh cột ({(donGio ? "D" : "E")})");
             }
             // Mái
             var mat = k.Mai.OrderBy(m => huong > 0 ? m.Mat.Y0 : -m.Mat.Y1).ToList();
@@ -321,6 +322,16 @@ namespace NhaXuong.Structural.TaiTrong
             }
         }
 
+        /// <summary>Tường chắn mái hứng gió cả hai mặt: hợp lực theo chiều gió, đặt ở đỉnh cột kèm mô men do đặt lệch lên giữa chiều cao tường.</summary>
+        private static void ChanMai(KhungNoiBo k, string ma, CotKhung ck, PhanTuKhung pt, int huong, double wb, double h)
+        {
+            if (h <= 0.05) return;
+            const double cx = Core.QuyTac.ThepTruChanMai.Cx;
+            double f = huong * cx * wb * h;
+            k.TapTrung(ma, ck.Ma, HuongTai.Ngang, pt.Z1, f, $"Tường chắn mái cao {So(h)} m: cx·w·b·h, cx = {So(cx)}");
+            k.Them(ma, ck.Ma, KieuTai.MoMen, HuongTai.Dung, pt.Z1, pt.Z1, -f * h / 2, -f * h / 2, $"Tường chắn mái: M = −F × h/2, h = {So(h)} m");
+        }
+
         /// <summary>Phần tường bao cao hơn đỉnh cột (sênô, tường chắn mái) quy về lực tập trung đỉnh cột.</summary>
         private void DinhTuong(KhungNoiBo k, string ma, CotKhung ck, PhanTuKhung pt, double q, string dg)
         {
@@ -350,7 +361,8 @@ namespace NhaXuong.Structural.TaiTrong
                 double huongVao = ck.BienTrai ? +1 : -1;
                 double ceTb = xb > xa ? tp / (xb - xa) : 0;
                 k.PhanBo(ma, ck.Ma, HuongTai.Ngang, 0, pt.Z1, huongVao * (tp - ci * (xb - xa)) * w, $"Tường dọc vùng A/B/C, ce trung bình dải = {So(ceTb, "0.00")}: ({So(ceTb, "0.00")} − ({So(ci, "0.0")})) × {So(w, "0.000")} × {So(xb - xa)} m");
-                DinhTuong(k, ma, ck, pt, huongVao * (ceTb - ci) * w * (xb - xa), "Phần tường trên đỉnh cột (A/B/C)");
+                // Tường chắn mái dọc nhà song song với gió dọc: hai mặt cân nhau, không gây lực ngang khung.
+                if (_l.Mai.ChanMai == null) DinhTuong(k, ma, ck, pt, huongVao * (ceTb - ci) * w * (xb - xa), "Phần tường trên đỉnh cột (A/B/C)");
             }
             // Mái: F (mép dọc ≤ e/4), G, H, I theo khoảng cách từ đầu hồi
             double ma0 = M_(_l.Mai.XMin), ma1 = M_(_l.Mai.XMax), mDau = huong > 0 ? ma0 : ma1;

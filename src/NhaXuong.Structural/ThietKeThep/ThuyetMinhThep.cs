@@ -22,7 +22,7 @@ namespace NhaXuong.Structural.ThietKeThep
             LoaiCauKien.CotBien => "Cột biên", LoaiCauKien.CotGiua => "Cột giữa", LoaiCauKien.Keo => "Kèo (xà ngang)", LoaiCauKien.DamSan => "Dầm sàn chính", LoaiCauKien.DamPhu => "Dầm sàn phụ", _ => "Cột hồi",
         };
 
-        private static string TenTd(TietDienKc td, TietDienKc? nach) => nach == null ? td.Ten : $"{td.Ten} / nách {nach.Ten}";
+        private static string TenTd(TietDienKc td, TietDienKc? nach) => KiemTraCauKienI.TenTd(td, nach);
 
         /// <summary>Kết luận chung: mọi nhóm và cấu kiện phụ đạt.</summary>
         public static bool TatCaDat(KetQuaThietKeThep kq) => kq.Nhom.All(n => n.Dat) && (kq.Phu?.TatCa.All(p => p.Dat) ?? true);
@@ -48,7 +48,7 @@ namespace NhaXuong.Structural.ThietKeThep
             return r;
         }
 
-        public static readonly string[] CotTongHop = { "Cấu kiện", "Tiết diện sơ bộ", "Tiết diện đã chọn", "Hệ số sử dụng", "Điều kiện quyết định", "kg/m", "Khối lượng (kg)", "Kết luận", "Ghi chú" };
+        public static readonly string[] CotTongHop = { "Cấu kiện", "Tiết diện ban đầu", "Tiết diện đã chọn", "Hệ số sử dụng", "Điều kiện quyết định", "kg/m", "Khối lượng (kg)", "Kết luận", "Ghi chú" };
 
         /// <summary>Bảng Excel: tiết diện đã chọn, kiểm tra chi tiết, biến dạng.</summary>
         public static List<BangTinh> TaoBang(KetQuaThietKeThep kq)
@@ -178,6 +178,12 @@ namespace NhaXuong.Structural.ThietKeThep
             t.Doan($"Thư viện chữ I tổ hợp hàn: h = {string.Join(", ", c.ThuVien.I.H.Select(x => S(x)))} mm; b = {string.Join(", ", c.ThuVien.I.B.Select(x => S(x)))} mm; tw = {string.Join(", ", c.ThuVien.I.Tw.Select(x => S(x)))} mm; tf = {string.Join(", ", c.ThuVien.I.Tf.Select(x => S(x)))} mm " +
                    $"(ràng buộc b/h {S(c.ThuVien.I.BTrenHMin)}–{S(c.ThuVien.I.BTrenHMax)}, b/tf ≤ {S(c.ThuVien.I.BTrenTfMax)}, tf ≥ tw, λ̄w ≤ {S(c.SuonBung.LamDaMax)}); nách kèo h_nách/h_kèo = {string.Join(", ", c.ThuVien.I.NachTrenKeo.Select(x => S(x)))}. " +
                    "Ứng viên xếp theo khối lượng tăng dần, lấy ứng viên đầu tiên có hệ số sử dụng ≤ giới hạn. Đổi tiết diện làm đổi độ cứng nên giải lại khung và chọn lại tới khi không đổi (sau 3 vòng chỉ cho phép tăng để tránh dao động).");
+            if (ThepHinhH.Dung(kq.CongTrinh.KhoiNha))
+                t.Doan($"Cột dùng thép hình H cán nóng (JIS G 3192, TCVN 7571-16), chọn trong các cỡ: {string.Join(", ", ThepHinhH.Bang.Select(x => x.Ten))}. A, Ix, Iy có kể góc lượn bụng – cánh. " +
+                       "Hệ số φy, φb vẫn lấy theo công thức của tiết diện tổ hợp hàn (thiên về an toàn).");
+            if (kq.Nhom.FirstOrDefault(n => n.Loai == LoaiCauKien.CotBien)?.Nach is { } chan)
+                t.Doan($"Cột biên vát, chữ I hàn: cánh ngoài thẳng đứng, chiều cao tiết diện tăng đều từ chân (h = {S(chan.H)} mm) tới dưới nách kèo rồi giữ nguyên. Chiều cao chân cột thử theo tỷ lệ {string.Join(", ", c.ThuVien.I.ChanTrenDauCot.Select(x => S(x)))} của đầu cột. " +
+                       "Khung giải với cột chia đoạn theo tiết diện thay đổi, tim cột lệch theo tiết diện. Độ mảnh trong mặt phẳng lấy theo tiết diện giữa chân và đầu cột; bền, ổn định tổng thể và ổn định cục bộ kiểm tra tại từng điểm với tiết diện của điểm đó.");
             foreach (var s in kq.NhatKy) t.CongThuc(s);
             t.Doan(kq.HoiTu ? $"Hội tụ sau {kq.SoVongLap} vòng. Kết quả kiểm tra dưới đây dùng nội lực giải lại với tiết diện cuối." : $"Chưa hội tụ sau {kq.SoVongLap} vòng – kết quả kiểm tra vẫn đúng cho tiết diện cuối với nội lực đã giải lại.");
             foreach (var tb in kq.ThongBao) t.CanhBao(tb.ToString());
@@ -216,13 +222,13 @@ namespace NhaXuong.Structural.ThietKeThep
             if (kq.Phu != null && kq.Phu.TatCa.Any())
             {
                 t.NgatTrang();
-                t.Muc(1, $"{so}. Xà gồ, dầm cầu trục, hệ giằng");
+                t.Muc(1, $"{so}. Xà gồ, dầm cầu trục, hệ giằng, nóc gió");
                 int k = 0;
                 foreach (var p in kq.Phu.TatCa)
                 {
                     k++;
                     t.Muc(2, $"{so}.{k}. {p.Ten}: {p.TietDien}");
-                    t.Doan($"Tiết diện sơ bộ (mô hình): {p.SoBo}; tiết diện đã chọn: {p.TietDien}.");
+                    t.Doan(p.SoBo == "" || p.SoBo == p.TietDien ? $"Tiết diện: {p.TietDien}." : $"Tiết diện ban đầu (mô hình): {p.SoBo}; tiết diện đã chọn: {p.TietDien}.");
                     foreach (var sl in p.SoLieu) t.Doan(sl);
                     KiemTraBang(t, p.Muc);
                     if (p.GhiChu != "") t.CanhBao(p.GhiChu);
@@ -235,7 +241,7 @@ namespace NhaXuong.Structural.ThietKeThep
             t.Muc(1, $"{so}. Kết luận và giới hạn phạm vi");
             t.Doan(TatCaDat(kq) ? "Các cấu kiện thép đã kiểm tra đạt yêu cầu với tiết diện đã chọn (Bảng 2). Tiết diện đã được cập nhật vào mô hình (ketCau.cotBien, cotGiua, cotHoi, keo, nach, xaGoMai, giangMai, giangCot, damCauTruc)."
                 : "Còn cấu kiện không đạt – xem Bảng 2 và các mục chi tiết.");
-            t.Doan("Chưa tính trong thuyết minh này: liên kết (bulông, mối hàn, bản mã đầu kèo, chân cột – thuộc mốc sau), mỏi dầm cầu trục, tiết diện hữu hiệu của xà gồ thành mỏng, phân tích bậc hai P-Δ, " +
+            t.Doan("Chưa tính trong thuyết minh này: liên kết (bulông, mối hàn, bản mã đầu kèo, chân cột – thuộc mốc sau; riêng liên kết của nóc gió đã tính), mỏi dầm cầu trục, tiết diện hữu hiệu của xà gồ thành mỏng, phân tích bậc hai P-Δ, " +
                    "giằng tính theo sơ đồ gần đúng (không giải hệ không gian), động đất. Kỹ sư bổ sung theo yêu cầu dự án.");
             t.CanhBao(TaiLieu.CanhBaoMacDinh);
             return t;
@@ -248,7 +254,7 @@ namespace NhaXuong.Structural.ThietKeThep
             t.Bang(new[] { "Tiết diện", "h×b×tw×tf (mm)", "A (mm²)", "Ix (mm⁴)", "Wx (mm³)", "Iy (mm⁴)", "ix (mm)", "iy (mm)", "Af/Aw", "f (MPa)", "kg/m" },
                 ds.Select((x, i) => new[]
                 {
-                    i == 0 ? "Thân" : "Nách (đầu vát)", $"{S(x.H)}×{S(x.B)}×{S(x.Tw)}×{S(x.Tf)}", S(x.A, "0"), x.Ix.ToString("0.###E+0", Iv).Replace('.', ','), x.Wx.ToString("0.###E+0", Iv).Replace('.', ','),
+                    i == 0 ? (nach != null && nach.H < td.H ? "Đầu cột" : "Thân") : x.H < td.H ? "Chân cột (vát)" : "Nách (đầu vát)", $"{S(x.H)}×{S(x.B)}×{S(x.Tw)}×{S(x.Tf)}", S(x.A, "0"), x.Ix.ToString("0.###E+0", Iv).Replace('.', ','), x.Wx.ToString("0.###E+0", Iv).Replace('.', ','),
                     x.Iy.ToString("0.###E+0", Iv).Replace('.', ','), S(Math.Sqrt(x.Ix / x.A), "0.0"), S(Math.Sqrt(x.Iy / x.A), "0.0"), S(TieuChuanThep.TySoCanhBung(x), "0.00"),
                     S(c.VatLieu.FTheoDay(Math.Max(x.Tf, x.Tw))), S(x.KgM, "0.0"),
                 }).ToList(), "Đặc trưng tiết diện", new double[] { 2, 2.6, 1.3, 1.6, 1.6, 1.6, 1.1, 1.1, 1.1, 1.1, 1.1 });
