@@ -39,6 +39,7 @@ namespace NhaXuong.DuToan.MoHinh.BocKhoiLuong
             x.TamCap();
             x.VeSinh();
             x.NoiThat();
+            x.TranDen();
             x.ThoatNuoc();
             x._b.DoiChuThongBao();
             return x._b;

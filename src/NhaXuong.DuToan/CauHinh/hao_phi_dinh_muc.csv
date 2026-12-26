@@ -704,3 +704,23 @@ TT.BANDA,VL,BANDA,"Bàn đá granite đặt lavabo (gia công, lắp đặt)",m,
 TT.VACH.COMPACT,VL,VACH.COMPACT,"Vách ngăn compact HPL 12mm (tấm, chân, phụ kiện, lắp dựng)",m2,1,ước tính – cần đối chiếu (mốc 10b)
 TT.LAM.NHOM,VL,LAM.NHOM,"Lam nhôm hộp trang trí (kèm bát, lắp dựng)",m,1,ước tính – cần đối chiếu (mốc 10b)
 TT.LOGO,VL,LOGO,"Chữ, logo nổi mặt tiền (trọn gói)",bộ,1,ước tính – cần đối chiếu (mốc 10b)
+TT.TRAN.THA,VL,TRAN.THA,"Trần thạch cao thả 600x600 (tấm, khung xương, ty treo)",m2,1,ước tính – cần đối chiếu
+TT.TRAN.THA,NC,NC.3.5/7,"Nhân công bậc 3,5/7 – nhóm 2",công,0.22,ước tính – cần đối chiếu
+TT.TRAN.CHIM,VL,TRAN.CHIM,"Trần thạch cao khung chìm (tấm, khung xương, ty treo, xử lý mối nối)",m2,1,ước tính – cần đối chiếu
+TT.TRAN.CHIM,NC,NC.3.5/7,"Nhân công bậc 3,5/7 – nhóm 2",công,0.3,ước tính – cần đối chiếu
+TT.TRAN.PANEL,VL,TRAN.PANEL,"Tấm panel trần (kèm nẹp, ty treo)",m2,1,ước tính – cần đối chiếu
+TT.TRAN.PANEL,NC,NC.3.5/7,"Nhân công bậc 3,5/7 – nhóm 2",công,0.25,ước tính – cần đối chiếu
+TT.TRAN.CATHA,VL,TRAN.CATHA,"Trần chống ẩm thả 600x600 (tấm, khung xương, ty treo)",m2,1,ước tính – cần đối chiếu
+TT.TRAN.CATHA,NC,NC.3.5/7,"Nhân công bậc 3,5/7 – nhóm 2",công,0.22,ước tính – cần đối chiếu
+TT.TRAN.CACHIM,VL,TRAN.CACHIM,"Trần thạch cao chống ẩm khung chìm (tấm, khung xương, ty treo, xử lý mối nối)",m2,1,ước tính – cần đối chiếu
+TT.TRAN.CACHIM,NC,NC.3.5/7,"Nhân công bậc 3,5/7 – nhóm 2",công,0.3,ước tính – cần đối chiếu
+TT.DEN.PANEL,VL,DEN.PANEL,"Đèn LED panel âm trần 600x600 40W",bộ,1,ước tính – cần đối chiếu
+TT.DEN.PANEL,NC,NC.3.5/7,"Nhân công bậc 3,5/7 – nhóm 2",công,0.25,ước tính – cần đối chiếu
+TT.DEN.DLIGHT,VL,DEN.DLIGHT,"Đèn LED downlight âm trần 12W",bộ,1,ước tính – cần đối chiếu
+TT.DEN.DLIGHT,NC,NC.3.5/7,"Nhân công bậc 3,5/7 – nhóm 2",công,0.12,ước tính – cần đối chiếu
+TT.DEN.OPNOI,VL,DEN.OPNOI,"Đèn LED panel ốp nổi 300x1200 40W",bộ,1,ước tính – cần đối chiếu
+TT.DEN.OPNOI,NC,NC.3.5/7,"Nhân công bậc 3,5/7 – nhóm 2",công,0.25,ước tính – cần đối chiếu
+TT.DEN.TRON,VL,DEN.TRON,"Đèn LED ốp nổi tròn 18W",bộ,1,ước tính – cần đối chiếu
+TT.DEN.TRON,NC,NC.3.5/7,"Nhân công bậc 3,5/7 – nhóm 2",công,0.15,ước tính – cần đối chiếu
+TT.DEN.CHONGAM,VL,DEN.CHONGAM,"Đèn LED downlight âm trần chống ẩm IP54 12W",bộ,1,ước tính – cần đối chiếu
+TT.DEN.CHONGAM,NC,NC.3.5/7,"Nhân công bậc 3,5/7 – nhóm 2",công,0.12,ước tính – cần đối chiếu

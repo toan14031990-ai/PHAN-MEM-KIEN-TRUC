@@ -226,6 +226,30 @@
       "moTa": "Thiết bị vệ sinh, vách ngăn compact, cửa buồng"
     },
     {
+      "ten": "KT-TRAN",
+      "tenXuat": "4.DTC-MANH",
+      "mau": 9,
+      "kieuNet": "Continuous",
+      "netIn": 9,
+      "moTa": "Lưới tấm trần, mối ghép panel trần"
+    },
+    {
+      "ten": "KT-TRAN-CAT",
+      "tenXuat": "PT-THAY",
+      "mau": 254,
+      "kieuNet": "Continuous",
+      "netIn": 25,
+      "moTa": "Mặt trần treo trên mặt cắt"
+    },
+    {
+      "ten": "KT-DEN",
+      "tenXuat": "PT-DEN",
+      "mau": 2,
+      "kieuNet": "Continuous",
+      "netIn": 25,
+      "moTa": "Đèn chiếu sáng trên trần"
+    },
+    {
       "ten": "KT-MC-MANH",
       "tenXuat": "4.DTC-MANH",
       "mau": 9,

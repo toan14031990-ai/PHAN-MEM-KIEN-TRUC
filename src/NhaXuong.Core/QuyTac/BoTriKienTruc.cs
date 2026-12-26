@@ -90,6 +90,7 @@ namespace NhaXuong.Core.QuyTac
             BoTriThietBiVeSinh();
             DungCauThang();
             DungThangNhieuTang();
+            BoTriTran();
             DungKyHieu(); // sau cùng: đường cắt chọn theo chỗ thang, cửa cuốn
         }
 

@@ -574,7 +574,9 @@ namespace NhaXuong.DuToan.MoHinh.Xuat
             if (clvl != null && kq.KyGoc.Length > 0) Dong("", "Bù chênh lệch giá vật liệu (toàn công trình)", clvl, "0", "0");
             int h1 = r - 1;
             ws.Cell(r, 1).Value = La[Math.Min(i, La.Length - 1)];
-            ws.Cell(r, 2).Value = PhanDuToan.CoDien + " – chưa lập: mô hình chưa có dữ liệu cơ điện (điện, cấp thoát nước trong nhà, PCCC, chống sét)";
+            ws.Cell(r, 2).Value = PhanDuToan.CoDien + (oPhan.Any(p => p.Phan == PhanDuToan.CoDien)
+                ? " – mới có đèn chiếu sáng. Chưa lập: dây, tủ điện, công tắc, ổ cắm, cấp thoát nước trong nhà, PCCC, chống sét"
+                : " – chưa lập: mô hình chưa có dữ liệu cơ điện (điện, cấp thoát nước trong nhà, PCCC, chống sét)");
             ws.Range(r, 2, r, 13).Merge().Style.Font.SetItalic().Alignment.SetWrapText();
             ws.Row(r).Height = 30;
             r++;
@@ -699,8 +701,8 @@ namespace NhaXuong.DuToan.MoHinh.Xuat
                 ("Mái", ch.Mai.Nguon),
                 ("Tỷ lệ chi phí", ch.ChiPhi.Nguon),
                 kq.ToanBo
-                    ? ("Phạm vi", "Toàn bộ công trình: kết cấu (đào đắp hố móng, cọc, móng, giằng móng, cột/dầm/sàn BTCT, kết cấu thép khung, dầm cầu trục, ray, bu lông neo, xà gồ, giằng, sơn), kiến trúc (tường, hoàn thiện, nền, cửa), mái và bao che (tôn, cách nhiệt, lấy sáng, phụ kiện, vách, máng, ống). Chưa gồm: cơ điện (mô hình chưa có dữ liệu), thiết bị cầu trục, cầu thang (kết cấu + hoàn thiện), trần, giằng tường, lanh tô, san nền, vỉa hè, rãnh, ram dốc.")
-                    : ("Phạm vi", "Chỉ phần kiến trúc. Chưa gồm: kết cấu (dùng --toanbo hoặc --phan ketcau), cầu thang, trần, điện nước, san nền, vỉa hè, rãnh, ram dốc."),
+                    ? ("Phạm vi", "Toàn bộ công trình: kết cấu (đào đắp hố móng, cọc, móng, giằng móng, cột/dầm/sàn BTCT, kết cấu thép khung, dầm cầu trục, ray, bu lông neo, xà gồ, giằng, sơn), kiến trúc (tường, hoàn thiện, nền, cửa), mái và bao che (tôn, cách nhiệt, lấy sáng, phụ kiện, vách, máng, ống). Trần và đèn các phòng khi mô hình có chọn trần. Chưa gồm: cơ điện ngoài đèn chiếu sáng, thiết bị cầu trục, cầu thang (kết cấu + hoàn thiện), giằng tường, lanh tô, san nền, vỉa hè, rãnh, ram dốc.")
+                    : ("Phạm vi", "Chỉ phần kiến trúc. Chưa gồm: kết cấu (dùng --toanbo hoặc --phan ketcau), cầu thang, điện nước (trừ đèn chiếu sáng các phòng có trần), san nền, vỉa hè, rãnh, ram dốc."),
             };
             if (kq.ToanBo || kq.TenPhan == PhanDuToan.KetCau) dong.Insert(dong.Count - 1, ("Kết cấu", ch.KetCau.Nguon));
             if (kq.KyGoc.Length > 0) dong.Insert(3, ("Bù giá", $"Đơn giá theo giá kỳ gốc {kq.KyGoc}; bù chênh lệch vật liệu đến {kq.NguonGiaHienHanh} (sheet {SheetBuGia})."));

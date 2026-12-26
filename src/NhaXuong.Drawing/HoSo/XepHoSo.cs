@@ -230,6 +230,18 @@ namespace NhaXuong.Drawing.HoSo
             foreach (var wc in new ChiTietWc(m, _c, TuyChonKhungNhin(), _tv).TaoTatCa())
                 Them("CT-WC", "Wc", wc);
 
+            // Mặt bằng trần và bố trí đèn, bảng độ rọi từng phòng.
+            foreach (var tr in new MatBangTran(m, _c, TuyChonKhungNhin(), _tv).TaoTatCa())
+                Them("MB-TRAN", "Tran", tr);
+            var tkTran = new BangThongKeTran(m, _c, new TuyChonMatBang { KhoGiay = _ch.KhoGiay, Ngay = _ngay });
+            for (int tu = 0; tu < tkTran.SoDong;)
+            {
+                int den = tu + 1;
+                while (den < tkTran.SoDong && tkTran.CaoKhungNhin(tu, den + 1) <= CaoToiDa(tkTran.RongBang + 12) - 2) den++;
+                Them("THONG-KE-TRAN", "Tran", tkTran.TaoKhungNhin(tu, den));
+                tu = den;
+            }
+
             // Chi tiết bao che mái: máng thoát nước, nẹp đầu hồi, chân tường tôn.
             ds.Add(new Hinh { Ma = "CT-MAI", Nhom = "ChiTietMai", TenO = "CHI TIẾT BAO CHE MÁI", CacO = new ChiTietMai(m, _c, TuyChonKhungNhin()).CacHinh(), SoMucO = ChiTietMai.TyLeThu.Length });
 
@@ -359,6 +371,9 @@ namespace NhaXuong.Drawing.HoSo
             if (ds.All(t => t.StartsWith(ChiTietWc.TenBanVe + " ", StringComparison.Ordinal)))
                 return ds.Count > 1 ? ChiTietWc.TenBanVe : ds[0].Substring(0, ChiTietWc.TenBanVe.Length + 3);
             if (ds.Count == 1) return ds[0];
+            // Nhiều hình trần trên một tờ: chỉ ghi các tầng, khu đã có ở tên từng hình.
+            if (ds.All(t => t.StartsWith(MatBangTran.TenBanVe + " TẦNG ", StringComparison.Ordinal)))
+                return MatBangTran.TenBanVe + " TẦNG " + string.Join(", ", ds.SelectMany(t => t.Substring(MatBangTran.TenBanVe.Length + 6).Split('–')[0].Split(',')).Select(t => t.Trim()).Distinct().OrderBy(t => t.Length).ThenBy(t => t, StringComparer.Ordinal));
             var tu = ds.Select(t => t.Split(' ')).ToList();
             int n = 0;
             while (tu.All(t => t.Length > n + 1) && tu.All(t => t[n] == tu[0][n])) n++;
