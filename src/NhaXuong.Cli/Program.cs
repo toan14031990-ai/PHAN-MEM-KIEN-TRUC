@@ -4,6 +4,7 @@ using System.Diagnostics;
 using System.IO;
 using System.Linq;
 using System.Text;
+using NhaXuong.Core.SongNgu;
 using NhaXuong.Core.CauHinh;
 using NhaXuong.Core.KiemTra;
 using NhaXuong.Core.LuuTru;
@@ -94,6 +95,7 @@ Tuỳ chọn:
   --ty-le <100|200|…>        Cố định tỷ lệ (mặc định: tự chọn 1:100 hoặc 1:200)
   --kho <A1|A0|…>            Khổ giấy (mặc định A1)
   --chuan-ban-ve <tep.json>  Tệp chuẩn trình bày (layer, chữ, dim, khung tên) thay cho mặc định
+  --song-ngu <trung|anh|han> Ghi thêm bản dịch dưới chữ Việt, layer riêng (lệnh xuat, hosokc, thuyetminh, tiendo, trich)
   --quy-tac <tep.json>       Tệp quy tắc thiết kế thay cho mặc định
   --quy-tac-kien-truc <tep.json>  Tệp quy tắc kiến trúc (tường, cửa, văn phòng, nền) thay cho mặc định
   --thu-vien-cua <tep.json>  Thư viện block cửa (thay block mặc định bằng block công ty)
@@ -110,9 +112,23 @@ Tuỳ chọn riêng của lệnh xuat:
   --ho-so <tep.json>         Cấu hình bộ hồ sơ (bìa, ghi chú chung, đánh số, nhóm xếp tờ) thay cho mặc định
   --png <thu_muc>            Render PNG từng trang PDF để soát bố cục (cần python3 + pymupdf)";
 
+        private static readonly string[] LenhSongNgu = { "xuat", "hosokc", "thuyetminh", "tiendo", "trich" };
+
         public static int Main(string[] args)
         {
             Console.OutputEncoding = Encoding.UTF8;
+            int i = Array.IndexOf(args, "--song-ngu");
+            if (i < 0) return Chay(args);
+            if (!LenhSongNgu.Contains(args[0])) { Console.Error.WriteLine($"--song-ngu chỉ dùng với lệnh {string.Join(", ", LenhSongNgu)}."); return 1; }
+            if (i + 1 >= args.Length) { Console.Error.WriteLine("Tuỳ chọn --song-ngu cần một giá trị: trung, anh hoặc han."); return 1; }
+            NgonNguDich n;
+            try { n = NgonNgu.Doc(args[i + 1]); }
+            catch (ArgumentException ex) { Console.Error.WriteLine(ex.Message); return 1; }
+            using (NgonNgu.Dung(n)) return Chay(args.Where((_, k) => k != i && k != i + 1).ToArray());
+        }
+
+        private static int Chay(string[] args)
+        {
             NhaXuong.UngDung.DongBo.DocDwg.CaiDat();
             if (args.Length == 0 || args[0] is "-h" or "--help" or "help") { Console.WriteLine(HuongDan); return args.Length == 0 ? 1 : 0; }
             if (args[0] == "taitrong") return LenhTaiTrong.Chay(args.Skip(1).ToArray());

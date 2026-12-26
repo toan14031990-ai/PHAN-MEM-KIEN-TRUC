@@ -4,6 +4,7 @@ using System.Globalization;
 using System.IO;
 using System.Linq;
 using System.Text;
+using NhaXuong.Core.SongNgu;
 using NhaXuong.Core.KiemTra;
 using NhaXuong.Core.LuuTru;
 using NhaXuong.Core.QuyTac;
@@ -24,6 +25,7 @@ namespace NhaXuong.Cli
 
 Tuỳ chọn:
   --khoi-cong <dd/MM/yyyy>   Ngày khởi công (mặc định thứ Hai tuần sau)
+  --song-ngu <trung|anh|han> Ghi thêm bản dịch dưới chữ Việt
   --lam-chu-nhat             Làm cả chủ nhật
   --cau-hinh <tệp.json>      Trình tự và tổ đội đã sửa (mặc định tien_do.json nhúng sẵn)";
 
@@ -70,7 +72,7 @@ Tuỳ chọn:
 
             var ch = cauHinh != null ? CauHinhTienDo.DocTep(cauHinh) : CauHinhTienDo.MacDinh();
             if (chuNhat) ch.LamChuNhat = true;
-            var tc = new TuyChonXuatTienDo { KhoiCong = khoiCong, CauHinh = ch };
+            var tc = new TuyChonXuatTienDo { KhoiCong = khoiCong, CauHinh = ch, SongNgu = NgonNgu.DangDung };
             tc.MatTien.AddRange(NhaXuong.Drawing.BanVe.KhoiLuongNgoaiThat.MatTienMaiDon(m, NhaXuong.Drawing.CauHinh.ChuanBanVe.MacDinh()));
             tc.SanDuong.AddRange(NhaXuong.Drawing.BanVe.KhoiLuongNgoaiThat.SanDuong(m));
             var kq = XuatTienDo.Xuat(m, xuat, tc);

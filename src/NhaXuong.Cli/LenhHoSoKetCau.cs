@@ -51,6 +51,7 @@ Tuỳ chọn:
   --chuan-ban-ve <tep.json>  Chuẩn trình bày (layer, chữ, khung tên)
   --png <thu_muc>            Render PNG từng trang PDF để soát (python3 + pymupdf)
   --ngay <dd/MM/yyyy>        Ngày ghi khung tên, thuyết minh
+  --song-ngu <trung|anh|han> Ghi thêm bản dịch dưới chữ Việt trên bản vẽ, layer riêng
   --khong-docx               Không ghi thuyết minh Word
 
 KẾT QUẢ LÀ THIẾT KẾ SƠ BỘ DO PHẦN MỀM HỖ TRỢ – kỹ sư có chứng chỉ hành nghề kiểm tra và ký.";

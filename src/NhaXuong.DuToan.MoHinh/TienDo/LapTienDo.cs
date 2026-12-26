@@ -79,6 +79,8 @@ namespace NhaXuong.DuToan.MoHinh.TienDo
         public List<XepKhoiLuong> KhoiLuong { get; } = new();
         public List<(DateTime Ngay, string Ten)> NgayNghi { get; set; } = new();
         public List<string> CanhBao { get; } = new();
+        /// <summary>Câu chưa có bản dịch khi xuất song ngữ.</summary>
+        public SortedSet<string> ThieuDich { get; } = new(StringComparer.Ordinal);
         public LichLamViec Lich { get; set; } = null!;
 
         public int NhanLucNgay(DateTime d) => !Lich.LamViec(d) ? 0 : CongViec.Where(c => !c.Ch.TaiXuong && c.NgayBatDau <= d && d <= c.NgayKetThuc).Sum(c => c.Nguoi);

@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.IO;
+using System.Linq;
 using NhaXuong.Core.QuyTac;
 using NhaXuong.DuToan.DinhMuc;
 using NhaXuong.DuToan.MoHinh.BocKhoiLuong;
@@ -14,6 +15,8 @@ namespace NhaXuong.DuToan.MoHinh.TienDo
         /// <summary>Trống: thứ Hai tuần sau.</summary>
         public DateTime? KhoiCong { get; set; }
         public CauHinhTienDo? CauHinh { get; set; }
+        /// <summary>Song ngữ: ghi thêm bản dịch dưới chữ Việt trong tệp Excel và Project.</summary>
+        public Core.SongNgu.NgonNguDich SongNgu { get; set; }
         /// <summary>Khối lượng trang trí mặt tiền tính ở lớp vẽ, như khi xuất dự toán.</summary>
         public List<(string MoTa, string DonVi, string DienGiai, double GiaTri)> MatTien { get; } = new();
         /// <summary>Sân đường, hàng rào, cây xanh trong khu đất, cùng cách ghi như <see cref="MatTien"/>.</summary>
@@ -59,8 +62,13 @@ namespace NhaXuong.DuToan.MoHinh.TienDo
             var goc = Path.Combine(Path.GetDirectoryName(Path.GetFullPath(tepXlsx))!, Path.GetFileNameWithoutExtension(tepXlsx));
             Directory.CreateDirectory(Path.GetDirectoryName(goc)!);
             var r = new KetQuaXuatTienDo { TienDo = kq, TepExcel = goc + ".xlsx", TepProject = goc + ".xml" };
-            XuatTienDoExcel.Xuat(kq, r.TepExcel);
-            XuatTienDoProject.Xuat(kq, r.TepProject);
+            using (Core.SongNgu.NgonNgu.Dung((tc ?? new TuyChonXuatTienDo()).SongNgu))
+            {
+                XuatTienDoExcel.Xuat(kq, r.TepExcel);
+                XuatTienDoProject.Xuat(kq, r.TepProject);
+            }
+            if (kq.ThieuDich.Count > 0)
+                kq.CanhBao.Add($"Song ngữ: {kq.ThieuDich.Count} câu chưa có trong từ điển, chỉ ghi tiếng Việt, vd \"{string.Join("\", \"", kq.ThieuDich.Take(3))}\". Thêm vào tệp {Core.SongNgu.TuDienDich.TenTepRieng}.");
             return r;
         }
     }

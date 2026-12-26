@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Globalization;
 using System.IO;
 using System.Linq;
+using NhaXuong.Core.SongNgu;
 using NhaXuong.Core.KiemTra;
 using NhaXuong.Core.LuuTru;
 using NhaXuong.Core.ThuyetMinh;
@@ -27,6 +28,7 @@ Tuỳ chọn:
   --chi-word | --chi-pdf     Chỉ ghi một định dạng
   --ngay <dd/MM/yyyy>        Ngày lập ghi trên bìa (mặc định hôm nay)
   --khoi-cong <dd/MM/yyyy>   Ngày khởi công của biện pháp thi công (mặc định thứ Hai tuần sau)
+  --song-ngu <trung|anh|han> Ghi thêm bản dịch dưới chữ Việt
   --lam-chu-nhat             Làm cả chủ nhật
   --cau-hinh <tien_do.json>  Trình tự, tổ đội đã sửa
   --chuan-ban-ve <tep.json>  Chuẩn trình bày";
@@ -36,7 +38,7 @@ Tuỳ chọn:
             if (args.Length == 0 || args[0] is "-h" or "--help") { Console.WriteLine(HuongDan); return args.Length == 0 ? 1 : 0; }
             string? tep = null, xuat = null;
             var phan = new List<PhanThuyetMinh> { PhanThuyetMinh.KienTruc, PhanThuyetMinh.KetCau, PhanThuyetMinh.ThiCong };
-            var tc = new TuyChonThuyetMinh { Ngay = DateTime.Today.ToString("dd/MM/yyyy", CultureInfo.InvariantCulture) };
+            var tc = new TuyChonThuyetMinh { SongNgu = NgonNgu.DangDung, Ngay = DateTime.Today.ToString("dd/MM/yyyy", CultureInfo.InvariantCulture) };
             for (int i = 0; i < args.Length; i++)
             {
                 string a = args[i];

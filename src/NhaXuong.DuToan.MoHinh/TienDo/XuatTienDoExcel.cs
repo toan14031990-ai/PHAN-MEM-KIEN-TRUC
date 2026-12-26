@@ -61,6 +61,7 @@ namespace NhaXuong.DuToan.MoHinh.TienDo
             GhiMay(may, kq, dong);
             GhiKhoiLuong(kl, kq);
             GhiGhiChu(gc, kq);
+            if (SongNguTienDo.Co) foreach (var ws in new[] { td, ns, may, kl, nghi, lich, gc }) SongNguTienDo.ThemVao(ws, kq.ThieuDich);
             td.SetTabActive();
             wb.CalculateMode = XLCalculateMode.Auto;
             wb.FullCalculationOnLoad = true;
@@ -106,6 +107,15 @@ namespace NhaXuong.DuToan.MoHinh.TienDo
             ws.Cell(2, 1).Value = phu;
             ws.Cell(2, 1).Style.Font.SetItalic().Font.SetFontColor(XLColor.FromArgb(90, 100, 112));
             ws.Row(1).Height = 24;
+            GopDich(ws, 1, 1, cot); GopDich(ws, 2, 1, cot);
+        }
+
+        /// <summary>Song ngữ: chữ dài nằm trong cột hẹp thì gộp các ô bên phải để hai thứ tiếng đủ chỗ xuống dòng.</summary>
+        private static void GopDich(IXLWorksheet ws, int dong, int c1, int c2, int? dongCuoi = null)
+        {
+            if (!SongNguTienDo.Co || (c2 <= c1 && dongCuoi == null)) return;
+            ws.Range(dong, c1, dongCuoi ?? dong, c2).Merge();
+            ws.Cell(dong, c1).Style.Alignment.SetWrapText().Alignment.SetVertical(XLAlignmentVerticalValues.Center);
         }
 
         private static void DauBang(IXLWorksheet ws, int dong, params string[] cot)
@@ -177,6 +187,7 @@ namespace NhaXuong.DuToan.MoHinh.TienDo
             TieuDe(ws, "TỔ ĐỘI, MÁY VÀ NĂNG SUẤT", "Ô chữ xanh sửa được. Số ngày = lớn hơn trong hai số: công / (người × tổ × hệ số) và ca máy / (số máy × hệ số), làm tròn lên. Điền \"Ấn định ngày\" thì lấy đúng số đó.", 19);
             ws.Cell(3, 1).Value = "Số tổ, số người, số máy và hệ số năng suất là giả thiết ban đầu của phần mềm. Công và ca máy lấy theo định mức của phần dự toán.";
             ws.Cell(3, 1).Style.Font.SetFontColor(MauGang);
+            GopDich(ws, 3, 1, 14);
             DauBang(ws, 5, "STT", "Công việc", "ĐVT", "Khối lượng", "Công", "Tổ đội", "Người mỗi tổ", "Số tổ", "Ca máy chính", "Máy chính", "Số máy", "Hệ số năng suất", "Ấn định ngày", "Số ngày",
                 "Việc trước (KB: xong rồi làm; BB: bắt đầu sau; KK: xong sau)", "Ngày làm việc bắt đầu", "Ngày làm việc kết thúc", "Kết thúc muộn nhất", "Dự trữ (ngày)");
             var dong = kq.CongViec.ToDictionary(v => v, v => DongNsDau + v.Stt - 1);
@@ -250,6 +261,8 @@ namespace NhaXuong.DuToan.MoHinh.TienDo
             ws.Cell(5, 1).Value = "Ngày hoàn thành";
             ws.Cell(6, 1).Value = "Tổng thời gian";
             ws.Cell(4, 5).Value = "Nhân lực cao nhất";
+            for (int i = 4; i <= 6; i++) GopDich(ws, i, 1, 2);
+            GopDich(ws, 4, 5, 6);
             ws.Range("A4:A6").Style.Font.SetBold();
             ws.Cell(4, 5).Style.Font.SetBold();
             ws.Range("C4:C5").Style.DateFormat.SetFormat("dd/MM/yyyy").Font.SetBold().Alignment.SetHorizontal(XLAlignmentHorizontalValues.Center);
@@ -305,7 +318,7 @@ namespace NhaXuong.DuToan.MoHinh.TienDo
             ws.Columns(cotNguoi, cotGang).Hide();
             Ct(ws, 5, 3, $"MAX({P(7)})", kq.HoanThanh);
             Ct(ws, 6, 3, "C5-C4+1", kq.SoNgayLich);
-            ws.Cell(6, 3).Style.NumberFormat.SetFormat("0\" ngày\"").Font.SetBold().Alignment.SetHorizontal(XLAlignmentHorizontalValues.Center);
+            ws.Cell(6, 3).Style.NumberFormat.SetFormat($"0\" {SongNguTienDo.MotDong("ngày")}\"").Font.SetBold().Alignment.SetHorizontal(XLAlignmentHorizontalValues.Center);
 
             var dauTuan = kq.KhoiCong.AddDays(-(((int)kq.KhoiCong.DayOfWeek + 6) % 7));
             DateTime Dau(int t) => dauTuan.AddDays(t * 7);
@@ -318,16 +331,18 @@ namespace NhaXuong.DuToan.MoHinh.TienDo
                 Ct(ws, DongDau - 1, c, i == 0 ? "$C$4-WEEKDAY($C$4,2)+1" : $"{Cot(c - 1)}8+1", dauTuan.AddDays(i));
             }
             ws.Range(8, CotDau, 8, cotCuoi).Style.NumberFormat.SetFormat(";;;");
+            int dongThang = SongNguTienDo.Co ? 5 : 6; // song ngữ: tháng tiếng Việt ở dòng 5, bản dịch ở dòng 6
             for (int t = 0; t < soTuan; t++)
             {
                 int c = CotDau + t * 7;
                 string o = Cot(c) + "8";
-                Ct(ws, 6, c, t == 0 ? $"\"Tháng \"&MONTH({o})&\"/\"&YEAR({o})" : $"IF(MONTH({o})<>MONTH({Cot(c - 7)}8),\"Tháng \"&MONTH({o})&\"/\"&YEAR({o}),\"\")", t == 0 || Dau(t).Month != Dau(t - 1).Month ? $"Tháng {Dau(t).Month}/{Dau(t).Year}" : "");
+                Ct(ws, dongThang, c, t == 0 ? $"\"Tháng \"&MONTH({o})&\"/\"&YEAR({o})" : $"IF(MONTH({o})<>MONTH({Cot(c - 7)}8),\"Tháng \"&MONTH({o})&\"/\"&YEAR({o}),\"\")", t == 0 || Dau(t).Month != Dau(t - 1).Month ? $"Tháng {Dau(t).Month}/{Dau(t).Year}" : "");
+                if (SongNguTienDo.Co) Ct(ws, 6, c, t == 0 ? SongNguTienDo.CongThucThang(o) : $"IF(MONTH({o})<>MONTH({Cot(c - 7)}8),{SongNguTienDo.CongThucThang(o)},\"\")", t == 0 || Dau(t).Month != Dau(t - 1).Month ? SongNguTienDo.Thang(Dau(t)) : "");
                 Ct(ws, 7, c, $"TEXT(DAY({o}),\"00\")&\"/\"&TEXT(MONTH({o}),\"00\")", Dau(t).ToString("dd/MM", CultureInfo.InvariantCulture));
                 ws.Range(7, c, 7, c + 6).Merge();
                 ws.Range(7, c, cuoi + 14, c).Style.Border.SetLeftBorder(XLBorderStyleValues.Thin).Border.SetLeftBorderColor(Vien);
             }
-            ws.Range(6, CotDau, 6, cotCuoi).Style.Font.SetBold().Font.SetFontColor(NenTieuDe).Font.SetFontSize(10);
+            ws.Range(dongThang, CotDau, 6, cotCuoi).Style.Font.SetBold().Font.SetFontColor(NenTieuDe).Font.SetFontSize(10);
             KieuDau(ws.Range(7, 1, 8, 9));
             KieuDau(ws.Range(7, CotDau, 7, cotCuoi));
             ws.Range(7, CotDau, 7, cotCuoi).Style.Font.SetFontSize(8).Alignment.SetWrapText(false);
@@ -354,9 +369,10 @@ namespace NhaXuong.DuToan.MoHinh.TienDo
             }
             ws.Range(dn, CotDau, dn, cotCuoi).Style.NumberFormat.SetFormat(";;;");
             Ct(ws, 4, 7, $"MAX({Cot(CotDau)}{dn}:{Cot(cotCuoi)}{dn})", nguoi.Max());
-            ws.Cell(4, 7).Style.NumberFormat.SetFormat("0\" người\"").Font.SetBold();
+            ws.Cell(4, 7).Style.NumberFormat.SetFormat($"0\" {SongNguTienDo.MotDong("người")}\"").Font.SetBold();
             ws.Cell(5, 5).Value = "Thanh đỏ: việc găng, chậm một ngày là cả công trình chậm. Thanh xanh: việc còn ngày dự trữ. Nền xám: ngày nghỉ.";
             ws.Cell(5, 5).Style.Font.SetItalic();
+            GopDich(ws, 5, 5, 9, 6);
             for (int k = 0; k < muc; k++)
             {
                 int d = dn + 1 + k;
@@ -399,7 +415,7 @@ namespace NhaXuong.DuToan.MoHinh.TienDo
             ws.PageSetup.PaperSize = XLPaperSize.A3Paper;
             ws.PageSetup.PageOrientation = XLPageOrientation.Landscape;
             ws.PageSetup.FitToPages(1, 0);
-            ws.PageSetup.SetRowsToRepeatAtTop(6, 8);
+            ws.PageSetup.SetRowsToRepeatAtTop(dongThang, 8);
             ws.PageSetup.PrintAreas.Add(1, 1, dn + muc + 1, cotCuoi);
             ws.PageSetup.Margins.SetLeft(0.4).SetRight(0.4).SetTop(0.4).SetBottom(0.4);
             return dong;

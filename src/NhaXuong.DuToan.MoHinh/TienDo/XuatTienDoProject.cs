@@ -26,11 +26,12 @@ namespace NhaXuong.DuToan.MoHinh.TienDo
 
             using var w = XmlWriter.Create(duongDan, new XmlWriterSettings { Indent = true, Encoding = new UTF8Encoding(false) });
             void E(string ten, object v) => w.WriteElementString(ten, Ns, Convert.ToString(v, CultureInfo.InvariantCulture));
+            string D(string s) => SongNguTienDo.MotDong(s, kq.ThieuDich);
             w.WriteStartDocument(true);
             w.WriteStartElement("Project", Ns);
             E("SaveVersion", 14);
             E("Name", kq.TenCongTrinh.Length > 0 ? kq.TenCongTrinh : "Tiến độ thi công");
-            E("Title", "Tiến độ thi công" + (kq.TenCongTrinh.Length > 0 ? " – " + kq.TenCongTrinh : ""));
+            E("Title", D("Tiến độ thi công") + (kq.TenCongTrinh.Length > 0 ? " – " + kq.TenCongTrinh : ""));
             E("ScheduleFromStart", 1);
             E("StartDate", BatDau(kq.KhoiCong));
             E("FinishDate", KetThuc(kq.HoanThanh));
@@ -49,7 +50,7 @@ namespace NhaXuong.DuToan.MoHinh.TienDo
 
             w.WriteStartElement("Calendars", Ns);
             w.WriteStartElement("Calendar", Ns);
-            E("UID", 1); E("Name", "Lịch công trường"); E("IsBaseCalendar", 1); E("BaseCalendarUID", -1);
+            E("UID", 1); E("Name", D("Lịch công trường")); E("IsBaseCalendar", 1); E("BaseCalendarUID", -1);
             w.WriteStartElement("WeekDays", Ns);
             for (int t = 1; t <= 7; t++)
             {
@@ -71,7 +72,7 @@ namespace NhaXuong.DuToan.MoHinh.TienDo
                 w.WriteStartElement("Exception", Ns);
                 E("EnteredByOccurrences", 0);
                 w.WriteStartElement("TimePeriod", Ns); E("FromDate", Gio(tu)); E("ToDate", Gio(den.AddHours(23).AddMinutes(59))); w.WriteEndElement();
-                E("Occurrences", (den - tu).Days + 1); E("Name", ten); E("Type", 1); E("DayWorking", 0);
+                E("Occurrences", (den - tu).Days + 1); E("Name", D(ten)); E("Type", 1); E("DayWorking", 0);
                 w.WriteEndElement();
             }
             w.WriteEndElement();
@@ -101,7 +102,7 @@ namespace NhaXuong.DuToan.MoHinh.TienDo
                 DateTime bd = v?.NgayBatDau ?? con.Min(x => x.NgayBatDau), kt = v?.NgayKetThuc ?? con.Max(x => x.NgayKetThuc);
                 int ngay = v?.SoNgay ?? con.Max(x => x.KetThuc) - con.Min(x => x.BatDau) + 1;
                 w.WriteStartElement("Task", Ns);
-                E("UID", so); E("ID", so); E("Name", ten); E("Active", 1); E("Manual", 0);
+                E("UID", so); E("ID", so); E("Name", D(ten)); E("Active", 1); E("Manual", 0);
                 E("Type", 1); E("IsNull", 0); E("WBS", ma); E("OutlineNumber", ma); E("OutlineLevel", v == null ? 1 : 2);
                 E("Priority", 500);
                 E("Start", BatDau(bd)); E("Finish", KetThuc(kt)); E("Duration", Gio(ngay * gio)); E("DurationFormat", 7);
@@ -115,7 +116,7 @@ namespace NhaXuong.DuToan.MoHinh.TienDo
                     var gc = new List<string>();
                     if (v.KhoiLuong > 0) gc.Add($"Khối lượng: {v.KhoiLuong.ToString("#,##0.##", CultureInfo.GetCultureInfo("vi-VN"))} {v.DonVi}");
                     if (v.Cong > 0) gc.Add($"Công theo định mức: {v.Cong.ToString("#,##0.#", CultureInfo.GetCultureInfo("vi-VN"))}; hệ số năng suất {v.Ch.HeSoNangSuat.ToString("0.##", CultureInfo.GetCultureInfo("vi-VN"))} (giả thiết)");
-                    if (gc.Count > 0) E("Notes", string.Join("\n", gc));
+                    if (gc.Count > 0) E("Notes", string.Join("\n", gc.Select(x => SongNguTienDo.HaiDong(x, kq.ThieuDich))));
                     foreach (var l in v.LienKet)
                     {
                         w.WriteStartElement("PredecessorLink", Ns);
@@ -139,8 +140,8 @@ namespace NhaXuong.DuToan.MoHinh.TienDo
             foreach (var n in nguon)
             {
                 w.WriteStartElement("Resource", Ns);
-                E("UID", n.Uid); E("ID", n.Uid); E("Name", n.Ten.Replace(',', ' ').Replace("  ", " ")); E("Type", 1); E("IsNull", 0);
-                E("Group", n.May ? "Máy, thiết bị" : "Nhân công"); E("MaxUnits", n.Max); E("CalendarUID", 1);
+                E("UID", n.Uid); E("ID", n.Uid); E("Name", D(n.Ten).Replace(',', ' ').Replace("  ", " ")); E("Type", 1); E("IsNull", 0);
+                E("Group", D(n.May ? "Máy, thiết bị" : "Nhân công")); E("MaxUnits", n.Max); E("CalendarUID", 1);
                 w.WriteEndElement();
             }
             w.WriteEndElement();

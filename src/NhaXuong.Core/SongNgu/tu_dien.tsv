@@ -2606,3 +2606,204 @@ Tiếp theo	续	continued	계속
 Thống kê cửa (tiếp theo)	门窗表（续）	Door and window schedule (continued)	창호 일람표(계속)
 Cửa (tiếp theo)	门窗（续）	Doors and windows (continued)	창호(계속)
 Cột liên kết: C là liên kết cứng, K là liên kết khớp.	“连接”列：C 表示刚接，K 表示铰接。	Connection column: C = rigid connection, K = pinned connection.	연결 열: C는 강접합, K는 핀접합입니다.
+Ô chữ xanh sửa được. Số ngày = lớn hơn trong hai số: công / (người × tổ × hệ số) và ca máy / (số máy × hệ số), làm tròn lên. Điền "Ấn định ngày" thì lấy đúng số đó.	蓝字单元格可修改。天数取以下两者中较大值并向上取整：工日 /（人数 × 班组数 × 系数）与台班 /（机械数 × 系数）。填写“指定天数”时直接采用该值。	Cells in blue text can be edited. Number of days = the larger of man-days / (workers × crews × factor) and machine shifts / (machines × factor), rounded up. If "Fixed days" is filled in, that value is used.	파란 글자 칸은 수정할 수 있습니다. 일수 = 공수 / (인원 × 조 × 계수)와 기계 대수 투입 / (기계 수 × 계수) 중 큰 값을 올림. "지정 일수"를 입력하면 그 값을 사용합니다.
+Số tổ, số người, số máy và hệ số năng suất là giả thiết ban đầu của phần mềm. Công và ca máy lấy theo định mức của phần dự toán.	班组数、人数、机械数和工效系数为软件的初始假定值。工日和台班按预算部分的定额取用。	Numbers of crews, workers, machines and the productivity factor are initial assumptions of the software. Man-days and machine shifts follow the norms used in the cost estimate.	조 수, 인원, 기계 수 및 생산성 계수는 소프트웨어의 초기 가정값입니다. 공수와 기계 투입은 견적의 품셈을 따릅니다.
+Thêm, bớt, sửa ngày ở cột A thì tiến độ tự tính lại. Nghỉ Tết của công trường là giả thiết.	在 A 列增加、删除或修改日期后，进度自动重新计算。工地春节放假天数为假定值。	Add, remove or edit dates in column A and the schedule recalculates. The site's Tet (Lunar New Year) break is an assumption.	A열에서 날짜를 추가, 삭제, 수정하면 공정표가 다시 계산됩니다. 현장 설 연휴는 가정값입니다.
+Làm chủ nhật (1 = có, 0 = nghỉ)	星期日施工（#1 = 是，#2 = 休息）	Work on Sundays (#1 = yes, #2 = no)	일요일 작업 (#1 = 예, #2 = 휴무)
+Thanh đỏ: việc găng, chậm một ngày là cả công trình chậm. Thanh xanh: việc còn ngày dự trữ. Nền xám: ngày nghỉ.	红色横条：关键工作，延误一天则整个工程延误。蓝色横条：有时差的工作。灰色底：休息日。	Red bars: critical tasks, one day late delays the whole project. Blue bars: tasks with float. Grey background: days off.	빨간 막대: 주공정, 하루 지연되면 전체 공사가 지연됩니다. 파란 막대: 여유가 있는 작업. 회색 바탕: 휴일.
+Ngày lấy từ sheet tiến độ. Số máy chính sửa ở sheet tổ đội; máy đi kèm là giả thiết, sửa thẳng ở đây.	日期取自进度表。主要机械数量在班组表中修改；配套机械为假定值，可直接在此修改。	Dates come from the schedule sheet. Edit main machine quantities on the crew sheet; auxiliary machines are assumptions, edit them here.	날짜는 공정표 시트에서 가져옵니다. 주요 기계 수는 작업조 시트에서 수정하고, 보조 기계는 가정값이므로 여기에서 직접 수정합니다.
+Cả công trình (số lượng lớn nhất của một việc)	整个工程（单项工作的最大数量）	Whole project (largest quantity for a single task)	전체 공사 (단일 작업의 최대 수량)
+Lấy từ phần dự toán của cùng mô hình. Mỗi dòng dự toán nằm ở đúng một chỗ, hoặc được chia theo tầng.	取自同一模型的预算。每条预算项目只归入一处，或按楼层分摊。	Taken from the cost estimate of the same model. Each estimate line is assigned to exactly one task or split by storey.	동일 모델의 견적에서 가져옵니다. 각 견적 항목은 한 곳에만 배정되거나 층별로 나뉩니다.
+Công giả thiết, định mức không có nhân công	假定工日，定额中无人工	Assumed man-days, norm has no labour	가정 공수, 품셈에 노무 없음
+Trình tự và khoảng gối đầu giữa các việc là giả thiết. Các khoảng chờ bê tông đủ cường độ tính bằng ngày làm việc, kỹ thuật thi công kiểm tra lại theo kết quả nén mẫu.	各工作的顺序和搭接时间为假定值。混凝土达到强度的等待时间按工作日计算，施工技术人员应按试块抗压结果复核。	The sequence and overlaps between tasks are assumptions. Waiting times for concrete strength are in working days; the site engineer shall verify them against sample compression test results.	작업 순서와 중첩 기간은 가정값입니다. 콘크리트 강도 발현 대기 기간은 작업일 기준이며, 시공 기술자가 공시체 압축시험 결과로 재확인해야 합니다.
+Cơ điện, PCCC, chuẩn bị, giàn giáo, sân đường, vệ sinh, nghiệm thu chưa có khối lượng trong mô hình: công tính theo diện tích hoặc ấn định số ngày.	机电、消防、准备工作、脚手架、场地道路、清洁、验收在模型中尚无工程量：工日按面积计算或指定天数。	M&E, fire protection, preparation, scaffolding, yard and roads, cleaning and handover have no quantities in the model: man-days are based on floor area or a fixed number of days.	기계전기, 소방, 준비, 비계, 부지 포장, 청소, 준공검사는 모델에 물량이 없으므로 면적 기준 공수 또는 지정 일수로 계산합니다.
+Phần việc nhiều tầng: dòng khối lượng có ghi tầng thì xếp theo tầng, dòng không ghi thì chia đều các tầng.	多层工作：注明楼层的工程量按楼层排列，未注明的平均分摊到各层。	Multi-storey work: quantity lines that state a storey go to that storey; the others are split evenly between storeys.	다층 작업: 층이 표시된 물량은 해당 층에 배정하고, 표시되지 않은 물량은 각 층에 균등 배분합니다.
+Chưa xét giới hạn nhân lực: các việc làm cùng lúc cộng dồn số người. Muốn giảm đỉnh nhân lực thì giảm số tổ của việc còn ngày dự trữ.	未考虑劳动力上限：同时进行的工作人数累加。如需降低用工高峰，可减少有时差工作的班组数。	No labour limit is applied: workers of simultaneous tasks are added up. To lower the peak, reduce crews on tasks that still have float.	인력 제한은 고려하지 않았으며 동시 작업 인원은 합산됩니다. 최대 인원을 줄이려면 여유가 있는 작업의 조 수를 줄이십시오.
+Ngày nghỉ bù khi lễ trùng chủ nhật chưa tính.	节日与星期日重合时的补休未计入。	Compensatory days off when a holiday falls on a Sunday are not included.	공휴일이 일요일과 겹칠 때의 대체휴일은 반영하지 않았습니다.
+Việc trước (KB: xong rồi làm; BB: bắt đầu sau; KK: xong sau)	紧前工作（KB：完成-开始；BB：开始-开始；KK：完成-完成）	Predecessors (KB: finish-to-start; BB: start-to-start; KK: finish-to-finish)	선행 작업 (KB: 완료-시작; BB: 시작-시작; KK: 완료-완료)
+Kết thúc muộn nhất	最迟完成	Latest finish	최지 완료
+Khối lượng của từng công việc	各项工作的工程量	Quantities by task	작업별 물량
+Tổ đội, máy và năng suất	班组、机械与工效	Crews, machines and productivity	작업조, 기계 및 생산성
+Máy móc, cẩu, giàn giáo	机械、起重机、脚手架	Machines, cranes and scaffolding	기계, 크레인, 비계
+Tổng thời gian	总工期	Total duration	총 공사기간
+Ngày hoàn thành	竣工日期	Completion date	준공일
+Ngày khởi công	开工日期	Start date	착공일
+Ngày làm việc bắt đầu	开始工作日序号	Start (working day no.)	시작 작업일
+Ngày làm việc kết thúc	结束工作日序号	Finish (working day no.)	종료 작업일
+Ngày làm việc thứ	第几个工作日	Working day no.	작업일 순번
+Ngày nghỉ	休息日	Days off	휴일
+Người mỗi ngày	每日人数	Workers per day	일일 인원
+Người mỗi tổ	每班组人数	Workers per crew	조당 인원
+Người tại công trường	现场人数	Workers on site	현장 인원
+Nhân công	人工	Labour	노무
+Nhân lực cao nhất	高峰人数	Peak workforce	최대 인원
+Nhân lực công trường mỗi ngày (người)	现场每日人数（人）	Daily site workforce (persons)	현장 일일 인원 (명)
+Cao nhất trong tuần (người)	本周最高人数（人）	Weekly peak (persons)	주간 최대 인원 (명)
+Lịch công trường	工地日历	Site calendar	현장 달력
+Hệ số năng suất	工效系数	Productivity factor	생산성 계수
+Công theo định mức: #; hệ số năng suất # (giả thiết)	按定额工日：#；工效系数 #（假定）	Man-days per norm: #; productivity factor # (assumed)	품셈 공수: #; 생산성 계수 # (가정)
+Ấn định ngày	指定天数	Fixed days	지정 일수
+Bớt	减少	remove	삭제
+Ca máy chính	主要机械台班	Main machine shifts	주요 기계 투입
+Máy chính	主要机械	Main machine	주요 기계
+Mã định mức	定额编号	Norm code	품셈 코드
+Dòng dự toán	预算项目	Estimate line	견적 항목
+Dùng cho công việc	用于工作	Used for task	적용 작업
+Dự trữ	时差	Float	여유
+Dự trữ (ngày)	时差（天）	Float (days)	여유 (일)
+Dịp	节日	Occasion	구분
+ĐVT	单位	Unit	단위
+Công	工日	Man-days	공수
+Cái	个	pcs	개
+Mối	个接头	joints	개소
+Làm việc	工作	Working	작업
+Số máy	机械数	Machines	기계 수
+Số ngày	天数	Days	일수
+Số tổ	班组数	Crews	조 수
+Từ ngày	开始日期	From	시작일
+Đến ngày	结束日期	To	종료일
+Cẩu	起重机	Crane	크레인
+Chữ nhật	矩形	rectangular	직사각형
+Công theo m² và các khoảng gối đầu là giả thiết ban đầu	每平方米工日和搭接时间为初始假定	man-days per m² and overlaps are initial assumptions	m²당 공수와 중첩 기간은 초기 가정값임
+Hao phí nhân công và ca máy lấy từ bảng định mức của phần dự toán	人工和台班消耗取自预算部分的定额表	labour and machine consumption come from the norm tables of the cost estimate	노무 및 기계 소요량은 견적의 품셈표에서 가져옴
+Nhà thầu sửa theo thực tế	承包商按实际情况修改	the contractor shall adjust to actual conditions	시공사가 실제 여건에 맞게 수정
+# nước chống gỉ # nước phủ	#1 道防锈底漆 #2 道面漆	#1 coat(s) of anti-rust primer, #2 finish coats	방청 하도 #1회, 상도 #2회
+# nước lót # nước phủ	#1 道底漆 #2 道面漆	#1 primer coat(s), #2 finish coats	하도 #1회, 상도 #2회
+Bả bằng bột bả vào tường	墙面批腻子	Wall skim coating with putty	벽체 퍼티 작업
+Bê tông nền nhà xưởng	厂房地坪混凝土	Factory floor slab concrete	공장 바닥 콘크리트
+Bê tông sàn mái	楼板、屋面板混凝土	Slab and roof slab concrete	슬래브 및 지붕 슬래브 콘크리트
+Bê tông xà dầm	梁混凝土	Beam concrete	보 콘크리트
+Bê tông thương phẩm đổ bằng máy bơm	商品混凝土泵送浇筑	ready-mixed concrete placed by pump	레미콘 펌프 타설
+Cầu chắn rác	雨水斗滤网	strainer	낙엽받이
+Chậu giặt đặt sàn (kèm vòi, phụ kiện)	落地洗涤池（含龙头、配件）	Floor-mounted laundry sink (with tap and accessories)	바닥설치 세탁싱크 (수전, 부속 포함)
+Chiều cao #	高度 #	height #	높이 #
+Chiếu nghỉ cầu thang	楼梯休息平台	Stair landing	계단참
+Cổ bậc	踏步踢面	risers	챌면
+Cổ bậc cầu thang (vận dụng ván khuôn sàn)	楼梯踢面（参用楼板模板定额）	Stair risers (slab formwork norm applied)	계단 챌면 (슬래브 거푸집 품셈 적용)
+Cung cấp	供应	Supply	공급
+Đá #	石子 #	aggregate #	골재 #
+Dầm các tầng xưởng	厂房各层梁	Beams of factory floors	공장 각 층 보
+Dầm dốc xe	坡道梁	Ramp beam	경사로 보
+Dầm khung	框架梁	Frame beam	골조 보
+Đào móng bằng máy đào #	挖掘机挖基坑 #	Foundation excavation by excavator #	굴착기 기초 터파기 #
+Đào móng cột	柱基开挖	Column footing excavation	기둥 기초 터파기
+Đắp cát nền móng công trình	地基填砂	Sand filling for foundations and ground	기초 지반 모래 채움
+Đắp đất nền móng công trình bằng máy đầm cóc	蛙式打夯机回填地基土	Earth backfilling of foundations by tamping rammer	래머 다짐 기초 되메우기
+Đất cấp II	二类土	soil class II	토질 2급
+Đất cấp II (đào sửa hố móng)	二类土（人工修整基坑）	soil class II (trimming of pits)	토질 2급 (터파기 면고르기)
+Đất cấp II (đất thừa)	二类土（余土）	soil class II (surplus soil)	토질 2급 (잔토)
+Diềm hồi	山墙封檐	gable fascia	박공 처마장식
+Đổ bê tông lấp lòng cọc ly tâm #	离心管桩芯浇筑混凝土 #	Concrete infill of spun pile core #	원심력 말뚝 속채움 콘크리트 #
+Độ chặt #	压实度 #	compaction #	다짐도 #
+Đường kính #	直径 #	diameter #	직경 #
+Ép trước cọc ống bê tông ly tâm dự ứng lực # bằng máy ép robot thủy lực tự hành	液压自行式静压桩机压预应力离心混凝土管桩 #	Pressing prestressed spun concrete pipe piles # with self-propelled hydraulic robot rig	자주식 유압 압입기로 PC 원심력 말뚝 # 압입
+Giằng thép (cầu thang thép: limông, bậc thép tấm)	钢构件（钢楼梯：梯梁、钢板踏步）	Steel members (steel stair: stringers, plate treads)	철골 부재 (철골 계단: 계단옆판, 강판 디딤판)
+Giằng thép (cầu thang thép)	钢构件（钢楼梯）	Steel members (steel stair)	철골 부재 (철골 계단)
+Giằng thép (giằng mái, giằng cột, thanh chống)	钢支撑（屋面支撑、柱间支撑、撑杆）	Steel bracing (roof bracing, column bracing, struts)	철골 가새 (지붕 가새, 기둥 가새, 버팀재)
+Giằng thép (khung nóc gió)	钢构件（通风天窗框架）	Steel members (ridge ventilator frame)	철골 부재 (환기 모니터 골조)
+Hai mặt tôn mạ màu	双面彩涂钢板	both faces pre-painted steel sheet	양면 컬러강판
+Hàn nối cọc ly tâm # (mặt bích đầu cọc)	离心管桩焊接接桩 #（桩端法兰）	Welded splice of spun piles # (pile end plates)	원심력 말뚝 용접 이음 # (말뚝 단부 플랜지)
+Hố kiểm tra bằng thủ công	人工挖检查坑	inspection pits by hand	인력 확인 터파기
+Kể cả khung xương	含龙骨	including framing	하지틀 포함
+Kể cả khung xương thép	含钢龙骨	including steel framing	철재 하지틀 포함
+Kể cả nắp đố	含压条盖板	including mullion caps	멀리언 캡 포함
+Khẩu độ #	跨度 #	span #	경간 #
+Làm lớp cấp phối đá dăm nền nhà xưởng	厂房地坪级配碎石层	Graded crushed stone base of factory floor	공장 바닥 쇄석 기층
+Lắp bông thủy tinh cách nhiệt mái dày # kèm lưới thép đỡ	铺设屋面玻璃棉保温层厚 #，含钢丝网托	Install roof glass wool insulation # thick with supporting wire mesh	지붕 유리면 단열재 두께 # 설치 (받침 철망 포함)
+Lắp đặt bàn đá granite đặt chậu lavabo	安装花岗石洗手台面	Install granite lavatory countertop	화강석 세면대 상판 설치
+Lắp đặt bu lông neo móng # chân cột	安装柱脚地脚螺栓 #	Install column base anchor bolts #	주각 앵커볼트 # 설치
+Lắp đặt chậu rửa	安装洗涤池	Install sink	싱크 설치
+Lắp đặt chậu rửa lavabo (kèm vòi, xi phông, gương)	安装洗手盆（含龙头、存水弯、镜子）	Install lavatory (with tap, trap and mirror)	세면기 설치 (수전, 트랩, 거울 포함)
+Lắp đặt chậu tiểu nam treo tường (kèm van xả, phụ kiện)	安装壁挂小便器（含冲洗阀、配件）	Install wall-hung urinal (with flush valve and accessories)	벽걸이 소변기 설치 (세척밸브, 부속 포함)
+Lắp đặt chữ logo nổi mặt tiền	安装正立面立体标识字	Install raised logo lettering on front facade	정면 입체 로고 문자 설치
+Lắp đặt ống nhựa thoát nước mưa uPVC #	安装 uPVC 雨水管 #	Install uPVC rainwater pipe #	uPVC 우수관 # 설치
+Lắp đặt phễu thu nước mưa kèm cầu chắn rác	安装雨水斗（含滤网）	Install rainwater outlet with strainer	우수 드레인 설치 (낙엽받이 포함)
+Lắp đặt phễu thu sàn vệ sinh inox	安装卫生间不锈钢地漏	Install stainless steel toilet floor drain	화장실 스테인리스 바닥배수구 설치
+Lắp đặt ray cầu trục ray #	安装吊车轨道 #	Install crane rail #	크레인 레일 # 설치
+Lắp đặt xí bệt (kèm két nước, vòi xịt, phụ kiện)	安装坐便器（含水箱、喷枪、配件）	Install toilet (with cistern, hand spray and accessories)	양변기 설치 (물탱크, 스프레이건, 부속 포함)
+Lắp dựng cột thép các loại	各类钢柱安装	Erection of steel columns, all types	각종 철골 기둥 설치
+Lắp dựng cốt thép cầu thang	楼梯钢筋绑扎安装	Stair reinforcement	계단 철근 조립
+Lắp dựng cốt thép cột	柱钢筋绑扎安装	Column reinforcement	기둥 철근 조립
+Lắp dựng cốt thép móng	基础钢筋绑扎安装	Foundation reinforcement	기초 철근 조립
+Lắp dựng cốt thép nền	地坪钢筋绑扎安装	Ground slab reinforcement	바닥 철근 조립
+Lắp dựng cốt thép sàn mái	楼板、屋面板钢筋绑扎安装	Slab and roof slab reinforcement	슬래브 및 지붕 슬래브 철근 조립
+Lắp dựng cốt thép xà dầm	梁钢筋绑扎安装	Beam reinforcement	보 철근 조립
+Lắp dựng cửa cuốn thép	安装钢卷帘门	Install steel roller shutter	철재 셔터 설치
+Lắp dựng cửa đi kính # cánh khung nhôm	安装铝框玻璃门 # 扇	Install aluminium framed glass door, # leaves	알루미늄 틀 유리문 #짝 설치
+Lắp dựng cửa đi nhôm kính	安装铝合金玻璃门	Install aluminium glazed door	알루미늄 유리문 설치
+Lắp dựng cửa sổ nhôm kính	安装铝合金玻璃窗	Install aluminium glazed window	알루미늄 유리창 설치
+Lắp dựng cửa thép chống cháy #	安装钢质防火门 #	Install steel fire door #	철재 방화문 # 설치
+Lắp dựng cửa thép thoát hiểm	安装钢质疏散门	Install steel emergency exit door	철재 비상구문 설치
+Lắp dựng cửa trượt khung thép bọc tôn	安装钢框彩钢板推拉门	Install steel framed sheet-clad sliding door	철골틀 강판 미닫이문 설치
+Lắp dựng dầm cầu trục thép	安装钢吊车梁	Erect steel crane beams	철골 크레인 거더 설치
+Lắp dựng dầm thép sàn tầng	安装楼层钢梁	Erect steel floor beams	층 철골보 설치
+Lắp dựng kính ốp màu tối nối các ô vách kính	安装连接玻璃幕墙格的深色饰面玻璃	Install dark spandrel glass between glazed panels	유리벽 패널 사이 어두운색 스팬드럴 유리 설치
+Lắp dựng lá chớp thông gió mái (louver tôn)	安装屋面通风百叶（彩钢板百叶）	Install roof ventilation louvres (steel sheet louvre)	지붕 환기 루버 설치 (강판 루버)
+Lắp dựng lam nhôm hộp đứng # mặt tiền	安装正立面竖向铝方管格栅 #	Install vertical aluminium box fins # on front facade	정면 수직 알루미늄 각관 루버 # 설치
+Lắp dựng lan can cầu thang thanh đứng thép hộp #	安装楼梯栏杆，方钢管立杆 #	Install stair railing, steel box balusters #	계단 난간 설치, 각관 세로살 #
+Lắp dựng lan can cầu thang trụ ống thép #	安装楼梯栏杆，钢管立柱 #	Install stair railing, steel pipe posts #	계단 난간 설치, 강관 지주 #
+Lắp dựng louver nhôm chắn mưa	安装铝合金防雨百叶	Install aluminium weather louvres	알루미늄 방우 루버 설치
+Lắp dựng mái đón ốp tấm nhôm composite (alu)	安装铝塑板饰面雨篷	Install entrance canopy clad with aluminium composite panels (ACP)	알루미늄 복합패널(ACP) 마감 캐노피 설치
+Lắp dựng máng xối inox # dày #	安装不锈钢天沟 #1 厚 #2	Install stainless steel gutter #1, thickness #2	스테인리스 #1 홈통 두께 #2 설치
+Lắp dựng máng xối máng nước tôn dày #	安装彩钢板天沟厚 #	Install steel sheet gutter, thickness #	강판 홈통 두께 # 설치
+Lắp dựng ốp tấm nhôm composite (alu) khung cổng mặt tiền	安装正立面门框铝塑板饰面	Install ACP cladding to front portal frame	정면 포털 프레임 ACP 마감 설치
+Lắp dựng ốp tấm nhôm composite (alu) màu tối nền lòng khung cổng	安装门框内深色铝塑板底面	Install dark ACP backing inside portal frame	포털 프레임 안쪽 어두운색 ACP 설치
+Lắp dựng ốp tấm nhôm composite (alu) vạch màu nhấn mặt tiền	安装正立面彩色点缀铝塑板条	Install ACP accent stripes on front facade	정면 포인트 색 ACP 띠 설치
+Lắp dựng ốp tấm nhôm composite (alu) viền màu mặt tiền	安装正立面彩色铝塑板边框	Install coloured ACP trim on front facade	정면 색상 테두리 ACP 설치
+Lắp dựng tấm ốp alu biển hiệu	安装招牌铝塑板	Install ACP signboard	ACP 간판 설치
+Lắp dựng tôn diềm mái	安装屋面挡雨封檐板	Install roof fascia flashing	지붕 처마 강판 설치
+Lắp dựng tôn úp nóc mái	安装屋脊盖板	Install ridge capping	용마루 덮개 설치
+Lắp dựng vách kính mặt dựng khung nhôm	安装铝框玻璃幕墙	Install aluminium framed curtain wall	알루미늄 커튼월 설치
+Lắp dựng vách kính mặt tiền khung nhôm	安装正立面铝框玻璃墙	Install aluminium framed glazing on front facade	정면 알루미늄 유리벽 설치
+Lắp dựng vách ngăn vệ sinh tấm compact HPL dày # (kể cả chân, phụ kiện inox)	安装卫生间抗倍特板（HPL）隔断厚 #（含不锈钢支脚、配件）	Install HPL compact toilet partitions, thickness # (including stainless steel feet and fittings)	화장실 HPL 콤팩트 칸막이 두께 # 설치 (스테인리스 다리, 부속 포함)
+Lắp dựng vách panel EPS bao che	安装 EPS 夹芯板围护墙	Install EPS sandwich panel external walls	EPS 샌드위치 패널 외벽 설치
+Lắp dựng vách panel PU bao che	安装 PU 夹芯板围护墙	Install PU sandwich panel external walls	PU 샌드위치 패널 외벽 설치
+Lắp dựng vách tôn bao che	安装彩钢板围护墙	Install steel sheet external cladding	강판 외벽 설치
+Lắp dựng xà	安装钢构件	Erect steel members	철골 부재 설치
+Lắp dựng xà gồ thép (thép cán nguội mạ kẽm)	安装钢檩条（镀锌冷弯型钢）	Erect steel purlins (galvanised cold-formed steel)	철재 중도리 설치 (아연도금 냉간성형강)
+Lát đá granite mặt bậc	踏步面铺花岗石	Granite tread paving	디딤판 화강석 깔기
+Lát nền gạch ceramic #	铺陶瓷地砖 #	Ceramic floor tiling #	세라믹 바닥타일 # 깔기
+Lợp mái tôn PU # lớp (cliplock (kẹp), tôn dày #, lớp PU #)	铺设 PU 夹芯屋面板 #1 层（暗扣式，钢板厚 #2，PU 层 #3）	Roofing with #1-layer PU insulated sheet (cliplock, steel thickness #2, PU layer #3)	PU 단열 #1겹 지붕강판 잇기 (클립록, 강판 두께 #2, PU층 #3)
+Lợp mái tôn sóng vuông mạ màu	铺设彩涂方波压型钢板屋面	Roofing with pre-painted trapezoidal steel sheet	컬러 사각골 지붕강판 잇기
+Lợp tấm lấy sáng polycarbonate sóng cùng biên dạng tôn	铺设与钢板同波型的聚碳酸酯采光板	Install polycarbonate rooflight sheets matching the steel profile	강판과 같은 골 모양의 폴리카보네이트 채광판 설치
+Lu lèn chặt	碾压密实	compacted by roller	롤러 다짐
+Mã màu # mặt ngoài	外表面色号 #	external colour code #	외부면 색상 코드 #
+Nối bằng dán keo	胶粘连接	glued joints	접착 이음
+Ốp gạch men tường WC #	卫生间墙面贴瓷砖 #	WC wall tiling #	화장실 벽타일 # 붙이기
+Rải phụ gia tăng cứng mặt nền bê tông	混凝土地坪撒布硬化剂	Surface hardener on concrete floor	콘크리트 바닥 표면강화재 살포
+Sản xuất	制作	Fabrication	제작
+Sản xuất cột thép tổ hợp từ thép tấm (tiết diện #)	钢板焊接组合柱制作（截面 #）	Fabrication of built-up plate columns (section #)	강판 조립 기둥 제작 (단면 #)
+Sản xuất dầm cầu trục thép tổ hợp	焊接组合吊车梁制作	Fabrication of built-up steel crane beams	조립 철골 크레인 거더 제작
+Sản xuất dầm thép tổ hợp (dầm sàn tầng)	焊接组合钢梁制作（楼层梁）	Fabrication of built-up steel beams (floor beams)	조립 철골보 제작 (층 보)
+Sản xuất vì kèo thép tổ hợp	焊接组合钢屋架制作	Fabrication of built-up steel rafters	조립 철골 지붕보 제작
+Sản xuất xà	钢构件制作	Fabrication of steel members	철골 부재 제작
+Sàn xưởng	厂房楼板	Factory floor slab	공장 슬래브
+Sơn sắt thép kết cấu bằng sơn tổng hợp	钢结构涂刷合成漆	Painting structural steel with synthetic paint	철골 합성도료 도장
+Sơn tường ngoài nhà không bả	外墙涂料（不批腻子）	External wall painting without putty	외벽 도장 (퍼티 없음)
+Sơn tường trong nhà đã bả	内墙涂料（已批腻子）	Internal wall painting over putty	내벽 도장 (퍼티 후)
+Sơn tường trong nhà không bả	内墙涂料（不批腻子）	Internal wall painting without putty	내벽 도장 (퍼티 없음)
+Thanh ngang thép tròn #	圆钢横杆 #	round steel horizontal rails #	원형강 가로살 #
+Tôn dày #	钢板厚 #	sheet thickness #	강판 두께 #
+Trải lớp nilon chống mất nước lót nền	地坪铺塑料薄膜防漏浆层	Lay polythene sheet under floor slab	바닥 비닐 깔기
+Trát mặt dưới bản thang	梯板底面抹灰	Plastering of stair soffit	계단 슬래브 하부 미장
+Trát tường ngoài	外墙抹灰	External wall plastering	외벽 미장
+Trát tường trong	内墙抹灰	Internal wall plastering	내벽 미장
+Trụ mặt tiền ốp đá	正立面石材饰面柱	Stone-clad front facade pillar	정면 석재 마감 기둥
+Vận chuyển đất bằng ô tô tự đổ #	自卸汽车运土 #	Soil haulage by dump truck #	덤프트럭 토사 운반 #
+Ván khuôn công nghiệp	工业化模板	Industrial formwork	공업화 거푸집
+Ván khuôn kim loại	金属模板	Metal formwork	금속 거푸집
+Ván khuôn cột vuông	方柱模板	Square column formwork	사각 기둥 거푸집
+Ván khuôn giằng móng	基础梁模板	Foundation tie beam formwork	기초보 거푸집
+Ván khuôn móng băng	条形基础模板	Strip footing formwork	줄기초 거푸집
+Ván khuôn móng cột	柱基模板	Column footing formwork	기둥 기초 거푸집
+Ván khuôn sàn bản thang	梯板模板	Stair slab formwork	계단 슬래브 거푸집
+Ván khuôn sàn mái	楼板、屋面板模板	Slab and roof slab formwork	슬래브 및 지붕 슬래브 거푸집
+Ván khuôn xà dầm	梁模板	Beam formwork	보 거푸집
+Vữa XM mác #	水泥砂浆标号 #	cement mortar grade #	시멘트 모르타르 #
+Xây bậc tam cấp gạch đặc #	砌实心砖台阶 #	Solid brick entrance steps #	시멘트벽돌 출입계단 쌓기 #
+Xây tường thẳng gạch block bê tông không nung	砌免烧混凝土砌块直墙	Straight walls of unfired concrete blocks	콘크리트 블록 벽체 쌓기
+Xây tường thẳng gạch đặc #	砌实心砖直墙 #	Straight walls of solid brick #	속찬벽돌 벽체 쌓기 #
+Xây tường thẳng gạch rỗng # lỗ #	砌 #1 孔空心砖直墙 #2	Straight walls of #1-hole hollow brick #2	#1공 중공벽돌 벽체 쌓기 #2
+Kết cấu chưa tính tiết diện: khối lượng thép, móng và số ngày lấy theo tiết diện đang nhập, tính kết cấu xong thì lập lại.	结构截面尚未计算：钢材、基础工程量和天数按当前输入截面取用，结构计算完成后应重新编制。	Structural sections have not been designed yet: steel, foundation quantities and durations use the sections currently entered; regenerate after structural design.	구조 단면이 아직 계산되지 않았습니다. 강재, 기초 물량과 일수는 현재 입력 단면 기준이며, 구조 계산 후 다시 작성하십시오.
+Thêm	增加	add	추가
+Vệ sinh	清洁	cleaning	청소

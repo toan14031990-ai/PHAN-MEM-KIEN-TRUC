@@ -81,6 +81,7 @@ namespace NhaXuong.Core.SongNgu
             if (VietTat.Contains(t) || Regex.IsMatch(t, @"^ĐC\d+[A-Z]?$")) return true;
             if (t.Any(ch => ch > 127 && char.IsLetter(ch) && !"ΦφØΣλγηξψβαεσϕ".Contains(ch))) return false;
             if (t.Length == 1 && char.IsLetter(t[0])) return true;
+            if (Regex.IsMatch(t, @"^[A-Z]{2,}(?:\.[A-Z0-9]+)+$")) return true; // mã định mức tạm: TT.LAT.BAC
             if (Regex.IsMatch(t, @"^[A-Z]{1,3}\d*(?:-[A-Z0-9.#]+)+$")) return true;
             if (Regex.IsMatch(t, @"[a-z]{4,}")) return false;
             return t.Any(char.IsDigit) || VietTat.Contains(t);
