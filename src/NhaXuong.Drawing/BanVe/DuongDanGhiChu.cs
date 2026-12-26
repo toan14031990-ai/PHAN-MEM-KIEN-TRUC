@@ -26,6 +26,10 @@ namespace NhaXuong.Drawing.BanVe
 
         private const double DaiMuiTen = 1.6, NuaRongMuiTen = 0.3, HoChu = 0.8, HoGiuaMuc = 1.4, NangLen = 3;
 
+        /// <summary>Song ngữ: cột ghi chú có thêm dòng dịch cao hơn hình thì chụm bước dòng lại (tới 0,83 lần) để không tràn xuống tên hình.</summary>
+        internal static double HeSoDong(int soDong, int soGhiChu, double buocDong, double cao) =>
+            Core.SongNgu.NgonNgu.DangDung == Core.SongNgu.NgonNguDich.Khong ? 1 : Math.Max(0.83, Math.Min(1, cao / ((soDong + 0.6 * soGhiChu) * buocDong)));
+
         /// <summary>Xếp cột ghi chú có mép trái chữ tại <paramref name="xChu"/>, trong khoảng cao độ [<paramref name="day"/>, <paramref name="dinh"/>].
         /// Kết quả theo đúng thứ tự của <paramref name="ds"/>.</summary>
         internal static List<KetQua> Xep(IReadOnlyList<Muc> ds, double xChu, double day, double dinh, double buocDong, double s, IReadOnlyList<Hop>? tranh = null)

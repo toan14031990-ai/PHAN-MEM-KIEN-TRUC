@@ -171,7 +171,8 @@ namespace NhaXuong.Drawing.HoSo
             {
                 var ca = tao(_cSinh, new TuyChonMatBang { KhoGiay = _ch.KhoGiay, Ngay = _ngay, KyHieu = KyHieu(0), SoTo = "" });
                 // Mặt bằng văn phòng cần 1:100 mới đủ chỗ cho chữ trong phòng: tách tờ chứ không thu nhỏ.
-                if (r.CanTach ? !ca.QuaKho || (r.TyLeIn > 100 && ca.TyLeIn <= 500) : !ca.QuaKho && ca.TyLeIn < r.TyLeIn && KiemTraBanVe.KiemTra(ca, _cSinh).Count == 0) { ca.ThucThe.RemoveAll(e => e.ThuocKhungTen); _nguyenTo.Add(ca); return ca; }
+                bool songNgu = Core.SongNgu.NgonNgu.DangDung != Core.SongNgu.NgonNguDich.Khong; // bảng cao thêm dòng dịch: chỉ nhận khi không chạm hình
+                if (r.CanTach ? (!ca.QuaKho || (r.TyLeIn > 100 && ca.TyLeIn <= 500)) && (!songNgu || KiemTraBanVe.KiemTra(ca, _cSinh).Count == 0) : !ca.QuaKho && ca.TyLeIn < r.TyLeIn && KiemTraBanVe.KiemTra(ca, _cSinh).Count == 0) { ca.ThucThe.RemoveAll(e => e.ThuocKhungTen); _nguyenTo.Add(ca); return ca; }
             }
             if (r.CanTach || KiemTraBanVe.KiemTra(r, _c, true).Count == 0) return r;
             var thu = _c.HeSoGiay == 1 ? new List<int> { 50, 100, 150, 200 } : _c.KhoGon[_ch.KhoGiay].TyLe;

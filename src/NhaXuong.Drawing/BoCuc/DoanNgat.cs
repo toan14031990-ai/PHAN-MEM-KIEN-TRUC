@@ -76,7 +76,10 @@ namespace NhaXuong.Drawing.BoCuc
         }
 
         /// <summary>Ngắt dòng chữ dịch: ở khoảng trắng, và ở giữa hai chữ Hán.</summary>
-        public static List<string> NgatDong(string s, double rong, double cao)
+        public static List<string> NgatDong(string s, double rong, double cao) => NgatDong(s, rong, x => DoDacChu.ChieuRong(x, cao));
+
+        /// <param name="do_">Hàm đo bề rộng một dòng, cùng đơn vị với <paramref name="rong"/>.</param>
+        public static List<string> NgatDong(string s, double rong, System.Func<string, double> do_)
         {
             var kq = new List<string>();
             foreach (var doan in s.Split('\n'))
@@ -85,12 +88,12 @@ namespace NhaXuong.Drawing.BoCuc
                 foreach (var t0 in Tu(doan))
                 {
                     string t = t0;
-                    if (dong.Length > 0 && DoDacChu.ChieuRong((dong + t).TrimEnd(), cao) > rong) { kq.Add(dong.TrimEnd()); dong = ""; }
+                    if (dong.Length > 0 && do_((dong + t).TrimEnd()) > rong) { kq.Add(dong.TrimEnd()); dong = ""; }
                     if (dong.Length == 0) t = t.TrimStart();
-                    while (DoDacChu.ChieuRong(t.TrimEnd(), cao) > rong && t.TrimEnd().Length > 1)
+                    while (do_(t.TrimEnd()) > rong && t.TrimEnd().Length > 1)
                     {
                         int k = t.Length - 1;
-                        while (k > 1 && DoDacChu.ChieuRong(t.Substring(0, k), cao) > rong) k--;
+                        while (k > 1 && do_(t.Substring(0, k)) > rong) k--;
                         kq.Add(t.Substring(0, k)); t = t.Substring(k);
                     }
                     dong += t;

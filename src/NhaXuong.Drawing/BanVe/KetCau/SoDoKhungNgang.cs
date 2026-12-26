@@ -349,11 +349,13 @@ namespace NhaXuong.Drawing.BanVe.KetCau
         {
             var k = KC.KhungDienHinh;
             var hang = new List<string[]> { new[] { "PHẦN TỬ TÍNH", "NÚT", "TIẾT DIỆN ĐẦU → CUỐI", "L (mm)", "LIÊN KẾT" } };
+            // Song ngữ, bảng dài: ghi tắt liên kết để mỗi thanh chỉ chiếm một dòng, chú giải nằm ở phần ghi chú.
+            bool tat = k.Thanh.Count > 24 && Core.SongNgu.NgonNgu.DangDung != Core.SongNgu.NgonNguDich.Khong;
             foreach (var t in k.Thanh)
             {
                 var a = k.TimNut(t.NutDau); var b = k.TimNut(t.NutCuoi);
                 double l = Math.Sqrt((b.Y - a.Y) * (b.Y - a.Y) + (b.Z - a.Z) * (b.Z - a.Z));
-                string lk = (t.KhopDau ? "khớp" : "cứng") + " – " + (t.KhopCuoi ? "khớp" : "cứng");
+                string lk = tat ? (t.KhopDau ? "K" : "C") + " – " + (t.KhopCuoi ? "K" : "C") : (t.KhopDau ? "khớp" : "cứng") + " – " + (t.KhopCuoi ? "khớp" : "cứng");
                 hang.Add(new[] { $"[{t.Ma}]", $"{t.NutDau}–{t.NutCuoi}", t.Vat ? $"{t.TietDienDau.Ten} → {t.TietDienCuoi.Ten}" : t.TietDienDau.Ten, So(l, "0"), lk });
             }
             // Khung nhiều nhịp / nhiều tầng: dòng thấp hơn để các bảng vừa cột bảng của tờ.
@@ -378,7 +380,7 @@ namespace NhaXuong.Drawing.BanVe.KetCau
                 "Sơ đồ tính: nút trên đường tim cột / tim kèo; Y tính từ trục đầu, Z theo cao độ ±0.000. Vòng tròn nhỏ ở đầu thanh: khớp xoay trong mặt phẳng khung.",
                 "Mã trong ngoặc vuông [K-A-B-1] là phần tử tính toán; mã cấu kiện gia công (C-A, K-A-B.1 …) xem tờ mặt đứng triển khai khung và tờ chi tiết cấu kiện.",
                 $"Vòng tròn số: chi tiết liên kết, xem tờ {_toChiTiet}.",
-            }.Concat(k.Nut.Count > 24 ? new[] { $"Toạ độ {k.Nut.Count} nút khung {k.Ten}: xem thuyết minh tính toán kết cấu và mô hình ETABS (.e2k) xuất kèm." } : Array.Empty<string>())));
+            }.Concat(k.Nut.Count > 24 ? new[] { $"Toạ độ {k.Nut.Count} nút khung {k.Ten}: xem thuyết minh tính toán kết cấu và mô hình ETABS (.e2k) xuất kèm." } : Array.Empty<string>()).Concat(tat ? new[] { "Cột liên kết: C là liên kết cứng, K là liên kết khớp." } : Array.Empty<string>())));
             return ds;
         }
     }

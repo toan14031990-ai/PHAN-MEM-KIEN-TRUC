@@ -36,7 +36,8 @@ namespace NhaXuong.Drawing.BanVe.KetCau
             double xPhai = rong - le.Phai - (ca ? 0 : Math.Max(_c.KhungTen.Rong, bangs.Count == 0 ? 0 : bangs.Max(b => b.Rong)) + KhoangHo);
             var vung = new Hop(le.Trai, le.Duoi, xPhai, cao - le.Tren);
             var muc = tao.Select(f => Enumerable.Range(0, SoMucO).Select(f).ToArray()).ToList();
-            if (ca && bangs.Count > 0) { var o = HinhCacBang(bangs); muc.Add(Enumerable.Repeat(o, SoMucO).ToArray()); }
+            if (ca && bangs.Count > 0) { var o = HinhCacBang(bangs, vung.Cao - 2 * DemO - 4); muc.Add(Enumerable.Repeat(o, SoMucO).ToArray()); }
+            foreach (var h in muc.SelectMany(m => m).Distinct()) if (_themDuoi.TryGetValue(h.Ten, out var them)) h.LeDuoi += them;
             var kt = muc.Select(m => m.Select(h => (h.Rong + 2 * DemO, h.Cao + 2 * DemO)).ToArray()).ToList();
             var kq = XepO.Chon(kt, Enumerable.Range(0, muc.Count).ToList(), vung);
             if (kq == null) return null;
@@ -62,15 +63,28 @@ namespace NhaXuong.Drawing.BanVe.KetCau
             return _to;
         }
 
-        /// <summary>Các bảng của tờ xếp chồng trong một ô.</summary>
-        private Hinh HinhCacBang(List<BangChuanBi> bangs)
+        /// <summary>Các bảng của tờ xếp chồng trong một ô; cao hơn <paramref name="caoToiDa"/> thì chia thành nhiều cột.</summary>
+        private Hinh HinhCacBang(List<BangChuanBi> bangs, double caoToiDa)
         {
-            double cao = bangs.Sum(b => b.Cao) + KhoangHo * (bangs.Count - 1);
-            var h = new Hinh { TyLe = 1, LaBang = true, U1 = bangs.Max(b => b.Rong), V1 = cao, LeTrai = 0, LePhai = 0, LeDuoi = 0, LeTren = 4 };
+            var cot = new List<List<BangChuanBi>> { new() };
+            double CaoCua(List<BangChuanBi> c) => c.Sum(b => b.Cao) + KhoangHo * (c.Count - 1);
+            foreach (var b in bangs)
+            {
+                var c = cot[cot.Count - 1];
+                if (c.Count > 0 && CaoCua(c) + KhoangHo + b.Cao > caoToiDa) cot.Add(c = new List<BangChuanBi>());
+                c.Add(b);
+            }
+            double cao = cot.Max(CaoCua);
+            var h = new Hinh { TyLe = 1, LaBang = true, U1 = cot.Sum(c => c.Max(b => b.Rong)) + KhoangHo * (cot.Count - 1), V1 = cao, LeTrai = 0, LePhai = 0, LeDuoi = 0, LeTren = 4 };
             h.Ve = hh =>
             {
-                double y = hh.Y + cao;
-                foreach (var b in bangs) { _g.VeBang(b.TieuDe, hh.X, y, b.Cot, b.Hang, b.CoHangTieuDe, b.HHang ?? 7, b.VeO); y -= b.Cao + KhoangHo; }
+                double x = hh.X;
+                foreach (var c in cot)
+                {
+                    double y = hh.Y + cao;
+                    foreach (var b in c) { _g.VeBang(b.TieuDe, x, y, b.Cot, b.Hang, b.CoHangTieuDe, b.HHang ?? 7, b.VeO); y -= b.Cao + KhoangHo; }
+                    x += c.Max(b => b.Rong) + KhoangHo;
+                }
             };
             return h;
         }

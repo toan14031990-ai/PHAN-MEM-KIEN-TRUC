@@ -56,7 +56,36 @@ namespace NhaXuong.Drawing.BanVe.KetCau
         protected double K => _s / _h.TyLe;
         protected double G(double mmGiay) => mmGiay * _s;
 
+        /// <summary>Song ngữ: phần cột ghi chú (thêm dòng dịch) tràn xuống tên hình, mm giấy, theo tên hình. Lần dựng sau chừa thêm lề dưới chừng đó.</summary>
+        private readonly Dictionary<string, double> _themDuoi = new();
+        private readonly Dictionary<string, double> _tran = new();
+
         public override ToBanVe Tao()
+        {
+            var to = TaoMotLan();
+            for (int lan = 0; lan < 3 && _tran.Count > 0; lan++)
+            {
+                foreach (var kv in _tran) _themDuoi[kv.Key] = (_themDuoi.TryGetValue(kv.Key, out var cu) ? cu : 0) + kv.Value;
+                _tran.Clear(); _daDat.Clear(); _dan.Clear(); _gc.Clear(); _theoO = false;
+                to = TaoMotLan();
+            }
+            return to;
+        }
+
+        /// <summary>Tên hình ở (xm, yb) chạm cột ghi chú của chính hình đó thì ghi lại phần tràn.</summary>
+        private void DoTran(Hinh h, double xm, double yb, double w)
+        {
+            if (Core.SongNgu.NgonNgu.DangDung == Core.SongNgu.NgonNguDich.Khong) return;
+            string nhom = $"GC-{h.Ten}-{h.X:0}-"; double tran = 0;
+            foreach (var c in _to.ThucThe.OfType<Chu>().Where(c => c.Nhom != null && c.Nhom.StartsWith(nhom, StringComparison.Ordinal)))
+            {
+                var b = DoDacChu.HopBao(c);
+                if (b.XMin / _s < xm + w * 0.6 + 1 && b.XMax / _s > xm - w * 0.6 - 1) tran = Math.Max(tran, yb + 2.3 - b.YMin / _s);
+            }
+            if (tran > 0.05) _tran[h.Ten] = tran + 0.5;
+        }
+
+        private ToBanVe TaoMotLan()
         {
             var (rong, cao) = _c.LayKhoGiay(_tc.KhoGiay);
             var bangs = ChuanBiBang();
@@ -68,13 +97,13 @@ namespace NhaXuong.Drawing.BanVe.KetCau
             List<Hinh>? chon = null;
             for (int muc = 0; muc < SoMuc && chon == null; muc++)
             {
-                var ds = TaoHinh(muc);
+                var ds = ChuaTran(TaoHinh(muc));
                 if (Xep(ds, x0, y0, x1, y1)) chon = ds;
             }
             string? ghiChu = null;
             if (chon == null)
             {
-                chon = TaoHinh(SoMuc - 1);
+                chon = ChuaTran(TaoHinh(SoMuc - 1));
                 Xep(chon, x0, y0, x1, y1, epBuoc: true);
                 ghiChu = $"{TieuDeTo}: các hình không vừa khổ {_tc.KhoGiay}; chọn khổ lớn hơn (--kho A0).";
             }
@@ -94,6 +123,12 @@ namespace NhaXuong.Drawing.BanVe.KetCau
             }
             VeBangVaKhungTen(bangs, true);
             return _to;
+        }
+
+        private List<Hinh> ChuaTran(List<Hinh> ds)
+        {
+            foreach (var h in ds) if (_themDuoi.TryGetValue(h.Ten, out var them)) h.LeDuoi += them;
+            return ds;
         }
 
         private static bool Xep(List<Hinh> ds, double x0, double y0, double x1, double y1, bool epBuoc = false)
@@ -137,6 +172,7 @@ namespace NhaXuong.Drawing.BanVe.KetCau
             double xm = h.ViTriTen?.X ?? h.X - h.LeTrai + h.RongHinh / 2, yb = h.ViTriTen?.Y ?? h.Y - h.LeDuoi - 2;
             double co = 3.5;
             double w = DoDacChu.ChieuRong(h.Ten, co, dam: true);
+            DoTran(h, xm, yb, w);
             _g.TenHinh(h.Ten, "TỶ LỆ 1:" + h.TyLe, xm, yb, co, 2.5, lop: "KC-CHU");
             var hop = new Hop(xm - w / 2, yb - ToGiay.CaoTenHinh(co, 2.5), xm + w / 2, yb + 1);
             _daDat.Add(new Hop(hop.XMin * _s, hop.YMin * _s, hop.XMax * _s, hop.YMax * _s));
@@ -199,6 +235,7 @@ namespace NhaXuong.Drawing.BanVe.KetCau
             if (_gc.Count == 0) return;
             double co = _theoO ? 2.5 : 2.0, dong = co * DoDacChu.BuocDong * _s;
             var dongs = _gc.Select(g => ToGiay.NgatGon(g.Nd, rongChu, co)).ToList();
+            dong *= DuongDanGhiChu.HeSoDong(dongs.Sum(d => d.Count), dongs.Count, dong, M(0, vMax).Y - M(0, vMin).Y + 6 * _s);
             double xChu = M(uCot, 0).X;
             var xep = DuongDanGhiChu.Xep(_gc.Select((g, i) => new DuongDanGhiChu.Muc { Dich = new[] { M(g.U, g.V) }, SoDong = dongs[i].Count }).ToList(),
                 xChu, M(0, vMin).Y, M(0, vMax).Y + 6 * _s, dong, _s, _daDat);

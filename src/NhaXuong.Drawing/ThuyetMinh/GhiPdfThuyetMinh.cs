@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
+using NhaXuong.Core.SongNgu;
 using NhaXuong.Core.ThuyetMinh;
 using NhaXuong.Drawing.BoGhi;
 using NhaXuong.Drawing.CauHinh;
@@ -17,6 +18,9 @@ namespace NhaXuong.Drawing.ThuyetMinh
         private const double Mm = 72.0 / 25.4;
         private const double Trai = 30 * Mm, Phai = 15 * Mm, Tren = 18 * Mm, Duoi = 20 * Mm;
         private static readonly double RongA4 = 210 * Mm, CaoA4 = 297 * Mm;
+
+        /// <summary>Một dòng đã ngắt; dòng dịch vẽ bằng phông, màu riêng.</summary>
+        private readonly record struct DongChu(string S, bool Dich);
 
         private sealed class BoVe
         {
@@ -46,8 +50,32 @@ namespace NhaXuong.Drawing.ThuyetMinh
 
             public void Can(double h) { if (Y + h > CaoA4 - Duoi) TrangMoi(); }
 
+            private readonly NgonNguDich _n = NgonNgu.DangDung;
+            private static readonly XBrush CoDich = new XSolidBrush(XColor.FromArgb(0x1F, 0x4E, 0x9E));
+
+            /// <summary>Phông chữ dịch ứng với cỡ của phông chữ Việt.</summary>
+            private XFont FDich(XFont f)
+            {
+                double pt = Math.Round(f.Size * 0.92, 2); string k = "D" + pt;
+                if (!_f.TryGetValue(k, out var d)) _f[k] = d = new XFont(BoCuc.ChuDich.KieuChu(_n), pt, XFontStyleEx.Regular, new XPdfFontOptions(PdfFontEncoding.Unicode));
+                return d;
+            }
+
+            public double Rong1(DongChu d, XFont f) => G.MeasureString(d.S, d.Dich ? FDich(f) : f).Width;
+            public void Ve(DongChu d, XFont f, XBrush co, double x, double y) => G.DrawString(d.S, d.Dich ? FDich(f) : f, d.Dich ? CoDich : co, new XPoint(x, y));
+
+            /// <summary>Chia chữ thành các dòng vừa bề rộng w; đang xuất song ngữ thì các dòng dịch nối tiếp ngay sau.</summary>
+            public List<DongChu> Dong(string chu, XFont f, double w)
+            {
+                var kq = DongViet(chu, f, w).Select(s => new DongChu(s, false)).ToList();
+                if (TuDienDich.MacDinh.Dich(chu, _n) is { } d) kq.AddRange(DongDich(d, f, w));
+                return kq;
+            }
+
+            public IEnumerable<DongChu> DongDich(string dich, XFont f, double w) => BoCuc.ChuDich.NgatDong(dich, w, x => G.MeasureString(x, FDich(f)).Width).Select(s => new DongChu(s, true));
+
             /// <summary>Chia chữ thành các dòng vừa bề rộng w.</summary>
-            public List<string> Dong(string chu, XFont f, double w)
+            private List<string> DongViet(string chu, XFont f, double w)
             {
                 var kq = new List<string>();
                 foreach (var doan in (chu ?? "").Split('\n'))
@@ -75,14 +103,16 @@ namespace NhaXuong.Drawing.ThuyetMinh
                 return kq;
             }
 
-            public void Chu(string chu, XFont f, double x, double w, XBrush? co = null, double cachDong = 1.25, bool giua = false)
+            public void Chu(string chu, XFont f, double x, double w, XBrush? co = null, double cachDong = 1.25, bool giua = false) => Chu(Dong(chu, f, w), f, x, w, co, cachDong, giua);
+
+            public void Chu(IEnumerable<DongChu> dong, XFont f, double x, double w, XBrush? co = null, double cachDong = 1.25, bool giua = false)
             {
                 double h = f.Size * cachDong;
-                foreach (var d in Dong(chu, f, w))
+                foreach (var d in dong)
                 {
                     Can(h);
-                    double dx = giua ? (w - G.MeasureString(d, f).Width) / 2 : 0;
-                    G.DrawString(d, f, co ?? XBrushes.Black, new XPoint(x + dx, Y + f.Size));
+                    double dx = giua ? (w - Rong1(d, f)) / 2 : 0;
+                    Ve(d, f, co ?? XBrushes.Black, x + dx, Y + f.Size);
                     Y += h;
                 }
             }
@@ -92,7 +122,9 @@ namespace NhaXuong.Drawing.ThuyetMinh
         /// Có mục lục thì dựng hai lượt: lượt 1 ghi nhận trang của mục, lượt 2 in mục lục với số trang đúng (cùng số dòng nên không xê dịch).</summary>
         public static List<int> Ghi(TaiLieu t, string duongDan, ChuanBanVe? chuan = null)
         {
-            FontNhaXuong.DangKy(chuan ?? ChuanBanVe.MacDinh());
+            chuan ??= ChuanBanVe.MacDinh();
+            chuan.ThemDich(NgonNgu.DangDung);
+            FontNhaXuong.DangKy(chuan);
             var mucMl = t.MucTrongMucLuc();
             var trang = Enumerable.Repeat(0, mucMl.Count).ToList();
             BoVe b = Dung(t, mucMl, trang, out var ghiNhan);
@@ -200,9 +232,10 @@ namespace NhaXuong.Drawing.ThuyetMinh
             foreach (var (nhan, gt) in t.Bia!)
             {
                 double y0 = b.Y;
-                b.G.DrawString(nhan, fN, XBrushes.Black, new XPoint(Trai + 10 * Mm, b.Y + fN.Size));
+                b.Chu(nhan, fN, Trai + 10 * Mm, wN - 2 * Mm);
+                double y1 = b.Y; b.Y = y0;
                 b.Chu(gt, fG, Trai + 10 * Mm + wN, b.Rong - 20 * Mm - wN);
-                b.Y = Math.Max(b.Y, y0 + fN.Size * 1.25) + 3;
+                b.Y = Math.Max(b.Y, y1) + 3;
             }
             b.Y += 10 * Mm;
             if (!string.IsNullOrEmpty(t.CanhBaoDau)) KhungCanhBao(b, t.CanhBaoDau);
@@ -212,10 +245,10 @@ namespace NhaXuong.Drawing.ThuyetMinh
                 for (int i = 0; i < t.KyDuyet.Count; i++)
                 {
                     var f = b.F(10, true);
-                    double x = Trai + i * w + (w - b.G.MeasureString(t.KyDuyet[i], f).Width) / 2;
-                    b.G.DrawString(t.KyDuyet[i], f, XBrushes.Black, new XPoint(x, y));
-                    var f2 = b.F(8.5, false, true); string kg = "(Ký, ghi rõ họ tên)";
-                    b.G.DrawString(kg, f2, XBrushes.Black, new XPoint(Trai + i * w + (w - b.G.MeasureString(kg, f2).Width) / 2, y + 12));
+                    double yk = y;
+                    void Giua(string s, XFont fk) { foreach (var d in b.Dong(s, fk, w)) { b.Ve(d, fk, XBrushes.Black, Trai + i * w + (w - b.Rong1(d, fk)) / 2, yk); yk += 12; } }
+                    Giua(t.KyDuyet[i], f);
+                    var f2 = b.F(8.5, false, true); Giua("(Ký, ghi rõ họ tên)", f2);
                 }
             }
             b.TrangMoi();
@@ -238,10 +271,10 @@ namespace NhaXuong.Drawing.ThuyetMinh
                 for (int j = 0; j < dong.Count; j++)
                 {
                     b.Can(h);
-                    b.G.DrawString(dong[j], f, XBrushes.Black, new XPoint(Trai + lui, b.Y + f.Size));
+                    b.Ve(dong[j], f, XBrushes.Black, Trai + lui, b.Y + f.Size);
                     if (j == dong.Count - 1)
                     {
-                        double x0 = Trai + lui + b.G.MeasureString(dong[j], f).Width + 2, x1 = RongA4 - Phai - b.G.MeasureString(so, f).Width - 2;
+                        double x0 = Trai + lui + b.Rong1(dong[j], f) + 2, x1 = RongA4 - Phai - b.G.MeasureString(so, f).Width - 2;
                         var fd = b.F(10);
                         for (double x = x0; x < x1 - 3; x += 3) b.G.DrawString(".", fd, XBrushes.Gray, new XPoint(x, b.Y + f.Size));
                         b.G.DrawString(so, f, XBrushes.Black, new XPoint(RongA4 - Phai - b.G.MeasureString(so, f).Width, b.Y + f.Size));
@@ -263,7 +296,7 @@ namespace NhaXuong.Drawing.ThuyetMinh
             double y = b.Y + pad;
             foreach (var d in dong)
             {
-                b.G.DrawString(d, f, new XSolidBrush(XColor.FromArgb(192, 0, 0)), new XPoint(Trai + pad, y + f.Size));
+                b.Ve(d, f, new XSolidBrush(XColor.FromArgb(192, 0, 0)), Trai + pad, y + f.Size);
                 y += f.Size * 1.25;
             }
             b.Y += h + 5;
@@ -274,7 +307,9 @@ namespace NhaXuong.Drawing.ThuyetMinh
         {
             var h = k.Hinh!;
             var fTen = b.F(9, false, true);
-            b.Can(h.Cao * Mm + b.Dong(k.Chu, fTen, b.Rong).Count * fTen.Size * 1.25 + 6);
+            var ten = b.Dong(k.Chu, fTen, b.Rong);
+            if (TaiLieu.ChuGiaiHinh(h, NgonNgu.DangDung) is { } cg) ten.AddRange(b.DongDich(cg, fTen, b.Rong));
+            b.Can(h.Cao * Mm + ten.Count * fTen.Size * 1.25 + 6);
             double x0 = Trai + (b.Rong - h.Rong * Mm) / 2, y0 = b.Y + 2;
             XPoint P((double X, double Y) q) => new(x0 + q.X * Mm, y0 + q.Y * Mm);
             XColor Mau(int m) => XColor.FromArgb((m >> 16) & 255, (m >> 8) & 255, m & 255);
@@ -295,7 +330,7 @@ namespace NhaXuong.Drawing.ThuyetMinh
                 else if (but != null) b.G.DrawPolygon(but, d);
             }
             b.Y = y0 + h.Cao * Mm + 2;
-            b.Chu(k.Chu, fTen, Trai, b.Rong, giua: true);
+            b.Chu(ten, fTen, Trai, b.Rong, giua: true);
             b.Y += 5;
         }
 
@@ -309,10 +344,10 @@ namespace NhaXuong.Drawing.ThuyetMinh
             const double pad = 2.0;
             var pen = new XPen(XColors.Black, 0.5);
 
-            List<string>[] Tach(string[] o, XFont f) => Enumerable.Range(0, n).Select(i => b.Dong(i < o.Length ? o[i] ?? "" : "", f, w[i] - 2 * pad)).ToArray();
-            double Cao(List<string>[] c, XFont f) => c.Max(x => x.Count) * f.Size * 1.2 + 2 * pad;
+            List<DongChu>[] Tach(string[] o, XFont f) => Enumerable.Range(0, n).Select(i => b.Dong(i < o.Length ? o[i] ?? "" : "", f, w[i] - 2 * pad)).ToArray();
+            double Cao(List<DongChu>[] c, XFont f) => c.Max(x => x.Count) * f.Size * 1.2 + 2 * pad;
 
-            void VeHang(List<string>[] c, XFont f, double h, XBrush? nen)
+            void VeHang(List<DongChu>[] c, XFont f, double h, XBrush? nen)
             {
                 double x = Trai;
                 for (int i = 0; i < n; i++)
@@ -320,7 +355,7 @@ namespace NhaXuong.Drawing.ThuyetMinh
                     if (nen != null) b.G.DrawRectangle(nen, x, b.Y, w[i], h);
                     b.G.DrawRectangle(pen, x, b.Y, w[i], h);
                     double y = b.Y + pad;
-                    foreach (var d in c[i]) { b.G.DrawString(d, f, XBrushes.Black, new XPoint(x + pad, y + f.Size * 0.95)); y += f.Size * 1.2; }
+                    foreach (var d in c[i]) { b.Ve(d, f, XBrushes.Black, x + pad, y + f.Size * 0.95); y += f.Size * 1.2; }
                     x += w[i];
                 }
                 b.Y += h;

@@ -256,6 +256,7 @@ namespace NhaXuong.Drawing.BanVe
             if (_gc.Count == 0) return;
             double co = _c.Co(2.0), dong = co * DoDacChu.BuocDong * _s;
             var dongs = _gc.Select(g => ToGiay.NgatGon(g.Nd, rong ?? 24 * co, co)).ToList();
+            dong *= DuongDanGhiChu.HeSoDong(dongs.Sum(d => d.Count), dongs.Count, dong, M(0, vMax).Y - M(0, vMin).Y + 6 * _s);
             double xChu = M(uCot, 0).X;
             var xep = DuongDanGhiChu.Xep(_gc.Select((g, i) => new DuongDanGhiChu.Muc { Dich = new[] { M(g.U, g.V) }, SoDong = dongs[i].Count }).ToList(),
                 xChu, M(0, vMin).Y, M(0, vMax).Y + 6 * _s, dong, _s, _daDat);

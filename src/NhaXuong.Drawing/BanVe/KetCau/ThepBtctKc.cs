@@ -244,20 +244,24 @@ namespace NhaXuong.Drawing.BanVe.KetCau
         public const string TenBanVe = "BẢNG THỐNG KÊ THÉP HÌNH – CỐT THÉP";
         public const string TenThepHinh = "BẢNG THỐNG KÊ THÉP HÌNH", TenCotThep = "BẢNG THỐNG KÊ CỐT THÉP";
         /// <summary>Số dòng cốt thép tối đa còn xếp chung một tờ với thép hình; nhiều hơn thì tách tờ, mỗi tờ cốt thép chứa <see cref="CotThepMoiTo"/> dòng.</summary>
-        private const int CotThepChungTo = 66, CotThepMoiTo = 90;
+        private static int CotThepChungTo => Core.SongNgu.NgonNgu.DangDung == Core.SongNgu.NgonNguDich.Khong ? 66 : 24;
+        private static int CotThepMoiTo => Hang(90);
+        /// <summary>Song ngữ: mỗi hàng bảng hai dòng chữ, cao gần gấp đôi, nên mỗi tờ chứa ít hàng hơn.</summary>
+        private static int Hang(int soHang) => Core.SongNgu.NgonNgu.DangDung == Core.SongNgu.NgonNguDich.Khong ? soHang : soHang * 8 / 15;
         /// <summary>0: mọi bảng trên một tờ; 1: thép hình và bu lông; 2 trở đi: phần thứ (n − 1) của cốt thép.</summary>
         private readonly int _phan;
         public ThongKeKc(MoHinhDaDung m, ChuanBanVe c, TuyChonMatBang? tc, int phan = 0) : base(m, c, tc) { _phan = phan; }
         protected override string TieuDeTo => _phan == 0 ? TenBanVe : _phan == 1 ? TenThepHinh : TenCotThep;
         /// <summary>Các phần cần lập: nhà lớn nhiều tầng tách bảng ra nhiều tờ thay vì tràn khung.</summary>
         public static IEnumerable<int> CacPhan(MoHinhKetCau kc) =>
-            kc.ThongKeCotThep.Count <= CotThepChungTo ? new[] { 0 } : Enumerable.Range(1, 1 + (kc.ThongKeCotThep.Count + CotThepMoiTo) / CotThepMoiTo);
-        protected override int SoMuc => 2;
-        private const int DongToiDa = 34;
+            kc.ThongKeCotThep.Count <= CotThepChungTo && (Core.SongNgu.NgonNgu.DangDung == Core.SongNgu.NgonNguDich.Khong || kc.ThongKeCotThep.Count + kc.ThongKeThepHinh.Count <= 40) ? new[] { 0 } : Enumerable.Range(1, 1 + (kc.ThongKeCotThep.Count + CotThepMoiTo) / CotThepMoiTo);
+        // Song ngữ thử thêm vài cách chia cột bảng, lấy cách đầu tiên vừa tờ.
+        protected override int SoMuc => Core.SongNgu.NgonNgu.DangDung == Core.SongNgu.NgonNguDich.Khong ? 2 : 6;
+        private static int DongToiDa => Hang(34);
 
         protected override List<Hinh> TaoHinh(int muc)
         {
-            int dong = muc == 0 ? DongToiDa : 60;
+            int dong = muc == 0 ? DongToiDa : Core.SongNgu.NgonNgu.DangDung == Core.SongNgu.NgonNguDich.Khong ? 60 : 20 + 5 * muc;
             var ds = new List<Hinh>();
             if (_phan <= 1) ThemThepHinh(ds, dong);
             if (_phan != 1) ThemCotThep(ds, dong);

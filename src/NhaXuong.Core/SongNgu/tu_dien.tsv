@@ -1810,7 +1810,7 @@ số ngày làm việc	工作日数	Working days	작업일수
 số người	人数	Number of people	인원수
 số người lớn nhất cùng lúc	同时最多人数	Maximum number of people at one time	동시 최대 인원
 số trên mặt bậc là thứ tự bậc từ chân thang	踏面数字为自梯脚起的级序	Numbers on treads count steps from the stair foot	디딤판 숫자는 계단 하부부터의 순번
-số tờ	张数	No. of sheets	매수
+số tờ	张数	Sheet	매수
 số điện thoại	电话号码	Phone number	전화번호
 sức chịu tải cho phép một cọc theo ghi chú #	单桩允许承载力见说明 #	allowable capacity of one pile per note #	말뚝 1본 허용지지력은 비고 # 참조
 sức chịu tải nền lấy giá trị mặc định #	地基承载力取默认值 #	Soil bearing capacity taken at default value #	지내력은 기본값 # 적용
@@ -2567,3 +2567,42 @@ Dầm phụ # (sơ bộ – cập nhật sau khi tính kết cấu)	次梁 #（�
 Không dùng đặt hàng	不得用于订货	not for ordering	발주용으로 사용 금지
 Kiểm tra lại với nội lực chân cột của bộ giải	须按求解器的柱脚内力复核	to be rechecked with column base forces from the solver	해석기의 주각 내력으로 재검토
 Tải chân cột sơ bộ (diện chịu tải, cầu trục, gió) theo ket_cau.json → taiSoBo	初步柱脚荷载（受荷面积、吊车、风）	preliminary column base loads (tributary area, crane, wind)	예비 주각 하중(부담 면적, 크레인, 풍하중)
+Bảng thống kê cốt thép	钢筋统计表	Reinforcement schedule	철근 집계표
+Nóc gió	通风天窗	Ridge ventilator	환기 모니터
+Nóc gió họng rộng #	通风天窗喉口宽 #	Ridge ventilator, throat width #	환기 모니터, 개구 폭 #
+Họng rộng #	喉口宽 #	throat width #	개구 폭 #
+Mái nóc rộng #	天窗顶盖宽 #	cap roof width #	상부 지붕 폭 #
+Cao hơn mái chính #	高出主屋面 #	# above main roof	주 지붕보다 # 높음
+Mái và diềm tôn so le	屋面板与挡雨板错开布置	roof and fascia sheeting staggered	지붕 및 처마 강판 엇갈림 배치
+Đỉnh nóc gió #	天窗顶 #	top of ridge ventilator #	환기 모니터 상단 #
+Đầu nóc gió cách trục đầu hồi #	天窗端部距山墙轴线 #	ventilator end # from gable grid line	환기 모니터 단부는 박공 축선에서 # 이격
+Trụ	立柱	post	기둥재
+Kèo nóc #	天窗斜梁 #	monitor rafter #	모니터 지붕보 #
+Đỉnh kèo nóc	天窗斜梁顶	monitor rafter apex	모니터 지붕보 정점
+Đỉnh kèo nóc gió	天窗斜梁屋脊节点	Ridge ventilator rafter apex	환기 모니터 지붕보 정점
+Đỉnh hàn góc quanh	顶端周圈角焊	fillet weld all round at top	상단 전둘레 필릿용접
+Đỉnh hàn góc quanh hf	顶端周圈角焊 hf	fillet weld all round at top hf	상단 전둘레 필릿용접 hf
+Đỉnh hàn góc quanh hf = #	顶端周圈角焊 hf = #	fillet weld all round at top hf = #	상단 전둘레 필릿용접 hf = #
+Đầu dầm phụ	次梁端部	secondary beam end	작은보 단부
+Đầu dầm	梁端	Beam end	보 단부
+Đầu nóc gió	天窗端部	Ridge ventilator end	환기 모니터 단부
+Đoạn treo nóc gió	天窗悬吊段	Ridge ventilator hanger	환기 모니터 행어
+Đoạn treo #	悬吊段 #	Hanger #	행어 #
+Đoạn treo	悬吊段	Hanger	행어
+Xà gồ nóc gió	天窗檩条	ventilator purlin	환기 모니터 중도리
+Xà gồ # đỡ tôn diềm	支承挡雨板的檩条 #	purlin # supporting fascia sheeting	처마 강판 지지 중도리 #
+Xem chi tiết #	见详图 #	see detail #	상세 # 참조
+Tổng # thanh	共 # 根	# members in total	총 #개
+Trong đó # khung đầu đứng trên dầm phụ (chi tiết #)	其中 #1 榀端部框架立于次梁上（详图 #2）	of which #1 end frames stand on secondary beams (detail #2)	그중 단부 프레임 #1개는 작은보 위에 설치(상세 #2)
+Treo thẳng đứng	竖直悬吊	hung vertically	수직으로 매달림
+Ngoài công trường bắt bu lông chân trụ và đỉnh kèo nóc	现场用螺栓连接立柱脚和天窗斜梁顶	post bases and monitor rafter apex bolted on site	현장에서 기둥재 하부와 모니터 지붕보 정점을 볼트 체결
+Đối đầu cánh trụ	与立柱翼缘对接	butt welded to post flange	기둥재 플랜지와 맞댐
+Nách h = # dài # (người dùng nhập (ketCau.keo h = #))	加腋 h = #1 长 #2（用户输入，斜梁 h = #3）	haunch h = #1 length #2 (user input, rafter h = #3)	헌치 h = #1 길이 #2(사용자 입력, 지붕보 h = #3)
+Dầm phụ # (ketCau.sanXuong người dùng nhập)	次梁 #（用户输入）	secondary beam # (user input)	작은보 #(사용자 입력)
+Kèo thép tổ hợp # (người dùng nhập (ketCau.keo h = #))	焊接组合钢斜梁 #1（用户输入，h = #2）	Built-up steel rafter #1 (user input, h = #2)	조립 철골 지붕보 #1(사용자 입력, h = #2)
+Kèo: # (người dùng nhập (ketCau.keo h = #))	斜梁：#1（用户输入，h = #2）	Rafter: #1 (user input, h = #2)	지붕보: #1(사용자 입력, h = #2)
+Cột thép (người dùng nhập ketCau.cot…)	钢柱（用户输入）	Steel columns (user input)	철골 기둥(사용자 입력)
+Tiếp theo	续	continued	계속
+Thống kê cửa (tiếp theo)	门窗表（续）	Door and window schedule (continued)	창호 일람표(계속)
+Cửa (tiếp theo)	门窗（续）	Doors and windows (continued)	창호(계속)
+Cột liên kết: C là liên kết cứng, K là liên kết khớp.	“连接”列：C 表示刚接，K 表示铰接。	Connection column: C = rigid connection, K = pinned connection.	연결 열: C는 강접합, K는 핀접합입니다.

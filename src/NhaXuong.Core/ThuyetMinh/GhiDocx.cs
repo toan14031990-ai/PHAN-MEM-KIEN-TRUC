@@ -5,6 +5,7 @@ using System.IO.Compression;
 using System.Linq;
 using System.Security;
 using System.Text;
+using NhaXuong.Core.SongNgu;
 
 namespace NhaXuong.Core.ThuyetMinh
 {
@@ -14,7 +15,28 @@ namespace NhaXuong.Core.ThuyetMinh
     {
         private static string X(string s) => SecurityElement.Escape(s ?? "") ?? "";
 
-        private static string Run(string chu, bool dam = false, bool nghieng = false, int coChu = 0, string? mau = null)
+        /// <summary>Dòng dịch của <paramref name="chu"/> khi đang xuất song ngữ; null khi không có.</summary>
+        private static string? Dich(string chu) => TuDienDich.MacDinh.Dich(chu, NgonNgu.DangDung);
+
+        /// <summary>Chữ dịch: màu riêng, nhỏ hơn chữ Việt một chút, phông của thứ tiếng đó.</summary>
+        private static string RunDich(string dich, bool dam = false, int coChu = 0)
+        {
+            var n = NgonNgu.DangDung;
+            int co = (int)Math.Round((coChu > 0 ? coChu : 24) * 0.9);
+            string phong = n == NgonNguDich.Anh ? "" : $"<w:rFonts w:eastAsia=\"{NgonNgu.PhongChu(n)}\" w:hint=\"eastAsia\"/>";
+            string ma = n switch { NgonNguDich.Trung => "zh-CN", NgonNguDich.Han => "ko-KR", _ => "en-US" };
+            string rpr = $"<w:rPr>{phong}{(dam ? "<w:b/>" : "")}<w:color w:val=\"{MauDich}\"/><w:sz w:val=\"{co}\"/><w:szCs w:val=\"{co}\"/><w:lang {(n == NgonNguDich.Anh ? "w:val" : "w:eastAsia")}=\"{ma}\"/></w:rPr>";
+            return string.Join("<w:r><w:br/></w:r>", dich.Split('\n').Select(d => $"<w:r>{rpr}<w:t xml:space=\"preserve\">{X(d)}</w:t></w:r>"));
+        }
+
+        /// <summary>Màu chữ dịch trong Word và PDF.</summary>
+        public const string MauDich = "1F4E9E";
+
+        /// <summary>Chữ Việt, kèm dòng dịch xuống dòng ngay dưới khi đang xuất song ngữ.</summary>
+        private static string Run(string chu, bool dam = false, bool nghieng = false, int coChu = 0, string? mau = null) =>
+            RunViet(chu, dam, nghieng, coChu, mau) + (Dich(chu) is { } d ? "<w:r><w:br/></w:r>" + RunDich(d, dam, coChu) : "");
+
+        private static string RunViet(string chu, bool dam = false, bool nghieng = false, int coChu = 0, string? mau = null)
         {
             var rpr = new StringBuilder();
             if (dam) rpr.Append("<w:b/>");
@@ -105,7 +127,10 @@ namespace NhaXuong.Core.ThuyetMinh
                 b.Append(Para(Run(t.TieuDe, true, false, 40), "Title", "center", 0, 160));
                 if (!string.IsNullOrEmpty(t.PhuDe)) b.Append(Para(Run(t.PhuDe, false, true, 26), canh: "center", truoc: 0, sau: 900));
                 foreach (var (nhan, gt) in t.Bia)
-                    b.Append($"<w:p><w:pPr><w:tabs><w:tab w:val=\"left\" w:pos=\"3402\"/></w:tabs><w:spacing w:before=\"60\" w:after=\"60\"/><w:ind w:left=\"567\"/></w:pPr>{Run(nhan, false, false, 24)}<w:r><w:tab/></w:r>{Run(gt, true, false, 24)}</w:p>");
+                {
+                    b.Append($"<w:p><w:pPr><w:tabs><w:tab w:val=\"left\" w:pos=\"3402\"/></w:tabs><w:spacing w:before=\"60\" w:after=\"60\"/><w:ind w:left=\"567\"/></w:pPr>{RunViet(nhan, false, false, 24)}<w:r><w:tab/></w:r>{RunViet(gt, true, false, 24)}" +
+                        ((Dich(nhan) ?? Dich(gt)) != null ? $"<w:r><w:br/></w:r>{RunDich(Dich(nhan) ?? "", false, 24)}<w:r><w:tab/></w:r>{RunDich(Dich(gt) ?? "", true, 24)}" : "") + "</w:p>");
+                }
                 if (!string.IsNullOrEmpty(t.CanhBaoDau)) b.Append(Para(Run(t.CanhBaoDau, true, false, 22, "C00000"), canh: "center", truoc: 900, sau: 600, nen: "FFF2CC", vien: true));
                 if (t.KyDuyet.Count > 0)
                 {
@@ -141,7 +166,7 @@ namespace NhaXuong.Core.ThuyetMinh
                             string so = trangMucLuc != null && i < trangMucLuc.Count && trangMucLuc[i] > 0 ? trangMucLuc[i].ToString(System.Globalization.CultureInfo.InvariantCulture) : "";
                             string cuoi = i == mucMl.Count - 1 ? "<w:r><w:fldChar w:fldCharType=\"end\"/></w:r>" : "";
                             int lui = (m.CapDo - 1) * 400;
-                            b.Append($"<w:p><w:pPr><w:tabs><w:tab w:val=\"right\" w:leader=\"dot\" w:pos=\"{RongTrang}\"/></w:tabs><w:spacing w:before=\"{(m.CapDo <= 1 ? 120 : 0)}\" w:after=\"40\"/>{(lui > 0 ? $"<w:ind w:left=\"{lui}\"/>" : "")}</w:pPr>{dau}{Run(m.Chu, m.CapDo <= 1)}<w:r><w:tab/></w:r>{Run(so, m.CapDo <= 1)}{cuoi}</w:p>");
+                            b.Append($"<w:p><w:pPr><w:tabs><w:tab w:val=\"right\" w:leader=\"dot\" w:pos=\"{RongTrang}\"/></w:tabs><w:spacing w:before=\"{(m.CapDo <= 1 ? 120 : 0)}\" w:after=\"40\"/>{(lui > 0 ? $"<w:ind w:left=\"{lui}\"/>" : "")}</w:pPr>{dau}{RunViet(m.Chu, m.CapDo <= 1)}{(Dich(m.Chu) is { } dm ? RunViet(" / ") + RunDich(dm) : "")}<w:r><w:tab/></w:r>{RunViet(so, m.CapDo <= 1)}{cuoi}</w:p>");
                         }
                         b.Append(NgatTrangXml);
                         break;
@@ -151,7 +176,7 @@ namespace NhaXuong.Core.ThuyetMinh
                         b.Append(Para(Run(k.Chu), "Heading" + c));
                         break;
                     case LoaiKhoi.Doan:
-                        b.Append(k.CapDo == 9 ? Para(Run(k.Chu, true, false, 22), truoc: 120, sau: 60, giuSau: true) : Para(Run(k.Chu), canh: "both"));
+                        b.Append(k.CapDo == 9 ? Para(Run(k.Chu, true, false, 22), truoc: 120, sau: 60, giuSau: true) : Para(RunViet(k.Chu), canh: "both", sau: Dich(k.Chu) != null ? 0 : -1) + (Dich(k.Chu) is { } dd ? Para(RunDich(dd), canh: "both") : ""));
                         break;
                     case LoaiKhoi.CongThuc:
                         b.Append(Para(Run(k.Chu, false, false, 22), "CongThuc", thutLe: 567));
@@ -169,7 +194,7 @@ namespace NhaXuong.Core.ThuyetMinh
                         break;
                     case LoaiKhoi.Hinh:
                         b.Append(Para(Hinh(++soHinh, k), canh: "center", truoc: 80, sau: 20, giuSau: true));
-                        b.Append(Para(Run(k.Chu, false, true, 20), canh: "center", truoc: 0, sau: 140));
+                        b.Append(Para(Run(k.Chu, false, true, 20) + (TaiLieu.ChuGiaiHinh(k.Hinh!, NgonNgu.DangDung) is { } cg ? "<w:r><w:br/></w:r>" + RunDich(cg, false, 18) : ""), canh: "center", truoc: 0, sau: 140));
                         break;
                 }
             }

@@ -30,6 +30,8 @@ namespace NhaXuong.UngDung
         /// <summary>Trình tự, tổ đội đã sửa. Trống: tien_do.json có sẵn.</summary>
         public CauHinhTienDo? CauHinhTienDo { get; set; }
         public ChuanBanVe? Chuan { get; set; }
+        /// <summary>Song ngữ: thứ tiếng ghi kèm dưới chữ Việt.</summary>
+        public Core.SongNgu.NgonNguDich SongNgu { get; set; }
     }
 
     public sealed class KetQuaThuyetMinh
@@ -115,9 +117,13 @@ namespace NhaXuong.UngDung
                 File.WriteAllText(mh + ".json", tkc.JsonDaThietKe);
                 kq.Tep.Add(mh + ".e2k"); kq.Tep.Add(mh + ".json");
             }
+            using var songNgu = Core.SongNgu.NgonNgu.Dung(tc.SongNgu);
             foreach (var p in tc.Phan.Distinct())
             {
                 var t = kq.TaiLieu[p];
+                var thieu = t.MoiChu().SelectMany(s => Core.SongNgu.TuDienDich.MacDinh.ConThieu(s, tc.SongNgu)).Distinct().ToList();
+                if (tc.SongNgu != Core.SongNgu.NgonNguDich.Khong && thieu.Count > 0)
+                    kq.CanhBao.Add($"Song ngữ: {thieu.Count} câu chưa có trong từ điển, chỉ ghi tiếng Việt, vd \"{string.Join("\", \"", thieu.Take(3))}\". Thêm vào tệp {Core.SongNgu.TuDienDich.TenTepRieng}."); 
                 string ten = goc + TmChung.DuoiTep(p), pdf = ten + ".pdf";
                 // Số trang của mục lục Word lấy từ lần dựng PDF, kể cả khi người dùng chỉ lấy Word.
                 string pdfGhi = tc.Pdf ? pdf : Path.Combine(Path.GetTempPath(), "nhaxuong_tm_" + Guid.NewGuid().ToString("N") + ".pdf");

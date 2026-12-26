@@ -43,6 +43,30 @@ namespace NhaXuong.Core.ThuyetMinh
         /// <summary>Mục lục: liệt kê các mục cấp ≤ <paramref name="capToiDa"/> kèm số trang (PDF tính đúng; Word cập nhật khi mở).</summary>
         public TaiLieu MucLuc(string tieuDe = "MỤC LỤC", int capToiDa = 2) { Khoi.Add(new KhoiTaiLieu { Loai = LoaiKhoi.MucLuc, Chu = tieuDe, CapDo = capToiDa }); return this; }
 
+        /// <summary>Mọi câu chữ của tài liệu (kể cả bảng, chữ trong hình), để soát từ điển khi xuất song ngữ.</summary>
+        public IEnumerable<string> MoiChu()
+        {
+            yield return TieuDe; yield return PhuDe; yield return CanhBaoDau; yield return ChanTrang;
+            if (Bia != null) foreach (var (nhan, gt) in Bia) { yield return nhan; yield return gt; }
+            foreach (var k in KyDuyet) yield return k;
+            foreach (var k in Khoi)
+            {
+                yield return k.Chu;
+                foreach (var c in k.Cot) yield return c;
+                foreach (var h in k.Hang) foreach (var o in h) yield return o;
+                if (k.Hinh != null) foreach (var p in k.Hinh.PhanTu) if (p.Chu != null) yield return p.Chu;
+            }
+        }
+
+        /// <summary>Song ngữ: dịch các chữ ghi trong hình thành một dòng chú giải để đặt dưới tên hình (trong hình không còn chỗ); null khi không có gì để dịch.</summary>
+        public static string? ChuGiaiHinh(HinhVe hinh, SongNgu.NgonNguDich n)
+        {
+            var ds = new List<string>();
+            foreach (var p in hinh.PhanTu)
+                if (SongNgu.TuDienDich.MacDinh.Dich(p.Chu, n) is { } d && $"{p.Chu!.Trim()} = {d}" is var s && !ds.Contains(s)) ds.Add(s);
+            return ds.Count == 0 ? null : string.Join("; ", ds);
+        }
+
         /// <summary>Các mục được liệt kê trong mục lục (theo thứ tự), cấp ≤ cấp của khối mục lục đầu tiên.</summary>
         public List<KhoiTaiLieu> MucTrongMucLuc()
         {

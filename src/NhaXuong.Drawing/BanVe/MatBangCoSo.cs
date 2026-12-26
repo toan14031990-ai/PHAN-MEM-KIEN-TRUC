@@ -215,6 +215,10 @@ namespace NhaXuong.Drawing.BanVe
             VeNoiDung();
             VeTieuDe(gx + wNha / 2, gy - Chan(Phia.Duoi, _s) - 3);
             double x = KhoiGiay.XMax + KhoangHo, y = oy + H;
+            // Song ngữ, hình tách tờ: bảng cao thêm có thể xuống ngang đầu trục lệch ra ngoài, dời bảng qua khỏi đầu trục.
+            if (canTach && Core.SongNgu.NgonNgu.DangDung != Core.SongNgu.NgonNguDich.Khong && bangs.Count > 0)
+                foreach (var ck in _to.ThucThe.OfType<ChenKhoi>().Where(k => k.ThuocTinh != null))
+                    x = Math.Max(x, (ck.ViTri.X - _to.GocGiay.X) / _s + _c.DauTruc.BanKinh * _c.HeSoGiay * ck.TyLe / _s + 3);
             if (bangDuoi) { x = ox; y = oy + H - KichThuocKhoi(_s).H - KhoangHo + 4; }
             foreach (var b in bangs)
             {
