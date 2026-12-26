@@ -1,9 +1,17 @@
 # TIẾN ĐỘ
 
+## Lưới trục nét đứt, bản in có màu (26/12/2026)
+
+- Lưới trục và nét khuất đứt rõ ở tab Model, trên layout và trong khung xem trước: mỗi đối tượng mang tỷ lệ nét của hình chứa nó, không phụ thuộc LTSCALE (`IBeMatVe.TyLeNet`); layout đặt PSLTSCALE = 0. Bản vẽ cũ có layer lưới trục nét liền thì giữ layer, gán kiểu nét cho đối tượng.
+- PDF và layout in màu theo layer, màu nhạt đậm lại cho rõ trên giấy trắng. Một bảng màu `MauNenTrang` dùng cho PDF, khung xem trước và bảng nét in `NX-MAU.ctb` (plugin tự chép vào thư mục Plot Styles).
+- Đen trắng để nộp hồ sơ: ô "In đen trắng" trên hộp thoại, `--den-trang` trên dòng lệnh.
+- Chưa thử trên AutoCAD thật: PSLTSCALE từng layout, chép `NX-MAU.ctb`, in ra PDF. Tệp NHAXUONG_DWG: layout đúng, tab Model lấy theo tỷ lệ chú thích 1:100.
+
 ## Tự quay video thi công (26/12/2026)
 
 - Nút **Video thi công…** và lệnh `nhaxuong video`: từ phương án đang nhập và tiến độ, tự dựng cảnh thi công có máy móc, cẩu, dàn giáo, thợ, quay trong Chrome rồi lưu MP4.
 - Trên hình có ngày tháng, số ngày còn lại đếm lùi, thời tiết nắng mưa (minh hoạ, tiến độ chưa tính ngày mưa). Cửa sổ theo dõi trong phần mềm hiện đã quay bao lâu, còn khoảng bao lâu.
+- Có công trình lân cận tượng trưng quanh khu đất, tắt được; mô hình xuất SketchUp chưa có.
 - Chrome dựng hình bằng three.js, mã hoá bằng bộ mã hoá có sẵn (H.264, máy không có thì VP9), gửi tệp về phần mềm qua 127.0.0.1. Không cài thêm gì.
 - Đã xem ảnh từng đoạn của 7 nhà mẫu (thép và bê tông, 1 tới 3 tầng, có và không có cọc, có văn phòng) và quay trọn một tệp trên máy chủ thử (không có card màn hình).
 - Chưa chạy trên Windows và card màn hình thật; chưa đo thời gian quay ở đó.
@@ -117,6 +125,7 @@
 - **Kéo cửa đi thường và thang bộ trên mặt bằng ở khung xem**: cửa đi vào giữa gian khi thả gần giữa, tránh cột, cửa đi khác, buồng thang; buồng thang chuyển sang gian khác ở hai mặt dọc nhà, cửa và cửa sổ của thang theo ở mọi tầng. Gian có cửa cuốn hoặc thang khác thì báo và giữ chỗ cũ. Hai thang gần hơn mức QCVN 06:2022 (3.2.8) hoặc vượt khoảng cách thoát nạn thì cảnh báo. Cửa sổ không kéo, tự bố trí lại. Phương án ghi ở `kienTruc.doiCuaDi`, `kienTruc.doiBuongThang`; nút "Trả về chỗ cũ" xoá mọi chỗ đã kéo. Thang trong khối văn phòng và cửa trong nhà chưa kéo được.
 - **Chọn kiểu cửa đi**: số cánh (1, 2), vật liệu (nhôm kính, kính cường lực, thép, thép chống cháy, gỗ, nhựa lõi thép), chiều mở và bên bản lề. Chọn cho cả nhà ở trang nhập, hoặc bấm vào từng cửa trên mặt bằng xem trước. Mặt bằng, mặt đứng, mặt cắt, thống kê cửa, dự toán, IFC, SketchUp theo cùng một mô hình; Revit mới ghi tham số chiều mở, chưa lật cánh. Cửa buồng thang giữ thép chống cháy; cửa thoát hiểm mở vào trong thì có cảnh báo QCVN 06. Giá cửa gỗ là giá mẫu ước định, cần thay bằng báo giá. Chưa thử trong AutoCAD và Revit thật.
 - **Nút "Chọn kiểu cửa" ở khung xem trước**: khoanh cam mọi cửa đi đổi được trên mặt bằng, kể cả mặt bằng khối văn phòng; bấm vào cửa để chọn kiểu. Mã cửa và khung EI trên khổ A3 không còn đè nhau khi đổi kiểu.
+- **Đổi kích thước từng cửa trên khung xem**: bấm vào cửa đi hoặc cửa cuốn, chọn "Đổi kích thước…", gõ rộng, cao. Vướng cột, vách, cửa bên cạnh thì báo cỡ lớn nhất còn lọt và giữ cửa như cũ. Cửa sổ và cửa kính lối vào chưa chỉnh riêng từng cái được.
 - **Kiểu dáng trắng** cho mọi hộp thoại: nền xám rất nhạt, khung trắng bo góc viền mảnh, nút chính xanh lá đậm, thẻ chọn nền xanh nhạt, chữ Segoe UI. Màu và phông khai ở một chỗ: `src/NhaXuong.GiaoDien/KieuDang.cs`. Các ô, cách bố trí giữ nguyên.
 - **Sửa sau khi thử trong AutoCAD 2023**: bảng chọn cắt ngang / cắt dọc và bảng chọn của ký hiệu mặt cắt nằm ngay trong hộp thoại (menu dạng cửa sổ riêng không hiện khi chạy trong AutoCAD). Kéo cửa đi vào chỗ cửa sổ thì cửa sổ tầng 1 nép sang bên, hẹp quá thì thu lại (không dưới 1200), tầng trên giữ giữa ô; không còn chỗ mới bớt và có báo.
 - **Thêm mặt cắt**: nút Thêm mặt cắt ở khung xem, chọn cắt ngang hoặc dọc rồi bấm chỗ cắt trên mặt bằng; kéo ký hiệu để dời (cả A-A, B-B), bấm ký hiệu để xem riêng, đổi hướng nhìn, xoá. Lưu ở `kienTruc.matCat` theo trục đầu gian; đường cắt né cột, cách mặt cắt cùng phương ít nhất 2 m. Mặt cắt thêm có trên tờ tổng hợp, mặt bằng, mặt bằng mái và tờ riêng khi xuất. Chỉ cắt thẳng song song trục nhà, chưa có cắt gấp khúc.

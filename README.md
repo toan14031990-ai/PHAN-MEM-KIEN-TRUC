@@ -78,6 +78,7 @@ Kết quả: `KT.pdf` (bìa, danh mục, ghi chú chung, rồi từng tờ bản
 | `--kho A1` | Khổ tờ (A0…A3); mặc định theo `ho_so.json` |
 | `--dxf <đường dẫn>` | Thư mục DXF theo tờ (mặc định `<ten>_DXF/`), hoặc tên tệp khi gộp |
 | `--dxf-gop` | Một tệp DXF nhiều layout thay vì mỗi tờ một tệp |
+| `--den-trang` | PDF và layout in đen trắng để nộp hồ sơ; mặc định in màu theo layer, màu nhạt được đậm lại cho rõ trên giấy trắng |
 | `--ho-so <tep.json>` | Cấu hình bộ hồ sơ: tiền tố số tờ (KT), số bắt đầu, giai đoạn, nhóm hình xếp chung tờ, bìa, ghi chú chung, vật liệu thêm (mẫu: `src/NhaXuong.Drawing/CauHinh/ho_so.json`) |
 | `--png <thư mục>` | Render từng trang PDF ra PNG để soát bố cục (`tools/pdf_png.py`) |
 | `--chuan-ban-ve`, `--thu-vien-cua`, `--quy-tac…`, `--ngay` | Như lệnh `ve`. Mẫu khung tên công ty: `khungTen.mau` trong `chuan_ban_ve.json` |
@@ -653,7 +654,7 @@ Trình tự, gối đầu, tổ đội, máy đi kèm, ngày nghỉ nằm ở `t
 ### Video trình tự thi công (MP4)
 
 ```bash
-nhaxuong video <tep.json> --xuat <ten.mp4> [--giay 60] [--khong-chu] [--khong-mua] [--khong-canh-quan] [--co 1080|1440|2160]
+nhaxuong video <tep.json> --xuat <ten.mp4> [--giay 60] [--khong-chu] [--khong-mua] [--khong-lan-can] [--khong-canh-quan] [--co 1080|1440|2160]
 ```
 
 Nút **Video thi công…** trên hộp thoại dùng cùng hàm. Phần mềm tự dựng cảnh từ mô hình 3D của phương án, mở một trang trong Google Chrome để quay từng khung hình
@@ -663,6 +664,8 @@ rồi lưu thẳng ra tệp MP4 (1920×1080, 30 hình/giây). Không cần Sketc
   cửa kính, sân và hàng rào. Máy móc, số máy, đường chạy và góc quay tự đặt theo kích thước nhà.
 * Trên hình có ngày tháng chạy theo lịch, số ngày còn lại đếm lùi về 0, tên việc đang làm và thời tiết.
 * Trời nắng, xen vài đợt mưa ngắn (tránh lúc đổ bê tông, lợp mái). Mưa chỉ là hình minh hoạ, tiến độ không tính ngày mưa; tắt bằng ô chọn trong hộp thoại hoặc `--khong-mua`.
+* Quanh khu đất có công trình lân cận tượng trưng (khối nhà xưởng, văn phòng, bồn chứa, đường; không có cây). Khối nào che nhà chính hoặc vướng máy quay thì tự hạ thấp hoặc bỏ.
+  Chỉ là bối cảnh của video, không vào mô hình, khối lượng, dự toán, tiến độ; tắt bằng ô chọn hoặc `--khong-lan-can`.
 * Số ngày, tên việc trên hình lấy từ tiến độ thi công. Tốc độ từng đoạn phim chia cho dễ xem, không tỷ lệ đều với số ngày. Máy và thợ trên hình là minh hoạ, không phải số lượng trong tiến độ.
 * Trang quay chỉ chạy trên máy (127.0.0.1, địa chỉ có mã ngẫu nhiên), không gửi mô hình đi đâu.
 * Mã: `src/NhaXuong.VideoThiCong` (ghi cảnh, nhận video) và `tools/video-thi-cong` (trang dựng cảnh, cách đóng gói ở README trong đó).

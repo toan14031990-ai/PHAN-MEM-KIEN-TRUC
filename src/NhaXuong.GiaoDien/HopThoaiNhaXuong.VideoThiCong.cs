@@ -74,8 +74,9 @@ namespace NhaXuong.GiaoDien
         private readonly CheckBox _chu = new() { Text = "Ghi ngày tháng, số ngày còn lại, tên việc lên hình", AutoSize = true, Checked = true };
         private readonly CheckBox _mua = new() { Text = "Có nắng có mưa (minh hoạ, tiến độ không tính ngày mưa)", AutoSize = true, Checked = true };
         private readonly CheckBox _canhQuan = new() { Text = "Có sân, hàng rào, đường trước nhà ở đoạn cuối", AutoSize = true, Checked = true };
+        private readonly CheckBox _lanCan = new() { Text = "Có công trình lân cận tượng trưng xung quanh", AutoSize = true, Checked = true };
 
-        public TuyChonVideo TuyChon => new() { ThoiLuong = DoDai[_dai.SelectedIndex], CoChu = _chu.Checked, CoMua = _mua.Checked, CanhQuan = _canhQuan.Checked };
+        public TuyChonVideo TuyChon => new() { ThoiLuong = DoDai[_dai.SelectedIndex], CoChu = _chu.Checked, CoMua = _mua.Checked, CanhQuan = _canhQuan.Checked, LanCan = _lanCan.Checked };
         public DateTime KhoiCong => _ngay.Value.Date;
         public bool LamChuNhat => _chuNhat.Checked;
 
@@ -90,7 +91,7 @@ namespace NhaXuong.GiaoDien
             ShowInTaskbar = false;
             StartPosition = FormStartPosition.CenterParent;
             AutoScaleMode = AutoScaleMode.Dpi;
-            ClientSize = new Size(430, 320);
+            ClientSize = new Size(430, 348);
             foreach (int g in DoDai) _dai.Items.Add($"{g} giây");
             _dai.SelectedIndex = 1;
             _dai.Location = new Point(150, 20);
@@ -100,17 +101,18 @@ namespace NhaXuong.GiaoDien
             _chu.Location = new Point(22, 118);
             _mua.Location = new Point(22, 146);
             _canhQuan.Location = new Point(22, 174);
+            _lanCan.Location = new Point(22, 202);
             var ghiChu = new Label
             {
                 Text = "Phần mềm mở một trang Google Chrome để quay. Để trang đó mở tới khi quay xong, trong lúc đó vẫn làm việc khác được.",
-                ForeColor = KieuDang.ChuPhu, Bounds = new Rectangle(22, 206, 390, 44),
+                ForeColor = KieuDang.ChuPhu, Bounds = new Rectangle(22, 234, 390, 44),
             };
-            var quay = new NutBo("Quay video…", true) { DialogResult = DialogResult.OK, Location = new Point(22, 264) };
-            var huy = new NutBo("Huỷ") { DialogResult = DialogResult.Cancel, Location = new Point(150, 264) };
+            var quay = new NutBo("Quay video…", true) { DialogResult = DialogResult.OK, Location = new Point(22, 292) };
+            var huy = new NutBo("Huỷ") { DialogResult = DialogResult.Cancel, Location = new Point(150, 292) };
             Controls.AddRange(new Control[]
             {
                 new Label { Text = "Độ dài", AutoSize = true, Location = new Point(22, 24) }, _dai,
-                new Label { Text = "Ngày khởi công", AutoSize = true, Location = new Point(22, 58) }, _ngay, _chuNhat, _chu, _mua, _canhQuan, ghiChu, quay, huy,
+                new Label { Text = "Ngày khởi công", AutoSize = true, Location = new Point(22, 58) }, _ngay, _chuNhat, _chu, _mua, _canhQuan, _lanCan, ghiChu, quay, huy,
             });
             AcceptButton = quay;
             CancelButton = huy;

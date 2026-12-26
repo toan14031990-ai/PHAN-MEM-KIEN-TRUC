@@ -195,6 +195,85 @@ namespace NhaXuong.Tests
             finally { Directory.Delete(thuMuc, true); }
         }
 
+        /// <summary>Nét đứt của lưới trục mang tỷ lệ của từng hình: đứt đúng số mm trên giấy ở cả tab Model lẫn viewport, viewport không nhân thêm (PSLTSCALE = 0).</summary>
+        [Fact]
+        public void LuoiTruc_NetDut_TheoTyLeCuaHinh()
+        {
+            var (bo, _, c, _) = Tao("mau1_thep_1nhip_24x72.json");
+            var tep = Path.Combine(Path.GetTempPath(), "nx_net_" + System.Guid.NewGuid().ToString("N") + ".dxf");
+            try
+            {
+                new BoGhiHoSoDxf().Ghi(bo, c, tep, true);
+                var nd = File.ReadAllText(tep);
+                Assert.Matches(@"\$PSLTSCALE\r?\n\s*70\r?\n\s*0\r?\n", nd);
+                int soLayout = System.Text.RegularExpressions.Regex.Matches(nd, @"AcDbLayout\r?\n\s*1\r?\n[^\n]*\n\s*70\r?\n\s*0\r?\n\s*71").Count;
+                Assert.Equal(bo.To.Count + 1, soLayout);
+
+                var d = netDxf.DxfDocument.Load(tep);
+                Assert.Equal(1, d.DrawingVariables.LtScale);
+                var truc = d.Entities.Lines.Where(l => l.Layer.Linetype.Name == "NX_TRUC").ToList();
+                Assert.NotEmpty(truc);
+                var tyLe = bo.To.SelectMany(t => t.KhungNhin).Select(k => (double)k.Nguon.TyLe).ToHashSet();
+                Assert.All(truc, l => Assert.Contains(l.LinetypeScale, tyLe));
+                Assert.All(d.Layouts.Where(l => l.Name != netDxf.Objects.Layout.ModelSpaceName),
+                    l => Assert.All(l.AssociatedBlock.Entities, e => Assert.Equal(1, e.LinetypeScale)));
+            }
+            finally { File.Delete(tep); }
+        }
+
+        /// <summary>Mặc định PDF có màu và layout dùng bảng nét in màu; bật đen trắng thì PDF không còn màu nào và layout dùng monochrome.ctb.</summary>
+        [Theory]
+        [InlineData(false)]
+        [InlineData(true)]
+        public void XuatPdf_MauTheoLayer_HoacDenTrang(bool denTrang)
+        {
+            var (bo, _, c, _) = Tao("mau1_thep_1nhip_24x72.json");
+            var goc = Path.Combine(Path.GetTempPath(), "nx_mau_" + System.Guid.NewGuid().ToString("N"));
+            try
+            {
+                new BoGhiPdf { InDenTrang = denTrang }.Ghi(bo, c, goc + ".pdf");
+                var mau = new HashSet<(double, double, double)>();
+                using (var doc = PdfSharp.Pdf.IO.PdfReader.Open(goc + ".pdf", PdfSharp.Pdf.IO.PdfDocumentOpenMode.Import))
+                    foreach (PdfSharp.Pdf.PdfPage p in doc.Pages)
+                    {
+                        var nd = System.Text.Encoding.ASCII.GetString(PdfSharp.Pdf.Content.ContentReader.ReadContent(p).ToContent());
+                        foreach (System.Text.RegularExpressions.Match m in System.Text.RegularExpressions.Regex.Matches(nd, @"([\d.]+) ([\d.]+) ([\d.]+) (?:rg|RG)\b"))
+                            mau.Add((So(m.Groups[1].Value), So(m.Groups[2].Value), So(m.Groups[3].Value)));
+                    }
+                Assert.NotEmpty(mau);
+                int coMau = mau.Count(m => m.Item1 != m.Item2 || m.Item2 != m.Item3);
+                if (denTrang) Assert.Equal(0, coMau); else Assert.True(coMau >= 5, $"PDF chỉ có {coMau} màu");
+
+                new BoGhiHoSoDxf { InDenTrang = denTrang }.Ghi(bo, c, goc + ".dxf", true);
+                Assert.All(netDxf.DxfDocument.Load(goc + ".dxf").Layouts.Where(l => l.Name != netDxf.Objects.Layout.ModelSpaceName),
+                    l => Assert.Equal(denTrang ? "monochrome.ctb" : "NX-MAU.ctb", l.PlotSettings.CurrentStyleSheet));
+            }
+            finally { File.Delete(goc + ".pdf"); File.Delete(goc + ".dxf"); }
+
+            static double So(string s) => double.Parse(s, System.Globalization.CultureInfo.InvariantCulture);
+        }
+
+        [Fact]
+        public void MauNenTrang_MoiMauLayerDeuDocDuoc_BangNetInDungKhuon()
+        {
+            // Xám của hatch, nét mảnh được nhạt hơn; mọi màu khác phải rõ trên giấy trắng.
+            foreach (var l in ChuanBanVe.MacDinh().Layer)
+            {
+                var (r, g, b) = MauNenTrang.Lay(l.Mau);
+                Assert.True(MauNenTrang.TuongPhan(r, g, b) >= (r == g && g == b ? 2.5 : 3.9), $"{l.Ten} màu {l.Mau} mờ trên nền trắng");
+            }
+            Assert.Equal(((byte)0, (byte)0, (byte)0), MauNenTrang.Lay(7));
+
+            var tep = BangNetIn.TaoTepMau();
+            Assert.StartsWith("PIAFILEVERSION_2.0,CTBVER1,compress\r\npmzlibcodec", System.Text.Encoding.ASCII.GetString(tep, 0, 48));
+            Assert.Equal(tep.Length - 60, System.BitConverter.ToInt32(tep, 56));
+            using var z = new System.IO.Compression.ZLibStream(new MemoryStream(tep, 60, tep.Length - 60), System.IO.Compression.CompressionMode.Decompress);
+            using var ra = new MemoryStream();
+            z.CopyTo(ra);
+            Assert.Equal(ra.Length, System.BitConverter.ToInt32(tep, 52));
+            Assert.Equal(255, System.Text.RegularExpressions.Regex.Matches(System.Text.Encoding.ASCII.GetString(ra.ToArray()), "mode_color=").Count);
+        }
+
         [Fact]
         public void TyLeIn_KhoangCachTrucTrenGiayDungTyLe()
         {

@@ -88,8 +88,10 @@ namespace NhaXuong.Drawing.BoGhi
             _b.VeModel();
         }
 
+        /// <summary>Khai báo tỷ lệ nét và các block của tờ, gọi trước khi phát thực thể của tờ đó.</summary>
         private void PhatKhoi(ToBanVe to)
         {
+            _b.TyLeNet(to.TyLe);
             var dim = _b.KieuKichThuoc(to.TyLe, to.CoChuKichThuoc);
             foreach (var kv in to.Khoi)
             {

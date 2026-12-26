@@ -28,7 +28,7 @@ namespace NhaXuong.Tests
             void Them(string k) => kq[k] = kq.TryGetValue(k, out var n) ? n + 1 : 1;
             // Model space, paper space từng layout và các block đặt tên (bỏ block kích thước vô danh *D…).
             foreach (var b in d.Blocks.Where(b => !b.Name.StartsWith("*D", StringComparison.OrdinalIgnoreCase)))
-                foreach (var e in b.Entities) Them($"{b.Name}|{e.Type}|{e.Layer.Name}");
+                foreach (var e in b.Entities) Them($"{b.Name}|{e.Type}|{e.Layer.Name}|{e.LinetypeScale:0.###}");
             return kq;
         }
 
@@ -76,6 +76,19 @@ namespace NhaXuong.Tests
                 Assert.Equal(cu.Layouts.Count, moi.Layouts.Count);
             }
             finally { File.Delete(tam); }
+        }
+
+        /// <summary>Khung xem trước: nét trục đứt đúng tỷ lệ khi phóng to, thu nhỏ hết cỡ vẫn nhìn ra nét đứt.</summary>
+        [Fact]
+        public void XemTruoc_NetDutTrenManHinh()
+        {
+            var truc = ChuanBanVe.MacDinh().KieuNet.Single(n => n.Ten == "NX_TRUC").Doan;
+            var gan = XemTruoc.NetTrenManHinh(truc, 100, 0.1)!;
+            Assert.Equal(truc.Select(d => (float)Math.Abs(d) * 10), gan);
+            var xa = XemTruoc.NetTrenManHinh(truc, 100, 0.0001)!;
+            Assert.Equal(2, xa.Min(), 3);
+            Assert.Equal(gan[0] / gan[1], xa[0] / xa[1], 3);
+            Assert.Null(XemTruoc.NetTrenManHinh(null, 100, 0.1));
         }
 
         [Fact]
