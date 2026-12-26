@@ -50,7 +50,7 @@ namespace NhaXuong.CaiDat
             var toi = Assembly.GetExecutingAssembly().Location;
             if (!string.Equals(toi, BanGo, StringComparison.OrdinalIgnoreCase)) File.Copy(toi, BanGo, true);
             using var k = Registry.CurrentUser.CreateSubKey(KhoaGo);
-            k.SetValue("DisplayName", TenPhanMem.Ten + " (AutoCAD, Revit)");
+            k.SetValue("DisplayName", TenPhanMem.Ten);
             k.SetValue("Publisher", "TOẢN");
             k.SetValue("UninstallString", $"\"{BanGo}\" /go");
             k.SetValue("HelpTelephone", TenPhanMem.DienThoai);

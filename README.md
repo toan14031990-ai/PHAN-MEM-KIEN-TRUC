@@ -1,4 +1,4 @@
-# ARCHITECTURAL DESIGN - NT
+# NT-FACTORY
 
 Phần mềm thiết kế kiến trúc nhà xưởng.
 
@@ -35,6 +35,11 @@ giá trị kỳ vọng; đã giải lại độc lập bằng PyNite và so vớ
 đọc nội lực / chuyển vị / kết quả thiết kế về, so với phần mềm và đồng bộ tiết diện ([hướng dẫn](HUONG_DAN_ETABS_API.md),
 [báo cáo chạy thử](mau/ket_qua_moc11/BAO_CAO_CHAY_THU_ETABS.md)).
 Xem [TIEN_DO.md](TIEN_DO.md) để biết đã làm gì và việc còn lại.
+
+## Nhãn hiệu và giấy phép
+
+- Phần mềm độc lập, không thuộc và không liên kết với Autodesk. Chú thích nhãn hiệu: [giay-phep/nhan-hieu.txt](giay-phep/nhan-hieu.txt).
+- Thư viện nguồn mở đi kèm: [giay-phep/thu-vien.txt](giay-phep/thu-vien.txt). Thêm thư viện mới thì thêm vào tệp này (test `NhanHieuTests` kiểm tra).
 
 ## Cài đặt
 
@@ -200,7 +205,7 @@ Muốn đối tượng Revit "thật" (family hệ thống, sửa được tham 
 Add-in `NhaXuong.Revit` (.NET 8) đọc tệp JSON mô hình (hoặc `_DA-THIET-KE.json`) và dựng bằng phần tử Revit thật: Level, lưới trục, cột, dầm /
 kèo / xà gồ / giằng, móng, tường, cửa, sàn, mái – ưu tiên family công ty, thiếu thì family thư viện Revit, cuối cùng DirectShape.
 Phần tử trùng mã với IFC. Build trên Windows: `dotnet build src/NhaXuong.Revit -c Release` (tự chép vào
-`%APPDATA%\Autodesk\Revit\Addins\2026`), mở Revit → tab **ARCHITECTURAL DESIGN - NT** → *Dựng mô hình*.
+`%APPDATA%\Autodesk\Revit\Addins\2026`), mở Revit → tab **NT-FACTORY** → *Dựng mô hình*.
 Thuộc tính đi theo phần tử, không qua IFC: đúng category và loại (tiết diện, kích thước, vật liệu), cao độ theo Level, Mark = mã phần tử,
 mọi thuộc tính khác của mô hình (ký hiệu, tầng, vị trí, liên kết, mã cửa, chiều cao tường, nguồn tiết diện…) thành tham số chia sẻ `NX_…`
 lập bảng thống kê được. Có thêm cầu thang (Stairs + lan can), thiết bị vệ sinh, vách compact, phòng (Room), nóc gió, tường chắn mái.
