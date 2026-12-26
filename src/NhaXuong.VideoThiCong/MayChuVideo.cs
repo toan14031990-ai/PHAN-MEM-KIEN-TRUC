@@ -143,6 +143,8 @@ namespace NhaXuong.VideoThiCong
                 case "video.js": return ("text/javascript; charset=utf-8", TaiNguyen("video.js"));
                 case "canh.json": return ("application/json", _canh);
             }
+            var mau = Regex.Match(viec, @"^mau/([a-z0-9_]+)\.glb$");
+            if (mau.Success) return ("model/gltf-binary", MauXeCay.Tep(mau.Groups[1].Value));
             var van = Regex.Match(viec, @"^van/(da_op|nhua_duong|san_be_tong|co|be_tong)\.jpg$");
             return van.Success ? ("image/jpeg", TinhChatVatLieu.Anh(van.Groups[1].Value)) : ("text/plain", null);
         }

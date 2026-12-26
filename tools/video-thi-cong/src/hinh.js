@@ -62,6 +62,12 @@ export function datMay(N, o, tiLe) {
     D += (Math.min(D, lp(58, 47, ep)) - D) * gan;
     dich.lerp(new T.Vector3(nen.min.x + Math.min(lp(14, 4, ep), (nen.max.x - nen.min.x) / 2), lp(2, 5, ep), nen.max.z - Math.min(17, (nen.max.z - nen.min.z) / 2)), gan);
   }
+  // Gần xong thì lướt sát tường hông: thấy cửa sổ và dấu lối vào từ trên cao cho chữa cháy.
+  const hong = N.thap || hop.max.y > 9 ? Math.max(0, c([30.5, 0], [33.4, 0.93], [34.4, 0.93], [37.4, 0])) : 0;
+  if (hong > 0) {
+    D += (Math.min(D, 34) - D) * hong;
+    dich.lerp(new T.Vector3(nen.min.x + Math.min(15, (nen.max.x - nen.min.x) / 2), hop.max.y * 0.55, nen.min.z), hong);
+  }
   return { mat: dich.clone().addScaledVector(huong, D), dich };
 }
 
@@ -114,12 +120,13 @@ export function hauKy(r, W, H) {
       mua: { value: 0 },
       t: { value: 0 },
       tl: { value: W / H },
+      px: { value: new T.Vector2(1 / W, 1 / H) },
     },
-    fragmentShader: `varying vec2 v;uniform sampler2D c,a;uniform float mo,mua,t,tl;
+    fragmentShader: `varying vec2 v;uniform sampler2D c,a;uniform float mo,mua,t,tl;uniform vec2 px;
  float hs(vec2 p){p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32);return fract(p.x*p.y);}
  float giot(vec2 u,float n,float v){u.x+=u.y*.07;u*=vec2(n,n*.09);float c=floor(u.x);u.y+=t*v+hs(vec2(c,n))*17.;vec2 i=vec2(c,floor(u.y)),f=fract(u);float k=hs(i+n);return step(.45,k)*smoothstep(.16,.0,abs(f.x-.2-.6*hs(i.yx+n)))*smoothstep(.0,.55,f.y)*smoothstep(1.,.8,f.y);}
  vec3 aces(vec3 x){x*=.62;return clamp((x*(2.51*x+.03))/(x*(2.43*x+.59)+.14),0.,1.);}
- void main(){vec3 k=texture2D(c,v).rgb*mix(1.,texture2D(a,v).r,.8)*.92;k*=vec3(1.035,1.,.955);k=aces(k*1.35);float l=dot(k,vec3(.3,.59,.11));k=mix(vec3(l),k,1.16);k=pow(k,vec3(1./2.2));if(mua>0.){vec2 w=vec2(v.x*tl,v.y);float g=giot(w,58.,5.5)*.30+giot(w+3.1,105.,7.5)*.24;k=mix(k,vec3(.70,.74,.78),(g+.09)*mua);}vec2 q=v-.5;k*=1.-dot(q,q)*.22;gl_FragColor=vec4(k*mo,1.);}`,
+ void main(){vec3 k=texture2D(c,v).rgb;vec3 lx=min(k,vec3(4.)),lc=(min(texture2D(c,v+vec2(px.x,0.)).rgb,vec3(4.))+min(texture2D(c,v-vec2(px.x,0.)).rgb,vec3(4.))+min(texture2D(c,v+vec2(0.,px.y)).rgb,vec3(4.))+min(texture2D(c,v-vec2(0.,px.y)).rgb,vec3(4.)))*.25;k=max(k*.6,min(k*1.5,k+(lx-lc)*.42));k*=mix(1.,texture2D(a,v).r,.8)*.92;k*=vec3(1.035,1.,.955);k=aces(k*1.35);float l=dot(k,vec3(.3,.59,.11));k=mix(vec3(l),k,1.16);k=pow(k,vec3(1./2.2));k=mix(k,k*k*(3.-2.*k),.22);if(mua>0.){vec2 w=vec2(v.x*tl,v.y);float g=giot(w,58.,5.5)*.30+giot(w+3.1,105.,7.5)*.24;k=mix(k,vec3(.70,.74,.78),(g+.09)*mua);}vec2 q=v-.5;k*=1.-dot(q,q)*.22;gl_FragColor=vec4(k*mo,1.);}`,
   });
   const cam = new T.PerspectiveCamera(FOV, W / H, 0.8, 4000);
   const qua = (m, o) => {
