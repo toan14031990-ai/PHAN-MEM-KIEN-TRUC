@@ -118,6 +118,8 @@ namespace NhaXuong.Tests
             Assert.Equal(1.1 * 3476 * Math.PI * 0.09 / 4, c.SucKhangMui, 1);
             Assert.InRange(c.SucKhangThan, 770 * Math.PI / 4, 795 * Math.PI / 4); // chu vi π·d thay cho 4·d
             Assert.Equal(540, c.SucChiuTai);
+            Assert.Equal(0.8 * c.SucKhangThan, c.SucChiuNho, 6);
+            Assert.Equal(c.SucChiuNho, c.KhaiBao("x").SucChiuNho!.Value, 6);
             Assert.Equal(Math.PI / 4 * (300 * 300 - 180 * 180), CocLyTam.DienTich(300), 3);
             Assert.InRange(CocLyTam.SucChiuNen(300), 859, 861); // (80/4 − 4/4)·45 239 mm²
             Assert.Equal(2, CocLyTam.SoDoan(300, 24500));

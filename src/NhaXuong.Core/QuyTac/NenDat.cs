@@ -24,13 +24,15 @@ namespace NhaXuong.Core.QuyTac
         public string PhuongPhap { get; set; } = "";
         public double SucKhangMui { get; set; }
         public double SucKhangThan { get; set; }
+        /// <summary>Sức chịu kéo (nhổ) tiêu chuẩn, kN: γc × sức kháng thân (7.2.2.4), chưa kể trọng lượng cọc.</summary>
+        public double SucChiuNho => SucKhangThan * (ChieuDai < 4100 ? 0.6 : 0.8);
         public double CucHan => SucKhangMui + SucKhangThan;
         /// <summary>Sức chịu tải thiết kế, kN: Rd = Rk / (γn·γk) theo đất; cọc ly tâm lấy thêm giới hạn theo vật liệu.</summary>
         public double SucChiuTai { get; set; }
         public List<string> DienGiai { get; } = new();
         /// <summary>Bảng, biểu đồ tiêu chuẩn đã dùng và mức đã đối chiếu với bản văn.</summary>
         public List<string> DoiChieu { get; } = new();
-        public CocKhaiBao KhaiBao(string nguon) => new() { Loai = Loai, Canh = Canh, ChieuDai = ChieuDai, SucChiuTai = SucChiuTai, CanCu = $"tính theo TCVN 10304:2025 từ các lớp đất ({nguon}); cần nén tĩnh kiểm tra" };
+        public CocKhaiBao KhaiBao(string nguon) => new() { Loai = Loai, Canh = Canh, ChieuDai = ChieuDai, SucChiuTai = SucChiuTai, SucChiuNho = SucChiuNho, CanCu = $"tính theo TCVN 10304:2025 từ các lớp đất ({nguon}); cần nén tĩnh kiểm tra" };
     }
 
     /// <summary>Kết luận về nền từ các lớp đất đã khai báo.</summary>
@@ -59,6 +61,13 @@ namespace NhaXuong.Core.QuyTac
         public double? E0Tai(double z) => Dat.LopTai(Dat.TuNenNha(z))?.E0 * 1000;
         /// <summary>Ứng suất bản thân (có đẩy nổi) tại độ sâu z từ ±0.000, kPa.</summary>
         public double UngSuatBanThan(double z) => Dat.SigmaBt(Dat.TuNenNha(z));
+        /// <summary>Các lớp đất dọc thân cọc: đáy lớp tính từ đáy đài (m).</summary>
+        public IEnumerable<(double Day, LopDatKhaiBao Lop)> LopDuoiDai(double zDai)
+        {
+            double goc = Dat.TuNenNha(zDai);
+            for (int i = 0; i < Dat.Lop.Count; i++)
+                if (Dat.Lop[i].Day > goc + 1e-6) yield return (Dat.Lop[i].Day - goc, Dat.Lop[i].Lop);
+        }
         /// <summary>Mọi lớp từ đáy móng xuống hết hố khoan đều có E0.</summary>
         public bool DuE0 => Dat.Lop.Where(l => l.Day > Dat.TuNenNha(SauDayMong)).All(l => l.Lop.E0 > 0);
     }
@@ -73,6 +82,9 @@ namespace NhaXuong.Core.QuyTac
         private const double GammaNuoc = 9.81;
         public const double GammaK = 1.4;  // TCVN 10304:2025 7.1.6.1: sức chịu tải xác định bằng tra bảng của tiêu chuẩn
         public const double GammaN = 1.15; // 7.1.6.1: công trình cấp C2
+
+        /// <summary>Hệ số độ tin cậy γk của cọc chịu kéo theo số cọc trong móng, sức chịu tải tính theo bảng (7.1.6.1).</summary>
+        public static double GammaKNho(int soCoc) => soCoc >= 21 ? 1.4 : soCoc >= 11 ? 1.55 : soCoc >= 6 ? 1.65 : 1.75;
 
         internal readonly struct LopM
         {
@@ -380,6 +392,7 @@ namespace NhaXuong.Core.QuyTac
                 kq.SucKhangThan += u * g * f * dz;
                 kq.DienGiai.Add($"Thân, {Ten(l)}: {S(x.Tu)}–{S(x.Den)} m, f = {S(f, "0.#")} kPa, γR,f = {S(g)}; u·γR,f·f·h = {S(u)} × {S(g)} × {S(f, "0.#")} × {S(dz)} = {S(u * g * f * dz, "0")} kN");
             }
+            kq.DienGiai.Add($"Chịu nhổ (7.2.2.4): Rk,nhổ = γc·u·ΣγR,f·f·h = {S(dai < 4.1 ? 0.6 : 0.8)} × {S(kq.SucKhangThan, "0")} = {S(kq.SucChiuNho, "0")} kN, chưa kể trọng lượng cọc; γk = 1,75 khi đài có 1–5 cọc, 1,65 khi có 6–10 cọc.");
             if (iYeu >= 0) kq.DienGiai.Add($"Bỏ ma sát thân cọc từ mặt đất đến {S(Lop[iYeu].Day)} m (đất lấp, đất yếu). Chưa trừ ma sát âm; nếu tôn nền trên đất yếu thì kỹ sư phải kể thêm.");
             kq.SucChiuTai = Math.Floor(kq.CucHan / (GammaN * GammaK) / 10) * 10;
             kq.DienGiai.Add($"Rk = {S(kq.CucHan, "0")} kN; Rd = Rk/(γn·γk) = {S(kq.CucHan, "0")}/({S(GammaN)} × {S(GammaK)}) → lấy {S(kq.SucChiuTai, "0")} kN (công trình cấp C2; γk = 1,4 vì tra bảng)");

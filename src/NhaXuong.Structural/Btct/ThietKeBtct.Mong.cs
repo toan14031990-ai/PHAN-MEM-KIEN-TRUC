@@ -129,7 +129,7 @@ namespace NhaXuong.Structural.Btct
                         {
                             Ma = "M-" + lc, CoL = coL, CoB = coB, D = -zDay, R = R, CanCuR = kc.CanCuSucChiuTai, E0 = e0, GammaDat = gam, CanCuDat = ccDat,
                             LunGioiHan = (LaBtct ? _ch.Mong.LunGioiHanBtct : _ch.Mong.LunGioiHanThep) / 1000, KhungThep = !LaBtct,
-                            DungCoc = mong?.Loai == LoaiMongDinhVi.Coc, Nen = eTheoLop ? nen : null,
+                            DungCoc = mong?.Loai == LoaiMongDinhVi.Coc, Nen = eTheoLop ? nen : null, NenCoc = nen,
                         };
                         if (mong?.Loai == LoaiMongDinhVi.Bang) { Kq.CanhBao.Add($"Móng {TenLoaiCot(lc.Value)}: mô hình chọn móng băng ({mong.Ma}) – phần mềm chưa thiết kế móng băng, giữ kích thước móng của mô hình."); nhom[lc.Value] = v = (dv, new List<string> { "BANG" }); }
                         else nhom[lc.Value] = v = (dv, new List<string>());
@@ -160,7 +160,7 @@ namespace NhaXuong.Structural.Btct
                 v.ViTri = $"{TenLoaiCot(lc)} – {vt.Count} vị trí ({string.Join(", ", vt.Select(x => x.Split('/')[1]).Distinct())}) trên {vt.Select(x => x.Split('/')[0]).Distinct().Count()} khung";
                 KetQuaMong? kq = null;
                 var coc = kc.CocDung;
-                var cocCh = new CocCh { Tron = coc.Tron, Canh = coc.Canh, ChieuDai = coc.ChieuDai, SucChiuTai = coc.SucChiuTai, CapBeTong = _ch.Coc.CapBeTong, Thep = _ch.Coc.Thep, SoThanh = _ch.Coc.SoThanh, Phi = _ch.Coc.Phi, KhoangCachMin = _ch.Coc.KhoangCachMin, TamCocDenMepDai = _ch.Coc.TamCocDenMepDai, HeSoTangN = _ch.Coc.HeSoTangN, HDaiMin = _ch.Coc.HDaiMin, TyLeSucKhangNho = _ch.Coc.TyLeSucKhangNho, Nguon = string.IsNullOrWhiteSpace(coc.CanCu) ? "người dùng nhập ketCau.coc.sucChiuTai" : coc.CanCu! };
+                var cocCh = new CocCh { Tron = coc.Tron, Canh = coc.Canh, ChieuDai = coc.ChieuDai, SucChiuTai = coc.SucChiuTai, CapBeTong = _ch.Coc.CapBeTong, Thep = _ch.Coc.Thep, SoThanh = _ch.Coc.SoThanh, Phi = _ch.Coc.Phi, KhoangCachMin = _ch.Coc.KhoangCachMin, TamCocDenMepDai = _ch.Coc.TamCocDenMepDai, HeSoTangN = _ch.Coc.HeSoTangN, HDaiMin = _ch.Coc.HDaiMin, TyLeSucKhangNho = _ch.Coc.TyLeSucKhangNho, ChuyenViNgang = _ch.Coc.ChuyenViNgang, SucChiuNho = coc.SucChiuNho, Nguon = string.IsNullOrWhiteSpace(coc.CanCu) ? "người dùng nhập ketCau.coc.sucChiuTai" : coc.CanCu! };
                 if (!v.DungCoc) kq = TinhMong.ThietKeMongDon(v, Kq.BtMong, Kq.ThMong, _ch);
                 if (kq == null)
                 {

@@ -31,6 +31,8 @@ namespace NhaXuong.Structural.Btct
         public CocCh? Coc { get; set; }
         /// <summary>Nền nhiều lớp theo khảo sát: lún tính với E0 và ứng suất bản thân của từng lớp. Null: dùng E0, γ chung.</summary>
         public Core.QuyTac.KetQuaNenDat? Nen { get; set; }
+        /// <summary>Các lớp đất dọc thân cọc để tính cọc chịu lực ngang; null: chưa có địa chất, không kiểm tra được.</summary>
+        public Core.QuyTac.KetQuaNenDat? NenCoc { get; set; }
         public bool KhungThep { get; set; }
     }
 
@@ -309,9 +311,13 @@ namespace NhaXuong.Structural.Btct
             var btCoc = ch.LayBeTong(coc.CapBeTong); var thCoc = ch.LayThep(coc.Thep);
             double pvl = coc.Tron ? CocLyTam.SucChiuNen(coc.Canh) : (btCoc.Rb * d * d * 1e6 + thCoc.Rsc * coc.SoThanh * TinhTietDien.DienTich(coc.Phi)) / 1000;
             double rcd = Math.Min(coc.SucChiuTai, pvl);
-            double rtd = Math.Min(coc.TyLeSucKhangNho * coc.SucChiuTai, coc.Tron ? CocLyTam.SucChiuKeo(coc.Canh) : thCoc.Rs * coc.SoThanh * TinhTietDien.DienTich(coc.Phi) / 1000);
+            double keoVl = coc.Tron ? CocLyTam.SucChiuKeo(coc.Canh) : thCoc.Rs * coc.SoThanh * TinhTietDien.DienTich(coc.Phi) / 1000;
+            double Nho(int n) => Math.Min(coc.SucChiuNho is double rk ? rk / (NenDat.GammaN * NenDat.GammaKNho(n)) : coc.TyLeSucKhangNho * coc.SucChiuTai, keoVl);
+            var ngang = TaoCocNgang(v, coc, btCoc);
             double nMax = tt.Max(t => t.N);
             var luoi = new[] { (2, 1), (2, 2), (3, 2), (3, 3), (4, 3), (4, 4), (5, 4), (5, 5) };
+            // Lượt đầu đòi đạt cả lực ngang; không phương án nào đạt thì chọn theo lực dọc và ghi KHÔNG ĐẠT để kỹ sư xử lý.
+            foreach (bool doiNgang in ngang != null ? new[] { true, false } : new[] { false })
             foreach (var (nl, nb) in luoi)
             {
                 int n = nl * nb;
@@ -321,15 +327,70 @@ namespace NhaXuong.Structural.Btct
                 l = Math.Ceiling(l * 10 - 1e-9) / 10; b = Math.Ceiling(b * 10 - 1e-9) / 10;
                 for (double h = coc.HDaiMin / 1000; h <= 2.0 + 1e-9; h += 0.05)
                 {
-                    var kq = DanhGiaCoc(v, coc, l, b, Math.Round(h, 3), nl, nb, sC, rcd, rtd, pvl, tt, bt, th, ch, false);
+                    var kq = DanhGiaCoc(v, coc, l, b, Math.Round(h, 3), nl, nb, sC, rcd, Nho(n), pvl, tt, bt, th, ch, false, ngang, doiNgang);
                     if (kq == null) continue;
-                    return DanhGiaCoc(v, coc, l, b, Math.Round(h, 3), nl, nb, sC, rcd, rtd, pvl, tt, bt, th, ch, true);
+                    return DanhGiaCoc(v, coc, l, b, Math.Round(h, 3), nl, nb, sC, rcd, Nho(n), pvl, tt, bt, th, ch, true, ngang, doiNgang);
                 }
             }
             return null;
         }
 
-        private static KetQuaMong? DanhGiaCoc(DauVaoMong v, CocCh coc, double l, double b, double h, int nl, int nb, double sC, double rcd, double rtd, double pvl, List<TaiMong> tt, BeTong bt, CotThep th, CauHinhBtct ch, bool ghi)
+        /// <summary>Mô hình cọc chịu lực ngang trong các lớp đất dưới đài; null khi chưa có địa chất.</summary>
+        private static CocChiuNgang? TaoCocNgang(DauVaoMong v, CocCh coc, BeTong bt)
+        {
+            var lop = v.NenCoc?.LopDuoiDai(v.D).Select(x => new CocChiuNgang.Lop(x.Day, CocChiuNgang.HeSoK(x.Lop) * CocChiuNgang.GiamK, x.Lop)).ToList();
+            if (lop == null || lop.Count == 0) return null;
+            double d = coc.Canh / 1000, ei = (coc.Tron ? CocLyTam.E * CocLyTam.QuanTinh(coc.Canh) : bt.Eb * Math.Pow(d, 4) / 12) * 1000;
+            return new CocChiuNgang(coc.Canh, coc.ChieuDai / 1000 - 0.1, ei, lop);
+        }
+
+        /// <summary>
+        /// Kiểm tra cọc chịu lực ngang chia đều Q/n, đầu cọc ngàm vào đài: chuyển vị, mô men (kể lực dọc nhỏ nhất của cọc trong cùng tổ hợp), lực cắt, áp lực lên đất.
+        /// Bỏ qua sức kháng của đất trước mặt đài và ma sát đáy đài. tm khác null: ghi thuyết minh.
+        /// </summary>
+        private static bool KiemNgang(DauVaoMong v, CocCh coc, CocChiuNgang c, KetQuaMong kq, double gDai, double sy2, double ymax, CotThep th, BeTong bt, ThuyetMinhCk? tm)
+        {
+            int n = kq.SoCoc;
+            double d = coc.Canh / 1000, hMax = v.TinhToan.Max(t => Math.Abs(t.Q)) / n, hTc = (v.TieuChuan.Count > 0 ? v.TieuChuan : v.TinhToan).Max(t => Math.Abs(t.Q)) / n;
+            double asCoc = coc.SoThanh * TinhTietDien.DienTich(coc.Phi), a = 0.04;
+            var (mNut, cat) = CocLyTam.Uon(coc.Canh);
+            // Cọc ly tâm: không cho nứt, M ≤ Mnứt + N·W/A0 (N kéo mang dấu âm). Cọc vuông: thép hai phía, lực kéo chiếm bớt thép, bỏ phần có lợi của lực nén.
+            double w = CocLyTam.QuanTinh(coc.Canh) / (d / 2), a0 = CocLyTam.DienTich(coc.Canh) / 1e6;
+            double Mu(double nc) => Math.Max(0.01, coc.Tron ? mNut + Math.Min(nc, 0) * w / a0 : th.Rs * asCoc / 2 * (d - 2 * a) / 1000 * (1 - Math.Min(1, Math.Max(0, -nc) * 1000 / (th.Rs * asCoc))));
+            if (!coc.Tron) cat = 0.5 * bt.Rbt * 1000 * d * (d - a);
+            double tyLe = -1, m1 = 0, mu1 = 0, n1 = 0; string to = "";
+            foreach (var t in v.TinhToan)
+            {
+                double nc = (t.N + gDai) / n - (sy2 > 0 ? Math.Abs(t.M) * ymax / sy2 : 0), m = Math.Abs(t.Q) / n * c.MMax, mu = Mu(nc);
+                if (m / mu > tyLe) { tyLe = m / mu; m1 = m; mu1 = mu; n1 = nc; to = t.Ma; }
+            }
+            double y = hTc * c.Y0 * 1000;
+            // Áp lực lên đất: cọc dài (αε·l > 2,5) xét ở z = 0,85/αε. η1 = 1; η2 = 0,4 là trị nhỏ nhất (mọi tải là tạm thời); ξ = 0,6 cọc ép.
+            double z = 0.85 / c.Alpha, sz = hMax * c.ApLuc(z), gh = 0; bool coDat = false;
+            var dat = c.CacLop.First(l => z < l.Day || l.Day == c.CacLop[c.CacLop.Count - 1].Day).Dat;
+            if (dat?.LucDinh is double cd && dat.GocMaSat is double phi)
+            {
+                coDat = true; phi *= Math.PI / 180;
+                gh = 0.4 * 4 / Math.Cos(phi) * ((v.NenCoc!.UngSuatBanThan(v.D + z) - v.NenCoc.UngSuatBanThan(v.D)) * Math.Tan(phi) + 0.6 * cd);
+            }
+            if (tm != null)
+            {
+                tm.Viet($"Dầm trên nền đàn hồi, cz = K·z/γc (γc = 3, z từ đáy đài), bp = {Dd.S(c.Bp, "0.##")} m, EI = {Dd.S(c.EI, "0")} kNm², αε = {Dd.S(c.Alpha, "0.###")} 1/m. K (kN/m⁴): {string.Join("; ", c.CacLop.Where((l, i) => i == 0 || c.CacLop[i - 1].Day < 6).Select(l => $"lớp {l.Dat!.Ma}: {Dd.S(l.K, "0")}"))}.");
+                tm.CT($"Đầu cọc ngàm vào đài, lực ngang chia đều: H = Qmax/n = {Dd.S(hMax * n, "0.#")}/{n} = {Dd.S(hMax, "0.#")} kN; tiêu chuẩn {Dd.S(hTc, "0.#")} kN");
+                tm.CT($"Chuyển vị đầu cọc y0 = {Dd.S(y, "0.0")} mm; mô men lớn nhất trong cọc M = {Dd.S(m1, "0.#")} kNm, lực dọc cùng tổ hợp ({to}) N = {Dd.S(n1, "0.#")} kN");
+                tm.CT(coc.Tron ? $"Mô men cho phép (không nứt) = Mnứt{(n1 < 0 ? " − |N|·W/A0" : "")} = {Dd.S(mu1, "0.#")} kNm, Mnứt = {Dd.S(mNut, "0.#")} kNm (cọc loại A, TCVN 7888)" : $"Mô men chịu được theo cốt thép = Rs·(As/2)·(h − 2a){(n1 < 0 ? "·(1 − |N|/(Rs·As))" : "")} = {Dd.S(mu1, "0.#")} kNm");
+                tm.Kiem("Chuyển vị ngang đầu cọc", "y0 ≤ [y]", y, coc.ChuyenViNgang, "mm", "[y] theo thông lệ, cấu hình chuyenViNgang");
+                tm.Kiem("Mô men uốn cọc", "M ≤ [M]", m1, mu1, "kNm", coc.Tron ? "TCVN 7888 (không nứt)" : "TCVN 5574:2018");
+                tm.Kiem("Lực cắt cọc", "H ≤ [Q]", hMax, cat, "kN", coc.Tron ? "TCVN 7888, bảng 1" : "TCVN 5574:2018");
+                if (coDat) tm.Kiem("Áp lực ngang lên đất", "σz ≤ [σz]", sz, gh, "kPa", $"TCVN 10304:2014, phụ lục A; z = 0,85/αε = {Dd.S(z, "0.##")} m");
+                else tm.CB($"Chưa kiểm tra áp lực ngang lên đất ở sâu {Dd.S(z, "0.##")} m dưới đài: lớp đất đó thiếu c, φ.");
+                tm.CB(CocChiuNgang.DoiChieu);
+                tm.CB("Lực ngang chỉ xét trong mặt phẳng khung; lực dọc nhà (giằng cột, gió đầu hồi lên cột hồi) và mối nối đầu cọc với đài do kỹ sư kiểm tra.");
+            }
+            return y <= coc.ChuyenViNgang && tyLe <= 1 && hMax <= cat && (!coDat || sz <= gh);
+        }
+
+        private static KetQuaMong? DanhGiaCoc(DauVaoMong v, CocCh coc, double l, double b, double h, int nl, int nb, double sC, double rcd, double rtd, double pvl, List<TaiMong> tt, BeTong bt, CotThep th, CauHinhBtct ch, bool ghi, CocChiuNgang? ngang = null, bool doiNgang = false)
         {
             var kq = new KetQuaMong { Ma = v.Ma, LaCoc = true, L = l, B = b, H = h, CoL = v.CoL, CoB = v.CoB, D = v.D, SoCoc = nl * nb, CocNL = nl, CocNB = nb, KhoangCachCoc = sC, RcD = rcd };
             var tm = new ThuyetMinhCk { Ma = v.Ma, Ten = $"Móng cọc {v.Ma}", Nhom = "Móng", ViTri = v.ViTri };
@@ -346,6 +407,7 @@ namespace NhaXuong.Structural.Btct
             }
             kq.PCocMax = pmax; kq.PCocMin = pmin;
             if ((pmax > rcd + 1e-9 || pmin < -rtd - 1e-9) && !ghi) return null;
+            if (doiNgang && !ghi && !KiemNgang(v, coc, ngang!, kq, gDai, sy2, ymax, th: ch.LayThep(coc.Thep), bt: ch.LayBeTong(coc.CapBeTong), null)) return null;
             double a = ch.LopBaoVe.Mong / 1000 + 0.1; // đầu cọc ngàm 100 mm vào đài
             double h0 = h - a, rbt = bt.Rbt * 1000, rs = th.Rs * 1000, d = coc.Canh / 1000;
             if (ghi)
@@ -357,9 +419,11 @@ namespace NhaXuong.Structural.Btct
                 tm.TieuDe("1. Tải trọng lên cọc (TCVN 10304:2025)");
                 tm.CT($"Số cọc theo lực dọc n ≥ {Dd.S(coc.HeSoTangN)}·Nmax/[P] = {Dd.S(coc.HeSoTangN)} × {Dd.S(tt.Max(x => x.N), "0.#")}/{Dd.S(rcd, "0")} = {Dd.S(coc.HeSoTangN * tt.Max(x => x.N) / rcd)} → chọn {kq.SoCoc}");
                 tm.CT($"Pi = (N + Gđ)/n ± M·yi/Σy², Gđ = 1,1 × γtb × L × B × D = {Dd.S(gDai, "0.#")} kN, Σy² = {Dd.S(sy2, "0.###")} m², ymax = {Dd.S(ymax, "0.###")} m");
-                tm.CT($"Pmax = {Dd.S(pmax, "0.#")} kN ({t1!.Ma}) ≤ [P] = {Dd.S(rcd, "0")} kN; Pmin = {Dd.S(pmin, "0.#")} kN ({t2!.Ma}) ≥ −Rt,d = −{Dd.S(rtd, "0.#")} kN (Rt,d = min({Dd.S(coc.TyLeSucKhangNho)}·Rc,d; {(coc.Tron ? "σce·A0" : "Rs·As cọc")}){(pmin < 0 ? " – cọc chịu nhổ: nối thép cọc vào đài đủ neo" : "")}");
+                tm.CT($"Pmax = {Dd.S(pmax, "0.#")} kN ({t1!.Ma}) ≤ [P] = {Dd.S(rcd, "0")} kN; Pmin = {Dd.S(pmin, "0.#")} kN ({t2!.Ma}) ≥ −Rt,d = −{Dd.S(rtd, "0.#")} kN (Rt,d = min({(coc.SucChiuNho is double rk ? $"Rk,nhổ/(γn·γk) = {Dd.S(rk, "0")}/({Dd.S(NenDat.GammaN)} × {Dd.S(NenDat.GammaKNho(kq.SoCoc))})" : Dd.S(coc.TyLeSucKhangNho) + "·Rc,d")}; {(coc.Tron ? "σce·A0" : "Rs·As cọc")}){(pmin < 0 ? " – cọc chịu nhổ: nối thép cọc vào đài đủ neo" : "")}");
                 tm.Kiem("Tải lớn nhất lên cọc", "Pmax ≤ [P]", pmax, rcd, "kN", "TCVN 10304:2025 7.1.6.1");
-                tm.Kiem("Lực nhổ cọc", "Pmin ≥ −Rt,d", pmin, -rtd, "kN", "TCVN 10304:2025 7.1.6.1; Rt,d giả định theo cấu hình (tyLeSucKhangNho)", true);
+                string ccNho = coc.SucChiuNho != null ? "TCVN 10304:2025 7.1.6.1, 7.2.2.4" : "TCVN 10304:2025 7.1.6.1; Rt,d giả định theo cấu hình (tyLeSucKhangNho)";
+                if (pmin < 0) tm.Kiem("Lực nhổ cọc", "|Pmin| ≤ Rt,d", -pmin, rtd, "kN", ccNho);
+                else tm.Kiem("Lực nhổ cọc", "Pmin ≥ −Rt,d", pmin, -rtd, "kN", ccNho, true);
             }
             // chọc thủng do cổ cột: cọc nằm ngoài tháp 45°
             double heSoCt = 0; double fct = 0; TaiMong? tCt = null;
@@ -401,6 +465,9 @@ namespace NhaXuong.Structural.Btct
                 tm.CT($"MII = Σ Pi·(xi − bc/2) = {Dd.S(mII, "0.#")} kNm → As = {Dd.S(asII * 1e6, "0")} mm² → Ø{kq.PhiB:0}a{kq.SB:0}");
                 tm.Kiem("Cốt thép đài phương L", "As,yc ≤ As,chọn", Math.Max(asI, ch.Mong.MuMin * b * h0) * 1e6, (cI?.AsCo ?? 0) * b, "mm²", "TCVN 5574:2018 8.1.2.2");
                 tm.Kiem("Cốt thép đài phương B", "As,yc ≤ As,chọn", Math.Max(asII, ch.Mong.MuMin * l * h0) * 1e6, (cII?.AsCo ?? 0) * l, "mm²", "TCVN 5574:2018 8.1.2.2");
+                tm.TieuDe("4. Cọc chịu lực ngang và uốn (TCVN 10304, phụ lục A)");
+                if (ngang != null) KiemNgang(v, coc, ngang, kq, gDai, sy2, ymax, th: ch.LayThep(coc.Thep), bt: ch.LayBeTong(coc.CapBeTong), tm);
+                else tm.CB("Chưa kiểm tra cọc chịu lực ngang và uốn: chưa nhập các lớp đất.");
                 tm.CB("Lún móng cọc (khối móng quy ước) chưa kiểm tra – kỹ sư bổ sung theo TCVN 10304:2025.");
                 tm.TieuDe("Kết luận");
                 tm.Viet($"Móng {v.Ma}: {kq.TenTietDien}, thép đài {kq.TenThep}. Hệ số sử dụng lớn nhất {Dd.S(tm.HeSoMax, "0.00")} – {tm.KetLuan}.");

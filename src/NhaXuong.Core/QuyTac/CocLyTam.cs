@@ -41,6 +41,13 @@ namespace NhaXuong.Core.QuyTac
         public static double SucChiuNen(double d) => (SigmaCu / HeSoAnToan - SigmaCe / 4) * DienTich(d) / 1000;
         /// <summary>Lực kéo làm mất ứng suất nén trước trong bê tông, kN: σce·A0.</summary>
         public static double SucChiuKeo(double d) => SigmaCe * DienTich(d) / 1000;
+        /// <summary>
+        /// Mô men uốn nứt (kNm) và khả năng bền cắt (kN) của cọc loại A theo bảng 1 TCVN 7888, đọc từ bản 2008 đăng trên thuvienphapluat.vn; chưa đối chiếu bản 2014.
+        /// </summary>
+        public static (double MNut, double Cat) Uon(double d) => Chon(d).D switch { 300 => (24.5, 99.1), 350 => (34.3, 118.7), 400 => (54.0, 148.1), 500 => (103.0, 228.6), _ => (166.8, 311.0) };
+        /// <summary>Mô men quán tính, m⁴, và mô đun đàn hồi bê tông cọc, MPa.</summary>
+        public static double QuanTinh(double d) { var c = Chon(d); return Math.PI / 64 * (Math.Pow(c.D / 1000, 4) - Math.Pow((c.D - 2 * c.Day) / 1000, 4)); }
+        public const double E = 40000;
         /// <summary>Số đoạn cọc ghép thành chiều dài L (mm).</summary>
         public static int SoDoan(double d, double dai) => Math.Max(1, (int)Math.Ceiling(dai / Chon(d).DoanDaiNhat - 1e-9));
     }

@@ -111,6 +111,7 @@
     "heSoTangN": 1.2,
     "hDaiMin": 500,
     "tyLeSucKhangNho": 0.3,
-    "nguon": "TCVN 10304:2025: Rc,d người dùng nhập (từ thí nghiệm hoặc tính theo 7.2), mặc định 400 kN cho cọc 300×300 dài 12 m là GIẢ ĐỊNH; khoảng cách cọc ≥ 3d (giữ theo bản 2014, 8.13), tim cọc đến mép đài ≥ 1,0d (mép cọc cách mép đài ≥ 0,5d); số cọc sơ bộ n = 1,2·N/Rc,d; kiểm tra Pmax ≤ Rc,d; cọc chịu nhổ Pmin ≥ −Rt,d với Rt,d = tyLeSucKhangNho·Rc,d (GIẢ ĐỊNH 0,3 – phần ma sát thân cọc; nhập 0 nếu không cho cọc chịu nhổ) và ≤ Rs·As của thép cọc"
+    "chuyenViNgang": 10,
+    "nguon": "TCVN 10304:2025: Rc,d người dùng nhập (từ thí nghiệm hoặc tính theo 7.2), mặc định 400 kN cho cọc 300×300 dài 12 m là GIẢ ĐỊNH; khoảng cách cọc ≥ 3d (8.13), tim cọc đến mép đài ≥ 1,0d (mép cọc cách mép đài ≥ 0,5d); số cọc sơ bộ n = 1,2·N/Rc,d; kiểm tra Pmax ≤ Rc,d; cọc chịu nhổ Pmin ≥ −Rt,d với Rt,d tính theo ma sát thân cọc (7.2.2.4) khi có các lớp đất; chưa có thì Rt,d = tyLeSucKhangNho·Rc,d (GIẢ ĐỊNH 0,3) và ≤ Rs·As của thép cọc"
   }
 }
