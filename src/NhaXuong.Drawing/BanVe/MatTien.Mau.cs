@@ -105,14 +105,19 @@ namespace NhaXuong.Drawing.BanVe
             mt.LogoTrongKhung = mt.ChoLogo(g.Chu, (phai > 0 ? g.B : g.A) - phai * LogoCachGoc, zKinh + 150, (_, _) => mt.Nen.Z1 - 150, (g.B - g.A) * 0.5, g.Lo, 100, giuaCao: true, canh: phai);
             mt.ThemNapDo(g);
 
-            // Lam đứng ở từng trục cột, giữa hai ô kính cạnh nhau; dưới mái đón thì bắt đầu từ trên mái đón, gặp logo thì dừng dưới logo.
+            // Lam đứng ở từng trục cột, giữa hai ô kính cạnh nhau; gặp mái đón thì ngắt vừa bề dày mái, chạm cả mặt trên và mặt dưới; gặp logo thì dừng dưới logo.
             var o = g.Lo.Select(q => (q.S0, q.S1)).OrderBy(q => q.S0).ToList();
             for (int i = 0; i + 1 < o.Count; i++)
             {
                 double s0 = o.Take(i + 1).Max(q => q.S1), s1 = o[i + 1].S0; if (s1 - s0 < 250 || s1 - s0 > 2500) continue;
-                double s = (s0 + s1) / 2, z0 = g.Xe.Where(q => q.S0 - g.VuotCua(q) < s + 200 && q.S1 + g.VuotCua(q) > s - 200).Select(q => g.DinhMaiHien(q) + 100).DefaultIfEmpty(0).Max(), z1 = mt.Nen.Z1;
+                double s = (s0 + s1) / 2, z1 = mt.Nen.Z1;
                 if (mt.Logo is { } lg && s + 200 > lg.S0 && s - 200 < lg.S1) z1 = lg.Z0 - 300;
-                if (z1 - z0 > 600) mt.Lam.Add(new O(s - LamRong / 2, s + LamRong / 2, z0, z1));
+                var mai = g.Xe.Where(q => g.Md.Canopy && q.S0 - g.VuotCua(q) < s + 200 && q.S1 + g.VuotCua(q) > s - 200).Select(q =>
+                {
+                    double tren = g.Lo.Where(x => x.Z0 > q.Z1 && x.S0 < q.S1 + g.VuotCua(q) && x.S1 > q.S0 - g.VuotCua(q)).Select(x => x.Z0).DefaultIfEmpty(double.MaxValue).Min(), z = PhuKienMau.ZMaiFullKinh(q.Z1, tren, g.Md);
+                    return (z, z + g.Md.CanopyCao);
+                }).ToList();
+                foreach (var (a, b) in Bu(0, z1, mai)) if (b - a > 600) mt.Lam.Add(new O(s - LamRong / 2, s + LamRong / 2, a, b));
                 // Hai trục cột sát cửa chính nhất.
                 if (g.Chinh is { } ch && g.CoLoiVao && (s < ch.S0 || s > ch.S1 && mt.NeoTreo.All(q => q < ch.S1))) { if (s < ch.S0) mt.NeoTreo.Clear(); mt.NeoTreo.Add(s); }
             }

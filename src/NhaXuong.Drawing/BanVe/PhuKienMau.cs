@@ -39,6 +39,9 @@ namespace NhaXuong.Drawing.BanVe
         /// <summary>Điểm neo thanh treo cao hơn đỉnh mái đón; mái đón dài quá chân khung về mỗi bên.</summary>
         private const double CaoTreo = 2600, VuotChanKhung = 700;
 
+        /// <summary>Đáy mái đón mặt tiền full kính: dưới ô kính tầng trên (cao độ đáy <paramref name="tren"/>), trên cửa.</summary>
+        internal static double ZMaiFullKinh(double dinhCua, double tren, MatDungChuan md) => Math.Max(dinhCua + 50, Math.Min(dinhCua + md.CanopyCachCua, tren - md.CanopyCao - 30));
+
         public static List<CanopyDinhVi> Canopy(MoHinhDaDung m, ChuanBanVe c)
         {
             var md = c.MatDung; var kq = new List<CanopyDinhVi>();
@@ -55,9 +58,8 @@ namespace NhaXuong.Drawing.BanVe
                 if (mt?.Mau == MauMatTien.FullKinh && ra.Nhan(mt.Ra) > 0.9)
                 {
                     double ZDay(CuaDinhVi q) => (q.Tang > 1 ? m.KienTruc.NhieuTang?.ZTang(q.Tang) ?? 0 : 0) + q.CaoDoBau;
-                    double dinhCua = cua.CaoDoBau + cua.Cao;
-                    double tren = m.KienTruc.Cua.Where(q => q.Tuong == cua.Tuong && !q.LaLoiVao && ZDay(q) > dinhCua && Math.Abs((q.Tam - cua.Tam).Nhan(cua.Huong)) < nua + q.Rong / 2).Select(ZDay).DefaultIfEmpty(double.MaxValue).Min();
-                    z = Math.Max(dinhCua + 50, Math.Min(z, tren - md.CanopyCao - 30));
+                    double dinhCua = cua.CaoDoBau + cua.Cao, tren = m.KienTruc.Cua.Where(q => q.Tuong == cua.Tuong && !q.LaLoiVao && ZDay(q) > dinhCua && Math.Abs((q.Tam - cua.Tam).Nhan(cua.Huong)) < nua + q.Rong / 2).Select(ZDay).DefaultIfEmpty(double.MaxValue).Min();
+                    z = ZMaiFullKinh(dinhCua, tren, md);
                 }
                 List<double> neo = new(); double neoRa = 0, neoZ = z + md.CanopyCao + CaoTreo;
                 double S(Diem2 p) => (p - cua.Tam).Nhan(cua.Huong);

@@ -1,5 +1,12 @@
 # TIẾN ĐỘ
 
+## Mặt tiền full kính (26/12/2026)
+
+- Mẫu 4 `FullKinh` cho xưởng và nhà văn phòng: ô kính thật từ cao 100 tới dưới dầm từng tầng (nhà một tầng là các hàng chồng nhau), kính ốp cùng màu nối các ô trước sàn và cột, viền alu, lam đứng ở trục cột, logo góc phải trên cùng. Tường sau kính ốp vẫn giữ.
+- Ống thoát nước ở mặt full kính chuyển vào trong nhà, cạnh cột. Mái đón hạ cho vừa dải kính ốp trước sàn tầng 2.
+- Lối vào từ trên cao ở hai hông và phía sau giữ nguyên. Nhà văn phòng chưa tự bố trí lối vào từ trên cao.
+- Chưa có: tính khung xương nhôm, bát liên kết theo gió; kiểm tra dải ngăn cháy giữa các tầng ở vách kính; chưa mở trong AutoCAD, SketchUp, Revit thật.
+
 ## Xuất thuyết minh ra Word và PDF (26/12/2026)
 
 - Nút **Thuyết minh…** và lệnh `nhaxuong thuyetminh`: ba tập kiến trúc, kết cấu, biện pháp thi công; Word và PDF cùng nội dung. Dùng cho nhà xưởng và nhà văn phòng.
@@ -8,13 +15,6 @@
 - Tiêu chuẩn tra trên mạng 26/12/2026, chưa so bản in. Lực ép cọc theo TCVN 9394:2012 (`LucEpCoc.cs`), lấy cận dưới. Chưa có: tính toán giàn giáo, cẩu lắp, cấp điện nước thi công.
 - Phần **mô hình tính toán và nội lực** của tập kết cấu (`HoSo/ThuyetMinhMoHinh.cs`, hình ở `HoSo/VeSoDo.cs`): sơ đồ không gian, tên và tiết diện cấu kiện, liên kết, gán tải từng trường hợp, biểu đồ bao M, V, N, chuyển vị, phản lực, hệ số sử dụng. Hình và số lấy từ mô hình đã thiết kế, cũng là mô hình ghi ra `_MO-HINH-ETABS.e2k` kèm hồ sơ. Hình trong Word là EMF, trong PDF là nét vẽ.
 - Số ETABS chỉ in khi đã chạy `etabs-run` trên `_MO-HINH-ETABS.json` và số phần mềm trong tệp trùng phương án đang xuất; kết quả của bộ giả lập bị từ chối. Mới thử bằng bộ giả lập, chưa có lần chạy ETABS thật nào đưa vào thuyết minh.
-
-## Mặt tiền full kính (26/12/2026)
-
-- Mẫu 4 `FullKinh` cho xưởng và nhà văn phòng: ô kính thật từ cao 100 tới dưới dầm từng tầng (nhà một tầng là các hàng chồng nhau), kính ốp cùng màu nối các ô trước sàn và cột, viền alu, lam đứng ở trục cột, logo góc phải trên cùng. Tường sau kính ốp vẫn giữ.
-- Ống thoát nước ở mặt full kính chuyển vào trong nhà, cạnh cột. Mái đón hạ cho vừa dải kính ốp trước sàn tầng 2.
-- Lối vào từ trên cao ở hai hông và phía sau giữ nguyên. Nhà văn phòng chưa tự bố trí lối vào từ trên cao.
-- Chưa có: tính khung xương nhôm, bát liên kết theo gió; kiểm tra dải ngăn cháy giữa các tầng ở vách kính; chưa mở trong AutoCAD, SketchUp, Revit thật.
 
 ## Nhập khảo sát địa chất (26/12/2026)
 
