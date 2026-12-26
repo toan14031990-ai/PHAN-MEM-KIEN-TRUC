@@ -181,7 +181,7 @@ namespace NhaXuong.Drawing.BanVe.KetCau
             h.Ve = hh =>
             {
                 Duong("KT-DAT", -1200, 0, B + 1200, 0);
-                foreach (var c in cotKhung) { double a = c.Cot.Y - c.TietDien.H / 2, b = c.Cot.Y + c.TietDien.H / 2; ChuNhat("KC-COT", a, ZThanCot(c.ChanCot), b, ZDuoi(c.Cot.Y)); if (c.ChanCot != null) VeChanCot(c.Cot.Y, c.ChanCot, c.TietDien, c.Cot.Loai == LoaiCot.Hoi); }
+                foreach (var c in cotKhung) { Da("KC-COT", new BienCotKc(c, ZThanCot(c.ChanCot)).Bao(ZDuoi(c.Cot.Y), ZDuoi(c.Cot.Y))); if (c.ChanCot != null) VeChanCot(c.YChan, c.ChanCot, c.TdChan, c.Cot.Loai == LoaiCot.Hoi); }
                 foreach (var c in cotHoi) { double a = c.Cot.Y - c.TietDien.B / 2, b = c.Cot.Y + c.TietDien.B / 2; ChuNhat("KC-COT", a, ZThanCot(c.ChanCot), b, ZDuoi(c.Cot.Y)); if (c.ChanCot != null) VeChanCot(c.Cot.Y, c.ChanCot, c.TietDien, c.Cot.Loai == LoaiCot.Hoi); }
                 var ys = new List<double>();
                 for (double y = 0; y < B; y += 200) ys.Add(y);

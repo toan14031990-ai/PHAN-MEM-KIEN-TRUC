@@ -24,7 +24,7 @@ namespace NhaXuong.SketchUp
             {
                 if (_chanCot != null) return _chanCot;
                 _chanCot = new();
-                foreach (var c in _m.KetCau.Cot) if (c.ChanCot is { } ch) _chanCot[KhoaCot(c.Cot.X, c.Cot.Y)] = (c, ch);
+                foreach (var c in _m.KetCau.Cot) if (c.ChanCot is { } ch) _chanCot[KhoaCot(c.Cot.X, c.YChan)] = (c, ch);
                 return _chanCot;
             }
         }
@@ -46,7 +46,7 @@ namespace NhaXuong.SketchUp
         {
             foreach (var (cot, ch) in ChanCot.Values)
             {
-                var td = cot.TietDien;
+                var td = cot.TdChan;
                 double x = ch.BanDeX / 2, y = ch.BanDeY / 2, z1 = HinhChanCot.Vua, z2 = HinhChanCot.CaoBanDe(ch);
                 string bl = string.Join(";", ch.BuLong.Select(p => $"{p.X:0.#},{p.Y:0.#}"));
                 var k = _c.Lay($"CHANCOT|{td.H:0.#}|{td.B:0.#}|{td.Tw:0.#}|{td.Tf:0.#}|{ch.Xoay}|{ch.BanDeX:0}|{ch.BanDeY:0}|{ch.BanDeDay:0}|{ch.DuongKinh:0}|{ch.ChieuDaiNeo:0}|{ch.CoSuonDe}|{ch.SuonDay:0}|{ch.SuonCao:0}|{ch.SoSuonBung}|{ch.ChotRong:0}|{ch.ChotCao:0}|{ch.ChotDay:0}|{bl}", () =>
@@ -85,7 +85,7 @@ namespace NhaXuong.SketchUp
                     }
                     return g;
                 });
-                _c.Dat(k, NhanChanCot, $"Chân cột {cot.Ma} {cot.Cot.ViTri}", new Diem3(cot.Cot.X, cot.Cot.Y, cot.ZChan));
+                _c.Dat(k, NhanChanCot, $"Chân cột {cot.Ma} {cot.Cot.ViTri}", new Diem3(cot.Cot.X, cot.YChan, cot.ZChan));
             }
         }
 

@@ -99,7 +99,7 @@
   "khoiNha.kieuCotThep": {
    "nhan": "Kiểu cột thép",
    "donVi": "",
-   "goiY": "Chỉ dùng cho khung thép. Thép hình H: chọn trong các cỡ cán sẵn"
+   "goiY": "Chỉ dùng cho khung thép. Thép hình H: chọn trong các cỡ cán sẵn. Cột biên vát: xưởng một tầng không cầu trục"
   },
   "khoiNha.phuongPhapThiCong": {
    "nhan": "Phương pháp thi công (BTCT)",
@@ -1779,6 +1779,11 @@
    "donVi": "mm",
    "goiY": ""
   },
+  "ketCau.cotBienHChan": {
+   "nhan": "Cột biên vát: chiều cao chân cột",
+   "donVi": "mm",
+   "goiY": "Trống = nửa chiều cao đầu cột"
+  },
   "ketCau.cotGiua": {
    "nhan": "Cột giữa (tiết diện I, H)",
    "donVi": "",
@@ -2552,6 +2557,7 @@
   "KieuLanCan.ThanhNgang": "Thanh ngang",
   "KieuCotThep.HCanNong": "Thép hình H cán nóng",
   "KieuCotThep.ToHop": "Chữ I tổ hợp hàn",
+  "KieuCotThep.Vat": "Cột biên vát",
   "LienKetChanCot.Khop": "Khớp",
   "LienKetChanCot.Ngam": "Ngàm",
   "LienKetChanCot.TuDong": "Tự động",

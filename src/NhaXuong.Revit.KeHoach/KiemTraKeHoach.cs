@@ -46,8 +46,10 @@ namespace NhaXuong.Revit.KeHoach
             Them(k, thieu3.Count == 0, $"Khớp mô hình 3D (IFC): {soDung - thieu3.Count}/{soDung} phần tử có trong kế hoạch Revit, cùng mã" + (thieu3.Count > 0 ? " — thiếu " + string.Join(", ", thieu3.Take(8)) : "."));
             if (tc.Cot)
             {
-                int n = k.Cot.Count(c => c.Nhom is "KC-COT" or "KC-COT-VP");
-                int n3 = m3.PhanTu.Count(p => p.Nhom is NhomPhanTu.Cot or NhomPhanTu.CotHoi or NhomPhanTu.CotVanPhong);
+                // Cột vát dựng thành nhiều đoạn: chỉ đếm đoạn chân.
+                static bool DoanPhu(string ma) => ma.Contains("/DAU") || ma.Contains("/VAT");
+                int n = k.Cot.Count(c => c.Nhom is ("KC-COT" or "KC-COT-VP") && !DoanPhu(c.Ma));
+                int n3 = m3.PhanTu.Count(p => p.Nhom is (NhomPhanTu.Cot or NhomPhanTu.CotHoi or NhomPhanTu.CotVanPhong) && !DoanPhu(p.Ma));
                 Them(k, n == kc.Cot.Count && n == n3, $"Cột: {n} cột Revit / {n3} cột mô hình 3D (IFC) / {kc.Cot.Count} cột kết cấu.");
                 bool caoDung = k.Cot.All(c => c.ZDinh > c.ZChan + 1);
                 Them(k, caoDung, "Mọi cột có đỉnh cao hơn chân.");

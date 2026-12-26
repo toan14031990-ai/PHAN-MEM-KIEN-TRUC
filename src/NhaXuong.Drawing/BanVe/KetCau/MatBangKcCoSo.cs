@@ -78,7 +78,7 @@ namespace NhaXuong.Drawing.BanVe.KetCau
         /// <summary>Tiết diện cột thật (chữ I hoặc chữ nhật) tại (x, y), h theo phương Y (cột hồi: h theo X).</summary>
         protected void VeTietDienCot(CotKc c, string lop = "KC-COT")
         {
-            var td = c.TietDien;
+            var td = c.TdChan;   // mặt bằng cắt ngang chân cột
             bool xoay = c.Cot.Loai == Core.CauHinh.LoaiCot.Hoi;
             double h = td.H, b = td.B;
             List<Diem> vien;
@@ -90,9 +90,9 @@ namespace NhaXuong.Drawing.BanVe.KetCau
                     (-b/2,-h/2), (b/2,-h/2), (b/2,-h/2+tf), (tw/2,-h/2+tf), (tw/2,h/2-tf), (b/2,h/2-tf),
                     (b/2,h/2), (-b/2,h/2), (-b/2,h/2-tf), (-tw/2,h/2-tf), (-tw/2,-h/2+tf), (-b/2,-h/2+tf),
                 };
-                vien = cb.Select(p => xoay ? new Diem(c.Cot.X + p.V, c.Cot.Y + p.U) : new Diem(c.Cot.X + p.U, c.Cot.Y + p.V)).ToList();
+                vien = cb.Select(p => xoay ? new Diem(c.Cot.X + p.V, c.YChan + p.U) : new Diem(c.Cot.X + p.U, c.YChan + p.V)).ToList();
             }
-            else vien = ChuNhat(c.Cot.X, c.Cot.Y, xoay ? h : b, xoay ? b : h);
+            else vien = ChuNhat(c.Cot.X, c.YChan, xoay ? h : b, xoay ? b : h);
             _to.Them(new ToMau(lop, vien, MauToMau.Dac));
             _to.Them(new DaTuyen(lop, vien, true));
         }

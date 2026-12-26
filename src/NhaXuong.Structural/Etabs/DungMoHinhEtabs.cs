@@ -189,9 +189,13 @@ namespace NhaXuong.Structural.Etabs
                 var sd = kh.Sd.SoDo;
                 double z = h.Z / 1000;
                 var dung = sd.Thanh.Where(t => t.Loai is "Cot" or "CotHoi" or "CotVanPhong")
-                    .Where(t => Math.Abs(sd.Nut[t.NutDau].Y - sd.Nut[t.NutCuoi].Y) < 1e-6)
                     .Where(t => z >= Math.Min(sd.Nut[t.NutDau].Z, sd.Nut[t.NutCuoi].Z) - 1e-6 && z <= Math.Max(sd.Nut[t.NutDau].Z, sd.Nut[t.NutCuoi].Z) + 1e-6)
-                    .Select(t => sd.Nut[t.NutDau].Y).Distinct().OrderBy(y => y).ToList();
+                    .Select(t =>
+                    {
+                        // Cột vát có tim nghiêng: lấy vị trí tim tại cao độ xà gồ
+                        var a = sd.Nut[t.NutDau]; var b = sd.Nut[t.NutCuoi];
+                        return Math.Abs(b.Y - a.Y) < 1e-6 ? a.Y : Math.Round(a.Y + (b.Y - a.Y) * (z - a.Z) / (b.Z - a.Z), 6);
+                    }).Distinct().OrderBy(y => y).ToList();
                 dung = dung.Where(y => y >= h.S0 / 1000 - 0.6 && y <= h.S1 / 1000 + 0.6).ToList();
                 for (int i = 0; i + 1 < dung.Count; i++)
                     if (dung[i + 1] - dung[i] > 0.5)

@@ -110,9 +110,11 @@ namespace NhaXuong.Drawing.BanVe.KetCau
 
         // ─────────── 1. chân cột thép ───────────
         /// <summary>Móng của chính cột biên đang vẽ (cột giữa có thể khác tiết diện nên bản đế, cổ móng khác).</summary>
-        private LoaiMongKc MongBien => KC.LoaiMong.OrderBy(t => t.ChanCot == null).ThenBy(t => Math.Round(Math.Abs(t.CotBy - KC.CotBien.H) + Math.Abs(t.CotBx - KC.CotBien.B))).ThenByDescending(t => t.NTinhToan).First();
+        /// <summary>Tiết diện cột biên tại chân (cột vát: chân hẹp hơn đầu cột).</summary>
+        private TietDienKc CotChan => KC.CotBienChan ?? KC.CotBien;
+        private LoaiMongKc MongBien => KC.LoaiMong.OrderBy(t => t.ChanCot == null).ThenBy(t => Math.Round(Math.Abs(t.CotBy - CotChan.H) + Math.Abs(t.CotBx - KC.CotBien.B))).ThenByDescending(t => t.NTinhToan).First();
         private ChanCotKc ChanCot => MongBien.ChanCot
-            ?? new ChanCotKc { LienKet = KC.ChanCot, BanDeX = KC.CotBien.B + 150, BanDeY = KC.CotBien.H + 200, BanDeDay = 20, SoBuLong = 4, DuongKinh = 24, ChieuDaiNeo = 600 };
+            ?? new ChanCotKc { LienKet = KC.ChanCot, BanDeX = KC.CotBien.B + 150, BanDeY = CotChan.H + 200, BanDeDay = 20, SoBuLong = 4, DuongKinh = 24, ChieuDaiNeo = 600 };
 
         private static string HanChanCot(ChanCotKc cc) => cc.HanCanh > 0 ? $"Hàn bao quanh chân cột hf = {cc.HanCanh:0}" : "Cánh cột vát mép, hàn ngấu hoàn toàn";
         private static string TenSuonDe(ChanCotKc cc) => $"Sườn đế PL{cc.SuonDay:0} cao {cc.SuonCao:0}, hf = {cc.HanSuon:0}" + (cc.SoSuonBung > 0 ? $"; {cc.SoSuonBung} sườn mỗi bên bụng" : "");
@@ -120,7 +122,7 @@ namespace NhaXuong.Drawing.BanVe.KetCau
 
         private Hinh HinhMatDungChanCot(int tl)
         {
-            var c = KC.CotBien; var cc = ChanCot;
+            var c = CotChan; var cc = ChanCot;
             var t = MongBien;
             double rong = Math.Max(cc.BanDeY, t.CoBy) / 2 + 150, sau = cc.ChieuDaiNeo + 100;
             var h = new Hinh { Ten = TenCT(1), TyLe = tl, U0 = -rong, U1 = rong, V0 = -sau - 100, V1 = 950, LeTrai = 16, LePhai = 44, LeDuoi = 12, LeTren = 4 };
@@ -155,7 +157,7 @@ namespace NhaXuong.Drawing.BanVe.KetCau
 
         private Hinh HinhBanDe(int tl)
         {
-            var c = KC.CotBien; var cc = ChanCot;
+            var c = CotChan; var cc = ChanCot;
             var h = new Hinh { Ten = "MẶT BẰNG BẢN ĐẾ CHÂN CỘT", TyLe = tl, U0 = -cc.BanDeY / 2 - 120, U1 = cc.BanDeY / 2 + 120, V0 = -cc.BanDeX / 2 - 150, V1 = cc.BanDeX / 2 + 60, LeTrai = 14, LePhai = 8, LeDuoi = 12, LeTren = 4 };
             h.Ve = hh =>
             {

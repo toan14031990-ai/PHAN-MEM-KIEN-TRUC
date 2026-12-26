@@ -453,6 +453,9 @@ namespace NhaXuong.DuToan.MoHinh.BocKhoiLuong
             var d = new Dictionary<string, TietDienKc>(StringComparer.OrdinalIgnoreCase);
             void T(TietDienKc? t) { if (t != null && t.Ten.Length > 0 && !d.ContainsKey(t.Ten)) d[t.Ten] = t; }
             foreach (var t in new[] { Kc.CotBien, Kc.CotGiua, Kc.CotHoi, Kc.Keo, Kc.Nach, Kc.DamCauTruc, Kc.XaGoMai, Kc.XaGoTuong, Kc.GiangMai, Kc.GiangCot, Kc.GiangCotDuoi, Kc.ThanhChong, Kc.ThanhChongXaGo }) T(t);
+            // Cột vát: tiết diện trung bình theo chiều cao cột (chu vi, khối lượng đều thay đổi tuyến tính).
+            foreach (var c in Kc.Cot.Where(c => c.TietDienChan != null))
+                if (!d.ContainsKey(c.TenTietDien)) d[c.TenTietDien] = CotVat.TheoTyLe(c.TietDienChan!, c.TietDien, 1 - (c.ZHetVat - c.ZChan) / c.ChieuDai / 2);
             foreach (var c in Kc.Cot) T(c.TietDien);
             foreach (var n in Kc.NocGio) { T(n.Khung); T(n.XaGoDo); foreach (var g in n.Giang.Concat(n.DamPhu)) T(g.TietDien); }
             if (Kc.ChanMai is { } cm) { T(cm.Tru); T(cm.XaGo); }
@@ -477,7 +480,7 @@ namespace NhaXuong.DuToan.MoHinh.BocKhoiLuong
             var tdTen = TietDienTheoTen();
             double tyLe = _c.TyLeBanMaLienKet / 100;
             var k = Kc.KhungDienHinh;
-            var yCot = k.Thanh.Where(t => t.Loai == LoaiThanhKhung.Cot).Select(t => k.TimNut(t.NutDau).Y).Distinct().OrderBy(y => y).ToList();
+            var yCot = k.Thanh.Where(t => t.Loai == LoaiThanhKhung.Cot).Select(t => k.TimNut(t.NutCuoi).Y).Distinct().OrderBy(y => y).ToList();
             double nhip = yCot.Count > 1 ? yCot.Zip(yCot.Skip(1), (a, b) => b - a).Max() / 1000 : 0;
             string kd = nhip <= 18 ? "≤18m" : nhip <= 24 ? "≤24m" : ">24m";
             string macThep = _m.QuyTacKetCau.Thep.MacThep;

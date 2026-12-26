@@ -210,8 +210,30 @@ namespace NhaXuong.Revit.KeHoach
 
         private static (double X, double Y, double Z) V(Diem3 d) => (d.X, d.Y, d.Z);
 
+        private const int SoBacCotVat = 4;
+
+        /// <summary>Cột vát: Revit dựng đoạn vát thành các đoạn thẳng đứng tiết diện tăng dần, mép ngoài thẳng hàng.</summary>
+        private void ThemCotVat(Thanh3D t)
+        {
+            for (int i = 0; i < SoBacCotVat; i++)
+            {
+                double ta = (double)i / SoBacCotVat, tb = (double)(i + 1) / SoBacCotVat;
+                Diem3 P(double k) => t.Dau + (t.Cuoi - t.Dau) * k;
+                var giua = P((ta + tb) / 2); var td = CotVat.TheoTyLe(t.TdDau, t.TdCuoi, (ta + tb) / 2);
+                var tron = TietDienKc.ChuI(Math.Round(td.H), td.B, td.Tw, td.Tf);
+                ThemCot(new Thanh3D
+                {
+                    Ma = i == 0 ? t.Ma : $"{t.Ma}/VAT{i + 1}", KyHieu = t.KyHieu, Ten = $"{t.Ten} (đoạn vát {i + 1}/{SoBacCotVat})", Nhom = t.Nhom, Tang = t.Tang, ViTri = t.ViTri, VatLieu = t.VatLieu, HuongCao = t.HuongCao, BenNgoai = t.BenNgoai,
+                    Dau = new Diem3(giua.X, giua.Y, P(ta).Z), Cuoi = new Diem3(giua.X, giua.Y, P(tb).Z), TdDau = tron, TdCuoi = tron,
+                });
+            }
+            string ghi = $"Cột biên vát: đoạn vát dựng thành {SoBacCotVat} đoạn tiết diện tăng dần từ chân lên; bản vẽ gia công lấy theo tờ chi tiết cột.";
+            if (!_k.GhiChu.Contains(ghi)) _k.GhiChu.Add(ghi);
+        }
+
         private void ThemCot(Thanh3D t)
         {
+            if (t.Vat) { ThemCotVat(t); return; }
             var l = LoaiTietDien(t.TdDau, true, t.VatLieu);
             if (l == null) return;
             double z0 = Math.Min(t.Dau.Z, t.Cuoi.Z), z1 = Math.Max(t.Dau.Z, t.Cuoi.Z);

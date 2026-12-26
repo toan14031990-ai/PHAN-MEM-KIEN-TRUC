@@ -87,14 +87,21 @@ namespace NhaXuong.Core.MoHinh3D
                 {
                     Ma = $"COT/{cv.ViTri}{(cv.TaiKheNhiet ? (cv.X < l.Tim(cv.TrucNgang)!.ToaDo ? "a" : "b") : "")}", KyHieu = c.Ma,
                     Ten = $"Cột {loai} {c.Ma} {cv.ViTri}", Nhom = nhom, Tang = Tang1, ViTri = cv.ViTri,
-                    Dau = new Diem3(cv.X, cv.Y, c.ZChan), Cuoi = new Diem3(cv.X, cv.Y, c.ZDinh),
-                    TdDau = c.TietDien, TdCuoi = c.TietDien, VatLieu = VL(c.TietDien),
+                    Dau = new Diem3(cv.X, c.YChan, c.ZChan), Cuoi = new Diem3(cv.X, cv.Y, c.TietDienChan == null ? c.ZDinh : c.ZHetVat),
+                    TdDau = c.TdChan, TdCuoi = c.TietDien, VatLieu = VL(c.TietDien),
                     // Cột khung: h theo Y (uốn trong mặt phẳng khung); cột hồi đặt xoay: h theo X (chịu gió lên tường hồi).
                     HuongCao = cv.Loai == LoaiCot.Hoi ? Diem3.TrucX : Diem3.TrucY,
                     BenNgoai = cv.Loai != LoaiCot.VanPhong && cv.Loai != LoaiCot.Giua,
                 });
                 t.ThuocTinh["LienKetChan"] = c.Chan == LienKetGoi.Ngam ? "ngàm" : "khớp";
                 cotTheoDinhVi[cv] = t;
+                // Cột vát: đoạn đầu cột không đổi tiết diện, cao hết vùng liên kết kèo.
+                if (c.TietDienChan != null)
+                    Them(new Thanh3D
+                    {
+                        Ma = t.Ma + "/DAU", KyHieu = c.Ma, Ten = t.Ten + " (đoạn đầu)", Nhom = nhom, Tang = Tang1, ViTri = cv.ViTri, VatLieu = t.VatLieu,
+                        Dau = t.Cuoi, Cuoi = new Diem3(cv.X, cv.Y, c.ZDinh), TdDau = c.TietDien, TdCuoi = c.TietDien, HuongCao = Diem3.TrucY, BenNgoai = t.BenNgoai,
+                    });
             }
 
             // ─────────── kèo / dầm mái (khung ngang) ───────────

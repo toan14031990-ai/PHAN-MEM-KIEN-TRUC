@@ -61,7 +61,7 @@ namespace NhaXuong.Structural.Etabs.Api
 
         public static readonly Dictionary<string, string> TenNhom = new()
         {
-            ["cotBien"] = "Cột biên", ["cotGiua"] = "Cột giữa", ["cotHoi"] = "Cột hồi", ["keo"] = "Kèo (xà ngang)", ["nach"] = "Đoạn nách kèo (vát)",
+            ["cotBien"] = "Cột biên", ["cotGiua"] = "Cột giữa", ["cotHoi"] = "Cột hồi", ["keo"] = "Kèo (xà ngang)", ["nach"] = "Đoạn nách kèo (vát)", ["cotVat"] = "Đoạn vát cột biên",
             ["damCauTruc"] = "Dầm cầu trục", ["xaGoMai"] = "Xà gồ mái", ["xaGoTuong"] = "Xà gồ tường", ["giangMai"] = "Giằng mái", ["giangCot"] = "Giằng cột",
             ["thanhChong"] = "Thanh chống", ["cuaTroi"] = "Khung cửa trời", ["cotVanPhong"] = "Cột văn phòng", ["damVanPhong"] = "Dầm văn phòng", ["khac"] = "Khác",
         };
@@ -81,7 +81,7 @@ namespace NhaXuong.Structural.Etabs.Api
                 };
             return t.Nhom switch
             {
-                "Cot" => kc?.CotGiua != null && Trung(td, kc.CotGiua) ? "cotGiua" : "cotBien",
+                "Cot" => kc?.CotGiua != null && Trung(td, kc.CotGiua) ? "cotGiua" : kc?.CotBien == null || kc.CotBienHChan == null || Trung(td, kc.CotBien) ? "cotBien" : "cotVat",
                 "Keo" => kc?.Keo == null || Trung(td, kc.Keo) ? "keo" : "nach",
                 "CotHoi" => "cotHoi", "DamCauTruc" => "damCauTruc", "XaGoMai" => "xaGoMai", "XaGoTuong" => "xaGoTuong",
                 "GiangMai" => "giangMai", "GiangCot" => "giangCot", "ThanhChong" => "thanhChong",
@@ -127,7 +127,7 @@ namespace NhaXuong.Structural.Etabs.Api
         }
 
         /// <summary>Nhóm cấu kiện mà mô hình ETABS chứa đủ tải quyết định (cấu kiện khung ngang chịu tải khung).</summary>
-        public static readonly HashSet<string> NhomTaiDayDu = new() { "cotBien", "cotGiua", "keo", "nach", "cotVanPhong", "damVanPhong" };
+        public static readonly HashSet<string> NhomTaiDayDu = new() { "cotBien", "cotGiua", "cotVat", "keo", "nach", "cotVanPhong", "damVanPhong" };
 
         public static double DienTich(TietDienE? t) => t == null ? 0 : t.A > 0 ? t.A : 0;
 

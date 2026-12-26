@@ -1,0 +1,118 @@
+using System;
+using System.Collections.Generic;
+using System.IO;
+using System.Linq;
+using NhaXuong.Core.KetCau;
+using NhaXuong.Core.LuuTru;
+using NhaXuong.Core.MoHinh;
+using NhaXuong.Core.QuyTac;
+using NhaXuong.Structural.CauHinh;
+using NhaXuong.Structural.Etabs;
+using NhaXuong.Structural.Etabs.Api;
+using NhaXuong.Structural.NoiLuc;
+using NhaXuong.Structural.TaiTrong;
+using NhaXuong.Structural.ThietKeThep;
+using Xunit;
+
+namespace NhaXuong.Structural.Tests
+{
+    /// <summary>Cột biên vát: sơ đồ tính, chọn tiết diện chân – đầu, kiểm tra tại từng điểm, ETABS.</summary>
+    public class CotVatTests
+    {
+        private static readonly string TepMau1 = Path.Combine(AppContext.BaseDirectory, "mau", "mau1_thep_1nhip_24x72.json");
+
+        private static CongTrinh Mau1(KieuCotThep kieu)
+        {
+            var ct = DocGhiMoHinh.DocTep(TepMau1).CongTrinh!;
+            ct.CauTruc.Clear();
+            ct.KhoiNha.KieuCotThep = kieu;
+            return ct;
+        }
+
+        private static KetQuaThietKeThep ThietKe(KieuCotThep kieu) =>
+            new ThietKeKhungThep(null, CauHinhTaiTrong.MacDinh(), KhaiBaoTaiTrong.DocTuMoHinh(TepMau1), CauHinhNoiLuc.MacDinh(), KhaiBaoNoiLuc.DocTuMoHinh(TepMau1)).ThietKe(Mau1(kieu));
+
+        [Fact]
+        public void ThietKe_ChonCapChanDau_DatVaNheHonCotDeu()
+        {
+            var vat = ThietKe(KieuCotThep.Vat); var deu = ThietKe(KieuCotThep.ToHop);
+            Assert.True(vat.HoiTu);
+            var n = vat.Nhom.Single(x => x.Loai == LoaiCauKien.CotBien);
+            Assert.NotNull(n.Nach);
+            Assert.InRange(n.Nach!.H, CotVat.ChanNhoNhat, n.TietDien.H - 1);
+            Assert.InRange(n.HeSoMax, 0.5, 1.0);
+            Assert.True(n.KhoiLuongKg < deu.Nhom.Single(x => x.Loai == LoaiCauKien.CotBien).KhoiLuongKg);
+            // mô hình đã ghi đúng cặp chân – đầu
+            var kc = DungMoHinh.Dung(vat.CongTrinh).MoHinh!.KetCau;
+            Assert.Equal(n.Nach.H, kc.CotBienChan!.H);
+            Assert.Equal(n.TietDien.Ten, kc.CotBien.Ten);
+            // tỉ lệ khối lượng theo sơ đồ tính trên thống kê bản vẽ: cột vát cũng như cột đều (cùng cách tính chiều dài)
+            double TyLe(KetQuaThietKeThep k)
+            {
+                var m = DungMoHinh.Dung(k.CongTrinh).MoHinh!.KetCau;
+                return k.Nhom.Single(x => x.Loai == LoaiCauKien.CotBien).KhoiLuongKg / m.ThongKeThepHinh.Single(d => d.TietDien == m.TenCotBien).TongKg;
+            }
+            double rv = TyLe(vat), rd = TyLe(deu);
+            Assert.True(Math.Abs(rv - rd) < 0.01, $"vát {rv}, đều {rd}");
+        }
+
+        [Fact]
+        public void KiemTra_TungDiemDungTietDienCuaDiem_CungCoThiNhuCotDeu()
+        {
+            var kt = new KiemTraCauKienI(CauHinhThietKeThep.MacDinh());
+            var dau = TietDienKc.ChuI(600, 300, 8, 12); var chan = TietDienKc.ChuI(300, 300, 8, 12);
+            CauKienKhung Ck() => new()
+            {
+                Ma = "C", Loai = LoaiCauKien.CotBien, ChieuDai = 8, Lx = 16, ToHop = { "TH1" },
+                Diem = Enumerable.Range(0, 9).Select(i => new DiemCauKien { S = i, ThamSoVat = i / 8.0, NoiLuc = new[] { new NoiLucDiem(-100, 40.0 * i, 40) } }).ToList(),
+            };
+            double Hs(KetQuaCauKien k, string ten) => k.Muc.Single(m => m.Ten == ten).HeSo;
+            var vat = kt.KiemTra(Ck(), dau, chan); var deu = kt.KiemTra(Ck(), dau, null);
+            Assert.Equal(Hs(deu, "Ứng suất pháp"), Hs(vat, "Ứng suất pháp"), 9);          // quyết định ở đỉnh cột: cùng tiết diện
+            Assert.True(Hs(vat, "Ứng suất tiếp") > 1.8 * Hs(deu, "Ứng suất tiếp"));        // lực cắt tại chân: bụng chỉ còn một nửa
+            Assert.True(Hs(vat, "Độ mảnh trong mặt phẳng λx") > Hs(deu, "Độ mảnh trong mặt phẳng λx"));
+            // dò nhanh và kiểm tra đầy đủ cho cùng hệ số
+            Assert.Equal(vat.HeSoMax, kt.KiemTra(Ck(), dau, chan, true).HeSoMax, 9);
+            // chân bằng đầu (vát 0 mm): trong mặt phẳng, bền, độ mảnh trùng cột đều
+            var bang = kt.KiemTra(Ck(), dau, TietDienKc.ChuI(600, 300, 8, 12));
+            foreach (var ten in new[] { "Ứng suất pháp", "Ứng suất tiếp", "Độ mảnh trong mặt phẳng λx", "Ổn định trong mặt phẳng (nén – uốn)", "Ổn định tổng thể khi uốn (φb)" })
+                Assert.Equal(Hs(deu, ten), Hs(bang, ten), 6);
+        }
+
+        [Fact]
+        public void SoDoTinh_TimNghieng_CanBangTai_EtabsTrungBoGiai()
+        {
+            var ct = Mau1(KieuCotThep.Vat);
+            ct.KetCau!.CotBien = new TietDienIKhaiBao { H = 650, B = 300, Tw = 6, Tf = 12 }; ct.KetCau.CotBienHChan = 300;
+            var m0 = DungMoHinh.Dung(ct).MoHinh!;
+            var l = new LapTaiTrong(m0, CauHinhTaiTrong.MacDinh(), KhaiBaoTaiTrong.DocTuMoHinh(TepMau1));
+            var tai = l.Lap();
+            var dsd = new DungSoDoTinh(l, CauHinhNoiLuc.MacDinh(), KhaiBaoNoiLuc.DocTuMoHinh(TepMau1));
+            var kn = tai.Khung.First(k => !k.KhungDau); var sk = dsd.Dung(kn.Ten); var sd = sk.SoDo;
+            var c = m0.KetCau.Cot.First(x => x.TietDienChan != null && x.Cot.Y < 12000);
+            var goi = sd.Nut.Where(n => n.Goi != LoaiGoi.Khong).OrderBy(n => n.Y).First();
+            Assert.Equal(c.YChan / 1000, goi.Y, 6);
+            Assert.True(sd.Thanh.Where(t => t.Loai == "Cot").Select(t => t.TietDien.Ten).Distinct().Count() >= 4);
+            // tổng phản lực đứng của tĩnh tải bằng tổng tải đứng đã lập
+            var pt = new PhanTichNoiLuc(sk);
+            var tt = pt.Giai.KetQua.First(k => k.Ma == "TT1");
+            Assert.InRange(tt.PhanLuc.Values.Sum(r => r[1]) / Math.Abs(kn.TongDung("TT1")), 0.999, 1.001);
+
+            var bd = new DungMoHinhEtabs(l, dsd, tai);
+            var m = bd.Dung(PhamViEtabs.KhungPhang);
+            string edb = Path.Combine(Path.GetTempPath(), $"nx_v_{Guid.NewGuid():N}.edb");
+            try
+            {
+                var ch = CauHinhEtabs.MacDinh();
+                using var api = OApiPhanChieu.KetNoi(ch, Path.Combine(AppContext.BaseDirectory, "ETABSv1.dll"));
+                var r = ChayEtabs.Chay(api, m, bd.Khung, ct.KetCau, ch, CauHinhThietKeThep.MacDinh().ThuVien.I, new Dictionary<string, KetQuaNhomPhanMem>(),
+                    new TuyChonChayEtabs { ThietKe = false, TuChon = false, TepLuu = edb }, dsd.KhungDienHinh());
+                Assert.True(r.SoSanh.SaiSoNoiLucMax < 1e-6, $"nội lực lệch {r.SoSanh.SaiSoNoiLucMax}");
+                Assert.True(r.SoSanh.SaiSoChuyenViMax < 1e-6, $"chuyển vị lệch {r.SoSanh.SaiSoChuyenViMax}");
+                var nhom = DongBoTietDien.TietDienChinh(m, ct.KetCau);
+                Assert.Contains("cotVat", nhom.Keys); Assert.Equal("I650x300x6x12", nhom["cotBien"]);
+            }
+            finally { if (File.Exists(edb)) File.Delete(edb); }
+        }
+    }
+}

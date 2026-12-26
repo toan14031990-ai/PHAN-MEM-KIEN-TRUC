@@ -119,7 +119,7 @@ namespace NhaXuong.Core.NhapNhanh
             ("vungGio", "Vùng gió", VungGio),
             ("dangDiaHinh", "Dạng địa hình", DangDiaHinh?.ToString()),
             ("loaiKhung", "Loại khung", LoaiKhung switch { MoHinh.LoaiKhung.Btct => "BTCT", MoHinh.LoaiKhung.ThepTienChe => "Thép tiền chế", _ => null }),
-            ("kieuCotThep", "Kiểu cột thép", KieuCotThep switch { MoHinh.KieuCotThep.HCanNong => "thép hình H", MoHinh.KieuCotThep.ToHop => "chữ I tổ hợp", _ => null }),
+            ("kieuCotThep", "Kiểu cột thép", KieuCotThep switch { MoHinh.KieuCotThep.HCanNong => "thép hình H", MoHinh.KieuCotThep.Vat => "cột biên vát", MoHinh.KieuCotThep.ToHop => "chữ I tổ hợp", _ => null }),
             ("phuongPhapThiCong", "Thi công khung BTCT", PhuongPhapThiCong switch { MoHinh.PhuongPhapThiCong.ToanKhoi => "đổ toàn khối", MoHinh.PhuongPhapThiCong.LapGhep => "lắp ghép", _ => null }),
             ("beRong", "Bề rộng nhà (m)", M(BeRong)),
             ("nhip", "Nhịp (m)", Nhip == null ? null : string.Join(" + ", Nhip.Select(n => M(n)))),

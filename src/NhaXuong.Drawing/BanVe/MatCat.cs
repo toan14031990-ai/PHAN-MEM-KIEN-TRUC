@@ -67,7 +67,7 @@ namespace NhaXuong.Drawing.BanVe
         private readonly List<TuongCat> _tuongCat = new();
         private readonly List<(Hop Hop, CuaDinhVi Cua)> _cuaThay = new();
         private readonly List<(double SA, double SB, double Z)> _xayThay = new();
-        private readonly List<(double SA, double SB, double Z0, double Z1, string Ma, ChanCotKc? De, TietDienKc? Td, bool TheoB)> _cot = new();
+        private readonly List<(double SA, double SB, double Z0, double Z1, string Ma, ChanCotKc? De, TietDienKc? Td, bool TheoB, CotKc? Vat)> _cot = new();
         private readonly List<(CauTruc C, double Y0, double Y1, double R1, double R2, double Hk, double B1, double ZVai)> _cauTruc = new();
         private double _tKhung = double.NaN;
 
@@ -144,7 +144,7 @@ namespace NhaXuong.Drawing.BanVe
                     if (_tuongCat.Any(w => sb > w.SA + 1 && sa < w.SB - 1)) continue; // cột nằm trong tường bị cắt
                     double ztop = KeoTrenCot ? _ngang ? ZDinhCotDuoiKeo(sa, sb) : Math.Min(ZDuoiKeo(_tKhung), ZDuoiKeo(_cat)) - DayDe - DayVua : _ngang ? Mai.Zt(Math.Max(Mai.YMin, Math.Min(Mai.YMax, sc))) : ZDuoiKeoTai(_tKhung, sc);
                     var kc = _m.KetCau.Cot.FirstOrDefault(q => q.ChanCot != null && Math.Abs(q.Cot.X - c.X) < 1 && Math.Abs(q.Cot.Y - c.Y) < 1);
-                    _cot.Add((sa, sb, 0, ztop, BoTriCot.MaCot(c.Loai), kc?.ChanCot, kc?.TietDien, _ngang == (kc?.ChanCot?.Xoay ?? false)));
+                    _cot.Add((sa, sb, 0, ztop, BoTriCot.MaCot(c.Loai), kc?.ChanCot, kc?.TdChan, _ngang == (kc?.ChanCot?.Xoay ?? false), _ngang && kc?.TietDienChan != null ? kc : null));
                 }
             }
 
@@ -713,6 +713,18 @@ namespace NhaXuong.Drawing.BanVe
 
         private string LopCot => K.LoaiKhung == LoaiKhung.Btct ? "KT-MC-BTCT" : "KT-KETCAU";
 
+        /// <summary>Cột biên vát nhìn trong mặt phẳng khung: mép ngoài đứng, mép trong xiên từ chân tới dưới nách kèo.</summary>
+        private void VeCotVat(double sa, double sb, CotKc c)
+        {
+            // Bề rộng cột kiến trúc (sa–sb) có thể khác tiết diện đã tính: giữ mép ngoài và tỷ lệ chân / đầu.
+            double rongChan = (sb - sa) * c.TdChan.H / c.TietDien.H;
+            bool ngoaiB = c.LechChan > 0;
+            double ca = ngoaiB ? sb - rongChan : sa, cb = ngoaiB ? sb : sa + rongChan;
+            if (c.ChanCot != null) VeChanCotThep(US(ca), US(cb), c.ChanCot, c.TdChan, false);
+            var ds = new List<Diem> { P(US(ca), 0), P(US(cb), 0), P(US(sb), c.ZHetVat), P(US(sb), Mai.Zt(Kep(sb))), P(US(sa), Mai.Zt(Kep(sa))), P(US(sa), c.ZHetVat) };
+            DaTuyen(LopCot, ds.ToArray(), true);
+        }
+
         private void VeKhung()
         {
             var mai = Mai;
@@ -721,6 +733,7 @@ namespace NhaXuong.Drawing.BanVe
             foreach (var c in _cot)
             {
                 double a = US(c.SA), b = US(c.SB);
+                if (c.Vat != null) { VeCotVat(c.SA, c.SB, c.Vat); continue; }
                 // Cột sau vách buồng thang vẫn vẽ: kèo ở đó được vẽ, bỏ cột thì đầu kèo treo lơ lửng.
                 if (c.De != null) VeChanCotThep(a, b, c.De, c.Td!, c.TheoB);
                 if (KeoTrenCot && _ngang) VeCotBeTong(a, b, c.Z1, CacDoc.FirstOrDefault(d => d.TaiBien && c.SA <= d.YThap + 1 && c.SB >= d.YThap - 1));

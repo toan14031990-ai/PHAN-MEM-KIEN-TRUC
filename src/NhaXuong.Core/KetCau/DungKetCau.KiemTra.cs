@@ -241,8 +241,8 @@ namespace NhaXuong.Core.KetCau
             var ds = _m.ThongKeThepHinh;
             if (Thep)
             {
-                foreach (var g in _m.Cot.Where(c => c.TietDien.VatLieu == VatLieuKc.Thep).GroupBy(c => (c.Ma, c.TietDien.Ten)))
-                    ds.Add(new DongThepHinh("Khung", $"Cột {g.Key.Ma}", g.Key.Ten, g.Count(), Math.Round(g.Average(c => c.ChieuDai)), g.First().TietDien.KgM));
+                foreach (var g in _m.Cot.Where(c => c.TietDien.VatLieu == VatLieuKc.Thep).GroupBy(c => (c.Ma, Ten: c.TenTietDien)))
+                    ds.Add(new DongThepHinh("Khung", $"Cột {g.Key.Ma}", g.Key.Ten, g.Count(), Math.Round(g.Average(c => c.ChieuDai)), g.First().KgM));
                 double tongL = 0, tongKg = 0;
                 foreach (var k in _m.KhungNgang)
                     foreach (var t in k.Thanh.Where(t => t.Loai == LoaiThanhKhung.Keo))
@@ -324,7 +324,7 @@ namespace NhaXuong.Core.KetCau
             int lech = 0;
             foreach (var k in _m.KhungNgang)
             {
-                var cot = k.Thanh.Where(t => t.Loai == LoaiThanhKhung.Cot).Select(t => k.TimNut(t.NutDau).Y).Distinct().OrderBy(y => y).ToList();
+                var cot = k.Thanh.Where(t => t.Loai == LoaiThanhKhung.Cot).Select(t => k.TimNut(t.NutCuoi).Y).Distinct().OrderBy(y => y).ToList();
                 for (int j = 0; j < doc.Count && j < cot.Count; j++)
                 {
                     double h = (j == 0 || j == doc.Count - 1 ? _m.CotBien : _m.CotGiua).H;

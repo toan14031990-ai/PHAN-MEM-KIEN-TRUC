@@ -39,7 +39,7 @@ namespace NhaXuong.Structural.NoiLuc
             }
             foreach (var p in kq.PhanTu.Where(p => p.Loai == "Cot"))
             {
-                var ds = kk.Thanh.Where(t => t.Loai == LoaiThanhKhung.Cot && Math.Abs(kk.TimNut(t.NutDau).Y / 1000 - p.Y0) < 0.005).ToList();
+                var ds = kk.Thanh.Where(t => t.Loai == LoaiThanhKhung.Cot && Math.Abs(kk.TimNut(t.NutCuoi).Y / 1000 - p.Y0) < 0.005).ToList();
                 if (ds.Count == 0) continue;
                 double zTren = ds.Max(t => Math.Max(kk.TimNut(t.NutDau).Z, kk.TimNut(t.NutCuoi).Z)) / 1000;
                 double zDuoi = ds.Min(t => Math.Min(kk.TimNut(t.NutDau).Z, kk.TimNut(t.NutCuoi).Z)) / 1000;
@@ -100,10 +100,17 @@ namespace NhaXuong.Structural.NoiLuc
             foreach (var c in kq.PhanTu.Where(p => p.Loai == "Cot"))
                 foreach (var t in kk.Thanh.Where(t => t.Loai == LoaiThanhKhung.Cot))
                 {
-                    var a = kk.TimNut(t.NutDau);
-                    if (Math.Abs(a.Y / 1000 - c.Y0) > 0.005) continue;
-                    double z = a.Z / 1000;
-                    if (z > c.Z0 + 1e-6 && z < c.Z1 - 1e-6) c.Diem.Add((z - c.Z0) / (c.Z1 - c.Z0));
+                    var a = kk.TimNut(t.NutDau); var b = kk.TimNut(t.NutCuoi);
+                    if (Math.Abs(b.Y / 1000 - c.Y0) > 0.005) continue;
+                    int n = t.Vat ? soDoan : 1;
+                    for (int i = 0; i < n; i++)
+                    {
+                        double z = (a.Z + (b.Z - a.Z) * i / n) / 1000;
+                        if (z <= c.Z0 + 1e-6 || z >= c.Z1 - 1e-6) continue;
+                        double tc = (z - c.Z0) / (c.Z1 - c.Z0);
+                        if (i > 0 && c.Diem.Any(d => Math.Abs(d - tc) * c.ChieuDai < KhoangGopDiem)) continue;
+                        c.Diem.Add(tc);
+                    }
                 }
         }
 
@@ -118,8 +125,13 @@ namespace NhaXuong.Structural.NoiLuc
                     var t = kk.Thanh.Where(x => x.Loai == LoaiThanhKhung.Cot).FirstOrDefault(x =>
                     {
                         var a = kk.TimNut(x.NutDau); var b = kk.TimNut(x.NutCuoi);
-                        return Math.Abs(a.Y - ym) < 5 && zm >= Math.Min(a.Z, b.Z) - 1 && zm <= Math.Max(a.Z, b.Z) + 1;
+                        return Math.Abs(b.Y - ym) < 5 && zm >= Math.Min(a.Z, b.Z) - 1 && zm <= Math.Max(a.Z, b.Z) + 1;
                     });
+                    if (t is { Vat: true })
+                    {
+                        var c0 = kk.TimNut(t.NutDau); var c1 = kk.TimNut(t.NutCuoi);
+                        return (TuKc(CotVat.TheoTyLe(t.TietDienDau, t.TietDienCuoi, (zm - c0.Z) / (c1.Z - c0.Z)), $"mô hình kết cấu {t.Ma}: cột vát {t.TietDienDau.H:0}→{t.TietDienCuoi.H:0}, h tại giữa đoạn"), t.Ma);
+                    }
                     return t == null ? null : (TuKc(t.TietDienDau, $"mô hình kết cấu {t.Ma}: {t.TietDienDau.NguonGoc}"), t.Ma);
                 }
                 case "Keo":
@@ -157,6 +169,21 @@ namespace NhaXuong.Structural.NoiLuc
                 }
             }
             return null;
+        }
+
+        /// <summary>Bước cuối: cột vát có tim nghiêng (cánh ngoài đứng, chân hẹp hơn đầu). Dời nút cột ra tim tiết diện thật sau khi đã đặt tải,
+        /// để lực dọc lệch tim được tính vào nội lực. Chiều dài thanh đổi dưới 0,1 % nên tải phân bố giữ nguyên.</summary>
+        private void DoiTimCotVat(SoDoKhung kq, KhungNgangKc kk)
+        {
+            var sd = kq.SoDo; bool co = false;
+            foreach (var p in kq.PhanTu.Where(p => p.Loai == "Cot"))
+            {
+                var c = Kc!.Cot.FirstOrDefault(c => c.TietDienChan != null && Math.Abs(c.Cot.X - kk.X) < 1 && Math.Abs(c.Cot.Y / 1000 - p.Y0) < 0.005);
+                if (c == null) continue;
+                foreach (int n in p.Thanh.SelectMany(t => new[] { sd.Thanh[t].NutDau, sd.Thanh[t].NutCuoi }).Distinct()) sd.Nut[n].Y = c.YTai(sd.Nut[n].Z * 1000) / 1000;
+                co = true;
+            }
+            if (co) sd.GiaThiet.Add($"Cột biên vát {Kc!.TenCotBien}: chia đoạn theo chiều cao tiết diện, tim chân cột lệch ra ngoài {So(Math.Abs(Kc.Cot.Max(c => Math.Abs(c.LechChan))), "0")} mm so với tim đầu cột (cánh ngoài thẳng đứng).");
         }
 
         /// <summary>Độ lệch lớn nhất (mm) giữa nút của khung kết cấu và nút gần nhất của sơ đồ tính.</summary>

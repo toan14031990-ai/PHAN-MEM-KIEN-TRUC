@@ -37,6 +37,8 @@ namespace NhaXuong.Core.MoHinh
 
         /// <summary>Tiết diện chữ I tổ hợp người dùng nhập (thép); BTCT chỉ dùng b, h.</summary>
         public TietDienIKhaiBao? CotBien { get; set; }
+        /// <summary>Cột biên vát (khoiNha.kieuCotThep = Vat): chiều cao tiết diện chân cột, mm; cotBien là tiết diện đầu cột. Bỏ trống thì lấy nửa đầu cột.</summary>
+        public double? CotBienHChan { get; set; }
         public TietDienIKhaiBao? CotGiua { get; set; }
         public TietDienIKhaiBao? CotHoi { get; set; }
         public TietDienIKhaiBao? Keo { get; set; }

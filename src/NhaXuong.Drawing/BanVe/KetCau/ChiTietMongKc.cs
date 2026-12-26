@@ -38,7 +38,7 @@ namespace NhaXuong.Drawing.BanVe.KetCau
 
         private double Lot => _m.QuyTacKetCau.Mong.LopLot;
         /// <summary>Tiết diện cột đứng trên loại móng này (để vẽ cột bị cắt đúng hình chữ I).</summary>
-        private TietDienKc? CotCua(LoaiMongKc t) => KC.Cot.Select(c => c.TietDien).FirstOrDefault(d => Math.Abs(d.H - t.CotBy) < 1 && Math.Abs(d.B - t.CotBx) < 1);
+        private TietDienKc? CotCua(LoaiMongKc t) => KC.Cot.Select(c => c.TdChan).FirstOrDefault(d => Math.Abs(d.H - t.CotBy) < 1 && Math.Abs(d.B - t.CotBx) < 1);
 
         // ───────────── mặt bằng ─────────────
         private Hinh HinhMatBang(LoaiMongKc t, int tl)

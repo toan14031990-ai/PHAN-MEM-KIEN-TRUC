@@ -81,7 +81,7 @@ namespace NhaXuong.TrichChiTiet
         private void Khung(KhungNgangKc k)
         {
             var hh = _hh; double x = k.X, t = hh.TBich, d = hh.D, wB = CauTaoLienKetKc.RongBanBich(KC.Keo.B), g = CauTaoLienKetKc.KhoangCachDay(KC.Keo.B), sb = CauTaoLienKetKc.SuonBanBichDay;
-            var cotY = k.Thanh.Where(q => q.Loai == LoaiThanhKhung.Cot).Select(q => k.TimNut(q.NutDau).Y).ToList();
+            var cotY = k.Thanh.Where(q => q.Loai == LoaiThanhKhung.Cot).Select(q => k.TimNut(q.NutCuoi).Y).ToList();
             bool Co(HinhHocKhungKc.CotVe c) => cotY.Any(y => Math.Abs(y - c.Y) < 1);
             string Truc(HinhHocKhungKc.CotVe c) => $"{k.Truc}-{c.Truc}";
             // Cặp bu lông hai bên bụng, trục nằm trong mặt phẳng khung theo hướng (cy, cz).

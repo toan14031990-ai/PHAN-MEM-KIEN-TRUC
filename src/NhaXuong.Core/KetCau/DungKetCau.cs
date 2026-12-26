@@ -154,6 +154,12 @@ namespace NhaXuong.Core.KetCau
                     _m.CotGiua = CotH(C(LoaiCot.Giua), _kb.CotGiua, "ketCau.cotGiua", nCot);
                     _m.CotHoi = CotH(C(LoaiCot.Hoi), _kb.CotHoi, "ketCau.cotHoi", nCot);
                 }
+                if (CotVat.Chon(_ct.KhoiNha))
+                {
+                    if (CotVat.LyDoKhongDung(_ct) is { } lyDo) _tb.CanhBao("khoiNha.kieuCotThep", $"Không làm cột vát được: {lyDo}. Dùng cột chữ I không đổi tiết diện.");
+                    else if (CotVat.HChan(_m.CotBien.H, _kb.CotBienHChan) is var hc && hc < _m.CotBien.H - 0.5)
+                        _m.CotBienChan = TietDienKc.ChuI(hc, _m.CotBien.B, _m.CotBien.Tw, _m.CotBien.Tf);
+                }
                 // kèo: h, b đã thống nhất với kiến trúc qua Mai.KetCau; tw, tf lấy từ ketCau.keo nếu người dùng (hoặc mốc 7) nhập
                 _m.Keo = TietDienKc.ChuI(kc.KeoH, kc.KeoB, _kb.Keo?.Tw ?? _q.Thep.Tw(kc.KeoH), _kb.Keo?.Tf ?? _q.Thep.Tf(kc.KeoB));
                 _m.Keo.E = _q.Thep.ETHep;
@@ -179,6 +185,7 @@ namespace NhaXuong.Core.KetCau
                 string nt = Thep ? "tính toán TCVN 5575 (ketCau, đã chọn)" : "tính toán TCVN 5574 (ketCau, đã chọn)";
                 foreach (var td in new[] { _m.CotBien, _m.CotGiua, _m.CotHoi, _m.Keo, _m.Nach }.Distinct()) td.NguonGoc = nt;
             }
+            if (_m.CotBienChan != null) { _m.CotBienChan.E = _m.CotBien.E; _m.CotBienChan.NguonGoc = _m.CotBien.NguonGoc; }
             if (_kb.DaThietKe?.Btct == true && _kb.VanPhong?.CotB != null) _m.CotVanPhong.NguonGoc = "tính toán TCVN 5574 (ketCau.vanPhong)";
             _m.NguonTietDien = $"Cột: {_m.CotBien.NguonGoc}; kèo: {_m.Keo.NguonGoc}.";
 
@@ -291,7 +298,8 @@ namespace NhaXuong.Core.KetCau
                 foreach (var c in ds)
                 {
                     var td = TdCot(c.Loai);
-                    var chan = Nut(c.Y, _m.ZMatMong, _m.ChanCot, $"chân cột {c.TrucDoc}");
+                    var ck = CotKetCau(c);
+                    var chan = Nut(ck.YChan, _m.ZMatMong, _m.ChanCot, $"chân cột {c.TrucDoc}");
                     var moc = new List<NutKhung> { chan };
                     for (int n2 = 0; n2 < _ct.CauTruc.Count; n2++)
                     {
@@ -310,12 +318,13 @@ namespace NhaXuong.Core.KetCau
                     }
                     var dinh = Nut(c.Y, ZTimKeo(c.Y), null, $"đỉnh cột {c.TrucDoc}");
                     moc.Add(dinh);
+                    if (ck.TietDienChan != null) moc.Add(Nut(c.Y, ck.ZHetVat, null, $"hết đoạn vát cột {c.TrucDoc}"));
                     moc = moc.GroupBy(p => p.So).Select(x => x.First()).OrderBy(p => p.Z).ToList();
                     for (int i = 0; i + 1 < moc.Count; i++)
                         k.Thanh.Add(new ThanhKhung
                         {
                             Ma = moc.Count > 2 ? $"C-{c.TrucDoc}-{i + 1}" : $"C-{c.TrucDoc}", Loai = LoaiThanhKhung.Cot, NutDau = moc[i].So, NutCuoi = moc[i + 1].So,
-                            TietDienDau = td, TietDienCuoi = td, ViTri = c.TrucDoc,
+                            TietDienDau = ck.TdTai(moc[i].Z), TietDienCuoi = ck.TdTai(moc[i + 1].Z), ViTri = c.TrucDoc,
                         });
                     dinhCot.Add((c, dinh));
                 }
@@ -379,14 +388,31 @@ namespace NhaXuong.Core.KetCau
             return vp.CotNenTang1 + vp.TongChieuCao;
         }
 
+        private readonly Dictionary<CotDinhVi, CotKc> _cotKc = new();
+
+        /// <summary>Cột kết cấu tại vị trí định vị (một đối tượng cho cả khung ngang, móng, bản vẽ).</summary>
+        private CotKc CotKetCau(CotDinhVi c)
+        {
+            if (_cotKc.TryGetValue(c, out var k)) return k;
+            k = _cotKc[c] = new CotKc
+            {
+                Ma = BoTriCot.MaCot(c.Loai), Cot = c, TietDien = TdCot(c.Loai), ZChan = _m.ZMatMong, ZDinh = ZDinhCot(c),
+                Chan = c.Loai == LoaiCot.Hoi ? LienKetGoi.Khop : c.Loai == LoaiCot.VanPhong ? LienKetGoi.Ngam : _m.ChanCot,
+            };
+            if (c.Loai != LoaiCot.Bien || _m.CotBienChan == null) return k;
+            // Mặt trong là phía giữa nhà; đoạn vát dừng dưới bản bích đầu kèo.
+            int trong = c.Y < _l.ChieuRong / 2 ? 1 : -1;
+            double yMat = c.Y + trong * k.TietDien.H / 2;
+            double zHet = Math.Floor((Mai.Zt(yMat) - _m.Nach.H / Mai.CosAlpha - 150) / 10) * 10;
+            if (zHet - k.ZChan < 1000) return k;
+            k.TietDienChan = _m.CotBienChan; k.ZHetVat = zHet;
+            k.LechChan = -trong * (k.TietDien.H - _m.CotBienChan.H) / 2;
+            return k;
+        }
+
         private void CotVaDamCauTruc()
         {
-            foreach (var c in _cot)
-                _m.Cot.Add(new CotKc
-                {
-                    Ma = BoTriCot.MaCot(c.Loai), Cot = c, TietDien = TdCot(c.Loai), ZChan = _m.ZMatMong, ZDinh = ZDinhCot(c),
-                    Chan = c.Loai == LoaiCot.Hoi ? LienKetGoi.Khop : c.Loai == LoaiCot.VanPhong ? LienKetGoi.Ngam : _m.ChanCot,
-                });
+            foreach (var c in _cot) _m.Cot.Add(CotKetCau(c));
             if (_m.DamCauTruc == null) return;
             var xs = _m.KhungNgang.Select(k => k.X).OrderBy(x => x).ToList();
             var doc = TrucDoc;
@@ -615,8 +641,10 @@ namespace NhaXuong.Core.KetCau
                         for (int k = 0; k < tang; k++)
                         {
                             double p = za + (zb - za) * k / tang, q = za + (zb - za) * (k + 1) / tang;
-                            _m.GiangCotDs.Add(new ThanhKhongGian { Ma = "GC", Loai = "GIẰNG CỘT", X0 = a, Y0 = y, Z0 = p, X1 = b, Y1 = y, Z1 = q, TietDien = td, Mat = t.Ten });
-                            _m.GiangCotDs.Add(new ThanhKhongGian { Ma = "GC", Loai = "GIẰNG CỘT", X0 = a, Y0 = y, Z0 = q, X1 = b, Y1 = y, Z1 = p, TietDien = td, Mat = t.Ten });
+                            // Cột vát: đầu giằng nằm trên tim bụng cột tại cao độ đó.
+                            var ckG = CotKetCau(cotHang[0]); double yp = y + ckG.YTai(p) - ckG.Cot.Y, yq = y + ckG.YTai(q) - ckG.Cot.Y;
+                            _m.GiangCotDs.Add(new ThanhKhongGian { Ma = "GC", Loai = "GIẰNG CỘT", X0 = a, Y0 = yp, Z0 = p, X1 = b, Y1 = yq, Z1 = q, TietDien = td, Mat = t.Ten });
+                            _m.GiangCotDs.Add(new ThanhKhongGian { Ma = "GC", Loai = "GIẰNG CỘT", X0 = a, Y0 = yq, Z0 = q, X1 = b, Y1 = yp, Z1 = p, TietDien = td, Mat = t.Ten });
                         }
                     }
                 }

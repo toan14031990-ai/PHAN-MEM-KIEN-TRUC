@@ -73,7 +73,7 @@ namespace NhaXuong.Drawing.BanVe.KetCau
         // 1. Chân cột: mặt đứng
         private Hinh OChanCot(int tl)
         {
-            var c = KC.CotBien; var cc = ChanCot; var t = MongBien;
+            var c = CotChan; var cc = ChanCot; var t = MongBien;
             double neo = cc.ChieuDaiNeo, co = t.CoBy / 2, rong = Math.Max(cc.BanDeY / 2, co), v2 = 50 + cc.BanDeDay, duoi = -neo - 90, dinh = v2 + Math.Max(480, (cc.CoSuonDe ? cc.SuonCao : 0) + 200);
             var h = OHinh(TenCT(1), tl, -rong, duoi, rong, dinh, 1, 2, 16);
             h.Ve = hh =>
@@ -119,7 +119,7 @@ namespace NhaXuong.Drawing.BanVe.KetCau
         // Mặt bằng bản đế
         private Hinh OBanDe(int tl)
         {
-            var c = KC.CotBien; var cc = ChanCot; double a = Math.Max(cc.BanDeY, c.H) / 2, b = cc.BanDeX / 2;
+            var c = CotChan; var cc = ChanCot; double a = Math.Max(cc.BanDeY, c.H) / 2, b = cc.BanDeX / 2;
             var h = OHinh("MẶT BẰNG BẢN ĐẾ CHÂN CỘT", tl, -a, -b, a, b, 2, 2);
             h.Ve = hh =>
             {

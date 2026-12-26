@@ -4,8 +4,8 @@ namespace NhaXuong.Core.MoHinh
 {
     public enum LoaiKhung { ThepTienChe, Btct }
 
-    /// <summary>Cột của khung thép: chữ I tổ hợp hàn từ thép tấm, hoặc thép hình H cán nóng có sẵn.</summary>
-    public enum KieuCotThep { ToHop, HCanNong }
+    /// <summary>Cột của khung thép: chữ I tổ hợp hàn từ thép tấm, thép hình H cán nóng có sẵn, hoặc cột biên vát (chân hẹp, đầu cao).</summary>
+    public enum KieuCotThep { ToHop, HCanNong, Vat }
 
     /// <summary>Cách thi công khung BTCT, ảnh hưởng giới hạn khe nhiệt độ.</summary>
     public enum PhuongPhapThiCong { LapGhep, ToanKhoi }

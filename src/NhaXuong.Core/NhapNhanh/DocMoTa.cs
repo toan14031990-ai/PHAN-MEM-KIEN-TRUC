@@ -215,6 +215,7 @@ namespace NhaXuong.Core.NhapNhanh
             Khop(@"\b(?:co\s+)?tuong\s+chan\s+mai\b", m => { ts.TuongChanMai = true; Ghi("tuongChanMai", "có", m); return true; });
 
             // ── khung ──
+            Khop(@"\bcot\s+(?:thep\s+)?(?:bien\s+)?(?:vat|cheo)\b", m => { ts.LoaiKhung ??= LoaiKhung.ThepTienChe; ts.KieuCotThep = KieuCotThep.Vat; Ghi("kieuCotThep", "Cột biên vát", m); return true; });
             Khop(@"\bcot\s+(?:thep\s+)?(?:hinh\s+)?(?:chu\s+)?h\b(?!\s*[=:\d])", m => { ts.LoaiKhung ??= LoaiKhung.ThepTienChe; ts.KieuCotThep = KieuCotThep.HCanNong; Ghi("kieuCotThep", "Thép hình H", m); return true; });
             Khop(@"\b(?:khung\s+)?(?:btct|be tong cot thep|be tong)\b", m => { ts.LoaiKhung = LoaiKhung.Btct; Ghi("loaiKhung", "BTCT", m); return true; });
             Khop(@"\b(?:khung\s+thep(?:\s+tien che)?|thep tien che|nha thep|tien che|peb|thep)\b", m => { ts.LoaiKhung ??= LoaiKhung.ThepTienChe; Ghi("loaiKhung", "Thép tiền chế", m); return true; });

@@ -121,6 +121,26 @@ namespace NhaXuong.DuToan.MoHinh.Tests
             Assert.Equal("AI.11211", Ma());
         }
 
+        [Fact]
+        public void CotVat_KhoiLuongCotTheoBeRongTrungBinh_VanMaToHopHan()
+        {
+            (double Tan, string Ma) Cot(NhaXuong.Core.MoHinh.KieuCotThep kieu)
+            {
+                var ct = DocGhiMoHinh.DocTep(Path.Combine(AppContext.BaseDirectory, "mau", Mau1 + ".json")).CongTrinh!;
+                ct.CauTruc.Clear();
+                ct.KhoiNha.KieuCotThep = kieu;
+                ct.KetCau!.CotBien = new NhaXuong.Core.MoHinh.TietDienIKhaiBao { H = 650, B = 300, Tw = 6, Tf = 12 };
+                if (kieu == NhaXuong.Core.MoHinh.KieuCotThep.Vat) ct.KetCau.CotBienHChan = 300;
+                var goc = Path.Combine(Path.GetTempPath(), "cotv_" + Guid.NewGuid().ToString("N"), "b.xlsx");
+                var dong = XuatDuToanMoHinh.Xuat(DungMoHinh.Dung(ct).MoHinh!, goc).DuToan.Dong.Single(d => d.KhoiLuong.MoTa.StartsWith("Sản xuất cột"));
+                Directory.Delete(Path.GetDirectoryName(goc)!, true);
+                return (dong.KhoiLuong.KhoiLuong, dong.Ma!.MaHieu);
+            }
+            var vat = Cot(NhaXuong.Core.MoHinh.KieuCotThep.Vat); var deu = Cot(NhaXuong.Core.MoHinh.KieuCotThep.ToHop);
+            Assert.Equal("AI.11111", vat.Ma);
+            Assert.InRange(vat.Tan / deu.Tan, 0.85, 0.98);
+        }
+
         // ───────────── kiểm tay vài dòng ─────────────
 
         [Fact]

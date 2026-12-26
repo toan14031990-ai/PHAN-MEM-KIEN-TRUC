@@ -44,7 +44,7 @@ namespace NhaXuong.Structural.HoSo
             var td = new List<string[]>();
             void Td(string ten, TietDienKc? x) { if (x != null && x.Ten != "") td.Add(new[] { ten, x.Ten, x.VatLieu == VatLieuKc.Thep ? "thép" : "bê tông cốt thép" }); }
             bool Co(NhaXuong.Core.CauHinh.LoaiCot l) => kc.Cot.Any(c => c.Cot.Loai == l);
-            if (Co(Core.CauHinh.LoaiCot.Bien)) Td("Cột biên", kc.CotBien);
+            if (Co(Core.CauHinh.LoaiCot.Bien)) { Td(kc.CotBienChan == null ? "Cột biên" : "Cột biên (đầu cột)", kc.CotBien); if (kc.CotBienChan != null) Td("Cột biên (chân cột)", kc.CotBienChan); }
             if (Co(Core.CauHinh.LoaiCot.Giua)) Td("Cột giữa", kc.CotGiua);
             if (Co(Core.CauHinh.LoaiCot.Hoi)) Td("Cột đầu hồi", kc.CotHoi);
             if (Co(Core.CauHinh.LoaiCot.VanPhong)) Td("Cột khối văn phòng", kc.CotVanPhong);

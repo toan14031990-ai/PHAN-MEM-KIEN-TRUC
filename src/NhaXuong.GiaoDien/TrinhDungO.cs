@@ -104,12 +104,13 @@ namespace NhaXuong.GiaoDien
                 (LoaiKhung.Btct, KieuCotThep.ToHop, "BÊ TÔNG", "Khung cột bê tông cốt thép: cột vẽ hình chữ nhật có ký hiệu bê tông."),
                 (LoaiKhung.ThepTienChe, KieuCotThep.ToHop, "THÉP I", "Khung thép tiền chế, cột chữ I hàn từ thép tấm: phần mềm chọn cỡ vừa đủ chịu lực."),
                 (LoaiKhung.ThepTienChe, KieuCotThep.HCanNong, "THÉP H", "Khung thép, cột bằng thép hình H cán nóng có sẵn (H200x200, H300x300, H400x400…): không phải hàn cánh với bụng, phần mềm chọn cỡ trong bảng."),
+                (LoaiKhung.ThepTienChe, KieuCotThep.Vat, "CỘT VÁT", "Khung thép tiền chế, cột biên chữ I hàn chân nhỏ, đầu to (mép ngoài thẳng đứng): nhẹ hơn cột đều. Chỉ dùng cho nhà một tầng không cầu trục; cột giữa vẫn là chữ I đều."),
             })
             {
                 bool LaDangChon() => k.LoaiKhung == loai && (loai == LoaiKhung.Btct || k.KieuCotThep == kieu);
                 bool chon = LaDangChon();
                 var nut = new TheChon(ten) { Checked = chon, Height = 30, Margin = new Padding(3, 2, 3, 2), Font = KieuDang.Phong(9.5f, true) };
-                nut.Width = Math.Max(_rongOChinh / 3 - 4, TextRenderer.MeasureText(ten, nut.Font).Width + 24); // đủ chỗ cho chữ dù font hiển thị rộng hẹp khác nhau
+                nut.Width = Math.Max(_rongOChinh / 4 - 6, TextRenderer.MeasureText(ten, nut.Font).Width + 12); // đủ chỗ cho chữ dù font hiển thị rộng hẹp khác nhau; bốn nút phải vừa một hàng
                 nut.CheckedChanged += (_, _) =>
                 {
                     if (!nut.Checked || LaDangChon()) return;

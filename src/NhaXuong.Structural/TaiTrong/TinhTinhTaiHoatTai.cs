@@ -157,6 +157,8 @@ namespace NhaXuong.Structural.TaiTrong
                 {
                     var pt = k.K.Tim(ck.Ma)!;
                     var (gc, _) = TlCot(ck);
+                    if (ck.BienTrai || ck.BienPhai)
+                        if (l.M.KetCau.Cot.FirstOrDefault(x => x.TietDienChan != null) is { } vat) gc *= vat.KgM / vat.TietDien.KgM;   // cột vát: khối lượng trung bình
                     k.PhanBo(MaTinhTai(nhomKc), ck.Ma, HuongTai.Dung, 0, pt.Z1, gc, "Bản thân cột");
                 }
                 TuongTreo(k);

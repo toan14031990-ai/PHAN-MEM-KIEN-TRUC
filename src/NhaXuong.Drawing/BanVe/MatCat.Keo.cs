@@ -178,7 +178,7 @@ namespace NhaXuong.Drawing.BanVe
         }
 
         /// <summary>Đầu kèo trên cột biên: bản đế, vữa đệm, bản bịt đầu, sườn xiên như mẫu; cột giữa: bản đế trên đầu cột.</summary>
-        private void VeDauKeo(List<(double SA, double SB, double Z0, double Z1, string Ma, ChanCotKc? De, TietDienKc? Td, bool TheoB)> cot)
+        private void VeDauKeo(List<(double SA, double SB, double Z0, double Z1, string Ma, ChanCotKc? De, TietDienKc? Td, bool TheoB, CotKc? Vat)> cot)
         {
             void De(double ya, double yb, double z)
             {

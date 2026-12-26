@@ -68,6 +68,24 @@ namespace NhaXuong.Revit.Tests
             Assert.Equal(2, k.Mai.Count(x => x.Nhom == "KT-NOC-GIO"));
         }
 
+        /// <summary>Cột vát: đoạn vát thành 4 đoạn tiết diện tăng dần nối liền nhau, tự kiểm tra vẫn đạt.</summary>
+        [Fact]
+        public void CotVat_ChiaDoanTangDan_TuKiemTraDat()
+        {
+            var ct = DocGhiMoHinh.DocTep(Mau.Tep("mau1_thep_1nhip_24x72", false)).CongTrinh!;
+            ct.CauTruc.Clear();
+            ct.KhoiNha.KieuCotThep = NhaXuong.Core.MoHinh.KieuCotThep.Vat;
+            ct.KetCau!.CotBien = new NhaXuong.Core.MoHinh.TietDienIKhaiBao { H = 650, B = 300, Tw = 6, Tf = 12 };
+            ct.KetCau.CotBienHChan = 300;
+            var m = DungMoHinh.Dung(ct).MoHinh!;
+            var k = LapKeHoach.Lap(m);
+            Assert.True(k.KiemTra.All(x => x.Dat), string.Join("\n", k.KiemTra.Where(x => !x.Dat)));
+            int soCot = m.KetCau.Cot.Count(c => c.TietDienChan != null);
+            Assert.True(soCot > 0);
+            foreach (var hau in new[] { "/VAT2", "/VAT3", "/VAT4", "/DAU" })
+                Assert.Equal(soCot, k.Cot.Count(c => c.Ma.EndsWith(hau)));
+        }
+
         [Theory]
         [MemberData(nameof(TatCa))]
         public void TuKiemTra_DatHet(string ten, bool daThietKe)

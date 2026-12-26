@@ -59,6 +59,8 @@ namespace NhaXuong.Structural.CauHinh
         public List<double> Tw { get; set; } = new(); public List<double> Tf { get; set; } = new();
         public double BTrenHMin { get; set; } = 0.25; public double BTrenHMax { get; set; } = 0.8; public double BTrenTfMax { get; set; } = 30;
         public List<double> NachTrenKeo { get; set; } = new() { 1.0, 1.25, 1.5, 1.75, 2.0 };
+        /// <summary>Cột vát: các tỷ lệ chiều cao tiết diện chân / đầu cột được thử.</summary>
+        public List<double> ChanTrenDauCot { get; set; } = new() { 0.4, 0.5, 0.6, 0.75 };
         public string Nguon { get; set; } = "";
     }
 

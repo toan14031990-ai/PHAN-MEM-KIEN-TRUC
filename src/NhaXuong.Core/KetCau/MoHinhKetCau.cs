@@ -261,7 +261,22 @@ namespace NhaXuong.Core.KetCau
         public string Ma { get; set; } = "";
         public QuyTac.CotDinhVi Cot { get; set; } = null!;
         public TietDienKc TietDien { get; set; } = new();
-        /// <summary>Tiết diện phần trên vai (cột bậc), null nếu cột không đổi tiết diện.</summary>
+        /// <summary>Cột vát: tiết diện chân, null nếu cột không đổi tiết diện (<see cref="TietDien"/> là đầu cột).</summary>
+        public TietDienKc? TietDienChan { get; set; }
+        /// <summary>Cột vát: cao độ hết đoạn vát (dưới nách kèo), trên đó tiết diện không đổi.</summary>
+        public double ZHetVat { get; set; }
+        /// <summary>Tim chân cột lệch so với tim cột theo phương ngang nhà (mm, về phía mặt ngoài nhà); 0 nếu cột không vát.</summary>
+        public double LechChan { get; set; }
+        public TietDienKc TdChan => TietDienChan ?? TietDien;
+        public double YChan => Cot.Y + LechChan;
+        /// <summary>0 tại chân, 1 từ cao độ hết vát trở lên (cột không vát luôn là 1).</summary>
+        public double ThamSoVat(double z) => TietDienChan == null || z >= ZHetVat ? 1 : System.Math.Max(0, (z - ZChan) / (ZHetVat - ZChan));
+        public TietDienKc TdTai(double z) => TietDienChan == null ? TietDien : CotVat.TheoTyLe(TietDienChan, TietDien, ThamSoVat(z));
+        /// <summary>Tim tiết diện theo phương ngang nhà tại cao độ z.</summary>
+        public double YTai(double z) => Cot.Y + LechChan * (1 - ThamSoVat(z));
+        public string TenTietDien => TietDienChan == null ? TietDien.Ten : CotVat.Ten(TietDienChan, TietDien);
+        /// <summary>Khối lượng trung bình trên một mét cột.</summary>
+        public double KgM => TietDienChan == null || ChieuDai <= 0 ? TietDien.KgM : ((ZHetVat - ZChan) * (TietDienChan.KgM + TietDien.KgM) / 2 + (ZDinh - ZHetVat) * TietDien.KgM) / ChieuDai;
         public double ZChan { get; set; }
         public double ZDinh { get; set; }
         public LienKetGoi Chan { get; set; }
@@ -349,7 +364,11 @@ namespace NhaXuong.Core.KetCau
             }
         }
 
+        /// <summary>Tiết diện đầu cột với cột vát; chân cột ở <see cref="CotBienChan"/>.</summary>
         public TietDienKc CotBien { get; set; } = new();
+        /// <summary>Tiết diện chân cột biên vát, null khi cột không đổi tiết diện.</summary>
+        public TietDienKc? CotBienChan { get; set; }
+        public string TenCotBien => CotBienChan == null ? CotBien.Ten : KetCau.CotVat.Ten(CotBienChan, CotBien);
         public TietDienKc CotGiua { get; set; } = new();
         public TietDienKc CotHoi { get; set; } = new();
         public TietDienKc CotVanPhong { get; set; } = new();

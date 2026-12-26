@@ -113,7 +113,7 @@ namespace NhaXuong.Core.KetCau
                 double nm = q * dt + (!Thep ? _m.Keo.KgM * 9.81e-3 * 1.1 * ty / 1000 : 0);
                 n += nm; phan.Add($"mái {So(nm, "0")}");
             }
-            double nc = TdCot(c.Loai).KgM * 9.81e-3 * 1.1 * h / 1000;
+            double nc = CotKetCau(c).KgM * 9.81e-3 * 1.1 * h / 1000;
             n += nc; phan.Add($"cột {So(nc, "0")}");
             if (c.Loai is LoaiCot.Bien or LoaiCot.Hoi)
             {
@@ -174,7 +174,7 @@ namespace NhaXuong.Core.KetCau
         private ChanCotKc ChanCotThep(CotDinhVi c)
         {
             var q = _q.ChanCot;
-            var td = TdCot(c.Loai);
+            var td = CotKetCau(c).TdChan;
             bool ngam = c.Loai is LoaiCot.Bien or LoaiCot.Giua && _m.ChanCot == LienKetGoi.Ngam;
             bool xoay = c.Loai == LoaiCot.Hoi; // cột hồi: h theo phương X
             double h = td.H, b = td.B;
@@ -251,7 +251,7 @@ namespace NhaXuong.Core.KetCau
             foreach (var c in _cot)
             {
                 var (n, m) = TaiChanCot(c, out var dg);
-                var y = new YeuCauMong { Cot = { c }, X = c.X, Y = c.Y, N = n, M = m, CanCu = dg };
+                var y = new YeuCauMong { Cot = { c }, X = c.X, Y = CotKetCau(c).YChan, N = n, M = m, CanCu = dg };
                 if (Thep && c.Loai != LoaiCot.VanPhong)
                 {
                     y.Chan = ChanCotThep(c);
@@ -341,7 +341,7 @@ namespace NhaXuong.Core.KetCau
             {
                 var ck = _m.Cot.FirstOrDefault(k => k.Cot == c);
                 if (ck == null) return (c.KichThuocX, c.KichThuocY);
-                return c.Loai == LoaiCot.Hoi ? (ck.TietDien.H, ck.TietDien.B) : (ck.TietDien.B, ck.TietDien.H);
+                return c.Loai == LoaiCot.Hoi ? (ck.TietDien.H, ck.TietDien.B) : (ck.TdChan.B, ck.TdChan.H);
             }
             int dDon = 0, dCoc = 0, dBang = 0;
             foreach (var g in ds.GroupBy(Khoa).OrderBy(g => g.First().Loai).ThenByDescending(g => g.Max(y => y.N)))
@@ -356,7 +356,7 @@ namespace NhaXuong.Core.KetCau
                     CotBx = mau.Cot.Max(c => KichThuocCot(c).X), CotBy = mau.Cot.Max(c => KichThuocCot(c).Y),
                 };
                 t.Ma = t.Loai switch { LoaiMongDinhVi.Coc => $"ĐC{++dCoc}", LoaiMongDinhVi.Bang => $"MB{++dBang}", _ => $"M{++dDon}" };
-                t.CotTren = mau.Cot.Select(c => (Math.Round(c.X - mau.X), Math.Round(c.Y - mau.Y))).ToList();
+                t.CotTren = mau.Cot.Select(c => (Math.Round(c.X - mau.X), Math.Round(CotKetCau(c).YChan - mau.Y))).ToList();
                 if (t.Loai == LoaiMongDinhVi.Coc)
                 {
                     t.CocTron = coc.Tron; t.CanhCoc = coc.Canh; t.DaiCoc = coc.ChieuDai;
@@ -401,13 +401,13 @@ namespace NhaXuong.Core.KetCau
                 for (int i = 0; i + 1 < hang.Count; i++)
                 {
                     if (hang[i + 1].X - hang[i].X < 1500) continue;
-                    _m.GiangMong.Add(new DamKc { Ma = "DGM", X0 = hang[i].X, Y0 = hang[i].Y, X1 = hang[i + 1].X, Y1 = hang[i + 1].Y, ZTren = _q.Mong.CaoDoDinhGiangMong, TietDien = _m.GiangMongTd });
+                    _m.GiangMong.Add(new DamKc { Ma = "DGM", X0 = hang[i].X, Y0 = CotKetCau(hang[i]).YChan, X1 = hang[i + 1].X, Y1 = CotKetCau(hang[i + 1]).YChan, ZTren = _q.Mong.CaoDoDinhGiangMong, TietDien = _m.GiangMongTd });
                     sg++;
                 }
             }
             foreach (var t in new[] { TrucNgang[0], TrucNgang[TrucNgang.Count - 1] })
             {
-                var hang = _cot.Where(c => (c.TrucNgang == t.Ten || Math.Abs(c.X - t.ToaDo) < 600) && c.Loai != LoaiCot.VanPhong).Select(c => c.Y).Distinct().OrderBy(y => y).ToList();
+                var hang = _cot.Where(c => (c.TrucNgang == t.Ten || Math.Abs(c.X - t.ToaDo) < 600) && c.Loai != LoaiCot.VanPhong).Select(c => CotKetCau(c).YChan).Distinct().OrderBy(y => y).ToList();
                 for (int i = 0; i + 1 < hang.Count; i++)
                     _m.GiangMong.Add(new DamKc { Ma = "DGM", X0 = t.ToaDo, Y0 = hang[i], X1 = t.ToaDo, Y1 = hang[i + 1], ZTren = _q.Mong.CaoDoDinhGiangMong, TietDien = _m.GiangMongTd });
             }

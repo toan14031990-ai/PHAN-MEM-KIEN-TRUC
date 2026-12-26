@@ -399,6 +399,7 @@ namespace NhaXuong.Structural.NoiLuc
             // 7. Tải các trường hợp
             foreach (var th in _l.Kq.TruongHop) sd.LayTruongHop(th.Ma).Ten = th.Ten;
             foreach (var t in kn.K.Tai) DatTai(kq, t);
+            if (kk != null) DoiTimCotVat(kq, kk);
 
             // 8. Tổ hợp
             foreach (var th in _l.Kq.ToHop)
