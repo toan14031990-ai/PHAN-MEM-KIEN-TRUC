@@ -8,7 +8,7 @@ import { kep, lp } from './chung.js';
 const NHIEU = `float h21(vec2 p){p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32);return fract(p.x*p.y);}
 float vn(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h21(i),h21(i+vec2(1,0)),f.x),mix(h21(i+vec2(0,1)),h21(i+vec2(1,1)),f.x),f.y);}
 float fbm(vec2 p){float a=.5,v=0.;for(int i=0;i<5;i++){v+=a*vn(p);p=p*2.03+17.1;a*=.5;}return v;}`;
-const MU = new T.Color().setRGB(0.66, 0.79, 0.92);
+const MU = new T.Color().setRGB(0.62, 0.76, 0.92);
 const MU_MUA = new T.Color().setRGB(0.4, 0.45, 0.5);
 const TANG_TOI_DA = 8;
 
@@ -23,7 +23,7 @@ function troi(nang, guong) {
       vertexShader: 'varying vec3 d;void main(){d=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
       fragmentShader:
         NHIEU +
-        `varying vec3 d;uniform vec3 sd,hz;uniform float may;void main(){vec3 v=normalize(d);float h=max(${guong ? 'abs(v.y)*1.5+.05' : 'v.y'},0.);vec3 c=mix(hz,${guong ? 'vec3(.17,.30,.44)' : 'vec3(.07,.24,.64)'},1.-exp(-h*6.));
+        `varying vec3 d;uniform vec3 sd,hz;uniform float may;void main(){vec3 v=normalize(d);float h=max(${guong ? 'abs(v.y)*1.5+.05' : 'v.y'},0.);vec3 c=mix(hz,${guong ? 'vec3(.17,.30,.44)' : 'vec3(.045,.19,.58)'},1.-exp(-h*6.));
  vec2 q=v.xz/(h+.16);float f=fbm(q*.9+3.);float m=smoothstep(.47,.70,f)*smoothstep(.0,.10,h);float l=fbm(q*.9+3.+sd.xz*.12);vec3 cl=mix(vec3(1.18),vec3(.80,.85,.92),clamp((l-.45)*2.2,0.,1.));c=mix(c,cl,m*.82);c=mix(c,hz*mix(.72,1.05,l)*mix(1.,.8,h),may*.94);
  float g=max(dot(v,sd),0.);c+=vec3(1.,.86,.62)*(pow(g,14.)*.22+pow(g,400.)*2.5)*(1.-may);gl_FragColor=vec4(c,1.);}`,
     }),
@@ -216,8 +216,8 @@ export async function dungNha(r, C) {
   const guong = pm.fromScene(canhGuong, 0, 1, 3000).texture;
   cauTroi.scale.setScalar(co);
   s.add(cauTroi);
-  s.fog = new T.Fog(MU, 300 * co, 1250 * co);
-  const nang = new T.DirectionalLight(0xfff0d6, 4.1);
+  s.fog = new T.Fog(MU, 340 * co, 1700 * co);
+  const nang = new T.DirectionalLight(0xffecd0, 4.9);
   nang.target.position.copy(tam);
   nang.castShadow = true;
   const R = Math.max(kt.x, kt.z) * 0.5 + 48;
@@ -314,7 +314,7 @@ export async function dungNha(r, C) {
     if (duc < 1) Object.assign(m, { transparent: true, opacity: duc, depthWrite: false });
     if (v.van) {
       m.userData.khoa = v.van;
-      if (v.van === 'co') m.color.setRGB(0.86, 0.8, 0.86);
+      if (v.van === 'co') m.color.setRGB(0.72, 0.65, 0.86);
       else m.color.setRGB(1, 1, 1);
       const c = (v.coVan / 1000).toFixed(2),
         c2 = (v.coVan / 270).toFixed(2);
@@ -377,7 +377,7 @@ export async function dungNha(r, C) {
     new T.ShapeGeometry(sh).rotateX(Math.PI / 2).translate(0, yd, 0),
     vlDat(
       'datCo',
-      `vec2 q=vP.xz;float e=max(max(lo.x-q.x,q.x-lo.z),max(lo.y-q.y,q.y-lo.w));vec3 co=texture2D(van,q/2.5).rgb;float xa=smoothstep(15.,70.,e);co=mix(mix(co,vec3(.205,.275,.105),.35),vec3(.20,.27,.11),xa);co=mix(co,vec3(.36,.36,.19),smoothstep(.45,.75,fbm(q*.011+4.))*.55)*mix(.70,1.2,fbm(q*.045))*mix(.88,1.1,fbm(q*.5));float g=min(abs(q.x-dg.x)-4.5,abs(q.x-dg.y)-5.);g=max(g,q.y-dg.z);g+=fbm(q*.5)*3.-1.5;co=mix(d*.95,co,smoothstep(-.6,1.6,g));diffuseColor.rgb=mix(d,co,smoothstep(-1.,2.5,e+fbm(q*.4)*3.-1.5));`,
+      `vec2 q=vP.xz;float e=max(max(lo.x-q.x,q.x-lo.z),max(lo.y-q.y,q.y-lo.w));vec3 co=texture2D(van,q/2.5).rgb;float xa=smoothstep(15.,70.,e);co=mix(mix(co,vec3(.205,.275,.105),.35),vec3(.20,.27,.11),xa);co=mix(co,vec3(.36,.36,.19),smoothstep(.45,.75,fbm(q*.011+4.))*.55)*mix(.70,1.2,fbm(q*.045))*mix(.88,1.1,fbm(q*.5));co=mix(vec3(dot(co,vec3(.3,.59,.11))),co,.74)*vec3(.84,.86,.9);float ro=clamp(1.25-(fwidth(q.x)+fwidth(q.y))*2.2,0.,1.);co*=mix(1.,mix(.62,1.32,vn(q*2.6)*.55+vn(q*7.1+3.)*.45),ro*.8);d*=mix(1.,mix(.74,1.2,vn(q*3.1+7.)*.5+vn(q*9.3)*.5),ro*.7);float vx=abs(abs(fract(vn(q*.02)*2.+q.y*.043)-.5)*23.-1.1);d*=1.-.16*smoothstep(.35,.1,vx)*smoothstep(.35,.6,fbm(q*.05+2.));float g=min(abs(q.x-dg.x)-4.5,abs(q.x-dg.y)-5.);g=max(g,q.y-dg.z);g+=fbm(q*.5)*3.-1.5;co=mix(d*.95,co,smoothstep(-.6,1.6,g));diffuseColor.rgb=mix(d,co,smoothstep(-1.,2.5,e+fbm(q*.4)*3.-1.5));`,
     ),
   );
   matDat.receiveShadow = true;
@@ -419,9 +419,9 @@ export async function dungNha(r, C) {
     cauTroi.material.uniforms.may.value = w.may;
     cauTroi.material.uniforms.hz.value.lerpColors(MU, MU_MUA, w.may);
     s.fog.color.copy(cauTroi.material.uniforms.hz.value);
-    s.fog.far = lp(1250, 760, w.may) * co;
-    nang.intensity = lp(4.1, 0.9, w.may);
-    s.environmentIntensity = lp(0.62, 0.95, w.may);
+    s.fog.far = lp(1700, 800, w.may) * co;
+    nang.intensity = lp(4.9, 0.9, w.may);
+    s.environmentIntensity = lp(0.56, 0.95, w.may);
     uUot.value = w.uot;
     const k = kep((o - 4.7) / 1.2),
       e = k * k * (3 - 2 * k);
