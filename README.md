@@ -467,7 +467,7 @@ Lớp vẽ AutoCAD và bộ ghi DXF dùng **chung một giao diện** (`IBeMatVe
   2027 (.NET 10) build bằng `-AutoCAD 2027` khi máy có SDK .NET 10.
 - **Hộp thoại:** chọn mẫu xưởng, ô mô tả bằng chữ, mọi thông số theo trang (Công trình, Khối nhà, Cầu trục, Văn phòng, Kiến trúc, Mái,
   Cầu thang, Kết cấu, Rà soát), nút Mới / Mở / Lưu phương án `.json`, kiểm tra tức thì (bấm vào lỗi để nhảy tới ô sai), xem trước bản vẽ.
-- **Nhập CAD đã sửa tay** (nút trên hộp thoại, hoặc lệnh `nhaxuong dongbo`): đọc DWG/DXF đã sửa, đưa chỗ sửa vào mô hình rồi vẽ lại mọi hình.
+- **Nhập CAD đã sửa tay** (nút trên hộp thoại, hoặc lệnh `nhaxuong dongbo`): đọc DWG/DXF đã sửa, đưa chỗ sửa vào mô hình rồi vẽ lại mọi hình; khối lượng, dự toán, tiến độ, tiết diện kết cấu tính lại theo.
 - **Ứng dụng độc lập** `NhaXuongHopThoai.exe`: cùng hộp thoại, không cần AutoCAD, xuất DXF.
 
 ```powershell

@@ -1029,7 +1029,7 @@ namespace NhaXuong.Drawing.BanVe
             _to.Them(new ToMau("KT-MC-HATCH", bien, MauToMau.BeTong) { TyLeMau = MauVatLieu.TongThe(_sIn) });
         }
 
-        private List<double> XKhung => _m.Cot.Where(c => c.Loai is LoaiCot.Bien or LoaiCot.Giua).Select(c => Math.Round(c.XKhung)).Distinct().OrderBy(x => x).ToList();
+        private List<double> XKhung => BoTriCot.NhomKhung(_m.Cot).Select(g => g.Key).ToList();
 
         /// <summary>
         /// Dầm sàn bị cắt dưới bản sàn (đáy sàn zDay). Dầm chính nằm trong khung ngang (trục ngang), dầm phụ dọc nhà:
