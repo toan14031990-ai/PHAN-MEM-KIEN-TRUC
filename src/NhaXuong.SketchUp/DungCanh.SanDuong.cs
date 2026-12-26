@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using NhaXuong.Core.MoHinh3D;
+using NhaXuong.Core.QuyTac;
 using NhaXuong.Drawing.BanVe;
 
 namespace NhaXuong.SketchUp
@@ -14,10 +15,6 @@ namespace NhaXuong.SketchUp
         private const double RongDuong = 7000, DaiTruoc = 6000, CaoNhua = 20, CaoVia = 140, RongVia = 150, CaoCo = 160;
         /// <summary>QCVN 06:2022/BXD: bãi đỗ xe chữa cháy rộng ít nhất 6 m (Bảng 14); mép đường cách tường không quá 5 m với nhà có chiều cao PCCC dưới 12 m (6.2.2.3).</summary>
         private const double RongBaiChuaChay = 6000, CachTuongToiDa = 5000;
-
-        /// <summary>Chiều dài bãi đỗ xe chữa cháy theo Bảng 16 QCVN 06:2022/BXD (Sửa đổi 1:2023), nhà nhóm F5 không có sprinkler; khối tích m3, chu vi và kết quả m.</summary>
-        internal static double DaiBaiChuaChay(double khoiTich, double chuVi) =>
-            khoiTich <= 28400 ? Math.Max(15, chuVi / 6) : khoiTich <= 56800 ? chuVi / 4 : khoiTich <= 85200 ? chuVi / 2 : khoiTich <= 113600 ? chuVi * 3 / 4 : chuVi;
 
         private readonly record struct Dinh(double X, double Y, double R = 0, bool Via = true);
 
@@ -152,11 +149,10 @@ namespace NhaXuong.SketchUp
 
             // Bãi đỗ xe chữa cháy: hai bên hông trước, thiếu thì thêm phía sau.
             double rongNha = (tx1 - tx0) / 1000, sauNha = (nen.XMax - nen.XMin + nen.YMax - nen.YMin) / 1000 - rongNha, caoNha = Math.Max(3000, _m.KienTruc.Mai.DinhMai) / 1000;
-            double can = DaiBaiChuaChay(rongNha * sauNha * caoNha, 2 * (rongNha + sauNha)) * 1000, conThieu = can;
+            double can = BaiDoXeChuaChay.ChieuDai(rongNha * sauNha * caoNha, 2 * (rongNha + sauNha)) * 1000; var chia = BaiDoXeChuaChay.Chia(can, W, D);
             const double le = 200;
             var bai = new List<(double X, double Y, double Dai, bool Ngang)>();
-            foreach (int ben in new[] { 1, -1 }) { double l = Math.Min(D, Math.Max(15000, conThieu)); if (conThieu <= 0 || l < 15000) break; bai.Add((ben > 0 ? dP + le : dT - le - RongBaiChuaChay, 0, l, false)); conThieu -= l; }
-            if (conThieu > 0 && W >= 15000) { double l = Math.Min(W, Math.Max(15000, conThieu)); bai.Add((0, dS + le, l, true)); conThieu -= l; }
+            if (chia.Phai > 0) bai.Add((dP + le, 0, chia.Phai, false)); if (chia.Trai > 0) bai.Add((dT - le - RongBaiChuaChay, 0, chia.Trai, false)); if (chia.Sau > 0) bai.Add((0, dS + le, chia.Sau, true));
             string ghi = $"Bãi đỗ xe chữa cháy rộng {RongBaiChuaChay / 1000:0} m, tổng dài {bai.Sum(q => q.Dai) / 1000:0} m; Bảng 16 QCVN 06:2022/BXD cần {can / 1000:0} m (nhà nhóm F5, không sprinkler, khối tích tính đến đỉnh mái). Bố trí sơ bộ để trình bày, hồ sơ PCCC phải kiểm tra lại.";
             foreach (var (x, y, l, ngang) in bai)
             {
