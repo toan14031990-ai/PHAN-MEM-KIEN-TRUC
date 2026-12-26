@@ -100,7 +100,7 @@ namespace NhaXuong.UngDung.DongBo
                 case Chu { TenThuocTinh: not null }: return null; // nằm trong block
                 case Chu c: return new NetCad { Loai = LoaiNet.Chu, D = { c.ViTri }, Chu = NetCad.ChuanChu(c.NoiDung), Goc = c.Goc, R = c.ChieuCao };
                 case KichThuocThang k: return new NetCad { Loai = LoaiNet.KichThuoc, D = { k.Diem1, k.Diem2 }, Chu = NetCad.ChuanChu(k.NoiDungChu?.Replace("×", "x")), Goc = k.Goc };
-                case ToMau { Lop: MauMatNgoai.Lop }: return null; // nền màu không phải nét người dùng sửa
+                case ToMau t0 when MauMatNgoai.LaLopNen(t0.Lop): return null; // nền màu không phải nét người dùng sửa
                 case ToMau h: return h.Bien.Count == 0 ? null : new NetCad { Loai = LoaiNet.To, D = h.Bien.ToList() };
                 case ChenKhoi b: return new NetCad { Loai = LoaiNet.Khoi, D = { b.ViTri }, Chu = b.TenKhoi, ThuocTinh = b.ThuocTinh?.NoiDung ?? "", Goc = b.Goc, Sx = b.TyLe * (b.LatX ? -1 : 1), Sy = b.TyLe * (b.LatY ? -1 : 1) };
                 default: return null;
@@ -177,7 +177,7 @@ namespace NhaXuong.UngDung.DongBo
 
         private static NetCad? Doi(Entity e)
         {
-            if (e is Hatch && e.Layer?.Name is MauMatNgoai.Lop or MauMatNgoai.LopXuat) return null; // nền màu không phải nét người dùng sửa
+            if (e is Hatch && MauMatNgoai.LaLopNen(e.Layer?.Name)) return null; // nền màu không phải nét người dùng sửa
             var n = DoiMot(e);
             if (n == null || n.D.Count == 0 || n.D.Any(p => double.IsNaN(p.X) || double.IsNaN(p.Y) || Math.Abs(p.X) > 1e12 || Math.Abs(p.Y) > 1e12)) return null;
             n.Lop = e.Layer?.Name ?? "0";

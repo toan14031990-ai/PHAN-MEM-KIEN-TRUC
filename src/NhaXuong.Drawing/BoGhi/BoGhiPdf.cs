@@ -270,7 +270,7 @@ namespace NhaXuong.Drawing.BoGhi
                 if (h.Mau == MauToMau.Dac)
                 {
                     if (h.MauRieng is { } m && !_cha.InDenTrang) _g.DrawPolygon(new XSolidBrush(XColor.FromArgb(m.R, m.G, m.B)), pts, XFillMode.Alternate);
-                    else if (h.Lop != MauMatNgoai.Lop) _g.DrawPolygon(Co(h.Lop), pts, XFillMode.Alternate);
+                    else if (!MauMatNgoai.LaLopNen(h.Lop)) _g.DrawPolygon(Co(h.Lop), pts, XFillMode.Alternate);
                     return;
                 }
                 var duong = new XGraphicsPath { FillMode = XFillMode.Alternate };
