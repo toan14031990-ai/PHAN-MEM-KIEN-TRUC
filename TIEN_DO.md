@@ -1,5 +1,9 @@
 # TIẾN ĐỘ
 
+## Tờ mặt đứng triển khai khung tràn khung (27/12/2026)
+
+- Phần chừa trên mái cho hai chuỗi kích thước tính theo mm giấy (`KhungTrienKhaiKc`), trước cố định 900 mm nên tràn khung ở nhà 24×60 ba tầng, cầu trục 10 tấn. Tỷ lệ in các hồ sơ khác không đổi.
+
 ## Mô tả bằng chữ: nhà nhiều tầng (27/12/2026)
 
 - "xưởng 18x48m 2 tầng", "cao 2 tầng" đọc ra số tầng xưởng dù không đứng ngay sau chữ "xưởng". Số tầng đứng sau chữ "văn phòng" là của văn phòng, có thông báo.
