@@ -257,7 +257,8 @@ namespace NhaXuong.Core.ThuyetMinh
             t.Bang(new[] { "Tầng", "Xí bệt", "Tiểu nam", "Bàn lavabo", "Phễu thu" }, kt.ThietBiVs.Select(x => x.Tang).Distinct().OrderBy(x => x).Select(x => new[]
                 { x.ToString(), Dem(x, LoaiThietBiVs.XiBet).ToString(), Dem(x, LoaiThietBiVs.TieuNam).ToString(), Dem(x, LoaiThietBiVs.Lavabo).ToString(), Dem(x, LoaiThietBiVs.PheuThu).ToString() }).ToList(), "THIẾT BỊ VỆ SINH");
             var ng = m.CongTrinh.KienTruc?.VeSinhTheoNguoi;
-            if (kt.KhuVeSinh.Count > 0 && ng != null) t.Doan($"Số thiết bị tính theo số người đã nhập cho mỗi tầng: {ng.SoNam ?? 0} nam, {ng.SoNu ?? 0} nữ, căn cứ {SoThietBiVeSinh.CanCu}.");
+            if (kt.KhuVeSinh.Any(k => k.Them == null) && ng != null) t.Doan($"Số thiết bị tính theo số người đã nhập cho mỗi tầng: {ng.SoNam ?? 0} nam, {ng.SoNu ?? 0} nữ, căn cứ {SoThietBiVeSinh.CanCu}.");
+            if (kt.KhuVeSinh.Any(k => k.Them != null)) t.Doan($"Khu vệ sinh đặt thêm, số thiết bị tính theo số người mỗi tầng: {string.Join("; ", kt.KhuVeSinh.Where(k => k.Them != null).Select(k => $"WC{k.Thu} {ng!.Them[k.Them!.Value].SoNam ?? 0} nam, {ng.Them[k.Them.Value].SoNu ?? 0} nữ"))}, căn cứ {SoThietBiVeSinh.CanCu}.");
         }
 
         private static void PhongChay(TaiLieu t, MoHinhDaDung m)
