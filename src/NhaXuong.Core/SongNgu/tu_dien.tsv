@@ -2905,3 +2905,36 @@ thanh chống giữa cột	柱中系杆	Mid-height column strut	기둥 중간 �
 thanh chống giữa cột ống # liên tục dọc nhà, nối vào nút giằng cột cùng cao độ	柱中钢管系杆 # 沿房屋纵向连续，与同标高柱间支撑节点连接	Pipe mid-height strut # continuous along building, connected to column bracing node at the same level	기둥 중간 강관 스트럿 # 종방향 연속, 동일 레벨 기둥 가새 절점에 연결
 bản mã hàn vào bụng cột, có sườn hai bên để giữ cả hai cánh cột	节点板焊于柱腹板，两侧设加劲肋以约束柱两翼缘	Gusset welded to column web, with stiffeners both sides to restrain both column flanges	거싯 플레이트는 기둥 웨브에 용접, 양측 보강재로 기둥 양 플랜지 구속
 giằng cột #, chữ X chia theo cao độ thanh chống giữa cột	柱间支撑 #，X 形按柱中系杆标高分段	Column bracing #, X-panels split at mid-height strut levels	기둥 가새 #, X형은 기둥 중간 스트럿 레벨에서 분할
+trắng	白色	white	백색
+màu trắng	白色	white	백색
+màu kem	奶油色	cream	크림색
+vàng kem	米黄色	cream yellow	크림옐로색
+màu vàng kem	米黄色	cream yellow	크림옐로색
+màu bạc	银色	silver	은색
+màu ghi	灰色	grey	회색
+màu ghi đậm	深灰色	dark grey	진회색
+đen	黑色	black	흑색
+màu đen	黑色	black	흑색
+nâu	棕色	brown	갈색
+màu nâu	棕色	brown	갈색
+xanh da trời	天蓝色	sky blue	하늘색
+màu xanh da trời	天蓝色	sky blue	하늘색
+xanh dương	蓝色	blue	청색
+màu xanh dương	蓝色	blue	청색
+xanh dương đậm	深蓝色	dark blue	진청색
+màu xanh dương đậm	深蓝色	dark blue	진청색
+xanh ngọc	碧绿色	jade green	옥색
+xanh lá	绿色	green	녹색
+màu xanh lá	绿色	green	녹색
+xanh rêu	苔绿色	moss green	이끼색
+màu xanh rêu	苔绿色	moss green	이끼색
+màu vàng	黄色	yellow	황색
+màu cam	橙色	orange	주황색
+đỏ	红色	red	적색
+màu đỏ	红色	red	적색
+đỏ đậm	深红色	dark red	진적색
+kem	奶油色	cream	크림색
+bạc	银色	silver	은색
+ghi	灰色	grey	회색
+vàng	黄色	yellow	황색
+cam	橙色	orange	주황색

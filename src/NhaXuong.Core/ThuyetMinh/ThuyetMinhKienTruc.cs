@@ -187,7 +187,8 @@ namespace NhaXuong.Core.ThuyetMinh
                 hang.Add(new[] { k.TenLoai, cau, S(g.Sum(w => w.ChieuDai) / 1000, "0.#") });
             }
             t.Bang(new[] { "Loại", "Cấu tạo", "Tổng chiều dài (m)" }, hang, "CẤU TẠO TƯỜNG", new double[] { 20, 60, 20 });
-            var mau = kt.Tuong.SelectMany(w => new[] { w.MaMauXay, w.MaMauTren }).Where(x => !string.IsNullOrWhiteSpace(x)).Distinct().ToList();
+            var mau = kt.Tuong.SelectMany(w => new[] { w.MaMauXay, w.MaMauTren })
+                .Concat(GiaoDien.KichThuocCoBan.CoXenKe(m.CongTrinh) && !m.CongTrinh.LaNhaVanPhong ? new[] { m.CongTrinh.KienTruc?.MauTuongSang, m.CongTrinh.KienTruc?.MauTuongDam } : new string?[0]).Where(x => !string.IsNullOrWhiteSpace(x)).Distinct().ToList();
             if (mau.Count > 0) t.Doan("Màu hoàn thiện đã nhập: " + string.Join("; ", mau) + ".");
             t.Muc(2, "5.2. Nền, sàn");
             if (kt.Mai.LopNen.Count > 0)

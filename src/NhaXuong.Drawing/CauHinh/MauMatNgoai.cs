@@ -44,14 +44,38 @@ namespace NhaXuong.Drawing.CauHinh
         {
             if (string.IsNullOrWhiteSpace(ten)) return null;
             string t = ten!.ToLowerInvariant();
+            var ma = System.Text.RegularExpressions.Regex.Match(t, @"rgb\s*(\d{1,3})\s*[-,; ]\s*(\d{1,3})\s*[-,; ]\s*(\d{1,3})");
+            if (ma.Success && int.Parse(ma.Groups[1].Value) is var mr and < 256 && int.Parse(ma.Groups[2].Value) is var mg and < 256 && int.Parse(ma.Groups[3].Value) is var mb and < 256) return (mr, mg, mb);
             (string, int, int, int)[] bang =
             {
-                ("trắng sữa", 238, 236, 226), ("xanh ngọc", 88, 160, 156), ("xanh dương", 52, 104, 160), ("xanh lam", 52, 104, 160), ("xanh rêu", 86, 104, 72), ("xanh lá", 82, 140, 84),
+                ("trắng sữa", 238, 236, 226), ("xanh ngọc", 88, 160, 156), ("xanh da trời", 126, 178, 214), ("xanh dương đậm", 28, 62, 110), ("xanh dương", 52, 104, 160), ("xanh lam", 52, 104, 160), ("xanh rêu", 86, 104, 72), ("xanh lá", 82, 140, 84),
                 ("đỏ đậm", 136, 40, 38), ("đỏ", 176, 52, 46), ("ghi sáng", 206, 207, 204), ("ghi đậm", 112, 116, 120), ("ghi", 168, 170, 170), ("xám đậm", 104, 107, 110), ("xám", 160, 162, 163),
                 ("vàng kem", 236, 222, 186), ("kem", 236, 226, 200), ("vàng", 224, 186, 82), ("cam", 216, 124, 56), ("nâu", 120, 82, 58), ("bạc", 192, 196, 198), ("trắng", 244, 244, 240), ("đen", 45, 46, 48), ("xanh", 70, 120, 160),
             };
             foreach (var (k, r, g, b) in bang) if (t.Contains(k)) return (r, g, b);
             return null;
+        }
+
+        /// <summary>Bảng màu tôn, panel thông dụng để người dùng bấm chọn: tên chung, không phải mã của hãng nào.</summary>
+        public static readonly string[] BangChon =
+        {
+            "trắng", "trắng sữa", "kem", "vàng kem", "bạc",
+            "ghi sáng", "ghi", "ghi đậm", "đen", "nâu",
+            "xanh da trời", "xanh dương", "xanh dương đậm", "xanh ngọc", "xanh lá",
+            "xanh rêu", "vàng", "cam", "đỏ", "đỏ đậm",
+        };
+
+        /// <summary>Tên ghi vào phương án cho màu tùy ý: màu có sẵn trong bảng thì tên đó, không thì tên gần nhất kèm trị số, ví dụ "xanh dương (RGB 58-123-200)".</summary>
+        public static string TenTuyY(int r, int g, int b)
+        {
+            string gan = ""; double nho = double.MaxValue;
+            foreach (var t in BangChon)
+            {
+                var (x, y, z) = TheoTen(t)!.Value;
+                double tb = (r + x) / 2.0, d = (2 + tb / 256) * (r - x) * (r - x) + 4.0 * (g - y) * (g - y) + (2 + (255 - tb) / 256) * (b - z) * (b - z);
+                if (d < nho) { nho = d; gan = t; }
+            }
+            return nho == 0 ? gan : $"{gan} (RGB {r}-{g}-{b})";
         }
 
         /// <summary>Mảng rộng (tường, mái, nền ốp): màu người dùng ghi, pha trắng tới khi nét và chữ đen trên đó còn rõ; không ghi thì <paramref name="macDinh"/>.</summary>

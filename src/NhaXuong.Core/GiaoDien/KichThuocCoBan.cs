@@ -98,7 +98,7 @@ namespace NhaXuong.Core.GiaoDien
         public static void ChonMatTien(CongTrinh ct, MauMatTien? mau) { DatMatTien(ct, mau != null); if (mau is { } k) ct.KienTruc!.MauMatTien = k; }
         public static bool LaFullKinh(CongTrinh ct) => MatTienDangChon(ct) == MauMatTien.FullKinh;
 
-        public const string TuongXenKe = "kienTruc.tuongXenKe";
+        public const string TuongXenKe = "kienTruc.tuongXenKe", MauVach = "kienTruc.mauTuongSang", MauVachDam = "kienTruc.mauTuongDam", MauVien = "kienTruc.mauVienMatTien";
         /// <summary>Không khai = tường dọc nhà phối hai màu xen kẽ theo bước cột.</summary>
         public static bool CoXenKe(CongTrinh ct) => ct.KienTruc?.TuongXenKe != false;
         public static void DatXenKe(CongTrinh ct, bool co) => (ct.KienTruc ??= new KienTruc()).TuongXenKe = co;

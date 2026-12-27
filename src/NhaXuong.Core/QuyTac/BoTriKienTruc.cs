@@ -94,6 +94,7 @@ namespace NhaXuong.Core.QuyTac
             KiemTraCua();
             KiemTraCuaVuotTuong();
             DungNen();
+            ToMauVach();
             DungOpTrangTri();
             TinhDienTichPhong();
             BoTriThietBiVeSinh();
