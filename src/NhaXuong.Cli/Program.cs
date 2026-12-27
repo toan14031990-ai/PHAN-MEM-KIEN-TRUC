@@ -45,6 +45,7 @@ Cách dùng:
                                                    văn phòng BTCT) và xuất BỘ BẢN VẼ KẾT CẤU DXF KC-01…: MB móng,
                                                    chi tiết móng, MB định vị cột, sơ đồ khung ngang, MB kết cấu
                                                    mái, hệ giằng cột, chi tiết liên kết, thép BTCT, thống kê
+                                                   (chỉ DXF; muốn hồ sơ PDF thì dùng lệnh hosokc)
   nhaxuong dongbo <tep.json> --cad <ban_ve.dwg|dxf>  Nhập lại bản vẽ đã SỬA TAY trong AutoCAD: đọc chỗ dời / thêm / bớt cửa, cột, vách,
                                                    trục, cao độ trên mặt bằng, mặt đứng, mặt cắt rồi cập nhật mô hình
                                                    (xem: nhaxuong dongbo --help)
@@ -162,6 +163,12 @@ Tuỳ chọn riêng của lệnh xuat:
                 if (lenh == "video") return LenhVideo.Chay(args.Skip(1).ToArray());
                 var tuyChon = DocTuyChon(args.Skip(1).ToArray(), out var viTri);
                 if (viTri.Count != 1) { Console.Error.WriteLine("Thiếu đường dẫn tệp mô hình .json.\n\n" + HuongDan); return 1; }
+                // Lệnh chỉ xuất DXF: báo ngay thay vì lặng lẽ bỏ qua tuỳ chọn hồ sơ PDF.
+                if (lenh is "ve" or "ketcau" && new[] { "pdf", "dxf", "ho-so" }.FirstOrDefault(tuyChon.ContainsKey) is string sai)
+                {
+                    Console.Error.WriteLine($"Lệnh {lenh} chỉ xuất bản vẽ DXF vào thư mục -o, không dùng được --{sai}. Muốn ra hồ sơ PDF{(lenh == "ketcau" ? " kết cấu" : "")} thì dùng: nhaxuong {(lenh == "ketcau" ? "hosokc" : "xuat")} \"{viTri[0]}\" --pdf <ten.pdf>");
+                    return 1;
+                }
                 return lenh switch
                 {
                     "ve" => Ve(viTri[0], tuyChon),

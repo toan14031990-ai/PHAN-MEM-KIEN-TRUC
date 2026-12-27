@@ -64,7 +64,9 @@ namespace NhaXuong.Drawing.BanVe.KetCau
             double v1 = Math.Max(Mai.Zt(a.Y), Mai.Noc.Where(n => n > a.Y && n < b.Y).Select(n => Mai.Zt(n)).DefaultIfEmpty(Mai.Zt(b.Y)).Max()) + 900;
             // Nhãn "+16.000 SÀN TẦNG 4" dài, phải chừa đủ lề trái (chữ kết thúc cách mép cột 1500 mm).
             double leNhan = HH.DamSanNhip(_nhip).Any() ? Math.Max(8, 36 - 1100.0 / tl) : 8;
-            var h = new Hinh { Ten = $"MẶT ĐỨNG TRIỂN KHAI KHUNG {Khung.Ten} – NHỊP {TenNhip}", TyLe = tl, U0 = u0, U1 = u1, V0 = VTruc - 350, V1 = v1, LeTrai = leNhan, LePhai = 8, LeDuoi = 30, LeTren = 4, ChoThat = KhungTai(Khung.X) };
+            // Hai chuỗi kích thước trên mái cách kèo theo mm giấy (12 + chữ của đoạn ngắn), tỷ lệ càng nhỏ càng vượt quá phần chừa 900 mm.
+            double leTren = Math.Max(4, 17.5 + (KC.XaGoMai.H - 900) / tl);
+            var h = new Hinh { Ten = $"MẶT ĐỨNG TRIỂN KHAI KHUNG {Khung.Ten} – NHỊP {TenNhip}", TyLe = tl, U0 = u0, U1 = u1, V0 = VTruc - 350, V1 = v1, LeTrai = leNhan, LePhai = 8, LeDuoi = 30, LeTren = leTren, ChoThat = KhungTai(Khung.X) };
             h.Ve = hh => VeNhip(hh, a, b);
             var ds = new List<Hinh> { h };
             int tb = muc <= 1 ? 10 : 15;

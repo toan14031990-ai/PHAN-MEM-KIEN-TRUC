@@ -153,6 +153,18 @@ namespace NhaXuong.Structural.Tests
             finally { File.Delete(tep); }
         }
 
+        /// <summary>Khung cao, hình triển khai dùng hết chiều cao ô: hai chuỗi kích thước trên mái (xà gồ cao 300) vẫn nằm trong khung tờ.</summary>
+        [Fact]
+        public void KhungBaTang_CauTruc10T_KichThuocTrenMaiKhongTranKhung()
+        {
+            var ct = DungTuThongSo.Dung(new ThongSoNhanh { Nhip = new() { 24000 }, ChieuDai = 60000, Buoc = 6000, SoTangXuong = 3, SucNangCauTruc = 10, CaoDoDinhCot = 18500 }).CongTrinh;
+            ct.KetCau = JsonTuyChon.Doc<KetCauKhaiBao>(@"{ ""xaGoMai"": { ""loai"": ""Z"", ""h"": 300, ""b"": 80, ""c"": 22, ""t"": 2.5 },
+                ""sanXuong"": { ""damChinh"": { ""h"": 1700, ""b"": 450, ""tw"": 12, ""tf"": 22 }, ""damPhu"": { ""h"": 450, ""b"": 250, ""tw"": 5, ""tf"": 10 } },
+                ""chanCotThep"": [{ ""loaiCot"": ""Bien"", ""banDeB"": 650, ""banDeH"": 1550, ""banDeDay"": 45, ""soBuLong"": 8, ""duongKinh"": 36, ""chieuDaiNeo"": 1100,
+                    ""buLongCachTim"": 710, ""buLongCachMep"": 65, ""suonDay"": 22, ""suonCao"": 450, ""soSuonBung"": 2 }] }");
+            BoHoSoSach(Dung(ct), true);
+        }
+
         /// <summary>Văn phòng một tầng không có tầng trên: không chừa ô thang bộ.</summary>
         [Fact]
         public void VanPhongMotTang_KhongCoOThang()

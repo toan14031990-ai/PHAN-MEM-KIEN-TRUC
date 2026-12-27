@@ -198,7 +198,7 @@ namespace NhaXuong.Core.GiaoDien
             var oMau = new HashSet<string>(mau?.DanhSachO().Where(o => o.GiaTri != null).Select(o => o.Khoa) ?? Enumerable.Empty<string>());
             foreach (var (khoa, nhan, gt) in cuoi.DanhSachO())
             {
-                string nguon = oMoTa.Contains(khoa) ? "mô tả" : oMau.Contains(khoa) ? "mẫu" : md.Contains(khoa) ? "mặc định" : "tự tính";
+                string nguon = oMoTa.Contains(khoa) ? "mô tả" : md.Contains(khoa) ? "mặc định" : oMau.Contains(khoa) ? "mẫu" : "tự tính";
                 kq.CacO.Add((nhan, gt ?? "—", gt == null ? "trống" : nguon));
             }
         }
