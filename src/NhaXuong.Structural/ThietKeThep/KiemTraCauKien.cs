@@ -75,6 +75,8 @@ namespace NhaXuong.Structural.ThietKeThep
         public double TongIsTrenLs { get; set; }
         public bool ChanNgam { get; set; }
         public string DienGiaiGioHoi { get; set; } = "";
+        /// <summary>Đoạn cột các tầng dưới của cột chỉ vát tầng trên cùng: luôn dùng tiết diện đầy đủ, bỏ qua tiết diện chân đoạn vát.</summary>
+        public bool KhongVat { get; set; }
     }
 
     /// <summary>Kết quả kiểm tra một cấu kiện với một tiết diện.</summary>
@@ -115,7 +117,7 @@ namespace NhaXuong.Structural.ThietKeThep
         /// <param name="nach">Kèo vát: tiết diện nách. Cột vát: tiết diện chân (<paramref name="td"/> là đầu cột).</param>
         public KetQuaCauKien KiemTra(CauKienKhung ck, TietDienKc td, TietDienKc? nach)
         {
-            var kq = new KetQuaCauKien { CauKien = ck, TietDien = td, Nach = nach };
+            var kq = new KetQuaCauKien { CauKien = ck, TietDien = td, Nach = ck.KhongVat ? null : nach };
             Chay(ck, td, nach, kq, double.PositiveInfinity);
             return kq;
         }
@@ -128,6 +130,7 @@ namespace NhaXuong.Structural.ThietKeThep
         private double Chay(CauKienKhung ck, TietDienKc td, TietDienKc? nach, KetQuaCauKien? kq, double dungSai)
         {
             bool nhanh = kq == null;
+            if (ck.KhongVat) nach = null;
             double heSoMax = 0;
             var vl = _c.VatLieu;
             double eM = vl.E, gc = GammaC(ck.Loai);

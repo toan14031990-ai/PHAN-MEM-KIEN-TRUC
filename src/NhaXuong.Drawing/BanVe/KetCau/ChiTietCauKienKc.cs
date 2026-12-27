@@ -44,8 +44,9 @@ namespace NhaXuong.Drawing.BanVe.KetCau
                 ds.Add(HinhCanhCot(tl));
                 if (CK.Cot.Vat)
                 {
-                    ds.Add(HinhMatCat("MẶT CẮT CHÂN CỘT", tn, CK.Cot.TdChan, CK.Cot.TdChan.H));
-                    ds.Add(HinhMatCat("MẶT CẮT ĐẦU CỘT", tn, CK.Cot.Td, CK.Cot.Td.H));
+                    var chan = CK.Cot.Kc!.TietDienChan!;
+                    ds.Add(HinhMatCat(CK.Cot.GiatCap ? "MẶT CẮT CHÂN ĐOẠN VÁT" : "MẶT CẮT CHÂN CỘT", tn, chan, chan.H));
+                    ds.Add(HinhMatCat(CK.Cot.GiatCap ? "MẶT CẮT ĐOẠN DƯỚI, ĐẦU CỘT" : "MẶT CẮT ĐẦU CỘT", tn, CK.Cot.Td, CK.Cot.Td.H));
                 }
                 else ds.Add(HinhMatCat("MẶT CẮT 1-1", tn, CK.Cot.Td, CK.Cot.Td.H));
                 ds.Add(HinhBanDe(tn));
@@ -133,7 +134,7 @@ namespace NhaXuong.Drawing.BanVe.KetCau
             var c = CK.Cot!; var td = c.Td; var tdC = c.TdChan;
             double z0 = HH.ZChanCotCua(tdC);
             // Mép dưới (phía trái khung), mép trên (phía phải) và tim cột so với tim đầu cột, theo x; cột vát có mép trong xiên.
-            var bc = HH.BienCot(c); double lech = c.YChan - c.Y, xHet = c.Vat ? bc.ZHetVat - z0 : 0;
+            var bc = HH.BienCot(c); double lech = c.YChan - c.Y, xHet = c.Vat ? bc.ZHetVat - z0 : 0, xBat = c.GiatCap ? bc.ZBatDauVat - z0 : 0;
             double yT(double x) => bc.Trai(z0 + x) - c.Y; double yP(double x) => bc.Phai(z0 + x) - c.Y; double yTim(double x) => bc.Tim(z0 + x) - c.Y;
             double xt0(double y) => HH.Mai.Zt(y) - z0;
             double L = Math.Max(xt0(c.Trai), Math.Max(xt0(c.Phai), xt0(c.Y)));
@@ -145,6 +146,7 @@ namespace NhaXuong.Drawing.BanVe.KetCau
             // Cắt ngắn (nét cắt lượn) đoạn thân cột không có chi tiết để vẽ được tỷ lệ lớn (như tờ gia công KC1).
             var moc = new List<double> { 0, cc.CoSuonDe ? cc.SuonCao : 0, L };
             if (c.Vat) moc.Add(xHet);
+            if (c.GiatCap) moc.Add(xBat);
             moc.AddRange(sz.Select(z => z - z0));
             foreach (var v in vai) { moc.Add(v.ZVai - z0 - v.ChieuCao); moc.Add(v.ZVai - z0); }
             foreach (int phia in new[] { -1, 1 })
@@ -192,13 +194,14 @@ namespace NhaXuong.Drawing.BanVe.KetCau
                 }
                 Duong(lop, X(u), v, X(x1), v);
             }
-            // Đường theo mép cột: thẳng với cột thường, gãy tại chỗ hết vát với cột vát; ngắt ở các đoạn cắt ngắn.
+            // Đường theo mép cột: thẳng với cột thường, gãy tại chỗ hết vát với cột vát, giật vào tại chỗ giật cấp; ngắt ở các đoạn cắt ngắn.
             void DoanMep(string lop, double x0, double x1, Func<double, double> v)
             {
                 double u = x0;
                 foreach (var (a, b) in cats.Where(q => q.B > x0 && q.A < x1).Concat(new[] { (A: x1, B: x1) }))
                 {
                     var xs = new List<double> { u };
+                    if (c.GiatCap && xBat > u + 1 && xBat < a - 1) { xs.Add(xBat - 0.6); xs.Add(xBat); }
                     if (c.Vat && xHet > u + 1 && xHet < a - 1) xs.Add(xHet);
                     xs.Add(a);
                     Da(lop, xs.Select(x => (X(x), v(x))), false);
@@ -224,9 +227,23 @@ namespace NhaXuong.Drawing.BanVe.KetCau
                     }
                 double xa = cat ? cats[0].A : L;
                 double x1b = Math.Max(320, xa * 0.55), x2b = Math.Max(320, xa * 0.8), x3b = Math.Max(320, xa * 0.68);
-                Bong("1", x1b, yT(x1b) + td.Tf / 2);
-                if (!td.CanNong) Bong("2", x2b, yP(x2b) - td.Tf / 2);
+                bool ngoaiTren = c.GiatCap && c.Kc!.LechVat > 0;   // số 1 luôn là cánh ngoài liền của cột giật cấp
+                Bong(ngoaiTren ? "2" : "1", x1b, yT(x1b) + td.Tf / 2);
+                if (!td.CanNong) Bong(ngoaiTren ? "1" : "2", x2b, yP(x2b) - td.Tf / 2);
                 if (!td.CanNong) Bong("3", x3b, yTim(x3b));
+                if (c.GiatCap)
+                {
+                    // Bản giật cấp và sườn đứng dưới cánh trong đoạn vát
+                    double xb = X(xBat), tb = CotVat.DayBanGiatCap(td), dS = HH.DaiSuonGiatCap(c);
+                    int trong = c.Kc!.LechVat > 0 ? -1 : 1;   // phía giữa nhà
+                    double yNgoai = -trong * (td.H / 2 - td.Tf), yTrong = trong * td.H / 2, yCanh = trong > 0 ? yP(xBat) - td.Tf / 2 : yT(xBat) + td.Tf / 2;
+                    ThepCat("KC-BANMA", xb - tb, Math.Min(yNgoai, yTrong), xb, Math.Max(yNgoai, yTrong));
+                    ChuNhat("KC-BANMA", xb - tb - dS, yCanh - 6, xb - tb, yCanh + 6);
+                    Bong("3b", xb - tb / 2, (yCanh + yTrong) / 2);
+                    Bong("3c", xb - tb - dS * 0.6, yCanh);
+                    Bong("2a", xb + 180, (trong > 0 ? yP(xBat + 180) : yT(xBat + 180)) - trong * td.Tf / 2);
+                    Bong("3a", xb + 320, yTim(xBat + 320));
+                }
                 // Bản đế (cắt) + bản đầu cột
                 ThepCat("KC-BANMA", -cc.BanDeDay, lech - wDe, 0, lech + wDe);
                 Bong("4", -cc.BanDeDay / 2, lech + wDe - 20);
@@ -284,6 +301,7 @@ namespace NhaXuong.Drawing.BanVe.KetCau
                 if (cc.CoSuonDe) ctX.Add(cc.SuonCao);
                 ctX.AddRange(sz.Select(z => X(z - z0)));
                 if (c.Vat) ctX.Add(X(xHet));   // chỗ hết vát
+                if (c.GiatCap) ctX.Add(X(xBat));   // chỗ giật cấp
                 KichThuoc(true, ctX.Select(x => Math.Round(x, 1)).Distinct().OrderBy(x => x).ToList(), -vMax - 6 * tlv, Nhan);
                 KichThuoc(true, new List<double> { -cc.BanDeDay, X(L) }, -vMax - 13 * tlv, Nhan);
                 if (ctLo.Count > 1) KichThuoc(true, ctLo.Select(x => Math.Round(x, 1)).Distinct().OrderBy(x => x).ToList(), vMax + 6 * tlv, Nhan);

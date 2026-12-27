@@ -86,6 +86,20 @@ namespace NhaXuong.Revit.Tests
                 Assert.Equal(soCot, k.Cot.Count(c => c.Ma.EndsWith(hau)));
         }
 
+        /// <summary>Nhà nhiều tầng: đoạn dưới một cột đều, tầng trên cùng 4 đoạn vát và đoạn đầu.</summary>
+        [Fact]
+        public void CotVat_NhieuTang_ChiVatTangTrenCung_TuKiemTraDat()
+        {
+            var ct = DocGhiMoHinh.DocTep(Mau.Tep("mau4_thep_3tang_70x180", false)).CongTrinh!;
+            ct.KhoiNha.KieuCotThep = NhaXuong.Core.MoHinh.KieuCotThep.Vat;
+            var m = DungMoHinh.Dung(ct).MoHinh!;
+            var k = LapKeHoach.Lap(m);
+            Assert.True(k.KiemTra.All(x => x.Dat), string.Join("\n", k.KiemTra.Where(x => !x.Dat)));
+            int soCot = m.KetCau.Cot.Count(c => c.ChiVatTangTren);
+            Assert.True(soCot > 0);
+            foreach (var hau in new[] { "/VAT", "/VAT/VAT2", "/VAT/VAT4", "/DAU" }) Assert.Equal(soCot, k.Cot.Count(c => c.Ma.EndsWith(hau) && !(hau == "/VAT" && c.Ma.EndsWith("/VAT/VAT"))));
+        }
+
         [Theory]
         [MemberData(nameof(TatCa))]
         public void TuKiemTra_DatHet(string ten, bool daThietKe)

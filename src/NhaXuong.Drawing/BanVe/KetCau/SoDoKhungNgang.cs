@@ -237,7 +237,7 @@ namespace NhaXuong.Drawing.BanVe.KetCau
                 if (!day) return;
                 // Ghi chú tiết diện
                 var cb = cots.First(); var cm = cots.FirstOrDefault(c => c.Loai == Core.CauHinh.LoaiCot.Giua);
-                GhiChu($"Cột biên C1: {cb.Kc.TenTietDien} ({cb.Td.NguonGoc})", cots.Last().Y, (KC.ZMatMong + Mai.CaoDoDinhCot) * 0.35);
+                GhiChu($"Cột biên C1: {cb.Kc.TenTietDien}{(cb.Kc.ChiVatTangTren ? ", chỉ vát tầng trên cùng" : "")} ({cb.Td.NguonGoc})", cots.Last().Y, (KC.ZMatMong + Mai.CaoDoDinhCot) * 0.35);
                 if (cm != null) GhiChu($"Cột giữa C2: {cm.Td.Ten}", cm.Y + cm.Td.H / 2, (KC.ZMatMong + Mai.CaoDoDinhCot) * 0.25);
                 double yk = (Mai.Noc.FirstOrDefault(n => n > 0) + cots.Last().Y) / 2;
                 if (yk <= 0) yk = B * 0.7;

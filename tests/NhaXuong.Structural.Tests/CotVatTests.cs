@@ -102,6 +102,81 @@ namespace NhaXuong.Structural.Tests
                 }
         }
 
+        private static CongTrinh HaiTang()
+        {
+            var ct = Mau1(KieuCotThep.Vat);
+            ct.KienTruc = null; ct.KhoiVanPhong = null;
+            ct.KhoiNha.Nhip = new List<double> { 18000 };
+            ct.KhoiNha.CaoDoDinhCot = 14000;
+            ct.KhoiNha.NhieuTang = new NhieuTangKhaiBao { SoTang = 2, ChieuCaoTang = new List<double> { 7000 } };
+            return ct;
+        }
+
+        [Fact]
+        public void NhieuTang_ThietKe_TangDuoiDungTietDienDeu_TangTrenVat()
+        {
+            var kq = new ThietKeKhungThep().ThietKe(HaiTang());
+            Assert.True(kq.HoiTu);
+            var n = kq.Nhom.Single(x => x.Loai == LoaiCauKien.CotBien);
+            Assert.NotNull(n.Nach);
+            Assert.InRange(n.HeSoMax, 0.5, 1.0);
+            Assert.All(n.CauKien.Where(c => c.CauKien.Ma.EndsWith("/T1")), c => Assert.Null(c.Nach));
+            var tren = n.CauKien.Where(c => c.CauKien.Ma.EndsWith("/T2")).ToList();
+            Assert.NotEmpty(tren);
+            foreach (var c in tren)
+            {
+                Assert.Equal(n.Nach!.H, c.Nach!.H);
+                // tại chỗ giật cấp có một điểm tiết diện đầy đủ và một điểm tiết diện chân đoạn vát
+                var giat = c.CauKien.Diem.Where(d => d.ViTri.EndsWith("z = 7 m")).Select(d => Math.Round(d.ThamSoVat, 9)).OrderBy(x => x).ToList();
+                Assert.Equal(new[] { 0.0, 1.0 }, giat);
+            }
+        }
+
+        [Fact]
+        public void NhieuTang_GiatCap_MoMenNhayDungBangLucDocNhanDoLechTim_EtabsTrungBoGiai()
+        {
+            var ct = HaiTang();
+            ct.KetCau!.CotBien = new TietDienIKhaiBao { H = 900, B = 450, Tw = 16, Tf = 20 }; ct.KetCau.CotBienHChan = 450;
+            var m0 = DungMoHinh.Dung(ct).MoHinh!;
+            var l = new LapTaiTrong(m0, CauHinhTaiTrong.MacDinh(), new KhaiBaoTaiTrong());
+            var tai = l.Lap();
+            var dsd = new DungSoDoTinh(l, CauHinhNoiLuc.MacDinh(), new KhaiBaoNoiLuc());
+            var kn = tai.Khung.First(k => !k.KhungDau); var sk = dsd.Dung(kn.Ten); var sd = sk.SoDo;
+            var noi = sd.Thanh.Where(t => t.Loai == DungSoDoTinh.LoaiNoiGiatCap).ToList();
+            Assert.Equal(2, noi.Count);
+            Assert.All(noi, t => Assert.Equal(0.225, sd.ChieuDai(t), 6));
+            var pt = new PhanTichNoiLuc(sk);
+            foreach (var th in pt.Giai.KetQua)
+            {
+                var goi = th.PhanLuc.Values.Sum(r => r[1]);
+                var dat = sd.LayTruongHop(th.Ma);
+                Assert.Equal(-(dat.Nut.Sum(q => q.FZ) + dat.Thanh.Sum(q => (q.QZ1 + q.QZ2) / 2 * sd.ChieuDai(sd.Thanh[q.Thanh]))), goi, 1e-4);
+                if (th.Ma == "TT1") Assert.InRange(goi / Math.Abs(kn.TongDung("TT1")), 0.999, 1.001);
+                foreach (var t in noi)
+                {
+                    var tren = sd.Thanh.Single(x => x.Loai == "Cot" && x.NutDau == t.NutCuoi); var duoi = sd.Thanh.Single(x => x.Loai == "Cot" && x.NutCuoi == t.NutDau);
+                    var a = GiaiKhung.NoiLucTai(th, tren.So, 0, sd.ChieuDai(tren)); var b = GiaiKhung.NoiLucTai(th, duoi.So, sd.ChieuDai(duoi), sd.ChieuDai(duoi));
+                    // lực đứng của đoạn trên (đoạn vát nghiêng nhẹ) bằng lực dọc đoạn dưới khi không có tải đặt tại nút
+                    Assert.Equal(Math.Abs(b.N) * 0.225, Math.Abs(a.M - b.M), 0.01);
+                }
+            }
+            var bd = new DungMoHinhEtabs(l, dsd, tai);
+            var m = bd.Dung(PhamViEtabs.KhungPhang);
+            string edb = Path.Combine(Path.GetTempPath(), $"nx_v_{Guid.NewGuid():N}.edb");
+            try
+            {
+                var ch = CauHinhEtabs.MacDinh();
+                using var api = OApiPhanChieu.KetNoi(ch, Path.Combine(AppContext.BaseDirectory, "ETABSv1.dll"));
+                var r = ChayEtabs.Chay(api, m, bd.Khung, ct.KetCau, ch, CauHinhThietKeThep.MacDinh().ThuVien.I, new Dictionary<string, KetQuaNhomPhanMem>(),
+                    new TuyChonChayEtabs { ThietKe = false, TuChon = false, TepLuu = edb }, dsd.KhungDienHinh());
+                Assert.True(r.SoSanh.SaiSoNoiLucMax < 1e-6, $"nội lực lệch {r.SoSanh.SaiSoNoiLucMax}");
+                Assert.True(r.SoSanh.SaiSoChuyenViMax < 1e-6, $"chuyển vị lệch {r.SoSanh.SaiSoChuyenViMax}");
+                var nhom = DongBoTietDien.TietDienChinh(m, ct.KetCau);
+                Assert.Contains("cotVat", nhom.Keys); Assert.Equal("I900x450x16x20", nhom["cotBien"]);
+            }
+            finally { if (File.Exists(edb)) File.Delete(edb); }
+        }
+
         [Fact]
         public void SoDoTinh_TimNghieng_CanBangTai_EtabsTrungBoGiai()
         {
