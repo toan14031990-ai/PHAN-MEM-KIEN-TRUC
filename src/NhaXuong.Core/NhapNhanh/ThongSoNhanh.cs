@@ -87,7 +87,9 @@ namespace NhaXuong.Core.NhapNhanh
             Nhip = tren.Nhip ?? (tren.BeRong != null && Nhip != null && System.Math.Abs(Nhip.Sum() - tren.BeRong.Value) > 1 ? null : Nhip),
             ChieuDai = tren.ChieuDai ?? ChieuDai,
             Buoc = tren.Buoc ?? Buoc,
-            CaoDoDinhCot = tren.CaoDoDinhCot ?? CaoDoDinhCot,
+            // Đổi số tầng hoặc chiều cao tầng mà không nhập đỉnh cột thì bỏ đỉnh cột của mẫu để tự chọn lại.
+            CaoDoDinhCot = tren.CaoDoDinhCot ?? (System.Math.Max(1, tren.SoTangXuong ?? SoTangXuong ?? 1) != System.Math.Max(1, SoTangXuong ?? 1)
+                || (tren.SoTangXuong ?? SoTangXuong) > 1 && tren.ChieuCaoTangXuong != null && tren.ChieuCaoTangXuong != ChieuCaoTangXuong ? null : CaoDoDinhCot),
             DoDocMai = tren.DoDocMai ?? DoDocMai,
             CuaTroi = tren.CuaTroi ?? CuaTroi,
             TuongChanMai = tren.TuongChanMai ?? TuongChanMai,

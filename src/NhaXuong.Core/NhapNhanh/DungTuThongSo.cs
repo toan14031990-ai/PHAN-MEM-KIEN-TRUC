@@ -26,6 +26,8 @@ namespace NhaXuong.Core.NhapNhanh
     {
         public const double NhipToiDaThep = 36000, NhipToiDaBtct = 24000;
         public const double ChieuDaiVanPhongMacDinh = 12000;
+        /// <summary>Xưởng nhiều tầng: tầng trên cùng cao ít nhất, và đỉnh ray cách sàn tầng đó ít nhất (cùng mức với kiểm tra của mô hình), mm.</summary>
+        private const double TangTrenCungMin = 4000, RayTrenSanMin = 3500;
 
         public static KetQuaDungNhanh Dung(ThongSoNhanh vao, QuyTacKienTruc? qkt = null)
         {
@@ -76,6 +78,16 @@ namespace NhaXuong.Core.NhapNhanh
             double sucNang = Lay(vao.SucNangCauTruc, "sucNangCauTruc", 0.0);
             bool coCt = sucNang > 0;
             double hMacDinh = !coCt ? (thep ? 7000 : 7200) : sucNang <= 5 ? 8000 : sucNang <= 10 ? 9000 : sucNang <= 20 ? 10500 : 12000;
+            // Xưởng nhiều tầng: cầu trục chạy ở tầng trên cùng nên đỉnh cột, đỉnh ray tính từ sàn tầng đó.
+            bool nhieuTang = vao.SoTangXuong >= 2;
+            double zTrenCung = nhieuTang ? (vao.SoTangXuong!.Value - 1) * (vao.ChieuCaoTangXuong ?? QuyTac.QuyTacNhieuTang.ChieuCaoTang) : 0;
+            double hMax = QuyTacThietKe.MacDinh().GioiHanNhapLieu.CaoDoDinhCotMax;
+            if (nhieuTang)
+            {
+                // Tầng trên cùng cao như các tầng dưới; vượt chiều cao cho phép thì hạ tầng này xuống mức tối thiểu.
+                hMacDinh = zTrenCung + Math.Max(TangTrenCungMin, vao.ChieuCaoTangXuong ?? QuyTac.QuyTacNhieuTang.ChieuCaoTang);
+                if (hMacDinh > hMax) hMacDinh = Math.Max(hMax, zTrenCung + TangTrenCungMin);
+            }
             double h = Lay(vao.CaoDoDinhCot, "caoDoDinhCot", hMacDinh);
             double doc = Lay(vao.DoDocMai, "doDocMai", thep ? 10.0 : 15.0);
             bool cuaTroi = Lay(vao.CuaTroi, "cuaTroi", true);
@@ -125,6 +137,7 @@ namespace NhaXuong.Core.NhapNhanh
 
             // ── cầu trục ──
             var nhipCt = new List<int>();
+            Func<int, double> rayBanDau = _ => 0;
             int soCt = 1; var cheDo = CheDoLamViec.TrungBinh;
             if (coCt)
             {
@@ -138,11 +151,17 @@ namespace NhaXuong.Core.NhapNhanh
                 soCt = Lay(vao.SoCauTrucMoiNhip, "soCauTrucMoiNhip", 1);
                 cheDo = Lay(vao.CheDoCauTruc, "cheDoCauTruc", CheDoLamViec.TrungBinh);
                 var g = qkt.CauTruc.Tra(sucNang);
-                foreach (var k in nhipCt)
+                rayBanDau = k =>
                 {
                     double L = nhip[k - 1];
                     double hKeo = thep ? Math.Max(L / qkt.TietDienSoBo.KeoThepTyLe, qkt.TietDienSoBo.KeoThepMin) * qkt.TietDienSoBo.NachTyLe : Math.Max(L / 20, 500);
-                    double ray = Math.Floor((h - hKeo - g.Hk - 300) / 100) * 100;
+                    double r = Math.Floor((h - hKeo - g.Hk - 300) / 100) * 100;
+                    // Nhà nhập quá thấp thì giữ số tính theo đỉnh cột, để thông báo nói đúng chỗ thiếu.
+                    return nhieuTang && zTrenCung + RayTrenSanMin <= h - 1000 ? Math.Max(r, zTrenCung + RayTrenSanMin) : r;
+                };
+                foreach (var k in nhipCt)
+                {
+                    double L = nhip[k - 1], ray = rayBanDau(k);
                     ct.CauTruc.Add(new CauTruc
                     {
                         Nhip = k, SoLuong = soCt, SucNang = sucNang, CheDoLamViec = cheDo,
@@ -219,7 +238,22 @@ namespace NhaXuong.Core.NhapNhanh
             }
             else { md.Add("chieuCaoTangXuong"); md.Add("hoatTaiSan"); md.Add("docXe"); }
 
-            if (coCt) ChinhCauTruc(ct, qkt, tb);
+            if (coCt)
+            {
+                var tbCt = new DanhSachThongBao();
+                ChinhCauTruc(ct, qkt, tbCt);
+                // Chưa nhập đỉnh cột: nâng dần tới khi cầu trục ở tầng trên cùng đủ chiều cao.
+                while (nhieuTang && vao.CaoDoDinhCot == null && h + 500 <= hMax && ct.CauTruc.Any(c => c.CaoDoDinhRay < zTrenCung + RayTrenSanMin))
+                {
+                    ct.KhoiNha.CaoDoDinhCot = h += 500;
+                    foreach (var c in ct.CauTruc) { c.TimRayDenTruc = 1000; c.NhipCauTruc = nhip[c.Nhip - 1] - 2000; c.CaoDoDinhRay = rayBanDau(c.Nhip); }
+                    tbCt = new DanhSachThongBao();
+                    ChinhCauTruc(ct, qkt, tbCt);
+                }
+                tb.AddRange(tbCt);
+            }
+            if (nhieuTang && vao.CaoDoDinhCot == null)
+                tb.ThongTin("caoDoDinhCot", $"Chưa nhập cao độ đỉnh cột: lấy {ThongSoNhanh.M(h)} m cho xưởng {soTangX} tầng, tầng trên cùng cao {ThongSoNhanh.M(h - zTrenCung)} m.");
             kiemTraVp?.Invoke();
             ChinhKhoangGiang(ct, dsBuoc, qkt, tb);
 

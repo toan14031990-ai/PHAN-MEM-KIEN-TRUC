@@ -1,5 +1,11 @@
 # TIẾN ĐỘ
 
+## Mô tả bằng chữ: nhà nhiều tầng (27/12/2026)
+
+- "xưởng 18x48m 2 tầng", "cao 2 tầng" đọc ra số tầng xưởng dù không đứng ngay sau chữ "xưởng". Số tầng đứng sau chữ "văn phòng" là của văn phòng, có thông báo.
+- Xưởng nhiều tầng không nhập đỉnh cột: tầng trên cùng cao như các tầng dưới (ít nhất 4 m), có cầu trục thì nâng từng 0,5 m tới khi đỉnh ray cách sàn 3,5 m. Số đã nhập giữ nguyên, thấp quá vẫn báo lỗi.
+- Lệnh `ketcau`, `ve` chỉ xuất DXF: gặp `--pdf`, `--dxf`, `--ho-so` thì dừng và chỉ sang `hosokc`, `xuat`.
+
 ## Cột cao từ 13 m của khung thép một tầng (26/12/2026)
 
 - Nguyên nhân không đạt: cột chỉ được giữ ngoài mặt phẳng khung ở chân, vai cầu trục và đỉnh. Đoạn cột dài hơn 12 m (`giang.doanCotCanChong`) nay có thêm hàng thanh chống dọc nhà ở giữa, mỗi đoạn tối đa 8 m (`giang.doanCotToiDa`); chữ X của giằng cột có nút đúng cao độ đó. Nằm chung trong `ThanhChongDs` (ký hiệu CC) nên bản vẽ, thống kê, 3D, IFC, ETABS, Revit cùng lấy.
