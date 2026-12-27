@@ -234,6 +234,18 @@ namespace NhaXuong.Tests
         }
 
         [Fact]
+        public void ThemCuaCuon_DungChoCuaSo_NoiRoSoODaBo()
+        {
+            var ct = Nha("mau1_thep_1nhip_24x72.json"); var m = Dung(ct);
+            var lv = m.KienTruc.Cua.First(c => c.Loai == LoaiCua.Louver && c.Tuong!.Ngang && m.KienTruc.Cua.Any(x => x.Loai == LoaiCua.CuaSo && x.Tuong == c.Tuong && Math.Abs(x.T - c.T) < 1));
+            int Dem(LoaiCua l) => Dung(ct).KienTruc.Cua.Count(c => c.Loai == l);
+            int so = Dem(LoaiCua.CuaSo), chop = Dem(LoaiCua.Louver);
+            var kq = DoiCuaXuong.ThemCua(ct, m, 1, LoaiCua.CuaCuon, lv.Tam, 1500); Assert.True(kq.ThanhCong, kq.ThongDiep);
+            so -= Dem(LoaiCua.CuaSo); chop -= Dem(LoaiCua.Louver); Assert.True(so > 0 && chop > 0);
+            Assert.True(kq.CanChuY); Assert.Contains($"Đã bỏ {so} cửa sổ và {chop} ô chớp nằm đúng chỗ này, Ctrl+Z để quay lại.", kq.ThongDiep);
+        }
+
+        [Fact]
         public void QuayLai_LamLai_TungBuoc()
         {
             var pa = new PhuongAnNhap(); string j0 = pa.Json(); Assert.False(pa.CoQuayLai);
