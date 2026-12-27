@@ -57,10 +57,12 @@ namespace NhaXuong.GiaoDien
             if (_dangChonCua && Math.Max(tang, tangVp) is > 0 and var t0) vat.AddRange(DoiCuaXuong.CacCuaDaXoa(m, t0).Where(v => tang > 0 || TrongVanPhong(m, (CuaDinhVi)v.Vat)));
             static RectangleF R(Hinh4 h) => RectangleF.FromLTRB((float)h.X0, (float)h.Y0, (float)h.X1, (float)h.Y1);
             static Diem2 D(PointF p) => new(p.X, p.Y);
+            // Đang sửa cửa trên mặt đứng riêng thì không có vật nào trên mặt bằng, mặt đứng tự khoanh.
             _xem.DatVatKeo(vat.Select(v => R(v.Khung)).ToList(), khoanh: _dangChonCua, dauDaXoa: soVat);
             _xem.ChiBam = i => i >= soVat || cuaSo.Contains(vat[i].Vat);
             _xem.XemCho = (i, bam, p) => !chiBam.Contains(vat[i].Vat) && DoiCuaXuong.XemCho(m, vat[i], D(bam), D(p)) is { } c ? (c.Vung is { } g ? R(g) : null, R(c.Bong)) : null;
             _xem.DaBam = (i, p) => { if (i >= soVat) MenuCuaDaXoa(m, (CuaDinhVi)vat[i].Vat, p); else if (vat[i].Vat is MatCatKyHieu c) MenuMatCat(c, p); else if (vat[i].Vat is CuaDinhVi cua && (DoiCuaXuong.DoiKieuDuoc(cua) || DoiCuaXuong.DoiCoDuoc(cua) || DoiCuaXuong.XoaDuoc(cua))) ChonCua(m, cua, p); };
+            _xem.DaBamMatDung = (c, xoa, p) => { if (xoa) MenuCuaDaXoa(m, c, p); else if (DoiCuaXuong.DoiKieuDuoc(c) || DoiCuaXuong.DoiCoDuoc(c) || DoiCuaXuong.XoaDuoc(c)) MenuCua(m, c, p); };
             _xem.DaTha = (i, bam, p) =>
             {
                 if (chiBam.Contains(vat[i].Vat)) { _xem.BaoNoi("Cửa này đi theo phòng hoặc buồng thang, không kéo riêng được. Bấm vào cửa để đổi kích thước, số cánh, vật liệu, chiều mở.", KieuDang.Nhac); return; }

@@ -19,7 +19,7 @@ namespace NhaXuong.GiaoDien
         /// <summary>Nút ở đầu khung xem: khoanh mọi cửa đi, cửa sổ trên mặt bằng và các cửa đã xóa; bấm vào cửa nào thì sửa cửa đó.</summary>
         private Button DungNutChonCua()
         {
-            _tip.SetToolTip(_nutChonCua, "Khoanh mọi cửa đi, cửa sổ trên mặt bằng. Bấm vào cửa để đổi kích thước, loại cửa, số cánh, số ô kính, vật liệu, chiều mở hoặc xóa cửa. Kéo cửa sổ để dời. Bấm khung đỏ để lấy lại cửa đã xóa.");
+            _tip.SetToolTip(_nutChonCua, "Khoanh mọi cửa đi, cửa sổ, ô chớp trên mặt bằng và mặt đứng. Bấm vào cửa để đổi kích thước, loại cửa, số cánh, số ô kính, vật liệu, chiều mở hoặc xóa cửa. Kéo cửa sổ để dời. Bấm khung đỏ để lấy lại cửa đã xóa.");
             _nutChonCua.Click += (_, _) => DatChonCua(!_dangChonCua);
             return _nutChonCua;
         }
@@ -33,7 +33,7 @@ namespace NhaXuong.GiaoDien
                 _hen.Stop(); KiemTraVaXemTruoc();
                 if (KetQuaKiemTra?.ThanhCong != true) { _xem.BaoNoi("Dữ liệu nhà còn lỗi, sửa lỗi ở bảng dưới rồi sửa cửa.", KieuDang.Nhac); return; }
                 string hinh = _hinhDangXem ?? "";
-                if (XemTruoc.TangMatBang(KetQuaKiemTra.MoHinh!, hinh) == 0 && XemTruoc.TangVanPhong(hinh) == 0) _chonHinh.SelectedIndex = 0; // hình đang xem không có mặt bằng
+                if (XemTruoc.TangMatBang(KetQuaKiemTra.MoHinh!, hinh) == 0 && XemTruoc.TangVanPhong(hinh) == 0 && !(_toMatBang?.CuaMatDung.Count > 0)) _chonHinh.SelectedIndex = 0; // hình đang xem không có mặt bằng, mặt đứng
             }
             _dangChonCua = bat;
             _nutChonCua.Text = bat ? "Xong" : ChuChonCua; _nutChonCua.DangChon = bat;
@@ -47,6 +47,8 @@ namespace NhaXuong.GiaoDien
             void Doi(DoiKieuCua d) => LamVoiCua(() => DoiCuaXuong.DoiKieu(PhuongAn.CongTrinh, m, c, d));
             var menu = new List<(string, Action)>();
             if (DoiCuaXuong.DoiCoDuoc(c)) menu.Add(("Đổi kích thước…", () => NhapKichThuocCua(m, c, p)));
+            var cungCo = c.Loai is LoaiCua.CuaSo or LoaiCua.Louver ? DoiCuaXuong.CungMa(m, c) : new List<CuaDinhVi>();
+            if (cungCo.Count > 1) menu.Add(($"Đổi kích thước cả {cungCo.Count} cửa {c.Ma}…", () => NhapKichThuocCua(m, c, p, cungCo)));
             if (DoiCuaXuong.DoiLoaiDuoc(c)) menu.Add(("Đổi loại cửa…", () => MenuLoaiCua(m, c, p)));
             if (DoiCuaXuong.ChonSoODuoc(c)) menu.Add(("Số ô kính…", () => MenuSoO(c, p)));
             if (c.LaCuaXe)
@@ -74,11 +76,11 @@ namespace NhaXuong.GiaoDien
             }
         }
 
-        private void NhapKichThuocCua(MoHinhDaDung m, CuaDinhVi c, Point p)
+        private void NhapKichThuocCua(MoHinhDaDung m, CuaDinhVi c, Point p, IReadOnlyCollection<CuaDinhVi>? ca = null)
         {
             if (c.Loai is LoaiCua.CuaSo or LoaiCua.Louver)
-                _xem.MoBangNhap(p, $"Kích thước cửa {c.Ma}", new[] { ("Rộng", c.Rong), ("Cao", c.Cao), (KhungXemTruoc.NhanBau, c.CaoDoBau) }, "Đổi",
-                    so => LamVoiCua(() => DoiCuaXuong.DoiCoCuaSo(PhuongAn.CongTrinh, m, c, so[0], so[1], so[2])));
+                _xem.MoBangNhap(p, ca == null ? $"Kích thước cửa {c.Ma}" : $"Kích thước {ca.Count} cửa {c.Ma}", new[] { ("Rộng", c.Rong), ("Cao", c.Cao), (KhungXemTruoc.NhanBau, c.CaoDoBau) }, "Đổi",
+                    so => LamVoiCua(() => ca == null ? DoiCuaXuong.DoiCoCuaSo(PhuongAn.CongTrinh, m, c, so[0], so[1], so[2]) : DoiCuaXuong.DoiCoCuaSo(PhuongAn.CongTrinh, m, ca, so[0], so[1], so[2])));
             else _xem.MoBangNhap(p, $"Kích thước cửa {c.Ma}", new[] { ("Rộng", c.Rong), ("Cao", c.Cao) }, "Đổi",
                 so => LamVoiCua(() => DoiCuaXuong.DoiKichThuoc(PhuongAn.CongTrinh, m, c, so[0], so[1])));
         }
