@@ -148,6 +148,46 @@ namespace NhaXuong.Drawing.BanVe
             foreach (var d in dong) { y -= hDong; Them(ChuMau(d, new Diem(q.X, y), co)); }
         }
 
+        private ThangMaiDinhVi? _thangMai; private bool _daTimThangMai;
+        /// <summary>Thang thép lên mái chạy suốt mặt ngoài tường nên có trên mặt bằng mọi tầng; mặt bằng phóng to khối văn phòng không vẽ.</summary>
+        private ThangMaiDinhVi? ThangMai
+        {
+            get
+            {
+                if (!_daTimThangMai) { _daTimThangMai = true; _thangMai = LaVp ? null : PhuKienMau.ThangLenMai(_m, _c); }
+                return _thangMai;
+            }
+        }
+
+        private void VeThangLenMai()
+        {
+            if (ThangMai is not { } t) return;
+            double r = _c.MatDung.ThangRong / 2; const string L = PhuKienMau.LopThangMai;
+            // Block: gốc ở mặt ngoài tường trên tim thang, trục Y ra ngoài nhà; chỉ xoay theo tường.
+            PhuKienMau.ChenThangMai(_to, "MB_TANG", D(t.Tam), k =>
+            {
+                foreach (var d in new[] { -r, r }) k.Add(new DuongThang(L, new Diem(d, 0), new Diem(d, 410)));
+                foreach (var y in new[] { 350.0, 410.0 }) k.Add(new DuongThang(L, new Diem(-r, y), new Diem(r, y)));
+                foreach (var rr in new[] { r + 130, r + 80 }) k.Add(new CungTron(L, new Diem(0, ChoThangMai.Nho - r - 130), rr, 0, 180));
+                foreach (var d in new[] { -r - 130, r + 130 }) k.Add(new DuongThang(L, new Diem(d, 350), new Diem(d, ChoThangMai.Nho - r - 130)));
+                foreach (var d in new[] { -1, 1 }) k.Add(new DuongThang(L, new Diem(d * r, 350), new Diem(d * (r + 130), 350)));
+            }, goc: t.Goc);
+            double n = r + 130; var p = t.Ra.Xoay90 * n;
+            _daDat.Add(Hop.BaoQuanh(new[] { D(t.Tam - p), D(t.Tam + p + t.Ra * ChoThangMai.Nho) }));
+        }
+
+        /// <summary>"THANG LÊN MÁI": ghi ngoài nhà cạnh thang, phía còn trống; hình thu nhỏ trên khung xem cũng ghi để thấy chỗ mà kéo.</summary>
+        private void VeTenThangMai()
+        {
+            if (ThangMai is not { } t) return;
+            const string nd = "THANG LÊN MÁI"; double co = _c.MatBang.CoChuTen, h = co * _s, w = DoDacChu.ChieuRong(nd, co, false) * _s, n = _c.MatDung.ThangRong / 2 + 130;
+            foreach (double xa in new[] { 1.0, 3.0, 5.0 })
+                foreach (var chu in t.TheoX
+                    ? new[] { 1, -1 }.Select(p => ChuMau(nd, new Diem(t.Tam.X + p * (n + xa * _s + w / 2), t.Ra.Y > 0 ? t.Tam.Y + 0.8 * _s : t.Tam.Y - 1.2 * _s - h), co))
+                    : new[] { 1, -1 }.Select(p => ChuMau(nd, new Diem(t.Tam.X + t.Ra.X * (0.8 * _s + w / 2), p > 0 ? t.Tam.Y + n + xa * _s : t.Tam.Y - n - (xa + 0.8) * _s - h), co)))
+                    if (ConCho(chu) && !_to.VungKyHieuCat.Any(v => DoDacChu.HopBao(chu).Cat(new Hop(v.X0, v.Y0, v.X1, v.Y1)))) { Them(chu); return; }
+        }
+
         /// <summary>"THANG BỘ 01": ghi trong nhà, sát vách buồng thang.</summary>
         private void VeTenThang(BuongThangDinhVi b)
         {

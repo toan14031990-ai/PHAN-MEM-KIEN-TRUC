@@ -25,6 +25,8 @@ namespace NhaXuong.Core.MoHinh
         public List<CuaThemKhaiBao> ThemCua { get; set; } = new();
         /// <summary>Buồng thang thoát nạn của xưởng nhiều tầng mà người dùng kéo sang gian khác; cửa và cửa sổ của thang đi theo ở mọi tầng.</summary>
         public List<DoiBuongThangKhaiBao> DoiBuongThang { get; set; } = new();
+        /// <summary>Chỗ người dùng kéo thang thép lên mái tới trên mặt bằng; null = phần mềm đặt ở góc nhà.</summary>
+        public DoiThangMaiKhaiBao? DoiThangMai { get; set; }
         /// <summary>Mặt cắt người dùng thêm (C-C, D-D…) và chỗ dời riêng của hai mặt cắt tự có A-A, B-B.</summary>
         public List<MatCatKhaiBao> MatCat { get; set; } = new();
         /// <summary>Chỗ người dùng khoanh để trích chi tiết; mỗi chỗ thành một tờ mặt bằng, mặt đứng, mặt cắt trong bộ hồ sơ.</summary>
@@ -116,6 +118,16 @@ namespace NhaXuong.Core.MoHinh
         public string Ma { get; set; } = "";
         public string SangTruc { get; set; } = "";
         public string SangTuTruc { get; set; } = "";
+    }
+
+    /// <summary>Chỗ đặt thang thép lên mái trên một mặt tường ngoài. Gọi theo gian nên đổi kích thước nhà thì thang vẫn theo gian.</summary>
+    public sealed class DoiThangMaiKhaiBao
+    {
+        /// <summary>Trục của mặt tường mang thang.</summary>
+        public string SangTruc { get; set; } = "";
+        public string SangTuTruc { get; set; } = "";
+        /// <summary>Tim thang cách trục đầu gian, mm.</summary>
+        public double Cach { get; set; }
     }
 
     /// <summary>Một đường cắt thẳng, song song trục nhà. Chỗ cắt gọi theo trục đầu gian nên đổi kích thước nhà thì đường cắt vẫn theo gian.</summary>

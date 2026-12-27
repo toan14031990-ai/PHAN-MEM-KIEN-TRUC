@@ -158,7 +158,7 @@ namespace NhaXuong.Drawing.BanVe
         private readonly List<(double U, int H, double Z)> _thangBen = new();
         /// <summary>Khung cổng mặt tiền nhìn nghiêng.</summary>
         private (double U, int H, double Z0, double Z1, double Nho)? _khungBen;
-        private const double ThangNho = 1100;
+        private const double ThangNho = ChoThangMai.Nho;
 
         /// <summary>Mái canopy, thang lên mái ở hai mặt bên nhìn thấy (<paramref name="thay"/> lọc theo vị trí trên mặt bằng), nhô ra ngoài mép tường.
         /// Kích thước, cao độ bên trái được đẩy ra ngoài phần nhô như bản vẽ mẫu.</summary>
@@ -177,8 +177,8 @@ namespace NhaXuong.Drawing.BanVe
             }
             if (PhuKienMau.ThangLenMai(_m, _c) is { } t)
             {
-                double n = new Diem2(0, t.PhiaDau ? -1 : 1).Nhan(_r);
-                if (Math.Abs(n) > 0.5 && (thay == null || thay(new Diem2(t.X, t.PhiaDau ? 0 : RongNha)))) _thangBen.Add((n > 0 ? uPhai : uTrai, n > 0 ? 1 : -1, t.ZDinh));
+                double n = t.Ra.Nhan(_r);
+                if (Math.Abs(n) > 0.5 && (thay == null || thay(t.Tam))) _thangBen.Add((n > 0 ? uPhai : uTrai, n > 0 ? 1 : -1, t.ZDinh));
             }
         }
 

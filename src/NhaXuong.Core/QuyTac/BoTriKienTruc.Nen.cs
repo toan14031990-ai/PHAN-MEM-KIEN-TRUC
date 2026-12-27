@@ -84,6 +84,8 @@ namespace NhaXuong.Core.QuyTac
             _kq.MatCat.Add(new MatCatKyHieu("B-B", true, x, 1));
             ApMatCatKhaiBao();
             string a = doc[0].Ten, z = doc[doc.Count - 1].Ten, d1 = ngang[0].Ten, dn = ngang[ngang.Count - 1].Ten;
+            if (_kt.DoiThangMai is { } tm && !(tm.SangTruc == a || tm.SangTruc == z ? ngang.Take(ngang.Count - 1) : tm.SangTruc == d1 || tm.SangTruc == dn ? doc.Take(doc.Count - 1) : doc.Take(0)).Any(t => t.Ten == tm.SangTuTruc))
+                _tb.CanhBao("kienTruc.doiThangMai", $"Thang lên mái: nhà không còn gian bắt đầu từ trục {tm.SangTuTruc} trên mặt tường trục {tm.SangTruc}. Thang về góc nhà.");
             _kq.MatDung.Add(new MatDungKyHieu($"MẶT ĐỨNG TRỤC {d1}-{dn}", a, new Diem2(0, 1)));
             _kq.MatDung.Add(new MatDungKyHieu($"MẶT ĐỨNG TRỤC {dn}-{d1}", z, new Diem2(0, -1)));
             _kq.MatDung.Add(new MatDungKyHieu($"MẶT ĐỨNG TRỤC {z}-{a}", d1, new Diem2(1, 0)));

@@ -316,8 +316,8 @@ namespace NhaXuong.Drawing.BanVe
             var loiVao = _lo.Where(l => l.Cua.LaLoiVaoTrenCao).ToList();
             if (loiVao.Count > 0)
                 GhiChu("LỐI VÀO TỪ TRÊN CAO,\nDÁN TAM GIÁC ĐỎ CẠNH 300", loiVao.OrderByDescending(l => l.Hop.YMax).ThenByDescending(l => l.Hop.Tam.X).Select(l => { var o = LoiVaoTrenCao.OMo(l.Hop.Rong, l.Hop.Cao, LaVachKinh(l.Cua.VatLieu), (int?)l.Cua.SoO ?? 0); return P(l.Hop.XMin + (o.X0 + o.X1) / 2, l.Hop.YMin + o.Z0 + (o.Z1 - o.Z0) * 0.62); }));
-            if (_doc && PhuKienMau.ThangLenMai(_m, _c) is { } t && t.PhiaDau == _phiaDau)
-                GhiChu("THANG THÉP LÊN MÁI", new[] { P(UOf(t.X) + _c.MatDung.ThangRong / 2, t.ZDinh * 0.9) }, ViTriGhiChu.Tren);
+            if (PhuKienMau.ThangLenMai(_m, _c) is { } t && t.Truc == _kh.Truc)
+                GhiChu("THANG THÉP LÊN MÁI", new[] { P(U(t.Tam) + _c.MatDung.ThangRong / 2, t.ZDinh * 0.9) }, ViTriGhiChu.Tren);
             if (_ong.Count > 0)
             {
                 var o = _ong[0].Ong;
@@ -689,10 +689,10 @@ namespace NhaXuong.Drawing.BanVe
             VePhuKienBen();
             if (PhuKienMau.ThangLenMai(_m, _c) is not { } t) return;
             double z = t.ZDinh, r = _c.MatDung.ThangRong / 2; const string L = PhuKienMau.LopThangMai;
-            if (_doc && t.PhiaDau == _phiaDau)
+            if (t.Truc == _kh.Truc)
             {
                 // Block: gốc ở chân thang (±0.000), trên tim thang.
-                PhuKienMau.ChenThangMai(_to, $"DUNG_{z:0}", P(UOf(t.X), 0), k =>
+                PhuKienMau.ChenThangMai(_to, $"DUNG_{z:0}", P(U(t.Tam), 0), k =>
                 {
                     void Ln(double x0, double y0, double x1, double y1) => k.Add(new DuongThang(L, new Diem(x0, y0), new Diem(x1, y1)));
                     foreach (var d in new[] { -r, -r + 50, r - 50, r }) Ln(d, 0, d, z);

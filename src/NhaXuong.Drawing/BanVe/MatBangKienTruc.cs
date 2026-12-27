@@ -94,7 +94,7 @@ namespace NhaXuong.Drawing.BanVe
         private double DaiKyHieu => _tc.Gon ? 7 : 14;
 
         /// <summary>Phía trên và bên phải không có đầu trục, dim: chỉ chừa chỗ cho đoạn trục vượt, vỉa hè, ram, dốc xe, cánh cửa.</summary>
-        private double ChanVuot(Phia phia, double s) => Math.Max(phia == Phia.Phai ? _c.MatBang.TrucVuotPhai : _c.MatBang.TrucVuotTren,
+        private double ChanVuot(Phia phia, double s) => Math.Max(Math.Max(phia == Phia.Phai ? _c.MatBang.TrucVuotPhai : _c.MatBang.TrucVuotTren, ThangMai is { } t && (phia == Phia.Phai ? t.Ra.X : t.Ra.Y) > 0.5 ? ChoThangMai.Nho / s + 3 : 0),
             Math.Max(Math.Max((KT.Nen.RongViaHe + KT.Nen.RongRanh) / s + 7, NgoaiNhaToiDa / s + (NgoaiDocXe > 0 ? 7 : 3)), TamCapRaNgoai > 0 ? TamCapRaNgoai / s + 7 : 0));
 
         protected override double Chan(Phia phia, double s)
@@ -120,6 +120,7 @@ namespace NhaXuong.Drawing.BanVe
             VeCua();
             VeTenSanDo();
             VeChanKhungCong();
+            VeThangLenMai();
             if (Tang == 1) VeTamCap();
             VeThietBiVeSinh();
             // Kích thước trong nhà vẽ TRƯỚC tên phòng: tên phòng tự dời tránh đường kích thước (phòng hẹp 4 m ở văn phòng 24 m sâu).
@@ -134,6 +135,7 @@ namespace NhaXuong.Drawing.BanVe
             if (!LaVp) VeTenTang();
             if (!LaVp) VeKyHieuCatDung();
             if (!LaVp && !_tc.Gon) VeChuRam();
+            VeTenThangMai();
             VeHuongBac();
             VeThem?.Invoke(_to);
         }

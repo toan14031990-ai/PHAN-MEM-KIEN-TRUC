@@ -681,9 +681,8 @@ namespace NhaXuong.SketchUp
             var dai = _c.Lay($"LONGMAI|{r:0}", () => { var g = new KhuonSk { Ten = "Đai lồng bảo vệ" }; for (int i = 0; i < doan; i++) g.Khoi.Add(CanhSketchUp.ThanhHop("Đai", vl, Cung(Math.PI * i / doan), Cung(Math.PI * (i + 1) / doan), 5, 50)); return g; });
             for (double z = 2500; z <= cao; z += 750) k.Con.Add(new BanSaoSk { Khuon = dai, Goc = new Diem3(0, 0, z), Ten = "Đai" });
             if (cao > 2600) for (int i = 1; i < doan; i++) { var p = Cung(Math.PI * i / doan); k.Khoi.Add(Hop("Thanh lồng", vl, p.X - 15, p.Y - 3, 2500, p.X + 15, p.Y + 3, cao)); }
-            var nen = _m.KienTruc.Nen;
-            var y = new Diem3(0, t.PhiaDau ? -1 : 1, 0);
-            _c.Dat(_c.Gop(k), "Thang lên mái", "Thang lên mái", new Diem3(t.X, t.PhiaDau ? nen.YMin : nen.YMax, 0), y.Cheo(Diem3.TrucZ), y);
+            var y = new Diem3(t.Ra.X, t.Ra.Y, 0);
+            _c.Dat(_c.Gop(k), "Thang lên mái", "Thang lên mái", new Diem3(t.Tam.X, t.Tam.Y, 0), y.Cheo(Diem3.TrucZ), y);
         }
 
         private void San_NgoaiNha()
