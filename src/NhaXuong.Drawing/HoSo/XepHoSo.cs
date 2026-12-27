@@ -283,6 +283,10 @@ namespace NhaXuong.Drawing.HoSo
             // Chi tiết bao che mái: máng thoát nước, nẹp đầu hồi, chân tường tôn.
             ds.Add(new Hinh { Ma = "CT-MAI", Nhom = "ChiTietMai", TenO = "CHI TIẾT BAO CHE MÁI", CacO = new ChiTietMai(m, _c, TuyChonKhungNhin()).CacHinh(), SoMucO = ChiTietMai.TyLeThu.Length });
 
+            // Chi tiết cửa sổ, mái hiên, cửa trượt, ốp góc, úp nóc, đai ống, hè rãnh, đường dốc.
+            if (new ChiTietMai(m, _c, TuyChonKhungNhin()).CacHinhXuong() is { Count: > 0 } xuong)
+                ds.Add(new Hinh { Ma = "CT-XUONG", Nhom = "ChiTietMai", TenO = m.CongTrinh.LaNhaVanPhong ? "CHI TIẾT KIẾN TRÚC" : "CHI TIẾT KIẾN TRÚC XƯỞNG", CacO = xuong, SoMucO = ChiTietMai.TyLeThu.Length });
+
             // Thống kê cửa: chia dòng cho vừa chiều cao tờ.
             var tk = new BangThongKeCua(m, _c, new TuyChonMatBang { KhoGiay = _ch.KhoGiay, Ngay = _ngay }, _tv);
             if (tk.SoDong > 0)
