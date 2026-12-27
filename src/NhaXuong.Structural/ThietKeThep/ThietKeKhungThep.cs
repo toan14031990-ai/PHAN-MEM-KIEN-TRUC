@@ -360,7 +360,7 @@ namespace NhaXuong.Structural.ThietKeThep
         private static TietDienKc? VatHienCo(MoHinhKetCau kc, LoaiCauKien l) =>
             l == LoaiCauKien.Keo ? (kc.Nach.H > kc.Keo.H + 0.5 ? kc.Nach : null) : l == LoaiCauKien.CotBien && kc.CotBienChan is { } c && c.H < kc.CotBien.H - 0.5 ? c : null;
 
-        /// <summary>Kiểm tra nhóm với một tiết diện (gồm biến dạng quy đổi theo tỷ lệ mô men quán tính).</summary>
+        /// <summary>Kiểm tra nhóm với một tiết diện (gồm biến dạng quy đổi theo tỷ lệ mô men quán tính). <paramref name="nhanh"/>: chỉ cần hệ số U, danh sách cấu kiện để trống.</summary>
         private (double U, List<KetQuaCauKien> Ck, List<KetQuaBienDang> Bd) KiemTraNhom(LuotPhanTich lp, LoaiCauKien loai, TietDienKc td, TietDienKc? nach, bool nhanh, double dungSai)
         {
             var dsCk = new List<KetQuaCauKien>();
@@ -376,9 +376,13 @@ namespace NhaXuong.Structural.ThietKeThep
             }
             foreach (var ck in lp.CauKien.Where(c => c.Loai == loai))
             {
-                var kq = _kt.KiemTra(ck, td, nach, nhanh, dungSai);
-                dsCk.Add(kq);
-                u = Math.Max(u, kq.HeSoMax);
+                if (nhanh) u = Math.Max(u, _kt.HeSoNhanh(ck, td, nach, dungSai));
+                else
+                {
+                    var kq = _kt.KiemTra(ck, td, nach);
+                    dsCk.Add(kq);
+                    u = Math.Max(u, kq.HeSoMax);
+                }
                 if (nhanh && u > dungSai) return (u, dsCk, bd);
             }
             return (u, dsCk, bd);
@@ -400,13 +404,33 @@ namespace NhaXuong.Structural.ThietKeThep
         private (TietDienKc Td, TietDienKc? Nach, int SoUngVien, double W)? DoCo(LuotPhanTich lp, LoaiCauKien loai, List<(TietDienKc Td, TietDienKc? Nach, double W)> ds, double aToiThieu)
         {
             int dem = 0;
+            var bienDang = lp.BienDang.Where(b => b.Nhom == loai).ToList();
+            var cauKien = lp.CauKien.Where(c => c.Loai == loai).ToList();
             foreach (var (td, nach, w) in ds.Where(x => x.W >= aToiThieu - 1e-6).OrderBy(x => x.W).ThenBy(x => x.Td.H))
             {
                 dem++;
-                var (u, _, _) = KiemTraNhom(lp, loai, td, nach, true, _c.HeSoSuDung.ToiDa);
-                if (u <= _c.HeSoSuDung.ToiDa) return (td, nach, dem, w);
+                if (NhomDat(bienDang, cauKien, loai, td, nach, _c.HeSoSuDung.ToiDa)) return (td, nach, dem, w);
             }
             return null;
+        }
+
+        /// <summary>Mọi cấu kiện của nhóm đạt (hệ số ≤ <paramref name="gioiHan"/>) với tiết diện này không; cùng phép kiểm tra với <see cref="KiemTraNhom"/>.
+        /// Cấu kiện vừa làm rớt được đưa lên đầu danh sách: tiết diện kế tiếp thường cũng rớt ở đó nên khỏi tính các cấu kiện còn lại. Thứ tự không ảnh hưởng đạt / không đạt.</summary>
+        private bool NhomDat(List<KetQuaBienDang> bienDang, List<CauKienKhung> cauKien, LoaiCauKien loai, TietDienKc td, TietDienKc? nach, double gioiHan)
+        {
+            if (bienDang.Count > 0)
+            {
+                double iMoi = TdDoCung(loai, td, nach).Ix;
+                foreach (var b in bienDang) if (b.GiaTri * b.IGoc / iMoi / b.GioiHan > gioiHan) return false;
+            }
+            for (int i = 0; i < cauKien.Count; i++)
+            {
+                var ck = cauKien[i];
+                if (_kt.HeSoNhanh(ck, td, nach, gioiHan) <= gioiHan) continue;
+                if (i > 0) { cauKien.RemoveAt(i); cauKien.Insert(0, ck); }
+                return false;
+            }
+            return true;
         }
 
         private List<(TietDienKc Td, TietDienKc? Nach, double W)> UngVien(LuotPhanTich lp, LoaiCauKien loai, bool coLon)

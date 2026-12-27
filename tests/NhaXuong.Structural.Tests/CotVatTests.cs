@@ -72,7 +72,7 @@ namespace NhaXuong.Structural.Tests
             Assert.True(Hs(vat, "Ứng suất tiếp") > 1.8 * Hs(deu, "Ứng suất tiếp"));        // lực cắt tại chân: bụng chỉ còn một nửa
             Assert.True(Hs(vat, "Độ mảnh trong mặt phẳng λx") > Hs(deu, "Độ mảnh trong mặt phẳng λx"));
             // dò nhanh và kiểm tra đầy đủ cho cùng hệ số
-            Assert.Equal(vat.HeSoMax, kt.KiemTra(Ck(), dau, chan, true).HeSoMax, 9);
+            Assert.Equal(vat.HeSoMax, kt.HeSoNhanh(Ck(), dau, chan), 9);
             // chân bằng đầu (vát 0 mm): trong mặt phẳng, bền, độ mảnh trùng cột đều
             var bang = kt.KiemTra(Ck(), dau, TietDienKc.ChuI(600, 300, 8, 12));
             foreach (var ten in new[] { "Ứng suất pháp", "Ứng suất tiếp", "Độ mảnh trong mặt phẳng λx", "Ổn định trong mặt phẳng (nén – uốn)", "Ổn định tổng thể khi uốn (φb)" })

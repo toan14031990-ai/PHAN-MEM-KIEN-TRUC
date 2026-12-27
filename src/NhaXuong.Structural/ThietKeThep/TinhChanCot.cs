@@ -50,12 +50,33 @@ namespace NhaXuong.Structural.ThietKeThep
             _bao = TinhMong.BaoLoi(tat.Select(t => new TaiMong(t.Ma, t.N, t.M, t.Q))).Select(t => new TaiChanCot(t.Ma, t.N, t.M, t.Q)).ToList();
         }
 
+        private TinhChanCot(TinhChanCot goc, double sauToiDa)
+        {
+            (_td, _ngam, _cauTruc, _bt, _sauToiDa, _c, _q) = (goc._td, goc._ngam, goc._cauTruc, goc._bt, sauToiDa, goc._c, goc._q);
+            (_soToHop, _ds, _bao) = (goc._soToHop, goc._ds, goc._bao);
+        }
+
+        /// <summary>Cùng chân cột, cùng tải, chỉ khác chiều sâu chôn neo cho phép: dùng lại các tổ hợp đã lọc.</summary>
+        internal TinhChanCot VoiChoNeo(double sauToiDa) => new(this, sauToiDa);
+
+        /// <summary>Phần tử có giá trị lớn nhất, bằng nhau thì lấy phần tử đứng trước (như OrderByDescending().First() nhưng không cấp phát để sắp xếp).</summary>
+        private static T LonNhat<T>(List<T> ds, Func<T, double> giaTri)
+        {
+            var tot = ds[0]; double max = giaTri(tot);
+            for (int i = 1; i < ds.Count; i++) { double v = giaTri(ds[i]); if (v > max) { max = v; tot = ds[i]; } }
+            return tot;
+        }
+
         /// <summary>Các tổ hợp quyết định truyền lực cắt: bỏ tổ hợp thua một tổ hợp khác cả ba mặt (|Q| lớn hơn, N nhỏ hơn, |M| nhỏ hơn).</summary>
         private static List<TaiChanCot> LocCat(List<TaiChanCot> tat)
         {
             var kq = new List<TaiChanCot>();
             foreach (var t in tat.OrderByDescending(t => Math.Abs(t.Q)).ThenBy(t => t.N).ThenBy(t => Math.Abs(t.M)))
-                if (!kq.Any(k => k.N <= t.N && Math.Abs(k.M) <= Math.Abs(t.M))) kq.Add(t);
+            {
+                bool thua = false; double m = Math.Abs(t.M);
+                foreach (var k in kq) if (k.N <= t.N && Math.Abs(k.M) <= m) { thua = true; break; }
+                if (!thua) kq.Add(t);
+            }
             return kq;
         }
 
@@ -117,10 +138,10 @@ namespace NhaXuong.Structural.ThietKeThep
             var pb = _bao.Select(t => (T: t, K: PhanBo(t.N * 1e3, t.M * 1e6, p.B, p.H, p.V))).ToList();
             // 1. Ép bê tông
             double psi = _ngam ? _q.PsiKhongDeu : 1, rb = psi * _bt.Rb;
-            var ep = pb.OrderByDescending(x => x.K.SMax).First();
+            var ep = LonNhat(pb, x => x.K.SMax);
             Them("Ép bê tông dưới bản đế", "σmax = N/(BL) + 6M/(BL²) ≤ ψ·φb·Rb", ep.K.SMax, rb, "MPa", "TCVN 5574:2018, 8.1.6 (φb = 1)", ep.T.Ma);
             // 2. Bu lông neo chịu kéo
-            var keo = pb.OrderByDescending(x => x.K.T).First();
+            var keo = LonNhat(pb, x => x.K.T);
             double t1 = keo.K.T / p.MoiPhia, abn = Abn(p.D);
             Them("Bu lông neo chịu kéo", "k0·T/(n·Abn) ≤ fba", K0 * t1 / abn, Fba, "MPa", "TCVN 5575:2024, 6.5: fba = 0,8fy", keo.T.Ma);
             // 3. Bản đế chịu uốn
@@ -166,16 +187,16 @@ namespace NhaXuong.Structural.ThietKeThep
                 }
             }
             // 5. Hàn cánh cột vào bản đế
-            var hc = _bao.OrderByDescending(t => LucDocCanh(t.N * 1e3, t.M * 1e6)).First();
+            var hc = LonNhat(_bao, t => LucDocCanh(t.N * 1e3, t.M * 1e6));
             double fc = LucDocCanh(hc.N * 1e3, hc.M * 1e6), lwc = 2 * _td.B - _td.Tw - 40;
             if (p.HanCanh > 0) Them("Hàn cánh cột vào bản đế", "Fcánh/(hf·Σlw) ≤ (βfw)min", fc / (p.HanCanh * lwc), Fw, "MPa", "TCVN 5575:2024, 14.1", hc.Ma);
             // 6. Lực cắt
-            var ms = _ds.Select(t => (T: t, K: MaSat(p, t))).OrderByDescending(x => Math.Abs(x.T.Q) * 1e3 - x.K).First();
+            var tms = LonNhat(_ds, t => Math.Abs(t.Q) * 1e3 - MaSat(p, t)); var ms = (T: tms, K: MaSat(p, tms));
             double q1 = Math.Abs(ms.T.Q) * 1e3;
             if (p.ChotT <= 0) Them("Lực cắt: ma sát dưới bản đế", "Q ≤ 0,25·[N + max(ΣT; n·Abn·fba/4)]", q1 / 1e3, ms.K / 1e3, "kN", "Hệ số ma sát 0,25; lực siết fba/4", ms.T.Ma);
             else
             {
-                var qm = _ds.OrderByDescending(t => Math.Abs(t.Q)).First(); double qx = Math.Abs(qm.Q) * 1e3; // chốt nhận toàn bộ lực cắt, bỏ qua ma sát
+                var qm = LonNhat(_ds, t => Math.Abs(t.Q)); double qx = Math.Abs(qm.Q) * 1e3; // chốt nhận toàn bộ lực cắt, bỏ qua ma sát
                 double sau = p.ChotH - Vua;
                 Them("Chốt chịu cắt: ép bê tông", "Q ≤ Rb·bc·(hc − 50)", qx / 1e3, _bt.Rb * p.ChotB * sau / 1e3, "kN", "TCVN 5574:2018, 8.1.6", qm.Ma);
                 double mc = qx * (Vua + sau / 2);

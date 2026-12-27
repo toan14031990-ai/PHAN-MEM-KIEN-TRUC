@@ -48,6 +48,7 @@ namespace NhaXuong.AutoCAD
             // Block cửa của người dùng ở tệp DWG: để chính AutoCAD đọc và đổi sang DXF tạm cho bộ đo block.
             NhaXuong.Drawing.CauHinh.DocHinhCad.DoiDwgSangDxf = DoiDwgSangDxf;
             CapNhatPlugin.BatDau();
+            NhaXuong.UngDung.KhoiDongTruoc.ChayNen();
             var ed = AcApp.DocumentManager.MdiActiveDocument?.Editor;
             ed?.WriteMessage($"\n{TenPhanMem.Ten} {CapNhatPlugin.PhienBan} đã nạp. Lệnh: NHAXUONG (hộp thoại + vẽ bộ bản vẽ), TRICHCHITIET hoặc TCT (khoanh một chỗ, ra tờ chi tiết), NHAXUONG_DWG (xuất DWG riêng), NHAXUONG_CHUAN (nạp layer / kiểu chữ / kiểu dim chuẩn), NHAXUONG_TAIKHOAN (tài khoản, đăng xuất), NHAXUONG_CAPNHAT (phiên bản, cập nhật). {TenPhanMem.LienHe}.\n");
         }
@@ -94,7 +95,9 @@ namespace NhaXuong.AutoCAD
             if (goc == null) return;
 
             ed.WriteMessage("\nĐang lập bộ hồ sơ…");
+            var dongHo = System.Diagnostics.Stopwatch.StartNew();
             var kq = LapBoBanVe.Lap(_phuongAn.CongTrinh, _tuyChon, s => ed.WriteMessage("\n  " + s));
+            double giayLap = dongHo.Elapsed.TotalSeconds;
             if (!kq.ThanhCong)
             {
                 foreach (var t in kq.ThongBao.Where(t => t.MucDo == Core.KiemTra.MucDo.Loi)) ed.WriteMessage("\n" + t);
@@ -109,6 +112,7 @@ namespace NhaXuong.AutoCAD
                 VeCacBo(be, kq, goc.Value, doc.Database, tr);
             });
             BaoCao(ed, kq, be);
+            ed.WriteMessage($"\n   Thời gian: tính và lập hồ sơ {giayLap:0.0} giây, vẽ vào AutoCAD {dongHo.Elapsed.TotalSeconds - giayLap:0.0} giây.\n");
             doc.SendStringToExecute("_.ZOOM _E ", true, false, false);
         }
 
