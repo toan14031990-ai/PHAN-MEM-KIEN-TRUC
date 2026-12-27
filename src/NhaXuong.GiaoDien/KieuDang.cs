@@ -150,7 +150,7 @@ namespace NhaXuong.GiaoDien
     }
 
     /// <summary>Khung trắng bo góc không tiêu đề, dùng cho vùng xem trước và bảng kiểm tra.</summary>
-    internal sealed class TamTrang : Panel
+    internal class TamTrang : Panel
     {
         public TamTrang()
         {

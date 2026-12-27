@@ -191,7 +191,7 @@ namespace NhaXuong.Drawing.BanVe
                 var tam = w.LoaiTam == LoaiTamBaoChe.Khong ? LoaiTamBaoChe.Ton1Lop : w.LoaiTam;
                 double zDuoi = Math.Max(San, zXay);
                 foreach (var p in VungDinh(ua, ub, zDuoi, double.NaN))
-                    ds.Add(new Vung(p, tam == LoaiTamBaoChe.Ton1Lop ? "TON" : "PANEL", HoanThien(tam.ToString(), tam == LoaiTamBaoChe.Ton1Lop ? Math.Max(w.DayTam, 0.45) : w.DayTam, w.MaMauTren), loTuong, MauTam(w)));
+                    ds.Add(new Vung(p, tam == LoaiTamBaoChe.Ton1Lop ? "TON" : "PANEL", HoanThien(tam.ToString(), tam == LoaiTamBaoChe.Ton1Lop ? Math.Max(w.DayTam, 0.45) : w.DayTam, TenMauTam(w)), loTuong, MauTam(w)));
             }
             // Tường sênô phía mặt dọc.
             if (_doc && Seno)
@@ -206,6 +206,13 @@ namespace NhaXuong.Drawing.BanVe
         /// <summary>Màu tấm tường: màu người dùng ghi, mặt tiền vách kính một màu ghi, còn lại là mảng sáng.</summary>
         private (byte R, byte G, byte B) MauTam(TuongDinhVi w) => string.IsNullOrWhiteSpace(w.MaMauTren) && _mt is { LaKinh: true } ? MauMatNgoai.TamMatTien
             : MauMatNgoai.Mang(string.IsNullOrWhiteSpace(w.MaMauTren) && _doc && TuongXenKe.Mang(_m, _kh.Truc).Count > 1 ? _m.CongTrinh.KienTruc?.MauTuongSang : w.MaMauTren, MauMatNgoai.TamSang);
+        /// <summary>Tên màu ghi chú cho tấm tường; mặt phối hai màu thì ghi màu nền là mảng sáng, mảng đậm có ghi chú riêng.</summary>
+        private string? TenMauTam(TuongDinhVi w)
+        {
+            var kt = _m.CongTrinh.KienTruc;
+            if (!string.IsNullOrWhiteSpace(w.MaMauTren) || string.IsNullOrWhiteSpace(kt?.MauTuongSang) || !_doc || TuongXenKe.Mang(_m, _kh.Truc).Count < 2) return w.MaMauTren;
+            return kt!.MauTuongSang!.Trim();
+        }
         private (byte R, byte G, byte B) MauMai => MauMatNgoai.Mang(Mai.MauTon, MauMatNgoai.TonMai);
 
         /// <summary>Cao độ đỉnh tường bao tại vị trí u (dưới mặt kèo/xà gồ).</summary>

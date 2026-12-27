@@ -98,7 +98,7 @@ namespace NhaXuong.GiaoDien
                     var n = goc.Tim(dd);
                     if (n == null || !n.LaODon) continue; // thuộc phần đang tắt (vd chưa có văn phòng)
                     dau ??= n;
-                    o = dd == KichThuocCoBan.NocGio ? DungONocGio() : dd == KichThuocCoBan.ChanMai ? DungOChanMai() : dd == KichThuocCoBan.MatTien ? DungOMatTien() : dd == KichThuocCoBan.TuongXenKe ? DungOXenKe() : n.KieuDuLieu == typeof(LoaiTamBaoChe) ? DungOTonPanel(n) : DungO(n);
+                    o = dd == KichThuocCoBan.NocGio ? DungONocGio() : dd == KichThuocCoBan.ChanMai ? DungOChanMai() : dd == KichThuocCoBan.MatTien ? DungOMatTien() : dd == KichThuocCoBan.TuongXenKe ? DungOXenKe() : dd is KichThuocCoBan.MauVach or KichThuocCoBan.MauVachDam or KichThuocCoBan.MauVien ? DungOMau(n) : n.KieuDuLieu == typeof(LoaiTamBaoChe) ? DungOTonPanel(n) : DungO(n);
                     tenDau = tenDau == "" ? n.Nhan : tenDau; donVi = n.DonVi;
                     tip = n.GoiY + (n.CoTheTrong ? "\nĐể trống = phần mềm tự chọn." : "");
                 }
@@ -113,6 +113,7 @@ namespace NhaXuong.GiaoDien
                 hang.Controls.Add(Boc(o));
             }
             if (hang.Controls.Count == 0) return h;
+            if (dong.O.Contains(KichThuocCoBan.TuongXenKe) && hang.Controls.OfType<CheckBox>().FirstOrDefault() is { } tich && hang.Controls.OfType<OMau>().FirstOrDefault() is { } mauHai) { NoiXenKe(tich, mauHai); tich.Margin = new Padding(3, 5, 3, 1); mauHai.Width = 190; }
             var nhan = new Label { Text = dong.Nhan != "" ? dong.Nhan : tenDau, AutoSize = false, Width = to ? 250 : 200, Height = to ? 30 : 28, TextAlign = ContentAlignment.MiddleLeft, Margin = new Padding(3, 1, 3, 1),
                 Font = KieuDang.Phong(to ? 10.5f : 10f, to), ForeColor = mau };
             var dv = new Label { Text = donVi, AutoSize = true, Margin = new Padding(3, to ? 9 : 8, 3, 0), Font = KieuDang.Phong(9.5f), ForeColor = KieuDang.ChuPhu };
@@ -121,7 +122,7 @@ namespace NhaXuong.GiaoDien
             if (cat > 0 && dong.O[0].StartsWith("kienTruc.mauCua.", StringComparison.Ordinal) && dong.O[0].EndsWith(".rong", StringComparison.Ordinal)) _coCua[dong.O[0].Substring(0, cat)] = dv;
             bang.Controls.Add(nhan, 0, h); bang.Controls.Add(hang, 1, h);
             // Hai danh sách chọn cạnh nhau dài hơn các ô số: cho lấn sang cột đơn vị để khung không bị đẩy rộng ra.
-            if (donVi == "" && dong.O.Count > 1 && dau?.Kieu == KieuTruong.LuaChon) bang.SetColumnSpan(hang, 2);
+            if (donVi == "" && dong.O.Count > 1 && (dau?.Kieu == KieuTruong.LuaChon || hang.Controls.OfType<OMau>().Any())) bang.SetColumnSpan(hang, 2);
             else bang.Controls.Add(dv, 2, h);
             return h + 1;
         }
