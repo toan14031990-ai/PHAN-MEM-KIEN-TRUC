@@ -15,7 +15,8 @@
 - Thang có trên mặt bằng mọi tầng của xưởng (block `NX_THANGMAI_MB_TANG`, chữ "THANG LÊN MÁI"); trước đây chỉ có ở mặt bằng mái, mặt đứng, mặt cắt.
 - Mặc định ở góc nhà (`Drawing/BanVe/ChoThangMai.cs`): tránh cửa, mái canopy, ống thoát nước, ram dốc; ưu tiên góc xa mặt tiền, tường không có máng xối ngoài, cách cửa sổ từ 1 m. Góc nào cũng vướng thì lấy chỗ trống gần góc nhất. Phương án cũ chưa dời thang cũng về góc.
 - Kéo trên mặt bằng quanh cả bốn mặt tường, thang tự xoay vuông góc với tường; Ctrl+Z, "Trả về chỗ cũ" dùng được. Chỗ vướng thì nép sang bên tối đa 1,5 m, không được thì giữ chỗ cũ và nêu lý do. Lưu ở `kienTruc.doiThangMai` theo trục đầu gian.
-- Mặt đứng, mặt cắt, mặt bằng mái, mô hình SketchUp lấy chung một chỗ. Mặt bằng phóng to khối văn phòng không vẽ thang. Khối lượng và IFC chưa có thang này.
+- Mặt đứng, mặt cắt, mặt bằng mái, mô hình SketchUp lấy chung một chỗ. Mặt bằng phóng to khối văn phòng không vẽ thang. IFC chưa có thang này.
+- Khối lượng, dự toán, tiến độ có hai dòng cho thang: thép (tấn, kể cả lồng bảo vệ) và sơn (m²), xếp ở MÁI VÀ PHỤ KIỆN MÁI. Số lấy từ `CauTaoThangMai`, cũng là chỗ mô hình SketchUp dựng thang. Dòng thép dùng mã tạm tính `TT.THANG.MAI`, bảng dự toán ghi CẦN CHỌN MÃ.
 - Đã kéo thử trên hộp thoại (Mono), chưa thử trong AutoCAD thật.
 
 ## Mô tả bằng chữ: nhà nhiều tầng (27/12/2026)

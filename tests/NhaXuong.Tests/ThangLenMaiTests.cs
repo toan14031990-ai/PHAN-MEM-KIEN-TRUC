@@ -123,5 +123,27 @@ namespace NhaXuong.Tests
             Assert.Contains(kq.ThongBao, t => t.MucDo == MucDo.CanhBao && t.DuongDan == "kienTruc.doiThangMai");
             Assert.Equal(PhuKienMau.ThangLenMai(Dung(Nha18x48()), C), PhuKienMau.ThangLenMai(kq.MoHinh!, C));
         }
+
+        [Fact]
+        public void KhoiLuong_ThepVaSon_KhopTinhTay()
+        {
+            // Thang cao 10 m, rộng 750: 32 bậc, 4 cao độ bản đỡ, 11 đai, 7 thanh lồng dài 7,5 m.
+            double dai = 2 * Enumerable.Range(0, 4).Sum(i => { double a = Math.PI * i / 8, b = Math.PI * (i + 1) / 8; return Math.Sqrt(Math.Pow(0.375 * (Math.Cos(a) - Math.Cos(b)), 2) + Math.Pow(0.69 * (Math.Sin(b) - Math.Sin(a)), 2)); });
+            double kg = 7850 * (2 * 10 * 0.0006 + 32 * 0.75 * Math.PI * 0.0001 + 8 * 0.35 * 0.0006 + 11 * dai * 0.00025 + 7 * 7.5 * 0.00018);
+            double son = 2 * 10 * 0.14 + 32 * 0.75 * Math.PI * 0.02 + 8 * 0.35 * 0.14 + 11 * dai * 0.11 + 7 * 7.5 * 0.072;
+            var kl = new CauTaoThangMai(10000, 750).KhoiLuong();
+            Assert.Equal(new[] { "tấn", "m2" }, kl.Select(q => q.DonVi));
+            Assert.Equal(kg / 1000, kl[0].GiaTri, 6); Assert.Equal(son, kl[1].GiaTri, 6);
+            Assert.DoesNotContain("lồng", string.Join(" ", new CauTaoThangMai(2400, 750).KhoiLuong().Select(q => q.DienGiai)));
+        }
+
+        [Fact]
+        public void BangKhoiLuong_CoThangDungChieuCao_TatThangThiKhongCo()
+        {
+            var m = Dung(Nha18x48()); var t = PhuKienMau.ThangLenMai(m, C)!; var mong = new CauTaoThangMai(t.ZDinh, C.MatDung.ThangRong).KhoiLuong();
+            Assert.Equal(mong, KhoiLuongNgoaiThat.MatTienMaiDon(m, C).Where(q => q.MoTa.Contains("lên mái")));
+            var tat = ChuanBanVe.MacDinh(); tat.MatDung.ThangLenMai = false;
+            Assert.DoesNotContain(KhoiLuongNgoaiThat.MatTienMaiDon(m, tat), q => q.MoTa.Contains("lên mái"));
+        }
     }
 }

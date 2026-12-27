@@ -116,7 +116,7 @@ namespace NhaXuong.DuToan.MoHinh.Xuat
             }
             if (phan != "ketcau")
             {
-                foreach (var (mt, dv, dg, v) in tc.MatTien) kl.Them(HangMucKt.MatTien, mt, dv, dg, v, "matTien");
+                foreach (var (mt, dv, dg, v) in tc.MatTien) kl.Them(HangMucKt.NgoaiThat(mt), mt, dv, dg, v, "matTien");
                 foreach (var (mt, dv, dg, v) in tc.SanDuong) kl.Them(HangMucKt.SanDuong, mt, dv, dg, v, "sanDuong");
             }
             kl.ThongBao.AddRange(tc.GhiChu);
