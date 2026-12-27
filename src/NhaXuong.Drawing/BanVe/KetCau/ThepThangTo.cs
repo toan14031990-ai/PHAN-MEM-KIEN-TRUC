@@ -29,7 +29,7 @@ namespace NhaXuong.Drawing.BanVe.KetCau
                 ds.Add(MatCatDam(g.First().T, string.Join(", ", g.Select(x => Kieu(x.I))), MucDam[muc]));
             return ds;
         }
-        private static string Kieu(int i) => $"BT{i + 1}";
+        private string Kieu(int i) => KC.ThepThang[i].Kieu;
         private static string N((double Phi, double Buoc) t) => $"Φ{t.Phi:0}a{t.Buoc:0}";
 
         /// <summary>Mặt cắt dọc một vế: gốc tại cổ bậc đầu, dầm dưới bên trái, chiếu nghỉ bên phải.</summary>

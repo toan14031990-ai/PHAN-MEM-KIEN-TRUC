@@ -29,16 +29,30 @@ namespace NhaXuong.Core.KetCau
         public double MoMen { get; private set; }
         public List<CuaDinhVi> Cua { get; private set; } = new();
         public bool HaiThanhMotHang => DayTuong < 150;
-        public double BeTong => Cua.Sum(c => (c.Rong + 2 * Goi) * Cao * DayTuong) / 1e9;
-        public double KgThep => Cua.Sum(KgMotThanh);
+        public double BeTong => Cua.Sum(TheTich);
+        public double KgThep => Thanh().Sum(t => 0.00617 * t.Phi * t.Phi * t.Dai / 1000 * t.SoThanh * t.SoCk);
+        /// <summary>Cao độ mặt trên lanh tô của từng cửa.</summary>
+        public Dictionary<CuaDinhVi, double> ZMat { get; } = new();
+        /// <summary>Chiều cao khối xây còn lại phía trên từng cửa, lanh tô không cao hơn phần này.</summary>
+        public Dictionary<CuaDinhVi, double> XayTren { get; } = new();
+        /// <summary>Thể tích khối xây bị lanh tô chiếm chỗ (m³).</summary>
+        public double ChiemXay(CuaDinhVi c) => TheTich(c) * Math.Min(1, XayTren[c] / Cao);
+        public double TheTich(CuaDinhVi c) => (c.Rong + 2 * Goi) * Cao * DayTuong / 1e9;
 
-        private double KgMotThanh(CuaDinhVi c)
+        /// <summary>Thanh thép theo số hiệu trên tờ chi tiết, tách theo bề rộng cửa vì chiều dài thanh khác nhau.</summary>
+        public IEnumerable<(double Rong, string So, double Phi, double Dai, int SoThanh, int SoCk, string Hinh)> Thanh()
         {
-            double l = c.Rong + 2 * Goi - 2 * BaoVe; int nd = (int)Math.Ceiling(l / Dai.Buoc) + 1;
-            double dai = (HaiThanhMotHang ? Cao - 2 * BaoVe : 2 * (Cao + DayTuong - 4 * BaoVe)) + 100;
-            double Kg(double phi, double dl) => 0.00617 * phi * phi * dl / 1000;
-            return Duoi.So * Kg(Duoi.Phi, l) + Tren.So * Kg(Tren.Phi, l) + nd * Kg(Dai.Phi, dai);
+            foreach (var g in Cua.GroupBy(c => Math.Round(c.Rong)).OrderBy(g => g.Key))
+            {
+                double l = Math.Round((g.Key + 2 * Goi - 2 * BaoVe) / 10) * 10; int n = g.Count();
+                double dai = Math.Round(((HaiThanhMotHang ? Cao - 2 * BaoVe : 2 * (Cao + DayTuong - 4 * BaoVe)) + 100) / 10) * 10;
+                yield return (g.Key, "1", Duoi.Phi, l, Duoi.So, n, "lớp dưới, thẳng");
+                yield return (g.Key, "2", Tren.Phi, l, Tren.So, n, "lớp trên, thẳng");
+                yield return (g.Key, "3", Dai.Phi, dai, (int)Math.Ceiling(l / Dai.Buoc) + 1, n, HaiThanhMotHang ? "đai móc một nhánh" : "đai kín");
+            }
         }
+
+        private static double CaoTheoNhip(double l) => CaoLanhTo.FirstOrDefault(h => h >= l / 15);
 
         /// <summary>Cửa nằm trong tường xây và phía trên cửa còn khối xây: tường bao chỉ xây tới CaoXay, cửa cao tới sát đáy dầm sàn thì dầm đỡ luôn.</summary>
         private static bool CanLanhTo(CuaDinhVi c, Func<CuaDinhVi, double> tranXay)
@@ -51,27 +65,39 @@ namespace NhaXuong.Core.KetCau
         public static List<LanhToKc> Lap(MoHinhKienTruc kt, MoHinhKetCau kc, QuyTacKetCau q)
         {
             // Phần tường xây phía trên cửa, tính từ mặt sàn của tầng có cửa: tới đỉnh phần xây hoặc đáy dầm sàn tầng trên, lấy số nhỏ hơn.
+            var san = kc.SanVanPhong.Count > 0 ? kc.SanVanPhong : kc.SanXuong;
+            double Z(int tang) => san.Where(s => s.Tang == tang).Select(s => s.Z).DefaultIfEmpty(0).First();
             double TranXay(CuaDinhVi c)
             {
                 var w = c.Tuong!; double day = double.MaxValue;
-                var san = kc.SanVanPhong.Count > 0 ? kc.SanVanPhong : kc.SanXuong; double hd = kc.SanVanPhong.Count > 0 && kc.DamVanPhong.Count > 0 ? kc.DamVanPhong[0].TietDien.H : kc.DamPhuSan.H;
-                double Z(int tang) => san.Where(s => s.Tang == tang).Select(s => s.Z).DefaultIfEmpty(0).First();
+                double hd = kc.SanVanPhong.Count > 0 && kc.DamVanPhong.Count > 0 ? kc.DamVanPhong[0].TietDien.H : kc.DamPhuSan.H;
                 double xay = w.CaoXay - (Z(c.Tang) - Z(w.TangTu));
                 if (san.Any(s => s.Tang == c.Tang + 1) && (kc.SanVanPhong.Count == 0 || w.Loai != LoaiTuong.BaoChe)) day = Z(c.Tang + 1) - Z(c.Tang) - hd;
                 return Math.Min(xay, day);
             }
             var (rb, _) = VatLieuBtct.LayBeTong(q.Thep.CapBeTong); var (rs, _) = VatLieuBtct.LayThep(q.CotThep.MacThepChu);
-            var ds = kt.Cua.Where(c => CanLanhTo(c, TranXay)).GroupBy(c => (Day: Math.Round(c.Tuong!.Day), Nac: Nac.FirstOrDefault(n => c.Rong <= n + 1)))
-                .Select(g => Tinh(g.Key.Day, g.ToList(), rb, rs)).OrderBy(l => l.DayTuong).ThenBy(l => l.RongMax).ToList();
-            for (int i = 0; i < ds.Count; i++) ds[i].Ma = $"LT-{i + 1:00}";
+            var ds = kt.Cua.Where(c => CanLanhTo(c, TranXay)).GroupBy(c =>
+                {
+                    // Khối xây trên cửa thấp hơn lanh tô thường dùng: tách kiểu riêng, thấp hơn
+                    double con = TranXay(c) - c.CaoDoBau - c.Cao;
+                    return (Day: Math.Round(c.Tuong!.Day), Nac: Nac.FirstOrDefault(n => c.Rong <= n + 1), Thap: con < CaoTheoNhip(c.Rong + Goi) ? Math.Floor(con / 50 + 0.02) * 50 : 0);
+                })
+                .Select(g => Tinh(g.Key.Day, g.ToList(), c => TranXay(c) - c.CaoDoBau - c.Cao, rb, rs)).OrderBy(l => l.DayTuong).ThenBy(l => l.RongMax).ToList();
+            for (int i = 0; i < ds.Count; i++)
+            {
+                ds[i].Ma = $"LT-{i + 1:00}";
+                foreach (var c in ds[i].Cua) ds[i].ZMat[c] = Z(c.Tang) + c.CaoDoBau + c.Cao + ds[i].Cao;
+            }
             return ds;
         }
 
-        private static LanhToKc Tinh(double day, List<CuaDinhVi> cua, double rb, double rs)
+        private static LanhToKc Tinh(double day, List<CuaDinhVi> cua, Func<CuaDinhVi, double> xayTren, double rb, double rs)
         {
             var r = new LanhToKc { DayTuong = day, Cua = cua, RongMax = cua.Max(c => c.Rong), Dat = false };
-            double l = r.RongMax + Goi;
-            foreach (double h in CaoLanhTo.Where(h => h >= l / 15))
+            foreach (var c in cua) r.XayTren[c] = xayTren(c);
+            double l = r.RongMax + Goi, tran = r.XayTren.Values.Min() + 1;
+            // Ưu tiên cao từ 1/15 nhịp; vướng đỉnh tường thì cho tới 1/20 nhịp; vẫn không đủ thì theo nhịp, tường phải xây cao thêm
+            foreach (double h in CaoLanhTo.Where(h => h >= l / 15 && h <= tran).Concat(CaoLanhTo.Where(h => h >= l / 20 && h < l / 15 && h <= tran).Reverse()).Concat(CaoLanhTo.Where(h => h >= l / 15 && h > tran)))
             {
                 // Khối xây phía trên cao bằng nửa nhịp (hệ số 1,2) + bản thân (1,1), dầm đơn giản
                 r.Cao = h; r.Tai = 18 * 1.2 * day / 1000 * l / 2000 + 25 * 1.1 * day * h / 1e6; r.MoMen = r.Tai * l * l / 8e6;

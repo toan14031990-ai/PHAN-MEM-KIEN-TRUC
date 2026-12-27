@@ -182,7 +182,8 @@ namespace NhaXuong.DuToan.MoHinh.BocKhoiLuong
                     string dg = $"{ten}: {So.M(L)} × {caoChu}"
                                 + (lo > 0 ? $" − cửa {So.D(lo)} m² ({string.Join(", ", tenLo.Distinct())})" : "")
                                 + (aCot > 0 ? $" − {nCot} cột {So.M(dCot)} × {So.M(cao)}" : "");
-                    ThemXay(w.VatLieu, w.Day, w.CaoXay, dg + $" = {So.D(aNet)} m² × dày {So.M(w.Day)}", aNet * w.Day / 1000, w.Ma);
+                    double vLt = _m.KetCau.LanhTo.Sum(l => l.Cua.Where(c => ReferenceEquals(c.Tuong, w)).Sum(l.ChiemXay));
+                    ThemXay(w.VatLieu, w.Day, w.CaoXay, dg + $" = {So.D(aNet)} m² × dày {So.M(w.Day)}" + (vLt > 0 ? $" − lanh tô {So.D(vLt, 3)} m³" : ""), aNet * w.Day / 1000 - vLt, w.Ma);
                     if (w.VatLieu == VatLieuCat.ThachCao) continue;
 
                     // Trát, bả, sơn hai mặt.

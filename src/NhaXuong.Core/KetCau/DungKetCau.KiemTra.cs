@@ -156,9 +156,12 @@ namespace NhaXuong.Core.KetCau
             }
             // Cầu thang BTCT: mỗi đợt thang là một cấu kiện
             _m.ThepThang = ThepThangKc.Lap(_kt, _q);
+            for (int i = 0; i < _m.ThepThang.Count; i++) _m.ThepThang[i].Kieu = $"BT{i + 1}";
             foreach (var th in _m.ThepThang)
-                foreach (var x in th.Thanh()) Them($"Cầu thang {th.Ten}", x.So, x.Phi, x.Dai, x.SoThanh, th.Dot.Count, x.Hinh);
+                foreach (var x in th.Thanh()) Them($"Cầu thang kiểu {th.Kieu}", x.So, x.Phi, x.Dai, x.SoThanh, th.Dot.Count, x.Hinh);
             _m.LanhTo = LanhToKc.Lap(_kt, _m, _q);
+            foreach (var lt in _m.LanhTo)
+                foreach (var x in lt.Thanh()) Them($"Lanh tô {lt.Ma}, cửa rộng {x.Rong:0}", x.So, x.Phi, x.Dai, x.SoThanh, x.SoCk, x.Hinh);
             // Móng: lưới đáy, thép cổ móng
             foreach (var t in _m.LoaiMong)
             {

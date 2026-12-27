@@ -5,7 +5,7 @@
 - `KC-THEP-COT` (`ThepCotKc`): mặt đứng thép cột từng loại theo tầng, vùng đai dày, nối chồng trên mặt sàn, neo thép ở đỉnh cột biên, cột giữa. Cột văn phòng nay cắt thép theo từng tầng trong bảng thống kê; đai dày 1000 mỗi đầu đoạn cột ở cả bản vẽ và thống kê.
 - `KC-THEP-SAN`, `KC-THEP-SAN-VP` (`ThepSanKc`): mặt bằng thép lớp dưới, lớp trên, mặt cắt qua dầm. Số hiệu trùng bảng thống kê. Thép viền lỗ thang chỉ ghi chú, chưa vào thống kê.
 - `KC-THEP-THANG` (`ThepThangTo`, tính ở `ThepThangKc`): thép bản thang, chiếu nghỉ, dầm thang tính theo sơ đồ dầm đơn giản cho từng kiểu; có trong thống kê và thay tỷ lệ kg/m³ trong dự toán. Chưa kiểm tra võng, nứt.
-- `KC-CT-LANH-TO` (`LanhToTo`, tính ở `LanhToKc`): lanh tô cửa tường xây theo bề dày tường và bề rộng cửa. Khối lượng ghi trên tờ, chưa vào thống kê cốt thép và dự toán.
+- `KC-CT-LANH-TO` (`LanhToTo`, tính ở `LanhToKc`): lanh tô cửa tường xây theo bề dày tường và bề rộng cửa. Thép vào thống kê cốt thép; bê tông, ván khuôn, thép vào dự toán, khối xây trừ phần lanh tô chiếm chỗ.
 - Bản mẫu còn bể tự hoại và lanh tô riêng của công trình đó: không lấy.
 
 ## Ba tờ chi tiết kết cấu theo bộ bản vẽ mẫu anh Toản gửi (27/12/2026)

@@ -52,6 +52,7 @@ namespace NhaXuong.DuToan.MoHinh.BocKhoiLuong
             x.GiangMong();
             x.Btct();
             x.CauThangBtct();
+            x.LanhTo();
             x.CotThep();
             x.CotThepHamLuong();
             x.ThepHinh();
@@ -402,8 +403,24 @@ namespace NhaXuong.DuToan.MoHinh.BocKhoiLuong
                         _b.Them(HangMucKc.Btct, MoTaVkKhung("sàn mái, sàn", cao), "m2", $"Sàn tầng {tang}: {So.M(x1 - x0)} × {So.M(y1 - y0)}",
                             (x1 - x0) * (y1 - y0) / 1e6, "SAN", tt => { tt.DatChu("vk", _c.VanKhuonKhung); tt.DatSo("cao", cao); });
                     }
-                _b.ThongBao.Add("Văn phòng: sàn tính kín phạm vi khối văn phòng (chưa trừ lỗ cầu thang); dầm tính theo chiều dài tim lưới, trừ phần sàn; chưa tính cầu thang BTCT, lanh tô, giằng tường.");
+                _b.ThongBao.Add("Văn phòng: sàn tính kín phạm vi khối văn phòng (chưa trừ lỗ cầu thang); dầm tính theo chiều dài tim lưới, trừ phần sàn; chưa tính giằng tường.");
             }
+        }
+
+        /// <summary>Lanh tô cửa tường xây: bê tông, ván khuôn (hai thành và đáy trên lỗ cửa). Cốt thép nằm trong bảng thống kê cốt thép;
+        /// phần khối xây lanh tô chiếm chỗ đã trừ ở phần tường.</summary>
+        private void LanhTo()
+        {
+            foreach (var l in Kc.LanhTo)
+                foreach (var g in l.Cua.GroupBy(c => (Rong: Math.Round(c.Rong), Thap: l.ZMat[c] <= 6000)).OrderBy(g => g.Key.Rong))
+                {
+                    int n = g.Count(); double dai = g.Key.Rong + 2 * LanhToKc.Goi, cao = g.Max(c => l.ZMat[c]) / 1000;
+                    string ten = $"Lanh tô {l.Ma}, cửa rộng {So.M(g.Key.Rong)}";
+                    _b.Them(HangMucKc.Btct, $"Bê tông xà dầm, giằng – lanh tô, cao {(cao <= 6 ? "≤6m" : "≤28m")}, {MoTaMac}{MoTaTc}", "m3",
+                        $"{ten}: {Sl(n)}{M3(dai, l.DayTuong, l.Cao)}", n * V(dai, l.DayTuong, l.Cao), "LANHTO", tt => { BeTong(tt); tt.DatSo("cao", cao); });
+                    _b.Them(HangMucKc.Btct, MoTaVkKhung("xà dầm, giằng", cao), "m2", $"{ten}: {Sl(n)}(2 × {So.M(dai)} × {So.M(l.Cao)} + {So.M(g.Key.Rong)} × {So.M(l.DayTuong)})",
+                        n * (2 * dai * l.Cao + g.Key.Rong * l.DayTuong) / 1e6, "LANHTO", tt => { tt.DatChu("vk", _c.VanKhuonKhung); tt.DatSo("cao", cao); });
+                }
         }
 
         // ───────────────────────────── cốt thép ─────────────────────────────
@@ -414,7 +431,7 @@ namespace NhaXuong.DuToan.MoHinh.BocKhoiLuong
         {
             if (Kc.ThongKeCotThep.Count == 0) return;
             double caoCot = Kc.Cot.Where(c => c.TietDien.VatLieu == VatLieuKc.Btct).Select(c => c.ZDinh / 1000).DefaultIfEmpty(0).Max();
-            double caoDam = Math.Max(caoCot, Kc.DamVanPhong.Select(d => d.ZTren / 1000).DefaultIfEmpty(0).Max());
+            double caoDam = Math.Max(caoCot, Kc.DamVanPhong.Select(d => d.ZTren).Concat(Kc.LanhTo.SelectMany(l => l.ZMat.Values)).Select(z => z / 1000).DefaultIfEmpty(0).Max());
             double caoSan = Kc.SanVanPhong.Select(s => s.Z / 1000).Concat(Kc.SanXuong.Select(s => s.Z / 1000)).DefaultIfEmpty(0).Max();
             NhomThep Nhom(ThanhThep t) =>
                 t.CauKien.StartsWith("Móng") || t.CauKien.StartsWith("Giằng móng") ? NhomThep.Mong

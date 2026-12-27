@@ -701,7 +701,7 @@ namespace NhaXuong.DuToan.MoHinh.Xuat
                 ("Mái", ch.Mai.Nguon),
                 ("Tỷ lệ chi phí", ch.ChiPhi.Nguon),
                 kq.ToanBo
-                    ? ("Phạm vi", "Toàn bộ công trình: kết cấu (đào đắp hố móng, cọc, móng, giằng móng, cột/dầm/sàn BTCT, kết cấu thép khung, dầm cầu trục, ray, bu lông neo, xà gồ, giằng, sơn), kiến trúc (tường, hoàn thiện, nền, cửa), mái và bao che (tôn, cách nhiệt, lấy sáng, phụ kiện, vách, máng, ống). Trần và đèn các phòng khi mô hình có chọn trần. Chưa gồm: cơ điện ngoài đèn chiếu sáng, thiết bị cầu trục, cầu thang (kết cấu + hoàn thiện), giằng tường, lanh tô, san nền, vỉa hè, rãnh, ram dốc.")
+                    ? ("Phạm vi", "Toàn bộ công trình: kết cấu (đào đắp hố móng, cọc, móng, giằng móng, cột/dầm/sàn BTCT, kết cấu thép khung, dầm cầu trục, ray, bu lông neo, xà gồ, giằng, sơn), kiến trúc (tường, hoàn thiện, nền, cửa), mái và bao che (tôn, cách nhiệt, lấy sáng, phụ kiện, vách, máng, ống). Trần và đèn các phòng khi mô hình có chọn trần. Chưa gồm: cơ điện ngoài đèn chiếu sáng, thiết bị cầu trục, giằng tường, san nền, vỉa hè, rãnh, ram dốc.")
                     : ("Phạm vi", "Chỉ phần kiến trúc. Chưa gồm: kết cấu (dùng --toanbo hoặc --phan ketcau), cầu thang, điện nước (trừ đèn chiếu sáng), san nền, vỉa hè, rãnh, ram dốc."),
             };
             if (kq.ToanBo || kq.TenPhan == PhanDuToan.KetCau) dong.Insert(dong.Count - 1, ("Kết cấu", ch.KetCau.Nguon));
