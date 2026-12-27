@@ -509,37 +509,62 @@ namespace NhaXuong.Core.KetCau
             };
             foreach (var (mat, docNha, s0, s1) in cac)
             {
-                var tuong = _kt.Tuong.Where(w => w.Loai == LoaiTuong.BaoChe && w.Truc == mat).ToList();
-                double xay = tuong.Count == 0 ? 0 : tuong.Max(w => w.LaXay ? w.CaoXay : w.CaoXay);
-                double z0 = xay > 0 ? xay + _q.XaGo.CachDinhTuongXay : 300;
-                double zMaxDoc = dinhCot - _m.XaGoTuong.H;
-                if (docNha)
-                {
-                    foreach (var z in ChiaDeu(z0, zMaxDoc, _q.XaGo.KhoangCachTuong))
-                        _m.XaGoTuongDs.Add(new HangXaGoTuong { Mat = mat, DocNha = true, Z = Math.Round(z), S0 = s0, S1 = s1 });
-                }
-                else
-                {
-                    double zMax = mai.Mat.Max(m => Math.Max(m.Zt0, m.Zt1)) - _m.Keo.H / mai.CosAlpha - 200;
-                    foreach (var z in ChiaDeu(z0, zMax, _q.XaGo.KhoangCachTuong))
+                double zMax = docNha ? dinhCot - _m.XaGoTuong.H : mai.Mat.Max(m => Math.Max(m.Zt0, m.Zt1)) - _m.Keo.H / mai.CosAlpha - 200;
+                // Mỗi đoạn tường một chiều cao xây: khối văn phòng xây cao thì chỉ bớt xà gồ ở đoạn đó, đoạn còn lại vẫn từ đỉnh tường thấp lên.
+                foreach (var (d0, d1, xay) in DoanTuongXay(mat, docNha, s0, s1))
+                    foreach (var z in HangXaGoTrenTuong(xay, zMax))
                     {
+                        if (docNha)
+                        {
+                            _m.XaGoTuongDs.Add(new HangXaGoTuong { Mat = mat, DocNha = true, Z = Math.Round(z), S0 = d0, S1 = d1 });
+                            continue;
+                        }
                         // Đoạn mặt hồi mà đáy kèo còn cao hơn xà gồ
+                        double yDau = Math.Max(d0, 0), yCuoi = Math.Min(d1, B);
                         double? a0 = null;
-                        for (double y = 0; y <= B + 0.5; y += 100)
+                        for (double y = yDau; y <= yCuoi + 0.5; y += 100)
                         {
                             bool ok = Mai.Zt(Math.Min(y, B)) - _m.Keo.H / mai.CosAlpha - 100 > z;
                             if (ok && a0 == null) a0 = y;
-                            if ((!ok || y + 100 > B + 0.5) && a0 != null)
+                            if ((!ok || y + 100 > yCuoi + 0.5) && a0 != null)
                             {
-                                double e = ok ? B : y - 100;
+                                double e = ok ? yCuoi : y - 100;
                                 if (e - a0.Value > 600)
-                                    _m.XaGoTuongDs.Add(new HangXaGoTuong { Mat = mat, DocNha = false, Z = Math.Round(z), S0 = a0.Value <= 0 ? s0 : a0.Value, S1 = e >= B ? s1 : e });
+                                    _m.XaGoTuongDs.Add(new HangXaGoTuong { Mat = mat, DocNha = false, Z = Math.Round(z), S0 = a0.Value <= yDau ? d0 : a0.Value, S1 = e >= yCuoi ? d1 : e });
                                 a0 = null;
                             }
                         }
                     }
-                }
             }
+        }
+
+        /// <summary>Các đoạn của một mặt nhà theo chiều cao tường xây, phủ kín từ <paramref name="s0"/> đến <paramref name="s1"/>; đoạn cạnh nhau cùng chiều cao thì gộp.</summary>
+        private List<(double S0, double S1, double Xay)> DoanTuongXay(string mat, bool docNha, double s0, double s1)
+        {
+            double S(Diem2 p) => docNha ? p.X : p.Y;
+            var tuong = _kt.Tuong.Where(w => w.Loai == LoaiTuong.BaoChe && w.Truc == mat)
+                .Select(w => (A: Math.Min(S(w.Dau), S(w.Cuoi)), B: Math.Max(S(w.Dau), S(w.Cuoi)), w.CaoXay)).ToList();
+            var moc = tuong.SelectMany(w => new[] { w.A, w.B }).Where(x => x > s0 + 1 && x < s1 - 1).Concat(new[] { s0, s1 }).Distinct().OrderBy(x => x).ToList();
+            var ds = new List<(double S0, double S1, double Xay)>();
+            for (int i = 0; i + 1 < moc.Count; i++)
+            {
+                double giua = (moc[i] + moc[i + 1]) / 2;
+                var qua = tuong.Where(w => w.A <= giua && w.B >= giua).ToList();
+                // Khoảng hở giữa hai tường (góc nhà, chỗ giáp trục): theo đoạn liền trước.
+                double? xay = qua.Count > 0 ? qua.Max(w => w.CaoXay) : ds.Count > 0 ? ds[ds.Count - 1].Xay : (double?)null;
+                double cao = xay ?? (tuong.Count == 0 ? 0 : tuong.OrderBy(w => w.A).First().CaoXay);
+                if (ds.Count > 0 && Math.Abs(ds[ds.Count - 1].Xay - cao) < 1) ds[ds.Count - 1] = (ds[ds.Count - 1].S0, moc[i + 1], cao);
+                else ds.Add((moc[i], moc[i + 1], cao));
+            }
+            return ds;
+        }
+
+        /// <summary>Cao độ các hàng xà gồ từ đỉnh tường xây đến <paramref name="zMax"/>. Phần tôn còn lại quá thấp thì chỉ một hàng trên cùng; tường xây cao tới đó thì không có hàng nào.</summary>
+        private List<double> HangXaGoTrenTuong(double xay, double zMax)
+        {
+            double z0 = xay > 0 ? xay + _q.XaGo.CachDinhTuongXay : 300;
+            if (zMax - z0 >= _m.XaGoTuong.H) return ChiaDeu(z0, zMax, _q.XaGo.KhoangCachTuong);
+            return zMax >= xay ? new List<double> { zMax } : new List<double>();
         }
 
         // ───────────────────────────── giằng ─────────────────────────────

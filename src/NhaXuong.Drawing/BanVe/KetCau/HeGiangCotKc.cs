@@ -37,7 +37,7 @@ namespace NhaXuong.Drawing.BanVe.KetCau
             double y = Luoi.TrucDoc.First(t => t.Ten == truc).ToaDo;
             var cot = KC.Cot.Where(c => c.Cot.TrucDoc == truc && c.Cot.Loai != LoaiCot.Hoi).Select(c => $"{c.Cot.X:0}:{c.TietDien.Ten}:{c.ZDinh:0}");
             var gc = KC.GiangCotDs.Where(g => g.Mat == truc).Select(g => $"{g.X0:0},{g.Z0:0},{g.X1:0},{g.Z1:0},{g.TietDien.Ten}");
-            var xg = KC.XaGoTuongDs.Where(x => x.Mat == truc).Select(x => $"{x.Z:0}");
+            var xg = KC.XaGoTuongDs.Where(x => x.Mat == truc).Select(x => $"{x.Z:0}:{x.S0:0}-{x.S1:0}");
             var dct = KC.DamCauTrucDs.Where(d => Math.Abs(d.Y0 - y) < 2000).Select(d => $"{d.X0:0}-{d.X1:0}")
                 .Concat(KC.ChanCuoiRayDs.Where(r => Math.Abs(r.Y - y) < 2000).Select(r => $"CR{r.X:0}"));
             return string.Join("|", cot) + "#" + string.Join("|", gc) + "#" + string.Join("|", xg) + "#" + string.Join("|", dct);
@@ -50,7 +50,8 @@ namespace NhaXuong.Drawing.BanVe.KetCau
             var nhom = NhomHangCot();
             foreach (var ten in nhom.Skip(_soTo * HangCotMoiTo).Take(HangCotMoiTo)) ds.AddRange(CatDoan(doan).Select(d => HinhHangCot(ten, tl, d)));
             if ((_soTo + 1) * HangCotMoiTo < nhom.Count) return ds; // khung đầu hồi nằm ở tờ cuối
-            var hoi = Luoi.TrucNgangChinh.First();
+            // Đầu hồi xây kín (văn phòng cao hết mặt hồi) không có xà gồ tường thì vẽ đầu hồi kia.
+            var hoi = new[] { Luoi.TrucNgangChinh.First(), Luoi.TrucNgangChinh.Last() }.OrderByDescending(t => KC.XaGoTuongDs.Any(x => x.Mat == t.Ten)).First();
             if (KC.Cot.Any(c => c.Cot.Loai == LoaiCot.Hoi) || KC.XaGoTuongDs.Any(x => x.Mat == hoi.Ten)) ds.Add(HinhDauHoi(hoi.Ten, TyLeHoi(Math.Max(100, tl / 2))));
             return ds;
         }
@@ -173,6 +174,8 @@ namespace NhaXuong.Drawing.BanVe.KetCau
                 if (xg.Count > 1)
                 {
                     double xm = ngang.Count > 5 ? (ngang[4].ToaDo + ngang[5].ToaDo) / 2 : (xa + xb) / 2;
+                    var tai = xg.Where(x => x.S0 <= xm && x.S1 >= xm).ToList(); // các hàng chạy qua chỗ đặt chữ
+                    if (tai.Count > 1) xg = tai;
                     Chu($"XGT {KC.XaGoTuong.Ten} a≤{_m.QuyTacKetCau.XaGo.KhoangCachTuong:0}", xm, (xg[0].Z + xg[1].Z) / 2 + KC.XaGoTuong.H / 2, 1.8, CanLe.Giua);
                 }
                 foreach (var cd in KC.ThanhChongDs.Where(t => Math.Abs(t.Y0 - yc) < 1500 && Giao(t.X0, t.X1)).GroupBy(t => (t.Ma, Math.Round(t.Z0))).Select(g => g.First()))

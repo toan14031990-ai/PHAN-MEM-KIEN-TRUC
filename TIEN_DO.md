@@ -1,5 +1,11 @@
 # TIẾN ĐỘ
 
+## Xà gồ tường theo từng đoạn tường, ba tờ kết cấu còn đè chữ và tràn khung (27/12/2026)
+
+- Xà gồ tường (`DungKetCau.XaGo`) tính theo từng đoạn tường có chiều cao xây khác nhau. Trước đây cả mặt nhà lấy theo đoạn xây cao nhất, nên nhà có văn phòng trong xưởng bị thiếu xà gồ ở phần tường thấp, văn phòng cao hơn đỉnh cột thì xà gồ nằm trên cả mái. Khối lượng xà gồ tường, bu lông của các nhà này tăng theo.
+- Tờ hệ giằng cột: đầu hồi trục 1 xây kín, không có xà gồ tường thì vẽ đầu hồi kia.
+- Sơ đồ tính khung: mã cột nằm hẳn bên trái nét cột, độ lệch vai ghi ngoài điểm ray, hai vai lệch cao độ 100 mm không còn đè chữ. Chi tiết đỉnh cột chừa đủ chỗ cho ba chuỗi kích thước bên trái.
+
 ## Tờ mặt đứng triển khai khung tràn khung (27/12/2026)
 
 - Phần chừa trên mái cho hai chuỗi kích thước tính theo mm giấy (`KhungTrienKhaiKc`), trước cố định 900 mm nên tràn khung ở nhà 24×60 ba tầng, cầu trục 10 tấn. Tỷ lệ in các hồ sơ khác không đổi.

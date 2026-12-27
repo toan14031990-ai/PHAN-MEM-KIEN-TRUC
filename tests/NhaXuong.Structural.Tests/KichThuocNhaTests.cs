@@ -165,6 +165,48 @@ namespace NhaXuong.Structural.Tests
             BoHoSoSach(Dung(ct), true);
         }
 
+        /// <summary>Cột biên I950, tờ chi tiết liên kết kín ô: chi tiết đỉnh cột có ba chuỗi kích thước bên trái, đều nằm trong khung tờ.</summary>
+        [Fact]
+        public void KhungHaiTang_Cot950_ChiTietDinhCotKhongTranKhung()
+        {
+            var ct = DungTuThongSo.Dung(new ThongSoNhanh { Nhip = new() { 24000 }, ChieuDai = 48000, Buoc = 6000, SoTangXuong = 2, ChieuCaoTangXuong = 5000, SucNangCauTruc = 5, CaoDoDinhCot = 14000 }).CongTrinh;
+            ct.KetCau = JsonTuyChon.Doc<KetCauKhaiBao>(@"{ ""cotBien"": { ""h"": 950, ""b"": 500, ""tw"": 20, ""tf"": 40 } }");
+            var ray = ct.CauTruc[0]; (ray.TimRayDenTruc, ray.NhipCauTruc, ray.CaoDoDinhRay) = (1250, 21060, 11800); // ray dời vào vì cột to
+            BoHoSoSach(Dung(ct), true);
+        }
+
+        /// <summary>Hai cầu trục đặt lệch cao độ ở cột giữa, hai nút khung cách nhau 100 mm: mã thanh, số nút, độ lệch vai trên sơ đồ tính không đè nhau.</summary>
+        [Theory]
+        [InlineData(3, 10)]
+        [InlineData(4, 5)]
+        [InlineData(4, 10)]
+        [InlineData(4, 20)]
+        public void HaiNhip48m_NhieuTang_CoCauTruc_SoDoTinhKhongDeChu(int soTang, double tai) =>
+            BoHoSoSach(Dung(DungTuThongSo.Dung(new ThongSoNhanh { Nhip = new() { 24000, 24000 }, ChieuDai = 60000, Buoc = 6000, SoTangXuong = soTang, SucNangCauTruc = tai }).CongTrinh), true);
+
+        /// <summary>Văn phòng xây cao trong đầu nhà: chỉ đoạn tường đó bớt xà gồ, phần tường thấp còn lại vẫn có xà gồ từ trên đỉnh tường xây; không hàng nào cao hơn đỉnh cột.</summary>
+        [Theory]
+        [InlineData(24000, 48000, 7000, 3)]  // văn phòng cao hơn đỉnh cột
+        [InlineData(24000, 60000, 9000, 2)]
+        public void VanPhongXayCao_XaGoTuongTheoTungDoan(double rong, double dai, double cao, int tangVp)
+        {
+            var m = Dung(Nha(rong, dai, cao, tangVp: tangVp));
+            var doc = m.KetCau.XaGoTuongDs.Where(x => x.DocNha && x.Mat == "A").ToList();
+            Assert.All(doc, x => Assert.True(x.Z + m.KetCau.XaGoTuong.H <= cao + 1, $"xà gồ ở {x.Z} cao hơn đỉnh cột {cao}"));
+            var tuong = m.KienTruc.Tuong.Where(w => w.Loai == LoaiTuong.BaoChe && w.Truc == "A").ToList();
+            Assert.Contains(tuong, w => w.CaoXay > 5000);
+            foreach (var w in tuong)
+            {
+                double giua = (w.Dau.X + w.Cuoi.X) / 2;
+                var hang = doc.Where(x => x.S0 <= giua && x.S1 >= giua).Select(x => x.Z).OrderBy(z => z).ToList();
+                Assert.All(hang, z => Assert.True(z >= w.CaoXay));
+                if (w.CaoXay > cao) { Assert.Empty(hang); continue; }
+                Assert.InRange(hang[0] - w.CaoXay, 0, 300);
+                for (int i = 1; i < hang.Count; i++) Assert.InRange(hang[i] - hang[i - 1], 1, m.QuyTacKetCau.XaGo.KhoangCachTuong + 1);
+            }
+            BoHoSoSach(m, true);
+        }
+
         /// <summary>Văn phòng một tầng không có tầng trên: không chừa ô thang bộ.</summary>
         [Fact]
         public void VanPhongMotTang_KhongCoOThang()
