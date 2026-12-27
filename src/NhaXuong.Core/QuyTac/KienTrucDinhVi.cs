@@ -136,6 +136,10 @@ namespace NhaXuong.Core.QuyTac
         public ChatLieuCua? ChatLieu { get; set; }
         /// <summary>Khoá ổn định của cửa đi tự bố trí, để giữ kiểu người dùng chọn khi đổi kích thước nhà; trống với cửa khai báo, cửa sửa tay.</summary>
         public string Khoa { get; set; } = "";
+        /// <summary>Khoá ổn định của mọi cửa, cửa sổ tự bố trí trên tường, để xóa hoặc thay từng cửa; các ô của cụm cửa kính lối vào chung một khoá.</summary>
+        public string KhoaRieng { get; set; } = "";
+        /// <summary>Số ô kính người dùng chọn cho cửa sổ; trống thì chia ô theo kích thước.</summary>
+        public SoOKinh? SoO { get; set; }
         /// <summary>Cửa đi cánh mở quay (chọn được số cánh, vật liệu, chiều mở).</summary>
         public bool MoQuay => LaMoQuay(Loai);
         public static bool LaMoQuay(LoaiCua l) => l is LoaiCua.CuaDi1Canh or LoaiCua.CuaDi2Canh or LoaiCua.CuaThoatHiem;
@@ -281,6 +285,7 @@ namespace NhaXuong.Core.QuyTac
         public double Day { get; set; }
         public string VatLieu { get; set; } = "";
         public List<CuaDinhVi> Cua { get; set; } = new();
+        public SoOKinh? SoO => Cua.Count > 0 ? Cua[0].SoO : null;
         public bool HaiCanh => Cua.Count > 0 ? Cua[0].HaiCanh : CuaDinhVi.LaHaiCanh(Loai, Rong);
         public int SoLuong => Cua.Count;
     }
@@ -431,6 +436,9 @@ namespace NhaXuong.Core.QuyTac
         public int SoTangXuong => NhieuTang?.SoTang ?? 1;
 
         public IEnumerable<TuongDinhVi> TuongTang(int t) => Tuong.Where(w => w.CoTang(t));
+        /// <summary>Cửa người dùng đã xóa, giữ vị trí để khung xem chỉ chỗ lấy lại; không vẽ, không thống kê.</summary>
+        [System.Text.Json.Serialization.JsonIgnore]
+        public List<CuaDinhVi> CuaDaXoa { get; set; } = new();
         public IEnumerable<CuaDinhVi> CuaTang(int t) => Cua.Where(c => c.Tang == t);
     }
 }

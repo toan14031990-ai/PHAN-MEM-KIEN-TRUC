@@ -34,6 +34,7 @@ namespace NhaXuong.Drawing.BanVe
         {
             LoaiCua.CuaThoatHiem => TenLoai(n.Loai) + (n.HaiCanh ? " 2 cánh" : " 1 cánh"),
             LoaiCua.CuaDi1Canh or LoaiCua.CuaDi2Canh => n.HaiCanh ? "Cửa đi 2 cánh" : "Cửa đi 1 cánh",
+            LoaiCua.CuaSo when n.SoO is { } so => $"Cửa sổ {(int)so} ô",
             _ => TenLoai(n.Loai),
         };
 

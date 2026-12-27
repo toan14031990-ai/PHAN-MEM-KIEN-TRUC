@@ -101,7 +101,7 @@ namespace NhaXuong.Core.QuyTac
             var cot = ApSuaTay.Cot(ct, BoTriCot.BoTri(ct, luoi, khe, qt), tb);
             var kt = BoTriKienTruc.Dung(ct, luoi, cot, khe, qt, qkt, tb);
             var kc = tb.CoLoi ? new KetCau.MoHinhKetCau() : KetCau.DungKetCau.Dung(ct, luoi, cot, khe, kt, qkt, qkc, tb);
-            return new KetQuaDung
+            var kq = new KetQuaDung
             {
                 ThongBao = tb,
                 MoHinh = new MoHinhDaDung
@@ -111,6 +111,10 @@ namespace NhaXuong.Core.QuyTac
                     QuyTacKienTruc = qkt, KienTruc = kt, QuyTacKetCau = qkc, KetCau = kc,
                 },
             };
+            // Người dùng đã xóa hoặc thay cửa: rà lại lối thoát nạn với các cửa còn lại, để cảnh báo còn đó cho tới khi sửa.
+            if (!tb.CoLoi && ct.KienTruc is { } khai && (kt.CuaDaXoa.Any(c => c.LaCuaDi) || khai.ThemCua.Any(t => t.ThayCho != null && !t.Xoa)))
+                foreach (var (_, loi) in DoiCuaXuong.LoiThoatNan(kq.MoHinh!)) tb.CanhBao("kienTruc.xoaCua.thoatNan", $"Thoát nạn với các cửa còn lại: {loi}.");
+            return kq;
         }
     }
 }

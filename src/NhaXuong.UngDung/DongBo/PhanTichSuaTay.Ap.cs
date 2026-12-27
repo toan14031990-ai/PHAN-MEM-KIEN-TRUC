@@ -371,10 +371,10 @@ namespace NhaXuong.UngDung.DongBo
 
         private static CuaSuaTay Doc(CuaDinhVi c) => new()
         {
-            Loai = c.Loai, Tang = c.Tang, X = Math.Round(c.Tam.X, 1), Y = Math.Round(c.Tam.Y, 1), Rong = c.Rong, Cao = c.Cao, Bau = c.CaoDoBau, HuongMo = c.HuongMo, BanLe = c.BanLe, VatLieu = c.VatLieu, SoCanh = c.SoCanh, ChatLieu = c.ChatLieu,
+            Loai = c.Loai, Tang = c.Tang, X = Math.Round(c.Tam.X, 1), Y = Math.Round(c.Tam.Y, 1), Rong = c.Rong, Cao = c.Cao, Bau = c.CaoDoBau, HuongMo = c.HuongMo, BanLe = c.BanLe, VatLieu = c.VatLieu, SoCanh = c.SoCanh, ChatLieu = c.ChatLieu, SoO = c.SoO,
         };
 
-        private static bool Giong(CuaSuaTay a, CuaSuaTay b) => a.Loai == b.Loai && a.Tang == b.Tang && a.HuongMo == b.HuongMo && a.BanLe == b.BanLe && a.SoCanh == b.SoCanh && a.ChatLieu == b.ChatLieu
+        private static bool Giong(CuaSuaTay a, CuaSuaTay b) => a.Loai == b.Loai && a.Tang == b.Tang && a.HuongMo == b.HuongMo && a.BanLe == b.BanLe && a.SoCanh == b.SoCanh && a.ChatLieu == b.ChatLieu && a.SoO == b.SoO
             && !Khac(a.X, b.X) && !Khac(a.Y, b.Y) && !Khac(a.Rong, b.Rong) && !Khac(a.Cao, b.Cao) && !Khac(a.Bau, b.Bau);
 
         private void ApCua(MoHinhDaDung m1, SuaTayKhaiBao st, List<ViecCua> viec, Diem2 goc, bool doiTruc)
@@ -393,7 +393,7 @@ namespace NhaXuong.UngDung.DongBo
                     var them = new CuaSuaTay
                     {
                         Loai = loai, Tang = v.Tang, X = v.X!.Value - goc.X, Y = v.Y!.Value - goc.Y, Rong = v.Rong!.Value, Cao = v.Cao!.Value, Bau = Math.Round(v.Z!.Value - CotTang(_m, v.Tang)),
-                        HuongMo = v.HuongMo ?? HuongMoCua.VaoTrong, BanLe = v.BanLe ?? BanLeCua.Trai, VatLieu = v.Mau?.VatLieu, SoCanh = v.Mau?.SoCanh, ChatLieu = v.Mau?.ChatLieu,
+                        HuongMo = v.HuongMo ?? HuongMoCua.VaoTrong, BanLe = v.BanLe ?? BanLeCua.Trai, VatLieu = v.Mau?.VatLieu, SoCanh = v.Mau?.SoCanh, ChatLieu = v.Mau?.ChatLieu, SoO = v.Mau?.SoO,
                     };
                     st.Cua.Add(new SuaCuaKhaiBao { Moi = them });
                     continue;
@@ -434,7 +434,7 @@ namespace NhaXuong.UngDung.DongBo
                 moi.Rong = v.Rong ?? moi.Rong; moi.Cao = v.Cao ?? moi.Cao;
                 if (v.Z is double z) moi.Bau = Math.Round(z - CotTang(m1, moi.Tang));
                 moi.HuongMo = v.HuongMo ?? moi.HuongMo; moi.BanLe = v.BanLe ?? moi.BanLe;
-                if (v.Loai is LoaiCua l && l != moi.Loai) { moi.Loai = l; moi.VatLieu = null; if (moi.SoCanh != null) moi.SoCanh = l == LoaiCua.CuaDi2Canh ? SoCanhCua.HaiCanh : l == LoaiCua.CuaDi1Canh ? SoCanhCua.MotCanh : null; if (v.Z == null && l is not (LoaiCua.CuaSo or LoaiCua.Louver)) moi.Bau = 0; }
+                if (v.Loai is LoaiCua l && l != moi.Loai) { moi.Loai = l; moi.VatLieu = null; if (l != LoaiCua.CuaSo) moi.SoO = null; if (moi.SoCanh != null) moi.SoCanh = l == LoaiCua.CuaDi2Canh ? SoCanhCua.HaiCanh : l == LoaiCua.CuaDi1Canh ? SoCanhCua.MotCanh : null; if (v.Z == null && l is not (LoaiCua.CuaSo or LoaiCua.Louver)) moi.Bau = 0; }
                 return moi;
             }
 

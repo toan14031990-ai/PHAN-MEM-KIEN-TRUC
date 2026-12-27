@@ -963,6 +963,16 @@
    "donVi": "",
    "goiY": "Chọn sẵn thì bản vẽ, 3D, khối lượng cùng đổi theo"
   },
+  "kienTruc.cua[].soO": {
+   "nhan": "Số ô kính",
+   "donVi": "",
+   "goiY": "Chỉ với cửa sổ. Trống: theo số ô chung của nhà"
+  },
+  "kienTruc.cua[].xoa": {
+   "nhan": "Đã xóa",
+   "donVi": "",
+   "goiY": "Đánh dấu: không vẽ cửa này. Bỏ dấu để lấy lại"
+  },
   "kienTruc.cua[].vatLieu": {
    "nhan": "Ghi vật liệu khác",
    "donVi": "",
@@ -1022,6 +1032,11 @@
    "nhan": "CỬA SỔ",
    "donVi": "",
    "goiY": ""
+  },
+  "kienTruc.mauCua.cuaSo.soO": {
+   "nhan": "Số ô kính",
+   "donVi": "",
+   "goiY": "Số ô kính chia đều theo bề ngang, dùng cho mọi cửa sổ. Trống: tự chia theo kích thước cửa"
   },
   "kienTruc.mauCua.cuaSo.rong": {
    "nhan": "Rộng",
@@ -2518,6 +2533,9 @@
   "MatGhepVanPhong.MatSau": "Mặt sau (trục dọc cuối)",
   "MatGhepVanPhong.HoiDau": "Hồi đầu (trục 1)",
   "MatGhepVanPhong.HoiCuoi": "Hồi cuối (trục ngang cuối)",
+  "SoOKinh.HaiO": "2 ô",
+  "SoOKinh.BaO": "3 ô",
+  "SoOKinh.BonO": "4 ô",
   "SoCanhCua.MotCanh": "1 cánh",
   "SoCanhCua.HaiCanh": "2 cánh",
   "ChatLieuCua.NhomKinh": "Nhôm kính",
@@ -2650,6 +2668,8 @@
   "kienTruc.doiCuaCuon",
   "kienTruc.doiCuaDi",
   "kienTruc.kieuCua",
+  "kienTruc.xoaCua",
+  "kienTruc.themCua",
   "kienTruc.doiBuongThang",
   "kienTruc.veSinhTheoNguoi.them[].cho",
   "kienTruc.veSinhTheoNguoi.doi",
@@ -2699,7 +2719,8 @@
      { "nhan": "Cửa đi (rộng × cao)", "o": ["kienTruc.mauCua.cuaDi.rong", "kienTruc.mauCua.cuaDi.cao"] },
      { "nhan": "Cửa đi: số cánh, vật liệu", "ngan": "/", "o": ["kienTruc.mauCua.cuaDi.soCanh", "kienTruc.mauCua.cuaDi.chatLieu"] },
      { "nhan": "Cửa đi: chiều mở, bản lề", "ngan": "/", "o": ["kienTruc.mauCua.cuaDi.huongMo", "kienTruc.mauCua.cuaDi.banLe"] },
-     { "nhan": "Cửa sổ (rộng × cao)", "o": ["kienTruc.mauCua.cuaSo.rong", "kienTruc.mauCua.cuaSo.cao"] }
+     { "nhan": "Cửa sổ (rộng × cao)", "o": ["kienTruc.mauCua.cuaSo.rong", "kienTruc.mauCua.cuaSo.cao"] },
+     { "nhan": "Cửa sổ: số ô kính", "o": ["kienTruc.mauCua.cuaSo.soO"] }
     ]
    },
    {

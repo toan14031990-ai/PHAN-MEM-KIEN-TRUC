@@ -43,6 +43,7 @@ namespace NhaXuong.Core.QuyTac
                 var w = chu.FirstOrDefault(x => { double v = x.ThamSo(ngang ? new Diem2(s, x.Dau.Y) : new Diem2(x.Dau.X, s)); return v >= 0 && v <= x.ChieuDai; });
                 if (w == null) { _tb.Loi(p + ".khoangCach", $"Tim cửa tại {DinhDang.Mm(s)} (cách trục {moc.Ten} {DinhDang.Mm(s - moc.ToaDo)}) nằm ngoài các đoạn tường trên trục {c.Truc}."); continue; }
                 var cua = TaoCua(c.Loai, c.Rong, c.Cao, c.CaoDoBau, w, s, c.Tang, p, false, c.HuongMo, c.BanLe, c.VatLieu, canh: c.SoCanh, chatLieu: c.ChatLieu);
+                cua.SoO = c.SoO;
                 if (!string.IsNullOrWhiteSpace(c.Ma)) { cua.Ma = c.Ma!.Trim(); cua.MaNguoiDung = true; }
             }
         }
@@ -102,12 +103,13 @@ namespace NhaXuong.Core.QuyTac
 
         /// <summary>Chỗ trống lớn nhất cho đỉnh cửa ở tầng <paramref name="tang"/> trên mặt <paramref name="theoX"/> (dọc nhà) hoặc đầu hồi: đáy dầm sàn tầng trên,
         /// tầng trên cùng thì dưới đỉnh cột 600 (dầm / xà gồ mép mái).</summary>
-        private double DinhCuaToiDa(int tang, bool theoX)
+        private double DinhCuaToiDa(int tang, bool theoX) => DinhCuaToiDa(_ct, _kq, tang, theoX);
+        internal static double DinhCuaToiDa(CongTrinh ct, MoHinhKienTruc kt, int tang, bool theoX)
         {
-            var n = _kq.NhieuTang;
+            var n = kt.NhieuTang;
             if (n != null && tang < n.SoTang)
-                return Math.Floor((_ct.KhoiNha.NhieuTang!.CaoDoSan(tang + 1) - _ct.KhoiNha.NhieuTang.CaoDoSan(tang) - n.DaySan - (theoX ? n.DamPhuH : n.DamChinhH)) / 50 + 1e-9) * 50;
-            return Math.Floor((_ct.KhoiNha.CaoDoDinhCot - (n != null ? _ct.KhoiNha.NhieuTang!.CaoDoSan(tang) : 0) - 600) / 50 + 1e-9) * 50;
+                return Math.Floor((ct.KhoiNha.NhieuTang!.CaoDoSan(tang + 1) - ct.KhoiNha.NhieuTang.CaoDoSan(tang) - n.DaySan - (theoX ? n.DamPhuH : n.DamChinhH)) / 50 + 1e-9) * 50;
+            return Math.Floor((ct.KhoiNha.CaoDoDinhCot - (n != null ? ct.KhoiNha.NhieuTang!.CaoDoSan(tang) : 0) - 600) / 50 + 1e-9) * 50;
         }
 
         private readonly List<string> _cuonThu = new();
@@ -268,7 +270,7 @@ namespace NhaXuong.Core.QuyTac
         private void GanMaCua()
         {
             var daDung = new HashSet<string>(_kq.Cua.Where(c => c.MaNguoiDung).Select(c => c.Ma), StringComparer.OrdinalIgnoreCase);
-            object Khoa(CuaDinhVi c) => (c.Loai, Math.Round(c.Rong), Math.Round(c.Cao), Math.Round(c.CaoDoBau), c.VatLieu, Math.Round(c.Day), c.HaiCanh);
+            object Khoa(CuaDinhVi c) => (c.Loai, Math.Round(c.Rong), Math.Round(c.Cao), Math.Round(c.CaoDoBau), c.VatLieu, Math.Round(c.Day), c.HaiCanh, c.SoO);
             foreach (var g in _kq.Cua.Where(c => c.MaNguoiDung).GroupBy(c => c.Ma))
                 if (g.Select(Khoa).Distinct().Count() > 1)
                     _tb.CanhBao(g.First().Nguon + ".ma", $"Mã cửa '{g.Key}' dùng cho các cửa khác loại/kích thước ({string.Join("; ", g.Select(c => $"{c.Rong:0}×{c.Cao:0} tại {c.ViTri}").Distinct())}): thống kê sẽ gộp sai, nên đặt mã riêng.");

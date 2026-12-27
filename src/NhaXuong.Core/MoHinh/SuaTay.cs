@@ -23,7 +23,7 @@ namespace NhaXuong.Core.MoHinh
     }
 
     /// <summary>Một cửa theo toạ độ tim cửa trên mặt bằng.</summary>
-    public sealed class CuaSuaTay
+    public sealed class CuaSuaTay : ICuaGhiRieng
     {
         public LoaiCua Loai { get; set; }
         public int Tang { get; set; } = 1;
@@ -38,6 +38,10 @@ namespace NhaXuong.Core.MoHinh
         public SoCanhCua? SoCanh { get; set; }
         public ChatLieuCua? ChatLieu { get; set; }
         public string? VatLieu { get; set; }
+        public SoOKinh? SoO { get; set; }
+        /// <summary>Đã xóa trên khung xem, còn giữ để lấy lại được.</summary>
+        public bool Xoa { get; set; }
+        double? ICuaGhiRieng.BauCua { get => Bau; set => Bau = value ?? 0; }
     }
 
     /// <summary>Đoạn dời vách buồng thang thoát nạn so với chỗ phần mềm tự đặt, mm theo chiều dương của trục toạ độ; thang bên trong thay đổi theo.</summary>

@@ -19,6 +19,10 @@ namespace NhaXuong.Core.MoHinh
         public List<DoiCuaDiKhaiBao> DoiCuaDi { get; set; } = new();
         /// <summary>Số cánh, vật liệu, chiều mở, bản lề người dùng chọn riêng cho từng cửa đi tự bố trí trên khung xem trước.</summary>
         public List<KieuCuaKhaiBao> KieuCua { get; set; } = new();
+        /// <summary>Cửa tự bố trí người dùng đã xóa trên khung xem trước, ghi theo khoá <c>CuaDinhVi.KhoaRieng</c> nên đổi kích thước nhà cửa không hiện lại.</summary>
+        public List<string> XoaCua { get; set; } = new();
+        /// <summary>Cửa người dùng thêm trên mặt bằng, và cửa tự bố trí đã đổi loại, dời, đổi cỡ riêng.</summary>
+        public List<CuaThemKhaiBao> ThemCua { get; set; } = new();
         /// <summary>Buồng thang thoát nạn của xưởng nhiều tầng mà người dùng kéo sang gian khác; cửa và cửa sổ của thang đi theo ở mọi tầng.</summary>
         public List<DoiBuongThangKhaiBao> DoiBuongThang { get; set; } = new();
         /// <summary>Mặt cắt người dùng thêm (C-C, D-D…) và chỗ dời riêng của hai mặt cắt tự có A-A, B-B.</summary>
@@ -327,7 +331,7 @@ namespace NhaXuong.Core.MoHinh
     public sealed class MauCuaKhaiBao
     {
         public MauCuaDi CuaDi { get; set; } = new();
-        public MotMauCua CuaSo { get; set; } = new();
+        public MauCuaSo CuaSo { get; set; } = new();
         public MotMauCua CuaCuon { get; set; } = new();
         /// <summary>Mẫu áp cho một loại cửa; louver, cửa trượt, cửa trời không có mẫu riêng.</summary>
         public MotMauCua? Theo(LoaiCua l) => l switch
@@ -353,7 +357,7 @@ namespace NhaXuong.Core.MoHinh
 
     /// <summary>Cửa đặt trên tường/vách theo trục: tim cửa cách trục mốc <see cref="TuTruc"/> một khoảng <see cref="KhoangCach"/>;
     /// bỏ trống khoảng cách thì đặt giữa ô từ trục mốc đến trục kế tiếp.</summary>
-    public sealed class CuaKhaiBaoKt
+    public sealed class CuaKhaiBaoKt : ICuaGhiRieng
     {
         /// <summary>Mã cửa. Bỏ trống để tự sinh (C1, CC1, CS1…).</summary>
         public string? Ma { get; set; }
@@ -374,6 +378,11 @@ namespace NhaXuong.Core.MoHinh
         /// <summary>Vật liệu cửa đi chọn sẵn; có chọn thì thay cho câu ghi ở <see cref="VatLieu"/>.</summary>
         public ChatLieuCua? ChatLieu { get; set; }
         public string? VatLieu { get; set; }
+        /// <summary>Số ô kính của cửa sổ. Trống: phần mềm tự chia theo kích thước.</summary>
+        public SoOKinh? SoO { get; set; }
+        /// <summary>Đã xóa trên khung xem, còn giữ để lấy lại được.</summary>
+        public bool Xoa { get; set; }
+        double? ICuaGhiRieng.BauCua { get => CaoDoBau; set => CaoDoBau = value; }
     }
 
     /// <summary>Nền và ngoài nhà. Ô bỏ trống lấy theo cấu hình.</summary>

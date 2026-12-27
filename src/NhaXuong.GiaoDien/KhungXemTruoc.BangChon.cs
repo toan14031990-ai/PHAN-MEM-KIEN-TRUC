@@ -36,9 +36,14 @@ namespace NhaXuong.GiaoDien
             var bang = new TamTrang { Padding = Padding.Empty, TabStop = false };
             const int mep = 7, khe = 4;
             var co = nut.Select(n => n.GetPreferredSize(Size.Empty)).ToList();
-            int rong = co.Max(c => c.Width), y = mep;
-            for (int i = 0; i < nut.Count; i++) { nut[i].SetBounds(mep, y, rong, co[i].Height); y += co[i].Height + khe; bang.Controls.Add(nut[i]); }
-            bang.Size = new Size(rong + 2 * mep, y - khe + mep);
+            // Khung thấp không đủ chỗ cho cả hàng dọc thì xếp thành hai cột trở lên.
+            int rong = co.Max(c => c.Width), y = mep, x = mep, day = 0;
+            for (int i = 0; i < nut.Count; i++)
+            {
+                if (y > mep && y + co[i].Height + mep > Height) { x += rong + khe; y = mep; }
+                nut[i].SetBounds(x, y, rong, co[i].Height); y += co[i].Height + khe; day = Math.Max(day, y); bang.Controls.Add(nut[i]);
+            }
+            bang.Size = new Size(x + rong + mep, day - khe + mep);
             bang.Location = new Point(Math.Max(0, Math.Min(cho.X, Width - bang.Width)), Math.Max(0, Math.Min(cho.Y, Height - bang.Height)));
             _bangChon = bang; _lucMo = Environment.TickCount;
             Controls.Add(bang);
@@ -46,10 +51,12 @@ namespace NhaXuong.GiaoDien
             nut[0].Focus();
         }
 
+        internal const string NhanBau = "Bậu cách sàn";
+
         /// <summary>Enter trong bảng nhập số: làm như bấm nút chính.</summary>
         private Action? _nhanEnter;
 
-        /// <summary>Mở bảng nhập vài con số tại <paramref name="cho"/>. Enter hoặc nút chính thì nhận; Esc, "Thôi" hoặc bấm chỗ khác thì bỏ. Ô không phải số thì tô đỏ, bảng vẫn mở.</summary>
+        /// <summary>Mở bảng nhập vài con số tại <paramref name="cho"/>. Enter hoặc nút chính thì nhận; Esc, "Thôi" hoặc bấm chỗ khác thì bỏ. Ô không phải số thì tô đỏ, bảng vẫn mở. Ô "Bậu" nhận cả số 0.</summary>
         public void MoBangNhap(Point cho, string tieuDe, IReadOnlyList<(string Nhan, double GiaTri)> o, string chuNut, Action<double[]> nhan)
         {
             DongBangChon();
@@ -79,7 +86,8 @@ namespace NhaXuong.GiaoDien
             {
                 var so = new double[os.Count]; TextBox? hong = null;
                 for (int i = 0; i < os.Count; i++)
-                    if (!DocMm(os[i].Text, out so[i])) { os[i].BackColor = Color.MistyRose; hong ??= os[i]; }
+                    if (o[i].Nhan == NhanBau && os[i].Text.Trim() == "0") so[i] = 0;
+                    else if (!DocMm(os[i].Text, out so[i])) { os[i].BackColor = Color.MistyRose; hong ??= os[i]; }
                 if (hong != null) { hong.Focus(); hong.SelectAll(); return; }
                 DongBangChon(); nhan(so);
             }

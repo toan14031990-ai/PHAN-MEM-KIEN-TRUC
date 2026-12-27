@@ -560,7 +560,7 @@ namespace NhaXuong.Ifc
                     };
                     e = PhanTu(c, datCua, hinh, c.Cao, c.Rong, new E(KieuIfc(c)), new E(op), null);
                 }
-                else e = PhanTu(c, datCua, hinh, c.Cao, c.Rong, new E("WINDOW"), new E("SINGLE_PANEL"), null);
+                else e = PhanTu(c, datCua, hinh, c.Cao, c.Rong, new E("WINDOW"), new E(c.SoO switch { 0 => "SINGLE_PANEL", 2 => "DOUBLE_PANEL_VERTICAL", 3 => "TRIPLE_PANEL_VERTICAL", _ => "USERDEFINED" }), c.SoO > 3 ? $"{c.SoO} ô kính" : null);
                 _w.Them("IFCRELFILLSELEMENT", Gid("FILL|" + c.Ma), _oh, null, null, lo.Lo, e);
                 ThuocTinh(e, c, $"{c.KyHieu} {c.Rong:0}x{c.Cao:0}", null);
                 KhoiLuong(e, c, rong: c.Rong, cao: c.Cao);

@@ -13,11 +13,15 @@ namespace NhaXuong.GiaoDien
         private const string ChuThemMatCat = "Thêm mặt cắt";
         private readonly NutBo _nutThemMatCat = new(ChuThemMatCat);
 
+        /// <summary>Nút đã mở lần chờ bấm chọn chỗ đang chạy: đổi chữ thành "Thôi".</summary>
+        private NutBo? _nutDangDat;
+
         private Button DungNutThemMatCat()
         {
             _tip.SetToolTip(_nutThemMatCat, "Chọn cắt ngang hay cắt dọc nhà, rồi bấm vào chỗ cần cắt trên mặt bằng.");
             _nutThemMatCat.Click += (_, _) =>
             {
+                _nutDangDat = _nutThemMatCat;
                 if (_xem.VuaMo && (_xem.DangDatMoi || _xem.DangMoBangChon)) return; // lần bấm thứ hai của cú bấm đúp
                 if (_xem.DangDatMoi) _xem.ThoiDatMoi();
                 else if (_xem.DangMoBangChon) _xem.DongBangChon();
@@ -28,7 +32,13 @@ namespace NhaXuong.GiaoDien
                 });
                 else _xem.BaoNoi("Dữ liệu nhà còn lỗi, sửa lỗi ở bảng dưới rồi thêm mặt cắt.", KieuDang.Nhac);
             };
-            _xem.DoiDatMoi += (_, _) => { _nutThemMatCat.Text = _xem.DangDatMoi ? "Thôi" : ChuThemMatCat; _nutThemMatCat.DangChon = _xem.DangDatMoi; };
+            _xem.DoiDatMoi += (_, _) =>
+            {
+                foreach (var (nut, chu) in new[] { (_nutThemMatCat, ChuThemMatCat), (_nutThemCua, ChuThemCua) })
+                {
+                    nut.DangChon = _xem.DangDatMoi && nut == _nutDangDat; nut.Text = nut.DangChon ? "Thôi" : chu;
+                }
+            };
             return _nutThemMatCat;
         }
 

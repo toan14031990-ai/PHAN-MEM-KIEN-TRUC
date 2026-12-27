@@ -128,7 +128,7 @@ namespace NhaXuong.Drawing.CauHinh
                     if (!cat) { Hcn(LopKhuat, -W / 2, -h, W / 2, h); break; }
                     // Theo mẫu "Cửa sổ MB": cánh trượt so le trên hai ray 50, khuôn 50 hai đầu mỗi cánh, kính ở giữa cánh.
                     Hcn(LopSo, -W / 2, -h, W / 2, h);
-                    int so = Math.Max(2, 2 * (int)Math.Round(W / 1500));
+                    int so = (int?)n.SoO ?? Math.Max(2, 2 * (int)Math.Round(W / 1500));
                     double p = W / so, ray = Math.Min(50, T / 2);
                     for (int i = 0; i < so; i++)
                     {
