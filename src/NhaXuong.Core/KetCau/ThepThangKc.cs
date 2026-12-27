@@ -18,6 +18,8 @@ namespace NhaXuong.Core.KetCau
         public CauThangDinhVi Thang { get; private set; } = null!;
         /// <summary>Các đợt thang dùng chung kiểu này.</summary>
         public List<CauThangDinhVi> Dot { get; private set; } = new();
+        /// <summary>Ký hiệu kiểu thang ghi trên tờ chi tiết và bảng thống kê.</summary>
+        public string Kieu { get; internal set; } = "";
         public string Ten => string.Join(", ", Dot.GroupBy(d => d.Ma).Select(g => $"{g.Key} (tầng {string.Join("; ", g.OrderBy(d => d.TangChan).Select(d => $"{d.TangChan}→{d.TangDinh}"))})"));
 
         /// <summary>Nhịp tính toán bản thang (tim đến tim dầm, theo mặt bằng), bản chiếu nghỉ, dầm chiếu nghỉ, mm.</summary>

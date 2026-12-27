@@ -3181,7 +3181,7 @@ chi tiết lanh tô cửa tường xây	砌体墙门窗过梁详图	Masonry wall
 chi tiết thép cầu thang btct	钢筋混凝土楼梯配筋详图	RC stair reinforcement details	RC 계단 배근 상세
 chi tiết thép cột	柱配筋详图	Column reinforcement details	기둥 배근 상세
 chiều dài lanh tô bằng bề rộng cửa cộng #	过梁长度为洞口宽度加 #	Lintel length equals opening width plus #	인방 길이는 개구부 폭 + #
-chưa có trong tờ thống kê cốt thép	未计入钢筋表	not included in the rebar schedule	철근 집계표에 미포함
+đã có trong tờ thống kê cốt thép	已计入钢筋表	included in the rebar schedule	철근 집계표에 포함
 chưa kiểm tra võng	未验算挠度	Deflection not checked	처짐 미검토
 chưa tính trong bảng thống kê	未计入统计表	not counted in the schedule	집계표에 미산입
 cốt #	标高 #	level #	레벨 #
@@ -3284,3 +3284,18 @@ kết quả tính không cho đai dày hai đầu	计算结果两端箍筋未加
 kỹ sư kiểm tra bước đai trong chỗ nối chồng	工程师核查搭接范围内箍筋间距	engineer to check stirrup spacing in laps	겹침이음 구간 띠철근 간격은 기술자 검토
 cốt thép cột theo kết quả tính toán	柱配筋按计算结果	Column reinforcement per design results	기둥 철근은 계산 결과에 따름
 thép sàn theo kết quả tính toán ô bất lợi nhất	楼板配筋按最不利板格计算结果	Slab reinforcement per design of the most critical panel	슬래브 철근은 최불리 패널 계산 결과에 따름
+chiếu nghỉ phương dài	休息平台长向	Landing, long direction	계단참 장변 방향
+chiếu nghỉ phương ngắn	休息平台短向	Landing, short direction	계단참 단변 방향
+chịu lực bản thang	梯段板受力筋	Flight slab main bars	계단 슬래브 주철근
+cửa rộng #	洞宽 #	opening # wide	개구부 폭 #
+lớp dưới	下层	bottom layer	하부
+lớp trên	上层	top layer	상부
+mũ hai đầu bản thang	梯段板两端负筋	Top bars at both flight ends	계단 슬래브 양단 상부근
+neo vào dầm hai đầu	两端锚入梁内	anchored into beams at both ends	양단 보에 정착
+phân bố bản thang	梯段板分布筋	Flight slab distribution bars	계단 슬래브 배력근
+phân bố giữ thép mũ	固定负筋的分布筋	Distribution bars holding top bars	상부근 고정 배력근
+đai dầm thang	梯梁箍筋	Stair beam stirrups	계단보 띠철근
+đai móc một nhánh	单肢拉筋	Single-leg tie	외가닥 띠철근
+lanh tô cao hơn khối xây còn lại trên cửa	过梁高于洞口上方剩余砌体	lintel deeper than masonry left above opening	인방이 개구부 상부 잔여 조적보다 높음
+tường phải xây cao thêm hoặc hạ cửa	须加高墙体或降低洞口	raise the wall or lower the opening	벽을 높이거나 개구부를 낮춰야 함
+cầu thang kiểu #	楼梯类型 #	Stair type #	계단 유형 #

@@ -72,6 +72,24 @@ namespace NhaXuong.DuToan.MoHinh.Tests
             Assert.True(m.KetCau.TietDienDaTinh);
         }
 
+        /// <summary>Lanh tô: bê tông, thép trong dự toán bằng số trên tờ chi tiết; khối xây trừ đúng phần lanh tô chiếm chỗ.</summary>
+        [Theory]
+        [InlineData(Mau1)]
+        [InlineData(Mau3)]
+        public void LanhTo_VaoDuToan_KhongTinhTrung(string ten)
+        {
+            var m = DungDaThietKe(ten); var ch = CauHinhDuToanKt.MacDinh(); var lt = m.KetCau.LanhTo;
+            Assert.NotEmpty(lt);
+            double Tong(BangKhoiLuong b, string dau, string noiDung) => b.Dong.Where(d => d.MoTa.StartsWith(dau)).Sum(d => d.DienGiai.Where(x => x.NoiDung.StartsWith(noiDung)).Sum(x => x.GiaTri));
+            var kc = BocKhoiLuongKetCau.Boc(m, ch);
+            Assert.Equal(lt.Sum(l => l.BeTong), Tong(kc, "Bê tông", "Lanh tô"), 3);
+            Assert.Equal(lt.Sum(l => l.KgThep) / 1000, Tong(kc, "Sản xuất, lắp dựng cốt thép", "Lanh tô"), 4);
+            Assert.True(Tong(kc, "Ván khuôn", "Lanh tô") > 0);
+            double xay = Tong(BocKhoiLuongKienTruc.Boc(m, ch), "Xây tường", ""), vLt = lt.Sum(l => l.Cua.Sum(l.ChiemXay));
+            lt.Clear();
+            Assert.Equal(vLt, Tong(BocKhoiLuongKienTruc.Boc(m, ch), "Xây tường", "") - xay, 3);
+        }
+
         [Fact]
         public void KhungBtct3Tang_BocDuDamSanVaCotTungTang()
         {
