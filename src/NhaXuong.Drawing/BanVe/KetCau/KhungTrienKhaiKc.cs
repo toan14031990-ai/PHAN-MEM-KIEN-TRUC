@@ -230,6 +230,8 @@ namespace NhaXuong.Drawing.BanVe.KetCau
             Da("KC-BANMA", dinh.Concat(dinh.AsEnumerable().Reverse().Select(p => (p.U, p.V - 12))), true);
             // Tên cột + tiết diện (chữ đứng giữa bụng)
             double zm = (z0 + zt(c.Y)) * 0.42;
+            // Chỉ vát tầng trên cùng: đặt chữ giữa đoạn từ nền tới đáy dầm sàn đầu tiên, khỏi đè chỗ giật cấp.
+            if (c.GiatCap && KC.SanXuong.Count > 0) zm = (z0 + KC.SanXuong.Min(s => s.Z) - KC.SanXuongDay - KC.DamChinhSan.H) / 2;
             NhanDung($"C-{c.Truc}", c.Ten, bc.Tim(zm), zm, tl);
             // Chân cột: vữa, bản đế, sườn đế, bu lông neo, cổ móng
             var cc = HH.ChanCotCua(c.TdChan); double yc = c.YChan;

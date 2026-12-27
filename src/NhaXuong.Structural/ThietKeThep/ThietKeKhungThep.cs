@@ -113,11 +113,15 @@ namespace NhaXuong.Structural.ThietKeThep
             public List<KetQuaBienDang> BienDang = new();
         }
 
+        /// <summary>Cột biên của mô hình đang thiết kế chỉ vát tầng trên cùng (nhà nhiều tầng).</summary>
+        private bool _chiVatTangTren;
+
         private LuotPhanTich PhanTich(CongTrinh ct)
         {
             var d = DungMoHinh.Dung(ct, _qt, _qkt, _qkc);
             if (!d.ThanhCong) throw new ArgumentException("Dữ liệu mô hình có lỗi: " + string.Join("; ", d.ThongBao.Where(t => t.MucDo == MucDo.Loi).Select(t => t.ToString())));
             var l = new LapTaiTrong(d.MoHinh!, _chTai, _kbTai);
+            _chiVatTangTren = d.MoHinh!.KetCau.ChiVatTangTren;
             var tai = l.Lap();
             var dsd = new DungSoDoTinh(l, _chNl, _kbNl);
             var lp = new LuotPhanTich { M = d.MoHinh!, Tai = tai, Lap = l };
@@ -297,7 +301,7 @@ namespace NhaXuong.Structural.ThietKeThep
                         {
                             Khung = kk.Ten, Ten = $"Chuyển vị ngang đỉnh cột C-{cot.TrucDoc}", Nhom = cot.Loai == LoaiCot.Giua ? LoaiCauKien.CotGiua : LoaiCauKien.CotBien,
                             ViTri = "C-" + cot.TrucDoc, GiaTri = uy, ChieuDai = (p.Z1 - p.Z0) * 1000, MauSo = nCot, ToHop = th.Ma,
-                            IGoc = (cot.Loai == LoaiCot.Giua ? kc.CotGiua : TdDoCung(LoaiCauKien.CotBien, kc.CotBien, kc.CotBienChan)).Ix,
+                            IGoc = (cot.Loai == LoaiCot.Giua ? kc.CotGiua : TdDoCung(LoaiCauKien.CotBien, kc.CotBien, kc.CotBienChan, kc.ChiVatTangTren)).Ix,
                         };
                 }
                 for (int j = 0; j + 1 < cotPt.Count; j++)
@@ -353,8 +357,9 @@ namespace NhaXuong.Structural.ThietKeThep
 
         private static bool Trung(TietDienKc a, TietDienKc b) => Math.Abs(a.H - b.H) < 0.5 && Math.Abs(a.B - b.B) < 0.5 && Math.Abs(a.Tw - b.Tw) < 0.05 && Math.Abs(a.Tf - b.Tf) < 0.05;
 
-        /// <summary>Tiết diện quy đổi độ cứng khi so biến dạng: cột vát lấy tiết diện giữa chân và đầu.</summary>
-        private static TietDienKc TdDoCung(LoaiCauKien l, TietDienKc td, TietDienKc? nach) => l == LoaiCauKien.CotBien && nach != null ? CotVat.TuongDuong(nach, td) : td;
+        /// <summary>Tiết diện quy đổi độ cứng khi so biến dạng: cột vát lấy tiết diện giữa chân và đầu; cột chỉ vát tầng trên cùng lấy
+        /// tiết diện các tầng dưới (chuyển vị do chúng quyết định). Khung được giải lại với tiết diện cuối nên quy đổi chỉ dùng khi dò.</summary>
+        private static TietDienKc TdDoCung(LoaiCauKien l, TietDienKc td, TietDienKc? nach, bool chiVatTangTren) => l == LoaiCauKien.CotBien && nach != null && !chiVatTangTren ? CotVat.TuongDuong(nach, td) : td;
 
         /// <summary>Tiết diện đầu vát hiện có trong mô hình: nách kèo hoặc chân cột biên vát.</summary>
         private static TietDienKc? VatHienCo(MoHinhKetCau kc, LoaiCauKien l) =>
@@ -368,7 +373,7 @@ namespace NhaXuong.Structural.ThietKeThep
             var bd = new List<KetQuaBienDang>();
             foreach (var b in lp.BienDang.Where(b => b.Nhom == loai))
             {
-                double iMoi = TdDoCung(loai, td, nach).Ix;
+                double iMoi = TdDoCung(loai, td, nach, _chiVatTangTren).Ix;
                 var x = new KetQuaBienDang { Khung = b.Khung, Ten = b.Ten, Nhom = b.Nhom, ViTri = b.ViTri, ChieuDai = b.ChieuDai, MauSo = b.MauSo, ToHop = b.ToHop, IGoc = iMoi, GiaTri = b.GiaTri * b.IGoc / iMoi };
                 bd.Add(x);
                 u = Math.Max(u, x.HeSo);
@@ -420,7 +425,7 @@ namespace NhaXuong.Structural.ThietKeThep
         {
             if (bienDang.Count > 0)
             {
-                double iMoi = TdDoCung(loai, td, nach).Ix;
+                double iMoi = TdDoCung(loai, td, nach, _chiVatTangTren).Ix;
                 foreach (var b in bienDang) if (b.GiaTri * b.IGoc / iMoi / b.GioiHan > gioiHan) return false;
             }
             for (int i = 0; i < cauKien.Count; i++)
@@ -446,7 +451,7 @@ namespace NhaXuong.Structural.ThietKeThep
             var ds = new List<(TietDienKc Td, TietDienKc? Nach, double W)>();
             // Cột biên vát: mỗi tiết diện đầu cột thử với các chiều cao chân; khối lượng lấy trung bình theo chiều cao cột.
             var cotV = loai == LoaiCauKien.CotBien ? kc.Cot.FirstOrDefault(c => c.TietDienChan != null) : null;
-            double tyLeVat = cotV == null ? 0 : (cotV.ZHetVat - cotV.ZChan) / cotV.ChieuDai;
+            double tyLeVat = cotV == null ? 0 : (cotV.ZHetVat - cotV.ZBatDauVat) / cotV.ChieuDai;
             bool cotH = ThepHinhH.Dung(lp.M.CongTrinh.KhoiNha) && loai is (LoaiCauKien.CotBien or LoaiCauKien.CotGiua or LoaiCauKien.CotHoi);
             foreach (var t in cotH ? ThuVienH() : coLon ? ThuVienCotLon() : ThuVienI(loai, kc.NhieuTang))
             {
@@ -456,7 +461,8 @@ namespace NhaXuong.Structural.ThietKeThep
                     foreach (var r in _c.ThuVien.I.ChanTrenDauCot)
                     {
                         double hc = Math.Max(CotVat.ChanNhoNhat, Math.Round(t.H * r / 50) * 50);
-                        if (hc >= t.H || hc < t.B || !daThu.Add(hc)) continue;
+                        // Chân cột không hẹp hơn bề rộng cánh; cột nhà nhiều tầng cánh rộng vì lực dọc nên cho chân đoạn vát tới 0,8b.
+                        if (hc >= t.H || hc < (_chiVatTangTren ? 0.8 : 1) * t.B || !daThu.Add(hc)) continue;
                         var n = TietDienKc.ChuI(hc, t.B, t.Tw, t.Tf); n.E = t.E;
                         ds.Add((t, n, KhoiLuong(t, n, tyLeVat)));
                     }

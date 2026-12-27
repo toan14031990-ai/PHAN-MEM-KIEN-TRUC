@@ -69,7 +69,7 @@ namespace NhaXuong.Structural.ThietKeThep
             {
                 var td = HienCo(x.M.KetCau, l); var n = VatHienCo(x.M.KetCau, l);
                 var cv = l == LoaiCauKien.CotBien ? x.M.KetCau.Cot.FirstOrDefault(c => c.TietDienChan != null) : null;
-                return KhoiLuong(td, n, cv == null ? 0 : (cv.ZHetVat - cv.ZChan) / cv.ChieuDai);
+                return KhoiLuong(td, n, cv == null ? 0 : (cv.ZHetVat - cv.ZBatDauVat) / cv.ChieuDai);
             }
         }
 

@@ -89,12 +89,14 @@
 
 ## Cột thép vát (26/12/2026)
 
-- Nút thứ tư "CỘT VÁT" ở ô "Loại cột" (`khoiNha.kieuCotThep = Vat`), mô tả bằng chữ nhận "cột vát", "cột chéo". Chỉ cột biên của nhà thép một tầng không cầu trục; trường hợp khác phần mềm báo và dùng cột chữ I đều. Cột giữa, cột hồi vẫn chữ I đều.
+- Nút thứ tư "CỘT VÁT" ở ô "Loại cột" (`khoiNha.kieuCotThep = Vat`), mô tả bằng chữ nhận "cột vát", "cột chéo". Chỉ cột biên của nhà thép không cầu trục; có cầu trục thì phần mềm báo và dùng cột chữ I đều. Cột giữa, cột hồi vẫn chữ I đều.
 - `ketCau.cotBien` là tiết diện đầu cột, `ketCau.cotBienHChan` là chiều cao tiết diện chân (bỏ trống: nửa đầu cột). Mép ngoài đứng, cánh trong xiên từ chân tới dưới nách kèo (`KetCau/CotVat.cs`), nên liên kết kèo giữ nguyên; chân cột, móng dời theo tim chân cột.
 - Tính: cột chia đoạn theo tiết diện, tim nghiêng; độ mảnh theo tiết diện giữa chân và đầu; bền, ổn định kiểm tra từng điểm. Phần mềm thử chân = 0,4 / 0,5 / 0,6 / 0,75 đầu cột rồi lấy cặp nhẹ nhất. `tools/kiem_chung_thep.py` tính tay lại khớp ở hai nhà mẫu.
 - Mẫu 24×72 m bỏ cầu trục: cột I500x300x8x14 → I300~650x300x6x12, thép hình cả nhà 57,8 → 53,7 tấn.
 - Đài cọc đã thiết kế rộng hơn khoảng cách hai cột ở khe nhiệt (cổ móng rộng vì cánh cột 400) nay tự thành đài ghép; trước đó hai đài vẽ chồng nhau, cột chữ I đều cánh 400 cũng bị.
 - Revit dựng đoạn vát thành 4 đoạn tiết diện tăng dần. ETABS, Revit chưa mở trên phần mềm thật. Dự toán vẫn dùng mã cột tổ hợp hàn (AI.11111).
+- Nhà nhiều tầng (27/12/2026, anh Toản yêu cầu): chỉ vát tầng trên cùng, từ mặt sàn trên cùng (`CotKc.ZBatDauVat`); các tầng dưới giữ tiết diện `cotBien` nên bản đế, móng, liên kết dầm sàn không đổi. Hai đoạn lệch tim nhau: sơ đồ tính và ETABS có một thanh ngang ngắn, cứng (`NoiGiatCap`); bản vẽ có bản giật cấp và sườn đứng, chọn theo cấu tạo, kỹ sư kiểm tra.
+  - Ở nhà nhiều tầng cột vát chưa chắc nhẹ hơn cột đều vì mô men tầng trên lớn ở cả hai đầu cột: nhà thử 2 tầng 18×48 m thép hình 116,0 → 120,3 tấn, nhà 3 tầng 171,7 → 174,7 tấn.
 
 ## Nhập khảo sát địa chất (26/12/2026)
 

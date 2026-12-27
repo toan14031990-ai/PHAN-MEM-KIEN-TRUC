@@ -455,7 +455,7 @@ namespace NhaXuong.DuToan.MoHinh.BocKhoiLuong
             foreach (var t in new[] { Kc.CotBien, Kc.CotGiua, Kc.CotHoi, Kc.Keo, Kc.Nach, Kc.DamCauTruc, Kc.XaGoMai, Kc.XaGoTuong, Kc.GiangMai, Kc.GiangCot, Kc.GiangCotDuoi, Kc.ThanhChong, Kc.ThanhChongXaGo }) T(t);
             // Cột vát: tiết diện trung bình theo chiều cao cột (chu vi, khối lượng đều thay đổi tuyến tính).
             foreach (var c in Kc.Cot.Where(c => c.TietDienChan != null))
-                if (!d.ContainsKey(c.TenTietDien)) d[c.TenTietDien] = CotVat.TheoTyLe(c.TietDienChan!, c.TietDien, 1 - (c.ZHetVat - c.ZChan) / c.ChieuDai / 2);
+                if (!d.ContainsKey(c.TenTietDien)) d[c.TenTietDien] = CotVat.TheoTyLe(c.TietDienChan!, c.TietDien, 1 - (c.ZHetVat - c.ZBatDauVat) / c.ChieuDai / 2);
             foreach (var c in Kc.Cot) T(c.TietDien);
             foreach (var n in Kc.NocGio) { T(n.Khung); T(n.XaGoDo); foreach (var g in n.Giang.Concat(n.DamPhu)) T(g.TietDien); }
             if (Kc.ChanMai is { } cm) { T(cm.Tru); T(cm.XaGo); }

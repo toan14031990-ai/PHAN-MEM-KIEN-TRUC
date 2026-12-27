@@ -80,7 +80,7 @@ namespace NhaXuong.Drawing.BanVe.KetCau
             var q = _m.QuyTacKetCau;
             ds.Add(GhiChu(new[]
             {
-                (KC.CotBienChan != null ? "Cột biên vát: mép ngoài trùng trục dọc biên, mặt bằng vẽ tiết diện chân cột (tim chân cột lệch vào trong nửa chiều cao tiết diện chân);" : "Cột biên: mép ngoài trùng trục dọc biên (tim cột lệch vào trong h/2);") + " cột giữa: tim trùng trục; cột đầu hồi khung thép lệch b/2 vào trong trục đầu hồi.",
+                (KC.ChiVatTangTren ? $"Cột biên: mép ngoài trùng trục dọc biên (tim cột lệch vào trong h/2), chỉ vát ở tầng trên cùng từ cao độ {CaoDo(KC.Cot.First(c => c.ChiVatTangTren).ZBatDauVat)};" : KC.CotBienChan != null ? "Cột biên vát: mép ngoài trùng trục dọc biên, mặt bằng vẽ tiết diện chân cột (tim chân cột lệch vào trong nửa chiều cao tiết diện chân);" : "Cột biên: mép ngoài trùng trục dọc biên (tim cột lệch vào trong h/2);") + " cột giữa: tim trùng trục; cột đầu hồi khung thép lệch b/2 vào trong trục đầu hồi.",
                 $"Chân cột {(KC.ChanCot == LienKetGoi.Ngam ? "ngàm" : "khớp")} ({KC.CanCuChanCot}).",
                 KC.VatLieuKhung == VatLieuKc.Thep
                     ? $"Bản đế, bu lông neo {q.ChanCot.MacBuLong} {(KC.Cot.Any(c => c.ChanCot?.DaTinh == true) ? "tính theo phản lực chân cột" : "lấy theo cấu tạo sơ bộ, chưa tính")}: chi tiết 1, tờ {_toChiTiet}. Đổ vữa không co ngót dày 50 dưới bản đế sau khi căn chỉnh cột."

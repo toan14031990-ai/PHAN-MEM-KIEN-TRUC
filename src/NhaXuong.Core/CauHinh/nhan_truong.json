@@ -99,7 +99,7 @@
   "khoiNha.kieuCotThep": {
    "nhan": "Kiểu cột thép",
    "donVi": "",
-   "goiY": "Chỉ dùng cho khung thép. Thép hình H: chọn trong các cỡ cán sẵn. Cột biên vát: xưởng một tầng không cầu trục"
+   "goiY": "Chỉ dùng cho khung thép. Thép hình H: chọn trong các cỡ cán sẵn. Cột biên vát: nhà không cầu trục, nhà nhiều tầng chỉ vát tầng trên cùng"
   },
   "khoiNha.phuongPhapThiCong": {
    "nhan": "Phương pháp thi công (BTCT)",
