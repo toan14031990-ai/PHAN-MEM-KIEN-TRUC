@@ -224,7 +224,7 @@ namespace NhaXuong.Drawing.BanVe.KetCau
                 daTinh
                     ? "Tiết diện và cốt thép theo kết quả tính toán TCVN 5574:2018 (nén lệch tâm, uốn, cắt, nứt, võng) – xem thuyết minh tính toán; η: hệ số sử dụng lớn nhất. Cấu kiện ghi (sơ bộ) chưa được tính."
                     : $"Cốt thép SƠ BỘ theo hàm lượng kinh nghiệm (cột {q.HamLuongCot * 100:0.#}%, dầm dưới {q.HamLuongDamDuoi * 100:0.#}% / trên {q.HamLuongDamTren * 100:0.#}%); chạy thiết kế (nhaxuong hosokc) để thay bằng cốt thép tính toán.",
-                (KC.ThepTietDien.ContainsKey("DCS") ? "Đai dày (a nhỏ) trong đoạn L/3 mỗi đầu dầm sàn, max(2h, L/4) mỗi đầu dầm mái và" : "Đai dày (a nhỏ) trong đoạn max(2h, L/4) đầu dầm và") + " 1/6 chiều cao cột hai đầu; nối chồng thép dọc ≥ 30Φ, không nối quá 50% thanh tại một mặt cắt.",
+                (KC.ThepTietDien.ContainsKey("DCS") ? "Đai dày (a nhỏ) trong đoạn L/3 mỗi đầu dầm sàn, max(2h, L/4) mỗi đầu dầm mái và" : "Đai dày (a nhỏ) trong đoạn max(2h, L/4) đầu dầm và") + $" {MoHinhKetCau.DaiDayDauCot:0} ở mỗi đầu đoạn cột; nối chồng thép dọc ≥ 30Φ, không nối quá 50% thanh tại một mặt cắt.",
                 KC.ThepTietDien.ContainsKey("DCS")
                     ? $"Sàn các tầng dày {KC.SanXuongDay:0}{(KC.ThepSanXuong.DaTinh ? " (đã tính)" : " (sơ bộ)")}: lớp dưới Φ{KC.ThepSanXuong.PhiDuoi:0}a{KC.ThepSanXuong.BuocDuoi:0} theo phương ngang nhà, thép gối Φ{KC.ThepSanXuong.PhiTren:0}a{KC.ThepSanXuong.BuocTren:0} trên dầm phụ vươn 1/4 nhịp mỗi bên, thép phân bố dọc nhà Φ{q.SanPhi:0}a{q.SanBuoc:0}. Dầm phụ và dầm quanh lỗ buồng thang: kỹ sư bổ sung." : "",
                 KC.ThepTietDien.ContainsKey("DCS") && KC.SanVanPhong.Count == 0 ? "" : KC.SanVanPhong.Count == 0 ? "Không có sàn văn phòng."

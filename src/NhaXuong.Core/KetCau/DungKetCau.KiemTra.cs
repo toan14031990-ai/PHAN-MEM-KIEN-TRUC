@@ -83,7 +83,7 @@ namespace NhaXuong.Core.KetCau
                 _m.ThongKeCotThep.Add(new ThanhThep { CauKien = ck, SoHieu = so, Phi = phi, DaiMotThanh = Math.Round(dai / 10) * 10, SoThanhMotCk = n, SoCauKien = sl, HinhDang = hinh });
             }
             double ChieuDaiDai(double b, double h, double c, double phi) => 2 * (b - 2 * c + h - 2 * c) + 2 * Math.Max(75, 10 * phi);
-            int SoDai(double l, BoTriThepTietDien t) => (int)Math.Ceiling(Math.Min(l, 2000) / t.BuocDaiDau) + (int)Math.Ceiling(Math.Max(0, l - 2000) / t.BuocDaiGiua) + 1;
+            int SoDai(double l, BoTriThepTietDien t) => (int)Math.Ceiling(Math.Min(l, 2 * MoHinhKetCau.DaiDayDauCot) / t.BuocDaiDau) + (int)Math.Ceiling(Math.Max(0, l - 2 * MoHinhKetCau.DaiDayDauCot) / t.BuocDaiGiua) + 1;
 
             // Cột BTCT (khung BTCT và văn phòng)
             foreach (var g in _m.Cot.Where(c => c.TietDien.VatLieu == VatLieuKc.Btct).GroupBy(c => c.Ma))
@@ -91,9 +91,9 @@ namespace NhaXuong.Core.KetCau
                 var td = g.First().TietDien; var t = ThepTinh("COT-" + g.Key, KhoaCot(g.First().Cot.Loai), ThepCot(td.B, td.H, q));
                 if (t.DaTinh) t.HamLuong = (2 * t.SoThanhCanhB + 2 * t.SoThanhCanhH - 4) * DienTich(t.PhiCot) / (td.B * td.H);
                 _m.ThepTietDien["COT-" + g.Key] = t;
-                if (_m.NhieuTang && !Thep && g.First().Cot.Loai != LoaiCot.VanPhong)
+                if (g.First().Cot.Loai == LoaiCot.VanPhong ? _m.SanVanPhong.Count > 0 : _m.NhieuTang && !Thep)
                 {
-                    // Khung nhiều tầng đổ toàn khối: thép cột cắt theo từng tầng, nối chồng 30Φ trên mặt sàn.
+                    // Khung đổ toàn khối (nhà nhiều tầng, khối văn phòng): thép cột cắt theo từng tầng, nối chồng 30Φ trên mặt sàn.
                     foreach (var d in _m.DoanCotTheoTang(g.First()))
                     {
                         double lt = d.Dai + 30 * t.PhiCot + (d.Tang == 1 ? 500 : 0);
@@ -154,6 +154,11 @@ namespace NhaXuong.Core.KetCau
                     }
                 }
             }
+            // Cầu thang BTCT: mỗi đợt thang là một cấu kiện
+            _m.ThepThang = ThepThangKc.Lap(_kt, _q);
+            foreach (var th in _m.ThepThang)
+                foreach (var x in th.Thanh()) Them($"Cầu thang {th.Ten}", x.So, x.Phi, x.Dai, x.SoThanh, th.Dot.Count, x.Hinh);
+            _m.LanhTo = LanhToKc.Lap(_kt, _m, _q);
             // Móng: lưới đáy, thép cổ móng
             foreach (var t in _m.LoaiMong)
             {

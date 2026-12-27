@@ -460,7 +460,7 @@ namespace NhaXuong.Core.KetCau
         /// <summary>Đoạn cột theo tầng (mm): tầng 1 từ chân cột đến mặt sàn tầng 2, …, tầng trên cùng đến đỉnh cột.</summary>
         public List<(int Tang, double Z0, double Z1, double Dai)> DoanCotTheoTang(CotKc c)
         {
-            var z = new List<double> { c.ZChan }; z.AddRange(SanXuong.OrderBy(s => s.Tang).Select(s => s.Z).Where(v => v > c.ZChan + 1 && v < c.ZDinh - 1)); z.Add(c.ZDinh);
+            var z = new List<double> { c.ZChan }; z.AddRange((c.Cot.Loai == CauHinh.LoaiCot.VanPhong ? SanVanPhong : SanXuong).OrderBy(s => s.Tang).Select(s => s.Z).Where(v => v > c.ZChan + 1 && v < c.ZDinh - 1)); z.Add(c.ZDinh);
             return z.Zip(z.Skip(1), (a, b) => (a, b)).Select((d, i) => (i + 1, d.a, d.b, d.b - d.a)).ToList();
         }
         /// <summary>Thể tích bê tông (m³): sàn tầng, bản dốc + dầm + cột dốc.</summary>
@@ -480,6 +480,12 @@ namespace NhaXuong.Core.KetCau
             ? $"Tiết diện theo kết quả tính toán ({(VatLieuKhung == VatLieuKc.Thep ? "TCVN 5575:2024" : "TCVN 5574:2018")}){(string.IsNullOrWhiteSpace(DaThietKe!.ThuyetMinh) ? "" : ", xem " + DaThietKe.ThuyetMinh)}. {CanCuTinh}; kỹ sư có chứng chỉ kiểm tra và ký."
             : "Tiết diện là SƠ BỘ (người dùng nhập hoặc kinh nghiệm); chạy thiết kế (nhaxuong hosokc) để thay bằng tiết diện tính toán.";
         public List<ThanhThep> ThongKeCotThep { get; set; } = new();
+        /// <summary>Đoạn đai dày ở mỗi đầu một đoạn cột BTCT, đủ trùm chỗ nối chồng thép dọc.</summary>
+        public const double DaiDayDauCot = 1000;
+        /// <summary>Thép từng kiểu cầu thang BTCT.</summary>
+        public List<ThepThangKc> ThepThang { get; set; } = new();
+        /// <summary>Lanh tô BTCT theo bề dày tường và bề rộng cửa.</summary>
+        public List<LanhToKc> LanhTo { get; set; } = new();
         public List<DongThepHinh> ThongKeThepHinh { get; set; } = new();
         /// <summary>Khung thép, xà gồ, bản thép, bu lông của nóc gió (mỗi nóc mái một nóc gió).</summary>
         public List<NocGioKc> NocGio { get; set; } = new();

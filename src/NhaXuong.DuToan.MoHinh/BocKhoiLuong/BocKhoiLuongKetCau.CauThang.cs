@@ -79,7 +79,7 @@ namespace NhaXuong.DuToan.MoHinh.BocKhoiLuong
                     _b.Them(HangMucKc.Btct, mtVk, "m2", $"{ten} chiếu nghỉ ({So.M(cn.Z)}): {So.D(a / 1e6)} m²", a / 1e6, "CAUTHANG", tt => { tt.DatChu("vk", _c.VanKhuonKhung); tt.DatSo("cao", cao); });
                     vTong += a * d / 1e9;
                 }
-                GhiHamLuong(NhomThep.San, ten, vTong, cao, _c.HamLuongThepCauThang);
+                if (!Kc.ThepThang.Any(x => x.Dot.Contains(t))) GhiHamLuong(NhomThep.San, ten, vTong, cao, _c.HamLuongThepCauThang);
             }
             if (_m.KienTruc.CauThang.Count > 0)
                 _b.ThongBao.Add("Cầu thang: bản thang theo mặt dốc, bậc tam giác, chiếu nghỉ theo mặt bằng; dầm chiếu nghỉ, limông, cột chống chưa tách riêng (SƠ BỘ).");

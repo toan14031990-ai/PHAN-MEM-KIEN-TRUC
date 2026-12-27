@@ -15,6 +15,15 @@ namespace NhaXuong.Structural.Tests
     /// (lời giải tay viết độc lập, không gọi mã C#) và bảng Timoshenko.</summary>
     public class BtctTests
     {
+        /// <summary>Bảng vật liệu rút gọn ở Core (thép thang, lanh tô) phải trùng cấu hình thiết kế BTCT.</summary>
+        [Fact]
+        public void VatLieuBtctCore_TrungCauHinhThietKe()
+        {
+            var c = CauHinhBtct.MacDinh();
+            Assert.All(c.BeTong, k => Assert.Equal((k.Value.Rb, k.Value.Rbt), Core.KetCau.VatLieuBtct.LayBeTong(k.Key)));
+            Assert.All(c.Thep, k => Assert.Equal((k.Value.Rs, k.Value.Rsw), Core.KetCau.VatLieuBtct.LayThep(k.Key)));
+        }
+
         private static string Mau(string ten) => Path.Combine(AppContext.BaseDirectory, "mau", ten + ".json");
 
         [Theory]
