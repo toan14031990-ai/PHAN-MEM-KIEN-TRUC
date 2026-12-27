@@ -227,7 +227,7 @@ namespace NhaXuong.Revit.KeHoach
                     Dau = new Diem3(giua.X, giua.Y, P(ta).Z), Cuoi = new Diem3(giua.X, giua.Y, P(tb).Z), TdDau = tron, TdCuoi = tron,
                 });
             }
-            string ghi = $"Cột biên vát: đoạn vát dựng thành {SoBacCotVat} đoạn tiết diện tăng dần từ chân lên; bản vẽ gia công lấy theo tờ chi tiết cột.";
+            string ghi = $"Cột biên vát: đoạn vát dựng thành {SoBacCotVat} đoạn tiết diện tăng dần từ chân đoạn vát lên; bản vẽ gia công lấy theo tờ chi tiết cột.";
             if (!_k.GhiChu.Contains(ghi)) _k.GhiChu.Add(ghi);
         }
 

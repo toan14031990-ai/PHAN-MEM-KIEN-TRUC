@@ -111,7 +111,7 @@ namespace NhaXuong.Drawing.BanVe.KetCau
         // ─────────── 1. chân cột thép ───────────
         /// <summary>Móng của chính cột biên đang vẽ (cột giữa có thể khác tiết diện nên bản đế, cổ móng khác).</summary>
         /// <summary>Tiết diện cột biên tại chân (cột vát: chân hẹp hơn đầu cột).</summary>
-        private TietDienKc CotChan => KC.CotBienChan ?? KC.CotBien;
+        private TietDienKc CotChan => KC.CotBienTaiMong;
         private LoaiMongKc MongBien => KC.LoaiMong.OrderBy(t => t.ChanCot == null).ThenBy(t => Math.Round(Math.Abs(t.CotBy - CotChan.H) + Math.Abs(t.CotBx - KC.CotBien.B))).ThenByDescending(t => t.NTinhToan).First();
         private ChanCotKc ChanCot => MongBien.ChanCot
             ?? new ChanCotKc { LienKet = KC.ChanCot, BanDeX = KC.CotBien.B + 150, BanDeY = CotChan.H + 200, BanDeDay = 20, SoBuLong = 4, DuongKinh = 24, ChieuDaiNeo = 600 };

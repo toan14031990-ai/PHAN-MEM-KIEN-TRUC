@@ -713,15 +713,22 @@ namespace NhaXuong.Drawing.BanVe
 
         private string LopCot => K.LoaiKhung == LoaiKhung.Btct ? "KT-MC-BTCT" : "KT-KETCAU";
 
-        /// <summary>Cột biên vát nhìn trong mặt phẳng khung: mép ngoài đứng, mép trong xiên từ chân tới dưới nách kèo.</summary>
+        /// <summary>Cột biên vát nhìn trong mặt phẳng khung: mép ngoài đứng, mép trong xiên từ chân (nhà nhiều tầng: từ mặt sàn trên cùng) tới dưới nách kèo.</summary>
         private void VeCotVat(double sa, double sb, CotKc c)
         {
             // Bề rộng cột kiến trúc (sa–sb) có thể khác tiết diện đã tính: giữ mép ngoài và tỷ lệ chân / đầu.
-            double rongChan = (sb - sa) * c.TdChan.H / c.TietDien.H;
-            bool ngoaiB = c.LechChan > 0;
+            double rongChan = (sb - sa) * c.TietDienChan!.H / c.TietDien.H;
+            bool ngoaiB = c.LechVat > 0;
             double ca = ngoaiB ? sb - rongChan : sa, cb = ngoaiB ? sb : sa + rongChan;
-            if (c.ChanCot != null) VeChanCotThep(US(ca), US(cb), c.ChanCot, c.TdChan, false);
-            var ds = new List<Diem> { P(US(ca), 0), P(US(cb), 0), P(US(sb), c.ZHetVat), P(US(sb), Mai.Zt(Kep(sb))), P(US(sa), Mai.Zt(Kep(sa))), P(US(sa), c.ZHetVat) };
+            if (c.ChiVatTangTren)
+            {
+                // Các tầng dưới: cột không đổi tiết diện tới mặt sàn trên cùng.
+                if (c.ChanCot != null) VeChanCotThep(US(sa), US(sb), c.ChanCot, c.TdChan, false);
+                VeCotBeTong(US(sa), US(sb), c.ZBatDauVat, null);
+            }
+            else if (c.ChanCot != null) VeChanCotThep(US(ca), US(cb), c.ChanCot, c.TdChan, false);
+            double z0 = c.ChiVatTangTren ? c.ZBatDauVat : 0;
+            var ds = new List<Diem> { P(US(ca), z0), P(US(cb), z0), P(US(sb), c.ZHetVat), P(US(sb), Mai.Zt(Kep(sb))), P(US(sa), Mai.Zt(Kep(sa))), P(US(sa), c.ZHetVat) };
             DaTuyen(LopCot, ds.ToArray(), true);
         }
 
