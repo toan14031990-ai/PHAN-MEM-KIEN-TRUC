@@ -21,6 +21,11 @@ namespace NhaXuong.Structural.Tests
     {
         private static readonly string TepMau1 = Path.Combine(AppContext.BaseDirectory, "mau", "mau1_thep_1nhip_24x72.json");
 
+        /// <summary>Tờ chi tiết xà gồ vẽ thanh chống xiên đúng khoảng cách mà bài tính khung giả thiết.</summary>
+        [Fact]
+        public void ThanhChongXien_BanVeKhopGiaThietTinh() =>
+            Assert.Equal(CauHinhThietKeThep.MacDinh().ChieuDaiTinhToan.ChongXienMoiNXaGo, NhaXuong.Drawing.BanVe.KetCau.ChiTietXaGoKc.ChongXienMoiNXaGo);
+
         private static CongTrinh Mau1(KieuCotThep kieu)
         {
             var ct = DocGhiMoHinh.DocTep(TepMau1).CongTrinh!;

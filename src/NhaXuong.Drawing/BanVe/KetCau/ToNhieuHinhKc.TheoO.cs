@@ -22,6 +22,8 @@ namespace NhaXuong.Drawing.BanVe.KetCau
         }
         /// <summary>Số mức tỷ lệ của <see cref="HinhTheoO"/> (0 = phóng to nhất).</summary>
         protected virtual int SoMucO => SoMuc;
+        /// <summary>Tờ ít hình: các hình đều ở tỷ lệ to nhất thì chia ô cho cân, không dồn thành một cột.</summary>
+        protected virtual bool OCanDoi => false;
         /// <summary>Tờ đang trình bày theo ô.</summary>
         protected bool _theoO;
 
@@ -39,7 +41,7 @@ namespace NhaXuong.Drawing.BanVe.KetCau
             if (ca && bangs.Count > 0) { var o = HinhCacBang(bangs, vung.Cao - 2 * DemO - 4); muc.Add(Enumerable.Repeat(o, SoMucO).ToArray()); }
             foreach (var h in muc.SelectMany(m => m).Distinct()) if (_themDuoi.TryGetValue(h.Ten, out var them)) h.LeDuoi += them;
             var kt = muc.Select(m => m.Select(h => (h.Rong + 2 * DemO, h.Cao + 2 * DemO)).ToArray()).ToList();
-            var kq = XepO.Chon(kt, Enumerable.Range(0, muc.Count).ToList(), vung);
+            var kq = XepO.Chon(kt, Enumerable.Range(0, muc.Count).ToList(), vung, OCanDoi);
             if (kq == null) return null;
 
             var chon = muc.Select((m, i) => m[kq.Muc[i]]).ToList();

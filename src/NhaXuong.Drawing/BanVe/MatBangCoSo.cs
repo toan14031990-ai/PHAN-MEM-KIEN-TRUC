@@ -538,6 +538,8 @@ namespace NhaXuong.Drawing.BanVe
             public Action<int, int, double, double, double, double>? VeO;
             /// <summary>Chiều cao hàng tối thiểu, mm giấy (bỏ trống: 5,5 cho ghi chú, 7 cho bảng khác).</summary>
             public double? HHang;
+            /// <summary>Chiều cao riêng của hàng tiêu đề, mm giấy (bỏ trống: như hàng khác).</summary>
+            public double? HTieuDe;
         }
 
         protected static string MoTaDanhSach(IReadOnlyList<double> ds)

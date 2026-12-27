@@ -2904,3 +2904,154 @@ thanh chống giữa cột	柱中系杆	Mid-height column strut	기둥 중간 �
 thanh chống giữa cột ống # liên tục dọc nhà, nối vào nút giằng cột cùng cao độ	柱中钢管系杆 # 沿房屋纵向连续，与同标高柱间支撑节点连接	Pipe mid-height strut # continuous along building, connected to column bracing node at the same level	기둥 중간 강관 스트럿 # 종방향 연속, 동일 레벨 기둥 가새 절점에 연결
 bản mã hàn vào bụng cột, có sườn hai bên để giữ cả hai cánh cột	节点板焊于柱腹板，两侧设加劲肋以约束柱两翼缘	Gusset welded to column web, with stiffeners both sides to restrain both column flanges	거싯 플레이트는 기둥 웨브에 용접, 양측 보강재로 기둥 양 플랜지 구속
 giằng cột #, chữ X chia theo cao độ thanh chống giữa cột	柱间支撑 #，X 形按柱中系杆标高分段	Column bracing #, X-panels split at mid-height strut levels	기둥 가새 #, X형은 기둥 중간 스트럿 레벨에서 분할
+# đai # suốt chiều dài	# 箍筋 # 沿全长	# stirrups # over full length	# 스터럽 # 전 길이
+# hoặc loại cùng cường độ	# 或同等强度型号	# or type of equal strength	# 또는 동일 강도 제품
+# lỗ mỗi gối	每支座 # 孔	# holes per support	지점당 구멍 #개
+# lỗ tròn # cho thanh giằng xà gồ	# 个圆孔 #，用于檩条拉条	# round holes # for purlin sag rods	중도리 타이로드용 원형 구멍 #개 #
+# long đen mỗi bu lông	每个螺栓 # 个垫圈	# washers per bolt	볼트당 와셔 #개
+# long đen mỗi thanh	每根 # 个垫圈	# washers per rod	봉당 와셔 #개
+# lớp dưới	# 下部	# bottom	# 하부
+# lớp trên	# 上部	# top	# 상부
+# theo mặt bằng giằng	# 按支撑平面图	# per bracing plan	# 가새 평면도 참조
+# thép dọc cổ móng	# 短柱纵筋	# pedestal vertical bars	# 페데스탈 주근
+# với kèo cao #	# 用于梁高 #	# for rafter depth #	# 래프터 높이 # 기준
+# xác định bằng hàn thử và kiểm tra chất lượng	# 由试焊和质量检验确定	# determined by trial welding and quality testing	#는 시험 용접과 품질 검사로 결정
+bản bụng vát # mép	腹板 # 边坡口	web beveled on # edges	웨브 #면 개선
+bản mã của thanh chống và đệm nửa ống chưa có trong tờ thống kê thép hình	隅撑节点板和半圆管垫未列入型钢统计图	brace gussets and half-pipe washers are not in the steel schedule sheet	가새 거싯과 반원관 와셔는 형강 집계표에 미포함
+bản mã thanh chống xiên	隅撑节点板	flange brace gusset	플랜지 가새 거싯
+bản vẽ có chỗ chưa khớp thì báo thiết kế trước khi thi công	图纸如有不符，施工前通知设计	report any drawing discrepancy to the designer before construction	도면 불일치 시 시공 전 설계자에게 통보
+bản vẽ thanh ngắt đoạn	构件图已断开绘制	members are drawn with break lines	부재는 절단선으로 생략 표시
+bôi mỡ	涂润滑脂	greased	그리스 도포
+bôi mỡ và bọc kín khi đổ bê tông	浇筑混凝土时涂脂并包裹	grease and wrap during concreting	콘크리트 타설 시 그리스 도포 후 밀봉
+bu lông liên kết khung	刚架连接螺栓	frame connection bolts	프레임 접합 볼트
+bu lông xà gồ	檩条螺栓	purlin bolts	중도리 볼트
+bụng kèo (nhìn từ trên)	梁腹板（俯视）	rafter web (top view)	래프터 웨브(상부에서 봄)
+bụng kèo #	梁腹板 #	rafter web #	래프터 웨브 #
+các loại liên kết hàn và chiều cao đường hàn	焊接接头类型及焊缝高度	weld joint types and weld sizes	용접 이음 종류 및 용접 치수
+các loại liên kết hàn và chiều cao đường hàn (tiếp)	焊接接头类型及焊缝高度（续）	weld joint types and weld sizes (continued)	용접 이음 종류 및 용접 치수(계속)
+các mối nối so le nhau	接头相互错开	splices are staggered	이음은 서로 엇갈리게 배치
+cao độ là #	标高单位为 #	levels are in #	레벨 단위는 #
+chi tiết cổ móng	基础短柱详图	pedestal details	페데스탈 상세
+chi tiết xà gồ	檩条详图	purlin details	중도리 상세
+chiều cao đường hàn #	焊缝高度 #	weld size #	용접 치수 #
+chiều cao tam giác cân có đỉnh là mép hàn thiết kế	以设计焊根为顶点的等腰三角形高度	height of the isosceles triangle with apex at the design weld root	설계 용접 루트를 꼭짓점으로 하는 이등변삼각형 높이
+chiều dài theo mặt bằng giằng	长度按支撑平面图	length per bracing plan	길이는 가새 평면도 참조
+chiều dài và khoảng cách lỗ theo số ghi	长度和孔距以标注为准	lengths and hole spacing as dimensioned	길이와 구멍 간격은 표기 치수에 따름
+chữ # vát # mép	# 形 # 边坡口	#-joint beveled on # edges	# 이음 #면 개선
+chung # bu lông #	共用 # 个螺栓 #	sharing # bolts #	볼트 #개 # 공용
+có đường hàn kín	带封底焊	with sealing run	밀봉 용접 있음
+cộng thêm theo bảng trên	按上表另计	add per table above	위 표에 따라 추가
+cứ # xà gồ một thanh	每 # 道檩条一根	one per # purlins	중도리 #개마다 1개
+đai cổ móng # từ mặt đế đến đỉnh cổ	短柱箍筋 # 自基础顶至短柱顶	pedestal ties # from footing top to pedestal top	페데스탈 띠철근 # 기초 상면부터 상단까지
+đặt bu lông neo bằng dưỡng thép góc	锚栓用角钢定位架安装	set anchor bolts with an angle steel template	앵커볼트는 앵글 템플릿으로 설치
+đặt mỗi khung	每榀刚架设置	at every frame	각 프레임마다 설치
+đặt so le góc	弯钩转角错开	hooks staggered at corners	갈고리는 모서리 엇갈림 배치
+đầu đai móc #	箍筋弯钩 #	tie hooks #	띠철근 갈고리 #
+đầu ren mạ kẽm nhúng nóng	螺纹端热浸镀锌	threaded end hot-dip galvanized	나사부 용융아연도금
+đầu xà gồ vượt tim khung #	檩条端部超出刚架轴线 #	purlin ends extend # past frame centerline	중도리 단부는 프레임 중심선에서 # 돌출
+để thép chờ xuyên qua mặt cổ móng	预留钢筋穿过短柱表面	leave starter bars through the pedestal face	페데스탈 면을 관통하는 이음철근 설치
+đệm nửa ống #	半圆管垫 #	half-pipe washer #	반원관 와셔 #
+đệm nửa ống giằng mái	屋面支撑半圆管垫	roof bracing half-pipe washer	지붕 가새 반원관 와셔
+định vị bu lông neo #	锚栓定位 #	anchor bolt setting-out #	앵커볼트 위치 #
+đổ bê tông giằng móng cùng đợt hoặc sau cổ móng	基础梁与短柱同时或之后浇筑	cast tie beams with or after the pedestals	기초보는 페데스탈과 동시 또는 이후 타설
+đoạn kèo cao hơn thì dài theo kèo	梁更高处长度随梁高	longer where the rafter is deeper	래프터가 더 높은 구간은 그에 맞춰 길이 증가
+đối đầu vát # mép	对接 # 边坡口	butt joint beveled on # edges	맞대기 #면 개선
+dùng # đường hàn góc	采用 # 道角焊缝	using # fillet welds	필릿 용접 #개 사용
+dùng đường hàn góc	采用角焊缝	using fillet weld	필릿 용접 사용
+được duyệt mới gia công	批准后方可加工	fabricate only after approval	승인 후 제작
+dưỡng # hàn khung kín	定位架 # 焊成封闭框	template # welded as closed frame	템플릿 # 폐쇄형 틀로 용접
+đường hàn góc không ghi	未注明角焊缝	fillet welds not noted	미표기 필릿 용접
+đường hàn kéo dài liên tục dọc theo đường tiếp giáp giữa hai cấu kiện	焊缝沿两构件接触线连续施焊	welds run continuously along the contact line of the two members	용접은 두 부재 접촉선을 따라 연속 시공
+giằng xà gồ mái	屋面檩条拉条	roof purlin sag rods	지붕 중도리 타이로드
+góc vát ≤ #	坡口角 ≤ #	bevel angle ≤ #	개선각 ≤ #
+hai thanh kề nhau áp hai mặt bản mã	相邻两根贴于节点板两面	adjacent members bear on both faces of the cleat	인접한 두 부재는 클리트 양면에 밀착
+hai thanh kề nhau lồng vào nhau	相邻两根互相嵌套	adjacent members are nested	인접한 두 부재는 겹쳐 끼움
+hàn đối đầu	对接焊	butt weld	맞대기 용접
+hàn đối đầu chữ #	# 形对接焊	#-joint groove weld	# 이음 그루브 용접
+hàn đối đầu vát # mép (cơ khí hoá hoàn toàn)	# 边坡口对接焊（全机械化）	butt weld beveled on # edges (fully mechanized)	#면 개선 맞대기 용접(완전 기계화)
+hàn giữa # cấu kiện hoặc đường hàn # cạnh	# 个构件间焊接或 # 边焊缝	weld between # members or #-edge weld	#개 부재 간 용접 또는 #변 용접
+hàn góc hai bên	双面角焊	double-sided fillet weld	양면 필릿 용접
+hàn góc hai mặt # vào bản chôn sẵn trên dầm mái	双面角焊 # 于屋面梁预埋板	fillet weld both faces # to embedded plate on roof beam	지붕보 매입판에 양면 필릿 용접 #
+hàn góc hai mặt # vào cánh trên kèo	双面角焊 # 于梁上翼缘	fillet weld both faces # to rafter top flange	래프터 상부 플랜지에 양면 필릿 용접 #
+hàn góc một bên	单面角焊	single-sided fillet weld	단면 필릿 용접
+hàn hết chiều dày	全熔透焊	full penetration	완전 용입
+hàn hết chiều dày (xuyên thấu)	全熔透焊（焊透）	full penetration (complete joint)	완전 용입(관통)
+hàn hoàn toàn	全焊	fully welded	전체 용접
+hàn một phần chiều dày	部分熔透焊	partial penetration weld	부분 용입 용접
+khe hở # tuỳ biện pháp hàn	间隙 # 取决于焊接方法	gap # depends on welding method	간격 #는 용접 방법에 따름
+khoan lỗ #	钻孔 #	drill holes #	천공 #
+không cháy chân	无咬边	no undercut	언더컷 없음
+không khoét bằng mỏ cắt	不得气割开孔	no flame-cut holes	가스 절단 천공 금지
+không lẫn xỉ	无夹渣	no slag inclusion	슬래그 혼입 없음
+không nối bản bụng tại vị trí nối bản cánh	腹板接头不得与翼缘接头同一位置	do not splice the web where flanges are spliced	플랜지 이음 위치에서 웨브 이음 금지
+không rỗ khí	无气孔	no porosity	기공 없음
+kích thước ghi trên bản vẽ là mm	图中尺寸单位为 mm	dimensions on drawings are in mm	도면 치수 단위는 mm
+kiểm tra lại bằng cờ lê lực	用扭矩扳手复查	recheck with a torque wrench	토크 렌치로 재확인
+kiểm tra tim và cao độ trước và sau khi đổ bê tông	浇筑前后检查轴线和标高	check centerlines and levels before and after concreting	타설 전후 중심선과 레벨 확인
+lắp ráp và nghiệm thu theo #	组装和验收按 #	assembly and acceptance per #	조립 및 검수는 #에 따름
+liên kết hàn phải nghiệm thu đạt yêu cầu kỹ thuật trước khi sơn chống gỉ	焊接接头须验收合格后方可涂防锈漆	welds must pass inspection before anti-rust painting	용접부는 방청 도장 전 검수 합격 필요
+lỗ # khoan khi lắp	孔 # 安装时钻	hole # drilled on site	구멍 # 설치 시 천공
+lỗ dập trước khi mạ	镀锌前冲孔	holes punched before galvanizing	도금 전 펀칭
+lỗ giằng cách đầu trái	拉条孔距左端	sag rod holes from left end	타이로드 구멍 좌단 거리
+lỗ gối cách đầu trái	支座孔距左端	support holes from left end	지점 구멍 좌단 거리
+lỗ ô van # theo hướng thanh	椭圆孔 # 沿杆方向	slotted hole # along rod direction	장공 # 봉 방향
+lỗ ô van như bụng kèo	椭圆孔同梁腹板	slotted hole as in rafter web	장공은 래프터 웨브와 동일
+loại liên kết	接头类型	joint type	이음 종류
+long đen kẹp hai mặt bụng xà gồ	垫圈夹紧檩条腹板两面	washers clamp both faces of purlin web	와셔는 중도리 웨브 양면에 밀착
+lớp bảo vệ cổ móng #	短柱保护层 #	pedestal cover #	페데스탈 피복 #
+lớp dưới nối gần gối	下部钢筋在支座附近搭接	bottom bars lapped near supports	하부근은 지점 부근에서 이음
+lớp trên nối giữa nhịp	上部钢筋在跨中搭接	top bars lapped at midspan	상부근은 경간 중앙에서 이음
+lực căng	拉力	tension	장력
+lực căng trước (kn)	预拉力 (kN)	pretension (kN)	프리텐션 (kN)
+lực siết bu lông cấp bền #	# 级螺栓拧紧力	tightening of grade # bolts	# 등급 볼트 조임력
+lực từ # đến #	力由 # 传至 #	force from # to #	#에서 #로 전달되는 힘
+mặt cắt cổ móng #	短柱剖面 #	pedestal section #	페데스탈 단면 #
+mặt cắt dọc giằng móng #	基础梁纵剖面 #	tie beam longitudinal section #	기초보 종단면 #
+mặt cắt ngang giằng móng #	基础梁横剖面 #	tie beam cross section #	기초보 횡단면 #
+mặt tiếp xúc bản bích và vùng hàn hiện trường chỉ sơn lót	端板接触面和现场焊接区仅涂底漆	end plate contact faces and site weld zones primer only	엔드플레이트 접촉면과 현장 용접부는 하도만 도장
+minh hoạ	示意图	illustration	그림
+mô men siết (nm)	拧紧扭矩 (Nm)	tightening torque (Nm)	조임 토크 (Nm)
+mọi thay đổi phải được thiết kế và chủ đầu tư đồng ý	任何变更须经设计和业主同意	all changes require designer and owner approval	모든 변경은 설계자와 발주자 동의 필요
+một đầu ren phải	一端右旋螺纹	one end right-hand thread	한쪽 오른나사
+một đầu ren trái	一端左旋螺纹	one end left-hand thread	한쪽 왼나사
+ngấu đều	均匀熔合	evenly fused	균일 용입
+nhà thầu lập bản vẽ chế tạo	承包商编制加工图	contractor prepares shop drawings	시공사가 제작도 작성
+nhịp tim cột (mm)	柱中心跨度 (mm)	span between column centers (mm)	기둥 중심 경간 (mm)
+phần dài hơn cổ móng thì bẻ đứng	超出短柱部分竖向弯折	bend vertically where longer than the pedestal	페데스탈보다 긴 부분은 수직으로 구부림
+quy định chung kết cấu thép	钢结构总说明	general notes for steel structure	철골 구조 일반 사항
+ren (mm)	螺纹 (mm)	thread (mm)	나사 (mm)
+ren hai đầu	两端螺纹	threaded both ends	양단 나사
+ren và bề mặt dưới đai ốc phải sạch	螺纹和螺母下表面须清洁	threads and nut bearing faces must be clean	나사와 너트 접촉면은 청결 유지
+sản xuất thử một cấu kiện mỗi loại trước khi làm hàng loạt	批量生产前每种构件试制一件	make one trial member of each type before mass production	양산 전 종류별 시제품 1개 제작
+siết ít nhất hai vòng	至少分两遍拧紧	tighten in at least two rounds	최소 2회에 걸쳐 조임
+siết máy đập (kn)	冲击扳手拧紧 (kN)	impact wrench tightening (kN)	임팩트 렌치 조임 (kN)
+siết thẳng xà gồ trước khi lợp tôn	铺屋面板前拉直檩条	straighten purlins before sheeting	지붕판 설치 전 중도리를 곧게 조임
+siết từ giữa bản bích ra ngoài	由端板中间向外拧紧	tighten from the end plate center outward	엔드플레이트 중앙에서 바깥으로 조임
+số cái	数量（个）	quantity	개수
+số cột	柱数	number of columns	기둥 수
+số đoạn	段数	number of segments	구간 수
+số thanh	根数	number of members	부재 수
+sơn # lớp chống gỉ và # lớp phủ	涂 # 道防锈漆和 # 道面漆	paint # anti-rust coat and # top coats	방청 도장 #회 및 상도 #회
+tăng đơ thép cho ren #	钢制花篮螺丝，用于螺纹 #	steel turnbuckle for thread #	나사 #용 강재 턴버클
+thanh #	杆 #	rod #	봉 #
+thanh chống #	撑杆 #	brace #	버팀재 #
+thanh chống xiên	隅撑	flange brace	플랜지 가새
+thanh chống xiên giữ cánh dưới kèo khi cánh dưới chịu nén	隅撑在梁下翼缘受压时约束下翼缘	flange braces restrain the rafter bottom flange when in compression	플랜지 가새는 래프터 하부 플랜지 압축 시 이를 구속
+thanh chống xiên ở kèo	梁隅撑	rafter flange brace	래프터 플랜지 가새
+thanh giằng #	拉杆 #	bracing rod #	가새 봉 #
+thanh giằng # và tăng đơ	拉杆 # 及花篮螺丝	bracing rod # and turnbuckle	가새 봉 # 및 턴버클
+thanh giằng xà gồ	檩条拉条	purlin sag rod	중도리 타이로드
+thanh giằng xà gồ #	檩条拉条 #	purlin sag rod #	중도리 타이로드 #
+thanh giằng xà gồ đi từ lỗ trên của xà gồ này sang lỗ dưới của xà gồ kế	檩条拉条由一根檩条上孔穿至相邻檩条下孔	sag rod runs from the upper hole of one purlin to the lower hole of the next	타이로드는 한 중도리 상부 구멍에서 다음 중도리 하부 구멍으로 연결
+theo giả thiết trong thuyết minh tính khung	按刚架计算书假定	as assumed in the frame calculation report	프레임 계산서 가정에 따름
+theo tờ thống kê	见统计图	per schedule sheet	집계표 참조
+thép dọc giằng móng neo vào cổ móng #	基础梁纵筋锚入短柱 #	tie beam bars anchored # into pedestal	기초보 주근은 페데스탈에 # 정착
+thép tròn # mạ kẽm	镀锌圆钢 #	galvanized round bar #	아연도금 원형강 #
+thiết kế theo #	设计按 #	design per #	설계는 #에 따름
+thống kê chi tiết giằng	支撑零件统计表	bracing parts schedule	가새 부품 집계
+thống kê thanh xà gồ	檩条统计表	purlin schedule	중도리 집계
+tránh vị trí mô men lớn	避开弯矩较大处	avoid high-moment locations	모멘트가 큰 위치 회피
+trước khi siết	拧紧前	before tightening	조임 전
+từ mép hàn thiết kế đến bề mặt đường hàn	由设计焊根至焊缝表面	from the design weld root to the weld surface	설계 용접 루트에서 용접 표면까지
+từ mép vát thiết kế đến bề mặt mối hàn	由设计坡口边至焊缝表面	from the design bevel edge to the weld surface	설계 개선 모서리에서 용접 표면까지
+xà gồ tường chữ #	# 形墙檩	#-section wall girts	# 형강 벽 중도리

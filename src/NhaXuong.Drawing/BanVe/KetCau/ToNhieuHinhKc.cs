@@ -369,7 +369,7 @@ namespace NhaXuong.Drawing.BanVe.KetCau
         protected Hinh HinhBang(BangChuanBi b)
         {
             var h = new Hinh { Ten = b.TieuDe, TyLe = 1, LaBang = true, U0 = 0, U1 = b.Rong, V0 = 0, V1 = b.Cao, LeTrai = 0, LePhai = 0, LeDuoi = 0, LeTren = 4 };
-            h.Ve = hh => _g.VeBang(b.TieuDe, hh.X, hh.Y + b.Cao, b.Cot, b.Hang, b.CoHangTieuDe, b.HHang ?? 7, b.VeO);
+            h.Ve = hh => _g.VeBang(b.TieuDe, hh.X, hh.Y + b.Cao, b.Cot, b.Hang, b.CoHangTieuDe, b.HHang ?? 7, b.VeO, b.HTieuDe);
             return h;
         }
 

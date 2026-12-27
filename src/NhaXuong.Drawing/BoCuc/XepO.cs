@@ -25,13 +25,14 @@ namespace NhaXuong.Drawing.BoCuc
 
         /// <param name="kichThuoc">Bề rộng, chiều cao (mm giấy, kể cả chú thích và tên hình) của từng hình ở từng mức tỷ lệ.</param>
         /// <param name="nhom">Các hình cùng số nhóm luôn cùng mức tỷ lệ (vd mọi mặt bằng của một thang).</param>
+        /// <param name="canDoi">Nhiều cách chia cùng điểm (mọi hình đã ở tỷ lệ to nhất) thì lấy cách mà ô ôm hình đều nhất; false: lấy cách gặp trước.</param>
         /// <returns>null nếu không cách chia nào vừa, kể cả ở mức nhỏ nhất.</returns>
-        public static KetQua? Chon(IReadOnlyList<(double W, double H)[]> kichThuoc, IReadOnlyList<int> nhom, Hop vung)
+        public static KetQua? Chon(IReadOnlyList<(double W, double H)[]> kichThuoc, IReadOnlyList<int> nhom, Hop vung, bool canDoi = false)
         {
             int n = kichThuoc.Count;
             if (n == 0 || n > ToiDa) return null;
             var cacNhom = nhom.Distinct().ToList();
-            KetQua? tot = null;
+            KetQua? tot = null; double lech = 0;
             for (int cat = 0; cat < 1 << (n - 1); cat++)
             {
                 var day = new List<List<int>> { new() { 0 } };
@@ -52,8 +53,15 @@ namespace NhaXuong.Drawing.BoCuc
                         muc = thu;
                     }
                     double diem = Enumerable.Range(0, n).Sum(i => kichThuoc[i][muc[i]].W * kichThuoc[i][muc[i]].H) / (vung.Rong * vung.Cao) - 0.06 * muc.Sum();
-                    if (tot != null && diem <= tot.Diem + 1e-9) continue;
-                    tot = Dat(kichThuoc, muc, day, theoHang, vung); tot.Diem = diem;
+                    if (tot != null && (canDoi ? diem < tot.Diem - 1e-9 : diem <= tot.Diem + 1e-9)) continue;
+                    var moi = Dat(kichThuoc, muc, day, theoHang, vung); moi.Diem = diem;
+                    if (canDoi)
+                    {
+                        double l = Enumerable.Range(0, n).Max(i => Math.Max(moi.O[i].Rong / kichThuoc[i][muc[i]].W, moi.O[i].Cao / kichThuoc[i][muc[i]].H));
+                        if (tot != null && diem <= tot.Diem + 1e-9 && l >= lech - 1e-9) continue;
+                        lech = l;
+                    }
+                    tot = moi;
                 }
             }
             return tot;

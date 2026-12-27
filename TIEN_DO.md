@@ -1,5 +1,14 @@
 # TIẾN ĐỘ
 
+## Ba tờ chi tiết kết cấu theo bộ bản vẽ mẫu anh Toản gửi (27/12/2026)
+
+- Tờ `KC-QUY-DINH-THEP` (`QuyDinhThepKc`, khung thép): 12 loại liên kết hàn có hình, bảng lực siết bu lông 8.8, bu lông neo và mặt bằng định vị theo từng kiểu chân cột, vật liệu, quy định gia công lắp dựng.
+- Tờ `KC-CT-XA-GO` (`ChiTietXaGoKc`): từng loại thanh xà gồ mái, xà gồ tường (chiều dài, vị trí lỗ, số thanh), bản mã xà gồ, thanh giằng xà gồ, thanh chống xiên cánh dưới kèo, giằng mái thanh tròn qua bụng kèo với đệm nửa ống, tăng đơ.
+- Tờ `KC-CT-CO-MONG` (`ChiTietCoMongKc`): mặt cắt cổ móng, mặt cắt dọc và ngang giằng móng.
+- Kích thước, thép, bu lông lấy từ mô hình từng nhà; bản mẫu chỉ cho cách thể hiện và các quy định cố định.
+- Thanh chống xiên cách 2 xà gồ là giả thiết có sẵn trong tính khung (`chongXienMoiNXaGo`), trước đây không tờ nào vẽ. Khối lượng ghi trên tờ `KC-CT-XA-GO`, **chưa cộng vào thống kê thép hình và dự toán**.
+- Bản mẫu nối xà gồ bằng 4 bu lông trên bản mã rộng 150; phần mềm giữ 2 bu lông, bản mã rộng 120 như thống kê hiện có.
+
 ## Xà gồ tường theo từng đoạn tường, ba tờ kết cấu còn đè chữ và tràn khung (27/12/2026)
 
 - Xà gồ tường (`DungKetCau.XaGo`) tính theo từng đoạn tường có chiều cao xây khác nhau. Trước đây cả mặt nhà lấy theo đoạn xây cao nhất, nên nhà có văn phòng trong xưởng bị thiếu xà gồ ở phần tường thấp, văn phòng cao hơn đỉnh cột thì xà gồ nằm trên cả mái. Khối lượng xà gồ tường, bu lông của các nhà này tăng theo.
