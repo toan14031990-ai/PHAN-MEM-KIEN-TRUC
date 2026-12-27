@@ -60,11 +60,11 @@ namespace NhaXuong.GiaoDien
         {
             var m = KetQuaKiemTra!.MoHinh!;
             var chuan = ChuanDangChon();
-            return new MayChuVideo(GhiCanh.Ghi(m, chuan, XuatTienDo.Lap(m, TuyChonTienDo(khoiCong, lamChuNhat, chuan)), tc), tepMp4);
+            return new MayChuVideo(GhiCanh.Ghi(m, chuan, XuatTienDo.Lap(m, TuyChonTienDo(khoiCong, lamChuNhat, chuan)), tc), tepMp4, tc.TepNhac);
         }
     }
 
-    /// <summary>Hỏi độ dài, có chữ, có sân vườn không, ngày khởi công.</summary>
+    /// <summary>Hỏi độ dài, có chữ, có sân vườn không, ngày khởi công, nhạc nền.</summary>
     public sealed class HopThoaiVideo : Form
     {
         private static readonly int[] DoDai = { 30, 60, 90, 120 };
@@ -74,9 +74,12 @@ namespace NhaXuong.GiaoDien
         private readonly CheckBox _chu = new() { Text = "Ghi ngày tháng, số ngày còn lại, tên việc lên hình", AutoSize = true, Checked = true };
         private readonly CheckBox _mua = new() { Text = "Có nắng có mưa (minh hoạ, tiến độ không tính ngày mưa)", AutoSize = true, Checked = true };
         private readonly CheckBox _canhQuan = new() { Text = "Có sân, hàng rào, đường trước nhà ở đoạn cuối", AutoSize = true, Checked = true };
-        private readonly CheckBox _lanCan = new() { Text = "Có công trình lân cận tượng trưng xung quanh", AutoSize = true, Checked = true };
+        private readonly CheckBox _lanCan = new() { Text = "Có khu nhà xưởng, đường, xe chạy xung quanh", AutoSize = true, Checked = true };
 
-        public TuyChonVideo TuyChon => new() { ThoiLuong = DoDai[_dai.SelectedIndex], CoChu = _chu.Checked, CoMua = _mua.Checked, CanhQuan = _canhQuan.Checked, LanCan = _lanCan.Checked };
+        private readonly TextBox _nhac = new() { Width = 178, ReadOnly = true, BackColor = Color.White };
+        private string? _tepNhac = NhacNen.Doc();
+
+        public TuyChonVideo TuyChon => new() { TepNhac = _tepNhac, ThoiLuong = DoDai[_dai.SelectedIndex], CoChu = _chu.Checked, CoMua = _mua.Checked, CanhQuan = _canhQuan.Checked, LanCan = _lanCan.Checked };
         public DateTime KhoiCong => _ngay.Value.Date;
         public bool LamChuNhat => _chuNhat.Checked;
 
@@ -91,31 +94,74 @@ namespace NhaXuong.GiaoDien
             ShowInTaskbar = false;
             StartPosition = FormStartPosition.CenterParent;
             AutoScaleMode = AutoScaleMode.Dpi;
-            ClientSize = new Size(430, 348);
+            ClientSize = new Size(430, 382);
             foreach (int g in DoDai) _dai.Items.Add($"{g} giây");
             _dai.SelectedIndex = 1;
             _dai.Location = new Point(150, 20);
             _ngay.Value = XuatTienDo.KhoiCongMacDinh(DateTime.Today);
             _ngay.Location = new Point(150, 54);
-            _chuNhat.Location = new Point(22, 90);
-            _chu.Location = new Point(22, 118);
-            _mua.Location = new Point(22, 146);
-            _canhQuan.Location = new Point(22, 174);
-            _lanCan.Location = new Point(22, 202);
+            _nhac.Location = new Point(150, 88);
+            var chonNhac = new NutBo("Chọn…") { Location = new Point(334, 84), Width = 78 };
+            var boNhac = new NutBo("Bỏ nhạc") { Location = new Point(334, 118), Width = 78 };
+            HienNhac();
+            chonNhac.Click += (_, _) => ChonNhac();
+            boNhac.Click += (_, _) => { _tepNhac = null; HienNhac(); };
+            _chuNhat.Location = new Point(22, 124);
+            _chu.Location = new Point(22, 152);
+            _mua.Location = new Point(22, 180);
+            _canhQuan.Location = new Point(22, 208);
+            _lanCan.Location = new Point(22, 236);
             var ghiChu = new Label
             {
                 Text = "Phần mềm mở một trang Google Chrome để quay. Để trang đó mở tới khi quay xong, trong lúc đó vẫn làm việc khác được.",
-                ForeColor = KieuDang.ChuPhu, Bounds = new Rectangle(22, 234, 390, 44),
+                ForeColor = KieuDang.ChuPhu, Bounds = new Rectangle(22, 268, 390, 44),
             };
-            var quay = new NutBo("Quay video…", true) { DialogResult = DialogResult.OK, Location = new Point(22, 292) };
-            var huy = new NutBo("Huỷ") { DialogResult = DialogResult.Cancel, Location = new Point(150, 292) };
+            var quay = new NutBo("Quay video…", true) { DialogResult = DialogResult.OK, Location = new Point(22, 326) };
+            var huy = new NutBo("Huỷ") { DialogResult = DialogResult.Cancel, Location = new Point(150, 326) };
             Controls.AddRange(new Control[]
             {
                 new Label { Text = "Độ dài", AutoSize = true, Location = new Point(22, 24) }, _dai,
-                new Label { Text = "Ngày khởi công", AutoSize = true, Location = new Point(22, 58) }, _ngay, _chuNhat, _chu, _mua, _canhQuan, _lanCan, ghiChu, quay, huy,
+                new Label { Text = "Ngày khởi công", AutoSize = true, Location = new Point(22, 58) }, _ngay,
+                new Label { Text = "Nhạc nền", AutoSize = true, Location = new Point(22, 92) }, _nhac, chonNhac, boNhac, _chuNhat, _chu, _mua, _canhQuan, _lanCan, ghiChu, quay, huy,
             });
             AcceptButton = quay;
             CancelButton = huy;
+        }
+
+        private void HienNhac() => _nhac.Text = _tepNhac == null ? "Không có nhạc" : Path.GetFileName(_tepNhac);
+
+        private void ChonNhac()
+        {
+            using var d = new OpenFileDialog { Filter = "Tệp nhạc (*.mp3;*.m4a;*.wav;*.aac;*.ogg;*.flac)|*.mp3;*.m4a;*.wav;*.aac;*.ogg;*.flac", Title = "Chọn nhạc nền cho video" };
+            if (_tepNhac != null) { d.InitialDirectory = Path.GetDirectoryName(_tepNhac); d.FileName = Path.GetFileName(_tepNhac); }
+            if (d.ShowDialog(this) != DialogResult.OK) return;
+            _tepNhac = d.FileName;
+            HienNhac();
+        }
+
+        protected override void OnFormClosed(FormClosedEventArgs e)
+        {
+            if (DialogResult == DialogResult.OK) NhacNen.Ghi(_tepNhac);
+            base.OnFormClosed(e);
+        }
+    }
+
+    /// <summary>Nhớ tệp nhạc nền dùng lần trước trên máy này, để lần sau khỏi chọn lại.</summary>
+    internal static class NhacNen
+    {
+        private static readonly string _tep = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "NhaXuong", "nhac_nen_video.txt");
+
+        /// <summary>null khi chưa chọn, đã bỏ nhạc, hoặc tệp không còn ở chỗ cũ.</summary>
+        public static string? Doc()
+        {
+            try { return File.Exists(_tep) && File.ReadAllText(_tep).Trim() is { Length: > 0 } t && File.Exists(t) ? t : null; }
+            catch (Exception e) when (e is IOException or UnauthorizedAccessException) { return null; }
+        }
+
+        public static void Ghi(string? tepNhac)
+        {
+            try { Directory.CreateDirectory(Path.GetDirectoryName(_tep)!); File.WriteAllText(_tep, tepNhac ?? ""); }
+            catch (Exception e) when (e is IOException or UnauthorizedAccessException) { /* không nhớ được thì lần sau chọn lại */ }
         }
     }
 
