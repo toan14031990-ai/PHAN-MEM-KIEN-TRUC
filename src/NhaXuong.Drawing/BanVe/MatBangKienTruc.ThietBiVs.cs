@@ -10,8 +10,51 @@ namespace NhaXuong.Drawing.BanVe
     /// <summary>Thiết bị vệ sinh trên mặt bằng, hình xí bệt, tiểu nam, lavabo lấy từ tệp CAD của người dùng; chậu giặt, phễu thu, cửa buồng compact theo mẫu A01.</summary>
     public sealed partial class MatBangKienTruc
     {
-        private IEnumerable<Hop> HopThietBiVs() => HinhThietBiVs.CacHop(KT, Tang);
-        private void VeThietBiVeSinh() => HinhThietBiVs.Ve(_to, KT, Tang, p => TrongVung(p, 500));
+        private IEnumerable<Hop> HopThietBiVs() => HinhThietBiVs.CacHop(KT, Tang).Concat(KT.BanLeTan.Where(b => b.Tang == Tang).Select(HopBanLeTan));
+        private void VeThietBiVeSinh()
+        {
+            HinhThietBiVs.Ve(_to, KT, Tang, p => TrongVung(p, 500));
+            foreach (var b in KT.BanLeTan.Where(b => b.Tang == Tang && TrongVung(b.Goc))) VeBanLeTan(b);
+        }
+
+        private const double SauGhe = 650;
+
+        /// <summary>Hộp bao bàn lễ tân kể cả ghế nhân viên phía sau.</summary>
+        private static Hop HopBanLeTan(BanLeTanDinhVi b)
+        {
+            var h = b.Huong.DonVi; var u = h.Xoay90 * (b.Dai / 2);
+            var g = new[] { b.Goc + u - h * SauGhe, b.Goc - u - h * SauGhe, b.Goc + u + h * BanLeTanDinhVi.Sau, b.Goc - u + h * BanLeTanDinhVi.Sau };
+            return new Hop(g.Min(p => p.X), g.Min(p => p.Y), g.Max(p => p.X), g.Max(p => p.Y));
+        }
+
+        /// <summary>Bàn lễ tân: mặt bàn làm việc, dải quầy cao phía khách, ghế nhân viên; một block để thay được trong CAD.</summary>
+        private void VeBanLeTan(BanLeTanDinhVi b)
+        {
+            string ten = $"NX_NT_BANLETAN_{b.Dai:0}";
+            const double S = BanLeTanDinhVi.Sau, Q = BanLeTanDinhVi.SauQuayCao;
+            if (!_to.Khoi.ContainsKey(ten))
+            {
+                var k = new KhoiVe { Ten = ten }; double n = b.Dai / 2;
+                void Kin(params (double X, double Y)[] p) => k.ThucThe.Add(new DaTuyen(HinhThietBiVs.LopTb, p.Select(q => new Diem(q.X, q.Y)), true));
+                // Trục Y của block hướng về phía khách.
+                Kin((-n, 0), (n, 0), (n, S), (-n, S));
+                k.ThucThe.Add(new DuongThang(HinhThietBiVs.LopTb, new Diem(-n, S - Q), new Diem(n, S - Q)));
+                int soGhe = b.Dai >= 2400 ? 2 : 1;
+                for (int i = 0; i < soGhe; i++)
+                {
+                    double x = soGhe == 1 ? 0 : (i == 0 ? -1 : 1) * b.Dai / 4;
+                    Kin((x - 240, -100), (x + 240, -100), (x + 240, -540), (x - 240, -540));
+                    Kin((x - 240, -560), (x + 240, -560), (x + 240, -SauGhe + 20), (x - 240, -SauGhe + 20));
+                }
+                _to.Khoi[ten] = k;
+            }
+            var h = b.Huong.DonVi;
+            _to.Them(new ChenKhoi { Lop = HinhThietBiVs.LopTb, TenKhoi = ten, ViTri = D(b.Goc), Goc = Math.Atan2(h.Y, h.X) * 180 / Math.PI - 90 });
+            // Tên nằm lọt trong mặt bàn làm việc.
+            double co = Math.Min(Co(1.8), (S - Q) / _s - 0.8);
+            var c = new Chu { Lop = "KT-PHONG", NoiDung = "BÀN LỄ TÂN", ViTri = D(b.Goc + h * ((S - Q) / 2)), ChieuCao = co * _s, CanLe = CanLe.Giua, Goc = Math.Abs(h.X) > 0.5 ? 90 : 0 };
+            if (DoDacChu.ChieuRong(c.NoiDung, co) * _s < b.Dai - 100) Them(c);
+        }
     }
 
     /// <summary>Vẽ thiết bị vệ sinh (toạ độ mô hình) – dùng chung cho mặt bằng và tờ chi tiết WC.</summary>

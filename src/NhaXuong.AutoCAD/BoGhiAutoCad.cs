@@ -32,7 +32,7 @@ namespace NhaXuong.AutoCAD
         }
 
         /// <summary>Ghi cả bộ hồ sơ vào một tệp DWG nhiều layout. Trả về số layout.</summary>
-        public static int GhiBoHoSo(BoHoSo bo, ChuanBanVe chuan, string duongDan)
+        public static int GhiBoHoSo(BoHoSo bo, ChuanBanVe chuan, string duongDan, bool inDenTrang = false, NhaXuong.TrichChiTiet.SoTrich? so = null)
         {
             using var db = new Database(true, true);
             var cu = HostApplicationServices.WorkingDatabase;
@@ -41,7 +41,9 @@ namespace NhaXuong.AutoCAD
             {
                 HostApplicationServices.WorkingDatabase = db;
                 using var tr = db.TransactionManager.StartTransaction();
-                n = new TrinhPhatVe(new BeMatAutoCad(db, tr, false) { GiuDinhNghiaCoSan = false }).PhatHoSo(bo, chuan);
+                var be = new BeMatAutoCad(db, tr, false) { GiuDinhNghiaCoSan = false, InDenTrang = inDenTrang };
+                n = new TrinhPhatVe(be) { DaPhatHinh = (to, doi) => so?.Ghi(to, doi, be.LayMoc()) }.PhatHoSo(bo, chuan);
+                if (so is { Hinh.Count: > 0 }) KhoSoTrich.Them(db, tr, so);
                 tr.Commit();
             }
             finally { HostApplicationServices.WorkingDatabase = cu; }

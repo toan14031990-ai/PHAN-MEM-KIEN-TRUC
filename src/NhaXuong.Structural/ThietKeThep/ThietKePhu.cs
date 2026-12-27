@@ -22,6 +22,8 @@ namespace NhaXuong.Structural.ThietKeThep
         public double HeSoMax => Muc.Count == 0 ? 0 : Muc.Max(m => m.HeSo);
         public bool Dat => Muc.All(m => m.Dat);
         public string GhiChu { get; set; } = "";
+        /// <summary>Xà gồ mái: khoảng cách đã chọn theo mặt dốc, mm (null: không đổi).</summary>
+        public double? KhoangCach { get; set; }
         public double KgM => Td?.KgM ?? 0;
         /// <summary>Số liệu đầu vào dạng số (để xuất kiểm chứng tính tay).</summary>
         public Dictionary<string, object> ThamSo { get; } = new();
@@ -33,14 +35,23 @@ namespace NhaXuong.Structural.ThietKeThep
         public List<(int CauTruc, KetQuaCauKienPhu Kq)> DamCauTruc { get; } = new();
         public KetQuaCauKienPhu? GiangMai { get; set; }
         public KetQuaCauKienPhu? GiangCot { get; set; }
-        public IEnumerable<KetQuaCauKienPhu> TatCa => new[] { XaGo, GiangMai, GiangCot }.Concat(DamCauTruc.Select(d => d.Kq)).Where(x => x != null)!;
+        /// <summary>Thanh chống dọc nhà ở giữa chiều cao cột (nhà cao).</summary>
+        public KetQuaCauKienPhu? ThanhChongCot { get; set; }
+        /// <summary>Nóc gió: khung, liên kết, xà gồ, ổn định dọc nhà (rỗng khi không có nóc gió).</summary>
+        public List<KetQuaCauKienPhu> NocGio { get; } = new();
+        /// <summary>Tường chắn mái: trụ và chân trụ, xà gồ (rỗng khi không có).</summary>
+        public List<KetQuaCauKienPhu> ChanMai { get; } = new();
+        /// <summary>Cỡ nóc gió, tường chắn mái phải tăng so với mô hình đang tính; null khi không đổi.</summary>
+        public NocGioTuChon? NocGioTang { get; set; }
+        public ChanMaiTuChon? ChanMaiTang { get; set; }
+        public IEnumerable<KetQuaCauKienPhu> TatCa => new[] { XaGo, GiangMai, GiangCot, ThanhChongCot }.Concat(DamCauTruc.Select(d => d.Kq)).Concat(NocGio).Concat(ChanMai).Where(x => x != null)!;
 
         /// <summary>Ghi tiết diện đã chọn vào mục ketCau (và chiều cao dầm cầu trục vào cauTruc[i].damCauTruc để vai cột khớp).</summary>
         public void GhiVaoMoHinh(CongTrinh ct)
         {
             ct.KetCau ??= new KetCauKhaiBao();
             if (XaGo?.Td is TietDienKc x)
-                ct.KetCau.XaGoMai = new XaGoKhaiBao { Loai = x.Dang == DangTietDien.Z ? LoaiXaGo.Z : LoaiXaGo.C, H = x.H, B = x.B, C = x.Tf, T = x.Tw, KhoangCach = ct.KetCau.XaGoMai?.KhoangCach };
+                ct.KetCau.XaGoMai = new XaGoKhaiBao { Loai = x.Dang == DangTietDien.Z ? LoaiXaGo.Z : LoaiXaGo.C, H = x.H, B = x.B, C = x.Tf, T = x.Tw, KhoangCach = XaGo.KhoangCach ?? ct.KetCau.XaGoMai?.KhoangCach };
             if (DamCauTruc.Count > 0)
             {
                 var lon = DamCauTruc.Select(d => d.Kq.Td!).OrderByDescending(t => t.A).First();
@@ -53,6 +64,18 @@ namespace NhaXuong.Structural.ThietKeThep
             }
             if (GiangMai?.Td != null) ct.KetCau.GiangMai = GiangMai.TietDien;
             if (GiangCot?.Td != null) ct.KetCau.GiangCot = GiangCot.TietDien;
+            if (ThanhChongCot?.Td != null) ct.KetCau.ThanhChongCot = ThanhChongCot.TietDien;
+            GhiTuChon(ct);
+        }
+
+        /// <summary>Ghi cỡ nóc gió, tường chắn mái đã tăng vào ketCau.tuChon; trả về true khi có thay đổi. Cỡ cũ của bộ phận không phải tăng thêm được giữ.</summary>
+        internal bool GhiTuChon(CongTrinh ct)
+        {
+            if (NocGioTang == null && ChanMaiTang == null) return false;
+            var t = (ct.KetCau ??= new KetCauKhaiBao()).TuChon ??= new TuChonKhaiBao();
+            if (NocGioTang != null) t.NocGio = NocGioTang;
+            if (ChanMaiTang is { } c) t.ChanMai = new ChanMaiTuChon { Tru = c.Tru ?? t.ChanMai?.Tru, BuocXaGo = c.BuocXaGo ?? t.ChanMai?.BuocXaGo };
+            return true;
         }
     }
 
@@ -68,7 +91,20 @@ namespace NhaXuong.Structural.ThietKeThep
             kq.XaGo = XaGo(m, tai, l, tuChon);
             for (int i = 0; i < tai.CauTruc.Count; i++) kq.DamCauTruc.Add((i, DamCauTruc(m, tai.CauTruc[i], tuChon)));
             (kq.GiangMai, kq.GiangCot) = Giang(m, tai, tuChon);
+            NocGioVaChanMai(kq, m, tai, l, tuChon);
             return kq;
+        }
+
+        /// <summary>Kết cấu thép đặt trên mái: nóc gió, tường chắn mái (nhà khung thép và khung BTCT dùng chung).</summary>
+        internal void NocGioVaChanMai(KetQuaPhu kq, MoHinhDaDung m, KetQuaTaiTrong tai, LapTaiTrong l, bool tuChon)
+        {
+            var ng = new ThietKeNocGio(_c); var cm = new ThietKeChanMai(_c);
+            if (tuChon)
+            {
+                var (a, coNg) = ng.TuChon(m, tai, l); var (b, coCm) = cm.TuChon(m, tai);
+                kq.NocGio.AddRange(a); kq.ChanMai.AddRange(b); kq.NocGioTang = coNg; kq.ChanMaiTang = coCm;
+            }
+            else { kq.NocGio.AddRange(ng.ThietKe(m, tai, l)); kq.ChanMai.AddRange(cm.ThietKe(m, tai)); }
         }
 
         // ───────────────────────── xà gồ ─────────────────────────
@@ -94,7 +130,10 @@ namespace NhaXuong.Structural.ThietKeThep
             return (ix, ix / (h / 2), iy, wy, a);
         }
 
-        private KetQuaCauKienPhu XaGo(MoHinhDaDung m, KetQuaTaiTrong tai, LapTaiTrong l, bool tuChon)
+        /// <summary>Khi tự chọn: mỗi lần giảm khoảng cách xà gồ 0,1 m, không dày hơn 0,6 m.</summary>
+        private const double BuocGiamXaGo = 0.1, KhoangCachXaGoMin = 0.6;
+
+        internal KetQuaCauKienPhu XaGo(MoHinhDaDung m, KetQuaTaiTrong tai, LapTaiTrong l, bool tuChon)
         {
             var kc = m.KetCau; var mai = l.Mai;
             var kq = new KetQuaCauKienPhu { Ten = "Xà gồ mái", SoBo = kc.XaGoMai.Ten };
@@ -113,10 +152,10 @@ namespace NhaXuong.Structural.ThietKeThep
             double w = gio == null ? 0 : gio.WDonVi * Math.Abs(Math.Min(0, ceMin) - Math.Max(0, gio.CiDuong));
             double wGam = gio?.GammaF ?? 1.2;
             double f = _c.ThuVien.XaGo.F, gc = _c.GammaC.XaGo, e = _c.VatLieu.E;
-            kq.SoLieu.Add($"Nhịp xà gồ L = {S(L, "0.###")} m (bước cột lớn nhất, sơ đồ dầm đơn giản); khoảng cách xà gồ a = {S(a, "0.###")} m theo mặt dốc; độ dốc cos α = {S(cosA, "0.####")}");
+            string NhipVaKhoangCach() => $"Nhịp xà gồ L = {S(L, "0.###")} m (bước cột lớn nhất, sơ đồ dầm đơn giản); khoảng cách xà gồ a = {S(a, "0.###")} m theo mặt dốc; độ dốc cos α = {S(cosA, "0.####")}";
             kq.SoLieu.Add($"Thanh chống xà gồ {nChong} hàng → nhịp theo phương yếu ly = L/{nChong + 1} = {S(ly, "0.###")} m");
             kq.SoLieu.Add($"Tĩnh tải lớp mái (không kể xà gồ) g = {S(g, "0.###")} kN/m² mặt dốc, γf trung bình = {S(gGam, "0.###")}; hoạt tải mái p = {S(p, "0.##")} kN/m² mặt bằng, γf = {S(pGam, "0.##")} ({ht.Nguon})");
-            if (gio != null) kq.SoLieu.Add($"Gió bốc mái: w = W3s,10·k·Gf·|ce,min − ci| = {S(gio.WDonVi, "0.###")}·|{S(ceMin, "0.##")} − {S(gio.CiDuong, "0.##")}| = {S(w, "0.###")} kN/m², γf = {S(wGam, "0.##")} (bảng gió mốc 4)");
+            if (gio != null) kq.SoLieu.Add($"Gió bốc mái: w = W3s,10·k·Gf·|ce,min − ci| = {S(gio.WDonVi, "0.###")}·|{S(ceMin, "0.##")} − {S(gio.CiDuong, "0.##")}| = {S(w, "0.###")} kN/m², γf = {S(wGam, "0.##")} (bảng gió)");
             kq.SoLieu.Add($"Vật liệu: {_c.ThuVien.XaGo.Nguon}; γc = {S(gc)}");
 
             List<MucKiemTra> KiemTra(DangTietDien dang, double h, double b, double c, double t, bool nhanh)
@@ -147,14 +186,34 @@ namespace NhaXuong.Structural.ThietKeThep
             var chon = (dang: dangHien, h: hien.H, b: hien.B, c: hien.Tf, t: hien.Tw);
             if (tuChon)
             {
+                bool dat = false;
                 var ung = new List<(DangTietDien, double, double, double, double, double)>();
                 foreach (var k in _c.ThuVien.XaGo.KichThuoc) foreach (var t in _c.ThuVien.XaGo.T)
                     if (k.H / t <= _c.ThuVien.XaGo.HTrenTMax + 1e-9) ung.Add((dangHien, k.H, k.B, k.C, t, DacTrungXaGo(dangHien, k.H, k.B, k.C, t).A));
                 foreach (var u in ung.OrderBy(x => x.Item6))
                 {
-                    if (KiemTra(u.Item1, u.Item2, u.Item3, u.Item4, u.Item5, true).All(x => x.HeSo <= _c.HeSoSuDung.ToiDa)) { chon = (u.Item1, u.Item2, u.Item3, u.Item4, u.Item5); break; }
+                    if (KiemTra(u.Item1, u.Item2, u.Item3, u.Item4, u.Item5, true).All(x => x.HeSo <= _c.HeSoSuDung.ToiDa)) { chon = (u.Item1, u.Item2, u.Item3, u.Item4, u.Item5); dat = true; break; }
+                }
+                // Bước khung lớn, tiết diện nặng nhất vẫn không đủ: giảm dần khoảng cách xà gồ, lấy khoảng cách lớn nhất còn đạt.
+                double a0 = a;
+                while (!dat && a - BuocGiamXaGo >= KhoangCachXaGoMin - 1e-9)
+                {
+                    a -= BuocGiamXaGo;
+                    foreach (var u in ung.OrderBy(x => x.Item6))
+                        if (KiemTra(u.Item1, u.Item2, u.Item3, u.Item4, u.Item5, true).All(x => x.HeSo <= _c.HeSoSuDung.ToiDa)) { chon = (u.Item1, u.Item2, u.Item3, u.Item4, u.Item5); dat = true; break; }
+                }
+                if (!dat && ung.Count > 0)
+                {
+                    var u = ung.OrderBy(x => KiemTra(x.Item1, x.Item2, x.Item3, x.Item4, x.Item5, true).Max(k => k.HeSo)).First();
+                    chon = (u.Item1, u.Item2, u.Item3, u.Item4, u.Item5);
+                }
+                if (a < a0 - 1e-9)
+                {
+                    kq.KhoangCach = Math.Round(a * 1000);
+                    kq.SoLieu.Add($"Khoảng cách xà gồ giảm từ {S(a0, "0.###")} m xuống {S(a, "0.###")} m vì nhịp {S(L, "0.###")} m: ở khoảng cách cũ tiết diện lớn nhất trong thư viện chưa đạt.");
                 }
             }
+            kq.SoLieu.Insert(0, NhipVaKhoangCach());
             kq.Td = TietDienKc.ThepHinhMong(chon.dang, chon.h, chon.b, chon.c, chon.t);
             kq.TietDien = kq.Td.Ten;
             kq.Muc.AddRange(KiemTra(chon.dang, chon.h, chon.b, chon.c, chon.t, false));
@@ -325,6 +384,8 @@ namespace NhaXuong.Structural.ThietKeThep
             double hCot = kc.Cot.Where(c => c.Cot.Loai is Core.CauHinh.LoaiCot.Bien).Select(c => c.ChieuDai).DefaultIfEmpty(6000).Max() / 1000;
             int soTang = kc.GiangCotDs.Count > 0 && hCot > 2 * buoc ? 2 : 1;
             double hO = hCot / soTang;
+            // Có thanh chống giữa cột: chữ X chia theo cao độ thanh chống, lấy ô cao nhất.
+            if (kc.ThanhChongCotDs.Any()) { hO = kc.GiangCotDs.Max(g => Math.Abs(g.Z1 - g.Z0)) / 1000; soTang = Math.Max(1, (int)Math.Round(hCot / hO)); }
             // hàng cột giữa nhận phản lực của hai dàn (Fm/số nhịp), hàng biên một nửa; chia cho các khoang giằng cột của khối + lực hãm dọc cầu trục
             double fCot = fm;
             var nt = m.CongTrinh.KhoiNha.NhieuTang;
@@ -366,9 +427,10 @@ namespace NhaXuong.Structural.ThietKeThep
                 if (tuChon)
                 {
                     var ds = new List<TietDienKc>();
-                    if (soBo.Dang == DangTietDien.Tron) ds.AddRange(_c.ThuVien.GiangTron.Select(TietDienKc.Tron));
-                    else ds.AddRange(_c.ThuVien.GiangGoc.Select(DungKetCau.DocTenTietDien));
-                    foreach (var t in ds.OrderBy(x => x.A))
+                    // Thép tròn lớn nhất vẫn không đủ (nhà cao, nhịp lớn) thì chuyển sang thép góc
+                    if (soBo.Dang == DangTietDien.Tron) ds.AddRange(_c.ThuVien.GiangTron.OrderBy(d => d).Select(TietDienKc.Tron));
+                    ds.AddRange(_c.ThuVien.GiangGoc.Select(DungKetCau.DocTenTietDien).OrderBy(x => x.A));
+                    foreach (var t in ds)
                         if (KiemTra(t).All(x => x.HeSo <= _c.HeSoSuDung.ToiDa)) { chon = t; break; }
                 }
                 kq.Td = chon; kq.TietDien = chon.Ten;

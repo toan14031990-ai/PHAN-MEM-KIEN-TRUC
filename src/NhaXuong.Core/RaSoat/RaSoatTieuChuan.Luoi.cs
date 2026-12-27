@@ -151,6 +151,9 @@ namespace NhaXuong.Core.RaSoat
                         if (kinO[kk] && !da[kk]) { da[kk] = true; st.Push(kk); }
                     }
                 }
+                // Dải một hàng ô ở mép lưới là phần ngoài tim tường bao (chiều nhà không chia hết cho ô lưới), không phải chỗ có người.
+                double mx0 = l.Tam(0, 0).X + 1, my0 = l.Tam(0, 0).Y + 1, mx1 = l.Tam(l.Nx - 1, 0).X - 1, my1 = l.Tam(0, l.Ny - 1).Y - 1;
+                if (x1 < mx0 || y1 < my0 || x0 > mx1 || y0 > my1) continue;
                 double dt = dem * l.O * l.O / 1e6;
                 if (dt >= 4) kin.Add((dt, new Diem2(sx / dem, sy / dem), (x0, y0, x1, y1)));
             }

@@ -384,7 +384,7 @@ namespace NhaXuong.Tests
             Assert.All(ds, to => Assert.DoesNotContain(to.ThucThe, t => t.Lop == "KT-THANGSAT" && t is not ChenKhoi));
             Assert.Contains(mai.ThucThe.OfType<Chu>(), x => x.NoiDung.StartsWith("ỐNG THOÁT NƯỚC MÁI"));
             var maCua = m.KienTruc.Cua.Select(x => x.Ma).ToHashSet();
-            var tieuDe = new[] { "TƯỜNG TÔN", "TƯỜNG XÂY GẠCH, CAO 1500MM" };
+            var tieuDe = new[] { "TƯỜNG PANEL EPS", "TƯỜNG XÂY GẠCH, CAO 1100MM" };
             foreach (var to in ds.Skip(1).Take(4))
             {
                 var chu = to.ThucThe.OfType<Chu>().Select(x => x.NoiDung).ToList();
@@ -461,7 +461,9 @@ namespace NhaXuong.Tests
             var m = DungMau("mau2_thep_2nhip_2x30x120.json");
             var to = new MatCat(m, ChuanBanVe.MacDinh(), null, m.KienTruc.MatCat.FindIndex(k => k.CatNgang)).Tao();
             int Dem(string ten) => to.ThucThe.OfType<ChenKhoi>().Count(k => k.TenKhoi == ten);
-            Assert.Equal(2 * m.LuoiTruc.TrucDocChinh.Count(), Dem("NX_BULONG_NEO_M24"));
+            // Mỗi chân cột hai hàng bu lông neo, móc nằm đúng chiều sâu chôn của mô hình kết cấu
+            Assert.Equal(2 * m.LuoiTruc.TrucDocChinh.Count(), to.ThucThe.OfType<DaTuyen>().Count(d => d.Lop == "KT-KETCAU" && !d.Kin
+                && m.KetCau.Cot.Any(c => c.ChanCot != null && Math.Abs(d.Dinh.Min(p => p.Y) - (m.KetCau.ZMatMong - c.ChanCot.ChieuDaiNeo - c.ChanCot.DuongKinh / 2)) < 1)));
             Assert.Equal(4, Dem("NX_KEO_COT_TREN"));
             Assert.Equal(4, Dem("NX_KEO_COT_DUOI"));
             double bc = m.CongTrinh.KhoiNha.BaoChe?.MepNgoaiDenTruc ?? 0;

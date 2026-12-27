@@ -20,6 +20,9 @@ namespace NhaXuong.Core.KetCau
         public double B { get; set; }
         public double Tw { get; set; }
         public double Tf { get; set; }
+        /// <summary>Bán kính góc lượn bụng – cánh của thép hình cán nóng, mm; 0 với tiết diện tổ hợp hàn.</summary>
+        public double BanKinhLuon { get; set; }
+        public bool CanNong => Dang == DangTietDien.I && BanKinhLuon > 0;
         /// <summary>Môđun đàn hồi, MPa: thép 2,1·10⁵ (TCVN 5575); BTCT theo cấp bê tông (TCVN 5574), mặc định B20 = 27 500.</summary>
         public double E { get; set; } = 210000;
         public double A { get; set; }
@@ -39,6 +42,17 @@ namespace NhaXuong.Core.KetCau
             t.A = 2 * b * tf + hw * tw;
             t.Ix = b * h * h * h / 12 - (b - tw) * hw * hw * hw / 12;
             t.Iy = 2 * tf * b * b * b / 12 + hw * tw * tw * tw / 12;
+            return t;
+        }
+
+        /// <summary>Thép hình H cán nóng: như chữ I, cộng bốn góc lượn bán kính r.</summary>
+        public static TietDienKc HCanNong(double h, double b, double tw, double tf, double r)
+        {
+            var t = ChuI(h, b, tw, tf, $"H{S(h)}x{S(b)}x{S(tw)}x{S(tf)}");
+            // Bốn góc lượn: diện tích (4 − π)r², trọng tâm cách mép cánh / mặt bụng 0,2234r.
+            double a = (4 - Math.PI) * r * r, z = h / 2 - tf - 0.2234 * r, y = tw / 2 + 0.2234 * r;
+            t.BanKinhLuon = r; t.A += a; t.Ix += a * z * z; t.Iy += a * y * y;
+            t.NguonGoc = "thép hình cán nóng";
             return t;
         }
 

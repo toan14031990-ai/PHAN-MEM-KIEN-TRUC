@@ -46,18 +46,28 @@ namespace NhaXuong.Drawing.HoSo
             double C(double mm) => Math.Max(2.5, mm * k);
             string donVi = string.IsNullOrWhiteSpace(_ch.Bia.DonViTuVan) ? _c.KhungTen.CongTy.Ten : _ch.Bia.DonViTuVan;
             double y = H - le.Tren - 30 * k;
-            g.Chu(donVi.ToUpperInvariant(), xm, y, C(7), CanLe.GiuaDuoi, "NX_TIEUDE", VaiTroChu.TieuDe);
+            bool logoNt = _c.KhungTen.CongTy.VeLogoNt && string.IsNullOrWhiteSpace(_ch.Bia.DonViTuVan);
+            if (logoNt)
+            {
+                double hl = 24 * k;
+                g.VeLogoNt("KT-KHUNGTEN", xm - hl * LogoNt.TyLe / 2, y - hl + C(7), hl);
+                y -= hl - C(7) + 5 * k;
+                g.Chu(_c.KhungTen.CongTy.DongDienThoai, xm, y, C(5), CanLe.GiuaTren, "NX_TIEUDE", VaiTroChu.TieuDe);
+                y -= C(5) + 4 * k;
+            }
+            else g.Chu(donVi.ToUpperInvariant(), xm, y, C(7), CanLe.GiuaDuoi, "NX_TIEUDE", VaiTroChu.TieuDe);
             y -= C(7) + 4 * k;
             string dc = string.Join(" – ", new[] { _c.KhungTen.CongTy.DiaChi, _c.KhungTen.CongTy.ChungChi }.Where(s => !string.IsNullOrWhiteSpace(s)));
             if (dc.Length > 0) g.Chu(dc, xm, y, C(3.5), CanLe.GiuaTren, vaiTro: VaiTroChu.TieuDe);
 
             y = H * 0.70;
-            g.Chu(_ch.Bia.TieuDe, xm, y, C(16), CanLe.GiuaDuoi, "NX_TIEUDE", VaiTroChu.TieuDe);
+            double rongBia = 0.8 * W;
+            y -= g.ChuKem(_ch.Bia.TieuDe, xm, y, C(16), CanLe.GiuaDuoi, "NX_TIEUDE", VaiTroChu.TieuDe, rongBia);
             y -= C(16) * 0.6 + 8 * k;
             string gd = (string.IsNullOrWhiteSpace(tt.GiaiDoan) ? _ch.GiaiDoan : tt.GiaiDoan).ToUpperInvariant();
-            g.Chu(gd, xm, y, C(9), CanLe.GiuaTren, "NX_TIEUDE", VaiTroChu.TieuDe);
+            y -= g.ChuKem(gd, xm, y, C(9), CanLe.GiuaTren, "NX_TIEUDE", VaiTroChu.TieuDe, rongBia);
             y -= C(9) + 8 * k;
-            g.Chu(_ch.Bia.DongPhu.ToUpperInvariant(), xm, y, C(7), CanLe.GiuaTren, "NX_TIEUDE", VaiTroChu.TieuDe);
+            g.ChuKem(_ch.Bia.DongPhu.ToUpperInvariant(), xm, y, C(7), CanLe.GiuaTren, "NX_TIEUDE", VaiTroChu.TieuDe, rongBia, 2 * k);
             double wg = DoDacChu.ChieuRong(_ch.Bia.DongPhu.ToUpperInvariant(), C(7), true);
             g.Duong("KT-CHU", xm - wg / 2, y - C(7) - 2 * k, xm + wg / 2, y - C(7) - 2 * k);
 
@@ -77,17 +87,17 @@ namespace NhaXuong.Drawing.HoSo
             y = H * 0.42;
             foreach (var (nhan, gt) in dong)
             {
-                g.Chu(nhan, x0, y, co, CanLe.TraiDuoi, vaiTro: VaiTroChu.TieuDe);
-                g.Chu(gt, x0 + rongNhan, y, co, CanLe.TraiDuoi, "NX_TIEUDE", VaiTroChu.TieuDe);
-                y -= co * 2.2;
+                double them = Math.Max(g.ChuKem(nhan, x0, y, co, CanLe.TraiDuoi, "NX_CHU", VaiTroChu.TieuDe, rongNhan - 3 * k),
+                    g.ChuKem(gt, x0 + rongNhan, y, co, CanLe.TraiDuoi, "NX_TIEUDE", VaiTroChu.TieuDe, W - le.Phai - 20 * k - x0 - rongNhan));
+                y -= co * 2.2 + 0.8 * them;
             }
 
             // Ký duyệt
             double yk = le.Duoi + 60 * k, dx = (W - le.Trai - le.Phai) / 4;
             foreach (var (x, a, b) in new[] { (xm - dx, "CHỦ ĐẦU TƯ", tt.ChuDauTu), (xm + dx, "ĐƠN VỊ TƯ VẤN THIẾT KẾ", donVi) })
             {
-                g.Chu(a, x, yk, C(4.5), CanLe.GiuaDuoi, "NX_TIEUDE", VaiTroChu.TieuDe);
-                g.Chu("(Ký, ghi rõ họ tên, đóng dấu)", x, yk - 3 * k, C(3), CanLe.GiuaTren, vaiTro: VaiTroChu.TieuDe);
+                double them = g.ChuKem(a, x, yk, C(4.5), CanLe.GiuaDuoi, "NX_TIEUDE", VaiTroChu.TieuDe, 1.8 * dx);
+                g.ChuKem("(Ký, ghi rõ họ tên, đóng dấu)", x, yk - 3 * k - them, C(3), CanLe.GiuaTren, "NX_CHU", VaiTroChu.TieuDe, 1.8 * dx);
             }
             string tg = string.IsNullOrWhiteSpace(_ch.Bia.ThoiGian) ? ThangNam(_ngay) : _ch.Bia.ThoiGian;
             g.Chu(tg.ToUpperInvariant(), xm, le.Duoi + 14 * k, C(4.5), CanLe.GiuaDuoi, "NX_TIEUDE", VaiTroChu.TieuDe);
@@ -157,7 +167,9 @@ namespace NhaXuong.Drawing.HoSo
             // 1. Ghi chú chung: các đoạn đánh số.
             double wGc = Math.Min(230, rongToiDa);
             var cotGc = new[] { new CotBang(10, true), new CotBang(wGc - 10) };
-            var hangGc = _ch.GhiChuChung.NoiDung.Select((s, i) => new[] { (i + 1).ToString(CultureInfo.InvariantCulture), s }).ToList();
+            var noiDung = _ch.GhiChuChung.NoiDung.Select(s => XepHoSo.ChenCanCu(_m.CongTrinh.ChuTheoNha(s), _m)).ToList();
+            if (noiDung.Count > 0 && Core.RaSoat.GhiChuPhongChay.Dong(_m.CongTrinh) is { } pccc) noiDung.Insert(noiDung.Count - 1, pccc);
+            var hangGc = noiDung.Select((s, i) => new[] { (i + 1).ToString(CultureInfo.InvariantCulture), s }).ToList();
             if (hangGc.Count > 0)
                 kq.Add(new KhoiGiay { Rong = wGc, Cao = tam.DoCaoBang(cotGc, hangGc, 7), Ve = (g, to, x, y) => g.VeBang("GHI CHÚ CHUNG", x, y - 6, cotGc, hangGc, false, 7) });
 
@@ -221,12 +233,13 @@ namespace NhaXuong.Drawing.HoSo
             if (mai.TamLaySang.Count > 0 && mai.VatLieuTamLaySang != "") ds.Add(new[] { "Tấm lấy sáng", $"{mai.VatLieuTamLaySang}, tỷ lệ {So(mai.TyLeLaySangThucTe, "0.#")}% diện tích mái" });
             if (mai.MangXoi.Count > 0)
             {
-                foreach (var g in mai.MangXoi.GroupBy(x => (x.Rong, x.Sau, x.VatLieu)))
-                    ds.Add(new[] { "Máng xối " + string.Join(", ", g.Select(x => x.Ma).Distinct()), $"{g.Key.VatLieu} {g.Key.Rong:0} × {g.Key.Sau:0} mm" });
+                foreach (var g in mai.MangXoi.GroupBy(x => (x.Rong, x.Sau, x.SauTuong, x.VatLieu)))
+                    ds.Add(new[] { "Máng xối " + string.Join(", ", g.Select(x => x.Ma).Distinct()), $"{g.Key.VatLieu} {g.Key.Rong:0} × {g.Key.Sau:0} mm" + (g.Key.SauTuong > 0 ? $", thành phía tường chắn {g.Key.SauTuong:0} mm" : "") });
+                if (mai.ChanMai is { } cm) ds.Add(new[] { "Tường chắn mái", $"{MatBangKienTruc.TenTam(cm.LoaiTam)} dày {So(cm.DayTam)} mm, đỉnh cao hơn đỉnh cột {cm.Cao:0} mm, trụ thép {cm.Tru.Ten}, đỉnh úp tôn" });
                 var ong = mai.Ong;
                 if (ong.Count > 0) ds.Add(new[] { "Ống thoát nước mưa", string.Join("; ", ong.GroupBy(o => o.DuongKinh).Select(gr => $"{gr.Count()} ống D{gr.Key:0}")) });
             }
-            if (mai.LopNen.Count > 0) ds.Add(new[] { "Nền nhà xưởng", string.Join("; ", mai.LopNen) });
+            if (mai.LopNen.Count > 0) ds.Add(new[] { _m.CongTrinh.ChuTheoNha("Nền nhà xưởng"), string.Join("; ", mai.LopNen) });
             foreach (var g in kt.ThongKeCua.GroupBy(n => n.VatLieu).Where(g => g.Key != ""))
                 ds.Add(new[] { "Cửa " + string.Join(", ", g.Select(n => n.Ma)), g.Key });
             foreach (var g in kt.CauThang.GroupBy(c => c.Ma))

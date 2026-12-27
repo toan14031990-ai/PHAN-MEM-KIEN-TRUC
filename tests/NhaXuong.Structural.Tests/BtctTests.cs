@@ -109,6 +109,74 @@ namespace NhaXuong.Structural.Tests
             Assert.Equal(3, XuatThietKeBtct.TaoBang(kq).Count);
         }
 
+        /// <summary>Nền một lớp, cọc dài: phải ra đúng hệ số A0 = 2,441; B0 = 1,621; C0 = 1,751 của phụ lục A.</summary>
+        [Fact]
+        public void CocChiuNgang_NenMotLop_KhopHeSoPhuLucA()
+        {
+            const double ei = 13800, k = 6000;
+            var lop = new[] { new CocChiuNgang.Lop(100, k, null) };
+            var tuDo = new CocChiuNgang(300, 24, ei, lop, ngam: false);
+            var ngam = new CocChiuNgang(300, 24, ei, lop);
+            double al = System.Math.Pow(k * 0.95 / (3 * ei), 0.2), dv = 1 / (al * al * al * ei);
+            Assert.Equal(al, ngam.Alpha, 9);
+            Assert.InRange(tuDo.Y0 / dv, 2.441 * 0.99, 2.441 * 1.01);
+            Assert.InRange(ngam.Y0 / dv, 0.940 * 0.98, 0.940 * 1.02);   // A0 − B0²/C0
+            Assert.InRange(ngam.MDau * al, 0.926 * 0.98, 0.926 * 1.02); // B0/C0
+            Assert.InRange(tuDo.MDau, 0, 1e-6);
+            Assert.InRange(tuDo.MMax * al, 0.75, 0.79);
+        }
+
+        private static KetQuaMong MongCoc(bool gian, double n, double m, double q, double qx = 0, double mx = 0)
+        {
+            var nen = NenDat.Tinh(NenDatMau.DanhSach().Single(x => x.Ma == "BN-YEN-PHONG").DiaChat)!;
+            var ch = CauHinhBtct.MacDinh();
+            var v = new DauVaoMong { Ma = "M1", CoL = 1.1, CoB = 0.65, D = 1.5, DungCoc = true, KhungThep = true, NenCoc = nen };
+            v.TinhToan.Add(new TaiMong("TH1", n, m, q)); v.TieuChuan.Add(new TaiMong("TC1", n / 2, m / 2, q / 2));
+            if (qx > 0) { v.DocTinhToan.Add(new TaiMong("TH2", n, m, q, qx, mx)); v.DocTieuChuan.Add(new TaiMong("TC2", n / 2, m / 2, q / 2, qx / 2, mx / 2)); }
+            var coc = new CocCh { Tron = true, Canh = 300, ChieuDai = nen.Coc!.ChieuDai, SucChiuTai = nen.Coc.SucChiuTai, SucChiuNho = nen.Coc.SucChiuNho, CapBeTong = ch.Coc.CapBeTong, Thep = ch.Coc.Thep, SoThanh = ch.Coc.SoThanh, Phi = ch.Coc.Phi, KhoangCachMin = ch.Coc.KhoangCachMin, TamCocDenMepDai = ch.Coc.TamCocDenMepDai, HeSoTangN = ch.Coc.HeSoTangN, HDaiMin = ch.Coc.HDaiMin, TyLeSucKhangNho = ch.Coc.TyLeSucKhangNho, ChuyenViNgang = ch.Coc.ChuyenViNgang, GianCoc = gian };
+            return TinhMong.ThietKeMongCoc(v, coc, ch.LayBeTong(ch.VatLieu.CapBeTongMong), ch.LayThep(ch.VatLieu.ThepMong), ch)!;
+        }
+
+        [Fact]
+        public void GianCoc_MoMenLon_ItCocHon_ViTriDungKhoangCach()
+        {
+            var tat = MongCoc(false, -20, 420, 40); var bat = MongCoc(true, -20, 420, 40);
+            Assert.Equal(0.9, tat.KhoangCachCoc, 6);
+            Assert.True(bat.Tm.Dat && bat.SoCoc < tat.SoCoc, $"{tat.SoCoc} -> {bat.SoCoc}");
+            Assert.InRange(bat.KhoangCachCoc, 0.9 + 1e-6, 1.8 + 1e-6);
+            Assert.Equal((bat.CocNL - 1) * bat.KhoangCachCoc, bat.ViTriCoc.Max(p => p.Y) - bat.ViTriCoc.Min(p => p.Y), 6);
+            Assert.Equal((bat.CocNB - 1) * 0.9, bat.ViTriCoc.Max(p => p.X) - bat.ViTriCoc.Min(p => p.X), 6);
+        }
+
+        [Fact]
+        public void LucDocNha_MotHangHaiCoc_ThanhBonCoc()
+        {
+            Assert.Equal(2, MongCoc(false, 60, 5, 2).SoCoc);
+            var k = MongCoc(false, 60, 5, 2, 36, 45); // 36/2 = 18 kN mỗi cọc: mô men uốn vượt mô men nứt 24,5 kNm
+            Assert.Equal(4, k.SoCoc); Assert.True(k.Tm.Dat);
+            // Pmax = (N + Gđ)/n + M·y/Σy² + Mx·x/Σx²
+            double g = 1.1 * CauHinhBtct.MacDinh().Mong.GammaTb * k.L * k.B * 1.5;
+            Assert.Equal((60 + g) / 4 + 5 * 0.45 / 0.81 + 45 * 0.45 / 0.81, k.PCocMax, 6);
+        }
+
+        /// <summary>Nhà một tầng có giằng cột: lực dọc nhà vào đài cột hồi và cột trong khoang giằng, có ghi trong thuyết minh.</summary>
+        [Fact]
+        public void LucDocNha_NhaThepNenYeu_CoTrongThuyetMinh()
+        {
+            string tep = Mau("mau2_thep_2nhip_2x30x120");
+            var ct = DocGhiMoHinh.DocTep(tep).CongTrinh!;
+            ct.KetCau ??= new(); ct.KetCau.DiaChat = NenDatMau.DanhSach().Single(x => x.Ma == "BN-YEN-PHONG").DiaChat; ct.KetCau.Mong = null; ct.KetCau.Coc = null;
+            var kq = new ThietKeBtct(ct, kbTai: KhaiBaoTaiTrong.DocTuMoHinh(tep), kbNl: KhaiBaoNoiLuc.DocTuMoHinh(tep)).Chay();
+            string Chu(string loai) => string.Join("\n", kq.Mong.Single(m => m.Tm.ViTri.StartsWith(loai)).Tm.Dong.Select(d => d.Text));
+            Assert.Contains("gió lên tường hồi", Chu("cột hồi"));
+            Assert.Contains("gió dọc nhà về giằng cột", Chu("cột biên"));
+            Assert.All(kq.Mong, m => Assert.True(m.Tm.Dat, m.Ma));
+        }
+
+        [Theory]
+        [InlineData(1, 1.75)] [InlineData(5, 1.75)] [InlineData(6, 1.65)] [InlineData(12, 1.55)] [InlineData(21, 1.4)]
+        public void GammaKNho_TheoSoCoc(int n, double g) => Assert.Equal(g, NhaXuong.Core.QuyTac.NenDat.GammaKNho(n));
+
         [Fact]
         public void Mau2_KhungThep_ChiThietKeMongCoc_SoCocHopLy()
         {

@@ -62,14 +62,32 @@ namespace NhaXuong.DuToan.MoHinh.Tests
         {
             var m = DungDaThietKe(ten);
             var kl = BocKhoiLuongKetCau.Boc(m, CauHinhDuToanKt.MacDinh());
-            double cotThep = kl.SapXep().Where(d => d.MoTa.Contains("cốt thép")).Sum(d => d.KhoiLuong);
+            double cotThep = kl.SapXep().Where(d => d.MoTa.Contains("cốt thép")).Sum(d => d.DienGiai.Where(x => x.Nguon != "HAMLUONG" && !x.NoiDung.Contains("lồng thép đầu cọc")).Sum(x => x.GiaTri));
             Assert.InRange(cotThep - m.KetCau.ThongKeCotThep.Sum(t => t.TongKg) / 1000, -0.002, 0.002);   // làm tròn 0,1 kg mỗi dòng diễn giải
             // Thép hình: dòng sản xuất (cột, kèo, dầm cầu trục, giằng) + lắp xà gồ + ray, không kể bản mã ước tính.
             double thep = kl.SapXep().Where(d => d.HangMuc is HangMucKc.ThepKhung or HangMucKc.ThepMai && d.DonVi == "tấn"
                                                  && (d.MoTa.StartsWith("Sản xuất") || d.MoTa.StartsWith("Lắp dựng xà gồ") || d.MoTa.StartsWith("Cung cấp, lắp đặt ray")))
-                .Sum(d => d.DienGiai.Where(x => x.Nguon != "lien-ket").Sum(x => x.GiaTri));
+                .Sum(d => d.DienGiai.Where(x => x.Nguon is not ("lien-ket" or "CAUTHANG")).Sum(x => x.GiaTri));
             Assert.InRange(thep - m.KetCau.ThongKeThepHinh.Where(d => !d.CauKien.StartsWith("Bu lông")).Sum(d => d.TongKg) / 1000, -0.002, 0.002);
             Assert.True(m.KetCau.TietDienDaTinh);
+        }
+
+        [Fact]
+        public void KhungBtct3Tang_BocDuDamSanVaCotTungTang()
+        {
+            var ct = NhaXuong.Core.NhapNhanh.DungTuThongSo.Dung(NhaXuong.Core.NhapNhanh.ThuVienMau.MacDinh().Tim("B3T-60x90")!.ThongSo).CongTrinh;
+            var ten = BocKhoiLuongKetCau.Boc(NhaXuong.Core.QuyTac.DungMoHinh.Dung(ct).MoHinh!, CauHinhDuToanKt.MacDinh()).SapXep().Where(d => d.KhoiLuong > 0)
+                .SelectMany(d => d.DienGiai.Select(g => g.NoiDung).Append(d.MoTa)).ToList();
+            for (int tang = 2; tang <= 3; tang++)
+                foreach (var dam in new[] { "dầm chính", "dầm phụ" }) Assert.Contains(ten, t => t.StartsWith($"Dầm sàn tầng {tang} – {dam}"));
+            for (int tang = 1; tang <= 3; tang++) Assert.Contains(ten, t => t.Contains("Cột") && t.Contains($"tầng {tang}"));
+            // Dầm sàn phải ra mã xà dầm (không phải mã sàn); ván khuôn dầm sàn không bị dầm mái cao trên 16 m kéo khỏi mã AF.83311.
+            var goc = Path.Combine(Path.GetTempPath(), "b3t_" + Guid.NewGuid().ToString("N"), "b.xlsx");
+            var dong = XuatDuToanMoHinh.Xuat(NhaXuong.Core.QuyTac.DungMoHinh.Dung(ct).MoHinh!, goc).DuToan.Dong;
+            Directory.Delete(Path.GetDirectoryName(goc)!, true);
+            string[] Ma(string dau) => dong.Where(d => d.KhoiLuong.MoTa.StartsWith(dau) && d.KhoiLuong.DienGiai.Any(g => g.NoiDung.StartsWith("Dầm sàn tầng"))).Select(d => d.Ma?.MaHieu ?? "").ToArray();
+            Assert.Equal(new[] { "AF.32311", "AF.32312" }, Ma("Bê tông").OrderBy(x => x));
+            Assert.Equal(new[] { "AF.83311" }, Ma("Ván khuôn"));
         }
 
         [Fact]
@@ -85,6 +103,42 @@ namespace NhaXuong.DuToan.MoHinh.Tests
             Assert.Equal(goc * 0.08 / 1000, sx.DienGiai.Single(x => x.Nguon == "lien-ket").GiaTri, 4);
             // Bu lông neo = số bộ trên bảng thống kê.
             Assert.Equal(ds.Where(d => d.CauKien.StartsWith("Bu lông")).Sum(d => d.SoLuong), Kl(kl, d => d.MoTa.StartsWith("Lắp đặt bu lông neo")), 6);
+        }
+
+        [Fact]
+        public void CotThepH_DungMaThepHinh_AI11211()
+        {
+            var ct = DocGhiMoHinh.DocTep(Path.Combine(AppContext.BaseDirectory, "mau", "da_thiet_ke", Mau1 + "_KC_A1_DA-THIET-KE.json")).CongTrinh!;
+            string Ma()
+            {
+                var goc = Path.Combine(Path.GetTempPath(), "coth_" + Guid.NewGuid().ToString("N"), "b.xlsx");
+                var dong = XuatDuToanMoHinh.Xuat(DungMoHinh.Dung(ct).MoHinh!, goc).DuToan.Dong;
+                Directory.Delete(Path.GetDirectoryName(goc)!, true);
+                return dong.Single(d => d.KhoiLuong.MoTa.StartsWith("Sản xuất cột")).Ma!.MaHieu;
+            }
+            Assert.Equal("AI.11111", Ma());
+            ct.KhoiNha.KieuCotThep = NhaXuong.Core.MoHinh.KieuCotThep.HCanNong;
+            Assert.Equal("AI.11211", Ma());
+        }
+
+        [Fact]
+        public void CotVat_KhoiLuongCotTheoBeRongTrungBinh_VanMaToHopHan()
+        {
+            (double Tan, string Ma) Cot(NhaXuong.Core.MoHinh.KieuCotThep kieu)
+            {
+                var ct = DocGhiMoHinh.DocTep(Path.Combine(AppContext.BaseDirectory, "mau", Mau1 + ".json")).CongTrinh!;
+                ct.CauTruc.Clear();
+                ct.KhoiNha.KieuCotThep = kieu;
+                ct.KetCau!.CotBien = new NhaXuong.Core.MoHinh.TietDienIKhaiBao { H = 650, B = 300, Tw = 6, Tf = 12 };
+                if (kieu == NhaXuong.Core.MoHinh.KieuCotThep.Vat) ct.KetCau.CotBienHChan = 300;
+                var goc = Path.Combine(Path.GetTempPath(), "cotv_" + Guid.NewGuid().ToString("N"), "b.xlsx");
+                var dong = XuatDuToanMoHinh.Xuat(DungMoHinh.Dung(ct).MoHinh!, goc).DuToan.Dong.Single(d => d.KhoiLuong.MoTa.StartsWith("Sản xuất cột"));
+                Directory.Delete(Path.GetDirectoryName(goc)!, true);
+                return (dong.KhoiLuong.KhoiLuong, dong.Ma!.MaHieu);
+            }
+            var vat = Cot(NhaXuong.Core.MoHinh.KieuCotThep.Vat); var deu = Cot(NhaXuong.Core.MoHinh.KieuCotThep.ToHop);
+            Assert.Equal("AI.11111", vat.Ma);
+            Assert.InRange(vat.Tan / deu.Tan, 0.85, 0.98);
         }
 
         // ───────────── kiểm tay vài dòng ─────────────
@@ -149,7 +203,7 @@ namespace NhaXuong.DuToan.MoHinh.Tests
             Assert.Equal(mCoc, Kl(kl, d => d.MoTa.StartsWith("Ép trước cọc")), 3);
             var kq = LapToanBo(Mau2);
             var ep = kq.Dong.First(d => d.KhoiLuong.MoTa.StartsWith("Ép trước cọc"));
-            Assert.Equal("AC.26222", ep.Ma!.MaHieu);
+            Assert.Equal("AC.26321", ep.Ma!.MaHieu);
             Assert.Equal("100m", ep.DonVi);
         }
 

@@ -32,6 +32,11 @@ namespace NhaXuong.Drawing.BoGhi
 
         public void BatDau(ChuanBanVe chuan, double ltScale) => _tl = BoGhiDxf.TaiLieuDxf.KhoiTao(chuan, _phienBan, ltScale);
 
+        /// <summary>true: layout dùng monochrome.ctb (in đen trắng); false: bảng nét in màu của phần mềm.</summary>
+        public bool InDenTrang { get; set; }
+        private double _tyLeNet = 1;
+        public void TyLeNet(double tyLe) => _tyLeNet = tyLe / _tl.Doc.DrawingVariables.LtScale;
+
         public string KieuKichThuoc(int tyLe, double? coChu = null)
         {
             var d = _tl.KieuKichThuoc(tyLe, coChu);
@@ -68,7 +73,7 @@ namespace NhaXuong.Drawing.BoGhi
             lay.PlotSettings.PlotterName = "DWG To PDF.pc3";
             lay.PlotSettings.PlotType = PlotType.LayoutInformation;
             lay.PlotSettings.PaperMargin = new PaperMargin(0, 0, 0, 0);
-            lay.PlotSettings.CurrentStyleSheet = "monochrome.ctb";
+            lay.PlotSettings.CurrentStyleSheet = BangNetIn.Ten(InDenTrang);
             _tl.Doc.Layouts.Add(lay);
             _layout = ten;
         }
@@ -91,6 +96,7 @@ namespace NhaXuong.Drawing.BoGhi
 
         private void Them(EntityObject e)
         {
+            e.LinetypeScale = _tyLeNet;
             if (_khoiDangVe != null) { _khoiDangVe.Entities.Add(e); return; }
             _tl.Doc.Entities.ActiveLayout = _layout;
             _tl.Doc.Entities.Add(e);
@@ -119,6 +125,12 @@ namespace NhaXuong.Drawing.BoGhi
 
         public void To(string lop, IReadOnlyList<Diem> bien, MauToMau mau, double tyLeMau)
             => Them(BoGhiDxf.TaoHatch(new ToMau(lop, bien, mau) { TyLeMau = tyLeMau }, Lop(lop), V));
+
+        public void ToMauRieng(string lop, IReadOnlyList<Diem> bien, (byte R, byte G, byte B) mau)
+        {
+            if (!InDenTrang) Them(BoGhiDxf.TaoHatch(new ToMau(lop, bien, MauToMau.Dac) { MauRieng = mau }, Lop(lop), V));
+            else if (!MauMatNgoai.LaLopNen(lop)) To(lop, bien, MauToMau.Dac, 1);
+        }
 
         public void Chen(string lop, string tenKhoi, Diem viTri, double goc, double tyLeX, double tyLeY)
         {

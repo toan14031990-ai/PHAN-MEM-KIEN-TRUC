@@ -143,11 +143,22 @@ namespace NhaXuong.Structural.Btct
     }
     public sealed class CocCh
     {
+        /// <summary>Cọc tròn ly tâm PHC đường kính Canh; ngược lại cọc vuông BTCT cạnh Canh.</summary>
+        [System.Text.Json.Serialization.JsonIgnore]
+        public bool Tron { get; set; }
+        /// <summary>Cho giãn khoảng cách cọc theo phương mô men (ketCau.gianCoc).</summary>
+        [System.Text.Json.Serialization.JsonIgnore]
+        public bool GianCoc { get; set; }
         public double Canh { get; set; } = 300; public double ChieuDai { get; set; } = 12000; public double SucChiuTai { get; set; } = 400;
         public string CapBeTong { get; set; } = "B25"; public string Thep { get; set; } = "CB400-V"; public int SoThanh { get; set; } = 4; public double Phi { get; set; } = 16;
         public double KhoangCachMin { get; set; } = 3; public double TamCocDenMepDai { get; set; } = 1.0; public double HeSoTangN { get; set; } = 1.2; public double HDaiMin { get; set; } = 500;
-        /// <summary>Sức kháng nhổ thiết kế của một cọc Rt,d = tỷ lệ × Rc,d (phần ma sát thân cọc); 0 = không cho cọc chịu nhổ.</summary>
+        /// <summary>Sức kháng nhổ thiết kế của một cọc Rt,d = tỷ lệ × Rc,d, dùng khi chưa có địa chất để tính theo ma sát thân cọc; 0 = không cho cọc chịu nhổ.</summary>
         public double TyLeSucKhangNho { get; set; } = 0.3;
+        /// <summary>Chuyển vị ngang cho phép của đầu cọc, mm (thông lệ thiết kế, tiêu chuẩn để theo yêu cầu công trình).</summary>
+        public double ChuyenViNgang { get; set; } = 10;
+        /// <summary>Sức chịu nhổ tiêu chuẩn tính theo ma sát thân cọc, kN; null: dùng <see cref="TyLeSucKhangNho"/>.</summary>
+        [System.Text.Json.Serialization.JsonIgnore]
+        public double? SucChiuNho { get; set; }
         public string Nguon { get; set; } = "";
     }
 

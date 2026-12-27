@@ -5,6 +5,7 @@ using System.Linq;
 using NhaXuong.Core.QuyTac;
 using NhaXuong.Core.RaSoat;
 using NhaXuong.Drawing.BoCuc;
+using NhaXuong.Drawing.CauHinh;
 using NhaXuong.Drawing.TrungGian;
 
 namespace NhaXuong.Drawing.BanVe
@@ -37,6 +38,18 @@ namespace NhaXuong.Drawing.BanVe
             }
             if (KT.VanPhong is var (x0, y0, x1, y1)) Vung("vanPhong", x0, y0, x1, y1);
             foreach (var p in KT.Phong.Where(p => p.LaWc && p.Tang == Tang && TrongVung(p.Tam))) Vung("wc", p.X0, p.Y0, p.X1, p.Y1);
+        }
+
+        /// <summary>Nền màu nhạt theo loại phòng, vẽ trước mọi nét.</summary>
+        private void VeMauPhong()
+        {
+            void To(double x0, double y0, double x1, double y1, (byte, byte, byte) mau) => ToBien(new[] { new Diem(x0, y0), new Diem(x1, y0), new Diem(x1, y1), new Diem(x0, y1) }, mau);
+            void ToBien(IEnumerable<Diem> bien, (byte, byte, byte) mau) => _to.Them(new ToMau(MauMatNgoai.LopPhong, bien, MauToMau.Dac) { MauRieng = mau });
+            // Nền xưởng để trống: mảng quá rộng, trên nền đen của AutoCAD sẽ chói và chìm chữ.
+            if (!LaVp && Tang == 1) foreach (var r in KT.Nen.Ram) ToBien(r.Bien.Select(D), MauMatNgoai.NenRam);
+            foreach (var p in KT.Phong.Where(p => p.Tang == Tang && TrongVung(p.Tam))) To(p.X0, p.Y0, p.X1, p.Y1, MauMatNgoai.Phong(p.Ten, p.LaWc, p.LaHanhLang));
+            foreach (var t in KT.CauThang.Where(t => TrongVung(TamThang(t)) && NT?.Buong.Any(b => b.Ma == t.Ma) != true && Tang >= t.TangChan && Tang <= t.TangDinh)) To(t.HopBao.X0, t.HopBao.Y0, t.HopBao.X1, t.HopBao.Y1, MauMatNgoai.NenThang);
+            if (!LaVp && NT != null) foreach (var b in NT.Buong) To(b.X0, b.Y0, b.X1, b.Y1, MauMatNgoai.NenThang);
         }
 
         /// <summary>Ram theo mẫu: khung ram, hai nét khuất từ hai góc ngoài chụm về giữa cửa, mũi tên rỗng lối xe hàng (lớp AA-ELEV-PCN7) chỉ vào nhà.</summary>
@@ -106,7 +119,7 @@ namespace NhaXuong.Drawing.BanVe
             var rs = _m.CongTrinh.RaSoat; var md = QuyTacRaSoat.MacDinh().MacDinhCongTrinh;
             string hang = _m.CongTrinh.KhoiNha.NhieuTang?.LoiLenCao?.HangNguyHiemChay ?? rs?.HangNguyHiemChayNo ?? md.HangNguyHiemChayNo;
             string bac = rs?.BacChiuLua ?? (K.LoaiKhung == Core.MoHinh.LoaiKhung.Btct ? md.BacChiuLuaBtct : md.BacChiuLuaThep);
-            var dong = new[] { $"TẦNG {Tang}", "XƯỞNG SẢN XUẤT", $"S= {(dt / 1e6).ToString("0", CultureInfo.InvariantCulture)}M2", $"DỰ KIẾN HẠNG {hang} ( BẬC CHỊU LỬA BẬC {bac})" };
+            var dong = new[] { $"TẦNG {Tang}", _m.CongTrinh.ChuTheoNha("XƯỞNG SẢN XUẤT"), $"S= {(dt / 1e6).ToString("0", CultureInfo.InvariantCulture)}M2", $"DỰ KIẾN HẠNG {hang} ( BẬC CHỊU LỬA BẬC {bac})" };
             double co = _c.MatBang.CoChuPhu, hDong = 1.9 * co * _s;
             double rong = dong.Max(d => DoDacChu.ChieuRong(d, co)) * _s, caoNhom = (dong.Length + 2.1) * hDong;
 

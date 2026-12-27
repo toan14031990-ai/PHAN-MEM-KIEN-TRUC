@@ -29,12 +29,12 @@ namespace NhaXuong.Cli
   nhaxuong dutoan <tệp.json> --phan kientruc|ketcau --xuat <tên.xlsx> [tuỳ chọn]   Chỉ một phần (mốc 5: kiến trúc)
       Bóc khối lượng từ mô hình, gán mã định mức (bảng tra mốc 3), điền đơn giá (công bố giá mốc 2),
       tính VL/NC/M, chi phí chung, thu nhập chịu thuế tính trước, GTGT, nhà tạm. Ghi:
-        <tên>.xlsx           Tổng hợp kinh phí (theo phần) + Dự toán chi tiết (có diễn giải) + Đơn giá chi tiết + Phân tích vật tư
+        <tên>.xlsx           Tổng hợp kinh phí (theo phần) + Dự toán chi tiết + Diễn giải khối lượng + Đơn giá chi tiết + Phân tích vật tư
                              + Tổng hợp vật tư + Bù giá
         <tên>_nhap_G8.xlsx   Bảng khối lượng (mã hiệu, đơn vị, khối lượng) để nhập vào G8
         <tên>_can_chon.csv   Dòng CẦN CHỌN / THIẾU MÃ: điền cột chon_ma rồi chạy 'nhaxuong dinhmuc chon'
         <tên>_bao_cao.txt    Tóm tắt, dòng thiếu mã/giá, giả định
-  nhaxuong dutoan --xuat-cau-hinh <thư mục>   Xuất du_toan_kien_truc.json và don_gia_nhan_cong_may.csv để sửa
+  nhaxuong dutoan --xuat-cau-hinh <thư mục>   Xuất du_toan_kien_truc.json, don_gia_nhan_cong_may.csv và gia_vat_lieu_mau.csv để sửa
 
 Tuỳ chọn:
   --bang-gia <tệp.csv>       Bảng giá chung (mặc định du_lieu/gia/bang_gia_chung.csv)
@@ -42,6 +42,7 @@ Tuỳ chọn:
   --ky-goc <kỳ>              Lập đơn giá theo giá kỳ gốc (ví dụ 2026-07) và bù chênh lệch vật liệu đến kỳ mới nhất (sheet Bu gia)
   --bang-gia-goc <tệp.csv>   Bảng giá chứa kỳ gốc (mặc định: cùng --bang-gia)
   --gia-bo-sung <tệp.csv>    Báo giá bổ sung (ma, ten, don_vi, gia, nguon) cho vật tư công bố giá không có
+  --khong-gia-mau            Không lấp vật tư thiếu giá bằng GIÁ MẪU nhúng sẵn (mặc định có lấp, ghi rõ GIÁ MẪU, ô tô vàng)
   --don-gia-nc-may <tệp.csv> Đơn giá nhân công / ca máy (mặc định bảng GIẢ LẬP nhúng sẵn)
   --cau-hinh <tệp.json>      Cấu hình bóc khối lượng và tỷ lệ chi phí (mặc định du_toan_kien_truc.json nhúng sẵn)
   --bang-tra <thư mục>  --du-lieu <thư mục>   Như lệnh dinhmuc (bảng tra đã sửa, từ điển lựa chọn mã)
@@ -56,6 +57,7 @@ Tuỳ chọn:
             {
                 var a = args[i];
                 if (a is "--toanbo" or "--toan-bo") { tc["phan"] = "toanbo"; continue; }
+                if (a is "--khong-gia-mau") { tc["khong-gia-mau"] = "1"; continue; }
                 if (a is "--phan" or "--ky-goc" or "--bang-gia-goc" or "--xuat" or "--bang-gia" or "--tinh" or "--khu-vuc" or "--gia-bo-sung" or "--don-gia-nc-may" or "--cau-hinh"
                     or "--bang-tra" or "--du-lieu" or "--quy-tac" or "--quy-tac-kien-truc" or "--xuat-cau-hinh" or "--danh-muc")
                 {
@@ -70,7 +72,8 @@ Tuỳ chọn:
                 Directory.CreateDirectory(xch);
                 File.WriteAllText(Path.Combine(xch, CauHinhDuToanKt.TenTep), CauHinhDuToanKt.DocTaiNguyen(CauHinhDuToanKt.TenTep), new UTF8Encoding(false));
                 File.WriteAllText(Path.Combine(xch, CauHinhDuToanKt.TenTepNcMay), CauHinhDuToanKt.DocTaiNguyen(CauHinhDuToanKt.TenTepNcMay), new UTF8Encoding(true));
-                Console.WriteLine($"=> Đã xuất {CauHinhDuToanKt.TenTep}, {CauHinhDuToanKt.TenTepNcMay} vào {xch}.");
+                File.WriteAllText(Path.Combine(xch, CauHinhDuToanKt.TenTepGiaMau), CauHinhDuToanKt.DocTaiNguyen(CauHinhDuToanKt.TenTepGiaMau), new UTF8Encoding(true));
+                Console.WriteLine($"=> Đã xuất {CauHinhDuToanKt.TenTep}, {CauHinhDuToanKt.TenTepNcMay}, {CauHinhDuToanKt.TenTepGiaMau} vào {xch} (giá mẫu sửa xong dùng lại với --gia-bo-sung).");
                 return 0;
             }
             if (viTri.Count != 1) throw new ArgumentException("Cách dùng: nhaxuong dutoan <tệp.json> --toanbo --xuat <tên.xlsx>  (hoặc --phan kientruc|ketcau)");
@@ -92,70 +95,28 @@ Tuỳ chọn:
             if (!dung.ThanhCong) { Console.WriteLine("=> Dữ liệu nhập có lỗi, không lập dự toán."); return 2; }
             var m = dung.MoHinh!;
 
-            // 2. Bảng tra, giá, cấu hình.
-            var duLieu = tc.TryGetValue("du-lieu", out var dl) && dl != null ? dl : Path.Combine("du_lieu", "dinh_muc");
-            var thuMucBt = tc.TryGetValue("bang-tra", out var bt) && bt != null ? bt : Path.Combine(duLieu, "bang_tra");
-            var bang = Directory.Exists(thuMucBt) ? BangTraDinhMuc.DocThuMuc(thuMucBt)
-                : tc.ContainsKey("bang-tra") ? throw new ArgumentException($"Không có thư mục bảng tra '{thuMucBt}'.") : BangTraDinhMuc.MacDinh();
-            var gan = new GanMaDinhMuc(bang, GanMaDinhMuc.DocTuDien(duLieu));
+            // 2. Bóc khối lượng, lập dự toán, xuất (dùng chung với nút "Xuất khối lượng" của hộp thoại).
             var bg = tc.TryGetValue("bang-gia", out var g) && g != null ? g : Path.Combine("du_lieu", "gia", KhoGia.TenBangChung);
-            tc.TryGetValue("tinh", out var tinh);
-            tc.TryGetValue("khu-vuc", out var kv);
-            BangGiaVatTu gia;
-            if (File.Exists(bg)) gia = BangGiaVatTu.Doc(bg, tinh, kv);
-            else if (tc.ContainsKey("bang-gia")) throw new ArgumentException($"Không tìm thấy bảng giá '{bg}'.");
-            else { gia = BangGiaVatTu.Rong(); Console.WriteLine($"[CẢNH BÁO] Chưa có bảng giá {bg}: mọi vật tư sẽ THIẾU GIÁ. Nhập công bố giá bằng 'nhaxuong gia nhap' hoặc dùng --bang-gia."); }
-            // Bù giá: đơn giá theo kỳ gốc, bảng giá hiện hành để tính chênh lệch.
-            BangGiaVatTu? giaHienHanh = null;
-            tc.TryGetValue("ky-goc", out var kyGoc);
-            if (kyGoc != null)
+            if (tc.ContainsKey("bang-gia") && !File.Exists(bg)) throw new ArgumentException($"Không tìm thấy bảng giá '{bg}'.");
+            bool giaMau = !tc.ContainsKey("khong-gia-mau");
+            if (!File.Exists(bg)) Console.WriteLine($"[CẢNH BÁO] Chưa có bảng giá {bg}: " + (giaMau
+                ? "vật liệu lấy GIÁ MẪU nhúng sẵn (không phải công bố giá). Nhập công bố giá bằng 'nhaxuong gia nhap' hoặc dùng --bang-gia."
+                : "mọi vật tư sẽ THIẾU GIÁ. Nhập công bố giá bằng 'nhaxuong gia nhap' hoặc dùng --bang-gia."));
+            string? Lay(string k) => tc.TryGetValue(k, out var v) ? v : null;
+            var tcx = new TuyChonXuatDuToan
             {
-                var bgGoc = tc.TryGetValue("bang-gia-goc", out var bgg) && bgg != null ? bgg : bg;
-                if (!File.Exists(bgGoc)) throw new ArgumentException($"Không tìm thấy bảng giá kỳ gốc '{bgGoc}'.");
-                var giaGoc = BangGiaVatTu.Doc(bgGoc, tinh, kv, kyGoc);
-                if (giaGoc.Gia.Count == 0) throw new ArgumentException($"Bảng giá '{bgGoc}' không có dòng nào của kỳ '{kyGoc}'.");
-                giaHienHanh = gia;
-                gia = giaGoc;
-            }
-            var boSung = new List<string>();
-            if (tc.TryGetValue("gia-bo-sung", out var gbs) && gbs != null)
-            {
-                if (!File.Exists(gbs)) throw new ArgumentException($"Không tìm thấy báo giá bổ sung '{gbs}'.");
-                boSung = BaoGiaBoSung.Gop(gia, gbs);
-                if (giaHienHanh != null) BaoGiaBoSung.Gop(giaHienHanh, gbs);
-            }
-            var ncMay = tc.TryGetValue("don-gia-nc-may", out var nm) && nm != null ? DonGiaNcMay.DocTep(nm) : DonGiaNcMay.MacDinh();
-            var ch = tc.TryGetValue("cau-hinh", out var chp) && chp != null ? CauHinhDuToanKt.DocTep(chp) : CauHinhDuToanKt.MacDinh();
-
-            // 3. Bóc khối lượng, lập dự toán, xuất.
-            bool toanBo = phan == "toanbo";
-            BangKhoiLuong kl;
-            if (phan == "kientruc") kl = BocKhoiLuongKienTruc.Boc(m, ch);
-            else
-            {
-                if (m.KetCau.DaThietKe == null)
-                    Console.WriteLine("[CẢNH BÁO] Mô hình chưa có ketCau.daThietKe: khối lượng kết cấu theo tiết diện SƠ BỘ. Chạy 'nhaxuong hosokc' rồi lập dự toán từ tệp _DA-THIET-KE.json.");
-                kl = BocKhoiLuongKetCau.Boc(m, ch);
-                if (toanBo) { kl.Gop(BocKhoiLuongKienTruc.Boc(m, ch)); kl.ThuTu = PhanDuToan.ThuTuHangMuc; }
-                kl.GanPhan();
-            }
-            var kq = LapDuToanKienTruc.Lap(kl, gan, gia, ncMay, ch, giaHienHanh, kyGoc ?? "", toanBo || phan == "ketcau");
-            if (phan == "ketcau") { kq.TenPhan = PhanDuToan.KetCau; kq.ThongBao.Add("Chỉ lập phần kết cấu (--phan ketcau)."); }
-            var tt = m.CongTrinh.ThongTin;
-            kq.TenCongTrinh = tt.Ten; kq.HangMuc = tt.HangMuc; kq.ChuDauTu = tt.ChuDauTu; kq.DiaDiem = tt.DiaDiem.Ten;
-            kq.BoSungGia.AddRange(boSung);
-
-            var thuMuc = Path.GetDirectoryName(Path.GetFullPath(xuat))!;
-            Directory.CreateDirectory(thuMuc);
-            var goc = Path.Combine(thuMuc, Path.GetFileNameWithoutExtension(xuat));
-            var tepXlsx = goc + ".xlsx";
-            XuatExcelG8.Xuat(kq, tepXlsx);
-            XuatNhapG8.Xuat(kq, goc + "_nhap_G8.xlsx");
-            KhoGia.GhiUtf8Bom(goc + "_can_chon.csv", XuLyDanhSach.CsvCanChon(kq.Dong.Select(d => d.Gan)));
-            var bc = LapDuToanKienTruc.BaoCao(kq);
-            KhoGia.GhiUtf8Bom(goc + "_bao_cao.txt", bc);
-            Console.Write(bc);
-            Console.WriteLine($"=> Đã ghi {tepXlsx}, {Path.GetFileName(goc)}_nhap_G8.xlsx, _can_chon.csv, _bao_cao.txt");
+                Phan = phan, TepBangGia = File.Exists(bg) ? bg : null, Tinh = Lay("tinh"), KhuVuc = Lay("khu-vuc"),
+                KyGoc = Lay("ky-goc"), TepBangGiaGoc = Lay("bang-gia-goc"), TepGiaBoSung = Lay("gia-bo-sung"),
+                TepDonGiaNcMay = Lay("don-gia-nc-may"), TepCauHinh = Lay("cau-hinh"), ThuMucDuLieu = Lay("du-lieu"), ThuMucBangTra = Lay("bang-tra"),
+                DungGiaMau = giaMau,
+            };
+            // Trang trí mặt tiền (khung cổng, lam, dải ốp, logo), mái đón, sân đường dựng ở lớp vẽ: lấy cùng hình với bản vẽ.
+            tcx.MatTien.AddRange(NhaXuong.Drawing.BanVe.KhoiLuongNgoaiThat.MatTienMaiDon(m, NhaXuong.Drawing.CauHinh.ChuanBanVe.MacDinh()));
+            tcx.SanDuong.AddRange(NhaXuong.Drawing.BanVe.KhoiLuongNgoaiThat.SanDuong(m));
+            var kqx = XuatDuToanMoHinh.Xuat(m, xuat, tcx);
+            foreach (var cb in kqx.CanhBao.Where(c => !c.StartsWith("Chưa chọn bảng giá"))) Console.WriteLine("[CẢNH BÁO] " + cb);
+            Console.Write(kqx.BaoCao);
+            Console.WriteLine($"=> Đã ghi {string.Join(", ", kqx.Tep.Select(Path.GetFileName))}");
             return 0;
         }
 

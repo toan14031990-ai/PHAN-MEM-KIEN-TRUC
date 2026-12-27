@@ -36,6 +36,7 @@ namespace NhaXuong.Core.QuyTac
 
             bool Thu(Mat m, int thu, bool giuKhoang)
             {
+                var co = CoCuaThoat(cfg, m.Truc, thu);
                 double muc = Muc(thu), gh = cfg.CuaThoatHiem.KhoangCachToiDa * NoiKhoangCua, nuaGian = buoc.Max(x => x.B - x.A) / 2;
                 // Cửa kế bên chưa đặt thì coi như lệch được nửa gian so với vị trí chia đều.
                 double Xa(double s, int k) => k < 1 ? s : k > n ? L - s : _kq.Cua.FirstOrDefault(c => c.SoThuTu == (m.Truc, k)) is { } c ? Math.Abs(c.Tam.X - s) : Math.Abs(Muc(k) - s) - nuaGian;
@@ -44,7 +45,7 @@ namespace NhaXuong.Core.QuyTac
                     if (LyDoVuong(m, a, b, boWcTheoNguoi: true) != null) continue;
                     var w = TuongMat(m, (a + b) / 2); if (w == null) continue;
                     var (fa, fb) = KhoangTrong(w, a, b);
-                    double r = Math.Min(cfg.CuaThoatHiem.Rong, LamXuong100(fb - fa));
+                    double r = Math.Min(co.Rong, LamXuong100(fb - fa));
                     if (r < cfg.RongToiThieu) continue;
                     // Bước đủ rộng: cửa đi đặt cạnh cột như bản vẽ mẫu, chừa giữa bước cho cửa sổ.
                     double tam = Lam50((fa + fb) / 2), canh = Lam50(Math.Max(fa + 500, a + 1050) + r / 2);
@@ -56,7 +57,7 @@ namespace NhaXuong.Core.QuyTac
                     {
                         if (Vuong(m, s - r / 2, s + r / 2) || _kq.KhuVeSinh.Any(k => k.Truc == m.Truc && k.X1 > s - r / 2 - BenCuaWc + 1 && k.X0 < s + r / 2 + BenCuaWc - 1)) continue;
                         if (giuKhoang && (Xa(s, thu - 1) > gh || Xa(s, thu + 1) > gh)) continue;
-                        TaoCua(LoaiCua.CuaThoatHiem, r, cfg.CuaThoatHiem.Cao, 0, w, s, 1, nguon, true, HuongMoCua.RaNgoai).SoThuTu = (m.Truc, thu);
+                        TaoCua(LoaiCua.CuaThoatHiem, r, co.Cao, 0, w, s, 1, nguon, true, HuongMoCua.RaNgoai).SoThuTu = (m.Truc, thu);
                         return true;
                     }
                 }
@@ -71,13 +72,14 @@ namespace NhaXuong.Core.QuyTac
             var t = m == null ? new List<Truc>() : TrucGian(m);
             int k = t.FindIndex(x => x.Ten == d.SangTuTruc);
             if (m == null || k < 0 || k >= t.Count - 1) return "không còn gian này";
-            double s = d.Cach is double c ? t[k].ToaDo + c : Math.Round((t[k].ToaDo + t[k + 1].ToaDo) / 2), r = cfg.CuaThoatHiem.Rong, a = s - r / 2, b = s + r / 2;
+            var co = CoCuaThoat(cfg, d.Truc, d.Thu);
+            double s = d.Cach is double c ? t[k].ToaDo + c : Math.Round((t[k].ToaDo + t[k + 1].ToaDo) / 2), r = co.Rong, a = s - r / 2, b = s + r / 2;
             if (a < t[0].ToaDo || b > t[t.Count - 1].ToaDo) return "ra ngoài tường";
             if (LyDoVuong(m, a, b) is string v) return "vướng " + v;
             var w = TuongMat(m, s);
             if (w == null) return "chỗ này không có tường bao";
             if (CotChan(w).Any(q => q.B > a + 1 && q.A < b - 1)) return "vướng cột";
-            TaoCua(LoaiCua.CuaThoatHiem, r, cfg.CuaThoatHiem.Cao, 0, w, s, 1, nguon, true, HuongMoCua.RaNgoai).SoThuTu = (d.Truc, d.Thu);
+            TaoCua(LoaiCua.CuaThoatHiem, r, co.Cao, 0, w, s, 1, nguon, true, HuongMoCua.RaNgoai).SoThuTu = (d.Truc, d.Thu);
             return null;
         }
 

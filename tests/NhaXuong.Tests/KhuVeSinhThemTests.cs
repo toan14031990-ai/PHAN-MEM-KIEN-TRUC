@@ -36,6 +36,21 @@ namespace NhaXuong.Tests
             return kq.MoHinh!;
         }
 
+        [Fact]
+        public void ThuyetMinh_GhiSoNguoiTungKhuThem()
+        {
+            var ct = Nha(60, 40);
+            ct.KienTruc!.VeSinhTheoNguoi.Them.Add(new KhuVeSinhThemKhaiBao { SoNam = 15, SoNu = 25 });
+            var chu = string.Join("\n", NhaXuong.Core.ThuyetMinh.ThuyetMinhKienTruc.Tao(Dung(ct), "27/12/2026").MoiChu());
+            Assert.Contains("60 nam, 40 nữ", chu);
+            Assert.Matches(@"Khu vệ sinh đặt thêm, số thiết bị tính theo số người mỗi tầng: WC\d+ 15 nam, 25 nữ, căn cứ ", chu);
+
+            ct.KienTruc!.VeSinhTheoNguoi.SoNam = ct.KienTruc!.VeSinhTheoNguoi.SoNu = null;
+            chu = string.Join("\n", NhaXuong.Core.ThuyetMinh.ThuyetMinhKienTruc.Tao(Dung(ct), "27/12/2026").MoiChu());
+            Assert.Contains("15 nam, 25 nữ", chu);
+            Assert.DoesNotContain("0 nam, 0 nữ", chu);
+        }
+
         private static void KhongCham(MoHinhKienTruc kt)
         {
             var ds = kt.KhuVeSinh;

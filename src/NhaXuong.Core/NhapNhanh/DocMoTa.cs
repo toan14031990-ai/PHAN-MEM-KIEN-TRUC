@@ -64,10 +64,29 @@ namespace NhaXuong.Core.NhapNhanh
             int? soNhipDem = null; double? nhipDon = null; double? caoDinhMai = null;
             bool nhacVanPhong = false;
 
+            // ── nhà văn phòng đứng riêng: có "nhà / toà văn phòng" (hoặc mở đầu bằng "văn phòng") và không nhắc tới xưởng, kho ──
+            if (!Regex.IsMatch(s, @"\b(?:xuong|kho)\b"))
+            {
+                Khop(@"\b(?:(?:khu|khoi|cao oc)\s+)?(?:toa\s+nha|toa|nha|cao oc)\s+(?:lam viec|van phong|dieu hanh)(?:\s+(?:lam viec|rieng|dieu hanh))?\b|^\s*(?:thiet ke\s+)?van phong\b(?!\s+(?:o\s+|tai\s+)?dau hoi)", m =>
+                {
+                    if (ts.NhaVanPhong == true) return true;
+                    ts.NhaVanPhong = true; Ghi("nhaVanPhong", "nhà văn phòng", m); return true;
+                });
+            }
+            bool laVp = ts.NhaVanPhong == true;
+            if (laVp)
+                Khop(@"\b(?:cao\s+)?" + SO + @"\s*tang\b", m =>
+                {
+                    ts.SoTangXuong = SoNguyen(m.Groups[1].Value);
+                    Ghi("soTangXuong", ts.SoTangXuong.ToString()!, m); return true;
+                });
+
             // ── phủ định ──
             Khop(@"\bkhong\s+(?:co\s+)?cau truc\b", m => { ts.SucNangCauTruc = 0; Ghi("sucNangCauTruc", "không", m); return true; });
             Khop(@"\bkhong\s+(?:co\s+)?van phong\b", m => { ts.SoTangVanPhong = 0; Ghi("soTangVanPhong", "không", m); return true; });
-            Khop(@"\bkhong\s+(?:co\s+)?(?:cua troi|mai thong gio)\b", m => { ts.CuaTroi = false; Ghi("cuaTroi", "không", m); return true; });
+            Khop(@"\bkhong\s+(?:co\s+)?(?:noc gio|cua troi|mai thong gio)\b", m => { ts.CuaTroi = false; Ghi("cuaTroi", "không", m); return true; });
+
+            Khop(@"\bkhong\s+(?:co\s+)?(?:tuong\s+)?chan mai\b", m => { ts.TuongChanMai = false; Ghi("tuongChanMai", "không", m); return true; });
 
             // ── cầu trục ──
             Khop(@"\b(?:" + SO + @"\s+)?(?:cau truc|cau chay|cau lan)(?:\s+(?:dam don|dam doi|1 dam|2 dam))?\s*(?:suc nang\s*)?(?:q\s*=?\s*)?" + N + @"(?:\s*/\s*\d+(?:[.,]\d+)?)?\s*(?:t|tan)\b" +
@@ -94,6 +113,21 @@ namespace NhaXuong.Core.NhapNhanh
             Khop(@"\b(?:nha\s+)?xuong\s+(?:san\s+xuat\s+)?" + SO + @"\s*tang\b|\b" + SO + @"\s*tang\s+san(?:\s+xuong)?\b", m =>
             {
                 ts.SoTangXuong = SoNguyen(m.Groups[1].Success ? m.Groups[1].Value : m.Groups[2].Value);
+                Ghi("soTangXuong", ts.SoTangXuong.ToString()!, m); return true;
+            });
+            // Số tầng đứng riêng, không ngay sau chữ "xưởng" ("xưởng 18x48m 2 tầng", "cao 2 tầng"): là số tầng của nhà.
+            // Đứng sau chữ "văn phòng" thì để phần văn phòng bên dưới đọc.
+            bool SauVanPhong(Match m)
+            {
+                string truoc = s.Substring(0, m.Index);
+                int vp = truoc.LastIndexOf("van phong", StringComparison.Ordinal);
+                return vp >= 0 && !Regex.IsMatch(truoc.Substring(vp), @"\b(?:xuong|kho)\b") && !Regex.IsMatch(truoc.Substring(0, vp), @"\bkhong\s+(?:co\s+)?$");
+            }
+            const string SoTangRieng = @"\b(?:cao\s+)?" + SO + @"\s*tang\b(?!\s+(?:van phong\b(?!\s+" + SO + @"\s*tang)|ham|lung))";
+            Khop(SoTangRieng, m =>
+            {
+                if (ts.SoTangXuong != null || SauVanPhong(m)) return false;
+                ts.SoTangXuong = SoNguyen(m.Groups[1].Value);
                 Ghi("soTangXuong", ts.SoTangXuong.ToString()!, m); return true;
             });
             Khop(@"\bkhong\s+(?:co\s+)?(?:doc xe|cau dan)\b", m => { ts.DocXe = false; Ghi("docXe", "không", m); return true; });
@@ -125,6 +159,16 @@ namespace NhaXuong.Core.NhapNhanh
                 nhacVanPhong = true;
                 ts.SoTangVanPhong = SoNguyen(m.Groups[1].Success ? m.Groups[1].Value : m.Groups[2].Value);
                 Ghi("soTangVanPhong", ts.SoTangVanPhong.ToString()!, m); return true;
+            });
+            // "văn phòng đầu hồi, 2 tầng": số tầng tách khỏi chữ "văn phòng" nhưng vẫn nói về văn phòng.
+            Khop(SoTangRieng, m =>
+            {
+                if (ts.SoTangVanPhong != null || !SauVanPhong(m)) return false;
+                nhacVanPhong = true;
+                ts.SoTangVanPhong = SoNguyen(m.Groups[1].Value);
+                Ghi("soTangVanPhong", ts.SoTangVanPhong.ToString()!, m);
+                if (ts.SoTangXuong == null) tb.ThongTin("soTangVanPhong", $"\"{Doan(m)}\" đứng sau chữ văn phòng: hiểu là văn phòng {ts.SoTangVanPhong} tầng. Muốn xưởng nhiều tầng thì ghi \"xưởng {ts.SoTangVanPhong} tầng\".");
+                return true;
             });
             Khop(@"\b(?:o\s+|tai\s+|phia\s+)?dau hoi(?:\s+(trai|phai|dau|cuoi|truc\s*1\b|truc\s*\d+))?", m =>
             {
@@ -191,9 +235,13 @@ namespace NhaXuong.Core.NhapNhanh
                 return true;
             });
             Khop(@"\b(?:(?:do\s+)?doc(?:\s+mai)?|mai\s+doc|i)\s*(?:la\s*|=\s*)?" + N + @"\s*%", m => { ts.DoDocMai = So(m.Groups[1].Value); Ghi("doDocMai", ThongSoNhanh.So(ts.DoDocMai)!, m); return true; });
-            Khop(@"\b(?:co\s+)?(?:cua troi|mai thong gio)\b", m => { ts.CuaTroi = true; Ghi("cuaTroi", "có", m); return true; });
+            Khop(@"\b(?:co\s+)?(?:noc gio|cua troi|mai thong gio)\b", m => { ts.CuaTroi = true; Ghi("cuaTroi", "có", m); return true; });
+
+            Khop(@"\b(?:co\s+)?tuong\s+chan\s+mai\b", m => { ts.TuongChanMai = true; Ghi("tuongChanMai", "có", m); return true; });
 
             // ── khung ──
+            Khop(@"\bcot\s+(?:thep\s+)?(?:bien\s+)?(?:vat|cheo)\b", m => { ts.LoaiKhung ??= LoaiKhung.ThepTienChe; ts.KieuCotThep = KieuCotThep.Vat; Ghi("kieuCotThep", "Cột biên vát", m); return true; });
+            Khop(@"\bcot\s+(?:thep\s+)?(?:hinh\s+)?(?:chu\s+)?h\b(?!\s*[=:\d])", m => { ts.LoaiKhung ??= LoaiKhung.ThepTienChe; ts.KieuCotThep = KieuCotThep.HCanNong; Ghi("kieuCotThep", "Thép hình H", m); return true; });
             Khop(@"\b(?:khung\s+)?(?:btct|be tong cot thep|be tong)\b", m => { ts.LoaiKhung = LoaiKhung.Btct; Ghi("loaiKhung", "BTCT", m); return true; });
             Khop(@"\b(?:khung\s+thep(?:\s+tien che)?|thep tien che|nha thep|tien che|peb|thep)\b", m => { ts.LoaiKhung ??= LoaiKhung.ThepTienChe; Ghi("loaiKhung", "Thép tiền chế", m); return true; });
 
@@ -262,9 +310,9 @@ namespace NhaXuong.Core.NhapNhanh
             if (ts.SoTangXuong is > 1 && !nhacVanPhong && ts.ChieuCaoTangVanPhong is double ctx)
             {
                 ts.ChieuCaoTangXuong = ctx; ts.ChieuCaoTangVanPhong = null;
-                tb.ThongTin("chieuCaoTangXuong", $"Chiều cao tầng {ThongSoNhanh.M(ctx)} m áp cho các tầng xưởng.");
+                tb.ThongTin("chieuCaoTangXuong", $"Chiều cao tầng {ThongSoNhanh.M(ctx)} m áp cho {(laVp ? "mọi tầng" : "các tầng xưởng")}.");
             }
-            if (nhacVanPhong && ts.SoTangVanPhong == null)
+            if (nhacVanPhong && !laVp && ts.SoTangVanPhong == null)
             {
                 ts.SoTangVanPhong = 2;
                 tb.ThongTin("soTangVanPhong", "Có nhắc văn phòng nhưng chưa nói số tầng: tạm lấy 2 tầng.");

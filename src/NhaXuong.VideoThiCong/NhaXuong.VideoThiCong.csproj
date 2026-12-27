@@ -1,0 +1,16 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- Video trình tự thi công: ghi mô hình và tiến độ ra một cảnh, trang web nhúng sẵn dựng cảnh đó trong Chrome, quay và trả tệp MP4 về phần mềm.
+       web/video.js là bản đóng gói của tools/video-thi-cong (cách đóng gói ở README trong thư mục đó). -->
+  <PropertyGroup>
+    <TargetFrameworks>net48;net8.0</TargetFrameworks>
+    <RootNamespace>NhaXuong.VideoThiCong</RootNamespace>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="Microsoft.NETFramework.ReferenceAssemblies" Version="1.0.3" PrivateAssets="all" Condition="'$(TargetFramework)' == 'net48'" />
+    <EmbeddedResource Include="web\*" LogicalName="NhaXuong.VideoThiCong.web.%(Filename)%(Extension)" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\NhaXuong.SketchUp\NhaXuong.SketchUp.csproj" />
+    <ProjectReference Include="..\NhaXuong.DuToan.MoHinh\NhaXuong.DuToan.MoHinh.csproj" />
+  </ItemGroup>
+</Project>

@@ -22,7 +22,7 @@ namespace NhaXuong.Tests
         public void MoiOTrangGon_CoThatTrongMoHinh_VaVanConTrongTrangDayDu()
         {
             var nhan = NhanTruong.MacDinh();
-            var ct = new CongTrinh { KienTruc = new KienTruc() };
+            var ct = new CongTrinh { KienTruc = new KienTruc { Mai = new MaiKhaiBaoKt() } }; // trang gọn tự tạo hai khối này
             ct.KhoiNha.ChiaBuoc = new ChiaBuocTuDong();
             var goc = NutTruong.Goc(ct, nhan);
             var o = nhan.TrangGon.Nhom.SelectMany(n => n.Dong).SelectMany(d => d.O).ToList();
@@ -113,15 +113,24 @@ namespace NhaXuong.Tests
         }
 
         [Fact]
-        public void CongTrinhMoi_TuongBao220Cao1500_CotSatTuong_PhuBiGiuNguyen()
+        public void CongTrinhMoi_TuongBao220Cao1100_Panel_CotSatTuong_PhuBiGiuNguyen()
         {
             var m = DungDuoc(new PhuongAnNhap());
             var bao = m.KienTruc.Tuong.Where(w => w.Loai == LoaiTuong.BaoChe).ToList();
-            Assert.All(bao, w => Assert.Equal((220.0, 1500.0, LoaiTamBaoChe.Ton1Lop), (w.Day, w.CaoXay, w.LoaiTam)));
+            Assert.All(bao, w => Assert.Equal((220.0, 1100.0, LoaiTamBaoChe.PanelEps, 50.0), (w.Day, w.CaoXay, w.LoaiTam, w.DayTam)));
             // Mặt trong tường trùng trục biên: tim tường cách trục nửa chiều dày.
             Assert.Equal(-110, bao.Where(w => w.Ngang).Min(w => w.Dau.Y), 3);
             Assert.Equal(18000, m.LuoiTruc.ChieuRong + 440, 3);
             Assert.Equal(48000, m.LuoiTruc.ChieuDai + 440, 3);
+        }
+
+        [Fact]
+        public void ThemMatTuongBao_BatDauTuMacDinh()
+        {
+            var pa = new PhuongAnNhap();
+            pa.Goc().Tim("kienTruc.tuongBao")!.ThemPhanTu();
+            var t = Assert.Single(pa.CongTrinh.KienTruc!.TuongBao);
+            Assert.Equal((1100.0, LoaiTamBaoChe.PanelEps, 50.0), (t.PhanXay.Cao, t.PhanTren.Loai, t.PhanTren.Day));
         }
 
         [Fact]

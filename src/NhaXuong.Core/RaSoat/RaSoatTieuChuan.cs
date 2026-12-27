@@ -43,6 +43,7 @@ namespace NhaXuong.Core.RaSoat
                 if (_boQua.Add(b.Ma)) _kq.BoQua.Add((b.Ma, string.IsNullOrWhiteSpace(b.LyDo) ? "Bỏ qua theo khai báo raSoat.boQua" : b.LyDo));
 
             XacDinhThongSo();
+            KiemTraKhoangChay();
             KiemTraLoiRaXuong();
             KiemTraTangTrenXuong();
             KiemTraVanPhong();
@@ -145,6 +146,30 @@ namespace NhaXuong.Core.RaSoat
                 _kq.ThongSo.Add(("Số người mỗi tầng văn phòng", _nguoiVpTang.ToString(Vn),
                     rs?.SoNguoiVanPhongMoiTang != null ? "nhập (raSoat.soNguoiVanPhongMoiTang)" : $"giả định {S(md.DienTichMoiNguoiVanPhong)} m²/người"));
             }
+        }
+
+        // ───────────────────────────── khoang cháy ─────────────────────────────
+
+        private void KiemTraKhoangChay()
+        {
+            if (!Bat("PC-01")) return;
+            int soTang = _m.KienTruc.NhieuTang?.SoTang ?? 1;
+            double dt = _m.LuoiTruc.ChieuDai * _m.LuoiTruc.ChieuRong / 1e6, cao = _m.CongTrinh.KhoiNha.CaoDoDinhCot / 1000;
+            string dk = $"hạng {_hang}, bậc chịu lửa {_bac}, {_cap}, nhà {soTang} tầng" + (_sprinkler ? ", chữa cháy tự động toàn nhà" : "");
+            var gh = _q.KhoangChayF5.Tra(_hang, _bac, _cap, soTang, _sprinkler);
+            if (gh == null)
+            {
+                Them("PC-01", false, "Toàn nhà", $"Bảng H.9 không có dòng cho {dk}: kỹ sư PCCC xác định diện tích khoang cháy.", S(dt, "0") + " m²", "không tra được", "toàn nhà", "Mọi tầng", mucDo: MucDo.CanhBao);
+                return;
+            }
+            const string deXuat = "Nâng bậc chịu lửa (raSoat.bacChiuLua, kết cấu thép bọc chống cháy), trang bị chữa cháy tự động toàn nhà (raSoat.coSprinkler), hoặc chia khoang bằng tường ngăn cháy.";
+            string tran = gh.KhongHanChe ? "không hạn chế" : !gh.ChoPhep ? "không cho phép theo Bảng H.9" : "≤ " + S(gh.DienTich, "0") + " m²";
+            Them("PC-01", gh.KhongHanChe || gh.ChoPhep && dt <= gh.DienTich + 0.5, "Diện tích một tầng",
+                $"Cả tầng là một khoang cháy, {dk}" + (gh.DaTang ? " (diện tích Bảng H.9 tăng gấp 2)" : "") + ".", S(dt, "0") + " m²", tran, "toàn nhà", "Mọi tầng", deXuat: deXuat, duongDan: "raSoat.bacChiuLua");
+            if (gh.CanChuaChayTuDong && !_sprinkler)
+                Them("PC-01", false, "Chữa cháy tự động", $"Bảng H.9 chú thích 5: {dk} chỉ được phép khi có chữa cháy tự động.", "không", "có", "toàn nhà", "Mọi tầng", deXuat: "Khai báo raSoat.coSprinkler và thiết kế hệ thống.", duongDan: "raSoat.coSprinkler");
+            if (gh.CaoToiDa is double h)
+                Them("PC-01", cao <= h + 1e-6, "Chiều cao nhà", $"Chiều cao tới đỉnh cột, {dk}.", S(cao, "0.##") + " m", "≤ " + S(h) + " m", "toàn nhà", "Mọi tầng", deXuat: "Nâng bậc chịu lửa hoặc hạ chiều cao nhà.", duongDan: "khoiNha.caoDoDinhCot");
         }
 
         // ───────────────────────────── lối ra và đường thoát nạn gian xưởng ─────────────────────────────

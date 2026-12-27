@@ -53,9 +53,11 @@ namespace NhaXuong.Tests
                 for (int i = 1; i < th.Count; i++) Assert.InRange(th[i] - th[i - 1], 1, 30000);
             }
 
+            // Mặt tiền đầu hồi có vách kính ở các ô không có cửa cuốn.
+            Assert.Contains(cua, c => c.Loai == LoaiCua.CuaSo && !c.Tuong.Ngang && c.VatLieu.StartsWith("Vách kính mặt tiền"));
             // Cửa sổ ở các bước cột còn trống dọc nhà (mẫu A01: cửa dưới + cửa trên cánh lật, louver giữa); louver ở đầu hồi;
             // mỗi ô chỉ một cột cửa (các cửa trong ô cùng tim, không chồng cao độ).
-            var cs = cua.Where(c => c.Loai == LoaiCua.CuaSo).ToList();
+            var cs = cua.Where(c => c.Loai == LoaiCua.CuaSo && c.Tuong.Ngang).ToList();
             Assert.Equal(2 * (2 * 12 - 6), cs.Count);
             Assert.Contains(cua, c => c.Loai == LoaiCua.Louver);
             foreach (var g in cua.GroupBy(c => (c.Tuong.Truc, O: (int)System.Math.Floor((c.Tuong.Ngang ? c.Tam.X : c.Tam.Y) / 6000))))

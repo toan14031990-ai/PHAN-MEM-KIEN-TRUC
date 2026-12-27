@@ -486,3 +486,6 @@ $RECYCLE.BIN/
 # Đầu ra build.ps1 (gói plugin, hộp thoại độc lập)
 dist/
 /du_lieu/
+
+# Mã ứng dụng gửi máy chủ tài khoản (cục bộ, không đưa lên kho công khai)
+/ma_ung_dung.txt

@@ -232,6 +232,8 @@ namespace NhaXuong.DuToan.Tests
         [InlineData("Lắp đặt bu lông neo M24 chân cột", "TT.BULONG.NEO", "AI.61111")]
         [InlineData("Xây tường gạch block bê tông", "TT.XAY.BLOCK", "AE.22214")]
         [InlineData("Cung cấp lắp dựng cửa cuốn", "TT.CUA.CUON", "AH.32111")]
+        [InlineData("Cung cấp lắp dựng cửa gỗ công nghiệp", "TT.CUA.GO", "AH.32111")]
+        [InlineData("Cung cấp lắp dựng cửa nhựa lõi thép uPVC", "TT.CUA.NHUA", "AH.32111")]
         [InlineData("Sản xuất lắp dựng máng xối tôn", "TT.MANGXOI", "AI.13111")]
         public void MaTamTinh_LuonCanChonKemMaVanDung(string moTa, string tt, string vanDung)
         {

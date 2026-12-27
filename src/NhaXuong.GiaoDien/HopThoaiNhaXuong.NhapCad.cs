@@ -11,7 +11,7 @@ namespace NhaXuong.GiaoDien
         private Button DungNutNhapCad()
         {
             var b = new NutBo("Nhập CAD đã sửa tay…");
-            _tip.SetToolTip(b, "Chọn tệp DWG / DXF phần mềm đã xuất và anh đã sửa trong AutoCAD (dời, thêm, bớt cửa, cột, vách; kéo trục; sửa cao độ).\nPhần mềm đọc chỗ sửa, cập nhật thông số để mặt bằng, mặt đứng, mặt cắt vẽ lại khớp nhau.");
+            _tip.SetToolTip(b, "Chọn tệp DWG / DXF phần mềm đã xuất và anh đã sửa trong AutoCAD (dời, thêm, bớt cửa, cột, vách; kéo trục; sửa cao độ).\nPhần mềm đọc chỗ sửa, cập nhật thông số để mặt bằng, mặt đứng, mặt cắt vẽ lại khớp nhau;\nkhối lượng, dự toán, tiến độ, kết cấu tính lại theo bản vẽ đã sửa.");
             b.Click += (_, _) =>
             {
                 using var d = new OpenFileDialog { Filter = "Bản vẽ CAD (*.dwg;*.dxf)|*.dwg;*.dxf|Mọi tệp|*.*", Title = "Chọn bản vẽ đã sửa tay" };

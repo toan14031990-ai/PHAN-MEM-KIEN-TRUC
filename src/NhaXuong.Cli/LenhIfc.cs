@@ -35,7 +35,7 @@ Tuỳ chọn:
   --ngay <dd/MM/yyyy>         Ngày ghi trong tệp (mặc định hôm nay)
   --quy-tac, --quy-tac-kien-truc, --quy-tac-ket-cau <tep.json>   Như các lệnh khác
 
-KẾT QUẢ LÀ THIẾT KẾ SƠ BỘ DO PHẦN MỀM HỖ TRỢ – kỹ sư có chứng chỉ hành nghề kiểm tra và ký.";
+KẾT QUẢ TÍNH THEO THÔNG SỐ ĐÃ NHẬP – kỹ sư có chứng chỉ hành nghề kiểm tra và ký.";
 
         public static int Chay(string[] a)
         {

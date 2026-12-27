@@ -19,7 +19,11 @@ namespace NhaXuong.Core.QuyTac
     }
 
     /// <summary>Chỗ vật sẽ về nếu thả lúc này. <see cref="Vung"/>: gian đang nhắm; <see cref="Bong"/>: hình của vật ở chỗ mới.</summary>
-    public sealed record ChoTha(Hinh4? Vung, Hinh4 Bong, OTuongBao? O, double S);
+    public sealed record ChoTha(Hinh4? Vung, Hinh4 Bong, OTuongBao? O, double S)
+    {
+        /// <summary>Tường sẽ mang cửa, với cửa kéo tới tường nào cũng được.</summary>
+        public TuongDinhVi? Tuong { get; init; }
+    }
 
     public static partial class DoiCuaXuong
     {
@@ -92,6 +96,7 @@ namespace NhaXuong.Core.QuyTac
                     double x0 = o.A <= 1 ? o.A : o.B >= m.LuoiTruc.ChieuDai - 1 ? o.B - dai : fb - fa < dai ? giua - dai / 2 : dau ? fb - dai : fa;
                     return new ChoTha(Hinh4.QuanhTuong(true, o.Diem(giua), o.B - o.A, 750), new Hinh4(x0, dau ? o.ToaDoTruc : o.ToaDoTruc - sau, x0 + dai, dau ? o.ToaDoTruc + sau : o.ToaDoTruc), o, giua);
                 }
+                case CuaDinhVi c when KeoTuDo(c): return ChoKeoTuDo(m, c, bam, tha, xa);
                 case CuaDinhVi c when LaCuaXuong(c):
                 {
                     if (TimO(m, tha, xa) is not { } o) return null;
@@ -145,6 +150,7 @@ namespace NhaXuong.Core.QuyTac
         public static KetQuaDoiCua Doi(CongTrinh ct, MoHinhDaDung m, VatKeo v, ChoTha cho)
         {
             if (v.Vat is MatCatKyHieu mc) return DoiMatCat(ct, m, mc, cho.S);
+            if (v.Vat is CuaDinhVi td && KeoTuDo(td)) return DoiTuDo(ct, m, td, cho);
             if (v.Vat is CuaDinhVi xe && LaCuaXuong(xe)) return Doi(ct, m, xe, cho.O!);
             var baoCu = new HashSet<string>(DungMoHinh.Dung(ct).ThongBao.Where(t => t.MucDo != MucDo.ThongTin).Select(LoaiBao));
             var ktCu = ct.KienTruc; var kt = ct.KienTruc ??= new KienTruc();

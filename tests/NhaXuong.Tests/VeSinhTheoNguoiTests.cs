@@ -198,6 +198,7 @@ namespace NhaXuong.Tests
                 var tb = kt.ThietBiVs.Where(t => t.Tang == p.Tang && t.Goc.X > p.X0 && t.Goc.X < p.X1 && t.Goc.Y > p.Y0 && t.Goc.Y < p.Y1).ToList();
                 var f = Assert.Single(tb, t => t.Loai == LoaiThietBiVs.PheuThu);
                 Assert.InRange(new[] { f.Goc.X - p.X0, p.X1 - f.Goc.X, f.Goc.Y - p.Y0, p.Y1 - f.Goc.Y }.Min(), 100, 250);
+                Assert.DoesNotContain(tb, t => t.Loai == LoaiThietBiVs.ChauGiat); // đứng giữa tường chắn lối đi
                 Assert.All(tb.Where(t => t != f && t.Loai != LoaiThietBiVs.XiBet), t => Assert.True((t.Goc - f.Goc).DoDai > 400));
             }
         }

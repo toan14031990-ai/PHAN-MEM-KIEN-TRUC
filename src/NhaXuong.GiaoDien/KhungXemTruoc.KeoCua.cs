@@ -32,17 +32,18 @@ namespace NhaXuong.GiaoDien
         private Func<PointF, RectangleF?>? _xemDatMoi;
         private Action<PointF>? _datMoi;
         private PointF? _choDatMoi;
-        private string _nhacDatMoi = "";
+        private string _nhacDatMoi = "", _loiDatMoi = "";
+        private Func<PointF, string>? _lyDoDatMoi;
 
         /// <summary>Đang chờ người dùng bấm chọn chỗ trên mặt bằng.</summary>
         public bool DangDatMoi => _xemDatMoi != null;
         /// <summary>Vào hoặc ra khỏi lúc chờ bấm chọn chỗ.</summary>
         public event EventHandler? DoiDatMoi;
 
-        /// <summary>Chờ một lần bấm trên mặt bằng. <paramref name="xem"/> cho bóng tại con trỏ (null: chỗ không đặt được); chuột phải hoặc Esc để thôi.</summary>
-        public void BatDauDatMoi(string nhac, Func<PointF, RectangleF?> xem, Action<PointF> dat)
+        /// <summary>Chờ một lần bấm trên mặt bằng. <paramref name="xem"/> cho bóng tại con trỏ (null: chỗ không đặt được, bấm vào thì hiện câu của <paramref name="lyDo"/>); chuột phải hoặc Esc để thôi.</summary>
+        public void BatDauDatMoi(string nhac, Func<PointF, RectangleF?> xem, Action<PointF> dat, Func<PointF, string>? lyDo = null)
         {
-            _nhacDatMoi = nhac; _xemDatMoi = xem; _datMoi = dat; _choDatMoi = null; _baoNoi = null; _lucMo = Environment.TickCount;
+            _nhacDatMoi = nhac; _xemDatMoi = xem; _datMoi = dat; _choDatMoi = null; _baoNoi = null; _lyDoDatMoi = lyDo; _loiDatMoi = ""; _lucMo = Environment.TickCount;
             Focus(); Invalidate(); DoiDatMoi?.Invoke(this, EventArgs.Empty);
         }
 
@@ -60,7 +61,7 @@ namespace NhaXuong.GiaoDien
             if (e.Button != MouseButtons.Left) return false;
             if (VuaMo) return true;
             var p = VeMatBang(e.Location);
-            if (_xemDatMoi(p) == null) return true;
+            if (_xemDatMoi(p) == null) { _loiDatMoi = _lyDoDatMoi?.Invoke(p) ?? ""; Invalidate(); return true; }
             var dat = _datMoi; ThoiDatMoi(); dat?.Invoke(p);
             return true;
         }
@@ -69,7 +70,9 @@ namespace NhaXuong.GiaoDien
         {
             if (_xemDatMoi == null) return false;
             _choDatMoi = VeMatBang(e.Location);
-            Cursor = _xemDatMoi(_choDatMoi.Value) != null ? Cursors.Cross : Cursors.No;
+            bool duoc = _xemDatMoi(_choDatMoi.Value) != null;
+            if (duoc) _loiDatMoi = "";
+            Cursor = duoc ? Cursors.Cross : Cursors.No;
             Invalidate();
             return true;
         }
@@ -77,8 +80,10 @@ namespace NhaXuong.GiaoDien
         protected override bool ProcessCmdKey(ref Message msg, Keys phim)
         {
             if (phim == Keys.Escape && DangMoBangChon) { DongBangChon(); return true; }
+            if (phim == Keys.Enter && _nhanEnter is { } nhan && _bangChon?.Controls.OfType<TextBox>().Any(t => t.Focused) == true) { nhan(); return true; }
             if (phim is Keys.Up or Keys.Down && _bangChon is { } bang) { bang.SelectNextControl(bang.Controls.Cast<Control>().FirstOrDefault(c => c.Focused), phim == Keys.Down, true, false, true); return true; }
             if (phim == Keys.Escape && DangDatMoi) { ThoiDatMoi(); return true; }
+            if (phim == Keys.Escape && DangKhoanh) { ThoiKhoanh(); return true; }
             return base.ProcessCmdKey(ref msg, phim);
         }
 
@@ -86,7 +91,7 @@ namespace NhaXuong.GiaoDien
         {
             if (_xemDatMoi == null) return;
             if (_choDatMoi is { } p && _xemDatMoi(p) is { } bong) ToBong(g, bong);
-            VeBao(g, _nhacDatMoi, KieuDang.Xanh);
+            if (_loiDatMoi != "") VeBao(g, _loiDatMoi, KieuDang.Loi); else VeBao(g, _nhacDatMoi, KieuDang.Xanh);
         }
 
         /// <summary>Bóng nằm đúng chỗ vật sẽ về khi thả; vật mảnh như đường cắt thì vẽ thành vạch đậm.</summary>
@@ -97,8 +102,17 @@ namespace NhaXuong.GiaoDien
             g.FillRectangle(dam, bong);
         }
 
+        /// <summary>Khoanh cam mọi vật bấm được, để thấy ngay cửa nào chọn được.</summary>
+        private bool _khoanhVat;
+        /// <summary>Các vật từ chỉ số này trở đi là cửa đã xóa: khoanh đỏ nét đứt, bấm vào để lấy lại.</summary>
+        private int _dauDaXoa = int.MaxValue;
+        /// <summary>Vật chỉ bấm chọn: nhấn giữ rồi kéo trên vật này thì dời hình như kéo chỗ trống.</summary>
+        public Func<int, bool>? ChiBam { get; set; }
+        /// <summary>Đang giữ chuột kéo một vật.</summary>
+        public bool DangKeoVat => _dangKeoVat >= 0;
+
         /// <summary>Các vật kéo được trên hình đang hiện, vật được ưu tiên bấm trúng đứng trước; rỗng khi hình không phải mặt bằng xưởng.</summary>
-        public void DatVatKeo(IReadOnlyList<RectangleF> vat) { _vatKeo = vat; _dangKeoVat = -1; ThoiDatMoi(); DongBangChon(); }
+        public void DatVatKeo(IReadOnlyList<RectangleF> vat, bool khoanh = false, int dauDaXoa = int.MaxValue) { _dauDaXoa = dauDaXoa; _vatKeo = vat; _khoanhVat = khoanh; _dangKeoVat = -1; ThoiDatMoi(); ThoiKhoanh(); DongBangChon(); }
 
         /// <summary>Dòng báo nổi trên hình, mất đi ở lần bấm chuột sau.</summary>
         public void BaoNoi(string chu, Color mau) { _baoNoi = chu == "" ? null : (chu, mau); Invalidate(); }
@@ -142,10 +156,11 @@ namespace NhaXuong.GiaoDien
         {
             if (_dangKeoVat < 0)
             {
-                if (_keo == null) Cursor = VatTai(e.Location) >= 0 ? Cursors.Hand : Cursors.Default;
+                if (_keo == null) Cursor = VatTai(e.Location) >= 0 || CuaMatDungTai(e.Location) != null ? Cursors.Hand : Cursors.Default;
                 return false;
             }
             _daDiChuyen |= Math.Abs(e.X - _bam.X) + Math.Abs(e.Y - _bam.Y) > 5;
+            if (_daDiChuyen && ChiBam?.Invoke(_dangKeoVat) == true) { _dangKeoVat = -1; _keo = _bam; Cursor = Cursors.Default; return false; }
             _chuotMb = VeMatBang(e.Location);
             Cursor = !_daDiChuyen || XemCho?.Invoke(_dangKeoVat, _bamMb, _chuotMb) != null ? Cursors.Hand : Cursors.No;
             Invalidate();
@@ -163,6 +178,22 @@ namespace NhaXuong.GiaoDien
 
         private void VeKeoCua(Graphics g)
         {
+            if (_khoanhVat)
+            {
+                VeKhoanhMatDung(g);
+                using var nen = new SolidBrush(Color.FromArgb(60, 255, 140, 0));
+                using var vien = new Pen(Color.FromArgb(230, 110, 0), 2f);
+                using var nenXoa = new SolidBrush(Color.FromArgb(45, 215, 30, 30));
+                using var vienXoa = new Pen(Color.FromArgb(205, 25, 25), 2f) { DashStyle = DashStyle.Dash };
+                for (int i = 0; i < _vatKeo.Count; i++)
+                {
+                    var v = _vatKeo[i]; bool xoa = i >= _dauDaXoa;
+                    // Trên tờ tổng hợp cửa chỉ vài điểm ảnh: khoanh rộng tối thiểu 14 điểm cho dễ thấy, dễ bấm.
+                    var r = RaManHinh(v); r.Inflate(Math.Max(2, (14 - r.Width) / 2), Math.Max(2, (14 - r.Height) / 2));
+                    g.FillRectangle(xoa ? nenXoa : nen, r); g.DrawRectangle(xoa ? vienXoa : vien, r.X, r.Y, r.Width, r.Height);
+                    if (xoa) { g.DrawLine(vienXoa, r.Left, r.Top, r.Right, r.Bottom); g.DrawLine(vienXoa, r.Left, r.Bottom, r.Right, r.Top); }
+                }
+            }
             if (_dangKeoVat >= 0 && _dangKeoVat < _vatKeo.Count)
             {
                 var vat = _vatKeo[_dangKeoVat];

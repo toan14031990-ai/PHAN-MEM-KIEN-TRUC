@@ -114,15 +114,17 @@ namespace NhaXuong.Core.QuyTac
             var m = q.MacDinh;
             bool thep = t.VatLieu != VatLieuCauThang.Btct;
             double w = t.RongVe ?? (t.Loai == LoaiCauThang.ThepDocDung ? m.RongVeDocDung : thep ? m.RongVeThep : m.RongVeVanPhong);
-            var lcMd = thep ? m.LanCanThep : m.LanCanVanPhong;
             var lc = t.LanCan;
+            // Mặc định: thang văn phòng BTCT lan can thanh đứng; thang thép và thang trong xưởng lan can thanh ngang theo mẫu. Khai báo kiểu nào lấy số liệu kiểu đó.
+            var kieuLc = lc?.Kieu ?? (thep || !t.TrongOThangVanPhong ? m.LanCanThep.Kieu : m.LanCanVanPhong.Kieu);
+            var lcMd = kieuLc == m.LanCanThep.Kieu ? m.LanCanThep : m.LanCanVanPhong;
             return new CauThangDinhVi
             {
                 Ma = ma, Loai = t.Loai, VatLieu = t.VatLieu, MoTa = t.MoTa ?? "", NhomGioiHan = nhom, Nguon = path,
                 ZChan = z0, ZDinh = z1, SoBac = n, H = h, B = b, RongVe = w,
                 Gieng = t.GiengThang ?? (thep ? m.GiengThep : m.GiengBtct),
                 SauChieuNghi = Math.Max(t.ChieuNghi?.Sau ?? m.SauChieuNghiMin, t.ChieuNghi?.Sau != null ? 0 : w),
-                KieuLanCan = lc?.Kieu ?? lcMd.Kieu, CaoLanCan = lc?.Cao ?? lcMd.Cao, KhoangCachThanh = lc?.KhoangCach ?? lcMd.KhoangCach,
+                KieuLanCan = kieuLc, CaoLanCan = lc?.Cao ?? lcMd.Cao, KhoangCachThanh = lc?.KhoangCach ?? lcMd.KhoangCach,
                 CoThanh = lc?.CoThanh ?? lcMd.CoThanh, VatLieuLanCan = lc?.VatLieu ?? lcMd.VatLieu, TayVin = lc?.TayVin ?? lcMd.TayVin,
                 DaySan = thep ? m.DaySanThep : m.DaySanVanPhong, DayBacThep = q.TietDien.DayBacThep,
             };
@@ -481,8 +483,9 @@ namespace NhaXuong.Core.QuyTac
                 $"chiều cao thông thuỷ qua thang chỉ còn {tt}, nhỏ hơn {S(g.ThongThuyMin)} mm.");
             Them("Chiều cao lan can", S(ct.CaoLanCan) + " mm", "≥ " + S(g.LanCanCaoMin) + " mm", ct.CaoLanCan >= g.LanCanCaoMin - 1e-6, ".lanCan.cao",
                 $"lan can cao {S(ct.CaoLanCan)} mm thấp hơn {S(g.LanCanCaoMin)} mm.");
-            Them(ct.KieuLanCan == KieuLanCan.ThanhDung ? "Khe hở thanh đứng" : "Khe hở thanh ngang", S(ct.KheHoLanCan) + " mm", "≤ " + S(g.KheHoMax) + " mm", ct.KheHoLanCan <= g.KheHoMax + 1e-6, ".lanCan.khoangCach",
-                $"khe hở lan can {S(ct.KheHoLanCan)} mm lớn hơn {S(g.KheHoMax)} mm.");
+            double kheMax = _q.CauThang.KheHoMax(ct.NhomGioiHan, ct.KieuLanCan, ct.TrongVanPhong);
+            Them(ct.KieuLanCan == KieuLanCan.ThanhDung ? "Khe hở thanh đứng" : "Khe hở thanh ngang", S(ct.KheHoLanCan) + " mm", "≤ " + S(kheMax) + " mm", ct.KheHoLanCan <= kheMax + 1e-6, ".lanCan.khoangCach",
+                $"khe hở lan can {S(ct.KheHoLanCan)} mm lớn hơn {S(kheMax)} mm.");
             // Vướng cột (thang trong ô văn phòng hoặc trong xưởng).
             foreach (var cot in _cot)
             {

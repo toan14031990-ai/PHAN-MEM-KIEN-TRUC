@@ -11,6 +11,7 @@ using Autodesk.Revit.UI;
 using NhaXuong.Core.LuuTru;
 using NhaXuong.Core.QuyTac;
 using NhaXuong.Revit.KeHoach;
+using NhaXuong.Core;
 
 namespace NhaXuong.Revit
 {
@@ -53,11 +54,22 @@ namespace NhaXuong.Revit
             nk.Ghi($"Cấu hình family: {nguonCh}");
             var thuVien = new List<string>();
             try { thuVien.AddRange(uiapp.Application.GetLibraryPaths().Values); } catch { /* bỏ qua */ }
-            new DungTrongRevit(doc, ch, nk, thuVien).Dung(kh, form.XoaCu);
+            var dung = new DungTrongRevit(doc, ch, nk, thuVien);
+            dung.Dung(kh, form.XoaCu);
+            // Mở khung nhìn NX 3D, thu phóng vừa nhà.
+            if (dung.KhungNhin3D is { } v3 && uiapp.ActiveUIDocument is { } uidoc)
+            {
+                try
+                {
+                    uidoc.ActiveView = v3;
+                    uidoc.GetOpenUIViews().FirstOrDefault(x => x.ViewId == v3.Id)?.ZoomToFit();
+                }
+                catch (Exception ex) { nk.Ghi("Không mở được khung nhìn NX 3D: " + ex.Message); }
+            }
 
             string tepNk = Path.Combine(Path.GetDirectoryName(tep)!, Path.GetFileNameWithoutExtension(tep) + "_REVIT_NHAT_KY.txt");
             TryGhi(tepNk, nk.ToanBo());
-            var td = new TaskDialog("NhaXuong")
+            var td = new TaskDialog(TenPhanMem.Ten)
             {
                 MainInstruction = nk.SoLoi == 0 ? "Đã dựng xong mô hình" : $"Đã dựng, còn {nk.SoLoi} lỗi",
                 MainContent = nk.TomTat(),
@@ -68,7 +80,7 @@ namespace NhaXuong.Revit
         }
 
         private static void HienLoi(string tieuDe, IEnumerable<string> dong) =>
-            TaskDialog.Show("NhaXuong", tieuDe + ":\n" + string.Join("\n", dong.Take(20)));
+            TaskDialog.Show(TenPhanMem.Ten, tieuDe + ":\n" + string.Join("\n", dong.Take(20)));
 
         private static void TryGhi(string duong, string noiDung)
         {
@@ -87,7 +99,7 @@ namespace NhaXuong.Revit
                 if (File.Exists(d))
                 {
                     try { nguon = d; return CauHinhFamily.DocTep(d); }
-                    catch (Exception ex) { TaskDialog.Show("NhaXuong", $"Tệp cấu hình {d} sai cú pháp ({ex.Message}); dùng cấu hình mặc định."); }
+                    catch (Exception ex) { TaskDialog.Show(TenPhanMem.Ten, $"Tệp cấu hình {d} sai cú pháp ({ex.Message}); dùng cấu hình mặc định."); }
                 }
             nguon = "mặc định nhúng sẵn";
             return CauHinhFamily.MacDinh();
@@ -102,14 +114,14 @@ namespace NhaXuong.Revit
         {
             var doc = data.Application.ActiveUIDocument?.Document;
             if (doc == null) return Result.Failed;
-            var hoi = TaskDialog.Show("NhaXuong", "Xoá mọi phần tử do NhaXuong tạo (Comments bắt đầu bằng \"NX:\")? Level và trục được giữ lại.",
+            var hoi = TaskDialog.Show(TenPhanMem.Ten, "Xoá mọi phần tử do phần mềm tạo (Comments bắt đầu bằng \"NX:\")? Level và trục được giữ lại.",
                 TaskDialogCommonButtons.Yes | TaskDialogCommonButtons.No, TaskDialogResult.No);
             if (hoi != TaskDialogResult.Yes) return Result.Cancelled;
             using var t = new Transaction(doc, "NhaXuong – xoá phần tử NX");
             t.Start();
             int n = DungTrongRevit.XoaPhanTuNx(doc);
             t.Commit();
-            TaskDialog.Show("NhaXuong", $"Đã xoá {n} phần tử.");
+            TaskDialog.Show(TenPhanMem.Ten, $"Đã xoá {n} phần tử.");
             return Result.Succeeded;
         }
     }

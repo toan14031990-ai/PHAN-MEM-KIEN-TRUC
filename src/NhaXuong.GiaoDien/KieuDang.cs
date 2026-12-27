@@ -275,6 +275,14 @@ namespace NhaXuong.GiaoDien
         protected override void OnPaint(PaintEventArgs e) => VeDau.Ve(e.Graphics, this, Checked, true);
     }
 
+    /// <summary>Hộp gợi ý khi rê chuột. Câu dài tự xuống dòng: để một dòng thì hộp rộng bằng cả màn hình và che ô nhập bên trái.</summary>
+    internal sealed class GoiYNoi : ToolTip
+    {
+        private const int SoChuMoiDong = 80;
+        public new void SetToolTip(Control o, string? chu) =>
+            base.SetToolTip(o, string.Join("\n", NhaXuong.Drawing.BoCuc.ChuDich.NgatDong(chu ?? "", SoChuMoiDong, x => x.Length)));
+    }
+
     internal static class VeDau
     {
         private const int Canh = 15;

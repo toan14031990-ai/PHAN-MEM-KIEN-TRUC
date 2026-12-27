@@ -17,8 +17,11 @@
     <ProjectReference Include="..\..\src\NhaXuong.Drawing\NhaXuong.Drawing.csproj" />
     <ProjectReference Include="..\..\src\NhaXuong.UngDung\NhaXuong.UngDung.csproj" />
     <ProjectReference Include="..\..\src\NhaXuong.Ifc\NhaXuong.Ifc.csproj" />
+    <ProjectReference Include="..\..\src\NhaXuong.SketchUp\NhaXuong.SketchUp.csproj" />
+    <ProjectReference Include="..\..\src\NhaXuong.VideoThiCong\NhaXuong.VideoThiCong.csproj" />
   </ItemGroup>
   <ItemGroup>
     <None Include="..\..\mau\*.json" Link="mau\%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="du_lieu_dia_chat\*.*" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
 </Project>

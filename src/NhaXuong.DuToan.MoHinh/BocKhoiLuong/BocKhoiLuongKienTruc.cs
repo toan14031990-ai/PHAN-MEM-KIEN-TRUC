@@ -13,7 +13,7 @@ namespace NhaXuong.DuToan.MoHinh.BocKhoiLuong
     /// Bóc khối lượng phần kiến trúc từ mô hình đã dựng (<see cref="MoHinhDaDung"/>): đọc đúng các đối tượng mà bản vẽ đọc
     /// (tường, cửa, phòng, nền, mái, máng xối, ống) nên khối lượng luôn khớp bản vẽ. Không tính lại hình học của Core.
     /// </summary>
-    public sealed class BocKhoiLuongKienTruc
+    public sealed partial class BocKhoiLuongKienTruc
     {
         private readonly MoHinhDaDung _m;
         private readonly CauHinhDuToanKt _ch;
@@ -22,7 +22,7 @@ namespace NhaXuong.DuToan.MoHinh.BocKhoiLuong
         private MoHinhMai Mai => _m.KienTruc.Mai;
         private KhoiVanPhong? Vp => _m.CongTrinh.KhoiVanPhong;
 
-        private BocKhoiLuongKienTruc(MoHinhDaDung m, CauHinhDuToanKt ch) { _m = m; _ch = ch; }
+        private BocKhoiLuongKienTruc(MoHinhDaDung m, CauHinhDuToanKt ch) { _m = m; _ch = ch; _b.DoiChu = m.CongTrinh.ChuTheoNha; }
 
         public static BangKhoiLuong Boc(MoHinhDaDung m, CauHinhDuToanKt? ch = null)
         {
@@ -35,7 +35,13 @@ namespace NhaXuong.DuToan.MoHinh.BocKhoiLuong
             x.LatVanPhong();
             x.MaiTon();
             x.Cua();
+            x.CauThang();
+            x.TamCap();
+            x.VeSinh();
+            x.NoiThat();
+            x.TranDen();
             x.ThoatNuoc();
+            x._b.DoiChuThongBao();
             return x._b;
         }
 
@@ -213,7 +219,7 @@ namespace NhaXuong.DuToan.MoHinh.BocKhoiLuong
                     double zDuoi = w.LaXay ? w.CaoXay : 0;
                     var (aTam, moTaCao) = DienTichDaiTren(w, zDuoi);
                     if (aTam <= 0) continue;
-                    double zTop = Mai.Mat.Count > 0 ? Mai.DinhMai : Mai.CaoDoDinhCot;
+                    double zTop = Mai.Mat.Count > 0 ? Mai.ZDinhTuong(Mai.DinhMai) : Mai.CaoDoDinhCot;
                     var (lo, tenLo) = LoCua(w, zDuoi, zTop + 1);
                     double a = aTam - lo;
                     ThemTam(w.LoaiTam, w.DayTam, $"{ten}: {moTaCao}" + (lo > 0 ? $" − cửa {So.D(lo)} m² ({string.Join(", ", tenLo.Distinct())})" : "") + $" = {So.D(a)}", a, w.Ma, "bao che");
@@ -232,7 +238,7 @@ namespace NhaXuong.DuToan.MoHinh.BocKhoiLuong
             }
             if (Math.Abs(w.Huong.Y) < 1e-9)
             {
-                double z = Mai.Zt(w.Dau.Y);
+                double z = Mai.ZDinhTuong(Mai.Zt(w.Dau.Y));
                 double h = Math.Max(0, z - zDuoi);
                 return (L * h / 1e6, $"{So.M(L)} × ({So.M(z)} − {So.M(zDuoi)})");
             }
@@ -242,12 +248,12 @@ namespace NhaXuong.DuToan.MoHinh.BocKhoiLuong
             double dy = (y1 - y0) / n, s = 0, zMax = 0;
             for (int i = 0; i < n; i++)
             {
-                double z = Mai.Zt(y0 + (i + 0.5) * dy);
+                double z = Mai.ZDinhTuong(Mai.Zt(y0 + (i + 0.5) * dy));
                 zMax = Math.Max(zMax, z);
                 s += Math.Max(0, z - zDuoi) * dy;
             }
             double hTb = s / (y1 - y0);
-            return (s / 1e6, $"{So.M(L)} × cao TB {So.M(hTb)} (từ {So.M(zDuoi)} đến mặt kèo, đỉnh {So.M(zMax)})");
+            return (s / 1e6, $"{So.M(L)} × cao TB {So.M(hTb)} (từ {So.M(zDuoi)} đến {(Mai.ChanMai == null ? "mặt kèo" : "đỉnh tường chắn mái")}, đỉnh {So.M(zMax)})");
         }
 
         private void ThemTam(LoaiTamBaoChe loai, double day, string dg, double m2, string nguon, string viTri)
@@ -349,6 +355,7 @@ namespace NhaXuong.DuToan.MoHinh.BocKhoiLuong
             foreach (var l in lop)
             {
                 var s = l.ToLowerInvariant();
+                if (_m.CongTrinh.LaNhaVanPhong && s.Contains("gạch lát")) continue; // gạch lát tính theo từng phòng ở LatVanPhong
                 var mDay = rxDay.Match(l);
                 double? day = mDay.Success ? double.Parse(mDay.Groups[1].Value.Replace(',', '.'), CultureInfo.InvariantCulture) : null;
                 if (s.Contains("bê tông") || s.Contains("be tong"))
@@ -422,7 +429,7 @@ namespace NhaXuong.DuToan.MoHinh.BocKhoiLuong
         {
             if (Mai.Mat.Count == 0) { _b.ThongBao.Add("Mô hình chưa dựng mái: bỏ qua phần mái."); return; }
             double cos = Mai.CosAlpha, dai = Mai.XMax - Mai.XMin;
-            double aMat = Mai.Mat.Sum(m => m.Rong) * dai / 1e6;
+            double aMat = Mai.RongTon * dai / 1e6;
             double aLs = Mai.TamLaySang.Sum(t => t.DienTich);
             double aCtMo = Mai.CuaTroi.Sum(c => c.Rong * (c.X1 - c.X0)) / 1e6;
             double aCtMai = Mai.CuaTroi.Sum(c => (c.Rong + 2 * c.Vuon) * (c.X1 - c.X0)) / 1e6;
@@ -434,11 +441,11 @@ namespace NhaXuong.DuToan.MoHinh.BocKhoiLuong
             string ma = pu ? "CACHNHIET" : ((int)Math.Round(Mai.DayTon * 100)).ToString("000", CultureInfo.InvariantCulture);
             Action<NhaXuong.DuToan.DinhMuc.ThuocTinhCongViec> ttTon = tt => { tt.DatSo("day_ton", Mai.DayTon); tt.DatChu("ma_ton", ma); };
             var nguonMai = $"mái {Mai.Dang}, dốc {So.Gon(Mai.DoDoc)}%";
-            _b.Them(HangMucKt.Mai, mt, "m2", $"Mặt bằng mái: {So.M(Mai.Mat.Sum(m => m.Rong))} × {So.M(dai)} = {So.D(aMat)} m² ({Mai.Mat.Count} mặt dốc {So.Gon(Mai.DoDoc)}%)", aMat / cos, nguonMai, ttTon);
+            _b.Them(HangMucKt.Mai, mt, "m2", $"Mặt bằng mái: {So.M(Mai.RongTon)} × {So.M(dai)} = {So.D(aMat)} m² ({Mai.Mat.Count} mặt dốc {So.Gon(Mai.DoDoc)}%)", aMat / cos, nguonMai, ttTon);
             _b.Lay(HangMucKt.Mai, mt, "m2").DienGiai[0].NoiDung += $" / cosα {So.D(cos, 4)} = {So.D(aMat / cos)}";
             if (aLs > 0) _b.Them(HangMucKt.Mai, mt, "m2", $"Trừ tấm lấy sáng: {So.D(aLs)} / {So.D(cos, 4)}", -aLs / cos, "tấm lấy sáng");
             if (Mai.CuaTroi.Count > 0)
-                _b.Them(HangMucKt.Mai, mt, "m2", $"Cửa trời: mái cửa trời {So.D(aCtMai)} − lỗ mở trên mái chính {So.D(aCtMo)}, chia cosα", (aCtMai - aCtMo) / cos, "cửa trời");
+                _b.Them(HangMucKt.Mai, mt, "m2", $"{Mai.CuaTroi[0].Ten}: mái {Mai.CuaTroi[0].Ten.ToLowerInvariant()} {So.D(aCtMai)} − lỗ mở trên mái chính {So.D(aCtMo)}, chia cosα", (aCtMai - aCtMo) / cos, "cửa trời");
 
             if (!pu && Mai.CachNhiet.Loai != LoaiCachNhiet.Khong)
             {
@@ -453,16 +460,31 @@ namespace NhaXuong.DuToan.MoHinh.BocKhoiLuong
             if (_ch.Mai.TinhUpNoc)
             {
                 foreach (var y in Mai.Noc)
-                    _b.Them(HangMucKt.Mai, "Sản xuất, lắp dựng tôn úp nóc mái", "m", $"Nóc tại y = {So.M(y)}: dài {So.M(dai)}", dai / 1000, "nóc");
+                {
+                    // Dưới nóc gió mái chính để hở, tấm úp nóc chỉ còn ở hai đoạn đầu
+                    double ho = Mai.CuaTroi.Where(c => c.Loai == LoaiThongGioMai.NocGio && Math.Abs(c.YTim - y) < 1).Sum(c => c.X1 - c.X0), con = dai - ho;
+                    if (con > 1) _b.Them(HangMucKt.Mai, "Sản xuất, lắp dựng tôn úp nóc mái", "m", $"Nóc tại y = {So.M(y)}: dài {So.M(dai)}{(ho > 0 ? $" − họng nóc gió {So.M(ho)}" : "")}", con / 1000, "nóc");
+                }
                 foreach (var c in Mai.CuaTroi)
-                    _b.Them(HangMucKt.Mai, "Sản xuất, lắp dựng tôn úp nóc mái", "m", $"Nóc cửa trời: dài {So.M(c.X1 - c.X0)}", (c.X1 - c.X0) / 1000, "cửa trời");
+                    _b.Them(HangMucKt.Mai, "Sản xuất, lắp dựng tôn úp nóc mái", "m", $"Đỉnh {c.Ten.ToLowerInvariant()}: dài {So.M(c.X1 - c.X0)}", (c.X1 - c.X0) / 1000, "cửa trời");
+            }
+            if (Mai.ChanMai != null)
+            {
+                double x = Kt.Nen.XMax - Kt.Nen.XMin, y = Kt.Nen.YMax - Kt.Nen.YMin;
+                _b.Them(HangMucKt.Mai, "Sản xuất, lắp dựng tôn úp đỉnh tường chắn mái", "m", $"Chu vi tường: 2 × ({So.M(x)} + {So.M(y)})", 2 * (x + y) / 1000, "tường chắn mái");
             }
             if (_ch.Mai.TinhDiemHoi)
             {
-                double doc = Mai.Mat.Sum(m => m.Rong) / cos;
+                double doc = Mai.RongTon / cos;
                 _b.Them(HangMucKt.Mai, "Sản xuất, lắp dựng tôn diềm mái, diềm hồi", "m", $"2 đầu hồi × {So.M(doc)} (mép mái dốc)", 2 * doc / 1000, "diềm hồi");
             }
-            foreach (var c in Mai.CuaTroi)
+            foreach (var c in Mai.CuaTroi.Where(c => c.Loai == LoaiThongGioMai.NocGio))
+            {
+                double hd = HinhNocGio.CaoTon(c, Mai, PhanNocGio.TonDiem), hc = HinhNocGio.CaoTon(c, Mai, PhanNocGio.TonChan), l = c.X1 - c.X0;
+                double a = 2 * (hd + hc) * l / 1e6;
+                _b.Them(HangMucKt.Mai, mt, "m2", $"Nóc gió trục y = {So.M(c.YTim)}: diềm treo cao {So.M(hd)} + tôn chân cao {So.M(hc)}, 2 bên × {So.M(l)} = {So.D(a)}", a, "nóc gió", ttTon);
+            }
+            foreach (var c in Mai.CuaTroi.Where(c => c.Loai != LoaiThongGioMai.NocGio))
             {
                 double a = 2 * c.Cao * (c.X1 - c.X0) / 1e6;
                 _b.Them(HangMucKt.Mai, "Cung cấp, lắp dựng lá chớp thông gió mái (louver tôn)", "m2",
@@ -496,7 +518,7 @@ namespace NhaXuong.DuToan.MoHinh.BocKhoiLuong
             foreach (var m in Mai.MangXoi)
             {
                 double dai = m.X1 - m.X0;
-                _b.Them(HangMucKt.ThoatNuoc, $"Sản xuất, lắp dựng {BoTienTo(LowerDau(m.VatLieu), "máng xối", "máng xối")}, khổ {So.Gon(m.Rong)}x{So.Gon(m.Sau)}", "m",
+                _b.Them(HangMucKt.ThoatNuoc, $"Sản xuất, lắp dựng {BoTienTo(LowerDau(m.VatLieu), "máng xối", "máng xối")}, khổ {So.Gon(m.Rong)}x{So.Gon(m.Sau)}" + (m.SauTuong > 0 ? $", thành phía tường chắn cao {So.Gon(m.SauTuong)}" : ""), "m",
                     $"{m.Ma} ({(m.Giua ? "máng giữa" : "máng biên")} trục {m.Truc}): {So.M(dai)}", dai / 1000, m.Ma);
             }
             double cotNgoai = Kt.Nen.CotNgoaiNha;
@@ -506,12 +528,15 @@ namespace NhaXuong.DuToan.MoHinh.BocKhoiLuong
                 foreach (var gm in g.GroupBy(o => o.Mang.Ma))
                 {
                     var mang = gm.First().Mang;
-                    double dai1 = (mang.CaoDoMieng - cotNgoai) / 1000 + _ch.Mai.DoanThemOngM;
+                    double zDau = gm.First().HopThu != null ? gm.First().ZDauOng : mang.CaoDoMieng, dai1 = (zDau - cotNgoai) / 1000 + _ch.Mai.DoanThemOngM;
                     _b.Them(HangMucKt.ThoatNuoc, $"Lắp đặt ống nhựa thoát nước mưa {vl} D{So.Gon(dk)}, nối bằng dán keo".Replace("  ", " "), "m",
-                        $"{gm.Key}: {gm.Count()} ống × ({So.M(mang.CaoDoMieng)} − ({So.M(cotNgoai)}) + {So.Gon(_ch.Mai.DoanThemOngM)})", gm.Count() * dai1, gm.Key,
+                        $"{gm.Key}: {gm.Count()} ống × ({So.M(zDau)} − ({So.M(cotNgoai)}) + {So.Gon(_ch.Mai.DoanThemOngM)})", gm.Count() * dai1, gm.Key,
                         tt => tt.DatSo("d", dk));
                 }
             }
+            int nHop = Mai.Ong.Count(o => o.HopThu != null);
+            if (nHop > 0)
+                _b.Them(HangMucKt.ThoatNuoc, $"Sản xuất, lắp đặt hộp thu nước mái bằng tôn {TuongChanMaiDinhVi.HopRong:0}x{TuongChanMaiDinhVi.HopRong:0}x{TuongChanMaiDinhVi.HopCao:0} kèm cổ thoát xuyên tường", "cái", $"{nHop} ống × 1", nHop, "tường chắn mái");
             int nPheu = Mai.Ong.Count * _ch.Mai.PheuThuMoiOng;
             if (nPheu > 0)
                 _b.Them(HangMucKt.ThoatNuoc, "Lắp đặt phễu thu nước mưa kèm cầu chắn rác", "cái", $"{Mai.Ong.Count} ống × {_ch.Mai.PheuThuMoiOng}", nPheu, "ống");

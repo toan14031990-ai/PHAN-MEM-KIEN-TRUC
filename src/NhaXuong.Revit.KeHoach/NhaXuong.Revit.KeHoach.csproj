@@ -1,13 +1,16 @@
 <Project Sdk="Microsoft.NET.Sdk">
-  <!-- Lớp KẾ HOẠCH DỰNG REVIT: không phụ thuộc Revit API, chạy và kiểm thử được trên mọi máy.
+  <!-- Lớp KẾ HOẠCH DỰNG REVIT: không phụ thuộc Revit API, chạy và kiểm thử được trên mọi máy (net8.0, cùng nền với Revit 2025+).
        Chuyển mô hình đã dựng (NhaXuong.Core) thành danh sách phần tử Revit (Level, trục, cột, dầm, tường, cửa, sàn, mái, móng)
        kèm loại family cần dùng; add-in NhaXuong.Revit chỉ việc đọc kế hoạch và gọi Revit API. -->
   <PropertyGroup>
-    <TargetFramework>netstandard2.0</TargetFramework>
+    <TargetFramework>net8.0</TargetFramework>
     <RootNamespace>NhaXuong.Revit.KeHoach</RootNamespace>
   </PropertyGroup>
   <ItemGroup>
     <ProjectReference Include="..\NhaXuong.Core\NhaXuong.Core.csproj" />
+    <!-- Hình mặt tiền (MatTien, TuongXenKe) và bộ phối màu dùng chung với CAD / SketchUp để Revit cùng hình, cùng màu. -->
+    <ProjectReference Include="..\NhaXuong.Drawing\NhaXuong.Drawing.csproj" />
+    <ProjectReference Include="..\NhaXuong.SketchUp\NhaXuong.SketchUp.csproj" />
   </ItemGroup>
   <ItemGroup>
     <EmbeddedResource Include="CauHinh\*.json" LogicalName="NhaXuong.Revit.KeHoach.CauHinh.%(Filename)%(Extension)" />

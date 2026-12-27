@@ -5,7 +5,7 @@ using System.Linq;
 namespace NhaXuong.Structural.NoiLuc
 {
     /// <summary>Sơ đồ biến hình hoặc thiếu liên kết: ma trận độ cứng suy biến.</summary>
-    public sealed class SoDoBienHinhException : Exception
+    public sealed class SoDoBienHinhException : InvalidOperationException
     {
         public SoDoBienHinhException(string m) : base(m) { }
     }

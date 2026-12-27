@@ -102,6 +102,7 @@ namespace NhaXuong.Core.KetCau
                 for (int i = 0; i <= n; i++) ys.Add(Math.Round(a + (b - a) * i / n));
             }
             ys = ys.Distinct().OrderBy(y => y).ToList();
+            double TrucGan(double y) => doc.Select(t => t.ToaDo).OrderBy(t => Math.Abs(t - y)).First();
             var xs = _m.KhungNgang.Select(k => k.X).OrderBy(x => x).ToList();
             foreach (var s in kt.San)
             {
@@ -112,9 +113,24 @@ namespace NhaXuong.Core.KetCau
                     {
                         if (xs[i + 1] - xs[i] < 1500) continue; // khe nhiệt
                         double xm = (xs[i] + xs[i + 1]) / 2;
+                        if (_ct.LaNhaVanPhong)
+                        {
+                            // Dầm phụ gặp lỗ thang thì dừng ở dầm ngang mép lỗ.
+                            double a = xs[i], b = xs[i + 1];
+                            foreach (var l in s.Lo.Where(l => l.X0 < b - 1 && l.X1 > a + 1 && y > l.Y0 + 1 && y < l.Y1 - 1))
+                                if (l.X0 <= a + 1) a = Math.Max(a, l.X1 - QuyTacNhieuTang.DayVachThang / 2); else b = Math.Min(b, l.X0 + QuyTacNhieuTang.DayVachThang / 2);
+                            if (b - a > 300) _m.DamSanPhu.Add(new DamKc { Ma = $"DP{s.Tang}-{++so}", X0 = a, Y0 = y, X1 = b, Y1 = y, ZTren = zTren, TietDien = _m.DamPhuSan, Tang = s.Tang });
+                            continue;
+                        }
                         if (s.Lo.Any(l => xm > l.X0 && xm < l.X1 && y > l.Y0 + 1 && y < l.Y1 - 1)) continue;
                         _m.DamSanPhu.Add(new DamKc { Ma = $"DP{s.Tang}-{++so}", X0 = xs[i], Y0 = y, X1 = xs[i + 1], Y1 = y, ZTren = zTren, TietDien = _m.DamPhuSan, Tang = s.Tang });
                     }
+                // Dầm ngang đỡ mép lỗ thang, nằm dưới vách buồng thang, gác lên dầm trục hành lang và dầm trục ngoài.
+                if (_ct.LaNhaVanPhong)
+                    foreach (var l in s.Lo)
+                        foreach (double x in new[] { l.X0 + QuyTacNhieuTang.DayVachThang / 2, l.X1 - QuyTacNhieuTang.DayVachThang / 2 })
+                            if (xs.All(v => Math.Abs(v - x) > 300) && x > xs[0] && x < xs[xs.Count - 1])
+                                _m.DamSanPhu.Add(new DamKc { Ma = $"DP{s.Tang}-{++so}", X0 = x, Y0 = TrucGan(l.Y0), X1 = x, Y1 = TrucGan(l.Y1), ZTren = zTren, TietDien = _m.DamPhuSan, Tang = s.Tang });
                 // Ô sàn (trừ lỗ): chia lưới theo mép lỗ.
                 var gx = new List<double> { s.X0, s.X1 }; var gy = new List<double> { s.Y0, s.Y1 };
                 foreach (var l in s.Lo) { gx.Add(l.X0); gx.Add(l.X1); gy.Add(l.Y0); gy.Add(l.Y1); }
@@ -131,7 +147,7 @@ namespace NhaXuong.Core.KetCau
             _m.BeTongSanXuong = _m.OSanXuong.Sum(o => (o.X1 - o.X0) * (o.Y1 - o.Y0)) * _m.SanXuongDay / 1e9;
             if (!Thep) _m.BeTongSanXuong += (_m.DamSanChinh.Sum(d => d.ChieuDai) * _m.DamChinhSan.B * (_m.DamChinhSan.H - _m.SanXuongDay) + _m.DamSanPhu.Sum(d => d.ChieuDai) * _m.DamPhuSan.B * (_m.DamPhuSan.H - _m.SanXuongDay)) / 1e9;
 
-            Dat(true, $"Sàn tầng xưởng ({kt.San.Count} sàn: {string.Join(", ", _m.SanXuong.Select(s => $"tầng {s.Tang} {CaoDo(s.Z)}"))}): bản {(nt.LoaiSan == LoaiSanXuong.SanLienHopDeck ? "liên hợp tôn sàn + BTCT" : "BTCT")} dày {_m.SanXuongDay:0}, " +
+            Dat(true, $"{_ct.ChuTheoNha("Sàn tầng xưởng")} ({kt.San.Count} sàn: {string.Join(", ", _m.SanXuong.Select(s => $"tầng {s.Tang} {CaoDo(s.Z)}"))}): bản {(nt.LoaiSan == LoaiSanXuong.SanLienHopDeck ? "liên hợp tôn sàn + BTCT" : "BTCT")} dày {_m.SanXuongDay:0}, " +
                 $"dầm chính {_m.DamChinhSan.Ten} (nhịp {So(lChinh / 1000)} m, {(_m.DamSanCung ? "liên kết cứng với cột" : "gác khớp")}), dầm phụ {_m.DamPhuSan.Ten} cách ≤ {So(buoc / 1000)} m; {_m.DamSanChinh.Count} dầm chính, {_m.DamSanPhu.Count} dầm phụ; ô sàn trừ {kt.Buong.Count} lỗ buồng thang.");
             double zDinh = ZDinhCotTang(nt);
             if (zDinh > 0) Dat(true, $"Tầng {nt.SoTang}: sàn {CaoDo(nt.CaoDoSan(nt.SoTang))} → đỉnh cột {CaoDo(_ct.KhoiNha.CaoDoDinhCot)}; thông thuỷ dưới dầm sàn tầng 2 = {So((nt.CaoDoSan(2) - _m.SanXuongDay - _m.DamChinhSan.H) / 1000, "0.00")} m.");
