@@ -11,7 +11,7 @@ namespace NhaXuong.Core.QuyTac
 
         /// <summary>
         /// Khu vệ sinh trong xưởng (kienTruc.khuVeSinh): khối dài × rộng đặt từ giao trục khai báo, đi vào trong nhà; chia đôi theo cạnh dài
-        /// thành WC NAM và WC NỮ bằng vách block 200, mỗi phòng một cửa đi 900 × 2100 trên cạnh quay vào trong xưởng. Chưa bố trí thiết bị.
+        /// thành WC NAM và WC NỮ bằng vách block 200, mỗi phòng một cửa đi 900 × 2100 trên cạnh quay vào trong xưởng. Thiết bị bố trí theo cỡ phòng ở BoTriThietBiVeSinh.
         /// </summary>
         private void DungKhuVeSinh()
         {
@@ -52,7 +52,7 @@ namespace NhaXuong.Core.QuyTac
                     var c = TaoCua(LoaiCua.CuaDi1Canh, 900, 2100, 0, cuaW, Lam50((s0 + s1) / 2), k.Tang, p + " (cửa " + ten + ")", true);
                     c.ViTri = $"khu vệ sinh {ma}, {ten}";
                 }
-                _tb.ThongTin(p, $"Khu vệ sinh {ma}: {DinhDang.Met(x1 - x0)} × {DinhDang.Met(y1 - y0)} từ giao trục {k.TuTrucNgang}-{k.TuTrucDoc}, chia WC NAM / WC NỮ (chưa bố trí thiết bị).");
+                _tb.ThongTin(p, $"Khu vệ sinh {ma}: {DinhDang.Met(x1 - x0)} × {DinhDang.Met(y1 - y0)} từ giao trục {k.TuTrucNgang}-{k.TuTrucDoc}, chia WC NAM / WC NỮ.");
             }
         }
     }

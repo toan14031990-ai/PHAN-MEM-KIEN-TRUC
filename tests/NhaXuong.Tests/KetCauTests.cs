@@ -34,7 +34,8 @@ namespace NhaXuong.Tests
         public void Schema14_DocKhaiBaoKetCau()
         {
             var ct = Doc(Mau2);
-            Assert.Equal("1.4", ct.SchemaVersion);
+            Assert.Contains("\"schemaVersion\": \"1.4\"", File.ReadAllText(Path.Combine(TroGiup.ThuMucMau, Mau2)));
+            Assert.Equal(PhienBanSchema.HienTai, ct.SchemaVersion); // đọc xong được nâng lên bản hiện tại
             Assert.Equal(70, ct.KetCau!.DiaChat!.SucChiuTai);
             Assert.Equal(300, ct.KetCau.Coc!.Canh);
             Assert.Equal(LoaiMong.Bang, Doc(Mau3).KetCau!.LoaiMongVanPhong);

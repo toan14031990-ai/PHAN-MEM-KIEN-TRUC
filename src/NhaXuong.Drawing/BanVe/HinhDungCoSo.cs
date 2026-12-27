@@ -176,14 +176,17 @@ namespace NhaXuong.Drawing.BanVe
                 double z1 = z0 + md.CanopyCao, v = md.CanopyVuon;
                 DaTuyen("KT-CANOPY", new[] { P(u, z0), P(u + h * v, z0), P(u + h * v, z1 - 250), P(u + h * (v - 200), z1 - 80), P(u, z1) }, false);
             }
-            const string L = "KT-THANGSAT";
+            const string L = PhuKienMau.LopThangMai;
+            // Block: gốc ở mặt ngoài tường, cốt ±0.000, trục X ra ngoài nhà.
             foreach (var (u, h, z) in _thangBen)
-            {
-                foreach (var d in new[] { 350.0, 410.0 }) Duong(L, P(u + h * d, 0), P(u + h * d, z));
-                foreach (var d in new[] { 560.0, 710.0, 860.0, ThangNho }) Duong(L, P(u + h * d, 2500), P(u + h * d, z));
-                for (double y = 2500; y <= z + 1; y += 750) Duong(L, P(u + h * 350, Math.Min(y, z)), P(u + h * ThangNho, Math.Min(y, z)));
-                for (double y = 1200; y < z - 1000; y += 2400) HinhChuNhat(L, Math.Min(u, u + h * 350), y, Math.Max(u, u + h * 350), y + 60);
-            }
+                PhuKienMau.ChenThangMai(_to, $"BEN_{z:0}", P(u, 0), k =>
+                {
+                    void Ln(double x0, double y0, double x1, double y1) => k.Add(new DuongThang(L, new Diem(x0, y0), new Diem(x1, y1)));
+                    foreach (var d in new[] { 350.0, 410.0 }) Ln(d, 0, d, z);
+                    foreach (var d in new[] { 560.0, 710.0, 860.0, ThangNho }) Ln(d, 2500, d, z);
+                    for (double y = 2500; y <= z + 1; y += 750) Ln(350, Math.Min(y, z), ThangNho, Math.Min(y, z));
+                    for (double y = 1200; y < z - 1000; y += 2400) k.Add(new DaTuyen(L, new[] { new Diem(0, y), new Diem(350, y), new Diem(350, y + 60), new Diem(0, y + 60) }, true));
+                }, latX: h < 0);
         }
 
         /// <summary>Hoành độ mép lỗ cửa cho chuỗi kích thước trong cùng (mặt đứng); trống thì bỏ chuỗi này.</summary>
@@ -414,7 +417,7 @@ namespace NhaXuong.Drawing.BanVe
         protected void GhiChu(string noiDung, IEnumerable<Diem> dich, ViTriGhiChu viTri = ViTriGhiChu.Phai)
         {
             var ds = dich.ToList();
-            if (ds.Count == 0 || string.IsNullOrWhiteSpace(noiDung)) return;
+            if (_tc.Gon || ds.Count == 0 || string.IsNullOrWhiteSpace(noiDung)) return;
             var cu = _ghiChu.FirstOrDefault(g => g.NoiDung == noiDung.ToUpperInvariant());
             if (cu != null) return;
             var g = new GhiChuMuc { NoiDung = noiDung.ToUpperInvariant(), Dich = ds, ViTri = viTri };

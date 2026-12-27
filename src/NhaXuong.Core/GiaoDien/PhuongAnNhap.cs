@@ -56,6 +56,9 @@ namespace NhaXuong.Core.GiaoDien
 
         public event Action? DaThayDoi;
 
+        /// <summary>Việc phải làm ngay sau khi một ô đổi, trước khi báo hộp thoại (trang gọn chép số tường bao ra các mặt khai riêng).</summary>
+        public Action? TruocKhiBao { get; set; }
+
         public PhuongAnNhap(NhanTruong? nhan = null, ThuVienMau? thuVien = null)
         {
             Nhan = nhan ?? NhanTruong.MacDinh();
@@ -69,7 +72,7 @@ namespace NhaXuong.Core.GiaoDien
         public NutTruong Goc() => NutTruong.Goc(CongTrinh, Nhan);
 
         /// <summary>Báo hộp thoại một ô đã được sửa (đánh dấu chưa lưu, cập nhật xem trước).</summary>
-        public void DanhDauDaSua() { CapNhatTen(CongTrinh); DaSua = true; DaThayDoi?.Invoke(); }
+        public void DanhDauDaSua() { TruocKhiBao?.Invoke(); CapNhatTen(CongTrinh); DaSua = true; DaThayDoi?.Invoke(); }
 
         /// <summary>Tên mặc định ứng với kích thước nhà trước lần sửa đang xét.</summary>
         private string _tenTheoKichThuoc;

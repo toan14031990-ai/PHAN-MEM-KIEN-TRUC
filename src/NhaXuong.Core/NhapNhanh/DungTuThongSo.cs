@@ -66,7 +66,7 @@ namespace NhaXuong.Core.NhapNhanh
             if (dai > 600000) { tb.Loi("chieuDai", $"Chiều dài nhà {ThongSoNhanh.M(dai)} m không hợp lý: kiểm tra đơn vị."); dai = 600000; }
             if (dai < buoc) { tb.Loi("chieuDai", $"Chiều dài nhà {ThongSoNhanh.M(dai)} m nhỏ hơn bước cột {ThongSoNhanh.M(buoc)} m."); dai = buoc; }
             // Dài, rộng tính phủ bì tường: trục biên lùi vào trong mép tường.
-            double lui = thep ? 200 : 220;
+            const double lui = 220; // tường bao gạch 220, cột áp sát mặt trong tường
             var nhipDanhNghia = nhip.ToList();
             nhip = nhip.ToList(); nhip[0] -= lui; nhip[nhip.Count - 1] -= lui;
             var dsBuoc = ChiaBuoc.ChiaDeu(dai, buoc, lui);
@@ -100,6 +100,10 @@ namespace NhaXuong.Core.NhapNhanh
                     KheNhiet = new KheNhietKhaiBao { CheDo = CheDoKheNhiet.Khong },
                 },
             };
+            ct.KienTruc = new KienTruc();
+            ct.KienTruc.ChieuCaoTuong.TuongBao = 1500;
+            ct.KienTruc.ChieuCaoTuong.DayTuongBao = lui;
+            ct.KienTruc.ChieuCaoTuong.TamTuongBao = LoaiTamBaoChe.Ton1Lop;
             // Xưởng nhiều tầng: bước cột phải đủ chứa buồng thang, tính trước để văn phòng và khoang giằng theo đúng lưới trục.
             if (vao.SoTangXuong is int tangX && tangX >= 2)
             {
@@ -225,7 +229,8 @@ namespace NhaXuong.Core.NhapNhanh
         {
             double lui = ChiaBuoc.LuiTrucBien(k);
             double dai = k.BuocCot is { Count: > 0 } bc ? bc.Sum() + 2 * lui : k.ChiaBuoc?.ChieuDaiTong ?? 0;
-            return TenMacDinh(k.Nhip.Sum() + 2 * lui, dai);
+            // Có nhập chiều rộng thì lấy ngay số đó: danh sách nhịp chỉ được chia lại ở lần dựng mô hình kế tiếp.
+            return TenMacDinh(k.ChieuRong is double w && w > 0 ? w : k.Nhip.Sum() + 2 * lui, dai);
         }
 
         /// <summary>

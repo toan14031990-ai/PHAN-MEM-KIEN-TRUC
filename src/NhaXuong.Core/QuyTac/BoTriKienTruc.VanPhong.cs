@@ -434,7 +434,7 @@ namespace NhaXuong.Core.QuyTac
         /// <summary>Hình chữ nhật thông thuỷ của phòng (mặt trong các tường bao quanh).</summary>
         public static (double X0, double Y0, double X1, double Y1) LongThongThuy(PhongDinhVi r, IEnumerable<TuongDinhVi> tuong)
         {
-            var ds = tuong.Where(w => w.CoTang(r.Tang)).ToList();
+            var ds = tuong.Where(w => w.CoTang(r.Tang) && !w.LaHopKyThuat).ToList();
             double Lan(bool doc, double c, double a, double b, int huong)
             {
                 double max = 0;
@@ -459,7 +459,7 @@ namespace NhaXuong.Core.QuyTac
         public static double DienTichThongThuy(PhongDinhVi r, IEnumerable<TuongDinhVi> tuong)
         {
             var (x0, y0, x1, y1) = LongThongThuy(r, tuong);
-            return Math.Max(0, (x1 - x0) * (y1 - y0)) / 1e6;
+            return Math.Max(0, (x1 - x0) * (y1 - y0) / 1e6 - (r.ThietBiWc?.DienTichHopKt ?? 0));
         }
 
         private void TinhDienTichPhong()

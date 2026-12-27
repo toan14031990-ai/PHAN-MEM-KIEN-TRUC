@@ -15,7 +15,11 @@ namespace NhaXuong.Drawing.BanVe.KetCau
     public sealed class HeGiangCotKc : ToNhieuHinhKc
     {
         public const string TenBanVe = "HỆ GIẰNG CỘT – MẶT ĐỨNG";
-        public HeGiangCotKc(MoHinhDaDung m, ChuanBanVe c, TuyChonMatBang? tc) : base(m, c, tc) { }
+        private const int HangCotMoiTo = 3;
+        private readonly int _soTo;
+        public HeGiangCotKc(MoHinhDaDung m, ChuanBanVe c, TuyChonMatBang? tc, int soTo = 0) : base(m, c, tc) { _soTo = soTo; }
+        /// <summary>Số tờ: mái một nóc trên nhà nhiều nhịp thì mỗi hàng cột cao một khác, nhiều mặt đứng không vừa một tờ.</summary>
+        public static int SoTo(MoHinhDaDung m, ChuanBanVe c) => Math.Max(1, (new HeGiangCotKc(m, c, null).NhomHangCot().Count + HangCotMoiTo - 1) / HangCotMoiTo);
         protected override string TieuDeTo => TenBanVe;
         private MoHinhMai Mai => _m.KienTruc.Mai;
         private static readonly int[] Muc = { 100, 150, 200, 250, 300, 400 };
@@ -39,17 +43,17 @@ namespace NhaXuong.Drawing.BanVe.KetCau
         {
             int tl = Muc[muc];
             var ds = new List<Hinh>();
-            var doc = Luoi.TrucDocChinh.ToList();
-            foreach (var g in doc.GroupBy(t => ChuKy(t.Ten)))
-            {
-                var ten = g.Select(t => t.Ten).ToList();
-                if (!KC.Cot.Any(c => c.Cot.TrucDoc == ten[0] && c.Cot.Loai != LoaiCot.Hoi)) continue;
-                ds.Add(HinhHangCot(ten, tl));
-            }
+            var nhom = NhomHangCot();
+            foreach (var ten in nhom.Skip(_soTo * HangCotMoiTo).Take(HangCotMoiTo)) ds.Add(HinhHangCot(ten, tl));
+            if ((_soTo + 1) * HangCotMoiTo < nhom.Count) return ds; // khung đầu hồi nằm ở tờ cuối
             var hoi = Luoi.TrucNgangChinh.First();
             if (KC.Cot.Any(c => c.Cot.Loai == LoaiCot.Hoi) || KC.XaGoTuongDs.Any(x => x.Mat == hoi.Ten)) ds.Add(HinhDauHoi(hoi.Ten, Math.Max(100, tl / 2)));
             return ds;
         }
+
+        /// <summary>Các hàng cột dọc, hàng giống nhau gộp một nhóm.</summary>
+        private List<List<string>> NhomHangCot() => Luoi.TrucDocChinh.GroupBy(t => ChuKy(t.Ten)).Select(g => g.Select(t => t.Ten).ToList())
+            .Where(ten => KC.Cot.Any(c => c.Cot.TrucDoc == ten[0] && c.Cot.Loai != LoaiCot.Hoi)).ToList();
 
         private Hinh HinhHangCot(List<string> trucs, int tl)
         {

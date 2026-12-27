@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Globalization;
 using System.Linq;
+using NhaXuong.Core.MoHinh;
 using NhaXuong.Core.QuyTac;
 using NhaXuong.Drawing.BoCuc;
 using NhaXuong.Drawing.CauHinh;
@@ -40,8 +41,16 @@ namespace NhaXuong.Drawing.BanVe
             }
             ds.Add(NepDauHoi());
             var tuong = _m.KienTruc.Tuong.Where(w => w.Loai == LoaiTuong.BaoChe && w.CaoXay > 0).OrderBy(w => w.CaoXay).FirstOrDefault();
-            if (tuong != null) ds.Add(TiepGiapTuongTon(tuong.CaoXay));
+            if (tuong != null) ds.Add(TiepGiapTuongTon(tuong));
             return ds;
+        }
+
+        /// <summary>Tấm bao che phía trên tường bao: tên ghi trên chi tiết và chiều dày vẽ (tôn vẽ theo chiều cao sóng).</summary>
+        private (string Ten, double Day, bool Panel) Tam(TuongDinhVi? w = null)
+        {
+            w ??= _m.KienTruc.Tuong.Where(x => x.Loai == LoaiTuong.BaoChe && x.LoaiTam != LoaiTamBaoChe.Khong).GroupBy(x => (x.LoaiTam, x.DayTam)).OrderByDescending(g => g.Count()).FirstOrDefault()?.First();
+            bool panel = w != null && w.LoaiTam is not (LoaiTamBaoChe.Ton1Lop or LoaiTamBaoChe.Khong);
+            return panel ? ($"{MatBangKienTruc.TenTam(w!.LoaiTam).ToUpperInvariant()} DÀY {So(w.DayTam)} MM", w.DayTam, true) : ("TÔN TƯỜNG", 15, false);
         }
 
         // ───────────────────────────── khung vẽ chung ─────────────────────────────
@@ -189,8 +198,10 @@ namespace NhaXuong.Drawing.BanVe
             // Cột (mặt ngoài tại x = 0) và tôn tường bên ngoài.
             double yDayCot = -700, yDinhCot = 155 * ky;
             Pl(h, LThay, false, 0, yDayCot, 0, yDinhCot, 220, yDinhCot, 220, yDayCot);
-            Ngat(h, -40, yDayCot, 260, yDayCot, h.S);
-            Ln(h, LCat, -30, -20, -30, yDayCot); Ln(h, LCat, -24, -20, -24, yDayCot);
+            var tam = Tam();
+            double xTam = tam.Panel ? -24 - tam.Day : -30;
+            Ngat(h, Math.Min(-40, xTam - 10), yDayCot, 260, yDayCot, h.S);
+            Ln(h, LCat, xTam, -20, xTam, yDayCot); Ln(h, LCat, -24, -20, -24, yDayCot);
             // Vì kèo: cánh trên dốc i vào trong, cao đầu kèo 450, đầu kèo có mặt bích.
             double xKeo = 1150, hKeo = 450;
             double Yk(double x) => yDinhCot + i * (x - 220);
@@ -229,7 +240,7 @@ namespace NhaXuong.Drawing.BanVe
             h.GhiChu.Add(($"MÁI TÔN, i = {So(Mai.DoDoc)}%", new(1000, Yt(1000) + 14)));
             h.GhiChu.Add(("THÉP ĐỠ MÁNG L50×2 @1200; " + vl.ToUpperInvariant() + $", RỘNG {W:0}, SÂU {H:0}, DỐC {So(mx.DoDoc)}% VỀ ỐNG", new(-278 * kx, -6)));
             h.GhiChu.Add(($"ỐNG THOÁT NƯỚC MÁI {(ong?.VatLieu ?? "PVC").ToUpperInvariant()} D{dOng:0}", new(xc + dOng / 2, -400)));
-            h.GhiChu.Add(("TÔN TƯỜNG", new(-27, -480)));
+            h.GhiChu.Add((tam.Ten, new((xTam - 24) / 2, -480)));
             h.GhiChu.Add((Mai.KetCau.LaThep ? "CỘT THÉP" : "CỘT BTCT", new(110, -560)));
             h.GhiChu.Add(("VÌ KÈO THÉP", new(1000, Yk(1000) - hKeo * 0.85)));
             h.Cd.Add((new Diem2(0, H), CaoDo(mx.CaoDoMieng) + " (MIỆNG MÁNG)"));
@@ -291,8 +302,9 @@ namespace NhaXuong.Drawing.BanVe
             h.Tt.Add(new ToMau("KT-MC-HATCH", new[] { new Diem(245, -247), new Diem(445, -247), new Diem(445, -560), new Diem(245, -560) }, MauToMau.GachCheo) { TyLeMau = 1.2 * h.S });
             Ngat(h, 225, -560, 465, -560, h.S);
             // Tôn tường và xà gồ tường.
-            Ln(h, LCat, 0, 0, 0, -600); Ln(h, LManh, 15, 0, 15, -600);
-            ThepC(h, 30, -520, 60, 120, 1);
+            var tam = Tam();
+            Ln(h, LCat, 0, 0, 0, -600); Ln(h, tam.Panel ? LCat : LManh, tam.Day, 0, tam.Day, -600);
+            ThepC(h, tam.Day + 15, -520, 60, 120, 1);
             Ngat(h, -30, -600, 100, -600, h.S);
             h.GhiChu.Add(("NẸP ĐẦU HỒI TÔN DÀY 0,45 MM", new(-14, 317)));
             h.GhiChu.Add(("TÔN MÁI", new(660, 296)));
@@ -300,38 +312,42 @@ namespace NhaXuong.Drawing.BanVe
             h.GhiChu.Add(("THÉP HỘP 50×50", new(57, 28)));
             h.GhiChu.Add(("VÍT", new(10, 30)));
             h.GhiChu.Add(("KE GÓC", new(92, 20)));
-            h.GhiChu.Add(("TÔN TƯỜNG", new(8, -190)));
+            h.GhiChu.Add((tam.Ten, new(tam.Day / 2, -190)));
             h.GhiChu.Add(("DẦM THÉP", new(395, -100)));
             h.GhiChu.Add((Mai.KetCau.LaThep ? "CỘT THÉP" : "CỘT BTCT", new(352, -420)));
-            h.GhiChu.Add(("XÀ GỒ TƯỜNG", new(60, -460)));
+            h.GhiChu.Add(("XÀ GỒ TƯỜNG", new(tam.Day + 45, -460)));
             return Dong(h);
         }
 
         // ───────────────────────────── chân tường tôn ─────────────────────────────
 
-        private ToBanVe TiepGiapTuongTon(double caoXay)
+        private ToBanVe TiepGiapTuongTon(TuongDinhVi w)
         {
-            var h = new Hinh { Ten = "CHI TIẾT TIẾP GIÁP TƯỜNG GẠCH VÀ TÔN", S = _c.Quy(5) };
-            // Tường gạch 220 (đỉnh tường y = 0, mặt ngoài x = 0).
-            Pl(h, LCat, false, -220, -450, -220, 0, 0, 0, 0, -450);
-            h.Tt.Add(new ToMau("KT-MC-HATCH", new[] { new Diem(-220, -450), new Diem(-220, 0), new Diem(0, 0), new Diem(0, -450) }, MauToMau.GachCheo) { TyLeMau = 1.0 * h.S });
-            Ngat(h, -240, -450, 20, -450, h.S);
+            double caoXay = w.CaoXay, D = w.Day;
+            var tam = Tam(w);
+            var h = new Hinh { Ten = tam.Panel ? "CHI TIẾT TIẾP GIÁP TƯỜNG GẠCH VÀ PANEL" : "CHI TIẾT TIẾP GIÁP TƯỜNG GẠCH VÀ TÔN", S = _c.Quy(5) };
+            // Tường gạch dày D (đỉnh tường y = 0, mặt ngoài x = 0).
+            Pl(h, LCat, false, -D, -450, -D, 0, 0, 0, 0, -450);
+            h.Tt.Add(new ToMau("KT-MC-HATCH", new[] { new Diem(-D, -450), new Diem(-D, 0), new Diem(0, 0), new Diem(0, -450) }, MauToMau.GachCheo) { TyLeMau = 1.0 * h.S });
+            Ngat(h, -D - 20, -450, 20, -450, h.S);
             // Tôn ngắt nước: lên 202 sau tôn tường, phủ đỉnh tường, ra ngoài 27, gập xuống 60.
-            Pl(h, LCat, false, -20, 204, -20, 2, 27, 2, 27, -58, 20, -58);
+            Pl(h, LCat, false, -tam.Day - 5, 204, -tam.Day - 5, 2, 27, 2, 27, -58, 20, -58);
             // Tôn tường: chân tôn cách đỉnh tường 7, chạy lên.
-            Ln(h, LCat, 0, 7, 0, 650); Ln(h, LManh, -15, 7, -15, 650);
-            Ngat(h, -40, 650, 20, 650, h.S);
+            Ln(h, LCat, 0, 7, 0, 650); Ln(h, tam.Panel ? LCat : LManh, -tam.Day, 7, -tam.Day, 650);
+            if (tam.Panel) Ln(h, LCat, 0, 7, -tam.Day, 7);
+            Ngat(h, -tam.Day - 25, 650, 20, 650, h.S);
             // Xà gồ tường (C) trên đỉnh tường.
-            ThepC(h, -140, 100, 100, 75, 1);
-            h.Tt.Add(new DuongTron(LThay, new Diem(-30, 140), 5));
-            var k = new KichThuocThang { Lop = "KT-KICHTHUOC", KieuKichThuoc = _c.KichThuoc.Ten, Goc = 0, Diem1 = new Diem(-220, -300), Diem2 = new Diem(0, -300), DiemDuongKichThuoc = new Diem(-110, -340) };
-            k.ViTriChu = new Diem(-110, -340 + (_c.KichThuoc.KhoangCachChu + _c.CoChu.KichThuoc / 2) * h.S);
+            double xXg = -tam.Day - 25;
+            ThepC(h, xXg - 100, 100, 100, 75, 1);
+            h.Tt.Add(new DuongTron(LThay, new Diem(xXg + 10, 140), 5));
+            var k = new KichThuocThang { Lop = "KT-KICHTHUOC", KieuKichThuoc = _c.KichThuoc.Ten, Goc = 0, Diem1 = new Diem(-D, -300), Diem2 = new Diem(0, -300), DiemDuongKichThuoc = new Diem(-D / 2, -340) };
+            k.ViTriChu = new Diem(-D / 2, -340 + (_c.KichThuoc.KhoangCachChu + _c.CoChu.KichThuoc / 2) * h.S);
             h.Kt.Add(k);
-            h.GhiChu.Add(("TÔN TƯỜNG", new(-8, 450)));
-            h.GhiChu.Add(("VÍT TỰ KHOAN", new(-30, 140)));
-            h.GhiChu.Add(("XÀ GỒ THÉP", new(-90, 175)));
+            h.GhiChu.Add((tam.Ten, new(-tam.Day / 2, 450)));
+            h.GhiChu.Add(("VÍT TỰ KHOAN", new(xXg + 10, 140)));
+            h.GhiChu.Add(("XÀ GỒ THÉP", new(xXg - 50, 175)));
             h.GhiChu.Add(("TÔN NGẮT NƯỚC DÀY 0,45 MM", new(27, -28)));
-            h.GhiChu.Add(("TƯỜNG GẠCH DÀY 220", new(-135, -200)));
+            h.GhiChu.Add(($"TƯỜNG GẠCH DÀY {D:0}", new(-D * 0.6, -200)));
             h.Cd.Add((new Diem2(0, 0), CaoDo(caoXay) + " (ĐỈNH TƯỜNG XÂY)"));
             return Dong(h);
         }

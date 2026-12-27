@@ -351,6 +351,9 @@ namespace NhaXuong.Drawing.HoSo
         public static string TenTo(IReadOnlyList<string> ten)
         {
             var ds = ten.Distinct().ToList();
+            // Tờ thiết bị vệ sinh: khung tên chỉ ghi tên chung, số hình, nơi và tầng đã có ở tên từng hình (ghi đủ thì tràn ô tên bản vẽ).
+            if (ds.All(t => t.StartsWith(ChiTietWc.TenBanVe + " ", StringComparison.Ordinal)))
+                return ds.Count > 1 ? ChiTietWc.TenBanVe : ds[0].Substring(0, ChiTietWc.TenBanVe.Length + 3);
             if (ds.Count == 1) return ds[0];
             var tu = ds.Select(t => t.Split(' ')).ToList();
             int n = 0;

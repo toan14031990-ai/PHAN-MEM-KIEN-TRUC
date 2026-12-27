@@ -54,6 +54,12 @@ namespace NhaXuong.Drawing.BanVe.KetCau
                 ("KC-GIANG-COT", HeGiangCotKc.TenBanVe, (tc, _) => new HeGiangCotKc(m, chuan, tc).Tao()),
                 ("KC-CT-LIEN-KET", ChiTietLienKetKc.TenBanVe, (tc, _) => new ChiTietLienKetKc(m, chuan, tc).Tao()),
             });
+            int soToGiang = HeGiangCotKc.SoTo(m, chuan);
+            for (int j = 1; j < soToGiang; j++)
+            {
+                int so = j;
+                ds.Insert(ds.FindIndex(d => d.Duoi == "KC-CT-LIEN-KET"), ($"KC-GIANG-COT-{j + 1}", HeGiangCotKc.TenBanVe, (tc, _) => new HeGiangCotKc(m, chuan, tc, so).Tao()));
+            }
             if (MatBangSanKc.CanLap(kc)) ds.Insert(ds.FindIndex(d => d.Duoi == "KC-MB-MAI"), ("KC-MB-SAN", MatBangSanKc.TenBanVe, (tc, _) => new MatBangSanKc(m, chuan, tc).Tao()));
             if (ThepBtctKc.CanLap(kc)) ds.Add(("KC-THEP-BTCT", ThepBtctKc.TenBanVe, (tc, _) => new ThepBtctKc(m, chuan, tc).Tao()));
             ds.Add(("KC-THONG-KE", ThongKeKc.TenBanVe, (tc, _) => new ThongKeKc(m, chuan, tc).Tao()));

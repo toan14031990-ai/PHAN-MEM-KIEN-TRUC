@@ -10,7 +10,7 @@ namespace NhaXuong.GiaoDien
     {
         private Button DungNutNhapCad()
         {
-            var b = new Button { Text = "Nhập CAD đã sửa tay…", Width = 170, Height = 30 };
+            var b = new NutBo("Nhập CAD đã sửa tay…");
             _tip.SetToolTip(b, "Chọn tệp DWG / DXF phần mềm đã xuất và anh đã sửa trong AutoCAD (dời, thêm, bớt cửa, cột, vách; kéo trục; sửa cao độ).\nPhần mềm đọc chỗ sửa, cập nhật thông số để mặt bằng, mặt đứng, mặt cắt vẽ lại khớp nhau.");
             b.Click += (_, _) =>
             {

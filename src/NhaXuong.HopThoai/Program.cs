@@ -14,7 +14,7 @@ namespace NhaXuong.HopThoai
     /// <summary>
     /// NhaXuongHopThoai.exe [phuong_an.json]: mở hộp thoại NHAXUONG không cần AutoCAD; nút "Xuất bộ DXF…" ghi mỗi bộ hồ sơ
     /// một tệp DXF nhiều layout (mở bằng AutoCAD rồi lưu DWG). Tuỳ chọn chụp ảnh demo:
-    /// --anh &lt;tep.png&gt; [--trang &lt;số tab&gt;] [--mau &lt;MA&gt;] [--mota "&lt;mô tả&gt;"] [--tu-mau] [--hinh "&lt;tên hình xem trước&gt;"] [--cho &lt;ms&gt;]
+    /// --anh &lt;tep.png&gt; [--trang &lt;số tab, mở chế độ đầy đủ&gt;] [--mau &lt;MA&gt;] [--mota "&lt;mô tả&gt;"] [--tu-mau] [--hinh "&lt;tên hình xem trước&gt;"] [--cho &lt;ms&gt;]
     /// </summary>
     internal static class Program
     {
@@ -39,7 +39,7 @@ namespace NhaXuong.HopThoai
                 f.Shown += (_, _) =>
                 {
                     if (Lay("--mota") is string mt) f.GhiMoTa(mt, args.Contains("--tu-mau"));
-                    if (int.TryParse(Lay("--trang"), out var t)) f.ChonTrang(t);
+                    if (int.TryParse(Lay("--trang"), out var t)) { f.DatCheDoGon(false); f.ChonTrang(t); }
                     f.KiemTraVaXemTruoc();
                     if (Lay("--hinh") is string h) f.ChonHinhXemTruoc(h);
                     hen.Start();

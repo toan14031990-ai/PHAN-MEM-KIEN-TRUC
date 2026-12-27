@@ -4,6 +4,7 @@ using System.Linq;
 using NhaXuong.Core.MoHinh;
 using NhaXuong.Core.QuyTac;
 using NhaXuong.Drawing.CauHinh;
+using NhaXuong.Drawing.TrungGian;
 
 namespace NhaXuong.Drawing.BanVe
 {
@@ -16,6 +17,18 @@ namespace NhaXuong.Drawing.BanVe
     /// <summary>Phụ kiện có trong bản vẽ mẫu mà mô hình chưa khai báo. Tính một chỗ để mặt bằng, mặt bằng mái, mặt đứng khớp nhau.</summary>
     public static class PhuKienMau
     {
+        /// <summary>Đầu tên các block thang thép lên mái: …MB (mặt bằng mái), …DUNG_cao (nhìn thẳng), …BEN_cao (nhìn nghiêng).</summary>
+        public const string KhoiThangMai = "NX_THANGMAI_";
+        public const string LopThangMai = "KT-THANGSAT";
+
+        /// <summary>Chèn thang lên mái: mỗi hướng nhìn một block, trong CAD sửa hoặc thay một lần là đổi ở mọi tờ có nó.</summary>
+        internal static void ChenThangMai(ToBanVe to, string ten, Diem viTri, Action<List<ThucThe>> ve, bool latX = false, bool latY = false)
+        {
+            ten = KhoiThangMai + ten;
+            if (!to.Khoi.ContainsKey(ten)) { var k = new KhoiVe { Ten = ten }; ve(k.ThucThe); to.Khoi[ten] = k; }
+            to.Them(new ChenKhoi { Lop = LopThangMai, TenKhoi = ten, ViTri = viTri, LatX = latX, LatY = latY });
+        }
+
         public static List<CanopyDinhVi> Canopy(MoHinhDaDung m, ChuanBanVe c)
         {
             var md = c.MatDung; var kq = new List<CanopyDinhVi>();

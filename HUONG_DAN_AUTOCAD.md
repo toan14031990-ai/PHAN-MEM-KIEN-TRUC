@@ -67,6 +67,16 @@ Không muốn cài: gõ `NETLOAD` và chọn `dist\NhaXuong.bundle\Contents\NhaX
 
 ### Hộp thoại
 
+![Giao diện gọn](mau/ket_qua_moc13/00_giao_dien_gon.png)
+
+Mở lên là **giao diện gọn**: một trang với các số cơ bản của nhà xưởng (kích thước, số tầng, lưới cột, mái, tường, cửa). Ô cửa, ô nhịp để trống thì
+phần mềm tự chọn và ghi cỡ đang dùng bên cạnh. Nút **Thông số đầy đủ…** mở mọi trang mô tả dưới đây, **Về giao diện gọn** để quay lại; số đã nhập giữ nguyên.
+
+Bên phải là **tờ tổng hợp**: mặt bằng, mặt đứng dọc, mặt đứng đầu hồi và mặt cắt ngang trên cùng một tờ. Sửa số ở bên trái là cả bốn hình vẽ lại.
+Nhà nhiều tầng: chọn mặt bằng từng tầng ở ô **Xem trước**; các hình riêng lẻ khác (mặt cắt dọc, mặt bằng mái…) cũng ở đó.
+
+**Tường bao ngoài**: nhập chiều dày × chiều cao phần xây (mặc định 220 × 1500), rồi chọn phía trên là **Tôn** hoặc **Panel**.
+
 ![Hộp thoại](mau/ket_qua_moc13/01_mau_mo_ta.png)
 
 - **Mẫu & mô tả**: chọn một trong 13 mẫu xưởng (nhấp đúp để nạp), hoặc viết mô tả bằng chữ, ví dụ
@@ -88,6 +98,19 @@ Không muốn cài: gõ `NETLOAD` và chọn `dist\NhaXuong.bundle\Contents\NhaX
 Nhấn **Vẽ vào bản vẽ** → chọn điểm đặt (Enter = (0,0) với bản vẽ trống, hoặc bên phải phần đã vẽ) → AutoCAD vẽ, tạo layout
 `KT-01…` (`KC-01…`), in tóm tắt, kết quả tự kiểm tra trình bày, rồi ZOOM E. Bộ kết cấu đặt bên dưới bộ kiến trúc trong model space.
 Phương án và tuỳ chọn được giữ trong phiên AutoCAD: gõ lại NHAXUONG thấy đúng thông số lần trước.
+
+### Dời cửa đi, thang bộ ngay trên khung xem
+
+Trên mặt bằng tầng 1, bấm giữ cửa cuốn, kéo sang gian khác rồi thả. Cửa tự cân giữa hai trục của gian; cửa sổ, mái hiên, ram dốc, mặt đứng,
+mặt cắt vẽ lại theo. Gian không đặt được thì có dòng báo và cửa giữ chỗ cũ. Nút **Trả về chỗ cũ** bỏ mọi chỗ đã kéo.
+
+- **Cửa đi thường**: kéo dọc tường hoặc sang mặt khác. Thả gần giữa gian thì cửa vào đúng giữa hai trục, thả lệch thì cửa đứng ở chỗ thả.
+- **Thang bộ**: kéo cả buồng thang sang gian khác ở hai mặt dọc nhà, trên mặt bằng tầng nào cũng được. Cửa và cửa sổ của thang theo ở mọi tầng.
+  Hai thang quá gần nhau hoặc vượt khoảng cách thoát nạn thì phần mềm vẫn dời và nhắc.
+- **Mặt cắt**: A-A (cắt dọc), B-B (cắt ngang) tự đi qua thang bộ, cửa cuốn. Kéo ký hiệu chữ A, B ở mép ngoài mặt bằng để dời đường cắt;
+  đã dời thì đường cắt đứng ở đó, không tự chạy theo thang nữa. Nút **Thêm mặt cắt**: chọn cắt ngang hay cắt dọc nhà, bấm vào chỗ cần cắt
+  trên mặt bằng; C-C, D-D… hiện ngay trên tờ tổng hợp và có tờ riêng khi xuất. Bấm (không kéo) vào ký hiệu để xem riêng, đổi hướng nhìn, xoá.
+- **Cửa sổ** không kéo được, tự bố trí lại theo cửa và thang.
 
 ### Nhập lại bản vẽ đã sửa tay
 

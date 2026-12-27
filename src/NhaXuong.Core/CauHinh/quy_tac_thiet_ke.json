@@ -151,7 +151,6 @@
     "khoangHoDinhRayDenDinhCotMin": 1500
   },
   "tamCotKhungDauHoiCachTruc": {
-    "ghiChu": "Không khai báo = mép ngoài cột khung đầu hồi trùng trục hồi. BTCT lắp ghép: tâm cột khung đầu hồi lùi vào 500 mm (quy tắc định vị nhà công nghiệp một tầng).",
-    "Btct": 500
+    "ghiChu": "Không khai báo = mép ngoài cột khung đầu hồi trùng trục hồi, sát mặt trong tường (theo bản vẽ mẫu). Riêng BTCT lắp ghép một tầng, khi cần tâm cột lùi vào 500 mm thì khai báo \"Btct\": 500."
   }
 }

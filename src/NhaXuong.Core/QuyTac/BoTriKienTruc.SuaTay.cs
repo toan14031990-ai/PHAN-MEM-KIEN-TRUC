@@ -18,6 +18,8 @@ namespace NhaXuong.Core.QuyTac
             if (ds == null || ds.Count == 0) return cot;
             var kq = cot.ToList();
             int TimCot(ToaDoKhaiBao p) => kq.FindIndex(c => Math.Abs(c.X - p.X) <= DungSai && Math.Abs(c.Y - p.Y) <= DungSai);
+            // Cột nhích ít vẫn thuộc khung cũ; dời hoặc thêm xa hẳn thì mặt phẳng khung lấy tại tim cột mới.
+            static CotDinhVi Dat(CotDinhVi c, ToaDoKhaiBao p) => c with { X = p.X, Y = p.Y, XKhung = Math.Abs(p.X - c.X) <= 1500 ? c.XKhung : p.X };
             for (int i = 0; i < ds.Count; i++)
             {
                 var s = ds[i]; string o = $"kienTruc.suaTay.cot[{i}]";
@@ -26,12 +28,12 @@ namespace NhaXuong.Core.QuyTac
                     int k = TimCot(s.Goc);
                     if (k < 0) { tb.CanhBao(o, $"Cột sửa tay tại ({s.Goc.X:0}, {s.Goc.Y:0}) không còn trong mô hình, chỗ sửa này không áp dụng được."); continue; }
                     if (s.Moi == null) kq.RemoveAt(k);
-                    else kq[k] = kq[k] with { X = s.Moi.X, Y = s.Moi.Y };
+                    else kq[k] = Dat(kq[k], s.Moi);
                 }
                 else if (s.Moi != null)
                 {
                     if (cot.Count == 0 || TimCot(s.Moi) >= 0) continue;
-                    kq.Add(cot.OrderBy(c => Math.Abs(c.X - s.Moi.X) + Math.Abs(c.Y - s.Moi.Y)).First() with { X = s.Moi.X, Y = s.Moi.Y, TaiKheNhiet = false });
+                    kq.Add(Dat(cot.OrderBy(c => Math.Abs(c.X - s.Moi.X) + Math.Abs(c.Y - s.Moi.Y)).First(), s.Moi) with { TaiKheNhiet = false });
                 }
             }
             tb.CanhBao("kienTruc.suaTay.cot", $"Có {ds.Count} cột dời / thêm / bớt bằng tay: kiểm tra lại khung kết cấu trước khi dùng bộ bản vẽ kết cấu.");

@@ -216,7 +216,7 @@ namespace NhaXuong.Core.KetCau
         {
             var doc = TrucDoc;
             var ngang = TrucNgang;
-            var khungCot = _cot.Where(c => c.Loai is LoaiCot.Bien or LoaiCot.Giua).GroupBy(c => Math.Round(c.X)).OrderBy(g => g.Key).ToList();
+            var khungCot = _cot.Where(c => c.Loai is LoaiCot.Bien or LoaiCot.Giua).GroupBy(c => Math.Round(c.XKhung)).OrderBy(g => g.Key).ToList();
             var demTruc = khungCot.GroupBy(g => g.First().TrucNgang).ToDictionary(g => g.Key, g => g.Count());
             var thuTu = new Dictionary<string, int>();
             foreach (var g in khungCot)

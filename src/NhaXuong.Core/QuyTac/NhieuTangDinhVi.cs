@@ -174,6 +174,8 @@ namespace NhaXuong.Core.QuyTac
         public string NguonDam { get; set; } = "";
         /// <summary>Toạ độ Y các dầm phụ dọc nhà (mọi trục dọc + chia đều trong nhịp).</summary>
         public List<double> YDamPhu { get; set; } = new();
+        /// <summary>Khoảng cách tối thiểu giữa hai lối ra xa nhau nhất của một tầng (QCVN 06:2022, 3.2.8), mm.</summary>
+        public double CachHaiLoiRa { get; set; }
         /// <summary>Khoảng cách thoát nạn giới hạn (m) và lớn nhất đo được mỗi tầng.</summary>
         public double KhoangCachGioiHan { get; set; }
         public string CanCuKhoangCach { get; set; } = "";

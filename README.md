@@ -733,7 +733,7 @@ Công trình mới cũng không tự đặt khe nhiệt, cột đôi (`khoiNha.k
 
 **Mặt bằng mái, mặt đứng, mặt cắt** trình bày theo bản vẽ mẫu: cao độ bên trái có đường suốt hình, kích thước cửa / trục / tổng phía dưới, chân tường tô đặc,
 mái canopy trên cửa xe, thang thép lên mái, ký hiệu lớp M1 / S1 / n1 với bảng cấu tạo. Canopy và thang chỉnh ở mục `matDung` của `chuan_ban_ve.json`.
-Nhà nhiều nhịp rộng tới 36 m dùng một mái hai dốc trùm cả nhà (`rongHaiMaiDocToiDa` trong `kien_truc.json`).
+Nhà nhiều nhịp mặc định một nóc giữa nhà, dốc về hai bên. Muốn mỗi nhịp một nóc, máng xối giữa thì đặt `kienTruc.mai.dang` = `NhieuNhipMangXoiGiua` (mặc định chung: `dangNhieuNhip` trong `kien_truc.json`).
 
 ## Thay chuẩn công ty
 

@@ -74,8 +74,7 @@
   "mai": {
     "ghiChu": "Mốc 3. Dạng mái mặc định, vươn mái, sênô, tôn, cách nhiệt, cửa trời, tấm lấy sáng. Kích thước mm, độ dốc %.",
     "dangMotNhip": "HaiMaiDoc",
-    "dangNhieuNhip": "NhieuNhipMangXoiGiua",
-    "rongHaiMaiDocToiDa": 36000,
+    "dangNhieuNhip": "HaiMaiDoc",
     "diemMai": "VuonMai",
     "vuonMai": 300,
     "vuonMaiHoi": 200,

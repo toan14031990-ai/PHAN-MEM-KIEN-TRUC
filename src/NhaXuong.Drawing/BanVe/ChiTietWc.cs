@@ -74,6 +74,8 @@ namespace NhaXuong.Drawing.BanVe
         }
 
         private const double LeKt = 30, DayTen = 22;
+        /// <summary>Khoảng (mm giấy) dưới hình cho ba lớp kích thước và tên hình.</summary>
+        private const double DuoiHinh = 38;
 
         public List<ToBanVe> TaoTatCa()
         {
@@ -89,13 +91,13 @@ namespace NhaXuong.Drawing.BanVe
             var h = cum.Hop;
             int s = _c.Quy(100);
             foreach (var t in new[] { _c.Quy(50), _c.Quy(100) })
-                if (vua(h.Rong / t + 2 * LeKt, h.Cao / t + 2 * LeKt + DayTen + 30)) { s = t; break; }
-            double rong = h.Rong / s + 2 * LeKt, cao = h.Cao / s + 2 * LeKt + DayTen + 30;
+                if (vua(h.Rong / t + 2 * LeKt, h.Cao / t + 2 * LeKt + DayTen + DuoiHinh)) { s = t; break; }
+            double rong = h.Rong / s + 2 * LeKt, cao = h.Cao / s + 2 * LeKt + DayTen + DuoiHinh;
             string ten = TenHinh(cum, stt);
             var to = new ToBanVe
             {
                 Ten = ten, KhoGiay = _tc.KhoGiay, TyLe = s, RongGiay = rong, CaoGiay = cao, HeSoGiay = _c.HeSoGiay,
-                GocGiay = new Diem(h.XMin - LeKt * s, h.YMin - (LeKt + DayTen + 30) * s),
+                GocGiay = new Diem(h.XMin - LeKt * s, h.YMin - (LeKt + DayTen + DuoiHinh) * s),
             };
             var g = new ToGiay(to, _c);
             int tang = cum.Tang[0];
@@ -103,6 +105,7 @@ namespace NhaXuong.Drawing.BanVe
 
             VeTuongCua(to, h, tang);
             HinhThietBiVs.Ve(to, KT, tang, Trong);
+            VeOngKyThuat(to, KT.TuongTang(tang).Where(w => w.LaHopKyThuat && w.Ngang && Trong(w.Dau)), h);
             VeTenPhong(to, cum, s);
             VeKichThuoc(to, cum, tang, s);
 
@@ -110,16 +113,29 @@ namespace NhaXuong.Drawing.BanVe
             double co = _c.CoChu.TenBanVe, xm = rong / 2, yt = DayTen + 28;
             g.TenHinh(ten, "TỶ LỆ 1:" + to.TyLeIn, xm, yt, co, _c.CoChu.TyLe, MatBangCoSo.NhomTieuDeHinh);
             to.ViTriTieuDe = new Diem(xm, yt);
+            bool motDay = cum.Phong.Any(p => p.ThietBiWc is { Mau: MauVeSinh.MotDay });
             var ghiChu = new[]
             {
                 "GHI CHÚ:",
                 "- Vách ngăn buồng vệ sinh compact HPL dày 12 mm, cao 2000 mm, chân inox cách sàn 150 mm.",
-                "- Xí bệt có két, tiểu nam treo tường van xả nhấn, lavabo âm bàn đá dày 20 mm, chậu giặt (lau sàn).",
+                "- Xí bệt có két, tiểu nam treo tường van xả nhấn, lavabo bầu dục 660 × 330 trên bàn đá sâu 600, dày 20 mm" + (motDay ? "." : ", chậu giặt (lau sàn)."),
+                KT.VachVs.Any(v => v.Tang == tang && v.ChanTieu && Trong(v.Dau)) ? $"- {(motDay ? "Giữa hai tiểu nam có vách chắn compact" : "Mỗi tiểu nam có vách chắn compact hai bên")}, nhô {BoTriKienTruc.SauChanTieu:0} mm, cao 1200 mm, đáy cách sàn 400 mm." : "",
                 "- Sàn WC thấp hơn sàn chung 50 mm, dốc 1% về phễu thu; chống thấm sàn và chân tường cao 300 mm.",
+                cum.Phong.Select(p => p.ThietBiWc).FirstOrDefault(w => w != null)?.Mau switch
+                {
+                    MauVeSinh.VachChe => "- Lavabo đặt cạnh cửa ra vào. Vách che bằng tấm compact cao 2000 mm, đứng ngoài không nhìn thấy khu tiểu.",
+                    MauVeSinh.RuaTayChung => $"- Khoang rửa tay dùng chung, lối vào rộng {BoTriKienTruc.RongLoiVaoWc:0} mm không lắp cửa; phòng nam, nữ có cửa riêng.",
+                    MauVeSinh.TieuVachGiua => "- Lavabo đặt cạnh cửa ra vào, tiểu nam áp vách chung với WC nữ.",
+                    MauVeSinh.MotDay => "- Lavabo đặt cạnh cửa ra vào; xí và tiểu nam cùng một dãy áp tường ngoài.",
+                    _ => "",
+                },
+                KT.TuongTang(tang).Any(w => w.LaHopKyThuat && Trong(w.Dau)) ? $"- Hộp kỹ thuật cấp thoát nước lòng rộng {BoTriKienTruc.RongHopKt:0} mm cạnh vách chung, có cửa thăm." : "",
+                cum.Phong.Any(p => p.ThietBiWc != null) ? $"- Tim lavabo cách nhau {cum.Phong.Where(p => p.ThietBiWc != null).SelectMany(p => KT.ThietBiVs.Where(t => t.Loai == LoaiThietBiVs.Lavabo && t.Phong == p.Ten && t.Tang == p.Tang)).First().Dai:0} mm." : "",
+                KT.Cua.FirstOrDefault(c => c.Nguon.EndsWith("(ô thoáng)", StringComparison.Ordinal) && c.Tang == tang && Trong(c.Tam)) is { } ot ? $"- {(ot.Loai == LoaiCua.CuaSo ? "Cửa sổ" : "Ô thoáng")} {ot.Ma} trên tường ngoài: {(ot.Loai == LoaiCua.CuaSo ? "kính dán film mờ" : "chớp")} {ot.Rong:0} × {ot.Cao:0} mm, bậu cao {ot.CaoDoBau:0} mm." : "",
                 "- Ốp gạch tường WC cao 2700 mm; kích thước thiết bị lấy theo catalogue nhà cung cấp được duyệt.",
             };
             double yg = DayTen - 2;
-            foreach (var d in ghiChu) { g.Chu(d, 2, yg, _c.CoChu.GhiChu, CanLe.TraiTren, d.StartsWith("GHI") ? "NX_TIEUDE" : "NX_CHU", VaiTroChu.Thuong, "KT-CHU"); yg -= _c.CoChu.GhiChu * DoDacChu.BuocDongBang; }
+            foreach (var d in ghiChu.Where(d => d != "")) { g.Chu(d, 2, yg, _c.CoChu.GhiChu, CanLe.TraiTren, d.StartsWith("GHI") ? "NX_TIEUDE" : "NX_CHU", VaiTroChu.Thuong, "KT-CHU"); yg -= _c.CoChu.GhiChu * DoDacChu.BuocDongBang; }
             PhamViNoiDung.ThuGon(to);
             return to;
         }
@@ -178,6 +194,16 @@ namespace NhaXuong.Drawing.BanVe
             }
         }
 
+        /// <summary>Ống đứng trong hộp kỹ thuật (thoát xí, thoát sàn, cấp nước), vị trí như bản vẽ mẫu.</summary>
+        private static void VeOngKyThuat(ToBanVe to, IEnumerable<TuongDinhVi> vachTruoc, Hop h)
+        {
+            foreach (var w in vachTruoc)
+            {
+                double x = (w.Dau.X + w.Cuoi.X) / 2, vao = w.Dau.Y > (h.YMin + h.YMax) / 2 ? 1 : -1;
+                foreach (var (cach, r) in new[] { (480.0, 125.0), (730, 80), (1170, 85) }) to.Them(new DuongTron(HinhThietBiVs.LopTb, new Diem(x, w.Dau.Y + vao * cach), r));
+            }
+        }
+
         private void VeTenPhong(ToBanVe to, CumWc cum, double s)
         {
             var tranh = HinhThietBiVs.CacHop(KT, cum.Tang[0])
@@ -209,8 +235,8 @@ namespace NhaXuong.Drawing.BanVe
         private void VeKichThuoc(ToBanVe to, CumWc cum, int tang, double s)
         {
             var h = cum.Hop;
-            var tb = KT.ThietBiVs.Where(t => t.Tang == tang && cum.Phong.Any(p => p.Ten == t.Phong && p.Tang == tang)).ToList();
-            var vach = KT.VachVs.Where(v => v.Tang == tang && v.Dau.X >= h.XMin && v.Dau.X <= h.XMax && v.Dau.Y >= h.YMin && v.Dau.Y <= h.YMax).ToList();
+            var tb = KT.ThietBiVs.Where(t => t.Tang == tang && cum.Phong.Any(p => p.Ten == t.Phong && p.Tang == tang) && t.Goc.X > h.XMin && t.Goc.X < h.XMax && t.Goc.Y > h.YMin && t.Goc.Y < h.YMax).ToList();
+            var vach = KT.VachVs.Where(v => v.Tang == tang && !v.ChanTieu && v.Dau.X >= h.XMin && v.Dau.X <= h.XMax && v.Dau.Y >= h.YMin && v.Dau.Y <= h.YMax).ToList();
             var trongX = new List<double>(); var trongY = new List<double>();
             foreach (var r in cum.Phong)
             {
@@ -225,7 +251,7 @@ namespace NhaXuong.Drawing.BanVe
             ngoaiX.Add(ox0); ngoaiX.Add(ox1); ngoaiY.Add(oy0); ngoaiY.Add(oy1);
             double kc = _c.KichThuoc.KhoangCachLop * s, d0 = 10 * s;
             // Chuỗi chi tiết mỗi cạnh: chỉ các phòng sát cạnh đó (thông thuỷ, vách compact, tâm thiết bị áp tường vuông góc).
-            List<double> ChiTiet(bool ngang, Func<(double X0, double Y0, double X1, double Y1), bool> satCanh)
+            List<double> ChiTiet(bool ngang, Func<(double X0, double Y0, double X1, double Y1), bool> satCanh, bool ben = false)
             {
                 var kq = new List<double>();
                 foreach (var r in cum.Phong)
@@ -233,14 +259,23 @@ namespace NhaXuong.Drawing.BanVe
                     var lt = BoTriKienTruc.LongThongThuy(r, KT.Tuong);
                     if (!satCanh(lt)) continue;
                     kq.AddRange(ngang ? new[] { lt.X0, lt.X1 } : new[] { lt.Y0, lt.Y1 });
+                    // Mép lối vào không cửa của khoang rửa tay.
+                    if (ngang && r.ThietBiWc is { LaKhoangRuaTay: true } kr) kq.AddRange(new[] { kr.XUot - BoTriKienTruc.RongLoiVaoWc / 2, kr.XUot + BoTriKienTruc.RongLoiVaoWc / 2 });
                     bool Trong(Diem2 p) => p.X >= lt.X0 - 1 && p.X <= lt.X1 + 1 && p.Y >= lt.Y0 - 1 && p.Y <= lt.Y1 + 1;
-                    foreach (var v in vach.Where(v => Trong((v.Dau + v.Cuoi) * 0.5)))
+                    // Phòng có hai dãy đối diện (lavabo cạnh cửa, buồng xí tường ngoài): chuỗi mỗi cạnh chỉ ghi dãy áp cạnh đó.
+                    bool KhacCanh(double y) => r.ThietBiWc != null && ngang && (y > (lt.Y0 + lt.Y1) / 2) != ben;
+                    // Vách hộp kỹ thuật áp cạnh này.
+                    if (ngang) kq.AddRange(KT.TuongTang(tang).Where(w => w.LaHopKyThuat && !w.Ngang && Trong(w.Dau) && !KhacCanh((w.Dau.Y + w.Cuoi.Y) / 2)).SelectMany(w => new[] { w.Dau.X - w.Day / 2, w.Dau.X + w.Day / 2 }));
+                    foreach (var v in vach.Where(v => Trong((v.Dau + v.Cuoi) * 0.5) && !KhacCanh((v.Dau.Y + v.Cuoi.Y) / 2)))
                     {
                         if (ngang && Math.Abs(v.Dau.X - v.Cuoi.X) < 1) kq.Add(v.Dau.X);
                         if (!ngang && Math.Abs(v.Dau.Y - v.Cuoi.Y) < 1) kq.Add(v.Dau.Y);
                     }
                     foreach (var t in tb.Where(t => t.Phong == r.Ten && t.Loai != LoaiThietBiVs.PheuThu))
                     {
+                        // Hai vách đối diện có hai loại thiết bị so le: mỗi chuỗi chỉ ghi loại áp vách phía mình.
+                        if (r.ThietBiWc != null && t.Loai != LoaiThietBiVs.TieuNam && !ngang && Math.Abs(t.Huong.X) > 0.5 && (t.Goc.X > (lt.X0 + lt.X1) / 2) != ben) continue;
+                        if (KhacCanh(t.Goc.Y)) continue;
                         if (ngang && Math.Abs(t.Huong.Y) > 0.5) kq.Add(t.Goc.X);
                         if (!ngang && Math.Abs(t.Huong.X) > 0.5) kq.Add(t.Goc.Y);
                     }
@@ -248,10 +283,12 @@ namespace NhaXuong.Drawing.BanVe
                 return kq;
             }
             var duoi = ChiTiet(true, l => Math.Abs(l.Y0 - yMin) < 300);
-            var tren = ChiTiet(true, l => Math.Abs(l.Y1 - yMax) < 300);
+            var tren = ChiTiet(true, l => Math.Abs(l.Y1 - yMax) < 300, ben: true);
             var trai = ChiTiet(false, l => Math.Abs(l.X0 - xMin) < 300);
-            var phai = ChiTiet(false, l => Math.Abs(l.X1 - xMax) < 300);
+            var phai = ChiTiet(false, l => Math.Abs(l.X1 - xMax) < 300, ben: true);
             Chuoi(to, duoi, true, oy0 - d0, oy0, s);
+            // Khoang rửa tay ở phía dưới: vách chung nằm giữa lối vào, bề rộng hai phòng đã có ở chuỗi trên.
+            if (cum.Phong.Any(r => r.ThietBiWc is { LaKhoangRuaTay: true } && Math.Abs(BoTriKienTruc.LongThongThuy(r, KT.Tuong).Y0 - yMin) < 300)) ngoaiX = new List<double> { ox0, xMin, xMax, ox1 };
             Chuoi(to, ngoaiX, true, oy0 - d0 - kc, oy0, s);
             Chuoi(to, new List<double> { ox0, ox1 }, true, oy0 - d0 - 2 * kc, oy0, s);
             Chuoi(to, trai, false, ox0 - d0, ox0, s);
