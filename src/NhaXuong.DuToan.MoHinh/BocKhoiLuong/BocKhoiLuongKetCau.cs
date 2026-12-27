@@ -408,7 +408,7 @@ namespace NhaXuong.DuToan.MoHinh.BocKhoiLuong
 
         // ───────────────────────────── cốt thép ─────────────────────────────
 
-        private enum NhomThep { Mong, Cot, Dam, San }
+        private enum NhomThep { Mong, Cot, Dam, San, Thang }
 
         private void CotThep()
         {
@@ -420,12 +420,14 @@ namespace NhaXuong.DuToan.MoHinh.BocKhoiLuong
                 t.CauKien.StartsWith("Móng") || t.CauKien.StartsWith("Giằng móng") ? NhomThep.Mong
                 : t.CauKien.StartsWith("Cột") ? NhomThep.Cot
                 : t.CauKien.StartsWith("Sàn") ? NhomThep.San
+                : t.CauKien.StartsWith("Cầu thang") ? NhomThep.Thang
                 : NhomThep.Dam;
             (string Ten, double Cao, string Ck) Thong(NhomThep n) => n switch
             {
                 NhomThep.Mong => ("móng", 0, HangMucKc.Mong),
                 NhomThep.Cot => ("cột, trụ", caoCot, HangMucKc.Btct),
                 NhomThep.San => ("sàn mái, sàn", caoSan, HangMucKc.Btct),
+                NhomThep.Thang => ("cầu thang", _m.KienTruc.CauThang.Max(t => t.ZDinh) / 1000, HangMucKc.Btct),
                 _ => ("xà dầm, giằng", caoDam, HangMucKc.Btct),
             };
             foreach (var g in Kc.ThongKeCotThep.Where(t => t.TongKg > 0).GroupBy(t => (Nhom(t), Lop(t.Phi, Nhom(t)))).OrderBy(g => g.Key.Item1).ThenBy(g => g.Key.Item2))
@@ -444,7 +446,7 @@ namespace NhaXuong.DuToan.MoHinh.BocKhoiLuong
 
         /// <summary>Lớp đường kính của mã cốt thép: móng/cột/dầm ≤10, ≤18, >18; sàn ≤10, >10.</summary>
         private static string Lop(double phi, NhomThep n) =>
-            n == NhomThep.San ? (phi <= 10 ? "d≤10mm" : "d>10mm") : phi <= 10 ? "d≤10mm" : phi <= 18 ? "d≤18mm" : "d>18mm";
+            n is NhomThep.San or NhomThep.Thang ? (phi <= 10 ? "d≤10mm" : "d>10mm") : phi <= 10 ? "d≤10mm" : phi <= 18 ? "d≤18mm" : "d>18mm";
 
         // ───────────────────────────── kết cấu thép ─────────────────────────────
 

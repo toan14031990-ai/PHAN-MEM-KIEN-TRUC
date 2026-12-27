@@ -3154,3 +3154,133 @@ vít tự khoan, bơm keo mép tôn	自攻螺钉，板边打密封胶	Self-drill
 xà gồ tường đỡ mái hiên	支承雨篷的墙檩	Wall girt supporting canopy	캐노피 지지 벽 거스
 xẻ rãnh chống trượt #	防滑刻槽 #	Anti-slip grooves #	미끄럼방지 홈 #
 chi tiết kiến trúc	建筑详图	Architectural details	건축 상세
+# chịu lực	# 受力筋	# main bars	# 주철근
+# giữ thép mũ	# 固定负筋	# holding top bars	# 상부근 고정
+# hai đầu	两端 #	# at both ends	양단 #
+# mỗi đầu dầm mái và # ở mỗi đầu đoạn cột	屋面梁每端 #1 及柱段每端 #2	#1 at each roof-beam end and #2 at each column-segment end	지붕보 각 단부 #1 및 기둥 구간 각 단부 #2
+# mũ	# 负筋	# top bars at support	# 상부근
+# phân bố	# 分布筋	# distribution bars	# 배력근
+# phân bố giữ thép gối	# 分布筋，固定支座负筋	# distribution bars holding support bars	# 지점 상부근 고정 배력근
+# thép	# 钢筋	# rebar	# 철근
+# trên mọi dầm phụ	# 设于所有次梁上方	# over every secondary beam	# 모든 작은보 상부
+as yêu cầu (mm²)	所需 As (mm²)	Required As (mm²)	소요 As (mm²)
+bậc xây gạch #	砖砌踏步 #	Brick steps #	벽돌 디딤단 #
+bậc xây gạch và bản thân	砖砌踏步及自重	brick steps and self-weight	벽돌 디딤단 및 자중
+bản đế trụ chắn mái	女儿墙立柱底板	Parapet post base plate	파라펫 기둥 베이스플레이트
+bản mã xà gồ chắn mái	女儿墙檩条连接板	Parapet girt cleat	파라펫 거스 연결판
+bản thang	梯段板	Stair flight slab	계단 슬래브
+bản thang dày #	梯段板厚 #	Flight slab thickness #	계단 슬래브 두께 #
+bản và dầm tính theo sơ đồ dầm đơn giản	板和梁按简支梁计算	Slab and beam designed as simply supported	슬래브와 보는 단순보로 계산
+bảo đảm đúng chiều cao	保证高度正确	keep the correct height	정확한 높이 유지
+bố trí	布置	Arrangement	배치
+bu lông xà gồ tường chắn	女儿墙檩条螺栓	Parapet girt bolts	파라펫 거스 볼트
+các tầng bố trí thép như nhau	各层配筋相同	same reinforcement on all floors	각 층 배근 동일
+cao độ lanh tô theo đỉnh cửa ở bản vẽ kiến trúc	过梁标高按建筑图门窗洞顶	Lintel level follows opening head on architectural drawings	인방 레벨은 건축도면 개구부 상단 기준
+cấu tạo lanh tô #	过梁构造 #	Lintel detail #	인방 상세 #
+chi tiết lanh tô cửa tường xây	砌体墙门窗过梁详图	Masonry wall lintel details	조적벽 인방 상세
+chi tiết thép cầu thang btct	钢筋混凝土楼梯配筋详图	RC stair reinforcement details	RC 계단 배근 상세
+chi tiết thép cột	柱配筋详图	Column reinforcement details	기둥 배근 상세
+chiều dài lanh tô bằng bề rộng cửa cộng #	过梁长度为洞口宽度加 #	Lintel length equals opening width plus #	인방 길이는 개구부 폭 + #
+chưa có trong tờ thống kê cốt thép	未计入钢筋表	not included in the rebar schedule	철근 집계표에 미포함
+chưa kiểm tra võng	未验算挠度	Deflection not checked	처짐 미검토
+chưa tính trong bảng thống kê	未计入统计表	not counted in the schedule	집계표에 미산입
+cốt #	标高 #	level #	레벨 #
+cốt thép cột là sơ bộ theo hàm lượng	柱配筋为按配筋率的初步值	Column reinforcement is PRELIMINARY by steel ratio	기둥 철근은 철근비에 의한 예비 값
+cửa cao tới đáy dầm sàn	洞口高至楼面梁底	Openings up to floor-beam soffit	층보 하단까지의 개구부
+cửa ở phần vách tôn	彩钢板墙上的洞口	openings in metal cladding	금속 외벽부 개구부
+cửa rộng đến	洞宽至	Opening up to	개구부 폭 이하
+cửa sát cột thì đặt thép chờ trong cột thay cho đoạn gối	洞口紧靠柱时，在柱内预留插筋代替支承段	Where opening adjoins a column, cast starter bars in the column instead of bearing	개구부가 기둥에 접하면 걸침 대신 기둥에 대기철근 매입
+đai # dày trong # ở mỗi đầu đoạn cột	柱段每端 #2 范围内箍筋 #1 加密	Close stirrups #1 within #2 at each column-segment end	기둥 구간 각 단부 #2 내 띠철근 #1 조밀 배치
+đai # đoạn giữa	中段箍筋 #	Stirrups # mid-segment	중앙부 띠철근 #
+đai # qua nút	节点内箍筋 #	Stirrups # through joint	접합부 띠철근 #
+đai cột đặt liên tục qua nút	柱箍筋连续通过节点	column stirrups continuous through joint	기둥 띠철근 접합부 연속 배치
+đai đầu	端部箍筋	End stirrups	단부 띠철근
+đai đầu tiên cách mặt sàn #	第一道箍筋距楼面 #	first stirrup # from floor surface	첫 띠철근은 바닥면에서 #
+đai dày (# nhỏ) trong đoạn # đầu dầm và # ở mỗi đầu đoạn cột	箍筋加密（# 小）：梁端 # 及柱段每端 #	Close stirrups (small #) within # of beam ends and # at each column-segment end	띠철근 조밀 (# 작음): 보 단부 # 및 기둥 구간 각 단부 #
+dầm mái btct (bu lông neo đặt sẵn)	钢筋混凝土屋面梁（预埋锚栓）	RC roof beam (cast-in anchor bolts)	RC 지붕보 (매입 앵커볼트)
+dầm mái cao #	屋面梁高 #	Roof beam depth #	지붕보 춤 #
+dầm mái văn phòng cao #	办公屋面梁高 #	Office roof beam depth #	사무동 지붕보 춤 #
+dầm sàn cao #	楼面梁高 #	Floor beam depth #	층보 춤 #
+dầm thang	梯梁	Stair beam	계단보
+dầm thang #	梯梁 #	Stair beam #	계단보 #
+dầm thang đặt ở mép mỗi chiếu nghỉ và mép sàn đến	梯梁设于每个休息平台边及到达楼面边	Stair beams at the edge of every landing and arrival floor	계단보는 각 계단참 및 도착층 가장자리에 배치
+điều hoà trước khi đổ bê tông	空调图纸后再浇筑混凝土	and HVAC drawings before casting concrete	공조 도면 확인 후 콘크리트 타설
+đổ tại chỗ hoặc lắp ghép	现浇或预制	Cast in place or precast	현장타설 또는 프리캐스트
+gác lên tường hoặc cột buồng thang mỗi bên #	每侧搁置于楼梯间墙或柱上 #	bearing # on stairwell walls or columns each side	계단실 벽 또는 기둥에 양측 # 걸침
+giữa	中部	Middle	중앙
+gối lên tường mỗi bên #	每侧支承于墙上 #	bearing # on wall each side	벽체 양측 걸침 #
+hai lớp	双层	two layers	2단
+hoạt tải # hệ số #	活荷载 # 系数 #	live load # factor #	활하중 # 계수 #
+kê thép lớp trên bằng chân chó	上层钢筋用马凳支承	Support top bars on chairs	상부근은 우마철근으로 지지
+khi đổ bê tông cột	浇筑柱混凝土时	When casting columns	기둥 콘크리트 타설 시
+khối lượng lanh tô khoảng # bê tông	过梁工程量约 # 混凝土	Lintel quantity about # concrete	인방 물량 약 # 콘크리트
+không nối quá # số thanh tại một mặt cắt	同一截面搭接钢筋不超过 #	lap no more than # of bars at one section	한 단면에서 이음은 # 이하
+kích thước bậc	踏步尺寸	Step dimensions	디딤단 치수
+kiểu	类型	Type	유형
+kiểu thang	楼梯类型	Stair types	계단 유형
+kỹ sư kiểm tra bản và dầm quanh lỗ	工程师验算洞口周边板和梁	engineer to check slab and beams around opening	개구부 주변 슬래브와 보는 기술자 검토
+lan can và lớp hoàn thiện xem tờ kiến trúc cầu thang	栏杆及面层见楼梯建筑图	railing and finishes: see architectural stair sheet	난간 및 마감은 계단 건축도면 참조
+lanh tô #	过梁 #	Lintel #	인방 #
+lớp bảo vệ bản #	板保护层 #	slab cover #	슬래브 피복 #
+lớp dưới nối tại gối	下层在支座处搭接	bottom bars lapped at supports	하부근은 지점에서 이음
+mặt bằng thép sàn tầng #	# 层楼板配筋平面图	Floor # slab reinforcement plan	#층 슬래브 배근 평면도
+mặt bằng thép sàn văn phòng tầng #	办公区 # 层楼板配筋平面图	Office floor # slab reinforcement plan	사무동 #층 슬래브 배근 평면도
+mặt bằng thép thang #	楼梯 # 配筋平面图	Stair # reinforcement plan	계단 # 배근 평면도
+mặt cắt bản thang #	梯段板剖面 #	Flight slab section #	계단 슬래브 단면 #
+mặt cắt dầm thang #	梯梁剖面 #	Stair beam section #	계단보 단면 #
+mặt cắt ngang cột xem tờ chi tiết thép btct	柱截面见钢筋混凝土配筋详图	Column sections: see RC reinforcement sheet	기둥 단면은 RC 배근 상세도 참조
+mặt cắt sàn qua dầm	楼板过梁剖面	Slab section across beams	보를 지나는 슬래브 단면
+mép cửa	洞口边	Opening edge	개구부 가장자리
+mép lỗ đặt thêm mỗi phía # mỗi lớp	洞边每侧每层附加 #	Add # per layer on each side of opening	개구부 각 변에 층별 # 추가
+neo quá góc lỗ #	锚过洞角 #	anchored # beyond opening corners	개구부 모서리에서 # 정착
+neo thép ở đỉnh cột biên	边柱顶钢筋锚固	Bar anchorage at top of edge column	외측 기둥 상부 철근 정착
+neo thép ở đỉnh cột giữa	中柱顶钢筋锚固	Bar anchorage at top of middle column	중간 기둥 상부 철근 정착
+neo từ đáy dầm ≥ #	自梁底锚固 ≥ #	anchorage from beam soffit ≥ #	보 하단부터 정착 ≥ #
+nhà văn phòng	办公楼	Office building	사무동
+nhà văn phòng # tầng #	# 层办公楼 #	#-storey office building #	#층 사무동 #
+nối chồng	搭接	Lap	겹침이음
+nối chồng # trên mặt cổ móng	基础短柱顶面以上搭接 #	lap # above pedestal top	기초주각 상면 위 겹침이음 #
+nối chồng # trên mặt sàn	楼面以上搭接 #	lap # above floor	바닥면 위 겹침이음 #
+nứt bản thang	及梯段板裂缝	or cracking of flight slab	계단 슬래브 균열 미검토
+ô gạch chéo là lỗ thang	画叉处为楼梯洞口	Crossed panel is the stair opening	X 표시는 계단 개구부
+panel không cần lanh tô nên không có trong bảng	夹芯板墙上的洞口不需过梁，故不列入表中	or panels need no lintel, so are not in the table	패널부 개구부는 인방이 불필요하여 표에 없음
+phương kia	另一方向	other direction	직교 방향
+sơ đồ dầm đơn giản	按简支梁	simply supported	단순보
+sườn chân trụ chắn mái	女儿墙立柱脚加劲肋	Parapet post base stiffener	파라펫 기둥 하부 스티프너
+tải #	荷载 #	Load #	하중 #
+tải bản tính bằng kn/m²	板荷载单位 kN/m²	Slab loads in kN/m²	슬래브 하중 단위 kN/m²
+tải dầm bằng kn/m	梁荷载单位 kN/m	beam loads in kN/m	보 하중 단위 kN/m
+tải tính toán	设计荷载	Design loads	설계하중
+thang	楼梯	Stair	계단
+thép chờ trong cổ móng xem tờ chi tiết cổ móng	基础短柱插筋见短柱详图	pedestal starter bars: see pedestal details	기초주각 대기철근은 주각 상세도 참조
+thép chọn	选用钢筋	Bars provided	배근
+thép cột	柱配筋	Column bars	기둥 철근
+thép dọc # bẻ ngang #	纵筋 # 水平弯折 #	Main bars # bent horizontally #	주철근 # 수평 절곡 #
+thép dọc nối chồng # trên mặt sàn	纵筋在楼面以上搭接 #	Main bars lapped # above floor	주철근은 바닥면 위 # 겹침이음
+thép dưới	下部筋	Bottom bars	하부근
+thép lớp dưới và lớp trên không nối cùng một chỗ	上下层钢筋不得在同一处搭接	do not lap top and bottom bars at the same location	상·하부근을 같은 위치에서 잇지 않음
+thép sàn	楼板配筋	Slab bars	슬래브 철근
+thép sàn là sơ bộ theo cấu hình	楼板配筋为按配置的初步值	Slab reinforcement is PRELIMINARY per configuration	슬래브 철근은 설정에 의한 예비 값
+thép sàn lớp trên	楼板上层配筋	Top slab reinforcement	슬래브 상부근
+thép tính với khối xây phía trên cao bằng nửa nhịp và bản thân lanh tô	配筋按上方半跨高砌体及过梁自重计算	Designed for masonry above to half-span height plus lintel self-weight	상부 조적(경간의 1/2 높이)과 인방 자중으로 계산
+thống kê lanh tô	过梁表	Lintel schedule	인방 일람표
+tính thép cầu thang	楼梯配筋计算	Stair reinforcement design	계단 배근 계산
+trên	上	top	상부
+trụ tường chắn mái	女儿墙立柱	Parapet post	파라펫 기둥
+trùm hết chỗ nối chồng	覆盖整个搭接范围	covering the full lap	겹침이음 전 구간 포함
+tường phải đặt thép chờ cho dầm thang	墙时须预留梯梁插筋	walls, place starter bars for stair beams	벽 타설 시 계단보 대기철근 매입
+tường xây	砌体墙	Masonry wall	조적벽
+ty giằng xà gồ chắn mái	女儿墙檩条拉条	Parapet girt sag rod	파라펫 거스 새그로드
+vươn #	伸出 #	extending #	연장 #
+vươn # nhịp mỗi bên	每侧伸出 # 跨度	extending # span each side	양측 경간의 # 연장
+xà gồ tường chắn	女儿墙檩条	Parapet girt	파라펫 거스
+xà gồ tường chắn mái #	女儿墙檩条 #	Parapet girt #	파라펫 거스 #
+xem bản vẽ nước	对照给排水	check plumbing	배관
+mặt cắt vẽ vế dài nhất của mỗi kiểu	剖面按每类型最长梯段绘制	Section shows the longest flight of each type	단면은 유형별 가장 긴 계단 구간 기준
+các vế ngắn hơn bố trí thép như nhau	较短梯段配筋相同	shorter flights reinforced the same	짧은 구간도 배근 동일
+đai # suốt chiều cao	全高箍筋 #	Stirrups # full height	전 높이 띠철근 #
+cột ghi đai suốt chiều cao	标注全高箍筋的柱	Columns marked full-height stirrups	전 높이 띠철근 표기 기둥
+kết quả tính không cho đai dày hai đầu	计算结果两端箍筋未加密	design gives no closer end stirrups	계산 결과 양단 띠철근 조밀 배치 없음
+kỹ sư kiểm tra bước đai trong chỗ nối chồng	工程师核查搭接范围内箍筋间距	engineer to check stirrup spacing in laps	겹침이음 구간 띠철근 간격은 기술자 검토
+cốt thép cột theo kết quả tính toán	柱配筋按计算结果	Column reinforcement per design results	기둥 철근은 계산 결과에 따름
+thép sàn theo kết quả tính toán ô bất lợi nhất	楼板配筋按最不利板格计算结果	Slab reinforcement per design of the most critical panel	슬래브 철근은 최불리 패널 계산 결과에 따름
