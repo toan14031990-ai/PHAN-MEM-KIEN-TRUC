@@ -1,0 +1,23 @@
+{
+  "nguon": "Phân loại công trình dùng nội bộ phần mềm; mỗi loại gắn với: mục Phụ lục II TT 34/2026 (kết cấu), mục Phụ lục IV NĐ 217/2026 (công trình ảnh hưởng lớn đến an toàn cộng đồng), mục Phụ lục III NĐ 105/2025 thay thế bởi NĐ 347/2026 (thẩm định thiết kế PCCC), nhóm nguy hiểm cháy theo công năng QCVN 06:2022.",
+  "ghiChu": "phuLucIV = 'THEO_NGANH' nghĩa là lấy loại công nghiệp theo ngành của dự án (II.1…II.7; ngành 'khác' II.8 không thuộc Phụ lục IV).",
+  "loai": [
+    { "ma": "NhaSanXuat", "ten": "Nhà xưởng sản xuất", "ketCau": "2.1", "phuLucIV": "THEO_NGANH", "pccc": "SanXuat", "nhomF": "F5.1", "phanHangChayNo": true },
+    { "ma": "NhaKho", "ten": "Nhà kho", "ketCau": "2.1", "phuLucIV": "THEO_NGANH", "pccc": "Kho", "nhomF": "F5.2", "phanHangChayNo": true },
+    { "ma": "VanPhong", "ten": "Nhà văn phòng, trụ sở làm việc", "ketCau": "2.1", "phuLucIV": "I.2.7", "pccc": "VanPhong", "nhomF": "F4.3" },
+    { "ma": "NhaAn", "ten": "Nhà ăn, căng tin", "ketCau": "2.1", "phuLucIV": "I.2.5", "pccc": "NhaHang", "nhomF": "F3.2" },
+    { "ma": "KyTucXa", "ten": "Ký túc xá, nhà ở công nhân (nhà ở tập thể)", "ketCau": "2.1", "phuLucIV": "I.1", "pccc": "NhaO", "nhomF": "F1.2" },
+    { "ma": "NhaDeXe", "ten": "Nhà để xe (dạng kín)", "ketCau": "2.1", "phuLucIV": "III.6", "pccc": "DeXe", "nhomF": "F5.2" },
+    { "ma": "NhaDeXeHo", "ten": "Nhà để xe hở (mái che)", "ketCau": "2.1", "phuLucIV": "III.6", "pccc": null, "nhomF": "F5.2" },
+    { "ma": "TrungTamThuongMai", "ten": "Trung tâm thương mại, siêu thị", "ketCau": "2.1", "phuLucIV": "I.2.4", "pccc": "ThuongMai", "nhomF": "F3.1" },
+    { "ma": "KhachSan", "ten": "Khách sạn, nhà nghỉ, căn hộ lưu trú", "ketCau": "2.1", "phuLucIV": "I.2.6", "pccc": "LuuTru", "nhomF": "F1.2" },
+    { "ma": "ChungCu", "ten": "Nhà chung cư", "ketCau": "2.1", "phuLucIV": "I.1", "pccc": "NhaO", "nhomF": "F1.3" },
+    { "ma": "TruongHoc", "ten": "Công trình giáo dục, đào tạo", "ketCau": "2.1", "phuLucIV": "I.2.1", "pccc": "GiaoDuc", "nhomF": "F4.1" },
+    { "ma": "YTe", "ten": "Công trình y tế", "ketCau": "2.1", "phuLucIV": "I.2.2", "pccc": "YTe", "nhomF": "F1.1" },
+    { "ma": "NhaBaoVe", "ten": "Nhà bảo vệ, nhà phụ trợ nhỏ", "ketCau": "2.1", "phuLucIV": null, "pccc": null, "nhomF": "F4.3" },
+    { "ma": "TramBienAp", "ten": "Trạm biến áp", "ketCau": "2.1", "phuLucIV": "II.5", "pccc": "TramBienAp", "nhomF": "F5.1" },
+    { "ma": "TramXangDau", "ten": "Cửa hàng xăng dầu, trạm cấp xăng dầu nội bộ", "ketCau": "2.1", "phuLucIV": "II.4", "pccc": "XangDau", "nhomF": "F5.1" },
+    { "ma": "BeChua", "ten": "Bể chứa, si lô, tháp nước", "ketCau": "2.4", "phuLucIV": "THEO_NGANH", "pccc": null, "nhomF": null },
+    { "ma": "Khac", "ten": "Công trình khác dạng nhà", "ketCau": "2.1", "phuLucIV": null, "pccc": null, "nhomF": null }
+  ]
+}

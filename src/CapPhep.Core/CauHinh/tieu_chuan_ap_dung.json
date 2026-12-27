@@ -1,0 +1,90 @@
+{
+  "nguon": "Danh mục quy chuẩn, tiêu chuẩn THAM KHẢO thường dùng cho nhà xưởng, văn phòng trong khu công nghiệp. Quy chuẩn kỹ thuật là bắt buộc; tiêu chuẩn do người quyết định đầu tư chấp thuận áp dụng (Luật Xây dựng 2025, NĐ 217/2026 về tiêu chuẩn áp dụng). Người lập hồ sơ phải kiểm tra hiệu lực tại thời điểm lập hồ sơ và bổ sung theo công trình; sửa được trong tệp này. Đã đối chiếu (12/2026): QCVN 07:2023/BXD có Sửa đổi 1:2025 (TT 42/2025/TT-BXD); TCVN 5575:2024; TCVN 5687:2024.",
+  "boMon": [
+    {
+      "ma": "Chung",
+      "ten": "Quy chuẩn chung",
+      "ds": [
+        { "so": "QCVN 01:2021/BXD", "ten": "Quy chuẩn kỹ thuật quốc gia về Quy hoạch xây dựng" },
+        { "so": "QCVN 02:2022/BXD", "ten": "Số liệu điều kiện tự nhiên dùng trong xây dựng" },
+        { "so": "QCVN 03:2022/BXD", "ten": "Phân cấp công trình phục vụ thiết kế xây dựng" },
+        { "so": "QCVN 06:2022/BXD và Sửa đổi 1:2023", "ten": "An toàn cháy cho nhà và công trình" },
+        { "so": "QCVN 07:2023/BXD và Sửa đổi 1:2025", "ten": "Hệ thống công trình hạ tầng kỹ thuật" },
+        { "so": "QCVN 10:2024/BXD", "ten": "Xây dựng công trình bảo đảm tiếp cận sử dụng" },
+        { "so": "QCVN 16:2023/BXD", "ten": "Sản phẩm, hàng hóa vật liệu xây dựng" },
+        { "so": "QCVN 18:2021/BXD", "ten": "An toàn trong thi công xây dựng" }
+      ]
+    },
+    {
+      "ma": "KienTruc",
+      "ten": "Kiến trúc",
+      "ds": [
+        { "so": "TCVN 4514:2012", "ten": "Xí nghiệp công nghiệp – Tổng mặt bằng – Tiêu chuẩn thiết kế" },
+        { "so": "TCVN 4604:2012", "ten": "Xí nghiệp công nghiệp – Nhà sản xuất – Tiêu chuẩn thiết kế" },
+        { "so": "TCVN 4601:2012", "ten": "Công sở cơ quan hành chính nhà nước – Yêu cầu thiết kế (tham khảo cho nhà văn phòng)" },
+        { "so": "TCVN 9411:2012", "ten": "Nhà ở liên kế – Tiêu chuẩn thiết kế (tham khảo chi tiết cấu tạo)" }
+      ]
+    },
+    {
+      "ma": "KetCau",
+      "ten": "Kết cấu, nền móng",
+      "ds": [
+        { "so": "TCVN 2737:2023", "ten": "Tải trọng và tác động" },
+        { "so": "TCVN 5574:2018", "ten": "Thiết kế kết cấu bê tông và bê tông cốt thép" },
+        { "so": "TCVN 5575:2024", "ten": "Thiết kế kết cấu thép" },
+        { "so": "TCVN 9362:2012", "ten": "Tiêu chuẩn thiết kế nền nhà và công trình" },
+        { "so": "TCVN 10304:2014", "ten": "Móng cọc – Tiêu chuẩn thiết kế" },
+        { "so": "TCVN 9386:2012", "ten": "Thiết kế công trình chịu động đất" }
+      ]
+    },
+    {
+      "ma": "Dien",
+      "ten": "Cấp điện, chống sét, chiếu sáng",
+      "ds": [
+        { "so": "QCVN QTĐ-08:2010/BCT", "ten": "Quy chuẩn kỹ thuật điện hạ áp" },
+        { "so": "QCVN 01:2020/BCT", "ten": "An toàn điện" },
+        { "so": "TCVN 9206:2012", "ten": "Đặt thiết bị điện trong nhà ở và công trình công cộng – Tiêu chuẩn thiết kế" },
+        { "so": "TCVN 9207:2012", "ten": "Đặt đường dẫn điện trong nhà ở và công trình công cộng – Tiêu chuẩn thiết kế" },
+        { "so": "TCVN 9208:2012", "ten": "Lắp đặt cáp và dây điện cho các công trình công nghiệp" },
+        { "so": "TCVN 9358:2012", "ten": "Lắp đặt hệ thống nối đất thiết bị cho các công trình công nghiệp" },
+        { "so": "TCVN 9385:2012", "ten": "Chống sét cho công trình xây dựng" },
+        { "so": "TCVN 7114-1:2008", "ten": "Chiếu sáng nơi làm việc – Phần 1: Trong nhà" }
+      ]
+    },
+    {
+      "ma": "DienNhe",
+      "ten": "Điện nhẹ (mạng, điện thoại, camera, âm thanh)",
+      "ds": [
+        { "so": "QCVN 33:2019/BTTTT", "ten": "Lắp đặt mạng cáp ngoại vi viễn thông" }
+      ]
+    },
+    {
+      "ma": "Nuoc",
+      "ten": "Cấp thoát nước",
+      "ds": [
+        { "so": "TCVN 4513:1988", "ten": "Cấp nước bên trong – Tiêu chuẩn thiết kế" },
+        { "so": "TCVN 4474:1987", "ten": "Thoát nước bên trong – Tiêu chuẩn thiết kế" },
+        { "so": "TCVN 13606:2023", "ten": "Cấp nước – Mạng lưới đường ống và công trình – Yêu cầu thiết kế" },
+        { "so": "TCVN 7957:2023", "ten": "Thoát nước – Mạng lưới và công trình bên ngoài – Yêu cầu thiết kế" }
+      ]
+    },
+    {
+      "ma": "HVAC",
+      "ten": "Thông gió, điều hòa không khí",
+      "ds": [
+        { "so": "TCVN 5687:2024", "ten": "Thông gió và điều hòa không khí – Yêu cầu thiết kế" },
+        { "so": "QCVN 09:2017/BXD", "ten": "Các công trình xây dựng sử dụng năng lượng hiệu quả" }
+      ]
+    },
+    {
+      "ma": "PCCC",
+      "ten": "Phòng cháy chữa cháy",
+      "ds": [
+        { "so": "QCVN 06:2022/BXD và Sửa đổi 1:2023", "ten": "An toàn cháy cho nhà và công trình" },
+        { "so": "TCVN 3890:2023", "ten": "Phương tiện phòng cháy và chữa cháy cho nhà và công trình – Trang bị, bố trí" },
+        { "so": "TCVN 5738:2021", "ten": "Phòng cháy chữa cháy – Hệ thống báo cháy tự động – Yêu cầu kỹ thuật" },
+        { "so": "TCVN 7336:2021", "ten": "Phòng cháy chữa cháy – Hệ thống sprinkler tự động – Yêu cầu thiết kế và lắp đặt" }
+      ]
+    }
+  ]
+}

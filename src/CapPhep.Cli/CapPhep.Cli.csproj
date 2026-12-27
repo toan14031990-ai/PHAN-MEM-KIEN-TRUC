@@ -1,0 +1,12 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net8.0</TargetFramework>
+    <AssemblyName>capphep</AssemblyName>
+    <RootNamespace>CapPhep.Cli</RootNamespace>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\CapPhep.Core\CapPhep.Core.csproj" />
+    <ProjectReference Include="..\CapPhep.TepTin\CapPhep.TepTin.csproj" />
+  </ItemGroup>
+</Project>

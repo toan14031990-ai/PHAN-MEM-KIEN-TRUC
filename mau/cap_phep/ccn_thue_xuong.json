@@ -1,0 +1,42 @@
+{
+  "MaSoDuAn": "9876543210",
+  "TenDuAn": "NHÀ MÁY MẪU B (VIỆT NAM)",
+  "NhaDauTu": "CÔNG TY TNHH MẪU B (VIỆT NAM)",
+  "DiaDiem": "Cụm công nghiệp Cao Thắng, xã Thanh Miện, thành phố Hải Phòng, Việt Nam",
+  "KhuVuc": "CumCongNghiep",
+  "TenKhu": "Cụm Công Nghiệp Cao Thắng",
+  "MucTieu": [
+    {
+      "NoiDung": "Sản xuất, gia công khuôn đùn nhôm định hình",
+      "MaVSIC": "2599"
+    },
+    {
+      "NoiDung": "Sửa chữa, bảo dưỡng khuôn",
+      "MaVSIC": "3311"
+    }
+  ],
+  "QuyMo": "- Sản phẩm khuôn: 12.000 sản phẩm/năm tương đương 636 tấn/năm. - Doanh thu đối với hoạt động dịch vụ: 500.000 USD/năm.",
+  "DienTichDat": 10336.4,
+  "TongVonDauTu": 119250000000,
+  "ChiPhiBoiThuongVaTienDat": 0,
+  "HinhThucDauTu": "DauTuKinhDoanh",
+  "QuocHoiThuTuongChapThuan": false,
+  "LaHaTangKhuCongNghiep": false,
+  "SanXuatChatDocHaiChatNo": false,
+  "LoaiCongViec": "SuaChuaCaiTao",
+  "TruongHopDacBietMienPhep": false,
+  "ThueNhaXuongCoSan": true,
+  "CongTrinh": [
+    {
+      "Ten": "Cải tạo nhà xưởng thuê (lắp thêm sàn lửng)",
+      "Loai": "NhaSanXuat",
+      "LaCongTrinhChinh": true,
+      "SoTang": 2,
+      "ChieuCao": 11,
+      "TongDienTichSan": 11500,
+      "DienTichXayDung": 10336.4,
+      "NhipLonNhat": 30,
+      "HangChayNo": "C"
+    }
+  ]
+}
