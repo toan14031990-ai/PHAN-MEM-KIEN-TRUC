@@ -14,11 +14,13 @@ npm run build
 | `src/nha.js` | Nhà, đất, vật liệu, nắng |
 | `src/canh.js` | Máy, cốp pha, dàn giáo, thợ: đứng đâu, chạy lúc nào |
 | `src/coc.js` | Ép cọc: xe chở, cẩu bốc, máy ép, hàn nối, đập đầu cọc; chỉ có khi nhà dùng móng cọc |
-| `src/mau-that.js` | Xe, cây có ảnh thật: thay hình của bản sao có `[mã]` trong tên bằng tệp GLB |
-| `src/lan-can.js` | Công trình lân cận tượng trưng, bóng của chúng, kiểm tra không che nhà chính |
+| `src/mau-that.js` | Xe có ảnh thật: thay hình của bản sao có `[mã]` trong tên bằng tệp GLB |
+| `src/lan-can.js` | Khu công nghiệp xung quanh: chia lô, đường, xe chạy, bóng, kiểm tra không che nhà chính |
+| `src/xuong-lan-can.js` | Kiểu nhà máy, kho, văn phòng, sân bãi của các lô và cách vẽ bề mặt của chúng |
 | `src/may.js` | Hình dáng máy móc |
 | `src/hinh.js` | Đường máy quay, bóng khe, tông màu |
 | `src/chu.js` | Số ngày, tên việc trên hình |
+| `src/nhac.js` | Nhạc nền: đọc tệp, lặp cho đủ phim, chỉnh âm lượng, mã hoá AAC (hoặc Opus) |
 | `src/ma-hoa.js` | Mã hoá H.264 (hoặc VP9) và ghi MP4 |
 
 Xem thử không quay: chạy `nhaxuong video <tệp.json> --xuat thu.mp4 --khong-mo`, mở địa chỉ in ra kèm `?dung` ở cuối, rồi gõ `phim.ve(900)` trong bảng Console để xem khung hình 900.

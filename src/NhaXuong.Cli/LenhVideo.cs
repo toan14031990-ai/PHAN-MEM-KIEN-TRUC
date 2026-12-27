@@ -23,9 +23,10 @@ namespace NhaXuong.Cli
 
 Tuỳ chọn:
   --giay <20..180>           Độ dài video (mặc định 60)
+  --nhac <tệp>               Nhạc nền MP3, M4A, WAV; ngắn hơn video thì phát lại, nhỏ dần ở cuối (mặc định không nhạc)
   --khong-chu                Không ghi ngày, tên việc lên hình
   --khong-mua                Trời nắng suốt, không có đợt mưa minh hoạ
-  --khong-lan-can            Không dựng công trình lân cận tượng trưng
+  --khong-lan-can            Không dựng khu công nghiệp xung quanh
   --khong-canh-quan          Không dựng sân, hàng rào, đường, xe trước nhà
   --co <1080|1440|2160>      Số dòng của hình 16:9 (mặc định 1080)
   --khoi-cong <dd/MM/yyyy>   Ngày khởi công, ảnh hưởng ngày nghỉ (mặc định thứ Hai tuần sau)
@@ -47,6 +48,10 @@ Tuỳ chọn:
                 {
                     case "--xuat": xuat = GiaTri(); break;
                     case "--giay": tc.ThoiLuong = int.TryParse(GiaTri(), out int g) && g is >= 20 and <= 180 ? g : throw new ArgumentException("--giay phải từ 20 tới 180."); break;
+                    case "--nhac":
+                        tc.TepNhac = Path.GetFullPath(GiaTri());
+                        if (!File.Exists(tc.TepNhac)) throw new ArgumentException($"Không tìm thấy tệp nhạc '{tc.TepNhac}'.");
+                        break;
                     case "--khong-chu": tc.CoChu = false; break;
                     case "--khong-mua": tc.CoMua = false; break;
                     case "--khong-lan-can": tc.LanCan = false; break;
@@ -79,7 +84,7 @@ Tuỳ chọn:
             var tienDo = XuatTienDo.Lap(m, ttd);
             foreach (var cb in tienDo.CanhBao) Console.WriteLine("[CẢNH BÁO] " + cb);
 
-            using var may = new MayChuVideo(GhiCanh.Ghi(m, chuan, tienDo, tc), xuat);
+            using var may = new MayChuVideo(GhiCanh.Ghi(m, chuan, tienDo, tc), xuat, tc.TepNhac);
             may.TienDo += p => { if (p % 10 == 0) Console.WriteLine($"Đang quay {p}%"); };
             Console.WriteLine($"Trang quay video: {may.DiaChi}");
             if (mo)
