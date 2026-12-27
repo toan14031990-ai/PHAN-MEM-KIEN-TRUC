@@ -22,6 +22,7 @@ namespace NhaXuong.GiaoDien
             {
                 if (PhuongAn.CongTrinh.KienTruc is not { } kt) return;
                 kt.DoiCuaCuon.Clear(); kt.DoiCuaDi.Clear(); kt.DoiBuongThang.Clear(); kt.VeSinhTheoNguoi.Doi.Clear();
+                foreach (var w in kt.VeSinhTheoNguoi.Them) w.Cho = null;
                 kt.MatCat.RemoveAll(d => !DoiCuaXuong.LaMatCatThem(d.Ten));
                 PhuongAn.DanhDauDaSua(); _hen.Stop();
                 KiemTraVaXemTruoc();
@@ -35,6 +36,7 @@ namespace NhaXuong.GiaoDien
         {
             var m = KetQuaKiemTra!.MoHinh!;
             _coDoiCho = PhuongAn.CongTrinh.KienTruc is { } k && (k.DoiCuaCuon.Count + k.DoiCuaDi.Count + k.DoiBuongThang.Count + k.VeSinhTheoNguoi.Doi.Count > 0 || k.MatCat.Any(d => !DoiCuaXuong.LaMatCatThem(d.Ten)));
+            _coDoiCho |= PhuongAn.CongTrinh.KienTruc?.VeSinhTheoNguoi.Them.Any(w => w.Cho != null) == true;
             _nutTraCua.Visible = _coDoiCho;
             int tang = XemTruoc.TangMatBang(m, hinh);
             var vat = tang > 0 ? DoiCuaXuong.CacVat(m, tang) : new List<VatKeo>();

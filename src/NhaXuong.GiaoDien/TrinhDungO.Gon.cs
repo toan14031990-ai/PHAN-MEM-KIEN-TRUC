@@ -54,6 +54,7 @@ namespace NhaXuong.GiaoDien
                 {
                     _soThietBiWc = new Label { AutoSize = true, Margin = new Padding(3, 3, 3, 0), Font = KieuDang.Phong(9.5f), ForeColor = KieuDang.ChuPhu };
                     bang.Controls.Add(_soThietBiWc, 0, h); bang.SetColumnSpan(_soThietBiWc, 3);
+                    ThemOKhuWc(bang, h + 1, mau);
                 }
                 // Khung ôm sát bảng: GroupBox tự co giãn chừa thừa một dòng ở đáy, đẩy ô cuối trang ra khỏi màn hình.
                 void OmSat() => khung.Size = new Size(Math.Max(588, bang.Right + 12), bang.Bottom + 8);
@@ -184,6 +185,7 @@ namespace NhaXuong.GiaoDien
                 kv.Value.Text = m == null ? "mm" : co == null ? "mm (nhà này chưa có)" : $"mm (đang: {co})";
             }
             HienOCauTruc();
+            CapNhatKhuWc(m);
             if (_phanKhac == null) return;
             var khac = KichThuocCoBan.PhanKhongHien(_pa.CongTrinh);
             _phanKhac.Text = khac.Count == 0 ? "" : "Phương án còn có: " + string.Join(", ", khac) + ". Sửa ở \"Thông số đầy đủ\".";

@@ -303,7 +303,11 @@ namespace NhaXuong.Core.QuyTac
     }
 
     /// <summary>Một khu vệ sinh tính theo số người, giống nhau ở mọi tầng. Hộp lấy theo mặt ngoài vách và trục tường bao.</summary>
-    public sealed record KhuVeSinhDinhVi(int Thu, string Truc, double X0, double Y0, double X1, double Y1);
+    public sealed record KhuVeSinhDinhVi(int Thu, string Truc, double X0, double Y0, double X1, double Y1)
+    {
+        /// <summary>Khu người dùng thêm: chỉ số trong kienTruc.veSinhTheoNguoi.them; null = khu phần mềm tự chia theo số người chung.</summary>
+        public int? Them { get; init; }
+    }
 
     public sealed class MoHinhKienTruc
     {
