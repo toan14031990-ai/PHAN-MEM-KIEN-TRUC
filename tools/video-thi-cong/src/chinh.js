@@ -3,6 +3,7 @@ import { dungNha } from './nha.js';
 import { datMay, hauKy } from './hinh.js';
 import { veChu, veNguon } from './chu.js';
 import { taoBoMaHoa } from './ma-hoa.js';
+import { taoNhac } from './nhac.js';
 import { sg } from './chung.js';
 
 const FPS = 30;
@@ -65,10 +66,19 @@ async function chay() {
   const C = await (await fetch('canh.json')).json();
   document.title = `Video thi công - ${C.ten}`;
   $('ten').textContent = C.ten;
+  const thu = new URLSearchParams(location.search).has('dung');
+  let nhac = null;
+  if (C.coNhac && !thu) {
+    bao('Đang đọc nhạc nền…');
+    const k = await fetch('nhac');
+    if (!k.ok) throw new Error('Không mở được tệp nhạc. Chọn lại tệp rồi xuất lại.');
+    nhac = await taoNhac(await k.arrayBuffer(), C.giay);
+    bao('Đang dựng cảnh…');
+  }
   const P = await chuanBi(C);
   window.phim = P; // để kiểm thử xem từng khung hình
-  if (new URLSearchParams(location.search).has('dung')) return bao('Đã dựng xong cảnh.');
-  const bo = await taoBoMaHoa(C.rong, C.cao, FPS, P.N.L.dai / C.giay);
+  if (thu) return bao('Đã dựng xong cảnh.');
+  const bo = await taoBoMaHoa(C.rong, C.cao, FPS, P.N.L.dai / C.giay, nhac);
   const dau = performance.now();
   let cu = -1;
   for (let i = 0; i < P.soKhung; i++) {

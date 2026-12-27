@@ -153,7 +153,8 @@
 - Nút **Video thi công…** và lệnh `nhaxuong video`: từ phương án đang nhập và tiến độ, tự dựng cảnh thi công có máy móc, cẩu, dàn giáo, thợ, quay trong Chrome rồi lưu MP4.
 - Nhà dùng móng cọc: video mở đầu bằng xe chở cọc, cẩu bốc xuống bãi, máy ép robot cẩu cọc, ép, hàn nối đoạn; đào móng xong thì đập đầu cọc rồi mới đổ đài. Số cọc, cỡ cọc lấy từ mô hình, ngày lấy từ tiến độ. Nhà móng đơn bỏ qua đoạn này.
 - Trên hình có ngày tháng, số ngày còn lại đếm lùi, thời tiết nắng mưa (minh hoạ, tiến độ chưa tính ngày mưa). Cửa sổ theo dõi trong phần mềm hiện đã quay bao lâu, còn khoảng bao lâu.
-- Có công trình lân cận tượng trưng quanh khu đất, tắt được; mô hình xuất SketchUp chưa có.
+- Quanh khu đất có khu công nghiệp (27/12/2026): nhà máy, kho, văn phòng, bãi thùng hàng, bãi xe, hàng rào, đường có xe chạy; bề mặt vẽ bằng công thức nên không thêm ảnh. Tắt được; mô hình xuất SketchUp chưa có. Video không còn cây (anh Toản chốt 27/12/2026).
+- Nhạc nền do người dùng chọn tệp, máy nhớ cho lần sau. Không đóng kèm bài nào vì bài anh Toản đang dùng chưa rõ quyền.
 - Chrome dựng hình bằng three.js, mã hoá bằng bộ mã hoá có sẵn (H.264, máy không có thì VP9), gửi tệp về phần mềm qua 127.0.0.1. Không cài thêm gì.
 - Đã xem ảnh từng đoạn của 7 nhà mẫu (thép và bê tông, 1 tới 3 tầng, có và không có cọc, có văn phòng) và quay trọn một tệp trên máy chủ thử (không có card màn hình).
 - Chưa chạy trên Windows và card màn hình thật; chưa đo thời gian quay ở đó.
@@ -1562,3 +1563,9 @@ Thử 148 phương án cỡ nhà rồi sửa. Không đổi điều kiện kiể
 - Nóc gió, trụ và xà gồ tường chắn mái, giằng mái, giằng cột tự lên cỡ kế tiếp khi không đạt. Cỡ đã tăng nằm ở `ketCau.tuChon` (ẩn trong hộp thoại), mỗi lần thiết kế tính lại từ đầu.
 - Xà gồ mái chính được xếp dày tới 0,6 m (trước 0,8 m) khi bước khung lớn.
 - Số nhập vô lý bị chặn: cạnh nhà ngoài 3–600 m, hoạt tải sàn ≤ 0 hoặc trên 50 kN/m², số tầng dưới 1, chiều rộng âm, R âm. Cầu trục trên 50 tấn hoặc quá 4 cái một nhịp thì cảnh báo.
+
+## Nút Xuất ETABS, Xuất Revit trên hộp thoại (27/12/2026)
+
+- Hai nút cạnh Xuất SketchUp. Lõi ở `UngDung/XuatMoHinhTinh.cs`: thiết kế tiết diện một lần, bấm nút thứ hai trên cùng phương án không tính lại.
+- Add-in Revit chọn sẵn tệp vừa xuất (`TepRevitGanNhat`, ghi nhớ ở `%LOCALAPPDATA%\NhaXuong\revit_gan_nhat.txt`).
+- Tệp .e2k qua tự kiểm tra cấu trúc trên 5 mẫu. Chưa mở tệp của nút này bằng ETABS thật, chưa dựng trong Revit thật.

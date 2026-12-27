@@ -9,8 +9,8 @@ const LOAI = [
   ['vp09.00.41.08', 'vp9'],
 ];
 
-/** nhanh: phim chạy nhanh gấp mấy lần bản gốc; càng nhanh hình đổi càng nhiều, cần nhiều dữ liệu hơn để không vỡ ô. */
-export async function taoBoMaHoa(W, H, fps, nhanh = 1) {
+/** nhac: kết quả của taoNhac, null thì phim không tiếng. nhanh: phim chạy nhanh gấp mấy lần bản gốc; càng nhanh hình đổi càng nhiều, cần nhiều dữ liệu hơn để không vỡ ô. */
+export async function taoBoMaHoa(W, H, fps, nhanh = 1, nhac = null) {
   if (!('VideoEncoder' in window)) throw new Error('Trình duyệt này không ghi được video. Cập nhật Google Chrome lên bản mới rồi xuất lại.');
   let chon = null;
   for (const [codec, loai] of LOAI) {
@@ -34,8 +34,10 @@ export async function taoBoMaHoa(W, H, fps, nhanh = 1) {
   const mux = new Muxer({
     target: dich,
     video: { codec: chon[1], width: W, height: H, frameRate: fps },
+    ...(nhac && { audio: { codec: nhac.loai, sampleRate: nhac.hz, numberOfChannels: 2 } }),
     fastStart: 'in-memory',
   });
+  for (const [c, m] of nhac?.manh ?? []) mux.addAudioChunk(c, m);
   let loi = null;
   const bo = new VideoEncoder({
     output: (c, m) => mux.addVideoChunk(c, m),

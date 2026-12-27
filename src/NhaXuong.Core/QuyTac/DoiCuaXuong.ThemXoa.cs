@@ -80,6 +80,24 @@ namespace NhaXuong.Core.QuyTac
 
         private static double RongNhoNhat(LoaiCua l) => l is LoaiCua.CuaCuon or LoaiCua.CuaTruot ? 2000 : l == LoaiCua.CuaThoatHiem ? 900 : l == LoaiCua.CuaDi2Canh ? 1200 : l == LoaiCua.CuaDi1Canh ? 700 : 400;
 
+        /// <summary>Bấm louver trúng chỗ có cửa: louver nằm phía trên cửa đó, thẳng tim cửa. Trên hết chỗ thì xuống khoảng trống cao nhất còn lại; không khoảng nào vừa thì giữ độ cao mặc định.</summary>
+        private static (double Bau, Diem2 P) LouverTranhCua(MoHinhKienTruc kt, TuongDinhVi w, int tang, Diem2 p, double cao, double bau, double dinh)
+        {
+            const double ho = 100, hoDep = 300;
+            double s = Doc(w, p);
+            var trung = kt.Cua.Where(x => x.Tuong == w && x.Tang == tang && Math.Abs(Doc(w, x.Tam) - s) < x.Rong / 2 + HoCua).OrderBy(x => x.CaoDoBau).ToList();
+            if (!trung.Any(x => x.CaoDoBau < bau + cao + ho && bau < x.CaoDoBau + x.Cao + ho)) return (bau, p);
+            var tim = trung.OrderBy(x => Math.Abs(Doc(w, x.Tam) - s)).First();
+            double st = tim.Rong <= 4000 ? Doc(w, tim.Tam) : s;
+            var pt = w.Ngang ? new Diem2(st, w.Dau.Y) : new Diem2(w.Dau.X, st);
+            var trong = TuongDinhVi.CacDoanDac(dinh, trung.Select(x => (x.CaoDoBau - ho, x.CaoDoBau + x.Cao + ho))).Where(k => k.B - k.A >= cao).ToList();
+            if (trong.Count == 0) return (bau, p);
+            var tren = trong.Where(k => k.A >= trung[0].CaoDoBau).ToList();
+            var chon = tren.Count > 0 ? tren[0] : trong[trong.Count - 1];
+            bool duoi = tren.Count == 0; double du = chon.B - chon.A - cao, lui = Math.Min(hoDep - ho, du / 2);
+            return (Math.Ceiling((duoi ? chon.B - cao - lui : chon.A + lui) / 50 - 1e-6) * 50 is var b && b + cao <= chon.B + 1 ? b : chon.A, pt);
+        }
+
         /// <summary>Tìm chỗ đặt cửa gần điểm <paramref name="p"/>: bắt vào tường gần nhất, tránh cột, tường ngang, cửa khác, thang, khu vệ sinh. Không được thì <paramref name="lyDo"/> nêu vì sao.
         /// Cửa sổ tự bố trí nhường chỗ cho cửa đi nên không tính là vướng.</summary>
         /// <param name="bo">Cửa đang được dời, đổi loại: không tính là vật cản.</param>
@@ -97,6 +115,7 @@ namespace NhaXuong.Core.QuyTac
             // Chiều cao còn lọt dưới dầm, dưới đỉnh tường.
             double dinh = w.Loai == LoaiTuong.VanPhong && m.CongTrinh.KhoiVanPhong is { } vp ? vp.CaoTang(tang) - 300 : BoTriKienTruc.DinhCuaToiDa(m.CongTrinh, kt, tang, w.Ngang);
             if (w.Loai == LoaiTuong.VachNgan && !w.ToiMai && w.TangTu == w.TangDen) dinh = Math.Min(dinh, w.CaoXay);
+            if (loai == LoaiCua.Louver && co == null && bo == null) (bau, p) = LouverTranhCua(kt, w, tang, p, cao, bau, dinh);
             double caoMin = di ? 1800 : 300;
             if (!di && bau + Math.Min(cao, 600) > dinh) bau = Math.Max(0, dinh - Math.Min(cao, 600));
             if (dinh - bau < caoMin || giuCo && bau + cao > dinh + 1 && w != bo?.Tuong) { lyDo = $"{Thuong(w.TenLoai)} ở đây chỉ còn cao {Math.Max(0, dinh):0} mm"; return null; }

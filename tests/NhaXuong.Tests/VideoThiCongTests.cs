@@ -58,6 +58,8 @@ namespace NhaXuong.Tests
             Assert.Equal("model/gltf-binary", (await web.GetAsync("mau/xe_sedan_trang.glb")).Content.Headers.ContentType!.MediaType);
             Assert.Equal(HttpStatusCode.NotFound, (await web.GetAsync("mau/khong_co.glb")).StatusCode);
 
+            Assert.Equal(HttpStatusCode.NotFound, (await web.GetAsync("nhac")).StatusCode);
+
             int p = -1;
             may.TienDo += x => p = x;
             await web.PostAsync("tien-do?42", new StringContent(""));
@@ -71,6 +73,19 @@ namespace NhaXuong.Tests
             Assert.Equal(phim, File.ReadAllBytes(tep));
             Assert.Single(Directory.GetFiles(Path.GetDirectoryName(tep)!));
             Directory.Delete(Path.GetDirectoryName(tep)!, true);
+        }
+
+        [Fact]
+        public async Task Dua_dung_tep_nhac_da_chon()
+        {
+            var nhac = TepTam();
+            Directory.CreateDirectory(Path.GetDirectoryName(nhac)!);
+            File.WriteAllBytes(nhac, new byte[] { 1, 2, 3 });
+            using var may = new MayChuVideo(CanhThu, TepTam(), nhac);
+            using var web = new HttpClient { BaseAddress = new Uri(may.DiaChi) };
+            Assert.Equal(new byte[] { 1, 2, 3 }, await web.GetByteArrayAsync("nhac"));
+            Directory.Delete(Path.GetDirectoryName(nhac)!, true);
+            Assert.Equal(HttpStatusCode.NotFound, (await web.GetAsync("nhac")).StatusCode);
         }
 
         [Fact]

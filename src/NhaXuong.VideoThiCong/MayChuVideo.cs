@@ -24,6 +24,7 @@ namespace NhaXuong.VideoThiCong
         private readonly TaskCompletionSource<string> _xong = new(TaskCreationOptions.RunContinuationsAsynchronously);
         private readonly byte[] _canh;
         private readonly string _tepRa, _ma, _may;
+        private readonly string? _tepNhac;
         private int _dangNhan;
 
         /// <summary>Phần trăm đã quay; gọi từ luồng phụ.</summary>
@@ -32,8 +33,10 @@ namespace NhaXuong.VideoThiCong
 
         /// <param name="canh">Cảnh do <see cref="GhiCanh"/> ghi.</param>
         /// <param name="tepRa">Tệp .mp4 sẽ ghi, thay tệp cũ khi đã nhận đủ.</param>
-        public MayChuVideo(byte[] canh, string tepRa)
+        /// <param name="tepNhac">Tệp nhạc nền trang quay sẽ xin đọc, như <see cref="TuyChonVideo.TepNhac"/> khi ghi cảnh.</param>
+        public MayChuVideo(byte[] canh, string tepRa, string? tepNhac = null)
         {
+            _tepNhac = tepNhac;
             _canh = canh; _tepRa = Path.GetFullPath(tepRa);
             var b = new byte[16];
             using (var r = RandomNumberGenerator.Create()) r.GetBytes(b);
@@ -142,11 +145,19 @@ namespace NhaXuong.VideoThiCong
                 case "": return ("text/html; charset=utf-8", TaiNguyen("index.html"));
                 case "video.js": return ("text/javascript; charset=utf-8", TaiNguyen("video.js"));
                 case "canh.json": return ("application/json", _canh);
+                case "nhac": return ("application/octet-stream", DocNhac());
             }
             var mau = Regex.Match(viec, @"^mau/([a-z0-9_]+)\.glb$");
             if (mau.Success) return ("model/gltf-binary", MauXeCay.Tep(mau.Groups[1].Value));
             var van = Regex.Match(viec, @"^van/(da_op|nhua_duong|san_be_tong|co|be_tong)\.jpg$");
             return van.Success ? ("image/jpeg", TinhChatVatLieu.Anh(van.Groups[1].Value)) : ("text/plain", null);
+        }
+
+        private byte[]? DocNhac()
+        {
+            if (_tepNhac == null) return null;
+            try { return File.ReadAllBytes(_tepNhac); }
+            catch (Exception e) when (e is IOException or UnauthorizedAccessException) { return null; } // trang báo người dùng chọn lại tệp
         }
 
         internal static byte[] TaiNguyen(string ten)
