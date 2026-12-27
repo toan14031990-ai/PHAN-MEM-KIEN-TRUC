@@ -310,8 +310,9 @@ namespace NhaXuong.Core.MoHinh
     public sealed class ToaDoKhaiBao { public double X { get; set; } public double Y { get; set; } }
 
     /// <summary>Kiểu mặt tiền: vách kính lớn viền màu chữ L ngược; khung có một chân là mảng chéo; khung cổng hai chân thẳng quanh cửa chính;
-    /// full kính: vách kính khung nhôm phủ cả mặt tiền từ nền lên mái, dùng được cho cả nhà văn phòng.</summary>
-    public enum MauMatTien { VachKinh, MangCheo, KhungCong, FullKinh }
+    /// full kính: vách kính khung nhôm phủ cả mặt tiền từ nền lên mái, dùng được cho cả nhà văn phòng;
+    /// tháp góc: tháp ốp alu ở góc nhà, dải kính đứng cạnh tháp nối băng kính ngang trên cao thành chữ L, lam ngang.</summary>
+    public enum MauMatTien { VachKinh, MangCheo, KhungCong, FullKinh, ThapGoc }
 
     public enum CuaMatTien { CuaCuon, CuaKinh }
 

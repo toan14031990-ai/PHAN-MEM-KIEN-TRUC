@@ -173,7 +173,7 @@ namespace NhaXuong.Drawing.BanVe
             {
                 bool doc = mt.Ra.Y != 0; double g = (mt.Khung.S0 + mt.Khung.S1) / 2;
                 var tam = doc ? new Diem2(g, mt.Ra.Y < 0 ? 0 : RongNha) : new Diem2(mt.Ra.X < 0 ? 0 : DaiNha, g);
-                if (thay == null || thay(tam)) { int h = mt.Ra.Nhan(_r) > 0 ? 1 : -1; _khungBen = (h > 0 ? uPhai : uTrai, h, mt.Khung.Z0, mt.Khung.Z1, mt.Nho); }
+                if (thay == null || thay(tam)) { int h = mt.Ra.Nhan(_r) > 0 ? 1 : -1; _khungBen = (h > 0 ? uPhai : uTrai, h, mt.Khung.Z0, mt.Khung.Z1, mt.Nho); Z1 = Math.Max(Z1, mt.Khung.Z1); }
             }
             if (PhuKienMau.ThangLenMai(_m, _c) is { } t)
             {

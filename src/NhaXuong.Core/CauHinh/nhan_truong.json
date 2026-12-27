@@ -1181,7 +1181,7 @@
   "kienTruc.mauMatTien": {
    "nhan": "Mẫu mặt tiền",
    "donVi": "",
-   "goiY": "Mẫu 1: vách kính lớn, viền màu chạy ngang phía trên rồi xuống ở góc. Mẫu 2: khung có một chân là mảng chéo. Mẫu 3: khung cổng quanh cửa chính. Mẫu 4: vách kính khung nhôm phủ cả mặt tiền từ nền lên mái, dùng được cho nhà văn phòng; kính tự chia theo cột và tầng, không theo cỡ cửa sổ đã nhập."
+   "goiY": "Mẫu 1: vách kính lớn, viền màu chạy ngang phía trên rồi xuống ở góc. Mẫu 2: khung có một chân là mảng chéo. Mẫu 3: khung cổng quanh cửa chính. Mẫu 4: vách kính khung nhôm phủ cả mặt tiền từ nền lên mái, dùng được cho nhà văn phòng; kính tự chia theo cột và tầng, không theo cỡ cửa sổ đã nhập. Mẫu 5: tháp ốp alu ở góc nhà, dải kính đứng cạnh tháp nối với băng kính ngang trên cao, lam ngang, kính sát nền ở tầng 1."
   },
   "kienTruc.cuaMatTien": {
    "nhan": "Cửa ở mặt tiền",
@@ -2574,6 +2574,7 @@
   "MauMatTien.MangCheo": "Mẫu 2: mảng chéo",
   "MauMatTien.KhungCong": "Mẫu 3: khung cổng",
   "MauMatTien.FullKinh": "Mẫu 4: full kính",
+  "MauMatTien.ThapGoc": "Mẫu 5: tháp góc, kính chữ L",
   "CuaMatTien.CuaCuon": "Cửa cuốn",
   "CuaMatTien.CuaKinh": "Cửa kính lối vào",
   "LoaiVach.VachNgan": "Vách ngăn",

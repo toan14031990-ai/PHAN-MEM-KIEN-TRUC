@@ -23,6 +23,14 @@ namespace NhaXuong.Drawing.BanVe
                 foreach (var tr in _mt.Tru) yield return H(tr);
                 yield break;
             }
+            if (_mt.Mau == MauMatTien.ThapGoc)
+            {
+                var c = _mt.Chan(_mt.Ben, 0); double z = _mt.ZDaiMai - MatTien.DaiMaiCao; var k0 = _mt.Khung;
+                yield return H(new MatTien.O(c.S0, c.S1, k0.Z0, k0.Z1));
+                yield return H(_mt.Ben > 0 ? new MatTien.O(k0.S0, c.S0, z, _mt.ZDaiMai) : new MatTien.O(c.S1, k0.S1, z, _mt.ZDaiMai));
+                foreach (var tr in _mt.Tru) yield return H(tr);
+                yield break;
+            }
             if (_mt.Mau == MauMatTien.MangCheo) { var c = _mt.Chan(-_mt.Ben, 0); yield return H(_mt.Khung with { S0 = c.S0, S1 = c.S1 }); yield break; }
             bool full = _mt.Mau == MauMatTien.FullKinh; double r = full ? _mt.RongChan : MatTien.VienRong;
             var k = H(_mt.Khung); double t = k.YMax - (full ? MatTien.VienFullCao : MatTien.VienRong);
@@ -33,7 +41,9 @@ namespace NhaXuong.Drawing.BanVe
 
         /// <summary>Phần tường bị trang trí che: không hatch tôn, không đặt chân ghi chú tường vào đó.</summary>
         private IEnumerable<Hop> VungMatTien() => _mt == null ? Enumerable.Empty<Hop>()
-            : VienKhung().Append(H(_mt.Nen)).Concat(_mt.DaiOp.Select(H)).Concat(_mt.Vach.Select(H)).Concat(_mt.Logo is { } g && !_mt.LogoTrongKhung ? new[] { H(g).No(150) } : Array.Empty<Hop>());
+            : VienKhung().Concat(_mt.CacNen.Select(H)).Concat(_mt.LamNgang.Count > 0 ? new[] { VungLamNgang() } : Array.Empty<Hop>()).Concat(_mt.DaiOp.Select(H)).Concat(_mt.Vach.Select(H)).Concat(_mt.Logo is { } g && !_mt.LogoTrongKhung ? new[] { H(g).No(150) } : Array.Empty<Hop>());
+
+        private Hop VungLamNgang() => H(new MatTien.O(_mt!.LamNgang.Min(l => l.S0), _mt.LamNgang.Max(l => l.S1), _mt.LamNgang.Min(l => l.Z0), _mt.LamNgang.Max(l => l.Z1))).No(60);
 
         /// <summary>Mẫu mảng chéo: cắt vùng vật liệu tường theo mép nghiêng của chân chéo. Phía trên tường xây cả lòng khung là nền ốp.</summary>
         private IEnumerable<Vung> ChuaChanCheo(Vung v)
@@ -101,7 +111,7 @@ namespace NhaXuong.Drawing.BanVe
             if (_mt.LaKinh)
             {
                 foreach (var v in _mt.Vach.Select(H)) ToNen(DaGiac.TuHop(v), MauMatNgoai.Trang);
-                ToVungMau("KT-MD-DAI", DaGiac.TuHop(H(_mt.Nen)), lo.Concat(_mt.Tru.Select(H)).Concat(_mt.Vach.Select(H)), MauMatNgoai.KinhOp);
+                foreach (var nen in _mt.CacNen) ToVungMau("KT-MD-DAI", DaGiac.TuHop(H(nen)), lo.Concat(_mt.Tru.Select(H)).Concat(_mt.Vach.Select(H)), MauMatNgoai.KinhOp);
                 foreach (var o in _mt.Do.Select(H)) foreach (var m in DaGiac.TruLo(DaGiac.TuHop(o), _canopy)) { ToNen(m, MauMatNgoai.NapDo); DaTuyen("KT-MD-CUA-CT", m, true); }
                 foreach (var tr in _mt.Tru)
                     foreach (var m in DaGiac.TruLo(DaGiac.TuHop(H(tr)), _canopy))
@@ -114,8 +124,18 @@ namespace NhaXuong.Drawing.BanVe
             foreach (var l in _mt.Lam.Select(H))
                 if (!_lo.Any(o => o.Hop.Cat(l))) HinhChuNhat("KT-MD-LAM", l.XMin, l.YMin, l.XMax, l.YMax);
                 else foreach (var m in DaGiac.TruLo(DaGiac.TuHop(l), _lo.Select(o => o.Hop))) DaTuyen("KT-MD-LAM", m, true);
+            foreach (var l in _mt.LamNgang.Select(H)) { ToNen(DaGiac.TuHop(l), MauMatNgoai.NapDo); HinhChuNhat("KT-MD-LAM", l.XMin, l.YMin, l.XMax, l.YMax); }
             ToNen(_mt.VienKhung().Select(p => P(UOf(p.S), p.Z)), MauVien);
             VeVienKhung();
+            if (_mt.Mau == MauMatTien.ThapGoc)
+            {
+                // Mạch chia tấm alu trên tháp và dải mái, tính từ nền lên; mép dải mái cắt qua tháp.
+                var ct = _mt.Chan(_mt.Ben, 0); double u0 = Math.Min(UOf(ct.S0), UOf(ct.S1)), u1 = Math.Max(UOf(ct.S0), UOf(ct.S1)), zd = _mt.ZDaiMai - MatTien.DaiMaiCao;
+                for (double z = MatTien.MachThap; z < k.YMax - 300; z += MatTien.MachThap) if (!_canopy.Any(c => c.YMin < z && c.YMax > z && c.XMax > u0 && c.XMin < u1)) Duong("KT-MD-LAM", P(u0, z), P(u1, z));
+                double x0 = _mt.Ben > 0 ? UOf(_mt.Khung.S0) : UOf(_mt.Khung.S1), x1 = _mt.Ben > 0 ? UOf(ct.S0) : UOf(ct.S1); int so = Math.Max(1, (int)Math.Round(Math.Abs(x1 - x0) / (2 * MatTien.MachThap)));
+                for (int i = 1; i < so; i++) { double u = x0 + (x1 - x0) * i / so; Duong("KT-MD-LAM", P(u, zd), P(u, _mt.ZDaiMai)); }
+                foreach (double z in new[] { zd, _mt.ZDaiMai }) Duong("KT-MD-KHUNG", P(u0, z), P(u1, z));
+            }
             if (_mt.Mau != MauMatTien.KhungCong) { VeLogo(); return; }
             // Mạch chia tấm alu, góc khung vát chéo.
             double t = k.YMax - MatTien.VienRong, r = MatTien.VienRong;
@@ -197,6 +217,14 @@ namespace NhaXuong.Drawing.BanVe
             if (_mt == null) return;
             if (_mt.LaKinh)
             {
+                if (_mt.Mau == MauMatTien.ThapGoc)
+                {
+                    var ct = _mt.Chan(_mt.Ben, 0);
+                    GhiChu("Tháp góc, dải mái ngang\nkhung thép ốp alu", new[] { _mt.ZDaiMai + MatTien.ThapVuot / 2, _mt.ZDaiMai * 0.8 }.Select(z => P(UOf((ct.S0 + ct.S1) / 2), z)), GhiBenPhai);
+                    GhiChu("Vách kính khung nhôm,\nkính ốp màu tối nối các ô", _mt.Do.Where(o => o.Rong < 3000).Select(H).Select(h => h.Tam).OrderByDescending(p => p.X));
+                    if (_mt.LamNgang.Count > 0) GhiChu($"Lam nhôm hộp ngang {MatTien.LamRong:0}x{MatTien.LamSau:0}, cách nhau {_mt.LamNgang[1].Z0 - _mt.LamNgang[0].Z0:0}", new[] { 0.5, 0.3, 0.7 }.Select(t => H(_mt.LamNgang[_mt.LamNgang.Count - 1])).Select(h => h.Tam), GhiBenPhai);
+                    return;
+                }
                 bool full = _mt.Mau == MauMatTien.FullKinh;
                 var kv = H(_mt.Khung); double zv = kv.YMax - (full ? MatTien.VienFullCao : MatTien.VienKinhCao) / 2;
                 GhiChu(full ? "Viền ốp alu quanh vách kính" : "Viền ốp alu màu nhấn", new[] { 0.12, 0.88, 0.25, 0.75 }.Select(x => P(kv.XMin + kv.Rong * x, zv)), GhiBenPhai);
