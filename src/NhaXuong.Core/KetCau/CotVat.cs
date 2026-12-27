@@ -3,16 +3,20 @@ using NhaXuong.Core.MoHinh;
 
 namespace NhaXuong.Core.KetCau
 {
-    /// <summary>Cột biên vát của khung thép một tầng: chữ I hàn, chân hẹp, đầu cao bằng tiết diện <c>ketCau.cotBien</c>.
-    /// Cánh ngoài thẳng đứng; cánh trong nghiêng từ chân tới dưới nách kèo rồi thẳng đứng qua vùng liên kết kèo.</summary>
+    /// <summary>Cột biên vát của khung thép: chữ I hàn, chân đoạn vát hẹp, đầu cao bằng tiết diện <c>ketCau.cotBien</c>.
+    /// Cánh ngoài thẳng đứng; cánh trong nghiêng từ chân đoạn vát tới dưới nách kèo rồi thẳng đứng qua vùng liên kết kèo.
+    /// Nhà một tầng vát từ mặt móng. Nhà nhiều tầng chỉ vát tầng trên cùng, từ mặt sàn trên cùng lên; các tầng dưới giữ nguyên
+    /// tiết diện đầu cột để dầm sàn và móng không đổi, hai đoạn nối nhau bằng bản giật cấp đặt trên mặt sàn.</summary>
     public static class CotVat
     {
         /// <summary>Chiều cao tiết diện chân cột: tỷ lệ sơ bộ với đầu cột và trị nhỏ nhất, mm.</summary>
         public const double TyLeSoBo = 0.5, ChanNhoNhat = 200;
 
+        /// <summary>Chiều dày bản giật cấp nối hai đoạn cột, mm.</summary>
+        public static double DayBanGiatCap(TietDienKc cot) => Math.Max(16, Math.Ceiling(1.25 * cot.Tf / 2) * 2);
         /// <summary>Lý do không làm được cột vát, null nếu làm được.</summary>
         public static string? LyDoKhongDung(CongTrinh ct) =>
-            ct.CauTruc.Count > 0 ? "nhà có cầu trục (vai cột cần cột không đổi tiết diện)" : ct.KhoiNha.LaNhieuTang ? "nhà nhiều tầng (dầm sàn nối vào cột)" : null;
+            ct.CauTruc.Count > 0 ? "nhà có cầu trục (vai cột cần cột không đổi tiết diện)" : null;
 
         public static bool Chon(KhoiNha k) => k.LoaiKhung == LoaiKhung.ThepTienChe && k.KieuCotThep == KieuCotThep.Vat;
         public static bool Dung(CongTrinh ct) => Chon(ct.KhoiNha) && LyDoKhongDung(ct) == null;

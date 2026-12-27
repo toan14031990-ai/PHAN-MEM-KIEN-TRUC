@@ -321,12 +321,13 @@ namespace NhaXuong.Core.KetCau
                     var dinh = Nut(c.Y, ZTimKeo(c.Y), null, $"đỉnh cột {c.TrucDoc}");
                     moc.Add(dinh);
                     if (ck.TietDienChan != null) moc.Add(Nut(c.Y, ck.ZHetVat, null, $"hết đoạn vát cột {c.TrucDoc}"));
+                    if (ck.ChiVatTangTren) moc.Add(Nut(c.Y, ck.ZBatDauVat, null, $"giật cấp cột {c.TrucDoc}"));
                     moc = moc.GroupBy(p => p.So).Select(x => x.First()).OrderBy(p => p.Z).ToList();
                     for (int i = 0; i + 1 < moc.Count; i++)
                         k.Thanh.Add(new ThanhKhung
                         {
                             Ma = moc.Count > 2 ? $"C-{c.TrucDoc}-{i + 1}" : $"C-{c.TrucDoc}", Loai = LoaiThanhKhung.Cot, NutDau = moc[i].So, NutCuoi = moc[i + 1].So,
-                            TietDienDau = ck.TdTai(moc[i].Z), TietDienCuoi = ck.TdTai(moc[i + 1].Z), ViTri = c.TrucDoc,
+                            TietDienDau = ck.TdTai(moc[i].Z), TietDienCuoi = moc[i + 1].Z < ck.ZBatDauVat + 1 ? ck.TietDien : ck.TdTai(moc[i + 1].Z), ViTri = c.TrucDoc,
                         });
                     dinhCot.Add((c, dinh));
                 }
@@ -406,15 +407,22 @@ namespace NhaXuong.Core.KetCau
             int trong = c.Y < _l.ChieuRong / 2 ? 1 : -1;
             double yMat = c.Y + trong * k.TietDien.H / 2;
             double zHet = Math.Floor((Mai.Zt(yMat) - _m.Nach.H / Mai.CosAlpha - 150) / 10) * 10;
-            if (zHet - k.ZChan < 1000) return k;
-            k.TietDienChan = _m.CotBienChan; k.ZHetVat = zHet;
-            k.LechChan = -trong * (k.TietDien.H - _m.CotBienChan.H) / 2;
+            // Nhà nhiều tầng: các tầng dưới giữ cột không đổi tiết diện, vát từ mặt sàn trên cùng.
+            double zBat = _ct.KhoiNha.LaNhieuTang && _kt.NhieuTang?.San.Count > 0 ? _kt.NhieuTang.San.Max(s => s.Z) : k.ZChan;
+            if (zHet - zBat < 1000) return k;
+            k.TietDienChan = _m.CotBienChan; k.ZHetVat = zHet; k.ZBatDauVat = zBat;
+            k.LechVat = -trong * (k.TietDien.H - _m.CotBienChan.H) / 2;
             return k;
         }
 
         private void CotVaDamCauTruc()
         {
             foreach (var c in _cot) _m.Cot.Add(CotKetCau(c));
+            if (_m.CotBienChan != null && _m.Cot.All(c => c.TietDienChan == null))
+            {
+                _tb.CanhBao("khoiNha.kieuCotThep", "Không làm cột vát được: đoạn cột dưới nách kèo ngắn hơn 1 m. Dùng cột chữ I không đổi tiết diện.");
+                _m.CotBienChan = null;
+            }
             if (_m.DamCauTruc == null) return;
             var xs = _m.KhungNgang.Select(k => k.X).OrderBy(x => x).ToList();
             var doc = TrucDoc;

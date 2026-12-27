@@ -87,7 +87,7 @@ namespace NhaXuong.Core.MoHinh3D
                 {
                     Ma = $"COT/{cv.ViTri}{(cv.TaiKheNhiet ? (cv.X < l.Tim(cv.TrucNgang)!.ToaDo ? "a" : "b") : "")}", KyHieu = c.Ma,
                     Ten = $"Cột {loai} {c.Ma} {cv.ViTri}", Nhom = nhom, Tang = Tang1, ViTri = cv.ViTri,
-                    Dau = new Diem3(cv.X, c.YChan, c.ZChan), Cuoi = new Diem3(cv.X, cv.Y, c.TietDienChan == null ? c.ZDinh : c.ZHetVat),
+                    Dau = new Diem3(cv.X, c.YChan, c.ZChan), Cuoi = new Diem3(cv.X, cv.Y, c.TietDienChan == null ? c.ZDinh : c.ChiVatTangTren ? c.ZBatDauVat : c.ZHetVat),
                     TdDau = c.TdChan, TdCuoi = c.TietDien, VatLieu = VL(c.TietDien),
                     // Cột khung: h theo Y (uốn trong mặt phẳng khung); cột hồi đặt xoay: h theo X (chịu gió lên tường hồi).
                     HuongCao = cv.Loai == LoaiCot.Hoi ? Diem3.TrucX : Diem3.TrucY,
@@ -95,11 +95,18 @@ namespace NhaXuong.Core.MoHinh3D
                 });
                 t.ThuocTinh["LienKetChan"] = c.Chan == LienKetGoi.Ngam ? "ngàm" : "khớp";
                 cotTheoDinhVi[cv] = t;
+                // Nhà nhiều tầng: đoạn vát chỉ ở tầng trên cùng, đặt trên đoạn cột không đổi tiết diện.
+                if (c.ChiVatTangTren)
+                    t = Them(new Thanh3D
+                    {
+                        Ma = t.Ma + "/VAT", KyHieu = c.Ma, Ten = t.Ten + " (đoạn vát tầng trên cùng)", Nhom = nhom, Tang = Tang1, ViTri = cv.ViTri, VatLieu = t.VatLieu,
+                        Dau = new Diem3(cv.X, c.YTai(c.ZBatDauVat), c.ZBatDauVat), Cuoi = new Diem3(cv.X, cv.Y, c.ZHetVat), TdDau = c.TietDienChan!, TdCuoi = c.TietDien, HuongCao = Diem3.TrucY, BenNgoai = t.BenNgoai,
+                    });
                 // Cột vát: đoạn đầu cột không đổi tiết diện, cao hết vùng liên kết kèo.
                 if (c.TietDienChan != null)
                     Them(new Thanh3D
                     {
-                        Ma = t.Ma + "/DAU", KyHieu = c.Ma, Ten = t.Ten + " (đoạn đầu)", Nhom = nhom, Tang = Tang1, ViTri = cv.ViTri, VatLieu = t.VatLieu,
+                        Ma = cotTheoDinhVi[cv].Ma + "/DAU", KyHieu = c.Ma, Ten = cotTheoDinhVi[cv].Ten + " (đoạn đầu)", Nhom = nhom, Tang = Tang1, ViTri = cv.ViTri, VatLieu = t.VatLieu,
                         Dau = t.Cuoi, Cuoi = new Diem3(cv.X, cv.Y, c.ZDinh), TdDau = c.TietDien, TdCuoi = c.TietDien, HuongCao = Diem3.TrucY, BenNgoai = t.BenNgoai,
                     });
             }
