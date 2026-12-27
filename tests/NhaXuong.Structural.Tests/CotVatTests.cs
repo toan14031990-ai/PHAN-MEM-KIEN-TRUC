@@ -24,7 +24,7 @@ namespace NhaXuong.Structural.Tests
         /// <summary>Tờ chi tiết xà gồ vẽ thanh chống xiên đúng khoảng cách mà bài tính khung giả thiết.</summary>
         [Fact]
         public void ThanhChongXien_BanVeKhopGiaThietTinh() =>
-            Assert.Equal(CauHinhThietKeThep.MacDinh().ChieuDaiTinhToan.ChongXienMoiNXaGo, NhaXuong.Drawing.BanVe.KetCau.ChiTietXaGoKc.ChongXienMoiNXaGo);
+            Assert.Equal(CauHinhThietKeThep.MacDinh().ChieuDaiTinhToan.ChongXienMoiNXaGo, NhaXuong.Core.KetCau.ChongXienKc.MoiNXaGo);
 
         private static CongTrinh Mau1(KieuCotThep kieu)
         {

@@ -136,6 +136,7 @@ mỗi đầu dầm mái và # chiều cao cột hai đầu	屋面梁每端及柱
 # tb ≤ #	# 平均 ≤ #	# avg ≤ #	# 평균 ≤ #
 # thanh	# 每根	# per bar	# 개당
 # thanh ngang thép tròn #	#1 根圆钢横杆 #2	#1 horizontal round bars #2	원형강 가로대 #1개 #2
+# thanh × # đầu	#1 根 × #2 端	#1 members × #2 ends	부재 #1개 × #2단
 # thanh × # đầu × #	#1 根 × #2 端 × #3	#1 members × #2 ends × #3	부재 #1개 × #2단 × #3
 # theo cao độ #	#1 以标高 #2 为基准	#1 relative to level #2	#1 레벨 #2 기준
 # thép cổ móng	# 短柱纵筋	# pedestal bars	# 페데스탈 철근
@@ -2954,7 +2955,7 @@ cam	橙色	orange	주황색
 # với kèo cao #	# 用于梁高 #	# for rafter depth #	# 래프터 높이 # 기준
 # xác định bằng hàn thử và kiểm tra chất lượng	# 由试焊和质量检验确定	# determined by trial welding and quality testing	#는 시험 용접과 품질 검사로 결정
 bản bụng vát # mép	腹板 # 边坡口	web beveled on # edges	웨브 #면 개선
-bản mã của thanh chống và đệm nửa ống chưa có trong tờ thống kê thép hình	隅撑节点板和半圆管垫未列入型钢统计图	brace gussets and half-pipe washers are not in the steel schedule sheet	가새 거싯과 반원관 와셔는 형강 집계표에 미포함
+đệm nửa ống giằng mái chưa có trong tờ thống kê thép hình	屋面支撑半圆管垫未列入型钢统计图	roof bracing half-pipe washers are not in the steel schedule sheet	지붕 가새 반원관 와셔는 형강 집계표에 미포함
 bản mã thanh chống xiên	隅撑节点板	flange brace gusset	플랜지 가새 거싯
 bản vẽ có chỗ chưa khớp thì báo thiết kế trước khi thi công	图纸如有不符，施工前通知设计	report any drawing discrepancy to the designer before construction	도면 불일치 시 시공 전 설계자에게 통보
 bản vẽ thanh ngắt đoạn	构件图已断开绘制	members are drawn with break lines	부재는 절단선으로 생략 표시

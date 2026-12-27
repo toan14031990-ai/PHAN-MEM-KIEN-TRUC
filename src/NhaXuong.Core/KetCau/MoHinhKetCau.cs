@@ -423,6 +423,9 @@ namespace NhaXuong.Core.KetCau
         /// <summary>Thanh chống giữa cột: giữ cột ngoài mặt phẳng khung, nối về nút giằng cột cùng cao độ.</summary>
         public IEnumerable<ThanhKhongGian> ThanhChongCotDs => ThanhChongDs.Where(t => t.Ma == MaChongCot);
 
+        /// <summary>Thanh chống xiên giữ cánh dưới kèo; null: khung không cần.</summary>
+        public ChongXienKc? ChongXien => ChongXienKc.Lap(this);
+
         public List<LoaiMongKc> LoaiMong { get; set; } = new();
         public List<MongDinhVi> Mong { get; set; } = new();
         public List<DamKc> GiangMong { get; set; } = new();
