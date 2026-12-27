@@ -382,6 +382,8 @@ namespace NhaXuong.GiaoDien
             dong.Click += (_, _) => { DialogResult = DialogResult.Cancel; Close(); };
             k.Controls.Add(_nutVe);
             k.Controls.Add(DungNutSketchUp());
+            k.Controls.Add(DungNutEtabs());
+            k.Controls.Add(DungNutRevit());
             k.Controls.Add(DungNutDuToan());
             k.Controls.Add(DungNutTienDo());
             k.Controls.Add(DungNutThuyetMinh());

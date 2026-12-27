@@ -1560,3 +1560,9 @@ Thử 148 phương án cỡ nhà rồi sửa. Không đổi điều kiện kiể
 - Nóc gió, trụ và xà gồ tường chắn mái, giằng mái, giằng cột tự lên cỡ kế tiếp khi không đạt. Cỡ đã tăng nằm ở `ketCau.tuChon` (ẩn trong hộp thoại), mỗi lần thiết kế tính lại từ đầu.
 - Xà gồ mái chính được xếp dày tới 0,6 m (trước 0,8 m) khi bước khung lớn.
 - Số nhập vô lý bị chặn: cạnh nhà ngoài 3–600 m, hoạt tải sàn ≤ 0 hoặc trên 50 kN/m², số tầng dưới 1, chiều rộng âm, R âm. Cầu trục trên 50 tấn hoặc quá 4 cái một nhịp thì cảnh báo.
+
+## Nút Xuất ETABS, Xuất Revit trên hộp thoại (27/12/2026)
+
+- Hai nút cạnh Xuất SketchUp. Lõi ở `UngDung/XuatMoHinhTinh.cs`: thiết kế tiết diện một lần, bấm nút thứ hai trên cùng phương án không tính lại.
+- Add-in Revit chọn sẵn tệp vừa xuất (`TepRevitGanNhat`, ghi nhớ ở `%LOCALAPPDATA%\NhaXuong\revit_gan_nhat.txt`).
+- Tệp .e2k qua tự kiểm tra cấu trúc trên 5 mẫu. Chưa mở tệp của nút này bằng ETABS thật, chưa dựng trong Revit thật.

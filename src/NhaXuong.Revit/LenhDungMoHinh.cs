@@ -27,6 +27,8 @@ namespace NhaXuong.Revit
             if (doc == null || doc.IsFamilyDocument) { message = "Hãy mở một dự án Revit (không phải family) trước khi dựng."; return Result.Failed; }
 
             using var hop = new OpenFileDialog { Title = "Chọn mô hình nhà xưởng (.json)", Filter = "Mô hình / kế hoạch NhaXuong (*.json)|*.json", CheckFileExists = true };
+            // Tệp vừa xuất bằng nút "Xuất Revit" được chọn sẵn; vẫn đổi sang tệp khác được.
+            if (TepRevitGanNhat.Doc() is { } ganNhat) { hop.InitialDirectory = Path.GetDirectoryName(ganNhat)!; hop.FileName = Path.GetFileName(ganNhat); }
             if (hop.ShowDialog() != DialogResult.OK) return Result.Cancelled;
             string tep = hop.FileName;
             string json = File.ReadAllText(tep);
