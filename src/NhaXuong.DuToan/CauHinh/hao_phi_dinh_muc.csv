@@ -761,6 +761,12 @@ TT.DEN.TRON400,VL,DEN.TRON400,"Đèn LED ốp nổi tròn Ø400 24W",bộ,1,ư�
 TT.DEN.TRON400,NC,NC.3.5/7,"Nhân công bậc 3,5/7 – nhóm 2",công,0.18,ước tính – cần đối chiếu
 TT.TREO.MAIDON,VL,ONG.INOX,Ống inox 304,kg,4.4,ước tính – cần đối chiếu (sân đường)
 TT.TREO.MAIDON,NC,NC.4.0/7,"Nhân công bậc 4,0/7 – nhóm 1",công,0.1,ước tính – cần đối chiếu (sân đường)
+TT.THANG.MAI,VL,THEP.TAM,"Thép tấm, thép bản",kg,1050,ước tính – cần đối chiếu
+TT.THANG.MAI,VL,QUEHAN,Que hàn,kg,21,ước tính – cần đối chiếu
+TT.THANG.MAI,VL,VLKHAC,Vật liệu khác,%,5,ước tính – cần đối chiếu
+TT.THANG.MAI,NC,NC.4.0/7,"Nhân công bậc 4,0/7 – nhóm 4",công,28,ước tính – cần đối chiếu
+TT.THANG.MAI,M,M.HAN.23,Máy hàn điện 23kW,ca,4,ước tính – cần đối chiếu
+TT.THANG.MAI,M,M.CATTHEP,Máy cắt thép,ca,0.5,ước tính – cần đối chiếu
 TT.SD.TUOINHUA.TB,VL,NHUA.DUONG,Nhựa đường,kg,1.0,ước tính – cần đối chiếu (sân đường)
 TT.SD.TUOINHUA.TB,NC,NC.3.5/7,"Nhân công bậc 3,5/7 – nhóm 1",công,0.003,ước tính – cần đối chiếu (sân đường)
 TT.SD.TUOINHUA.DB,VL,NHUA.DUONG,Nhựa đường,kg,0.5,ước tính – cần đối chiếu (sân đường)

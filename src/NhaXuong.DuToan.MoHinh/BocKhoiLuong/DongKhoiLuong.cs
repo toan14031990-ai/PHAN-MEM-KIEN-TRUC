@@ -32,6 +32,8 @@ namespace NhaXuong.DuToan.MoHinh.BocKhoiLuong
         public const string MatTien = "TRANG TRÍ MẶT TIỀN";
         public const string SanDuong = "SÂN ĐƯỜNG, HÀNG RÀO, CÂY XANH";
         public static readonly string[] ThuTu = { Tuong, Nen, Tran, Mai, Vach, Cua, CauThang, VeSinh, NoiThat, MatTien, ThoatNuoc, SanDuong, Den };
+        /// <summary>Hạng mục của dòng khối lượng lấy từ lớp vẽ: thang lên mái đi cùng phụ kiện mái, còn lại là mặt tiền.</summary>
+        public static string NgoaiThat(string moTa) => moTa.IndexOf("lên mái", StringComparison.Ordinal) >= 0 ? Mai : MatTien;
     }
 
     /// <summary>Hạng mục của phần kết cấu (mốc 10).</summary>

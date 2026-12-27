@@ -44,7 +44,7 @@ namespace NhaXuong.DuToan.MoHinh.TienDo
             var ch = CauHinhDuToanKt.MacDinh();
             var kl = BocKhoiLuongKetCau.Boc(m, ch);
             kl.Gop(BocKhoiLuongKienTruc.Boc(m, ch));
-            foreach (var (mt, dv, dg, v) in tc.MatTien) kl.Them(HangMucKt.MatTien, mt, dv, dg, v, "matTien");
+            foreach (var (mt, dv, dg, v) in tc.MatTien) kl.Them(HangMucKt.NgoaiThat(mt), mt, dv, dg, v, "matTien");
             foreach (var (mt, dv, dg, v) in tc.SanDuong) kl.Them(HangMucKt.SanDuong, mt, dv, dg, v, "sanDuong");
             kl.ThuTu = PhanDuToan.ThuTuHangMuc;
             kl.GanPhan();

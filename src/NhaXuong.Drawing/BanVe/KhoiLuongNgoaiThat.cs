@@ -11,11 +11,13 @@ namespace NhaXuong.Drawing.BanVe
     /// <summary>Khối lượng các phần chỉ có hình ở lớp vẽ, không có trong mô hình kiến trúc: trang trí mặt tiền, mái đón, sân đường. Dự toán và tiến độ lấy ở đây để khớp với bản vẽ và mô hình 3D.</summary>
     public static class KhoiLuongNgoaiThat
     {
-        /// <summary>Trang trí mặt tiền và mái đón trên cửa.</summary>
+        /// <summary>Trang trí mặt tiền, mái đón trên cửa, thang thép lên mái.</summary>
         public static List<(string MoTa, string DonVi, string DienGiai, double GiaTri)> MatTienMaiDon(MoHinhDaDung m, ChuanBanVe c)
         {
             var kq = MatTien.Dung(m, c)?.KhoiLuong() ?? new List<(string, string, string, double)>();
-            kq.AddRange(MaiDon(m, c)); return kq;
+            kq.AddRange(MaiDon(m, c));
+            if (PhuKienMau.ThangLenMai(m, c) is { } t) kq.AddRange(new CauTaoThangMai(t.ZDinh, c.MatDung.ThangRong).KhoiLuong());
+            return kq;
         }
 
         /// <summary>Mái đón: ốp alu sáu mặt trừ mặt áp tường, tính cả khung xương; thanh treo ống inox.</summary>

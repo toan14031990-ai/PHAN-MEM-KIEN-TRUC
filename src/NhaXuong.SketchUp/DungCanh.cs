@@ -667,20 +667,18 @@ namespace NhaXuong.SketchUp
         private void ThangMai(ThangMaiDinhVi t)
         {
             // Hình chiếu cạnh như mặt đứng: thanh dọc cách tường 350–410, lồng bảo vệ từ cao 2500 ra tới 1100.
-            double cao = t.ZDinh, r = _chuan.MatDung.ThangRong / 2; string vl = VlThepSon;
+            double cao = t.ZDinh; string vl = VlThepSon; var ct = new CauTaoThangMai(cao, _chuan.MatDung.ThangRong); double r = ct.R, y0 = CauTaoThangMai.DocY0, y1 = CauTaoThangMai.DocY1, nd = CauTaoThangMai.DocDay / 2;
             var k = new KhuonSk { Ten = $"Thang lên mái cao {cao:0}" };
             foreach (var x in new[] { -r, r })
             {
-                k.Khoi.Add(Hop("Thanh dọc", vl, x - 5, 350, 0, x + 5, 410, cao));
-                for (double z = 1200; z < cao - 1000; z += 2400) k.Khoi.Add(Hop("Bản đỡ", vl, x - 5, 0, z, x + 5, 350, z + 60));
+                k.Khoi.Add(Hop("Thanh dọc", vl, x - nd, y0, 0, x + nd, y1, cao));
+                foreach (var z in ct.ZBanDo) k.Khoi.Add(Hop("Bản đỡ", vl, x - nd, 0, z, x + nd, y0, z + CauTaoThangMai.BanDoCao));
             }
-            var bac = _c.Lay($"BACMAI|{r:0}", () => { var g = new KhuonSk { Ten = "Bậc thang lên mái" }; g.Khoi.Add(CanhSketchUp.Ong("Bậc", vl, new Diem3(-r, 0, 0), new Diem3(r, 0, 0), 20, 8)); return g; });
-            for (double z = 300; z < cao - 100; z += 300) k.Con.Add(new BanSaoSk { Khuon = bac, Goc = new Diem3(0, 380, z), Ten = "Bậc" });
-            Diem3 Cung(double g) => new(r * Math.Cos(g), 410 + 690 * Math.Sin(g), 0);
-            const int doan = 8;
-            var dai = _c.Lay($"LONGMAI|{r:0}", () => { var g = new KhuonSk { Ten = "Đai lồng bảo vệ" }; for (int i = 0; i < doan; i++) g.Khoi.Add(CanhSketchUp.ThanhHop("Đai", vl, Cung(Math.PI * i / doan), Cung(Math.PI * (i + 1) / doan), 5, 50)); return g; });
-            for (double z = 2500; z <= cao; z += 750) k.Con.Add(new BanSaoSk { Khuon = dai, Goc = new Diem3(0, 0, z), Ten = "Đai" });
-            if (cao > 2600) for (int i = 1; i < doan; i++) { var p = Cung(Math.PI * i / doan); k.Khoi.Add(Hop("Thanh lồng", vl, p.X - 15, p.Y - 3, 2500, p.X + 15, p.Y + 3, cao)); }
+            var bac = _c.Lay($"BACMAI|{r:0}", () => { var g = new KhuonSk { Ten = "Bậc thang lên mái" }; g.Khoi.Add(CanhSketchUp.Ong("Bậc", vl, new Diem3(-r, 0, 0), new Diem3(r, 0, 0), CauTaoThangMai.DuongKinhBac, 8)); return g; });
+            foreach (var z in ct.ZBac) k.Con.Add(new BanSaoSk { Khuon = bac, Goc = new Diem3(0, (y0 + y1) / 2, z), Ten = "Bậc" });
+            var dai = _c.Lay($"LONGMAI|{r:0}", () => { var g = new KhuonSk { Ten = "Đai lồng bảo vệ" }; var q = ct.Dai.Select(p => new Diem3(p.X, p.Y, 0)).ToList(); for (int i = 1; i < q.Count; i++) g.Khoi.Add(CanhSketchUp.ThanhHop("Đai", vl, q[i - 1], q[i], CauTaoThangMai.DaiDay, CauTaoThangMai.DaiRong)); return g; });
+            foreach (var z in ct.ZDai) k.Con.Add(new BanSaoSk { Khuon = dai, Goc = new Diem3(0, 0, z), Ten = "Đai" });
+            foreach (var p in ct.ThanhLong) k.Khoi.Add(Hop("Thanh lồng", vl, p.X - CauTaoThangMai.LongRong / 2, p.Y - CauTaoThangMai.LongDay / 2, CauTaoThangMai.ZLong, p.X + CauTaoThangMai.LongRong / 2, p.Y + CauTaoThangMai.LongDay / 2, cao));
             var y = new Diem3(t.Ra.X, t.Ra.Y, 0);
             _c.Dat(_c.Gop(k), "Thang lên mái", "Thang lên mái", new Diem3(t.Tam.X, t.Tam.Y, 0), y.Cheo(Diem3.TrucZ), y);
         }
