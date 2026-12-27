@@ -557,6 +557,29 @@ namespace NhaXuong.Core.QuyTac
                 }
         }
 
+        private const string NguonLouverTang = "kienTruc.cua (tự bố trí) (louver dọc nhà theo tầng)";
+
+        /// <summary>Xưởng nhiều tầng: phía trên mỗi cửa sổ dọc nhà của từng tầng có một louver, nằm giữa đỉnh cửa sổ và đáy dầm sàn trên. Tầng thấp, không đủ chỗ hở 600 trên và dưới thì thôi.</summary>
+        private void LouverDocNhaNhieuTang()
+        {
+            var nt = NT; if (nt == null) return;
+            var cfg = CfgCua(); var lv = cfg.LouverDocNha;
+            foreach (var c in _kq.Cua.Where(c => c.TuDong && c.Loai == LoaiCua.CuaSo && !c.LaLoiVao && !_cuaSoNep.Contains(c) && !LoiVaoTrenCao.LaVachKinh(c.VatLieu) && c.Tuong is { Loai: LoaiTuong.BaoChe, Ngang: true }).ToList())
+            {
+                var w = c.Tuong!; double s = DocTuong(w, c.Tam), r = Math.Min(c.Rong, lv.Rong);
+                double duoi = c.CaoDoBau + c.Cao, dinh = DinhCuaToiDa(c.Tang, true);
+                if (r < cfg.RongToiThieu || dinh - duoi < lv.Cao + 1200) continue;
+                double bau = Math.Round((duoi + dinh - lv.Cao) / 2 / 50) * 50;
+                if (_kq.Cua.Any(o => o != c && o.Tang == c.Tang && o.Tuong == w && Math.Abs(DocTuong(w, o.Tam) - s) < (o.Rong + r) / 2 + 100 && o.CaoDoBau < bau + lv.Cao + 100 && bau < o.CaoDoBau + o.Cao + 100)) continue;
+                TaoCua(LoaiCua.Louver, r, lv.Cao, bau, w, s, c.Tang, NguonLouverTang, true);
+            }
+        }
+
+        /// <summary>Phương án cũ đã kéo, đổi cỡ hoặc thêm cửa vào đúng chỗ louver theo tầng: louver nhường chỗ.</summary>
+        private void LouverTangNhuongCho() =>
+            _kq.Cua.RemoveAll(c => c.TuDong && c.Nguon == NguonLouverTang && _kq.Cua.Any(o => o != c && o.Tuong == c.Tuong && o.Tang == c.Tang
+                && Math.Abs(o.T - c.T) < (o.Rong + c.Rong) / 2 && o.CaoDoBau < c.CaoDoBau + c.Cao && c.CaoDoBau < o.CaoDoBau + o.Cao));
+
         private const string NguonTrenCuaCuon = " (cửa sổ trên cửa cuốn)";
 
         /// <summary>Ô tường có cửa cuốn ở tầng 1 không có cửa sổ để lặp lên trên: các tầng trên mở cửa sổ như những ô bên cạnh (theo mẫu xưởng 78 × 33 m).

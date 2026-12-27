@@ -73,7 +73,7 @@ namespace NhaXuong.Core.QuyTac
             DatCuaKhaiBao();
             bool tuDong = _kt.TuDongBoTriCua ?? _kt.Cua.Count == 0;
             if (_ct.LaNhaVanPhong) { if (tuDong) DatCuaNhaVanPhong(); }
-            else { if (tuDong) TuDongBoTriCua(); LapCuaSoNhieuTang(); }
+            else { if (tuDong) TuDongBoTriCua(); LapCuaSoNhieuTang(); if (tuDong) LouverDocNhaNhieuTang(); }
             ThongGioWc();
             ChieuSangBuongThang();
             DungMai();
@@ -88,6 +88,7 @@ namespace NhaXuong.Core.QuyTac
             ApSuaTayCua();
             XoaCuaSuaTay();
             ApSoO();
+            LouverTangNhuongCho();
             NhacCuaDaXoa();
             GanMaCua();
             KiemTraCua();
