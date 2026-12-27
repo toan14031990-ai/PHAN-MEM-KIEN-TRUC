@@ -105,6 +105,7 @@ namespace NhaXuong.Drawing.BanVe
                     MauVeSinh.RuaTayChung => $"- Khoang rửa tay dùng chung, lối vào rộng {BoTriKienTruc.RongLoiVaoWc:0} mm không lắp cửa; phòng nam, nữ có cửa riêng.",
                     MauVeSinh.TieuVachGiua => "- Lavabo đặt cạnh cửa ra vào, tiểu nam áp vách chung với WC nữ.",
                     MauVeSinh.MotDay => "- Lavabo đặt cạnh cửa ra vào; xí và tiểu nam cùng một dãy áp tường ngoài.",
+                    MauVeSinh.KhoangDem => $"- Khoảng đệm {BoTriKienTruc.RongKhoangDem:0} × {BoTriKienTruc.SauKhoangDem:0} mm dùng chung; cửa hai cánh bật hai chiều quay mặt vào nhau, đứng ngoài không nhìn vào trong phòng.",
                     _ => "",
                 },
                 KT.TuongTang(tang).Any(w => w.LaHopKyThuat && Trong(w.Dau)) ? $"- Hộp kỹ thuật cấp thoát nước lòng rộng {BoTriKienTruc.RongHopKt:0} mm cạnh vách chung, có cửa thăm." : "",
@@ -231,9 +232,27 @@ namespace NhaXuong.Drawing.BanVe
             }
         }
 
+        /// <summary>Khoảng đệm lõm vào giữa hai phòng (mẫu 5), kể cả vách và cánh cửa mở; tên phòng không ghi vào đây.</summary>
+        internal static IEnumerable<Hop> HopKhoangDem(IEnumerable<PhongDinhVi> phong, IReadOnlyList<TuongDinhVi> tuong)
+        {
+            foreach (var r in phong.Where(p => p.ThietBiWc is { Mau: MauVeSinh.KhoangDem }))
+            {
+                var (_, y0, _, y1) = BoTriKienTruc.LongThongThuy(r, tuong); double x = r.ThietBiWc!.XUot, nua = BoTriKienTruc.RongKhoangDem / 2 + BoTriKienTruc.DayVachDem, sau = BoTriKienTruc.SauKhoangDem + BoTriKienTruc.DayVachDem;
+                bool tren = PhiaKhoangDem(r, tuong);
+                yield return new Hop(x - nua - 500, tren ? y1 - sau : y0, x + nua + 500, tren ? y1 : y0 + sau);
+            }
+        }
+
+        /// <summary>true: lối vào khoảng đệm ở phía Y lớn của phòng.</summary>
+        private static bool PhiaKhoangDem(PhongDinhVi r, IReadOnlyList<TuongDinhVi> tuong)
+        {
+            var lung = tuong.First(w => w.CoTang(r.Tang) && w.Ngang && w.Day == BoTriKienTruc.DayVachDem && Math.Abs((w.Dau.X + w.Cuoi.X) / 2 - r.ThietBiWc!.XUot) < 1 && w.Dau.Y > r.Y0 && w.Dau.Y < r.Y1);
+            return r.Y1 - lung.Dau.Y < lung.Dau.Y - r.Y0;
+        }
+
         private void VeTenPhong(ToBanVe to, CumWc cum, double s, List<Hop> maCua)
         {
-            var tranh = HopTranh(cum.Tang[0]).Concat(maCua).ToList();
+            var tranh = HopTranh(cum.Tang[0]).Concat(maCua).Concat(HopKhoangDem(cum.Phong, KT.Tuong)).ToList();
             foreach (var r in cum.Phong)
             {
                 var (x0, y0, x1, y1) = BoTriKienTruc.LongThongThuy(r, KT.Tuong);
@@ -287,6 +306,13 @@ namespace NhaXuong.Drawing.BanVe
                     kq.AddRange(ngang ? new[] { lt.X0, lt.X1 } : new[] { lt.Y0, lt.Y1 });
                     // Mép lối vào không cửa của khoang rửa tay.
                     if (ngang && r.ThietBiWc is { LaKhoangRuaTay: true } kr) kq.AddRange(new[] { kr.XUot - BoTriKienTruc.RongLoiVaoWc / 2, kr.XUot + BoTriKienTruc.RongLoiVaoWc / 2 });
+                    // Mép khoảng đệm, chỉ ghi ở cạnh có lối vào.
+                    if (r.ThietBiWc is { Mau: MauVeSinh.KhoangDem } kd)
+                    {
+                        const double nua = BoTriKienTruc.RongKhoangDem / 2, day = BoTriKienTruc.DayVachDem;
+                        if (ngang && PhiaKhoangDem(r, KT.Tuong) == ben) kq.AddRange(new[] { kd.XUot - nua - day, kd.XUot - nua, kd.XUot + nua, kd.XUot + nua + day });
+                        if (ngang && PhiaKhoangDem(r, KT.Tuong) == ben) { kq.Remove(kd.XUot > (lt.X0 + lt.X1) / 2 ? lt.X1 : lt.X0); }
+                    }
                     bool Trong(Diem2 p) => p.X >= lt.X0 - 1 && p.X <= lt.X1 + 1 && p.Y >= lt.Y0 - 1 && p.Y <= lt.Y1 + 1;
                     // Phòng có hai dãy đối diện (lavabo cạnh cửa, buồng xí tường ngoài): chuỗi mỗi cạnh chỉ ghi dãy áp cạnh đó.
                     bool KhacCanh(double y) => r.ThietBiWc != null && ngang && (y > (lt.Y0 + lt.Y1) / 2) != ben;
@@ -315,6 +341,7 @@ namespace NhaXuong.Drawing.BanVe
             Chuoi(to, duoi, true, oy0 - d0, oy0, s);
             // Khoang rửa tay ở phía dưới: vách chung nằm giữa lối vào, bề rộng hai phòng đã có ở chuỗi trên.
             if (cum.Phong.Any(r => r.ThietBiWc is { LaKhoangRuaTay: true } && Math.Abs(BoTriKienTruc.LongThongThuy(r, KT.Tuong).Y0 - yMin) < 300)) ngoaiX = new List<double> { ox0, xMin, xMax, ox1 };
+            if (cum.Phong.Any(r => r.ThietBiWc is { Mau: MauVeSinh.KhoangDem } && !PhiaKhoangDem(r, KT.Tuong))) ngoaiX = new List<double> { ox0, xMin, xMax, ox1 };
             Chuoi(to, ngoaiX, true, oy0 - d0 - kc, oy0, s);
             Chuoi(to, new List<double> { ox0, ox1 }, true, oy0 - d0 - 2 * kc, oy0, s);
             Chuoi(to, trai, false, ox0 - d0, ox0, s);

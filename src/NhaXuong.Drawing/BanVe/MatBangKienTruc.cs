@@ -391,7 +391,7 @@ namespace NhaXuong.Drawing.BanVe
                 }
                 ThuViTri(motDong, ngangHan);
                 if (tot > 0 && !motDong && r.ThietBiWc == null) ThuViTri(true, Math.Max(0, (sau - c1) / 2 - 0.5) * _s);
-                if (tot > 0 && r.ThietBiWc != null && TenPhongWc(r, coNho, tbVs) is { } gon) { c1Chu = gon; c2Chu = null!; tot = 0; }
+                if (tot > 0 && r.ThietBiWc != null && TenPhongWc(r, coNho, tbVs.Concat(ChiTietWc.HopKhoangDem(new[] { r }, KT.Tuong)).ToList()) is { } gon) { c1Chu = gon; c2Chu = null!; tot = 0; }
                 // Phòng nhỏ trên hình tổng thể khổ nhỏ: chữ không lọt giữa các mã cửa thì để tên ở mặt bằng riêng của khối văn phòng.
                 if (tot > 0 && KT.VanPhong != null && !LaVp && _c.HeSoGiay != 1) continue;
                 Them(c1Chu);
