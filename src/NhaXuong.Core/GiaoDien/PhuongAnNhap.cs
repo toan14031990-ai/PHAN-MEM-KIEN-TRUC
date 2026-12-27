@@ -43,7 +43,7 @@ namespace NhaXuong.Core.GiaoDien
     /// <see cref="CongTrinh"/> – đúng tệp mô hình .json của dòng lệnh, nên lưu / mở phương án là lưu / mở tệp mô hình.
     /// Nạp mẫu và ô mô tả dùng chung bộ dựng của mốc 12; kiểm tra dùng chung <see cref="DungMoHinh"/>.
     /// </summary>
-    public sealed class PhuongAnNhap
+    public sealed partial class PhuongAnNhap
     {
         public CongTrinh CongTrinh { get; private set; }
         public string? DuongDanTep { get; private set; }
@@ -67,12 +67,13 @@ namespace NhaXuong.Core.GiaoDien
             CongTrinh = mau != null ? DungTuThongSo.Dung(mau.ThongSo).CongTrinh : new CongTrinh();
             MauDangChon = mau;
             _tenTheoKichThuoc = DungTuThongSo.TenMacDinh(CongTrinh);
+            XoaLichSu();
         }
 
         public NutTruong Goc() => NutTruong.Goc(CongTrinh, Nhan);
 
         /// <summary>Báo hộp thoại một ô đã được sửa (đánh dấu chưa lưu, cập nhật xem trước).</summary>
-        public void DanhDauDaSua() { TruocKhiBao?.Invoke(); CapNhatTen(CongTrinh); DaSua = true; DaThayDoi?.Invoke(); }
+        public void DanhDauDaSua() { TruocKhiBao?.Invoke(); CapNhatTen(CongTrinh); DaSua = true; GhiLichSu(); DaThayDoi?.Invoke(); }
 
         /// <summary>Tên mặc định ứng với kích thước nhà trước lần sửa đang xét.</summary>
         private string _tenTheoKichThuoc;
@@ -91,6 +92,7 @@ namespace NhaXuong.Core.GiaoDien
             CongTrinh = ct;
             _tenTheoKichThuoc = DungTuThongSo.TenMacDinh(ct);
             DaSua = daSua;
+            if (daSua) GhiLichSu(); else XoaLichSu();
             DaThayDoi?.Invoke();
         }
 
@@ -151,7 +153,7 @@ namespace NhaXuong.Core.GiaoDien
             if (!string.IsNullOrEmpty(thuMuc)) Directory.CreateDirectory(thuMuc);
             DocGhiMoHinh.GhiTep(CongTrinh, duongDan);
             DuongDanTep = duongDan;
-            DaSua = false;
+            DaSua = false; _daLuu = Json();
             DaThayDoi?.Invoke();
         }
 

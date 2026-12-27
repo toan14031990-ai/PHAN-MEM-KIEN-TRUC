@@ -500,6 +500,9 @@ namespace NhaXuong.Core.QuyTac
             TaoCua(LoaiCua.CuaSo, r, cao, bau, w, (ga + gb) / 2, tang, p + " (cửa sổ buồng thang)", true);
         }
 
+        private static bool LaCuaSoBuongThang(CuaDinhVi c, BuongThangDinhVi b) => c.Loai == LoaiCua.CuaSo && c.Tuong is { Loai: LoaiTuong.BaoChe, Ngang: true } && c.Tam.X > b.X0 && c.Tam.X < b.X1
+            && Math.Min(Math.Abs(c.Tam.Y - b.Y0), Math.Abs(c.Tam.Y - b.Y1)) < 1500;
+
         /// <summary>Chiếu sáng tự nhiên buồng thang: mỗi tầng của mỗi thang phải có ô kính trên tường ngoài đạt diện tích tối thiểu.
         /// Thiếu thì tự thêm cửa sổ ở chỗ tường còn trống; vẫn thiếu (không giáp tường ngoài, vướng cột) thì cảnh báo.</summary>
         private void ChieuSangBuongThang()
@@ -508,8 +511,7 @@ namespace NhaXuong.Core.QuyTac
             string p = PathNt + ".loiLenCao";
             foreach (var b in kq.Buong.Where(b => !b.LaThangMay))
             {
-                double Dt(int t) => _kq.Cua.Where(c => c.Tang == t && c.Loai == LoaiCua.CuaSo && c.Tuong is { Loai: LoaiTuong.BaoChe, Ngang: true } && c.Tam.X > b.X0 && c.Tam.X < b.X1
-                    && Math.Min(Math.Abs(c.Tam.Y - b.Y0), Math.Abs(c.Tam.Y - b.Y1)) < 1500).Sum(c => c.Rong * c.Cao) / 1e6 * QuyTacNhieuTang.TyLeKinhCuaSo;
+                double Dt(int t) => _kq.Cua.Where(c => c.Tang == t && LaCuaSoBuongThang(c, b)).Sum(c => c.Rong * c.Cao) / 1e6 * QuyTacNhieuTang.TyLeKinhCuaSo;
                 for (int t = 1; t <= kq.SoTang; t++)
                 {
                     if (Dt(t) >= QuyTacNhieuTang.KinhBuongThangToiThieu) continue;

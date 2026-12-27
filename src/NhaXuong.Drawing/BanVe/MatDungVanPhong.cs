@@ -123,6 +123,7 @@ namespace NhaXuong.Drawing.BanVe
                 DongKhoiCua(h, c, "_VP", () =>
                 {
                 ToNenCua(h, c);
+                if (c.SoO != null) { VeNetCuaDung(h, c); return; }
                 DaTuyen("KT-MD-CUA", DaGiac.TuHop(h), true);
                 const string L = "KT-MD-CUA-CT";
                 double e = Math.Min(50, h.Rong / 10);

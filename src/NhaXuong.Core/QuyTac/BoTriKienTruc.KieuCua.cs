@@ -58,7 +58,7 @@ namespace NhaXuong.Core.QuyTac
             foreach (var c in _kq.Cua.Where(c => c.Khoa != ""))
                 if (_kt.KieuCua.FirstOrDefault(x => x.Cua == c.Khoa) is { } k && (k.Rong is double r && c.Rong < r - 1 || k.Cao is double h && c.Cao < h - 1))
                     NhacKieu($"kienTruc.kieuCua[{_kt.KieuCua.IndexOf(k)}]", $"Cửa ở {c.ViTri} chọn {k.Rong ?? c.Rong:0}×{k.Cao ?? c.Cao:0} nhưng chỗ này chỉ lọt {c.Rong:0}×{c.Cao:0}.", true);
-            foreach (var k in _kt.KieuCua.Where(k => !_kq.Cua.Any(c => c.Khoa == k.Cua)))
+            foreach (var k in _kt.KieuCua.Where(k => k.SoO == null && !_kq.Cua.Any(c => c.Khoa == k.Cua)))
                 NhacKieu("kienTruc.kieuCua", "Có cửa đã chọn kiểu riêng nhưng nhà hiện không còn cửa đó; kiểu vẫn được giữ, cửa có lại thì áp dụng.", false);
         }
 

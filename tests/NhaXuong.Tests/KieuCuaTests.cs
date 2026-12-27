@@ -46,7 +46,7 @@ namespace NhaXuong.Tests
                     if (!kq.ThanhCong) { Assert.Equal(truoc, JsonTuyChon.Ghi(ct)); Assert.Contains("giữ như cũ", kq.ThongDiep); continue; }
                     duoc++;
                     var m = Dung(LuuMo(ct));
-                    var n = m.KienTruc.Cua.Single(x => c.Khoa != "" ? x.Khoa == c.Khoa : x.Nguon == c.Nguon);
+                    var n = m.KienTruc.Cua.SingleOrDefault(DoiCuaXuong.LaCuaThem) ?? m.KienTruc.Cua.Single(x => c.Khoa != "" ? x.Khoa == c.Khoa : x.Nguon == c.Nguon);
                     Assert.True(n.Rong == r && n.Cao == h, ten);
                     Assert.True(m.KienTruc.ThongKeCua.Single(g => g.Cua.Contains(n)) is { } nh && nh.Rong == r && nh.Cao == h, ten);
                     // Không vách ngang nào cắt qua lỗ cửa, không chồng cửa khác.

@@ -50,11 +50,13 @@ namespace NhaXuong.GiaoDien
 
         private void DungTrangGon()
         {
+            int cuon = _khungGon.Controls.Count > 0 && _khungGon.Controls[0] is ScrollableControl cu ? -cu.AutoScrollPosition.Y : 0;
             _khungGon.SuspendLayout();
             foreach (Control c in new List<Control>(System.Linq.Enumerable.Cast<Control>(_khungGon.Controls))) c.Dispose();
             _khungGon.Controls.Clear();
             _khungGon.Controls.Add(_dung.DungTrangGon(PhuongAn.Nhan.TrangGon));
             _khungGon.ResumeLayout();
+            if (cuon > 0 && _khungGon.Controls[0] is ScrollableControl moi) moi.AutoScrollPosition = new System.Drawing.Point(0, cuon);
             CapNhatGon();
             ToLoiTrenO();
         }

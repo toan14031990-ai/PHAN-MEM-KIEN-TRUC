@@ -73,6 +73,7 @@ namespace NhaXuong.GiaoDien
             StartPosition = FormStartPosition.CenterScreen;
             KeyPreview = true;
             DungGiaoDien();
+            PhuongAn.KhoaGop = OGoChu;
             PhuongAn.DaThayDoi += () => { CapNhatOTen(); CapNhatTrangThai(); HenVeLai(); };
             _hen.Tick += (_, _) => { _hen.Stop(); KiemTraVaXemTruoc(); };
             Shown += (_, _) =>
@@ -92,11 +93,14 @@ namespace NhaXuong.GiaoDien
             _hen.Start();
         }
 
-        private bool DangGoChu()
+        private bool DangGoChu() => OGoChu() != null;
+
+        /// <summary>Ô chữ đang có con trỏ gõ; null: không gõ ở ô nào.</summary>
+        private TextBoxBase? OGoChu()
         {
             Control? c = ActiveControl;
             while (c is ContainerControl { ActiveControl: { } trong }) c = trong;
-            return c is TextBoxBase;
+            return c as TextBoxBase;
         }
 
         // ---------------- Bố cục ----------------
@@ -115,7 +119,7 @@ namespace NhaXuong.GiaoDien
 
             var tachPhai = _tachPhai = new SplitContainer { Dock = DockStyle.Fill, Orientation = Orientation.Horizontal, SplitterWidth = 8, BackColor = KieuDang.Nen };
             var dauXem = new FlowLayoutPanel { Dock = DockStyle.Top, Height = 42, Padding = new Padding(0), WrapContents = false };
-            _tip.SetToolTip(_xem, "Lăn chuột: phóng to, thu nhỏ. Kéo chỗ trống: dời hình. Nhấp đúp: vừa khung. Trên mặt bằng, kéo cửa cuốn, cửa đi, thang bộ hoặc ký hiệu mặt cắt: đổi chỗ (phóng to cho dễ bấm). Bấm vào cửa: đổi rộng, cao, số cánh, vật liệu, chiều mở. Bấm vào ký hiệu mặt cắt: đổi hướng nhìn, xoá. Nút Trích chi tiết: khoanh một chỗ trên hình để có bản vẽ chi tiết của chỗ đó.");
+            _tip.SetToolTip(_xem, "Lăn chuột: phóng to, thu nhỏ. Kéo chỗ trống: dời hình. Nhấp đúp: vừa khung. Trên mặt bằng, kéo cửa cuốn, cửa đi, thang bộ hoặc ký hiệu mặt cắt: đổi chỗ (phóng to cho dễ bấm). Bấm vào cửa đi, cửa sổ: đổi kích thước, loại cửa, số cánh, số ô kính, vật liệu, chiều mở hoặc xóa. Ctrl+Z quay lại, Ctrl+Y làm lại. Bấm vào ký hiệu mặt cắt: đổi hướng nhìn, xoá. Nút Trích chi tiết: khoanh một chỗ trên hình để có bản vẽ chi tiết của chỗ đó.");
             var nhanXem = new Label { Text = "Xem trước:", AutoSize = true, Margin = new Padding(3, 9, 3, 0), Font = KieuDang.Phong(9.5f, true) };
             dauXem.Controls.Add(nhanXem);
             _chonHinh.Margin = new Padding(3, 5, 5, 3);
@@ -124,7 +128,9 @@ namespace NhaXuong.GiaoDien
             var vua = new NutBo("Vừa khung");
             vua.Click += (_, _) => _xem.VuaKhung();
             dauXem.Controls.Add(vua);
+            foreach (var n in DungNutQuayLai()) dauXem.Controls.Add(n);
             dauXem.Controls.Add(DungNutChonCua());
+            dauXem.Controls.Add(DungNutThemCua());
             dauXem.Controls.Add(DungNutThemMatCat());
             dauXem.Controls.Add(DungNutTrich());
             dauXem.Controls.Add(DungNutTraCua());
@@ -154,6 +160,7 @@ namespace NhaXuong.GiaoDien
             // Nút đổi chữ thì đổi rộng ngay giữa lúc đang xếp chỗ, xếp lại lúc đó không có tác dụng: đợi xếp xong.
             void XepSau(object? _, EventArgs __) { if (IsHandleCreated) BeginInvoke((Action)XepGoiY); else XepGoiY(); }
             _nutChonCua.SizeChanged += XepSau;
+            _nutThemCua.SizeChanged += XepSau;
             _nutTrich.SizeChanged += XepSau;
             _chonHinh.SelectedIndexChanged += (_, _) => { if (!_dangNapHinh) VeXemTruoc(); };
             var khungXem = new TamTrang { Dock = DockStyle.Fill };
@@ -408,8 +415,9 @@ namespace NhaXuong.GiaoDien
         {
             foreach (var p in _trang.Keys) _canDung.Add(p);
             _dung.OTheoDuongDan.Clear();
-            if (_cheDoGon) { DungTrangGon(); CapNhatTrangThai(); return; }
-            if (_tab.SelectedTab != null && _canDung.Contains(_tab.SelectedTab)) DungTrang(_tab.SelectedTab);
+            if (_cheDoGon) DungTrangGon();
+            else if (_tab.SelectedTab != null && _canDung.Contains(_tab.SelectedTab)) DungTrang(_tab.SelectedTab);
+            PhuongAn.ThuNapPhanTuDien();
             CapNhatTrangThai();
         }
 
@@ -497,6 +505,7 @@ namespace NhaXuong.GiaoDien
         private void CapNhatTrangThai()
         {
             string tep = PhuongAn.DuongDanTep != null ? Path.GetFileName(PhuongAn.DuongDanTep) : "(phương án chưa lưu)";
+            _nutQuayLai.Enabled = PhuongAn.CoQuayLai; _nutLamLai.Enabled = PhuongAn.CoLamLai;
             _trangThai.Text = $"{tep}{(PhuongAn.DaSua ? "  •  có thay đổi chưa lưu" : "")}" + (PhuongAn.MauDangChon != null ? $"  •  mẫu gốc: {PhuongAn.MauDangChon.Ma}" : "");
         }
 
@@ -547,6 +556,7 @@ namespace NhaXuong.GiaoDien
             _nutVe.Enabled = KetQuaKiemTra.ThanhCong;
             CapNhatGon();
             ToLoiTrenO();
+            PhuongAn.ThuNapPhanTuDien();
             _tinhMat = dongHo.ElapsedMilliseconds;
         }
 

@@ -92,7 +92,7 @@ namespace NhaXuong.Core.QuyTac
                     continue;
                 }
                 var moi = TaoCua(m.Loai, m.Rong, m.Cao, m.Bau, w, DocTuong(w, p), m.Tang, o, false, m.HuongMo, m.BanLe, m.VatLieu ?? c?.VatLieu, w == c?.Tuong ? c!.PhapTuyenTrong : null, m.SoCanh ?? c?.SoCanh, m.ChatLieu ?? c?.ChatLieu);
-                moi.GhiLaiVatLieu();
+                moi.GhiLaiVatLieu(); moi.SoO = m.SoO ?? c?.SoO;
                 if (c != null)
                 {
                     if (c.ChiuLua != "") moi.ChiuLua = c.ChiuLua;

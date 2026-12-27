@@ -315,7 +315,7 @@ namespace NhaXuong.Drawing.BanVe
             if (_canopy.Count > 0) GhiChu("MÁI CANOPY", _canopy.SelectMany(h => _mt == null ? new[] { P(h.XMin + h.Rong * 0.35, h.YMax) } : new[] { P(h.XMin + 150, h.YMax), P(h.XMax - 150, h.YMax) }), GhiBenPhai);
             var loiVao = _lo.Where(l => l.Cua.LaLoiVaoTrenCao).ToList();
             if (loiVao.Count > 0)
-                GhiChu("LỐI VÀO TỪ TRÊN CAO,\nDÁN TAM GIÁC ĐỎ CẠNH 300", loiVao.OrderByDescending(l => l.Hop.YMax).ThenByDescending(l => l.Hop.Tam.X).Select(l => { var o = LoiVaoTrenCao.OMo(l.Hop.Rong, l.Hop.Cao, LaVachKinh(l.Cua.VatLieu)); return P(l.Hop.XMin + (o.X0 + o.X1) / 2, l.Hop.YMin + o.Z0 + (o.Z1 - o.Z0) * 0.62); }));
+                GhiChu("LỐI VÀO TỪ TRÊN CAO,\nDÁN TAM GIÁC ĐỎ CẠNH 300", loiVao.OrderByDescending(l => l.Hop.YMax).ThenByDescending(l => l.Hop.Tam.X).Select(l => { var o = LoiVaoTrenCao.OMo(l.Hop.Rong, l.Hop.Cao, LaVachKinh(l.Cua.VatLieu), (int?)l.Cua.SoO ?? 0); return P(l.Hop.XMin + (o.X0 + o.X1) / 2, l.Hop.YMin + o.Z0 + (o.Z1 - o.Z0) * 0.62); }));
             if (_doc && PhuKienMau.ThangLenMai(_m, _c) is { } t && t.PhiaDau == _phiaDau)
                 GhiChu("THANG THÉP LÊN MÁI", new[] { P(UOf(t.X) + _c.MatDung.ThangRong / 2, t.ZDinh * 0.9) }, ViTriGhiChu.Tren);
             if (_ong.Count > 0)
@@ -473,6 +473,7 @@ namespace NhaXuong.Drawing.BanVe
             foreach (var (o, c) in _loVp) DongKhoiCua(o, c, "_VP", () =>
             {
                 ToNenCua(o, c);
+                if (c.SoO != null) { VeNetCuaDung(o, c); return; }
                 DaTuyen("KT-MD-CUA", DaGiac.TuHop(o), true);
                 const string Lp = "KT-MD-CUA-CT";
                 double e = Math.Min(50, o.Rong / 10);

@@ -19,7 +19,7 @@ namespace NhaXuong.SketchUp
             var y = new Diem3(c.PhapTuyenTrong.X, c.PhapTuyenTrong.Y, 0).DonVi;
             var x = y.Cheo(Diem3.TrucZ);
             bool leTrai = c.BanLeBenTrai;
-            var k = _c.Lay($"CUA|{c.KyHieu}|{c.LoaiCua}|{c.Rong:0.#}|{c.Cao:0.#}|{c.DayTuong:0.#}|{c.HaiCanh}|{leTrai}|{c.HuongMo}|{c.VatLieu}", () => KhuonCua(c, leTrai));
+            var k = _c.Lay($"CUA|{c.KyHieu}|{c.LoaiCua}|{c.Rong:0.#}|{c.Cao:0.#}|{c.DayTuong:0.#}|{c.HaiCanh}|{leTrai}|{c.HuongMo}|{c.SoO}|{c.VatLieu}", () => KhuonCua(c, leTrai));
             _c.Dat(k, "Cửa", $"{c.KyHieu} {c.ViTri}", new Diem3(c.Tam.X, c.Tam.Y, c.ZBau) - x * (c.Rong / 2), x, y);
         }
 
@@ -37,7 +37,7 @@ namespace NhaXuong.SketchUp
                 case LoaiCua.CuaCuon: CuaCuon(k, b, h, day); break;
                 case LoaiCua.Louver: CuaChop(k, b, h); break;
                 case LoaiCua.CuaSo when c.VatLieu.StartsWith("Vách kính mặt tiền", StringComparison.Ordinal): VachKinh(k, b, h, LoiVaoTrenCao.LaVatLieu(c.VatLieu)); break;
-                case LoaiCua.CuaSo: CuaSo(k, b, h, LoiVaoTrenCao.LaVatLieu(c.VatLieu)); break;
+                case LoaiCua.CuaSo: CuaSo(k, b, h, LoiVaoTrenCao.LaVatLieu(c.VatLieu), c.SoO); break;
                 case LoaiCua.CuaTruot: CuaTruot(k, b, h); break;
                 default: CuaDi(k, c, leTrai); break;
             }
@@ -107,10 +107,19 @@ namespace NhaXuong.SketchUp
             foreach (var (x0, z0, x1, z1) in o.Where(q => !loiVao || Math.Abs(q.Item1 - mo.X0) > 1 || q.Item2 > mo.Z0 + 1)) k.Khoi.Add(Hop("Kính", VlKinhTien, x0 - 10, -DayKinh / 2, z0 - 10, x1 + 10, DayKinh / 2, z1 + 10));
         }
 
-        private void CuaSo(KhuonSk k, double b, double h, bool loiVao)
+        private void CuaSo(KhuonSk k, double b, double h, bool loiVao, int soO)
         {
             const double t = 50; // nửa bề dày khung bao
             double f = b / 3000;
+            if (soO > 0)
+            {
+                // Người dùng chọn số ô: các ô kính bằng nhau, cao suốt cửa.
+                double ez = Math.Min(50, h / 20); var o = LoiVaoTrenCao.CacOKinh(b, soO).Select(q => (q.X0, ez, q.X1, h - ez)).ToArray();
+                k.Khoi.Add(Khung("Khung bao", VlNhom, 0, 0, b, h, -t, t, o));
+                for (int i = 0; i < soO; i++)
+                    if (loiVao && i == soO / 2) CanhLoiVao(k, o[i].Item1, ez, o[i].Item3, h - ez); else k.Khoi.Add(Kinh(o[i].Item1, ez, o[i].Item3, h - ez));
+                return;
+            }
             if (b >= 1800 && h >= 1600)
             {
                 // Hai ô bên và ô thoáng trên cố định, ô giữa hai cánh lùa.

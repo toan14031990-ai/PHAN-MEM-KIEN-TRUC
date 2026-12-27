@@ -265,6 +265,8 @@ namespace NhaXuong.Core.MoHinh3D
         public bool HaiCanh { get; set; }
         public BanLeCua BanLe { get; set; }
         public HuongMoCua HuongMo { get; set; }
+        /// <summary>Số ô kính chia đều theo bề ngang; 0 = chia theo kích thước cửa.</summary>
+        public int SoO { get; set; }
         /// <summary>Đứng ngoài nhà nhìn vào, bản lề ở bên trái.</summary>
         public bool BanLeBenTrai
         {
