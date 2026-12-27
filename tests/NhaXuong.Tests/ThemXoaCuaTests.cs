@@ -245,6 +245,71 @@ namespace NhaXuong.Tests
             Assert.True(kq.CanChuY); Assert.Contains($"Đã bỏ {so} cửa sổ và {chop} ô chớp nằm đúng chỗ này, Ctrl+Z để quay lại.", kq.ThongDiep);
         }
 
+        /// <summary>Nhà 18 × 48 m, hai tầng cao 7 m, bước 8 m, tường panel.</summary>
+        private static CongTrinh Nha18x48HaiTang()
+        {
+            return DocGhiMoHinh.DocChuoi("""
+                {"schemaVersion":"1.6","thongTin":{"ten":"Thử"},"khoiNha":{"nhip":[17560],"chiaBuoc":{"chieuDaiTong":48000,"buocMongMuon":8000},
+                 "baoChe":{"mepNgoaiDenTruc":220,"tinhPhuBi":true},"caoDoDinhCot":14000,"doDocMai":10,"nhieuTang":{"soTang":2,"chieuCaoTang":[7000,7000]}}}
+                """).CongTrinh!;
+        }
+
+        private static bool DeNhau(CuaDinhVi a, CuaDinhVi b) => a != b && a.Tuong == b.Tuong && a.Tang == b.Tang && Math.Abs(a.T - b.T) < (a.Rong + b.Rong) / 2 && a.CaoDoBau < b.CaoDoBau + b.Cao && b.CaoDoBau < a.CaoDoBau + a.Cao;
+
+        [Fact]
+        public void NhaHaiTang_TuCoLouverTrenCuaSoDocNha_XoaDuoc_QuayLaiDuoc()
+        {
+            var ct = Nha18x48HaiTang(); var m = Dung(ct);
+            foreach (int t in new[] { 1, 2 })
+            {
+                var so = m.KienTruc.Cua.Where(c => c.Tang == t && c.Loai == LoaiCua.CuaSo && c.Tuong is { Loai: LoaiTuong.BaoChe, Ngang: true }).ToList();
+                var lv = m.KienTruc.Cua.Where(c => c.Tang == t && c.Loai == LoaiCua.Louver && c.Tuong!.Ngang).ToList();
+                Assert.True(so.Count >= 4);
+                Assert.NotEmpty(lv);
+                Assert.All(lv, l => Assert.Contains(so, c => c.Tuong == l.Tuong && Math.Abs(c.T - l.T) < 1 && l.CaoDoBau >= c.CaoDoBau + c.Cao + 550));
+                Assert.All(lv, l => Assert.DoesNotContain(m.KienTruc.Cua, c => DeNhau(l, c)));
+            }
+            var bo = m.KienTruc.Cua.Where(c => c.Loai == LoaiCua.Louver && c.Tuong!.Ngang).ToList();
+            Assert.True(DoiCuaXuong.Xoa(ct, m, bo).ThanhCong);
+            var xoa = Dung(LuuMo(ct));
+            Assert.DoesNotContain(xoa.KienTruc.Cua, c => c.Loai == LoaiCua.Louver && c.Tuong!.Ngang);
+            Assert.True(DoiCuaXuong.LayLai(ct, xoa.KienTruc.CuaDaXoa).ThanhCong);
+            Assert.Equal(m.KienTruc.Cua.Count, Dung(ct).KienTruc.Cua.Count);
+        }
+
+        [Fact]
+        public void PhuongAnCu_CuaSoDaKeoCaoLenChoLouver_LouverNhuong()
+        {
+            var ct = Nha18x48HaiTang(); var m = Dung(ct);
+            var lv = m.KienTruc.Cua.First(c => c.Loai == LoaiCua.Louver && c.Tuong!.Ngang && c.Tang == 1);
+            var so = m.KienTruc.Cua.Single(c => c.Loai == LoaiCua.CuaSo && c.Tuong == lv.Tuong && c.Tang == 1 && Math.Abs(c.T - lv.T) < 1);
+            Assert.True(DoiCuaXuong.DoiCoCuaSo(ct, m, so, so.Rong - 200, so.Cao, so.CaoDoBau).ThanhCong);
+            ct.KienTruc!.ThemCua.Single().Cao = 4000; // tệp lưu từ bản trước, khi chưa có louver theo tầng
+            var moi = Dung(LuuMo(ct));
+            Assert.DoesNotContain(moi.KienTruc.Cua, a => moi.KienTruc.Cua.Any(b => DeNhau(a, b)));
+            Assert.DoesNotContain(moi.KienTruc.Cua, c => c.KhoaRieng == lv.KhoaRieng);
+        }
+
+        [Fact]
+        public void ThemLouver_BamTrungCuaSo_NamPhiaTrenThangTimCua()
+        {
+            var ct = Nha18x48HaiTang(); var m = Dung(ct);
+            Assert.True(DoiCuaXuong.Xoa(ct, m, m.KienTruc.Cua.Where(c => c.Loai == LoaiCua.Louver).ToList()).ThanhCong);
+            m = Dung(ct);
+            foreach (int t in new[] { 1, 2 })
+                foreach (var so in m.KienTruc.Cua.Where(c => c.Tang == t && c.Loai == LoaiCua.CuaSo && c.Tuong is { Loai: LoaiTuong.BaoChe, Ngang: true }).ToList())
+                {
+                    var thu = LuuMo(ct); int cu = m.KienTruc.Cua.Count;
+                    var kq = DoiCuaXuong.ThemCua(thu, m, t, LoaiCua.Louver, so.Tam + so.Huong * 400, 1500);
+                    Assert.True(kq.ThanhCong, kq.ThongDiep);
+                    var k = Dung(LuuMo(thu)); var l = k.KienTruc.Cua.Single(c => c.Loai == LoaiCua.Louver);
+                    Assert.Equal(cu + 1, k.KienTruc.Cua.Count);
+                    Assert.Equal(800, l.Cao);
+                    Assert.True(l.CaoDoBau >= so.CaoDoBau + so.Cao + 100 && Math.Abs((l.Tam - so.Tam).DoDai) <= 500, $"{so.ViTri}: bậu {l.CaoDoBau}");
+                    Assert.DoesNotContain(k.KienTruc.Cua, c => DeNhau(l, c));
+                }
+        }
+
         [Fact]
         public void QuayLai_LamLai_TungBuoc()
         {
