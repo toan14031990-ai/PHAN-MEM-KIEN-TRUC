@@ -187,7 +187,10 @@ namespace NhaXuong.Structural.ThietKeThep
                 t.Doan($"Cột dùng thép hình H cán nóng (JIS G 3192, TCVN 7571-16), chọn trong các cỡ: {string.Join(", ", ThepHinhH.Bang.Select(x => x.Ten))}. A, Ix, Iy có kể góc lượn bụng – cánh. " +
                        "Hệ số φy, φb vẫn lấy theo công thức của tiết diện tổ hợp hàn (thiên về an toàn).");
             if (kq.Nhom.FirstOrDefault(n => n.Loai == LoaiCauKien.CotBien)?.Nach is { } chan)
-                t.Doan($"Cột biên vát, chữ I hàn: cánh ngoài thẳng đứng, chiều cao tiết diện tăng đều từ chân (h = {S(chan.H)} mm) tới dưới nách kèo rồi giữ nguyên. Chiều cao chân cột thử theo tỷ lệ {string.Join(", ", c.ThuVien.I.ChanTrenDauCot.Select(x => S(x)))} của đầu cột. " +
+                t.Doan((kq.MoHinh?.KetCau.ChiVatTangTren == true
+                        ? $"Cột biên chỉ vát ở tầng trên cùng, chữ I hàn: các tầng dưới giữ nguyên tiết diện đầu cột; từ mặt sàn trên cùng cánh ngoài thẳng đứng, chiều cao tiết diện tăng đều từ h = {S(chan.H)} mm tới dưới nách kèo rồi giữ nguyên. Hai đoạn nối bằng bản giật cấp trên mặt sàn, có sườn đặt dưới cánh trong của đoạn vát; bản và sườn chọn theo cấu tạo, kỹ sư kiểm tra. Chiều cao chân đoạn vát thử"
+                        : $"Cột biên vát, chữ I hàn: cánh ngoài thẳng đứng, chiều cao tiết diện tăng đều từ chân (h = {S(chan.H)} mm) tới dưới nách kèo rồi giữ nguyên. Chiều cao chân cột thử") +
+                       $" theo tỷ lệ {string.Join(", ", c.ThuVien.I.ChanTrenDauCot.Select(x => S(x)))} của đầu cột. " +
                        "Khung giải với cột chia đoạn theo tiết diện thay đổi, tim cột lệch theo tiết diện. Độ mảnh trong mặt phẳng lấy theo tiết diện giữa chân và đầu cột; bền, ổn định tổng thể và ổn định cục bộ kiểm tra tại từng điểm với tiết diện của điểm đó.");
             foreach (var s in kq.NhatKy) t.CongThuc(s);
             t.Doan(kq.HoiTu ? $"Hội tụ sau {kq.SoVongLap} vòng. Kết quả kiểm tra dưới đây dùng nội lực giải lại với tiết diện cuối." : $"Chưa hội tụ sau {kq.SoVongLap} vòng – kết quả kiểm tra vẫn đúng cho tiết diện cuối với nội lực đã giải lại.");

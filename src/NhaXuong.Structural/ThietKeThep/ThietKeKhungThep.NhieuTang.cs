@@ -24,6 +24,9 @@ namespace NhaXuong.Structural.ThietKeThep
             moc.Add(p.Z1);
             int j = cotPt.IndexOf(p);
             double cosA = lp.Lap.Mai.CosAlpha;
+            var kcCot = kc.Cot.FirstOrDefault(c => c.Cot == cot);
+            // Tại chỗ giật cấp có hai điểm cùng cao độ: điểm thuộc đoạn dưới nằm trên tim đoạn dưới và dùng tiết diện đầy đủ.
+            double ThamSoVat(DiemTinh d) => kcCot == null || kcCot.ChiVatTangTren && Math.Abs(d.Y * 1000 - kcCot.YTai(d.Z * 1000)) > 1 ? 1 : kcCot.ThamSoVat(d.Z * 1000);
             for (int i = 0; i + 1 < moc.Count; i++)
             {
                 double za = moc[i], zb = moc[i + 1];
@@ -32,9 +35,10 @@ namespace NhaXuong.Structural.ThietKeThep
                 {
                     Ma = $"C-{cot.TrucDoc}/T{i + 1}", Khung = kk.Ten, Loai = loai, ChieuDai = zb - za,
                     ChanNgam = i > 0 || kc.ChanCot == LienKetGoi.Ngam,
+                    KhongVat = kcCot?.TietDienChan == null || kcCot.ZBatDauVat / 1000 >= zb - 1e-3,
                 };
                 var ds = pt.Diem.Select((d, ii) => (d, ii)).Where(x => x.d.PhanTu == p.Ma && x.d.Z >= za - 1e-6 && x.d.Z <= zb + 1e-6).OrderBy(x => x.d.Z)
-                    .Select(x => (x.ii, new DiemCauKien { S = x.d.Z - za, ViTri = $"{ck.Ma}, z = {S(x.d.Z, "0.##")} m" })).ToList();
+                    .Select(x => (x.ii, new DiemCauKien { S = x.d.Z - za, ThamSoVat = ThamSoVat(x.d), ViTri = $"{ck.Ma}, z = {S(x.d.Z, "0.##")} m" })).ToList();
                 if (ds.Count == 0) continue;
                 GanNoiLuc(ck, pt, ds);
                 foreach (var v in kk.Vai.Where(v => Math.Abs(v.YCot / 1000 - p.Y0) < 0.005 && v.ZVai / 1000 > za && v.ZVai / 1000 < zb)) ck.DiemGiang.Add(v.ZVai / 1000 - za);

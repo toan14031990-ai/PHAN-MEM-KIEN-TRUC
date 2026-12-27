@@ -72,7 +72,7 @@ namespace NhaXuong.Structural.Btct
             double sau = kc.ZMatMong - kc.ZDayMong - 100;
             foreach (var lc in tai.Keys.OrderBy(x => x))
             {
-                var td = lc switch { LoaiCot.Bien => kc.CotBienChan ?? kc.CotBien, LoaiCot.Giua => kc.CotGiua, _ => kc.CotHoi };
+                var td = lc switch { LoaiCot.Bien => kc.CotBienTaiMong, LoaiCot.Giua => kc.CotGiua, _ => kc.CotHoi };
                 bool ngam = lc != LoaiCot.Hoi && kc.ChanCot == LienKetGoi.Ngam;
                 KetQuaChanCot? ThietKe(TinhChanCot t) => t.ThietKe(lc == LoaiCot.Hoi ? ch.ChanCot.DuongKinhNhoNhatCotHoi : ch.ChanCot.DuongKinhNhoNhat, ch.ChanCot.DayNhoNhat);
                 var tinh = new TinhChanCot(td, ngam, _ct.CauTruc.Count > 0, Kq.BtMong, sau, tai[lc], ch); var kq = ThietKe(tinh);
