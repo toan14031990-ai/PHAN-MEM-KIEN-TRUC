@@ -279,6 +279,7 @@ namespace NhaXuong.Core.KetCau
             }
             ds.Add(new DongThepHinh("Mái", "Xà gồ mái (ΣL)", _m.XaGoMai.Ten, 1, _m.XaGoMaiDs.Sum(x => x.X1 - x.X0), _m.XaGoMai.KgM));
             ds.Add(new DongThepHinh("Mái", "Thanh chống xà gồ (ΣL)", _m.ThanhChongXaGo.Ten, 1, _m.ThanhChongXaGoDs.Sum(x => x.ChieuDai), _m.ThanhChongXaGo.KgM));
+            if (_m.ChongXien is { } cx) ds.AddRange(cx.ThongKe());
             if (_m.GiangMaiDs.Count > 0) ds.Add(new DongThepHinh("Mái", "Giằng mái", _m.GiangMai.Ten, _m.GiangMaiDs.Count, Math.Round(_m.GiangMaiDs.Average(x => x.ChieuDai)), _m.GiangMai.KgM));
             foreach (var g in _m.ThanhChongDs.GroupBy(x => x.Loai))
                 ds.Add(new DongThepHinh(g.First().Ma == MoHinhKetCau.MaChongCot ? "Tường" : "Mái", Viet(g.Key.ToLowerInvariant()), g.First().TietDien.Ten, g.Count(), Math.Round(g.Average(x => x.ChieuDai)), g.First().TietDien.KgM));

@@ -27,8 +27,6 @@ namespace NhaXuong.Drawing.BanVe.KetCau
         private bool Thep => KC.VatLieuKhung == VatLieuKc.Thep;
         private double Hf => _m.QuyTacKetCau.ChanCot.ChieuCaoDuongHan;
 
-        /// <summary>Cánh dưới kèo có thanh chống xiên cách mỗi n xà gồ, bằng giả thiết chiều dài tính toán trong thuyết minh khung thép (chongXienMoiNXaGo).</summary>
-        public const int ChongXienMoiNXaGo = 2;
         /// <summary>Đầu xà gồ vượt tim khung; hai thanh kề nhau chồng lên nhau tại bản mã và chung hai bu lông.</summary>
         public const double VuotTim = 45;
         /// <summary>Hai lỗ thanh giằng xà gồ cách mép trên, mép dưới bụng xà gồ.</summary>
@@ -82,9 +80,6 @@ namespace NhaXuong.Drawing.BanVe.KetCau
             return Gop("XGT", kc.XaGoTuongDs.SelectMany(x => Cat(x.S0, x.S1, kc.Cot.Where(c => x.DocNha ? c.Cot.TrucDoc == x.Mat && c.Cot.Loai != LoaiCot.Hoi : c.Cot.TrucNgang == x.Mat).Select(c => x.DocNha ? c.Cot.X : c.Cot.Y), Array.Empty<double>())));
         }
 
-        /// <summary>Số thanh chống xiên: mỗi khung, mỗi mặt mái cứ hai xà gồ một thanh.</summary>
-        public static int SoThanhChongXien(MoHinhKetCau kc) => kc.VatLieuKhung != VatLieuKc.Thep ? 0 : kc.KhungNgang.Count * kc.XaGoMaiDs.GroupBy(x => x.Mat).Sum(g => g.Select(x => Math.Round(x.Y)).Distinct().Count() / ChongXienMoiNXaGo);
-
         private static readonly double[] TiLeLo = { 0.3, 0.75 };
         /// <summary>Hai lỗ bu lông bản mã trên bụng xà gồ (tính từ đáy), khớp chi tiết 5.</summary>
         private static IEnumerable<double> LoBanMa(TietDienKc x) => TiLeLo.Select(q => Math.Round((x.H - 30) * q));
@@ -95,7 +90,7 @@ namespace NhaXuong.Drawing.BanVe.KetCau
             var ds = new List<Hinh>();
             if (_mai.Count > 0) ds.Add(HinhThanh("XÀ GỒ MÁI", KC.XaGoMai, _mai[0], b));
             if (_tuong.Count > 0) ds.Add(HinhThanh("XÀ GỒ TƯỜNG", KC.XaGoTuong, _tuong[0], b));
-            if (Thep) ds.Add(HinhChongXien(b));
+            if (KC.ChongXien != null) ds.Add(HinhChongXien(b));
             ds.Add(HinhBanMa(a));
             if (KC.ThanhChongXaGoDs.Count > 0) { ds.Add(HinhGiangXaGo(b)); ds.Add(HinhThanhGiang(a)); }
             if (GiangTron is { } g) { if (Thep) ds.Add(HinhGiangBungKeo(g, a)); ds.Add(HinhTangDo(g, a)); }
@@ -157,18 +152,9 @@ namespace NhaXuong.Drawing.BanVe.KetCau
         }
 
         // ─────────── thanh chống xiên cánh dưới kèo ───────────
-        private const double CanhL = 40, DayL = 4, BanChong = 80;
-        /// <summary>Thanh chống 45°: lỗ trên tại xà gồ cách đáy xà gồ 45, lỗ dưới cách mặt cánh dưới kèo 60.</summary>
-        private (double U0, double V0, double U1, double V1) TimChong
-        {
-            get { var k = KC.Keo; double u0 = k.Tw / 2 + 50, v0 = -k.H + k.Tf + 60, v1 = 45; return (u0, v0, u0 + (v1 - v0), v1); }
-        }
-        private double DaiChong { get { var t = TimChong; return Math.Round((Math.Sqrt(2) * (t.V1 - t.V0) + 80) / 5) * 5; } }
-        private const double KgL40 = 2.42;
-
         private Hinh HinhChongXien(int tl)
         {
-            var k = KC.Keo; var x = KC.XaGoMai; var (u0, v0, u1, v1) = TimChong;
+            var k = KC.Keo; var x = KC.XaGoMai; var cx = KC.ChongXien!; var (u0, v0, u1, v1) = cx.Tim;
             double tr = -Math.Max(k.B / 2, 60) - 12 * tl, ph = u1 + 100;
             var h = OHinh("THANH CHỐNG XIÊN Ở KÈO", tl, tr, -k.H, ph, x.H, 2, 1);
             h.Ve = hh =>
@@ -180,19 +166,19 @@ namespace NhaXuong.Drawing.BanVe.KetCau
                 ChuNhat("KC-BANMA", -60, 0, 60, x.H - 30);
                 foreach (var v in LoBanMa(x)) BuLongMatDep(0, v, 12);
                 // Bản mã hàn vào bụng và cánh dưới kèo
-                ChuNhat("KC-BANMA", k.Tw / 2, -k.H + k.Tf, k.Tw / 2 + BanChong, -k.H + k.Tf + BanChong + 10);
+                ChuNhat("KC-BANMA", k.Tw / 2, -k.H + k.Tf, k.Tw / 2 + ChongXienKc.BanMaRong, -k.H + k.Tf + ChongXienKc.BanMaCao);
                 Han(k.Tw / 2, -k.H + k.Tf, 1, 1, 5);
-                double c = Math.Sqrt(0.5), e = 40, w = CanhL / 2;
+                double c = Math.Sqrt(0.5), e = 40, w = ChongXienKc.Canh / 2;
                 (double, double) P(double t, double n) => (u0 + c * t - c * n, v0 + c * t + c * n);
                 double l = Math.Sqrt(2) * (v1 - v0);
                 Da("KC-KEO", new[] { P(-e, -w), P(l + e, -w), P(l + e, w), P(-e, w) });
-                Da("KC-KEO", new[] { P(-e, w - DayL), P(l + e, w - DayL) }, false);
+                Da("KC-KEO", new[] { P(-e, w - ChongXienKc.Day), P(l + e, w - ChongXienKc.Day) }, false);
                 BuLongMatDep(u0, v0, 12); BuLongMatDep(u1, v1, 12);
                 GhiChu($"Xà gồ {x.Ten}", ph - 30, x.H - 6);
                 GhiChu("1M12x40, lỗ Φ14 khoan khi lắp", u1 + 12, v1);
-                GhiChu($"Thanh chống L{CanhL:0}x{DayL:0}, L = {DaiChong:0} với kèo cao {k.H:0}; đoạn kèo cao hơn thì dài theo kèo", (u0 + u1) / 2 + 14, (v0 + v1) / 2 - 14);
+                GhiChu($"Thanh chống L{ChongXienKc.Canh:0}x{ChongXienKc.Day:0}, L = {cx.Dai:0} với kèo cao {k.H:0}; đoạn kèo cao hơn thì dài theo kèo", (u0 + u1) / 2 + 14, (v0 + v1) / 2 - 14);
                 GhiChu("1M12x40, lỗ Φ14", u0 + 12, v0);
-                GhiChu($"Bản mã PL6x{BanChong:0}x{BanChong + 10:0} hàn hf = 5", k.Tw / 2 + BanChong, -k.H + k.Tf + 14);
+                GhiChu($"Bản mã PL{ChongXienKc.BanMaDay:0}x{ChongXienKc.BanMaRong:0}x{ChongXienKc.BanMaCao:0} hàn hf = 5", k.Tw / 2 + ChongXienKc.BanMaRong, -k.H + k.Tf + 14);
                 GhiChu($"Kèo {k.Ten}", k.B / 2, -k.H + k.Tf / 2);
                 GhiChuPhai();
                 KtTrai(new[] { -k.H, v0, 0, v1, x.H }); KtTrai(new[] { -k.H, 0, x.H }, 1); KtDuoi(new[] { 0, u0, u1 });
@@ -212,7 +198,7 @@ namespace NhaXuong.Drawing.BanVe.KetCau
                 foreach (var v in LoBanMa(x)) { Tron("KC-BULONG", 0, v, 7); DauTam(0, v, 7); }
                 foreach (var u in Enumerable.Range(0, (int)(120 / (1.6 * tl)))) Duong("KC-HAN", -60 + u * 1.6 * tl, 0, -60 + u * 1.6 * tl + 0.8 * tl, 1.1 * tl);
                 GhiChu("2 lỗ Φ14, bu lông M12 cấp bền 4.6", 7, LoBanMa(x).Last());
-                GhiChu($"Bản mã PL6x120x{hm:0}", 60, hm * 0.5);
+                GhiChu($"Bản mã PL{ChongXienKc.BanMaDay:0}x120x{hm:0}", 60, hm * 0.5);
                 GhiChu($"Hàn góc hai mặt hf={Hf - 2:0} vào {(Thep ? "cánh trên kèo" : "bản chôn sẵn trên dầm mái")}", 56, 2);
                 GhiChuPhai();
                 KtDuoi(new[] { -60.0, 0, 60 }); if (Thep) KtDuoi(new[] { -k.B / 2, k.B / 2 }, 1);
@@ -355,13 +341,14 @@ namespace NhaXuong.Drawing.BanVe.KetCau
             var hang = new List<string[]> { new[] { "MÃ", "SỐ THANH", "DÀI (mm)", "LỖ GỐI CÁCH ĐẦU TRÁI", "LỖ GIẰNG CÁCH ĐẦU TRÁI" } };
             hang.AddRange(_mai.Concat(_tuong.Take(Math.Max(2, toiDa - _mai.Count))).Select(t => new[] { t.Ma, t.SoThanh.ToString(), So(t.Dai, "0"), Lo(t), Lg(t) }));
             var ds = new List<BangChuanBi> { Bang("THỐNG KÊ THANH XÀ GỒ", new[] { 20, 24, 28, (W - 72) / 2, (W - 72) / 2 }, new[] { true, true, true, true, true }, hang) };
-            int soGiang = KC.ThanhChongXaGoDs.Sum(t => Math.Max(0, KC.XaGoMaiDs.Count(q => q.Y >= Math.Min(t.Y0, t.Y1) - 1 && q.Y <= Math.Max(t.Y0, t.Y1) + 1) - 1)), soChong = SoThanhChongXien(KC);
+            int soGiang = KC.ThanhChongXaGoDs.Sum(t => Math.Max(0, KC.XaGoMaiDs.Count(q => q.Y >= Math.Min(t.Y0, t.Y1) - 1 && q.Y <= Math.Max(t.Y0, t.Y1) + 1) - 1));
+            var cx = KC.ChongXien;
             var ct = new List<string[]> { new[] { "CHI TIẾT", "QUY CÁCH", "DÀI (mm)", "SỐ LƯỢNG", "KHỐI LƯỢNG (kg)" } };
             if (soGiang > 0) ct.Add(new[] { "Thanh giằng xà gồ", $"Φ{DGiang:0}", So(DaiGiang, "0"), soGiang.ToString(), "theo tờ thống kê" });
-            if (soChong > 0)
+            if (cx != null)
             {
-                ct.Add(new[] { "Thanh chống xiên", $"L{CanhL:0}x{DayL:0}", So(DaiChong, "0"), soChong.ToString(), So(soChong * DaiChong / 1000 * KgL40, "0") });
-                ct.Add(new[] { "Bản mã thanh chống xiên", $"PL6x{BanChong:0}", So(BanChong + 10, "0"), soChong.ToString(), So(soChong * 6 * BanChong * (BanChong + 10) * 7.85e-6, "0") });
+                ct.Add(new[] { "Thanh chống xiên", cx.TietDien.Ten, So(cx.Dai, "0"), cx.SoThanh.ToString(), So(cx.SoThanh * cx.Dai / 1000 * cx.TietDien.KgM, "0") });
+                ct.Add(new[] { "Bản mã thanh chống xiên", $"PL{ChongXienKc.BanMaDay:0}x{ChongXienKc.BanMaRong:0}", So(ChongXienKc.BanMaCao, "0"), cx.SoThanh.ToString(), So(cx.SoThanh * cx.KgBanMa, "0") });
             }
             if (GiangTron != null && Thep) ct.Add(new[] { "Đệm nửa ống giằng mái", $"Φ{So(OngDem)}x{DayOng:0}", So(DaiDem, "0"), (2 * KC.GiangMaiDs.Count).ToString(), So(2 * KC.GiangMaiDs.Count * Math.PI * (OngDem - DayOng) / 2 * DayOng * DaiDem * 7.85e-6, "0") });
             if (ct.Count > 1) ds.Add(Bang("THỐNG KÊ CHI TIẾT GIẰNG", new[] { 52, 34, 28, 30, W - 144 }, new[] { false, true, true, true, true }, ct));
@@ -371,8 +358,8 @@ namespace NhaXuong.Drawing.BanVe.KetCau
                 "Bản vẽ thanh ngắt đoạn, chiều dài và khoảng cách lỗ theo số ghi. Lỗ dập trước khi mạ, không khoét bằng mỏ cắt.",
             };
             if (soGiang > 0) g.Add("Thanh giằng xà gồ đi từ lỗ trên của xà gồ này sang lỗ dưới của xà gồ kế; siết thẳng xà gồ trước khi lợp tôn.");
-            if (soChong > 0) g.Add($"Thanh chống xiên giữ cánh dưới kèo khi cánh dưới chịu nén, đặt mỗi khung, cứ {ChongXienMoiNXaGo} xà gồ một thanh, theo giả thiết trong thuyết minh tính khung.");
-            if (soChong > 0) g.Add("Thanh chống xiên, bản mã của thanh chống và đệm nửa ống chưa có trong tờ thống kê thép hình; cộng thêm theo bảng trên.");
+            if (cx != null) g.Add($"Thanh chống xiên giữ cánh dưới kèo khi cánh dưới chịu nén, đặt mỗi khung, cứ {ChongXienKc.MoiNXaGo} xà gồ một thanh, theo giả thiết trong thuyết minh tính khung.");
+            if (GiangTron != null && Thep) g.Add("Đệm nửa ống giằng mái chưa có trong tờ thống kê thép hình; cộng thêm theo bảng trên.");
             if (_tuong.Count > Math.Max(2, toiDa - _mai.Count)) g.Add($"Bảng ghi {Math.Max(2, toiDa - _mai.Count)} loại xà gồ tường nhiều thanh nhất trong {_tuong.Count} loại; các loại còn lại cắt theo mặt đứng.");
             ds.Add(BangGhiChu(g));
             return ds;

@@ -341,7 +341,11 @@ namespace NhaXuong.Tests
             }
             // Mỗi khoang có thanh giằng thì mỗi thanh xà gồ có lỗ giằng
             Assert.All(mai, t => Assert.InRange(t.LoGiang.Count, 1, 2));
-            Assert.Equal(kc.VatLieuKhung == VatLieuKc.Thep, ChiTietXaGoKc.SoThanhChongXien(kc) > 0);
+            // Thanh chống xiên: chỉ khung thép; thống kê thép hình và bu lông cùng số thanh
+            Assert.Equal(kc.VatLieuKhung == VatLieuKc.Thep, kc.ChongXien != null);
+            int soChong = kc.ChongXien?.SoThanh ?? 0;
+            Assert.Equal(soChong, kc.ThongKeThepHinh.Where(d => d.CauKien == "Thanh chống xiên ở kèo").Sum(d => d.SoLuong));
+            Assert.Equal(2 * soChong, new HinhHocKhungKc(m).ThongKeBuLong().Where(d => d.HangMuc == "Thanh chống xiên ở kèo").Sum(d => d.SoLuong));
         }
 
         /// <summary>Tờ cổ móng, giằng móng và tờ quy định chung ghi đúng thép, bu lông của mô hình, không ghi số của công trình khác.</summary>

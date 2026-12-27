@@ -6,7 +6,7 @@
 - Tờ `KC-CT-XA-GO` (`ChiTietXaGoKc`): từng loại thanh xà gồ mái, xà gồ tường (chiều dài, vị trí lỗ, số thanh), bản mã xà gồ, thanh giằng xà gồ, thanh chống xiên cánh dưới kèo, giằng mái thanh tròn qua bụng kèo với đệm nửa ống, tăng đơ.
 - Tờ `KC-CT-CO-MONG` (`ChiTietCoMongKc`): mặt cắt cổ móng, mặt cắt dọc và ngang giằng móng.
 - Kích thước, thép, bu lông lấy từ mô hình từng nhà; bản mẫu chỉ cho cách thể hiện và các quy định cố định.
-- Thanh chống xiên cách 2 xà gồ là giả thiết có sẵn trong tính khung (`chongXienMoiNXaGo`), trước đây không tờ nào vẽ. Khối lượng ghi trên tờ `KC-CT-XA-GO`, **chưa cộng vào thống kê thép hình và dự toán**.
+- Thanh chống xiên cách 2 xà gồ là giả thiết có sẵn trong tính khung (`chongXienMoiNXaGo`), trước đây không tờ nào vẽ. Số thanh, chiều dài, bản mã, bu lông tính ở `ChongXienKc`; tờ chi tiết, thống kê thép hình, thống kê bu lông và dự toán cùng đọc từ đó. Chiều dài lấy theo kèo ngoài đoạn nách.
 - Bản mẫu nối xà gồ bằng 4 bu lông trên bản mã rộng 150; phần mềm giữ 2 bu lông, bản mã rộng 120 như thống kê hiện có.
 
 ## Xà gồ tường theo từng đoạn tường, ba tờ kết cấu còn đè chữ và tràn khung (27/12/2026)

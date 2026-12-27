@@ -459,6 +459,7 @@ namespace NhaXuong.DuToan.MoHinh.BocKhoiLuong
             foreach (var c in Kc.Cot) T(c.TietDien);
             foreach (var n in Kc.NocGio) { T(n.Khung); T(n.XaGoDo); foreach (var g in n.Giang.Concat(n.DamPhu)) T(g.TietDien); }
             if (Kc.ChanMai is { } cm) { T(cm.Tru); T(cm.XaGo); }
+            T(Kc.ChongXien?.TietDien);
             foreach (var x in Kc.GiangCotDs.Concat(Kc.GiangMaiDs).Concat(Kc.ThanhChongDs).Concat(Kc.ThanhChongXaGoDs)) T(x.TietDien);
             return d;
         }

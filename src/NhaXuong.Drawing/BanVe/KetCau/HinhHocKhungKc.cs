@@ -526,6 +526,7 @@ namespace NhaXuong.Drawing.BanVe.KetCau
                 if (nHoi > 0) ds.Add(new("Đầu cột hồi – kèo hồi", "M16x50", 2 * nHoi, lk, $"2 × {nHoi} cột hồi (lỗ ô van)"));
             }
             if (nXg > 0) ds.Add(new("Xà gồ mái – bản mã", "M12x35", 2 * nXg * nk, "cấp bền 4.6", $"2 × {nXg} hàng {kh}"));
+            if (KC.ChongXien is { } cx) ds.Add(new("Thanh chống xiên ở kèo", "M12x40", 2 * cx.SoThanh, "cấp bền 4.6", $"{cx.SoThanh} thanh × 2 đầu"));
             foreach (var g in KC.NocGio.Where(n => n.X.Count > 0).SelectMany(n => n.BuLong.Where(b => n.SoKhung(b.Khung) > 0).Select(b => (N: n, B: b))).GroupBy(x => (x.B.Ten, x.B.QuyCach)))
                 ds.Add(new($"Nóc gió: {char.ToLowerInvariant(g.Key.Ten[0])}{g.Key.Ten.Substring(1)}", g.Key.QuyCach, g.Sum(x => x.B.SoMotKhung * x.N.SoKhung(x.B.Khung)), g.First().B.CapBen, $"{g.First().B.DienGiai} × {g.Sum(x => x.N.SoKhung(x.B.Khung))} khung"));
             if (KC.ChanMai is { TruDs.Count: > 0 } cm)
