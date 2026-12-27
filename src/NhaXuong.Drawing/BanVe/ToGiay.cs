@@ -451,7 +451,7 @@ namespace NhaXuong.Drawing.BanVe
 
         /// <summary>Vẽ bảng có tiêu đề phía trên. (x, yTren) là góc trên trái phần lưới. Trả về chiều cao đã dùng tính cả tiêu đề.</summary>
         public double VeBang(string tieuDe, double x, double yTren, IReadOnlyList<CotBang> cot, IReadOnlyList<string[]> hang,
-            bool coHangTieuDe, double hHang = 7, Action<int, int, double, double, double, double>? veO = null)
+            bool coHangTieuDe, double hHang = 7, Action<int, int, double, double, double, double>? veO = null, double? hTieuDe = null)
         {
             const string L = "KT-BANG";
             double cb = _c.CoChu.Bang;
@@ -461,7 +461,7 @@ namespace NhaXuong.Drawing.BanVe
 
             // Tính số dòng chữ của từng hàng để giãn chiều cao.
             var dongMoiO = hang.Select(h => h.Select((s, i) => NgatDong(s ?? "", cot[i].Rong - 3, cb)).ToList()).ToList();
-            var cao = dongMoiO.Select(r => Math.Max(hHang, CaoHang(r.Max(d => d.Count), cb))).ToList();
+            var cao = dongMoiO.Select((r, i) => Math.Max(i == 0 && hTieuDe is double h0 ? h0 : hHang, CaoHang(r.Max(d => d.Count), cb))).ToList();
             double tong = cao.Sum();
             HinhChuNhat(L, x, yTren - tong, w, tong);
             double xc = x;
