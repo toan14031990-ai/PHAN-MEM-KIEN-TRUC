@@ -303,6 +303,16 @@ namespace NhaXuong.Drawing.BanVe.KetCau
             var h = new Hinh { Ten = $"SƠ ĐỒ TÍNH KHUNG {k.Ten}", TyLe = tl, U0 = -1500, U1 = B + 1500, V0 = KC.ZMatMong - 1500, V1 = k.Nut.Max(n => n.Z) + 1500, LeTrai = 10, LePhai = 10, LeDuoi = 20, LeTren = 6 };
             h.Ve = hh =>
             {
+                // Vai cột đặt chữ trước, mã thanh và số nút sau tự tránh ra.
+                foreach (var v in k.Vai)
+                {
+                    var n = k.TimNut(v.Nut);
+                    Duong("KC-SODO", n.Y, n.Z, v.YRay, n.Z);
+                    Cham("KC-SODO", v.YRay, n.Z, 0.4 * hh.TyLe);
+                    // Chữ nằm phía ngoài điểm ray, không chen vào mã các đoạn cột ngắn trên dưới vai.
+                    int phia = v.YRay >= n.Y ? 1 : -1;
+                    Chu($"e={Math.Abs(v.LechTam):0}", v.YRay + phia * hh.TyLe, n.Z, 1.8, phia > 0 ? CanLe.TraiGiua : CanLe.PhaiGiua);
+                }
                 foreach (var t in k.Thanh)
                 {
                     var a = k.TimNut(t.NutDau); var b = k.TimNut(t.NutCuoi);
@@ -314,7 +324,11 @@ namespace NhaXuong.Drawing.BanVe.KetCau
                     // Mã thanh ở giữa, lệch sang trái/phải
                     double nu = -dv / l, nv = du / l;
                     if (nv < 0) { nu = -nu; nv = -nv; }
-                    Chu($"[{t.Ma}]", (a.Y + b.Y) / 2 + nu * 2.5 * hh.TyLe, (a.Z + b.Z) / 2 + nv * 2.5 * hh.TyLe, 1.8, CanLe.Giua, batBuoc: true);
+                    double um = (a.Y + b.Y) / 2, vm = (a.Z + b.Z) / 2;
+                    // Cột: mã nằm hẳn bên trái, không đè lên nét cột. Đoạn cột rất ngắn (hai vai lệch cao độ): mã sang phải, phía trên chữ độ lệch vai.
+                    if (Math.Abs(du) < 1 && l < 4 * hh.TyLe) Chu($"[{t.Ma}]", um + 1.2 * hh.TyLe, vm + 3.9 * hh.TyLe, 1.8, CanLe.TraiGiua);
+                    else if (Math.Abs(nu) > 0.9) Chu($"[{t.Ma}]", um - 1.0 * hh.TyLe, vm, 1.8, CanLe.PhaiGiua);
+                    else Chu($"[{t.Ma}]", um + nu * 2.5 * hh.TyLe, vm + nv * 2.5 * hh.TyLe, 1.8, CanLe.Giua);
                 }
                 foreach (var n in k.Nut)
                 {
@@ -322,7 +336,10 @@ namespace NhaXuong.Drawing.BanVe.KetCau
                     // Nhịp bên trái hẹp thì số nút sang phải, không đè mã dầm sàn của nhịp đó
                     bool nhipHep = k.Thanh.Any(t => t.Loai == LoaiThanhKhung.DamSan && t.NutCuoi == n.So && Math.Abs(n.Y - k.TimNut(t.NutDau).Y) / hh.TyLe < 14);
                     double ngang = (nhipHep ? 1.2 : -1.2) * hh.TyLe;
-                    Chu(n.So.ToString(), n.Y + ngang, n.Z + 1.2 * hh.TyLe, 1.8, nhipHep ? CanLe.TraiDuoi : CanLe.PhaiDuoi, kieu: "NX_TIEUDE");
+                    // Có nút khác ngay phía trên thì số nút này xuống dưới bên phải, chừa bên trái cho mã đoạn cột dưới
+                    if (k.Nut.Any(m => Math.Abs(m.Y - n.Y) < 1 && m.Z > n.Z && m.Z - n.Z < 4 * hh.TyLe))
+                        Chu(n.So.ToString(), n.Y + 1.2 * hh.TyLe, n.Z - 2.9 * hh.TyLe, 1.8, CanLe.TraiTren, kieu: "NX_TIEUDE");
+                    else Chu(n.So.ToString(), n.Y + ngang, n.Z + 0.6 * hh.TyLe, 1.8, nhipHep ? CanLe.TraiDuoi : CanLe.PhaiDuoi, kieu: "NX_TIEUDE");
                     if (n.Goi == LienKetGoi.Ngam)
                     {
                         double w = 2.5 * hh.TyLe;
@@ -335,13 +352,6 @@ namespace NhaXuong.Drawing.BanVe.KetCau
                         Da("KC-SODO", new[] { (n.Y, n.Z), (n.Y - w, n.Z - d), (n.Y + w, n.Z - d) });
                         Duong("KC-SODO", n.Y - 1.6 * w, n.Z - d, n.Y + 1.6 * w, n.Z - d);
                     }
-                }
-                foreach (var v in k.Vai)
-                {
-                    var n = k.TimNut(v.Nut);
-                    Duong("KC-SODO", n.Y, n.Z, v.YRay, n.Z);
-                    Cham("KC-SODO", v.YRay, n.Z, 0.4 * hh.TyLe);
-                    Chu($"e={Math.Abs(v.LechTam):0}", (n.Y + v.YRay) / 2, n.Z - 1.5 * hh.TyLe, 1.8, CanLe.GiuaTren);
                 }
                 KichThuoc(true, k.Nut.Where(n => n.Goi != null).Select(n => n.Y).Distinct().ToList(), KC.ZMatMong - 1000);
             };

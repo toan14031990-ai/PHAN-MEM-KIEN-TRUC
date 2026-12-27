@@ -157,7 +157,7 @@ namespace NhaXuong.Drawing.BanVe.KetCau
             double Tren(double u) => s * u;
             // Kèo vát từ nách tới hết đoạn nách, sau đó cao không đổi; phần sau nét cắt không vẽ.
             double Cao(double u) => u - u0 >= l ? hk : hn + (hk - hn) * (u - u0) / l;
-            var h = OHinh(TenCT(2), tl, 0, duoi, uMax, Tren(uMax) + 40, 2);
+            var h = OHinh(TenCT(2), tl, 0, duoi, uMax, Tren(uMax) + 40, 3);
             h.Ve = hh =>
             {
                 double bBot = Tren(u0) - hn - CauTaoLienKetKc.KeoDaiDuoi, bTop = Tren(u0);
