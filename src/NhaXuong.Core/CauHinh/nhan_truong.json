@@ -1231,15 +1231,15 @@
   "kienTruc.tuongXenKe": {
    "nhan": "Tường dọc nhà hai màu xen kẽ",
    "donVi": "",
-   "goiY": "Mỗi bước cột một mảng màu, sáng đậm xen kẽ. Tường đã chọn màu riêng thì giữ màu đó."
+   "goiY": "Mỗi bước cột một mảng, hai màu xen kẽ. Bỏ tích thì cả nhà một màu. Tường đã chọn màu riêng thì giữ màu đó."
   },
   "kienTruc.mauTuongSang": {
-   "nhan": "Màu mảng sáng",
+   "nhan": "Màu vách ngoài",
    "donVi": "",
-   "goiY": "Ghi tên màu: ghi sáng, trắng sữa, kem… Trống: ghi sáng."
+   "goiY": "Màu tôn, panel cả bốn mặt nhà; khi phối hai màu thì là màu mảng thứ nhất. Trống: trắng xám như trước. Trên mặt đứng, màu đậm được vẽ nhạt bớt để nét và chữ còn rõ."
   },
   "kienTruc.mauTuongDam": {
-   "nhan": "Màu mảng đậm",
+   "nhan": "Màu vách thứ hai",
    "donVi": "",
    "goiY": "Ghi tên màu: ghi đậm, xanh dương, xanh rêu… Trống: ghi đậm."
   },
@@ -2705,8 +2705,6 @@
      { "chiXuong": true, "nhan": "Cửa ở mặt tiền", "o": ["kienTruc.cuaMatTien"] },
      { "nhan": "Màu viền mặt tiền", "o": ["kienTruc.mauVienMatTien"] },
      { "nhan": "Logo / số điện thoại mặt tiền", "ngan": "/", "o": ["kienTruc.chuMatTien", "kienTruc.sdtMatTien"] },
-     { "chiXuong": true, "nhan": "Tường dọc nhà hai màu xen kẽ", "o": ["kienTruc.tuongXenKe"] },
-     { "chiXuong": true, "nhan": "Màu mảng sáng / mảng đậm", "ngan": "/", "o": ["kienTruc.mauTuongSang", "kienTruc.mauTuongDam"] },
      { "nhan": "Sân đường, cảnh quan quanh nhà", "o": ["kienTruc.canhQuan"] }
     ]
    },
@@ -2715,6 +2713,8 @@
     "dong": [
      { "nhan": "Tường bao ngoài (dày × cao)", "o": ["kienTruc.chieuCaoTuong.dayTuongBao", "kienTruc.chieuCaoTuong.tuongBao"] },
      { "chiXuong": true, "nhan": "Phía trên tường bao", "o": ["kienTruc.chieuCaoTuong.tamTuongBao"] },
+     { "chiXuong": true, "nhan": "Màu vách ngoài", "o": ["kienTruc.mauTuongSang"] },
+     { "chiXuong": true, "nhan": "Tường dọc hai màu xen kẽ", "ngan": "màu 2", "o": ["kienTruc.tuongXenKe", "kienTruc.mauTuongDam"] },
      { "chiXuong": true, "nhan": "Cửa cuốn (rộng × cao)", "o": ["kienTruc.mauCua.cuaCuon.rong", "kienTruc.mauCua.cuaCuon.cao"] },
      { "nhan": "Cửa đi (rộng × cao)", "o": ["kienTruc.mauCua.cuaDi.rong", "kienTruc.mauCua.cuaDi.cao"] },
      { "nhan": "Cửa đi: số cánh, vật liệu", "ngan": "/", "o": ["kienTruc.mauCua.cuaDi.soCanh", "kienTruc.mauCua.cuaDi.chatLieu"] },
