@@ -115,6 +115,21 @@ namespace NhaXuong.Core.NhapNhanh
                 ts.SoTangXuong = SoNguyen(m.Groups[1].Success ? m.Groups[1].Value : m.Groups[2].Value);
                 Ghi("soTangXuong", ts.SoTangXuong.ToString()!, m); return true;
             });
+            // Số tầng đứng riêng, không ngay sau chữ "xưởng" ("xưởng 18x48m 2 tầng", "cao 2 tầng"): là số tầng của nhà.
+            // Đứng sau chữ "văn phòng" thì để phần văn phòng bên dưới đọc.
+            bool SauVanPhong(Match m)
+            {
+                string truoc = s.Substring(0, m.Index);
+                int vp = truoc.LastIndexOf("van phong", StringComparison.Ordinal);
+                return vp >= 0 && !Regex.IsMatch(truoc.Substring(vp), @"\b(?:xuong|kho)\b") && !Regex.IsMatch(truoc.Substring(0, vp), @"\bkhong\s+(?:co\s+)?$");
+            }
+            const string SoTangRieng = @"\b(?:cao\s+)?" + SO + @"\s*tang\b(?!\s+(?:van phong\b(?!\s+" + SO + @"\s*tang)|ham|lung))";
+            Khop(SoTangRieng, m =>
+            {
+                if (ts.SoTangXuong != null || SauVanPhong(m)) return false;
+                ts.SoTangXuong = SoNguyen(m.Groups[1].Value);
+                Ghi("soTangXuong", ts.SoTangXuong.ToString()!, m); return true;
+            });
             Khop(@"\bkhong\s+(?:co\s+)?(?:doc xe|cau dan)\b", m => { ts.DocXe = false; Ghi("docXe", "không", m); return true; });
             Khop(@"\b(?:co\s+)?(?:doc xe|cau dan|ram doc)(?:\s+(?:len\s+)?(?:tang|cao))?(?:\s+cho\s+xe(?:\s+tai)?)?\b", m => { ts.DocXe = true; Ghi("docXe", "có", m); return true; });
             Khop(@"\b(?:hoat\s+)?tai\s+(?:trong\s+)?san\s*(?:=\s*)?" + N + @"\s*(?:kn(?:\s*/\s*m2?)?)?", m =>
@@ -144,6 +159,16 @@ namespace NhaXuong.Core.NhapNhanh
                 nhacVanPhong = true;
                 ts.SoTangVanPhong = SoNguyen(m.Groups[1].Success ? m.Groups[1].Value : m.Groups[2].Value);
                 Ghi("soTangVanPhong", ts.SoTangVanPhong.ToString()!, m); return true;
+            });
+            // "văn phòng đầu hồi, 2 tầng": số tầng tách khỏi chữ "văn phòng" nhưng vẫn nói về văn phòng.
+            Khop(SoTangRieng, m =>
+            {
+                if (ts.SoTangVanPhong != null || !SauVanPhong(m)) return false;
+                nhacVanPhong = true;
+                ts.SoTangVanPhong = SoNguyen(m.Groups[1].Value);
+                Ghi("soTangVanPhong", ts.SoTangVanPhong.ToString()!, m);
+                if (ts.SoTangXuong == null) tb.ThongTin("soTangVanPhong", $"\"{Doan(m)}\" đứng sau chữ văn phòng: hiểu là văn phòng {ts.SoTangVanPhong} tầng. Muốn xưởng nhiều tầng thì ghi \"xưởng {ts.SoTangVanPhong} tầng\".");
+                return true;
             });
             Khop(@"\b(?:o\s+|tai\s+|phia\s+)?dau hoi(?:\s+(trai|phai|dau|cuoi|truc\s*1\b|truc\s*\d+))?", m =>
             {
