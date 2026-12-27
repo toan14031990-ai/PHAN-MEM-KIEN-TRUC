@@ -421,6 +421,7 @@ namespace NhaXuong.Drawing.BanVe
         private Hop? _vpHop;
         private bool _vpTruoc;
         private List<(Hop Hop, CuaDinhVi Cua)> _loVp = new();
+        private List<TuongDinhVi> _tuongVp = new();
 
         private double CotTangVp(int t)
         {
@@ -445,7 +446,7 @@ namespace NhaXuong.Drawing.BanVe
             double zTop = CotTangVp(kvp.SoTang + 1) + ChanMaiVp;
             _vpHop = new Hop(a, San, b, zTop);
             U0 = Math.Min(U0, a); U1 = Math.Max(U1, b); Z1 = Math.Max(Z1, zTop);
-            var tuong = KT.Tuong.Where(w => w.Loai == LoaiTuong.VanPhong && w.PhapTuyenTrong.Nhan(_n) > 0.5).ToList();
+            var tuong = _tuongVp = KT.Tuong.Where(w => w.Loai == LoaiTuong.VanPhong && w.PhapTuyenTrong.Nhan(_n) > 0.5).ToList();
             foreach (var c in KT.Cua.Where(c => c.Tuong != null && tuong.Contains(c.Tuong)))
             {
                 double uc = U(c.Tam), z = CotTangVp(c.Tang) + c.CaoDoBau;
@@ -470,6 +471,7 @@ namespace NhaXuong.Drawing.BanVe
                 double z = CotTangVp(t);
                 HinhChuNhat("KT-MD-NET", h.XMin, z - DaySanVp, h.XMax, z);
             }
+            GhiChoCua(_loVp, _tuongVp, CotTangVp);
             foreach (var (o, c) in _loVp) DongKhoiCua(o, c, "_VP", () =>
             {
                 ToNenCua(o, c);
@@ -669,7 +671,7 @@ namespace NhaXuong.Drawing.BanVe
             }
         }
 
-        private void VeCua() { foreach (var (h, c) in _lo) VeCuaDung(h, c); }
+        private void VeCua() { GhiChoCua(_lo, _tuong, CotTang); foreach (var (h, c) in _lo) VeCuaDung(h, c); }
 
         // ───────────── canopy, thang lên mái ─────────────
 

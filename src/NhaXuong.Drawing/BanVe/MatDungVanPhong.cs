@@ -118,6 +118,7 @@ namespace NhaXuong.Drawing.BanVe
                 HinhChuNhat("KT-MD-NET", _a, z - DaySan, _b, z);
             }
             // Cửa, vách kính
+            GhiChoCua(_lo, _tuong, CotTang);
             foreach (var (h, c) in _lo)
             {
                 DongKhoiCua(h, c, "_VP", () =>

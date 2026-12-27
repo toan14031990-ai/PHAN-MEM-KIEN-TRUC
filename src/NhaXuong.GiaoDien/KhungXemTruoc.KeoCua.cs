@@ -156,7 +156,7 @@ namespace NhaXuong.GiaoDien
         {
             if (_dangKeoVat < 0)
             {
-                if (_keo == null) Cursor = VatTai(e.Location) >= 0 ? Cursors.Hand : Cursors.Default;
+                if (_keo == null) Cursor = VatTai(e.Location) >= 0 || CuaMatDungTai(e.Location) != null ? Cursors.Hand : Cursors.Default;
                 return false;
             }
             _daDiChuyen |= Math.Abs(e.X - _bam.X) + Math.Abs(e.Y - _bam.Y) > 5;
@@ -180,6 +180,7 @@ namespace NhaXuong.GiaoDien
         {
             if (_khoanhVat)
             {
+                VeKhoanhMatDung(g);
                 using var nen = new SolidBrush(Color.FromArgb(60, 255, 140, 0));
                 using var vien = new Pen(Color.FromArgb(230, 110, 0), 2f);
                 using var nenXoa = new SolidBrush(Color.FromArgb(45, 215, 30, 30));

@@ -190,6 +190,8 @@ namespace NhaXuong.Drawing.TrungGian
         public List<ThucThe> ThucThe { get; } = new();
         /// <summary>Vùng của từng ký hiệu mặt cắt trên mặt bằng (toạ độ mô hình), để bấm trúng trên khung xem trước.</summary>
         public List<(string Ten, double X0, double Y0, double X1, double Y1)> VungKyHieuCat { get; } = new();
+        /// <summary>Chỗ từng cửa, cửa sổ, ô chớp trên mặt đứng, kể cả cửa người dùng đã xóa, để khung xem trước biết bấm trúng cửa nào.</summary>
+        public List<(Core.QuyTac.CuaDinhVi Cua, bool DaXoa, double X0, double Y0, double X1, double Y1)> CuaMatDung { get; } = new();
         public Dictionary<string, KhoiVe> Khoi { get; } = new();
         public List<string> GhiChuBoCuc { get; } = new();
         /// <summary>Hình không vừa khổ ở các tỷ lệ ưu tiên, phải dùng tỷ lệ dự phòng nhỏ hơn.</summary>

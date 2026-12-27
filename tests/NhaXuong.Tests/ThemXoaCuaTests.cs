@@ -204,6 +204,35 @@ namespace NhaXuong.Tests
             Assert.False(DoiCuaXuong.DoiCoCuaSo(ct, m, s, 11000, 900, 1300).ThanhCong); Assert.Equal(truoc, JsonTuyChon.Ghi(ct));
         }
 
+        /// <summary>Ô chớp trên mặt đứng: chỗ bấm khớp hình vẽ, đổi cỡ và xóa vào mặt đứng, thống kê; ô đã xóa vẫn có chỗ bấm để lấy lại.</summary>
+        [Fact]
+        public void OChopTrenMatDung_BamDuoc_DoiCo_Xoa_LayLai()
+        {
+            static List<ToBanVe> MatDungCua(MoHinhDaDung m) => Enumerable.Range(0, m.KienTruc.MatDung.Count).Select(i => new MatDung(m, ChuanBanVe.MacDinh(), new TuyChonMatBang { KhungNhin = true }, i, "").Tao()).ToList();
+            var ct = Nha("mau1_thep_1nhip_24x72.json"); var m = Dung(ct); var tos = MatDungCua(m);
+            foreach (var to in tos)
+            {
+                var chen = to.ThucThe.OfType<ChenKhoi>().Where(k => k.TenKhoi.StartsWith("NX_CUADUNG_")).ToList();
+                Assert.Equal(chen.Count, to.CuaMatDung.Count);
+                Assert.All(chen, k => Assert.Contains(to.CuaMatDung, c => ReferenceEquals(c.Cua, k.DoiTuong) && Math.Abs(c.X0 - k.ViTri.X) < 1 && Math.Abs(c.Y0 - k.ViTri.Y) < 1));
+            }
+            Assert.All(m.KienTruc.Cua.Where(c => c.Loai == LoaiCua.Louver && c.Tuong!.Loai == LoaiTuong.BaoChe), c => Assert.Contains(tos, t => t.CuaMatDung.Any(q => q.Cua == c)));
+            var lv = tos.SelectMany(t => t.CuaMatDung).First(c => c.Cua.Loai == LoaiCua.Louver).Cua;
+            var kq = DoiCuaXuong.DoiCoCuaSo(ct, m, lv, lv.Rong - 400, lv.Cao + 200, lv.CaoDoBau - 200); Assert.True(kq.ThanhCong, kq.ThongDiep);
+            m = Dung(LuuMo(ct)); var o = MatDungCua(m).SelectMany(t => t.CuaMatDung).Single(c => DoiCuaXuong.LaCuaThem(c.Cua));
+            Assert.Equal((lv.Rong - 400, lv.Cao + 200), (Math.Round(o.X1 - o.X0), Math.Round(o.Y1 - o.Y0)));
+            kq = DoiCuaXuong.Xoa(ct, m, new[] { o.Cua }); Assert.True(kq.ThanhCong, kq.ThongDiep);
+            m = Dung(LuuMo(ct)); var xoa = MatDungCua(m).SelectMany(t => t.CuaMatDung).Single(c => c.DaXoa);
+            Assert.Equal((Math.Round(o.X0), Math.Round(o.Y0)), (Math.Round(xoa.X0), Math.Round(xoa.Y0)));
+            Assert.True(DoiCuaXuong.LayLai(ct, new[] { xoa.Cua }).ThanhCong);
+            // Cả nhóm cùng mã trong một lần.
+            var nhom = DoiCuaXuong.CungMa(m, m.KienTruc.Cua.First(c => c.TuDong && c.Loai == LoaiCua.Louver && DoiCuaXuong.CungMa(m, c).Count > 5));
+            kq = DoiCuaXuong.DoiCoCuaSo(ct, m, nhom, 2200, 900, nhom[0].CaoDoBau); Assert.True(kq.ThanhCong, kq.ThongDiep);
+            Assert.Equal(nhom.Count, Dung(LuuMo(ct)).KienTruc.Cua.Count(c => c.Loai == LoaiCua.Louver && c.Rong == 2200 && c.Cao == 900));
+            string truoc = JsonTuyChon.Ghi(ct); m = Dung(ct); nhom = DoiCuaXuong.CungMa(m, m.KienTruc.Cua.First(c => c.Rong == 2200));
+            Assert.False(DoiCuaXuong.DoiCoCuaSo(ct, m, nhom, 11000, 900, nhom[0].CaoDoBau).ThanhCong); Assert.Equal(truoc, JsonTuyChon.Ghi(ct));
+        }
+
         [Fact]
         public void QuayLai_LamLai_TungBuoc()
         {

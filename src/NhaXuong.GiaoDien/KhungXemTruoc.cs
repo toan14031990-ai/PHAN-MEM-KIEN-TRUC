@@ -263,8 +263,8 @@ namespace NhaXuong.GiaoDien
 
         protected override void OnResize(EventArgs e) { base.OnResize(e); if (_cacBe != null) XepLai(); else VuaKhung(); }
         protected override void OnDoubleClick(EventArgs e) { base.OnDoubleClick(e); if (_xemDatMoi == null && !DangKhoanh) VuaKhung(); }
-        protected override void OnMouseDown(MouseEventArgs e) { base.OnMouseDown(e); Focus(); if (_bangChon != null) { if (!VuaMo) DongBangChon(); return; } if (BamDatMoi(e) || BamKhoanh(e)) return; if (!BatDauKeoCua(e)) _keo = e.Location; }
-        protected override void OnMouseUp(MouseEventArgs e) { base.OnMouseUp(e); _keo = null; if (ThaKhoanh(e)) return; ThaCua(e); }
+        protected override void OnMouseDown(MouseEventArgs e) { base.OnMouseDown(e); Focus(); if (_bangChon != null) { if (!VuaMo) DongBangChon(); return; } if (BamDatMoi(e) || BamKhoanh(e)) return; if (!BatDauKeoCua(e)) { _keo = e.Location; BatDauBamMatDung(e); } }
+        protected override void OnMouseUp(MouseEventArgs e) { base.OnMouseUp(e); _keo = null; if (ThaKhoanh(e)) return; if (ThaMatDung(e)) return; ThaCua(e); }
 
         protected override void OnMouseMove(MouseEventArgs e)
         {

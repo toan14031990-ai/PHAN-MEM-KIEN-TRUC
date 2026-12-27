@@ -532,6 +532,17 @@ namespace NhaXuong.Drawing.BanVe
             _to.Them(new ChenKhoi { Lop = "KT-MD-CUA", TenKhoi = ten, ViTri = new Diem(h.XMin, h.YMin), DoiTuong = c });
         }
 
+        /// <summary>Ghi chỗ các cửa của mặt tường đang vẽ (kể cả cửa đã xóa) để bấm được trên khung xem trước.</summary>
+        protected void GhiChoCua(IEnumerable<(Hop Hop, CuaDinhVi Cua)> lo, ICollection<TuongDinhVi> tuong, Func<int, double> cot)
+        {
+            foreach (var (h, c) in lo) _to.CuaMatDung.Add((c, false, h.XMin, h.YMin, h.XMax, h.YMax));
+            foreach (var c in KT.CuaDaXoa.Where(c => c.Tuong != null && tuong.Contains(c.Tuong)))
+            {
+                double u = U(c.Tam), z = cot(c.Tang) + c.CaoDoBau;
+                _to.CuaMatDung.Add((c, true, u - c.Rong / 2, z, u + c.Rong / 2, z + c.Cao));
+            }
+        }
+
         public const string KhoiCuaDung = "NX_CUADUNG_";
 
         protected void VeNetCuaDung(Hop h, CuaDinhVi c) => NetCuaDung(h, c.Loai, c.HaiCanh, _sIn, Duong2, DaTuyen, LaVachKinh(c.VatLieu), LePhai(c), c.LaLoiVaoTrenCao, d => _to.Them(new ToMau(LopLoiVao, d, MauToMau.Dac)), (int?)c.SoO ?? 0);

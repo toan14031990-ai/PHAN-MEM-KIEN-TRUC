@@ -316,6 +316,20 @@ namespace NhaXuong.Core.QuyTac
             return GhiKieu(ct, new List<CuaDinhVi> { c }, new DoiKieuCua(Rong: Math.Round(rong), Cao: Math.Round(cao), Bau: Math.Round(bau)), "", m, cho);
         }
 
+        /// <summary>Đổi một cỡ cho nhiều cửa sổ, ô chớp; mỗi cửa giữ tim. Một cửa không lọt thì không đổi cửa nào.</summary>
+        public static KetQuaDoiCua DoiCoCuaSo(CongTrinh ct, MoHinhDaDung m, IReadOnlyCollection<CuaDinhVi> ds, double rong, double cao, double bau)
+        {
+            if (!(rong >= 300 && rong <= 12000 && cao >= 300 && cao <= 12000 && bau >= 0 && bau <= 20000)) return new KetQuaDoiCua(false, "Nhập rộng, cao từ 300 đến 12000 mm, bậu từ 0 mm.");
+            foreach (var c in ds)
+            {
+                if (!DoiLoaiDuoc(c) || !LaCuaSoChop(c.Loai)) return new KetQuaDoiCua(false, $"Cửa {c.Ma} không đổi kích thước riêng được.");
+                var cho = TimCho(m, c.Tang, c.Loai, (rong, cao, bau), c.Tam, 0, c, false, true, out string lyDo);
+                if (cho == null || cho.Rong < rong - 1 || cho.Cao < cao - 1 || cho.Bau < bau - 1)
+                    return new KetQuaDoiCua(false, $"Không đổi được cả {ds.Count} cửa: ở {c.ViTri} {(cho == null ? lyDo : $"chỉ lọt rộng {cho.Rong:0} cao {cho.Cao:0} với bậu {cho.Bau:0}")}. Các cửa giữ như cũ.");
+            }
+            return GhiKieu(ct, ds.ToList(), new DoiKieuCua(Rong: Math.Round(rong), Cao: Math.Round(cao), Bau: Math.Round(bau)), $"Đã đổi {ds.Count} cửa. ", m);
+        }
+
         public static KetQuaDoiCua DoiSoO(CongTrinh ct, CuaDinhVi c, SoOKinh so)
         {
             if (!ChonSoODuoc(c)) return new KetQuaDoiCua(false, "Cửa này không chọn số ô được.");
