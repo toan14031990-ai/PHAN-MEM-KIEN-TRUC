@@ -276,13 +276,13 @@ namespace NhaXuong.Drawing.BanVe
             if (PhuKienMau.ThangLenMai(_m, _c) is not { } t) return;
             double r = _c.MatDung.ThangRong / 2; const string L = PhuKienMau.LopThangMai;
             // Block: gốc ở mặt ngoài tường trên tim thang, trục Y ra ngoài nhà.
-            PhuKienMau.ChenThangMai(_to, "MB", new Diem(t.X, t.PhiaDau ? -BaoChe : RongNha + BaoChe), k =>
+            PhuKienMau.ChenThangMai(_to, "MB", D(t.Tam), k =>
             {
                 foreach (var d in new[] { -r, r }) k.Add(new DuongThang(L, new Diem(d, -300), new Diem(d, 350)));
                 k.Add(new DuongThang(L, new Diem(-r, 350), new Diem(r, 350)));
                 foreach (var rr in new[] { r + 130, r + 80 }) k.Add(new CungTron(L, new Diem(0, 600), rr, 0, 180));
                 foreach (var d in new[] { -r - 130, r + 130 }) k.Add(new DuongThang(L, new Diem(d, 350), new Diem(d, 600)));
-            }, latY: t.PhiaDau);
+            }, goc: t.Goc);
         }
 
         /// <summary>Đường dẫn: mũi tên tại đích, gãy khúc ra đường ngang.</summary>
