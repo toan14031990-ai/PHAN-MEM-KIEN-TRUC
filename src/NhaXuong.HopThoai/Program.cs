@@ -58,6 +58,8 @@ namespace NhaXuong.HopThoai
                 return 0;
             }
 
+            if (args.Contains("--tai-khoan")) { CongTaiKhoan.XemTaiKhoan(h => h.ShowDialog()); return 0; }
+            if (!CongTaiKhoan.ChoPhep(h => h.ShowDialog())) return 0;
             if (f.ShowDialog() != DialogResult.OK) return 0;
             using var d = new SaveFileDialog { Filter = "Bản vẽ DXF (*.dxf)|*.dxf", FileName = (pa.CongTrinh.ThongTin.MaHoSo is { Length: > 0 } m ? m : "nha_xuong") + ".dxf" };
             if (d.ShowDialog() != DialogResult.OK) return 0;

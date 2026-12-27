@@ -46,7 +46,7 @@ namespace NhaXuong.AutoCAD
             // Block cửa của người dùng ở tệp DWG: để chính AutoCAD đọc và đổi sang DXF tạm cho bộ đo block.
             NhaXuong.Drawing.CauHinh.DocHinhCad.DoiDwgSangDxf = DoiDwgSangDxf;
             var ed = AcApp.DocumentManager.MdiActiveDocument?.Editor;
-            ed?.WriteMessage("\nNHÀ XƯỞNG đã nạp. Lệnh: NHAXUONG (hộp thoại + vẽ bộ bản vẽ), NHAXUONG_DWG (xuất DWG riêng), NHAXUONG_CHUAN (nạp layer / kiểu chữ / kiểu dim chuẩn).\n");
+            ed?.WriteMessage("\nNHÀ XƯỞNG đã nạp. Lệnh: NHAXUONG (hộp thoại + vẽ bộ bản vẽ), NHAXUONG_DWG (xuất DWG riêng), NHAXUONG_CHUAN (nạp layer / kiểu chữ / kiểu dim chuẩn), NHAXUONG_TAIKHOAN (tài khoản, đăng xuất).\n");
         }
 
         public void Terminate() { }
@@ -78,6 +78,7 @@ namespace NhaXuong.AutoCAD
         {
             var doc = AcApp.DocumentManager.MdiActiveDocument;
             if (doc == null) return;
+            if (!CongTaiKhoan.ChoPhep(f => AcApp.ShowModalDialog(AcApp.MainWindow.Handle, f, false))) return;
             var ed = doc.Editor;
             _phuongAn ??= new PhuongAnNhap();
             using (var f = new HopThoaiNhaXuong(_phuongAn, cheDoAutoCad: true, tuyChon: _tuyChon))
@@ -180,6 +181,7 @@ namespace NhaXuong.AutoCAD
         [CommandMethod("NHAXUONG_DWG", CommandFlags.Session)]
         public void XuatDwg()
         {
+            if (!CongTaiKhoan.ChoPhep(f => AcApp.ShowModalDialog(AcApp.MainWindow.Handle, f, false))) return;
             var doc = AcApp.DocumentManager.MdiActiveDocument;
             var ed = doc?.Editor;
             _phuongAn ??= new PhuongAnNhap();
@@ -200,12 +202,17 @@ namespace NhaXuong.AutoCAD
             ed?.WriteMessage("\n");
         }
 
+        /// <summary>NHAXUONG_TAIKHOAN: xem tài khoản, hạn dùng, đăng xuất.</summary>
+        [CommandMethod("NHAXUONG_TAIKHOAN", CommandFlags.Session)]
+        public void TaiKhoan() => CongTaiKhoan.XemTaiKhoan(f => AcApp.ShowModalDialog(AcApp.MainWindow.Handle, f, false));
+
         /// <summary>NHAXUONG_CHUAN: chỉ nạp layer, kiểu nét, kiểu chữ, kiểu kích thước theo chuẩn trình bày vào bản vẽ đang mở.</summary>
         [CommandMethod("NHAXUONG_CHUAN", CommandFlags.Modal)]
         public void NapChuan()
         {
             var doc = AcApp.DocumentManager.MdiActiveDocument;
             if (doc == null) return;
+            if (!CongTaiKhoan.ChoPhep(f => AcApp.ShowModalDialog(AcApp.MainWindow.Handle, f, false))) return;
             var chuan = LapBoBanVe.DocChuan(_tuyChon);
             using (doc.LockDocument())
             using (var tr = doc.Database.TransactionManager.StartTransaction())
