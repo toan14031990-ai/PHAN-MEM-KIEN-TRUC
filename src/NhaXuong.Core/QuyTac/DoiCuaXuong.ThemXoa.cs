@@ -280,6 +280,11 @@ namespace NhaXuong.Core.QuyTac
                 if (c == null) return new KetQuaDoiCua(false, $"Không thêm được {ten} ở đây: không tìm thấy tường.");
                 var chuY = CanhBaoMoi(cu, moi, q => q.DuongDan == o);
                 if (cho.Rong < co.Rong - 1 || cho.Cao < co.Cao - 1) chuY.Insert(0, $"Chỗ này chỉ lọt nên cửa thu còn {cho.Rong:0}×{cho.Cao:0}.");
+                // Cửa đi đặt vào chỗ cửa sổ, ô chớp tự bố trí thì các ô đó nhường chỗ: phải nói ra, trang gọn không hiện dòng thông tin.
+                static int Dem(KetQuaDung k, LoaiCua l) => k.MoHinh?.KienTruc.Cua.Count(x => x.TuDong && x.Loai == l) ?? 0;
+                int boSo = Dem(cu, LoaiCua.CuaSo) - Dem(moi, LoaiCua.CuaSo), boChop = Dem(cu, LoaiCua.Louver) - Dem(moi, LoaiCua.Louver);
+                var bo = new[] { boSo > 0 ? $"{boSo} cửa sổ" : "", boChop > 0 ? $"{boChop} ô chớp" : "" }.Where(s => s != "").ToList();
+                if (bo.Count > 0) chuY.Insert(0, $"Đã bỏ {string.Join(" và ", bo)} nằm đúng chỗ này, Ctrl+Z để quay lại.");
                 return KemChuY($"Đã thêm {ten} {c.Ma}, rộng {c.Rong:0} cao {c.Cao:0}, {c.ViTri}. Bấm vào cửa để đổi loại, kích thước; kéo để dời.", chuY);
             });
         }
