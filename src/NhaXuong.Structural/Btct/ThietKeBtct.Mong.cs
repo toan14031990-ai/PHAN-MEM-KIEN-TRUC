@@ -74,13 +74,12 @@ namespace NhaXuong.Structural.Btct
             {
                 var td = lc switch { LoaiCot.Bien => kc.CotBienChan ?? kc.CotBien, LoaiCot.Giua => kc.CotGiua, _ => kc.CotHoi };
                 bool ngam = lc != LoaiCot.Hoi && kc.ChanCot == LienKetGoi.Ngam;
-                TinhChanCot Tinh(double choNeo) => new(td, ngam, _ct.CauTruc.Count > 0, Kq.BtMong, choNeo, tai[lc], ch);
                 KetQuaChanCot? ThietKe(TinhChanCot t) => t.ThietKe(lc == LoaiCot.Hoi ? ch.ChanCot.DuongKinhNhoNhatCotHoi : ch.ChanCot.DuongKinhNhoNhat, ch.ChanCot.DayNhoNhat);
-                var tinh = Tinh(sau); var kq = ThietKe(tinh);
+                var tinh = new TinhChanCot(td, ngam, _ct.CauTruc.Count > 0, Kq.BtMong, sau, tai[lc], ch); var kq = ThietKe(tinh);
                 if (kq == null)
                 {
                     double SauDay(double neo) => Math.Ceiling((neo + 100 - kc.ZMatMong) / 100 - 1e-9) * 100;
-                    double? can = tinh.CacChieuSauLonHon().Where(n => SauDay(n) <= SauMongTuHaToiDa && ThietKe(Tinh(n)) != null).Select(n => (double?)SauDay(n)).FirstOrDefault();
+                    double? can = tinh.CacChieuSauLonHon().Where(n => SauDay(n) <= SauMongTuHaToiDa && ThietKe(tinh.VoiChoNeo(n)) != null).Select(n => (double?)SauDay(n)).FirstOrDefault();
                     if (can is double c && !(c < _sauMongCan)) _sauMongCan = c;
                     string cach = can is double c1 ? $"Cần đáy móng sâu ít nhất {Dd.S(c1 / 1000)} m để chôn bu lông neo, hoặc tăng cấp bê tông móng." : "Kỹ sư tăng cấp bê tông hoặc đổi giải pháp chân cột.";
                     Kq.CanhBao.Add($"Chân {TenLoaiCot(lc)} {td.Ten}: không có phương án bản đế, bu lông neo nào trong thư viện đạt với bê tông móng {Kq.BtMong.Cap} và đáy móng sâu {Dd.S(-kc.ZDayMong / 1000)} m; giữ theo cấu tạo, CHƯA ĐẠT. {cach}");

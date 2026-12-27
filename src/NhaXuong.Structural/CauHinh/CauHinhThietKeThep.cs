@@ -17,7 +17,17 @@ namespace NhaXuong.Structural.CauHinh
         public double HeSoCat { get; set; } = 0.58;
         public string Nguon { get; set; } = "";
         /// <summary>Cường độ tính toán f theo chiều dày lớn nhất của tiết diện, MPa.</summary>
-        public double FTheoDay(double t) => (F.OrderBy(b => b.ToiDa).FirstOrDefault(b => t <= b.ToiDa) ?? F.OrderBy(b => b.ToiDa).Last()).Day;
+        public double FTheoDay(double t)
+        {
+            // Gọi hàng triệu lần khi dò thư viện: duyệt thẳng, không sắp xếp. Bậc mỏng nhất còn chứa t; dày quá mọi bậc thì lấy bậc dày nhất.
+            BacDay? vua = null, day = null;
+            foreach (var b in F)
+            {
+                if (t <= b.ToiDa && (vua == null || b.ToiDa < vua.ToiDa)) vua = b;
+                if (day == null || b.ToiDa >= day.ToiDa) day = b;
+            }
+            return (vua ?? day ?? throw new System.InvalidOperationException("Vật liệu thép chưa khai cường độ theo chiều dày.")).Day;
+        }
     }
 
     public sealed class GammaCThep

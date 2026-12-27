@@ -87,7 +87,7 @@ namespace NhaXuong.Structural.Btct
             void Cong(LucChan c, double hs) { qx += hs * c.Q; n += hs * c.N; mx += hs * (c.M + c.Q * dz); }
             foreach (var kv in th.HeSo.Where(x => Math.Abs(x.Value) > 1e-9))
             {
-                if (KqTai.TimTruongHop(kv.Key)?.Ten.StartsWith("Gió dọc nhà") == true) Cong(l.Gio, kv.Value);
+                if (KqTai.TimTruongHop(kv.Key)?.Ten.StartsWith("Gió dọc nhà", StringComparison.Ordinal) == true) Cong(l.Gio, kv.Value);
                 foreach (var h in l.Ham)
                     if (kv.Key == $"CT{h.Key}-DT" || kv.Key == $"CT{h.Key}-DP") { Cong(h.Value, kv.Value); ham = true; }
             }
@@ -95,7 +95,7 @@ namespace NhaXuong.Structural.Btct
             double ry = 0, rz = 0, rm = 0;
             foreach (var kv in th.HeSo)
             {
-                if (ham && kv.Key.StartsWith("CT") && (kv.Key.EndsWith("-HT") || kv.Key.EndsWith("-HP"))) continue;
+                if (ham && kv.Key.StartsWith("CT", StringComparison.Ordinal) && (kv.Key.EndsWith("-HT", StringComparison.Ordinal) || kv.Key.EndsWith("-HP", StringComparison.Ordinal))) continue;
                 if (phanLuc(kv.Key) is not { } r) continue;
                 ry += kv.Value * r[0]; rz += kv.Value * r[1]; rm += kv.Value * r[2];
             }

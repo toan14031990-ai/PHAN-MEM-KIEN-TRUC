@@ -303,13 +303,14 @@ namespace NhaXuong.GiaoDien
             }
             g.SmoothingMode = SmoothingMode.AntiAlias;
             var bang = new Dictionary<(int Mau, NetGdi? Net), Pen>();
+            var phong = new Dictionary<float, Font>(); // cả hình chỉ có vài cỡ chữ: tạo mỗi cỡ một lần
             try
             {
                 foreach (var h in _be.Hinh)
                 {
-                    if (h.Chu != null) { VeChu(g, h); continue; }
+                    if (h.Chu != null) { VeChu(g, h, phong); continue; }
                     var pts = h.Diem.Select(S).ToArray();
-                    if (pts.Length < 2) continue;
+                    if (pts.Length < 2 || NgoaiKhung(pts)) continue;
                     if (h.To)
                     {
                         using var br = new SolidBrush(h.Mau);
@@ -325,19 +326,28 @@ namespace NhaXuong.GiaoDien
                     if (h.Kin && pts.Length >= 3) g.DrawPolygon(pen, pts); else g.DrawLines(pen, pts);
                 }
             }
-            finally { foreach (var p in bang.Values) p.Dispose(); }
+            finally { foreach (var p in bang.Values) p.Dispose(); foreach (var f in phong.Values) f.Dispose(); }
             VeKeoCua(g);
             VeDatMoi(g);
             VeKhoanh(g);
         }
 
-        private void VeChu(Graphics g, HinhGdi h)
+        /// <summary>Hình nằm hẳn ngoài khung đang xem (khi phóng to): khỏi vẽ.</summary>
+        private bool NgoaiKhung(PointF[] pts)
+        {
+            float x0 = float.MaxValue, y0 = float.MaxValue, x1 = float.MinValue, y1 = float.MinValue;
+            foreach (var p in pts) { x0 = Math.Min(x0, p.X); y0 = Math.Min(y0, p.Y); x1 = Math.Max(x1, p.X); y1 = Math.Max(y1, p.Y); }
+            return x1 < -2 || y1 < -2 || x0 > Width + 2 || y0 > Height + 2;
+        }
+
+        private void VeChu(Graphics g, HinhGdi h, Dictionary<float, Font> phong)
         {
             float px = h.CaoChu * _k * 1.35f;
             if (px < 3f || string.IsNullOrEmpty(h.Chu)) return;
             var p = S(h.Diem[0]);
             if (p.X < -500 || p.Y < -500 || p.X > Width + 500 || p.Y > Height + 500) return;
-            using var f = new Font("Arial", Math.Min(px, 200f), GraphicsUnit.Pixel);
+            float co = Math.Min(px, 200f);
+            if (!phong.TryGetValue(co, out var f)) phong[co] = f = new Font("Arial", co, GraphicsUnit.Pixel);
             using var br = new SolidBrush(h.Mau);
             var sf = new StringFormat
             {

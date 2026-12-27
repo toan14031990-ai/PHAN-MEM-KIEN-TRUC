@@ -37,7 +37,10 @@ namespace NhaXuong.GiaoDien
         private readonly ListView _thongBao = new() { Dock = DockStyle.Fill, View = View.Details, FullRowSelect = true, HeaderStyle = ColumnHeaderStyle.Nonclickable };
         private readonly Label _tomTat = new() { Dock = DockStyle.Top, Height = 46, ForeColor = KieuDang.Chu, Padding = new Padding(2, 6, 4, 0) };
         private readonly ToolStripStatusLabel _trangThai = new() { Spring = true, TextAlign = ContentAlignment.MiddleLeft };
-        private readonly Timer _hen = new() { Interval = 700 };
+        /// <summary>Hẹn vẽ lại xem trước sau lần sửa cuối; khoảng chờ đặt ở <see cref="HenVeLai"/>.</summary>
+        private readonly Timer _hen = new();
+        /// <summary>Lần tính và dựng hình gần nhất mất bao lâu (ms).</summary>
+        private long _tinhMat;
         private readonly Button _nutVe = new NutBo("Vẽ vào bản vẽ", chinh: true);
         private readonly TextBox _moTa = new() { Multiline = true, ScrollBars = ScrollBars.Vertical, Height = 70, Dock = DockStyle.Top, Font = KieuDang.Phong(10f) };
         private readonly TextBox _ketQuaMoTa = new() { Multiline = true, ReadOnly = true, ScrollBars = ScrollBars.Both, WordWrap = false, Dock = DockStyle.Fill, Font = new Font("Consolas", 9f), BackColor = KieuDang.NenPhu };
@@ -70,7 +73,7 @@ namespace NhaXuong.GiaoDien
             StartPosition = FormStartPosition.CenterScreen;
             KeyPreview = true;
             DungGiaoDien();
-            PhuongAn.DaThayDoi += () => { CapNhatOTen(); CapNhatTrangThai(); _hen.Stop(); _hen.Start(); };
+            PhuongAn.DaThayDoi += () => { CapNhatOTen(); CapNhatTrangThai(); HenVeLai(); };
             _hen.Tick += (_, _) => { _hen.Stop(); KiemTraVaXemTruoc(); };
             Shown += (_, _) =>
             {
@@ -78,6 +81,22 @@ namespace NhaXuong.GiaoDien
                 if (_trangChinh != null) _tab.SelectedTab = _trangChinh;
                 DatCheDoGon(true); KiemTraVaXemTruoc();
             };
+        }
+
+        /// <summary>Hẹn vẽ lại xem trước. Đang gõ số thì chờ một nhịp ngắn cho gõ xong, nhà nặng (tính lâu) thì chờ thêm để không khựng giữa các phím;
+        /// bấm chọn, đánh dấu, tăng giảm thì vẽ ngay.</summary>
+        private void HenVeLai()
+        {
+            _hen.Stop();
+            _hen.Interval = DangGoChu() ? (int)Math.Max(300, Math.Min(700, _tinhMat)) : 30;
+            _hen.Start();
+        }
+
+        private bool DangGoChu()
+        {
+            Control? c = ActiveControl;
+            while (c is ContainerControl { ActiveControl: { } trong }) c = trong;
+            return c is TextBoxBase;
         }
 
         // ---------------- Bố cục ----------------
@@ -485,6 +504,7 @@ namespace NhaXuong.GiaoDien
 
         public void KiemTraVaXemTruoc()
         {
+            var dongHo = System.Diagnostics.Stopwatch.StartNew();
             var tbCua = new DanhSachThongBao();
             BlockCua.DienKichThuoc(PhuongAn.CongTrinh, tbCua);
             if (_cheDoGon) _dung.CapNhatCauTruc();
@@ -527,6 +547,7 @@ namespace NhaXuong.GiaoDien
             _nutVe.Enabled = KetQuaKiemTra.ThanhCong;
             CapNhatGon();
             ToLoiTrenO();
+            _tinhMat = dongHo.ElapsedMilliseconds;
         }
 
         private void VeXemTruoc()
