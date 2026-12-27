@@ -15,6 +15,7 @@ namespace NhaXuong.Drawing.BanVe.KetCau
     {
         public const string TenBanVe = "CHI TIẾT THÉP CỘT";
         public ThepCotKc(MoHinhDaDung m, ChuanBanVe c, TuyChonMatBang? tc) : base(m, c, tc) { }
+        private static bool DaiDeu(BoTriThepTietDien t) => Math.Abs(t.BuocDaiDau - t.BuocDaiGiua) < 1;
         public static bool CanLap(MoHinhKetCau kc) => LoaiCotVe(kc).Count > 0;
         protected override string TieuDeTo => TenBanVe;
         private static readonly int[] Muc = { 20, 25, 30, 40, 50, 60, 75, 100 }, MucNeo = { 10, 10, 15, 15, 20, 20, 25, 25 };
@@ -72,7 +73,7 @@ namespace NhaXuong.Drawing.BanVe.KetCau
                     double dau = Math.Min(MoHinhKetCau.DaiDayDauCot, d.Dai / 2);
                     for (double z = d.Z0 + 50; z < d.Z1 - 25; z += z < d.Z0 + dau || z > d.Z1 - dau - t.BuocDaiGiua / 2 ? t.BuocDaiDau : t.BuocDaiGiua) Duong("KC-THEP-DAI", -a + c, z, a - c, z);
                     GhiChu($"{SoThanh(t)}Φ{t.PhiCot:0}, nối chồng {noi:0} trên mặt {(i == 0 ? "cổ móng" : "sàn")}", x, d.Z0 + noi * 0.6);
-                    GhiChu($"Đai Φ{t.PhiDai:0}a{t.BuocDaiGiua:0} đoạn giữa, a{t.BuocDaiDau:0} hai đầu", a - c, d.Z0 + d.Dai * 0.5);
+                    GhiChu(DaiDeu(t) ? $"Đai Φ{t.PhiDai:0}a{t.BuocDaiGiua:0} suốt chiều cao" : $"Đai Φ{t.PhiDai:0}a{t.BuocDaiGiua:0} đoạn giữa, a{t.BuocDaiDau:0} hai đầu", a - c, d.Z0 + d.Dai * 0.5);
                     if (!dinh && hd > 0) GhiChu($"Dầm sàn cao {hd:0}, đai cột đặt liên tục qua nút", vuon - 60, day + hd * 0.4);
                     if (dinh && hd > 0) GhiChu(cot.Cot.Loai == Core.CauHinh.LoaiCot.VanPhong ? $"Dầm mái văn phòng cao {hd:0}" : $"Dầm mái cao {hd:0}", vuon - 60, day + hd * 0.4);
                 }
@@ -133,11 +134,12 @@ namespace NhaXuong.Drawing.BanVe.KetCau
                 BangGhiChu(new[]
                 {
                     $"Bê tông {_m.QuyTacKetCau.Thep.CapBeTong}; thép dọc {q.MacThepChu}, thép đai {q.MacThepDai}; lớp bảo vệ {q.LopBaoVeCot:0}.",
-                    $"Đai a dày trong {MoHinhKetCau.DaiDayDauCot:0} ở mỗi đầu đoạn cột, trùm hết chỗ nối chồng; đai đầu tiên cách mặt sàn 50; đầu đai móc 135°, đặt so le góc.",
+                    LoaiCotVe(KC).All(x => DaiDeu(x.T)) ? "" : $"Đai a dày trong {MoHinhKetCau.DaiDayDauCot:0} ở mỗi đầu đoạn cột, trùm hết chỗ nối chồng; đai đầu tiên cách mặt sàn 50; đầu đai móc 135°, đặt so le góc.",
+                    LoaiCotVe(KC).Any(x => DaiDeu(x.T)) ? "Cột ghi đai suốt chiều cao: kết quả tính không cho đai dày hai đầu; kỹ sư kiểm tra bước đai trong chỗ nối chồng." : "",
                     "Thép dọc nối chồng 30Φ trên mặt sàn, không nối quá 50% số thanh tại một mặt cắt.",
                     "Mặt cắt ngang cột xem tờ chi tiết thép BTCT; thép chờ trong cổ móng xem tờ chi tiết cổ móng.",
                     KC.ThepDaTinh.Any(k => k.StartsWith("COT-")) ? "Cốt thép cột theo kết quả tính toán, xem thuyết minh." : "Cốt thép cột là SƠ BỘ theo hàm lượng; chạy thiết kế (nhaxuong hosokc) để thay bằng cốt thép tính toán.",
-                }),
+                }.Where(x => x != "")),
             };
         }
     }

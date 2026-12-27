@@ -3278,3 +3278,9 @@ xà gồ tường chắn mái #	女儿墙檩条 #	Parapet girt #	파라펫 거�
 xem bản vẽ nước	对照给排水	check plumbing	배관
 mặt cắt vẽ vế dài nhất của mỗi kiểu	剖面按每类型最长梯段绘制	Section shows the longest flight of each type	단면은 유형별 가장 긴 계단 구간 기준
 các vế ngắn hơn bố trí thép như nhau	较短梯段配筋相同	shorter flights reinforced the same	짧은 구간도 배근 동일
+đai # suốt chiều cao	全高箍筋 #	Stirrups # full height	전 높이 띠철근 #
+cột ghi đai suốt chiều cao	标注全高箍筋的柱	Columns marked full-height stirrups	전 높이 띠철근 표기 기둥
+kết quả tính không cho đai dày hai đầu	计算结果两端箍筋未加密	design gives no closer end stirrups	계산 결과 양단 띠철근 조밀 배치 없음
+kỹ sư kiểm tra bước đai trong chỗ nối chồng	工程师核查搭接范围内箍筋间距	engineer to check stirrup spacing in laps	겹침이음 구간 띠철근 간격은 기술자 검토
+cốt thép cột theo kết quả tính toán	柱配筋按计算结果	Column reinforcement per design results	기둥 철근은 계산 결과에 따름
+thép sàn theo kết quả tính toán ô bất lợi nhất	楼板配筋按最不利板格计算结果	Slab reinforcement per design of the most critical panel	슬래브 철근은 최불리 패널 계산 결과에 따름
