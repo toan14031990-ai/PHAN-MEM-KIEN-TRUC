@@ -6,6 +6,7 @@ using NhaXuong.Core.KiemTra;
 using NhaXuong.Core.MoHinh;
 using NhaXuong.Core.QuyTac;
 using NhaXuong.Drawing.BanVe;
+using NhaXuong.Drawing.BoCuc;
 using NhaXuong.Drawing.CauHinh;
 using NhaXuong.Drawing.TrungGian;
 using Xunit;
@@ -130,6 +131,46 @@ namespace NhaXuong.Tests
         }
 
         /// <summary>Chỉ có nam hoặc chỉ có nữ thì không có gì để dùng chung: vẽ theo mẫu 1 và báo.</summary>
+        /// <summary>Mẫu khoảng đệm: hai cửa hai cánh đối nhau qua khoảng đệm 2000 × 1200, cánh mở không quệt lavabo, tiểu nam, vách buồng xí.</summary>
+        [Theory]
+        [InlineData(20, 10)]
+        [InlineData(40, 30)]
+        [InlineData(60, 40)]
+        [InlineData(160, 120)]
+        public void MauKhoangDem_HaiCuaDoiNhau_KhongVuong(int nam, int nu)
+        {
+            var kt = Dung(Nha(nam, nu, mau: MauVeSinh.KhoangDem)).KienTruc;
+            foreach (var g in kt.Phong.Where(p => p.ThietBiWc != null).GroupBy(p => (p.Tang, p.ThietBiWc!.XUot)))
+            {
+                Assert.Equal(new[] { "WC NAM", "WC NỮ" }, g.Select(p => p.Ten).OrderBy(x => x));
+                double x = g.Key.XUot;
+                var cua = kt.Cua.Where(c => c.LaCuaDi && c.Tang == g.Key.Tang && c.Nguon.Contains("(cửa WC") && Math.Abs(c.Tam.X - x) < 1200).ToList();
+                Assert.Equal(2, cua.Count);
+                Assert.True(cua.All(c => c.HaiCanh && !c.Tuong!.Ngang && Math.Abs(Math.Abs(c.Tam.X - x) - 1055) < 1) && Math.Abs(cua[0].Tam.Y - cua[1].Tam.Y) < 1);
+                foreach (var p in g)
+                {
+                    var c = cua.Single(q => q.Tam.X > p.X0 && q.Tam.X < p.X1);
+                    int ra = Math.Sign(c.Tam.X - x);
+                    var quet = new Hop(Math.Min(c.Tam.X, c.Tam.X + ra * 555), c.Tam.Y - 500, Math.Max(c.Tam.X, c.Tam.X + ra * 555), c.Tam.Y + 500);
+                    var phong = new MoHinhKienTruc { ThietBiVs = kt.ThietBiVs.Where(t => t.Phong == p.Ten).ToList(), VachVs = kt.VachVs };
+                    Assert.DoesNotContain(HinhThietBiVs.CacHop(phong, p.Tang), h => h.Cat(quet));
+                    // Diện tích đã trừ nửa khoảng đệm.
+                    var (x0, y0, x1, y1) = BoTriKienTruc.LongThongThuy(p, kt.Tuong);
+                    Assert.Equal((x1 - x0) * (y1 - y0) / 1e6 - 1.01 * 1.31, p.DienTich, 2);
+                }
+            }
+        }
+
+        [Theory]
+        [InlineData(MauVeSinh.KhoangDem)]
+        [InlineData(MauVeSinh.RuaTayChung)]
+        public void MauCanHaiPhong_ChiMotPhong_VeTheoMau1(MauVeSinh mau)
+        {
+            var kq = DungMoHinh.Dung(Nha(0, 25, mau: mau));
+            Assert.All(kq.MoHinh!.KienTruc.Phong.Where(p => p.ThietBiWc != null), p => Assert.Equal(MauVeSinh.TieuVachGiua, p.ThietBiWc!.Mau));
+            Assert.Contains(kq.ThongBao, t => t.DuongDan.EndsWith("veSinhTheoNguoi.mau"));
+        }
+
         [Fact]
         public void MauRuaTayChung_MotPhong_VeTheoMau1()
         {
@@ -190,6 +231,8 @@ namespace NhaXuong.Tests
         [InlineData(20, 10, MauVeSinh.VachChe)]
         [InlineData(160, 120, MauVeSinh.MotDay)]
         [InlineData(20, 10, MauVeSinh.MotDay)]
+        [InlineData(160, 120, MauVeSinh.KhoangDem)]
+        [InlineData(20, 10, MauVeSinh.KhoangDem)]
         public void PheuThuSatTuong(int nam, int nu, MauVeSinh mau)
         {
             var kt = Dung(Nha(nam, nu, mau: mau)).KienTruc;
@@ -252,10 +295,12 @@ namespace NhaXuong.Tests
         [InlineData(60, 40, 3, 90000, 50000, 10000, 10000, MauVeSinh.RuaTayChung)]
         [InlineData(60, 40, 3, 90000, 50000, 10000, 10000, MauVeSinh.VachChe)]
         [InlineData(60, 40, 3, 90000, 50000, 10000, 10000, MauVeSinh.MotDay)]
+        [InlineData(60, 40, 3, 90000, 50000, 10000, 10000, MauVeSinh.KhoangDem)]
         [InlineData(160, 120, 3, 90000, 50000, 10000, 10000, MauVeSinh.TieuVachGiua)]
         [InlineData(160, 120, 3, 90000, 50000, 10000, 10000, MauVeSinh.RuaTayChung)]
         [InlineData(160, 120, 3, 90000, 50000, 10000, 10000, MauVeSinh.VachChe)]
         [InlineData(160, 120, 3, 90000, 50000, 10000, 10000, MauVeSinh.MotDay)]
+        [InlineData(160, 120, 3, 90000, 50000, 10000, 10000, MauVeSinh.KhoangDem)]
         [InlineData(30, 0, 2, 60000, 30000, 10000, 15000, MauVeSinh.TieuVachGiua)]
         [InlineData(30, 0, 2, 60000, 30000, 10000, 15000, MauVeSinh.VachChe)]
         [InlineData(30, 0, 2, 60000, 30000, 10000, 15000, MauVeSinh.MotDay)]
@@ -266,10 +311,12 @@ namespace NhaXuong.Tests
         [InlineData(60, 40, 1, 72000, 30000, 6000, 15000, MauVeSinh.RuaTayChung)]
         [InlineData(60, 40, 1, 72000, 30000, 6000, 15000, MauVeSinh.VachChe)]
         [InlineData(60, 40, 1, 72000, 30000, 6000, 15000, MauVeSinh.MotDay)]
+        [InlineData(60, 40, 1, 72000, 30000, 6000, 15000, MauVeSinh.KhoangDem)]
         [InlineData(400, 300, 2, 120000, 60000, 10000, 20000, MauVeSinh.TieuVachGiua)]
         [InlineData(400, 300, 2, 120000, 60000, 10000, 20000, MauVeSinh.RuaTayChung)]
         [InlineData(400, 300, 2, 120000, 60000, 10000, 20000, MauVeSinh.VachChe)]
         [InlineData(400, 300, 2, 120000, 60000, 10000, 20000, MauVeSinh.MotDay)]
+        [InlineData(400, 300, 2, 120000, 60000, 10000, 20000, MauVeSinh.KhoangDem)]
         public void MoiTangDuThietBi_KhongVuongGi(int nam, int nu, int tang, double dai, double rong, double buoc, double nhip, MauVeSinh mau)
         {
             var m = Dung(Nha(nam, nu, tang, dai, rong, buoc, nhip, mau)); var kt = m.KienTruc;
@@ -333,7 +380,7 @@ namespace NhaXuong.Tests
         [InlineData(54000, 24000, 9000, 12000, 3)]
         public void KhuVeSinhSatThang_MoiMau(double dai, double rong, double buoc, double nhip, int tang)
         {
-            foreach (var mau in new[] { MauVeSinh.TieuVachGiua, MauVeSinh.RuaTayChung, MauVeSinh.VachChe, MauVeSinh.MotDay })
+            foreach (var mau in new[] { MauVeSinh.TieuVachGiua, MauVeSinh.RuaTayChung, MauVeSinh.VachChe, MauVeSinh.MotDay, MauVeSinh.KhoangDem })
             {
                 var ct = Nha(60, 40, tang, dai, rong, buoc, nhip, mau);
                 if (nhip == 0) ct.KhoiNha.NhipMongMuon = null;
@@ -398,6 +445,7 @@ namespace NhaXuong.Tests
         [InlineData(MauVeSinh.RuaTayChung)]
         [InlineData(MauVeSinh.VachChe)]
         [InlineData(MauVeSinh.MotDay)]
+        [InlineData(MauVeSinh.KhoangDem)]
         public void KeoSangGianKhac_MoiTangCungDoi_LuuDocLaiVanDung(MauVeSinh mau)
         {
             var ct = Nha(40, 30, mau: mau); var m = Dung(ct);

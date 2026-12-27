@@ -203,6 +203,9 @@ namespace NhaXuong.Core.MoHinh
         /// <summary>Theo bản vẽ WC nhà máy của người dùng (A-X2-20): hai cửa sát vách chung, lavabo cạnh cửa, xí và tiểu nam cùng một dãy áp tường ngoài,
         /// hộp kỹ thuật cạnh vách chung. Khu nông (lòng 3,41 m) nhưng dài hơn các mẫu khác.</summary>
         MotDay,
+        /// <summary>Theo bản vẽ nhà máy khung thép 42 m của người dùng: khoảng đệm lõm vào giữa khu, hai cửa hai cánh ở hai bên quay mặt vào nhau nên đứng ngoài không nhìn vào được;
+        /// lavabo và tiểu nam dọc tường đầu hồi, xí áp tường ngoài. Khu nông (lòng 3,81 m). Chỉ dùng khi có cả nam và nữ.</summary>
+        KhoangDem,
     }
 
     /// <summary>Dời một khu vệ sinh tính theo số người dọc hai mặt dài của nhà. Gọi theo gian nên đổi kích thước nhà thì khu vẫn theo gian.</summary>
@@ -319,8 +322,9 @@ namespace NhaXuong.Core.MoHinh
     public sealed class ToaDoKhaiBao { public double X { get; set; } public double Y { get; set; } }
 
     /// <summary>Kiểu mặt tiền: vách kính lớn viền màu chữ L ngược; khung có một chân là mảng chéo; khung cổng hai chân thẳng quanh cửa chính;
-    /// full kính: vách kính khung nhôm phủ cả mặt tiền từ nền lên mái, dùng được cho cả nhà văn phòng.</summary>
-    public enum MauMatTien { VachKinh, MangCheo, KhungCong, FullKinh }
+    /// full kính: vách kính khung nhôm phủ cả mặt tiền từ nền lên mái, dùng được cho cả nhà văn phòng;
+    /// tháp góc: tháp ốp alu ở góc nhà, dải kính đứng cạnh tháp nối băng kính ngang trên cao thành chữ L, lam ngang.</summary>
+    public enum MauMatTien { VachKinh, MangCheo, KhungCong, FullKinh, ThapGoc }
 
     public enum CuaMatTien { CuaCuon, CuaKinh }
 

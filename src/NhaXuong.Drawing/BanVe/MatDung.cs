@@ -97,7 +97,7 @@ namespace NhaXuong.Drawing.BanVe
                 _op.Add((new Hop(Math.Min(a, b), o.Z0, Math.Max(a, b), o.Z1), o));
             }
 
-            if (MatTien.Dung(_m, _c) is { } mt && mt.Truc == _kh.Truc) _mt = mt;
+            if (MatTien.Dung(_m, _c) is { } mt && mt.Truc == _kh.Truc) { _mt = mt; Z1 = Math.Max(Z1, mt.Khung.Z1); }
             foreach (var c in PhuKienMau.Canopy(_m, _c).Where(c => c.PhapTuyen.Nhan(_n) < -0.5))
             {
                 double uc = U(c.Tam), z = c.ZDay;
@@ -133,6 +133,7 @@ namespace NhaXuong.Drawing.BanVe
             }
             if (mai.ChanMai is { } cm) _cotCao.Add((Math.Round(cm.ZDinh), TenCaoDo.DinhChanMai));
             if (_doc ? ZSilhouette > ZDayMaiThay + 1 : !ChanMaiKin) _cotCao.Add((Math.Round(mai.DinhMai), TenCaoDo.DinhMai));
+            if (_mt is { Mau: MauMatTien.ThapGoc }) _cotCao.Add((Math.Round(_mt.Khung.Z1), "ĐỈNH THÁP MẶT TIỀN"));
             if (mai.CuaTroi.Count > 0) _cotCao.Add((Math.Round(mai.CuaTroi.Max(c => c.ZDinh)), TenCaoDo.DinhThongGio(mai)));
             if (_doc && mai.Moc(TenCaoDo.DinhSeno) is CaoDoMoc sn) _cotCao.Add((sn.CaoDo, TenCaoDo.DinhSeno));
 

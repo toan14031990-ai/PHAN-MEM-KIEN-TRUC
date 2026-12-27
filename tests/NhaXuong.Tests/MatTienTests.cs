@@ -61,6 +61,7 @@ namespace NhaXuong.Tests
             }
             Assert.True(moiLoi.Count == 0, string.Join("\n", moiLoi));
             Assert.True(co >= 24, $"chỉ {co} lượt có trang trí mặt tiền");
+            Assert.True(daDung[MauMatTien.ThapGoc] >= 6, string.Join(", ", daDung));
             Assert.True(daDung[MauMatTien.VachKinh] >= 6 && daDung[MauMatTien.MangCheo] >= 6, string.Join(", ", daDung));
         }
 
@@ -86,6 +87,7 @@ namespace NhaXuong.Tests
         [InlineData(MauMatTien.VachKinh)]
         [InlineData(MauMatTien.MangCheo)]
         [InlineData(MauMatTien.KhungCong)]
+        [InlineData(MauMatTien.ThapGoc)]
         public void Logo_NT_va_so_dien_thoai(MauMatTien kieu)
         {
             (MatTien Mt, CanhSketchUp C) Chay(string? ten, string? so)
@@ -132,6 +134,32 @@ namespace NhaXuong.Tests
             Assert.Equal((176, 52, 46), c.VatLieu[kh.Khuon.Khoi[0].VatLieu] is var v ? (v.R, v.G, v.B) : default);
             Assert.All(mt.KhoiLuong(), q => Assert.True(q.GiaTri > 0, q.MoTa));
             Assert.True(kieu == MauMatTien.VachKinh ? mt.Do.Count > 10 : mt.LamCheo.Count > 2 && mt.Nga > 1200);
+        }
+
+        /// <summary>Tháp góc: tháp cao hơn mái, kính chữ L liền từ nền lên băng ngang; SketchUp, khối lượng cùng hình; kính là cửa thật của mô hình.</summary>
+        [Theory]
+        [InlineData("T36-9-12-20T")]
+        [InlineData("T3T-60x90")]
+        public void Thap_goc_kinh_chu_L_cung_hinh_moi_noi(string ma)
+        {
+            var ct = DungTuThongSo.Dung(ThuVienMau.MacDinh().Mau.Single(q => q.Ma == ma).ThongSo).CongTrinh; (ct.KienTruc ??= new KienTruc()).MauMatTien = MauMatTien.ThapGoc;
+            ct = DocGhiMoHinh.DocChuoi(JsonTuyChon.Ghi(ct)).CongTrinh!;
+            var m = Dung(ct); var mt = MatTien.Dung(m, Chuan)!; Assert.Equal(MauMatTien.ThapGoc, mt.Mau);
+            Assert.True(mt.Khung.Z1 > (m.KienTruc.Mai.ChanMai?.ZDinh ?? m.KienTruc.Mai.CaoDoDinhCot) && mt.Khung.Z1 > mt.ZDaiMai + 800);
+            Assert.InRange(mt.RongChan, 1200, 3000); Assert.InRange(mt.LamNgang.Count, 3, 6);
+            // Dải kính đứng sát tháp, từ sát nền tới băng ngang.
+            var (c0, c1) = mt.Chan(mt.Ben, 0); double sat = mt.Ben > 0 ? c0 - 50 : c1 + 50;
+            double Z(CuaDinhVi c) => (c.Tang > 1 ? m.KienTruc.NhieuTang!.ZTang(c.Tang) : 0) + c.CaoDoBau;
+            var dung = m.KienTruc.Cua.Where(c => c.VatLieu == BoTriKienTruc.VatLieuKinhMatTien && c.Rong == 1600 && Math.Abs((mt.Ra.Y != 0 ? c.Tam.X : c.Tam.Y) + mt.Ben * 800 - sat) < 1).OrderBy(Z).ToList();
+            Assert.True(dung.Count >= 3 && Z(dung[0]) < 150 && Math.Abs(Z(dung[^1]) + dung[^1].Cao + 50 - mt.Nen.Z1) < 1);
+            Assert.All(dung.Zip(dung.Skip(1), (a, b) => Z(b) - Z(a) - a.Cao), h => Assert.InRange(h, 90, 2500));
+            Assert.All(mt.LamNgang, l => Assert.DoesNotContain(m.KienTruc.Cua.Where(c => c.Tuong?.Truc == mt.Truc), c => { double s = mt.Ra.Y != 0 ? c.Tam.X : c.Tam.Y; return l.Cat(new MatTien.O(s - c.Rong / 2, s + c.Rong / 2, Z(c), Z(c) + c.Cao)); }));
+            var sk = DungCanh.Dung(m);
+            Assert.Equal(mt.LamNgang.Count, sk.BanSao.Count(b => b.Ten == "Lam ngang"));
+            var kh = Assert.Single(sk.BanSao, b => b.Ten == "Khung cổng"); var d = kh.Khuon.Khoi.SelectMany(h => h.Mat).SelectMany(f => f.Vong).Select(kh.Ra).ToList();
+            Assert.Equal(mt.Khung.Z1, d.Max(p => p.Z), 1); Assert.Equal(mt.Khung.S1 - mt.Khung.S0, d.Max(p => mt.Ra.Y != 0 ? p.X : p.Y) - d.Min(p => mt.Ra.Y != 0 ? p.X : p.Y), 1);
+            Assert.Contains(mt.KhoiLuong(), q => q.MoTa.Contains("tháp góc")); Assert.Contains(mt.KhoiLuong(), q => q.MoTa.Contains("lam nhôm hộp ngang"));
+            Assert.All(mt.KhoiLuong(), q => Assert.True(q.GiaTri > 0, q.MoTa));
         }
 
         [Fact]

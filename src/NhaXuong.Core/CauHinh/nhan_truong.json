@@ -483,7 +483,7 @@
   "kienTruc.veSinhTheoNguoi.them[].soNu": { "nhan": "Số nữ dùng khu này", "donVi": "người", "goiY": "Số nữ mỗi ca trên một tầng dùng riêng khu này, để tính số thiết bị của khu. Trống hoặc 0 = không có phòng nữ" },
   "kienTruc.veSinhTheoNguoi.them[].mau": { "nhan": "Mẫu bố trí", "donVi": "", "goiY": "Mẫu riêng của khu này, chọn như khu tự chia" },
   "kienTruc.veSinhTheoNguoi.soNu": { "nhan": "Số nữ mỗi ca (một tầng)", "donVi": "người", "goiY": "Số nữ đông nhất trong một ca, tính cho một tầng. Số thiết bị theo Thông tư 58/2026/TT-BYT" },
-  "kienTruc.veSinhTheoNguoi.mau": { "nhan": "Mẫu bố trí", "donVi": "", "goiY": "Mẫu nào cũng đủ số thiết bị như nhau.\nMẫu 1: lavabo cạnh cửa, tiểu nam áp vách chung với WC nữ.\nMẫu 2: khoang rửa tay chung ở ngoài, hai phòng ở trong (khu sâu hơn khoảng 2 m).\nMẫu 3: tiểu nam sau vách che dài, đứng ngoài không nhìn thấy.\nMẫu 4: xí và tiểu nam một dãy áp tường ngoài, có hộp kỹ thuật; khu nông nhưng dài" },
+  "kienTruc.veSinhTheoNguoi.mau": { "nhan": "Mẫu bố trí", "donVi": "", "goiY": "Mẫu nào cũng đủ số thiết bị như nhau.\nMẫu 1: lavabo cạnh cửa, tiểu nam áp vách chung với WC nữ.\nMẫu 2: khoang rửa tay chung ở ngoài, hai phòng ở trong (khu sâu hơn khoảng 2 m).\nMẫu 3: tiểu nam sau vách che dài, đứng ngoài không nhìn thấy.\nMẫu 4: xí và tiểu nam một dãy áp tường ngoài, có hộp kỹ thuật; khu nông nhưng dài.\nMẫu 5: khoảng đệm lõm vào giữa, hai cửa hai cánh hai bên quay mặt vào nhau, lavabo và tiểu nam dọc tường đầu hồi" },
   "kienTruc.tran": { "nhan": "TRẦN VÀ ĐÈN", "donVi": "", "goiY": "Chọn loại trần, phần mềm tự chia tấm và đặt đèn theo độ rọi từng phòng" },
   "kienTruc.tran.loai": { "nhan": "Loại trần các phòng", "donVi": "", "goiY": "Áp dụng cho các phòng, trừ phòng vệ sinh" },
   "kienTruc.tran.wc": { "nhan": "Trần phòng vệ sinh", "donVi": "", "goiY": "Mặc định là trần chống ẩm" },
@@ -1181,7 +1181,7 @@
   "kienTruc.mauMatTien": {
    "nhan": "Mẫu mặt tiền",
    "donVi": "",
-   "goiY": "Mẫu 1: vách kính lớn, viền màu chạy ngang phía trên rồi xuống ở góc. Mẫu 2: khung có một chân là mảng chéo. Mẫu 3: khung cổng quanh cửa chính. Mẫu 4: vách kính khung nhôm phủ cả mặt tiền từ nền lên mái, dùng được cho nhà văn phòng; kính tự chia theo cột và tầng, không theo cỡ cửa sổ đã nhập."
+   "goiY": "Mẫu 1: vách kính lớn, viền màu chạy ngang phía trên rồi xuống ở góc. Mẫu 2: khung có một chân là mảng chéo. Mẫu 3: khung cổng quanh cửa chính. Mẫu 4: vách kính khung nhôm phủ cả mặt tiền từ nền lên mái, dùng được cho nhà văn phòng; kính tự chia theo cột và tầng, không theo cỡ cửa sổ đã nhập. Mẫu 5: tháp ốp alu ở góc nhà, dải kính đứng cạnh tháp nối với băng kính ngang trên cao, lam ngang, kính sát nền ở tầng 1."
   },
   "kienTruc.cuaMatTien": {
    "nhan": "Cửa ở mặt tiền",
@@ -2574,6 +2574,7 @@
   "MauMatTien.MangCheo": "Mẫu 2: mảng chéo",
   "MauMatTien.KhungCong": "Mẫu 3: khung cổng",
   "MauMatTien.FullKinh": "Mẫu 4: full kính",
+  "MauMatTien.ThapGoc": "Mẫu 5: tháp góc, kính chữ L",
   "CuaMatTien.CuaCuon": "Cửa cuốn",
   "CuaMatTien.CuaKinh": "Cửa kính lối vào",
   "LoaiVach.VachNgan": "Vách ngăn",
@@ -2652,6 +2653,7 @@
   "LoaiSanXuong.BtctDoTaiCho": "BTCT đổ tại chỗ",
   "LoaiSanXuong.SanLienHopDeck": "Sàn liên hợp tôn sàn (deck)",
   "MauVeSinh.MotDay": "Mẫu 4: xí, tiểu một dãy",
+  "MauVeSinh.KhoangDem": "Mẫu 5: khoảng đệm giữa",
   "MauVeSinh.RuaTayChung": "Mẫu 2: rửa tay chung",
   "MauVeSinh.TieuVachGiua": "Mẫu 1: tiểu vách giữa",
   "MauVeSinh.VachChe": "Mẫu 3: vách che kín",

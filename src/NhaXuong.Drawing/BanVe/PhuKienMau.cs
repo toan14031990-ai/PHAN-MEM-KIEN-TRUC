@@ -75,7 +75,7 @@ namespace NhaXuong.Drawing.BanVe
                     else nua = cua.LaLoiVao ? Math.Max(-a, b) + VuotChanKhung : long_ + 20;
                     if (cua.LaLoiVao && a < 0 && b > 0 && neoZ < mt.Khung.Z1 - 600)
                     {
-                        if (mt.Mau == MauMatTien.VachKinh) (neo, neoRa) = (mt.Tru.Where(t => t.Z1 > neoZ + 300).Select(t => Sm((t.S0 + t.S1) / 2)).ToList(), MatTien.TruNho);
+                        if (mt.Mau is MauMatTien.VachKinh or MauMatTien.ThapGoc) (neo, neoRa) = (mt.Tru.Where(t => t.Z1 > neoZ + 300).Select(t => Sm((t.S0 + t.S1) / 2)).ToList(), MatTien.TruNho);
                         else if (mt.Mau == MauMatTien.FullKinh) (neo, neoRa) = (mt.NeoTreo.Select(Sm).ToList(), 60 + MatTien.LamSau);
                         else (neo, neoRa) = (new[] { -1, 1 }.Select(i => mt.Chan(i, neoZ)).Select(q => Sm((q.S0 + q.S1) / 2)).ToList(), mt.Nho);
                     }

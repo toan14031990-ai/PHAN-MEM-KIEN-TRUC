@@ -9,6 +9,13 @@
 - Thanh chống xiên cách 2 xà gồ là giả thiết có sẵn trong tính khung (`chongXienMoiNXaGo`), trước đây không tờ nào vẽ. Khối lượng ghi trên tờ `KC-CT-XA-GO`, **chưa cộng vào thống kê thép hình và dự toán**.
 - Bản mẫu nối xà gồ bằng 4 bu lông trên bản mã rộng 150; phần mềm giữ 2 bu lông, bản mã rộng 120 như thống kê hiện có.
 
+## Lấy kiến trúc theo bản vẽ mẫu: WC mẫu 5, mặt tiền mẫu 5, tờ chi tiết xưởng (27/12/2026)
+
+- WC mẫu 5 (`MauVeSinh.KhoangDem`): khoảng đệm 2000 × 1200 ở giữa, cửa nam và nữ hai cánh đối nhau, đứng ngoài không nhìn vào trong. Chọn được ở khu WC chính và khu WC thêm. Cần có cả nam và nữ, chỉ một bên thì về mẫu 1.
+- Mặt tiền mẫu 5 (`MauMatTien.ThapGoc`): tháp góc ốp alu cao hơn tường, kính đứng nối với dải kính ngang thành chữ L, lam nhôm ngang, dải mái ngang. Chỉ cho mặt tiền đầu hồi của xưởng; mặt dài hoặc không đủ chỗ thì về khung cổng. Mặt đứng, mặt bằng, 3D, khối lượng cùng lấy từ `MatTien`.
+- Nhóm tờ `CT-XUONG` (`ChiTietMai.Xuong.cs`), tối đa 9 hình: đầu và bệ cửa sổ, ốp góc tường, úp nóc và ke chắn nước, đai ống thoát nước, mái hiên cửa xe, treo cửa trượt, hè và rãnh, đường dốc. Hình nào nhà không có thì không vẽ.
+- Mẫu cũ và lựa chọn mặc định không đổi. Chưa lấy: mặt cắt WC, hố ga, bể nước.
+
 ## Xà gồ tường theo từng đoạn tường, ba tờ kết cấu còn đè chữ và tràn khung (27/12/2026)
 
 - Xà gồ tường (`DungKetCau.XaGo`) tính theo từng đoạn tường có chiều cao xây khác nhau. Trước đây cả mặt nhà lấy theo đoạn xây cao nhất, nên nhà có văn phòng trong xưởng bị thiếu xà gồ ở phần tường thấp, văn phòng cao hơn đỉnh cột thì xà gồ nằm trên cả mái. Khối lượng xà gồ tường, bu lông của các nhà này tăng theo.

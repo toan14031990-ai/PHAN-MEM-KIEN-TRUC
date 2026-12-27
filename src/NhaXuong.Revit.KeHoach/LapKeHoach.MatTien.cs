@@ -236,7 +236,7 @@ namespace NhaXuong.Revit.KeHoach
             }
             string vlVien = VatLieuTheoMau("Viền mặt tiền ốp alu", kt?.MauVienMatTien, mt.Mau switch { MauMatTien.VachKinh => "vienKinh", MauMatTien.FullKinh => "khungCua", _ => "khungTien" }).VatLieu;
             var nen = kinh ? Nhom("KINH-OP", "Kính ốp mặt tiền", VatLieuBo("Ốp kính màu tối", mt.Mau == MauMatTien.FullKinh ? "kinhOpFull" : "kinhOp")) : Nhom("NEN", "Nền tối trong khung cổng", VatLieuBo("Tấm ốp mảng nhấn", "mangNhan"));
-            OpO(mt.Nen, NhoNhan, nen);
+            foreach (var n in mt.CacNen) OpO(n, NhoNhan, nen);
             if (mt.MepNenCheo is var (duoi, tren))
             {
                 var nenCheo = Nhom("NEN", "Nền tối trong khung cổng", VatLieuBo("Tấm ốp mảng nhấn", "mangNhan"));
@@ -273,6 +273,7 @@ namespace NhaXuong.Revit.KeHoach
                 foreach (var l in mt.LamCheo)
                     d.Add(LangTru(new[] { P(l.S0 - r2, m, l.Z0), P(l.S0 + r2, m, l.Z0), P(l.S1 + r2, m, l.Z1), P(l.S1 - r2, m, l.Z1) }, ra * MatTien.LamSau));
             }
+            if (mt.LamNgang.Count > 0) { var d = Nhom("LAM-NGANG", "Lam nhôm ngang mặt tiền", VatLieuBo("Nắp đố vách kính", "napDo")); foreach (var l in mt.LamNgang) d.Add(Hop(l.S0, l.S1, l.Z0, l.Z1, mTam, MatTien.LamSau)); }
             if (mt is { Logo: { } lg, HinhLogo: { } chu })
             {
                 var d = Nhom("LOGO", "Logo và số điện thoại mặt tiền", mt.LogoTrongKhung ? VatLieuBo("Chữ logo", "logo") : vlVien);

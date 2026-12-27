@@ -3089,3 +3089,64 @@ trước khi siết	拧紧前	before tightening	조임 전
 từ mép hàn thiết kế đến bề mặt đường hàn	由设计焊根至焊缝表面	from the design weld root to the weld surface	설계 용접 루트에서 용접 표면까지
 từ mép vát thiết kế đến bề mặt mối hàn	由设计坡口边至焊缝表面	from the design bevel edge to the weld surface	설계 개선 모서리에서 용접 표면까지
 xà gồ tường chữ #	# 形墙檩	#-section wall girts	# 형강 벽 중도리
+- khoảng đệm # × # mm dùng chung; cửa hai cánh bật hai chiều quay mặt vào nhau, đứng ngoài không nhìn vào trong phòng.	- 共用前室 # × # mm；双扇双向弹簧门相对布置，从外面看不到室内。	- Shared lobby # × # mm; double-leaf swing doors face each other so the rooms cannot be seen from outside.	- 공용 전실 # × # mm; 양방향 양개문을 마주 배치하여 밖에서 내부가 보이지 않음.
+- tim lavabo cách nhau # mm.	- 洗手盆中心间距 # mm。	- Washbasin centres spaced # mm.	- 세면기 중심 간격 # mm.
+bậu cửa	窗台	Window sill	창대
+đỉnh cửa	门窗洞顶	Top of opening	개구부 상단
+đáy hiên	雨篷底	Canopy underside	캐노피 하단
+đỉnh tháp mặt tiền	立面塔楼顶	Top of façade tower	정면 타워 상단
+bản dốc bê tông dày #, lưới thép #, dốc #	混凝土坡道板厚 #，钢筋网 #，坡度 #	Concrete ramp slab # thick, steel mesh #, slope #	콘크리트 경사로 슬래브 두께 #, 철근망 #, 경사 #
+bát thép dày # treo ray vào xà gồ, #	厚 # 钢吊板将轨道固定于檩条，#	Steel bracket # thick hanging rail from girt, #	두께 # 강판 브래킷으로 레일을 거스에 고정, #
+bệ cửa láng vữa xi măng dốc ra ngoài, gờ nhỏ giọt nhô #	窗台水泥砂浆抹面向外找坡，滴水线外挑 #	Sill in cement mortar sloped outwards, drip edge projecting #	창대 시멘트 모르타르 외측 경사 마감, 물끊기 돌출 #
+cánh cửa khung thép hộp # bọc tôn	门扇方管 # 骨架包彩钢板	Door leaf: SHS # frame clad with metal sheet	문짝: 각관 # 틀에 강판 마감
+cấp phối đá dăm dày #, đầm chặt #	级配碎石厚 #，压实 #	Graded crushed stone # thick, compacted #	입도조정 쇄석 두께 #, 다짐 #
+chi tiết bệ cửa sổ	窗台详图	Window sill detail	창대 상세
+chi tiết đai giữ ống thoát nước mái (mặt bằng)	雨水管管卡详图（平面）	Downpipe bracket detail (plan)	우수관 고정밴드 상세 (평면)
+chi tiết đầu cửa sổ	窗顶详图	Window head detail	창 상부 상세
+chi tiết mái hiên trên cửa xe	车辆门雨篷详图	Canopy detail above vehicle door	차량문 캐노피 상세
+chi tiết ốp góc tường (mặt bằng)	墙角包边详图（平面）	Wall corner flashing detail (plan)	벽 모서리 마감 상세 (평면)
+chi tiết treo cửa trượt	推拉门吊轨详图	Sliding door hanging detail	행거도어 상세
+chi tiết úp nóc (nóc gió) và ke chắn nước	脊盖（通风天窗）及挡水板详图	Ridge cap (ridge vent) and water stop detail	용마루 덮개(환기루프) 및 물막이 상세
+chi tiết úp nóc và ke chắn nước	脊盖及挡水板详图	Ridge cap and water stop detail	용마루 덮개 및 물막이 상세
+chi tiết kiến trúc xưởng	厂房建筑详图	Workshop architectural details	공장 건축 상세
+con lăn, bu lông treo cánh cửa	滚轮、门扇吊挂螺栓	Rollers, door leaf hanger bolts	롤러, 문짝 행거 볼트
+cửa sổ kính khung nhôm	铝框玻璃窗	Aluminium-framed glazed window	알루미늄틀 유리창
+cửa xe #	车辆门 #	Vehicle door #	차량문 #
+đai thép dẹt # mạ kẽm, cách nhau #	镀锌扁钢管卡 #，间距 #	Galvanised flat steel bracket #, spacing #	아연도금 평강 밴드 #, 간격 #
+đất đầm chặt	夯实土	Compacted soil	다짐토
+đáy rãnh bê tông lót dày #, độ dốc dọc theo bản vẽ thoát nước	沟底混凝土垫层厚 #，纵坡见排水图	Drain base in blinding concrete # thick, longitudinal fall per drainage drawings	배수로 바닥 버림콘크리트 두께 #, 종단경사는 배수도면 참조
+giằng btct dưới cửa, xem bản vẽ kết cấu	门下钢筋混凝土连系梁，见结构图	RC tie beam below door, see structural drawings	문 하부 철근콘크리트 연결보, 구조도면 참조
+hè láng vữa xi măng dày #, bê tông lót dày #, dốc # ra ngoài	散水水泥砂浆抹面厚 #，混凝土垫层厚 #，向外坡度 #	Apron: cement screed # thick on blinding concrete # thick, # fall outwards	보도: 시멘트 모르타르 두께 #, 버림콘크리트 두께 #, 외측 경사 #
+ke tôn chắn nước cao #, cắt theo sóng tôn	挡水板高 #，按压型板波形裁切	Water stop # high, cut to sheet profile	물막이판 높이 #, 골형에 맞춰 절단
+khe lún # chèn nhựa đường	沉降缝 # 填沥青	Settlement joint # filled with bitumen	침하줄눈 # 아스팔트 충전
+khung cửa thép	钢门框	Steel door frame	강재 문틀
+khung cửa thép hộp #	方管门窗框 #	RHS frame #	각관 창호틀 #
+khung thép hộp #, tiết diện theo bản vẽ kết cấu	方管骨架 #，截面见结构图	SHS frame #, sections per structural drawings	각관 틀 #, 단면은 구조도면 참조
+lam nhôm hộp ngang #, cách nhau #	水平铝方管格栅 #，间距 #	Horizontal aluminium louvres #, spacing #	수평 알루미늄 루버 #, 간격 #
+mặt cắt đường dốc vào cửa xe	车辆门坡道剖面	Section through vehicle door ramp	차량문 경사로 단면
+mặt cắt hè và rãnh thoát nước quanh nhà	房屋周边散水及排水沟剖面	Section through apron and perimeter drain	건물 주변 보도 및 배수로 단면
+mặt cắt hè quanh nhà	房屋周边散水剖面	Section through perimeter apron	건물 주변 보도 단면
+bó hè xây gạch dày #	散水砖砌边沿厚 #	Brick apron edging # thick	보도 벽돌 경계 두께 #
+nắp đan btct dày #, có khe thu nước	钢筋混凝土盖板厚 #，设进水缝	RC cover slab # thick with inlet slots	철근콘크리트 덮개 두께 #, 집수 틈 있음
+nền nhà, các lớp xem chi tiết cấu tạo nền	室内地面，各层见地面构造详图	Floor, layers see floor build-up detail	실내 바닥, 각 층은 바닥 구성 상세 참조
+ô văng thép hộp # hàn vào xà gồ, bọc tôn trên, dưới, hông	方管窗檐 # 焊于檩条，上、下、侧面包彩钢板	Window hood: SHS # welded to girt, sheet-clad top, underside and sides	창 차양 각관 # 거스에 용접, 상·하·측면 강판 마감
+ray cửa thép #	门轨钢 #	Steel door rail #	강재 문 레일 #
+thành rãnh xây gạch đặc dày #, trát vữa xi măng	沟壁实心砖砌厚 #，水泥砂浆抹面	Drain wall in solid brick # thick, cement rendered	배수로 벽 적벽돌 두께 #, 시멘트 모르타르 미장
+tháp góc, dải mái ngang khung thép ốp alu	角部塔楼、水平檐带钢骨架包铝塑板	Corner tower and roof band: steel frame with ACP cladding	모서리 타워, 수평 지붕띠 강재틀 알루미늄복합판 마감
+tôn chắn nước bắt vít vào tường, bơm keo	泛水板用螺钉固定于墙面，打密封胶	Flashing screwed to wall, sealed	물막이판 벽에 나사 고정, 실란트 충전
+tôn diềm che ray, chắn nước	轨道防水罩板	Rail cover flashing	레일 덮개 및 물막이 강판
+tôn mái hiên dốc ra ngoài	雨篷彩钢板向外找坡	Canopy sheeting sloped outwards	캐노피 강판 외측 경사
+tôn ốp góc ngoài dày #, cánh #, mép gấp #	外墙角包边板厚 #，翼 #，折边 #	Outer corner flashing # thick, legs #, hem #	외부 모서리 마감판 두께 #, 날개 #, 접음 #
+tôn ốp góc trong	内墙角包边板	Inner corner flashing	내부 모서리 마감판
+tôn phẳng chắn nước, bơm keo	平板泛水，打密封胶	Flat sheet flashing, sealed	평판 물막이, 실란트 충전
+tôn phẳng uốn gờ chắn nước, bơm keo	平板折边泛水，打密封胶	Flat sheet folded as drip flashing, sealed	평판 절곡 물끊기, 실란트 충전
+tôn úp nóc dày #, rộng #, cùng màu tôn mái	脊盖板厚 #，宽 #，与屋面板同色	Ridge cap # thick, # wide, same colour as roofing	용마루 덮개 두께 #, 폭 #, 지붕재와 동일 색상
+trần mái hiên tôn phẳng	雨篷平板吊顶	Flat sheet canopy soffit	캐노피 평판 천장
+vít nở #, mỗi đai hai cái	膨胀螺栓 #，每个管卡两个	Expansion bolts #, two per bracket	확장앵커 #, 밴드당 2개
+vít tự khoan vào xà gồ tường, mỗi đai hai cái	自攻螺钉固定于墙檩，每个管卡两个	Self-drilling screws into wall girt, two per bracket	벽 거스에 자천공 나사, 밴드당 2개
+vít tự khoan #, bơm keo dưới mép ốp	自攻螺钉 #，包边下打密封胶	Self-drilling screws #, sealant below flashing edge	자천공 나사 #, 마감판 가장자리 실란트
+vít tự khoan có đệm cao su, bắt trên đỉnh sóng	带橡胶垫自攻螺钉，固定于波峰	Self-drilling screws with rubber washers, fixed at crests	고무와셔 자천공 나사, 골 상부 고정
+vít tự khoan, bơm keo mép tôn	自攻螺钉，板边打密封胶	Self-drilling screws, sheet edge sealed	자천공 나사, 강판 가장자리 실란트
+xà gồ tường đỡ mái hiên	支承雨篷的墙檩	Wall girt supporting canopy	캐노피 지지 벽 거스
+xẻ rãnh chống trượt #	防滑刻槽 #	Anti-slip grooves #	미끄럼방지 홈 #
+chi tiết kiến trúc	建筑详图	Architectural details	건축 상세

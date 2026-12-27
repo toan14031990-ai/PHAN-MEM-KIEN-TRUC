@@ -51,6 +51,39 @@ namespace NhaXuong.Core.QuyTac
                 void TB(LoaiThietBiVs l, Diem2 g, Diem2 h, double dai = 0) => _kq.ThietBiVs.Add(new ThietBiVsDinhVi { Loai = l, Tang = tg, Goc = g, Huong = h, Dai = dai, Phong = r.Ten });
                 void Vach(Diem2 a, Diem2 b) { if ((b - a).DoDai > 50) _kq.VachVs.Add(new VachVsDinhVi { Tang = tg, Dau = a, Cuoi = b }); }
 
+                // Mẫu khoảng đệm: s đo từ mặt vách chung ra tường đầu hồi, d từ mặt trong tường có lối vào tới tường ngoài.
+                void ThietBiKhoangDem(ThietBiPhongWc so)
+                {
+                    int huong = so.XUot < (r.X0 + r.X1) / 2 ? 1 : -1;
+                    var khu = _kq.KhuVeSinh.First(k => r.X0 >= k.X0 && r.X1 <= k.X1 && r.Y0 >= k.Y0 - 1 && r.Y1 <= k.Y1 + 1);
+                    bool tren = _mat.First(q => q.Truc == khu.Truc).N.Y < 0; // khu áp mặt dưới của nhà thì tường ngoài ở phía Y nhỏ
+                    var u = new Diem2(huong, 0); var v = new Diem2(0, tren ? 1 : -1); var g0 = new Diem2(huong > 0 ? x0 : x1, tren ? y0 : y1);
+                    double rong = x1 - x0, sau = y1 - y0, dX = sau - SauBuongXi, daiTieu = so.Tieu > 0 ? RongDaiTieuDem : 0, b = Math.Min((rong - daiTieu) / so.Xi, RongBuongXiToiDa);
+                    Diem2 Q(double s, double d) => g0 + u * s + v * d;
+                    for (int k = 0; k < so.Xi; k++)
+                    {
+                        double a = k * b, c0 = a + (b - 600) / 2;
+                        TB(LoaiThietBiVs.XiBet, Q(a + b / 2, sau), v * -1);
+                        if (k > 0) Vach(Q(a, dX), Q(a, sau));
+                        Vach(Q(a, dX), Q(c0, dX)); Vach(Q(c0 + 600, dX), Q(a + b, dX));
+                        _kq.CuaBuong.Add(new CuaBuongDinhVi { Tang = tg, BanLe = Q(c0, dX), Doc = u, MoVao = v, Rong = 600 });
+                    }
+                    if (so.Xi * b < rong - 1) Vach(Q(so.Xi * b, dX), Q(so.Xi * b, sau));
+                    bool hoi = LavaboTuongHoi(so.Tieu, so.Voi, sau);
+                    for (int k = 0; k < so.Voi; k++)
+                    {
+                        double c = BuocLavabo * (k + 0.5);
+                        if (hoi) TB(LoaiThietBiVs.Lavabo, Q(rong, c), u * -1, BuocLavabo); else TB(LoaiThietBiVs.Lavabo, Q(rong - c, 0), v, BuocLavabo);
+                    }
+                    for (int k = 0; k < so.Tieu; k++)
+                    {
+                        TB(LoaiThietBiVs.TieuNam, Q(rong, sau - BuocTieuDem * (k + 0.5)), u * -1);
+                        ChanTieu(Q(rong, sau - BuocTieuDem * (k + 1)), u * -1);
+                    }
+                    // Phễu thu: nam ở góc giữa buồng xí và dải tiểu, nữ ở chân tường đầu hồi trước buồng xí.
+                    TB(LoaiThietBiVs.PheuThu, so.Tieu > 0 ? Q(so.Xi * b + PheuCachTuong, sau - PheuCachTuong) : Q(rong - PheuCachTuong, dX - PheuCachTuong), v);
+                }
+
                 void ChanTieu(Diem2 g, Diem2 h) => _kq.VachVs.Add(new VachVsDinhVi { Tang = tg, Dau = g, Cuoi = g + h * SauChanTieu, ChanTieu = true });
 
                 if (r.ThietBiWc is { } so)
@@ -66,6 +99,7 @@ namespace NhaXuong.Core.QuyTac
                         TB(LoaiThietBiVs.PheuThu, new Diem2(so.XUot, P(0, PheuCachTuong).Y), n);
                         continue;
                     }
+                    if (so.Mau == MauVeSinh.KhoangDem) { ThietBiKhoangDem(so); continue; }
                     // Số thiết bị theo số người: xí dãy tường ngoài, lavabo trên tường có cửa. Tiểu nam áp vách chung (mẫu vách che: tường bên phía cửa).
                     // Không đặt chậu giặt: cạnh dãy lavabo và dãy buồng xí đều kín chỗ, để giữa tường thì chắn lối đi.
                     if ((new Diem2(so.XUot, C.Y) - C).Nhan(t) < W / 2) { C = C + t * W; t = t * -1; }

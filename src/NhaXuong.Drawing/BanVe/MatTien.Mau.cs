@@ -46,16 +46,7 @@ namespace NhaXuong.Drawing.BanVe
             mt.Nen = new O(ben < 0 ? c0 + rongChan : c0, ben > 0 ? c1 - rongChan : c1, 0, zKinh);
             mt.DienTichNen = TruCua(mt.Nen, g.Lo);
 
-            // Trụ ốp đá hai bên cửa chính: chạy hết chiều cao tới viền; vướng cửa tầng trên thì chỉ tới mái đón.
-            if (g.Chinh is { } ch && g.Md.Canopy)
-                foreach (int phia in new[] { -1, 1 })
-                    foreach (double z in g.CoLoiVao ? new[] { zKinh, g.DinhMaiHien(ch) + 40 } : new[] { g.DinhMaiHien(ch) + 40 })
-                {
-                    double s0 = phia < 0 ? ch.S0 - 100 - TruRong : ch.S1 + 100;
-                    var tr = new O(s0, s0 + TruRong, g.ZSan, z);
-                    if (tr.S0 < mt.Nen.S0 || tr.S1 > mt.Nen.S1 || g.Lo.Any(q => q.Cat(tr, 40))) continue;
-                    mt.Tru.Add(tr); break;
-                }
+            mt.ThemTru(g, mt.Nen.S0, mt.Nen.S1, zKinh);
 
             // Nhà nhiều tầng: vạch màu chạy ngang ở mỗi sàn tầng, ngắt ở mái hiên và trụ.
             foreach (double z in g.San)
@@ -82,6 +73,110 @@ namespace NhaXuong.Drawing.BanVe
 
             // Logo trên dải tường phẳng phía trên viền, sát góc bên phải.
             mt.ChoLogo(g.Chu, (ben > 0 ? g.B : g.A) - ben * LogoCachGoc, zDinh + 200, (s0, s1) => g.DinhThap(s0, s1) - 250, (c1 - c0) * 0.6, g.Lo, 200, giuaCao: true, canh: ben);
+            return mt;
+        }
+
+        /// <summary>Trụ ốp đá hai bên cửa chính, trong khoảng [s0, s1]: chạy hết chiều cao tới viền (zVien); vướng cửa tầng trên thì chỉ tới mái đón.</summary>
+        private void ThemTru(Mang g, double s0, double s1, double zVien)
+        {
+            if (g.Chinh is not { } ch || !g.Md.Canopy) return;
+            foreach (int phia in new[] { -1, 1 })
+                foreach (double z in g.CoLoiVao ? new[] { zVien, g.DinhMaiHien(ch) + 40 } : new[] { g.DinhMaiHien(ch) + 40 })
+                {
+                    double a = phia < 0 ? ch.S0 - 100 - TruRong : ch.S1 + 100;
+                    var tr = new O(a, a + TruRong, g.ZSan, z);
+                    if (tr.S0 < s0 || tr.S1 > s1 || g.Lo.Any(q => q.Cat(tr, 40))) continue;
+                    Tru.Add(tr); break;
+                }
+        }
+
+        /// <summary>Mẫu tháp góc: dải mái ngang cao, tháp nhô ít nhất trên dải mái và trên đỉnh tường, độ nhô khỏi tường, bước mạch tấm alu trên tháp, bước lam ngang, độ xiên đầu lam (ngang/cao).</summary>
+        public const double DaiMaiCao = 450, ThapVuot = 900, ThapVuotMai = 500, ThapNho = 600, MachThap = 1600;
+        private const double BuocLamNgang = 200, XienLamNgang = 0.4, DutBang = 2500;
+
+        /// <summary>Tháp ốp alu ở góc nhà cao hơn mái, dải mái ngang chạy suốt mặt tiền, kính nối dải đứng cạnh tháp với băng ngang trên cao, lam ngang ở mảng tường giữa.</summary>
+        private static MatTien? ThapGoc(Mang g, string truc, Diem2 ra, double raDau, double raCuoi)
+        {
+            // Dải kính đứng sát tháp cho biết tháp ở góc nào (kính tạo ở BoTriKienTruc.KinhThapGoc).
+            int ben = 0; O dai = default;
+            foreach (int b in new[] { g.Phai(ra), -g.Phai(ra) })
+            {
+                var ngoai = g.Kinh.OrderByDescending(q => b > 0 ? q.S1 : -q.S0).ThenBy(q => q.Rong).Take(1).ToList();
+                if (ngoai.Count == 0 || ngoai[0].Rong > 1700) continue;
+                double cho = b > 0 ? g.B - ngoai[0].S1 : ngoai[0].S0 - g.A;
+                if (cho < 900 || cho > 3000 || g.Lo.Any(q => b > 0 ? q.S1 > ngoai[0].S1 + 1 : q.S0 < ngoai[0].S0 - 1)) continue;
+                (ben, dai) = (b, ngoai[0]); break;
+            }
+            if (ben == 0) return null;
+            bool LaDai(O q) => Math.Abs(q.S0 - dai.S0) < 1 && Math.Abs(q.S1 - dai.S1) < 1;
+            // Băng ngang: các hàng kính cùng cao độ với một ô của dải đứng, không kể kính sát nền.
+            var bang = g.Kinh.Where(q => !LaDai(q) && g.Kinh.Any(d => LaDai(d) && Math.Abs(d.Z0 - q.Z0) < 1 && Math.Abs(d.Z1 - q.Z1) < 1)).GroupBy(q => Math.Round(q.Z0)).OrderByDescending(q => q.Key).ToList();
+            if (bang.Count == 0) return null;
+            double zKinh = g.Kinh.Max(q => q.Z1), z0 = Math.Max(zKinh + 150, g.Xe.Select(q => g.DinhMaiHien(q) + 100).DefaultIfEmpty(0).Max()), z1 = z0 + DaiMaiCao;
+            if (z1 > g.DinhThap(g.A, g.B) - 50) return null;
+            double s0 = g.A - raDau, s1 = g.B + raCuoi, thap = ben > 0 ? s1 - dai.S1 - 50 : dai.S0 - s0 - 50; // tới mặt ngoài tường hai bên
+            double zThap = Math.Max(z1 + ThapVuot, (ben > 0 ? g.DinhThap(g.B - thap, g.B) : g.DinhThap(g.A, g.A + thap)) + ThapVuotMai);
+            var mt = new MatTien { Truc = truc, Ra = ra, Mau = MauMatTien.ThapGoc, Ben = ben, RongChan = thap, ZDaiMai = z1, Khung = new O(s0, s1, g.ZSan, zThap) };
+            // Nền kính tối nối các ô: dải đứng, rồi mỗi hàng băng ngang tới sát dải đứng.
+            var dung = new O(dai.S0 - 50, dai.S1 + 50, g.Kinh.Where(LaDai).Min(q => q.Z0) - 50, zKinh + 50);
+            // Băng ngang đứt ở chỗ cửa xe cao che mất ô kính.
+            var ngang = new List<O>();
+            foreach (var h in bang)
+            {
+                double h0 = h.Min(q => q.Z0), h1 = h.Max(q => q.Z1); var o = h.Select(q => (q.S0, q.S1)).Append((S0: dung.S0, S1: dung.S1)).OrderBy(q => q.S0).ToList();
+                double dau = o[0].S0, cuoi = o[0].S1;
+                foreach (var (q0, q1) in o.Skip(1).Append((double.MaxValue, 0)))
+                {
+                    if (q0 - cuoi < DutBang) { cuoi = Math.Max(cuoi, q1); continue; }
+                    // Phần nằm trong dải đứng thì bỏ, dải đứng đã có nền riêng.
+                    double n0 = ben > 0 ? dau - 50 : Math.Max(dung.S1, dau - 50), n1 = ben > 0 ? Math.Min(dung.S0, cuoi + 50) : cuoi + 50;
+                    if (n1 - n0 > 100) ngang.Add(new O(n0, n1, h0 - 50, h1 + 50));
+                    (dau, cuoi) = (q0, q1);
+                }
+            }
+            double bangThap = ngang.Min(q => q.Z0);
+            mt.Nen = ngang[0]; mt.NenThem.AddRange(ngang.Skip(1)); mt.NenThem.Add(dung);
+            mt.DienTichNen = mt.CacNen.Sum(n => TruCua(n, g.Lo));
+            mt.ThemTru(g, ben > 0 ? g.A + 300 : dung.S1, ben > 0 ? dung.S0 : g.B - 300, bangThap - 100);
+
+            // Nắp đố ngang của băng kính chạy liền qua khoảng giữa các ô.
+            foreach (var n in ngang)
+            {
+                var h = g.Kinh.First(q => q.Z0 > n.Z0 && q.Z1 < n.Z1 && q.Cat(n));
+                double zd = HinhDungCoSo.ChiaVachKinh(h.Rong, h.Cao).ZDo;
+                foreach (double z in zd > 0 ? new[] { h.Z0, h.Z0 + zd, h.Z1 } : new[] { h.Z0, h.Z1 })
+                    foreach (var (d0, d1) in Bu(n.S0, n.S1, g.Lo.Concat(mt.Tru).Where(q => q.Z0 < z + 25 && q.Z1 > z - 25).Select(q => (q.S0, q.S1)).ToList()))
+                        if (d1 - d0 > 150) mt.Do.Add(new O(d0, d1, z - 25, z + 25));
+            }
+
+            // Lam ngang ở mảng tường dưới băng kính thấp nhất, từ dải kính đứng chạy vào khoảng 60 % mặt tiền; vướng cửa, mái đón, trụ thì dừng trước đó.
+            double lz1 = bangThap - 250;
+            var tranh = g.Lo.Where(q => !LaDai(q)).Concat(mt.Tru).Concat(g.Xe.Select(q => new O(q.S0 - g.VuotCua(q), q.S1 + g.VuotCua(q), q.Z0, g.DinhMaiHien(q)))).ToList();
+            double goc = ben > 0 ? dung.S0 : dung.S1, dich = ben > 0 ? g.A : g.B;
+            O? vungLam = null;
+            foreach (int so in new[] { 6, 5, 4, 3 })
+            {
+                double lz0 = lz1 - (so - 1) * BuocLamNgang - LamRong; if (lz0 < Math.Max(g.ZXay, 0) + 300) continue;
+                double mep = goc + (dich - goc) * 0.6;
+                foreach (var q in tranh.Where(q => q.Z0 < lz1 + 150 && q.Z1 > lz0 - 150)) if (ben > 0 ? q.S1 > mep && q.S0 < goc : q.S0 < mep && q.S1 > goc) mep = ben > 0 ? q.S1 + 300 : q.S0 - 300;
+                double dai1 = (goc - mep) * ben; if (dai1 < 2500 || vungLam is { } cu && dai1 < cu.Rong * 1.5) continue;
+                vungLam = new O(Math.Min(goc, mep), Math.Max(goc, mep), lz0, lz1);
+            }
+            if (vungLam is { } vl)
+                for (double z = vl.Z0; z < vl.Z1; z += BuocLamNgang)
+                {
+                    double xien = (vl.Z1 - LamRong - z) * XienLamNgang; // đầu lam xiên: thanh trên cùng dài nhất
+                    mt.LamNgang.Add(ben > 0 ? new O(vl.S0 + xien, vl.S1, z, z + LamRong) : new O(vl.S0, vl.S1 - xien, z, z + LamRong));
+                }
+
+            // Logo: trên dải mái ngang phía tháp nếu tường hồi còn chỗ, không thì ở mảng tường giữa phía không có lam.
+            double canhLogo = ben > 0 ? g.B - thap - 600 : g.A + thap + 600;
+            if (mt.ChoLogo(g.Chu, (g.A + g.B) / 2, z1 + 250, (s0, s1) => g.DinhThap(s0, s1) - 350, (g.B - g.A) * 0.5, g.Lo, 200, true, 800)
+                || mt.ChoLogo(g.Chu, canhLogo, z1 + 200, (s0, s1) => g.DinhThap(s0, s1) - 250, (g.B - g.A) * 0.5, g.Lo, 200, true, 800, ben)) return mt;
+            var can = tranh.Concat(mt.LamNgang).Concat(mt.CacNen).ToList();
+            foreach (double tl in new[] { 0.2, 0.3, 0.4, 0.5, 0.15 })
+                if (mt.ChoLogo(g.Chu, dich + (goc - dich) * tl, Math.Max(g.ZXay, 0) + 1200, (_, _) => bangThap - 200, Math.Abs(goc - dich) * 2 * tl - 700, can, 200, true, 500)) return mt;
+            mt.ChoLogo(g.Chu, canhLogo, z1 + 150, (s0, s1) => g.DinhThap(s0, s1) - 200, (g.B - g.A) * 0.5, g.Lo, 200, true, 0, ben);
             return mt;
         }
 

@@ -355,7 +355,7 @@ namespace NhaXuong.Core.QuyTac
         public int VoiTrai { get; init; }
         /// <summary>Khoang rửa tay chung trước hai phòng: chỉ có lavabo.</summary>
         public bool LaKhoangRuaTay => Xi == 0;
-        /// <summary>Hộp kỹ thuật (cấp thoát nước) xây trong phòng, kể cả vách bao, m²; diện tích phòng không tính phần này.</summary>
+        /// <summary>Hộp kỹ thuật (cấp thoát nước) xây trong phòng, hoặc nửa khoảng đệm lõm vào phòng, kể cả vách bao, m²; diện tích phòng không tính phần này.</summary>
         public double DienTichHopKt { get; init; }
     }
 

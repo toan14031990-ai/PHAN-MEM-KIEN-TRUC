@@ -30,8 +30,8 @@ namespace NhaXuong.Core.QuyTac
                 if (nam < 0 || nam > 5000) { _tb.Loi(p + ".soNam", "Số nam mỗi ca phải từ 0 đến 5000."); continue; }
                 if (nu < 0 || nu > 5000) { _tb.Loi(p + ".soNu", "Số nữ mỗi ca phải từ 0 đến 5000."); continue; }
                 if (nam + nu == 0) continue;
-                bool motPhong = ds[i].Mau == MauVeSinh.RuaTayChung && (nam == 0 || nu == 0);
-                if (motPhong) _tb.ThongTin(p + ".mau", "Mẫu rửa tay chung cần có cả nam và nữ. Khu chỉ có một phòng nên vẽ theo mẫu 1.");
+                bool motPhong = CanHaiPhong(ds[i].Mau) && (nam == 0 || nu == 0);
+                if (motPhong) _tb.ThongTin(p + ".mau", LoiCanHaiPhong(ds[i].Mau));
                 viec.Add((i, SoThietBiVeSinh.Tinh(nam, nu) with { Mau = motPhong ? MauVeSinh.TieuVachGiua : ds[i].Mau }));
             }
             // Khu người dùng đã kéo được giữ chỗ trước.

@@ -193,7 +193,7 @@ namespace NhaXuong.SketchUp
                 }
             }
             bool kinh = mt.LaKinh;
-            OpO(mt.Nen, NhoNhan, kinh ? VlKinhOp : VlNhan, kinh ? "Kính ốp mặt tiền" : "Nền tối trong khung cổng");
+            foreach (var n in mt.CacNen) OpO(n, NhoNhan, kinh ? VlKinhOp : VlNhan, kinh ? "Kính ốp mặt tiền" : "Nền tối trong khung cổng");
             if (mt.MepNenCheo is var (duoi, tren))
                 foreach (var w in mat)
                 {
@@ -239,6 +239,11 @@ namespace NhaXuong.SketchUp
             {
                 var kl = _c.Lay($"LAMTIEN|{l.Cao:0.#}", () => { var g = new KhuonSk { Ten = $"Lam nhôm {MatTien.LamRong:0}x{MatTien.LamSau:0} dài {l.Cao:0}" }; g.Khoi.Add(Hop("Lam", VlLam, -MatTien.LamRong / 2, -MatTien.LamSau, 0, MatTien.LamRong / 2, 0, l.Cao)); return g; });
                 _c.Dat(kl, NhanOp, "Lam nhôm", P((l.S0 + l.S1) / 2, mTam + NhoNhan, l.Z0), phai, -ra);
+            }
+            foreach (var l in mt.LamNgang)
+            {
+                var kl = _c.Lay($"LAMNGANG|{l.Rong:0.#}", () => { var g = new KhuonSk { Ten = $"Lam nhôm ngang {MatTien.LamRong:0}x{MatTien.LamSau:0} dài {l.Rong:0}" }; g.Khoi.Add(Hop("Lam", VlNapDo, -l.Rong / 2, -MatTien.LamSau, 0, l.Rong / 2, 0, MatTien.LamRong)); return g; });
+                _c.Dat(kl, NhanOp, "Lam ngang", P((l.S0 + l.S1) / 2, mTam, l.Z0), phai, -ra);
             }
             if (mt is not { Logo: { } lg, HinhLogo: { } chu }) return;
             var klg = new KhuonSk { Ten = TenLogo, MoTa = MoTaLogo };
