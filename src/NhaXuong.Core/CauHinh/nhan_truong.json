@@ -478,6 +478,10 @@
   },
   "kienTruc.veSinhTheoNguoi": { "nhan": "KHU VỆ SINH THEO SỐ NGƯỜI", "donVi": "", "goiY": "Phần mềm tự tính số thiết bị, cỡ phòng, đặt gần cầu thang, tầng nào cũng có. Để trống cả hai số thì không vẽ" },
   "kienTruc.veSinhTheoNguoi.soNam": { "nhan": "Số nam mỗi ca (một tầng)", "donVi": "người", "goiY": "Số nam đông nhất trong một ca, tính cho một tầng. Số thiết bị theo Thông tư 58/2026/TT-BYT" },
+  "kienTruc.veSinhTheoNguoi.them": { "nhan": "KHU VỆ SINH THÊM", "donVi": "", "goiY": "Các khu đặt thêm ngoài khu phần mềm tự chia theo số người ở trên. Mỗi khu có số người và mẫu riêng, tầng nào cũng có, kéo được trên mặt bằng" },
+  "kienTruc.veSinhTheoNguoi.them[].soNam": { "nhan": "Số nam dùng khu này", "donVi": "người", "goiY": "Số nam mỗi ca trên một tầng dùng riêng khu này, để tính số thiết bị của khu. Trống hoặc 0 = không có phòng nam" },
+  "kienTruc.veSinhTheoNguoi.them[].soNu": { "nhan": "Số nữ dùng khu này", "donVi": "người", "goiY": "Số nữ mỗi ca trên một tầng dùng riêng khu này, để tính số thiết bị của khu. Trống hoặc 0 = không có phòng nữ" },
+  "kienTruc.veSinhTheoNguoi.them[].mau": { "nhan": "Mẫu bố trí", "donVi": "", "goiY": "Mẫu riêng của khu này, chọn như khu tự chia" },
   "kienTruc.veSinhTheoNguoi.soNu": { "nhan": "Số nữ mỗi ca (một tầng)", "donVi": "người", "goiY": "Số nữ đông nhất trong một ca, tính cho một tầng. Số thiết bị theo Thông tư 58/2026/TT-BYT" },
   "kienTruc.veSinhTheoNguoi.mau": { "nhan": "Mẫu bố trí", "donVi": "", "goiY": "Mẫu nào cũng đủ số thiết bị như nhau.\nMẫu 1: lavabo cạnh cửa, tiểu nam áp vách chung với WC nữ.\nMẫu 2: khoang rửa tay chung ở ngoài, hai phòng ở trong (khu sâu hơn khoảng 2 m).\nMẫu 3: tiểu nam sau vách che dài, đứng ngoài không nhìn thấy.\nMẫu 4: xí và tiểu nam một dãy áp tường ngoài, có hộp kỹ thuật; khu nông nhưng dài" },
   "kienTruc.tran": { "nhan": "TRẦN VÀ ĐÈN", "donVi": "", "goiY": "Chọn loại trần, phần mềm tự chia tấm và đặt đèn theo độ rọi từng phòng" },
@@ -2647,6 +2651,7 @@
   "kienTruc.doiCuaDi",
   "kienTruc.kieuCua",
   "kienTruc.doiBuongThang",
+  "kienTruc.veSinhTheoNguoi.them[].cho",
   "kienTruc.veSinhTheoNguoi.doi",
   "kienTruc.matCat",
   "kienTruc.trichChiTiet"

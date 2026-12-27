@@ -161,6 +161,18 @@ namespace NhaXuong.Core.MoHinh
         public MauVeSinh Mau { get; set; } = MauVeSinh.TieuVachGiua;
         /// <summary>Các khu người dùng đã kéo sang chỗ khác; khu không có ở đây do phần mềm chọn chỗ.</summary>
         public List<DoiVeSinhKhaiBao> Doi { get; set; } = new();
+        /// <summary>Các khu người dùng thêm ngoài khu tự chia theo số người ở trên.</summary>
+        public List<KhuVeSinhThemKhaiBao> Them { get; set; } = new();
+    }
+
+    /// <summary>Một khu vệ sinh thêm: số người dùng riêng khu này trên một tầng và mẫu bố trí riêng; tầng nào cũng có.</summary>
+    public sealed class KhuVeSinhThemKhaiBao
+    {
+        public int? SoNam { get; set; }
+        public int? SoNu { get; set; }
+        public MauVeSinh Mau { get; set; } = MauVeSinh.TieuVachGiua;
+        /// <summary>Chỗ người dùng đã kéo tới; null = phần mềm chọn chỗ.</summary>
+        public DoiVeSinhKhaiBao? Cho { get; set; }
     }
 
     /// <summary>Cách bố trí khu vệ sinh theo số người; mẫu nào cũng đủ số thiết bị như nhau.</summary>

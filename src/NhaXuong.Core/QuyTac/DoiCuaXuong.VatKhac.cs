@@ -168,6 +168,13 @@ namespace NhaXuong.Core.QuyTac
                 {
                     var o = cho.O!; ten = $"khu vệ sinh WC{k.Thu}"; choMoi = o.Ten;
                     if (o.Truc == k.Truc && Math.Abs(cho.S - k.X0) < 1) return new KetQuaDoiCua(true, "");
+                    if (k.Them is int them)
+                    {
+                        var khai = kt.VeSinhTheoNguoi.Them[them]; var choCu = khai.Cho;
+                        khai.Cho = new DoiVeSinhKhaiBao { Thu = k.Thu, SangTruc = o.Truc, SangTuTruc = o.TuTruc, Cach = Math.Round(cho.S - o.A) };
+                        traLai = () => khai.Cho = choCu;
+                        break;
+                    }
                     var vs = kt.VeSinhTheoNguoi; var cu = vs.Doi;
                     vs.Doi = cu.Where(d => d.Thu != k.Thu).Append(new DoiVeSinhKhaiBao { Thu = k.Thu, SangTruc = o.Truc, SangTuTruc = o.TuTruc, Cach = Math.Round(cho.S - o.A) }).ToList();
                     traLai = () => vs.Doi = cu;

@@ -202,7 +202,7 @@ namespace NhaXuong.Core.GiaoDien
             var v = m.CongTrinh.KienTruc?.VeSinhTheoNguoi;
             int nam = v?.SoNam ?? 0, nu = v?.SoNu ?? 0;
             if (nam + nu <= 0) return "";
-            int khu = m.KienTruc.KhuVeSinh.Count;
+            int khu = m.KienTruc.KhuVeSinh.Count(k => k.Them == null);
             return khu == 0 ? "→ chưa tìm được chỗ đặt, xem cảnh báo ở bảng dưới"
                 : $"→ {(m.KienTruc.SoTangXuong > 1 ? "mỗi tầng" : "cả nhà")}: {SoThietBiVeSinh.Tinh(nam, nu).KhiChia(khu).MoTa}{(khu > 1 ? $" ({khu} khu)" : "")}";
         }
