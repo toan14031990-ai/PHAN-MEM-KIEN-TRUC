@@ -144,6 +144,12 @@ Khu sản xuất: kho 300 (tiêu chuẩn 100), lắp ráp thô 200, trung bình 
 Mẫu đèn 80 đến 200 W chọn theo chiều cao treo. Buồng thang: đèn dưới bản chiếu nghỉ, chiếu tới phía trên, chỗ trên cùng gắn tường. Chưa có đèn sự cố, đèn thoát nạn, đèn ngoài nhà, dây và tủ điện.
 Dữ liệu dùng chung cho mặt bằng, bảng thống kê, mặt cắt, SketchUp, IFC, Revit, khối lượng, dự toán, tiến độ (`MoHinhKienTruc.Tran`, `KhuDen`, `CacDen()`).
 
+### Xuất ETABS, Revit từ hộp thoại
+
+- **Xuất ETABS…** ghi `<ten>_ETABS.e2k` (khung không gian). Trong ETABS: File > Import > ETABS .e2k Text File.
+- **Xuất Revit…** ghi `<ten>_REVIT.json` và `<ten>_REVIT.ifc`. Revit 2026 có add-in: tab NT-FACTORY > Dựng mô hình, tệp vừa xuất được chọn sẵn. Bản Revit khác: File > Open > IFC.
+- Cả hai mang tiết diện đã tính, cùng nguồn với bản vẽ kết cấu và thuyết minh (`XuatMoHinhTinh`).
+
 ### Xuất mô hình cho SketchUp
 
 ```bash
