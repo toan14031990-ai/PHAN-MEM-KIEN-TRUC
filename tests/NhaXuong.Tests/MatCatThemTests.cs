@@ -170,6 +170,33 @@ namespace NhaXuong.Tests
         [Fact]
         public void CatBatKyChoNao_Nha50x90BaTang_HinhSach() => SoatMoiChoCat(KeoCuaThangTests.Nha50x90());
 
+        /// <summary>Nền bị cắt theo bản vẽ mẫu: bản bê tông liền ra mép ngoài tường, dưới là đá dăm, cát, đất đúng chiều dày khai báo; tường xây đứng trên bản.</summary>
+        [Fact]
+        public void MatCat_NenToDuLop()
+        {
+            var m = Dung(Mau("mau1_thep_1nhip_24x72.json"));
+            var to = new MatCat(m, ChuanBanVe.MacDinh(), new TuyChonMatBang { Ngay = "01/01/2027", KhoGiay = "A3" }, 1).Tao();
+            var h = to.ThucThe.OfType<ToMau>().Where(t => t.Lop == "KT-MC-HATCH").Select(t => (t.Mau, H: Hop.BaoQuanh(t.Bien))).ToList();
+            bool Co(MauToMau mau, double duoi, double tren, double rong) => h.Any(t => t.Mau == mau && Math.Abs(t.H.YMin - duoi) < 1 && Math.Abs(t.H.YMax - tren) < 1 && t.H.Rong > rong);
+            Assert.True(Co(MauToMau.BeTong, -200, 0, 24399));
+            Assert.True(Co(MauToMau.BeTongLot, -350, -200, 20000));
+            Assert.True(Co(MauToMau.Cat, -650, -350, 20000));
+            Assert.True(Co(MauToMau.Dat, -1000, -650, 20000));
+            Assert.Contains(h, t => t.Mau == MauToMau.GachCheo && Math.Abs(t.H.YMin) < 1 && Math.Abs(t.H.YMax - 1100) < 1);
+        }
+
+        [Theory]
+        [InlineData("Bê tông lót đá 4x6 dày 100", VatLieuNen.Lot, 100)]
+        [InlineData("Bê tông nền B20 dày 250, thép D10a200", VatLieuNen.BeTong, 250)]
+        [InlineData("Cát đắp đầm chặt K95 từng lớp 200", VatLieuNen.Cat, 300)]
+        [InlineData("Lớp nilon chống mất nước", VatLieuNen.Khac, 0)]
+        [InlineData("Đất tự nhiên dọn sạch, đầm chặt", VatLieuNen.Dat, 0)]
+        public void DocLopNen(string moTa, VatLieuNen vl, double day)
+        {
+            var l = LopNen.Doc(moTa);
+            Assert.Equal(vl, l.VatLieu); Assert.Equal(day, l.Day);
+        }
+
         private static void SoatMoiChoCat(CongTrinh ct)
         {
             var m = Dung(ct); var c = ChuanBanVe.MacDinh(); var loi = new List<string>();

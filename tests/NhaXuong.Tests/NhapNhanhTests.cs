@@ -44,6 +44,61 @@ namespace NhaXuong.Tests
             Assert.Equal(a.SoTangVanPhong, b.SoTangVanPhong);
         }
 
+        [Theory]
+        [InlineData("xưởng 18x48m 2 tầng cầu trục 5 tấn", 2, null)]
+        [InlineData("xưởng 2 tầng 18x48m", 2, null)]
+        [InlineData("nhà xưởng khung thép 24x72, cao 2 tầng, tầng cao 5m", 2, null)]
+        [InlineData("kho 24x60 hai tầng", 2, null)]
+        [InlineData("xưởng 24x60m không văn phòng, 3 tầng", 3, 0)]
+        [InlineData("xưởng 24x60m 3 tầng văn phòng 2 tầng", 3, 2)]
+        [InlineData("xưởng 24x60m văn phòng 2 tầng", null, 2)]
+        [InlineData("xưởng 24x60m 3 tầng văn phòng", null, 3)]
+        [InlineData("xưởng 24x60m văn phòng đầu hồi, 3 tầng", null, 3)]
+        public void MoTa_SoTang_XuongHayVanPhong(string moTa, int? xuong, int? vanPhong)
+        {
+            var kq = DocMoTa.Doc(moTa);
+            Assert.Equal(xuong, kq.ThongSo.SoTangXuong);
+            Assert.Equal(vanPhong, kq.ThongSo.SoTangVanPhong);
+            Assert.Null(kq.ThongSo.CaoDoDinhCot);
+            Assert.Empty(kq.ChuaHieu);
+        }
+
+        /// <summary>Xưởng nhiều tầng không nhập đỉnh cột: tự chọn đủ cao cho tầng trên cùng và cầu trục; đã nhập thì giữ nguyên.</summary>
+        [Theory]
+        [InlineData("xưởng 18x48m 2 tầng")]
+        [InlineData("xưởng 18x48m 2 tầng cầu trục 5 tấn")]
+        [InlineData("xưởng 24x60m 3 tầng cầu trục 10T")]
+        [InlineData("xưởng 36x60m 2 tầng cầu trục 50T")]
+        [InlineData("kho 30x60m 2 tầng cầu trục 10T khung BTCT, tầng cao 5m")]
+        public void MoTa_NhieuTang_TuChonDinhCot_DungDuoc(string moTa)
+        {
+            var kq = DungTuThongSo.Dung(DocMoTa.Doc(moTa).ThongSo);
+            var dung = DungMoHinh.Dung(kq.CongTrinh);
+            Assert.True(dung.ThanhCong, string.Join("\n", dung.ThongBao));
+            Assert.Contains("caoDoDinhCot", kq.OMacDinh);
+            Assert.Equal(kq.CongTrinh.KhoiNha.CaoDoDinhCot, kq.ThongSo.CaoDoDinhCot);
+        }
+
+        [Fact]
+        public void MoTa_NhieuTang_DaNhapDinhCot_GiuNguyen()
+        {
+            var kq = DungTuThongSo.Dung(DocMoTa.Doc("xưởng 18x48m 2 tầng cao 8m cầu trục 5 tấn").ThongSo);
+            Assert.Equal(8000, kq.CongTrinh.KhoiNha.CaoDoDinhCot);
+            Assert.True(kq.CongTrinh.CauTruc[0].CaoDoDinhRay < 8000);
+            Assert.False(DungMoHinh.Dung(kq.CongTrinh).ThanhCong);
+        }
+
+        /// <summary>Đổi số tầng của mẫu mà không nhập đỉnh cột: không giữ đỉnh cột của nhà một tầng.</summary>
+        [Fact]
+        public void Mau_DoiSoTang_TuChonLaiDinhCot()
+        {
+            var mau = ThuVienMau.MacDinh().Tim("T24-8-9-10T")!.ThongSo;
+            Assert.Equal(mau.CaoDoDinhCot, mau.GhepVoi(DocMoTa.Doc("xưởng 1 tầng").ThongSo).CaoDoDinhCot);
+            Assert.Equal(11000, mau.GhepVoi(DocMoTa.Doc("xưởng 2 tầng cao 11m").ThongSo).CaoDoDinhCot);
+            var kq = DungTuThongSo.Dung(mau.GhepVoi(DocMoTa.Doc("2 tầng").ThongSo));
+            Assert.True(DungMoHinh.Dung(kq.CongTrinh).ThanhCong);
+        }
+
         [Fact]
         public void MoTa_KichThuoc3So_CuaTroi_CauTrucMoiNhip()
         {
@@ -204,7 +259,7 @@ namespace NhaXuong.Tests
                 // Đỉnh ray đã tự chọn đạt khe hở cầu trục; văn phòng không cao quá đỉnh cột; giằng đủ.
                 Assert.DoesNotContain(dung.ThongBao, t => t.MucDo == MucDo.CanhBao && (t.DuongDan.StartsWith("cauTruc[") || t.DuongDan.StartsWith("khoiVanPhong") || t.DuongDan == "ketCau.khoangGiang"));
                 Assert.Equal(m.ThongSo.SucNangCauTruc > 0, kq.CongTrinh.CauTruc.Count > 0);
-                Assert.Equal(m.ThongSo.SoTangVanPhong > 0, kq.CongTrinh.KhoiVanPhong != null);
+                Assert.Equal(m.ThongSo.SoTangVanPhong > 0, kq.CongTrinh.KhoiVanPhong != null || kq.CongTrinh.KienTruc!.VanPhongTang != null);
             }
         }
 

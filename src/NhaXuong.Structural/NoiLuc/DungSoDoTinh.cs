@@ -209,7 +209,9 @@ namespace NhaXuong.Structural.NoiLuc
                         break;
                     case "CuaTroiDung":
                     case "MaiCuaTroi":
-                        var dt = _ch.TietDien.DoCuaTroi;
+                        var ng = _l.M.KetCau.NocGio.FirstOrDefault();
+                        if (ng != null) { p.TietDien = TietDienI(ng.Khung.H, ng.Khung.B, ng.Khung.NguonGoc); break; }
+                        var dt = _l.Mai.CuaTroi.Any(c => c.Loai == LoaiThongGioMai.NocGio) ? _ch.TietDien.TruNocGio : _ch.TietDien.DoCuaTroi;
                         p.TietDien = TietDienI(dt.H, dt.B, dt.Nguon);
                         break;
                     case "DamSan":
@@ -246,13 +248,17 @@ namespace NhaXuong.Structural.NoiLuc
                     // cắt nhau trong thân
                     if (i < j && GiaoNhau(a, b, out double ta, out double tb)) { a.Diem.Add(ta); b.Diem.Add(tb); }
                 }
+            var diemTai = new List<(PhanTuTinh P, double T)>();
             foreach (var t in kn.K.Tai)
             {
                 var p = kq.Tim(t.PhanTu);
                 if (p == null) continue;
-                p.Diem.Add(ThamSo(p, t.A));
-                if (t.Kieu == KieuTai.PhanBo) p.Diem.Add(ThamSo(p, t.B));
+                diemTai.Add((p, ThamSo(p, t.A)));
+                if (t.Kieu == KieuTai.PhanBo) diemTai.Add((p, ThamSo(p, t.B)));
             }
+            var diemKhac = kq.PhanTu.ToDictionary(p => p, p => p.Diem.Count);
+            foreach (var (p, t) in diemTai) p.Diem.Add(t);
+            var soTai = kq.PhanTu.ToDictionary(p => p, p => p.Diem.Count - diemKhac[p]);
             if (kk != null) DiemChiaKetCau(kq, kk);
             bool coNach = kk == null && _l.LaThep && _ch.TietDien.DungNach && kc.NachH > kc.KeoH && kc.NachDai > 0 && !LaKhop(keoCot);
             var cotY = kq.PhanTu.Where(p => p.Loai == "Cot").Select(p => (p.Y0, p.Z1, Bien: kn.Cot.FirstOrDefault(c => c.Ma == p.Ma)?.BienTrai == true || kn.Cot.FirstOrDefault(c => c.Ma == p.Ma)?.BienPhai == true)).ToList();
@@ -277,6 +283,8 @@ namespace NhaXuong.Structural.NoiLuc
                 }
                 sd.GiaThiet.Add($"Nách khung: dài {So(kc.NachDai, "0")} mm (theo phương ngang, tính từ tim cột), h nách {So(kc.NachH, "0")} → đoạn nách dùng h tương đương {So((kc.NachH + kc.KeoH) / 2, "0")} mm. {_ch.TietDien.NguonNach}");
             }
+
+            foreach (var p in kq.PhanTu) GopDiemTai(p, diemKhac[p], soTai[p]);
 
             // 5. Nút và thanh
             var nutTheoToaDo = new List<(double Y, double Z, int So)>();
@@ -363,7 +371,7 @@ namespace NhaXuong.Structural.NoiLuc
                     }
                 }
             if (kq.PhanTu.Any(p => p.Loai == "DamSanXuong"))
-                sd.GiaThiet.Add($"Xưởng nhiều tầng: dầm sàn chính {_l.M.KetCau.DamChinhSan.Ten} tại tim dầm mỗi tầng, {(_l.M.KetCau.DamSanCung ? "liên kết cứng với cột (khung nhiều tầng chịu tải ngang)" : "gác khớp lên cột")}; tải sàn truyền qua dầm phụ quy về phân bố đều trên dầm chính (bề rộng nhận tải = bước khung).");
+                sd.GiaThiet.Add($"{_l.M.CongTrinh.ChuTheoNha("Xưởng nhiều tầng")}: dầm sàn chính {_l.M.KetCau.DamChinhSan.Ten} tại tim dầm mỗi tầng, {(_l.M.KetCau.DamSanCung ? "liên kết cứng với cột (khung nhiều tầng chịu tải ngang)" : "gác khớp lên cột")}; tải sàn truyền qua dầm phụ quy về phân bố đều trên dầm chính (bề rộng nhận tải = bước khung).");
 
             // 6. Gối tựa và khớp
             double zNen = kk != null ? Math.Max(0, Kc!.ZMatMong / 1000) : 0;
@@ -392,11 +400,12 @@ namespace NhaXuong.Structural.NoiLuc
                 if (LaKhop(lk.ChanDoCuaTroi) && p.Thanh.Count > 0) sd.Thanh[p.Thanh.First()].KhopDau = true;
             sd.GiaThiet.Add($"Liên kết ({KhoaLienKet}): chân cột khung {(LaKhop(chanCot) ? "khớp" : "ngàm")}{(CoCauTruc ? " (nhà có cầu trục)" : "")}, kèo – cột biên {(LaKhop(keoCot) ? "khớp" : "cứng")}, đỉnh cột giữa {(LaKhop(dinhGiua) ? "khớp" : "cứng")}, chân đố cửa trời {(LaKhop(lk.ChanDoCuaTroi) ? "khớp" : "cứng")}. {lk.Nguon}");
             if (_kb.ChanCot != null || _kb.KeoCot != null || _kb.DinhCotGiua != null || _kb.DamSanCotKhung != null) sd.GiaThiet.Add("Có liên kết người dùng khai báo trong mục \"noiLuc\" của tệp mô hình.");
-            if (kk == null) sd.GiaThiet.Add("Cột tính từ ±0.000 (mặt móng lấy tại cốt nền, như bảng tải mốc 4); kèo theo đường mặt trên kèo; vai cột và tim ray không tạo nút lệch tâm – độ lệch tâm đã quy thành mô men tập trung trong bảng tải.");
+            if (kk == null) sd.GiaThiet.Add("Cột tính từ ±0.000 (mặt móng lấy tại cốt nền, như bảng tải trọng); kèo theo đường mặt trên kèo; vai cột và tim ray không tạo nút lệch tâm – độ lệch tâm đã quy thành mô men tập trung trong bảng tải.");
 
             // 7. Tải các trường hợp
             foreach (var th in _l.Kq.TruongHop) sd.LayTruongHop(th.Ma).Ten = th.Ten;
             foreach (var t in kn.K.Tai) DatTai(kq, t);
+            if (kk != null) DoiTimCotVat(kq, kk);
 
             // 8. Tổ hợp
             foreach (var th in _l.Kq.ToHop)
@@ -433,6 +442,27 @@ namespace NhaXuong.Structural.NoiLuc
         {
             double t = (s - p.S0Goc) / (p.S1Goc - p.S0Goc);
             return Math.Max(0, Math.Min(1, t));
+        }
+
+        /// <summary>Khoảng cách (m) dưới đó điểm đặt tải được dời vào điểm chia sẵn có của thanh.</summary>
+        private const double KhoangGopTai = 0.02;
+
+        /// <summary>Bỏ điểm đặt tải nằm sát nút hình học (đỉnh cột, chân đố nóc gió, mối nối kèo) hoặc sát điểm đặt tải khác:
+        /// thanh dài vài mm có độ cứng EI/L³ quá lớn, làm ma trận độ cứng suy biến dù khung vẫn bất biến hình.
+        /// <paramref name="dau"/>, <paramref name="so"/>: vị trí và số điểm đặt tải trong danh sách điểm chia.</summary>
+        private static void GopDiemTai(PhanTuTinh p, int dau, int so)
+        {
+            var tai = p.Diem.GetRange(dau, so);
+            p.Diem.RemoveRange(dau, so);
+            foreach (double t in tai)
+                if (!p.Diem.Any(d => Math.Abs(d - t) * p.ChieuDai < KhoangGopTai)) p.Diem.Add(t);
+        }
+
+        /// <summary>Điểm chia của thanh mà điểm đặt tải đã được dời vào.</summary>
+        private static double DiemGan(PhanTuTinh p, double t)
+        {
+            double d = p.Diem.OrderBy(x => Math.Abs(x - t)).First();
+            return Math.Abs(d - t) * p.ChieuDai <= KhoangGopTai + 1e-6 ? d : t;
         }
 
         private void DatTai(SoDoKhung kq, TaiPhanTu t)
@@ -473,10 +503,22 @@ namespace NhaXuong.Structural.NoiLuc
                 if (ta > tb) { (ta, tb) = (tb, ta); }
                 if (tb - ta < 1e-9) return;
                 double qa = t.A <= t.B ? t.Q1 : t.Q2, qb = t.A <= t.B ? t.Q2 : t.Q1;
+                double daiGoc = tb - ta, giua = (ta + tb) / 2;
+                ta = DiemGan(p, ta); tb = DiemGan(p, tb);
                 // đổi cường độ theo đơn vị s (hoặc chiều dài thật với pháp tuyến) sang kN/m chiều dài thanh tính toán
                 double heSo = t.Huong == HuongTai.PhapTuyen ? p.ChieuDaiGoc / l : Math.Abs(p.S1Goc - p.S0Goc) / l;
                 if (p.DaoChieu) { /* ThamSo đã đo theo hướng mới vì S0Goc/S1Goc lấy sau khi đảo */ }
                 var (uy, uz) = HuongDonVi();
+                if (tb - ta < 1e-9)
+                {
+                    // Dải tải ngắn hơn khoảng gộp: quy về một nút, giữ nguyên tổng tải
+                    var (yg, zg) = p.Tai(giua);
+                    double tong = (qa + qb) / 2 * heSo * daiGoc * l;
+                    int nutGan = sd.Nut.OrderBy(n => (n.Y - yg) * (n.Y - yg) + (n.Z - zg) * (n.Z - zg)).First().So;
+                    th.Nut.Add(new TaiNut(nutGan, uy * tong, uz * tong, 0, t.DienGiai));
+                    return;
+                }
+                heSo *= daiGoc / (tb - ta); // dời đầu dải tải vài mm: giữ nguyên tổng tải
                 foreach (var so in p.Thanh)
                 {
                     var tt = sd.Thanh[so];

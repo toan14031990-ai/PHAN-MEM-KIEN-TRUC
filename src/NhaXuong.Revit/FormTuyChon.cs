@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Drawing;
 using System.Windows.Forms;
 using NhaXuong.Revit.KeHoach;
+using NhaXuong.Core;
 
 namespace NhaXuong.Revit
 {
@@ -16,7 +17,7 @@ namespace NhaXuong.Revit
 
         public FormTuyChon(string tenTep, bool laKeHoach)
         {
-            Text = "NhaXuong – dựng mô hình Revit";
+            Text = TenPhanMem.Ten + " – dựng mô hình Revit – " + TenPhanMem.LienHe;
             FormBorderStyle = FormBorderStyle.FixedDialog;
             StartPosition = FormStartPosition.CenterScreen;
             MaximizeBox = MinimizeBox = false;
@@ -33,10 +34,16 @@ namespace NhaXuong.Revit
                 Them(kt, "Tường (phần xây + tấm bao che)", t.Tuong, v => t.Tuong = v);
                 Them(kt, "Cửa đi, cửa sổ, louver (trên tường)", t.Cua, v => t.Cua = v);
                 Them(kt, "Nền, sàn văn phòng", t.San, v => t.San = v);
-                Them(kt, "Mái tôn", t.Mai, v => t.Mai = v);
+                Them(kt, "Mái tôn (cả mái nóc gió)", t.Mai, v => t.Mai = v);
+                Them(kt, "Cầu thang (Stairs)", t.CauThang, v => t.CauThang = v);
+                Them(kt, "Lan can thang, lan can mép sàn", t.LanCan, v => t.LanCan = v);
+                Them(kt, "Trần, đèn", t.Tran, v => t.Tran = v);
+                Them(kt, "Thiết bị vệ sinh, vách compact, cửa buồng WC", t.VeSinh, v => t.VeSinh = v);
+                Them(kt, "Phòng (Room: tên, số phòng)", t.Phong, v => t.Phong = v);
+                Them(kt, "Mặt tiền và màu như SketchUp (khung viền, lam, logo, tường hai màu, mái sáng)", t.MatTien, v => t.MatTien = v);
                 var kc = Nhom(bang, "Kết cấu");
                 Them(kc, "Cột", t.Cot, v => t.Cot = v);
-                Them(kc, "Kèo / dầm mái", t.Keo, v => t.Keo = v);
+                Them(kc, "Kèo / dầm mái, khung nóc gió", t.Keo, v => t.Keo = v);
                 Them(kc, "Dầm cầu trục", t.DamCauTruc, v => t.DamCauTruc = v);
                 Them(kc, "Xà gồ mái", t.XaGoMai, v => t.XaGoMai = v);
                 Them(kc, "Xà gồ tường", t.XaGoTuong, v => t.XaGoTuong = v);
@@ -48,7 +55,9 @@ namespace NhaXuong.Revit
                 Them(kc, "Cổ móng", t.CoMong, v => t.CoMong = v);
                 Them(kc, "Cọc", t.Coc, v => t.Coc = v);
                 Them(kc, "Giằng móng", t.GiangMong, v => t.GiangMong = v);
-                Them(kc, "Dầm văn phòng", t.DamVanPhong, v => t.DamVanPhong = v);
+                Them(kc, "Dầm văn phòng, dầm sàn tầng", t.DamVanPhong, v => t.DamVanPhong = v);
+                var tt = Nhom(bang, "Thuộc tính");
+                Them(tt, "Ghi thuộc tính mô hình thành tham số NX_… (mã, tên, ký hiệu, tầng, vật liệu, tiết diện, liên kết…)", t.ThuocTinh, v => t.ThuocTinh = v);
             }
             _xoaCu = new CheckBox { Text = "Xoá phần tử NX đã dựng trước đó (dựng lại từ đầu)", Checked = true, AutoSize = true, Margin = new Padding(3, 10, 3, 3) };
             bang.Controls.Add(_xoaCu);

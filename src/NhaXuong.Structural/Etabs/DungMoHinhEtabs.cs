@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Globalization;
 using System.Linq;
@@ -189,9 +189,13 @@ namespace NhaXuong.Structural.Etabs
                 var sd = kh.Sd.SoDo;
                 double z = h.Z / 1000;
                 var dung = sd.Thanh.Where(t => t.Loai is "Cot" or "CotHoi" or "CotVanPhong")
-                    .Where(t => Math.Abs(sd.Nut[t.NutDau].Y - sd.Nut[t.NutCuoi].Y) < 1e-6)
                     .Where(t => z >= Math.Min(sd.Nut[t.NutDau].Z, sd.Nut[t.NutCuoi].Z) - 1e-6 && z <= Math.Max(sd.Nut[t.NutDau].Z, sd.Nut[t.NutCuoi].Z) + 1e-6)
-                    .Select(t => sd.Nut[t.NutDau].Y).Distinct().OrderBy(y => y).ToList();
+                    .Select(t =>
+                    {
+                        // Cột vát có tim nghiêng: lấy vị trí tim tại cao độ xà gồ
+                        var a = sd.Nut[t.NutDau]; var b = sd.Nut[t.NutCuoi];
+                        return Math.Abs(b.Y - a.Y) < 1e-6 ? a.Y : Math.Round(a.Y + (b.Y - a.Y) * (z - a.Z) / (b.Z - a.Z), 6);
+                    }).Distinct().OrderBy(y => y).ToList();
                 dung = dung.Where(y => y >= h.S0 / 1000 - 0.6 && y <= h.S1 / 1000 + 0.6).ToList();
                 for (int i = 0; i + 1 < dung.Count; i++)
                     if (dung[i + 1] - dung[i] > 0.5)
@@ -415,12 +419,30 @@ namespace NhaXuong.Structural.Etabs
             int a = NutCua(p.A), b = NutCua(p.B);
             if (a == b) return;
             string td = TietDien(p.Td, p.Td.E * 1000, $"mô hình kết cấu: {p.Nhom}");
+            // ETABS không cho hai thanh chung cả hai nút (FrameObj.AddByPoint trả lỗi; chạy thử 14/12/2026: xà gồ biên và thanh chống ống
+            // cùng gắn vào hai nút đỉnh cột). Cấu kiện dọc nhà khớp hai đầu, không mang tải → giữ một thanh: thanh khung giữ nguyên,
+            // hai cấu kiện dọc nhà thì giữ tiết diện diện tích lớn hơn.
+            var trung = _m.Thanh.FirstOrDefault(t => (t.NutI == a && t.NutJ == b) || (t.NutI == b && t.NutJ == a));
+            if (trung != null)
+            {
+                string bo = $"{p.Nhom} {p.MaKc} ({td})";
+                if (_phuNhom.Contains(trung.Nhom) && DienTich(td) > DienTich(trung.TietDien))
+                {
+                    bo = $"{trung.Nhom} {trung.MaKc} ({trung.TietDien})";
+                    trung.TietDien = td; trung.Nhom = p.Nhom; trung.MaKc = p.MaKc; trung.Goc = p.XoayTrucManh ? 90 : 0;
+                }
+                _m.CanhBao.Add($"Thanh {bo} trùng hai nút với thanh khác – ETABS không nhận hai thanh chung hai nút, bỏ thanh này (giữ thanh diện tích lớn hơn).");
+                return;
+            }
             _m.Thanh.Add(new ThanhE
             {
                 Id = _m.Thanh.Count, NutI = a, NutJ = b, TietDien = td, Nhom = p.Nhom, MaKc = p.MaKc, Goc = p.XoayTrucManh ? 90 : 0,
                 M2I = true, M3I = true, M2J = true, M3J = true, TI = true,
             });
         }
+
+        private static readonly HashSet<string> _phuNhom = new() { "DamCauTruc", "XaGoMai", "XaGoTuong", "ThanhChong", "GiangMai", "GiangCot", "DamDocVanPhong" };
+        private double DienTich(string ten) => _m.TietDien.FirstOrDefault(t => t.Ten == ten)?.A ?? 0;
 
         // ─────────────────────────────────────────── tải, tổ hợp ───────────────────────────────────────────
 
@@ -466,8 +488,8 @@ namespace NhaXuong.Structural.Etabs
         {
             var g = _m.GiaThiet;
             g.Insert(0, "Khung ngang lấy đúng sơ đồ tính của bộ giải mốc 6 (dựng từ mô hình kết cấu Core): nút trên tim cấu kiện, nách vát chia đoạn lăng trụ (h tại giữa đoạn), tiết diện đã chọn ở mốc 7, khớp, gối; X của khung = hoành độ tim cột khung.");
-            g.Insert(1, "Tải trong mỗi trường hợp là giá trị TIÊU CHUẨN, hệ số γf × ψ nằm trong hệ số tổ hợp (TCVN 2737:2023) – như bảng tải mốc 4. Tải phân bố tính trên chiều dài thật của thanh, theo phương tổng thể (đứng: GRAV, ngang: Y).");
-            g.Insert(2, "Trọng lượng bản thân cấu kiện ĐÃ có trong tĩnh tải TT1… (bảng tải mốc 4), nên mọi load pattern khai SELFWEIGHT 0 – không bật lại trong ETABS kẻo tính hai lần.");
+            g.Insert(1, "Tải trong mỗi trường hợp là giá trị TIÊU CHUẨN, hệ số γf × ψ nằm trong hệ số tổ hợp (TCVN 2737:2023) – như bảng tải trọng. Tải phân bố tính trên chiều dài thật của thanh, theo phương tổng thể (đứng: GRAV, ngang: Y).");
+            g.Insert(2, "Trọng lượng bản thân cấu kiện ĐÃ có trong tĩnh tải TT1… (bảng tải trọng), nên mọi load pattern khai SELFWEIGHT 0 – không bật lại trong ETABS kẻo tính hai lần.");
             g.Insert(3, "Đơn vị: kN, m, °C. Trục tổng thể: X dọc nhà (trục 1 → n), Y ngang nhà (trục A → …), Z hướng lên, gốc tại giao trục 1-A, cao độ ±0.000. Cột khung xoay trục địa phương 90° để M3 là mô men trong mặt phẳng khung.");
             if (phamVi == PhamViEtabs.KhungPhang)
                 g.Add("Phạm vi KHUNG PHẲNG: chỉ khung ngang, mọi nút giữ UX, RY, RZ (chuyển vị ngoài mặt phẳng). Kết quả ETABS phải trùng bộ giải khung phẳng của phần mềm (chỉ khác do ETABS kể biến dạng trượt).");

@@ -148,7 +148,11 @@
     "doDocMaiKhuyenNghiMin": 5,
     "doDocMaiKhuyenNghiMax": 30,
     "soTangVanPhongMax": 5,
-    "khoangHoDinhRayDenDinhCotMin": 1500
+    "khoangHoDinhRayDenDinhCotMin": 1500,
+    "canhNhaMax": 600000,
+    "hoatTaiSanMax": 50,
+    "sucNangCauTrucMax": 50,
+    "soCauTrucMotNhipMax": 4
   },
   "tamCotKhungDauHoiCachTruc": {
     "ghiChu": "Không khai báo = mép ngoài cột khung đầu hồi trùng trục hồi, sát mặt trong tường (theo bản vẽ mẫu). Riêng BTCT lắp ghép một tầng, khi cần tâm cột lùi vào 500 mm thì khai báo \"Btct\": 500."

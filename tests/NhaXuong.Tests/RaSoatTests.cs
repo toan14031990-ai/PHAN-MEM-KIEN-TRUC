@@ -38,10 +38,41 @@ namespace NhaXuong.Tests
                 Assert.False(string.IsNullOrWhiteSpace(r.VanBan), r.Ma);
                 Assert.False(string.IsNullOrWhiteSpace(r.DieuKhoan), r.Ma);
                 Assert.False(string.IsNullOrWhiteSpace(r.MoTa), r.Ma);
-                Assert.Matches(@"^(TN|TH|LC|CT)-\d\d$", r.Ma);
+                Assert.Matches(@"^(TN|TH|LC|CT|PC)-\d\d$", r.Ma);
             }
             Assert.NotEmpty(q.KhoangCachThoatNanF5.Bang);
             Assert.Contains("CuaThoatHiem", q.LoaiCuaThoatNan);
+        }
+
+        [Theory]
+        [InlineData("C", "IV", 1, false, 25000)]
+        [InlineData("C", "IV", 3, true, 1400)]   // bậc IV không được tăng
+        [InlineData("C", "III", 3, false, 5200)]
+        [InlineData("C", "III", 3, true, 10400)]
+        [InlineData("C1", "III", 3, true, 7800)]
+        [InlineData("C", "II", 3, false, 10400)]
+        public void KhoangChay_TraBangH9(string hang, string bac, int soTang, bool cct, double m2)
+            => Assert.Equal(m2, QuyTacRaSoat.MacDinh().KhoangChayF5.Tra(hang, bac, "S0", soTang, cct)!.DienTich);
+
+        [Theory]
+        [InlineData("T3T-30x54")]
+        [InlineData("T3T-60x90")]
+        public void NhaMau3Tang_DatKhoangChay_BacIVThiKhongDat(string ma)
+        {
+            var ct = NhaXuong.Core.NhapNhanh.DungTuThongSo.Dung(NhaXuong.Core.NhapNhanh.ThuVienMau.MacDinh().Tim(ma)!.ThongSo).CongTrinh;
+            var (_, kq) = RaSoat(ct);
+            Assert.DoesNotContain(kq.Muc, m => m.KetLuan == KetLuan.KhongDat); Assert.Contains(kq.Muc, m => m.Ma == "PC-01");
+            Assert.Contains("bậc chịu lửa III", GhiChuPhongChay.Dong(ct)); Assert.Contains("R 45", GhiChuPhongChay.Dong(ct));
+            ct.RaSoat = null; Assert.Null(GhiChuPhongChay.Dong(ct));
+            Assert.Contains(RaSoat(ct).Kq.Muc, m => m.Ma == "PC-01" && m.KetLuan == KetLuan.KhongDat && m.GioiHan.Contains("1400"));
+        }
+
+        [Fact]
+        public void NhaMau3TangBeTong_BacII_DatKhoangChayKhongCanSprinkler()
+        {
+            var ct = NhaXuong.Core.NhapNhanh.DungTuThongSo.Dung(NhaXuong.Core.NhapNhanh.ThuVienMau.MacDinh().Tim("B3T-60x90")!.ThongSo).CongTrinh;
+            Assert.DoesNotContain(RaSoat(ct).Kq.Muc, m => m.KetLuan == KetLuan.KhongDat);
+            Assert.Contains("bậc chịu lửa II", GhiChuPhongChay.Dong(ct));
         }
 
         [Fact]
@@ -50,7 +81,7 @@ namespace NhaXuong.Tests
             var ma = QuyTacRaSoat.MacDinh().QuyTac.Select(x => x.Ma).ToHashSet();
             var thuMuc = Path.Combine(TimGoc(), "src", "NhaXuong.Core", "RaSoat");
             foreach (var tep in Directory.GetFiles(thuMuc, "*.cs"))
-                foreach (Match m in Regex.Matches(File.ReadAllText(tep), "\"((TN|TH|LC|CT)-\\d\\d)\""))
+                foreach (Match m in Regex.Matches(File.ReadAllText(tep), "\"((TN|TH|LC|CT|PC)-\\d\\d)\""))
                     Assert.True(ma.Contains(m.Groups[1].Value), $"{Path.GetFileName(tep)} dùng mã {m.Groups[1].Value} không có trong ra_soat_tieu_chuan.json");
         }
 

@@ -41,7 +41,7 @@ namespace NhaXuong.Core.QuyTac
         {
             var t = TrucGian(m, ngang);
             int i = Math.Max(0, Math.Min(t.Count - 2, t.FindLastIndex(x => x.ToaDo <= s)));
-            return (t[i].Ten, Math.Round(s - t[i].ToaDo), $"gian {t[i].Ten}–{t[i + 1].Ten}, cách trục {t[i].Ten} {s - t[i].ToaDo:0} mm");
+            return (t[i].Ten, Math.Round(s - t[i].ToaDo), $"gian {t[i].Ten}–{t[i + 1].Ten}, cách trục {t[i].Ten}: {s - t[i].ToaDo:0} mm");
         }
 
         private static string? VuongMatCat(MoHinhDaDung m, bool ngang, double s, string? tru) =>

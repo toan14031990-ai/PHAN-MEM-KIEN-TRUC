@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using NhaXuong.Core.CauHinh;
 using NhaXuong.Core.KetCau;
 using NhaXuong.Drawing.TrungGian;
 using NhaXuong.Drawing.BoCuc;
@@ -14,6 +15,14 @@ namespace NhaXuong.Drawing.BanVe.KetCau
     {
         private HinhHocKhungKc? _hhk0;
         protected HinhHocKhungKc HHK => _hhk0 ??= new HinhHocKhungKc(_m);
+
+        /// <summary>Sườn tam giác PL10 đỡ đoạn bản bích kéo dài: mặt bản bích tại u, đáy bản bích vB; cạnh trên bám mặt ngoài cánh dưới
+        /// zCanh(u') về phía g, dài 1,5 lần chiều cao sườn.</summary>
+        protected void SuonBanBich(double u, double vB, int g, Func<double, double> zCanh)
+        {
+            double vF = zCanh(u), hS = Math.Abs(vF - vB) - 15, w = 1.5 * hS;
+            Da("KC-BANMA", new[] { (u, vF), (u + g * w, zCanh(u + g * w)), (u, vF - Math.Sign(vF - vB) * hS) });
+        }
 
         /// <summary>Bu lông nhìn chính diện (đầu bu lông): chấm đặc đường kính d (tối thiểu 0,35 mm giấy).</summary>
         protected void BuLongMat(double u, double v, double d) => Cham("KC-BULONG", u, v, d / 2 + 2);
@@ -51,6 +60,23 @@ namespace NhaXuong.Drawing.BanVe.KetCau
             return md;
         }
 
+        /// <summary>Bản đế, bu lông neo của cột tại vị trí (x, y); null với cột BTCT.</summary>
+        protected ChanCotKc? ChanCotTai(double x, double y, bool hoi = false) =>
+            KC.Cot.Where(c => c.ChanCot != null && (c.Cot.Loai == LoaiCot.Hoi) == hoi).OrderBy(c => Math.Abs(c.Cot.Y - y)).ThenBy(c => Math.Abs(c.Cot.X - x)).FirstOrDefault(c => Math.Abs(c.Cot.Y - y) < 50)?.ChanCot;
+
+        /// <summary>Cao độ chân thân cột: mặt trên bản đế (cột thép) hoặc mặt cổ móng.</summary>
+        protected double ZThanCot(ChanCotKc? cc) => KC.ZMatMong + (cc == null ? 0 : HinhChanCot.CaoBanDe(cc));
+
+        /// <summary>Chân cột thép nhìn đứng tại tim cột u trên mặt cổ móng; hình từ 1:75 trở xuống vẽ gọn.</summary>
+        protected void VeChanCot(double u, ChanCotKc cc, TietDienKc td, bool theoB, bool? gon = null)
+        {
+            foreach (var n in HinhChanCot.Ve(cc, td, theoB, gon ?? _h.TyLe >= 75))
+            {
+                string lop = n.Phan switch { HinhChanCot.Phan.BuLong => "KC-BULONG", HinhChanCot.Phan.Khuat => "KC-MONG-KHUAT", HinhChanCot.Phan.Tim => "KT-TRUC", _ => "KC-BANMA" };
+                Da(lop, n.Diem.Select(p => (u + p.U, KC.ZMatMong + p.V)), n.Kin);
+            }
+        }
+
         protected void SuonCot(HinhHocKhungKc.CotVe c, double v)
         {
             ChuNhat("KC-BANMA", c.Trai + c.Td.Tf, v - 6, c.Phai - c.Td.Tf, v + 6);
@@ -83,6 +109,7 @@ namespace NhaXuong.Drawing.BanVe.KetCau
             double kep = HHK.TBich + c.Td.Tf;
             double um = yMat + phia * (HHK.TBich - kep / 2) ;
             foreach (var v in hang) VeBuLongCanh(um - phia * 0, v, 1, 0, kep, HHK.D);
+            SuonBanBich(yB, vBot, phia, y => HHK.ZDuoi(y));
             // Hàn bản bích – kèo
             KyHieuHan(yB + phia * 8, vTop - 60, phia);
         }
@@ -99,6 +126,7 @@ namespace NhaXuong.Drawing.BanVe.KetCau
                 double cs = HinhHocKhungKc.CosOf(HHK.Doc(m.Y, 1));
                 foreach (var v in CauTaoLienKetKc.HangBuLong(vt, vt - h, KC.Keo.Tf / cs, HHK.D, false).Where(v => v > vb + 20))
                     VeBuLongCanh(m.Y, v, 1, 0, 2 * HHK.TBich, HHK.D);
+                foreach (int g in new[] { -1, 1 }) SuonBanBich(m.Y + g * HHK.TBich, vb, g, y => HHK.ZDuoi(y));
                 return;
             }
             double s = HHK.Doc(m.Y, 1), c = HinhHocKhungKc.CosOf(s), sn = s * c;
@@ -107,7 +135,12 @@ namespace NhaXuong.Drawing.BanVe.KetCau
             double u0 = m.Y, v0 = HHK.Mai.Zt(m.Y);
             (double, double) P(double a, double b) => (u0 + c * a + sn * b, v0 + sn * a - c * b); // a dọc trục, b xuống theo pháp tuyến
             foreach (int g in new[] { -1, 1 })
+            {
                 Da("KC-BANMA", new[] { P(0, 0), P(g * HHK.TBich, 0), P(g * HHK.TBich, hk + 100), P(0, hk + 100) });
+                // Sườn bản bích phía dưới cánh dưới (dọc trục kèo)
+                double hS = 100 - 15, w = 1.5 * hS;
+                Da("KC-BANMA", new[] { P(g * HHK.TBich, hk), P(g * (HHK.TBich + w), hk), P(g * HHK.TBich, hk + hS) });
+            }
             var hang = CauTaoLienKetKc.HangBuLong(0, -hk, KC.Keo.Tf, HHK.D, false);
             foreach (var v in hang)
             {
@@ -170,7 +203,7 @@ namespace NhaXuong.Drawing.BanVe.KetCau
         {
             var td = dam.Td; double zt = dam.ZTren, zb = zt - td.H;
             // bản sàn BTCT (cắt)
-            ToChuNhat("KC-HATCH", dam.Y0, zt, dam.Y1, zt + KC.SanXuongDay, MauToMau.LuoiCheo, 0.5);
+            BeTongCat(new[] { (dam.Y0, zt), (dam.Y1, zt), (dam.Y1, zt + KC.SanXuongDay), (dam.Y0, zt + KC.SanXuongDay) });
             ChuNhat("KC-MONG", dam.Y0, zt, dam.Y1, zt + KC.SanXuongDay);
             var lk = HHK.LienKetDamSan(dam);
             double kepC(HinhHocKhungKc.CotVe? c) => HHK.TBich + (c?.Td.Tf ?? 12);
@@ -212,13 +245,14 @@ namespace NhaXuong.Drawing.BanVe.KetCau
             double co = 2.5;
             double w = DoDacChu.ChieuRong(ma, co, dam: true) + 1.6, hh = co + 1.4;
             double r = goc * Math.PI / 180, cu = Math.Cos(r), cv = Math.Sin(r);
-            bool haiDong = hBung / tl > 9.5;
-            double dv = haiDong ? 1.6 * tl : 0;
+            // Nhãn nghiêng: khung bao của chữ dài bị phình theo dốc nên hai dòng chồng nhau dễ bị đẩy ra ngoài bụng → ghi cùng dòng
+            bool haiDong = hBung / tl > 9.5 && Math.Abs(goc) < 2;
+            double dv = haiDong ? Math.Min(1.6 * tl, 0.17 * hBung) : 0, dt = Math.Min(1.8 * tl, 0.22 * hBung);
             double uc = u - cv * dv, vc = v + cu * dv; // tâm khung mã (lệch lên trên theo pháp tuyến)
             (double, double) P(double a, double b) => (uc + cu * a * tl - cv * b * tl, vc + cv * a * tl + cu * b * tl);
             Da("KC-CHU", new[] { P(-w / 2, -hh / 2), P(w / 2, -hh / 2), P(w / 2, hh / 2), P(-w / 2, hh / 2) });
             Chu(ma, uc, vc, co, CanLe.Giua, goc, kieu: "NX_TIEUDE");
-            if (haiDong) Chu(td, u + cv * 1.8 * tl, v - cu * 1.8 * tl, 1.8, CanLe.Giua, goc);
+            if (haiDong) Chu(td, u + cv * dt, v - cu * dt, 1.8, CanLe.Giua, goc);
             else Chu(td, uc + cu * (w / 2 + 2) * tl, vc + cv * (w / 2 + 2) * tl, 1.8, CanLe.TraiGiua, goc);
         }
     }

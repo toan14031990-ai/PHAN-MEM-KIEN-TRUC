@@ -5,6 +5,7 @@ using System.Threading.Tasks;
 using System.Windows.Forms;
 using NhaXuong.UngDung;
 using NhaXuong.UngDung.TaiKhoan;
+using NhaXuong.Core;
 
 namespace NhaXuong.GiaoDien
 {
@@ -53,7 +54,7 @@ namespace NhaXuong.GiaoDien
         public HopThoaiTaiKhoan(KetQuaTaiKhoan kq, bool chiXem)
         {
             _chiXem = chiXem;
-            Text = "NHÀ XƯỞNG – Tài khoản";
+            Text = TenPhanMem.Ten + " – Tài khoản";
             Font = KieuDang.Phong(9.5f);
             BackColor = KieuDang.Nen;
             FormBorderStyle = FormBorderStyle.FixedDialog;
@@ -61,12 +62,14 @@ namespace NhaXuong.GiaoDien
             ShowInTaskbar = false;
             StartPosition = FormStartPosition.CenterScreen;
             AutoScaleMode = AutoScaleMode.Dpi;
-            ClientSize = new Size(480, 236);
-            var tam = new TamTrang { Location = new Point(14, 14), Size = new Size(452, 208), Anchor = AnchorStyles.Top | AnchorStyles.Bottom | AnchorStyles.Left | AnchorStyles.Right };
+            ClientSize = new Size(480, 326);
+            var tam = new TamTrang { Location = new Point(14, 14), Size = new Size(452, 298), Anchor = AnchorStyles.Top | AnchorStyles.Bottom | AnchorStyles.Left | AnchorStyles.Right };
             _tieuDe.SetBounds(22, 20, 408, 32);
             _noiDung.SetBounds(22, 58, 408, 78);
             _nut.SetBounds(19, 146, 414, 44);
-            tam.Controls.AddRange(new Control[] { _tieuDe, _noiDung, _nut });
+            var lienHe = new Label { Text = TenPhanMem.LienHe, Font = KieuDang.Phong(10f), ForeColor = KieuDang.ChuPhu, Bounds = new Rectangle(22, 198, 408, 24) };
+            var nhanHieu = new Label { Text = TenPhanMem.NhanHieu, Font = KieuDang.Phong(8f), ForeColor = KieuDang.ChuPhu, Bounds = new Rectangle(22, 228, 408, 60) };
+            tam.Controls.AddRange(new Control[] { _tieuDe, _noiDung, _nut, lienHe, nhanHieu });
             Controls.Add(tam);
             Hien(kq);
         }

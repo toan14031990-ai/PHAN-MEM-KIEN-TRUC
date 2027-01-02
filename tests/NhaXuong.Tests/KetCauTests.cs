@@ -303,9 +303,9 @@ namespace NhaXuong.Tests
         // ───────────── Bản vẽ ─────────────
 
         [Theory]
-        [InlineData(Mau1, 11)]
-        [InlineData(Mau2, 16)]
-        [InlineData(Mau3, 9)]
+        [InlineData(Mau1, 15)]
+        [InlineData(Mau2, 19)]
+        [InlineData(Mau3, 15)]
         public void BoBanVeKetCau_DuToVaTuKiemTraSach(string tep, int soTo)
         {
             var m = Dung(tep);
@@ -320,6 +320,105 @@ namespace NhaXuong.Tests
                 Assert.True(loi.Count == 0, $"{muc.Duoi}:\n" + string.Join("\n", loi));
             }
             Assert.Contains(ds, d => d.Duoi == "KC-CT-LIEN-KET");
+        }
+
+        /// <summary>Tờ chi tiết xà gồ, giằng: tổng số thanh cắt ra đúng bằng số hàng × số khoang, lỗ nằm trong thanh; số thanh chống xiên theo giả thiết tính khung.</summary>
+        [Theory]
+        [InlineData(Mau1)]
+        [InlineData(Mau2)]
+        [InlineData(Mau3)]
+        public void ChiTietXaGo_SoThanhVaLoKhopMoHinh(string tep)
+        {
+            var m = Dung(tep); var kc = m.KetCau;
+            var mai = ChiTietXaGoKc.LietKeXaGoMai(m);
+            var xs = kc.KhungNgang.Select(k => k.X).OrderBy(x => x).ToList();
+            int khoang = xs.Skip(1).Where((x, i) => x - xs[i] >= 1500).Count();
+            Assert.Equal(kc.XaGoMaiDs.Count * khoang, mai.Sum(t => t.SoThanh));
+            foreach (var t in mai.Concat(ChiTietXaGoKc.LietKeXaGoTuong(m)))
+            {
+                Assert.True(t.LoGoi.Count >= 2, t.Ma);
+                Assert.All(t.LoGoi.Concat(t.LoGiang), v => Assert.InRange(v, ChiTietXaGoKc.VuotTim - 1, t.Dai - ChiTietXaGoKc.VuotTim + 1));
+            }
+            // Mỗi khoang có thanh giằng thì mỗi thanh xà gồ có lỗ giằng
+            Assert.All(mai, t => Assert.InRange(t.LoGiang.Count, 1, 2));
+            // Thanh chống xiên: chỉ khung thép; thống kê thép hình và bu lông cùng số thanh
+            Assert.Equal(kc.VatLieuKhung == VatLieuKc.Thep, kc.ChongXien != null);
+            int soChong = kc.ChongXien?.SoThanh ?? 0;
+            Assert.Equal(soChong, kc.ThongKeThepHinh.Where(d => d.CauKien == "Thanh chống xiên ở kèo").Sum(d => d.SoLuong));
+            Assert.Equal(2 * soChong, new HinhHocKhungKc(m).ThongKeBuLong().Where(d => d.HangMuc == "Thanh chống xiên ở kèo").Sum(d => d.SoLuong));
+        }
+
+        /// <summary>Bốn tờ thép văn phòng: chữ trên tờ khớp mô hình và bảng thống kê cốt thép; thép thang, lanh tô đủ diện tích yêu cầu.</summary>
+        [Theory]
+        [InlineData("mau3_btct_18x54_van_phong.json", true, false)]
+        [InlineData("mau5_btct_2tang_78x33.json", false, true)]
+        [InlineData("xuong_55x98_van_phong_ngoai.json", true, false)]
+        public void ThepVanPhong_KhopThongKe(string tep, bool vanPhong, bool sanTang)
+        {
+            var m = Dung(tep); var kc = m.KetCau; var chuan = ChuanBanVe.MacDinh();
+            var ds = BoBanVeKetCau.Lap(m, chuan, new TuyChonMatBang { Ngay = "01/01/2027" });
+            Assert.Equal(vanPhong, ds.Any(d => d.Duoi == "KC-THEP-SAN-VP")); Assert.Equal(sanTang, ds.Any(d => d.Duoi == "KC-THEP-SAN"));
+            List<string> Chu(string duoi)
+            {
+                var to = ds.First(d => d.Duoi == duoi).Tao();
+                Assert.Empty(to.GhiChuBoCuc); Assert.Empty(KiemTraBanVe.KiemTra(to, chuan));
+                return to.ThucThe.OfType<NhaXuong.Drawing.TrungGian.Chu>().Select(x => x.NoiDung).ToList();
+            }
+            // Sàn: mỗi số hiệu trên mặt bằng có dòng cùng số, cùng đường kính và bước trong bảng thống kê
+            var dongSan = kc.ThongKeCotThep.Where(d => d.CauKien.StartsWith(vanPhong ? "Sàn VP" : "Sàn tầng")).ToList();
+            var nhan = Chu(vanPhong ? "KC-THEP-SAN-VP" : "KC-THEP-SAN").Where(x => x.StartsWith("(")).ToList();
+            Assert.True(nhan.Count >= 4);
+            foreach (var x in nhan) Assert.Contains(dongSan, d => x.StartsWith($"({d.SoHieu}) Φ{d.Phi:0}a") && d.HinhDang.Contains(x.Split(' ')[1]));
+
+            // Cột
+            var cot = Chu("KC-THEP-COT");
+            foreach (var g in kc.Cot.Where(c => c.TietDien.VatLieu == VatLieuKc.Btct && kc.ThepTietDien.ContainsKey("COT-" + c.Ma)).GroupBy(c => c.Ma))
+            {
+                var t = kc.ThepTietDien["COT-" + g.Key];
+                Assert.Contains(cot, x => x == g.Key); Assert.Contains(cot, x => x == $"Φ{t.PhiDai:0}a{t.BuocDaiDau:0} / a{t.BuocDaiGiua:0}");
+            }
+
+            // Thang: đủ As, có đủ chín số hiệu trong bảng thống kê, nhãn đúng thép
+            Assert.NotEmpty(kc.ThepThang); var thang = Chu("KC-THEP-THANG");
+            foreach (var t in kc.ThepThang)
+            {
+                Assert.True(t.Dat);
+                Assert.True(VatLieuBtct.DienTich(t.ThepBan.Phi) * 1000 / t.ThepBan.Buoc >= t.AsYeuCau.Ban);
+                Assert.True(t.DamDuoi.So * VatLieuBtct.DienTich(t.DamDuoi.Phi) >= t.AsYeuCau.Dam);
+                Assert.Contains(thang, x => x.StartsWith($"(1) Φ{t.ThepBan.Phi:0}a{t.ThepBan.Buoc:0}"));
+                Assert.Contains(thang, x => x == $"(7) {t.DamDuoi.So}Φ{t.DamDuoi.Phi:0}");
+            }
+            Assert.Equal(kc.ThepThang.Sum(t => t.Thanh().Count()), kc.ThongKeCotThep.Count(d => d.CauKien.StartsWith("Cầu thang ")));
+
+            // Lanh tô: mỗi cửa thuộc đúng một kiểu, không rộng hơn kiểu đó
+            Assert.NotEmpty(kc.LanhTo); var lt = Chu("KC-CT-LANH-TO");
+            foreach (var l in kc.LanhTo) { Assert.True(l.Dat); Assert.Contains(lt, x => x == l.Ma); Assert.All(l.Cua, c => Assert.True(c.Rong <= l.RongMax + 1)); }
+            Assert.Equal(kc.LanhTo.Sum(l => l.Cua.Count), kc.LanhTo.SelectMany(l => l.Cua).Distinct().Count());
+        }
+
+        /// <summary>Uốn bản thang mẫu 3 đối chiếu tính tay: q, M = qL²/8 và phương trình cân bằng Rs·As·(h0 − x/2) = M.</summary>
+        [Fact]
+        public void ThepThang_KhopTinhTay()
+        {
+            var m = Dung("mau3_btct_18x54_van_phong.json"); var t = m.KetCau.ThepThang[0]; var g = t.Thang; var q = m.QuyTacKetCau;
+            Assert.Equal(t.QBan * t.NhipBan * t.NhipBan / 8e6, t.MBan, 3);
+            var (rb, _) = VatLieuBtct.LayBeTong(q.Thep.CapBeTong); var (rs, _) = VatLieuBtct.LayThep(q.CotThep.MacThepChu);
+            double h0 = g.DayBanThang - 26, x = rs * t.AsYeuCau.Ban / (rb * 1000);
+            Assert.Equal(t.MBan, rs * t.AsYeuCau.Ban * (h0 - x / 2) / 1e6, 2);
+        }
+
+        /// <summary>Tờ cổ móng, giằng móng và tờ quy định chung ghi đúng thép, bu lông của mô hình, không ghi số của công trình khác.</summary>
+        [Fact]
+        public void ChiTietCoMong_QuyDinhThep_GhiTheoMoHinh()
+        {
+            var m = Dung(Mau1); var kc = m.KetCau;
+            var ds = BoBanVeKetCau.Lap(m, ChuanBanVe.MacDinh(), new TuyChonMatBang { Ngay = "01/01/2027" });
+            List<string> Chu(string duoi) => ds.First(d => d.Duoi == duoi).Tao().ThucThe.OfType<NhaXuong.Drawing.TrungGian.Chu>().Select(x => x.NoiDung).ToList();
+            var co = Chu("KC-CT-CO-MONG"); var qd = Chu("KC-QUY-DINH-THEP");
+            foreach (var t in kc.LoaiMong.Where(t => t.Loai != LoaiMongDinhVi.Bang)) Assert.Contains(co, x => x.StartsWith($"(3) {t.ThepCo.So}Φ{t.ThepCo.Phi:0}"));
+            Assert.Contains(co, x => x == "MẶT CẮT DỌC GIẰNG MÓNG DGM");
+            foreach (var c in kc.Cot.Where(c => c.ChanCot != null).Select(c => c.ChanCot!)) Assert.Contains(qd, x => x == $"{c.SoBuLong} bu lông neo M{c.DuongKinh:0}, L = {c.DaiThanhNeo:0}");
+            Assert.Equal(kc.Cot.Where(c => c.ChanCot != null).Sum(c => c.ChanCot!.SoBuLong), kc.Mong.Sum(g => kc.TimLoaiMong(g.Ma)!.ChanCot is { } cc ? cc.SoBuLong * kc.TimLoaiMong(g.Ma)!.CotTren.Count : 0));
         }
     
         [Theory]

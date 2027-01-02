@@ -7,6 +7,7 @@ using System.Text;
 using System.Text.RegularExpressions;
 using System.Threading;
 using System.Threading.Tasks;
+using NhaXuong.Core;
 
 namespace NhaXuong.UngDung.TaiKhoan
 {
@@ -66,7 +67,7 @@ namespace NhaXuong.UngDung.TaiKhoan
                     var m = Regex.Match(Encoding.ASCII.GetString(dem, 0, n), @"^GET /oauth/done\?(\S*) HTTP/");
                     string phien = Lay(m.Groups[1].Value, "session");
                     bool dung = m.Success && Lay(m.Groups[1].Value, "state") == TrangThai && Regex.IsMatch(phien, "^[a-f0-9]{64}$");
-                    var trang = Encoding.UTF8.GetBytes(dung ? Trang("Đã đăng nhập", "Đóng trang này và quay lại phần mềm Nhà xưởng.") : Trang("Không đăng nhập được", "Quay lại phần mềm Nhà xưởng và bấm đăng nhập lần nữa."));
+                    var trang = Encoding.UTF8.GetBytes(dung ? Trang("Đã đăng nhập", "Đóng trang này và quay lại " + TenPhanMem.Ten + ".") : Trang("Không đăng nhập được", "Quay lại " + TenPhanMem.Ten + " và bấm đăng nhập lần nữa."));
                     var dau = Encoding.ASCII.GetBytes($"HTTP/1.1 {(dung ? "200 OK" : "400 Bad Request")}\r\nContent-Type: text/html; charset=utf-8\r\nContent-Length: {trang.Length}\r\nCache-Control: no-store\r\nReferrer-Policy: no-referrer\r\nConnection: close\r\n\r\n");
                     await luong.WriteAsync(dau, 0, dau.Length).ConfigureAwait(false);
                     await luong.WriteAsync(trang, 0, trang.Length).ConfigureAwait(false);

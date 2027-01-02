@@ -66,6 +66,8 @@ namespace NhaXuong.Drawing.TrungGian
         /// <summary>Có giá trị: chữ này là thuộc tính (attribute) của một block đã chèn, xem <see cref="ChenKhoi.ThuocTinh"/>.
         /// Bộ ghi CAD ghi vào block và bỏ qua chữ rời; PDF, tự kiểm tra và xem trước vẫn đọc như chữ thường.</summary>
         public string? TenThuocTinh { get; set; }
+        /// <summary>Chữ dịch ghi kèm (song ngữ), nằm trên layer riêng của thứ tiếng đó.</summary>
+        public bool LaDich { get; set; }
     }
 
     /// <summary>Kích thước thẳng. Góc 0: đo theo X; 90: đo theo Y. <see cref="ViTriChu"/> là tâm chữ do bộ bố cục tính sẵn.</summary>
@@ -84,8 +86,9 @@ namespace NhaXuong.Drawing.TrungGian
     }
 
     /// <summary>Kiểu tô: đặc; gạch chéo 45° (khoảng cách = TyLeMau); lưới chéo 45°/135°; nét đứng (sóng tôn), nét ngang (mối nối panel),
-    /// gạch xây mặt đứng (cao một hàng = TyLeMau, viên dài gấp đôi, so le), bê tông (mẫu BT-DA1X2 của bản vẽ mẫu, TyLeMau = 1 là đúng cỡ mẫu).</summary>
-    public enum MauToMau { Dac, GachCheo, LuoiCheo, NetDung, NetNgang, GachXay, BeTong }
+    /// gạch xây mặt đứng (cao một hàng = TyLeMau, viên dài gấp đôi, so le), vật liệu bị cắt theo bản vẽ mẫu (<see cref="MauVatLieu"/>, TyLeMau = 1 là đúng cỡ mẫu):
+    /// bê tông, bê tông lót – đá dăm – vữa, cát, đất.</summary>
+    public enum MauToMau { Dac, GachCheo, LuoiCheo, NetDung, NetNgang, GachXay, BeTong, BeTongLot, Cat, Dat }
 
     /// <summary>Cung tròn, góc tính bằng độ, ngược chiều kim đồng hồ từ GocDau đến GocCuoi.</summary>
     public sealed class CungTron : ThucThe
@@ -105,6 +108,10 @@ namespace NhaXuong.Drawing.TrungGian
         public double TyLeMau { get; set; } = 1;
         /// <summary>Tường bị cắt đứng trước cửa nhìn thấy phía sau: che lên cửa là đúng, bước tự kiểm tra không báo.</summary>
         public bool TruocCua { get; set; }
+        /// <summary>Các mảng trong hình đã được tách rời nhau từ lúc dựng (hình lõm, bất kỳ): bước tự kiểm tra không xét chồng nhau.</summary>
+        public bool DaTachRoi { get; set; }
+        /// <summary>Màu vật liệu riêng của mảng tô đặc; null = theo màu của layer. Bản đen trắng không dùng màu này.</summary>
+        public (byte R, byte G, byte B)? MauRieng { get; set; }
         public ToMau(string lop, IEnumerable<Diem> bien, MauToMau mau) { Lop = lop; Bien.AddRange(bien); Mau = mau; }
     }
 
@@ -150,7 +157,15 @@ namespace NhaXuong.Drawing.TrungGian
 
     /// <summary>Hình thuộc loại nào và cách đổi toạ độ hình về toạ độ công trình. Mặt bằng: (x, y) là toạ độ công trình.
     /// Mặt đứng, mặt cắt: x là khoảng cách theo tay phải người nhìn, y là cao độ.</summary>
-    public sealed record ThongTinHinh(LoaiHinhVe Loai, int Tang, Core.QuyTac.Diem2 HuongNhin);
+    public sealed record ThongTinHinh(LoaiHinhVe Loai, int Tang, Core.QuyTac.Diem2 HuongNhin)
+    {
+        /// <summary>Hình đứng của một mặt phẳng biết trước (khung ngang, hàng cột): toạ độ mặt phẳng đó theo hướng nhìn.</summary>
+        public double? Sau { get; init; }
+    }
+
+    /// <summary>Hình có chỗ thật trong công trình, chỉ dùng để trích chi tiết: toạ độ trên tờ = toạ độ hình × <paramref name="TyLe"/> + <paramref name="Doi"/>.</summary>
+    /// <param name="Vung">Phạm vi của hình trên tờ; null là cả tờ.</param>
+    public sealed record HinhTrenTo(string Ten, ThongTinHinh Hinh, double TyLe, Diem Doi, BoCuc.Hop? Vung);
 
     /// <summary>Mốc cao độ có mũi tên bên trái mặt đứng, mặt cắt, kèm tên các mốc cùng cao độ.</summary>
     public sealed record MocCaoDo(double Z, IReadOnlyList<string> Ten);
@@ -168,9 +183,15 @@ namespace NhaXuong.Drawing.TrungGian
         public double CaoGiay { get; set; }
         /// <summary>null: tờ không phải mặt bằng, mặt đứng, mặt cắt (chi tiết, thống kê…).</summary>
         public ThongTinHinh? Hinh { get; set; }
+        /// <summary>Các hình trích chi tiết được của tờ không có <see cref="Hinh"/> (mặt bằng trần, tổng thể, khu vệ sinh, tờ kết cấu).</summary>
+        public List<HinhTrenTo> HinhCon { get; } = new();
+        /// <summary>Tờ là một mặt bằng theo toạ độ công trình.</summary>
+        public void LaMatBang(int tang) => HinhCon.Add(new HinhTrenTo(Ten, new ThongTinHinh(LoaiHinhVe.MatBang, tang, default), 1, new Diem(0, 0), null));
         public List<ThucThe> ThucThe { get; } = new();
         /// <summary>Vùng của từng ký hiệu mặt cắt trên mặt bằng (toạ độ mô hình), để bấm trúng trên khung xem trước.</summary>
         public List<(string Ten, double X0, double Y0, double X1, double Y1)> VungKyHieuCat { get; } = new();
+        /// <summary>Chỗ từng cửa, cửa sổ, ô chớp trên mặt đứng, kể cả cửa người dùng đã xóa, để khung xem trước biết bấm trúng cửa nào.</summary>
+        public List<(Core.QuyTac.CuaDinhVi Cua, bool DaXoa, double X0, double Y0, double X1, double Y1)> CuaMatDung { get; } = new();
         public Dictionary<string, KhoiVe> Khoi { get; } = new();
         public List<string> GhiChuBoCuc { get; } = new();
         /// <summary>Hình không vừa khổ ở các tỷ lệ ưu tiên, phải dùng tỷ lệ dự phòng nhỏ hơn.</summary>
@@ -240,6 +261,16 @@ namespace NhaXuong.Drawing.TrungGian
             foreach (var t in ThucThe) Doi(t);
         }
 
-        public void Them(ThucThe t) => ThucThe.Add(t);
+        /// <summary>Thêm một thực thể. Dòng chữ dịch do bước ngắt dòng ghi kèm được chuyển sang layer, kiểu chữ, cỡ chữ của thứ tiếng đang dùng.</summary>
+        public void Them(ThucThe t)
+        {
+            if (t is Chu { LaDich: false } c && BoCuc.DoanNgat.Cua(c.NoiDung) is { BanDich: true } d)
+            {
+                var n = Core.SongNgu.NgonNgu.DangDung;
+                c.LaDich = true; c.Lop = BoCuc.ChuDich.Lop(n); c.KieuChu = BoCuc.ChuDich.KieuChu(n); c.ChieuCao *= d.TyLe;
+                c.NoiDung = new string(c.NoiDung.ToCharArray()); // cỡ chữ đã thu: chuỗi mới để không bị thu lần nữa khi đo
+            }
+            ThucThe.Add(t);
+        }
     }
 }

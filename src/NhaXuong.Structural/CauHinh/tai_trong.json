@@ -35,10 +35,10 @@
       "Eps": { "giaTri": 15, "nguon": "tham khảo: EPS 15 kg/m³" }
     },
     "luoiThep": { "giaTri": 0.01, "nguon": "tham khảo: lưới thép đỡ bông ≈ 1 kg/m²" },
-    "xaGoVaGiangMai": { "giaTri": 0.07, "nguon": "sơ bộ: xà gồ C/Z 200 a = 1,2 m (≈ 5,5 kg/m²) + giằng mái, giằng xà gồ (≈ 1,5 kg/m²); mốc 8 thay bằng xà gồ tính" },
-    "xaGoTuong": { "giaTri": 0.06, "nguon": "sơ bộ: xà gồ vách C150–C200 a = 1,5 m + giằng" },
+    "xaGoVaGiangMai": { "giaTri": 0.07, "nguon": "giá trị trong cấu hình: xà gồ C/Z 200 a = 1,2 m (≈ 5,5 kg/m²) + giằng mái, giằng xà gồ (≈ 1,5 kg/m²)" },
+    "xaGoTuong": { "giaTri": 0.06, "nguon": "giá trị trong cấu hình: xà gồ vách C150–C200 a = 1,5 m + giằng" },
     "dayTratTuong": { "giaTri": 0.03, "nguon": "tham khảo: trát hai mặt, mỗi mặt 15 mm" },
-    "tietDienI": { "twMin": 6, "tyLeBung": 100, "tfMin": 8, "tyLeCanh": 25, "heSoCauTao": 1.1, "nguon": "sơ bộ: tw = max(6; h/100), tf = max(8; b/25), +10 % sườn, bản mã, bu lông; ETABS/mốc 8 thay bằng tiết diện tính" },
+    "tietDienI": { "twMin": 6, "tyLeBung": 100, "tfMin": 8, "tyLeCanh": 25, "heSoCauTao": 1.1, "nguon": "khi chưa nhập tw, tf: tw = max(6; h/100), tf = max(8; b/25), +10 % sườn, bản mã, bu lông" },
     "damCauTruc": [
       { "x": 3, "y": 0.6 },
       { "x": 5, "y": 0.8 },
@@ -47,10 +47,10 @@
       { "x": 32, "y": 2.6 },
       { "x": 50, "y": 3.6 }
     ],
-    "nguonDamCauTruc": "sơ bộ (kinh nghiệm): dầm cầu trục tổ hợp + ray + phụ kiện, kN/m theo sức nâng; mốc 8 thay bằng dầm tính",
+    "nguonDamCauTruc": "giá trị kinh nghiệm trong cấu hình: dầm cầu trục tổ hợp + ray + phụ kiện, kN/m theo sức nâng",
     "san": {
       "dayBan": 120,
-      "nguonDayBan": "sơ bộ: bản sàn BTCT hb = 120 mm (mốc 8 tính lại)",
+      "nguonDayBan": "khi chưa nhập: bản sàn BTCT hb = 120 mm",
       "lopHoanThien": [
         { "ten": "Gạch lát ceramic 10 mm", "giaTri": 0.2, "nhom": "NhaMay", "nguon": "tham khảo: 2000 kg/m³ × 0,01 m" },
         { "ten": "Vữa lót 30 mm", "giaTri": 0.54, "nhom": "CongTruong", "nguon": "18 kN/m³ × 0,03 m" },
@@ -86,7 +86,7 @@
       "C": { "zg": 365.76, "zMin": 9.14, "alpha": 7.0, "kMax": 1.98 }
     },
     "nguonDiaHinh": "TCVN 2737:2023 10.2.4, công thức (12) và Bảng 8: k(ze) = 2,01 (ze/zg)^(2/α), ze ≥ zmin, k ≤ kmax",
-    "gf": { "giaTri": 0.85, "nguon": "TCVN 2737:2023 10.2.7: Gf = 0,85 cho công trình cứng (chu kỳ dao động riêng T1 ≤ 1 s); nhà xưởng 1 tầng khung thép nhẹ thường thoả – mốc 8 kiểm tra T1" },
+    "gf": { "giaTri": 0.85, "nguon": "TCVN 2737:2023 10.2.7: Gf = 0,85 cho công trình cứng (chu kỳ dao động riêng T1 ≤ 1 s); nhà thấp tầng thường thoả, kỹ sư kiểm tra T1" },
     "gammaF": { "giaTri": 2.1, "nguon": "TCVN 2737:2023 10.1.6: γf = 2,1 cho tải trọng gió chính" },
     "cachLayZe": "ChieuCaoNha",
     "nguonZe": "TCVN 2737:2023 10.2.4: nhà có h ≤ b lấy ze = h (chiều cao nhà) cho toàn bộ mặt",

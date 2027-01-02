@@ -129,6 +129,7 @@ namespace NhaXuong.Core.RaSoat
         public double OLuoi { get; set; } = 250;
         public List<QuyTacMuc> QuyTac { get; set; } = new();
         public BangKhoangCachF5 KhoangCachThoatNanF5 { get; set; } = new();
+        public BangKhoangChay KhoangChayF5 { get; set; } = new();
         /// <summary>Nhóm giới hạn thang mốc 4 (VanPhong / CongNghiep / DocDung) → loại thang thoát nạn (ThoatNan / ChoLamViecDonLe / DocDung).</summary>
         public Dictionary<string, string> NhomThang { get; set; } = new();
 

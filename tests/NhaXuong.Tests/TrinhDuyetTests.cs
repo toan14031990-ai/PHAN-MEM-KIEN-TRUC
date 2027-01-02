@@ -26,6 +26,18 @@ public class TrinhDuyetTests
     [InlineData("calc.exe")]
     public void Khong_nhan_thu_khong_phai_trang_web(string u) => Assert.Throws<ArgumentException>(() => TrinhDuyet.ThamSo(u));
 
+    [Theory]
+    [InlineData("https://a.b/x.xlsx")]
+    [InlineData("khong_co_tep.xlsx")]
+    [InlineData("calc.exe")]
+    public void Mo_tep_excel_khong_nhan_trang_web_hay_tep_khac(string t) => Assert.Throws<ArgumentException>(() => TrinhDuyet.MoTepExcel(t));
+
+    [Theory]
+    [InlineData("https://a.b/x.xml")]
+    [InlineData("khong_co_tep.xml")]
+    [InlineData("calc.exe")]
+    public void Mo_tep_project_khong_nhan_trang_web_hay_tep_khac(string t) => Assert.Throws<ArgumentException>(() => TrinhDuyet.MoBangProject(t));
+
     /// <summary>Quy tắc của anh Toản: trang web nào cũng mở bằng Chrome, nên chỉ TrinhDuyet.cs được mở web.</summary>
     [Fact]
     public void Chi_mot_noi_trong_ma_duoc_mo_trang_web()

@@ -12,6 +12,8 @@
     "gachLatVanPhong": "Lát nền gạch ceramic 600x600, vữa XM mác 75",
     "gachOpWc": "Ốp gạch men tường WC 300x600, vữa XM mác 75",
     "truLoCuaToiThieuM2": 0,
+    "latBacThang": "Lát đá granite mặt bậc, cổ bậc, chiếu nghỉ, vữa XM mác 75",
+    "caoVachVs": 2000,
     "nguon": "Thực hành tính khối lượng thông thường: trát/sơn trừ lỗ cửa, không cộng má cửa (sai số < 2 %). Định mức không quy định ngưỡng trừ lỗ; muốn chỉ trừ lỗ lớn hơn X m² thì sửa truLoCuaToiThieuM2."
   },
 
@@ -47,7 +49,11 @@
     "sonKetCauThep": true,
     "sonXaGo": false,
     "doanPhaDauCocMm": 500,
-    "nguon": "Mốc 10. GIẢ ĐỊNH khi mô hình chưa có: đất cấp II, máy đào 0,8 m3, đào sửa thủ công 10 %, hố móng thành đứng mở rộng 300 mm mỗi bên mép lót, đắp lại K95 bằng đầm cóc, đất thừa (thể tích kết cấu dưới mặt đất) chở đi 1 km; bê tông thương phẩm đổ bơm; ván khuôn kim loại cho móng, ván công nghiệp cho cột/dầm/sàn; bản mã, sườn, chi tiết liên kết thép (chưa tính trong mô hình) = 8 % khối lượng cột + kèo + vai; sơn kết cấu thép 1 lót 2 phủ theo diện tích bề mặt tiết diện, không sơn xà gồ mạ kẽm. Bu lông liên kết đã có trong hao phí lắp dựng (AI.6xxxx) nên không tách dòng. Sửa theo hồ sơ địa chất, biện pháp thi công và chi tiết liên kết thật."
+    "hamLuongThepSan": 100,
+    "hamLuongThepDam": 160,
+    "hamLuongThepCot": 180,
+    "hamLuongThepCauThang": 110,
+    "nguon": "Mốc 10. GIẢ ĐỊNH khi mô hình chưa có: đất cấp II, máy đào 0,8 m3, đào sửa thủ công 10 %, hố móng thành đứng mở rộng 300 mm mỗi bên mép lót, đắp lại K95 bằng đầm cóc, đất thừa (thể tích kết cấu dưới mặt đất) chở đi 1 km; bê tông thương phẩm đổ bơm; ván khuôn kim loại cho móng, ván công nghiệp cho cột/dầm/sàn; bản mã, sườn, chi tiết liên kết thép (chưa tính trong mô hình) = 8 % khối lượng cột + kèo + vai; sơn kết cấu thép 1 lót 2 phủ theo diện tích bề mặt tiết diện, không sơn xà gồ mạ kẽm. Bu lông liên kết đã có trong hao phí lắp dựng (AI.6xxxx) nên không tách dòng. Cấu kiện BTCT chưa có bảng thống kê thép (sàn xưởng tầng, dốc xe, cầu thang): cốt thép SƠ BỘ theo hàm lượng sàn 100, dầm 160, cột 180, cầu thang 110 kg/m³. Sửa theo hồ sơ địa chất, biện pháp thi công và chi tiết liên kết thật."
   },
 
   "chiPhi": {

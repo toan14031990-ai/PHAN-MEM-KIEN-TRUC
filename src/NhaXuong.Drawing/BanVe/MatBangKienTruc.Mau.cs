@@ -5,6 +5,7 @@ using System.Linq;
 using NhaXuong.Core.QuyTac;
 using NhaXuong.Core.RaSoat;
 using NhaXuong.Drawing.BoCuc;
+using NhaXuong.Drawing.CauHinh;
 using NhaXuong.Drawing.TrungGian;
 
 namespace NhaXuong.Drawing.BanVe
@@ -37,6 +38,18 @@ namespace NhaXuong.Drawing.BanVe
             }
             if (KT.VanPhong is var (x0, y0, x1, y1)) Vung("vanPhong", x0, y0, x1, y1);
             foreach (var p in KT.Phong.Where(p => p.LaWc && p.Tang == Tang && TrongVung(p.Tam))) Vung("wc", p.X0, p.Y0, p.X1, p.Y1);
+        }
+
+        /// <summary>Nền màu nhạt theo loại phòng, vẽ trước mọi nét.</summary>
+        private void VeMauPhong()
+        {
+            void To(double x0, double y0, double x1, double y1, (byte, byte, byte) mau) => ToBien(new[] { new Diem(x0, y0), new Diem(x1, y0), new Diem(x1, y1), new Diem(x0, y1) }, mau);
+            void ToBien(IEnumerable<Diem> bien, (byte, byte, byte) mau) => _to.Them(new ToMau(MauMatNgoai.LopPhong, bien, MauToMau.Dac) { MauRieng = mau });
+            // Nền xưởng để trống: mảng quá rộng, trên nền đen của AutoCAD sẽ chói và chìm chữ.
+            if (!LaVp && Tang == 1) foreach (var r in KT.Nen.Ram) ToBien(r.Bien.Select(D), MauMatNgoai.NenRam);
+            foreach (var p in KT.Phong.Where(p => p.Tang == Tang && TrongVung(p.Tam))) To(p.X0, p.Y0, p.X1, p.Y1, MauMatNgoai.Phong(p.Ten, p.LaWc, p.LaHanhLang));
+            foreach (var t in KT.CauThang.Where(t => TrongVung(TamThang(t)) && NT?.Buong.Any(b => b.Ma == t.Ma) != true && Tang >= t.TangChan && Tang <= t.TangDinh)) To(t.HopBao.X0, t.HopBao.Y0, t.HopBao.X1, t.HopBao.Y1, MauMatNgoai.NenThang);
+            if (!LaVp && NT != null) foreach (var b in NT.Buong) To(b.X0, b.Y0, b.X1, b.Y1, MauMatNgoai.NenThang);
         }
 
         /// <summary>Ram theo mẫu: khung ram, hai nét khuất từ hai góc ngoài chụm về giữa cửa, mũi tên rỗng lối xe hàng (lớp AA-ELEV-PCN7) chỉ vào nhà.</summary>
@@ -106,7 +119,7 @@ namespace NhaXuong.Drawing.BanVe
             var rs = _m.CongTrinh.RaSoat; var md = QuyTacRaSoat.MacDinh().MacDinhCongTrinh;
             string hang = _m.CongTrinh.KhoiNha.NhieuTang?.LoiLenCao?.HangNguyHiemChay ?? rs?.HangNguyHiemChayNo ?? md.HangNguyHiemChayNo;
             string bac = rs?.BacChiuLua ?? (K.LoaiKhung == Core.MoHinh.LoaiKhung.Btct ? md.BacChiuLuaBtct : md.BacChiuLuaThep);
-            var dong = new[] { $"TẦNG {Tang}", "XƯỞNG SẢN XUẤT", $"S= {(dt / 1e6).ToString("0", CultureInfo.InvariantCulture)}M2", $"DỰ KIẾN HẠNG {hang} ( BẬC CHỊU LỬA BẬC {bac})" };
+            var dong = new[] { $"TẦNG {Tang}", _m.CongTrinh.ChuTheoNha("XƯỞNG SẢN XUẤT"), $"S= {(dt / 1e6).ToString("0", CultureInfo.InvariantCulture)}M2", $"DỰ KIẾN HẠNG {hang} ( BẬC CHỊU LỬA BẬC {bac})" };
             double co = _c.MatBang.CoChuPhu, hDong = 1.9 * co * _s;
             double rong = dong.Max(d => DoDacChu.ChieuRong(d, co)) * _s, caoNhom = (dong.Length + 2.1) * hDong;
 
@@ -133,6 +146,46 @@ namespace NhaXuong.Drawing.BanVe
             VeCotCao(new Diem2(q.X - 3.5 * _s, y), cao);
             y -= 0.7 * hDong;
             foreach (var d in dong) { y -= hDong; Them(ChuMau(d, new Diem(q.X, y), co)); }
+        }
+
+        private ThangMaiDinhVi? _thangMai; private bool _daTimThangMai;
+        /// <summary>Thang thép lên mái chạy suốt mặt ngoài tường nên có trên mặt bằng mọi tầng; mặt bằng phóng to khối văn phòng không vẽ.</summary>
+        private ThangMaiDinhVi? ThangMai
+        {
+            get
+            {
+                if (!_daTimThangMai) { _daTimThangMai = true; _thangMai = LaVp ? null : PhuKienMau.ThangLenMai(_m, _c); }
+                return _thangMai;
+            }
+        }
+
+        private void VeThangLenMai()
+        {
+            if (ThangMai is not { } t) return;
+            double r = _c.MatDung.ThangRong / 2; const string L = PhuKienMau.LopThangMai;
+            // Block: gốc ở mặt ngoài tường trên tim thang, trục Y ra ngoài nhà; chỉ xoay theo tường.
+            PhuKienMau.ChenThangMai(_to, "MB_TANG", D(t.Tam), k =>
+            {
+                foreach (var d in new[] { -r, r }) k.Add(new DuongThang(L, new Diem(d, 0), new Diem(d, 410)));
+                foreach (var y in new[] { 350.0, 410.0 }) k.Add(new DuongThang(L, new Diem(-r, y), new Diem(r, y)));
+                foreach (var rr in new[] { r + 130, r + 80 }) k.Add(new CungTron(L, new Diem(0, ChoThangMai.Nho - r - 130), rr, 0, 180));
+                foreach (var d in new[] { -r - 130, r + 130 }) k.Add(new DuongThang(L, new Diem(d, 350), new Diem(d, ChoThangMai.Nho - r - 130)));
+                foreach (var d in new[] { -1, 1 }) k.Add(new DuongThang(L, new Diem(d * r, 350), new Diem(d * (r + 130), 350)));
+            }, goc: t.Goc);
+            double n = r + 130; var p = t.Ra.Xoay90 * n;
+            _daDat.Add(Hop.BaoQuanh(new[] { D(t.Tam - p), D(t.Tam + p + t.Ra * ChoThangMai.Nho) }));
+        }
+
+        /// <summary>"THANG LÊN MÁI": ghi ngoài nhà cạnh thang, phía còn trống; hình thu nhỏ trên khung xem cũng ghi để thấy chỗ mà kéo.</summary>
+        private void VeTenThangMai()
+        {
+            if (ThangMai is not { } t) return;
+            const string nd = "THANG LÊN MÁI"; double co = _c.MatBang.CoChuTen, h = co * _s, w = DoDacChu.ChieuRong(nd, co, false) * _s, n = _c.MatDung.ThangRong / 2 + 130;
+            foreach (double xa in new[] { 1.0, 3.0, 5.0 })
+                foreach (var chu in t.TheoX
+                    ? new[] { 1, -1 }.Select(p => ChuMau(nd, new Diem(t.Tam.X + p * (n + xa * _s + w / 2), t.Ra.Y > 0 ? t.Tam.Y + 0.8 * _s : t.Tam.Y - 1.2 * _s - h), co))
+                    : new[] { 1, -1 }.Select(p => ChuMau(nd, new Diem(t.Tam.X + t.Ra.X * (0.8 * _s + w / 2), p > 0 ? t.Tam.Y + n + xa * _s : t.Tam.Y - n - (xa + 0.8) * _s - h), co)))
+                    if (ConCho(chu) && !_to.VungKyHieuCat.Any(v => DoDacChu.HopBao(chu).Cat(new Hop(v.X0, v.Y0, v.X1, v.Y1)))) { Them(chu); return; }
         }
 
         /// <summary>"THANG BỘ 01": ghi trong nhà, sát vách buồng thang.</summary>

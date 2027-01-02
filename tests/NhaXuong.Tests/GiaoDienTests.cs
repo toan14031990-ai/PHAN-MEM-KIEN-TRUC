@@ -28,7 +28,7 @@ namespace NhaXuong.Tests
             void Them(string k) => kq[k] = kq.TryGetValue(k, out var n) ? n + 1 : 1;
             // Model space, paper space từng layout và các block đặt tên (bỏ block kích thước vô danh *D…).
             foreach (var b in d.Blocks.Where(b => !b.Name.StartsWith("*D", StringComparison.OrdinalIgnoreCase)))
-                foreach (var e in b.Entities) Them($"{b.Name}|{e.Type}|{e.Layer.Name}");
+                foreach (var e in b.Entities) Them($"{b.Name}|{e.Type}|{e.Layer.Name}|{e.LinetypeScale:0.###}");
             return kq;
         }
 
@@ -76,6 +76,87 @@ namespace NhaXuong.Tests
                 Assert.Equal(cu.Layouts.Count, moi.Layouts.Count);
             }
             finally { File.Delete(tam); }
+        }
+
+        /// <summary>Mặt cắt ngang nhà nhiều tầng đi qua buồng thang vẫn vẽ đủ cột của khung phía sau, kể cả cột sau vách thang: kèo không treo lơ lửng.</summary>
+        [Theory]
+        [InlineData("mau4_thep_3tang_70x180.json")]
+        [InlineData("mau5_thep_3tang_90x150.json")]
+        [InlineData("mau5_btct_2tang_78x33.json")]
+        public void MatCatNgang_QuaBuongThang_DuCot(string tep)
+        {
+            var m = MoHinhMau(tep);
+            var c = ChuanBanVe.MacDinh();
+            int i = m.KienTruc.MatCat.ToList().FindIndex(q => q.CatNgang);
+            var mc = m.KienTruc.MatCat[i];
+            Assert.Contains(m.KienTruc.NhieuTang!.Buong, b => !b.LaThangMay && mc.ToaDo > b.X0 && mc.ToaDo < b.X1);
+            var dung = new MatCat(m, c, null, i).Tao().ThucThe.OfType<NhaXuong.Drawing.TrungGian.DuongThang>()
+                .Where(d => d.Lop is "KT-KETCAU" or "KT-MC-BTCT" && Math.Abs(d.Dau.X - d.Cuoi.X) < 1).ToList();
+            double x = m.Cot.Select(q => q.X).Where(v => mc.HuongNhin * (v - mc.ToaDo) > 1).OrderBy(v => Math.Abs(v - mc.ToaDo)).First();
+            var khung = m.Cot.Where(q => Math.Abs(q.X - x) < 1).ToList();
+            Assert.True(khung.Count >= 2);
+            foreach (var cot in khung)
+                foreach (var mat in new[] { cot.Y - cot.KichThuocY / 2, cot.Y + cot.KichThuocY / 2 })
+                {
+                    double dai = dung.Where(d => Math.Abs(Math.Abs(d.Dau.X) - Math.Abs(mat)) < 1).Sum(d => Math.Abs(d.Dau.Y - d.Cuoi.Y));
+                    Assert.True(dai > 0.6 * m.KienTruc.Mai.CaoDoDinhCot, $"Cột y = {cot.Y} thiếu cạnh y = {mat}: chỉ thấy {dai:0} mm");
+                }
+        }
+
+        /// <summary>Mặt đứng tô màu vật liệu: mảng tường theo màu người dùng ghi, cửa có nền kính; bản đen trắng bỏ nền màu, DXF mang đúng màu.</summary>
+        [Fact]
+        public void MatDung_ToMauVatLieu()
+        {
+            var ct = DocGhiMoHinh.DocTep(Path.Combine(TroGiup.ThuMucMau, "mau5_btct_2tang_78x33.json")).CongTrinh!;
+            ct.KienTruc ??= new(); ct.KienTruc.MauTuongDam = "xanh rêu"; ct.KienTruc.MauVienMatTien = "đỏ"; ct.KienTruc.MauMatTien = MauMatTien.KhungCong;
+            var m = DungMoHinh.Dung(ct).MoHinh!;
+            var c = ChuanBanVe.MacDinh();
+            var tos = Enumerable.Range(0, m.KienTruc.MatDung.Count).Select(i => new MatDung(m, c, null, i).Tao()).ToList();
+            var mau = tos.SelectMany(t => t.ThucThe).OfType<NhaXuong.Drawing.TrungGian.ToMau>().Where(t => t.Lop == MauMatNgoai.Lop).Select(t => t.MauRieng!.Value).ToHashSet();
+            var dam = MauMatNgoai.Mang("xanh rêu", MauMatNgoai.TamDam);
+            Assert.NotEqual(MauMatNgoai.TamDam, dam);
+            Assert.True(MauMatNgoai.DoSang(dam.R, dam.G, dam.B) > 165, "Mảng tường quá tối, chữ trên đó khó đọc");
+            Assert.Contains(dam, mau);
+            Assert.Contains(((byte)176, (byte)52, (byte)46), mau);
+            Assert.Contains(tos.SelectMany(t => t.Khoi.Values).SelectMany(k => k.ThucThe).OfType<NhaXuong.Drawing.TrungGian.ToMau>(), t => t.MauRieng == MauMatNgoai.Kinh);
+
+            foreach (bool denTrang in new[] { false, true })
+            {
+                var b = new BeMatDxf { InDenTrang = denTrang };
+                b.BatDau(c, 1);
+                foreach (var t in tos[0].ThucThe.OfType<NhaXuong.Drawing.TrungGian.ToMau>()) new TrinhPhatVe(b).PhatThucThe(t, "", new NhaXuong.Drawing.TrungGian.Diem(0, 0));
+                var nen = b.TaiLieu.Entities.Hatches.Where(h => h.Color.UseTrueColor && !h.Color.IsByLayer).ToList();
+                if (denTrang) Assert.Empty(nen); else Assert.NotEmpty(nen);
+            }
+        }
+
+        /// <summary>Mặt bằng: mỗi phòng một mảng nền theo loại phòng, vẽ dưới mọi nét, trên lớp riêng.</summary>
+        [Fact]
+        public void MatBang_ToMauPhong()
+        {
+            var m = MoHinhMau("mau5_btct_2tang_78x33.json"); var c = ChuanBanVe.MacDinh();
+            var to = new MatBangKienTruc(m, c).Tao();
+            var nen = to.ThucThe.OfType<NhaXuong.Drawing.TrungGian.ToMau>().Where(t => t.Lop == MauMatNgoai.LopPhong).ToList();
+            Assert.True(nen.Count > m.KienTruc.Phong.Count(p => p.Tang == 1));
+            Assert.True(to.ThucThe.FindLastIndex(t => t.Lop == MauMatNgoai.LopPhong) < to.ThucThe.FindIndex(t => t.Lop.StartsWith("KT-TUONG")));
+            Assert.Contains(nen, t => t.MauRieng == MauMatNgoai.NenThang);
+            Assert.Contains(c.Layer, l => l.Ten == MauMatNgoai.LopPhong && l.TenXuat == MauMatNgoai.LopPhongXuat);
+            Assert.Equal(MauMatNgoai.NenVeSinh, MauMatNgoai.Phong("WC NAM", true, false));
+            Assert.Equal(MauMatNgoai.NenSanh, MauMatNgoai.Phong("Sảnh lễ tân", false, false));
+            Assert.Equal(MauMatNgoai.NenLamViec, MauMatNgoai.Phong("VĂN PHÒNG 1.4", false, false));
+        }
+
+        /// <summary>Khung xem trước: nét trục đứt đúng tỷ lệ khi phóng to, thu nhỏ hết cỡ vẫn nhìn ra nét đứt.</summary>
+        [Fact]
+        public void XemTruoc_NetDutTrenManHinh()
+        {
+            var truc = ChuanBanVe.MacDinh().KieuNet.Single(n => n.Ten == "NX_TRUC").Doan;
+            var gan = XemTruoc.NetTrenManHinh(truc, 100, 0.1)!;
+            Assert.Equal(truc.Select(d => (float)Math.Abs(d) * 10), gan);
+            var xa = XemTruoc.NetTrenManHinh(truc, 100, 0.0001)!;
+            Assert.Equal(2, xa.Min(), 3);
+            Assert.Equal(gan[0] / gan[1], xa[0] / xa[1], 3);
+            Assert.Null(XemTruoc.NetTrenManHinh(null, 100, 0.1));
         }
 
         [Fact]

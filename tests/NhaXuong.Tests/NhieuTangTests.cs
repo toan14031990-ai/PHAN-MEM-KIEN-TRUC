@@ -106,7 +106,8 @@ namespace NhaXuong.Tests
         public void RaSoat_TangTren_CoTn01VaTn06()
         {
             var kq = RaSoatTieuChuan.Chay(M);
-            Assert.Empty(kq.Loi);
+            // Nhà bậc IV, 3 tầng, sàn lớn hơn 1400 m²: chỉ vượt diện tích khoang cháy (Bảng H.9), thoát nạn đạt.
+            Assert.All(kq.Loi, x => Assert.Equal("PC-01", x.Ma)); Assert.NotEmpty(kq.Loi);
             foreach (var t in new[] { "Tầng 2", "Tầng 3" })
             {
                 Assert.Contains(kq.Muc, x => x.Ma == "TN-01" && x.Tang == t && x.KetLuan == KetLuan.Dat);

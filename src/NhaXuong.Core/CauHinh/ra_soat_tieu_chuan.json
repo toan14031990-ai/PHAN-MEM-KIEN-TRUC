@@ -21,6 +21,12 @@
 
   "quyTac": [
     {
+      "ma": "PC-01", "nhom": "Khoang cháy", "ten": "Diện tích một tầng trong một khoang cháy và chiều cao nhà",
+      "vanBan": "QCVN 06:2022/BXD", "dieuKhoan": "H.4.1, Bảng H.9", "mucDo": "Loi", "trangThai": "DaDoiChieu", "bat": true,
+      "thamSo": {},
+      "moTa": "Diện tích một tầng nhà sản xuất trong một khoang cháy không vượt Bảng H.9 theo hạng, bậc chịu lửa, cấp kết cấu, số tầng; chữa cháy tự động toàn nhà được tăng gấp 2 trừ bậc IV, V. Phần mềm coi cả tầng là một khoang cháy."
+    },
+    {
       "ma": "TN-01", "nhom": "Lối ra thoát nạn", "ten": "Số lối ra thoát nạn từ gian xưởng / tầng 1",
       "vanBan": "QCVN 06:2022/BXD", "dieuKhoan": "3.2.5 f), 3.2.6.1 d), 3.2.7", "mucDo": "Loi", "trangThai": "DaDoiChieu", "bat": true,
       "thamSo": { "soNguoiHangAB": 5, "soNguoiHangC": 25, "dienTichHangC": 1000, "soLoiRaToiThieu": 2 },
@@ -171,6 +177,31 @@
       "moTa": "Thang / sàn đến đặt dưới vùng cầu trục chạy: khoảng từ mặt sàn đến mặt dưới cầu trục ≥ 2,0 m."
     }
   ],
+
+  "khoangChayF5": {
+    "trangThai": "DaDoiChieu",
+    "nguon": "QCVN 06:2022/BXD hợp nhất Sửa đổi 1:2023 (VBHN 92/2026), H.4.1 và Bảng H.9 – diện tích một tầng trong phạm vi một khoang cháy của nhà sản xuất (m²). Không gồm nhà bậc V và nhà chế biến gỗ (chú thích 3, 4).",
+    "bang": [
+      {"hang": ["A"], "bacChiuLua": ["I", "II"], "capKetCau": ["S0"], "caoToiDa": 36, "khongHanCheDenTang": 1, "tang2": 5200, "tang3": 3500},
+      {"hang": ["A", "B"], "bacChiuLua": ["III"], "capKetCau": ["S0"], "caoToiDa": 24, "tang1": 7800, "tang2": 3500, "tang3": 2600},
+      {"hang": ["A", "B"], "bacChiuLua": ["IV"], "capKetCau": ["S0"], "tang1": 3500},
+      {"hang": ["B"], "bacChiuLua": ["I", "II"], "capKetCau": ["S0"], "caoToiDa": 36, "khongHanCheDenTang": 1, "tang2": 10400, "tang3": 7800},
+      {"hang": ["C"], "bacChiuLua": ["I", "II"], "capKetCau": ["S0"], "caoToiDa": 48, "khongHanCheDenTang": 1, "tang2": 25000, "tang3": 10400},
+      {"hang": ["C"], "bacChiuLua": ["III"], "capKetCau": ["S0", "S1"], "caoToiDa": 24, "tang1": 25000, "tang2": 10400, "tang3": 5200},
+      {"hang": ["C"], "bacChiuLua": ["IV"], "capKetCau": ["S0", "S1"], "caoToiDa": 18, "tang1": 25000, "tang2": 10400, "tang3": 1400, "tang3CanChuaChayTuDong": true, "soTangToiDa": 3, "caoToiDaTang3": 22},
+      {"hang": ["C"], "bacChiuLua": ["IV"], "capKetCau": ["S2", "S3"], "caoToiDa": 18, "tang1": 2600, "tang2": 2000, "tang3": 1100, "tang3CanChuaChayTuDong": true, "soTangToiDa": 3, "caoToiDaTang3": 22},
+      {"hang": ["D"], "bacChiuLua": ["I", "II"], "capKetCau": ["S0"], "caoToiDa": 54, "khongHanCheDenTang": 3},
+      {"hang": ["D"], "bacChiuLua": ["III"], "capKetCau": ["S0"], "caoToiDa": 36, "khongHanCheDenTang": 1, "tang2": 25000, "tang3": 10400},
+      {"hang": ["D"], "bacChiuLua": ["III"], "capKetCau": ["S1"], "caoToiDa": 30, "khongHanCheDenTang": 1, "tang2": 10400, "tang3": 7800},
+      {"hang": ["D"], "bacChiuLua": ["IV"], "capKetCau": ["S0"], "caoToiDa": 24, "khongHanCheDenTang": 1, "tang2": 10400, "tang3": 5200},
+      {"hang": ["D"], "bacChiuLua": ["IV"], "capKetCau": ["S1"], "caoToiDa": 18, "tang1": 6500, "tang2": 5200},
+      {"hang": ["E"], "bacChiuLua": ["I", "II"], "capKetCau": ["S0"], "caoToiDa": 54, "khongHanCheDenTang": 3},
+      {"hang": ["E"], "bacChiuLua": ["III"], "capKetCau": ["S0"], "caoToiDa": 36, "khongHanCheDenTang": 1, "tang2": 50000, "tang3": 15000},
+      {"hang": ["E"], "bacChiuLua": ["III"], "capKetCau": ["S1"], "caoToiDa": 30, "khongHanCheDenTang": 1, "tang2": 25000, "tang3": 10400},
+      {"hang": ["E"], "bacChiuLua": ["IV"], "capKetCau": ["S0", "S1"], "caoToiDa": 24, "khongHanCheDenTang": 1, "tang2": 25000, "tang3": 7800},
+      {"hang": ["E"], "bacChiuLua": ["IV"], "capKetCau": ["S2", "S3"], "caoToiDa": 18, "tang1": 10400, "tang2": 7800}
+    ]
+  },
 
   "khoangCachThoatNanF5": {
     "trangThai": "DaDoiChieu",

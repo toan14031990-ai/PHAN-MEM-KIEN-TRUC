@@ -27,8 +27,9 @@ namespace NhaXuong.Core.QuyTac
             c.Tang == 1 && c.LaCuaXe && c.Tuong?.Loai == LoaiTuong.BaoChe && (c.GianGoc != null || ChiSoKhaiBao(c) != null || ChiSoSuaTay(c) != null);
 
         private static int? ChiSo(CuaDinhVi c, string mau) => Regex.Match(c.Nguon, mau) is { Success: true } k ? int.Parse(k.Groups[1].Value) : null;
-        private static int? ChiSoKhaiBao(CuaDinhVi c) => ChiSo(c, @"^kienTruc\.cua\[(\d+)\]$");
-        private static int? ChiSoSuaTay(CuaDinhVi c) => ChiSo(c, @"^kienTruc\.suaTay\.cua\[(\d+)\]$");
+        internal static int? ChiSoKhaiBao(CuaDinhVi c) => ChiSo(c, @"^kienTruc\.cua\[(\d+)\]$");
+        internal static int? ChiSoSuaTay(CuaDinhVi c) => ChiSo(c, @"^kienTruc\.suaTay\.cua\[(\d+)\]$");
+        internal static int? ChiSoThem(CuaDinhVi c) => ChiSo(c, @"^kienTruc\.themCua\[(\d+)\]$");
 
         /// <summary>Chia một gian theo cột hồi (chỉ đầu hồi mới có).</summary>
         internal static List<(double A, double B)> ChiaO(IEnumerable<CotDinhVi> cot, string truc, bool theoX, double a, double b)

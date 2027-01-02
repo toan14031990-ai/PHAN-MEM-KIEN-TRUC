@@ -22,7 +22,7 @@ namespace NhaXuong.Drawing.CauHinh
         public Dictionary<string, double[]> KhoGiay { get; set; } = new();
         public LeGiay Le { get; set; } = new();
         public List<int> TyLeUuTien { get; set; } = new() { 100, 150, 200 };
-        public List<int> TyLeDuPhong { get; set; } = new() { 250, 500 };
+        public List<int> TyLeDuPhong { get; set; } = new() { 250, 500, 750, 1000 };
         public KhungTenChuan KhungTen { get; set; } = new();
         /// <summary>Cách trình bày riêng cho khổ giấy nhỏ (vd "A3"): cỡ chữ thống nhất và mọi khoảng cách thu theo hệ số. Áp dụng cho mặt bằng, mái, mặt đứng, mặt cắt.</summary>
         public Dictionary<string, KhoGonChuan> KhoGon { get; set; } = new();
@@ -64,9 +64,10 @@ namespace NhaXuong.Drawing.CauHinh
             {
                 // Chữ tiêu đề giữ đúng cỡ in: ô tên bản vẽ cao thêm cho đủ 3 dòng.
                 const double them = 20; var kt = KhungTen;
+                double hang = Core.SongNgu.NgonNgu.DangDung == Core.SongNgu.NgonNguDich.Khong ? 7 : 8.2; // song ngữ: mỗi hàng hai dòng chữ
                 c.KhungTen = new KhungTenChuan
                 {
-                    Rong = kt.Rong, Cao = kt.Cao + them, CongTy = kt.CongTy, NguoiKy = kt.NguoiKy, Mau = BanVe.ToGiay.MauMacDinh(them),
+                    Rong = kt.Rong, Cao = kt.Cao + them + 3 * (hang - 7), CongTy = kt.CongTy, NguoiKy = kt.NguoiKy, Mau = BanVe.ToGiay.MauMacDinh(them, hang),
                     CoChuNhoNhat = kt.CoChuNhoNhat, Kieu = kt.Kieu, RongDung = kt.RongDung, GiaiDoanPhatHanh = kt.GiaiDoanPhatHanh,
                 };
             }
@@ -86,6 +87,7 @@ namespace NhaXuong.Drawing.CauHinh
         {
             var c = JsonTuyChon.Doc<ChuanBanVe>(JsonTuyChon.Ghi(this));
             c.HeSoGiay = HeSoGiay;
+            c.KhungTen.NgoaiVungVe = KhungTen.NgoaiVungVe;
             return c;
         }
 
@@ -95,6 +97,21 @@ namespace NhaXuong.Drawing.CauHinh
             double t = tyLe * heSo;
             if (Math.Abs(t - Math.Round(t)) > 1e-6) throw new ArgumentException($"Tỷ lệ 1:{tyLe} không dùng được với khổ giấy này; chọn mẫu số là bội của 5 (100, 125, 150, 200, 250…).");
             return (int)Math.Round(t);
+        }
+
+        /// <summary>Thêm layer và kiểu chữ của thứ tiếng ghi kèm (tệp chuẩn công ty không phải khai sẵn; đã khai thì giữ nguyên).</summary>
+        public void ThemDich(Core.SongNgu.NgonNguDich n)
+        {
+            if (n == Core.SongNgu.NgonNguDich.Khong) return;
+            string lop = BoCuc.ChuDich.Lop(n), kieu = BoCuc.ChuDich.KieuChu(n);
+            if (!Layer.Any(l => string.Equals(l.Ten, lop, StringComparison.OrdinalIgnoreCase)))
+                Layer.Add(new LayerChuan
+                {
+                    Ten = lop, Mau = n switch { Core.SongNgu.NgonNguDich.Trung => 30, Core.SongNgu.NgonNguDich.Anh => 200, _ => 94 }, NetIn = 18,
+                    MoTa = "Song ngữ: chữ " + Core.SongNgu.NgonNgu.Ten(n).ToLowerInvariant(),
+                });
+            if (!KieuChu.Any(k => string.Equals(k.Ten, kieu, StringComparison.OrdinalIgnoreCase)))
+                KieuChu.Add(new KieuChuChuan { Ten = kieu, Font = Core.SongNgu.NgonNgu.TepPhong(n), HoPhong = Core.SongNgu.NgonNgu.PhongChu(n), HeSoRong = KieuChu.FirstOrDefault(k => k.Ten == "NX_CHU")?.HeSoRong ?? 0.85 });
         }
 
         public static ChuanBanVe MacDinh()
@@ -140,6 +157,8 @@ namespace NhaXuong.Drawing.CauHinh
         public string Ten { get; set; } = ""; public string Font { get; set; } = "arial.ttf"; public double HeSoRong { get; set; } = 1;
         /// <summary>Tên kiểu chữ ghi ra DXF (vd "DTC-UNICODE1"). Bỏ trống = <see cref="Ten"/>.</summary>
         public string TenXuat { get; set; } = "";
+        /// <summary>Tên họ phông (vd "Microsoft YaHei"): dùng khi phông nằm trong tệp .ttc nhiều phông, tên tệp không đủ để CAD chọn đúng.</summary>
+        public string HoPhong { get; set; } = "";
         public string TenGhi => string.IsNullOrWhiteSpace(TenXuat) ? Ten : TenXuat;
     }
 
@@ -195,6 +214,10 @@ namespace NhaXuong.Drawing.CauHinh
         public double CanopyCachCua { get; set; } = 500;
         /// <summary>Canopy dài hơn cửa về mỗi bên.</summary>
         public double CanopyVuotCua { get; set; } = 1400;
+        /// <summary>Mái đón ở cửa kính lối vào: vươn ra, dài hơn cụm cửa về mỗi bên.</summary>
+        public double CanopyLoiVaoVuon { get; set; } = 3500;
+        public double CanopyLoiVaoVuot { get; set; } = 2600;
+        public double VuotCua(bool loiVao) => loiVao ? CanopyLoiVaoVuot : CanopyVuotCua;
         public bool ThangLenMai { get; set; } = true;
         public double ThangRong { get; set; } = 750;
         public string GhiChuTrat { get; set; } = "";
@@ -238,6 +261,8 @@ namespace NhaXuong.Drawing.CauHinh
         public Dictionary<string, double> RongDung { get; set; } = new() { ["*"] = 70 };
         /// <summary>Danh mục giai đoạn phát hành ghi trong khung tên đứng (ô đánh dấu theo giai đoạn của hồ sơ).</summary>
         public List<string> GiaiDoanPhatHanh { get; set; } = new() { "THIẾT KẾ CƠ SỞ", "THIẾT KẾ KỸ THUẬT", "THIẾT KẾ BẢN VẼ THI CÔNG" };
+        /// <summary>Khung tên đứng nằm hẳn trong lề phải của tờ (bộ hồ sơ tự vẽ): vùng vẽ dùng được hết chiều cao, không phải tránh ô góc dưới phải.</summary>
+        [System.Text.Json.Serialization.JsonIgnore] public bool NgoaiVungVe { get; set; }
         public bool LaDung => string.Equals(Kieu, "Dung", StringComparison.OrdinalIgnoreCase);
         public double LayRongDung(string kho) => RongDung.TryGetValue(kho, out var r) ? r : RongDung.TryGetValue("*", out var m) ? m : 70;
     }
@@ -264,6 +289,17 @@ namespace NhaXuong.Drawing.CauHinh
         public bool KhongKe { get; set; }
     }
 
-    public sealed class ThongTinCongTy { public string Ten { get; set; } = ""; public string DiaChi { get; set; } = ""; public string ChungChi { get; set; } = ""; }
+    /// <summary>Đơn vị thiết kế trong khung tên và bìa. Mặc định là logo NT và số điện thoại; tệp chuẩn của công ty có <see cref="Ten"/> thì ghi tên đó, không vẽ logo NT.</summary>
+    public sealed class ThongTinCongTy
+    {
+        public string Ten { get; set; } = "";
+        public string DiaChi { get; set; } = "";
+        public string ChungChi { get; set; } = "";
+        /// <summary>"NT" = vẽ logo NT khi không khai tên đơn vị; trống = không vẽ.</summary>
+        public string Logo { get; set; } = "";
+        public string DienThoai { get; set; } = "";
+        [System.Text.Json.Serialization.JsonIgnore] public bool VeLogoNt => Logo == "NT" && string.IsNullOrWhiteSpace(Ten);
+        [System.Text.Json.Serialization.JsonIgnore] public string DongDienThoai => string.IsNullOrWhiteSpace(DienThoai) ? "" : "SĐT: " + DienThoai;
+    }
     public sealed class NguoiKy { public string ChuNhiem { get; set; } = ""; public string ChuTri { get; set; } = ""; public string ThietKe { get; set; } = ""; public string Ve { get; set; } = ""; public string KiemTra { get; set; } = ""; }
 }

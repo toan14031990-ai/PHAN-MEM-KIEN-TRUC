@@ -21,6 +21,7 @@ namespace NhaXuong.Drawing.BoGhi
         private string _noiTruocKhoi = "MODEL";
 
         public void BatDau(ChuanBanVe chuan, double ltScale) { Chuan = chuan; }
+        public void TyLeNet(double tyLe) { }
         public string KieuKichThuoc(int tyLe, double? coChu = null) { string t = tyLe == 1 && KieuKt.Count == 0 ? "NX_KT" : $"NX_KT_{tyLe}"; KieuKt.Add(t); return t; }
         public bool CoKhoi(string ten) => Khoi.Contains(ten);
         public void BatDauKhoi(string ten) { Khoi.Add(ten); _noiTruocKhoi = _noi; _noi = "KHOI:" + ten; }
@@ -36,6 +37,7 @@ namespace NhaXuong.Drawing.BoGhi
         public void Chu(string lop, string noiDung, Diem viTri, double chieuCao, double goc, CanLe canLe, string kieuChu) => Lenh.Add(new LenhVe("Chu", lop, _noi, noiDung, viTri));
         public void KichThuoc(string lop, Diem diem1, Diem diem2, Diem diemDuong, double goc, string? noiDung, Diem? viTriChu, string kieuKichThuoc) => Lenh.Add(new LenhVe("KichThuoc", lop, _noi, noiDung, diem1));
         public void To(string lop, IReadOnlyList<Diem> bien, MauToMau mau, double tyLeMau) => Lenh.Add(new LenhVe("To", lop, _noi, mau.ToString(), bien.FirstOrDefault()));
+        public void ToMauRieng(string lop, IReadOnlyList<Diem> bien, (byte R, byte G, byte B) mau) => Lenh.Add(new LenhVe("To", lop, _noi, $"#{mau.R:X2}{mau.G:X2}{mau.B:X2}", bien.FirstOrDefault()));
         public void Chen(string lop, string tenKhoi, Diem viTri, double goc, double tyLeX, double tyLeY) => Lenh.Add(new LenhVe("Chen", lop, _noi, tenKhoi, viTri));
         public void DinhNghiaThuocTinh(Chu dn) => Lenh.Add(new LenhVe("ThuocTinh", dn.Lop, _noi, dn.TenThuocTinh, dn.ViTri));
         public void ChenThuocTinh(string lop, string tenKhoi, Diem viTri, double goc, double tyLeX, double tyLeY, Chu chu)

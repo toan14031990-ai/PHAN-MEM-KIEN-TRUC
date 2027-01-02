@@ -291,5 +291,55 @@ namespace NhaXuong.Tests
             Assert.Contains(chu, x => x.Contains("NX03-KT-09"));
             Assert.DoesNotContain(chu, x => x.Contains("Xem chi tiết thang", System.StringComparison.OrdinalIgnoreCase) && !x.Contains("NX03"));
         }
+
+        // ───────────── Lan can thanh ngang theo bản vẽ mẫu 241206_TSL.NX2 ─────────────
+
+        [Fact]
+        public void LanCanThanhNgang_ThangNhuMau_RaDungSoCuaMau()
+        {
+            // Mẫu: 11 mặt bậc 270 × 166,7, lan can 1100. Đo trên DXF: trụ giữa cách cổ bậc đầu 945 và 2025, hai trụ đầu cách cổ bậc 40.
+            Assert.Equal(new[] { -40.0, 945, 2025, 3010 }, LanCanThanhNgang.ViTriTru(11, 270));
+            double tv = LanCanThanhNgang.CaoDung(LanCanThanhNgang.CoTayVin, 500 / 3.0, 270);
+            Assert.Equal(58.7, tv, 0.1);
+            Assert.Equal(new[] { 206.0, 412, 618, 824 }, LanCanThanhNgang.CaoThanh(1100, 206, tv));
+        }
+
+        [Theory]
+        [InlineData(900)]
+        [InlineData(1000)]
+        [InlineData(1200)]
+        [InlineData(1400)]
+        public void LanCanThanhNgang_DoiChieuCao_KheHoKhongVuotMau(double cao)
+        {
+            var z = new[] { 0.0 }.Concat(LanCanThanhNgang.CaoThanh(cao, 206)).Concat(new[] { cao - 50 }).ToList();
+            Assert.All(z.Zip(z.Skip(1), (a, b) => b - a), d => Assert.InRange(d, 100, 206 * 1.15 + 1e-6));
+        }
+
+        [Theory]
+        [InlineData(2)]
+        [InlineData(7)]
+        [InlineData(9)]
+        [InlineData(15)]
+        public void LanCanThanhNgang_TruGiuaDungGiuaMatBac(int soMat)
+        {
+            var tru = LanCanThanhNgang.ViTriTru(soMat, 300);
+            Assert.All(tru.Skip(1).Take(tru.Count - 2), s => Assert.Equal(150, s % 300, 6));
+            Assert.All(tru.Zip(tru.Skip(1), (a, b) => b - a), d => Assert.InRange(d, 300, LanCanThanhNgang.BuocTruMax + 300));
+        }
+
+        [Fact]
+        public void LanCan_ThangXuongTheoMau_ThangVanPhongGiuThanhDung()
+        {
+            var xuong = DungMau("mau5_btct_2tang_78x33.json").KienTruc.CauThang;
+            Assert.NotEmpty(xuong);
+            Assert.All(xuong, t =>
+            {
+                Assert.Equal((KieuLanCan.ThanhNgang, 1100.0, 206.0, 16.0), (t.KieuLanCan, t.CaoLanCan, t.KhoangCachThanh, t.CoThanh));
+                Assert.All(t.KiemTra.Where(k => k.Ten.Contains("Khe hở")), k => Assert.True(k.Dat, k.GiaTri + " " + k.GioiHan));
+            });
+            var vp = DungMau("mau3_btct_18x54_van_phong.json").KienTruc.CauThang.Where(t => t.TrongVanPhong).ToList();
+            Assert.NotEmpty(vp);
+            Assert.All(vp, t => Assert.Equal(KieuLanCan.ThanhDung, t.KieuLanCan));
+        }
     }
 }

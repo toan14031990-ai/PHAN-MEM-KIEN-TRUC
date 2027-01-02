@@ -39,7 +39,7 @@ namespace NhaXuong.Structural.NoiLuc
             }
             foreach (var p in kq.PhanTu.Where(p => p.Loai == "Cot"))
             {
-                var ds = kk.Thanh.Where(t => t.Loai == LoaiThanhKhung.Cot && Math.Abs(kk.TimNut(t.NutDau).Y / 1000 - p.Y0) < 0.005).ToList();
+                var ds = kk.Thanh.Where(t => t.Loai == LoaiThanhKhung.Cot && Math.Abs(kk.TimNut(t.NutCuoi).Y / 1000 - p.Y0) < 0.005).ToList();
                 if (ds.Count == 0) continue;
                 double zTren = ds.Max(t => Math.Max(kk.TimNut(t.NutDau).Z, kk.TimNut(t.NutCuoi).Z)) / 1000;
                 double zDuoi = ds.Min(t => Math.Min(kk.TimNut(t.NutDau).Z, kk.TimNut(t.NutCuoi).Z)) / 1000;
@@ -62,7 +62,7 @@ namespace NhaXuong.Structural.NoiLuc
             }
             kq.SoDo.GiaThiet.Add($"Sơ đồ dựng theo đường tim của mô hình kết cấu {kk.Ten}: chân cột tại mặt móng {So(zMong * 1000, "0")} mm, " +
                 $"kèo theo tim (mặt trên kèo hạ {So(dK * 1000, "0")} mm), tiết diện, E, nách vát và liên kết lấy từ mô hình kết cấu (một nguồn với bản vẽ KC). " +
-                "Tải đặt theo bảng tải mốc 4 (kèo theo Y mặt bằng, cột theo cao độ; phần tải phân bố trên cột nằm trên đỉnh tim cột quy về lực tập trung tại đỉnh).");
+                "Tải đặt theo bảng tải trọng (kèo theo Y mặt bằng, cột theo cao độ; phần tải phân bố trên cột nằm trên đỉnh tim cột quy về lực tập trung tại đỉnh).");
         }
 
         /// <summary>Cao độ đúng trên đường tim kèo (đã hạ) tại y – để đỉnh cột nằm chính xác trên kèo (tránh lệch do làm tròn 0,1 mm).</summary>
@@ -100,10 +100,17 @@ namespace NhaXuong.Structural.NoiLuc
             foreach (var c in kq.PhanTu.Where(p => p.Loai == "Cot"))
                 foreach (var t in kk.Thanh.Where(t => t.Loai == LoaiThanhKhung.Cot))
                 {
-                    var a = kk.TimNut(t.NutDau);
-                    if (Math.Abs(a.Y / 1000 - c.Y0) > 0.005) continue;
-                    double z = a.Z / 1000;
-                    if (z > c.Z0 + 1e-6 && z < c.Z1 - 1e-6) c.Diem.Add((z - c.Z0) / (c.Z1 - c.Z0));
+                    var a = kk.TimNut(t.NutDau); var b = kk.TimNut(t.NutCuoi);
+                    if (Math.Abs(b.Y / 1000 - c.Y0) > 0.005) continue;
+                    int n = t.Vat ? soDoan : 1;
+                    for (int i = 0; i < n; i++)
+                    {
+                        double z = (a.Z + (b.Z - a.Z) * i / n) / 1000;
+                        if (z <= c.Z0 + 1e-6 || z >= c.Z1 - 1e-6) continue;
+                        double tc = (z - c.Z0) / (c.Z1 - c.Z0);
+                        if (i > 0 && c.Diem.Any(d => Math.Abs(d - tc) * c.ChieuDai < KhoangGopDiem)) continue;
+                        c.Diem.Add(tc);
+                    }
                 }
         }
 
@@ -118,8 +125,13 @@ namespace NhaXuong.Structural.NoiLuc
                     var t = kk.Thanh.Where(x => x.Loai == LoaiThanhKhung.Cot).FirstOrDefault(x =>
                     {
                         var a = kk.TimNut(x.NutDau); var b = kk.TimNut(x.NutCuoi);
-                        return Math.Abs(a.Y - ym) < 5 && zm >= Math.Min(a.Z, b.Z) - 1 && zm <= Math.Max(a.Z, b.Z) + 1;
+                        return Math.Abs(b.Y - ym) < 5 && zm >= Math.Min(a.Z, b.Z) - 1 && zm <= Math.Max(a.Z, b.Z) + 1;
                     });
+                    if (t is { Vat: true })
+                    {
+                        var c0 = kk.TimNut(t.NutDau); var c1 = kk.TimNut(t.NutCuoi);
+                        return (TuKc(CotVat.TheoTyLe(t.TietDienDau, t.TietDienCuoi, (zm - c0.Z) / (c1.Z - c0.Z)), $"mô hình kết cấu {t.Ma}: cột vát {t.TietDienDau.H:0}→{t.TietDienCuoi.H:0}, h tại giữa đoạn"), t.Ma);
+                    }
                     return t == null ? null : (TuKc(t.TietDienDau, $"mô hình kết cấu {t.Ma}: {t.TietDienDau.NguonGoc}"), t.Ma);
                 }
                 case "Keo":
@@ -158,6 +170,39 @@ namespace NhaXuong.Structural.NoiLuc
             }
             return null;
         }
+
+        /// <summary>Bước cuối: cột vát có tim nghiêng (cánh ngoài đứng, chân hẹp hơn đầu). Dời nút cột ra tim tiết diện thật sau khi đã đặt tải,
+        /// để lực dọc lệch tim được tính vào nội lực. Chiều dài thanh đổi dưới 0,1 % nên tải phân bố giữ nguyên.
+        /// Nhà nhiều tầng chỉ vát tầng trên cùng: tại chỗ giật cấp hai đoạn cột lệch tim nhau, nối bằng một thanh ngang ngắn, cứng.</summary>
+        private void DoiTimCotVat(SoDoKhung kq, KhungNgangKc kk)
+        {
+            var sd = kq.SoDo; bool co = false, tren = false;
+            foreach (var p in kq.PhanTu.Where(p => p.Loai == "Cot"))
+            {
+                var c = Kc!.Cot.FirstOrDefault(c => c.TietDienChan != null && Math.Abs(c.Cot.X - kk.X) < 1 && Math.Abs(c.Cot.Y / 1000 - p.Y0) < 0.005);
+                if (c == null) continue;
+                foreach (int n in p.Thanh.SelectMany(t => new[] { sd.Thanh[t].NutDau, sd.Thanh[t].NutCuoi }).Distinct().ToList())
+                {
+                    bool giatCap = c.ChiVatTangTren && Math.Abs(sd.Nut[n].Z * 1000 - c.ZBatDauVat) < 1;
+                    if (!giatCap) { sd.Nut[n].Y = c.YTai(sd.Nut[n].Z * 1000) / 1000; continue; }
+                    // Nút cũ giữ tim đoạn cột dưới; đoạn vát đi lên từ nút mới trên tim của nó.
+                    int nTren = sd.ThemNut(c.YTai(c.ZBatDauVat) / 1000, sd.Nut[n].Z, ghiChu: $"Giật cấp {p.Ma}");
+                    foreach (int t in p.Thanh)
+                    {
+                        if (sd.Thanh[t].NutDau == n && sd.Nut[sd.Thanh[t].NutCuoi].Z > sd.Nut[n].Z + 1e-6) sd.Thanh[t].NutDau = nTren;
+                        else if (sd.Thanh[t].NutCuoi == n && sd.Nut[sd.Thanh[t].NutDau].Z > sd.Nut[n].Z + 1e-6) sd.Thanh[t].NutCuoi = nTren;
+                    }
+                    int noi = sd.ThemThanh(n, nTren, TuKc(c.TietDien, "bản nối giật cấp cột vát, coi như cứng (tiết diện đoạn cột dưới)"), p.Ma, LoaiNoiGiatCap);
+                    sd.Thanh[noi].MaKc = p.Ma + "-GC";
+                }
+                co = true; tren |= c.ChiVatTangTren;
+            }
+            if (co) sd.GiaThiet.Add($"Cột biên vát {Kc!.TenCotBien}: chia đoạn theo chiều cao tiết diện, tim chân {(tren ? "đoạn vát" : "cột")} lệch ra ngoài {So(Kc.Cot.Max(c => Math.Abs(c.LechVat)), "0")} mm so với tim đầu cột (cánh ngoài thẳng đứng)." +
+                (tren ? " Chỉ tầng trên cùng vát, từ mặt sàn trên cùng; các tầng dưới giữ tiết diện đầu cột. Độ lệch tim tại chỗ giật cấp đưa vào sơ đồ bằng một thanh ngang ngắn, cứng." : ""));
+        }
+
+        /// <summary>Loại của thanh ngang ngắn nối hai đoạn cột lệch tim tại chỗ giật cấp.</summary>
+        public const string LoaiNoiGiatCap = "NoiGiatCap";
 
         /// <summary>Độ lệch lớn nhất (mm) giữa nút của khung kết cấu và nút gần nhất của sơ đồ tính.</summary>
         public static double DoLechHinhHoc(SoDoKhung kq)

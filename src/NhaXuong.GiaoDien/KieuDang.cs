@@ -150,7 +150,7 @@ namespace NhaXuong.GiaoDien
     }
 
     /// <summary>Khung trắng bo góc không tiêu đề, dùng cho vùng xem trước và bảng kiểm tra.</summary>
-    internal sealed class TamTrang : Panel
+    internal class TamTrang : Panel
     {
         public TamTrang()
         {
@@ -273,6 +273,14 @@ namespace NhaXuong.GiaoDien
         public override Size GetPreferredSize(Size de) => VeDau.Co(this);
         protected override void OnCheckedChanged(EventArgs e) { base.OnCheckedChanged(e); Invalidate(); }
         protected override void OnPaint(PaintEventArgs e) => VeDau.Ve(e.Graphics, this, Checked, true);
+    }
+
+    /// <summary>Hộp gợi ý khi rê chuột. Câu dài tự xuống dòng: để một dòng thì hộp rộng bằng cả màn hình và che ô nhập bên trái.</summary>
+    internal sealed class GoiYNoi : ToolTip
+    {
+        private const int SoChuMoiDong = 80;
+        public new void SetToolTip(Control o, string? chu) =>
+            base.SetToolTip(o, string.Join("\n", NhaXuong.Drawing.BoCuc.ChuDich.NgatDong(chu ?? "", SoChuMoiDong, x => x.Length)));
     }
 
     internal static class VeDau

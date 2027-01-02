@@ -162,6 +162,30 @@ namespace NhaXuong.Tests
             }
         }
 
+        /// <summary>Lỗi thử trong AutoCAD: kéo cửa đi vào giữa gian 1–2 thì cửa sổ của gian mất, tổng số cửa giảm một.</summary>
+        [Theory]
+        [InlineData("mau5_btct_2tang_78x33.json")]
+        [InlineData("mau1_thep_1nhip_24x72.json")]
+        public void KeoCuaDiVaoChoCuaSo_CuaSoNepSangBen_KhongMatCuaNao(string tep)
+        {
+            var ct = DocGhiMoHinh.DocTep(Path.Combine(TroGiup.ThuMucMau, tep)).CongTrinh!; var m = Dung(ct); int thu = 0;
+            foreach (var c in CuaThoat(m))
+                foreach (var o in DoiCuaXuong.CacO(m))
+                {
+                    var v = DoiCuaXuong.CacVat(m, 1).Single(x => ReferenceEquals(x.Vat, c));
+                    if (DoiCuaXuong.XemCho(m, v, c.Tam, Giua(o)) is not { } cho) continue;
+                    var moi = LuuMo(ct); var kq = DoiCuaXuong.Doi(moi, m, v, cho); var n = Dung(moi);
+                    Assert.True(kq.ThanhCong, kq.ThongDiep); thu++;
+                    Assert.True(n.KienTruc.Cua.Count >= m.KienTruc.Cua.Count, $"{o.Ten}: {m.KienTruc.Cua.Count} còn {n.KienTruc.Cua.Count}");
+                    // Cửa trên cùng tường, cùng tầng không đè nhau.
+                    foreach (var g in n.KienTruc.Cua.Where(x => x.Tuong != null).GroupBy(x => (x.Tuong, x.Tang)))
+                        foreach (var a in g) foreach (var b in g)
+                            if (a != b && a.CaoDoBau < b.CaoDoBau + b.Cao && b.CaoDoBau < a.CaoDoBau + a.Cao)
+                                Assert.True((a.Tam - b.Tam).DoDai >= (a.Rong + b.Rong) / 2, $"{o.Ten}: {a.Loai} đè {b.Loai}");
+                }
+            Assert.True(thu > 10);
+        }
+
         [Fact]
         public void HaiMatCat_LuonQuaThangBo_KeoThangThiDuongCatTheo()
         {

@@ -57,6 +57,11 @@ namespace NhaXuong.Core.CauHinh
             var kc = ct.KetCau;
             var td = loaiCot switch { LoaiCot.Bien => kc?.CotBien, LoaiCot.Giua => kc?.CotGiua, LoaiCot.Hoi => kc?.CotHoi, _ => null };
             var kh = LayKichThuocCot(ct.KhoiNha.LoaiKhung, loaiCot);
+            if (loaiCot != LoaiCot.VanPhong && KetCau.ThepHinhH.Dung(ct.KhoiNha))
+            {
+                var hc = td is { H: > 0 } ? KetCau.ThepHinhH.GanNhat(td.H, td.B > 0 ? td.B : kh.B) : KetCau.ThepHinhH.GanNhat(kh.H, kh.B);
+                return new KichThuocKyHieu { B = hc.B, H = hc.H };
+            }
             if (loaiCot == LoaiCot.VanPhong && kc?.VanPhong is { CotH: > 0 } vp)
                 return new KichThuocKyHieu { B = vp.CotB > 0 ? vp.CotB.Value : kh.B, H = vp.CotH.Value };
             if (td == null || td.H <= 0) return kh;
@@ -107,6 +112,13 @@ namespace NhaXuong.Core.CauHinh
         public double DoDocMaiKhuyenNghiMax { get; set; } = 30;
         public int SoTangVanPhongMax { get; set; } = 5;
         public double KhoangHoDinhRayDenDinhCotMin { get; set; } = 1500;
+        /// <summary>Chiều dài, chiều rộng cả nhà lớn nhất, mm. Dài hơn thì bản vẽ tràn khổ và tính rất lâu; tách thành nhiều nhà.</summary>
+        public double CanhNhaMax { get; set; } = 600000;
+        /// <summary>Hoạt tải sàn tầng lớn nhất, kN/m²: quá số này thường là nhập nhầm kg/m².</summary>
+        public double HoatTaiSanMax { get; set; } = 50;
+        /// <summary>Sức nâng lớn nhất có trong bảng ray (ket_cau.json), tấn.</summary>
+        public double SucNangCauTrucMax { get; set; } = 50;
+        public int SoCauTrucMotNhipMax { get; set; } = 4;
     }
 
     public enum LoaiCot { Bien, Giua, Hoi, VanPhong }

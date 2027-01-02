@@ -242,7 +242,7 @@ namespace NhaXuong.Structural.TaiTrong
             l.Kq.TacDong.Add(td);
             _bang.GhiChu.Add("Dmax, Dmin, T là giá trị tiêu chuẩn chưa nhân γf = 1,2 và hệ số tổ hợp nhiều cầu trục ψ (nằm trong hệ số tổ hợp). Hệ số động 1,2 chỉ dùng khi tính dầm cầu trục, không đưa vào khung.");
             _bang.GhiChu.Add("Lực đứng đặt tại tim ray trên vai cột, kèm mô men lệch tâm quy về tim cột; lực hãm ngang đặt tại mặt dầm cầu trục, xét hai chiều (±) trong tổ hợp.");
-            _bang.GhiChu.Add("Lực hãm dọc truyền vào hệ giằng cột dọc nhà (không vào khung ngang) – dùng khi tính giằng ở mốc 8.");
+            _bang.GhiChu.Add("Lực hãm dọc truyền vào hệ giằng cột dọc nhà (không vào khung ngang) – dùng khi tính giằng.");
             l.Kq.Bang.Add(_bang);
         }
 

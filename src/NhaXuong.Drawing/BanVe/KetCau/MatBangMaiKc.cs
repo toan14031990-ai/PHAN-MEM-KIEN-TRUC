@@ -15,6 +15,8 @@ namespace NhaXuong.Drawing.BanVe.KetCau
         public const string TenBanVe = "MẶT BẰNG KẾT CẤU MÁI";
         private readonly string _toChiTiet;
         public MatBangMaiKc(MoHinhDaDung m, ChuanBanVe c, TuyChonMatBang? tc, string toChiTiet) : base(m, c, tc) { _toChiTiet = toChiTiet; }
+        private List<ThanhKhongGian> DamPhuNocGio => KC.NocGio.SelectMany(n => n.DamPhu).ToList();
+        private List<ThanhKhongGian> GiangNocGio => KC.NocGio.SelectMany(n => n.Giang).ToList();
         protected override string TieuDeTo => TenBanVe;
         private bool Thep => KC.VatLieuKhung == VatLieuKc.Thep;
 
@@ -28,8 +30,13 @@ namespace NhaXuong.Drawing.BanVe.KetCau
             foreach (var t in KC.ThanhChongXaGoDs) _to.Them(new DuongThang("KC-THANHCHONG", new Diem(t.X0, t.Y0), new Diem(t.X1, t.Y1)));
             // Giằng mái
             foreach (var g in KC.GiangMaiDs) _to.Them(new DuongThang("KC-GIANG", new Diem(g.X0, g.Y0), new Diem(g.X1, g.Y1)));
+            // Dầm phụ đỡ khung đầu nóc gió: nét đôi theo bề rộng cánh
+            foreach (var g in DamPhuNocGio)
+                foreach (var s in new[] { -1, 1 }) _to.Them(new DuongThang("KC-KEO", new Diem(g.X0, g.Y0 + s * g.TietDien.B / 2), new Diem(g.X1, g.Y1 + s * g.TietDien.B / 2)));
+            // Giằng dọc nóc gió (mặt phẳng đứng nên hai thanh chéo gần trùng nhau trên mặt bằng)
+            foreach (var g in GiangNocGio) _to.Them(new DuongThang("KC-GIANG", new Diem(g.X0, g.Y0), new Diem(g.X1, g.Y1)));
             // Thanh chống đỉnh cột / nóc: nét đôi theo đường kính ống
-            foreach (var t in KC.ThanhChongDs)
+            foreach (var t in ThanhChongMai)
             {
                 double r = Math.Max(t.TietDien.H / 2, 0.4 * _s);
                 foreach (var s in new[] { -1, 1 }) _to.Them(new DuongThang("KC-THANHCHONG", new Diem(t.X0, t.Y0 + s * r), new Diem(t.X1, t.Y1 + s * r)));
@@ -54,7 +61,7 @@ namespace NhaXuong.Drawing.BanVe.KetCau
                 var o = g.OrderBy(x => Math.Abs((x.Y0 + x.Y1) / 2 - RongNha * 0.25)).First();
                 Nhan($"GM {KC.GiangMai.Ten}", (o.X0 + o.X1) / 2, (o.Y0 + o.Y1) / 2 + 1.5 * _s, 1.8);
             }
-            foreach (var g in KC.ThanhChongDs.GroupBy(t => Math.Round(t.Y0)))
+            foreach (var g in ThanhChongMai.GroupBy(t => Math.Round(t.Y0)))
             {
                 var t = g.OrderBy(x => Math.Abs((x.X0 + x.X1) / 2 - DaiNha * 0.6)).First();
                 Nhan($"{t.Ma} {t.TietDien.Ten}", (t.X0 + t.X1) / 2, t.Y0 + t.TietDien.H / 2 + 1.6 * _s, 1.8);
@@ -71,6 +78,9 @@ namespace NhaXuong.Drawing.BanVe.KetCau
             }
         }
 
+        /// <summary>Thanh chống nằm ở mái; thanh chống giữa cột vẽ ở mặt đứng hệ giằng.</summary>
+        private IEnumerable<ThanhKhongGian> ThanhChongMai => KC.ThanhChongDs.Where(t => t.Ma != MoHinhKetCau.MaChongCot);
+
         protected override List<BangChuanBi> ChuanBiBang()
         {
             var hang = new List<string[]> { new[] { "KÝ HIỆU", "CẤU KIỆN", "TIẾT DIỆN", "SL", "ΣL (m)", "kg" } };
@@ -81,13 +91,15 @@ namespace NhaXuong.Drawing.BanVe.KetCau
             Them("XG", "Xà gồ mái", KC.XaGoMai, KC.XaGoMaiDs.Count, KC.XaGoMaiDs.Sum(x => x.X1 - x.X0));
             if (KC.ThanhChongXaGoDs.Count > 0) Them("TC", "Thanh chống xà gồ", KC.ThanhChongXaGo, KC.ThanhChongXaGoDs.Count, KC.ThanhChongXaGoDs.Sum(t => t.ChieuDai));
             if (KC.GiangMaiDs.Count > 0) Them("GM", "Giằng mái chữ thập", KC.GiangMai, KC.GiangMaiDs.Count, KC.GiangMaiDs.Sum(t => t.ChieuDai));
-            foreach (var g in KC.ThanhChongDs.GroupBy(t => t.Ma)) Them(g.Key, g.First().Loai.ToLower(), g.First().TietDien, g.Count(), g.Sum(t => t.ChieuDai));
+            if (DamPhuNocGio.Count > 0) Them("DPN", "Dầm phụ đỡ khung đầu nóc gió", DamPhuNocGio[0].TietDien, DamPhuNocGio.Count, DamPhuNocGio.Sum(t => t.ChieuDai));
+            if (GiangNocGio.Count > 0) Them("GNG", "Giằng dọc nóc gió (đứng, giữa hai trụ)", GiangNocGio[0].TietDien, GiangNocGio.Count, GiangNocGio.Sum(t => t.ChieuDai));
+            foreach (var g in ThanhChongMai.GroupBy(t => t.Ma)) Them(g.Key, g.First().Loai.ToLower(), g.First().TietDien, g.Count(), g.Sum(t => t.ChieuDai));
             var ds = new List<BangChuanBi> { TaoBang("THỐNG KÊ CẤU KIỆN MÁI", new double[] { 20, 46, 40, 12, 22, 45 }, new[] { true, false, true, true, true, true }, hang) };
             var kg = KC.KhoangGiang.Select(k => $"{Luoi.TrucNgang.OrderBy(t => Math.Abs(t.ToaDo - k.X0)).First().Ten}-{Luoi.TrucNgang.OrderBy(t => Math.Abs(t.ToaDo - k.X1)).First().Ten}");
             ds.Add(GhiChu(new[]
             {
                 $"Xà gồ {KC.XaGoMai.Ten} khoảng cách a ≤ {KC.KhoangCachXaGoMai:0} theo loại tôn (tôn {_m.KienTruc.Mai.LoaiTon}); xà gồ đầu tiên cách mép mái, xà gồ cạnh nóc cách đỉnh nóc theo ket_cau.json.",
-                $"Khoang giằng mái và giằng cột: {string.Join(", ", kg)}; giằng mái chữ thập {KC.GiangMai.Ten} căng bằng tăng đơ; thanh chống {KC.ThanhChong.Ten} truyền lực dọc nhà về khoang giằng.",
+                $"Khoang giằng mái và giằng cột: {string.Join(", ", kg)}; giằng mái chữ thập {KC.GiangMai.Ten}{(KC.GiangMai.Dang == DangTietDien.Tron ? " căng bằng tăng đơ" : "")}; thanh chống {KC.ThanhChong.Ten} truyền lực dọc nhà về khoang giằng.",
                 $"Thanh chống xà gồ {KC.ThanhChongXaGo.Ten} giữ ổn định cánh dưới xà gồ khi gió hút; bố trí 1 hàng khi bước cột ≤ 6 m, 2 hàng khi lớn hơn.",
                 $"Liên kết xà gồ – kèo: chi tiết 5; mối nối kèo: chi tiết 4; đỉnh nóc: chi tiết 3, tờ {_toChiTiet}.",
                 KC.GhiChuNguonTietDien,

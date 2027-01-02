@@ -91,6 +91,10 @@ namespace NhaXuong.Core.CauHinh
         public string GiangCotTrenCauTruc { get; set; } = "L75x6";
         public string GiangCotDuoiCauTruc { get; set; } = "2L75x6";
         public string ThanhChong { get; set; } = "D114x4";
+        /// <summary>Khung thép một tầng: đoạn cột không có điểm giữ ngoài mặt phẳng khung dài hơn mức này (mm) thì thêm hàng thanh chống dọc nhà ở giữa.</summary>
+        public double DoanCotCanChong { get; set; } = 12000;
+        /// <summary>Khoảng cách lớn nhất giữa hai điểm giữ khi đã thêm thanh chống giữa cột, mm.</summary>
+        public double DoanCotToiDa { get; set; } = 8000;
         /// <summary>Bề rộng lớn nhất một ô giằng mái theo phương ngang nhà, mm.</summary>
         public double RongOGiangMai { get; set; } = 7500;
         /// <summary>Khoảng cách lớn nhất giữa hai khoang giằng trong một khối nhiệt độ, mm (TCVN 5575: ≤ 50–60 m tuỳ loại).</summary>
@@ -149,9 +153,15 @@ namespace NhaXuong.Core.CauHinh
         public double GiangMongB { get; set; } = 220;
         public double GiangMongH { get; set; } = 400;
         public double CaoDoDinhGiangMong { get; set; } = -300;
+        /// <summary>Cỡ cọc khi tệp không ghi ketCau.canhCoc (tệp cũ), mm.</summary>
         public double CocCanh { get; set; } = 300;
+        /// <summary>Đường kính cọc tròn cho nhà mới nhập địa chất, mm; ghi thẳng vào ketCau.canhCoc nên tệp cũ không đổi cỡ cọc.</summary>
+        public double CocTronDuongKinhMoi { get; set; } = 400;
+        public double CoCocMoi(MoHinh.LoaiCoc loai) => loai == MoHinh.LoaiCoc.LyTam ? CocTronDuongKinhMoi : CocCanh;
         public double CocDai { get; set; } = 18000;
+        /// <summary>Sức chịu tải giả định khi chưa có địa chất: cọc vuông, cọc ly tâm, kN.</summary>
         public double CocSucChiuTai { get; set; } = 450;
+        public double CocTronSucChiuTai { get; set; } = 350;
         /// <summary>Khoảng cách tim cọc = HeSoKhoangCachCoc × cạnh cọc; mép đài cách tim cọc ngoài = HeSoMepDai × cạnh.</summary>
         public double HeSoKhoangCachCoc { get; set; } = 3;
         public double HeSoMepDai { get; set; } = 1;
